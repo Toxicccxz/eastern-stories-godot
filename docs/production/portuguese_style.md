@@ -1,8 +1,8 @@
 # Português (Brasil): style, names and the grammar marks
 
 The Brazilian Portuguese translation is `game/locale/pt_BR.po` (Settings → Idioma → Português
-(Brasil) (versão prévia)). Worked out with Muse, 2026-11-27; the owner settled the title and the in-jokes on 2026-11-28.
-DECISIONS「Português (preview)」. Check a translation with
+(Brasil) (versão prévia)). Worked out with Muse, 2026-11-27; the owner settled the title and the
+in-jokes on 2026-11-28. DECISIONS「Português (preview)」. Check a translation with
 `python tools/l10n/check_po.py game/locale/pt_BR.po` (the gate runs it too); batches go in with
 `tools/l10n/po_batch.py` ([LOCALIZATION](LOCALIZATION.md#working-on-a-translation)).
 
@@ -202,9 +202,10 @@ written as a label: «Turnos: %d».
 
 ## In-jokes
 
-Kept as recommended (owner, 2026-11-28). Localized, not translated: Microsoft, Windows NT and Netscape stay (魏阮 = 微软 becomes Mike Rosoft
-as in English) · 华工 → a Poli (the engineering school every Brazilian knows) · 八舍 → o bloco
-oito. Items, trigger phrases, buttons and names the game checks stay as they are.
+Kept as recommended (owner, 2026-11-28). Localized, not translated: Microsoft, Windows NT and
+Netscape stay (魏阮 = 微软 becomes Mike Rosoft as in English) · 华工 → a Poli (the engineering
+school every Brazilian knows) · 八舍 → o bloco oito. Items, trigger phrases, buttons and names the
+game checks stay as they are.
 
 ## Checking a batch
 
