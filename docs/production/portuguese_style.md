@@ -1,8 +1,8 @@
 # Português (Brasil): style, names and the grammar marks
 
 The Brazilian Portuguese translation is `game/locale/pt_BR.po` (Settings → Idioma → Português
-(Brasil) (versão prévia)). Worked out with Muse, 2026-11-27; ★ marks a choice the owner decides.
-DECISIONS「Português (preview)」. Check a translation with
+(Brasil) (versão prévia)). Worked out with Muse, 2026-11-27; the owner settled the title and the
+in-jokes on 2026-11-28. DECISIONS「Português (preview)」. Check a translation with
 `python tools/l10n/check_po.py game/locale/pt_BR.po` (the gate runs it too); batches go in with
 `tools/l10n/po_batch.py` ([LOCALIZATION](LOCALIZATION.md#working-on-a-translation)).
 
@@ -200,11 +200,12 @@ written as a label: «Turnos: %d».
   a menu Configurações; Carregar jogo, not Carregar alone); Nív. and Pot. are the short forms. UI
   labels in sentence case (Salvar jogo).
 
-## In-jokes ★
+## In-jokes
 
-Localized, not translated: Microsoft, Windows NT and Netscape stay (魏阮 = 微软 becomes Mike Rosoft
-as in English) · 华工 → a Poli (the engineering school every Brazilian knows) · 八舍 → o bloco
-oito. Items, trigger phrases, buttons and names the game checks stay as they are.
+Kept as recommended (owner, 2026-11-28). Localized, not translated: Microsoft, Windows NT and
+Netscape stay (魏阮 = 微软 becomes Mike Rosoft as in English) · 华工 → a Poli (the engineering
+school every Brazilian knows) · 八舍 → o bloco oito. Items, trigger phrases, buttons and names the
+game checks stay as they are.
 
 ## Checking a batch
 
@@ -212,6 +213,12 @@ oito. Items, trigger phrases, buttons and names the game checks stay as they are
 Chinese: two each of names, fights, speech, descriptions and UI; two problems or more, read thirty.
 Every new name goes into the glossary and `pt_BR_nouns.json` before merging.
 
-## The title ★
+## The title
 
-Histórias do Oriente.
+The title screen shows the language's own brushed title and an English line under it (the rule
+for every language with its own title). Portuguese's is the game's name, Histórias / do Oriente
+in two lines like the English and Russian titles, the second stepped right, in Water Brush (a
+rough pointed brush hand) with its strokes thickened; the owner picked it on 2026-11-28 from
+samples (Mister Brush capitals, Kaushan Script, Water Brush; then Water Brush thickened, Splash
+and Mr Dafoe after "rough, but not heavy enough"), with the 侠 seal and EASTERN STORIES under
+it: `logo_pt_BR.png`.

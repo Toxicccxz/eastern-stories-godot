@@ -165,6 +165,16 @@ beside it; the system's fonts fill in glyphs they lack (Godot's system fallback)
   owner's shortlist, used only for samples and not in the game: Comforter Brush (Robert
   Leuschke) and Monomakh (Aleksandr Andreev and Nikita Simmons), both SIL OFL 1.1 from
   [Google Fonts](https://github.com/google/fonts) (`ofl/comforterbrush`, `ofl/monomakh`).
+- `game/assets/textures/title/logo_pt_BR.png` — the Brazilian Portuguese title's lettering mask,
+  Histórias / do Oriente rendered by the same tool from Water Brush with its strokes thickened
+  (Godot's font embolden; by Robert Leuschke, <https://github.com/googlefonts/water-brush>; SIL
+  Open Font License 1.1, which allows commercial use and images made with the font; file
+  `ofl/waterbrush/WaterBrush-Regular.ttf` from [Google Fonts](https://github.com/google/fonts),
+  332,028 bytes, SHA-256 `2cbdccbca5d4be005fe4edd8895b91618a7f96639eaeeb4987ad83e81afc71a7`) —
+  **the font file is not shipped, only the two lines' image**. The other fonts in the owner's
+  samples, used only for samples and not in the game: Mister Brush (above), Kaushan Script
+  (Impallari Type), Splash (Robert Leuschke) and Mr Dafoe (Sudtipos), all SIL OFL 1.1, the last
+  three from Google Fonts (`ofl/kaushanscript`, `ofl/splash`, `ofl/mrdafoe`).
 
 ## Character portraits (AI-generated)
 
