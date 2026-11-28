@@ -47,11 +47,16 @@ func can_steal_selected() -> bool:
 	return can_steal(_map.selection.selected_npc())
 
 
-## can_steal_selected() for any NPC.
+## can_steal_selected() for any NPC. Deviation (DECISIONS「交互因人而异」): only a person who
+## carries something — a beast has no pockets to pick, and steal.c's answer on one carrying
+## nothing (身上看起来没有什麽值钱的东西好偷) is never a row the player has to try to read.
 func can_steal(target: NpcRuntimeState) -> bool:
 	var npc: NpcRuntimeState = _map.selection.npc_here(target)
 	# A2's 木人 carry nothing and only spar.
-	return npc != null and _player != null and _map.can_act(false) and not npc.definition().spar_only()
+	return (
+		npc != null and _player != null and _map.can_act(false) and not npc.definition().spar_only()
+		and npc.definition().can_speak() and not _carried(npc).is_empty()
+	)
 
 
 ## What look.c shows the NPC to carry: the things it wears or wields, in the order it carries

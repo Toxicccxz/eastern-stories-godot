@@ -794,6 +794,9 @@ func _check_named_references() -> void:
 		for npc_id: StringName in item.give_to:
 			if not _npcs.has(npc_id):
 				_errors.append("%s.give_to: unknown NPC '%s'" % [origin, npc_id])
+			elif not (_npcs[npc_id] as NpcDefinition).dealings().takes_gifts():
+				# Its 给予 is never offered (DECISIONS「交互因人而异」): the thing could not be handed over.
+				_errors.append("%s.give_to: NPC '%s' takes no gifts (no accept_object)" % [origin, npc_id])
 		if not _skills.is_empty() and item.weapon_skill_type != &"" and not _skills.has(item.weapon_skill_type):
 			_errors.append("%s.weapon.skill: unknown skill '%s'" % [origin, item.weapon_skill_type])
 	# A drawn name's forms (_add_named_npcs) share their record: each problem is told once.

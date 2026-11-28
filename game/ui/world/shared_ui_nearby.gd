@@ -418,7 +418,8 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 	# A test of the NPC's own outside any 拜师 (NpcTrial: 瑷伦's 三鞭 for the 宝衣), asked first.
 	for trial: NpcTrial in map.npc_life.story_trials_offered(npc):
 		offered.append(InteractionOption.new(trial.label, _after(select, _story_trial.bind(map, npc, trial))))
-	if here:
+	# Only one whose accept_object() can answer a gift (DECISIONS「交互因人而异」).
+	if here and definition.dealings().takes_gifts():
 		# TRANSLATORS: why 给予 is greyed: the NPC ({npc}) lies unconscious and takes nothing (give.c says 这里没有这个人。, which reads wrong beside him; DECISIONS「说话和交互」).
 		offered.append(InteractionOption.new("给予", _after(select, _give), "", false, "" if awake else tr("{npc}昏迷不醒，收不了东西。").format({"npc": name})))
 	# One the story will not let the player fight is never asked to 切磋; its 攻击 row stays and
