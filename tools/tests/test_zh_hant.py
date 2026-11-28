@@ -46,6 +46,7 @@ class ConvertTest(unittest.TestCase):
             "风把萧辟尘送回了家。": "風把蕭辟塵送回了家。",
             "丑阴鬼卒": "丑陰鬼卒",
             "车上的箱子一只只吊进去": "車上的箱子一隻隻吊進去",
+            "草原先黑，天后黑。": "草原先黑，天後黑。",
         }
         for source, expected in cases.items():
             with self.subTest(source=source):
