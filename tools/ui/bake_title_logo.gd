@@ -19,6 +19,9 @@ extends SceneTree
 ## The Russian title, Восточные / истории in two brushed lines like the English one (Mister Brush;
 ## 飞云体 has no Cyrillic; the font is not shipped):
 ##   ... -- <font> ru [mask name]      writes logo_ru.png (or the name given)
+## The Brazilian Portuguese title, Histórias / do Oriente in two brushed lines the same way
+## (Water Brush, thickened; 飞云体 has no ó; the font is not shipped):
+##   ... -- <font> pt_BR [mask name]   writes logo_pt_BR.png (or the name given)
 
 const OUT: String = "res://assets/textures/title/"
 const PLAIN: String = "res://assets/fonts/LXGWWenKaiLite-Medium.ttf"
@@ -55,9 +58,16 @@ const RU: Array = [
 	["Восточные", 150, 0.0, 0.0, -1.5],
 	["истории", 150, 0.0, 0.92, 1.0],
 ]
+## Histórias do Oriente, the Brazilian Portuguese title (pt_BR.po's name for the game), set like
+## the Russian one, the second line stepped right as a running hand would, the thin pointed
+## strokes fattened (owner 2026-11-28: as rough, but heavier).
+const PT: Array = [
+	["Histórias", 175, 0.0, 0.0, -2.0, 0.6],
+	["do Oriente", 175, 0.3, 0.84, 1.0, 0.6],
+]
 ## The titles baked alone, by language: -- <font> <language> [mask name].
 const OWN: Dictionary = {"ko": KO, "ja": JA}
-const OWN_LINES: Dictionary = {"ru": RU}
+const OWN_LINES: Dictionary = {"ru": RU, "pt_BR": PT}
 ## The English title's lines: their size, and how far the second stands below the first (parts
 ## of the size).
 const EN_SIZE: int = 150
@@ -121,12 +131,20 @@ func _brushed(rows: Array, brush: Font) -> Array:
 	return lettered
 
 
-## A title brushed in lines ([line, size, right, down, turn] rows) as _mask() pieces.
+## A title brushed in lines ([line, size, right, down, turn, thickening] rows, the thickening
+## optional) as _mask() pieces.
 func _lined(rows: Array, brush: Font) -> Array:
 	var lettered: Array = []
 	for row: Array in rows:
 		var size: float = float(row[1])
-		lettered.append([row[0], brush, int(size), Vector2(float(row[2]), float(row[3])) * size, float(row[4]), 0])
+		var face: Font = brush
+		if row.size() > 5:
+			# A thin hand's strokes fattened (the brush pressed harder), its shapes kept.
+			var heavier := FontVariation.new()
+			heavier.base_font = brush
+			heavier.variation_embolden = float(row[5])
+			face = heavier
+		lettered.append([row[0], face, int(size), Vector2(float(row[2]), float(row[3])) * size, float(row[4]), 0])
 	return lettered
 
 
