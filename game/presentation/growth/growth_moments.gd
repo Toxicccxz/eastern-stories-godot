@@ -67,7 +67,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	banner = MomentBanner.new()
 	banner.name = "Banner"
-	banner.style = String(GrowthFx.moments().get("banner", {}).get("style", "board"))
+	var look: Dictionary = GrowthFx.moments().get("banner", {})
+	banner.style = String(look.get("style", "scroll"))
+	for key: String in ["silk", "mount", "trim", "ink"]:
+		if Color.html_is_valid(String(look.get(key, ""))):
+			banner.set(key, Color(String(look[key])))
 	add_child(banner)
 
 

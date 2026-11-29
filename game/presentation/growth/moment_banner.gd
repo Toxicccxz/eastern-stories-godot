@@ -25,6 +25,11 @@ const ROLLER: float = 12.0
 const SEAL: float = 22.0
 
 var style: String = "board"
+## The scroll's silk, its mounting's edge and fine line, and the words (growth.json `banner`).
+var silk: Color = Color("2b211b")
+var mount: Color = Color("4a3626")
+var trim: Color = Color("b08a4a")
+var ink: Color = Color("f1e4c6")
 ## The banner's time: 0 just begun .. 1 over.
 var progress: float = 1.0
 var _text: String = ""
@@ -69,8 +74,8 @@ func present(text: String, middle: Vector2, colour: Color, seconds: float, font_
 	_middle = middle
 	_label.text = text
 	_label.add_theme_font_size_override("font_size", GameTheme.text_size(font_size))
-	_label.add_theme_color_override("font_color", UiPalette.INK if style == "scroll" else CAPTION)
-	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.0) if style == "scroll" else Color(0, 0, 0, 0.45))
+	_label.add_theme_color_override("font_color", ink if style == "scroll" else CAPTION)
+	_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
 	_fit()
 	progress = 0.0
 	visible = true
@@ -241,15 +246,27 @@ func _draw_scroll() -> void:
 	var half: float = _scroll_half()
 	var middle: float = _box.get_center().x
 	var paper := Rect2(Vector2(middle - half, _box.position.y), Vector2(half * 2.0, _box.size.y))
-	draw_style_box(get_theme_stylebox("panel", &"PaperPanel"), paper)
+	# The silk in its mounting: a darker or lighter edge top and bottom, a fine line inside it,
+	# a faint weave across.
+	draw_rect(paper, silk)
+	var edge: float = 6.0
+	draw_rect(Rect2(paper.position, Vector2(paper.size.x, edge)), mount)
+	draw_rect(Rect2(Vector2(paper.position.x, paper.end.y - edge), Vector2(paper.size.x, edge)), mount)
+	draw_rect(Rect2(paper.position + Vector2(0, edge + 2.0), Vector2(paper.size.x, 2.0)), Color(trim, 0.8))
+	draw_rect(Rect2(Vector2(paper.position.x, paper.end.y - edge - 4.0), Vector2(paper.size.x, 2.0)), Color(trim, 0.8))
+	var row: float = paper.position.y + edge + 7.0
+	while row < paper.end.y - edge - 6.0:
+		draw_rect(Rect2(Vector2(paper.position.x, row), Vector2(paper.size.x, 1.0)), Color(silk.lightened(0.12), 0.35))
+		row += 5.0
 	# The seal by the words, once the paper is open past it.
 	var seal := Rect2(Vector2(_box.position.x + PAD.x * 0.6, _box.get_center().y - SEAL / 2.0), Vector2(SEAL, SEAL))
 	if paper.encloses(seal):
 		draw_rect(seal, _colour)
-		draw_rect(seal.grow(-3.0), UiPalette.PAPER.lerp(_colour, 0.35), false, 2.0)
-		draw_rect(seal.grow(-8.0), UiPalette.PAPER.lerp(_colour, 0.35))
+		draw_rect(seal.grow(-3.0), silk.lerp(_colour, 0.45), false, 2.0)
+		draw_rect(seal.grow(-8.0), silk.lerp(_colour, 0.45))
 	for x: float in [paper.position.x - ROLLER / 2.0, paper.end.x - ROLLER / 2.0]:
 		var roller := Rect2(Vector2(x, _box.position.y - 8.0), Vector2(ROLLER, _box.size.y + 16.0))
+		draw_rect(roller.grow(1.0), Color(0, 0, 0, 0.35))
 		draw_rect(roller, UiPalette.WOOD_SIDE)
 		draw_rect(Rect2(roller.position + Vector2(2, 0), Vector2(4, roller.size.y)), UiPalette.WOOD)
 		draw_rect(Rect2(roller.position + Vector2(-3, -6), Vector2(ROLLER + 6, 7)), UiPalette.GOLD.darkened(0.35))

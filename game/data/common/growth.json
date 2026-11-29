@@ -32,7 +32,7 @@
 		"bulk": 3,
 		"queue": 4,
 		"y": 0.3,
-		"banner": {"style": "board"},
+		"banner": {"style": "scroll", "silk": "2b211b", "mount": "4a3626", "trim": "b08a4a", "ink": "f1e4c6"},
 		"light": {"energy": 1.4, "range": 3.4},
 		"kinds": {
 			"skill_level": {"tier": "small", "accent": "d9a441", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
