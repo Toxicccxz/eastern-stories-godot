@@ -76,6 +76,20 @@ The steps are:
 Every Godot process verify starts runs below normal priority, so the desktop stays usable while
 the suites fill every core.
 
+`--suites <paths>` runs every step but only these suites in step 4 (a `*_test.gd`, or a folder of
+them): the local check of a package, whose CI then runs every suite. `--changed-since <ref>` and
+`--scope docs|tooling|locale|full` run only what a change needs (`tools/ci/change_scope.py`; CI
+does this on every PR, a manual run checks everything):
+
+| The change touches only | Runs |
+|---|---|
+| docs (`docs/`, `*.md` outside `game/`) | steps 1 and 2 |
+| tools (outside `tools/ci`, `tools/build`, `tools/maps`, `tools/l10n`), and docs | steps 1 and 2 |
+| translations (`game/locale/`, `tools/l10n/`), and the above | every step; in step 4 only the suites that switch language |
+| anything else (any other path under `game/`, the CI, a path no rule names) | everything |
+
+On CI a narrower change also skips the Windows build.
+
 Platform exports are intentionally separate from routine verification.
 
 During development, run only the affected suites (a `*_test.gd` path or a directory of them):
