@@ -205,10 +205,15 @@ For each package:
 1. Read the relevant LPC and existing code. For a large or architectural change, present a short
    plan and get owner agreement first.
 2. Implement with focused tests for rules, formulas and state transitions (seed/inject RNG).
-3. Run the affected suites during development. Once the package is committed, run the full
-   `verify.py` once, alongside the self-review; after their fixes, rerun only the suites the fixes
-   touch and the ones that failed, plus `verify.py --skip-gameplay-tests`. The PR's CI runs the
-   whole of `verify.py` on the final commit (owner, 2026-11-06).
+3. Run the affected suites during development. Once the package is committed, run
+   `verify.py --suites <the suites the change reaches>` once, alongside the self-review: every
+   step, but only those suites (for a change to shared code, the suites that exercise it: grep).
+   After the fixes, the same for the suites the fixes touch and the ones that failed. Every suite
+   runs on the PR's CI (about 14 min, on GitHub's machines): wait for it and fix on the branch
+   what it finds (owner, 2026-11-29; before, a full local run, 2026-11-06). A change that touches
+   no game code runs less, on CI and locally with `--changed-since origin/main`
+   (`tools/ci/change_scope.py`: docs and tools no Godot, translations the suites that switch
+   language).
 4. Self-review the diff (a fresh-context review pass for large changes).
 5. Launch the game for a smoke check when runtime/UI/scene code changed; report what was and wasn't
    checked live.
@@ -282,6 +287,8 @@ Godot 4.7.2 lives at `build/toolchain/editor/` (git-ignored; do not delete `buil
 
 ```text
 python tools/ci/verify.py --godot <godot>                                 # full gate (~20 min)
+python tools/ci/verify.py --godot <godot> --suites <paths>                 # every step, these suites
+python tools/ci/verify.py --godot <godot> --changed-since origin/main    # what this change needs
 <godot> --headless --fixed-fps 60 --path game --script res://tests/run_suite.gd -- <res://tests/...test.gd> ...
 <godot> --headless --path game --editor --quit                            # parse/import check
 python tools/ci/start_smoke.py walk --godot <godot> [--maps a,b,c]        # windowed walkthrough, shots in build/walkthrough/

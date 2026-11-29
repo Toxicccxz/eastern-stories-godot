@@ -36,18 +36,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # The PR's merge commit and its first parent (the base): what the PR changes.
+          fetch-depth: 2
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # A change that touches no game code runs less (tools/ci/change_scope.py): docs and tools
+      # need no Godot, translations only the suites that switch language. A manual run checks
+      # everything.
+      - name: Decide what this change needs
+        id: scope
+        run: python tools/ci/change_scope.py --github-output ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '--all' }}
+
       - name: Install pinned Godot editor
         id: godot
+        if: steps.scope.outputs.godot == 'true'
         run: python tools/ci/bootstrap_godot.py --platform linux --output build/toolchain --skip-templates
 
       - name: Run canonical verification without the gameplay suites
-        run: python tools/ci/verify.py --godot "${{ steps.godot.outputs.godot }}" --skip-gameplay-tests
+        run: >-
+          python tools/ci/verify.py --godot "${{ steps.godot.outputs.godot }}" --skip-gameplay-tests
+          --scope ${{ steps.scope.outputs.scope }}
 
   verify-suites:
     name: Godot Verify (suites ${{ matrix.shard }}/${{ strategy.job-total }})
@@ -71,14 +84,25 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # The PR's merge commit and its first parent (the base): what the PR changes.
+          fetch-depth: 2
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # A change that touches no game code runs less (tools/ci/change_scope.py): docs and tools
+      # need no Godot, translations only the suites that switch language. A manual run checks
+      # everything.
+      - name: Decide what this change needs
+        id: scope
+        run: python tools/ci/change_scope.py --github-output ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '--all' }}
+
       - name: Install pinned Godot editor
         id: godot
+        if: steps.scope.outputs.godot == 'true'
         run: python tools/ci/bootstrap_godot.py --platform linux --output build/toolchain --skip-templates
 
       - name: Run the shard's gameplay suites
@@ -86,6 +110,7 @@ jobs:
           python tools/ci/verify.py
           --godot "${{ steps.godot.outputs.godot }}"
           --suite-shard ${{ matrix.shard }}/${{ strategy.job-total }}
+          --scope ${{ steps.scope.outputs.scope }}
 
       - name: Upload gameplay suite logs
         if: failure()
@@ -130,17 +155,29 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # The PR's merge commit and its first parent (the base): what the PR changes.
+          fetch-depth: 2
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      # A change that touches no game code runs less (tools/ci/change_scope.py): docs and tools
+      # need no Godot, translations only the suites that switch language. A manual run checks
+      # everything.
+      - name: Decide what this change needs
+        id: scope
+        run: python tools/ci/change_scope.py --github-output ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '--all' }}
+
       - name: Install pinned Godot editor and templates
+        if: steps.scope.outputs.godot == 'true'
         id: godot
         run: python tools/ci/bootstrap_godot.py --platform windows --output build/toolchain
 
       - name: Build Windows x86_64 Release
+        if: steps.scope.outputs.godot == 'true'
         # The version the game shows and its saves record: the branch's head, not the PR's
         # merge commit.
         env:
@@ -156,6 +193,7 @@ jobs:
       # it quits by itself. Fails on a nonzero exit or any ERROR / SHADER ERROR / SCRIPT ERROR
       # line. (No windowed run on CI: the runner has no GPU.)
       - name: Start the exported game
+        if: steps.scope.outputs.godot == 'true'
         run: python tools/ci/start_smoke.py exe --exe dist/windows/Eastern-Stories-Godot.exe
 
       - name: Upload the exported game's start log
@@ -167,6 +205,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload Windows artifact
+        if: steps.scope.outputs.godot == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eastern-stories-godot-windows-x86_64
