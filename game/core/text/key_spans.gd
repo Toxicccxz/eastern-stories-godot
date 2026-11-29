@@ -19,8 +19,12 @@ const MIN_FOUND: int = 2
 const CONTEXT: StringName = &"lit"
 const FORMS: String = "|"
 ## Words a name may open with that a sentence leaves out or writes otherwise (The Capital → "the
-## capital", "to Capital"): a form is also looked for without one of them.
-const ARTICLES: Array[String] = ["the", "a", "an", "el", "la", "los", "las", "lo", "o", "os", "as", "um", "uma", "un", "una"]
+## capital", "to Capital"): a form is also looked for without one of them, when what is left is at
+## least BARE letters long (La Orden is not lit as any orden; an A or An is a surname as often).
+const ARTICLES: Array[String] = ["the", "el", "la", "los", "las", "os", "as"]
+const BARE: int = 6
+## A Latin word takes a plural only from this many letters (Lin is not lit in lines, Ye not in yes).
+const PLURAL: int = 4
 ## In a language written in letters a word of a name is found with its ending changed. Latin
 ## letters: it may take a plural s or es (Officer → Officers, Oficial → oficiales, cap → caps), no
 ## more (Waiter is not lit in waited, Garden not in gardener). Cyrillic, whose nouns and adjectives
@@ -69,11 +73,14 @@ static func find(shown: String, keys: Array[String], found: Array[String] = []) 
 	for each: Array in words:
 		if taken.size() >= LIMIT:
 			break
+		# The longest of its forms the line has (Rainbow Terrace lit whole, not only Terrace).
+		var best := Vector2i(-1, -1)
 		for form: String in each:
 			var span: Vector2i = _place(plain, lower, form, taken)
-			if span.x >= 0:
-				taken.append(span)
-				break
+			if span.x >= 0 and (best.x < 0 or span.y - span.x > best.y - best.x):
+				best = span
+		if best.x >= 0:
+			taken.append(best)
 	taken.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x)
 	for span: Vector2i in taken:
 		spans.append(Vector2i(at[span.x], at[span.y - 1] + 1))
@@ -115,7 +122,7 @@ static func forms(key: String) -> Array[String]:
 		var first: String = form.get_slice(" ", 0)
 		if form.contains(" ") and ARTICLES.has(first.to_lower()):
 			var bare: String = form.substr(first.length()).strip_edges()
-			if not found.has(bare):
+			if bare.length() >= BARE and not found.has(bare):
 				found.append(bare)
 	if found.is_empty():
 		found.append(key)
@@ -175,7 +182,7 @@ static func _pattern(form: String) -> RegEx:
 			if code >= 0x400 and code <= 0x52F:
 				cut = 2 if letters >= DECLINED else 1 if letters >= 4 or (letters == 3 and parts.size() > 1) else 0
 			else:
-				plural = code < 0x370
+				plural = code < 0x370 and letters >= PLURAL
 		if cut > 0:
 			words.append(_escape(each.left(-cut)) + "\\p{L}{0,%d}" % (ENDING + cut))
 		elif plural:

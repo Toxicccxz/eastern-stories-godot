@@ -156,7 +156,8 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 			watched = true
 			var known: bool = MoveRecognition.recognised(state, action, rules, catalog)
 			known_all = known_all and known
-			var name: String = _t(action.display_name) if not action.display_name.is_empty() else String(action.action_id).get_slice("/", String(action.action_id).get_slice_count("/") - 1)
+			# Its name in the shown language (a 「」 name is taken from its text there: BattleNarrator).
+			var name: String = BattleNarrator.shown_move_name(action)
 			var parts: Array[String] = [name]
 			if known:
 				parts.append(CombatMoveTags.label(action.tag))

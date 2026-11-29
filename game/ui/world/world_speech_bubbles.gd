@@ -27,6 +27,8 @@ const SPEECH_MARK: String = "道："
 const SPEECH_MARK_REACH: int = 10
 ## In a language that spaces its words the speaker is counted in words (Трактирный слуга говорит: «).
 const SPEECH_MARK_WORDS: int = 6
+## When what comes before the mark names the speaker, it may be this long (how they say it, first).
+const SPEECH_MARK_NAMED: int = 72
 ## How the game itself writes a line someone says (NpcLine, the answers, a master's words…): who
 ## says it and what. A line known to be said by `speaker` is found by the shown language's own
 ## wording of these (Waiter says, "…" — 점소이가 말한다. “…” — 店小二说道：…), whatever word that
@@ -106,14 +108,19 @@ func forget(character_id: StringName) -> void:
 ## language's speech mark. (A Korean line's word joiners are not counted: KoreanText.)
 static func is_speech(line: String, speaker: String = "") -> bool:
 	var text: String = KoreanText.without_joiners(line).strip_edges()
-	return not _opening(text, speaker).is_empty() or _within_reach(text, text.find(_said()))
+	return not _opening(text, speaker).is_empty() or _within_reach(text, text.find(_said()), speaker)
 
 
-## Whether the mark at `mark` comes early enough in `text` to hand over to what is said.
-static func _within_reach(text: String, mark: int) -> bool:
+## Whether the mark at `mark` comes early enough in `text` to hand over to what is said: within
+## SPEECH_MARK_REACH characters or SPEECH_MARK_WORDS words; or, when what comes before it names
+## `speaker` (its shown name), within SPEECH_MARK_NAMED characters (店小二がにこにこと言った。「…,
+## El mozo de la posada dice con una sonrisa de oreja a oreja: "…).
+static func _within_reach(text: String, mark: int, speaker: String = "") -> bool:
 	if mark < 0:
 		return false
 	var before: String = text.left(mark)
+	if not speaker.is_empty() and mark <= SPEECH_MARK_NAMED and before.to_lower().contains(KoreanText.without_joiners(speaker).to_lower()):
+		return true
 	if before.contains(" "):
 		return before.split(" ", false).size() <= SPEECH_MARK_WORDS
 	return mark <= SPEECH_MARK_REACH
@@ -132,7 +139,7 @@ static func bubble_text(line: String, speaker: String = "") -> String:
 		return ShownText.of(text)
 	var said: String = _said()
 	var mark: int = text.find(said)
-	if _within_reach(text, mark):
+	if _within_reach(text, mark, speaker):
 		text = text.substr(mark + said.length()).strip_edges()
 		var closing: String = {"“": "”", "\"": "\"", "「": "」", "『": "』", "«": "»"}.get(said.right(1), "")  # NO_TRANSLATE: quote marks
 		if not closing.is_empty() and text.ends_with(closing):
@@ -159,7 +166,8 @@ static func _opening(text: String, speaker: String) -> Array[String]:
 		var filled: String = shown.format({"npc": name, "line": _SAID_HERE})
 		var opening: String = filled.get_slice(_SAID_HERE, 0)
 		var closing: String = filled.get_slice(_SAID_HERE, 1).strip_edges()
-		if opening.strip_edges().is_empty():
+		# An opening that does not name the speaker (a language putting what is said first) tells nothing.
+		if not opening.contains(name):
 			continue
 		var finished: String = KoreanText.without_joiners(ShownText.of(filled)).get_slice(_SAID_HERE, 0)
 		for each: String in [opening, finished]:

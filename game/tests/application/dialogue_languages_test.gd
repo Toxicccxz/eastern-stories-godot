@@ -11,6 +11,8 @@ extends RefCounted
 const WAITER_SAYS: String = "外头广场上来了官爷，一队白衣的武官，还有两位老者坐着，说是大内来的高手。这位$RESPECT要是闲，去瞧瞧热闹也好。"
 ## 振远's lines on the 虹台 (city/npcs.json): the terrace where the assembly sits.
 const TERRACE_SAID: String = "虹台的事，问剑秋。生意上的事，再来找我。"
+## 店小二's greeting (snow/npcs.json): said, with how he says it first (Waiter says with a grin, "…").
+const WAITER_GRINS: String = "笑咪咪地说道：这位$RESPECT，进来喝杯茶，歇歇腿吧。"
 ## 商玦 in the 唤首 (niling/npcs.json): an action after his name.
 const SHANG_JUE_DOES: String = "解下腰间一把乌黑的钥匙，看也不看，往后一抛。玄冥子接住了。"
 ## The 隘口 scene's line marked with its two words (native/npcs.json).
@@ -50,6 +52,9 @@ func _said(code: String) -> void:
 	_check(WorldSpeechBubbles.is_speech(line, speaker), "%s: the waiter's line is said (name plate, his picture lit): %s" % [code, line])
 	_check(not shown.is_empty() and not KoreanText.without_joiners(shown).begins_with(KoreanText.without_joiners(speaker)) and shown.length() < line.length(), "%s: shown without who says it: %s" % [code, shown])
 	_check(not WorldSpeechBubbles.is_speech(NpcLine.new(true, SHANG_JUE_DOES).sentence("商玦", ""), TranslationServer.translate("商玦")), "%s: what someone does is not taken for what they say" % code)
+	var grin: String = NpcLine.new(true, WAITER_GRINS).sentence("店小二", "小兄弟")
+	var grinned: String = WorldSpeechBubbles.bubble_text(grin, speaker)
+	_check(WorldSpeechBubbles.is_speech(grin, speaker) and not KoreanText.without_joiners(grinned).begins_with(KoreanText.without_joiners(speaker)), "%s: said with how he says it, still said: %s" % [code, grinned])
 
 
 ## 商玦 unties the key: his name and the action stand apart where the language spaces its words.

@@ -58,7 +58,9 @@ def _walk(node: object, where: str, found: list[tuple[str, str, list[str]]]) -> 
 # As KeySpans: the separator of a name's forms, the articles a form is also tried without, and how
 # far a Cyrillic word's ending may change.
 FORMS = "|"
-ARTICLES = {"the", "a", "an", "el", "la", "los", "las", "lo", "o", "os", "as", "um", "uma", "un", "una"}
+ARTICLES = {"the", "el", "la", "los", "las", "os", "as"}
+BARE = 6
+PLURAL = 4
 DECLINED = 6
 ENDING = 4
 
@@ -81,7 +83,7 @@ def forms(written: str) -> list[str]:
         first = form.split(" ")[0]
         if " " in form and first.lower() in ARTICLES:
             bare = form[len(first):].strip()
-            if bare not in found:
+            if len(bare) >= BARE and bare not in found:
                 found.append(bare)
     return found
 
@@ -97,7 +99,7 @@ def _pattern(form: str) -> re.Pattern[str]:
             letters = len(each)
             cut = 2 if letters >= DECLINED else 1 if letters >= 4 or (letters == 3 and len(parts) > 1) else 0
             words.append(re.escape(each[:-cut] if cut else each) + (r"[^\W\d_]{0,%d}" % (ENDING + cut) if cut else ""))
-        elif whole and ord(each[0]) < 0x370:
+        elif whole and ord(each[0]) < 0x370 and len(each) >= PLURAL:
             words.append(re.escape(each) + "(?:e?s)?")
         else:
             words.append(re.escape(each))

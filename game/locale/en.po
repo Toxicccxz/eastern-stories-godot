@@ -3080,7 +3080,7 @@ msgid "交易未完成，状态异常；已发生的扣款不会退回。"
 msgstr "The trade didn't finish properly; money already taken won't be refunded."
 
 msgid "道："
-msgstr "says:"
+msgstr ", \""
 
 msgid "未装备"
 msgstr "Not equipped"
@@ -42438,4 +42438,4 @@ msgstr "Latemoon"
 
 msgctxt "lit"
 msgid "黑冠"
-msgstr "black crown"
+msgstr "black crown|black caps"

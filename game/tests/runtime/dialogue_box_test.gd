@@ -103,6 +103,9 @@ func _check_spans() -> void:
 	_check(KeySpans.forms("广场") == ["square", "plaza", "Town Square"], "a name's forms: as a sentence writes it, then its own: %s" % [KeySpans.forms("广场")])
 	var square: String = "There's officials out in the square."
 	_check(_cut(square, KeySpans.find(square, [], ["广场"])[0]) == "square", "found by itself in its sentence form")
+	var town: String = "Go to the Town Square."
+	_check(_cut(town, KeySpans.find(town, [], ["广场"])[0]) == "Town Square", "the longest form the line has: the whole name, not its part")
+	_check(KeySpans.find("He lies in the lines.", ["Li", "Lin"]).is_empty(), "a short name takes no plural")
 	var capital: String = "He rode back to the capital."
 	_check(_cut(capital, KeySpans.find(capital, [], ["京师"])[0]) == "the capital", "a name that opens with an article is found as a sentence writes it")
 	# A line read in letters has their reading speed; one still in 汉字 there keeps the 汉字 speed.
