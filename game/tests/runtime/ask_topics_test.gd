@@ -50,12 +50,16 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(_standing(shown, "老鼠") == NpcInquiry.Standing.FRESH, "老鼠 not yet heard: %s" % [shown])
 	# ES2's own lines are still asked (ask.c takes any topic).
 	_check(map.ask_selected("名字").size() == 2, "名字 still answers with ask.c's line: %s" % [map.ask_selected("名字")])
+	# 封山剑法: the town's hearsay of the school, not yet on the 见识录: marked LORE, after the leads.
+	_check(_standing(shown, "封山剑法") == NpcInquiry.Standing.LORE, "封山剑法's hearsay not yet heard: LORE: %s" % [shown])
+	map.ask_selected("封山剑法")
+	_check(_standing(map.shown_topics_selected(), "封山剑法") == NpcInquiry.Standing.SPENT, "heard, on the 见识录: dimmed: %s" % [map.shown_topics_selected()])
 
 	# Heard: the letter back, 官爷 now says only what it says again: dimmed, last.
 	var lines: Array[String] = map.ask_selected("官爷")
 	_check(lines.any(func(line: String) -> bool: return line.contains("信")) and int(player.state.marks.get("拿回了荐信", 0)) == 1, "官爷: the letter handed back: %s" % [lines])
 	shown = map.shown_topics_selected()
-	_check(not shown.is_empty() and shown.back() == ["官爷", NpcInquiry.Standing.SPENT], "官爷 heard: dimmed, last: %s" % [shown])
+	_check(_standing(shown, "官爷") == NpcInquiry.Standing.SPENT and _leads_first(shown), "官爷 heard: dimmed, among the last: %s" % [shown])
 	map.ask_selected("老鼠")
 	_check(_standing(map.shown_topics_selected(), "老鼠") == NpcInquiry.Standing.SPENT, "老鼠 heard: dimmed")
 	# The rats done: 老鼠 answers anew (a chicken leg): it leads again.
@@ -74,6 +78,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await tree.process_frame
 	var chips: Array[Array] = hud.ask.ask_topic_standings()
 	_check(chips == map.shown_topics_selected(), "the panel's chips are the list: %s" % [chips])
+	# The hearsay's mark is quieter than the gold of what leads (owner 2026-11-29).
+	_check(UiPalette.LORE.s < UiPalette.GOLD.s and UiPalette.LORE.get_luminance() < UiPalette.GOLD.get_luminance(), "LORE's jade is paler and darker than GOLD")
+	_check(UiPalette.LORE.get_luminance() > UiPalette.MUTED.get_luminance(), "and brighter than the dimmed SPENT")
 	var at: int = chips.find_custom(func(row: Array) -> bool: return row[0] == "老鼠")
 	_check(at >= 0 and chips[at][1] == NpcInquiry.Standing.FRESH, "老鼠 answered another way now: not dimmed: %s" % [chips])
 	if at >= 0:
@@ -95,9 +102,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	return {"assertions": assertions, "failures": failures}
 
 
-## LEADS rows come before all others, SPENT rows after all others.
+## LEADS rows come first, then LORE, then FRESH, SPENT last.
 static func _leads_first(shown: Array[Array]) -> bool:
-	var ranks: Array = shown.map(func(row: Array) -> int: return 0 if row[1] == NpcInquiry.Standing.LEADS else 2 if row[1] == NpcInquiry.Standing.SPENT else 1)
+	var order: Array = [NpcInquiry.Standing.LEADS, NpcInquiry.Standing.LORE, NpcInquiry.Standing.FRESH, NpcInquiry.Standing.SPENT]
+	var ranks: Array = shown.map(func(row: Array) -> int: return order.find(row[1]))
 	var sorted: Array = ranks.duplicate()
 	sorted.sort()
 	return ranks == sorted

@@ -415,11 +415,13 @@ func ask_topics_selected() -> Array[String]:
 
 
 ## The 打听 list (DECISIONS「打听话题」): the topics `npc` has an answer of its own to now (not
-## ask.c's 没听说过 or 名字's and 这里's set lines), those that lead somewhere first (LEADS), then the
-## ones not yet heard as they would be answered now, then those heard already (SPENT), each kept
-## in ES2's order. Empty when it cannot be asked.
+## ask.c's 没听说过 or 名字's and 这里's set lines), those that lead somewhere first (LEADS), then
+## those with hearsay the 见识录 lacks (LORE), then the ones not yet heard as they would be
+## answered now, then those heard already (SPENT), each kept in ES2's order. Empty when it
+## cannot be asked.
 func shown_topics(npc: NpcRuntimeState) -> Array[Array]:
 	var leads: Array[Array] = []
+	var lore: Array[Array] = []
 	var fresh: Array[Array] = []
 	var spent: Array[Array] = []
 	if not can_ask(npc):
@@ -432,11 +434,13 @@ func shown_topics(npc: NpcRuntimeState) -> Array[Array]:
 		match topic_standing(npc, topic, asker):
 			NpcInquiry.Standing.LEADS:
 				leads.append([topic, NpcInquiry.Standing.LEADS])
+			NpcInquiry.Standing.LORE:
+				lore.append([topic, NpcInquiry.Standing.LORE])
 			NpcInquiry.Standing.SPENT:
 				spent.append([topic, NpcInquiry.Standing.SPENT])
 			_:
 				fresh.append([topic, NpcInquiry.Standing.FRESH])
-	return leads + fresh + spent
+	return leads + lore + fresh + spent
 
 
 ## Whether shown_topics(`npc`) would list anything (without judging how each stands).
@@ -456,8 +460,8 @@ func shown_topics_selected() -> Array[Array]:
 
 
 ## How `topic` of `npc` stands for the player now (NpcInquiry.Standing): its answer moves
-## something on, or a quest step or a 任务 page entry waits for it (LEADS); heard before and
-## answered the same way now (SPENT); else FRESH. One lying unconscious answers nothing: FRESH.
+## something on, or a quest step or a 任务 page entry waits for it (LEADS); it tells a school's
+## hearsay the 见识录 lacks (LORE); heard before and answered the same way now (SPENT); else FRESH. One lying unconscious answers nothing: FRESH.
 func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker = null) -> NpcInquiry.Standing:
 	if npc == null or _player == null or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
 		return NpcInquiry.Standing.FRESH
@@ -471,6 +475,9 @@ func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker
 		or JournalLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.journal_chains())
 	):
 		return NpcInquiry.Standing.LEADS
+	var hearsay: String = NpcInquiry.hearsay_now(definition, topic, who, npc.flags(), npc.forgotten_topics())
+	if not hearsay.is_empty() and not CombatInsights.has_heard(_player.state, hearsay):
+		return NpcInquiry.Standing.LORE
 	var heard: int = int(_player.state.asked_topics.get(NpcInquiry.heard_key(definition, topic), 0))
 	if heard != 0 and heard == NpcInquiry.answer_id_of(definition, topic, who, npc.flags(), npc.forgotten_topics()):
 		return NpcInquiry.Standing.SPENT

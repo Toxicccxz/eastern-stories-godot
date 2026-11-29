@@ -148,7 +148,8 @@ func relabel() -> void:
 		_ui.dialogue_box.answer_as_written([tr("你可以打听这些事情：")])
 
 
-## A topic chip as its standing shows it: LEADS gold, SPENT muted, FRESH as the theme has it.
+## A topic chip as its standing shows it: LEADS gold, LORE a quiet jade (seen, never louder than
+## the gold), SPENT muted, FRESH as the theme has it.
 static func _style_topic(button: Button, standing: NpcInquiry.Standing) -> void:
 	button.set_meta(&"standing", standing)
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
@@ -156,6 +157,8 @@ static func _style_topic(button: Button, standing: NpcInquiry.Standing) -> void:
 		match standing:
 			NpcInquiry.Standing.LEADS:
 				button.add_theme_color_override(state, UiPalette.GOLD)
+			NpcInquiry.Standing.LORE:
+				button.add_theme_color_override(state, UiPalette.LORE)
 			NpcInquiry.Standing.SPENT:
 				button.add_theme_color_override(state, UiPalette.MUTED)
 

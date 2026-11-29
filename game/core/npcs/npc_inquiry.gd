@@ -22,8 +22,9 @@ const FIRST_KEE_CASE: int = 1000
 ## How a listed topic stands for the asker now (DECISIONS「打听话题」): FRESH not yet heard as it
 ## would be answered now; LEADS its answer moves something on (moves_on(), or a quest step or a
 ## 任务 page entry waits for it: the caller knows those); SPENT heard before and answered the same
-## way now (CharacterState.asked_topics).
-enum Standing { FRESH, LEADS, SPENT }
+## way now (CharacterState.asked_topics); LORE its answer is a line of a school's hearsay the
+## 见识录 does not have yet (owner 2026-11-29: marked, less than LEADS).
+enum Standing { FRESH, LEADS, SPENT, LORE }
 
 ## ask.c msg_dunno, $n the NPC.
 const DUNNO: Array[String] = [
@@ -200,6 +201,18 @@ static func moves_on(definition: NpcDefinition, topic: String, asker: Asker, npc
 		or rule.attacks or rule.leaves or not rule.also_leaves.is_empty() or rule.restage
 		or (rule.pardons_thief and asker.thief > 0)
 	)
+
+
+## The 见识录 key (CombatInsights) the answer to `topic` now gives: a school's hearsay hung on it
+## (FamilyDefinition.Hearsay) or a guide's 打法; "" for none.
+static func hearsay_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, forgotten: Array[String] = []) -> String:
+	if definition == null or asker == null:
+		return ""
+	var key: String = asked_key(definition, topic)
+	if forgotten.has(key) or _fixed_now(definition.talk(), key, asker):
+		return ""
+	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
+	return "" if rule == null else rule.hearsay
 
 
 ## answer()'s fixed branch: lines of its own, a kee answer only when one fits how hurt the asker is.
