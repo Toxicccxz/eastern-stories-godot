@@ -59,7 +59,7 @@ jobs:
     # a shard nears 12 minutes, add one to the matrix (the repository is public: runners cost
     # nothing, each job's set-up is half a minute). verify.py splits them by the times in
     # tools/ci/suite_seconds.json; when the shards end minutes apart, refresh it from a green
-    # run (tools/ci/refresh_suite_seconds.py). The longest suite (a strength suite, ~8 minutes;
+    # run (tools/ci/refresh_suite_seconds.py). The longest suite (the world soak, ~8 minutes;
     # its own limit in verify.py) is the floor for a shard.
     timeout-minutes: 45
     strategy:
