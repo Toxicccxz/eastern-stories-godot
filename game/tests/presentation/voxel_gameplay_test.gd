@@ -24,6 +24,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree,20)
 	var point: Vector2 = view.camera.unproject_position(view.actors[waiter.character_id].position+Vector3.UP)
 	_check(view.pick_at(point)==waiter.character_id,"click projection identifies the actual waiter")
+	await _check_words(tree,view,waiter.character_id)
 	var click := InputEventMouseButton.new()
 	click.position = point
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -287,6 +288,37 @@ func _check_furnishings(packed: PackedScene, scene: String) -> void:
 				blocked = blocked and tile != null and String(tile.get_custom_data("terrain"))=="blocked"
 	_check(count>0 and blocked,"%s: each of its %d furnishings stands on its blocked layout box" % [scene,count])
 	map.free()
+
+## The words over the map (VoxelLabels): the interface's pixel face, and the size they show at kept
+## through a push-in (owner, 2026-11-29: a scene's close-up grew the names over the faces).
+func _check_words(tree: SceneTree, view: WorldVoxelView, id: StringName) -> void:
+	var name: Label3D = view.labels[id]
+	_check(name.font == GameTheme.pixel_font() and name.font_size % VoxelLabels.FACE_STEP == 0,"a name over a head is in the interface's pixel face, on its grid: %s at %d" % [name.font, name.font_size])
+	await _frames(tree,2)
+	var board := name.get_node_or_null(^"Plate") as MeshInstance3D
+	_check(board != null and board.visible == not name.text.is_empty() and (board.mesh as QuadMesh).size.x > 0.0,"the name stands on its board: %s" % name.text)
+	var rest: float = name.pixel_size
+	view.set_zoom(view.rest_zoom*0.5)
+	await _frames(tree,2)
+	_check(is_equal_approx(name.pixel_size,rest*0.5),"pushed in to half, the name is drawn at half the world size, the same on screen: %f from %f" % [name.pixel_size,rest])
+	view.set_zoom(view.rest_zoom)
+	await _frames(tree,2)
+	_check(is_equal_approx(name.pixel_size,rest),"back at rest, the name is as it was")
+	# With a picture: a font pixel is whole screen pixels, three quarters of the interface's grid
+	# pixel (2 at a grid pixel of 2; the alert mark's larger size 3), whatever the push-in.
+	var words := VoxelLabels.new()
+	var holder := Node3D.new()
+	tree.root.add_child(holder)
+	var plain: Label3D = words.make(holder,"雪工",2.2)
+	var mark: Label3D = words.make(holder,"!",2.7,60)
+	var small: Label3D = words.make(holder,"鼠",1.0,26)
+	words.advance(1.0,0.01,2.0)
+	_check(is_equal_approx(plain.pixel_size*3.0,0.02) and is_equal_approx(mark.pixel_size*5.0,0.03) and small.font_size == 24 and is_equal_approx(small.pixel_size*2.0,0.01),"font pixels are whole screen pixels: %f %f %f" % [plain.pixel_size,mark.pixel_size,small.pixel_size])
+	words.advance(0.5,0.005,2.0)
+	_check(is_equal_approx(plain.pixel_size*3.0,0.01),"pushed in, the same screen pixels: %f" % plain.pixel_size)
+	holder.free()
+	words.advance(1.0)
+	_check(words.count() == 0,"freed labels are let go")
 
 func _frames(tree: SceneTree, count: int) -> void:
 	for frame: int in count:
