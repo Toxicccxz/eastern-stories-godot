@@ -377,7 +377,11 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 	var name: String = tr(definition.display_name)
 	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var here: bool = map.selection.npc_here(npc) == npc
-	if map.selection.can_ask(npc):
+	# DECISIONS「打听话题」: offered only when there is something to ask, say or do in it.
+	if map.selection.can_ask(npc) and (
+		map.selection.has_topics(npc) or not definition.talk().relay_phrases().is_empty()
+		or map.selection.ordination_for(npc) != null
+	):
 		offered.append(InteractionOption.new("打听", _after(select, actions.ask_context)))
 	# 战斗拍数 D: a school's guide explains its way (its own 打听 topic) and spars three harmless
 	# rounds to show it; the rounds are refused in its words (greyed with them).

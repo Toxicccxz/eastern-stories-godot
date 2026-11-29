@@ -1532,6 +1532,11 @@ func ask_topics_selected() -> Array[String]:
 	return selection.ask_topics_selected()
 
 
+## The 打听 list of the selected NPC as [topic, NpcInquiry.Standing] (WorldMapSelection.shown_topics()).
+func shown_topics_selected() -> Array[Array]:
+	return selection.shown_topics_selected()
+
+
 func ask_selected(topic: String) -> Array[String]:
 	return selection.ask_selected(topic)
 

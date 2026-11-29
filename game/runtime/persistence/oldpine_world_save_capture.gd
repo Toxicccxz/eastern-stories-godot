@@ -439,7 +439,7 @@ func _character_snapshot(
 		),
 		state.affiliation,
 		true,
-	).with_marks(state.marks).with_timed_applies(state.timed_applies.entries()).with_quest(state.quest).with_vendetta(state.vendetta).with_applies(state.applies).with_seen_npcs(state.seen_npcs).with_journal(state.journal, state.known_items).with_known_moves(state.known_moves, state.insights).with_atlas(state.visited_maps, state.waypoint_map, state.waypoint_zone).with_counters(state.counters).with_ghost(state.ghost).with_milestones(state.milestones).with_bounty(state.bounty).with_quests(state.quests).with_deeds(state.deeds)
+	).with_marks(state.marks).with_timed_applies(state.timed_applies.entries()).with_quest(state.quest).with_vendetta(state.vendetta).with_applies(state.applies).with_seen_npcs(state.seen_npcs).with_journal(state.journal, state.known_items).with_known_moves(state.known_moves, state.insights).with_atlas(state.visited_maps, state.waypoint_map, state.waypoint_zone).with_counters(state.counters).with_ghost(state.ghost).with_milestones(state.milestones).with_bounty(state.bounty).with_quests(state.quests).with_deeds(state.deeds).with_asked(state.asked_topics)
 
 
 func _character_failure() -> OldPineWorldCaptureResult:

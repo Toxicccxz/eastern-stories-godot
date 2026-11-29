@@ -298,6 +298,29 @@ static func heard(state: CharacterState, npc_id: StringName, topic: String, ques
 	return _look(state, quests, test)
 
 
+## Whether `npc_id`'s answer about `topic` would start a quest or do its current step (heard()
+## without recording: the 打听 list marks the topic, DECISIONS「打听话题」).
+static func waits_for_heard(state: CharacterState, npc_id: StringName, topic: String, quests: Array[StoryQuestDefinition]) -> bool:
+	if state == null:
+		return false
+	var test: Callable = func(condition: JournalEntryDefinition) -> bool:
+		return condition != null and condition.when == JournalEntryDefinition.When.HEARD and StringName(condition.key) == npc_id and condition.topic == topic
+	for quest: StoryQuestDefinition in quests:
+		if not is_started(state, quest) and can_start(state, quest, quests) and quest.starts != null and test.call(quest.starts):
+			return true
+		if not is_active(state, quest):
+			continue
+		var step: StoryQuestDefinition.Step = current_step(state, quest)
+		if step == null:
+			continue
+		if step.is_branch():
+			if step.options.any(func(option: StoryQuestDefinition.Option) -> bool: return test.call(option.condition)):
+				return true
+		elif test.call(step.condition):
+			return true
+	return false
+
+
 ## The player heard `npc_id` say `text`.
 static func chat_heard(state: CharacterState, npc_id: StringName, text: String, quests: Array[StoryQuestDefinition]) -> Array[Fresh]:
 	if text.is_empty():

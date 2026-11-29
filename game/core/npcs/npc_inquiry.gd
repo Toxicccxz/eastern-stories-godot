@@ -13,6 +13,16 @@ const RUMORS: String = "传闻"
 const DEFAULT_TOPICS: Array[String] = [HERE, NAME, RUMORS]
 const ENGLISH_TOPICS: Dictionary[String, String] = {HERE: "here", NAME: "name", RUMORS: "rumors"}
 
+## answer_id_of(): the NPC's fixed lines, and its first rule (the n-th is FIRST_RULE + n).
+const FIXED_ANSWER: int = 1
+const FIRST_RULE: int = 2
+
+## How a listed topic stands for the asker now (DECISIONS「打听话题」): FRESH not yet heard as it
+## would be answered now; LEADS its answer moves something on (moves_on(), or a quest step or a
+## 任务 page entry waits for it: the caller knows those); SPENT heard before and answered the same
+## way now (CharacterState.asked_topics).
+enum Standing { FRESH, LEADS, SPENT }
+
 ## ask.c msg_dunno, $n the NPC.
 const DUNNO: Array[String] = [
 	"%s摇摇头，说道：没听说过。",
@@ -121,6 +131,76 @@ static func topics(definition: NpcDefinition, forgotten: Array[String] = [], mar
 		if not result.has(topic) and not ENGLISH_TOPICS.values().has(topic) and not forgotten.has(topic):
 			result.append(topic)
 	return result
+
+
+## Whether asking `topic` now gets an answer of the NPC's own (DECISIONS「打听话题」): its fixed
+## lines, a rule the asker meets (one with a `chance` counts: it may answer) or its relay_ask();
+## not ask.c's own lines alone (名字's 可真会开玩笑, 这里's 不便多说, 没听说过), which the list leaves out.
+static func answers_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}) -> bool:
+	if definition == null or asker == null:
+		return false
+	var talk: NpcTalk = definition.talk()
+	var key: String = asked_key(definition, topic)
+	if talk.has_answer(key) or not talk.relay_ask().is_empty():
+		return true
+	for rule: NpcInquiryRule in talk.inquiry_rules(key):
+		if rule.matches(asker.marks, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief):
+			return true
+	return false
+
+
+## Which of its own answers the NPC would give to `topic` now (FIXED_ANSWER, FIRST_RULE + n; 0 none). A rule
+## with a `chance` is passed over (no draw is made here).
+static func answer_id_of(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}) -> int:
+	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
+	if definition == null or asker == null:
+		return 0
+	var key: String = asked_key(definition, topic)
+	if definition.talk().has_answer(key):
+		return FIXED_ANSWER
+	return 0 if rule == null else FIRST_RULE + definition.talk().inquiry_rules(key).find(rule)
+
+
+## Whether the answer to `topic` now would move something on for the asker (DECISIONS「打听话题」):
+## a mark or temp they lack, something given, taken or handed over, a title, a pardon, the NPC
+## changing (a mood, leaving, the stage judged again, a making) or an ending. `temps` are the
+## asker's temp marks; `violates_unique` as answer()'s (an item that cannot be made again).
+static func moves_on(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, temps: Dictionary[String, int] = {}, violates_unique: Callable = Callable()) -> bool:
+	if definition == null or asker == null:
+		return false
+	var talk: NpcTalk = definition.talk()
+	var key: String = asked_key(definition, topic)
+	var lacks: Callable = func(mark: String) -> bool: return not mark.is_empty() and int(asker.marks.get(mark, 0)) == 0
+	if talk.has_answer(key):
+		return talk.answer_marks(key).any(lacks)
+	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
+	if rule == null:
+		return false
+	if not rule.gives.is_empty():
+		# A unique thing already in the world is not made again: the rule only says its taken_lines.
+		return not (violates_unique.is_valid() and violates_unique.call(rule.gives))
+	return (
+		lacks.call(rule.mark_asker) or rule.marks_asker.any(lacks)
+		or (not rule.temp_asker.is_empty() and int(temps.get(rule.temp_asker, 0)) == 0)
+		or not rule.takes.is_empty() or not rule.hands_over.is_empty() or rule.make != null
+		or not rule.title.is_empty() or not rule.epilogue.is_empty() or not rule.mood.is_empty()
+		or rule.attacks or rule.leaves or not rule.also_leaves.is_empty() or rule.restage
+		or (rule.pardons_thief and asker.thief > 0)
+	)
+
+
+## The rule that would answer `topic` now, a `chance` one passed over; null for none.
+static func _rule_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool]) -> NpcInquiryRule:
+	if definition == null or asker == null:
+		return null
+	var key: String = asked_key(definition, topic)
+	return NpcInquiryRule.decide(definition.talk().inquiry_rules(key), asker.marks, null, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief)
+
+
+## The key a topic is remembered under once heard (CharacterState.asked_topics): the NPC's
+## unnamed definition (every 旅客 alike) and the key asked.
+static func heard_key(definition: NpcDefinition, topic: String) -> String:
+	return "%s/%s" % [NpcDefinition.unnamed_id(definition.definition_id), asked_key(definition, topic)]
 
 
 ## The key ES2 is asked for a listed topic: 这里 asks `here` when only that is answered.

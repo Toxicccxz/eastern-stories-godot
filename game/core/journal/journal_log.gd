@@ -75,6 +75,21 @@ static func heard_entries(state: CharacterState, npc_id: StringName, topic: Stri
 	return recorded
 
 
+## Whether an entry not yet recorded waits for `npc_id`'s answer about `topic` (heard_entries()
+## without recording: the 打听 list marks the topic, DECISIONS「打听话题」).
+static func waits_for_heard(state: CharacterState, npc_id: StringName, topic: String, chains: Array[JournalChainDefinition]) -> bool:
+	if state == null:
+		return false
+	for chain: JournalChainDefinition in chains:
+		for entry: JournalEntryDefinition in chain.entries:
+			if (
+				entry.when == JournalEntryDefinition.When.HEARD and not state.journal.has(chain.key_of(entry))
+				and StringName(entry.key) == npc_id and entry.topic == topic
+			):
+				return true
+	return false
+
+
 ## The player heard `npc_id` say `text` (a chat line, in the world or in a fight): the
 ## entries that wait for those words are recorded.
 static func chat_heard(state: CharacterState, npc_id: StringName, text: String, chains: Array[JournalChainDefinition]) -> Array[Fresh]:

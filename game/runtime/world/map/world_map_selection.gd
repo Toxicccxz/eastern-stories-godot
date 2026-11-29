@@ -405,12 +405,84 @@ static func _kee_percent(state: CharacterState) -> int:
 	return 0 if state.vitality.maximum <= 0 else state.vitality.effective * 100 / state.vitality.maximum
 
 
-## What the selected NPC can be asked about, in ES2's listing order (NpcInquiry).
+## What the selected NPC can be asked about, in ES2's listing order (NpcInquiry): every
+## topic ask.c takes, 这里, 名字 and 传闻 among them. The 打听 list shows shown_topics().
 func ask_topics_selected() -> Array[String]:
 	var topics: Array[String] = []
 	if can_ask_selected():
 		topics = NpcInquiry.topics(selected_npc().definition(), selected_npc().forgotten_topics(), _player.state.marks)
 	return topics
+
+
+## The 打听 list (DECISIONS「打听话题」): the topics `npc` has an answer of its own to now (not
+## ask.c's 没听说过 or 名字's and 这里's set lines), those that lead somewhere first (LEADS), then the
+## ones not yet heard as they would be answered now, then those heard already (SPENT), each kept
+## in ES2's order. Empty when it cannot be asked.
+func shown_topics(npc: NpcRuntimeState) -> Array[Array]:
+	var leads: Array[Array] = []
+	var fresh: Array[Array] = []
+	var spent: Array[Array] = []
+	if not can_ask(npc):
+		return leads
+	var definition: NpcDefinition = npc.definition()
+	var asker: NpcInquiry.Asker = _asker()
+	for topic: String in NpcInquiry.topics(definition, npc.forgotten_topics(), _player.state.marks):
+		if not NpcInquiry.answers_now(definition, topic, asker, npc.flags()):
+			continue
+		match topic_standing(npc, topic, asker):
+			NpcInquiry.Standing.LEADS:
+				leads.append([topic, NpcInquiry.Standing.LEADS])
+			NpcInquiry.Standing.SPENT:
+				spent.append([topic, NpcInquiry.Standing.SPENT])
+			_:
+				fresh.append([topic, NpcInquiry.Standing.FRESH])
+	return leads + fresh + spent
+
+
+## Whether shown_topics(`npc`) would list anything (without judging how each stands).
+func has_topics(npc: NpcRuntimeState) -> bool:
+	if not can_ask(npc):
+		return false
+	var asker: NpcInquiry.Asker = _asker()
+	for topic: String in NpcInquiry.topics(npc.definition(), npc.forgotten_topics(), _player.state.marks):
+		if NpcInquiry.answers_now(npc.definition(), topic, asker, npc.flags()):
+			return true
+	return false
+
+
+## shown_topics() of the selected NPC.
+func shown_topics_selected() -> Array[Array]:
+	return shown_topics(selected_npc()) if can_ask_selected() else []
+
+
+## How `topic` of `npc` stands for the player now (NpcInquiry.Standing): its answer moves
+## something on, or a quest step or a 任务 page entry waits for it (LEADS); heard before and
+## answered the same way now (SPENT); else FRESH.
+func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker = null) -> NpcInquiry.Standing:
+	if npc == null or _player == null:
+		return NpcInquiry.Standing.FRESH
+	var definition: NpcDefinition = npc.definition()
+	var who: NpcInquiry.Asker = _asker() if asker == null else asker
+	var key: String = NpcInquiry.asked_key(definition, topic)
+	var catalog: ContentCatalog = GameContent.catalog()
+	if (
+		NpcInquiry.moves_on(definition, topic, who, npc.flags(), _player.temp_marks, _map.floor_items.violates_unique)
+		or StoryQuestLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.story_quests())
+		or JournalLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.journal_chains())
+	):
+		return NpcInquiry.Standing.LEADS
+	var heard: int = int(_player.state.asked_topics.get(NpcInquiry.heard_key(definition, topic), 0))
+	if heard != 0 and heard == NpcInquiry.answer_id_of(definition, topic, who, npc.flags()):
+		return NpcInquiry.Standing.SPENT
+	return NpcInquiry.Standing.FRESH
+
+
+## The player as ask.c's asker: rankd.c's facts, how hurt they are, their marks and what they carry.
+func _asker() -> NpcInquiry.Asker:
+	var asker := NpcInquiry.Asker.new(_player.state.gender, _player.facts.age, _player.state.affiliation.class_id, _kee_percent(_player.state), _player.state.marks, _player.state.progression.combat_experience, _map.acts.facts().carried)
+	asker.family_id = _player.state.family.family_id
+	asker.thief = CrimeRecord.thief(_player.state)
+	return asker
 
 
 ## ask <npc> about <topic> on the selected NPC; its lines go to the log too. What
@@ -421,9 +493,7 @@ func ask_selected(topic: String) -> Array[String]:
 		return []
 	var target: NpcRuntimeState = selected_npc()
 	var zone: ZoneDefinition = GameContent.catalog().zone(target.world_location().zone_id)
-	var asker := NpcInquiry.Asker.new(_player.state.gender, _player.facts.age, _player.state.affiliation.class_id, _kee_percent(_player.state), _player.state.marks, _player.state.progression.combat_experience, _map.acts.facts().carried)
-	asker.family_id = _player.state.family.family_id
-	asker.thief = CrimeRecord.thief(_player.state)
+	var asker: NpcInquiry.Asker = _asker()
 	var answer: NpcInquiry.Answer = NpcInquiry.answer(
 		target.definition(), target.character_state.gender, target.age,
 		target.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE,
@@ -503,6 +573,16 @@ func ask_selected(topic: String) -> Array[String]:
 	# 晚月 B (DECISIONS「演完回屋」): the answer changes who is on the stage, judged in front of the player.
 	if answer.restage and session != null:
 		WorldStoryPresence.stage(session, _map)
+	# DECISIONS「打听话题」: heard, the topic is remembered with the answer it would get now that the
+	# answer is done (its marks set, its gift carried): asked again for that, it shows dimmed — the
+	# 好了好了 that follows a told story is not news. An answer that differs later shows again.
+	if answer.answered and target.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
+		var now: int = NpcInquiry.answer_id_of(target.definition(), topic, _asker(), target.flags())
+		var heard_key: String = NpcInquiry.heard_key(target.definition(), topic)
+		if now != 0:
+			_player.state.asked_topics[heard_key] = now
+		else:
+			_player.state.asked_topics.erase(heard_key)
 	# 终章 C: an answer that ends the story (DECISIONS「结局讲述」).
 	if not answer.epilogue.is_empty():
 		session.play_epilogue(answer.epilogue)
@@ -598,7 +678,13 @@ func say_beside_selected(phrase: String) -> Array[String]:
 ## here and awake. 默认 (DECISIONS 山烟寺 B): ES2's add_action also shaved one before a
 ## master lying unconscious, whose say does nothing; here he must be awake.
 func ordination_selected() -> NpcOrdination:
-	var target: NpcRuntimeState = selected_npc() if can_ask_selected() else null
+	return ordination_for(selected_npc()) if can_ask_selected() else null
+
+
+## ordination_selected() for any NPC that can be asked.
+func ordination_for(target: NpcRuntimeState) -> NpcOrdination:
+	if not can_ask(target):
+		return null
 	var ordination: NpcOrdination = null if target == null else target.definition().ordination()
 	if ordination == null or target.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or _player.temp_marks.get(ordination.temp, 0) == 0:
 		return null

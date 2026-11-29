@@ -181,6 +181,7 @@ func _test_journal_and_known_items() -> void:
 	player.character.known_moves = {"es2:adm/daemons/race/beast/bite": 3}
 	player.character.insights = {"lesson/liuh-ken": 2, "habit/snow.npc.girl/fonxansword/1/perform": 3}
 	player.character.visited_maps = {"snow.outdoor": 1, "snow.inn": 2}
+	player.character.asked_topics = {"snow.npc.waiter/官爷": 3, "snow.npc.waiter/老鼠": 4}
 	player.character.waypoint_map = &"snow.inn"
 	player.character.waypoint_zone = &"snow.inn"
 	var with_both := GameSaveSnapshot.new(source.metadata, source.session_kind, source.item_id_allocator, player, source.npc_spawn_states, source.corpses, source.items, source.combat_rng, source.npc_initialization_rng, source.world_interaction_rng)
@@ -194,6 +195,7 @@ func _test_journal_and_known_items() -> void:
 	_assert_eq(decoded.snapshot.player.character.known_moves, {"es2:adm/daemons/race/beast/bite": 3}, "the moves watched (识招) come back with their counts")
 	_assert_eq(decoded.snapshot.player.character.insights, {"habit/snow.npc.girl/fonxansword/1/perform": 3, "lesson/liuh-ken": 2}, "the 见识录's notes (战斗拍数 D) come back")
 	_assert_eq(decoded.snapshot.player.character.visited_maps, {"snow.inn": 2, "snow.outdoor": 1}, "the maps stood on come back with their order")
+	_assert_eq(decoded.snapshot.player.character.asked_topics, {"snow.npc.waiter/官爷": 3, "snow.npc.waiter/老鼠": 4}, "the 打听 topics heard come back with which answer (DECISIONS「打听话题」)")
 	_assert_eq(decoded.snapshot.player.character.waypoint_map, &"snow.inn", "the 指路 comes back")
 	_assert_eq(decoded.snapshot.player.character.waypoint_zone, &"snow.inn", "with its zone")
 	_assert_eq(GameSaveJsonCodec.encode(decoded.snapshot).text, encoded.text, "both re-encode the same")

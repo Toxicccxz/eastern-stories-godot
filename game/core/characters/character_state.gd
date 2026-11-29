@@ -91,6 +91,10 @@ var known_moves: Dictionary[String, int] = {}
 ## (lesson/<skill>), the NPCs' beat habits (habit/<npc>/<skill>/<beat>/<tag>: a count). Native.
 ## Saved; empty for NPCs.
 var insights: Dictionary[String, int] = {}
+## The 打听 topics the player has heard answered (NpcInquiry.heard_key(): "<npc>/<topic>"), each
+## with which of the NPC's answers it would get once heard (NpcInquiry.answer_id_of()): one that
+## would be answered that way again is shown dimmed (DECISIONS「打听话题」). Native. Saved; empty for NPCs.
+var asked_topics: Dictionary[String, int] = {}
 ## The maps the player has stood on (地图页; DECISIONS「总图」), each with the order it was first
 ## reached in. Native. Saved; empty for NPCs.
 var visited_maps: Dictionary[String, int] = {}

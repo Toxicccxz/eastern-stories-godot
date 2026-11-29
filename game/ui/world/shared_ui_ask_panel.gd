@@ -77,7 +77,10 @@ func open_ask() -> void:
 		_presentation_layout.holding.add_child(_ask_panel)
 	for child: Node in _ask_topics.get_children():
 		child.queue_free()
-	for topic: String in map.ask_topics_selected():
+	# DECISIONS「打听话题」: only topics it answers in its own words; those that lead somewhere
+	# first, in gold; those heard already last, dimmed (still asked).
+	for row: Array in map.shown_topics_selected():
+		var topic: String = row[0]
 		var button := Button.new()
 		button.name = "Topic"
 		button.text = ShownText.label(tr(topic))
@@ -85,6 +88,7 @@ func open_ask() -> void:
 		button.theme_type_variation = &"ChipButton"
 		button.custom_minimum_size = Vector2(80, 40)
 		button.pressed.connect(_ask_topic.bind(topic))
+		_style_topic(button, row[1])
 		_ask_topics.add_child(button)
 	for child: Node in _ask_relay.get_children():
 		child.queue_free()
@@ -144,6 +148,39 @@ func relabel() -> void:
 		_ui.dialogue_box.answer_as_written([tr("你可以打听这些事情：")])
 
 
+## A topic chip as its standing shows it: LEADS gold, SPENT muted, FRESH as the theme has it.
+static func _style_topic(button: Button, standing: NpcInquiry.Standing) -> void:
+	button.set_meta(&"standing", standing)
+	for state: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+		button.remove_theme_color_override(state)
+		match standing:
+			NpcInquiry.Standing.LEADS:
+				button.add_theme_color_override(state, UiPalette.GOLD)
+			NpcInquiry.Standing.SPENT:
+				button.add_theme_color_override(state, UiPalette.MUTED)
+
+
+## After an answer the chips stay where they are (the one pressed keeps its place under the
+## cursor); each shows how it stands now. The order is made again on the next 打听.
+func _restyle_topics(map: WorldMapController) -> void:
+	var npc: NpcRuntimeState = map.selected_npc()
+	if npc == null or _ask_topics == null:
+		return
+	for child: Node in _ask_topics.get_children():
+		if child.has_meta(&"topic") and not child.is_queued_for_deletion():
+			_style_topic(child as Button, map.selection.topic_standing(npc, String(child.get_meta(&"topic"))))
+
+
+## How the shown topics stand, as [topic, NpcInquiry.Standing] (tests and the walk).
+func ask_topic_standings() -> Array[Array]:
+	var result: Array[Array] = []
+	if _ask_topics != null and _shown():
+		for child: Node in _ask_topics.get_children():
+			if child.has_meta(&"topic") and not child.is_queued_for_deletion():
+				result.append([String(child.get_meta(&"topic")), child.get_meta(&"standing")])
+	return result
+
+
 ## The 打听 panel shows (in the dialogue box, or the shared frame).
 func _shown() -> bool:
 	return _ask_panel != null and (_presentation_layout._content == _ask_panel or _ui.dialogue_box.hosted() == _ask_panel)
@@ -187,6 +224,7 @@ func _ask_now(topic: String) -> void:
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.ask_selected(topic)
 		_ask_answer.text = "\n".join(lines)
+		_restyle_topics(map)
 		_refresh_ask_verbs(map)
 		_presentation_layout.refresh_rows()
 		_answered(map, waiting, lines)

@@ -233,8 +233,11 @@ func _test_ask_panel(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(hud.ask_is_enabled(), "打听 李火狮")
 	hud.open_ask()
 	await tree.process_frame
-	_check(hud.ask_topics_shown() == ["这里", "名字", "传闻", "柳家拳法", "门房", "打法"], "the topics: %s" % [hud.ask_topics_shown()])
+	# DECISIONS「打听话题」: 传闻 he has no answer of his own to (ask.c's 没听说过) is not listed.
+	_check(hud.ask_topics_shown() == ["这里", "名字", "柳家拳法", "门房", "打法"], "the topics: %s" % [hud.ask_topics_shown()])
+	_check(hud.ask.ask_topic_standings().all(func(row: Array) -> bool: return row[1] == NpcInquiry.Standing.FRESH), "none heard yet: %s" % [hud.ask.ask_topic_standings()])
 	hud.ask._ask_topic("柳家拳法")
+	_check(hud.ask.ask_topic_standings()[2] == ["柳家拳法", NpcInquiry.Standing.SPENT], "heard: dimmed where it stands: %s" % [hud.ask.ask_topic_standings()])
 	_check(hud.ask_answer_text() == "你向李火狮打听有关『柳家拳法』的消息。\n李火狮说道：哦....说来惭愧，小弟这套拳法还没学得到家, 柳馆主就教我在这里传艺。", "the answer under the list")
 	_check(hud.log_lines().back() == "李火狮说道：哦....说来惭愧，小弟这套拳法还没学得到家, 柳馆主就教我在这里传艺。", "and in the log")
 	hud.dismiss_current_panel()
