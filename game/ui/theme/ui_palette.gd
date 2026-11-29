@@ -32,6 +32,9 @@ const RUST := Color("8f4a22")
 const BRONZE := Color("7a6034")
 const BRONZE_SIDE := Color("3d2d16")
 const PATINA := Color("4f8f78")
+## 打听's hearsay the 见识录 lacks (DECISIONS「打听话题」): a pale, greyed jade, darker and less
+## saturated than GOLD, which stays the louder mark (the topics that lead somewhere).
+const LORE := Color("9fc2ad")
 ## A speech bubble's paper and its darker edge; a key's bone tile.
 const PAPER := Color("f1e6c8")
 const PAPER_SIDE := Color("a38a5e")
