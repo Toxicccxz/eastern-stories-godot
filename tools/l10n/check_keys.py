@@ -16,6 +16,7 @@ read, not a gate). `--strict` exits 1 when anything is listed.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -54,29 +55,65 @@ def _walk(node: object, where: str, found: list[tuple[str, str, list[str]]]) -> 
             _walk(value, where, found)
 
 
+# As KeySpans: the separator of a name's forms, the articles a form is also tried without, and how
+# far a Cyrillic word's ending may change.
+FORMS = "|"
+ARTICLES = {"the", "a", "an", "el", "la", "los", "las", "lo", "o", "os", "as", "um", "uma", "un", "una"}
+DECLINED = 6
+ENDING = 4
+
+
 def _lettered(char: str) -> bool:
-    # As KeySpans._letter: digits, A–Z, a–z, and the accented Latin letters.
-    return (char.isascii() and char.isalnum()) or 0xC0 <= ord(char) <= 0x24F
+    # As KeySpans._letter: digits, A–Z, a–z, the accented Latin letters, Greek and Cyrillic.
+    code = ord(char)
+    return (char.isascii() and char.isalnum()) or 0xC0 <= code <= 0x24F or 0x370 <= code <= 0x52F
+
+
+def forms(written: str) -> list[str]:
+    """A name's forms as KeySpans.forms() makes them from its text (FORMS between them), each also
+    without an article it opens with."""
+    found: list[str] = []
+    for each in written.replace(WORD_JOINER, "").split(FORMS):
+        form = each.strip()
+        if not form or form in found:
+            continue
+        found.append(form)
+        first = form.split(" ")[0]
+        if " " in form and first.lower() in ARTICLES:
+            bare = form[len(first):].strip()
+            if bare not in found:
+                found.append(bare)
+    return found
+
+
+def _pattern(form: str) -> re.Pattern[str]:
+    """As KeySpans._pattern(): the form's words in order, in lower case; a Latin word may take a
+    plural s or es, a Cyrillic one change its ending."""
+    parts = form.lower().replace("-", " ").split()
+    words = []
+    for each in parts:
+        whole = all(_lettered(char) for char in each)
+        if whole and 0x400 <= ord(each[0]) <= 0x52F:
+            letters = len(each)
+            cut = 2 if letters >= DECLINED else 1 if letters >= 4 or (letters == 3 and len(parts) > 1) else 0
+            words.append(re.escape(each[:-cut] if cut else each) + (r"[^\W\d_]{0,%d}" % (ENDING + cut) if cut else ""))
+        elif whole and ord(each[0]) < 0x370:
+            words.append(re.escape(each) + "(?:e?s)?")
+        else:
+            words.append(re.escape(each))
+    return re.compile(r"(?<![^\W_])" + r"[\s\-]+".join(words) + r"(?![^\W_])")
 
 
 def stands_in(line: str, word: str) -> bool:
-    """Whether `word` stands in `line` as KeySpans looks for it: a whole word, in any case, where
-    it is written in letters."""
+    """Whether one of `word`'s forms stands in `line` as KeySpans looks for it: in letters as whole
+    words, in any case, with the endings it allows; in any other script as written."""
     line = line.replace(WORD_JOINER, "")
-    word = word.replace(WORD_JOINER, "").strip()
-    if not word:
-        return False
-    if not (_lettered(word[0]) or _lettered(word[-1])):
-        return word in line
-    low, wanted = line.lower(), word.lower()
-    start = low.find(wanted)
-    while start >= 0:
-        end = start + len(wanted)
-        before = start > 0 and _lettered(word[0]) and _lettered(line[start - 1])
-        after = end < len(line) and _lettered(word[-1]) and _lettered(line[end])
-        if not before and not after:
+    for form in forms(word):
+        if not (_lettered(form[0]) or _lettered(form[-1])):
+            if form in line:
+                return True
+        elif _pattern(form).search(line.lower()):
             return True
-        start = low.find(wanted, start + 1)
     return False
 
 
@@ -92,7 +129,8 @@ def lost_in(po: Path, lines: list[tuple[str, str, list[str]]]) -> list[str]:
         if shown is None:
             continue  # The line is not translated: it shows in Chinese, and so do its words.
         for key in keys:
-            word = lit.get(key) or translated.get(key, key)
+            # Its forms as a line writes it (KeySpans.CONTEXT), then its own translation.
+            word = FORMS.join(part for part in (lit.get(key, ""), translated.get(key, key)) if part)
             if not stands_in(shown, word):
                 problems.append(f"{po.name}: {where}: 「{key}」→「{word}」 is not in: {shown}")
     return problems

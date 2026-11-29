@@ -76,11 +76,23 @@ func _check_spans() -> void:
 	var lettered: Array[Vector2i] = KeySpans.find(english, ["Old Pine Ridge", "Li"])
 	_check(lettered.size() == 2 and lettered[0] == Vector2i(0, 2) and _cut(english, lettered[1]) == "old pine ridge", "letters match whole words in any case: %s" % [lettered])
 	_check(KeySpans.find("Lightning struck.", ["Li"]).is_empty(), "not inside another word")
+	# Latin letters take a plural and no other ending: Officers in White, not office for Officer.
+	var officers: String = "Two Officers in White wait at the office; he waited."
+	_check(_cut(officers, KeySpans.find(officers, ["Officer in White"])[0]) == "Officers in White", "a plural is lit")
+	_check(KeySpans.find("He waited at the office.", ["Waiter", "Officer"]).is_empty(), "Waiter is not lit in waited, Officer not in office")
+	# Cyrillic declines: the ending may change (Радужная терраса → Радужной террасе, Хребет → Хребте).
+	var russian: String = "О Радужной террасе спроси на Хребте Старых сосен."
+	var declined: Array[Vector2i] = KeySpans.find(russian, ["Радужная терраса", "Хребет Старых сосен"])
+	_check(declined.size() == 2 and _cut(russian, declined[0]) == "Радужной террасе" and _cut(russian, declined[1]) == "Хребте Старых сосен", "declined words lit: %s" % [declined])
 	# Another language: the word is translated, then looked for in the translated line.
 	var translation := Translation.new()
 	translation.locale = "en"
 	translation.add_message("老松岭", "Old Pine Ridge")
 	translation.add_message("子时", "the hour of the rat")
+	# A name's forms in a sentence (context lit, | between) besides its own (Town Square).
+	translation.add_message("广场", "Town Square")
+	translation.add_message("广场", "square|plaza", KeySpans.CONTEXT)
+	translation.add_message("京师", "The Capital")
 	var locale: String = TranslationServer.get_locale()
 	TranslationServer.add_translation(translation)
 	TranslationServer.set_locale("en")
@@ -88,6 +100,11 @@ func _check_spans() -> void:
 	var translated: Array[Vector2i] = KeySpans.find(shown, ["老松岭", "子时"])
 	_check(translated.size() == 1 and _cut(shown, translated[0]) == "Old Pine Ridge", "the shown language's word in the shown line: %s" % [translated])
 	_check(KeySpans.missing(shown, ["老松岭", "子时"]) == ["子时"], "a translation that lost the word: listed, nothing breaks")
+	_check(KeySpans.forms("广场") == ["square", "plaza", "Town Square"], "a name's forms: as a sentence writes it, then its own: %s" % [KeySpans.forms("广场")])
+	var square: String = "There's officials out in the square."
+	_check(_cut(square, KeySpans.find(square, [], ["广场"])[0]) == "square", "found by itself in its sentence form")
+	var capital: String = "He rode back to the capital."
+	_check(_cut(capital, KeySpans.find(capital, [], ["京师"])[0]) == "the capital", "a name that opens with an article is found as a sentence writes it")
 	# A line read in letters has their reading speed; one still in 汉字 there keeps the 汉字 speed.
 	_check(WorldDialogueBox._read_language(shown) == "en" and WorldDialogueBox._read_language("他几个起落，往北面去了。") == "", "the reading speed follows what the line is written in")
 	TranslationServer.set_locale(locale)

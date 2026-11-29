@@ -36,9 +36,29 @@ func sentence(npc_name: String, respect: String) -> String:
 		# TRANSLATORS: whisper.c, an NPC ({npc}) whispering to the player.
 		return TranslationServer.translate("{npc}在你的耳边悄声说道：{line}").format({"npc": npc, "line": body})
 	if emote:
-		# TRANSLATORS: what an NPC does, after its name: {npc}笑咪咪地说道：……
-		return TranslationServer.translate("{npc}{action}").format({"npc": npc, "action": body})
+		return acting(npc, body)
 	return TranslationServer.translate("{npc}说道：{line}").format({"npc": npc, "line": body})
+
+
+## What `npc` (a shown name) does, `action` after the name (笑咪咪地说道：……) in the shown language.
+## A language that spaces its words gets the space between the two even where the action lost its
+## own (NpcTalk.line() strips a translation's leading space: Shang Jue unties, not Shang Jueunties);
+## an action that goes on from the name itself ('s hand…) and a language that writes its words
+## together (店小二笑道, 점소이가 웃는다) get none.
+static func acting(npc: String, action: String) -> String:
+	# TRANSLATORS: what an NPC does, after its name: {npc}笑咪咪地说道：……
+	var template: String = TranslationServer.translate("{npc}{action}")
+	var before: String = template.get_slice("{action}", 0).format({"npc": npc})
+	var body: String = action.strip_edges(true, false)
+	if not before.is_empty() and not body.is_empty() and _spaced_letter(body[0]) and (_spaced_letter(before[-1]) or before[-1] in ["}", ".", ","]):
+		body = " " + body
+	return template.format({"npc": npc, "action": body})
+
+
+## A letter of a script that puts spaces between its words (Latin, Greek, Cyrillic), or a digit.
+static func _spaced_letter(character: String) -> bool:
+	var code: int = character.unicode_at(0)
+	return (code >= 0x30 and code <= 0x39) or (code >= 0x41 and code <= 0x5A) or (code >= 0x61 and code <= 0x7A) or (code >= 0xC0 and code <= 0x24F) or (code >= 0x370 and code <= 0x52F)
 
 
 ## The colour ES2 prints it in: whisper.c's GRN, else its authored colour.

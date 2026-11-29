@@ -217,7 +217,7 @@ func spar_selected() -> CombatSliceInitiationResult:
 	else:
 		for line: NpcSparConsent.Line in consent.lines:
 			var text: String = tr(line.text).replace("$RESPECT", tr(consent.respect)).replace("$SELF", tr(consent.npc_self))
-			lines.append(tr("{npc}{action}").format({"npc": name, "action": text}) if line.emote else tr("{npc}说道：{line}").format({"npc": name, "line": text}))
+			lines.append(NpcLine.acting(name, text) if line.emote else tr("{npc}说道：{line}").format({"npc": name, "line": text}))
 	if not started:
 		lines.append(tr("看起来%s并不想跟你较量。") % name)
 	elif not consent.kill and spar_is_armed(target):

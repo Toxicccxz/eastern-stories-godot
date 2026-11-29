@@ -52,6 +52,16 @@ class LitWordsTest(unittest.TestCase):
         self.assertTrue(check_keys.stands_in("도사는 노\u2060송\u2060령으로 갔소.", "노송령"))
         self.assertFalse(check_keys.stands_in("He left.", ""))
 
+    def test_forms_plurals_and_declension(self) -> None:
+        # As KeySpans: several forms with | between, an article left off, a Latin plural (and no
+        # other ending), a Cyrillic word's ending changed.
+        self.assertTrue(check_keys.stands_in("out in the square", "Town Square|square"))
+        self.assertTrue(check_keys.stands_in("back to capital", "The Capital"))
+        self.assertTrue(check_keys.stands_in("two Officers in White", "Officer in White"))
+        self.assertFalse(check_keys.stands_in("he waited", "Waiter"))
+        self.assertTrue(check_keys.stands_in("О Радужной террасе", "Радужная терраса"))
+        self.assertTrue(check_keys.stands_in("на Хребте Старых сосен", "Хребет Старых сосен"))
+
     def test_shipped_translations_light_every_marked_word(self) -> None:
         # Not a rule of the game (a word a line lacks is simply not lit): the shipped translations
         # are kept clean so that a new miss shows up here and is looked at.

@@ -1194,8 +1194,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var shown_name: String = move.display_name if not move.display_name.is_empty() else String(move.action_id).get_slice("/", String(move.action_id).get_slice_count("/") - 1)
-	title.text = tr(shown_name)
+	title.text = BattleNarrator.shown_move_name(move)
 	title.add_theme_font_size_override("font_size", GameTheme.text_size(18))
 	lines.add_child(title)
 	var sub := Label.new()

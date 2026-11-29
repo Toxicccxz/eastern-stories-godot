@@ -27,6 +27,13 @@ const SPEECH_MARK: String = "道："
 const SPEECH_MARK_REACH: int = 10
 ## In a language that spaces its words the speaker is counted in words (Трактирный слуга говорит: «).
 const SPEECH_MARK_WORDS: int = 6
+## How the game itself writes a line someone says (NpcLine, the answers, a master's words…): who
+## says it and what. A line known to be said by `speaker` is found by the shown language's own
+## wording of these (Waiter says, "…" — 점소이가 말한다. “…” — 店小二说道：…), whatever word that
+## language uses; SPEECH_MARK is left for the lines written whole (屠夫边剔骨头边嘟囔着：…).
+const SAID_TEMPLATES: Array[String] = ["{npc}说道：{line}", "{npc}在你的耳边悄声说道：{line}"]
+## Stands in for what is said while a template's opening is put in its finished form.
+const _SAID_HERE: String = "\u0001"
 
 var _ui: SharedGameplayUI
 ## character id -> [PanelContainer, seconds left]
@@ -51,11 +58,12 @@ func say(speaker: NpcRuntimeState, lines: Array[String], alert: bool = false) ->
 		return
 	var shown: Array[String] = []
 	var emote: bool = true
+	var name: String = TranslationServer.translate(speaker.definition().display_name)
 	for line: String in lines:
-		var text: String = bubble_text(line)
+		var text: String = bubble_text(line, name)
 		if not text.is_empty():
 			shown.append(text)
-			emote = emote and not is_speech(line)
+			emote = emote and not is_speech(line, name)
 	var text: String = "\n".join(shown)
 	var seconds: float = GameContent.catalog().pacing().feel.bubble_seconds(text)
 	if seconds <= 0.0 or text.is_empty():
@@ -93,11 +101,12 @@ func forget(character_id: StringName) -> void:
 		_bubbles.erase(character_id)
 
 
-## `line` is said (it hands over to what is said early on: 店小二说道：…), not only done.
-## (A Korean line's word joiners are not counted: KoreanText.)
-static func is_speech(line: String) -> bool:
+## `line` is said (it hands over to what is said early on: 店小二说道：…), not only done: by
+## `speaker` (its shown name; "" not known) in the game's own wording of a said line, else by the
+## language's speech mark. (A Korean line's word joiners are not counted: KoreanText.)
+static func is_speech(line: String, speaker: String = "") -> bool:
 	var text: String = KoreanText.without_joiners(line).strip_edges()
-	return _within_reach(text, text.find(_said()))
+	return not _opening(text, speaker).is_empty() or _within_reach(text, text.find(_said()))
 
 
 ## Whether the mark at `mark` comes early enough in `text` to hand over to what is said.
@@ -110,10 +119,17 @@ static func _within_reach(text: String, mark: int) -> bool:
 	return mark <= SPEECH_MARK_REACH
 
 
-## What a bubble says for `line`: what is said, without who says it. A language whose mark
-## opens the quote (Korean: 말한다. “, Japanese: 「, Russian: «) loses the closing quote too.
-static func bubble_text(line: String) -> String:
+## What a bubble says for `line`: what is said, without who says it (`speaker`: its shown name,
+## "" not known). A language whose wording opens a quote (Waiter says, ", 말한다. “, 「, «) loses
+## the closing one too.
+static func bubble_text(line: String, speaker: String = "") -> String:
 	var text: String = KoreanText.without_joiners(line).strip_edges()
+	var opening: Array[String] = _opening(text, speaker)
+	if not opening.is_empty():
+		text = text.substr(opening[0].length()).strip_edges()
+		if not opening[1].is_empty() and text.ends_with(opening[1]):
+			text = text.left(-opening[1].length()).strip_edges()
+		return ShownText.of(text)
 	var said: String = _said()
 	var mark: int = text.find(said)
 	if _within_reach(text, mark):
@@ -126,6 +142,30 @@ static func bubble_text(line: String) -> String:
 
 static func _said() -> String:
 	return KoreanText.without_joiners(TranslationServer.translate(SPEECH_MARK))
+
+
+## How `text` opens when `speaker` says it in the shown language's wording of a said line
+## (SAID_TEMPLATES), as [that opening, the closing after what is said]; [] when it does not. The
+## opening is tried as filled and as finished (a Korean particle picked, a Spanish article put
+## before the name: a line may come either way).
+static func _opening(text: String, speaker: String) -> Array[String]:
+	if speaker.is_empty() or text.is_empty():
+		return []
+	var name: String = KoreanText.without_joiners(speaker)
+	for template: String in SAID_TEMPLATES:
+		var shown: String = KoreanText.without_joiners(TranslationServer.translate(template))
+		if not shown.contains("{line}"):
+			continue
+		var filled: String = shown.format({"npc": name, "line": _SAID_HERE})
+		var opening: String = filled.get_slice(_SAID_HERE, 0)
+		var closing: String = filled.get_slice(_SAID_HERE, 1).strip_edges()
+		if opening.strip_edges().is_empty():
+			continue
+		var finished: String = KoreanText.without_joiners(ShownText.of(filled)).get_slice(_SAID_HERE, 0)
+		for each: String in [opening, finished]:
+			if not each.strip_edges().is_empty() and (text.begins_with(each) or text.to_lower().begins_with(each.to_lower())):
+				return [each, closing]
+	return []
 
 
 func _process(delta: float) -> void:

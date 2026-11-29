@@ -4836,7 +4836,7 @@ msgstr ""
 #. an NPC's say() in a fight: {npc} its name, {line} what it says.
 #. an NPC's say() out of a fight: {npc} its name, {line} what it says.
 #. a line an NPC said, quoted under a 任务 page entry (as the ask wrote it).
-#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/journal_stories.gd
+#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/journal_stories.gd ui/world/world_speech_bubbles.gd
 msgid "{npc}说道：{line}"
 msgstr ""
 
@@ -6057,12 +6057,12 @@ msgid "{npc}对你说道：这里是{place}，至于其它的，{self}不便多�
 msgstr ""
 
 #. whisper.c, an NPC ({npc}) whispering to the player.
-#: core/npcs/npc_line.gd
+#: core/npcs/npc_line.gd ui/world/world_speech_bubbles.gd
 msgid "{npc}在你的耳边悄声说道：{line}"
 msgstr ""
 
 #. what an NPC does, after its name: {npc}笑咪咪地说道：……
-#: core/npcs/npc_line.gd runtime/world/map/world_map_selection.gd
+#: core/npcs/npc_line.gd
 msgid "{npc}{action}"
 msgstr ""
 
