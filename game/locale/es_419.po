@@ -42212,3 +42212,71 @@ msgstr "En el patio de las afueras, Shen Shuyu sigue recorriendo su forma de esp
 
 msgid "镇外小院的书案上，两只杯子一直倒扣着。下雨的夜里，瓦屋的灯总要点到很晚。"
 msgstr "Sobre el escritorio del patio de las afueras, las dos tazas siguen boca abajo. Las noches de lluvia, la lámpara de la casa de tejas arde hasta tarde."
+
+msgctxt "lit"
+msgid "晚月庄"
+msgstr "Luna Tardía"
+
+msgctxt "lit"
+msgid "民夫"
+msgstr "peones|peón"
+
+msgctxt "lit"
+msgid "镖局"
+msgstr "agencia|Escoltas"
+
+msgctxt "lit"
+msgid "经楼"
+msgstr "Biblioteca de escrituras"
+
+msgctxt "lit"
+msgid "玉螺湖"
+msgstr "Caracola de Jade"
+
+msgctxt "lit"
+msgid "前殿"
+msgstr "salón principal"
+
+msgctxt "lit"
+msgid "山路转角"
+msgstr "recodo del camino"
+
+msgctxt "lit"
+msgid "客房"
+msgstr "habitación de invitados|habitaciones de arriba"
+
+msgctxt "lit"
+msgid "野羊山"
+msgstr "Fuerte de las Cabras"
+
+msgctxt "lit"
+msgid "账房"
+msgstr "contable"
+
+msgctxt "lit"
+msgid "竹林"
+msgstr "bambú"
+
+msgctxt "lit"
+msgid "流云轩"
+msgstr "Cenador"
+
+msgctxt "lit"
+msgid "卖身契"
+msgstr "contratos de venta"
+
+msgctxt "lit"
+msgid "黑冠道士"
+msgstr "taoísta de gorro negro|taoístas de gorro negro"
+
+msgctxt "lit"
+msgid "会首的屋"
+msgstr "cuarto de su jefe"
+
+msgctxt "lit"
+msgid "工地"
+msgstr "obra"
+
+msgctxt "lit"
+msgid "杀手"
+msgstr "asesinos"

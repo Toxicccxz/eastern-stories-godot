@@ -47,6 +47,10 @@ wrong. This catches them. Rules (docs/production/english_style.md):
   forms você|m|f, {n:te|o|a}); no ¿ ¡; no tu-verbs of Portugal (vós, vosso), no word from the
   style guide's never list
 
+A message under the context "lit" is the forms a sentence writes a name in (Town Square → square;
+several with | between), which the game looks for to light the name in a line (KeySpans): any
+message the template has may get one.
+
 `python tools/l10n/check_po.py [game/locale/en.po ...]` prints the problems; exit 1 if any.
 """
 
@@ -137,6 +141,9 @@ def _count(text: str, token: str) -> int:
 
 def problems_in(po: Path, pot: Path = POT) -> list[str]:
     known = {(ctx, msgid) for ctx, msgid, _ in parse(pot)}
+    # A name's forms as a sentence writes it (msgctxt "lit", KeySpans): any message the template has
+    # may get them, so the game finds the name in a line to light it (关键信息高亮).
+    known |= {("lit", msgid) for _ctx, msgid in list(known)}
     problems = []
     latin = not po.stem.startswith("zh")
     korean = po.stem.startswith("ko")

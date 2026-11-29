@@ -157,7 +157,7 @@ func _attack(
 	lines.append(BattleNarrationLine.new(
 		vision(_limb_and_weapon(tr(outcome).format({"type": type}), limb, weapon), me, victim, cast), damage if damage > 0 else -1,
 		ColoredLine.PLAIN, summary(me, victim, action, base.outcome, damage, ratio, cast),
-	).with_blow(me, victim, _t(move_name(action)), base.outcome, BattleVitalityBar.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)))
+	).with_blow(me, victim, shown_move_name(action), base.outcome, BattleVitalityBar.band_of_ratio(ratio) if ratio >= 0 and damage > 0 else -1).with_ring(action.tag, base.calculation.ring).with_arms(_weapon_skill(armed, weapon_id), String(action.damage_type)))
 	if damage <= 0:
 		return
 	if status != null:
@@ -181,7 +181,7 @@ static func summary(
 	damage: int, status_ratio: int, cast: BattlePresentationProjection,
 ) -> String:
 	var parts: Dictionary = {
-		"who": _t(cast.display_name(me)), "move": _t(move_name(action)),
+		"who": _t(cast.display_name(me)), "move": shown_move_name(action),
 		"whom": _t(cast.display_name(victim)), "damage": damage,
 	}
 	match outcome:
@@ -211,6 +211,40 @@ static func move_name(action: CombatActionDefinition) -> String:
 		return action.display_name
 	var id: String = String(action.action_id)
 	return id.get_slice("/", id.get_slice_count("/") - 1)
+
+
+## The move's name in the shown language (its button, its title over the fighter, the short form).
+## A name the data gives (咬, 抓) has its own translation; a name taken from the 「」 of the move's
+## text has none, so it is taken from the same text in the shown language: the first thing quoted
+## there ("Peaks Turn, Paths Wind," → Peaks Turn, Paths Wind; «Тропа вьётся меж пиков»; “봉회로전”).
+## The Chinese name where the translated text quotes nothing (繁體 quotes it too: 「峰回路轉」).
+static func shown_move_name(action: CombatActionDefinition) -> String:
+	var name: String = move_name(action)
+	var shown: String = _t(name)
+	if action == null or shown != name or action.legacy_action_text.is_empty():
+		return shown
+	# The text as shown: in the source language (or untranslated) it is the text the name came from.
+	var text: String = TranslationServer.translate(action.legacy_action_text)
+	if text == action.legacy_action_text:
+		return shown
+	var quoted: String = quoted_in(text)
+	return shown if quoted.is_empty() else quoted
+
+
+## The first thing `text` quotes, in any of the marks the shown languages quote with; its own
+## closing comma or stop left off. "" when it quotes nothing.
+static func quoted_in(text: String) -> String:
+	var best: int = -1
+	var found: String = ""
+	for pair: Array in [["「", "」"], ["『", "』"], ["“", "”"], ["«", "»"], ["\"", "\""], ["‘", "’"]]:  # NO_TRANSLATE: quote marks
+		var start: int = text.find(pair[0])
+		if start < 0 or (best >= 0 and start > best):
+			continue
+		var end: int = text.find(pair[1], start + 1)
+		if end > start + 1:
+			best = start
+			found = text.substr(start + 1, end - start - 1)
+	return found.strip_edges().trim_suffix(",").trim_suffix(".").trim_suffix("，").strip_edges()  # NO_TRANSLATE: punctuation
 
 
 ## A special file's lines with its attacks where it made them, each told as an

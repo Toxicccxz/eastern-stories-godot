@@ -195,12 +195,12 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 	var unread: bool = not _pages.is_empty()
 	for index: int in lines.size():
 		var text: String = lines[index]
-		var page: String = WorldSpeechBubbles.bubble_text(text)
+		var page: String = WorldSpeechBubbles.bubble_text(text, speaker_name)
 		if not page.is_empty():
 			var marked: Array[String] = []
 			if index < keys.size():
 				marked.assign(keys[index])
-			_pages.append([speaker_name, page, WorldSpeechBubbles.is_speech(text), who, marked, beats[index] if index < beats.size() else null])
+			_pages.append([speaker_name, page, WorldSpeechBubbles.is_speech(text, speaker_name), who, marked, beats[index] if index < beats.size() else null])
 		elif index < beats.size():
 			# A line with nothing to read has no page: what it shows is gone through at once.
 			_ui.stage_page_left(beats[index])
@@ -258,7 +258,7 @@ func bust_lit(left: bool) -> bool:
 func answer(lines: Array[String]) -> void:
 	var said: Array[String] = []
 	for text: String in lines:
-		var page: String = WorldSpeechBubbles.bubble_text(text)
+		var page: String = WorldSpeechBubbles.bubble_text(text, _name.text)
 		if not page.is_empty():
 			said.append(page)
 	_write_answer(said)

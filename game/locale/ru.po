@@ -46993,3 +46993,55 @@ msgstr "В дворике за городком Шэнь Шуюй всё так 
 
 msgid "镇外小院的书案上，两只杯子一直倒扣着。下雨的夜里，瓦屋的灯总要点到很晚。"
 msgstr "На письменном столе в дворике за городком две чашки так и стоят перевёрнутыми. В дождливые ночи лампа в доме под черепицей горит допоздна."
+
+msgctxt "lit"
+msgid "民夫"
+msgstr "работник"
+
+msgctxt "lit"
+msgid "镖局"
+msgstr "контора"
+
+msgctxt "lit"
+msgid "经楼"
+msgstr "Хранилище писаний"
+
+msgctxt "lit"
+msgid "灵心观"
+msgstr "монастырь Линсинь"
+
+msgctxt "lit"
+msgid "玉螺湖"
+msgstr "Юйлоху"
+
+msgctxt "lit"
+msgid "杨掌柜"
+msgstr "хозяин Ян|хозяина Яна|хозяину Яну"
+
+msgctxt "lit"
+msgid "福林酒楼"
+msgstr "Фулинь"
+
+msgctxt "lit"
+msgid "竹林"
+msgstr "бамбук"
+
+msgctxt "lit"
+msgid "悟疾风劲竹书"
+msgstr "Бамбук под бурей"
+
+msgctxt "lit"
+msgid "槐阳城"
+msgstr "Хуайян"
+
+msgctxt "lit"
+msgid "野羊山"
+msgstr "Еян"
+
+msgctxt "lit"
+msgid "青石小路"
+msgstr "тропинка из синего камня"
+
+msgctxt "lit"
+msgid "桑邻药铺"
+msgstr "Санлинь"

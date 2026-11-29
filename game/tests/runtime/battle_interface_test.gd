@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_enemy_card(tree)
 	_summaries()
 	_move_hover_and_focus(tree)
+	_marquee(tree)
 	await _beats_panel(tree)
 	_stamps_and_style_word(tree)
 	_folded_beats()
@@ -213,7 +214,40 @@ func _move_hover_and_focus(tree: SceneTree) -> void:
 	projection.chosen_action_id = &""
 	panel.present(projection)
 	check(panel.first_move_button() == a, "nothing chosen: the first move")
+	check(a.find_child("Title", true, false) is MarqueeLabel, "the move's name is a marquee line")
 	panel.free()
+
+
+## A move name too long for its button runs like a marquee while it is pointed at (DECISIONS「各语言
+## 的对白」): not pointed at, cut at its start with an ellipsis and still; pointed at, it moves until
+## its end shows and comes back, never cut; a line that fits stays whole, centred and still.
+func _marquee(tree: SceneTree) -> void:
+	var line := MarqueeLabel.new()
+	tree.root.add_child(line)
+	line.set_process(false)
+	line.label.add_theme_font_size_override(&"font_size", 18)
+	line.size = Vector2(80.0, 24.0)
+	line.label.text = "Peaks Turn, Paths Wind"
+	line._process(5.0)
+	check(line.overflowing() and is_zero_approx(line.offset()) and line.label.clip_text and line.label.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "a long name nobody points at: cut with an ellipsis, still")
+	line.active = true
+	line._process(0.0)
+	check(is_zero_approx(line.offset()), "pointed at: it starts at its start")
+	check(not line.label.clip_text and line.label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "pointed at: never cut with an ellipsis")
+	var moved: float = 0.0
+	for step: int in 40:
+		line._process(0.25)
+		moved = maxf(moved, line.offset())
+	var hidden: float = line.label.get_theme_font(&"font").get_string_size(line.label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x - line.size.x
+	check(moved >= hidden - 1.0, "it moves until its end shows: %.0f of %.0f" % [moved, hidden])
+	line._process(0.6)
+	line.active = false
+	line._process(0.25)
+	check(is_zero_approx(line.offset()) and line.label.clip_text, "pointed away mid-slide: back at its start, cut again")
+	line.label.text = "Jab"
+	line._process(0.25)
+	check(not line.overflowing() and is_zero_approx(line.offset()) and not line.label.clip_text and line.label.size.x == line.size.x and line.label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "a name that fits: whole, centred, still")
+	line.free()
 
 
 ## 战斗拍数 B / 战斗界面第二轮: the panel with the beats — the moves in columns by tag (快 / 重 /

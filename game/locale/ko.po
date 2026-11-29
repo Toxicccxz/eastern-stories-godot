@@ -42334,3 +42334,35 @@ msgstr "마을 밖의 작은 뜰에서 심소우는 여전히 그 검을 걷는�
 
 msgid "镇外小院的书案上，两只杯子一直倒扣着。下雨的夜里，瓦屋的灯总要点到很晚。"
 msgstr "마을 밖의 작은 뜰, 서안 위에는 찻잔 두 개가 늘 엎어져 있다. 비 오는 밤이면 기와집의 등불이 늦게까지 꺼지지 않는다."
+
+msgctxt "lit"
+msgid "黑冠"
+msgstr "검은 관"
+
+msgctxt "lit"
+msgid "客房"
+msgstr "객방"
+
+msgctxt "lit"
+msgid "民夫"
+msgstr "민부"
+
+msgctxt "lit"
+msgid "白衣武官"
+msgstr "흰 옷 무관"
+
+msgctxt "lit"
+msgid "黑衣道士"
+msgstr "검은 옷 도사"
+
+msgctxt "lit"
+msgid "寒於宝衣"
+msgstr "한어의 보의"
+
+msgctxt "lit"
+msgid "竹林"
+msgstr "죽림"
+
+msgctxt "lit"
+msgid "阿牛"
+msgstr "우돌"

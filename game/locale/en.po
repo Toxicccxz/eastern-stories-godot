@@ -3080,7 +3080,7 @@ msgid "交易未完成，状态异常；已发生的扣款不会退回。"
 msgstr "The trade didn't finish properly; money already taken won't be refunded."
 
 msgid "道："
-msgstr "says:"
+msgstr ", \""
 
 msgid "未装备"
 msgstr "Not equipped"
@@ -42363,3 +42363,79 @@ msgstr "In the yard outside town, Shen Shuyu still walks her sword form. He Shou
 
 msgid "镇外小院的书案上，两只杯子一直倒扣着。下雨的夜里，瓦屋的灯总要点到很晚。"
 msgstr "On the writing desk in the yard outside town, the two cups stay turned down. On rainy nights the lamp in the tiled house burns late."
+
+msgctxt "lit"
+msgid "工地"
+msgstr "work site|worksite"
+
+msgctxt "lit"
+msgid "镖局"
+msgstr "agency|Escorts"
+
+msgctxt "lit"
+msgid "经楼"
+msgstr "Scripture Library"
+
+msgctxt "lit"
+msgid "广场"
+msgstr "square"
+
+msgctxt "lit"
+msgid "关北"
+msgstr "Frontier"
+
+msgctxt "lit"
+msgid "玉螺湖"
+msgstr "Jade Conch"
+
+msgctxt "lit"
+msgid "碎石小路"
+msgstr "Gravel Path"
+
+msgctxt "lit"
+msgid "山路转角"
+msgstr "bend in the mountain road"
+
+msgctxt "lit"
+msgid "虹台"
+msgstr "Terrace"
+
+msgctxt "lit"
+msgid "前院"
+msgstr "front courtyard"
+
+msgctxt "lit"
+msgid "青石官道"
+msgstr "bluestone official road"
+
+msgctxt "lit"
+msgid "赌场"
+msgstr "gambling den|casino"
+
+msgctxt "lit"
+msgid "水烟阁"
+msgstr "Waterfog"
+
+msgctxt "lit"
+msgid "密室"
+msgstr "secret chamber"
+
+msgctxt "lit"
+msgid "竹林"
+msgstr "bamboo"
+
+msgctxt "lit"
+msgid "振远总局"
+msgstr "Head Office"
+
+msgctxt "lit"
+msgid "客房"
+msgstr "rooms upstairs"
+
+msgctxt "lit"
+msgid "晚月庄"
+msgstr "Latemoon"
+
+msgctxt "lit"
+msgid "黑冠"
+msgstr "black crown|black caps"
