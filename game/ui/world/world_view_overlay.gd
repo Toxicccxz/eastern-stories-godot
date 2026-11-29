@@ -318,10 +318,12 @@ func _show_banner(seconds: float) -> void:
 ## Over the map at the top, in the middle of what the status card and the room's text leave
 ## free; under the card when it does not fit there (the 界面缩放 at 125% and 150%, a long
 ## name). The room's column counts whether its text shows yet or not: the two come in either
-## order, and the banner stays where it first appeared.
+## order, and the banner stays where it first appeared. A name wider than the screen (some
+## languages' 「Pabellón Nevado · Campo de entrenamiento del…」) goes onto two lines.
 func _place_banner() -> void:
-	_banner.reset_size()
 	var view: Rect2 = get_viewport().get_visible_rect()
+	_fit_banner(view.size.x - 2.0 * BANNER_MARGIN)
+	_banner.reset_size()
 	var left: float = view.position.x
 	var right: float = view.end.x
 	var top: float = view.position.y + BANNER_MARGIN
@@ -343,6 +345,17 @@ func _place_banner() -> void:
 	if _room.visible and not _room_text.text.is_empty() and Rect2(at, _banner.size).intersects(room):
 		at.y = room.end.y + BANNER_MARGIN
 	_banner.position = at.round()
+
+
+## The banner's words wrapped when, with its board round them, they are wider than `most`.
+func _fit_banner(most: float) -> void:
+	var font: Font = _banner_text.get_theme_font("font")
+	var font_size: int = _banner_text.get_theme_font_size("font_size")
+	var room: float = most - _banner.get_theme_stylebox("panel").get_minimum_size().x
+	var wide: bool = font.get_string_size(_banner_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > room
+	_banner_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide else TextServer.AUTOWRAP_OFF
+	_banner_text.custom_minimum_size.x = floorf(room) if wide else 0.0
+	_banner_text.size.x = 0.0
 
 
 ## 「绮云镇 · 卧龙岗」: the region the player is now in and the zone they stand in.

@@ -673,6 +673,7 @@ func _specials(tree: SceneTree) -> void:
 	banner.progress = 1.0 - BattleSpecialBanner.FADE_SHARE * 0.5
 	check(is_equal_approx(banner.fade(), 0.5), "at the end it fades")
 	check(banner.present("荒山虎吟", Vector2(900, 100), Vector2(340, 66), 1.0, false, Color("b3261e"), Color("f6ead2"), 44) and banner.shown_text() == "荒山虎吟", "another takes its place")
+	check(banner.present("Tiger's Roar Over the Barren Mountains, the Long Version of Its Name", Vector2(640, 100), Vector2(420, 92), 1.0, true, Color("b3261e"), Color("f6ead2"), 60) and Rect2(Vector2.ZERO, banner.size).encloses(banner.box()), "a name too long for the screen: written smaller, inside it (%s)" % banner.box())
 	banner.clear()
 	check(not banner.showing() and banner.shown_text().is_empty(), "cleared")
 	banner.queue_free()

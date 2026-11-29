@@ -30,7 +30,8 @@ const PIXEL_FONT_PATH: String = "res://assets/fonts/fusion-pixel-12px-proportion
 const BODY_FONT_PATH: String = PIXEL_FONT_PATH
 ## Glyphs the pixel face lacks.
 const FALLBACK_FONT_PATH: String = "res://assets/fonts/LXGWWenKaiLite-Medium.ttf"
-## The brush hand (志莽行书): only the fight's end stamp keeps it.
+## The brush hand (志莽行书): the fight's brush words (the end stamp, a special's or a move's name,
+## the mode); see brush_font().
 const BRUSH_FONT_PATH: String = "res://assets/fonts/ZhiMangXing-Regular.ttf"
 const GRID: float = UiBlocks.GRID
 ## Titles: two font pixels a grid pixel (3 logical); PIXEL_STEP is one of their pixels.
@@ -84,6 +85,22 @@ static func pixel_font() -> FontFile:
 
 
 static var _text_font: FontVariation
+## Whether the shown language is written in the brush hand (LanguageDefinition.brush; the
+## LocalizationService sets it).
+static var brush_hand: bool = true
+
+
+## The fight's brush words' face: the brush hand where it has the shown language's letters, else
+## the pixel face (its glyphs the language's). Asked for each time words are put up, so a language
+## changed in 设置 is followed.
+static func brush_font() -> Font:
+	return load(BRUSH_FONT_PATH) as Font if brush_hand else pixel_font()
+
+
+## The size brush words asked at `asked` are put up at: as asked in the brush hand, the nearest
+## crisp size in the pixel face.
+static func brush_size(asked: int) -> int:
+	return asked if brush_hand else text_size(asked)
 
 
 ## The interface's text face: the pixel face with its line trimmed to 21 px at 18 (it carries

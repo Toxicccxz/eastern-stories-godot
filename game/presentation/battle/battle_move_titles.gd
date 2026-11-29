@@ -25,13 +25,11 @@ const WORD_SIZE: int = 30
 
 ## Each name shown: {label, id, mine, offset, streak}.
 var _shown: Array[Dictionary] = []
-var _font: Font
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_font = load(GameTheme.BRUSH_FONT_PATH) as Font
 
 
 ## The names over heads now (tests): [text, actor id] each.
@@ -61,11 +59,11 @@ func show_title(view: WorldVoxelView, line: BattleNarrationLine, text: String, s
 	label.name = "MoveTitle"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", _font)
+	label.add_theme_font_override("font", GameTheme.brush_font())
 	var size: float = float(look.get("size", 34))
 	if special:
 		size *= float(moves.get("special_scale", 1.2)) * 1.25
-	label.add_theme_font_size_override("font_size", roundi(size))
+	label.add_theme_font_size_override("font_size", GameTheme.brush_size(roundi(size)))
 	var colours: Dictionary = moves.get("colours", {})
 	var colour := Color(String(moves.get("special_colour", "e9b84c")))
 	if not special and colours.has(line.damage_type):
@@ -97,8 +95,8 @@ func show_word(view: WorldVoxelView, actor_id: StringName, text: String, colour:
 	label.name = "StatusWord"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", _font)
-	label.add_theme_font_size_override("font_size", WORD_SIZE)
+	label.add_theme_font_override("font", GameTheme.brush_font())
+	label.add_theme_font_size_override("font_size", GameTheme.brush_size(WORD_SIZE))
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("font_outline_color", BRUSH_OUTLINE)
 	label.add_theme_constant_override("outline_size", 8)

@@ -6,7 +6,9 @@ extends Control
 ## brush), the name over it in the brush hand. The stroke is laid first, the name pressed on
 ## it, both held, then gone. One at a time: a new one takes the old one's place.
 ## The stroke is drawn in blocks the size of the interface's own pixels (rows of streaks), the
-## same every time for the same name (seeded by it). Presentation only.
+## same every time for the same name (seeded by it). The name is in the brush hand where it has
+## the shown language's letters, else in the language's pixel face (GameTheme.brush_font()), and
+## a name too long for the screen is written smaller. Presentation only.
 
 ## The stroke's rows, top to bottom, as a share of its height.
 const ROWS: int = 11
@@ -15,6 +17,8 @@ const SWEEP_SHARE: float = 0.22
 const PRESS_SHARE: float = 0.12
 const FADE_SHARE: float = 0.2
 const OUTLINE: Color = Color(0.05, 0.03, 0.02, 0.92)
+## The smallest a name is written to fit the screen.
+const LEAST_FONT: int = 18
 
 var _font: Font
 var _text: String = ""
@@ -33,7 +37,6 @@ var _tween: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_font = load(GameTheme.BRUSH_FONT_PATH) as Font
 
 
 ## `text` written at `middle` (this control's space) over `seconds`: the stroke `size` wide and
@@ -46,12 +49,17 @@ func present(text: String, middle: Vector2, size: Vector2, seconds: float, from_
 	_text = text
 	_stroke = stroke
 	_ink = ink
-	_font_size = font_size
+	_font = GameTheme.brush_font()
+	_font_size = GameTheme.brush_size(font_size)
 	_from_left = from_left
-	# Wide enough for the name with a head and a tail to spare, inside the screen.
-	var wide: float = maxf(size.x, _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x + size.y * 1.6)
-	_box = Rect2(middle - Vector2(wide, size.y) / 2.0, Vector2(wide, size.y))
 	var room: Rect2 = Rect2(Vector2.ZERO, get_size()).grow(-8.0)
+	# Wide enough for the name with a head and a tail to spare, inside the screen: a name wider
+	# than that is written smaller (pressed on, it is a quarter larger at first).
+	var most: float = room.size.x - size.y * 1.6
+	while _font_size > LEAST_FONT and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, roundi(_font_size * 1.25)).x > most:
+		_font_size = GameTheme.brush_size(_font_size - 6) if GameTheme.brush_hand else maxi(LEAST_FONT, _font_size - GameTheme.BODY_SIZE)
+	var wide: float = maxf(size.x, _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, _font_size).x + size.y * 1.6)
+	_box = Rect2(middle - Vector2(wide, size.y) / 2.0, Vector2(wide, size.y))
 	if room.size.x > _box.size.x and room.size.y > _box.size.y:
 		_box.position = _box.position.clamp(room.position, room.end - _box.size)
 	_lay(hash(text))

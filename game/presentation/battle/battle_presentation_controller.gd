@@ -541,6 +541,8 @@ func _show_end_stamp() -> void:
 	# time from here (Codex, PR #209).
 	_hold_left = maxf(_hold_left, seconds)
 	end_stamp.text = text
+	end_stamp.add_theme_font_override("font", GameTheme.brush_font())
+	end_stamp.add_theme_font_size_override("font_size", GameTheme.brush_size(STAMP_SIZE))
 	end_stamp.visible = true
 	sounds.play(BattleSounds.SEAL)
 	end_stamp.reset_size()
@@ -901,8 +903,8 @@ func _build() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_title.add_theme_font_override("font", load(GameTheme.BRUSH_FONT_PATH) as Font)
-	_title.add_theme_font_size_override("font_size", TITLE_SIZE)
+	_title.add_theme_font_override("font", GameTheme.brush_font())
+	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(TITLE_SIZE))
 	_title.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.9))
 	_title.mouse_filter = Control.MOUSE_FILTER_PASS
 	head.add_child(_title)
@@ -1051,9 +1053,7 @@ func _build() -> void:
 	end_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	end_stamp.visible = false
 	end_stamp.rotation = deg_to_rad(-8.0)
-	end_stamp.add_theme_font_size_override("font_size", 120)
-	# 界面重做 4: 胜 / 败 in the title's brush hand.
-	end_stamp.add_theme_font_override("font", load(GameTheme.BRUSH_FONT_PATH) as Font)
+	# 界面重做 4: 胜 / 败 in the title's brush hand (the face and size are put on with the words).
 	end_stamp.add_theme_color_override("font_color", BattleCardStage.STAMP_RED)
 	end_stamp.add_theme_color_override("font_outline_color", Color(0.05, 0.07, 0.08, 0.9))
 	end_stamp.add_theme_constant_override("outline_size", 8)
@@ -1093,7 +1093,7 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	action_panel.set_compact(compact)
 	# 战斗演出 A: a short screen takes a smaller title and lower cards; the motto stays.
 	_compact = compact
-	_title.add_theme_font_size_override("font_size", SHORT_TITLE_SIZE if compact else TITLE_SIZE)
+	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if compact else TITLE_SIZE))
 	# The short screen drops the line under the title (the word and its colour say the mode).
 	_motto.visible = not _motto.text.is_empty() and not compact
 	_strip_slot.custom_minimum_size.x = minf(STRIP_WIDTH, metrics.content_rect().size.x - 200.0)
@@ -1120,6 +1120,8 @@ const CARD_GAP: int = 16
 ## The head: the mode's word (brush), the rule under it.
 const TITLE_SIZE: int = 56
 const SHORT_TITLE_SIZE: int = 40
+## 胜 / 败 (界面重做 4).
+const STAMP_SIZE: int = 120
 const RULE_SIZE: Vector2 = Vector2(120, 3)
 ## The recent strip: its width at most, its row's height, how long it stays open untouched.
 const STRIP_WIDTH: float = 760.0
@@ -1500,7 +1502,8 @@ func _show_mode(mode: int) -> void:
 	_shown_mode = mode
 	var look: BattleModeLook = BattleModeLook.of(mode)
 	_title.text = tr(look.title)
-	_title.add_theme_font_size_override("font_size", SHORT_TITLE_SIZE if _compact else TITLE_SIZE)
+	_title.add_theme_font_override("font", GameTheme.brush_font())
+	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if _compact else TITLE_SIZE))
 	# The word in blocks when the pixel face draws it; the Label's own letters then hidden.
 	var built: bool = _projection.completion_outcome < 0 and _voxel_title.present(_title.text, mode)
 	_title.add_theme_color_override("font_color", Color(look.title_color, 0.0) if built else look.title_color)

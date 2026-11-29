@@ -16,6 +16,8 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_data()
 	_check_forms()
+	await _check_banner(tree)
+	_check_languages()
 	await _check_person(tree)
 	await _check_in_a_session(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -48,8 +50,8 @@ func _check_data() -> void:
 		var tier: Dictionary = tiers.get(String(look.get("tier", "")), {})
 		var pose: String = String(look.get("pose", ""))
 		check(
-			not look.is_empty() and float(tier.get("seconds", 0.0)) > 0.0 and (tier.get("size", []) as Array).size() == 2 and int(tier.get("font", 0)) >= 20
-			and BattleArts.KINDS.has(String(look.get("art", ""))) and Color.html_is_valid(String(look.get("stroke", ""))) and Color.html_is_valid(String(look.get("ink", ""))) and Color.html_is_valid(String(look.get("colour", "")))
+			not look.is_empty() and float(tier.get("seconds", 0.0)) > 0.0 and int(tier.get("font", 0)) >= 18
+			and BattleArts.KINDS.has(String(look.get("art", ""))) and Color.html_is_valid(String(look.get("accent", ""))) and Color.html_is_valid(String(look.get("colour", "")))
 			and BattleSounds.FILES.has(StringName(String(look.get("sound", "")))) and (pose.is_empty() or Person.REACTIONS.has(pose)),
 			"moment %s: a tier, an art, colours, a sound the fight has, a pose the figure has" % kind,
 		)
@@ -57,6 +59,54 @@ func _check_data() -> void:
 	var feel: FeelDefinition = TestFeel.production
 	check(feel.training_stage_seconds > 0.0 and feel.growth_moment_seconds > 0.0, "pacing.json turns both on")
 	check(is_zero_approx(FeelDefinition.new().training_stage_seconds) and is_zero_approx(FeelDefinition.new().growth_moment_seconds), "and both are off where the feel is (the suites)")
+
+
+## The banner: the words in the interface's face, kept on the screen, a long line wrapped; in
+## every style it comes, stays and goes.
+func _check_banner(tree: SceneTree) -> void:
+	var layer := CanvasLayer.new()
+	tree.root.add_child(layer)
+	var banner := MomentBanner.new()
+	layer.add_child(banner)
+	banner.size = Vector2(1152, 648)
+	for style: String in MomentBanner.STYLES:
+		banner.style = style
+		check(not banner.present("", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and not banner.showing(), "%s: no words, nothing shown" % style)
+		check(not banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 0.0, 36), "%s: no time, nothing shown" % style)
+		check(banner.present("获得　信件", Vector2(576, 190), UiPalette.GOLD, 2.0, 36) and banner.shown_text() == "获得　信件", "%s: words shown" % style)
+		check(is_equal_approx(banner.box().get_center().x, 576.0) and banner.box().size.x < 500.0, "%s: a short line, round the middle asked (%s)" % [style, banner.box()])
+		var long: String = "Новая школа: Охранная контора Чжэньюань, Задание выполнено: Дворец Нилин"
+		check(banner.present(long, Vector2(20, 10), UiPalette.GOLD, 2.0, 36), "%s: a long line shown" % style)
+		var screen := Rect2(Vector2.ZERO, banner.size)
+		check(screen.encloses(banner.box()) and banner.box().size.x <= banner.size.x * MomentBanner.MOST_WIDE + 2.0 * (MomentBanner.PAD.x + MomentBanner.SEAL + 6.0) + 1.0, "%s: kept inside the screen, at most %.0f%% of it wide (%s)" % [style, MomentBanner.MOST_WIDE * 100.0, banner.box()])
+		check(banner.box().size.y > 80.0, "%s: wrapped onto lines of its own (%s)" % [style, banner.box()])
+		banner.progress = MomentBanner.ENTER_SHARE * 0.5
+		var coming: float = banner.enter()
+		banner.progress = 0.5
+		var staying: float = banner.stay()
+		banner.progress = 1.0 - MomentBanner.LEAVE_SHARE * 0.5
+		check(is_equal_approx(coming, 0.5) and is_equal_approx(staying, 1.0) and is_equal_approx(banner.stay(), 0.5), "%s: comes in, stays, goes" % style)
+		await tree.process_frame
+	banner.clear()
+	check(not banner.showing() and not banner.visible, "cleared")
+	layer.free()
+
+
+## The words in the shown language: finished as a filled line is (a name's article or case: no
+## mark of it left); the fight's brush hand only where it has the language's letters.
+func _check_languages() -> void:
+	var service := LocalizationService.new()
+	var letter := GrowthWatch.Moment.new(GrowthWatch.KEY_ITEM, &"es2:u/cloud/npc/obj/letter")
+	check(GameTheme.brush_hand, "the source language is written in the brush hand")
+	for code: String in ["es_419", "pt_BR", "ru", "ko", "ja", "zh_Hant"]:
+		service.apply(code)
+		var words: String = GrowthMoments.text_of(letter)
+		check(not words.is_empty() and not words.contains("{") and not words.contains("}"), "%s: %s" % [code, words])
+		check(not GameTheme.brush_hand and GameTheme.brush_font() == GameTheme.pixel_font() and GameTheme.brush_size(60) % GameTheme.BODY_SIZE == 0, "%s: the fight's brush words in the pixel face, at a crisp size" % code)
+	service.apply("en")
+	check(GameTheme.brush_hand and GameTheme.brush_size(60) == 60, "English: the brush hand has its letters")
+	service.release()
+	check(GameTheme.brush_hand, "released: as before")
 
 
 ## How each run is shown.
@@ -239,7 +289,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(state.skills.raw_level(&"liuh-ken") == 11 and progress.last_stop == TrainingRun.Stop.LEVEL_UP, "TEST-ONLY: the run ended on the level")
 	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1] == [GrowthWatch.SKILL_LEVEL, "柳家拳　11 级"], "the level is told once: %s" % [hud.growth_moments.shown.slice(told_before)])
 	check(banner_seen == "柳家拳　11 级" and aside_with_banner and art_seen, "its words over the stage while the window is aside, its art on the figure (%s)" % banner_seen)
-	await tree.create_timer(1.5).timeout
+	await tree.create_timer(2.2).timeout
 	var left: int = 0
 	for child: Node in view.actors[me].get_children():
 		left += 1 if child.has_meta(&"growth") else 0
