@@ -32,6 +32,11 @@ const BOARD_LIT := Color(0.45, 0.3, 0.17, 0.95)
 ## under them (GameTheme's TITLE_MENU_TRIM_TOP / _BOTTOM at three texels a pixel).
 const FACE_LEADING_TOP: float = 8.0/3.0
 const FACE_LEADING_BOTTOM: float = 2.0/3.0
+## How far in front of its board a label's letters sort (world units; far less than two names apart).
+const LETTERS_IN_FRONT: float = 0.01
+## The board's middle under the letters' line box, in font pixels (the face draws its letters a
+## little low in the box).
+const BOARD_DROP: float = 0.5
 
 var _labels: Array[Label3D] = []
 var _scale: float = 1.0
@@ -53,8 +58,12 @@ func make(parent: Node3D, text: String, height: float, size: int = 36) -> Label3
 	label.modulate = Color("f0e6ce")
 	# The board stands it off the map; no rim.
 	label.outline_size = 0
-	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop.
+	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop. Its board
+	# draws at the same priority, a hair behind it: the letters come right after their own board,
+	# and one name in front of another covers it, board and all.
 	label.render_priority = VoxelBackdrop.OVER_BACKDROP
+	label.sorting_offset = LETTERS_IN_FRONT
+	label.sorting_use_aabb_center = false
 	parent.add_child(label)
 	set_size(label, size)
 	_labels.append(label)
@@ -106,14 +115,17 @@ func count() -> int:
 	return _labels.size()
 
 
-## The board under `label`'s letters: made the first time, drawn again when the words or their
-## size change, sized with the letters, faded with them.
+## The board under `label`'s letters: made the first time, drawn again when the words shown (the
+## text as translated: a name's text is its source) or their size change, sized with the letters,
+## faded with them, swelling with them (the alert mark's pop).
 func _fit_board(label: Label3D) -> void:
 	var plate := label.get_node_or_null(^"Plate") as MeshInstance3D
 	if plate == null:
 		plate = MeshInstance3D.new()
 		plate.name = "Plate"
 		plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Sorted by the label's own point, as its letters are (LETTERS_IN_FRONT).
+		plate.sorting_use_aabb_center = false
 		plate.mesh = QuadMesh.new()
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -121,25 +133,28 @@ func _fit_board(label: Label3D) -> void:
 		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		material.no_depth_test = true
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		material.render_priority = VoxelBackdrop.OVER_BACKDROP - 1
+		material.billboard_keep_scale = true
+		material.render_priority = VoxelBackdrop.OVER_BACKDROP
 		plate.material_override = material
 		label.add_child(plate)
-	if plate.get_meta(&"text", null) != label.text or plate.get_meta(&"font_size", 0) != label.font_size:
-		plate.set_meta(&"text", label.text)
+	var shown: String = label.atr(label.text) if label.can_auto_translate() else label.text
+	if String(plate.get_meta(&"text", "")) != shown or int(plate.get_meta(&"font_size", 0)) != label.font_size or not plate.has_meta(&"size"):
+		plate.set_meta(&"text", shown)
 		plate.set_meta(&"font_size", label.font_size)
 		var texel: int = label.font_size/FACE_STEP
 		var font: Font = label.font
-		var line: Vector2 = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
+		var line: Vector2 = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
 		# In font pixels: the letters and two on each side, one over and under them.
 		var wide: int = ceili(line.x/float(texel)) + 4
 		var high: int = roundi((font.get_ascent(label.font_size) + font.get_descent(label.font_size))/float(texel) - FACE_LEADING_TOP - FACE_LEADING_BOTTOM) + 2
-		plate.visible = not label.text.strip_edges().is_empty()
-		(plate.material_override as StandardMaterial3D).albedo_texture = _board(wide, high, label.text.hash())
+		plate.visible = not shown.strip_edges().is_empty()
+		(plate.material_override as StandardMaterial3D).albedo_texture = _board(wide, high, shown.hash())
 		plate.set_meta(&"size", Vector2(wide, high)*float(texel))
 	var size: Vector2 = (plate.get_meta(&"size", Vector2.ONE) as Vector2)*label.pixel_size
 	var quad := plate.mesh as QuadMesh
 	if not quad.size.is_equal_approx(size):
 		quad.size = size
+		quad.center_offset.y = -BOARD_DROP*float(label.font_size/FACE_STEP)*label.pixel_size
 	var material := plate.material_override as StandardMaterial3D
 	if not is_equal_approx(material.albedo_color.a, label.modulate.a):
 		material.albedo_color = Color(1, 1, 1, label.modulate.a)
