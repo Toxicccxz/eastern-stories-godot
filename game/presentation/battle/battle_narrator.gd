@@ -236,7 +236,7 @@ static func shown_move_name(action: CombatActionDefinition) -> String:
 static func quoted_in(text: String) -> String:
 	var best: int = -1
 	var found: String = ""
-	for pair: Array in [["「", "」"], ["『", "』"], ["“", "”"], ["«", "»"], ["\"", "\""], ["‘", "’"]]:
+	for pair: Array in [["「", "」"], ["『", "』"], ["“", "”"], ["«", "»"], ["\"", "\""], ["‘", "’"]]:  # NO_TRANSLATE: quote marks
 		var start: int = text.find(pair[0])
 		if start < 0 or (best >= 0 and start > best):
 			continue
@@ -244,7 +244,7 @@ static func quoted_in(text: String) -> String:
 		if end > start + 1:
 			best = start
 			found = text.substr(start + 1, end - start - 1)
-	return found.strip_edges().trim_suffix(",").trim_suffix(".").trim_suffix("，").strip_edges()
+	return found.strip_edges().trim_suffix(",").trim_suffix(".").trim_suffix("，").strip_edges()  # NO_TRANSLATE: punctuation
 
 
 ## A special file's lines with its attacks where it made them, each told as an
