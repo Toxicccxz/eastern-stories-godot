@@ -1,0 +1,191 @@
+class_name VoxelLabels
+extends RefCounted
+
+## The words the voxel view writes over the map itself — a name over a head, a way out's name,
+## the alert mark, 指路 / 目标, a thing on the floor — in the interface's pixel face (缝合像素,
+## GameTheme.pixel_font(); a language's own face swaps in through the same font), so the world
+## and the menus read as one game (owner, 2026-11-29: 霞鹜文楷 here「很出戏」), each on a small
+## dark board with a lit top edge and chipped corners, like the interface's plates (the owner's
+## pick of three: a dark rim, the board, thick letters). Signboards and the other lettering of
+## the props are map art and keep theirs.
+##
+## They are drawn at one size on screen: one of the face's pixels is a whole number of the 3D
+## picture's pixels, about three quarters of the interface's own grid pixel at the default
+## 界面缩放 (a name a little smaller than the text of a menu; the setting grows the interface
+## only), on every map and through every shot. When the camera pushes in (a scene's shot, a
+## fight's), the letters do not grow with the faces (owner, 2026-11-29: they covered the
+## close-up).
+
+## World units a texel of the letters where no picture is drawn (headless), at the camera's resting
+## size.
+const PIXEL_SIZE: float = 0.012
+## A name's font pixel against the interface's grid pixel (rounded to whole pixels).
+const NAME_DOTS: float = 0.75
+## The size (font_size) a name is drawn at; another size is drawn larger or smaller by as much.
+const NAME_SIZE: int = 36
+## The pixel face's own size: drawn at a whole number of it, its grid stays square.
+const FACE_STEP: int = 12
+const BOARD := Color(0.13, 0.09, 0.06, 0.84)
+const BOARD_EDGE := Color(0.33, 0.21, 0.12, 0.95)
+const BOARD_LIT := Color(0.45, 0.3, 0.17, 0.95)
+## The pixel face's line is taller than its letters: this many of its pixels over them and
+## under them (GameTheme's TITLE_MENU_TRIM_TOP / _BOTTOM at three texels a pixel).
+const FACE_LEADING_TOP: float = 8.0/3.0
+const FACE_LEADING_BOTTOM: float = 2.0/3.0
+## How far in front of its board a label's letters sort (world units; far less than two names apart).
+const LETTERS_IN_FRONT: float = 0.01
+## The board's middle under the letters' line box, in font pixels (the face draws its letters a
+## little low in the box).
+const BOARD_DROP: float = 0.5
+
+var _labels: Array[Label3D] = []
+var _scale: float = 1.0
+var _picture_pixel: float = 0.0
+var _dot: float = 0.0
+
+
+## A label of `text` on its board over `parent`, `height` over its foot, at `size` (rounded to the
+## face's grid).
+func make(parent: Node3D, text: String, height: float, size: int = 36) -> Label3D:
+	var label := Label3D.new()
+	label.text = text
+	label.font = GameTheme.pixel_font()
+	label.position.y = height
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	# The face's pixels stay square: each drawn as whole pixels of the picture (_pixel_size()).
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	label.modulate = Color("f0e6ce")
+	# The board stands it off the map; no rim.
+	label.outline_size = 0
+	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop. Its board
+	# draws at the same priority, a hair behind it: the letters come right after their own board,
+	# and one name in front of another covers it, board and all.
+	label.render_priority = VoxelBackdrop.OVER_BACKDROP
+	label.sorting_offset = LETTERS_IN_FRONT
+	label.sorting_use_aabb_center = false
+	parent.add_child(label)
+	set_size(label, size)
+	_labels.append(label)
+	_fit_board(label)
+	return label
+
+
+## `label` at `asked` (the nearest whole number of the face's steps, never none).
+func set_size(label: Label3D, asked: int) -> void:
+	label.font_size = FACE_STEP*maxi(1, roundi(float(asked)/float(FACE_STEP)))
+	label.pixel_size = _pixel_size(label)
+
+
+## Every frame: the camera's size against its resting one (`scale` below 1: pushed in), how much
+## of the world a pixel of the 3D picture is now (`picture_pixel`; 0 where no picture is drawn)
+## and how many of those pixels the interface's grid pixel is (`dot`). Each board follows its
+## letters.
+func advance(scale: float, picture_pixel: float = 0.0, dot: float = 0.0) -> void:
+	var changed: bool = not is_equal_approx(scale, _scale) or not is_equal_approx(picture_pixel, _picture_pixel) or not is_equal_approx(dot, _dot)
+	_scale = scale
+	_picture_pixel = picture_pixel
+	_dot = dot
+	var kept: Array[Label3D] = []
+	for label: Label3D in _labels:
+		if not is_instance_valid(label):
+			continue
+		kept.append(label)
+		if changed or label.get_meta(&"sized", -1) != label.font_size:
+			label.set_meta(&"sized", label.font_size)
+			label.pixel_size = _pixel_size(label)
+		_fit_board(label)
+	_labels = kept
+
+
+## A texel's size in the world. With a picture to draw on, one of the face's pixels is
+## NAME_DOTS of the interface's grid pixel (for a name; larger or smaller with the label's size),
+## rounded to whole pixels of the picture, never none; else PIXEL_SIZE, less as the camera pushes
+## in.
+func _pixel_size(label: Label3D) -> float:
+	var texels: int = maxi(1, label.font_size/FACE_STEP)
+	if _picture_pixel <= 0.0 or _dot <= 0.0:
+		return PIXEL_SIZE*_scale
+	var pixels: int = maxi(1, roundi(_dot*NAME_DOTS*float(label.font_size)/float(NAME_SIZE)))
+	return pixels*_picture_pixel/texels
+
+
+## How many labels it keeps (tests).
+func count() -> int:
+	return _labels.size()
+
+
+## The board under `label`'s letters: made the first time, drawn again when the words shown (the
+## text as translated: a name's text is its source) or their size change, sized with the letters,
+## faded with them, swelling with them (the alert mark's pop).
+func _fit_board(label: Label3D) -> void:
+	var plate := label.get_node_or_null(^"Plate") as MeshInstance3D
+	if plate == null:
+		plate = MeshInstance3D.new()
+		plate.name = "Plate"
+		plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Sorted by the label's own point, as its letters are (LETTERS_IN_FRONT).
+		plate.sorting_use_aabb_center = false
+		plate.mesh = QuadMesh.new()
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		material.no_depth_test = true
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		material.billboard_keep_scale = true
+		material.render_priority = VoxelBackdrop.OVER_BACKDROP
+		plate.material_override = material
+		label.add_child(plate)
+	var shown: String = label.atr(label.text) if label.can_auto_translate() else label.text
+	if String(plate.get_meta(&"text", "")) != shown or int(plate.get_meta(&"font_size", 0)) != label.font_size or not plate.has_meta(&"size"):
+		plate.set_meta(&"text", shown)
+		plate.set_meta(&"font_size", label.font_size)
+		var texel: int = label.font_size/FACE_STEP
+		var font: Font = label.font
+		var line: Vector2 = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size)
+		# In font pixels: the letters and two on each side, one over and under them.
+		var wide: int = ceili(line.x/float(texel)) + 4
+		var high: int = roundi((font.get_ascent(label.font_size) + font.get_descent(label.font_size))/float(texel) - FACE_LEADING_TOP - FACE_LEADING_BOTTOM) + 2
+		plate.visible = not shown.strip_edges().is_empty()
+		(plate.material_override as StandardMaterial3D).albedo_texture = _board(wide, high, shown.hash())
+		plate.set_meta(&"size", Vector2(wide, high)*float(texel))
+	var size: Vector2 = (plate.get_meta(&"size", Vector2.ONE) as Vector2)*label.pixel_size
+	var quad := plate.mesh as QuadMesh
+	if not quad.size.is_equal_approx(size):
+		quad.size = size
+		quad.center_offset.y = -BOARD_DROP*float(label.font_size/FACE_STEP)*label.pixel_size
+	var material := plate.material_override as StandardMaterial3D
+	if not is_equal_approx(material.albedo_color.a, label.modulate.a):
+		material.albedo_color = Color(1, 1, 1, label.modulate.a)
+
+
+static var _boards: Dictionary[String, ImageTexture] = {}
+
+
+## A small board `wide` × `high` font pixels: dark wood, a lit top edge, a darker rim, the corners
+## chipped, a grain line or two (by `seed`).
+static func _board(wide: int, high: int, seed: int) -> ImageTexture:
+	var key: String = "%d|%d|%d" % [wide, high, absi(seed)%7]
+	if _boards.has(key):
+		return _boards[key]
+	var image := Image.create_empty(wide, high, false, Image.FORMAT_RGBA8)
+	image.fill(BOARD)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = absi(seed)%7 + 11
+	for x: int in wide:
+		image.set_pixel(x, 0, BOARD_LIT)
+		image.set_pixel(x, high - 1, BOARD_EDGE)
+	for y: int in high:
+		image.set_pixel(0, y, BOARD_EDGE)
+		image.set_pixel(wide - 1, y, BOARD_EDGE)
+	for corner: Vector2i in [Vector2i(0, 0), Vector2i(wide - 1, 0), Vector2i(0, high - 1), Vector2i(wide - 1, high - 1)]:
+		image.set_pixelv(corner, Color.TRANSPARENT)
+	for grain: int in 2:
+		var y: int = rng.randi_range(2, maxi(2, high - 3))
+		var from: int = rng.randi_range(2, maxi(2, wide/2))
+		for x: int in range(from, mini(wide - 2, from + rng.randi_range(3, 8))):
+			image.set_pixel(x, y, BOARD.darkened(0.25))
+	var texture := ImageTexture.create_from_image(image)
+	_boards[key] = texture
+	return texture
