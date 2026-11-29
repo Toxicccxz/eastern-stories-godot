@@ -58,16 +58,23 @@ A new Godot version pins its own hashes. The script does not commit downloaded f
 python tools/ci/verify.py --godot <path-to-godot-4.7.2>
 ```
 
-The stable order is:
+The steps are:
 
-1. Python tooling unit tests;
-2. repository/static checks;
+1. Python tooling unit tests (beside steps 3 and 4; log `build/verify-tooling-tests.log`, shown
+   only when they fail);
+2. repository/static checks (first, before anything else);
 3. development-project headless editor validation;
 4. every `game/tests/**/*_test.gd` suite, each in its own Godot process, several at once
-   (`--jobs N`, default the CPU count; logs in `build/verify-suites/logs/`);
+   (`--jobs N`, default one per CPU but no more than the free memory holds beside 6 GB for the
+   desktop; a suite waits to start while less than 3 GB is free; logs in
+   `build/verify-suites/logs/`);
 5. real sanitizer plus sanitized-project headless validation, then the start-up smoke on that
    cleaned copy (`tools/ci/start_smoke.py start`: main menu, 新的旅程, a few hundred frames, one
-   save through 系统; any ERROR, SHADER ERROR or SCRIPT ERROR line fails it).
+   save through 系统; any ERROR, SHADER ERROR or SCRIPT ERROR line fails it). The copy is made
+   before step 4; its import and start run beside it (log `build/verify-release-import.log`).
+
+Every Godot process verify starts runs below normal priority, so the desktop stays usable while
+the suites fill every core.
 
 Platform exports are intentionally separate from routine verification.
 
@@ -363,7 +370,9 @@ handling, and the distinction between implementation completion and full integra
 The workflow contains:
 
 - `Godot Verify` on `ubuntu-24.04`, a summary job that passes only when `Godot Verify (checks)`
-  and every `Godot Verify (suites K/N)` shard pass (together they run all of `verify.py`);
+  and every `Godot Verify (suites K/N)` shard pass (together they run all of `verify.py`; the
+  suites are split by `tools/ci/suite_seconds.json`, refreshed from a green run with
+  `python tools/ci/refresh_suite_seconds.py --run <id>`);
 - `Windows Release Build` on `windows-2025`.
 
 CI builds no Android or iOS target since the mobile port was paused (owner 2026-11-04,

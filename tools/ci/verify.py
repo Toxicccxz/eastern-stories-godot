@@ -16,7 +16,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, Callable
 
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -75,8 +75,22 @@ SUITE_GATE_OPEN = "[gate] listening"
 SUITE_ENGINE_ARGUMENTS = ("--headless", "--fixed-fps", "60")
 # Each suite's time on a CI runner: the order suites start in and the split into shards both
 # come from it. A new suite needs no entry (it counts as default_seconds). When the shards
-# drift apart, refresh it from the `[n/N] PASS ... X s` lines of the shard logs.
+# drift apart, refresh it: python tools/ci/refresh_suite_seconds.py --run <a green CI run>.
 SUITE_TIMES = REPOSITORY / "tools/ci/suite_seconds.json"
+# How many suites run at once by default: one per CPU, as many as the free memory holds. A
+# heavy suite (a world build, a cold-process child) peaks near 1.7 GB; the reserve is what the
+# desktop and the editor keep. Before each start the free memory is checked again, so a box
+# that filled up meanwhile (another session's suites, a browser) waits instead of paging.
+GIB = 1024 ** 3
+MEMORY_PER_SUITE = int(1.8 * GIB)
+MEMORY_RESERVE = 6 * GIB
+# A CI runner has no desktop to keep.
+MEMORY_RESERVE_ON_CI = 1 * GIB
+MEMORY_TO_START = 3 * GIB
+# Godot processes run below normal priority: the desktop stays responsive while every core is
+# busy, and nothing else on the box is slower for it when it is idle.
+LOW_PRIORITY_NICENESS = 10
+TOOLING_TESTS = ["-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py", "-v"]
 SUITE_SUMMARY = re.compile(r"^(PASS|FAIL): (\d+) suite\(s\), (\d+) assertions, (\d+) failure\(s\)$")
 
 
@@ -86,10 +100,11 @@ def _run(
     env: dict[str, str] | None = None,
     timeout: float = TOOLING_TIMEOUT_SECONDS,
     fail_on_script_errors: bool = False,
+    echo: BinaryIO | None = None,
 ) -> None:
-    """Runs one step. A Godot step (fail_on_script_errors) has its output relayed and fails
-    on a SCRIPT ERROR line: a crashed import still exits 0. Other steps write straight to
-    the console as before."""
+    """Runs one step. A Godot step (fail_on_script_errors) has its output relayed (to `echo`
+    when given, else the console) and fails on a SCRIPT ERROR line: a crashed import still
+    exits 0. Other steps write straight to the console as before."""
     print(f"+ {' '.join(command)}", flush=True)
     if not fail_on_script_errors:
         try:
@@ -99,9 +114,9 @@ def _run(
         if result.returncode != 0:
             raise RuntimeError(f"verification command failed with exit code {result.returncode}")
         return
-    process = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    process = _popen_low_priority(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     script_errors: list[str] = []
-    relay = threading.Thread(target=_relay_output, args=(process.stdout, script_errors), daemon=True)
+    relay = threading.Thread(target=_relay_output, args=(process.stdout, script_errors, echo), daemon=True)
     relay.start()
     try:
         returncode = process.wait(timeout=timeout)
@@ -122,6 +137,133 @@ def _run(
         raise RuntimeError(f"{len(script_errors)} {SCRIPT_ERROR_MARKER} line(s) in the output:\n{shown}")
 
 
+def _popen_low_priority(command: list[str], **kwargs: object) -> subprocess.Popen[bytes]:
+    """Popen below normal priority (LOW_PRIORITY_NICENESS); the processes it starts inherit it."""
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.BELOW_NORMAL_PRIORITY_CLASS
+    process = subprocess.Popen(command, **kwargs)  # type: ignore[call-overload]
+    if os.name != "nt":
+        try:
+            os.setpriority(os.PRIO_PROCESS, process.pid, LOW_PRIORITY_NICENESS)
+        except OSError:
+            pass
+    return process
+
+
+def available_memory() -> int | None:
+    """The physical memory free for new processes, in bytes; None where it cannot be read."""
+    if os.name == "nt":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("length", ctypes.c_ulong),
+                ("memory_load", ctypes.c_ulong),
+                ("total_physical", ctypes.c_ulonglong),
+                ("available_physical", ctypes.c_ulonglong),
+                ("total_page_file", ctypes.c_ulonglong),
+                ("available_page_file", ctypes.c_ulonglong),
+                ("total_virtual", ctypes.c_ulonglong),
+                ("available_virtual", ctypes.c_ulonglong),
+                ("available_extended_virtual", ctypes.c_ulonglong),
+            ]
+
+        status = MemoryStatus()
+        status.length = ctypes.sizeof(MemoryStatus)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):  # type: ignore[attr-defined]
+            return None
+        return int(status.available_physical)
+    try:
+        with open("/proc/meminfo", encoding="ascii") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+class _BackgroundStep:
+    """A step that runs beside the next ones, its output kept in a log: printed only when it
+    fails, so it does not interleave with theirs."""
+
+    def __init__(self, title: str, command: list[str], log: Path, timeout: float = TOOLING_TIMEOUT_SECONDS) -> None:
+        self.title = title
+        self.log = log
+        self.timeout = timeout
+        self._started = time.monotonic()
+        log.parent.mkdir(parents=True, exist_ok=True)
+        print(f"+ {' '.join(command)} (beside the next steps; log: {_shown(log)})", flush=True)
+        with log.open("wb") as output:
+            self._process = _popen_low_priority(
+                command, cwd=REPOSITORY, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT
+            )
+
+    def finish(self) -> None:
+        """Waits for the step; fails with the end of its log on a nonzero exit or a hang."""
+        remaining = max(1.0, self.timeout - (time.monotonic() - self._started))
+        try:
+            returncode = self._process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            self.stop()
+            raise RuntimeError(f"{self.title} timed out after {self.timeout:g} s and was stopped (log: {_shown(self.log)})") from None
+        lines = [_console_line(raw) for raw in self.log.read_bytes().splitlines()]
+        if returncode != 0:
+            tail = "\n".join(f"  | {line}" for line in lines[-60:])
+            raise RuntimeError(f"{self.title} failed with exit code {returncode} (log: {_shown(self.log)}):\n{tail}")
+        summary = next((line for line in reversed(lines) if line.startswith("Ran ")), "done")
+        print(f"{self.title} PASS ({summary})", flush=True)
+
+    def stop(self) -> None:
+        if self._process.poll() is None:
+            _kill_tree(self._process)
+
+
+class _ReleaseCheck:
+    """Step 5's import of the cleaned copy and its start, on a thread beside step 4. The copy
+    is made before the suites start (preparing it hashes game/ before and after, which a suite
+    writing beside it would upset); its import and start touch only the copy."""
+
+    def __init__(self, godot: Path, godot_env: dict[str, str], release_project: Path) -> None:
+        self.log = REPOSITORY / "build/verify-release-import.log"
+        self._error: BaseException | None = None
+        self._thread = threading.Thread(target=self._check, args=(godot, godot_env, release_project), daemon=True)
+        self._thread.start()
+
+    def _check(self, godot: Path, godot_env: dict[str, str], release_project: Path) -> None:
+        try:
+            self.log.parent.mkdir(parents=True, exist_ok=True)
+            with self.log.open("wb") as echo:
+                try:
+                    _run_import([str(godot), "--headless", "--path", str(release_project), "--editor", "--quit"], godot_env, echo=echo)
+                except RuntimeError as error:
+                    raise RuntimeError(f"release project import: {error} (log: {_shown(self.log)})") from None
+            # The cleaned copy started as a player starts it: main menu, 新的旅程, a few hundred
+            # frames, one save. Any error line fails it (the import above logs missing-import
+            # errors of its own on a cold cache, so only its SCRIPT ERROR lines count).
+            problems = run_start(godot, release_project, REPOSITORY / "build/verify-start-smoke")
+            if problems:
+                raise RuntimeError("release start-up smoke failed (log: build/verify-start-smoke/start.log):\n" + "\n".join(problems[:30]))
+        except BaseException as error:  # noqa: BLE001 - judged on the main thread
+            self._error = error
+
+    def wait(self) -> None:
+        self._thread.join()
+
+    def finish(self) -> None:
+        self.wait()
+        if self._error is not None:
+            raise self._error
+        print("Release start-up smoke PASS", flush=True)
+
+
+def _shown(path: Path) -> str:
+    try:
+        return path.relative_to(REPOSITORY).as_posix()
+    except ValueError:
+        return str(path)
+
+
 class StepCrashed(RuntimeError):
     """A Godot step the process itself crashed out of (a signal, or a Windows fault code)."""
 
@@ -132,17 +274,19 @@ def _crashed(returncode: int) -> bool:
     return returncode < 0 or returncode >= 0xC0000000
 
 
-def _run_import(command: list[str], env: dict[str, str] | None, timeout: float = IMPORT_TIMEOUT_SECONDS) -> None:
+def _run_import(
+    command: list[str], env: dict[str, str] | None, timeout: float = IMPORT_TIMEOUT_SECONDS, echo: BinaryIO | None = None
+) -> None:
     """The editor's headless import, run once more if the process crashed. Godot 4.7.2 now and
     then segfaults on the main thread at exit, after the import has finished and every worker
     thread has ended (CI 2026-11-20: exit -6 or -11, no message, in about one cold import in
     twenty). A second run is warm and short; a crash again, an exit code or a SCRIPT ERROR line
     still fails the step."""
     try:
-        _run(command, env=env, timeout=timeout, fail_on_script_errors=True)
+        _run(command, env=env, timeout=timeout, fail_on_script_errors=True, echo=echo)
     except StepCrashed as crash:
         print(f"{crash}; the import is run once more", flush=True)
-        _run(command, env=env, timeout=timeout, fail_on_script_errors=True)
+        _run(command, env=env, timeout=timeout, fail_on_script_errors=True, echo=echo)
 
 
 class _ScriptErrorCollector:
@@ -170,14 +314,15 @@ def _console_line(raw: bytes) -> str:
     return raw.decode("utf-8", "replace").rstrip().encode("ascii", "backslashreplace").decode("ascii")
 
 
-def _relay_output(stream: BinaryIO, script_errors: list[str]) -> None:
-    """Copies the child's output bytes unchanged and collects its SCRIPT ERROR lines.
-    Keeps draining if the console fails."""
+def _relay_output(stream: BinaryIO, script_errors: list[str], echo: BinaryIO | None = None) -> None:
+    """Copies the child's output bytes unchanged (to `echo`, else the console) and collects its
+    SCRIPT ERROR lines. Keeps draining if the console fails."""
     collector = _ScriptErrorCollector(script_errors)
     for raw in iter(stream.readline, b""):
         try:
-            sys.stdout.buffer.write(raw)
-            sys.stdout.buffer.flush()
+            target = echo if echo is not None else sys.stdout.buffer
+            target.write(raw)
+            target.flush()
         except (AttributeError, OSError, ValueError):
             pass
         collector.feed(_console_line(raw))
@@ -258,34 +403,70 @@ def suite_timeout(suite: str, default: float = SUITE_TIMEOUT_SECONDS) -> float:
     return SUITE_TIMEOUT_OVERRIDES.get(suite, default)
 
 
-def default_jobs() -> int:
-    return os.cpu_count() or 1
+def default_jobs(cpus: int | None = None, available: int | None = None, on_ci: bool | None = None) -> int:
+    """One suite per CPU, no more than the free memory holds beside the reserve."""
+    cpus = cpus or os.cpu_count() or 1
+    if available is None:
+        available = available_memory()
+    if available is None:
+        return cpus
+    if on_ci is None:
+        on_ci = os.environ.get("CI", "").lower() == "true"
+    reserve = MEMORY_RESERVE_ON_CI if on_ci else MEMORY_RESERVE
+    return max(1, min(cpus, (available - reserve) // MEMORY_PER_SUITE))
 
 
 class _SuiteProcesses:
     """The suite processes still running, so an interrupt can stop them together with the
     child Godot processes some suites start (cold-process saves)."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        memory_to_start: int = 0,
+        available: Callable[[], int | None] = available_memory,
+        poll_seconds: float = 1.0,
+    ) -> None:
         self._lock = threading.Lock()
+        self._starting = threading.Lock()
         self._running: set[subprocess.Popen[bytes]] = set()
         self._stopping = False
+        self._memory_to_start = memory_to_start
+        self._available = available
+        self._poll_seconds = poll_seconds
+        self.memory_waits = 0
 
     def start(self, command: list[str], env: dict[str, str], log: BinaryIO) -> subprocess.Popen[bytes] | None:
-        with self._lock:
-            if self._stopping:
-                return None
-            process = subprocess.Popen(
-                command,
-                cwd=REPOSITORY,
-                env=env,
-                stdin=subprocess.DEVNULL,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                start_new_session=os.name != "nt",
-            )
-            self._running.add(process)
-            return process
+        """Starts a suite once memory_to_start is free; at once when none is running, so a box
+        that cannot hold one suite beside the rest still runs them, one at a time."""
+        with self._starting:
+            waited = False
+            while True:
+                with self._lock:
+                    if self._stopping:
+                        return None
+                    if not self._running:
+                        break
+                free = self._available()
+                if free is None or free >= self._memory_to_start:
+                    break
+                waited = True
+                time.sleep(self._poll_seconds)
+            if waited:
+                self.memory_waits += 1
+            with self._lock:
+                if self._stopping:
+                    return None
+                process = _popen_low_priority(
+                    command,
+                    cwd=REPOSITORY,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=os.name != "nt",
+                )
+                self._running.add(process)
+                return process
 
     def finish(self, process: subprocess.Popen[bytes]) -> None:
         with self._lock:
@@ -405,7 +586,7 @@ def run_gameplay_suites(
     jobs = max(1, min(jobs, len(suites)))
     share = f"{len(suites)} suites" if shard is None else f"{len(suites)} of {len(discovered)} suites (shard {shard[0]}/{shard[1]})"
     print(f"{share}, {jobs} at a time; logs in build/verify-suites/logs", flush=True)
-    processes = _SuiteProcesses()
+    processes = _SuiteProcesses(MEMORY_TO_START)
     runs: list[SuiteRun] = []
     started = time.monotonic()
     pool = ThreadPoolExecutor(max_workers=jobs)
@@ -444,7 +625,8 @@ def run_gameplay_suites(
     assertions = sum(run.assertions for run in runs)
     print(
         f"{'PASS' if not failed else 'FAIL'}: {len(runs)} suites, {assertions} assertions, "
-        f"{len(failed)} failed, {elapsed / 60:.1f} min with {jobs} at a time",
+        f"{len(failed)} failed, {elapsed / 60:.1f} min with {jobs} at a time"
+        + (f" ({processes.memory_waits} start(s) waited for free memory)" if processes.memory_waits else ""),
         flush=True,
     )
     if failed:
@@ -467,7 +649,8 @@ def _parser() -> argparse.ArgumentParser:
         "--jobs",
         type=int,
         default=default_jobs(),
-        help="gameplay suites run at the same time (default: the CPU count)",
+        help="gameplay suites run at the same time (default: the CPU count, fewer when the free "
+        "memory holds fewer)",
     )
     return parser
 
@@ -485,16 +668,20 @@ def main(argv: list[str] | None = None) -> int:
     shard = args.suite_shard
     python = sys.executable
     release_project = REPOSITORY / "build/verify-release-project"
+    tooling_tests: _BackgroundStep | None = None
+    release_check: _ReleaseCheck | None = None
     try:
         if shard is None:
-            print("[1/5] Python tooling unit tests", flush=True)
-            _run([python, "-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_*.py", "-v"])
-
             print("[2/5] Repository/static checks", flush=True)
             command = [python, "tools/ci/repository_checks.py"]
             if args.no_git:
                 command.append("--no-git")
             _run(command)
+
+            # A minute of single-core work: it runs beside the import and the suites and is
+            # judged once they are done.
+            print("[1/5] Python tooling unit tests, beside steps 3 and 4", flush=True)
+            tooling_tests = _start_tooling_tests(python)
         else:
             print(f"Suite shard {shard[0]}/{shard[1]}: steps 3 and 4 only (steps 1, 2 and 5 run with --skip-gameplay-tests)", flush=True)
 
@@ -504,6 +691,14 @@ def main(argv: list[str] | None = None) -> int:
         print("[3/5] Development Godot headless editor validation", flush=True)
         _run_import([str(godot), "--headless", "--path", "game", "--editor", "--quit"], godot_env)
 
+        if shard is None:
+            print("[5/5] Actual release sanitizer and sanitized-project validation; its import and start beside step 4", flush=True)
+            prepare_release_project(REPOSITORY / "game", release_project)
+            errors = validate_release_project(release_project)
+            if errors:
+                raise RuntimeError("\n".join(errors))
+            release_check = _start_release_check(godot, godot_env, release_project)
+
         print("[4/5] Complete gameplay test suites, one process each", flush=True)
         if args.skip_gameplay_tests:
             print("SKIPPED (--skip-gameplay-tests)", flush=True)
@@ -512,25 +707,43 @@ def main(argv: list[str] | None = None) -> int:
         if shard is not None:
             print(f"Suite shard {shard[0]}/{shard[1]} PASS", flush=True)
             return 0
-
-        print("[5/5] Actual release sanitizer and sanitized-project validation", flush=True)
-        prepare_release_project(REPOSITORY / "game", release_project)
-        errors = validate_release_project(release_project)
-        if errors:
-            raise RuntimeError("\n".join(errors))
-        _run_import([str(godot), "--headless", "--path", str(release_project), "--editor", "--quit"], godot_env)
-        # The cleaned copy started as a player starts it: main menu, 新的旅程, a few hundred
-        # frames, one save. Any error line fails it (the import above logs missing-import
-        # errors of its own on a cold cache, so only its SCRIPT ERROR lines count).
-        problems = run_start(godot, release_project, REPOSITORY / "build/verify-start-smoke")
-        if problems:
-            raise RuntimeError("release start-up smoke failed (log: build/verify-start-smoke/start.log):\n" + "\n".join(problems[:30]))
-        print("Release start-up smoke PASS", flush=True)
+        if tooling_tests is not None:
+            tooling_tests.finish()
+        if release_check is not None:
+            finishing, release_check = release_check, None
+            finishing.finish()
         print("Phase 10A verification PASS", flush=True)
         return 0
     except (BuildError, OSError, RuntimeError) as error:
+        # A failed step 4 lets the release check end first: its Godot processes write into the
+        # copy the next run deletes.
+        if release_check is not None:
+            release_check.wait()
         print(f"Phase 10A verification failed: {error}", file=sys.stderr)
         return 1
+    finally:
+        if tooling_tests is not None:
+            tooling_tests.stop()
+
+
+# Set for step 1's process: a tooling test that calls main() without standing in for step 1
+# would otherwise start the tooling tests again inside themselves, without end.
+INSIDE_TOOLING_TESTS = "ES_VERIFY_INSIDE_TOOLING_TESTS"
+
+
+def _start_tooling_tests(python: str) -> _BackgroundStep:
+    """Step 1, started beside the next steps (a function of its own for the tests to stand in)."""
+    if os.environ.get(INSIDE_TOOLING_TESTS):
+        raise RuntimeError("verify.py's main() ran inside its own tooling tests without standing in for step 1")
+    os.environ[INSIDE_TOOLING_TESTS] = "1"
+    try:
+        return _BackgroundStep("Python tooling unit tests", [python, *TOOLING_TESTS], REPOSITORY / "build/verify-tooling-tests.log")
+    finally:
+        del os.environ[INSIDE_TOOLING_TESTS]
+
+
+def _start_release_check(godot: Path, godot_env: dict[str, str], release_project: Path) -> _ReleaseCheck:
+    return _ReleaseCheck(godot, godot_env, release_project)
 
 
 if __name__ == "__main__":
