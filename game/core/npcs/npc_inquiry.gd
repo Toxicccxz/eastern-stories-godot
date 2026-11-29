@@ -13,9 +13,11 @@ const RUMORS: String = "传闻"
 const DEFAULT_TOPICS: Array[String] = [HERE, NAME, RUMORS]
 const ENGLISH_TOPICS: Dictionary[String, String] = {HERE: "here", NAME: "name", RUMORS: "rumors"}
 
-## answer_id_of(): the NPC's fixed lines, and its first rule (the n-th is FIRST_RULE + n).
+## answer_id_of(): the NPC's fixed lines, its first rule (the n-th is FIRST_RULE + n) and its first
+## kee case (herbalist.c heal_me(): the n-th is FIRST_KEE_CASE + n).
 const FIXED_ANSWER: int = 1
 const FIRST_RULE: int = 2
+const FIRST_KEE_CASE: int = 1000
 
 ## How a listed topic stands for the asker now (DECISIONS「打听话题」): FRESH not yet heard as it
 ## would be answered now; LEADS its answer moves something on (moves_on(), or a quest step or a
@@ -134,14 +136,19 @@ static func topics(definition: NpcDefinition, forgotten: Array[String] = [], mar
 
 
 ## Whether asking `topic` now gets an answer of the NPC's own (DECISIONS「打听话题」): its fixed
-## lines, a rule the asker meets (one with a `chance` counts: it may answer) or its relay_ask();
-## not ask.c's own lines alone (名字's 可真会开玩笑, 这里's 不便多说, 没听说过), which the list leaves out.
-static func answers_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}) -> bool:
+## lines (a kee answer only for one hurt as it asks), a rule the asker meets (one with a `chance`
+## counts: it may answer) or its relay_ask(); not ask.c's own lines alone (名字's 可真会开玩笑, 这里's
+## 不便多说, 没听说过), which the list leaves out. A topic the NPC deleted (`forgotten`) has only its relay.
+static func answers_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, forgotten: Array[String] = []) -> bool:
 	if definition == null or asker == null:
 		return false
 	var talk: NpcTalk = definition.talk()
+	if not talk.relay_ask().is_empty():
+		return true
 	var key: String = asked_key(definition, topic)
-	if talk.has_answer(key) or not talk.relay_ask().is_empty():
+	if forgotten.has(key):
+		return false
+	if _fixed_now(talk, key, asker):
 		return true
 	for rule: NpcInquiryRule in talk.inquiry_rules(key):
 		if rule.matches(asker.marks, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief):
@@ -149,29 +156,35 @@ static func answers_now(definition: NpcDefinition, topic: String, asker: Asker, 
 	return false
 
 
-## Which of its own answers the NPC would give to `topic` now (FIXED_ANSWER, FIRST_RULE + n; 0 none). A rule
-## with a `chance` is passed over (no draw is made here).
-static func answer_id_of(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}) -> int:
-	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
+## Which of its own answers the NPC would give to `topic` now: FIXED_ANSWER, FIRST_KEE_CASE + n for
+## the n-th kee case, FIRST_RULE + n for the n-th rule; 0 none (ask.c's own lines, a relay, a
+## deleted topic). A rule with a `chance` is passed over (no draw is made here).
+static func answer_id_of(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, forgotten: Array[String] = []) -> int:
 	if definition == null or asker == null:
 		return 0
+	var talk: NpcTalk = definition.talk()
 	var key: String = asked_key(definition, topic)
-	if definition.talk().has_answer(key):
-		return FIXED_ANSWER
-	return 0 if rule == null else FIRST_RULE + definition.talk().inquiry_rules(key).find(rule)
+	if forgotten.has(key):
+		return 0
+	if _fixed_now(talk, key, asker):
+		return FIRST_KEE_CASE + talk.kee_case(key, asker.kee_percent) if talk.answers_by_kee(key) else FIXED_ANSWER
+	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
+	return 0 if rule == null else FIRST_RULE + talk.inquiry_rules(key).find(rule)
 
 
 ## Whether the answer to `topic` now would move something on for the asker (DECISIONS「打听话题」):
 ## a mark or temp they lack, something given, taken or handed over, a title, a pardon, the NPC
 ## changing (a mood, leaving, the stage judged again, a making) or an ending. `temps` are the
 ## asker's temp marks; `violates_unique` as answer()'s (an item that cannot be made again).
-static func moves_on(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, temps: Dictionary[String, int] = {}, violates_unique: Callable = Callable()) -> bool:
+static func moves_on(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, temps: Dictionary[String, int] = {}, violates_unique: Callable = Callable(), forgotten: Array[String] = []) -> bool:
 	if definition == null or asker == null:
 		return false
 	var talk: NpcTalk = definition.talk()
 	var key: String = asked_key(definition, topic)
+	if forgotten.has(key):
+		return false
 	var lacks: Callable = func(mark: String) -> bool: return not mark.is_empty() and int(asker.marks.get(mark, 0)) == 0
-	if talk.has_answer(key):
+	if _fixed_now(talk, key, asker):
 		return talk.answer_marks(key).any(lacks)
 	var rule: NpcInquiryRule = _rule_now(definition, topic, asker, npc_flags)
 	if rule == null:
@@ -187,6 +200,11 @@ static func moves_on(definition: NpcDefinition, topic: String, asker: Asker, npc
 		or rule.attacks or rule.leaves or not rule.also_leaves.is_empty() or rule.restage
 		or (rule.pardons_thief and asker.thief > 0)
 	)
+
+
+## answer()'s fixed branch: lines of its own, a kee answer only when one fits how hurt the asker is.
+static func _fixed_now(talk: NpcTalk, key: String, asker: Asker) -> bool:
+	return talk.has_answer(key) and not (talk.answers_by_kee(key) and talk.answer(key, asker.kee_percent).is_empty())
 
 
 ## The rule that would answer `topic` now, a `chance` one passed over; null for none.

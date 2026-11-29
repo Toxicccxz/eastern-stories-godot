@@ -256,6 +256,15 @@ func answer(topic: String, asker_kee_percent: int = 100) -> PackedStringArray:
 	return _inquiry.get(topic, PackedStringArray())
 
 
+## Which of `topic`'s kee cases answers one at `asker_kee_percent` (answer()'s pick); -1 for none.
+func kee_case(topic: String, asker_kee_percent: int) -> int:
+	var cases: Array = _kee_answers.get(topic, [])
+	for index: int in cases.size():
+		if asker_kee_percent >= (cases[index] as KeeAnswer).at_least:
+			return index
+	return -1
+
+
 ## Whether `topic` is answered by how hurt the asker is (herbalist.c heal_me()).
 func answers_by_kee(topic: String) -> bool:
 	return _kee_answers.has(topic)

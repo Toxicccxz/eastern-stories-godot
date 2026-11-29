@@ -43,6 +43,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 12.0,
@@ -226,6 +227,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -409,6 +411,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 24.0,
@@ -592,6 +595,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -848,6 +852,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 29.0,
@@ -1096,6 +1101,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 10000.0,
 						"composure": 12.0,
@@ -1261,6 +1267,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -1427,6 +1434,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 18.0,
@@ -1610,6 +1618,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 16.0,
@@ -1793,6 +1802,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -1976,6 +1986,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -2159,6 +2170,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 20.0,
@@ -2342,6 +2354,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 16.0,
@@ -2598,6 +2611,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 27.0,
@@ -2781,6 +2795,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 10.0,
@@ -2964,6 +2979,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 16.0,
@@ -3147,6 +3163,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 20.0,
@@ -3330,6 +3347,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 19.0,
@@ -3513,6 +3531,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 12.0,
@@ -3687,6 +3706,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -3844,6 +3864,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 15.0,
@@ -4001,6 +4022,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -4158,6 +4180,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 10.0,
@@ -4315,6 +4338,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 5.0,
@@ -4472,6 +4496,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 11.0,
@@ -4629,6 +4654,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 8.0,
@@ -4786,6 +4812,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 10.0,
@@ -4943,6 +4970,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -5100,6 +5128,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -5257,6 +5286,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 8.0,
@@ -5496,6 +5526,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 2000.0,
 						"composure": 18.0,
@@ -5672,6 +5703,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 5.0,
@@ -5907,6 +5939,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 2000.0,
 						"composure": 22.0,
@@ -6165,6 +6198,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 15.0,
@@ -6421,6 +6455,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -6677,6 +6712,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 19.0,
@@ -7009,6 +7045,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 14.0,
@@ -7198,6 +7235,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 12.0,
@@ -7381,6 +7419,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -7564,6 +7603,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 24.0,
@@ -7747,6 +7787,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -8003,6 +8044,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 29.0,
@@ -8251,6 +8293,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 10000.0,
 						"composure": 12.0,
@@ -8416,6 +8459,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -8582,6 +8626,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 18.0,
@@ -8765,6 +8810,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 16.0,
@@ -8948,6 +8994,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -9131,6 +9178,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -9314,6 +9362,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 20.0,
@@ -9497,6 +9546,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 16.0,
@@ -9753,6 +9803,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 27.0,
@@ -9936,6 +9987,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 10.0,
@@ -10119,6 +10171,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 16.0,
@@ -10302,6 +10355,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 20.0,
@@ -10485,6 +10539,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 19.0,
@@ -10668,6 +10723,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 600.0,
 						"composure": 12.0,
@@ -10842,6 +10898,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -10999,6 +11056,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 15.0,
@@ -11156,6 +11214,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 13.0,
@@ -11313,6 +11372,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 10.0,
@@ -11470,6 +11530,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 5.0,
@@ -11627,6 +11688,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 11.0,
@@ -11784,6 +11846,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 8.0,
@@ -11941,6 +12004,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 10.0,
@@ -12098,6 +12162,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -12255,6 +12320,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 6.0,
@@ -12412,6 +12478,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 8.0,
@@ -12651,6 +12718,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 2000.0,
 						"composure": 18.0,
@@ -12827,6 +12895,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 5.0,
@@ -13062,6 +13131,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 2000.0,
 						"composure": 22.0,
@@ -13320,6 +13390,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 15.0,
@@ -13576,6 +13647,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 25.0,
@@ -13832,6 +13904,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 19.0,
@@ -14164,6 +14237,7 @@
 						"legacy_master_name": "",
 						"master_teacher_id": ""
 					},
+					"asked_topics": {},
 					"attributes": {
 						"bellicosity": 0.0,
 						"composure": 14.0,

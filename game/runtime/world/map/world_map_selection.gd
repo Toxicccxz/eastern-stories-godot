@@ -427,7 +427,7 @@ func shown_topics(npc: NpcRuntimeState) -> Array[Array]:
 	var definition: NpcDefinition = npc.definition()
 	var asker: NpcInquiry.Asker = _asker()
 	for topic: String in NpcInquiry.topics(definition, npc.forgotten_topics(), _player.state.marks):
-		if not NpcInquiry.answers_now(definition, topic, asker, npc.flags()):
+		if not NpcInquiry.answers_now(definition, topic, asker, npc.flags(), npc.forgotten_topics()):
 			continue
 		match topic_standing(npc, topic, asker):
 			NpcInquiry.Standing.LEADS:
@@ -445,7 +445,7 @@ func has_topics(npc: NpcRuntimeState) -> bool:
 		return false
 	var asker: NpcInquiry.Asker = _asker()
 	for topic: String in NpcInquiry.topics(npc.definition(), npc.forgotten_topics(), _player.state.marks):
-		if NpcInquiry.answers_now(npc.definition(), topic, asker, npc.flags()):
+		if NpcInquiry.answers_now(npc.definition(), topic, asker, npc.flags(), npc.forgotten_topics()):
 			return true
 	return false
 
@@ -457,22 +457,22 @@ func shown_topics_selected() -> Array[Array]:
 
 ## How `topic` of `npc` stands for the player now (NpcInquiry.Standing): its answer moves
 ## something on, or a quest step or a 任务 page entry waits for it (LEADS); heard before and
-## answered the same way now (SPENT); else FRESH.
+## answered the same way now (SPENT); else FRESH. One lying unconscious answers nothing: FRESH.
 func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker = null) -> NpcInquiry.Standing:
-	if npc == null or _player == null:
+	if npc == null or _player == null or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
 		return NpcInquiry.Standing.FRESH
 	var definition: NpcDefinition = npc.definition()
 	var who: NpcInquiry.Asker = _asker() if asker == null else asker
 	var key: String = NpcInquiry.asked_key(definition, topic)
 	var catalog: ContentCatalog = GameContent.catalog()
 	if (
-		NpcInquiry.moves_on(definition, topic, who, npc.flags(), _player.temp_marks, _map.floor_items.violates_unique)
+		NpcInquiry.moves_on(definition, topic, who, npc.flags(), _player.temp_marks, _map.floor_items.violates_unique, npc.forgotten_topics())
 		or StoryQuestLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.story_quests())
 		or JournalLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.journal_chains())
 	):
 		return NpcInquiry.Standing.LEADS
 	var heard: int = int(_player.state.asked_topics.get(NpcInquiry.heard_key(definition, topic), 0))
-	if heard != 0 and heard == NpcInquiry.answer_id_of(definition, topic, who, npc.flags()):
+	if heard != 0 and heard == NpcInquiry.answer_id_of(definition, topic, who, npc.flags(), npc.forgotten_topics()):
 		return NpcInquiry.Standing.SPENT
 	return NpcInquiry.Standing.FRESH
 
@@ -577,7 +577,7 @@ func ask_selected(topic: String) -> Array[String]:
 	# answer is done (its marks set, its gift carried): asked again for that, it shows dimmed — the
 	# 好了好了 that follows a told story is not news. An answer that differs later shows again.
 	if answer.answered and target.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
-		var now: int = NpcInquiry.answer_id_of(target.definition(), topic, _asker(), target.flags())
+		var now: int = NpcInquiry.answer_id_of(target.definition(), topic, _asker(), target.flags(), target.forgotten_topics())
 		var heard_key: String = NpcInquiry.heard_key(target.definition(), topic)
 		if now != 0:
 			_player.state.asked_topics[heard_key] = now
