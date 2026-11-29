@@ -641,11 +641,21 @@ func _order(coordinator: CombatEncounterCoordinator) -> void:
 		if move.tag != CombatMoveTags.GUARD and not unaffordable.has(move.action_id) and not locked.has(move.action_id):
 			moves.append(move)
 	var rules: CombatPowerRules = GameContent.catalog().pacing().combat_rules()
-	moves.sort_custom(func(a: CombatActionDefinition, b: CombatActionDefinition) -> bool: return _per_beat(a, coordinator, rules) > _per_beat(b, coordinator, rules))
+	sort_by_per_beat(moves, coordinator, rules)
 	for move: CombatActionDefinition in moves:
 		if coordinator.choose_attack(move.action_id):
 			return
 	coordinator.yield_round()
+
+
+## `moves` best first by _per_beat. Each move's value is worked out once: a move's cost looks
+## through the player's moves, so working it out at every comparison made the policy most of a
+## duel's time. The same comparisons as sorting on _per_beat itself, so the same order.
+static func sort_by_per_beat(moves: Array[CombatActionDefinition], coordinator: CombatEncounterCoordinator, rules: CombatPowerRules) -> void:
+	var value: Dictionary[CombatActionDefinition, float] = {}
+	for move: CombatActionDefinition in moves:
+		value[move] = _per_beat(move, coordinator, rules)
+	moves.sort_custom(func(a: CombatActionDefinition, b: CombatActionDefinition) -> bool: return value[a] > value[b])
 
 
 ## A move's expected damage per beat by its own leans at even odds (attack power equal to the

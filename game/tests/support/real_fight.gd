@@ -68,7 +68,7 @@ static func _order(coordinator: CombatEncounterCoordinator) -> void:
 	for move: CombatActionDefinition in coordinator.player_moves():
 		if move.tag != CombatMoveTags.GUARD and not unaffordable.has(move.action_id) and not locked.has(move.action_id):
 			moves.append(move)
-	moves.sort_custom(func(a: CombatActionDefinition, b: CombatActionDefinition) -> bool: return MainlineFightSim._per_beat(a, coordinator, rules) > MainlineFightSim._per_beat(b, coordinator, rules))
+	MainlineFightSim.sort_by_per_beat(moves, coordinator, rules)
 	for move: CombatActionDefinition in moves:
 		if coordinator.choose_attack(move.action_id):
 			return

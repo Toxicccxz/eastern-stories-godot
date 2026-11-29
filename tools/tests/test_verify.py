@@ -203,7 +203,7 @@ class GameplaySuiteTests(unittest.TestCase):
         # The new suite has no record: it is still assigned, as default_seconds.
         suites = discovered + ["res://tests/runtime/not_measured_yet_test.gd"]
         ordered = verify.suite_order(suites, times)
-        for count in (1, 3, 6, 7):
+        for count in (1, 3, 6, 7, 10):
             with self.subTest(count):
                 shards = [verify.shard_suites(ordered, times, (index, count)) for index in range(1, count + 1)]
                 self.assertEqual(sorted(suites), sorted(suite for shard in shards for suite in shard))
@@ -333,10 +333,132 @@ class GameplaySuiteTests(unittest.TestCase):
             self.assertIsNone(processes.start([sys.executable, "-c", "pass"], dict(os.environ), log))
 
 
+class ParallelismTests(unittest.TestCase):
+    """How many suites run at once, and how they leave the desktop usable."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_jobs_follow_the_cpus_and_the_free_memory(self) -> None:
+        gib = verify.GIB
+        self.assertEqual(28, verify.default_jobs(cpus=28, available=64 * gib, on_ci=False))
+        # 20 GiB free: 6 kept for the desktop, the rest at 1.8 GiB a suite.
+        self.assertEqual(7, verify.default_jobs(cpus=28, available=20 * gib, on_ci=False))
+        self.assertEqual(1, verify.default_jobs(cpus=8, available=2 * gib, on_ci=False))
+        # A CI runner (4 CPUs, 16 GB, some of it taken) keeps no desktop: one suite per CPU.
+        self.assertEqual(4, verify.default_jobs(cpus=4, available=12 * gib, on_ci=True))
+        from unittest import mock
+
+        with mock.patch.object(verify, "available_memory", return_value=None):
+            self.assertEqual(8, verify.default_jobs(cpus=8))
+
+    def test_free_memory_can_be_read_here(self) -> None:
+        free = verify.available_memory()
+        if sys.platform == "darwin":
+            self.skipTest("not read on macOS")
+        self.assertIsNotNone(free)
+        self.assertGreater(free, 0)
+
+    def _start(self, processes: verify._SuiteProcesses, name: str, seconds: float = 30) -> object:
+        with (self.root / f"{name}.log").open("wb") as log:
+            return processes.start([sys.executable, "-c", f"import time; time.sleep({seconds})"], dict(os.environ), log)
+
+    def test_a_start_waits_for_free_memory(self) -> None:
+        free = iter([10, 10, 200])
+        processes = verify._SuiteProcesses(100, available=lambda: next(free), poll_seconds=0)
+        # Nothing runs yet: the first suite starts without reading the free memory.
+        first = self._start(processes, "first")
+        second = self._start(processes, "second")
+        try:
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertEqual(1, processes.memory_waits)
+            self.assertIsNone(next(free, None))
+        finally:
+            processes.stop_all()
+
+    def test_a_stopped_run_starts_nothing_while_waiting(self) -> None:
+        processes = verify._SuiteProcesses(100, available=lambda: (processes.stop_all(), 0)[1], poll_seconds=0)
+        running = self._start(processes, "running")
+        self.assertIsNotNone(running)
+        self.assertIsNone(self._start(processes, "waiting"))
+        verify._kill_tree(running)
+
+    def test_godot_processes_run_below_normal_priority(self) -> None:
+        with (self.root / "priority.log").open("wb") as log:
+            process = verify._popen_low_priority([sys.executable, "-c", "import time; time.sleep(30)"], stdout=log)
+        try:
+            if os.name == "nt":
+                import ctypes
+
+                below_normal = 0x4000
+                self.assertEqual(below_normal, ctypes.windll.kernel32.GetPriorityClass(int(process._handle)))
+            else:
+                self.assertGreaterEqual(os.getpriority(os.PRIO_PROCESS, process.pid), os.getpriority(os.PRIO_PROCESS, 0))
+        finally:
+            verify._kill_tree(process)
+
+
+class BackgroundStepTests(unittest.TestCase):
+    """Step 1 runs beside the next steps, its output in a log shown only when it fails."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.log = Path(self.temp.name) / "step.log"
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def _step(self, code: str, timeout: float = 30) -> object:
+        with contextlib.redirect_stdout(io.StringIO()):
+            return verify._BackgroundStep("tooling", [sys.executable, "-c", code], self.log, timeout=timeout)
+
+    def test_a_passing_step_names_its_summary(self) -> None:
+        step = self._step("print('Ran 3 tests in 0.1s')")
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            step.finish()
+        self.assertIn("tooling PASS (Ran 3 tests in 0.1s", shown.getvalue())
+
+    def test_a_failing_step_fails_with_the_end_of_its_log(self) -> None:
+        step = self._step("print('FAIL: test_x'); raise SystemExit(1)")
+        with self.assertRaisesRegex(RuntimeError, "exit code 1(.|\n)*FAIL: test_x"):
+            step.finish()
+
+    def test_a_hung_step_is_stopped(self) -> None:
+        step = self._step("import time; time.sleep(60)", timeout=0.5)
+        with self.assertRaisesRegex(RuntimeError, "timed out"):
+            step.finish()
+        self.assertIsNotNone(step._process.poll())
+
+    def test_the_tooling_tests_never_start_inside_themselves(self) -> None:
+        from unittest import mock
+
+        with mock.patch.dict(os.environ, {verify.INSIDE_TOOLING_TESTS: "1"}):
+            with self.assertRaisesRegex(RuntimeError, "inside its own tooling tests"):
+                verify._start_tooling_tests(sys.executable)
+
+
+class _ToolingTestsStandIn:
+    def __init__(self, error: str | None = None) -> None:
+        self.error = error
+
+    def finish(self) -> None:
+        if self.error:
+            raise RuntimeError(self.error)
+
+    def stop(self) -> None:
+        pass
+
+
 class ReleaseStepTests(unittest.TestCase):
     """Step 5: the cleaned copy is imported, then started as a player starts it."""
 
-    def _main(self, smoke_problems: list[str]) -> tuple[int, list[str], str]:
+    def _main(self, smoke_problems: list[str], tooling_error: str | None = None) -> tuple[int, list[str], str]:
         steps: list[str] = []
         from unittest import mock
 
@@ -355,6 +477,7 @@ class ReleaseStepTests(unittest.TestCase):
                 mock.patch.object(verify, "prepare_release_project"), \
                 mock.patch.object(verify, "validate_release_project", return_value=[]), \
                 mock.patch.object(verify, "run_start", side_effect=record_start), \
+                mock.patch.object(verify, "_start_tooling_tests", return_value=_ToolingTestsStandIn(tooling_error)), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(errors):
             code = verify.main(["--skip-gameplay-tests", "--no-git"])
         return code, steps, errors.getvalue()
@@ -364,6 +487,11 @@ class ReleaseStepTests(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertEqual("start smoke on verify-release-project", steps[-1])
         self.assertIn("verify-release-project --editor --quit", steps[-2])
+
+    def test_a_failed_tooling_test_fails_the_gate(self) -> None:
+        code, _, errors = self._main([], tooling_error="Python tooling unit tests failed with exit code 1")
+        self.assertEqual(1, code)
+        self.assertIn("Python tooling unit tests failed", errors)
 
     def test_an_error_line_in_the_start_fails_the_gate(self) -> None:
         code, _, errors = self._main(["error line: SHADER ERROR: Unknown identifier"])
