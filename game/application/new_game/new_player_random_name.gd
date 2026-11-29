@@ -42,16 +42,22 @@ static func shown_language() -> String:
 	return ""
 
 
-## The style `language` writes names in: its own, else its base language's (ko for ko_KR),
-## else the default.
+## The style `language` writes names in: its own, else the closest one by Godot's locale
+## match (TranslationServer reports es_419 as es; ko_KR takes ko), else the default.
 static func style_code(data: Dictionary, language: String) -> String:
 	var styles: Dictionary = data["styles"]
 	if styles.has(language):
 		return language
-	var base: String = language.get_slice("_", 0)
-	if styles.has(base):
-		return base
-	return data["default"]
+	var best: String = data["default"]
+	var best_score: int = 0
+	if language.is_empty():
+		return best
+	for code: String in styles:
+		var score: int = TranslationServer.compare_locales(language, code)
+		if score > best_score:
+			best = code
+			best_score = score
+	return best
 
 
 ## The entries a language draws: those written in its form and not kept out of it.

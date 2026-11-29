@@ -30,6 +30,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_names_by_language()
 	_korean_everyday_words()
 	_unknown_language()
+	_shown_language()
 	await _shell_follows_the_language(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -121,6 +122,24 @@ func _unknown_language() -> void:
 	var name: String = NewPlayerRandomName.pick(CharacterState.GENDER_MALE, rng, "fr")
 	check(RegEx.create_from_string(SHAPES["zh_CN"]).search(name) != null, "a language with no style names in Chinese: %s" % name)
 	check(NewPlayerRandomName.style_code(NewPlayerRandomName.names(), "ko_KR") == "ko", "ko_KR takes Korean's style")
+	check(NewPlayerRandomName.style_code(NewPlayerRandomName.names(), "es") == "es_419", "es (how Godot reports es_419) takes es_419's style")
+
+
+## Each listed language applied as Settings applies it: the name with no language given is that
+## language's (Godot reports some locales in another form: es_419 as es).
+func _shown_language() -> void:
+	var catalog: LanguageCatalog = LanguageCatalog.load_from()
+	for language: LanguageDefinition in catalog.languages():
+		var service := LocalizationService.new(catalog)
+		service.apply(language.code)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 17
+		var names: Array[String] = []
+		for draw: int in 20:
+			names.append(NewPlayerRandomName.pick(CharacterState.GENDER_MALE, rng))
+		var shape: RegEx = RegEx.create_from_string(SHAPES.get(language.code, "\\A\\z"))
+		check(names.all(func(name: String) -> bool: return shape.search(name) != null), "%s shown (locale %s): %s" % [language.code, TranslationServer.get_locale(), names.slice(0, 4)])
+		service.release()
 
 
 ## The screen names in the shown language: Russian kept in Settings, then switched to English
