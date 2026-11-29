@@ -183,7 +183,8 @@ func _test_banner_clear(tree: SceneTree, session: WorldSessionController) -> voi
 	for percent: int in ApplicationUiScale.PERCENTS:
 		tree.root.content_scale_factor = ApplicationUiScale.factor(percent) # TEST-ONLY: what the setting does
 		await tree.process_frame
-		for name: String in ["", "长".repeat(14)]:
+		# A name wider than the screen (Spanish): on two lines, still on it.
+		for name: String in ["", "长".repeat(14), "Pabellón Nevado · Campo de entrenamiento del Salón del Viento Puro"]:
 			overlay._show_banner(1.0) # TEST-ONLY: the arrival's banner
 			if not name.is_empty():
 				overlay._banner_text.text = name # TEST-ONLY: wider than the gap beside the card

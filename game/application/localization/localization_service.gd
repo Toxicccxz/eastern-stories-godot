@@ -70,6 +70,7 @@ func apply(preference: String) -> bool:
 	TranslationServer.set_locale(language.code)
 	_apply_font(language.font_names)
 	_apply_face(language.face_path)
+	GameTheme.brush_hand = language.brush
 	_active = language
 	return true
 
@@ -86,6 +87,7 @@ func release() -> void:
 	TranslationServer.set_locale(_locale_before)
 	_apply_font(PackedStringArray())
 	_apply_face("")
+	GameTheme.brush_hand = true
 
 
 static func _apply_font(font_names: PackedStringArray) -> void:

@@ -1,8 +1,8 @@
 class_name GrowthMoments
 extends CanvasLayer
 
-## 成长时刻 (DECISIONS「练功演出」): a gain of the player's marked for a moment — a brush stroke
-## across the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
+## 成长时刻 (DECISIONS「练功演出」): a gain of the player's marked for a moment — a banner in the
+## interface's own face (MomentBanner, a dark scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
 ## a sound, and on the player's own figure an art of light (growth.json `moments`). What was
 ## gained is read off the player's state (GrowthWatch) every check_seconds, whatever gave it.
 ## One at a time, the others waiting their turn; during a fight they wait for its end (its own
@@ -38,7 +38,7 @@ const POWER_NAMES: Dictionary[StringName, String] = {
 }
 
 var watch := GrowthWatch.new()
-var banner: BattleSpecialBanner
+var banner: MomentBanner
 ## Each moment shown so far, as [kind, text] (tests, kits), newest last.
 var shown: Array[Array] = []
 var _session: WorldSessionController
@@ -65,8 +65,12 @@ func _ready() -> void:
 	# It goes on under the pause, unseen (see _process): a moment begun is not left standing
 	# over 系统.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	banner = BattleSpecialBanner.new()
+	banner = MomentBanner.new()
 	banner.name = "Banner"
+	var look: Dictionary = GrowthFx.moments().get("banner", {})
+	for key: String in ["silk", "mount", "trim", "ink"]:
+		if Color.html_is_valid(String(look.get(key, ""))):
+			banner.set(key, Color(String(look[key])))
 	add_child(banner)
 
 
@@ -175,8 +179,13 @@ func _may_show() -> bool:
 	return not _session.battle_panel_shown() and not _session.presentation_frozen() and not _session.epilogue_running()
 
 
-## The words of `moment`, in the shown language.
+## The words of `moment`, in the shown language, finished as it shows a filled line (a name's
+## case or article, a particle).
 static func text_of(moment: GrowthWatch.Moment) -> String:
+	return ShownText.of(_words_of(moment))
+
+
+static func _words_of(moment: GrowthWatch.Moment) -> String:
 	var catalog: ContentCatalog = GameContent.catalog()
 	match moment.kind:
 		GrowthWatch.SKILL_LEVEL, GrowthWatch.SKILL_LEARNED:
@@ -211,10 +220,9 @@ func _show(moment: GrowthWatch.Moment) -> void:
 	var text: String = text_of(moment)
 	if text.is_empty() or seconds <= 0.0:
 		return
-	var size: Array = tier.get("size", [260, 40])
 	var area: Vector2 = banner.get_size()
-	var middle := Vector2(area.x / 2.0, area.y * float(data.get("y", 0.2)))
-	banner.present(text, middle, Vector2(float(size[0]), float(size[1])), seconds, true, Color(String(look.get("stroke", "3a2a14"))), Color(String(look.get("ink", "ffe6a0"))), int(tier.get("font", 26)))
+	var middle := Vector2(area.x / 2.0, area.y * float(data.get("y", 0.3)))
+	banner.present(text, middle, Color(String(look.get("accent", "d9a441"))), seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
 	var sound := StringName(String(look.get("sound", "")))

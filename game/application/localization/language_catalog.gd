@@ -59,6 +59,7 @@ static func _language(entry: Variant, path: String, errors: Array[String]) -> La
 	var language := LanguageDefinition.new(entry["code"], entry["name"], String(entry.get("script", "")), translation_path, fonts)
 	language.preview = entry.get("preview", false) == true
 	language.face_path = face_path
+	language.brush = entry.get("brush", false) == true
 	return language
 
 

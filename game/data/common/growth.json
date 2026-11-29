@@ -27,24 +27,25 @@
 		"hold": {"plain": 0.2, "moment": 1.0}
 	},
 	"moments": {
-		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest ended, a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). A moment is a brush stroke with its words at `y` of the screen's height and, on the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the stroke's size, the words' size), stroke and ink (the stroke's and the words' colours), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
+		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest ended, a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). A moment is a dark silk scroll (MomentBanner) unrolled with its words, in the interface's own face, centred at `y` of the screen's height (banner: the silk, its mounting's edge, the fine line in it, the words' colour), and, on the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the moment's colour on the banner), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
 		"check_seconds": 0.25,
 		"bulk": 3,
 		"queue": 4,
-		"y": 0.2,
+		"y": 0.3,
+		"banner": {"silk": "2b211b", "mount": "4a3626", "trim": "b08a4a", "ink": "f1e4c6"},
 		"light": {"energy": 1.4, "range": 3.4},
 		"kinds": {
-			"skill_level": {"tier": "small", "stroke": "d9a441", "ink": "2b1a0a", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
-			"maximum_up": {"tier": "small", "stroke": "6fc3d6", "ink": "0e2a33", "art": "surge", "colour": "9fe0f0", "sound": "clapper", "pitch": 1.3, "db": -8.0},
-			"skill_learned": {"tier": "medium", "stroke": "e2b64f", "ink": "2b1a0a", "art": "descend", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
-			"key_item": {"tier": "medium", "stroke": "b69ae0", "ink": "1f1533", "art": "mend", "colour": "d9c2ff", "sound": "seal", "pitch": 1.2, "db": -4.0},
-			"quest_done": {"tier": "medium", "stroke": "b3261e", "ink": "f6ead2", "art": "mend", "colour": "ffd98a", "sound": "seal", "pitch": 0.9, "db": -2.0},
-			"apprenticed": {"tier": "large", "stroke": "b3261e", "ink": "f6ead2", "art": "descend", "colour": "ffd86a", "sound": "gong", "pitch": 1.0, "db": -4.0, "pose": "bow"}
+			"skill_level": {"tier": "small", "accent": "d9a441", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},
+			"maximum_up": {"tier": "small", "accent": "6fc3d6", "art": "surge", "colour": "9fe0f0", "sound": "clapper", "pitch": 1.3, "db": -8.0},
+			"skill_learned": {"tier": "medium", "accent": "e2b64f", "art": "descend", "colour": "ffe9a8", "sound": "seal", "pitch": 1.0, "db": -3.0},
+			"key_item": {"tier": "medium", "accent": "b69ae0", "art": "mend", "colour": "d9c2ff", "sound": "seal", "pitch": 1.2, "db": -4.0},
+			"quest_done": {"tier": "medium", "accent": "b3261e", "art": "mend", "colour": "ffd98a", "sound": "seal", "pitch": 0.9, "db": -2.0},
+			"apprenticed": {"tier": "large", "accent": "b3261e", "art": "descend", "colour": "ffd86a", "sound": "gong", "pitch": 1.0, "db": -4.0, "pose": "bow"}
 		},
 		"tiers": {
-			"small": {"seconds": 1.0, "size": [280, 46], "font": 32},
-			"medium": {"seconds": 1.7, "size": [400, 64], "font": 44},
-			"large": {"seconds": 2.4, "size": [500, 84], "font": 58}
+			"small": {"seconds": 1.6, "font": 36},
+			"medium": {"seconds": 2.6, "font": 36},
+			"large": {"seconds": 3.2, "font": 36}
 		}
 	}
 }
