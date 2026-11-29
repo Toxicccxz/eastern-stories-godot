@@ -28,6 +28,7 @@ from prepare_release_project import prepare_release_project, validate_release_pr
 
 sys.path.insert(0, str(REPOSITORY / "tools/ci"))
 from start_smoke import ERROR_LINE, run_start  # noqa: E402
+import change_scope  # noqa: E402
 
 
 # A step that outlives its budget has hung (e.g. a GDScript error that stops a SceneTree
@@ -567,17 +568,44 @@ def _check_suite_log(run: SuiteRun, returncode: int | None) -> None:
         run.problems.append("no assertions ran")
 
 
+def as_suite_path(argument: str) -> str:
+    """A suite or folder as the command line names it (game/tests/x, tests/x, res://tests/x) as a
+    res:// path."""
+    relative = argument.replace("\\", "/").removeprefix("res://").removeprefix("./").removeprefix("game/")
+    return "res://" + relative.rstrip("/")
+
+
+def selected_suites(discovered: list[str], chosen: list[str]) -> list[str]:
+    """The suites of `discovered` that `chosen` names: a suite itself, or a folder holding it.
+    A name that matches nothing is an error (a typo would otherwise run nothing and pass)."""
+    wanted = [as_suite_path(argument) for argument in chosen]
+    unmatched = [name for name in wanted if not any(suite == name or suite.startswith(name + "/") for suite in discovered)]
+    if unmatched:
+        raise RuntimeError("no suite matches: " + ", ".join(unmatched))
+    return [suite for suite in discovered if any(suite == name or suite.startswith(name + "/") for name in wanted)]
+
+
 def run_gameplay_suites(
-    godot: Path, jobs: int, timeout: float = SUITE_TIMEOUT_SECONDS, shard: tuple[int, int] | None = None
+    godot: Path,
+    jobs: int,
+    timeout: float = SUITE_TIMEOUT_SECONDS,
+    shard: tuple[int, int] | None = None,
+    only: list[str] | None = None,
 ) -> None:
-    """Runs every suite (or one shard of them) in its own Godot process, `jobs` at a time.
-    Each process gets its own user data directory, so no two suites share save files."""
+    """Runs every suite (or those of `only`, or one shard of them) in its own Godot process,
+    `jobs` at a time. Each process gets its own user data directory, so no two suites share
+    save files."""
     discovered = discover_suites(REPOSITORY / "game")
     if not discovered:
         raise RuntimeError("no *_test.gd suites found under game/tests")
+    if only is not None:
+        discovered = [suite for suite in discovered if suite in only]
     times = load_suite_times()
     suites = shard_suites(suite_order(discovered, times), times, shard)
     if not suites:
+        if only is not None:
+            print("No suite of this selection falls in this shard", flush=True)
+            return
         raise RuntimeError(f"suite shard {shard[0]}/{shard[1]} has no suites")
     work_root = REPOSITORY / "build/verify-suites"
     if work_root.exists():
@@ -646,6 +674,25 @@ def _parser() -> argparse.ArgumentParser:
         "with --skip-gameplay-tests. CI splits the suites this way; locally run everything",
     )
     parser.add_argument(
+        "--scope",
+        choices=change_scope.SCOPES,
+        help="run only what a change of this scope needs (tools/ci/change_scope.py): docs and "
+        "tooling run steps 1 and 2, locale runs every step with the suites that switch language; "
+        "default full",
+    )
+    parser.add_argument(
+        "--changed-since",
+        metavar="REF",
+        help="the scope of what changed since REF (its merge base, plus uncommitted work), e.g. origin/main",
+    )
+    parser.add_argument(
+        "--suites",
+        nargs="+",
+        metavar="PATH",
+        help="step 4 runs only these suites or folders of them (game/tests/..., tests/... or res://tests/...); "
+        "the other steps run as ever. For checking a change locally; CI runs every suite",
+    )
+    parser.add_argument(
         "--jobs",
         type=int,
         default=default_jobs(),
@@ -660,12 +707,30 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.suite_shard is not None and args.skip_gameplay_tests:
         parser.error("--suite-shard runs gameplay suites; it cannot be combined with --skip-gameplay-tests")
+    if args.scope is not None and args.changed_since is not None:
+        parser.error("--scope and --changed-since both say what to run; give one")
+    if args.suites is not None and (args.skip_gameplay_tests or args.suite_shard is not None):
+        parser.error("--suites picks the suites to run; it cannot be combined with --skip-gameplay-tests or --suite-shard")
     return args
+
+
+def _scope(args: argparse.Namespace) -> str:
+    if args.changed_since is not None:
+        try:
+            paths = change_scope.changed_paths(args.changed_since)
+        except RuntimeError as error:
+            print(f"{error}; checking everything", flush=True)
+            return change_scope.FULL
+        scope = change_scope.change_scope(paths)
+        print(f"Change scope since {args.changed_since}: {scope} ({len(paths)} path(s) changed)", flush=True)
+        return scope
+    return args.scope or change_scope.FULL
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _arguments(argv)
     shard = args.suite_shard
+    scope = _scope(args)
     python = sys.executable
     release_project = REPOSITORY / "build/verify-release-project"
     tooling_tests: _BackgroundStep | None = None
@@ -685,6 +750,16 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"Suite shard {shard[0]}/{shard[1]}: steps 3 and 4 only (steps 1, 2 and 5 run with --skip-gameplay-tests)", flush=True)
 
+        if scope not in change_scope.GODOT_SCOPES:
+            print(f"[3/5], [4/5], [5/5] SKIPPED: a {scope} change starts no Godot step (tools/ci/change_scope.py)", flush=True)
+            if shard is not None:
+                print(f"Suite shard {shard[0]}/{shard[1]} PASS (nothing to run for a {scope} change)", flush=True)
+                return 0
+            if tooling_tests is not None:
+                tooling_tests.finish()
+            print(f"Phase 10A verification PASS for a {scope} change (steps 1 and 2)", flush=True)
+            return 0
+
         godot = resolve_godot(args.godot)
         validate_godot_version(godot)
         godot_env = _godot_environment(REPOSITORY / "build/verify-godot-environment")
@@ -700,10 +775,17 @@ def main(argv: list[str] | None = None) -> int:
             release_check = _start_release_check(godot, godot_env, release_project)
 
         print("[4/5] Complete gameplay test suites, one process each", flush=True)
+        only: list[str] | None = None
+        if args.suites is not None:
+            only = selected_suites(discover_suites(REPOSITORY / "game"), args.suites)
+            print(f"Only the {len(only)} suite(s) --suites names", flush=True)
+        elif scope == change_scope.LOCALE:
+            only = change_scope.locale_suites(REPOSITORY / "game", discover_suites(REPOSITORY / "game"))
+            print(f"A locale change: only the {len(only)} suites that switch language", flush=True)
         if args.skip_gameplay_tests:
             print("SKIPPED (--skip-gameplay-tests)", flush=True)
         else:
-            run_gameplay_suites(godot, args.jobs, shard=shard)
+            run_gameplay_suites(godot, args.jobs, shard=shard, only=only)
         if shard is not None:
             print(f"Suite shard {shard[0]}/{shard[1]} PASS", flush=True)
             return 0
@@ -712,7 +794,12 @@ def main(argv: list[str] | None = None) -> int:
         if release_check is not None:
             finishing, release_check = release_check, None
             finishing.finish()
-        print("Phase 10A verification PASS", flush=True)
+        if args.skip_gameplay_tests:
+            print("Phase 10A verification PASS without the gameplay suites", flush=True)
+        elif only is not None:
+            print(f"Phase 10A verification PASS with {len(only)} of the gameplay suites", flush=True)
+        else:
+            print("Phase 10A verification PASS", flush=True)
         return 0
     except (BuildError, OSError, RuntimeError) as error:
         # A failed step 4 lets the release check end first: its Godot processes write into the

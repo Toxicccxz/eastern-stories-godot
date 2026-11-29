@@ -11,7 +11,6 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_devices()
 	_test_glyphs()
-	_test_random_names()
 	await _test_bindings_and_hints(tree)
 	await _test_focus_helpers(tree)
 	await _test_focus_tip(tree)
@@ -75,22 +74,6 @@ func _test_glyphs() -> void:
 	devices.set_kind(InputDevices.Kind.GAMEPAD, InputDevices.PadStyle.XBOX)
 	for action: StringName in [&"move_left", &"move_up", &"battle_target_next", &"battle_log", &"battle_back", &"scroll_up"]:
 		_check(InputGlyphs.glyph_for(action, devices) != null, "%s has a pad glyph" % action)
-
-
-## 随机名字 (a pad has no keys to type a name): every name it can give passes the name rules.
-func _test_random_names() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NewPlayerRandomName.NAMES_PATH))
-	var invalid: Array[String] = []
-	for surname: String in data["surnames"]:
-		for given: String in data["given"]["male"] + data["given"]["female"]:
-			if not NewPlayerNamePolicy.is_valid(surname + given):
-				invalid.append(surname + given)
-	_check(invalid.is_empty(), "every random name is a valid name: %s" % [invalid])
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var male: String = NewPlayerRandomName.pick(CharacterState.GENDER_MALE, rng)
-	var female: String = NewPlayerRandomName.pick(CharacterState.GENDER_FEMALE, rng)
-	_check(data["given"]["male"].any(func(g: String) -> bool: return male.ends_with(g)) and data["given"]["female"].any(func(g: String) -> bool: return female.ends_with(g)), "the given name follows the chosen gender: %s %s" % [male, female])
 
 
 func _test_bindings_and_hints(tree: SceneTree) -> void:

@@ -43,6 +43,8 @@ var held_cloud: int = -1
 var left_view: bool = false
 var actors: Dictionary[StringName, Node3D] = {}
 var labels: Dictionary[StringName, Label3D] = {}
+## Every word written over the map (names, ways out, marks): one face, one size on screen.
+var words := VoxelLabels.new()
 ## 战斗拍数 C (DECISIONS「战斗拍数 C」): the camera's size as the layout set it, and the fight's
 ## push-in over it (set_zoom(); 1.0: the layout's). The picture only: nothing of the map moves.
 var _camera_base_size: float = 24.0
@@ -219,6 +221,7 @@ func _process(delta: float) -> void:
 	_sync_states(delta)
 	_sync_staging(delta)
 	_sync_objects()
+	_sync_words()
 	geometry.sync_passages(map)
 	_reveal_entrances()
 	_bob_arrows(delta)
@@ -758,21 +761,28 @@ func placed_at(id: StringName) -> Variant:
 func placing() -> bool:
 	return not _placed.is_empty() and placed_blend > 0.0
 
-func _label(parent: Node3D, text: String, height: float = 2.2) -> Label3D:
-	var label := Label3D.new()
-	label.text = text
-	label.position.y = height
-	label.font_size = 36
-	label.pixel_size = 0.012
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.outline_size = 6
-	label.modulate = Color("f0e6ce")
-	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop.
-	label.render_priority = VoxelBackdrop.OVER_BACKDROP
-	label.outline_render_priority = VoxelBackdrop.OVER_BACKDROP - 1
-	parent.add_child(label)
-	return label
+func _label(parent: Node3D, text: String, height: float = 2.2, size: int = 36) -> Label3D:
+	return words.make(parent, text, height, size)
+
+## The screen pixels of the interface's grid pixel at the default 界面缩放: the words over the map
+## follow the window, not that setting (owner, 2026-10-17: it grows the interface only).
+static func _grid_pixels(window: Window) -> float:
+	var base := Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)), int(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
+	var stretch: float = minf(float(window.size.x)/float(base.x), float(window.size.y)/float(base.y))
+	return GameTheme.GRID*stretch*ApplicationUiScale.pixel_factor(ApplicationUiScale.DEFAULT, window.size, base, OS.has_feature("android") or OS.has_feature("ios"))
+
+## The words over the map at one size on screen, whatever the map's framing or the shot
+## (VoxelLabels): the camera's size against its resting one, the world a pixel of the 3D picture
+## spans, the interface's grid pixel in those pixels.
+func _sync_words() -> void:
+	if camera == null or _camera_base_size <= 0.0 or rest_zoom <= 0.0:
+		return
+	var window: Window = get_window() if is_inside_tree() else null
+	# Counted in the 3D picture's own pixels (fewer than the window's where 分辨率 or 画质 draw it
+	# smaller), so the letters' pixels stay square in it.
+	var picture: float = 1.0 if window == null else clampf(window.scaling_3d_scale, 0.1, 1.0)
+	var lines: float = 0.0 if window == null or DisplayServer.get_name() == "headless" else float(window.size.y)*picture
+	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else _grid_pixels(window)*picture)
 
 ## The player's body and every resident's here.
 func _bodies() -> Array[WorldCharacterBody2D]:
@@ -891,8 +901,7 @@ func _sync_actors(delta: float) -> void:
 		var marked: bool = mark != null and mark.visible
 		if marked and not alert_marks.has(id):
 			# Over the name, whatever the body's size (a beast's name sits lower or higher).
-			var alert: Label3D = _label(actor, mark.text, (labels[id].position.y if labels.has(id) else 2.2) + 0.55)
-			alert.font_size = 60
+			var alert: Label3D = _label(actor, mark.text, (labels[id].position.y if labels.has(id) else 2.2) + 0.55, 60)
 			alert.modulate = mark.get_theme_color("font_color")
 			alert_marks[id] = alert
 		if alert_marks.has(id):
@@ -1337,9 +1346,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 	var label_height: float = (0.55*size+0.35 if crawler else 0.4+0.9*size) if low else 2.2+float(look.get("plinth",0.5) if body_kind=="statue" else 0.0)
 	if body_kind=="flyer":
 		label_height = float(look.get("hover",1.1))*size+0.5
-	labels[body.character_id] = _label(actor,"",label_height)
+	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
 	var label: Label3D = labels[body.character_id]
-	label.font_size = int(look.get("name_font_size",36))
 	label.set_meta("name_alpha",float(look.get("name_alpha",1.0)))
 	label.set_meta("name_distance",float(look.get("name_distance",-1.0)))
 	_context_names = _context_names or float(look.get("name_distance",-1.0))>=0
@@ -1466,9 +1474,6 @@ func _make_entrances() -> void:
 		label.set_meta(&"entrance_title", String(settings.get("title",zone.display_name)))
 		_entrance_labels.append(label)
 		label.modulate = Color("f6d98e")
-		label.font_size = 36
-		label.outline_size = 9
-		label.outline_modulate = Color("2a1c10")
 		var s := Shapes.new()
 		if settings.get("floor_guides",true):
 			# A glowing frame on the ground round the way out, so it reads from across the map.
@@ -1839,8 +1844,6 @@ func _quest_label(parent: Node3D, height: float, waypoint: bool) -> void:
 	var label: Label3D = _label(parent, tr("指路") if waypoint else tr("目标"), height)
 	label.name = "Label"
 	label.modulate = Color("ffd9c2")
-	label.outline_modulate = Color("5a1a10")
-	label.outline_size = 9
 
 
 func _make_shutters() -> void:
