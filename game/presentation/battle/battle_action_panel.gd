@@ -1188,15 +1188,18 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	lines.offset_top = 3
 	lines.offset_bottom = -5
 	button.add_child(lines)
-	var title := Label.new()
-	title.name = "Title"
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.clip_text = true
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# A name too long for the button is cut with an ellipsis, and runs like a marquee while the
+	# button is pointed at (hovered or focused): MarqueeLabel.
+	var marquee := MarqueeLabel.new()
+	marquee.name = "Title"
+	var title: Label = marquee.label
 	title.text = BattleNarrator.shown_move_name(move)
 	title.add_theme_font_size_override("font_size", GameTheme.text_size(18))
-	lines.add_child(title)
+	lines.add_child(marquee)
+	button.mouse_entered.connect(func() -> void: marquee.active = true)
+	button.mouse_exited.connect(func() -> void: marquee.active = button.has_focus())
+	button.focus_entered.connect(func() -> void: marquee.active = true)
+	button.focus_exited.connect(func() -> void: marquee.active = false)
 	var sub := Label.new()
 	sub.name = "Sub"
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
