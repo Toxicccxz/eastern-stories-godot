@@ -27,12 +27,12 @@
 		"hold": {"plain": 0.2, "moment": 1.0}
 	},
 	"moments": {
-		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest ended, a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). A moment is a banner (MomentBanner, in the interface's own face) with its words centred at `y` of the screen's height, drawn in `banner.style` (board, band or scroll), and, on the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the moment's colour on the banner), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
+		"_comment": "成长时刻: read off the player's own state every check_seconds (GrowthWatch): a skill's level, a skill first learned, a maximum of 内力 / 法力 / 灵力 raised, a master taken, a quest ended, a story's thing (items.json `quest`) first come by. More than `bulk` of one kind at once is a set-up, not a gain: none is shown. At most `queue` wait their turn (the oldest small ones make way). A moment is a dark silk scroll (MomentBanner) unrolled with its words, in the interface's own face, centred at `y` of the screen's height (banner: the silk, its mounting's edge, the fine line in it, the words' colour), and, on the player's figure, an art (BattleArts.KINDS) in `colour` with a light; during a fight they wait for its end. kinds: tier (tiers: seconds as a share of the feel's growth_moment_ms, the words' size), accent (the moment's colour on the banner), art, colour, sound (BattleSounds: seal / clapper / gong / drum …, pitch, db), pose (VoxelPerson.REACTIONS, held while it shows).",
 		"check_seconds": 0.25,
 		"bulk": 3,
 		"queue": 4,
 		"y": 0.3,
-		"banner": {"style": "scroll", "silk": "2b211b", "mount": "4a3626", "trim": "b08a4a", "ink": "f1e4c6"},
+		"banner": {"silk": "2b211b", "mount": "4a3626", "trim": "b08a4a", "ink": "f1e4c6"},
 		"light": {"energy": 1.4, "range": 3.4},
 		"kinds": {
 			"skill_level": {"tier": "small", "accent": "d9a441", "art": "crown", "colour": "ffd98a", "sound": "clapper", "pitch": 1.6, "db": -8.0},

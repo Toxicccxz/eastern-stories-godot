@@ -2,7 +2,7 @@ class_name GrowthMoments
 extends CanvasLayer
 
 ## 成长时刻 (DECISIONS「练功演出」): a gain of the player's marked for a moment — a banner in the
-## interface's own face (MomentBanner) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
+## interface's own face (MomentBanner, a dark scroll) near the top of the screen with its words (the skill and its level, 习得, 拜入, 任务完成, 获得),
 ## a sound, and on the player's own figure an art of light (growth.json `moments`). What was
 ## gained is read off the player's state (GrowthWatch) every check_seconds, whatever gave it.
 ## One at a time, the others waiting their turn; during a fight they wait for its end (its own
@@ -68,7 +68,6 @@ func _ready() -> void:
 	banner = MomentBanner.new()
 	banner.name = "Banner"
 	var look: Dictionary = GrowthFx.moments().get("banner", {})
-	banner.style = String(look.get("style", "scroll"))
 	for key: String in ["silk", "mount", "trim", "ink"]:
 		if Color.html_is_valid(String(look.get(key, ""))):
 			banner.set(key, Color(String(look[key])))
