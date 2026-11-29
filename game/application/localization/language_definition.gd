@@ -17,6 +17,11 @@ var font_names: PackedStringArray
 ## The pixel face for a language with glyph forms of its own (繁體中文: Taiwan's standard
 ## forms); empty to show the bundled face.
 var face_path: String = ""
+## The brush hand (志莽行书) has every letter this language writes ("brush" in languages.json):
+## a fight's brush words (a special's name, a move's, the 胜 / 败 stamp) are written in it; in a
+## language it lacks letters of they are written in the language's pixel face instead, never
+## half in one and half in a system font.
+var brush: bool = false
 ## A translation built in memory (the test pseudo-locale); otherwise loaded from translation_path.
 var translation: Translation
 ## A language still being translated ("preview" in languages.json): a player can choose it in
