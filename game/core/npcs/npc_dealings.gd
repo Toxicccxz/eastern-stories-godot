@@ -65,6 +65,13 @@ var sentence: NpcSentence
 var settle: NpcSettle
 
 
+## Whether giving it anything can come to something: it has accept_object() rules (one may
+## still refuse, in its own words). One without any refuses every gift (give.c), so the popup
+## offers no 给予 on it (DECISIONS「交互因人而异」).
+func takes_gifts() -> bool:
+	return not object_rules.is_empty()
+
+
 ## The story will not let the player fight it (DECISIONS「不能动手的人」): no 切磋, and 攻击
 ## answers with fight_refusal(); no NPC rule starts a fight with it either.
 func is_fight_deferred() -> bool:

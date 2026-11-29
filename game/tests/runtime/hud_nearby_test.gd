@@ -67,7 +67,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var layout: SharedGameplayLayout = hud._presentation_layout
 	check(layout.frame_title.text == waiter_name, "titled with his name: %s" % layout.frame_title.text)
 	var rows: Array = hud.interaction_panel.shown().map(func(row: Array) -> String: return row[0])
-	check(rows.has("购买") and rows.has("给予") and not rows.has("查看"), "its rows, no 查看 among them: %s" % [rows])
+	check(rows.has("购买") and not rows.has("查看"), "its rows, no 查看 among them: %s" % [rows])
+	# He has no accept_object() and carries nothing (DECISIONS「交互因人而异」): no 给予, no 偷窃.
+	check(not rows.has("给予") and not rows.has("偷窃"), "nothing to give him, nothing to steal: %s" % [rows])
 	check(layout.page() == null and hud.interaction_panel.look_text().contains(waiter_name) and hud.inspection_display().begins_with(waiter_name), "its right column is 查看: %s" % hud.interaction_panel.look_text())
 	check(map.selected_character_id() == waiter.character_id, "opening it looks at him (selects him)")
 	await tree.process_frame
@@ -91,59 +93,13 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await tree.process_frame
 	check(layout.frame.size.is_equal_approx(size_on_look) and size_on_look.x > 0.0, "the popup keeps its size on a page: %s / %s" % [size_on_look, layout.frame.size])
 	hud.dismiss_current_panel()
-	# 给予: his page lists what the player carries to tick; 确认给予 waits for a tick, the
-	# 背包's questions show as warnings, 确认 closes the popup and gives them all.
-	map.floor_items.give_new_item_to_player(&"es2:obj/longsword") # TEST-ONLY: something to give
-	map.floor_items.give_new_item_to_player(&"es2:obj/cloth") # TEST-ONLY: and another
-	check(hud.interaction_panel.press("给予") and layout.page() == hud.items.give_panel, "给予: its page in the popup, not the 背包")
-	var give: GivePanel = hud.items.give_panel
-	check(not hud.menu.is_presented() and give.labels().size() == session.player_inventory_rows().size(), "every carried thing listed: %s" % [give.labels()])
-	check(give.confirm_button.disabled, "确认给予 waits for something ticked")
-	var gifts: Array[StringName] = []
-	var worn: PlayerInventoryRowProjection = null
-	for row: PlayerInventoryRowProjection in session.player_inventory_rows():
-		if row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE:
-			worn = row
-		elif GameContent.catalog().item(row.item_definition_id).currency_base_value == 0:
-			gifts.append(row.item_instance_id)
-			give.pick_box(PlayerInventoryPanel.row_label(row)).button_pressed = true
-	check(gifts.size() >= 2 and not give.confirm_button.disabled and give.warning_text().is_empty(), "two things ticked: 确认给予 can be pressed, nothing to warn of: %s" % [give.labels()])
-	check(worn != null, "something worn")
-	if worn != null:
-		var box: Button = give.pick_box(PlayerInventoryPanel.row_label(worn))
-		box.button_pressed = true
-		check(give.warning_text().contains(GameContent.catalog().item(worn.item_definition_id).display_name), "something worn ticked: the 背包's question as a warning: %s" % give.warning_text())
-		box.button_pressed = false
-		check(give.warning_text().is_empty(), "unticked: no warning")
-	var given_lines: int = hud.log_lines().size()
-	give.confirm_button.pressed.emit()
-	check(not layout.frame.visible, "确认给予: the popup closes")
-	check(hud.log_lines().size() >= given_lines + gifts.size(), "each ticked thing is given in turn (give.c's lines): %s" % [hud.log_lines().slice(given_lines)])
-	await tree.process_frame
-	await tree.process_frame
-	check(not session.world_time_held(), "world time runs again")
 	# 攻击: its confirm page says how strong he looks; 取消 goes back, nothing begun.
 	check(hud.interact() and hud.interaction_panel.press("攻击") and layout.page() == hud.confirm_prompt and hud.is_asking(), "攻击: its confirm page in the popup")
 	# The 战前预判's verdict (DECISIONS「战斗数值」), or 看起来… with ES2's numbers.
 	check(hud.confirm_prompt.detail.visible and (hud.confirm_prompt.detail.text.contains("看起来") or hud.confirm_prompt.detail.text.contains("：")), "it says how strong he looks: %s" % hud.confirm_prompt.detail.text)
 	hud.confirm_prompt.cancel()
 	check(hud.interaction_open() and layout.page() == null and not session.combat_encounter_coordinator().has_active_encounter(), "取消: back to 查看, no fight")
-	# 偷窃: his list in the popup; a thing chosen asks on its page; 确认 closes the popup and
-	# the theft's moment comes in world time.
-	check(hud.interaction_panel.press("偷窃") and layout.page() == hud.steal_panel, "偷窃: his list in the popup's right column")
-	# 随手摸一样 (no item named).
-	hud.steal_panel.chosen.emit(&"")
-	check(hud.is_asking() and layout.page() == hud.confirm_prompt and hud.confirm_prompt.detail.text.contains("随手摸一样"), "its confirm page says what is reached for: %s" % hud.confirm_prompt.detail.text)
-	hud.confirm_prompt.confirm_button.pressed.emit()
-	check(not layout.frame.visible, "the theft begun: the popup closes")
-	await tree.process_frame
-	await tree.process_frame
-	check(not session.world_time_held(), "and world time runs for it")
-	hud.dismiss_current_panel()
-	hud.dismiss_current_panel()
-	await tree.process_frame
-
-	# Lying unconscious: his 切磋 and 给予 greyed, each saying why; the popup says how he is.
+	# Lying unconscious: his 切磋 greyed, saying why; the popup says how he is.
 	waiter.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY
 	waiter.set_revive_in_ms(9500)
 	hud.refresh_exploration()
@@ -152,7 +108,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	for row: Array in hud.interaction_panel.shown():
 		reasons[row[0]] = row[1]
 	check(reasons.get("切磋", "") == "%s已经无法战斗了。" % waiter.definition().display_name, "切磋 greyed: fight.c's line: %s" % [reasons])
-	check(not String(reasons.get("给予", "")).is_empty() and String(reasons.get("攻击", "x")).is_empty(), "给予 greyed with why; 攻击 still open: %s" % [reasons])
+	check(String(reasons.get("攻击", "x")).is_empty(), "攻击 still open: %s" % [reasons])
 	check(hud.nearby.about(hud.nearby.target())[0] == ["昏迷不醒，约 10 秒后醒来"], "the popup says when he comes to: %s" % [hud.nearby.about(hud.nearby.target())])
 	check(hud.interaction_panel.button_of("切磋").disabled and not hud.interaction_panel.press("切磋"), "a greyed row does nothing")
 	hud.dismiss_current_panel()
@@ -177,10 +133,11 @@ func run_all(tree: SceneTree) -> Dictionary:
 		hud.refresh_exploration()
 		check(hud.nearby.choose(other.character_id) and hud.interact() and hud.interaction_open(), "the other traveller's popup")
 		check(map.selected_character_id() == other.character_id, "its 查看 looks at him, not the first traveller")
-		var row: Button = hud.interaction_panel.button_of("给予")
+		var row: Button = hud.interaction_panel.button_of("偷窃")
+		check(row != null, "the other traveller carries something: his 偷窃 row")
 		if row != null:
 			row.pressed.emit()
-			check(hud._presentation_layout.page() == hud.items.give_panel and map.selected_character_id() == other.character_id, "its 给予 row gives to him, not the first")
+			check(hud._presentation_layout.page() == hud.steal_panel and map.selected_character_id() == other.character_id, "its 偷窃 row works on him, not the first")
 			hud.dismiss_current_panel()
 		hud.dismiss_current_panel()
 
@@ -217,6 +174,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 	# A door does its one thing at once: no popup.
 	await _test_door(tree)
+	await _test_gifts(tree)
 	return {"assertions": assertions, "failures": failures}
 
 
@@ -248,6 +206,107 @@ func _test_door(tree: SceneTree) -> void:
 	var name: String = GameContent.catalog().door(door_id).display_name
 	check(hud.nearby.prompt_text(hud.nearby.target()) == ("关闭" if was_open else "打开") + name, "its prompt says what E does: %s" % hud.nearby.prompt_text(hud.nearby.target()))
 	check(hud.interact() and map.doors_by_id[door_id].is_open() != was_open and not hud._presentation_layout.frame.visible, "E: it opens (or shuts) at once, no popup")
+	# The rats upstairs (DECISIONS「交互因人而异」): a beast is not asked, given to or stolen from.
+	var rat: NpcRuntimeState = null
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if npc.definition().definition_id == &"snow.npc.rat" and npc.world_location().zone_id == &"snow.inn_2f":
+			rat = npc
+	check(rat != null, "a rat upstairs")
+	if rat != null:
+		# Its popup's rows, as the player in its room would have them (the player is in snow.inn_2f).
+		var thing := WorldNearbyThing.new(WorldNearbyThing.Kind.NPC, rat.character_id, rat.definition().short_name(), 0.0)
+		thing.npc = rat
+		check(map.selection.npc_here(rat) == rat, "the rat shares the player's room")
+		var rat_rows: Array = hud.nearby.options_for(map, thing).map(func(option: InteractionOption) -> String: return option.label)
+		check(rat_rows == ["攻击", "查看"], "the rat: only 攻击 and 查看: %s" % [rat_rows])
+	session.queue_free()
+	await tree.process_frame
+
+
+## 给予 and 偷窃 on one they fit (DECISIONS「交互因人而异」): the 醉汉 on the main street takes a
+## wineskin (accept_object()) and carries one; 给予 greyed while he lies unconscious.
+func _test_gifts(tree: SceneTree) -> void:
+	var session: WorldSessionController = load("res://scenes/world/oldpine/oldpine_world_session.tscn").instantiate()
+	check(session.configure_source_entry("Gifts", CharacterState.GENDER_MALE), "source setup (gifts)")
+	tree.root.add_child(session)
+	await tree.process_frame
+	await tree.process_frame
+	session.set_process(false) # TEST-ONLY: nobody wanders while the player is placed
+	var hud: SharedGameplayUI = session.shared_ui()
+	var map: WorldMapController = MapPlaces.enter(session, &"snow.mstreet2", &"snow.mstreet2.drunk.1")
+	await tree.process_frame
+	await tree.process_frame
+	var drunk: NpcRuntimeState = null
+	if map != null:
+		for npc: NpcRuntimeState in map.npc_runtimes():
+			if npc.definition().definition_id == &"snow.npc.drunk":
+				drunk = npc
+	check(drunk != null, "the drunk on the main street")
+	if drunk == null:
+		session.queue_free()
+		return
+	await _stand(tree, map, map.runtime_body_for_character(drunk.character_id).global_position + Vector2(0, 40))
+	hud.refresh_exploration()
+	check(hud.nearby.choose(drunk.character_id) and hud.interact() and hud.interaction_open(), "his popup")
+	var layout: SharedGameplayLayout = hud._presentation_layout
+	var rows: Array = hud.interaction_panel.shown().map(func(row: Array) -> String: return row[0])
+	check(rows.has("给予") and rows.has("偷窃"), "he takes things and carries things: 给予 and 偷窃: %s" % [rows])
+	# 给予: his page lists what the player carries to tick; 确认给予 waits for a tick, the
+	# 背包's questions show as warnings, 确认 closes the popup and gives them all.
+	map.floor_items.give_new_item_to_player(&"es2:obj/longsword") # TEST-ONLY: something to give
+	map.floor_items.give_new_item_to_player(&"es2:obj/cloth") # TEST-ONLY: and another
+	check(hud.interaction_panel.press("给予") and layout.page() == hud.items.give_panel, "给予: its page in the popup, not the 背包")
+	var give: GivePanel = hud.items.give_panel
+	check(not hud.menu.is_presented() and give.labels().size() == session.player_inventory_rows().size(), "every carried thing listed: %s" % [give.labels()])
+	check(give.confirm_button.disabled, "确认给予 waits for something ticked")
+	var gifts: Array[StringName] = []
+	var worn: PlayerInventoryRowProjection = null
+	for row: PlayerInventoryRowProjection in session.player_inventory_rows():
+		if row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE:
+			worn = row
+		elif GameContent.catalog().item(row.item_definition_id).currency_base_value == 0:
+			gifts.append(row.item_instance_id)
+			give.pick_box(PlayerInventoryPanel.row_label(row)).button_pressed = true
+	check(gifts.size() >= 2 and not give.confirm_button.disabled and give.warning_text().is_empty(), "two things ticked: 确认给予 can be pressed, nothing to warn of: %s" % [give.labels()])
+	check(worn != null, "something worn")
+	if worn != null:
+		var box: Button = give.pick_box(PlayerInventoryPanel.row_label(worn))
+		box.button_pressed = true
+		check(give.warning_text().contains(GameContent.catalog().item(worn.item_definition_id).display_name), "something worn ticked: the 背包's question as a warning: %s" % give.warning_text())
+		box.button_pressed = false
+		check(give.warning_text().is_empty(), "unticked: no warning")
+	var given_lines: int = hud.log_lines().size()
+	give.confirm_button.pressed.emit()
+	check(not layout.frame.visible, "确认给予: the popup closes")
+	check(hud.log_lines().size() >= given_lines + gifts.size(), "each ticked thing is given in turn (give.c's lines): %s" % [hud.log_lines().slice(given_lines)])
+	await tree.process_frame
+	await tree.process_frame
+	check(not session.world_time_held(), "world time runs again")
+	check(hud.interact() and hud.interaction_open(), "his popup once more")
+	# 偷窃: his list in the popup; a thing chosen asks on its page; 确认 closes the popup and
+	# the theft's moment comes in world time.
+	check(hud.interaction_panel.press("偷窃") and layout.page() == hud.steal_panel, "偷窃: his list in the popup's right column")
+	# 随手摸一样 (no item named).
+	hud.steal_panel.chosen.emit(&"")
+	check(hud.is_asking() and layout.page() == hud.confirm_prompt and hud.confirm_prompt.detail.text.contains("随手摸一样"), "its confirm page says what is reached for: %s" % hud.confirm_prompt.detail.text)
+	hud.confirm_prompt.confirm_button.pressed.emit()
+	check(not layout.frame.visible, "the theft begun: the popup closes")
+	await tree.process_frame
+	await tree.process_frame
+	check(not session.world_time_held(), "and world time runs for it")
+	hud.dismiss_current_panel()
+	hud.dismiss_current_panel()
+	await tree.process_frame
+
+	# Lying unconscious: his 给予 greyed, saying why.
+	drunk.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY
+	hud.refresh_exploration()
+	check(hud.interact() and hud.interaction_open(), "his popup again")
+	var reasons: Dictionary = {}
+	for row: Array in hud.interaction_panel.shown():
+		reasons[row[0]] = row[1]
+	check(not String(reasons.get("给予", "")).is_empty(), "给予 greyed with why: %s" % [reasons])
+	hud.dismiss_current_panel()
 	session.queue_free()
 	await tree.process_frame
 
