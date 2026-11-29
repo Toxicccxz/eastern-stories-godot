@@ -175,6 +175,12 @@ beside it; the system's fonts fill in glyphs they lack (Godot's system fallback)
   samples, used only for samples and not in the game: Mister Brush (above), Kaushan Script
   (Impallari Type), Splash (Robert Leuschke) and Mr Dafoe (Sudtipos), all SIL OFL 1.1, the last
   three from Google Fonts (`ofl/kaushanscript`, `ofl/splash`, `ofl/mrdafoe`).
+- `game/assets/textures/title/logo_es.png` — the Spanish title's lettering mask, Historias / de
+  Oriente rendered by the same tool from 云峰飞云体's own Latin letters, the same font and file as
+  the Chinese and English titles (above) — **the font file is not shipped, only the two lines'
+  image**. The other fonts in the owner's samples, used only for samples and not in the game:
+  Ma Shan Zheng (马善政, the Latin letters of a Chinese brush face) and Mr Dafoe (above), both SIL
+  OFL 1.1 from Google Fonts (`ofl/mashanzheng`).
 
 ## Character portraits (AI-generated)
 

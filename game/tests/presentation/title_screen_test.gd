@@ -39,10 +39,10 @@ func _test_data() -> void:
 		_check(choice.weather in TitleScreenDefinition.WEATHERS, "%s drifts a known weather" % button)
 	_check(definition.choice(&"ContinueButton").place == &"", "继续 flies to the save's own place")
 	_check(atlas.cell(definition.new_game_place) != null, "a new journey's place is on the 沙盘")
-	for language: String in ["zh_CN", "zh_Hant", "en", "ko", "ja", "ru", "pt_BR", "fr"]:
+	for language: String in ["zh_CN", "zh_Hant", "en", "ko", "ja", "ru", "pt_BR", "es", "fr"]:
 		_check(ResourceLoader.exists(definition.logo_for(language)), "a logo mask for %s" % language)
-	_check(definition.logo_for("ko") != definition.logo_for("en") and definition.logo_for("ja") != definition.logo_for("en") and definition.logo_for("ru") != definition.logo_for("en") and definition.logo_for("pt_BR") != definition.logo_for("en") and definition.own_title("ko") and definition.own_title("ja") and definition.own_title("ru") and definition.own_title("pt_BR") and definition.own_title("zh_CN") and definition.own_title("zh_Hant") and not definition.own_title("en") and not definition.own_title("fr"), "Chinese, Korean, Japanese, Russian and Portuguese lead with titles of their own; English and the rest with the English one")
-	for language: String in ["zh_CN", "zh_Hant", "ko", "ja", "ru", "pt_BR"]:
+	_check(definition.logo_for("ko") != definition.logo_for("en") and definition.logo_for("ja") != definition.logo_for("en") and definition.logo_for("ru") != definition.logo_for("en") and definition.logo_for("pt_BR") != definition.logo_for("en") and definition.logo_for("es") != definition.logo_for("en") and definition.own_title("ko") and definition.own_title("ja") and definition.own_title("ru") and definition.own_title("pt_BR") and definition.own_title("es") and definition.own_title("zh_CN") and definition.own_title("zh_Hant") and not definition.own_title("en") and not definition.own_title("fr"), "Chinese, Korean, Japanese, Russian, Portuguese and Spanish lead with titles of their own; English and the rest with the English one")
+	for language: String in ["zh_CN", "zh_Hant", "ko", "ja", "ru", "pt_BR", "es"]:
 		_check(definition.line_for(language) == "EASTERN STORIES", "%s leads with its own title, English under it (owner 2026-11-22)" % language)
 	for language: String in ["en", "fr"]:
 		_check(definition.line_for(language) == "东方故事", "%s leads with the English title, the Chinese under it" % language)
@@ -72,6 +72,12 @@ func _test_logo_blocks() -> void:
 	_check(definition.line_for("ja") == "EASTERN STORIES" and ResourceLoader.exists(definition.seal_for("ja")), "日本語 leads with its own 東方物語 (故事 is an anecdote there), English under it, the 侠 seal")
 	_check(definition.line_for("ru") == "EASTERN STORIES" and ResourceLoader.exists(definition.seal_for("ru")), "Русский leads with its own Восточные истории, English under it, the 侠 seal (owner 2026-11-27)")
 	_check(definition.line_for("pt_BR") == "EASTERN STORIES" and ResourceLoader.exists(definition.seal_for("pt_BR")), "Português leads with its own Histórias do Oriente, English under it, the 侠 seal (owner 2026-11-28)")
+	_check(definition.line_for("es") == "EASTERN STORIES" and ResourceLoader.exists(definition.seal_for("es")), "Español leads with its own Historias de Oriente, English under it, the 侠 seal (owner 2026-11-28)")
+	# The title asks the TranslationServer, which calls Español (Latinoamérica) es.
+	var shown: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("es_419")
+	_check(definition.logo_for(TranslationServer.get_locale()) == definition.logo_for("es"), "es_419 finds the Spanish title under es")
+	TranslationServer.set_locale(shown)
 	var logo := TitleLogo.new()
 	logo.build(definition.logo_for("zh_CN"), definition.seal_for("zh_CN"), definition.line_for("zh_CN"), true)
 	var letters: TextureRect = logo.get_node("LogoView/Letters") as TextureRect
