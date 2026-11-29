@@ -22,6 +22,9 @@ extends SceneTree
 ## The Brazilian Portuguese title, Histórias / do Oriente in two brushed lines the same way
 ## (Water Brush, thickened; 飞云体 has no ó; the font is not shipped):
 ##   ... -- <font> pt_BR [mask name]   writes logo_pt_BR.png (or the name given)
+## The Spanish title, Historias / de Oriente in two lines of 飞云体's Latin letters like the English
+## one (Godot calls es_419 es):
+##   ... -- <font> es [mask name]      writes logo_es.png (or the name given)
 
 const OUT: String = "res://assets/textures/title/"
 const PLAIN: String = "res://assets/fonts/LXGWWenKaiLite-Medium.ttf"
@@ -65,9 +68,15 @@ const PT: Array = [
 	["Histórias", 175, 0.0, 0.0, -2.0, 0.6],
 	["do Oriente", 175, 0.3, 0.84, 1.0, 0.6],
 ]
+## Historias de Oriente, the Spanish title (es_419.po's name for the game), in 飞云体's own Latin
+## letters like the English title (owner 2026-11-28), set like the Russian one.
+const ES: Array = [
+	["Historias", 150, 0.0, 0.0, -1.5],
+	["de Oriente", 150, 0.0, 0.9, 1.0],
+]
 ## The titles baked alone, by language: -- <font> <language> [mask name].
 const OWN: Dictionary = {"ko": KO, "ja": JA}
-const OWN_LINES: Dictionary = {"ru": RU, "pt_BR": PT}
+const OWN_LINES: Dictionary = {"ru": RU, "pt_BR": PT, "es": ES}
 ## The English title's lines: their size, and how far the second stands below the first (parts
 ## of the size).
 const EN_SIZE: int = 150

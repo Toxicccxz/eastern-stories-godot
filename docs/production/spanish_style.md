@@ -205,7 +205,11 @@ Items, trigger phrases, buttons and names the game checks stay as they are.
 Chinese: two each of names, fights, speech, descriptions and UI; two problems or more, read thirty.
 Every new name goes into the glossary and `es_nouns.json` before merging.
 
-## The title ★
+## The title
 
 Historias de Oriente («Historias», plural like Stories; «Oriente», the cultural East, not the
-compass's Este).
+compass's Este). The title screen shows the language's own brushed title and an English line
+under it (the rule for every language with its own title): Historias / de Oriente in two lines
+like the English and Russian titles, in 云峰飞云体's own Latin letters, the hand of the English
+and Chinese titles; the owner picked it on 2026-11-28 from samples (飞云体, Ma Shan Zheng's
+Latin letters, Mr Dafoe), with the 侠 seal and EASTERN STORIES under it: `logo_es.png`.
