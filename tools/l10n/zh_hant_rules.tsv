@@ -55,6 +55,9 @@ phrase	干饼	乾餅
 phrase	让干的	讓幹的
 phrase	桃干仙	桃幹仙
 phrase	图干山	圖干山
+phrase	干辣椒	乾辣椒
+# 松: loose (鬆) or a pine (松)
+phrase	肩是松的	肩是鬆的
 # names: 辟 as in 辟邪 (not 闢 "open up"); the surname 游
 phrase	萧辟尘	蕭辟塵
 # 郁 in names (苗郁淑, 阮欣郁) is 郁; 丑 in 丑阴 is the earthly branch, like 子阴 and 申阴
@@ -96,6 +99,8 @@ phrase	，卷得整	，捲得整
 phrase	文书卷起	文書捲起
 phrase	他卷出	他捲出
 phrase	半卷着	半捲著
+phrase	w一卷，	w一捲，
+phrase	褥卷着	褥捲著
 # 划: rowing (划) or cutting (劃)
 phrase	划向$	劃向$
 phrase	湖心划去	湖心划去
