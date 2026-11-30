@@ -47,10 +47,11 @@ static func player_id(gender: String) -> String:
 
 ## The id an NPC's pictures go by: its definition's, without a spawn's number; for a role whose
 ## gender is drawn (旅客, traveller.c) `<id>.male` / `<id>.female` when those pictures exist.
-static func npc_id(npc: NpcRuntimeState) -> String:
+## In a `session`, the pictures of the card the person is wearing now (PersonLooks.dressed_in()).
+static func npc_id(npc: NpcRuntimeState, session: WorldSessionController = null) -> String:
 	if npc == null:
 		return ""
-	var id: String = PersonLooks.shown_id(String(NpcDefinition.unnamed_id(npc.definition().definition_id)))
+	var id: String = PersonLooks.dressed_in(session, PersonLooks.shown_id(String(NpcDefinition.unnamed_id(npc.definition().definition_id))))
 	var sexed: String = PersonLooks.with_sex(id, String(npc.character_state.gender) if npc.character_state != null else "")
 	return sexed if sexed != id and full(sexed) != null else id
 

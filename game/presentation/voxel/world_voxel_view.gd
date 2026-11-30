@@ -1113,6 +1113,7 @@ func _sync_states(delta: float) -> void:
 	for npc: NpcRuntimeState in map.npc_runtimes():
 		residents[npc.character_id] = npc
 	var player_id: StringName = map.player_body.character_id
+	_redress(residents)
 	for id: StringName in actors:
 		var actor: Node3D = actors[id]
 		if not is_instance_valid(actor) or actor.get_child_count() == 0:
@@ -1217,13 +1218,38 @@ func _person_look(character_id: StringName) -> Dictionary:
 		var npc: NpcRuntimeState = map.npcs.find_resident_npc(character_id)
 		if npc != null:
 			var drawn: String = String(npc.character_state.gender) if npc.character_state != null else ""
-			look = PersonLooks.resolve(actors_config,String(NpcDefinition.unnamed_id(npc.definition().definition_id)),{},drawn)
+			var unnamed: String = String(NpcDefinition.unnamed_id(npc.definition().definition_id))
+			# The card worn now (沈疏雨's night clothes), with the map's own entry still over it.
+			var dressed: String = _dressed(unnamed)
+			look = PersonLooks.resolve(actors_config,unnamed,{} if dressed == PersonLooks.shown_id(unnamed) else PersonLooks.card(dressed),drawn)
 	else:
 		var gender: String = String(map.player_runtime().state.gender) if map.player_runtime() != null else ""
 		look = PersonLooks.resolve({},"",PersonLooks.player(gender))
 		if look.is_empty():
 			look = {"coat":"397c87"}
 	return look
+
+## The card an NPC definition's person wears now (PersonLooks.dressed_in()).
+func _dressed(unnamed: String) -> String:
+	return PersonLooks.dressed_in(map.session if map != null else null, PersonLooks.shown_id(unnamed))
+
+
+## A figure whose card changed since it was made (night fell on 沈疏雨's yard) goes, and the next
+## frame makes it again in the other clothes.
+func _redress(residents: Dictionary[StringName, NpcRuntimeState]) -> void:
+	for id: StringName in actors.keys():
+		var npc: NpcRuntimeState = residents.get(id)
+		var actor: Node3D = actors[id]
+		if npc == null or not is_instance_valid(actor) or not actor.has_meta("dressed"):
+			continue
+		if _dressed(String(NpcDefinition.unnamed_id(npc.definition().definition_id))) == String(actor.get_meta("dressed")):
+			continue
+		actor.queue_free()
+		actors.erase(id)
+		labels.erase(id)
+		alert_marks.erase(id)
+		_looks.erase(id)
+
 
 ## The look of the one a corpse was: as its figure was drawn, else as it would be (a body found on
 ## coming back, after a load), else a plain figure in a faded coat.
@@ -1250,6 +1276,13 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 	world.add_child(actor)
 	actors[body.character_id] = actor
 	var look: Dictionary = _person_look(body.character_id)
+	# One whose card changes with the story or the hour (PersonLooks.dressed_id()): what it wore
+	# when made, for _redress().
+	var dressing: NpcRuntimeState = map.npcs.find_resident_npc(body.character_id) if body != map.player_body else null
+	if dressing != null:
+		var unnamed: String = String(NpcDefinition.unnamed_id(dressing.definition().definition_id))
+		if PersonLooks.card(unnamed).has(PersonLooks.CHANGES):
+			actor.set_meta("dressed", _dressed(unnamed))
 	var model: Node3D
 	var size: float = float(look.get("scale",1.0))
 	var body_kind: String = String(look.get("body",""))

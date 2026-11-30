@@ -419,10 +419,10 @@ func _show_page() -> void:
 func _show_busts(player_lit: bool, npc_lit: bool) -> void:
 	var npc_picture: Texture2D = null
 	var player_picture: Texture2D = null
+	var session: WorldSessionController = null if _ui == null else _ui.session()
 	if _who != null:
-		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who), PersonPortraits.expression(_who))
+		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
 	if npc_picture != null:
-		var session: WorldSessionController = null if _ui == null else _ui.session()
 		var player: WorldPlayerRuntimeState = null if session == null or session.active_map() == null else (session.active_map() as WorldMapController).player_runtime()
 		if player != null:
 			player_picture = PersonPortraits.bust(PersonPortraits.player_id(String(player.state.gender)))
