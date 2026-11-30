@@ -1277,7 +1277,7 @@ func _portrait_of(id: StringName, hostile: bool) -> Texture2D:
 	var npc: NpcRuntimeState = map.find_resident_npc(id) if map != null else null
 	if npc == null:
 		return null
-	return PersonPortraits.bust(PersonPortraits.npc_id(npc), "angry" if hostile else PersonPortraits.expression(npc))
+	return PersonPortraits.bust(PersonPortraits.npc_id(npc, _session), "angry" if hostile else PersonPortraits.expression(npc))
 
 
 ## The bust's size in a panel `width` wide: a whole multiple of its pixels.

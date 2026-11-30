@@ -14,6 +14,8 @@ const PEOPLE_KEY: String = "people"
 ## definition, wearing that one's card and pictures.
 const SAME_AS: String = "same_as"
 const PLAYER_PREFIX: String = "player"
+## A card's other looks for a while (dressed_id()).
+const CHANGES: String = "changes"
 
 static var _regions: Dictionary = {}
 
@@ -31,6 +33,28 @@ static func card(definition_id: String, gender: String = "") -> Dictionary:
 static func shown_id(definition_id: String) -> String:
 	var other: String = String(_lookup(definition_id, "").get(SAME_AS, ""))
 	return definition_id if other.is_empty() else other
+
+
+## The card `shown` (a shown_id()) is wearing now: the first of its `changes`
+## ([{"present": <when>, "until": <when>, "to": "<card id>"}], the conditions a staged prop's look
+## takes, WorldStoryPresence) that holds for this player, their things and the day's phase names
+## the card and the pictures worn instead (沈疏雨's night clothes once one keeps her secret); else
+## `shown` itself. Presentation only: what she is and does stays her definition's.
+static func dressed_id(shown: String, player: WorldPlayerRuntimeState, held: Dictionary[StringName, bool], worn: Dictionary[StringName, bool], phase_id: StringName) -> String:
+	var changes: Variant = _lookup(shown, "").get(CHANGES, [])
+	if not changes is Array:
+		return shown
+	for change: Variant in changes:
+		if change is Dictionary and WorldStoryPresence.look_on_stage(change, player, held, worn, phase_id):
+			return String((change as Dictionary).get("to", shown))
+	return shown
+
+
+## dressed_id() in a session (none: `shown`).
+static func dressed_in(session: WorldSessionController, shown: String) -> String:
+	if session == null or not _lookup(shown, "").has(CHANGES):
+		return shown
+	return dressed_id(shown, session.player_runtime() as WorldPlayerRuntimeState, session.player_held_item_ids(), session.player_worn_item_ids(), session.day_phase_id())
 
 
 static func _lookup(definition_id: String, gender: String) -> Dictionary:
@@ -68,6 +92,7 @@ static func resolve(actors: Dictionary, definition_id: String, person: Dictionar
 	if found.is_empty():
 		return own if not own.is_empty() else actors.get("default", {})
 	var look: Dictionary = found.duplicate()
+	look.erase(CHANGES)
 	look.merge(own, true)
 	return look
 

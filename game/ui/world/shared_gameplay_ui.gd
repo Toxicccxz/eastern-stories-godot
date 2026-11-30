@@ -668,7 +668,7 @@ func open_interaction(thing: WorldNearbyThing) -> void:
 	_fill_interaction()
 	# 人物立绘: a person's whole picture on 查看 (none for a thing, a corpse, someone without one).
 	var person: bool = thing.kind == WorldNearbyThing.Kind.NPC and thing.npc != null
-	interaction_panel.set_portrait(PersonPortraits.full(PersonPortraits.npc_id(thing.npc)) if person else null)
+	interaction_panel.set_portrait(PersonPortraits.full(PersonPortraits.npc_id(thing.npc, _session)) if person else null)
 	var key: StringName = thing.id
 	_presentation_layout.open_panel(nearby.shown_name(thing), interaction_panel, func() -> bool: return nearby.target() != null and nearby.target().id == key)
 	if not interaction_open():

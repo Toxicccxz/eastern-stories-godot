@@ -20,6 +20,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_cards()
 	_check_portrait_files()
+	_check_changes()
 	_check_resolve()
 	_check_spawned_looks()
 	await _check_figures(tree)
@@ -38,6 +39,13 @@ func _check_cards() -> void:
 		if FileAccess.file_exists(path):
 			for npc: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary).get("npcs", []):
 				known[String(npc.get("id", ""))] = true
+	# A card another wears for a while (`changes`' `to`: 沈疏雨's night clothes) belongs to that one.
+	for region: String in DirAccess.get_directories_at("res://data"):
+		if FileAccess.file_exists("res://data/%s/appearances.json" % region):
+			for card: Dictionary in PersonLooks.region_cards(region).values():
+				for change: Variant in card.get(PersonLooks.CHANGES, []):
+					if change is Dictionary:
+						known[String((change as Dictionary).get("to", ""))] = true
 	var cards: int = 0
 	for region: String in DirAccess.get_directories_at("res://data"):
 		if not FileAccess.file_exists("res://data/%s/appearances.json" % region):
@@ -68,6 +76,14 @@ func _check_cards() -> void:
 				elif key == "fur":
 					# An animal's coat (WorldVoxelView): body, head, legs.
 					_check(card[key] is Array and (card[key] as Array).size() == 3 and (card[key] as Array).all(func(c: Variant) -> bool: return String(c).is_valid_html_color() and String(c).length() == 6), "%s's fur is three colours: %s" % [id, card[key]])
+				elif key == PersonLooks.CHANGES:
+					# Other clothes for a while: each a condition and a card of its own to wear.
+					_check(card[key] is Array and not (card[key] as Array).is_empty(), "%s's changes are a list" % id)
+					for change: Variant in (card[key] if card[key] is Array else []):
+						var to: String = String((change as Dictionary).get("to", "")) if change is Dictionary else ""
+						var worn: Dictionary = PersonLooks.region_cards(to.get_slice(".", 0)).get(to, {})
+						_check(change is Dictionary and ((change as Dictionary).has("present") or (change as Dictionary).has("until")) and (change as Dictionary).size() <= 3, "%s changes when something holds: %s" % [id, change])
+						_check(not worn.is_empty() and not worn.has(PersonLooks.SAME_AS) and not worn.has(PersonLooks.CHANGES), "%s changes into a card of its own: %s" % [id, to])
 				elif key == PersonLooks.SAME_AS:
 					var target: String = String(card[key])
 					var theirs: Dictionary = PersonLooks.region_cards(target.get_slice(".", 0)).get(target, {})
@@ -134,6 +150,28 @@ func _check_portrait_files() -> void:
 	_check(PersonPortraits.full("nobody.npc.at_all") == null, "someone without a picture shows none")
 	_check(PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(300, 300), 1.5) == Vector2(128, 128) * 2 / 1.5, "two whole multiples in 300 screen pixels")
 	_check(PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(1000, 100), 1.0) == Vector2(128, 256), "never under one")
+
+
+## Other clothes for a while (`changes`): 沈疏雨 wears her night clothes, card and pictures, only at
+## night once the player has kept her secret; by day, or before, her own. The map's figure takes
+## the worn card with the map's own entry still over it, and never the `changes` key itself.
+func _check_changes() -> void:
+	const SHEN := "native.npc.shen_shuyu"
+	const HOME := "native.npc.shen_shuyu.home"
+	var state := CharacterState.new()
+	var player := WorldPlayerRuntimeState.new(&"player", state)
+	var none: Dictionary[StringName, bool] = {}
+	_check(PersonLooks.dressed_id(SHEN, player, none, none, &"night") == SHEN, "before the promise she wears her own clothes at night")
+	state.marks["答应了沈疏雨"] = 1
+	_check(PersonLooks.dressed_id(SHEN, player, none, none, &"night") == HOME, "after it, her night clothes at night")
+	_check(PersonLooks.dressed_id(SHEN, player, none, none, &"midnight") == HOME, "and at midnight")
+	_check(PersonLooks.dressed_id(SHEN, player, none, none, &"morning") == SHEN, "by day her own again")
+	_check(PersonLooks.dressed_id("native.npc.he_shouzhuo", player, none, none, &"night") == "native.npc.he_shouzhuo", "one without changes wears his card")
+	_check(PersonLooks.dressed_in(null, SHEN) == SHEN, "outside a session: her own")
+	_check(PersonPortraits.full(HOME) != null and PersonPortraits.bust(HOME, "smile") == PersonPortraits.texture(HOME, "bust_smile"), "the night clothes have their pictures, the smile too")
+	var look: Dictionary = PersonLooks.resolve({SHEN: {"scale": 1.1}}, SHEN, PersonLooks.card(HOME))
+	_check(look.get("pants") == PersonLooks.card(HOME)["pants"] and look.get("scale") == 1.1 and not look.has(PersonLooks.CHANGES), "the map's figure in the night clothes, the map's entry over them")
+	_check(not PersonLooks.resolve({}, SHEN).has(PersonLooks.CHANGES), "a figure never carries the changes key")
 
 
 ## A card with the map's own entry over it; without a card the entry alone (as before cards);
