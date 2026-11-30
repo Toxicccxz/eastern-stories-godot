@@ -841,7 +841,7 @@ func nearby() -> Array[WorldNearbyThing]:
 		var landmark: WorldLandmarkDefinition = GameContent.catalog().landmark(landmark_id)
 		if landmark == null or not _map.landmark_available(landmark):
 			continue
-		var gap: float = _distance_to_area(_map.landmark_areas[landmark_id], at)
+		var gap: float = distance_to_area(_map.landmark_areas[landmark_id], at)
 		if gap <= NEARBY_REACH:
 			found.append(WorldNearbyThing.new(WorldNearbyThing.Kind.LANDMARK, landmark_id, landmark.display_name, gap))
 	found.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool: return a.distance < b.distance)
@@ -849,7 +849,7 @@ func nearby() -> Array[WorldNearbyThing]:
 
 
 ## How far `point` is from a landmark's area (0 inside it).
-static func _distance_to_area(area: Area2D, point: Vector2) -> float:
+static func distance_to_area(area: Area2D, point: Vector2) -> float:
 	var collision: CollisionShape2D = area.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	var rectangle: RectangleShape2D = null if collision == null or collision.disabled else collision.shape as RectangleShape2D
 	if rectangle == null:
