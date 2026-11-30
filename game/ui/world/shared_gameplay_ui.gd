@@ -637,7 +637,12 @@ func interact() -> bool:
 		return false
 	var single: InteractionOption = nearby.direct(thing)
 	if single != null:
+		# 查看 on what an action beside it works on (Tab or a click took the player there):
+		# looked at, E / A goes back to the action (DECISIONS「同一处的动作和查看」).
+		var aside: bool = nearby.target_yields()
 		single.action.call()
+		if aside:
+			nearby.release()
 		return true
 	open_interaction(thing)
 	return true

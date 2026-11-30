@@ -9,6 +9,10 @@ extends RefCounted
 ## popup (InteractionPanel). Clicking or tapping a thing in reach makes it the target and
 ## interacts with it.
 ##
+## A thing that is only looked at where something can be done (铁索 and its 爬上去, a fence
+## and its gate) yields to that action: E / A does it, the prompt says it, Tab / Y steps to
+## 查看 (DECISIONS「同一处的动作和查看」).
+##
 ## While no panel is open the selection is the NPC the player stands by (the constable
 ## leading them first, else the nearest), nothing when no NPC is near: the 背包's 给 and
 ## 画符 go to it. A landmark, corpse or floor item chosen stays while it is in reach.
@@ -19,6 +23,10 @@ const FACING_SHARE: float = 0.6
 const FACING_DOT: float = 0.5
 ## The target moves to another thing on its own only when that one is clearly nearer.
 const SWITCH_SHARE: float = 0.8
+## A look-only landmark yields to an action whose place (a service's point, a door's wall,
+## a landmark's area) is this near its area: the two are one thing in the world (the widest
+## such pair on the maps, 兰城's 云边 and its 乘云, is 64 px apart).
+const SAME_PLACE: float = 64.0
 
 var _ui: SharedGameplayUI
 ## about()'s last fight forecast and whose it is.
@@ -30,6 +38,8 @@ var _things: Array[WorldNearbyThing] = []
 var _target_key: String = ""
 ## The player stepped to the target (Tab, a click): it stays while in reach.
 var _chosen: bool = false
+## The keys of the things in reach that yield to an action at their place (_yields()).
+var _yielding: Dictionary[String, bool] = {}
 ## [display name, [labels that can be done]] per thing in reach, for tests and the walk.
 var _shown: Array[Array] = []
 
@@ -88,6 +98,7 @@ func refresh() -> void:
 	# 打听 asks the one chosen).
 	if map != null and not _presentation_layout.frame.visible and not _ui.menu.is_presented() and not _ui.dialogue_box.is_open():
 		_follow_reach(map, _things)
+	_yielding = _yields(map, _things)
 	_pick_target()
 	_shown.clear()
 	for thing: WorldNearbyThing in _things:
@@ -139,6 +150,11 @@ func choose(id: StringName) -> bool:
 			_chosen = true
 			return true
 	return false
+
+
+## The target is no longer held by the player's choice: it follows reach again.
+func release() -> void:
+	_chosen = false
 
 
 ## What a thing that does one thing does (a door, an item on the floor, a room's service,
@@ -220,19 +236,53 @@ func _pick_target() -> void:
 	if current == null:
 		_target_key = _key(ranked[0])
 		_chosen = false
-	elif not _chosen and ranked[0] != current and _score(ranked[0]) < _score(current) * SWITCH_SHARE:
+	elif not _chosen and ranked[0] != current and (_yielding.has(_key(current)) or _score(ranked[0]) < _score(current) * SWITCH_SHARE):
 		_target_key = _key(ranked[0])
 
 
-## The things E / A can go to, best first: the nearest, a faced one counting nearer; the
-## constable leading the player from afar (his 行贿 only) after everything at hand.
+## The things E / A can go to, best first: the nearest, a faced one counting nearer; a
+## look-only thing after the action at its place; the constable leading the player from
+## afar (his 行贿 only) after everything at hand.
 func _ranked() -> Array[WorldNearbyThing]:
 	var ranked: Array[WorldNearbyThing] = []
 	for thing: WorldNearbyThing in _things:
 		if not options_for(_map(), thing).is_empty():
 			ranked.append(thing)
-	ranked.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool: return [a.bribe_only, _score(a)] < [b.bribe_only, _score(b)])
+	ranked.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool:
+		return [a.bribe_only, _yielding.has(_key(a)), _score(a)] < [b.bribe_only, _yielding.has(_key(b)), _score(b)])
 	return ranked
+
+
+## Whether the thing E / A goes to now only looks at what an action beside it works on.
+func target_yields() -> bool:
+	return _yielding.has(_target_key)
+
+
+## The keys of the look-only landmarks in `things` with a room's service, a door or a
+## landmark's action in reach at their place (SAME_PLACE): standing under 铁索, its area is
+## at no distance and the service's point a step away, so nearness alone would always give
+## 查看 (the owner, 2026-11-29: 黄石隘口's 铁索 never offered 爬上去).
+func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictionary[String, bool]:
+	var yielding: Dictionary[String, bool] = {}
+	if map == null:
+		return yielding
+	var places: Array[Vector2] = []
+	var looks: Array[WorldNearbyThing] = []
+	for thing: WorldNearbyThing in things:
+		if thing.kind not in [WorldNearbyThing.Kind.SERVICE, WorldNearbyThing.Kind.DOOR, WorldNearbyThing.Kind.LANDMARK]:
+			continue
+		var acts: bool = options_for(map, thing).any(func(option: InteractionOption) -> bool: return option.label != "查看" and option.available())
+		if acts:
+			var focus: WorldFocus = map.selection.focus_of(thing, "")
+			if focus != null and focus.at().is_finite():
+				places.append(focus.at())
+		elif thing.kind == WorldNearbyThing.Kind.LANDMARK:
+			looks.append(thing)
+	for look: WorldNearbyThing in looks:
+		var area: Area2D = map.landmark_areas.get(look.id) as Area2D
+		if area != null and places.any(func(at: Vector2) -> bool: return WorldMapSelection.distance_to_area(area, at) <= SAME_PLACE):
+			yielding[_key(look)] = true
+	return yielding
 
 
 func _score(thing: WorldNearbyThing) -> float:
