@@ -40904,13 +40904,13 @@ msgid "玄尘。……那个名字三十年没人叫了。"
 msgstr "Xuanchen. ...No one has said that name in thirty years."
 
 msgid "三十年前，老道是山烟寺玄字辈的和尚，玄智是老道的师兄。天竺来的法师背着经上山，师父不收。老道想看那部经，就追出了山门。"
-msgstr "Thirty years ago this old Daoist was a monk of Mountain Mist Temple, of the Xuan generation. Xuanzhi was my senior brother. A monk from India carried sutras up the mountain, and our master would not take them. This old Daoist wanted to read those sutras, so I ran out of the mountain gate after him."
+msgstr "Thirty years ago this old Daoist was a monk of Mountain Mist Temple, of the Xuan generation. Xuanzhi was my senior brother. A monk from India carried sutras up the mountain, and our master would not take them. I wanted to read those sutras, so I ran out of the mountain gate after him."
 
 msgid "在番坊住了一年，法王点化了老道：佛经、道书、大秦人的书，经就是经，不拣。"
-msgstr "I lived a year in the Foreign Quarter, and the Dharma King opened my eyes: Buddhist sutras, Daoist books, the books of the Daqin. A scripture is a scripture. You don't pick and choose."
+msgstr "I lived a year in the Foreign Quarter, and the Dharma King opened my eyes: Buddhist sutras, Daoist books, the books of the Daqin. A scripture is a scripture. You do not pick and choose."
 
 msgid "法王跟你说，他没有点化过老道？……他向来这么说。"
-msgstr "The Dharma King told you he never opened my eyes? ...He always says that."
+msgstr "The Dharma King told you he never opened this old Daoist's eyes? ...He always says that."
 
 msgid "你说，师兄收了那部经？"
 msgstr "You say my senior brother took that sutra in?"
@@ -40952,7 +40952,7 @@ msgid "起来。"
 msgstr "Get up."
 
 msgid "阵，老道往外推，推到洞口。青石村北边，往后什么都进不来。山下的人冻不着，阵里的人也不出去。"
-msgstr "This old Daoist will push the array out, all the way to the cave mouth. North of Bluestone Village, nothing gets through again. The people below won't freeze, and the ones inside the array won't go out."
+msgstr "This old Daoist will push the array out, all the way to the cave mouth. North of Bluestone Village, nothing gets through again. The people below will not freeze, and the ones inside the array will not go out."
 
 msgid "了尘把金刚杖拾起来，站起身，退到了师父身后。\n"
 msgstr "Liaochen picks up the vajra staff, rises, and steps back behind his Shifu.\n"
@@ -40982,7 +40982,7 @@ msgid "了尘回来了。"
 msgstr "Liaochen has come back."
 
 msgid "三十年前跟着玄尘师弟跑出山门的那个小沙弥，在流云轩给老衲烧过药炉。……他回来，不算外人。"
-msgstr "The little novice who ran out of the mountain gate after my junior brother Xuanchen thirty years ago. He tended this old monk's medicine stove in Drifting Cloud Lodge. ...Coming back, he is no outsider."
+msgstr "The little novice who ran out of the mountain gate after my junior brother Xuanchen thirty years ago tended this old monk's medicine stove in Drifting Cloud Lodge. ...Coming back, he is no outsider."
 
 msgid "青石村北边那个山洞，门上换了一条新铁链。阿牛背着小翠从门口走过，再也不往里钻了。"
 msgstr "The cave north of Bluestone Village has a new iron chain on its door. Aniu walks past it with Xiaocui on his back, and never crawls in again."
@@ -41018,7 +41018,7 @@ msgid "问绝尘子「玄尘」。"
 msgstr "Ask Juechenzi about \"Xuanchen.\""
 
 msgid "绝尘子认了：「玄尘。……那个名字三十年没人叫了。」了尘走到佛像前，跪了下来。"
-msgstr "Juechenzi owned it: \"Xuanchen. ...No one has said that name in thirty years.\" Liaochen walked before the Buddha and knelt."
+msgstr "Juechenzi admitted it: \"Xuanchen. ...No one has said that name in thirty years.\" Liaochen walked before the Buddha and knelt."
 
 msgid "了尘跪在佛像前，等师父一句话。（话听了一半就走开的：守阵问绝尘子「守阵」，下山问了尘「下山」。）"
 msgstr "Liaochen kneels before the Buddha, waiting for one word from his Shifu. (If you walked off halfway through: to hold the array, ask Juechenzi about \"Hold the Array\"; to go down the mountain, ask Liaochen about \"Come Down.\")"
@@ -41099,10 +41099,10 @@ msgid "捻了捻腕上的佛珠。"
 msgstr " turns the beads on his wrist."
 
 msgid "我留下。三十年前跟着他出山门的时候，我就说过，他去哪里，我去哪里。"
-msgstr "I'm staying. Thirty years ago, when I followed him out of the mountain gate, I said it: wherever he goes, I go."
+msgstr "I am staying. Thirty years ago, when I followed him out of the mountain gate, I said it: wherever he goes, I go."
 
 msgid "三十年前的事，都跟你说了。去问师父「玄尘」——他认不认，是他的事。"
-msgstr "I've told you all of thirty years ago. Go and ask Shifu about \"Xuanchen.\" Whether he owns it is his business."
+msgstr "I have told you all of thirty years ago. Go and ask Shifu about \"Xuanchen.\" Whether he admits it is his business."
 
 msgid "看了一眼佛像下的师父，把你拉到大厅一角，压低了声音。"
 msgstr " glances at his Shifu beneath the Buddha, draws you into a corner of the hall, and lowers his voice."
@@ -41111,7 +41111,7 @@ msgstr " glances at his Shifu beneath the Buddha, draws you into a corner of the
 #~ msgstr "Thirty years ago I was nine, a little novice of Mountain Mist Temple on Sunlit Mountain, minding the Abbot's medicine stove in Drifting Cloud Lodge."
 
 msgid "那年一个天竺来的法师背着两部经上山，住持不收。寺里有一位玄尘师叔，追出了山门——我跟在他后面跑出去的。他回头看见我，没赶我走。"
-msgstr "That year a monk from India carried two sutras up the mountain, and the Abbot would not take them. There was a Martial Uncle Xuanchen in the temple who ran out of the mountain gate after him. I ran out behind him. He turned, saw me, and didn't send me back."
+msgstr "That year a monk from India carried two sutras up the mountain, and the Abbot would not take them. There was a Martial Uncle Xuanchen in the temple who ran out of the mountain gate after him. I ran out behind him. He turned, saw me, and did not send me back."
 
 msgid "在番坊住了一年，又往北走，走到青石村后山，师叔摆了这个阵，改了道号，叫绝尘。"
 msgstr "We lived a year in the Foreign Quarter, then went north, all the way to the hills behind Bluestone Village. Martial Uncle laid out this array and took a new Daoist name: Juechen."
@@ -41126,16 +41126,16 @@ msgstr "He is my Shifu."
 #~ msgstr "I've followed him for thirty years. These last years things have been coming out of that cave, and the people below freeze to death one after another. Drifting Cloud Lodge can't save them all. Shifu does nothing."
 
 msgid "乔阴那个樵夫老葛，被鬼卒抓了一把，抬上了日照山。流云轩的药一碗一碗地灌，寒气赶不出去——你去过，你知道。"
-msgstr "That woodcutter from Tallshade, Old Ge: a Ghost Soldier clawed him, and they carried him up Sunlit Mountain. Drifting Cloud Lodge poured medicine into him bowl after bowl, and the cold wouldn't leave. You were there. You know."
+msgstr "That woodcutter from Tallshade, Old Ge: a Ghost Soldier clawed him, and they carried him up Sunlit Mountain. Drifting Cloud Lodge poured medicine into him bowl after bowl, and the cold would not leave. You were there. You know."
 
 msgid "后来是金门外那个独眼的头陀，一掌把寒气按了出来。流云轩的药，治不了这个。"
-msgstr "In the end it was that one-eyed ascetic outside the Golden Gate who pressed the cold out of him with one palm. Drifting Cloud Lodge's medicine can't cure that."
+msgstr "In the end it was that one-eyed ascetic outside the Golden Gate who pressed the cold out of him with one palm. Drifting Cloud Lodge's medicine cannot cure that."
 
 msgid "我要回山烟寺去。"
-msgstr "I'm going back to Mountain Mist Temple."
+msgstr "I am going back to Mountain Mist Temple."
 
 msgid "你去问师父「玄尘」。那个名字，他三十年没让人叫过了。"
-msgstr "Go and ask Shifu about \"Xuanchen.\" He hasn't let anyone call him that in thirty years."
+msgstr "Go and ask Shifu about \"Xuanchen.\" He has not let anyone call him that in thirty years."
 
 msgid "后来是方丈守了三天三夜，命保住了，一只手废了。"
 msgstr "In the end the Abbot sat up with him three days and three nights. His life was saved. One hand was lost."
@@ -41147,13 +41147,13 @@ msgid "了尘跪在佛像前，金刚杖横放在身前的地上，腕上那串�
 msgstr "Liaochen kneels before the Buddha, the vajra staff laid across the floor in front of him, the beads on his wrist perfectly still. The luminous pearl atop the Buddha lights the stubble of hair, shaved once and grown back. He is waiting for one word from his Shifu.\n"
 
 msgid "我跪在这里，不动手。"
-msgstr "I'm kneeling here. I won't raise a hand."
+msgstr "I am kneeling here. I will not raise a hand."
 
 msgid "我跪在这里，等师父一句话。"
-msgstr "I'm kneeling here, waiting for one word from Shifu."
+msgstr "I am kneeling here, waiting for one word from Shifu."
 
 msgid "洞里的东西还会出来。阵守得住石室，守不住山下。"
-msgstr "What is in that cave will keep coming out. The array can hold the Stone Chamber. It can't hold the land below."
+msgstr "What is in that cave will keep coming out. The array can hold the Stone Chamber. It cannot hold the land below."
 
 msgid "贫道了尘。……三十年前，我叫了尘，三十年后，我还叫了尘。"
 msgstr "This poor Daoist is Liaochen. ...Thirty years ago I was called Liaochen, and thirty years on I am still Liaochen."
@@ -41165,7 +41165,7 @@ msgid "这是师父和我的事。"
 msgstr "This is between Shifu and me."
 
 msgid "师父说了守阵。我留下。"
-msgstr "Shifu said to hold the array. I'm staying."
+msgstr "Shifu said to hold the array. I am staying."
 
 msgid "回头看了一眼佛像下的师父。"
 msgstr " looks back at his Shifu beneath the Buddha."
@@ -41180,7 +41180,7 @@ msgid "朝师父磕了三个头，拾起金刚杖，站了起来。"
 msgstr " kowtows three times to his Shifu, takes up the vajra staff, and stands."
 
 msgid "正月十七，师父不下山，我替他去。"
-msgstr "On the seventeenth, Shifu will not come down the mountain. I'll go in his place."
+msgstr "On the seventeenth, Shifu will not come down the mountain. I will go in his place."
 
 msgid "了尘出了石室，往南边的荒山路去了。\n"
 msgstr "Liaochen leaves the Stone Chamber and takes the wild hill road south.\n"
@@ -41201,13 +41201,13 @@ msgid "三十年前，是师父领我出的山门。今天，我想回去。"
 msgstr "Thirty years ago, Shifu led me out of the mountain gate. Today, I want to go back."
 
 msgid "山洞里出来了东西，山下的人一个一个地冻死。阵守得住石室，守不住山下。"
-msgstr "Things have come out of that cave, and the people below freeze to death one after another. The array can hold the Stone Chamber. It can't hold the land below."
+msgstr "Things have come out of that cave, and the people below freeze to death one after another. The array can hold the Stone Chamber. It cannot hold the land below."
 
 msgid "番坊的经，师伯收下了。流云轩现在治得了鬼卒的寒——可只有一个头陀，一双手。"
 msgstr "Martial Uncle has taken in the Foreign Quarter's sutra. Drifting Cloud Lodge can cure the Ghost Soldiers' cold now. But there is only one ascetic, and one pair of hands."
 
 msgid "师伯守着本寺一脉，流云轩还是赶不出那股寒。我是流云轩出来的人，我回去，不算外人。"
-msgstr "Martial Uncle keeps to the temple's own line, and Drifting Cloud Lodge still can't drive out that cold. I came out of Drifting Cloud Lodge. If I go back, I'm no outsider."
+msgstr "Martial Uncle keeps to the temple's own line, and Drifting Cloud Lodge still cannot drive out that cold. I came out of Drifting Cloud Lodge. If I go back, I am no outsider."
 
 msgid "阵守得住石室，就守得住青石村。老道把阵往外推，推到洞口——青石村北边，往后什么都进不来。"
 msgstr "If the array can hold the Stone Chamber, it can hold Bluestone Village. This old Daoist will push it out, all the way to the cave mouth. North of the village, nothing gets through again."
@@ -41231,7 +41231,7 @@ msgid "（守阵，问绝尘子「守阵」；下山，问了尘「下山」。�
 msgstr "(To hold the array, ask Juechenzi about \"Hold the Array\"; to go down the mountain, ask Liaochen about \"Come Down.\")\n"
 
 msgid "一个四十来岁的和尚，头是新剃的，青皮还没褪尽；洗白的旧道袍外头罩了一件山烟寺的灰布僧衣，腕上缠着那串磨得发亮的佛珠，金刚杖靠在药柜边上。他在流云轩里煎药、扶病人，手脚很快。\n"
-msgstr "A monk of about forty, his head freshly shaved, the skin still pale. Over a faded old Daoist robe he wears the grey cloth robe of Mountain Mist Temple, the beads worn smooth on his wrist, his vajra staff leaning by the medicine cabinet. He brews medicine and helps the sick in Drifting Cloud Lodge, quick with his hands.\n"
+msgstr "A monk of about forty, his head freshly shaved, the skin still pale. Over a faded old Daoist robe he wears the gray cloth robe of Mountain Mist Temple, the beads worn smooth on his wrist, his vajra staff leaning by the medicine cabinet. He brews medicine and helps the sick in Drifting Cloud Lodge, quick with his hands.\n"
 
 msgid "了尘把药罐从炉子上端下来，吹了吹，倒进碗里。\n"
 msgstr "Liaochen lifts the medicine pot off the stove, blows on it, and pours it into a bowl.\n"
@@ -41249,28 +41249,28 @@ msgid "朝药柜下坐着的独眼头陀看了一眼。"
 msgstr " glances at the One-Eyed Ascetic sitting beneath the medicine cabinet."
 
 msgid "三十年前没进门的经，进了门。师父要是知道……他知道。"
-msgstr "The sutra that couldn't get through the gate thirty years ago is through it now. If Shifu knew... He knows."
+msgstr "The sutra that could not get through the gate thirty years ago is through it now. If Shifu knew... He knows."
 
 msgid "方丈说，我本来就是本寺的人，三十年前出的山门，今天回来，不算外人。"
-msgstr "The Abbot says I was always one of the temple's own. I left by the mountain gate thirty years ago; coming back today, I'm no outsider."
+msgstr "The Abbot says I was always one of the temple's own. I left by the mountain gate thirty years ago; coming back today, I am no outsider."
 
 msgid "鬼卒的寒，流云轩还是赶不出去。能救一个，是一个。"
-msgstr "Drifting Cloud Lodge still can't drive out the Ghost Soldiers' cold. Each one we save is one saved."
+msgstr "Drifting Cloud Lodge still cannot drive out the Ghost Soldiers' cold. Each one we save is one saved."
 
 msgid "流云轩缺人手。我在这里煎药，扶病人。"
 msgstr "Drifting Cloud Lodge is short of hands. I brew medicine here and help the sick."
 
 msgid "师父当年追出山门，追的就是他师父背的那部经。三十年，经进了门，我也回来了。"
-msgstr "When Shifu ran out of the mountain gate back then, it was the sutra his master carried that he ran after. Thirty years on, the sutra is through the gate, and I'm back too."
+msgstr "When Shifu ran out of the mountain gate back then, it was the sutra his master carried that he ran after. Thirty years on, the sutra is through the gate, and I am back too."
 
 msgid "方丈是师父的师兄。我回来那天，他什么也没问，指了指流云轩。"
 msgstr "The Abbot is Shifu's senior brother. The day I came back, he asked nothing at all. He just pointed to Drifting Cloud Lodge."
 
 msgid "师父教的杖法，招式跟山烟寺的流云杖法是一样的。你要学，我教。别的，我不教。"
-msgstr "The staff Shifu taught me. Its moves are the same as Mountain Mist Temple's Cloudflow Staff. If you want to learn it, I'll teach you. Nothing else."
+msgstr "The staff Shifu taught me. Its moves are the same as Mountain Mist Temple's Cloudflow Staff. If you want to learn it, I will teach you. Nothing else."
 
 msgid "贫僧了尘。……出了阵，又叫回贫僧了。"
-msgstr "This poor monk is Liaochen. ...Outside the array, I'm back to \"this poor monk.\""
+msgstr "This poor monk is Liaochen. ...Outside the array, I am back to \"this poor monk.\""
 
 msgid "绝尘派这一票，在施主手里。"
 msgstr "The Dustless School's vote is in your hands, Benefactor."
@@ -41282,7 +41282,7 @@ msgid "鬼卒要剿干净，神教要逐——山烟寺的僧人死在神教手�
 msgstr "The Ghost Soldiers must be cleared out to the last, and the Order driven out. Monks of Mountain Mist Temple have died at the Order's hands. The Dustless School votes for Yan Wei."
 
 msgid "可这条路，是施主陪着走出来的。这一票，施主要，就是施主的。"
-msgstr "But this road, Benefactor, you walked out of the array with me. This vote, if you want it, is yours."
+msgstr "But this road, Benefactor, you walked out with me. This vote, if you want it, is yours."
 
 msgid "正月十七，师父那一席的事，师父早说定了。"
 msgstr "On the seventeenth, the matter of Shifu's seat: Shifu settled it long ago."
@@ -41425,7 +41425,7 @@ msgid "虹台上已经定了。来不及了。"
 msgstr "It has already been settled on the Rainbow Terrace. It is too late."
 
 msgid "官兵上了北麓，宫里剩下的人一个也走不了。这件事，就算了了。"
-msgstr "The soldiers will go up the North Foot, and not one of those left in the Palace will get away. With that, the matter is closed."
+msgstr "The soldiers went up the North Foot, and not one of those left in the Palace can get away. With that, the matter is closed."
 
 msgid "劝宫里剩下的人下山，交茅山看管。黑冠还作数的：回北麓，同宫里当家的（玄冥子还在，就是他；不在了，就是领诵的道士）说「下山」——你一直戴着他们的冠，这一说，他们就知道你是谁的人了。黑冠已经不作数的：茅山的人替你上山去说。\n这件事定了就不能再改。\n就这样吗？"
 msgstr "Persuade those left in the Palace to come down the mountain into Mount Mao's keeping. If the black cap still holds: go back to the North Foot and say \"Come Down\" to whoever runs the Palace now (Xuanmingzi, if he is still there; if not, the lead chanter). You have worn their cap all along; once you say it, they will know whose side you are on. If the black cap no longer holds: Mount Mao's people go up the mountain and say it for you.\nOnce settled, this cannot be changed.\nSettle it this way?"
@@ -41446,13 +41446,13 @@ msgid "二十三个结的人，差事问京师墙根那位去。老子这里，�
 msgstr "You're with the twenty-three knots. For jobs, go ask the one at the foot of the wall in the Capital. Here, I go on begging as before."
 
 msgid "龙头你见着了。往后的话，听他的。"
-msgstr "You've met the Dragon Head. From here on, you take your word from him."
+msgstr "You've met the Dragon Head. From here on, you listen to him."
 
 msgid "你把宝衣交给了安妮儿。她说：月神族守了几百年，守给我的。你配得上——东方神教记得你。庄失了护佑，当夜会出事：打不过摸进前厅的杀手，退出前厅，她不追。"
-msgstr "You give the robe to Anni'er. She says: \"The Moon God clan kept it for centuries—kept it for me. You're worthy. The Golden Crow Order will remember you.\" The manor has lost its protection, and something will happen that night: if you can't beat the killer who slips into the front hall, back out of the front hall and she won't follow."
+msgstr "You gave the robe to Anni'er. She says: \"The Moon God clan kept it for centuries—kept it for me. You're worthy. The Golden Crow Order will remember you.\" The manor has lost its protection, and something will happen that night: if you can't beat the killer who slips into the front hall, back out of the front hall and she won't follow."
 
 msgid "你带着宝衣走出了晚月庄的大门。庄失去了护佑，当夜会出事：打不过摸进前厅的杀手，退出前厅，她不追。"
-msgstr "You walk out of Latemoon Manor's gate with the robe. The manor has lost its protection, and something will happen that night: if you can't beat the killer who slips into the front hall, back out of the front hall and she won't follow."
+msgstr "You walked out of Latemoon Manor's gate with the robe. The manor has lost its protection, and something will happen that night: if you can't beat the killer who slips into the front hall, back out of the front hall and she won't follow."
 
 msgid "信已经递到槐阳王府了：不带信去问严廷殷「信」，他也认"
 msgstr "The letter has already reached the House of Huaiyang: ask Yan Tingyin about \"Letter\" without it and he will still honor it"
@@ -41659,7 +41659,7 @@ msgid "看见你进帐，把羽扇一合，从扇骨里抽出一截细剑，退�
 msgstr " sees you enter the tent, snaps the feather fan shut, draws a length of thin sword from the fan's ribs, and backs against the tent pole."
 
 msgid "查到底：陈天星把振远的总账押去乔阴县衙，交程知县——告兵部，也告振远自己拿过兵部的钱。\n陈剑秋会关了绮云分局的门。正月十七，振远那一票投旧盟主（已经入了虹台的席的，这一票不再跟着变）；京师的事还没定的，这本账也算揭发的一样人证物证（镖路已经查清的，这一样算过了，不再多算）。\n说了就不能再站到陈剑秋那边。要这么说吗？"
-msgstr "Follow it through: Chen Tianxing sends Far-Road's master ledger to the Tallshade Yamen, to Magistrate Cheng, accusing the Ministry of War and also Far-Road itself of taking the Ministry's money.\nChen Jianqiu will close the Cloudweave branch's doors. On the seventeenth of the first month, Far-Road's vote goes to the old Alliance Leader (for those who have already taken seats at the Rainbow Terrace, this vote no longer changes with it). As for the Capital's affairs not yet settled, the ledger counts as one witness or proof for the denunciation (if the escort route has already been traced, this one is already counted and does not count again).\nOnce said, you can never stand on Chen Jianqiu's side again. Say it?"
+msgstr "Trace it to the end: Chen Tianxing sends Far-Road's master ledger to the Tallshade Yamen, to Magistrate Cheng, accusing the Ministry of War and also Far-Road itself of taking the Ministry's money.\nChen Jianqiu will close the Cloudweave branch's doors. On the seventeenth of the first month, Far-Road's vote goes to the old Alliance Leader (for those who have already taken seats at the Rainbow Terrace, this vote no longer changes with it). As for the Capital's affairs not yet settled, the ledger counts as one witness or proof for the denunciation (if the escort route has already been traced, this one is already counted and does not count again).\nOnce said, you can never stand on Chen Jianqiu's side again. Say it?"
 
 msgid "「野羊寨，三名，甲申年秋，入丹房。」\n「关北民夫，七名，乙酉年冬，三名入丹房，四名留用。」\n「傅家坡，孩童一名，七岁，乙酉年腊月，留用，待子时。」\n"
 msgstr "\"Goathill Stockade, three, autumn of the Jiashen year, to the Elixir Room.\"\n\"Laborers from Beyond the Pass, seven, winter of the Yiyou year; three to the Elixir Room, four kept for use.\"\n\"Fu Family Slope, one child, seven years old, twelfth month of the Yiyou year, kept for use, awaiting midnight.\"\n"
@@ -41749,10 +41749,10 @@ msgid "站安妮儿：一代教主收回教主令。\n她收回赤铜令，给�
 msgstr "Side with Anni'er: the First Leader takes back the Order Leader's token.\nShe takes back your red copper token and gives you a gold token, and teaches you the Tianshan Snowshade Sword and the Snowshade Heart Method. Zhu Hongxue concedes and does not leave. From now on the Order will take only jobs against those who deserve to die. If the final chapter is not yet fought, she will come to hold the mouth of the pool at the lakeside (whether or not the robe is in her hands). On the seventeenth of the first month, the Order will not go and disrupt the Rainbow Terrace (if you have already taken a seat on the Rainbow Terrace, what happens below the mountain that day goes as it stood when you took it).\nThis is the great split in the Golden Crow Order's line. Once chosen, it cannot be changed. Side with Anni'er?"
 
 msgid "封法在我脑子里，是因为这世上还有人想把湖底那东西再叫出来。要我的命，自己来拿。"
-msgstr "The rite is in my head because there are still people in this world who want to call the thing at the lake bottom out again. If you want my life, come and take it yourself."
+msgstr "The Sealing Rite is in my head because there are still people in this world who want to call the thing at the lake bottom out again. If you want my life, come and take it yourself."
 
 msgid "他让麻绳捆了，押着下了铁索。天驼关的官兵接了人，记下了振远的名字。\n"
-msgstr "He is tied up with hemp rope and marched down the iron cables. The soldiers of Camelback Pass take him and write down Far-Road's name.\n"
+msgstr "He was tied up with hemp rope and marched down the iron cables. The soldiers of Camelback Pass took him and wrote down Far-Road's name.\n"
 
 msgid "那一夜，前厅的两个丫头，内厅的昭蓉，是我杀的。宝衣离了守衣人，朱鸿雪要的东西还是没到手——神教我回不去，这里我也回不来。"
 msgstr "That night, the two maids in the front hall and Zhaorong in the inner hall: I killed them. The robe left its keeper, and still Zhu Hongxue did not get what she wanted. I cannot go back to the Order, and I cannot come back here either."
@@ -41761,10 +41761,10 @@ msgid "这封信在一天，官面上就没人敢清乔阴的巷子。叫花子�
 msgstr "As long as this letter exists, nobody in officialdom will dare clear Tallshade's alleys. That's all a beggar wants."
 
 msgid "请花匠拿着《上清符箓》上北麓：他同道观里剩下的人念一遍他们自己的经，把肯下山的领下来，交茅山看着。\n他在北麓的绞盘边等你——你上了北麓，就看得到。\n这件事定了就不能再改。\n就这样吗？"
-msgstr "Ask the gardener to take the Highest Clarity talisman book up the North Foot: he will recite their own scriptures to those left in the abbey, bring down those willing to leave the mountain, and put them in Mount Mao's keeping.\nHe waits for you by the winch on the North Foot—go up the North Foot and you will see him.\nOnce settled, this cannot be changed.\nSettle it this way?"
+msgstr "Ask the gardener to take the \"Highest Clarity Talismans\" up the North Foot: he will recite their own scriptures to those left in the abbey, bring down those willing to leave the mountain, and put them in Mount Mao's keeping.\nHe waits for you by the winch on the North Foot—go up the North Foot and you will see him.\nOnce settled, this cannot be changed.\nSettle it this way?"
 
 msgid "我跟了他三十年。这阵子山洞里出来那些东西，山下的人一个一个地冻死，流云轩救不过来。师父不管。"
-msgstr "I've followed him for thirty years. Lately things have been coming out of that cave, and the people below freeze to death one after another. Drifting Cloud Lodge can't save them all. Shifu does nothing."
+msgstr "I have followed him for thirty years. Lately things have been coming out of that cave, and the people below freeze to death one after another. Drifting Cloud Lodge cannot save them all. Shifu does nothing."
 
 msgid "你已经不是封山的人了。"
 msgstr "You are no longer of Empty Mountain."
@@ -41878,7 +41878,7 @@ msgid "镇外的小院"
 msgstr "The Yard Outside Town"
 
 msgid "雪亭镇东边的黄土小径旁有一座小院，住着一位「北宗的师娘」。"
-msgstr "Beside the Yellow Earth Path east of Snow Pavilion stands a small yard, home to \"the Master's wife of the North Branch.\""
+msgstr "Beside the Yellow Earth Path east of Snow Pavilion stands a small yard, home to \"the North Branch Master's wife.\""
 
 msgid "进小院看看。"
 msgstr "Go into the yard and look around."
@@ -41932,7 +41932,7 @@ msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
 msgid "沈疏雨四十出头，一身洗旧了的青布衣裙，头发用一根木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu is a little past forty, in a blue cotton dress faded with washing, her hair pinned up with a single wooden hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the Master's wife of the North Branch\" lives outside town; few have ever seen her draw her sword.\n"
+msgstr "Shen Shuyu is a little past forty, in a blue cotton dress faded with washing, her hair pinned up with a single wooden hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the North Branch Master's wife\" lives outside town; few have ever seen her draw her sword.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu shakes her head. \"My sword isn't here to be measured against yours.\""
@@ -42091,16 +42091,16 @@ msgid "大哥的事还没定。定之前，步玄这一票照骆家的老规矩�
 msgstr "My brother's matter isn't settled. Until it is, Mystic Step votes for him, the way the Luo family always has. When what is said in this hall has been said, ask me once more."
 
 msgid "后来方丈收了那部经，头陀在佛前受了戒，进了流云轩——你在场，你知道。三十年前没进门的经，进了门。"
-msgstr "Then the Abbot accepted that sutra, and the ascetic took the precepts before the Buddha and went into Drifting Cloud Lodge. You were there. You know. The sutra that couldn't get through the gate thirty years ago is through it now."
+msgstr "Then the Abbot accepted that sutra, and the ascetic took the precepts before the Buddha and went into Drifting Cloud Lodge. You were there. You know. The sutra that could not get through the gate thirty years ago is through it now."
 
 msgid "后来方丈把那片贝叶还给了头陀，头陀回了番坊——你在场，你知道。那股寒，流云轩往后还是赶不出去。"
-msgstr "Then the Abbot handed that palm-leaf page back to the ascetic, and the ascetic went back to the Foreign Quarter. You were there. You know. Drifting Cloud Lodge still won't be able to drive that cold out."
+msgstr "Then the Abbot handed that palm-leaf page back to the ascetic, and the ascetic went back to the Foreign Quarter. You were there. You know. Drifting Cloud Lodge still will not be able to drive that cold out."
 
 msgid "一个穿着半副禁军铁甲的汉子，甲上的号牌被刀刮掉了，腰里的佩刀还是营里发的。他从皇城的禁军里逃了出来，如今在京师北边的官道上专劫过路的官差。\n"
 msgstr "A man in half a suit of Palace Troops iron armor; the number plate on it has been scraped off with a blade, but the saber at his waist is still the one the barracks issued. He deserted the Palace Troops in the Palace City and now preys on officials traveling the highway north of the Capital.\n"
 
 msgid "一个黑冠道士，冠上的丝绦断了一根，脸上横着一道新疤。湖底那一仗以后，逆灵宫的黑冠有的回了北麓，有的不知去向；他是不肯回去、还在杀人的一个：玉螺湖边的渔户，已经少了两家。\n"
-msgstr "A Black Cap Daoist with one of the silk cords on his cap snapped and a fresh scar across his face. Since the fight beneath the lake, some of the Black Palace's Black Caps have gone back to the northern foothills and some have vanished; he is one who would not go back and still kills: two fishing households by Jade Conch Lake are already gone.\n"
+msgstr "A Black Cap Daoist with one of the silk cords on his cap snapped and a fresh scar across his face. Since the fight beneath the lake, some of the Black Palace's Black Caps have gone back to the North Foot and some have vanished; he is one who would not go back and still kills: two fishing households by Jade Conch Lake are already gone.\n"
 
 msgid "和何守拙切磋一场，点到为止。他从不先出手——看看封山的剑等得到几个空子。"
 msgstr "Spar with He Shouzhuo, stopping short of harm. He never strikes first—see how many openings the Empty Mountain sword gets by waiting."
@@ -42350,7 +42350,7 @@ msgid "三器"
 msgstr "the three"
 
 msgid "风雨双侠？那是柳馆主年轻时候的名号。双侠嘛，自然是两个人——另一位是北宗的师娘，听说就住在镇外黄土小径那边，柴门成天闩着。镇上的人都知道，没人多嘴。"
-msgstr "The Wind-and-Rain Swordsmen? That's what they called Master Liu when he was young. Two swordsmen, naturally—the other is the North Branch's Master's wife. They say she lives outside town, off the Yellow Earth Path, with her wicker gate barred all day. Everyone in town knows. Nobody talks about it."
+msgstr "The Wind-and-Rain Swordsmen? That's what they called Master Liu when he was young. Two swordsmen, naturally—the other is the North Branch Master's wife. They say she lives outside town, off the Yellow Earth Path, with her brushwood gate barred all day. Everyone in town knows. Nobody talks about it."
 
 msgid "「听雨」是她的剑：逼人接，接了就空。他接得越稳，空得越大。那天早上我在院里劈柴，看着你学的。"
 msgstr "\"Listening to Rain\" is her sword: make him take it, and once he does, he's open. The steadier he takes it, the wider he opens. That morning I was splitting wood in the yard. I watched you learn it."
@@ -42362,7 +42362,7 @@ msgid "镇外的小院里，沈疏雨还在走她那套剑。何守拙说，她�
 msgstr "In the yard outside town, Shen Shuyu still walks her sword form. He Shouzhuo says she no longer stops after every step."
 
 msgid "镇外小院的书案上，两只杯子一直倒扣着。下雨的夜里，瓦屋的灯总要点到很晚。"
-msgstr "On the writing desk in the yard outside town, the two cups stay turned down. On rainy nights the lamp in the tiled house burns late."
+msgstr "On the writing desk in the yard outside town, the two cups stay turned upside down. On rainy nights the lamp in the tiled house burns late."
 
 msgctxt "lit"
 msgid "工地"
