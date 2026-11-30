@@ -93,6 +93,13 @@
       "waist": "sash", "prop": "sword_waist", "prop_color": "8c9198", "accent": "2b313b",
       "height": "standard", "build": "slim", "shoes": "dark"
     },
+    "native.npc.wutian_gui": {
+      "note": "侮天鬼：一团人形的黑焰，没有头，那颗头悬在肩膀上方，眼睛睁着，没有嘴（终章 B；地图上没有头；四种形态一套立绘）",
+      "coat": "1a1020", "hat": false, "headless": true
+    },
+    "native.npc.wutian_gui_blazing": {"same_as": "native.npc.wutian_gui"},
+    "native.npc.wutian_gui_grown": {"same_as": "native.npc.wutian_gui"},
+    "native.npc.wutian_gui_grown_blazing": {"same_as": "native.npc.wutian_gui"},
     "native.npc.feng_ce": {
       "note": "冯策：序章的朝廷老武官，鬓发斑白、素白武官袍、腰背笔直（主线序章）；立绘 Muse 2026-11-06",
       "coat": "f3f3f3", "pants": "dbd7d4", "skin": "dac1b3", "hair": "8a8790",
@@ -146,21 +153,21 @@
       "note": "皮货商：关北来的汉子，半旧的羊皮袄，背一卷毡子——水烟阁前的探子（势力线 天邪 A）",
       "coat": "8a6a44", "pants": "3e3428", "skin": "c8946a", "hair": "1c1916",
       "hair_style": "topknot", "headwear": "none", "beard": "moustache", "waist": "sash",
-      "prop": "none", "accent": "d8c8a0", "height": "standard", "build": "standard",
+      "prop": "bundle_back", "bundle_color": "6e6252", "accent": "d8c8a0", "height": "standard", "build": "standard",
       "shoes": "dark"
     },
     "native.npc.waterfog_hopeful": {
       "note": "投师的少年：草鞋上全是泥，背上斜插一柄木刀（势力线 天邪 A）",
       "coat": "6a7a54", "pants": "4a4636", "skin": "e2b48a", "hair": "201a16",
       "hair_style": "short", "headwear": "none", "beard": "none", "waist": "sash",
-      "prop": "none", "accent": "a89a72", "height": "short", "build": "slim",
+      "prop": "blade_back", "prop_color": "8a6a45", "accent": "a89a72", "height": "short", "build": "slim",
       "shoes": "dark"
     },
     "native.npc.waterfog_courier": {
       "note": "驿卒：精瘦，背油布包袱，腰挂雪亭驿的火印腰牌（势力线 天邪 A）",
       "coat": "4a5a6e", "pants": "2e3440", "skin": "d6a47a", "hair": "1a1714",
       "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "sash",
-      "prop": "none", "accent": "b8432e", "height": "standard", "build": "slim",
+      "prop": "bundle_back", "bundle_color": "6a6440", "accent": "b8432e", "height": "standard", "build": "slim",
       "shoes": "dark"
     },
     "native.npc.fake_disciple_head": {
