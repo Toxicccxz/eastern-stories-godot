@@ -93,6 +93,13 @@
       "waist": "sash", "prop": "sword_waist", "prop_color": "8c9198", "accent": "2b313b",
       "height": "standard", "build": "slim", "shoes": "dark"
     },
+    "native.npc.wutian_gui": {
+      "note": "侮天鬼：一团人形的黑焰，没有头，那颗头悬在肩膀上方，眼睛睁着，没有嘴（终章 B；地图上没有头；四种形态一套立绘）",
+      "coat": "1a1020", "hat": false, "headless": true
+    },
+    "native.npc.wutian_gui_blazing": {"same_as": "native.npc.wutian_gui"},
+    "native.npc.wutian_gui_grown": {"same_as": "native.npc.wutian_gui"},
+    "native.npc.wutian_gui_grown_blazing": {"same_as": "native.npc.wutian_gui"},
     "native.npc.feng_ce": {
       "note": "冯策：序章的朝廷老武官，鬓发斑白、素白武官袍、腰背笔直（主线序章）；立绘 Muse 2026-11-06",
       "coat": "f3f3f3", "pants": "dbd7d4", "skin": "dac1b3", "hair": "8a8790",
@@ -146,21 +153,21 @@
       "note": "皮货商：关北来的汉子，半旧的羊皮袄，背一卷毡子——水烟阁前的探子（势力线 天邪 A）",
       "coat": "8a6a44", "pants": "3e3428", "skin": "c8946a", "hair": "1c1916",
       "hair_style": "topknot", "headwear": "none", "beard": "moustache", "waist": "sash",
-      "prop": "none", "accent": "d8c8a0", "height": "standard", "build": "standard",
+      "prop": "bundle_back", "bundle_color": "6e6252", "accent": "d8c8a0", "height": "standard", "build": "standard",
       "shoes": "dark"
     },
     "native.npc.waterfog_hopeful": {
       "note": "投师的少年：草鞋上全是泥，背上斜插一柄木刀（势力线 天邪 A）",
       "coat": "6a7a54", "pants": "4a4636", "skin": "e2b48a", "hair": "201a16",
       "hair_style": "short", "headwear": "none", "beard": "none", "waist": "sash",
-      "prop": "none", "accent": "a89a72", "height": "short", "build": "slim",
+      "prop": "blade_back", "prop_color": "8a6a45", "accent": "a89a72", "height": "short", "build": "slim",
       "shoes": "dark"
     },
     "native.npc.waterfog_courier": {
       "note": "驿卒：精瘦，背油布包袱，腰挂雪亭驿的火印腰牌（势力线 天邪 A）",
       "coat": "4a5a6e", "pants": "2e3440", "skin": "d6a47a", "hair": "1a1714",
       "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "sash",
-      "prop": "none", "accent": "b8432e", "height": "standard", "build": "slim",
+      "prop": "bundle_back", "bundle_color": "6a6440", "accent": "b8432e", "height": "standard", "build": "slim",
       "shoes": "dark"
     },
     "native.npc.fake_disciple_head": {
@@ -567,7 +574,7 @@
       "height": "standard", "build": "heavy", "shoes": "dark"
     },
     "native.npc.niling_patrol": {
-      "note": "巡殿道士：黑衣黑冠，三十来岁，瘦长，子时在前殿来回走，腰上一柄短剑（卧底 A；没有立绘）",
+      "note": "巡殿道士：黑衣黑冠，三十来岁，瘦长，子时在前殿来回走，腰上一柄短剑（卧底 A）",
       "coat": "1e1c20", "pants": "0a0b0f", "skin": "e3bca0", "hair": "0b0c10",
       "hair_style": "topknot", "headwear": "crown", "headwear_color": "0d0f14", "beard": "none",
       "waist": "sash", "prop": "sword_waist", "prop_color": "8a7a74", "accent": "2c2428",
@@ -604,21 +611,21 @@
     "native.npc.niling_jailer_ward": {"same_as": "native.npc.niling_jailer"},
     "native.npc.niling_jailer_dozing": {"same_as": "native.npc.niling_jailer"},
     "native.npc.niling_captive_wife": {
-      "note": "妇人：槐阳城外的农妇，四十来岁，粗布褂子扯破了一只袖子，头巾丢了，头发挽着散了一半（卧底 B；没有立绘）",
+      "note": "妇人：槐阳城外的农妇，四十来岁，粗布褂子扯破了一只袖子，头巾丢了，头发挽着散了一半（卧底 B）",
       "coat": "7a6250", "pants": "4e4236", "skin": "d4a27c", "hair": "1c1814",
       "hair_style": "long", "headwear": "none", "beard": "none", "waist": "sash",
       "prop": "none", "accent": "8a4a3a", "height": "standard", "build": "slim",
       "shoes": "straw"
     },
     "native.npc.niling_captive_peddler": {
-      "note": "货郎：精瘦，鞋跑丢了一只，额角一块青紫，货担被收走了，腰上一只拨浪鼓（卧底 B；没有立绘）",
+      "note": "货郎：精瘦，鞋跑丢了一只，额角一块青紫，货担被收走了，腰上一只拨浪鼓（卧底 B）",
       "coat": "6a7a8a", "pants": "3e3a34", "skin": "e0ae86", "hair": "1a1714",
       "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "4a4038", "beard": "none",
       "waist": "belt", "prop": "none", "accent": "b8862e", "height": "standard", "build": "slim",
       "shoes": "straw"
     },
     "native.npc.niling_captive_herbalist": {
-      "note": "采药人：上了年纪，竹篓被收走了，手上全是草汁染的绿（卧底 B；没有立绘）",
+      "note": "采药人：上了年纪，竹篓被收走了，手上全是草汁染的绿（卧底 B）",
       "coat": "5e6a4a", "pants": "3e4234", "skin": "c89a72", "hair": "8a8680",
       "hair_style": "topknot", "headwear": "headscarf", "headwear_color": "6a5e48", "beard": "chin_three",
       "waist": "sash", "prop": "none", "accent": "4a6a3a", "height": "standard", "build": "slim",
@@ -630,7 +637,7 @@
     "native.npc.niling_pursuer": {"same_as": "native.npc.tribute_taoist"},
     "native.npc.cult_killer": {"same_as": "latemoon.npc.room.killer"},
     "native.npc.latemoon_daughter": {"same_as": "latemoon.npc.room.killer"},
-    "native.npc.latemoon_daughter_home": {"note": "无名女子：无名老妇的女儿，不再蒙面——眉眼和母亲一模一样；换上母亲那样的宝蓝缎衫，细剑插在腰里（晚月 B 带她回来，续写；立绘未画）", "coat": "2f62a6", "pants": "2b2a2f", "skin": "c6886a", "hair": "05050a", "hair_style": "topknot", "beard": "none", "waist": "sash", "prop": "sword_waist", "prop_color": "613542", "accent": "1c5dad", "height": "standard", "build": "slim", "shoes": "dark"},
+    "native.npc.latemoon_daughter_home": {"note": "无名女子：无名老妇的女儿，不再蒙面——眉眼和母亲一模一样；换上母亲那样的宝蓝缎衫，细剑插在腰里（晚月 B 带她回来，续写）", "coat": "2f62a6", "pants": "2b2a2f", "skin": "c6886a", "hair": "05050a", "hair_style": "topknot", "beard": "none", "waist": "sash", "prop": "sword_waist", "prop_color": "613542", "accent": "1c5dad", "height": "standard", "build": "slim", "shoes": "dark"},
     "native.npc.lan_zhiping_lake": {"same_as": "common.npc.dancer.master"},
     "native.npc.old_woman_lake": {"same_as": "latemoon.npc.room.old"},
     "native.npc.daughter_lake": {"same_as": "native.npc.latemoon_daughter_home"},
@@ -882,9 +889,9 @@
     "native.npc.assembly_juechenzi": {"same_as": "common.npc.juechen.master"},
     "native.npc.yan_wei_chair": {"same_as": "waterfog.npc.elder7"},
     "native.npc.escort_runner": {"note": "老周：振远的趟子手，黑红脸膛，短褐扎带，推一辆独轮镖车（两只描金红木箱、三角镖旗）（势力线 振远 A）", "coat": "5a4632", "pants": "2e2a26", "skin": "c88a5e", "hair": "1a1714", "hair_style": "topknot", "headwear": "cloth_cap", "headwear_color": "3a3430", "beard": "moustache", "waist": "belt", "prop": "barrow", "prop_color": "8a2a1e", "tassel_color": "c8382a", "metal": "c8a44a", "wood": "6b4a30", "accent": "e2c25c", "height": "standard", "build": "heavy", "shoes": "dark"},
-    "native.npc.levy_steward": {"note": "胡管事：兵部收民夫的管事，青绸袍子，前襟鼓鼓囊囊揣着一叠卖身契，一手按着胸口；不是武官（势力线 花紫会 A，续写；立绘未画）", "coat": "3e6a6a", "pants": "26383a", "skin": "d2a07c", "hair": "18161a", "hair_style": "topknot", "beard": "moustache", "waist": "belt", "prop": "book", "prop_color": "e2d6b4", "accent": "1c2a2c", "height": "standard", "build": "heavy", "shoes": "dark"},
-    "native.npc.toll_man_snow": {"note": "钱贵：路口收过路费的汉子，洗白的旧号衣拆了前胸的字，腰刀，脚边钱匣子（势力线 官府 A，续写；立绘未画）", "coat": "8a7d62", "pants": "4a3e30", "skin": "c99870", "hair": "221c18", "hair_style": "topknot", "beard": "chin_three", "waist": "belt", "prop": "blade_waist", "prop_color": "c8ccd2", "accent": "5a4a36", "height": "standard", "build": "standard", "shoes": "dark"},
-    "native.npc.toll_man_cloud": {"note": "牛四：绮云镇口公告底下收钱的粗壮汉子，敞着旧号衣，腰刀（势力线 官府 A，续写；立绘未画）", "coat": "6e5a48", "pants": "3a2e26", "skin": "b88a62", "hair": "1a1614", "hair_style": "short", "beard": "full", "waist": "sash", "prop": "blade_waist", "prop_color": "c8ccd2", "accent": "8a3a2a", "height": "tall", "build": "heavy", "shoes": "dark"},
+    "native.npc.levy_steward": {"note": "胡管事：兵部收民夫的管事，青绸袍子，前襟鼓鼓囊囊揣着一叠卖身契，一手按着胸口；不是武官（势力线 花紫会 A，续写）", "coat": "3e6a6a", "pants": "26383a", "skin": "d2a07c", "hair": "18161a", "hair_style": "topknot", "beard": "moustache", "waist": "belt", "prop": "book", "prop_color": "e2d6b4", "accent": "1c2a2c", "height": "standard", "build": "heavy", "shoes": "dark"},
+    "native.npc.toll_man_snow": {"note": "钱贵：路口收过路费的汉子，洗白的旧号衣拆了前胸的字，腰刀，脚边钱匣子（势力线 官府 A，续写）", "coat": "8a7d62", "pants": "4a3e30", "skin": "c99870", "hair": "221c18", "hair_style": "topknot", "beard": "chin_three", "waist": "belt", "prop": "blade_waist", "prop_color": "c8ccd2", "accent": "5a4a36", "height": "standard", "build": "standard", "shoes": "dark"},
+    "native.npc.toll_man_cloud": {"note": "牛四：绮云镇口公告底下收钱的粗壮汉子，敞着旧号衣，腰刀（势力线 官府 A，续写）", "coat": "6e5a48", "pants": "3a2e26", "skin": "b88a62", "hair": "1a1614", "hair_style": "short", "beard": "full", "waist": "sash", "prop": "blade_waist", "prop_color": "c8ccd2", "accent": "8a3a2a", "height": "tall", "build": "heavy", "shoes": "dark"},
     "native.npc.lu_decai_snow": {"same_as": "common.npc.beggar.master"},
     "native.npc.maoshan_gardener": {"same_as": "city.npc.shangshu.gardener"},
     "native.npc.maoshan_gardener_north": {"same_as": "city.npc.shangshu.gardener"},
@@ -907,7 +914,7 @@
     "native.npc.liaochen_sanyen": {"note": "了尘下山以后：头重新剃了，洗白的旧道袍外罩山烟寺的灰布僧衣，腕上佛珠，金刚杖（势力线 绝尘 B）", "coat": "8c8a82", "pants": "5e5a52", "skin": "e8b88a", "hair": "1e1c1a", "hair_style": "bald", "headwear": "none", "beard": "none", "waist": "sash", "prop": "staff", "prop_color": "9f6297", "accent": "8a7a5a", "height": "standard", "build": "standard", "shoes": "dark"},
     "native.npc.assembly_liaochen": {"same_as": "native.npc.liaochen_sanyen"},
     "native.npc.road_robber": {"note": "劫道的汉子：敞着怀，腰扎草绳，刀出了鞘；花钱叫来的（势力线 振远 A）", "coat": "6a5a44", "pants": "3a3428", "skin": "c8946a", "hair": "1c1916", "hair_style": "topknot", "headwear": "none", "beard": "full", "waist": "sash", "prop": "blade_waist", "prop_color": "7a6a4a", "accent": "b8a682", "height": "standard", "build": "heavy", "shoes": "dark"},
-    "native.npc.shen_shuyu": {"note": "沈疏雨：四十出头，洗旧的青布衣裙，木簪绾发，细剑挂腰侧（师娘彩蛋 A）；立绘未画", "coat": "5f7d86", "pants": "3f5560", "skin": "f0c8ae", "hair": "2a2426", "hair_style": "topknot", "hair_tie": "8a6a48", "headwear": "none", "beard": "none", "waist": "sash", "prop": "sword_waist", "prop_color": "d8d0c4", "accent": "c8d2d0", "height": "standard", "build": "slim"},
-    "native.npc.he_shouzhuo": {"note": "何守拙：花白头发，晒黑的胳膊，粗布衣挽着袖口，一把豁口旧剑（师娘彩蛋 A）；立绘未画", "coat": "8a7a62", "pants": "4a4238", "skin": "c89468", "hair": "b8b2a8", "hair_style": "topknot", "headwear": "none", "beard": "chin_three", "waist": "belt", "prop": "sword_waist", "prop_color": "7a7468", "accent": "5a4a38", "height": "standard", "build": "standard", "shoes": "dark"}
+    "native.npc.shen_shuyu": {"note": "沈疏雨：四十出头，知性贵气的师娘：月白纱褙子罩青碧交领上襦、深青宽腰封、黛蓝长裙，乌木簪绾高髻、珍珠耳坠，细剑挂腰侧（师娘彩蛋 A；owner 2026-11-30 要知性/性感/贵气，立绘照此重画）", "coat": "d6dfe2", "pants": "3a5868", "skin": "f0c8ae", "hair": "16141a", "hair_style": "topknot", "hair_tie": "2a1e1a", "headwear": "none", "beard": "none", "waist": "sash", "prop": "sword_waist", "prop_color": "d8d0c4", "accent": "2c4a5a", "height": "standard", "build": "slim"},
+    "native.npc.he_shouzhuo": {"note": "何守拙：花白头发，晒黑的胳膊，粗布衣挽着袖口，一把豁口旧剑（师娘彩蛋 A）", "coat": "8a7a62", "pants": "4a4238", "skin": "c89468", "hair": "b8b2a8", "hair_style": "topknot", "headwear": "none", "beard": "chin_three", "waist": "belt", "prop": "sword_waist", "prop_color": "7a7468", "accent": "5a4a38", "height": "standard", "build": "standard", "shoes": "dark"}
   }
 }

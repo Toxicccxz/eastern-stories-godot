@@ -41796,8 +41796,8 @@ msgstr "La puerta de ramas está atrancada por dentro. (Se puede llamar junto a 
 msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
-msgid "沈疏雨四十出头，一身洗旧了的青布衣裙，头发用一根木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu pasa apenas de los cuarenta; viste blusa y falda de tela azul, gastadas de tanto lavarlas, y lleva el pelo recogido con una horquilla de madera. Cuando está de pie tiene los hombros sueltos, como si en cualquier momento pudiera ceder medio paso hacia cualquier lado. La gente del pueblo solo sabe que en las afueras vive \"la esposa del Maestro, la de la Rama Norte\"; pocos la han visto sacar la espada.\n"
+msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
+msgstr "Shen Shuyu pasa apenas de los cuarenta; viste blusa y falda verde azulado bajo un sobretodo de gasa blanco luna (la tela no es nueva, pero le queda perfecta) y lleva el pelo recogido con una horquilla de ébano. Cuando está de pie tiene los hombros sueltos, como si en cualquier momento pudiera ceder medio paso hacia cualquier lado. La gente del pueblo solo sabe que en las afueras vive \"la esposa del Maestro, la de la Rama Norte\"; pocos la han visto sacar la espada.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu niega con la cabeza: \"Mi espada no es para medirla con la tuya.\""

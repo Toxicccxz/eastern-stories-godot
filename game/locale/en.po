@@ -41931,8 +41931,8 @@ msgstr "The brushwood gate is barred from inside. (You can knock at the gate.)"
 msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
-msgid "沈疏雨四十出头，一身洗旧了的青布衣裙，头发用一根木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu is a little past forty, in a blue cotton dress faded with washing, her hair pinned up with a single wooden hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the North Branch Master's wife\" lives outside town; few have ever seen her draw her sword.\n"
+msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
+msgstr "Shen Shuyu is a little past forty, in a blue-green dress under a moon-white gauze overcoat; the cloth is not new, but it fits her perfectly, and her hair is pinned up with a single ebony hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the North Branch Master's wife\" lives outside town; few have ever seen her draw her sword.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu shakes her head. \"My sword isn't here to be measured against yours.\""

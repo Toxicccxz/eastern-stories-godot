@@ -42080,8 +42080,8 @@ msgstr "Descer a montanha"
 msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
-msgid "沈疏雨四十出头，一身洗旧了的青布衣裙，头发用一根木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu passou um pouco dos quarenta; usa blusa e saia de algodão azul, desbotadas de tanto lavar, e prende o cabelo com um único grampo de madeira. De pé, tem os ombros soltos, como se a qualquer momento pudesse ceder meio passo para qualquer lado. A gente da vila só sabe que fora da vila mora \"a esposa do Mestre do Ramo Norte\"; poucos a viram sacar a espada.\n"
+msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
+msgstr "Shen Shuyu passou um pouco dos quarenta; usa blusa e saia verde-azuladas sob um sobretudo de gaze branco-lua (o tecido não é novo, mas lhe cai perfeitamente) e prende o cabelo com um único grampo de ébano. De pé, tem os ombros soltos, como se a qualquer momento pudesse ceder meio passo para qualquer lado. A gente da vila só sabe que fora da vila mora \"a esposa do Mestre do Ramo Norte\"; poucos a viram sacar a espada.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu balança a cabeça: \"Minha espada não é para se medir com a sua.\""
