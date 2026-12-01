@@ -1,4 +1,4 @@
-# Español (Latinoamérica): style, names and the grammar marks
+# Español (Latinoamérica) and Español (España): style, names and the grammar marks
 
 The Spanish translation is `game/locale/es_419.po` (Settings → Idioma → Español (Latinoamérica)
 (vista previa)). Worked out with Muse, 2026-11-27; ★ marks a choice the owner decides.
@@ -6,7 +6,8 @@ DECISIONS「Español (preview)」. Check a translation with
 `python tools/l10n/check_po.py game/locale/es_419.po` (the gate runs it too); batches go in with
 `tools/l10n/po_batch.py` ([LOCALIZATION](LOCALIZATION.md#working-on-a-translation)).
 
-One Spanish for Latin America and Spain: Latin American words first, nothing only one side reads.
+One Spanish for Latin America and Spain: Latin American words first, nothing only one side reads
+(Spain also gets its own adaptation of it: [Spain (es_ES)](#spain-es_es)).
 Spanish has a little wuxia canon: Salamandra's Jin Yong (Leyendas de los héroes cóndor, 2021, done
 from Anna Holmwood's English) for the form of names and epithets, and the Spanish web-novel
 translators' words where they agree (jianghu, Qi, neigong, qinggong, Shifu). The English text is
@@ -204,6 +205,32 @@ Items, trigger phrases, buttons and names the game checks stay as they are.
 `check_po.py` (slots, marks, punctuation, the never list) and a read of ten lines against the
 Chinese: two each of names, fights, speech, descriptions and UI; two problems or more, read thirty.
 Every new name goes into the glossary and `es_nouns.json` before merging.
+
+## Spain (es_ES)
+
+`game/locale/es_ES.po` (Settings → Idioma → Español (España) (vista previa)) is this text adapted,
+not a second translation (DECISIONS「Español (España) (preview)」; the list was settled with Muse,
+2026-11-30). Everything above holds, except:
+
+* **vosotros** for a group each one of whom the speaker would call tú (a chief to his men: ¡Atrapadlo!;
+  a mother to her children: ¡Os dije que no fuerais!; an elder to juniors; enemies; the Wind City's
+  people to «vosotros, los de fuera»; the narration's «Guo Cheng y tú abristeis»), with os, vuestro
+  and -áis/-éis/-ad (sentaos, not sentados). A group each one of whom is usted keeps **ustedes**, as
+  in Spain (a host to guests, a street seller, «Han venido de lejos, señores» at the assembly).
+* **the perfect tense** for what has just happened, in speech and in the moment's notices, with no
+  time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!
+  Narration, the journal, quest records, memories and anything dated keep the preterite.
+* **words**: 桃 tree and wood melocotonero, the fruit melocotón, a valley of them melocotoneros; afuera / adentro → fuera / dentro
+  (idioms keep theirs: puertas adentro, más adentro); plata meaning money → dinero (plata meaning
+  silver stays); parado meaning standing → de pie (stunned, stopped, parried stay); banca → banco,
+  frijol → judía, pasto verde → hierba verde, chiquita → pequeña. agarrar, mamá / papá, señorita,
+  carro, vereda and jugo (a plant's) are Spain's too.
+* **the never list** drops vosotros, os, coger and vale (Spain's own words: write none of them in as
+  a habit, though: no vale as «okay» in a historical novel) and adds durazno, frijol and chiquita;
+  still no leísmo, no slang.
+
+`tools/l10n/es_es.py` drafts a new Latin American line for Spain with the word list
+(`es_es_rules.tsv`) and marks what a person reads ([LOCALIZATION](LOCALIZATION.md#working-on-a-translation)).
 
 ## The title
 

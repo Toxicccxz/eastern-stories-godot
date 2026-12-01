@@ -77,6 +77,8 @@ func _test_logo_blocks() -> void:
 	var shown: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("es_419")
 	_check(definition.logo_for(TranslationServer.get_locale()) == definition.logo_for("es"), "es_419 finds the Spanish title under es")
+	TranslationServer.set_locale("es_ES")
+	_check(definition.logo_for(TranslationServer.get_locale()) == definition.logo_for("es") and definition.seal_for(TranslationServer.get_locale()) == definition.seal_for("es") and definition.line_for(TranslationServer.get_locale()) == "EASTERN STORIES", "Español (España) shows the same Historias de Oriente, seal and English line (%s)" % TranslationServer.get_locale())
 	TranslationServer.set_locale(shown)
 	var logo := TitleLogo.new()
 	logo.build(definition.logo_for("zh_CN"), definition.seal_for("zh_CN"), definition.line_for("zh_CN"), true)

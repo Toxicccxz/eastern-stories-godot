@@ -56,6 +56,7 @@ ES2 覆盖：536/551 房间，239/286 种 NPC，9/9 可加入的门派，33/36 �
 * **Русский（预览）**：设置里能选「Русский (предварительная версия)」，俄语系统也先不自动给；全部条目都有译文（`game/locale/ru.po`）：与 Muse 两轮定基调（旧而不古的文学俄语，旁白称玩家小写 вы，对话按关系 ты／вы），人名帕拉迪转写，城镇山河寺观音译、描述性地名和房间名意译；名字随句子变格、动词随名字的性和数变——译文里写格和一致的记号，游戏填完名字后查名字六格表 `game/locale/ru_nouns.json` 选形（`RussianText`），NPC 用 ты 对玩家说过去时按玩家性别选形；引语句点放引号外；ES2 的彩蛋换成俄国玩家懂的（Бауманка、Майк Мягков、Лексикон）；像素字自带西里尔字母。标题是 Mister Brush 干笔大写的「Восточные / истории」、下面英文 EASTERN STORIES、盖侠印；Muse 审了专名、试译、主线和绮云镇，界面、战斗模板、百科由审校代理读（「Русский (preview)」，[russian_style](russian_style.md)）。
 * **日本語（预览）**：设置里能选「日本語（プレビュー）」，日语系统也先不自动给；全部条目都有译文（`game/locale/ja.po`）：与 Muse 两轮定基调（不译成日本时代剧，旁白常体、对话按身份分口吻，玩家只在旁白里是あなた），专名 2,232 条冻结表用汉字的日本新字体，日常物品译成日语词；Muse 审了试译、专名和剧情与各区，界面、武学、百科由审校代理读；标题是衡山毛筆行書的毛笔字「東方物語」、下面英文 EASTERN STORIES；缝合像素 ja 版字形（「日本語 (preview)」，[japanese_style](japanese_style.md)）。
 * **Español（预览）**：设置里能选「Español (Latinoamérica) (vista previa)」，西语系统也先不自动给；全部条目都有译文（`game/locale/es_419.po`）：与 Muse 两轮定基调（一份中性拉美西语兼顾西班牙，旁白称玩家 tú、对话按关系 tú／usted），人名拼音、地名照英文版意译；名字随句子带冠词、形容词随名字的性数和玩家性别——译文里写记号，游戏填完名字后查名字表 `game/locale/es_nouns.json` 选形（`SpanishText`），a el→al；彩蛋换成两岸都懂的（la Politécnica、Mike Rosoft）；像素字自带 á ñ ¿ ¡。Muse 审了专名、开场、主线和势力线，界面、系统、通用文本由审校代理读；标题是飞云体拉丁字母的毛笔字「Historias / de Oriente」（同英文主标一手字）、下面英文 EASTERN STORIES、盖侠印（owner 2026-11-28；「Español (preview)」，[spanish_style](spanish_style.md)）。
+* **Español (España)（预览）**：设置里能选「Español (España) (vista previa)」，西班牙的西语系统也先不自动给；`game/locale/es_ES.po` 由拉美版改编（不重译，`tools/l10n/es_es.py` + 词表）：对一群称 tú 的人说 vosotros、刚发生的事用现在完成时（Has ganado el combate）、桃 melocotonero、fuera/dentro 等少数词，共改 275 条，与 Muse 新开侧聊定清单并审过改动；标题、随机名字、冠词层和拉美版共用（「Español (España) (preview)」，[spanish_style](spanish_style.md)「Spain」）。
 * **Português（预览）**：设置里能选「Português (Brasil) (versão prévia)」，葡语系统也先不自动给；全部条目都有译文（`game/locale/pt_BR.po`）：与 Muse 新开侧聊定基调（巴西葡语、葡萄牙读得懂，旁白称玩家 você、宾语 te，对话按关系 você／o senhor／a senhora），人名拼音、地名照英文版意译（Pavilhão da Neve、Sombra Alta、a Capital）；冠词层和西语共用（`RomanceText`），名字随句子带冠词并和介词缩合（de o→do、em a→na、a a→à），形容词随名字的性数和玩家性别，查 `game/locale/pt_BR_nouns.json`；像素字自带 ã õ ç。Muse 侧聊审完全部专名和正文（切磋 treino、锁鬼头的钉 cravo、o Pavilhão da Neve）；标题是 Water Brush 加粗的潦草毛笔字「Histórias / do Oriente」、下面英文 EASTERN STORIES、盖侠印；彩蛋 Mike Rosoft／a Poli／o bloco oito 照推荐保留（owner 2026-11-28；「Português (preview)」，[portuguese_style](portuguese_style.md)）。
 * **人物**：地图上的方块人按每人一张外观卡穿戴（`<区域>/appearances.json`）；纯色无轮廓线的像素立绘，「查看」窗口立全身、对话框两端立胸像，友好的笑、见人就打的怒（「人物外观」）。有脸的人全部有立绘（动物、石像、木人、无头黑影不画），旧账号画的一批已按新账号的精细度重画；后来加的悬赏榜后四档、终章的侮天鬼（四种形态一套）、十二条势力线和逆灵宫卧底一线的新人物、逄义、师娘彩蛋两人也都补齐了（沈疏雨照 owner 的意见画成知性贵气的样子）。
 * **存档**：三个手动位 + 一个自动位，游戏中途也能读档（「存档位」）；换图和打完一仗自动存档、后台写盘（「自动存档」「等待的量」）；终章前的「决战前」存档（「决战前存档」）；死亡时把自动存档原样留一份「死前存档」（「死前存档」）；原子写入，不支持的文件拒读；世界修订号 `WorldContentRevision.CURRENT_PUBLIC`，读档校验读的内容变了没升号测试会拦（「修订号指纹」），旧开发存档要新游戏；存不了档时说清楚原因（「存档的三处对齐」「存档说清楚」；[存档契约](contracts/NATIVE_SAVE_LOAD_CONTRACT.md)）。
@@ -235,6 +236,9 @@ ES2 覆盖：536/551 房间，239/286 种 NPC，9/9 可加入的门派，33/36 �
 **Español（预览）**（设置 → 语言 → Español (Latinoamérica) (vista previa)，新游戏）
 * **口吻和冠词**（「Español (preview)」，[spanish_style](spanish_style.md)）：开场、雪亭镇、一段主线、一场切磋和百科「入门」用西语走一遍：店小二（usted、señor／señora）、柳淳风（对弟子 tú）、山贼（tú）、和尚（benefactor）读起来像不像各自的人；拉美和西班牙玩家会不会有读不懂或觉得刺耳的词；名字在句子里的冠词对不对（«Hablas con el mozo de la posada»、«al bandido»），女性角色和女性玩家的形容词是不是阴性；旁白省掉 tú（«Golpeas al bandido»）读着顺不顺；按钮和页签挤不挤（西语比英文长）。
 
+**Español (España)（预览）**（设置 → 语言 → Español (España) (vista previa)，新游戏）
+* **西班牙读者读着像不像本土**（「Español (España) (preview)」）：雪亭镇开场打一架（«Has ganado el combate»）、野羊山一段（罗七 «¿por qué no lo investigáis a él?»）、关北救人（«¡Han vuelto!»）、岚城（«Vosotros, los de fuera»）读一遍：vosotros 和现在完成时用得是不是地方，有没有还读成拉美话的词；店家对客人仍是 ustedes 自不自然。
+
 **战斗**（试战台 `res://tests/dev/battle_lab.tscn` + F6 能随意摆一场）
 * **数值与预判**（「战斗数值」）：野狗、老鼠、疯狗、老松岭的土匪各打一场，回合数（同档 4–8）和输赢合不合理；预判那一行信不信得过、原因有没有用；学一轮之后强多少；空手对持剑的土匪是不是「该买把剑了」（新游戏）。
 * **每回合怎么选**（「战斗决策」「战斗界面 · 节拍条」「节拍填格」）：每回合停下等你出招慢不慢、「改为自动」够不够；第一次打架看不看得懂「还剩 2 手」和槽里的格子、重招占两格那句有没有让你犹豫；四栏好不好找招；没了「克他这招」靠克制环能不能自己想出克谁；运功收进菜单顺不顺；点招后光条填格 0.45 秒快慢、重招两格有没有「重」；看对手「起手：重」换招换姿态有没有用；卡片一眼看不看得出谁伤得重、强弱一词信不信；1280×720 里字小不小（新游戏）。
@@ -336,6 +340,7 @@ ES2 覆盖：536/551 房间，239/286 种 NPC，9/9 可加入的门派，33/36 �
 * **日本語**：owner 或日语母语者试玩后去掉 preview；战斗日志里玩家现在是「あなた」，要换成玩家名得改所有填「你」的地方。
 * **Español**：owner 或西语母语者试玩后去掉 preview；战斗卡片上西语名字挤（已截断）。
 * **Português**：owner 或葡语母语者试玩后去掉 preview。
+* **Español (España)**：西班牙西语母语者试玩后去掉 preview；拉美版的条目以后改了或新增，跑 `tools/l10n/es_es.py draft` 跟上（门里的 `test_es_es.py` 会提醒）。
 
 ## 待决定
 

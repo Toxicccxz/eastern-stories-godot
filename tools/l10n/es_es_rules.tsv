@@ -1,0 +1,31 @@
+# Spain's Spanish (es_ES.po): the words it says differently from Latin America's (es_419.po), which it
+# is adapted from. Read by tools/l10n/es_es.py; spanish_style.md (Spain), DECISIONS「Español (España)」.
+#
+# word <TAB> Latin America <TAB> Spain — whole words, everywhere, in the order listed (a later rule
+#   sees what an earlier one wrote); a capital stays a capital.
+# keep <TAB> key <TAB> word — in that message (po_batch's key) the word stays as it is.
+# ask <TAB> pattern <TAB> why — a line that matches is drafted as it is, under a "# check:" note: a
+#   person reads it (a plural you that is vosotros in Spain, a reaction that is the perfect tense).
+# Lines starting with # are notes.
+
+# 桃: the tree and its wood are melocotonero, the fruit melocotón, a valley of them melocotoneros (Muse 2026-11-30).
+word	Fruto de Durazno	Fruto de Melocotón
+word	Valle de Durazno	Valle de Melocotoneros
+word	duraznos	melocotoneros
+word	durazno	melocotonero
+word	afuera	fuera
+word	adentro	dentro
+word	allá fuera	ahí fuera
+# idioms Spain says too
+keep	11c9a752	adentro
+keep	095cbcd1	adentro
+keep	2bc952f8	adentro
+keep	3389c87c	adentro
+
+ask	\bustedes\b	ustedes: vosotros when each one would be tú
+ask	¡\w+(?:en|an)(?:lo|la|los|las|se|me|nos|le|les)?!	a plural command: vosotros when each one would be tú
+ask	\by tú\b[^.;:!?]{0,40}\b\w+(?:aron|ieron)\b	you and someone: vosotros
+ask	\b(?:frijol\w*|banca|chiquit\w*|pasto)\b	frijol judía, banca banco, chiquita pequeña, pasto hierba: an article or an adjective may change with it
+ask	\bplata\b	plata meaning money (钱) is dinero; silver (银子) stays
+ask	\bparad[oa]s?\b	parado meaning standing is de pie; stunned, stopped and parried stay
+ask	^(?:¡?(?:Ganaste|Perdiste|Llegaste|Volviste|Lo lograste|Cumpliste)\b|.*\b(?:Hiciste bien|Ya llegamos|¿Qué pasó\?|ya se fue)\b)	a reaction to what just happened takes the perfect tense

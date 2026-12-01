@@ -3,8 +3,8 @@
 Simplified Chinese (zh_CN) is the source language: every message's ID is its source text
 (gettext). Traditional Chinese (`game/locale/zh_Hant.po`), English (`game/locale/en.po`), Korean
 (`game/locale/ko.po`), Japanese (`game/locale/ja.po`), Russian (`game/locale/ru.po`), Latin
-American Spanish (`game/locale/es_419.po`) and Brazilian Portuguese (`game/locale/pt_BR.po`) are in
-preview; the decisions behind this setup are in
+American Spanish (`game/locale/es_419.po`), Spain's Spanish (`game/locale/es_ES.po`, adapted from it)
+and Brazilian Portuguese (`game/locale/pt_BR.po`) are in preview; the decisions behind this setup are in
 [DECISIONS](../migration/DECISIONS.md#localization-the-source-text-is-the-key-2026-10-03).
 
 ## Writing player text
@@ -102,7 +102,7 @@ once the line is filled, from the noun table `game/locale/ru_nouns.json`
 ru.po open with a capital; a name slot inside a sentence always carries a mark. `russian_lines_test`
 fills every template and fails on a mark left over.
 
-Spanish (es_419; Godot calls the locale es, so every Spanish system matches it): style, tú and
+Spanish (es_419; Godot calls the locale es: a system in Spain takes es_ES, every other one it): style, tú and
 usted, names (pinyin; places as in English), terms and the grammar marks are in
 [spanish_style.md](spanish_style.md). A common noun takes an article that agrees with it and
 adjectives agree with a name's gender and number, so the translation marks the article after a slot
@@ -112,6 +112,22 @@ adjectives agree with a name's gender and number, so the translation marks the a
 the noun table `game/locale/es_nouns.json` (gender, plural, and the article for el hacha or el Paso
 del Camello), contracts a el and de el and leaves out the subject tú. `spanish_lines_test` fills
 every template and fails on a mark left over or a «a tú».
+
+Spain's Spanish (es_ES) is adapted from Latin America's, not translated: the same names, terms, marks
+and noun table, with vosotros for a group each one of whom would be tú, the perfect tense for what
+just happened, and a few words of Spain (spanish_style.md, Spain; DECISIONS「Español (España)
+(preview)」). After es_419.po changes, `python tools/l10n/po_batch.py sync game/locale/es_ES.po`, then
+
+    python tools/l10n/es_es.py draft game/locale/es_ES.po > build/l10n/es_es_batch.tsv
+    python tools/l10n/po_batch.py apply game/locale/es_ES.po build/l10n/es_es_batch.tsv
+    python tools/l10n/es_es.py check game/locale/es_ES.po
+
+`draft` takes what es_419.po translates and es_ES.po does not, with the words of
+`tools/l10n/es_es_rules.tsv`; read the lines under a `# check:` note (ustedes, a plural command,
+plata, parado, a reaction in the preterite) before applying. `check` fails on a message not adapted
+yet or a Latin American word the rules replace (`test_es_es.py` runs it in the gate). A name the
+adaptation renames gets its own row in `es_nouns.json`, beside the Latin American one. Godot calls
+es_419 es and es_ES es_ES: data matched by language (the title, the random names) lists es_ES too.
 
 Brazilian Portuguese (pt_BR): style, você and o senhor, names (pinyin; places as in English), terms
 and the grammar marks are in [portuguese_style.md](portuguese_style.md). It shares Spanish's layer:

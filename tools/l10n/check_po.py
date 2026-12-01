@@ -42,6 +42,8 @@ wrong. This catches them. Rules (docs/production/english_style.md):
   needs the article, or none, marked); {~:m|f} or four forms need a marked name, {#:1|other} a
   number; ¿? and ¡! paired; no vosotros, no word from the style guide's never list; no Han
   character, no Chinese punctuation, no full-width “ ” …
+* in Spain's Spanish (es_ES.po, adapted from es_419.po: spanish_style.md, Spain): the same, with
+  Spain's never list (vosotros and coger are Spain's own; durazno and frijol are not)
 * in Brazilian Portuguese (pt_BR.po, docs/production/portuguese_style.md): the Spanish rules with
   Portuguese's marks — {:o} {:um} {:os} {:uns} {:0} {:pl}, {jogador:m|f}, {N:você|other} (three
   forms você|m|f, {n:te|o|a}); no ¿ ¡; no tu-verbs of Portugal (vós, vosso), no word from the
@@ -180,7 +182,7 @@ def problems_in(po: Path, pot: Path = POT) -> list[str]:
             problems.extend(_russian_problems(where, msgid, msgstr))
             continue
         if spanish:
-            problems.extend(_romance_problems(where, msgid, msgstr, SPANISH))
+            problems.extend(_romance_problems(where, msgid, msgstr, SPAIN if po.stem.startswith("es_ES") else SPANISH))
             continue
         if portuguese:
             problems.extend(_romance_problems(where, msgid, msgstr, PORTUGUESE))
@@ -335,6 +337,9 @@ SPANISH_GRAMMAR = re.compile(r"\{([Nn]):((?:[^{}]|\{:[^{}|]*\})*)\}")
 SPANISH_NAME = re.compile(r"(\{(?:npc|item|target|who|master|teacher|whom|weapon|corpse|container|outlaw|zombie)\}|\$[Nn](?![a-zA-Z]))(?![\"']*\{:)")
 # Words one side of the ocean reads as rude or as the other side's slang, and vosotros.
 SPANISH_NEVER = re.compile(r"\b(coger|cog[ei]|concha|pendej\w*|ching\w*|vale|guay|mola|flipa\w*|chido|güey|che|boludo|okey|bro|chévere|vosotr[oa]s|vuestr[oa]s?|habéis|sois|os)\b", re.IGNORECASE)
+# Spain's Spanish (es_ES.po): slang and rude words stay out; vosotros, os, coger and vale are Spain's
+# own; the Latin American words es_es_rules.tsv and the adaptation replaced must not come back.
+SPAIN_NEVER = re.compile(r"\b(pendej\w*|ching\w*|guay|mola|flipa\w*|chido|güey|che|boludo|okey|bro|chévere|vos|durazn\w*|frijol\w*|chiquit\w*)\b", re.IGNORECASE)
 SPANISH_WIDE = ("“", "”", "…")
 # Portugal's words, slurs and coarse words, chat spelling and the vós forms (portuguese_style.md, Tone).
 PORTUGUESE_NEVER = re.compile(r"\b(rapariga\w*|miúd[oa]s?|gaj[oa]s?|fixe|bué|autocarro|comboio|pequeno-almoço|telemóve\w*|frigorífico|casa de banho|facto|factura|eléctric\w*|óptim\w*|puto|puta|bicha|viado|porra|caralho|cacete|vc|cê|vós|vosso|vossa|vossos|vossas|sois|tendes|estais|okay|parça|véi|tipo assim|gringo)\b", re.IGNORECASE)
@@ -343,6 +348,7 @@ SPANISH = {
     "definite": "el", "forms": "tú|other, tú|m|f or tú m|tú f|m|f", "you": "tú", "owner": "tu|su",
     "never": SPANISH_NEVER, "inverted": True, "letters": "A-Za-zÁÉÍÓÚáéíóúñÑ",
 }
+SPAIN = {**SPANISH, "never": SPAIN_NEVER}
 PORTUGUESE = {
     "language": "Portuguese", "guide": "portuguese_style.md", "marks": ("o", "um", "os", "uns", "0", "pl"),
     "player": "jogador", "definite": "o", "forms": "você|other, você|m|f or você m|você f|m|f", "you": "você",

@@ -96,7 +96,7 @@ func _check_languages() -> void:
 	var service := LocalizationService.new()
 	var letter := GrowthWatch.Moment.new(GrowthWatch.KEY_ITEM, &"es2:u/cloud/npc/obj/letter")
 	check(GameTheme.brush_hand, "the source language is written in the brush hand")
-	for code: String in ["es_419", "pt_BR", "ru", "ko", "ja", "zh_Hant"]:
+	for code: String in ["es_419", "es_ES", "pt_BR", "ru", "ko", "ja", "zh_Hant"]:
 		service.apply(code)
 		var words: String = GrowthMoments.text_of(letter)
 		check(not words.is_empty() and not words.contains("{") and not words.contains("}"), "%s: %s" % [code, words])
