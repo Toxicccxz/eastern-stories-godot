@@ -127,7 +127,6 @@ func _show(tip: TipDefinition) -> void:
 	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
 	_from_tab = _ui.menu.current_tab()
 	_acted = false
-	_card.custom_minimum_size = Vector2(440.0 if style == Style.BANNER else TipCard.WIDTH, 0.0)
 	_card.show_text(tr(tip.hint))
 	# Unseen for its first frame: a wrapping line has no height until laid out (_place() then).
 	_card.modulate.a = 0.0
@@ -169,52 +168,14 @@ func _input(event: InputEvent) -> void:
 func _place() -> void:
 	var view: Vector2 = _card.get_viewport_rect().size
 	_card.reset_size()
-	match style:
-		Style.BESIDE:
-			_place_beside(view)
-		Style.BANNER:
-			_place_banner(view)
-		_:
-			var foot: float = view.y - MARGIN
-			if _ui.dialogue_box.is_open():
-				foot = minf(foot, _ui.dialogue_box.right_top() - MARGIN)
-			_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
+	var foot: float = view.y - MARGIN
+	if _ui.dialogue_box.is_open():
+		foot = minf(foot, _ui.dialogue_box.right_top() - MARGIN)
+	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
 	# Over a window (the menu's corner, the popup) a click goes to the window, not the card.
 	_card.mouse_filter = Control.MOUSE_FILTER_STOP if _free() else Control.MOUSE_FILTER_IGNORE
-
-
-## DEV-ONLY variants for the owner to pick from (videos); the two not picked go.
-enum Style { CORNER, BESIDE, BANNER }
-static var style: int = Style.CORNER
-
-
-## Beside the player's head, following them; over a window (the menu, the popup, the box) the corner.
-func _place_beside(view: Vector2) -> void:
-	var body: WorldCharacterBody2D = _player_body()
-	var map: WorldMapController = null if _ui.session() == null else _ui.session().active_map() as WorldMapController
-	if body == null or map == null or not _free():
-		style = Style.CORNER
-		_place()
-		style = Style.BESIDE
-		return
-	var head: Vector2 = map.screen_position(body.global_position, 70.0)
-	var at := Vector2(head.x + 40.0, head.y - _card.size.y * 0.5)
-	if at.x + _card.size.x > view.x - MARGIN:
-		at.x = head.x - 40.0 - _card.size.x
-	at.x = clampf(at.x, MARGIN, view.x - MARGIN - _card.size.x)
-	at.y = clampf(at.y, MARGIN, view.y - MARGIN - _card.size.y)
-	if Rect2(at, _card.size).intersects(_ui.card_rect()):
-		at.y = _ui.card_rect().end.y + MARGIN
-	_card.position = (_card.position.lerp(at, 0.25) if _shown_for > 0.0 else at).round()
-
-
-## A slim board at the top's middle, sliding down from above as it comes.
-func _place_banner(view: Vector2) -> void:
-	var rise: float = clampf(_shown_for / 0.3, 0.0, 1.0)
-	rise = 1.0 - pow(1.0 - rise, 3.0)
-	_card.position = Vector2((view.x - _card.size.x) * 0.5, lerpf(-_card.size.y, MARGIN, rise)).round()
 
 
 ## Nothing shows: a fight or a load (the HUD away), the shell's pause, a card, a question, a rest,
