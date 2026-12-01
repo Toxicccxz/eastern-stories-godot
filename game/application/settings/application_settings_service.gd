@@ -39,6 +39,7 @@ func load_and_apply() -> ApplicationSettingsServiceResult:
 		_localization.apply(requested.language())
 	_apply_battle(requested)
 	GraphicsQuality.keep_hint_told = _keep_quality_hint_told
+	NewcomerTips.keep_learned = _keep_tips_learned
 	_window_capability.prepare_platform_window()
 	_window_capability.apply_ui_scale(requested.ui_scale())
 	if requested.window_mode() == ApplicationWindowMode.Value.FULLSCREEN and not _window_capability.offers_exclusive_fullscreen():
@@ -233,6 +234,8 @@ static func _apply_battle(settings: ApplicationSettingsSnapshot) -> void:
 	DialogueAuto.on = settings.dialogue_auto()
 	GraphicsQuality.apply(settings.graphics_quality())
 	GraphicsQuality.hint_told = settings.quality_hint_told()
+	NewcomerTips.shown = settings.newcomer_tips()
+	NewcomerTips.learned = settings.tips_learned()
 
 
 ## 目标提示 (ObjectiveHints; DECISIONS「新手链与当前目标」) at once, kept with the other settings.
@@ -394,6 +397,39 @@ func apply_and_persist_graphics_quality(quality: int) -> ApplicationSettingsServ
 		repository_result.outcome(),
 		_committed,
 	)
+
+
+## 新手提示 (NewcomerTips; DECISIONS「新手提示」) on or off at once, kept with the other settings.
+func apply_and_persist_newcomer_tips(shown: bool) -> ApplicationSettingsServiceResult:
+	_committed = _committed.with_newcomer_tips(shown)
+	_apply_battle(_committed)
+	return _persisted()
+
+
+## 重新提示: every tip shows again, from the first.
+func forget_tips() -> ApplicationSettingsServiceResult:
+	_committed = _committed.with_tips_learned(PackedStringArray())
+	_apply_battle(_committed)
+	return _persisted()
+
+
+func _persisted() -> ApplicationSettingsServiceResult:
+	var repository_result: ApplicationSettingsResult = _repository.write(_committed)
+	return ApplicationSettingsServiceResult.new(
+		(
+			ApplicationSettingsServiceResult.Outcome.SUCCESS
+			if repository_result.succeeded()
+			else ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE
+		),
+		repository_result.outcome(),
+		_committed,
+	)
+
+
+## A tip was learned (NewcomerTips.learn()): kept, never shown again.
+func _keep_tips_learned() -> void:
+	_committed = _committed.with_tips_learned(NewcomerTips.learned)
+	_repository.write(_committed)
 
 
 ## The 画质 slow-frame hint was told (GraphicsQuality.note_hint_told()): kept, never told again.

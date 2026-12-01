@@ -42366,3 +42366,54 @@ msgstr "oficiais de branco"
 msgctxt "lit"
 msgid "稻田"
 msgstr "arrozais"
+
+msgid "新手提示"
+msgstr "Dicas"
+
+msgid "重新提示"
+msgstr "Repetir dicas"
+
+msgid "提示回顾"
+msgstr "Dicas vistas"
+
+msgid "【{key}】"
+msgstr "[{key}]"
+
+msgid "新手提示已生效，但未能保存。"
+msgstr "As dicas foram aplicadas, mas não foi possível salvar a configuração."
+
+msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+msgstr "Na primeira vez que você anda, conversa ou abre o menu, uma linha no canto inferior direito mostra como fazer. Depois que você fez uma vez, ela não aparece mais"
+
+msgid "学过的新手提示从头再提示一遍"
+msgstr "Mostra todas as dicas de novo desde o começo"
+
+msgid "新手提示会从头再提示一遍。"
+msgstr "As dicas vão aparecer de novo desde o começo."
+
+msgid "新手提示会从头再提示，但未能保存。"
+msgstr "As dicas vão aparecer de novo desde o começo, mas não foi possível salvar a configuração."
+
+msgid "{move} 走动。"
+msgstr "{move} para andar."
+
+msgid "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
+msgstr "Chegue perto de alguém e pressione {interact} para lidar com a pessoa; clicar no aviso também serve."
+
+msgid "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
+msgstr "À esquerda está o que você pode fazer com a pessoa; escolha uma opção para fazê-la. \"Perguntar\" é para interrogá-la. {ui_cancel} fecha a janela."
+
+msgid "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
+msgstr "Escolha um assunto para perguntar. Perguntando, surgem mais assuntos, e o que você descobre fica na página Missões do menu."
+
+msgid "{interact} 或点一下对话框，看下一句。"
+msgstr "{interact} ou clique na caixa de diálogo para ver a próxima fala."
+
+msgid "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgstr "As linhas Objetivo e Dica, no canto superior esquerdo, dizem o que fazer agora. As setas no chão são saídas: ande sobre uma para ir ao lugar ao lado. A vermelhão leva aonde você precisa ir."
+
+msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+msgstr "{menu_open} abre o menu: missões, mochila, artes marciais e mapa estão todos lá."
+
+msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
+msgstr "{menu_tab_previous} {menu_tab_next} viram as páginas. A página Mapa é uma maquete dos lugares por onde você passou, com Shifus e lojas marcados. {ui_cancel} volta ao jogo."

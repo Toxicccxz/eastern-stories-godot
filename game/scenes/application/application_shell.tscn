@@ -598,6 +598,13 @@ layout_mode = 2
 text = "对白自动继续"
 metadata/keeps_width = true
 
+[node name="NewcomerTipsCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DialogueRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 48)
+layout_mode = 2
+text = "新手提示"
+metadata/keeps_width = true
+
 [node name="VolumeRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -689,6 +696,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(140, 48)
 layout_mode = 2
 text = "按键一览"
+
+[node name="TipsResetButton" type="Button" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+text = "重新提示"
 
 [node name="RecoveryPanel" type="ColorRect" parent="ShellCanvas"]
 unique_name_in_owner = true
@@ -843,6 +856,7 @@ centered = true
 [connection signal="pressed" from="ShellCanvas/PausePanel/Center/Panel/Margin/VBox/ReturnButton" to="." method="_on_return_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/SettingsApplyButton" to="." method="_on_settings_apply_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/SettingsCancelButton" to="." method="_on_settings_cancel_button_pressed"]
+[connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/TipsResetButton" to="." method="_on_tips_reset_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/BackupRecoveryButton" to="." method="_on_backup_recovery_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/TempRecoveryButton" to="." method="_on_temp_recovery_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/RecoveryNewGameButton" to="." method="_on_recovery_new_game_button_pressed"]

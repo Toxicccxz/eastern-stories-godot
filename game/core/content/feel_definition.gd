@@ -70,6 +70,8 @@ extends RefCounted
 ##   胜 / 败 stamp over the cards during the end hold; turn_cue_ms the chosen move's bounce
 ##   when the fight comes back to waiting for the player; intent_pulse_ms the 起手 / 要出
 ##   line's gold flash when it changes.
+## - tip_ms: 新手提示 (DECISIONS「新手提示」): a tip stays up this long unless done sooner (0: no
+##   tips at all; suites run without them, tips_test turns them on).
 ## - phone_view_percent: on a phone or tablet the voxel view's camera rests this near, in percent
 ##   of a map's own framing (75: the people and the map drawn 4/3 as large; owner, 2026-11-21:
 ##   人物很小 on a phone's screen); a fight's camera still frames from the map's own size, and
@@ -197,6 +199,7 @@ var _opening_slide_ms: int = 0
 ## (and the map going soft beneath them).
 var _opening_rise_ms: int = 0
 var _opening_full_fights: int = 0
+var _tip_ms: int = 0
 
 var map_fade_out_seconds: float:
 	get:
@@ -381,6 +384,10 @@ var opening_rise_seconds: float:
 var opening_full_fights: int:
 	get:
 		return _opening_full_fights
+## 新手提示: how long a tip stays up (0: none show).
+var tip_seconds: float:
+	get:
+		return float(_tip_ms) / 1000.0
 
 
 ## Seconds a bubble saying `line` stays up (0: no bubbles).
@@ -529,6 +536,7 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_opening_slide_ms = int(values.get("opening_slide_ms", _opening_slide_ms))
 	_opening_rise_ms = int(values.get("opening_rise_ms", _opening_rise_ms))
 	_opening_full_fights = int(values.get("opening_full_fights", _opening_full_fights))
+	_tip_ms = int(values.get("tip_ms", _tip_ms))
 	return self
 
 
@@ -555,6 +563,7 @@ const KEYS: Array[String] = [
 	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",
 	"scene_step_ms", "scene_windup_ms", "hit_stop_ms", "scene_flash_ms", "scene_dust_ms", "afterimage_ms", "scene_return_ms", "beat_pause_ms", "battle_zoom_ms",
 	"arena_brick_ms", "arena_row_ms", "arena_build_max_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_rise_ms", "opening_full_fights",
+	"tip_ms",
 ]
 
 

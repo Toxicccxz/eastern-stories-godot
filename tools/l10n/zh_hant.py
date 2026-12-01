@@ -36,8 +36,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from po_batch import Block, _escape, _template, key_of, parse  # noqa: E402
 
 RULES = Path(__file__).resolve().parent / "zh_hant_rules.tsv"
-# Interface text: anything said by code or a scene, and the 入门 guide in the 百科.
+# Interface text: anything said by code or a scene, the 入门 guide in the 百科, and the 新手提示
+# (tips.json: they name the interface's own parts).
 GUIDE_NOTE = "guide."
+TIPS = "data/common/tips.json"
 
 
 @dataclass
@@ -71,7 +73,7 @@ def load_rules(path: Path = RULES) -> Rules:
 
 
 def is_interface(entry: Block) -> bool:
-    return any(not ref.startswith("data/") for ref in entry.refs) or any(
+    return any(not ref.startswith("data/") or ref == TIPS for ref in entry.refs) or any(
         note.startswith(GUIDE_NOTE) for note in entry.notes
     )
 

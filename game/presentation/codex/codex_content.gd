@@ -71,7 +71,31 @@ static func _lore(catalog: ContentCatalog) -> Array[Entry]:
 		for index: int in topic.paragraphs.size():
 			entry.add(_t(topic.paragraphs[index]), Paragraph.Kind.HEADING if topic.headings.has(index) else Paragraph.Kind.BODY)
 		result.append(entry)
+	var review: Entry = _tips_review(catalog)
+	if review != null:
+		# Last of 入门, before 传说.
+		var at: int = result.size()
+		for index: int in result.size():
+			if result[index].group == review.group:
+				at = index + 1
+		result.insert(at, review)
 	return result
+
+
+## 提示回顾 (DECISIONS「新手提示」): the 新手提示 this machine has learned, as they read, the
+## buttons written out on the input in use; none learned, no entry.
+static func _tips_review(catalog: ContentCatalog) -> Entry:
+	var lines: Array[String] = []
+	for tip: TipDefinition in catalog.tips():
+		if NewcomerTips.is_learned(tip.tip_id):
+			lines.append(TipText.written(_t(tip.hint)))
+	if lines.is_empty():
+		return null
+	var entry := Entry.new("tips.review", _t("提示回顾"))
+	entry.group = _t("入门")
+	for line: String in lines:
+		entry.add(line)
+	return entry
 
 
 ## Basic skills first, then the others, each by name as authored.

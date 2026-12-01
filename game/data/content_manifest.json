@@ -15,6 +15,7 @@
 		"common/progression.json",
 		"common/codex.json",
 		"common/opening.json",
+		"common/tips.json",
 		"common/loading_screen.json",
 		"common/title_screen.json",
 		"story/prologue.json",

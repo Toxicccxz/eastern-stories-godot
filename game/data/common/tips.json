@@ -1,0 +1,70 @@
+{
+	"tips": [
+		{
+			"id": "move",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "start",
+			"learned_by": "moved",
+			"wait_ms": 1200,
+			"hint": "{move} 走动。"
+		},
+		{
+			"id": "talk",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "person_near",
+			"learned_by": "popup_opened",
+			"after": "move",
+			"wait_ms": 400,
+			"hint": "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
+		},
+		{
+			"id": "popup",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "popup",
+			"learned_by": "popup_closed",
+			"wait_ms": 600,
+			"hint": "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
+		},
+		{
+			"id": "ask",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "asking",
+			"learned_by": "asked",
+			"wait_ms": 600,
+			"hint": "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
+		},
+		{
+			"id": "told",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "told",
+			"learned_by": "page_turned",
+			"wait_ms": 1500,
+			"hint": "{interact} 或点一下对话框，看下一句。"
+		},
+		{
+			"id": "objective",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "objective",
+			"learned_by": "read",
+			"wait_ms": 800,
+			"hint": "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
+		},
+		{
+			"id": "menu",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "start",
+			"learned_by": "menu_opened",
+			"after": "objective",
+			"wait_ms": 20000,
+			"hint": "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+		},
+		{
+			"id": "menu_pages",
+			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
+			"shows_on": "menu",
+			"learned_by": "menu_tab",
+			"wait_ms": 600,
+			"hint": "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
+		}
+	]
+}

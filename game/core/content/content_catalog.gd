@@ -34,6 +34,7 @@ var _progression: ProgressionRules
 var _bounties: BountyRules
 var _quest_mercy: QuestMercy
 var _opening: OpeningDefinition
+var _tips: Array[TipDefinition] = []
 var _loading_screen: LoadingScreenDefinition
 var _title_screen: TitleScreenDefinition
 var _zone_of_room: Dictionary[StringName, StringName] = {}
@@ -391,6 +392,22 @@ func set_opening(value: OpeningDefinition) -> void:
 
 func opening() -> OpeningDefinition:
 	return _opening
+
+
+## 新手提示 (tips.json; DECISIONS「新手提示」), in the order authored.
+func set_tips(value: Array[TipDefinition]) -> void:
+	_tips = value.duplicate()
+
+
+func tips() -> Array[TipDefinition]:
+	return _tips
+
+
+func tip(tip_id: StringName) -> TipDefinition:
+	for definition: TipDefinition in _tips:
+		if definition.tip_id == tip_id:
+			return definition
+	return null
 
 
 ## What covers the view while a map's world is built (loading_screen.json; DECISIONS「加载画面」);

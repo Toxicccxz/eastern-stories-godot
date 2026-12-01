@@ -26,6 +26,7 @@ class RulesTest(unittest.TestCase):
         self.assertTrue(zh_hant.is_interface(Block([], refs=["ui/world/map_page.gd"])))
         self.assertTrue(zh_hant.is_interface(Block([], refs=["data/common/codex.json"], notes=["guide.start paragraphs"])))
         self.assertFalse(zh_hant.is_interface(Block([], refs=["data/snow/rooms.json"], notes=["es2:d/snow/inn long"])))
+        self.assertTrue(zh_hant.is_interface(Block([], refs=["data/common/tips.json"], notes=["popup hint"])))
 
 
 @unittest.skipUnless(importlib.util.find_spec("opencc"), "OpenCC is a development tool (pip install opencc)")

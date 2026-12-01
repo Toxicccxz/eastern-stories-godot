@@ -1,0 +1,214 @@
+class_name TipCoach
+extends CanvasLayer
+
+## 新手提示 (DECISIONS「新手提示」; owner 2026-12-01): teaches by doing. Each tick it reads the HUD
+## for each tip's moment (TipDefinition.SHOWS_ON); the first tip not yet learned on this machine
+## (NewcomerTips) whose moment has held its wait shows on a TipCard at the bottom right, one at a
+## time, and goes once the player has done what it says (TipDefinition.LEARNED_BY), or is clicked.
+## One that runs out (FeelDefinition.tip_seconds()) or loses its moment unlearned comes back next
+## time, up to TipDefinition.MAX_SHOWS showings. Nothing shows over a fight, a card, a question,
+## the shell's pause or a resting player; the world tips wait for nothing else to be open. It
+## changes no rule and holds no world time. Off with the setting or with tip_ms 0 (suites).
+
+## Over the menu window (GameMenu.LAYER), under the focus pause.
+const LAYER: int = 65
+## The screen's edge to the card (logical pixels).
+const MARGIN: float = 16.0
+## A walk this long (map units) is a walk.
+const MOVED_DISTANCE: float = 48.0
+
+var _ui: SharedGameplayUI
+var _card: TipCard
+## The tip shown now, or null.
+var _current: TipDefinition
+var _shown_for: float = 0.0
+## How long each tip's moment has held (seconds), by id.
+var _held: Dictionary[StringName, float] = {}
+## Showings that ran out unlearned in this run, by id.
+var _shows: Dictionary[StringName, int] = {}
+## What the HUD was as the tip showed (to tell what the player has done since).
+var _from_position := Vector2.INF
+var _from_line: String = ""
+var _from_tab: int = -1
+
+
+func configure(ui: SharedGameplayUI) -> void:
+	_ui = ui
+
+
+func _ready() -> void:
+	name = "TipCoach"
+	layer = LAYER
+	_card = TipCard.new()
+	_card.theme = GameTheme.shared()
+	_card.visible = false
+	_card.dismissed.connect(_on_dismissed)
+	add_child(_card)
+
+
+## The tip shown now ("" for none; tests).
+func shown_tip() -> StringName:
+	return &"" if _current == null else _current.tip_id
+
+
+## The shown tip as read (TipCard.shown_text(); tests).
+func shown_text() -> String:
+	return "" if _current == null else _card.shown_text()
+
+
+func _process(delta: float) -> void:
+	if _ui == null or GameContent.catalog().pacing().feel.tip_seconds <= 0.0 or not NewcomerTips.shown:
+		_put_away(false)
+		return
+	if _ui.focus_paused():
+		return
+	if _current != null:
+		_follow(delta)
+		return
+	if _blocked():
+		_held.clear()
+		return
+	for tip: TipDefinition in GameContent.catalog().tips():
+		if NewcomerTips.is_learned(tip.tip_id) or _shows.get(tip.tip_id, 0) >= TipDefinition.MAX_SHOWS:
+			continue
+		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
+			continue
+		if not _moment(tip.shows_on):
+			_held.erase(tip.tip_id)
+			continue
+		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
+		if _held[tip.tip_id] >= tip.wait_seconds:
+			_show(tip)
+			return
+
+
+func _follow(delta: float) -> void:
+	if _learned_now(_current):
+		_learn()
+		return
+	if _blocked() or not _moment(_current.shows_on):
+		_put_away(true)
+		return
+	_shown_for += delta
+	if _shown_for >= GameContent.catalog().pacing().feel.tip_seconds:
+		if _current.learned_by == &"read":
+			_learn()
+		else:
+			_put_away(true)
+		return
+	_place()
+
+
+func _show(tip: TipDefinition) -> void:
+	_current = tip
+	_shown_for = 0.0
+	_held.clear()
+	var body: WorldCharacterBody2D = _player_body()
+	_from_position = Vector2.INF if body == null else body.global_position
+	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
+	_from_tab = _ui.menu.current_tab()
+	_card.show_text(tr(tip.hint))
+	_card.visible = true
+	_place()
+
+
+func _learn() -> void:
+	NewcomerTips.learn(_current.tip_id)
+	_put_away(false)
+
+
+## The tip goes; `counted`: a showing that ran out or lost its moment unlearned.
+func _put_away(counted: bool) -> void:
+	if _current != null and counted:
+		_shows[_current.tip_id] = _shows.get(_current.tip_id, 0) + 1
+	_current = null
+	_held.clear()
+	if _card != null:
+		_card.visible = false
+
+
+func _on_dismissed() -> void:
+	if _current != null:
+		_learn()
+
+
+## The bottom right, over the dialogue box while it shows.
+func _place() -> void:
+	var view: Vector2 = _card.get_viewport_rect().size
+	var foot: float = view.y - MARGIN
+	if _ui.dialogue_box.is_open():
+		foot = minf(foot, _ui.dialogue_box.get_global_rect().position.y - MARGIN)
+	_card.reset_size()
+	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
+
+
+## Nothing shows: a fight or a load (the HUD away), the shell's pause, a card, a question, a rest.
+func _blocked() -> bool:
+	if not _ui.visible or _ui.session() == null:
+		return true
+	if _ui.menu.in_pause_view():
+		return true
+	if is_instance_valid(_ui.life_overlay) and _ui.life_overlay.card_shown():
+		return true
+	if is_instance_valid(_ui.rest_overlay) and _ui.rest_overlay.shown():
+		return true
+	return _ui.confirm_prompt != null and _ui.confirm_prompt.is_visible_in_tree()
+
+
+## Whether the HUD is at `moment` now (TipDefinition.SHOWS_ON).
+func _moment(moment: StringName) -> bool:
+	match moment:
+		&"start":
+			return _free()
+		&"person_near":
+			var thing: WorldNearbyThing = _ui.nearby.target()
+			return _free() and thing != null and thing.kind == WorldNearbyThing.Kind.NPC
+		&"popup":
+			return _ui.interaction_open() and not _ui.dialogue_box.is_open() and not _ui.menu.is_presented()
+		&"asking":
+			return _ui.dialogue_box.is_open() and _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
+		&"told":
+			return _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
+		&"objective":
+			return _free() and (_ui.player_objective.visible or _ui.player_advice.visible)
+		&"menu":
+			return _ui.menu.is_presented()
+	return false
+
+
+## Walking about: no window, no dialogue, no scene.
+func _free() -> bool:
+	return not _ui.menu.is_presented() and not _ui.panel_open() and not _ui.dialogue_box.is_open() and not _ui.scene_covered()
+
+
+## Whether the player has done what `tip` says since it showed (TipDefinition.LEARNED_BY).
+func _learned_now(tip: TipDefinition) -> bool:
+	match tip.learned_by:
+		&"moved":
+			var body: WorldCharacterBody2D = _player_body()
+			return body != null and _from_position != Vector2.INF and body.global_position.distance_to(_from_position) >= MOVED_DISTANCE
+		&"popup_opened":
+			return _ui.interaction_open()
+		&"popup_closed":
+			return not _ui.interaction_open()
+		&"asked", &"page_turned":
+			return not _ui.dialogue_box.is_open() or _ui.dialogue_box.line() != _from_line
+		&"menu_opened":
+			return _ui.menu.is_presented() and not _ui.menu.in_pause_view()
+		&"menu_closed":
+			return not _ui.menu.is_presented()
+		&"menu_tab":
+			return _ui.menu.is_presented() and _ui.menu.current_tab() != _from_tab
+	return false
+
+
+func _player_body() -> WorldCharacterBody2D:
+	var session: WorldSessionController = _ui.session()
+	if session == null or not session.is_initialized() or session.active_map_child_count() == 0 or session.active_map() == null:
+		return null
+	return session.active_map().runtime_player_body()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _current != null and _card != null:
+		_card.show_text(tr(_current.hint))
