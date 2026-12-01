@@ -3538,14 +3538,14 @@ msgstr "Use \"Drifting Sense\": go to the side of someone you've met, even on an
 msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
 msgstr "Use \"Ghost Sight\": see ghosts for as many seconds as your effective Incantation level (30 Arcane Power, 5 Spirit)."
 
-msgid "技能"
-msgstr "Skills"
+#~ msgid "技能"
+#~ msgstr "Skills"
 
-msgid "使用中的特殊技能"
-msgstr "Special skills in use"
+#~ msgid "使用中的特殊技能"
+#~ msgstr "Special skills in use"
 
-msgid "你现在没有使用任何特殊技能。"
-msgstr "You aren't using any special skills right now."
+#~ msgid "你现在没有使用任何特殊技能。"
+#~ msgstr "You aren't using any special skills right now."
 
 msgid "神通"
 msgstr "Mystic Powers"
@@ -3592,11 +3592,11 @@ msgstr "Arcane Power {mana} / {max_mana}"
 msgid "灵力 {atman} / {max_atman}"
 msgstr "Mystic Power {atman} / {max_atman}"
 
-msgid "{mark}{skill} - {rank} {level}/{progress}"
-msgstr "{mark}{skill}—{rank} {level}/{progress}"
+#~ msgid "{mark}{skill} - {rank} {level}/{progress}"
+#~ msgstr "{mark}{skill}—{rank} {level}/{progress}"
 
-msgid "你目前并没有学会任何技能。"
-msgstr "You haven't learned any skills yet."
+#~ msgid "你目前并没有学会任何技能。"
+#~ msgstr "You haven't learned any skills yet."
 
 msgid "{use}：{skill} · 有效等级 {level}"
 msgstr "{use}: {skill} · effective level {level}"
@@ -3616,8 +3616,8 @@ msgstr "Practice only builds progress; it levels up once {basic} reaches {level}
 msgid "这一级的进度已攒满，先把{basic}提高到 {level} 级"
 msgstr "This level's progress is full; raise {basic} to level {level} first"
 
-msgid "激发%s"
-msgstr "Apply %s"
+#~ msgid "激发%s"
+#~ msgstr "Apply %s"
 
 msgid "练习"
 msgstr "Practice"
@@ -42439,3 +42439,99 @@ msgstr "Latemoon"
 msgctxt "lit"
 msgid "黑冠"
 msgstr "black crown|black caps"
+
+msgid "杂学"
+msgstr "Other Arts"
+
+msgid "内力上限"
+msgstr "Max Inner Force"
+
+msgid "？？？"
+msgstr "???"
+
+msgid "激发{skill}：{use}还空着，激发了才用得上"
+msgstr "Apply {skill}: nothing is applied to {use} yet, and an art only counts once applied"
+
+msgid "练习{skill}：还能练到 {level} 级"
+msgstr "Practice {skill}: it can still reach level {level}"
+
+msgid "向{teacher}请教{skill}：你还没学过"
+msgstr "Ask {teacher} to teach you {skill}: you haven't learned it yet"
+
+msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
+msgstr "Ask {teacher} to teach you {basic}: {special} is already as high, and practice waits for {basic} to rise"
+
+msgid "打坐：最大内力还能练到 {cap}"
+msgstr "Meditate: max Inner Force can still reach {cap}"
+
+msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
+msgstr "Max Inner Force has hit its limit ({cap}); raise {basic} first"
+
+msgid "武学谱"
+msgstr "Martial Chart"
+
+msgid "谱"
+msgstr "Chart"
+
+msgid "经脉"
+msgstr "Meridians"
+
+msgid "梅枝"
+msgstr "Plum Branch"
+
+msgid "基本功"
+msgstr "Basic Skill"
+
+msgid "特殊武功"
+msgstr "Special Art"
+
+msgid "修炼"
+msgstr "Cultivation"
+
+msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
+msgstr "Nothing to train right now: find someone to learn from, or go out and see the world."
+
+msgid "下一步"
+msgstr "Next"
+
+msgid "{level} 级 · {rank} · 这一级 {percent}%"
+msgstr "Level {level} · {rank} · {percent}% of this level"
+
+msgid "指路：去找{who}"
+msgstr "Guide: go to {who}"
+
+msgid "还有 {count} 招另有机缘，时候到了自然会知道。"
+msgstr "More moves come by chance ({count}); you'll learn of them in time."
+
+msgid "学会{skill}就有这一招。"
+msgstr "Learn {skill} and this move is yours."
+
+msgid "激发{skill}之后才用得出来。"
+msgstr "Usable once {skill} is applied."
+
+msgid "出自{skill}。"
+msgstr "A move of {skill}."
+
+msgid "可激发为：{uses}"
+msgstr "Can be applied to: {uses}"
+
+msgid "还没激发：激发了才会在战斗里用上它。"
+msgstr "Not applied: it is only used in a fight once applied."
+
+msgid "{teacher}教这门功夫，自己会到 {level} 级"
+msgstr "{teacher} teaches this art, and knows it to level {level}"
+
+msgid "还没学：可以向{teacher}请教"
+msgstr "Not learned yet: {teacher} can teach you"
+
+msgid "已指路：去找{who}。"
+msgstr "Guiding you to: {who}."
+
+msgid "激发为{use}"
+msgstr "Apply to {use}"
+
+msgid "停用{use}"
+msgstr "Stop Using: {use}"
+
+msgid "{level} 级"
+msgstr "Level {level}"

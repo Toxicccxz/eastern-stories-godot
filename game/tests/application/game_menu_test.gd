@@ -236,10 +236,10 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
 	await _frames(tree, 4)
 	var arts: MartialArtsPage = ui.martial_arts_page()
-	var skills_card: Control = arts.skills_text.get_parent().get_parent() as Control
-	var sit_card: Control = arts.exercise_button.get_parent().get_parent().get_parent() as Control
-	_check(skills_card is PanelContainer and sit_card is PanelContainer and skills_card.global_position.x < sit_card.global_position.x and is_equal_approx(skills_card.global_position.y, sit_card.global_position.y), "武学: skills on the left, 打坐 on the right")
-	_check(not (arts.exert_title.get_parent().get_parent() as Control).visible, "a section with nothing in it (运功) is gone, card and all")
+	var tree_well: Control = arts.chart_scroll.get_parent().get_parent() as Control
+	_check(tree_well is PanelContainer and arts.card is PanelContainer and tree_well.global_position.x < arts.card.global_position.x and is_equal_approx(tree_well.global_position.y, arts.card.global_position.y), "武学: the 武学谱 on the left, the chosen entry's card on the right")
+	_check(not arts.cultivation.is_visible_in_tree() or arts.chosen.begins_with("cap:"), "修炼 only on the 内力上限 card")
+	_check(menu.window.size == _map_window_size(menu), "every tab as large as 地图")
 	menu.show_tab(GameMenu.Tab.INVENTORY)
 	await _frames(tree, 4)
 	var panel: PlayerInventoryPanel = ui.inventory_panel
@@ -300,6 +300,15 @@ func _key(tree: SceneTree, keycode: Key) -> void:
 func _frames(tree: SceneTree, count: int) -> void:
 	for index: int in count:
 		await tree.process_frame
+
+
+## The window on 地图 (DECISIONS「菜单统一大小」: every tab takes that size).
+func _map_window_size(menu: GameMenu) -> Vector2:
+	var shown: int = menu.current_tab()
+	menu.show_tab(GameMenu.Tab.MAP)
+	var size: Vector2 = menu.window.size
+	menu.show_tab(shown)
+	return size
 
 
 func _check(value: bool, message: String) -> void:

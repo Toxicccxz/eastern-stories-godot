@@ -23,9 +23,10 @@ const HOST_GROUP: StringName = &"game_menu_hosts"
 ## Above the battle surface (50), below the shared frame's dialogs (61), the touch
 ## controls (90) and the shell (100).
 const LAYER: int = 60
-## The window's size where the screen allows it.
+## The window's size before 统一大小 (owner 2026-12-01): kept as the least a window is.
 const WINDOW_SIZE: Vector2 = Vector2(920, 600)
-## 地图 takes nearly the whole screen: what is left round it.
+## Every tab takes nearly the whole screen, as 地图 did (owner 2026-12-01: 「将整个菜单放大到和
+## 地图一样大小，统一起来」): what is left round it.
 const MAP_MARGIN: float = 24.0
 ## 系统's column of buttons.
 const SYSTEM_WIDTH: float = 400.0
@@ -192,7 +193,7 @@ func _attach() -> void:
 	_reflow(_safe.current_metrics())
 
 
-## The window keeps one size whatever the tab but 地图 (centred in the safe area); touch
+## The window keeps one size whatever the tab: nearly the whole safe area (centred); touch
 ## screens keep the top strip for the pause button while it is there (not with a gamepad), as
 ## the shared frame does.
 func _reflow(metrics: SafeAreaMetrics) -> void:
@@ -202,7 +203,7 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	if metrics.touch_controls():
 		area.position.y += 72
 		area.size.y = maxf(1, area.size.y - 72)
-	var wanted: Vector2 = area.size - Vector2(MAP_MARGIN, MAP_MARGIN) * 2.0 if _current == Tab.MAP else WINDOW_SIZE
+	var wanted: Vector2 = area.size - Vector2(MAP_MARGIN, MAP_MARGIN) * 2.0
 	var size := Vector2(minf(wanted.x, area.size.x), minf(wanted.y, area.size.y))
 	_layout.apply(metrics, Rect2(area.position + (area.size - size) / 2.0, size), false, size.x)
 
@@ -356,12 +357,9 @@ func show_tab(tab: int) -> void:
 			if not host.request_menu(Tab.SYSTEM):
 				_press_current()
 			return
-	var resized: bool = (tab == Tab.MAP) != (_current == Tab.MAP)
 	_current = tab
 	if not visible:
 		return
-	if resized and is_instance_valid(_safe):
-		_reflow(_safe.current_metrics())
 	_hide_pages()
 	for index: int in tab_buttons.size():
 		tab_buttons[index].set_pressed_no_signal(index == tab)

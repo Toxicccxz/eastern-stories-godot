@@ -289,7 +289,7 @@ func _learn(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> bo
 	hud._presentation_layout.menu_button.pressed.emit()
 	hud.menu.tab_buttons[GameMenu.Tab.MARTIAL_ARTS].pressed.emit()
 	var page: MartialArtsPage = hud.martial_arts_page()
-	check(page.is_visible_in_tree() and _plain(page.skills_text.text).contains("基本拳脚"), "武学 lists the skill learnt: " + page.skills_text.text)
+	check(page.is_visible_in_tree() and page.chart.entry("skill:unarmed") != null and page.chart.entry("skill:unarmed").status == MartialChart.Status.LEARNED, "武学谱 shows the skill learnt")
 	page.exercise_button.pressed.emit()
 	check(_plain(hud.log_lines().back()) == "你必须先用 enable 选择你要用的内功心法。", "打坐 without an enabled force (exercise.c)")
 	hud.dismiss_current_panel()
