@@ -51,6 +51,11 @@ func shown_tip() -> StringName:
 	return &"" if _current == null else _current.tip_id
 
 
+## Where the card is on the screen (tests).
+func card_rect() -> Rect2:
+	return _card.get_global_rect()
+
+
 ## The shown tip as read (TipCard.shown_text(); tests).
 func shown_text() -> String:
 	return "" if _current == null else _card.shown_text()
@@ -134,12 +139,12 @@ func _on_dismissed() -> void:
 		_learn()
 
 
-## The bottom right, over the dialogue box while it shows.
+## The bottom right; over the dialogue box (and the speaker's bust on it) while it shows.
 func _place() -> void:
 	var view: Vector2 = _card.get_viewport_rect().size
 	var foot: float = view.y - MARGIN
 	if _ui.dialogue_box.is_open():
-		foot = minf(foot, _ui.dialogue_box.get_global_rect().position.y - MARGIN)
+		foot = minf(foot, _ui.dialogue_box.right_top() - MARGIN)
 	_card.reset_size()
 	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
 	if _shown_for > 0.0:

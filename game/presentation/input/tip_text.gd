@@ -19,10 +19,15 @@ static func written(text: String) -> String:
 	return out
 
 
-## The glyphs a `{token}` draws on the input in use, a repeated one once (a pad's stick for all
-## four walking directions).
+## The glyphs a `{token}` draws on the input in use, a repeated one once; `{move}` on a pad is its
+## left stick.
 static func glyphs_of(token: String) -> Array[InputGlyphs.Glyph]:
 	var glyphs: Array[InputGlyphs.Glyph] = []
+	var devices: InputDevices = InputDevices.shared()
+	if token == "move" and devices.is_gamepad():
+		# A pad walks with its left stick (the D-pad too, but the stick is what players reach for).
+		glyphs.append(InputGlyphs.pad_axis_glyph(JOY_AXIS_LEFT_X, devices.pad_style))
+		return glyphs
 	var names: Array[String] = []
 	for action: StringName in TipDefinition.token_actions(token):
 		var glyph: InputGlyphs.Glyph = InputGlyphs.glyph_for(action)

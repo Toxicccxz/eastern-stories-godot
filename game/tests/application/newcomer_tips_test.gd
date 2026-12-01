@@ -55,6 +55,15 @@ func _test_definition() -> void:
 	_check(not errors.is_empty(), "an unknown deed is refused")
 	_check(TipDefinition.token_split("按 {interact} 说话{x") == ["按 ", "{interact}", " 说话{x"], "tokens split: %s" % [TipDefinition.token_split("按 {interact} 说话{x")])
 	_check(TipDefinition.actions_in("{move}，{ui_cancel}") == [&"move_up", &"move_left", &"move_down", &"move_right", &"ui_cancel"], "{move} is four actions")
+	var devices: InputDevices = InputDevices.shared()
+	var kind: int = devices.kind
+	devices.set_kind(InputDevices.Kind.KEYBOARD_MOUSE)
+	_check(TipText.glyphs_of("move").size() == 4 and TipText.written("{interact}") == "【E】", "keys: four for walking, E: %s" % TipText.written("{move}{interact}"))
+	devices.set_kind(InputDevices.Kind.GAMEPAD)
+	_check(TipText.glyphs_of("move").size() == 1 and TipText.glyphs_of("interact").size() == 1, "a pad: the stick once, a button: %s" % TipText.written("{move}{interact}"))
+	devices.set_kind(InputDevices.Kind.TOUCH)
+	_check(TipText.written("{interact} 交谈") == " 交谈", "touch: no button drawn")
+	devices.set_kind(kind)
 
 
 ## Version 14 reads as on, none learned; 15 keeps both; a 15 without them is refused.
@@ -101,6 +110,8 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_check(coach.shown_tip() == &"", "not at once: %s" % coach.shown_tip())
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"move", 200)
 	_check(coach.shown_tip() == &"move" and coach.shown_text().contains("【W】") and coach.shown_text().contains("走动"), "the walking tip, its keys written: %s" % coach.shown_text())
+	await _frames(tree, 3)
+	_check(Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size).encloses(coach.card_rect()) and coach.card_rect().size.y > 20.0, "on the screen at the bottom right: %s" % coach.card_rect())
 	var body: WorldCharacterBody2D = session.active_map().runtime_player_body()
 	body.global_position += Vector2(60, 0)
 	await _frames(tree, 2)
@@ -146,6 +157,9 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"ask", 120)
 	_check(coach.shown_tip() == &"ask" and ui.dialogue_box.hosting(), "the topics' tip: %s" % coach.shown_tip())
+	await _frames(tree, 3)
+	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
+	_check(screen.encloses(coach.card_rect()) and coach.card_rect().end.y <= ui.dialogue_box.right_top(), "on the screen, over the box and the speaker: %s (box %s)" % [coach.card_rect(), ui.dialogue_box.right_top()])
 	var topic: Button = ui.dialogue_box.hosted().find_child("Topic", true, false) as Button
 	_check(topic != null, "a topic to ask")
 	if topic != null:
