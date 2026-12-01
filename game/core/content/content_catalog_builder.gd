@@ -673,8 +673,6 @@ func _check_checklist(at: String, rows: Array[StoryQuestDefinition.CheckRow]) ->
 			_errors.append("%s.checklist: a count row's when is an at_least" % at)
 
 
-## The progression table names NPCs, zones and chains the game has.
-## natured.c turns through the phases in order, the day being their lengths' sum (1440).
 ## 新手提示: each once, and `after` names one of them.
 func _check_tips() -> void:
 	var ids: Dictionary[StringName, bool] = {}
@@ -687,6 +685,8 @@ func _check_tips() -> void:
 			_errors.append("tips: '%s' comes after unknown tip '%s'" % [tip.tip_id, tip.after])
 
 
+## The progression table names NPCs, zones and chains the game has.
+## natured.c turns through the phases in order, the day being their lengths' sum (1440).
 func _check_day_phases() -> void:
 	# natured.c's weather_msg: one line a level, SkyState.LEVELS of them.
 	if not _sky_levels.is_empty() and _sky_levels.size() != SkyState.LEVELS:

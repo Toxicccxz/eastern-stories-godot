@@ -25069,7 +25069,7 @@ msgstr ""
 
 #. objective hint
 #: data/common/tips.json
-msgid "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
 msgstr ""
 
 #. menu hint

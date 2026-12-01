@@ -42323,8 +42323,8 @@ msgstr "Elige un tema para preguntar. Al preguntar salen más temas, y lo que av
 msgid "{interact} 或点一下对话框，看下一句。"
 msgstr "{interact} o haz clic en el cuadro de diálogo para ver la línea siguiente."
 
-msgid "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
-msgstr "Las líneas Objetivo y Consejo, arriba a la izquierda, dicen qué hacer ahora. Las flechas en el suelo son salidas: camina sobre una para pasar al lugar de al lado. La bermellón lleva adonde tienes que ir."
+msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgstr "Las líneas Objetivo y Consejo, arriba a la izquierda, dicen qué hacer ahora. Sobre las salidas hay flechas: cruza una para pasar al lugar de al lado. La bermellón lleva adonde tienes que ir."
 
 msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 msgstr "{menu_open} abre el menú: misiones, mochila, artes y mapa están ahí."

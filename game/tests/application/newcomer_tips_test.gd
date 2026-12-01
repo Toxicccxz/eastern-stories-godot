@@ -16,12 +16,13 @@ var _kept: int = 0
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
-	_test_data()
-	_test_definition()
-	_test_settings()
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
 	var learned: PackedStringArray = NewcomerTips.learned
 	var keep: Callable = NewcomerTips.keep_learned
+	var shown: bool = NewcomerTips.shown
+	_test_data()
+	_test_definition()
+	_test_settings()
 	NewcomerTips.learned = PackedStringArray()
 	NewcomerTips.keep_learned = func() -> void: _kept += 1
 	GameContent.catalog().pacing().feel = FeelDefinition.new().but({"tip_ms": 3000, "dialogue_char_ms": 12})
@@ -29,7 +30,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	GameContent.catalog().pacing().feel = feel
 	NewcomerTips.learned = learned
 	NewcomerTips.keep_learned = keep
-	NewcomerTips.shown = true
+	NewcomerTips.shown = shown
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
 
@@ -148,9 +149,17 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_check(NewcomerTips.is_learned(&"talk"), "the popup opened: talk learned")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"popup", 120)
 	_check(coach.shown_tip() == &"popup" and coach.shown_text().contains("【Esc】"), "the popup's tip: %s" % coach.shown_text())
+	# Shut by something else (a fight, walking out of reach): nothing pressed, nothing learned.
 	ui._presentation_layout.close_frame()
 	await _frames(tree, 2)
-	_check(NewcomerTips.is_learned(&"popup") and coach.shown_tip() == &"", "closed: learned")
+	_check(not NewcomerTips.is_learned(&"popup") and coach.shown_tip() == &"", "shut without a press: not learned")
+	_check(ui.interact(), "E opens it again")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"popup", 120)
+	_check(coach.shown_tip() == &"popup", "its tip again")
+	coach._input(_press())
+	ui._presentation_layout.close_frame()
+	await _frames(tree, 2)
+	_check(NewcomerTips.is_learned(&"popup") and coach.shown_tip() == &"", "closed by the player: learned")
 	# 打听 in the dialogue box: the topics' tip; an answer teaches it.
 	map.select_npc(waiter_id)
 	ui.open_ask()
@@ -163,6 +172,17 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	var topic: Button = ui.dialogue_box.hosted().find_child("Topic", true, false) as Button
 	_check(topic != null, "a topic to ask")
 	if topic != null:
+		# A line that changes with nothing pressed (as one going on by itself) teaches nothing.
+		topic.pressed.emit()
+		await _frames(tree, 3)
+		_check(not NewcomerTips.is_learned(&"ask") and coach.shown_tip() == &"ask", "the line changed by itself: still up")
+		await _until(tree, func() -> bool: return not ui.dialogue_box.typing(), 300)
+		# Another topic (same-named buttons are renamed under one parent).
+		for button: Node in ui.dialogue_box.hosted().find_children("*", "Button", true, false):
+			if (button as Button).text != topic.text and (button as Button).text in ["官爷", "老鼠"]:
+				topic = button as Button
+				break
+		coach._input(_press())
 		topic.pressed.emit()
 		await _frames(tree, 3)
 	_check(NewcomerTips.is_learned(&"ask") and coach.shown_tip() == &"", "asked: learned")
@@ -202,6 +222,14 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_check(coach.shown_tip() != &"", "on, forgotten: they show again: %s" % coach.shown_tip())
 	session.free()
 	await tree.process_frame
+
+
+## A press of the player's (the coach only needs to know one came).
+func _press() -> InputEventKey:
+	var key := InputEventKey.new()
+	key.keycode = KEY_E
+	key.pressed = true
+	return key
 
 
 func _stand_at(tree: SceneTree, session: WorldSessionController, spawn_id: StringName) -> void:

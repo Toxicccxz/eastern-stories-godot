@@ -46,15 +46,16 @@
 			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
 			"shows_on": "objective",
 			"learned_by": "read",
+			"after": "move",
 			"wait_ms": 800,
-			"hint": "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
+			"hint": "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
 		},
 		{
 			"id": "menu",
 			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
 			"shows_on": "start",
 			"learned_by": "menu_opened",
-			"after": "objective",
+			"after": "move",
 			"wait_ms": 20000,
 			"hint": "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 		},

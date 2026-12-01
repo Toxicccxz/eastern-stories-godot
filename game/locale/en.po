@@ -42482,8 +42482,8 @@ msgstr "Pick a topic to ask about. Asking opens up more topics, and what you lea
 msgid "{interact} 或点一下对话框，看下一句。"
 msgstr "{interact} or click the dialogue box for the next line."
 
-msgid "左上角的「目标」「建议」写着眼下该做的事。地上的箭头是出口，走过去就到隔壁；朱红的那支通往要去的地方。"
-msgstr "The Objective and Hint lines at the top left say what to do next. Arrows on the ground are exits: walk onto one to go next door. The vermilion one leads where you need to go."
+msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgstr "The Objective and Hint lines at the top left say what to do next. Arrows stand over the exits: walk through one to go next door. The vermilion one leads where you need to go."
 
 msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 msgstr "{menu_open} opens the menu: quests, items, martial arts and the map are all in there."

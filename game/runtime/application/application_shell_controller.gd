@@ -2176,6 +2176,8 @@ func _on_settings_cancel_button_pressed() -> void:
 func _on_tips_reset_button_pressed() -> void:
 	var reset: ApplicationSettingsServiceResult = _settings_service.forget_tips()
 	settings_status_label.text = "新手提示会从头再提示一遍。" if reset.outcome() != ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE else "新手提示会从头再提示，但未能保存。"
+	if tips_reset_button.has_focus():
+		settings_cancel_button.grab_focus()
 	tips_reset_button.disabled = true
 
 

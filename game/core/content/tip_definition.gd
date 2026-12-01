@@ -22,10 +22,12 @@ const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"askin
 ## - page_turned: the dialogue box went to another line or closed.
 ## - menu_opened / menu_closed / menu_tab: the menu opened / closed / showed another page.
 ## - read: nothing to do; shown its whole time (FeelDefinition.tip_seconds()), it is learned.
-## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out.
+## A window closing or a line changing counts only after the player pressed something (TipCoach).
+## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out unlearned.
 const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"read"]
 
-## A tip that ran out unlearned comes back the next time its moment comes, this many times in all.
+## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
+## count as learned (it does not come back each time the game starts).
 const MAX_SHOWS: int = 3
 
 var tip_id: StringName
