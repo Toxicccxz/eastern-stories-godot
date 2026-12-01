@@ -103,6 +103,7 @@ var _into: Container = self
 ## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
 var _guide: Array = []
 var _steps: Array[MartialChart.Step] = []
+var _guide_key: String = "-"
 
 # TRANSLATORS: the 武学 page's 神通 buttons' tooltips (daemon/class/bonze/essencemagic/): their costs and what may come of them.
 const CONJURE_HINTS: Dictionary[StringName, String] = {
@@ -602,7 +603,8 @@ func _on_step_clicked(meta: Variant) -> void:
 # --- the card ------------------------------------------------------------------------------------
 
 func _choose(key: String) -> void:
-	if chart == null or chart.entry(key) == null:
+	# While a run goes on the card stays (hiding 修炼's rows would stop a 连续打坐 under them).
+	if chart == null or chart.entry(key) == null or progress.running():
 		return
 	chosen = key
 	chart_view.choose(key)
@@ -664,7 +666,12 @@ func _fill_card() -> void:
 	var summary: String = described.summary if described != null else ""
 	card_summary.text = tr(summary) if not summary.is_empty() else ""
 	card_summary.visible = not summary.is_empty()
-	_guide = _guide_for(item, state, catalog)
+	# 指路 walks the spawns and the roads: only when the card shows another entry, or the player moved.
+	var location: WorldLocationState = _session.player_runtime().world_location()
+	var guide_key: String = "%s|%s|%s|%s" % [chosen, ",".join(item.teachers), location.map_id if location != null else "", location.zone_id if location != null else ""]
+	if guide_key != _guide_key:
+		_guide_key = guide_key
+		_guide = _guide_for(item, state, catalog)
 	guide_button.visible = not _guide.is_empty()
 	if not _guide.is_empty():
 		# TRANSLATORS: the 武学谱 card: 指路 to {who}, who teaches the chosen skill.
@@ -854,7 +861,7 @@ func _celebrate_rises() -> void:
 		_levels[item.key] = item.level
 		if first or before < 0 or item.level <= before or not is_visible_in_tree():
 			continue
-		chart_view.celebrate(item.key, item.level)
+		chart_view.celebrate(item.key, item.level, item.kind != MartialChart.Kind.CAP)
 
 
 func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[PlayerInventoryRowProjection]) -> void:

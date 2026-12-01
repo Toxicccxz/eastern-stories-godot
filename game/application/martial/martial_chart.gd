@@ -318,32 +318,50 @@ func _force_cap(root: Entry) -> Entry:
 	return item
 
 
-## Who the player could ask for each skill: skill id -> NPC definition ids, their master first.
-## Their family's people count unmet; anyone else once seen, and only one who takes them
-## (MapAtlas.takes_students: a rule for some skills only names those).
+## Who would teach the player each skill if asked (learn.c's admission, LearnService.admit): skill
+## id -> NPC definition ids, their master first; then their family's people with full privileges
+## (unmet too), and anyone met whose recognition rule accepts them for that skill. Anyone else would
+## refuse 请教 (拜师 is another matter), so is not named. Cached by what it reads: the page refreshes
+## ten times a second and this walks every NPC.
+static var _teacher_cache: Dictionary[StringName, Array] = {}
+static var _teacher_key: String = ""
+
+
 func _teachers() -> Dictionary[StringName, Array]:
+	var key: String = "%d|%d|%s|%s|%d|%d|%d" % [_catalog.get_instance_id(), _state.get_instance_id(), _state.family.family_id, _state.apprenticeship.master_teacher_id, _state.family.generation, _state.seen_npcs.keys().hash(), _state.marks.keys().hash()]
+	if key == _teacher_key:
+		return _teacher_cache
 	var out: Dictionary[StringName, Array] = {}
 	var master: StringName = _state.apprenticeship.master_teacher_id
 	var family: StringName = _state.family.family_id
-	var candidates: Array[NpcDefinition] = []
 	var master_definition: NpcDefinition = _catalog.npc(master) if not master.is_empty() else null
 	if master_definition != null:
-		candidates.append(master_definition)
+		for skill_id: StringName in NpcTeacher.teachable_skills(master_definition, _catalog):
+			_add_teacher(out, skill_id, master_definition.definition_id)
 	for npc: NpcDefinition in _catalog.npcs():
-		if npc == master_definition or npc.teaching() == null or not npc.teaching().can_teach():
+		var teaching: NpcTeaching = npc.teaching()
+		if npc == master_definition or teaching == null or not teaching.can_teach() or not teaching.teaches_for(_state):
 			continue
-		var ours: bool = not family.is_empty() and npc.teaching().family_id == family
-		if ours or _state.seen_npcs.has(String(npc.definition_id)):
-			candidates.append(npc)
-	for npc: NpcDefinition in candidates:
-		if npc != master_definition and not MapAtlas.takes_students(npc, _state):
+		var full_family: bool = not family.is_empty() and teaching.family_id == family and teaching.family_privileges == -1
+		if not full_family and not _state.seen_npcs.has(String(npc.definition_id)):
 			continue
-		for skill_id: StringName in NpcTeacher.taught_to(npc, _catalog, _state):
-			if not out.has(skill_id):
-				out[skill_id] = []
-			if not out[skill_id].has(npc.definition_id):
-				out[skill_id].append(npc.definition_id)
+		for skill_id: StringName in NpcTeacher.teachable_skills(npc, _catalog):
+			if full_family:
+				_add_teacher(out, skill_id, npc.definition_id)
+				continue
+			var rule: NpcTeaching.RecognizeRule = teaching.recognize(family, _state.marks, skill_id)
+			if rule != null and rule.accept:
+				_add_teacher(out, skill_id, npc.definition_id)
+	_teacher_key = key
+	_teacher_cache = out
 	return out
+
+
+static func _add_teacher(out: Dictionary[StringName, Array], skill_id: StringName, teacher: StringName) -> void:
+	if not out.has(skill_id):
+		out[skill_id] = []
+	if not out[skill_id].has(teacher):
+		out[skill_id].append(teacher)
 
 
 ## How far `teacher` takes `skill_id` at most (learn.c: never past the teacher's own level).
@@ -436,7 +454,13 @@ func _learn_basic_steps() -> Array[Step]:
 	for item: Entry in entries():
 		if item.kind != Kind.SPECIAL or item.status != Status.LEARNED or item.mapped_uses.is_empty():
 			continue
-		var basic: Entry = entry("skill:%s" % item.mapped_uses[0])
+		# Practice goes through whichever of its uses' basic skills is highest: it waits only when
+		# none is above the skill; then ask for that one.
+		var basic: Entry = null
+		for use_id: StringName in item.mapped_uses:
+			var candidate: Entry = entry("skill:%s" % use_id)
+			if candidate != null and (basic == null or candidate.level > basic.level):
+				basic = candidate
 		if basic == null or basic.level > item.level or basic.teachers.is_empty():
 			continue
 		var teacher: StringName = basic.teachers[0]
@@ -449,7 +473,8 @@ func _learn_basic_steps() -> Array[Step]:
 func _force_steps() -> Array[Step]:
 	var out: Array[Step] = []
 	var cap: Entry = entry("cap:%s" % FORCE_CAP)
-	if cap == null or cap.cap <= 0:
+	# exercise.c refuses with no 内功心法 enabled: then 打坐 is no step (激发 or 请教 one is).
+	if cap == null or cap.cap <= 0 or _state.skills.mapped_skill(SkillUseIds.FORCE).is_empty():
 		return out
 	if cap.maximum < cap.cap:
 		out.append(_step(STEP_EXERCISE, {"cap": cap.cap}, cap.key))

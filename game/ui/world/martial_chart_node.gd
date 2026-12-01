@@ -25,6 +25,8 @@ var flash: float = 0.0
 var clock: float = 0.0
 ## 经脉 / 梅枝: a 绝招 or 运功 folded beside its skill: a small bead, no label (the chosen skill's open).
 var folded: bool = false
+## The label the button was sized for (setup()).
+var shown_label: String = ""
 
 
 func _init() -> void:
@@ -45,6 +47,7 @@ func setup(p_entry: MartialChart.Entry, p_style: Style, p_flip: bool, width: flo
 	flip = p_flip
 	name = "Node_" + entry.key.replace(":", "_")
 	tooltip_text = ""
+	shown_label = label_text()
 	if style == Style.SCROLL:
 		size = Vector2(width, PLAQUE_SIZE.y)
 	elif folded:
@@ -72,6 +75,11 @@ func _font() -> Font:
 
 func _font_size() -> int:
 	return get_theme_font_size("font_size", "Label")
+
+
+## The label as drawn now (the level's digits, the language).
+func label_text() -> String:
+	return _label()
 
 
 func _label() -> String:

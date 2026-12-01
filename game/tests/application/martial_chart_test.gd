@@ -106,6 +106,11 @@ func _teachers() -> void:
 	state.skills.set_raw_level(&"sword", 10)
 	steps = MartialChart.of(state, _catalog()).next_steps(8)
 	_check(steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_LEARN_BASIC and s.key == "skill:sword"), "the basic skill a practice waits on, from the master: %s" % [_lines(steps)])
+	# Practice goes through the highest of its uses' basic skills: 基本招架 20 above 封山剑法 10 means
+	# no waiting on 基本剑法 10.
+	state.skills.set_raw_level(&"parry", 20)
+	steps = MartialChart.of(state, _catalog()).next_steps(8)
+	_check(not steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_LEARN_BASIC and s.values.special == "封山剑法") and steps.any(func(s: MartialChart.Step) -> bool: return s.line == MartialChart.STEP_PRACTICE and s.values.level == 20), "practice through 招架: no 'ask for 基本剑法' beside it: %s" % [_lines(steps)])
 	# Someone unmet outside the family is not on the chart.
 	var stranger := CharacterState.new()
 	stranger.skills.set_raw_level(&"sword", 5)
@@ -115,6 +120,10 @@ func _teachers() -> void:
 func _force_cap() -> void:
 	var state: CharacterState = _student()
 	state.recovery.inner_force.maximum = 10
+	var none: Array[MartialChart.Step] = MartialChart.of(state, _catalog()).next_steps(9)
+	_check(not none.any(func(s: MartialChart.Step) -> bool: return s.line in [MartialChart.STEP_EXERCISE, MartialChart.STEP_FORCE_BOTTLENECK]), "no 内功心法 enabled: exercise.c refuses, so 打坐 is no step: %s" % [_lines(none)])
+	state.skills.set_raw_level(&"fonxanforce", 5)
+	state.skills.map_skill(&"force", &"fonxanforce")
 	var chart := MartialChart.of(state, _catalog())
 	var cap: MartialChart.Entry = chart.entry("cap:%s" % MartialChart.FORCE_CAP)
 	_check(cap != null and cap.parent == "skill:force" and cap.cap == CultivationService.exercise_cap(state) and cap.maximum == 10, "内力上限 under 基本内功, with the bottleneck")

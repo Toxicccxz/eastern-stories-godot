@@ -637,7 +637,6 @@ func menu_hosted() -> bool:
 	return _pause_actions != null and _state.mode() == ApplicationShellState.Mode.PAUSED and _pause_actions.get_parent() != _pause_home
 
 
-## The game menu asks for 系统, which is the pause (GameMenu.open()).
 ## The 武学 page switched the 武学谱's look (MartialChartPreference): kept with the settings.
 func persist_martial_chart_style(style: int) -> bool:
 	if _settings_service == null or not MartialChartPreference.is_valid(style):
@@ -645,6 +644,7 @@ func persist_martial_chart_style(style: int) -> bool:
 	return _settings_service.apply_and_persist_martial_chart_style(style).outcome() == ApplicationSettingsServiceResult.Outcome.SUCCESS
 
 
+## The game menu asks for 系统, which is the pause (GameMenu.open()).
 func request_menu(tab: int) -> bool:
 	if tab != GameMenu.Tab.SYSTEM:
 		return false

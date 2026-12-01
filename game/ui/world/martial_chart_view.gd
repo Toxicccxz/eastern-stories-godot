@@ -94,7 +94,7 @@ func show_chart(p_chart: MartialChart, p_chosen: String) -> void:
 		keys.append(String(column.use_id))
 		for item: MartialChart.Entry in column.entries:
 			keys.append("%s/%d" % [item.key, item.status])
-	var structure: String = "%d|%s" % [style, "|".join(keys)]
+	var structure: String = "%d|%s|%s" % [style, TranslationServer.get_locale(), "|".join(keys)]
 	if structure != _structure:
 		_structure = structure
 		chosen_key = p_chosen
@@ -102,10 +102,15 @@ func show_chart(p_chart: MartialChart, p_chosen: String) -> void:
 		_rebuild()
 		replay_reveal()
 	else:
+		var relabelled: bool = false
 		for item: MartialChart.Entry in chart.entries():
 			if nodes.has(item.key):
 				nodes[item.key].entry = item
+				relabelled = relabelled or nodes[item.key].shown_label != nodes[item.key].label_text()
 				nodes[item.key].queue_redraw()
+		# A label grew (9 → 10): the picture is placed again so beads and hit areas follow.
+		if relabelled:
+			_place(_moving)
 	choose(p_chosen)
 
 
@@ -164,8 +169,9 @@ func _is_function(item: MartialChart.Entry) -> bool:
 
 # --- effects -------------------------------------------------------------------------------------
 
-## A level won on `key`: a burst, a ring and the new level rising (the 成长时刻 banner names it).
-func celebrate(key: String, level: int) -> void:
+## A level won on `key`: a burst, a ring and (`says_level`) the new level rising (the 成长时刻
+## banner names it); 内力上限 grows by points, not levels: no 级 over it.
+func celebrate(key: String, level: int, says_level: bool = true) -> void:
 	if not nodes.has(key):
 		return
 	var at: Vector2 = glyph_at(key)
@@ -178,6 +184,8 @@ func celebrate(key: String, level: int) -> void:
 		var speed: float = _rng.randf_range(70.0, 190.0)
 		_effects.append({"kind": "spark", "at": at, "v": Vector2.from_angle(angle) * speed + Vector2(0, -60), "t": 0.0, "life": _rng.randf_range(0.6, 1.1), "colour": colours[i % colours.size()], "size": _rng.randf_range(2.0, 4.0)})
 	_effects.append({"kind": "ring", "at": at, "t": 0.0, "life": 0.6})
+	if not says_level:
+		return
 	# TRANSLATORS: the 武学谱 over an entry that just rose a level: {level} the new level.
 	_effects.append({"kind": "text", "at": at + Vector2(0, -16), "t": 0.0, "life": 1.4, "text": tr("{level} 级").format({"level": level})})
 
@@ -318,7 +326,7 @@ func _place(slide: bool) -> void:
 ## Sets a button up for its place (folded or not) and where it goes so its glyph lands on `glyph`.
 func _put(key: String, glyph: Vector2, flip: bool, folded: bool = false, width: float = MartialChartNode.PLAQUE_SIZE.x) -> void:
 	var button: MartialChartNode = nodes[key]
-	if button.style != style or button.flip != flip or button.folded != folded or button.size.x <= 1.0 or (style == Style.SCROLL and button.size.x != width):
+	if button.style != style or button.flip != flip or button.folded != folded or button.size.x <= 1.0 or (style == Style.SCROLL and button.size.x != width) or button.shown_label != button.label_text():
 		button.folded = folded
 		button.setup(button.entry, style, flip, width)
 	_target[key] = glyph - button.glyph_center()
@@ -413,11 +421,15 @@ func _place_meridian() -> void:
 	for key: String in nodes:
 		widest = maxf(widest, _font().get_string_size(tr(nodes[key].entry.name) + " 000", HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x)
 	# The figure keeps its place as folds open: the height is the tallest a side ever gets.
+	# The figure keeps its place whichever fold opens: each side as tall as its folded rows plus the
+	# most functions any one skill on it has.
 	var tall: float = 340.0
 	for side: int in [-1, 1]:
-		tall = maxf(tall, height_of.call(side, true) + 40)
+		tall = maxf(tall, height_of.call(side, false) + _most_functions(side) * MERIDIAN_ROW + 40)
+	_anchors.clear()
+	var middle: float = tall / 2.0
 	var half: float = FIGURE_HALF + MERIDIAN_OUT + 2 * MERIDIAN_INDENT + MartialChartNode.GLYPH_RADIUS * 2 + MartialChartNode.LABEL_GAP + widest + 3 * BEAD_STEP + PAD
-	_figure_center = Vector2(half, maxf(tall / 2.0, 200.0))
+	_figure_center = Vector2(half, maxf(middle, 200.0))
 	for side: int in [-1, 1]:
 		var y: float = _figure_center.y - height_of.call(side, true) / 2.0 + MERIDIAN_GAP / 2
 		for column: MartialChart.Column in chart.columns:
@@ -436,6 +448,20 @@ func _place_meridian() -> void:
 			_fold_beads(column, side < 0)
 			y += row * MERIDIAN_ROW + MERIDIAN_GAP
 	custom_minimum_size = Vector2(half * 2, maxf(tall, _figure_center.y * 2) + 10)
+
+
+## The most functions one skill on `side` has (its fold open adds that many rows).
+func _most_functions(side: int) -> int:
+	var most: int = 0
+	for column: MartialChart.Column in chart.columns:
+		if _side.get(column.use_id, 1) != side:
+			continue
+		var count: Dictionary[String, int] = {}
+		for item: MartialChart.Entry in column.entries:
+			if _is_function(item):
+				count[item.parent] = count.get(item.parent, 0) + 1
+				most = maxi(most, count[item.parent])
+	return most
 
 
 ## Folded functions sit as beads in a line past their skill's label.
