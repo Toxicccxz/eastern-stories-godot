@@ -24844,7 +24844,7 @@ msgid "一个身著白衣的朝廷武官，腰悬长剑。他把客栈的桌子�
 msgstr "Un oficial de la corte vestido de blanco, con una espada larga al cinto. Va volcando las mesas de la posada una por una, aplastando cuencos rotos con las botas, con una orden de captura en el puño. El rostro dibujado en ella se parece al tuyo.\n"
 
 msgid "就是你！海捕文书上画的人——逆灵宫的同党，拿下！"
-msgstr "¡Eres tú! El de la orden de captura: un cómplice del Palacio Negro. ¡Atrápenlo!"
+msgstr "¡Eres tú! El de la orden de captura: un cómplice del Palacio Negro. {jugador:¡Atrápenlo!|¡Atrápenla!}"
 
 msgid "白衣武官喝道：兵部的文书在此，你还敢动手？\n"
 msgstr "El oficial de blanco grita: \"Aquí está la orden del Ministerio de Guerra, ¿y todavía te atreves a resistirte?\"\n"
