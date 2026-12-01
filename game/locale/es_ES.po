@@ -176,7 +176,7 @@ msgid "桃枝仙"
 msgstr "Inmortal Rama de Melocotonero"
 
 msgid "桃谷仙"
-msgstr "Inmortal Valle de Melocotonero"
+msgstr "Inmortal Valle de Melocotoneros"
 
 msgid "桃实仙"
 msgstr "Inmortal Fruto de Melocotón"

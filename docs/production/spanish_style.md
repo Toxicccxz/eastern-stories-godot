@@ -220,7 +220,7 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
 * **the perfect tense** for what has just happened, in speech and in the moment's notices, with no
   time word: Has ganado el combate, ¡Lo has logrado!, Has hecho bien, ¿La has perdido?, ¡Han vuelto!
   Narration, the journal, quest records, memories and anything dated keep the preterite.
-* **words**: 桃 tree and wood melocotonero, the fruit melocotón; afuera / adentro → fuera / dentro
+* **words**: 桃 tree and wood melocotonero, the fruit melocotón, a valley of them melocotoneros; afuera / adentro → fuera / dentro
   (idioms keep theirs: puertas adentro, más adentro); plata meaning money → dinero (plata meaning
   silver stays); parado meaning standing → de pie (stunned, stopped, parried stay); banca → banco,
   frijol → judía, pasto verde → hierba verde, chiquita → pequeña. agarrar, mamá / papá, señorita,
