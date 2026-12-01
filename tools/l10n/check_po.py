@@ -182,7 +182,7 @@ def problems_in(po: Path, pot: Path = POT) -> list[str]:
             problems.extend(_russian_problems(where, msgid, msgstr))
             continue
         if spanish:
-            problems.extend(_romance_problems(where, msgid, msgstr, SPAIN if po.stem == "es_ES" else SPANISH))
+            problems.extend(_romance_problems(where, msgid, msgstr, SPAIN if po.stem.startswith("es_ES") else SPANISH))
             continue
         if portuguese:
             problems.extend(_romance_problems(where, msgid, msgstr, PORTUGUESE))

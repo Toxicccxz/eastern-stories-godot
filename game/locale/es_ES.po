@@ -6719,7 +6719,7 @@ msgid "背包"
 msgstr "Mochila"
 
 msgid "没有找到存档。"
-msgstr "No se encontró ninguna partida guardada."
+msgstr "No se ha encontrado ninguna partida guardada."
 
 msgid "有一份存档可以继续。"
 msgstr "Hay una partida guardada que puedes continuar."
@@ -6752,7 +6752,7 @@ msgid "存档无法恢复。"
 msgstr "No se pudo recuperar la partida guardada."
 
 msgid "这份存档之后地图改过，存档时你站的地方现在站不了人，读不进来。"
-msgstr "El mapa cambió después de guardar esta partida: el lugar donde estabas ya no se puede pisar, así que no se puede cargar."
+msgstr "El mapa ha cambiado después de guardar esta partida: el lugar donde estabas ya no se puede pisar, así que no se puede cargar."
 
 msgid "手动存档不受影响；新角色第一次自动存档时会覆盖现在的自动存档。"
 msgstr "Las partidas manuales no se ven afectadas. El primer autoguardado del personaje nuevo sobrescribirá el autoguardado actual."
@@ -7292,7 +7292,7 @@ msgid "你被奖励了：\n{exp}点实战经验\n{pot}点潜能\n{score}点综�
 msgstr "Recibiste una recompensa:\n{exp} {#:punto|puntos} de Experiencia de combate\n{pot} {#:punto|puntos} de Potencial\n{score} {#:punto|puntos} de Reputación"
 
 msgid "你亲手杀了自己的师父，被逐出了{family}！"
-msgstr "¡Mataste a tu propio Shifu con tus manos y te expulsaron de {family}{:el}!"
+msgstr "¡Has matado a tu propio Shifu con tus manos y te han expulsado de {family}{:el}!"
 
 msgid "弑师等同背叛师门：综合评价清零，背叛师门的次数变成 {count} 次。"
 msgstr "Matar a tu Shifu equivale a traicionar a tu escuela: tu Reputación vuelve a cero y tus traiciones ya suman {count}."
@@ -7679,16 +7679,16 @@ msgid "你第一次在切磋中胜过了{name}"
 msgstr "Has ganado por primera vez un combate de práctica contra {name}{:el}"
 
 msgid "你第一次击败了{name}"
-msgstr "Derrotaste por primera vez a {name}{:el}"
+msgstr "Has derrotado por primera vez a {name}{:el}"
 
 msgid "你了结了「{name}」这段经历"
-msgstr "Diste por terminado \"{name}\""
+msgstr "Has dado por terminado \"{name}\""
 
 msgid "你读通了{name}"
 msgstr "Leíste de principio a fin {name}{:el}"
 
 msgid "你完成了官府悬赏「{name}」"
-msgstr "Completaste la recompensa oficial \"{name}\""
+msgstr "Has completado la recompensa oficial \"{name}\""
 
 msgid "你的内力练到了 {name}"
 msgstr "Tu Fuerza interior ha llegado a {name}"
@@ -8729,10 +8729,10 @@ msgid "这一手你在忙"
 msgstr "Turno ocupado"
 
 msgid "这一手你停了"
-msgstr "Dejaste pasar este turno"
+msgstr "Has dejado pasar este turno"
 
 msgid "你出了{action}"
-msgstr "Usaste {action}"
+msgstr "Has usado {action}"
 
 msgid "你出{mine}"
 msgstr "Tú: {mine}"
@@ -8966,7 +8966,7 @@ msgid "请求无效"
 msgstr "Solicitud no válida"
 
 msgid "战斗已经结束"
-msgstr "El combate ya terminó"
+msgstr "El combate ya ha terminado"
 
 msgid "游戏暂停中"
 msgstr "El juego está en pausa"
@@ -8999,7 +8999,7 @@ msgid "重复的请求"
 msgstr "Solicitud repetida"
 
 msgid "要取消的操作已经变了"
-msgstr "La acción que querías cancelar cambió"
+msgstr "La acción que querías cancelar ha cambiado"
 
 msgid "操作次数已用尽"
 msgstr "No quedan usos"
@@ -9011,7 +9011,7 @@ msgid "没有进行中的战斗"
 msgstr "No hay ningún combate en curso"
 
 msgid "战斗已经变了"
-msgstr "El combate cambió"
+msgstr "El combate ha cambiado"
 
 msgid "战斗状态不符"
 msgstr "El estado de combate no coincide"
@@ -9029,10 +9029,10 @@ msgid "你借遁术脱离了战斗。"
 msgstr "Sales del combate gracias al conjuro de fuga."
 
 msgid "战斗结束。"
-msgstr "El combate terminó."
+msgstr "El combate ha terminado."
 
 msgid "双方都停了手，战斗结束。"
-msgstr "Ambos bandos se detienen. El combate terminó."
+msgstr "Ambos bandos se detienen. El combate ha terminado."
 
 msgid "你赢了这场战斗。"
 msgstr "Has ganado el combate."
@@ -9047,13 +9047,13 @@ msgid "你输了这场战斗，昏了过去。"
 msgstr "Has perdido el combate y te has desmayado."
 
 msgid "切磋结束。"
-msgstr "Terminó el combate amistoso."
+msgstr "Ha terminado el combate amistoso."
 
 msgid "三回合拆完了。"
-msgstr "Las tres rondas terminaron."
+msgstr "Las tres rondas han terminado."
 
 msgid "你逃离了战斗。走远一些才能摆脱危险。"
-msgstr "Huiste del combate. Aléjate más para librarte del peligro."
+msgstr "Has huido del combate. Aléjate más para librarte del peligro."
 
 msgid "战斗出错，已中止。"
 msgstr "Error en el combate: se detuvo."
@@ -9095,7 +9095,7 @@ msgid "%s生效了。"
 msgstr "Surte efecto: %s."
 
 msgid "%s失败了。"
-msgstr "Falló: %s."
+msgstr "Ha fallado: %s."
 
 msgid "%s无法执行。"
 msgstr "No se pudo ejecutar: %s."
@@ -9326,7 +9326,7 @@ msgid "下令：%s"
 msgstr "Orden: %s"
 
 msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
-msgstr "El rival cayó. Antes, elige \"Rematar\" o \"Perdonar\" en el estandarte de la derecha."
+msgstr "El rival ha caído. Antes, elige \"Rematar\" o \"Perdonar\" en el estandarte de la derecha."
 
 msgid "取消：%s"
 msgstr "Cancelar: %s"
@@ -9629,34 +9629,34 @@ msgid "无法切换到这种语言。"
 msgstr "No se puede cambiar a este idioma."
 
 msgid "界面缩放已生效，但未能保存。"
-msgstr "La escala de la interfaz se aplicó, pero no se pudo guardar."
+msgstr "La escala de la interfaz se ha aplicado, pero no se ha podido guardar."
 
 msgid "战斗设置已生效，但未能保存。"
-msgstr "Los ajustes de combate se aplicaron, pero no se pudieron guardar."
+msgstr "Los ajustes de combate se han aplicado, pero no se han podido guardar."
 
 msgid "目标提示已生效，但未能保存。"
-msgstr "Los marcadores de misión se aplicaron, pero no se pudo guardar el ajuste."
+msgstr "Los marcadores de misión se han aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "切出窗口时暂停已生效，但未能保存。"
-msgstr "La pausa al cambiar de ventana se aplicó, pero no se pudo guardar el ajuste."
+msgstr "La pausa al cambiar de ventana se ha aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "自动存档提示已生效，但未能保存。"
-msgstr "El aviso de autoguardado se aplicó, pero no se pudo guardar el ajuste."
+msgstr "El aviso de autoguardado se ha aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "画质已生效，但未能保存。"
-msgstr "La calidad gráfica se aplicó, pero no se pudo guardar el ajuste."
+msgstr "La calidad gráfica se ha aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "昼夜设置已生效，但未能保存。"
-msgstr "El ajuste de día y noche se aplicó, pero no se pudo guardar."
+msgstr "El ajuste de día y noche se ha aplicado, pero no se ha podido guardar."
 
 msgid "战斗开场已生效，但未能保存。"
-msgstr "El inicio del combate se aplicó, pero no se pudo guardar el ajuste."
+msgstr "El inicio del combate se ha aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "音量已生效，但未能保存。"
-msgstr "El volumen se aplicó, pero no se pudo guardar."
+msgstr "El volumen se ha aplicado, pero no se ha podido guardar."
 
 msgid "窗口模式已在本次运行中生效，但这项设置未能保存。"
-msgstr "El modo de ventana se aplicó en esta sesión, pero no se pudo guardar el ajuste."
+msgstr "El modo de ventana se ha aplicado en esta sesión, pero no se ha podido guardar el ajuste."
 
 msgid "无法切换窗口模式。"
 msgstr "No se puede cambiar el modo de ventana."
@@ -9881,13 +9881,13 @@ msgid "%s的尸体"
 msgstr "cadáver de %s{:el}"
 
 msgid "自动存档失败"
-msgstr "El autoguardado falló"
+msgstr "El autoguardado ha fallado"
 
 msgid "已自动存档"
 msgstr "Autoguardado"
 
 msgid "已存下「决战前」存档"
-msgstr "Se guardó \"Antes del combate final\""
+msgstr "Se ha guardado \"Antes del combate final\""
 
 msgid "「决战前」存档没能存下"
 msgstr "No se pudo guardar \"Antes del combate final\""
@@ -9905,13 +9905,13 @@ msgid "{option}（{why}）"
 msgstr "{option} ({why})"
 
 msgid "你选了：{option}"
-msgstr "Elegiste: {option}"
+msgstr "Has elegido: {option}"
 
 msgid "{npc}将{door}关上。"
 msgstr "{npc}{:el} cierra {door}{:el}."
 
 msgid "你的%s用完了！"
-msgstr "¡Se te acabaron %s{:los}!"
+msgstr "¡Se te han acabado %s{:los}!"
 
 msgid "{who}只觉得手中{weapon}一震，险些脱手！"
 msgstr "{who}{:el} {~:sientes|siente|siente} una sacudida en la mano y {weapon}{:el} casi se escapa."
@@ -9956,7 +9956,7 @@ msgid "这笔钱凑不整：对方找不开，你也没有合适的零钱。先�
 msgstr "El dinero no cuadra: el otro no tiene cambio y tú no llevas monedas sueltas que sirvan. Ve primero al banco a cambiar plata menuda o monedas de cobre."
 
 msgid "交易未完成，状态异常；已发生的扣款不会退回。"
-msgstr "El trato no se completó por un estado anómalo; el dinero ya descontado no se devuelve."
+msgstr "El trato no se ha completado por un estado anómalo; el dinero ya descontado no se devuelve."
 
 msgid "你拿起一根%s呜嘟嘟地吹了起来。"
 msgstr "Tomas %s{:un} y soplas: ¡tuu, tuu, tuu!"
@@ -10052,7 +10052,7 @@ msgid "你忽然觉得身上一轻，{item}不见了！"
 msgstr "¡De pronto sientes el cuerpo más ligero: tu {item}{:0} ya no está!"
 
 msgid "你昏迷不醒的时候，身上的{item}被人拿走了！"
-msgstr "¡Mientras estabas inconsciente, alguien se llevó tu {item}{:0}!"
+msgstr "¡Mientras estabas inconsciente, alguien se ha llevado tu {item}{:0}!"
 
 msgid "你一回头，正好发现{npc}的手正抓著你身上的{item}！"
 msgstr "¡Al volverte, descubres justo la mano de {npc}{:el} sobre tu {item}{:0}!"
@@ -10097,7 +10097,7 @@ msgid "来，拆三回合，点到为止。"
 msgstr "Vamos, tres rondas, sin llegar a herir."
 
 msgid "{npc}已经倒了。{npc}还有用，留{npc}一条命。"
-msgstr "{npc}{:el} ya cayó. {npc}{:el} aún es útil, así que le dejas la vida."
+msgstr "{npc}{:el} ya ha caído. {npc}{:el} aún es útil, así que le dejas la vida."
 
 msgid "这里禁止战斗。"
 msgstr "Aquí está prohibido combatir."
@@ -10175,7 +10175,7 @@ msgid "得手了！"
 msgstr "¡Lo has logrado!"
 
 msgid "你成功地偷到{item}！"
-msgstr "¡Robaste {item}{:el} con éxito!"
+msgstr "¡Has robado {item}{:el} con éxito!"
 
 msgid "{npc}不经意地一转头，你急忙将手缩了回去！"
 msgstr "{npc}{:el} gira la cabeza sin querer y tú retiras la mano a toda prisa."
@@ -10184,7 +10184,7 @@ msgid "还好，没有被发现。"
 msgstr "Menos mal: nadie te vio."
 
 msgid "糟糕！你失手了！"
-msgstr "¡Maldición! ¡Fallaste!"
+msgstr "¡Maldición! ¡Has fallado!"
 
 msgid "{npc}一回头，正好发现你的手正抓著{pronoun}身上的{item}！"
 msgstr "¡{npc}{:el} se vuelve justo cuando tu mano está sobre {item}{:el} de {pronoun}!"
@@ -10337,7 +10337,7 @@ msgid "卖断 {item}\n报价{price}文。物品将永久移除。"
 msgstr "Venta definitiva de {item}{:el}\nOferta: {price} wen. El objeto se retirará para siempre."
 
 msgid "位置或物品状态已变化，未执行卖断；请重新选择。"
-msgstr "Tu posición o el objeto cambió; no se vendió nada. Elige de nuevo."
+msgstr "Tu posición o el objeto ha cambiado; no se ha vendido nada. Elige de nuevo."
 
 msgid "任务"
 msgstr "Misiones"
@@ -10403,7 +10403,7 @@ msgid "你的尸体和留在上面的东西还在：{place}"
 msgstr "Tu cadáver y lo que dejaste en él siguen en: {place}"
 
 msgid "{name}倒在{place}，没能跟上你。"
-msgstr "{name}{:el} cayó en {place}{:el} y no pudo seguirte."
+msgstr "{name}{:el} ha caído en {place}{:el} y no ha podido seguirte."
 
 msgid "{name}还在{place}等你。"
 msgstr "{name}{:el} te espera en {place}{:el}."
@@ -10424,7 +10424,7 @@ msgid "{name}找了过来，又跟在你身边。"
 msgstr "{name}{:el} te alcanza y vuelve a acompañarte."
 
 msgid "{name}没有跟上来，还在{place}。"
-msgstr "{name}{:el} no te siguió y sigue en {place}{:el}."
+msgstr "{name}{:el} no te ha seguido y sigue en {place}{:el}."
 
 msgid "到了，指路收起。"
 msgstr "Has llegado: la guía se oculta."
@@ -10457,10 +10457,10 @@ msgid "黄金 · 两"
 msgstr "Oro · taels"
 
 msgid "兑换成功：扣除 {paid}，取得 {received}。"
-msgstr "Cambio hecho: pagaste {paid} y recibiste {received}."
+msgstr "Cambio hecho: has pagado {paid} y has recibido {received}."
 
 msgid "换成这么多你拿不动：身上太重，这笔没有换。少换一些，或先放下些东西。"
-msgstr "No podrías cargar tanto: vas demasiado pesado y no se cambió nada. Cambia menos, o suelta algo antes."
+msgstr "No podrías cargar tanto: vas demasiado pesado y no se ha cambiado nada. Cambia menos, o suelta algo antes."
 
 msgid "你没有直接携带这种货币。"
 msgstr "No llevas encima esa moneda."
@@ -10475,13 +10475,13 @@ msgid "请输入有效的正整数。"
 msgstr "Escribe un entero positivo válido."
 
 msgid "兑换状态异常，请停止操作。"
-msgstr "Algo falló en el cambio. Detén la operación."
+msgstr "Algo ha fallado en el cambio. Detén la operación."
 
 msgid "确定"
 msgstr "Aceptar"
 
 msgid "切到别的窗口时，游戏暂停了。"
-msgstr "El juego se pausó al cambiar a otra ventana."
+msgstr "El juego se ha pausado al cambiar a otra ventana."
 
 msgid "不想这样暂停，可以在「设置」里关掉「切出窗口时暂停」。"
 msgstr "Si no quieres que se pause así, desactiva \"Pausar si la ventana pierde el foco\" en Ajustes."
@@ -10904,7 +10904,7 @@ msgid "掌柜把它推了回来：这是要紧的东西，您还用得着，小�
 msgstr "El tendero lo empuja de vuelta: \"Esto es importante, aún lo necesita usted; en este local no lo compramos.\""
 
 msgid "物品已变化或现在不可交易，请重新选择。"
-msgstr "El objeto cambió o ahora no se puede comerciar. Elige de nuevo."
+msgstr "El objeto ha cambiado o ahora no se puede comerciar. Elige de nuevo."
 
 msgid "伪墓"
 msgstr "La tumba falsa"
@@ -15107,7 +15107,7 @@ msgid "结果一击命中，$n的$l登时肿了一块老高！"
 msgstr "¡Golpe certero! {n:Se te hincha|A $n{:el} se le hincha} al instante {n:tu|su} $l{:0}."
 
 msgid "结果一击命中，$n闷哼了一声显然吃了不小的亏！"
-msgstr "¡Golpe certero! $n{:el} {n:ahogas|ahoga} un gemido; está claro que {n:te|le} dolió."
+msgstr "¡Golpe certero! $n{:el} {n:ahogas|ahoga} un gemido; está claro que {n:te|le} ha dolido."
 
 msgid "结果「砰」地一声，$n退了两步！"
 msgstr "¡Pum! ¡$n{:el} {n:retrocedes|retrocede} dos pasos!"
@@ -16484,7 +16484,7 @@ msgid "对白自动继续"
 msgstr "Avance automático del diálogo"
 
 msgid "对白自动继续已生效，但未能保存。"
-msgstr "El avance automático del diálogo se aplicó, pero no se pudo guardar el ajuste."
+msgstr "El avance automático del diálogo se ha aplicado, pero no se ha podido guardar el ajuste."
 
 msgid "剧情演出和大段讲述里，一句话读完的时间到了就自己到下一句；关掉后每一句都等你按键。打听、问话和选择始终等你"
 msgstr "En las escenas de la historia y en los relatos largos, cada frase pasa sola a la siguiente en cuanto pasa el tiempo de leerla; si lo desactivas, cada frase espera a que pulses una tecla. Preguntar, interrogar y elegir siempre te esperan"
@@ -16513,7 +16513,7 @@ msgid "老松寨"
 msgstr "Fuerte de los Pinos Viejos"
 
 msgid "【长大】你{age}岁了：气的上限多了 {kee} 点，精的上限多了 {gin} 点。"
-msgstr "[Crecimiento] Ya tienes {age} años: tu Qi máximo subió en {kee} y tu Esencia máxima, en {gin}."
+msgstr "[Crecimiento] Ya tienes {age} años: tu Qi máximo ha subido en {kee} y tu Esencia máxima, en {gin}."
 
 msgid "黑焰鞭影"
 msgstr "Látigo de llama negra"
@@ -20710,16 +20710,16 @@ msgid "卖断完成，物品已移除；实际收到%d文。部分钱款因负�
 msgstr "Venta cerrada; el objeto se retiró. Recibiste %d wen. Parte del dinero no pudo entregarse porque llevas demasiada carga y se destruyó: no se repondrá ni se reembolsará."
 
 msgid "卖断完成，物品已移除；实际收到%d文。"
-msgstr "Venta cerrada; el objeto se retiró. Recibiste %d wen."
+msgstr "Venta cerrada; el objeto se ha retirado. Has recibido %d wen."
 
 msgid "这笔钱你拿不动：身上太重，没有卖。先放下些东西再来。"
-msgstr "No puedes cargar ese dinero: llevas demasiado peso y no vendiste nada. Deja algo y vuelve."
+msgstr "No puedes cargar ese dinero: llevas demasiado peso y no has vendido nada. Deja algo y vuelve."
 
 msgid "交易技术异常（阶段{stage}），请停止操作。已交付{delivered}文；物品与钱款以当前实际状态为准，未回滚，请勿重复尝试。"
 msgstr "Falla técnica en la operación (fase {stage}). Detente. Se entregaron {delivered} wen; el objeto y el dinero quedan como están ahora, sin revertir. No lo intentes de nuevo."
 
 msgid "卖断未执行，物品状态已变化；请重新选择。"
-msgstr "La venta no se realizó: el estado del objeto cambió. Elige de nuevo."
+msgstr "La venta no se ha realizado: el estado del objeto ha cambiado. Elige de nuevo."
 
 msgid "全部"
 msgstr "Todo"
@@ -20980,7 +20980,7 @@ msgid "最大{resource}可练到 {cap}"
 msgstr "{resource}: el máximo puede llegar a {cap}"
 
 msgid "最大{resource}已到瓶颈（{cap}），先提高{basic}"
-msgstr "{resource}: el máximo llegó a su tope ({cap}); sube antes {basic}"
+msgstr "{resource}: el máximo ha llegado a su tope ({cap}); sube antes {basic}"
 
 msgid "练习可练到 {level} 级（{basic}的等级）"
 msgstr "La práctica llega hasta el nivel {level} (el de {basic})"
@@ -21238,13 +21238,13 @@ msgid "已启用的特殊武功全部取消启用"
 msgstr "Todas las artes especiales que tenías activadas quedan desactivadas"
 
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
-msgstr "Tu arma y lo que llevas puesto siguen contigo; en el cadáver no quedó nada."
+msgstr "Tu arma y lo que llevas puesto siguen contigo; en el cadáver no ha quedado nada."
 
 msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "Tu arma y lo que llevas puesto siguen contigo; el dinero y lo de la mochila quedaron en el cadáver: %s"
+msgstr "Tu arma y lo que llevas puesto siguen contigo; el dinero y lo de la mochila se han quedado en el cadáver: %s"
 
 msgid "你的尸体和随身物品留在：%s"
-msgstr "Tu cadáver y tus pertenencias quedaron en: %s"
+msgstr "Tu cadáver y tus pertenencias se han quedado en: %s"
 
 msgid "尸体旁还守着见人就打的对手，回去取东西要先过他这一关。"
 msgstr "Junto al cadáver sigue un rival que ataca a quien ve; para recuperar tus cosas tendrás que pasar primero por él."
@@ -21253,7 +21253,7 @@ msgid "尸体不会腐烂，等你回去取。"
 msgstr "El cadáver no se pudre; te espera hasta que vuelvas."
 
 msgid "你的尸体已经化成骨灰，随身物品散落在：%s"
-msgstr "Tu cadáver se convirtió en cenizas y tus pertenencias quedaron esparcidas en: %s"
+msgstr "Tu cadáver se ha convertido en cenizas y tus pertenencias han quedado esparcidas en: %s"
 
 msgid "你的尸体已经不在了。"
 msgstr "Tu cadáver ya no está."
@@ -21556,7 +21556,7 @@ msgid "忙碌：约 {n} 秒后空下来"
 msgstr "Ocupado: libre en unos {n} s"
 
 msgid "朱鸿雪的任务：时间已过"
-msgstr "Encargo de Zhu Hongxue: se acabó el tiempo"
+msgstr "Encargo de Zhu Hongxue: se ha acabado el tiempo"
 
 msgid "朱鸿雪的任务：还有{time}"
 msgstr "Encargo de Zhu Hongxue: quedan {time}"
@@ -21577,13 +21577,13 @@ msgid "共 {rounds} 回合"
 msgstr "Rondas: {rounds}"
 
 msgid "你先打中了对方，这一场是你赢了。"
-msgstr "Acertaste primero. Este combate es tuyo."
+msgstr "Has acertado primero. Este combate es tuyo."
 
 msgid "对方先打中了你。切磋点到为止，随时可以再来。"
-msgstr "El otro acertó primero. El combate amistoso se queda en un toque; puedes repetirlo cuando quieras."
+msgstr "El otro ha acertado primero. El combate amistoso se queda en un toque; puedes repetirlo cuando quieras."
 
 msgid "谁也没打中谁，双方停了手。"
-msgstr "Nadie acertó un golpe y ambos se detuvieron."
+msgstr "Nadie ha acertado un golpe y ambos se han detenido."
 
 msgid "实战经验 +{n}"
 msgstr "Experiencia de combate +{n}"
@@ -21598,7 +21598,7 @@ msgid "{skill} 有所长进"
 msgstr "{skill} mejora un poco"
 
 msgid "这一场没有长进。"
-msgstr "Este combate no te dejó nada."
+msgstr "Este combate no te ha dejado nada."
 
 msgid "江湖上还没有哪一家记得你。"
 msgstr "Ninguna casa del jianghu te recuerda aún."
@@ -21616,10 +21616,10 @@ msgid "这笔钱凑不整：店家找不开，你也没有合适的零钱，没�
 msgstr "El pago no sale justo: la tienda no tiene cambio y tú no llevas monedas adecuadas, así que no pagaste. Ve primero a un banco por plata menuda o cobre."
 
 msgid "你身上太重，拿不动%s了，没有付钱。先放下些东西再来买。"
-msgstr "Llevas demasiada carga para llevar %s; no pagaste. Suelta algo y vuelve a comprar."
+msgstr "Llevas demasiada carga para llevar %s; no has pagado. Suelta algo y vuelve a comprar."
 
 msgid "已付款，但未收到%s。"
-msgstr "Pagaste, pero no recibiste %s."
+msgstr "Has pagado, pero no has recibido %s."
 
 msgid "负重过高。"
 msgstr "Carga excesiva."
@@ -24844,7 +24844,7 @@ msgid "一个身著白衣的朝廷武官，腰悬长剑。他把客栈的桌子�
 msgstr "Un oficial de la corte vestido de blanco, con una espada larga al cinto. Va volcando las mesas de la posada una por una, aplastando cuencos rotos con las botas, con una orden de captura en el puño. El rostro dibujado en ella se parece al tuyo.\n"
 
 msgid "就是你！海捕文书上画的人——逆灵宫的同党，拿下！"
-msgstr "¡Eres tú! El de la orden de captura: un cómplice del Palacio Negro. ¡Atrapadlo!"
+msgstr "¡Eres tú! El de la orden de captura: un cómplice del Palacio Negro. {jugador:¡Atrapadlo!|¡Atrapadla!}"
 
 msgid "白衣武官喝道：兵部的文书在此，你还敢动手？\n"
 msgstr "El oficial de blanco grita: \"Aquí está la orden del Ministerio de Guerra, ¿y todavía te atreves a resistirte?\"\n"
@@ -31366,7 +31366,7 @@ msgid "妇人朝着北边的山上喊：阿牛——！小翠——！\n"
 msgstr "La mujer grita hacia la montaña del norte: \"¡Aniu! ¡Xiaocui!\"\n"
 
 msgid "妇人说道：明知山洞那边闹鬼……这两个小鬼，回来看我不打断你们的腿！\n"
-msgstr "La mujer dice: \"Sabéis muy bien que esa cueva está embrujada... ¡estos dos diablillos! ¡Cuando volváis os voy a romper las piernas!\"\n"
+msgstr "La mujer dice: \"Sabéis muy bien que esa cueva está embrujada... ¡estos dos diablillos, cuando volváis os voy a romper las piernas!\"\n"
 
 msgid "妇人抹了一把眼睛，又朝山上张望。\n"
 msgstr "La mujer se seca los ojos y vuelve a mirar hacia la montaña.\n"

@@ -20,6 +20,7 @@
 - 繁體中文（预览）：一份台湾正体（教育部字形、台湾标点、台湾的界面用语），设置里能选，台港澳系统也先不自动给；剧情和对话只转字形不换词；繁中用缝合像素 zh_tw 版字形。「繁體中文 (preview)」
 - Русский（预览）：设置里能选，俄语系统也不自动给；旧而不古的文学俄语，旁白称玩家小写 вы，对话按关系用 ты／вы；人名帕拉迪转写，城镇山河寺观音译、描述性地名和房间名意译；名字随句子变格、动词随名字的性和数变，由译文里的记号（{:вин}、{~:…}、{#:…}、{игрок:…}）和名字六格表 ru_nouns.json 在填完后选（RussianText）；像素字自带西里尔字母。「Русский (preview)」
 - Español（预览，es_419）：设置里能选，西语系统也不自动给；一份中性拉美西语兼顾拉美和西班牙（ustedes、不用 vosotros 和 voseo、两边意思不同的词禁用），旧而不古；旁白称玩家 tú 并省掉主语，对话按关系用 tú／usted；人名拼音、地名照英文版意译画面；名字随句子带冠词（a el→al、de el→del）、形容词随名字的性和数、随玩家性别，由译文里的记号（{:el}、{:un}、{~:…}、{#:…}、{jugador:…}）和名字表 es_nouns.json 在填完后选（SpanishText）；像素字自带 á é ñ ¿ ¡。「Español (preview)」
+- Español (España)（预览，es_ES）：设置里能选，西班牙的西语系统也不自动给；由拉美版改编不重译：只改西班牙读者会觉得是拉美话的地方——对一群人、每人单独会称 tú 的说 vosotros（ustedes 留给敬称的一群人），刚发生的事说现在完成时（Has ganado el combate），桃 melocotonero、afuera/adentro fuera/dentro 等少数词；专名、术语、tú/usted、冠词记号全部同拉美版；西语系统两份都出预览后，西班牙的给 es_ES、其他地区给 es_419。「Español (España) (preview)」
 - Português（预览，pt_BR）：设置里能选，葡语系统也不自动给；巴西葡语（葡萄牙读得懂，但不用葡萄牙独有的词和 vós），旧而不古；旁白和系统称玩家 você（保留主语，宾语用 te，介词后 você），对话按关系 você／o senhor／a senhora，不用 tu；人名拼音、地名照英文版意译画面；名字随句子带冠词并和介词缩合（de o→do、em a→na、a a→à、por o→pelo），形容词随名字的性数、随玩家性别，由译文里的记号（{:o}、{:um}、{~:…}、{#:…}、{jogador:…}）和名字表 pt_BR_nouns.json 在填完后选（PortugueseText，和西语共用 RomanceText）；像素字自带 ã õ ç â ê ô à。「Português (preview)」
 - 日本語（预览）：设置里能选，日语系统也不自动给；中国江湖的日语（不译成日本时代剧），旁白常体、对话按身份给一人称／二人称／语尾，玩家只在旁白里是あなた；专名用汉字的日本新字体（龍、螢留旧字），日常物品译成日语词；标题下一行「東方物語」；缝合像素 ja 版字形。「日本語 (preview)」
 - 한국어（预览）：设置里能选，韩语系统也不自动给；武侠韩语，专名按汉字韩音、撞日常词的改名，玩家在模板里是 당신；助词随填进去的名字由 KoreanParticles 选，韩文按词换行（KoreanText）；缝合像素 ko 版字形。「한국어 (preview)」
@@ -341,6 +342,16 @@
 - 岚城（原生）：寻风地带一张图——幻影道、风口、石林雾野、卜风坛、兵部旧营、三处石坳（A）；镜子里的上道在第九章做完后通幻影道；白石街（白石门、两折长街、铃匠铺、萧家旧院、街尾）与风铃阁（十铃架、静室）两张图，伏地进城、白石门出城回到风停的那处石坳（B）；风铃阁西墙的梯子上云台（台心旋风里转着旋芒、云边「乘风」回天驼关镜子前）（C）。「第十章 A」「第十章 B」「第十章 C」
 - 黑松山：进山的路修好；小娟只救一次。「黑松山 A」「黑松山 B」
 - 鬼门关：阴间要自己走回来；路的尽头补了原文缺的句子。「鬼门关 A」
+
+## Español (España) (preview) (2026-11-30：Steam 把「Spanish - Spain」和「Spanish - Latin America」分成两个语言，owner 从销量和成本定做西班牙版，要省额度：在拉美版上改编、不重译；改编清单与 Muse 新开侧聊定)
+
+拉美版 `es_419.po` 本来就写成两边都读得懂的中性西语，西班牙版 `game/locale/es_ES.po` 只改西班牙读者会读成拉美话的地方，**不改原文和规则**，其余（专名、术语、招式、tú／usted 关系表、语气分级、冠词记号）全部照拉美版。
+- **vosotros：** 对一群人、而对其中每一个人单独会称 tú 的（头目对手下 ¡Atrapadlo!、母亲骂孩子 ¡Os dije que no fuerais!、长辈对晚辈、敌人、岚城的人对「你们外头的人」、金乌对於兰一族，叙述里「你和某人」Guo Cheng y tú abristeis）改成 vosotros 全套（os、vuestro、-áis/-éis、-ad/-ed/-id）；对每个人都称 usted 的一群人（店家和卖艺的对客人、大会上的「诸位」、下级对上级）照旧 ustedes——西班牙也这么说。约 60 句。
+- **现在完成时：** 西班牙说刚发生、和现在相连的事用现在完成时。只改对话和即时提示里、没有时间状语、事情就发生在眼前的那些（Has ganado el combate、¡Lo has logrado!、Has hecho bien、¿La has perdido?、¡Han vuelto!，约 70 句）；叙述、日志、任务记录、回忆和带时间的照旧用简单过去，西班牙读者读来是书面语。
+- **用词：** 桃树、桃木 melocotonero，桃子 melocotón；afuera／adentro 作方位 fuera／dentro（puertas adentro、más adentro 这类习语留着）；当「钱」的 plata 换 dinero（当「银子」的不动）；站着的 parado 换 de pie（愣住、停住、招架的 parado 不动）；banca 换 banco、frijol 换 judía、pasto verde 换 hierba verde、chiquita 换 pequeña。agarrar、mamá/papá、señorita、carro、vereda、jugo（植物汁）两边都说，不动；es_ES 不引入 coger、vale 当口头禅、leísmo。
+- **怎么维护：** `tools/l10n/es_es.py` 按 `es_es_rules.tsv` 的词表从拉美版起草 es_ES 没有的条目，碰到 ustedes、复数命令、「你和某人」、plata、parado 这些要人看的就在批次里标 `# check:`；`es_es.py check`（`test_es_es.py` 在门里跑）在拉美版有译文而 es_ES 没有、或词表里的拉美词又出现时失败；`check_po.py` 对 es_ES 换一张禁词表（vosotros、coger 放开，durazno、frijol 禁）。改过名字的条目（Inmortal Tronco de Melocotonero 等）在共用的 `es_nouns.json` 里加了行。
+- **接入：** 语言表里排在拉美版后面，名「Español (España) (vista previa)」；Godot 把 es_419 叫 es、es_ES 叫 es_ES，所以语法层（`SpanishText` 按语言部分 es 选）、标题（`title_screen.json` 加 es_ES 键，同一张 Historias de Oriente）和随机名字（`names.json` 加 es_ES 样式）都让 es_ES 命中西语那份。两份都出预览以后，`LanguageResolver` 给西班牙的系统 es_ES（地区码完全相同），其他西语地区和不带地区的 es 给排在前面的 es_419。
+- **为什么：** Steam 按两个语言分开上架和统计；重译要再花一整份额度，而两边的差别集中在复数第二人称、几处时态和十来个词。
 
 ## 同一处的动作和查看 (owner 2026-11-29 试玩：黄石隘口铁索底下怎么走都只出「E 查看」、出不来「铁索 · 爬上去」，回不了铁链崖；「别的地方也有这种问题，两个选项靠在一起，只显示一个」)
 
