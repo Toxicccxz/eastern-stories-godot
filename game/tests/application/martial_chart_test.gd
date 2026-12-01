@@ -145,7 +145,7 @@ func _setting() -> void:
 	_check(back.succeeded() and back.snapshot().martial_chart_style() == MartialChartPreference.Value.MERIDIAN, "read back: 经脉")
 	var older: String = ""
 	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=14").split("\n"):
-		if not line.begins_with("martial_chart="):
+		if not line.begins_with("martial_chart=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
 			older += line + "\n"
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = older.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()

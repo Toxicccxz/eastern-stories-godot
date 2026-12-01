@@ -142,6 +142,20 @@ func is_open() -> bool:
 	return _panel != null and _panel.visible
 
 
+## How high the box reaches at the screen's right end (its top, or the speaker's bust and name
+## plate standing over it), on the screen; INF while shut. The 新手提示 stand above it (TipCoach).
+func right_top() -> float:
+	if not is_open():
+		return INF
+	var top: float = _panel.get_global_rect().position.y
+	var screen := Rect2(Vector2.ZERO, get_viewport_rect().size)
+	for part: Control in [_npc_bust, _plate]:
+		# Only what stands on the screen (a bust not yet placed has no place there).
+		if part != null and part.visible and screen.encloses(part.get_global_rect()):
+			top = minf(top, part.get_global_rect().position.y)
+	return top
+
+
 ## 打听 and the like: the box stays until closed, its choices under the text.
 func hosting() -> bool:
 	return _hosted != null

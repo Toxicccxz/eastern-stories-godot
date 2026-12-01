@@ -46,6 +46,8 @@ var _conditions: Dictionary[String, JournalEntryDefinition] = {}
 ## Native (势力线; DECISIONS「势力名册」): the 声望 page's houses, in authored order.
 var _factions: Array[FactionDefinition] = []
 var _codex_topics: Array[CodexTopicDefinition] = []
+## 新手提示 (tips.json), in the order authored.
+var _tips: Array[TipDefinition] = []
 var _day_phases: Array[DayPhaseDefinition] = []
 var _sky_levels: Array[String] = []
 var _pacing: PacingDefinition
@@ -187,6 +189,8 @@ func add_document(document: Variant, origin: String) -> void:
 		_epilogues[epilogue.epilogue_id] = epilogue
 	for record: ContentRecordReader in reader.children("codex_topics"):
 		_codex_topics.append(CodexTopicDefinition.from_record(record))
+	for record: ContentRecordReader in reader.children("tips"):
+		_tips.append(TipDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("day_phases"):
 		_day_phases.append(DayPhaseDefinition.from_record(record))
 	if reader.has("sky_levels"):
@@ -270,6 +274,7 @@ func build() -> ContentCatalog:
 	_check_conditions_and_factions()
 	_check_progression()
 	_check_day_phases()
+	_check_tips()
 	if _pacing == null:
 		_errors.append("pacing: no document defines it")
 	if not _errors.is_empty():
@@ -300,6 +305,7 @@ func build() -> ContentCatalog:
 	catalog.set_progression(_progression)
 	catalog.set_bounties(_bounties)
 	catalog.set_opening(_opening)
+	catalog.set_tips(_tips)
 	catalog.set_loading_screen(_loading_screen)
 	catalog.set_title_screen(_title_screen)
 	# Backstop for role combinations the item rules cannot represent; saves
@@ -665,6 +671,18 @@ func _check_checklist(at: String, rows: Array[StoryQuestDefinition.CheckRow]) ->
 		# A count row may name its at_least (`cond`): it is one only now, linked.
 		if row.counts and row.condition != null and row.condition.when != JournalEntryDefinition.When.AT_LEAST:
 			_errors.append("%s.checklist: a count row's when is an at_least" % at)
+
+
+## 新手提示: each once, and `after` names one of them.
+func _check_tips() -> void:
+	var ids: Dictionary[StringName, bool] = {}
+	for tip: TipDefinition in _tips:
+		if ids.has(tip.tip_id):
+			_errors.append("tips: duplicate tip '%s'" % tip.tip_id)
+		ids[tip.tip_id] = true
+	for tip: TipDefinition in _tips:
+		if not tip.after.is_empty() and not ids.has(tip.after):
+			_errors.append("tips: '%s' comes after unknown tip '%s'" % [tip.tip_id, tip.after])
 
 
 ## The progression table names NPCs, zones and chains the game has.

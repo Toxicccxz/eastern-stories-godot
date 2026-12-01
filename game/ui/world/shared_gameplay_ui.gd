@@ -113,6 +113,8 @@ var focus_marker: WorldFocusMarker
 var interaction_panel: InteractionPanel
 ## What NPCs say, over their heads (DECISIONS「手感」).
 var speech_bubbles: WorldSpeechBubbles
+## 新手提示 (DECISIONS「新手提示」): the corner tips, over the menu.
+var tips: TipCoach
 var _session: WorldSessionController
 var _bound_map: WorldResidentMapController
 ## SceneBars' progress (scene_cover()), and whether the open menu hides the card and the toasts.
@@ -199,6 +201,9 @@ func _ready() -> void:
 	dialogue_box.closed_unread.connect(_closed_unread)
 	epilogue = EpilogueOverlay.new()
 	add_child(epilogue)
+	tips = TipCoach.new()
+	tips.configure(self)
+	add_child(tips)
 	inspect_button.pressed.connect(actions.inspect_context)
 	attack_button.pressed.connect(actions.attack_context)
 	spar_button.pressed.connect(actions.spar_context)

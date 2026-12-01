@@ -630,6 +630,10 @@ msgstr ""
 msgid "对白自动继续"
 msgstr ""
 
+#: scenes/application/application_shell.tscn ui/world/tip_card.gd
+msgid "新手提示"
+msgstr ""
+
 #: scenes/application/application_shell.tscn
 msgid "总音量"
 msgstr ""
@@ -648,6 +652,10 @@ msgstr ""
 
 #: scenes/application/application_shell.tscn ui/common/key_bindings_page.gd
 msgid "按键一览"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "重新提示"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
@@ -9308,6 +9316,28 @@ msgid "人物"
 msgstr ""
 
 #: presentation/codex/codex_content.gd
+msgid "提示回顾"
+msgstr ""
+
+#. guide.start group
+#. guide.health group
+#. guide.rest group
+#. guide.food group
+#. guide.gift group
+#. guide.learn group
+#. guide.family group
+#. guide.force group
+#. guide.mana group
+#. guide.combat group
+#. guide.death group
+#. guide.gear group
+#. guide.standing group
+#. guide.money group
+#: presentation/codex/codex_content.gd data/common/codex.json
+msgid "入门"
+msgstr ""
+
+#: presentation/codex/codex_content.gd
 msgid "基本功夫"
 msgstr ""
 
@@ -9494,6 +9524,11 @@ msgstr ""
 msgid "三角"
 msgstr ""
 
+#. a button named in a tip as written out (the 百科's 提示回顾): {key} its name (E, Esc, LB).
+#: presentation/input/tip_text.gd
+msgid "【{key}】"
+msgstr ""
+
 #: presentation/layout/application_shell_layout.gd runtime/application/application_shell_controller.gd
 msgid "窗口模式由这个平台管理。"
 msgstr ""
@@ -9626,6 +9661,10 @@ msgstr ""
 
 #: runtime/application/application_shell_controller.gd
 msgid "对白自动继续已生效，但未能保存。"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "新手提示已生效，但未能保存。"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
@@ -9769,6 +9808,14 @@ msgid "自动存档后左下角提示一行；关掉后照样自动存档，只�
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
+msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "学过的新手提示从头再提示一遍"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
 msgid "剧情演出和大段讲述里，一句话读完的时间到了就自己到下一句；关掉后每一句都等你按键。打听、问话和选择始终等你"
 msgstr ""
 
@@ -9807,6 +9854,14 @@ msgstr ""
 #. the 总音量 beside its slider, in percent.
 #: runtime/application/application_shell_controller.gd
 msgid "%d%%"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "新手提示会从头再提示一遍。"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "新手提示会从头再提示，但未能保存。"
 msgstr ""
 
 #. the game's build, small on the main menu and on 系统; %s is e.g. "dev" or "1a2b3c4d".
@@ -24324,24 +24379,6 @@ msgstr ""
 msgid "你第一次领到了雪亭驿的悬赏。告示上隔些时候就会贴出新的。"
 msgstr ""
 
-#. guide.start group
-#. guide.health group
-#. guide.rest group
-#. guide.food group
-#. guide.gift group
-#. guide.learn group
-#. guide.family group
-#. guide.force group
-#. guide.mana group
-#. guide.combat group
-#. guide.death group
-#. guide.gear group
-#. guide.standing group
-#. guide.money group
-#: data/common/codex.json
-msgid "入门"
-msgstr ""
-
 #. guide.start title
 #: data/common/codex.json
 msgid "初入江湖"
@@ -25138,6 +25175,46 @@ msgstr ""
 #. ending cards.lines.text
 #: data/common/opening.json data/story/epilogue.json
 msgid "那少年，便是你。"
+msgstr ""
+
+#. move hint
+#: data/common/tips.json
+msgid "{move} 走动。"
+msgstr ""
+
+#. talk hint
+#: data/common/tips.json
+msgid "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
+msgstr ""
+
+#. popup hint
+#: data/common/tips.json
+msgid "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
+msgstr ""
+
+#. ask hint
+#: data/common/tips.json
+msgid "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
+msgstr ""
+
+#. told hint
+#: data/common/tips.json
+msgid "{interact} 或点一下对话框，看下一句。"
+msgstr ""
+
+#. objective hint
+#: data/common/tips.json
+msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
+msgstr ""
+
+#. menu hint
+#: data/common/tips.json
+msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+msgstr ""
+
+#. menu_pages hint
+#: data/common/tips.json
+msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
 msgstr ""
 
 #. main.prologue title
