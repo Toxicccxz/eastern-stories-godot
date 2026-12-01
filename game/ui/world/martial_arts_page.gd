@@ -1,13 +1,16 @@
 class_name MartialArtsPage
 extends VBoxContainer
 
-## The character panel's 武学 page: cmds/usr/skills.c's list, enable.c's uses with
-## their enable, disable and practice buttons, exercise, enforce, meditate, respirate,
-## exert, the 神通 conjured at oneself (conjure.c: 空识, 游识), the spells cast at oneself
-## (cast.c: 阴阳眼), self-learning and study. 练习, 打坐, 冥思 and 修行 also go on and on
-## (连续练习 …, TrainingProgress) until something stops them.
-## PlayerMartialArts owns the rules; the page shows the state and repeats the lines
-## the log received last. Buttons are rebuilt only when the set of actions changes.
+## The character panel's 武学 page (DECISIONS「武学谱」): the 武学谱 — the player's skills as a tree
+## (MartialChart, drawn by MartialChartView) — with 下一步 over it and, beside it, the card of the
+## entry chosen: what it is, its level and progress, how it rises (practice.c's reach, who teaches
+## it and how far), and its actions — enable.c's 激发 / 停用, 练习 and 连续练习, exert, the 神通
+## conjured at oneself (conjure.c: 空识, 游识), the spells cast at oneself (cast.c: 阴阳眼),
+## self-learning. The 内力上限 entry's card holds 修炼: exercise, enforce, meditate, respirate.
+## 研读 stays under the tree (a book is no entry yet). 练习, 打坐, 冥思 and 修行 also go on and on
+## (连续练习 …, TrainingProgress) until something stops them. PlayerMartialArts owns the rules;
+## the page shows the state and repeats the lines the log received last. Buttons are rebuilt
+## only when the set of actions changes; a level won shows on the tree when the page is in view.
 
 # TRANSLATORS: cmds/usr/skills.c: the rank of a martial skill, one per ten levels.
 const SKILL_RANKS: Array[String] = [
@@ -19,20 +22,37 @@ const KNOWLEDGE_RANKS: Array[String] = [
 	"新学乍用", "初窥门径", "略知一二", "马马虎虎", "已有小成", "心领神会",
 	"了然於胸", "豁然贯通", "举世无双", "震古铄今", "深不可测",
 ]
-## skills.c marks a skill that is enabled for some use with □.
-const MAPPED_MARK: String = "□"
-## skills.c leaves two spaces for the others.
-const UNMAPPED_MARK: String = "  "
 
-var skills_text: Label
+# TRANSLATORS: the 武学 page's title over the tree of the player's skills.
+const LOOKS_TITLE: String = "武学谱"
+# TRANSLATORS: the 武学谱's three looks, as tabs: 谱 (columns of boards), 经脉 (a seated figure's meridians), 梅枝 (a plum branch).
+const LOOK_NAMES: Array[String] = ["谱", "经脉", "梅枝"]
+
+## 下一步 over the tree.
+var steps_box: PanelContainer
+## The 武学谱's looks (MartialChartPreference.Value order).
+var look_buttons: Array[Button] = []
+var steps_text: RichTextLabel
+var chart_scroll: ScrollContainer
+var chart_view: MartialChartView
+## The chosen entry's card.
+var card: PanelContainer
+var card_title: Label
+var card_kind: Label
+var card_level: Label
+var card_bar: ProgressBar
+var card_lines: RichTextLabel
+var card_summary: Label
+var card_actions: VBoxContainer
+var guide_button: Button
+## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行.
+var cultivation: VBoxContainer
 var force_text: StatCell
 ## How far 打坐 / 冥思 / 修行 can raise their maximum (CultivationService's caps).
 var force_cap_text: Label
 var mana_cap_text: Label
 var atman_cap_text: Label
 var bellicosity_text: StatCell
-var no_uses: Label
-var uses_box: VBoxContainer
 var exercise_amount: SpinBox
 var exercise_button: Button
 var exercise_run_button: Button
@@ -52,39 +72,37 @@ var respirate_run_button: Button
 ## DECISIONS「数值用到才出现」: the 冥思 and 修行 sections, there once 法力 and 灵力 are.
 var meditate_rows: Array[Control] = []
 var respirate_rows: Array[Control] = []
-var exert_title: Label
-var exert_row: HFlowContainer
-var conjure_title: Label
-var conjure_row: HFlowContainer
-var spell_title: Label
-var spell_row: HFlowContainer
-var self_learn_title: Label
-var self_learn_row: HFlowContainer
 var study_title: Label
 var study_row: HFlowContainer
 var feedback: Label
 ## The continuous 练习 / 打坐 / 冥思 / 修行 under way, under the row that started it.
 var progress: TrainingProgress
-## 歇到回满 (DECISIONS「歇到回满」), under both columns while 精, 气 or 神 is below full.
+## 歇到回满 (DECISIONS「歇到回满」), under the tree while 精, 气 or 神 is below full.
 var rest_button: Button
 ## Action -> its button: enable:<use>:<skill>, disable:<use>, practice:<use>,
 ## practice_run:<use>, exert:<function>, conjure:<function>, cast:<function>,
 ## self_learn:<skill>, study:<item instance>.
 var buttons: Dictionary[String, Button] = {}
+## Each entry's row of buttons on the card (only the chosen one's shows).
+var action_rows: Dictionary[String, HFlowContainer] = {}
+## Action -> the entry whose card has it.
+var _action_entry: Dictionary[String, String] = {}
+var chart: MartialChart
+var chosen: String = ""
 var _session: WorldSessionController
 var _layout_key: String = "-"
-var _use_texts: Dictionary[StringName, RichTextLabel] = {}
 var _shown_factor: int = -1
 ## The 神通's lines after a 神通 button, else null (the page repeats PlayerMartialArts').
 var _last_lines: Variant = null
 ## The button that started the run under way (it takes the focus back).
 var _run_button: Button
-## While the page is built: the column the next section goes in, and where rows go (the
-## section's card, or the page itself under the columns).
-var _column_box: VBoxContainer
+## Each entry's level as last shown: a rise shows on the tree.
+var _levels: Dictionary[String, int] = {}
+## While the page is built: where rows go.
 var _into: Container = self
-## Each section's card: shown while any of its rows is (界面重做 2).
-var _cards: Array[PanelContainer] = []
+## Where 指路 leads for the chosen entry: [map_id, zone_id, who] or [].
+var _guide: Array = []
+var _steps: Array[MartialChart.Step] = []
 
 # TRANSLATORS: the 武学 page's 神通 buttons' tooltips (daemon/class/bonze/essencemagic/): their costs and what may come of them.
 const CONJURE_HINTS: Dictionary[StringName, String] = {
@@ -95,48 +113,161 @@ const CONJURE_HINTS: Dictionary[StringName, String] = {
 const SPELL_HINTS: Dictionary[StringName, String] = {
 	&"astral_vision": "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。",
 }
+# TRANSLATORS: the 武学谱 card: what kind of entry is chosen.
+const KIND_NAMES: Dictionary[int, String] = {
+	MartialChart.Kind.BASIC: "基本功",
+	MartialChart.Kind.SPECIAL: "特殊武功",
+	MartialChart.Kind.PERFORM: "绝招",
+	MartialChart.Kind.EXERT: "运功",
+	MartialChart.Kind.CONJURE: "神通",
+	MartialChart.Kind.CAST: "法术",
+	MartialChart.Kind.CAP: "修炼",
+}
 
 
 func _init() -> void:
 	name = "MartialArts"
-	add_theme_constant_override("separation", 10)
-	var columns := HBoxContainer.new()
-	columns.name = "Columns"
-	columns.add_theme_constant_override("separation", 12)
-	add_child(columns)
-	var left: VBoxContainer = _column(columns, "Skills")
-	var right: VBoxContainer = _column(columns, "Cultivation")
-	# What one does with one's skills on the left, cultivation on the right.
-	_column_box = left
-	_title("技能")
-	skills_text = _label("Skills")
-	_title("使用中的特殊技能")
-	no_uses = _label("NoUses")
-	no_uses.text = "你现在没有使用任何特殊技能。"
-	uses_box = VBoxContainer.new()
-	uses_box.name = "Uses"
-	uses_box.add_theme_constant_override("separation", 6)
-	_into.add_child(uses_box)
-	exert_title = _title("运功")
-	exert_row = _flow("Exert")
-	conjure_title = _title("神通")
-	conjure_row = _flow("Conjure")
-	spell_title = _title("法术")
-	spell_row = _flow("Spell")
-	self_learn_title = _title("自学")
-	self_learn_row = _flow("SelfLearn")
-	study_title = _title("研读")
-	study_row = _flow("Study")
-	_column_box = right
-	_title("打坐")
+	# The tree takes the height the menu has.
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", 8)
+	steps_box = PanelContainer.new()
+	steps_box.name = "Steps"
+	steps_box.theme_type_variation = &"BannerPanel"
+	add_child(steps_box)
+	steps_text = RichTextLabel.new()
+	steps_text.name = "StepsText"
+	steps_text.bbcode_enabled = true
+	steps_text.fit_content = true
+	steps_text.scroll_active = false
+	steps_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	steps_text.meta_clicked.connect(_on_step_clicked)
+	steps_box.add_child(steps_text)
+	var body := HBoxContainer.new()
+	body.name = "Body"
+	body.add_theme_constant_override("separation", 10)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(body)
+	var tree_well := PanelContainer.new()
+	tree_well.name = "TreeWell"
+	tree_well.theme_type_variation = &"WellPanel"
+	tree_well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tree_well.size_flags_stretch_ratio = 2.3
+	body.add_child(tree_well)
+	var tree_rows := VBoxContainer.new()
+	tree_rows.name = "TreeRows"
+	tree_rows.add_theme_constant_override("separation", 6)
+	tree_well.add_child(tree_rows)
+	var switch_row := HBoxContainer.new()
+	switch_row.name = "Looks"
+	switch_row.add_theme_constant_override("separation", 4)
+	tree_rows.add_child(switch_row)
+	var looks_title := Label.new()
+	looks_title.name = "LooksTitle"
+	looks_title.text = LOOKS_TITLE
+	looks_title.theme_type_variation = &"HeadingLabel"
+	looks_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	switch_row.add_child(looks_title)
+	var looks := ButtonGroup.new()
+	for style: int in LOOK_NAMES.size():
+		var look := Button.new()
+		look.name = "Look%d" % style
+		look.text = LOOK_NAMES[style]
+		look.toggle_mode = true
+		look.button_group = looks
+		look.theme_type_variation = &"TabButton"
+		look.custom_minimum_size = Vector2(64, 34)
+		look.pressed.connect(_switch_look.bind(style))
+		switch_row.add_child(look)
+		look_buttons.append(look)
+	chart_scroll = ScrollContainer.new()
+	chart_scroll.name = "ChartScroll"
+	chart_scroll.custom_minimum_size = Vector2(0, 300)
+	chart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tree_rows.add_child(chart_scroll)
+	chart_view = MartialChartView.new()
+	chart_view.entry_chosen.connect(_choose)
+	chart_view.entry_pressed.connect(_on_entry_pressed)
+	chart_scroll.add_child(chart_view)
+	card = PanelContainer.new()
+	card.name = "Card"
+	card.theme_type_variation = &"WellPanel"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.custom_minimum_size.x = 290
+	body.add_child(card)
+	var card_scroll := ScrollContainer.new()
+	card_scroll.name = "CardScroll"
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card.add_child(card_scroll)
+	var rows := VBoxContainer.new()
+	rows.name = "Rows"
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 6)
+	card_scroll.add_child(rows)
+	_into = rows
+	card_kind = _label("Kind")
+	card_kind.add_theme_color_override("font_color", UiPalette.MUTED)
+	card_title = _label("Title")
+	card_title.theme_type_variation = &"HeadingLabel"
+	card_level = _label("Level")
+	card_bar = ProgressBar.new()
+	card_bar.name = "LevelBar"
+	card_bar.show_percentage = false
+	card_bar.custom_minimum_size = Vector2(0, 12)
+	GameTheme.dress_bar(card_bar, UiPalette.GOLD)
+	rows.add_child(card_bar)
+	card_lines = RichTextLabel.new()
+	card_lines.name = "Lines"
+	card_lines.bbcode_enabled = true
+	card_lines.fit_content = true
+	card_lines.scroll_active = false
+	card_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(card_lines)
+	card_actions = VBoxContainer.new()
+	card_actions.name = "Actions"
+	rows.add_child(card_actions)
+	guide_button = _button(rows, "Guide", "")
+	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	guide_button.pressed.connect(_point_the_way)
+	_build_cultivation(rows)
+	_into = rows
+	card_summary = _label("Summary")
+	card_summary.add_theme_color_override("font_color", UiPalette.MUTED)
+	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log,
+	# and these lines are there already.
+	feedback = _label("LastLines")
+	rest_button = _button(rows, "Rest", RestLines.BUTTON)
+	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rest_button.pressed.connect(_rest)
+	_into = self
+	study_title = _label("StudyTitle")
+	study_title.text = "研读"
+	study_title.theme_type_variation = &"HeadingLabel"
+	study_row = HFlowContainer.new()
+	study_row.name = "Study"
+	study_row.add_theme_constant_override("h_separation", 8)
+	study_row.add_theme_constant_override("v_separation", 8)
+	add_child(study_row)
+	progress = TrainingProgress.new()
+	rows.add_child(progress)
+	progress.finished.connect(_run_finished)
+
+
+## 修炼: the 打坐, 加力, 冥思 and 修行 rows, on the 内力上限 card.
+func _build_cultivation(parent: Container) -> void:
+	cultivation = VBoxContainer.new()
+	cultivation.name = "Cultivation"
+	cultivation.add_theme_constant_override("separation", 6)
+	parent.add_child(cultivation)
+	_into = cultivation
 	force_text = _stat_line("Force")
 	force_cap_text = _label("ForceCap")
 	bellicosity_text = _stat_line("Bellicosity")
 	_label("ExerciseCost").text = "每次花费的气"
-	var exercise := HBoxContainer.new()
+	var exercise := HFlowContainer.new()
 	exercise.name = "Exercise"
-	exercise.add_theme_constant_override("separation", 8)
-	_into.add_child(exercise)
+	exercise.add_theme_constant_override("h_separation", 8)
+	exercise.add_theme_constant_override("v_separation", 8)
+	cultivation.add_child(exercise)
 	exercise_amount = SpinBox.new()
 	exercise_amount.name = "ExerciseAmount"
 	# exercise.c's minimum; its help gives 30 as the usual amount.
@@ -159,11 +290,13 @@ func _init() -> void:
 		exercise_target.add_item("", target)
 	_label_exercise_targets()
 	exercise.add_child(exercise_target)
-	_title("加力")
+	var enforce_title: Label = _label("EnforceTitle")
+	enforce_title.text = "加力"
+	enforce_title.add_theme_color_override("font_color", UiPalette.GOLD)
 	var enforce := HBoxContainer.new()
 	enforce.name = "Enforce"
 	enforce.add_theme_constant_override("separation", 8)
-	_into.add_child(enforce)
+	cultivation.add_child(enforce)
 	enforce_amount = SpinBox.new()
 	enforce_amount.name = "EnforceAmount"
 	# enforce.c: 0 (none) to query_skill("force") / 2 points of force a hit.
@@ -172,52 +305,53 @@ func _init() -> void:
 	enforce.add_child(enforce_amount)
 	enforce_button = _button(enforce, "EnforceButton", "加力")
 	enforce_button.pressed.connect(_enforce)
-	meditate_rows.append(_title("冥思"))
+	var meditate_title: Label = _label("MeditateTitle")
+	meditate_title.text = "冥思"
+	meditate_title.add_theme_color_override("font_color", UiPalette.GOLD)
 	mana_text = _stat_line("Mana")
 	mana_cap_text = _label("ManaCap")
 	var meditate_cost: Label = _label("MeditateCost")
 	meditate_cost.text = "每次花费的神"
 	meditate_amount = _cost_box("Meditate")
-	meditate_rows.append_array([mana_text, mana_cap_text, meditate_cost, meditate_amount.get_parent()])
+	meditate_rows.append_array([meditate_title, mana_text, mana_cap_text, meditate_cost, meditate_amount.get_parent()])
 	meditate_button = _button(meditate_amount.get_parent(), "MeditateButton", "冥思")
 	meditate_button.pressed.connect(_meditate)
 	# TRANSLATORS: the 武学 page's button that does 冥思 again and again until something stops it.
 	meditate_run_button = _button(meditate_amount.get_parent(), "MeditateRunButton", "连续冥思")
 	meditate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.MEDITATE))
-	respirate_rows.append(_title("修行"))
+	var respirate_title: Label = _label("RespirateTitle")
+	respirate_title.text = "修行"
+	respirate_title.add_theme_color_override("font_color", UiPalette.GOLD)
 	atman_text = _stat_line("Atman")
 	atman_cap_text = _label("AtmanCap")
 	var respirate_cost: Label = _label("RespirateCost")
 	respirate_cost.text = "每次花费的精"
 	respirate_amount = _cost_box("Respirate")
-	respirate_rows.append_array([atman_text, atman_cap_text, respirate_cost, respirate_amount.get_parent()])
+	respirate_rows.append_array([respirate_title, atman_text, atman_cap_text, respirate_cost, respirate_amount.get_parent()])
 	respirate_button = _button(respirate_amount.get_parent(), "RespirateButton", "修行")
 	respirate_button.pressed.connect(_respirate)
 	# TRANSLATORS: the 武学 page's button that does 修行 again and again until something stops it.
 	respirate_run_button = _button(respirate_amount.get_parent(), "RespirateRunButton", "连续修行")
 	respirate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.RESPIRATE))
-	# Under both columns: the lines of the last act, and a run's bar until it moves under its row.
-	_column_box = null
-	_into = self
-	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log,
-	# and these lines are there already.
-	feedback = _label("LastLines")
-	rest_button = _button(self, "Rest", RestLines.BUTTON)
-	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	rest_button.pressed.connect(_rest)
-	progress = TrainingProgress.new()
-	add_child(progress)
-	progress.finished.connect(_run_finished)
 
 
 func configure(session: WorldSessionController) -> void:
 	_session = session
 
 
+## The menu's keys and pad start on the chosen entry of the tree.
+func focus_target() -> Control:
+	var item: MartialChartNode = chart_view.node(chosen) if chart_view != null else null
+	return item if item != null and item.is_visible_in_tree() else FocusNav.first_focusable(self)
+
+
 ## The targets are filled in (练到 25): a language switch writes them again.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
 		_label_exercise_targets()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
+		# Each time the page is opened the tree draws itself out again.
+		chart_view.replay_reveal()
 
 
 func _label_exercise_targets() -> void:
@@ -234,7 +368,13 @@ func refresh() -> void:
 	var arts: PlayerMartialArts = _session.martial_arts()
 	var state: CharacterState = _session.player_runtime().state
 	var catalog: ContentCatalog = GameContent.catalog()
-	skills_text.text = _skills_list(state, catalog)
+	var modifiers: Dictionary[StringName, int] = {}
+	for use_id: StringName in SkillUseIds.KINDS:
+		modifiers[use_id] = arts.apply_modifier(use_id)
+	chart = MartialChart.of(state, catalog, modifiers)
+	_steps = chart.next_steps(2)
+	if chosen.is_empty() or chart.entry(chosen) == null:
+		chosen = _first_choice()
 	_show_numbers(state, catalog)
 	var caps: Array = [
 		[force_cap_text, TrainingRun.Kind.EXERCISE, state.recovery.inner_force.maximum, CultivationService.exercise_cap(state, arts.apply_modifier(&"force")), SkillIds.FORCE],
@@ -254,43 +394,30 @@ func refresh() -> void:
 	var functions: Array[StringName] = arts.exert_functions()
 	var conjures: Array[StringName] = _session.essence_magic().self_conjures()
 	var spells: Array[StringName] = arts.self_spells()
-	var rows: Array[Dictionary] = _use_rows(arts, state, catalog)
 	var learnable: Array[StringName] = []
 	for skill_id: StringName in SelfLearningService.SELF_LEARNABLE:
 		if state.skills.raw_level(skill_id) > 0 and catalog.skill(skill_id) != null:
 			learnable.append(skill_id)
 	var books: Array[PlayerInventoryRowProjection] = arts.study_items()
+	var placed: Dictionary[String, PackedStringArray] = _place_actions(state, functions, conjures, spells, learnable)
 	var keys: PackedStringArray = []
-	for row: Dictionary in rows:
-		keys.append("use:%s" % row.use)
-		keys.append_array(row.actions)
-	for function_id: StringName in functions:
-		keys.append("exert:%s" % function_id)
-	for function_id: StringName in conjures:
-		keys.append("conjure:%s" % function_id)
-	for function_id: StringName in spells:
-		keys.append("cast:%s" % function_id)
-	for skill_id: StringName in learnable:
-		keys.append("self_learn:%s" % skill_id)
+	for key: String in placed:
+		keys.append(key + "=" + ",".join(placed[key]))
 	for book: PlayerInventoryRowProjection in books:
 		keys.append("study:%s" % book.item_instance_id)
 	var key: String = "|".join(keys)
 	if key != _layout_key:
 		_layout_key = key
-		_rebuild(rows, functions, conjures, spells, learnable, books)
-	for row: Dictionary in rows:
-		_use_texts[row.use].text = row.text
-	# enable.c with nothing enabled.
-	no_uses.visible = state.skills.enabled_use_ids().is_empty()
-	_label_buttons(rows, learnable, books, catalog)
-	for row: Dictionary in rows:
-		var practice: String = "practice:%s" % row.use
+		_rebuild(placed, books)
+	_label_buttons(learnable, books, catalog)
+	for use_id: StringName in SkillUseIds.KINDS:
+		var practice: String = "practice:%s" % use_id
 		if buttons.has(practice):
-			buttons[practice].tooltip_text = arts.practice_hint(row.use)
-			buttons["practice_run:%s" % row.use].tooltip_text = arts.practice_hint(row.use)
+			buttons[practice].tooltip_text = arts.practice_hint(use_id)
+			buttons["practice_run:%s" % use_id].tooltip_text = arts.practice_hint(use_id)
 	# While a run goes on, only its 停止 can be pressed.
 	var running: bool = progress.running()
-	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button]:
+	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button, guide_button]:
 		button.disabled = running
 	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
 		amount.editable = not running
@@ -300,7 +427,116 @@ func refresh() -> void:
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _session.rest_hint() if refused.is_empty() else refused
 	feedback.text = "\n".join(ColoredLine.texts(_last_lines if _last_lines != null else arts.last_lines))
-	_fit_cards()
+	feedback.visible = not feedback.text.is_empty()
+	var before: Vector2 = chart_view.custom_minimum_size
+	for style: int in look_buttons.size():
+		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
+		look_buttons[style].disabled = running
+	chart_view.set_style(MartialChartPreference.style as MartialChartView.Style)
+	chart_view.show_chart(chart, chosen)
+	if chart_view.custom_minimum_size != before:
+		_rest_the_scroll.call_deferred()
+	_show_steps()
+	_fill_card()
+	_celebrate_rises()
+
+
+## The player picks another look for the 武学谱: kept with the settings (the shell, when there is one).
+func _switch_look(style: int) -> void:
+	if style == MartialChartPreference.style or not MartialChartPreference.is_valid(style):
+		return
+	MartialChartPreference.style = style
+	var host: Node = get_tree().get_first_node_in_group(GameMenu.HOST_GROUP) if is_inside_tree() else null
+	if host != null and host.has_method(&"persist_martial_chart_style"):
+		host.call(&"persist_martial_chart_style", style)
+	refresh()
+
+
+## A new picture: the scroll where the picture wants it (经脉: the figure in the middle).
+func _rest_the_scroll() -> void:
+	var at: Vector2 = chart_view.preferred_scroll(chart_scroll.size)
+	chart_scroll.scroll_horizontal = int(at.x)
+	chart_scroll.scroll_vertical = int(at.y)
+
+
+## The entry chosen when the page first opens: the one 下一步 is about, else the first learned special skill.
+func _first_choice() -> String:
+	if not _steps.is_empty() and chart.entry(_steps[0].key) != null:
+		return _steps[0].key
+	for item: MartialChart.Entry in chart.entries():
+		if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED:
+			return item.key
+	var all: Array[MartialChart.Entry] = chart.entries()
+	return all[0].key if not all.is_empty() else ""
+
+
+## Which buttons go on which entry's card: key -> actions.
+func _place_actions(state: CharacterState, functions: Array[StringName], conjures: Array[StringName], spells: Array[StringName], learnable: Array[StringName]) -> Dictionary[String, PackedStringArray]:
+	var out: Dictionary[String, PackedStringArray] = {}
+	for item: MartialChart.Entry in chart.entries():
+		var actions := PackedStringArray()
+		if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED:
+			for use_id: StringName in item.uses:
+				if not SkillUseIds.KINDS.has(use_id) or GameContent.catalog().skill(use_id) == null:
+					continue # a use the game does not model as a skill yet (move)
+				if state.skills.mapped_skill(use_id) == item.id:
+					actions.append("practice:%s" % use_id)
+					actions.append("practice_run:%s" % use_id)
+					actions.append("disable:%s" % use_id)
+				else:
+					actions.append("enable:%s:%s" % [use_id, item.id])
+		if item.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] and learnable.has(item.id):
+			actions.append("self_learn:%s" % item.id)
+		if item.kind == MartialChart.Kind.EXERT and functions.has(item.id) and _owns_function(item):
+			actions.append("exert:%s" % item.id)
+		if item.kind == MartialChart.Kind.CONJURE and conjures.has(item.id):
+			actions.append("conjure:%s" % item.id)
+		if item.kind == MartialChart.Kind.CAST and spells.has(item.id):
+			actions.append("cast:%s" % item.id)
+		out[item.key] = actions
+	# A function the tree has twice (the basic skill's and the special skill's) takes its button
+	# once, on the entry of the skill enabled for its use.
+	for action_kind: Array in [["exert:", functions], ["conjure:", conjures], ["cast:", spells]]:
+		for function_id: StringName in action_kind[1]:
+			var action: String = action_kind[0] + String(function_id)
+			var holders: Array[String] = []
+			for key: String in out:
+				if out[key].has(action):
+					holders.append(key)
+			if holders.is_empty():
+				# Not on the tree (a function the skills list does not name): on the force or magic root.
+				var host: String = _host_for(action_kind[0])
+				if not host.is_empty() and out.has(host):
+					out[host].append(action)
+			var keep: String = holders[0] if not holders.is_empty() else ""
+			for holder: String in holders:
+				var parent: MartialChart.Entry = chart.entry(chart.entry(holder).parent)
+				if parent != null and not parent.mapped_uses.is_empty():
+					keep = holder
+					break
+			for holder: String in holders:
+				if holder != keep:
+					out[holder].remove_at(out[holder].find(action))
+	return out
+
+
+## An exert function hangs on the skill enabled for 内功 (or 内功 itself when none is).
+func _owns_function(item: MartialChart.Entry) -> bool:
+	var parent: MartialChart.Entry = chart.entry(item.parent)
+	if parent == null:
+		return false
+	return parent.status == MartialChart.Status.LEARNED
+
+
+func _host_for(kind: String) -> String:
+	match kind:
+		"exert:":
+			return "skill:%s" % SkillUseIds.FORCE
+		"cast:":
+			return "skill:%s" % SkillUseIds.SPELLS
+		"conjure:":
+			return "skill:%s" % SkillUseIds.MAGIC
+	return ""
 
 
 ## The page's numbers (DECISIONS「数值用到才出现」): 内力 (and 加力), 杀气 and 定力, 法力 with
@@ -332,79 +568,248 @@ func _show_numbers(state: CharacterState, catalog: ContentCatalog) -> void:
 		row.visible = atman_shown
 
 
-## skills.c: every skill, its rank and level / learning progress; □ marks an enabled one.
-func _skills_list(state: CharacterState, catalog: ContentCatalog) -> String:
-	var mapped: Array[StringName] = []
-	for use_id: StringName in state.skills.enabled_use_ids():
-		mapped.append(state.skills.mapped_skill(use_id))
-	var lines: PackedStringArray = []
-	for skill_id: StringName in state.skills.raw_skill_ids():
-		var skill: SkillDefinition = catalog.skill(skill_id)
-		var level: int = state.skills.raw_level(skill_id)
-		var ranks: Array[String] = KNOWLEDGE_RANKS if skill != null and skill.skill_type == SkillDefinition.Type.KNOWLEDGE else SKILL_RANKS
-		@warning_ignore("integer_division")
-		var rank: String = ranks[clampi(level / 10, 0, ranks.size() - 1)]
-		# TRANSLATORS: skills.c: {mark} is □ for an enabled skill, {rank} its rank, {level}/{progress} level and learning progress.
-		lines.append(tr("{mark}{skill} - {rank} {level}/{progress}").format({
-			"mark": MAPPED_MARK if mapped.has(skill_id) else UNMAPPED_MARK,
-			"skill": tr(skill.display_name) if skill != null else String(skill_id),
-			"rank": tr(rank), "level": level, "progress": state.skills.learned_progress(skill_id),
-		}))
-	if lines.is_empty():
-		return tr("你目前并没有学会任何技能。")
-	return "\n".join(lines)
+# --- 下一步 ----------------------------------------------------------------------------------------
+
+# TRANSLATORS: the 武学谱's 下一步 when nothing waits (every skill as high as it goes for now).
+const STEPS_NONE: String = "眼下没有现成能练的：去找人请教，或去江湖上走走。"
+# TRANSLATORS: the 武学谱's 下一步's lead word, before one or two steps.
+const STEPS_LEAD: String = "下一步"
 
 
-## enable.c's uses: one row per use with an effective level or a special skill the
-## player knows for it; {use, text, actions}.
-func _use_rows(arts: PlayerMartialArts, state: CharacterState, catalog: ContentCatalog) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	for use_id: StringName in SkillUseIds.KINDS:
-		var basic: SkillDefinition = catalog.skill(use_id)
-		if basic == null:
-			continue # a use the game does not model as a skill yet (move)
-		var candidates: Array[StringName] = []
-		for skill_id: StringName in state.skills.raw_skill_ids():
-			var skill: SkillDefinition = catalog.skill(skill_id)
-			if skill != null and skill.kind == SkillDefinition.Kind.SPECIALIZED and skill.can_enable_for(use_id) and state.skills.raw_level(skill_id) > 0:
-				candidates.append(skill_id)
-		var effective: int = arts.effective_level(use_id)
-		if effective == 0 and candidates.is_empty():
+func _show_steps() -> void:
+	var lines := PackedStringArray()
+	for index: int in _steps.size():
+		var step: MartialChart.Step = _steps[index]
+		var values: Dictionary = {}
+		for value_key: Variant in step.values:
+			var value: Variant = step.values[value_key]
+			values[value_key] = tr(value) if value is String else value
+		lines.append("[url=%d]%s[/url]" % [index, tr(step.line).format(values)])
+	var colour: String = UiPalette.GOLD.to_html(false)
+	var body: String = "  ·  ".join(lines) if not lines.is_empty() else tr(STEPS_NONE)
+	steps_text.text = "[color=#%s]%s[/color]  %s" % [colour, tr(STEPS_LEAD), body]
+
+
+func _on_step_clicked(meta: Variant) -> void:
+	var index: int = int(str(meta))
+	if index >= 0 and index < _steps.size() and chart.entry(_steps[index].key) != null:
+		_choose(_steps[index].key)
+		var item: MartialChartNode = chart_view.node(_steps[index].key)
+		if item != null:
+			item.grab_focus()
+
+
+# --- the card ------------------------------------------------------------------------------------
+
+func _choose(key: String) -> void:
+	if chart == null or chart.entry(key) == null:
+		return
+	chosen = key
+	chart_view.choose(key)
+	var item: MartialChartNode = chart_view.node(key)
+	if item != null and chart_scroll.is_inside_tree():
+		chart_scroll.ensure_control_visible(item)
+	_fill_card()
+
+
+## Pressing an entry (click, the pad's confirm) takes the focus to its card: its first button,
+## 修炼's 打坐, or 指路.
+func _on_entry_pressed(key: String) -> void:
+	if key != chosen:
+		_choose(key)
+	var row: HFlowContainer = action_rows.get(key)
+	if row != null:
+		for child: Node in row.get_children():
+			if child is Button and (child as Button).visible and not (child as Button).disabled:
+				(child as Button).grab_focus()
+				return
+	if cultivation.visible and not exercise_button.disabled:
+		exercise_button.grab_focus()
+	elif guide_button.visible and not guide_button.disabled:
+		guide_button.grab_focus()
+
+
+func _fill_card() -> void:
+	var item: MartialChart.Entry = chart.entry(chosen) if chart != null else null
+	for key: String in action_rows:
+		action_rows[key].visible = key == chosen
+	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
+	if item == null:
+		card_title.text = ""
+		card_kind.text = ""
+		card_level.visible = false
+		card_bar.visible = false
+		card_lines.text = ""
+		card_summary.visible = false
+		guide_button.visible = false
+		return
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = _session.player_runtime().state
+	var skill: SkillDefinition = catalog.skill(item.id) if item.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] else null
+	card_kind.text = tr(KIND_NAMES.get(item.kind, ""))
+	card_title.text = tr(item.name) if item.status != MartialChart.Status.SEALED else item.name
+	var leveled: bool = skill != null and item.status == MartialChart.Status.LEARNED
+	card_level.visible = leveled
+	card_bar.visible = leveled
+	if leveled:
+		var ranks: Array[String] = KNOWLEDGE_RANKS if skill.skill_type == SkillDefinition.Type.KNOWLEDGE else SKILL_RANKS
+		var percent: int = clampi(int(100.0 * item.progress / maxf(1.0, item.needed)), 0, 99)
+		# TRANSLATORS: the 武学谱 card: {level} the skill's level, {rank} its rank (半生不熟 …), {percent} progress to the next level.
+		card_level.text = tr("{level} 级 · {rank} · 这一级 {percent}%").format({"level": item.level, "rank": tr(ranks[item.rank_index()]), "percent": percent})
+		card_bar.max_value = maxi(1, item.needed)
+		card_bar.value = mini(item.progress, item.needed)
+	card_lines.text = "\n".join(_card_lines(item, catalog))
+	# A 绝招 or 运功 is told of in its skill's entry (封山剑法's 「封」「点」「逐」「缺」).
+	var described: SkillDefinition = skill if skill != null else (catalog.skill(item.skill_id) if item.kind != MartialChart.Kind.CAP else null)
+	var summary: String = described.summary if described != null else ""
+	card_summary.text = tr(summary) if not summary.is_empty() else ""
+	card_summary.visible = not summary.is_empty()
+	_guide = _guide_for(item, state, catalog)
+	guide_button.visible = not _guide.is_empty()
+	if not _guide.is_empty():
+		# TRANSLATORS: the 武学谱 card: 指路 to {who}, who teaches the chosen skill.
+		guide_button.text = tr("指路：去找{who}").format({"who": tr(_guide[2])})
+
+
+func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:
+	var lines := PackedStringArray()
+	match item.kind:
+		MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL:
+			lines.append_array(_skill_lines(item, catalog))
+		MartialChart.Kind.PERFORM:
+			if item.status == MartialChart.Status.SEALED:
+				# TRANSLATORS: the 武学谱 card of the 绝招 of a skill the player has no way to yet (ES2 never says how): {count} how many.
+				lines.append(tr("还有 {count} 招另有机缘，时候到了自然会知道。").format({"count": item.maximum}))
+			else:
+				var perform: PerformFunction = SpecialFunctions.perform(item.id)
+				if perform != null and not perform.hint(catalog).is_empty():
+					lines.append(tr(perform.hint(catalog)))
+				lines.append_array(_hang_line(item, catalog))
+		MartialChart.Kind.EXERT, MartialChart.Kind.CONJURE, MartialChart.Kind.CAST:
+			if item.kind == MartialChart.Kind.EXERT:
+				# What it does and costs: the fight's own hover for its button.
+				var what: String = BattleActionPresentationCatalog.new().tooltip_for(CombatExertTacticalPolicy.action_id_for(item.id))
+				if not what.is_empty():
+					lines.append(what)
+			if item.kind == MartialChart.Kind.CONJURE:
+				var hint: String = CONJURE_HINTS.get(item.id, "")
+				if not hint.is_empty():
+					lines.append(tr(hint))
+			if item.kind == MartialChart.Kind.CAST:
+				var hint: String = SPELL_HINTS.get(item.id, "")
+				if not hint.is_empty():
+					lines.append(tr(hint))
+			lines.append_array(_hang_line(item, catalog))
+		MartialChart.Kind.CAP:
+			pass
+	return lines
+
+
+## Where a function comes from and what it waits on (the skill learned, then enabled).
+func _hang_line(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var skill: SkillDefinition = catalog.skill(item.skill_id)
+	var skill_name: String = tr(skill.display_name) if skill != null else ""
+	var parent: MartialChart.Entry = chart.entry(item.parent)
+	if parent != null and parent.status != MartialChart.Status.LEARNED:
+		# TRANSLATORS: the 武学谱 card of a 绝招 / 运功: {skill} the art it belongs to, not learned yet.
+		lines.append(tr("学会{skill}就有这一招。").format({"skill": skill_name}))
+	elif parent != null and parent.kind == MartialChart.Kind.SPECIAL and parent.mapped_uses.is_empty():
+		# TRANSLATORS: the same once {skill} is learned but not enabled for any use.
+		lines.append(tr("激发{skill}之后才用得出来。").format({"skill": skill_name}))
+	else:
+		# TRANSLATORS: the 武学谱 card of a 绝招 / 运功: {skill} the art it belongs to.
+		lines.append(tr("出自{skill}。").format({"skill": skill_name}))
+	return lines
+
+
+func _skill_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var uses := PackedStringArray()
+	for use_id: StringName in item.uses:
+		if SkillUseIds.KINDS.has(use_id):
+			uses.append(tr(SkillUseIds.KINDS[use_id]))
+	if not uses.is_empty():
+		# TRANSLATORS: the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
+		lines.append(tr("可激发为：{uses}").format({"uses": "、".join(uses)}))
+	# A basic skill's card: its use as enable.c lists it (what is enabled, the effective level).
+	var shown_uses: Array[StringName] = item.mapped_uses.duplicate()
+	if item.kind == MartialChart.Kind.BASIC and SkillUseIds.KINDS.has(item.id) and not shown_uses.has(item.id):
+		shown_uses.append(item.id)
+	for use_id: StringName in shown_uses:
+		if not SkillUseIds.KINDS.has(use_id):
 			continue
-		var mapped: StringName = state.skills.mapped_skill(use_id)
-		var actions: PackedStringArray = []
-		for skill_id: StringName in candidates:
-			if skill_id != mapped:
-				actions.append("enable:%s:%s" % [use_id, skill_id])
-		if not mapped.is_empty():
-			actions.append("practice:%s" % use_id)
-			actions.append("practice_run:%s" % use_id)
-			actions.append("disable:%s" % use_id)
-		var modifier: int = arts.apply_modifier(use_id)
-		var level: String = str(effective)
-		if modifier != 0:
-			# enable.c colours an effective level that apply/* changes: HIC up, HIR down.
-			var color: Color = SharedGameplayUI.ES2_COLORS[ColoredLine.HIC if modifier > 0 else ColoredLine.HIR]
-			level = "[color=#%s]%d[/color]" % [color.to_html(false), effective]
-		var mapped_skill: SkillDefinition = catalog.skill(mapped)
-		# TRANSLATORS: enable.c: a use (拳脚, 剑法 …), the skill enabled for it (or 无) and the effective level.
-		var text: String = tr("{use}：{skill} · 有效等级 {level}").format({
-			"use": tr(SkillUseIds.KINDS[use_id]),
-			"skill": tr(mapped_skill.display_name) if mapped_skill != null else tr("无"),
-			"level": level,
-		})
-		var practice: String = _practice_line(state, basic, mapped_skill)
-		if not practice.is_empty():
-			text += "\n" + practice
-		rows.append({"use": use_id, "text": text, "actions": actions})
-	return rows
+		lines.append(use_text(use_id))
+	if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and item.mapped_uses.is_empty():
+		# TRANSLATORS: the 武学谱 card of a learned special skill enabled for nothing.
+		lines.append(tr("还没激发：激发了才会在战斗里用上它。"))
+	var gold: String = UiPalette.GOLD.to_html(false)
+	for teacher: StringName in item.teachers:
+		var npc: NpcDefinition = catalog.npc(teacher)
+		if npc == null:
+			continue
+		var cap: int = chart.teacher_level(teacher, item.id)
+		if item.status == MartialChart.Status.LEARNED:
+			# TRANSLATORS: the 武学谱 card: {teacher} teaches this skill, up to {level} (the teacher's own level).
+			lines.append("[color=#%s]%s[/color]" % [gold, tr("{teacher}教这门功夫，自己会到 {level} 级").format({"teacher": tr(npc.display_name), "level": cap})])
+		else:
+			# TRANSLATORS: the 武学谱 card of a skill not learned yet: ask {teacher}.
+			lines.append("[color=#%s]%s[/color]" % [gold, tr("还没学：可以向{teacher}请教").format({"teacher": tr(npc.display_name)})])
+	return lines
+
+
+## enable.c's line for `use_id`: the skill enabled for it (or 无) and the effective level, coloured
+## where apply/* changes it; under it, how far 练习 takes that skill.
+func use_text(use_id: StringName) -> String:
+	if chart == null or _session == null:
+		return ""
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = _session.player_runtime().state
+	var level: String = str(chart.effective_level(use_id))
+	var modifier: int = chart.modifier(use_id)
+	if modifier != 0:
+		# enable.c colours an effective level that apply/* changes: HIC up, HIR down.
+		var colour: Color = SharedGameplayUI.ES2_COLORS[ColoredLine.HIC if modifier > 0 else ColoredLine.HIR]
+		level = "[color=#%s]%s[/color]" % [colour.to_html(false), level]
+	var mapped: SkillDefinition = catalog.skill(state.skills.mapped_skill(use_id))
+	# TRANSLATORS: enable.c: a use (拳脚, 剑法 …), the skill enabled for it (or 无) and the effective level.
+	var text: String = tr("{use}：{skill} · 有效等级 {level}").format({"use": tr(SkillUseIds.KINDS[use_id]), "skill": tr(mapped.display_name) if mapped != null else tr("无"), "level": level})
+	var practice: String = _practice_line(state, catalog.skill(use_id), mapped)
+	return text + ("\n" + practice if not practice.is_empty() else "")
+
+
+## 指路 to the first teacher of the chosen skill the roads walked lead to: [map, zone, name] or [].
+func _guide_for(item: MartialChart.Entry, state: CharacterState, catalog: ContentCatalog) -> Array:
+	if item.kind not in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] or item.teachers.is_empty():
+		return []
+	var location: WorldLocationState = _session.player_runtime().world_location()
+	if location == null:
+		return []
+	for teacher: StringName in item.teachers:
+		for spawn: NpcSpawnDefinition in catalog.spawns():
+			if spawn.npc_definition_id != teacher or spawn.starts_absent:
+				continue
+			if spawn.map_id == location.map_id and spawn.zone_id == location.zone_id:
+				return []
+			if MapAtlas.can_walk(catalog, state, location.map_id, spawn.map_id):
+				return [spawn.map_id, spawn.zone_id, catalog.npc(teacher).display_name]
+	return []
+
+
+func _point_the_way() -> void:
+	if _guide.is_empty() or _session == null:
+		return
+	MapAtlas.point_to(_session.player_runtime().state, _guide[0], _guide[1])
+	# TRANSLATORS: the 武学谱 after 指路: {who} the teacher the marker in the world now leads to.
+	_last_lines = [ColoredLine.new(tr("已指路：去找{who}。").format({"who": tr(_guide[2])}))]
+	refresh()
 
 
 ## How far 练习 takes the skill enabled for `basic`'s use (practice.c: no level once
 ## the basic skill is not above it, feature/skill.c: progress past (level + 1)^2 is lost);
 ## "" for a skill practice refuses whatever (a force style).
 func _practice_line(state: CharacterState, basic: SkillDefinition, special: SkillDefinition) -> String:
-	if special == null or special.practice_policy() == null or special.practice_policy() is UnpracticeablePracticePolicy:
+	if basic == null or special == null or special.practice_policy() == null or special.practice_policy() is UnpracticeablePracticePolicy:
 		return ""
 	var basic_level: int = state.skills.raw_level(basic.skill_id)
 	var special_level: int = state.skills.raw_level(special.skill_id)
@@ -438,58 +843,43 @@ const PRACTICE_BANKING: String = "练习只攒进度，{basic}到 {level} 级才
 const PRACTICE_FULL: String = "这一级的进度已攒满，先把{basic}提高到 {level} 级"
 
 
-func _rebuild(rows: Array[Dictionary], functions: Array[StringName], conjures: Array[StringName], spells: Array[StringName], learnable: Array[StringName], books: Array[PlayerInventoryRowProjection]) -> void:
+## A level won since the page last showed: the tree celebrates it (when the page is in view; the
+## 成长时刻 banner says the level and rank, the tree shows where).
+func _celebrate_rises() -> void:
+	var first: bool = _levels.is_empty()
+	for item: MartialChart.Entry in chart.entries():
+		if item.kind not in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL, MartialChart.Kind.CAP]:
+			continue
+		var before: int = _levels.get(item.key, -1)
+		_levels[item.key] = item.level
+		if first or before < 0 or item.level <= before or not is_visible_in_tree():
+			continue
+		chart_view.celebrate(item.key, item.level)
+
+
+func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[PlayerInventoryRowProjection]) -> void:
 	buttons.clear()
-	_use_texts.clear()
-	for container: Node in [uses_box, exert_row, conjure_row, spell_row, self_learn_row, study_row]:
+	action_rows.clear()
+	_action_entry.clear()
+	for container: Node in [card_actions, study_row]:
 		for child: Node in container.get_children():
 			container.remove_child(child)
 			child.queue_free()
-	for row: Dictionary in rows:
-		var use_id: StringName = row.use
-		var text := RichTextLabel.new()
-		text.name = "Use_" + String(use_id)
-		text.bbcode_enabled = true
-		text.fit_content = true
-		text.scroll_active = false
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		uses_box.add_child(text)
-		_use_texts[use_id] = text
+	for key: String in placed:
 		var flow := HFlowContainer.new()
+		flow.name = "Actions_" + key.replace(":", "_")
 		flow.add_theme_constant_override("h_separation", 8)
 		flow.add_theme_constant_override("v_separation", 8)
-		uses_box.add_child(flow)
-		for action: String in row.actions:
+		card_actions.add_child(flow)
+		action_rows[key] = flow
+		for action: String in placed[key]:
+			_action_entry[action] = key
 			buttons[action] = _button(flow, action.replace(":", "_"), "")
 			buttons[action].pressed.connect(_act.bind(action))
-	for function_id: StringName in functions:
-		var action: String = "exert:%s" % function_id
-		buttons[action] = _button(exert_row, action.replace(":", "_"), "")
-		buttons[action].pressed.connect(_act.bind(action))
-	exert_title.visible = not functions.is_empty()
-	exert_row.visible = not functions.is_empty()
-	for function_id: StringName in conjures:
-		var action: String = "conjure:%s" % function_id
-		buttons[action] = _button(conjure_row, action.replace(":", "_"), "")
-		buttons[action].pressed.connect(_act.bind(action))
-	conjure_title.visible = not conjures.is_empty()
-	conjure_row.visible = not conjures.is_empty()
-	for function_id: StringName in spells:
-		var action: String = "cast:%s" % function_id
-		buttons[action] = _button(spell_row, action.replace(":", "_"), "")
-		buttons[action].pressed.connect(_act.bind(action))
-	spell_title.visible = not spells.is_empty()
-	spell_row.visible = not spells.is_empty()
-	for skill_id: StringName in learnable:
-		var action: String = "self_learn:%s" % skill_id
-		buttons[action] = _button(self_learn_row, action.replace(":", "_"), "")
-		buttons[action].pressed.connect(_act.bind(action))
 	for book: PlayerInventoryRowProjection in books:
 		var action: String = "study:%s" % book.item_instance_id
 		buttons[action] = _button(study_row, action.replace(":", "_"), "")
 		buttons[action].pressed.connect(_act.bind(action))
-	self_learn_title.visible = not learnable.is_empty()
-	self_learn_row.visible = not learnable.is_empty()
 	study_title.visible = not books.is_empty()
 	study_row.visible = not books.is_empty()
 	# New buttons get the frame's touch-sized targets too.
@@ -497,35 +887,49 @@ func _rebuild(rows: Array[Dictionary], functions: Array[StringName], conjures: A
 		_session.shared_ui().refresh_panel_rows()
 
 
-func _label_buttons(rows: Array[Dictionary], learnable: Array[StringName], books: Array[PlayerInventoryRowProjection], catalog: ContentCatalog) -> void:
-	for row: Dictionary in rows:
-		for action: String in row.actions:
-			var parts: PackedStringArray = action.split(":")
-			match parts[0]:
-				"enable":
-					buttons[action].text = tr("激发%s") % tr(catalog.skill(StringName(parts[2])).display_name)
-				"practice":
-					buttons[action].text = tr("练习")
-				"practice_run":
-					# TRANSLATORS: the 武学 page's button that practises again and again until something stops it (DECISIONS「连续修炼」).
-					buttons[action].text = tr("连续练习")
-				"disable":
-					buttons[action].text = tr("停用")
+func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRowProjection], catalog: ContentCatalog) -> void:
 	for key: String in buttons:
-		if key.begins_with("exert:"):
-			buttons[key].text = tr(ExertFunctions.LABELS[StringName(key.get_slice(":", 1))])
-		elif key.begins_with("conjure:"):
-			var conjure: ConjureFunction = SpecialFunctions.conjure(StringName(key.get_slice(":", 1)))
-			buttons[key].text = tr(conjure.label)
-			buttons[key].tooltip_text = tr(CONJURE_HINTS.get(conjure.id, ""))
-		elif key.begins_with("cast:"):
-			var spell: CastFunction = SpecialFunctions.cast(StringName(key.get_slice(":", 1)))
-			buttons[key].text = tr(spell.self_label)
-			buttons[key].tooltip_text = tr(SPELL_HINTS.get(spell.id, ""))
+		var parts: PackedStringArray = key.split(":")
+		match parts[0]:
+			"enable":
+				# TRANSLATORS: the 武学谱 card: enable the chosen skill for {use} (剑法, 招架 …).
+				buttons[key].text = tr("激发为{use}").format({"use": tr(SkillUseIds.KINDS[StringName(parts[1])])})
+			"practice":
+				buttons[key].text = tr("练习") if _uses_of(parts[1]) < 2 else "%s·%s" % [tr("练习"), tr(SkillUseIds.KINDS[StringName(parts[1])])]
+			"practice_run":
+				# TRANSLATORS: the 武学 page's button that practises again and again until something stops it (DECISIONS「连续修炼」).
+				buttons[key].text = tr("连续练习") if _uses_of(parts[1]) < 2 else "%s·%s" % [tr("连续练习"), tr(SkillUseIds.KINDS[StringName(parts[1])])]
+			"disable":
+				# TRANSLATORS: the 武学谱 card: stop using the chosen skill for {use}.
+				buttons[key].text = tr("停用") if _uses_of(parts[1]) < 2 else tr("停用{use}").format({"use": tr(SkillUseIds.KINDS[StringName(parts[1])])})
+			"exert":
+				buttons[key].text = tr(ExertFunctions.LABELS[StringName(parts[1])])
+			"conjure":
+				var conjure: ConjureFunction = SpecialFunctions.conjure(StringName(parts[1]))
+				buttons[key].text = tr(conjure.label)
+				buttons[key].tooltip_text = tr(CONJURE_HINTS.get(conjure.id, ""))
+			"cast":
+				var spell: CastFunction = SpecialFunctions.cast(StringName(parts[1]))
+				buttons[key].text = tr(spell.self_label)
+				buttons[key].tooltip_text = tr(SPELL_HINTS.get(spell.id, ""))
 	for skill_id: StringName in learnable:
-		buttons["self_learn:%s" % skill_id].text = tr("自学%s") % tr(catalog.skill(skill_id).display_name)
+		if buttons.has("self_learn:%s" % skill_id):
+			buttons["self_learn:%s" % skill_id].text = tr("自学%s") % tr(catalog.skill(skill_id).display_name)
 	for book: PlayerInventoryRowProjection in books:
 		buttons["study:%s" % book.item_instance_id].text = tr("研读%s") % tr(book.display_name)
+
+
+## How many uses the skill enabled for `use` is enabled for (its 练习 buttons say which use when two).
+func _uses_of(use: String) -> int:
+	if _session == null:
+		return 1
+	var skills: CharacterSkillState = _session.player_runtime().state.skills
+	var mapped: StringName = skills.mapped_skill(StringName(use))
+	var count: int = 0
+	for use_id: StringName in skills.enabled_use_ids():
+		if skills.mapped_skill(use_id) == mapped:
+			count += 1
+	return count
 
 
 func _act(action: String) -> void:
@@ -536,6 +940,9 @@ func _act(action: String) -> void:
 	# What follows the kind; an item instance ID may itself contain colons.
 	var subject: String = action.substr(kind.length() + 1)
 	_last_lines = null
+	# The card stays on what was acted on (a button pressed by a key the card did not show).
+	if _action_entry.has(action):
+		chosen = _action_entry[action]
 	match kind:
 		"enable":
 			arts.enable(StringName(subject.get_slice(":", 0)), StringName(subject.get_slice(":", 1)))
@@ -546,7 +953,7 @@ func _act(action: String) -> void:
 		"practice_run":
 			var special: SkillDefinition = GameContent.catalog().skill(_session.player_runtime().state.skills.mapped_skill(StringName(subject)))
 			# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
-			_start_run(PlayerTrainingRun.practice(_session, StringName(subject)), tr("连续练习%s") % (tr(special.display_name) if special != null else ""), buttons[action], uses_box)
+			_start_run(PlayerTrainingRun.practice(_session, StringName(subject)), tr("连续练习%s") % (tr(special.display_name) if special != null else ""), buttons[action], card_actions)
 			return
 		"exert":
 			arts.exert(StringName(subject))
@@ -564,7 +971,7 @@ func _act(action: String) -> void:
 
 
 ## After a rebuild the pressed button may be gone (激发 becomes 停用): focus the same
-## action, else the use's other buttons, else 打坐.
+## action, else the use's other buttons, else the chosen entry on the tree.
 func _refocus(action: String) -> void:
 	var use: String = action.get_slice(":", 1)
 	var wanted: Array[String] = [action, "disable:" + use, "practice:" + use]
@@ -575,8 +982,9 @@ func _refocus(action: String) -> void:
 		if buttons.has(key) and buttons[key].is_visible_in_tree():
 			buttons[key].grab_focus()
 			return
-	if exercise_button.is_visible_in_tree():
-		exercise_button.grab_focus()
+	var item: MartialChartNode = chart_view.node(chosen)
+	if item != null and item.is_visible_in_tree():
+		item.grab_focus()
 
 
 ## 空识 asks first when it would knock the player out; 游识 asks whom to go to. Both
@@ -595,10 +1003,18 @@ func _conjure(function_id: StringName) -> void:
 		_refocus("conjure:%s" % function_id)
 
 
+## 修炼's rows are on the 内力上限 card: pressing one brings that card up (a key the card did not show).
+func _to_cultivation() -> void:
+	var key: String = "cap:%s" % MartialChart.FORCE_CAP
+	if chart != null and chart.entry(key) != null and chosen != key:
+		_choose(key)
+
+
 ## 连续打坐 / 冥思 / 修行 with the amount in its box.
 func _cultivate(kind: TrainingRun.Kind) -> void:
 	if _session == null:
 		return
+	_to_cultivation()
 	var rows: Dictionary[TrainingRun.Kind, Array] = {
 		# TRANSLATORS: a continuous 打坐 / 冥思 / 修行 under way.
 		TrainingRun.Kind.EXERCISE: [exercise_amount, exercise_run_button, "连续打坐"],
@@ -646,6 +1062,7 @@ func _rest() -> void:
 
 func _exercise() -> void:
 	_last_lines = null
+	_to_cultivation()
 	if _session != null:
 		_session.martial_arts().exercise(int(exercise_amount.value))
 		refresh()
@@ -653,6 +1070,7 @@ func _exercise() -> void:
 
 func _enforce() -> void:
 	_last_lines = null
+	_to_cultivation()
 	if _session != null:
 		_session.martial_arts().enforce(int(enforce_amount.value))
 		refresh()
@@ -660,6 +1078,7 @@ func _enforce() -> void:
 
 func _meditate() -> void:
 	_last_lines = null
+	_to_cultivation()
 	if _session != null:
 		_session.martial_arts().meditate(int(meditate_amount.value))
 		refresh()
@@ -667,6 +1086,7 @@ func _meditate() -> void:
 
 func _respirate() -> void:
 	_last_lines = null
+	_to_cultivation()
 	if _session != null:
 		_session.martial_arts().respirate(int(respirate_amount.value))
 		refresh()
@@ -674,9 +1094,10 @@ func _respirate() -> void:
 
 ## A row with the amount meditate.c and respirate.c spend: at least 10, 30 as their help gives.
 func _cost_box(node_name: String) -> SpinBox:
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()
 	row.name = node_name
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	_into.add_child(row)
 	var amount := SpinBox.new()
 	amount.name = node_name + "Amount"
@@ -686,47 +1107,6 @@ func _cost_box(node_name: String) -> SpinBox:
 	amount.value = 30
 	row.add_child(amount)
 	return amount
-
-
-## A section: its card in the column being built, its title first; the rows after it go in.
-func _title(text: String) -> Label:
-	var card := PanelContainer.new()
-	card.name = "Card"
-	card.theme_type_variation = &"WellPanel"
-	_column_box.add_child(card)
-	_cards.append(card)
-	var rows := VBoxContainer.new()
-	rows.name = "Rows"
-	rows.add_theme_constant_override("separation", 6)
-	card.add_child(rows)
-	_into = rows
-	var label := _label("")
-	label.text = text
-	label.theme_type_variation = &"HeadingLabel"
-	return label
-
-
-func _column(parent: Node, node_name: String) -> VBoxContainer:
-	var column := VBoxContainer.new()
-	column.name = node_name
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 10)
-	parent.add_child(column)
-	return column
-
-
-## A card shows while anything under its title does (a section with no actions, 冥思 before
-## 法力, a run's bar).
-func _fit_cards() -> void:
-	for card: PanelContainer in _cards:
-		var rows: Node = card.get_child(0)
-		var shown: bool = false
-		for index: int in range(1, rows.get_child_count()):
-			var row := rows.get_child(index) as Control
-			if row != null and row.visible:
-				shown = true
-				break
-		card.visible = shown
 
 
 func _stat_line(node_name: String) -> StatCell:
@@ -743,15 +1123,6 @@ func _label(node_name: String) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_into.add_child(label)
 	return label
-
-
-func _flow(node_name: String) -> HFlowContainer:
-	var flow := HFlowContainer.new()
-	flow.name = node_name
-	flow.add_theme_constant_override("h_separation", 8)
-	flow.add_theme_constant_override("v_separation", 8)
-	_into.add_child(flow)
-	return flow
 
 
 func _button(parent: Node, node_name: String, text: String) -> Button:

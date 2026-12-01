@@ -320,9 +320,9 @@ func persistence_and_panel(tree: SceneTree) -> void:
 	var page: MartialArtsPage = session.shared_ui().martial_arts_page()
 	check(page.is_visible_in_tree() and page.buttons.has("enable:unarmed:liuh-ken"),"the 武学 page offers 激发柳家拳")
 	page.buttons["enable:unarmed:liuh-ken"].pressed.emit()
-	check(player.state.skills.mapped_skill(&"unarmed") == &"liuh-ken" and page._use_texts[&"unarmed"].text.contains("柳家拳 · 有效等级 7") and arts.last_lines[0].text == "Ok.","real button wiring / authoritative UI")
+	check(player.state.skills.mapped_skill(&"unarmed") == &"liuh-ken" and page.use_text(&"unarmed").contains("柳家拳 · 有效等级 7") and arts.last_lines[0].text == "Ok.","real button wiring / authoritative UI")
 	page.buttons["disable:unarmed"].pressed.emit()
-	check(player.state.skills.mapped_skill(&"unarmed").is_empty() and page._use_texts[&"unarmed"].text.contains("无 · 有效等级 2"),"immediate disable UI")
+	check(player.state.skills.mapped_skill(&"unarmed").is_empty() and page.use_text(&"unarmed").contains("无 · 有效等级 2"),"immediate disable UI")
 	var before_resources: Array[int] = [player.state.recovery.inner_force.current,player.state.recovery.mana.current,player.state.recovery.atman.current]
 	check(arts.enable(&"unarmed",&"liuh-ken") and arts.disable(&"unarmed"),"transitions succeed")
 	check(before_resources == [player.state.recovery.inner_force.current,player.state.recovery.mana.current,player.state.recovery.atman.current],"unarmed transitions never reset resources")

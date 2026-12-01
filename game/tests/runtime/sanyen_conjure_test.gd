@@ -388,10 +388,10 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	hud.open_martial_arts()
 	var page: MartialArtsPage = hud.martial_arts_page()
 	page.refresh()
-	_check(not page.buttons.has("conjure:void_sense") and not page.conjure_title.visible, "八识神通 not enabled: no 神通")
+	_check(not page.buttons.has("conjure:void_sense"), "八识神通 not enabled: no 神通")
 	_make_monk(player.state, 200, 300) # TEST-ONLY
 	page.refresh()
-	_check(page.buttons.has("conjure:void_sense") and page.buttons.has("conjure:drift_sense") and not page.buttons.has("conjure:heart_sense") and page.conjure_title.visible, "enabled: 空识 and 游识 on the page")
+	_check(page.buttons.has("conjure:void_sense") and page.buttons.has("conjure:drift_sense") and not page.buttons.has("conjure:heart_sense"), "enabled: 空识 and 游识 on the page")
 	_check(page.buttons["conjure:void_sense"].text == "空识神通" and page.buttons["conjure:drift_sense"].text == "游识神通" and page.buttons["conjure:void_sense"].tooltip_text.contains("50 灵力、50 精"), "their labels and costs")
 	player.state.essence = CharacterResourceState.new(200, 200, 200)
 	page.buttons["conjure:void_sense"].pressed.emit()

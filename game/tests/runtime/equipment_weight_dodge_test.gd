@@ -78,7 +78,7 @@ func _test_details_page_and_combat() -> void:
 	_check(not _details(map, &"test:thin").contains("轻功"), "a light sword shows no 轻功")
 	_hud.close_inventory()
 	_hud.open_martial_arts()
-	_check(not _page._use_texts.has(&"dodge"), "no dodge row yet (nothing learnt, nothing worn)")
+	_check(_page.chart.entry("skill:dodge") == null, "no 轻功 on the 武学谱 yet (nothing learnt, nothing worn)")
 	_hud.dismiss_current_panel()
 	_check(_session.wield_player_item(&"test:sword").succeeded, "the sword wielded")
 	_check(_session.martial_arts().apply_modifier(&"dodge") == -2, "apply/dodge -2")
@@ -118,7 +118,8 @@ func _details(map: WorldMapController, id: StringName) -> String:
 
 
 func _dodge_row() -> String:
-	return _page._use_texts[&"dodge"].text if _page._use_texts.has(&"dodge") else ""
+	# The 轻功 column shows once anything changes its effective level; its card says enable.c's line.
+	return _page.use_text(&"dodge") if _page.chart.entry("skill:dodge") != null else ""
 
 
 func _red(level: int) -> String:
