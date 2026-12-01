@@ -108,6 +108,8 @@ func _show(tip: TipDefinition) -> void:
 	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
 	_from_tab = _ui.menu.current_tab()
 	_card.show_text(tr(tip.hint))
+	# Unseen for its first frame: a wrapping line has no height until laid out (_place() then).
+	_card.modulate.a = 0.0
 	_card.visible = true
 	_place()
 
@@ -140,6 +142,8 @@ func _place() -> void:
 		foot = minf(foot, _ui.dialogue_box.get_global_rect().position.y - MARGIN)
 	_card.reset_size()
 	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
+	if _shown_for > 0.0:
+		_card.modulate.a = 1.0
 
 
 ## Nothing shows: a fight or a load (the HUD away), the shell's pause, a card, a question, a rest.
