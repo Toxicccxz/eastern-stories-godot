@@ -20913,14 +20913,14 @@ msgstr "Usar \"Sentido errante\": vas junto a alguien que ya conociste, incluso 
 msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
 msgstr "Usar \"Vista espectral\": ves a los fantasmas tantos segundos como tu nivel efectivo de Conjuros (30 de Poder arcano, 5 de Espíritu)."
 
-msgid "技能"
-msgstr "Habilidades"
+#~ msgid "技能"
+#~ msgstr "Habilidades"
 
-msgid "使用中的特殊技能"
-msgstr "Habilidades especiales en uso"
+#~ msgid "使用中的特殊技能"
+#~ msgstr "Habilidades especiales en uso"
 
-msgid "你现在没有使用任何特殊技能。"
-msgstr "Ahora no usas ninguna habilidad especial."
+#~ msgid "你现在没有使用任何特殊技能。"
+#~ msgstr "Ahora no usas ninguna habilidad especial."
 
 msgid "神通"
 msgstr "Artes sobrenaturales"
@@ -20967,11 +20967,11 @@ msgstr "Poder arcano {mana} / {max_mana}"
 msgid "灵力 {atman} / {max_atman}"
 msgstr "Poder místico {atman} / {max_atman}"
 
-msgid "{mark}{skill} - {rank} {level}/{progress}"
-msgstr "{mark}{skill} - {rank} {level}/{progress}"
+#~ msgid "{mark}{skill} - {rank} {level}/{progress}"
+#~ msgstr "{mark}{skill} - {rank} {level}/{progress}"
 
-msgid "你目前并没有学会任何技能。"
-msgstr "Aún no has aprendido ninguna habilidad."
+#~ msgid "你目前并没有学会任何技能。"
+#~ msgstr "Aún no has aprendido ninguna habilidad."
 
 msgid "{use}：{skill} · 有效等级 {level}"
 msgstr "{use}: {skill} · nivel efectivo {level}"
@@ -20991,8 +20991,8 @@ msgstr "La práctica solo acumula progreso; subirá de nivel cuando {basic} lleg
 msgid "这一级的进度已攒满，先把{basic}提高到 {level} 级"
 msgstr "El progreso de este nivel está lleno; sube antes {basic} al nivel {level}"
 
-msgid "激发%s"
-msgstr "Activar %s"
+#~ msgid "激发%s"
+#~ msgstr "Activar %s"
 
 msgid "练习"
 msgstr "Practicar"
@@ -42331,3 +42331,99 @@ msgstr "{menu_open} abre el menú: misiones, mochila, artes y mapa están ahí."
 
 msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
 msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas. La página Mapa es una maqueta con los lugares por donde has pasado, y marca Shifus y tiendas. {ui_cancel} te devuelve al juego."
+
+msgid "杂学"
+msgstr "Saberes varios"
+
+msgid "内力上限"
+msgstr "Máximo de fuerza interior"
+
+msgid "？？？"
+msgstr "¿¿??"
+
+msgid "激发{skill}：{use}还空着，激发了才用得上"
+msgstr "Activar: {skill}. {use} todavía no tiene nada activado, y un arte solo cuenta una vez activado"
+
+msgid "练习{skill}：还能练到 {level} 级"
+msgstr "Practicar: {skill}. Todavía puede llegar al nivel {level}"
+
+msgid "向{teacher}请教{skill}：你还没学过"
+msgstr "Aprender con {teacher}{:el}: {skill}. Todavía no lo aprendiste"
+
+msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
+msgstr "Aprender con {teacher}{:el}: {basic}. {special} ya está a la misma altura y la práctica espera a que suba"
+
+msgid "打坐：最大内力还能练到 {cap}"
+msgstr "Meditar: el máximo de fuerza interior todavía puede llegar a {cap}"
+
+msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
+msgstr "Fuerza interior: el máximo llegó a su tope ({cap}); sube antes {basic}"
+
+msgid "武学谱"
+msgstr "Tabla de artes"
+
+msgid "谱"
+msgstr "Tabla"
+
+msgid "经脉"
+msgstr "Meridianos"
+
+msgid "梅枝"
+msgstr "Rama de ciruelo"
+
+msgid "基本功"
+msgstr "Arte básica"
+
+msgid "特殊武功"
+msgstr "Arte especial"
+
+msgid "修炼"
+msgstr "Cultivo"
+
+msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
+msgstr "Ahora no hay nada que entrenar: busca a alguien que te enseñe o sal a recorrer el mundo."
+
+msgid "下一步"
+msgstr "Siguiente"
+
+msgid "{level} 级 · {rank} · 这一级 {percent}%"
+msgstr "Nivel {level} · {rank} · {percent}% de este nivel"
+
+msgid "指路：去找{who}"
+msgstr "Guía: {who}{:el}"
+
+msgid "还有 {count} 招另有机缘，时候到了自然会知道。"
+msgstr "Hay {count} técnicas más que llegan por otros caminos; ya sabrás de ellas a su tiempo."
+
+msgid "学会{skill}就有这一招。"
+msgstr "Aprende {skill} y esta técnica será tuya."
+
+msgid "激发{skill}之后才用得出来。"
+msgstr "Se puede usar una vez activado: {skill}."
+
+msgid "出自{skill}。"
+msgstr "Técnica de {skill}."
+
+msgid "可激发为：{uses}"
+msgstr "Se puede activar como: {uses}"
+
+msgid "还没激发：激发了才会在战斗里用上它。"
+msgstr "Sin activar: solo se usa en combate una vez activado."
+
+msgid "{teacher}教这门功夫，自己会到 {level} 级"
+msgstr "Enseña este arte: {teacher}{:el}, que lo domina hasta el nivel {level}"
+
+msgid "还没学：可以向{teacher}请教"
+msgstr "Sin aprender: puedes aprenderlo con {teacher}{:el}"
+
+msgid "已指路：去找{who}。"
+msgstr "Guía activada: {who}{:el}."
+
+msgid "激发为{use}"
+msgstr "Activar como {use}"
+
+msgid "停用{use}"
+msgstr "Desactivar: {use}"
+
+msgid "{level} 级"
+msgstr "Nivel {level}"

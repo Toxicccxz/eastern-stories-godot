@@ -4852,6 +4852,51 @@ msgstr ""
 msgid "{npc}拿起{container}咕噜噜地喝了几口{liquid}。"
 msgstr ""
 
+#. the 武学谱's 杂学 column: basic skills no use takes (读书识字, 音律 …).
+#: application/martial/martial_chart.gd
+msgid "杂学"
+msgstr ""
+
+#. the 武学谱's node for the maximum 内力 打坐 builds.
+#: application/martial/martial_chart.gd
+msgid "内力上限"
+msgstr ""
+
+#. the 武学谱: a 绝招 the player has no way to yet that the game does not name (ES2 never says how).
+#: application/martial/martial_chart.gd
+msgid "？？？"
+msgstr ""
+
+#. the 武学谱's 下一步: a learned skill nothing is enabled with ({use} 剑法 …): 激发 it.
+#: application/martial/martial_chart.gd
+msgid "激发{skill}：{use}还空着，激发了才用得上"
+msgstr ""
+
+#. the 武学谱's 下一步: practice raises {skill} to {level} (its basic skill's level).
+#: application/martial/martial_chart.gd
+msgid "练习{skill}：还能练到 {level} 级"
+msgstr ""
+
+#. the 武学谱's 下一步: {teacher} (the master, or someone met) teaches {skill}, which the player has not learned.
+#: application/martial/martial_chart.gd
+msgid "向{teacher}请教{skill}：你还没学过"
+msgstr ""
+
+#. the 武学谱's 下一步: {special} is as high as {basic}; practice stops until {basic} grows: ask {teacher}.
+#: application/martial/martial_chart.gd
+msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
+msgstr ""
+
+#. the 武学谱's 下一步: 打坐 raises the maximum 内力 to {cap}.
+#: application/martial/martial_chart.gd
+msgid "打坐：最大内力还能练到 {cap}"
+msgstr ""
+
+#. the 武学谱's 下一步: the maximum 内力 is at its bottleneck {cap}; {basic} must grow first.
+#: application/martial/martial_chart.gd
+msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
+msgstr ""
+
 #. told once, when the player's 杀气 (bellicosity) first gets high enough that entering a place with people may make them attack someone by themselves.
 #: core/characters/berserk.gd
 msgid "你胸中杀气翻涌，渐渐压不住了：杀气这么重，走进有人的地方时，你可能会控制不住，向人出手。"
@@ -5250,10 +5295,11 @@ msgstr ""
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
+#. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
 #. between two conditions on the HUD (蛇毒).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -8048,7 +8094,7 @@ msgstr ""
 
 #. the title over the card of one who used a special move the game has no name for.
 #. a move of that tag in a beat habit: {tag} 快 / 重 / 虚 / 守 / 平.
-#: presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/codex/codex_content.gd
+#: presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/codex/codex_content.gd ui/world/martial_arts_page.gd
 msgid "绝招"
 msgstr ""
 
@@ -8919,6 +8965,7 @@ msgstr ""
 msgid "取消：%s"
 msgstr ""
 
+#. enable.c: a use (拳脚, 剑法 …), the skill enabled for it (or 无) and the effective level.
 #: presentation/battle/battle_presentation_projection.gd runtime/world/services/hockshop_service.gd ui/world/martial_arts_page.gd
 msgid "无"
 msgstr ""
@@ -11930,6 +11977,26 @@ msgstr ""
 msgid "震古铄今"
 msgstr ""
 
+#. the 武学 page's title over the tree of the player's skills.
+#: ui/world/martial_arts_page.gd
+msgid "武学谱"
+msgstr ""
+
+#. the 武学谱's three looks, as tabs: 谱 (columns of boards), 经脉 (a seated figure's meridians), 梅枝 (a plum branch).
+#: ui/world/martial_arts_page.gd
+msgid "谱"
+msgstr ""
+
+#. the 武学谱's three looks, as tabs: 谱 (columns of boards), 经脉 (a seated figure's meridians), 梅枝 (a plum branch).
+#: ui/world/martial_arts_page.gd
+msgid "经脉"
+msgstr ""
+
+#. the 武学谱's three looks, as tabs: 谱 (columns of boards), 经脉 (a seated figure's meridians), 梅枝 (a plum branch).
+#: ui/world/martial_arts_page.gd
+msgid "梅枝"
+msgstr ""
+
 #: ui/world/martial_arts_page.gd
 msgid "施展「空识神通」：静思入定，有机会把灵力化为潜能（50 灵力、50 精）；也可能潜能降低，或一无所获。"
 msgstr ""
@@ -11943,24 +12010,19 @@ msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有�
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
-msgid "技能"
+msgid "基本功"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
-msgid "使用中的特殊技能"
-msgstr ""
-
-#: ui/world/martial_arts_page.gd
-msgid "你现在没有使用任何特殊技能。"
+msgid "特殊武功"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
 msgid "神通"
 msgstr ""
 
-#. guide.learn paragraphs
-#: ui/world/martial_arts_page.gd data/common/codex.json
-msgid "自学"
+#: ui/world/martial_arts_page.gd
+msgid "修炼"
 msgstr ""
 
 #. guide.learn paragraphs
@@ -12025,18 +12087,74 @@ msgstr ""
 msgid "灵力 {atman} / {max_atman}"
 msgstr ""
 
-#. skills.c: {mark} is □ for an enabled skill, {rank} its rank, {level}/{progress} level and learning progress.
+#. the 武学谱's 下一步 when nothing waits (every skill as high as it goes for now).
 #: ui/world/martial_arts_page.gd
-msgid "{mark}{skill} - {rank} {level}/{progress}"
+msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
 msgstr ""
 
+#. the 武学谱's 下一步's lead word, before one or two steps.
 #: ui/world/martial_arts_page.gd
-msgid "你目前并没有学会任何技能。"
+msgid "下一步"
+msgstr ""
+
+#. the 武学谱 card: {level} the skill's level, {rank} its rank (半生不熟 …), {percent} progress to the next level.
+#: ui/world/martial_arts_page.gd
+msgid "{level} 级 · {rank} · 这一级 {percent}%"
+msgstr ""
+
+#. the 武学谱 card: 指路 to {who}, who teaches the chosen skill.
+#: ui/world/martial_arts_page.gd
+msgid "指路：去找{who}"
+msgstr ""
+
+#. the 武学谱 card of the 绝招 of a skill the player has no way to yet (ES2 never says how): {count} how many.
+#: ui/world/martial_arts_page.gd
+msgid "还有 {count} 招另有机缘，时候到了自然会知道。"
+msgstr ""
+
+#. the 武学谱 card of a 绝招 / 运功: {skill} the art it belongs to, not learned yet.
+#: ui/world/martial_arts_page.gd
+msgid "学会{skill}就有这一招。"
+msgstr ""
+
+#. the same once {skill} is learned but not enabled for any use.
+#: ui/world/martial_arts_page.gd
+msgid "激发{skill}之后才用得出来。"
+msgstr ""
+
+#. the 武学谱 card of a 绝招 / 运功: {skill} the art it belongs to.
+#: ui/world/martial_arts_page.gd
+msgid "出自{skill}。"
+msgstr ""
+
+#. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
+#: ui/world/martial_arts_page.gd
+msgid "可激发为：{uses}"
+msgstr ""
+
+#. the 武学谱 card of a learned special skill enabled for nothing.
+#: ui/world/martial_arts_page.gd
+msgid "还没激发：激发了才会在战斗里用上它。"
+msgstr ""
+
+#. the 武学谱 card: {teacher} teaches this skill, up to {level} (the teacher's own level).
+#: ui/world/martial_arts_page.gd
+msgid "{teacher}教这门功夫，自己会到 {level} 级"
+msgstr ""
+
+#. the 武学谱 card of a skill not learned yet: ask {teacher}.
+#: ui/world/martial_arts_page.gd
+msgid "还没学：可以向{teacher}请教"
 msgstr ""
 
 #. enable.c: a use (拳脚, 剑法 …), the skill enabled for it (or 无) and the effective level.
 #: ui/world/martial_arts_page.gd
 msgid "{use}：{skill} · 有效等级 {level}"
+msgstr ""
+
+#. the 武学谱 after 指路: {who} the teacher the marker in the world now leads to.
+#: ui/world/martial_arts_page.gd
+msgid "已指路：去找{who}。"
 msgstr ""
 
 #. the 武学 page under 打坐 / 冥思 / 修行: the maximum {resource} (内力 …) can grow to {cap} (the bottleneck).
@@ -12064,8 +12182,9 @@ msgstr ""
 msgid "这一级的进度已攒满，先把{basic}提高到 {level} 级"
 msgstr ""
 
+#. the 武学谱 card: enable the chosen skill for {use} (剑法, 招架 …).
 #: ui/world/martial_arts_page.gd
-msgid "激发%s"
+msgid "激发为{use}"
 msgstr ""
 
 #. guide.learn paragraphs
@@ -12078,8 +12197,14 @@ msgstr ""
 msgid "连续练习"
 msgstr ""
 
+#. the 武学谱 card: stop using the chosen skill for {use}.
 #: ui/world/martial_arts_page.gd
 msgid "停用"
+msgstr ""
+
+#. the 武学谱 card: stop using the chosen skill for {use}.
+#: ui/world/martial_arts_page.gd
+msgid "停用{use}"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
@@ -12093,6 +12218,11 @@ msgstr ""
 #. a continuous 练习 under way: %s the skill practised.
 #: ui/world/martial_arts_page.gd
 msgid "连续练习%s"
+msgstr ""
+
+#. the 武学谱 over an entry that just rose a level: {level} the new level.
+#: ui/world/martial_chart_view.gd
+msgid "{level} 级"
 msgstr ""
 
 #: ui/world/oldpine_loot_panel.gd ui/world/player_inventory_panel.gd
@@ -24477,6 +24607,11 @@ msgstr ""
 #. guide.learn paragraphs
 #: data/common/codex.json
 msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
+msgstr ""
+
+#. guide.learn paragraphs
+#: data/common/codex.json
+msgid "自学"
 msgstr ""
 
 #. guide.learn paragraphs

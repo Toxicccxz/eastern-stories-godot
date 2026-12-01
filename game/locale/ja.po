@@ -28708,14 +28708,14 @@ msgstr "「遊識神通」を使う：会ったことのある人のそばへ行
 msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
 msgstr "「陰陽眼」を使う：幽霊が見えるようになります。続く秒数は呪文の有効レベルと同じです（法力30・神5）。"
 
-msgid "技能"
-msgstr "技能"
+#~ msgid "技能"
+#~ msgstr "技能"
 
-msgid "使用中的特殊技能"
-msgstr "使用中の特殊技能"
+#~ msgid "使用中的特殊技能"
+#~ msgstr "使用中の特殊技能"
 
-msgid "你现在没有使用任何特殊技能。"
-msgstr "今は特殊技能を何も使っていない。"
+#~ msgid "你现在没有使用任何特殊技能。"
+#~ msgstr "今は特殊技能を何も使っていない。"
 
 msgid "神通"
 msgstr "神通"
@@ -28762,11 +28762,11 @@ msgstr "法力 {mana} / {max_mana}"
 msgid "灵力 {atman} / {max_atman}"
 msgstr "霊力 {atman} / {max_atman}"
 
-msgid "{mark}{skill} - {rank} {level}/{progress}"
-msgstr "{mark}{skill} - {rank} {level}/{progress}"
+#~ msgid "{mark}{skill} - {rank} {level}/{progress}"
+#~ msgstr "{mark}{skill} - {rank} {level}/{progress}"
 
-msgid "你目前并没有学会任何技能。"
-msgstr "まだ何の技能も身につけていない。"
+#~ msgid "你目前并没有学会任何技能。"
+#~ msgstr "まだ何の技能も身につけていない。"
 
 msgid "{use}：{skill} · 有效等级 {level}"
 msgstr "{use}：{skill} · 有効レベル {level}"
@@ -28786,8 +28786,8 @@ msgstr "練習では習得度がたまるだけです。{basic}がレベル{leve
 msgid "这一级的进度已攒满，先把{basic}提高到 {level} 级"
 msgstr "このレベルの習得度はいっぱいです。先に{basic}をレベル{level}まで上げてください"
 
-msgid "激发%s"
-msgstr "%sを充てる"
+#~ msgid "激发%s"
+#~ msgstr "%sを充てる"
 
 msgid "练习"
 msgstr "練習"
@@ -42401,3 +42401,99 @@ msgstr "{menu_open} でメニューを開きます。任務、持ち物、武学
 
 msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
 msgstr "{menu_tab_previous} {menu_tab_next} でページをめくります。「地図」は箱庭で、歩いた場所と師父や店が示されます。{ui_cancel} で江湖へ戻ります。"
+
+msgid "杂学"
+msgstr "雑学"
+
+msgid "内力上限"
+msgstr "内力の上限"
+
+msgid "？？？"
+msgstr "？？？"
+
+msgid "激发{skill}：{use}还空着，激发了才用得上"
+msgstr "{skill}を充てる：{use}はまだ空いています。充ててはじめて使えます"
+
+msgid "练习{skill}：还能练到 {level} 级"
+msgstr "{skill}を練習：まだレベル{level}まで上げられます"
+
+msgid "向{teacher}请教{skill}：你还没学过"
+msgstr "{teacher}に{skill}の教えを請う：まだ習っていません"
+
+msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
+msgstr "{teacher}に{basic}の教えを請う：{special}はもう同じ高さで、練習は{basic}が上がるのを待ちます"
+
+msgid "打坐：最大内力还能练到 {cap}"
+msgstr "打坐：最大内力はまだ{cap}まで上げられます"
+
+msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
+msgstr "最大内力が壁に達しました（{cap}）。先に{basic}を上げてください"
+
+msgid "武学谱"
+msgstr "武学譜"
+
+msgid "谱"
+msgstr "譜"
+
+msgid "经脉"
+msgstr "経脈"
+
+msgid "梅枝"
+msgstr "梅の枝"
+
+msgid "基本功"
+msgstr "基本功"
+
+msgid "特殊武功"
+msgstr "特殊武功"
+
+msgid "修炼"
+msgstr "修練"
+
+msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
+msgstr "今すぐ練れるものはありません。誰かに教えを請うか、江湖を歩いてみましょう。"
+
+msgid "下一步"
+msgstr "次の一手"
+
+msgid "{level} 级 · {rank} · 这一级 {percent}%"
+msgstr "レベル{level} · {rank} · このレベル{percent}%"
+
+msgid "指路：去找{who}"
+msgstr "道しるべ：{who}のもとへ"
+
+msgid "还有 {count} 招另有机缘，时候到了自然会知道。"
+msgstr "ほかに{count}つの技が別の機縁を待っています。時が来れば分かるでしょう。"
+
+msgid "学会{skill}就有这一招。"
+msgstr "{skill}を習えばこの技が身につきます。"
+
+msgid "激发{skill}之后才用得出来。"
+msgstr "{skill}を充ててはじめて使えます。"
+
+msgid "出自{skill}。"
+msgstr "{skill}の技。"
+
+msgid "可激发为：{uses}"
+msgstr "充てられる先：{uses}"
+
+msgid "还没激发：激发了才会在战斗里用上它。"
+msgstr "まだ充てていません：充ててはじめて戦いで使われます。"
+
+msgid "{teacher}教这门功夫，自己会到 {level} 级"
+msgstr "{teacher}がこの武功を教え、自身はレベル{level}まで修めています"
+
+msgid "还没学：可以向{teacher}请教"
+msgstr "未修得：{teacher}に教えを請えます"
+
+msgid "已指路：去找{who}。"
+msgstr "道しるべを置いた：{who}のもとへ。"
+
+msgid "激发为{use}"
+msgstr "{use}に充てる"
+
+msgid "停用{use}"
+msgstr "{use}から外す"
+
+msgid "{level} 级"
+msgstr "レベル{level}"

@@ -22,6 +22,7 @@ const GRAPHICS_QUALITY_KEY: String = "graphics_quality"
 const QUALITY_HINT_KEY: String = "quality_hint_told"
 const FOCUS_PAUSE_KEY: String = "pause_on_focus_loss"
 const DIALOGUE_AUTO_KEY: String = "dialogue_auto"
+const MARTIAL_CHART_KEY: String = "martial_chart"
 const NEWCOMER_TIPS_KEY: String = "newcomer_tips"
 const TIPS_LEARNED_KEY: String = "tips_learned"
 ## Version 1 had no language; it is read as following the system language.
@@ -51,8 +52,10 @@ const VERSION_WITHOUT_QUALITY: int = 11
 const VERSION_WITHOUT_FOCUS_PAUSE: int = 12
 ## Version 13 had no 对白自动继续; it reads as on.
 const VERSION_WITHOUT_DIALOGUE_AUTO: int = 13
-## Version 14 had no 新手提示; it reads as on, no tip learned.
-const VERSION_WITHOUT_TIPS: int = 14
+## Version 14 had no 武学谱 look; it reads as 谱.
+const VERSION_WITHOUT_MARTIAL_CHART: int = 14
+## Version 15 had no 新手提示; it reads as on, no tip learned.
+const VERSION_WITHOUT_TIPS: int = 15
 
 var _files: SaveFileOperations
 
@@ -81,7 +84,7 @@ func load() -> ApplicationSettingsResult:
 	if typeof(version_value) != TYPE_INT:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	var version: int = int(version_value)
-	if version not in [ApplicationSettingsSnapshot.SCHEMA_VERSION, VERSION_WITHOUT_LANGUAGE, VERSION_WITHOUT_BATTLE, VERSION_WITHOUT_UI_SCALE, VERSION_WITHOUT_KNOCKOUT, VERSION_WITHOUT_OBJECTIVE, VERSION_WITHOUT_DAY_NIGHT, VERSION_WITHOUT_AUTOSAVE_NOTICE, VERSION_WITHOUT_DISPLAY, VERSION_WITHOUT_VOLUME, VERSION_WITHOUT_OPENING, VERSION_WITHOUT_QUALITY, VERSION_WITHOUT_FOCUS_PAUSE, VERSION_WITHOUT_DIALOGUE_AUTO, VERSION_WITHOUT_TIPS]:
+	if version not in [ApplicationSettingsSnapshot.SCHEMA_VERSION, VERSION_WITHOUT_LANGUAGE, VERSION_WITHOUT_BATTLE, VERSION_WITHOUT_UI_SCALE, VERSION_WITHOUT_KNOCKOUT, VERSION_WITHOUT_OBJECTIVE, VERSION_WITHOUT_DAY_NIGHT, VERSION_WITHOUT_AUTOSAVE_NOTICE, VERSION_WITHOUT_DISPLAY, VERSION_WITHOUT_VOLUME, VERSION_WITHOUT_OPENING, VERSION_WITHOUT_QUALITY, VERSION_WITHOUT_FOCUS_PAUSE, VERSION_WITHOUT_DIALOGUE_AUTO, VERSION_WITHOUT_MARTIAL_CHART, VERSION_WITHOUT_TIPS]:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.UNSUPPORTED_VERSION)
 	if not _has_exact_structure(config, version):
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
@@ -152,6 +155,10 @@ func load() -> ApplicationSettingsResult:
 	var dialogue_auto_value: Variant = config.get_value(SECTION, DIALOGUE_AUTO_KEY, true)
 	if typeof(dialogue_auto_value) != TYPE_BOOL:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
+	var chart_value: Variant = config.get_value(SECTION, MARTIAL_CHART_KEY, MartialChartPreference.storage_value(MartialChartPreference.Value.SCROLL))
+	var chart: int = MartialChartPreference.from_storage(String(chart_value)) if typeof(chart_value) == TYPE_STRING else -1
+	if not MartialChartPreference.is_valid(chart):
+		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	var tips_value: Variant = config.get_value(SECTION, NEWCOMER_TIPS_KEY, true)
 	if typeof(tips_value) != TYPE_BOOL:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
@@ -160,7 +167,7 @@ func load() -> ApplicationSettingsResult:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	return ApplicationSettingsResult.success(
 		ApplicationSettingsSnapshot.new(
-			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), int(scale_value), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), bool(tips_value), learned_value as PackedStringArray
+			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), int(scale_value), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), chart, bool(tips_value), learned_value as PackedStringArray
 		)
 	)
 
@@ -193,6 +200,7 @@ func write(snapshot: ApplicationSettingsSnapshot) -> ApplicationSettingsResult:
 	config.set_value(SECTION, QUALITY_HINT_KEY, snapshot.quality_hint_told())
 	config.set_value(SECTION, FOCUS_PAUSE_KEY, snapshot.pause_on_focus_loss())
 	config.set_value(SECTION, DIALOGUE_AUTO_KEY, snapshot.dialogue_auto())
+	config.set_value(SECTION, MARTIAL_CHART_KEY, MartialChartPreference.storage_value(snapshot.martial_chart_style()))
 	config.set_value(SECTION, NEWCOMER_TIPS_KEY, snapshot.newcomer_tips())
 	config.set_value(SECTION, TIPS_LEARNED_KEY, snapshot.tips_learned())
 	var error: int = _files.write_bytes(SETTINGS_PATH, config.encode_to_text().to_utf8_buffer())
@@ -231,8 +239,10 @@ func _has_exact_structure(config: ConfigFile, version: int) -> bool:
 		expected.append_array([GRAPHICS_QUALITY_KEY, QUALITY_HINT_KEY])
 	if version >= VERSION_WITHOUT_DIALOGUE_AUTO:
 		expected.append(FOCUS_PAUSE_KEY)
-	if version >= VERSION_WITHOUT_TIPS:
+	if version >= VERSION_WITHOUT_MARTIAL_CHART:
 		expected.append(DIALOGUE_AUTO_KEY)
+	if version >= VERSION_WITHOUT_TIPS:
+		expected.append(MARTIAL_CHART_KEY)
 	if version == ApplicationSettingsSnapshot.SCHEMA_VERSION:
 		expected.append_array([NEWCOMER_TIPS_KEY, TIPS_LEARNED_KEY])
 	if keys.size() != expected.size():

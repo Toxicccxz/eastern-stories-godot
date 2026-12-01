@@ -242,7 +242,7 @@ func _test_focus_pause_setting() -> void:
 	_check(back.snapshot().with_ui_scale(125).pause_on_focus_loss() == false, "another setting changed keeps it")
 	var lines := PackedStringArray()
 	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=12").split("\n"):
-		if not line.begins_with("pause_on_focus_loss=") and not line.begins_with("dialogue_auto=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
+		if not line.begins_with("pause_on_focus_loss=") and not line.begins_with("dialogue_auto=") and not line.begins_with("martial_chart=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
 			lines.append(line)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = "\n".join(lines).to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
@@ -260,7 +260,7 @@ func _test_dialogue_auto_setting() -> void:
 	_check(back.snapshot().with_ui_scale(125).dialogue_auto() == false and back.snapshot().with_pause_on_focus_loss(false).dialogue_auto() == false, "another setting changed keeps it")
 	var lines := PackedStringArray()
 	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=13").split("\n"):
-		if not line.begins_with("dialogue_auto=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
+		if not line.begins_with("dialogue_auto=") and not line.begins_with("martial_chart=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
 			lines.append(line)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = "\n".join(lines).to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()

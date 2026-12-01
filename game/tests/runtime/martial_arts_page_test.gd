@@ -32,6 +32,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_force_route(tree)
 	await _test_sword_route(tree)
 	_test_self_learn_and_study()
+	_test_looks()
 	_test_availability()
 	# Continue is ES2's login: race/human.c adds max_force 50 / 4 to max kee. With that
 	# applied first, the round trip is exact.
@@ -78,7 +79,7 @@ func _test_force_route(tree: SceneTree) -> void:
 	_check(_state.skills.mapped_skill(&"force") == &"fonxanforce" and _state.recovery.inner_force.current == 0, "enable force fonxanforce empties force")
 	_check(_last() == ["Ok.", "你改用另一种内功，内力必须重新锻炼。"], "enable.c's lines " + str(_last()))
 	_check(not _page.buttons.has("enable:force:fonxanforce") and _page.buttons.has("disable:force") and _page.buttons.has("practice:force"), "the enabled skill is not offered again (it would empty force)")
-	_check(_page.skills_text.text.contains("□封山派内功"), "skills.c marks the enabled skill: " + _page.skills_text.text)
+	_check(_page.chart.entry("skill:fonxanforce").mapped_uses == [&"force"] and _page.chart_view.node("skill:fonxanforce") != null, "the 武学谱 marks the enabled skill")
 	_page.buttons["practice:force"].pressed.emit()
 	_check(_last() == ["封山派内功只能用学的，或是从运用中增加熟练度。"], "fonxanforce.c refuses practice")
 	@warning_ignore("integer_division")
@@ -127,7 +128,7 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_check(focused != null and focused == _page.buttons.get("disable:sword"), "focus moves to 停用 after 激发 (the button is rebuilt)")
 	@warning_ignore("integer_division")
 	var effective: int = _state.skills.raw_level(&"sword") / 2 + _state.skills.raw_level(&"fonxansword")
-	_check(_page._use_texts[&"sword"].text.get_slice("\n", 0) == "剑法：封山剑法 · 有效等级 %d" % effective, "enable.c's list: " + _page._use_texts[&"sword"].text)
+	_check(_page.use_text(&"sword").get_slice("\n", 0) == "剑法：封山剑法 · 有效等级 %d" % effective, "enable.c's list: " + _page.use_text(&"sword"))
 	_check(_state.recovery.inner_force.current == 50, "enabling a sword skill keeps force")
 	_check(_page.buttons.has("enable:parry:fonxansword"), "封山剑法 can be enabled for parry too")
 	_page.buttons["enable:parry:fonxansword"].pressed.emit()
@@ -136,7 +137,7 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_check(_learn_to(&"parry", 1), "基本招架 learnt")
 	_hud.open_martial_arts()
 	_page.buttons["enable:parry:fonxansword"].pressed.emit()
-	_check(_state.skills.mapped_skill(&"parry") == &"fonxansword" and _page._use_texts[&"parry"].text.begins_with("招架：封山剑法"), "封山剑法 enabled for parry")
+	_check(_state.skills.mapped_skill(&"parry") == &"fonxansword" and _page.use_text(&"parry").begins_with("招架：封山剑法"), "封山剑法 enabled for parry")
 	_heal()
 	var kee: int = _state.vitality.current
 	_page.buttons["practice:sword"].pressed.emit()
@@ -155,7 +156,7 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_check(_player.armor.is_worn(&"test:silk_cloth"), "the jacket worn")
 	_page.refresh()
 	var cyan: String = "[color=#%s]6[/color]" % SharedGameplayUI.ES2_COLORS[ColoredLine.HIC].to_html(false)
-	_check(_page._use_texts.has(&"dodge") and _page._use_texts[&"dodge"].text == "轻功：无 · 有效等级 %s" % cyan, "apply/dodge counts, in HIC: " + str(_page._use_texts.get(&"dodge")))
+	_check(_page.use_text(&"dodge") == "轻功：无 · 有效等级 %s" % cyan, "apply/dodge counts, in HIC: " + _page.use_text(&"dodge"))
 	_hud.dismiss_current_panel()
 
 
@@ -183,6 +184,30 @@ func _test_self_learn_and_study() -> void:
 	_page.buttons["study:test:old_book"].pressed.emit()
 	_check(_last() == ["你研读了一会儿，但是发现上面所说的对你而言都太浅了，没有学到任何东西。"], "the book teaches to 10")
 	_state.skills.set_raw_level(&"force", 5)
+	_hud.dismiss_current_panel()
+
+
+## 武学谱 (DECISIONS「武学谱」): the three looks switch at any time (a setting); every entry is on
+## each; in 经脉 and 梅枝 a skill's 绝招 fold beside it until the skill (or one of them) is chosen.
+func _test_looks() -> void:
+	var before: int = MartialChartPreference.style
+	_hud.open_martial_arts()
+	for style: int in [MartialChartPreference.Value.MERIDIAN, MartialChartPreference.Value.PLUM, MartialChartPreference.Value.SCROLL]:
+		_page.look_buttons[style].pressed.emit()
+		var missing: Array[String] = []
+		for item: MartialChart.Entry in _page.chart.entries():
+			if _page.chart_view.node(item.key) == null:
+				missing.append(item.key)
+		_check(MartialChartPreference.style == style and _page.chart_view.style == style and _page.look_buttons[style].button_pressed and missing.is_empty(), "look %d: every entry drawn %s" % [style, missing])
+	_page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
+	_page._choose("skill:sword")
+	var jab: MartialChartNode = _page.chart_view.node("perform:fonxansword:swordjab")
+	_check(jab != null and jab.folded, "经脉: 封山剑法's 绝招 folded while 基本剑法 is chosen")
+	_page._choose("skill:fonxansword")
+	_check(not jab.folded and _page.card_title.text == "封山剑法", "choosing 封山剑法 opens its 绝招; the card shows it")
+	_page._choose("perform:fonxansword:swordjab")
+	_check(not jab.folded and _page.card_kind.text == "绝招", "a 绝招 chosen keeps its skill open")
+	_page.look_buttons[before].pressed.emit()
 	_hud.dismiss_current_panel()
 
 

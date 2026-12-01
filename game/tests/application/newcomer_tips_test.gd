@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## 新手提示 A (owner, 2026-12-01; DECISIONS「新手提示」): tips.json loads and names real input
-## actions; the settings file's fifteenth version keeps 新手提示 and what this machine learned;
+## actions; the settings file's sixteenth version keeps 新手提示 and what this machine learned;
 ## in the world each tip shows at its moment, one at a time, and goes once done (walk, E, close,
 ## ask, the menu and its pages), the read-only one after its time; learned tips stay learned and
 ## are kept at once; off shows none; the 百科 lists what was learned.
@@ -67,29 +67,27 @@ func _test_definition() -> void:
 	devices.set_kind(kind)
 
 
-## Version 14 reads as on, none learned; 15 keeps both; a 15 without them is refused.
+## Version 15 reads as on, none learned; 16 keeps both; a 16 without them is refused.
 func _test_settings() -> void:
 	var files := ShellTests.MemoryFiles.new()
 	var repository := ApplicationSettingsRepository.new(files)
 	repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(60).with_dialogue_auto(false))
 	var lines: PackedStringArray = []
-	for line: String in files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8().split("
-"):
+	for line: String in files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8().split("\n"):
 		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned"):
-			lines.append(line.replace("schema_version=15", "schema_version=14"))
-	var v14: String = "
-".join(lines)
-	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v14.to_utf8_buffer()
+			lines.append(line.replace("schema_version=16", "schema_version=15"))
+	var v15: String = "\n".join(lines)
+	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
-	_check(old.succeeded() and old.snapshot().newcomer_tips() and old.snapshot().tips_learned().is_empty() and not old.snapshot().dialogue_auto() and old.snapshot().master_volume() == 60, "a version 14 file: tips on, none learned, the rest kept (%s)" % old.outcome())
+	_check(old.succeeded() and old.snapshot().newcomer_tips() and old.snapshot().tips_learned().is_empty() and not old.snapshot().dialogue_auto() and old.snapshot().master_volume() == 60, "a version 15 file: tips on, none learned, the rest kept (%s)" % old.outcome())
 	if not old.succeeded():
 		return
 	var written: ApplicationSettingsResult = repository.write(old.snapshot().with_newcomer_tips(false).with_tips_learned(PackedStringArray(["move", "talk"])))
 	var back: ApplicationSettingsResult = repository.load()
-	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == 15 and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
+	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == 16 and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
 	_check(back.snapshot().with_battle(BattlePace.Speed.SLOW, true, BattlePace.AfterKnockout.ASK).tips_learned().size() == 2, "another setting keeps what was learned")
-	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v14.replace("schema_version=14", "schema_version=15").to_utf8_buffer()
-	_check(repository.load().outcome() == ApplicationSettingsResult.Outcome.INVALID_SETTINGS, "a version 15 file without them is refused")
+	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.replace("schema_version=15", "schema_version=16").to_utf8_buffer()
+	_check(repository.load().outcome() == ApplicationSettingsResult.Outcome.INVALID_SETTINGS, "a version 16 file without them is refused")
 	ApplicationSettingsService._apply_battle(back.snapshot())
 	_check(not NewcomerTips.shown and NewcomerTips.is_learned(&"talk"), "applied")
 	ApplicationSettingsService._apply_battle(ApplicationSettingsSnapshot.defaults())
