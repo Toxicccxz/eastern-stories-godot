@@ -8,6 +8,7 @@
 		"ko": {"form": "ko", "between": ""},
 		"en": {"form": "pinyin", "between": " "},
 		"es_419": {"form": "pinyin", "between": " "},
+		"es_ES": {"form": "pinyin", "between": " "},
 		"pt_BR": {"form": "pinyin", "between": " "},
 		"ru": {"form": "ru", "between": " "}
 	},

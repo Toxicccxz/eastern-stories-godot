@@ -82,6 +82,14 @@ func _catalog() -> void:
 	check(spanish != null and spanish.preview and ResourceLoader.exists(spanish.translation_path) and spanish.face_path.is_empty(), "Español is listed in preview, with its .po, in the bundled pixel face (it draws á é ñ ¿ ¡)")
 	check(LanguageResolver.resolve("es_MX", catalog) == "zh_CN", "in preview, a Spanish system still reads Simplified")
 	check(LanguageResolver.resolve("es_MX", LanguageCatalog.source_only().with_language(_language("es_419", ""))) == "es_419" and LanguageResolver.resolve("es_ES", LanguageCatalog.source_only().with_language(_language("es_419", ""))) == "es_419", "once out of preview, a Spanish system gets it, Mexico's or Spain's")
+	var spain: LanguageDefinition = catalog.find("es_ES")
+	check(spain != null and spain.preview and ResourceLoader.exists(spain.translation_path) and spain.face_path.is_empty(), "Español (España) is listed in preview, with its .po, in the bundled pixel face")
+	check(LanguageResolver.resolve("es_ES", catalog) == "zh_CN", "in preview, a Spanish system in Spain still reads Simplified")
+	check(catalog.languages().find(spanish) < catalog.languages().find(spain), "Latin America's Spanish is listed first: a Spanish system of any other region takes it")
+	var both_spanish: LanguageCatalog = LanguageCatalog.source_only().with_language(_language("es_419", "")).with_language(_language("es_ES", ""))
+	var spanish_systems: Dictionary[String, String] = {"es_ES": "es_ES", "es-ES": "es_ES", "es_MX": "es_419", "es_AR": "es_419", "es_US": "es_419", "es_419": "es_419", "es": "es_419"}
+	for system: String in spanish_systems:
+		check(LanguageResolver.resolve(system, both_spanish) == spanish_systems[system], "once both are out of preview, a %s system reads %s" % [system, spanish_systems[system]])
 	var portuguese: LanguageDefinition = catalog.find("pt_BR")
 	check(portuguese != null and portuguese.preview and ResourceLoader.exists(portuguese.translation_path) and portuguese.face_path.is_empty(), "Português is listed in preview, with its .po, in the bundled pixel face (it draws ã õ ç â ê ô à)")
 	check(LanguageResolver.resolve("pt_BR", catalog) == "zh_CN", "in preview, a Portuguese system still reads Simplified")
@@ -123,6 +131,8 @@ func _service() -> void:
 	check(service.apply("es_419") and TranslationServer.get_translation_object("es") is FinishedTranslation and face.data == bundled, "Español: its catalog is loaded through FinishedTranslation, in the bundled face")
 	check(not MessageGrammar.shows_chinese() and ChineseNumber.of(10) == "10", "numbers in digits")
 	check(WorldSpeechBubbles.bubble_text("El mozo dice: \"¡Pase!\"") == "¡Pase!", "a bubble shows what is said, without who says it and the quotes")
+	check(service.apply("es_ES") and TranslationServer.get_locale() == "es_ES" and TranslationServer.get_translation_object("es_ES") is FinishedTranslation and face.data == bundled, "Español (España): its own catalog, through FinishedTranslation, in the bundled face (%s)" % TranslationServer.get_locale())
+	check(ShownText.of(TranslationServer.translate("{npc}说道：{line}").format({"npc": "Mozo de la posada", "line": "¡Pase!"})).begins_with("El mozo de la posada"), "a filled line takes Spanish's articles there too")
 	check(service.apply("pt_BR") and TranslationServer.get_translation_object("pt_BR") is FinishedTranslation and face.data == bundled, "Português: its catalog is loaded through FinishedTranslation, in the bundled face")
 	service.apply("zh_Hant")
 	service.release()

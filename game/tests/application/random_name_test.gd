@@ -17,6 +17,7 @@ const SHAPES: Dictionary[String, String] = {
 	"ko": "\\A\\p{Hangul}{2,4}\\z",
 	"en": "\\A[A-Z][a-z]* [A-Z][a-z]*(?:'[a-z]+)?\\z",
 	"es_419": "\\A[A-Z][a-z]* [A-Z][a-z]*(?:'[a-z]+)?\\z",
+	"es_ES": "\\A[A-Z][a-z]* [A-Z][a-z]*(?:'[a-z]+)?\\z",
 	"pt_BR": "\\A[A-Z][a-z]* [A-Z][a-z]*(?:'[a-z]+)?\\z",
 	"ru": "\\A[А-ЯЁ][а-яёъь]* [А-ЯЁ][а-яёъь]+\\z",
 }
@@ -123,6 +124,7 @@ func _unknown_language() -> void:
 	check(RegEx.create_from_string(SHAPES["zh_CN"]).search(name) != null, "a language with no style names in Chinese: %s" % name)
 	check(NewPlayerRandomName.style_code(NewPlayerRandomName.names(), "ko_KR") == "ko", "ko_KR takes Korean's style")
 	check(NewPlayerRandomName.style_code(NewPlayerRandomName.names(), "es") == "es_419", "es (how Godot reports es_419) takes es_419's style")
+	check(NewPlayerRandomName.style_code(NewPlayerRandomName.names(), "es_ES") == "es_ES", "Spain's Spanish has its own row (pinyin, like es_419)")
 
 
 ## Each listed language applied as Settings applies it: the name with no language given is that
