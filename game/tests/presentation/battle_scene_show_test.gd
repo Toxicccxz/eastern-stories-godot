@@ -1043,6 +1043,8 @@ func _watch_moment(tree: SceneTree) -> Dictionary:
 func _unwatch(tree: SceneTree) -> void:
 	if _watch.is_valid() and tree.process_frame.is_connected(_watch):
 		tree.process_frame.disconnect(_watch)
+	# (Let go of: it holds this suite, which holds it.)
+	_watch = Callable()
 
 
 func _effect_named(name: String) -> Node3D:
