@@ -203,6 +203,9 @@ def apply(po: list[Block], template: list[Block], batch: str) -> tuple[int, int,
 
 def sync(po: list[Block], template: list[Block]) -> int:
     known = {(b.ctx, b.msgid) for b in template}
+    # A name's forms as a sentence writes it (msgctxt "lit") are the .po's own: the template has the
+    # name, never its forms (check_po.problems_in keeps them the same way).
+    known |= {("lit", msgid) for _ctx, msgid in list(known)}
     gone = 0
     for block in po:
         if block.is_message and (block.ctx, block.msgid) not in known:

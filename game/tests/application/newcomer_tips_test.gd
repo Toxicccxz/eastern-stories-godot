@@ -53,7 +53,7 @@ func _test_data() -> void:
 	var move: TipDefinition = GameContent.catalog().tip(&"move")
 	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right"], "walking is a guide on the player that lets walking pass: %s" % [move.allows])
 	_check(not GameContent.catalog().tip(&"objective").guided() and GameContent.catalog().tip(&"objective").target == &"objective", "the 目标 rows' tip stays a board, its rows framed")
-	_check(GameContent.catalog().pacing().feel.guide_skip_seconds > 0.3, "the skip is a hold, not a tap: %.2f s" % GameContent.catalog().pacing().feel.guide_skip_seconds)
+	_check(TestFeel.production.guide_skip_seconds > 0.3 and is_zero_approx(TestFeel.production.tip_seconds), "the skip is a hold, not a tap (%.2f s); the suites' feel has no tips" % TestFeel.production.guide_skip_seconds)
 
 
 func _test_definition() -> void:
