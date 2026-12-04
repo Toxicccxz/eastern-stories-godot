@@ -575,17 +575,15 @@ func _fatal(line: BattleNarrationLine) -> bool:
 		return value.life_status != CombatSliceLifeStatus.Value.ACTIVE or value.threshold == CharacterState.LifeThreshold.DEAD or value.threshold == CharacterState.LifeThreshold.UNCONSCIOUS or value.knockout != null
 	if not _final_cards or _session == null or not _session.is_initialized():
 		return false
-	# One who left the map as they fell (a summoned thing is gone the moment it dies) fell to this
-	# blow all the same.
+	# One gone from the world as they fell (a summoned thing is gone the moment it dies) fell to
+	# this blow all the same.
 	return not _final_fallen(line.target_id).is_empty() or (line.has_damage and line.damage > 0 and _gone(line.target_id))
 
 
-## Whether `id` (not the player) is no longer on the map.
+## Whether `id` (not the player) is no longer anywhere in the world (one who fled to another map
+## is: they did not fall).
 func _gone(id: StringName) -> bool:
-	if id == _session.player_runtime().character_id:
-		return false
-	var map := _session.active_map() as WorldMapController
-	return map != null and map.find_resident_npc(id) == null
+	return id != _session.player_runtime().character_id and _session.encounter_vitality(id) == null
 
 
 ## The 胜 / 败 stamp over the cards once the finished fight's last lines are told (the end
