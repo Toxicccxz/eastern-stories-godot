@@ -12,7 +12,8 @@ extends RefCounted
 ## - `who`: who does it — left out, the step's own NPC (the one speaking; the one who comes,
 ##   leaves or is summoned on those steps); "player"; or an NPC definition standing in the room.
 ## - a place is "player", an NPC definition (where one of them stands), a door of the map (its
-##   doorway) or a spawn point of the map (a marker).
+##   doorway), a spawn point of the map (a marker) or a landmark of the map (the thing looked at:
+##   the 封坛, the 旋风; 过场演出 房间动作).
 ## The words (WORDS):
 ## - face {toward}: turns to a place.
 ## - walk {to, stay?}: walks to a place (beside a person); back where it stood when the scene is
@@ -27,7 +28,12 @@ extends RefCounted
 ## - on a `leave` step: exit {by} (walks to a door or a point, then is gone); dissolve (thins away
 ##   where it stands).
 ## - on a `summon` or `comes` step: emerge (rises out of the ground where it comes).
+## - emerge and dissolve take {as}: one of the word's `looks` in scene_stage.json (set down or
+##   carried off by the wind, a light going out); left out, the plain one (out of the ground,
+##   black smoke).
 ## The player does only PLAYER_WORDS (they face whoever speaks by themselves).
+## On a line nobody speaks (a room's own scene before any `by`: DECISIONS「房间动作当过场」) an action
+## says `who`, and a `near` or `two` shot frames the player in the speaker's place.
 ##
 ## `shot`: "near" (pushed in on the speaker), "wide" (the whole room), {two: who} (the speaker and
 ## another, both in the picture) or {look: place} (the camera goes to a thing or a spot). Left
@@ -57,11 +63,11 @@ const WORDS: Dictionary[StringName, Dictionary] = {
 	&"step_back": {"place": "from"},
 	&"enter": {"place": "from", "needs": true, "on": ["comes"]},
 	&"exit": {"place": "by", "needs": true, "on": ["leave"]},
-	&"dissolve": {"on": ["leave"]},
-	&"emerge": {"on": ["summon", "comes"]},
+	&"dissolve": {"on": ["leave"], "as": true},
+	&"emerge": {"on": ["summon", "comes"], "as": true},
 }
 ## What the player's own figure may be told to do.
-const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver"]
+const PLAYER_WORDS: Array[StringName] = [&"face", &"bow", &"kneel", &"rise", &"step_back", &"startle", &"shiver", &"reach", &"draw"]
 ## The words after which the one who leaves is gone (a `leave` step waits for them).
 const LEAVING: Array[StringName] = [&"exit", &"dissolve"]
 const FRAMES: Array[StringName] = [&"near", &"wide", &"two", &"look"]
@@ -86,6 +92,8 @@ class Action:
 	var item: StringName = &""
 	var stay: bool = false
 	var hold: bool = false
+	## emerge / dissolve: which of the word's `looks` in scene_stage.json (&"": the plain one).
+	var look: StringName = &""
 
 
 class Shot:
@@ -93,6 +101,11 @@ class Shot:
 	var frame: StringName = &""
 	## two: the other one in the picture; look: where the camera goes.
 	var place: StringName = &""
+
+
+## Whether an action is the step's own NPC's to do (it names nobody): with nobody acting it shows nothing.
+func needs_own() -> bool:
+	return actions.any(func(action: Action) -> bool: return action.who.is_empty())
 
 
 ## Whether the one who leaves on this step goes by an action of its own (exit, dissolve).
@@ -202,6 +215,8 @@ static func _action(reader: ContentRecordReader, kind: String) -> Action:
 		action.stay = reader.boolean("stay", false)
 	if bool(rule.get("hold", false)):
 		action.hold = reader.boolean("hold", false)
+	if bool(rule.get("as", false)):
+		action.look = StringName(reader.text("as"))
 	reader.finish()
 	return action
 

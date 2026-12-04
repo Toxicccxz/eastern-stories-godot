@@ -35,6 +35,14 @@ var _scene_calls: Dictionary[int, bool] = {}
 ## Whose scene or told story a line is being said of ("" none): the player reads it in the
 ## dialogue box (DECISIONS「对话框」), what only sets the mood stays over people's heads.
 var teller: StringName = &""
+## Native (过场演出 房间动作; DECISIONS「房间动作当过场」): a room's own command is being told as a
+## scene (ScriptedAct.scene: ActService) — the player stands and reads its lines in the dialogue
+## box, as an NPC's scene holds them; ACT_TELLER is whose story those lines are (nobody's id).
+## Its steps were all settled as the command ran: this is only the telling. Not saved.
+const ACT_TELLER: StringName = &"room_act_scene"
+var act_scene: bool = false
+## The dialogue box has no page of it left (read out, or shut): it is over once what it shows is.
+var _act_scene_read: bool = false
 ## The room Continue put the player back in, until its first arrival note: its people were
 ## met before the save, so a save right after Continue writes what was loaded.
 var restored_zone_id: StringName = &""
@@ -1032,6 +1040,15 @@ func _begin_scene(npc: NpcRuntimeState) -> void:
 ## Over once none of its scene calls is still to come (said, hurried or cancelled: the NPC
 ## gone, the player off the map): the camera comes back to the player.
 func _advance_scene() -> void:
+	if act_scene:
+		# A room's own scene: over when its last line is read and what that showed is over. The box
+		# shut by anything that told nobody (no page of it is open any more) counts as read: the
+		# player is never left held with nothing to read.
+		if not _act_scene_read and teller.is_empty() and (_map.hud() == null or not _map.hud().dialogue_box.telling(ACT_TELLER)):
+			_act_scene_read = true
+		if _act_scene_read and not _map.staging.busy() and not _map.staging.between():
+			end_scene()
+		return
 	if scene_npc_id.is_empty():
 		return
 	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(scene_npc_id)
@@ -1055,19 +1072,68 @@ func scene_settled() -> void:
 
 
 func end_scene() -> void:
-	if scene_npc_id.is_empty():
+	if scene_npc_id.is_empty() and not act_scene:
 		return
 	# What the scene showed is let go: everyone back where it stood (WorldMapStaging).
 	_map.staging.close()
 	_scene_calls.clear()
 	scene_npc_id = &""
 	scene_focus_id = &""
+	var told: bool = act_scene
+	if act_scene:
+		act_scene = false
+		_act_scene_read = false
+		teller = &""
 	if session != null:
 		session.hold_scene(false)
+	# A room's scene cut short with lines unread (the map left): they are in 消息; the box does not
+	# go on telling them somewhere else.
+	if told and _map.hud() != null and _map.hud().dialogue_box.telling(ACT_TELLER):
+		_map.hud().dialogue_box.close()
 
 
 func scene_running() -> bool:
-	return not scene_npc_id.is_empty()
+	return not scene_npc_id.is_empty() or act_scene
+
+
+## 过场演出 房间动作 (DECISIONS「房间动作当过场」): a room's own command begins to be told as a scene —
+## from here until told_act_scene() the lines its act says are ACT_TELLER's, read in the dialogue
+## box, and the player is held as an NPC's scene holds them. False (nothing begun: the act runs as
+## ever, its lines into 消息 and the bubbles) with the feel's dialogue box off, with no HUD to read it
+## in, on a map the player is not on, for a player who cannot read (down), or inside another scene.
+func begin_act_scene() -> bool:
+	if (
+		scene_running() or session == null or session.active_map() != _map or _map.hud() == null or _player == null
+		or _player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE
+		or not GameContent.catalog().pacing().feel.shows_dialogue_box()
+	):
+		return false
+	act_scene = true
+	_act_scene_read = false
+	teller = ACT_TELLER
+	scene_focus_id = &""
+	session.hold_scene(true)
+	return true
+
+
+## The command has run: every step is settled and its lines are in the box (or nowhere: it said
+## nothing, a fight took them as its opening). What follows is no longer the scene's to tell.
+## `reading`: a page of it is open (the HUD's dialogue box); none: it is over as soon as what it
+## shows is.
+func told_act_scene(reading: bool) -> void:
+	if not act_scene:
+		return
+	teller = &""
+	if not reading:
+		_act_scene_read = true
+	_advance_scene()
+
+
+## The dialogue box has read out the scene's last line, or was shut on it (a fight, a fall).
+func act_scene_read() -> void:
+	if act_scene and teller.is_empty():
+		_act_scene_read = true
+		_advance_scene()
 
 
 ## The scene's next call comes now (过场演出 B: what the last one showed is over). False when

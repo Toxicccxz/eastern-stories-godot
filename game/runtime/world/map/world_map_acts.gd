@@ -109,6 +109,11 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	var stage: WorldMapStaging = _map.staging
 	var staged: bool = hears and stage.directs()
 	var told: WorldMapStaging.Beat = null
+	# The gift step whose cue its own first page took (-1: none).
+	var gift_told: int = -1
+	# 过场演出 房间动作 (DECISIONS「房间动作当过场」): a room's own scene is read whole in the dialogue
+	# box — what a gift says is a page too (an NPC's scene keeps a gift's lines in 消息, as it did).
+	var read_whole: bool = hears and _map.npc_life.teller == WorldMapNpcLife.ACT_TELLER
 	for index: int in act.steps.size():
 		var step: ScriptedAct.Step = act.steps[index]
 		if moved_away:
@@ -198,8 +203,17 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				var made_id: StringName = _map.give_new_item_to_player(made)
 				if not step.unless_temp.is_empty():
 					_player.temp_marks[step.unless_temp] = 1
+				var gift_page: bool = false
 				for line: NpcLine in step.bare_lines if bare and not step.bare_lines.is_empty() else step.lines:
 					said.append(line.colored(npc_name, respect))
+					if read_whole:
+						spoken.append(said[-1].text)
+						if staged:
+							# The gift's own cue begins with its first line's page.
+							told = stage.line(null if gift_page else step.cue, npc, room)
+							said[-1].beat = told
+							gift_told = index
+						gift_page = true
 				# Too heavy to carry, it lies at their feet; they are told so.
 				var made_item: ItemInstance = null if made_id.is_empty() else _map.item_instance_index().resolve(made_id)
 				if made_item != null:
@@ -354,8 +368,9 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 			ScriptedAct.Kind.CLEAR_ROOM:
 				if _map.session != null:
 					_map.session.room_states().clear_flag(room, step.flag)
-		# What any other step shows is about the act's NPC.
-		if staged and step.cue != null and not step.kind in [ScriptedAct.Kind.LINE, ScriptedAct.Kind.COMES, ScriptedAct.Kind.SUMMON, ScriptedAct.Kind.LEAVE]:
+		# What any other step shows is about the act's NPC (a gift whose lines are pages showed it
+		# with the first of them).
+		if staged and step.cue != null and not step.kind in [ScriptedAct.Kind.LINE, ScriptedAct.Kind.COMES, ScriptedAct.Kind.SUMMON, ScriptedAct.Kind.LEAVE] and not (step.kind == ScriptedAct.Kind.GIVE and gift_told == index):
 			var about: Array[NpcRuntimeState] = []
 			if npc != null:
 				about.append(npc)

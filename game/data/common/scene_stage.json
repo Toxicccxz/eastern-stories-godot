@@ -32,13 +32,23 @@
 	},
 	"emerge": {
 		"_comment": "One rising out of the ground: depth how far under it begins (units).",
-		"depth": 2.0
+		"depth": 2.0,
+		"looks": {
+			"_comment": "An emerge shown `as` one of these (过场演出 房间动作; {act: emerge, as: wind}): each overrides depth and may add a gust (art / colour / scale, as a dissolve's). wind: set down from above by the wind (a depth below 0 comes down); updraft: carried up on a gust from below (岚城's wind fetches people).",
+			"wind": {"depth": -2.6, "art": "swirl", "colour": "cfe6f4", "scale": 1.7},
+			"updraft": {"art": "swirl", "colour": "cfe6f4", "scale": 1.7}
+		}
 	},
 	"dissolve": {
 		"_comment": "One thinning away where it stands: it sinks and narrows to nothing while a puff of `art` (BattleArts) in `colour` rises, `scale` times the fight's size.",
 		"art": "vanish",
 		"colour": "2c2430",
-		"scale": 1.5
+		"scale": 1.5,
+		"looks": {
+			"_comment": "A dissolve shown `as` one of these (过场演出 房间动作; {act: dissolve, as: wind}): each overrides art / colour / scale. wind: carried off by a gust (岚城's wind fetches and takes people); light: a light going out (璃虹 out of the ice).",
+			"wind": {"art": "swirl", "colour": "cfe6f4", "scale": 1.7},
+			"light": {"art": "mend", "colour": "ffe9b8", "scale": 1.4}
+		}
 	},
 	"shots": {
 		"_comment": "near / look: the camera's push-in (a share of the map's own framing; 1 = as the map frames itself); two: both figures kept inside `two_fill` of the picture's width, never nearer than `two_min`; wide: the map's own framing over the room's middle. seconds: how long the push takes. move: pan (the camera travels there) or cut (it is there at once).",

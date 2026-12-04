@@ -55,7 +55,7 @@ func _check_wrong() -> void:
 	_check(_problems({"do": {"act": "toss", "to": "player"}}, "line")[0].contains("item: is required"), "a toss needs its thing")
 	_check(_problems({"do": {"act": "kneel", "toward": "player"}}, "line")[0].contains("toward: unknown field"), "kneel takes no place")
 	_check(_problems({"do": {"act": "face", "toward": "player", "stay": true}}, "line")[0].contains("stay: unknown field"), "only a walk stays")
-	_check(_problems({"do": {"who": "player", "act": "draw"}}, "line")[0].contains("the player's figure does not 'draw'"), "the player's figure does only its own words")
+	_check(_problems({"do": {"who": "player", "act": "fall"}}, "line")[0].contains("the player's figure does not 'fall'"), "the player's figure does only its own words")
 	for word: StringName in SceneCue.PLAYER_WORDS:
 		var record: Dictionary = {"who": "player", "act": String(word)}
 		if SceneCue.WORDS[word].has("place"):
@@ -122,7 +122,7 @@ func _check_names() -> void:
 		{"who": "native.npc.headless_shade", "act": "reach"},
 	], "shot": {"look": "niling.master.door"}, "fx": "shade_called"}, "line", errors)
 	_check(errors.is_empty() and builder.cue_problems("t", fine, teller).is_empty(), "the player, an NPC, a door, a spawn point, an item and a 主线场面 the game has: %s" % [builder.cue_problems("t", fine, teller)])
-	_check(builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller) == ["t.do.toward: 'native.npc.nobody' is not the player, an NPC, a door or a spawn point"], "a place that is nothing: %s" % [builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller)])
+	_check(builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller) == ["t.do.toward: 'native.npc.nobody' is not the player, an NPC, a door, a spawn point or a landmark"], "a place that is nothing: %s" % [builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller)])
 	_check(builder.cue_problems("t", _read({"do": {"who": "native.npc.nobody", "act": "bow"}}, "line", errors), teller) == ["t.do.who: unknown NPC 'native.npc.nobody'"], "someone who is nobody")
 	_check(builder.cue_problems("t", _read({"do": {"act": "hand", "item": "t:nothing", "to": "player"}}, "line", errors), teller) == ["t.do.item: unknown item 't:nothing'"], "a thing that is nothing")
 	_check(builder.cue_problems("t", _read({"do": {"act": "toss", "item": "native:niling/cell_key", "to": "niling.master.door"}}, "line", errors), teller) == ["t.do.to: 'niling.master.door' is a door, not someone"], "a thing is handed to someone, not to a door")
@@ -149,6 +149,19 @@ func _check_timing() -> void:
 	_check(float(shots.get("near", 0.0)) > 0.0 and float(shots.get("near", 0.0)) < 1.0 and String(shots.get("move", "")) in ["pan", "cut"], "the shots' framing")
 	var art: String = String(SceneStage.part("dissolve").get("art", ""))
 	_check(BattleArts.KINDS.has(art), "the smoke of one thinning away is an art the fight draws: %s" % art)
+	# 过场演出 房间动作: a dissolve shown as another look.
+	_check(SceneStage.looks_of("dissolve").has("wind") and SceneStage.looks_of("dissolve").has("light") and SceneStage.looks_of("emerge").has("wind"), "the other looks: %s, %s" % [SceneStage.looks_of("dissolve"), SceneStage.looks_of("emerge")])
+	for word: String in ["dissolve", "emerge"]:
+		for look: String in SceneStage.looks_of(word):
+			var shown: Dictionary = SceneStage.look_of(word, StringName(look))
+			_check(BattleArts.KINDS.has(String(shown.get("art", ""))) and String(shown.get("colour", "")).is_valid_html_color() and shown != SceneStage.part(word), "%s as %s is an art the fight draws" % [word, look])
+		_check(SceneStage.look_of(word, &"nothing") == SceneStage.part(word) and SceneStage.look_of(word) == SceneStage.part(word), "an unknown look of %s is the plain one" % word)
+	_check(not SceneStage.part("emerge").has("art"), "one rising out of the ground has no gust of its own")
+	var errors: Array[String] = []
+	var gone: SceneCue = _read({"do": {"act": "dissolve", "as": "wind"}}, "leave", errors)
+	var come: SceneCue = _read({"do": {"act": "emerge", "as": "wind"}}, "summon", errors)
+	_check(errors.is_empty() and gone.actions[0].look == &"wind" and gone.leaving() and come.actions[0].look == &"wind", "emerge and dissolve {as} read: %s" % [errors])
+	_check(_problems({"do": {"act": "kneel", "as": "wind"}}, "line")[0].contains("as: unknown field"), "only those two are shown as something")
 
 
 func _read(record: Dictionary, kind: String, errors: Array[String]) -> SceneCue:

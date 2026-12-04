@@ -116,9 +116,15 @@ static func ask_first_or_run(on: WorldMapController, act: ScriptedAct, verb_text
 	run.call()
 
 
-## What the command does (WorldMapActs), on the world's interaction stream.
+## What the command does (WorldMapActs), on the world's interaction stream. A branch marked
+## `scene` (过场演出 房间动作; DECISIONS「房间动作当过场」) is settled the same, in the same call, and told
+## as a scene: its lines read in the dialogue box, the player held meanwhile (WorldMapNpcLife).
 func perform(act: ScriptedAct) -> void:
 	if not in_reach():
 		return
 	last_act = act
+	var told: bool = act.scene and map.npc_life.begin_act_scene()
 	map.acts.run(act, null, map.world_interaction_random_source().legacy_random, definition.zone_id)
+	if told:
+		var hud: SharedGameplayUI = map.hud()
+		map.npc_life.told_act_scene(hud != null and hud.dialogue_box.telling(WorldMapNpcLife.ACT_TELLER))

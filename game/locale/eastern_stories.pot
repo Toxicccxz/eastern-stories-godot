@@ -51602,6 +51602,18 @@ msgstr ""
 msgid "我的羽。再封的时候，把它放回坛上，我认得它。去京师，去岚城，把三器凑齐了再回来。"
 msgstr ""
 
+#. village.seal_altar.keep act.acts.steps.keys: a word lit in the line it stands in. Leave it untranslated where that line's translation writes the word as the word's own translation does; else give the form the line uses (the strip, not Cloth Strip)
+#: data/village/world.json
+msgctxt "lit"
+msgid "京师"
+msgstr ""
+
+#. village.seal_altar.keep act.acts.steps.keys: a word lit in the line it stands in. Leave it untranslated where that line's translation writes the word as the word's own translation does; else give the form the line uses (the strip, not Cloth Strip)
+#: data/village/world.json
+msgctxt "lit"
+msgid "岚城"
+msgstr ""
+
 #. village.seal_altar.keep act.acts.steps.emote
 #: data/village/world.json
 msgid "冷笑了一声。"
@@ -69791,6 +69803,12 @@ msgstr ""
 msgid "云边有风，会送你回去。"
 msgstr ""
 
+#. lancheng.whirl.self act.acts.steps.keys: a word lit in the line it stands in. Leave it untranslated where that line's translation writes the word as the word's own translation does; else give the form the line uses (the strip, not Cloth Strip)
+#: data/lancheng/world.json
+msgctxt "lit"
+msgid "云边"
+msgstr ""
+
 #. lancheng.whirl.self act.acts.steps.line
 #: data/lancheng/world.json
 msgid ""
@@ -69970,6 +69988,12 @@ msgstr ""
 #. lancheng.whirl.xiao act.acts.steps.say
 #: data/lancheng/world.json
 msgid "我回水烟阁。决战那日，剑跟我下湖。"
+msgstr ""
+
+#. lancheng.whirl.xiao act.acts.steps.keys: a word lit in the line it stands in. Leave it untranslated where that line's translation writes the word as the word's own translation does; else give the form the line uses (the strip, not Cloth Strip)
+#: data/lancheng/world.json
+msgctxt "lit"
+msgid "水烟阁"
 msgstr ""
 
 #. lancheng.whirl.xiao act.acts.steps.line

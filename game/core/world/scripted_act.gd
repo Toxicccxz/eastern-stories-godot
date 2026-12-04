@@ -106,6 +106,11 @@ extends RefCounted
 ##   does what as it is told, how the camera frames it, a 主线场面 played with it. They change
 ##   nothing the step settles; a `leave` whose `do` is an exit or a dissolve is settled once that
 ##   is shown (at once when nothing is shown: the feel off, the scene cut short).
+## A branch of a room's own command may be marked `scene` (native, 过场演出 房间动作; DECISIONS「房间动作
+## 当过场」): once the player has said yes, every step is settled at once exactly as ever, and the
+## branch's lines are read in the dialogue box one by one as an NPC's scene is (the player stands,
+## the world holds, the bars are in), its steps' `do`, `shot` and `fx` shown with them. An NPC's call
+## says the same of itself (NpcHooks.Call.scene). With the feel's dialogue box off nothing of it is read.
 ## - `reincarnate`: damage.c reincarnate() and ob->move(REVIVE_ROOM) (d/death/npc/wgargoyle.c
 ##   death_stage(), inn1.c do_stuff()): the ghost lives again at the Snow temple. It is the
 ##   act's last step; the session makes the move once the act's map has had its beat
@@ -169,6 +174,10 @@ var ask_lacks: Array[String] = []
 ## Native (修补 Z; DECISIONS「台上的选择」): lines put into the `ask` at its `{lines}` (or after it) while
 ## their `when` holds, in order: [[line, condition or null], ...] (入席 lists that day's trouble).
 var ask_lines: Array[Array] = []
+## Native (过场演出 房间动作; DECISIONS「房间动作当过场」): the branch is told as a scene — its lines read
+## in the dialogue box, what its steps show shown with them (a room's own command: ActService; an
+## NPC's call carries the same word for its own flag, NpcHooks.Call.scene).
+var scene: bool = false
 var steps: Array[Step] = []
 
 
@@ -509,7 +518,7 @@ static func resource_of(state: CharacterState, key: String) -> CharacterResource
 
 ## {gender?, not_gender?, not_class?, temp?, not_temp?, mark?, not_mark?, carries?, wears?, present?: id | [id], thirsty?,
 ## at_least?: {force?, max_force?, force_factor?}, room?, not_room?, exists?, present_in?: {npc, zone},
-## kar_above?: [n], kar_draw?, per_below?, npc_in?, ask?, choice?, steps: [step]}.
+## kar_above?: [n], kar_draw?, per_below?, npc_in?, ask?, choice?, scene?, steps: [step]}.
 static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 	var act := ScriptedAct.new()
 	act.gender = StringName(reader.text("gender"))
@@ -587,6 +596,7 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 		record.finish()
 	if not act.ask_lines.is_empty() and act.ask.is_empty():
 		reader.fail("ask_lines", "are lines of the ask: the branch asks")
+	act.scene = reader.boolean("scene", false)
 	act.steps = _steps(reader, "steps")
 	reader.finish()
 	if act.steps.is_empty():
