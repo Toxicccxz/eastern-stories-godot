@@ -422,6 +422,11 @@ func _stop_revealing() -> void:
 	_reveal_tree = null
 
 
+## The row of tabs (TipTargets).
+func tab_row() -> Control:
+	return _tabs
+
+
 ## The tab buttons show the shown tab (a refused switch leaves the pressed one wrong).
 func _press_current() -> void:
 	for index: int in tab_buttons.size():

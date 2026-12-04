@@ -1851,8 +1851,9 @@ func _configure_battle_options() -> void:
 	# 自动存档提示 (DECISIONS「自动存档」): only the line; the autosave goes on.
 	autosave_notice_check.tooltip_text = "自动存档后左下角提示一行；关掉后照样自动存档，只是不提示"
 	# 对白自动继续 (DECISIONS「过场读法」): a told line goes on by itself after its reading time.
-	# 新手提示 (DECISIONS「新手提示」): the corner tips; 重新提示 shows every tip again from the first.
-	newcomer_tips_check.tooltip_text = "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+	# 新手提示 (DECISIONS「新手提示」): the guide steps and the corner tips; 重新提示 shows every
+	# one again from the first.
+	newcomer_tips_check.tooltip_text = "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 	tips_reset_button.tooltip_text = "学过的新手提示从头再提示一遍"
 	dialogue_auto_check.tooltip_text = "剧情演出和大段讲述里，一句话读完的时间到了就自己到下一句；关掉后每一句都等你按键。打听、问话和选择始终等你"
 	# 昼夜 (DECISIONS「昼夜」): the map's light follows the game's day, or holds day or night.

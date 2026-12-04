@@ -196,7 +196,8 @@
 			"opening_slide_ms": 500,
 			"opening_rise_ms": 800,
 			"opening_full_fights": 3,
-			"tip_ms": 15000
+			"tip_ms": 15000,
+			"guide_skip_ms": 800
 		}
 	}
 }

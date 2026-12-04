@@ -42455,8 +42455,8 @@ msgstr "[{key}]"
 msgid "新手提示已生效，但未能保存。"
 msgstr "Tips applied, but the setting couldn't be saved."
 
-msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
-msgstr "The first time you walk, talk or open the menu, a line at the bottom right tells you how. Once you've done it, it won't show again"
+#~ msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+#~ msgstr "The first time you walk, talk or open the menu, a line at the bottom right tells you how. Once you've done it, it won't show again"
 
 msgid "学过的新手提示从头再提示一遍"
 msgstr "Show every tip again from the start"
@@ -42467,17 +42467,17 @@ msgstr "Tips will show again from the start."
 msgid "新手提示会从头再提示，但未能保存。"
 msgstr "Tips will show again from the start, but the setting couldn't be saved."
 
-msgid "{move} 走动。"
-msgstr "{move} to walk."
+#~ msgid "{move} 走动。"
+#~ msgstr "{move} to walk."
 
-msgid "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
-msgstr "Walk up to someone and press {interact} to deal with them, or click the prompt."
+#~ msgid "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
+#~ msgstr "Walk up to someone and press {interact} to deal with them, or click the prompt."
 
-msgid "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
-msgstr "On the left is what you can do with them; pick one to do it. \"Ask\" lets you question them. {ui_cancel} closes the window."
+#~ msgid "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
+#~ msgstr "On the left is what you can do with them; pick one to do it. \"Ask\" lets you question them. {ui_cancel} closes the window."
 
-msgid "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
-msgstr "Pick a topic to ask about. Asking opens up more topics, and what you learn goes on the Quests page of the menu."
+#~ msgid "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
+#~ msgstr "Pick a topic to ask about. Asking opens up more topics, and what you learn goes on the Quests page of the menu."
 
 msgid "{interact} 或点一下对话框，看下一句。"
 msgstr "{interact} or click the dialogue box for the next line."
@@ -42485,11 +42485,11 @@ msgstr "{interact} or click the dialogue box for the next line."
 msgid "左上角的「目标」「建议」写着眼下该做的事。出口上方立着箭头，走过去就到隔壁；朱红的那支通往要去的地方。"
 msgstr "The Objective and Hint lines at the top left say what to do next. Arrows stand over the exits: walk through one to go next door. The vermilion one leads where you need to go."
 
-msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
-msgstr "{menu_open} opens the menu: quests, items, martial arts and the map are all in there."
+#~ msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+#~ msgstr "{menu_open} opens the menu: quests, items, martial arts and the map are all in there."
 
-msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
-msgstr "{menu_tab_previous} {menu_tab_next} turn the pages. The Map page is a sand table showing where you've been, with Shifus and shops marked. {ui_cancel} takes you back."
+#~ msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
+#~ msgstr "{menu_tab_previous} {menu_tab_next} turn the pages. The Map page is a sand table showing where you've been, with Shifus and shops marked. {ui_cancel} takes you back."
 
 msgid "杂学"
 msgstr "Other Arts"
@@ -42586,3 +42586,30 @@ msgstr "Stop Using: {use}"
 
 msgid "{level} 级"
 msgstr "Level {level}"
+
+msgid "用 {move} 走几步。"
+msgstr "Use {move} to walk a few steps."
+
+msgid "按 {interact} 和他打交道，点一下他身边那块提示也行。"
+msgstr "Press {interact} to deal with them, or click the prompt beside them."
+
+msgid "左边是能对他做的事，选一样就做。现在选「打听」，向他问话。"
+msgstr "On the left is what you can do with them; pick one to do it. Now pick \"Ask\" to question them."
+
+msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
+msgstr "Pick a topic to ask about. What you learn goes on the Quests page of the menu, and asking opens up more topics."
+
+msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+msgstr "Press {menu_open} to open the menu: quests, items, martial arts and the map are all in there."
+
+msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+msgstr "{menu_tab_previous} {menu_tab_next} turn the pages. Try turning one. The Quests page keeps what you've learned, and the Map page is a sand table. {ui_cancel} takes you back."
+
+msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
+msgstr "The first time you walk, talk or open the menu, the game stops and shows you how, and goes on once you've done it (hold the cancel key to skip a step). Other things get a line at the bottom right. Once you've done something, it won't show again"
+
+msgid "按住 {ui_cancel} 跳过这一步"
+msgstr "Hold {ui_cancel} to skip this step"
+
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "Words lit in lantern yellow are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."

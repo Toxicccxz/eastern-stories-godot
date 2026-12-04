@@ -75,15 +75,7 @@ func shown_text() -> String:
 func _redraw() -> void:
 	if _line == null:
 		return
-	_line.clear()
-	for part: String in TipDefinition.token_split(_text):
-		if part.begins_with("{") and part.ends_with("}"):
-			for glyph: InputGlyphs.Glyph in TipText.glyphs_of(part.substr(1, part.length() - 2)):
-				var texture: InputGlyphTexture = InputGlyphTexture.of(glyph)
-				_line.add_image(texture, texture.get_width(), texture.get_height(), Color.WHITE, INLINE_ALIGNMENT_CENTER)
-				_line.add_text(" ")
-		else:
-			_line.add_text(part)
+	TipText.fill(_line, _text)
 
 
 func _on_input(event: InputEvent) -> void:
