@@ -114,6 +114,7 @@
     "res://tests/presentation/battle_beat_fill_test.gd": 11.5,
     "res://tests/presentation/battle_scene_show_test.gd": 9.9,
     "res://tests/presentation/battle_stage_test.gd": 27.4,
+    "res://tests/presentation/battle_versus_card_test.gd": 10.0,
     "res://tests/presentation/game_theme_test.gd": 16.0,
     "res://tests/presentation/gamepad_support_test.gd": 25.2,
     "res://tests/presentation/growth_moments_test.gd": 28.3,

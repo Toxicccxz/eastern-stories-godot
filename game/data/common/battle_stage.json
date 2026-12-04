@@ -142,6 +142,13 @@
 		"shield-sword": {"colour": "a8b8c8", "motif": "ring"},
 		"ghost-hat-sword": {"colour": "8e98a8", "motif": "shards"}
 	},
+	"versus": {
+		"_comment": "战斗观感 C (DECISIONS「战斗观感 C」): the fight's opening card (BattleVersusCard) — two bands from the two sides with the fighters' busts and names, the fight's word stamped between them as they strike, the seal flying up to the title as they draw back. seconds: how long it is up in a full opening (0: no card); short: the share of that in a short opening; middle / height: the bands' middle and height as shares of the screen's height.",
+		"seconds": 2.0,
+		"short": 0.5,
+		"middle": 0.3,
+		"height": 0.2
+	},
 	"special": {
 		"_comment": "战斗绝招: a special that strikes opens with a held moment before its first line is told. hold / short_hold: the moment as a share of the feel's special_title_ms — in full the first `full_times` times a special of that name is seen this run of the game, short after and always under 自动. While it lasts: the map under the stage darker by `dim`, the camera pushed in to `push` of where it was (only when the moment is at least `push_from` of special_title_ms: a short one has no push), a light of the school's colour on the one who opens it (light: energy, range), and its name written over the fight (banner: the stroke's size in logical px, the name's font size, the stroke's and the name's colours, how high over the head, how long it stays after the moment as a share of special_title_ms). motif: how long the school's figure plays, in the dust's times. cut_in (战斗观感 B): in a full moment (at least push_from) one who has a bust is cut in across the screen from their own side — the band's middle and height as shares of the screen's height, its reach as a share of the width, name_scale how much larger the name is written in the band than over the head.",
 		"hold": 0.75,
