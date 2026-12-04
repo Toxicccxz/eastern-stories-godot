@@ -5629,10 +5629,11 @@ msgstr ""
 #. message_vision(): the actor of an exert line, for its $N.
 #. message_vision() in ES2 lines: $N the actor, $n the one who reads it (你).
 #. message_vision(): the dancer ($N) as they read it.
+#. under the counter ring's right seal: the player (whose pointed move it shows).
 #. message_vision(): the player, for $N/$n/$P/$p in the ES2 combat lines.
 #. the player's own battle card, after the name.
 #. message_vision(): the one kneeling, for the $N of a 剃度 line.
-#: core/internal_power/exert_context.gd core/internal_power/exert_function.gd core/relationships/npc_apprenticeship.gd core/world/dance_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_narrator.gd presentation/battle/battle_participant_card.gd runtime/world/map/world_map_combat_lifecycle.gd runtime/world/map/world_map_corpses.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_patrols.gd runtime/world/map/world_map_selection.gd runtime/world/map/world_map_spells.gd runtime/world/player_essence_magic.gd runtime/world/player_martial_arts.gd
+#: core/internal_power/exert_context.gd core/internal_power/exert_function.gd core/relationships/npc_apprenticeship.gd core/world/dance_definition.gd presentation/battle/battle_action_panel.gd presentation/battle/battle_counter_ring.gd presentation/battle/battle_narrator.gd presentation/battle/battle_participant_card.gd runtime/world/map/world_map_combat_lifecycle.gd runtime/world/map/world_map_corpses.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_patrols.gd runtime/world/map/world_map_selection.gd runtime/world/map/world_map_spells.gd runtime/world/player_essence_magic.gd runtime/world/player_martial_arts.gd
 msgid "你"
 msgstr ""
 
@@ -8039,7 +8040,7 @@ msgstr ""
 msgid "你出{mine}，对上他的{theirs} · {verdict}"
 msgstr ""
 
-#: presentation/battle/battle_action_panel.gd presentation/battle/battle_beat_stamps.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/map/world_map_watches.gd ui/world/map_page.gd
+#: presentation/battle/battle_action_panel.gd presentation/battle/battle_beat_stamps.gd presentation/battle/battle_counter_ring.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/map/world_map_watches.gd ui/world/map_page.gd
 msgid "？"
 msgstr ""
 
@@ -8372,13 +8373,19 @@ msgid "克制"
 msgstr ""
 
 #. the word on a lit arrow of the counter ring: 克 the lit tag beats the next one; 怕 the one before beats it.
-#: presentation/battle/battle_counter_ring.gd
+#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
 msgid "克"
 msgstr ""
 
 #. the word on a lit arrow of the counter ring: 克 the lit tag beats the next one; 怕 the one before beats it.
-#: presentation/battle/battle_counter_ring.gd
+#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
 msgid "怕"
+msgstr ""
+
+#. under the counter ring's left seal: the target (whose opening it shows).
+#. a man named in the third person (gender.c).
+#: presentation/battle/battle_counter_ring.gd presentation/battle/es2_combat_messages.gd runtime/world/map/world_map_thefts.gd ui/teacher/teacher_panel.gd
+msgid "他"
 msgstr ""
 
 #: presentation/battle/battle_feedback_reader.gd
@@ -9282,11 +9289,6 @@ msgstr ""
 
 #: presentation/battle/es2_combat_messages.gd
 msgid "中性神"
-msgstr ""
-
-#. a man named in the third person (gender.c).
-#: presentation/battle/es2_combat_messages.gd runtime/world/map/world_map_thefts.gd ui/teacher/teacher_panel.gd
-msgid "他"
 msgstr ""
 
 #. a woman named in the third person (gender.c).

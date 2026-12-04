@@ -393,6 +393,8 @@ func _fit_move_button(button: Button) -> void:
 	lines.offset_right = -2 if _compact else -6
 	var sub: Label = lines.get_node("Sub") as Label
 	sub.add_theme_font_size_override("font_size", SMALL_SIZE if _compact else GameTheme.text_size(18))
+	if button is BattleMovePlaque:
+		(button as BattleMovePlaque).fit()
 
 
 func present(projection: BattlePresentationProjection) -> void:
@@ -594,6 +596,7 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	_place_status()
 	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
 	ring.mark(projection.opponent_tag)
+	_show_verdict()
 	_note_result(projection)
 	if not offered:
 		return
@@ -892,6 +895,7 @@ func _point(id: StringName) -> void:
 		# What it takes this round: its price, or the busy it leaves when longer (within what is left).
 		chips.set_preview(mini(maxi(cost, own_busy_of(id)), left) if ok else cost, key, ok)
 	ring.light(_move_tags.get(id, &""))
+	_show_verdict()
 	_show_sentence()
 
 
@@ -906,7 +910,21 @@ func _clear_point() -> void:
 	_pointed = &""
 	chips.clear_preview()
 	ring.light(&"")
+	_show_verdict()
 	_show_sentence()
+
+
+## 战斗观感 C: the one move button pointed at shows what its tag does to the target's opening
+## (克 / 怕); the others show nothing (never a recommendation).
+func _show_verdict() -> void:
+	for id: StringName in move_buttons:
+		var plaque := move_buttons[id] as BattleMovePlaque
+		if plaque == null:
+			continue
+		if id == _pointed and _pointing():
+			plaque.point(BattleCounterRing.verdict_of(_move_tags.get(id, CombatMoveTags.NONE), ring.marked()))
+		elif plaque.pointed():
+			plaque.unpoint()
 
 
 ## The battle's own focus (the first move when the fight waits): no pointing.
@@ -1166,7 +1184,7 @@ func _column(tag: StringName, moves: Array[CombatActionDefinition]) -> VBoxConta
 
 ## One move button: the ridge in its tag's colour, the name over the sub line.
 func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
-	var button := Button.new()
+	var button := BattleMovePlaque.new()
 	button.name = "Move%d" % move_buttons.size()
 	button.toggle_mode = true
 	# 界面重做 4: the move chosen for the beat is lacquer.
@@ -1219,6 +1237,8 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	ridge.offset_top = 4
 	ridge.offset_bottom = -7
 	button.add_child(ridge)
+	# 战斗观感 C: the button draws itself in the panel's look.
+	button.dress(BattleMovePlaque.look_now(), move.tag if CombatMoveTags.ALL.has(move.tag) else CombatMoveTags.NONE, ridge_color, lines, ridge, hash(String(move.action_id)))
 	_fit_move_button(button)
 	move_buttons[move.action_id] = button
 	_move_titles[move.action_id] = title
@@ -1237,6 +1257,8 @@ func _show_lines(id: StringName, move: CombatActionDefinition, projection: Battl
 	var ridge: ColorRect = _move_ridges.get(id)
 	if ridge != null:
 		ridge.modulate = Color(0.5, 0.5, 0.5) if not reason.is_empty() else Color.WHITE
+	if move_buttons.get(id) is BattleMovePlaque:
+		(move_buttons[id] as BattleMovePlaque).short = not reason.is_empty()
 	if not reason.is_empty():
 		sub.text = reason
 		sub.add_theme_color_override("font_color", UiPalette.DIM)

@@ -577,6 +577,15 @@ func _blow_effects(tree: SceneTree) -> void:
 	_view.shake(0.0, 0.0)
 	check(not _view.shaking() and _view.shake_offset() == Vector3.ZERO, "and is still when told to be")
 	check(bool(seen["shock"]) and _effect_named("Shock") == null, "the ground thrown out round the one struck, gone again")
+	# 战斗观感 C: what is thrown out is the ground's own.
+	var shock: Dictionary = BattleArena.data().get("impact", {}).get("burst", {}).get("shock", {})
+	var on_grass: Dictionary = BattleSceneShow.shock_on(shock, "grass")
+	var on_wood: Dictionary = BattleSceneShow.shock_on(shock, "floor_wood")
+	var nowhere: Dictionary = BattleSceneShow.shock_on(shock, "")
+	check(on_grass.get("ground") == "grass" and on_wood.get("ground") == "floor_wood" and on_grass.get("colour") != on_wood.get("colour") and float(on_grass.get("lift", 0.0)) > 0.0 and not on_grass.has("grounds") and not on_grass.has("kinds"), "leaves off grass, splinters off a wooden floor: each ground its own pieces (%s | %s)" % [on_grass.get("colour"), on_wood.get("colour")])
+	check(nowhere.get("ground") == "" and nowhere.get("colour") == shock.get("colour") and int(nowhere.get("count", 0)) == int(shock.get("count", 0)), "ground no entry names: the pale flecks as before")
+	for entry: Dictionary in shock.get("grounds", []):
+		check(not (entry.get("kinds", []) as Array).is_empty() and Color.html_is_valid(String(entry.get("colour", ""))) and (entry.get("shape", [1, 1, 1]) as Array).size() == 3, "a ground's entry names its kinds, a colour and a shape of three: %s" % [entry.get("kinds")])
 	check(bool(seen["gather"]) == GraphicsQuality.stage_lights(), "the 重 gathered light as it was wound up (%s)" % [seen["gather"]])
 	# A 重 that does not fell: the moment at its own power, the camera back after it.
 	_show.end()
