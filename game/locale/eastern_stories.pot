@@ -8040,13 +8040,15 @@ msgstr ""
 msgid "你出{mine}，对上他的{theirs} · {verdict}"
 msgstr ""
 
+#. the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
 #: presentation/battle/battle_action_panel.gd presentation/battle/battle_beat_stamps.gd presentation/battle/battle_counter_ring.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/map/world_map_watches.gd ui/world/map_page.gd
 msgid "？"
 msgstr ""
 
 #. the battle strip: the target holds 守势 (the guard stance) instead of a move, as its card's seal says.
+#. the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
 #. guarded name
-#: presentation/battle/battle_action_panel.gd data/common/combat_styles.json
+#: presentation/battle/battle_action_panel.gd presentation/battle/battle_counter_ring.gd data/common/combat_styles.json
 msgid "守势"
 msgstr ""
 
@@ -8364,7 +8366,7 @@ msgstr ""
 
 #. hover of the battle panel's counter ring.
 #: presentation/battle/battle_counter_ring.gd
-msgid "克制：快克重、重克守、守克虚、虚克快。箭头从克的一方指向被克的一方；想克他起手的那一类，就找指向它的那一印。"
+msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
 msgstr ""
 
 #. the small title over the battle panel's counter ring.
@@ -8372,12 +8374,10 @@ msgstr ""
 msgid "克制"
 msgstr ""
 
-#. the word on a lit arrow of the counter ring: 克 the lit tag beats the next one; 怕 the one before beats it.
 #: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
 msgid "克"
 msgstr ""
 
-#. the word on a lit arrow of the counter ring: 克 the lit tag beats the next one; 怕 the one before beats it.
 #: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
 msgid "怕"
 msgstr ""

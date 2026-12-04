@@ -99,9 +99,9 @@ extends RefCounted
 ##   stand; beat_pause_ms the pause between one beat's lines and the next's; battle_zoom_ms the
 ##   camera pushing in a little as the fight begins and on its last blow, and back after.
 ##   All scale with the 战斗速度 (BattlePace) and the 自动 pace, as the lines do.
-## - beat_fill_ms (DECISIONS「节拍填格」): a move pressed sends its beat from its button into the
-##   strip and fills its slot in this long (0: no effect; the slot fills when the round's record
-##   shows it, as before).
+## - beat_fill_ms (DECISIONS「战斗观感 C」; 「节拍填格」 before it): a move pressed sends its
+##   plaque from its button into the strip and stamps it onto its slot in this long (0: no
+##   effect; the slot fills when the round's record shows it, as before).
 ## - knockout_choice_guard_ms (DECISIONS「了结 / 放过」): when one who fell waits on 了结 / 放过 and
 ##   nobody is left to strike, neither button takes the confirm key (pad A, Enter, Space) until
 ##   the question has been told in the strip and this long has passed — a key pressed to order

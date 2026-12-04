@@ -190,10 +190,5 @@
 		"crowd_zoom": 0.85,
 		"focus_in_ms": 320,
 		"focus_out_ms": 420
-	},
-	"panel": {
-		"_comment": "战斗观感 C: the look of the fight's panel — its move buttons (BattleMovePlaque) and its counter ring (BattleCounterRing). look: seal 印 (wood plaques with a corner seal, a 克 stamped on the one pointed at; two seals and the line between them), light 光 (the theme's buttons with light sweeping over them; the diamond with trails of light), token 令 (hanging tablets that sway; two tokens knocking together). sway_degrees: how far a token sways while pointed at.",
-		"look": "seal",
-		"sway_degrees": 2.0
 	}
 }

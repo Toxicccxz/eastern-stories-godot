@@ -1,9 +1,11 @@
 extends RefCounted
 
-## 节拍填格 (DECISIONS「节拍填格」): a move pressed sends its beat from its button into the strip
-## and fills its slot. The feel's duration (left out = 0); the fill's phases (the bar flies, then
-## the slot fills from the left, then flashes) and its end; no time = nothing shown; clear() stops
-## it; the strip holding a pressed move's slots and staying as it was while the fill plays. Rules, numbers and the fight's draws are untouched.
+## 飞牌盖印 (DECISIONS「战斗观感 C」; 「节拍填格」 before it): a move pressed sends its plaque from
+## its button into the strip and stamps it onto its slot. The feel's duration (left out = 0); the
+## effect's phases (the plaque lifts, flies in an arc gathering speed, strikes its slot from large,
+## the strike fades) and its end; `landed` once as it strikes; no time = nothing shown; clear()
+## stops it; the strip holding a pressed move's slots and staying as it was while the effect
+## plays. Rules, numbers and the fight's draws are untouched.
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -17,26 +19,37 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": assertions, "failures": failures}
 
 
-## pacing.json: 0.45 s, short enough that the slot is full before the beat's lines are told.
+## pacing.json: 0.62 s — long enough to see the plaque fly, short enough that the slot is
+## stamped before the beat's lines are told.
 func _feel_key() -> void:
-	check(is_equal_approx(TestFeel.production.beat_fill_seconds, 0.45), "pacing.json: %s s" % TestFeel.production.beat_fill_seconds)
+	check(is_equal_approx(TestFeel.production.beat_fill_seconds, 0.62), "pacing.json: %s s" % TestFeel.production.beat_fill_seconds)
 	check(FeelDefinition.new().beat_fill_seconds == 0.0, "left out: 0")
-	check(TestFeel.production.beat_fill_seconds <= 0.5, "short")
+	check(TestFeel.production.beat_fill_seconds <= 0.7, "short")
 
 
-## The bar flies first (nothing filled), then the slot fills from the left to full; the bar starts
-## on the button and ends in the slot, as tall as it.
+## The plaque lifts off its button (larger, a little higher), flies over the slot gathering speed
+## and is the slot's own box as it strikes; it leans on the way and is upright at both ends; the
+## slot is struck in from large and the strike fades by FLASH.
 func _phases() -> void:
-	check(BattleBeatFill.fill_share(0.0) == 0.0 and BattleBeatFill.fill_share(BattleBeatFill.TRAVEL) == 0.0, "while the bar flies nothing is filled")
-	check(BattleBeatFill.fill_share(0.6) > 0.0 and BattleBeatFill.fill_share(0.6) < 1.0, "then it fills: %s" % BattleBeatFill.fill_share(0.6))
-	check(BattleBeatFill.fill_share(BattleBeatFill.FLASH) == 1.0 and BattleBeatFill.fill_share(1.0) == 1.0, "full before the flash")
-	check(BattleBeatFill.fill_share(0.55) < BattleBeatFill.fill_share(0.7), "it only grows")
 	var button := Rect2(300, 600, 150, 60)
 	var slot := Rect2(120, 400, 96, 44)
-	var start: Rect2 = BattleBeatFill.bar_at(button, slot, 0.0)
-	var end: Rect2 = BattleBeatFill.bar_at(button, slot, BattleBeatFill.TRAVEL)
-	check(button.encloses(start), "the bar lifts off the button: %s" % start)
-	check(end.position == slot.position and end.size.y == slot.size.y, "and lands at the slot's left, as tall as it: %s" % end)
+	check(BattleBeatFill.plaque_at(button, slot, 0.0) == button, "it starts as the button")
+	var lifted: Rect2 = BattleBeatFill.plaque_at(button, slot, BattleBeatFill.LIFT)
+	check(lifted.encloses(Rect2(button.position - Vector2(0, BattleBeatFill.LIFT_PX), button.size)) and lifted.size.x > button.size.x, "lifted: higher and larger: %s" % lifted)
+	check(BattleBeatFill.flight(BattleBeatFill.LIFT) == 0.0 and is_equal_approx(BattleBeatFill.flight(BattleBeatFill.TRAVEL), 1.0), "the flight runs from the lift to the strike")
+	var half: float = (BattleBeatFill.LIFT + BattleBeatFill.TRAVEL) * 0.5
+	check(BattleBeatFill.flight(half) < 0.5, "gathering speed: under half way at half time (%s)" % BattleBeatFill.flight(half))
+	var mid: Rect2 = BattleBeatFill.plaque_at(button, slot, half + 0.1)
+	check(mid.get_center().y < button.get_center().y and mid.size.x < lifted.size.x and mid.size.x > slot.size.x, "on its way: above the button, between the two sizes: %s" % mid)
+	var top: float = INF
+	for n: int in 21:
+		top = minf(top, BattleBeatFill.plaque_at(button, slot, lerpf(BattleBeatFill.LIFT, BattleBeatFill.TRAVEL, float(n) / 20.0)).get_center().y)
+	check(top < slot.get_center().y, "the arc rises over the slot before it comes down onto it: %s" % top)
+	var end: Rect2 = BattleBeatFill.plaque_at(button, slot, BattleBeatFill.TRAVEL)
+	check(end.position.is_equal_approx(slot.position) and end.size.is_equal_approx(slot.size), "it strikes as the slot's own box: %s" % end)
+	check(BattleBeatFill.tilt_at(button, slot, 0.0) == 0.0 and absf(BattleBeatFill.tilt_at(button, slot, BattleBeatFill.TRAVEL)) < 0.001 and BattleBeatFill.tilt_at(button, slot, half + 0.1) < 0.0, "upright at both ends, leaning towards the slot on the way")
+	check(BattleBeatFill.stamp_scale(BattleBeatFill.TRAVEL) == BattleBeatFill.STAMP_FROM and BattleBeatFill.stamp_scale(BattleBeatFill.TRAVEL + BattleBeatFill.STAMP_SHARE) == 1.0 and BattleBeatFill.stamp_scale(1.0) == 1.0, "struck in from large, its own size a moment later")
+	check(BattleBeatFill.strike(BattleBeatFill.TRAVEL) == 1.0 and BattleBeatFill.strike(BattleBeatFill.FLASH) == 0.0 and BattleBeatFill.strike(0.7) > 0.0 and BattleBeatFill.strike(0.7) < 1.0, "the strike fades by FLASH")
 
 
 ## No time: nothing shown. A fill plays, says `finished` once at its end and is gone; clear() stops
@@ -48,10 +61,14 @@ func _fill(tree: SceneTree) -> void:
 	fill.finished.connect(func() -> void: done.append(1))
 	check(not fill.play(Rect2(0, 100, 150, 60), Rect2(0, 0, 96, 44), Color.RED, "重", 0.0) and not fill.playing(), "the feel off: no fill")
 	check(fill.play(Rect2(0, 100, 150, 60), Rect2(0, 0, 202, 44), Color.RED, "重", 0.4) and fill.playing() and fill.is_processing(), "a fill plays")
+	var struck: Array[int] = []
+	fill.landed.connect(func() -> void: struck.append(1))
 	fill.advance(0.2)
-	check(fill.playing() and is_equal_approx(fill.progress(), 0.5) and done.is_empty(), "half way")
-	fill.advance(0.25)
-	check(not fill.playing() and done == [1] and not fill.is_processing(), "full, finished once, nothing ticking")
+	check(fill.playing() and is_equal_approx(fill.progress(), 0.5) and done.is_empty() and struck.is_empty(), "half way: still flying")
+	fill.advance(0.05)
+	check(fill.playing() and struck == [1], "it strikes its slot: landed once")
+	fill.advance(0.2)
+	check(not fill.playing() and done == [1] and struck == [1] and not fill.is_processing(), "done, finished once, landed once, nothing ticking")
 	fill.play(Rect2(0, 100, 150, 60), Rect2(0, 0, 96, 44), Color.BLUE, "快", 0.4)
 	fill.clear()
 	check(not fill.playing() and done == [1], "cleared: gone, no word")

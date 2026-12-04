@@ -2036,7 +2036,7 @@ func _choose_move(action_id: StringName) -> void:
 		return
 	if _session.combat_encounter_coordinator().choose_attack(action_id):
 		sounds.play(BattleSounds.CLAPPER)
-		# 节拍填格: the move's beat flies from its button into the strip and fills its slot.
+		# 飞牌盖印 (战斗观感 C): the move's plaque flies from its button into the strip and is stamped onto its slot.
 		action_panel.fill_beat(action_id)
 		refresh_projection()
 
