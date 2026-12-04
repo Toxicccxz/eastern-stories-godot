@@ -42,6 +42,9 @@ var _wave_tween: Tween
 var _glow_tween: Tween
 var _restyle_tween: Tween
 var _grow_tween: Tween
+var _pulse_tween: Tween
+## How much darker than its look the veil is held now (a special's dark).
+var _deepen: float = 0.0
 var _light: OmniLight3D
 
 
@@ -338,8 +341,32 @@ func _veil_look(deepen: float) -> Dictionary:
 
 ## The veil `deepen` darker (0: as the look has it) over `seconds`.
 func shade(deepen: float, seconds: float) -> void:
+	_deepen = deepen
 	if backdrop != null:
 		backdrop.set_look(_veil_look(deepen), seconds)
+
+
+## 战斗观感 B: a blow landed with weight — the map round the fight `extra` darker at once and the
+## dark drawn in `close` of the way to the ring's edge, held `hold`, then back over `back` to
+## where it was (a special's dark kept).
+func pulse(extra: float, hold: float, back: float, close: float = 0.0) -> void:
+	if backdrop == null or _taking_down or extra <= 0.0 or back <= 0.0 or not is_inside_tree():
+		return
+	if _pulse_tween != null and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	backdrop.set_look(_veil_look(_deepen + extra), 0.04)
+	backdrop.press(close, 0.04)
+	_pulse_tween = create_tween()
+	_pulse_tween.tween_interval(0.04 + maxf(hold, 0.0))
+	_pulse_tween.tween_callback(func() -> void:
+		backdrop.set_look(_veil_look(_deepen), back)
+		backdrop.press(0.0, back))
+	_pulse_tween.tween_interval(back)
+
+
+## Whether the map is held darker for a blow now (tests).
+func pulsing() -> bool:
+	return _pulse_tween != null and _pulse_tween.is_valid() and _pulse_tween.is_running()
 
 
 ## One who joined: the ring drawn wider (quickly, no sound) when `spots` need it.
@@ -482,7 +509,7 @@ func restyling() -> bool:
 func take_down(seconds: float) -> void:
 	_laying = false
 	_taking_down = true
-	for tween: Tween in [_draw_tween, _wave_tween, _glow_tween, _restyle_tween, _grow_tween]:
+	for tween: Tween in [_draw_tween, _wave_tween, _glow_tween, _restyle_tween, _grow_tween, _pulse_tween]:
 		if tween != null and tween.is_valid():
 			tween.kill()
 	if seconds <= 0.0 or not is_inside_tree() or backdrop == null:

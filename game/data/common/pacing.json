@@ -187,6 +187,7 @@
 			"scene_return_ms": 320,
 			"beat_pause_ms": 140,
 			"battle_zoom_ms": 500,
+			"impact_burst_ms": 520,
 			"arena_draw_ms": 450,
 			"arena_take_down_ms": 300,
 			"arena_restyle_ms": 600,

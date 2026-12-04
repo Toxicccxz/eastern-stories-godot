@@ -40,6 +40,7 @@ var ring_glow: float = 0.0:
 		_material.set_shader_parameter("ring_glow", ring_glow)
 
 var _material := ShaderMaterial.new()
+var _press_tween: Tween
 var _look_tween: Tween
 
 
@@ -57,6 +58,7 @@ func _init() -> void:
 	visible = false
 	set_look({})
 	_material.set_shader_parameter("amount", 0.0)
+	_material.set_shader_parameter("draw_in", 0.0)
 
 
 ## The show's space: its middle on the ground (world) and its turn; the map is as it is within
@@ -110,6 +112,17 @@ func set_look(look: Dictionary, seconds: float = 0.0) -> void:
 	for key: String in values:
 		var from: Variant = _material.get_shader_parameter(key)
 		_look_tween.tween_method(func(value: Variant) -> void: _material.set_shader_parameter(key, value), from, values[key], seconds)
+
+
+## 战斗观感 B: the veil drawn in to the ring's edge by `share` (0: where hold() put it) over `seconds`.
+func press(share: float, seconds: float = 0.0) -> void:
+	if _press_tween != null and _press_tween.is_valid():
+		_press_tween.kill()
+	if seconds <= 0.0 or not is_inside_tree():
+		_material.set_shader_parameter("draw_in", clampf(share, 0.0, 1.0))
+		return
+	_press_tween = create_tween()
+	_press_tween.tween_method(func(value: float) -> void: _material.set_shader_parameter("draw_in", value), float(_material.get_shader_parameter("draw_in")), clampf(share, 0.0, 1.0), seconds)
 
 
 ## A shader value now (tests).

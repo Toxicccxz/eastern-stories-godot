@@ -123,6 +123,22 @@ var move_titles: BattleMoveTitles
 ## head). How many times each special's name was seen this run of the game (not saved): the
 ## first few open in full.
 var special_banner: BattleSpecialBanner
+## 战斗观感 B (DECISIONS「战斗观感 B」): the burst of a blow that lands with weight, over the scene.
+var impact_burst: BattleImpactBurst
+## 战斗观感 B (DECISIONS「战斗观感 B」): while the blows are told the panel gives way — it sinks
+## until only its beat strip shows, the hints and the title fade, and the camera comes near
+## (BattleStageOpening.focus()); it is all back the moment the player is asked to choose.
+## _sink: how far gone (0 home, 1 sunk); _sunk_by: the pixels the panel stands lower by now.
+var _given_way: bool = false
+var _sink: float = 0.0
+var _sunk_by: float = 0.0
+var _sink_tween: Tween
+var _sink_homes: Dictionary[Control, float] = {}
+const GIVE_WAY_SECONDS: float = 0.18
+const COME_BACK_SECONDS: float = 0.22
+## The band the fighters stand in while the panel has given way, top and bottom as shares of the
+## screen (under the recent line, over the beat strip).
+const SHOW_BAND_TOP: float = 0.1
 var _special_for: BattleNarrationLine
 var _special_bannered: BattleNarrationLine
 static var specials_seen: Dictionary[String, int] = {}
@@ -202,6 +218,7 @@ func _process(delta: float) -> void:
 	refresh_projection()
 	_tell_lines(delta)
 	_arm_choice(delta)
+	_give_way(_wants_way())
 	# The veil dims the map round the fight; the panel's own shade keeps its share.
 	_shade.modulate.a = opening.shade_share()
 	if visible:
@@ -246,6 +263,8 @@ func _end_hold() -> void:
 	end_stamp.visible = false
 	move_titles.clear()
 	special_banner.clear()
+	impact_burst.clear()
+	_give_way(false, 0.0)
 	_special_for = null
 	_special_bannered = null
 	action_panel.beat_fill.clear()
@@ -487,6 +506,34 @@ func _striking_special(line: BattleNarrationLine) -> bool:
 	return false
 
 
+## 战斗观感 B (DECISIONS「战斗观感 B」): a blow landed with weight — ink flung from the one struck
+## the way the blow went, the screen's edges closing in, the wound's number in brush figures; a
+## felling blow's name down a paper strip on the side of the one who struck it.
+func _show_impact(line: BattleNarrationLine, power: float, fatal: bool) -> void:
+	var view: WorldVoxelView = _voxel_view()
+	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.impact_burst_seconds)
+	if view == null or not is_instance_valid(view) or view.camera == null or not view.actors.has(line.target_id) or seconds <= 0.0:
+		return
+	var data: Dictionary = BattleArena.data().get("impact", {}).get("burst", {})
+	var at: Vector2 = view.camera.unproject_position((view.actors[line.target_id] as Node3D).global_position + Vector3.UP * 1.0)
+	var direction := Vector2.RIGHT
+	if view.actors.has(line.actor_id):
+		direction = at - view.camera.unproject_position((view.actors[line.actor_id] as Node3D).global_position + Vector3.UP * 1.0)
+	var lethal: bool = BattleArena.look_for(_projection.mode) == "lethal"
+	var blood: Array = BattleArena.data().get("impact", {}).get("blood", {}).get("colours", [])
+	var accent: Color = Color(String(blood[0])) if lethal and not blood.is_empty() else BattleImpactBurst.INK
+	var place_seed: int = hash(line.text)
+	impact_burst.burst(at, direction, power, seconds, accent, BattlePace.hit_flash, place_seed, data)
+	var figures: Dictionary = data.get("number", {})
+	if line.has_damage and line.damage > 0:
+		var key: String = "fatal" if fatal else "special" if line.in_special else "heavy"
+		impact_burst.number(at + Vector2(direction.normalized().x * 46.0, -86.0), str(line.damage), Color(String(figures.get(key, "f6ead2"))), int(round(float(figures.get("size", 54)) * minf(power, 1.4))), seconds * float(figures.get("seconds", 1.5)))
+	var strip: Dictionary = data.get("strip", {})
+	if fatal and not line.move.is_empty():
+		var actor: BattleParticipantProjection = _projection.participant(line.actor_id)
+		impact_burst.strip(line.move, actor != null and actor.hostile_to_player, tr(BattleImpactBurst.FELL_SEAL), seconds * float(strip.get("seconds", 2.6)), place_seed)
+
+
 ## The moment a special opens with, `moment` seconds long: the scene gathers (the school's
 ## light, the ring's flare, the camera's push), the map round the fight darkens, a low drum,
 ## and the special's name is written over the one who opens it — from their own side inward.
@@ -526,7 +573,19 @@ func _fatal(line: BattleNarrationLine) -> bool:
 	var value: BattleParticipantProjection = _projection.participant(line.target_id)
 	if value != null and _projection.active:
 		return value.life_status != CombatSliceLifeStatus.Value.ACTIVE or value.threshold == CharacterState.LifeThreshold.DEAD or value.threshold == CharacterState.LifeThreshold.UNCONSCIOUS or value.knockout != null
-	return _final_cards and _session != null and _session.is_initialized() and not _final_fallen(line.target_id).is_empty()
+	if not _final_cards or _session == null or not _session.is_initialized():
+		return false
+	# One who left the map as they fell (a summoned thing is gone the moment it dies) fell to this
+	# blow all the same.
+	return not _final_fallen(line.target_id).is_empty() or (line.has_damage and line.damage > 0 and _gone(line.target_id))
+
+
+## Whether `id` (not the player) is no longer on the map.
+func _gone(id: StringName) -> bool:
+	if id == _session.player_runtime().character_id:
+		return false
+	var map := _session.active_map() as WorldMapController
+	return map != null and map.find_resident_npc(id) == null
 
 
 ## The 胜 / 败 stamp over the cards once the finished fight's last lines are told (the end
@@ -695,6 +754,8 @@ func refresh_projection() -> void:
 			_told.clear()
 			_line_wait = 0.0
 			special_banner.clear()
+			impact_burst.clear()
+			_give_way(false, 0.0)
 			_special_for = null
 			_special_bannered = null
 			_shown_mode = -1
@@ -734,6 +795,8 @@ func refresh_projection() -> void:
 			_restore_world_hud()
 			move_titles.clear()
 			special_banner.clear()
+			impact_burst.clear()
+			_give_way(false, 0.0)
 			_special_for = null
 			_special_bannered = null
 			nameplates.clear()
@@ -874,6 +937,7 @@ func _build() -> void:
 	_content.name = "SafeBattleContent"
 	_content.add_theme_constant_override("separation", ROW_GAP)
 	_content.minimum_size_changed.connect(_refit_content.call_deferred)
+	_content.sort_children.connect(_content_sorted)
 	add_child(_content)
 	# 战斗演出 C: the names over heads, over the panel (a head near the cards' foot still shows its
 	# name; it stays a moment and goes).
@@ -889,6 +953,8 @@ func _build() -> void:
 	special_banner = BattleSpecialBanner.new()
 	special_banner.name = "SpecialBanner"
 	add_child(special_banner)
+	impact_burst = BattleImpactBurst.new()
+	add_child(impact_burst)
 	# 战斗演出 A (DECISIONS「战斗演出 A」): the mode at the top in the middle — the brush word,
 	# a short rule in the mode's colour, the line under it — then kill_ob()'s warning; the
 	# corner's 厮杀 / 目标 lines are gone (the gold border shows the target).
@@ -1059,6 +1125,7 @@ func _build() -> void:
 	end_stamp.add_theme_constant_override("outline_size", 8)
 	add_child(end_stamp)
 	scene_show = BattleSceneShow.new()
+	scene_show.impact.connect(_show_impact)
 	scene_show.name = "SceneShow"
 	add_child(scene_show)
 	opening = BattleStageOpening.new()
@@ -1568,7 +1635,8 @@ func _stage_band() -> Rect2:
 	if screen.y <= 0.0 or screen.x <= 0.0:
 		return DEFAULT_BAND
 	var top: float = _card_area.get_global_rect().position.y
-	var bottom: float = target_hints.get_global_rect().position.y if target_hints.visible else action_panel.get_global_rect().position.y
+	# (Where the panel stands at home: it may have given way just now.)
+	var bottom: float = (target_hints.get_global_rect().position.y if target_hints.visible else action_panel.get_global_rect().position.y) - _sunk_by
 	var left: float = 0.0
 	var right: float = screen.x
 	if _flank_slots.size() == 2:
@@ -1586,6 +1654,98 @@ func _stage_band() -> Rect2:
 	if bottom - top < screen.y * 0.1 or right - left < screen.x * 0.3:
 		return DEFAULT_BAND
 	return Rect2(left / screen.x, top / screen.y, (right - left) / screen.x, (bottom - top) / screen.y)
+
+
+## 战斗观感 B: whether the panel should have given way now — the blows of a round the player
+## chose are being told (or the fight's last lines are held); never under 自动 (its switch stays
+## in reach), never while the opening runs.
+func _wants_way() -> bool:
+	if not visible or _opening_pending or opening.running():
+		return false
+	if _holding():
+		return true
+	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking():
+		return false
+	# (The fight may ask for the next move while the last blow is still in its swing.)
+	return not _projection.waiting or not _line_queue.is_empty() or scene_show.blows_playing()
+
+
+## The panel gives way (`on`) or comes back, over `seconds` (below 0: its own time), the camera
+## with it.
+func _give_way(on: bool, seconds: float = -1.0) -> void:
+	if on == _given_way and seconds < 0.0:
+		return
+	var changed: bool = on != _given_way
+	_given_way = on
+	if _sink_tween != null and _sink_tween.is_valid():
+		_sink_tween.kill()
+	var time: float = seconds
+	if time < 0.0:
+		time = 0.0 if opening.instant else BattlePace.real_seconds(GIVE_WAY_SECONDS if on else COME_BACK_SECONDS)
+	var to: float = 1.0 if on else 0.0
+	if time <= 0.0 or not is_inside_tree():
+		_set_sink(to)
+	else:
+		_sink_tween = create_tween()
+		_sink_tween.tween_method(_set_sink, _sink, to, time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	# (Put back at once: the fight is over or another begins — the camera is the opening's then.)
+	if not changed or seconds == 0.0:
+		return
+	var camera_data: Dictionary = BattleArena.data().get("camera", {})
+	var ease: float = 0.0 if opening.instant else BattlePace.real_seconds(float(camera_data.get("focus_in_ms" if on else "focus_out_ms", 350)) / 1000.0)
+	opening.focus(_show_band() if on else _stage_band(), on, ease)
+
+
+## Whether the panel has given way to the blows now (tests).
+func given_way() -> bool:
+	return _given_way
+
+
+## The band the fighters stand in while the panel has given way: between the side panels, from
+## under the recent line down to the beat strip.
+func _show_band() -> Rect2:
+	var band: Rect2 = _stage_band()
+	var screen: Vector2 = get_viewport_rect().size
+	if screen.y <= 0.0:
+		return band
+	var bottom: float = (action_panel.get_global_rect().position.y - _sunk_by + _drop()) / screen.y
+	var top: float = minf(band.position.y, SHOW_BAND_TOP)
+	return Rect2(band.position.x, top, band.size.x, maxf(clampf(bottom, 0.5, 0.96) - top, band.size.y))
+
+
+## How far the panel sinks: until its beat strip's row is all that shows.
+func _drop() -> float:
+	return maxf(0.0, action_panel.size.y - action_panel.strip_foot())
+
+
+func _set_sink(share: float) -> void:
+	var moved: bool = not is_equal_approx(share, _sink)
+	_sink = share
+	_apply_sink()
+	if moved:
+		_head.modulate.a = 1.0 - share
+		target_hints.modulate.a = 1.0 - share
+
+
+## The container laid its rows out again: the panel's place at home, and its sink put back on.
+func _content_sorted() -> void:
+	for control: Control in [target_hints, action_panel]:
+		if control != null:
+			_sink_homes[control] = control.position.y
+	if _sink > 0.0:
+		_apply_sink()
+
+
+func _apply_sink() -> void:
+	if action_panel == null or target_hints == null:
+		return
+	var by: float = _drop() * _sink
+	if is_zero_approx(by) and is_zero_approx(_sunk_by):
+		return
+	for control: Control in [target_hints, action_panel]:
+		if _sink_homes.has(control):
+			control.position.y = _sink_homes[control] + by
+	_sunk_by = by
 
 
 ## The band the fighters stand in before the panel is laid out: between the side panels, under

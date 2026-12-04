@@ -22,6 +22,9 @@ uniform float turn = 0.0;
 // The veil: none within `inner` of the middle, full beyond `outer` (units on the ground).
 uniform float inner = 3.0;
 uniform float outer = 10.0;
+// 战斗观感 B: a blow's moment — the veil drawn in to the ring's own edge (0: where it stands; 1: all
+// but the ground the fighters stand on goes dark).
+uniform float draw_in : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 veil_colour : source_color = vec3(0.05, 0.05, 0.06);
 uniform float veil_strength : hint_range(0.0, 1.0) = 0.35;
 uniform float corners : hint_range(0.0, 1.0) = 0.3;
@@ -87,7 +90,7 @@ void fragment() {
 	float away = length(ground);
 
 	// The veil.
-	float far = smoothstep(inner, outer, away);
+	float far = smoothstep(mix(inner, inner * 0.8, draw_in), mix(outer, inner + 0.5, draw_in), away);
 	float corner = corners * smoothstep(0.42, 0.9, length(SCREEN_UV - vec2(0.5)) * 1.25);
 	float veil = (1.0 - (1.0 - far) * (1.0 - corner)) * veil_strength * amount;
 

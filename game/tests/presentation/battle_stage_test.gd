@@ -328,7 +328,7 @@ func _fight(tree: SceneTree) -> void:
 	var frame: Array = opening.frame()
 	var pitch: float = rad_to_deg(atan(float(frame[1]) / WorldVoxelView.VIEW_RADIUS))
 	var camera_data: Dictionary = BattleArena.data()["camera"]
-	_check((is_equal_approx(snappedf(pitch, 0.1), float(camera_data["pitch_degrees"])) or is_equal_approx(snappedf(pitch, 0.1), float(camera_data["small_pitch_degrees"]))) and pitch < 41.0 and float(frame[2]) >= float(camera_data["zoom"]) and float(frame[2]) < 0.5, "lower (%.1f°) and much nearer (%.2f)" % [pitch, float(frame[2])])
+	_check((is_equal_approx(snappedf(pitch, 0.1), float(camera_data["pitch_degrees"])) or is_equal_approx(snappedf(pitch, 0.1), float(camera_data["small_pitch_degrees"]))) and pitch < 41.0 and float(frame[2]) * view.base_size() >= float(camera_data["size"]) - 0.001 and float(frame[2]) < 0.5, "lower (%.1f°) and much nearer (%.2f: %.1f units down the screen)" % [pitch, float(frame[2]), float(frame[2]) * view.base_size()])
 	await tree.process_frame # The view hides them on its next frame.
 	var quest_hidden: bool = view.quest_marker == null or not view.quest_marker.visible
 	var arrows_hidden: bool = view.arrows.values().all(func(arrow: Node3D) -> bool: return not arrow.visible)
@@ -421,7 +421,44 @@ func _fight(tree: SceneTree) -> void:
 	_check(not is_equal_approx(right.rotation, turn), "and goes on moving with it: %.4f → %.4f" % [turn, right.rotation])
 	ui.move_titles.clear()
 	_check(is_equal_approx(ui._head.modulate.a, 1.0) and is_equal_approx(ui.action_panel.modulate.a, 1.0), "the panel in place")
-	_check(is_equal_approx(view.view_height(), float(frame[1])) and is_equal_approx(view.zoom(), float(frame[2])), "the camera where the opening put it")
+	# (战斗观感 B: the blow shown above drew the camera near and the panel away; both come back.)
+	for wait: int in 240:
+		if not ui.given_way() and view.stage_settled():
+			break
+		await tree.process_frame
+	frame = opening.frame()
+	_check(not ui.given_way() and is_equal_approx(view.view_height(), float(frame[1])) and is_equal_approx(view.zoom(), float(frame[2])), "the camera where the opening holds it (height %.3f / %.3f, zoom %.4f / %.4f)" % [view.view_height(), float(frame[1]), view.zoom(), float(frame[2])])
+	# 战斗观感 B: framed near while the blows are told (the fighters the picture: lower, the ring's
+	# ends no longer kept in, a taller band to stand in), and back to the whole ring for the
+	# player's choice — as the panel stands laid out now.
+	var band: Rect2 = ui._stage_band()
+	opening.focus(band, false, 0.0)
+	var rest: Array = opening.frame()
+	opening.focus(Rect2(band.position.x, 0.1, band.size.x, 0.8), true, 0.0)
+	var near: Array = opening.frame()
+	var near_pitch: float = rad_to_deg(atan(float(near[1]) / WorldVoxelView.VIEW_RADIUS))
+	_check(opening.near() and float(near[2]) <= float(rest[2]) + 0.0001 and float(near[2]) * view.base_size() >= float(camera_data["near_size"]) - 0.001 and near_pitch <= pitch + 0.01 and is_equal_approx(view.zoom(), float(near[2])) and is_equal_approx(view.view_height(), float(near[1])), "near: %.1f units down the screen at %.1f° (from %.1f at %.1f°)" % [float(near[2]) * view.base_size(), near_pitch, float(rest[2]) * view.base_size(), pitch])
+	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y, "the band the fighters have while the panel gives way reaches no less low and no less high: %s from %s" % [ui._show_band(), band])
+	opening.focus(band, false, 0.0)
+	_check(not opening.near() and is_equal_approx(view.zoom(), float(rest[2])) and (opening.frame()[0] as Vector3).is_equal_approx(rest[0]), "and back for the choice (%.3f)" % float(opening.frame()[2]))
+	frame = opening.frame()
+	# The moment a blow lands with weight, on the panel (BattleSceneShow.impact): ink flung from the
+	# one struck and the wound's figure; a felling blow's name down the strip as well, on the side
+	# of the one who struck it; all of it gone when cleared.
+	ui.impact_burst.clear()
+	var struck: BattleNarrationLine = BattleNarrationLine.new("x", 205).with_blow(player_id, trainee_id, "空山鸟语", CombatAttackResult.Outcome.HIT, -1).with_ring(CombatMoveTags.HEAVY, 0)
+	ui._show_impact(struck, 1.0, false)
+	_check(ui.impact_burst.shown() == [1, 1, false] and ui.impact_burst.showing() and ui.impact_burst._numbers[0]["text"] == "205", "a 重 lands: its ink and its figure: %s" % [ui.impact_burst.shown()])
+	ui._show_impact(struck, 1.6, true)
+	_check(ui.impact_burst.shown() == [2, 2, true] and ui.impact_burst._strip["text"] == "空山鸟语" and ui.impact_burst._strip["right"] == false and ui.impact_burst._strip["seal"] == BattleImpactBurst.FELL_SEAL, "a felling blow: its name down the strip at the player's side, sealed: %s" % [ui.impact_burst.shown()])
+	ui._show_impact(BattleNarrationLine.new("x", 30).with_blow(trainee_id, player_id, "黑虎掏心", CombatAttackResult.Outcome.HIT, -1), 1.6, true)
+	_check(ui.impact_burst._strip["right"] == true, "the trainee's: at theirs")
+	var hand_before: bool = GameTheme.brush_hand
+	GameTheme.brush_hand = false # TEST-ONLY: a language whose words do not stand upright
+	_check(not ui.impact_burst.strip("x", true, "y", 1.0, 1), "no strip in a language without the brush hand")
+	GameTheme.brush_hand = hand_before
+	ui.impact_burst.clear()
+	_check(ui.impact_burst.shown() == [0, 0, false] and not ui.impact_burst.showing(), "cleared: nothing left")
 	# A 死斗's ring restained into a 切磋's look (the arena's restyle; the fight here is a 死斗).
 	arena.restyle(CombatEncounterMode.Value.SPAR, 0.0)
 	_check(arena.look_key == "spar" and (arena.backdrop.parameter("ring_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"]["spar"]["ink"]))), "restained")

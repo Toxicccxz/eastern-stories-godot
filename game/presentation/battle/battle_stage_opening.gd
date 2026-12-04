@@ -56,6 +56,8 @@ var _scale: float = 1.0
 var _target := Vector3.ZERO
 var _height: float = WorldVoxelView.VIEW_HEIGHT
 var _zoom: float = 1.0
+var _small: bool = false
+var _near: bool = false
 ## The fight's middle on the ground, its turn (the camera's yaw), how far the fighters have
 ## stepped to their places (0 .. 1), and each one's place (the fight's own px) and in the world;
 ## the player's side (the player first) and the other.
@@ -276,27 +278,49 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 ## others, as near as everyone still stands inside the band and the ring inside the screen's
 ## width (the camera's zoom at the nearest, back to its crowd_zoom for a crowd), the band's middle
 ## where the fighters' middle shows.
-func _frame(band: Rect2, small: bool) -> void:
+func _frame(band: Rect2, small: bool, near: bool = false) -> void:
 	var camera_data: Dictionary = BattleArena.data().get("camera", {})
-	var degrees: float = float(camera_data.get("small_pitch_degrees" if small else "pitch_degrees", 26.0))
+	var degrees: float = float(camera_data.get("small_pitch_degrees" if small else "near_pitch_degrees" if near else "pitch_degrees", 26.0))
 	_height = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(degrees))
-	_zoom = float(camera_data.get("zoom", 0.4))
+	_small = small
+	# The nearest it comes: so many units of the world down the screen (a duel on a wide map
+	# and in a small room the same size), nearer while the blows are told.
+	var base: float = view.base_size() if view != null and is_instance_valid(view) else 24.0
+	var nearest: float = float(camera_data.get("near_size" if near else "size", 6.4)) / maxf(base, 0.001)
+	_zoom = nearest
 	var others: Array[Vector3] = []
 	for id: StringName in _spots:
 		if id != _player_id:
 			others.append(_spots[id])
-	# The ring's left and right ends (the whole stroke shows across the screen).
+	# The ring's left and right ends (the whole stroke shows across the screen while the player
+	# chooses; while the blows are told the fighters are the picture).
 	var edges: Array[Vector3] = []
-	if arena != null and is_instance_valid(arena):
+	if arena != null and is_instance_valid(arena) and not near:
 		var turn := Basis(Vector3.UP, _yaw)
 		var foot: Rect2 = arena.footprint(0.0)
 		for x: float in [foot.position.x, foot.end.x]:
 			edges.append(_anchor + turn * Vector3(x, 0.0, foot.get_center().y))
 	var fit: Array = _fit(_spots[_player_id], others, band, camera_data, edges)
 	_target = fit[0]
-	_zoom = clampf(fit[1], float(camera_data.get("zoom", 0.4)), float(camera_data.get("crowd_zoom", 0.85)))
+	_zoom = clampf(fit[1], minf(nearest, 1.0), maxf(float(camera_data.get("crowd_zoom", 0.85)), minf(nearest, 1.0)))
 	if fit.size() > 2:
 		_target = fit[0] + (fit[2] as Vector3) * _shift(fit, band) + (fit[5] as Vector3) * _shift_across(band)
+
+
+## 战斗观感 B (DECISIONS「战斗观感 B」): the camera framed again for `band` over `seconds` — `near`
+## while the blows are told (the panel has given way: the fighters are the picture), back to the
+## whole ring when the player chooses. Nothing while the opening runs or the camera is given back.
+func focus(band: Rect2, near: bool, seconds: float) -> void:
+	if view == null or not is_instance_valid(view) or not view.staged or _spots.is_empty() or not _spots.has(_player_id):
+		return
+	_frame(band, _small, near)
+	_near = near
+	view.stage(_target, _height, _zoom, seconds)
+
+
+## Whether the camera is framed near now (tests).
+func near() -> bool:
+	return _near
 
 
 ## [target, zoom needed, the camera's up, low, high] for the player and `others` (their feet in
@@ -310,7 +334,7 @@ func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data
 		middle += foot + lift
 	var target: Vector3 = player if others.is_empty() else player.lerp(middle / float(others.size()), 0.5)
 	if view == null or view.camera == null:
-		return [target, float(camera_data.get("zoom", 0.4))]
+		return [target, _zoom]
 	# The camera's axes once staged (its yaw stays the map's; only the height changes).
 	var offset := Vector3(sin(_yaw) * WorldVoxelView.VIEW_RADIUS, _height, cos(_yaw) * WorldVoxelView.VIEW_RADIUS)
 	var forward: Vector3 = -offset.normalized()

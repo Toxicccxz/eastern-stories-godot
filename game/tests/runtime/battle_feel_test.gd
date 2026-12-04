@@ -198,6 +198,13 @@ func _test_scene_input(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	var showing: bool = not _ui._line_queue.is_empty() or not _ui.scene_show._tweens.is_empty()
 	_check(showing, "the beat's lines are still being told, the figures moving (%d lines queued, %d figures in a show)" % [_ui._line_queue.size(), _ui.scene_show._tweens.size()])
+	# 战斗观感 B: while the beat is told the panel has given way — sunk to its beat strip, the
+	# hints and the title faded, the camera near; the buttons are the rule's as before.
+	var panel_home: float = _ui.action_panel.position.y - _ui._sunk_by
+	# (Its own _process, the frame after the signal.)
+	await tree.process_frame
+	await tree.process_frame
+	_check(_ui.given_way() and _ui._sunk_by > 0.0 and is_equal_approx(_ui.action_panel.position.y, panel_home + _ui._sunk_by) and is_equal_approx(_ui._sunk_by, _ui.action_panel.size.y - _ui.action_panel.strip_foot()) and is_zero_approx(_ui._head.modulate.a) and _ui.opening.near(), "told: the panel gave way (sunk %.0f of %.0f, its strip's %.0f left), the camera near" % [_ui._sunk_by, _ui.action_panel.size.y, _ui.action_panel.strip_foot()])
 	# 节拍填格: pressed on the panel, the beat fills its slot at once — the input never waits on it.
 	_check(_coordinator.waiting_for_player(), "waiting on the next beat while the first is told (%d lines queued)" % _ui._line_queue.size())
 	_ui._choose_move(cheap)
@@ -217,6 +224,8 @@ func _test_scene_input(tree: SceneTree) -> void:
 	await tree.create_timer(1.5).timeout
 	_ui.refresh_projection()
 	_check(map.runtime_body_for_character(trainee.character_id).global_position == body_before, "the 2D body never moved: the show moved the model only")
+	await tree.process_frame
+	_check(not _ui.given_way() and is_zero_approx(_ui._sunk_by) and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui._head.modulate.a, 1.0) and not _ui.opening.near(), "told and the player asked again: the panel is back (sunk %.0f), the camera on the whole ring" % _ui._sunk_by)
 	_check(_ui.sounds.played_kinds().has(BattleSounds.CLAPPER), "the clap of the beats played: %s" % [_ui.sounds.played_kinds()])
 	# The fight ends as the end hold's does (TEST-ONLY: the trainee falls to the next blow).
 	trainee.character_state.vitality = CharacterResourceState.new(1, 1, 100000)

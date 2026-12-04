@@ -395,6 +395,14 @@ func _fit_move_button(button: Button) -> void:
 	sub.add_theme_font_size_override("font_size", SMALL_SIZE if _compact else GameTheme.text_size(18))
 
 
+## 战斗观感 B: how far down the panel the beat strip's row ends (the panel's own units) — what
+## stays in sight when the panel gives way to the blows; the whole panel when no strip shows.
+func strip_foot() -> float:
+	if strip_row == null or not strip_row.visible or not strip_row.is_visible_in_tree():
+		return size.y
+	return clampf(strip_row.get_global_rect().end.y - get_global_rect().position.y + 8.0, 0.0, size.y)
+
+
 func present(projection: BattlePresentationProjection) -> void:
 	_projection = projection
 	var infos: Array[CombatTacticalActionInfo] = projection.actions()

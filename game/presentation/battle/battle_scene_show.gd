@@ -122,6 +122,9 @@ const TEMPLATE_FEINT: StringName = &"feint"
 const TEMPLATE_GUARD: StringName = &"guard"
 const TEMPLATE_PLAIN: StringName = &"plain"
 
+## 战斗观感 B: a blow landed with weight on `line`'s target (`power` by what landed: battle_stage.json
+## impact.burst.powers; `fatal` a felling blow) — the panel draws its burst over the scene.
+signal impact(line: BattleNarrationLine, power: float, fatal: bool)
 var view: WorldVoxelView
 ## The strip's pace over the feel's seconds (1: 手动; the 快 share under 自动).
 var pace: float = 1.0
@@ -136,10 +139,15 @@ var _wound_up: Dictionary[StringName, bool] = {}
 ## 战斗肢体: who stands on guard and with what (the weapon's skill, "" bare-handed), and each
 ## figure's limbs in a blow or an answer (apart from its step: easing home does not stop them).
 var _guards: Dictionary[StringName, String] = {}
-## 战斗绝招: each fighter's school (the skill; &"" none), and where the camera stood before a
-## special's push (-1: no push under way).
+## 战斗绝招: each fighter's school (the skill; &"" none), and whether the camera is pushed in for
+## a special now.
 var _schools: Dictionary[StringName, StringName] = {}
-var _pushed_from: float = -1.0
+var _pushed: bool = false
+## 战斗观感 B: whether the camera is punched in for a blow now (both are the view's nudge: a share
+## on top of wherever the fight's frame holds it).
+var _punched: bool = false
+var _punch_tween: Tween
+var _blow_fatal: bool = false
 var _push_tween: Tween
 ## 战斗特效: a chip is in the air this many times the dust's time.
 const CHIP_FLIGHT: float = 1.4
@@ -227,7 +235,13 @@ func end() -> void:
 	_schools.clear()
 	if _push_tween != null and _push_tween.is_valid():
 		_push_tween.kill()
-	_pushed_from = -1.0
+	_pushed = false
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	_punched = false
+	# A staged camera's nudge goes back with it (WorldVoxelView.unstage()).
+	if view != null and is_instance_valid(view) and not view.staged:
+		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds))
 	if view != null and is_instance_valid(view):
 		view.release_falls()
 	for id: StringName in _rest.keys():
@@ -377,6 +391,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		_blow_colour = Color(_colour_of(line.actor_id, _blow_colour), _blow_colour.a)
 	_blow_target = line.target_id
 	_blow_outcome = line.outcome
+	_blow_fatal = fatal
 	# How far the one struck at is from where the striker stands (not from where a blow just
 	# before left it: a beast still coming back leaps from its place all the same).
 	var stand: Vector3 = me.global_position - me.position + _stand(line.actor_id)
@@ -400,7 +415,9 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 			fall.tween_callback(_dust_of.bind(line.target_id, 2.0))
 	if fatal and not _final_zoomed:
 		_final_zoomed = true
-		_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
+		# A staged camera is the frame's: the felling blow's punch-in holds it near instead (_burst()).
+		if not view.staged:
+			_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
 
 
 ## The template a move's tag plays.
@@ -544,6 +561,7 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 				tween.tween_callback(_motif.bind(id, line.actor_id, direction))
 			if stop > 0.0:
 				tween.tween_callback(_jolt_stage.bind(id, heavy))
+				tween.tween_callback(_burst.bind(line, _blow_fatal, stop))
 			var knocked: Vector3 = _knock.get(id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
 			if knocked.length() > KNOCKBACK_CAP:
 				knocked = knocked.normalized() * KNOCKBACK_CAP
@@ -877,6 +895,17 @@ func _done(id: StringName) -> void:
 			_ease_home(id, model, _seconds(_feel().scene_return_seconds))
 
 
+## Whether a blow is still playing in the scene: a figure in its swing or its answer, the camera
+## in for a blow or a special (战斗观感 B: the panel stays out of the way until it is over).
+func blows_playing() -> bool:
+	if _punched or _pushed:
+		return true
+	for tween: Tween in _tweens.values():
+		if tween != null and tween.is_valid() and tween.is_running():
+			return true
+	return false
+
+
 ## Whether `id`'s figure is in a show now.
 func _running(id: StringName) -> bool:
 	var tween: Tween = _tweens.get(id)
@@ -1130,25 +1159,27 @@ func _light_step(t: float, light: Variant, energy: float) -> void:
 func _push(seconds: float) -> void:
 	var share: float = float(_special("push", 0.94))
 	var ease: float = _seconds(_feel().battle_zoom_seconds)
-	if view == null or not is_instance_valid(view) or _final_zoomed or _pushed_from >= 0.0 or ease <= 0.0 or share >= 1.0 or share <= 0.0:
+	if view == null or not is_instance_valid(view) or _final_zoomed or _pushed or ease <= 0.0 or share >= 1.0 or share <= 0.0:
 		return
-	_pushed_from = view.zoom()
-	view.set_zoom(_pushed_from * share, minf(ease, seconds * 0.4))
+	_unpunch()
+	_pushed = true
+	view.nudge(share, minf(ease, seconds * 0.4))
 	_push_tween = create_tween()
 	_push_tween.tween_interval(seconds)
 	_push_tween.tween_callback(_push_back)
 
 
 func _push_back() -> void:
-	var back: float = _pushed_from
-	_pushed_from = -1.0
-	if back >= 0.0 and view != null and is_instance_valid(view) and not _final_zoomed:
-		view.set_zoom(back, _seconds(_feel().battle_zoom_seconds) * 0.6)
+	if not _pushed:
+		return
+	_pushed = false
+	if view != null and is_instance_valid(view):
+		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds) * 0.6)
 
 
 ## Whether the camera is pushed in for a special now (tests).
 func pushed() -> bool:
-	return _pushed_from >= 0.0
+	return _pushed
 
 
 ## A special's blow has landed on `id`: the figure of `actor_id`'s school round it.
@@ -1442,6 +1473,56 @@ func _jolt_stage(id: StringName, heavy: bool) -> void:
 		return
 	var data: Dictionary = _impact("stage")
 	base.ripple(seconds * float(data.get("ripple", 1.0)) * (float(data.get("heavy_ripple", 1.4)) if heavy else 1.0))
+
+
+## 战斗观感 B: the moment a blow lands with weight — the camera punches in and the map round the
+## fight goes darker for the freeze and a little after, and the panel is told to draw its burst.
+func _burst(line: BattleNarrationLine, fatal: bool, stop: float) -> void:
+	var seconds: float = _seconds(_feel().impact_burst_seconds)
+	if seconds <= 0.0:
+		return
+	var data: Dictionary = _impact("burst")
+	var powers: Dictionary = data.get("powers", {})
+	var power: float = float(powers.get("fatal" if fatal else "special" if line.in_special else "heavy", 1.0))
+	var base: BattleArena = _stage()
+	if base != null:
+		base.pulse(float(data.get("dark", 0.3)) * power, stop + seconds * 0.2, seconds * 0.7, float(data.get("close", 0.0)) * minf(power, 1.0))
+	# The felling blow's stays in until the fight's end gives the camera back.
+	_punch(lerpf(1.0, float(data.get("zoom", 0.85)), minf(power, 1.5)), stop + seconds * 0.25, -1.0 if fatal else seconds * 0.6)
+	impact.emit(line, power, fatal)
+
+
+## The camera in to `share` of its size at once, held `hold`, eased back over `back` (below 0: it
+## stays in). Not over a special's push (that holds the camera already).
+func _punch(share: float, hold: float, back: float) -> void:
+	if view == null or not is_instance_valid(view) or _pushed or share >= 1.0 or share <= 0.0:
+		return
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	_punched = true
+	view.nudge(share, 0.05)
+	if back < 0.0:
+		return
+	_punch_tween = create_tween()
+	_punch_tween.tween_interval(0.05 + hold)
+	_punch_tween.tween_callback(func() -> void:
+		_punched = false
+		if view != null and is_instance_valid(view) and not _pushed:
+			view.nudge(1.0, back))
+
+
+## A blow's punch-in given up at once (the camera is wanted for a longer move).
+func _unpunch() -> void:
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	if _punched and view != null and is_instance_valid(view):
+		view.nudge(1.0)
+	_punched = false
+
+
+## Whether the camera is punched in for a blow now (tests).
+func punched() -> bool:
+	return _punched
 
 
 ## The ring lit in its look's glow (a special's opening, a felling blow).

@@ -189,6 +189,8 @@ var _battle_zoom_ms: int = 0
 ## sliding in; opening_full_fights: the fights each run of the game opens in full before the
 ## short one (a count, not ms).
 var _arena_draw_ms: int = 0
+## 战斗观感 B (DECISIONS「战斗观感 B」): how long the burst of a blow that lands with weight shows (0: none).
+var _impact_burst_ms: int = 0
 var _arena_take_down_ms: int = 0
 var _arena_restyle_ms: int = 0
 var _opening_camera_ms: int = 0
@@ -354,6 +356,9 @@ var beat_pause_seconds: float:
 var battle_zoom_seconds: float:
 	get:
 		return float(_battle_zoom_ms) / 1000.0
+var impact_burst_seconds: float:
+	get:
+		return float(_impact_burst_ms) / 1000.0
 var arena_draw_seconds: float:
 	get:
 		return float(_arena_draw_ms) / 1000.0
@@ -519,6 +524,7 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_beat_pause_ms = int(values.get("beat_pause_ms", _beat_pause_ms))
 	_battle_zoom_ms = int(values.get("battle_zoom_ms", _battle_zoom_ms))
 	_arena_draw_ms = int(values.get("arena_draw_ms", _arena_draw_ms))
+	_impact_burst_ms = int(values.get("impact_burst_ms", _impact_burst_ms))
 	_arena_take_down_ms = int(values.get("arena_take_down_ms", _arena_take_down_ms))
 	_arena_restyle_ms = int(values.get("arena_restyle_ms", _arena_restyle_ms))
 	_opening_camera_ms = int(values.get("opening_camera_ms", _opening_camera_ms))
@@ -551,7 +557,7 @@ const KEYS: Array[String] = [
 	"move_title_ms", "special_title_ms", "damage_float_ms", "hit_shake_ms", "crack_flash_ms", "mend_ms", "fall_ms", "end_stamp_ms",
 	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",
 	"scene_step_ms", "scene_windup_ms", "hit_stop_ms", "scene_flash_ms", "scene_dust_ms", "afterimage_ms", "scene_return_ms", "beat_pause_ms", "battle_zoom_ms",
-	"arena_draw_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_step_ms", "opening_full_fights",
+	"impact_burst_ms", "arena_draw_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_step_ms", "opening_full_fights",
 	"tip_ms",
 ]
 

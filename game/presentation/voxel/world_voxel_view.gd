@@ -50,6 +50,11 @@ var words := VoxelLabels.new()
 var _camera_base_size: float = 24.0
 var _zoom: float = 1.0
 var _zoom_tween: Tween
+## What the camera shows of it now (eased to _zoom), and a moment's nudge on top of it (战斗观感 B:
+## a blow's punch-in — its own share, so whoever frames the fight may move the camera meanwhile).
+var _zoom_shown: float = 1.0
+var _nudge: float = 1.0
+var _nudge_tween: Tween
 ## The push-in the camera rests at between shows: 1.0 on a desktop; on a phone or tablet the
 ## feel's phone_view_percent (nearer: the people larger on a small screen). A show works from
 ## the layout's size as before and gives the camera back to this (unstage()).
@@ -321,7 +326,8 @@ func _build() -> void:
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera_base_size = float(layout.get("camera_size",24.0))
-	camera.size = _camera_base_size*_zoom
+	_zoom_shown = _zoom
+	camera.size = _camera_base_size*_zoom_shown*_nudge
 	camera.near = 0.1
 	camera.far = 160.0
 	world.add_child(camera)
@@ -630,22 +636,50 @@ func picture_lines() -> float:
 		return 0.0
 	return float(viewport.get_texture().get_size().y)*viewport.scaling_3d_scale
 
-## The nearest the camera pushes in (战斗观感 A: a duel fought where it stands fills the screen).
-const MIN_ZOOM: float = 0.1
+## The nearest the camera pushes in: this many units of the world down the screen (战斗观感 B: a
+## duel fills the screen on a town's wide map as in a small room — a share of the layout's size
+## would leave them small on the wide one).
+const MIN_SIZE: float = 3.6
 
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
-	_zoom = clampf(factor,MIN_ZOOM,1.0)
+	_zoom = clampf(factor,minf(MIN_SIZE/maxf(_camera_base_size,0.001),1.0),1.0)
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:
 		return
 	if seconds <= 0.0:
-		camera.size = _camera_base_size*_zoom
+		_show_zoom(_zoom)
 		return
 	_zoom_tween = create_tween()
-	_zoom_tween.tween_property(camera,"size",_camera_base_size*_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_zoom_tween.tween_method(_show_zoom,_zoom_shown,_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_zoom(shown: float) -> void:
+	_zoom_shown = shown
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## 战斗观感 B: the camera in to `share` of whatever size it is given (1: no nudge) over `seconds`
+## (0: at once) — a blow's punch-in, a special's push; set_zoom() and stage() go on under it.
+func nudge(share: float, seconds: float = 0.0) -> void:
+	if _nudge_tween != null and _nudge_tween.is_valid():
+		_nudge_tween.kill()
+	var to: float = clampf(share,0.3,1.0)
+	if seconds <= 0.0 or camera == null:
+		_show_nudge(to)
+		return
+	_nudge_tween = create_tween()
+	_nudge_tween.tween_method(_show_nudge,_nudge,to,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_nudge(share: float) -> void:
+	_nudge = share
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## The nudge now (1: none).
+func nudged() -> float:
+	return _nudge
 
 ## The camera's push-in now (1.0: the layout's size; rest_zoom between shows).
 func zoom() -> float:
@@ -665,6 +699,7 @@ func unstage(seconds: float) -> void:
 	if quest_marker != null:
 		quest_marker.visible = true
 	_ease_stage(0.0, VIEW_HEIGHT, seconds)
+	nudge(1.0, seconds)
 	set_zoom(rest_zoom, seconds)
 
 func _ease_stage(blend: float, height: float, seconds: float) -> void:

@@ -8284,7 +8284,7 @@ msgstr ""
 msgid "得"
 msgstr ""
 
-#: presentation/battle/battle_beat_chips.gd presentation/battle/battle_participant_card.gd
+#: presentation/battle/battle_beat_chips.gd presentation/battle/battle_impact_burst.gd presentation/battle/battle_participant_card.gd
 msgid "绝"
 msgstr ""
 

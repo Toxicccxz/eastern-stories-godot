@@ -110,6 +110,7 @@
 		"blood": {"spar": 0, "lesson": 0, "lethal": 3, "colours": ["b3261e", "8f1a14"]},
 		"thrown": {"length": 0.24, "past": 1.6},
 		"stage": {"ripple": 1.0, "heavy_ripple": 1.4, "flare": 1.3},
+		"burst": {"_comment": "战斗观感 B: the moment a blow lands with weight (a 重, a special's blow, a felling blow). radius / streaks: the ink flung from where it landed (px of the 720-line screen; how many); edge: how deep the ink closes in from the screen's edges at power 1; zoom: the camera's share of its size for the moment (a punch in); dark: how much darker the map round the fight goes; powers: by what landed; number: the wound's brush figures (size at power 1, colours); close: how far the dark is drawn in to the ring's edge (1: all but the ground the fighters stand on); ink: the colour of the streaks (left out: ink); slash: one long stroke across the screen through where it landed (a share of the screen's diagonal; 0 none); strip: a felling blow's name down the paper strip (seconds as a share of the burst's).", "radius": 150.0, "streaks": 18, "edge": 0.62, "zoom": 0.84, "dark": 0.32, "close": 0.55, "powers": {"heavy": 1.0, "special": 1.25, "fatal": 1.6}, "number": {"size": 54, "heavy": "f6ead2", "special": "ffd98a", "fatal": "ff5a3c", "seconds": 1.5}, "strip": {"seconds": 2.6}},
 		"beast": {"gap": 0.85, "reach": 2.4}
 	},
 	"schools": {
@@ -174,11 +175,14 @@
 		"cast/dun_self": {"kind": "vanish", "colour": "d2d2de", "pose": "cast", "seconds": 2.4, "needs": "took"}
 	},
 	"camera": {
-		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) look down more steeply, so the view stays inside the room; zoom: the push-in at most, for a duel (1 the map's; smaller is nearer), crowd_zoom the farthest it stays back to frame a crowd (the controller passes the band of the screen the fighters stand in).",
+		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) look down more steeply, so the view stays inside the room; size: the nearest the camera comes for a duel, in units of the world down the screen (a figure stands 1.8), crowd_zoom the farthest it stays back to frame a crowd, as a share of the map's own size (the controller passes the band of the screen the fighters stand in). 战斗观感 B: while the blows are told the panel gives way and the camera comes to near_size at near_pitch_degrees; focus_in_ms / focus_out_ms how long it takes in and back.",
 		"pitch_degrees": 33.0,
 		"small_pitch_degrees": 37.0,
-		"zoom": 0.12,
+		"near_pitch_degrees": 28.0,
+		"size": 6.4,
+		"near_size": 5.0,
 		"crowd_zoom": 0.85,
-		"final_push": 0.05
+		"focus_in_ms": 320,
+		"focus_out_ms": 420
 	}
 }
