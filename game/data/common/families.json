@@ -165,7 +165,60 @@
 			"name": "振远镖局",
 			"intro": "振远镖局是京师第一大镖局，在京城一带几乎无人不知其名，绮云镇上也有振远的镖局。镖局里的人走镖凭的是一手春风快意刀。走镖危险，镖局收人先看胆识。",
 			"head": "city.npc.chen",
-			"seat": "京师的振远总局"
+			"seat": "京师的振远总局",
+			"origin": "native: 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」), guide and hearsay written for the game after 战斗拍数 D; the guide (u/cloud/npc/bfighter.c, 振远镖局第二代趟子手, spring-blade 40) and the master's condition (u/cloud/npc/b_header.c: cor 25) are ES2's",
+			"guides": [
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.bfighter",
+					"master": "cloud.npc.b_header",
+					"teach": [
+						"春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。",
+						"最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。",
+						"可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。",
+						"想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
+					],
+					"lesson": {
+						"accept": "行，拆三回合，刀背朝外，伤不着你。",
+						"rounds": [
+							"一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。",
+							"看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。",
+							"最后一回合。你也试试，一手换一招，别使两遍。"
+						],
+						"earned": "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。",
+						"not_earned": "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。",
+						"player_earned": "你那一刀换得好，连上了。记着：换招，别使两遍。",
+						"refuse_hurt": "你身上带着伤，拆什么刀？先去药店抓副药。",
+						"refuse_family": "你是别派的人，镖局的规矩，不跟外人过招。"
+					}
+				}
+			],
+			"hearsay": [
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.tea_waiter",
+					"topic": "春风快意刀",
+					"say": "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.room_gua",
+					"topic": "春风快意刀",
+					"say": "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.weaponor",
+					"topic": "春风快意刀",
+					"say": "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.butcher",
+					"topic": "春风快意刀",
+					"say": "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
+				}
+			]
 		},
 		{
 			"id": "family.dongfang",

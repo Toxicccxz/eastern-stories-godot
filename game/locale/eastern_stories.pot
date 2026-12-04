@@ -8067,6 +8067,16 @@ msgstr ""
 msgid "；出手后自己要忙 {busy} 手"
 msgstr ""
 
+#. the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (手) by it: 连 the word for that.
+#: presentation/battle/battle_action_panel.gd
+msgid "；换了招，多得 1 手（连）"
+msgstr ""
+
+#. the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
+#: presentation/battle/battle_action_panel.gd
+msgid "；同一招，连不上"
+msgstr ""
+
 #. the battle strip, pointing at a move the moves left cannot pay: {name}, its price, what is left.
 #: presentation/battle/battle_action_panel.gd
 msgid "不够：{name}要 {cost} 手，你还剩 {left} 手"
@@ -14513,7 +14523,11 @@ msgid "你的内力不够"
 msgstr ""
 
 #. spring-blade name
-#: data/common/skills.json
+#. family.zhenyuan hearsay cloud.npc.tea_waiter topic
+#. family.zhenyuan hearsay cloud.npc.room_gua topic
+#. family.zhenyuan hearsay cloud.npc.weaponor topic
+#. family.zhenyuan hearsay cloud.npc.butcher topic
+#: data/common/skills.json data/common/families.json
 msgid "春风快意刀"
 msgstr ""
 
@@ -14530,6 +14544,35 @@ msgstr ""
 #. spring-blade practice.fail
 #: data/common/skills.json
 msgid "你的体力不够练这门刀法，还是先休息休息吧。"
+msgstr ""
+
+#. spring-blade groups
+#. spring-blade actions.group
+#: data/common/skills.json
+msgid "护"
+msgstr ""
+
+#. spring-blade groups
+#. spring-blade actions.group
+#: data/common/skills.json
+msgid "撩"
+msgstr ""
+
+#. spring-blade groups
+#. spring-blade actions.group
+#. actions.name
+#: data/common/skills.json data/common/combat_actions.json
+msgid "劈"
+msgstr ""
+
+#. spring-blade skeleton.style_word
+#: data/common/skills.json
+msgid "换刀"
+msgstr ""
+
+#. spring-blade skeleton.style_line
+#: data/common/skills.json
+msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
 msgstr ""
 
 #. spring-blade actions.action
@@ -16360,11 +16403,6 @@ msgstr ""
 msgid "砍伤"
 msgstr ""
 
-#. actions.name
-#: data/common/combat_actions.json
-msgid "劈"
-msgstr ""
-
 #. actions.action
 #: data/common/combat_actions.json
 msgid "$N的$w朝著$n的$l劈将过去"
@@ -17192,6 +17230,91 @@ msgstr ""
 #. family.zhenyuan seat
 #: data/common/families.json
 msgid "京师的振远总局"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.accept
+#: data/common/families.json
+msgid "行，拆三回合，刀背朝外，伤不着你。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.earned
+#: data/common/families.json
+msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.not_earned
+#: data/common/families.json
+msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.player_earned
+#: data/common/families.json
+msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.refuse_hurt
+#: data/common/families.json
+msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.refuse_family
+#: data/common/families.json
+msgid "你是别派的人，镖局的规矩，不跟外人过招。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.tea_waiter say
+#: data/common/families.json
+msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.room_gua say
+#: data/common/families.json
+msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.weaponor say
+#: data/common/families.json
+msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.butcher say
+#: data/common/families.json
+msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr ""
 
 #. family.dongfang name

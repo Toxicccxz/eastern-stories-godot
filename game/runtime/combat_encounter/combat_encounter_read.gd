@@ -63,3 +63,8 @@ func next_move(actor_id: StringName) -> CombatActionDefinition:
 ## skill behind it); null when it has none or the round is ES2's one beat.
 func skeleton(actor_id: StringName) -> CombatSchoolSkeleton:
 	return null if _scheduler == null else _scheduler.school_skeleton(actor_id, _bindings)
+
+
+## The move of `actor_id`'s last beat this round (CombatEncounterScheduler.chain_last_move()).
+func chain_last_move(actor_id: StringName) -> StringName:
+	return &"" if _scheduler == null else _scheduler.chain_last_move(actor_id)
