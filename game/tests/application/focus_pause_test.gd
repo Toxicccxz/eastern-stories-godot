@@ -17,6 +17,7 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	var shell: ApplicationShellController = await _start(tree, "focus-pause")
 	if shell != null:
+		await _test_guide_step(tree, shell)
 		await _test_interaction_window(tree, shell)
 		await _test_menu_page_training(tree, shell)
 		await _test_load_from_system(tree, shell)
@@ -60,6 +61,48 @@ func _away_and_back(tree: SceneTree, shell: ApplicationShellController, label: S
 	await _key(tree, resume_key)
 	await _frames(tree, 2)
 	_check(not shell.focus_held() and not shell.focus_layer.shown() and not tree.paused and shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING, "%s: 继续, playing" % label)
+
+
+## A 引导步 up (DECISIONS「新手提示」): it stops every press but its own, yet Esc tapped is still
+## the pause, and under the focus pause its gate hears nothing: 继续 is clicked with the mouse.
+func _test_guide_step(tree: SceneTree, shell: ApplicationShellController) -> void:
+	var session: WorldSessionController = shell.runtime_host().current_session()
+	var ui: SharedGameplayUI = session.shared_ui()
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var feel: FeelDefinition = pacing.feel
+	var learned: PackedStringArray = NewcomerTips.learned
+	var shown: bool = NewcomerTips.shown
+	pacing.feel = feel.but({"tip_ms": 3000}) # TEST-ONLY: the tips on, as shipped
+	NewcomerTips.learned = PackedStringArray()
+	NewcomerTips.shown = true
+	await _until(tree, func() -> bool: return ui.tips.guiding(), 400)
+	_check(ui.tips.shown_tip() == &"move" and session.world_time_held(), "the walking step holds the game: %s" % ui.tips.shown_tip())
+	await _key(tree, KEY_ESCAPE)
+	await _frames(tree, 3)
+	_check(shell.pause_visible() and tree.paused and ui.tips.shown_tip() == &"" and not NewcomerTips.is_learned(&"move"), "Esc tapped under the step: 系统, the step away unlearned")
+	await _key(tree, KEY_ESCAPE)
+	await _until(tree, func() -> bool: return ui.tips.guiding(), 400)
+	_check(not tree.paused and ui.tips.shown_tip() == &"move", "resumed: the step is back")
+	tree.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await _frames(tree, 3)
+	tree.root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _frames(tree, 4)
+	_check(shell.focus_held() and shell.focus_layer.shown() and ui.tips.shown_tip() == &"move", "away under the step: the focus pause over it")
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = shell.focus_layer.resume_button.get_global_rect().get_center()
+		click.global_position = click.position
+		tree.root.push_input(click, true)
+		await tree.process_frame
+	await _frames(tree, 2)
+	_check(not shell.focus_held() and not tree.paused and ui.tips.shown_tip() == &"move", "继续 clicked with the mouse: playing, the step still up: %s" % ui.tips.shown_tip())
+	pacing.feel = feel
+	NewcomerTips.learned = learned
+	NewcomerTips.shown = shown
+	await _frames(tree, 2)
+	_check(not ui.tips.guiding() and not session.world_time_held(), "the tips off: the game let go")
 
 
 ## The interaction window over a person: kept, its row still focused, nothing chosen in it.

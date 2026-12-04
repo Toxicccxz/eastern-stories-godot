@@ -11,23 +11,44 @@ extends RefCounted
 ## - popup: the interaction popup is open.
 ## - asking: the dialogue box holds 打听's topics.
 ## - told: the dialogue box tells pages (a scene, a story).
+## - key_word: the dialogue box's line, typed out, has a lit word (DECISIONS「关键信息高亮」), and
+##   nothing a scene stages is still under way.
 ## - objective: the status card shows a 目标 or 建议 row.
 ## - menu: the menu window is open (not 系统, the shell's pause).
-const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"objective", &"menu"]
+const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu"]
 
 ## What counts as having learned it:
 ## - moved: the player walked a little.
 ## - popup_opened / popup_closed: the interaction popup opened / closed.
+## - asking: 打听's topics came up in the dialogue box.
 ## - asked: an answer came (the dialogue box's line changed) or the box closed.
 ## - page_turned: the dialogue box went to another line or closed.
 ## - menu_opened / menu_closed / menu_tab: the menu opened / closed / showed another page.
 ## - read: nothing to do; shown its whole time (FeelDefinition.tip_seconds()), it is learned.
 ## A window closing or a line changing counts only after the player pressed something (TipCoach).
 ## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out unlearned.
-const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"read"]
+const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"read"]
+
+## How it shows (DECISIONS「新手提示」, 引导步; owner 2026-12-03):
+## - board: a board at the bottom right; the world goes on, and the board goes by itself.
+## - guide: the game stands still for it. The screen dims but for the target, the line stands
+##   as a banner across the screen, only `allows` (and a click on the target) pass, and it stays
+##   until the player has done it or held the skip (which skips this one step).
+const STYLES: Array[StringName] = [&"board", &"guide"]
+
+## What on the screen the tip is about (`points_at` in the data; TipTargets): lit and framed
+## for a guide, framed for a board.
+## - player / person: the player's figure; the person under E / A with the prompt on them.
+## - popup_row: the interaction popup's row `points_at_row` (its source text: 打听).
+## - topics: 打听's topics in the dialogue box.
+## - dialogue: the dialogue box.
+## - key_word: the first lit word of the dialogue box's line.
+## - objective: the status card's 目标 and 建议 rows.
+## - menu_button / menu_tabs: the HUD's 菜单 button; the menu window's tabs.
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
-## count as learned (it does not come back each time the game starts).
+## count as learned (it does not come back each time the game starts). Boards only.
 const MAX_SHOWS: int = 3
 
 var tip_id: StringName
@@ -42,6 +63,16 @@ var wait_seconds: float = 0.0
 var hint: String = ""
 ## Where it comes from (traceability, never shown).
 var source: String = ""
+## STYLES.
+var style: StringName = &"board"
+## TARGETS ("" for none) and, for popup_row, the row.
+var target: StringName = &""
+var target_key: String = ""
+## A guide: the input actions that pass while it shows (`move` is the four walking directions);
+## everything else waits. One learned by `read` passes interact and ui_accept, which go on.
+var allows: Array[StringName] = []
+## A guide on a control: the target has the focus while it shows, and a confirm passes only there.
+var keeps_focus: bool = false
 
 
 static func from_record(reader: ContentRecordReader) -> TipDefinition:
@@ -53,6 +84,24 @@ static func from_record(reader: ContentRecordReader) -> TipDefinition:
 	definition.wait_seconds = reader.integer("wait_ms", 0) / 1000.0
 	definition.hint = reader.required_text("hint")
 	definition.source = reader.required_text("source")
+	definition.style = StringName(reader.text("style", "board"))
+	definition.target = StringName(reader.text("points_at"))
+	definition.target_key = reader.text("points_at_row")
+	for token: String in reader.text_list("allows"):
+		definition.allows.append_array(token_actions(token))
+	definition.keeps_focus = reader.boolean("keeps_focus", false)
+	if not STYLES.has(definition.style):
+		reader.fail("style", "one of %s" % ", ".join(STYLES))
+	if not TARGETS.has(definition.target):
+		reader.fail("points_at", "one of %s" % ", ".join(TARGETS))
+	if (definition.target == &"popup_row") != (not definition.target_key.is_empty()):
+		reader.fail("points_at_row", "the row of a popup_row target, and of nothing else")
+	if not definition.guided() and (not definition.allows.is_empty() or definition.keeps_focus):
+		reader.fail("allows", "only a guide holds the input")
+	if definition.guided() and definition.learned_by == &"read":
+		if not definition.allows.is_empty():
+			reader.fail("allows", "a guide that is read goes on with the confirm alone")
+		definition.allows = [&"interact", &"ui_accept"]
 	if not SHOWS_ON.has(definition.shows_on):
 		reader.fail("shows_on", "one of %s" % ", ".join(SHOWS_ON))
 	if not LEARNED_BY.has(definition.learned_by):
@@ -61,6 +110,11 @@ static func from_record(reader: ContentRecordReader) -> TipDefinition:
 		reader.fail("wait_ms", "must not be negative")
 	reader.finish()
 	return definition
+
+
+## The game stands still for it (STYLES).
+func guided() -> bool:
+	return style == &"guide"
 
 
 ## The input actions `hint` names, in order ({move} as its four).

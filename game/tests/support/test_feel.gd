@@ -9,6 +9,9 @@ extends RefCounted
 ## map_loading_test and session_start_slices_test set their own; use_shipped() keeps them on.
 ## Told lines wait for a press there too (DECISIONS「过场读法」: a line that goes on by itself after
 ## its reading time would turn a suite's page under it); dialogue_box_test turns that on itself.
+## `production` is pacing.json's feel without the 新手提示 (tip_ms 0; DECISIONS「新手提示」): a
+## 引导步 holds world time and the input until the player does what it says, which no suite but
+## newcomer_tips_test does (it sets tip_ms itself), so no feel a suite builds from it has them.
 
 static var production: FeelDefinition = FeelDefinition.new()
 
@@ -16,7 +19,7 @@ static var production: FeelDefinition = FeelDefinition.new()
 ## The suite runner, once: keeps pacing.json's feel and turns it off.
 static func turn_off() -> void:
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	production = pacing.feel
+	production = pacing.feel.but({"tip_ms": 0})
 	pacing.feel = FeelDefinition.new()
 
 
@@ -24,7 +27,7 @@ static func use() -> void:
 	GameContent.catalog().pacing().feel = production.but({"map_loading_slice_ms": 0, "session_start_slice_ms": 0, "dialogue_auto_ms": 0})
 
 
-## pacing.json's feel whole, the slices kept: New Game and Continue start over frames and each
+## pacing.json's feel whole (but the 新手提示), the slices kept: New Game and Continue start over frames and each
 ## map's world goes up over frames behind the loading screen, as the player gets them
 ## (factory_settings_test walks the shell's way so once more). A suite using it waits for a
 ## world to be shown before it walks (MapPlaces.go_to() does).
@@ -36,7 +39,7 @@ static func use_shipped() -> void:
 ## in one frame as a suite's do, so a Continue's world is there a frame later (DECISIONS「加载画面」).
 static func start_in_one_frame() -> void:
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	pacing.feel = pacing.feel.but({"session_start_slice_ms": 0})
+	pacing.feel = pacing.feel.but({"session_start_slice_ms": 0, "tip_ms": 0})
 
 
 static func restore() -> void:

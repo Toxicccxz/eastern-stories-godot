@@ -970,6 +970,11 @@ func play_ride(ride: CoachLines.Ride, done: Callable) -> void:
 	map_page.play_ride(ride, done)
 
 
+## The HUD's 菜单 button (TipTargets points at it).
+func menu_button() -> Control:
+	return _presentation_layout.menu_button
+
+
 ## Whether the shell's focus pause holds the game (the window was left; FocusPauseLayer).
 func focus_paused() -> bool:
 	if not is_inside_tree() or not get_tree().paused:
