@@ -3,8 +3,10 @@ extends Control
 
 ## 飞牌盖印 (DECISIONS「战斗观感 C」, in place of 「节拍填格」's bar of light): a move pressed
 ## sends its own plaque into the strip — the plaque (its wood, its corner seal, the move's name)
-## lifts off the pressed button, flies up in an arc, a brush stroke of the tag's colour and its
-## ghosts behind it, turning into the tag's colour as it goes, and is stamped onto its slot (a
+## lifts off the pressed button, is thrown up over the panel in a high arc (owner, 2026-12-04:
+## the high throw), a brush stroke of the tag's colour and its ghosts behind it, turning over on
+## its way — its wood face, then its seal face in the tag's colour — and comes down stamped onto
+## its slot (a
 ## 重's two slots as one long slot): the slot strikes in from large, a white line through it,
 ## ink thrown outward, a ring of light, the move's name on it for a moment before the tag's one
 ## character. Drawn over the whole panel (the rows dim while the round plays; this does not),
@@ -17,18 +19,18 @@ signal landed
 
 ## The shares of the effect: the plaque lifts off its button, flies, is stamped in (the name on
 ## the slot), and the rest fades (the tag's character).
-const LIFT: float = 0.12
-const TRAVEL: float = 0.52
-const FLASH: float = 0.82
+const LIFT: float = 0.1
+const TRAVEL: float = 0.66
+const FLASH: float = 0.88
 const AFTERIMAGES: int = 4
 const LIFT_PX: float = 7.0
 const LIFT_GROW: float = 1.12
-const ARC_PX: float = 46.0
+const ARC_PX: float = 170.0
 const TILT: float = 0.2
 ## How many half turns the plaque makes in flight (odd: it lands on its seal face).
-const FLIPS: int = 1
+const FLIPS: int = 3
 const STAMP_FROM: float = 1.7
-const STAMP_SHARE: float = 0.1
+const STAMP_SHARE: float = 0.07
 const INK_DOTS: int = 14
 const WOOD := Color("b07a44")
 const WOOD_SIDE := Color("6a4324")

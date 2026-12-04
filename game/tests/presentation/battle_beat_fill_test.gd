@@ -19,12 +19,12 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": assertions, "failures": failures}
 
 
-## pacing.json: 0.62 s — long enough to see the plaque fly, short enough that the slot is
-## stamped before the beat's lines are told.
+## pacing.json: 0.95 s (owner, 2026-12-04: the high throw) — the plaque is thrown up over the
+## panel, turns over three times and comes down onto its slot; still under a second.
 func _feel_key() -> void:
-	check(is_equal_approx(TestFeel.production.beat_fill_seconds, 0.62), "pacing.json: %s s" % TestFeel.production.beat_fill_seconds)
+	check(is_equal_approx(TestFeel.production.beat_fill_seconds, 0.95), "pacing.json: %s s" % TestFeel.production.beat_fill_seconds)
 	check(FeelDefinition.new().beat_fill_seconds == 0.0, "left out: 0")
-	check(TestFeel.production.beat_fill_seconds <= 0.7, "short")
+	check(TestFeel.production.beat_fill_seconds <= 1.0, "under a second")
 
 
 ## The plaque lifts off its button (larger, a little higher), flies over the slot gathering speed
@@ -48,8 +48,9 @@ func _phases() -> void:
 	var end: Rect2 = BattleBeatFill.plaque_at(button, slot, BattleBeatFill.TRAVEL)
 	check(end.position.is_equal_approx(slot.position) and end.size.is_equal_approx(slot.size), "it strikes as the slot's own box: %s" % end)
 	check(BattleBeatFill.tilt_at(button, slot, 0.0) == 0.0 and absf(BattleBeatFill.tilt_at(button, slot, BattleBeatFill.TRAVEL)) < 0.001 and BattleBeatFill.tilt_at(button, slot, half + 0.1) < 0.0, "upright at both ends, leaning towards the slot on the way")
+	check(BattleBeatFill.FLIPS % 2 == 1 and not BattleBeatFill.turned_over(BattleBeatFill.LIFT) and BattleBeatFill.turned_over(BattleBeatFill.TRAVEL) and is_equal_approx(BattleBeatFill.turn_at(BattleBeatFill.LIFT), 1.0) and is_equal_approx(BattleBeatFill.turn_at(BattleBeatFill.TRAVEL), 1.0), "it turns over an odd number of times: its wood face up as it leaves, flat on its seal face as it lands")
 	check(BattleBeatFill.stamp_scale(BattleBeatFill.TRAVEL) == BattleBeatFill.STAMP_FROM and BattleBeatFill.stamp_scale(BattleBeatFill.TRAVEL + BattleBeatFill.STAMP_SHARE) == 1.0 and BattleBeatFill.stamp_scale(1.0) == 1.0, "struck in from large, its own size a moment later")
-	check(BattleBeatFill.strike(BattleBeatFill.TRAVEL) == 1.0 and BattleBeatFill.strike(BattleBeatFill.FLASH) == 0.0 and BattleBeatFill.strike(0.7) > 0.0 and BattleBeatFill.strike(0.7) < 1.0, "the strike fades by FLASH")
+	check(BattleBeatFill.strike(BattleBeatFill.TRAVEL) == 1.0 and BattleBeatFill.strike(BattleBeatFill.FLASH) == 0.0 and BattleBeatFill.strike(0.75) > 0.0 and BattleBeatFill.strike(0.75) < 1.0, "the strike fades by FLASH")
 
 
 ## No time: nothing shown. A fill plays, says `finished` once at its end and is gone; clear() stops
@@ -65,7 +66,7 @@ func _fill(tree: SceneTree) -> void:
 	fill.landed.connect(func() -> void: struck.append(1))
 	fill.advance(0.2)
 	check(fill.playing() and is_equal_approx(fill.progress(), 0.5) and done.is_empty() and struck.is_empty(), "half way: still flying")
-	fill.advance(0.05)
+	fill.advance(0.08)
 	check(fill.playing() and struck == [1], "it strikes its slot: landed once")
 	fill.advance(0.2)
 	check(not fill.playing() and done == [1] and struck == [1] and not fill.is_processing(), "done, finished once, landed once, nothing ticking")
