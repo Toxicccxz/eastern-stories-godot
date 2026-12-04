@@ -50,6 +50,21 @@ var words := VoxelLabels.new()
 var _camera_base_size: float = 24.0
 var _zoom: float = 1.0
 var _zoom_tween: Tween
+## What the camera shows of it now (eased to _zoom), and a moment's nudge on top of it (战斗观感 B:
+## a blow's punch-in — its own share, so whoever frames the fight may move the camera meanwhile).
+var _zoom_shown: float = 1.0
+var _nudge: float = 1.0
+var _nudge_tween: Tween
+## 战斗观感 B: a blow's shake — the camera thrown `_shake_amount` units along `_shake_way` (the
+## screen's right and up) and swinging back to rest over `_shake_seconds`.
+## The pace falls run at (below 1: a felling blow in slow motion; the battle show sets it and puts it back).
+var fall_pace: float = 1.0
+var _shake_amount: float = 0.0
+var _shake_seconds: float = 0.0
+var _shake_age: float = 0.0
+var _shake_way := Vector2.RIGHT
+## How many times it swings across before it is still.
+const SHAKE_SWINGS: float = 3.5
 ## The push-in the camera rests at between shows: 1.0 on a desktop; on a phone or tablet the
 ## feel's phone_view_percent (nearer: the people larger on a small screen). A show works from
 ## the layout's size as before and gives the camera back to this (unstage()).
@@ -64,8 +79,8 @@ var _stage_target: Vector3 = Vector3.ZERO
 var _stage_blend: float = 0.0
 var _view_height: float = VIEW_HEIGHT
 var _stage_tween: Tween
-## 战斗演出 D (DECISIONS「战斗演出 D」): figures shown somewhere other than their bodies (on a stage
-## raised over the map): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
+## 战斗观感 A (DECISIONS「战斗观感 A」): figures shown somewhere other than their bodies (at their
+## places in a fight's formation): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
 ## and that place by `placed_blend` (0 at its body, 1 there), facing that way while placed; while any
 ## is placed, no name over a head (战斗演出 E: the battle's name plates stand for the placed ones) and
 ## nothing on the floor is named (the map is the backdrop then). The body, its collision and
@@ -321,7 +336,8 @@ func _build() -> void:
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera_base_size = float(layout.get("camera_size",24.0))
-	camera.size = _camera_base_size*_zoom
+	_zoom_shown = _zoom
+	camera.size = _camera_base_size*_zoom_shown*_nudge
 	camera.near = 0.1
 	camera.far = 160.0
 	world.add_child(camera)
@@ -591,6 +607,11 @@ func _follow(delta: float) -> void:
 	var looked: Vector3 = _target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target
 	camera.position = looked+_offset
 	camera.look_at(looked,Vector3.UP)
+	if _shake_amount > 0.0:
+		_shake_age += delta
+		camera.position += shake_offset()
+		if _shake_age >= _shake_seconds:
+			_shake_amount = 0.0
 	camera.position = on_pixels(camera.position)
 	_update_movement_basis()
 	# Reproject on resize; orientation stays fixed between explicit side switches.
@@ -630,19 +651,77 @@ func picture_lines() -> float:
 		return 0.0
 	return float(viewport.get_texture().get_size().y)*viewport.scaling_3d_scale
 
+## The nearest the camera pushes in: this many units of the world down the screen (战斗观感 B: a
+## duel fills the screen on a town's wide map as in a small room — a share of the layout's size
+## would leave them small on the wide one).
+const MIN_SIZE: float = 3.6
+
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
-	_zoom = clampf(factor,0.3,1.0)
+	_zoom = clampf(factor,minf(MIN_SIZE/maxf(_camera_base_size,0.001),1.0),1.0)
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:
 		return
 	if seconds <= 0.0:
-		camera.size = _camera_base_size*_zoom
+		_show_zoom(_zoom)
 		return
 	_zoom_tween = create_tween()
-	_zoom_tween.tween_property(camera,"size",_camera_base_size*_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_zoom_tween.tween_method(_show_zoom,_zoom_shown,_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_zoom(shown: float) -> void:
+	_zoom_shown = shown
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## 战斗观感 B: the camera in to `share` of whatever size it is given (1: no nudge) over `seconds`
+## (0: at once) — a blow's punch-in, a special's push; set_zoom() and stage() go on under it.
+func nudge(share: float, seconds: float = 0.0) -> void:
+	if _nudge_tween != null and _nudge_tween.is_valid():
+		_nudge_tween.kill()
+	var to: float = clampf(share,0.3,1.0)
+	if seconds <= 0.0 or camera == null:
+		_show_nudge(to)
+		return
+	_nudge_tween = create_tween()
+	_nudge_tween.tween_method(_show_nudge,_nudge,to,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_nudge(share: float) -> void:
+	_nudge = share
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## 战斗观感 B: the camera shaken — thrown `amount` units of the world along `way` (on the screen:
+## x right, y up) and swinging back to rest over `seconds`. The picture only.
+func shake(amount: float, seconds: float, way: Vector2 = Vector2.RIGHT) -> void:
+	if amount <= 0.0 or seconds <= 0.0:
+		_shake_amount = 0.0
+		return
+	_shake_amount = amount
+	_shake_seconds = seconds
+	_shake_age = 0.0
+	_shake_way = way.normalized() if way.length() > 0.01 else Vector2.RIGHT
+
+## Where the shake holds the camera off its place now (zero: still).
+func shake_offset() -> Vector3:
+	if _shake_amount <= 0.0 or _shake_seconds <= 0.0 or camera == null:
+		return Vector3.ZERO
+	var t: float = clampf(_shake_age/_shake_seconds,0.0,1.0)
+	var swing: float = _shake_amount*pow(1.0-t,2.0)*cos(t*TAU*SHAKE_SWINGS)
+	# Mostly the way the blow went, a third as much across it.
+	var across: float = _shake_amount*0.35*pow(1.0-t,2.0)*sin(t*TAU*SHAKE_SWINGS*1.7)
+	var right: Vector3 = camera.basis.x.normalized()
+	var up: Vector3 = camera.basis.y.normalized()
+	return (right*_shake_way.x+up*_shake_way.y)*swing+(right*-_shake_way.y+up*_shake_way.x)*across
+
+## Whether the camera is being shaken now.
+func shaking() -> bool:
+	return _shake_amount > 0.0
+
+## The nudge now (1: none).
+func nudged() -> float:
+	return _nudge
 
 ## The camera's push-in now (1.0: the layout's size; rest_zoom between shows).
 func zoom() -> float:
@@ -662,6 +741,9 @@ func unstage(seconds: float) -> void:
 	if quest_marker != null:
 		quest_marker.visible = true
 	_ease_stage(0.0, VIEW_HEIGHT, seconds)
+	shake(0.0, 0.0)
+	fall_pace = 1.0
+	nudge(1.0, seconds)
 	set_zoom(rest_zoom, seconds)
 
 func _ease_stage(blend: float, height: float, seconds: float) -> void:
@@ -691,7 +773,7 @@ func base_size() -> float:
 func stage_settled() -> bool:
 	return _stage_tween == null or not _stage_tween.is_valid() or not _stage_tween.is_running()
 
-## 战斗演出 D: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
+## 战斗观感 A: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
 ## placed_blend takes it from its body.
 func place_actor(id: StringName, at: Vector3, yaw: float) -> void:
 	_placed[id] = [at, yaw]
@@ -824,7 +906,7 @@ func _sync_actors(delta: float) -> void:
 		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
-		# 战斗演出 D: a placed figure is drawn toward its place (it stands there, not walking).
+		# 战斗观感 A: a placed figure is drawn toward its place (it stands there, not walking).
 		var place: Array = _placed.get(id,[]) if placed_blend > 0.0 else []
 		if not place.is_empty():
 			next = next.lerp(place[0],placed_blend)
@@ -865,7 +947,7 @@ func _sync_actors(delta: float) -> void:
 			var down: float = 1.0 if felled and (_falls.has(id) or not fall_holds.has(id)) else 0.0
 			if hidden_before and not felled:
 				_falls.erase(id)
-			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta/fall_seconds if fall_seconds > 0.0 else 1.0)
+			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta*fall_pace/fall_seconds if fall_seconds > 0.0 else 1.0)
 			if is_zero_approx(fall):
 				_falls.erase(id)
 			else:
@@ -930,7 +1012,7 @@ func _sync_actors(delta: float) -> void:
 			if _lingering.has(id) and fall_seconds > 0.0:
 				var fall: float = float(_falls.get(id,0.0))
 				if fall < 1.0:
-					fall = move_toward(fall,1.0,delta/fall_seconds)
+					fall = move_toward(fall,1.0,delta*fall_pace/fall_seconds)
 					_falls[id] = fall
 					if model is Person:
 						(model as Person).limp = fall_turn(fall,true)
@@ -1415,7 +1497,7 @@ func _sync_objects() -> void:
 			_object(corpse.corpse_item_instance_id,view.global_position,map.corpses.corpse_name(corpse),true,_corpse_look(corpse),
 				float(_lay_facing.get(corpse.corpse_item_instance_id,NAN)),corpse.decay_stage)
 			seen[corpse.corpse_item_instance_id] = true
-			# 战斗演出 D: one felled on a raised stage lies there until the stage comes down.
+			# One felled in a fight lies at their place there until the fight is over.
 			var place: Array = _placed.get(corpse.victim_character_id,[]) if placed_blend > 0.0 else []
 			if not place.is_empty():
 				var node: Node3D = objects[corpse.corpse_item_instance_id]
@@ -1954,7 +2036,7 @@ func _reveal_entrances() -> void:
 		var entry: Dictionary = entrances[id]
 		var passage: WorldPassageArea2D = entry["passage"]
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
-		# 战斗演出 D: the map is the backdrop while figures stand on a raised stage.
+		# The map is the backdrop while figures stand at their places in a fight.
 		(entry["node"] as Node3D).visible = passage.is_open() and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:

@@ -1,7 +1,7 @@
 class_name BattleNameplates
 extends Control
 
-## 战斗演出 E (DECISIONS「战斗演出 E」): a name plate under each fighter's feet on the raised stage —
+## 战斗演出 E (DECISIONS「战斗演出 E」): a name plate under each fighter's feet where they stand —
 ## the card that stands with its person (owner 2026-11-08: the cards and the two sides did not
 ## read). Each plate: the name in its side's colour (the player's side 铜绿, the other 朱漆), a
 ## thin 气 bar as the person's card shows it, the side's colour down its edge, gold all round on the

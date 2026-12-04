@@ -39,6 +39,8 @@ const SHAKE_PX: Dictionary[int, float] = {
 	BattleVitalityBar.Band.UNHURT: 2.0, BattleVitalityBar.Band.LIGHT: 4.0,
 	BattleVitalityBar.Band.HEAVY: 6.0, BattleVitalityBar.Band.DYING: 8.0,
 }
+## The gap between the card's rows (and so between a side panel's bust and what is under it).
+const PORTRAIT_GAP: int = 2
 const FALL_SINK: float = 10.0
 const FALL_TILT_DEGREES: float = 3.0
 const INTENT_COLOR: Color = Color("f2d27a")
@@ -123,7 +125,7 @@ func _ready() -> void:
 	_big_borders = [_ordinary_border, _current_border, _special_border]
 	var content := VBoxContainer.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_theme_constant_override("separation", 2)
+	content.add_theme_constant_override("separation", PORTRAIT_GAP)
 	add_child(content)
 	_content = content
 	_portrait = TextureRect.new()
@@ -599,6 +601,13 @@ func portrait_texture() -> Texture2D:
 ## The bust's size now (zero: none shown).
 func portrait_size() -> Vector2:
 	return _portrait.custom_minimum_size if _portrait.visible else Vector2.ZERO
+
+
+## The rows' height: the card's without its bust and the gap that comes with it — the same
+## whether the bust is shown or not, so fitting a bust never changes the room it is fitted to.
+func rows_height() -> float:
+	var all: float = get_combined_minimum_size().y
+	return all - (ceilf(_portrait.custom_minimum_size.y) + float(PORTRAIT_GAP) if _portrait.visible else 0.0)
 
 
 ## The bust at `size` (zero: not shown — too little room for even one of its pixels a pixel).

@@ -158,33 +158,27 @@ def seal(rng: random.Random) -> list[float]:
     return render(0.15, sample)
 
 
-def brick_wood(rng: random.Random) -> list[float]:
-    """战斗演出 B, a row of 切磋 boards set down: a short hollow wooden knock."""
-    band = BandPass(600.0, 3200.0)
+def brush(rng: random.Random) -> list[float]:
+    """战斗观感 A, the ring drawn on the ground: a broad brush swept round — soft low noise that
+    lands, runs and lifts, its bristles fluttering as it dries."""
+    band = BandPass(180.0, 1500.0)
+    grit = BandPass(1800.0, 5200.0)
 
     def sample(t: float) -> float:
-        knock = math.sin(2 * math.pi * 820.0 * t) * _env(t, 0.001, 0.018) * 0.6
-        hollow = math.sin(2 * math.pi * 310.0 * t) * _env(t, 0.002, 0.03) * 0.5
-        tap = band.step(_noise(rng)) * _env(t, 0.0005, 0.006) * 1.2
-        return knock + hollow + tap
+        along = min(1.0, t / 0.42)
+        sweep = 1700.0 - 900.0 * along
+        band.hi.set(sweep)
+        band.lo.set(max(140.0, sweep * 0.16))
+        shape = math.sin(math.pi * along) ** 0.7 * (1.0 + 0.9 * math.exp(-t / 0.03))
+        flutter = 1.0 + 0.35 * along * math.sin(2 * math.pi * (52.0 + 30.0 * along) * t)
+        noise = _noise(rng)
+        return (band.step(noise) * 1.7 + grit.step(noise) * 0.25 * along) * shape * flutter
 
-    return render(0.07, sample)
-
-
-def brick_stone(rng: random.Random) -> list[float]:
-    """战斗演出 B, a row of 死斗 stones set down: a dull grinding knock."""
-    low = LowPass(1400.0)
-
-    def sample(t: float) -> float:
-        body = math.sin(2 * math.pi * (140.0 + 60.0 * math.exp(-t / 0.01)) * t) * _env(t, 0.001, 0.025)
-        grit = low.step(_noise(rng)) * _env(t, 0.001, 0.02) * 1.1
-        return body * 0.8 + grit
-
-    return render(0.08, sample)
+    return render(0.45, sample)
 
 
 def gong(rng: random.Random) -> list[float]:
-    """战斗演出 B, the 切磋 stage done: a bright gong — inharmonic partials, a slow shimmer."""
+    """The 切磋's ring closed: a bright gong — inharmonic partials, a slow shimmer."""
     partials = [(220.0, 1.0, 0.7), (331.0, 0.7, 0.55), (471.0, 0.5, 0.4), (612.0, 0.3, 0.3), (905.0, 0.18, 0.2)]
     band = BandPass(400.0, 3000.0)
 
@@ -198,7 +192,7 @@ def gong(rng: random.Random) -> list[float]:
 
 
 def scrape(rng: random.Random) -> list[float]:
-    """战斗演出 B, the 死斗 ring done: steel drawn over stone — band noise sweeping down."""
+    """The 死斗's ring closed: steel drawn over stone — band noise sweeping down."""
     band = BandPass(800.0, 3000.0)
 
     def sample(t: float) -> float:
@@ -244,8 +238,7 @@ RECIPES = {
     "clang": clang,
     "drum": drum,
     "seal": seal,
-    "brick_wood": brick_wood,
-    "brick_stone": brick_stone,
+    "brush": brush,
     "gong": gong,
     "scrape": scrape,
     "slice": slice_,

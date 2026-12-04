@@ -120,6 +120,10 @@ signal next_slice
 static func point(at: Vector2, height: float = 0.0) -> Vector3:
 	return Vector3(at.x / UNIT, height, at.y / UNIT)
 
+## The kind of ground drawn under `at` (2D); "" off the map.
+func ground_kind(at: Vector2) -> String:
+	return terrain_cells.get(Vector2i(floori(at.x/16.0)*16+8, floori(at.y/16.0)*16+8), "")
+
 func _notification(what: int) -> void:
 	# A worker thread may still be settling this map's boxes (Shapes.settle_coplanar_in_background).
 	if what == NOTIFICATION_PREDELETE:
