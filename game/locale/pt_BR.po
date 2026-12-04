@@ -42537,3 +42537,6 @@ msgstr "Na primeira vez que você anda, conversa ou abre o menu, o jogo para e m
 
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Segure {ui_cancel} para pular este passo"
+
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "As palavras acesas em amarelo-lanterna são as pistas que importam: aonde ir, quem procurar, o que levar. Pressione {interact} para continuar."

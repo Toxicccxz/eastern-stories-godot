@@ -25201,6 +25201,11 @@ msgstr ""
 msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
 msgstr ""
 
+#. key_word hint
+#: data/common/tips.json
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr ""
+
 #. told hint
 #: data/common/tips.json
 msgid "{interact} 或点一下对话框，看下一句。"

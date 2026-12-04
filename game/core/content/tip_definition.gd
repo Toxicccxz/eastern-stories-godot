@@ -11,9 +11,11 @@ extends RefCounted
 ## - popup: the interaction popup is open.
 ## - asking: the dialogue box holds 打听's topics.
 ## - told: the dialogue box tells pages (a scene, a story).
+## - key_word: the dialogue box's line, typed out, has a lit word (DECISIONS「关键信息高亮」), and
+##   nothing a scene stages is still under way.
 ## - objective: the status card shows a 目标 or 建议 row.
 ## - menu: the menu window is open (not 系统, the shell's pause).
-const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"objective", &"menu"]
+const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu"]
 
 ## What counts as having learned it:
 ## - moved: the player walked a little.
@@ -30,8 +32,8 @@ const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed
 ## How it shows (DECISIONS「新手提示」, 引导步; owner 2026-12-03):
 ## - board: a board at the bottom right; the world goes on, and the board goes by itself.
 ## - guide: the game stands still for it. The screen dims but for the target, the line stands
-##   beside it, only `allows` (and a click on the target) pass, and it stays until the player
-##   has done it or held the skip (which skips this one step).
+##   as a banner across the screen, only `allows` (and a click on the target) pass, and it stays
+##   until the player has done it or held the skip (which skips this one step).
 const STYLES: Array[StringName] = [&"board", &"guide"]
 
 ## What on the screen the tip is about (`points_at` in the data; TipTargets): lit and framed
@@ -40,9 +42,10 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - popup_row: the interaction popup's row `points_at_row` (its source text: 打听).
 ## - topics: 打听's topics in the dialogue box.
 ## - dialogue: the dialogue box.
+## - key_word: the first lit word of the dialogue box's line.
 ## - objective: the status card's 目标 and 建议 rows.
 ## - menu_button / menu_tabs: the HUD's 菜单 button; the menu window's tabs.
-const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"objective", &"menu_button", &"menu_tabs"]
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
 ## count as learned (it does not come back each time the game starts). Boards only.

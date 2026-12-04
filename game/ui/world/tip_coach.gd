@@ -15,14 +15,16 @@ extends CanvasLayer
 ##
 ## 引导步 (owner 2026-12-03: the boards were 不明显; 适当夺取控制权，可以长按跳过): a tip of the
 ## `guide` style holds the game while it shows. World time stands still (GUIDE_HOLD), the screen
-## dims but for its target (TipSpotlight, TipTargets), its line stands beside the target, and
-## only what the step asks for passes: the actions it `allows` and a click on the target; any
-## other press makes the frame shake. It stays, with no time limit, until the player has done
-## it. Holding the cancel key or button (or the plate, TipSkipChip) for
+## dims but for its target (TipSpotlight, TipTargets), its line stands as a banner across the
+## screen's lower middle (owner 2026-12-03, of three looks: 「下方横幅」; at the top when the
+## target is down there), and only what the step asks for passes: the actions it `allows` and a
+## click on the target; any other press makes the frame shake. It stays, with no time limit,
+## until the player has done it. Holding the cancel key or button (or the plate, TipSkipChip) for
 ## FeelDefinition.guide_skip_seconds skips this one step, which then counts as learned. The pause
 ## stays in reach: Esc tapped, a pad's Back, the touch Ⅱ open 系统 as ever (the step comes back
 ## after it), and under the focus pause the coach hears nothing. A board with a target has the
-## target framed, nothing more.
+## target framed, nothing more; a step whose moment comes while a board shows takes its place
+## (the board comes back, that showing not counted).
 
 ## Over the menu window (GameMenu.LAYER), under the focus pause.
 const LAYER: int = 65
@@ -41,14 +43,11 @@ const TAP_SHARE: float = 0.5
 ## The confirm: with `keeps_focus` it passes only on the target.
 const CONFIRMS: Array[StringName] = [&"interact", &"ui_accept"]
 const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]
-## A guide's card stands this far from its target.
+## A guide's banner and its plate keep this clear of its target.
 const CARD_GAP: float = 14.0
-
-## TRIAL (owner picks one from videos, the others go): how a guide looks. SPOT: the screen dimmed
-## but for the target, the line beside it. POINT: nothing dimmed, an arrow bouncing over the
-## target, the line beside it. BANNER: dimmed, the line across the screen's lower middle.
-enum Look { SPOT, POINT, BANNER }
-static var look: Look = Look.SPOT
+## The banner stands this far over the screen's foot (the plate under it), or under its top.
+const BANNER_FOOT: float = 64.0
+const BANNER_TOP: float = 72.0
 
 var _ui: SharedGameplayUI
 var _card: TipCard
@@ -143,12 +142,26 @@ func _process(delta: float) -> void:
 	_learned_count = NewcomerTips.learned.size()
 	if _current != null:
 		_follow(delta)
+		# A step goes before a board: the board steps aside, that showing not counted.
+		if _current != null and not _current.guided() and not _blocked():
+			var step: TipDefinition = _due(delta, true)
+			if step != null:
+				_put_away(false)
+				_show(step)
 		return
 	if _blocked():
 		_held.clear()
 		return
+	var tip: TipDefinition = _due(delta, false)
+	if tip != null:
+		_show(tip)
+
+
+## The first tip not yet learned whose moment has now held its wait (`steps_only`: of the guides),
+## or null; each one's moment is counted on by `delta`.
+func _due(delta: float, steps_only: bool) -> TipDefinition:
 	for tip: TipDefinition in GameContent.catalog().tips():
-		if NewcomerTips.is_learned(tip.tip_id):
+		if NewcomerTips.is_learned(tip.tip_id) or (steps_only and not tip.guided()):
 			continue
 		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
 			continue
@@ -158,8 +171,8 @@ func _process(delta: float) -> void:
 			continue
 		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
 		if _held[tip.tip_id] >= tip.wait_seconds:
-			_show(tip)
-			return
+			return tip
+	return null
 
 
 func _follow(delta: float) -> void:
@@ -341,7 +354,7 @@ func _guide(delta: float) -> void:
 	if session != null:
 		session.hold_world_time(GUIDE_HOLD)
 	_keep_focus()
-	_spotlight.light(rect, look != Look.POINT, look == Look.POINT)
+	_spotlight.light(rect, true)
 	_place_guide(rect)
 	var seconds: float = GameContent.catalog().pacing().feel.guide_skip_seconds
 	if _skip_down or _chip.pressed_down():
@@ -395,33 +408,20 @@ func _exit_tree() -> void:
 	_release_world()
 
 
-## A guide's card beside its target (to the side of a figure or a button, under or over a row
-## wider than itself), in the screen's upper middle with none; the 长按跳过 plate at the
-## bottom's middle, or at the top when something is there. Both keep clear of the dialogue box
-## when the target is in it (its line and its buttons stay read).
+## A guide's line as a banner across the screen's lower middle, at the top when its target is
+## down there; the 长按跳过 plate at the bottom's middle, or at the top when something is there.
+## Both keep clear of the dialogue box when the target is in it (its line and its buttons stay
+## read).
 func _place_guide(rect: Rect2) -> void:
 	var view := Rect2(Vector2.ZERO, _card.get_viewport_rect().size).grow(-MARGIN)
 	_card.reset_size()
 	var size: Vector2 = _card.size
-	var place := Vector2(view.get_center().x - size.x / 2.0, view.position.y + view.size.y * 0.24)
 	var clear: Rect2 = rect
 	if rect.has_area() and _ui.dialogue_box.is_open() and _ui.dialogue_box.panel().get_global_rect().intersects(rect):
 		clear = rect.merge(_ui.dialogue_box.panel().get_global_rect())
-	if rect.has_area():
-		var middle: Vector2 = clear.get_center()
-		var beside: Array[Vector2] = [Vector2(clear.end.x + CARD_GAP, middle.y - size.y / 2.0), Vector2(clear.position.x - CARD_GAP - size.x, middle.y - size.y / 2.0)]
-		var along: Array[Vector2] = [Vector2(middle.x - size.x / 2.0, clear.end.y + CARD_GAP), Vector2(middle.x - size.x / 2.0, clear.position.y - CARD_GAP - size.y)]
-		var spots: Array[Vector2] = along + beside if clear.size.x >= size.x else beside + along
-		place = Vector2(view.end.x - size.x, view.end.y - size.y)
-		for spot: Vector2 in spots:
-			var fitted := Vector2(clampf(spot.x, view.position.x, maxf(view.position.x, view.end.x - size.x)), clampf(spot.y, view.position.y, maxf(view.position.y, view.end.y - size.y)))
-			if not Rect2(fitted, size).intersects(clear):
-				place = fitted
-				break
-	if look == Look.BANNER:
-		place = Vector2(view.get_center().x - size.x / 2.0, view.end.y - size.y - 64.0)
-		if Rect2(place, size).grow(CARD_GAP).intersects(clear):
-			place.y = view.position.y + 72.0
+	var place := Vector2(view.get_center().x - size.x / 2.0, view.end.y - size.y - BANNER_FOOT)
+	if clear.has_area() and Rect2(place, size).grow(CARD_GAP).intersects(clear):
+		place.y = view.position.y + BANNER_TOP
 	_card.position = place.round()
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
@@ -484,6 +484,9 @@ func _moment(moment: StringName) -> bool:
 			return _ui.dialogue_box.is_open() and _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
 		&"told":
 			return _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
+		&"key_word":
+			# The line typed out with a word lit, and nothing a scene stages still under way.
+			return _ui.dialogue_box.lit_rect().has_area() and not _ui.menu.is_presented() and not _ui.panel_open() and _ui.stage_left() <= 0.0
 		&"objective":
 			return _free() and (_ui.player_objective.visible or _ui.player_advice.visible)
 		&"menu":

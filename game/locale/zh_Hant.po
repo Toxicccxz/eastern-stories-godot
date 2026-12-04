@@ -42518,3 +42518,6 @@ msgstr "按 {menu_open} 打開選單：任務、背包、武學和地圖都在�
 
 msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
 msgstr "{menu_tab_previous} {menu_tab_next} 翻頁，翻一頁試試。「任務」頁記著問到的事，「地圖」頁是一張沙盤。{ui_cancel} 回到江湖。"
+
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "燈火黃的詞是要緊的線索：去哪裡、找誰、帶什麼。按 {interact} 繼續。"

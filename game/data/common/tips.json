@@ -64,6 +64,16 @@
 			"hint": "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
 		},
 		{
+			"id": "key_word",
+			"source": "native: 新手引导 A2 引导步 (owner, 2026-12-03「对话里面第一次出现关键词，也要做出同样的提醒」; DECISIONS「新手提示」)",
+			"shows_on": "key_word",
+			"learned_by": "read",
+			"wait_ms": 300,
+			"style": "guide",
+			"points_at": "key_word",
+			"hint": "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+		},
+		{
 			"id": "told",
 			"source": "native: 新手引导 A (owner, 2026-12-01; DECISIONS「新手提示」)",
 			"shows_on": "told",

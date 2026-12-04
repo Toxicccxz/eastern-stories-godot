@@ -26,6 +26,9 @@ func rect_of(tip: TipDefinition) -> Rect2:
 			return Rect2() if map == null else _figure(map, map.runtime_player_body().global_position).grow(FIGURE_PAD)
 		&"person":
 			return _person()
+		&"key_word":
+			var word: Rect2 = _ui.dialogue_box.lit_rect()
+			return word.grow(CONTROL_PAD) if word.has_area() else Rect2()
 	var control: Control = control_of(tip)
 	if control == null or not control.is_visible_in_tree():
 		return Rect2()

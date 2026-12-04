@@ -189,6 +189,14 @@ func lit_words() -> Array[String]:
 	return words
 
 
+## Where the first lit word of the line shown now stands on the screen, once the line is typed
+## out (TipTargets); an empty rectangle before that, and with none lit.
+func lit_rect() -> Rect2:
+	if not is_open() or _typing() or _text.spans.is_empty() or not _text.is_visible_in_tree():
+		return Rect2()
+	return _text.span_rect(0)
+
+
 ## Whether the line shown now is still typing out.
 func typing() -> bool:
 	return is_open() and _typing()
@@ -499,7 +507,8 @@ func _process(delta: float) -> void:
 		# A Korean line's word joiners take no time (KoreanText).
 		var typed: int = KoreanText.index_after(_text.text, int(_typed))
 		_text.visible_characters = -1 if typed >= _text.text.length() else typed
-	elif not hosting() and not _pages.is_empty() and _auto():
+	elif not hosting() and not _pages.is_empty() and _auto() and not (is_instance_valid(_ui.tips) and _ui.tips.guiding()):
+		# (A 引导步 on this line holds it: the line does not go on under the step.)
 		_read_left -= delta
 		# 过场演出 B: a line whose step shows something waits for it to be over.
 		if _read_left <= 0.0 and _ui.stage_left() <= 0.0:

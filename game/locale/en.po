@@ -42610,3 +42610,6 @@ msgstr "The first time you walk, talk or open the menu, the game stops and shows
 
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Hold {ui_cancel} to skip this step"
+
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "Words lit in lantern yellow are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."

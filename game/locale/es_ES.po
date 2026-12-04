@@ -42451,3 +42451,6 @@ msgstr "La primera vez que caminas, hablas o abres el menú, el juego se detiene
 
 msgid "按住 {ui_cancel} 跳过这一步"
 msgstr "Mantén pulsado {ui_cancel} para saltar este paso"
+
+msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
+msgstr "Las palabras encendidas en amarillo farol son las pistas que importan: adónde ir, a quién buscar, qué llevar. Pulsa {interact} para continuar."

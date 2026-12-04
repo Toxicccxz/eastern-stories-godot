@@ -24,8 +24,6 @@ const FADE_SECONDS: float = 0.18
 
 var _hole := Rect2()
 var _dims: bool = false
-## TRIAL: an arrow bounces over the target.
-var _arrow: bool = false
 var _lit: bool = false
 var _age: float = 0.0
 var _nudge: float = 0.0
@@ -40,13 +38,12 @@ func _init() -> void:
 
 
 ## Lights `rect` (empty: nothing framed); `dims`: the rest of the screen goes dark (a guide).
-func light(rect: Rect2, dims: bool, arrow: bool = false) -> void:
+func light(rect: Rect2, dims: bool) -> void:
 	if not _lit:
 		_age = 0.0
 	_lit = dims or rect.has_area()
 	_hole = rect
 	_dims = dims
-	_arrow = arrow
 
 
 ## Nothing lit (it fades away).
@@ -113,13 +110,6 @@ func _draw() -> void:
 	# The frame: breathing.
 	var breath: float = 0.62 + 0.38 * (0.5 + 0.5 * cos(beat * TAU))
 	draw_rect(frame, Color(color, breath * _shown), false, FRAME_WIDTH)
-	if _arrow:
-		var bounce: float = absf(sin(_age * 5.0)) * 12.0
-		var above: bool = frame.position.y > 60.0
-		var tip := Vector2(frame.get_center().x, frame.position.y - 8.0 - bounce) if above else Vector2(frame.get_center().x, frame.end.y + 8.0 + bounce)
-		var back: float = -22.0 if above else 22.0
-		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-14.0, back), tip + Vector2(14.0, back)]), Color(color, _shown))
-		draw_rect(Rect2(tip.x - 5.0, tip.y + (back * 2.0 if above else back), 10.0, absf(back)), Color(color, _shown))
 	# The corners: solid.
 	var solid := Color(color, _shown)
 	var reach: float = minf(CORNER, minf(frame.size.x, frame.size.y) / 2.0)

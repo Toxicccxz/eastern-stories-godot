@@ -135,7 +135,8 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	var body: WorldCharacterBody2D = map.runtime_player_body()
 	_check(session.world_time_held(), "the world stands still for it")
 	_check(light.dims() and light.hole().has_point(map.screen_position(body.global_position, 40.0)), "the screen dims but for the player: %s" % light.hole())
-	_check(screen.encloses(coach.card_rect()) and coach.card_rect().size.y > 20.0 and not coach.card_rect().intersects(light.hole()), "the line beside the player, on the screen: %s" % coach.card_rect())
+	_check(screen.encloses(coach.card_rect()) and coach.card_rect().size.y > 20.0 and not coach.card_rect().intersects(light.hole()), "the line on a banner clear of the player, on the screen: %s" % coach.card_rect())
+	_check(absf(coach.card_rect().get_center().x - screen.get_center().x) < 2.0 and coach.card_rect().position.y > screen.size.y * 0.6, "the banner across the lower middle: %s" % coach.card_rect())
 	_check(coach.skip_chip().visible and coach.skip_chip().shown_text().contains("【Esc】") and screen.encloses(coach.skip_chip().get_global_rect()), "按住 Esc 跳过: %s" % coach.skip_chip().shown_text())
 	# Only walking passes: the menu's key does nothing, and the frame shakes.
 	_act(tree, &"menu_open")
@@ -295,6 +296,7 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _until(tree, func() -> bool: return not ui.dialogue_box.typing(), 300)
 	ui.dialogue_box.close()
 	await _frames(tree, 2)
+	await _test_key_word(tree, ui)
 	# The menu: its step after a while of walking lights the 菜单 button; M opens it; its pages'
 	# step lights the tabs, and a page turned teaches it.
 	# Under the shell 系统 is the pause (Host stands for it), and the menu was left on it.
@@ -434,6 +436,77 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	NewcomerTips.shown = true
 	session.free()
 	await tree.process_frame
+
+
+## 关键词 (owner 2026-12-03「对话里面第一次出现关键词，也要做出同样的提醒」): the first line with
+## a lit word, once typed out, is a step — the screen dimmed but for the word, the line held
+## (it does not go on by itself under it), the confirm or a click going on and turning no page.
+## It takes the place of a board that shows; the board comes back after it.
+func _test_key_word(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var coach: TipCoach = ui.tips
+	var light: TipSpotlight = coach.spotlight()
+	var box: WorldDialogueBox = ui.dialogue_box
+	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
+	var feel: FeelDefinition = GameContent.catalog().pacing().feel
+	# Told lines go on by themselves after 0.6 s.
+	GameContent.catalog().pacing().feel = feel.but({"dialogue_auto_ms": 600, "dialogue_auto_char_ms": 0, "dialogue_auto_min_ms": 600, "dialogue_auto_max_ms": 600, "dialogue_press_guard_ms": 100})
+	var auto: bool = DialogueAuto.on
+	DialogueAuto.on = true
+	var key: TipDefinition = GameContent.catalog().tip(&"key_word")
+	_check(key != null and key.guided() and key.target == &"key_word" and key.learned_by == &"read" and key.allows == [&"interact", &"ui_accept"], "the lit word's tip is a step that is read")
+	for id: String in ["told", "key_word"]:
+		if NewcomerTips.learned.has(id):
+			NewcomerTips.learned.remove_at(NewcomerTips.learned.find(id))
+	var first: String = "一句没有要紧词的话。"
+	var lit: String = "布条是在老松岭的山道上捡的。"
+	box.say("店小二", [first, lit, "第三句话。"], &"", null, [[], ["老松岭"], []])
+	await _frames(tree, 30)
+	_check(box.line() == first and coach.shown_tip() == &"", "a line with nothing lit: no step")
+	box.advance()
+	_check(box.line() == lit and box.typing() and not box.lit_rect().has_area(), "the line with the word types out first")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"key_word", 200)
+	await _frames(tree, 3)
+	var word: Rect2 = light.hole()
+	var panel: Rect2 = box.panel().get_global_rect()
+	_check(coach.shown_tip() == &"key_word" and coach.guiding() and not box.typing() and box.lit_words() == ["老松岭"], "typed out, the lit word's step: %s %s" % [coach.shown_tip(), box.lit_words()])
+	_check(light.dims() and word.has_area() and panel.encloses(word) and word.size.x < 120.0 and word.size.y < 60.0, "the screen dims but for the word: %s in %s" % [word, panel])
+	_check(screen.encloses(coach.card_rect()) and not coach.card_rect().intersects(panel) and not coach.skip_chip().get_global_rect().intersects(panel), "its banner and the plate clear of the dialogue box")
+	# 1.5 s, the reading time long over: the line stands under the step.
+	await _frames(tree, 90)
+	_check(box.line() == lit and coach.shown_tip() == &"key_word", "the line does not go on by itself under the step")
+	_act(tree, &"menu_open")
+	await _frames(tree, 2)
+	_check(not ui.menu.is_presented() and light.nudged(), "another key waits")
+	_act(tree, &"interact")
+	_act(tree, &"interact", false)
+	await _frames(tree, 2)
+	_check(NewcomerTips.is_learned(&"key_word") and coach.shown_tip() == &"" and box.line() == lit, "the confirm goes on: learned, the page not turned")
+	await _until(tree, func() -> bool: return box.line() != lit, 120)
+	_check(box.line() == "第三句话。", "then the line goes on by itself as ever: %s" % box.line())
+	box.close()
+	await _frames(tree, 2)
+	# A step goes before a board: 下一句's board is up as the lit line comes; the step takes its
+	# place, and the board is back after it, that showing not counted against it.
+	DialogueAuto.on = false
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("key_word"))
+	box.say("店小二", [first, lit], &"", null, [[], ["老松岭"]])
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"told", 200)
+	_check(coach.shown_tip() == &"told" and not coach.guiding(), "the 下一句 board on a told line")
+	box.advance()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"key_word", 200)
+	_check(coach.shown_tip() == &"key_word" and coach.guiding() and not NewcomerTips.is_learned(&"told") and coach._shows.get(&"told", 0) == 0, "the step takes the board's place: %s" % coach.shown_tip())
+	await _frames(tree, 3)
+	_click(tree, Vector2(8, 8))
+	_click(tree, Vector2(8, 8), false)
+	await _frames(tree, 2)
+	_check(NewcomerTips.is_learned(&"key_word") and box.line() == lit, "a click goes on too, the page not turned")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"told", 200)
+	_check(coach.shown_tip() == &"told", "the board is back after the step")
+	box.close()
+	await _frames(tree, 2)
+	NewcomerTips.learn(&"told")
+	DialogueAuto.on = auto
+	GameContent.catalog().pacing().feel = feel
 
 
 ## The shell's part the menu asks of its host (GameMenu.HOST_GROUP): 系统 is the pause.
