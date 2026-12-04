@@ -19,8 +19,10 @@ extends CanvasLayer
 ## only what the step asks for passes: the actions it `allows` and a click on the target; any
 ## other press makes the frame shake. It stays, with no time limit, until the player has done
 ## it. Holding the cancel key or button (or the plate, TipSkipChip) for
-## FeelDefinition.guide_skip_seconds skips this one step, which then counts as learned. A board
-## with a target has the target framed, nothing more.
+## FeelDefinition.guide_skip_seconds skips this one step, which then counts as learned. The pause
+## stays in reach: Esc tapped, a pad's Back, the touch Ⅱ open 系统 as ever (the step comes back
+## after it), and under the focus pause the coach hears nothing. A board with a target has the
+## target framed, nothing more.
 
 ## Over the menu window (GameMenu.LAYER), under the focus pause.
 const LAYER: int = 65
@@ -32,8 +34,13 @@ const MOVED_DISTANCE: float = 48.0
 const GUIDE_HOLD: StringName = &"guide"
 ## Held, it skips the guide's step (Esc, a pad's B).
 const SKIP_ACTION: StringName = &"ui_cancel"
+## The shell's pause (Esc too, which is also the skip: tapped it pauses, held it skips).
+const PAUSE_ACTION: StringName = &"pause_game"
+## An Esc let go within this share of the skip's hold was a tap.
+const TAP_SHARE: float = 0.5
 ## The confirm: with `keeps_focus` it passes only on the target.
 const CONFIRMS: Array[StringName] = [&"interact", &"ui_accept"]
+const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]
 ## A guide's card stands this far from its target.
 const CARD_GAP: float = 14.0
 
@@ -66,6 +73,8 @@ var _from_line: String = ""
 var _from_tab: int = -1
 ## The player pressed a key, a button or the mouse since the tip showed.
 var _acted: bool = false
+## The last press a guide let through was what its step asks for (not the pause).
+var _asked: bool = false
 ## How many tips were learned last tick: fewer now is 重新提示, and the run's showings start over.
 var _learned_count: int = 0
 
@@ -126,6 +135,8 @@ func _process(delta: float) -> void:
 		_put_away(false)
 		return
 	if _ui.focus_paused():
+		# A key down as the window went is not held on behind it.
+		_drop_skip()
 		return
 	if NewcomerTips.learned.size() < _learned_count:
 		_shows.clear()
@@ -155,7 +166,12 @@ func _follow(delta: float) -> void:
 	# A fight, a card, the pause first: what they shut was not the player's doing. A guide that
 	# loses its moment comes back with it, however often.
 	if _blocked():
-		_put_away(not _current.guided())
+		# 系统 is the menu's last page and the pause at once: the menu opened on it (the page it
+		# was left on), a page turned to it, is the step done.
+		if _asked and _ui.menu.in_pause_view() and (_current.learned_by == &"menu_opened" or _current.learned_by == &"menu_tab"):
+			_learn()
+		else:
+			_put_away(not _current.guided())
 		return
 	if _learned_now(_current):
 		_learn()
@@ -185,8 +201,8 @@ func _show(tip: TipDefinition) -> void:
 	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
 	_from_tab = _ui.menu.current_tab()
 	_acted = false
-	_skip_down = false
-	_skip_held = 0.0
+	_asked = false
+	_drop_skip()
 	_card.show_text(tr(tip.hint))
 	# Unseen for its first frame: a wrapping line has no height until laid out (_place() then).
 	_card.modulate.a = 0.0
@@ -211,8 +227,7 @@ func _put_away(counted: bool) -> void:
 			NewcomerTips.learn(_current.tip_id)
 	_current = null
 	_held.clear()
-	_skip_down = false
-	_skip_held = 0.0
+	_drop_skip()
 	if _card != null:
 		_card.visible = false
 		_chip.visible = false
@@ -226,6 +241,9 @@ func _on_dismissed() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# The focus pause is over everything (FocusPauseLayer): its 继续 is clicked through the GUI.
+	if _ui != null and _ui.focus_paused():
+		return
 	if _skip_spent and event.is_action(SKIP_ACTION):
 		# The key that skipped a step: held on, it closes nothing; let go (or pressed anew, its
 		# release unseen), it is itself again.
@@ -237,8 +255,8 @@ func _input(event: InputEvent) -> void:
 	if _current == null:
 		return
 	if _current.guided() and _held_back(event):
-		# PadSupport never sees it: the buttons drawn still follow the input in use (a pad's
-		# button pressed under a step that shows keys).
+		# Stopped here, it reaches nothing below: the buttons drawn still follow the input in
+		# use (a pad's button pressed under a step that shows keys).
 		InputDevices.shared().observe(event)
 		get_viewport().set_input_as_handled()
 		return
@@ -259,15 +277,28 @@ func _held_back(event: InputEvent) -> bool:
 		if _chip.visible and _chip.get_global_rect().has_point(at):
 			return false
 		var wheel: bool = event is InputEventMouseButton and (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT
+		if not wheel and _current.learned_by == &"read":
+			# Nothing to do but read: a click or a tap anywhere goes on.
+			_learn()
+			return true
 		# A touch screen walks by its own pad, wherever that is.
 		if not wheel and (_spotlight.hole().has_point(at) or (_walks() and InputDevices.shared().is_touch())):
+			_asked = true
 			return false
 		_spotlight.nudge()
 		return true
 	if event.is_action(SKIP_ACTION):
 		if not event.is_echo():
+			var seconds: float = GameContent.catalog().pacing().feel.guide_skip_seconds
+			var tapped: bool = _skip_down and not event.is_pressed() and _skip_held < seconds * TAP_SHARE
 			_skip_down = event.is_pressed()
+			if tapped and event.is_action(PAUSE_ACTION):
+				_pause()
 		return true
+	if event.is_action(PAUSE_ACTION):
+		# A pad's Back, the touch Ⅱ: the shell's, as ever.
+		_asked = false
+		return false
 	if not event.is_pressed():
 		return false
 	for action: StringName in _current.allows:
@@ -280,10 +311,23 @@ func _held_back(event: InputEvent) -> bool:
 			if not event.is_echo():
 				_learn()
 			return true
+		_asked = true
 		return false
-	if not event.is_echo() and not event is InputEventJoypadMotion:
+	# A stick still held from the walk repeats as actions (PadSupport): no shake for each.
+	if not event.is_echo() and not event is InputEventJoypadMotion and not (event is InputEventAction and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))):
 		_spotlight.nudge()
 	return true
+
+
+## Esc tapped under a guide: 系统, the shell's pause (GameMenu.open()); the step waits behind it.
+func _pause() -> void:
+	_asked = false
+	_ui.menu.open(GameMenu.Tab.SYSTEM)
+
+
+func _drop_skip() -> void:
+	_skip_down = false
+	_skip_held = 0.0
 
 
 ## The guide's step, each frame: the world held, its target lit, the focus on it, the skip counted.
@@ -447,9 +491,10 @@ func _moment(moment: StringName) -> bool:
 	return false
 
 
-## Walking about: no window, no dialogue, no scene.
+## Walking about: no window, no dialogue, no scene, and nothing that holds the picture (the
+## view's fade, a map going up behind the loading screen, a staged action between two lines).
 func _free() -> bool:
-	return not _ui.menu.is_presented() and not _ui.panel_open() and not _ui.dialogue_box.is_open() and not _ui.scene_covered()
+	return not _ui.menu.is_presented() and not _ui.panel_open() and not _ui.dialogue_box.is_open() and not _ui.scene_covered() and not _ui.session().presentation_frozen()
 
 
 ## Whether the player has done what `tip` says since it showed (TipDefinition.LEARNED_BY).
@@ -489,3 +534,6 @@ func _player_body() -> WorldCharacterBody2D:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _current != null and _card != null:
 		_card.show_text(tr(_current.hint))
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		# The key's release goes to another window: it is not held on here.
+		_drop_skip()

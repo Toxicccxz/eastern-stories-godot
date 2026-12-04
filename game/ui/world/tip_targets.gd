@@ -57,7 +57,7 @@ func control_of(tip: TipDefinition) -> Control:
 		&"objective":
 			found = _ui.player_objective if _ui.player_objective.is_visible_in_tree() else _ui.player_advice
 		&"menu_button":
-			found = _ui._presentation_layout.menu_button
+			found = _ui.menu_button()
 		&"menu_tabs":
 			found = _ui.menu.tab_row() if _ui.menu.is_presented() else null
 	return found if found != null and found.is_visible_in_tree() else null

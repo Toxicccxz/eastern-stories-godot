@@ -142,8 +142,10 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	_check(not ui.menu.is_presented() and light.nudged(), "another key waits, the frame shakes")
 	# A click away from the player waits too.
+	await _until(tree, func() -> bool: return not light.nudged(), 60)
 	_click(tree, Vector2(8, screen.size.y - 8))
-	_check(tree.root.is_input_handled(), "a click on the dimmed screen goes nowhere")
+	_check(light.nudged(), "a click on the dimmed screen waits, the frame shakes")
+	_click(tree, Vector2(8, screen.size.y - 8), false)
 	# A pad's button that waits still turns the keys drawn into the pad's.
 	var devices: InputDevices = InputDevices.shared()
 	var kind: int = devices.kind
@@ -153,7 +155,26 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	button.pressed = true
 	tree.root.push_input(button)
 	_check(devices.is_gamepad() and tree.root.is_input_handled() and not coach.shown_text().contains("【W】"), "a pad's button waits, and the step shows the pad's stick: %s" % coach.shown_text())
+	# The pause stays in reach. A pad's Back is the shell's, not stopped here.
+	var back: InputEvent = _bound(&"pause_game", false)
+	tree.root.push_input(back)
+	_check(back != null and not back.is_action(&"ui_cancel") and not tree.root.is_input_handled(), "a pad's Back passes to the shell")
 	devices.set_kind(kind)
+	# Esc is the skip held and the pause tapped: 系统 opens, the step waits behind it unlearned.
+	var esc: InputEvent = _bound(&"pause_game", true)
+	_check(esc != null and esc.is_action(&"ui_cancel"), "Esc is the cancel and the pause")
+	tree.root.push_input(esc)
+	await _frames(tree, 3)
+	_check(not ui.menu.is_presented() and coach.skip_chip().progress() > 0.0, "Esc down: nothing yet, the bar fills")
+	tree.root.push_input(_bound(&"pause_game", true, false))
+	await _frames(tree, 2)
+	_check(ui.menu.is_presented() and ui.menu.current_tab() == GameMenu.Tab.SYSTEM and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"move"), "Esc tapped: 系统, the step away unlearned")
+	_check(not session.world_time_held_besides([SharedGameplayUI.MENU_TIME_HOLD]), "the step's hold is let go behind the menu")
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	ui.close_menu()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"move", 200)
+	_check(coach.shown_tip() == &"move" and session.world_time_held(), "the menu closed: the step is back")
+	await _frames(tree, 3)
 	# It has no time limit.
 	await _frames(tree, 220)
 	_check(coach.shown_tip() == &"move", "it waits as long as it takes")
@@ -217,9 +238,15 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	var ask_row: Button = ui.interaction_panel.button_of("打听")
 	_check(coach.shown_tip() == &"popup" and ask_row != null and light.hole().encloses(ask_row.get_global_rect()), "the popup's step lights 打听: %s" % coach.shown_text())
 	_check(ask_row != null and ask_row.has_focus(), "the focus is on 打听")
+	await _until(tree, func() -> bool: return not light.nudged(), 60)
+	# A stick still held from the walk repeats as actions (PadSupport): stopped, no shake for each.
 	_act(tree, &"ui_down")
 	await _frames(tree, 2)
+	_check(ask_row.has_focus() and not light.nudged(), "a held stick's repeats go nowhere, quietly")
+	tree.root.push_input(_bound(&"ui_down", true))
+	await _frames(tree, 2)
 	_check(ask_row.has_focus() and light.nudged(), "another row cannot be gone to")
+	tree.root.push_input(_bound(&"ui_down", true, false))
 	# 长按跳过: a short press of Esc does nothing (the popup stays); held, the plate's bar fills;
 	# held its whole time, this one step is skipped and counts as learned.
 	_act(tree, &"ui_cancel")
@@ -270,22 +297,72 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	# The menu: its step after a while of walking lights the 菜单 button; M opens it; its pages'
 	# step lights the tabs, and a page turned teaches it.
+	# Under the shell 系统 is the pause (Host stands for it), and the menu was left on it.
+	var host := Host.new()
+	host.menu = ui.menu
+	tree.root.add_child(host)
+	ui.menu.open(GameMenu.Tab.SYSTEM)
+	ui.close_menu()
+	await _frames(tree, 2)
+	_check(not ui.menu.is_presented() and ui.menu.current_tab() == GameMenu.Tab.SYSTEM, "paused once: the menu's last page is 系统")
 	var menu_tip: TipDefinition = GameContent.catalog().tip(&"menu")
 	var wait: float = menu_tip.wait_seconds
 	menu_tip.wait_seconds = 0.2
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu", 120)
 	menu_tip.wait_seconds = wait
 	await _frames(tree, 3)
-	_check(coach.shown_tip() == &"menu" and coach.shown_text().contains("【M】") and light.hole().encloses(ui._presentation_layout.menu_button.get_global_rect()), "the menu's step lights its button: %s" % coach.shown_text())
+	_check(coach.shown_tip() == &"menu" and coach.shown_text().contains("【M】") and light.hole().encloses(ui.menu_button().get_global_rect()), "the menu's step lights its button: %s" % coach.shown_text())
 	_act(tree, &"interact")
 	await _frames(tree, 2)
 	_check(not ui.interaction_open() and not ui.menu.is_presented(), "E waits")
-	_act(tree, &"menu_open")
+	# A click on the lit button does it too. The menu opens on the page it was left on: 系统,
+	# which is the shell's pause, and the step is done all the same.
+	var button_at: Vector2 = ui.menu_button().get_global_rect().get_center()
+	_click(tree, button_at)
+	_click(tree, button_at, false)
+	await _frames(tree, 3)
+	_check(ui.menu.in_pause_view() and NewcomerTips.is_learned(&"menu") and coach.shown_tip() == &"", "the lit button clicked, the menu on 系统: learned")
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	ui.close_menu()
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("menu"))
+	menu_tip.wait_seconds = 0.2
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu", 120)
+	menu_tip.wait_seconds = wait
+	await _frames(tree, 3)
+	# The pause opened from the step (a pad's Back) is not the menu opened.
+	ui.menu.open(GameMenu.Tab.SYSTEM)
 	await _frames(tree, 2)
-	_check(ui.menu.is_presented() and NewcomerTips.is_learned(&"menu"), "M opens it: learned")
+	_check(ui.menu.in_pause_view() and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"menu"), "the pause is not the step done")
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	ui.close_menu()
+	menu_tip.wait_seconds = 0.2
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu", 120)
+	menu_tip.wait_seconds = wait
+	await _frames(tree, 3)
+	tree.root.push_input(_bound(&"menu_open", true))
+	tree.root.push_input(_bound(&"menu_open", true, false))
+	await _frames(tree, 2)
+	_check(ui.menu.is_presented() and not ui.menu.in_pause_view() and NewcomerTips.is_learned(&"menu"), "M opens it: learned")
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu_pages", 120)
 	await _frames(tree, 3)
 	_check(coach.shown_tip() == &"menu_pages" and coach.guiding() and light.hole().intersects(ui.menu.tab_row().get_global_rect()), "the pages' step lights the tabs")
+	# The plate held with the mouse skips the step (a mouse has no other skip).
+	var plate: Vector2 = coach.skip_chip().get_global_rect().get_center()
+	_click(tree, plate)
+	await _until(tree, func() -> bool: return NewcomerTips.is_learned(&"menu_pages"), 80)
+	_click(tree, plate, false)
+	_check(NewcomerTips.is_learned(&"menu_pages") and ui.menu.is_presented() and ui.menu.current_tab() == GameMenu.Tab.CHARACTER, "the plate held: this step skipped, the menu as it was")
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("menu_pages"))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu_pages", 120)
+	await _frames(tree, 3)
+	# The page before the first is 系统, the pause: turned to, it is a page turned.
+	_act(tree, &"menu_tab_previous")
+	await _frames(tree, 2)
+	_check(ui.menu.in_pause_view() and NewcomerTips.is_learned(&"menu_pages") and coach.shown_tip() == &"", "Q from the first page, to 系统: learned")
+	ui.menu.show_tab(GameMenu.Tab.CHARACTER)
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("menu_pages"))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"menu_pages", 120)
+	await _frames(tree, 3)
 	_act(tree, &"menu_open")
 	await _frames(tree, 2)
 	_check(ui.menu.is_presented(), "M does not close it now")
@@ -306,6 +383,13 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	_act(tree, &"interact")
 	await _frames(tree, 2)
 	_check(NewcomerTips.is_learned(&"test_read") and coach.shown_tip() == &"" and not ui.interaction_open(), "the confirm goes on, and opens nothing")
+	# A click or a tap anywhere goes on too.
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("test_read"))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"test_read", 120)
+	_click(tree, Vector2(8, 8))
+	_click(tree, Vector2(8, 8), false)
+	await _frames(tree, 2)
+	_check(NewcomerTips.is_learned(&"test_read") and coach.shown_tip() == &"", "a click anywhere goes on")
 	GameContent.catalog().tips().erase(read)
 	# Learned stays learned; the 百科 lists them.
 	var review: CodexContent.Entry = null
@@ -319,14 +403,60 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	await _frames(tree, 100)
 	_check(coach.shown_tip() == &"", "off: no tip")
 	NewcomerTips.shown = true
+	# Nothing over a held picture (the view's fade, the loading screen, a staged action).
+	session.hold_presentation(&"test", true)
+	await _frames(tree, 120)
+	_check(coach.shown_tip() == &"" and not light.dims(), "the picture held: no step over it")
+	session.hold_presentation(&"test", false)
 	await _until(tree, func() -> bool: return coach.shown_tip() != &"", 200)
 	_check(coach.shown_tip() == &"move" and coach.guiding() and session.world_time_held(), "on, forgotten: they show again, the world held from the first frame: %s" % coach.shown_tip())
+	# The window left under a step (the focus pause): the coach hears nothing, so 继续 is
+	# clicked through the GUI; a skip key down as the window went is not held on behind it.
+	await _frames(tree, 3)
+	await _until(tree, func() -> bool: return not light.nudged(), 60)
+	_act(tree, &"ui_cancel")
+	await _frames(tree, 3)
+	host.held = true
+	tree.paused = true
+	await _frames(tree, 3)
+	_click(tree, Vector2(8, screen.size.y - 8))
+	_click(tree, Vector2(8, screen.size.y - 8), false)
+	_check(ui.focus_paused() and not light.nudged(), "under the focus pause a click is not the coach's: %s %s %s" % [ui.focus_paused(), light.nudged(), tree.root.is_input_handled()])
+	host.held = false
+	tree.paused = false
+	await _frames(tree, 70)
+	_check(coach.shown_tip() == &"move" and not NewcomerTips.is_learned(&"move") and coach.skip_chip().progress() == 0.0, "back: the key down before does not skip")
+	_act(tree, &"ui_cancel", false)
 	NewcomerTips.shown = false
 	await _frames(tree, 2)
 	_check(coach.shown_tip() == &"" and not session.world_time_held(), "switched off under a step: the world goes on")
+	host.free()
 	NewcomerTips.shown = true
 	session.free()
 	await tree.process_frame
+
+
+## The shell's part the menu asks of its host (GameMenu.HOST_GROUP): 系统 is the pause.
+class Host:
+	extends Node
+
+	var menu: GameMenu
+	var held: bool = false
+
+	func _init() -> void:
+		add_to_group(GameMenu.HOST_GROUP)
+
+	func request_menu(tab: int) -> bool:
+		if tab == GameMenu.Tab.SYSTEM:
+			menu.begin_pause_view(false)
+		return tab == GameMenu.Tab.SYSTEM
+
+	func request_resume() -> bool:
+		menu.end_pause_view()
+		return true
+
+	func focus_held() -> bool:
+		return held
 
 
 ## The player's input, through the window as a key's would go (TipCoach._input first).
@@ -349,10 +479,20 @@ func _act(tree: SceneTree, action: StringName, pressed: bool = true, echo: bool 
 	tree.root.push_input(event)
 
 
-func _click(tree: SceneTree, at: Vector2) -> void:
+## The key (or the pad's button) `action` is bound to, as pressed or let go.
+func _bound(action: StringName, key: bool, pressed: bool = true) -> InputEvent:
+	for bound: InputEvent in InputMap.action_get_events(action):
+		if (bound is InputEventKey) == key and (key or bound is InputEventJoypadButton):
+			var event: InputEvent = bound.duplicate()
+			event.set(&"pressed", pressed)
+			return event
+	return null
+
+
+func _click(tree: SceneTree, at: Vector2, pressed: bool = true) -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
+	click.pressed = pressed
 	click.position = at
 	click.global_position = at
 	tree.root.push_input(click, true)
