@@ -438,7 +438,7 @@ func _fight(tree: SceneTree) -> void:
 	var near: Array = opening.frame()
 	var near_pitch: float = rad_to_deg(atan(float(near[1]) / WorldVoxelView.VIEW_RADIUS))
 	_check(opening.near() and float(near[2]) <= float(rest[2]) + 0.0001 and float(near[2]) * view.base_size() >= float(camera_data["near_size"]) - 0.001 and near_pitch <= pitch + 0.01 and is_equal_approx(view.zoom(), float(near[2])) and is_equal_approx(view.view_height(), float(near[1])), "near: %.1f units down the screen at %.1f° (from %.1f at %.1f°)" % [float(near[2]) * view.base_size(), near_pitch, float(rest[2]) * view.base_size(), pitch])
-	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y, "the band the fighters have while the panel gives way reaches no less low and no less high: %s from %s" % [ui._show_band(), band])
+	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y and ui._show_band().end.y * ui.get_viewport_rect().size.y <= ui.action_panel.get_global_rect().position.y + 0.5, "the band the fighters have while the panel gives way reaches no less low and no less high, never under the action panel: %s from %s" % [ui._show_band(), band])
 	opening.focus(band, false, 0.0)
 	_check(not opening.near() and is_equal_approx(view.zoom(), float(rest[2])) and (opening.frame()[0] as Vector3).is_equal_approx(rest[0]), "and back for the choice (%.3f)" % float(opening.frame()[2]))
 	frame = opening.frame()
@@ -459,6 +459,28 @@ func _fight(tree: SceneTree) -> void:
 	GameTheme.brush_hand = hand_before
 	ui.impact_burst.clear()
 	_check(ui.impact_burst.shown() == [0, 0, false] and not ui.impact_burst.showing(), "cleared: nothing left")
+	# 战斗观感 B, the second round: the scene a painting for the freeze and, after a felling blow,
+	# black and white but for the red — drawn under every control of the fight (the buttons stay
+	# as they are); gone when cleared.
+	ui._show_impact(struck, 1.6, true)
+	await tree.create_timer(0.1).timeout
+	var painting: ColorRect = ui.impact_burst.get_node("Painting") as ColorRect
+	_check(painting.z_index < 0 and not painting.z_as_relative and (not GraphicsQuality.stage_lights() or (painting.visible and ui.impact_burst.painted()[1] > 0.0)), "a felling blow: the scene repainted under the fight's controls, going black and white: %s" % [ui.impact_burst.painted()])
+	_check(not BattlePace.hit_flash or not GraphicsQuality.stage_lights() or ui.impact_burst.painted()[0] > 0.0, "and a painting for the freeze: %s" % [ui.impact_burst.painted()])
+	ui.impact_burst.clear()
+	_check(ui.impact_burst.painted() == [0.0, 0.0] and not painting.visible and not ui.impact_burst.showing(), "cleared: the scene as it is")
+	# A special's owner cut in: a band from their own side with their bust, the name's place in it;
+	# nothing without a bust.
+	var cut: BattleCutIn = ui.cut_in
+	_check(not cut.present(null, true, Color.WHITE, 1.0, {}) and not cut.showing(), "no bust: nobody cut in")
+	var face: ImageTexture = ImageTexture.create_from_image(Image.create(128, 128, false, Image.FORMAT_RGBA8))
+	_check(cut.present(face, true, Color.WHITE, 0.3, {}) and cut.showing() and is_zero_approx(cut.band().position.x) and cut.band().has_point(cut.name_place()) and cut.bust_size().y >= cut.band().size.y and cut.bust_size().y <= cut.band().size.y * 1.7, "cut in from the left: the band at that edge, the name's place in it, the bust taller than the band (%s, %s, %s, %s)" % [cut.size, cut.band(), cut.name_place(), cut.bust_size()])
+	_check(cut.present(face, false, Color.WHITE, 0.3, {}) and is_equal_approx(cut.band().end.x, cut.size.x) and cut.band().has_point(cut.name_place()), "from the right: at that edge")
+	_check(is_zero_approx(cut.slide()), "not in yet as it starts")
+	await tree.create_timer(0.15).timeout
+	_check(cut.slide() > 0.9, "shot in (%.2f)" % cut.slide())
+	await tree.create_timer(0.3).timeout
+	_check(not cut.showing(), "and gone when its time is up")
 	# A 死斗's ring restained into a 切磋's look (the arena's restyle; the fight here is a 死斗).
 	arena.restyle(CombatEncounterMode.Value.SPAR, 0.0)
 	_check(arena.look_key == "spar" and (arena.backdrop.parameter("ring_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"]["spar"]["ink"]))), "restained")

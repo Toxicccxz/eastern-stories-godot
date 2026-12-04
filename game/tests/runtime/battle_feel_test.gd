@@ -198,13 +198,13 @@ func _test_scene_input(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	var showing: bool = not _ui._line_queue.is_empty() or not _ui.scene_show._tweens.is_empty()
 	_check(showing, "the beat's lines are still being told, the figures moving (%d lines queued, %d figures in a show)" % [_ui._line_queue.size(), _ui.scene_show._tweens.size()])
-	# 战斗观感 B: while the beat is told the panel has given way — sunk to its beat strip, the
-	# hints and the title faded, the camera near; the buttons are the rule's as before.
-	var panel_home: float = _ui.action_panel.position.y - _ui._sunk_by
+	# 战斗观感 B: while the beat is told the panel has given way — the title and the hints faded,
+	# the camera near; the action panel stays where it is (owner 2026-12-04), its buttons the rule's.
+	var panel_home: float = _ui.action_panel.position.y
 	# (Its own _process, the frame after the signal.)
 	await tree.process_frame
 	await tree.process_frame
-	_check(_ui.given_way() and _ui._sunk_by > 0.0 and is_equal_approx(_ui.action_panel.position.y, panel_home + _ui._sunk_by) and is_equal_approx(_ui._sunk_by, _ui.action_panel.size.y - _ui.action_panel.strip_foot()) and is_zero_approx(_ui._head.modulate.a) and _ui.opening.near(), "told: the panel gave way (sunk %.0f of %.0f, its strip's %.0f left), the camera near" % [_ui._sunk_by, _ui.action_panel.size.y, _ui.action_panel.strip_foot()])
+	_check(_ui.given_way() and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui.action_panel.modulate.a, 1.0) and is_zero_approx(_ui._head.modulate.a) and is_zero_approx(_ui.target_hints.modulate.a) and _ui.opening.near(), "told: the title and hints gave way, the panel where it was (%.0f / %.0f), the camera near" % [_ui.action_panel.position.y, panel_home])
 	# 节拍填格: pressed on the panel, the beat fills its slot at once — the input never waits on it.
 	_check(_coordinator.waiting_for_player(), "waiting on the next beat while the first is told (%d lines queued)" % _ui._line_queue.size())
 	_ui._choose_move(cheap)
@@ -225,7 +225,7 @@ func _test_scene_input(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	_check(map.runtime_body_for_character(trainee.character_id).global_position == body_before, "the 2D body never moved: the show moved the model only")
 	await tree.process_frame
-	_check(not _ui.given_way() and is_zero_approx(_ui._sunk_by) and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui._head.modulate.a, 1.0) and not _ui.opening.near(), "told and the player asked again: the panel is back (sunk %.0f), the camera on the whole ring" % _ui._sunk_by)
+	_check(not _ui.given_way() and is_equal_approx(_ui.action_panel.position.y, panel_home) and is_equal_approx(_ui._head.modulate.a, 1.0) and is_equal_approx(_ui.target_hints.modulate.a, 1.0) and not _ui.opening.near(), "told and the player asked again: the title and hints are back, the camera on the whole ring")
 	_check(_ui.sounds.played_kinds().has(BattleSounds.CLAPPER), "the clap of the beats played: %s" % [_ui.sounds.played_kinds()])
 	# The fight ends as the end hold's does (TEST-ONLY: the trainee falls to the next blow).
 	trainee.character_state.vitality = CharacterResourceState.new(1, 1, 100000)
@@ -314,7 +314,7 @@ func _test_special_moment(tree: SceneTree, trainee: NpcRuntimeState) -> void:
 	_ui._line_queue.append(quiet)
 	_ui._line_queue.append(BattleNarrationLine.new("x", -1).with_blow(me, trainee.character_id, "封", CombatAttackResult.Outcome.DODGE, -1).with_ring(&"", 0).with_arms(&"sword", "刺伤").with_special_blow().with_beat(1, me))
 	_ui._tell_lines(0.0)
-	_check(_ui._line_queue.is_empty() and not _ui.special_banner.showing() and BattlePresentationController.specials_seen.is_empty(), "the feel off: told at once, no moment, nothing written")
+	_check(_ui._line_queue.is_empty() and not _ui.special_banner.showing() and not _ui.cut_in.showing() and BattlePresentationController.specials_seen.is_empty(), "the feel off: told at once, no moment, nothing written, nobody cut in")
 	_ui._line_spacing = spacing
 	_ui._line_queue.append(opener)
 	_ui._line_queue.append(strike)
@@ -324,6 +324,10 @@ func _test_special_moment(tree: SceneTree, trainee: NpcRuntimeState) -> void:
 	_ui._tell_lines(0.01)
 	_check(_ui._line_queue.size() == 2 and _ui.special_banner.shown_text() == "封字诀" and BattlePresentationController.specials_seen.get("封字诀", 0) == 1, "the moment: its name written over the fight, its first line not told yet (%d waiting, '%s')" % [_ui._line_queue.size(), _ui.special_banner.shown_text()])
 	_check(_ui.opening.dimmed() and _ui.scene_show.pushed(), "the map under the stage darker, the camera pushed in (dimmed %s, pushed %s)" % [_ui.opening.dimmed(), _ui.scene_show.pushed()])
+	# 战斗观感 B: in its full moment its owner is cut in across the screen (one with a bust), the
+	# name written in that band.
+	var bust: Texture2D = _ui._portrait_of(me, false)
+	_check(_ui.cut_in.showing() == (bust != null) and (bust == null or _ui.cut_in.band().has_point(_ui.special_banner.box().get_center())), "its owner cut in, the name in the band (bust %s, showing %s)" % [bust != null, _ui.cut_in.showing()])
 	_ui._tell_lines(full * 0.5)
 	_check(_ui._line_queue.size() == 2, "half way through: still held")
 	_ui._tell_lines(full * 0.5 + 0.02)
@@ -341,6 +345,7 @@ func _test_special_moment(tree: SceneTree, trainee: NpcRuntimeState) -> void:
 	_ui._line_queue.clear()
 	BattlePresentationController.specials_seen.clear()
 	_ui.special_banner.clear()
+	_ui.cut_in.clear()
 	await tree.create_timer(1.2).timeout
 	_check(not _ui.scene_show.pushed(), "the camera back where the fight had it")
 

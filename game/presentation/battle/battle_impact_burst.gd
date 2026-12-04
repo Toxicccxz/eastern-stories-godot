@@ -4,12 +4,17 @@ extends Control
 ## 战斗观感 B (DECISIONS「战斗观感 B」): the moment a blow lands with weight (a 重, a special's blow,
 ## a felling blow), drawn over the scene and under the panel — ink flung from where it landed
 ## (mostly the way the blow went), a white flash at its heart, ink closing in from the screen's
-## edges, the wound's number in brush figures; and a felling blow's name down a paper strip at
-## the screen's side with a seal under it. Quiet the rest of the time: a turn-based fight is
+## edges, the wound's number in brush figures; a crescent of light swept through where it landed;
+## the scene under the panel a painting for the freeze (flat colours, a pale brush line along
+## every edge), and black and white but for what is red after a felling blow; and a felling blow's
+## name down a paper strip at the screen's side with a seal under it. Quiet the rest of the time: a turn-based fight is
 ## still until someone strikes.
 ## Presentation only: it reads a told line and draws; nothing here is a rule.
 
 const EDGE_SHADER: Shader = preload("res://presentation/battle/shaders/ink_edge.gdshader")
+const PAINT_SHADER: Shader = preload("res://presentation/battle/shaders/impact_paint.gdshader")
+const LIGHT: Color = Color(1.0, 0.98, 0.92)
+const PAINT_AFTER: float = 0.04
 const INK: Color = Color("0c0a0b")
 const PAPER: Color = Color("efe6d2")
 const SEAL: Color = Color("b3261e")
@@ -22,12 +27,31 @@ var _strip: Dictionary = {}
 var _edge: ColorRect
 var _edge_material := ShaderMaterial.new()
 var _edge_tween: Tween
+## The scene behind, repainted (impact_paint.gdshader): drawn under every control of the fight.
+var _paint: ColorRect
+var _paint_material := ShaderMaterial.new()
+var _paint_tween: Tween
+var _mourn_tween: Tween
 
 
 func _init() -> void:
 	name = "ImpactBurst"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_paint = ColorRect.new()
+	_paint.name = "Painting"
+	_paint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_paint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Under every control of the fight (its panel, its cards, the name plates): only the scene
+	# is repainted, the buttons stay as they are.
+	_paint.z_as_relative = false
+	_paint.z_index = -1
+	_paint_material.shader = PAINT_SHADER
+	_paint_material.set_shader_parameter("paint", 0.0)
+	_paint_material.set_shader_parameter("mourn", 0.0)
+	_paint.material = _paint_material
+	_paint.visible = false
+	add_child(_paint)
 	_edge = ColorRect.new()
 	_edge.name = "EdgeInk"
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -44,7 +68,7 @@ func _init() -> void:
 ## screen), `power` 1 for a 重 and more for a special's or a felling blow, over `seconds`; `accent`
 ## the colour a few of the streaks take (a 死斗's dark red; the ink's own for none); `flash`: the
 ## white at its heart and the ink at the screen's edges (off with the setting's 闪光).
-func burst(at: Vector2, direction: Vector2, power: float, seconds: float, accent: Color, flash: bool, place_seed: int, data: Dictionary) -> void:
+func burst(at: Vector2, direction: Vector2, power: float, seconds: float, accent: Color, flash: bool, place_seed: int, data: Dictionary, glow: Color = LIGHT) -> void:
 	if seconds <= 0.0 or power <= 0.0:
 		return
 	_bursts.append({
@@ -52,6 +76,7 @@ func burst(at: Vector2, direction: Vector2, power: float, seconds: float, accent
 		"age": 0.0, "accent": accent, "flash": flash, "seed": place_seed,
 		"radius": float(data.get("radius", 150.0)), "streaks": int(data.get("streaks", 18)),
 		"ink": Color(String(data.get("ink", INK.to_html()))), "slash": float(data.get("slash", 0.0)),
+		"crescent": float(data.get("crescent", 0.0)), "glow": glow,
 	})
 	if _bursts.size() > 4:
 		_bursts.pop_front()
@@ -85,9 +110,59 @@ func strip(text: String, right: bool, seal: String, seconds: float, place_seed: 
 	return true
 
 
+## The scene a painting at once, held `hold` and let go over `fade`: `bands` flat steps of light,
+## `line` the brush line along its edges.
+func paint(hold: float, fade: float, bands: float, line: Color) -> void:
+	if hold + fade <= 0.0:
+		return
+	if _paint_tween != null and _paint_tween.is_valid():
+		_paint_tween.kill()
+	_paint_material.set_shader_parameter("bands", maxf(bands, 2.0))
+	_paint_material.set_shader_parameter("line", line)
+	# (A blink after the blow: the dark round the fight is in by then.)
+	_paint_tween = create_tween()
+	_paint_tween.tween_interval(PAINT_AFTER)
+	_paint_tween.tween_callback(_set_paint.bind(1.0))
+	_paint_tween.tween_interval(maxf(hold, 0.001))
+	_paint_tween.tween_method(_set_paint, 1.0, 0.0, maxf(fade, 0.001))
+
+
+## The scene black and white but for what is red (a felling blow): in over `rise`, held `hold`,
+## its colours back over `fade`.
+func mourn(rise: float, hold: float, fade: float) -> void:
+	if hold + fade <= 0.0:
+		return
+	if _mourn_tween != null and _mourn_tween.is_valid():
+		_mourn_tween.kill()
+	_mourn_tween = create_tween()
+	_mourn_tween.tween_method(_set_mourn, painted()[1], 1.0, maxf(rise, 0.001))
+	_mourn_tween.tween_interval(maxf(hold, 0.001))
+	_mourn_tween.tween_method(_set_mourn, 1.0, 0.0, maxf(fade, 0.001))
+
+
+## How much of a painting and how black and white the scene is now (tests).
+func painted() -> Array[float]:
+	return [float(_paint_material.get_shader_parameter("paint")), float(_paint_material.get_shader_parameter("mourn"))]
+
+
+func _set_paint(amount: float) -> void:
+	_paint_material.set_shader_parameter("paint", amount)
+	_paint.visible = amount > 0.001 or painted()[1] > 0.001
+
+
+func _set_mourn(amount: float) -> void:
+	_paint_material.set_shader_parameter("mourn", amount)
+	_paint.visible = amount > 0.001 or painted()[0] > 0.001
+
+
 ## Everything gone at once (the fight ended, the panel closed).
 func clear() -> void:
 	_bursts.clear()
+	for tween: Tween in [_paint_tween, _mourn_tween]:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_set_paint(0.0)
+	_set_mourn(0.0)
 	_numbers.clear()
 	_strip = {}
 	if _edge_tween != null and _edge_tween.is_valid():
@@ -100,7 +175,7 @@ func clear() -> void:
 
 ## Whether anything of a moment still shows (tests).
 func showing() -> bool:
-	return not _bursts.is_empty() or not _numbers.is_empty() or not _strip.is_empty() or _edge.visible
+	return not _bursts.is_empty() or not _numbers.is_empty() or not _strip.is_empty() or _edge.visible or _paint.visible
 
 
 ## What shows now (tests): [bursts, numbers, whether the strip is up].
@@ -171,6 +246,11 @@ func _draw_burst(entry: Dictionary) -> void:
 		var thick: float = radius * 0.05 * thin
 		draw_colored_polygon(PackedVector2Array([at - way * half, at - across * thick * 2.2, at + way * half, at + across * thick * 2.2]), Color(accent, accent.a * 0.55 * thin))
 		draw_colored_polygon(PackedVector2Array([at - way * half, at - across * thick, at + way * half, at + across * thick]), Color(1.0, 0.98, 0.92, thin))
+	# A crescent of light swept through where it landed: across the blow's way, from one horn to
+	# the other, then thinning away.
+	var crescent: float = entry["crescent"]
+	if crescent > 0.0 and entry["flash"] and t < 0.5:
+		_draw_crescent(at, along, radius * 1.35 * crescent * (0.8 + 0.2 * power), t / 0.5, entry["glow"], int(entry["seed"]) % 2 == 0)
 	var count: int = int(round(float(entry["streaks"]) * (0.7 + 0.3 * power)))
 	for index: int in count:
 		# Most of it goes the way the blow went; a few drops any way.
@@ -208,6 +288,46 @@ func _draw_burst(entry: Dictionary) -> void:
 			var long: float = radius * (1.15 if point % 2 == 0 else 0.6) * (0.6 + 0.4 * lit)
 			draw_colored_polygon(PackedVector2Array([at - side * radius * 0.05, at + out * long, at + side * radius * 0.05]), white)
 		draw_circle(at, radius * 0.16 * (0.6 + 0.4 * lit), white)
+
+
+## The crescent at `t` (0..1 of its life): its back on a circle `reach` across whose middle lies
+## just past `at` along the blow's way, widest there and a point at each horn; swept from one horn
+## (`from_low`: which) in the first third, then thinner and fainter. A wide soft band in `glow`
+## under a narrow one of light.
+func _draw_crescent(at: Vector2, along: float, reach: float, t: float, glow: Color, from_low: bool) -> void:
+	var way := Vector2.from_angle(along)
+	var middle: Vector2 = at - way * reach * 0.8
+	var span: float = deg_to_rad(64.0)
+	var swept: float = 1.0 - pow(1.0 - minf(t / 0.3, 1.0), 3.0)
+	var thin: float = 1.0 - smoothstep(0.3, 1.0, t)
+	if swept <= 0.02 or thin <= 0.01:
+		return
+	var steps: int = 22
+	var last: int = int(ceil(float(steps) * swept))
+	for layer: int in 2:
+		var broad: float = reach * (0.22 if layer == 0 else 0.085) * (0.35 + 0.65 * thin)
+		var colour: Color = Color(glow, 0.5 * thin) if layer == 0 else Color(LIGHT, minf(1.0, thin * 1.3))
+		var before_outer := Vector2.ZERO
+		var before_inner := Vector2.ZERO
+		for index: int in last + 1:
+			var share: float = minf(float(index) / float(steps), swept) * 2.0 - 1.0
+			var angle: float = along + span * share * (1.0 if from_low else -1.0)
+			var out := Vector2.from_angle(angle)
+			# Widest in the middle, a point at each horn; its back pushed out a little there.
+			var belly: float = pow(maxf(0.0, 1.0 - share * share), 0.75)
+			var outer: Vector2 = middle + out * (reach + broad * belly * (0.5 if layer == 0 else 0.1))
+			var inner: Vector2 = middle + out * (reach - broad * belly * (0.5 if layer == 0 else 0.9))
+			# (A horn is a point: three corners there, and nothing where both ends are points.)
+			var open_before: bool = before_outer.distance_squared_to(before_inner) > 0.25
+			var open_here: bool = outer.distance_squared_to(inner) > 0.25
+			if index > 0 and open_before and open_here:
+				draw_colored_polygon(PackedVector2Array([before_inner, before_outer, outer, inner]), colour)
+			elif index > 0 and open_before:
+				draw_colored_polygon(PackedVector2Array([before_inner, before_outer, outer]), colour)
+			elif index > 0 and open_here:
+				draw_colored_polygon(PackedVector2Array([before_inner, outer, inner]), colour)
+			before_outer = outer
+			before_inner = inner
 
 
 func _draw_number(entry: Dictionary) -> void:

@@ -55,6 +55,16 @@ var _zoom_tween: Tween
 var _zoom_shown: float = 1.0
 var _nudge: float = 1.0
 var _nudge_tween: Tween
+## 战斗观感 B: a blow's shake — the camera thrown `_shake_amount` units along `_shake_way` (the
+## screen's right and up) and swinging back to rest over `_shake_seconds`.
+## The pace falls run at (below 1: a felling blow in slow motion; the battle show sets it and puts it back).
+var fall_pace: float = 1.0
+var _shake_amount: float = 0.0
+var _shake_seconds: float = 0.0
+var _shake_age: float = 0.0
+var _shake_way := Vector2.RIGHT
+## How many times it swings across before it is still.
+const SHAKE_SWINGS: float = 3.5
 ## The push-in the camera rests at between shows: 1.0 on a desktop; on a phone or tablet the
 ## feel's phone_view_percent (nearer: the people larger on a small screen). A show works from
 ## the layout's size as before and gives the camera back to this (unstage()).
@@ -597,6 +607,11 @@ func _follow(delta: float) -> void:
 	var looked: Vector3 = _target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target
 	camera.position = looked+_offset
 	camera.look_at(looked,Vector3.UP)
+	if _shake_amount > 0.0:
+		_shake_age += delta
+		camera.position += shake_offset()
+		if _shake_age >= _shake_seconds:
+			_shake_amount = 0.0
 	camera.position = on_pixels(camera.position)
 	_update_movement_basis()
 	# Reproject on resize; orientation stays fixed between explicit side switches.
@@ -677,6 +692,33 @@ func _show_nudge(share: float) -> void:
 	if camera != null:
 		camera.size = _camera_base_size*_zoom_shown*_nudge
 
+## 战斗观感 B: the camera shaken — thrown `amount` units of the world along `way` (on the screen:
+## x right, y up) and swinging back to rest over `seconds`. The picture only.
+func shake(amount: float, seconds: float, way: Vector2 = Vector2.RIGHT) -> void:
+	if amount <= 0.0 or seconds <= 0.0:
+		_shake_amount = 0.0
+		return
+	_shake_amount = amount
+	_shake_seconds = seconds
+	_shake_age = 0.0
+	_shake_way = way.normalized() if way.length() > 0.01 else Vector2.RIGHT
+
+## Where the shake holds the camera off its place now (zero: still).
+func shake_offset() -> Vector3:
+	if _shake_amount <= 0.0 or _shake_seconds <= 0.0 or camera == null:
+		return Vector3.ZERO
+	var t: float = clampf(_shake_age/_shake_seconds,0.0,1.0)
+	var swing: float = _shake_amount*pow(1.0-t,2.0)*cos(t*TAU*SHAKE_SWINGS)
+	# Mostly the way the blow went, a third as much across it.
+	var across: float = _shake_amount*0.35*pow(1.0-t,2.0)*sin(t*TAU*SHAKE_SWINGS*1.7)
+	var right: Vector3 = camera.basis.x.normalized()
+	var up: Vector3 = camera.basis.y.normalized()
+	return (right*_shake_way.x+up*_shake_way.y)*swing+(right*-_shake_way.y+up*_shake_way.x)*across
+
+## Whether the camera is being shaken now.
+func shaking() -> bool:
+	return _shake_amount > 0.0
+
 ## The nudge now (1: none).
 func nudged() -> float:
 	return _nudge
@@ -699,6 +741,8 @@ func unstage(seconds: float) -> void:
 	if quest_marker != null:
 		quest_marker.visible = true
 	_ease_stage(0.0, VIEW_HEIGHT, seconds)
+	shake(0.0, 0.0)
+	fall_pace = 1.0
 	nudge(1.0, seconds)
 	set_zoom(rest_zoom, seconds)
 
@@ -903,7 +947,7 @@ func _sync_actors(delta: float) -> void:
 			var down: float = 1.0 if felled and (_falls.has(id) or not fall_holds.has(id)) else 0.0
 			if hidden_before and not felled:
 				_falls.erase(id)
-			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta/fall_seconds if fall_seconds > 0.0 else 1.0)
+			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta*fall_pace/fall_seconds if fall_seconds > 0.0 else 1.0)
 			if is_zero_approx(fall):
 				_falls.erase(id)
 			else:
@@ -968,7 +1012,7 @@ func _sync_actors(delta: float) -> void:
 			if _lingering.has(id) and fall_seconds > 0.0:
 				var fall: float = float(_falls.get(id,0.0))
 				if fall < 1.0:
-					fall = move_toward(fall,1.0,delta/fall_seconds)
+					fall = move_toward(fall,1.0,delta*fall_pace/fall_seconds)
 					_falls[id] = fall
 					if model is Person:
 						(model as Person).limp = fall_turn(fall,true)

@@ -20,12 +20,16 @@ var _view: WorldVoxelView
 var _show: BattleSceneShow
 ## 战斗观感 B: the moments the show told (BattleSceneShow.impact): [power, fatal] each.
 var _impacts: Array = []
+var _slow_pace: float = 1.0
+var _watch: Callable
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_feel_keys()
 	_sound_ration()
 	_volume_setting()
+	# (The sections that time a blow's steps: without the felling blow's slow motion.)
+	_slow_motion(false)
 	await _feel_off_moves_nothing(tree)
 	await _templates(tree)
 	await _signatures(tree)
@@ -33,6 +37,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _heavy_aftermath(tree)
 	await _limbs(tree)
 	_fall_curve()
+	_slow_motion(true)
 	await _blow_effects(tree)
 	await _stage_answers(tree)
 	await _specials(tree)
@@ -542,6 +547,7 @@ func _blow_effects(tree: SceneTree) -> void:
 	arena.lay(spots, CombatEncounterMode.Value.LETHAL, 0.0)
 	_show.stage = arena
 	_impacts.clear()
+	var seen: Dictionary = _watch_moment(tree)
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), true)
@@ -558,11 +564,26 @@ func _blow_effects(tree: SceneTree) -> void:
 	check(not arena.rippling() and not arena.flaring() and is_zero_approx(arena.backdrop.ring_wave) and is_zero_approx(arena.backdrop.ring_glow), "and the ground is at rest again")
 	check(not arena.pulsing() and is_zero_approx(float(arena.backdrop.parameter("draw_in"))) and is_equal_approx(float(arena.backdrop.parameter("veil_strength")), float(BattleArena.data()["looks"][arena.look_key]["backdrop"]["strength"])), "the dark back where it was")
 	check(_show.punched() and _view.nudged() < 1.0, "a felling blow's punch stays in until the fight's end")
+	# 战斗观感 B, the second round: the 重 gathered light, the ground was thrown out round the one
+	# struck, and the felling blow ran in slow motion with the camera shaken — all over by now.
+	_unwatch(tree)
+	var slowing: Dictionary = burst_data["slow"]
+	check(is_equal_approx(float(seen["pace"]), float(slowing["pace"])) and is_equal_approx(float(seen["fall"]), float(slowing["pace"])), "the felling blow in slow motion: the show and the fall at %.2f (%.2f, %.2f)" % [float(slowing["pace"]), float(seen["pace"]), float(seen["fall"])])
+	check(is_equal_approx(_show.pace_now(), 1.0) and is_equal_approx(_view.fall_pace, 1.0), "then at its own pace again")
+	# (Shaken through the camera: this view has one only when it was built.)
+	check(bool(seen["shook"]) == (BattlePace.hit_flash and _view.camera != null) and not _view.shaking(), "the camera shaken for the felling blow, still again (%s)" % [seen["shook"]])
+	_view.shake(0.1, 0.2, Vector2.UP)
+	check(_view.shaking(), "a shake asked of the view: it shakes")
+	_view.shake(0.0, 0.0)
+	check(not _view.shaking() and _view.shake_offset() == Vector3.ZERO, "and is still when told to be")
+	check(bool(seen["shock"]) and _effect_named("Shock") == null, "the ground thrown out round the one struck, gone again")
+	check(bool(seen["gather"]) == GraphicsQuality.stage_lights(), "the 重 gathered light as it was wound up (%s)" % [seen["gather"]])
 	# A 重 that does not fell: the moment at its own power, the camera back after it.
 	_show.end()
 	_show.begin(_view)
 	_show.stage = arena
 	_impacts.clear()
+	seen = _watch_moment(tree)
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), false)
@@ -570,6 +591,8 @@ func _blow_effects(tree: SceneTree) -> void:
 	check(_impacts.size() == 1 and _impacts[0][1] == false and is_equal_approx(float(_impacts[0][0]), float(burst_data["powers"]["heavy"])) and _show.punched() and _show.blows_playing(), "a 重 that lands: its moment, the camera in: %s" % [_impacts])
 	await tree.create_timer(4.0).timeout
 	check(not _show.punched() and is_equal_approx(_view.nudged(), 1.0) and not _show.blows_playing(), "then the camera is back (%.2f)" % _view.nudged())
+	_unwatch(tree)
+	check(is_equal_approx(float(seen["pace"]), 1.0) and not bool(seen["shook"]) and bool(seen["shock"]), "a 重 that does not fell: no slow motion, the camera not shaken, the ground thrown out all the same (%s)" % [seen])
 	# A 快 that lands has no such moment; neither has anything with the feel's time off.
 	_impacts.clear()
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.QUICK, 0), false)
@@ -992,6 +1015,34 @@ func _model(id: StringName) -> Node3D:
 
 func _ghost() -> Node3D:
 	return _effect_named("Afterimage")
+
+
+## The felling blow's slow motion off (a pace of 1), and as the data has it again.
+func _slow_motion(on: bool) -> void:
+	var slowing: Dictionary = BattleArena.data()["impact"]["burst"]["slow"]
+	if not on:
+		_slow_pace = float(slowing["pace"])
+	slowing["pace"] = _slow_pace if on else 1.0
+
+
+## What is seen of a blow's moment from now on, frame by frame (战斗观感 B): the slowest pace of
+## the show and of the falls, whether the camera shook, the ground was thrown out, light was
+## gathered.
+func _watch_moment(tree: SceneTree) -> Dictionary:
+	var seen: Dictionary = {"pace": 1.0, "fall": 1.0, "shook": false, "shock": false, "gather": false, "ghosts": 0}
+	_watch = func() -> void:
+		seen["pace"] = minf(float(seen["pace"]), _show.pace_now())
+		seen["fall"] = minf(float(seen["fall"]), _view.fall_pace)
+		seen["shook"] = bool(seen["shook"]) or _view.shaking()
+		seen["shock"] = bool(seen["shock"]) or _effect_named("Shock") != null
+		seen["gather"] = bool(seen["gather"]) or _effect_named("GatherLight") != null
+	tree.process_frame.connect(_watch)
+	return seen
+
+
+func _unwatch(tree: SceneTree) -> void:
+	if _watch.is_valid() and tree.process_frame.is_connected(_watch):
+		tree.process_frame.disconnect(_watch)
 
 
 func _effect_named(name: String) -> Node3D:
