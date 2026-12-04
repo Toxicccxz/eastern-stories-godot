@@ -156,6 +156,11 @@ func right_top() -> float:
 	return top
 
 
+## The box itself (TipTargets).
+func panel() -> Control:
+	return _panel
+
+
 ## 打听 and the like: the box stays until closed, its choices under the text.
 func hosting() -> bool:
 	return _hosted != null

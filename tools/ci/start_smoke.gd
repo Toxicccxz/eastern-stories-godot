@@ -81,6 +81,9 @@ func _run() -> void:
 	if overlay.card_shown():
 		overlay.go_on()
 	print("START SMOKE: playing on %s" % session.active_map_id())
+	if mode == "walk":
+		# The shots show the maps as they are: no 引导步 dims them or holds the walk (TipCoach).
+		NewcomerTips.shown = false
 	await _frames(PLAY_FRAMES)
 	if not await _save():
 		return

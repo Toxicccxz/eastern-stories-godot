@@ -9808,7 +9808,7 @@ msgid "自动存档后左下角提示一行；关掉后照样自动存档，只�
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
@@ -13290,6 +13290,10 @@ msgstr ""
 #. the 偷窃 list's question: {npc} the one the player means to steal from.
 #: ui/world/steal_panel.gd
 msgid "想从{npc}身上偷什么？"
+msgstr ""
+
+#: ui/world/tip_skip_chip.gd
+msgid "按住 {ui_cancel} 跳过这一步"
 msgstr ""
 
 #: ui/world/vendor_panel.gd
@@ -25179,22 +25183,22 @@ msgstr ""
 
 #. move hint
 #: data/common/tips.json
-msgid "{move} 走动。"
+msgid "用 {move} 走几步。"
 msgstr ""
 
 #. talk hint
 #: data/common/tips.json
-msgid "走到人跟前，按 {interact} 和他打交道，点一下那块提示也行。"
+msgid "按 {interact} 和他打交道，点一下他身边那块提示也行。"
 msgstr ""
 
 #. popup hint
 #: data/common/tips.json
-msgid "左边是能对他做的事，选一样就做；「打听」是向他问话。{ui_cancel} 关上窗口。"
+msgid "左边是能对他做的事，选一样就做。现在选「打听」，向他问话。"
 msgstr ""
 
 #. ask hint
 #: data/common/tips.json
-msgid "选一个话题问他。新的话题会越问越多，问出来的事记在菜单的「任务」页。"
+msgid "选一个话题问他。问出来的事记在菜单的「任务」页，新的话题会越问越多。"
 msgstr ""
 
 #. told hint
@@ -25209,12 +25213,12 @@ msgstr ""
 
 #. menu hint
 #: data/common/tips.json
-msgid "{menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
+msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里面。"
 msgstr ""
 
 #. menu_pages hint
 #: data/common/tips.json
-msgid "{menu_tab_previous} {menu_tab_next} 翻页。「地图」页是一张沙盘，走过的地方、师父和商店都标在上面。{ui_cancel} 回到江湖。"
+msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
 msgstr ""
 
 #. main.prologue title

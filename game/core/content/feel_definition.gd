@@ -71,7 +71,8 @@ extends RefCounted
 ##   when the fight comes back to waiting for the player; intent_pulse_ms the 起手 / 要出
 ##   line's gold flash when it changes.
 ## - tip_ms: 新手提示 (DECISIONS「新手提示」): a tip stays up this long unless done sooner (0: no
-##   tips at all; suites run without them, tips_test turns them on).
+##   tips at all; suites run without them, tips_test turns them on). guide_skip_ms: a 引导步 is
+##   skipped by holding the skip this long (owner 2026-12-03: 长按跳过, one step at a time).
 ## - phone_view_percent: on a phone or tablet the voxel view's camera rests this near, in percent
 ##   of a map's own framing (75: the people and the map drawn 4/3 as large; owner, 2026-11-21:
 ##   人物很小 on a phone's screen); a fight's camera still frames from the map's own size, and
@@ -200,6 +201,7 @@ var _opening_slide_ms: int = 0
 var _opening_rise_ms: int = 0
 var _opening_full_fights: int = 0
 var _tip_ms: int = 0
+var _guide_skip_ms: int = 800
 
 var map_fade_out_seconds: float:
 	get:
@@ -388,6 +390,10 @@ var opening_full_fights: int:
 var tip_seconds: float:
 	get:
 		return float(_tip_ms) / 1000.0
+## 引导步: the skip is held this long.
+var guide_skip_seconds: float:
+	get:
+		return float(_guide_skip_ms) / 1000.0
 
 
 ## Seconds a bubble saying `line` stays up (0: no bubbles).
@@ -537,6 +543,7 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_opening_rise_ms = int(values.get("opening_rise_ms", _opening_rise_ms))
 	_opening_full_fights = int(values.get("opening_full_fights", _opening_full_fights))
 	_tip_ms = int(values.get("tip_ms", _tip_ms))
+	_guide_skip_ms = int(values.get("guide_skip_ms", _guide_skip_ms))
 	return self
 
 
@@ -563,7 +570,7 @@ const KEYS: Array[String] = [
 	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",
 	"scene_step_ms", "scene_windup_ms", "hit_stop_ms", "scene_flash_ms", "scene_dust_ms", "afterimage_ms", "scene_return_ms", "beat_pause_ms", "battle_zoom_ms",
 	"arena_brick_ms", "arena_row_ms", "arena_build_max_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_rise_ms", "opening_full_fights",
-	"tip_ms",
+	"tip_ms", "guide_skip_ms",
 ]
 
 
