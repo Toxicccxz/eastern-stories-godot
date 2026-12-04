@@ -6772,8 +6772,8 @@ msgstr "Chill Palm poison: every heartbeat, 25 each of Essence, Qi and Spirit wo
 msgid "包扎着：每次心跳回气 3。"
 msgstr "Bandaged: recovers 3 Qi every heartbeat."
 
-msgid "克制：快克重、重克守、守克虚、虚克快。箭头从克的一方指向被克的一方；想克他起手的那一类，就找指向它的那一印。"
-msgstr "Counters: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. The arrows point from the winner to the one it beats; to beat the kind they open with, find the seal pointing at it."
+msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+msgstr "Counters: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. On the left is the kind your opponent opens with, on the right the move you are pointing at. \"Beats\" stamped between them means yours beats theirs; \"Weak to\" means theirs beats yours."
 
 msgid "克制"
 msgstr "Counters"

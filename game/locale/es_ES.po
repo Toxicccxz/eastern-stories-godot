@@ -8944,8 +8944,8 @@ msgstr "Veneno de la Palma de la intención helada: cada latido hiere 25 de Esen
 msgid "包扎着：每次心跳回气 3。"
 msgstr "Vendado: recuperas 3 de Qi con cada latido."
 
-msgid "克制：快克重、重克守、守克虚、虚克快。箭头从克的一方指向被克的一方；想克他起手的那一类，就找指向它的那一印。"
-msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. Las flechas van de quien vence al vencido; para vencer la clase con que abre el rival, busca el sello cuya flecha apunta hacia ella."
+msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. A la izquierda, la clase con que abre el rival; a la derecha, el movimiento que señalas. Si entre ambos se estampa «Vence», gana el tuyo; si pone «Teme», gana el suyo."
 
 msgid "克制"
 msgstr "Ventajas"

@@ -214,7 +214,7 @@ func _test_scene_input(tree: SceneTree) -> void:
 		await tree.process_frame
 	_ui.refresh_projection()
 	_check(_ui.action_panel.beat_fill.playing() and _ui.action_panel.chips.frozen() and _ui.action_panel.chips.pending_count() == 1, "a few frames on, the fill still plays over its slot (playing %s, frozen %s, held %d)" % [_ui.action_panel.beat_fill.playing(), _ui.action_panel.chips.frozen(), _ui.action_panel.chips.pending_count()])
-	await tree.create_timer(0.6).timeout
+	await tree.create_timer(GameContent.catalog().pacing().feel.beat_fill_seconds + 0.15).timeout
 	_ui.refresh_projection()
 	_check(not _ui.action_panel.beat_fill.playing() and not _ui.action_panel.chips.frozen(), "full: the strip takes the fight's record again")
 	# The suite runs the fight's clock itself: once the beat is resolved its slot is the record's.

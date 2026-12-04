@@ -1603,43 +1603,91 @@ func _rush_ghosts(id: StringName, model: Node3D, after: float, seconds: float) -
 		tween.tween_callback(_ghost.bind(model, colour, 1.6))
 
 
-## The ground thrown out round the one struck: a ring of small cubes flung flat along the ground
-## from its feet, `power` wide, shrinking away as they go.
+## The ground thrown out round the one struck: a ring of small pieces flung along the ground from
+## its feet, `power` wide, shrinking away as they go — what they are by the ground it stands on
+## (战斗观感 C; `shock.grounds`: leaves off grass, dust off earth, chips off paving, splinters off
+## a wooden floor, spray off water), pale flecks where no entry names the ground.
 func _shock(id: StringName, power: float, seconds: float) -> void:
 	var model: Node3D = _model(id)
-	var data: Dictionary = _impact("burst").get("shock", {})
+	var data: Dictionary = shock_on(_impact("burst").get("shock", {}), _ground_under(model))
 	var count: int = int(data.get("count", 16))
 	if model == null or model.get_parent() == null or seconds <= 0.0 or count <= 0:
 		return
 	var ring := Node3D.new()
 	ring.name = "Shock"
 	ring.position = model.position
+	ring.set_meta(&"ground", String(data.get("ground", "")))
 	model.get_parent().add_child(ring)
 	_effects.append(ring)
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3.ONE * float(data.get("size", 0.14))
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(String(data.get("colour", "f6ecd6")))
-	material.render_priority = VoxelBackdrop.OVER_BACKDROP
+	var fade: bool = bool(data.get("fade", false))
+	var materials: Array[StandardMaterial3D] = []
+	for colour: String in [String(data.get("colour", "f6ecd6")), String(data.get("second", data.get("colour", "f6ecd6")))]:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color(colour)
+		material.render_priority = VoxelBackdrop.OVER_BACKDROP
+		if fade:
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		materials.append(material)
 	var reach: float = float(data.get("reach", 1.6)) * (0.7 + 0.3 * power)
+	var lift: float = float(data.get("lift", 0.0))
+	var shape: Array = data.get("shape", [1.6, 0.5, 0.7])
+	var from := Vector3(float(shape[0]), float(shape[1]), float(shape[2]))
+	var grow: float = float(data.get("grow", 0.2))
+	var spin: float = float(data.get("spin", 0.0))
 	var tween: Tween = _new_tween().set_parallel(true)
 	_effect_tweens[ring] = tween
 	for index: int in count:
 		var mote := MeshInstance3D.new()
 		mote.mesh = mesh
-		mote.material_override = material
+		mote.material_override = materials[index % 2]
 		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var angle: float = TAU * (float(index) + _dust_rng.randf_range(-0.25, 0.25)) / float(count)
 		var out := Vector3(cos(angle), 0.0, sin(angle))
 		mote.position = out * 0.3 + Vector3.UP * 0.08
 		mote.rotation.y = -angle
-		mote.scale = Vector3(1.6, 0.5, 0.7)
+		mote.scale = from
 		ring.add_child(mote)
 		var far: float = reach * _dust_rng.randf_range(0.8, 1.15)
-		tween.tween_property(mote, "position", out * far + Vector3.UP * 0.08, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
-		tween.tween_property(mote, "scale", Vector3(0.3, 0.1, 0.1), seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tween.tween_property(mote, "position:x", out.x * far, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+		tween.tween_property(mote, "position:z", out.z * far, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+		if lift > 0.0:
+			# Up and down again as it flies.
+			var high: float = lift * _dust_rng.randf_range(0.6, 1.2)
+			tween.tween_property(mote, "position:y", 0.08 + high, seconds * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tween.tween_property(mote, "position:y", 0.06, seconds * 0.65).set_delay(seconds * 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		if spin != 0.0:
+			tween.tween_property(mote, "rotation:x", spin * _dust_rng.randf_range(0.6, 1.4), seconds)
+		tween.tween_property(mote, "scale", from * grow, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	if fade:
+		for material: StandardMaterial3D in materials:
+			tween.tween_property(material, "albedo_color:a", 0.0, seconds).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(_drop_effect.bind(ring))
+
+
+## The kind of ground under `model` ("" unknown: no view, off the map).
+func _ground_under(model: Node3D) -> String:
+	if model == null or not model.is_inside_tree() or view == null or not is_instance_valid(view) or view.geometry == null:
+		return ""
+	var at: Vector3 = model.global_position
+	return view.geometry.ground_kind(Vector2(at.x, at.z) * VoxelMapGeometry.UNIT)
+
+
+## The shock's numbers on `ground`: `shock` with the entry of its `grounds` that names the kind
+## laid over it (and `ground` the kind it matched, "" none).
+static func shock_on(shock: Dictionary, ground: String) -> Dictionary:
+	var merged: Dictionary = shock.duplicate()
+	merged.erase("grounds")
+	merged["ground"] = ""
+	for entry: Dictionary in shock.get("grounds", []):
+		if (entry.get("kinds", []) as Array).has(ground):
+			merged.merge(entry, true)
+			merged.erase("kinds")
+			merged["ground"] = ground
+			break
+	return merged
 
 
 ## The camera in to `share` of its size at once, held `hold`, eased back over `back` (below 0: it

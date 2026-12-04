@@ -307,8 +307,17 @@ func _beats_panel(tree: SceneTree) -> void:
 	# Pointing: the ghost over the slots and the sentence; the ring lights the tag's arrows.
 	panel._point(&"es2:test/1")
 	check(panel.chips.preview() == [2, true] and panel.strip_text.text == "空山鸟语占 2 手，出完你这回合没手了，他连出 2 手" and panel.ring.lit() == CombatMoveTags.HEAVY, "a 重 pointed at: two slots ghosted, what it costs, the ring lights 重: " + panel.strip_text.text)
+	# 战斗观感 C: the button pointed at says what its tag does to his opening (重 beats 守), and only it.
+	var heavy_plaque := panel.move_buttons[&"es2:test/1"] as BattleMovePlaque
+	var quick_plaque := panel.move_buttons[&"es2:test/0"] as BattleMovePlaque
+	check(heavy_plaque != null and heavy_plaque.pointed() and heavy_plaque.verdict == 1 and panel.ring.verdict() == 1 and not quick_plaque.pointed() and quick_plaque.verdict == 0, "the 重 pointed at beats his 守: 克 on it and on the ring, nothing on the others")
 	panel._unpoint(&"es2:test/1")
 	check(panel.chips.preview() == [0, true] and panel.strip_text.text == "他起手：守" and panel.ring.lit().is_empty(), "pointing away clears it")
+	check(not heavy_plaque.pointed() and heavy_plaque.verdict == 0 and panel.ring.verdict() == 0, "and the 克 with it")
+	panel._point(&"es2:test/4")
+	check((panel.move_buttons[&"es2:test/4"] as BattleMovePlaque).verdict == -1 and panel.ring.verdict() == -1, "a 虚 against his 守: 怕")
+	panel._unpoint(&"es2:test/4")
+	check(BattleCounterRing.verdict_of(CombatMoveTags.QUICK, CombatMoveTags.GUARD) == 0 and BattleCounterRing.verdict_of(CombatMoveTags.QUICK, &"") == 0 and BattleCounterRing.verdict_of(&"", CombatMoveTags.GUARD) == 0, "neither beats the other, or one is not known: no verdict")
 	panel._point(&"es2:test/4")
 	check(panel.strip_text.text == "金光泻地占 1 手，出完还剩 1 手", "a 1-手 move: " + panel.strip_text.text)
 	panel._unpoint(&"es2:test/4")
@@ -323,6 +332,11 @@ func _beats_panel(tree: SceneTree) -> void:
 	check(not panel.fill_beat(&"es2:test/1") and panel.chips.pending_count() == 0 and not panel.beat_fill.playing(), "the feel off: no fill, nothing held")
 	TestFeel.use()
 	check(panel.fill_beat(&"es2:test/1") and panel.chips.pending_count() == 2 and panel.beat_fill.playing(), "a 重 taken: its two slots held, the fill playing")
+	# 飞牌盖印: the button is the hollow its plaque left while it flies, whole again once it has landed.
+	heavy_plaque._process(0.2)
+	check(heavy_plaque.gone() == 1.0, "the plaque is away from its button: %s" % heavy_plaque.gone())
+	heavy_plaque._process(1.0)
+	check(heavy_plaque.gone() == 0.0, "and back once the stamp has settled")
 	check(panel._left_word.text == "还剩 2 手", "while it fills the count waits: " + panel._left_word.text)
 	# The 重 resolves the next frame and closes the round: the strip waits for the fill.
 	projection.player_beats = CombatRoundBeats.new(&"p", 2)

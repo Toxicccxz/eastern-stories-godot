@@ -8973,8 +8973,8 @@ msgstr "Veneno da Palma gelada: a cada batimento, 25 de Essência, de Qi e de Es
 msgid "包扎着：每次心跳回气 3。"
 msgstr "Atadura: recupera 3 de Qi a cada batimento."
 
-msgid "克制：快克重、重克守、守克虚、虚克快。箭头从克的一方指向被克的一方；想克他起手的那一类，就找指向它的那一印。"
-msgstr "Vantagens: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. As setas vão de quem vence para quem perde; para vencer o tipo com que o oponente abre, procure o selo que aponta para ele."
+msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+msgstr "Vantagens: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. À esquerda, o tipo com que o oponente abre; à direita, o golpe que você está apontando. Se entre eles for carimbado \"Vence\", o seu ganha; se aparecer \"Teme\", ganha o dele."
 
 msgid "克制"
 msgstr "Vantagens"

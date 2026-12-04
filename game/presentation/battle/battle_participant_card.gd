@@ -424,12 +424,14 @@ func _present_choice(value: BattleParticipantProjection, knockout: BattleKnockou
 
 
 ## 战斗演出 A: the rows the card shows — all six (the player's side: 精 · 神 and 内力; an enemy:
-## 预判 and 起手); under 了结 / 放过 the rows the buttons lie over dim.
+## 预判 — not on a side panel — and 起手); under 了结 / 放过 the rows the buttons lie over dim.
 func _show_rows() -> void:
 	_primary.visible = true
 	_secondary.visible = not _hostile
 	_powers.visible = not _hostile
-	_forecast.visible = _hostile
+	# 战斗观感 C: a side panel carries the forecast's word after the name alone — its line is on
+	# the opening card and in the hover.
+	_forecast.visible = _hostile and _panel_style.is_empty()
 	_intent.visible = _hostile
 	_status.visible = true
 	stamps.visible = true
@@ -458,6 +460,7 @@ func set_panel(style: String, side: int, picture: Texture2D = null, picture_size
 	_panel_style = style
 	_panel_side = side
 	var panel: bool = not style.is_empty()
+	_forecast.visible = _forecast.visible and not panel
 	_portrait.texture = picture if panel else null
 	_portrait.visible = panel and picture != null
 	_portrait.custom_minimum_size = picture_size

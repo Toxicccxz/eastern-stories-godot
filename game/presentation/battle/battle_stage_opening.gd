@@ -52,6 +52,8 @@ var _slide_tween: Tween
 var _laid: bool = false
 var _stepped: bool = false
 var _slid: bool = false
+## 战斗观感 C: the panel waits for the versus card (hold() / release()) before it slides in.
+var _held: bool = false
 var _scale: float = 1.0
 var _target := Vector3.ZERO
 var _height: float = WorldVoxelView.VIEW_HEIGHT
@@ -127,6 +129,7 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 	_laid = false
 	_stepped = false
 	_slid = false
+	_held = false
 	_player_id = player_id
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
 	_scale = BattlePace.real_seconds(1.0) * (0.5 if kind == Kind.SHORT else 1.0)
@@ -442,9 +445,26 @@ func _on_stepped() -> void:
 	_try_slide()
 
 
-## The panel slides in once the ring is drawn and the fighters stand in their places.
+## 战斗观感 C: the panel does not slide in until release() (the versus card is up); nothing
+## when it has slid already.
+func hold() -> void:
+	_held = _running and not _slid
+
+
+func release() -> void:
+	_held = false
+	if _running:
+		_try_slide()
+
+
+func held() -> bool:
+	return _held
+
+
+## The panel slides in once the ring is drawn and the fighters stand in their places (and the
+## versus card, if one is up, has let it go).
 func _try_slide() -> void:
-	if not _laid or not _stepped or _slid:
+	if not _laid or not _stepped or _slid or _held:
 		return
 	_slid = true
 	_slide_in(GameContent.catalog().pacing().feel.opening_slide_seconds * _scale)
@@ -507,6 +527,7 @@ func skip() -> void:
 		return
 	# The banners down at once too.
 	sliding.emit(0.0)
+	_held = false
 	_slid = true
 	if _slide_tween != null and _slide_tween.is_valid():
 		_slide_tween.kill()

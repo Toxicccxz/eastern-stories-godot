@@ -127,6 +127,8 @@ var special_banner: BattleSpecialBanner
 var impact_burst: BattleImpactBurst
 ## 战斗观感 B: a special's owner cut in across the screen as it opens.
 var cut_in: BattleCutIn
+## 战斗观感 C: the fight's opening card (who against whom, the fight's word stamped between them).
+var versus: BattleVersusCard
 ## 战斗观感 B (DECISIONS「战斗观感 B」): while the blows are told the panel gives way — the title
 ## and the hints fade and the camera comes near (BattleStageOpening.focus()); it is all back the
 ## moment the player is asked to choose. The action panel itself stays where it is (owner
@@ -266,6 +268,7 @@ func _end_hold() -> void:
 	special_banner.clear()
 	impact_burst.clear()
 	cut_in.clear()
+	versus.clear()
 	_give_way(false, 0.0)
 	_special_for = null
 	_special_bannered = null
@@ -775,6 +778,7 @@ func refresh_projection() -> void:
 			special_banner.clear()
 			impact_burst.clear()
 			cut_in.clear()
+			versus.clear()
 			_give_way(false, 0.0)
 			_special_for = null
 			_special_bannered = null
@@ -817,6 +821,7 @@ func refresh_projection() -> void:
 			special_banner.clear()
 			impact_burst.clear()
 			cut_in.clear()
+			versus.clear()
 			_give_way(false, 0.0)
 			_special_for = null
 			_special_bannered = null
@@ -974,6 +979,12 @@ func _build() -> void:
 	cut_in.name = "CutIn"
 	cut_in.z_index = 1
 	add_child(cut_in)
+	versus = BattleVersusCard.new()
+	versus.name = "VersusCard"
+	versus.z_index = 2
+	versus.struck.connect(func() -> void: sounds.play(BattleSounds.SEAL))
+	versus.parting.connect(func() -> void: opening.release())
+	add_child(versus)
 	special_banner = BattleSpecialBanner.new()
 	special_banner.name = "SpecialBanner"
 	add_child(special_banner)
@@ -1628,6 +1639,39 @@ func _start_opening() -> void:
 	var map := _active_map()
 	var sides: Array = _fighters(map)
 	opening.open(_voxel_view(), map, sides[0], _projection.player_id, sides[1], _projection.mode, _stage_band(), _slide_parts(), _projection.turns_offered and not _projection.manual)
+	_present_versus()
+
+
+## 战斗观感 C: the opening card over the opening — the player against the other side (the one
+## faced first, then the rest), each with its bust, the forecast under the other's name, the
+## fight's word stamped between them; the panel slides in as the card's bands draw back. Whole
+## in a full opening, shorter in a short one, none when the opening puts everything in place at
+## once (battle_stage.json `versus`; seconds 0: none).
+func _present_versus() -> void:
+	versus.clear()
+	var data: Dictionary = BattleArena.data().get("versus", {})
+	if not opening.running() or opening.instant or opening.kind == BattleStageOpening.Kind.OFF:
+		return
+	var player: BattleParticipantProjection = _projection.participant(_projection.player_id)
+	if player == null:
+		return
+	var seconds: float = BattlePace.real_seconds(float(data.get("seconds", 0.0))) * (float(data.get("short", 0.5)) if opening.kind == BattleStageOpening.Kind.SHORT else 1.0)
+	var colours: Dictionary = BattleArena.data().get("sides", {})
+	var mine: Dictionary = {"name": player.display_name, "line": "", "bust": _portrait_of(player.participant_id, false), "colour": Color(String(colours.get("mine", "4f8f78")))}
+	var theirs: Array[Dictionary] = []
+	for value: BattleParticipantProjection in _projection.participants():
+		if not value.hostile_to_player:
+			continue
+		var entry: Dictionary = {"name": value.display_name, "line": value.strength_line if value.strength >= 0 else "", "bust": _portrait_of(value.participant_id, true), "colour": Color(String(colours.get("theirs", "c8402a")))}
+		if value.participant_id == _projection.current_target_id:
+			theirs.push_front(entry)
+		else:
+			theirs.append(entry)
+	var look: BattleModeLook = BattleModeLook.of(_projection.mode)
+	var seal: Color = look.accent if BattleModeLook.friendly(_projection.mode) else BattleMovePlaque.VERMILION
+	var title_at: Vector2 = versus.get_global_transform().affine_inverse() * _title.get_global_rect().get_center()
+	if versus.present(mine, theirs, tr(look.title), seal, seconds, title_at, data):
+		opening.hold()
 
 
 func _active_map() -> WorldMapController:
@@ -1768,6 +1812,8 @@ func _drop_pending_opening() -> void:
 
 
 func _opening_finished() -> void:
+	# (Skipped: the card goes with it. Run through: it has drawn back by now.)
+	versus.clear()
 	if _projection.active:
 		_present_participants()
 		_tell_lines(0.0)
@@ -2036,7 +2082,7 @@ func _choose_move(action_id: StringName) -> void:
 		return
 	if _session.combat_encounter_coordinator().choose_attack(action_id):
 		sounds.play(BattleSounds.CLAPPER)
-		# 节拍填格: the move's beat flies from its button into the strip and fills its slot.
+		# 飞牌盖印 (战斗观感 C): the move's plaque flies from its button into the strip and is stamped onto its slot.
 		action_panel.fill_beat(action_id)
 		refresh_projection()
 
