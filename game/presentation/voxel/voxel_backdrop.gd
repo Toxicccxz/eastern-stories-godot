@@ -1,12 +1,13 @@
 class_name VoxelBackdrop
 extends MeshInstance3D
 
-## 战斗演出 D (DECISIONS「战斗演出 D」): the map turned into a backdrop round a show raised over it
-## (a fight's stage) — everything in the view outside the show's own space (the stage's footprint,
-## from just under its foot up; hold()) shows soft, darker, a little faded and tinted by the show's
-## look; whatever stands inside it (the stage and the fighters on it) is untouched. `amount` 0 .. 1
-## brings it in (0: not drawn at all). It is drawn after the map's see-through things; the names
-## and the fighters' effects over it draw later still (OVER_BACKDROP).
+## 战斗观感 A (DECISIONS「战斗观感 A」): the map as the backdrop of a show fought where it stands.
+## One pass over the screen (backdrop_veil.gdshader): the map dims away from the show's middle
+## (hold()), nothing round the fighters, a brush-stroke ring lies on the ground round them
+## (set_ring(), ring_drawn, ring_wave, ring_glow) and they stand in a thin light rim (set_rim()). `amount` 0 .. 1 brings all of it in (0: not
+## drawn at all). It lays colour over the picture and copies nothing of it, so the map's
+## see-through things (rain, water, smoke) show as they are. It is drawn after them; the names and
+## the fighters' effects over it draw later still (OVER_BACKDROP).
 ## Presentation only: nothing of the map, a body or a rule changes.
 
 const SHADER: Shader = preload("res://presentation/voxel/shaders/backdrop_veil.gdshader")
@@ -18,16 +19,27 @@ var amount: float = 0.0:
 	set(value):
 		amount = clampf(value, 0.0, 1.0)
 		visible = amount > 0.001
-		if _material != null:
-			_material.set_shader_parameter("amount", amount)
-		if water != null:
-			water.set_opaque(visible)
+		_material.set_shader_parameter("amount", amount)
 
-## The map's water, shut while the backdrop is up (VoxelWater.set_opaque()): see-through water is
-## not in the screen the backdrop copies.
-var water: VoxelWater
+## How much of the ring's stroke is drawn (0 .. 1, from its start round to its end).
+var ring_drawn: float = 0.0:
+	set(value):
+		ring_drawn = clampf(value, 0.0, 1.0)
+		_material.set_shader_parameter("ring_drawn", ring_drawn)
 
-var _material: ShaderMaterial
+## A ripple going out from the ring (0: none; 0 → 1 as it goes).
+var ring_wave: float = 0.0:
+	set(value):
+		ring_wave = clampf(value, 0.0, 1.0)
+		_material.set_shader_parameter("ring_wave", ring_wave)
+
+## The ring lit (0 .. 1) in its look's glow colour.
+var ring_glow: float = 0.0:
+	set(value):
+		ring_glow = clampf(value, 0.0, 1.0)
+		_material.set_shader_parameter("ring_glow", ring_glow)
+
+var _material := ShaderMaterial.new()
 var _look_tween: Tween
 
 
@@ -38,7 +50,6 @@ func _init() -> void:
 	mesh = quad
 	# The quad covers the screen from any camera (its vertices are placed in clip space).
 	extra_cull_margin = 16384.0
-	_material = ShaderMaterial.new()
 	_material.shader = SHADER
 	_material.render_priority = OVER_BACKDROP - 2
 	material_override = _material
@@ -48,25 +59,48 @@ func _init() -> void:
 	_material.set_shader_parameter("amount", 0.0)
 
 
-## The show's space: `stage` the stage's transform in the world (its middle, foot and turn), and
-## its footprint in its own frame (units; x along its x, y along its z).
-func hold(stage: Transform3D, footprint: Rect2) -> void:
-	_material.set_shader_parameter("stage_inverse", Projection(stage.affine_inverse()))
-	_material.set_shader_parameter("box", Vector4(footprint.position.x, footprint.position.y, footprint.end.x, footprint.end.y))
+## The show's space: its middle on the ground (world) and its turn; the map is as it is within
+## `inner` of the middle and fully dimmed beyond `outer` (units).
+func hold(centre: Vector3, turn: float, inner: float, outer: float) -> void:
+	_material.set_shader_parameter("centre", centre)
+	_material.set_shader_parameter("turn", turn)
+	_material.set_shader_parameter("inner", inner)
+	_material.set_shader_parameter("outer", maxf(outer, inner + 0.1))
 
 
-## The look (battle_stage.json's `backdrop`: tint, darken, fade, blur), over `seconds` (0: at once).
+## The ring's shape: `radius` (0: none), and battle_stage.json's `ring` (width, gap, grain, ink,
+## specks), `seed` the place's (the same place, the same stroke).
+func set_ring(radius: float, ring: Dictionary, seed: float) -> void:
+	_material.set_shader_parameter("ring_radius", radius)
+	_material.set_shader_parameter("ring_width", float(ring.get("width", 0.2)))
+	_material.set_shader_parameter("ring_gap", float(ring.get("gap", 0.5)))
+	_material.set_shader_parameter("grain", float(ring.get("grain", 0.0)))
+	_material.set_shader_parameter("ink", float(ring.get("ink", 1.0)))
+	_material.set_shader_parameter("specks", float(ring.get("specks", 0.0)))
+	_material.set_shader_parameter("ring_seed", seed)
+
+
+## The fighters' rim: what stands within `half` (units across and deep, in the show's frame) of
+## the middle takes a light edge `px` wide (pixels of a 1080-line picture); zero: none.
+func set_rim(half: Vector2, px: float) -> void:
+	_material.set_shader_parameter("rim_half", half)
+	_material.set_shader_parameter("rim_px", px)
+
+
+## The look (a mode's `backdrop`: colour, strength, corners; its ring's `ink`, `glow`, the rim's
+## colour and the ground's `specks` colours), over `seconds` (0: at once).
 func set_look(look: Dictionary, seconds: float = 0.0) -> void:
 	if _look_tween != null and _look_tween.is_valid():
 		_look_tween.kill()
-	var tint := Color(String(look.get("tint", "ffffff")))
 	var values: Dictionary = {
-		# A Color, so the engine turns the authored sRGB into linear (source_color).
-		"tint": tint,
-		"darken": float(look.get("darken", 0.3)),
-		"fade": float(look.get("fade", 0.3)),
-		"blur_lod": float(look.get("blur_lod", 3.0)),
-		"blur_px": float(look.get("blur_px", 6.0)),
+		# Colors, so the engine turns the authored sRGB into linear (source_color).
+		"veil_colour": Color(String(look.get("colour", "0d0d10"))),
+		"veil_strength": float(look.get("strength", 0.35)),
+		"corners": float(look.get("corners", 0.3)),
+		"ring_colour": Color(String(look.get("ink", "0b0b0ddb"))),
+		"ring_glow_colour": Color(String(look.get("glow", "ffd08a"))),
+		"speck_colour": Color(String(look.get("specks", "8a7a3ce0"))),
+		"rim_colour": Color(String(look.get("rim", "fff0cc00"))),
 	}
 	if seconds <= 0.0 or not is_inside_tree():
 		for key: String in values:
@@ -76,11 +110,6 @@ func set_look(look: Dictionary, seconds: float = 0.0) -> void:
 	for key: String in values:
 		var from: Variant = _material.get_shader_parameter(key)
 		_look_tween.tween_method(func(value: Variant) -> void: _material.set_shader_parameter(key, value), from, values[key], seconds)
-
-
-func _exit_tree() -> void:
-	if water != null:
-		water.set_opaque(false)
 
 
 ## A shader value now (tests).

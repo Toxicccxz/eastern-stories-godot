@@ -202,7 +202,7 @@ func _process(delta: float) -> void:
 	refresh_projection()
 	_tell_lines(delta)
 	_arm_choice(delta)
-	# 战斗演出 D: the backdrop darkens the map under the raised stage; the shade keeps a little.
+	# The veil dims the map round the fight; the panel's own shade keeps its share.
 	_shade.modulate.a = opening.shade_share()
 	if visible:
 		_place_strip()
@@ -488,7 +488,7 @@ func _striking_special(line: BattleNarrationLine) -> bool:
 
 
 ## The moment a special opens with, `moment` seconds long: the scene gathers (the school's
-## light, the base's flare, the camera's push), the map under the stage darkens, a low drum,
+## light, the ring's flare, the camera's push), the map round the fight darkens, a low drum,
 ## and the special's name is written over the one who opens it — from their own side inward.
 func _open_special(line: BattleNarrationLine, moment: float) -> void:
 	specials_seen[line.special_title] = int(specials_seen.get(line.special_title, 0)) + 1
@@ -1190,8 +1190,9 @@ func _lay_panels() -> void:
 			var card := child as BattleParticipantCard
 			if card == null or not card.visible or card.panel_style().is_empty():
 				continue
-			var rows: float = card.get_combined_minimum_size().y - card.portrait_size().y
-			var room := Vector2(slot.custom_minimum_size.x + 12.0, slot.size.y - FLANK_TOP - _flank_foot(slot) - rows)
+			# The rows' height is the same with the bust and without it: were the room to change
+			# with the bust, one that just fits would be put up and taken down without end.
+			var room := Vector2(slot.custom_minimum_size.x + 12.0, slot.size.y - FLANK_TOP - _flank_foot(slot) - card.rows_height() - BattleParticipantCard.PORTRAIT_GAP)
 			var each: Vector2 = _portrait_fit(room, screen_scale)
 			if card.portrait_texture() != null and each.x < fit.x:
 				fit = each
@@ -1341,7 +1342,7 @@ func _present_participants() -> void:
 		ids.append(value.participant_id)
 	if ids != _shown_participants:
 		_shown_participants = ids
-		# 战斗演出 D: one who joined gets a place on the raised stage.
+		# One who joined gets a place round the fight's middle.
 		var sides: Array = _fighters(_active_map())
 		opening.seat(sides[0], sides[1])
 		for card: BattleParticipantCard in _cards:
@@ -1382,7 +1383,7 @@ func _present_participants() -> void:
 		stances.append([value.participant_id, value.current_target_id, value.close, String(value.weapon_skill), String(value.school)])
 	scene_show.settle(stances)
 	scene_show.lines_told(told)
-	# 战斗特效: the base that answers the blows, and the dark chips of the fight's look as it
+	# 战斗特效: the ground that answers the blows, and the dark chips of the fight's look as it
 	# stands now (a 切磋 turned 死斗 has them from then on).
 	scene_show.stage = opening.arena
 	scene_show.blood_chips = BattleSceneShow.blood_for(_projection.mode)
@@ -1542,7 +1543,7 @@ func _active_map() -> WorldMapController:
 	return _session.active_map() as WorldMapController if _session != null and _session.is_initialized() else null
 
 
-## 战斗演出 D: [each fighter's 2D point by id, those on the other side (the player's target first)].
+## 战斗观感 A: [each fighter's 2D point by id, those on the other side (the player's target first)].
 func _fighters(map: WorldMapController) -> Array:
 	var fighters: Dictionary[StringName, Vector2] = {}
 	var foes: Array[StringName] = []

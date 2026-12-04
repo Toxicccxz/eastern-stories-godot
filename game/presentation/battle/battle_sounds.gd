@@ -22,10 +22,10 @@ const CRACK: StringName = &"crack"
 const CLANG: StringName = &"clang"
 const DRUM: StringName = &"drum"
 const SEAL: StringName = &"seal"
-## 战斗演出 B (DECISIONS「战斗演出 B」): the stage's — a row of 切磋 boards or 死斗 stones set down,
-## the 切磋's gong, the 死斗's scrape of steel (BattleArena plays them; battle_stage.json names them).
-const BRICK_WOOD: StringName = &"brick_wood"
-const BRICK_STONE: StringName = &"brick_stone"
+## 战斗观感 A (DECISIONS「战斗观感 A」): the ring's — the brush drawing it on the ground, the 切磋's
+## gong and the 死斗's scrape of steel as it closes (BattleArena plays them; battle_stage.json
+## names them).
+const BRUSH: StringName = &"brush"
 const GONG: StringName = &"gong"
 const SCRAPE: StringName = &"scrape"
 ## 战斗演出 C (DECISIONS「战斗演出 C」): what a weapon lays over its hit — an edge's slice, a blunt
@@ -43,7 +43,7 @@ const OTHERS_MISS_DB: float = -6.0
 const FILES: Dictionary[StringName, String] = {
 	CLAPPER: "clapper.wav", WHOOSH: "whoosh.wav", THUD: "thud.wav", CRACK: "crack.wav",
 	CLANG: "clang.wav", DRUM: "drum.wav", SEAL: "seal.wav",
-	BRICK_WOOD: "brick_wood.wav", BRICK_STONE: "brick_stone.wav", GONG: "gong.wav", SCRAPE: "scrape.wav",
+	BRUSH: "brush.wav", GONG: "gong.wav", SCRAPE: "scrape.wav",
 	SLICE: "slice.wav", THOCK: "thock.wav",
 }
 ## How many sounds may overlap.

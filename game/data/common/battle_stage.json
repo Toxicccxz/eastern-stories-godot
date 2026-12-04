@@ -1,90 +1,84 @@
 {
-	"_comment": "战斗演出 B (DECISIONS「战斗演出 B」): the stage a fight is fought on — the stepped base of bricks laid under the fighters, its look by mode, and the camera's opening move. 战斗演出 D: the stage the standard size for the fighters' places (formation), raised over the map with them, the map below it the backdrop (each look's backdrop). Presentation only: nothing here touches a rule, a position or a saved value. Timings are pacing.json's feel (arena_*, opening_*).",
+	"_comment": "战斗观感 A (DECISIONS「战斗观感 A」): a fight fought where it stands — the fighters' places on the ground (formation), the brush-stroke ring round them and what it blows outward by the ground (ring), the map dimming away from it (backdrop), each mode's look (looks) and the camera's opening move (camera). Presentation only: nothing here touches a rule, a position or a saved value. Timings are pacing.json's feel (arena_*, opening_*).",
 	"arena": {
-		"_comment": "brick: a brick's side in voxel units (a 16 px cell of the 2D map); tiers: how many steps; tier_height: each step's thickness; margin: bricks of top beyond the fighters' places each way; max_cells: the top at most this many bricks across and deep; jitter: the share of each step's edge bricks dropped or added (the base reads laid by hand); small_cells: a room with fewer free cells round the player is small (the camera pitches less); float_height: how high over the map the stage rises (战斗演出 D; in a room at least over its walls).",
-		"brick": 0.5,
-		"gap": 0.03,
-		"tiers": 3,
-		"small_cells": 64,
-		"tier_height": 0.065,
-		"margin": 2,
-		"max_cells": [28, 20],
-		"jitter": 0.34,
-		"height_jitter": 0.03,
-		"drop_height": 0.35,
-		"float_height": 3.4
+		"_comment": "search_cells: how far (2D cells) from the middle between the player and the others the fight's middle may be set down so that every place stands on free ground; small_cells: a room with fewer free cells round the fight is small (the camera looks down more steeply there).",
+		"search_cells": 6,
+		"small_cells": 64
+	},
+	"ring": {
+		"_comment": "The stroke on the ground (voxel units): its width where the brush lands, the gap (radians) left between its end and its start, margin: how far beyond the outermost place it runs, min_radius; grain: the ink cut into squares this wide (0: a smooth stroke); ink: how much of the stroke is ink (0: only what it blew away); sound: the brush's [cue, pitch, db]. specks / colour: what the stroke blows outward (how much, 0..1, and its colour with alpha) on ground no entry of `grounds` names; grounds: by the map's terrain kind under the fight's middle.",
+		"width": 0.34,
+		"gap": 0.55,
+		"margin": 0.95,
+		"min_radius": 2.0,
+		"grain": 0.0,
+		"ink": 1.0,
+		"sound": ["brush", 1.0, -2.0],
+		"specks": 0.45,
+		"colour": "b9a47ad0",
+		"grounds": [
+			{"kinds": ["grass", "forest_floor", "forest", "boundary"], "specks": 0.8, "colour": "8f8a3ae6"},
+			{"kinds": ["path", "riverbank", "town_ground", "street"], "specks": 0.6, "colour": "c2a878d0"},
+			{"kinds": ["floor_yard", "rock"], "specks": 0.45, "colour": "d6d0c0d0"},
+			{"kinds": ["floor_wood", "floor_shop", "blocked"], "specks": 0.3, "colour": "bfa878b0"}
+		]
 	},
 	"formation": {
-		"_comment": "战斗演出 D: where the fighters stand on the stage, in voxel units — the player on the left, their side's others behind them, the other side on the right; gap: between the player and the one they face; column: between columns of a side; row: between those of a column (front to back); rows: at most this many to a column; stagger: a column's back row this much further out (its front row as much in), so no one stands hidden behind another.",
+		"_comment": "战斗观感 A: where the fighters stand, in voxel units — the player on the left, their side's others behind them, the other side on the right; gap: between the player and the one they face; column: between columns of a side; row: between those of a column (front to back); rows: at most this many to a column; stagger: a column's back row this much further out (its front row as much in), so no one stands hidden behind another.",
 		"gap": 2.4,
 		"column": 1.15,
-		"row": 1.2,
+		"row": 1.5,
 		"rows": 3,
-		"stagger": 0.45
+		"stagger": 0.6
 	},
 	"sides": {
-		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (铜绿), theirs the other (朱漆): the stage's halves lit from the front edge, the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade; seam: the dark line down the stage's middle.",
+		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (铜绿), theirs the other (朱漆): the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade.",
 		"mine": "4f8f78",
 		"theirs": "c8402a",
 		"name_mine": "9fdcc4",
-		"name_theirs": "f39a80",
-		"seam": "140b07"
+		"name_theirs": "f39a80"
 	},
 	"panels": {
 		"_comment": "战斗演出 E: the two big panels at the screen's sides — the player's on the left, the current target's (or one waiting on 了结 / 放过) on the right, each with its 立绘 bust, on a voxel banner (BattleVoxelBanner: a dyed cloth on a pole, swallowtail and cords; the target's pole ends gold). width / compact_width: logical px.",
 		"width": 204,
 		"compact_width": 168
 	},
+	"rim": {
+		"_comment": "The thin light edge the fighters stand in (each look's `rim` its colour with alpha; alpha 0: none): px its width in pixels of a 1080-line picture; beyond: what stands within this far of the fighters' places takes it (a step toward the other).",
+		"px": 2.0,
+		"beyond": 0.6
+	},
 	"backdrop": {
-		"_comment": "战斗演出 D: the map under the raised stage — shade: the share of the panel's own shade (the mode's scrim) kept over the whole screen while the backdrop is up (the backdrop darkens the map, not the fighters). Each look's backdrop: tint, darken (0..1), fade (toward grey, 0..1), blur_lod / blur_px (how soft); light: the stage's own lamp (colour, energy, range, height and forward of the stage's middle).",
-		"shade": 0.3
+		"_comment": "The map round the fight: no veil within `inner` ring radii of its middle, full `reach` units further out; shade: the share of the panel's own shade (the mode's scrim) kept over the whole screen while the veil is up (the veil dims the map, not the fighters). Each look's backdrop: colour (what the map dims toward), strength (0..1, how far), corners (a share more in the screen's corners).",
+		"inner": 1.15,
+		"reach": 8.0,
+		"shade": 0.0
 	},
 	"looks": {
-		"_comment": "By the fight's mode (spar, lethal, lesson; a story fight takes lethal). tiers: bottom to top, each a few colours the bricks pick from; rim: the top step's edge; corners: what stands at the base's four corners (flag / brazier / none); rubble: loose stones scattered round the foot; sounds: a row laid, the stage done; glow (战斗演出 E): how strongly each half of the top is lit in its side's colour; glow_bricks: the glowing bricks set among the stone (their colours; the share of a step's edge bricks and of the top's inner ones that glow).",
+		"_comment": "By the fight's mode (spar, lethal, lesson; a story fight takes lethal). ink: the stroke's colour with alpha (a 切磋's thin black, a 死斗's dark red); ring_glow: what it is lit in (a special's opening, a felling blow); rim: the light edge the fighters stand in; backdrop: the veil; done_sounds: as the stroke closes ([cue, pitch, db]); light: the fight's own lamp over the ring (colour, energy, range, height and forward of its middle).",
 		"spar": {
-			"tiers": [["8a5a35", "7d5230", "93623b"], ["a06a3e", "96633a", "a8744a"], ["b07a4a", "a57046", "ba8556"]],
-			"rim": "4f8f78",
-			"corners": "flag",
-			"flag": "4f8f78",
-			"flag_edge": "e9b84c",
-			"pole": "5a3820",
-			"row_sound": "brick_wood",
+			"ink": "120e0be0",
+			"ring_glow": "ffe2a8",
+			"rim": "fff2d6a8",
 			"done_sounds": [["gong", 1.0, 0.0], ["clapper", 1.5, -4.0], ["clapper", 1.5, -6.0]],
-			"backdrop": {"tint": "fff1dc", "darken": 0.18, "fade": 0.25, "blur_lod": 3.0, "blur_px": 6.0},
-			"light": {"colour": "ffe8c4", "energy": 1.1, "range": 7.5, "height": 3.2, "forward": 1.2},
-			"glow": {"mine": 0.75, "theirs": 0.6},
-			"glow_bricks": {"colours": ["6fe3c8", "4fd1b8", "9af0dc"], "edge": 0.12, "top": 0.025},
-			"rubble": 12,
-			"rubble_colours": ["8a5a35", "a06a3e", "6f7a80"]
+			"backdrop": {"colour": "14120f", "strength": 0.3, "corners": 0.25},
+			"light": {"colour": "ffe8c4", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		},
 		"lesson": {
-			"tiers": [["8a5a35", "7d5230", "93623b"], ["a06a3e", "96633a", "a8744a"], ["b07a4a", "a57046", "ba8556"]],
-			"rim": "e9b84c",
-			"corners": "none",
-			"row_sound": "brick_wood",
+			"ink": "120e0be0",
+			"ring_glow": "f2c75c",
+			"rim": "fff2d6a8",
 			"done_sounds": [["clapper", 1.0, 0.0]],
-			"backdrop": {"tint": "fff1dc", "darken": 0.18, "fade": 0.25, "blur_lod": 3.0, "blur_px": 6.0},
-			"light": {"colour": "ffe8c4", "energy": 1.1, "range": 7.5, "height": 3.2, "forward": 1.2},
-			"glow": {"mine": 0.75, "theirs": 0.6},
-			"glow_bricks": {"colours": ["f2c75c", "e9b84c", "ffd98a"], "edge": 0.1, "top": 0.02},
-			"rubble": 10,
-			"rubble_colours": ["8a5a35", "a06a3e", "6f7a80"]
+			"backdrop": {"colour": "14120f", "strength": 0.3, "corners": 0.25},
+			"light": {"colour": "ffe8c4", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		},
 		"lethal": {
-			"tiers": [["3a1512", "33120f", "411916"], ["4a1712", "421410", "531b15"], ["5c2019", "521c16", "6b1c12"]],
-			"rim": "a3301f",
-			"corners": "brazier",
-			"bowl": "2b2e2f",
-			"flame": "ff8a2a",
-			"flame_core": "ffd27a",
-			"rubble": 26,
-			"rubble_colours": ["4a1712", "6b1c12", "2a0b08", "5b605f"],
-			"row_sound": "brick_stone",
+			"ink": "3a0906e6",
+			"ring_glow": "ff6a2a",
+			"rim": "ffd8b8b0",
 			"done_sounds": [["drum", 0.7, 2.0], ["scrape", 1.0, -6.0]],
-			"backdrop": {"tint": "d07a66", "darken": 0.45, "fade": 0.4, "blur_lod": 3.0, "blur_px": 6.0},
-			"light": {"colour": "ffb48a", "energy": 1.0, "range": 7.5, "height": 3.2, "forward": 1.2},
-			"glow": {"mine": 1.0, "theirs": 0.9},
-			"glow_bricks": {"colours": ["e8461a", "ff5a1f", "ff7a2a"], "edge": 0.14, "top": 0.03}
+			"backdrop": {"colour": "140707", "strength": 0.5, "corners": 0.4},
+			"light": {"colour": "ffb48a", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		}
 	},
 	"moves": {
@@ -110,12 +104,12 @@
 		"rise": 2.3
 	},
 	"impact": {
-		"_comment": "战斗特效 (DECISIONS「战斗特效」): what a blow leaves in the scene. trail: the light a swung weapon leaves — its colour by the wound (moves.colours), `plain` for any other, `special` for a special's blow, `alpha` at its brightest, `inner` how far along the weapon's edge the band of light begins (0 its near end, 1 its tip). chips: what flies off the one hit — count (heavy_count for a 重), a chip's size, how fast it flies on (speed), up (rise) and aside (spread), the pull down (gravity), `plain` its colour off a beast (a person's are their coat's). blood: dark chips among them by the fight's look (spar, lesson, lethal; 0 none) and their colours. thrown: something thrown flies to the one struck at — its length, how far past it flies on a miss. stage: the base answers a 重, a special's blow and a felling blow — the bricks round the one hit hop (jolt_radius, jolt_height; heavy_jolt times higher for a 重), and a special's opening or a felling blow makes the braziers leap and the flags snap (flare times). beast: a beast leaps to within `gap` of the one it strikes at, at most `reach` from where it stands. Durations are pacing.json's feel (afterimage_ms the trail's fade, scene_dust_ms the chips and the hop, scene_windup_ms the flare).",
+		"_comment": "战斗特效 (DECISIONS「战斗特效」): what a blow leaves in the scene. trail: the light a swung weapon leaves — its colour by the wound (moves.colours), `plain` for any other, `special` for a special's blow, `alpha` at its brightest, `inner` how far along the weapon's edge the band of light begins (0 its near end, 1 its tip). chips: what flies off the one hit — count (heavy_count for a 重), a chip's size, how fast it flies on (speed), up (rise) and aside (spread), the pull down (gravity), `plain` its colour off a beast (a person's are their coat's). blood: dark chips among them by the fight's look (spar, lesson, lethal; 0 none) and their colours. thrown: something thrown flies to the one struck at — its length, how far past it flies on a miss. stage: the ground answers a 重, a special's blow and a felling blow — a ripple goes out from the ring (ripple: its time as a share of the dust's; heavy_ripple times longer for a 重), and a special's opening or a felling blow lights the ring (flare: how strongly). beast: a beast leaps to within `gap` of the one it strikes at, at most `reach` from where it stands. Durations are pacing.json's feel (afterimage_ms the trail's fade, scene_dust_ms the chips and the hop, scene_windup_ms the flare).",
 		"trail": {"alpha": 0.6, "inner": 0.5, "plain": "f4f1e6", "special": "ffd98a"},
 		"chips": {"count": 5, "heavy_count": 9, "size": 0.1, "speed": 2.4, "rise": 2.0, "spread": 0.9, "gravity": 14.0, "plain": "b8a080"},
 		"blood": {"spar": 0, "lesson": 0, "lethal": 3, "colours": ["b3261e", "8f1a14"]},
 		"thrown": {"length": 0.24, "past": 1.6},
-		"stage": {"jolt_radius": 1.5, "jolt_height": 0.12, "heavy_jolt": 1.7, "flare": 1.3},
+		"stage": {"ripple": 1.0, "heavy_ripple": 1.4, "flare": 1.3},
 		"beast": {"gap": 0.85, "reach": 2.4}
 	},
 	"schools": {
@@ -154,7 +148,7 @@
 		"motif": 2.4
 	},
 	"arts": {
-		"_comment": "战斗运功 (DECISIONS「战斗运功」): what an exert function or a spell shows in the scene, by \"exert/<function>\" or \"cast/<spell>\" (ExertFunctions, SpecialFunctions.CASTS); \"exert\" and \"cast\" alone: one the table does not name. kind: the figure of glowing blocks (BattleArts.KINDS: swirl / mend / crown / surge / sink / roar / gaze / bolt / descend / chant / vanish), chosen by what the function's ES2 lines say; colour; pose: how the doer stands meanwhile (VoxelPerson.REACTIONS: gather / cast / roar); on_target: the figure stands about the one it is for, not the doer; needs: aim (shown only with someone there to be aimed at: a spell whose words failed names nobody) or took (only when it took: it hurt the one aimed at, or brought someone), and otherwise: the art shown instead when the need is not met (none: nothing); \"cast/<spell>_self\": the spell cast at oneself, where it has a form of its own (遁 beside 困); stage: the base answers (jolt: its bricks hop round the doer, flare: its braziers leap); streak: the colour of what a bolt that went home drags out of the one it passed through; returns: that light comes back into the caster's crown (紫光). seconds: how long an art lasts, as a share of the feel's scene_dust_ms (an art may give its own); light: the light of the art's colour on the doer meanwhile.",
+		"_comment": "战斗运功 (DECISIONS「战斗运功」): what an exert function or a spell shows in the scene, by \"exert/<function>\" or \"cast/<spell>\" (ExertFunctions, SpecialFunctions.CASTS); \"exert\" and \"cast\" alone: one the table does not name. kind: the figure of glowing blocks (BattleArts.KINDS: swirl / mend / crown / surge / sink / roar / gaze / bolt / descend / chant / vanish), chosen by what the function's ES2 lines say; colour; pose: how the doer stands meanwhile (VoxelPerson.REACTIONS: gather / cast / roar); on_target: the figure stands about the one it is for, not the doer; needs: aim (shown only with someone there to be aimed at: a spell whose words failed names nobody) or took (only when it took: it hurt the one aimed at, or brought someone), and otherwise: the art shown instead when the need is not met (none: nothing); \"cast/<spell>_self\": the spell cast at oneself, where it has a form of its own (遁 beside 困); stage: the ground answers (jolt: a ripple goes out from the ring, flare: the ring is lit); streak: the colour of what a bolt that went home drags out of the one it passed through; returns: that light comes back into the caster's crown (紫光). seconds: how long an art lasts, as a share of the feel's scene_dust_ms (an art may give its own); light: the light of the art's colour on the doer meanwhile.",
 		"seconds": 3.4,
 		"light": {"energy": 1.6, "range": 3.6},
 		"exert": {"kind": "swirl", "colour": "ffe2a8", "pose": "gather"},
@@ -180,10 +174,10 @@
 		"cast/dun_self": {"kind": "vanish", "colour": "d2d2de", "pose": "cast", "seconds": 2.4, "needs": "took"}
 	},
 	"camera": {
-		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) pitch less; zoom: the push-in at most, for a duel (1 the map's; smaller is nearer), crowd_zoom the farthest it stays back to frame a crowd; band: the share of the screen's height the fighters stand in, under the cards and over the panel (the controller passes the real band when it has laid out).",
-		"pitch_degrees": 26.0,
-		"small_pitch_degrees": 33.0,
-		"zoom": 0.35,
+		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) look down more steeply, so the view stays inside the room; zoom: the push-in at most, for a duel (1 the map's; smaller is nearer), crowd_zoom the farthest it stays back to frame a crowd (the controller passes the band of the screen the fighters stand in).",
+		"pitch_degrees": 33.0,
+		"small_pitch_degrees": 37.0,
+		"zoom": 0.12,
 		"crowd_zoom": 0.85,
 		"final_push": 0.05
 	}

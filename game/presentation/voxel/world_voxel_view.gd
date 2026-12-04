@@ -64,8 +64,8 @@ var _stage_target: Vector3 = Vector3.ZERO
 var _stage_blend: float = 0.0
 var _view_height: float = VIEW_HEIGHT
 var _stage_tween: Tween
-## 战斗演出 D (DECISIONS「战斗演出 D」): figures shown somewhere other than their bodies (on a stage
-## raised over the map): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
+## 战斗观感 A (DECISIONS「战斗观感 A」): figures shown somewhere other than their bodies (at their
+## places in a fight's formation): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
 ## and that place by `placed_blend` (0 at its body, 1 there), facing that way while placed; while any
 ## is placed, no name over a head (战斗演出 E: the battle's name plates stand for the placed ones) and
 ## nothing on the floor is named (the map is the backdrop then). The body, its collision and
@@ -630,10 +630,13 @@ func picture_lines() -> float:
 		return 0.0
 	return float(viewport.get_texture().get_size().y)*viewport.scaling_3d_scale
 
+## The nearest the camera pushes in (战斗观感 A: a duel fought where it stands fills the screen).
+const MIN_ZOOM: float = 0.1
+
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
-	_zoom = clampf(factor,0.3,1.0)
+	_zoom = clampf(factor,MIN_ZOOM,1.0)
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:
@@ -691,7 +694,7 @@ func base_size() -> float:
 func stage_settled() -> bool:
 	return _stage_tween == null or not _stage_tween.is_valid() or not _stage_tween.is_running()
 
-## 战斗演出 D: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
+## 战斗观感 A: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
 ## placed_blend takes it from its body.
 func place_actor(id: StringName, at: Vector3, yaw: float) -> void:
 	_placed[id] = [at, yaw]
@@ -824,7 +827,7 @@ func _sync_actors(delta: float) -> void:
 		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
-		# 战斗演出 D: a placed figure is drawn toward its place (it stands there, not walking).
+		# 战斗观感 A: a placed figure is drawn toward its place (it stands there, not walking).
 		var place: Array = _placed.get(id,[]) if placed_blend > 0.0 else []
 		if not place.is_empty():
 			next = next.lerp(place[0],placed_blend)
@@ -1415,7 +1418,7 @@ func _sync_objects() -> void:
 			_object(corpse.corpse_item_instance_id,view.global_position,map.corpses.corpse_name(corpse),true,_corpse_look(corpse),
 				float(_lay_facing.get(corpse.corpse_item_instance_id,NAN)),corpse.decay_stage)
 			seen[corpse.corpse_item_instance_id] = true
-			# 战斗演出 D: one felled on a raised stage lies there until the stage comes down.
+			# One felled in a fight lies at their place there until the fight is over.
 			var place: Array = _placed.get(corpse.victim_character_id,[]) if placed_blend > 0.0 else []
 			if not place.is_empty():
 				var node: Node3D = objects[corpse.corpse_item_instance_id]
@@ -1954,7 +1957,7 @@ func _reveal_entrances() -> void:
 		var entry: Dictionary = entrances[id]
 		var passage: WorldPassageArea2D = entry["passage"]
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
-		# 战斗演出 D: the map is the backdrop while figures stand on a raised stage.
+		# The map is the backdrop while figures stand at their places in a fight.
 		(entry["node"] as Node3D).visible = passage.is_open() and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:

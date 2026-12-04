@@ -58,7 +58,7 @@ func make(parent: Node3D, text: String, height: float, size: int = 36) -> Label3
 	label.modulate = Color("f0e6ce")
 	# The board stands it off the map; no rim.
 	label.outline_size = 0
-	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop. Its board
+	# A name over a fighter's head shows over the fight's veil (VoxelBackdrop). Its board
 	# draws at the same priority, a hair behind it: the letters come right after their own board,
 	# and one name in front of another covers it, board and all.
 	label.render_priority = VoxelBackdrop.OVER_BACKDROP

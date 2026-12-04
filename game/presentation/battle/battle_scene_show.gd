@@ -19,8 +19,8 @@ extends Node
 ## light with sparks before the chest. The camera moves twice: a little nearer as the fight
 ## begins, nearer again on its last blow (WorldVoxelView.set_zoom()).
 ## Presentation only: it moves each figure's model (the child of the view's actor node,
-## whose own position the view sets from the 2D body every frame — or, 战斗演出 D, from its place
-## on the raised stage, WorldVoxelView.place_actor()), never the 2D body, a
+## whose own position the view sets from the 2D body every frame — or, in a fight, from its place
+## round the fight's middle, WorldVoxelView.place_actor()), never the 2D body, a
 ## rule, a draw or a saved value. Every duration is pacing.json's feel, 0 = that piece is
 ## not shown; all scale with the 战斗速度 (BattlePace) and the 自动 pace the strip uses.
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): a 重 is two beats and looks it — a longer crouch
@@ -45,15 +45,15 @@ extends Node
 ## A swung weapon leaves its light (BattleSwingTrail, along VoxelPerson.strike_edge(), coloured
 ## by the wound; a bare hand leaves none); something thrown flies to the one struck at (on past
 ## a dodge, up off a parry); chips fly off the one hit, the colours of its coat (dark ones among
-## them in a 死斗, `blood_chips`); the base answers — its bricks hop under a 重, a special's blow
-## and a felling blow, its braziers leap and its flags snap at a special's opening and a felling
-## blow (BattleArena.jolt(), flare()); a beast leaps all the way to the one it strikes at.
+## them in a 死斗, `blood_chips`); the ground answers — a ripple goes out from the ring under a
+## 重, a special's blow and a felling blow, the ring is lit at a special's opening and a felling
+## blow (BattleArena.ripple(), flare()); a beast leaps all the way to the one it strikes at.
 
 ## 战斗绝招 (DECISIONS「战斗绝招」): each school has its colour (battle_stage.json `schools`, by
 ## the skill a fighter has enabled for what is in its hand; settle() takes it from the
 ## projection). The 气 a figure gathers before a 重 is its school's; as a special opens
 ## (special_gather(): the controller holds the lines meanwhile) the figure gathers in a light of
-## that colour, the base flares and the camera pushes in a little; a special's blows leave their
+## that colour, the ring on the ground is lit and the camera pushes in a little; a special's blows leave their
 ## light in that colour, and each that lands leaves the school's figure round the one struck
 ## (BattleSchoolMotifs).
 
@@ -814,7 +814,7 @@ func _model(id: StringName) -> Node3D:
 
 
 ## Where `id` stands now: its rest (nearer its target when close) plus what it was knocked
-## back by this round (战斗演出 D: the stage's place is the actor node's, not the model's).
+## back by this round (战斗观感 A: its place in the formation is the actor node's, not the model's).
 func _stand(id: StringName) -> Vector3:
 	return _rest.get(id, Vector3.ZERO) + _knock.get(id, Vector3.ZERO)
 
@@ -1081,7 +1081,7 @@ func _colour_of(id: StringName, fallback: Color) -> Color:
 
 
 ## A special that strikes opens: for `seconds` (the controller holds the lines that long)
-## `actor_id` gathers its 气 in a light of its school's colour, the base flares and the camera
+## `actor_id` gathers its 气 in a light of its school's colour, the ring is lit and the camera
 ## pushes in a little, to come back as the moment ends.
 func special_gather(actor_id: StringName, seconds: float) -> void:
 	var model: Node3D = _model(actor_id)
@@ -1179,7 +1179,7 @@ static func art_look(key: StringName) -> Dictionary:
 ## The exert or spell `line` tells shows in the scene (DECISIONS「战斗运功」): its figure of
 ## glowing blocks (BattleArts) in its colour about the one who does it — or about the one it is
 ## for (`on_target`: 疗伤他人), or flown at the one it is aimed at — a light of that colour, the
-## doer's stance (`pose`), the base's answer (`stage`: jolt / flare), and the flinch of one it
+## doer's stance (`pose`), the ground's answer (`stage`: jolt — a ripple from the ring / flare — the ring lit), and the flinch of one it
 ## reached and took. An art may need someone there to be aimed at (`needs`: aim) or to have taken
 ## (`needs`: took), and name another to show when it has not (`otherwise`: a 召天将 that brought
 ## nobody is the words alone). False when there is nothing to show (no such art, its need not
@@ -1256,7 +1256,7 @@ func _art_struck(id: StringName) -> void:
 	limb.tween_property(person, "react_amount", 0.0, maxf(0.01, _seconds(_feel().scene_return_seconds))).set_ease(Tween.EASE_OUT)
 
 
-# --- 战斗特效: the light of a swing, what is thrown, the chips, the base -------------------------
+# --- 战斗特效: the light of a swing, what is thrown, the chips, the ground -------------------------
 
 
 static func _impact(key: String) -> Dictionary:
@@ -1429,23 +1429,22 @@ func _fly_chips(t: float, burst: Variant, flights: Array, gravity: float, floor_
 		chip.rotation = (flight[2] as Vector3) * t
 
 
-## The fight's base, when one is laid (`stage`: the controller hands over the opening's).
+## The fight's ground, when its ring is drawn (`stage`: the controller hands over the opening's).
 func _stage() -> BattleArena:
 	return stage if stage != null and is_instance_valid(stage) and stage.is_inside_tree() else null
 
 
-## The base's bricks hop round `id` as a blow with weight lands on it (a 重: higher).
+## A ripple goes out from the ring as a blow with weight lands on `id` (a 重: slower, so wider).
 func _jolt_stage(id: StringName, heavy: bool) -> void:
 	var base: BattleArena = _stage()
-	var model: Node3D = _model(id)
 	var seconds: float = _seconds(_feel().scene_dust_seconds)
-	if base == null or model == null or seconds <= 0.0:
+	if base == null or _model(id) == null or seconds <= 0.0:
 		return
 	var data: Dictionary = _impact("stage")
-	base.jolt(base.to_local(model.global_position), float(data.get("jolt_radius", 1.5)), float(data.get("jolt_height", 0.12)) * (float(data.get("heavy_jolt", 1.7)) if heavy else 1.0), seconds)
+	base.ripple(seconds * float(data.get("ripple", 1.0)) * (float(data.get("heavy_ripple", 1.4)) if heavy else 1.0))
 
 
-## The base's braziers leap and its flags snap (a special's opening, a felling blow).
+## The ring lit in its look's glow (a special's opening, a felling blow).
 func _flare_stage() -> void:
 	var base: BattleArena = _stage()
 	var seconds: float = _seconds(_feel().scene_windup_seconds) * 2.0

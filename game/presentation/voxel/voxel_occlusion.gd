@@ -19,7 +19,7 @@ const HOLES: float = 0.9
 var materials: Dictionary[String, ShaderMaterial] = {}
 var subjects := PackedVector4Array()
 var roots: Array[Node3D] = []
-## 战斗演出 (owner, 2026-11-12: the gorge's walls hid a stage raised in it): a show's space — a
+## 战斗演出 (owner, 2026-11-12: the gorge's walls hid the fight in it): a show's space — a
 ## fight's stage over the map, from its foot to over the fighters' heads — that every occluder
 ## standing in it or between it and the eye gives way to outright, with a rim of dots
 ## (occlusion_mask: show_reveal). Empty: none.

@@ -1,23 +1,20 @@
 class_name BattleStageOpening
 extends Node
 
-## 战斗演出 B (DECISIONS「战斗演出 B」): a fight's opening, owner 2026-11-08 — the camera draws in,
-## flattens and puts the fighters in the middle, a stepped base of bricks is laid (BattleArena)
-## with its sounds, then the battle panel slides in: the title drops, the cards come down (the
-## player's side first), the panel rises. Any key or click while it runs puts everything in place
-## at once. The first opening_full_fights fights of a run of the game open in full, the rest short
-## (one drop a step, a quicker camera); 自动 always short; the setting 战斗开场动画 can make every
-## one short, or lay the stage at once. A 切磋 that turns 死斗 restains the base (not skippable:
-## the fight now kills). At the fight's end the base is taken down and the camera given back.
-## 战斗演出 D (DECISIONS「战斗演出 D」), owner 2026-11-08 after playing B: the fighters are taken out
-## of the map — while the camera draws in, they and the base being laid rise together off the
-## ground to a stage in the air over the fight (its standard size for them, turned to face the
-## camera), drawing into their places as they go (the player on the left, their side behind them,
-## the other side on the right, a crowd in two or three ranks); the map sinks under a soft, darker,
-## faded backdrop tinted by the mode (VoxelBackdrop). At the end they come down to where their
-## bodies stand, the base is taken down and the backdrop clears.
+## 战斗观感 A (DECISIONS「战斗观感 A」): a fight's opening, fought where it stands. The camera draws
+## in on the fighters and looks down a little less steeply; they step to their places on free
+## ground near the fight's middle (BattleArena.settle(): the player on the left, their side behind
+## them, the other side on the right, a crowd in two or three ranks); one brush stroke is drawn
+## on the ground round them (BattleArena) and the map dims away from it; then the battle panel
+## slides in: the title drops, the cards come down (the player's side first), the panel rises.
+## Any key or click while it runs puts everything in place at once. The first opening_full_fights
+## fights of a run of the game open in full, the rest short (half the times); 自动 always short;
+## the setting 战斗开场动画 can make every one short, or put everything in place at once. A 切磋
+## that turns 死斗 restains the ring and the veil (not skippable: the fight now kills). At the
+## fight's end the ring fades, the fighters step back to where their bodies stand and the camera
+## is given back.
 ## Presentation only: it holds no rule and moves no body (WorldVoxelView.place_actor() draws the
-## figures there); while it runs the panel tells no line (they wait).
+## figures at their places); while it runs the panel tells no line (they wait).
 
 signal finished
 ## 战斗演出 E: the panel begins to slide in, over `seconds` (0: at once).
@@ -27,11 +24,16 @@ enum Kind { FULL, SHORT, OFF }
 
 ## 战斗演出 C: the band keeps this much over the fighters' heads for the move's name.
 const TITLE_HEADROOM: float = 1.0
-## 战斗演出 D: the show's space reaches this far (units) past the base's foot all round.
-const BACKDROP_MARGIN: float = 0.6
-## What stands between the eye and the stage gives way over the base's foot and this high over
-## its top (the fighters, a lunge's leap; owner, 2026-11-12: a gorge's walls hid the stage).
-const CLEAR_OVER: float = 2.4
+## What stands between the eye and the fighters gives way: over their places' box CLEAR_ROUND
+## wider (a lunge's reach), from CLEAR_FROM over the ground (the grass and what lies low stay) to
+## CLEAR_OVER (their heads, a leap; owner, 2026-11-12: a gorge's walls hid the fight).
+const CLEAR_ROUND: float = 0.45
+const CLEAR_FROM: float = 0.3
+const CLEAR_OVER: float = 2.2
+## The ring begins to be drawn this far into the fighters' step to their places.
+const RING_AFTER: float = 0.4
+## The fighters' feet over the ground (as WorldVoxelView stands every figure).
+const GROUND: float = 0.02
 
 ## Fights opened this run of the game (not saved): the first few open in full.
 static var fights_opened: int = 0
@@ -41,33 +43,32 @@ var view: WorldVoxelView
 ## 战斗绝招: the fight's mode now (its backdrop's look), and the dark a special's opening holds.
 var _mode: int = CombatEncounterMode.Value.LETHAL
 var _dim_tween: Tween
-## 战斗演出 D: the map's backdrop under the raised stage.
+## The arena's pass over the screen (the veil and the ring).
 var backdrop: VoxelBackdrop
 var kind: int = Kind.FULL
 var _running: bool = false
 var _slide: Array = []
 var _slide_tween: Tween
 var _laid: bool = false
-var _risen: bool = false
+var _stepped: bool = false
 var _slid: bool = false
 var _scale: float = 1.0
 var _target := Vector3.ZERO
 var _height: float = WorldVoxelView.VIEW_HEIGHT
 var _zoom: float = 1.0
-## 战斗演出 D: the stage's foot on the ground (the fight's middle), its turn (the camera's yaw),
-## how high it rises, how far it has (0 .. 1), and each fighter's place on it (the stage's own px)
-## and in the world; the player's side (the player first) and the other.
+## The fight's middle on the ground, its turn (the camera's yaw), how far the fighters have
+## stepped to their places (0 .. 1), and each one's place (the fight's own px) and in the world;
+## the player's side (the player first) and the other.
 var _anchor := Vector3.ZERO
 var _yaw: float = 0.0
-var _float: float = 2.6
-var _rise: float = 0.0
-var _rise_tween: Tween
+var _step: float = 0.0
+var _step_tween: Tween
 var _local: Dictionary[StringName, Vector2] = {}
 var _spots: Dictionary[StringName, Vector3] = {}
 var _mine: Array[StringName] = []
 var _theirs: Array[StringName] = []
 var _player_id: StringName = &""
-## The coming down after the fight (its tween; the view and backdrop it lets go of when done).
+## The stepping back after the fight (its tween; the view it lets go of when done).
 var _land_tween: Tween
 var _landing: Array = []
 
@@ -77,15 +78,15 @@ func running() -> bool:
 	return _running
 
 
-## The map's voxel world released while the base was being laid (it went with the world): the
+## The map's voxel world released while the ring was being drawn (it went with the world): the
 ## opening goes on without it, so the panel is not left waiting.
 func _process(_delta: float) -> void:
 	if _running and arena != null and not is_instance_valid(arena):
 		arena = null
 		if not _laid:
 			_on_laid()
-		if not _risen:
-			_on_risen()
+		if not _stepped:
+			_on_stepped()
 
 
 ## The kind of opening the next fight takes: OFF / SHORT by the setting, SHORT under 自动 or
@@ -99,10 +100,10 @@ static func next_kind(auto: bool) -> int:
 
 
 ## Whether the next opening takes no time (关, or a feel with its times off — the suites'):
-## it is laid at once, the panel's lines never wait on it.
+## everything is in place at once, the panel's lines never wait on it.
 static func next_instant(auto: bool) -> bool:
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
-	return next_kind(auto) == Kind.OFF or (feel.opening_camera_seconds <= 0.0 and feel.arena_build_max_seconds <= 0.0 and feel.opening_slide_seconds <= 0.0 and feel.opening_rise_seconds <= 0.0)
+	return next_kind(auto) == Kind.OFF or (feel.opening_camera_seconds <= 0.0 and feel.arena_draw_seconds <= 0.0 and feel.opening_slide_seconds <= 0.0 and feel.opening_step_seconds <= 0.0)
 
 
 ## Whether this opening took no time.
@@ -122,7 +123,7 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 	view = p_view
 	_slide = slide
 	_laid = false
-	_risen = false
+	_stepped = false
 	_slid = false
 	_player_id = player_id
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
@@ -133,14 +134,9 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 	_hide_slide()
 	if view == null or view.world == null or view.camera == null or map == null or not fighters.has(player_id):
 		_on_laid()
-		_on_risen()
+		_on_stepped()
 		return
 	_sides(fighters, foes)
-	var arena_data: Dictionary = BattleArena.data().get("arena", {})
-	_float = float(arena_data.get("float_height", 3.4))
-	# A room's walls stay under the stage (a hall's stand taller).
-	if view.geometry != null and bool(view.layout.get("indoor", false)):
-		_float = maxf(_float, view.geometry.wall_height + 0.2)
 	_yaw = -WorldVoxelView.VIEW_SIDE_ANGLE if view.left_view else WorldVoxelView.VIEW_SIDE_ANGLE
 	var player: Vector2 = fighters[player_id]
 	var middle: Vector2 = player
@@ -149,6 +145,8 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 		for id: StringName in _theirs:
 			sum += fighters[id]
 		middle = player.lerp(sum / float(_theirs.size()), 0.5)
+	_local = BattleArena.formation(_mine, _theirs, BattleArena.data().get("formation", {}))
+	middle = BattleArena.settle(map, middle, _yaw, _points(), _standing_by(map, fighters))
 	_anchor = VoxelMapGeometry.point(middle, 0.0)
 	arena = BattleArena.new()
 	arena.name = "BattleArena"
@@ -156,25 +154,34 @@ func open(p_view: WorldVoxelView, map: WorldMapController, fighters: Dictionary[
 	arena.rotation.y = _yaw
 	view.world.add_child(arena)
 	arena.laid.connect(_on_laid)
-	backdrop = VoxelBackdrop.new()
-	backdrop.water = view.geometry.water if view.geometry != null else null
-	view.world.add_child(backdrop)
 	_mode = mode
-	backdrop.set_look(_look_of(mode).get("backdrop", {}))
-	_local = BattleArena.formation(_mine, _theirs, BattleArena.data().get("formation", {}))
-	arena.lay(_points(), _local[player_id], mode, _scale, kind == Kind.SHORT, hash(Vector2i((middle / BattleArena.CELL).floor())))
+	var step: float = feel.opening_step_seconds * _scale
+	var ground: String = view.geometry.ground_kind(middle) if view.geometry != null else ""
+	arena.lay(_points(), mode, feel.arena_draw_seconds * _scale, step * RING_AFTER, hash(Vector2i((middle / BattleArena.CELL).floor())), ground)
+	backdrop = arena.backdrop
 	_place()
-	_frame(band, BattleArena.small_room(map, player))
+	_frame(band, BattleArena.small_room(map, middle))
 	view.stage(_target, _height, _zoom, feel.opening_camera_seconds * _scale)
-	var rise: float = feel.opening_rise_seconds * _scale
-	if rise <= 0.0:
-		_set_rise(1.0)
-		_on_risen()
+	if step <= 0.0:
+		_set_step(1.0)
+		_on_stepped()
 	else:
-		_set_rise(0.0)
-		_rise_tween = create_tween()
-		_rise_tween.tween_method(_set_rise, 0.0, 1.0, rise)
-		_rise_tween.tween_callback(_on_risen)
+		_set_step(0.0)
+		_step_tween = create_tween()
+		_step_tween.tween_method(_set_step, 0.0, 1.0, step)
+		_step_tween.tween_callback(_on_stepped)
+
+
+## Where those of `map` not in the fight stand (2D): no fighter is set down on one of them.
+static func _standing_by(map: WorldMapController, fighters: Dictionary[StringName, Vector2]) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if fighters.has(npc.character_id):
+			continue
+		var body: Node2D = map.runtime_body_for_character(npc.character_id)
+		if body != null and body.visible:
+			points.append(body.global_position)
+	return points
 
 
 ## The two sides from `fighters` (their order kept): the player and those not in `foes`, then
@@ -194,17 +201,16 @@ static func _look_of(mode: int) -> Dictionary:
 	return BattleArena.data().get("looks", {}).get(BattleArena.look_for(mode), {})
 
 
-## Every fighter's place in the world (the stage's place, raised to its top), shown there.
+## Every fighter's place in the world (on the ground round the fight's middle), shown there.
 func _place() -> void:
 	_spots.clear()
 	if view == null or not is_instance_valid(view) or arena == null or not is_instance_valid(arena):
 		return
 	var turn := Basis(Vector3.UP, _yaw)
-	var top: float = _float + arena.top_height()
 	var right: Vector3 = turn * Vector3.RIGHT
 	for id: StringName in _local:
 		var at: Vector2 = _local[id] / VoxelMapGeometry.UNIT
-		_spots[id] = _anchor + turn * Vector3(at.x, top, at.y)
+		_spots[id] = _anchor + turn * Vector3(at.x, GROUND, at.y)
 		var facing: Vector3 = right if _mine.has(id) else -right
 		view.place_actor(id, _spots[id], atan2(facing.x, facing.z))
 
@@ -216,36 +222,32 @@ func _points() -> Array[Vector2]:
 	return points
 
 
-## How far the stage has risen (0 on the ground, 1 in the air): the stage, the backdrop under it
-## and the figures (eased together).
-func _set_rise(progress: float) -> void:
-	_rise = clampf(progress, 0.0, 1.0)
-	var eased: float = smoothstep(0.0, 1.0, _rise)
-	if arena != null and is_instance_valid(arena):
-		arena.position.y = _anchor.y + _float * eased
+## How far the fighters have stepped to their places (0 where their bodies stand, 1 there): the
+## figures and the veil with them (eased together).
+func _set_step(progress: float) -> void:
+	_step = clampf(progress, 0.0, 1.0)
+	var eased: float = smoothstep(0.0, 1.0, _step)
 	if backdrop != null and is_instance_valid(backdrop):
 		backdrop.amount = eased
-		if arena != null and is_instance_valid(arena):
-			backdrop.hold(arena.global_transform, arena.footprint(BACKDROP_MARGIN))
 	_hold_clear()
 	if view != null and is_instance_valid(view):
 		view.placed_blend = eased
 
 
-## The map's occluders give way round the stage where it stands now (VoxelOcclusion.hold_show).
+## The map's occluders give way before the fighters (VoxelOcclusion.hold_show).
 func _hold_clear() -> void:
 	if view == null or not is_instance_valid(view) or arena == null or not is_instance_valid(arena) or not arena.is_inside_tree():
 		return
-	view.occlusion.hold_show(arena.global_transform, arena.footprint(0.1), -0.1, arena.top_height() + CLEAR_OVER)
+	view.occlusion.hold_show(arena.global_transform, arena.standing_box(CLEAR_ROUND), CLEAR_FROM, CLEAR_OVER)
 
 
 ## Someone joined the fight (summoned, or one more of a gang): a place for them at the back of
-## their side, the stage laid wider when they would stand off it. `fighters` / `foes` as open().
+## their side, the ring drawn wider round them. `fighters` / `foes` as open().
 func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) -> void:
 	if arena == null or not is_instance_valid(arena) or _local.is_empty():
 		return
 	# One gone from the fight while still standing on the map (fled, let go) comes down; the
-	# fallen stay (their corpse lies on the stage).
+	# fallen stay (their corpse lies in the ring).
 	for id: StringName in _local.keys():
 		if not fighters.has(id) and id != _player_id and view != null and is_instance_valid(view) and view.actors.has(id):
 			_local.erase(id)
@@ -265,18 +267,15 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 	if not added:
 		return
 	_local = BattleArena.formation(_mine, _theirs, BattleArena.data().get("formation", {}))
-	arena.grow_to(_points(), _local[_player_id])
+	arena.grow_to(_points())
 	_place()
-	# A stage out of the tree (its map put away while the fight's panel still refreshes) has no
-	# place in the world to hold the backdrop to.
-	if backdrop != null and is_instance_valid(backdrop) and arena.is_inside_tree():
-		backdrop.hold(arena.global_transform, arena.footprint(BACKDROP_MARGIN))
 	_hold_clear()
 
 
 ## Where the camera looks, how high over it and how near: on the player and the middle of the
-## others on the stage, as near as everyone still stands inside the band (the stage's zoom for a
-## duel, back to its crowd_zoom for a crowd), the band's middle where the fighters' middle shows.
+## others, as near as everyone still stands inside the band and the ring inside the screen's
+## width (the camera's zoom at the nearest, back to its crowd_zoom for a crowd), the band's middle
+## where the fighters' middle shows.
 func _frame(band: Rect2, small: bool) -> void:
 	var camera_data: Dictionary = BattleArena.data().get("camera", {})
 	var degrees: float = float(camera_data.get("small_pitch_degrees" if small else "pitch_degrees", 26.0))
@@ -286,12 +285,13 @@ func _frame(band: Rect2, small: bool) -> void:
 	for id: StringName in _spots:
 		if id != _player_id:
 			others.append(_spots[id])
-	# The stage's foot, its near edge above the panel (it reads standing in the air).
+	# The ring's left and right ends (the whole stroke shows across the screen).
 	var edges: Array[Vector3] = []
-	var foot: Rect2 = arena.footprint(0.0) if arena != null and is_instance_valid(arena) else Rect2()
-	var turn := Basis(Vector3.UP, _yaw)
-	for corner: Vector2 in [foot.position, Vector2(foot.end.x, foot.position.y), Vector2(foot.position.x, foot.end.y), foot.end]:
-		edges.append(_anchor + turn * Vector3(corner.x, _float, corner.y))
+	if arena != null and is_instance_valid(arena):
+		var turn := Basis(Vector3.UP, _yaw)
+		var foot: Rect2 = arena.footprint(0.0)
+		for x: float in [foot.position.x, foot.end.x]:
+			edges.append(_anchor + turn * Vector3(x, 0.0, foot.get_center().y))
 	var fit: Array = _fit(_spots[_player_id], others, band, camera_data, edges)
 	_target = fit[0]
 	_zoom = clampf(fit[1], float(camera_data.get("zoom", 0.4)), float(camera_data.get("crowd_zoom", 0.85)))
@@ -300,8 +300,8 @@ func _frame(band: Rect2, small: bool) -> void:
 
 
 ## [target, zoom needed, the camera's up, low, high] for the player and `others` (their feet in
-## the world), `edges` (the stage's foot) shown too: the target halfway between the player and the
-## others' middle.
+## the world), `edges` (the ring's ends) inside the screen's width: the target halfway between the
+## player and the others' middle.
 func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data: Dictionary, edges: Array[Vector3] = []) -> Array:
 	var lift := Vector3.UP * 0.9
 	var player: Vector3 = player_foot + lift
@@ -321,6 +321,7 @@ func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data
 	if visible.size.y > 0.0:
 		aspect = visible.size.x / visible.size.y
 	var wide: float = 0.0
+	var across_all: float = 0.0
 	var low: float = INF
 	var high: float = -INF
 	var points: Array[Vector3] = [player_foot]
@@ -333,12 +334,11 @@ func _fit(player_foot: Vector3, others: Array[Vector3], band: Rect2, camera_data
 		high = maxf(high, at.dot(up) + 0.9 + TITLE_HEADROOM)
 	for edge: Vector3 in edges:
 		var at: Vector3 = edge - target
-		wide = maxf(wide, absf(at.dot(right)))
-		low = minf(low, at.dot(up) - 0.15)
+		across_all = maxf(across_all, absf(at.dot(right)))
 	var top: float = clampf(band.position.y, 0.05, 0.9)
 	var bottom: float = clampf(band.end.y, top + 0.1, 0.98)
 	var across: float = clampf(band.size.x, 0.3, 1.0)
-	var size_needed: float = maxf(wide * 2.0 / (aspect * across * 0.9), (high - low) / ((bottom - top) * 0.85))
+	var size_needed: float = maxf(maxf(wide * 2.0 / (aspect * across * 0.9), across_all * 2.0 / (aspect * 0.97)), (high - low) / ((bottom - top) * 0.85))
 	return [target, size_needed / view.base_size(), up, low, high, right]
 
 
@@ -367,7 +367,7 @@ func frame() -> Array:
 	return [_target, _height, _zoom]
 
 
-## Each fighter's place in the world on the raised stage (tests, kits).
+## Each fighter's place in the world (tests, kits).
 func spots() -> Dictionary[StringName, Vector3]:
 	return _spots
 
@@ -394,13 +394,13 @@ func back_rank(id: StringName) -> bool:
 	return false
 
 
-## How far the stage has risen now (0 .. 1).
-func risen() -> float:
-	return _rise
+## How far the fighters have stepped to their places now (0 .. 1).
+func stepped() -> float:
+	return _step
 
 
-## The share of the panel's own shade to keep now: the backdrop darkens the map in its place
-## (battle_stage.json backdrop.shade), as far as it has come in.
+## The share of the panel's own shade to keep now: the veil dims the map in its place, not the
+## fighters (battle_stage.json backdrop.shade), as far as it has come in.
 func shade_share() -> float:
 	if backdrop == null or not is_instance_valid(backdrop):
 		return 1.0
@@ -413,14 +413,14 @@ func _on_laid() -> void:
 	_try_slide()
 
 
-func _on_risen() -> void:
-	_risen = true
+func _on_stepped() -> void:
+	_stepped = true
 	_try_slide()
 
 
-## The panel slides in once the base is laid and up.
+## The panel slides in once the ring is drawn and the fighters stand in their places.
 func _try_slide() -> void:
-	if not _laid or not _risen or _slid:
+	if not _laid or not _stepped or _slid:
 		return
 	_slid = true
 	_slide_in(GameContent.catalog().pacing().feel.opening_slide_seconds * _scale)
@@ -486,10 +486,10 @@ func skip() -> void:
 	_slid = true
 	if _slide_tween != null and _slide_tween.is_valid():
 		_slide_tween.kill()
-	if _rise_tween != null and _rise_tween.is_valid():
-		_rise_tween.kill()
-	_set_rise(1.0)
-	_risen = true
+	if _step_tween != null and _step_tween.is_valid():
+		_step_tween.kill()
+	_set_step(1.0)
+	_stepped = true
 	if arena != null and is_instance_valid(arena) and arena.laying():
 		arena.skip()
 	if view != null and is_instance_valid(view) and view.staged:
@@ -511,24 +511,20 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## The fight turned from 切磋 to 死斗: the base and the backdrop restained (`seconds`; not skipped).
+## The fight turned from 切磋 to 死斗: the ring and the veil restained (`seconds`; not skipped).
 func restyle(mode: int) -> void:
 	_mode = mode
 	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.arena_restyle_seconds)
 	if arena != null and is_instance_valid(arena):
 		arena.restyle(mode, seconds)
-	if backdrop != null and is_instance_valid(backdrop):
-		backdrop.set_look(_look_of(mode).get("backdrop", {}), seconds)
 
 
-## 战斗绝招 (DECISIONS「战斗绝招」): the map under the stage darker by `deepen` for `seconds` (a
+## 战斗绝招 (DECISIONS「战斗绝招」): the map round the fight darker by `deepen` for `seconds` (a
 ## special opens), then as the fight's look has it again.
 func dim(deepen: float, seconds: float) -> void:
-	if backdrop == null or not is_instance_valid(backdrop) or seconds <= 0.0 or deepen <= 0.0:
+	if arena == null or not is_instance_valid(arena) or seconds <= 0.0 or deepen <= 0.0:
 		return
-	var dark: Dictionary = (_look_of(_mode).get("backdrop", {}) as Dictionary).duplicate()
-	dark["darken"] = minf(0.92, float(dark.get("darken", 0.3)) + deepen)
-	backdrop.set_look(dark, seconds * 0.25)
+	arena.shade(deepen, seconds * 0.25)
 	if _dim_tween != null and _dim_tween.is_valid():
 		_dim_tween.kill()
 	_dim_tween = create_tween()
@@ -536,67 +532,60 @@ func dim(deepen: float, seconds: float) -> void:
 	_dim_tween.tween_callback(_undim)
 
 
-## Whether the backdrop holds a special's dark now (tests).
+## Whether the veil holds a special's dark now (tests).
 func dimmed() -> bool:
 	return _dim_tween != null and _dim_tween.is_valid() and _dim_tween.is_running()
 
 
 func _undim() -> void:
-	if backdrop != null and is_instance_valid(backdrop):
-		backdrop.set_look(_look_of(_mode).get("backdrop", {}), 0.35)
+	if arena != null and is_instance_valid(arena):
+		arena.shade(0.0, 0.35)
 
 
-## The fight is over: the fighters come down to their bodies, the base is taken down, the
-## backdrop clears and the camera is given back over `seconds` (0: at once).
+## The fight is over: the ring and the veil fade, the fighters step back to where their bodies
+## stand and the camera is given back over `seconds` (0: at once).
 func close(seconds: float = -1.0) -> void:
 	if _dim_tween != null and _dim_tween.is_valid():
 		_dim_tween.kill()
 	_finish_landing()
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
-	var take_down: float = feel.arena_take_down_seconds if seconds < 0.0 else seconds
-	var back: float = maxf(feel.battle_zoom_seconds, take_down) if seconds < 0.0 else seconds
+	var back: float = maxf(feel.battle_zoom_seconds, feel.arena_take_down_seconds) if seconds < 0.0 else seconds
 	if _slide_tween != null and _slide_tween.is_valid():
 		_slide_tween.kill()
-	if _rise_tween != null and _rise_tween.is_valid():
-		_rise_tween.kill()
+	if _step_tween != null and _step_tween.is_valid():
+		_step_tween.kill()
 	if _running:
 		_settle_slide()
 	_running = false
 	if arena != null and is_instance_valid(arena):
-		arena.take_down(take_down)
+		arena.take_down(feel.arena_take_down_seconds if seconds < 0.0 else seconds)
 	arena = null
+	backdrop = null
 	var shown: WorldVoxelView = view if view != null and is_instance_valid(view) else null
-	var veil: VoxelBackdrop = backdrop if backdrop != null and is_instance_valid(backdrop) else null
 	if shown != null and shown.staged:
 		shown.unstage(back)
-	_landing = [shown, veil]
-	if back > 0.0 and (veil != null or (shown != null and shown.placing())):
-		var from: float = shown.placed_blend if shown != null else (veil.amount if veil != null else 0.0)
+	_landing = [shown]
+	if back > 0.0 and shown != null and shown.placing():
 		_land_tween = create_tween()
-		_land_tween.tween_method(_set_land, from, 0.0, back).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+		_land_tween.tween_method(_set_land, shown.placed_blend, 0.0, back).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 		_land_tween.tween_callback(_finish_landing)
 	else:
 		_finish_landing()
 	view = null
-	backdrop = null
 	_local.clear()
 	_spots.clear()
 	_mine.clear()
 	_theirs.clear()
-	_rise = 0.0
+	_step = 0.0
 
 
 func _set_land(blend: float) -> void:
 	var shown: Variant = _landing[0] if _landing.size() > 0 else null
-	var veil: Variant = _landing[1] if _landing.size() > 1 else null
 	if shown != null and is_instance_valid(shown):
 		(shown as WorldVoxelView).placed_blend = blend
-	if veil != null and is_instance_valid(veil):
-		(veil as VoxelBackdrop).amount = blend
 
 
-## The coming down done (or cut short by the next opening): every figure on its body again, the
-## backdrop gone.
+## The stepping back done (or cut short by the next opening): every figure on its body again.
 func _finish_landing() -> void:
 	if _land_tween != null and _land_tween.is_valid():
 		_land_tween.kill()
@@ -604,15 +593,12 @@ func _finish_landing() -> void:
 	if _landing.is_empty():
 		return
 	var shown: Variant = _landing[0]
-	var veil: Variant = _landing[1]
 	_landing = []
 	if shown != null and is_instance_valid(shown):
 		(shown as WorldVoxelView).release_placed()
 		(shown as WorldVoxelView).occlusion.clear_show()
-	if veil != null and is_instance_valid(veil):
-		(veil as Node).queue_free()
 
 
-## Whether figures are still coming down after a fight (tests).
+## Whether figures are still stepping back after a fight (tests).
 func landing() -> bool:
 	return not _landing.is_empty()

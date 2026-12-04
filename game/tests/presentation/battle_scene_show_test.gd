@@ -531,35 +531,30 @@ func _blow_effects(tree: SceneTree) -> void:
 	dart = _effect_named("Thrown")
 	check(dart != null and dart.global_position.y > 1.3, "parried: it flies up off the guard (%.2f)" % (dart.global_position.y if dart != null else -1.0))
 	await tree.create_timer(3.0).timeout
-	# The base answers through the show: a 重 that lands makes its bricks hop under the one hit, a
-	# special's opening and a felling blow make it flare.
+	# The ground answers through the show: a 重 that lands sends a ripple out from the ring, a
+	# special's opening and a felling blow light it.
 	var arena := BattleArena.new()
 	_root.add_child(arena)
 	var spots: Array[Vector2] = [Vector2(0, 0), Vector2(0, 48)]
-	arena.lay(spots, spots[0], CombatEncounterMode.Value.LETHAL)
-	arena.skip()
-	arena._process(0.0)
+	arena.lay(spots, CombatEncounterMode.Value.LETHAL, 0.0)
 	_show.stage = arena
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), true)
 	await tree.create_timer(1.0).timeout
-	check(arena.jolting() and arena.lifted_bricks() > 0 and arena.lifted_bricks() < arena.brick_count() and arena.lift_at(Vector3(0, 0, 1.5)) > 0.0, "a 重 that lands: the bricks under the one hit are in the air, the far ones lie still (%d of %d)" % [arena.lifted_bricks(), arena.brick_count()])
-	check(arena.flaring(), "a felling blow: the braziers flare")
+	check(arena.rippling() and arena.backdrop.ring_wave > 0.0 and arena.backdrop.ring_wave < 1.0, "a 重 that lands: a ripple is going out from the ring (%.2f)" % arena.backdrop.ring_wave)
+	check(arena.flaring() and arena.backdrop.ring_glow > 0.0, "a felling blow: the ring is lit")
 	await tree.create_timer(4.0).timeout
-	check(not arena.jolting() and not arena.flaring(), "and the base is at rest again")
+	check(not arena.rippling() and not arena.flaring() and is_zero_approx(arena.backdrop.ring_wave) and is_zero_approx(arena.backdrop.ring_glow), "and the ground is at rest again")
 	_show.play_line(BattleNarrationLine.new("x").with_special(ME, "「封」"))
-	check(arena.flaring(), "a special's opening: they flare")
-	# One who joins while it flares: the base built again starts at rest.
-	arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
+	check(arena.flaring(), "a special's opening: it is lit")
+	# One who joins while it is lit: the ring widens round them and comes to rest all the same.
+	arena.ripple(0.2)
+	var before: float = arena.radius()
 	var wide: Array[Vector2] = [Vector2(0, 0), Vector2(0, 48), Vector2(0, 400)]
-	arena.grow_to(wide, wide[0])
-	arena._process(0.016)
-	var flames_wild: bool = false
-	for flame: MeshInstance3D in arena._flames:
-		flames_wild = flames_wild or flame.scale.y > 3.0
-	check(not arena.flaring() and not arena.jolting() and not flames_wild, "built again mid-flare: at rest, no flame out of size")
+	arena.grow_to(wide)
 	await tree.create_timer(3.0).timeout
+	check(arena.radius() > before and is_equal_approx(float(arena.backdrop.parameter("ring_radius")), arena.radius()) and not arena.flaring() and not arena.rippling() and is_zero_approx(arena.backdrop.ring_glow), "one who joins mid-flare: the ring wider (%.2f), at rest" % arena.radius())
 	_show.stage = null
 	arena.queue_free()
 	# A beast leaps all the way to the one it strikes at.
@@ -585,39 +580,36 @@ func _blow_effects(tree: SceneTree) -> void:
 	TestFeel.restore()
 
 
-## 战斗特效: the base answers — its bricks hop under a blow with weight, its braziers and flags
-## flare; not while it is being laid or taken down.
+## 战斗特效: the ground answers — a ripple goes out from the ring under a blow with weight, the
+## ring is lit; no ripple while it is being drawn, neither as it fades.
 func _stage_answers(tree: SceneTree) -> void:
 	TestFeel.use()
 	for mode: int in [CombatEncounterMode.Value.LETHAL, CombatEncounterMode.Value.SPAR]:
 		var arena := BattleArena.new()
 		_root.add_child(arena)
 		var spots: Array[Vector2] = [Vector2(-24, 0), Vector2(24, 0)]
-		arena.lay(spots, spots[0], mode)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		check(arena.laying() and not arena.jolting(), "while it is laid: no hop")
+		arena.lay(spots, mode, 1.0)
+		arena.ripple(0.2)
+		check(arena.laying() and not arena.rippling(), "while it is drawn: no ripple")
 		arena.skip()
-		arena._process(0.0)
 		await tree.process_frame
-		check(not arena.laying() and not arena.jolting() and not arena.flaring(), "mode %d: laid, at rest" % mode)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		arena._process(0.1)
-		check(arena.jolting() and arena.lift_at(Vector3.ZERO) > 0.09 and arena.lift_at(Vector3(1.0, 0, 0)) < arena.lift_at(Vector3.ZERO) and is_zero_approx(arena.lift_at(Vector3(3.0, 0, 0))), "a hop: highest at its middle, none past its reach (%.3f, %.3f)" % [arena.lift_at(Vector3.ZERO), arena.lift_at(Vector3(1.0, 0, 0))])
-		arena._process(0.4)
-		check(not arena.jolting() and is_zero_approx(arena.lift_at(Vector3.ZERO)), "then every brick lies where it lay")
-		arena.flare(1.3, 0.4)
-		check(arena.flaring(), "a flare: the braziers or the flags answer")
-		arena._process(0.2)
-		var flags: Array = arena.find_children("Flag", "Node3D", false, false)
-		var braziers: Array = arena.find_children("Brazier", "Node3D", false, false)
-		check(not flags.is_empty() or not braziers.is_empty(), "the base has corners to answer with (%d flags, %d braziers)" % [flags.size(), braziers.size()])
-		if not flags.is_empty():
-			check(flags.any(func(flag: Node3D) -> bool: return not is_zero_approx(flag.rotation.z)), "a flag snaps")
-		arena._process(0.3)
-		check(not arena.flaring() and (flags.is_empty() or flags.all(func(flag: Node3D) -> bool: return is_zero_approx(flag.rotation.z))), "and is over: the flags hang still")
+		check(not arena.laying() and is_equal_approx(arena.backdrop.ring_drawn, 1.0) and not arena.rippling() and not arena.flaring(), "mode %d: drawn, at rest" % mode)
+		arena.ripple(0.2)
+		await tree.create_timer(0.1).timeout
+		check(arena.rippling() and arena.backdrop.ring_wave > 0.0 and arena.backdrop.ring_wave < 1.0, "a ripple: on its way out (%.2f)" % arena.backdrop.ring_wave)
+		await tree.create_timer(0.2).timeout
+		check(not arena.rippling() and is_zero_approx(arena.backdrop.ring_wave), "then the ring lies as it lay")
+		arena.flare(1.3, 0.2)
+		var lit: float = arena.backdrop.ring_glow
+		check(arena.flaring() and lit > 0.5, "a flare: the ring lit at once (%.2f)" % lit)
+		await tree.create_timer(0.1).timeout
+		check(arena.backdrop.ring_glow < lit and (arena.backdrop.parameter("ring_glow_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"][arena.look_key]["ring_glow"]))), "dying away, in its look's colour")
+		await tree.create_timer(0.2).timeout
+		check(not arena.flaring() and is_zero_approx(arena.backdrop.ring_glow), "and is over")
 		arena.take_down(0.3)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		check(not arena.jolting(), "coming down: no hop")
+		arena.ripple(0.2)
+		arena.flare(1.3, 0.2)
+		check(not arena.rippling() and not arena.flaring(), "fading: no ripple, no flare")
 		arena.queue_free()
 		await tree.process_frame
 	TestFeel.restore()
