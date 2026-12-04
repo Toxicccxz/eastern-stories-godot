@@ -133,6 +133,54 @@ func _check_names() -> void:
 	_check(builder.cue_problems("t", _read({"do": {"act": "walk", "to": "snow.square.inn_entry"}}, "line", errors)).is_empty(), "a room's own act has no teller to judge the map by")
 	_check(errors.is_empty(), "the records themselves read: %s" % [errors])
 	_check(SceneStage.fx_names().has("shade_called") and SceneStage.fx_names().size() >= 6, "the 主线场面 are known by name: %s" % [SceneStage.fx_names()])
+	_check_told(builder)
+
+
+## 过场演出 房间动作: what a room's own told branch does not hold (ContentCatalogBuilder.told_problems()) —
+## every step is settled before its first line is read and the world is held while it is told.
+func _check_told(builder: ContentCatalogBuilder) -> void:
+	var staged: StringName = &""
+	for id: StringName in builder._npcs:
+		if _has_scene(builder._npcs[id]):
+			staged = id
+			break
+	var brings: StringName = &""
+	var plain: StringName = &""
+	for id: StringName in builder._spawns:
+		if _has_scene(builder._npcs.get(builder._spawns[id].npc_definition_id)):
+			brings = id
+		elif plain.is_empty():
+			plain = id
+	_check(not staged.is_empty() and not brings.is_empty() and not plain.is_empty(), "the game has someone with a scene of their own, a spawn of one and a spawn of one without")
+	var room: StringName = &"village.seal_chamber"
+	var fine: Array[String] = builder.told_problems(_act(true, [
+		{"line": "一", "do": "reach", "shot": "near"}, {"summon": String(plain), "do": "emerge"}, {"leave": true, "do": "dissolve"},
+	]), "t", false, room)
+	_check(fine.is_empty(), "lines, one brought in and one who thins away: %s" % [fine])
+	for refused: Dictionary in [{"keep_save": true}, {"restage": true}]:
+		var kept: Array[String] = builder.told_problems(_act(true, [refused]), "t", false, room)
+		_check(kept.size() == 1 and kept[0].contains("a room's scene does none of these"), "%s is no step of a room's scene (no save while it holds the world; nobody moved before its first line): %s" % [refused.keys()[0], kept])
+		_check(builder.told_problems(_act(false, [refused]), "t", false, room).is_empty(), "%s untold is as ever" % refused.keys()[0])
+	for bringing: Dictionary in [{"summon": String(brings)}, {"comes": String(staged), "from": "t.zone"}]:
+		var brought: Array[String] = builder.told_problems(_act(true, [bringing]), "t", false, room)
+		_check(brought.size() == 1 and brought[0].contains("has no scene of their own"), "%s: a scene would begin under the room's: %s" % [bringing.keys()[0], brought])
+		_check(builder.told_problems(_act(true, [bringing]), "t", true, &"").is_empty(), "%s in an NPC's own scene is as ever" % bringing.keys()[0])
+	var left: Array[String] = builder.told_problems(_act(true, [{"leave": true}]), "t", false, room)
+	_check(left.size() == 1 and left[0].contains("leaves by an exit or a dissolve"), "who leaves is shown leaving: %s" % [left])
+	var shown: Array[String] = builder.told_problems(_act(false, [{"line": "一", "shot": "near"}]), "t", false, room)
+	_check(shown.size() == 1 and shown[0].contains("only in a branch marked scene"), "a cue in a branch not told shows nothing: %s" % [shown])
+	_check(builder.told_problems(_act(true, [{"line": "一"}]), "t", false, &"") == ["t.scene: only a room's own command or an NPC's call is told as a scene"], "an item's or a greeting's act is no scene")
+
+
+func _has_scene(npc: NpcDefinition) -> bool:
+	return npc != null and npc.hooks() != null and npc.hooks().calls.any(func(own: NpcHooks.Call) -> bool: return own.scene)
+
+
+func _act(scene: bool, steps: Array) -> ScriptedAct:
+	var errors: Array[String] = []
+	var act: ScriptedAct = ScriptedAct.from_record(ContentRecordReader.new({"scene": scene, "steps": steps}, "t", errors))
+	_check(errors.is_empty(), "the act reads: %s" % [errors])
+	return act
 
 
 ## scene_stage.json times every word, in units of the feel's scene_action_ms; off, nothing shows.

@@ -265,6 +265,15 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 			var walker: NpcRuntimeState = _first(map, WHIRL, GONE[key][0])
 			var body: WorldCharacterBody2D = null if walker == null else map.npcs.runtime_body_for_character(walker.character_id)
 			_check(body != null and body.global_position.distance_to(player) >= 40.0, "%s: who walks up to the whirl stops beside the player: %s" % [label, "" if body == null else str(body.global_position.distance_to(player))])
+			var whirl: Vector2 = map.staging._spot(&"lancheng.whirl.landmark.whirl", WHIRL)
+			# Sent to the whirl itself: beside the player where they stand on that spot (请皇叔's own
+			# place before it), on the spot where they stand clear of it (让萧辟尘拔's).
+			var on_it: bool = player.distance_to(whirl) < 32.0
+			_check(on_it == (key == "uncle"), "%s: the player stands %s px from the whirl's own spot" % [label, player.distance_to(whirl)])
+			if on_it:
+				_check(map.staging._stood_on(whirl, body).is_equal_approx(player) and body.global_position.distance_to(whirl) > 2.0, "%s: the spot is the player's, he stands off it: %s" % [label, body.global_position.distance_to(whirl)])
+			else:
+				_check(not map.staging._stood_on(whirl, body).is_finite() and body.global_position.distance_to(whirl) < 2.0, "%s: the spot is free, he stands on it: %s" % [label, body.global_position.distance_to(whirl)])
 		var before: int = box.pages_left()
 		box.advance()
 		_check_quiet(not box.is_open() or box.pages_left() == before - 1, "one press, one line")
@@ -273,6 +282,13 @@ func _read_through(tree: SceneTree, session: WorldSessionController, map: WorldM
 			break
 		map.staging.advance(0.25)
 		await tree.process_frame
+	if GONE.has(key):
+		# Who left is still a body, hidden on its own spot: nobody stands there (a later walk to
+		# that spot ends on it, not a step short of nobody).
+		var hidden: Array[WorldCharacterBody2D] = map.npcs.character_bodies().filter(func(body: WorldCharacterBody2D) -> bool:
+			return is_instance_valid(body) and not body.visible and not map.npcs.character_bodies().any(func(seen: WorldCharacterBody2D) -> bool:
+				return is_instance_valid(seen) and seen.visible and seen.global_position.distance_to(body.global_position) < 32.0))
+		_check(not hidden.is_empty() and hidden.all(func(body: WorldCharacterBody2D) -> bool: return not map.staging._stood_on(body.global_position, null).is_finite()), "%s: a hidden body is no one standing there (%d of them)" % [label, hidden.size()])
 	return pages
 
 

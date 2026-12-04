@@ -195,8 +195,11 @@ func _bind(cue: SceneCue, subjects: Array, speaker: NpcRuntimeState, room: Strin
 	bound.room = room
 	if not cue.fx.is_empty():
 		_fx_claimed[cue.fx] = true
-		_fx_waited[cue.fx] = true
-		_props_wait = true
+		# Only a room's own told act settles its marks before the lines that tell them: an NPC's
+		# scene sets them as it goes, and its props change with them as ever.
+		if _map.npc_life.act_scene:
+			_fx_waited[cue.fx] = true
+			_props_wait = true
 	return bound
 
 
@@ -994,10 +997,11 @@ func _beside(place: StringName, room: StringName, spot: Vector2, body: WorldChar
 
 
 ## Where the one standing on `spot` stands (closer than a body's width to it; not `body` itself);
-## INF when the spot is free.
+## INF when the spot is free. Only someone seen stands there: the body of one absent, dead, gone or
+## not yet risen waits hidden on its own spawn point, which is where others are sent to stand.
 func _stood_on(spot: Vector2, body: WorldCharacterBody2D) -> Vector2:
 	for other: WorldCharacterBody2D in _map.npcs.character_bodies():
-		if other != body and is_instance_valid(other) and other.is_inside_tree() and other.global_position.distance_to(spot) < STOOD_ON:
+		if other != body and is_instance_valid(other) and other.is_inside_tree() and other.visible and other.global_position.distance_to(spot) < STOOD_ON:
 			return other.global_position
 	return Vector2.INF
 

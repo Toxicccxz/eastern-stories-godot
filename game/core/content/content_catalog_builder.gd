@@ -1479,13 +1479,16 @@ func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: b
 						_check_condition(at + ".locked", locked[0])
 					var picked := ScriptedAct.new()
 					picked.steps = option.steps
-					_check_act(picked, at, acting, drawn, npc)
+					_check_act(picked, at, acting, drawn, npc, room_map)
 
 
-## The steps a room's own scene does not take (_check_told()).
+## The steps a room's own scene does not take (told_problems()): the ones that wait on the player
+## or take them or the day elsewhere, and the ones the telling itself would undo — a kept save (no
+## save is written while a scene holds the world) and a restaging (it would move people before
+## the first line is read).
 const ROOM_SCENE_REFUSES: Array[ScriptedAct.Kind] = [
 	ScriptedAct.Kind.QUESTIONS, ScriptedAct.Kind.CHOOSE, ScriptedAct.Kind.MOVE, ScriptedAct.Kind.REINCARNATE,
-	ScriptedAct.Kind.EPILOGUE, ScriptedAct.Kind.UNTIL_PHASE,
+	ScriptedAct.Kind.EPILOGUE, ScriptedAct.Kind.UNTIL_PHASE, ScriptedAct.Kind.KEEP_SAVE, ScriptedAct.Kind.RESTAGE,
 ]
 
 
@@ -1496,19 +1499,41 @@ const ROOM_SCENE_REFUSES: Array[ScriptedAct.Kind] = [
 ## own branch that shows something (`do`, `shot`, `fx`) says `scene`: untold, nothing would show it.
 ## Whoever a told branch sends off goes by a way that is shown (an exit, a dissolve): every step is
 ## settled before the first line is read, so one who simply left would be gone before anyone spoke.
+## And whoever it brings in has no scene of their own: theirs would begin under the room's telling.
 func _check_told(act: ScriptedAct, origin: String, call: bool, room_map: StringName) -> void:
+	_errors.append_array(told_problems(act, origin, call, room_map))
+
+
+func told_problems(act: ScriptedAct, origin: String, call: bool, room_map: StringName) -> Array[String]:
+	var problems: Array[String] = []
 	if act.scene and room_map.is_empty() and not call:
-		_errors.append("%s.scene: only a room's own command or an NPC's call is told as a scene" % origin)
+		problems.append("%s.scene: only a room's own command or an NPC's call is told as a scene" % origin)
 	if room_map.is_empty():
-		return
+		return problems
 	for index: int in act.steps.size():
 		var step: ScriptedAct.Step = act.steps[index]
 		if act.scene and step.kind in ROOM_SCENE_REFUSES:
-			_errors.append("%s: step %d waits on the player or takes them elsewhere: a room's scene does neither" % [origin, index])
+			problems.append("%s: step %d waits on the player, takes them elsewhere, keeps a save or restages: a room's scene does none of these" % [origin, index])
 		if not act.scene and step.cue != null:
-			_errors.append("%s.steps[%d]: do, shot and fx are shown only in a branch marked scene" % [origin, index])
+			problems.append("%s.steps[%d]: do, shot and fx are shown only in a branch marked scene" % [origin, index])
 		if act.scene and step.kind == ScriptedAct.Kind.LEAVE and (step.cue == null or not step.cue.leaving()):
-			_errors.append("%s.steps[%d].leave: in a room's scene one leaves by an exit or a dissolve (he would be gone before the first line is read)" % [origin, index])
+			problems.append("%s.steps[%d].leave: in a room's scene one leaves by an exit or a dissolve (he would be gone before the first line is read)" % [origin, index])
+		if act.scene and _brings_a_scene(step):
+			problems.append("%s.steps[%d]: who a room's scene brings in has no scene of their own (it would begin under this one)" % [origin, index])
+	return problems
+
+
+## Whether `step` brings in an NPC whose own calls are told as a scene.
+func _brings_a_scene(step: ScriptedAct.Step) -> bool:
+	var npc_id: StringName = &""
+	if step.kind == ScriptedAct.Kind.COMES:
+		npc_id = step.npc_id
+	elif step.kind == ScriptedAct.Kind.SUMMON and _spawns.has(step.spawn_id):
+		npc_id = _spawns[step.spawn_id].npc_definition_id
+	var npc: NpcDefinition = _npcs.get(npc_id)
+	if npc == null or npc.hooks() == null:
+		return false
+	return npc.hooks().calls.any(func(own: NpcHooks.Call) -> bool: return own.scene)
 
 
 ## 过场演出 B (DECISIONS「过场动作」): what a step's cue (SceneCue: `do`, `shot`, `fx`) names exists —
