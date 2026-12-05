@@ -207,17 +207,17 @@
 			},
 			"groups": ["护", "撩", "劈"],
 			"perform": [
-				"longpavilion"
+				"longpavilion",
+				"lonelylamp"
 			],
 			"perform_rules": {
 				"longpavilion": {
-					"when": {
-						"mark": "学了长亭送人远"
-					},
+					"when": {"all": [{"mark": "学了长亭送人远"}, {"not": {"mark": "学了孤灯照人眠"}}]},
 					"numbers": {
 						"force": 15
 					}
-				}
+				},
+				"lonelylamp": {"when": {"mark": "学了孤灯照人眠"}}
 			},
 			"skeleton": {
 				"earn": "chain_changed_move",

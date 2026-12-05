@@ -706,6 +706,13 @@
             "size": 12
           },
           {
+            "node": "service",
+            "name": "InnCounter",
+            "id": "snow.inn.counter",
+            "at": [72, -168],
+            "text": "柜台 · 投宿"
+          },
+          {
             "node": "passage",
             "name": "Passage",
             "id": "snow.inn.east",

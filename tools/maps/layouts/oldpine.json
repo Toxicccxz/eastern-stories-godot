@@ -82,7 +82,8 @@
               [2786, 480, 150, 140, "before keep1's gate"],
               [1440, 300, 56, 200, "epath3"],
               [1960, -450, 50, 40, "pine7's hollow"],
-              [1984, 632, 110, 48, "a hollow by the way to the keep"]
+              [1984, 632, 110, 48, "a hollow by the way to the keep"],
+              [-252, -336, 60, 50, "the 温 family's grave east of npath1 (native, 师娘彩蛋第二批 Z3; DECISIONS「温家坟与孤灯照人眠」)"]
             ]
           },
           {
@@ -129,6 +130,8 @@
               ["bridge", 1104, 240, 1376, 384, "小石桥: old, mossy, high over the gorge"],
               ["forest", 1328, 192, 1344, 240, "the vine hanging by the bridge"],
               ["blocked", 512, 528, 528, 544, "the sign by the south way, to the bandits' slope (clearing.c: 往南的小路旁竖著一个牌子)", {"look": {"kind": "notice_post", "text": "官府告示：此处常有歹人出没。"}}],
+              ["blocked", -256, -368, -208, -336, "the 温 family's grave mound (native, 师娘彩蛋第二批 Z3: 温芦雪's mother's family, five generations of daughters)", {"look": {"kind": "mound", "colors": ["6e5a3a", "7a6442", "5e4c30"]}}],
+              ["blocked", -240, -336, -224, -320, "its stone, washed pale by the rain", {"look": {"kind": "stele", "text": "温氏之墓", "height": 1.2, "colors": ["8a8a80", "96968c", "727268"]}}],
               ["blocked", 288, 224, 304, 240, "the waypost by the west way (native, 老松林可读化: the clearing's three ways)", {"look": {"kind": "notice_post", "text": "西·雪亭镇  东·小石桥  南·下坡道", "paper": "cbbb90"}}]
             ]
           },
@@ -239,6 +242,13 @@
         "nodes": [
           {
             "generated": "captions"
+          },
+          {
+            "node": "service",
+            "name": "WenGrave",
+            "id": "oldpine.outdoor.wen_grave",
+            "at": [-232, -296],
+            "text": "坟 · 祭扫"
           },
           {
             "node": "caption",
