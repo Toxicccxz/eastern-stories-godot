@@ -1,0 +1,52 @@
+shader_type spatial;
+render_mode depth_draw_opaque, cull_back;
+
+// 夜色与雨后 (试样; VoxelWetGround): the map's ground, the same boxes and colours as the plain
+// pooled material while dry (`wet` 0), and wet while it rains — paved ground darker, glossy
+// under the lamps and giving back a little of the sky; earth and grass only darker. With
+// `mirror`, pools gather where the ground lies low and hold more of the sky. The warm streaks
+// of the lamps and windows are laid over it (wet_streak).
+#include "wet_ground.gdshaderinc"
+// Soaked paving: the share of its colour left (earth: its own), its roughness; a pool's.
+uniform float darken = 0.72;
+uniform float earth_darken = 0.8;
+uniform float gloss = 0.32;
+uniform float pool_gloss = 0.07;
+// The sky, and how much of it wet paving gives back everywhere (a faint sheen) and a pool
+// does; the most each may give: by night the sky is dark and neither is reached, by day they
+// keep the wet ground from going pale (a pale patch on the ground reads as snow).
+uniform vec3 sky : source_color = vec3(0.0);
+uniform float sheen = 0.9;
+uniform float pool_sky = 2.0;
+uniform float sheen_cap = 0.05;
+uniform float sky_cap = 0.13;
+varying vec3 world_vertex;
+
+void vertex() {
+	world_vertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec3 base = COLOR.rgb;
+	ALBEDO = base;
+	ROUGHNESS = 0.93;
+	if (wet > 0.001) {
+		vec3 normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float top = smoothstep(0.6, 0.9, normal.y);
+		float stone = paved_at(world_vertex.xz);
+		vec2 block = wet_block(world_vertex.xz);
+		float grain = wet_hash(block);
+		float soaked = wet * stone;
+		float pool = top * pool_at(block, stone);
+		vec3 damp = base * mix(1.0, darken, soaked) * mix(1.0, earth_darken, wet * (1.0 - stone));
+		ALBEDO = mix(damp, damp * 0.5, pool);
+		ROUGHNESS = mix(0.93, mix(gloss + grain * 0.12, pool_gloss, pool), soaked * top);
+		SPECULAR = mix(0.5, 0.65, soaked * top);
+		// The sky in the wet: a faint sheen on every wet stone, the pools holding more of it;
+		// the rain on a pool makes its blocks of sky waver, each in its own time.
+		vec3 above = sky * mix(sheen * (0.6 + 0.4 * grain), pool_sky, pool);
+		above *= mix(1.0, 0.8 + 0.35 * sin(TIME * (3.0 + grain * 5.0) + grain * 50.0), pool);
+		above *= min(1.0, mix(sheen_cap, sky_cap, pool) / max(max(above.r, above.g), max(above.b, 0.001)));
+		EMISSION = above * soaked * top;
+	}
+}

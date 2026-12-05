@@ -359,6 +359,8 @@ func _build() -> void:
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
 	_sync_light(true)
+	if geometry.wet != null:
+		geometry.wet.gather(world,lighting.lamps,lighting.carried)
 	# The figures of everyone here, under the loading screen too: made on the first frame shown,
 	# a town's dozens of them stalled it (a phone's for seconds). Hidden until that frame, which
 	# shows each as first seen (one lying is down already, VoxelPerson).
@@ -470,8 +472,12 @@ func _region_file(name: String) -> Dictionary:
 ## The region's default light (data/<region>/voxel/light.json, DECISIONS「昼夜」): its
 ## "outdoor" or "indoor" section, under the layout's own `light`.
 func _region_light(indoor: bool) -> Dictionary:
-	var section: Variant = _region_file("light.json").get("indoor" if indoor else "outdoor",{})
-	return section if section is Dictionary else {}
+	var file: Dictionary = _region_file("light.json")
+	var section: Variant = file.get("indoor" if indoor else "outdoor",{})
+	var light: Dictionary = section if section is Dictionary else {}
+	# 夜色与雨后 (试样, VoxelNightRain): the region's trial night over its own.
+	var trial: Variant = file.get("night_trial",{}).get("indoor" if indoor else "outdoor") if VoxelNightRain.palette() else null
+	return VoxelLighting.merge_profile(light,trial) if trial is Dictionary else light
 
 ## Where the light comes from: a held frame, else the 昼夜 setting (一直白天 / 一直夜晚),
 ## else the session's DayClock.
@@ -1123,6 +1129,8 @@ func _sync_weather(delta: float) -> void:
 	if level < 0:
 		level = map.session.sky_level() if map.session != null else 0
 	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(level, geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown)
+	if geometry.wet != null:
+		geometry.wet.advance(INF if _weather_fresh else delta, weather.amount, camera, lighting)
 	_weather_fresh = false
 
 
