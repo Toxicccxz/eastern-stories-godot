@@ -110,12 +110,12 @@ func _test_steal_rolls() -> void:
 
 
 func _test_tiles(session: WorldSessionController) -> void:
-	# The streets, every building's own map (the remap) and the three upper floors.
+	# The streets, every building's own map (the remap), the three upper floors and the 镖局's back yard (师娘彩蛋第二批 Z2).
 	var map_ids: Array[StringName] = []
 	for definition: MapDefinition in GameContent.catalog().maps():
 		if definition.region_id == &"cloud":
 			map_ids.append(definition.map_id)
-	_check(map_ids.size() == 18, "the streets, fourteen buildings and three upper floors: %s" % [map_ids])
+	_check(map_ids.size() == 19, "the streets, fourteen buildings, three upper floors and the 镖局's back yard: %s" % [map_ids])
 	for map_id: StringName in map_ids:
 		var map: WorldMapController = session.world_map_of(map_id)
 		var entry: StringName = GameContent.catalog().map(map_id).entry_spawn_id

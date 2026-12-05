@@ -84,6 +84,33 @@
 			"exits": {
 				"south": "native:snow/rain_yard"
 			}
+		},
+		{
+			"id": "native:cloud/biaoju_yard",
+			"short": "镖局后院",
+			"long": "镖局后面是一片夯土的院子，地上的土被脚板踩得又平又硬。靠墙立着两个木桩，桩上横七竖八全是刀痕，新的压着旧的。西边一排是账房，窗户正对着木桩，窗台上搁着一把算盘；东边的厢房门上挂着一道竹帘。院角一口水缸，缸沿上搭着一块擦刀的布。往北是镖局的大堂。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "es2:u/cloud/biaoju",
+				"west": "native:cloud/biaoju_account",
+				"east": "native:cloud/biaoju_wing"
+			}
+		},
+		{
+			"id": "native:cloud/biaoju_account",
+			"short": "账房",
+			"long": "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n",
+			"exits": {
+				"east": "native:cloud/biaoju_yard"
+			}
+		},
+		{
+			"id": "native:cloud/biaoju_wing",
+			"short": "厢房",
+			"long": "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n",
+			"exits": {
+				"west": "native:cloud/biaoju_yard"
+			}
 		}
 	]
 }

@@ -51,7 +51,7 @@ func _test_zhenyuan() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.zhenyuan")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"spring-blade")
-	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 4 and family.origin.begins_with("native"), "振远镖局: one guide, four lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].when != null and family.hearsay.size() == 4 and family.origin.begins_with("native"), "振远镖局: the 趟子手 the town points to, 温芦雪 behind a condition (Z2), four lines of hearsay, the origin named")
 	_check(guide != null and guide.npc_id == &"cloud.npc.bfighter" and guide.master_id == &"cloud.npc.b_header" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and catalog.guide_of_npc(&"cloud.npc.bfighter") == guide, "春风快意刀's guide is the 趟子手, 陈剑秋 his master, four lines, three rounds")
 	_check(catalog.npc(&"cloud.npc.bfighter").beats == 2, "the 趟子手 fights with two beats, so his 连 can show in the lesson")
 	var master: NpcDefinition = catalog.npc(&"cloud.npc.b_header")

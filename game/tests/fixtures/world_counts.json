@@ -31,6 +31,7 @@
 		"cloud.jiyuan_upstairs",
 		"cloud.duchang_upstairs",
 		"cloud.biaoju_house",
+		"cloud.biaoju_back",
 		"cloud.bookstore_house",
 		"cloud.butchery_house",
 		"cloud.drugstore_house",
@@ -170,7 +171,7 @@
 		"lancheng.pavilion",
 		"lancheng.terrace"
 	],
-	"rooms": 647,
+	"rooms": 650,
 	"snow_outdoor_portals": [
 		"snow.square.west",
 		"snow.eroad3.south",
@@ -780,11 +781,12 @@
 		"native.heal_room.liaochen_toutuo",
 		"native.terrace.liaochen",
 		"native.rain_yard.shen_shuyu",
-		"native.rain_yard.he_shouzhuo"
+		"native.rain_yard.he_shouzhuo",
+		"native.biaoju_account.wen_luxue"
 	],
-	"world_npcs": 896,
-	"resident_maps": 169,
-	"new_game_items": 1337,
+	"world_npcs": 897,
+	"resident_maps": 170,
+	"new_game_items": 1338,
 	"snow_outdoor_passages": 19,
 	"map_zones": {
 		"snow.inn": 1,
@@ -818,6 +820,7 @@
 		"cloud.jiyuan_upstairs": 1,
 		"cloud.duchang_upstairs": 1,
 		"cloud.biaoju_house": 1,
+		"cloud.biaoju_back": 3,
 		"cloud.bookstore_house": 1,
 		"cloud.butchery_house": 1,
 		"cloud.drugstore_house": 1,
@@ -989,6 +992,7 @@
 		"cloud.jiyuan_upstairs": 1,
 		"cloud.duchang_upstairs": 0,
 		"cloud.biaoju_house": 3,
+		"cloud.biaoju_back": 1,
 		"cloud.bookstore_house": 1,
 		"cloud.butchery_house": 7,
 		"cloud.drugstore_house": 1,

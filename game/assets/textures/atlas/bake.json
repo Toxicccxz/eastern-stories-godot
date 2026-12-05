@@ -619,169 +619,169 @@
   "cloud.outdoor": {
    "anchor": [
     287.2,
-    190.7
+    198.7
    ],
    "pins": {
     "door:cloud.biaoju_house": [
      304.4,
-     286.7
+     294.7
     ],
     "door:cloud.bookstore_house": [
      182.7,
-     207.1
+     215.1
     ],
     "door:cloud.butchery_house": [
      259.1,
-     127.4
+     135.4
     ],
     "door:cloud.drugstore_house": [
      322.7,
-     191.3
+     199.3
     ],
     "door:cloud.duchang_house": [
      276.1,
-     268.2
+     276.2
     ],
     "door:cloud.jiyuan_house": [
      297.3,
-     254.3
+     262.3
     ],
     "door:cloud.marry_house": [
      167.2,
-     169.1
+     177.1
     ],
     "door:cloud.monky_house": [
      211.0,
-     225.6
+     233.6
     ],
     "door:cloud.rich_house": [
      353.9,
-     291.3
+     299.3
     ],
     "door:cloud.tailory_house": [
      237.9,
-     163.5
+     171.5
     ],
     "door:cloud.tearoom_house": [
      277.5,
-     141.3
+     149.3
     ],
     "door:cloud.weapony_house": [
      322.7,
-     211.7
+     219.7
     ],
     "door:cloud.yard_house": [
      226.6,
-     148.7
+     156.7
     ],
     "door:cloud.zaihuoy_house": [
      269.0,
-     183.9
+     191.9
     ],
     "door:latemoon.manor": [
      148.8,
-     165.8
+     173.8
     ],
     "door:snow.outdoor": [
      400.2,
-     46.1
+     54.1
     ],
     "door:sunhill.mountain": [
      181.3,
-     288.6
+     296.6
     ],
     "zone:cloud.cross": [
      254.9,
-     239.5
+     247.5
     ],
     "zone:cloud.dragonhill.hummock": [
      340.4,
-     82.5
+     90.5
     ],
     "zone:cloud.dragonhill.nhillfoot": [
      365.2,
-     67.2
+     75.2
     ],
     "zone:cloud.dragonhill.nroad": [
      387.8,
-     52.4
+     60.4
     ],
     "zone:cloud.dragonhill.shillfoot": [
      326.3,
-     106.6
+     114.6
     ],
     "zone:cloud.dragonhill.sroad": [
      304.4,
-     92.2
+     100.2
     ],
     "zone:cloud.dukou": [
      193.3,
-     280.7
+     288.7
     ],
     "zone:cloud.entrance": [
      289.5,
-     113.0
+     121.0
     ],
     "zone:cloud.eroad1": [
      286.7,
-     261.2
+     269.2
     ],
     "zone:cloud.eroad2": [
      315.0,
-     279.8
+     287.8
     ],
     "zone:cloud.eroad3": [
      343.3,
-     298.3
+     306.3
     ],
     "zone:cloud.eroad4": [
      378.6,
-     321.4
+     329.4
     ],
     "zone:cloud.nroad1": [
      312.1,
-     198.3
+     206.3
     ],
     "zone:cloud.nroad2": [
      288.1,
-     218.6
+     226.6
     ],
     "zone:cloud.nwroad1": [
      269.0,
-     133.9
+     141.9
     ],
     "zone:cloud.nwroad2": [
      247.1,
-     155.6
+     163.6
     ],
     "zone:cloud.nwroad3": [
      279.6,
-     177.0
+     185.0
     ],
     "zone:cloud.park": [
      342.5,
-     261.7
+     269.7
     ],
     "zone:cloud.sroad1": [
      223.0,
-     261.2
+     269.2
     ],
     "zone:cloud.wroad0": [
      158.7,
-     177.4
+     185.4
     ],
     "zone:cloud.wroad1": [
      191.2,
-     198.7
+     206.7
     ],
     "zone:cloud.wroad2": [
      221.6,
-     218.6
+     226.6
     ]
    },
    "size": [
     457,
-    418
+    426
    ]
   },
   "death.realm": {
@@ -2486,7 +2486,7 @@
   }
  },
  "common": "c1ba39048a5df73c8e527e33ff40e8c023a35bc40163ac0a5dcc277e4190b5d1",
- "fingerprint": "3cc7cb337737701879982da24b42c444f473662cbed832233f21a20e7f702d09",
+ "fingerprint": "d583192b24c99e626acb09caf93f00e2e73f784c5f606f88dee897c5669c7c03",
  "frame": [
   -769.1,
   14.6,
@@ -2501,7 +2501,7 @@
   "choyin": "cc99efda162270550907896c4c226119dad73515a6a42860e183dd9430694d6c",
   "chuenyu": "d14cbcc9c833da1fac75af5a688f3216007432183442956d60ed379b2cf64b7b",
   "city": "497b2bfe308ba4d57113c0ccd1810e24aa987c07a4edaf7538c0f0ea805bbd47",
-  "cloud": "ea945ec8941e01c217f01e128ea62afcc745d5d310ed7571939b43bce95bea29",
+  "cloud": "cd9603f854b469f2d88945f26acd0e2505161d19846cfab00c880aa179bc1b87",
   "death": "245709d3574c8fa0492d45d663c074bed4e64477dc1540a324c0c30bf9a94cd2",
   "fanfang": "6ba2954612dbede8adb4f08d9401f55bb456cb2e3007d6318deb985fb07ae2e0",
   "goathill": "bf664bf4dbaa50989d85e0e6036ca54e259cd86f432efe58473f56fc1018c2f1",
