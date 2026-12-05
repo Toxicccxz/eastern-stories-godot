@@ -1,12 +1,15 @@
 {
-  "note": "水烟阁: white stone bright by day; the maples' red dyed again by the dusk glow; a line of stone lamps and the moon on the cloud sea at night.",
+  "note": "水烟阁: white stone bright by day; the maples' red dyed again by the dusk glow; a line of stone lamps and the moon on the cloud sea under a glazed cyan night. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "a2aaac", "ambient": "aeb6b8", "sun": "e2e6e6", "note": "under cloud (DECISIONS「天气」): a pale white-grey, the cloud sea come up"},
-    "sky": {"dawn": "c8ccc8", "day": "b2c9d0", "dusk": "d48a6a", "night": "0f1626", "midnight": "0b1020"},
-    "ambient": {"dawn": "c8ccc8", "day": "cfd5cf", "dusk": "d0a690", "night": "6f7fab", "midnight": "6478a8"},
+    "sky": {"dawn": "c8ccc8", "day": "b2c9d0", "dusk": "d48a6a", "night": "253f4a", "midnight": "1c323b"},
+    "ambient": {"dawn": "c8ccc8", "day": "cfd5cf", "dusk": "d0a690", "night": "618a9c", "midnight": "588395"},
     "ambient_energy": {"dawn": 0.42, "day": 0.44, "dusk": 0.44, "night": 0.33, "midnight": 0.32},
-    "sun": {"dawn": "ffd8b0", "day": "fff1d8", "dusk": "ff9856", "night": "9fb7ee", "midnight": "9ab8f0"},
-    "sun_energy": {"dawn": 0.55, "day": 0.95, "dusk": 0.76, "night": 0.36, "midnight": 0.34}
+    "sun": {"dawn": "ffd8b0", "day": "fff1d8", "dusk": "ff9856", "night": "9ebbc6", "midnight": "9abcc8"},
+    "sun_energy": {"dawn": 0.55, "day": 0.95, "dusk": 0.76, "night": 0.36, "midnight": 0.34},
+    "window_glow": 1.4,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {}
 }

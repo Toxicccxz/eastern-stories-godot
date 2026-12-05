@@ -2628,6 +2628,18 @@
         "shapes": {},
         "nodes": [
           {
+            "node": "service",
+            "name": "CottageDesk",
+            "id": "choyin.cottage_room.desk",
+            "room": "choyin.cottage_room",
+            "anchor": [
+              "rel",
+              0.36,
+              0.42
+            ],
+            "text": "书案 · 研墨"
+          },
+          {
             "generated": "captions"
           }
         ],

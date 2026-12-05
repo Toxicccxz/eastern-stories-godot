@@ -5,12 +5,12 @@
     "none": true
   },
   "light": {
-    "sky": {"day": "a9c4cf", "night": "101a2a"},
-    "ambient": {"day": "c5cfbe", "night": "6f84ae"},
+    "sky": {"day": "a9c4cf", "night": "1d444b"},
+    "ambient": {"day": "c5cfbe", "night": "599299"},
     "ambient_energy": {"day": 0.5, "night": 0.42},
-    "sun": {"day": "fff0d0", "night": "aac4f2"},
+    "sun": {"day": "fff0d0", "night": "9fcbd1"},
     "sun_energy": {"day": 1.0, "night": 0.45},
-    "fog": {"color": ["8fa8a8", "121a26"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.035}
+    "fog": {"color": ["8fa8a8", "152225"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.035}
   },
   "ground": {
     "bridge": {"style": "bark", "colors": ["5b4636", "64503d", "4f3e31"], "thickness": 0.5, "ridge": "43352a", "side": "4a3a2e"},

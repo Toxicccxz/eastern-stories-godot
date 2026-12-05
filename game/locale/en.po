@@ -43102,3 +43102,276 @@ msgstr "Stories heard: {count}"
 
 msgid "在地图上看"
 msgstr "See on Map"
+
+msgid "书案 · 研墨"
+msgstr "Writing Desk · Grind Ink"
+
+msgid "「藏锋」"
+msgstr "\"Concealed Tip\""
+
+msgid "「藏锋」只能在战斗中使用。"
+msgstr "\"Concealed Tip\" can only be used in a fight."
+
+msgid "「藏锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr "\"Concealed Tip\" can only be used in the busy that \"Wild Dance of the Dark Feather\" leaves."
+
+msgid "你的内力不够，使不出「藏锋」。"
+msgstr "Your Inner Force isn't enough to use \"Concealed Tip.\""
+
+msgid "$N身形一敛，那一笔的锋芒收进了笔画里头，看着是停住了——门户已经守住了。"
+msgstr "$N {N:gather|gathers} in; the stroke's edge sinks into the stroke itself, and it looks like a halt—but the guard already holds."
+
+msgid "桃林里的字条？我抄过好些张，都是送别的句子。前些日子多了一张新的，抄的是陶渊明的《停云》，空着一个字。那一手楷书写得真好，收笔收得一丝不乱——我在树底下站了半天，没敢填。"
+msgstr "The notes in the Peach Grove? I've copied a good many. All farewell lines. A few days ago a new one appeared—Tao Yuanming's \"Lingering Clouds,\" one word left blank. That regular script was beautiful, every stroke ended clean. I stood under the tree a long while and didn't dare fill it in."
+
+msgid "看你走过来，扇子停了一停。"
+msgstr " watches you come over; his fan pauses for a moment."
+
+msgid "你这一步收得比我稳。……谁教的？"
+msgstr "You rein in your steps better than I do. ...Who taught you?"
+
+msgid "摆了摆手。"
+msgstr " waves a hand."
+
+msgid "算了，别说。"
+msgstr "Never mind. Don't tell me."
+
+msgid "桃林深处的草堂里，顾停云还在写她的楷书。桃枝上那张字条，空着的字已经补上了。"
+msgstr "In the thatched hall deep in the Peach Grove, Gu Tingyun still writes her regular script. On the peach branch, the blank in that note has been filled in."
+
+msgid "桃林深处的草堂，灯常常点到天亮。书案上的笔筒里，一直少着一支笔。"
+msgstr "In the thatched hall deep in the Peach Grove, the lamp often burns until dawn. The brush pot on the desk has been one brush short ever since."
+
+msgid "一夜的墨"
+msgstr "A Night of Ink"
+
+msgid "顾停云的字还没写完，她要你夜里来研墨。"
+msgstr "Gu Tingyun's writing isn't finished; she wants you to come at night and grind her ink."
+
+msgid "天黑以后到草堂，在书案前替顾停云研墨。"
+msgstr "After dark, go to the thatched hall and grind ink for Gu Tingyun at her writing desk."
+
+msgid "她教了你「回锋」，说字还没写完。墨要磨一整夜，墨好了，她会说。"
+msgstr "She taught you \"Returning Stroke\" and said the writing wasn't finished. The ink takes a whole night to grind; when it's ready, she'll say so."
+
+msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
+msgstr "The ink is ground. Answer Gu Tingyun: stay and watch her finish, or come for it tomorrow. Either way you learn the same move."
+
+msgid "你留下了。天亮的时候，那一幅写完了；她把那一笔叫作「藏锋」，又给了你一支用秃了的旧笔。"
+msgstr "You stayed. By daybreak the scroll was finished; she named that stroke \"Concealed Tip\" and gave you an old, worn-down brush."
+
+msgid "在顾停云的草堂里研了一夜的墨，学到了「藏锋」"
+msgstr "Ground ink all night in Gu Tingyun's thatched hall and learned \"Concealed Tip\""
+
+msgid "你告辞了。第二天一早，她把写好的一幅给了你，帖上就两个字：回锋。"
+msgstr "You took your leave. Early the next morning she gave you the finished sheet, with just two characters on it: Returning Stroke."
+
+msgid "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
+msgstr "Ground ink all night in Gu Tingyun's thatched hall and came away with a sheet of \"Returning Stroke\""
+
+msgid "那张字条还挂在桃枝上，空着的那个字已经有人补上了，墨色和别的字一样：「霭霭停云，濛濛时雨」。你顺着它指的那条小路走了进去。\n"
+msgstr "The note still hangs on the peach branch. Someone has filled in the blank, in the same ink as the rest: \"Thick, thick the lingering clouds; misty, misty the timely rain.\" You take the path it points to and walk in.\n"
+
+msgid "研墨"
+msgstr "Grind Ink"
+
+msgid "书案上压着那一幅字，墨色很匀，末一笔看不出锋。笔筒里少了一支笔。\n"
+msgstr "The scroll lies weighted on the desk, the ink even throughout; the last stroke shows no tip at all. One brush is missing from the brush pot.\n"
+
+msgid "书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
+msgstr "A fresh sheet lies on the desk with a single character on it, \"ting,\" to halt; its last stroke ends steady.\n"
+
+#~ msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+#~ msgstr "The ink in the stone is still the ink you ground that night. She has already laid out the paper."
+
+msgid "铺开一张纸，提笔蘸了你磨的墨，写了一个「停」字。写到最后一笔，她把笔放进你手里，握住你的手。"
+msgstr " lays out a sheet, dips the brush in the ink you ground, and writes the character \"ting,\" to halt. At the last stroke she puts the brush in your hand and closes hers over it."
+
+msgid "这一笔，你来收。"
+msgstr "This stroke—you end it."
+
+msgid "笔锋落下去，顿住，往回一勒。她的手没有松开。\n"
+msgstr "The tip comes down, halts, and reins back. Her hand doesn't let go.\n"
+
+msgid "这一幅还长。你是留下来，看我把它写完；还是明天来取？"
+msgstr "This scroll is long yet. Will you stay and watch me finish it, or come for it tomorrow?"
+
+msgid "顾停云在等你回答："
+msgstr "Gu Tingyun waits for your answer:"
+
+msgid "留下，看她写完"
+msgstr "Stay and watch her finish"
+
+msgid "留下来，看她把这一幅写完。\n这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n要留下吗？"
+msgstr "Stay and watch her finish the scroll.\nAfter this night, some things will be known only to the two of you; Luo Yunzhou will never know.\nYou still learn this stroke, now called \"Concealed Tip\": the same move, just as strong.\nStay?"
+
+msgid "没有松开你的手。"
+msgstr " doesn't let go of your hand."
+
+msgid "灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
+msgstr "She trims the wick once, then again. On the paper window two shadows sit very close; then the lamp goes out.\n"
+
+msgid "桃林里的天光透进窗纸的时候，案上那一幅已经写完了。\n"
+msgstr "When the light from the Peach Grove seeps through the window paper, the scroll on the desk is finished.\n"
+
+msgid "把那一幅推到你面前，指着最后一笔。"
+msgstr " pushes the scroll in front of you and points to the last stroke."
+
+msgid "锋藏在笔画里头，不露出来。看着是停住了，其实是收回来了。"
+msgstr "The tip stays hidden inside the stroke; it never shows. It looks like a halt, but it has been drawn back."
+
+msgid "这一笔，夜里写的，就叫「藏锋」吧。"
+msgstr "This stroke was written at night. Let's call it \"Concealed Tip.\""
+
+msgid "从笔筒里抽出一支用秃了的旧笔，放在你手心里。"
+msgstr " draws an old, worn-down brush from the brush pot and lays it in your palm."
+
+msgid "我写了十年的笔。收着。"
+msgstr "I wrote with this brush for ten years. Keep it."
+
+msgid "明天来取"
+msgstr "Come for it tomorrow"
+
+msgid "明天来取。\n她会把写好的一幅给你，这一笔还叫「回锋」。\n要告辞吗？"
+msgstr "Come for it tomorrow.\nShe will give you the finished sheet, and the stroke is still called \"Returning Stroke.\"\nTake your leave?"
+
+msgid "松开了你的手，点了点头。"
+msgstr " lets go of your hand and nods."
+
+msgid "也好。明早来取。"
+msgstr "All right. Come for it in the morning."
+
+msgid "你出了草堂，在桃林边上歇了一夜。\n"
+msgstr "You leave the thatched hall and spend the night at the edge of the Peach Grove.\n"
+
+msgid "第二天一早你再进草堂，那一幅已经写完了，压在镇纸底下。\n"
+msgstr "When you come back into the thatched hall early the next morning, the scroll is finished, weighted under a paperweight.\n"
+
+msgid "把一张小些的帖子卷起来递给你。帖上就两个字：回锋。"
+msgstr " rolls up a smaller sheet and hands it to you. Just two characters on it: Returning Stroke."
+
+msgid "收笔的时候，想着它。"
+msgstr "When you end a stroke, think of it."
+
+msgid "要在草堂里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr "Wait in the thatched hall until dark? (World time will pass, and other places go on with their days.)"
+
+msgid "你在书案边坐下。窗外的桃花一片一片地落，天色一点一点暗了下来。\n"
+msgstr "You sit down by the desk. Outside the window the peach blossoms fall one by one, and the sky darkens little by little.\n"
+
+msgid "天黑了。她把灯点上了。\n"
+msgstr "It's dark. She lights the lamp.\n"
+
+msgid "把砚台推到你面前，自己在书案对面坐下，翻开一本书。"
+msgstr " pushes the inkstone in front of you, sits down across the desk, and opens a book."
+
+msgid "研墨。墨好了，我会说。"
+msgstr "Grind the ink. When it's ready, I'll say so."
+
+msgid "你往砚里滴了几滴水，握着墨锭，一圈一圈地磨。屋里只有墨锭擦着砚台的声音，和她翻书的声音。\n"
+msgstr "You drip a little water into the inkstone, take the ink stick, and grind, round and round. The only sounds in the room are the stick against the stone and the turning of her pages.\n"
+
+msgid "砚里的墨看着已经浓了。你："
+msgstr "The ink in the stone already looks thick. You:"
+
+msgid "接着磨"
+msgstr "Keep grinding"
+
+msgid "窗外的桃林起了一阵风，又停了。你手里的墨越磨越慢，越磨越匀。\n"
+msgstr "A wind rises in the Peach Grove outside the window and dies down again. The ink in your hand turns slower and slower, smoother and smoother.\n"
+
+msgid "手腕酸了，灯芯也短了一截。你："
+msgstr "Your wrist aches, and the wick has burned down a little. You:"
+
+msgid "不知过了多久，砚里的墨亮得照得见灯芯。\n"
+msgstr "You don't know how long it has been. The ink in the stone is glossy enough to mirror the wick.\n"
+
+msgid "放下书，看了一眼砚台。"
+msgstr " puts down her book and glances at the inkstone."
+
+msgid "好了。"
+msgstr "It's ready."
+
+msgid "停下来歇一歇"
+msgstr "Stop for a rest"
+
+msgid "看了一眼你停下来的手。"
+msgstr " glances at your hand, which has stopped."
+
+msgid "磨到一半停了，墨就不匀了。明晚再来。"
+msgstr "Stop halfway and the ink won't be even. Come again tomorrow night."
+
+msgid "你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
+msgstr "You put down the ink stick, leave the thatched hall, and rest at the edge of the Peach Grove until daybreak.\n"
+
+msgid "问她好了没有"
+msgstr "Ask her if it's ready"
+
+msgid "问了，就是还没好。今晚到这儿吧，明晚再来。"
+msgstr "If you have to ask, it isn't ready. That's enough for tonight. Come again tomorrow night."
+
+msgid "起身走走"
+msgstr "Get up and walk around"
+
+msgid "合上了书。"
+msgstr " closes her book."
+
+msgid "墨是急不来的。明晚再来。"
+msgstr "Ink can't be hurried. Come again tomorrow night."
+
+msgid "书案上一方旧砚、一锭墨、一叠裁好的纸。砚是干的。\n"
+msgstr "On the desk: an old inkstone, an ink stick, a stack of cut paper. The inkstone is dry.\n"
+
+msgid "墨磨好了，那一幅也写完了。砚我没洗。"
+msgstr "The ink was ground, and the scroll is finished too. I haven't washed the inkstone."
+
+msgid "天黑了来。墨要磨一整夜，急不得——急了，就是没磨好。"
+msgstr "Come after dark. The ink takes a whole night to grind, and it can't be hurried—hurry it, and it isn't ground."
+
+msgid "研墨是写字的头一件事。"
+msgstr "Grinding ink is the first thing in writing."
+
+msgid "藏锋"
+msgstr "Concealed Tip"
+
+msgid "锋藏在里头，不露出来。别人看你停住了，其实你是收回来了。"
+msgstr "The tip stays inside; it never shows. To others you look as if you've stopped. In truth you've drawn it back."
+
+msgid "秃笔"
+msgstr "worn brush"
+
+msgid "我写了十年的笔。不必用，收着就好。"
+msgstr "I wrote with that brush for ten years. You needn't use it. Just keep it."
+
+msgid "字帖"
+msgstr "copybook"
+
+msgid "临一临。收笔的时候，想着它。"
+msgstr "Copy it a few times. When you end a stroke, think of it."
+
+msgid "字还没写完。夜里来，替我研墨。"
+msgstr "The writing isn't finished. Come at night and grind my ink."
+
+msgid "……别跟他说。他也不会问。"
+msgstr "...Don't tell him. He won't ask, either."
+
+msgid "他是掌门。你回曼雩台，替我看一眼他的步子，收没收住。"
+msgstr "He's the Master. When you go back to Rain Dance Terrace, look at his steps for me. See whether he reins them in."
+
+msgid "抬头看了你一眼，又低下头写她的字。"
+msgstr " looks up at you, then lowers her head to her writing again."
+
+msgid "来了？帖子临了没有。"
+msgstr "You came? Have you copied the sheet yet?"
+
+msgid "正在案前写字，看见你，笔锋停了一停。"
+msgstr " is writing at the desk; she sees you, and her brush tip pauses for a moment."
+
+msgid "一支用秃了的旧毛笔，竹管磨得发亮，笔头只剩短短一截，锋却还收得拢。管上刻着两个小字：停云。\n"
+msgstr "An old brush written down to a stub. The bamboo shaft is worn to a shine and only a short tuft is left, yet it still draws to a fine point. Two small characters are carved on the shaft: Tingyun.\n"
+
+msgid "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
+msgstr "A copybook sheet of small regular script, the paper cut in the thatched hall. Only two characters on it: Returning Stroke. The last stroke of \"feng\" halts, reins back, and ends without a hair out of place.\n"
+
+msgid "砚里还是那一夜磨的墨。\n"
+msgstr "The ink in the stone is still the ink you ground that night.\n"

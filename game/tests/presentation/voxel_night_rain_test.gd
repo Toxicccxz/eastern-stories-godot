@@ -6,6 +6,8 @@ extends RefCounted
 ## doors paved ground gets wet with the rain and dries after it, earth and grass do not shine;
 ## every lamp and lit window leaves a streak toward the eye, laid again when the camera changes
 ## sides, and none where 画质 goes without.
+## Every region has a night of its own colour (not 雪亭镇's purple on all of them), none a grey-black;
+## 阴间 keeps its one constant light.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 
 var assertions: int = 0
@@ -14,6 +16,7 @@ var failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_check_light(tree)
+	_check_regions()
 	_check_wet(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -69,6 +72,36 @@ func _check_light(tree: SceneTree) -> void:
 	_check(plain.environment.background_color.is_equal_approx(Color("80c0a0").lerp(Color("8090a0"), 0.85)), "and by day it greys to the region's overcast as before")
 	world.queue_free()
 	other.queue_free()
+
+
+## Every region's night (data/<region>/voxel/light.json): a colour of its own, the small hours deeper,
+## the windows and lamps brighter with a halo; between them the regions run from green to purple.
+## 皇城's courts are `courtyard` maps and read `indoor`, so that section carries its night as well.
+func _check_regions() -> void:
+	var hues: Dictionary = {}
+	var seen: int = 0
+	for region: String in DirAccess.get_directories_at("res://data"):
+		var path: String = "res://data/%s/voxel/light.json" % region
+		if region == "death" or not FileAccess.file_exists(path):
+			continue
+		seen += 1
+		var light: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var sections: Array[String] = ["outdoor"]
+		if region == "imperial":
+			sections.append("indoor")
+		for section: String in sections:
+			var own: Dictionary = light[section]
+			var night: Color = Color(String(own["sky"]["night"]))
+			var small_hours: Color = Color(String(own["sky"]["midnight"]))
+			var ambient: Color = Color(String(own["ambient"]["night"]))
+			_check(night.s >= 0.4 and night.v >= 0.12 and night.v <= 0.4 and ambient.s >= 0.25, "%s %s: a night with a colour, neither grey-black nor day-bright (sky %s, ambient %s)" % [region, section, night.to_html(false), ambient.to_html(false)])
+			_check(small_hours.get_luminance() < night.get_luminance() and small_hours.s >= 0.4, "%s %s: the small hours deeper, still coloured" % [region, section])
+			_check(float(own.get("window_glow", 0.0)) > 1.0 and float(own.get("lamp_glow", 0.0)) > 1.0 and own.get("bloom") is Dictionary, "%s %s: windows and lamps brighter by night, a halo" % [region, section])
+		hues[int(Color(String(light["outdoor"]["sky"]["night"])).h * 18.0)] = true
+	_check(seen >= 19, "every region but 阴间 is looked at: %d" % seen)
+	_check(hues.size() >= 5 and hues.keys().min() <= 8 and hues.keys().max() >= 14, "the regions' nights differ, from green to purple: %d kinds of hue" % hues.size())
+	var death: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/death/voxel/light.json"))["outdoor"]
+	_check(not death.has("window_glow") and not death.has("bloom"), "阴间 keeps its one constant light")
 
 
 func _check_wet(tree: SceneTree) -> void:
