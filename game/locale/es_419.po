@@ -21081,8 +21081,8 @@ msgstr "Cintura"
 msgid "负重 {percent}%"
 msgstr "Carga {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "Monedero: {coins}"
@@ -43204,3 +43204,83 @@ msgstr "Una hoja de modelo en escritura regular menuda, el papel cortado en la c
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "En la piedra de tinta sigue la tinta que moliste aquella noche.\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "Cabeza"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "Cuello"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "Ropa"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "Armadura"
+
+msgctxt "bag"
+msgid "披"
+msgstr "Sobreveste"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "Cintura"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "Botas"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "Arma"
+
+msgctxt "bag"
+msgid "副"
+msgstr "Mano secundaria"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "Escudo"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "Muñecas"
+
+msgctxt "bag"
+msgid "指"
+msgstr "Dedo"
+
+msgctxt "bag"
+msgid "手"
+msgstr "Manos"
+
+msgctxt "bag"
+msgid "足"
+msgstr "Pies"
+
+msgid "在身"
+msgstr "Equipado"
+
+msgid "脚部"
+msgstr "Pies"
+
+msgid "佩"
+msgstr "en mano"
+
+msgid "穿"
+msgstr "puesto"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "Daño"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "Protección"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "Qinggong"

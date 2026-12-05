@@ -33598,8 +33598,8 @@ msgstr "허리"
 msgid "负重 {percent}%"
 msgstr "무게 {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "돈주머니: {coins}"
@@ -43290,3 +43290,83 @@ msgstr "소해 서첩 한 장. 종이는 초당에서 재단한 것이고, 첩�
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "벼루에는 아직 그날 밤 간 먹이 있다.\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "관"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "목"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "옷"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "갑"
+
+msgctxt "bag"
+msgid "披"
+msgstr "겉"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "띠"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "신"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "무"
+
+msgctxt "bag"
+msgid "副"
+msgstr "부"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "패"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "팔"
+
+msgctxt "bag"
+msgid "指"
+msgstr "지"
+
+msgctxt "bag"
+msgid "手"
+msgstr "손"
+
+msgctxt "bag"
+msgid "足"
+msgstr "발"
+
+msgid "在身"
+msgstr "장비"
+
+msgid "脚部"
+msgstr "발"
+
+msgid "佩"
+msgstr "장"
+
+msgid "穿"
+msgstr "착"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "피해"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "방어"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "경공"

@@ -7360,8 +7360,8 @@ msgstr "腰部"
 msgid "负重 {percent}%"
 msgstr "負重 {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "錢袋：{coins}"
@@ -43271,3 +43271,83 @@ msgstr "一張小楷字帖，紙是草堂裡裁的，帖上只有兩個字：回
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "硯裡還是那一夜磨的墨。\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "頭"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "頸"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "衣"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "甲"
+
+msgctxt "bag"
+msgid "披"
+msgstr "披"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "腰"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "靴"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "兵"
+
+msgctxt "bag"
+msgid "副"
+msgstr "副"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "盾"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "腕"
+
+msgctxt "bag"
+msgid "指"
+msgstr "指"
+
+msgctxt "bag"
+msgid "手"
+msgstr "手"
+
+msgctxt "bag"
+msgid "足"
+msgstr "足"
+
+msgid "在身"
+msgstr "在身"
+
+msgid "脚部"
+msgstr "腳部"
+
+msgid "佩"
+msgstr "佩"
+
+msgid "穿"
+msgstr "穿"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "傷害"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "防護"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "輕功"

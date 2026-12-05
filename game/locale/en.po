@@ -3709,8 +3709,8 @@ msgstr "Waist"
 msgid "负重 {percent}%"
 msgstr "Load {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "Purse: {coins}"
@@ -43363,3 +43363,83 @@ msgstr "A copybook sheet of small regular script, the paper cut in the thatched 
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "The ink in the stone is still the ink you ground that night.\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "Head"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "Neck"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "Clothes"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "Armor"
+
+msgctxt "bag"
+msgid "披"
+msgstr "Surcoat"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "Waist"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "Boots"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "Weapon"
+
+msgctxt "bag"
+msgid "副"
+msgstr "Off hand"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "Shield"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "Wrists"
+
+msgctxt "bag"
+msgid "指"
+msgstr "Finger"
+
+msgctxt "bag"
+msgid "手"
+msgstr "Hands"
+
+msgctxt "bag"
+msgid "足"
+msgstr "Feet"
+
+msgid "在身"
+msgstr "Equipped"
+
+msgid "脚部"
+msgstr "Feet"
+
+msgid "佩"
+msgstr "held"
+
+msgid "穿"
+msgstr "worn"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "Damage"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "Armor"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "Dodge"

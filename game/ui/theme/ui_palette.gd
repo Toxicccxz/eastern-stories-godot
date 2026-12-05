@@ -42,6 +42,18 @@ const BONE_TILE := Color("d8cdb6")
 const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
+## The 背包's 蓝印花布 (背包页, DECISIONS「背包页」): the dyed cloth, a patch sewn on it, the seam
+## round a patch, a row under the pointer and the row read, the undyed thread and the undyed side.
+const INDIGO := Color("27405a")
+const INDIGO_DEEP := Color("1f3447")
+const INDIGO_SEAM := Color("16283a")
+const INDIGO_HOVER := Color("314c66")
+const INDIGO_LIGHT := Color("3a5876")
+const COTTON := Color("c9d6dc")
+const UNDYED := Color("e6dcc2")
+## Writing on paper: its lines, and the smaller words beside them.
+const UMBER := Color("4a3a28")
+const SEPIA := Color("7a6247")
 ## The focus rim and cursor.
 const FOCUS := LANTERN
 ## A recess cut into the wood (a text field, a scroll track).

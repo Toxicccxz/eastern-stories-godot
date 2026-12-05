@@ -7425,8 +7425,8 @@ msgstr "Пояс"
 msgid "负重 {percent}%"
 msgstr "Ноша {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "Кошелёк: {coins}"
@@ -47969,3 +47969,83 @@ msgstr "Лист прописи мелким уставным письмом, б
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "В тушечнице всё ещё тушь, растёртая той ночью.\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "Голова"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "Шея"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "Одежда"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "Доспех"
+
+msgctxt "bag"
+msgid "披"
+msgstr "Накидка"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "Пояс"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "Сапоги"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "Оружие"
+
+msgctxt "bag"
+msgid "副"
+msgstr "Вторая рука"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "Щит"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "Запястья"
+
+msgctxt "bag"
+msgid "指"
+msgstr "Палец"
+
+msgctxt "bag"
+msgid "手"
+msgstr "Руки"
+
+msgctxt "bag"
+msgid "足"
+msgstr "Ступни"
+
+msgid "在身"
+msgstr "Снаряжение"
+
+msgid "脚部"
+msgstr "Ступни"
+
+msgid "佩"
+msgstr "в руке"
+
+msgid "穿"
+msgstr "надето"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "Урон"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "Защита"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "Лёгкий шаг"

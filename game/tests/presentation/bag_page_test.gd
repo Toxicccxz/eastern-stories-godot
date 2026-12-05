@@ -1,0 +1,253 @@
+extends RefCounted
+
+## 背包页 (DECISIONS「背包页」): the cloth's parts from left to right (the rail, the list with
+## the 钱袋 under it, the tag, 在身) on the owner's screen; the body gone and the tag laid
+## across on a 1280×720 window, the rail's patches on one line; a row's seal in place of its
+## slot's words; the tag's kind line and tiles (▲ ▼ against what is on); a place on the body
+## reading what is in it without taking the keys; the ring on the place of the thing read; one
+## row down at a time; a mark only in one square character. TEST-ONLY rows, made here.
+
+const PanelScene := preload("res://scenes/ui/player_inventory_panel.tscn")
+
+## The page in the menu on a 1920×1080 screen (1440×810 logical) and in a 1280×720 window (960×540).
+const OWNER_PAGE := Vector2(1312, 626)
+const WINDOW_PAGE := Vector2(825, 360)
+
+const SWORD: StringName = &"es2:obj/longsword"
+const HAT: StringName = &"es2:d/choyin/obj/hat"
+const CAKE: StringName = &"es2:d/choyin/npc/obj/cake"
+
+var _count: int = 0
+var _failures: Array[String] = []
+
+
+func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	_test_marks()
+	_test_labels()
+	var panel: PlayerInventoryPanel = PanelScene.instantiate()
+	tree.root.add_child(panel)
+	panel.set_burden(56)
+	panel.size = OWNER_PAGE
+	panel.show_inventory(_rows())
+	await _settle(tree)
+	_test_owner_layout(panel)
+	_test_rows(panel)
+	_test_tag(panel)
+	await _test_places(tree, panel)
+	await _test_keys(tree, panel)
+	_test_one_row_down(panel)
+	_test_flight(panel)
+	panel.size = WINDOW_PAGE
+	await _settle(tree)
+	_test_window_layout(panel)
+	panel.size = OWNER_PAGE
+	await _settle(tree)
+	_check(panel.cloth.figure.visible and not panel.cloth.rail_short and not panel.inspect_well.head.visible, "the window grown again: the page as it was")
+	panel.show_inventory([])
+	await _settle(tree)
+	_check(panel.empty_label.visible and not panel.row_scroll.visible and not panel.inspect_well.visible, "nothing carried: the section's line, no tag")
+	_check(panel.cloth.figure.visible and panel.cloth.figure.worn_in(&"head") == null, "nothing on: the body stands with its places empty")
+	panel.queue_free()
+	await tree.process_frame
+	return {"assertions": _count, "failures": _failures}
+
+
+## A sword in the bag and a 军刀 in hand, a hat on and one in the bag, a cake.
+func _rows() -> Array[PlayerInventoryRowProjection]:
+	var slot := PlayerInventoryRowProjection.EquipmentSlot
+	return [
+		PlayerInventoryRowProjection.new(&"t:sword", SWORD, "长剑", "一把长剑。", 1, &"weapon", slot.NONE, &"sword", 25, 0, true, false, &"", null, false, false, -2),
+		PlayerInventoryRowProjection.new(&"t:blade", SWORD, "军刀", "一把军刀。", 1, &"weapon", slot.PRIMARY, &"blade", 14, 0, false, true, &"", null, false, false, -1),
+		PlayerInventoryRowProjection.new(&"t:hat", HAT, "玉带冠", "一顶帽冠。", 1, &"armor", slot.WORN, &"", 0, 0, false, false, &"head", ArmorNumericModifiers.new(2), false, true),
+		PlayerInventoryRowProjection.new(&"t:cap", HAT, "旧帽", "一顶旧帽。", 1, &"armor", slot.NONE, &"", 0, 0, false, false, &"head", ArmorNumericModifiers.new(5, 0, 0, 0, -1), true, false),
+		PlayerInventoryRowProjection.new(&"t:cake", CAKE, "烧饼", "一块烧饼。", 3, &"food"),
+	]
+
+
+func _test_marks() -> void:
+	_check(BagCloth.one_square("头") and BagCloth.one_square("着") and BagCloth.one_square("착"), "one character of a script written in squares is a mark")
+	_check(not BagCloth.one_square("Head") and not BagCloth.one_square("H") and not BagCloth.one_square("") and not BagCloth.one_square("头部"), "a word, a Latin letter, nothing: no mark")
+	var marks: Dictionary[String, bool] = {}
+	for key: StringName in BagFigure.LEFT + BagFigure.RIGHT:
+		var mark: String = BagFigure.mark_of(key)
+		_check(BagCloth.one_square(mark), "%s has its mark in the source language: %s" % [key, mark])
+		marks[mark] = true
+	_check(marks.size() == 14 and BagFigure.mark_of(&"none").is_empty(), "fourteen places, a mark each")
+
+
+func _test_labels() -> void:
+	var rows: Array[PlayerInventoryRowProjection] = _rows()
+	_check(PlayerInventoryPanel.carried_label(rows[1]) == "军刀" and PlayerInventoryPanel.row_label(rows[1]) == "军刀 · 主手", "the 背包's row names the thing; a list without seals says how it is on")
+	_check(PlayerInventoryPanel.carried_label(rows[4]) == "烧饼 ×3" and PlayerInventoryPanel.row_label(rows[4]) == "烧饼 ×3", "a stack with its amount")
+	_check(BagFigure.place_of(rows[0]) == BagFigure.PRIMARY and BagFigure.place_of(rows[3]) == &"head" and BagFigure.place_of(rows[4]).is_empty() and BagFigure.place_of(null).is_empty(), "the place a thing is in or would be put")
+
+
+func _test_owner_layout(panel: PlayerInventoryPanel) -> void:
+	var cloth: BagCloth = panel.cloth
+	var rail: Rect2 = cloth.rail.get_rect()
+	var list: Rect2 = cloth.list_scroll.get_rect()
+	var tag: Rect2 = cloth.tag.get_rect()
+	var figure: Rect2 = cloth.figure.get_rect()
+	_check(cloth.figure.visible and rail.end.x <= list.position.x and list.end.x < tag.position.x and tag.end.x < figure.position.x and figure.end.x <= cloth.size.x, "the rail, the list, the tag, the body from left to right: %s %s %s %s" % [rail, list, tag, figure])
+	var purse: Rect2 = cloth.purse.get_rect()
+	_check(purse.position.y >= list.end.y and is_equal_approx(purse.position.x, rail.position.x) and is_equal_approx(purse.end.x, list.end.x), "the 钱袋 under the rail and the list: %s" % purse)
+	_check(not cloth.rail_short and panel.section_buttons[0].text == "全部\n5" and rail.size.y >= cloth.rail.get_combined_minimum_size().y, "the rail's patches at two lines: %s" % panel.section_buttons[0].text)
+	_check(not cloth.tag.head.visible and cloth.tag.model_mount.get_parent() == cloth.tag.body and cloth.tag.names.get_parent() == cloth.tag.body, "the thing over its name on a high page")
+	_check(tag.size.x <= BagCloth.TAG_MOST + 0.5 and tag.size.x >= BagCloth.TAG_LEAST, "the tag within its widths: %s" % tag.size.x)
+	_check(panel.burden_label.is_visible_in_tree() and panel.burden_label.text == "负重 56%" and cloth.figure.is_ancestor_of(panel.burden_label), "the 负重 at the body's foot")
+	_check(cloth.get_minimum_size().y <= WINDOW_PAGE.y, "a 1280×720 window holds the page without scrolling: %s" % cloth.get_minimum_size())
+	for place: BagFigure.Place in cloth.figure.places.values():
+		_check(Rect2(Vector2.ZERO, cloth.figure.size).encloses(place.get_rect()) and place.size.x >= BagFigure.CELL_LEAST and is_equal_approx(place.size.x, place.size.y), "%s inside the body's patch, square" % place.name)
+
+
+func _test_rows(panel: PlayerInventoryPanel) -> void:
+	_check(panel.row_container.get_child_count() == 5 and panel.listed_rows()[0].item_instance_id == &"t:blade" and panel.listed_rows()[1].item_instance_id == &"t:hat", "what is on first: in hand, then worn")
+	var held: Button = panel.row_buttons[&"t:blade"]
+	var worn: Button = panel.row_buttons[&"t:hat"]
+	var off: Button = panel.row_buttons[&"t:sword"]
+	_check(held.text == "军刀" and held.tooltip_text == "主手" and worn.tooltip_text == "已穿戴" and off.tooltip_text.is_empty(), "a row on says how in its hint, not in its name: %s | %s" % [held.text, held.tooltip_text])
+	_check(held.get_theme_stylebox(&"normal").content_margin_right == PlayerInventoryPanel.SEAL_ROOM and off.get_theme_stylebox(&"normal").content_margin_right < PlayerInventoryPanel.SEAL_ROOM, "the name of what is on stops short of its seal")
+	_check(held.draw.get_connections().size() == 1 and off.draw.get_connections().is_empty(), "a seal only on what is on")
+	for row: Node in panel.row_container.get_children():
+		var button := row as Button
+		_check(button.theme_type_variation == &"BagRowButton" and button.pressed.get_connections().size() == 1, "%s: a row on the cloth, pressed once" % button.name)
+
+
+func _test_tag(panel: PlayerInventoryPanel) -> void:
+	var tag: BagTag = panel.inspect_well
+	panel.select_item(&"t:sword")
+	_check(tag.visible and tag.title.text == "长剑" and tag.kind.text == "武器 · 剑", "the tag's name and kind: %s | %s" % [tag.title.text, tag.kind.text])
+	_check(tag.tiles.said() == (["伤害 25 ▲11", "轻功 -2 ▼1"] as Array[String]), "a weapon's tiles against the one in hand: %s" % [tag.tiles.said()])
+	_check(panel.compare_label.visible and panel.compare_label.get_theme_color(&"font_color") == BagTag.BETTER_INK, "the comparison in ink that reads on paper")
+	_check(panel.inspection_display() == "长剑\n一把长剑。\n类别：武器\n装备：未装备\n兵器：剑\n伤害：25\n轻功：-2\n" + panel.compare_label.text, "what the tag says as lines: " + panel.inspection_display())
+	panel.select_item(&"t:blade")
+	_check(tag.kind.text == "武器 · 刀 · 主手" and tag.tiles.said() == (["伤害 14", "轻功 -1"] as Array[String]) and not panel.compare_label.visible, "the one in hand: its numbers alone: %s | %s" % [tag.kind.text, tag.tiles.said()])
+	panel.select_item(&"t:cap")
+	_check(tag.kind.text == "防具 · 头部" and tag.tiles.said() == (["防护 +5 ▲3", "轻功 -1 ▼1"] as Array[String]), "armour against the one worn in its place: %s" % [tag.tiles.said()])
+	panel.select_item(&"t:hat")
+	_check(tag.kind.text == "防具 · 头部 · 已穿戴" and tag.tiles.said() == (["防护 +2"] as Array[String]), "what is worn: %s | %s" % [tag.kind.text, tag.tiles.said()])
+	panel.select_item(&"t:cake")
+	_check(tag.kind.text == "食物 · ×3" and not tag.tiles.visible and tag.tiles.get_minimum_size().y == 0.0, "no numbers: no tiles: " + tag.kind.text)
+	_check(panel.action_rows.find_child("Drop", true, false) is Button and tag.is_ancestor_of(panel.action_rows) and tag.scroll.follow_focus, "what can be done with it on the tag; the keys bring it in sight")
+	# The name twice the body's size while it stands on one line.
+	_check(tag.title.get_theme_font_size(&"font_size") == GameTheme.BODY_SIZE * 2, "a short name large: %d" % tag.title.get_theme_font_size(&"font_size"))
+	tag.retitle("一个长得一行写不下、只好写小一点的名字啊啊啊啊啊啊啊啊", UiPalette.INK)
+	tag._arrange()
+	_check(tag.title.get_theme_font_size(&"font_size") == GameTheme.BODY_SIZE, "a long one at the body's size")
+	panel.select_item(&"t:sword")
+
+
+func _test_places(tree: SceneTree, panel: PlayerInventoryPanel) -> void:
+	var figure: BagFigure = panel.cloth.figure
+	_check(figure.places.size() == 14 and figure.worn_in(BagFigure.PRIMARY).item_instance_id == &"t:blade" and figure.worn_in(&"head").item_instance_id == &"t:hat" and figure.worn_in(&"waist") == null, "what is on, by place")
+	var head: BagFigure.Place = figure.places[&"head"]
+	var hand: BagFigure.Place = figure.places[BagFigure.PRIMARY]
+	_check(head.tooltip_text == "玉带冠 · 头部" and figure.places[&"waist"].tooltip_text == "腰部" and hand.tooltip_text == "军刀 · 主手", "a place's hint: the thing and the place, or the place: " + head.tooltip_text)
+	# The ring follows the thing read (a row picked, not only a rebuilt page).
+	panel.select_item(&"t:sword")
+	_check(not head.read and not hand.read, "a thing not on: no place ringed")
+	panel.select_item(&"t:hat")
+	_check(head.read and not hand.read, "the thing read is on: its place ringed")
+	panel.select_item(&"t:blade")
+	_check(hand.read and not head.read, "another read: the ring moves")
+	# A place read keeps the keys.
+	panel.select_item(&"t:cake")
+	head.grab_focus()
+	await tree.process_frame
+	_check(panel.selected_item() == &"t:hat" and head.has_focus() and panel.row_buttons[&"t:hat"].button_pressed and panel.inspect_well.title.text == "玉带冠", "the keys on a place: the thing in it is read, the keys stay")
+	_check(figure.heading.text == "在身 · 头部", "the heading names the place the keys are on: " + figure.heading.text)
+	figure.places[&"waist"].grab_focus()
+	await tree.process_frame
+	_check(panel.selected_item() == &"t:hat" and figure.heading.text == "在身 · 腰部", "an empty place reads nothing")
+	# From a section that does not list it: 全部 shows it.
+	panel.show_section(InventorySections.Section.SUPPLIES)
+	_check(panel.current_section() == InventorySections.Section.SUPPLIES and not panel.row_buttons.has(&"t:blade"), "补给 lists no weapon")
+	hand.pressed.emit()
+	await tree.process_frame
+	_check(panel.current_section() == InventorySections.Section.ALL and panel.selected_item() == &"t:blade" and panel.row_buttons[&"t:blade"].button_pressed, "a place read from another section: 全部, the thing read")
+	tree.root.gui_release_focus()
+	await tree.process_frame
+	_check(figure.heading.text == "在身", "the keys gone: the heading alone")
+
+
+## Keys and pad: the rail, the list, the tag's actions, the body, from left to right; up and
+## down stay in the column they are in.
+func _test_keys(tree: SceneTree, panel: PlayerInventoryPanel) -> void:
+	panel.show_section(InventorySections.Section.GEAR)
+	panel.select_item(&"t:sword")
+	await _settle(tree)
+	var row: Button = panel.row_buttons[&"t:sword"]
+	_check(row.find_valid_focus_neighbor(SIDE_LEFT) == panel.section_buttons[InventorySections.Section.GEAR], "left from a row: the section it is listed under")
+	var chips: Array[Node] = panel.action_rows.find_children("*", "Button", true, false)
+	_check(chips.size() == 2 and row.find_valid_focus_neighbor(SIDE_RIGHT) == chips[0], "right from the row read: its first action")
+	for chip: Button in chips:
+		_check(chip.find_valid_focus_neighbor(SIDE_LEFT) == row, "%s: left is the row read" % chip.name)
+		for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
+			_check(panel.action_rows.is_ancestor_of(chip.find_valid_focus_neighbor(side)), "%s: up and down stay among the actions" % chip.name)
+	_check(panel.cloth.figure.is_ancestor_of((chips[1] as Button).find_valid_focus_neighbor(SIDE_RIGHT)), "right from the last action: the body")
+	var figure: BagFigure = panel.cloth.figure
+	var head: BagFigure.Place = figure.places[&"head"]
+	var feet: BagFigure.Place = figure.places[&"feet"]
+	_check(head.find_valid_focus_neighbor(SIDE_TOP) == head and head.find_valid_focus_neighbor(SIDE_BOTTOM) == figure.places[&"neck"] and head.find_valid_focus_neighbor(SIDE_RIGHT) == figure.places[BagFigure.PRIMARY], "the body's places: down the column, across to the other")
+	_check(feet.find_valid_focus_neighbor(SIDE_BOTTOM) == feet and feet.find_valid_focus_neighbor(SIDE_RIGHT) == feet and feet.find_valid_focus_neighbor(SIDE_LEFT) == figure.places[&"boots"], "and no further than the body's edge")
+	_check(panel.inspect_well.is_ancestor_of(head.find_valid_focus_neighbor(SIDE_LEFT)), "left from the body: the tag")
+	panel.show_section(InventorySections.Section.ALL)
+	panel.select_item(&"t:sword")
+
+
+func _test_one_row_down(panel: PlayerInventoryPanel) -> void:
+	panel.select_item(PlayerInventoryPanel.PURSE)
+	_check(panel.purse_button.button_pressed and panel.inspect_well.title.text == "钱袋" and panel.inspect_well.kind.text == "钱币", "the 钱袋 read on the tag")
+	panel.cloth.figure.place_read.emit(&"head")
+	_check(not panel.purse_button.button_pressed and panel.row_buttons[&"t:hat"].button_pressed, "a place read after the 钱袋: the 钱袋 comes up")
+	panel.select_item(PlayerInventoryPanel.PURSE)
+	panel.show_section(InventorySections.Section.GEAR)
+	_check(panel.purse_button.button_pressed and _down(panel) == 1, "another section while the 钱袋 is read: it stays the one down")
+	panel.show_section(InventorySections.Section.ALL)
+	panel.select_item(&"t:sword")
+	_check(not panel.purse_button.button_pressed and _down(panel) == 1, "one row down at a time")
+
+
+func _down(panel: PlayerInventoryPanel) -> int:
+	var down: int = 1 if panel.purse_button.button_pressed else 0
+	for button: Button in panel.row_buttons.values():
+		if button.button_pressed:
+			down += 1
+	return down
+
+
+func _test_flight(panel: PlayerInventoryPanel) -> void:
+	var moving: bool = GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
+	var picture := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	panel.cloth.fly(picture, Vector2(10, 10), Vector2(200, 100), null)
+	_check(panel.cloth._over.flying() == moving, "a thing flies only where the menu moves")
+	panel.cloth._over.step(BagCloth.FLIGHT * 2.0)
+	_check(not panel.cloth._over.flying(), "and lands")
+	panel.cloth.fly(null, Vector2.ZERO, Vector2.ONE, null)
+	_check(not panel.cloth._over.flying(), "no picture: nothing flies")
+
+
+func _test_window_layout(panel: PlayerInventoryPanel) -> void:
+	var cloth: BagCloth = panel.cloth
+	_check(not cloth.figure.visible, "a 1280×720 window: no room for the body beside the tag")
+	_check(cloth.rail_short and panel.section_buttons[0].text == "全部 5", "the rail's patches on one line: " + panel.section_buttons[0].text)
+	var rail: Rect2 = cloth.rail.get_rect()
+	var purse: Rect2 = cloth.purse.get_rect()
+	_check(rail.size.y >= cloth.rail.get_combined_minimum_size().y and rail.end.y <= purse.position.y, "the rail whole above the 钱袋: %s over %s" % [rail, purse])
+	var tag: BagTag = cloth.tag
+	_check(tag.head.visible and tag.model_mount.get_parent() == tag.head and tag.names.get_parent() == tag.head, "the thing beside its name on a low page")
+	_check(tag.model_view.custom_minimum_size.x <= BagTag.ACROSS_MODEL.y, "and smaller: %s" % tag.model_view.custom_minimum_size)
+	var drop := panel.action_rows.find_child("Drop", true, false) as Button
+	_check(drop != null and tag.scroll.get_global_rect().grow(1.0).encloses(drop.get_global_rect()), "what can be done with it in sight without scrolling: %s in %s" % [drop.get_global_rect() if drop != null else Rect2(), tag.scroll.get_global_rect()])
+	_check(cloth.tag.get_rect().end.x <= cloth.size.x and cloth.list_scroll.get_rect().end.x < cloth.tag.get_rect().position.x, "the tag beside the list, on the cloth")
+
+
+func _settle(tree: SceneTree) -> void:
+	for i: int in 4:
+		await tree.process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+	_count += 1
+	if not condition:
+		_failures.append(message)
