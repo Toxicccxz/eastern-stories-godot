@@ -12,9 +12,13 @@
     "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {
-    "ambient": {"dawn": "d0c0a0", "day": "d8ccb0", "dusk": "d0a080", "night": "6a6478", "midnight": "605a74"},
+    "ambient": {"dawn": "d0c0a0", "day": "d8ccb0", "dusk": "d0a080", "night": "566986", "midnight": "4c5f7b"},
     "ambient_energy": {"dawn": 0.4, "day": 0.42, "dusk": 0.42, "night": 0.34, "midnight": 0.32},
-    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffb080", "night": "a0b8ec", "midnight": "9ab4ec"},
-    "sun_energy": {"dawn": 0.28, "day": 0.4, "dusk": 0.32, "night": 0.1, "midnight": 0.08}
+    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffb080", "night": "beb6a7", "midnight": "bbb29f"},
+    "sun_energy": {"dawn": 0.28, "day": 0.4, "dusk": 0.32, "night": 0.1, "midnight": 0.08},
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "162639", "midnight": "0e1b29"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   }
 }

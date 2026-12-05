@@ -76,7 +76,9 @@ func _check_light(tree: SceneTree) -> void:
 
 ## Every region's night (data/<region>/voxel/light.json): a colour of its own, the small hours deeper,
 ## the windows and lamps brighter with a halo; between them the regions run from green to purple.
-## 皇城's courts are `courtyard` maps and read `indoor`, so that section carries its night as well.
+## Walled courts and rooms read `indoor`: the street's night sky round them, deeper (a room sits in
+## a flat backdrop), the room's light tinted with it more softly (lamps own a room); a court that
+## writes a night sky of its own writes that one.
 func _check_regions() -> void:
 	var hues: Dictionary = {}
 	var seen: int = 0
@@ -86,18 +88,29 @@ func _check_regions() -> void:
 			continue
 		seen += 1
 		var light: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		var sections: Array[String] = ["outdoor"]
-		if region == "imperial":
-			sections.append("indoor")
-		for section: String in sections:
+		for section: String in ["outdoor", "indoor"]:
 			var own: Dictionary = light[section]
 			var night: Color = Color(String(own["sky"]["night"]))
 			var small_hours: Color = Color(String(own["sky"]["midnight"]))
 			var ambient: Color = Color(String(own["ambient"]["night"]))
-			_check(night.s >= 0.4 and night.v >= 0.12 and night.v <= 0.4 and ambient.s >= 0.25, "%s %s: a night with a colour, neither grey-black nor day-bright (sky %s, ambient %s)" % [region, section, night.to_html(false), ambient.to_html(false)])
+			_check(night.s >= 0.4 and night.v >= (0.1 if section == "indoor" else 0.12) and night.v <= 0.4 and ambient.s >= (0.2 if section == "indoor" else 0.25), "%s %s: a night with a colour, neither grey-black nor day-bright (sky %s, ambient %s)" % [region, section, night.to_html(false), ambient.to_html(false)])
 			_check(small_hours.get_luminance() < night.get_luminance() and small_hours.s >= 0.4, "%s %s: the small hours deeper, still coloured" % [region, section])
 			_check(float(own.get("window_glow", 0.0)) > 1.0 and float(own.get("lamp_glow", 0.0)) > 1.0 and own.get("bloom") is Dictionary, "%s %s: windows and lamps brighter by night, a halo" % [region, section])
-		hues[int(Color(String(light["outdoor"]["sky"]["night"])).h * 18.0)] = true
+		var street: Color = Color(String(light["outdoor"]["sky"]["night"]))
+		var roofed: String = String(light["indoor"]["sky"]["night"])
+		_check(absf(Color(roofed).h - street.h) < 0.02 and Color(roofed).v < street.v, "%s: the street's night sky round its courts and rooms, deeper (%s, street %s)" % [region, roofed, street.to_html(false)])
+		for file: String in DirAccess.get_files_at("res://data/%s/voxel" % region):
+			var config: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s/voxel/%s" % [region, file])) if file.ends_with(".json") else null
+			if not config is Dictionary or not bool((config as Dictionary).get("courtyard", false)):
+				continue
+			var own_light: Dictionary = (config as Dictionary).get("light", {})
+			var skies: Array = [own_light.get("sky")]
+			for area: Dictionary in own_light.get("areas", []):
+				skies.append(area.get("sky"))
+			for sky: Variant in skies:
+				var written: String = String((sky as Array)[1]) if sky is Array else (String((sky as Dictionary).get("night", roofed)) if sky is Dictionary else roofed)
+				_check(written == roofed, "%s/%s: a court's own night sky is its region's (%s, region %s)" % [region, file, written, roofed])
+		hues[int(street.h * 18.0)] = true
 	_check(seen >= 19, "every region but 阴间 is looked at: %d" % seen)
 	_check(hues.size() >= 5 and hues.keys().min() <= 8 and hues.keys().max() >= 14, "the regions' nights differ, from green to purple: %d kinds of hue" % hues.size())
 	var death: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/death/voxel/light.json"))["outdoor"]
