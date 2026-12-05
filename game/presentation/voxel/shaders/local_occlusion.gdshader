@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode depth_draw_opaque, cull_back;
 #include "occlusion_mask.gdshaderinc"
+#include "crown_sway.gdshaderinc"
 
 void vertex() {
+	VERTEX = crown_sway(MODEL_MATRIX, VERTEX);
 	world_vertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
