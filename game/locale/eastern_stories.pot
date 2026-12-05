@@ -5308,11 +5308,11 @@ msgstr ""
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
+#. between two conditions on the HUD (蛇毒).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#. between two conditions on the HUD (蛇毒).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/character_sheet.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -11421,16 +11421,6 @@ msgstr ""
 msgid "拿多少钱塞给{npc}？"
 msgstr ""
 
-#. guide.family paragraphs
-#: ui/world/character_sheet.gd data/common/codex.json
-msgid "身份"
-msgstr ""
-
-#. the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
-#: ui/world/character_sheet.gd
-msgid "历练"
-msgstr ""
-
 #. guide.health title
 #: ui/world/character_sheet.gd data/common/codex.json
 msgid "精气神"
@@ -11445,13 +11435,27 @@ msgstr ""
 msgid "天赋"
 msgstr ""
 
-#. the character sheet (score): name, gender and age.
+#: ui/world/character_sheet.gd ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd
+msgid "装备"
+msgstr ""
+
+#. the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
 #: ui/world/character_sheet.gd
-msgid "{name} · {gender} · {age}岁"
+msgid "历练"
 msgstr ""
 
 #: ui/world/character_sheet.gd
 msgid "(鬼气) "
+msgstr ""
+
+#. the character sheet (score), under the name: gender and age.
+#: ui/world/character_sheet.gd
+msgid "{gender} · {age}岁"
+msgstr ""
+
+#. the character sheet, at the foot of 精气神: nothing ails one (no poison, no drink, no cold).
+#: ui/world/character_sheet.gd
+msgid "无恙"
 msgstr ""
 
 #. the character sheet: potential and the potential spent.
@@ -11466,17 +11470,21 @@ msgstr ""
 
 #. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "可用潜能 {unspent} / {cap}"
+msgid "（已满，先去请教或自学）"
 msgstr ""
 
-#. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "（已满，先去请教或自学）"
+msgid "可用潜能 {unspent} / {cap}"
 msgstr ""
 
 #. the character sheet (A2 落后补偿): {region} recommends {recommended} combat experience; below it the player's gains are {percent}% larger.
 #: ui/world/character_sheet.gd
 msgid "落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。"
+msgstr ""
+
+#. the character sheet (A2 落后补偿), a short mark beside the 修为 heading: the player's gains are {percent}% larger here (the whole sentence is its hint).
+#: ui/world/character_sheet.gd
+msgid "落后补偿 +{percent}%"
 msgstr ""
 
 #. the character sheet's 历练 block before any reward.
@@ -11485,7 +11493,7 @@ msgid "还没有历练。切磋取胜、了结一段经历、第一次到一个�
 msgstr ""
 
 #. the character sheet's 历练 block: {count} more rewards than the lines shown.
-#: ui/world/character_sheet.gd
+#: ui/world/character_sheet.gd ui/world/deed_trail.gd
 msgid "……还有 {count} 项"
 msgstr ""
 
@@ -11747,10 +11755,6 @@ msgstr ""
 
 #: ui/world/inventory_sections.gd
 msgid "全部"
-msgstr ""
-
-#: ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd
-msgid "装备"
 msgstr ""
 
 #: ui/world/inventory_sections.gd
@@ -24912,6 +24916,11 @@ msgstr ""
 #. guide.family paragraphs
 #: data/common/codex.json
 msgid "门派重师门伦理和辈分，以入门先后排序，大多不许弟子再投别家。帮会、教派不以传授武功为主，帮规偏重要你去做事，进出也比门派容易。山寨、镖局、庄院规模小，入伙不易，入了以后有活干、有报酬。"
+msgstr ""
+
+#. guide.family paragraphs
+#: data/common/codex.json
+msgid "身份"
 msgstr ""
 
 #. guide.family paragraphs

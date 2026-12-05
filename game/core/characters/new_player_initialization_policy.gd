@@ -1,6 +1,8 @@
 class_name NewPlayerInitializationPolicy
 extends RefCounted
 
+## Each of the eight gifts a new character is born with (the 角色 page's star measures from it).
+const BIRTH_GIFT: int = 30
 
 ## Birth only: cannot take or reset an existing Player. No RNG/gift state.
 ## logind.c::init_new_player -> user.setup -> chard/human setup.
@@ -12,7 +14,7 @@ static func create(selected_gender: StringName, display_name: String) -> NewPlay
 		return null
 	var state: CharacterState = CharacterState.new()
 	state.gender = selected_gender
-	state.attributes = CharacterBaseAttributes.new(30, 30, 30, 30, 30, 30, 30, 30)
+	state.attributes = CharacterBaseAttributes.new(BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT, BIRTH_GIFT)
 	state.progression = CharacterProgressionState.new(0, 99, 0)
 	state.essence = _full_resource(CharacterDerivedValues.human_maximum_essence(facts.age))
 	state.vitality = _full_resource(CharacterDerivedValues.human_maximum_vitality(facts.age))

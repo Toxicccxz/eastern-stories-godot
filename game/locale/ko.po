@@ -41119,8 +41119,8 @@ msgstr "수위"
 msgid "天赋"
 msgstr "재질"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age}세"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age}세"
 
 msgid "(鬼气) "
 msgstr "(귀기) "
@@ -42837,3 +42837,12 @@ msgstr "장부방은 넓지 않다. 기다란 장부 탁자가 방의 절반을 
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "별채는 깔끔하게 정돈되어 있다. 침상 하나, 옷궤 하나, 창 아래 화장대 하나. 화장대 위에는 분도 연지도 없고 구리 거울 하나와 나무 빗 하나뿐이다. 침상 머리맡 벽에는 누렇게 바랜 갈대 그림이 붙어 있는데, 강가의 갈대꽃이 눈처럼 희다.\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age}세"
+
+msgid "无恙"
+msgstr "이상 없음"
+
+msgid "落后补偿 +{percent}%"
+msgstr "뒤처짐 보정 +{percent}%"
