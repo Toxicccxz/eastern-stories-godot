@@ -1407,15 +1407,30 @@
 			"legacy_source": "daemon/skill/mysterrier.c",
 			"perform": [
 				"hasten",
-				"backstroke"
+				"backstroke",
+				"hiddenstroke"
 			],
 			"perform_rules": {
 				"backstroke": {
 					"when": {
-						"mark": "学了回锋"
+						"all": [
+							{
+								"mark": "学了回锋"
+							},
+							{
+								"not": {
+									"mark": "学了藏锋"
+								}
+							}
+						]
 					},
 					"numbers": {
 						"force": 10
+					}
+				},
+				"hiddenstroke": {
+					"when": {
+						"mark": "学了藏锋"
 					}
 				}
 			},

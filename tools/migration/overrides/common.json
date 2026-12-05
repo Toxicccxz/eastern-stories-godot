@@ -16,6 +16,7 @@
 	],
 	"set": {
 		"common.npc.scholar.master": {
+			"calls": [{"after": 1, "reaction": true, "not_mark": "骆云舟说过收得稳", "when": {"any": [{"mark": "草堂留下了"}, {"mark": "草堂告辞了"}]}, "steps": [{"emote": "看你走过来，扇子停了一停。"}, {"say": "你这一步收得比我稳。……谁教的？"}, {"emote": "摆了摆手。"}, {"say": "算了，别说。"}, {"mark": "骆云舟说过收得稳"}]}],
 			"inquiry": {
 				"风泉": {
 					"rules": [

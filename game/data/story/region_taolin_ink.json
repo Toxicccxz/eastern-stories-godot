@@ -1,0 +1,71 @@
+{
+	"quests": [
+		{
+			"id": "region.taolin_ink",
+			"title": "一夜的墨",
+			"line": "region",
+			"region": "乔阴县城",
+			"sources": [
+				"native: 师娘彩蛋第二批 B2 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.4–§4.5, owner 2026-12-04「都照推荐」, 2026-12-05「开始做 B2」; DECISIONS「顾停云与回锋」) — 包 B2: after 「回锋」, a night grinding 顾停云's ink, the last stroke written together, and the choice: stay (「藏锋」, her old brush) or come for it in the morning (「回锋」, the copybook)."
+			],
+			"summary": "顾停云的字还没写完，她要你夜里来研墨。",
+			"starts": {
+				"mark": "学了回锋"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "grind",
+					"objective": "天黑以后到草堂，在书案前替顾停云研墨。",
+					"done": {
+						"mark": "墨磨好了"
+					},
+					"text": "她教了你「回锋」，说字还没写完。墨要磨一整夜，墨好了，她会说。",
+					"target": {
+						"map": "choyin.gu_cottage",
+						"zone": "choyin.cottage_room",
+						"npcs": [
+							"native.npc.gu_tingyun"
+						]
+					}
+				},
+				{
+					"id": "answer",
+					"weight": "small",
+					"objective": "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。",
+					"target": {
+						"map": "choyin.gu_cottage",
+						"zone": "choyin.cottage_room",
+						"npcs": [
+							"native.npc.gu_tingyun"
+						]
+					},
+					"options": [
+						{
+							"id": "stay",
+							"done": {
+								"mark": "草堂留下了"
+							},
+							"text": "你留下了。天亮的时候，那一幅写完了；她把那一笔叫作「藏锋」，又给了你一支用秃了的旧笔。",
+							"reward": {
+								"deed": "在顾停云的草堂里研了一夜的墨，学到了「藏锋」"
+							}
+						},
+						{
+							"id": "leave",
+							"done": {
+								"mark": "草堂告辞了"
+							},
+							"text": "你告辞了。第二天一早，她把写好的一幅给了你，帖上就两个字：回锋。",
+							"reward": {
+								"deed": "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

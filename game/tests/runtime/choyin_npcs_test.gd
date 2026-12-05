@@ -134,7 +134,7 @@ func _test_people() -> void:
 func _test_arts() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var steps: SkillDefinition = catalog.skill(&"mysterrier")
-	_check(steps.display_name == "步玄七诀" and steps.can_enable_for(&"dodge") and steps.can_enable_for(&"move") and steps.perform_functions == [&"hasten", &"backstroke"] and steps.dodge_messages.size() == 5, "步玄七诀: dodge and move, 玄羽乱舞 (and 回锋, 师娘彩蛋第二批 B1)")
+	_check(steps.display_name == "步玄七诀" and steps.can_enable_for(&"dodge") and steps.can_enable_for(&"move") and steps.perform_functions == [&"hasten", &"backstroke", &"hiddenstroke"] and steps.dodge_messages.size() == 5, "步玄七诀: dodge and move, 玄羽乱舞 (and 回锋, 师娘彩蛋第二批 B1)")
 	_check(catalog.skill(&"mystforce").standard_force_hit and catalog.skill(&"mystforce").exert_functions.is_empty(), "步玄心法: std/force.c's hit, no exert file")
 	_check(catalog.skill(&"mystsword").action_set().actions().size() == 4 and catalog.skill(&"mystsword").can_enable_for(&"parry"), "小步玄剑: four moves, sword and parry")
 	var claw: SkillDefinition = catalog.skill(&"spicyclaw")

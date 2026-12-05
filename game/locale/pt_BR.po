@@ -43017,3 +43017,273 @@ msgstr "No fundo do pomar de pessegueiros abre-se uma pequena clareira de grama 
 
 msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
 msgstr "No salão de palha há apenas uma mesa de escrever, uma estante de livros e uma cama estreita. Sobre a mesa há um feltro estendido, preso por um peso de papel, e a tinta no tinteiro de pedra ainda está úmida. Nas paredes não há um só rolo em cursiva selvagem: tudo é escrita regular, e cada traço sabe frear. O papel da janela foi colado há pouco; as sombras do pomar caem sobre ele e se mexem com o vento.\n"
+
+msgid "书案 · 研墨"
+msgstr "Escrivaninha · Moer tinta"
+
+msgid "「藏锋」"
+msgstr "\"Ponta oculta\""
+
+msgid "「藏锋」只能在战斗中使用。"
+msgstr "\"Ponta oculta\" só pode ser usado em luta."
+
+msgid "「藏锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr "\"Ponta oculta\" só sai nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa."
+
+msgid "你的内力不够，使不出「藏锋」。"
+msgstr "Sua Força interior não basta para usar \"Ponta oculta\"."
+
+msgid "$N身形一敛，那一笔的锋芒收进了笔画里头，看着是停住了——门户已经守住了。"
+msgstr "$N{:o} se recolhe; a ponta daquele traço afunda dentro do próprio traço e parece que parou, mas a guarda já está fechada."
+
+msgid "桃林里的字条？我抄过好些张，都是送别的句子。前些日子多了一张新的，抄的是陶渊明的《停云》，空着一个字。那一手楷书写得真好，收笔收得一丝不乱——我在树底下站了半天，没敢填。"
+msgstr "Os bilhetes do pomar de pessegueiros? Copiei vários, todos versos de despedida. Uns dias atrás apareceu um novo: \"Nuvens paradas\", de Tao Yuanming, com uma palavra em branco. Que escrita regular bonita; cada traço fechava sem um fio fora do lugar. Fiquei um bom tempo debaixo da árvore e não tive coragem de preencher."
+
+msgid "看你走过来，扇子停了一停。"
+msgstr " vê você se aproximar; o leque para por um instante."
+
+msgid "你这一步收得比我稳。……谁教的？"
+msgstr "Seus passos param melhor que os meus. ...Quem te ensinou?"
+
+msgid "摆了摆手。"
+msgstr " faz um gesto com a mão."
+
+msgid "算了，别说。"
+msgstr "Deixa. Não me conte."
+
+msgid "桃林深处的草堂里，顾停云还在写她的楷书。桃枝上那张字条，空着的字已经补上了。"
+msgstr "No salão de palha, no fundo do pomar de pessegueiros, Gu Tingyun continua escrevendo sua escrita regular. No galho de pessegueiro, a palavra que faltava naquele bilhete já foi escrita."
+
+msgid "桃林深处的草堂，灯常常点到天亮。书案上的笔筒里，一直少着一支笔。"
+msgstr "No salão de palha, no fundo do pomar de pessegueiros, a lamparina muitas vezes fica acesa até o amanhecer. No porta-pincéis da escrivaninha, falta um pincel desde então."
+
+msgid "一夜的墨"
+msgstr "Uma noite de tinta"
+
+msgid "顾停云的字还没写完，她要你夜里来研墨。"
+msgstr "A caligrafia de Gu Tingyun não está terminada; ela quer que você venha à noite moer a tinta dela."
+
+msgid "天黑以后到草堂，在书案前替顾停云研墨。"
+msgstr "Depois que escurecer, ir ao salão de palha e moer tinta para Gu Tingyun na escrivaninha."
+
+msgid "她教了你「回锋」，说字还没写完。墨要磨一整夜，墨好了，她会说。"
+msgstr "Ela te ensinou o \"Traço de retorno\" e disse que a caligrafia não estava terminada. A tinta leva a noite inteira para moer; quando estiver pronta, ela avisa."
+
+msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
+msgstr "A tinta está moída. Responder a Gu Tingyun: ficar para vê-la terminar, ou voltar amanhã para buscar. De qualquer jeito, você aprende o mesmo golpe."
+
+msgid "你留下了。天亮的时候，那一幅写完了；她把那一笔叫作「藏锋」，又给了你一支用秃了的旧笔。"
+msgstr "Você ficou. Ao amanhecer o rolo estava terminado; ela chamou aquele traço de \"Ponta oculta\" e te deu um pincel velho, gasto até o toco."
+
+msgid "在顾停云的草堂里研了一夜的墨，学到了「藏锋」"
+msgstr "Moeu tinta a noite inteira no salão de Gu Tingyun e aprendeu a \"Ponta oculta\""
+
+msgid "你告辞了。第二天一早，她把写好的一幅给了你，帖上就两个字：回锋。"
+msgstr "Você se despediu. Na manhã seguinte, cedo, ela te deu a folha terminada, com só dois caracteres: Traço de retorno."
+
+msgid "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
+msgstr "Moeu tinta a noite inteira no salão de Gu Tingyun e levou uma folha de \"Traço de retorno\""
+
+msgid "那张字条还挂在桃枝上，空着的那个字已经有人补上了，墨色和别的字一样：「霭霭停云，濛濛时雨」。你顺着它指的那条小路走了进去。\n"
+msgstr "O bilhete continua pendurado no galho de pessegueiro. Alguém escreveu a palavra que faltava, com a mesma tinta das outras: \"Espessas, espessas, as nuvens paradas; fina, fina, a chuva em seu tempo.\" Você segue o caminho que ele aponta e entra.\n"
+
+msgid "研墨"
+msgstr "Moer tinta"
+
+msgid "书案上压着那一幅字，墨色很匀，末一笔看不出锋。笔筒里少了一支笔。\n"
+msgstr "Sobre a escrivaninha está aquele rolo, preso por um peso de papel; a tinta é uniforme e o último traço não deixa ver a ponta. Falta um pincel no porta-pincéis.\n"
+
+msgid "书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
+msgstr "Sobre a escrivaninha há uma folha nova com um único caractere, \"ting\", parar; o último traço fecha firme.\n"
+
+msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+msgstr "Na pedra de tinta ainda está a tinta que você moeu naquela noite. Ela já estendeu o papel."
+
+msgid "铺开一张纸，提笔蘸了你磨的墨，写了一个「停」字。写到最后一笔，她把笔放进你手里，握住你的手。"
+msgstr " estende uma folha, molha o pincel na tinta que você moeu e escreve o caractere \"ting\", parar. No último traço, ela põe o pincel na sua mão e fecha a dela sobre a sua."
+
+msgid "这一笔，你来收。"
+msgstr "Este traço, quem fecha é você."
+
+msgid "笔锋落下去，顿住，往回一勒。她的手没有松开。\n"
+msgstr "A ponta desce, para e volta num puxão. A mão dela não te solta.\n"
+
+msgid "这一幅还长。你是留下来，看我把它写完；还是明天来取？"
+msgstr "Este rolo ainda é longo. Você fica para me ver terminar, ou vem buscar amanhã?"
+
+msgid "顾停云在等你回答："
+msgstr "Gu Tingyun espera sua resposta:"
+
+msgid "留下，看她写完"
+msgstr "Ficar e vê-la terminar"
+
+msgid "留下来，看她把这一幅写完。\n这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n要留下吗？"
+msgstr "Ficar e vê-la terminar o rolo.\nDepois desta noite, algumas coisas só vocês dois vão saber; Luo Yunzhou nunca vai saber.\nVocê aprende o mesmo traço, que passa a se chamar \"Ponta oculta\": o mesmo golpe, igualmente forte.\nFicar?"
+
+msgid "没有松开你的手。"
+msgstr " não solta sua mão."
+
+msgid "灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
+msgstr "Ela apara o pavio uma vez, e outra. No papel da janela, duas sombras bem juntas; depois a lamparina se apaga.\n"
+
+msgid "桃林里的天光透进窗纸的时候，案上那一幅已经写完了。\n"
+msgstr "Quando a luz do pomar de pessegueiros atravessa o papel da janela, o rolo da escrivaninha já está terminado.\n"
+
+msgid "把那一幅推到你面前，指着最后一笔。"
+msgstr " empurra o rolo para a sua frente e aponta o último traço."
+
+msgid "锋藏在笔画里头，不露出来。看着是停住了，其实是收回来了。"
+msgstr "A ponta fica escondida dentro do traço; não aparece. Parece que parou, mas na verdade voltou."
+
+msgid "这一笔，夜里写的，就叫「藏锋」吧。"
+msgstr "Este traço foi escrito à noite. Vamos chamá-lo de \"Ponta oculta\"."
+
+msgid "从笔筒里抽出一支用秃了的旧笔，放在你手心里。"
+msgstr " tira do porta-pincéis um pincel velho, gasto até o toco, e o põe na palma da sua mão."
+
+msgid "我写了十年的笔。收着。"
+msgstr "Escrevi com este pincel por dez anos. Guarde."
+
+msgid "明天来取"
+msgstr "Voltar amanhã para buscar"
+
+msgid "明天来取。\n她会把写好的一幅给你，这一笔还叫「回锋」。\n要告辞吗？"
+msgstr "Voltar amanhã para buscar o rolo.\nEla vai te dar a folha terminada, e o traço continua se chamando \"Traço de retorno\".\nDespedir-se?"
+
+msgid "松开了你的手，点了点头。"
+msgstr " solta sua mão e acena com a cabeça."
+
+msgid "也好。明早来取。"
+msgstr "Tudo bem. Venha buscar de manhã."
+
+msgid "你出了草堂，在桃林边上歇了一夜。\n"
+msgstr "Você sai do salão de palha e passa a noite na beira do pomar de pessegueiros.\n"
+
+msgid "第二天一早你再进草堂，那一幅已经写完了，压在镇纸底下。\n"
+msgstr "Quando você volta ao salão cedo na manhã seguinte, o rolo já está terminado, preso sob um peso de papel.\n"
+
+msgid "把一张小些的帖子卷起来递给你。帖上就两个字：回锋。"
+msgstr " enrola uma folha menor e te entrega. Só tem dois caracteres: Traço de retorno."
+
+msgid "收笔的时候，想着它。"
+msgstr "Quando for fechar um traço, pense nisto."
+
+msgid "要在草堂里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr "Esperar no salão de palha até escurecer? (O tempo do mundo vai passar, e os outros lugares seguem com seus dias.)"
+
+msgid "你在书案边坐下。窗外的桃花一片一片地落，天色一点一点暗了下来。\n"
+msgstr "Você se senta junto à escrivaninha. Lá fora, as flores de pessegueiro caem uma a uma, e o céu escurece pouco a pouco.\n"
+
+msgid "天黑了。她把灯点上了。\n"
+msgstr "Escureceu. Ela acende a lamparina.\n"
+
+msgid "把砚台推到你面前，自己在书案对面坐下，翻开一本书。"
+msgstr " empurra a pedra de tinta para a sua frente, senta-se do outro lado da escrivaninha e abre um livro."
+
+msgid "研墨。墨好了，我会说。"
+msgstr "Moa a tinta. Quando estiver pronta, eu aviso."
+
+msgid "你往砚里滴了几滴水，握着墨锭，一圈一圈地磨。屋里只有墨锭擦着砚台的声音，和她翻书的声音。\n"
+msgstr "Você pinga umas gotas de água na pedra, pega o bastão de tinta e mói, volta após volta. No cômodo só se ouve o bastão raspando a pedra e as páginas que ela vira.\n"
+
+msgid "砚里的墨看着已经浓了。你："
+msgstr "A tinta na pedra já parece grossa. Você:"
+
+msgid "接着磨"
+msgstr "Continuar moendo"
+
+msgid "窗外的桃林起了一阵风，又停了。你手里的墨越磨越慢，越磨越匀。\n"
+msgstr "Lá fora, um vento passa pelo pomar de pessegueiros e se acalma de novo. O bastão na sua mão gira cada vez mais devagar, a tinta cada vez mais uniforme.\n"
+
+msgid "手腕酸了，灯芯也短了一截。你："
+msgstr "O pulso dói, e o pavio já baixou um pouco. Você:"
+
+msgid "不知过了多久，砚里的墨亮得照得见灯芯。\n"
+msgstr "Você não sabe quanto tempo passou. A tinta na pedra brilha tanto que reflete o pavio.\n"
+
+msgid "放下书，看了一眼砚台。"
+msgstr " larga o livro e olha a pedra de tinta."
+
+msgid "好了。"
+msgstr "Pronto."
+
+msgid "停下来歇一歇"
+msgstr "Parar para descansar"
+
+msgid "看了一眼你停下来的手。"
+msgstr " olha para a sua mão, que parou."
+
+msgid "磨到一半停了，墨就不匀了。明晚再来。"
+msgstr "Se parar no meio, a tinta não fica uniforme. Volte amanhã à noite."
+
+msgid "你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
+msgstr "Você larga o bastão de tinta, sai do salão de palha e descansa na beira do pomar de pessegueiros até o amanhecer.\n"
+
+msgid "问她好了没有"
+msgstr "Perguntar se já está pronta"
+
+msgid "问了，就是还没好。今晚到这儿吧，明晚再来。"
+msgstr "Se você pergunta, é porque não está. Por hoje chega. Volte amanhã à noite."
+
+msgid "起身走走"
+msgstr "Levantar e andar um pouco"
+
+msgid "合上了书。"
+msgstr " fecha o livro."
+
+msgid "墨是急不来的。明晚再来。"
+msgstr "Tinta não se apressa. Volte amanhã à noite."
+
+msgid "书案上一方旧砚、一锭墨、一叠裁好的纸。砚是干的。\n"
+msgstr "Sobre a escrivaninha: uma pedra de tinta velha, um bastão de tinta, uma pilha de papel cortado. A pedra está seca.\n"
+
+msgid "墨磨好了，那一幅也写完了。砚我没洗。"
+msgstr "A tinta foi moída, e o rolo também está terminado. Não lavei a pedra."
+
+msgid "天黑了来。墨要磨一整夜，急不得——急了，就是没磨好。"
+msgstr "Venha quando escurecer. A tinta leva a noite inteira para moer e não dá para apressar; se apressar, é como se não tivesse moído."
+
+msgid "研墨是写字的头一件事。"
+msgstr "Moer a tinta é a primeira coisa da caligrafia."
+
+msgid "藏锋"
+msgstr "Ponta oculta"
+
+msgid "锋藏在里头，不露出来。别人看你停住了，其实你是收回来了。"
+msgstr "A ponta fica escondida dentro; não aparece. Os outros acham que você parou; na verdade você a fez voltar."
+
+msgid "秃笔"
+msgstr "Pincel gasto"
+
+msgid "我写了十年的笔。不必用，收着就好。"
+msgstr "Escrevi com esse pincel por dez anos. Não precisa usar. Só guarde."
+
+msgid "字帖"
+msgstr "Modelo de caligrafia"
+
+msgid "临一临。收笔的时候，想着它。"
+msgstr "Copie algumas vezes. Quando for fechar um traço, pense nele."
+
+msgid "字还没写完。夜里来，替我研墨。"
+msgstr "A caligrafia não está terminada. Venha à noite e moa a minha tinta."
+
+msgid "……别跟他说。他也不会问。"
+msgstr "...Não conte a ele. Ele também não vai perguntar."
+
+msgid "他是掌门。你回曼雩台，替我看一眼他的步子，收没收住。"
+msgstr "Ele é o Mestre. Quando voltar ao Terraço da Dança da Chuva, olhe os passos dele por mim. Veja se ele os segura."
+
+msgid "抬头看了你一眼，又低下头写她的字。"
+msgstr " levanta os olhos para você e volta a se inclinar sobre a escrita."
+
+msgid "来了？帖子临了没有。"
+msgstr "Veio? Já copiou a folha?"
+
+msgid "正在案前写字，看见你，笔锋停了一停。"
+msgstr " escreve à escrivaninha; ao ver você, a ponta do pincel para por um instante."
+
+msgid "一支用秃了的旧毛笔，竹管磨得发亮，笔头只剩短短一截，锋却还收得拢。管上刻着两个小字：停云。\n"
+msgstr "Um pincel velho, gasto até o toco. O cabo de bambu está polido pelo uso e do pelo resta só um tufo curto, mas a ponta ainda se junta. No cabo há dois caracteres pequenos entalhados: Tingyun.\n"
+
+msgid "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
+msgstr "Uma folha de modelo em escrita regular pequena, o papel cortado no salão de palha. Só tem dois caracteres: Traço de retorno. O último traço de \"feng\" para, volta num puxão e fecha sem um fio fora do lugar.\n"

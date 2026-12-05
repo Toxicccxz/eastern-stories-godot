@@ -1120,10 +1120,11 @@ msgstr ""
 msgid "曼雩台"
 msgstr ""
 
+#. family.buxuan hearsay choyin.npc.scholar topic
 #. choyin.taolin title
 #. es2:d/choyin/taolin short
 #. choyin.taolin.landmark.grove name
-#: scenes/world/choyin/choyin_town.tscn data/common/journal.json data/choyin/rooms.json data/choyin/world.json data/choyin/voxel/town.json
+#: scenes/world/choyin/choyin_town.tscn data/common/families.json data/common/journal.json data/choyin/rooms.json data/choyin/world.json data/choyin/voxel/town.json
 msgid "桃林"
 msgstr ""
 
@@ -1241,6 +1242,10 @@ msgstr ""
 
 #: scenes/world/choyin/club_house.tscn
 msgid "书卷 · 拿书"
+msgstr ""
+
+#: scenes/world/choyin/gu_cottage.tscn
+msgid "书案 · 研墨"
 msgstr ""
 
 #. native:choyin/cottage_clearing short
@@ -7134,6 +7139,26 @@ msgstr ""
 msgid "你要对谁使用心识神通？"
 msgstr ""
 
+#: core/specials/hiddenstroke_perform.gd
+msgid "「藏锋」"
+msgstr ""
+
+#: core/specials/hiddenstroke_perform.gd
+msgid "「藏锋」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/hiddenstroke_perform.gd
+msgid "「藏锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr ""
+
+#: core/specials/hiddenstroke_perform.gd
+msgid "你的内力不够，使不出「藏锋」。"
+msgstr ""
+
+#: core/specials/hiddenstroke_perform.gd
+msgid "$N身形一敛，那一笔的锋芒收进了笔画里头，看着是停住了——门户已经守住了。"
+msgstr ""
+
 #: core/specials/invocation_spell.gd presentation/battle/battle_presentation_controller.gd
 msgid "召护法"
 msgstr ""
@@ -12819,7 +12844,9 @@ msgstr ""
 
 #. leaves the conversation in the dialogue box.
 #. snow.rain_house.desk act.acts.steps.choose.options.choice
-#: ui/world/shared_ui_ask_panel.gd data/snow/world.json
+#. choyin.cottage_room.desk act.acts.steps.choose.options.choice
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.choice
+#: ui/world/shared_ui_ask_panel.gd data/snow/world.json data/choyin/world.json
 msgid "告辞"
 msgstr ""
 
@@ -14366,6 +14393,7 @@ msgstr ""
 #. native:canyon/dig_sketch unit
 #. native:city/zhenyuan_card unit
 #. native:city/he_letter unit
+#. native:choyin/backstroke_copybook unit
 #: data/common/items.json data/niling/items.json data/fanfang/items.json data/imperial/items.json data/native/items.json
 msgid "张"
 msgstr ""
@@ -16931,10 +16959,11 @@ msgstr ""
 #. buxuan place
 #. huazi place
 #. region.taolin_cottage region
+#. region.taolin_ink region
 #. faction.huazi region
 #. faction.court region
 #. choyin name
-#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
+#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/region_taolin_ink.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
 msgid "乔阴县城"
 msgstr ""
 
@@ -17620,6 +17649,11 @@ msgstr ""
 #. family.buxuan seat
 #: data/common/families.json
 msgid "乔阴县城的曼雩台"
+msgstr ""
+
+#. family.buxuan hearsay choyin.npc.scholar say
+#: data/common/families.json
+msgid "桃林里的字条？我抄过好些张，都是送别的句子。前些日子多了一张新的，抄的是陶渊明的《停云》，空着一个字。那一手楷书写得真好，收笔收得一丝不乱——我在树底下站了半天，没敢填。"
 msgstr ""
 
 #. family.huazi name
@@ -20273,7 +20307,9 @@ msgstr ""
 #. cloud.npc.b_header inquiry.虹台.rules.lines.emote
 #. latemoon.npc.room.annihi inquiry.等谁.rules.lines.emote
 #. latemoon.npc.room.annihi inquiry.教主.rules.lines.emote
-#: data/common/npcs.json data/cloud/npcs.json data/latemoon/npcs.json
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#: data/common/npcs.json data/cloud/npcs.json data/latemoon/npcs.json data/choyin/world.json
 msgid "没有抬头。"
 msgstr ""
 
@@ -22977,6 +23013,26 @@ msgstr ""
 #: data/common/npcs.json
 msgid ""
 "很好，$RESPECT多加努力，他日必定有成。\n"
+msgstr ""
+
+#. common.npc.scholar.master calls.steps.emote
+#: data/common/npcs.json
+msgid "看你走过来，扇子停了一停。"
+msgstr ""
+
+#. common.npc.scholar.master calls.steps.say
+#: data/common/npcs.json
+msgid "你这一步收得比我稳。……谁教的？"
+msgstr ""
+
+#. common.npc.scholar.master calls.steps.emote
+#: data/common/npcs.json
+msgid "摆了摆手。"
+msgstr ""
+
+#. common.npc.scholar.master calls.steps.say
+#: data/common/npcs.json
+msgid "算了，别说。"
 msgstr ""
 
 #. common.npc.scholar.master inquiry topic
@@ -27495,6 +27551,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "桃林深处的草堂里，顾停云还在写她的楷书。桃枝上那张字条，空着的字已经补上了。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "桃林深处的草堂，灯常常点到天亮。书案上的笔筒里，一直少着一支笔。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "曼雩台上多了一张书案。骆建章给弟弟抄谱，骆云舟在台边练剑；兄弟俩还是不怎么说话。"
 msgstr ""
 
@@ -29155,6 +29221,51 @@ msgstr ""
 #. region.taolin_cottage/learn reward.deed
 #: data/story/region_taolin_cottage.json
 msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+msgstr ""
+
+#. region.taolin_ink title
+#: data/story/region_taolin_ink.json
+msgid "一夜的墨"
+msgstr ""
+
+#. region.taolin_ink summary
+#: data/story/region_taolin_ink.json
+msgid "顾停云的字还没写完，她要你夜里来研墨。"
+msgstr ""
+
+#. region.taolin_ink/grind objective
+#: data/story/region_taolin_ink.json
+msgid "天黑以后到草堂，在书案前替顾停云研墨。"
+msgstr ""
+
+#. region.taolin_ink/grind text
+#: data/story/region_taolin_ink.json
+msgid "她教了你「回锋」，说字还没写完。墨要磨一整夜，墨好了，她会说。"
+msgstr ""
+
+#. region.taolin_ink/answer objective
+#: data/story/region_taolin_ink.json
+msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
+msgstr ""
+
+#. region.taolin_ink/answer/stay text
+#: data/story/region_taolin_ink.json
+msgid "你留下了。天亮的时候，那一幅写完了；她把那一笔叫作「藏锋」，又给了你一支用秃了的旧笔。"
+msgstr ""
+
+#. region.taolin_ink/answer/stay reward.deed
+#: data/story/region_taolin_ink.json
+msgid "在顾停云的草堂里研了一夜的墨，学到了「藏锋」"
+msgstr ""
+
+#. region.taolin_ink/answer/leave text
+#: data/story/region_taolin_ink.json
+msgid "你告辞了。第二天一早，她把写好的一幅给了你，帖上就两个字：回锋。"
+msgstr ""
+
+#. region.taolin_ink/answer/leave reward.deed
+#: data/story/region_taolin_ink.json
+msgid "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
 msgstr ""
 
 #. faction.celestial summary
@@ -33705,8 +33816,9 @@ msgid ""
 msgstr ""
 
 #. snow.rain_house.desk name
+#. choyin.cottage_room.desk name
 #. niling.master.desk name
-#: data/snow/world.json data/niling/world.json
+#: data/snow/world.json data/choyin/world.json data/niling/world.json
 msgid "书案"
 msgstr ""
 
@@ -33766,6 +33878,8 @@ msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.choose.options.text
 #. snow.rain_house.desk act.acts.steps.choose.options.choice
+#. choyin.cottage_room.desk act.acts.steps.choose.options.choice
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.choice
 #. native.npc.lihong inquiry topic
 #. native.npc.lihong_ashore inquiry topic
 #. native.npc.elon_altar inquiry topic
@@ -33774,7 +33888,7 @@ msgstr ""
 #. native.npc.yulan_tianwu_altar inquiry topic
 #. native.npc.annie_altar inquiry topic
 #. native.npc.lihong_finale inquiry topic
-#: data/snow/world.json data/native/npcs.json
+#: data/snow/world.json data/choyin/world.json data/native/npcs.json
 msgid "留下"
 msgstr ""
 
@@ -33890,11 +34004,12 @@ msgid "要在屋里等到天黑吗？（世界的时间会过去，别的地方�
 msgstr ""
 
 #. snow.rain_house.desk act.acts.choice
+#. choyin.cottage_room.desk act.acts.choice
 #. village.lakeside.wait act.verb
 #. village.lakeside.wait act.acts.choice
 #. guanbei.camp.fire act.verb
 #. guanbei.camp.fire act.acts.choice
-#: data/snow/world.json data/village/world.json data/guanbei/world.json
+#: data/snow/world.json data/choyin/world.json data/village/world.json data/guanbei/world.json
 msgid "等到天黑"
 msgstr ""
 
@@ -35211,6 +35326,7 @@ msgstr ""
 #. es2:d/city/obj/token unit
 #. native:lancheng/diviner_slip unit
 #. native:snow/silver_hairpin unit
+#. native:choyin/worn_brush unit
 #: data/latemoon/items.json data/choyin/items.json data/city/items.json data/lancheng/items.json data/native/items.json
 msgid "支"
 msgstr ""
@@ -49174,6 +49290,12 @@ msgstr ""
 #. choyin.taolin.new_note act.acts.steps.line
 #: data/choyin/world.json
 msgid ""
+"那张字条还挂在桃枝上，空着的那个字已经有人补上了，墨色和别的字一样：「霭霭停云，濛濛时雨」。你顺着它指的那条小路走了进去。\n"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
 "那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"
 msgstr ""
 
@@ -49213,6 +49335,305 @@ msgstr ""
 #: data/choyin/world.json
 msgid ""
 "你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.verb
+#. native.npc.gu_tingyun inquiry topic
+#: data/choyin/world.json data/native/npcs.json
+msgid "研墨"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"书案上压着那一幅字，墨色很匀，末一笔看不出锋。笔筒里少了一支笔。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.emote
+#: data/choyin/world.json
+msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "铺开一张纸，提笔蘸了你磨的墨，写了一个「停」字。写到最后一笔，她把笔放进你手里，握住你的手。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "这一笔，你来收。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"笔锋落下去，顿住，往回一勒。她的手没有松开。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "这一幅还长。你是留下来，看我把它写完；还是明天来取？"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.text
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.text
+#: data/choyin/world.json
+msgid "顾停云在等你回答："
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "留下，看她写完"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.confirm
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.confirm
+#: data/choyin/world.json
+msgid ""
+"留下来，看她把这一幅写完。\n"
+"这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n"
+"学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n"
+"要留下吗？"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "没有松开你的手。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"桃林里的天光透进窗纸的时候，案上那一幅已经写完了。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "把那一幅推到你面前，指着最后一笔。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "锋藏在笔画里头，不露出来。看着是停住了，其实是收回来了。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "这一笔，夜里写的，就叫「藏锋」吧。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "从笔筒里抽出一支用秃了的旧笔，放在你手心里。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "我写了十年的笔。收着。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "明天来取"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.confirm
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.confirm
+#: data/choyin/world.json
+msgid ""
+"明天来取。\n"
+"她会把写好的一幅给你，这一笔还叫「回锋」。\n"
+"要告辞吗？"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "松开了你的手，点了点头。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "也好。明早来取。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你出了草堂，在桃林边上歇了一夜。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"第二天一早你再进草堂，那一幅已经写完了，压在镇纸底下。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "把一张小些的帖子卷起来递给你。帖上就两个字：回锋。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "收笔的时候，想着它。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.ask
+#: data/choyin/world.json
+msgid "要在草堂里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你在书案边坐下。窗外的桃花一片一片地落，天色一点一点暗了下来。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"天黑了。她把灯点上了。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.emote
+#: data/choyin/world.json
+msgid "把砚台推到你面前，自己在书案对面坐下，翻开一本书。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.say
+#: data/choyin/world.json
+msgid "研墨。墨好了，我会说。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你往砚里滴了几滴水，握着墨锭，一圈一圈地磨。屋里只有墨锭擦着砚台的声音，和她翻书的声音。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.text
+#: data/choyin/world.json
+msgid "砚里的墨看着已经浓了。你："
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "接着磨"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"窗外的桃林起了一阵风，又停了。你手里的墨越磨越慢，越磨越匀。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.text
+#: data/choyin/world.json
+msgid "手腕酸了，灯芯也短了一截。你："
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"不知过了多久，砚里的墨亮得照得见灯芯。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "放下书，看了一眼砚台。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "好了。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "停下来歇一歇"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "看了一眼你停下来的手。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "磨到一半停了，墨就不匀了。明晚再来。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "问她好了没有"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "问了，就是还没好。今晚到这儿吧，明晚再来。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "起身走走"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "合上了书。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "墨是急不来的。明晚再来。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"书案上一方旧砚、一锭墨、一叠裁好的纸。砚是干的。\n"
 msgstr ""
 
 #. choyin.club.scratch act.verb
@@ -77243,6 +77664,7 @@ msgid "正在檐下晾衣裳，看见你，手停了一下。"
 msgstr ""
 
 #. native.npc.shen_shuyu calls.steps.say
+#. native.npc.gu_tingyun calls.steps.say
 #: data/native/npcs.json
 msgid "你来了。"
 msgstr ""
@@ -77510,6 +77932,53 @@ msgstr ""
 msgid "我不跟人动手。你的步子，我看得见。"
 msgstr ""
 
+#. native.npc.gu_tingyun inquiry.研墨.rules.say
+#: data/native/npcs.json
+msgid "墨磨好了，那一幅也写完了。砚我没洗。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.研墨.rules.say
+#: data/native/npcs.json
+msgid "天黑了来。墨要磨一整夜，急不得——急了，就是没磨好。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.研墨.rules.say
+#: data/native/npcs.json
+msgid "研墨是写字的头一件事。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#: data/native/npcs.json
+msgid "藏锋"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.藏锋.rules.say
+#: data/native/npcs.json
+msgid "锋藏在里头，不露出来。别人看你停住了，其实你是收回来了。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#. native:choyin/worn_brush name
+#: data/native/npcs.json data/native/items.json
+msgid "秃笔"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.秃笔.rules.say
+#: data/native/npcs.json
+msgid "我写了十年的笔。不必用，收着就好。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#. native:choyin/backstroke_copybook name
+#: data/native/npcs.json data/native/items.json
+msgid "字帖"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.字帖.rules.say
+#: data/native/npcs.json
+msgid "临一临。收笔的时候，想着它。"
+msgstr ""
+
 #. native.npc.gu_tingyun inquiry topic
 #: data/native/npcs.json
 msgid "玄羽乱舞"
@@ -77585,6 +78054,11 @@ msgstr ""
 msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
 msgstr ""
 
+#. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
+#: data/native/npcs.json
+msgid "字还没写完。夜里来，替我研墨。"
+msgstr ""
+
 #. native.npc.gu_tingyun inquiry.回锋.rules.say
 #: data/native/npcs.json
 msgid "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
@@ -77593,6 +78067,16 @@ msgstr ""
 #. native.npc.gu_tingyun inquiry.回锋.rules.say
 #: data/native/npcs.json
 msgid "那是写字的事。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.骆云舟.rules.say
+#: data/native/npcs.json
+msgid "……别跟他说。他也不会问。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.骆云舟.rules.say
+#: data/native/npcs.json
+msgid "他是掌门。你回曼雩台，替我看一眼他的步子，收没收住。"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.骆云舟.rules.say
@@ -77633,6 +78117,21 @@ msgstr ""
 #. native.npc.gu_tingyun inquiry.停云
 #: data/native/npcs.json
 msgid "陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+msgstr ""
+
+#. native.npc.gu_tingyun calls.steps.emote
+#: data/native/npcs.json
+msgid "抬头看了你一眼，又低下头写她的字。"
+msgstr ""
+
+#. native.npc.gu_tingyun calls.steps.say
+#: data/native/npcs.json
+msgid "来了？帖子临了没有。"
+msgstr ""
+
+#. native.npc.gu_tingyun calls.steps.emote
+#: data/native/npcs.json
+msgid "正在案前写字，看见你，笔锋停了一停。"
 msgstr ""
 
 #. native.npc.gu_tingyun chat_msg
@@ -78252,6 +78751,18 @@ msgid ""
 "一卷竹简，用麻绳穿着，墨迹还新。字写得很慢，一笔一顿：\n"
 "「他出剑，等空子。我出剑，逼空子。逼过去，他接了，身前就空了；他不接，这一剑就落在他身上。两头都是你的。」\n"
 "末一片上只有一个字：雨。\n"
+msgstr ""
+
+#. native:choyin/worn_brush long
+#: data/native/items.json
+msgid ""
+"一支用秃了的旧毛笔，竹管磨得发亮，笔头只剩短短一截，锋却还收得拢。管上刻着两个小字：停云。\n"
+msgstr ""
+
+#. native:choyin/backstroke_copybook long
+#: data/native/items.json
+msgid ""
+"一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
 msgstr ""
 
 #. tiers.after_hint
