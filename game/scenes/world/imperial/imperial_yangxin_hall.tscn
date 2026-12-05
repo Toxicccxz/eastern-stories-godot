@@ -317,12 +317,12 @@ layout_path = "res://data/imperial/voxel/yangxin_hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-200, 200)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "bronze_vat"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(168, 200)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "bronze_vat"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

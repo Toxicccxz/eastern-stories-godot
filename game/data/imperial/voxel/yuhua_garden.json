@@ -21,15 +21,15 @@
         2000,
         2000
       ],
-      "style": "plaster",
-      "wall": "a8362a",
+      "style": "palace",
       "colors": [
         "a8362a",
         "b03c2e",
         "9c3226",
-        "b4402e"
+        "ac3a2c"
       ],
-      "note": "the 皇城's red walls under glazed coping, a band of white bloom at the foot where the plaster has gone"
+      "coping": "b0862c:gloss",
+      "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot"
     }
   ],
   "door_looks": {},
@@ -77,12 +77,41 @@
         "a8a294",
         "9a9486"
       ]
+    },
+    "street": {
+      "style": "mosaic",
+      "panel": 4,
+      "stones": [
+        "a09a8a",
+        "aaa494",
+        "969080",
+        "b4ae9c"
+      ],
+      "accents": [
+        "e4dccc",
+        "9c4a38",
+        "4a4640",
+        "6a7a52"
+      ],
+      "bed": "6e6a5c",
+      "missing": 0.22,
+      "note": "native:imperial/garden: 石子拼成的花纹缺了好些 — pebble mosaic panels, a good part of the pattern gone"
+    },
+    "grass": {
+      "colors": [
+        "5e7248",
+        "68804e",
+        "566a44",
+        "728854"
+      ],
+      "note": "the planted beds round the rocks and the cypresses"
     }
   },
   "flora": {
-    "grass_density": 0.25,
+    "grass_density": 0.5,
     "density": {
-      "floor_yard": 0.04,
+      "floor_yard": 0.03,
+      "grass": 0.9,
       "town_ground": 0.4,
       "boundary": 0.4
     },
@@ -102,44 +131,151 @@
   "life": {},
   "props": [
     {
-      "kind": "trail",
-      "points": [
-        [
-          -300,
-          300
-        ],
-        [
-          -100,
-          100
-        ],
-        [
-          100,
-          0
-        ],
-        [
-          300,
-          -200
-        ]
+      "kind": "red_door",
+      "at": [
+        224,
+        -382
       ],
-      "color": "b4ac98",
-      "note": "the pebble path, half its pattern gone"
+      "size": [
+        72,
+        16
+      ],
+      "elevation": 0.45,
+      "leaf": "7e3a30",
+      "trim": "9a8468",
+      "note": "native:imperial/garden: 殿门上的漆掉得斑斑驳驳 — the small hall's door, shut, its lacquer flaked"
+    },
+    {
+      "kind": "wisteria_trellis",
+      "at": [
+        224,
+        32
+      ],
+      "size": [
+        128,
+        304
+      ],
+      "occludes": true,
+      "note": "native:imperial/garden: 藤萝架下一条石子路 — the trellis over the path (its posts are the layout's)"
     },
     {
       "kind": "stains",
       "at": [
-        0,
-        0
+        224,
+        -8
       ],
       "size": [
-        700,
-        500
+        900,
+        600
       ],
-      "count": 14,
+      "count": 18,
       "colors": [
         "5a6a4a",
         "6a7a52"
       ],
-      "note": "moss between the pebbles"
+      "note": "moss on the paving"
+    },
+    {
+      "kind": "trail",
+      "points": [
+        [
+          -726,
+          -224
+        ],
+        [
+          -616,
+          -230
+        ],
+        [
+          -486,
+          -218
+        ],
+        [
+          -352,
+          -224
+        ]
+      ],
+      "color": "8a8a62",
+      "note": "native:imperial/cold_gate: 门外的路上长满了草——只有一行被人踩倒的"
+    },
+    {
+      "kind": "gateway",
+      "posts": "8e2a22",
+      "timber": "4a6258",
+      "roof": "b0862c",
+      "height": 3.9,
+      "lanterns": false,
+      "at": [
+        224,
+        352
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "lotus": true,
+      "note": "the 垂花门 seen from the garden"
+    },
+    {
+      "kind": "closed_door",
+      "at": [
+        -733,
+        -224
+      ],
+      "size": [
+        80,
+        16
+      ],
+      "rotation": 90,
+      "ajar": true,
+      "color": "5a4636",
+      "trim": "6a7a5a",
+      "note": "native:imperial/cold_gate: 一道窄窄的角门，门上的铜锁锈死了，可是门轴是新上过油的"
+    },
+    {
+      "kind": "ferns",
+      "at": [
+        -666,
+        -312
+      ],
+      "size": [
+        40,
+        32
+      ],
+      "note": "the forgotten corner of the garden, grown over"
+    },
+    {
+      "kind": "mossy_rock",
+      "at": [
+        -436,
+        -282
+      ],
+      "size": [
+        40,
+        32
+      ]
+    },
+    {
+      "kind": "ferns",
+      "at": [
+        -696,
+        -142
+      ],
+      "size": [
+        40,
+        32
+      ]
+    },
+    {
+      "kind": "mossy_rock",
+      "at": [
+        -406,
+        -112
+      ],
+      "size": [
+        40,
+        32
+      ]
     }
   ],
   "actors": {
@@ -150,5 +286,347 @@
       "coat": "e0dcd4",
       "note": "素白的武官袍服"
     }
-  }
+  },
+  "surfaces": {
+    "imperial.garden": "floor_yard",
+    "imperial.cold_gate": "floor_yard"
+  },
+  "reshape": [
+    {
+      "rect": [
+        -144,
+        -176,
+        32,
+        -32
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass",
+      "note": "planted beds under the rocks and the cypresses (the picture only: the 2D floor is one yard)"
+    },
+    {
+      "rect": [
+        16,
+        -32,
+        144,
+        96
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -224,
+        80,
+        -32,
+        240
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        352,
+        -208,
+        528,
+        -64
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        496,
+        16,
+        688,
+        176
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        304,
+        176,
+        448,
+        304
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        560,
+        -288,
+        688,
+        -160
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -48,
+        208,
+        80,
+        320
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -272,
+        -96,
+        -176,
+        0
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        0,
+        -208,
+        96,
+        -112
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        272,
+        -80,
+        368,
+        16
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        432,
+        -64,
+        528,
+        32
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        592,
+        176,
+        688,
+        272
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -208,
+        224,
+        -112,
+        320
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        384,
+        -336,
+        480,
+        -240
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -80,
+        -352,
+        16,
+        -288
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -256,
+        -352,
+        -96,
+        -272
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        528,
+        -128,
+        688,
+        -48
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass"
+    },
+    {
+      "rect": [
+        -736,
+        -352,
+        -352,
+        -80
+      ],
+      "from": [
+        "floor_yard",
+        "blocked"
+      ],
+      "to": "grass",
+      "note": "the north-west corner, grown over"
+    },
+    {
+      "rect": [
+        -736,
+        -256,
+        -352,
+        -192
+      ],
+      "from": [
+        "grass"
+      ],
+      "to": "path"
+    }
+  ],
+  "buildings": [
+    {
+      "rect": [
+        64,
+        -576,
+        384,
+        -352
+      ],
+      "note": "native:imperial/garden: 北面一座小殿，殿门上的漆掉得斑斑驳驳 — the small hall beyond the garden's north wall line, shut",
+      "yard": "9a988e",
+      "platform": {
+        "tiers": 1,
+        "tier": 0.45,
+        "setback": 0.8,
+        "apron": 0.8,
+        "stairs": 3.0,
+        "stone": [
+          "d2cec2",
+          "e2ded2",
+          "b8b4a6"
+        ],
+        "rail": [
+          "dcd8cc",
+          "eae6da"
+        ],
+        "ramp": "c6c2b4",
+        "moss": "7c8a5c"
+      },
+      "construction": "plaster",
+      "wall": "9c3226",
+      "timber": "4a6258",
+      "columns": "8e2a22",
+      "posts": "8e2a22",
+      "plinth": [
+        "d2cec2",
+        "c6c2b4",
+        "dcd8cc"
+      ],
+      "foundation": 0.3,
+      "roof": "b88a2c:gloss",
+      "roof_form": "hip",
+      "height": 3.6,
+      "rise": 1.8,
+      "overhang": 1.5,
+      "eave_lift": 0.4,
+      "worn": 0.16,
+      "worn_colors": [
+        "a88a3a",
+        "8e8448",
+        "98884a"
+      ],
+      "ridge_ends": "a8842c",
+      "ridge_beasts": {
+        "count": 3,
+        "color": "a8842c"
+      },
+      "eave_tiles": true,
+      "bay": 3,
+      "lattice": "diamond",
+      "porch": "none",
+      "goods": "none",
+      "peel": [
+        "9a8a78",
+        "8b7c6c",
+        "a39483"
+      ],
+      "stains": 0.3,
+      "cracks": 0.15,
+      "damp": {
+        "height": 0.4,
+        "share": 0.5
+      },
+      "roof_weeds": 0.08
+    }
+  ]
 }

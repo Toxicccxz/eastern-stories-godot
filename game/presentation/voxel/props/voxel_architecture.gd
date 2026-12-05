@@ -42,6 +42,23 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	if data.has("platform"):
+		# The hall stands on its 台基: everything after this is built on top, in from its edges.
+		var base: Dictionary = data["platform"]
+		var inset: float = _platform(body,w,d,base,entrances)
+		var raised: Array[Vector3] = []
+		var hall: Node3D = _node(Vector3(0,maxi(1,int(base.get("tiers",3)))*float(base.get("tier",0.5)),0),body)
+		w -= inset*2.0
+		d -= inset*2.0
+		for door: Vector3 in entrances:
+			# Each door in the hall's wall, at the head of its flight of steps.
+			if _x_face(door,w+inset*2.0,d+inset*2.0):
+				raised.append(Vector3(signf(door.x)*w/2,0,door.z))
+			else:
+				raised.append(Vector3(door.x,0,signf(door.z)*d/2))
+		entrances = raised
+		arches = []
+		body = hall
 	for mass: Dictionary in masses:
 		var bounds: Array = mass["bounds"]
 		facade.covered.append(Rect2(Vector2((bounds[0]-0.5)*w,(bounds[1]-0.5)*d),Vector2((bounds[2]-bounds[0])*w,(bounds[3]-bounds[1])*d)))
@@ -99,6 +116,109 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			_entrance(body,door,w,d,data)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
+
+## Whether an entrance (from the building's middle) is in an east or west wall.
+func _x_face(door: Vector3, w: float, d: float) -> bool:
+	return w/2-absf(door.x) < d/2-absf(door.z)
+
+## 台基 (`platform`: {"tiers", "tier", "setback", "apron", "stone", "rail", "stairs", "ramp",
+## "moss"}): a great hall on stepped terraces of white stone (三层汉白玉的台基), each `tier` high
+## and `setback` in from the one below, a 须弥座 waist round each and a balustrade on its edge with
+## a spout under every other post. At each entrance a flight of steps `stairs` wide climbs from
+## the ground to the top, a carved slab (`ramp`: 御路, its colour) down its middle; the lowest
+## terrace stands one setback in from the rect's edge so the flight starts on that edge. `stone`:
+## [waist, lip, shade], `rail`: [post, rail], `moss`: what grows in the joints. Returns how far in
+## from the rect's edge the hall's walls stand (`apron`: the top terrace's width round them).
+## For a plain hall: one mass, doors in the middle of a face (no `masses`, `arches` or `chimney`,
+## which are drawn for a house on the ground).
+func _platform(body: Node3D, w: float, d: float, spec: Dictionary, entrances: Array[Vector3]) -> float:
+	var tiers: int = maxi(1,int(spec.get("tiers",3)))
+	var tall: float = float(spec.get("tier",0.5))
+	var back: float = maxf(0.3,float(spec.get("setback",1.0)))
+	var stone: Array = spec.get("stone",["d6d2c6","e4e0d4","bcb8aa"])
+	var rail: Array = spec.get("rail",["dedace","ebe7db"])
+	var stairs: float = float(spec.get("stairs",4.0))
+	var moss: String = String(spec.get("moss","7c8a5c"))
+	for tier: int in tiers:
+		var inset: float = (tier+1)*back
+		var tw: float = w-inset*2.0
+		var td: float = d-inset*2.0
+		var y: float = tier*tall
+		shapes.box(body,Vector3(0,y+tall*0.5,0),Vector3(tw-0.14,tall,td-0.14),String(stone[2]))
+		shapes.box(body,Vector3(0,y+tall*0.15,0),Vector3(tw,tall*0.3,td),String(stone[0]))
+		shapes.box(body,Vector3(0,y+tall*0.88,0),Vector3(tw+0.06,tall*0.24,td+0.06),String(stone[1]))
+		for side: int in 4:
+			var along_x: bool = side<2
+			var length: float = tw if along_x else td
+			var fixed: float = (td if along_x else tw)/2*(1 if side%2 else -1)
+			var out := Vector3(0,0,signf(fixed)) if along_x else Vector3(signf(fixed),0,0)
+			# Where a flight of steps comes up through this edge.
+			var gaps: Array[Vector2] = []
+			for door: Vector3 in entrances:
+				if _x_face(door,w,d) != along_x and signf(door.z if along_x else door.x) == signf(fixed):
+					var mid: float = door.x if along_x else door.z
+					gaps.append(Vector2(mid-stairs/2-0.2,mid+stairs/2+0.2))
+			var posts: int = maxi(2,roundi(length/0.8))
+			for post: int in posts+1:
+				var along: float = -length/2+0.08+post*(length-0.16)/posts
+				var at := Vector3(along,y+tall,fixed) if along_x else Vector3(fixed,y+tall,along)
+				at -= out*0.1
+				# The top's flags, their joints running in from the edge; moss in a few.
+				if post < posts:
+					var joint := at-out*(back/2-0.1)+(Vector3(1,0,0) if along_x else Vector3(0,0,1))*(length-0.16)/posts*0.5
+					var grown: bool = noise.get_noise_2d((body.position.x+joint.x)*41,(body.position.z+joint.z)*41) > 0.22
+					shapes.box(body,joint+Vector3(0,0.006,0),Vector3(0.03,0.012,back-0.25) if along_x else Vector3(back-0.25,0.012,0.03),moss if grown else String(stone[2]))
+				var open: bool = false
+				for gap: Vector2 in gaps:
+					open = open or (along > gap.x and along < gap.y)
+				if open:
+					continue
+				shapes.box(body,at+Vector3(0,0.3,0),Vector3(0.14,0.6,0.14),String(rail[0]))
+				shapes.box(body,at+Vector3(0,0.66,0),Vector3(0.18,0.12,0.18),String(rail[1]))
+				if post%2 == 0:
+					# 螭首: a spout's head out over the edge under the post.
+					shapes.box(body,at+out*0.26-Vector3(0,0.1,0),Vector3(0.14,0.12,0.3) if along_x else Vector3(0.3,0.12,0.14),String(rail[0]))
+				if post == posts:
+					continue
+				var next: float = along+(length-0.16)/posts
+				var shut: bool = false
+				for gap: Vector2 in gaps:
+					shut = shut or (next > gap.x and next < gap.y)
+				if shut:
+					continue
+				var mid_at := at+(Vector3(1,0,0) if along_x else Vector3(0,0,1))*(length-0.16)/posts*0.5
+				shapes.box(body,mid_at+Vector3(0,0.2,0),Vector3((length-0.16)/posts-0.14,0.34,0.06) if along_x else Vector3(0.06,0.34,(length-0.16)/posts-0.14),String(rail[1]))
+				shapes.box(body,mid_at+Vector3(0,0.46,0),Vector3((length-0.16)/posts-0.14,0.08,0.1) if along_x else Vector3(0.1,0.08,(length-0.16)/posts-0.14),String(rail[0]))
+	var run: float = tiers*back
+	var rise: float = tiers*tall
+	var slope: float = atan2(rise,run)
+	for door: Vector3 in entrances if stairs > 0.0 else []:
+		var x_face: bool = _x_face(door,w,d)
+		var foot: Node3D = _node(Vector3(signf(door.x)*w/2,0,door.z) if x_face else Vector3(door.x,0,signf(door.z)*d/2),body)
+		foot.rotation.y = signf(door.x)*PI/2 if x_face else (0.0 if door.z>0 else PI)
+		var per_tier: int = maxi(2,roundi(tall/0.125))
+		var steps: int = tiers*per_tier
+		for step: int in steps:
+			var top: float = (step+1)*rise/steps
+			var z: float = -(step+0.5)*run/steps
+			# One even flight from the ground to the top terrace, its treads edged a shade darker.
+			shapes.box(foot,Vector3(0,top/2,z),Vector3(stairs,top,run/steps+0.01),String(stone[step%2]))
+			shapes.box(foot,Vector3(0,top+0.004,z+run/steps*0.4),Vector3(stairs-0.1,0.008,0.03),String(stone[2]))
+		# 御路: the carved slab laid down the middle of the flight, never stepped on.
+		if spec.has("ramp"):
+			shapes.tilted_box(foot,Vector3(0,rise/2+0.07,-run/2),Vector3(stairs*0.3,0.1,sqrt(run*run+rise*rise)),String(spec["ramp"]),Vector3(slope,0,0))
+			for cloud: int in 5:
+				var t: float = (cloud+0.5)/5.0
+				shapes.tilted_box(foot,Vector3(sin(cloud*2.3)*stairs*0.06,t*rise+0.13,-t*run),Vector3(stairs*0.16,0.04,0.34),Color(String(spec["ramp"])).darkened(0.1).to_html(false),Vector3(slope,0,0))
+		for side: float in [-1.0,1.0]:
+			# 垂带 and the rail stepping down beside the flight.
+			shapes.tilted_box(foot,Vector3(side*(stairs/2+0.1),rise/2+0.04,-run/2),Vector3(0.24,0.12,sqrt(run*run+rise*rise)),String(stone[1]),Vector3(slope,0,0))
+			shapes.tilted_box(foot,Vector3(side*(stairs/2+0.1),rise/2+0.62,-run/2),Vector3(0.1,0.08,sqrt(run*run+rise*rise)),String(rail[0]),Vector3(slope,0,0))
+			for post: int in tiers*2+1:
+				var t: float = float(post)/(tiers*2)
+				shapes.box(foot,Vector3(side*(stairs/2+0.1),t*rise+0.36,-t*run),Vector3(0.14,0.6,0.14),String(rail[0]))
+				shapes.box(foot,Vector3(side*(stairs/2+0.1),t*rise+0.72,-t*run),Vector3(0.18,0.12,0.18),String(rail[1]))
+	return tiers*back+float(spec.get("apron",1.2))
 
 func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, entrances: Array[Vector3]) -> void:
 	var plaster := Color(String(data.get("wall","c8b999")))
@@ -227,7 +347,12 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 			if wears:
 				var windowed: bool = i%bay in [2,3] and height>2.4 and not beside
 				facade.panel(body,at,out,along_x,height,foundation,minf(2.05,height-0.9) if windowed else -1.0,data,body==_body)
-			if i%bay==0:
+			if i%bay==0 and data.has("columns"):
+				# `columns`: great lacquered pillars proud of the wall on stone bases (金瓦红柱), in
+				# place of the timber posts.
+				shapes.box(body,at+out*0.2,Vector3(0.36,height+0.08,0.36),String(data["columns"]))
+				shapes.box(body,Vector3(at.x,0.11,at.z)+out*0.2,Vector3(0.5,0.22,0.5),"d6d2c6")
+			elif i%bay==0:
 				shapes.box(body,at+out*0.08,Vector3(0.18,height+0.08,0.31) if along_x else Vector3(0.31,height+0.08,0.18),timber)
 			elif i%bay in [2,3] and height>2.4 and not beside:
 				var window_y: float = minf(2.05,height-0.9)
@@ -707,6 +832,13 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 				var shade: int = clampi(roundi(noise.get_noise_2d((x+body.position.x+out.x*9)*27,(z+body.position.z)*27)*3)+2,0,4)
 				shapes.box(face,Vector3(x,y,z),Vector3(0.38,0.12,depth/3.0+0.04),_tile_color(tint,shade,glaze,face,Vector3(x,y,z),data))
 		shapes.box(face,Vector3(0,at-0.06,depth+0.04),Vector3(length,0.1,0.1),timber)
+		if depth > 1.0:
+			# A deep eave's corner (a palace hall's 重檐): the rows of the two faces stop short of each
+			# other there — the hip's ridge runs down over the gap to a last tile on the corner.
+			for step: int in 4:
+				var out_by: float = 0.1+step*(depth-0.1)/3.0
+				shapes.box(face,Vector3(length/2-depth+out_by,at+0.42-step*0.14,out_by),Vector3(0.3,0.16,0.3),_tile_color(tint,1,glaze,face,Vector3(out_by,at,out_by),data))
+			shapes.box(face,Vector3(length/2-0.24,at-0.02,depth-0.2),Vector3(0.52,0.12,0.52),_tile_color(tint,2,glaze,face,Vector3(length/2,at,depth),data))
 
 ## 圆形拱门: the wall's gap closed again above and round a circle (`arch_rim` its stone ring),
 ## the circle's lower part open to walk through.
