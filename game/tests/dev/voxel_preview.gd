@@ -10,6 +10,8 @@ extends Node
 ## The hour moves along the day's frames, the game's own light blending from one to the next,
 ## so the shadows sweep across; T lets it run on round the day.
 
+## 夜色与雨后 (试样): what the list calls each look of VoxelNightRain.
+const NIGHT_TRIAL_NAMES: Dictionary[String, String] = {"": "现在的样子", "palette": "甲 只调夜色", "wet": "乙 夜色 + 湿地面", "streaks": "丙 夜色 + 湿地面 + 灯影倒映"}
 const SESSION_SCENE: String = "res://scenes/world/oldpine/oldpine_world_session.tscn"
 const SETTINGS_PATH: String = "user://voxel_preview.cfg"
 const HOLD: StringName = &"voxel_preview"
@@ -373,7 +375,7 @@ func _build_panel() -> void:
 	# 夜色与雨后 (试样, VoxelNightRain): today's night or one of the trial looks; the map is built again.
 	var trial_list: OptionButton = _list(box, func(index: int) -> void: set_night_trial(VoxelNightRain.VARIANTS[index]))
 	for variant: String in VoxelNightRain.VARIANTS:
-		trial_list.add_item("夜雨：%s" % VoxelNightRain.NAMES[variant])
+		trial_list.add_item("夜雨：%s" % NIGHT_TRIAL_NAMES[variant])
 	trial_list.select(maxi(0, VoxelNightRain.VARIANTS.find(VoxelNightRain.variant)))
 	_flow_button = _button(box, "", func() -> void: set_flowing(not flowing))
 	_side_button = _button(box, "", func() -> void: set_side(not left_view))

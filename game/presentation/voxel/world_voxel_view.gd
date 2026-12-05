@@ -472,12 +472,12 @@ func _region_file(name: String) -> Dictionary:
 ## The region's default light (data/<region>/voxel/light.json, DECISIONS「昼夜」): its
 ## "outdoor" or "indoor" section, under the layout's own `light`.
 func _region_light(indoor: bool) -> Dictionary:
-	var file: Dictionary = _region_file("light.json")
-	var section: Variant = file.get("indoor" if indoor else "outdoor",{})
+	var section: Variant = _region_file("light.json").get("indoor" if indoor else "outdoor",{})
 	var light: Dictionary = section if section is Dictionary else {}
 	# 夜色与雨后 (试样, VoxelNightRain): the region's trial night over its own.
-	var trial: Variant = file.get("night_trial",{}).get("indoor" if indoor else "outdoor") if VoxelNightRain.palette() else null
-	return VoxelLighting.merge_profile(light,trial) if trial is Dictionary else light
+	var region: String = layout_path.get_base_dir().get_base_dir().get_file()
+	var trial: Dictionary = VoxelNightRain.light(StringName(region),indoor) if VoxelNightRain.palette() else {}
+	return light if trial.is_empty() else VoxelLighting.merge_profile(light,trial)
 
 ## Where the light comes from: a held frame, else the 昼夜 setting (一直白天 / 一直夜晚),
 ## else the session's DayClock.

@@ -111,7 +111,7 @@ var _cloud_noise: FastNoiseLite = FastNoiseLite.new()
 ## the light tends to under full cloud (OVERCAST_DEFAULT without); "areas": [{"rect": px, any
 ## of the keys above}]: parts of the map under skies of their own (迷阵's illusions, each its
 ## own weather), the first holding the player winning over the map's.
-## 夜色与雨后 (试样; a region's `night_trial`): "overcast" may hold "night": {"sky", "ambient",
+## 夜色与雨后 (试样; data/common/night_trial.json): "overcast" may hold "night": {"sky", "ambient",
 ## "sun"}, what the light tends to under full cloud by night (without it the day's, darkened);
 ## "window_glow" / "lamp_glow": how much brighter the windows and the lamps are by night;
 ## "bloom": {"intensity", "strength", "threshold", "bloom"}: the lights' halo by night.

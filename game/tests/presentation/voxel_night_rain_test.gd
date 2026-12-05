@@ -1,11 +1,12 @@
 extends RefCounted
 
 ## 夜色与雨后 (试样, VoxelNightRain; owner 待挑): off, the game is today's — no wet ground, the
-## region's own night. On: the region's `night_trial` light over its own (a night of its own
+## region's own night. On: the region's trial light (night_trial.json) over its own (a night of its own
 ## under cloud, brighter windows and lamps, a halo by night alone); paved ground gets wet with
 ## the rain and dries after it, earth and grass do not shine; every lamp and lit window leaves
 ## a streak toward the eye, laid again when the camera changes sides.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Preview = preload("res://tests/dev/voxel_preview.gd")
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -32,17 +33,16 @@ func _check_switch() -> void:
 	_check(VoxelNightRain.wet() and VoxelNightRain.streaks(), "streaks: all three")
 	var named: int = 0
 	for variant: String in VoxelNightRain.VARIANTS:
-		named += 1 if VoxelNightRain.NAMES.has(variant) else 0
+		named += 1 if Preview.NIGHT_TRIAL_NAMES.has(variant) else 0
 	_check(named == VoxelNightRain.VARIANTS.size(), "every look has its name in the preview's list")
 	VoxelNightRain.variant = ""
 
 
-## The trial light: 雪亭镇's `night_trial` over its outdoor light.
+## The trial light: 雪亭镇's over its outdoor light.
 func _check_light(tree: SceneTree) -> void:
-	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/snow/voxel/light.json"))
-	var trial: Dictionary = file.get("night_trial", {}).get("outdoor", {})
-	_check(not trial.is_empty(), "雪亭镇 has a trial night")
-	var own: Dictionary = file["outdoor"]
+	var trial: Dictionary = VoxelNightRain.light(&"snow", false)
+	_check(not trial.is_empty() and VoxelNightRain.light(&"snow", true).is_empty() and VoxelNightRain.light(&"canyon", false).is_empty(), "雪亭镇 has a trial night out of doors; its rooms and the other regions keep theirs")
+	var own: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/snow/voxel/light.json"))["outdoor"]
 	var merged: Dictionary = VoxelLighting.merge_profile(own, trial)
 	_check(merged["sky"]["day"] == own["sky"]["day"] and merged["sky"]["dusk"] == own["sky"]["dusk"] and merged["sky"]["night"] == trial["sky"]["night"], "it changes the night's frames and leaves the day's and the dusk's")
 	var night: Color = Color(String(trial["sky"]["night"]))
