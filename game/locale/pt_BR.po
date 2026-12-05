@@ -43018,6 +43018,18 @@ msgstr "No fundo do pomar de pessegueiros abre-se uma pequena clareira de grama 
 msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
 msgstr "No salão de palha há apenas uma mesa de escrever, uma estante de livros e uma cama estreita. Sobre a mesa há um feltro estendido, preso por um peso de papel, e a tinta no tinteiro de pedra ainda está úmida. Nas paredes não há um só rolo em cursiva selvagem: tudo é escrita regular, e cada traço sabe frear. O papel da janela foi colado há pouco; as sombras do pomar caem sobre ele e se mexem com o vento.\n"
 
+msgid "进行中"
+msgstr "Em andamento"
+
+msgid "已结 {count} 卷"
+msgstr "Encerradas: {count}"
+
+msgid "见闻 {count} 则"
+msgstr "Histórias ouvidas: {count}"
+
+msgid "在地图上看"
+msgstr "Ver no mapa"
+
 msgid "书案 · 研墨"
 msgstr "Escrivaninha · Moer tinta"
 

@@ -375,7 +375,8 @@ func show_tab(tab: int) -> void:
 
 
 ## Keys and pad start on the page's first control (a 背包 row, a 武学 button, a 百科
-## section, 继续), or on its tab when the page has none (角色, 任务).
+## section, 继续) or where the page says (任务: the row of what is chosen), or on its tab when
+## the page has none.
 func focus_page() -> void:
 	if not visible or _current < 0 or _current >= pages.size():
 		return
