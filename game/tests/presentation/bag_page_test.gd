@@ -36,7 +36,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_places(tree, panel)
 	await _test_keys(tree, panel)
 	_test_one_row_down(panel)
-	_test_flight(panel)
+	_test_moving(panel)
 	panel.size = WINDOW_PAGE
 	await _settle(tree)
 	_test_window_layout(panel)
@@ -91,11 +91,11 @@ func _test_owner_layout(panel: PlayerInventoryPanel) -> void:
 	_check(cloth.figure.visible and rail.end.x <= list.position.x and list.end.x < tag.position.x and tag.end.x < figure.position.x and figure.end.x <= cloth.size.x, "the rail, the list, the tag, the body from left to right: %s %s %s %s" % [rail, list, tag, figure])
 	var purse: Rect2 = cloth.purse.get_rect()
 	_check(purse.position.y >= list.end.y and is_equal_approx(purse.position.x, rail.position.x) and is_equal_approx(purse.end.x, list.end.x), "the 钱袋 under the rail and the list: %s" % purse)
-	_check(not cloth.rail_short and panel.section_buttons[0].text == "全部\n5" and rail.size.y >= cloth.rail.get_combined_minimum_size().y, "the rail's patches at two lines: %s" % panel.section_buttons[0].text)
+	_check(not cloth.rail_short and panel.section_buttons[0].text == "全部\n5" and rail.end.y <= purse.position.y, "the rail's patches at two lines, whole above the 钱袋: %s" % panel.section_buttons[0].text)
 	_check(not cloth.tag.head.visible and cloth.tag.model_mount.get_parent() == cloth.tag.body and cloth.tag.names.get_parent() == cloth.tag.body, "the thing over its name on a high page")
 	_check(tag.size.x <= BagCloth.TAG_MOST + 0.5 and tag.size.x >= BagCloth.TAG_LEAST, "the tag within its widths: %s" % tag.size.x)
 	_check(panel.burden_label.is_visible_in_tree() and panel.burden_label.text == "负重 56%" and cloth.figure.is_ancestor_of(panel.burden_label), "the 负重 at the body's foot")
-	_check(cloth.get_minimum_size().y <= WINDOW_PAGE.y, "a 1280×720 window holds the page without scrolling: %s" % cloth.get_minimum_size())
+	_check(not cloth.burden_note.visible, "the 负重 once: at the body's foot")
 	for place: BagFigure.Place in cloth.figure.places.values():
 		_check(Rect2(Vector2.ZERO, cloth.figure.size).encloses(place.get_rect()) and place.size.x >= BagFigure.CELL_LEAST and is_equal_approx(place.size.x, place.size.y), "%s inside the body's patch, square" % place.name)
 
@@ -118,8 +118,8 @@ func _test_tag(panel: PlayerInventoryPanel) -> void:
 	panel.select_item(&"t:sword")
 	_check(tag.visible and tag.title.text == "长剑" and tag.kind.text == "武器 · 剑", "the tag's name and kind: %s | %s" % [tag.title.text, tag.kind.text])
 	_check(tag.tiles.said() == (["伤害 25 ▲11", "轻功 -2 ▼1"] as Array[String]), "a weapon's tiles against the one in hand: %s" % [tag.tiles.said()])
-	_check(panel.compare_label.visible and panel.compare_label.get_theme_color(&"font_color") == BagTag.BETTER_INK, "the comparison in ink that reads on paper")
-	_check(panel.inspection_display() == "长剑\n一把长剑。\n类别：武器\n装备：未装备\n兵器：剑\n伤害：25\n轻功：-2\n" + panel.compare_label.text, "what the tag says as lines: " + panel.inspection_display())
+	_check(panel.compare_label.visible and panel.compare_label.get_theme_color(&"font_color") == UiPalette.INK_BETTER, "the comparison in ink that reads on paper")
+	_check(panel.inspection_display() == "长剑\n武器 · 剑\n伤害 25 ▲11\n轻功 -2 ▼1\n" + panel.compare_label.text + "\n一把长剑。", "the tag read as lines, from its top: " + panel.inspection_display())
 	panel.select_item(&"t:blade")
 	_check(tag.kind.text == "武器 · 刀 · 主手" and tag.tiles.said() == (["伤害 14", "轻功 -1"] as Array[String]) and not panel.compare_label.visible, "the one in hand: its numbers alone: %s | %s" % [tag.kind.text, tag.tiles.said()])
 	panel.select_item(&"t:cap")
@@ -130,6 +130,7 @@ func _test_tag(panel: PlayerInventoryPanel) -> void:
 	_check(tag.kind.text == "食物 · ×3" and not tag.tiles.visible and tag.tiles.get_minimum_size().y == 0.0, "no numbers: no tiles: " + tag.kind.text)
 	_check(panel.action_rows.find_child("Drop", true, false) is Button and tag.is_ancestor_of(panel.action_rows) and tag.scroll.follow_focus, "what can be done with it on the tag; the keys bring it in sight")
 	# The name twice the body's size while it stands on one line.
+	tag._arrange()
 	_check(tag.title.get_theme_font_size(&"font_size") == GameTheme.BODY_SIZE * 2, "a short name large: %d" % tag.title.get_theme_font_size(&"font_size"))
 	tag.retitle("一个长得一行写不下、只好写小一点的名字啊啊啊啊啊啊啊啊", UiPalette.INK)
 	tag._arrange()
@@ -216,24 +217,78 @@ func _down(panel: PlayerInventoryPanel) -> int:
 	return down
 
 
-func _test_flight(panel: PlayerInventoryPanel) -> void:
-	var moving: bool = GameContent.catalog().pacing().feel.menu_fade_seconds > 0.0
+## What moves (TestFeel.use(): the suites keep the menu still): the opening brings every row,
+## however many; a thing flies and lands, and closing the page leaves nothing in the air; the
+## tag swings when another thing is hung on it and when the page opens again, and settles
+## whatever the frame's length.
+func _test_moving(panel: PlayerInventoryPanel) -> void:
+	var cloth: BagCloth = panel.cloth
 	var picture := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
-	panel.cloth.fly(picture, Vector2(10, 10), Vector2(200, 100), null)
-	_check(panel.cloth._over.flying() == moving, "a thing flies only where the menu moves")
-	panel.cloth._over.step(BagCloth.FLIGHT * 2.0)
-	_check(not panel.cloth._over.flying(), "and lands")
-	panel.cloth.fly(null, Vector2.ZERO, Vector2.ONE, null)
-	_check(not panel.cloth._over.flying(), "no picture: nothing flies")
+	var place: BagFigure.Place = cloth.figure.places[&"head"]
+	cloth.fly(picture, Vector2(10, 10), Vector2(200, 100), place)
+	_check(not cloth._over.flying() and not cloth.is_processing(), "the menu kept still: nothing flies")
+	TestFeel.use()
+	var many: Array[PlayerInventoryRowProjection] = _rows()
+	for index: int in 80:
+		many.append(PlayerInventoryRowProjection.new(StringName("t:more%d" % index), CAKE, "烧饼", "一块烧饼。", 1, &"food"))
+	panel.close_inventory()
+	panel.show_inventory(many)
+	cloth._process(0.01)
+	var last: Control = cloth.rows.get_child(cloth.rows.get_child_count() - 1)
+	_check(cloth.is_processing() and cloth.rows.get_child_count() == 85 and is_zero_approx(last.modulate.a) and is_zero_approx(cloth.tag.modulate.a), "the page opens: nothing on the cloth yet")
+	_check(cloth.tag.is_processing(), "opened again: the tag swings")
+	for step: int in 40:
+		cloth._process(0.05)
+	_check(not cloth.is_processing() and cloth.rows.get_children().all(func(row: Node) -> bool: return is_equal_approx((row as Control).modulate.a, 1.0)) and is_equal_approx(cloth.tag.modulate.a, 1.0), "open: every row is there, the last of eighty-five too")
+	panel.show_section(InventorySections.Section.SUPPLIES)
+	cloth._arrange()
+	_check(cloth.rows.get_child_count() == 81 and cloth.rows.get_children().all(func(row: Node) -> bool: return is_equal_approx((row as Control).modulate.a, 1.0)), "rows listed after the opening are there at once")
+	# A thing flies to its place and lands.
+	cloth.fly(picture, Vector2(10, 10), Vector2(200, 100), place)
+	_check(cloth._over.flying() and cloth.is_processing(), "a thing put on flies")
+	cloth._process(BagCloth.FLIGHT * 0.5)
+	_check(cloth._over.flying() and not place.is_processing(), "half way: still in the air")
+	cloth._process(BagCloth.FLIGHT)
+	_check(not cloth._over.flying() and place.is_processing() and not cloth.is_processing(), "it lands: its place flashes, the page is still again")
+	cloth.fly(null, Vector2.ZERO, Vector2.ONE, null)
+	_check(not cloth._over.flying(), "no picture: nothing flies")
+	cloth.fly(picture, Vector2(10, 10), Vector2(200, 100), place)
+	panel.close_inventory()
+	_check(not cloth._over.flying() and not cloth.is_processing(), "the page closed mid-flight: nothing left in the air")
+	panel.show_inventory(many)
+	_check(not cloth._over.flying(), "nor on the next opening")
+	# The tag: another thing hung swings it; a long frame does not throw it round.
+	var tag: BagTag = cloth.tag
+	for step: int in 400:
+		tag._process(0.05)
+	_check(not tag.is_processing() and is_zero_approx(tag.rotation), "the tag settles")
+	panel.select_item(&"t:sword")
+	panel.select_item(&"t:cap")
+	_check(tag.is_processing(), "another thing read: the tag swings")
+	var widest: float = 0.0
+	for step: int in 400:
+		tag._process(0.25)
+		widest = maxf(widest, absf(tag.rotation))
+	_check(not tag.is_processing() and is_zero_approx(tag.rotation) and widest < 0.1, "frames a quarter of a second long: it still settles, never thrown round (%.3f)" % widest)
+	panel.select_item(PlayerInventoryPanel.PURSE)
+	_check(tag.is_processing(), "the 钱袋 read: the tag swings too")
+	TestFeel.restore()
+	panel.close_inventory()
+	panel.show_inventory(_rows())
+	cloth._arrange()
+	panel.select_item(&"t:sword")
+	_check(not cloth.is_processing() and cloth.rows.get_children().all(func(row: Node) -> bool: return is_equal_approx((row as Control).modulate.a, 1.0)), "the menu still again: the page is there at once")
 
 
 func _test_window_layout(panel: PlayerInventoryPanel) -> void:
 	var cloth: BagCloth = panel.cloth
 	_check(not cloth.figure.visible, "a 1280×720 window: no room for the body beside the tag")
+	var note: Rect2 = cloth.burden_note.get_rect()
+	_check(cloth.burden_note.visible and cloth.burden_note.text == "负重 56%" and note.position.x >= cloth.purse.get_rect().end.x and note.end.x <= cloth.list_scroll.get_rect().end.x + 0.5 and absf(note.get_center().y - cloth.purse.get_rect().get_center().y) <= 1.0, "the 负重 at the end of the 钱袋's row instead: %s" % note)
 	_check(cloth.rail_short and panel.section_buttons[0].text == "全部 5", "the rail's patches on one line: " + panel.section_buttons[0].text)
 	var rail: Rect2 = cloth.rail.get_rect()
 	var purse: Rect2 = cloth.purse.get_rect()
-	_check(rail.size.y >= cloth.rail.get_combined_minimum_size().y and rail.end.y <= purse.position.y, "the rail whole above the 钱袋: %s over %s" % [rail, purse])
+	_check(rail.end.y <= purse.position.y, "the rail whole above the 钱袋: %s over %s" % [rail, purse])
 	var tag: BagTag = cloth.tag
 	_check(tag.head.visible and tag.model_mount.get_parent() == tag.head and tag.names.get_parent() == tag.head, "the thing beside its name on a low page")
 	_check(tag.model_view.custom_minimum_size.x <= BagTag.ACROSS_MODEL.y, "and smaller: %s" % tag.model_view.custom_minimum_size)

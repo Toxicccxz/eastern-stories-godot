@@ -7378,29 +7378,29 @@ msgstr "身上一文錢也沒有。"
 msgid "合计价值：{value} 文"
 msgstr "合計價值：{value} 文"
 
-msgid "类别：%s"
-msgstr "類別：%s"
+#~ msgid "类别：%s"
+#~ msgstr "類別：%s"
 
-msgid "装备：%s"
-msgstr "裝備：%s"
+#~ msgid "装备：%s"
+#~ msgstr "裝備：%s"
 
-msgid "兵器：%s"
-msgstr "兵器：%s"
+#~ msgid "兵器：%s"
+#~ msgstr "兵器：%s"
 
-msgid "伤害：%d"
-msgstr "傷害：%d"
+#~ msgid "伤害：%d"
+#~ msgstr "傷害：%d"
 
-msgid "数量：%d"
-msgstr "數量：%d"
+#~ msgid "数量：%d"
+#~ msgstr "數量：%d"
 
 msgid "价值：%d"
 msgstr "價值：%d"
 
-msgid "部位：%s"
-msgstr "部位：%s"
+#~ msgid "部位：%s"
+#~ msgstr "部位：%s"
 
-msgid "防护：%+d"
-msgstr "防護：%+d"
+#~ msgid "防护：%+d"
+#~ msgstr "防護：%+d"
 
 msgid "里面有："
 msgstr "裡面有："
@@ -7462,8 +7462,8 @@ msgstr "放進%s"
 msgid "丢下"
 msgstr "丟下"
 
-msgid "轻功：%+d"
-msgstr "輕功：%+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "輕功：%+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"

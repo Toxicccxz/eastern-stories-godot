@@ -94,38 +94,46 @@ func _link_places() -> void:
 static func mark_of(key: StringName) -> String:
 	match key:
 		&"head":
-			# TRANSLATORS: (context "bag", fourteen entries) the mark in an empty place on the body
-			# in the 背包: 头 head, 颈 neck, 衣 clothes, 甲 armour, 披 surcoat, 腰 waist, 靴 boots,
-			# 兵 the weapon hand, 副 the other hand, 盾 shield, 腕 wrists, 指 finger, 手 hands, 足
-			# feet. A mark is shown only when it is ONE character of a script written in squares
-			# (汉字, かな, 한글); in other languages write the place's word: the place then shows no
-			# mark, and its name stands in the heading when it is pointed at.
+			# TRANSLATORS: 背包, mark of an empty place on the body: head. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("头", "bag")
 		&"neck":
+			# TRANSLATORS: 背包, mark of an empty place on the body: neck. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("颈", "bag")
 		&"cloth":
+			# TRANSLATORS: 背包, mark of an empty place on the body: clothes. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("衣", "bag")
 		&"armor":
+			# TRANSLATORS: 背包, mark of an empty place on the body: body armour. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("甲", "bag")
 		&"surcoat":
+			# TRANSLATORS: 背包, mark of an empty place on the body: surcoat. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("披", "bag")
 		&"waist":
+			# TRANSLATORS: 背包, mark of an empty place on the body: waist. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("腰", "bag")
 		&"boots":
+			# TRANSLATORS: 背包, mark of an empty place on the body: boots. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("靴", "bag")
 		PRIMARY:
+			# TRANSLATORS: 背包, mark of an empty place on the body: the weapon hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("兵", "bag")
 		SECONDARY:
+			# TRANSLATORS: 背包, mark of an empty place on the body: the other hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("副", "bag")
 		&"shield":
+			# TRANSLATORS: 背包, mark of an empty place on the body: shield. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("盾", "bag")
 		&"wrists":
+			# TRANSLATORS: 背包, mark of an empty place on the body: wrists. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("腕", "bag")
 		&"finger":
+			# TRANSLATORS: 背包, mark of an empty place on the body: finger. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("指", "bag")
 		&"hands":
+			# TRANSLATORS: 背包, mark of an empty place on the body: hands. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("手", "bag")
 		&"feet":
+			# TRANSLATORS: 背包, mark of an empty place on the body: feet. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
 			return TranslationServer.translate("足", "bag")
 	return ""
 
@@ -325,9 +333,9 @@ class Place:
 		var whole := Rect2(Vector2.ZERO, size)
 		var inner: Rect2 = whole.grow(-2.0)
 		draw_rect(whole, UiPalette.INDIGO_SEAM)
-		var face: Color = Color("32506c") if row != null else Color("243a50")
+		var face: Color = UiPalette.INDIGO_PLACE_ON if row != null else UiPalette.INDIGO_PLACE
 		if is_hovered() and row == null:
-			face = Color("2c4763")
+			face = UiPalette.INDIGO_PATCH
 		draw_rect(inner, face)
 		if row != null:
 			draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), Color(UiPalette.GOLD, 0.5))

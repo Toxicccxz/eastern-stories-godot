@@ -51,6 +51,21 @@ const INDIGO_HOVER := Color("314c66")
 const INDIGO_LIGHT := Color("3a5876")
 const COTTON := Color("c9d6dc")
 const UNDYED := Color("e6dcc2")
+## A section's patch (plain, under the pointer, not to be had), a place on the body (empty, with
+## something in it), a tied corner, and a row's name on the cloth.
+const INDIGO_PATCH := Color("2c4763")
+const INDIGO_PATCH_HOVER := Color("35557a")
+const INDIGO_PATCH_OFF := Color("22374c")
+const INDIGO_PLACE := Color("243a50")
+const INDIGO_PLACE_ON := Color("32506c")
+const INDIGO_KNOT := Color("3c5d7c")
+const COTTON_TEXT := Color("e4e9e6")
+## The paper tag: the wash behind the thing, a number's tile, better and worse in ink, its nail.
+const PAPER_WASH := Color("d9c9a3")
+const PAPER_TILE := Color("e3d6b4")
+const INK_BETTER := Color("3f7a2c")
+const INK_WORSE := Color("a3301f")
+const NAIL := Color("3a2b1c")
 ## Writing on paper: its lines, and the smaller words beside them.
 const UMBER := Color("4a3a28")
 const SEPIA := Color("7a6247")

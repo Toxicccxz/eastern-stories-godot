@@ -28894,29 +28894,29 @@ msgstr "一文も持っていない。"
 msgid "合计价值：{value} 文"
 msgstr "合計の値打ち：{value}文"
 
-msgid "类别：%s"
-msgstr "種類：%s"
+#~ msgid "类别：%s"
+#~ msgstr "種類：%s"
 
-msgid "装备：%s"
-msgstr "装備：%s"
+#~ msgid "装备：%s"
+#~ msgstr "装備：%s"
 
-msgid "兵器：%s"
-msgstr "武器：%s"
+#~ msgid "兵器：%s"
+#~ msgstr "武器：%s"
 
-msgid "伤害：%d"
-msgstr "ダメージ：%d"
+#~ msgid "伤害：%d"
+#~ msgstr "ダメージ：%d"
 
-msgid "数量：%d"
-msgstr "数量：%d"
+#~ msgid "数量：%d"
+#~ msgstr "数量：%d"
 
 msgid "价值：%d"
 msgstr "価値：%d"
 
-msgid "部位：%s"
-msgstr "部位：%s"
+#~ msgid "部位：%s"
+#~ msgstr "部位：%s"
 
-msgid "防护：%+d"
-msgstr "防御：%+d"
+#~ msgid "防护：%+d"
+#~ msgstr "防御：%+d"
 
 msgid "里面有："
 msgstr "中身："
@@ -28978,8 +28978,8 @@ msgstr "%sに入れる"
 msgid "丢下"
 msgstr "捨てる"
 
-msgid "轻功：%+d"
-msgstr "軽功：%+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "軽功：%+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"

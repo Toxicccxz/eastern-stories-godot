@@ -58,10 +58,9 @@ const PURSE: StringName = &"#purse"
 ## The comparison with what is on, when the picked thing is better or worse.
 const BETTER := Color("9fd38a")
 const WORSE := UiPalette.WARNING
-# TRANSLATORS: the small seal on a 背包 row for what is in hand (佩) and what is worn (穿). A mark
-# is shown only when it is ONE character of a script written in squares (汉字, かな, 한글); in
-# other languages write the word (held, worn): the seal is then plain.
+# TRANSLATORS: 背包 row seal for what is in hand. Drawn only if ONE square-script character (汉字, かな, 한글: 佩); else write a word (held) and the seal is plain.
 const SEAL_HELD: String = "佩"
+# TRANSLATORS: 背包 row seal for what is worn. Drawn only if ONE square-script character (汉字, かな, 한글: 穿); else write a word (worn) and the seal is plain.
 const SEAL_WORN: String = "穿"
 ## The room a row keeps at its end for the seal.
 const SEAL_ROOM: float = 36.0
@@ -134,10 +133,6 @@ var _scribe_target: String = ""
 var _sheet_carrier: String = ""
 ## Whose picture stands in 在身 (PersonPortraits' id; "" none).
 var _wearer: String = ""
-## What the tag says of the item read, as lines (inspection_display()).
-var _said: String = ""
-## How many times the actions were fenced (the last one stands).
-var _fenced: int = 0
 
 
 func _ready() -> void:
@@ -258,6 +253,8 @@ func close_inventory() -> void:
 	_clear_list()
 	use_feedback.text = ""
 	_feedback_for = &""
+	# Opened again, the tag is hung anew (it swings), whatever was read before.
+	_detail_of = &""
 	_show_selected()
 
 
@@ -381,14 +378,20 @@ func show_inspection(row: PlayerInventoryRowProjection) -> void:
 	_show_item(row)
 
 
-## The item read as text: its name, then what the tag says of it as lines (the description,
-## its kind and numbers, what a container holds), then how it stands against what is on.
+## The item read as text, a line for each thing the tag shows of it, from the top: its name,
+## its kind, each tile (伤害 25 ▲11), how it stands against what is on, then what is written
+## under them (the description, what a container holds).
 func inspection_display() -> String:
 	if item_title.text.is_empty():
 		return ""
-	var lines: Array[String] = [item_title.text, _said]
+	var lines: Array[String] = [item_title.text]
+	if not inspect_well.kind.text.is_empty():
+		lines.append(inspect_well.kind.text)
+	lines.append_array(inspect_well.tiles.said())
 	if compare_label.visible:
 		lines.append(compare_label.text)
+	if not inspect_text.text.is_empty():
+		lines.append(inspect_text.text)
 	return "\n".join(lines)
 
 
@@ -449,6 +452,7 @@ func _refresh(focused: bool) -> void:
 ## 在身: who carries, what is on, the thing read ringed, and the 负重.
 func _show_body() -> void:
 	cloth.figure.show_body(_wearer, _rows, _selected, _burden)
+	cloth.show_burden(burden_label.text)
 
 
 func _clear_list() -> void:
@@ -502,7 +506,7 @@ func _build_row(row: PlayerInventoryRowProjection) -> Button:
 	button.theme_type_variation = &"BagRowButton"
 	if row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE:
 		button.tooltip_text = tr(row.equipment_label())
-		button.draw.connect(_draw_row_seal.bind(button, row.category == ItemContentDefinition.CATEGORY_WEAPON))
+		button.draw.connect(_draw_row_seal.bind(button, row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.WORN))
 		# The name stops short of the seal.
 		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
 			button.add_theme_stylebox_override(state, _sealed_box(state))
@@ -609,7 +613,6 @@ func _clear_detail() -> void:
 	compare_label.text = ""
 	inspect_well.kind.text = ""
 	inspect_well.tiles.show_cells([])
-	_said = ""
 
 
 ## The tag is hung for `key` (an item id, PURSE): back to its top when it is another thing,
@@ -638,26 +641,23 @@ func _link_focus() -> void:
 		if first == null:
 			first = control
 	reading.focus_neighbor_right = NodePath() if first == null else reading.get_path_to(first)
-	_fence_actions()
 
 
 ## Up and down from an action stay among the actions (the list beside the tag would read
-## another thing): once they are laid out, one with none above or below it keeps the keys.
+## another thing): one with none above or below it keeps the keys. Found again whenever the
+## actions are laid out (a narrower tag wraps them otherwise).
 func _fence_actions() -> void:
-	_fenced += 1
-	var mine: int = _fenced
-	if not is_inside_tree():
-		return
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if mine != _fenced or not is_inside_tree():
-		return
+	var stops: Array[Control] = []
 	for node: Node in action_rows.find_children("*", "Control", true, false):
 		var control: Control = node as Control
 		if control is SpinBox:
 			control = (control as SpinBox).get_line_edit()
-		if control.focus_mode == Control.FOCUS_NONE:
-			continue
+		if control.focus_mode != Control.FOCUS_NONE:
+			stops.append(control)
+	for control: Control in stops:
+		control.focus_neighbor_top = NodePath()
+		control.focus_neighbor_bottom = NodePath()
+	for control: Control in stops:
 		for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
 			var next: Control = control.find_valid_focus_neighbor(side)
 			if next == null or not action_rows.is_ancestor_of(next):
@@ -682,7 +682,6 @@ func _show_item(row: PlayerInventoryRowProjection) -> void:
 	inspect_well.kind.text = " · ".join(_kinds(row))
 	inspect_well.tiles.show_cells(_tiles(row))
 	inspect_text.text = "\n".join(_words(row))
-	_said = "\n".join(_facts(row))
 	var compared: Array = _comparison(row)
 	if not compared.is_empty():
 		compare_label.text = ShownText.of(compared[0])
@@ -695,8 +694,8 @@ func _show_item(row: PlayerInventoryRowProjection) -> void:
 ## A colour the comparison is said in on the dark panels, as ink on the tag's paper.
 func _ink(colour: Color) -> Color:
 	if colour == BETTER:
-		return BagTag.BETTER_INK
-	return BagTag.WORSE_INK if colour == WORSE else UiPalette.SEPIA
+		return UiPalette.INK_BETTER
+	return UiPalette.INK_WORSE if colour == WORSE else UiPalette.SEPIA
 
 
 ## What kind of thing the item read is, on the line under its name: its category, the kind of
@@ -724,14 +723,11 @@ func _kinds(row: PlayerInventoryRowProjection) -> Array[String]:
 func _tiles(row: PlayerInventoryRowProjection) -> Array:
 	var off: bool = row.equipment_slot == PlayerInventoryRowProjection.EquipmentSlot.NONE
 	var cells: Array = []
-	# TRANSLATORS: (context "bag") the name on a small tile of the 背包's tag: a weapon's damage.
-	# One short word (Damage), the same the comparison line under it uses.
+	# TRANSLATORS: 背包 tag, a small tile's name: a weapon's damage. One short word (Damage), the same the comparison line uses.
 	var damage_word: String = tr("伤害", "bag")
-	# TRANSLATORS: (context "bag") the name on a small tile of the 背包's tag: an armour's
-	# protection. One short word (Armor), the same the comparison line under it uses.
+	# TRANSLATORS: 背包 tag, a small tile's name: an armour's protection. One short word (Armor), the same the comparison line uses.
 	var armor_word: String = tr("防护", "bag")
-	# TRANSLATORS: (context "bag") the name on a small tile of the 背包's tag: what the item adds
-	# to dodging. One short word (Dodge), the same the comparison line under it uses.
+	# TRANSLATORS: 背包 tag, a small tile's name: what the item adds to dodging. One short word (Dodge), the same the comparison line uses.
 	var dodge_word: String = tr("轻功", "bag")
 	if row.category == ItemContentDefinition.CATEGORY_WEAPON:
 		var held: PlayerInventoryRowProjection = _on(func(each: PlayerInventoryRowProjection) -> bool:
@@ -765,6 +761,7 @@ func _words(row: PlayerInventoryRowProjection) -> Array[String]:
 		var names: Array[String] = []
 		for held: Array in row.contents:
 			names.append(held_label(held))
+		# TRANSLATORS: what a container holds (look.c), one name a line after it.
 		lines.append(tr("里面有：") + "\n  " + "\n  ".join(names))
 	return lines
 
@@ -772,14 +769,13 @@ func _words(row: PlayerInventoryRowProjection) -> Array[String]:
 ## The 钱袋 read: every kind of coin, what it is worth, and putting or dropping some.
 func _show_purse() -> void:
 	_clear_detail()
-	_detail_for(PURSE)
 	inspect_well.visible = true
+	_detail_for(PURSE)
 	inspect_well.retitle(tr("钱袋"), UiPalette.INK)
 	inspect_well.kind.text = _word(CATEGORY_WORDS, ItemContentDefinition.CATEGORY_CURRENCY)
 	var coins: Array[PlayerInventoryRowProjection] = _coins()
 	if coins.is_empty():
 		inspect_text.text = tr("身上一文钱也没有。")
-		_said = inspect_text.text
 		_show_model(&"")
 		return
 	# The purse shows its dearest coin.
@@ -789,7 +785,6 @@ func _show_purse() -> void:
 		worth += row.total_value
 	# TRANSLATORS: what all the coins in the 背包's purse are worth together, in 文.
 	inspect_text.text = tr("合计价值：{value} 文").format({"value": worth})
-	_said = inspect_text.text
 	for row: PlayerInventoryRowProjection in coins:
 		var block := VBoxContainer.new()
 		block.name = "Coin"
@@ -803,44 +798,6 @@ func _show_purse() -> void:
 		block.add_child(_actions(row))
 		action_rows.add_child(block)
 	_link_focus()
-
-
-## Everything the tag says of the item read, a line each (inspection_display()): the
-## description, then its kind and numbers.
-func _facts(row: PlayerInventoryRowProjection) -> Array[String]:
-	var lines: Array[String] = [
-		row.description.strip_edges(),
-		tr("类别：%s") % _word(CATEGORY_WORDS, row.category),
-		tr("装备：%s") % (tr("未装备") if row.equipment_label().is_empty() else tr(row.equipment_label())),
-	]
-	if row.category == ItemContentDefinition.CATEGORY_WEAPON:
-		lines.append(tr("兵器：%s") % _word(WEAPON_WORDS, row.weapon_skill_type))
-		lines.append(tr("伤害：%d") % row.weapon_damage)
-		_append_dodge(lines, row.weapon_dodge)
-		if row.amount != 1:
-			lines.append(tr("数量：%d") % row.amount)
-	elif row.category == ItemContentDefinition.CATEGORY_CURRENCY:
-		lines.append(tr("数量：%d") % row.amount)
-		lines.append(tr("价值：%d") % row.total_value)
-	elif row.category == ItemContentDefinition.CATEGORY_ARMOR:
-		lines.append(tr("部位：%s") % _word(ARMOR_WORDS, row.armor_type))
-		lines.append(tr("防护：%+d") % row.armor_modifiers.armor)
-		_append_dodge(lines, row.armor_modifiers.dodge)
-	elif row.amount != 1:
-		lines.append(tr("数量：%d") % row.amount)
-	if supplies != null:
-		if supplies.is_food(row.item_instance_id):
-			lines.append(supplies.food_status(row.item_instance_id))
-		elif supplies.is_liquid(row.item_instance_id):
-			lines.append(supplies.liquid_status(row.item_instance_id))
-	# look.c look_item(): what a container holds.
-	if not row.contents.is_empty():
-		var names: Array[String] = []
-		for held: Array in row.contents:
-			names.append(held_label(held))
-		# TRANSLATORS: what a container holds (look.c), one name a line after it.
-		lines.append(tr("里面有：") + "\n  " + "\n  ".join(names))
-	return lines
 
 
 ## A weapon or armour not on, against the one on in its place: [line, colour], or [] when
@@ -893,6 +850,7 @@ func _actions(row: PlayerInventoryRowProjection) -> HFlowContainer:
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
+	flow.sort_children.connect(_fence_actions)
 	var id: StringName = row.item_instance_id
 	if row.can_wield:
 		_chip(flow, "Wield", "装备", func() -> void: wield_requested.emit(id))
@@ -996,14 +954,6 @@ func _use(how: Callable, id: StringName) -> void:
 	use_feedback.text = ShownText.of(line)
 	_feedback_for = id
 	supplies_used.emit(line)
-
-
-## What the item adds to apply/dodge (the 武学 page's 轻功), when it adds anything: a heavy
-## weapon or armor costs -weight/3000 (std/equip.c, std/armor/*.c setup()).
-func _append_dodge(lines: Array[String], dodge: int) -> void:
-	if dodge != 0:
-		# TRANSLATORS: an item's apply/dodge, e.g. 轻功：-2 (the 武学 page's 轻功 use).
-		lines.append(tr("轻功：%+d") % dodge)
 
 
 ## A kind's word, or the ES2 id when there is none.

@@ -34,6 +34,8 @@ const OPEN_CLOTH: float = 0.34
 const OPEN_PARTS := Vector2(0.2, 0.4)
 const OPEN_ROW_STEP: float = 0.018
 const OPEN_ROW: float = 0.14
+## The rows that come one after another; those after them come with the last of these.
+const OPEN_ROWS_APART: int = 24
 const OPEN_DONE: float = 1.4
 ## A thing's flight between the tag and its place (seconds), and how high it arcs.
 const FLIGHT: float = 0.42
@@ -49,6 +51,9 @@ var list_scroll: ScrollContainer
 var rows: VBoxContainer
 var empty_label: Label
 var purse: Button
+## 负重 at the end of the 钱袋's row, where the page has no room for the body (which has it at
+## its foot).
+var burden_note: Label
 var tag: BagTag
 var figure: BagFigure
 
@@ -73,7 +78,7 @@ func _init() -> void:
 	list_scroll.name = "PlayerInventoryScroll"
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list_scroll.follow_focus = true
-	_dress_scroll(list_scroll)
+	GameTheme.tint_scroll(list_scroll, UiPalette.INDIGO_SEAM, Color(UiPalette.COTTON, 0.55))
 	add_child(list_scroll)
 	rows = VBoxContainer.new()
 	rows.name = "PlayerInventoryRows"
@@ -93,6 +98,13 @@ func _init() -> void:
 	purse.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	purse.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	add_child(purse)
+	burden_note = Label.new()
+	burden_note.name = "PlayerInventoryBurdenNote"
+	burden_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	burden_note.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	burden_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	burden_note.add_theme_color_override("font_color", Color(UiPalette.COTTON, 0.9))
+	add_child(burden_note)
 	tag = BagTag.new()
 	add_child(tag)
 	figure = BagFigure.new()
@@ -102,23 +114,16 @@ func _init() -> void:
 	set_process(false)
 
 
-## The cloth's own colours for a scroll's bar.
-static func _dress_scroll(scroll: ScrollContainer) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = UiPalette.INDIGO_SEAM
-	var grab := StyleBoxFlat.new()
-	grab.bg_color = Color(UiPalette.COTTON, 0.55)
-	var bar: VScrollBar = scroll.get_v_scroll_bar()
-	bar.add_theme_stylebox_override("scroll", track)
-	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		bar.add_theme_stylebox_override(state, grab)
-
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SORT_CHILDREN:
 		_arrange()
-	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
-		_open()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED:
+		if is_visible_in_tree():
+			_open()
+		elif _over != null:
+			# Closed mid-flight: nothing is left in the air for the next opening.
+			_over.stop()
+			set_process(false)
 
 
 func _get_minimum_size() -> Vector2:
@@ -149,12 +154,17 @@ func _arrange() -> void:
 	_list_rect = Rect2(left + rail_wide + RAIL_GAP, top, list_wide, body_high)
 	fit_child_in_rect(list_scroll, _list_rect)
 	fit_child_in_rect(empty_label, Rect2(_list_rect.position + Vector2(10, 8), Vector2(list_wide - 20.0, body_high - 16.0)))
-	fit_child_in_rect(purse, Rect2(left, bottom - purse_high, _list_rect.end.x - left, purse_high))
 	# The body where there is room for it beside a tag of its least width.
 	var from: float = _list_rect.end.x + GAP
 	var figure_wide: float = clampf(floorf(wide * FIGURE_SHARE), FIGURE_LEAST, FIGURE_MOST)
 	var with_figure: bool = right - figure_wide - GAP - from >= TAG_LEAST and bottom - top >= figure.least_high()
 	figure.visible = with_figure
+	# Without the body, its 负重 stands at the end of the 钱袋's row.
+	burden_note.visible = not with_figure and not burden_note.text.is_empty()
+	var note_wide: float = burden_note.get_combined_minimum_size().x + 10.0 if burden_note.visible else 0.0
+	fit_child_in_rect(purse, Rect2(left, bottom - purse_high, _list_rect.end.x - left - note_wide, purse_high))
+	if burden_note.visible:
+		fit_child_in_rect(burden_note, Rect2(_list_rect.end.x - note_wide + 10.0, bottom - purse_high, note_wide - 10.0, purse_high))
 	var to: float = right
 	if with_figure:
 		fit_child_in_rect(figure, Rect2(right - figure_wide, top - 2.0, figure_wide, bottom - top + 4.0))
@@ -164,6 +174,14 @@ func _arrange() -> void:
 	fit_child_in_rect(_over, Rect2(Vector2.ZERO, size))
 	_show_opening()
 	queue_redraw()
+
+
+## 负重 as the body's foot says it ("" none): shown here where the body is not.
+func show_burden(said: String) -> void:
+	if burden_note.text == said:
+		return
+	burden_note.text = said
+	queue_sort()
 
 
 # --- the page opening ---
@@ -183,6 +201,9 @@ func _process(delta: float) -> void:
 		return
 	if _opened < OPEN_DONE:
 		_opened += delta
+		if _opened >= OPEN_DONE:
+			# Open: whatever is listed from here on is there at once.
+			_opened = 10.0
 		_show_opening()
 		queue_redraw()
 	_over.step(delta)
@@ -192,11 +213,11 @@ func _process(delta: float) -> void:
 
 func _show_opening() -> void:
 	var came: float = _came(OPEN_PARTS)
-	for part: Control in [rail, list_scroll, empty_label, purse, tag, figure]:
+	for part: Control in [rail, list_scroll, empty_label, purse, burden_note, tag, figure]:
 		part.modulate.a = came
 	var index: int = 0
 	for row: Node in rows.get_children():
-		var start: float = OPEN_PARTS.x + OPEN_ROW_STEP * float(index)
+		var start: float = OPEN_PARTS.x + OPEN_ROW_STEP * float(mini(index, OPEN_ROWS_APART))
 		(row as Control).modulate.a = _came(Vector2(start, start + OPEN_ROW))
 		index += 1
 
@@ -286,7 +307,7 @@ func _draw_cloth() -> void:
 		down += 12.0
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var at: Vector2 = half * corner
-		draw_colored_polygon(PackedVector2Array([at, at - Vector2(26.0 * corner.x, 0), at - Vector2(0, 26.0 * corner.y)]), Color("3c5d7c"))
+		draw_colored_polygon(PackedVector2Array([at, at - Vector2(26.0 * corner.x, 0), at - Vector2(0, 26.0 * corner.y)]), UiPalette.INDIGO_KNOT)
 		draw_rect(Rect2(at - Vector2(13.0 * corner.x, 13.0 * corner.y) - Vector2(3, 3), Vector2(6, 6)), UiPalette.COTTON)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -348,6 +369,11 @@ class Flight:
 		_to = to
 		_landing = landing
 		_run = 0.0
+		queue_redraw()
+
+	func stop() -> void:
+		_texture = null
+		_landing = null
 		queue_redraw()
 
 	func step(delta: float) -> void:

@@ -7099,29 +7099,29 @@ msgstr "Você não leva nem um wen."
 msgid "合计价值：{value} 文"
 msgstr "Valor total: {value} wen"
 
-msgid "类别：%s"
-msgstr "Categoria: %s"
+#~ msgid "类别：%s"
+#~ msgstr "Categoria: %s"
 
-msgid "装备：%s"
-msgstr "Equipado: %s"
+#~ msgid "装备：%s"
+#~ msgstr "Equipado: %s"
 
-msgid "兵器：%s"
-msgstr "Arma: %s"
+#~ msgid "兵器：%s"
+#~ msgstr "Arma: %s"
 
-msgid "伤害：%d"
-msgstr "Dano: %d"
+#~ msgid "伤害：%d"
+#~ msgstr "Dano: %d"
 
-msgid "数量：%d"
-msgstr "Quantidade: %d"
+#~ msgid "数量：%d"
+#~ msgstr "Quantidade: %d"
 
 msgid "价值：%d"
 msgstr "Valor: %d"
 
-msgid "部位：%s"
-msgstr "Parte: %s"
+#~ msgid "部位：%s"
+#~ msgstr "Parte: %s"
 
-msgid "防护：%+d"
-msgstr "Proteção: %+d"
+#~ msgid "防护：%+d"
+#~ msgstr "Proteção: %+d"
 
 msgid "里面有："
 msgstr "Contém:"
@@ -7183,8 +7183,8 @@ msgstr "Guardar em %s"
 msgid "丢下"
 msgstr "Largar"
 
-msgid "轻功：%+d"
-msgstr "Qinggong: %+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "Qinggong: %+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"

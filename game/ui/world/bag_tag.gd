@@ -32,11 +32,9 @@ const ACROSS_GAP: float = 14.0
 const SWING_PUSH: float = 0.5
 const SWING_PULL: float = 90.0
 const SWING_DRAG: float = 7.0
-const WASH := Color("d9c9a3")
-const TILE := Color("e3d6b4")
-## ▲ and ▼ on paper.
-const BETTER_INK := Color("3f7a2c")
-const WORSE_INK := Color("a3301f")
+## The longest step the swing is moved by: a frame longer than this (a window asleep) would
+## throw the tag round instead of settling it.
+const SWING_STEP: float = 1.0 / 30.0
 
 var scroll: ScrollContainer
 var body: VBoxContainer
@@ -65,13 +63,7 @@ func _init() -> void:
 	scroll.name = "PlayerInventoryDetailScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(UiPalette.PAPER_SIDE, 0.35)
-	var grab := StyleBoxFlat.new()
-	grab.bg_color = UiPalette.SEPIA
-	scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", track)
-	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		scroll.get_v_scroll_bar().add_theme_stylebox_override(state, grab)
+	GameTheme.tint_scroll(scroll, Color(UiPalette.PAPER_SIDE, 0.35), UiPalette.SEPIA)
 	add_child(scroll)
 	body = VBoxContainer.new()
 	body.name = "Detail"
@@ -199,11 +191,14 @@ func retitle(name_text: String, ink: Color) -> void:
 func swing() -> void:
 	if not is_visible_in_tree() or GameContent.catalog().pacing().feel.menu_fade_seconds <= 0.0:
 		return
+	if not is_finite(_swing):
+		_swing = 0.0
 	_swing_speed = SWING_PUSH
 	set_process(true)
 
 
 func _process(delta: float) -> void:
+	delta = minf(delta, SWING_STEP)
 	_swing_speed += (-_swing * SWING_PULL - _swing_speed * SWING_DRAG) * delta
 	_swing += _swing_speed * delta
 	if absf(_swing) < 0.0005 and absf(_swing_speed) < 0.005:
@@ -236,7 +231,7 @@ func _draw() -> void:
 	draw_colored_polygon(shape, UiPalette.PAPER)
 	draw_rect(Rect2(_paper.position.x, _paper.end.y - 4.0, _paper.size.x, 4), UiPalette.PAPER_SIDE)
 	draw_rect(Rect2(middle - 4.0, 2, 8, 6), UiPalette.GOLD)
-	draw_circle(Vector2(middle, _paper.position.y + 16.0), 5.0, Color("3a2b1c"))
+	draw_circle(Vector2(middle, _paper.position.y + 16.0), 5.0, UiPalette.NAIL)
 	draw_circle(Vector2(middle, _paper.position.y + 16.0), 3.0, UiPalette.INDIGO_DEEP)
 
 
@@ -244,7 +239,7 @@ func _draw() -> void:
 func _draw_wash() -> void:
 	var side: Vector2 = model_view.size
 	var wash := Rect2((model_mount.size - side) * 0.5 - Vector2(6, 0), side + Vector2(12, 0)).grow_individual(0, -2, 0, -2)
-	model_mount.draw_rect(wash, WASH)
+	model_mount.draw_rect(wash, UiPalette.PAPER_WASH)
 	model_mount.draw_rect(wash, Color(UiPalette.PAPER_SIDE, 0.7), false, 1.0)
 
 
@@ -293,12 +288,17 @@ class Tiles:
 			return
 		var font: Font = get_theme_font(&"font", &"Label")
 		var px: int = GameTheme.BODY_SIZE
-		var wide: float = minf(WIDE, size.x / float(_cells.size()))
+		# A tile as wide as its longest word asks (Protección), all of one width, within the tag's.
+		var asked: float = WIDE
+		for cell: Array in _cells:
+			asked = maxf(asked, font.get_string_size(cell[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 24.0)
+			asked = maxf(asked, font.get_string_size(String(cell[1]) + _difference(int(cell[2])), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 26.0)
+		var wide: float = floorf(minf(asked, size.x / float(_cells.size())))
 		var left: float = (size.x - wide * float(_cells.size())) * 0.5
 		for index: int in _cells.size():
 			var cell: Array = _cells[index]
 			var rect := Rect2(left + wide * float(index) + 3.0, 0, wide - 6.0, HIGH)
-			draw_rect(rect, TILE)
+			draw_rect(rect, UiPalette.PAPER_TILE)
 			draw_rect(rect, Color(UiPalette.PAPER_SIDE, 0.8), false, 1.0)
 			draw_string(font, rect.position + Vector2(8, 19), cell[0], HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 16.0, px, UiPalette.SEPIA)
 			var value: String = cell[1]
@@ -306,4 +306,4 @@ class Tiles:
 			var by: int = int(cell[2])
 			if by != 0:
 				var at: float = 8.0 + font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
-				draw_string(font, rect.position + Vector2(at, 41), _difference(by), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - at - 4.0, px, BETTER_INK if by > 0 else WORSE_INK)
+				draw_string(font, rect.position + Vector2(at, 41), _difference(by), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - at - 4.0, px, UiPalette.INK_BETTER if by > 0 else UiPalette.INK_WORSE)

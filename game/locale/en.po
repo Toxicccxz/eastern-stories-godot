@@ -3727,29 +3727,29 @@ msgstr "Not a single wen on you."
 msgid "合计价值：{value} 文"
 msgstr "Total value: {value} wen"
 
-msgid "类别：%s"
-msgstr "Kind: %s"
+#~ msgid "类别：%s"
+#~ msgstr "Kind: %s"
 
-msgid "装备：%s"
-msgstr "Equipped: %s"
+#~ msgid "装备：%s"
+#~ msgstr "Equipped: %s"
 
-msgid "兵器：%s"
-msgstr "Weapon: %s"
+#~ msgid "兵器：%s"
+#~ msgstr "Weapon: %s"
 
-msgid "伤害：%d"
-msgstr "Damage: %d"
+#~ msgid "伤害：%d"
+#~ msgstr "Damage: %d"
 
-msgid "数量：%d"
-msgstr "Amount: %d"
+#~ msgid "数量：%d"
+#~ msgstr "Amount: %d"
 
 msgid "价值：%d"
 msgstr "Value: %d"
 
-msgid "部位：%s"
-msgstr "Slot: %s"
+#~ msgid "部位：%s"
+#~ msgstr "Slot: %s"
 
-msgid "防护：%+d"
-msgstr "Armor: %+d"
+#~ msgid "防护：%+d"
+#~ msgstr "Armor: %+d"
 
 msgid "里面有："
 msgstr "Inside:"
@@ -3811,8 +3811,8 @@ msgstr "Put into %s"
 msgid "丢下"
 msgstr "Drop"
 
-msgid "轻功：%+d"
-msgstr "Dodge: %+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "Dodge: %+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"

@@ -262,12 +262,12 @@ func _bag_rows(row_pad: Vector4) -> void:
 	for state: String in ["pressed", "hover_pressed"]:
 		set_stylebox(state, &"BagRowButton", read)
 	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
-		set_color(state, &"BagRowButton", Color("e4e9e6"))
+		set_color(state, &"BagRowButton", UiPalette.COTTON_TEXT)
 	_variation(&"BagPatchButton", &"Button")
 	var patch := Vector4(8, 5, 8, 6)
-	set_stylebox("normal", &"BagPatchButton", _patch(Color("2c4763"), patch))
-	set_stylebox("hover", &"BagPatchButton", _patch(Color("35557a"), patch))
-	set_stylebox("disabled", &"BagPatchButton", _patch(Color("22374c"), patch))
+	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH, patch))
+	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_HOVER, patch))
+	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_OFF, patch))
 	for state: String in ["pressed", "hover_pressed"]:
 		set_stylebox(state, &"BagPatchButton", _patch(UiPalette.UNDYED, patch))
 	set_stylebox("focus", &"BagPatchButton", UiBlocks.rim())
@@ -386,6 +386,18 @@ func _world() -> void:
 	set_color("font_shadow_color", &"PlaceCaption", Color(0, 0, 0, 0.45))
 	set_constant("shadow_offset_y", &"PlaceCaption", PIXEL_STEP)
 	_label(&"NameLabel", UiPalette.LANTERN, BODY_SIZE)
+
+
+## A scroll's bar in two flat colours (a page with its own ground: the 背包's cloth and tag).
+static func tint_scroll(scroll: ScrollContainer, track: Color, grab: Color) -> void:
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = track
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = grab
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll", groove)
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, grabber)
 
 
 ## A bar in the interface's way: square, on a dark groove, its fill a block with a darker

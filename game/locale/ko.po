@@ -33616,29 +33616,29 @@ msgstr "몸에 엽전 한 푼 없습니다."
 msgid "合计价值：{value} 文"
 msgstr "합계 가치: {value}문"
 
-msgid "类别：%s"
-msgstr "종류: %s"
+#~ msgid "类别：%s"
+#~ msgstr "종류: %s"
 
-msgid "装备：%s"
-msgstr "장비: %s"
+#~ msgid "装备：%s"
+#~ msgstr "장비: %s"
 
-msgid "兵器：%s"
-msgstr "병기: %s"
+#~ msgid "兵器：%s"
+#~ msgstr "병기: %s"
 
-msgid "伤害：%d"
-msgstr "피해: %d"
+#~ msgid "伤害：%d"
+#~ msgstr "피해: %d"
 
-msgid "数量：%d"
-msgstr "수량: %d"
+#~ msgid "数量：%d"
+#~ msgstr "수량: %d"
 
 msgid "价值：%d"
 msgstr "가치: %d"
 
-msgid "部位：%s"
-msgstr "부위: %s"
+#~ msgid "部位：%s"
+#~ msgstr "부위: %s"
 
-msgid "防护：%+d"
-msgstr "방어: %+d"
+#~ msgid "防护：%+d"
+#~ msgstr "방어: %+d"
 
 msgid "里面有："
 msgstr "안에 든 것:"
@@ -33700,8 +33700,8 @@ msgstr "%s에 넣기"
 msgid "丢下"
 msgstr "버리기"
 
-msgid "轻功：%+d"
-msgstr "경공: %+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "경공: %+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"

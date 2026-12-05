@@ -7443,29 +7443,29 @@ msgstr "При вас нет ни вэнь."
 msgid "合计价值：{value} 文"
 msgstr "Общая стоимость: {value} вэнь"
 
-msgid "类别：%s"
-msgstr "Вид: %s"
+#~ msgid "类别：%s"
+#~ msgstr "Вид: %s"
 
-msgid "装备：%s"
-msgstr "Состояние: %s"
+#~ msgid "装备：%s"
+#~ msgstr "Состояние: %s"
 
-msgid "兵器：%s"
-msgstr "Оружие: %s"
+#~ msgid "兵器：%s"
+#~ msgstr "Оружие: %s"
 
-msgid "伤害：%d"
-msgstr "Урон: %d"
+#~ msgid "伤害：%d"
+#~ msgstr "Урон: %d"
 
-msgid "数量：%d"
-msgstr "Количество: %d"
+#~ msgid "数量：%d"
+#~ msgstr "Количество: %d"
 
 msgid "价值：%d"
 msgstr "Стоимость: %d"
 
-msgid "部位：%s"
-msgstr "Место: %s"
+#~ msgid "部位：%s"
+#~ msgstr "Место: %s"
 
-msgid "防护：%+d"
-msgstr "Защита: %+d"
+#~ msgid "防护：%+d"
+#~ msgstr "Защита: %+d"
 
 msgid "里面有："
 msgstr "Внутри:"
@@ -7527,8 +7527,8 @@ msgstr "Положить в %s{:вин}"
 msgid "丢下"
 msgstr "Выбросить"
 
-msgid "轻功：%+d"
-msgstr "Лёгкий шаг: %+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "Лёгкий шаг: %+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"
