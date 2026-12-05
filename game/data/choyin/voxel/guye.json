@@ -5,7 +5,7 @@
   "edge": {"minimum_margin": 48, "maximum_margin": 112, "depth": 4.0, "top": "4e5a3c", "bottom": "3a3a2e", "strata": ["6a6458", "74706a", "5e5a50"]},
   "light": {
     "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.5},
-    "fog": {"color": ["c8d0d4", "1c2433"], "density": [0.0, 0.0], "depth": [22.0, 60.0], "depth_density": 0.7}
+    "fog": {"color": ["c8d0d4", "202f32"], "density": [0.0, 0.0], "depth": [22.0, 60.0], "depth_density": 0.7}
   },
   "cliffs": {
     "kinds": ["cliff"],

@@ -10,11 +10,11 @@
     "strata": ["5a5c54", "4c4e47", "3e403a"]
   },
   "light": {
-    "sky": {"day": "9fb5b0", "night": "0d1420"},
-    "ambient": {"day": "b2bcae", "night": "6a80aa"},
+    "sky": {"day": "9fb5b0", "night": "16343a"},
+    "ambient": {"day": "b2bcae", "night": "568e94"},
     "ambient_energy": {"day": 0.5, "night": 0.4},
     "sun_energy": {"day": 0.85, "night": 0.42},
-    "fog": {"color": ["54645f", "0a0e14"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.06}
+    "fog": {"color": ["54645f", "0b1214"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.06}
   },
   "cliffs": {
     "kinds": ["cliff", "chasm"],

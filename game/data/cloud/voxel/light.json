@@ -1,12 +1,15 @@
 {
-  "note": "卧龙岗 + 绮云镇 + 泓水: cyan-tinged river air by day; the river gold and red at dusk; the lanterns' warm red on the water at night.",
+  "note": "卧龙岗 + 绮云镇 + 泓水: cyan-tinged river air by day; the river gold and red at dusk; the lanterns' warm red on the water under a river-blue night. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "8e9c96", "ambient": "9eaca4", "sun": "d8ded6", "note": "under cloud (DECISIONS「天气」): a green-grey over the tea hills"},
-    "sky": {"dawn": "bfc7c0", "day": "a7bcb8", "dusk": "d8a060", "night": "101a2c", "midnight": "0a1020"},
-    "ambient": {"dawn": "bcc2c0", "day": "bcc6c4", "dusk": "c8a888", "night": "7088b4", "midnight": "60729e"},
+    "sky": {"dawn": "bfc7c0", "day": "a7bcb8", "dusk": "d8a060", "night": "1e3a4f", "midnight": "142939"},
+    "ambient": {"dawn": "bcc2c0", "day": "bcc6c4", "dusk": "c8a888", "night": "5f95bf", "midnight": "4d7fa5"},
     "ambient_energy": {"dawn": 0.38, "day": 0.4, "dusk": 0.42, "night": 0.32, "midnight": 0.28},
-    "sun": {"dawn": "ffd8b0", "day": "fff0d8", "dusk": "ffa050", "night": "9ab4ec", "midnight": "86a0dc"},
-    "sun_energy": {"dawn": 0.5, "day": 0.88, "dusk": 0.74, "night": 0.32, "midnight": 0.24}
+    "sun": {"dawn": "ffd8b0", "day": "fff0d8", "dusk": "ffa050", "night": "93b9d2", "midnight": "7fa5be"},
+    "sun_energy": {"dawn": 0.5, "day": 0.88, "dusk": 0.74, "night": 0.32, "midnight": 0.24},
+    "window_glow": 1.6,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {}
 }

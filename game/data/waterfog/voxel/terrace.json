@@ -5,7 +5,7 @@
   "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 3.6, "top": "8a8a7c", "bottom": "6a6a60", "strata": ["a7a397", "b4b0a3", "9a968a"]},
   "light": {
     "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.0, "note": "the slabs show round the player at night"},
-    "fog": {"color": {"dawn": "e8eef0", "day": "dbe3e6", "dusk": "d8dce0", "night": "141c2a", "midnight": "101828"}, "depth": [40, 80], "depth_density": {"dawn": 0.6, "day": 0.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}, "height": -2.5, "height_density": 0.12, "note": "as the mountain's: a white depth mist at dawn past the player, gone by day; the haze in the chasms stays; the platform stays clear"}
+    "fog": {"color": {"dawn": "e8eef0", "day": "dbe3e6", "dusk": "d8dce0", "night": "1a2428", "midnight": "161f22"}, "depth": [40, 80], "depth_density": {"dawn": 0.6, "day": 0.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}, "height": -2.5, "height_density": 0.12, "note": "as the mountain's: a white depth mist at dawn past the player, gone by day; the haze in the chasms stays; the platform stays clear"}
   },
   "cliffs": {
     "kinds": ["cliff", "chasm"], "low": 0.8, "high": 4.2, "rise": 200, "step": 0.5, "rough": 0.5, "keep": 160, "trim": ["cliff", "chasm"], "grooves": 0.06, "south_rise": 1.6,

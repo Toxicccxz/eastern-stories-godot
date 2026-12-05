@@ -1,12 +1,15 @@
 {
-  "note": "京师 (美术规划 §1: 青石灰、深瓦、朱红、少量金): by day the blue-grey of the stone streets under a high clear sky, the vermilion of the gates and the palace wall warm against it; at dusk the palace's gold tiles catch fire; by night the 天桥's market and the main streets' lanterns are the brightest things in the city. Under cloud a cool slate grey.",
+  "note": "京师 (美术规划 §1: 青石灰、深瓦、朱红、少量金): by day the blue-grey of the stone streets under a high clear sky, the vermilion of the gates and the palace wall warm against it; at dusk the palace's gold tiles catch fire; by night, under an indigo-violet sky, the 天桥's market and the main streets' lanterns are the brightest things in the city. Under cloud a cool slate grey. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "8e989e", "ambient": "9ea6aa", "sun": "d4d8da", "note": "under cloud (DECISIONS「天气」): slate, never yellow"},
-    "sky": {"dawn": "cdd2d8", "day": "a8c4dc", "dusk": "e09062", "night": "0c1426", "midnight": "0a1020"},
-    "ambient": {"dawn": "c8ccd0", "day": "d0d6da", "dusk": "e0b08c", "night": "5e6e98", "midnight": "566690"},
+    "sky": {"dawn": "cdd2d8", "day": "a8c4dc", "dusk": "e09062", "night": "25264a", "midnight": "191a35"},
+    "ambient": {"dawn": "c8ccd0", "day": "d0d6da", "dusk": "e0b08c", "night": "6f74bf", "midnight": "666bb9"},
     "ambient_energy": {"dawn": 0.44, "day": 0.48, "dusk": 0.48, "night": 0.31, "midnight": 0.29},
-    "sun": {"dawn": "ffd6b4", "day": "fff2dc", "dusk": "ff9a4a", "night": "a0b8ec", "midnight": "98b2ea"},
-    "sun_energy": {"dawn": 0.58, "day": 1.0, "dusk": 0.9, "night": 0.32, "midnight": 0.28}
+    "sun": {"dawn": "ffd6b4", "day": "fff2dc", "dusk": "ff9a4a", "night": "a9b6ea", "midnight": "a1afe9"},
+    "sun_energy": {"dawn": 0.58, "day": 1.0, "dusk": 0.9, "night": 0.32, "midnight": 0.28},
+    "window_glow": 1.7,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.8, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {
     "ambient": {"dawn": "d2ccbe", "day": "dad4c6", "dusk": "d8b498", "night": "6a6e86", "midnight": "606482"},
