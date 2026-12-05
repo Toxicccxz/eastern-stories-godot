@@ -43169,8 +43169,8 @@ msgstr "The scroll lies weighted on the desk, the ink even throughout; the last 
 msgid "书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
 msgstr "A fresh sheet lies on the desk with a single character on it, \"ting,\" to halt; its last stroke ends steady.\n"
 
-msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
-msgstr "The ink in the stone is still the ink you ground that night. She has already laid out the paper."
+#~ msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+#~ msgstr "The ink in the stone is still the ink you ground that night. She has already laid out the paper."
 
 msgid "铺开一张纸，提笔蘸了你磨的墨，写了一个「停」字。写到最后一笔，她把笔放进你手里，握住你的手。"
 msgstr " lays out a sheet, dips the brush in the ink you ground, and writes the character \"ting,\" to halt. At the last stroke she puts the brush in your hand and closes hers over it."
@@ -43360,3 +43360,6 @@ msgstr "An old brush written down to a stub. The bamboo shaft is worn to a shine
 
 msgid "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
 msgstr "A copybook sheet of small regular script, the paper cut in the thatched hall. Only two characters on it: Returning Stroke. The last stroke of \"feng\" halts, reins back, and ends without a hair out of place.\n"
+
+msgid "砚里还是那一夜磨的墨。\n"
+msgstr "The ink in the stone is still the ink you ground that night.\n"

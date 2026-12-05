@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## 师娘彩蛋第二批 B2 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.4–§4.5, owner 2026-12-05「开始做 B2」;
-## DECISIONS「顾停云与回锋」): the night of ink in 顾停云's 草堂 after 「回锋」 — by day the desk asks to
+## DECISIONS「研墨与藏锋」): the night of ink in 顾停云's 草堂 after 「回锋」 — by day the desk asks to
 ## wait for dark; at night she sets the inkstone before you and reads; asking, getting up or
 ## stopping halfway is ink not ground (out to the 桃林's edge till dawn, again another night);
 ## ground through, the last stroke of 「停」 with her hand on yours, and the choice: 留下, the
@@ -194,6 +194,16 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_close_box(ui)
 	ui.confirm_prompt.choice_buttons[_index(ui, "接着磨")].pressed.emit()
 	await _settle(tree)
+	_close_box(ui)
+	# Ground, then turned from her question: the ink stays ground, and sitting down again that
+	# night goes straight to the last stroke.
+	ui.confirm_prompt.cancel_button.pressed.emit()
+	await _settle(tree)
+	_close_box(ui)
+	_check(state.marks.get(GROUND, 0) == 1 and not state.marks.has(STAYED) and not state.marks.has(LEFT), "turned away: the ink ground, nothing chosen")
+	desk.interact()
+	await _settle(tree)
+	_check(_said(_recent(ui, 12), "砚里还是那一夜磨的墨") and not _said(_recent(ui, 12), "顾停云砚里"), "again that night: straight to the stroke, told as a line")
 	_close_box(ui)
 	ui.confirm_prompt.choice_buttons[_index(ui, "留下")].pressed.emit()
 	await _settle(tree)

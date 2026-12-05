@@ -43010,8 +43010,8 @@ msgstr "Sobre el escritorio está aquel rollo, sujeto con un pisapapeles; la tin
 msgid "书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
 msgstr "Sobre el escritorio hay una hoja nueva con un solo carácter, \"ting\", detenerse; su último trazo cierra firme.\n"
 
-msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
-msgstr "En la piedra de tinta sigue la tinta que moliste aquella noche. Ella ya ha extendido el papel."
+#~ msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+#~ msgstr "En la piedra de tinta sigue la tinta que moliste aquella noche. Ella ya ha extendido el papel."
 
 msgid "铺开一张纸，提笔蘸了你磨的墨，写了一个「停」字。写到最后一笔，她把笔放进你手里，握住你的手。"
 msgstr " extiende una hoja, moja el pincel en la tinta que moliste y escribe el carácter \"ting\", detenerse. En el último trazo te pone el pincel en la mano y cierra la suya sobre la tuya."
@@ -43201,3 +43201,6 @@ msgstr "Un pincel viejo, gastado hasta el muñón. El mango de bambú está puli
 
 msgid "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
 msgstr "Una hoja de modelo en escritura regular menuda, el papel cortado en la cabaña de paja. Solo tiene dos caracteres: Trazo de retorno. El último trazo de \"feng\" se detiene, vuelve atrás de un tirón y cierra sin un pelo fuera de lugar.\n"
+
+msgid "砚里还是那一夜磨的墨。\n"
+msgstr "En la piedra de tinta sigue la tinta que moliste aquella noche.\n"

@@ -1,7 +1,7 @@
 class_name HiddenstrokePerform
 extends BackstrokePerform
 
-## 步玄七诀's 「藏锋」 (perform hiddenstroke; 师娘彩蛋第二批 B2, DECISIONS「顾停云与回锋」): the last
+## 步玄七诀's 「藏锋」 (perform hiddenstroke; 师娘彩蛋第二批 B2, DECISIONS「研墨与藏锋」): the last
 ## stroke as the one who stayed the night in 顾停云's 草堂 learned it — the same move as 「回锋」
 ## (BackstrokePerform: played only in the busy 「玄羽乱舞」 left, once, guarding the next blow), its
 ## number that one's (`perform_rules.backstroke.numbers`), its cost the same; only its name, its

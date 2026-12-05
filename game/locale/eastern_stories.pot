@@ -49355,9 +49355,10 @@ msgid ""
 "书案上铺着一张新纸，只写了一个「停」字，最后一笔收得很稳。\n"
 msgstr ""
 
-#. choyin.cottage_room.desk act.acts.steps.emote
+#. choyin.cottage_room.desk act.acts.steps.line
 #: data/choyin/world.json
-msgid "砚里还是那一夜磨的墨。她已经把纸铺开了。"
+msgid ""
+"砚里还是那一夜磨的墨。\n"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.emote
