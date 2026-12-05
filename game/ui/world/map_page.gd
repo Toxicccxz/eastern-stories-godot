@@ -707,6 +707,14 @@ func _middle(map_id: StringName) -> Vector2:
 	return _pictures.to_stage(_cell(map_id).at)
 
 
+## The page on the place `map_id` belongs to (the 任务 page's 在地图上看).
+func show_place(map_id: StringName) -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var home: StringName = catalog.atlas().home_of(catalog, map_id)
+	if not home.is_empty() and _cell(home) != null:
+		_select(home)
+
+
 func _select(map_id: StringName) -> void:
 	if riding():
 		return

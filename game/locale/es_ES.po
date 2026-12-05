@@ -42931,3 +42931,15 @@ msgstr "En lo hondo de la arboleda de melocotoneros se abre un pequeño claro de
 
 msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
 msgstr "En la cabaña de paja solo hay una mesa de escritura, un estante de libros y una cama angosta. Sobre la mesa hay un fieltro extendido, sujeto con un pisapapeles, y la tinta del tintero de piedra todavía está húmeda. En las paredes no cuelga ni una sola caligrafía en cursiva salvaje: todo es escritura regular, y cada trazo sabe frenar. El papel de la ventana está recién pegado; las sombras de la arboleda caen sobre él y se mueven con el viento.\n"
+
+msgid "进行中"
+msgstr "En curso"
+
+msgid "已结 {count} 卷"
+msgstr "Cerradas: {count}"
+
+msgid "见闻 {count} 则"
+msgstr "Historias oídas: {count}"
+
+msgid "在地图上看"
+msgstr "Ver en el mapa"

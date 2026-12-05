@@ -370,7 +370,7 @@ func _test_walking_hud(tree: SceneTree) -> void:
 	_check(menu.current_tab() == GameMenu.Tab.INVENTORY and menu.pages[GameMenu.Tab.INVENTORY].is_ancestor_of(tree.root.gui_get_focus_owner()), "RB: 背包, on its first row")
 	await _joy(tree, JOY_BUTTON_RIGHT_SHOULDER)
 	await tree.process_frame
-	_check(menu.current_tab() == GameMenu.Tab.JOURNAL and tree.root.gui_get_focus_owner() == menu.tab_buttons[GameMenu.Tab.JOURNAL], "任务 has no stop: its tab keeps the focus")
+	_check(menu.current_tab() == GameMenu.Tab.JOURNAL and ui.quest_page.focus_target() != null and tree.root.gui_get_focus_owner() == ui.quest_page.focus_target(), "RB: 任务, on the row of what is chosen")
 	await _joy(tree, JOY_BUTTON_LEFT_SHOULDER)
 	await tree.process_frame
 	_check(menu.current_tab() == GameMenu.Tab.INVENTORY, "LB: back")

@@ -43090,3 +43090,15 @@ msgstr "Deep in the Peach Grove the trees open on a small clearing of soft green
 
 msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
 msgstr "The thatched hall holds only a writing desk, a shelf of books and a narrow bed. Felt is spread on the desk under a paperweight, and the ink in the inkstone is still wet. Not one of the scrolls on the walls is wild cursive; all are regular script, every stroke reined in. The window paper is newly pasted; the shadows of the Peach Grove fall on it and stir when the wind blows.\n"
+
+msgid "进行中"
+msgstr "Under Way"
+
+msgid "已结 {count} 卷"
+msgstr "Closed: {count}"
+
+msgid "见闻 {count} 则"
+msgstr "Stories heard: {count}"
+
+msgid "在地图上看"
+msgstr "See on Map"

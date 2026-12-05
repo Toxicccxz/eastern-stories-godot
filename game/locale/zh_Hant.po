@@ -42998,3 +42998,119 @@ msgstr "桃林深處讓出一小塊空地，地上是軟軟的青草，落著一
 
 msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
 msgstr "草堂裡只有一張書案、一架書、一張窄床。書案上鋪著氈子，壓著一方鎮紙，硯臺裡的墨還是溼的。牆上掛的沒有一幅狂草，全是楷書，一筆一畫都收得住。窗紙新糊過，桃林的影子落在上面，風一吹就動。\n"
+
+msgid "进行中"
+msgstr "進行中"
+
+msgid "已结 {count} 卷"
+msgstr "已結 {count} 卷"
+
+msgid "见闻 {count} 则"
+msgstr "見聞 {count} 則"
+
+msgid "在地图上看"
+msgstr "在地圖上看"
+
+msgctxt "lit"
+msgid "正月十七"
+msgstr "正月十七"
+
+msgctxt "lit"
+msgid "庄规"
+msgstr "莊規"
+
+msgctxt "lit"
+msgid "女儿"
+msgstr "女兒"
+
+msgctxt "lit"
+msgid "番坊"
+msgstr "番坊"
+
+msgctxt "lit"
+msgid "日陀罗寺"
+msgstr "日陀羅寺"
+
+msgctxt "lit"
+msgid "槐阳王"
+msgstr "槐陽王"
+
+msgctxt "lit"
+msgid "天驼关"
+msgstr "天駝關"
+
+msgctxt "lit"
+msgid "李信"
+msgstr "李信"
+
+msgctxt "lit"
+msgid "湖底"
+msgstr "湖底"
+
+msgctxt "lit"
+msgid "逃跑"
+msgstr "逃跑"
+
+msgctxt "lit"
+msgid "印模"
+msgstr "印模"
+
+msgctxt "lit"
+msgid "今夜"
+msgstr "今夜"
+
+msgctxt "lit"
+msgid "养心殿"
+msgstr "養心殿"
+
+msgctxt "lit"
+msgid "御书房"
+msgstr "御書房"
+
+msgctxt "lit"
+msgid "三器"
+msgstr "三器"
+
+msgctxt "lit"
+msgid "教主"
+msgstr "教主"
+
+msgctxt "lit"
+msgid "龙头"
+msgstr "龍頭"
+
+msgctxt "lit"
+msgid "烧"
+msgstr "燒"
+
+msgctxt "lit"
+msgid "留"
+msgstr "留"
+
+msgctxt "lit"
+msgid "作证"
+msgstr "作證"
+
+msgctxt "lit"
+msgid "回家"
+msgstr "回家"
+
+msgctxt "lit"
+msgid "村长"
+msgstr "村長"
+
+msgctxt "lit"
+msgid "收经"
+msgstr "收經"
+
+msgctxt "lit"
+msgid "守寺"
+msgstr "守寺"
+
+msgctxt "lit"
+msgid "守阵"
+msgstr "守陣"
+
+msgctxt "lit"
+msgid "下山"
+msgstr "下山"
