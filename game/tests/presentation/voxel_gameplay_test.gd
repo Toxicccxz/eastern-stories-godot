@@ -304,31 +304,56 @@ func _check_words(tree: SceneTree, view: WorldVoxelView, id: StringName) -> void
 	view.set_zoom(view.rest_zoom)
 	await _frames(tree,2)
 	_check(is_equal_approx(name.pixel_size,rest),"back at rest, the name is as it was")
-	# With a picture: a font pixel is whole screen pixels, three quarters of the interface's grid
-	# pixel (2 at a grid pixel of 2; the alert mark's larger size 3), whatever the push-in.
+	# With a picture: a font pixel is whole pixels of it, by its height alone (2 on 1440 lines; the
+	# alert mark's larger size 3, a small beast's name 1), whatever the push-in.
 	var words := VoxelLabels.new()
 	var holder := Node3D.new()
 	tree.root.add_child(holder)
 	var plain: Label3D = words.make(holder,"店小二",2.2)
 	var mark: Label3D = words.make(holder,"!",2.7,60)
 	var small: Label3D = words.make(holder,"鼠",1.0,26)
-	words.advance(1.0,0.01,2.0)
+	words.advance(1.0,0.01,1440.0)
 	_check(is_equal_approx(plain.pixel_size*3.0,0.02) and is_equal_approx(mark.pixel_size*5.0,0.03) and small.font_size == 24 and is_equal_approx(small.pixel_size*2.0,0.01),"font pixels are whole screen pixels: %f %f %f" % [plain.pixel_size,mark.pixel_size,small.pixel_size])
-	words.advance(0.5,0.005,2.0)
+	words.advance(1.0,0.02,720.0)
+	_check(is_equal_approx(plain.pixel_size*3.0,0.02) and is_equal_approx(mark.pixel_size*5.0,0.04) and is_equal_approx(small.pixel_size*2.0,0.02),"a picture half as high: half the pixels, the same share of it (never under one): %f %f %f" % [plain.pixel_size,mark.pixel_size,small.pixel_size])
+	words.advance(0.5,0.005,1440.0)
 	_check(is_equal_approx(plain.pixel_size*3.0,0.01),"pushed in, the same screen pixels: %f" % plain.pixel_size)
+	_check_name_share()
 	# The board fits the words shown: a name's text is its source, drawn translated.
 	var plate: MeshInstance3D = plain.get_node(^"Plate")
 	var wide: float = (plate.mesh as QuadMesh).size.x
 	var service := LocalizationService.new(LanguageCatalog.load_from().with_language(PseudoLocale.language()),"zh_CN")
 	service.apply(PseudoLocale.CODE)
-	words.advance(0.5,0.005,2.0)
+	words.advance(0.5,0.005,1440.0)
 	var translated: float = (plate.mesh as QuadMesh).size.x
 	service.release()
-	words.advance(0.5,0.005,2.0)
+	words.advance(0.5,0.005,1440.0)
 	_check(translated > wide and is_equal_approx((plate.mesh as QuadMesh).size.x,wide),"the board widens for the translated name and narrows back: %f %f" % [wide,translated])
 	holder.free()
 	words.advance(1.0)
 	_check(words.count() == 0,"freed labels are let go")
+
+## A name keeps one small share of the picture in a window and covering the screen (owner,
+## 2026-12-05: a 1280×720 window drew the names twice as large against the people as full screen
+## did). By the picture's lines alone: the windows the game opens, the 分辨率 choices, a Steam
+## Deck, and a maximised window beside its monitor's full screen.
+func _check_name_share() -> void:
+	var pixels: Dictionary[int, int] = {720: 1, 800: 1, 900: 1, 1080: 1, 1200: 1, 1440: 2, 1600: 2, 2160: 3}
+	var told: Array[String] = []
+	var kept: bool = true
+	for lines: int in pixels:
+		var drawn: int = VoxelLabels.name_pixels(float(lines))
+		# The letters (12 of the face's pixels) against the picture's height.
+		var share: float = 12.0*float(drawn)/float(lines)
+		told.append("%d: %d (%.2f%%)" % [lines, drawn, share*100.0])
+		kept = kept and drawn == pixels[lines] and share >= 0.0099 and share <= 1.0/57.0
+	_check(kept,"a name's letters are one small share of the picture, 1%% to 1.75%% of its height, at every size: %s" % ", ".join(told))
+	# A maximised window is its monitor's full screen less a title bar and a task bar: the same pixels.
+	var beside: bool = true
+	for pair: Vector2i in [Vector2i(1009, 1080), Vector2i(1377, 1440), Vector2i(2081, 2160)]:
+		beside = beside and VoxelLabels.name_pixels(float(pair.x)) == VoxelLabels.name_pixels(float(pair.y))
+	_check(beside,"a maximised window and full screen on one monitor draw the names alike")
+	_check(VoxelLabels.face_pixels(720.0,36) == 1 and VoxelLabels.face_pixels(720.0,60) == 2 and VoxelLabels.face_pixels(720.0,24) == 1 and VoxelLabels.face_pixels(2160.0,60) == 5 and VoxelLabels.face_pixels(2160.0,24) == 2,"the alert mark is larger than a name and a small beast's name no larger, in whole pixels")
 
 func _frames(tree: SceneTree, count: int) -> void:
 	for frame: int in count:

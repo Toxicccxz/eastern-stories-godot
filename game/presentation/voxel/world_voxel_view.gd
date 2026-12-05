@@ -882,16 +882,9 @@ func placing() -> bool:
 func _label(parent: Node3D, text: String, height: float = 2.2, size: int = 36) -> Label3D:
 	return words.make(parent, text, height, size)
 
-## The screen pixels of the interface's grid pixel at the default 界面缩放: the words over the map
-## follow the window, not that setting (owner, 2026-10-17: it grows the interface only).
-static func _grid_pixels(window: Window) -> float:
-	var base := Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)), int(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
-	var stretch: float = minf(float(window.size.x)/float(base.x), float(window.size.y)/float(base.y))
-	return GameTheme.GRID*stretch*ApplicationUiScale.pixel_factor(ApplicationUiScale.DEFAULT, window.size, base, OS.has_feature("android") or OS.has_feature("ios"))
-
-## The words over the map at one size on screen, whatever the map's framing or the shot
-## (VoxelLabels): the camera's size against its resting one, the world a pixel of the 3D picture
-## spans, the interface's grid pixel in those pixels.
+## The words over the map keep one small share of the picture, whatever the window, the map's
+## framing or the shot (VoxelLabels): the camera's size against its resting one, the world a pixel
+## of the 3D picture spans, and how many lines of them the picture is high.
 func _sync_words() -> void:
 	if camera == null or _camera_base_size <= 0.0 or rest_zoom <= 0.0:
 		return
@@ -900,7 +893,8 @@ func _sync_words() -> void:
 	# smaller), so the letters' pixels stay square in it.
 	var picture: float = 1.0 if window == null else clampf(window.scaling_3d_scale, 0.1, 1.0)
 	var lines: float = 0.0 if window == null or DisplayServer.get_name() == "headless" else float(window.size.y)*picture
-	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else _grid_pixels(window)*picture)
+	# A phone's nearer resting view (rest_zoom) shows the people larger: its names with them.
+	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else lines/rest_zoom)
 
 ## The player's body and every resident's here.
 func _bodies() -> Array[WorldCharacterBody2D]:
