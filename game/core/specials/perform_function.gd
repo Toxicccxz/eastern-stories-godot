@@ -16,6 +16,13 @@ var own_busy: int = 0
 ## Native (DECISIONS「点字诀」): the numbers the file reads from its skill's record (skills.json
 ## `perform_rules.<id>.numbers`), each required there; [] for a file whose numbers are ES2's own.
 var number_keys: Array[String] = []
+## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): it can only be the hand the performer's school
+## won this round (春风快意刀's 连): under 战斗拍数 the battle greys it until that hand is what is left.
+var on_earned_hand: bool = false
+## 师娘彩蛋第二批 Z2: its blow strikes with the performer's first move of the kind that beats the
+## move its target shows this round (CombatMoveTags.BEATS; CombatRoundModifiers.Fighter.strike_tag),
+## so the counter ring reads it as 克; a move drawn as ever when the target shows none.
+var counters_target: bool = false
 
 
 func perform(_context: SpecialContext) -> bool:

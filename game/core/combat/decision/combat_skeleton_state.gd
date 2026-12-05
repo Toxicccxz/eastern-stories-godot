@@ -42,3 +42,9 @@ func note_attack(action_id: StringName, tag: StringName, landed: bool, tracks_cl
 ## differ from to be 换招).
 func last_round_move() -> StringName:
 	return &"" if round_moves.is_empty() else round_moves.back()
+
+
+## 师娘彩蛋第二批 Z2: the fighter played `key` (a perform, perform/<id>) as a beat of the round: a
+## move of its chain like any, so the beat after it changes from it or not.
+func note_move(key: StringName) -> void:
+	round_moves.append(key)

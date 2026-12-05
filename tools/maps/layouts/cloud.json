@@ -720,7 +720,8 @@
         ],
         "placed": {"cloud.biaoju.escort_runner.1": ["cloud.biaoju", ["rel", 0.22, 0.46]]},
         "doors": {
-          "cloud.biaoju.north": "north"
+          "cloud.biaoju.north": "north",
+          "cloud.biaoju.south": "south"
         },
         "reach_from": "BiaojuEroad2Entry"
       },
@@ -757,6 +758,54 @@
             "generated": "markers"
           }
         ],
+        "interactions": []
+      }
+    },
+    "biaoju_back": {
+      "note": "师娘彩蛋第二批 Z2: the 镖局's back yard (native:cloud/biaoju_yard, biaoju_account, biaoju_wing) — a yard of beaten earth behind the hall, two 木桩 against the wall scored with old and new cuts, a water vat with a cloth over its rim; the 账房 to the west, its window on the posts, a long ledger table and an abacus, a blade with a faded red tassel on the wall; 温芦雪's 厢房 to the east behind a bamboo blind: a bed, a clothes chest, a dressing table with a bronze mirror and a wooden comb, an old painting of reeds over the bed.",
+      "file": "biaoju_back.tscn",
+      "draw": {
+        "technique": "interior",
+        "building": "house",
+        "larger_than": [],
+        "rooms": {
+          "cloud.biaoju_yard": {"size": "large", "floor": "floor_yard", "wall": "wall", "life": {"use": "training_yard", "seed": 151}},
+          "cloud.biaoju_account": {"size": "room", "floor": "floor_wood", "wall": "wall", "life": {"use": "study", "seed": 152, "tidy": true}},
+          "cloud.biaoju_wing": {"size": "room", "floor": "floor_wood", "wall": "wall", "life": {"use": "home", "seed": 153, "tidy": true}}
+        },
+        "props": [
+          ["blocked", "cloud.biaoju_yard", ["rel", 0.22, 0.3], 0.94, 0.94, "the two 木桩 by the west wall, facing the 账房 window, scored with old and new cuts", {"look": {"kind": "training_post"}}],
+          ["blocked", "cloud.biaoju_yard", ["rel", 0.22, 0.62], 0.94, 0.94, {"look": {"kind": "training_post"}}],
+          ["blocked", "cloud.biaoju_yard", ["rel", 0.86, 0.85], 1.2, 1.2, "the water vat in the corner, a cloth for wiping blades over its rim", {"look": {"kind": "water_vat"}}],
+          ["blocked", "cloud.biaoju_yard", ["rel", 0.7, 0.06], 3.0, 0.47, "the escorts' weapon rack against the hall's back wall", {"look": {"kind": "weapon_rack"}}],
+          ["blocked", "cloud.biaoju_account", ["rel", 0.5, 0.3], 2.6, 1.0, "the long ledger table, the books stacked square, the abacus worn bright", {"look": {"kind": "writing_desk", "wood": "5c3f2b", "cloth": "34495e"}}],
+          ["blocked", "cloud.biaoju_account", ["rel", 0.12, 0.5], 0.9, 2.2, "shelves of old ledgers", {"look": {"kind": "bookcase", "rotation": 90}}],
+          ["blocked", "cloud.biaoju_account", ["rel", 0.85, 0.85], 1.0, 0.8, "the strongbox for the day's takings", {"look": {"kind": "strongbox"}}],
+          ["blocked", "cloud.biaoju_wing", ["rel", 0.72, 0.22], 2.0, 1.4, "her bed, the reed painting on the wall above it", {"look": {"kind": "bed", "quilt": "4a6688"}}],
+          ["blocked", "cloud.biaoju_wing", ["rel", 0.2, 0.2], 1.4, 0.8, "the dressing table: a bronze mirror and a wooden comb, no powder", {"look": {"kind": "dressing_table"}}],
+          ["blocked", "cloud.biaoju_wing", ["rel", 0.2, 0.85], 1.4, 0.8, "the clothes chest", {"look": {"kind": "travel_chest"}}]
+        ],
+        "placed": {
+          "cloud.biaoju_account.wen_luxue.1": ["cloud.biaoju_account", ["rel", 0.5, 0.55]]
+        },
+        "doors": {
+          "cloud.biaoju_yard.north": "north"
+        },
+        "reach_from": "BiaojuYardHallArrival"
+      },
+      "scene": {
+        "style": "map",
+        "root": "BiaojuBack",
+        "map": "cloud.biaoju_back",
+        "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/cloud/voxel/biaoju_back.json"},
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {},
+        "nodes": [
+          {"node": "service", "name": "BiaojuYardPosts", "id": "cloud.biaoju_yard.posts", "room": "cloud.biaoju_yard", "anchor": ["rel", 0.32, 0.46], "text": "木桩 · 练刀"},
+          {"generated": "captions"}
+        ],
+        "zones": [{"generated": "zones"}],
+        "spawn_points": [{"generated": "markers"}],
         "interactions": []
       }
     },
