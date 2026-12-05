@@ -284,7 +284,9 @@ func _test_apprentice_card(tree: SceneTree, session: WorldSessionController) -> 
 func _test_sheet(session: WorldSessionController) -> void:
 	var sheet := CharacterSheet.new()
 	sheet.refresh(session.player_runtime(), session)
-	var lines: PackedStringArray = sheet.milestones.text.split("\n")
+	var lines: PackedStringArray = sheet.milestone_text(session.player_runtime().state).split("\n")
+	var road: PackedStringArray = sheet.trail.lines()
+	_check(road[-1] == lines[0] and road[0] == lines[-1], "the road shows the same, oldest first: %s" % [road])
 	_check(lines[0] == "内力练到 50" and lines[-1] == "生在雪亭镇" and lines.has("内力练到 10"), "the block: %s" % [lines])
 	var empty := CharacterState.new()
 	_check(sheet.milestone_text(empty).begins_with("还没有历练"), "nothing yet: says so")

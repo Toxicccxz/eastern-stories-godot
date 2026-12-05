@@ -3148,8 +3148,8 @@ msgstr "Cultivation"
 msgid "天赋"
 msgstr "Gifts"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · age {age}"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · age {age}"
 
 msgid "(鬼气) "
 msgstr "(ghostly)"
@@ -42682,3 +42682,411 @@ msgstr "I took a Far-Road blade once — this scar on my face is it. One move af
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "Far-Road's blade? All show. Seven move names, each more mawkish than the last — drunk this, smitten that. If you ask me, it's no match for this cleaver of mine when it comes to boning meat."
+
+msgid "木桩 · 练刀"
+msgstr "Posts · Practise the Saber"
+
+msgid "镖局后院"
+msgstr "Escort Agency Back Yard"
+
+msgid "「长亭送人远」"
+msgstr "\"Farewell at the Long Pavilion\""
+
+msgid "「长亭送人远」只能对战斗中的对手使用。"
+msgstr "\"Farewell at the Long Pavilion\" only works on someone you're fighting."
+
+msgid "你的内力不够，使不出「长亭送人远」。"
+msgstr "Your Inner Force isn't enough to use \"Farewell at the Long Pavilion.\""
+
+msgid "$N刀锋一顿，使出「长亭送人远」，这一刀不追不赶，正送到$n身前露着的那一处！"
+msgstr "$N's blade checks for an instant—then, in \"Farewell at the Long Pavilion,\" it neither chases nor hurries, but goes straight to the place $n left open!"
+
+msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgstr "Only on the beat Chain wins you: this cut takes whichever kind beats your opponent's move (Fast, Heavy, Feint, Guard); uses {force} Inner Force"
+
+msgid "等「{earn}」来的那一手"
+msgstr "Wait for the beat {earn} wins"
+
+msgid "喂招"
+msgstr "Feeding Moves"
+
+msgid "连，只认你换了招，不认你换得对不对。"
+msgstr "Chain only cares that you changed your move, not whether you changed it to the right one."
+
+msgid "对面出虚的，克它的只有守。你上一手刚出了守，连来的那一手就得换——换成什么，都砍不准。"
+msgstr "If they throw a feint, only a guard beats it. But if your last cut was a guard, the beat Chain wins has to be a different move—and whatever you change to, it won't land true."
+
+msgid "七招里只有一招是守的。春风快意刀手多，可对不准；连得越多，偏得越多。"
+msgstr "Of the seven moves only one is a guard. The Spring Blade has plenty of beats but no aim; the more you chain, the wider you cut."
+
+msgid "我喂你三回合，只出虚招。你只管连，看看连来的那几刀落在哪儿。"
+msgstr "I'll feed you three rounds, feints only. Just keep chaining, and see where the cuts it wins you land."
+
+msgid "刀背朝外。来。"
+msgstr "Blade back out. Come."
+
+msgid "我连来的那一刀，落在你身上了；你连来的那几刀，都落在我刀上。七招是写给人看的。"
+msgstr "The cut my chain won landed on you; the cuts yours won all landed on my blade. The seven moves were written for people to look at."
+
+msgid "三回合，我一刀也没连上——手生了。可你也看见了：连不上，刀就只剩两手。七招是写给人看的。"
+msgstr "Three rounds and I didn't chain once—I'm out of practice. But you saw it: without the chain, the blade has only its two beats. The seven moves were written for people to look at."
+
+msgid "你也连上了。可连来的那一刀，砍在哪儿了？七招是写给人看的。"
+msgstr "You chained too. But that cut your chain won—where did it land? The seven moves were written for people to look at."
+
+msgid "你身上有伤。先去把伤养好，再来。"
+msgstr "You're hurt. Go and heal first, then come back."
+
+msgid "这是振远的刀，我只喂振远的人。"
+msgstr "This is the Far-Road blade. I feed it only to Far-Road people."
+
+msgid "我只出虚招。你记着，克虚的只有守。"
+msgstr "I'll throw only feints. Remember: only a guard beats a feint."
+
+msgid "你这一手出了守，下一手连来的，就只能换别的了——看它落在哪儿。"
+msgstr "Your last cut was a guard, so the next one your chain wins has to be something else—watch where it lands."
+
+msgid "最后一回合。连来的那一刀，你自己看。"
+msgstr "Last round. That cut your chain wins—watch it yourself."
+
+msgid "镖局的后院"
+msgstr "The Escort Agency's Back Yard"
+
+msgid "绮云镇振远镖局的后院里有两个木桩，账房的窗子正对着它们。"
+msgstr "Behind the Far-Road Escorts in Cloudweave Town is a yard with two wooden posts, and the counting room's window looks right at them."
+
+msgid "进账房，问温芦雪「春风拂人醉」。"
+msgstr "Go into the counting room and ask Wen Luxue about \"Drunk on the Breeze.\""
+
+msgid "账房里算账的是陈剑秋的妻子温芦雪，镖局的人叫她师娘。她隔着窗子看出你连来的那一刀砍偏了。"
+msgstr "The one keeping the accounts is Chen Jianqiu's wife, Wen Luxue; the agency's people call her Mistress. Through the window she saw that the cut your chain won went wide."
+
+msgid "和温芦雪拆三回合。她只出虚招——看看你连来的那几刀落在哪儿。"
+msgstr "Spend three rounds with Wen Luxue. She throws only feints—see where the cuts your chain wins land."
+
+msgid "她从墙上取下陈剑秋的刀，要喂你几招：「连，只认你换了招，不认你换得对不对。」"
+msgstr "She takes Chen Jianqiu's blade down from the wall to feed you a few moves: \"Chain only cares that you changed your move, not whether you changed it to the right one.\""
+
+msgid "再问温芦雪「第八招」。"
+msgstr "Ask Wen Luxue about \"the Eighth Move.\""
+
+msgid "春风快意刀原有八招。第八招温家只传女儿，陈剑秋从没问过。她教给了你，叫它「长亭送人远」。"
+msgstr "The Spring Blade once had eight moves. The Wen family passed the eighth only to its daughters, and Chen Jianqiu never asked. She taught it to you and called it \"Farewell at the Long Pavilion.\""
+
+msgid "从温芦雪那里学到了春风快意刀的第八招「长亭送人远」"
+msgstr "Learned \"Farewell at the Long Pavilion,\" the Spring Blade's eighth move, from Wen Luxue"
+
+msgid "木桩"
+msgstr "Wooden Posts"
+
+msgid "练刀"
+msgstr "Practise the Saber"
+
+msgid "你对着木桩走了一趟春风快意刀。刀刀换招，一刀快过一刀，最后那一刀砍在桩上，「笃」的一声。\n"
+msgstr "You run through the Spring Blade at the posts. Each cut a new move, each faster than the last, and the final one bites into the post with a dull thunk.\n"
+
+msgid "西边账房的窗子推开了半扇。一个女人的声音从窗里传出来，不高，算盘珠子还在响：\n"
+msgstr "Across the yard to the west, the counting room's window swings half open. A woman's voice comes through it, not loud, the abacus beads still clicking:\n"
+
+msgid "「最后那一刀连是连上了，可砍偏了——桩子要是个人，这一刀落在他刀背上。」\n"
+msgstr "\"That last cut chained, all right, but it went wide—if the post were a man, it would have landed on the back of his blade.\"\n"
+
+msgid "「春风拂人醉，是剑秋教你的？……进来说话。」\n"
+msgstr "\"Drunk on the Breeze—did Jianqiu teach you that? ... Come in.\"\n"
+
+msgid "你对着木桩走了一趟春风快意刀，桩上又多了几道新的刀痕。\n"
+msgstr "You run through the Spring Blade at the posts, and a few fresh cuts join the scars on the wood.\n"
+
+msgid "温芦雪"
+msgstr "Wen Luxue"
+
+msgid "振远镖局内掌柜"
+msgstr "Steward of the Far-Road Escorts"
+
+msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
+msgstr "Wen Luxue is in her thirties, in a plain blue cotton jacket with one cuff turned back, an abacus always at her elbow. The agency's people call her Mistress, and the escort chiefs stand up straight when they hand in their accounts. She never looks up while she works the books, but if anyone in the yard cuts wide, she can hear it through the window.\n"
+
+msgid "内掌柜"
+msgstr "Steward"
+
+msgid "我不和人比刀。要学，等我喂你。"
+msgstr "I don't cross blades with anyone. If you want to learn, wait till I feed you."
+
+msgid "合上账本，抬头看了你一眼。"
+msgstr " closes the ledger and glances up at you."
+
+msgid "分局不接镖了，账还得有人算。坐吧。"
+msgstr "The branch takes no more escorts, but the books still need keeping. Sit."
+
+msgid "春风拂人醉"
+msgstr "Drunk on the Breeze"
+
+msgid "七招是写给人看的。你看的是招，就只看见了刀。"
+msgstr "The seven moves were written for people to look at. Look only at the moves and all you'll see is the blade."
+
+msgid "刀在我手里了。来，喂你三回合——你只管连。"
+msgstr "The blade's in my hand now. Come, three rounds—you just keep chaining."
+
+msgid "是剑秋教的？他教得不坏。七招他都会，砍得也狠。"
+msgstr "Jianqiu taught you? He teaches well enough. He knows all seven moves, and he cuts hard."
+
+msgid "可你那一刀，连是连上了，却砍在人家刀背上。连，只认你换了招，不认你换得对不对。"
+msgstr "But that cut of yours—it chained, yes, but it struck the back of the other man's blade. Chain only cares that you changed your move, not whether you changed it to the right one."
+
+msgid "从墙上取下那把缠着红穗子的刀，掂了掂。"
+msgstr " takes down the blade with the red tassel wound round it and weighs it in her hand."
+
+msgid "这是剑秋的刀。来，我喂你几招——你只管连，看看连来的那一刀落在哪儿。"
+msgstr "This is Jianqiu's blade. Come, I'll feed you a few moves—you just keep chaining, and see where the cut it wins you lands."
+
+msgid "那是振远的刀。要学，去问陈镖头。"
+msgstr "That's the Far-Road blade. If you want to learn it, ask Chief Chen."
+
+msgid "第八招"
+msgstr "The Eighth Move"
+
+msgid "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
+msgstr "That beat your chain wins—stop changing for the sake of it. See what they throw, and send them what answers it."
+
+msgid "三回合，你连来的那几刀，为什么总偏？"
+msgstr "Three rounds—why did the cuts your chain won always go wide?"
+
+msgid "等你答了，摇了摇头。"
+msgstr " hears your answer out and shakes her head."
+
+msgid "因为你只想着换，没想着他。"
+msgstr "Because you only thought about changing. You never thought about him."
+
+msgid "春风快意刀原有八招。前七招写的是人，温家给了天星叔，他凭这七招开了振远；第八招写的是送人，温家只传女儿。"
+msgstr "The Spring Blade once had eight moves. The first seven are about people; the Wen family gave them to Uncle Tianxing, and with them he founded Far-Road. The eighth is about seeing people off, and the Wen family passed it only to its daughters."
+
+msgid "拿起丈夫的刀，没有摆架子，只是顺着你方才那一刀的去势，轻轻往前一送。"
+msgstr " takes up her husband's blade—no stance, no flourish—and, following the line of the cut you just made, sends it gently forward."
+
+msgid "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
+msgstr "That beat your chain wins—you needn't fight for it anymore. Whatever they throw, send them what answers it. That's called \"Farewell at the Long Pavilion.\""
+
+msgid "剑秋没学过这一招。他从没问过，我也就没说。"
+msgstr "Jianqiu never learned this one. He never asked, so I never told him."
+
+msgid "先喂完招再说。"
+msgstr "Let me feed you first. Then we'll talk."
+
+msgid "第八招？春风快意刀只有七招。"
+msgstr "The eighth move? The Spring Blade has only seven."
+
+msgid "温家"
+msgstr "The Wen Family"
+
+msgid "春风快意刀原是温家的刀，女人使的刀，所以七招写的都是人。三十年前天星叔押镖救过温家，温家就把七招给了他。"
+msgstr "The Spring Blade was the Wen family's blade, a woman's blade—that's why all seven moves are about people. Thirty years ago Uncle Tianxing saved the Wen family on the road while escorting a shipment, and the family gave him the seven moves."
+
+msgid "我娘家姓温。别的没什么好说的。"
+msgstr "I was born a Wen. There's nothing more to say."
+
+msgid "剑秋的刀快，人也直。镖局的事他管，账我管。"
+msgstr "Jianqiu's blade is quick and so is his temper—honest, I mean. He runs the escorts; I run the books."
+
+msgid "芦雪"
+msgstr "Luxue"
+
+msgid "第六招叫「芦雪碎人影」。我娘给我起名字的时候，就是照着这一招起的。"
+msgstr "The sixth move is called \"Reed Snow Breaks Shadows.\" My mother named me after it."
+
+msgid "那是我的名字。"
+msgstr "That's my name."
+
+msgid "温芦雪拨了几下算盘，在账本上记了一笔。\n"
+msgstr "Wen Luxue clicks a few beads on the abacus and makes an entry in the ledger.\n"
+
+msgid "温芦雪抬头往窗外的木桩看了一眼，又低下头去。\n"
+msgstr "Wen Luxue glances out the window at the posts in the yard, then lowers her head again.\n"
+
+msgid "镖局后面是一片夯土的院子，地上的土被脚板踩得又平又硬。靠墙立着两个木桩，桩上横七竖八全是刀痕，新的压着旧的。西边一排是账房，窗户正对着木桩，窗台上搁着一把算盘；东边的厢房门上挂着一道竹帘。院角一口水缸，缸沿上搭着一块擦刀的布。往北是镖局的大堂。\n"
+msgstr "Behind the escort agency lies a yard of rammed earth, trodden flat and hard by years of feet. Two wooden posts stand against the wall, covered in criss-crossing cuts, the new over the old. Along the west side runs the counting room, its window facing the posts, an abacus resting on the sill; the wing room to the east has a bamboo blind over its door. A water vat stands in the corner with a blade-cloth draped over its rim. North is the agency's main hall.\n"
+
+msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
+msgstr "The counting room is small; a long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard; pushed half open, it lets whoever sits at the table see plainly who is practising out there and how well. On the wall hangs a blade, its scabbard wound with a faded red tassel.\n"
+
+msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
+msgstr "The wing room is kept spotless. A bed, a clothes chest, and under the window a dressing table with no powder on it—only a bronze mirror and a wooden comb. Pinned to the wall by the bed is a yellowed painting of reeds: a riverbank, the reed flowers white as snow.\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · age {age}"
+
+msgid "无恙"
+msgstr "No ailments"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Catch-up bonus +{percent}%"
+
+msgid "草堂前"
+msgstr "Before the Thatched Hall"
+
+msgid "「回锋」"
+msgstr "\"Returning Stroke\""
+
+msgid "「回锋」只能在战斗中使用。"
+msgstr "\"Returning Stroke\" can only be used in a fight."
+
+msgid "「回锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr "\"Returning Stroke\" can only be used in the busy that \"Wild Dance of the Dark Feather\" leaves."
+
+msgid "你的内力不够，使不出「回锋」。"
+msgstr "Your Inner Force isn't enough to use \"Returning Stroke.\""
+
+msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
+msgstr "$N {N:draw|draws} in like a stroke of wild cursive at its end, the brush tip reined sharply back—the guard holds."
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves: guards against the next blow. Dodge or parry it and the rest of the busy ends; get hit and the busy runs on; uses {force} Inner Force"
+
+msgid "忙着，只使得出{move}"
+msgstr "Busy: only {move}"
+
+msgid "只在{after}之后的忙里使得出"
+msgstr "Only in the busy after {after}"
+
+msgid "$N这一笔收住了，身形重又活泛起来。"
+msgstr "$N {N:rein|reins} the stroke in and {N:move|moves} freely again."
+
+msgid "$N这一笔没收住，身形还滞着。"
+msgstr "$N {N:fail|fails} to rein the stroke in and {N:are|is} still stalled."
+
+msgid "乔阴县东边的桃林里，多了一张新字条。"
+msgstr "In the Peach Grove east of Tallshade County, there is a new note."
+
+msgid "进草堂，问顾停云「玄羽乱舞」。"
+msgstr "Go into the thatched hall and ask Gu Tingyun about \"Wild Dance of the Dark Feather.\""
+
+msgid "字条上空着的是「云」字。桃林深处的草堂里住着骆云舟的师姐顾停云，她认得出你的步法。"
+msgstr "The word missing from the note was \"clouds.\" In a thatched hall deep in the Peach Grove lives Luo Yunzhou's senior sister, Gu Tingyun. She can read your footwork."
+
+msgid "再问顾停云「回锋」。"
+msgstr "Then ask Gu Tingyun about \"Returning Stroke.\""
+
+msgid "她说你的玄羽乱舞和骆云舟的一样，收不住。狂草写到最后一笔，笔锋要往回收。"
+msgstr "She says your \"Wild Dance of the Dark Feather\" is like Luo Yunzhou's: it can't be reined in. At the last stroke of wild cursive, the brush tip has to come back."
+
+msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+msgstr "Learned \"Returning Stroke,\" the last stroke of the Mystic Step Seven Secrets, from Gu Tingyun"
+
+msgid "新字条"
+msgstr "New Note"
+
+msgid "那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"
+msgstr "The new note still hangs on the peach branch; its ink has dried. You take the path it points to and walk in.\n"
+
+msgid "桃枝上挂着一张字条，纸是新的，墨还没有旧，一笔一画是工整的楷书：「霭霭停——，濛濛时雨」。上半句的末一个字空着，像是等人来填。\n"
+msgstr "A note hangs on a peach branch. The paper is new, the ink not yet old, every stroke in neat regular script: \"Thick, thick the lingering ——; misty, misty the timely rain.\" One word is left blank, as if waiting for someone to fill it in.\n"
+
+msgid "空着的那个字，你填："
+msgstr "You fill in the blank with:"
+
+msgid "你在心里填了一个「云」字。桃林里的风停了一停，枝叶间让出一条从没见过的小路，路的尽头是一间草堂。\n"
+msgstr "In your mind you fill in \"clouds.\" The wind in the Peach Grove stills for a moment, and the branches part on a path you have never seen. At its end stands a thatched hall.\n"
+
+msgid "「雨」字在下半句里已经有了。桃林还是那些路。\n"
+msgstr "\"Rain\" is already in the second half of the line. The Peach Grove keeps the same old paths.\n"
+
+msgid "你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"
+msgstr "You fill in \"wind.\" The peach branches sway, and nothing changes.\n"
+
+msgid "顾停云"
+msgstr "Gu Tingyun"
+
+msgid "步玄派师姐"
+msgstr "Senior Sister of the Mystic Step School"
+
+msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+msgstr "Gu Tingyun is about forty, in blue cotton washed nearly white, her hair pinned up with a wooden hairpin, a spot of ink on her cuff. When she stands, her feet do not move at all, like a stroke of regular script set firmly down. Everyone in the Mystic Step School calls her Senior Sister; for the ten years Luo Yunzhou has been off wandering, she has carried most of the school's affairs.\n"
+
+msgid "我不跟人动手。你的步子，我看得见。"
+msgstr "I don't fight anyone. Your steps—I can see them."
+
+msgid "玄羽乱舞"
+msgstr "Wild Dance of the Dark Feather"
+
+msgid "转得快不难，难的是停。"
+msgstr "Spinning fast isn't hard. Stopping is."
+
+msgid "你问的是怎么收。那就问我「回锋」。"
+msgstr "What you're asking is how to rein it in. Then ask me about \"Returning Stroke.\""
+
+msgid "你走进来的那几步，是步玄七诀。云舟教的？"
+msgstr "Those steps you walked in with are the Mystic Step Seven Secrets. Did Yunzhou teach you?"
+
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, three beats with nothing he can do—and that is exactly what the one facing him is waiting for."
+
+msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
+msgstr " picks up her brush and writes the character \"yong,\" eternity, on the paper. At the last stroke the tip halts and is reined sharply back."
+
+msgid "狂草写得再快，最后一笔也得收回来。步玄七诀是照着狂草创的，四百年了，没人把这一笔写进去。"
+msgstr "However fast wild cursive runs, the last stroke still has to come back. The Mystic Step Seven Secrets were made after wild cursive, and in four hundred years no one has written this stroke into them."
+
+msgid "你的步子，和云舟一个样：收不住。"
+msgstr "Your steps are just like Yunzhou's. They can't be reined in."
+
+msgid "那是步玄七诀的第一式。你该去问你师父。"
+msgstr "That's the first form of the Mystic Step Seven Secrets. You should ask your Shifu."
+
+msgid "回锋"
+msgstr "Returning Stroke"
+
+msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+msgstr "When the spin is done, don't rush to catch your breath. When their next move comes, bring the brush tip back."
+
+msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
+msgstr "When the spin is done, your body is empty. While it's empty, don't think of spinning again. Think of drawing back."
+
+msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
+msgstr " takes your wrist and guides your hand through that last stroke on the paper: halt, then rein it back."
+
+msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+msgstr "When they strike and you rein it in, the busy passes. If you can't, and you take the hit, the busy runs its course."
+
+msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
+msgstr "This stroke is called \"Returning Stroke.\" Yunzhou never learned it—he has never once come to the Peach Grove."
+
+msgid "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
+msgstr "Returning Stroke? At the last stroke of wild cursive, the brush tip has to come back. First tell me—can your Wild Dance of the Dark Feather stop?"
+
+msgid "那是写字的事。"
+msgstr "That's a matter of writing."
+
+msgid "他接了掌门那年就走了。十年里回过曼雩台几趟，没有一趟往桃林里来。"
+msgstr "He left the year he became Master. In ten years he's come back to the Rain Dance Terrace a few times, and not once did he come to the Peach Grove."
+
+msgid "他是掌门。"
+msgstr "He's the Master."
+
+msgid "骆易"
+msgstr "Luo Yi"
+
+msgid "师父走之前，把门里的事交给了我，把掌门交给了云舟。他别的话……我都记着。"
+msgstr "Before Shifu left us, he gave the school's affairs to me and the mastership to Yunzhou. The rest of what he said... I remember all of it."
+
+msgid "桃林里的字条是先行者挂的，写的多是送别的诗。那一张是我挂的——写的不是送别。"
+msgstr "The notes in the Peach Grove were hung by those who went before, mostly farewell poems. That one I hung—and it isn't a farewell."
+
+msgid "桃林里的字条？顺着它走，走得出去。"
+msgstr "The notes in the Peach Grove? Follow them and you'll find your way out."
+
+msgid "停云"
+msgstr "Tingyun"
+
+msgid "陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+msgstr "A poem by Tao Yuanming: \"Thick, thick the lingering clouds; misty, misty the timely rain.\" My name is in that line: Tingyun, 'lingering clouds.'"
+
+msgid "顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n"
+msgstr "Gu Tingyun writes a line of small regular script, looks at it a while, then folds the paper up.\n"
+
+msgid "顾停云抬头往窗外的桃林看了一眼。\n"
+msgstr "Gu Tingyun looks up and glances out the window at the Peach Grove.\n"
+
+msgid "桃林深处让出一小块空地，地上是软软的青草，落着一层桃花瓣。北边是一间草堂，茅草的屋檐压得很低，檐下挂着几枝风干的桃枝。门边一口石砌的小水池，池水是淡淡的黑色——洗过太多回笔。往西是来时的小路，两边的桃枝密得几乎合拢。\n"
+msgstr "Deep in the Peach Grove the trees open on a small clearing of soft green grass under a layer of fallen peach petals. To the north stands a thatched hall, its eaves hanging low, a few wind-dried peach branches hung beneath them. By the door is a small stone-lined pool, its water a faint black—too many brushes have been washed in it. West is the path you came by, the peach branches on either side so thick they nearly meet.\n"
+
+msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
+msgstr "The thatched hall holds only a writing desk, a shelf of books and a narrow bed. Felt is spread on the desk under a paperweight, and the ink in the inkstone is still wet. Not one of the scrolls on the walls is wild cursive; all are regular script, every stroke reined in. The window paper is newly pasted; the shadows of the Peach Grove fall on it and stir when the wind blows.\n"

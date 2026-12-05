@@ -541,6 +541,8 @@ msgstr ""
 #. native.npc.sword_soul_spar gender
 #. native.npc.green_mother gender
 #. native.npc.shen_shuyu gender
+#. native.npc.wen_luxue gender
+#. native.npc.gu_tingyun gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/death/death_inventory_service.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/snow/npcs.json data/cloud/npcs.json data/green/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/choyin/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "女性"
 msgstr ""
@@ -1017,7 +1019,8 @@ msgstr ""
 msgid "云台"
 msgstr ""
 
-#: scenes/world/choyin/choyin_summit.tscn
+#. choyin.taolin.new_note act.acts.steps.choose.options.text
+#: scenes/world/choyin/choyin_summit.tscn data/choyin/world.json
 msgid "云"
 msgstr ""
 
@@ -1226,7 +1229,8 @@ msgid "南 · 衙门口"
 msgstr ""
 
 #. es2:d/choyin/club short
-#: scenes/world/choyin/club_house.tscn data/choyin/rooms.json data/choyin/voxel/east.json
+#. native:choyin/cottage short
+#: scenes/world/choyin/club_house.tscn scenes/world/choyin/gu_cottage.tscn data/choyin/rooms.json data/native/rooms.json data/choyin/voxel/east.json
 msgid "草堂"
 msgstr ""
 
@@ -1237,6 +1241,11 @@ msgstr ""
 
 #: scenes/world/choyin/club_house.tscn
 msgid "书卷 · 拿书"
+msgstr ""
+
+#. native:choyin/cottage_clearing short
+#: scenes/world/choyin/gu_cottage.tscn data/native/rooms.json
+msgid "草堂前"
 msgstr ""
 
 #. es2:d/chuenyu/west_garden short
@@ -1786,6 +1795,28 @@ msgstr ""
 msgid "京师武器店"
 msgstr ""
 
+#: scenes/world/cloud/biaoju_back.tscn
+msgid "木桩 · 练刀"
+msgstr ""
+
+#. native:cloud/biaoju_yard short
+#: scenes/world/cloud/biaoju_back.tscn data/native/rooms.json
+msgid "镖局后院"
+msgstr ""
+
+#. native:niling/counting short
+#. native:cloud/biaoju_account short
+#: scenes/world/cloud/biaoju_back.tscn scenes/world/niling/niling_hall.tscn data/niling/rooms.json data/native/rooms.json
+msgid "账房"
+msgstr ""
+
+#. es2:d/temple/restroom1 short
+#. es2:d/temple/restroom2 short
+#. native:cloud/biaoju_wing short
+#: scenes/world/cloud/biaoju_back.tscn scenes/world/temple/restroom1_house.tscn scenes/world/temple/restroom2_house.tscn data/temple/rooms.json data/native/rooms.json
+msgid "厢房"
+msgstr ""
+
 #. es2:u/cloud/biaoju short
 #: scenes/world/cloud/biaoju_house.tscn data/cloud/rooms.json
 msgid "镖局"
@@ -1843,11 +1874,12 @@ msgstr ""
 #. ending cards.title
 #. zhenyuan place
 #. dongfang place
+#. region.biaoju_yard region
 #. faction.dongfang region
 #. faction.zhenyuan region
 #. es2:u/cloud/entrance short
 #. cloud name
-#: scenes/world/cloud/cloud_outdoor.tscn data/common/atlas.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/faction_dongfang.json data/story/faction_zhenyuan.json data/cloud/rooms.json data/cloud/world.json data/cloud/voxel/outdoor.json data/latemoon/voxel/manor.json
+#: scenes/world/cloud/cloud_outdoor.tscn data/common/atlas.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/region_biaoju_yard.json data/story/faction_dongfang.json data/story/faction_zhenyuan.json data/cloud/rooms.json data/cloud/world.json data/cloud/voxel/outdoor.json data/latemoon/voxel/manor.json
 msgid "绮云镇"
 msgstr ""
 
@@ -3415,11 +3447,6 @@ msgstr ""
 msgid "丹房"
 msgstr ""
 
-#. native:niling/counting short
-#: scenes/world/niling/niling_hall.tscn data/niling/rooms.json
-msgid "账房"
-msgstr ""
-
 #: scenes/world/niling/niling_hall.tscn
 msgid "北门 · 听"
 msgstr ""
@@ -4093,12 +4120,6 @@ msgstr ""
 
 #: scenes/world/temple/book_room1_house.tscn
 msgid "木梯 · 上楼"
-msgstr ""
-
-#. es2:d/temple/restroom1 short
-#. es2:d/temple/restroom2 short
-#: scenes/world/temple/restroom1_house.tscn scenes/world/temple/restroom2_house.tscn data/temple/rooms.json
-msgid "厢房"
 msgstr ""
 
 #. es2:d/temple/temple1 short
@@ -5295,11 +5316,11 @@ msgstr ""
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
+#. between two conditions on the HUD (蛇毒).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#. between two conditions on the HUD (蛇毒).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/character_sheet.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -6570,7 +6591,8 @@ msgstr ""
 msgid "同门师弟"
 msgstr ""
 
-#: core/relationships/family_relation.gd
+#. native.npc.gu_tingyun family.title
+#: core/relationships/family_relation.gd data/native/npcs.json
 msgid "师姐"
 msgstr ""
 
@@ -6823,6 +6845,35 @@ msgstr ""
 
 #: core/specials/astral_vision_spell.gd
 msgid "你的阴阳眼法术失效了。"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd
+msgid "「回锋」"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd
+msgid "你所使用的外功中没有这种功能。"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd
+msgid "「回锋」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd
+msgid "「回锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd
+msgid "你的内力不够，使不出「回锋」。"
+msgstr ""
+
+#: core/specials/backstroke_perform.gd
+msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
+msgstr ""
+
+#. hover of 使出「回锋」: {force} the internal power it takes. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
+#: core/specials/backstroke_perform.gd
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
 msgstr ""
 
 #: core/specials/bolt_spell.gd core/specials/drift_sense_conjure.gd core/specials/dun_spell.gd
@@ -7103,6 +7154,27 @@ msgstr ""
 msgid "但是什麽也没有发生。"
 msgstr ""
 
+#: core/specials/longpavilion_perform.gd
+msgid "「长亭送人远」"
+msgstr ""
+
+#: core/specials/longpavilion_perform.gd
+msgid "「长亭送人远」只能对战斗中的对手使用。"
+msgstr ""
+
+#: core/specials/longpavilion_perform.gd
+msgid "你的内力不够，使不出「长亭送人远」。"
+msgstr ""
+
+#: core/specials/longpavilion_perform.gd
+msgid "$N刀锋一顿，使出「长亭送人远」，这一刀不追不赶，正送到$n身前露着的那一处！"
+msgstr ""
+
+#. hover of 使出「长亭送人远」: {force} the internal power it takes. 连 is 春风快意刀's way of winning a hand by changing the move; 快 / 重 / 虚 / 守 the four kinds of move.
+#: core/specials/longpavilion_perform.gd
+msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgstr ""
+
 #: core/specials/nightrain_perform.gd
 msgid "「夜雨」"
 msgstr ""
@@ -7129,10 +7201,6 @@ msgstr ""
 
 #: core/specials/perform_service.gd
 msgid "你请先用 enable 指令选择你要使用的外功。"
-msgstr ""
-
-#: core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd
-msgid "你所使用的外功中没有这种功能。"
 msgstr ""
 
 #: core/specials/powerfocus_perform.gd
@@ -9894,6 +9962,21 @@ msgstr ""
 msgid "你对著{npc}喝道：「{rude}！今日不是你死就是我活！」"
 msgstr ""
 
+#. a battle button greyed while the player is busy after 「玄羽乱舞」: {move} the one move they can still play (「回锋」).
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "忙着，只使得出{move}"
+msgstr ""
+
+#. a battle button greyed: the move ({move}, 「回锋」) can only be played in the busy (忙) another move ({after}, 「玄羽乱舞」) leaves.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "只在{after}之后的忙里使得出"
+msgstr ""
+
+#. a battle button greyed: the move can only be the hand the player's school wins this round ({earn}: its name, 连 for 春风快意刀), which is not what is left now.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "等「{earn}」来的那一手"
+msgstr ""
+
 #. a battle button greyed because the player gave the round's beats up (收势).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "已收势"
@@ -9932,6 +10015,16 @@ msgstr ""
 #. a 重 move was dodged or parried and left its striker open: $N the striker; the next blow at them finds them easier to hit.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N一招落空，露出了破绽！"
+msgstr ""
+
+#. 「回锋」 met the enemy's blow: $N the player, whose busy (忙) after 「玄羽乱舞」 ends here.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N这一笔收住了，身形重又活泛起来。"
+msgstr ""
+
+#. 「回锋」 did not meet the enemy's blow: $N the player, still busy (忙) after 「玄羽乱舞」.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N这一笔没收住，身形还滞着。"
 msgstr ""
 
 #. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连).
@@ -11382,16 +11475,6 @@ msgstr ""
 msgid "拿多少钱塞给{npc}？"
 msgstr ""
 
-#. guide.family paragraphs
-#: ui/world/character_sheet.gd data/common/codex.json
-msgid "身份"
-msgstr ""
-
-#. the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
-#: ui/world/character_sheet.gd
-msgid "历练"
-msgstr ""
-
 #. guide.health title
 #: ui/world/character_sheet.gd data/common/codex.json
 msgid "精气神"
@@ -11406,13 +11489,27 @@ msgstr ""
 msgid "天赋"
 msgstr ""
 
-#. the character sheet (score): name, gender and age.
+#: ui/world/character_sheet.gd ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd
+msgid "装备"
+msgstr ""
+
+#. the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
 #: ui/world/character_sheet.gd
-msgid "{name} · {gender} · {age}岁"
+msgid "历练"
 msgstr ""
 
 #: ui/world/character_sheet.gd
 msgid "(鬼气) "
+msgstr ""
+
+#. the character sheet (score), under the name: gender and age.
+#: ui/world/character_sheet.gd
+msgid "{gender} · {age}岁"
+msgstr ""
+
+#. the character sheet, at the foot of 精气神: nothing ails one (no poison, no drink, no cold).
+#: ui/world/character_sheet.gd
+msgid "无恙"
 msgstr ""
 
 #. the character sheet: potential and the potential spent.
@@ -11427,17 +11524,21 @@ msgstr ""
 
 #. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "可用潜能 {unspent} / {cap}"
+msgid "（已满，先去请教或自学）"
 msgstr ""
 
-#. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "（已满，先去请教或自学）"
+msgid "可用潜能 {unspent} / {cap}"
 msgstr ""
 
 #. the character sheet (A2 落后补偿): {region} recommends {recommended} combat experience; below it the player's gains are {percent}% larger.
 #: ui/world/character_sheet.gd
 msgid "落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。"
+msgstr ""
+
+#. the character sheet (A2 落后补偿), a short mark beside the 修为 heading: the player's gains are {percent}% larger here (the whole sentence is its hint).
+#: ui/world/character_sheet.gd
+msgid "落后补偿 +{percent}%"
 msgstr ""
 
 #. the character sheet's 历练 block before any reward.
@@ -11446,7 +11547,7 @@ msgid "还没有历练。切磋取胜、了结一段经历、第一次到一个�
 msgstr ""
 
 #. the character sheet's 历练 block: {count} more rewards than the lines shown.
-#: ui/world/character_sheet.gd
+#: ui/world/character_sheet.gd ui/world/deed_trail.gd
 msgid "……还有 {count} 项"
 msgstr ""
 
@@ -11708,10 +11809,6 @@ msgstr ""
 
 #: ui/world/inventory_sections.gd
 msgid "全部"
-msgstr ""
-
-#: ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd
-msgid "装备"
 msgstr ""
 
 #: ui/world/inventory_sections.gd
@@ -16513,6 +16610,12 @@ msgstr ""
 msgid "爆发"
 msgstr ""
 
+#. feeds_feints name
+#. family.zhenyuan guides spring-blade teach_topic
+#: data/common/combat_styles.json data/common/families.json
+msgid "喂招"
+msgstr ""
+
 #. beast name
 #: data/common/combat_styles.json
 msgid "兽"
@@ -16827,10 +16930,11 @@ msgstr ""
 #. ending cards.title
 #. buxuan place
 #. huazi place
+#. region.taolin_cottage region
 #. faction.huazi region
 #. faction.court region
 #. choyin name
-#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
+#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
 msgid "乔阴县城"
 msgstr ""
 
@@ -17160,9 +17264,10 @@ msgid "风雨双侠？那是柳馆主年轻时候的名号。双侠嘛，自然�
 msgstr ""
 
 #. family.fonxan hearsay native.npc.he_shouzhuo topic
+#. choyin.taolin.new_note act.acts.steps.choose.options.text
 #. native.npc.shen_shuyu inquiry topic
 #. native.npc.he_shouzhuo inquiry topic
-#: data/common/families.json data/native/npcs.json
+#: data/common/families.json data/choyin/world.json data/native/npcs.json
 msgid "雨"
 msgstr ""
 
@@ -17218,7 +17323,8 @@ msgstr ""
 #. cloud.npc.bfighter family.name
 #. city.npc.chen family.name
 #. city.npc.chen inquiry topic
-#: data/common/families.json data/story/factions.json data/story/faction_zhenyuan.json data/cloud/npcs.json data/city/npcs.json data/cloud/voxel/biaoju_house.json data/cloud/voxel/outdoor.json
+#. native.npc.wen_luxue family.name
+#: data/common/families.json data/story/factions.json data/story/faction_zhenyuan.json data/cloud/npcs.json data/city/npcs.json data/native/npcs.json data/cloud/voxel/biaoju_house.json data/cloud/voxel/outdoor.json
 msgid "振远镖局"
 msgstr ""
 
@@ -17295,6 +17401,71 @@ msgstr ""
 #. family.zhenyuan guides spring-blade lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "连，只认你换了招，不认你换得对不对。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "对面出虚的，克它的只有守。你上一手刚出了守，连来的那一手就得换——换成什么，都砍不准。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "七招里只有一招是守的。春风快意刀手多，可对不准；连得越多，偏得越多。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade teach
+#: data/common/families.json
+msgid "我喂你三回合，只出虚招。你只管连，看看连来的那几刀落在哪儿。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.accept
+#: data/common/families.json
+msgid "刀背朝外。来。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.earned
+#: data/common/families.json
+msgid "我连来的那一刀，落在你身上了；你连来的那几刀，都落在我刀上。七招是写给人看的。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.not_earned
+#: data/common/families.json
+msgid "三回合，我一刀也没连上——手生了。可你也看见了：连不上，刀就只剩两手。七招是写给人看的。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.player_earned
+#: data/common/families.json
+msgid "你也连上了。可连来的那一刀，砍在哪儿了？七招是写给人看的。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.refuse_hurt
+#: data/common/families.json
+msgid "你身上有伤。先去把伤养好，再来。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.refuse_family
+#: data/common/families.json
+msgid "这是振远的刀，我只喂振远的人。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "我只出虚招。你记着，克虚的只有守。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "你这一手出了守，下一手连来的，就只能换别的了——看它落在哪儿。"
+msgstr ""
+
+#. family.zhenyuan guides spring-blade lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。连来的那一刀，你自己看。"
 msgstr ""
 
 #. family.zhenyuan hearsay cloud.npc.tea_waiter say
@@ -17436,7 +17607,8 @@ msgstr ""
 #. common.npc.scholar.master family.name
 #. buxuan name
 #. faction.buxuan title
-#: data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_buxuan.json
+#. native.npc.gu_tingyun family.name
+#: data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_buxuan.json data/native/npcs.json
 msgid "步玄派"
 msgstr ""
 
@@ -22781,6 +22953,7 @@ msgstr ""
 #. native.npc.assembly_luo_yunzhou name
 #. native.npc.luo_jianzhang inquiry topic
 #. native.npc.luo_yunzhou_capital name
+#. native.npc.gu_tingyun inquiry topic
 #: data/common/npcs.json data/imperial/npcs.json data/native/npcs.json
 msgid "骆云舟"
 msgstr ""
@@ -24801,6 +24974,11 @@ msgstr ""
 #. guide.family paragraphs
 #: data/common/codex.json
 msgid "门派重师门伦理和辈分，以入门先后排序，大多不许弟子再投别家。帮会、教派不以传授武功为主，帮规偏重要你去做事，进出也比门派容易。山寨、镖局、庄院规模小，入伙不易，入了以后有活干、有报酬。"
+msgstr ""
+
+#. guide.family paragraphs
+#: data/common/codex.json
+msgid "身份"
 msgstr ""
 
 #. guide.family paragraphs
@@ -28897,6 +29075,86 @@ msgstr ""
 #. region.rain_yard/night/leave reward.deed
 #: data/story/region_rain_yard.json
 msgid "从镇外的沈疏雨那里学到了封山谱上没有的「听雨」"
+msgstr ""
+
+#. region.biaoju_yard title
+#: data/story/region_biaoju_yard.json
+msgid "镖局的后院"
+msgstr ""
+
+#. region.biaoju_yard summary
+#: data/story/region_biaoju_yard.json
+msgid "绮云镇振远镖局的后院里有两个木桩，账房的窗子正对着它们。"
+msgstr ""
+
+#. region.biaoju_yard/ask objective
+#: data/story/region_biaoju_yard.json
+msgid "进账房，问温芦雪「春风拂人醉」。"
+msgstr ""
+
+#. region.biaoju_yard/ask text
+#: data/story/region_biaoju_yard.json
+msgid "账房里算账的是陈剑秋的妻子温芦雪，镖局的人叫她师娘。她隔着窗子看出你连来的那一刀砍偏了。"
+msgstr ""
+
+#. region.biaoju_yard/feed objective
+#: data/story/region_biaoju_yard.json
+msgid "和温芦雪拆三回合。她只出虚招——看看你连来的那几刀落在哪儿。"
+msgstr ""
+
+#. region.biaoju_yard/feed text
+#: data/story/region_biaoju_yard.json
+msgid "她从墙上取下陈剑秋的刀，要喂你几招：「连，只认你换了招，不认你换得对不对。」"
+msgstr ""
+
+#. region.biaoju_yard/learn objective
+#: data/story/region_biaoju_yard.json
+msgid "再问温芦雪「第八招」。"
+msgstr ""
+
+#. region.biaoju_yard/learn text
+#: data/story/region_biaoju_yard.json
+msgid "春风快意刀原有八招。第八招温家只传女儿，陈剑秋从没问过。她教给了你，叫它「长亭送人远」。"
+msgstr ""
+
+#. region.biaoju_yard/learn reward.deed
+#: data/story/region_biaoju_yard.json
+msgid "从温芦雪那里学到了春风快意刀的第八招「长亭送人远」"
+msgstr ""
+
+#. region.taolin_cottage title
+#: data/story/region_taolin_cottage.json data/choyin/voxel/town.json
+msgid "桃林深处"
+msgstr ""
+
+#. region.taolin_cottage summary
+#: data/story/region_taolin_cottage.json
+msgid "乔阴县东边的桃林里，多了一张新字条。"
+msgstr ""
+
+#. region.taolin_cottage/ask objective
+#: data/story/region_taolin_cottage.json
+msgid "进草堂，问顾停云「玄羽乱舞」。"
+msgstr ""
+
+#. region.taolin_cottage/ask text
+#: data/story/region_taolin_cottage.json
+msgid "字条上空着的是「云」字。桃林深处的草堂里住着骆云舟的师姐顾停云，她认得出你的步法。"
+msgstr ""
+
+#. region.taolin_cottage/learn objective
+#: data/story/region_taolin_cottage.json
+msgid "再问顾停云「回锋」。"
+msgstr ""
+
+#. region.taolin_cottage/learn text
+#: data/story/region_taolin_cottage.json
+msgid "她说你的玄羽乱舞和骆云舟的一样，收不住。狂草写到最后一笔，笔锋要往回收。"
+msgstr ""
+
+#. region.taolin_cottage/learn reward.deed
+#: data/story/region_taolin_cottage.json
+msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
 msgstr ""
 
 #. faction.celestial summary
@@ -37762,6 +38020,7 @@ msgstr ""
 #. cloud.npc.b_header name
 #. city.npc.chen inquiry topic
 #. native.npc.assembly_chen_jianqiu name
+#. native.npc.wen_luxue inquiry topic
 #: data/cloud/npcs.json data/city/npcs.json data/native/npcs.json
 msgid "陈剑秋"
 msgstr ""
@@ -38873,6 +39132,46 @@ msgstr ""
 msgid ""
 "这里是赌场的二楼，很多人在围着几张桌子高声叫嚷，煞是热闹。\n"
 "靠近门口的地方有一块乌木雕成的招牌。\n"
+msgstr ""
+
+#. cloud.biaoju_yard.posts name
+#: data/cloud/world.json
+msgid "木桩"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.verb
+#: data/cloud/world.json
+msgid "练刀"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你对着木桩走了一趟春风快意刀。刀刀换招，一刀快过一刀，最后那一刀砍在桩上，「笃」的一声。\n"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"西边账房的窗子推开了半扇。一个女人的声音从窗里传出来，不高，算盘珠子还在响：\n"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"「最后那一刀连是连上了，可砍偏了——桩子要是个人，这一刀落在他刀背上。」\n"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"「春风拂人醉，是剑秋教你的？……进来说话。」\n"
+msgstr ""
+
+#. cloud.biaoju_yard.posts act.acts.steps.line
+#: data/cloud/world.json
+msgid ""
+"你对着木桩走了一趟春风快意刀，桩上又多了几道新的刀痕。\n"
 msgstr ""
 
 #. cloud.woodboxy.door name
@@ -48642,11 +48941,13 @@ msgid ""
 msgstr ""
 
 #. choyin.taolin.landmark.note name
-#: data/choyin/world.json
+#. native.npc.gu_tingyun inquiry topic
+#: data/choyin/world.json data/native/npcs.json
 msgid "字条"
 msgstr ""
 
 #. choyin.taolin.landmark.note action
+#. choyin.taolin.new_note act.verb
 #. native:fanfang/bronze_tablet act.verb
 #. native:lancheng/xuanmang act.verb
 #. native:village/soul_impaler act.verb
@@ -48863,6 +49164,55 @@ msgstr ""
 #. choyin.court1.drum act.acts.steps.say
 #: data/choyin/world.json
 msgid "空口无凭，回去吧。"
+msgstr ""
+
+#. choyin.taolin.new_note name
+#: data/choyin/world.json
+msgid "新字条"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"桃枝上挂着一张字条，纸是新的，墨还没有旧，一笔一画是工整的楷书：「霭霭停——，濛濛时雨」。上半句的末一个字空着，像是等人来填。\n"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.choose.text
+#: data/choyin/world.json
+msgid "空着的那个字，你填："
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你在心里填了一个「云」字。桃林里的风停了一停，枝叶间让出一条从没见过的小路，路的尽头是一间草堂。\n"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"「雨」字在下半句里已经有了。桃林还是那些路。\n"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.choose.options.text
+#. native.npc.niling_wind_diviner inquiry topic
+#. native.npc.niling_wind_diviner_head inquiry topic
+#. native.npc.lan_child inquiry topic
+#. native.npc.lan_resident inquiry topic
+#: data/choyin/world.json data/lancheng/npcs.json
+msgid "风"
+msgstr ""
+
+#. choyin.taolin.new_note act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"
 msgstr ""
 
 #. choyin.club.scratch act.verb
@@ -68709,14 +69059,6 @@ msgstr ""
 msgid "卜风道士冷笑：宫主算过，剑就在风那头。跟着风走就是了。"
 msgstr ""
 
-#. native.npc.niling_wind_diviner inquiry topic
-#. native.npc.niling_wind_diviner_head inquiry topic
-#. native.npc.lan_child inquiry topic
-#. native.npc.lan_resident inquiry topic
-#: data/lancheng/npcs.json
-msgid "风"
-msgstr ""
-
 #. native.npc.niling_wind_diviner inquiry.风
 #: data/lancheng/npcs.json
 msgid "卜风道士道：风往哪边吹，剑就在哪边。……三天了。三天了。"
@@ -76969,6 +77311,342 @@ msgid ""
 "何守拙拿起靠在墙边的旧剑看了看刃口，又放了回去。\n"
 msgstr ""
 
+#. native.npc.wen_luxue name
+#: data/native/npcs.json
+msgid "温芦雪"
+msgstr ""
+
+#. native.npc.wen_luxue title
+#: data/native/npcs.json
+msgid "振远镖局内掌柜"
+msgstr ""
+
+#. native.npc.wen_luxue long
+#: data/native/npcs.json
+msgid ""
+"温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
+msgstr ""
+
+#. native.npc.wen_luxue family.title
+#: data/native/npcs.json
+msgid "内掌柜"
+msgstr ""
+
+#. native.npc.wen_luxue accept_fight.say
+#: data/native/npcs.json
+msgid "我不和人比刀。要学，等我喂你。"
+msgstr ""
+
+#. native.npc.wen_luxue greeting.rules.steps.emote
+#: data/native/npcs.json
+msgid "合上账本，抬头看了你一眼。"
+msgstr ""
+
+#. native.npc.wen_luxue greeting.rules.steps.say
+#: data/native/npcs.json
+msgid "分局不接镖了，账还得有人算。坐吧。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "春风拂人醉"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.say
+#: data/native/npcs.json
+msgid "七招是写给人看的。你看的是招，就只看见了刀。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.say
+#: data/native/npcs.json
+msgid "刀在我手里了。来，喂你三回合——你只管连。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.say
+#: data/native/npcs.json
+msgid "是剑秋教的？他教得不坏。七招他都会，砍得也狠。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.say
+#: data/native/npcs.json
+msgid "可你那一刀，连是连上了，却砍在人家刀背上。连，只认你换了招，不认你换得对不对。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.emote
+#: data/native/npcs.json
+msgid "从墙上取下那把缠着红穗子的刀，掂了掂。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.say
+#: data/native/npcs.json
+msgid "这是剑秋的刀。来，我喂你几招——你只管连，看看连来的那一刀落在哪儿。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.春风拂人醉.rules.say
+#: data/native/npcs.json
+msgid "那是振远的刀。要学，去问陈镖头。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "第八招"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.say
+#: data/native/npcs.json
+msgid "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.say
+#: data/native/npcs.json
+msgid "三回合，你连来的那几刀，为什么总偏？"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.emote
+#: data/native/npcs.json
+msgid "等你答了，摇了摇头。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.say
+#: data/native/npcs.json
+msgid "因为你只想着换，没想着他。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.say
+#: data/native/npcs.json
+msgid "春风快意刀原有八招。前七招写的是人，温家给了天星叔，他凭这七招开了振远；第八招写的是送人，温家只传女儿。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.emote
+#: data/native/npcs.json
+msgid "拿起丈夫的刀，没有摆架子，只是顺着你方才那一刀的去势，轻轻往前一送。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.say
+#: data/native/npcs.json
+msgid "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.lines.say
+#: data/native/npcs.json
+msgid "剑秋没学过这一招。他从没问过，我也就没说。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.say
+#: data/native/npcs.json
+msgid "先喂完招再说。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.say
+#: data/native/npcs.json
+msgid "第八招？春风快意刀只有七招。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "温家"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家.rules.say
+#: data/native/npcs.json
+msgid "春风快意刀原是温家的刀，女人使的刀，所以七招写的都是人。三十年前天星叔押镖救过温家，温家就把七招给了他。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家.rules.say
+#: data/native/npcs.json
+msgid "我娘家姓温。别的没什么好说的。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.陈剑秋
+#: data/native/npcs.json
+msgid "剑秋的刀快，人也直。镖局的事他管，账我管。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "芦雪"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.芦雪.rules.say
+#: data/native/npcs.json
+msgid "第六招叫「芦雪碎人影」。我娘给我起名字的时候，就是照着这一招起的。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.芦雪.rules.say
+#: data/native/npcs.json
+msgid "那是我的名字。"
+msgstr ""
+
+#. native.npc.wen_luxue chat_msg
+#: data/native/npcs.json
+msgid ""
+"温芦雪拨了几下算盘，在账本上记了一笔。\n"
+msgstr ""
+
+#. native.npc.wen_luxue chat_msg
+#: data/native/npcs.json
+msgid ""
+"温芦雪抬头往窗外的木桩看了一眼，又低下头去。\n"
+msgstr ""
+
+#. native.npc.gu_tingyun name
+#: data/native/npcs.json
+msgid "顾停云"
+msgstr ""
+
+#. native.npc.gu_tingyun title
+#: data/native/npcs.json
+msgid "步玄派师姐"
+msgstr ""
+
+#. native.npc.gu_tingyun long
+#: data/native/npcs.json
+msgid ""
+"顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+msgstr ""
+
+#. native.npc.gu_tingyun accept_fight.say
+#: data/native/npcs.json
+msgid "我不跟人动手。你的步子，我看得见。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#: data/native/npcs.json
+msgid "玄羽乱舞"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.say
+#: data/native/npcs.json
+msgid "转得快不难，难的是停。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.say
+#: data/native/npcs.json
+msgid "你问的是怎么收。那就问我「回锋」。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.say
+#: data/native/npcs.json
+msgid "你走进来的那几步，是步玄七诀。云舟教的？"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.say
+#: data/native/npcs.json
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.emote
+#: data/native/npcs.json
+msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.say
+#: data/native/npcs.json
+msgid "狂草写得再快，最后一笔也得收回来。步玄七诀是照着狂草创的，四百年了，没人把这一笔写进去。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.lines.say
+#: data/native/npcs.json
+msgid "你的步子，和云舟一个样：收不住。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.玄羽乱舞.rules.say
+#: data/native/npcs.json
+msgid "那是步玄七诀的第一式。你该去问你师父。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#: data/native/npcs.json
+msgid "回锋"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.say
+#: data/native/npcs.json
+msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
+#: data/native/npcs.json
+msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.lines.emote
+#: data/native/npcs.json
+msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
+#: data/native/npcs.json
+msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
+#: data/native/npcs.json
+msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.say
+#: data/native/npcs.json
+msgid "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.回锋.rules.say
+#: data/native/npcs.json
+msgid "那是写字的事。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.骆云舟.rules.say
+#: data/native/npcs.json
+msgid "他接了掌门那年就走了。十年里回过曼雩台几趟，没有一趟往桃林里来。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.骆云舟.rules.say
+#: data/native/npcs.json
+msgid "他是掌门。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#: data/native/npcs.json
+msgid "骆易"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.骆易
+#: data/native/npcs.json
+msgid "师父走之前，把门里的事交给了我，把掌门交给了云舟。他别的话……我都记着。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.字条.rules.say
+#: data/native/npcs.json
+msgid "桃林里的字条是先行者挂的，写的多是送别的诗。那一张是我挂的——写的不是送别。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.字条.rules.say
+#: data/native/npcs.json
+msgid "桃林里的字条？顺着它走，走得出去。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry topic
+#: data/native/npcs.json
+msgid "停云"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.停云
+#: data/native/npcs.json
+msgid "陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+msgstr ""
+
+#. native.npc.gu_tingyun chat_msg
+#: data/native/npcs.json
+msgid ""
+"顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n"
+msgstr ""
+
+#. native.npc.gu_tingyun chat_msg
+#: data/native/npcs.json
+msgid ""
+"顾停云抬头往窗外的桃林看了一眼。\n"
+msgstr ""
+
 #. native:snow/letter_to_chen name
 #: data/native/items.json
 msgid "雪亭驿的书信"
@@ -77665,6 +78343,36 @@ msgid ""
 "屋里收拾得很干净。靠窗一张旧书案，案上一只粗瓷茶壶、两只杯子，一只倒扣着。墙上的木钉挂着一个空剑鞘，鞘上的漆磨得露出了木头，剑穗却是新换的。里间门口垂着一幅蓝布帘子。屋角的炉子上坐着一把水壶，壶嘴冒着细细的白气。\n"
 msgstr ""
 
+#. native:cloud/biaoju_yard long
+#: data/native/rooms.json
+msgid ""
+"镖局后面是一片夯土的院子，地上的土被脚板踩得又平又硬。靠墙立着两个木桩，桩上横七竖八全是刀痕，新的压着旧的。西边一排是账房，窗户正对着木桩，窗台上搁着一把算盘；东边的厢房门上挂着一道竹帘。院角一口水缸，缸沿上搭着一块擦刀的布。往北是镖局的大堂。\n"
+msgstr ""
+
+#. native:cloud/biaoju_account long
+#: data/native/rooms.json
+msgid ""
+"账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
+msgstr ""
+
+#. native:cloud/biaoju_wing long
+#: data/native/rooms.json
+msgid ""
+"厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
+msgstr ""
+
+#. native:choyin/cottage_clearing long
+#: data/native/rooms.json
+msgid ""
+"桃林深处让出一小块空地，地上是软软的青草，落着一层桃花瓣。北边是一间草堂，茅草的屋檐压得很低，檐下挂着几枝风干的桃枝。门边一口石砌的小水池，池水是淡淡的黑色——洗过太多回笔。往西是来时的小路，两边的桃枝密得几乎合拢。\n"
+msgstr ""
+
+#. native:choyin/cottage long
+#: data/native/rooms.json
+msgid ""
+"草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
+msgstr ""
+
 #: data/canyon/voxel/pass.json data/guanbei/voxel/gorge.json
 msgid "严"
 msgstr ""
@@ -77695,10 +78403,6 @@ msgstr ""
 
 #: data/choyin/voxel/town.json
 msgid "县衙"
-msgstr ""
-
-#: data/choyin/voxel/town.json
-msgid "桃林深处"
 msgstr ""
 
 #: data/choyin/voxel/town.json

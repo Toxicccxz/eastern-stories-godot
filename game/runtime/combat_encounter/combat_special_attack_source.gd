@@ -22,13 +22,32 @@ func _init(bindings: Array[CombatSliceCharacterBinding], random_source: CombatRa
 func attack(attacker_id: StringName, victim_id: StringName) -> SpecialAttack:
 	var actor: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(_bindings, attacker_id)
 	var victim: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(_bindings, victim_id)
-	var result: CombatSliceOpportunityResult = CombatSliceOpportunityExecutor.execute_direct_attack(actor, victim, _bindings, _random, _effects, _modifiers)
+	var result: CombatSliceOpportunityResult = CombatSliceOpportunityExecutor.execute_direct_attack(actor, victim, _bindings, _random, _effects, _modifiers, _move_of_kind(actor))
 	if result.forward_result == null:
 		return null
 	var made := SpecialAttack.new(attacker_id, victim_id, result.forward_result, result.chain_result)
 	made.told = result.post_action_lines()
 	made.reverse_told = result.reverse_post_action_lines()
 	return made
+
+
+## 师娘彩蛋第二批 Z2: the attacker's first move of the kind their special strikes with
+## (CombatRoundModifiers.Fighter.strike_tag), &"" (a move drawn as ever) when it names none or
+## they have no move of it.
+func _move_of_kind(actor: CombatSliceCharacterBinding) -> StringName:
+	if _modifiers == null or actor == null or not actor.is_valid():
+		return &""
+	var tag: StringName = _modifiers.read(actor.character_id).strike_tag
+	if tag.is_empty():
+		return &""
+	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
+	var set: CombatActionSet = null if input == null else input.current_action_set()
+	if set == null or not set.is_valid():
+		return &""
+	for action: CombatActionDefinition in set.actions():
+		if action.tag == tag:
+			return action.action_id
+	return &""
 
 
 ## combatd.c fight(): the fight's own opportunity at `victim_id` (CombatSliceOpportunityExecutor

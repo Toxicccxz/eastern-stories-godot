@@ -15,7 +15,7 @@ const MapPlaces := preload("res://tests/support/map_places.gd")
 const MAPS: Dictionary = {
 	&"choyin.town": 29, &"choyin.hotel_house": 1, &"choyin.yamen_compound": 3, &"choyin.temple_altar": 1, &"choyin.hotel_2f": 1, &"choyin.hotel_3f": 1,
 	&"choyin.tree_hollow": 3, &"choyin.lion_cave": 1, &"choyin.east": 8, &"choyin.club_house": 2, &"choyin.furnace": 1, &"choyin.guye": 3,
-	&"choyin.crown": 1, &"choyin.cliff_cave": 1, &"choyin.summit": 1, &"choyin.valley": 4,
+	&"choyin.crown": 1, &"choyin.cliff_cave": 1, &"choyin.summit": 1, &"choyin.valley": 4, &"choyin.gu_cottage": 2,
 }
 ## Each map's way in for the handoff check: zone and spawn point.
 const ENTRIES: Dictionary = {

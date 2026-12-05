@@ -13346,6 +13346,385 @@
 				"何守拙把一截木头立在墩子上，一斧下去，不偏不倚劈成两半。\n",
 				"何守拙拿起靠在墙边的旧剑看了看刃口，又放了回去。\n"
 			]
+		},
+		{
+			"id": "native.npc.wen_luxue",
+			"legacy_source": "native: 师娘彩蛋第二批 Z2 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.2–§3.4, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — daemon/skill/spring-blade.c names seven moves, each for a person (×××人×: 春风拂人醉 … 芦雪碎人影 … 彩蝶灼人衣), and says nothing of whose blade it was; u/cloud/npc/b_header.c's 陈剑秋 has no wife. 温芦雪 is both answers: the blade was her family's, a woman's blade, given to 陈天星 for saving the 温 house on the road, all but the eighth move it kept for its daughters; she married his nephew and keeps the 分局's books. Her name is in the sixth move. 续写.",
+			"name": "温芦雪",
+			"aliases": [
+				"wen luxue",
+				"wen",
+				"luxue"
+			],
+			"title": "振远镖局内掌柜",
+			"gender": "女性",
+			"age": 36,
+			"long": "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n",
+			"attributes": {
+				"str": 22,
+				"cor": 26,
+				"int": 28,
+				"spi": 22,
+				"cps": 28,
+				"per": 26,
+				"con": 22,
+				"kar": 20
+			},
+			"resources": {
+				"max_force": 800,
+				"force": 800
+			},
+			"combat_exp": 600000,
+			"force_factor": 3,
+			"family": {
+				"name": "振远镖局",
+				"generation": 1,
+				"title": "内掌柜"
+			},
+			"attitude": "friendly",
+			"skills": {
+				"unarmed": 40,
+				"parry": 110,
+				"dodge": 90,
+				"blade": 110,
+				"force": 40,
+				"literate": 80,
+				"spring-blade": 120
+			},
+			"skill_map": {
+				"blade": "spring-blade",
+				"parry": "spring-blade"
+			},
+			"carry": [
+				{
+					"item": "es2:obj/weapon/blade",
+					"source": "obj/weapon/blade.c",
+					"equip": "wield"
+				}
+			],
+			"fight_style": "feeds_feints",
+			"beats": 2,
+			"always_kept": true,
+			"accept_fight": [
+				{
+					"say": "我不和人比刀。要学，等我喂你。",
+					"accept": false
+				}
+			],
+			"greeting": {
+				"rules": [
+					{
+						"mark": "陈剑秋关了分局",
+						"steps": [
+							{
+								"emote": "合上账本，抬头看了你一眼。"
+							},
+							{
+								"say": "分局不接镖了，账还得有人算。坐吧。"
+							}
+						]
+					}
+				]
+			},
+			"inquiry": {
+				"春风拂人醉": {
+					"rules": [
+						{
+							"asker_marks": [
+								"和温芦雪拆过招"
+							],
+							"say": "七招是写给人看的。你看的是招，就只看见了刀。"
+						},
+						{
+							"asker_marks": [
+								"温芦雪要喂招"
+							],
+							"say": "刀在我手里了。来，喂你三回合——你只管连。"
+						},
+						{
+							"asker_marks": [
+								"见过温芦雪"
+							],
+							"mark_asker": "温芦雪要喂招",
+							"lines": [
+								{
+									"say": "是剑秋教的？他教得不坏。七招他都会，砍得也狠。"
+								},
+								{
+									"say": "可你那一刀，连是连上了，却砍在人家刀背上。连，只认你换了招，不认你换得对不对。"
+								},
+								{
+									"emote": "从墙上取下那把缠着红穗子的刀，掂了掂。"
+								},
+								{
+									"say": "这是剑秋的刀。来，我喂你几招——你只管连，看看连来的那一刀落在哪儿。"
+								}
+							]
+						},
+						{
+							"say": "那是振远的刀。要学，去问陈镖头。"
+						}
+					]
+				},
+				"第八招": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了长亭送人远"
+							],
+							"say": "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
+						},
+						{
+							"asker_marks": [
+								"和温芦雪拆过招"
+							],
+							"mark_asker": "学了长亭送人远",
+							"lines": [
+								{
+									"say": "三回合，你连来的那几刀，为什么总偏？"
+								},
+								{
+									"emote": "等你答了，摇了摇头。"
+								},
+								{
+									"say": "因为你只想着换，没想着他。"
+								},
+								{
+									"say": "春风快意刀原有八招。前七招写的是人，温家给了天星叔，他凭这七招开了振远；第八招写的是送人，温家只传女儿。"
+								},
+								{
+									"emote": "拿起丈夫的刀，没有摆架子，只是顺着你方才那一刀的去势，轻轻往前一送。"
+								},
+								{
+									"say": "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
+								},
+								{
+									"say": "剑秋没学过这一招。他从没问过，我也就没说。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"温芦雪要喂招"
+							],
+							"say": "先喂完招再说。"
+						},
+						{
+							"say": "第八招？春风快意刀只有七招。"
+						}
+					]
+				},
+				"温家": {
+					"rules": [
+						{
+							"asker_marks": [
+								"见过温芦雪"
+							],
+							"say": "春风快意刀原是温家的刀，女人使的刀，所以七招写的都是人。三十年前天星叔押镖救过温家，温家就把七招给了他。"
+						},
+						{
+							"say": "我娘家姓温。别的没什么好说的。"
+						}
+					]
+				},
+				"陈剑秋": [
+					"剑秋的刀快，人也直。镖局的事他管，账我管。"
+				],
+				"芦雪": {
+					"rules": [
+						{
+							"asker_marks": [
+								"见过温芦雪"
+							],
+							"say": "第六招叫「芦雪碎人影」。我娘给我起名字的时候，就是照着这一招起的。"
+						},
+						{
+							"say": "那是我的名字。"
+						}
+					]
+				}
+			},
+			"chat_chance": 3,
+			"chat_msg": [
+				"温芦雪拨了几下算盘，在账本上记了一笔。\n",
+				"温芦雪抬头往窗外的木桩看了一眼，又低下头去。\n"
+			]
+		},
+		{
+			"id": "native.npc.gu_tingyun",
+			"legacy_source": "native: 师娘彩蛋第二批 B1 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.2–§4.4, owner 2026-12-04「都照推荐」「开始做 B1」; DECISIONS「顾停云与回锋」) — daemon/class/scholar/master.c's 骆云舟 「生性喜爱四处游荡……令门中耆宿头痛不已」: the trouble fell on someone; the game's 顾停云 is 骆易's last disciple, 骆云舟's elder 师姐, who has kept the school's affairs these ten years and lives in a 草堂 deep in the 桃林 he never walks into. 步玄七诀 is 狂草 (骆步玄「秃笔狂生」); she writes 楷书, and has the stroke 狂草 ends on. 续写.",
+			"name": "顾停云",
+			"aliases": [
+				"gu tingyun",
+				"gu",
+				"tingyun"
+			],
+			"title": "步玄派师姐",
+			"gender": "女性",
+			"age": 40,
+			"long": "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n",
+			"attributes": {
+				"str": 20,
+				"cor": 24,
+				"int": 30,
+				"spi": 26,
+				"cps": 30,
+				"per": 26,
+				"con": 22,
+				"kar": 22
+			},
+			"resources": {
+				"max_force": 900,
+				"force": 900
+			},
+			"combat_exp": 700000,
+			"force_factor": 4,
+			"family": {
+				"name": "步玄派",
+				"generation": 7,
+				"title": "师姐"
+			},
+			"attitude": "friendly",
+			"skills": {
+				"dodge": 120,
+				"move": 120,
+				"mysterrier": 140,
+				"literate": 160,
+				"force": 60,
+				"parry": 80,
+				"unarmed": 60
+			},
+			"skill_map": {
+				"dodge": "mysterrier",
+				"move": "mysterrier"
+			},
+			"always_kept": true,
+			"accept_fight": [
+				{
+					"say": "我不跟人动手。你的步子，我看得见。",
+					"accept": false
+				}
+			],
+			"inquiry": {
+				"玄羽乱舞": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了回锋"
+							],
+							"say": "转得快不难，难的是停。"
+						},
+						{
+							"asker_marks": [
+								"顾停云说收不住"
+							],
+							"say": "你问的是怎么收。那就问我「回锋」。"
+						},
+						{
+							"asker_marks": [
+								"找到草堂"
+							],
+							"mark_asker": "顾停云说收不住",
+							"lines": [
+								{
+									"say": "你走进来的那几步，是步玄七诀。云舟教的？"
+								},
+								{
+									"say": "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+								},
+								{
+									"emote": "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
+								},
+								{
+									"say": "狂草写得再快，最后一笔也得收回来。步玄七诀是照着狂草创的，四百年了，没人把这一笔写进去。"
+								},
+								{
+									"say": "你的步子，和云舟一个样：收不住。"
+								}
+							]
+						},
+						{
+							"say": "那是步玄七诀的第一式。你该去问你师父。"
+						}
+					]
+				},
+				"回锋": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了回锋"
+							],
+							"say": "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+						},
+						{
+							"asker_marks": [
+								"顾停云说收不住"
+							],
+							"mark_asker": "学了回锋",
+							"lines": [
+								{
+									"say": "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
+								},
+								{
+									"emote": "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
+								},
+								{
+									"say": "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+								},
+								{
+									"say": "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"找到草堂"
+							],
+							"say": "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
+						},
+						{
+							"say": "那是写字的事。"
+						}
+					]
+				},
+				"骆云舟": {
+					"rules": [
+						{
+							"asker_marks": [
+								"找到草堂"
+							],
+							"say": "他接了掌门那年就走了。十年里回过曼雩台几趟，没有一趟往桃林里来。"
+						},
+						{
+							"say": "他是掌门。"
+						}
+					]
+				},
+				"骆易": [
+					"师父走之前，把门里的事交给了我，把掌门交给了云舟。他别的话……我都记着。"
+				],
+				"字条": {
+					"rules": [
+						{
+							"asker_marks": [
+								"找到草堂"
+							],
+							"say": "桃林里的字条是先行者挂的，写的多是送别的诗。那一张是我挂的——写的不是送别。"
+						},
+						{
+							"say": "桃林里的字条？顺着它走，走得出去。"
+						}
+					]
+				},
+				"停云": [
+					"陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+				]
+			},
+			"chat_chance": 3,
+			"chat_msg": [
+				"顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n",
+				"顾停云抬头往窗外的桃林看了一眼。\n"
+			]
 		}
 	]
 }

@@ -902,6 +902,7 @@ const MENU_TIME_HOLD: StringName = &"game_menu"
 
 func _build_menu() -> void:
 	character_sheet = CharacterSheet.new()
+	character_sheet.icons = inventory_panel.icons if inventory_panel != null else null
 	arts_page = MartialArtsPage.new()
 	arts_page.name = "MartialArtsPage"
 	# 界面重做 2: the 背包 takes the window's height; its list and item read scroll on their

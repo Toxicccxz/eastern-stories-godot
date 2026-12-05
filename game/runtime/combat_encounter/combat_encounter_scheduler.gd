@@ -125,6 +125,10 @@ var _note_wound: Callable = Callable()
 var _exposed: Dictionary[StringName, int] = {}
 ## Who owes a beat to 失衡 still (until their busy beat is paid, or the fight ends).
 var _staggered: Dictionary[StringName, bool] = {}
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): who stands guard in their busy (a perform that
+## ends_busy_on_guard: 「回锋」), by the cycle they began: their busy held until the next blow at
+## them settles it, or for the rest of that round and the next at most (no blow came: it goes on).
+var _steady: Dictionary[StringName, int] = {}
 ## Who was said to strike twice while the player recovered from a 重 this round (said once).
 var _combo_told: Dictionary[StringName, bool] = {}
 ## The beats each NPC took since the player's 重 this round (-1 at: no 重 yet this round).
@@ -289,6 +293,11 @@ func _rest_special(actor: CombatSliceCharacterBinding) -> void:
 func waiting_for_player(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	if not manual() or _tactical == null or _encounter.queued_player_action() != null:
 		return false
+	# 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the busy a perform left opens on the perform
+	# played in it (「回锋」 after 「玄羽乱舞」): the fight waits on it as soon as the busy begins —
+	# before the next blow, whether the player has a hand left this round or not.
+	if not _one_beat() and not busy_opening(bindings).is_empty():
+		return true
 	# 战斗拍数 B: a round waiting mid-way on the player's next beat.
 	if _round_running and not _one_beat():
 		return _round_cursor < _round_order.size() and _player_beat_waits(_round_order[_round_cursor], bindings)
@@ -303,7 +312,8 @@ func _player_can_act(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	var actor: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
 	if (
 		actor == null or not actor.exists_in_encounter or not actor.combat_available
-		or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE or actor.busy.is_busy()
+		or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE
+		or (actor.busy.is_busy() and _opening_of(actor).is_empty())
 		or not actor.relationship.is_fighting()
 	):
 		return false
@@ -381,6 +391,13 @@ func player_choice() -> StringName:
 func yield_round(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	if _one_beat() or not manual() or _tactical == null:
 		return false
+	# 师娘彩蛋第二批 B1: 收势 in the busy 「玄羽乱舞」 left passes 「回锋」 up: the busy goes on paying,
+	# the fight goes on (the round from where it waited, or the next one begins).
+	if not busy_opening(bindings).is_empty():
+		_find_binding(bindings, _player_id).busy.left_by = &""
+		if not _round_running and not _round_open:
+			open_round()
+		return true
 	if _round_running:
 		if not waiting_for_player(bindings):
 			return false
@@ -391,6 +408,50 @@ func yield_round(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	_yield_pending = true
 	open_round()
 	return true
+
+
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform the player may play in the busy they are
+## in now (PerformFunction.in_busy_of the perform that left it: 「回锋」 in 「玄羽乱舞」's), &"" none:
+## not busy, a busy no perform of theirs left, its opening spent, or no such perform known.
+func busy_opening(bindings: Array[CombatSliceCharacterBinding]) -> StringName:
+	return _opening_of(_find_binding(bindings, _player_id))
+
+
+func _opening_of(actor: CombatSliceCharacterBinding) -> StringName:
+	if (
+		_one_beat() or actor == null or not actor.is_user or not actor.busy.is_busy() or actor.busy.left_by.is_empty()
+		or not actor.exists_in_encounter or not actor.combat_available
+		or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE or not actor.relationship.is_fighting()
+	):
+		return &""
+	for function_id: StringName in PerformService.offered(actor.state, GameContent.catalog()):
+		var function: PerformFunction = SpecialFunctions.perform(function_id)
+		if function != null and function.in_busy_of == actor.busy.left_by:
+			return function_id
+	return &""
+
+
+## 师娘彩蛋第二批 B1: why the player cannot do what costs `key` (a move: &"") now that they are busy
+## — in an opening only its perform; a perform played in another's busy, outside it — "" when they can.
+func _busy_reason(key: StringName, bindings: Array[CombatSliceCharacterBinding]) -> String:
+	var opening: StringName = busy_opening(bindings)
+	if not opening.is_empty():
+		if key == CombatBeatRules.perform_key(opening):
+			return ""
+		var function: PerformFunction = SpecialFunctions.perform(opening)
+		# TRANSLATORS: a battle button greyed while the player is busy after 「玄羽乱舞」: {move} the one move they can still play (「回锋」).
+		return TranslationServer.translate("忙着，只使得出{move}").format({"move": TranslationServer.translate(function.label)})
+	return _outside_busy_reason(key)
+
+
+## Why a perform played only in another's busy (「回锋」) cannot be played outside it; "" for any other key.
+func _outside_busy_reason(key: StringName) -> String:
+	var own: PerformFunction = SpecialFunctions.perform(CombatBeatRules.perform_of(key))
+	if own == null or own.in_busy_of.is_empty():
+		return ""
+	var after: PerformFunction = SpecialFunctions.perform(own.in_busy_of)
+	# TRANSLATORS: a battle button greyed: the move ({move}, 「回锋」) can only be played in the busy (忙) another move ({after}, 「玄羽乱舞」) leaves.
+	return TranslationServer.translate("只在{after}之后的忙里使得出").format({"after": TranslationServer.translate(after.label if after != null else String(own.in_busy_of))})
 
 
 ## 战斗拍数 B: the beats the player's round holds now — the round running (what is left,
@@ -421,7 +482,8 @@ func unaffordable_move_reason(action_id: StringName, bindings: Array[CombatSlice
 		return ""
 	for action: CombatActionDefinition in player_moves(bindings):
 		if action.action_id == action_id:
-			return _unaffordable(_beat_rules.cost_of_tag(action.tag), bindings)
+			var busy: String = _busy_reason(&"", bindings)
+			return busy if not busy.is_empty() else _unaffordable(_beat_rules.cost_of_tag(action.tag), bindings)
 	return ""
 
 
@@ -437,8 +499,9 @@ func unaffordable_among(moves: Array[CombatActionDefinition], bindings: Array[Co
 	if _one_beat() or _player_id.is_empty() or moves.is_empty():
 		return short
 	var beats: CombatRoundBeats = beats_now(_player_id, bindings)
+	var busy: String = _busy_reason(&"", bindings)
 	for action: CombatActionDefinition in moves:
-		var reason: String = _short_of(beats, _beat_rules.cost_of_tag(action.tag))
+		var reason: String = busy if not busy.is_empty() else _short_of(beats, _beat_rules.cost_of_tag(action.tag))
 		if not reason.is_empty():
 			short[action.action_id] = reason
 	return short
@@ -447,9 +510,39 @@ func unaffordable_among(moves: Array[CombatActionDefinition], bindings: Array[Co
 ## Why the player cannot afford an action costing `key` (perform/<id>, exert, item, flee;
 ## &"": nothing to pay) on their next beat, "" when they can.
 func unaffordable_action_reason(key: StringName, bindings: Array[CombatSliceCharacterBinding]) -> String:
-	if _one_beat() or _player_id.is_empty() or key.is_empty():
+	if _player_id.is_empty() or key.is_empty():
 		return ""
-	return _unaffordable(_beat_rules.cost_of_action(key), bindings)
+	# 师娘彩蛋第二批 B1: ES2's one beat has no opening in a busy (and no guard): a perform played
+	# only in one (「回锋」) is never playable there.
+	if _one_beat():
+		return _outside_busy_reason(key)
+	var busy: String = _busy_reason(key, bindings)
+	if not busy.is_empty():
+		return busy
+	# 师娘彩蛋第二批 B1: the perform a busy opens on is played in a hand of that busy: no hand to pay.
+	var opening: StringName = busy_opening(bindings)
+	if not opening.is_empty() and key == CombatBeatRules.perform_key(opening):
+		return ""
+	var short: String = _unaffordable(_beat_rules.cost_of_action(key), bindings)
+	if short.is_empty():
+		short = _not_earned_hand(key, bindings)
+	return short
+
+
+## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): why a perform that can only be the hand the
+## player's school won (PerformFunction.on_earned_hand) cannot be played now — that hand is not
+## what is left of their round — "" when it can (or the perform asks no such thing).
+func _not_earned_hand(key: StringName, bindings: Array[CombatSliceCharacterBinding]) -> String:
+	var perform: PerformFunction = SpecialFunctions.perform(CombatBeatRules.perform_of(key))
+	if perform == null or not perform.on_earned_hand:
+		return ""
+	var beats: CombatRoundBeats = beats_now(_player_id, bindings)
+	if beats != null and not beats.earned.is_empty() and beats.remaining > 0 and beats.remaining <= beats.earned.size():
+		return ""
+	var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, _player_id))
+	var earn: String = "" if own == null else own.earn_label
+	# TRANSLATORS: a battle button greyed: the move can only be the hand the player's school wins this round ({earn}: its name, 连 for 春风快意刀), which is not what is left now.
+	return TranslationServer.translate("等「{earn}」来的那一手").format({"earn": TranslationServer.translate(earn)})
 
 
 func _unaffordable(cost: int, bindings: Array[CombatSliceCharacterBinding]) -> String:
@@ -670,6 +763,15 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		if _decisions.has_stances():
 			CombatStance.apply(mine, BattlePace.stance, _decisions.stance_percent)
 		mine.move_tag = _player_choice_tag if not _player_choice_tag.is_empty() else _round_tags.get(_player_id, &"")
+		# 师娘彩蛋第二批 B1: 「回锋」 holds a 守 in the busy, as one not busy, until the next blow at
+		# them, the busy's end, or the round after the one it began (no blow came) — whichever first.
+		if _steady.has(_player_id):
+			var player: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
+			if player == null or not player.busy.is_busy() or _logical_cycle > _steady[_player_id] + 1:
+				_steady.erase(_player_id)
+			else:
+				mine.steady = true
+				mine.move_tag = CombatMoveTags.GUARD
 		if mine.move_tag == CombatMoveTags.GUARD:
 			mine.add(0, 0, bonus, bonus)
 	for binding: CombatSliceCharacterBinding in bindings:
@@ -694,6 +796,39 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	# 战斗拍数 E: one standing open (露空) dodges and parries the next blow worse.
 	for open_id: StringName in _exposed:
 		_modifiers.side(open_id).add(0, 0, -_exposed[open_id], -_exposed[open_id])
+
+
+## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): the player's perform `request` that strikes with
+## what beats its target's move (PerformFunction.counters_target) strikes with a move of that kind
+## (CombatRoundModifiers.Fighter.strike_tag): the kind beating the move the target shows this
+## round (its next planned one, else its last), any when it shows none (one who will guard, or
+## who has not moved).
+func _counter_with(request: CombatTacticalRequest) -> void:
+	if request == null or request.category != CombatTacticalRequest.Category.MARTIAL_SPECIAL or _player_id.is_empty() or _one_beat():
+		return
+	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(request.action_id))
+	if perform == null or not perform.counters_target:
+		return
+	var target_id: StringName = request.target_id if not request.target_id.is_empty() else _encounter.current_target_for(_player_id)
+	_modifiers.side(_player_id).strike_tag = countering_tag(target_id)
+
+
+## The tag that beats the move `target_id` shows this round (CombatMoveTags.BEATS), &"" when it
+## shows none: it will guard (守势), its next planned beat is a perform (no move the ring reads),
+## or it has no move planned or used. Read as _fill_modifiers() gives it its move_tag.
+func countering_tag(target_id: StringName) -> StringName:
+	if target_id.is_empty() or target_id == _player_id or next_move_guards(target_id):
+		return &""
+	var tag: StringName = &""
+	var plan: CombatNpcBeatPlan = _plans.get(target_id)
+	if plan != null and not plan.is_empty():
+		tag = plan.first().tag
+	else:
+		tag = _round_tags.get(target_id, &"")
+	for winner: StringName in CombatMoveTags.BEATS:
+		if CombatMoveTags.BEATS[winner] == tag:
+			return winner
+	return &""
 
 
 ## 战斗拍数 E: a beat `actor_id` took at one standing open (its target) used the opening up,
@@ -988,6 +1123,7 @@ func _perform_beat(
 	var perform: PerformFunction = SpecialFunctions.perform(function_id)
 	if use_id.is_empty() or perform == null:
 		return null
+	_special_at_guard(_target_of(actor, bindings), bindings)
 	var context: SpecialContext = CombatSpecialAttackSource.context_for(actor, bindings, random_source, effect_registry, _modifiers)
 	context.target = context.other(_target_of(actor, bindings))
 	if NpcSpecials.run(NpcSpecialAction.new(NpcSpecialAction.Kind.PERFORM, use_id, function_id), context):
@@ -1166,6 +1302,7 @@ func advance(
 		# The round's modifiers as they stand (the stance) for a special run at the boundary.
 		if queued != null:
 			_fill_modifiers(bindings)
+			_counter_with(queued.request)
 		tactical_result = _tactical.process_command_boundary(bindings, random_source, effect_registry)
 		if tactical_result != null and tactical_result.outcome == CombatTacticalExecutionResult.Outcome.DISENGAGED:
 			if boundary != null:
@@ -1178,10 +1315,25 @@ func advance(
 	# 战斗拍数 B: the order that ran costs its beats.
 	if tactical_result != null and tactical_result.outcome == CombatTacticalExecutionResult.Outcome.APPLIED and queued != null:
 		var key: StringName = cost_key_of(queued.request.category, queued.request.action_id)
-		_charge_player(key, _beat_rules.cost_of_action(key), bindings)
+		# 师娘彩蛋第二批 B1: a perform played in another's busy (「回锋」) is played in a hand of that
+		# busy: it costs no hand of the player's and pays none of the busy (the busy goes on as it was).
+		var in_busy: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id)) if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL else null
+		if in_busy == null or in_busy.in_busy_of.is_empty():
+			_charge_player(key, _beat_rules.cost_of_action(key), bindings)
 		# 战斗拍数 C: a perform's own busy counts into the beats it cost.
-		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL:
+		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL and (in_busy == null or in_busy.in_busy_of.is_empty()):
 			_absorb_special_busy(_find_binding(bindings, _player_id), _beat_rules.cost_of_action(key))
+		# 师娘彩蛋第二批 Z2: a perform played as the school's won hand (长亭送人远) is a move of the
+		# round's chain (换招 reads it as the last one); other performs leave the chain alone.
+		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL and _round_running and not _one_beat():
+			var played: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id))
+			if played != null and played.on_earned_hand:
+				_skeleton_state(_player_id).note_move(key)
+		# 师娘彩蛋第二批 B1: 「回锋」 played: the player stands guard in their busy until the next blow.
+		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL and not _one_beat():
+			var guard: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id))
+			if guard != null and guard.ends_busy_on_guard:
+				_steady[_player_id] = _logical_cycle
 		# 师娘彩蛋 A: the order left someone open and won them a hand (「听雨」 dodged or parried), after its cost.
 		if tactical_result.special != null and not _one_beat():
 			_open_by(tactical_result.special)
@@ -1696,6 +1848,7 @@ func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[Co
 		var outcome: CombatAttackResult.Outcome = forward.ordinary_attack_result.base_result.outcome
 		_note_blow(forward.attacker_id, forward.victim_id, move, outcome == CombatAttackResult.Outcome.HIT, bindings)
 		_note_heavy(forward.attacker_id, forward.victim_id, move, outcome, resolution.outcome in FELLED, bindings)
+		_settle_guard(forward.victim_id, outcome, resolution.outcome in FELLED, bindings)
 	var chain: CombatAttackChainResult = resolution.chain_result
 	if chain == null or not chain.reverse_execution_reached or forward.riposte_request == null:
 		return
@@ -1765,6 +1918,35 @@ func _note_heavy(attacker_id: StringName, victim_id: StringName, move: CombatAct
 			_exposed[attacker_id] = _beat_rules.exposed_percent
 			# TRANSLATORS: a 重 move was dodged or parried and left its striker open: $N the striker; the next blow at them finds them easier to hit.
 			_emit(_note_event(attacker_id, TranslationServer.translate("$N一招落空，露出了破绽！"), ColoredLine.HIC))
+
+
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the blow at one standing guard in their busy
+## (「回锋」) settles it: dodged or parried, the busy left ends; landed, it goes on. Either way the
+## guard is down.
+func _settle_guard(victim_id: StringName, outcome: CombatAttackResult.Outcome, felled: bool, bindings: Array[CombatSliceCharacterBinding]) -> void:
+	if not _steady.has(victim_id):
+		return
+	_steady.erase(victim_id)
+	var victim: CombatSliceCharacterBinding = _find_binding(bindings, victim_id)
+	if victim == null or felled or victim.life_status != CombatSliceLifeStatus.Value.ACTIVE:
+		return
+	if outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY] and victim.busy.is_busy():
+		victim.busy.restore(0, 0)
+		# TRANSLATORS: 「回锋」 met the enemy's blow: $N the player, whose busy (忙) after 「玄羽乱舞」 ends here.
+		_emit(_note_event(victim_id, TranslationServer.translate("$N这一笔收住了，身形重又活泛起来。"), ColoredLine.HIY))
+	elif outcome == CombatAttackResult.Outcome.HIT and victim.busy.is_busy():
+		# TRANSLATORS: 「回锋」 did not meet the enemy's blow: $N the player, still busy (忙) after 「玄羽乱舞」.
+		_emit(_note_event(victim_id, TranslationServer.translate("$N这一笔没收住，身形还滞着。"), ColoredLine.HIR))
+
+
+## 师娘彩蛋第二批 B1: a special (an NPC's perform, an effect's ending strike) at one on guard is
+## met as the guard's blow, but as one busy: 「回锋」 guards against the next plain blow only, so
+## the guard is down and the busy goes on, before any of the special's blows (they may be many).
+func _special_at_guard(target_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> void:
+	if target_id.is_empty() or not _steady.has(target_id):
+		return
+	_settle_guard(target_id, CombatAttackResult.Outcome.HIT, false, bindings)
+	_modifiers.side(target_id).steady = false
 
 
 ## `actor` wins a beat this round by its school (within earned_beat_cap), and the log says so.
@@ -1924,6 +2106,8 @@ func _remove_effect(
 	var spell: CastFunction = SpecialFunctions.cast_ending(ended.entry.effect_id)
 	if function == null and spell == null:
 		return null
+	if ended.binding != null and ended.binding.character_id != ended.entry.target_id:
+		_special_at_guard(ended.entry.target_id, bindings)
 	var context: SpecialContext = CombatSpecialAttackSource.context_for(ended.binding, bindings, random_source, effect_registry, _modifiers)
 	context.target = context.other(ended.entry.target_id)
 	if function != null:

@@ -56,7 +56,9 @@ static func _reaches(character: CharacterState, catalog: ContentCatalog, use: St
 ## `context.fail_line`.
 static func perform(context: SpecialContext, function_id: StringName) -> bool:
 	var me: SpecialSide = context.me
-	if me.busy.is_busy():
+	var function: PerformFunction = SpecialFunctions.perform(function_id)
+	# 师娘彩蛋第二批 B1: one played in another's busy (「回锋」 in 「玄羽乱舞」's) is let through; it asks that itself.
+	if me.busy.is_busy() and (function == null or function.in_busy_of.is_empty()):
 		return context.refuse("( 你上一个动作还没有完成，不能施用外功。)")
 	var martial: StringName = martial_for(me.state, context.catalog, function_id)
 	if martial.is_empty():
@@ -65,18 +67,26 @@ static func perform(context: SpecialContext, function_id: StringName) -> bool:
 	if mapped.is_empty():
 		return context.refuse("你请先用 enable 指令选择你要使用的外功。")
 	context.refuse("你所使用的外功中没有这种功能。")
-	var function: PerformFunction = SpecialFunctions.perform(function_id)
 	if function == null:
 		return false
 	if _has(context.catalog.skill(mapped), function_id, me.state) and function.perform(context):
+		_left_busy(me, function)
 		if context.random.call(ROLL) < me.query_skill(mapped):
 			context.improve(mapped, 1, true)
 		return true
 	if _has(context.catalog.skill(martial), function_id, me.state) and function.perform(context):
+		_left_busy(me, function)
 		if context.random.call(ROLL) < me.state.skills.raw_level(martial):
 			context.improve(martial, 1, true)
 		return true
 	return false
+
+
+## 师娘彩蛋第二批 B1: the busy a perform's own busy left (hasten.c's 3) is marked as its, for
+## one that may be played in it (PerformFunction.in_busy_of).
+static func _left_busy(me: SpecialSide, function: PerformFunction) -> void:
+	if function.own_busy > 0 and me.busy.is_busy():
+		me.busy.left_by = function.id
 
 
 ## Whether `skill`'s file is `function_id` for `character`: the skill lists it, and what it asks

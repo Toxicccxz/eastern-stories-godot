@@ -17,10 +17,10 @@ const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
 const CALMED: Array[StringName] = [&"choyin.npc.shadow", &"choyin.npc.lion", &"choyin.npc.serpent", &"choyin.npc.ghost"]
 const SCENES: Array[String] = ["choyin_town", "choyin_yamen", "choyin_altar", "choyin_hotel_2f", "choyin_hotel_3f", "choyin_tree_hollow",
 	"choyin_lion_cave", "choyin_east", "choyin_furnace", "choyin_guye", "choyin_crown", "choyin_cliff_cave", "choyin_summit", "choyin_valley",
-	"hotel_house", "club_house"]
+	"hotel_house", "club_house", "gu_cottage"]
 const MAPS: Array[StringName] = [&"choyin.town", &"choyin.yamen_compound", &"choyin.temple_altar", &"choyin.hotel_2f", &"choyin.hotel_3f",
 	&"choyin.tree_hollow", &"choyin.lion_cave", &"choyin.east", &"choyin.furnace", &"choyin.guye", &"choyin.crown", &"choyin.cliff_cave",
-	&"choyin.summit", &"choyin.valley", &"choyin.hotel_house", &"choyin.club_house"]
+	&"choyin.summit", &"choyin.valley", &"choyin.hotel_house", &"choyin.club_house", &"choyin.gu_cottage"]
 ## Keys of age and use on a building (voxel_facade.gd and the older facade keys).
 const AGE: Array[String] = ["damp", "stains", "patches", "cracks", "foot_weeds", "roof_weeds", "soot", "notices"]
 ## Maps that are no rooms (caves, hills, the crown, the valley): no lived-in life expected.
@@ -42,7 +42,8 @@ const ENTRIES: Dictionary[StringName, Array] = {
 	&"choyin.summit": [&"choyin.platform", &"choyin.platform.crane_arrival"],
 	&"choyin.valley": [&"choyin.hollow", &"choyin.hollow.fall_arrival"],
 	&"choyin.hotel_house": [&"choyin.hotel1", &"choyin.hotel1.stairs_return"],
-	&"choyin.club_house": [&"choyin.club", &"choyin.club.fence_entry"]}
+	&"choyin.club_house": [&"choyin.club", &"choyin.club.fence_entry"],
+	&"choyin.gu_cottage": [&"choyin.cottage_clearing", &"choyin.cottage_clearing.path_arrival"]}
 ## The ways a body may stand in: each stretch between neighbouring rooms can be walked round it.
 const TOWN_WAYS: Array = [
 	[&"choyin.n_gate", &"choyin.n_street1", &"choyin.n_street2", &"choyin.n_street3", &"choyin.tree_tomb", &"choyin.s_street3",
@@ -131,6 +132,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 					_check_passing(map, way)
 			&"choyin.hotel_house": _check_hotel_house(map)
 			&"choyin.club_house": _check_club(map)
+			&"choyin.gu_cottage": _check_gu_cottage(map)
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -539,6 +541,24 @@ func _check_club(map: WorldMapController) -> void:
 	for prop: Dictionary in view.layout.get("props", []):
 		rubbing = rubbing or prop["kind"] == "sign" and String(prop.get("text", "")).begins_with("书有未曾经我读")
 	_check(rubbing and String(view.layout.get("wall_looks", [{}])[0].get("style", "")) == "earth", "club.c: 白茅草搭成; 堂前一幅拓片, 上书: 书有未曾经我读 事无不可对人言")
+
+
+## 顾停云's 草堂 (师娘彩蛋第二批 B1): peach trees close round the clearing, the pool by the door, the
+## writing desk, and on the walls 楷书 only.
+func _check_gu_cottage(map: WorldMapController) -> void:
+	var view: WorldVoxelView = _view_of(map)
+	var peach: int = 0
+	var desk: bool = false
+	for look: Dictionary in _looks(map):
+		peach += 1 if look["kind"] == "tree" and look.get("species", "") == "peach" else 0
+		desk = desk or look["kind"] == "writing_desk" and look.has("vase")
+	var kinds: Array[String] = _kinds(view)
+	_check(peach >= 4 and desk and "pool" in kinds and "bookcase" in kinds and "bed" in kinds, "cottage_clearing: 桃树、门边的小水池；cottage: 书案、一架书、一张窄床")
+	var scrolls: Array[Dictionary] = []
+	for prop: Dictionary in view.layout.get("props", []):
+		if prop["kind"] == "wall_scroll":
+			scrolls.append(prop)
+	_check(scrolls.size() >= 3 and scrolls.all(func(p: Dictionary) -> bool: return p.get("calligraphy", false)), "cottage: 墙上挂的没有一幅狂草，全是楷书")
 
 
 ## Each stretch of the way between neighbouring rooms, with a body standing anywhere on it, can

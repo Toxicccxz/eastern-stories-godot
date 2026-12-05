@@ -84,6 +84,51 @@
 			"exits": {
 				"south": "native:snow/rain_yard"
 			}
+		},
+		{
+			"id": "native:cloud/biaoju_yard",
+			"short": "镖局后院",
+			"long": "镖局后面是一片夯土的院子，地上的土被脚板踩得又平又硬。靠墙立着两个木桩，桩上横七竖八全是刀痕，新的压着旧的。西边一排是账房，窗户正对着木桩，窗台上搁着一把算盘；东边的厢房门上挂着一道竹帘。院角一口水缸，缸沿上搭着一块擦刀的布。往北是镖局的大堂。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "es2:u/cloud/biaoju",
+				"west": "native:cloud/biaoju_account",
+				"east": "native:cloud/biaoju_wing"
+			}
+		},
+		{
+			"id": "native:cloud/biaoju_account",
+			"short": "账房",
+			"long": "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n",
+			"exits": {
+				"east": "native:cloud/biaoju_yard"
+			}
+		},
+		{
+			"id": "native:cloud/biaoju_wing",
+			"short": "厢房",
+			"long": "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n",
+			"exits": {
+				"west": "native:cloud/biaoju_yard"
+			}
+		},
+		{
+			"id": "native:choyin/cottage_clearing",
+			"short": "草堂前",
+			"long": "桃林深处让出一小块空地，地上是软软的青草，落着一层桃花瓣。北边是一间草堂，茅草的屋檐压得很低，檐下挂着几枝风干的桃枝。门边一口石砌的小水池，池水是淡淡的黑色——洗过太多回笔。往西是来时的小路，两边的桃枝密得几乎合拢。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "native:choyin/cottage",
+				"west": "es2:d/choyin/entrance"
+			}
+		},
+		{
+			"id": "native:choyin/cottage",
+			"short": "草堂",
+			"long": "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n",
+			"exits": {
+				"south": "native:choyin/cottage_clearing"
+			}
 		}
 	]
 }
