@@ -56,10 +56,11 @@ var see_on_map: Callable
 var index: VBoxContainer
 var detail: VBoxContainer
 ## The chosen quest's road (null while what is chosen has none).
-var road: Control
+var road: RoadLine
 ## The message log's recess: the log stands in it, shown while its row is the one chosen.
 var log_well: PanelContainer
 var _detail_well: PanelContainer
+var _detail_scroll: ScrollContainer
 var _index_scroll: ScrollContainer
 var _foot: VBoxContainer
 var _items: Array[Item] = []
@@ -111,10 +112,20 @@ func _init() -> void:
 	_detail_well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail_well.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_detail_well)
+	# The chosen thing scrolls inside its own recess (a long checklist in a small window): the
+	# index beside it stays where it is.
+	_detail_scroll = ScrollContainer.new()
+	_detail_scroll.name = "DetailScroll"
+	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_detail_scroll.follow_focus = true
+	_detail_scroll.add_to_group(PadSupport.SCROLL_GROUP)
+	_detail_well.add_child(_detail_scroll)
 	detail = VBoxContainer.new()
 	detail.name = "Detail"
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override("separation", 8)
-	_detail_well.add_child(detail)
+	_detail_scroll.add_child(detail)
 	log_well = PanelContainer.new()
 	log_well.name = "LogWell"
 	log_well.theme_type_variation = &"WellPanel"
@@ -125,6 +136,16 @@ func _init() -> void:
 	var none: Array[Item] = []
 	_fill_items(none)
 	_rebuild()
+
+
+func _notification(what: int) -> void:
+	# The log is a visit (消息, or its row): the page shut, the next opening is on what there is
+	# to do again.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _chosen == KEY_LOG and not is_visible_in_tree():
+		_chosen = _default_key()
+		_rebuild()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		_link_right()
 
 
 ## `respect`: how NPCs address the player ($RESPECT in quoted lines); `task_lines` quest.c's
@@ -177,26 +198,50 @@ func fill(state: CharacterState, respect: String, task_lines: String, test: Call
 		left.lines = left_behind
 		left.next = left_behind[0]
 		items.append(left)
+	var before: Array[Item] = _items
+	var was: Item = _item(_chosen)
 	_fill_items(items)
-	# Everything the page would write, and the tongue it is written in: the same, nothing to redo.
-	var signature: String = "%s|%s" % [TranslationServer.get_locale(), "\n".join(_read_out())]
+	# Everything the page would write, the tongue it is written in and where its steps lead: the
+	# same, nothing to redo (the rows keep the things they were built from).
+	var signature: String = _signed()
 	if signature == _signature:
+		_items = before
 		return
 	_signature = signature
-	if _item(_chosen) == null:
-		_chosen = ""
-		var tracked: StoryQuestDefinition = StoryQuestLog.tracked(state, catalog.story_quests())
-		if tracked != null:
-			_chosen = "quest:%s" % tracked.quest_id
-		if _item(_chosen) == null:
-			_chosen = ""
-			# Else the first thing under way, else the first thing there is.
-			for item: Item in _items:
-				if item.kind != Kind.LOG and (_chosen.is_empty() or not item.over):
-					_chosen = item.key
-					if not item.over:
-						break
+	var now: Item = _item(_chosen)
+	# What was chosen is gone, or was under way and has ended: back to what there is to do.
+	if now == null or (was != null and not was.over and now.over):
+		_chosen = _default_key()
 	_rebuild()
+
+
+## What the page opens on: the quest the HUD follows, else the first thing under way, else the
+## first thing there is ("" with nothing recorded).
+func _default_key() -> String:
+	var tracked: StoryQuestDefinition = StoryQuestLog.tracked(_state, GameContent.catalog().story_quests()) if _state != null else null
+	if tracked != null and _item("quest:%s" % tracked.quest_id) != null:
+		return "quest:%s" % tracked.quest_id
+	var first: String = ""
+	for item: Item in _items:
+		if item.kind == Kind.LOG:
+			continue
+		if not item.over:
+			return item.key
+		if first.is_empty():
+			first = item.key
+	return first
+
+
+func _signed() -> String:
+	var parts: Array[String] = [TranslationServer.get_locale()]
+	parts.append_array(_read_out())
+	for item: Item in _items:
+		if item.kind != Kind.QUEST or item.view.current == null or _state == null:
+			continue
+		var target: StoryQuestDefinition.Target = item.view.current.target_for(_state.marks)
+		if target != null:
+			parts.append("%s>%s/%s/%s" % [item.key, target.map_id, target.zone_id, target.npc_ids])
+	return "\n".join(parts)
 
 
 ## The list, the log's row always its last.
@@ -243,7 +288,7 @@ func play_open() -> void:
 		tween.tween_property(control, "modulate:a", 1.0, 0.12)
 		at += 1
 	if road != null:
-		road.set("struck", 0.0)
+		road.struck = 0.0
 		if _grow != null and _grow.is_valid():
 			_grow.kill()
 		_grow = create_tween()
@@ -423,12 +468,15 @@ func _item(key: String) -> Item:
 	return null
 
 
-func _rebuild() -> void:
+## `show` false: only the index changed (a fold opened or shut), the right side stays as it is.
+func _rebuild(show: bool = true) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var had_focus: bool = focused != null and is_ancestor_of(focused)
 	var fold: String = (focused as FoldRow).key if had_focus and focused is FoldRow else ""
 	_build_index()
-	_show(_item(_chosen))
+	if show:
+		_show(_item(_chosen))
+	_link_right()
 	_chosen_in_sight()
 	if had_focus:
 		var target: Control = _folds[fold] if _folds.has(fold) else focus_target()
@@ -492,9 +540,10 @@ func _build_index() -> void:
 		# TRANSLATORS: the 任务 page's index: the folded row of quests that are over; {count} how many.
 		_fold_row(FOLD_OVER, tr("已结 {count} 卷").format({"count": over.size()}), open, true, func() -> void:
 			_archive_open = not open
+			var before: String = _chosen
 			if open and _in(over, _chosen):
 				_chosen = _first_key()
-			_rebuild())
+			_rebuild(_chosen != before))
 		_archive_open = open
 		if open:
 			for line: String in StoryQuestDefinition.LINES:
@@ -510,9 +559,10 @@ func _build_index() -> void:
 		# TRANSLATORS: the 任务 page's index: the folded row of story chains heard of; {count} how many.
 		_fold_row(FOLD_CHAINS, tr("见闻 {count} 则").format({"count": chains.size()}), open, false, func() -> void:
 			_chains_open = not open
+			var before: String = _chosen
 			if open and _in(chains, _chosen):
 				_chosen = _first_key()
-			_rebuild())
+			_rebuild(_chosen != before))
 		_chains_open = open
 		if open:
 			for item: Item in chains:
@@ -586,8 +636,13 @@ func _focused(key: String) -> void:
 	_choose(key)
 
 
-## Deferred: a click chooses its row in between, and the focus then stays there.
+## Deferred: a click chooses its row in between, and the focus then stays there. A row held
+## down by the mouse keeps the focus too: it is chosen when the button comes up (sending the
+## focus away now would drop the press).
 func _focus_chosen() -> void:
+	var held := get_viewport().gui_get_focus_owner() as IndexRow if is_inside_tree() else null
+	if held != null and not held.button_pressed and held.get_draw_mode() == BaseButton.DRAW_PRESSED:
+		return
 	var row: Control = _rows.get(_chosen)
 	if row != null and row.is_visible_in_tree() and not row.has_focus():
 		row.grab_focus()
@@ -604,6 +659,18 @@ func _choose(key: String) -> void:
 	for other: String in _rows:
 		_rows[other].set_pressed_no_signal(other == key)
 	_show(_item(key))
+	_link_right()
+
+
+## Right from the index goes to the first stop of the chosen thing, in sight or scrolled out of
+## it (the engine's own search passes over what a scroll hides).
+func _link_right() -> void:
+	var first: Control = FocusNav.first_focusable(detail) if _detail_well.visible else null
+	var stops: Array[Button] = []
+	stops.append_array(_rows.values())
+	stops.append_array(_folds.values())
+	for stop: Button in stops:
+		stop.focus_neighbor_right = stop.get_path_to(first) if first != null else NodePath()
 
 
 # --- the chosen thing ---
@@ -614,6 +681,7 @@ func _show(item: Item) -> void:
 		detail.remove_child(child)
 		child.queue_free()
 	road = null
+	_detail_scroll.scroll_vertical = 0
 	var log: bool = item != null and item.kind == Kind.LOG
 	log_well.visible = log
 	_detail_well.visible = not log
@@ -632,51 +700,35 @@ func _show(item: Item) -> void:
 			_checklist(detail, item.view)
 			_road(detail, item)
 		Kind.CHAIN:
-			var scroll := ScrollContainer.new()
-			scroll.name = "ChainScroll"
-			scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-			detail.add_child(scroll)
-			var into := VBoxContainer.new()
-			into.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			into.add_theme_constant_override("separation", 6)
-			scroll.add_child(into)
 			var catalog: ContentCatalog = GameContent.catalog()
 			for entry: JournalEntryDefinition in item.chain.entries:
-				_label(into, "· " + tr(entry.text), Color(0, 0, 0, 0)).name = "Entry"
+				_label(detail, "· " + tr(entry.text), Color(0, 0, 0, 0)).name = "Entry"
 				for quote: String in _quotes(entry, catalog):
-					_label(into, quote, UiPalette.MUTED).name = "Quote"
+					_label(detail, quote, UiPalette.MUTED).name = "Quote"
 		_:
 			for line: String in item.lines:
 				_label(detail, line, Color(0, 0, 0, 0)).name = "Line"
 
 
 func _head(parent: Node, item: Item) -> void:
-	var head := HBoxContainer.new()
+	var head := HeadRow.new()
 	head.name = "Head"
-	head.add_theme_constant_override("separation", 12)
 	parent.add_child(head)
-	var title := Label.new()
-	title.name = "Title"
-	title.text = item.title
-	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	title.theme_type_variation = &"TitleLabel"
-	title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	head.title.text = item.title
 	if item.over:
-		title.add_theme_color_override("font_color", UiPalette.MUTED)
-	head.add_child(title)
+		head.title.add_theme_color_override("font_color", UiPalette.MUTED)
 	if not item.region.is_empty():
 		var where := PlaceTag.new()
 		where.name = "Region"
 		where.words = item.region
 		where.tone = LINE_COLOURS.get(item.line, UiPalette.WARNING)
-		where.size_flags_vertical = Control.SIZE_SHRINK_END
+		head.where = where
 		head.add_child(where)
 	if item.kind == Kind.QUEST and item.over:
 		var seal := EndSeal.new()
 		seal.name = "EndSeal"
 		seal.lapsed = item.lapsed
-		seal.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		head.seal = seal
 		head.add_child(seal)
 
 
@@ -702,7 +754,7 @@ func _next_block(parent: Node, item: Item) -> void:
 	var small := _label(words, tr("下一步"), UiPalette.GOLD)
 	small.name = "NextHeading"
 	_label(words, item.next, UiPalette.LIGHT_TEXT).name = "Objective"
-	if target != null and see_on_map.is_valid():
+	if target != null and see_on_map.is_valid() and GameContent.catalog().pacing().map_page:
 		var button := Button.new()
 		button.name = "SeeOnMap"
 		# TRANSLATORS: the 任务 page: opens the 地图 page on the place the next step leads to.
@@ -715,8 +767,7 @@ func _next_block(parent: Node, item: Item) -> void:
 
 
 ## Whom the step is about (their bust), else the place it leads to as a one-character seal.
-func _face_of(face: Control, target: StoryQuestDefinition.Target, item: Item) -> void:
-	var box := face as FaceBox
+func _face_of(box: FaceBox, target: StoryQuestDefinition.Target, item: Item) -> void:
 	box.tone = LINE_COLOURS.get(item.line, UiPalette.WARNING)
 	box.picture = null
 	box.glyph = _first(item.region)
@@ -771,6 +822,7 @@ func _road(parent: Node, item: Item) -> void:
 	box.name = "Sentence"
 	line.add_child(box)
 	line.box = box
+	box.minimum_size_changed.connect(line.update_minimum_size)
 	box.minimum_size_changed.connect(line.place)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -787,6 +839,7 @@ func _road(parent: Node, item: Item) -> void:
 		line.chosen = at
 		line.queue_redraw()
 		box.visible = true
+		line.update_minimum_size()
 		if at >= item.view.entries.size():
 			sentence.text = ShownText.of(item.next)
 			sentence.add_theme_color_override("font_color", UiPalette.GOLD)
@@ -807,6 +860,7 @@ func _road(parent: Node, item: Item) -> void:
 	if item.view.entries.is_empty():
 		# Nothing walked yet: the road is all ahead (what to do stands above already).
 		box.visible = false
+		line.update_minimum_size()
 	else:
 		# What was recorded last: where the player has got to.
 		show_mark.call(item.view.entries.size() - 1)
@@ -868,7 +922,7 @@ class IndexRow:
 		var title: TextLine = QuestPage._text_line(self, item.title, room)
 		if single():
 			title.draw(get_canvas_item(), Vector2(inset, (size.y - title.get_size().y) * 0.5), name_colour)
-			if item.kind == Kind.QUEST:
+			if item.kind == Kind.QUEST and item.over:
 				DeedTrail.draw_seal(self, "defeat" if item.lapsed else "quest", Vector2(size.x - 18.0, size.y * 0.5), 8.0, 0.9)
 			elif item.kind == Kind.CHAIN:
 				draw_circle(Vector2(size.x - 18.0, size.y * 0.5), 4.0, Color(UiPalette.BONE, 0.6))
@@ -903,21 +957,44 @@ class FoldRow:
 			draw_circle(Vector2(size.x - 18.0, mid), 4.0, Color(UiPalette.BONE, 0.6))
 
 
-## A face (a bust at its own size) or, with none, a one-character seal of the place.
+## A face (a bust at a whole multiple of its own pixels, PersonPortraits.fitted()) or, with
+## none, a one-character seal of the place.
 class FaceBox:
 	extends Control
-	var picture: Texture2D
+	var picture: Texture2D:
+		set(value):
+			picture = value
+			update_minimum_size()
+			queue_redraw()
 	var glyph: String = ""
 	var tone: Color = UiPalette.LACQUER
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(FACE, FACE)
-		set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	func _enter_tree() -> void:
+		# The window's size changes how many canvas units a picture pixel is.
+		if not get_viewport().size_changed.is_connected(update_minimum_size):
+			get_viewport().size_changed.connect(update_minimum_size)
+		update_minimum_size()
+
+	func _exit_tree() -> void:
+		if get_viewport().size_changed.is_connected(update_minimum_size):
+			get_viewport().size_changed.disconnect(update_minimum_size)
+
+	func side() -> float:
+		if picture == null or not is_inside_tree():
+			return FACE
+		var scale_now: float = get_viewport().get_final_transform().get_scale().x
+		# Under one screen pixel a canvas unit nothing is whole: the picture at its own size.
+		return minf(PersonPortraits.fitted(PersonPortraits.BUST_SIZE, Vector2(FACE, FACE) * scale_now, scale_now).x, float(PersonPortraits.BUST_SIZE.x))
+
+	func _get_minimum_size() -> Vector2:
+		return Vector2(side(), side())
+
 	func _draw() -> void:
-		var box := Rect2(Vector2.ZERO, Vector2(FACE, FACE))
+		var box := Rect2(Vector2.ZERO, Vector2(side(), side()))
 		draw_rect(box, UiPalette.INK)
 		if picture != null:
 			draw_texture_rect(picture, box, false)
@@ -930,6 +1007,61 @@ class FaceBox:
 			var wide: float = font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 			draw_string(font, Vector2((FACE - wide) * 0.5, FACE * 0.5 + float(px) * 0.36), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.BONE)
 		draw_rect(box, Color(UiPalette.BONE, 0.28), false, 1.0)
+
+
+## The chosen thing's head: its name, where it happens right after it, how it ended at the far
+## end. A name too long for the line wraps inside the width there is (a translated one can be
+## twice that) and the place goes under it: the head never asks for more width than LEAST.
+class HeadRow:
+	extends Container
+	const GAP: float = 12.0
+	const LEAST: float = 160.0
+	var title: Label
+	var where: Control
+	var seal: Control
+
+	func _init() -> void:
+		title = Label.new()
+		title.name = "Title"
+		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		title.theme_type_variation = &"TitleLabel"
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(title)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED:
+			update_minimum_size()
+		elif what == NOTIFICATION_SORT_CHILDREN:
+			_arrange(true)
+
+	func _get_minimum_size() -> Vector2:
+		return Vector2(LEAST, _arrange(false))
+
+	## How tall the head stands in the width it has; `place` puts its parts there.
+	func _arrange(place: bool) -> float:
+		var font: Font = title.get_theme_font(&"font")
+		var px: int = title.get_theme_font_size(&"font_size")
+		var seal_size: Vector2 = Vector2.ZERO if seal == null else seal.get_combined_minimum_size()
+		var tag_size: Vector2 = Vector2.ZERO if where == null else where.get_combined_minimum_size()
+		var room: float = maxf(LEAST, size.x) - (0.0 if seal == null else seal_size.x + GAP)
+		var text := TextParagraph.new()
+		text.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		text.add_string(title.text, font, px)
+		var wide: float = ceilf(text.get_non_wrapped_size().x) + 2.0
+		var beside: bool = wide + (0.0 if where == null else GAP + tag_size.x) <= room
+		text.width = room
+		var lines: int = 1 if wide <= room else maxi(1, text.get_line_count())
+		var title_size := Vector2(minf(wide, room), maxf(font.get_height(px), text.get_size().y if lines > 1 else 0.0) + float(maxi(0, lines - 1) * title.get_theme_constant(&"line_spacing")))
+		var tall: float = title_size.y if beside or where == null else title_size.y + 2.0 + tag_size.y
+		tall = maxf(tall, seal_size.y)
+		if place:
+			fit_child_in_rect(title, Rect2(Vector2.ZERO, title_size))
+			if where != null:
+				var at := Vector2(title_size.x + GAP, title_size.y - tag_size.y - 4.0) if beside else Vector2(0.0, title_size.y + 2.0)
+				fit_child_in_rect(where, Rect2(at, tag_size))
+			if seal != null:
+				fit_child_in_rect(seal, Rect2(Vector2(size.x - seal_size.x, 0.0), seal_size))
+		return tall
 
 
 ## What to do now: a gold bar down its left, a warm wash behind.
@@ -1008,7 +1140,6 @@ class RoadMark:
 	func _init() -> void:
 		focus_mode = Control.FOCUS_ALL
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		size = Vector2(30, 40)
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_FOCUS_ENTER or what == NOTIFICATION_FOCUS_EXIT:
@@ -1027,8 +1158,10 @@ class RoadLine:
 	const LEAD: float = 64.0
 	const STEP_MOST: float = 92.0
 	const FOOT: float = 46.0
-	## The least the picture stands in: the sentence's box and the road under it.
+	## The least the picture stands in.
 	const LEAST: float = 150.0
+	## Under the sentence's box: its margin, the marks and the ground.
+	const UNDER_BOX: float = 92.0
 	var glyph: String = ""
 	var tone: Color = UiPalette.LACQUER
 	var seed_text: String = ""
@@ -1043,8 +1176,12 @@ class RoadLine:
 			queue_redraw()
 
 	func _init() -> void:
-		custom_minimum_size.y = LEAST
 		clip_contents = true
+
+	## The sentence's box whole, and the road clear under it.
+	func _get_minimum_size() -> Vector2:
+		var boxed: float = 0.0 if box == null or not box.visible else box.get_combined_minimum_size().y + UNDER_BOX
+		return Vector2(0.0, maxf(LEAST, boxed))
 
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_RESIZED:
@@ -1054,7 +1191,12 @@ class RoadLine:
 		return entries + (1 if current else 0)
 
 	func step() -> float:
-		return clampf((size.x - LEAD - (150.0 if ended == 0 else 40.0)) / float(maxi(marks(), 1)), 30.0, STEP_MOST)
+		var count: float = float(maxi(marks(), 1))
+		var room: float = size.x - LEAD - (150.0 if ended == 0 else 40.0)
+		if room / count < 30.0:
+			# A long road on a narrow page: the open road ahead gives its room to the marks.
+			room = size.x - LEAD - 40.0
+		return clampf(room / count, 12.0, STEP_MOST)
 
 	func mark_x(at: int) -> float:
 		return LEAD + step() * (float(at) + 0.5)

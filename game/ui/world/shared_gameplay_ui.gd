@@ -915,7 +915,8 @@ func _build_menu() -> void:
 	quest_page = QuestPage.new()
 	quest_page.see_on_map = func(target: StoryQuestDefinition.Target) -> void:
 		menu.show_tab(GameMenu.Tab.MAP)
-		map_page.show_place(target.map_id)
+		if menu.current_tab() == GameMenu.Tab.MAP:
+			map_page.show_place(target.map_id)
 	# The log stands in the page's own recess, shown by its row (消息记录).
 	_presentation_layout.messages.reparent(quest_page.log_well, false)
 	_presentation_layout.messages.show()
@@ -926,15 +927,6 @@ func _build_menu() -> void:
 	map_page.rows_changed = func() -> void: menu.refresh_rows()
 	standing_page = StandingPage.new()
 	menu.build(self, character_sheet, arts_page, inventory_page, quest_page, map_page, standing_page, codex_page)
-
-
-func _heading(parent: Node, text: String) -> Label:
-	var label := Label.new()
-	label.name = "Heading"
-	label.text = text
-	label.theme_type_variation = &"HeadingLabel"
-	parent.add_child(label)
-	return label
 
 
 ## The 菜单 button: the menu on its last tab.
@@ -1060,7 +1052,7 @@ func _refresh_menu_page() -> void:
 			panels.refresh_character()
 		GameMenu.Tab.JOURNAL:
 			# quest.c's time left changes; the rest only when something new was recorded (or
-			# the task came or went: its card shows or goes).
+			# the task came or went: its row shows or goes).
 			var task: String = _task_lines()
 			if task.is_empty() != quest_page.task_lines().is_empty() or (_player != null and _records_shown() != _journal_shown):
 				# The page is open already: its rows change where they stand, nothing plays again.
@@ -1091,8 +1083,8 @@ func journal_quest_text() -> String:
 	return quest_page.task_lines()
 
 
-## quest.c's lines for 朱鸿雪's task while one is set ("" without one: the 差事 column shows
-## the task only when 朱鸿雪 gave one).
+## quest.c's lines for 朱鸿雪's task while one is set ("" without one: the 任务 page has
+## the task's row only when 朱鸿雪 gave one).
 func _task_lines() -> String:
 	if _player == null or not _player.state.quest.has_task():
 		return ""

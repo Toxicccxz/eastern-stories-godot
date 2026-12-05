@@ -707,11 +707,13 @@ func _middle(map_id: StringName) -> Vector2:
 	return _pictures.to_stage(_cell(map_id).at)
 
 
-## The page on the place `map_id` belongs to (the 任务 page's 在地图上看).
+## The page on the place `map_id` belongs to (the 任务 page's 在地图上看); a place the 沙盘 does
+## not show yet, on the last place known on the way there (where a goal's arrow would stand).
 func show_place(map_id: StringName) -> void:
-	var catalog: ContentCatalog = GameContent.catalog()
-	var home: StringName = catalog.atlas().home_of(catalog, map_id)
-	if not home.is_empty() and _cell(home) != null:
+	if _state == null:
+		return
+	var home: StringName = MapAtlas.arrow_cell(GameContent.catalog(), _state, _here_map, map_id)
+	if cell_buttons.has(home):
 		_select(home)
 
 
