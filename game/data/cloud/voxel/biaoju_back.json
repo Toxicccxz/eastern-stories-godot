@@ -16,7 +16,7 @@
   "flora": {
     "grass_density": 0.04,
     "density": {"floor_yard": 0.02, "floor_wood": 0.0},
-    "grass_colors": ["7c8c4c", "8c9c56", "6e7e42"],
+    "grass_colors": ["7c8c4c", "8c9c56", "6e7e42", "96a25c"],
     "flower_threshold": 1.0,
     "tree_kinds": [],
     "wind": 0.3,
