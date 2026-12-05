@@ -43610,8 +43610,8 @@ msgstr "Go Back"
 msgid "回来了。账还没算完。"
 msgstr "I'm back. The accounts aren't done yet."
 
-msgid "也好，你先去办你的事。我在这儿等着——要走了，再问我「温家坟」。"
-msgstr "All right—see to your own business first. I'll wait here. When you're ready to go, ask me about \"The Wen Family Grave\" again."
+msgid "也好，你先去办你的事。我回账房等着——要走了，再来账房问我「温家坟」。"
+msgstr "All right—see to your own business first. I'll go back to the counting room and wait. When you're ready to go, come ask me about \"The Wen Family Grave\" there."
 
 msgid "烧了。现在只有你记得。"
 msgstr "Burned. Now only you remember it."

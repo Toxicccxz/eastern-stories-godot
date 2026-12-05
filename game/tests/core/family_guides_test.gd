@@ -66,7 +66,7 @@ func _test_zhenyuan() -> void:
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("春风快意刀"), "%s can be asked 春风快意刀" % line.npc_id)
 	_check(npcs == ([&"cloud.npc.tea_waiter", &"cloud.npc.room_gua", &"cloud.npc.weaponor", &"cloud.npc.butcher"] as Array[StringName]), "绮云镇's 茶博士, 保镖, 兵器贩子, 郑屠夫: %s" % [npcs])
 	var after: Array = family.hearsay.slice(4).map(func(line: FamilyDefinition.Hearsay) -> Array: return [line.npc_id, line.topic, line.asker_marks])
-	_check(after == [[&"cloud.npc.tea_waiter", "温芦雪", ["温家坟去过了"]], [&"cloud.npc.bfighter", "师娘", ["客栈告辞了"]], [&"cloud.npc.bfighter", "师娘", ["客栈留下了"]]], "Z3: the 茶博士 on 温芦雪, the 趟子手 on 师娘 (each night), only after the grave: %s" % [after])
+	_check(after == [[&"cloud.npc.tea_waiter", "温芦雪", ["温家坟去过了"]], [&"cloud.npc.bfighter", "师娘", ["温家坟去过了", "客栈告辞了"]], [&"cloud.npc.bfighter", "师娘", ["温家坟去过了", "客栈留下了"]]], "Z3: the 茶博士 on 温芦雪, the 趟子手 on 师娘 (each night), only after the grave: %s" % [after])
 	for said: String in guide.teach + guide.rounds + [guide.earned, guide.not_earned, guide.player_earned]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍"), "no system word in the guide's lines: " + said)
 	var skill: SkillDefinition = catalog.skill(&"spring-blade")

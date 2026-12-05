@@ -76,6 +76,8 @@ func _test_data() -> void:
 	_check(_says(catalog.npc(JIANQIU), "多亏你"), "陈剑秋's thanks, in his calls")
 	var blade: SkillDefinition = catalog.skill(SPRING)
 	_check(blade.perform_functions.has(&"lonelylamp") and blade.perform_when.get(&"lonelylamp").key == LAMP, "「孤灯照人眠」: its mark its condition")
+	var lamp := LonelylampPerform.new()
+	_check(lamp.on_earned_hand and lamp.counters_target and lamp.number_keys.is_empty(), "「孤灯照人眠」 is 「长亭送人远」: only the hand 连 wins, striking with the counter, its numbers")
 	var told_left: String = _told(catalog.epilogue(&"ending"), [LEFT])
 	var told_stayed: String = _told(catalog.epilogue(&"ending"), [STAYED])
 	_check(told_left.contains("红穗子") and told_left.contains("一个人去") and not told_left.contains("晚一天"), "the 绮云 card, 告辞: the tassel on the blade")

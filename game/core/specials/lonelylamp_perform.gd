@@ -11,6 +11,8 @@ extends LongpavilionPerform
 
 
 func _init() -> void:
+	# 「长亭送人远」's rules (only the hand 连 wins, striking with the counter) first.
+	super()
 	id = &"lonelylamp"
 	label = "「孤灯照人眠」"
 	# Its number is 「长亭送人远」's (NUMBERS), not one of its own.

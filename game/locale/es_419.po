@@ -43451,8 +43451,8 @@ msgstr "Volver"
 msgid "回来了。账还没算完。"
 msgstr "Volví. Las cuentas todavía no están hechas."
 
-msgid "也好，你先去办你的事。我在这儿等着——要走了，再问我「温家坟」。"
-msgstr "Está bien, ocúpate primero de lo tuyo. Yo espero aquí; cuando quieras salir, pregúntame otra vez por \"La tumba de los Wen\"."
+msgid "也好，你先去办你的事。我回账房等着——要走了，再来账房问我「温家坟」。"
+msgstr "Está bien, ocúpate primero de lo tuyo. Vuelvo a la oficina a esperar; cuando quieras salir, ven y pregúntame otra vez por \"La tumba de los Wen\"."
 
 msgid "烧了。现在只有你记得。"
 msgstr "La quemé. Ahora solo tú lo recuerdas."

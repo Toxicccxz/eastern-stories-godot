@@ -78339,7 +78339,7 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.回去.rules.say
 #: data/native/npcs.json
-msgid "也好，你先去办你的事。我在这儿等着——要走了，再问我「温家坟」。"
+msgid "也好，你先去办你的事。我回账房等着——要走了，再来账房问我「温家坟」。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.刀谱.rules.say
