@@ -32,7 +32,7 @@
   },
   "light": {
     "areas": [
-      {"rect": [-1504, -304, 128, 304], "sky": ["c4ccd4", "0c1220"], "ambient": ["e0d6bc", "5a6a94"], "ambient_energy": [0.48, 0.3], "sun": ["fff2c8", "a8bce8"], "sun_energy": [0.95, 0.3], "note": "the yards lie open to the sky"}
+      {"rect": [-1504, -304, 128, 304], "sky": ["c4ccd4", "161d39"], "ambient": ["e0d6bc", "7280dc"], "ambient_energy": [0.48, 0.3], "sun": ["fff2c8", "cbc4b6"], "sun_energy": [0.95, 0.3], "note": "the yards lie open to the sky"}
     ]
   },
   "props": [
