@@ -34,6 +34,11 @@ static func stat_hint(stat_id: StringName) -> String:
 	return "" if stat == null else TranslationServer.translate(stat.hint)
 
 
+## How wide `label`'s words are on one line.
+static func text_width(label: Label) -> float:
+	return label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_FOCUS_ENTER or what == NOTIFICATION_FOCUS_EXIT:
 		queue_redraw()
