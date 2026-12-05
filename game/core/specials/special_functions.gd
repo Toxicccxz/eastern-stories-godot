@@ -4,7 +4,7 @@ extends RefCounted
 ## The perform and spell files the game has, by name. A martial skill's
 ## perform_action_file() and a spells skill's cast_spell_file() reach those
 ## skills.json lists under `perform` and `cast`; exert files are ExertFunctions.
-const PERFORMS: Array[StringName] = [&"counterattack", &"swordjab", &"fakefault", &"powerfocus", &"rainpress", &"nightrain", &"hasten", &"longpavilion", &"backstroke", &"hiddenstroke"]
+const PERFORMS: Array[StringName] = [&"counterattack", &"swordjab", &"fakefault", &"powerfocus", &"rainpress", &"nightrain", &"hasten", &"longpavilion", &"backstroke", &"hiddenstroke", &"lonelylamp"]
 const CASTS: Array[StringName] = [&"drainerbolt", &"feeblebolt", &"netherbolt", &"invocation", &"dun", &"saveme", &"animate", &"astral_vision"]
 ## The 符 a spells skill's scribe_spell_file() reaches (scribe.c): HauntScribe.
 const SCRIBES: Array[StringName] = [&"haunt"]
@@ -19,7 +19,7 @@ static var _conjures: Dictionary[StringName, ConjureFunction] = {}
 
 static func perform(function_id: StringName) -> PerformFunction:
 	if _performs.is_empty():
-		for function: PerformFunction in [CounterattackPerform.new(), SwordjabPerform.new(), FakefaultPerform.new(), PowerfocusPerform.new(), RainpressPerform.new(), NightrainPerform.new(), HastenPerform.new(), LongpavilionPerform.new(), BackstrokePerform.new(), HiddenstrokePerform.new()]:
+		for function: PerformFunction in [CounterattackPerform.new(), SwordjabPerform.new(), FakefaultPerform.new(), PowerfocusPerform.new(), RainpressPerform.new(), NightrainPerform.new(), HastenPerform.new(), LongpavilionPerform.new(), BackstrokePerform.new(), HiddenstrokePerform.new(), LonelylampPerform.new()]:
 			_performs[function.id] = function
 	return _performs.get(function_id)
 
