@@ -24,7 +24,7 @@
     "butterflies": 0
   },
   "light": {
-    "ambient": ["b8c0b0", "5a6a84"],
+    "ambient": ["b8c0b0", "717fda"],
     "ambient_energy": [0.46, 0.36],
     "sun_energy": [0.35, 0.12]
   },
