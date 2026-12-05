@@ -19,7 +19,7 @@
   "flora": {"grass_density": 0.0, "density": {"town_ground": 0.0, "floor_shop": 0.0, "boundary": 0.2}, "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.3, "butterflies": 0},
   "light": {
     "areas": [
-      {"rect": [-480, -144, 480, 544], "sky": ["bcd4e4", "081628"], "ambient": ["e0e8ec", "4a6488"], "ambient_energy": [0.52, 0.3], "sun": ["fff6e4", "a4c0ee"], "sun_energy": [1.0, 0.34], "note": "the yard lies open to the sea sky (light.json)"}
+      {"rect": [-480, -144, 480, 544], "sky": ["bcd4e4", "0e2a34"], "ambient": ["e0e8ec", "4d71a0"], "ambient_energy": [0.52, 0.3], "sun": ["fff6e4", "a4c3d2"], "sun_energy": [1.0, 0.34], "note": "the yard lies open to the sea sky (light.json)"}
     ]
   },
   "life": {
