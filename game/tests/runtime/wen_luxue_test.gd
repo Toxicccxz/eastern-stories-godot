@@ -53,7 +53,7 @@ func _test_data() -> void:
 	# Her, and where she sits.
 	var wen: NpcDefinition = catalog.npc(WEN)
 	_check(wen != null and wen.display_name == "温芦雪" and wen.hooks().always_kept, "温芦雪, kept")
-	_check(wen.talk().inquiry_rules("春风拂人醉").size() == 4 and wen.talk().inquiry_rules("第八招").size() == 4, "「春风拂人醉」 and 「第八招」: four answers each")
+	_check(wen.talk().inquiry_rules("春风拂人醉").size() == 4 and wen.talk().inquiry_rules("第八招").size() == 5, "「春风拂人醉」: four answers; 「第八招」: five (Z3's 孤灯照人眠 first)")
 	var spawn: NpcSpawnDefinition = catalog.spawn(&"native.biaoju_account.wen_luxue")
 	_check(spawn != null and spawn.map_id == &"cloud.biaoju_back" and spawn.zone_id == &"cloud.biaoju_account", "she sits in the 账房 behind the yard")
 	# Her style: feints only.
