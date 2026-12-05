@@ -49,7 +49,7 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var blade: SkillDefinition = catalog.skill(SPRING)
 	var perform: PerformFunction = SpecialFunctions.perform(PERFORM)
-	_check(blade.perform_functions.has(PERFORM) and blade.perform_when.get(PERFORM).key == MARK and blade.perform_number(PERFORM, "force") == 15, "春风快意刀 lists 「长亭送人远」, her mark its condition, 15 force")
+	_check(blade.perform_functions.has(PERFORM) and blade.perform_when.get(PERFORM).when == JournalEntryDefinition.When.ALL and blade.perform_when.get(PERFORM).parts[0].key == MARK and blade.perform_number(PERFORM, "force") == 15, "春风快意刀 lists 「长亭送人远」, her mark its condition (unless the night gave 「孤灯照人眠」, Z3), 15 force")
 	_check(perform.label == "「长亭送人远」" and perform.on_earned_hand and perform.counters_target and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "one hand, only the one 连 won, striking with the counter")
 	var actions: Array[StringName] = []
 	for action: CombatActionDefinition in blade.action_set().actions():

@@ -1880,11 +1880,12 @@ msgstr ""
 #. zhenyuan place
 #. dongfang place
 #. region.biaoju_yard region
+#. region.biaoju_escort region
 #. faction.dongfang region
 #. faction.zhenyuan region
 #. es2:u/cloud/entrance short
 #. cloud name
-#: scenes/world/cloud/cloud_outdoor.tscn data/common/atlas.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/region_biaoju_yard.json data/story/faction_dongfang.json data/story/faction_zhenyuan.json data/cloud/rooms.json data/cloud/world.json data/cloud/voxel/outdoor.json data/latemoon/voxel/manor.json
+#: scenes/world/cloud/cloud_outdoor.tscn data/common/atlas.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/region_biaoju_yard.json data/story/region_biaoju_escort.json data/story/faction_dongfang.json data/story/faction_zhenyuan.json data/cloud/rooms.json data/cloud/world.json data/cloud/voxel/outdoor.json data/latemoon/voxel/manor.json
 msgid "绮云镇"
 msgstr ""
 
@@ -3643,6 +3644,10 @@ msgstr ""
 msgid "老松寨秘密入口"
 msgstr ""
 
+#: scenes/world/oldpine/oldpine_outdoor.tscn
+msgid "坟 · 祭扫"
+msgstr ""
+
 #. oldpine.outdoor.landmark.ancient_pine name
 #: scenes/world/oldpine/oldpine_outdoor.tscn data/oldpine/world.json
 msgid "大松树"
@@ -3660,6 +3665,10 @@ msgstr ""
 
 #: scenes/world/oldpine/oldpine_outdoor.tscn
 msgid "官府告示：此处常有歹人出没。"
+msgstr ""
+
+#: scenes/world/oldpine/oldpine_outdoor.tscn
+msgid "温氏之墓"
 msgstr ""
 
 #: scenes/world/oldpine/oldpine_outdoor.tscn
@@ -3888,8 +3897,13 @@ msgstr ""
 msgid "招牌"
 msgstr ""
 
-#: scenes/world/snow/snow_inn.tscn
+#. snow.inn.counter name
+#: scenes/world/snow/snow_inn.tscn data/snow/world.json
 msgid "柜台"
+msgstr ""
+
+#: scenes/world/snow/snow_inn.tscn
+msgid "柜台 · 投宿"
 msgstr ""
 
 #: scenes/world/snow/snow_inn_upstairs.tscn
@@ -7177,6 +7191,22 @@ msgstr ""
 
 #: core/specials/invocation_spell.gd core/specials/saveme_spell.gd
 msgid "但是什麽也没有发生。"
+msgstr ""
+
+#: core/specials/lonelylamp_perform.gd
+msgid "「孤灯照人眠」"
+msgstr ""
+
+#: core/specials/lonelylamp_perform.gd
+msgid "「孤灯照人眠」只能对战斗中的对手使用。"
+msgstr ""
+
+#: core/specials/lonelylamp_perform.gd
+msgid "你的内力不够，使不出「孤灯照人眠」。"
+msgstr ""
+
+#: core/specials/lonelylamp_perform.gd
+msgid "$N刀势一敛，使出「孤灯照人眠」，这一刀像夜里的一盏灯，不声不响，正照在$n露着的那一处！"
 msgstr ""
 
 #: core/specials/longpavilion_perform.gd
@@ -13834,7 +13864,8 @@ msgstr ""
 #. es2:u/cloud/obj/meat/tail unit
 #. es2:u/cloud/obj/meat/dog_m food.leaves.unit
 #. native:guanbei/mutton food.leaves.unit
-#: data/common/items.json data/oldpine/items.json data/latemoon/items.json data/chuenyu/items.json data/cloud/items.json data/guanbei/items.json
+#. native:cloud/red_tassel unit
+#: data/common/items.json data/oldpine/items.json data/latemoon/items.json data/chuenyu/items.json data/cloud/items.json data/guanbei/items.json data/native/items.json
 msgid "根"
 msgstr ""
 
@@ -17517,6 +17548,32 @@ msgstr ""
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr ""
 
+#. family.zhenyuan hearsay cloud.npc.tea_waiter topic
+#. native.npc.wen_luxue name
+#: data/common/families.json data/native/npcs.json
+msgid "温芦雪"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.tea_waiter say
+#: data/common/families.json
+msgid "振远的师娘？前些日子去雪亭镇的土地庙进香，回来那天在我这儿歇了歇脚。一壶茶从晌午坐到天黑，一句话也没说。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.bfighter topic
+#: data/common/families.json
+msgid "师娘"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.bfighter say
+#: data/common/families.json
+msgid "师娘那一趟进香，是你跟着去的？刀柄上那根红穗子还在。镖头说多亏你——咱们走镖的，跟人出门，就得把人好好地带回来。"
+msgstr ""
+
+#. family.zhenyuan hearsay cloud.npc.bfighter say
+#: data/common/families.json
+msgid "师娘刀柄上那根红穗子不见了。问她，她说路上丢了。……咱们走镖的，不该看的不看，不该问的不问。"
+msgstr ""
+
 #. family.dongfang name
 #. dongfang name
 #. faction.dongfang title
@@ -20731,9 +20788,10 @@ msgid "名单抄到了？给我。"
 msgstr ""
 
 #. common.npc.taoist.taolord inquiry.逆灵宫.rules.lines.emote
+#. snow.inn.counter act.acts.steps.emote
 #. waterfog.npc.elder5 greeting.rules.steps.emote
 #. native.npc.annie_yard calls.steps.emote
-#: data/common/npcs.json data/waterfog/npcs.json data/native/npcs.json
+#: data/common/npcs.json data/snow/world.json data/waterfog/npcs.json data/native/npcs.json
 msgid "看了你一眼，没有说话。"
 msgstr ""
 
@@ -27285,6 +27343,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "振远账房的墙上挂着一把刀，刀柄上空着。每年清明，师娘都说去雪亭镇的土地庙进香，回来总比说好的晚一天。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "振远账房的墙上挂着一把刀，刀柄上缠着一根旧红穗子。每年清明，师娘都说去雪亭镇的土地庙进香，一个人去，一个人回来。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "瀑布后的山洞里，那座无名的坟前多了一块碑，碑上没有字。"
 msgstr ""
 
@@ -29266,6 +29334,57 @@ msgstr ""
 #. region.taolin_ink/answer/leave reward.deed
 #: data/story/region_taolin_ink.json
 msgid "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
+msgstr ""
+
+#. region.biaoju_escort title
+#. native.npc.wen_luxue inquiry topic
+#: data/story/region_biaoju_escort.json data/native/npcs.json
+msgid "温家坟"
+msgstr ""
+
+#. region.biaoju_escort summary
+#: data/story/region_biaoju_escort.json
+msgid "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。"
+msgstr ""
+
+#. region.biaoju_escort/inn objective
+#: data/story/region_biaoju_escort.json
+msgid "陪温芦雪到雪亭镇的饮风客栈，天黑以后在柜台投宿。"
+msgstr ""
+
+#. region.biaoju_escort/inn text
+#: data/story/region_biaoju_escort.json
+msgid "她跟陈剑秋说去土地庙进香。温家上坟赶的是清早，路上先在雪亭镇住一宿。"
+msgstr ""
+
+#. region.biaoju_escort/inn/stay text
+#: data/story/region_biaoju_escort.json
+msgid "楼上只剩一间房，你们住了一间。天快亮的时候，她拿一双筷子把第八招又比了一遍，叫它「孤灯照人眠」，把刀柄上的旧红穗子给了你。"
+msgstr ""
+
+#. region.biaoju_escort/inn/stay reward.deed
+#: data/story/region_biaoju_escort.json
+msgid "陪温芦雪在饮风客栈住了一夜，学到了「孤灯照人眠」"
+msgstr ""
+
+#. region.biaoju_escort/inn/leave text
+#: data/story/region_biaoju_escort.json
+msgid "楼上只剩一间房。你在她门外的走廊上守了一夜，刀横在膝上。"
+msgstr ""
+
+#. region.biaoju_escort/inn/leave reward.deed
+#: data/story/region_biaoju_escort.json
+msgid "在饮风客栈替温芦雪守了一夜的门"
+msgstr ""
+
+#. region.biaoju_escort/grave objective
+#: data/story/region_biaoju_escort.json
+msgid "天亮了。陪温芦雪去老松岭边上的温家坟，就在出了雪亭镇往南那条林中小路的东边。"
+msgstr ""
+
+#. region.biaoju_escort/grave text
+#: data/story/region_biaoju_escort.json
+msgid "那一页刀谱温家传了五代，只传女儿。她要把它烧在坟前。"
 msgstr ""
 
 #. faction.celestial summary
@@ -34004,6 +34123,7 @@ msgid "要在屋里等到天黑吗？（世界的时间会过去，别的地方�
 msgstr ""
 
 #. snow.rain_house.desk act.acts.choice
+#. snow.inn.counter act.acts.choice
 #. choyin.cottage_room.desk act.acts.choice
 #. village.lakeside.wait act.verb
 #. village.lakeside.wait act.acts.choice
@@ -34029,6 +34149,157 @@ msgstr ""
 #: data/snow/world.json
 msgid ""
 "书案上的灯没点。\n"
+msgstr ""
+
+#. snow.inn.counter act.verb
+#: data/snow/world.json
+msgid "投宿"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.say
+#: data/snow/world.json
+msgid "两位客官，对不住——楼上只剩北边一间房了。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "温芦雪在等你开口："
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "一间就一间"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.confirm
+#: data/snow/world.json
+msgid ""
+"两个人住一间。\n"
+"这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n"
+"第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n"
+"要住一间吗？"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.choice
+#: data/snow/world.json
+msgid "住一间"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"店小二领你们上了楼，推开北边那间客房的门。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "解下腰间的刀，靠在墙边。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"她吹熄了灯。窗外廊下挂着一盏灯笼，一夜没有灭。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"天快亮的时候，她坐在桌边，拿起桌上的一双筷子。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "用筷子比给你看：你出一手，她不抢，顺着你的去势轻轻一送。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "连来的那一手，夜里也是一样——他出什么，你就送他什么。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "这一招，夜里就叫它「孤灯照人眠」吧。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "把刀柄上那根旧红穗子解下来，放在你手里。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "跟了我二十年。收着。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"天亮了。你们下了楼，她走在前头。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "我在门外守着"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.confirm
+#: data/snow/world.json
+msgid ""
+"她住楼上那一间，你在门外的走廊上替她守一夜。\n"
+"第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n"
+"要在门外守夜吗？"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.choice
+#: data/snow/world.json
+msgid "守夜"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "也好。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"你在她门外的走廊上靠墙坐下，刀横在膝上。楼下的人声一点一点散了，门缝里的灯亮到很晚，后来也灭了。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"天亮了。她开门出来，刀挂在腰间，红穗子还在。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "守了一夜？走吧。"
+msgstr ""
+
+#. snow.inn.counter act.acts.ask
+#: data/snow/world.json
+msgid "要在客栈里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你们在楼下拣了张靠窗的桌子坐下，要了一壶茶。窗外的天色一点一点暗了下来。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"天黑了。店小二挨桌点上了灯。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"温芦雪没跟在你身边。要投宿，先去把她接来。\n"
 msgstr ""
 
 #. snow.eroad2.rain_gate.shut lines
@@ -34352,6 +34623,84 @@ msgstr ""
 #. oldpine.gorge.river.water name
 #: data/oldpine/world.json
 msgid "泉水"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave name
+#: data/oldpine/world.json
+msgid "坟"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.verb
+#: data/oldpine/world.json
+msgid "祭扫"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.line
+#: data/oldpine/world.json
+msgid ""
+"温家的坟。碑前那一小撮纸灰，早被雨水冲没了。\n"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.line
+#: data/oldpine/world.json
+msgid ""
+"温家的坟。坟头的草拔得干干净净。\n"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.emote
+#: data/oldpine/world.json
+msgid "在碑前跪下，拔了坟头几棵草，从怀里取出一页发黄的刀谱。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "这一页，温家传了五代，只传女儿。温家没有女儿了。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.emote
+#: data/oldpine/world.json
+msgid "把那一页凑到火折子上。纸边卷起来，一会儿就烧完了。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "现在只有你记得。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "我自己回去。你晚些再进镖局的门。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.emote
+#: data/oldpine/world.json
+msgid "把那一页凑到火折子上，火苗舔到纸边，她又把它拿开了。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "……留着吧。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.emote
+#: data/oldpine/world.json
+msgid "把那一页叠好，放在你手里。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "这一招你已经会了。这一页，你替温家收着——它还叫「长亭送人远」。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.say
+#: data/oldpine/world.json
+msgid "温家上坟，赶的是清早。先回镇上，在饮风客栈住一宿，明早再来。"
+msgstr ""
+
+#. oldpine.outdoor.wen_grave act.acts.steps.line
+#: data/oldpine/world.json
+msgid ""
+"路边一座小坟，碑上刻着「温氏」两个字，字被雨水冲得发白。坟头的草有人来拔过。\n"
 msgstr ""
 
 #. oldpine.keep.gate name
@@ -38616,6 +38965,16 @@ msgstr ""
 #. cloud.npc.b_header calls.steps.say
 #: data/cloud/npcs.json
 msgid "分局不接镖了。我在这儿坐着——振远的事，总得有个人在。"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.emote
+#: data/cloud/npcs.json
+msgid "从柜台后面站起来，抱了抱拳。"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.say
+#: data/cloud/npcs.json
+msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
 msgstr ""
 
 #. cloud.npc.b_header apprentice.refuse_say
@@ -63234,6 +63593,7 @@ msgstr ""
 
 #. native.npc.guo_cheng inquiry topic
 #. native.npc.feng_ce inquiry topic
+#. native.npc.wen_luxue inquiry topic
 #: data/guanbei/npcs.json data/native/npcs.json
 msgid "刀谱"
 msgstr ""
@@ -67219,7 +67579,8 @@ msgid ""
 msgstr ""
 
 #. native:imperial/woodcutter_record unit
-#: data/imperial/items.json
+#. native:cloud/blade_page unit
+#: data/imperial/items.json data/native/items.json
 msgid "页"
 msgstr ""
 
@@ -77665,6 +78026,7 @@ msgid "正在檐下晾衣裳，看见你，手停了一下。"
 msgstr ""
 
 #. native.npc.shen_shuyu calls.steps.say
+#. native.npc.wen_luxue calls.steps.say
 #. native.npc.gu_tingyun calls.steps.say
 #: data/native/npcs.json
 msgid "你来了。"
@@ -77732,11 +78094,6 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "何守拙拿起靠在墙边的旧剑看了看刃口，又放了回去。\n"
-msgstr ""
-
-#. native.npc.wen_luxue name
-#: data/native/npcs.json
-msgid "温芦雪"
 msgstr ""
 
 #. native.npc.wen_luxue title
@@ -77817,6 +78174,11 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.say
 #: data/native/npcs.json
+msgid "那一招，夜里叫它「孤灯照人眠」。白天，它还是第八招。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.第八招.rules.say
+#: data/native/npcs.json
 msgid "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
 msgstr ""
 
@@ -77880,7 +78242,17 @@ msgstr ""
 msgid "我娘家姓温。别的没什么好说的。"
 msgstr ""
 
-#. native.npc.wen_luxue inquiry.陈剑秋
+#. native.npc.wen_luxue inquiry.陈剑秋.rules.say
+#: data/native/npcs.json
+msgid "……他什么也不知道。这样就好。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.陈剑秋.rules.say
+#: data/native/npcs.json
+msgid "他问起来，就说我在土地庙多跪了一会儿。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.陈剑秋.rules.say
 #: data/native/npcs.json
 msgid "剑秋的刀快，人也直。镖局的事他管，账我管。"
 msgstr ""
@@ -77900,6 +78272,111 @@ msgstr ""
 msgid "那是我的名字。"
 msgstr ""
 
+#. native.npc.wen_luxue inquiry.温家坟.confirm
+#: data/native/npcs.json
+msgid ""
+"陪温芦雪去一趟老松岭边上的温家坟：她要把第八招的那一页刀谱烧在坟前。\n"
+"别告诉陈剑秋她去了哪儿——他以为她去雪亭镇的土地庙进香。答应了，就是替她瞒了陈剑秋一回。\n"
+"她跟着你走，车马行她不坐。路上在雪亭镇住一宿，第二天一早上坟。\n"
+"要答应她吗？"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.say
+#: data/native/npcs.json
+msgid "去过了。坟上的草，明年再去拔。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.say
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
+#: data/native/npcs.json
+msgid "走吧。先到雪亭镇住一宿，明早上坟。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.emote
+#: data/native/npcs.json
+msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
+#: data/native/npcs.json
+msgid "我跟剑秋说，去雪亭镇的土地庙进香。他不会多问。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
+#: data/native/npcs.json
+msgid "温家的坟在老松岭边上，出了雪亭镇往南，林子里那条小路旁边。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
+#: data/native/npcs.json
+msgid "第八招有一页刀谱，温家传了五代，只传女儿。温家没有女儿了，留着没用——我想把它烧在坟前。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.emote
+#: data/native/npcs.json
+msgid "低头拨了一下算盘珠子。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
+#: data/native/npcs.json
+msgid "剑秋以为我要去雪亭镇的土地庙进香。你陪我走一趟……别告诉他我去了哪儿。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.say
+#: data/native/npcs.json
+msgid "我娘家的坟。不远。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "回去"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.回去.rules.say
+#: data/native/npcs.json
+msgid "回来了。账还没算完。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.回去.rules.say
+#: data/native/npcs.json
+msgid "也好，你先去办你的事。我回账房等着——要走了，再来账房问我「温家坟」。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.刀谱.rules.say
+#: data/native/npcs.json
+msgid "烧了。现在只有你记得。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.刀谱.rules.say
+#: data/native/npcs.json
+msgid "那一页你收着。温家的东西，总得有个人收着。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.刀谱.rules.say
+#: data/native/npcs.json
+msgid "烧了。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "红穗子"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.红穗子.rules.say
+#: data/native/npcs.json
+msgid "跟了我二十年。剑秋问起来，我就说路上丢了。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry topic
+#: data/native/npcs.json
+msgid "孤灯照人眠"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.孤灯照人眠.rules.say
+#: data/native/npcs.json
+msgid "连来的那一手，夜里也是一样：他出什么，你就送他什么。"
+msgstr ""
+
 #. native.npc.wen_luxue chat_msg
 #: data/native/npcs.json
 msgid ""
@@ -77910,6 +78387,59 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "温芦雪抬头往窗外的木桩看了一眼，又低下头去。\n"
+msgstr ""
+
+#. native.npc.wen_luxue refuses_coach
+#: data/native/npcs.json
+msgid "{npc}摇了摇头：「坐车招眼。走着去。」"
+msgstr ""
+
+#. native.npc.wen_luxue moods.going.chat_msg
+#: data/native/npcs.json
+msgid ""
+"温芦雪走在你身边半步后头，一只手按着刀柄。\n"
+msgstr ""
+
+#. native.npc.wen_luxue moods.going.chat_msg
+#: data/native/npcs.json
+msgid ""
+"温芦雪看了一眼路边的野花，没有说话。\n"
+msgstr ""
+
+#. native.npc.wen_luxue moods.home.chat_msg
+#: data/native/npcs.json
+msgid ""
+"温芦雪拨着算盘，拨了一半，抬头看了一眼墙上的刀。\n"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.emote
+#: data/native/npcs.json
+msgid "在门口站住，看了一眼天色。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.say
+#: data/native/npcs.json
+msgid "今晚在这儿住一宿，明早上坟——温家上坟，赶的是清早。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.say
+#: data/native/npcs.json
+msgid "去柜台问问，还有没有房。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.emote
+#: data/native/npcs.json
+msgid "抬头看了你一眼，拨了一下算盘。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.say
+#: data/native/npcs.json
+msgid "来了？那一页，收好了没有。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.emote
+#: data/native/npcs.json
+msgid "正在算账，看见你，手上的算盘停了一停。"
 msgstr ""
 
 #. native.npc.gu_tingyun name
@@ -78764,6 +79294,28 @@ msgstr ""
 #: data/native/items.json
 msgid ""
 "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
+msgstr ""
+
+#. native:cloud/red_tassel name
+#: data/native/items.json
+msgid "旧红穗子"
+msgstr ""
+
+#. native:cloud/red_tassel long
+#: data/native/items.json
+msgid ""
+"一根褪了色的红穗子，丝线磨得起了毛，结打得很紧。原先系在温芦雪的刀柄上，跟了她二十年。\n"
+msgstr ""
+
+#. native:cloud/blade_page name
+#: data/native/items.json
+msgid "刀谱一页"
+msgstr ""
+
+#. native:cloud/blade_page long
+#: data/native/items.json
+msgid ""
+"一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr ""
 
 #. tiers.after_hint
