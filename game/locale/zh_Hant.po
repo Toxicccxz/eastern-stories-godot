@@ -6787,8 +6787,8 @@ msgstr "修為"
 msgid "天赋"
 msgstr "天賦"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age}歲"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age}歲"
 
 msgid "(鬼气) "
 msgstr "(鬼氣) "
@@ -42590,3 +42590,12 @@ msgstr "振遠的刀我挨過一回——臉上這一道就是。那刀一招接
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "振遠的刀？花裡胡哨。七招名字一個比一個酸，什麼醉啊痴啊的——要我說，剔骨頭還不如我這把鋼刀。"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age}歲"
+
+msgid "无恙"
+msgstr "無恙"
+
+msgid "落后补偿 +{percent}%"
+msgstr "落後補償 +{percent}%"

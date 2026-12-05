@@ -41119,8 +41119,8 @@ msgstr "수위"
 msgid "天赋"
 msgstr "재질"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age}세"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age}세"
 
 msgid "(鬼气) "
 msgstr "(귀기) "
@@ -42609,3 +42609,12 @@ msgstr "진원의 칼이라면 한 번 맞아 봤소 — 얼굴의 이 흉터가
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "진원의 칼? 겉멋만 잔뜩 들었지. 일곱 초식 이름이 하나같이 느끼하다니까, 취하네 홀리네 하고 — 내 말하자면, 뼈 바르는 데는 내 이 식칼만도 못하오."
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age}세"
+
+msgid "无恙"
+msgstr "이상 없음"
+
+msgid "落后补偿 +{percent}%"
+msgstr "뒤처짐 보정 +{percent}%"

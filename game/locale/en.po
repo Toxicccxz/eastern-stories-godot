@@ -3148,8 +3148,8 @@ msgstr "Cultivation"
 msgid "天赋"
 msgstr "Gifts"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · age {age}"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · age {age}"
 
 msgid "(鬼气) "
 msgstr "(ghostly)"
@@ -42682,3 +42682,12 @@ msgstr "I took a Far-Road blade once — this scar on my face is it. One move af
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "Far-Road's blade? All show. Seven move names, each more mawkish than the last — drunk this, smitten that. If you ask me, it's no match for this cleaver of mine when it comes to boning meat."
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · age {age}"
+
+msgid "无恙"
+msgstr "No ailments"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Catch-up bonus +{percent}%"

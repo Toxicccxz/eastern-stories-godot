@@ -10749,8 +10749,8 @@ msgstr "Cultivo"
 msgid "天赋"
 msgstr "Dons"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age} anos"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age} anos"
 
 msgid "(鬼气) "
 msgstr "(espectral)"
@@ -42609,3 +42609,12 @@ msgstr "Uma vez levei um talho de sabre do Longo Caminho — esta cicatriz no ro
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "O sabre do Longo Caminho? Pura pose. Sete golpes com nomes cada um mais meloso que o outro, embriagado isso, enfeitiçado aquilo... Para desossar, não chega nem perto deste meu cutelo."
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age} anos"
+
+msgid "无恙"
+msgstr "Sem males"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Bônus de recuperação +{percent}%"

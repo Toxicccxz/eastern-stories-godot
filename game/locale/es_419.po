@@ -10717,8 +10717,8 @@ msgstr "Cultivo"
 msgid "天赋"
 msgstr "Dones"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age} años"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age} años"
 
 msgid "(鬼气) "
 msgstr "(espectral) "
@@ -42523,3 +42523,12 @@ msgstr "Una vez me llevé un tajo de un sable del Largo Camino: esta cicatriz de
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
 msgstr "¿El sable del Largo Camino? Pura fachada. Siete golpes con nombres a cuál más cursi, que si embriagado, que si embelesado... Para deshuesar, ni se compara con este cuchillo mío."
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age} años"
+
+msgid "无恙"
+msgstr "Sin males"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Bonificación por rezago +{percent}%"
