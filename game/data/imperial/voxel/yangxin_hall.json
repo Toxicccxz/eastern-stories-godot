@@ -221,5 +221,8 @@
       "coat": "e0dcd4",
       "note": "素白的武官袍服"
     }
+  },
+  "surfaces": {
+    "imperial.yangxin_yard": "floor_yard"
   }
 }

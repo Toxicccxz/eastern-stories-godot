@@ -170,5 +170,8 @@
       "coat": "e0dcd4",
       "note": "素白的武官袍服"
     }
+  },
+  "surfaces": {
+    "imperial.cold_yard": "town_ground"
   }
 }

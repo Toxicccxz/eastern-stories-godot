@@ -21,6 +21,9 @@ const UNIT: float = 32.0
 const OVERHEAD_KINDS: Array[String] = ["hanging_lantern","lantern_string","hanging_rope"]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
+## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
+## touch is cut away for the view they are cut down with it, to the same foot.
+const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
@@ -344,11 +347,20 @@ func set_view_side(left: bool) -> void:
 		side_walls[0].visible = not left
 		side_walls[1].visible = left
 	for entry: Dictionary in mounted_props:
-		(entry["node"] as Node3D).visible = not _mounted_cut(entry["at"],left)
+		var cut: bool = _box_cut(entry["box"],left) if entry.has("box") else _mounted_cut(entry["at"],left)
+		(entry["node"] as Node3D).visible = not cut
+		if entry.has("low"):
+			(entry["low"] as Node3D).visible = cut
 
 func _mounted_cut(at: Vector2, left: bool) -> bool:
 	for rect: Rect2 in left_low_walls if left else low_walls:
 		if rect.grow(12).has_point(at):
+			return true
+	return false
+
+func _box_cut(box: Rect2, left: bool) -> bool:
+	for rect: Rect2 in left_low_walls if left else low_walls:
+		if rect.grow(4).intersects(box):
 			return true
 	return false
 
@@ -1250,7 +1262,8 @@ func _prop(data: Dictionary) -> void:
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
 	var occludes: bool = data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
-	var shown_alone: bool = staged or occludes or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
+	var stub: bool = data["kind"] in WALL_STUB_KINDS
+	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
 		shapes.merge(root,_static_chunk(at))
 	if staged:
@@ -1259,8 +1272,38 @@ func _prop(data: Dictionary) -> void:
 		root.visible = not data.get("staged_off",data.has("present"))
 		staged_props.append({"node":root,"look":data})
 	if _draw_kind(shapes,root,data,w,d):
-		if data.get("wall_mounted",false) or data["kind"] in MOUNTED_KINDS:
-			mounted_props.append({"node":root,"at":Vector2(a[0],a[1])})
+		if stub:
+			# Its foot alone, shown in its place where its wall is cut away.
+			var low := _node(at)
+			low.rotation = root.rotation
+			low.visible = false
+			shapes.box(low,Vector3(0,0.18,0),Vector3(w,0.36,d*0.86),"8a8478")
+			var turned: bool = posmod(roundi(float(data.get("rotation",0))),180)==90
+			var span := Vector2(float(size[1]),float(size[0])) if turned else Vector2(float(size[0]),float(size[1]))
+			mounted_props.append({"node":root,"low":low,"box":Rect2(Vector2(a[0],a[1])-span/2.0,span)})
+		elif data.get("wall_mounted",false) or data["kind"] in MOUNTED_KINDS:
+			var mounted: Dictionary = {"node":root,"at":Vector2(a[0],a[1])}
+			if data.has("light"):
+				# The watch sees further whoever stands in this light (WorldMapWatches): its pool
+				# stays on the ground when the wall it hangs on is cut away.
+				var kept := _node(at)
+				kept.rotation = root.rotation
+				for lamp: Node in root.find_children("*","Light3D",true,false):
+					# Wherever in the prop it hangs (a lamp inside its housing): at the same spot.
+					var placed: Transform3D = (lamp as Node3D).transform
+					var holder: Node = lamp.get_parent()
+					while holder != root:
+						placed = (holder as Node3D).transform*placed
+						holder = holder.get_parent()
+					lamp.get_parent().remove_child(lamp)
+					kept.add_child(lamp)
+					(lamp as Node3D).transform = placed
+				if staged:
+					# It comes and goes with the prop it hangs on.
+					kept.visible = root.visible
+					staged_props.append({"node":kept,"look":data})
+				mounted["light"] = kept
+			mounted_props.append(mounted)
 		if data.has("portal"):
 			var cover := _node(at)
 			for i: int in 3:
