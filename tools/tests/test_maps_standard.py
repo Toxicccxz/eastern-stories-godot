@@ -146,6 +146,22 @@ class StandardTest(unittest.TestCase):
         self.assertIn('portal_id = &"t.shop.east"', text)
         self.assertIn('spawn_point_id = &"t.shop.from_street"', text)
 
+    def test_a_room_may_have_a_size_of_its_own_and_lie_against_a_side(self) -> None:
+        lane = copy.deepcopy(SHOP)
+        lane['draw']['rooms']['t.store'] = {'size': [4.0, 3.0]}
+        wall = standard.wall_px()
+        zones = standard.prepare_interior(self.region, lane)['draw']['zones']
+        shop, store = zones['t.shop'], zones['t.store']
+        self.assertEqual((store[2] - store[0], store[3] - store[1]), (standard.px(4.0) + 2 * wall, standard.px(3.0) + 2 * wall))
+        self.assertLessEqual(abs((store[1] - shop[1]) - (shop[3] - store[3])), 16, 'centred in its row, to a tile')
+        self.assertEqual(standard.size_notes(self.region, lane['draw']['rooms']), standard.size_notes(self.region, SHOP['draw']['rooms']),
+                         'a size of its own is not held against the description')
+        for side, edge in (('n', 1), ('s', 3)):
+            lane['draw']['rooms']['t.store']['hug'] = side
+            zones = standard.prepare_interior(self.region, lane)['draw']['zones']
+            self.assertEqual(zones['t.store'][edge], zones['t.shop'][edge], 'against the %s side of its cell' % side)
+            self.assertEqual(zones['t.store'][3] - zones['t.store'][1], standard.px(3.0) + 2 * wall, 'and no deeper for it')
+
     def test_a_building_must_reach_its_class(self) -> None:
         small = copy.deepcopy(SHOP)
         small['draw']['building'] = 'school'
