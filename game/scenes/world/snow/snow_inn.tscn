@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://runtime/world/world_landmark_area_2d.gd" id="landmark"]
 [ext_resource type="Script" path="res://runtime/world/world_passage_area_2d.gd" id="passage"]
 [ext_resource type="Script" path="res://runtime/world/world_physical_zone_area_2d.gd" id="zone"]
+[ext_resource type="Script" path="res://runtime/world/world_service_point.gd" id="service"]
 [ext_resource type="TileSet" path="res://scenes/world/common/placeholder_terrain_tileset.tres" id="terrain_tiles"]
 
 [sub_resource type="RectangleShape2D" id="Rect_32_96"]
@@ -103,6 +104,23 @@ offset_bottom = -213
 mouse_filter = 2
 theme_override_font_sizes/font_size = 12
 text = "柜台"
+
+[node name="InnCounter" type="Marker2D" parent="."]
+position = Vector2(72, -168)
+script = ExtResource("service")
+service_id = &"snow.inn.counter"
+
+[node name="Visual" type="Polygon2D" parent="InnCounter"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="InnCounter"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "柜台 · 投宿"
+horizontal_alignment = 1
 
 [node name="Passage" type="Area2D" parent="."]
 position = Vector2(424, 0)

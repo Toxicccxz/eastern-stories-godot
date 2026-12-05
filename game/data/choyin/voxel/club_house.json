@@ -15,11 +15,11 @@
     "boundary": {"colors": ["566a44", "5e7248", "667a4c"]}
   },
   "light": {
-    "ambient": ["dcd4bc", "6a7a90"],
+    "ambient": ["dcd4bc", "578590"],
     "ambient_energy": [0.46, 0.32],
-    "sun": ["fff0d8", "a8bce8"],
+    "sun": ["fff0d8", "9bc2d1"],
     "sun_energy": [0.6, 0.2],
-    "sky": ["b4c8d4", "0e1624"]
+    "sky": ["b4c8d4", "172c30"]
   },
   "flora": {
     "grass_density": 0.5,

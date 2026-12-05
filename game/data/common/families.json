@@ -246,6 +246,35 @@
 					"npc": "cloud.npc.butcher",
 					"topic": "春风快意刀",
 					"say": "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.tea_waiter",
+					"topic": "温芦雪",
+					"asker_marks": [
+						"温家坟去过了"
+					],
+					"say": "振远的师娘？前些日子去雪亭镇的土地庙进香，回来那天在我这儿歇了歇脚。一壶茶从晌午坐到天黑，一句话也没说。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.bfighter",
+					"topic": "师娘",
+					"asker_marks": [
+						"温家坟去过了",
+						"客栈告辞了"
+					],
+					"say": "师娘那一趟进香，是你跟着去的？刀柄上那根红穗子还在。镖头说多亏你——咱们走镖的，跟人出门，就得把人好好地带回来。"
+				},
+				{
+					"skill": "spring-blade",
+					"npc": "cloud.npc.bfighter",
+					"topic": "师娘",
+					"asker_marks": [
+						"温家坟去过了",
+						"客栈留下了"
+					],
+					"say": "师娘刀柄上那根红穗子不见了。问她，她说路上丢了。……咱们走镖的，不该看的不看，不该问的不问。"
 				}
 			]
 		},
