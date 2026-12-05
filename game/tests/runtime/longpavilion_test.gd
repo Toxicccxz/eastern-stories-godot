@@ -96,6 +96,9 @@ func _test_counter_tag() -> void:
 			if CombatMoveTags.BEATS[winner] == plan.first().tag:
 				expected = winner
 		_check(planned.scheduler.countering_tag(ENEMY) == expected and (planned.scheduler.next_move_guards(ENEMY) or not expected.is_empty()), "its planned %s: %s" % [plan.first().tag, expected])
+		# A perform planned next shows no move (the ring reads none of it): no kind, as _fill_modifiers() reads it.
+		plan.entries.insert(0, CombatNpcBeatPlan.Entry.new(&"perform/x", &"")) # TEST-ONLY
+		_check(planned.scheduler.countering_tag(ENEMY).is_empty(), "a perform planned next: no kind, its last move not read")
 
 
 ## A special's blow with a kind to strike with takes the attacker's first move of that kind.
@@ -138,6 +141,9 @@ func _test_only_the_earned_hand() -> void:
 	_check(special != null and special.lines().any(func(line: VisionLine) -> bool: return line.template.contains("长亭送人远") and line.color == ColoredLine.HIY), "its line said")
 	var struck: StringName = &"" if special == null or special.attacks().is_empty() or special.attacks()[0].forward == null else special.attacks()[0].forward.selected_action_id
 	_check(struck == GUARD_MOVE, "its blow is 彩蝶灼人衣, the 守 that beats the 虚 shown (%s)" % struck)
+	f.scheduler.choose_attack(Beats.SPRING_QUICK, f.bindings)
+	_advance(f, 1.0)
+	_check(f.scheduler._modifiers.read(PLAYER).strike_tag.is_empty(), "the next beat strikes with its own move again (%s)" % f.scheduler._modifiers.read(PLAYER).strike_tag) # TEST-ONLY
 
 
 ## Untaught or short of force: refused, no force spent.

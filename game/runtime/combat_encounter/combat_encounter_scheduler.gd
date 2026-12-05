@@ -731,13 +731,14 @@ func _counter_with(request: CombatTacticalRequest) -> void:
 
 
 ## The tag that beats the move `target_id` shows this round (CombatMoveTags.BEATS), &"" when it
-## shows none: it will guard (守势), or has no move planned or used.
+## shows none: it will guard (守势), its next planned beat is a perform (no move the ring reads),
+## or it has no move planned or used. Read as _fill_modifiers() gives it its move_tag.
 func countering_tag(target_id: StringName) -> StringName:
 	if target_id.is_empty() or target_id == _player_id or next_move_guards(target_id):
 		return &""
 	var tag: StringName = &""
 	var plan: CombatNpcBeatPlan = _plans.get(target_id)
-	if plan != null and not plan.is_empty() and not plan.first().is_perform():
+	if plan != null and not plan.is_empty():
 		tag = plan.first().tag
 	else:
 		tag = _round_tags.get(target_id, &"")
@@ -1234,9 +1235,12 @@ func advance(
 		# 战斗拍数 C: a perform's own busy counts into the beats it cost.
 		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL:
 			_absorb_special_busy(_find_binding(bindings, _player_id), _beat_rules.cost_of_action(key))
-		# 师娘彩蛋第二批 Z2: a perform is a move of the round's chain (换招 reads it as the last one).
+		# 师娘彩蛋第二批 Z2: a perform played as the school's won hand (长亭送人远) is a move of the
+		# round's chain (换招 reads it as the last one); other performs leave the chain alone.
 		if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL and _round_running and not _one_beat():
-			_skeleton_state(_player_id).note_move(key)
+			var played: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id))
+			if played != null and played.on_earned_hand:
+				_skeleton_state(_player_id).note_move(key)
 		# 师娘彩蛋 A: the order left someone open and won them a hand (「听雨」 dodged or parried), after its cost.
 		if tactical_result.special != null and not _one_beat():
 			_open_by(tactical_result.special)

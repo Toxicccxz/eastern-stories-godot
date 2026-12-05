@@ -125,6 +125,7 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	var labels: Array[String] = ui.nearby.actions_of(wen.short_name())
 	_check(not labels.has("拆招") and not labels.has("请教打法") and labels.has("打听"), "before she asked: no lesson rows (%s)" % [labels])
 	_check(_said(_ask(yard, wen, "第八招"), "只有七招"), "「第八招」 before: there are only seven")
+	_check(not _topics(yard, wen).has("喂招") and _ask(yard, wen, "喂招").all(func(line: String) -> bool: return not line.contains("只出虚招")), "before she asked: 「喂招」 neither listed nor answered")
 	_check(yard.select_npc(wen.character_id) and yard.selection.selected_guide() == null, "no guide on her yet")
 	_check(_said(_ask(yard, wen, "春风拂人醉"), "砍在人家刀背上") and state.marks.get(FEED, 0) == 1, "「春风拂人醉」: she will feed them")
 	session.record_journal()
@@ -133,6 +134,8 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	ui.refresh_exploration()
 	labels = ui.nearby.actions_of(wen.short_name())
 	_check(labels.has("拆招") and labels.has("请教打法"), "her rows once she asked: %s" % [labels])
+	_check(_topics(yard, wen).has("喂招") and _said(_ask(yard, wen, "喂招"), "只出虚招"), "「喂招」 listed and answered once she asked")
+	_check(not CombatInsights.taught(state, SPRING), "the 趟子手's teaching not marked heard by hers")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_of_npc(WEN)
 	_check(yard.select_npc(wen.character_id) and yard.selection.selected_guide() == guide and yard.selection.lesson_refusal(wen, guide).is_empty(), "her guide, and she takes them on")
 	state.vitality = CharacterResourceState.new(300, 300, 300) # TEST-ONLY: whole
@@ -200,6 +203,13 @@ func _close_box(ui: SharedGameplayUI) -> void:
 		ui.dialogue_box.finish_typing()
 		if not ui.dialogue_box.advance():
 			ui.dialogue_box.close()
+
+
+func _topics(map: WorldMapController, npc: NpcRuntimeState) -> Array[String]:
+	var topics: Array[String] = []
+	for shown: Array in map.selection.shown_topics(npc):
+		topics.append(String(shown[0]))
+	return topics
 
 
 func _ask(map: WorldMapController, npc: NpcRuntimeState, topic: String) -> Array[String]:
