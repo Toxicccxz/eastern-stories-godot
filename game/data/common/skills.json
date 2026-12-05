@@ -206,6 +206,19 @@
 				"fail": "你的体力不够练这门刀法，还是先休息休息吧。"
 			},
 			"groups": ["护", "撩", "劈"],
+			"perform": [
+				"longpavilion"
+			],
+			"perform_rules": {
+				"longpavilion": {
+					"when": {
+						"mark": "学了长亭送人远"
+					},
+					"numbers": {
+						"force": 15
+					}
+				}
+			},
 			"skeleton": {
 				"earn": "chain_changed_move",
 				"style_word": "换刀",

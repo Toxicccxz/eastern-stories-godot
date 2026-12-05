@@ -208,6 +208,7 @@ static func execute_direct_attack(
 	random_source: CombatRandomSource,
 	effect_registry: SkillImprovementEffectRegistry,
 	modifiers: CombatRoundModifiers = null,
+	chosen_action_id: StringName = &"",
 ) -> CombatSliceOpportunityResult:
 	var result: CombatSliceOpportunityResult = CombatSliceOpportunityResult.new()
 	if actor == null or not actor.is_valid():
@@ -230,7 +231,7 @@ static func execute_direct_attack(
 		or not _participants_are_coherent(actor, participants) or not participants.has(victim) or victim == actor
 	):
 		return _finish(result, CombatSliceOpportunityResult.Outcome.OPPONENT_SELECTION_FAILED)
-	return _attack(result, CombatFightDecisionResult.direct(actor.character_id, victim.character_id), actor, victim, participants, random_source, effect_registry, &"", modifiers)
+	return _attack(result, CombatFightDecisionResult.direct(actor.character_id, victim.character_id), actor, victim, participants, random_source, effect_registry, chosen_action_id, modifiers)
 
 
 ## The decided attack of `actor` on `victim` and, when the victim answers, its

@@ -231,7 +231,11 @@ func _conclude_lesson() -> void:
 		verdict = CombatInsights.VERDICT_PLAYER_EARNED
 	elif _active_scheduler.earned_count(guide_id) > 0:
 		verdict = CombatInsights.VERDICT_GUIDE_EARNED
-	CombatInsights.lesson_taken(player.state, guide.skill_id, verdict)
+	# 师娘彩蛋第二批 Z2: a second guide's lesson leaves its mark, not the school's first-look line.
+	if guide.done_mark.is_empty():
+		CombatInsights.lesson_taken(player.state, guide.skill_id, verdict)
+	else:
+		player.state.marks[guide.done_mark] = 1
 	var npc: NpcRuntimeState = _resident_npc(guide_id)
 	var map: WorldMapController = _session.active_map() as WorldMapController
 	if npc == null or map == null or map.hud() == null:
