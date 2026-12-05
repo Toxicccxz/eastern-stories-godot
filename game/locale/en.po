@@ -42613,3 +42613,72 @@ msgstr "Hold {ui_cancel} to skip this step"
 
 msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr "Words lit in lantern yellow are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
+
+msgid "；换了招，多得 1 手（连）"
+msgstr "; a new move: +1 beat (Chain)"
+
+msgid "；同一招，连不上"
+msgstr "; same move: no chain"
+
+msgid "护"
+msgstr "Cover"
+
+msgid "撩"
+msgstr "Flick"
+
+msgid "换刀"
+msgstr "Keep Switching"
+
+msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
+msgstr "The blade never stops: change your move each time and you gain a move; use one move twice and the chain breaks."
+
+msgid "春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。"
+msgstr "The Spring Blade? An escort's blade is about one thing: never stopping. One cut goes out, and the next is a different move — change your move, and there's an extra cut in your hand."
+
+msgid "最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。"
+msgstr "Worst thing you can do is use one move twice. Swing the same move a second time and the chain breaks — and that extra cut is gone."
+
+msgid "可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。"
+msgstr "But more cuts don't mean truer ones. Only one of the seven moves is a guard, so once you're chaining you can't keep guarding — when the other side feints, nine times in ten your cut goes wide. An escort would rather take an extra hit than let the blade stop."
+
+msgid "想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
+msgstr "Want to join the agency? Chief Chen only looks at {requires} — escorting is dangerous, and he won't take anyone without nerve. You can trade a few cuts with me first if you like."
+
+msgid "行，拆三回合，刀背朝外，伤不着你。"
+msgstr "All right, three rounds, back of the blade out — I won't hurt you."
+
+msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
+msgstr "See that? I changed moves with that cut, and there was an extra one in my hand — that's what we call the \"Chain\". That's how the Spring Blade strings together."
+
+msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
+msgstr "Three rounds and my blade never chained once — let it stop, or use one move twice, and it breaks, leaving just the two moves you'd have anyway. See? That's what broken looks like."
+
+msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
+msgstr "You switched well on that cut — it chained. Remember: change your move, never the same one twice."
+
+msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
+msgstr "You're hurt — what are you doing trading cuts? Go to the apothecary and get some medicine first."
+
+msgid "你是别派的人，镖局的规矩，不跟外人过招。"
+msgstr "You're from another school. Agency rules: we don't spar with outsiders."
+
+msgid "一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。"
+msgstr "A round isn't one cut, it's a few moves. You make a move, I make a move; whoever's blade doesn't stop gets one more."
+
+msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
+msgstr "Watch: this cut is one move, the next is another — the blade doesn't stop, so out comes an extra cut."
+
+msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgstr "Last round. You try it too: a different move each time, never the same twice."
+
+msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
+msgstr "The Spring Blade? The agency's runners come in for tea and never stop talking about it: one cut goes out, and the next is sure to be a different move — the blade never stops."
+
+msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+msgstr "I've traded blows with the agency's runners. Fast blades, all right, but what they dread is using one move twice — once the chain breaks, that next move is gone. Want to study under Chief Chen? He only looks at {requires}."
+
+msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
+msgstr "I took a Far-Road blade once — this scar on my face is it. One move after another, every one different; by the time you've seen one, the next has already changed. But it doesn't mind its guard much: that time, I gave him one back."
+
+msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
+msgstr "Far-Road's blade? All show. Seven move names, each more mawkish than the last — drunk this, smitten that. If you ask me, it's no match for this cleaver of mine when it comes to boning meat."

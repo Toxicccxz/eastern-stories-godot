@@ -21,6 +21,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_move_hover_and_focus(tree)
 	_marquee(tree)
 	await _beats_panel(tree)
+	_chain_strip(tree)
 	_stamps_and_style_word(tree)
 	_folded_beats()
 	await _mode_looks_and_one_size(tree)
@@ -446,6 +447,68 @@ func _beats_panel(tree: SceneTree) -> void:
 	tip._process(FocusTip.DELAY_SECONDS)
 	check(tree.root.gui_get_focus_owner() == heavy and tip.panel.visible and tip._text.text == "手不够", "right from the last 快 lands on the dimmed 重 and the keys' hover says 手不够: '%s'" % tip._text.text)
 	support.free()
+	panel.free()
+
+
+## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): a 连 school's dashed slot says how a third
+## is won; a move pointed at after the round's first beat says whether it links (换了招: what
+## is left counts the hand it wins) or not (同一招); the cap reached, nothing is said.
+func _chain_strip(tree: SceneTree) -> void:
+	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
+	var moves: Array[CombatActionDefinition] = []
+	var names: Array[String] = ["远山伴人痴", "春风拂人醉", "飞花逐人香", "彩蝶灼人衣"]
+	var tags: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT, CombatMoveTags.GUARD]
+	var groups: Array[String] = ["撩", "劈", "撩", "护"]
+	for index: int in names.size():
+		moves.append(CombatActionDefinition.new(StringName("es2:chain/%d" % index), 0, 0, &"割伤", StringName("c%d" % index), "$N使一招「%s」" % names[index], "", &"", tags[index], names[index], groups[index]))
+	var panel := BattleActionPanel.new()
+	tree.root.add_child(panel)
+	var foe: BattleParticipantProjection = _one(&"n", "土匪", true, true, true, 80, 80, 100)
+	foe.beats = CombatRoundBeats.new(&"n", 2)
+	var projection := BattlePresentationProjection.new(&"e", CombatEncounterMode.Value.LETHAL, &"p", &"n", [_one(&"p", "雪工", false, true, false, 80, 80, 100), foe], [])
+	projection.moves = moves
+	projection.turns_offered = true
+	projection.manual = true
+	projection.waiting = true
+	projection.beat_rules = rules
+	projection.player_beats = CombatRoundBeats.new(&"p", 2)
+	projection.player_earn = CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE
+	for move: CombatActionDefinition in moves:
+		projection.move_costs[move.action_id] = rules.cost_of_tag(move.tag)
+	panel.present(projection)
+	check(panel.chips.earnable() and panel.chips.earn_hint() == "换招连打得 1 手", "春风快意刀's dashed slot: " + panel.chips.earn_hint())
+	panel._point(&"es2:chain/0")
+	check(panel.strip_text.text == "远山伴人痴占 1 手，出完还剩 1 手", "the round's first beat: nothing to link from: " + panel.strip_text.text)
+	panel._unpoint(&"es2:chain/0")
+	# One beat played (远山伴人痴), one left.
+	projection.round_running = true
+	projection.player_beats.spend(CombatMoveTags.QUICK, 1)
+	projection.player_chain_last = &"es2:chain/0"
+	panel.present(projection)
+	panel._point(&"es2:chain/2")
+	check(panel.strip_text.text == "飞花逐人香占 1 手，出完还剩 1 手；换了招，多得 1 手（连）", "another move links: what is left counts the hand it wins: " + panel.strip_text.text)
+	panel._unpoint(&"es2:chain/2")
+	panel._point(&"es2:chain/0")
+	check(panel.strip_text.text == "远山伴人痴占 1 手，出完你这回合没手了，他连出 2 手；同一招，连不上", "the same move again links nothing: " + panel.strip_text.text)
+	panel._unpoint(&"es2:chain/0")
+	panel._point(&"es2:chain/1")
+	check(panel.strip_text.text == "不够：春风拂人醉要 2 手，你还剩 1 手", "a move the hand left cannot pay says only that (the hand it would win comes after it is paid): " + panel.strip_text.text)
+	panel._unpoint(&"es2:chain/1")
+	# The 连 won: the cap reached, nothing more to say.
+	projection.player_beats.earn(CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE, rules.earned_beat_cap)
+	projection.player_chain_last = &"es2:chain/2"
+	panel.present(projection)
+	panel._point(&"es2:chain/3")
+	check(not panel.chips.earnable() and not panel.strip_text.text.contains("（连）") and not panel.strip_text.text.contains("连不上"), "the cap reached: no dashed slot, no word of 连: " + panel.strip_text.text)
+	panel._unpoint(&"es2:chain/3")
+	# A school of another way never says it.
+	projection.player_earn = CombatSchoolSkeleton.EARN_OPPONENT_MISSED
+	projection.player_beats = CombatRoundBeats.new(&"p", 2)
+	projection.player_beats.spend(CombatMoveTags.QUICK, 1)
+	projection.player_chain_last = &"es2:chain/0"
+	panel.present(projection)
+	panel._point(&"es2:chain/2")
+	check(not panel.strip_text.text.contains("（连）") and not panel.strip_text.text.contains("连不上"), "封山 pointing at another move: no 连: " + panel.strip_text.text)
 	panel.free()
 
 

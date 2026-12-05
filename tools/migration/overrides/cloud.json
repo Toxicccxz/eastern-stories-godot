@@ -11,6 +11,9 @@
 	"set": {
 		"es2:obj/toy/poison_dust": { "pour": { "condition": "slumber_drug", "adds_to_liquid": 100 } },
 		"cloud.outdoor.hummock.gangsters": { "presence_radius": 100 },
+		"cloud.npc.bfighter": {
+			"beats": 2
+		},
 		"cloud.npc.gangster": {
 			"attack_unless_mark": "强盗",
 			"toll_attack_delay_ms": 2000,

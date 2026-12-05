@@ -42540,3 +42540,72 @@ msgstr "Segure {ui_cancel} para pular este passo"
 
 msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr "As palavras acesas em amarelo-lanterna são as pistas que importam: aonde ir, quem procurar, o que levar. Pressione {interact} para continuar."
+
+msgid "；换了招，多得 1 手（连）"
+msgstr "; outro golpe: +1 turno (Cadeia)"
+
+msgid "；同一招，连不上"
+msgstr "; mesmo golpe: não encadeia"
+
+msgid "护"
+msgstr "Cobrir"
+
+msgid "撩"
+msgstr "Varrer"
+
+msgid "换刀"
+msgstr "Trocar golpe"
+
+msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
+msgstr "O sabre não para: troque de golpe e ganhe um turno; repita um golpe e a cadeia se quebra."
+
+msgid "春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。"
+msgstr "O Sabre alegre da brisa primaveral? O sabre de escolta é questão de nunca parar: você dá um talho e o próximo já é outro golpe; trocou de golpe, sobra mais um talho na mão."
+
+msgid "最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。"
+msgstr "O pior é repetir um golpe. Use o mesmo golpe uma segunda vez e a cadeia se quebra — e o talho a mais some."
+
+msgid "可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。"
+msgstr "Mas mais talhos não quer dizer talhos mais certeiros. Dos sete golpes só um é de guarda, então, encadeando, você não tem tempo de se cobrir: se o outro fintar, nove em cada dez vezes seu talho vai para o lado. Homem de escolta prefere levar um golpe a mais a deixar o sabre parado."
+
+msgid "想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
+msgstr "Quer entrar na agência? O chefe Chen só olha {requires}: escolta é trabalho perigoso, e quem não tem coragem ele não aceita. Se quiser, troque uns talhos comigo antes."
+
+msgid "行，拆三回合，刀背朝外，伤不着你。"
+msgstr "Tá bom, três rodadas, com o dorso do sabre; não vou te machucar."
+
+msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
+msgstr "Viu só? Nesse talho eu troquei de golpe e sobrou mais um na mão — isso se chama 'Cadeia'. É assim que o Sabre alegre da brisa primaveral se encadeia."
+
+msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
+msgstr "Três rodadas e meu sabre não encadeou nenhuma vez: se para, ou se repete um golpe, quebra, e só sobram os dois turnos de sempre. Viu? Cadeia quebrada é isso."
+
+msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
+msgstr "Esse talho você trocou bem, encadeou. Lembre: troque de golpe, nunca repita."
+
+msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
+msgstr "Você está ferido, que história é essa de trocar talhos? Vá primeiro à botica buscar um remédio."
+
+msgid "你是别派的人，镖局的规矩，不跟外人过招。"
+msgstr "Você é de outra escola. Regra da agência: não lutamos com gente de fora."
+
+msgid "一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。"
+msgstr "Uma rodada não é um talho, são alguns turnos. Você faz um, eu faço um; quem não deixa o sabre parar ganha mais um."
+
+msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
+msgstr "Preste atenção: este talho é um golpe, o próximo é outro — o sabre não para e sai um talho a mais."
+
+msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgstr "Última rodada. Tente você também: a cada turno um golpe diferente, sem repetir."
+
+msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
+msgstr "O Sabre alegre da brisa primaveral? Os batedores da agência vêm tomar chá e não param de falar dele: dão um talho e o próximo é sempre outro golpe; o sabre nunca para."
+
+msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+msgstr "Já troquei golpes com os batedores da agência. O sabre deles é rápido, isso é, mas o que mais temem é repetir um golpe: se a cadeia quebra, aquele turno seguinte some. Quer ser discípulo do chefe Chen? Ele só olha {requires}."
+
+msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
+msgstr "Uma vez levei um talho de sabre do Longo Caminho — esta cicatriz no rosto. Um golpe atrás do outro, todos diferentes; mal você reconhece um, o próximo já mudou. Mas ele não cuida muito da guarda: daquela vez eu também devolvi um."
+
+msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
+msgstr "O sabre do Longo Caminho? Pura pose. Sete golpes com nomes cada um mais meloso que o outro, embriagado isso, enfeitiçado aquilo... Para desossar, não chega nem perto deste meu cutelo."

@@ -829,7 +829,21 @@ func _pointed_line() -> String:
 	if cost <= 0:
 		return ""
 	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed)
-	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed))
+	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed), _pointed_links())
+
+
+## 师娘彩蛋第二批 Z1: whether the move pointed at would win the player's school its 连 (1: it
+## changes the move of their last beat this round), would not (-1: the same move again), or
+## the question does not arise (0: no 连 school, no beat yet this round, the cap reached, not
+## a move).
+func _pointed_links() -> int:
+	if not move_buttons.has(_pointed) or _projection.player_earn != CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE:
+		return 0
+	if _projection.player_chain_last.is_empty() or _projection.beat_rules == null:
+		return 0
+	if _projection.player_beats.earned.size() >= _projection.beat_rules.earned_beat_cap:
+		return 0
+	return 1 if _pointed != _projection.player_chain_last else -1
 
 
 ## Whether a move or action is pointed at and the fight waits for the player (while the
@@ -856,12 +870,21 @@ static func own_busy_of(id: StringName) -> int:
 
 ## The sentence for a move or action `name` costing `cost` with `left` 手 left, the target
 ## holding `theirs` this round (-1 unknown); a perform that leaves the performer `busy` longer
-## than it costs says so after.
-static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: int = 0) -> String:
-	var line: String = _pointed_cost(name, cost, left, theirs, busy)
-	if busy > cost and cost <= left:
+## than it costs says so after. `links` (_pointed_links()): 1 the move changes the last one
+## and wins 连 — what is left after it counts the hand it wins, and the sentence says so; -1
+## the same move again, which links nothing.
+static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: int = 0, links: int = 0) -> String:
+	var affordable: bool = cost <= left
+	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, busy)
+	if busy > cost and affordable:
 		# TRANSLATORS: the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (手) in all.
 		line += TranslationServer.translate("；出手后自己要忙 {busy} 手").format({"busy": busy})
+	if links > 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (手) by it: 连 the word for that.
+		line += TranslationServer.translate("；换了招，多得 1 手（连）")
+	elif links < 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
+		line += TranslationServer.translate("；同一招，连不上")
 	return line
 
 
