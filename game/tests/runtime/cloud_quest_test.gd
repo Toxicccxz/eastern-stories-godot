@@ -255,7 +255,7 @@ func _test_in_town(tree: SceneTree, session: WorldSessionController) -> void:
 	hud.open_character()
 	var sheet: String = hud.character_sheet_text()
 	_check(sheet.contains("综合评价 0\n总共杀过 0 个人。") and not sheet.contains("杀气"), "the 角色 page: score.c's lines, 杀气 not yet: " + sheet)
-	_check(hud.journal_quest_text() == "你现在的任务是杀『宝官』。\n你还有十二分二十九秒去完成它。", "the 任务 page: quest.c: " + hud.quest_text.text)
+	_check(hud.journal_quest_text() == "你现在的任务是杀『宝官』。\n你还有十二分二十九秒去完成它。", "the 任务 page: quest.c: " + hud.quest_page.task_lines())
 	hud.dismiss_current_panel()
 	await tree.physics_frame
 	var left: int = player.state.quest.remaining_ms

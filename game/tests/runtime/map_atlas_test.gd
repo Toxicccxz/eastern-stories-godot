@@ -312,6 +312,16 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(page._glows[0].position != Vector2.ZERO, "the light runs along it")
 	MapAtlas.point_to(state, &"")
 	state.visited_maps.erase("cloud.outdoor")
+	page.fill(state, &"snow.outdoor", &"")
+	# 在地图上看 (the 任务 page): a place the 沙盘 shows is chosen; one it does not show yet is
+	# never opened, the page goes to the last place known on the way there.
+	var table: AtlasTable = GameContent.catalog().atlas()
+	page._select(here)
+	page.show_place(&"snow.outdoor")
+	_check(page._selected == table.home_of(GameContent.catalog(), &"snow.outdoor"), "在地图上看 a place reached: chosen: %s" % page._selected)
+	_check(MapAtlas.seen(GameContent.catalog(), state, table.home_of(GameContent.catalog(), &"guanbei.town")) == MapAtlas.Seen.UNSEEN, "关北 is not on the 沙盘 yet")
+	page.show_place(&"guanbei.town")
+	_check(page.cell_buttons.has(page._selected) and page._selected != table.home_of(GameContent.catalog(), &"guanbei.town") and not page.shown_text().contains("关北"), "在地图上看 a place not shown yet: a place the player knows, never its card: %s" % page._selected)
 	hud.menu.close()
 	await tree.process_frame
 
@@ -432,6 +442,10 @@ func _test_knob_off(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(menu.current_tab() == GameMenu.Tab.STANDING, "Q/E step over it")
 	menu.show_tab(GameMenu.Tab.MAP)
 	_check(menu.current_tab() == GameMenu.Tab.STANDING, "nothing opens it")
+	var target := StoryQuestDefinition.Target.new()
+	target.map_id = &"snow.outdoor"
+	hud.quest_page.see_on_map.call(target)
+	_check(menu.current_tab() == GameMenu.Tab.STANDING, "nor the 任务 page's 在地图上看")
 	pacing.with_map_page(true)
 	menu.close()
 	await tree.process_frame

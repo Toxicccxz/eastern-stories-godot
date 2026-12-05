@@ -83,7 +83,8 @@ static var flushed: Array[Dictionary] = []
 
 ## A colour key; "<hex>:gloss" is the same colour, wet and shiny (its own material);
 ## "<hex>:glow" gives off its own light (a red paper lantern, gilt letters catching the sun);
-## "<hex>:haze" is seen through, flat, as far hills in the mist (fainter by night); "<hex>:mist"
+## "<hex>:haze" is seen through, flat, as far hills in the mist (fainter by night, and as dark as
+## the night leaves the land: VoxelLighting, meta `day_color`); "<hex>:mist"
 ## is seen through but lit like the land (a cloud sea: white by day, dark blue by night).
 func color(hex: String) -> Color:
 	return Color.html(hex.get_slice(":",0))
@@ -667,6 +668,7 @@ func material(hex: String) -> StandardMaterial3D:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color.a = 0.5
 			mat.set_meta("haze",[0.5,0.22])
+			mat.set_meta("day_color",color(hex))
 		if hex.ends_with(":mist"):
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.roughness = 1.0
