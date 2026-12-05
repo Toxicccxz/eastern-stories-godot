@@ -8,6 +8,7 @@
 		{ "id": "cloud.jiyuan_upstairs", "region": "cloud", "scene": "res://scenes/world/cloud/cloud_jiyuan_upstairs.tscn", "entry": "cloud.jiyuan2.stairs_arrival", "interior": true },
 		{ "id": "cloud.duchang_upstairs", "region": "cloud", "scene": "res://scenes/world/cloud/cloud_duchang_upstairs.tscn", "entry": "cloud.duchang2.stairs_arrival", "interior": true },
 		{ "id": "cloud.biaoju_house", "region": "cloud", "scene": "res://scenes/world/cloud/biaoju_house.tscn", "entry": "cloud.biaoju.eroad2_entry", "interior": true },
+		{ "id": "cloud.biaoju_back", "region": "cloud", "scene": "res://scenes/world/cloud/biaoju_back.tscn", "entry": "cloud.biaoju_yard.hall_arrival", "interior": true },
 		{ "id": "cloud.bookstore_house", "region": "cloud", "scene": "res://scenes/world/cloud/bookstore_house.tscn", "entry": "cloud.bookstore.wroad1_entry", "interior": true },
 		{ "id": "cloud.butchery_house", "region": "cloud", "scene": "res://scenes/world/cloud/butchery_house.tscn", "entry": "cloud.butchery.nwroad1_entry", "interior": true },
 		{ "id": "cloud.drugstore_house", "region": "cloud", "scene": "res://scenes/world/cloud/drugstore_house.tscn", "entry": "cloud.drugstore.nroad1_entry", "interior": true },
@@ -59,6 +60,9 @@
 		{ "id": "cloud.eroad2", "map": "cloud.outdoor", "rooms": ["es2:u/cloud/eroad2"] },
 		{ "id": "cloud.park", "map": "cloud.outdoor", "rooms": ["es2:u/cloud/park"] },
 		{ "id": "cloud.biaoju", "map": "cloud.biaoju_house", "indoors": true, "rooms": ["es2:u/cloud/biaoju"] },
+		{ "id": "cloud.biaoju_yard", "map": "cloud.biaoju_back", "rooms": ["native:cloud/biaoju_yard"] },
+		{ "id": "cloud.biaoju_account", "map": "cloud.biaoju_back", "indoors": true, "rooms": ["native:cloud/biaoju_account"] },
+		{ "id": "cloud.biaoju_wing", "map": "cloud.biaoju_back", "indoors": true, "rooms": ["native:cloud/biaoju_wing"] },
 		{ "id": "cloud.eroad3", "map": "cloud.outdoor", "rooms": ["es2:u/cloud/eroad3"] },
 		{ "id": "cloud.rich", "map": "cloud.rich_house", "indoors": true, "rooms": ["es2:u/cloud/rich"], "distinct": true },
 		{ "id": "cloud.m_house", "map": "cloud.rich_house", "indoors": true, "rooms": ["es2:u/cloud/m_house"] },
@@ -107,11 +111,14 @@
 		{ "id": "cloud.duchang.north", "from_zone": "cloud.duchang", "to_zone": "cloud.eroad1", "to_spawn": "cloud.eroad1.duchang_return", "legacy_room": "es2:u/cloud/duchang", "legacy_command": "north" },
 		{ "id": "cloud.eroad2.south", "from_zone": "cloud.eroad2", "to_zone": "cloud.biaoju", "to_spawn": "cloud.biaoju.eroad2_entry", "legacy_room": "es2:u/cloud/eroad2", "legacy_command": "south" },
 		{ "id": "cloud.biaoju.north", "from_zone": "cloud.biaoju", "to_zone": "cloud.eroad2", "to_spawn": "cloud.eroad2.biaoju_return", "legacy_room": "es2:u/cloud/biaoju", "legacy_command": "north" },
+		{ "id": "cloud.biaoju.south", "from_zone": "cloud.biaoju", "to_zone": "cloud.biaoju_yard", "to_spawn": "cloud.biaoju_yard.hall_arrival", "legacy_room": "es2:u/cloud/biaoju", "legacy_command": "south" },
+		{ "id": "cloud.biaoju_yard.north", "from_zone": "cloud.biaoju_yard", "to_zone": "cloud.biaoju", "to_spawn": "cloud.biaoju.yard_return", "legacy_room": "native:cloud/biaoju_yard", "legacy_command": "north" },
 		{ "id": "cloud.eroad3.north", "from_zone": "cloud.eroad3", "to_zone": "cloud.rich", "to_spawn": "cloud.rich.eroad3_entry", "legacy_room": "es2:u/cloud/eroad3", "legacy_command": "north" },
 		{ "id": "cloud.rich.south", "from_zone": "cloud.rich", "to_zone": "cloud.eroad3", "to_spawn": "cloud.eroad3.rich_return", "legacy_room": "es2:u/cloud/rich", "legacy_command": "south" }
 	],
 	"services": [
-		{ "id": "cloud.entrance.coach", "kind": "coach", "zone": "cloud.entrance", "name": "车马行", "reach": 96, "arrival": "cloud.entrance.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" }
+		{ "id": "cloud.entrance.coach", "kind": "coach", "zone": "cloud.entrance", "name": "车马行", "reach": 96, "arrival": "cloud.entrance.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" },
+		{"id": "cloud.biaoju_yard.posts", "kind": "act", "zone": "cloud.biaoju_yard", "name": "木桩", "reach": 96, "legacy_source": "native: 师娘彩蛋第二批 Z2 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.4 第 1 场「账房」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — the 镖局's back yard and its two 木桩: anyone may practise a round of the blade on them; a grown 振远 disciple with 春风快意刀 at 40 is watched from the 账房 window by 温芦雪, who tells them where their 连 went wide.", "act": {"verb": "练刀", "acts": [{"when": {"all": [{"cond": "zhenyuan.wen_welcome"}, {"not": {"mark": "见过温芦雪"}}]}, "steps": [{"line": "你对着木桩走了一趟春风快意刀。刀刀换招，一刀快过一刀，最后那一刀砍在桩上，「笃」的一声。\n"}, {"line": "西边账房的窗子推开了半扇。一个女人的声音从窗里传出来，不高，算盘珠子还在响：\n"}, {"line": "「最后那一刀连是连上了，可砍偏了——桩子要是个人，这一刀落在他刀背上。」\n"}, {"line": "「春风拂人醉，是剑秋教你的？……进来说话。」\n"}, {"mark": "见过温芦雪"}]}, {"steps": [{"line": "你对着木桩走了一趟春风快意刀，桩上又多了几道新的刀痕。\n"}]}]}}
 	],
 	"doors": [
 		{ "id": "cloud.tearoom.door", "name": "木雕门", "zones": ["cloud.tearoom", "cloud.tea_corridor"], "reach": 90, "legacy_room": "es2:u/cloud/tearoom" },

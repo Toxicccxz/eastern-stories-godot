@@ -22,6 +22,12 @@
 			"hurt_weights": {"guard": 3, "feint": 2}
 		},
 		{
+			"id": "feeds_feints",
+			"name": "喂招",
+			"weights": {"quick": 0, "heavy": 0, "guard": 0, "plain": 0, "feint": 1},
+			"specials": false
+		},
+		{
 			"id": "beast",
 			"name": "兽",
 			"weights": {"quick": 2},

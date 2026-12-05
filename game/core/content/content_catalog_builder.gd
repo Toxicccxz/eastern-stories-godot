@@ -420,6 +420,8 @@ func _check_guides() -> void:
 				_errors.append("%s.guides: unknown skill '%s'" % [origin, guide.skill_id])
 			elif skill.skeleton == null or skill.skeleton.style_line.is_empty():
 				_errors.append("%s.guides: '%s' has no skeleton with a style_line to show" % [origin, guide.skill_id])
+			if guide.when != null:
+				_check_condition("%s.guides.%s.when" % [origin, guide.npc_id], guide.when)
 			var npc: NpcDefinition = _npcs.get(guide.npc_id)
 			if npc == null or not npc.can_speak():
 				_errors.append("%s.guides: '%s' is no NPC that speaks" % [origin, guide.npc_id])

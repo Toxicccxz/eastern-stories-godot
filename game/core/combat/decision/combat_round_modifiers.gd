@@ -18,6 +18,10 @@ class Fighter:
 	var move_tag: StringName = &""
 	## 战斗拍数 E: this fighter's beat runs now — its own blow is the beat's (CombatAttackerSnapshot.beat_blow).
 	var beat_blow: bool = false
+	## 师娘彩蛋第二批 Z2: the kind of move (快 / 重 / 虚 / 守) the blow of this fighter's special
+	## strikes with — a perform that strikes with what beats its target's move (「长亭送人远」);
+	## the special's attack takes their first move of that kind (CombatSpecialAttackSource). &"": any.
+	var strike_tag: StringName = &""
 
 	func add(p_attack: int, p_damage: int, p_dodge: int, p_parry: int) -> Fighter:
 		attack_percent += p_attack

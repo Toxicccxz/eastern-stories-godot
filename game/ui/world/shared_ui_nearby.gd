@@ -436,6 +436,9 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 	# 战斗拍数 D: a school's guide explains its way (its own 打听 topic) and spars three harmless
 	# rounds to show it; the rounds are refused in its words (greyed with them).
 	var guide: FamilyDefinition.SchoolGuide = GameContent.catalog().guide_of_npc(definition.definition_id)
+	# 师娘彩蛋第二批 Z2: a school's second guide offers its rows only to whom its `when` holds for.
+	if guide != null and not guide.offered_to(_player.state):
+		guide = null
 	if guide != null and map.selection.can_ask(npc):
 		# TRANSLATORS: the popup row on a school's guide: asks them how the school fights (their 打听 topic).
 		offered.append(InteractionOption.new("请教打法", _after(select, actions.teach_context), tr("听{npc}用自己的话讲这门功夫怎么打。").format({"npc": name})))

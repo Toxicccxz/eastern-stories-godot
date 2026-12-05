@@ -1,0 +1,52 @@
+{
+  "indoor": true,
+  "courtyard": true,
+  "cutaway_rooms": true,
+  "camera_size": 24,
+  "note": "镖局后院 (native:cloud/biaoju_yard, biaoju_account, biaoju_wing; 师娘彩蛋第二批 Z2): a yard of beaten earth behind the hall, the two 木桩 scored with cuts by the west wall, the water vat with a wiping cloth; the 账房 to the west, its window on the posts, ledgers stacked square, an abacus worn bright, a blade with a faded red tassel on the wall; 温芦雪's 厢房 to the east behind a bamboo blind, plain and swept, a bronze mirror and a comb, an old painting of reeds over the bed. Cloud's grey-green paving left behind for packed earth; warm wood inside.",
+  "palette": {
+    "wood": ["6e5440", "7a5e48", "634a38"],
+    "wall": "c6bfa9"
+  },
+  "wall_height": 2.5,
+  "ground": {
+    "floor_yard": {"style": "scree", "colors": ["9c8a6c", "a69476", "927f62"], "gravel": 0.12, "stones": 0.02, "pebbles": ["b2a284", "a29274"], "note": "packed earth, beaten hard and flat by the escorts' feet"},
+    "floor_wood": {"style": "boards", "colors": ["7a5e48", "866a52", "6e5440"], "note": "old boards"}
+  },
+  "flora": {
+    "grass_density": 0.04,
+    "density": {"floor_yard": 0.02, "floor_wood": 0.0},
+    "grass_colors": ["7c8c4c", "8c9c56", "6e7e42"],
+    "flower_threshold": 1.0,
+    "tree_kinds": [],
+    "wind": 0.3,
+    "butterflies": 0
+  },
+  "life": {
+    "cloud.biaoju_account": {"walls": "plaster"},
+    "cloud.biaoju_wing": {"walls": "plaster"}
+  },
+  "props": [
+    {"kind": "window", "at": [-352, -40], "size": [80, 16], "rotation": 90, "note": "the 账房 window on the posts, pushed half open"},
+    {"kind": "wall_sword", "at": [-880, -120], "size": [48, 8], "rotation": 90, "wall_mounted": true, "note": "陈剑秋's blade on the 账房 wall, its red tassel faded"},
+    {"kind": "candlestick", "at": [-560, -96], "size": [12, 12], "elevation": 1.2, "height": 0.4, "note": "the lamp on the ledger table"},
+    {"kind": "glow", "at": [-600, -60], "color": "ffc078", "day": 0.1, "night": 0.75, "range": 5.0, "height": 1.0},
+    {"kind": "clutter", "at": [-720, 160], "size": [64, 32], "items": ["books", "books"], "rotation": 0, "note": "ledgers waiting to be bound"},
+    {"kind": "clutter", "at": [-460, -170], "size": [48, 32], "items": ["cups"], "rotation": 0},
+    {"kind": "wall_scroll", "at": [620, -206], "size": [64, 8], "wall_mounted": true, "note": "the old painting of reeds over her bed, the 芦花 white as snow"},
+    {"kind": "curtain", "at": [336, 40], "size": [64, 16], "rotation": 90, "note": "the bamboo blind over the 厢房 door"},
+    {"kind": "slippers", "at": [700, 60], "size": [24, 16]},
+    {"kind": "hanging_lantern", "at": [620, 0], "flicker": 0.05},
+    {"kind": "hanging_lantern", "at": [-8, -200], "flicker": 0.06, "note": "the lantern under the hall's back eaves"},
+    {"kind": "weapon_pegs", "at": [180, 228], "size": [96, 8], "wall_mounted": true, "note": "pegs for the escorts' practice blades"},
+    {"kind": "straw_patch", "at": [-120, 150], "size": [64, 48]},
+    {"kind": "scratches", "at": [-192, -24], "size": [64, 32], "note": "chips of wood round the posts"},
+    {"kind": "clutter", "at": [260, -150], "size": [64, 32], "items": ["bucket", "broom"], "rotation": 0}
+  ],
+  "ambience": {
+    "dust": [{"rect": [-640, -100, -560, -20], "count": 4, "color": "d8d0b0", "wind": [0.9, 0.6], "size": [0.07, 0.03, 0.09], "height": [1.5, 2.3], "note": "moths round the ledger lamp"}]
+  },
+  "actors": {
+    "default": {"coat": "7d7a62"}
+  }
+}
