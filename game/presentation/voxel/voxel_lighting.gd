@@ -576,15 +576,22 @@ func _apply() -> void:
 	for mat: StandardMaterial3D in windows:
 		mat.emission_energy_multiplier = amount*0.9*window_glow
 	_apply_bloom()
-	var night_light: Color = night_light_share(shares)
+	# Worked out for the first far thing only: most maps have none.
+	var night_light := Color.WHITE
+	var night_light_known: bool = false
 	for mat: StandardMaterial3D in hazes:
 		var opacity: Array = mat.get_meta("haze")
 		var alpha: float = lerpf(float(opacity[0]),float(opacity[1]),amount)
-		if mat.has_meta("day_color"):
-			var lit: Color = (mat.get_meta("day_color") as Color).srgb_to_linear()*night_light
-			mat.albedo_color = Color(lit.linear_to_srgb(),alpha)
-		else:
+		if not mat.has_meta("day_color"):
 			mat.albedo_color.a = alpha
+			continue
+		if not night_light_known:
+			night_light = night_light_share(shares)
+			night_light_known = true
+		var day_color: Color = mat.get_meta("day_color")
+		# Its own colour untouched while no night is in the light (no round trip through linear).
+		var shown: Color = day_color if night_light == Color.WHITE else (day_color.srgb_to_linear()*night_light).linear_to_srgb()
+		mat.albedo_color = Color(shown,alpha)
 	var fog_source: Dictionary = _source("fog")
 	if fog_source.has("fog"):
 		var fog: Dictionary = fog_source["fog"]
