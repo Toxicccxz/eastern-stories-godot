@@ -9,12 +9,17 @@ const SIDE: float = 70.0
 const BRUSH_PX: int = 30
 
 var word: String = ""
+## The square's side and the hand's size: smaller where the seal is struck on the scroll's paper.
+var side: float = SIDE
+var brush_px: int = BRUSH_PX
 ## How far the seal has come down as the page opens (0 above the wood .. 1 struck).
 var struck: float = 1.0:
 	set(value):
 		if not is_equal_approx(struck, value):
 			struck = value
 			queue_redraw()
+## What shows through where the stone is worn (the wood, or the paper it is struck on).
+var worn: Color = UiPalette.EBONY
 var _nicks: PackedVector2Array = []
 
 
@@ -57,10 +62,10 @@ func stacked() -> bool:
 
 func _plate() -> Vector2:
 	if stacked() or word.is_empty():
-		return Vector2(SIDE - 4, SIDE - 4)
+		return Vector2(side - 4, side - 4)
 	var font: Font = GameTheme.brush_font()
-	var px: int = GameTheme.brush_size(BRUSH_PX)
-	return Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 22.0, float(px) + 18.0)
+	var px: int = GameTheme.brush_size(brush_px)
+	return Vector2(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 22.0, float(px) + 16.0)
 
 
 func _draw() -> void:
@@ -76,7 +81,7 @@ func _draw() -> void:
 	draw_rect(seal, red)
 	draw_rect(seal.grow(-4.0), Color(UiPalette.BONE, 0.75 * alpha), false, 2.0)
 	var font: Font = GameTheme.brush_font()
-	var px: int = GameTheme.brush_size(BRUSH_PX)
+	var px: int = GameTheme.brush_size(brush_px)
 	var ink := Color(UiPalette.BONE, alpha)
 	if stacked():
 		for index: int in word.length():
@@ -89,14 +94,14 @@ func _draw() -> void:
 	# The stone's worn edge: bites out of the red where the wood shows through.
 	for nick: Vector2 in _nicks:
 		var along: float = nick.x * 4.0
-		var side: int = int(along)
-		var at: float = along - float(side)
+		var edge: int = int(along)
+		var at: float = along - float(edge)
 		var bite := Vector2(3.0 + nick.y * 4.0, 3.0 + nick.y * 3.0)
 		var where: Vector2
-		match side:
+		match edge:
 			0: where = Vector2(seal.position.x + at * plate.x, seal.position.y)
 			1: where = Vector2(seal.end.x - bite.x, seal.position.y + at * plate.y)
 			2: where = Vector2(seal.position.x + at * plate.x, seal.end.y - bite.y)
 			_: where = Vector2(seal.position.x, seal.position.y + at * plate.y)
-		draw_rect(Rect2(where, bite), Color(UiPalette.EBONY, alpha))
+		draw_rect(Rect2(where, bite), Color(worn, alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

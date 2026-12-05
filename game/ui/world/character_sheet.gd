@@ -1,56 +1,71 @@
 class_name CharacterSheet
 extends Container
-## The menu's 角色 page (角色页重做, DECISIONS「角色页」): who one is, shown as oneself. The player's
-## own voxel figure stands in the middle in a brush ring, turning slowly, their weapon in their
-## hand and their state in how they stand; beside it the name with the seal of what one is and
-## how far one has come (修为), 精 / 气 / 神 as bars that say three things each (VitalBar) and the
-## eight 天赋 as a star (GiftStar); under them the 历练 as a road (DeedTrail). The facts are
-## score.c's as before; every number is a StatCell with its line from stats_display.json, and
-## 法力, 灵力, 杀气 and 加力 only once used (现代基线 C, DECISIONS「数值用到才出现」).
+## The menu's 角色 page (角色页重做, DECISIONS「角色页」): who one is, shown as a painting and four
+## plain tables. At the left the player's 立绘 hangs as a scroll (PortraitScroll) under their name,
+## the seal of what one is (RankSeal) struck on its paper with a small seal for each thing seen
+## through; at the right four wells of one size, their headings on one line — 精气神 (bars that
+## say three things each: VitalBar), 修为, 天赋 (the eight gifts as a star: GiftStar) and 装备 —
+## and under them the 历练 as a road (DeedTrail). The facts are score.c's as before; every number
+## is a StatCell with its line from stats_display.json, and 法力, 灵力, 杀气 and 加力 only once
+## used (现代基线 C, DECISIONS「数值用到才出现」).
 
-## What stands in the page's middle (角色页重做, three looks for the owner to choose from):
-## FIGURE 立像 the player's voxel figure in its ring; SCROLL 画轴 their 立绘 on a hanging scroll;
-## CHART 星盘 the gifts' star grown large with 精 / 气 / 神 as arcs round it.
-enum Look { FIGURE, SCROLL, CHART }
-
-## Under this width the page stacks in two columns and scrolls.
+## Under this width the page stacks and scrolls.
 const COMPACT_WIDTH: float = 900.0
 const GAP: float = 14.0
-## The page opening (seconds): the seal struck, the ring drawn and the figure there, the bars
-## run out one after the other, the star's rays grown, the road's marks struck.
-const OPEN_SEAL: Vector2 = Vector2(0.0, 0.15)
-const OPEN_RING: Vector2 = Vector2(0.12, 0.47)
-const OPEN_FIGURE: Vector2 = Vector2(0.2, 0.5)
-const OPEN_SCROLL: Vector2 = Vector2(0.1, 0.75)
-const OPEN_BARS: Vector2 = Vector2(0.42, 0.78)
-const OPEN_BAR_STEP: float = 0.08
-const OPEN_STAR: Vector2 = Vector2(0.5, 0.86)
-const OPEN_DEEDS: Vector2 = Vector2(0.62, 0.95)
+## The scroll's column: its share of the page's width, within these.
+const HUNG_SHARE: float = 0.24
+const HUNG_LEAST: float = 236.0
+const HUNG_MOST: float = 300.0
+## The least height the scroll hangs at (the page scrolls under it).
+const HUNG_HIGH: float = 300.0
+## The page opening (seconds, all within one): the scroll let down, the seal struck on it, the
+## wells in from the right one after the other, then together the bars run out, the star's rays
+## grow and the marks are struck. With the menu's fade off (the suites) everything is there at once.
+const OPEN_SCROLL: Vector2 = Vector2(0.0, 0.56)
+const OPEN_SEAL: Vector2 = Vector2(0.5, 0.68)
+const OPEN_WELLS: Vector2 = Vector2(0.28, 0.54)
+const OPEN_WELL_STEP: float = 0.06
+const OPEN_FILL: Vector2 = Vector2(0.55, 1.0)
+## The scroll runs a little past its length (this share of it) and comes back, over the last of
+## its time (this share of that).
+const OPEN_PAST: float = 0.03
+const OPEN_SETTLE: float = 0.18
+const OPEN_BAR_STEP: float = 0.04
+## How far a well comes in from (pixels).
+const SLIDE: float = 18.0
+## The seal's side on the scroll's paper.
+const SEAL_SIDE: float = 52.0
+const SEAL_BRUSH: int = 22
+const SEAL_SIDE_SMALL: float = 40.0
+const SEAL_BRUSH_SMALL: int = 16
+const NAME_BRUSH: int = 42
 
 var identity: Label
 ## Gender and age under the name.
 var about: Label
+## The title beside the name (rankd.c's rank word is the seal).
 var rank: Label
 var seal: RankSeal
-var look: Look = Look.FIGURE
-var figure: CharacterFigureView
 var portrait: PortraitScroll
 ## What ails one (the HUD's conditions line), or that nothing does.
 var condition: Label
+## 精 / 气 / 神 and 内力 / 法力 / 灵力: each a row of its name, its bar and its numbers.
 var resource_bars: Dictionary[StringName, VitalBar] = {}
 var resource_values: Dictionary[StringName, Label] = {}
 var force_bar: VitalBar
 ## The numbers by their stats_display.json IDs.
 var cells: Dictionary[StringName, StatCell] = {}
-## A2: unspent potential against the cap, and 落后补偿 while it applies.
-var potential_cap: StatCell
+## A2: unspent potential against the cap, and 落后补偿 while it applies (its whole line on the
+## mouse and the keys).
+var potential_cap: PairCell
 var potential_bar: VitalBar
-var catch_up: Label
+var catch_up: StatCell
 var kills: StatCell
+var burden_bar: VitalBar
 var star: GiftStar
 ## 前两小时 A: the one-time 历练 rewards given (CharacterState.milestones), as a road.
 var trail: DeedTrail
-## How many 历练 marks the road shows; the rest is a count.
+## The most 历练 marks the road shows; the rest is a count.
 const MILESTONES_SHOWN: int = 8
 
 ## What one has on: the weapons in hand and each thing worn, a small picture and its name.
@@ -64,15 +79,18 @@ var icons: ItemIcons:
 		if icons != null:
 			icons.icon_ready.connect(_on_icon_ready)
 
+## The name over the scroll.
 var _plate: VBoxContainer
-var _gear: VBoxContainer
+## The wells in the order they come in: 精气神, 修为, 天赋, 装备, 历练.
+var _wells: Array[PanelContainer] = []
+## Where each well rests (the opening slides it there).
+var _rests: Dictionary[PanelContainer, Rect2] = {}
+var _tracks: GridContainer
 var _gear_grid: GridContainer
 var _gear_shown: String = "-"
-var _body: VBoxContainer
-var _nature: VBoxContainer
-var _deeds: VBoxContainer
 var _conditions: ConditionSystem = ConditionSystem.new()
-## Seconds since the page opened; past the last of the OPEN_ times nothing moves but the figure.
+## Seconds since the page opened; past the last of the OPEN_ times nothing moves but the scroll's
+## tassels and petals.
 var _opened: float = 10.0
 var _brush: int = -1
 
@@ -80,98 +98,141 @@ var _brush: int = -1
 func _init() -> void:
 	name = "CharacterSheet"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_plate = _column("Plate")
+	_plate = VBoxContainer.new()
+	_plate.name = "Plate"
+	_plate.add_theme_constant_override("separation", 0)
+	add_child(_plate)
 	var who := HBoxContainer.new()
 	who.name = "Who"
 	who.add_theme_constant_override("separation", 10)
 	_plate.add_child(who)
-	var names := VBoxContainer.new()
-	names.name = "Names"
-	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.add_theme_constant_override("separation", 2)
-	who.add_child(names)
-	identity = _line(names, "Identity")
+	identity = _line(who, "Identity")
 	identity.theme_type_variation = &"TitleLabel"
-	about = _line(names, "About")
-	about.theme_type_variation = &"MutedLabel"
-	seal = RankSeal.new()
-	seal.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	who.add_child(seal)
-	rank = _line(_plate, "Rank")
+	identity.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	identity.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rank = _line(who, "Rank")
+	rank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rank.size_flags_vertical = Control.SIZE_SHRINK_END
 	rank.add_theme_color_override("font_color", UiPalette.GOLD)
-	_rule(_plate)
-	_heading(_plate, "修为")
-	_cells(_plate, "Progress", [&"combat_experience", &"potential"])
-	potential_cap = StatCell.new("PotentialCap")
-	potential_cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_plate.add_child(potential_cap)
-	potential_bar = VitalBar.new("PotentialBar", UiPalette.GOLD, 8.0)
-	_plate.add_child(potential_bar)
-	catch_up = _line(_plate, "CatchUp")
-	catch_up.add_theme_color_override("font_color", UiPalette.GOLD.darkened(0.15))
-	_cells(_plate, "Standing", [&"bellicosity", &"score"])
-	kills = StatCell.new("Kills")
-	kills.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_plate.add_child(kills)
-	_gear = _column("Gear")
-	_heading(_gear, "装备")
-	_gear_grid = GridContainer.new()
-	_gear_grid.name = "Worn"
-	_gear_grid.columns = 2
-	_gear_grid.add_theme_constant_override("h_separation", 10)
-	_gear_grid.add_theme_constant_override("v_separation", 4)
-	_gear.add_child(_gear_grid)
-	figure = CharacterFigureView.new()
-	add_child(figure)
+	var facts := HBoxContainer.new()
+	facts.name = "Facts"
+	_plate.add_child(facts)
+	about = _line(facts, "About")
+	about.theme_type_variation = &"MutedLabel"
+	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	condition = _line(facts, "Condition")
+	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
 	portrait = PortraitScroll.new()
-	portrait.visible = false
 	add_child(portrait)
-	condition = Label.new()
-	condition.name = "Condition"
-	condition.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	condition.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	condition.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(condition)
-	_body = _column("Body")
-	var top := HBoxContainer.new()
-	top.name = "Tracks"
-	_body.add_child(top)
-	_heading(top, "精气神").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	seal = RankSeal.new()
+	seal.side = SEAL_SIDE
+	seal.brush_px = SEAL_BRUSH
+	seal.worn = UiPalette.PAPER.darkened(0.07)
+	add_child(seal)
+	_build_body()
+	_build_progress()
+	_build_nature()
+	_build_gear()
+	_build_deeds()
+
+
+## 精气神: a row each of name, bar and numbers, 内力 (and 法力, 灵力 once used) under them the
+## same way; what the body needs in one muted line at the foot.
+func _build_body() -> void:
+	var rows: VBoxContainer = _well("Body", "精气神")
 	cells[&"tracks"] = StatCell.new("Columns")
-	cells[&"tracks"].add_theme_color_override("font_color", UiPalette.MUTED)
+	cells[&"tracks"].add_theme_color_override("font_color", UiPalette.DIM)
 	cells[&"tracks"].set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	top.add_child(cells[&"tracks"])
-	for entry: Array in [[&"essence", SharedGameplayLayout.ESSENCE_COLOR], [&"vitality", SharedGameplayLayout.VITALITY_COLOR], [&"spirit", SharedGameplayLayout.SPIRIT_COLOR]]:
-		_resource(_body, entry[0], entry[1])
-	var force := HBoxContainer.new()
-	force.name = "Force"
-	force.add_theme_constant_override("separation", 12)
-	_body.add_child(force)
-	cells[&"force"] = StatCell.new("Force")
-	# Beside its bar on one line (a wrapped label in a row shrinks to a column of characters).
-	cells[&"force"].set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	force.add_child(cells[&"force"])
-	force_bar = VitalBar.new("ForceBar", Color("8fd3c8"), 8.0)
-	force_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	force_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	force.add_child(force_bar)
-	_cells(_body, "Powers", [&"enforce", &"mana", &"atman"])
-	_cells(_body, "Supplies", [&"food", &"water", &"burden", &"weight"])
-	for stat_id: StringName in [&"burden", &"weight"]:
-		cells[stat_id].add_theme_color_override("font_color", UiPalette.MUTED)
-	_nature = _column("Nature")
-	_heading(_nature, "天赋")
+	rows.get_node("Head").add_child(cells[&"tracks"])
+	_tracks = GridContainer.new()
+	_tracks.name = "Tracks"
+	_tracks.columns = 3
+	_tracks.add_theme_constant_override("h_separation", 12)
+	_tracks.add_theme_constant_override("v_separation", 6)
+	rows.add_child(_tracks)
+	for entry: Array in [[&"essence", SharedGameplayLayout.ESSENCE_COLOR, 12.0], [&"vitality", SharedGameplayLayout.VITALITY_COLOR, 12.0], [&"spirit", SharedGameplayLayout.SPIRIT_COLOR, 12.0], [&"force", Color("8fd3c8"), 8.0], [&"mana", Color("b79be0"), 8.0], [&"atman", Color("e0c27a"), 8.0]]:
+		_track(entry[0], entry[1], entry[2])
+	force_bar = resource_bars[&"force"]
+	var spacer := Control.new()
+	spacer.name = "Spacer"
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(spacer)
+	_cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED)
+
+
+## 修为: each number a pair, its name at the left and its value at the right; what one may still
+## spend as a bar; 杀气, 综合评价 and the dead in one muted line at the foot.
+func _build_progress() -> void:
+	var rows: VBoxContainer = _well("Progress", "修为")
+	catch_up = StatCell.new("CatchUp")
+	catch_up.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	catch_up.add_theme_color_override("font_color", UiPalette.LANTERN)
+	rows.get_node("Head").add_child(catch_up)
+	for stat_id: StringName in [&"combat_experience", &"potential"]:
+		cells[stat_id] = PairCell.new(String(stat_id).capitalize().replace(" ", ""))
+		rows.add_child(cells[stat_id])
+	potential_cap = PairCell.new("PotentialCap")
+	rows.add_child(potential_cap)
+	potential_bar = VitalBar.new("PotentialBar", UiPalette.GOLD, 8.0)
+	rows.add_child(potential_bar)
+	var spacer := Control.new()
+	spacer.name = "Spacer"
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(spacer)
+	var standing: HFlowContainer = _cells(rows, "Standing", [&"bellicosity", &"score"], UiPalette.MUTED)
+	kills = StatCell.new("Kills")
+	kills.add_theme_color_override("font_color", UiPalette.MUTED)
+	standing.add_child(kills)
+
+
+func _build_nature() -> void:
+	var rows: VBoxContainer = _well("Nature", "天赋")
 	star = GiftStar.new()
 	star.base = NewPlayerInitializationPolicy.BIRTH_GIFT
 	star.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_nature.add_child(star)
+	rows.add_child(star)
 	for stat_id: StringName in star.cells:
 		cells[stat_id] = star.cells[stat_id]
-	_deeds = _column("Milestones")
-	# TRANSLATORS: the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
-	_heading(_deeds, "历练")
+
+
+## 装备: what one has on, two to a row; what one carries against what one can at the foot.
+func _build_gear() -> void:
+	var rows: VBoxContainer = _well("Gear", "装备")
+	_gear_grid = GridContainer.new()
+	_gear_grid.name = "Worn"
+	_gear_grid.columns = 2
+	_gear_grid.add_theme_constant_override("h_separation", 12)
+	_gear_grid.add_theme_constant_override("v_separation", 6)
+	rows.add_child(_gear_grid)
+	var spacer := Control.new()
+	spacer.name = "Spacer"
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(spacer)
+	cells[&"burden"] = PairCell.new("Burden")
+	rows.add_child(cells[&"burden"])
+	burden_bar = VitalBar.new("BurdenBar", UiPalette.STONE, 6.0)
+	rows.add_child(burden_bar)
+
+
+## 历练: the road, its heading at its head.
+func _build_deeds() -> void:
+	var frame := PanelContainer.new()
+	frame.name = "Milestones"
+	frame.theme_type_variation = &"WellPanel"
+	add_child(frame)
+	_wells.append(frame)
 	trail = DeedTrail.new()
-	_deeds.add_child(trail)
+	frame.add_child(trail)
+	var title := Label.new()
+	title.name = "Heading"
+	# TRANSLATORS: the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
+	title.text = "历练"
+	title.theme_type_variation = &"HeadingLabel"
+	trail.set_heading(title)
 
 
 ## Fills the sheet from the player's state, in the shown language.
@@ -184,28 +245,25 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	identity.text = (tr("(鬼气) ") if state.ghost else "") + player.facts.display_name
 	# TRANSLATORS: the character sheet (score), under the name: gender and age.
 	about.text = tr("{gender} · {age}岁").format({"gender": tr(state.gender), "age": player.facts.age})
-	# rankd.c's rank (【 武  者 】) is the seal; the title stands under the name.
+	# rankd.c's rank (【 武  者 】) is the seal on the scroll; the title stands beside the name.
 	seal.show_rank(tr(RankWords.query_rank(state.gender, state.affiliation.class_id, CrimeRecord.thief(state), state.ghost)), "")
 	rank.text = player.shown_title()
-	rank.visible = not rank.text.is_empty()
-	figure.show_player(player)
 	portrait.show_portrait(PersonPortraits.full(PersonPortraits.player_id(String(state.gender))))
+	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
 	var ailing: Array[String] = _conditions.shown_names(state)
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
-	# TRANSLATORS: the character sheet, under the figure: nothing ails one (no poison, no drink, no cold).
+	# TRANSLATORS: the character sheet, under the name: nothing ails one (no poison, no drink, no cold).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else tr("无恙")
 	condition.add_theme_color_override("font_color", UiPalette.WARNING if not ailing.is_empty() else UiPalette.DIM)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
-	_show_resource(&"essence", state.essence)
-	_show_resource(&"vitality", state.vitality)
-	_show_resource(&"spirit", state.spirit)
-	_show(state, &"force", "%d / %d" % [state.recovery.inner_force.current, state.recovery.inner_force.maximum])
-	force_bar.show_track(state.recovery.inner_force.current, state.recovery.inner_force.maximum, state.recovery.inner_force.maximum)
-	force_bar.tooltip_text = StatCell.stat_hint(&"force")
+	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
+	_show_track(state, &"vitality", state.vitality.current, state.vitality.effective, state.vitality.maximum, true)
+	_show_track(state, &"spirit", state.spirit.current, state.spirit.effective, state.spirit.maximum, true)
+	_show_track(state, &"force", state.recovery.inner_force.current, state.recovery.inner_force.maximum, state.recovery.inner_force.maximum, false)
+	_show_track(state, &"mana", state.recovery.mana.current, state.recovery.mana.maximum, state.recovery.mana.maximum, false)
+	_show_track(state, &"atman", state.recovery.atman.current, state.recovery.atman.maximum, state.recovery.atman.maximum, false)
 	_show(state, &"enforce", str(attr.force_factor))
-	_show(state, &"mana", "%d / %d" % [state.recovery.mana.current, state.recovery.mana.maximum])
-	_show(state, &"atman", "%d / %d" % [state.recovery.atman.current, state.recovery.atman.maximum])
 	_show(state, &"food", str(state.recovery.food))
 	_show(state, &"water", str(state.recovery.water))
 	_show(state, &"combat_experience", str(state.progression.combat_experience))
@@ -225,13 +283,27 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 		star.show_gift(stat_id, gifts[stat_id])
 	var lines: Array[Dictionary] = milestone_lines(state)
 	lines.reverse()
-	var over: int = state.milestones.size() - MILESTONES_SHOWN
-	# TRANSLATORS: the character sheet's 历练 block: {count} more rewards than the lines shown.
-	trail.show_deeds(lines, tr("……还有 {count} 项").format({"count": over}) if over > 0 else "")
+	trail.show_deeds(lines, state.milestones.size())
 	if session != null:
 		var carried: int = session.inventory_state().contents_weight(ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, player.character_id))
 		_show(state, &"burden", "%d / %d" % [carried, player.maximum_encumbrance])
+		burden_bar.show_track(mini(carried, player.maximum_encumbrance), player.maximum_encumbrance, player.maximum_encumbrance)
+		burden_bar.tooltip_text = StatCell.stat_hint(&"burden")
 		_show(state, &"weight", str(player.body_facts.body_weight))
+	queue_sort()
+
+
+## What one has seen through, oldest first, by kind (the road's sealed kinds): the small seals on
+## the scroll.
+func _seen_through(state: CharacterState) -> PackedStringArray:
+	var keys: Array[String] = state.milestones.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return int(state.milestones[a]) < int(state.milestones[b]))
+	var kinds := PackedStringArray()
+	for key: String in keys:
+		var kind: String = key.get_slice("/", 0)
+		if DeedTrail.SEALED.has(kind):
+			kinds.append(kind)
+	return kinds
 
 
 ## What one has on, weapons first: a picture and a name each; made again only when it changes.
@@ -263,10 +335,10 @@ func _show_gear(player: WorldPlayerRuntimeState) -> void:
 		var row := HBoxContainer.new()
 		row.name = "Worn%d" % gear_names.size()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_constant_override("separation", 6)
+		row.add_theme_constant_override("separation", 8)
 		var picture := TextureRect.new()
 		picture.name = "Picture"
-		picture.custom_minimum_size = Vector2(26, 26)
+		picture.custom_minimum_size = Vector2(28, 28)
 		picture.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -284,8 +356,6 @@ func _show_gear(player: WorldPlayerRuntimeState) -> void:
 		row.add_child(cell)
 		_gear_grid.add_child(row)
 		gear_names.append(cell)
-	_gear.visible = not gear_names.is_empty()
-	queue_sort()
 
 
 func _on_icon_ready(item_definition_id: StringName, texture: Texture2D) -> void:
@@ -303,30 +373,13 @@ func _follow_hand() -> void:
 	_brush = brush
 	if brush == 1:
 		identity.add_theme_font_override("font", GameTheme.brush_font())
-		identity.add_theme_font_size_override("font_size", 56)
+		identity.add_theme_font_size_override("font_size", NAME_BRUSH)
 	else:
 		identity.remove_theme_font_override("font")
 		identity.remove_theme_font_size_override("font_size")
 
 
 # --- the page's own layout ---
-
-
-## Changes what stands in the middle and how the page is laid round it.
-func set_look(value: Look) -> void:
-	look = value
-	figure.visible = look == Look.FIGURE
-	portrait.visible = look == Look.SCROLL
-	var arcs: Array[VitalBar] = []
-	for key: StringName in resource_bars:
-		resource_bars[key].visible = look != Look.CHART
-		if look == Look.CHART:
-			arcs.append(resource_bars[key])
-	star.rings = arcs
-	star.scale_up = 1.45 if look == Look.CHART else 1.0
-	queue_sort()
-	if is_visible_in_tree():
-		_open()
 
 
 func _notification(what: int) -> void:
@@ -336,79 +389,82 @@ func _notification(what: int) -> void:
 		_open()
 
 
+## The heights the two rows of wells and the road ask for: [精气神 | 修为], [天赋 | 装备], 历练.
+func _asked() -> Vector3:
+	return Vector3(
+		maxf(_wells[0].get_combined_minimum_size().y, _wells[1].get_combined_minimum_size().y),
+		maxf(_wells[2].get_combined_minimum_size().y, _wells[3].get_combined_minimum_size().y),
+		_wells[4].get_combined_minimum_size().y)
+
+
 func _get_minimum_size() -> Vector2:
-	if _plate == null:
+	if _plate == null or _wells.size() < 5:
 		return Vector2.ZERO
-	var road: float = _deeds.get_combined_minimum_size().y
+	var asked: Vector3 = _asked()
+	var band: float = _plate.get_combined_minimum_size().y
 	if size.x > 0.0 and size.x < COMPACT_WIDTH:
-		var first: float = 220.0 + condition.get_combined_minimum_size().y + GAP + _plate.get_combined_minimum_size().y + (_gear.get_combined_minimum_size().y + GAP if _gear.visible else 0.0)
-		var second: float = _body.get_combined_minimum_size().y + GAP + _nature.get_combined_minimum_size().y
-		return Vector2(0, maxf(first, second) + GAP + road)
-	var who: float = _plate.get_combined_minimum_size().y + (_gear.get_combined_minimum_size().y + GAP if _gear.visible else 0.0)
-	var told: float = condition.get_combined_minimum_size().y
-	if look == Look.CHART:
-		return Vector2(0, maxf(maxf(who, _body.get_combined_minimum_size().y), _nature.get_combined_minimum_size().y + told + 2.0) + GAP + road)
-	return Vector2(0, maxf(maxf(who, 300.0), _body.get_combined_minimum_size().y + GAP + _nature.get_combined_minimum_size().y) + GAP + road)
+		var beside: float = _wells[0].get_combined_minimum_size().y + GAP + _wells[1].get_combined_minimum_size().y
+		return Vector2(0, maxf(band + HUNG_HIGH, beside) + GAP + asked.y + GAP + asked.z)
+	return Vector2(0, maxf(band + HUNG_HIGH, asked.x + asked.y + asked.z + GAP * 2.0))
 
 
 func _arrange() -> void:
+	if _wells.size() < 5:
+		return
 	var wide: float = size.x
-	var road: float = _deeds.get_combined_minimum_size().y
-	var told: float = condition.get_combined_minimum_size().y
+	var high: float = size.y
+	var asked: Vector3 = _asked()
+	var band: float = _plate.get_combined_minimum_size().y
 	if wide < COMPACT_WIDTH:
-		var first: float = floorf(wide * 0.42)
-		fit_child_in_rect(figure, Rect2(0, 0, first, 220.0))
-		fit_child_in_rect(portrait, Rect2(0, 0, first, 220.0))
-		fit_child_in_rect(condition, Rect2(0, 220.0, first, told))
-		var plate_high: float = _plate.get_combined_minimum_size().y
-		fit_child_in_rect(_plate, Rect2(0, 220.0 + told + GAP, first, plate_high))
-		var worn: float = _gear.get_combined_minimum_size().y if _gear.visible else 0.0
-		if _gear.visible:
-			fit_child_in_rect(_gear, Rect2(0, 220.0 + told + GAP * 2.0 + plate_high, first, worn))
-		var body_high: float = _body.get_combined_minimum_size().y
-		fit_child_in_rect(_body, Rect2(first + GAP, 0, wide - first - GAP, body_high))
-		fit_child_in_rect(_nature, Rect2(first + GAP, body_high + GAP, wide - first - GAP, _nature.get_combined_minimum_size().y))
-		var under: float = maxf(220.0 + told + GAP + plate_high + (worn + GAP if _gear.visible else 0.0), body_high + GAP + _nature.get_combined_minimum_size().y)
-		fit_child_in_rect(_deeds, Rect2(0, under + GAP, wide, road))
+		# Narrow: the scroll beside 精气神 over 修为, then 天赋 beside 装备, then the road.
+		var hung: float = floorf(wide * 0.36)
+		var first: float = _wells[0].get_combined_minimum_size().y
+		var second: float = _wells[1].get_combined_minimum_size().y
+		var top: float = maxf(band + HUNG_HIGH, first + GAP + second)
+		fit_child_in_rect(_plate, Rect2(0, 0, hung, band))
+		fit_child_in_rect(portrait, Rect2(0, band, hung, top - band))
+		_rest(0, Rect2(hung + GAP, 0, wide - hung - GAP, first))
+		_rest(1, Rect2(hung + GAP, first + GAP, wide - hung - GAP, top - first - GAP))
+		var half: float = floorf((wide - GAP) * 0.5)
+		_rest(2, Rect2(0, top + GAP, half, asked.y))
+		_rest(3, Rect2(half + GAP, top + GAP, wide - half - GAP, asked.y))
+		_rest(4, Rect2(0, top + GAP * 2.0 + asked.y, wide, asked.z))
 	else:
-		var top: float = maxf(size.y - road - GAP, 300.0)
-		var worn: float = _gear.get_combined_minimum_size().y if _gear.visible else 0.0
-		var body_high: float = _body.get_combined_minimum_size().y
-		var left: float = clampf(wide * 0.26, 270.0, 320.0)
-		match look:
-			Look.CHART:
-				# The star and its arcs in the middle; who one is to the left, the numbers to the right.
-				var right_wide: float = clampf(wide * 0.3, 300.0, 400.0)
-				_place_plate(Rect2(0, 0, left, top), worn)
-				fit_child_in_rect(_nature, Rect2(left + GAP, 0, wide - left - right_wide - GAP * 2.0, top - told - 2.0))
-				fit_child_in_rect(condition, Rect2(left + GAP, top - told, wide - left - right_wide - GAP * 2.0, told))
-				fit_child_in_rect(_body, Rect2(wide - right_wide, 0, right_wide, body_high))
-			Look.SCROLL:
-				# The scroll hangs at the left; who one is beside it.
-				var hung: float = clampf(top * 0.62, 200.0, 320.0)
-				var right: float = hung + left + GAP * 2.0
-				fit_child_in_rect(portrait, Rect2(0, 0, hung, top - told - 2.0))
-				fit_child_in_rect(condition, Rect2(0, top - told, hung, told))
-				_place_plate(Rect2(hung + GAP, 0, left, top), worn)
-				fit_child_in_rect(_body, Rect2(right, 0, wide - right, body_high))
-				fit_child_in_rect(_nature, Rect2(right, body_high + GAP, wide - right, maxf(top - body_high - GAP, _nature.get_combined_minimum_size().y)))
-			_:
-				var middle: float = clampf(wide * 0.32, 280.0, 440.0)
-				var right: float = left + middle + GAP * 2.0
-				_place_plate(Rect2(0, 0, left, top), worn)
-				fit_child_in_rect(figure, Rect2(left + GAP, 0, middle, top - told - 2.0))
-				fit_child_in_rect(condition, Rect2(left + GAP, top - told, middle, told))
-				fit_child_in_rect(_body, Rect2(right, 0, wide - right, body_high))
-				fit_child_in_rect(_nature, Rect2(right, body_high + GAP, wide - right, maxf(top - body_high - GAP, _nature.get_combined_minimum_size().y)))
-		fit_child_in_rect(_deeds, Rect2(0, top + GAP, wide, road))
+		# The scroll down the whole left; at its right two rows of two wells of one size (a row
+		# that asks for more takes it from the other), the road under them.
+		var hung: float = clampf(floorf(wide * HUNG_SHARE), HUNG_LEAST, HUNG_MOST)
+		fit_child_in_rect(_plate, Rect2(0, 0, hung, band))
+		fit_child_in_rect(portrait, Rect2(0, band, hung, high - band))
+		var x: float = hung + GAP
+		var column: float = floorf((wide - x - GAP) * 0.5)
+		var room: float = high - asked.z - GAP * 2.0
+		var first: float = floorf(room * 0.5)
+		if asked.x > first:
+			first = asked.x
+		elif asked.y > room - first:
+			first = maxf(asked.x, room - asked.y)
+		var second: float = maxf(asked.y, room - first)
+		_rest(0, Rect2(x, 0, column, first))
+		_rest(1, Rect2(x + column + GAP, 0, wide - x - column - GAP, first))
+		_rest(2, Rect2(x, first + GAP, column, second))
+		_rest(3, Rect2(x + column + GAP, first + GAP, wide - x - column - GAP, second))
+		_rest(4, Rect2(x, first + second + GAP * 2.0, wide - x, asked.z))
+	# The seal of what one is, struck on the paper's lower left: smaller on a small scroll.
+	var paper: Rect2 = portrait.paper()
+	var small: bool = paper.size.x < SEAL_SIDE * 4.2
+	seal.side = SEAL_SIDE_SMALL if small else SEAL_SIDE
+	seal.brush_px = SEAL_BRUSH_SMALL if small else SEAL_BRUSH
+	seal.update_minimum_size()
+	var struck: Vector2 = seal.get_combined_minimum_size()
+	portrait.corner = struck
+	fit_child_in_rect(seal, Rect2(portrait.position + Vector2(paper.position.x + 5.0, paper.end.y - struck.y - 5.0), struck))
 	update_minimum_size()
+	_show_opening()
 
 
-## Who one is in `column`, what one has on at its foot.
-func _place_plate(column: Rect2, worn: float) -> void:
-	fit_child_in_rect(_plate, Rect2(column.position, Vector2(column.size.x, column.size.y - worn - GAP)))
-	if _gear.visible:
-		fit_child_in_rect(_gear, Rect2(column.position.x, column.end.y - worn, column.size.x, worn))
+func _rest(index: int, rect: Rect2) -> void:
+	_rests[_wells[index]] = rect
+	fit_child_in_rect(_wells[index], rect)
 
 
 # --- the page opening ---
@@ -428,28 +484,32 @@ func _process(delta: float) -> void:
 	if _opened < 2.0:
 		_opened += delta
 		_show_opening()
-	# What is being read holds still: the figure stops turning while a number has the mouse or
-	# the keys.
-	var viewport: Viewport = get_viewport()
-	var read: Control = viewport.gui_get_focus_owner()
-	if read == null or not is_ancestor_of(read):
-		read = viewport.gui_get_hovered_control()
-	figure.held = read != null and read != self and is_ancestor_of(read) and not figure == read
 
 
 func _show_opening() -> void:
+	# The scroll comes down and settles: a little past its length and back.
+	var down: float = clampf((_opened - OPEN_SCROLL.x) / (OPEN_SCROLL.y - OPEN_SCROLL.x), 0.0, 1.0)
+	if down < 1.0 - OPEN_SETTLE:
+		var run: float = down / (1.0 - OPEN_SETTLE)
+		portrait.unrolled = (1.0 + OPEN_PAST) * (4.0 * run * run * run if run < 0.5 else 1.0 - pow(-2.0 * run + 2.0, 3.0) * 0.5)
+	else:
+		portrait.unrolled = 1.0 + OPEN_PAST * pow(1.0 - (down - (1.0 - OPEN_SETTLE)) / OPEN_SETTLE, 2.0)
 	seal.struck = _eased(OPEN_SEAL)
-	figure.swept = _eased(OPEN_RING)
-	figure.arrived = _eased(OPEN_FIGURE)
-	portrait.unrolled = _eased(OPEN_SCROLL)
+	for index: int in _wells.size():
+		var well: PanelContainer = _wells[index]
+		var came: float = _eased(OPEN_WELLS + Vector2(OPEN_WELL_STEP, OPEN_WELL_STEP) * float(index))
+		well.modulate.a = came
+		if _rests.has(well):
+			well.position.x = _rests[well].position.x + (1.0 - came) * SLIDE
 	var index: int = 0
 	for key: StringName in resource_bars:
-		resource_bars[key].shown = _eased(OPEN_BARS + Vector2(OPEN_BAR_STEP, OPEN_BAR_STEP) * float(index))
+		resource_bars[key].shown = _eased(OPEN_FILL + Vector2(OPEN_BAR_STEP, 0.0) * float(index))
 		index += 1
-	force_bar.shown = _eased(OPEN_BARS + Vector2(OPEN_BAR_STEP, OPEN_BAR_STEP) * 3.0)
-	potential_bar.shown = _eased(OPEN_BARS)
-	star.grown = _eased(OPEN_STAR)
-	trail.struck = _eased(OPEN_DEEDS)
+	potential_bar.shown = _eased(OPEN_FILL)
+	burden_bar.shown = _eased(OPEN_FILL)
+	star.grown = _eased(OPEN_FILL)
+	trail.struck = _eased(OPEN_FILL)
+	portrait.struck = _eased(OPEN_FILL)
 
 
 ## How far `span` (its start and end, seconds) has run since the page opened, eased out.
@@ -462,7 +522,25 @@ func _eased(span: Vector2) -> float:
 func _show(state: CharacterState, stat_id: StringName, value: String) -> void:
 	var cell: StatCell = cells[stat_id]
 	cell.visible = GameContent.catalog().stat_shown(stat_id, state)
-	cell.show_stat("%s %s" % [StatCell.stat_name(stat_id), value], StatCell.stat_hint(stat_id))
+	if cell is PairCell:
+		(cell as PairCell).show_pair(StatCell.stat_name(stat_id), value, StatCell.stat_hint(stat_id))
+	else:
+		cell.show_stat("%s %s" % [StatCell.stat_name(stat_id), value], StatCell.stat_hint(stat_id))
+
+
+## One of the bars' rows: its name, how far it is run and its numbers (current / effective /
+## maximum where a wound can hold it down, else current / maximum); nothing while it has no use.
+func _show_track(state: CharacterState, key: StringName, current: int, effective: int, maximum: int, wounds: bool) -> void:
+	var used: bool = GameContent.catalog().stat_shown(key, state)
+	var hint: String = StatCell.stat_hint(key)
+	cells[key].visible = used
+	resource_bars[key].visible = used
+	resource_values[key].visible = used
+	cells[key].show_stat(StatCell.stat_name(key), hint)
+	resource_bars[key].show_track(current, effective, maximum)
+	resource_bars[key].tooltip_text = hint
+	resource_values[key].text = "%d / %d / %d" % [current, effective, maximum] if wounds else "%d / %d" % [current, maximum]
+	resource_values[key].tooltip_text = hint
 
 
 ## Native (A2): the potential the player can keep unspent, and the catch-up where they are.
@@ -471,7 +549,7 @@ func _show_pacing(player: WorldPlayerRuntimeState) -> void:
 	var unspent: int = state.progression.potential - state.progression.potential_spent
 	var cap: int = WorldProgressionRewards.potential_cap(state)
 	# TRANSLATORS: the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
-	potential_cap.show_stat(tr("可用潜能 {unspent} / {cap}").format({"unspent": unspent, "cap": cap}) + (tr("（已满，先去请教或自学）") if unspent >= cap else ""), StatCell.stat_hint(&"potential"))
+	potential_cap.show_line(tr("可用潜能 {unspent} / {cap}").format({"unspent": unspent, "cap": cap}) + (tr("（已满，先去请教或自学）") if unspent >= cap else ""), StatCell.stat_hint(&"potential"))
 	potential_bar.show_track(mini(unspent, cap), cap, cap)
 	potential_bar.tooltip_text = StatCell.stat_hint(&"potential")
 	var location: WorldLocationState = player.world_location()
@@ -480,10 +558,11 @@ func _show_pacing(player: WorldPlayerRuntimeState) -> void:
 	catch_up.visible = percent > 0
 	if percent > 0:
 		var region: RegionDefinition = WorldProgressionRewards.region_of_zone(zone_id)
+		# TRANSLATORS: the character sheet (A2 落后补偿), beside the 修为 heading: the player's gains are {percent}% larger here.
 		# TRANSLATORS: the character sheet (A2 落后补偿): {region} recommends {recommended} combat experience; below it the player's gains are {percent}% larger.
-		catch_up.text = tr("落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。").format({
+		catch_up.show_stat(tr("落后补偿 +{percent}%").format({"percent": percent}), tr("落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。").format({
 			"region": tr(region.display_name), "recommended": region.recommended_exp, "percent": percent,
-		})
+		}))
 
 
 ## The 历练 (前两小时 A): each reward given, newest first, named as its toast named it, at most
@@ -569,98 +648,88 @@ func text() -> String:
 		var label := node as Label
 		if not label.is_visible_in_tree() and is_inside_tree():
 			continue
-		if not label.visible or label.text.is_empty():
+		if not label.visible or (label.text.is_empty() and label != rank):
 			continue
 		lines.append(seal.word + label.text if label == rank else label.text)
-	return "
-".join(lines)
+	return "\n".join(lines)
 
 
-func _show_resource(key: StringName, resource: CharacterResourceState) -> void:
-	resource_bars[key].show_track(resource.current, resource.effective, resource.maximum)
-	resource_values[key].text = "%d / %d / %d" % [resource.current, resource.effective, resource.maximum]
-	var hint: String = StatCell.stat_hint(key)
-	cells[key].show_stat(StatCell.stat_name(key), hint)
-	resource_values[key].tooltip_text = hint
-	resource_bars[key].tooltip_text = hint
-
-
-## A row of number cells, wrapping as the block's width allows.
-func _cells(parent: Node, node_name: String, stat_ids: Array) -> void:
+## A line of small numbers, wrapping as the well's width allows.
+func _cells(parent: Node, node_name: String, stat_ids: Array, colour: Color) -> HFlowContainer:
 	var row := HFlowContainer.new()
 	row.name = node_name
-	row.add_theme_constant_override("h_separation", 14)
+	row.set_meta(&"own_separation", true)
+	row.add_theme_constant_override("h_separation", 18)
+	row.add_theme_constant_override("v_separation", 4)
 	parent.add_child(row)
 	for stat_id: StringName in stat_ids:
 		cells[stat_id] = StatCell.new(String(stat_id).capitalize().replace(" ", ""))
+		cells[stat_id].add_theme_color_override("font_color", colour)
 		row.add_child(cells[stat_id])
+	return row
 
 
-## One of the page's parts: a column of lines the page places as a whole.
-func _column(node_name: String) -> VBoxContainer:
+## One of the page's wells: a recess with its heading and a thin line after it across the well,
+## every well's the same; returns the well's column of rows (its first child the heading's row,
+## "Head", where a well puts a word at its right).
+func _well(node_name: String, heading: String) -> VBoxContainer:
+	var frame := PanelContainer.new()
+	frame.name = node_name
+	frame.theme_type_variation = &"WellPanel"
+	add_child(frame)
+	_wells.append(frame)
 	var rows := VBoxContainer.new()
-	rows.name = node_name
+	rows.name = "Rows"
 	rows.add_theme_constant_override("separation", 6)
-	add_child(rows)
-	return rows
-
-
-func _heading(parent: Node, heading: String) -> Label:
+	frame.add_child(rows)
+	var head := HBoxContainer.new()
+	head.name = "Head"
+	head.add_theme_constant_override("separation", 10)
+	rows.add_child(head)
 	var title := Label.new()
 	title.name = "Heading"
 	title.text = heading
 	title.theme_type_variation = &"HeadingLabel"
-	parent.add_child(title)
-	return title
-
-
-## A thin line across a column, between who one is and what one has.
-func _rule(parent: Node) -> void:
+	title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	head.add_child(title)
 	var rule := ColorRect.new()
 	rule.name = "Rule"
-	rule.color = Color(UiPalette.BONE, 0.14)
+	rule.color = Color(UiPalette.GOLD, 0.22)
 	rule.custom_minimum_size.y = 2
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(rule)
+	head.add_child(rule)
+	return rows
 
 
-func _line(parent: Node, node_name: String, text: String = "") -> Label:
+func _line(parent: Node, node_name: String) -> Label:
 	var label := Label.new()
 	label.name = node_name
-	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if text.is_empty():
-		# Filled in the shown language (tr()).
-		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	# Filled in the shown language (tr()).
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	parent.add_child(label)
 	return label
 
 
-## One of 精/气/神: its name and current / effective / maximum over its bar. Both labels
-## expand: the menu's layout wraps every label, and one left at its minimum would shrink
-## to a column of single characters.
-func _resource(parent: Node, key: StringName, color: Color) -> void:
-	var column := VBoxContainer.new()
-	column.name = String(key).capitalize()
-	column.add_theme_constant_override("separation", 3)
-	parent.add_child(column)
-	var row := HBoxContainer.new()
-	row.name = "Line"
-	column.add_child(row)
-	var name_label := StatCell.new("Caption")
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_color_override("font_color", color.lightened(0.25))
-	row.add_child(name_label)
-	cells[key] = name_label
+## A bar's row in the 精气神 well: its name, the bar, its numbers at the right.
+func _track(key: StringName, colour: Color, high: float) -> void:
+	var caption := StatCell.new(String(key).capitalize())
+	caption.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	caption.add_theme_color_override("font_color", colour.lightened(0.25))
+	_tracks.add_child(caption)
+	cells[key] = caption
+	var bar := VitalBar.new(String(key).capitalize() + "Bar", colour, high)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_tracks.add_child(bar)
+	resource_bars[key] = bar
 	var value := Label.new()
-	value.name = "Value"
+	value.name = String(key).capitalize() + "Value"
 	value.mouse_filter = Control.MOUSE_FILTER_STOP
 	value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	value.size_flags_stretch_ratio = 3.0
+	value.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(value)
+	_tracks.add_child(value)
 	resource_values[key] = value
-	var bar := VitalBar.new("Bar", color)
-	column.add_child(bar)
-	resource_bars[key] = bar
