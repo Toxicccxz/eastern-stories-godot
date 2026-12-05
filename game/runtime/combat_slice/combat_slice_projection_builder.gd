@@ -187,7 +187,7 @@ static func build_attack_input(
 	var defender_snapshot: CombatDefenderSnapshot = CombatDefenderSnapshot.new(
 		defender.character_id,
 		defender.life_status == CombatSliceLifeStatus.Value.ACTIVE,
-		defender.busy.is_busy(),
+		defender.busy.is_busy() and not (modifiers != null and modifiers.read(defender.character_id).steady),
 		defender.state.progression.combat_experience,
 		defender.state.spirit.current,
 		defender.state.spirit.maximum,

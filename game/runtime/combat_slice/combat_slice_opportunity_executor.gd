@@ -130,7 +130,10 @@ static func execute_opportunity(
 	result._busy_after = actor.busy.busy_value
 	if actor.busy.is_busy():
 		result._busy_advance_attempted = true
-		result._busy_advance_changed = actor.busy.advance()
+		# 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): one standing guard in their busy (「回锋」) holds
+		# it: the busy waits on the blow that settles the guard.
+		if modifiers == null or not modifiers.read(actor.character_id).steady:
+			result._busy_advance_changed = actor.busy.advance()
 		result._busy_after = actor.busy.busy_value
 		return _finish(result, CombatSliceOpportunityResult.Outcome.BUSY_ADVANCED)
 	if not _participants_are_coherent(actor, participants):
