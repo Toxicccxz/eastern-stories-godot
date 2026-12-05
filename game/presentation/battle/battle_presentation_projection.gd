@@ -57,6 +57,9 @@ var opponent_tag: StringName = &""
 ## 战斗界面第二轮 (DECISIONS「战斗界面 · 节拍条」): how the player's school wins a beat
 ## (CombatSchoolSkeleton EARN_*, &"" none), for the strip's dashed slot.
 var player_earn: StringName = &""
+## 师娘彩蛋第二批 Z1: the move of the player's last beat this round (&"" before the first),
+## for the strip's 连 word on a pointed move.
+var player_chain_last: StringName = &""
 
 
 ## Whether the beats change anything from ES2's one beat a round (the panel's chips, 收势

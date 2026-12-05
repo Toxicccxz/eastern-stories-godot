@@ -42454,3 +42454,72 @@ msgstr "Mantén pulsado {ui_cancel} para saltar este paso"
 
 msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr "Las palabras encendidas en amarillo farol son las pistas que importan: adónde ir, a quién buscar, qué llevar. Pulsa {interact} para continuar."
+
+msgid "；换了招，多得 1 手（连）"
+msgstr "; otro golpe: +1 turno (Cadena)"
+
+msgid "；同一招，连不上"
+msgstr "; mismo golpe: no encadena"
+
+msgid "护"
+msgstr "Cubrir"
+
+msgid "撩"
+msgstr "Barrer"
+
+msgid "换刀"
+msgstr "Cambiar golpe"
+
+msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
+msgstr "El sable no se detiene: cambia de golpe y ganas un turno; repite un golpe y la cadena se rompe."
+
+msgid "春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。"
+msgstr "¿El Sable despreocupado de la brisa primaveral? El sable de los escoltas se trata de no parar nunca: lanzas un tajo y el siguiente ya es otro golpe; cambias de golpe y te sobra un tajo en la mano."
+
+msgid "最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。"
+msgstr "Lo peor es repetir un golpe. Si lanzas el mismo golpe dos veces, la cadena se rompe y el tajo de más se pierde."
+
+msgid "可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。"
+msgstr "Pero más tajos no quiere decir tajos más certeros. De los siete golpes solo uno es de guardia, así que encadenando no te queda tiempo para cubrirte: si el otro amaga, nueve de cada diez veces tu tajo se va de lado. Un escolta prefiere llevarse un golpe de más antes que dejar quieto el sable."
+
+msgid "想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
+msgstr "¿Quieres entrar en la agencia? El jefe Chen solo mira {requires}: escoltar es peligroso y no acepta a nadie sin agallas. Si quieres, primero cruza unos tajos conmigo."
+
+msgid "行，拆三回合，刀背朝外，伤不着你。"
+msgstr "Vale, tres asaltos, con el lomo del sable; no te voy a hacer daño."
+
+msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
+msgstr "¿Viste? Con ese tajo cambié de golpe y me sobró otro en la mano: eso es la «Cadena». Así se encadena el Sable despreocupado de la brisa primaveral."
+
+msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
+msgstr "Tres asaltos y mi sable no encadenó ni una vez: si se detiene o repite un golpe, se rompe, y solo quedan los dos turnos de siempre. ¿Ves? Así se ve una cadena rota."
+
+msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
+msgstr "Ese tajo lo cambiaste bien, encadenó. Recuerda: cambia de golpe, nunca repitas."
+
+msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
+msgstr "Estás herido, ¿qué haces cruzando tajos? Primero ve a la botica por una medicina."
+
+msgid "你是别派的人，镖局的规矩，不跟外人过招。"
+msgstr "Eres de otra escuela. Regla de la agencia: no se combate con gente de fuera."
+
+msgid "一回合不是一刀，是几手的事。你出一手，我出一手；谁的刀不停，谁就多一手。"
+msgstr "Un asalto no es un tajo, son varios turnos. Tú haces uno, yo hago uno; el que no deja quieto el sable se lleva uno más."
+
+msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
+msgstr "Mira bien: este tajo es un golpe y el siguiente, otro. El sable no se detiene y sale un tajo de más."
+
+msgid "最后一回合。你也试试，一手换一招，别使两遍。"
+msgstr "Último asalto. Pruébalo tú también: cada turno, un golpe distinto; no repitas."
+
+msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
+msgstr "¿El Sable despreocupado de la brisa primaveral? Los escoltas de la agencia vienen a tomar té y no paran de hablar de eso: lanzan un tajo y el siguiente siempre es otro golpe; el sable nunca se detiene."
+
+msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
+msgstr "Ya me las vi con los escoltas de la agencia. Su sable es rápido, eso sí, pero lo que más temen es repetir un golpe: si la cadena se rompe, ese siguiente turno se pierde. ¿Quieres ser discípulo del jefe Chen? Él solo mira {requires}."
+
+msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
+msgstr "Una vez me llevé un tajo de un sable del Largo Camino: esta cicatriz de la cara. Un golpe tras otro, todos distintos; apenas reconoces uno y el siguiente ya cambió. Pero no cuida mucho la guardia: aquella vez yo también le devolví uno."
+
+msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
+msgstr "¿El sable del Largo Camino? Pura fachada. Siete golpes con nombres a cuál más cursi, que si embriagado, que si embelesado... Para deshuesar, ni se compara con este cuchillo mío."

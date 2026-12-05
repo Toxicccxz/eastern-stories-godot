@@ -205,10 +205,18 @@
 				"kee": 40,
 				"fail": "你的体力不够练这门刀法，还是先休息休息吧。"
 			},
+			"groups": ["护", "撩", "劈"],
+			"skeleton": {
+				"earn": "chain_changed_move",
+				"style_word": "换刀",
+				"style_line": "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。",
+				"earn_label": "连"
+			},
 			"actions": [
 				{
 					"id": "chun-feng-fu-ren-zui",
 					"tag": "heavy",
+					"group": "劈",
 					"action": "$N使一招「春风拂人醉」，手中$w轻飘飘地向$n的$l斩去！",
 					"damage": 200,
 					"damage_type": "割伤"
@@ -216,6 +224,7 @@
 				{
 					"id": "yuan-shan-ban-ren-chi",
 					"tag": "quick",
+					"group": "撩",
 					"action": "$N金刃劈风，$w随著一招「远山伴人痴」由下而上撩往$n的$l",
 					"damage": 40,
 					"damage_type": "割伤"
@@ -223,6 +232,7 @@
 				{
 					"id": "fei-hua-zhu-ren-xiang",
 					"tag": "feint",
+					"group": "撩",
 					"action": "$N身形一转，一招「飞花逐人香」$w刀光不定，斩向$n的$l",
 					"damage": 20,
 					"damage_type": "割伤"
@@ -230,12 +240,14 @@
 				{
 					"id": "liu-ye-sui-ren-xiao",
 					"tag": "quick",
+					"group": "撩",
 					"action": "$N舞动$w，一招「柳叶随人笑」迅捷无伦地劈向$n的$l",
 					"damage_type": "擦伤"
 				},
 				{
 					"id": "qian-ying-re-ren-lian",
 					"tag": "feint",
+					"group": "撩",
 					"action": "$N手中$w一晃，一招「倩影惹人怜」往$n的$l斜斜砍出一刀",
 					"damage": 40,
 					"damage_type": "擦伤"
@@ -243,6 +255,7 @@
 				{
 					"id": "lu-xue-sui-ren-ying",
 					"tag": "heavy",
+					"group": "劈",
 					"action": "$N提刀过肩，蓄劲发力，一招「芦雪碎人影」直劈$n$l",
 					"damage": 40,
 					"damage_type": "擦伤"
@@ -250,6 +263,7 @@
 				{
 					"id": "cai-die-zhuo-ren-yi",
 					"tag": "guard",
+					"group": "护",
 					"action": "$N移步侧身，使一招「彩蝶灼人衣」刀光霍霍斩向$n的$l",
 					"damage": 40,
 					"damage_type": "擦伤"

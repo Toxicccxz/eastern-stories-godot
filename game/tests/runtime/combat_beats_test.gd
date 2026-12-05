@@ -3,8 +3,8 @@ extends RefCounted
 ## 战斗拍数 A (DECISIONS「战斗拍数」) on the scheduler: the knobs and their 经典 values; a round
 ## as a string of beats in exchange order; what a beat costs; a beat won by a school's
 ## skeleton, once a round; busy confiscating beats across rounds; an NPC's own beats (1vN);
-## the settled first beat of an NPC's plan never changing; the two schools' lines and 柳家拳's
-## lock; and the one-beat round staying ES2's.
+## the settled first beat of an NPC's plan never changing; the schools' lines (封山, 柳家拳 and
+## its lock, 春风快意刀's 连); and the one-beat round staying ES2's.
 
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
 const Probe := preload("res://tests/support/cxr5_probe_policy.gd")
@@ -14,6 +14,11 @@ const THIRD: StringName = Fixtures.THIRD_ID
 const ID: StringName = Fixtures.ENCOUNTER_ID
 const FONXAN: StringName = &"fonxansword"
 const LIUH: StringName = &"liuh-ken"
+const SPRING: StringName = &"spring-blade"
+const SPRING_HEAVY: StringName = &"es2:daemon/skill/spring-blade/chun-feng-fu-ren-zui"
+const SPRING_QUICK: StringName = &"es2:daemon/skill/spring-blade/yuan-shan-ban-ren-chi"
+const SPRING_QUICK_TOO: StringName = &"es2:daemon/skill/spring-blade/liu-ye-sui-ren-xiao"
+const SPRING_FEINT: StringName = &"es2:daemon/skill/spring-blade/fei-hua-zhu-ren-xiang"
 const HEAVY_FIST: StringName = &"es2:daemon/skill/liuh-ken/huang-shan-hu-yin"
 const QUICK_FIST: StringName = &"es2:daemon/skill/liuh-ken/ao-xue-dong-mei"
 const FEINT_FIST: StringName = &"es2:daemon/skill/liuh-ken/gu-ya-ting-tao"
@@ -38,6 +43,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_opening_earns_once()
 	_test_fonxan_line()
 	_test_liuh_line_and_lock()
+	_test_spring_chain()
 	_test_settled_beat_holds()
 	_test_point_one_resolve_one()
 	_test_yield()
@@ -157,6 +163,8 @@ static func _learn(binding: CombatSliceCharacterBinding, skill_id: StringName, l
 			binding.state.equipment.unwield(primary.instance_id)
 		binding.state.skills.map_skill(&"unarmed", skill_id)
 	else:
+		# The fixture's fighters hold swords: 春风快意刀 rides the sword's use here (TEST-ONLY;
+		# the skeleton is the mapped skill's, whatever the weapon).
 		binding.state.skills.map_skill(&"sword", skill_id)
 		binding.state.skills.map_skill(&"parry", skill_id)
 
@@ -394,6 +402,86 @@ func _test_liuh_line_and_lock() -> void:
 	_check(not tracker.note_attack(QUICK_FIST, CombatMoveTags.QUICK, true, true) and tracker.close and tracker.note_attack(FEINT_FIST, CombatMoveTags.FEINT, false, true) and not tracker.close and tracker.round_moves.size() == 2, "the state: close on a landed move, apart on a miss; 换招 on the second move")
 	tracker.new_round()
 	_check(tracker.round_moves.is_empty() and not tracker.close and tracker.attacked, "a new round forgets the moves, keeps the rest")
+
+
+## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): a 春风快意刀 player changing the move of
+## their last beat wins 连 once a round, the same move twice wins nothing; the chain reads the
+## beats played, not ripostes; the strip's last move is the round's; an NPC of the school has
+## no line but changes its move from the beat before while it can (its own way), and a
+## lesson's guide carries out every beat (no courage draw).
+func _test_spring_chain() -> void:
+	var skeleton: CombatSchoolSkeleton = GameContent.catalog().skill(SPRING).skeleton
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE and skeleton.label() == "连" and skeleton.style_word == "换刀" and not skeleton.tracks_close and skeleton.locks.is_empty(), "春风快意刀's skeleton: 连 by a changed move, 换刀, no state, no lock")
+	_check(not skeleton.has_npc_line(), "no NPC line: 春风拂人醉 after a landed blow would spend the next round whole and never link (measured, DECISIONS)")
+	_check(skeleton.earns_on_own_attack(false, false, true) and skeleton.earns_on_own_attack(true, true, true) and not skeleton.earns_on_own_attack(true, true, false) and not skeleton.earns_on_opponent_attack(false), "连: a changed move, landed or not; never the same move, never the enemy's miss")
+	# The state: a riposte strikes but is no link of the chain.
+	var tracker := CombatSkeletonState.new()
+	_check(not tracker.note_attack(SPRING_QUICK, CombatMoveTags.QUICK, true, false) and tracker.last_round_move() == SPRING_QUICK, "the round's first move: nothing to change from")
+	_check(not tracker.note_attack(SPRING_FEINT, CombatMoveTags.FEINT, true, false, false) and tracker.last_action_id == SPRING_FEINT and tracker.last_round_move() == SPRING_QUICK, "a riposte: its blow counted, the chain's last move unchanged")
+	_check(not tracker.note_attack(SPRING_QUICK, CombatMoveTags.QUICK, false, false) and tracker.note_attack(SPRING_QUICK_TOO, CombatMoveTags.QUICK, false, false), "after the riposte the same move again links nothing; another 快 links (换招 is by move, not tag)")
+	tracker.new_round()
+	_check(tracker.last_round_move().is_empty(), "a new round: no last move")
+	# The player changes: 远山伴人痴 then 柳叶随人笑 wins 连, the third beat taken; the cap holds.
+	var f: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(f.bindings[0], SPRING)
+	_npc_beats[ENEMY] = 2
+	_advance(f, 1.0)
+	_check(f.scheduler.chain_last_move(PLAYER).is_empty(), "between rounds the strip has no last move")
+	_check(f.scheduler.choose_attack(SPRING_QUICK, f.bindings) and _advance(f, 1.0).outcome == CombatSchedulerAdvanceResult.Outcome.WAITING_FOR_PLAYER, "the first beat, then the wait")
+	_check(f.scheduler.chain_last_move(PLAYER) == SPRING_QUICK and f.scheduler.round_beats_of(PLAYER).earned.is_empty(), "the round's last move is 远山伴人痴; the first beat won nothing")
+	f.scheduler.choose_attack(SPRING_QUICK_TOO, f.bindings)
+	var second: CombatSchedulerAdvanceResult = _advance(f, 0.0)
+	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(beats.earned == ([CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE] as Array[StringName]) and beats.remaining == 1 and _notes(second, "抢得一手（连）") == 1, "a changed move: one more beat (连), and the log says so: %s" % str(beats.earned))
+	_check(f.scheduler.waiting_for_player(f.bindings) and f.scheduler.chain_last_move(PLAYER) == SPRING_QUICK_TOO, "the round waits for the won beat; the last move is 柳叶随人笑")
+	f.scheduler.choose_attack(SPRING_FEINT, f.bindings)
+	var third: CombatSchedulerAdvanceResult = _advance(f, 0.0)
+	_check(f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(third, "抢得一手") == 0 and not f.scheduler.round_running(), "a third change wins nothing more (cap 1); the round is done")
+	_check(f.scheduler.chain_last_move(PLAYER).is_empty(), "between rounds again: no last move")
+	# The same move twice: the chain breaks, two beats only.
+	var broken: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(broken.bindings[0], SPRING)
+	_npc_beats[ENEMY] = 2
+	_advance(broken, 1.0)
+	broken.scheduler.choose_attack(SPRING_QUICK, broken.bindings)
+	_advance(broken, 1.0)
+	broken.scheduler.choose_attack(SPRING_QUICK, broken.bindings)
+	var same: CombatSchedulerAdvanceResult = _advance(broken, 0.0)
+	_check(broken.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(same, "抢得一手") == 0 and not broken.scheduler.round_running(), "the same move twice: nothing won, the round done after two")
+	# An NPC of the school: its second beat never the move of its first, while another is left.
+	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(npc.bindings[1], SPRING)
+	_npc_beats[ENEMY] = 2
+	var all_changed: bool = true
+	for _n: int in 12:
+		npc.scheduler._plans.erase(ENEMY)
+		npc.scheduler._draw_plan(npc.bindings[1], npc.random, npc.bindings)
+		var plan: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+		if plan != null and plan.size() == 2 and plan.entry(0).action == plan.entry(1).action:
+			all_changed = false
+	_check(all_changed, "a 春风快意刀 NPC's two planned beats are never one move twice")
+	var drawn: CombatNpcBeatPlan.Entry = npc.scheduler._draw_entry(npc.bindings[1], npc.random, npc.bindings, 1, true, SPRING_QUICK)
+	_check(drawn != null and drawn.action != SPRING_QUICK and not drawn.from_line, "a fresh draw after 远山伴人痴 leaves it out")
+	var other: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(other.bindings[1], FONXAN)
+	_check(other.scheduler._draw_entry(other.bindings[1], other.random, other.bindings, 1, true, QUICK_SWORD).action == QUICK_SWORD, "another school is drawn as before (the zero draw's first move, 峰回路转, the move before or not)")
+	# A lesson's guide: every beat carried out, its plan with no courage draw (no 守势).
+	var lesson: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(lesson.bindings[1], SPRING)
+	_npc_beats[ENEMY] = 2
+	_advance(lesson, 1.0)
+	var before: CombatNpcBeatPlan = lesson.scheduler.beat_plan(ENEMY)
+	_check(before != null and before.first().courage != null, "before the lesson is set up its plan carries the courage draw")
+	_check(lesson.scheduler.configure_lesson(ENEMY, func(_index: int) -> String: return ""), "the lesson set up")
+	_check(before.first().courage == null and not lesson.scheduler.next_move_guards(ENEMY), "the guide's plan drawn as the fight opened: courage dropped, no 守势")
+	lesson.scheduler._plans.erase(ENEMY)
+	lesson.scheduler._draw_plan(lesson.bindings[1], lesson.random, lesson.bindings)
+	var shown: CombatNpcBeatPlan = lesson.scheduler.beat_plan(ENEMY)
+	_check(shown != null and range(shown.size()).all(func(index: int) -> bool: return shown.entry(index).courage == null), "a plan drawn in the lesson: no courage draw")
+	var pick: CombatEncounterScheduler.BeatPick = lesson.scheduler._pick_beat(lesson.bindings[1], CombatRoundBeats.new(ENEMY, 2), lesson.bindings, lesson.random)
+	_check(pick.ordered and not pick.chosen.is_empty(), "the guide's beat is carried out as an order")
+	var plain: CombatEncounterScheduler.BeatPick = npc.scheduler._pick_beat(npc.bindings[1], CombatRoundBeats.new(ENEMY, 2), npc.bindings, npc.random)
+	_check(not plain.ordered, "outside a lesson an NPC's beat is not")
 
 
 ## The settled first beat of an NPC's plan never changes after it is shown, whatever the
