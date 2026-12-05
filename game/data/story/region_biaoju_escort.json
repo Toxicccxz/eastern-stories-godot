@@ -1,0 +1,68 @@
+{
+	"quests": [
+		{
+			"id": "region.biaoju_escort",
+			"title": "温家坟",
+			"line": "region",
+			"region": "绮云镇",
+			"sources": [
+				"native: 师娘彩蛋第二批 Z3 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.4–§3.5, owner 2026-12-04「都照推荐」, 2026-12-05「开始做 Z3」; DECISIONS「温家坟与孤灯照人眠」) — 包 Z3: after 「长亭送人远」, 温芦雪 asks to be taken to the 温 family's grave by 老松林 to burn the page of the eighth move, hidden from 陈剑秋; a night at 饮风客栈 on the way, and the choice: one room (「孤灯照人眠」, her old red tassel) or the corridor outside her door (「长亭送人远」 kept, the page at the grave)."
+			],
+			"summary": "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。",
+			"starts": {
+				"mark": "答应了温芦雪"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "inn",
+					"objective": "陪温芦雪到雪亭镇的饮风客栈，天黑以后在柜台投宿。",
+					"text": "她跟陈剑秋说去土地庙进香。温家上坟赶的是清早，路上先在雪亭镇住一宿。",
+					"target": {
+						"map": "snow.inn",
+						"zone": "snow.inn.main_floor",
+						"npcs": [
+							"snow.npc.waiter"
+						]
+					},
+					"options": [
+						{
+							"id": "stay",
+							"done": {
+								"mark": "客栈留下了"
+							},
+							"text": "楼上只剩一间房，你们住了一间。天快亮的时候，她拿一双筷子把第八招又比了一遍，叫它「孤灯照人眠」，把刀柄上的旧红穗子给了你。",
+							"reward": {
+								"deed": "陪温芦雪在饮风客栈住了一夜，学到了「孤灯照人眠」"
+							}
+						},
+						{
+							"id": "leave",
+							"done": {
+								"mark": "客栈告辞了"
+							},
+							"text": "楼上只剩一间房。你在她门外的走廊上守了一夜，刀横在膝上。",
+							"reward": {
+								"deed": "在饮风客栈替温芦雪守了一夜的门"
+							}
+						}
+					]
+				},
+				{
+					"id": "grave",
+					"objective": "天亮了。陪温芦雪去老松岭边上的温家坟，就在出了雪亭镇往南那条林中小路的东边。",
+					"done": {
+						"mark": "温家坟去过了"
+					},
+					"text": "那一页刀谱温家传了五代，只传女儿。她要把它烧在坟前。",
+					"target": {
+						"map": "oldpine.outdoor",
+						"zone": "oldpine.outdoor.north_approach"
+					}
+				}
+			]
+		}
+	]
+}

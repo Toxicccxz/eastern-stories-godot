@@ -46,12 +46,13 @@ func _test_data() -> void:
 
 ## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): 振远's guide is 绮云 分局's 趟子手 (two
 ## beats, so his 连 can show), his master 陈剑秋 (胆识 25); four lines of hearsay in 绮云镇 on
-## 春风快意刀, none in system words; the groups the 春风快意刀 moves fall in.
+## 春风快意刀, none in system words, then Z3's three (DECISIONS「温家坟与孤灯照人眠」) told only
+## after the 温 grave; the groups the 春风快意刀 moves fall in.
 func _test_zhenyuan() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.zhenyuan")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"spring-blade")
-	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].when != null and family.hearsay.size() == 4 and family.origin.begins_with("native"), "振远镖局: the 趟子手 the town points to, 温芦雪 behind a condition (Z2), four lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].when != null and family.hearsay.size() == 7 and family.origin.begins_with("native"), "振远镖局: the 趟子手 the town points to, 温芦雪 behind a condition (Z2), four lines of hearsay and Z3's three, the origin named")
 	_check(guide != null and guide.npc_id == &"cloud.npc.bfighter" and guide.master_id == &"cloud.npc.b_header" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and catalog.guide_of_npc(&"cloud.npc.bfighter") == guide, "春风快意刀's guide is the 趟子手, 陈剑秋 his master, four lines, three rounds")
 	_check(catalog.npc(&"cloud.npc.bfighter").beats == 2, "the 趟子手 fights with two beats, so his 连 can show in the lesson")
 	var master: NpcDefinition = catalog.npc(&"cloud.npc.b_header")
@@ -59,11 +60,13 @@ func _test_zhenyuan() -> void:
 	var teach: Array[NpcInquiryRule] = catalog.npc(&"cloud.npc.bfighter").talk().inquiry_rules("打法")
 	_check(teach.size() == 1 and teach[0].hearsay == "taught/spring-blade" and teach[0].lines[3].text.contains("胆识 25"), "the 趟子手 answers 打法, the condition filled in")
 	var npcs: Array[StringName] = []
-	for line: FamilyDefinition.Hearsay in family.hearsay:
+	for line: FamilyDefinition.Hearsay in family.hearsay.slice(0, 4):
 		npcs.append(line.npc_id)
-		_check(line.skill_id == &"spring-blade" and line.topic == "春风快意刀" and not line.say.contains("拍") and not line.say.contains("骨架"), "a line on 春风快意刀, no system word: " + line.say)
+		_check(line.skill_id == &"spring-blade" and line.topic == "春风快意刀" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架"), "a line on 春风快意刀, to anyone, no system word: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("春风快意刀"), "%s can be asked 春风快意刀" % line.npc_id)
 	_check(npcs == ([&"cloud.npc.tea_waiter", &"cloud.npc.room_gua", &"cloud.npc.weaponor", &"cloud.npc.butcher"] as Array[StringName]), "绮云镇's 茶博士, 保镖, 兵器贩子, 郑屠夫: %s" % [npcs])
+	var after: Array = family.hearsay.slice(4).map(func(line: FamilyDefinition.Hearsay) -> Array: return [line.npc_id, line.topic, line.asker_marks])
+	_check(after == [[&"cloud.npc.tea_waiter", "温芦雪", ["温家坟去过了"]], [&"cloud.npc.bfighter", "师娘", ["客栈告辞了"]], [&"cloud.npc.bfighter", "师娘", ["客栈留下了"]]], "Z3: the 茶博士 on 温芦雪, the 趟子手 on 师娘 (each night), only after the grave: %s" % [after])
 	for said: String in guide.teach + guide.rounds + [guide.earned, guide.not_earned, guide.player_earned]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍"), "no system word in the guide's lines: " + said)
 	var skill: SkillDefinition = catalog.skill(&"spring-blade")

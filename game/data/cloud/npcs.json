@@ -755,7 +755,8 @@
 			],
 			"calls": [
 				{ "after": 1, "reaction": true, "when": { "all": [{ "quest": "faction.zhenyuan#started" }, { "not": { "quest": "faction.zhenyuan#lapsed" } }] }, "not_mark": "陈剑秋说了走镖", "steps": [{ "emote": "从柜台后面抬起头，上下打量了你一眼。" }, { "say": "来得正好。有一趟红货要走京师总局，镖局里的人手都派出去了。" }, { "say": "你肯跟车走一趟吗？问我「走镖」。" }, { "mark": "陈剑秋说了走镖" }] },
-				{ "after": 1, "reaction": true, "mark": "振远旧账查到底", "not_mark": "陈剑秋关了分局", "steps": [{ "emote": "坐在柜台后面，门板上了一半。" }, { "say": "天星的人来过了，账押去了乔阴。" }, { "say": "分局不接镖了。我在这儿坐着——振远的事，总得有个人在。" }, { "mark": "陈剑秋关了分局" }] }
+				{ "after": 1, "reaction": true, "mark": "振远旧账查到底", "not_mark": "陈剑秋关了分局", "steps": [{ "emote": "坐在柜台后面，门板上了一半。" }, { "say": "天星的人来过了，账押去了乔阴。" }, { "say": "分局不接镖了。我在这儿坐着——振远的事，总得有个人在。" }, { "mark": "陈剑秋关了分局" }] },
+				{ "after": 1, "reaction": true, "mark": "温家坟去过了", "not_mark": "陈剑秋谢过", "steps": [{ "emote": "从柜台后面站起来，抱了抱拳。" }, { "say": "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。" }, { "mark": "陈剑秋谢过" }] }
 			],
 			"apprentice": {
 				"requires": { "cor": 25 },

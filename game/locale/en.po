@@ -43363,3 +43363,315 @@ msgstr "A copybook sheet of small regular script, the paper cut in the thatched 
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "The ink in the stone is still the ink you ground that night.\n"
+
+msgid "坟 · 祭扫"
+msgstr "Grave · Tend it"
+
+msgid "温氏之墓"
+msgstr "Grave of the Wen Family"
+
+msgid "柜台 · 投宿"
+msgstr "Counter · Take a room"
+
+msgid "「孤灯照人眠」"
+msgstr "\"A Lone Lamp Lights the Sleeper\""
+
+msgid "「孤灯照人眠」只能对战斗中的对手使用。"
+msgstr "\"A Lone Lamp Lights the Sleeper\" only works on someone you're fighting."
+
+msgid "你的内力不够，使不出「孤灯照人眠」。"
+msgstr "Your Inner Force isn't enough to use \"A Lone Lamp Lights the Sleeper.\""
+
+msgid "$N刀势一敛，使出「孤灯照人眠」，这一刀像夜里的一盏灯，不声不响，正照在$n露着的那一处！"
+msgstr "$N's blade draws in—then, in \"A Lone Lamp Lights the Sleeper,\" the cut comes like a lamp in the night, without a sound, and falls right on the place $n left open!"
+
+msgid "振远的师娘？前些日子去雪亭镇的土地庙进香，回来那天在我这儿歇了歇脚。一壶茶从晌午坐到天黑，一句话也没说。"
+msgstr "Far-Road's Mistress? A while back she went to burn incense at the Earth God Shrine in Snow Pavilion. The day she came back she rested here. Sat over one pot of tea from noon till dark and didn't say a word."
+
+msgid "师娘"
+msgstr "The Mistress"
+
+msgid "师娘那一趟进香，是你跟着去的？刀柄上那根红穗子还在。镖头说多亏你——咱们走镖的，跟人出门，就得把人好好地带回来。"
+msgstr "That trip the Mistress made to burn incense—you went with her? The red tassel's still on her hilt. The chief says it's thanks to you. Our trade: you go out with someone, you bring them back whole."
+
+msgid "师娘刀柄上那根红穗子不见了。问她，她说路上丢了。……咱们走镖的，不该看的不看，不该问的不问。"
+msgstr "The red tassel on the Mistress's hilt is gone. Ask her and she says she lost it on the road. ... In our trade, what you shouldn't see, you don't; what you shouldn't ask, you don't."
+
+msgid "振远账房的墙上挂着一把刀，刀柄上空着。每年清明，师娘都说去雪亭镇的土地庙进香，回来总比说好的晚一天。"
+msgstr "A blade hangs on the wall of the Far-Road counting room, its hilt bare. Every Qingming, the Mistress says she is going to burn incense at the Earth God Shrine in Snow Pavilion, and she always comes back a day later than she said."
+
+msgid "振远账房的墙上挂着一把刀，刀柄上缠着一根旧红穗子。每年清明，师娘都说去雪亭镇的土地庙进香，一个人去，一个人回来。"
+msgstr "A blade hangs on the wall of the Far-Road counting room, an old red tassel wound round its hilt. Every Qingming, the Mistress says she is going to burn incense at the Earth God Shrine in Snow Pavilion. She goes alone, and comes back alone."
+
+msgid "温家坟"
+msgstr "The Wen Family Grave"
+
+msgid "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。"
+msgstr "Wen Luxue wants to visit her own family's grave, and doesn't want Chen Jianqiu to know."
+
+msgid "陪温芦雪到雪亭镇的饮风客栈，天黑以后在柜台投宿。"
+msgstr "Take Wen Luxue to the Drinkwind Inn in Snow Pavilion, and after dark ask for a room at the counter."
+
+msgid "她跟陈剑秋说去土地庙进香。温家上坟赶的是清早，路上先在雪亭镇住一宿。"
+msgstr "She told Chen Jianqiu she was going to burn incense at the Earth God Shrine. A Wen grave is visited at first light, so on the way you stay a night in Snow Pavilion."
+
+msgid "楼上只剩一间房，你们住了一间。天快亮的时候，她拿一双筷子把第八招又比了一遍，叫它「孤灯照人眠」，把刀柄上的旧红穗子给了你。"
+msgstr "There was one room left upstairs, and the two of you took it. Near dawn she went through the eighth move again with a pair of chopsticks, called it \"A Lone Lamp Lights the Sleeper,\" and gave you the old red tassel from her hilt."
+
+msgid "陪温芦雪在饮风客栈住了一夜，学到了「孤灯照人眠」"
+msgstr "Spent a night at the Drinkwind Inn with Wen Luxue, and learned \"A Lone Lamp Lights the Sleeper\""
+
+msgid "楼上只剩一间房。你在她门外的走廊上守了一夜，刀横在膝上。"
+msgstr "There was one room left upstairs. You kept watch all night in the corridor outside her door, your blade across your knees."
+
+msgid "在饮风客栈替温芦雪守了一夜的门"
+msgstr "Kept watch over Wen Luxue's door for a night at the Drinkwind Inn"
+
+msgid "天亮了。陪温芦雪去老松岭边上的温家坟，就在出了雪亭镇往南那条林中小路的东边。"
+msgstr "It's dawn. Take Wen Luxue to the Wen family grave at the edge of Old Pine Ridge—east of the forest path that runs south out of Snow Pavilion."
+
+msgid "那一页刀谱温家传了五代，只传女儿。她要把它烧在坟前。"
+msgstr "The Wen family passed that page of the manual down five generations, to daughters only. She means to burn it at the grave."
+
+msgid "投宿"
+msgstr "Take a Room"
+
+msgid "两位客官，对不住——楼上只剩北边一间房了。"
+msgstr "Sorry, you two—there's only the one room left upstairs, the north one."
+
+msgid "温芦雪在等你开口："
+msgstr "Wen Luxue is waiting for you to speak:"
+
+msgid "一间就一间"
+msgstr "One room, then"
+
+msgid "两个人住一间。\n这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n要住一间吗？"
+msgstr "The two of you share one room.\nAfter this night, some things will be known only to the two of you; Chen Jianqiu will not know.\nThe eighth move stays the same move, renamed \"A Lone Lamp Lights the Sleeper\": the same move, just as strong.\nShare the room?"
+
+msgid "住一间"
+msgstr "Share the room"
+
+msgid "店小二领你们上了楼，推开北边那间客房的门。\n"
+msgstr "The waiter leads you upstairs and pushes open the door of the north room.\n"
+
+msgid "解下腰间的刀，靠在墙边。"
+msgstr " unhooks the blade from her waist and leans it against the wall."
+
+msgid "她吹熄了灯。窗外廊下挂着一盏灯笼，一夜没有灭。\n"
+msgstr "She blows out the lamp. A lantern hangs in the corridor outside the window, and it does not go out all night.\n"
+
+msgid "天快亮的时候，她坐在桌边，拿起桌上的一双筷子。\n"
+msgstr "Near dawn she sits at the table and picks up a pair of chopsticks.\n"
+
+msgid "用筷子比给你看：你出一手，她不抢，顺着你的去势轻轻一送。"
+msgstr " shows you with the chopsticks: you make your move, and she doesn't fight for hers—she goes with yours, and sends it on, lightly."
+
+msgid "连来的那一手，夜里也是一样——他出什么，你就送他什么。"
+msgstr "That beat your chain wins is the same by night—whatever they throw, send them that."
+
+msgid "这一招，夜里就叫它「孤灯照人眠」吧。"
+msgstr "By night, let's call this one \"A Lone Lamp Lights the Sleeper.\""
+
+msgid "把刀柄上那根旧红穗子解下来，放在你手里。"
+msgstr " unties the old red tassel from her hilt and lays it in your hand."
+
+msgid "跟了我二十年。收着。"
+msgstr "It's been with me twenty years. Keep it."
+
+msgid "天亮了。你们下了楼，她走在前头。\n"
+msgstr "It's light. You go downstairs, she in front.\n"
+
+msgid "我在门外守着"
+msgstr "I'll keep watch outside"
+
+msgid "她住楼上那一间，你在门外的走廊上替她守一夜。\n第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n要在门外守夜吗？"
+msgstr "She takes the room upstairs; you keep watch for her all night in the corridor outside her door.\nThe eighth move stays \"Farewell at the Long Pavilion\"; tomorrow at the grave she will give you that page of the manual.\nKeep watch outside her door?"
+
+msgid "守夜"
+msgstr "Keep watch"
+
+msgid "也好。"
+msgstr "Fine."
+
+msgid "你在她门外的走廊上靠墙坐下，刀横在膝上。楼下的人声一点一点散了，门缝里的灯亮到很晚，后来也灭了。\n"
+msgstr "You sit down against the wall outside her door, your blade across your knees. Bit by bit the voices downstairs die away. The light under her door burns late, and then it too goes out.\n"
+
+msgid "天亮了。她开门出来，刀挂在腰间，红穗子还在。\n"
+msgstr "It's light. She comes out with her blade at her waist, the red tassel still on it.\n"
+
+msgid "守了一夜？走吧。"
+msgstr "Watched all night? Let's go."
+
+msgid "要在客栈里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr "Wait at the inn until dark? (World time will pass, and other places go on with their days.)"
+
+msgid "你们在楼下拣了张靠窗的桌子坐下，要了一壶茶。窗外的天色一点一点暗了下来。\n"
+msgstr "You take a table by the window downstairs and order a pot of tea. Outside, the sky darkens little by little.\n"
+
+msgid "天黑了。店小二挨桌点上了灯。\n"
+msgstr "It's dark. The waiter goes from table to table lighting the lamps.\n"
+
+msgid "温芦雪没跟在你身边。要投宿，先去把她接来。\n"
+msgstr "Wen Luxue isn't with you. If you want a room, go and fetch her first.\n"
+
+msgid "坟"
+msgstr "Grave"
+
+msgid "祭扫"
+msgstr "Tend the Grave"
+
+msgid "温家的坟。碑前那一小撮纸灰，早被雨水冲没了。\n"
+msgstr "The Wen family grave. The little heap of ash before the stone was washed away by the rain long ago.\n"
+
+msgid "温家的坟。坟头的草拔得干干净净。\n"
+msgstr "The Wen family grave. The weeds on the mound have been pulled clean.\n"
+
+msgid "在碑前跪下，拔了坟头几棵草，从怀里取出一页发黄的刀谱。"
+msgstr " kneels before the stone, pulls a few weeds from the mound, and takes a yellowed page of a manual from inside her jacket."
+
+msgid "这一页，温家传了五代，只传女儿。温家没有女儿了。"
+msgstr "The Wen family passed this page down five generations, to daughters only. There are no Wen daughters left."
+
+msgid "把那一页凑到火折子上。纸边卷起来，一会儿就烧完了。"
+msgstr " holds the page to her tinderbox. The edges curl, and in a moment it has burned away."
+
+msgid "现在只有你记得。"
+msgstr "Now only you remember it."
+
+msgid "我自己回去。你晚些再进镖局的门。"
+msgstr "I'll go back on my own. Come through the agency's door a little later."
+
+msgid "把那一页凑到火折子上，火苗舔到纸边，她又把它拿开了。"
+msgstr " holds the page to her tinderbox; the flame licks its edge, and she draws it away again."
+
+msgid "……留着吧。"
+msgstr "...Keep it."
+
+msgid "把那一页叠好，放在你手里。"
+msgstr " folds the page and lays it in your hand."
+
+msgid "这一招你已经会了。这一页，你替温家收着——它还叫「长亭送人远」。"
+msgstr "You already know the move. Keep this page for the Wen family—it's still called \"Farewell at the Long Pavilion.\""
+
+msgid "温家上坟，赶的是清早。先回镇上，在饮风客栈住一宿，明早再来。"
+msgstr "A Wen grave is visited at first light. Go back to town first, stay a night at the Drinkwind Inn, and come again in the morning."
+
+msgid "路边一座小坟，碑上刻着「温氏」两个字，字被雨水冲得发白。坟头的草有人来拔过。\n"
+msgstr "A small grave by the path, the stone cut with the two characters \"Wen family,\" washed pale by the rain. Someone has been pulling the weeds on the mound.\n"
+
+msgid "从柜台后面站起来，抱了抱拳。"
+msgstr " stands up behind the counter and clasps his fists."
+
+msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
+msgstr "My wife says she owes this trip to you. That road to the Earth God Shrine isn't safe; with you along, I didn't worry."
+
+msgid "那一招，夜里叫它「孤灯照人眠」。白天，它还是第八招。"
+msgstr "That move—by night, call it \"A Lone Lamp Lights the Sleeper.\" By day it's still the eighth move."
+
+msgid "……他什么也不知道。这样就好。"
+msgstr "...He knows nothing. That's how it should be."
+
+msgid "他问起来，就说我在土地庙多跪了一会儿。"
+msgstr "If he asks, tell him I knelt a while longer at the Earth God Shrine."
+
+msgid "陪温芦雪去一趟老松岭边上的温家坟：她要把第八招的那一页刀谱烧在坟前。\n别告诉陈剑秋她去了哪儿——他以为她去雪亭镇的土地庙进香。答应了，就是替她瞒了陈剑秋一回。\n她跟着你走，车马行她不坐。路上在雪亭镇住一宿，第二天一早上坟。\n要答应她吗？"
+msgstr "Go with Wen Luxue to the Wen family grave at the edge of Old Pine Ridge: she means to burn the page of the eighth move at the grave.\nDon't tell Chen Jianqiu where she went—he thinks she's gone to burn incense at the Earth God Shrine in Snow Pavilion. Agreeing means keeping it from Chen Jianqiu for her, this once.\nShe walks with you and won't take a coach. On the way you stay a night in Snow Pavilion, and visit the grave first thing the next morning.\nAgree?"
+
+msgid "去过了。坟上的草，明年再去拔。"
+msgstr "We've been. The weeds on the grave can wait for next year."
+
+msgid "走吧。先到雪亭镇住一宿，明早上坟。"
+msgstr "Let's go. A night in Snow Pavilion first, the grave in the morning."
+
+msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
+msgstr " closes the ledger, pushes the abacus aside, and takes her own blade down from the wall."
+
+msgid "我跟剑秋说，去雪亭镇的土地庙进香。他不会多问。"
+msgstr "I'll tell Jianqiu I'm going to burn incense at the Earth God Shrine in Snow Pavilion. He won't ask more."
+
+msgid "温家的坟在老松岭边上，出了雪亭镇往南，林子里那条小路旁边。"
+msgstr "The Wen family grave is at the edge of Old Pine Ridge: out of Snow Pavilion to the south, beside the path through the woods."
+
+msgid "第八招有一页刀谱，温家传了五代，只传女儿。温家没有女儿了，留着没用——我想把它烧在坟前。"
+msgstr "The eighth move has a page of manual. The Wen family passed it down five generations, to daughters only. There are no Wen daughters left; there's no use keeping it—I want to burn it at the grave."
+
+msgid "低头拨了一下算盘珠子。"
+msgstr " lowers her head and flicks a bead on the abacus."
+
+msgid "剑秋以为我要去雪亭镇的土地庙进香。你陪我走一趟……别告诉他我去了哪儿。"
+msgstr "Jianqiu thinks I'm going to burn incense at the Earth God Shrine in Snow Pavilion. Walk there with me... and don't tell him where I went."
+
+msgid "我娘家的坟。不远。"
+msgstr "My own family's grave. It isn't far."
+
+msgid "回去"
+msgstr "Go Back"
+
+msgid "回来了。账还没算完。"
+msgstr "I'm back. The accounts aren't done yet."
+
+msgid "也好，你先去办你的事。我在这儿等着——要走了，再问我「温家坟」。"
+msgstr "All right—see to your own business first. I'll wait here. When you're ready to go, ask me about \"The Wen Family Grave\" again."
+
+msgid "烧了。现在只有你记得。"
+msgstr "Burned. Now only you remember it."
+
+msgid "那一页你收着。温家的东西，总得有个人收着。"
+msgstr "You keep that page. Something of the Wen family's has to be kept by someone."
+
+msgid "烧了。"
+msgstr "Burned."
+
+msgid "红穗子"
+msgstr "Red Tassel"
+
+msgid "跟了我二十年。剑秋问起来，我就说路上丢了。"
+msgstr "It was with me twenty years. If Jianqiu asks, I'll say I lost it on the road."
+
+msgid "孤灯照人眠"
+msgstr "A Lone Lamp Lights the Sleeper"
+
+msgid "连来的那一手，夜里也是一样：他出什么，你就送他什么。"
+msgstr "That beat your chain wins is the same by night: whatever they throw, send them that."
+
+msgid "{npc}摇了摇头：「坐车招眼。走着去。」"
+msgstr "{npc} shakes her head. \"A coach draws eyes. We walk.\""
+
+msgid "温芦雪走在你身边半步后头，一只手按着刀柄。\n"
+msgstr "Wen Luxue walks half a step behind you, one hand on her hilt.\n"
+
+msgid "温芦雪看了一眼路边的野花，没有说话。\n"
+msgstr "Wen Luxue glances at the wildflowers by the road and says nothing.\n"
+
+msgid "温芦雪拨着算盘，拨了一半，抬头看了一眼墙上的刀。\n"
+msgstr "Wen Luxue works the abacus, stops halfway, and looks up at the blade on the wall.\n"
+
+msgid "在门口站住，看了一眼天色。"
+msgstr " stops at the door and glances at the sky."
+
+msgid "今晚在这儿住一宿，明早上坟——温家上坟，赶的是清早。"
+msgstr "We'll stay the night here and visit the grave in the morning—a Wen grave is visited at first light."
+
+msgid "去柜台问问，还有没有房。"
+msgstr "Ask at the counter if they have a room."
+
+msgid "抬头看了你一眼，拨了一下算盘。"
+msgstr " looks up at you and flicks a bead on the abacus."
+
+msgid "来了？那一页，收好了没有。"
+msgstr "You're here? That page—have you put it somewhere safe?"
+
+msgid "正在算账，看见你，手上的算盘停了一停。"
+msgstr " is doing the accounts; seeing you, her hand on the abacus stops for a moment."
+
+msgid "旧红穗子"
+msgstr "old red tassel"
+
+msgid "一根褪了色的红穗子，丝线磨得起了毛，结打得很紧。原先系在温芦雪的刀柄上，跟了她二十年。\n"
+msgstr "A faded red tassel, its silk threads worn fuzzy, its knot tied tight. It used to hang from Wen Luxue's hilt, and was with her twenty years.\n"
+
+msgid "刀谱一页"
+msgstr "page of a blade manual"
+
+msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
+msgstr "A yellowed page of a blade manual, one corner scorched black. On it is the Spring Blade's eighth move, headed with five characters: Farewell at the Long Pavilion. Beneath, a line in small script: Passed to the Wen daughters, never to another name.\n"

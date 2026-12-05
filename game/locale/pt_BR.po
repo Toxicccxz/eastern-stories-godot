@@ -43290,3 +43290,315 @@ msgstr "Uma folha de modelo em escrita regular pequena, o papel cortado no salã
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "Na pedra de tinta ainda está a tinta que você moeu naquela noite.\n"
+
+msgid "坟 · 祭扫"
+msgstr "túmulo · cuidar dele"
+
+msgid "温氏之墓"
+msgstr "Túmulo da família Wen"
+
+msgid "柜台 · 投宿"
+msgstr "balcão · pedir quarto"
+
+msgid "「孤灯照人眠」"
+msgstr "\"Uma lamparina sozinha vela o sono\""
+
+msgid "「孤灯照人眠」只能对战斗中的对手使用。"
+msgstr "\"Uma lamparina sozinha vela o sono\" só funciona contra um oponente em luta."
+
+msgid "你的内力不够，使不出「孤灯照人眠」。"
+msgstr "Sua Força interior não basta para usar \"Uma lamparina sozinha vela o sono\"."
+
+msgid "$N刀势一敛，使出「孤灯照人眠」，这一刀像夜里的一盏灯，不声不响，正照在$n露着的那一处！"
+msgstr "{N:Seu sabre se recolhe|O sabre de $N{:o} se recolhe} e, com \"Uma lamparina sozinha vela o sono\", o talho chega como uma lamparina na noite, sem um ruído, e ilumina bem a brecha que {n:você deixou|$n{:o} deixou} aberta!"
+
+msgid "振远的师娘？前些日子去雪亭镇的土地庙进香，回来那天在我这儿歇了歇脚。一壶茶从晌午坐到天黑，一句话也没说。"
+msgstr "A senhora do Longo Caminho? Faz uns dias ela foi queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve. No dia em que voltou, descansou aqui. Com um só bule de chá ficou sentada do meio-dia até escurecer, e não disse uma palavra."
+
+msgid "师娘"
+msgstr "A senhora"
+
+msgid "师娘那一趟进香，是你跟着去的？刀柄上那根红穗子还在。镖头说多亏你——咱们走镖的，跟人出门，就得把人好好地带回来。"
+msgstr "Aquela viagem da senhora para queimar incenso, foi você que foi com ela? A borla vermelha continua no punho do sabre dela. O chefe diz que foi graças a você. Quem leva escolta sabe: saiu com alguém, traz de volta inteiro."
+
+msgid "师娘刀柄上那根红穗子不见了。问她，她说路上丢了。……咱们走镖的，不该看的不看，不该问的不问。"
+msgstr "A borla vermelha do punho do sabre da senhora sumiu. Perguntei, e ela disse que perdeu no caminho. ...Quem leva escolta sabe: o que não se deve ver, não se vê; o que não se deve perguntar, não se pergunta."
+
+msgid "振远账房的墙上挂着一把刀，刀柄上空着。每年清明，师娘都说去雪亭镇的土地庙进香，回来总比说好的晚一天。"
+msgstr "Na parede da sala de contas do Longo Caminho pende um sabre, com o punho nu. Todo Qingming a senhora diz que vai queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve, e sempre volta um dia depois do que disse."
+
+msgid "振远账房的墙上挂着一把刀，刀柄上缠着一根旧红穗子。每年清明，师娘都说去雪亭镇的土地庙进香，一个人去，一个人回来。"
+msgstr "Na parede da sala de contas do Longo Caminho pende um sabre, com uma velha borla vermelha enrolada no punho. Todo Qingming a senhora diz que vai queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve. Vai sozinha e volta sozinha."
+
+msgid "温家坟"
+msgstr "O túmulo dos Wen"
+
+msgid "温芦雪要去一趟娘家的坟，不想让陈剑秋知道。"
+msgstr "Wen Luxue quer ir ao túmulo da própria família, e não quer que Chen Jianqiu saiba."
+
+msgid "陪温芦雪到雪亭镇的饮风客栈，天黑以后在柜台投宿。"
+msgstr "Levar Wen Luxue à Estalagem Bebe-Vento, no Pavilhão da Neve, e depois que escurecer pedir um quarto no balcão."
+
+msgid "她跟陈剑秋说去土地庙进香。温家上坟赶的是清早，路上先在雪亭镇住一宿。"
+msgstr "Ela disse a Chen Jianqiu que ia queimar incenso no Santuário do Deus da Terra. Aos túmulos dos Wen se vai ao amanhecer, então no caminho vocês passam uma noite no Pavilhão da Neve."
+
+msgid "楼上只剩一间房，你们住了一间。天快亮的时候，她拿一双筷子把第八招又比了一遍，叫它「孤灯照人眠」，把刀柄上的旧红穗子给了你。"
+msgstr "Lá em cima só restava um quarto, e vocês dois ficaram nele. Perto do amanhecer, ela repassou o oitavo golpe com um par de pauzinhos, chamou-o de \"Uma lamparina sozinha vela o sono\" e te deu a velha borla vermelha do punho do sabre."
+
+msgid "陪温芦雪在饮风客栈住了一夜，学到了「孤灯照人眠」"
+msgstr "Passou uma noite na Estalagem Bebe-Vento com Wen Luxue e aprendeu \"Uma lamparina sozinha vela o sono\""
+
+msgid "楼上只剩一间房。你在她门外的走廊上守了一夜，刀横在膝上。"
+msgstr "Lá em cima só restava um quarto. Você vigiou a noite inteira no corredor, diante da porta dela, com o sabre sobre os joelhos."
+
+msgid "在饮风客栈替温芦雪守了一夜的门"
+msgstr "Vigiou por uma noite a porta de Wen Luxue na Estalagem Bebe-Vento"
+
+msgid "天亮了。陪温芦雪去老松岭边上的温家坟，就在出了雪亭镇往南那条林中小路的东边。"
+msgstr "Amanheceu. Levar Wen Luxue ao túmulo dos Wen, na beira da Serra dos Pinheiros Velhos: a leste da trilha da mata que sai do Pavilhão da Neve para o sul."
+
+msgid "那一页刀谱温家传了五代，只传女儿。她要把它烧在坟前。"
+msgstr "Aquela página do manual a família Wen passou adiante por cinco gerações, só para as filhas. Ela quer queimá-la diante do túmulo."
+
+msgid "投宿"
+msgstr "Pedir quarto"
+
+msgid "两位客官，对不住——楼上只剩北边一间房了。"
+msgstr "Desculpem, senhores: lá em cima só sobrou um quarto, o do norte."
+
+msgid "温芦雪在等你开口："
+msgstr "Wen Luxue espera que você fale:"
+
+msgid "一间就一间"
+msgstr "Se é um, é um"
+
+msgid "两个人住一间。\n这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n要住一间吗？"
+msgstr "Vocês dois ficam num quarto só.\nDepois desta noite, algumas coisas só vocês dois vão saber; Chen Jianqiu não vai saber.\nO oitavo golpe continua o mesmo, mas passa a se chamar \"Uma lamparina sozinha vela o sono\": o mesmo golpe, igualmente forte.\nFicar no mesmo quarto?"
+
+msgid "住一间"
+msgstr "Ficar no mesmo quarto"
+
+msgid "店小二领你们上了楼，推开北边那间客房的门。\n"
+msgstr "O moço leva vocês para cima e empurra a porta do quarto do norte.\n"
+
+msgid "解下腰间的刀，靠在墙边。"
+msgstr " tira o sabre da cintura e o encosta na parede."
+
+msgid "她吹熄了灯。窗外廊下挂着一盏灯笼，一夜没有灭。\n"
+msgstr "Ela apaga a lamparina com um sopro. Lá fora, no corredor, pende uma lanterna que não se apaga a noite toda.\n"
+
+msgid "天快亮的时候，她坐在桌边，拿起桌上的一双筷子。\n"
+msgstr "Perto do amanhecer, ela se senta à mesa e pega um par de pauzinhos.\n"
+
+msgid "用筷子比给你看：你出一手，她不抢，顺着你的去势轻轻一送。"
+msgstr " te mostra com os pauzinhos: você faz o seu movimento, e ela não disputa; segue o seu impulso e o manda adiante, de leve."
+
+msgid "连来的那一手，夜里也是一样——他出什么，你就送他什么。"
+msgstr "Esse turno que a cadeia te dá é igual à noite: o que quer que ele faça, mande isso mesmo de volta."
+
+msgid "这一招，夜里就叫它「孤灯照人眠」吧。"
+msgstr "À noite, que este golpe se chame \"Uma lamparina sozinha vela o sono\"."
+
+msgid "把刀柄上那根旧红穗子解下来，放在你手里。"
+msgstr " desata do punho do sabre a velha borla vermelha e a põe na sua mão."
+
+msgid "跟了我二十年。收着。"
+msgstr "Ficou comigo vinte anos. Guarde."
+
+msgid "天亮了。你们下了楼，她走在前头。\n"
+msgstr "Amanheceu. Vocês descem; ela vai na frente.\n"
+
+msgid "我在门外守着"
+msgstr "Eu vigio lá fora"
+
+msgid "她住楼上那一间，你在门外的走廊上替她守一夜。\n第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n要在门外守夜吗？"
+msgstr "Ela fica no quarto lá de cima; você vigia a noite inteira no corredor, diante da porta dela.\nO oitavo golpe continua sendo \"Despedida no Pavilhão Longo\"; amanhã, diante do túmulo, ela vai te dar aquela página do manual.\nVigiar diante da porta dela?"
+
+msgid "守夜"
+msgstr "Vigiar"
+
+msgid "也好。"
+msgstr "Está bem."
+
+msgid "你在她门外的走廊上靠墙坐下，刀横在膝上。楼下的人声一点一点散了，门缝里的灯亮到很晚，后来也灭了。\n"
+msgstr "Você se senta encostado na parede, diante da porta dela, com o sabre sobre os joelhos. Lá embaixo, as vozes vão sumindo aos poucos. A luz debaixo da porta fica acesa até tarde, e depois também se apaga.\n"
+
+msgid "天亮了。她开门出来，刀挂在腰间，红穗子还在。\n"
+msgstr "Amanheceu. Ela sai com o sabre na cintura; a borla vermelha continua lá.\n"
+
+msgid "守了一夜？走吧。"
+msgstr "Vigiou a noite inteira? Vamos."
+
+msgid "要在客栈里等到天黑吗？（世界的时间会过去，别的地方照旧过它们的日子。）"
+msgstr "Esperar na estalagem até escurecer? (O tempo do mundo vai passar, e os outros lugares seguirão com seus dias.)"
+
+msgid "你们在楼下拣了张靠窗的桌子坐下，要了一壶茶。窗外的天色一点一点暗了下来。\n"
+msgstr "Vocês pegam uma mesa junto à janela, lá embaixo, e pedem um bule de chá. Lá fora o céu escurece aos poucos.\n"
+
+msgid "天黑了。店小二挨桌点上了灯。\n"
+msgstr "Escureceu. O moço vai de mesa em mesa acendendo as lamparinas.\n"
+
+msgid "温芦雪没跟在你身边。要投宿，先去把她接来。\n"
+msgstr "Wen Luxue não está com você. Para pedir quarto, primeiro vá buscá-la.\n"
+
+msgid "坟"
+msgstr "Túmulo"
+
+msgid "祭扫"
+msgstr "Cuidar do túmulo"
+
+msgid "温家的坟。碑前那一小撮纸灰，早被雨水冲没了。\n"
+msgstr "O túmulo dos Wen. A chuva levou há muito tempo o punhado de cinzas diante da lápide.\n"
+
+msgid "温家的坟。坟头的草拔得干干净净。\n"
+msgstr "O túmulo dos Wen. O mato do montículo foi bem arrancado.\n"
+
+msgid "在碑前跪下，拔了坟头几棵草，从怀里取出一页发黄的刀谱。"
+msgstr " se ajoelha diante da lápide, arranca um pouco de mato do montículo e tira de dentro da roupa uma página amarelada de um manual."
+
+msgid "这一页，温家传了五代，只传女儿。温家没有女儿了。"
+msgstr "Esta página a família Wen passou adiante por cinco gerações, só para as filhas. Os Wen não têm mais filhas."
+
+msgid "把那一页凑到火折子上。纸边卷起来，一会儿就烧完了。"
+msgstr " aproxima a página da isca de fogo. As bordas se enrolam e, num instante, ela se consome."
+
+msgid "现在只有你记得。"
+msgstr "Agora só você se lembra."
+
+msgid "我自己回去。你晚些再进镖局的门。"
+msgstr "Eu volto sozinha. Você entra pela porta da agência um pouco mais tarde."
+
+msgid "把那一页凑到火折子上，火苗舔到纸边，她又把它拿开了。"
+msgstr " aproxima a página da isca de fogo; a chama lambe a borda, e ela a afasta de novo."
+
+msgid "……留着吧。"
+msgstr "...Guarde."
+
+msgid "把那一页叠好，放在你手里。"
+msgstr " dobra a página e a põe na sua mão."
+
+msgid "这一招你已经会了。这一页，你替温家收着——它还叫「长亭送人远」。"
+msgstr "O golpe você já sabe. Esta página, guarde você pelos Wen: continua se chamando \"Despedida no Pavilhão Longo\"."
+
+msgid "温家上坟，赶的是清早。先回镇上，在饮风客栈住一宿，明早再来。"
+msgstr "Aos túmulos dos Wen se vai ao amanhecer. Primeiro voltemos à cidade, passemos a noite na Estalagem Bebe-Vento e venhamos de novo de manhã."
+
+msgid "路边一座小坟，碑上刻着「温氏」两个字，字被雨水冲得发白。坟头的草有人来拔过。\n"
+msgstr "Um pequeno túmulo à beira da trilha; na lápide estão gravados os caracteres \"Família Wen\", desbotados pela chuva. Alguém vem arrancar o mato do montículo.\n"
+
+msgid "从柜台后面站起来，抱了抱拳。"
+msgstr " se levanta atrás do balcão e junta os punhos."
+
+msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
+msgstr "Minha esposa diz que deve esta viagem ao senhor. Aquele caminho até o Santuário do Deus da Terra não é seguro; com o senhor junto, fiquei tranquilo."
+
+msgid "那一招，夜里叫它「孤灯照人眠」。白天，它还是第八招。"
+msgstr "Esse golpe, à noite, se chama \"Uma lamparina sozinha vela o sono\". De dia ainda é o oitavo golpe."
+
+msgid "……他什么也不知道。这样就好。"
+msgstr "...Ele não sabe de nada. Assim está bom."
+
+msgid "他问起来，就说我在土地庙多跪了一会儿。"
+msgstr "Se ele perguntar, diga que fiquei ajoelhada um pouco mais no Santuário do Deus da Terra."
+
+msgid "陪温芦雪去一趟老松岭边上的温家坟：她要把第八招的那一页刀谱烧在坟前。\n别告诉陈剑秋她去了哪儿——他以为她去雪亭镇的土地庙进香。答应了，就是替她瞒了陈剑秋一回。\n她跟着你走，车马行她不坐。路上在雪亭镇住一宿，第二天一早上坟。\n要答应她吗？"
+msgstr "Ir com Wen Luxue ao túmulo dos Wen, na beira da Serra dos Pinheiros Velhos: ela quer queimar diante do túmulo a página do oitavo golpe.\nNão contar a Chen Jianqiu aonde ela foi; ele acha que ela foi queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve. Aceitar é esconder isso de Chen Jianqiu por ela, desta vez.\nEla vai a pé com você e não sobe em carruagem. No caminho vocês passam uma noite no Pavilhão da Neve e, no dia seguinte, cedo, vão ao túmulo.\nAceitar?"
+
+msgid "去过了。坟上的草，明年再去拔。"
+msgstr "Já fomos. O mato do túmulo fica para o ano que vem."
+
+msgid "走吧。先到雪亭镇住一宿，明早上坟。"
+msgstr "Vamos. Primeiro uma noite no Pavilhão da Neve; o túmulo, de manhã."
+
+msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
+msgstr " fecha o livro de contas, empurra o ábaco para o lado e tira o próprio sabre da parede."
+
+msgid "我跟剑秋说，去雪亭镇的土地庙进香。他不会多问。"
+msgstr "Ao Jianqiu vou dizer que vou queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve. Ele não vai perguntar mais."
+
+msgid "温家的坟在老松岭边上，出了雪亭镇往南，林子里那条小路旁边。"
+msgstr "O túmulo dos Wen fica na beira da Serra dos Pinheiros Velhos: saindo do Pavilhão da Neve para o sul, junto da trilha da mata."
+
+msgid "第八招有一页刀谱，温家传了五代，只传女儿。温家没有女儿了，留着没用——我想把它烧在坟前。"
+msgstr "O oitavo golpe tem uma página de manual. A família Wen passou adiante por cinco gerações, só para as filhas. Os Wen não têm mais filhas; não adianta guardar. Quero queimá-la diante do túmulo."
+
+msgid "低头拨了一下算盘珠子。"
+msgstr " baixa a cabeça e passa uma conta do ábaco."
+
+msgid "剑秋以为我要去雪亭镇的土地庙进香。你陪我走一趟……别告诉他我去了哪儿。"
+msgstr "O Jianqiu acha que eu vou queimar incenso no Santuário do Deus da Terra, no Pavilhão da Neve. Venha comigo... e não conte a ele aonde eu fui."
+
+msgid "我娘家的坟。不远。"
+msgstr "O túmulo da minha família. Não é longe."
+
+msgid "回去"
+msgstr "Voltar"
+
+msgid "回来了。账还没算完。"
+msgstr "Voltei. As contas ainda não estão feitas."
+
+msgid "也好，你先去办你的事。我在这儿等着——要走了，再问我「温家坟」。"
+msgstr "Está bem, cuide primeiro das suas coisas. Eu espero aqui; quando quiser ir, me pergunte de novo sobre \"O túmulo dos Wen\"."
+
+msgid "烧了。现在只有你记得。"
+msgstr "Queimei. Agora só você se lembra."
+
+msgid "那一页你收着。温家的东西，总得有个人收着。"
+msgstr "Essa página, guarde você. Alguma coisa dos Wen alguém tem que guardar."
+
+msgid "烧了。"
+msgstr "Queimei."
+
+msgid "红穗子"
+msgstr "Borla vermelha"
+
+msgid "跟了我二十年。剑秋问起来，我就说路上丢了。"
+msgstr "Ficou comigo vinte anos. Se o Jianqiu perguntar, digo que perdi no caminho."
+
+msgid "孤灯照人眠"
+msgstr "Uma lamparina sozinha vela o sono"
+
+msgid "连来的那一手，夜里也是一样：他出什么，你就送他什么。"
+msgstr "Esse turno que a cadeia te dá é igual à noite: o que quer que ele faça, mande isso mesmo de volta."
+
+msgid "{npc}摇了摇头：「坐车招眼。走着去。」"
+msgstr "{npc}{:o} balança a cabeça: \"Carruagem chama atenção. Vamos a pé.\""
+
+msgid "温芦雪走在你身边半步后头，一只手按着刀柄。\n"
+msgstr "Wen Luxue anda meio passo atrás de você, com uma mão no punho do sabre.\n"
+
+msgid "温芦雪看了一眼路边的野花，没有说话。\n"
+msgstr "Wen Luxue olha de relance as flores do mato à beira da estrada e não diz nada.\n"
+
+msgid "温芦雪拨着算盘，拨了一半，抬头看了一眼墙上的刀。\n"
+msgstr "Wen Luxue passa as contas do ábaco, para no meio e ergue os olhos para o sabre na parede.\n"
+
+msgid "在门口站住，看了一眼天色。"
+msgstr " para na porta e olha o céu."
+
+msgid "今晚在这儿住一宿，明早上坟——温家上坟，赶的是清早。"
+msgstr "Esta noite ficamos aqui e de manhã vamos ao túmulo: aos túmulos dos Wen se vai ao amanhecer."
+
+msgid "去柜台问问，还有没有房。"
+msgstr "Pergunte no balcão se ainda tem quarto."
+
+msgid "抬头看了你一眼，拨了一下算盘。"
+msgstr " ergue os olhos para você e passa uma conta do ábaco."
+
+msgid "来了？那一页，收好了没有。"
+msgstr "Veio? Aquela página, você guardou bem?"
+
+msgid "正在算账，看见你，手上的算盘停了一停。"
+msgstr " está fazendo as contas; ao te ver, a mão no ábaco para por um instante."
+
+msgid "旧红穗子"
+msgstr "Borla vermelha velha"
+
+msgid "一根褪了色的红穗子，丝线磨得起了毛，结打得很紧。原先系在温芦雪的刀柄上，跟了她二十年。\n"
+msgstr "Uma borla vermelha desbotada; os fios de seda estão gastos e esgarçados, e o nó, bem apertado. Antes pendia do punho do sabre de Wen Luxue, e ficou com ela vinte anos.\n"
+
+msgid "刀谱一页"
+msgstr "Página de um manual de sabre"
+
+msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
+msgstr "Uma página amarelada de um manual de sabre, com um canto chamuscado. Traz o oitavo golpe do Sabre alegre da brisa primaveral, com um título de cinco caracteres: Despedida no Pavilhão Longo. Embaixo, uma linha em letra pequena: \"Passa às filhas dos Wen, nunca a outro sobrenome\".\n"
