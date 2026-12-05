@@ -259,7 +259,8 @@ func _process(delta: float) -> void:
 	geometry.ambience.advance(delta)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
-## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks. The renderer's own part GraphicsQuality.apply() has set.
+## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks.
+## The renderer's own part GraphicsQuality.apply() has set.
 func _apply_quality() -> void:
 	_quality_applied = GraphicsQuality.revision
 	if is_instance_valid(weather):
@@ -506,8 +507,7 @@ func _region_file(name: String) -> Dictionary:
 ## "outdoor" or "indoor" section, under the layout's own `light`.
 func _region_light(indoor: bool) -> Dictionary:
 	var section: Variant = _region_file("light.json").get("indoor" if indoor else "outdoor",{})
-	var light: Dictionary = section if section is Dictionary else {}
-	return light
+	return section if section is Dictionary else {}
 
 ## Where the light comes from: a held frame, else the 昼夜 setting (一直白天 / 一直夜晚),
 ## else the session's DayClock.
@@ -1147,6 +1147,9 @@ func _sync_weather(delta: float) -> void:
 	if GameContent.catalog().pacing().feel.world_fx_seconds <= 0.0 or world == null:
 		if is_instance_valid(weather):
 			weather.visible = false
+		# No rain shown: no wet ground either (the setting turned off under a wet sky).
+		if geometry != null and geometry.wet != null and lighting != null:
+			geometry.wet.advance(INF, 0.0, camera, lighting)
 		return
 	if not is_instance_valid(weather):
 		weather = VoxelWeather.new()
