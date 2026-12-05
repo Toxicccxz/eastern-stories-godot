@@ -30,6 +30,8 @@ var map: WorldMapController
 var _entrance_labels: Array[Label3D] = []
 ## 第十章 A: the guiding wind as shown, easing toward the rule's (WorldMapWinds.vector()).
 var _wind_shown: Vector2 = Vector2.ZERO
+## 风 (试样): the air over the map that the grass, the crowns and the falling leaves move on.
+var wind := VoxelWind.new()
 var camera: Camera3D
 var world: Node3D
 var geometry: VoxelMapGeometry
@@ -295,18 +297,38 @@ func _watch_frames() -> void:
 ## it, hard in a gust, upright in the calm, wild when it veers; the dust that follows it drifts. The
 ## direction eases round (presentation only; the rule is the 2D map's).
 func _sync_wind(delta: float) -> void:
-	if map.winds.wind() == null:
-		return
-	var target: Vector2 = map.winds.vector()
-	if map.winds.gusty():
-		target = target.rotated(sin(Time.get_ticks_msec()/180.0)*1.2)
-	_wind_shown = _wind_shown.lerp(target, clampf(delta*1.6, 0.0, 1.0))
-	geometry.ambience.guiding_wind = _wind_shown
+	var guided: bool = map.winds.wind() != null
+	if guided:
+		var target: Vector2 = map.winds.vector()
+		if map.winds.gusty():
+			target = target.rotated(sin(Time.get_ticks_msec()/180.0)*1.2)
+		_wind_shown = _wind_shown.lerp(target, clampf(delta*1.6, 0.0, 1.0))
+		geometry.ambience.guiding_wind = _wind_shown
+	# 风 (试样): the map's own air (VoxelWind), the guiding wind where there is one: the crowns stir
+	# on it, the grass bends to it, the trees shed their leaves into it.
+	wind.indoor = geometry.indoor
+	wind.advance(delta, _wind_shown, guided and map.winds.gusty(), _sky_dark())
+	occlusion.set_wind(wind.clock, wind.strength, wind.direction, VoxelWind.style)
 	if geometry.foliage != null and geometry.foliage.material != null:
-		var strength: float = _wind_shown.length()
-		geometry.foliage.material.set_shader_parameter("gust", 0.05 + strength*(1.3 if map.winds.gusty() else 0.9))
-		if strength > 0.05:
-			geometry.foliage.material.set_shader_parameter("gust_dir", _wind_shown.normalized())
+		if guided:
+			var strength: float = _wind_shown.length()
+			geometry.foliage.material.set_shader_parameter("gust", 0.05 + strength*(1.3 if map.winds.gusty() else 0.9))
+			if strength > 0.05:
+				geometry.foliage.material.set_shader_parameter("gust_dir", _wind_shown.normalized())
+		else:
+			geometry.foliage.material.set_shader_parameter("gust", maxf(geometry.foliage.gust, wind.strength*0.7))
+			geometry.foliage.material.set_shader_parameter("gust_dir", wind.direction)
+	if geometry.leaf_fall != null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
+		geometry.leaf_fall.advance(delta, wind, _target)
+
+## How dark the sky the light follows is, 0 clear .. 1 its darkest (a held one, the layout's, else
+## the session's): the wind blows harder under it.
+func _sky_dark() -> float:
+	var hold: Dictionary = layout.get("hold",{})
+	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
+	if level < 0:
+		level = map.session.sky_level() if map.session != null else 0
+	return clampf(float(level)/4.0, 0.0, 1.0)
 
 
 ## With the feel's map_loading_slice_ms this goes on over several frames, the session held and
@@ -351,6 +373,8 @@ func _build() -> void:
 		await geometry.breathe()
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
+	# 风 (试样): the crowns that hide nobody stir in the wind too.
+	occlusion.stir(geometry)
 	# A world built again after a release has a new VoxelOcclusion: the 画质's part again.
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if geometry.foliage != null:

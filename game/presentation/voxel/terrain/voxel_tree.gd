@@ -11,8 +11,14 @@ const BARKS: Dictionary = {"willow": ["6b5a46","5a4b3b"], "bamboo": ["6f8a44","7
 	"osmanthus": ["5a4e40","6a5c4c"], "banana": ["6a8a48","7a9a52"], "poplar": ["d8d4c4","c8c4b2"],
 	"broadleaf": ["65553e","776046"], "slender": ["65553e","776046"], "shrub": ["65553e","776046"], "scrub": ["65553e","776046"],
 	"pine": ["65553e","776046","61513c"], "mountain_pine": ["65553e","776046","61513c"], "banyan": ["5a5048","6a6058","4e463e"]}
+## 试样 (owner to pick one, then the others go): how every crown's masses are made of leaves
+## (VoxelCellSurface.form).
+static var form: String = ""
 var crowns: Dictionary[String, ArrayMesh] = {}
+## Each cached crown's lighter shades (VoxelCellSurface.tones): what it sheds (VoxelLeafFall).
+var _tones: Dictionary[String, PackedColorArray] = {}
 var leaf_material: StandardMaterial3D
+var _still_material: StandardMaterial3D
 ## Crown colours by species, dark to light (layout flora `crown_colors`); bark the same
 ## (flora `bark_colors`). A map without them keeps the defaults below.
 var palettes: Dictionary = {}
@@ -77,12 +83,38 @@ func build(parent: Node3D, shapes: Shapes, species: String, variant: int, frame 
 					shapes.box(parent,Vector3(0,1.8+tier*0.85,0),Vector3(1.8-tier*0.4,0.13,0.16),_bark(species,2))
 	shapes.frame = Transform3D.IDENTITY
 
+## The colours of the leaves this tree sheds: the lighter shades of the crown `build` draws for
+## the same species, variant and colours.
+func leaf_tones(species: String, variant: int, colors: Array = []) -> PackedColorArray:
+	if species=="dead":
+		return PackedColorArray()
+	if species in ["old_pine","tall_pine","young_pine","stunted_pine"]:
+		variant %= 3
+	_crown(species,variant,colors)
+	return _tones.get(_crown_key(species,variant,colors),PackedColorArray())
+
+func _crown_key(species: String, variant: int, colors: Array) -> String:
+	# The same colours by either way (given, or the map's palette) share one cached crown.
+	var shades: Array = colors if not colors.is_empty() else palettes.get(species,[])
+	return species+str(variant)+form+",".join(PackedStringArray(shades))
+
+## The same leaves for a crown too great to stir (a giant tree's, held on limbs that stand still).
+func still_material() -> StandardMaterial3D:
+	if _still_material == null:
+		_still_material = StandardMaterial3D.new()
+		_still_material.vertex_color_use_as_albedo = true
+		_still_material.roughness = 0.97
+		_still_material.metallic_specular = 0.08
+	return _still_material
+
 func material() -> StandardMaterial3D:
 	if leaf_material == null:
 		leaf_material = StandardMaterial3D.new()
 		leaf_material.vertex_color_use_as_albedo = true
 		leaf_material.roughness = 0.97
 		leaf_material.metallic_specular = 0.08
+		# Crowns stir in the wind (VoxelOcclusion gives them the swaying surface; VoxelWind).
+		leaf_material.set_meta("sways",true)
 	return leaf_material
 
 ## A species' bark shades (flora `bark_colors`, else BARKS): each colour is one more batch in
@@ -98,9 +130,7 @@ func _greens(species: String, fallback: Array[String]) -> Array[String]:
 	return result
 
 func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
-	# The same colours by either way (given, or the map's palette) share one cached crown.
-	var shades: Array = colors if not colors.is_empty() else palettes.get(species,[])
-	var key: String = species+str(variant)+",".join(PackedStringArray(shades))
+	var key: String = _crown_key(species,variant,colors)
 	if crowns.has(key):
 		return crowns[key]
 	var own: Dictionary = palettes
@@ -108,6 +138,7 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 		palettes = palettes.duplicate()
 		palettes[species] = colors
 	var surface := VoxelCellSurface.new()
+	surface.form = form
 	var random := RandomNumberGenerator.new()
 	random.seed = 491+variant*73
 	var green: Array[String] = ["315645","456b4a","668752","8ba264"]
@@ -250,6 +281,7 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 			green = _greens(species,["4f7a36","5f8c3e","78a24c","98b85e"])
 			surface.ellipsoid(Vector3(0,2.3,0),Vector3(0.22,0.5,0.22),green,variant)
 	crowns[key] = surface.mesh()
+	_tones[key] = surface.tones()
 	palettes = own
 	return crowns[key]
 
