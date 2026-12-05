@@ -143,17 +143,17 @@ script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.lanes_arrival"
 
 [node name="GardenNightGuard1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(103, -223)
+position = Vector2(104, -224)
 script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.night_guard.1"
 
 [node name="GardenMaid1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(312, -151)
+position = Vector2(312, -152)
 script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.maid.1"
 
 [node name="GardenWatch1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(120, -223)
+position = Vector2(120, -224)
 script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.watch.1"
 
@@ -163,12 +163,12 @@ script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.watch.2"
 
 [node name="GardenWatch3" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(411, 118)
+position = Vector2(412, 118)
 script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.watch.3"
 
 [node name="GardenWatch4" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(111, -51)
+position = Vector2(112, -52)
 script = ExtResource("marker")
 spawn_point_id = &"imperial.garden.watch.4"
 

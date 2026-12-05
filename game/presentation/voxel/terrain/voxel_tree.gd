@@ -475,8 +475,6 @@ func _willow_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
 		var length: float = 1.4+0.6*sin(i*2.3+variant*1.1)
 		shapes.box(parent,Vector3(cos(a)*r,3.0-length/2,sin(a)*r),Vector3(0.07,length,0.07),strands[i%strands.size()])
 
-## 白杨's trunk: tall, straight and pale, dark eye-shaped scars where old branches fell, a few
-## thin limbs held up close to the stem.
 ## 古柏 (native:imperial/garden: 老得树皮一条一条地裂开): a thick trunk that turns as it rises, its
 ## bark in long split strips, a dead limb or two bare among the green.
 func _cypress_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
@@ -500,6 +498,8 @@ func _cypress_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
 		shapes.tilted_box(parent,at,Vector3(1.0+limb*0.2,0.12,0.13),_bark("cypress",limb%2),Vector3(0,side*0.3,side*(0.45-limb*0.08)))
 	shapes.tilted_box(parent,Vector3(0.75 if variant%2 else -0.75,2.1,0.05),Vector3(0.9,0.07,0.08),"8a8478",Vector3(0,0.2,0.5 if variant%2 else -0.5))
 
+## 白杨's trunk: tall, straight and pale, dark eye-shaped scars where old branches fell, a few
+## thin limbs held up close to the stem.
 func _poplar_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
 	shapes.box(parent,Vector3(0,2.2,0),Vector3(0.2,4.4,0.22),_bark("poplar",0))
 	for scar: int in 5:

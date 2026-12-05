@@ -1288,10 +1288,20 @@ func _prop(data: Dictionary) -> void:
 				# stays on the ground when the wall it hangs on is cut away.
 				var kept := _node(at)
 				kept.rotation = root.rotation
-				for child: Node in root.get_children():
-					if child is Light3D:
-						root.remove_child(child)
-						kept.add_child(child)
+				for lamp: Node in root.find_children("*","Light3D",true,false):
+					# Wherever in the prop it hangs (a lamp inside its housing): at the same spot.
+					var placed: Transform3D = (lamp as Node3D).transform
+					var holder: Node = lamp.get_parent()
+					while holder != root:
+						placed = (holder as Node3D).transform*placed
+						holder = holder.get_parent()
+					lamp.get_parent().remove_child(lamp)
+					kept.add_child(lamp)
+					(lamp as Node3D).transform = placed
+				if staged:
+					# It comes and goes with the prop it hangs on.
+					kept.visible = root.visible
+					staged_props.append({"node":kept,"look":data})
 				mounted["light"] = kept
 			mounted_props.append(mounted)
 		if data.has("portal"):

@@ -22,6 +22,7 @@ const GARDEN_GUARD: StringName = &"native.npc.night_guard_garden"
 const LANES_GUARD: StringName = &"native.npc.night_guard_lanes"
 
 var _count: int = 0
+var _round_walked: float = 0.0
 var _failures: Array[String] = []
 
 
@@ -207,10 +208,37 @@ func _test_lane(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(longest < watch.notice_ms, "standing still inside the square's door, never looked at a whole beat (%d ms of %d)" % [longest, watch.notice_ms])
 	_check(player.global_position.distance_to(door) < 1.0 and session.active_map() == lanes, "and still there")
 	# The other ways in, the same: nobody who has just come through a door is looked at a whole beat.
-	for way: Array in [[&"imperial.lanes_north", &"imperial.lanes_north.garden_return"], [&"imperial.yangxin_gate", &"imperial.yangxin_gate.window_return"], [&"imperial.garden", &"imperial.garden.lanes_arrival"], [&"imperial.cold_gate", &"imperial.cold_gate.yard_return"]]:
+	for way: Array in [[&"imperial.lanes_north", &"imperial.lanes_north.garden_return"], [&"imperial.yangxin_gate", &"imperial.yangxin_gate.window_return"], [&"imperial.yangxin_gate", &"imperial.yangxin_gate.yard_return"], [&"imperial.garden", &"imperial.garden.lanes_arrival"], [&"imperial.cold_gate", &"imperial.cold_gate.yard_return"]]:
 		var worst: float = await _longest_look(tree, session, way[0], way[1])
+		_check(_round_walked > 100.0, "%s: a watch is on his round meanwhile (walked %d)" % [way[1], _round_walked])
 		_check(worst < watch.notice_ms, "standing still just inside %s, never looked at a whole beat (%d ms of %d)" % [way[1], worst, watch.notice_ms])
 	lanes = MapPlaces.enter(session, &"imperial.lanes_south", &"imperial.lanes_south.square_arrival") # TEST-ONLY: back in the lane
+	await _settle(tree)
+	# The recesses: each pair of cheeks, a body in the inner half between them.
+	var cheeks: Array[Rect2] = _pieces(lanes, "gate_cheek")
+	cheeks.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y < b.position.y)
+	_check(cheeks.size() == 10, "five side gates, two cheeks each (%d)" % cheeks.size())
+	if cheeks.size() != 10:
+		return
+	var lane_x: float = south.global_position.x
+	var recesses: Array[Array] = []
+	for gate: int in 5:
+		var upper: Rect2 = cheeks[gate*2]
+		var lower: Rect2 = cheeks[gate*2+1]
+		_check(is_equal_approx(upper.position.x, lower.position.x) and lower.position.y-upper.end.y >= 60.0 and upper.size.x >= 90.0, "gate %d: a recess wide and deep enough for a body between its cheeks" % gate)
+		var mid_y: float = (upper.end.y+lower.position.y)/2.0
+		# Towards the wall from the middle; the mouth is the end nearer the lane's line.
+		var inward: float = signf(upper.get_center().x-lane_x)
+		recesses.append([Vector2(upper.get_center().x, mid_y), Vector2(upper.get_center().x-inward*8.0, mid_y), Vector2(upper.get_center().x+inward*28.0, mid_y)])
+		for lamp: Rect2 in _pieces(lanes, "wall_lantern", true):
+			_check(lamp.get_center().distance_to(recesses[gate][0]) > 130.0, "gate %d: no burning lantern by its recess (%d px)" % [gate, lamp.get_center().distance_to(recesses[gate][0])])
+	# His real round, a body in each recess: never in his eye at all, walking, turning or resting.
+	for gate: int in 5:
+		var worst: float = await _longest_look(tree, session, &"imperial.lanes_south", &"imperial.lanes_south.square_arrival", recesses[gate][0], 400)
+		_check(_round_walked > 500.0 and worst == 0.0, "gate %d: aside in its recess through his whole round, never in his eye (%d ms, walked %d)" % [gate, worst, _round_walked])
+	# And from anywhere on his line, looking up or down it: the middle, a step mouthwards, back against the gate.
+	_fresh_night(session)
+	lanes = MapPlaces.enter(session, &"imperial.lanes_south", &"imperial.lanes_south.square_arrival") # TEST-ONLY
 	await _settle(tree)
 	guard = _first(session, &"imperial.lanes_south", LANES_GUARD)
 	if guard == null:
@@ -220,27 +248,25 @@ func _test_lane(tree: SceneTree, session: WorldSessionController) -> void:
 		return
 	body = lanes.npcs.runtime_body_for_character(guard.character_id)
 	player = lanes.runtime_player_body()
-	# The recesses: each pair of cheeks, a body between them, the guard anywhere down the lane.
 	lanes.npc_life.npc_walker().cancel(guard.character_id) # TEST-ONLY: he stands where he is put
-	var cheeks: Array[Rect2] = _pieces(lanes, "gate_cheek")
-	cheeks.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y < b.position.y)
-	_check(cheeks.size() == 10, "five side gates, two cheeks each (%d)" % cheeks.size())
-	var lane_x: float = south.global_position.x
 	var seen_in_recess: Array[String] = []
-	for gate: int in cheeks.size()/2:
-		var upper: Rect2 = cheeks[gate*2]
-		var lower: Rect2 = cheeks[gate*2+1]
-		_check(is_equal_approx(upper.position.x, lower.position.x) and lower.position.y-upper.end.y >= 60.0, "gate %d: a recess wide enough for a body between its cheeks" % gate)
-		player.global_position = Vector2(upper.get_center().x, (upper.end.y+lower.position.y)/2.0) # TEST-ONLY: aside in the recess
-		var y: float = north.global_position.y
-		while y <= south.global_position.y:
-			for facing: Vector2 in [Vector2.DOWN, Vector2.UP]:
-				body.global_position = Vector2(lane_x, y) # TEST-ONLY
-				body.facing = facing
-				if lanes.watches.sees(guard, body, watch):
-					seen_in_recess.append("gate %d, guard at %d facing %s" % [gate, y, facing])
-			y += 8.0
-	_check(seen_in_recess.is_empty(), "in a recess, never seen from the lane: %s" % [seen_in_recess.slice(0, 4)])
+	for gate: int in 5:
+		for stand: Vector2 in recesses[gate]:
+			player.global_position = stand # TEST-ONLY: aside in the recess
+			var y: float = north.global_position.y-280.0
+			while y <= south.global_position.y:
+				for facing: Vector2 in [Vector2.DOWN, Vector2.UP]:
+					body.global_position = Vector2(lane_x, y) # TEST-ONLY
+					body.facing = facing
+					if lanes.watches.sees(guard, body, watch):
+						seen_in_recess.append("gate %d at %s, guard at %d facing %s" % [gate, stand, y, facing])
+				y += 4.0
+	_check(seen_in_recess.is_empty(), "in the inner half of a recess, never seen from his line: %s" % [seen_in_recess.slice(0, 4)])
+	# What a recess is not: its mouth is in his eye as he comes up to it.
+	player.global_position = Vector2(lane_x+(recesses[0][0].x-lane_x)*0.45, recesses[0][0].y) # TEST-ONLY: at the mouth
+	body.global_position = Vector2(lane_x, recesses[0][0].y+90.0) # TEST-ONLY
+	body.facing = Vector2.UP
+	_check(lanes.watches.sees(guard, body, watch), "at a recess's mouth: seen")
 	body.global_position = Vector2(lane_x, north.global_position.y+200.0) # TEST-ONLY
 	body.facing = Vector2.DOWN
 	player.global_position = body.global_position+Vector2(0, 100) # TEST-ONLY: in the open lane before him
@@ -249,14 +275,20 @@ func _test_lane(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(not lanes.watches.sees(guard, body, watch), "behind him: not seen")
 
 
-## The longest any watcher of the map looks at a player who came in at `marker` and stands still,
-## over seventy seconds of their rounds (ms).
-func _longest_look(tree: SceneTree, session: WorldSessionController, zone_id: StringName, marker: StringName) -> float:
+## The longest any watcher of the map looks at a player who came in at `marker` and stands still
+## there (or at `stand`), over `beats` tenths of a second of their rounds (ms). `_round_walked`:
+## how far the one who walked furthest went meanwhile.
+func _longest_look(tree: SceneTree, session: WorldSessionController, zone_id: StringName, marker: StringName, stand: Vector2 = Vector2.INF, beats: int = 700) -> float:
+	_fresh_night(session)
 	var map: WorldMapController = MapPlaces.enter(session, zone_id, marker) # TEST-ONLY: in by that door
 	await _settle(tree)
+	if stand != Vector2.INF:
+		map.runtime_player_body().global_position = stand # TEST-ONLY
 	var looked: Dictionary[StringName, float] = {}
+	var spans: Dictionary[StringName, Rect2] = {}
 	var worst: float = 0.0
-	for beat: int in 700:
+	_round_walked = 0.0
+	for beat: int in beats:
 		session.advance_npc_heartbeat(0.1)
 		await tree.physics_frame
 		for npc: NpcRuntimeState in map.resident_npcs():
@@ -266,17 +298,26 @@ func _longest_look(tree: SceneTree, session: WorldSessionController, zone_id: St
 				continue
 			looked[npc.character_id] = looked.get(npc.character_id, 0.0)+100.0 if map.watches.sees(npc, body, watch) else 0.0
 			worst = maxf(worst, looked[npc.character_id])
+			spans[npc.character_id] = (spans[npc.character_id] as Rect2).expand(body.global_position) if spans.has(npc.character_id) else Rect2(body.global_position, Vector2.ZERO)
+			_round_walked = maxf(_round_walked, maxf(spans[npc.character_id].size.x, spans[npc.character_id].size.y))
 	return worst
 
 
-func _pieces(map: WorldMapController, kind: String) -> Array[Rect2]:
+## A whole night ahead: the rounds watched here are longer together than one night.
+func _fresh_night(session: WorldSessionController) -> void:
+	session.wait_until_phase([&"dawn"])
+	session.wait_until_phase([&"night"])
+
+
+## The layout's pieces of a kind (`lit`: only those that light the player for the watch).
+func _pieces(map: WorldMapController, kind: String, lit: bool = false) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	var furnishings: Node = map.get_node_or_null("Furnishings")
 	if furnishings == null:
 		return found
 	for piece: Node in furnishings.get_children():
 		var look: Dictionary = piece.get_meta("look", {})
-		if look.get("kind", "") == kind:
+		if look.get("kind", "") == kind and (not lit or look.has("light")):
 			var size: Vector2 = piece.get_meta("footprint", Vector2.ZERO)
 			found.append(Rect2((piece as Node2D).global_position-size/2.0, size))
 	return found
