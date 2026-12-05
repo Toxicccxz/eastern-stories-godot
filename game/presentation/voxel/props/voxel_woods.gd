@@ -12,7 +12,7 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var tree_shapes: VoxelTree
-## 落叶 (试样): where a tree placed by hand sheds its leaves too; null where nothing grows.
+## 落叶: where a tree placed by hand sheds its leaves too; null where nothing grows.
 var leaf_fall: VoxelLeafFall
 var data: Dictionary
 var _flecks: Dictionary[String, StandardMaterial3D] = {}

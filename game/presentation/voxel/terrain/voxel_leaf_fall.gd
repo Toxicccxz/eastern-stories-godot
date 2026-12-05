@@ -1,7 +1,7 @@
 class_name VoxelLeafFall
 extends Node3D
 
-## 落叶 (试样): leaves and petals the wind takes from the crowns near the camera — a petal now and
+## 落叶 (DECISIONS「风与落叶」): leaves and petals the wind takes from the crowns near the camera — a petal now and
 ## then in still air, a few on a breeze, a stream of them in a gust (the wave of it is seen going
 ## from tree to tree: VoxelWind.at). Each falls turning, is carried along the wind, lies a while
 ## where it lands and is gone. One MultiMesh of a fixed number of leaves, moved here each frame.
@@ -30,6 +30,11 @@ var _instance: MultiMeshInstance3D
 var _leaves: Array[Dictionary] = []
 var _free: Array[int] = []
 var _random := RandomNumberGenerator.new()
+## Where a leaf comes to rest at a place (local units -> the height of what lies there; NAN:
+## nothing, it falls on): the geometry's. Unset: level ground everywhere.
+var lands: Callable = Callable()
+## Units under the ground a leaf that found nothing to land on is gone.
+const DEPTH: float = 6.0
 
 ## A tree of `species` rooted at `at`, `scale` its planting's size, `colors` its crown's lighter
 ## shades (VoxelTree.leaf_tones). A species that sheds nothing is not kept.
@@ -105,8 +110,16 @@ func advance(delta: float, wind: VoxelWind, centre: Vector3) -> void:
 			at += Vector3(along.x, -float(leaf["fall"])*(1.0-0.45*blow)+0.12*flutter*blow, along.y)*delta
 			turn = Basis.from_euler((leaf["spin"] as Vector3)*age)
 			size = minf(1.0, age/0.25)
-			if at.y <= float(leaf["ground"]):
-				at.y = float(leaf["ground"])
+			var rest: float = float(lands.call(at)) if lands.is_valid() else 0.0
+			if is_nan(rest):
+				# Off the land's edge: on down out of sight.
+				if at.y < -DEPTH:
+					size = 0.0
+			elif at.y < rest-0.4:
+				# Into the side of a rock: gone behind its face.
+				size = 0.0
+			elif at.y <= rest+float(leaf["lift"]):
+				at.y = rest+float(leaf["lift"])
 				leaf["state"] = LYING
 				leaf["age"] = 0.0
 				leaf["lie"] = _random.randf_range(5.0, 9.0)
@@ -115,6 +128,14 @@ func advance(delta: float, wind: VoxelWind, centre: Vector3) -> void:
 			if blow > 0.5:
 				at += Vector3(wind.direction.x, 0.0, wind.direction.y)*(blow-0.5)*2.6*delta
 				leaf["age"] = age+delta*2.0
+				# Blown off what it lay on (a rock's top, the land's edge): it falls again.
+				var under: float = float(lands.call(at)) if lands.is_valid() else 0.0
+				if is_nan(under) or under+float(leaf["lift"]) < at.y-0.05:
+					leaf["state"] = FALLING
+					leaf["age"] = 0.3
+				elif under+float(leaf["lift"]) > at.y+0.3:
+					# Up against a rock: it stops there and is gone.
+					leaf["lie"] = 0.0
 			turn = Basis(Vector3.UP, float(leaf["phase"]))
 			size = clampf((float(leaf["lie"])-age)/0.6, 0.0, 1.0)
 		leaf["at"] = at
@@ -137,7 +158,7 @@ func _shed(site: Dictionary) -> void:
 	var leaf: Dictionary = _leaves[i]
 	leaf["state"] = FALLING
 	leaf["at"] = root+Vector3(cos(angle)*out, _random.randf_range(float(site["foot"]), float(site["top"])), sin(angle)*out)
-	leaf["ground"] = root.y+0.04+_random.randf()*0.01
+	leaf["lift"] = 0.04+_random.randf()*0.01
 	leaf["age"] = 0.0
 	leaf["fall"] = _random.randf_range(0.55, 0.9)
 	leaf["phase"] = _random.randf()*TAU

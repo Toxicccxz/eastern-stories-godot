@@ -30,7 +30,7 @@ var map: WorldMapController
 var _entrance_labels: Array[Label3D] = []
 ## 第十章 A: the guiding wind as shown, easing toward the rule's (WorldMapWinds.vector()).
 var _wind_shown: Vector2 = Vector2.ZERO
-## 风 (试样): the air over the map that the grass, the crowns and the falling leaves move on.
+## 风 (DECISIONS「风与落叶」): the air over the map; what grows, hangs, rises and falls moves on it.
 var wind := VoxelWind.new()
 var camera: Camera3D
 var world: Node3D
@@ -304,11 +304,13 @@ func _sync_wind(delta: float) -> void:
 			target = target.rotated(sin(Time.get_ticks_msec()/180.0)*1.2)
 		_wind_shown = _wind_shown.lerp(target, clampf(delta*1.6, 0.0, 1.0))
 		geometry.ambience.guiding_wind = _wind_shown
-	# 风 (试样): the map's own air (VoxelWind), the guiding wind where there is one: the crowns stir
-	# on it, the grass bends to it, the trees shed their leaves into it.
+	# The map's own air (VoxelWind), the guiding wind where there is one: the crowns stir on it, the
+	# grass bends to it, the trees shed their leaves into it, what hangs swings and smoke leans.
 	wind.indoor = geometry.indoor
-	wind.advance(delta, _wind_shown, guided and map.winds.gusty(), _sky_dark())
-	occlusion.set_wind(wind.clock, wind.strength, wind.direction, VoxelWind.style)
+	wind.advance(delta, _wind_shown, guided and map.winds.gusty(), clampf(float(_sky_level())/4.0, 0.0, 1.0))
+	occlusion.set_wind(wind.clock, wind.strength, wind.direction)
+	geometry.ambience.wind_blow = wind.strength
+	geometry.ambience.wind_heading = wind.direction
 	if geometry.foliage != null and geometry.foliage.material != null:
 		if guided:
 			var strength: float = _wind_shown.length()
@@ -321,14 +323,14 @@ func _sync_wind(delta: float) -> void:
 	if geometry.leaf_fall != null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
 		geometry.leaf_fall.advance(delta, wind, _target)
 
-## How dark the sky the light follows is, 0 clear .. 1 its darkest (a held one, the layout's, else
-## the session's): the wind blows harder under it.
-func _sky_dark() -> float:
+## The sky's level the view shows, 0 clear .. 4 its darkest: a held one, the layout's, else the
+## session's.
+func _sky_level() -> int:
 	var hold: Dictionary = layout.get("hold",{})
 	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
 	if level < 0:
 		level = map.session.sky_level() if map.session != null else 0
-	return clampf(float(level)/4.0, 0.0, 1.0)
+	return level
 
 
 ## With the feel's map_loading_slice_ms this goes on over several frames, the session held and
@@ -373,8 +375,12 @@ func _build() -> void:
 		await geometry.breathe()
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
-	# 风 (试样): the crowns that hide nobody stir in the wind too.
+	# The crowns that hide nobody stir in the wind too.
 	occlusion.stir(geometry)
+	# One clock for the grass and the crowns (a world built again starts where the wind is), so the
+	# wave that bends the one bends the other.
+	if geometry.foliage != null:
+		geometry.foliage.clock = wind.clock
 	# A world built again after a release has a new VoxelOcclusion: the 画质's part again.
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if geometry.foliage != null:
@@ -1142,11 +1148,7 @@ func _sync_weather(delta: float) -> void:
 		world.add_child(weather)
 		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW)
 		_weather_fresh = true
-	var hold: Dictionary = layout.get("hold",{})
-	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
-	if level < 0:
-		level = map.session.sky_level() if map.session != null else 0
-	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(level, geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown)
+	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength)
 	_weather_fresh = false
 
 

@@ -1,8 +1,8 @@
 class_name VoxelWind
 extends RefCounted
 
-## 风 (试样): the air over a map, for the eye only — one wind that the grass, the crowns of the
-## trees and the leaves they shed all move on, so a gust is seen crossing the place. It breathes
+## 风 (DECISIONS「风与落叶」): the air over a map, for the eye only — one wind that the grass, the crowns of the
+## trees, the leaves they shed, what hangs and flies, smoke and rain all move on, so a gust is seen crossing the place. It breathes
 ## by itself: mostly a light air, a breeze that swells and dies away, now and then a gust; under a
 ## dark sky it blows harder. Where the map has a guiding wind (DECISIONS「风」: 寻风地带) that
 ## wind is the one shown. Indoors the air is all but still.
@@ -13,10 +13,8 @@ extends RefCounted
 const LEVELS: Dictionary = {"calm": 0.05, "breeze": 0.32, "storm": 1.0}
 ## Where the wind of the land blows to when nothing guides it (the meadow's own heading).
 const PREVAILING := Vector2(0.8, 0.6)
-## 试样 (the recording kit): a level of LEVELS held instead of the wind's own breathing ("": its own).
+## Dev (kits, suites): a level of LEVELS held instead of the wind's own breathing ("": its own).
 static var forced: String = ""
-## 试样 (owner to pick one): how the crowns move (crown_sway.gdshaderinc `sway_style`).
-static var style: int = 0
 
 var clock: float = 0.0
 ## 0 still .. 1 a gale, eased.

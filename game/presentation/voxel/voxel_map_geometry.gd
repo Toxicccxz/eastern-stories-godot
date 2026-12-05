@@ -27,7 +27,7 @@ var occluders: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var indoor: bool = false
 var foliage: VoxelFoliage
-## 落叶 (试样): the leaves the wind takes from the map's trees; null where nothing grows.
+## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
 var leaf_fall: VoxelLeafFall
 var meadow := FastNoiseLite.new()
 var flora: Dictionary = {}
@@ -329,6 +329,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.finish()
 		await breathe()
 	if leaf_fall != null:
+		leaf_fall.lands = _leaf_lands
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	set_view_side(false)
 	sync_passages(map)
@@ -1067,6 +1068,14 @@ func _plant_groves() -> void:
 			instance.multimesh = multi
 			instance.material_override = tree_shapes.material()
 			grove.add_child(instance)
+
+## Where a falling leaf comes to rest at a place (local units): the ground, the top of the rock
+## there; NAN off the land's edge, where it falls on out of sight.
+func _leaf_lands(at: Vector3) -> float:
+	var px := Vector2(at.x,at.z)*UNIT
+	if landmass != null and not landmass.contains(px):
+		return NAN
+	return cliffs.height(Vector2i(floori(px.x/16.0)*16+8,floori(px.y/16.0)*16+8)) if cliffs != null else 0.0
 
 ## `critters`: [{"kind": "chicken"|"dog"|"sheep"|"pig", "rect": [x0, y0, x1, y1] px, "count", "colors", "speed",
 ## "scale"}]: they wander the open ground within their rect (walkable cells no building or

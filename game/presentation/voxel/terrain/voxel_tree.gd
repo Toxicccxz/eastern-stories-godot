@@ -11,9 +11,6 @@ const BARKS: Dictionary = {"willow": ["6b5a46","5a4b3b"], "bamboo": ["6f8a44","7
 	"osmanthus": ["5a4e40","6a5c4c"], "banana": ["6a8a48","7a9a52"], "poplar": ["d8d4c4","c8c4b2"],
 	"broadleaf": ["65553e","776046"], "slender": ["65553e","776046"], "shrub": ["65553e","776046"], "scrub": ["65553e","776046"],
 	"pine": ["65553e","776046","61513c"], "mountain_pine": ["65553e","776046","61513c"], "banyan": ["5a5048","6a6058","4e463e"]}
-## 试样 (owner to pick one, then the others go): how every crown's masses are made of leaves
-## (VoxelCellSurface.form).
-static var form: String = ""
 var crowns: Dictionary[String, ArrayMesh] = {}
 ## Each cached crown's lighter shades (VoxelCellSurface.tones): what it sheds (VoxelLeafFall).
 var _tones: Dictionary[String, PackedColorArray] = {}
@@ -96,7 +93,7 @@ func leaf_tones(species: String, variant: int, colors: Array = []) -> PackedColo
 func _crown_key(species: String, variant: int, colors: Array) -> String:
 	# The same colours by either way (given, or the map's palette) share one cached crown.
 	var shades: Array = colors if not colors.is_empty() else palettes.get(species,[])
-	return species+str(variant)+form+",".join(PackedStringArray(shades))
+	return species+str(variant)+",".join(PackedStringArray(shades))
 
 ## The same leaves for a crown too great to stir (a giant tree's, held on limbs that stand still).
 func still_material() -> StandardMaterial3D:
@@ -138,7 +135,7 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 		palettes = palettes.duplicate()
 		palettes[species] = colors
 	var surface := VoxelCellSurface.new()
-	surface.form = form
+	surface.leafy = true
 	var random := RandomNumberGenerator.new()
 	random.seed = 491+variant*73
 	var green: Array[String] = ["315645","456b4a","668752","8ba264"]

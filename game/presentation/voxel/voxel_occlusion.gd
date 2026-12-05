@@ -137,13 +137,12 @@ func stir(root: Node3D) -> void:
 		(node as GeometryInstance3D).material_override = _stirring
 
 ## The wind now (VoxelWind), for the surfaces that stir in it: its clock, how hard it blows
-## (0 still .. 1 a gale), where to (a unit vector on the ground) and how the crowns move (试样).
-func set_wind(clock: float, strength: float, direction: Vector2, style: int) -> void:
+## (0 still .. 1 a gale) and where to (a unit vector on the ground).
+func set_wind(clock: float, strength: float, direction: Vector2) -> void:
 	for material: ShaderMaterial in _swaying:
 		material.set_shader_parameter("wind_clock",clock)
 		material.set_shader_parameter("wind_strength",strength)
 		material.set_shader_parameter("wind_dir",direction)
-		material.set_shader_parameter("sway_style",style)
 
 ## Holds the show's space: `stage` the stage's transform in the world (its middle and foot, its
 ## turn), `footprint` in its own frame (units; x along its x, y along its z) and `low` .. `high`

@@ -6,14 +6,12 @@ extends RefCounted
 var cells: Dictionary[Vector3i, Color] = {}
 var cell_size: float = 0.28
 var face_count: int = 0
-## How a crown's masses are made of leaves (试样, owner to pick one): "" the plain lumps;
-## "ragged" the same lumps, their skin broken up (holes, loose leaves, lit tops and shaded
-## hollows); "clusters" each lump as a handful of small tufts round a dark heart, gaps between
-## them; "tiers" each lump as flat pads one over another, dark under each. All but "" get the
-## broken skin. Set before the first `ellipsoid`; clusters and tiers are drawn in finer cells
-## (`_step`).
-var form: String = ""
-## Finer leaves for the forms made of small masses.
+## A crown of leaves (VoxelTree's; owner 2026-12-04 chose it from three): every mass big enough is
+## a handful of small tufts round a dark heart with gaps between them (`_clusters`), in finer
+## cells (`_step`), and the skin of it all is broken up into leaves (`_leaves`). False: plain
+## lumps (a giant tree's pads, drawn in their own large cells). Set before the first `ellipsoid`.
+var leafy: bool = false
+## A leafy crown's cells against the plain ones.
 const FINE: float = 0.78
 const DIRECTIONS: Array[Vector3i] = [Vector3i.RIGHT,Vector3i.LEFT,Vector3i.UP,Vector3i.DOWN,Vector3i.BACK,Vector3i.FORWARD]
 ## Each cell's palette and its shade in it (the broken skin moves a cell a shade up or down;
@@ -23,7 +21,7 @@ var _shades: Dictionary[Vector3i, Vector2i] = {}
 
 ## A cell's side as drawn.
 func _step() -> float:
-	return cell_size*(FINE if form in ["clusters","tiers"] else 1.0)
+	return cell_size*(FINE if leafy else 1.0)
 
 func ellipsoid(center: Vector3, radius: Vector3, palette: Array[String], seed_value: int) -> void:
 	var slot: int = _palettes.find(palette)
@@ -31,10 +29,8 @@ func ellipsoid(center: Vector3, radius: Vector3, palette: Array[String], seed_va
 		slot = _palettes.size()
 		_palettes.append(palette)
 	var least: float = minf(radius.x,minf(radius.y,radius.z))
-	if form == "clusters" and least >= 0.45:
+	if leafy and least >= 0.45:
 		_clusters(center,radius,slot,seed_value)
-	elif form == "tiers" and radius.y >= 0.55:
-		_tiers(center,radius,slot,seed_value)
 	else:
 		_mass(center,radius,slot,seed_value)
 
@@ -69,17 +65,6 @@ func _clusters(center: Vector3, radius: Vector3, slot: int, seed_value: int) -> 
 		var out := Vector3(cos(turn)*ring,up,sin(turn)*ring)
 		var size: float = 0.40+0.10*sin(i*1.7+seed_value)
 		_mass(center+out*radius*0.62,radius*size,slot,seed_value+i*5)
-
-## A lump as pads: flat masses one over another, each set a little to one side, narrower
-## towards the top; every pad is dark underneath and lit on top.
-func _tiers(center: Vector3, radius: Vector3, slot: int, seed_value: int) -> void:
-	var count: int = 3
-	for i: int in count:
-		var t: float = float(i)/(count-1)
-		var turn: float = i*2.1+seed_value*0.9
-		var aside := Vector3(cos(turn),0,sin(turn))*radius*0.22
-		var span: float = lerpf(1.0,0.62,t)
-		_mass(center+aside+Vector3(0,lerpf(-0.6,0.62,t)*radius.y,0),Vector3(radius.x*span,maxf(radius.y*0.3,_step()*1.1),radius.z*span),slot,seed_value+i*3)
 
 ## The same for every cell and `salt`, 0..99: which leaves are missing, which hang loose.
 static func _roll(cell: Vector3i, salt: int) -> int:
@@ -152,7 +137,7 @@ func tones() -> PackedColorArray:
 	return result
 
 func mesh() -> ArrayMesh:
-	if form != "":
+	if leafy:
 		_leaves()
 	var step: float = _step()
 	var surface := SurfaceTool.new()
