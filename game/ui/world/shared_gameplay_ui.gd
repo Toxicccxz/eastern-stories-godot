@@ -59,16 +59,15 @@ var character_sheet: CharacterSheet
 var arts_page: MartialArtsPage
 ## 背包: the inventory panel itself (its sections, list and item read).
 var inventory_page: Control
-var journal_page: VBoxContainer
-## 任务: quest.c's lines for 朱鸿雪's task (the 差事 column of quest_page).
-var quest_text: Label
-## 任务: the four columns of quests and story chains (任务系统).
+## 任务: the quests, the story chains, 朱鸿雪's task and the message log (任务系统;「任务页」).
 var quest_page: QuestPage
 var standing_page: StandingPage
 var codex_page: CodexPage
 var map_page: MapPage
 ## How many records (journal entries and quest keys) the 任务 page showed when it was filled last.
 var _journal_shown: int = -1
+## The 任务 page is being filled again while it is open (not shown anew: nothing plays).
+var _journal_refilled: bool = false
 var inspection_text: RichTextLabel
 var combat_log: RichTextLabel
 var loot_panel: OldPineLootPanel
@@ -911,20 +910,13 @@ func _build_menu() -> void:
 	inventory_page = inventory_panel
 	inventory_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inventory_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	journal_page = VBoxContainer.new()
-	journal_page.name = "JournalPage"
-	journal_page.add_theme_constant_override("separation", 10)
 	quest_page = QuestPage.new()
-	journal_page.add_child(quest_page)
-	# quest.c's lines, already in the shown language.
-	quest_text = quest_page.quest_text
-	_heading(journal_page, "消息记录")
-	# 界面重做 2: the log in a recess of its own under the quests.
-	var log_well := PanelContainer.new()
-	log_well.name = "LogWell"
-	log_well.theme_type_variation = &"WellPanel"
-	journal_page.add_child(log_well)
-	_presentation_layout.messages.reparent(log_well, false)
+	quest_page.see_on_map = func(target: StoryQuestDefinition.Target) -> void:
+		menu.show_tab(GameMenu.Tab.MAP)
+		if menu.current_tab() == GameMenu.Tab.MAP:
+			map_page.show_place(target.map_id)
+	# The log stands in the page's own recess, shown by its row (消息记录).
+	_presentation_layout.messages.reparent(quest_page.log_well, false)
 	_presentation_layout.messages.show()
 	menu = GameMenu.new()
 	add_child(menu)
@@ -932,16 +924,7 @@ func _build_menu() -> void:
 	map_page = MapPage.new()
 	map_page.rows_changed = func() -> void: menu.refresh_rows()
 	standing_page = StandingPage.new()
-	menu.build(self, character_sheet, arts_page, inventory_page, journal_page, map_page, standing_page, codex_page)
-
-
-func _heading(parent: Node, text: String) -> Label:
-	var label := Label.new()
-	label.name = "Heading"
-	label.text = text
-	label.theme_type_variation = &"HeadingLabel"
-	parent.add_child(label)
-	return label
+	menu.build(self, character_sheet, arts_page, inventory_page, quest_page, map_page, standing_page, codex_page)
 
 
 ## The 菜单 button: the menu on its last tab.
@@ -1036,6 +1019,8 @@ func menu_tab_shown(tab: int) -> void:
 			if _session != null:
 				_session.record_journal()
 			quest_page.fill(null if _player == null else _player.state, _player_respect(), _task_lines(), Callable() if _session == null else _session.quest_condition_test(), _left_behind_lines())
+			if not _journal_refilled:
+				quest_page.play_open()
 			_journal_shown = -1 if _player == null else _records_shown()
 		GameMenu.Tab.MAP:
 			if _session != null:
@@ -1065,12 +1050,15 @@ func _refresh_menu_page() -> void:
 			panels.refresh_character()
 		GameMenu.Tab.JOURNAL:
 			# quest.c's time left changes; the rest only when something new was recorded (or
-			# the task came or went: its card shows or goes).
+			# the task came or went: its row shows or goes).
 			var task: String = _task_lines()
-			if task.is_empty() != quest_text.text.is_empty() or (_player != null and _records_shown() != _journal_shown):
+			if task.is_empty() != quest_page.task_lines().is_empty() or (_player != null and _records_shown() != _journal_shown):
+				# The page is open already: its rows change where they stand, nothing plays again.
+				_journal_refilled = true
 				menu_tab_shown(GameMenu.Tab.JOURNAL)
+				_journal_refilled = false
 			else:
-				quest_text.text = task
+				quest_page.set_task_lines(task)
 	message_log.collect_feedback()
 
 
@@ -1090,11 +1078,11 @@ func _player_respect() -> String:
 ## The 任务 page's 朱鸿雪 lines (tests).
 func journal_quest_text() -> String:
 	menu_tab_shown(GameMenu.Tab.JOURNAL)
-	return quest_text.text
+	return quest_page.task_lines()
 
 
-## quest.c's lines for 朱鸿雪's task while one is set ("" without one: the 差事 column shows
-## the task only when 朱鸿雪 gave one).
+## quest.c's lines for 朱鸿雪's task while one is set ("" without one: the 任务 page has
+## the task's row only when 朱鸿雪 gave one).
 func _task_lines() -> String:
 	if _player == null or not _player.state.quest.has_task():
 		return ""

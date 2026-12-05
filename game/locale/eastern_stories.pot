@@ -4880,7 +4880,7 @@ msgstr ""
 #. an NPC's say() in a fight: {npc} its name, {line} what it says.
 #. an NPC's say() out of a fight: {npc} its name, {line} what it says.
 #. a line an NPC said, quoted under a 任务 page entry (as the ask wrote it).
-#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/journal_stories.gd ui/world/world_speech_bubbles.gd
+#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/quest_page.gd ui/world/world_speech_bubbles.gd
 msgid "{npc}说道：{line}"
 msgstr ""
 
@@ -12001,17 +12001,6 @@ msgstr ""
 msgid "没有别的杂物。"
 msgstr ""
 
-#. the 任务 page before any story entry is recorded.
-#. the 任务 page before any quest began or story entry was recorded.
-#: ui/world/journal_stories.gd ui/world/quest_page.gd
-msgid "你还没有记下什么江湖见闻。"
-msgstr ""
-
-#. a quest on the 任务 page: {title} its name, {region} where it happens.
-#: ui/world/journal_stories.gd ui/world/quest_page.gd
-msgid "{title} · {region}"
-msgstr ""
-
 #. the 地图 page's pad and key hints at the foot of the 沙盘.
 #: ui/world/map_page.gd
 msgid "移动"
@@ -12356,7 +12345,8 @@ msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
 msgstr ""
 
 #. the 武学谱's 下一步's lead word, before one or two steps.
-#: ui/world/martial_arts_page.gd
+#. the 任务 page: the small heading over what to do now.
+#: ui/world/martial_arts_page.gd ui/world/quest_page.gd
 msgid "下一步"
 msgstr ""
 
@@ -12889,9 +12879,19 @@ msgstr ""
 msgid "精、气、神都只剩 1：在武学页按「歇到回满」，养足了再上路。"
 msgstr ""
 
+#. the 任务 page before any quest began or story entry was recorded.
+#: ui/world/quest_page.gd
+msgid "你还没有记下什么江湖见闻。"
+msgstr ""
+
 #. the 任务 page: the heading over where the player's corpse lies and who waits apart (DECISIONS「尸体和走散的同伴」).
 #: ui/world/quest_page.gd
 msgid "留在路上的"
+msgstr ""
+
+#. the 任务 page: the row that opens the log of messages.
+#: ui/world/quest_page.gd
+msgid "消息记录"
 msgstr ""
 
 #. a quest on the 任务 page once done: {title} its name, {region} where it happened.
@@ -12902,6 +12902,11 @@ msgstr ""
 #. a quest on the 任务 page cut short before its end (the player left the family whose line it was): {title} its name, {region} where it happened.
 #: ui/world/quest_page.gd
 msgid "{title} · {region} · 已中止"
+msgstr ""
+
+#. a quest on the 任务 page: {title} its name, {region} where it happens.
+#: ui/world/quest_page.gd
+msgid "{title} · {region}"
 msgstr ""
 
 #. a quest checklist row that counts: {label} what is counted, {have} how many there are, {want} how many are wanted.
@@ -12929,6 +12934,26 @@ msgstr ""
 msgid "  · {row}"
 msgstr ""
 
+#. the 任务 page's index: the quests under way.
+#: ui/world/quest_page.gd
+msgid "进行中"
+msgstr ""
+
+#. the 任务 page's index: the folded row of quests that are over; {count} how many.
+#: ui/world/quest_page.gd
+msgid "已结 {count} 卷"
+msgstr ""
+
+#. the 任务 page's index: the folded row of story chains heard of; {count} how many.
+#: ui/world/quest_page.gd
+msgid "见闻 {count} 则"
+msgstr ""
+
+#. the 任务 page: opens the 地图 page on the place the next step leads to.
+#: ui/world/quest_page.gd
+msgid "在地图上看"
+msgstr ""
+
 #. asked before 攻击 on the player's own master: killing them is killing one's master (killer_reward(), betrayal's cost). {master} the NPC, {family} the player's family (封山剑派), {score} the player's 综合评价 now, {next} the betrayals counted after it.
 #: ui/world/shared_gameplay_ui.gd
 msgid ""
@@ -12937,10 +12962,6 @@ msgid ""
 "· 综合评价清零（现在是 {score}）。\n"
 "· 背叛师门的次数变成 {next} 次。\n"
 "确定要攻击吗？"
-msgstr ""
-
-#: ui/world/shared_gameplay_ui.gd
-msgid "消息记录"
 msgstr ""
 
 #. asked before 跪下受戒 (daemon/class/bonze/master.c do_kneel()): {npc} the master, {prefixes} the characters a 法名 begins with (空明圆净虚悟方渡慧法), {first} the first character of the player's name, {example} one 法名 it could make.

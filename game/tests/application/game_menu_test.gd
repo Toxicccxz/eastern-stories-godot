@@ -90,7 +90,10 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	await _key(tree, KEY_J)
 	_check(menu.current_tab() == GameMenu.Tab.JOURNAL and not ui.inventory_is_open(), "J: 任务; the 背包 no longer counts as open")
 	# 任务系统: 朱鸿雪's lines stand under the 差事 column only while she gave a task.
-	_check(ui.quest_text.text.is_empty() and not ui.quest_text.visible and ui.combat_log.is_visible_in_tree(), "任务: no quest.c lines without a task, and the log")
+	_check(ui.quest_page.task_lines().is_empty() and not ui.quest_page.shown_text().contains("你现在的任务") and not ui.combat_log.is_visible_in_tree(), "任务: no quest.c lines without a task; the log waits behind its row")
+	ui.quest_page.show_log()
+	await _frames(tree, 2)
+	_check(ui.quest_page.chosen() == QuestPage.KEY_LOG and ui.combat_log.is_visible_in_tree(), "消息记录: its row shows the log")
 	await _key(tree, KEY_J)
 	_check(not menu.is_presented(), "the shown tab's key closes the menu")
 
@@ -266,15 +269,19 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	_check(panel.row_scroll.is_visible_in_tree() and not panel.empty_label.visible, "things again: the list comes back")
 	menu.show_tab(GameMenu.Tab.JOURNAL)
 	await _frames(tree, 4)
-	var cards: Array[Node] = ui.quest_page.find_children("*Card*", "PanelContainer", true, false)
-	_check(not cards.is_empty() and cards.all(func(card: Node) -> bool: return (card as Control).theme_type_variation == &"WellPanel"), "任务: each quest a card (%d)" % cards.size())
+	var wells: Array[Node] = ui.quest_page.find_children("*Well", "PanelContainer", true, false)
+	_check(wells.size() == 3 and wells.all(func(well: Node) -> bool: return (well as Control).theme_type_variation == &"WellPanel"), "任务: the index, the chosen thing and the log each in a recess (%d)" % wells.size())
 	_check(ui.combat_log.get_parent().get_parent().name == "LogWell", "the log in a recess of its own")
 	var state: CharacterState = session.player_runtime().state
 	ui.quest_page.fill(state, "", "你现在的任务是杀『宝官』。")
-	var task_card: Control = ui.quest_text.get_parent().get_parent() as Control
-	_check(ui.quest_text.visible and task_card.visible and ui.quest_text.text.begins_with("你现在的任务"), "朱鸿雪's task: its card under 差事")
+	ui.quest_page.choose(QuestPage.KEY_TASK)
+	var task_line: Label = ui.quest_page.detail.get_node_or_null("Line") as Label
+	_check(ui.quest_page.task_lines().begins_with("你现在的任务") and ui.quest_page.shown_text().contains("差事\n你现在的任务") and task_line != null and task_line.text.begins_with("你现在的任务"), "朱鸿雪's task: a row of its own under 差事")
+	ui.quest_page.set_task_lines("你现在的任务是杀『宝官』。\n你还有一分去完成它。")
+	task_line = ui.quest_page.detail.get_node_or_null("Line") as Label
+	_check(ui.quest_page.task_lines().ends_with("你还有一分去完成它。") and ui.quest_page.chosen() == QuestPage.KEY_TASK and task_line != null and ui.quest_page.detail.get_child_count() == 3, "its time left moves on where it stands")
 	ui.quest_page.fill(state, "", "")
-	_check(ui.quest_text.text.is_empty() and not ui.quest_text.visible and not task_card.visible, "the task over: its card and its lines go (the refresh compares them)")
+	_check(ui.quest_page.task_lines().is_empty() and ui.quest_page.chosen() != QuestPage.KEY_TASK and not ui.quest_page.shown_text().contains("你现在的任务"), "the task over: its row and its lines go (the refresh compares them)")
 	menu.show_tab(GameMenu.Tab.SYSTEM)
 	await _frames(tree, 4)
 	var mount: Rect2 = menu.system_mount.get_global_rect()
