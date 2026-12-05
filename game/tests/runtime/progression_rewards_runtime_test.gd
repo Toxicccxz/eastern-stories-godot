@@ -132,7 +132,7 @@ func _test_sheet(session: WorldSessionController) -> void:
 	_check(session.handoff_to(&"snow.outdoor", &"snow.square", &"snow.square", &"snow.square.inn_entry").succeeded(), "on the square")
 	sheet.refresh(session.player_runtime(), session)
 	_check(sheet.potential_cap.text == "可用潜能 70 / 100", "the cap at stage 0: " + sheet.potential_cap.text)
-	_check(sheet.catch_up.visible and sheet.catch_up.text == "落后补偿：雪亭镇推荐实战经验 300，你在这里所得的经验和潜能 +66%，赶上后恢复。", "落后补偿 below 300: " + sheet.catch_up.text)
+	_check(sheet.catch_up.visible and sheet.catch_up.text == "落后补偿 +66%" and sheet.catch_up.tooltip_text == "落后补偿：雪亭镇推荐实战经验 300，你在这里所得的经验和潜能 +66%，赶上后恢复。", "落后补偿 below 300: %s | %s" % [sheet.catch_up.text, sheet.catch_up.tooltip_text])
 	state.progression.combat_experience = 1500
 	state.progression.potential = 480
 	sheet.refresh(session.player_runtime(), session)

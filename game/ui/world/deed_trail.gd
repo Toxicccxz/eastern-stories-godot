@@ -13,6 +13,8 @@ const STEP_MOST: float = 168.0
 ## The least room a mark takes: under it the road shows fewer of them.
 const STEP_LEAST: float = 104.0
 const PAD: float = 6.0
+## The least gap between two lines of words in one row.
+const LABEL_GAP: float = 10.0
 const SEALED: Array[String] = ["chain", "quest", "defeat", "book"]
 
 ## Oldest first: {"kind": String, "text": String}.
@@ -113,6 +115,11 @@ func mark_at(index: int) -> Vector2:
 ## As many of the newest marks as the width has room for; the count before them says the rest.
 func _fit() -> void:
 	shown = deeds.size()
+	if size.x <= 0.0:
+		# Not laid out yet (a page never shown): every mark.
+		more.text = ""
+		more.visible = false
+		return
 	for attempt: int in 3:
 		var hidden: int = total - shown
 		# TRANSLATORS: the character sheet's 历练 block: {count} more rewards than the lines shown.
@@ -135,18 +142,38 @@ func _place() -> void:
 	more.position = Vector2(x, 0)
 	more.size = Vector2(more.get_minimum_size().x, size.y)
 	var first: int = deeds.size() - shown
-	for index: int in cells.size():
-		var cell: StatCell = cells[index]
-		cell.visible = index >= first
-		if index < first:
+	for index: int in first:
+		cells[index].visible = false
+	# The words stand over and under the line in turn; in each of the two rows a line of words
+	# is as wide as its words where the row has the room, centred on its mark, pushed along
+	# where the one before it or the road's end is in its way.
+	var from: float = maxf(0.0, _lead() - 8.0)
+	for row: int in 2:
+		var members: Array[int] = []
+		for index: int in range(first, cells.size()):
+			if (index - first) % 2 == row:
+				members.append(index)
+		if members.is_empty():
 			continue
-		var at: Vector2 = mark_at(index)
-		var wide: float = maxf(40.0, step * 2.0 - 10.0) if shown > 1 else maxf(40.0, size.x - _lead() - PAD)
-		# As wide as its words, within the room it has.
-		wide = minf(wide, StatCell.text_width(cell) + 6.0)
-		var left: float = clampf(at.x - wide * 0.5, _lead() - 8.0, maxf(0.0, size.x - wide))
-		cell.size = Vector2(minf(wide, size.x), 22.0)
-		cell.position = Vector2(left, at.y - 38.0 if (index - first) % 2 == 0 else at.y + 14.0)
+		var most: float = maxf(40.0, (size.x - from - LABEL_GAP * float(members.size() - 1)) / float(members.size()))
+		var lefts: Array[float] = []
+		var widths: Array[float] = []
+		var free: float = from
+		for index: int in members:
+			var wide: float = minf(minf(most, maxf(40.0, step * 2.0 - LABEL_GAP)), StatCell.text_width(cells[index]) + 6.0)
+			var left: float = maxf(mark_at(index).x - wide * 0.5, free)
+			lefts.append(left)
+			widths.append(wide)
+			free = left + wide + LABEL_GAP
+		var limit: float = size.x
+		for at: int in range(members.size() - 1, -1, -1):
+			lefts[at] = maxf(from, minf(lefts[at], limit - widths[at]))
+			limit = lefts[at] - LABEL_GAP
+		for at: int in members.size():
+			var cell: StatCell = cells[members[at]]
+			cell.visible = true
+			cell.size = Vector2(widths[at], 22.0)
+			cell.position = Vector2(roundf(lefts[at]), size.y * 0.5 - 38.0 if row == 0 else size.y * 0.5 + 14.0)
 	queue_redraw()
 
 

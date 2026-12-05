@@ -47,7 +47,7 @@ var about: Label
 var rank: Label
 var seal: RankSeal
 var portrait: PortraitScroll
-## What ails one (the HUD's conditions line), or that nothing does.
+## What ails one (the HUD's conditions line), or that nothing does: at the foot of 精气神.
 var condition: Label
 ## 精 / 气 / 神 and 内力 / 法力 / 灵力: each a row of its name, its bar and its numbers.
 var resource_bars: Dictionary[StringName, VitalBar] = {}
@@ -86,6 +86,8 @@ var _wells: Array[PanelContainer] = []
 ## Where each well rests (the opening slides it there).
 var _rests: Dictionary[PanelContainer, Rect2] = {}
 var _tracks: GridContainer
+## A bar's name label → its key (the page's text writes the name with its numbers).
+var _track_of: Dictionary[Label, StringName] = {}
 var _gear_grid: GridContainer
 var _gear_shown: String = "-"
 var _conditions: ConditionSystem = ConditionSystem.new()
@@ -114,15 +116,11 @@ func _init() -> void:
 	rank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rank.size_flags_vertical = Control.SIZE_SHRINK_END
 	rank.add_theme_color_override("font_color", UiPalette.GOLD)
-	var facts := HBoxContainer.new()
-	facts.name = "Facts"
-	_plate.add_child(facts)
-	about = _line(facts, "About")
+	about = _line(_plate, "About")
 	about.theme_type_variation = &"MutedLabel"
-	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	condition = _line(facts, "Condition")
-	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
+	about.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	about.autowrap_mode = TextServer.AUTOWRAP_OFF
+	about.clip_text = true
 	portrait = PortraitScroll.new()
 	add_child(portrait)
 	seal = RankSeal.new()
@@ -141,9 +139,16 @@ func _init() -> void:
 ## same way; what the body needs in one muted line at the foot.
 func _build_body() -> void:
 	var rows: VBoxContainer = _well("Body", "精气神")
+	# What the three numbers are, at the heading's right: cut short where a language's words
+	# are longer than the well (its whole line is on the mouse and the keys).
 	cells[&"tracks"] = StatCell.new("Columns")
 	cells[&"tracks"].add_theme_color_override("font_color", UiPalette.DIM)
 	cells[&"tracks"].set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	cells[&"tracks"].clip_text = true
+	cells[&"tracks"].text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	cells[&"tracks"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	cells[&"tracks"].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cells[&"tracks"].size_flags_stretch_ratio = 3.0
 	rows.get_node("Head").add_child(cells[&"tracks"])
 	_tracks = GridContainer.new()
 	_tracks.name = "Tracks"
@@ -159,7 +164,16 @@ func _build_body() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(spacer)
-	_cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED)
+	# What the body needs, and at the line's right what ails it.
+	var foot := HBoxContainer.new()
+	foot.name = "Foot"
+	foot.add_theme_constant_override("separation", 12)
+	rows.add_child(foot)
+	_cells(foot, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	condition = _line(foot, "Condition")
+	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
+	condition.size_flags_vertical = Control.SIZE_SHRINK_END
 
 
 ## 修为: each number a pair, its name at the left and its value at the right; what one may still
@@ -252,9 +266,10 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	portrait.show_seals(_seen_through(state))
 	_show_gear(player)
 	var ailing: Array[String] = _conditions.shown_names(state)
+	# TRANSLATORS: the character sheet, at the foot of 精气神: nothing ails one (no poison, no drink, no cold).
+	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
-	# TRANSLATORS: the character sheet, under the name: nothing ails one (no poison, no drink, no cold).
-	condition.text = tr("、").join(ailing) if not ailing.is_empty() else tr("无恙")
+	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
 	condition.add_theme_color_override("font_color", UiPalette.WARNING if not ailing.is_empty() else UiPalette.DIM)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
 	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
@@ -558,11 +573,12 @@ func _show_pacing(player: WorldPlayerRuntimeState) -> void:
 	catch_up.visible = percent > 0
 	if percent > 0:
 		var region: RegionDefinition = WorldProgressionRewards.region_of_zone(zone_id)
-		# TRANSLATORS: the character sheet (A2 落后补偿), beside the 修为 heading: the player's gains are {percent}% larger here.
 		# TRANSLATORS: the character sheet (A2 落后补偿): {region} recommends {recommended} combat experience; below it the player's gains are {percent}% larger.
-		catch_up.show_stat(tr("落后补偿 +{percent}%").format({"percent": percent}), tr("落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。").format({
+		var whole: String = tr("落后补偿：{region}推荐实战经验 {recommended}，你在这里所得的经验和潜能 +{percent}%，赶上后恢复。").format({
 			"region": tr(region.display_name), "recommended": region.recommended_exp, "percent": percent,
-		}))
+		})
+		# TRANSLATORS: the character sheet (A2 落后补偿), a short mark beside the 修为 heading: the player's gains are {percent}% larger here (the whole sentence is its hint).
+		catch_up.show_stat(tr("落后补偿 +{percent}%").format({"percent": percent}), whole)
 
 
 ## The 历练 (前两小时 A): each reward given, newest first, named as its toast named it, at most
@@ -590,8 +606,7 @@ func milestone_text(state: CharacterState) -> String:
 		lines.append(String(line["text"]))
 	if state.milestones.size() > MILESTONES_SHOWN:
 		lines.append(tr("……还有 {count} 项").format({"count": state.milestones.size() - MILESTONES_SHOWN}))
-	return "
-".join(lines)
+	return "\n".join(lines)
 
 
 func _milestone_line(key: String, birthplace: bool) -> String:
@@ -640,17 +655,19 @@ func _milestone_line(key: String, birthplace: bool) -> String:
 	return key
 
 
-## Everything the sheet shows, a line per label (tests and the log's checks); the seal's word
-## stands before the title, as score.c writes the two.
+## Everything the sheet shows, a line per label (tests and the log's checks): rankd.c's rank
+## word before the title as score.c writes the two, and a bar's name with its numbers.
 func text() -> String:
 	var lines: Array[String] = []
+	var numbers: Array = resource_values.values()
 	for node: Node in find_children("*", "Label", true, false):
 		var label := node as Label
-		if not label.is_visible_in_tree() and is_inside_tree():
+		if not label.visible or numbers.has(label):
 			continue
-		if not label.visible or (label.text.is_empty() and label != rank):
-			continue
-		lines.append(seal.word + label.text if label == rank else label.text)
+		if label == rank:
+			lines.append(seal.written + label.text)
+		elif not label.text.is_empty():
+			lines.append("%s %s" % [label.text, resource_values[_track_of[label]].text] if _track_of.has(label) else label.text)
 	return "\n".join(lines)
 
 
@@ -720,6 +737,7 @@ func _track(key: StringName, colour: Color, high: float) -> void:
 	caption.add_theme_color_override("font_color", colour.lightened(0.25))
 	_tracks.add_child(caption)
 	cells[key] = caption
+	_track_of[caption] = key
 	var bar := VitalBar.new(String(key).capitalize() + "Bar", colour, high)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER

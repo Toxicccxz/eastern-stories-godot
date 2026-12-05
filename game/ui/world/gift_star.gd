@@ -15,9 +15,12 @@ const PER_POINT: float = 2.0
 const LONGEST: float = 50.0
 const ROW: float = 30.0
 const CELL_HEIGHT: float = 24.0
-const COLUMN_MOST: float = 136.0
 const COLUMN_LEAST: float = 72.0
-const GAP: float = 16.0
+const GAP: float = 12.0
+## The star is never smaller than this share of its own size (a column of long words takes the
+## rest), nor larger than this.
+const GROW_LEAST: float = 0.8
+const GROW_MOST: float = 1.5
 
 var cells: Dictionary[StringName, StatCell] = {}
 var values: Dictionary[StringName, int] = {}
@@ -29,6 +32,7 @@ var grown: float = 1.0:
 			grown = value
 			queue_redraw()
 var _lit: StringName = &""
+var _placing: bool = false
 
 
 func _init() -> void:
@@ -48,14 +52,26 @@ func _init() -> void:
 func show_gift(stat_id: StringName, value: int) -> void:
 	if values.get(stat_id, -1) != value:
 		values[stat_id] = value
-		queue_redraw()
+	# The words may have changed with the number or the language: the columns follow them.
+	if not _placing:
+		_placing = true
+		_place.call_deferred()
 
 
-## The star grows with the room its well gives it (a taller page), up to half as large again.
+## The width a column of numbers asks for: its longest name and value side by side.
+func _asked_column() -> float:
+	var most: float = COLUMN_LEAST
+	for stat_id: StringName in cells:
+		most = maxf(most, StatCell.text_width(cells[stat_id]) + 14.0)
+	return most
+
+
+## The star grows with the room its well gives it (a taller page), up to half as large again,
+## and gives way to the columns where a language's words are long.
 func grow() -> float:
 	if size.y <= 0.0:
 		return 1.0
-	return clampf(minf((size.y - 6.0) * 0.5, (size.x - GAP * 2.0 - COLUMN_MOST * 1.6) * 0.5) / (CORE + LONGEST), 1.0, 1.5)
+	return clampf(minf((size.y - 6.0) * 0.5, (size.x - GAP * 2.0 - _asked_column() * 2.0) * 0.5) / (CORE + LONGEST), GROW_LEAST, GROW_MOST)
 
 
 func reach() -> float:
@@ -69,7 +85,7 @@ func row() -> float:
 
 ## Its own height (the menu's layout resets custom minimums to what they were first).
 func _get_minimum_size() -> Vector2:
-	return Vector2(0, maxf((CORE + LONGEST) * 2.0 + 6.0, ROW * 4.0))
+	return Vector2(0, maxf((CORE + LONGEST) * GROW_LEAST * 2.0 + 6.0, ROW * 4.0))
 
 
 ## A ray's length for a gift of `value` (negative: a notch into the seal).
@@ -84,7 +100,7 @@ func _notification(what: int) -> void:
 
 ## The width of a column of numbers.
 func column() -> float:
-	return clampf((size.x - reach() * 2.0 - GAP * 2.0) * 0.5, COLUMN_LEAST, COLUMN_MOST)
+	return clampf((size.x - reach() * 2.0 - GAP * 2.0) * 0.5, COLUMN_LEAST, _asked_column())
 
 
 ## Where gift `index`'s cell stands: the first four down the left of the star, the rest down
@@ -98,6 +114,7 @@ func cell_rect(index: int) -> Rect2:
 
 
 func _place() -> void:
+	_placing = false
 	for index: int in ORDER.size():
 		var cell: StatCell = cells[ORDER[index]]
 		var rect: Rect2 = cell_rect(index)
