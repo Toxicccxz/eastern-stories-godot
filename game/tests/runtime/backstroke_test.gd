@@ -18,6 +18,9 @@ const ACTION: StringName = &"perform.backstroke"
 const KEY: StringName = &"perform/backstroke"
 const HASTEN: StringName = &"perform.hasten"
 const MARK: String = "学了回锋"
+## 师娘彩蛋第二批 B2: the night's other name for the stroke.
+const HIDDEN: StringName = &"hiddenstroke"
+const HIDDEN_MARK: String = "学了藏锋"
 const ONLY: String = "忙着，只使得出「回锋」"
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -42,6 +45,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_no_opening()
 	_test_guard_settles()
 	_test_pass()
+	_test_hidden()
 	_test_steady_snapshot()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
@@ -52,7 +56,7 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	var perform: PerformFunction = SpecialFunctions.perform(PERFORM)
-	_check(skill.perform_functions.has(PERFORM) and skill.perform_when.get(PERFORM).key == MARK and skill.perform_number(PERFORM, "force") == 10, "步玄七诀 lists 「回锋」, her mark its condition, 10 force")
+	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])) and skill.perform_number(PERFORM, "force") == 10, "步玄七诀 lists 「回锋」, her mark its condition, 10 force")
 	_check(perform.label == "「回锋」" and perform.in_busy_of == &"hasten" and perform.ends_busy_on_guard and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "one hand, only in 「玄羽乱舞」's busy, standing guard")
 	_check(SpecialFunctions.perform(&"hasten").own_busy == 3, "「玄羽乱舞」 still leaves busy 3 (hasten.c, untouched)")
 	var policy := CombatPerformTacticalPolicy.new(PERFORM)
@@ -229,13 +233,14 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	var f: Fixtures.SchedulerFixture = Fixtures.new()._fixture(false)
 	var registry := CombatTacticalActionRegistry.new()
 	registry.register_policy(AnyMode.new(PERFORM))
+	registry.register_policy(AnyMode.new(HIDDEN))
 	registry.register_policy(AnyMode.new(&"hasten"))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
 	f.scheduler.configure_styles(func(_id: StringName) -> CombatStyle: return null)
 	_npc_beats = {}
 	var costs: Dictionary[StringName, int] = {
-		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, KEY: 1, &"perform/hasten": 1,
+		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, KEY: 1, &"perform/hiddenstroke": 1, &"perform/hasten": 1,
 	}
 	f.scheduler.configure_beats(CombatBeatRules.new(2, costs, 1, true, true), func(id: StringName) -> int: return _npc_beats.get(id, 1))
 	var state: CharacterState = f.bindings[0].state
@@ -252,6 +257,41 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	BattlePace.manual_turns = true
 	BattlePace.stance = CombatStance.Value.ATTACK
 	return f
+
+
+## A state holding `marks` (TEST-ONLY).
+static func _learned(marks: Array) -> CharacterState:
+	var state := CharacterState.new()
+	for mark: String in marks:
+		state.marks[mark] = 1
+	return state
+
+
+## 师娘彩蛋第二批 B2: 「藏锋」 (perform hiddenstroke), the stroke named the night one stayed: the same
+## move, its number 「回锋」's, one hand; one player has one of the two (taught both marks, only
+## 「藏锋」). In 「玄羽乱舞」's busy it is the opening, the only button lit, 10 force, on guard.
+func _test_hidden() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var skill: SkillDefinition = catalog.skill(SKILL)
+	var hidden: PerformFunction = SpecialFunctions.perform(HIDDEN)
+	_check(skill.perform_functions.has(HIDDEN) and hidden is BackstrokePerform and hidden.label == "「藏锋」" and hidden.in_busy_of == &"hasten" and hidden.ends_busy_on_guard and hidden.number_keys.is_empty() and catalog.pacing().beat_rules().cost_of_action(&"perform/hiddenstroke") == 1, "「藏锋」: 「回锋」 under another name, one hand")
+	_check(skill.performs(PERFORM, _learned([MARK])) and not skill.performs(HIDDEN, _learned([MARK])), "taught 「回锋」 only: 「回锋」")
+	_check(not skill.performs(PERFORM, _learned([MARK, HIDDEN_MARK])) and skill.performs(HIDDEN, _learned([MARK, HIDDEN_MARK])), "the night stayed: 「藏锋」 in its place, never both")
+	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+	var player: CombatSliceCharacterBinding = f.bindings[0]
+	player.state.marks[HIDDEN_MARK] = 1 # TEST-ONLY
+	_npc_beats[ENEMY] = 3
+	_advance(f)
+	_check(f.scheduler.unaffordable_action_reason(&"perform/hiddenstroke", f.bindings) == "只在「玄羽乱舞」之后的忙里使得出", "not busy: 「藏锋」 greyed as 「回锋」 is")
+	_check(_order(f, HASTEN), "「玄羽乱舞」 ordered")
+	_advance(f, 0.0)
+	_check(f.scheduler.busy_opening(f.bindings) == HIDDEN and f.scheduler.waiting_for_player(f.bindings), "the opening: 「藏锋」, the round waits on it")
+	_check(f.scheduler.unaffordable_action_reason(&"perform/hasten", f.bindings) == "忙着，只使得出「藏锋」", "the rest greyed, naming 「藏锋」")
+	var force: int = player.state.recovery.inner_force.current
+	_check(_order(f, &"perform.hiddenstroke"), "「藏锋」 ordered")
+	_advance(f, 0.0)
+	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty(), "「回锋」's 10 force, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
+	_check((hidden as BackstrokePerform)._guard_line().contains("锋芒收进了笔画里头") and (hidden as BackstrokePerform)._short_line().contains("「藏锋」"), "its own lines, its own name in them")
 
 
 ## Every draw 0 (TEST-ONLY): the attack's gates fail, the blow is dodged or parried.

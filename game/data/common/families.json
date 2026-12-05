@@ -302,7 +302,16 @@
 			"name": "步玄派",
 			"intro": "步玄派是四百年前「秃笔狂生」骆步玄在京城创立的门派。骆步玄原是屡试不中的书生，一日在街边书肆望见一副对子，竟悟出一套武功，从此闯荡江湖。门下的步玄七诀号称天下轻功「轻捷第一」，使起来姿态有如书法；骆家至今是京城有名的武林世家。想入门的人，要先走一趟乔阴曼雩台东边的桃林。",
 			"head": "common.npc.scholar.master",
-			"seat": "乔阴县城的曼雩台"
+			"seat": "乔阴县城的曼雩台",
+			"origin": "native: 师娘彩蛋第二批 B2 (DECISIONS「研墨与藏锋」), hearsay written for the game; the family and its master are ES2's",
+			"hearsay": [
+				{
+					"skill": "mysterrier",
+					"npc": "choyin.npc.scholar",
+					"topic": "桃林",
+					"say": "桃林里的字条？我抄过好些张，都是送别的句子。前些日子多了一张新的，抄的是陶渊明的《停云》，空着一个字。那一手楷书写得真好，收笔收得一丝不乱——我在树底下站了半天，没敢填。"
+				}
+			]
 		},
 		{
 			"id": "family.huazi",
