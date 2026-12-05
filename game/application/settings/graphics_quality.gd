@@ -119,6 +119,18 @@ static func stage_lights(value: int = level) -> bool:
 	return bool(settings(value).get("stage_lights", true))
 
 
+## Whether the lights wear a halo by night (DECISIONS「夜色与雨后」: a region's `bloom`, a pass over
+## the whole picture). 低 goes without.
+static func night_halo(value: int = level) -> bool:
+	return bool(settings(value).get("night_halo", true))
+
+
+## Whether wet ground shows pools and the streaks lamps and lit windows leave on it
+## (VoxelWetGround.mirror). Only a phone's 低 goes without; the wet ground itself stays.
+static func wet_reflections(value: int = level) -> bool:
+	return bool(settings(value).get("wet_reflections", true))
+
+
 ## What the 3D viewport's MSAA is at this level.
 static func msaa(value: int = level) -> Viewport.MSAA:
 	return MSAA.get(int(settings(value).get("msaa", 4)), Viewport.MSAA_4X)

@@ -259,7 +259,7 @@ func _process(delta: float) -> void:
 	geometry.ambience.advance(delta)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
-## splits, how many lamps cast. The renderer's own part GraphicsQuality.apply() has set.
+## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks. The renderer's own part GraphicsQuality.apply() has set.
 func _apply_quality() -> void:
 	_quality_applied = GraphicsQuality.revision
 	if is_instance_valid(weather):
@@ -267,6 +267,9 @@ func _apply_quality() -> void:
 		weather = null
 	lighting.lamp_shadow_limit = GraphicsQuality.lamp_shadows()
 	lighting.lamp_light_limit = GraphicsQuality.lamp_lights()
+	lighting.halo = GraphicsQuality.night_halo()
+	if geometry.wet != null:
+		geometry.wet.mirror = GraphicsQuality.wet_reflections()
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if lighting.sun != null:
 		lighting.sun.directional_shadow_mode = GraphicsQuality.sun_shadow_mode()
@@ -504,10 +507,7 @@ func _region_file(name: String) -> Dictionary:
 func _region_light(indoor: bool) -> Dictionary:
 	var section: Variant = _region_file("light.json").get("indoor" if indoor else "outdoor",{})
 	var light: Dictionary = section if section is Dictionary else {}
-	# 夜色与雨后 (试样, VoxelNightRain): the region's trial night over its own.
-	var region: String = layout_path.get_base_dir().get_base_dir().get_file()
-	var trial: Dictionary = VoxelNightRain.light(StringName(region),indoor) if VoxelNightRain.palette() else {}
-	return light if trial.is_empty() else VoxelLighting.merge_profile(light,trial)
+	return light
 
 ## Where the light comes from: a held frame, else the 昼夜 setting (一直白天 / 一直夜晚),
 ## else the session's DayClock.

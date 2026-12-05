@@ -1,7 +1,7 @@
 class_name VoxelWetGround
 extends RefCounted
 
-## 夜色与雨后 (试样, VoxelNightRain): the map's ground wet while it rains (world_fx.json `wet`).
+## DECISIONS「夜色与雨后」: the map's ground wet while it rains (world_fx.json `wet`).
 ## One material for the ground's pooled boxes (VoxelShapes.ground_material) — the plain one's
 ## picture while dry — which knows how wet the ground is now (it takes the rain a few seconds
 ## after it begins and dries long after it stops) and which cells are paved (a small texture, a
@@ -19,8 +19,8 @@ var material: ShaderMaterial
 var streak_material: ShaderMaterial
 ## How wet the ground is now (0 dry .. 1 soaked).
 var amount: float = 0.0
-## Whether the pools and the streaks are drawn (the trial's third look).
-var mirror: bool = false
+## Whether the pools and the streaks are drawn (画质: GraphicsQuality.wet_reflections()).
+var mirror: bool = true
 ## The lights that leave a streak: {"at", "tint", "day", "night"} (their strength by day and night).
 var lights: Array[Dictionary] = []
 var streaks: MultiMeshInstance3D
@@ -90,8 +90,9 @@ func lay(cells: Dictionary[Vector2i, String], style_at: Callable) -> void:
 ## VoxelShapes.window(), an occluder's see-through copy of one), each pane a light.
 func gather(world: Node3D, lamps: Array[Light3D], carried: Light3D) -> void:
 	lights.clear()
-	if not mirror:
-		return
+	if is_instance_valid(streaks):
+		streaks.queue_free()
+	streaks = null
 	var lamp_share: float = float(_look.get("lamp", 0.3))
 	for lamp: Light3D in lamps:
 		if lamp == carried or not is_instance_valid(lamp):
@@ -164,8 +165,8 @@ func advance(delta: float, falling: float, camera: Camera3D, lighting: VoxelLigh
 		material.set_shader_parameter("sky", lighting.environment.background_color)
 	if not is_instance_valid(streaks):
 		return
-	streaks.visible = amount > 0.0
-	if amount <= 0.0 or camera == null:
+	streaks.visible = mirror and amount > 0.0
+	if not streaks.visible or camera == null:
 		return
 	streak_material.set_shader_parameter("night", lighting.amount)
 	var eye: Vector3 = camera.global_basis.z

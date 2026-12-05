@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 
-// 夜色与雨后 (试样; VoxelWetGround): the streak a lamp or a lit window leaves on wet paving, as
+// DECISIONS「夜色与雨后」 (VoxelWetGround): the streak a lamp or a lit window leaves on wet paving, as
 // a wet street carries a light toward the eye. One flat piece per light, lying just over the
 // ground from the light's foot toward the camera (the camera is orthographic: one line of
 // sight, so every image lies the same way), added over the picture: long and soft on wet

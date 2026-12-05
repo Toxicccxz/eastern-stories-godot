@@ -1,7 +1,7 @@
 shader_type spatial;
-render_mode depth_draw_opaque, cull_back;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
-// 夜色与雨后 (试样; VoxelWetGround): the map's ground, the same boxes and colours as the plain
+// DECISIONS「夜色与雨后」 (VoxelWetGround): the map's ground, the same boxes and colours as the plain
 // pooled material while dry (`wet` 0), and wet while it rains — paved ground darker, glossy
 // under the lamps and giving back a little of the sky; earth and grass only darker. With
 // `mirror`, pools gather where the ground lies low and hold more of the sky. The warm streaks
@@ -20,17 +20,15 @@ uniform float sheen = 0.9;
 uniform float pool_sky = 2.0;
 uniform float sheen_cap = 0.05;
 uniform float sky_cap = 0.13;
-varying vec3 world_vertex;
-
-void vertex() {
-	world_vertex = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-
 void fragment() {
 	vec3 base = COLOR.rgb;
 	ALBEDO = base;
 	ROUGHNESS = 0.93;
 	if (wet > 0.001) {
+		// The place in the world from the fragment: a vertex function of its own would take the
+		// ground off the renderer's shared shadow pass, and its shadows would no longer be the
+		// plain material's to the pixel.
+		vec3 world_vertex = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		vec3 normal = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		float top = smoothstep(0.6, 0.9, normal.y);
 		float stone = paved_at(world_vertex.xz);

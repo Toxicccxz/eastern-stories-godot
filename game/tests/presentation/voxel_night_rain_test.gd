@@ -1,52 +1,30 @@
 extends RefCounted
 
-## 夜色与雨后 (试样, VoxelNightRain; owner 待挑): off, the game is today's — no wet ground, the
-## region's own night. On: the region's trial light (night_trial.json) over its own (a night of its own
-## under cloud, brighter windows and lamps, a halo by night alone); paved ground gets wet with
-## the rain and dries after it, earth and grass do not shine; every lamp and lit window leaves
-## a streak toward the eye, laid again when the camera changes sides.
+## DECISIONS「夜色与雨后」: 雪亭镇's night is a smoky purple-blue with brighter windows and lamps
+## and a halo by night alone (not where 画质 goes without); under cloud a night keeps a colour
+## (the region's `overcast.night`, else its own clear night), it does not go grey-black; out of
+## doors paved ground gets wet with the rain and dries after it, earth and grass do not shine;
+## every lamp and lit window leaves a streak toward the eye, laid again when the camera changes
+## sides, and none where 画质 goes without.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
-const Preview = preload("res://tests/dev/voxel_preview.gd")
 
 var assertions: int = 0
 var failures: Array[String] = []
 
 
 func run_all(tree: SceneTree) -> Dictionary:
-	var held: String = VoxelNightRain.variant
-	_check(held == "", "off in the game: nothing sets the trial look but a kit or the preview")
-	_check_switch()
 	_check_light(tree)
 	_check_wet(tree)
-	VoxelNightRain.variant = held
 	return {"assertions": assertions, "failures": failures}
 
 
-func _check_switch() -> void:
-	VoxelNightRain.variant = ""
-	_check(not VoxelNightRain.palette() and not VoxelNightRain.wet() and not VoxelNightRain.streaks(), "off: no palette, no wet ground, no streaks")
-	VoxelNightRain.variant = "palette"
-	_check(VoxelNightRain.palette() and not VoxelNightRain.wet(), "palette: the night alone")
-	VoxelNightRain.variant = "wet"
-	_check(VoxelNightRain.palette() and VoxelNightRain.wet() and not VoxelNightRain.streaks(), "wet: the night and the wet ground")
-	VoxelNightRain.variant = "streaks"
-	_check(VoxelNightRain.wet() and VoxelNightRain.streaks(), "streaks: all three")
-	var named: int = 0
-	for variant: String in VoxelNightRain.VARIANTS:
-		named += 1 if Preview.NIGHT_TRIAL_NAMES.has(variant) else 0
-	_check(named == VoxelNightRain.VARIANTS.size(), "every look has its name in the preview's list")
-	VoxelNightRain.variant = ""
-
-
-## The trial light: 雪亭镇's over its outdoor light.
+## 雪亭镇's light out of doors (data/snow/voxel/light.json).
 func _check_light(tree: SceneTree) -> void:
-	var trial: Dictionary = VoxelNightRain.light(&"snow", false)
-	_check(not trial.is_empty() and VoxelNightRain.light(&"snow", true).is_empty() and VoxelNightRain.light(&"canyon", false).is_empty(), "雪亭镇 has a trial night out of doors; its rooms and the other regions keep theirs")
 	var own: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/snow/voxel/light.json"))["outdoor"]
-	var merged: Dictionary = VoxelLighting.merge_profile(own, trial)
-	_check(merged["sky"]["day"] == own["sky"]["day"] and merged["sky"]["dusk"] == own["sky"]["dusk"] and merged["sky"]["night"] == trial["sky"]["night"], "it changes the night's frames and leaves the day's and the dusk's")
-	var night: Color = Color(String(trial["sky"]["night"]))
-	_check(night.r > night.g and night.b > night.r, "a purple-blue night: more red than green, more blue than red")
+	var night: Color = Color(String(own["sky"]["night"]))
+	var small_hours: Color = Color(String(own["sky"]["midnight"]))
+	_check(night.r > night.g and night.b > night.r and small_hours.r > small_hours.g and small_hours.get_luminance() < night.get_luminance(), "a purple-blue night: more red than green, more blue than red; the small hours deeper")
+	_check(float(own["window_glow"]) > 1.0 and float(own["lamp_glow"]) > 1.0 and own["bloom"] is Dictionary and own["overcast"]["night"] is Dictionary, "its windows and lamps brighter by night, a halo, a cloudy night of its own")
 	var world := Node3D.new()
 	tree.root.add_child(world)
 	var lamp := OmniLight3D.new()
@@ -62,26 +40,33 @@ func _check_light(tree: SceneTree) -> void:
 	pane.material_override = glass
 	world.add_child(pane)
 	var lighting := VoxelLighting.new()
-	lighting.build(world, VoxelOcclusion.new(), false, merged)
+	lighting.build(world, VoxelOcclusion.new(), false, own)
 	lighting.set_frame("day", true)
 	lighting.advance(0.1, Vector3.ZERO)
 	_check(not lighting.environment.glow_enabled and is_equal_approx(lamp.light_energy, 0.5) and is_zero_approx(glass.emission_energy_multiplier), "by day nothing of it shows: no halo, the lamp's own day light, dark windows")
 	lighting.set_frame("night", true)
 	lighting.advance(0.1, Vector3.ZERO)
-	_check(lighting.environment.glow_enabled and is_equal_approx(lamp.light_energy, 2.0 * float(trial["lamp_glow"])) and is_equal_approx(glass.emission_energy_multiplier, 0.9 * float(trial["window_glow"])), "by night the halo is on, the lamps and windows brighter by the data's share")
+	_check(lighting.environment.glow_enabled and is_equal_approx(lamp.light_energy, 2.0 * float(own["lamp_glow"])) and is_equal_approx(glass.emission_energy_multiplier, 0.9 * float(own["window_glow"])), "by night the halo is on, the lamps and windows brighter by the data's share")
+	lighting.halo = false
+	lighting.advance(0.1, Vector3.ZERO)
+	_check(not lighting.environment.glow_enabled and is_equal_approx(glass.emission_energy_multiplier, 0.9 * float(own["window_glow"])), "画质 without the halo: none, the windows as bright")
+	lighting.halo = true
 	var clear_sky: Color = lighting.environment.background_color
 	lighting.set_cloud_level(4, true)
 	var rain_sky: Color = lighting.environment.background_color
-	_check(rain_sky.b > rain_sky.g * 1.3 and rain_sky.r > rain_sky.g and rain_sky.get_luminance() > 0.01, "under full cloud the night keeps a purple of its own: %s (clear %s)" % [rain_sky.to_html(false), clear_sky.to_html(false)])
-	# Without the trial the same sky goes to the day's cloud darkened, as before.
+	_check(rain_sky.is_equal_approx(clear_sky.lerp(Color(String(own["overcast"]["night"]["sky"])), 0.85)) and rain_sky.b > rain_sky.g * 1.3 and rain_sky.r > rain_sky.g, "under full cloud the night goes to its own purple: %s (clear %s)" % [rain_sky.to_html(false), clear_sky.to_html(false)])
+	# A region that names no cloudy night: its clear night's colour stays, the moon's light goes.
 	var plain := VoxelLighting.new()
 	var other := Node3D.new()
 	tree.root.add_child(other)
-	plain.build(other, VoxelOcclusion.new(), false, own)
+	var simple: Dictionary = {"sky": {"day": "80c0a0", "night": "102030"}, "ambient": {"day": "b0c0c0", "night": "6070a0"}, "sun_energy": {"day": 1.0, "night": 0.3}, "overcast": {"sky": "8090a0", "ambient": "90a0a8", "sun": "e0e0e0"}}
+	plain.build(other, VoxelOcclusion.new(), false, simple)
 	plain.set_frame("night", true)
+	var clear_ambient: Color = plain.environment.ambient_light_color
 	plain.set_cloud_level(4, true)
-	var expected: Color = Color(String(own["sky"]["night"])).lerp(Color(String(own["overcast"]["sky"])) * 0.14, 0.85)
-	_check(plain.environment.background_color.is_equal_approx(expected) and not plain.environment.glow_enabled, "the region's own night under cloud is what it was")
+	_check(plain.environment.background_color.is_equal_approx(Color("102030")) and plain.environment.ambient_light_color.is_equal_approx(clear_ambient) and is_equal_approx(plain.sun.light_energy, 0.3 * 0.4) and not plain.environment.glow_enabled, "a cloudy night without a colour of its own keeps the clear night's, the moon at two fifths, no halo: %s" % plain.environment.background_color.to_html(false))
+	plain.set_frame("day", true)
+	_check(plain.environment.background_color.is_equal_approx(Color("80c0a0").lerp(Color("8090a0"), 0.85)), "and by day it greys to the region's overcast as before")
 	world.queue_free()
 	other.queue_free()
 
@@ -140,9 +125,6 @@ func _check_wet(tree: SceneTree) -> void:
 	panes.flush()
 	var lamps: Array[Light3D] = [lamp]
 	wet.gather(world, lamps, null)
-	_check(wet.lights.is_empty() and wet.streaks == null, "without the third look no streak is laid")
-	wet.mirror = true
-	wet.gather(world, lamps, null)
 	_check(wet.lights.size() == 2 and wet.streaks != null and wet.streaks.multimesh.instance_count == 2 and not wet.streaks.visible, "a piece for the lamp and one for the pane, unseen while dry")
 	_check(is_equal_approx(float(wet.lights[0]["night"]), 2.0 * float(look["lamp"])) and is_zero_approx(float(wet.lights[1]["day"])) and float(wet.lights[1]["night"]) > 0.0, "a lamp's by its light, a window's by night alone")
 	var camera := Camera3D.new()
@@ -159,6 +141,9 @@ func _check_wet(tree: SceneTree) -> void:
 	wet.advance(0.1, 1.0, camera, lighting)
 	var turned: Vector3 = wet.laid[0].origin
 	_check(turned.x < 3.0 and first.x > 3.0, "from the other side it lies the other way")
+	wet.mirror = false
+	wet.advance(0.1, 1.0, camera, lighting)
+	_check(not wet.streaks.visible and is_zero_approx(float(wet.material.get_shader_parameter("mirror"))) and is_equal_approx(wet.amount, 1.0), "画质 without the reflections: wet ground, no pools, no streaks")
 	for node: Node in [world, ground, prop]:
 		node.queue_free()
 

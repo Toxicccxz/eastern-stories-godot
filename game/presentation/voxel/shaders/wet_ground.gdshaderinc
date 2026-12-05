@@ -1,4 +1,4 @@
-// 夜色与雨后 (试样; VoxelWetGround): what the wet ground and the streaks lights leave on it share —
+// DECISIONS「夜色与雨后」 (VoxelWetGround): what the wet ground and the streaks lights leave on it share —
 // how wet the ground is, which of it is paved, and where the pools lie.
 uniform float wet = 0.0;
 // 1: pools gather on the paving (the trial's third look).

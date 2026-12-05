@@ -111,11 +111,18 @@ var _cloud_noise: FastNoiseLite = FastNoiseLite.new()
 ## the light tends to under full cloud (OVERCAST_DEFAULT without); "areas": [{"rect": px, any
 ## of the keys above}]: parts of the map under skies of their own (迷阵's illusions, each its
 ## own weather), the first holding the player winning over the map's.
-## 夜色与雨后 (试样; data/common/night_trial.json): "overcast" may hold "night": {"sky", "ambient",
-## "sun"}, what the light tends to under full cloud by night (without it the day's, darkened);
-## "window_glow" / "lamp_glow": how much brighter the windows and the lamps are by night;
-## "bloom": {"intensity", "strength", "threshold", "bloom"}: the lights' halo by night.
+## DECISIONS「夜色与雨后」: "overcast" may hold "night": {"sky", "ambient", "sun"}, what the
+## light tends to under full cloud by night (without it the region's own clear night: a
+## rainy night keeps its colour, it does not go grey-black); "window_glow" / "lamp_glow": how
+## much brighter the windows and the lamps are by night; "bloom": {"intensity", "strength",
+## "threshold", "bloom"}: the lights' halo by night (not where 画质 goes without: `halo`).
 var profile: Dictionary = {}
+## Whether the lights' halo by night (`bloom`) is drawn at all (画质: GraphicsQuality.night_halo()).
+var halo: bool = true:
+	set(value):
+		halo = value
+		if environment != null:
+			_apply_bloom()
 ## The frames' weights now and where they go (set_time(), set_frame()).
 var weights: Dictionary[String, float] = {"dawn": 0.0, "day": 1.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}
 var _target: Dictionary[String, float] = weights.duplicate()
@@ -529,22 +536,18 @@ func _apply() -> void:
 	var blur: float = 1.0
 	if not indoor and cloud > 0.0:
 		# Under cloud (DECISIONS「天气」): the sky and the ambient go toward the region's
-		# overcast tint (darkened as the night deepens: clouds hide the moon too), the sun
-		# whitens, weakens and casts a softer shadow; the ambient comes up a little so that
-		# 乌云密布 is the darkest day but the road still reads. The lamps follow the night alone.
+		# overcast tint, the sun whitens, weakens and casts a softer shadow; the ambient comes
+		# up a little so that 乌云密布 is the darkest day but the road still reads. By night
+		# (DECISIONS「夜色与雨后」) the cloud takes the moon's light, not the night's colour: the
+		# tint goes to the region's `overcast.night`, or stays its own clear night. The lamps
+		# follow the night alone.
 		var over: Dictionary = _source("overcast").get("overcast",{})
-		# Dawn and dusk keep most of their light; the night takes it.
-		var dark: float = lerpf(1.0,0.14,amount*amount)
-		var over_sky: Color = Color(String(over.get("sky",OVERCAST_DEFAULT["sky"])))*dark
-		var over_ambient: Color = Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"])))*dark
-		var over_sun: Color = Color(String(over.get("sun",OVERCAST_DEFAULT["sun"])))
-		if over.get("night") is Dictionary:
-			# The night's own cloud: a colour of its own instead of the day's gone dark.
-			var by_night: Dictionary = over["night"]
-			var deep: float = amount*amount
-			over_sky = Color(String(over.get("sky",OVERCAST_DEFAULT["sky"]))).lerp(Color(String(by_night.get("sky","241e3c"))),deep)
-			over_ambient = Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"]))).lerp(Color(String(by_night.get("ambient","7468a4"))),deep)
-			over_sun = over_sun.lerp(Color(String(by_night.get("sun","8880b8"))),deep)
+		# Dawn and dusk take most of the day's tint; the night its own.
+		var deep: float = amount*amount
+		var by_night: Dictionary = over["night"] if over.get("night") is Dictionary else {}
+		var over_sky: Color = Color(String(over.get("sky",OVERCAST_DEFAULT["sky"]))).lerp(Color(String(by_night["sky"])) if by_night.has("sky") else sky_color,deep)
+		var over_ambient: Color = Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"]))).lerp(Color(String(by_night["ambient"])) if by_night.has("ambient") else ambient_color,deep)
+		var over_sun: Color = Color(String(over.get("sun",OVERCAST_DEFAULT["sun"]))).lerp(Color(String(by_night["sun"])) if by_night.has("sun") else sun_color,deep)
 		sky_color = sky_color.lerp(over_sky,cloud*0.85)
 		ambient_color = ambient_color.lerp(over_ambient,cloud*0.8)
 		ambient_energy *= 1.0+0.12*cloud
@@ -608,7 +611,7 @@ func _apply() -> void:
 ## The lights' halo by night (profile `bloom`): none by day, none without the key.
 func _apply_bloom() -> void:
 	var bloom: Variant = profile.get("bloom")
-	var on: bool = bloom is Dictionary and amount > 0.01
+	var on: bool = halo and bloom is Dictionary and amount > 0.01
 	if environment.glow_enabled != on:
 		environment.glow_enabled = on
 	if not on:
