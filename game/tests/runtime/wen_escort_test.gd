@@ -195,7 +195,7 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 		return
 	_ask(yard, wen, "温家坟")
 	_check(state.marks.get(AGREED, 0) == 1 and wen.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER), "agreed: she follows")
-	_check(_said(_ask(yard, wen, "回去"), "要走了，再问我") and not wen.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER), "「回去」: she waits in the 账房")
+	_check(_said(_ask(yard, wen, "回去"), "我回账房等着") and not wen.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER), "「回去」: she waits in the 账房")
 	# The counter without her.
 	var inn: WorldMapController = MapPlaces.enter(session, INN, &"snow.inn.main_floor.stairs_return") # TEST-ONLY: alone
 	await _settle(tree)
