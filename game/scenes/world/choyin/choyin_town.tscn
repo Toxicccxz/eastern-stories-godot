@@ -659,6 +659,11 @@ mouse_filter = 2
 text = "大井 · 喝水"
 horizontal_alignment = 1
 
+[node name="TaolinNewNote" type="Marker2D" parent="."]
+position = Vector2(4072, 2560)
+script = ExtResource("service")
+service_id = &"choyin.taolin.new_note"
+
 [node name="Building0Door0Shutter" type="ColorRect" parent="Terrain"]
 offset_left = 1856
 offset_top = 1888

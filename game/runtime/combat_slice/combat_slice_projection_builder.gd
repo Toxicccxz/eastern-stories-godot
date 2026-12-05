@@ -187,7 +187,7 @@ static func build_attack_input(
 	var defender_snapshot: CombatDefenderSnapshot = CombatDefenderSnapshot.new(
 		defender.character_id,
 		defender.life_status == CombatSliceLifeStatus.Value.ACTIVE,
-		defender.busy.is_busy() and not (modifiers != null and modifiers.read(defender.character_id).steady),
+		shown_busy(defender, modifiers),
 		defender.state.progression.combat_experience,
 		defender.state.spirit.current,
 		defender.state.spirit.maximum,
@@ -263,17 +263,31 @@ static func build_progression_facts(
 
 static func build_busy_projection(
 	binding: CombatSliceCharacterBinding,
+	modifiers: CombatRoundModifiers = null,
 ) -> CombatBusyInterruptProjection:
 	if binding == null or binding.busy == null:
 		return null
 	return CombatBusyInterruptProjection.new(
 		(
 			CombatBusyInterruptProjection.BusyKind.INTEGER
-			if binding.busy.is_busy()
+			if shown_busy(binding, modifiers)
 			else CombatBusyInterruptProjection.BusyKind.NOT_BUSY
 		),
 		CombatBusyInterruptProjection.InterruptKind.INTEGER,
 	)
+
+
+## Whether a blow at `binding` meets them busy: their busy, unless they stand guard in it
+## (师娘彩蛋第二批 B1, 「回锋」; DECISIONS「顾停云与回锋」): then they defend as one not busy and the
+## blow leaves the busy alone (the scheduler settles it). The defender snapshot, the busy
+## projection and the busy state the blow is resolved against all read this one fact.
+static func shown_busy(binding: CombatSliceCharacterBinding, modifiers: CombatRoundModifiers = null) -> bool:
+	return binding.busy.is_busy() and not (modifiers != null and modifiers.read(binding.character_id).steady)
+
+
+## The busy state a blow at `binding` may interrupt: none when they are not shown busy.
+static func busy_state_of(binding: CombatSliceCharacterBinding, modifiers: CombatRoundModifiers = null) -> ActionBusyState:
+	return binding.busy if shown_busy(binding, modifiers) else null
 
 
 static func build_reverse_projection(
@@ -334,8 +348,8 @@ static func build_live_projection(attacker: CombatSliceCharacterBinding, defende
 		build_attack_input(attacker, defender, template_action, modifiers),
 		build_progression_facts(attacker),
 		build_progression_facts(defender),
-		build_busy_projection(defender),
-		defender.busy if defender.busy.is_busy() else null,
+		build_busy_projection(defender, modifiers),
+		busy_state_of(defender, modifiers),
 		attacker.relationship,
 		defender.relationship,
 		modifier_projection,

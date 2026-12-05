@@ -62,7 +62,7 @@ func _test_data() -> void:
 
 
 ## 「玄羽乱舞」 ordered: its busy is marked as its; the round waits on the busy beat, only 「回锋」 lit;
-## played, one hand and 10 force, the opening spent, the player on guard.
+## played in a hand of that busy (no hand of the player's) for 10 force, the opening spent, on guard.
 func _test_opening() -> void:
 	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
 	_npc_beats[ENEMY] = 3
@@ -82,8 +82,8 @@ func _test_opening() -> void:
 	_check(_order(f, ACTION), "「回锋」 ordered")
 	_advance(f, 0.0)
 	_check(player.state.recovery.inner_force.current == force - 10 and player.busy.left_by.is_empty(), "10 force spent, the opening spent (%d → %d)" % [force, player.state.recovery.inner_force.current])
-	_check(f.scheduler.beats_now(PLAYER, f.bindings).spent.has(KEY), "one hand paid: %s" % [f.scheduler.beats_now(PLAYER, f.bindings).spent])
-	_check(f.scheduler._steady.has(PLAYER) or player.busy.busy_value < busy, "the player on guard (or the guard already met a blow)") # TEST-ONLY
+	_check(not f.scheduler.beats_now(PLAYER, f.bindings).spent.has(KEY), "played in a hand of the busy: no hand of the player's paid (%s)" % [f.scheduler.beats_now(PLAYER, f.bindings).spent])
+	_check(f.scheduler._steady.has(PLAYER) or _logged(f, "这一笔收住了") or _logged(f, "这一笔没收住"), "the player on guard (or the guard already met a blow, and the log says how)") # TEST-ONLY
 	_check(f.scheduler.busy_opening(f.bindings).is_empty(), "no second 「回锋」 in the same busy")
 
 
@@ -100,6 +100,14 @@ func _test_no_opening() -> void:
 	untaught.bindings[0].busy.start_busy(2) # TEST-ONLY
 	untaught.bindings[0].busy.left_by = &"hasten" # TEST-ONLY: 「玄羽乱舞」's
 	_check(untaught.scheduler.busy_opening(untaught.bindings).is_empty() and not untaught.scheduler.waiting_for_player(untaught.bindings), "untaught: no opening, no wait")
+	# Knocked out in 「玄羽乱舞」's busy: no opening, the fight does not wait on them.
+	var out: Fixtures.SchedulerFixture = _fixture(_zeros())
+	_advance(out)
+	out.bindings[0].busy.start_busy(2) # TEST-ONLY
+	out.bindings[0].busy.left_by = &"hasten" # TEST-ONLY
+	_check(not out.scheduler.busy_opening(out.bindings).is_empty(), "awake in its busy: the opening")
+	out.bindings[0].set_life_status(CombatSliceLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY: knocked out
+	_check(out.scheduler.busy_opening(out.bindings).is_empty() and not out.scheduler.waiting_for_player(out.bindings), "knocked out: no opening, no wait")
 	var force: int = f.bindings[0].state.recovery.inner_force.current
 	var context := SpecialContext.new(SpecialSide.new(PLAYER, f.bindings[0].state, ActionBusyState.new()), [], func(_n: int) -> int: return 0, GameContent.catalog())
 	_check(not PerformService.perform(context, PERFORM) and context.fail_line != null and f.bindings[0].state.recovery.inner_force.current == force, "not busy, out of the fight: the file refuses, nothing spent (%s)" % context.fail_line)
@@ -120,9 +128,8 @@ func _test_guard_settles() -> void:
 	f.scheduler._steady[PLAYER] = f.scheduler._logical_cycle # TEST-ONLY
 	f.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.DODGE, false, f.bindings) # TEST-ONLY
 	_check(not player.busy.is_busy(), "dodged: the busy ends")
-	# Played against an enemy that only guards (every draw 0: no blow comes): the busy is held while
-	# the guard stands, then the guard lapses (a round and the next at most) and the busy goes on —
-	# never stuck.
+	# Played for real (every draw 0): the enemy's next blow comes at the busy player, meets them on
+	# guard as one not busy and is dodged — the busy ends there, and the log says so.
 	var g: Fixtures.SchedulerFixture = _fixture(_zeros())
 	_npc_beats[ENEMY] = 2
 	_advance(g)
@@ -132,16 +139,39 @@ func _test_guard_settles() -> void:
 	_check(_order(g, ACTION), "「回锋」 ordered")
 	_advance(g, 0.0)
 	_check(g.scheduler._steady.has(PLAYER) and g.bindings[0].busy.busy_value == busy, "on guard, its hand its own: the busy as it was (%d)" % g.bindings[0].busy.busy_value) # TEST-ONLY
-	var held: int = 0
 	var steps: int = 0
 	while g.bindings[0].busy.is_busy() and steps < 12:
 		_advance(g, 1.0)
-		if g.scheduler._steady.has(PLAYER) and g.bindings[0].busy.busy_value == busy: # TEST-ONLY
-			held += 1
 		if g.scheduler.waiting_for_player(g.bindings):
 			g.scheduler.yield_round(g.bindings)
 		steps += 1
-	_check(held > 0 and not g.bindings[0].busy.is_busy() and not g.scheduler._steady.has(PLAYER), "held while on guard (%d steps), then the guard lapsed and the busy ran out (%d steps)" % [held, steps]) # TEST-ONLY
+	_check(not g.bindings[0].busy.is_busy() and not g.scheduler._steady.has(PLAYER) and _logged(g, "这一笔收住了"), "the blow met the guard and was dodged: the busy ended (%d steps)" % steps) # TEST-ONLY
+	# No blow comes while the guard stands: it lapses after that round and the next, and the busy
+	# goes on paying (never stuck).
+	var h: Fixtures.SchedulerFixture = _fixture(_zeros())
+	h.bindings[0].busy.start_busy(2) # TEST-ONLY
+	h.scheduler._steady[PLAYER] = h.scheduler._logical_cycle # TEST-ONLY
+	h.scheduler._fill_modifiers(h.bindings) # TEST-ONLY
+	_check(h.scheduler._steady.has(PLAYER) and h.scheduler._modifiers.read(PLAYER).steady and h.scheduler._modifiers.read(PLAYER).move_tag == CombatMoveTags.GUARD, "the round it began: on guard, a 守, met as one not busy")
+	h.scheduler._steady[PLAYER] = h.scheduler._logical_cycle - 2 # TEST-ONLY: two cycles on
+	h.scheduler._fill_modifiers(h.bindings) # TEST-ONLY
+	_check(not h.scheduler._steady.has(PLAYER) and not h.scheduler._modifiers.read(PLAYER).steady and h.bindings[0].busy.busy_value == 2, "no blow came: the guard lapsed, the busy left as it was")
+	# The busy paid off before any blow came: the guard goes with it (the player free again picks
+	# their own move), and a blow landing then says nothing of 「回锋」.
+	var k: Fixtures.SchedulerFixture = _fixture(_zeros())
+	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY: on guard, the busy already over
+	k.scheduler._fill_modifiers(k.bindings) # TEST-ONLY
+	_check(not k.scheduler._steady.has(PLAYER) and not k.scheduler._modifiers.read(PLAYER).steady, "the busy over: no guard left")
+	k.scheduler._steady[PLAYER] = k.scheduler._logical_cycle # TEST-ONLY
+	k.scheduler._settle_guard(PLAYER, CombatAttackResult.Outcome.HIT, false, k.bindings) # TEST-ONLY
+	_check(not _logged(k, "这一笔没收住"), "not busy: a landed blow says nothing of the stroke")
+	# An NPC's special at one on guard: the guard is down before its blows (as one busy), the busy goes on.
+	var m: Fixtures.SchedulerFixture = _fixture(_zeros())
+	m.bindings[0].busy.start_busy(2) # TEST-ONLY
+	m.scheduler._steady[PLAYER] = m.scheduler._logical_cycle # TEST-ONLY
+	m.scheduler._fill_modifiers(m.bindings) # TEST-ONLY
+	m.scheduler._special_at_guard(PLAYER, m.bindings) # TEST-ONLY: an enemy's perform at the player
+	_check(not m.scheduler._steady.has(PLAYER) and not m.scheduler._modifiers.read(PLAYER).steady and m.bindings[0].busy.busy_value == 2, "a special at the guard: met as one busy, the guard down, the busy on")
 
 
 ## 收势 in the opening passes it up: no beats given up, the busy goes on, no wait again.
@@ -169,6 +199,13 @@ func _test_steady_snapshot() -> void:
 	var guarded := CombatRoundModifiers.new()
 	guarded.side(PLAYER).steady = true
 	_check(not CombatSliceProjectionBuilder.build_attack_input(enemy, player, move, guarded).defender.busy, "on guard: met as one not busy")
+	# The blow is checked against the same fact everywhere (snapshot, busy projection, busy state):
+	# a live projection of a blow at one on guard holds together, so the fight goes on (it was
+	# aborted as CALLER_AUTHORITY_MISMATCH before).
+	for modifiers: CombatRoundModifiers in [plain, guarded]:
+		var live: CombatReverseAttackProjection = CombatSliceProjectionBuilder.build_live_projection(enemy, player, &"", modifiers)
+		_check(live != null and CombatLiveProjectionValidation.matches(ENEMY, PLAYER, live), "a blow at the busy player holds together (steady %s)" % modifiers.read(PLAYER).steady)
+	_check(CombatSliceProjectionBuilder.busy_state_of(player, guarded) == null and CombatSliceProjectionBuilder.busy_state_of(player, plain) == player.busy, "on guard the blow cannot touch the busy; else it can")
 
 
 func _any_move(f: Fixtures.SchedulerFixture) -> StringName:

@@ -477,6 +477,13 @@
             "id": "choyin.s_street1.drink",
             "at": [1536, 2240],
             "text": "大井 · 喝水"
+          },
+          {
+            "node": "service",
+            "name": "TaolinNewNote",
+            "id": "choyin.taolin.new_note",
+            "at": [4072, 2560],
+            "hidden": true
           }
         ],
         "zones": [
@@ -2339,6 +2346,270 @@
           "script": "res://presentation/voxel/world_voxel_view.gd",
           "layout": "res://data/choyin/voxel/hotel_house.json"
         }
+      }
+    },
+    "gu_cottage": {
+      "note": "师娘彩蛋第二批 B1: 顾停云's 草堂 deep in the 桃林 (native:choyin/cottage_clearing, native:choyin/cottage) — a clearing of soft grass under peach trees, fallen petals, a little stone pool by the door gone grey-black from washing brushes, dried peach sprigs under the low thatch; inside a writing desk with felt and a paperweight, a shelf of books, a narrow bed, wall scrolls all in 楷书, not one in 狂草. The way in is the new 字条 on the 桃林's note tree; the way out is west, back to the 县城 gate.",
+      "file": "gu_cottage.tscn",
+      "draw": {
+        "technique": "interior",
+        "building": "house",
+        "larger_than": [],
+        "rooms": {
+          "choyin.cottage_clearing": {
+            "size": "yard",
+            "floor": "grass",
+            "wall": "wall",
+            "life": {
+              "use": "front_yard",
+              "seed": 161,
+              "count": 0
+            }
+          },
+          "choyin.cottage_room": {
+            "size": "room",
+            "floor": "floor_wood",
+            "wall": "wall_wood",
+            "life": {
+              "use": "study",
+              "seed": 162,
+              "tidy": true
+            }
+          }
+        },
+        "props": [
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.12,
+              0.2
+            ],
+            1.0,
+            1.0,
+            "peach trees close round the clearing (taolin.c's 桃林 runs on)",
+            {
+              "look": {
+                "kind": "tree",
+                "species": "peach",
+                "variant": 1
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.88,
+              0.22
+            ],
+            1.0,
+            1.0,
+            {
+              "look": {
+                "kind": "tree",
+                "species": "peach",
+                "variant": 3
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.86,
+              0.8
+            ],
+            1.0,
+            1.0,
+            {
+              "look": {
+                "kind": "tree",
+                "species": "peach",
+                "variant": 2
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.3,
+              0.88
+            ],
+            1.0,
+            1.0,
+            {
+              "look": {
+                "kind": "tree",
+                "species": "peach",
+                "variant": 4
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.66,
+              0.12
+            ],
+            1.4,
+            1.0,
+            "the little stone pool by the door, its water grey-black from washing brushes",
+            {
+              "look": {
+                "kind": "pool",
+                "color": "3a3d44",
+                "rim": "8a8478"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_clearing",
+            [
+              "rel",
+              0.62,
+              0.62
+            ],
+            1.0,
+            1.0,
+            "a stone seat under the trees",
+            {
+              "look": {
+                "kind": "stone_seat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_room",
+            [
+              "rel",
+              0.5,
+              0.28
+            ],
+            2.4,
+            1.0,
+            "the writing desk: felt, a paperweight, the ink in the inkstone still wet",
+            {
+              "look": {
+                "kind": "writing_desk",
+                "wood": "6b4a32",
+                "cloth": "3d4a3a",
+                "vase": "8a7a62",
+                "flowers": ["f0c0cc", "e8a8b8"]
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_room",
+            [
+              "rel",
+              0.1,
+              0.45
+            ],
+            0.9,
+            2.2,
+            "a shelf of books",
+            {
+              "look": {
+                "kind": "bookcase",
+                "rotation": 90
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_room",
+            [
+              "rel",
+              0.84,
+              0.3
+            ],
+            1.4,
+            2.0,
+            "the narrow bed",
+            {
+              "look": {
+                "kind": "bed",
+                "quilt": "8a9a86"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "choyin.cottage_room",
+            [
+              "rel",
+              0.88,
+              0.85
+            ],
+            0.6,
+            0.6,
+            "a lamp by the bed",
+            {
+              "look": {
+                "kind": "lamp_stand",
+                "paper": "e8dcc0"
+              }
+            }
+          ]
+        ],
+        "placed": {
+          "choyin.cottage_room.gu_tingyun.1": [
+            "choyin.cottage_room",
+            [
+              "rel",
+              0.5,
+              0.5
+            ]
+          ]
+        },
+        "doors": {
+          "choyin.cottage_clearing.west": "west"
+        },
+        "reach_from": "CottageClearingPathArrival"
+      },
+      "scene": {
+        "style": "map",
+        "root": "GuCottage",
+        "map": "choyin.gu_cottage",
+        "presentation": {
+          "script": "res://presentation/voxel/world_voxel_view.gd",
+          "layout": "res://data/choyin/voxel/gu_cottage.json"
+        },
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {},
+        "nodes": [
+          {
+            "generated": "captions"
+          }
+        ],
+        "zones": [
+          {
+            "generated": "zones"
+          }
+        ],
+        "spawn_points": [
+          {
+            "name": "CottageClearingPathArrival",
+            "id": "choyin.cottage_clearing.path_arrival",
+            "room": "choyin.cottage_clearing",
+            "anchor": ["rel", 0.16, 0.55]
+          },
+          {
+            "generated": "markers"
+          }
+        ],
+        "interactions": []
       }
     },
     "club": {
