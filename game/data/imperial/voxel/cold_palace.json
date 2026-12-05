@@ -16,6 +16,23 @@
   "wall_looks": [
     {
       "rect": [
+        -272,
+        -48,
+        272,
+        368
+      ],
+      "style": "palace",
+      "colors": [
+        "a8362a",
+        "b03c2e",
+        "9c3226",
+        "ac3a2c"
+      ],
+      "coping": "b0862c:gloss",
+      "note": "imperial.cold_yard: a court's walls, under the glazed coping"
+    },
+    {
+      "rect": [
         -2000,
         -2000,
         2000,
@@ -29,7 +46,7 @@
         "9c3226",
         "b4402e"
       ],
-      "note": "the 皇城's red walls under glazed coping, a band of white bloom at the foot where the plaster has gone"
+      "note": "the rooms indoors: red plaster"
     }
   ],
   "door_looks": {},

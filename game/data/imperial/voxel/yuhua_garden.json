@@ -21,15 +21,15 @@
         2000,
         2000
       ],
-      "style": "plaster",
-      "wall": "a8362a",
+      "style": "palace",
       "colors": [
         "a8362a",
         "b03c2e",
         "9c3226",
-        "b4402e"
+        "ac3a2c"
       ],
-      "note": "the 皇城's red walls under glazed coping, a band of white bloom at the foot where the plaster has gone"
+      "coping": "b0862c:gloss",
+      "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot"
     }
   ],
   "door_looks": {},

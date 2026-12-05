@@ -1,9 +1,10 @@
 extends RefCounted
 
 ## 第九章 A in the fixed-angle voxel view: inside the 午门 — the walled courts behind the 铁门, red walls
-## under gold coping, the giant paving with dry grass in its joints, the 金水河 under its five bridges and
-## the bronze lions, the 太和门 with its guards; the 太和殿 square — the vats, the sundial, the tortoise;
-## the 太和殿 — the dragon pillars, the dais, the dark 金砖; and 相国府 in 京师, plain and swept, its
+## under gold coping, the 御道 through them, the 金水河 under its five marble bridges and the bronze
+## lions, the 太和门 on its terrace with its guards; the 太和殿 square — the 御道, the rows of bronze
+## vats, the sundial, the tortoise, the hall on its three marble tiers beyond the north wall; the
+## 太和殿 — the files of dragon pillars, the seven-step dais; and 相国府 in 京师, plain and swept, its
 ## cabbages and its hen. Red, gold and white for the 皇城, set against the city's grey. The 2D maps decide
 ## every way through.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
@@ -51,15 +52,17 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var kinds: Array[String] = _kinds(_view_of(map))
 		match map_id:
 			&"imperial.meridian":
-				_check(kinds.count("stone_lion") == 2 and kinds.count("water_vat") == 2 and kinds.count("pool") == 6 and kinds.count("stone_bridge") == 5, "inside the 午门: the bronze lions, the vats, the 金水河 in six stretches, five marble bridges: %s" % [kinds])
+				_check(kinds.count("stone_lion") == 2 and kinds.count("bronze_vat") == 4 and kinds.count("canal") == 6 and kinds.count("marble_bridge") == 5 and kinds.count("lantern_post") == 4, "inside the 午门: the bronze lions, the vats, the 金水河 in six stretches, five marble bridges, four palace lanterns: %s" % [kinds])
+				_check(_terrace_tiers(_view_of(map)) == [1], "the 太和门 stands on its terrace beyond the court's north wall")
 			&"imperial.court_square":
-				_check(kinds.count("water_vat") == 4 and "stele" in kinds and "censer" in kinds, "the square: four vats, the sundial, the tortoise")
+				_check(kinds.count("bronze_vat") == 20 and "sundial" in kinds and "bronze_tortoise" in kinds, "the square: the rows of bronze vats, the sundial, the tortoise: %s" % [kinds])
+				_check(_terrace_tiers(_view_of(map)) == [3], "the 太和殿 stands on three marble tiers beyond the square's north wall")
 			&"imperial.taihe_hall":
-				_check(kinds.count("dragon_pillar") == 4 and "jade_dais" in kinds, "the 太和殿: four dragon pillars and the dais")
+				_check(kinds.count("dragon_pillar") == 12 and "throne_dais" in kinds, "the 太和殿: 十几根金漆的柱子 and the seven-step dais")
 			&"city.xiangguo":
 				_check("herb_bed" in kinds and "writing_desk" in kinds and "bedding" in kinds, "相国府: cabbages, the desk, the couch")
 			&"imperial.lanes":
-				_check(kinds.count("lantern_post") == 4 and kinds.count("water_vat") == 4, "the 西长街: four lantern posts, the vats")
+				_check(kinds.count("lantern_post") == 4 and kinds.count("bronze_vat") == 4, "the 西长街: four lantern posts, the vats")
 			&"imperial.yuhua_garden":
 				_check(kinds.count("rockery") == 3 and kinds.count("tree") >= 2 and kinds.count("lantern_post") == 2, "the 御花园: three rockeries, cypresses, two lanterns")
 			&"imperial.yangxin_hall":
@@ -154,6 +157,15 @@ func _walkable_to(map: WorldMapController, starts: Array[Vector2], to: Vector2) 
 		if not MapRoute.path(map, start, to).is_empty():
 			return true
 	return false
+
+
+## The tiers of each terrace a map's buildings stand on (a building's `platform`).
+func _terrace_tiers(view: WorldVoxelView) -> Array[int]:
+	var tiers: Array[int] = []
+	for building: Dictionary in view.layout.get("buildings", []):
+		if building.has("platform"):
+			tiers.append(int(building["platform"]["tiers"]))
+	return tiers
 
 
 func _view_of(map: WorldMapController) -> WorldVoxelView:

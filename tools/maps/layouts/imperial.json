@@ -1,7 +1,7 @@
 {
   "maps": {
     "meridian": {
-      "note": "第九章 A: inside the 午门 — the walled court behind the iron gate (red walls, glazed coping, giant paving, dry grass in the joints); the 金水河 with its five marble bridges and the bronze lions; the 太和门 with its two files of guards.",
+      "note": "第九章 A: inside the 午门 — the walled court behind the iron gate (red walls, glazed coping, giant paving, dry grass in the joints); the 金水河 bowed across the next court under its five marble bridges, the middle one widest, the bronze lions north of it; the 太和门 on its terrace beyond the third court's north wall line, two files of guards before it. The 御道 runs through all three.",
       "file": "imperial_meridian.tscn",
       "draw": {
         "technique": "interior",
@@ -25,22 +25,57 @@
         },
         "props": [
           [
+            "street",
+            "imperial.gate_court",
+            [
+              "rel",
+              0.50223,
+              0.50321
+            ],
+            5.6176,
+            18.3235,
+            "the 御道 from the 午门 over the middle bridge to the 太和门"
+          ],
+          [
+            "street",
+            "imperial.bridges",
+            [
+              "rel",
+              0.50223,
+              0.50321
+            ],
+            5.6176,
+            18.3235
+          ],
+          [
+            "street",
+            "imperial.taihe_gate",
+            [
+              "rel",
+              0.5133,
+              0.50368
+            ],
+            5.6176,
+            15.9706
+          ],
+          [
             "blocked",
             "imperial.bridges",
             [
               "rel",
-              0.0451,
-              0.5
+              0.02902,
+              0.40064
             ],
-            2.55,
-            1.4,
-            "the 金水河 crossing the court; the five marble bridges are the gaps between its six stretches",
+            1.3824,
+            2.3235,
+            "the 金水河 in six stretches, bowed south in the middle; the five marble bridges are the gaps between them, the middle one widest (its rails carved with dragons)",
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "east"
+                ]
               }
             }
           ],
@@ -49,17 +84,19 @@
             "imperial.bridges",
             [
               "rel",
-              0.2271,
-              0.5
+              0.1808,
+              0.45192
             ],
-            2.55,
-            1.4,
+            2.7941,
+            2.3235,
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "west",
+                  "east"
+                ]
               }
             }
           ],
@@ -68,17 +105,20 @@
             "imperial.bridges",
             [
               "rel",
-              0.409,
-              0.5
+              0.35045,
+              0.50321
             ],
-            2.55,
-            1.4,
+            2.3235,
+            2.3235,
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "west",
+                  "east"
+                ],
+                "dragons": true
               }
             }
           ],
@@ -87,17 +127,20 @@
             "imperial.bridges",
             [
               "rel",
-              0.591,
-              0.5
+              0.65402,
+              0.50321
             ],
-            2.55,
-            1.4,
+            2.3235,
+            2.3235,
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "west",
+                  "east"
+                ],
+                "dragons": true
               }
             }
           ],
@@ -106,17 +149,19 @@
             "imperial.bridges",
             [
               "rel",
-              0.7729,
-              0.5
+              0.82366,
+              0.45192
             ],
-            2.55,
-            1.4,
+            2.7941,
+            2.3235,
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "west",
+                  "east"
+                ]
               }
             }
           ],
@@ -125,17 +170,18 @@
             "imperial.bridges",
             [
               "rel",
-              0.9549,
-              0.5
+              0.97545,
+              0.40064
             ],
-            2.55,
-            1.4,
+            1.3824,
+            2.3235,
             {
               "look": {
-                "kind": "pool",
-                "color": "3a5a4a",
-                "rim": "c8c4b8",
-                "drip": false
+                "kind": "canal",
+                "color": "4f7a5a",
+                "ends": [
+                  "west"
+                ]
               }
             }
           ],
@@ -143,16 +189,22 @@
             "blocked",
             "imperial.bridges",
             [
-              "rel",
-              0.35,
-              0.18
+              "n",
+              -4.0,
+              1.6
             ],
-            1.2,
-            1.2,
-            "the bronze lions before the 太和门",
+            1.3,
+            1.3,
+            "the bronze lions before the 太和门, their heads rubbed yellow-bright",
             {
               "look": {
-                "kind": "stone_lion"
+                "kind": "stone_lion",
+                "colors": [
+                  "c6c2b6",
+                  "7a6840",
+                  "b89a50",
+                  "5a4c30"
+                ]
               }
             }
           ],
@@ -160,15 +212,22 @@
             "blocked",
             "imperial.bridges",
             [
-              "rel",
-              0.65,
-              0.18
+              "n",
+              4.0,
+              1.6
             ],
-            1.2,
-            1.2,
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "stone_lion"
+                "kind": "stone_lion",
+                "colors": [
+                  "c6c2b6",
+                  "7a6840",
+                  "b89a50",
+                  "5a4c30"
+                ],
+                "mirror": true
               }
             }
           ],
@@ -180,12 +239,12 @@
               0.15,
               0.3
             ],
-            1.2,
-            1.2,
-            "a bronze vat, its rim worn bright",
+            1.3,
+            1.3,
+            "the bronze vats, their rims worn bright",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -197,11 +256,108 @@
               0.85,
               0.3
             ],
-            1.2,
-            1.2,
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "rel",
+              0.15,
+              0.72
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "rel",
+              0.85,
+              0.72
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "c",
+              -4.6,
+              0
+            ],
+            0.6,
+            0.6,
+            "palace lanterns either side of the 御道: the courts' light at night",
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "c",
+              4.6,
+              0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.bridges",
+            [
+              "c",
+              -4.6,
+              5.0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.bridges",
+            [
+              "c",
+              4.6,
+              5.0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
               }
             }
           ]
@@ -247,14 +403,29 @@
           },
           "imperial.taihe_gate.north": {
             "side": "north",
-            "width": 192
+            "width": 192,
+            "along": 0.5
           },
           "imperial.gate_court.east": {
             "side": "east",
             "width": 128
           }
         },
-        "reach_from": "GateCourtWumenArrival"
+        "reach_from": "GateCourtWumenArrival",
+        "gap_at": [
+          [
+            "imperial.gate_court",
+            "imperial.bridges",
+            0,
+            320
+          ],
+          [
+            "imperial.bridges",
+            "imperial.taihe_gate",
+            0,
+            320
+          ]
+        ]
       },
       "scene": {
         "style": "map",
@@ -306,7 +477,7 @@
       }
     },
     "square": {
-      "note": "第九章 A: the 太和殿 square — an endless paving, the worn stone 御道 down its middle, rows of bronze vats green with age, the three-tiered marble terrace on the north with the sundial and the bronze tortoise.",
+      "note": "第九章 A: the 太和殿 square — an endless paving, the worn stone 御道 down its middle from the 太和门 to the hall's steps, rows of bronze vats green with age either side of it and along the walls, the three-tiered marble terrace on the north (beyond the wall line: the way in is the foot of its steps) with the sundial and the bronze tortoise before it; the small door to the 西长街 in the north-west corner.",
       "file": "imperial_square.tscn",
       "draw": {
         "technique": "interior",
@@ -315,24 +486,36 @@
           "imperial.square": {
             "floor": "floor_yard",
             "wall": "wall",
-            "size": "grand"
+            "size": "plaza"
           }
         },
         "props": [
           [
+            "street",
+            "imperial.square",
+            [
+              "c",
+              0,
+              0
+            ],
+            5.6,
+            26,
+            "the 御道: whole slabs from the 太和门 to the hall's steps, worn to a shine"
+          ],
+          [
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.12,
-              0.3
+              "c",
+              -5.5,
+              -9.5
             ],
-            1.2,
-            1.2,
-            "the bronze vats along the square",
+            1.3,
+            1.3,
+            "the bronze vats in rows either side of the 御道 (缸身生了绿锈，缸沿有一圈被手摸亮的铜色)",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -340,15 +523,15 @@
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.12,
-              0.6
+              "c",
+              -5.5,
+              -5.7
             ],
-            1.2,
-            1.2,
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -356,15 +539,15 @@
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.88,
-              0.3
+              "c",
+              -5.5,
+              -1.9
             ],
-            1.2,
-            1.2,
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -372,15 +555,15 @@
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.88,
-              0.6
+              "c",
+              -5.5,
+              1.9
             ],
-            1.2,
-            1.2,
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -388,16 +571,15 @@
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.3,
-              0.12
+              "c",
+              -5.5,
+              5.7
             ],
-            1.0,
-            1.0,
-            "the sundial on the terrace",
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "stele"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -405,16 +587,274 @@
             "blocked",
             "imperial.square",
             [
-              "rel",
-              0.7,
-              0.12
+              "c",
+              -5.5,
+              9.5
             ],
-            1.0,
-            1.0,
-            "the bronze tortoise",
+            1.3,
+            1.3,
             {
               "look": {
-                "kind": "censer"
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              -9.5
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              -5.7
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              -1.9
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              1.9
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              5.7
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              5.5,
+              9.5
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              -15.0,
+              -3.8
+            ],
+            1.3,
+            1.3,
+            "the rows along the east and west walls",
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              -15.0,
+              0.0
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              -15.0,
+              3.8
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              -15.0,
+              7.6
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              15.0,
+              -3.8
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              15.0,
+              0.0
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              15.0,
+              3.8
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "c",
+              15.0,
+              7.6
+            ],
+            1.3,
+            1.3,
+            {
+              "look": {
+                "kind": "bronze_vat"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "n",
+              -5.4,
+              0
+            ],
+            1.3,
+            1.3,
+            "the sundial before the terrace, west of the steps",
+            {
+              "look": {
+                "kind": "sundial"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.square",
+            [
+              "n",
+              5.4,
+              0
+            ],
+            1.3,
+            1.6,
+            "the bronze tortoise before the terrace, east of the steps",
+            {
+              "look": {
+                "kind": "bronze_tortoise"
               }
             }
           ]
@@ -427,11 +867,12 @@
           },
           "imperial.square.north": {
             "side": "north",
-            "width": 160
+            "width": 192
           },
           "imperial.square.west": {
             "side": "west",
-            "width": 128
+            "width": 128,
+            "along": -10.5
           }
         },
         "reach_from": "SquareGateArrival"
@@ -477,8 +918,8 @@
             "room": "imperial.square",
             "anchor": [
               "n",
-              -4,
-              2.4
+              -5.4,
+              1.6
             ],
             "shape": "Rect_64_32"
           }
@@ -513,12 +954,12 @@
               0.5,
               0.1
             ],
-            4.0,
-            2.4,
-            "the seven-step dais with the dragon throne",
+            5.0,
+            3.0,
+            "the seven-step dais with the dragon throne and the screen behind it",
             {
               "look": {
-                "kind": "jade_dais"
+                "kind": "throne_dais"
               }
             }
           ],
@@ -527,15 +968,19 @@
             "imperial.throne_hall",
             [
               "rel",
-              0.2,
-              0.35
+              0.12,
+              0.18
             ],
             0.8,
             0.8,
-            "the dragon pillars",
+            "十几根金漆的柱子，柱上盘着龙，漆掉了的地方露出底下的红: two files down the hall, two more by the dais",
             {
               "look": {
-                "kind": "dragon_pillar"
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
               }
             }
           ],
@@ -544,14 +989,18 @@
             "imperial.throne_hall",
             [
               "rel",
-              0.8,
-              0.35
+              0.12,
+              0.36
             ],
             0.8,
             0.8,
             {
               "look": {
-                "kind": "dragon_pillar"
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
               }
             }
           ],
@@ -560,14 +1009,18 @@
             "imperial.throne_hall",
             [
               "rel",
-              0.2,
-              0.7
+              0.12,
+              0.54
             ],
             0.8,
             0.8,
             {
               "look": {
-                "kind": "dragon_pillar"
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
               }
             }
           ],
@@ -576,14 +1029,178 @@
             "imperial.throne_hall",
             [
               "rel",
-              0.8,
-              0.7
+              0.12,
+              0.72
             ],
             0.8,
             0.8,
             {
               "look": {
-                "kind": "dragon_pillar"
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.12,
+              0.9
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.88,
+              0.18
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.88,
+              0.36
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.88,
+              0.54
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.88,
+              0.72
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.88,
+              0.9
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.27,
+              0.12
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.throne_hall",
+            [
+              "rel",
+              0.73,
+              0.12
+            ],
+            0.8,
+            0.8,
+            {
+              "look": {
+                "kind": "dragon_pillar",
+                "height": 5.0,
+                "column": "a8842c",
+                "gilt": "e0c060",
+                "peeled": "8a2a24"
               }
             }
           ]
@@ -791,8 +1408,8 @@
             "room": "imperial.throne_hall",
             "anchor": [
               "n",
-              3,
-              3.0
+              3.6,
+              3.2
             ],
             "shape": "Rect_64_32"
           }
@@ -1097,7 +1714,9 @@
             "cracked vats full of rain by the west wall (something to crouch behind)",
             {
               "look": {
-                "kind": "water_vat",
+                "kind": "bronze_vat",
+                "cracked": true,
+                "water": "2a3a34",
                 "cover": true
               }
             }
@@ -1114,7 +1733,9 @@
             1.2,
             {
               "look": {
-                "kind": "water_vat",
+                "kind": "bronze_vat",
+                "cracked": true,
+                "water": "2a3a34",
                 "cover": true
               }
             }
@@ -1132,7 +1753,8 @@
             "the two bronze vats before the 养心门",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat",
+                "scum": "6a8a52"
               }
             }
           ],
@@ -1148,7 +1770,8 @@
             1.2,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat",
+                "scum": "6a8a52"
               }
             }
           ]
@@ -1590,7 +2213,9 @@
             "a broken vat",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat",
+                "cracked": true,
+                "water": ""
               }
             }
           ],
@@ -1960,7 +2585,7 @@
             "the two bronze vats",
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
@@ -1976,7 +2601,7 @@
             1.2,
             {
               "look": {
-                "kind": "water_vat"
+                "kind": "bronze_vat"
               }
             }
           ],
