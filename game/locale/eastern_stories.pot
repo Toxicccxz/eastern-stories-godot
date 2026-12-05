@@ -11438,6 +11438,7 @@ msgstr ""
 msgid "无法计算"
 msgstr ""
 
+#. (context "bag", fourteen entries) the mark in an empty place on the body
 #: ui/world/bag_figure.gd
 msgctxt "bag"
 msgid "头"
