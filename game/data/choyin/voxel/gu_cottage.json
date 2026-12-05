@@ -32,9 +32,6 @@
     "choyin.cottage_room": {"walls": "plaster"}
   },
   "props": [
-    {"kind": "tree", "at": [-200, 440], "size": [24, 24], "species": "peach", "scale": 1.1, "variant": 0, "note": "taolin.c's 桃林 runs on round the clearing"},
-    {"kind": "tree", "at": [300, 30], "size": [24, 24], "species": "peach", "scale": 0.9, "variant": 5},
-    {"kind": "tree", "at": [-360, 100], "size": [24, 24], "species": "peach", "scale": 0.85, "variant": 3},
     {"kind": "wall_scroll", "at": [-150, -494], "size": [48, 8], "calligraphy": true, "wall_mounted": true, "note": "楷书 on every wall, one stroke after another, each one held"},
     {"kind": "wall_scroll", "at": [-40, -494], "size": [48, 8], "calligraphy": true, "wall_mounted": true},
     {"kind": "wall_scroll", "at": [238, -260], "size": [48, 8], "rotation": 90, "calligraphy": true, "wall_mounted": true},
