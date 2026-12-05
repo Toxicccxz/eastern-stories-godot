@@ -229,10 +229,10 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	_check(menu.tab_buttons.all(func(button: Button) -> bool: return button.theme_type_variation == &"TabButton"), "its tabs are tab buttons")
 	_check(is_zero_approx(layout.bar.modulate.a) and is_zero_approx(layout.toasts.modulate.a), "the status card and the toasts step back")
 	var sheet: CharacterSheet = ui.character_sheet
-	var who := sheet.find_child("Who", true, false) as PanelContainer
+	var gifts := sheet.find_child("Nature", true, false) as PanelContainer
 	var deeds := sheet.find_child("Milestones", true, false) as PanelContainer
-	_check(who.theme_type_variation == &"WellPanel" and deeds.theme_type_variation == &"WellPanel", "角色's blocks are recesses")
-	_check(is_equal_approx(deeds.global_position.x, who.global_position.x) and deeds.global_position.y > who.global_position.y, "历练 stands under 身份")
+	_check(gifts.theme_type_variation == &"WellPanel" and deeds.theme_type_variation == &"WellPanel", "角色's blocks are recesses")
+	_check(is_equal_approx(deeds.global_position.x, gifts.global_position.x) and deeds.global_position.y > gifts.global_position.y, "历练 stands under 天赋")
 	menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
 	await _frames(tree, 4)
 	var arts: MartialArtsPage = ui.martial_arts_page()

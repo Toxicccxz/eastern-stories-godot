@@ -19552,8 +19552,8 @@ msgstr "修為"
 msgid "天赋"
 msgstr "天賦"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age}歳"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age}歳"
 
 msgid "(鬼气) "
 msgstr "（鬼気）"
@@ -42821,6 +42821,15 @@ msgstr "帳場は広くない。細長い帳机が部屋の半分を占め、机
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "脇部屋はきれいに片づいている。寝台がひとつ、衣装箱がひとつ、窓の下に化粧台。台の上に白粉はなく、銅鏡がひとつと木の櫛が一本あるだけだ。枕もとの壁には黄ばんだ葦の絵が貼ってある。描かれているのは川原で、葦の穂が雪のように白い。\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age}歳"
+
+msgid "无恙"
+msgstr "異常なし"
+
+msgid "落后补偿 +{percent}%"
+msgstr "遅れの補正 +{percent}%"
 
 msgid "草堂前"
 msgstr "草堂の前"

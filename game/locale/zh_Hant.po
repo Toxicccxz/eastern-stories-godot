@@ -6787,8 +6787,8 @@ msgstr "修為"
 msgid "天赋"
 msgstr "天賦"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age}歲"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age}歲"
 
 msgid "(鬼气) "
 msgstr "(鬼氣) "
@@ -42818,6 +42818,15 @@ msgstr "賬房不大，一張長條賬桌佔了半間屋子，桌上的賬本碼
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "廂房裡收拾得乾乾淨淨。一張床，一隻衣箱，窗下一張妝臺，臺上沒有脂粉，只有一面銅鏡和一把木梳。床頭的牆上貼著一張發黃的蘆葦畫，畫的是一片河灘，蘆花白得像雪。\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age}歲"
+
+msgid "无恙"
+msgstr "無恙"
+
+msgid "落后补偿 +{percent}%"
+msgstr "落後補償 +{percent}%"
 
 msgid "草堂前"
 msgstr "草堂前"

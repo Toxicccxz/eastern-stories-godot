@@ -3148,8 +3148,8 @@ msgstr "Cultivation"
 msgid "天赋"
 msgstr "Gifts"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · age {age}"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · age {age}"
 
 msgid "(鬼气) "
 msgstr "(ghostly)"
@@ -42910,6 +42910,15 @@ msgstr "The counting room is small; a long ledger table fills half of it, the ac
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "The wing room is kept spotless. A bed, a clothes chest, and under the window a dressing table with no powder on it—only a bronze mirror and a wooden comb. Pinned to the wall by the bed is a yellowed painting of reeds: a riverbank, the reed flowers white as snow.\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · age {age}"
+
+msgid "无恙"
+msgstr "No ailments"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Catch-up bonus +{percent}%"
 
 msgid "草堂前"
 msgstr "Before the Thatched Hall"

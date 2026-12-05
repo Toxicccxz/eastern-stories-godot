@@ -9,6 +9,11 @@ uniform bool vertex_tint = false;
 uniform vec4 emission_tint : source_color = vec4(0.0);
 uniform bool night_only = false;
 uniform float night_amount = 0.0;
+#include "crown_sway.gdshaderinc"
+
+void vertex() {
+	VERTEX = crown_sway(MODEL_MATRIX, VERTEX);
+}
 
 void fragment() {
 	ALBEDO = tint.rgb * (vertex_tint ? COLOR.rgb : vec3(1.0));

@@ -10749,8 +10749,8 @@ msgstr "Cultivo"
 msgid "天赋"
 msgstr "Dons"
 
-msgid "{name} · {gender} · {age}岁"
-msgstr "{name} · {gender} · {age} anos"
+#~ msgid "{name} · {gender} · {age}岁"
+#~ msgstr "{name} · {gender} · {age} anos"
 
 msgid "(鬼气) "
 msgstr "(espectral)"
@@ -42837,6 +42837,15 @@ msgstr "A contadoria é pequena: uma mesa comprida de contas ocupa metade do cô
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "O quarto lateral está impecável. Uma cama, um baú de roupas e, sob a janela, uma penteadeira sem pó de arroz: só um espelho de bronze e um pente de madeira. Na parede, junto à cabeceira, há um desenho amarelado de juncos: uma margem de rio com as flores de junco brancas como a neve.\n"
+
+msgid "{gender} · {age}岁"
+msgstr "{gender} · {age} anos"
+
+msgid "无恙"
+msgstr "Sem males"
+
+msgid "落后补偿 +{percent}%"
+msgstr "Bônus de recuperação +{percent}%"
 
 msgid "草堂前"
 msgstr "Diante do salão de palha"
