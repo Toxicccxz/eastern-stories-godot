@@ -52,7 +52,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var kinds: Array[String] = _kinds(_view_of(map))
 		match map_id:
 			&"imperial.meridian":
-				_check(kinds.count("stone_lion") == 2 and kinds.count("bronze_vat") == 4 and kinds.count("canal") == 6 and kinds.count("marble_bridge") == 5, "inside the 午门: the bronze lions, the vats, the 金水河 in six stretches, five marble bridges: %s" % [kinds])
+				_check(kinds.count("stone_lion") == 2 and kinds.count("bronze_vat") == 4 and kinds.count("canal") == 6 and kinds.count("marble_bridge") == 5 and kinds.count("lantern_post") == 4, "inside the 午门: the bronze lions, the vats, the 金水河 in six stretches, five marble bridges, four palace lanterns: %s" % [kinds])
 				_check(_terrace_tiers(_view_of(map)) == [1], "the 太和门 stands on its terrace beyond the court's north wall")
 			&"imperial.court_square":
 				_check(kinds.count("bronze_vat") == 20 and "sundial" in kinds and "bronze_tortoise" in kinds, "the square: the rows of bronze vats, the sundial, the tortoise: %s" % [kinds])

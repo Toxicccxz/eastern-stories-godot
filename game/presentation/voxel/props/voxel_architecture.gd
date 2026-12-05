@@ -47,7 +47,7 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		var base: Dictionary = data["platform"]
 		var inset: float = _platform(body,w,d,base,entrances)
 		var raised: Array[Vector3] = []
-		var hall: Node3D = _node(Vector3(0,int(base.get("tiers",3))*float(base.get("tier",0.5)),0),body)
+		var hall: Node3D = _node(Vector3(0,maxi(1,int(base.get("tiers",3)))*float(base.get("tier",0.5)),0),body)
 		w -= inset*2.0
 		d -= inset*2.0
 		for door: Vector3 in entrances:
@@ -129,10 +129,12 @@ func _x_face(door: Vector3, w: float, d: float) -> bool:
 ## terrace stands one setback in from the rect's edge so the flight starts on that edge. `stone`:
 ## [waist, lip, shade], `rail`: [post, rail], `moss`: what grows in the joints. Returns how far in
 ## from the rect's edge the hall's walls stand (`apron`: the top terrace's width round them).
+## For a plain hall: one mass, doors in the middle of a face (no `masses`, `arches` or `chimney`,
+## which are drawn for a house on the ground).
 func _platform(body: Node3D, w: float, d: float, spec: Dictionary, entrances: Array[Vector3]) -> float:
-	var tiers: int = int(spec.get("tiers",3))
+	var tiers: int = maxi(1,int(spec.get("tiers",3)))
 	var tall: float = float(spec.get("tier",0.5))
-	var back: float = float(spec.get("setback",1.0))
+	var back: float = maxf(0.3,float(spec.get("setback",1.0)))
 	var stone: Array = spec.get("stone",["d6d2c6","e4e0d4","bcb8aa"])
 	var rail: Array = spec.get("rail",["dedace","ebe7db"])
 	var stairs: float = float(spec.get("stairs",4.0))
@@ -199,7 +201,7 @@ func _platform(body: Node3D, w: float, d: float, spec: Dictionary, entrances: Ar
 		for step: int in steps:
 			var top: float = (step+1)*rise/steps
 			var z: float = -(step+0.5)*run/steps
-			# A landing where each terrace is reached, as deep as a step.
+			# One even flight from the ground to the top terrace, its treads edged a shade darker.
 			shapes.box(foot,Vector3(0,top/2,z),Vector3(stairs,top,run/steps+0.01),String(stone[step%2]))
 			shapes.box(foot,Vector3(0,top+0.004,z+run/steps*0.4),Vector3(stairs-0.1,0.008,0.03),String(stone[2]))
 		# 御路: the carved slab laid down the middle of the flight, never stepped on.

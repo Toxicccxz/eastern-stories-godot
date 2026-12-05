@@ -1059,7 +1059,10 @@ func _bronze_vat(w: float) -> void:
 			s.box(root,out*w*0.55+Vector3(0,0.24+h*0.38,0),Vector3(0.04,0.16,0.16),String(bronze[1]))
 	var water: String = String(data.get("water","2e4a44:gloss"))
 	# Inside the lip, dark: a cracked vat's stands low, down in its shadow; an empty one is all shadow.
-	_round(Vector3(0,top+0.07,0),w*0.74,0.03,"1c1a16" if cracked or water.is_empty() else water)
+	var surface: String = "1c1a16"
+	if not water.is_empty():
+		surface = Color(water.get_slice(":",0)).darkened(0.45).to_html(false) if cracked else water
+	_round(Vector3(0,top+0.07,0),w*0.74,0.03,surface)
 	if data.has("scum") and not water.is_empty():
 		for film: int in 5:
 			s.box(root,Vector3(vary.randf_range(-0.2,0.2)*w,top+0.09,vary.randf_range(-0.2,0.2)*w),Vector3(vary.randf_range(0.12,0.3),0.006,vary.randf_range(0.1,0.26)),String(data["scum"]))

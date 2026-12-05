@@ -346,7 +346,7 @@ def prepare_interior(region, entry: dict) -> dict:
             at = (zy0 + zy1) // 2 // T * T if side in ('east', 'west') else (zx0 + zx1) // 2 // T * T
             k = on_side[side] = on_side.get(side, -1) + 1
             at += (k + 1) // 2 * (opening + 2 * T) * (1 if k % 2 else -1)
-            at += int(along * STANDARD['body']) // T * T
+            at += int(along * STANDARD['body'] / T) * T
             lo, hi = (zy0, zy1) if side in ('east', 'west') else (zx0, zx1)
             assert lo + wall <= at - opening // 2 and at + opening // 2 <= hi - wall, ('no room on the wall for the door', p['id'])
             edge = _door(region, scene, shapes, p, portals, zones[z], side, at, f'{_node(z.split(".")[-1])}Door{i}', width)

@@ -205,39 +205,14 @@
       "kind": "glow",
       "at": [
         0,
-        -40
-      ],
-      "color": "ffc078",
-      "day": 0.0,
-      "night": 0.5,
-      "range": 9.0,
-      "height": 2.4,
-      "note": "what light the night leaves on the bridges"
-    },
-    {
-      "kind": "glow",
-      "at": [
-        0,
-        640
-      ],
-      "color": "ffc078",
-      "day": 0.0,
-      "night": 0.5,
-      "range": 9.0,
-      "height": 2.4
-    },
-    {
-      "kind": "glow",
-      "at": [
-        0,
-        -880
+        -900
       ],
       "color": "ffc078",
       "day": 0.0,
       "night": 0.8,
       "range": 9.0,
       "height": 2.6,
-      "note": "the lanterns under the 太和门's eaves"
+      "note": "the light that spills down the steps from the 太和门's doorway and the lanterns under its eaves"
     }
   ],
   "actors": {

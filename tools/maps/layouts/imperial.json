@@ -295,6 +295,71 @@
                 "kind": "bronze_vat"
               }
             }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "c",
+              -4.6,
+              0
+            ],
+            0.6,
+            0.6,
+            "palace lanterns either side of the 御道: the courts' light at night",
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.gate_court",
+            [
+              "c",
+              4.6,
+              0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.bridges",
+            [
+              "c",
+              -4.6,
+              5.0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
+          ],
+          [
+            "blocked",
+            "imperial.bridges",
+            [
+              "c",
+              4.6,
+              5.0
+            ],
+            0.6,
+            0.6,
+            {
+              "look": {
+                "kind": "lantern_post"
+              }
+            }
           ]
         ],
         "placed": {
