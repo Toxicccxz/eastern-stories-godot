@@ -210,7 +210,19 @@ func configure_lesson(guide_id: StringName, lines_for_round: Callable) -> bool:
 		return false
 	_lesson_guide_id = guide_id
 	_lesson_lines = lines_for_round
+	# 师娘彩蛋第二批 Z1: the guide's plan drawn as the fight opened carries out every beat.
+	var plan: CombatNpcBeatPlan = _plans.get(guide_id)
+	if plan != null:
+		for index: int in plan.size():
+			plan.entry(index).courage = null
 	return true
+
+
+## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): a lesson's guide is showing its school, so
+## each of its beats is carried out as the player's order is — no fight() courage draw, no
+## 守势 — or a school that needs two blows in a round (连) would hardly ever show it.
+func _demonstrates(actor: CombatSliceCharacterBinding) -> bool:
+	return actor != null and not _lesson_guide_id.is_empty() and actor.character_id == _lesson_guide_id
 
 
 ## 战斗拍数 D: what the player learns watching — `habit.call(npc_id, beat_number, tag)` for each
@@ -394,8 +406,9 @@ func beats_now(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding
 	if actor_id == _player_id:
 		for cost: Array in _pending_costs:
 			preview.spend(cost[0], cost[1])
+		var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, actor_id))
 		for _won: int in _pending_earns:
-			preview.earn(CombatSchoolSkeleton.EARN_OPPONENT_MISSED, _beat_rules.earned_beat_cap)
+			preview.earn(CombatSchoolSkeleton.EARN_OPPONENT_MISSED if own == null or own.earn.is_empty() else own.earn, _beat_rules.earned_beat_cap)
 		if _yield_pending:
 			preview.yield_rest()
 	return preview
@@ -525,6 +538,13 @@ static func npc_special_key(action: NpcSpecialAction) -> StringName:
 func skeleton_close(actor_id: StringName) -> bool:
 	var state: CombatSkeletonState = _skeleton_states.get(actor_id)
 	return state != null and state.close
+
+
+## 师娘彩蛋第二批 Z1: the move of `actor_id`'s last beat this round (what a move must differ
+## from to win 连), &"" before its first beat or between rounds.
+func chain_last_move(actor_id: StringName) -> StringName:
+	var state: CombatSkeletonState = _skeleton_states.get(actor_id)
+	return &"" if state == null or not _round_running else state.last_round_move()
 
 
 ## The key an order of `category` (CombatTacticalRequest.Category) with `action_id` is
@@ -787,11 +807,13 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 	var plan := CombatNpcBeatPlan.new(actor.character_id)
 	var budget: int = _base_beats(actor)
 	var first: bool = true
+	var previous: StringName = &""
 	while budget > 0:
-		var entry: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, budget, first)
+		var entry: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, budget, first, previous)
 		if entry == null:
 			break
 		plan.append(entry)
+		previous = entry.action
 		budget -= maxi(1, entry.cost)
 		first = false
 	if not plan.is_empty():
@@ -800,8 +822,10 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 
 ## One beat of an NPC's plan: its school's line when it fires (a perform resting goes to its
 ## else_cooldown move), else a weighted draw over the moves it can afford and is not locked
-## out of (its line's else_pool when it has one and did not fire); then the courage draw.
-func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandomSource, bindings: Array[CombatSliceCharacterBinding], budget: int, confirmed: bool) -> CombatNpcBeatPlan.Entry:
+## out of (its line's else_pool when it has one and did not fire; a 连 school leaves out
+## `after`, the move of its beat before, while another is left); then the courage draw (none
+## for a lesson's guide, _demonstrates()).
+func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandomSource, bindings: Array[CombatSliceCharacterBinding], budget: int, confirmed: bool, after: StringName = &"") -> CombatNpcBeatPlan.Entry:
 	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
 	var set: CombatActionSet = null if input == null else input.current_action_set()
 	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
@@ -833,12 +857,18 @@ func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandom
 			var pool: Array[StringName] = []
 			if skeleton != null and not fired:
 				pool = skeleton.npc_else_pool
+			var open: int = 0
 			for move: CombatActionDefinition in set.actions():
 				var out: bool = _beat_rules.cost_of_tag(move.tag) > budget
 				out = out or (skeleton != null and skeleton.is_locked(move.action_id, me))
 				out = out or (not pool.is_empty() and not pool.has(move.action_id))
 				if out:
 					excluded.append(move.action_id)
+				elif move.action_id != after:
+					open += 1
+			# 师娘彩蛋第二批 Z1: a 连 school changes its move from the beat before (换刀), while it can.
+			if skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE and not after.is_empty() and open > 0 and not excluded.has(after):
+				excluded.append(after)
 		var selection: CombatActionSelectionResult = CombatActionSelector.select_action(input, random_source, weights, excluded)
 		if not selection.succeeded:
 			return null
@@ -846,7 +876,7 @@ func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandom
 	var perform: bool = not CombatBeatRules.perform_of(action).is_empty()
 	var tag: StringName = &"" if perform else _tag_of(set, action)
 	var cost: int = _beat_rules.cost_of_action(action) if perform else _beat_rules.cost_of_tag(tag)
-	var courage: CombatPredrawnCourage = null if perform else _draw_courage(actor, random_source, bindings)
+	var courage: CombatPredrawnCourage = null if perform or _demonstrates(actor) else _draw_courage(actor, random_source, bindings)
 	return CombatNpcBeatPlan.Entry.new(action, tag, cost, courage, confirmed, from_line)
 
 
@@ -883,7 +913,7 @@ func _revise_entry(actor: CombatSliceCharacterBinding, entry: CombatNpcBeatPlan.
 		changed = true
 	if not changed:
 		return entry
-	var revised: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true)
+	var revised: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, me.last_round_move())
 	if revised == null or revised.action == entry.action:
 		return entry
 	# TRANSLATORS: an NPC's read beat changed on what it saw: $N its name.
@@ -1375,7 +1405,7 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 		if not entry.confirmed and not _one_beat() and not actor.busy.is_busy():
 			entry = _revise_entry(actor, entry, beats, random_source, bindings)
 	elif not _one_beat() and _decisions.npc_telegraph and not actor.busy.is_busy():
-		entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true)
+		entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, _skeleton_state(actor.character_id).last_round_move())
 	if entry == null:
 		return pick
 	# A busy NPC's beat pays its busy whatever it planned (the busy gate, _process_participant):
@@ -1387,6 +1417,7 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 	else:
 		pick.chosen = entry.action
 		pick.courage = entry.courage
+		pick.ordered = _demonstrates(actor)
 	return pick
 
 
@@ -1671,16 +1702,17 @@ func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[Co
 	var reverse: CombatActionSelectionResult = chain.reverse_action_selection_result
 	if reverse == null or reverse.selected_action == null or chain.reverse_ordinary_result == null or not chain.reverse_ordinary_result.has_base_result:
 		return
-	_note_blow(forward.riposte_request.attacker_id, forward.riposte_request.victim_id, reverse.selected_action, chain.reverse_ordinary_result.base_result.outcome == CombatAttackResult.Outcome.HIT, bindings)
+	_note_blow(forward.riposte_request.attacker_id, forward.riposte_request.victim_id, reverse.selected_action, chain.reverse_ordinary_result.base_result.outcome == CombatAttackResult.Outcome.HIT, bindings, false)
 
 
-func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActionDefinition, landed: bool, bindings: Array[CombatSliceCharacterBinding]) -> void:
+## A blow struck (`own_beat` false: a riposte, which is no link of its striker's 换招 chain).
+func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActionDefinition, landed: bool, bindings: Array[CombatSliceCharacterBinding], own_beat: bool = true) -> void:
 	var attacker: CombatSliceCharacterBinding = _find_binding(bindings, attacker_id)
 	var victim: CombatSliceCharacterBinding = _find_binding(bindings, victim_id)
 	var mine: CombatSchoolSkeleton = _skeleton_of(attacker)
 	var state: CombatSkeletonState = _skeleton_state(attacker_id)
 	var was_close: bool = state.close
-	var changed: bool = state.note_attack(move.action_id, move.tag, landed, mine != null and mine.tracks_close)
+	var changed: bool = state.note_attack(move.action_id, move.tag, landed, mine != null and mine.tracks_close, own_beat)
 	_round_tags[attacker_id] = move.tag
 	_round_moves[attacker_id] = move
 	if mine != null:
