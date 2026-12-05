@@ -120,15 +120,21 @@ func _fit() -> void:
 		more.text = ""
 		more.visible = false
 		return
-	for attempt: int in 3:
-		var hidden: int = total - shown
-		# TRANSLATORS: the character sheet's 历练 block: {count} more rewards than the lines shown.
-		more.text = tr("……还有 {count} 项").format({"count": hidden}) if hidden > 0 else ""
-		more.visible = hidden > 0
+	# The count takes room from the marks, and fewer marks make the count longer: until it settles.
+	for attempt: int in 4:
+		_count_rest()
 		var fits: int = clampi(int((size.x - _lead() - PAD * 2.0) / STEP_LEAST), 1, maxi(deeds.size(), 1))
 		if fits >= shown:
 			break
 		shown = fits
+	_count_rest()
+
+
+func _count_rest() -> void:
+	var hidden: int = total - shown
+	# TRANSLATORS: the character sheet's 历练 block: {count} more rewards than the lines shown.
+	more.text = tr("……还有 {count} 项").format({"count": hidden}) if hidden > 0 else ""
+	more.visible = hidden > 0
 
 
 func _place() -> void:

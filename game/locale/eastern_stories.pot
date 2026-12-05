@@ -11431,12 +11431,11 @@ msgstr ""
 
 #. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "可用潜能 {unspent} / {cap}"
+msgid "（已满，先去请教或自学）"
 msgstr ""
 
-#. the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
 #: ui/world/character_sheet.gd
-msgid "（已满，先去请教或自学）"
+msgid "可用潜能 {unspent} / {cap}"
 msgstr ""
 
 #. the character sheet (A2 落后补偿): {region} recommends {recommended} combat experience; below it the player's gains are {percent}% larger.

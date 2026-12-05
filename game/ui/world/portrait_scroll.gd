@@ -42,7 +42,13 @@ var seals: PackedStringArray = []
 var struck: float = 1.0
 
 var _sheet: Control
+## What moves on the paper once it hangs (the petals, the one light): drawn every frame, so the
+## paper under it is drawn once.
+var _live: Control
 var _front: Control
+## What the sheet and the wall behind it were last drawn from.
+var _painted: Array = []
+var _hung: float = -1.0
 var _clock: float = 0.0
 var _landed: float = -10.0
 var _was_down: bool = true
@@ -65,6 +71,11 @@ func _init() -> void:
 	_sheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_sheet.draw.connect(_draw_sheet)
 	add_child(_sheet)
+	_live = Control.new()
+	_live.name = "Live"
+	_live.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_live.draw.connect(_draw_live)
+	_sheet.add_child(_live)
 	_front = Control.new()
 	_front.name = "Front"
 	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -131,10 +142,21 @@ func _process(delta: float) -> void:
 	var silk: Rect2 = _silk()
 	_sheet.position = silk.position
 	_sheet.size = Vector2(silk.size.x, maxf(0.0, _foot() - silk.position.y))
+	_live.position = Vector2.ZERO
+	_live.size = silk.size
 	_front.position = Vector2.ZERO
 	_front.size = size
-	queue_redraw()
-	_sheet.queue_redraw()
+	# The silk and the paper are some thousands of small rects: drawn again only when what they
+	# show changes (the roller coming down only cuts them off).
+	var painted: Array = [silk, _picture_rect(), picture, seals, struck, corner]
+	if painted != _painted:
+		_painted = painted
+		_sheet.queue_redraw()
+	var hung: float = _foot()
+	if not is_equal_approx(hung, _hung):
+		_hung = hung
+		queue_redraw()
+	_live.queue_redraw()
 	_front.queue_redraw()
 
 
@@ -198,6 +220,12 @@ func _draw_sheet() -> void:
 	if picture != null and shown.size.x > 0.0:
 		_sheet.draw_texture_rect(picture, shown, false)
 	_paint_seals(sheet)
+
+
+## Over the paper: the petals and the one light.
+func _draw_live() -> void:
+	var sheet := Rect2(paper().position - _silk().position, paper().size)
+	var unit: float = maxf(1.0, _picture_rect().size.x / float(maxi(1, PersonPortraits.FULL_SIZE.x)))
 	_paint_petals(sheet, unit)
 	_paint_sheen(sheet)
 
@@ -281,8 +309,8 @@ func _paint_petals(sheet: Rect2, unit: float) -> void:
 		var at := Vector2(sheet.position.x + across * (sheet.size.x - unit * 3.0), sheet.position.y + fall * (sheet.size.y - unit * 3.0))
 		var faded: float = clampf(minf(fall, 1.0 - fall) * 8.0, 0.0, 1.0)
 		var turned: bool = sin(_clock * 1.9 + seed * 20.0) > 0.0
-		_sheet.draw_rect(Rect2(at, Vector2(unit * (3.0 if turned else 2.0), unit * (2.0 if turned else 3.0))), Color(PETAL, 0.8 * faded))
-		_sheet.draw_rect(Rect2(at + Vector2(unit, unit), Vector2(unit, unit)), Color(PETAL.darkened(0.25), 0.8 * faded))
+		_live.draw_rect(Rect2(at, Vector2(unit * (3.0 if turned else 2.0), unit * (2.0 if turned else 3.0))), Color(PETAL, 0.8 * faded))
+		_live.draw_rect(Rect2(at + Vector2(unit, unit), Vector2(unit, unit)), Color(PETAL.darkened(0.25), 0.8 * faded))
 
 
 ## Once the scroll hangs a light goes over the paper, as from a door opened somewhere; once.
@@ -296,8 +324,8 @@ func _paint_sheen(sheet: Rect2) -> void:
 	var lean: float = sheet.size.y * 0.35
 	var light := Color(1, 0.97, 0.88, 0.3 * sin(t * PI))
 	var none := Color(1, 0.97, 0.88, 0.0)
-	_sheet.draw_polygon(PackedVector2Array([Vector2(x + lean, sheet.position.y), Vector2(x + lean + band, sheet.position.y), Vector2(x + band, sheet.end.y), Vector2(x, sheet.end.y)]), PackedColorArray([none, light, light, none]))
-	_sheet.draw_polygon(PackedVector2Array([Vector2(x + lean + band, sheet.position.y), Vector2(x + lean + band * 1.5, sheet.position.y), Vector2(x + band * 1.5, sheet.end.y), Vector2(x + band, sheet.end.y)]), PackedColorArray([light, none, none, light]))
+	_live.draw_polygon(PackedVector2Array([Vector2(x + lean, sheet.position.y), Vector2(x + lean + band, sheet.position.y), Vector2(x + band, sheet.end.y), Vector2(x, sheet.end.y)]), PackedColorArray([none, light, light, none]))
+	_live.draw_polygon(PackedVector2Array([Vector2(x + lean + band, sheet.position.y), Vector2(x + lean + band * 1.5, sheet.position.y), Vector2(x + band * 1.5, sheet.end.y), Vector2(x + band, sheet.end.y)]), PackedColorArray([light, none, none, light]))
 
 
 ## Before the scroll: the rod it hangs from with its tassels, the roller at its foot, and the

@@ -34,8 +34,8 @@ func _test_pair_cell() -> void:
 	var cell := PairCell.new("Pair")
 	cell.show_pair("定力", "30", "line")
 	_check(cell.text == "定力 30" and cell.pair_name == "定力" and cell.pair_value == "30" and cell.tooltip_text == "line", "a pair keeps its whole line as its text: " + cell.text)
-	cell.show_line("可用潜能 450 / 450（已满，先去请教或自学）", "line")
-	_check(cell.pair_name == "可用潜能" and cell.pair_value == "450 / 450（已满，先去请教或自学）" and cell.text == "可用潜能 450 / 450（已满，先去请教或自学）", "a whole line parts where its number starts: %s | %s" % [cell.pair_name, cell.pair_value])
+	cell.show_line("可用潜能 450 / 450", "line", "（已满，先去请教或自学）")
+	_check(cell.pair_name == "可用潜能" and cell.pair_value == "450 / 450" and cell.text == "可用潜能 450 / 450（已满，先去请教或自学）", "a whole line parts where its number starts; what comes after is said, not drawn: %s | %s" % [cell.pair_name, cell.pair_value])
 	cell.show_line("没有数字", "")
 	_check(cell.pair_name == "没有数字" and cell.pair_value.is_empty(), "no number: the line is the name")
 	_check(cell.focus_mode == Control.FOCUS_ALL and cell.get_theme_color(&"font_color").a == 0.0, "the keys stop on it; the label's own words are not drawn")
@@ -46,8 +46,12 @@ func _test_bar() -> void:
 	var bar := VitalBar.new("Bar", Color.RED)
 	bar.show_track(72, 112, 160)
 	_check(is_equal_approx(bar.shares().x, 0.45) and is_equal_approx(bar.shares().y, 0.7), "what one has and what rest brings back: %s" % bar.shares())
+	bar.show_track(0, 0, 0)
+	_check(bar.shares() == Vector2(0.0, 1.0), "no maximum yet (内力 0 / 0): an empty groove, nothing held down by a wound: %s" % bar.shares())
 	bar.show_track(5, 0, 0)
-	_check(bar.shares().x <= 1.0 and bar.shares().y >= 0.0, "no maximum: nothing over the bar's length")
+	_check(bar.shares() == Vector2(0.0, 1.0), "no maximum: nothing over the bar's length")
+	bar.show_track(30, 100, 100)
+	_check(is_equal_approx(bar.shares().y, 1.0), "no wound: the whole bar is one's to fill")
 	bar.free()
 
 
@@ -167,6 +171,37 @@ func _test_layout(tree: SceneTree, session: WorldSessionController) -> void:
 	for id: StringName in GiftStar.ORDER:
 		var cell := sheet.star.cells[id] as PairCell
 		_check(cell.size.x + 0.5 >= StatCell.text_width(cell), "%s: its name and number whole" % id)
+	# The name: its size is the page's to set (the menu's layout takes a size override it did not
+	# see at first off again); a long one is written smaller, the title under it; one no size
+	# holds is cut short and whole in its hint.
+	var plate := sheet.identity.get_parent().get_parent() as Control
+	var largest: int = CharacterSheet.NAME_BRUSH_SIZES[0] if GameTheme.brush_hand else CharacterSheet.NAME_PIXEL_SIZES[0]
+	_check(sheet.identity.get_theme_font_size(&"font_size") == largest and not sheet._who.vertical, "a short name at its largest, the title beside it")
+	_check(not sheet.identity.text.is_empty() and sheet.identity.size.x + 0.5 >= StatCell.text_width(sheet.identity) and sheet.rank.position.x >= sheet.identity.size.x, "the name whole, the title after it: %s wide for %s" % [sheet.identity.size.x, StatCell.text_width(sheet.identity)])
+	sheet.identity.remove_theme_font_size_override(&"font_size")
+	sheet.queue_sort()
+	await tree.process_frame
+	await tree.process_frame
+	_check(sheet.identity.get_theme_font_size(&"font_size") == largest, "taken off: put back where the page is laid out")
+	var short: String = sheet.identity.text
+	sheet.identity.text = "慕容复姓的长名字" # TEST-ONLY: eight characters.
+	sheet.queue_sort()
+	await tree.process_frame
+	await tree.process_frame
+	_check(sheet.identity.get_theme_font_size(&"font_size") < largest and sheet.identity.size.x <= plate.size.x + 0.5 and not sheet.identity.clip_text, "a long name: smaller, whole, inside the band: %d px, %s of %s" % [sheet.identity.get_theme_font_size(&"font_size"), sheet.identity.size.x, plate.size.x])
+	_check(sheet._who.vertical and sheet.rank.position.y >= sheet.identity.position.y + sheet.identity.size.y - 0.5, "its title under it")
+	_check(plate.size.x < body.position.x and is_equal_approx(sheet.portrait.position.y, plate.size.y), "the band stays over the scroll, the scroll under it")
+	sheet.identity.text = "Bartholomew Featherstonehaugh III of Snow Pavilion" # TEST-ONLY: longer than a name may be.
+	sheet.queue_sort()
+	await tree.process_frame
+	await tree.process_frame
+	_check(sheet.identity.clip_text and sheet.identity.tooltip_text == sheet.identity.text and sheet.identity.size.x <= plate.size.x + 0.5, "no size holds it: cut short in the band, whole in its hint")
+	sheet.identity.text = short
+	sheet.queue_sort()
+	await tree.process_frame
+	await tree.process_frame
+	_check(sheet.identity.get_theme_font_size(&"font_size") == largest and not sheet._who.vertical and not sheet.identity.clip_text, "the short name again as it was")
+	# The suites run with the menu's fade off: the page is there at once.
 	_check(is_equal_approx(sheet.portrait.unrolled, 1.0) and is_equal_approx(sheet.seal.struck, 1.0) and is_equal_approx(sheet.star.grown, 1.0) and is_equal_approx(sheet.trail.struck, 1.0), "no fade: nothing waits to come in")
 	_check(is_equal_approx(body.modulate.a, 1.0) and is_equal_approx(deeds.modulate.a, 1.0), "the wells are there")
 	sheet.size = NARROW_PAGE

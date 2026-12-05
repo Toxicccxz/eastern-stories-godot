@@ -39,7 +39,8 @@ func show_pair(p_name: String, p_value: String, hint: String) -> void:
 
 
 ## A whole line in the shown language ("可用潜能 70 / 100"), parted where its number starts.
-func show_line(line: String, hint: String) -> void:
+## `after` is said with the line (the cell's text) and drawn elsewhere by the page.
+func show_line(line: String, hint: String, after: String = "") -> void:
 	var at: int = -1
 	for index: int in line.length():
 		if line[index].is_valid_int():
@@ -47,7 +48,7 @@ func show_line(line: String, hint: String) -> void:
 			break
 	pair_name = line if at <= 0 else line.substr(0, at).strip_edges()
 	pair_value = "" if at <= 0 else line.substr(at)
-	show_stat(line, hint)
+	show_stat(line + after, hint)
 	queue_redraw()
 
 

@@ -131,13 +131,16 @@ func _test_sheet(session: WorldSessionController) -> void:
 	state.progression.potential_spent = 30
 	_check(session.handoff_to(&"snow.outdoor", &"snow.square", &"snow.square", &"snow.square.inn_entry").succeeded(), "on the square")
 	sheet.refresh(session.player_runtime(), session)
-	_check(sheet.potential_cap.text == "可用潜能 70 / 100", "the cap at stage 0: " + sheet.potential_cap.text)
+	_check(sheet.potential_cap.text == "可用潜能 70 / 100" and not sheet.potential_full.visible, "the cap at stage 0: " + sheet.potential_cap.text)
 	_check(sheet.catch_up.visible and sheet.catch_up.text == "落后补偿 +66%" and sheet.catch_up.tooltip_text == "落后补偿：雪亭镇推荐实战经验 300，你在这里所得的经验和潜能 +66%，赶上后恢复。", "落后补偿 below 300: %s | %s" % [sheet.catch_up.text, sheet.catch_up.tooltip_text])
 	state.progression.combat_experience = 1500
 	state.progression.potential = 480
 	sheet.refresh(session.player_runtime(), session)
 	_check(not sheet.catch_up.visible, "caught up: no line")
 	_check(sheet.potential_cap.text == "可用潜能 450 / 450（已满，先去请教或自学）", "full at stage 1000: " + sheet.potential_cap.text)
+	# The pair is the two numbers; that it is full stands under the bar on a line that wraps.
+	_check(sheet.potential_cap.pair_value == "450 / 450" and sheet.potential_full.visible and sheet.potential_full.text == "（已满，先去请教或自学）", "full: said under the bar: %s | %s" % [sheet.potential_cap.pair_value, sheet.potential_full.text])
+	_check(sheet.text().count("已满，先去请教或自学") == 1, "said once in the page's text")
 	sheet.free()
 
 

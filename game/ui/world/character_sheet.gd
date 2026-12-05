@@ -38,7 +38,13 @@ const SEAL_SIDE: float = 52.0
 const SEAL_BRUSH: int = 22
 const SEAL_SIDE_SMALL: float = 40.0
 const SEAL_BRUSH_SMALL: int = 16
-const NAME_BRUSH: int = 42
+## The name's sizes, largest first: the first that holds the whole name in the band is used.
+const NAME_BRUSH_SIZES: Array[int] = [42, 34, 28, 22, 18]
+const NAME_PIXEL_SIZES: Array[int] = [36, 18]
+const NAME_GAP: int = 10
+## The most of the band's width a name may take with the title still beside it.
+const NAME_SHARE: float = 0.55
+const HUNG_SHARE_COMPACT: float = 0.36
 
 var identity: Label
 ## Gender and age under the name.
@@ -59,6 +65,9 @@ var cells: Dictionary[StringName, StatCell] = {}
 ## mouse and the keys).
 var potential_cap: PairCell
 var potential_bar: VitalBar
+## 「已满，先去请教或自学」 under the bar while the unspent potential is at its cap (the pair's
+## own text keeps the whole line).
+var potential_full: Label
 var catch_up: StatCell
 var kills: StatCell
 var burden_bar: VitalBar
@@ -94,7 +103,8 @@ var _conditions: ConditionSystem = ConditionSystem.new()
 ## Seconds since the page opened; past the last of the OPEN_ times nothing moves but the scroll's
 ## tassels and petals.
 var _opened: float = 10.0
-var _brush: int = -1
+## The name band's first line: the name, the title beside it or (a long name) under it.
+var _who: BoxContainer
 
 
 func _init() -> void:
@@ -104,15 +114,15 @@ func _init() -> void:
 	_plate.name = "Plate"
 	_plate.add_theme_constant_override("separation", 0)
 	add_child(_plate)
-	var who := HBoxContainer.new()
-	who.name = "Who"
-	who.add_theme_constant_override("separation", 10)
-	_plate.add_child(who)
-	identity = _line(who, "Identity")
+	_who = BoxContainer.new()
+	_who.name = "Who"
+	_who.add_theme_constant_override("separation", NAME_GAP)
+	_plate.add_child(_who)
+	identity = _line(_who, "Identity")
 	identity.theme_type_variation = &"TitleLabel"
 	identity.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	identity.autowrap_mode = TextServer.AUTOWRAP_OFF
-	rank = _line(who, "Rank")
+	rank = _line(_who, "Rank")
 	rank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rank.size_flags_vertical = Control.SIZE_SHRINK_END
 	rank.add_theme_color_override("font_color", UiPalette.GOLD)
@@ -164,16 +174,13 @@ func _build_body() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(spacer)
-	# What the body needs, and at the line's right what ails it.
-	var foot := HBoxContainer.new()
-	foot.name = "Foot"
-	foot.add_theme_constant_override("separation", 12)
-	rows.add_child(foot)
-	_cells(foot, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# What the body needs and, last on the line, what ails it: a long list of ailments goes to
+	# a line of its own as the well's width tells.
+	var foot: HFlowContainer = _cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED)
+	foot.alignment = FlowContainer.ALIGNMENT_BEGIN
 	condition = _line(foot, "Condition")
 	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	condition.autowrap_mode = TextServer.AUTOWRAP_OFF
-	condition.size_flags_vertical = Control.SIZE_SHRINK_END
 
 
 ## 修为: each number a pair, its name at the left and its value at the right; what one may still
@@ -191,6 +198,9 @@ func _build_progress() -> void:
 	rows.add_child(potential_cap)
 	potential_bar = VitalBar.new("PotentialBar", UiPalette.GOLD, 8.0)
 	rows.add_child(potential_bar)
+	# Full: said under the bar on a line of its own, which wraps where a language's words are long.
+	potential_full = _line(rows, "PotentialFull")
+	potential_full.add_theme_color_override("font_color", UiPalette.LANTERN)
 	var spacer := Control.new()
 	spacer.name = "Spacer"
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -255,7 +265,6 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 		return
 	var state: CharacterState = player.state
 	var attr := state.attributes
-	_follow_hand()
 	identity.text = (tr("(鬼气) ") if state.ghost else "") + player.facts.display_name
 	# TRANSLATORS: the character sheet (score), under the name: gender and age.
 	about.text = tr("{gender} · {age}岁").format({"gender": tr(state.gender), "age": player.facts.age})
@@ -379,19 +388,35 @@ func _on_icon_ready(item_definition_id: StringName, texture: Texture2D) -> void:
 			(picture as TextureRect).texture = texture
 
 
-## The name is written in the brush hand where the shown language has one (as the fight's names
-## are), else in the title's pixel face.
-func _follow_hand() -> void:
-	var brush: int = 1 if GameTheme.brush_hand else 0
-	if brush == _brush:
-		return
-	_brush = brush
-	if brush == 1:
-		identity.add_theme_font_override("font", GameTheme.brush_font())
-		identity.add_theme_font_size_override("font_size", NAME_BRUSH)
-	else:
+## The name in the hand the shown language has (the brush as the fight's names are, else the
+## title's pixel face), as large as lets it stand whole in the band's `room`; the title beside
+## it where both have room, else under it. Set where the page is laid out: the menu's layout
+## takes a size it did not see at first off again each time it restyles.
+func _fit_name(room: float) -> void:
+	var brush: bool = GameTheme.brush_hand
+	var font: Font = GameTheme.brush_font() if brush else get_theme_font(&"font", &"TitleLabel")
+	var px: int = 0
+	var wide: float = 0.0
+	for candidate: int in NAME_BRUSH_SIZES if brush else NAME_PIXEL_SIZES:
+		px = candidate
+		wide = font.get_string_size(identity.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if wide <= room:
+			break
+	if brush and identity.get_theme_font(&"font") != font:
+		identity.add_theme_font_override("font", font)
+	elif not brush and identity.has_theme_font_override("font"):
 		identity.remove_theme_font_override("font")
-		identity.remove_theme_font_size_override("font_size")
+	if not identity.has_theme_font_size_override("font_size") or identity.get_theme_font_size(&"font_size") != px:
+		identity.add_theme_font_size_override("font_size", px)
+	# A name no size holds is cut short, whole in its hint.
+	var over: bool = wide > room
+	identity.clip_text = over
+	# (Trimming asks for no width at all: only on a name that is cut.)
+	identity.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if over else TextServer.OVERRUN_NO_TRIMMING
+	identity.tooltip_text = identity.text if over else ""
+	identity.mouse_filter = Control.MOUSE_FILTER_STOP if over else Control.MOUSE_FILTER_IGNORE
+	var title: float = StatCell.text_width(rank)
+	_who.vertical = not (wide + float(NAME_GAP) + title <= room or wide <= room * NAME_SHARE)
 
 
 # --- the page's own layout ---
@@ -429,10 +454,12 @@ func _arrange() -> void:
 	var wide: float = size.x
 	var high: float = size.y
 	var asked: Vector3 = _asked()
+	var compact: bool = wide < COMPACT_WIDTH
+	var hung: float = floorf(wide * HUNG_SHARE_COMPACT) if compact else clampf(floorf(wide * HUNG_SHARE), HUNG_LEAST, HUNG_MOST)
+	_fit_name(hung)
 	var band: float = _plate.get_combined_minimum_size().y
-	if wide < COMPACT_WIDTH:
+	if compact:
 		# Narrow: the scroll beside 精气神 over 修为, then 天赋 beside 装备, then the road.
-		var hung: float = floorf(wide * 0.36)
 		var first: float = _wells[0].get_combined_minimum_size().y
 		var second: float = _wells[1].get_combined_minimum_size().y
 		var top: float = maxf(band + HUNG_HIGH, first + GAP + second)
@@ -447,7 +474,6 @@ func _arrange() -> void:
 	else:
 		# The scroll down the whole left; at its right two rows of two wells of one size (a row
 		# that asks for more takes it from the other), the road under them.
-		var hung: float = clampf(floorf(wide * HUNG_SHARE), HUNG_LEAST, HUNG_MOST)
 		fit_child_in_rect(_plate, Rect2(0, 0, hung, band))
 		fit_child_in_rect(portrait, Rect2(0, band, hung, high - band))
 		var x: float = hung + GAP
@@ -564,7 +590,10 @@ func _show_pacing(player: WorldPlayerRuntimeState) -> void:
 	var unspent: int = state.progression.potential - state.progression.potential_spent
 	var cap: int = WorldProgressionRewards.potential_cap(state)
 	# TRANSLATORS: the character sheet (A2): unspent potential / the most kept unspent; full when it is there.
-	potential_cap.show_line(tr("可用潜能 {unspent} / {cap}").format({"unspent": unspent, "cap": cap}) + (tr("（已满，先去请教或自学）") if unspent >= cap else ""), StatCell.stat_hint(&"potential"))
+	var full: String = tr("（已满，先去请教或自学）") if unspent >= cap else ""
+	potential_cap.show_line(tr("可用潜能 {unspent} / {cap}").format({"unspent": unspent, "cap": cap}), StatCell.stat_hint(&"potential"), full)
+	potential_full.text = full.strip_edges()
+	potential_full.visible = not full.is_empty()
 	potential_bar.show_track(mini(unspent, cap), cap, cap)
 	potential_bar.tooltip_text = StatCell.stat_hint(&"potential")
 	var location: WorldLocationState = player.world_location()
@@ -662,7 +691,7 @@ func text() -> String:
 	var numbers: Array = resource_values.values()
 	for node: Node in find_children("*", "Label", true, false):
 		var label := node as Label
-		if not label.visible or numbers.has(label):
+		if not label.visible or numbers.has(label) or label == potential_full:
 			continue
 		if label == rank:
 			lines.append(seal.written + label.text)

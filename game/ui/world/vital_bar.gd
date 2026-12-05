@@ -38,6 +38,9 @@ func show_track(p_current: int, p_effective: int, p_maximum: int) -> void:
 
 ## The lit part's share of the bar, and where the effective maximum stands on it (0..1).
 func shares() -> Vector2:
+	if maximum <= 0:
+		# Nothing to have yet (内力 before the first sitting): an empty groove, nothing held down.
+		return Vector2(0.0, 1.0)
 	var most: float = float(maxi(maximum, 1))
 	return Vector2(clampf(float(current) / most, 0.0, 1.0), clampf(float(effective) / most, 0.0, 1.0))
 
