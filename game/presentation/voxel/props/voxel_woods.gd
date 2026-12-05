@@ -12,6 +12,8 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var tree_shapes: VoxelTree
+## 落叶: where a tree placed by hand sheds its leaves too; null where nothing grows.
+var leaf_fall: VoxelLeafFall
 var data: Dictionary
 var _flecks: Dictionary[String, StandardMaterial3D] = {}
 
@@ -118,7 +120,7 @@ func _great_pine() -> void:
 			# Hanging sprays of flowers under the rim (a 槐's white blossom).
 			for spray: int in 3:
 				s.box(root,drop+Vector3(rng.randf_range(-0.6,0.6),-0.15-spray*0.12,rng.randf_range(-0.6,0.6)),Vector3(0.12,0.3,0.12),String(data["blossoms"]))
-	_mesh_node(crown.mesh(),tree_shapes.material())
+	_mesh_node(crown.mesh(),tree_shapes.still_material())
 	_aerial_roots(height,radius,trunk,bark)
 	# Needles and cones fallen round its foot, roots and all.
 	var fallen: Array = _colors("fallen",["8a5a36","9c6a3e","7a4f31"])
@@ -194,7 +196,7 @@ func _needle_pad(w: float, d: float) -> void:
 	var lift: float = float(data.get("height",0.4))
 	pad.ellipsoid(Vector3(0,lift,0),Vector3(w*0.55,float(data.get("thick",0.55)),d*0.55),greens,rng.randi_range(0,9))
 	pad.ellipsoid(Vector3(w*0.2,lift+0.3,-d*0.15),Vector3(w*0.35,0.4,d*0.3),greens,rng.randi_range(0,9))
-	_mesh_node(pad.mesh(),tree_shapes.material())
+	_mesh_node(pad.mesh(),tree_shapes.still_material())
 	for cone: int in int(data.get("cones",4)):
 		s.box(root,Vector3(rng.randf_range(-0.4,0.4)*w,lift-0.45,rng.randf_range(-0.4,0.4)*d),Vector3(0.14,0.24,0.14),String(data.get("cone","7a5232")))
 
@@ -553,7 +555,10 @@ func _lone_tree() -> void:
 		s.box(root,Vector3(0,0.04,0),Vector3(1.2,0.08,1.1),"2a2622")
 		return
 	var variant: int = int(data.get("variant",rng.randi_range(0,5)))
-	tree_shapes.build(root,s,String(data.get("species","tall_pine")),variant,Transform3D.IDENTITY,null,data.get("colors",[]))
+	var species: String = String(data.get("species","tall_pine"))
+	tree_shapes.build(root,s,species,variant,Transform3D.IDENTITY,null,data.get("colors",[]))
+	if leaf_fall != null:
+		leaf_fall.plant(root.position,species,root.scale,tree_shapes.leaf_tones(species,variant,data.get("colors",[])))
 	if data.get("marks",false):
 		for cut: int in 3:
 			s.tilted_box(root,Vector3(-0.06+cut*0.07,1.0+cut*0.18,0.2),Vector3(0.04,0.3,0.03),"d9c39a",Vector3(0,0,0.5-cut*0.4))

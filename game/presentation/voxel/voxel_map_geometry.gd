@@ -27,6 +27,8 @@ var occluders: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var indoor: bool = false
 var foliage: VoxelFoliage
+## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
+var leaf_fall: VoxelLeafFall
 var meadow := FastNoiseLite.new()
 var flora: Dictionary = {}
 ## flora `zones`: zone id -> overrides (grown by `margin` px) where a place shades into the
@@ -240,6 +242,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.butterfly_count = int(flora.get("butterflies",8))
 		foliage.density = GraphicsQuality.grass()
 		add_child(foliage)
+		leaf_fall = VoxelLeafFall.new()
+		add_child(leaf_fall)
 	for building: Dictionary in layout.get("buildings", []):
 		var a: Array = building["rect"]
 		footprints.append(Rect2(Vector2(a[0],a[1]), Vector2(a[2]-a[0],a[3]-a[1])))
@@ -269,6 +273,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	fixtures.ambience = ambience
 	woods.rng = rng
 	woods.tree_shapes = tree_shapes
+	woods.leaf_fall = leaf_fall
 	furniture.ambience = ambience
 	trade_props.rng = rng
 	trade_props.ambience = ambience
@@ -323,6 +328,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if foliage != null:
 		foliage.finish()
 		await breathe()
+	if leaf_fall != null:
+		leaf_fall.lands = _leaf_lands
+		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
 	set_view_side(false)
 	sync_passages(map)
 
@@ -1061,6 +1069,14 @@ func _plant_groves() -> void:
 			instance.material_override = tree_shapes.material()
 			grove.add_child(instance)
 
+## Where a falling leaf comes to rest at a place (local units): the ground, the top of the rock
+## there; NAN off the land's edge, where it falls on out of sight.
+func _leaf_lands(at: Vector3) -> float:
+	var px := Vector2(at.x,at.z)*UNIT
+	if landmass != null and not landmass.contains(px):
+		return NAN
+	return cliffs.height(Vector2i(floori(px.x/16.0)*16+8,floori(px.y/16.0)*16+8)) if cliffs != null else 0.0
+
 ## `critters`: [{"kind": "chicken"|"dog"|"sheep"|"pig", "rect": [x0, y0, x1, y1] px, "count", "colors", "speed",
 ## "scale"}]: they wander the open ground within their rect (walkable cells no building or
 ## furnishing stands on), presentation only (VoxelCritter). `penned`: a sty, every cell of the rect
@@ -1153,7 +1169,10 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 		_groves[chunk] = {"node":grove,"crowns":{}}
 		occluders.append({"node":grove})
 	var colors: Array = (local.get("crown_colors",{}) as Dictionary).get(species,[])
-	tree_shapes.build(_groves[chunk]["node"],shapes,species,random.randi_range(0,5),frame,_groves[chunk]["crowns"],colors)
+	var variant: int = random.randi_range(0,5)
+	tree_shapes.build(_groves[chunk]["node"],shapes,species,variant,frame,_groves[chunk]["crowns"],colors)
+	if leaf_fall != null:
+		leaf_fall.plant(at,species,scale,tree_shapes.leaf_tones(species,variant,colors))
 	if ground != null and species!="shrub":
 		ground.roots(at,size)
 	for petal: int in 10 if pink else 3:
