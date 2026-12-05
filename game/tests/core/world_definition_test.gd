@@ -199,7 +199,7 @@ func _test_services_and_doors() -> void:
 	# The shopkeepers sell from their bodies (4E): the vendor record is on the NPC.
 	for row: Array in [[&"snow.npc.herbalist", &"snow.vendor.herbalist"], [&"snow.npc.smith", &"snow.vendor.smith"], [&"snow.npc.waiter", &"snow.vendor.waiter"]]:
 		_assert_eq(catalog.npc(row[0]).dealings().vendor_id, row[1], "%s sells %s" % row)
-	_assert_true(catalog.services_for_map(SnowWorld.INN_MAP_ID).is_empty(), "the Inn has no room service")
+	_assert_eq(catalog.services_for_map(SnowWorld.INN_MAP_ID).map(func(service: ServiceDefinition) -> StringName: return service.service_id), [&"snow.inn.counter"], "the Inn has no ES2 room service, only its counter's night with 温芦雪 (师娘彩蛋第二批 Z3, native)")
 	var gate: DoorDefinition = catalog.door(&"snow.school.gate")
 	_assert_eq([gate.display_name, gate.zone_ids(), gate.closable, gate.starts_open], ["红漆大门", [&"snow.school1", &"snow.school2"], false, true], "school1.c create_door, standing open for good (DECISIONS「街门常开」)")
 	var hockshop: DoorDefinition = catalog.door(&"snow.hockshop.door")
