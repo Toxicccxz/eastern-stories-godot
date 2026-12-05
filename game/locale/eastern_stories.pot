@@ -69111,7 +69111,7 @@ msgid ""
 msgstr ""
 
 #. imperial.yangxin_gate.landmark.gate name
-#: data/imperial/world.json
+#: data/imperial/world.json data/imperial/voxel/lanes.json
 msgid "养心门"
 msgstr ""
 

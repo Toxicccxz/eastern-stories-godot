@@ -62,9 +62,20 @@ func run_all(tree: SceneTree) -> Dictionary:
 			&"city.xiangguo":
 				_check("herb_bed" in kinds and "writing_desk" in kinds and "bedding" in kinds, "相国府: cabbages, the desk, the couch")
 			&"imperial.lanes":
-				_check(kinds.count("lantern_post") == 4 and kinds.count("bronze_vat") == 4, "the 西长街: four lantern posts, the vats")
+				_check(kinds.count("gate_cheek") == 10 and kinds.count("red_door") == 5 and kinds.count("wall_lantern") == 13 and kinds.count("bronze_vat") == 6 and kinds.count("gateway") == 2 and kinds.count("lantern_post") == 2, "the 西长街: five side gates between their cheeks, the lanterns on their hooks, the cracked vats and the 养心门's two, the 垂花门 and the 养心门: %s" % [kinds])
+				var geometry: VoxelMapGeometry = _view_of(map).geometry
+				for left: bool in [true, false]:
+					geometry.set_view_side(left)
+					var lit: int = 0
+					var dark_hooks: int = 0
+					for hung: Dictionary in geometry.mounted_props:
+						if hung.has("light") and (hung["light"] as Node3D).is_visible_in_tree() and (hung["light"] as Node3D).get_child_count() == 1:
+							lit += 1
+							dark_hooks += 0 if (hung["node"] as Node3D).visible else 1
+					_check(lit == 6 and dark_hooks > 0, "the lit lanterns of a wall cut away (%s view) leave their pools on the ground, where the watch sees further: %d lit, %d without their hooks" % ["left" if left else "right", lit, dark_hooks])
 			&"imperial.yuhua_garden":
-				_check(kinds.count("rockery") == 3 and kinds.count("tree") >= 2 and kinds.count("lantern_post") == 2, "the 御花园: three rockeries, cypresses, two lanterns")
+				_check(kinds.count("rockery") == 8 and kinds.count("tree") == 8 and kinds.count("lantern_post") == 2 and "wisteria_trellis" in kinds and kinds.count("post") == 8 and kinds.count("camellia_bed") == 2 and "incense_burner" in kinds, "the 御花园: the Taihu rocks, the old cypresses, the trellis on its posts, the peony terraces, the burner, two lanterns: %s" % [kinds])
+				_check(_view_of(map).layout.get("buildings", []).size() == 1, "the small hall stands beyond the garden's north wall")
 			&"imperial.yangxin_hall":
 				_check("grand_chair" in kinds and "chest_stack" in kinds and kinds.count("writing_desk") == 2, "the 养心殿: the throne, the memorials, the 御案 and the camphor chest")
 			&"imperial.guard_camp":
