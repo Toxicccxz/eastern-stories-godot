@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "camera_size": 16,
   "hold": {
     "frame": "night",

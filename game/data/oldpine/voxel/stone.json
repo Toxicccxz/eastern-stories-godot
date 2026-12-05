@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "outside": "mist",
   "camera_size": 18,
   "edge": {
     "minimum_margin": 24,

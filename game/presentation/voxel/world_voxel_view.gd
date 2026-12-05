@@ -249,6 +249,8 @@ func _process(delta: float) -> void:
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
+	if geometry.outside != null:
+		geometry.outside.advance(delta,_target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
 	_sync_story(delta)
 	if geometry.foliage != null:

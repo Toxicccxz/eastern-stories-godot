@@ -49,6 +49,8 @@ var _low_walls: Node3D
 var ground: VoxelGround
 ## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
 var wet: VoxelWetGround
+## DECISIONS「地图外面」: the land far below and the mist at the map's foot.
+var outside: VoxelOutside
 var tree_shapes := VoxelTree.new()
 ## Trees by 16-unit chunk: {"node": the grove, "crowns": crown mesh -> transforms}. A big
 ## forest is a few hundred draws this way, not thousands.
@@ -291,7 +293,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	household.ambience = ambience
 	life.prepare(self,map,layout)
 	await breathe()
-	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}))
+	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
@@ -387,7 +389,7 @@ func _pick(colors: Array) -> String:
 const BREATHE_CELLS: int = 64
 const BLOCKING: Array[String] = ["cliff","chasm","forest","boundary","wall","wall_wood","shutter","shop_front","blocked","water","deep_water"]
 
-func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}) -> void:
+func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}, outside_kind: String = "land") -> void:
 	var cells: Dictionary[Vector2i, String] = {}
 	for node: Node in map.find_children("*", "TileMapLayer", true, false):
 		var layer := node as TileMapLayer
@@ -473,6 +475,12 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		water.base_depth = landmass.depth
 		landmass.make_base(self,holes)
 		await breathe()
+	# DECISIONS「地图外面」: what lies past the map's edge. A map with no landmass (a room) stands
+	# on its own cells.
+	outside = VoxelOutside.new()
+	add_child(outside)
+	outside.setup(landmass.patches if landmass != null else VoxelOutside.patches_of(cells),landmass.depth if landmass != null else 1.0,VoxelOutside.land_under(map.map_id()) if outside_kind == "land" else Vector2.INF)
+	await breathe()
 	var sites: Dictionary = {}
 	var painted: Dictionary[Vector2i, bool] = {}
 	# Merged paving and boards must also see the hole, not bridge over a skipped cell.

@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 25,
   "note": "石室 (outdoor.c, cavehall.c, stoneroom.c): rooms cut in the mountain, walls of dressed grey stone, floors of fitted slabs. 石室: 透着一种说不清的神秘力量; 大厅: 室内设施古朴，但却一尘不染, the night pearl's pale light; 东石室: 南边有两个蒲团…此外别无他物.",

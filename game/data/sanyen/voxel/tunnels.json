@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 22,
   "note": "隧道 (tunnel.c, tunnele.c): a tunnel cut through the cliff, seven or eight 丈 long, the west mouth in sight from the east; a smell of sulphur out of the rock (想必左近便有温泉或是火山) — yellow crust in the cracks, thin fumes. Daylight at both ends.",

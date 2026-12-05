@@ -29,7 +29,7 @@ LAYOUTS = ROOT / "tools" / "maps" / "layouts"
 SCRATCH = ROOT / "build" / "atlas"
 SCRIPT = Path(__file__).with_name("bake_atlas.gd")
 LAND = Path(__file__).with_name("bake_land.gd")
-LAND_FILES = ("land", "mist", "shade", "clouds")
+LAND_FILES = ("land", "land_far", "mist", "shade", "clouds")
 PX = 4.0
 BATCH = 10
 ## The 沙盘's rim round the places, in projected units.
