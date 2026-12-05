@@ -726,6 +726,32 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"78513b")
 			_interior_wall(into,p,height,horizontal)
 			return
+		"palace":
+			# 宫墙 (native:imperial/gate_court: 高得望不到头的红墙，墙帽上一溜暗金的琉璃瓦，墙根返着一圈
+			# 白碱，灰皮剥了几块，露出里面的砖): red plaster in close shades on a grey brick foot, white
+			# bloom (`alkali`) crept up from the foot to its own height cell by cell, a patch of
+			# plaster gone here and there (`brick` under it), a coping of glazed tiles (`coping`)
+			# sloped both ways under a ridge. A wall cut low keeps only its foot.
+			var tag: int = Shapes.place_seed(roundi(p.x*2),0,roundi(p.z*2),7)
+			var foot := Color(String(look.get("foot","8a8478")))
+			if height <= 1.0:
+				shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),foot.darkened(0.05*float(tag%3)).to_html(false))
+				return
+			shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),String(colors[tag%colors.size()]))
+			shapes.box(into,p+Vector3(0,0.17,0),Vector3(0.55,0.34,0.55),foot.darkened(0.05*float(tag%3)).to_html(false))
+			var bloom: float = 0.12+0.5*float(tag/7%100)/100.0
+			shapes.box(into,p+Vector3(0,0.34+bloom/2,0),Vector3(0.512,bloom,0.512),String(look.get("alkali","c4b0a0")))
+			if tag/700%6 == 0:
+				var gone: float = 0.3+0.4*float(tag/4200%100)/100.0
+				shapes.box(into,p+Vector3(0,0.9+float(tag/97%100)/100.0*maxf(0.1,height-2.2),0),Vector3(0.515,gone,0.515) if tag%2 else Vector3(0.515,gone*0.6,0.515),String(look.get("brick","8e8478")))
+			var tile := Color(String(look.get("coping","b0862c")).get_slice(":",0))
+			var glaze: String = ":gloss" if String(look.get("coping","b0862c:gloss")).contains(":") else ""
+			var shade: String = tile.darkened(0.06*float(tag/13%3)).to_html(false)+glaze
+			shapes.box(into,p+Vector3(0,height+0.03,0),Vector3(0.5,0.06,0.72) if horizontal else Vector3(0.72,0.06,0.5),String(look.get("eave","5a6a58")))
+			shapes.box(into,p+Vector3(0,height+0.12,0),Vector3(0.5,0.12,0.84) if horizontal else Vector3(0.84,0.12,0.5),shade)
+			shapes.box(into,p+Vector3(0,height+0.24,0),Vector3(0.5,0.12,0.52) if horizontal else Vector3(0.52,0.12,0.5),tile.darkened(0.04*float(tag/29%3)).to_html(false)+glaze)
+			shapes.box(into,p+Vector3(0,height+0.36,0),Vector3(0.5,0.12,0.2) if horizontal else Vector3(0.2,0.12,0.5),tile.darkened(0.12).to_html(false)+glaze)
+			return
 		"boards":
 			# Upright planks, two to a cell, of slightly different lengths and shades, a dark seam
 			# between; the skirting and top rail as on plaster.

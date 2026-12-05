@@ -329,20 +329,20 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-568, -344)
-metadata/look = {"kind": "water_vat", "cover": true}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-568, -248)
-metadata/look = {"kind": "water_vat", "cover": true}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": "2a3a34", "cover": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(296, -424)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "bronze_vat", "scum": "6a8a52"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(488, -424)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "bronze_vat", "scum": "6a8a52"}
 metadata/footprint = Vector2(48, 48)
