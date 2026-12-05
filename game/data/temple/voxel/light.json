@@ -11,5 +11,12 @@
     "lamp_glow": 1.15,
     "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "1c2338", "midnight": "161c2e"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "8a9bc1", "midnight": "899bc6"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "a1b2c8", "midnight": "9eb3cd"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

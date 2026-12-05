@@ -16,11 +16,11 @@
     {"rect": [-32, 320, 544, 704], "style": "brick", "colors": ["8a8a82", "949488", "7e7e76", "9a9a90"], "mortar": "a8a898", "grime": 0.3, "note": "yamen.c: the hall's grey brick"}
   ],
   "light": {
-    "ambient": ["d8d4c6", "6a7ca0"],
+    "ambient": ["d8d4c6", "598893"],
     "ambient_energy": [0.48, 0.34],
-    "sun": ["fff0d8", "a8bce8"],
+    "sun": ["fff0d8", "9bc2d1"],
     "sun_energy": [0.7, 0.22],
-    "sky": ["b4c8d4", "0e1624"]
+    "sky": ["b4c8d4", "172c30"]
   },
   "water": {"life": {"fish": {"kind": "koi", "per": 10, "max": 4}, "lotus": 0.3, "finds": {"kinds": ["coins"], "every": 40, "max": 1}}, 
     "kinds": {"water": {"colors": ["6a9a8e", "4e7e76", "3a6260"], "depth": 40, "flow": [0.0, 0.0], "speed": 0.1, "swell": 0.0, "sky": 0.3, "bank": ["8a8a7e", "7a7a70", "969688"], "note": "the court's little pond"}}
