@@ -2960,7 +2960,7 @@
 		{
 			"id": "shiniang.grown",
 			"sources": [
-				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome) and 温芦雪 (zhenyuan.wen_welcome) both ask it."
+				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome) and 顾停云's note (buxuan.gu_welcome) all ask it."
 			],
 			"when": {
 				"exp_at_least": 12000
@@ -2982,6 +2982,28 @@
 					{
 						"skill_at_least": {
 							"skill": "spring-blade",
+							"level": 40
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "buxuan.gu_welcome",
+			"sources": [
+				"native: 师娘彩蛋第二批 B1 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.2–§4.4, owner 2026-12-04「都照推荐」「开始做 B1」; DECISIONS「顾停云与回锋」) — whom the new note in the 桃林 shows itself to: grown, of 步玄派, with 步玄七诀 at 40 (what a fighter of 12,000 exp may hold)."
+			],
+			"when": {
+				"all": [
+					{
+						"cond": "shiniang.grown"
+					},
+					{
+						"family": "family.buxuan"
+					},
+					{
+						"skill_at_least": {
+							"skill": "mysterrier",
 							"level": 40
 						}
 					}

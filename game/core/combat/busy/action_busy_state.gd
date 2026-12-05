@@ -5,6 +5,10 @@ extends RefCounted
 ## function interrupt handlers are deliberately not representable here.
 var _busy_value: int = 0
 var _interrupt_threshold: int = 0
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform whose own busy this is (hasten.c's
+## 3 after 「玄羽乱舞」), &"" for any other busy or once that opening is spent; a perform that
+## may be played in it (PerformFunction.in_busy_of) asks it. Not saved: Continue starts no fight.
+var left_by: StringName = &""
 
 var busy_value: int:
 	get:
@@ -26,6 +30,7 @@ func start_busy(value: int, threshold: int = 0) -> bool:
 		return false
 	_busy_value = value
 	_interrupt_threshold = threshold
+	left_by = &""
 	return true
 
 
@@ -35,6 +40,7 @@ func start_busy(value: int, threshold: int = 0) -> bool:
 func restore(value: int, threshold: int) -> void:
 	_busy_value = value
 	_interrupt_threshold = threshold
+	left_by = &""
 
 
 ## Returns whether either stored fact changed. Positive values decrement and
@@ -46,6 +52,7 @@ func advance() -> bool:
 	var changed: bool = _busy_value != 0 or _interrupt_threshold != 0
 	_busy_value = 0
 	_interrupt_threshold = 0
+	left_by = &""
 	return changed
 
 

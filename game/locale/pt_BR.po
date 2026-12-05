@@ -42846,3 +42846,174 @@ msgstr "Sem males"
 
 msgid "落后补偿 +{percent}%"
 msgstr "Bônus de recuperação +{percent}%"
+
+msgid "草堂前"
+msgstr "Diante do salão de palha"
+
+msgid "「回锋」"
+msgstr "\"Traço de retorno\""
+
+msgid "「回锋」只能在战斗中使用。"
+msgstr "\"Traço de retorno\" só pode ser usado em luta."
+
+msgid "「回锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr "\"Traço de retorno\" só sai nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa."
+
+msgid "你的内力不够，使不出「回锋」。"
+msgstr "Sua Força interior não basta para usar \"Traço de retorno\"."
+
+msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
+msgstr "$N{:o} se recolhe como um traço de cursiva selvagem que chega ao fim, e a ponta do pincel volta num puxão: a guarda está fechada."
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa: protege do próximo golpe do oponente. Se você esquivar ou aparar, os turnos ocupados restantes acabam; se o golpe acertar, eles continuam; usa {force} de Força interior"
+
+msgid "忙着，只使得出{move}"
+msgstr "Ocupado: só {move}"
+
+msgid "只在{after}之后的忙里使得出"
+msgstr "Só nos turnos ocupados após {after}"
+
+msgid "$N这一笔收住了，身形重又活泛起来。"
+msgstr "$N{:o} fecha o traço: o corpo recupera a soltura."
+
+msgid "$N这一笔没收住，身形还滞着。"
+msgstr "$N{:o} não consegue fechar o traço: o corpo continua travado."
+
+msgid "乔阴县东边的桃林里，多了一张新字条。"
+msgstr "No pomar de pessegueiros, a leste do Condado de Sombra Alta, apareceu um bilhete novo."
+
+msgid "进草堂，问顾停云「玄羽乱舞」。"
+msgstr "Entrar no salão de palha e perguntar a Gu Tingyun sobre \"Dança selvagem da pena escura\"."
+
+msgid "字条上空着的是「云」字。桃林深处的草堂里住着骆云舟的师姐顾停云，她认得出你的步法。"
+msgstr "No bilhete faltava \"nuvens\". Num salão de palha, no fundo do pomar de pessegueiros, vive Gu Tingyun, irmã mais velha de escola de Luo Yunzhou. Ela sabe ler seus passos."
+
+msgid "再问顾停云「回锋」。"
+msgstr "Perguntar de novo a Gu Tingyun sobre \"Traço de retorno\"."
+
+msgid "她说你的玄羽乱舞和骆云舟的一样，收不住。狂草写到最后一笔，笔锋要往回收。"
+msgstr "Ela disse que a sua \"Dança selvagem da pena escura\" é como a de Luo Yunzhou: não sabe frear. Na cursiva selvagem, no último traço, a ponta do pincel tem que voltar."
+
+msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+msgstr "Aprendeu com Gu Tingyun o último traço dos Sete segredos do Passo Místico, \"Traço de retorno\""
+
+msgid "新字条"
+msgstr "Bilhete novo"
+
+msgid "那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"
+msgstr "O bilhete novo ainda está pendurado no galho de pessegueiro; a tinta já secou. Você segue a trilha que ele aponta e entra.\n"
+
+msgid "桃枝上挂着一张字条，纸是新的，墨还没有旧，一笔一画是工整的楷书：「霭霭停——，濛濛时雨」。上半句的末一个字空着，像是等人来填。\n"
+msgstr "Num galho de pessegueiro pende um bilhete. O papel é novo, a tinta ainda não envelheceu, e cada traço é de uma escrita regular caprichada: \"Espessas, espessas, as —— paradas; fina, fina, a chuva em seu tempo.\" Falta uma palavra, como se esperasse alguém para preenchê-la.\n"
+
+msgid "空着的那个字，你填："
+msgstr "No espaço vazio, você escreve:"
+
+msgid "你在心里填了一个「云」字。桃林里的风停了一停，枝叶间让出一条从没见过的小路，路的尽头是一间草堂。\n"
+msgstr "Em pensamento, você escreve \"nuvens\". O vento do pomar para por um instante e entre os galhos se abre uma trilha que você nunca tinha visto. No fim dela há um salão de palha.\n"
+
+msgid "「雨」字在下半句里已经有了。桃林还是那些路。\n"
+msgstr "\"Chuva\" já está na segunda metade do verso. O pomar continua com as mesmas trilhas.\n"
+
+msgid "你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"
+msgstr "Você escreve \"vento\". Os galhos do pessegueiro balançam, e nada muda.\n"
+
+msgid "顾停云"
+msgstr "Gu Tingyun"
+
+msgid "步玄派师姐"
+msgstr "Irmã mais velha do Passo Místico"
+
+msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+msgstr "Gu Tingyun tem uns quarenta anos; veste roupas de algodão azul desbotadas de tanto lavar, o cabelo preso com um grampo de madeira, uma mancha de tinta no punho. Quando está de pé, os pés não se movem, como um traço de escrita regular bem assentado. Na Escola do Passo Místico todos a chamam de irmã mais velha; nestes dez anos em que Luo Yunzhou anda vagando, é ela quem carrega a maior parte dos assuntos da escola.\n"
+
+msgid "我不跟人动手。你的步子，我看得见。"
+msgstr "Eu não luto com ninguém. Seus passos, eu vejo."
+
+msgid "玄羽乱舞"
+msgstr "Dança selvagem da pena escura"
+
+msgid "转得快不难，难的是停。"
+msgstr "Girar rápido não é difícil. Difícil é parar."
+
+msgid "你问的是怎么收。那就问我「回锋」。"
+msgstr "O que você pergunta é como frear. Então me pergunte sobre 'Traço de retorno'."
+
+msgid "你走进来的那几步，是步玄七诀。云舟教的？"
+msgstr "Aqueles passos com que você entrou são os Sete segredos do Passo Místico. Foi o Yunzhou que ensinou?"
+
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, três turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."
+
+msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
+msgstr " pega o pincel e escreve no papel o caractere \"yong\", eternidade. No último traço, a ponta para e volta num puxão."
+
+msgid "狂草写得再快，最后一笔也得收回来。步玄七诀是照着狂草创的，四百年了，没人把这一笔写进去。"
+msgstr "Por mais rápida que seja a cursiva selvagem, o último traço tem que voltar. Os Sete segredos do Passo Místico foram criados à imagem da cursiva selvagem, e em quatrocentos anos ninguém escreveu este traço neles."
+
+msgid "你的步子，和云舟一个样：收不住。"
+msgstr "Seus passos são iguais aos do Yunzhou: não sabem frear."
+
+msgid "那是步玄七诀的第一式。你该去问你师父。"
+msgstr "Essa é a primeira forma dos Sete segredos do Passo Místico. Pergunte ao seu Shifu."
+
+msgid "回锋"
+msgstr "Traço de retorno"
+
+msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+msgstr "Quando terminar de girar, não se apresse em tomar fôlego. Quando vier o golpe do outro lado, traga a ponta do pincel de volta."
+
+msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
+msgstr "Quando você termina de girar, o corpo fica vazio. Nesse vazio, não pense em girar de novo; pense em recolher."
+
+msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
+msgstr " segura seu pulso e guia sua mão no papel por aquele último traço: parar e voltar num puxão."
+
+msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+msgstr "Se o outro ataca e você recolhe a tempo, os turnos ocupados acabam; se não recolhe e leva o golpe, os turnos ocupados seguem seu curso."
+
+msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
+msgstr "Este traço se chama 'Traço de retorno'. O Yunzhou nunca o aprendeu: ele nunca veio ao pomar de pessegueiros."
+
+msgid "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
+msgstr "Traço de retorno? Na cursiva selvagem, no último traço, a ponta do pincel tem que voltar. Primeiro me diga: a sua 'Dança selvagem da pena escura' sabe frear?"
+
+msgid "那是写字的事。"
+msgstr "Isso é coisa da escrita."
+
+msgid "他接了掌门那年就走了。十年里回过曼雩台几趟，没有一趟往桃林里来。"
+msgstr "Ele partiu no mesmo ano em que se tornou Mestre. Em dez anos voltou algumas vezes ao Terraço da Dança da Chuva, e nenhuma delas veio ao pomar de pessegueiros."
+
+msgid "他是掌门。"
+msgstr "Ele é o Mestre."
+
+msgid "骆易"
+msgstr "Luo Yi"
+
+msgid "师父走之前，把门里的事交给了我，把掌门交给了云舟。他别的话……我都记着。"
+msgstr "Antes de partir, Shifu deixou os assuntos da escola comigo e o posto de Mestre com o Yunzhou. O resto do que ele disse... eu lembro de tudo."
+
+msgid "桃林里的字条是先行者挂的，写的多是送别的诗。那一张是我挂的——写的不是送别。"
+msgstr "Os bilhetes do pomar foram pendurados pelos que passaram antes; quase todos são poemas de despedida. Aquele eu pendurei, e não é uma despedida."
+
+msgid "桃林里的字条？顺着它走，走得出去。"
+msgstr "Os bilhetes do pomar? Siga-os e você sai."
+
+msgid "停云"
+msgstr "Tingyun"
+
+msgid "陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+msgstr "Um poema de Tao Yuanming: 'Espessas, espessas, as nuvens paradas; fina, fina, a chuva em seu tempo.' Meu nome está nesse verso: Tingyun, 'nuvens paradas'."
+
+msgid "顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n"
+msgstr "Gu Tingyun escreve uma linha em pequena escrita regular, fica olhando um tempo e depois dobra o papel.\n"
+
+msgid "顾停云抬头往窗外的桃林看了一眼。\n"
+msgstr "Gu Tingyun ergue os olhos e lança um olhar ao pomar de pessegueiros pela janela.\n"
+
+msgid "桃林深处让出一小块空地，地上是软软的青草，落着一层桃花瓣。北边是一间草堂，茅草的屋檐压得很低，檐下挂着几枝风干的桃枝。门边一口石砌的小水池，池水是淡淡的黑色——洗过太多回笔。往西是来时的小路，两边的桃枝密得几乎合拢。\n"
+msgstr "No fundo do pomar de pessegueiros abre-se uma pequena clareira de grama verde e macia, coberta por uma camada de pétalas caídas. Ao norte fica um salão de palha de beiral baixo, sob o qual pendem alguns galhos de pessegueiro secos ao vento. Junto à porta, um pequeno tanque de pedra de água levemente negra: ali já se lavaram pincéis demais. A oeste fica a trilha por onde você veio, com os galhos de pessegueiro tão cerrados dos dois lados que quase se fecham.\n"
+
+msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
+msgstr "No salão de palha há apenas uma mesa de escrever, uma estante de livros e uma cama estreita. Sobre a mesa há um feltro estendido, preso por um peso de papel, e a tinta no tinteiro de pedra ainda está úmida. Nas paredes não há um só rolo em cursiva selvagem: tudo é escrita regular, e cada traço sabe frear. O papel da janela foi colado há pouco; as sombras do pomar caem sobre ele e se mexem com o vento.\n"

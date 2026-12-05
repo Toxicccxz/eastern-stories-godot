@@ -91,7 +91,7 @@ func _test_data() -> void:
 	var taught: Array[StringName] = NpcTeacher.teachable_skills(master, _catalog)
 	_check(taught.size() == 13 and taught.has(&"mysterrier") and taught.has(&"mystforce") and taught.has(&"mystsword") and taught.has(&"music") and taught.has(&"instruments") and taught.has(&"move") and taught.has(&"perception") and taught.has(&"literate"), "he teaches all thirteen of his skills: %s" % [taught])
 	var steps: SkillDefinition = _catalog.skill(&"mysterrier")
-	_check(steps.can_enable_for(&"dodge") and steps.can_enable_for(&"move") and steps.perform_functions == [&"hasten"], "步玄七诀: 轻功 and 行动, 「玄羽乱舞」")
+	_check(steps.can_enable_for(&"dodge") and steps.can_enable_for(&"move") and steps.perform_functions == [&"hasten", &"backstroke"], "步玄七诀: 轻功 and 行动, 「玄羽乱舞」 (and 顾停云's 「回锋」, 师娘彩蛋第二批 B1)")
 	_check(_catalog.skill(&"mystsword").can_enable_for(&"sword") and _catalog.skill(&"mystsword").can_enable_for(&"parry") and _catalog.skill(&"mystforce").can_enable_for(&"force"), "小步玄剑 sword and parry; 步玄心法 force")
 	var note: WorldLandmarkDefinition = _catalog.landmark(NOTE)
 	var notes: Dictionary[String, String] = {}

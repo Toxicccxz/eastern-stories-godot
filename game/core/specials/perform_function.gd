@@ -23,6 +23,14 @@ var on_earned_hand: bool = false
 ## move its target shows this round (CombatMoveTags.BEATS; CombatRoundModifiers.Fighter.strike_tag),
 ## so the counter ring reads it as 克; a move drawn as ever when the target shows none.
 var counters_target: bool = false
+## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform whose own busy this one may be played in
+## (ActionBusyState.left_by: 「回锋」 in 「玄羽乱舞」's), &"" for none: such a one is played only
+## there, once (it spends the opening), and the busy does not hold it back.
+var in_busy_of: StringName = &""
+## 师娘彩蛋第二批 B1: played, its performer stands guard against the next blow at them — dodging and
+## parrying as one not busy, with a 守 move's bonus (CombatRoundModifiers.Fighter.steady) — and
+## that blow dodged or parried ends the busy they are in; landed, the busy goes on.
+var ends_busy_on_guard: bool = false
 
 
 func perform(_context: SpecialContext) -> bool:

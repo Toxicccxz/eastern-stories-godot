@@ -20,6 +20,7 @@
 		{ "id": "choyin.summit", "region": "guye", "scene": "res://scenes/world/choyin/choyin_summit.tscn", "entry": "choyin.platform.crane_arrival" },
 		{ "id": "choyin.valley", "region": "guye", "scene": "res://scenes/world/choyin/choyin_valley.tscn", "entry": "choyin.hollow.fall_arrival" },
 		{ "id": "choyin.hotel_house", "region": "choyin", "scene": "res://scenes/world/choyin/hotel_house.tscn", "entry": "choyin.hotel1.stairs_return", "interior": true },
+		{"id": "choyin.gu_cottage", "region": "choyin", "scene": "res://scenes/world/choyin/gu_cottage.tscn", "entry": "choyin.cottage_clearing.path_arrival", "interior": true},
 		{ "id": "choyin.club_house", "region": "choyin", "scene": "res://scenes/world/choyin/club_house.tscn", "entry": "choyin.club.fence_entry", "interior": true }
 	],
 	"zones": [
@@ -53,6 +54,8 @@
 		{ "id": "choyin.bridge5", "map": "choyin.town", "rooms": ["es2:d/choyin/bridge5"] },
 		{ "id": "choyin.entrance", "map": "choyin.town", "rooms": ["es2:d/choyin/entrance"] },
 		{ "id": "choyin.taolin", "map": "choyin.town", "rooms": ["es2:d/choyin/taolin"] },
+		{"id": "choyin.cottage_clearing", "map": "choyin.gu_cottage", "rooms": ["native:choyin/cottage_clearing"]},
+		{"id": "choyin.cottage_room", "map": "choyin.gu_cottage", "indoors": true, "rooms": ["native:choyin/cottage"]},
 		{ "id": "choyin.yamen_yard", "map": "choyin.yamen_compound", "rooms": ["es2:d/choyin/yamen_yard"] },
 		{ "id": "choyin.yamen", "map": "choyin.yamen_compound", "indoors": true, "rooms": ["es2:d/choyin/yamen"] },
 		{ "id": "choyin.yamen_iner", "map": "choyin.yamen_compound", "indoors": true, "rooms": ["es2:d/choyin/yamen_iner"] },
@@ -120,6 +123,7 @@
 		{ "id": "choyin.taolin.southeast", "from_zone": "choyin.taolin", "to_zone": "choyin.taolin", "to_spawn": "choyin.taolin.northwest_arrival", "legacy_room": "es2:d/choyin/taolin", "legacy_command": "southeast" },
 		{ "id": "choyin.taolin.out", "from_zone": "choyin.taolin", "to_zone": "choyin.entrance", "to_spawn": "choyin.entrance.grove_return", "legacy_room": "es2:d/choyin/taolin", "legacy_command": "go" },
 		{ "id": "choyin.taolin.give_up", "from_zone": "choyin.taolin", "to_zone": "snow.inn.main_floor", "to_spawn": "snow.inn.main_floor.player_birth", "legacy_room": "es2:d/choyin/taolin", "legacy_command": "quit" },
+		{"id": "choyin.cottage_clearing.west", "from_zone": "choyin.cottage_clearing", "to_zone": "choyin.entrance", "to_spawn": "choyin.entrance.grove_return", "legacy_room": "native:choyin/cottage_clearing", "legacy_command": "west"},
 		{ "id": "choyin.s_street2.east", "from_zone": "choyin.s_street2", "to_zone": "choyin.hotel1", "to_spawn": "choyin.hotel1.s_street2_entry", "legacy_room": "es2:d/choyin/s_street2", "legacy_command": "east" },
 		{ "id": "choyin.hotel1.west", "from_zone": "choyin.hotel1", "to_zone": "choyin.s_street2", "to_spawn": "choyin.s_street2.hotel1_return", "legacy_room": "es2:d/choyin/hotel1", "legacy_command": "west" },
 		{ "id": "choyin.fence.west", "from_zone": "choyin.fence", "to_zone": "choyin.club", "to_spawn": "choyin.club.fence_entry", "legacy_room": "es2:d/choyin/fence", "legacy_command": "west" },
@@ -170,6 +174,7 @@
 		{ "id": "choyin.cloudpool.water", "kind": "water", "zone": "choyin.cloudpool", "name": "大泽", "reach": 160, "legacy_source": "d/choyin/cloudpool.c" },
 		{ "id": "choyin.lionroom.smell", "kind": "act", "zone": "choyin.lionroom", "name": "洞穴", "reach": 400, "legacy_source": "d/choyin/lionroom.c", "act": {"verb": "闻忘忧草", "acts": [{"carries": "grass", "steps": [{"line": "一阵怪风骤然刮起，你仿佛腾云驾雾般。\n"}, {"move": "cloud.biaoju", "point": "cloud.biaoju.wind_arrival"}]}, {"steps": [{"line": "你身上没有忘忧草啊。\n"}]}]} },
 		{"id": "choyin.court1.drum", "kind": "act", "zone": "choyin.court1", "name": "大皮鼓", "reach": 96, "legacy_source": "d/choyin/court1.c (门口有一面大皮鼓, 让百姓击鼓申冤用的), d/choyin/npc/magistra.c greeting() and do_nod() (是你击鼓申冤吗？, 好吧，跟我来....); native: 主线 第五章 人证 (剧情总纲 §3 第五章; 计划 build/plans/第四五章_计划.md B 包; DECISIONS「第五章 人证」)", "act": {"verb": "击鼓", "acts": [{"mark": "击了鼓", "steps": [{"line": "鼓已经击过了。衙门的大门开着，直走进去就是。\n"}]}, {"carries": "文书", "ask": "你抡起鼓槌，「咚——咚——咚——」三声。\n带刀侍卫从衙门内院走了出来，看了看你，说道：是你击鼓申冤吗？", "choice": "是", "steps": [{"by": "choyin.npc.magistra"}, {"emote": "哼了一声。"}, {"say": "好吧，跟我来...."}, {"mark": "击了鼓"}, {"line": "衙门的大门「吱呀」一声开了。带刀侍卫转身进去，没有回头。\n"}]}, {"steps": [{"line": "你抡起鼓槌，「咚——咚——咚——」三声。\n"}, {"by": "choyin.npc.magistra"}, {"emote": "从衙门内院走了出来，看了看你两手空空。"}, {"say": "空口无凭，回去吧。"}]}]}},
+		{"id": "choyin.taolin.new_note", "kind": "act", "zone": "choyin.taolin", "name": "新字条", "reach": 96, "legacy_source": "native: 师娘彩蛋第二批 B1 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.2–§4.4, owner 2026-12-04「都照推荐」「开始做 B1」; DECISIONS「顾停云与回锋」) — taolin.c's notes are 送别 lines the 先行者 hung, each with a word left out for the way; one more hangs on the same tree for a grown 步玄 disciple with 步玄七诀 at 40: 陶渊明《停云》's 「霭霭停云，濛濛时雨」 with 云 left out. Filled, the grove lets them through to 顾停云's 草堂; anyone else sees only the old notes.", "act": {"verb": "读", "acts": [{"mark": "找到草堂", "steps": [{"line": "那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"}, {"move": "choyin.cottage_clearing", "point": "choyin.cottage_clearing.path_arrival"}]}, {"when": {"cond": "buxuan.gu_welcome"}, "steps": [{"line": "桃枝上挂着一张字条，纸是新的，墨还没有旧，一笔一画是工整的楷书：「霭霭停——，濛濛时雨」。上半句的末一个字空着，像是等人来填。\n"}, {"choose": {"text": "空着的那个字，你填：", "options": [{"text": "云", "steps": [{"mark": "找到草堂"}, {"line": "你在心里填了一个「云」字。桃林里的风停了一停，枝叶间让出一条从没见过的小路，路的尽头是一间草堂。\n"}, {"move": "choyin.cottage_clearing", "point": "choyin.cottage_clearing.path_arrival"}]}, {"text": "雨", "steps": [{"line": "「雨」字在下半句里已经有了。桃林还是那些路。\n"}]}, {"text": "风", "steps": [{"line": "你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"}]}]}}]}]}},
 		{ "id": "choyin.club.scratch", "kind": "act", "zone": "choyin.club", "name": "书卷", "reach": 120, "legacy_source": "d/choyin/club.c", "act": {"verb": "拿书", "acts": [{"steps": [{"line": "你乘人不备，抓起一本书藏入怀中。\n"}, {"give_one_of": ["es2:d/choyin/npc/obj/book1", "es2:d/choyin/npc/obj/book1", "es2:d/choyin/npc/obj/book2"]}, {"set_temp": "choyin/书"}]}]} }
 	]
 }

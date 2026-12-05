@@ -22,6 +22,10 @@ class Fighter:
 	## strikes with — a perform that strikes with what beats its target's move (「长亭送人远」);
 	## the special's attack takes their first move of that kind (CombatSpecialAttackSource). &"": any.
 	var strike_tag: StringName = &""
+	## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): this fighter stands guard though busy (「回锋」 in
+	## 「玄羽乱舞」's busy): a blow at them meets their dodge and parry as one not busy
+	## (CombatDefenderSnapshot.busy false: no combatd.c `dp /= 3`, `pp /= 3`).
+	var steady: bool = false
 
 	func add(p_attack: int, p_damage: int, p_dodge: int, p_parry: int) -> Fighter:
 		attack_percent += p_attack

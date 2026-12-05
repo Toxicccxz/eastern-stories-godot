@@ -1406,8 +1406,19 @@
 			],
 			"legacy_source": "daemon/skill/mysterrier.c",
 			"perform": [
-				"hasten"
+				"hasten",
+				"backstroke"
 			],
+			"perform_rules": {
+				"backstroke": {
+					"when": {
+						"mark": "学了回锋"
+					},
+					"numbers": {
+						"force": 10
+					}
+				}
+			},
 			"practice": {
 				"kee": 20,
 				"sen": 20,

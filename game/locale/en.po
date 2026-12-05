@@ -42919,3 +42919,174 @@ msgstr "No ailments"
 
 msgid "落后补偿 +{percent}%"
 msgstr "Catch-up bonus +{percent}%"
+
+msgid "草堂前"
+msgstr "Before the Thatched Hall"
+
+msgid "「回锋」"
+msgstr "\"Returning Stroke\""
+
+msgid "「回锋」只能在战斗中使用。"
+msgstr "\"Returning Stroke\" can only be used in a fight."
+
+msgid "「回锋」只在「玄羽乱舞」之后的那一阵忙里使得出。"
+msgstr "\"Returning Stroke\" can only be used in the busy that \"Wild Dance of the Dark Feather\" leaves."
+
+msgid "你的内力不够，使不出「回锋」。"
+msgstr "Your Inner Force isn't enough to use \"Returning Stroke.\""
+
+msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
+msgstr "$N {N:draw|draws} in like a stroke of wild cursive at its end, the brush tip reined sharply back—the guard holds."
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves: guards against the next blow. Dodge or parry it and the rest of the busy ends; get hit and the busy runs on; uses {force} Inner Force"
+
+msgid "忙着，只使得出{move}"
+msgstr "Busy: only {move}"
+
+msgid "只在{after}之后的忙里使得出"
+msgstr "Only in the busy after {after}"
+
+msgid "$N这一笔收住了，身形重又活泛起来。"
+msgstr "$N {N:rein|reins} the stroke in and {N:move|moves} freely again."
+
+msgid "$N这一笔没收住，身形还滞着。"
+msgstr "$N {N:fail|fails} to rein the stroke in and {N:are|is} still stalled."
+
+msgid "乔阴县东边的桃林里，多了一张新字条。"
+msgstr "In the Peach Grove east of Tallshade County, there is a new note."
+
+msgid "进草堂，问顾停云「玄羽乱舞」。"
+msgstr "Go into the thatched hall and ask Gu Tingyun about \"Wild Dance of the Dark Feather.\""
+
+msgid "字条上空着的是「云」字。桃林深处的草堂里住着骆云舟的师姐顾停云，她认得出你的步法。"
+msgstr "The word missing from the note was \"clouds.\" In a thatched hall deep in the Peach Grove lives Luo Yunzhou's senior sister, Gu Tingyun. She can read your footwork."
+
+msgid "再问顾停云「回锋」。"
+msgstr "Then ask Gu Tingyun about \"Returning Stroke.\""
+
+msgid "她说你的玄羽乱舞和骆云舟的一样，收不住。狂草写到最后一笔，笔锋要往回收。"
+msgstr "She says your \"Wild Dance of the Dark Feather\" is like Luo Yunzhou's: it can't be reined in. At the last stroke of wild cursive, the brush tip has to come back."
+
+msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+msgstr "Learned \"Returning Stroke,\" the last stroke of the Mystic Step Seven Secrets, from Gu Tingyun"
+
+msgid "新字条"
+msgstr "New Note"
+
+msgid "那张新字条还挂在桃枝上，墨迹已经干了。你顺着它指的那条小路走了进去。\n"
+msgstr "The new note still hangs on the peach branch; its ink has dried. You take the path it points to and walk in.\n"
+
+msgid "桃枝上挂着一张字条，纸是新的，墨还没有旧，一笔一画是工整的楷书：「霭霭停——，濛濛时雨」。上半句的末一个字空着，像是等人来填。\n"
+msgstr "A note hangs on a peach branch. The paper is new, the ink not yet old, every stroke in neat regular script: \"Thick, thick the lingering ——; misty, misty the timely rain.\" One word is left blank, as if waiting for someone to fill it in.\n"
+
+msgid "空着的那个字，你填："
+msgstr "You fill in the blank with:"
+
+msgid "你在心里填了一个「云」字。桃林里的风停了一停，枝叶间让出一条从没见过的小路，路的尽头是一间草堂。\n"
+msgstr "In your mind you fill in \"clouds.\" The wind in the Peach Grove stills for a moment, and the branches part on a path you have never seen. At its end stands a thatched hall.\n"
+
+msgid "「雨」字在下半句里已经有了。桃林还是那些路。\n"
+msgstr "\"Rain\" is already in the second half of the line. The Peach Grove keeps the same old paths.\n"
+
+msgid "你填了一个「风」字。桃枝晃了晃，什么也没有变。\n"
+msgstr "You fill in \"wind.\" The peach branches sway, and nothing changes.\n"
+
+msgid "顾停云"
+msgstr "Gu Tingyun"
+
+msgid "步玄派师姐"
+msgstr "Senior Sister of the Mystic Step School"
+
+msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+msgstr "Gu Tingyun is about forty, in blue cotton washed nearly white, her hair pinned up with a wooden hairpin, a spot of ink on her cuff. When she stands, her feet do not move at all, like a stroke of regular script set firmly down. Everyone in the Mystic Step School calls her Senior Sister; for the ten years Luo Yunzhou has been off wandering, she has carried most of the school's affairs.\n"
+
+msgid "我不跟人动手。你的步子，我看得见。"
+msgstr "I don't fight anyone. Your steps—I can see them."
+
+msgid "玄羽乱舞"
+msgstr "Wild Dance of the Dark Feather"
+
+msgid "转得快不难，难的是停。"
+msgstr "Spinning fast isn't hard. Stopping is."
+
+msgid "你问的是怎么收。那就问我「回锋」。"
+msgstr "What you're asking is how to rein it in. Then ask me about \"Returning Stroke.\""
+
+msgid "你走进来的那几步，是步玄七诀。云舟教的？"
+msgstr "Those steps you walked in with are the Mystic Step Seven Secrets. Did Yunzhou teach you?"
+
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, three beats with nothing he can do—and that is exactly what the one facing him is waiting for."
+
+msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
+msgstr " picks up her brush and writes the character \"yong,\" eternity, on the paper. At the last stroke the tip halts and is reined sharply back."
+
+msgid "狂草写得再快，最后一笔也得收回来。步玄七诀是照着狂草创的，四百年了，没人把这一笔写进去。"
+msgstr "However fast wild cursive runs, the last stroke still has to come back. The Mystic Step Seven Secrets were made after wild cursive, and in four hundred years no one has written this stroke into them."
+
+msgid "你的步子，和云舟一个样：收不住。"
+msgstr "Your steps are just like Yunzhou's. They can't be reined in."
+
+msgid "那是步玄七诀的第一式。你该去问你师父。"
+msgstr "That's the first form of the Mystic Step Seven Secrets. You should ask your Shifu."
+
+msgid "回锋"
+msgstr "Returning Stroke"
+
+msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+msgstr "When the spin is done, don't rush to catch your breath. When their next move comes, bring the brush tip back."
+
+msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
+msgstr "When the spin is done, your body is empty. While it's empty, don't think of spinning again. Think of drawing back."
+
+msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
+msgstr " takes your wrist and guides your hand through that last stroke on the paper: halt, then rein it back."
+
+msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+msgstr "When they strike and you rein it in, the busy passes. If you can't, and you take the hit, the busy runs its course."
+
+msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
+msgstr "This stroke is called \"Returning Stroke.\" Yunzhou never learned it—he has never once come to the Peach Grove."
+
+msgid "回锋？狂草写到最后一笔，笔锋要往回收。你先说说，你的玄羽乱舞收得住么？"
+msgstr "Returning Stroke? At the last stroke of wild cursive, the brush tip has to come back. First tell me—can your Wild Dance of the Dark Feather stop?"
+
+msgid "那是写字的事。"
+msgstr "That's a matter of writing."
+
+msgid "他接了掌门那年就走了。十年里回过曼雩台几趟，没有一趟往桃林里来。"
+msgstr "He left the year he became Master. In ten years he's come back to the Rain Dance Terrace a few times, and not once did he come to the Peach Grove."
+
+msgid "他是掌门。"
+msgstr "He's the Master."
+
+msgid "骆易"
+msgstr "Luo Yi"
+
+msgid "师父走之前，把门里的事交给了我，把掌门交给了云舟。他别的话……我都记着。"
+msgstr "Before Shifu left us, he gave the school's affairs to me and the mastership to Yunzhou. The rest of what he said... I remember all of it."
+
+msgid "桃林里的字条是先行者挂的，写的多是送别的诗。那一张是我挂的——写的不是送别。"
+msgstr "The notes in the Peach Grove were hung by those who went before, mostly farewell poems. That one I hung—and it isn't a farewell."
+
+msgid "桃林里的字条？顺着它走，走得出去。"
+msgstr "The notes in the Peach Grove? Follow them and you'll find your way out."
+
+msgid "停云"
+msgstr "Tingyun"
+
+msgid "陶渊明的诗：「霭霭停云，濛濛时雨。」我的名字，就在这一句里。"
+msgstr "A poem by Tao Yuanming: \"Thick, thick the lingering clouds; misty, misty the timely rain.\" My name is in that line: Tingyun, 'lingering clouds.'"
+
+msgid "顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n"
+msgstr "Gu Tingyun writes a line of small regular script, looks at it a while, then folds the paper up.\n"
+
+msgid "顾停云抬头往窗外的桃林看了一眼。\n"
+msgstr "Gu Tingyun looks up and glances out the window at the Peach Grove.\n"
+
+msgid "桃林深处让出一小块空地，地上是软软的青草，落着一层桃花瓣。北边是一间草堂，茅草的屋檐压得很低，檐下挂着几枝风干的桃枝。门边一口石砌的小水池，池水是淡淡的黑色——洗过太多回笔。往西是来时的小路，两边的桃枝密得几乎合拢。\n"
+msgstr "Deep in the Peach Grove the trees open on a small clearing of soft green grass under a layer of fallen peach petals. To the north stands a thatched hall, its eaves hanging low, a few wind-dried peach branches hung beneath them. By the door is a small stone-lined pool, its water a faint black—too many brushes have been washed in it. West is the path you came by, the peach branches on either side so thick they nearly meet.\n"
+
+msgid "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
+msgstr "The thatched hall holds only a writing desk, a shelf of books and a narrow bed. Felt is spread on the desk under a paperweight, and the ink in the inkstone is still wet. Not one of the scrolls on the walls is wild cursive; all are regular script, every stroke reined in. The window paper is newly pasted; the shadows of the Peach Grove fall on it and stir when the wind blows.\n"
