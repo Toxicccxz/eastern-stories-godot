@@ -82,7 +82,7 @@
   "light": {
     "areas": [
       {"rect": [-160, 640, 192, 960], "sun_energy": [1.25, 0.4], "ambient_energy": [0.52, 0.3], "note": "stone_forest3.c: 一束极大的光注猛然照射到你的身上"},
-      {"rect": [-192, 576, 704, 1024], "fog": {"color": ["d8d4c0", "3a3c44"], "density": [0.0, 0.0], "depth": [14.0, 60.0], "depth_density": 0.5}, "ambient": ["d8d4c0", "5a6a94"], "ambient_energy": [0.5, 0.3], "sun_energy": [0.7, 0.28], "note": "stone_forest1.c: 雾盲盲的景象 — the fog thick in the grass, the path kept clear"}
+      {"rect": [-192, 576, 704, 1024], "fog": {"color": ["d8d4c0", "414a72"], "density": [0.0, 0.0], "depth": [14.0, 60.0], "depth_density": 0.5}, "ambient": ["d8d4c0", "7280dc"], "ambient_energy": [0.5, 0.3], "sun_energy": [0.7, 0.28], "note": "stone_forest1.c: 雾盲盲的景象 — the fog thick in the grass, the path kept clear"}
     ]
   },
   "buildings": [
