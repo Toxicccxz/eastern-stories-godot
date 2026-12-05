@@ -8,6 +8,9 @@ var _slots: Dictionary = {}
 var cube := BoxMesh.new()
 var stones: Dictionary[int, ArrayMesh] = {}
 var _pooled: StandardMaterial3D
+## The material of the ground's pooled boxes (a parent with meta `flat`) in place of the plain
+## one: the wet ground's (VoxelWetGround), the same picture while dry. Null: the plain one.
+var ground_material: Material
 const LIGHT_SPLIT_DEPTH: int = 12
 var spatial_batching: bool = false
 var spatial_cell_size: float = 12.0
@@ -619,7 +622,7 @@ func _add_batch(entry: Dictionary, transforms: Array, colors: PackedColorArray) 
 		multi.set_instance_color(i,colors[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = _plain_material() if colors.size()>0 else material(entry["color"])
+	instance.material_override = material(entry["color"]) if colors.is_empty() else (ground_material if ground_material != null and parent.get_meta("flat",false) else _plain_material())
 	# The ground's own boxes and stones lie flat: their shadows would fall on nothing, yet they
 	# would fill every shadow map pass (meta `flat` on the parent they are drawn into).
 	if entry["color"] in ["ffd88a","ffb858"] or String(entry["color"]).ends_with(":glow") or String(entry["color"]).ends_with(":haze") or String(entry["color"]).ends_with(":mist") or parent.get_meta("light_fixture",false) or parent.get_meta("flat",false):

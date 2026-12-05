@@ -47,6 +47,8 @@ var _walls: Node3D
 ## Cut-away walls are knee height and hide nothing, so they are not occluders.
 var _low_walls: Node3D
 var ground: VoxelGround
+## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
+var wet: VoxelWetGround
 var tree_shapes := VoxelTree.new()
 ## Trees by 16-unit chunk: {"node": the grove, "crowns": crown mesh -> transforms}. A big
 ## forest is a few hundred draws this way, not thousands.
@@ -250,6 +252,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground = VoxelGround.new()
 	ground.parent = self
 	set_meta("flat",true)
+	if not indoor:
+		wet = VoxelWetGround.new()
+		shapes.ground_material = wet.material
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -586,6 +591,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 					ground.dirt(edge_cell)
 		ground.puddles()
 	terrain_cells = cells
+	if wet != null:
+		wet.lay(cells,ground.style_at)
 
 ## Outdoors a blocked box (a board, a stone lion) stands on the ground beside it, not on
 ## grass: each blocked cell takes the nearest open ground kind along the four axes.

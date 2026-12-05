@@ -181,11 +181,12 @@ func _show_on(material: ShaderMaterial) -> void:
 		material.set_shader_parameter("show_box", show["box"])
 		material.set_shader_parameter("show_span", show["span"])
 
-func set_night(amount: float) -> void:
+## `glow`: how much brighter than usual what glows by night alone (a window) glows (VoxelLighting's `window_glow`).
+func set_night(amount: float, glow: float = 1.0) -> void:
 	for material: ShaderMaterial in materials.values():
-		material.set_shader_parameter("night_amount",amount)
+		material.set_shader_parameter("night_amount",amount*glow)
 	for material: ShaderMaterial in plain_materials.values():
-		material.set_shader_parameter("night_amount",amount)
+		material.set_shader_parameter("night_amount",amount*glow)
 
 func update(camera: Camera3D, points: PackedVector4Array) -> void:
 	subjects = points.slice(0, LIMIT)

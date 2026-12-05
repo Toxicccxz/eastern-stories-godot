@@ -259,7 +259,8 @@ func _process(delta: float) -> void:
 	geometry.ambience.advance(delta)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
-## splits, how many lamps cast. The renderer's own part GraphicsQuality.apply() has set.
+## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks.
+## The renderer's own part GraphicsQuality.apply() has set.
 func _apply_quality() -> void:
 	_quality_applied = GraphicsQuality.revision
 	if is_instance_valid(weather):
@@ -267,6 +268,9 @@ func _apply_quality() -> void:
 		weather = null
 	lighting.lamp_shadow_limit = GraphicsQuality.lamp_shadows()
 	lighting.lamp_light_limit = GraphicsQuality.lamp_lights()
+	lighting.halo = GraphicsQuality.night_halo()
+	if geometry.wet != null:
+		geometry.wet.mirror = GraphicsQuality.wet_reflections()
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if lighting.sun != null:
 		lighting.sun.directional_shadow_mode = GraphicsQuality.sun_shadow_mode()
@@ -389,6 +393,8 @@ func _build() -> void:
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
 	_sync_light(true)
+	if geometry.wet != null:
+		geometry.wet.gather(world,lighting.lamps,lighting.carried)
 	# The figures of everyone here, under the loading screen too: made on the first frame shown,
 	# a town's dozens of them stalled it (a phone's for seconds). Hidden until that frame, which
 	# shows each as first seen (one lying is down already, VoxelPerson).
@@ -1141,6 +1147,9 @@ func _sync_weather(delta: float) -> void:
 	if GameContent.catalog().pacing().feel.world_fx_seconds <= 0.0 or world == null:
 		if is_instance_valid(weather):
 			weather.visible = false
+		# No rain shown: no wet ground either (the setting turned off under a wet sky).
+		if geometry != null and geometry.wet != null and lighting != null:
+			geometry.wet.advance(INF, 0.0, camera, lighting)
 		return
 	if not is_instance_valid(weather):
 		weather = VoxelWeather.new()
@@ -1149,6 +1158,8 @@ func _sync_weather(delta: float) -> void:
 		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW)
 		_weather_fresh = true
 	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength)
+	if geometry.wet != null:
+		geometry.wet.advance(INF if _weather_fresh else delta, weather.amount, camera, lighting)
 	_weather_fresh = false
 
 

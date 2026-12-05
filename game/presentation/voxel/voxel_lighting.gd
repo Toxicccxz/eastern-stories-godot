@@ -38,7 +38,7 @@ const LAMP_SHADOW_FADE_SECONDS: float = 0.6
 const LAMP_SHADOW_HOLD: float = 0.8
 const LAMP_SHADOW_RANK_SECONDS: float = 0.2
 ## Keys that are not frame maps: merged whole (merge_profile()).
-const WHOLE_KEYS: Array[String] = ["carried", "areas", "note", "overcast"]
+const WHOLE_KEYS: Array[String] = ["carried", "areas", "note", "overcast", "bloom"]
 ## The cloud (DECISIONS「天气」): how far each SkyState level greys the day (0 clear .. 1
 ## 乌云密布), how long a change blends over in real seconds, and the cloud shadow: at the
 ## levels where 白云在天空中飘来飘去, the sun dims and brightens as the clouds pass over,
@@ -111,7 +111,18 @@ var _cloud_noise: FastNoiseLite = FastNoiseLite.new()
 ## the light tends to under full cloud (OVERCAST_DEFAULT without); "areas": [{"rect": px, any
 ## of the keys above}]: parts of the map under skies of their own (迷阵's illusions, each its
 ## own weather), the first holding the player winning over the map's.
+## DECISIONS「夜色与雨后」: "overcast" may hold "night": {"sky", "ambient", "sun"}, what the
+## light tends to under full cloud by night (without it the region's own clear night: a
+## rainy night keeps its colour, it does not go grey-black); "window_glow" / "lamp_glow": how
+## much brighter the windows and the lamps are by night; "bloom": {"intensity", "strength",
+## "threshold", "bloom"}: the lights' halo by night (not where 画质 goes without: `halo`).
 var profile: Dictionary = {}
+## Whether the lights' halo by night (`bloom`) is drawn at all (画质: GraphicsQuality.night_halo()).
+var halo: bool = true:
+	set(value):
+		halo = value
+		if environment != null:
+			_apply_bloom()
 ## The frames' weights now and where they go (set_time(), set_frame()).
 var weights: Dictionary[String, float] = {"dawn": 0.0, "day": 1.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}
 var _target: Dictionary[String, float] = weights.duplicate()
@@ -480,7 +491,7 @@ func _unlimited_energy(lamp: Light3D, blend: float) -> float:
 	var fade: float = 1.0
 	if not indoor:
 		fade = 1.0-smoothstep(LAMP_FADE_BEGIN,LAMP_FADE_END,_planar_distance(lamp))
-	return lerpf(float(lamp.get_meta("day_energy")),float(lamp.get_meta("night_energy")),blend)*fade
+	return lerpf(float(lamp.get_meta("day_energy")),float(lamp.get_meta("night_energy"))*float(profile.get("lamp_glow",1.0)),blend)*fade
 
 func _planar_distance(lamp: Light3D) -> float:
 	var offset: Vector3 = lamp.global_position-_player
@@ -525,16 +536,22 @@ func _apply() -> void:
 	var blur: float = 1.0
 	if not indoor and cloud > 0.0:
 		# Under cloud (DECISIONS「天气」): the sky and the ambient go toward the region's
-		# overcast tint (darkened as the night deepens: clouds hide the moon too), the sun
-		# whitens, weakens and casts a softer shadow; the ambient comes up a little so that
-		# 乌云密布 is the darkest day but the road still reads. The lamps follow the night alone.
+		# overcast tint, the sun whitens, weakens and casts a softer shadow; the ambient comes
+		# up a little so that 乌云密布 is the darkest day but the road still reads. By night
+		# (DECISIONS「夜色与雨后」) the cloud takes the moon's light, not the night's colour: the
+		# tint goes to the region's `overcast.night`, or stays its own clear night. The lamps
+		# follow the night alone.
 		var over: Dictionary = _source("overcast").get("overcast",{})
-		# Dawn and dusk keep most of their light; the night takes it.
-		var dark: float = lerpf(1.0,0.14,amount*amount)
-		sky_color = sky_color.lerp(Color(String(over.get("sky",OVERCAST_DEFAULT["sky"])))*dark,cloud*0.85)
-		ambient_color = ambient_color.lerp(Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"])))*dark,cloud*0.8)
+		# Dawn and dusk take most of the day's tint; the night its own.
+		var deep: float = amount*amount
+		var by_night: Dictionary = over["night"] if over.get("night") is Dictionary else {}
+		var over_sky: Color = Color(String(over.get("sky",OVERCAST_DEFAULT["sky"]))).lerp(Color(String(by_night["sky"])) if by_night.has("sky") else sky_color,deep)
+		var over_ambient: Color = Color(String(over.get("ambient",OVERCAST_DEFAULT["ambient"]))).lerp(Color(String(by_night["ambient"])) if by_night.has("ambient") else ambient_color,deep)
+		var over_sun: Color = Color(String(over.get("sun",OVERCAST_DEFAULT["sun"]))).lerp(Color(String(by_night["sun"])) if by_night.has("sun") else sun_color,deep)
+		sky_color = sky_color.lerp(over_sky,cloud*0.85)
+		ambient_color = ambient_color.lerp(over_ambient,cloud*0.8)
 		ambient_energy *= 1.0+0.12*cloud
-		sun_color = sun_color.lerp(Color(String(over.get("sun",OVERCAST_DEFAULT["sun"]))),cloud*0.6)
+		sun_color = sun_color.lerp(over_sun,cloud*0.6)
 		sun_energy *= 1.0-0.6*cloud
 		blur = 1.0+2.5*cloud
 	if not indoor and _shadow > 0.0:
@@ -553,8 +570,10 @@ func _apply() -> void:
 		angle += Vector3(float(pair[0]),float(pair[1]),0.0)*shares[name]
 	sun.rotation_degrees = angle
 	_apply_lamps(amount)
+	var window_glow: float = float(profile.get("window_glow",1.0))
 	for mat: StandardMaterial3D in windows:
-		mat.emission_energy_multiplier = amount*0.9
+		mat.emission_energy_multiplier = amount*0.9*window_glow
+	_apply_bloom()
 	for mat: StandardMaterial3D in hazes:
 		var opacity: Array = mat.get_meta("haze")
 		mat.albedo_color.a = lerpf(float(opacity[0]),float(opacity[1]),amount)
@@ -587,7 +606,21 @@ func _apply() -> void:
 		environment.fog_sky_affect = 0.0
 	elif environment.fog_enabled:
 		environment.fog_enabled = false
-	occlusion.set_night(amount)
+	occlusion.set_night(amount,window_glow)
+
+## The lights' halo by night (profile `bloom`): none by day, none without the key.
+func _apply_bloom() -> void:
+	var bloom: Variant = profile.get("bloom")
+	var on: bool = halo and bloom is Dictionary and amount > 0.01
+	if environment.glow_enabled != on:
+		environment.glow_enabled = on
+	if not on:
+		return
+	var look: Dictionary = bloom
+	environment.glow_intensity = float(look.get("intensity",0.5))*amount
+	environment.glow_strength = float(look.get("strength",1.0))
+	environment.glow_bloom = float(look.get("bloom",0.0))
+	environment.glow_hdr_threshold = float(look.get("threshold",1.0))
 
 ## How much of the sun a passing cloud takes at `at` at `seconds` (0 none .. 1 all of the
 ## shadow's reach): one low-frequency field drifting over the map, so the whole screen
