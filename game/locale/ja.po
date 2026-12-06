@@ -28876,8 +28876,8 @@ msgstr "腰"
 msgid "负重 {percent}%"
 msgstr "所持重量 {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "財布：{coins}"
@@ -28894,29 +28894,29 @@ msgstr "一文も持っていない。"
 msgid "合计价值：{value} 文"
 msgstr "合計の値打ち：{value}文"
 
-msgid "类别：%s"
-msgstr "種類：%s"
+#~ msgid "类别：%s"
+#~ msgstr "種類：%s"
 
-msgid "装备：%s"
-msgstr "装備：%s"
+#~ msgid "装备：%s"
+#~ msgstr "装備：%s"
 
-msgid "兵器：%s"
-msgstr "武器：%s"
+#~ msgid "兵器：%s"
+#~ msgstr "武器：%s"
 
-msgid "伤害：%d"
-msgstr "ダメージ：%d"
+#~ msgid "伤害：%d"
+#~ msgstr "ダメージ：%d"
 
-msgid "数量：%d"
-msgstr "数量：%d"
+#~ msgid "数量：%d"
+#~ msgstr "数量：%d"
 
 msgid "价值：%d"
 msgstr "価値：%d"
 
-msgid "部位：%s"
-msgstr "部位：%s"
+#~ msgid "部位：%s"
+#~ msgstr "部位：%s"
 
-msgid "防护：%+d"
-msgstr "防御：%+d"
+#~ msgid "防护：%+d"
+#~ msgstr "防御：%+d"
 
 msgid "里面有："
 msgstr "中身："
@@ -28978,8 +28978,8 @@ msgstr "%sに入れる"
 msgid "丢下"
 msgstr "捨てる"
 
-msgid "轻功：%+d"
-msgstr "軽功：%+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "軽功：%+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"
@@ -43286,6 +43286,86 @@ msgstr "小楷の字帖が一枚。紙は草堂で裁ったもので、帖には
 
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "硯の墨は、あの夜にすったままだ。\n"
+
+msgctxt "bag"
+msgid "头"
+msgstr "頭"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "首"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "衣"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "鎧"
+
+msgctxt "bag"
+msgid "披"
+msgstr "外"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "腰"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "靴"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "武"
+
+msgctxt "bag"
+msgid "副"
+msgstr "副"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "盾"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "腕"
+
+msgctxt "bag"
+msgid "指"
+msgstr "指"
+
+msgctxt "bag"
+msgid "手"
+msgstr "手"
+
+msgctxt "bag"
+msgid "足"
+msgstr "足"
+
+msgid "在身"
+msgstr "装備"
+
+msgid "脚部"
+msgstr "足"
+
+msgid "佩"
+msgstr "持"
+
+msgid "穿"
+msgstr "着"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "ダメージ"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "防御"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "軽功"
 
 msgid "坟 · 祭扫"
 msgstr "墓 · 墓参りする"

@@ -103,6 +103,7 @@ func fill_inventory(rows: Array[PlayerInventoryRowProjection]) -> void:
 			container = map.floor_item_view(container_id).display_name
 	_ui.inventory_panel.set_handling_targets(container)
 	_ui.inventory_panel.set_burden(_burden_percent())
+	_ui.inventory_panel.set_wearer("" if _ui._player == null else PersonPortraits.player_id(String(_ui._player.state.gender)))
 	_ui.inventory_panel.set_dissolvable_corpse(map.dissolvable_corpse_name() if map != null and map.can_handle_items() else "")
 	# scribe.c on a paper for the selected NPC; attach.c on the zombie here.
 	var scribed: NpcRuntimeState = map.scribable_npc() if map != null and map.can_handle_items() else null
