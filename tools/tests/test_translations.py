@@ -95,6 +95,25 @@ class TranslationsTest(unittest.TestCase):
                 problems = check_po.problems_in(_po([entry]))
                 self.assertTrue(any(label in problem for problem in problems), problems)
 
+    def test_a_crest_is_short_and_its_house_s_own(self) -> None:
+        # The houses' marks on their banners (context "crest", the 声望 page).
+        def crests(pairs: list[tuple[str, str]], code: str = "en") -> Path:
+            po = _po([], code)
+            text = po.read_text(encoding="utf-8")
+            for msgid, msgstr in pairs:
+                text += f'\nmsgctxt "crest"\nmsgid "{msgid}"\nmsgstr "{msgstr}"\n'
+            po.write_text(text, encoding="utf-8")
+            return po
+
+        self.assertEqual(check_po.problems_in(crests([("封", "E"), ("镖", "Fr"), ("邪", "")])), [])
+        problems = check_po.problems_in(crests([("封", "E"), ("镖", "E")]))
+        self.assertTrue(len(problems) == 1 and "already" in problems[0], problems)
+        problems = check_po.problems_in(crests([("封", "Emp")]))
+        self.assertTrue(len(problems) == 1 and "one or two letters" in problems[0], problems)
+        self.assertEqual(check_po.problems_in(crests([("封", "封"), ("镖", "鏢")], "zh_Hant")), [])
+        problems = check_po.problems_in(crests([("封", "封"), ("镖", "封")], "zh_Hant"))
+        self.assertTrue(any("already" in problem for problem in problems), problems)
+
     def test_chinese_keeps_every_slot(self) -> None:
         cases = {
             "$p differs": ("结果只是轻轻地划破$p的皮肉。", "結果只是輕輕地劃破皮肉。"),

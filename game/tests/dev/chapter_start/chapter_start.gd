@@ -378,6 +378,7 @@ static func _apply(session: WorldSessionController, of: Spec) -> String:
 	var placed: String = place(session, START[at]["zone"], START[at].get("near", &""))
 	if not placed.is_empty():
 		return placed
+	_met(session)
 	_paid(session, of.quest)
 	session.record_journal()
 	if of.line.is_empty():
@@ -544,6 +545,20 @@ static func _paid(session: WorldSessionController, quest_id: StringName) -> void
 	for chain: JournalChainDefinition in JournalLog.finished_chains(state, catalog.journal_chains()):
 		keys.append(MilestoneRewards.key_of(ProgressionRules.Kind.CHAIN, chain.chain_id))
 	_write_paid(state, keys)
+
+
+## The people the story so far sent the player to. A step names whom it is about (`target.npcs`);
+## with the step done the player has stood before them, and play leaves them among the people met
+## (seen_npcs: 游识's list, the masters on the 武学 page, the faces on the 声望 page).
+static func _met(session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	for quest: StoryQuestDefinition in GameContent.catalog().story_quests():
+		for step: StoryQuestDefinition.Step in quest.steps:
+			if step.target == null or not StoryQuestLog.step_done(state, quest, step):
+				continue
+			for npc_id: StringName in step.target.npc_ids:
+				if not state.seen_npcs.has(String(npc_id)):
+					state.seen_npcs[String(npc_id)] = state.seen_npcs.size() + 1
 
 
 static func _write_paid(state: CharacterState, keys: Array[String]) -> void:

@@ -1034,7 +1034,7 @@ func menu_tab_shown(tab: int) -> void:
 		GameMenu.Tab.STANDING:
 			if _session != null:
 				_session.record_journal()
-			standing_page.fill(Callable() if _session == null else _session.quest_condition_test())
+			standing_page.fill(Callable() if _session == null else _session.quest_condition_test(), null if _player == null else _player.state)
 		GameMenu.Tab.CODEX:
 			if _session != null:
 				_session.record_journal()

@@ -5,6 +5,9 @@
 			"name": "封山剑派",
 			"layer": "sect",
 			"place": "雪亭镇",
+			"mark": "封",
+			"banner": "3f6f8f",
+			"face": "common.npc.swordsman.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/swordsman/master.c",
 				"native: 势力线第一批 封山 B (剧情总纲 §4 第 1 条; 计划 build/plans/势力线第一批_计划.md §3 封山 B, owner 2026-11-09「按推荐开工」, 2026-11-10「合并后做封山 B」; DECISIONS「封山 B」)",
@@ -130,6 +133,9 @@
 			"name": "振远镖局",
 			"layer": "sect",
 			"place": "绮云镇",
+			"mark": "镖",
+			"banner": "a5562a",
+			"face": "cloud.npc.b_header",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — u/cloud/npc/b_header.c, d/city/npc/chen.c",
 				"native: 势力线第一批 天邪 A (剧情总纲 §4 第 2 条; 计划 build/plans/势力线第一批_计划.md §4 天邪 A, owner 2026-11-09「按推荐开工」; DECISIONS「天邪 A」)",
@@ -243,6 +249,9 @@
 			"name": "天邪派",
 			"layer": "sect",
 			"place": "水烟阁",
+			"mark": "邪",
+			"banner": "5a3f7a",
+			"face": "common.npc.fighter.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/fighter/master.c, champion.c, executioner.c; d/waterfog/npc/elder5.c, elder7.c",
 				"native: 势力线第一批 天邪 A (剧情总纲 §4 第 2 条; 计划 build/plans/势力线第一批_计划.md §4 天邪 A, owner 2026-11-09「按推荐开工」; DECISIONS「天邪 A」)",
@@ -385,6 +394,9 @@
 			"name": "绝尘派",
 			"layer": "sect",
 			"place": "青石村",
+			"mark": "尘",
+			"banner": "68757c",
+			"face": "common.npc.juechen.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/juechen/master.c",
 				"native: 势力线第一批 大会 A (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7 大会 A 与「九派的票」, §6「主线打完才进来的人」, §11 Q2 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 A」「虹台的票」)",
@@ -504,6 +516,9 @@
 			"name": "茅山派",
 			"layer": "sect",
 			"place": "灵心观",
+			"mark": "茅",
+			"banner": "b0832c",
+			"face": "common.npc.taoist.taolord",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/taoist/taolord.c",
 				"native: 势力线第一批 卧底 A (剧情总纲 §4 第 12 条「逆灵宫」, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 A, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 A」)",
@@ -653,6 +668,9 @@
 			"name": "晚月庄",
 			"layer": "sect",
 			"place": "晚月庄",
+			"mark": "月",
+			"banner": "b0557a",
+			"face": "common.npc.dancer.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/dancer/master.c, d/latemoon/room/npc/elon.c",
 				"native: 势力线第一批 大会 A (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7 大会 A 与「九派的票」, §6「主线打完才进来的人」, §11 Q2 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 A」「虹台的票」)",
@@ -768,6 +786,9 @@
 			"name": "山烟寺",
 			"layer": "sect",
 			"place": "山烟寺",
+			"mark": "烟",
+			"banner": "7a5a35",
+			"face": "common.npc.bonze.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/bonze/master.c",
 				"native: 势力线第一批 大会 A (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7 大会 A 与「九派的票」, §6「主线打完才进来的人」, §11 Q2 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 A」「虹台的票」)",
@@ -870,6 +891,9 @@
 			"name": "步玄派",
 			"layer": "sect",
 			"place": "乔阴县城",
+			"mark": "玄",
+			"banner": "2f6f5f",
+			"face": "common.npc.scholar.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/scholar/master.c",
 				"native: 势力线第一批 大会 A (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7 大会 A 与「九派的票」, §6「主线打完才进来的人」, §11 Q2 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 A」「虹台的票」)",
@@ -997,6 +1021,9 @@
 			"name": "花紫会",
 			"layer": "sect",
 			"place": "乔阴县城",
+			"mark": "紫",
+			"banner": "7a3f8f",
+			"face": "common.npc.beggar.master",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — daemon/class/beggar/master.c",
 				"native: 势力线第二批 花紫会 A (剧情总纲 §4「花紫会」; 计划 势力线第二批_计划.md §5 花紫会 A, §2 第 2、3 条, §7 第 5 行, §9 第 7 条, §10 第 5 行, §11 Q1 Q2 Q7 Q8, owner 2026-11-16「都按照推荐来」; DECISIONS「花紫会 A」)",
@@ -1079,6 +1106,9 @@
 			"name": "官府",
 			"layer": "tie",
 			"place": "乔阴 · 天驼关 · 京师",
+			"mark": "官",
+			"banner": "8f2a1f",
+			"face": "choyin.npc.judgeman",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — d/choyin/npc/judgeman.c, d/canyon/npc/general.c; the 朝廷 is the main story's",
 				"native: 势力线第一批 大会 A (剧情总纲 §4 势力线原则; 计划 build/plans/势力线第一批_计划.md §7 大会 A 与「九派的票」, §6「主线打完才进来的人」, §11 Q2 Q3, owner 2026-11-09「按推荐开工」; DECISIONS「大会 A」「虹台的票」)",
@@ -1251,6 +1281,9 @@
 			"name": "东方神教",
 			"layer": "secret",
 			"place": "绮云镇",
+			"mark": "教",
+			"banner": "2a2338",
+			"face": "latemoon.npc.room.annihi",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — u/cloud/npc/god.c, d/latemoon/room/npc/annihi.c",
 				"native: 势力线第一批 东方神教 A (计划 build/plans/势力线第一批_计划.md §5 东方神教 A, §0「朱鸿雪给过你一块黑木令」; DECISIONS「东方神教 A」) — the order taken, what was told of the 西厢, the 黑木令, the line ended in a 教主's blood",
@@ -1423,6 +1456,9 @@
 			"name": "逆灵宫",
 			"layer": "secret",
 			"place": "野羊山北麓",
+			"mark": "灵",
+			"banner": "1c2a24",
+			"face": "native.npc.shang_jue",
 			"sources": [
 				"native: 势力线第一批 封山 A (剧情总纲 §4 势力线清单 12 条, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §2 第 2 条, owner 2026-11-09「按推荐开工」; DECISIONS「势力名册」) — doc/help/plan:26–31",
 				"native: 势力线第一批 卧底 A (剧情总纲 §4 第 12 条「逆灵宫」, 势力线原则「声望页写句子，不写数字」; 计划 build/plans/势力线第一批_计划.md §6 逆灵宫 A, owner 2026-11-09「按推荐开工」; DECISIONS「卧底 A」)",

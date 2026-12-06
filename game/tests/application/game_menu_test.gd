@@ -96,6 +96,23 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	_check(ui.quest_page.chosen() == QuestPage.KEY_LOG and ui.combat_log.is_visible_in_tree(), "消息记录: its row shows the log")
 	await _key(tree, KEY_J)
 	_check(not menu.is_presented(), "the shown tab's key closes the menu")
+	# 声望 (DECISIONS「声望页」): the menu fills the page from the player; keys start on the chosen
+	# house's banner, and going along the beam chooses the next house.
+	var known: CharacterState = session.player_runtime().state
+	known.marks["程不平写了信"] = 1
+	known.marks["进了逆灵宫"] = 1
+	menu.present(GameMenu.Tab.STANDING)
+	await _frames(tree, 4)
+	var standing: StandingPage = ui.standing_page
+	_check(standing.is_visible_in_tree() and standing.banners.size() == 2 and standing.chosen() == &"court", "声望: a banner for each house that has something to say, the first chosen (%s)" % [standing.house_ids()])
+	_check(tree.root.gui_get_focus_owner() == standing.banner(&"court"), "声望: keys start on the chosen banner (%s)" % tree.root.gui_get_focus_owner())
+	await _key(tree, KEY_RIGHT)
+	await _frames(tree, 2)
+	_check(standing.chosen() == &"niling" and tree.root.gui_get_focus_owner() == standing.banner(&"niling") and standing.shown_text().contains("你进过那座黑砖道观。"), "声望: right along the beam chooses the next house")
+	known.marks.erase("程不平写了信")
+	known.marks.erase("进了逆灵宫")
+	ui.dismiss_current_panel()
+	_check(not menu.is_presented(), "Back closes 声望")
 
 	ui.open_martial_arts()
 	ui.ask_first("确定吗？", "确定", func() -> void: pass)
