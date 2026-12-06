@@ -52,6 +52,20 @@ const TITLE_MENU_PAD_TOP: int = 2
 const TITLE_MENU_TRIM_TOP: int = 8
 const TITLE_MENU_TRIM_BOTTOM: int = 2
 const HUD_CHIP_PAD := Vector4(10, 3, 10, 6)
+## The 系统 page's plaques (DECISIONS「系统页」; PlaqueMark draws the picture in the room at the
+## left and the line under the name): a tall one holds a name and a line, a low one a name.
+## Their pads leave that room: left = the picture's box, a tall one's foot = the line.
+const PLAQUE_TALL: float = 84.0
+const PLAQUE_LOW: float = 44.0
+## The room round the picture's box in a plaque, and between it and the name.
+const PLAQUE_BOX_MARGIN: float = 8.0
+const PLAQUE_BOX_GAP: float = 12.0
+const PLAQUE_PAD_BIG := Vector4(88, 4, 14, 36)
+const PLAQUE_SUNK_BIG := Vector4(88, 7, 14, 33)
+const PLAQUE_PAD_PLAIN := Vector4(88, 14, 14, 49)
+const PLAQUE_SUNK_PLAIN := Vector4(88, 17, 14, 46)
+const PLAQUE_PAD_LOW := Vector4(48, 6, 12, 9)
+const PLAQUE_SUNK_LOW := Vector4(48, 9, 12, 6)
 const HUD_CHIP_SUNK_PAD := Vector4(10, 6, 10, 3)
 const KIND := UiBlocks.Kind
 
@@ -161,6 +175,7 @@ func _init() -> void:
 	set_color("font_pressed_color", &"ToggleButton", Color("ffe9c2"))
 	set_color("font_hover_pressed_color", &"ToggleButton", Color("ffe9c2"))
 	_rows()
+	_plaques()
 	_menu()
 	_title(pixel)
 	_world()
@@ -330,6 +345,25 @@ func _rows() -> void:
 		set_color(state, &"SlotButton", UiPalette.BONE)
 	set_color("font_disabled_color", &"SlotButton", UiPalette.DIM)
 	set_font_size("font_size", &"SlotButton", BODY_SIZE)
+
+
+## The 系统 page's rows (DECISIONS「系统页」): a wooden plaque each, 继续 a lacquered one. Three
+## sizes of each: a name in the title's letters over a line, a name in the text's letters over
+## a line (a language whose names are long), a low one with the name alone (a small window).
+func _plaques() -> void:
+	var wood: Color = UiPalette.WOOD_SIDE.lerp(UiPalette.WOOD, 0.55)
+	for size: Array in [["Big", PLAQUE_PAD_BIG, PLAQUE_SUNK_BIG, PIXEL_SIZE], ["Plain", PLAQUE_PAD_PLAIN, PLAQUE_SUNK_PLAIN, BODY_SIZE], ["Low", PLAQUE_PAD_LOW, PLAQUE_SUNK_LOW, BODY_SIZE]]:
+		for kind: Array in [["Plaque", KIND.WOOD, wood, UiPalette.WOOD_SIDE.lerp(UiPalette.INK, 0.35), UiPalette.BONE, 113], ["PlaquePrimary", KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, Color("ffe9c2"), 127]]:
+			var name := StringName("%s%s" % [kind[0], size[0]])
+			_variation(name, &"Button")
+			_buttons(name, kind[1], kind[2], kind[3], kind[4], kind[5], size[1], size[2])
+			set_font_size("font_size", name, size[3])
+
+
+## The plaque a row of the 系统 page wears: `primary` 继续's lacquer; `tall` with a line under its
+## name, and then `big` its name in the title's letters.
+static func plaque(primary: bool, tall: bool, big: bool) -> StringName:
+	return StringName("%s%s" % ["PlaquePrimary" if primary else "Plaque", ("Big" if big else "Plain") if tall else "Low"])
 
 
 ## The game menu (DECISIONS「界面样式」): its window a panel with room inside, its tabs flat

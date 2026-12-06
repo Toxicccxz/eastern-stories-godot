@@ -43847,3 +43847,45 @@ msgstr "C"
 msgctxt "crest"
 msgid "灵"
 msgstr "N"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "Este jogo salvo é de outro personagem. Sobrescrever?"
+
+msgid "眼下没有要紧事。"
+msgstr "Nada urgente por enquanto."
+
+msgid "回到江湖"
+msgstr "De volta ao jianghu"
+
+msgid "这一程还没存过"
+msgstr "Jornada ainda não salva"
+
+msgid "上次存档：{when}"
+msgstr "Salvo: {when}"
+
+msgid "还没有存档"
+msgstr "Nenhum jogo salvo"
+
+msgid "{n} 份存档"
+msgstr "Jogos salvos: {n}"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "Jogos salvos: {n} (de outros: {m})"
+
+msgid "没存的进度会丢"
+msgstr "O progresso não salvo se perde"
+
+msgid "所在"
+msgstr "Local"
+
+msgid "时长"
+msgstr "Tempo"
+
+msgid "眼下"
+msgstr "Agora"
+
+msgid "存档栏"
+msgstr "Jogos salvos"
+
+msgid "本程"
+msgstr "Atual"

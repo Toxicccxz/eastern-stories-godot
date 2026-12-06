@@ -48526,3 +48526,45 @@ msgstr "Д"
 msgctxt "crest"
 msgid "灵"
 msgstr "Н"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "Это сохранение другого персонажа. Перезаписать его?"
+
+msgid "眼下没有要紧事。"
+msgstr "Срочных дел пока нет."
+
+msgid "回到江湖"
+msgstr "Назад в цзянху"
+
+msgid "这一程还没存过"
+msgstr "В этом пути ещё не сохранялись"
+
+msgid "上次存档：{when}"
+msgstr "Сохранено: {when}"
+
+msgid "还没有存档"
+msgstr "Сохранений пока нет"
+
+msgid "{n} 份存档"
+msgstr "Сохранений: {n}"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "Сохранений: {n}, чужих: {m}"
+
+msgid "没存的进度会丢"
+msgstr "Несохранённое пропадёт"
+
+msgid "所在"
+msgstr "Место"
+
+msgid "时长"
+msgstr "В игре"
+
+msgid "眼下"
+msgstr "Сейчас"
+
+msgid "存档栏"
+msgstr "Сохранения"
+
+msgid "本程"
+msgstr "Текущее"

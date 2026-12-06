@@ -4655,6 +4655,11 @@ msgstr ""
 msgid "覆盖这一位的存档？"
 msgstr ""
 
+#. before saving over a slot that holds another character's save.
+#: application/application_message_catalog.gd
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr ""
+
 #: application/application_message_catalog.gd
 msgid "读取这份存档？上次存档之后的进度会丢失。"
 msgstr ""
@@ -4715,6 +4720,46 @@ msgstr ""
 msgid "操作无法完成。"
 msgstr ""
 
+#. the 系统 page, this journey's 眼下 line when no objective stands.
+#: application/application_pause_overview.gd
+msgid "眼下没有要紧事。"
+msgstr ""
+
+#. the 系统 page, under 继续游戏.
+#: application/application_pause_overview.gd
+msgid "回到江湖"
+msgstr ""
+
+#. the 系统 page, under 存档: the character being played has no save yet.
+#: application/application_pause_overview.gd
+msgid "这一程还没存过"
+msgstr ""
+
+#. the 系统 page, under 存档: {when} how long ago ("3 分钟前") or the day.
+#: application/application_pause_overview.gd
+msgid "上次存档：{when}"
+msgstr ""
+
+#. the 系统 page, under 读档: no slot holds a save.
+#: application/application_pause_overview.gd
+msgid "还没有存档"
+msgstr ""
+
+#. the 系统 page, under 读档: {n} how many slots hold a save.
+#: application/application_pause_overview.gd
+msgid "{n} 份存档"
+msgstr ""
+
+#. the 系统 page, under 读档: {n} saves in all, {m} of them other characters'.
+#: application/application_pause_overview.gd
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr ""
+
+#. the 系统 page, under 返回主菜单.
+#: application/application_pause_overview.gd
+msgid "没存的进度会丢"
+msgstr ""
+
 #: application/application_slot_text.gd
 msgid "自动存档"
 msgstr ""
@@ -4754,11 +4799,6 @@ msgstr ""
 msgid "{slot}（来自不兼容的版本）"
 msgstr ""
 
-#. a slot row: {name} the character, saved as a ghost.
-#: application/application_slot_text.gd
-msgid "{name}（鬼魂）"
-msgstr ""
-
 #. a slot row: {place} where, {played} the time played, {saved} when it was saved.
 #: application/application_slot_text.gd
 msgid "{place}    时长 {played}    {saved}"
@@ -4768,6 +4808,11 @@ msgstr ""
 #. the status card's objective row (前两小时 A): {next} a guide chain's next step.
 #: application/application_slot_text.gd ui/world/shared_ui_status_card.gd
 msgid "目标：{next}"
+msgstr ""
+
+#. a slot row: {name} the character, saved as a ghost.
+#: application/application_slot_text.gd
+msgid "{name}（鬼魂）"
 msgstr ""
 
 #: application/application_slot_text.gd
@@ -13569,6 +13614,31 @@ msgstr ""
 #. the 偷窃 list's question: {npc} the one the player means to steal from.
 #: ui/world/steal_panel.gd
 msgid "想从{npc}身上偷什么？"
+msgstr ""
+
+#. the 系统 page, a short label before where the player stands ("Place").
+#: ui/world/system_paper.gd
+msgid "所在"
+msgstr ""
+
+#. the 系统 page, a short label before the time played ("Played").
+#: ui/world/system_paper.gd
+msgid "时长"
+msgstr ""
+
+#. the 系统 page, a short label before the objective now ("Next").
+#: ui/world/system_paper.gd
+msgid "眼下"
+msgstr ""
+
+#. the 系统 page, the heading over the save slots' slips: a noun ("Saves", "Save slots"), not the 存档 button's verb.
+#: ui/world/system_paper.gd
+msgid "存档栏"
+msgstr ""
+
+#. the 系统 page: a small seal on a save slip of the character being played now ("this journey"); as short as can be, one short word.
+#: ui/world/system_paper.gd
+msgid "本程"
 msgstr ""
 
 #: ui/world/tip_skip_chip.gd

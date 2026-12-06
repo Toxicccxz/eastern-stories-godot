@@ -46,12 +46,8 @@ static func row(summary: GameSaveSlotSummary, heading: String = "") -> String:
 		GameSaveSlotSummary.State.UNSUPPORTED:
 			# TRANSLATORS: a slot row: {slot} the slot's name, its save is from another version.
 			return TranslationServer.translate("{slot}（来自不兼容的版本）").format({"slot": title})
-	var who: String = summary.display_name
-	if summary.ghost:
-		# TRANSLATORS: a slot row: {name} the character, saved as a ghost.
-		who = TranslationServer.translate("{name}（鬼魂）").format({"name": who})
 	var lines: Array[String] = [
-		"%s    %s" % [title, who],
+		"%s    %s" % [title, named(summary.display_name, summary.ghost)],
 		# TRANSLATORS: a slot row: {place} where, {played} the time played, {saved} when it was saved.
 		TranslationServer.translate("{place}    时长 {played}    {saved}").format({"place": place(summary.zone_id), "played": played(summary.played_seconds), "saved": saved_at(summary.saved_at_utc)}),
 	]
@@ -59,6 +55,14 @@ static func row(summary: GameSaveSlotSummary, heading: String = "") -> String:
 		# TRANSLATORS: a slot row: {next} the objective at the save.
 		lines.append(TranslationServer.translate("目标：{next}").format({"next": TranslationServer.translate(summary.objective)}))
 	return "\n".join(lines)
+
+
+## A save's character as a row names them: a ghost as one.
+static func named(name: String, ghost: bool) -> String:
+	if not ghost:
+		return name
+	# TRANSLATORS: a slot row: {name} the character, saved as a ghost.
+	return TranslationServer.translate("{name}（鬼魂）").format({"name": name})
 
 
 ## "1:05" (hours:minutes played).

@@ -281,7 +281,7 @@ func capture(
 		session.world_interaction_random_source().capture_random_state(),
 		session.world_content_revision(),
 		true,
-	).with_floor_items(floor_snapshots).with_maze_notes(maze_notes).with_away_ms(session.away_owed_by_map()).with_day_seconds(session.day_clock().day_seconds()).with_sky(session.sky_state().level(), session.sky_state().minutes_left()).with_summary(session.played_seconds(), _objective(session.player_runtime().state))
+	).with_floor_items(floor_snapshots).with_maze_notes(maze_notes).with_away_ms(session.away_owed_by_map()).with_day_seconds(session.day_clock().day_seconds()).with_sky(session.sky_state().level(), session.sky_state().minutes_left()).with_summary(session.played_seconds(), objective_of(session.player_runtime().state))
 	# The autosave checks on its own thread (GameAutosave); the world goes on meanwhile. So
 	# does a Save in play (OldPineSessionLoadCoordinator.save_current_aside()).
 	if not checked:
@@ -326,7 +326,7 @@ static func check(snapshot: GameSaveSnapshot) -> OldPineWorldCaptureResult:
 
 
 ## The objective the slot list shows: the status card's 目标, whether its row is on or not.
-static func _objective(state: CharacterState) -> String:
+static func objective_of(state: CharacterState) -> String:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var quest: String = StoryQuestLog.objective(state, catalog.story_quests())
 	return quest if not quest.is_empty() else JournalLog.objective(state, catalog.journal_chains())
