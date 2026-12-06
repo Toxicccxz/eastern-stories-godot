@@ -105,7 +105,8 @@ func _wear() -> void:
 
 ## The picture's box inside the plaque.
 func box() -> Rect2:
-	var high: float = GameTheme.PLAQUE_TALL if _tall else GameTheme.PLAQUE_LOW
+	# As high as the plaque is meant to be, never more than it is (touch-sized rows differ).
+	var high: float = minf(GameTheme.PLAQUE_TALL if _tall else GameTheme.PLAQUE_LOW, maxf(size.y, 16.0))
 	var margin: float = GameTheme.PLAQUE_BOX_MARGIN if _tall else GameTheme.PLAQUE_BOX_MARGIN - 1.0
 	var side: float = high - margin * 2.0
 	# The plaque's face ends three texels over its foot (the edge under it).

@@ -37,7 +37,6 @@ const NAME_SIZE_LOW: int = 28
 const LOW: float = 430.0
 const DEAL_EACH: float = 0.07
 const DEAL_SECONDS: float = 0.3
-const PICTURES: String = "res://assets/textures/atlas/%s.png"
 
 var _overview: ApplicationPauseOverview
 var _face: Texture2D
@@ -69,13 +68,15 @@ func fill(overview: ApplicationPauseOverview) -> void:
 	_overview = overview
 	_fitted.clear()
 	_shape = -1
-	_pictures.clear()
+	# The new pictures are found before the old ones are let go: a refill keeps what it shows.
+	var pictures: Dictionary[StringName, Texture2D] = {}
 	_face = null
 	if overview != null:
 		_face = PersonPortraits.bust(PersonPortraits.player_id(String(overview.gender)))
 		for row: GameSaveSlotSummary in overview.rows():
 			if row.state == GameSaveSlotSummary.State.READY:
-				_pictures[row.slot_id] = picture_of(row.zone_id)
+				pictures[row.slot_id] = picture_of(row.zone_id)
+	_pictures = pictures
 	queue_redraw()
 
 
@@ -110,7 +111,7 @@ static func picture_of(zone_id: StringName) -> Texture2D:
 	if zone == null:
 		return null
 	var home: StringName = catalog.atlas().home_of(catalog, zone.map_id)
-	var file: String = PICTURES % (home if home != &"" else zone.map_id)
+	var file: String = "%s%s.png" % [AtlasPictures.DIRECTORY, home if home != &"" else zone.map_id]
 	return load(file) as Texture2D if ResourceLoader.exists(file) else null
 
 

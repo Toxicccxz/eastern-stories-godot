@@ -270,7 +270,6 @@ func _test_opening(tree: SceneTree) -> void:
 	var feel: FeelDefinition = GameContent.catalog().pacing().feel
 	var seconds: float = feel.menu_fade_seconds
 	var was_ms: int = feel._menu_fade_ms
-	_check(SystemPage.moving() == (seconds > 0.0), "「手感」 decides whether the page moves")
 	# TEST-ONLY: the feel on, whatever the data says.
 	feel._menu_fade_ms = 120
 	page.open()
@@ -289,6 +288,20 @@ func _test_opening(tree: SceneTree) -> void:
 	feel._menu_fade_ms = 0
 	page.show()
 	_check(not page.opening() and not page.is_processing() and is_equal_approx(rows[4].modulate.a, 1.0) and is_zero_approx(rows[4].position.x), "「手感」 off: the page is simply there")
+	# A page that enters the tree shown, the feel on (a dev scene, a recording): its opening
+	# began as it entered, and it goes on ticking once it is ready.
+	feel._menu_fade_ms = 120
+	var cold := SystemPage.new()
+	var cold_rows: Array[Button] = _pause_rows(cold)
+	cold.adopt(cold_rows[0], cold_rows[1], cold_rows[2], cold_rows[3], cold_rows[4])
+	cold.fill(_overview())
+	host.add_child(cold)
+	_check(cold.opening() and cold.is_processing(), "a page added shown opens, and ticks")
+	for _frame: int in 120:
+		await tree.process_frame
+		if not cold.opening():
+			break
+	_check(not cold.opening() and not cold.is_processing() and is_equal_approx(cold_rows[4].modulate.a, 1.0), "and comes to rest by itself")
 	feel._menu_fade_ms = was_ms
 	host.queue_free()
 	await tree.process_frame
@@ -301,7 +314,7 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	var files := ShellTests.MemoryFiles.new()
 	var profile: GameSaveStorageProfile = GameSaveStorageProfile.isolated_test("system-page")
 	var shell: ApplicationShellController = SHELL.instantiate()
-	shell.configure_before_start(profile, files, null, ShellTests.MemoryFiles.new())
+	shell.configure_before_start(profile, files, null, ShellTests.MemoryFiles.new(), null, LanguageCatalog.load_from())
 	tree.root.add_child(shell)
 	await _frames(tree, 8)
 	if shell.request_new_game_from_menu() and shell.shell_state().mode() == ApplicationShellState.Mode.RESULT:
@@ -326,7 +339,8 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	_check(page.adopted() and page.row_button(0) == shell.resume_button and page.row_button(4) == shell.return_button and PlaqueMark.of(shell.save_button) != null and save_row.vertical, "the pause's rows are the page's plaques")
 	var overview: ApplicationPauseOverview = page.overview()
 	_check(overview != null and overview.who() == "凌雪" and overview.run_id == session.item_id_allocator().scope and overview.run_id != &"" and overview.place() == ApplicationSlotText.place(session.player_runtime().world_location().zone_id), "the page is told of the journey being played: %s at %s" % [overview.who() if overview != null else "", overview.place() if overview != null else ""])
-	_check(page.mark(1).note() == overview.save_line() and page.mark(2).note() == overview.load_line() and page.mark(0).note() == "回到江湖" and not page.mark(3).note().is_empty(), "and its rows say so")
+	_check(page.mark(1).note() == overview.save_line() and page.mark(2).note() == overview.load_line() and page.mark(0).note() == "回到江湖", "and its rows say so")
+	_check(page.mark(3).note().ends_with("简体中文") and not page.mark(3).note().contains("跟随系统"), "设置 names the language shown, also while it follows the system: " + page.mark(3).note())
 	_check(overview.others() == 0 and page.paper.slip_count() >= 4, "a new journey: no other character's save; a slip for each slot")
 	# A save of this journey.
 	_check(shell.request_save_slots() and not page.adopted() and PlaqueMark.of(shell.save_button) == null and not save_row.vertical, "the slot list: the rows went home as buttons")
@@ -368,6 +382,24 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 		home = home and PlaqueMark.of(buttons[index]) == null and buttons[index].theme_type_variation == (&"PrimaryButton" if index == 0 else &"") and shell.pause_panel.is_ancestor_of(buttons[index])
 	_check(home and not page.adopted() and not save_row.vertical, "another tab: the buttons home in the pause panel, as they were")
 	menu.close()
+	await _frames(tree, 2)
+	# Pausing while the autosave is being written does not wait for it: the slips are the ones
+	# last read, and follow once the write is done.
+	var host: OldPineGameRuntimeHost = shell.runtime_host()
+	# TEST-ONLY: suites run with the autosave off (TestDeath); on for this moment.
+	TestDeath.use()
+	_check(host.autosave().begin(session, Time.get_ticks_msec() + 10_000_000), "an autosave sets off")
+	TestDeath.restore()
+	_check(shell.request_pause() and shell.menu_hosted() and host.saves_under_way() and shell._pause_rows_owed, "the pause shows at once, the write still under way")
+	# The write takes a second or more of real time, however fast the frames go by.
+	var until_ms: int = Time.get_ticks_msec() + 60_000
+	while (host.saves_under_way() or shell._pause_rows_owed) and Time.get_ticks_msec() < until_ms:
+		await tree.process_frame
+	await _frames(tree, 2)
+	var auto_at: int = _slip_of(page.paper, AUTO)
+	_check(not shell._pause_rows_owed and auto_at >= 0 and page.paper.slip_mine(auto_at) and page.paper.slip_row(auto_at).saved_at_utc == host.autosave_row().saved_at_utc, "the write done: the autosave's slip is the one just written")
+	_check(page.mark(2).note() == page.overview().load_line() and page.overview().saves() == 3, "and 读档's line counts it: " + page.mark(2).note())
+	_check(shell.request_resume(), "back in the world")
 	shell.queue_free()
 	await _frames(tree, 2)
 

@@ -95,6 +95,9 @@ signal interaction_changed
 var _pause_actions: Control
 ## The 系统 page wearing the pause's rows now (a WeakRef: the Session owns the page).
 var _pause_page: WeakRef
+## The 系统 page was told of the slots as last read, a save being written at the time: it is
+## told again once the write is done (_process).
+var _pause_rows_owed: bool = false
 var _pause_home: Node
 
 ## 现代基线 A (DECISIONS「存档位」): what the slot list is open for, where from, its rows (the
@@ -436,6 +439,11 @@ func _show_version() -> void:
 
 ## 分辨率's list follows the window to another monitor while 设置 is open.
 func _process(_delta: float) -> void:
+	if _pause_rows_owed and _host != null and not _host.request_pending() and not _host.saves_under_way():
+		_pause_rows_owed = false
+		var menu: GameMenu = _game_menu()
+		if menu != null and menu_hosted() and menu.system_page.adopted():
+			menu.system_page.fill(_pause_overview())
 	if settings_visible() and settings_editable() and _settings_service.current_screen() != _resolution_screen:
 		_configure_resolution_options(_selected_resolution())
 	if settings_visible():
@@ -716,18 +724,25 @@ func _pause_overview() -> ApplicationPauseOverview:
 	overview.played_seconds = session.played_seconds()
 	overview.objective = OldPineWorldSaveCapture.objective_of(player.state)
 	overview.run_id = session.item_id_allocator().scope
-	# A request under way (a save being written) has the files: the rows as last read.
-	overview.set_rows(_host.slots() if _host.request_pending() else _host.read_slots())
+	# A save being written (the player's, or one the game makes on its own thread: the
+	# autosave takes over a second) has the files: the rows as last read, and the page is told
+	# again once the write is done (_process). Pausing never waits for a write.
+	_pause_rows_owed = _host.request_pending() or _host.saves_under_way()
+	overview.set_rows(_host.slots() if _pause_rows_owed else _host.read_slots())
 	overview.settings_line = _settings_line()
 	return overview
 
 
-## 设置's line on the 系统 page: how the window is shown and the language ("窗口 · 简体中文").
+## 设置's line on the 系统 page: how the window is shown, where that can be chosen, and the
+## language shown ("窗口 · 简体中文"; the language in effect, also while it follows the system).
 func _settings_line() -> String:
 	var parts: Array[String] = []
-	for option: OptionButton in [window_mode_option, language_option]:
-		if option != null and option.selected >= 0:
-			parts.append(tr(option.get_item_text(option.selected)))
+	if _settings_service != null and _settings_service.can_edit_window_mode() and window_mode_option != null and window_mode_option.selected >= 0:
+		parts.append(tr(window_mode_option.get_item_text(window_mode_option.selected)))
+	if _localization != null and _settings_service != null:
+		var language: LanguageDefinition = _localization.language_for(_settings_service.committed_snapshot().language())
+		if language != null:
+			parts.append(language.name)
 	return " · ".join(parts)
 
 

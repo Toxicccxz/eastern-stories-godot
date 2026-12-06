@@ -69,7 +69,8 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_READY:
-			set_process(false)
+			# Ticking only while it opens (it may have begun to as it entered the tree, shown).
+			set_process(opening())
 		NOTIFICATION_SORT_CHILDREN:
 			_arrange()
 		NOTIFICATION_VISIBILITY_CHANGED:

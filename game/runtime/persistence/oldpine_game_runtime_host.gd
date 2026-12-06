@@ -353,6 +353,12 @@ func slots() -> Array[GameSaveSlotSummary]:
 	return _slots
 
 
+## Whether a save the game makes by itself (the autosave, 决战前, the 死前存档 copy) is being
+## written now, on its own thread.
+func saves_under_way() -> bool:
+	return (_autosave != null and _autosave.running()) or (_kept != null and _kept.running()) or (_death_save != null and _death_save.running())
+
+
 ## The slots' rows now (once the autosave under way is done).
 func read_slots() -> Array[GameSaveSlotSummary]:
 	_wait_saves()

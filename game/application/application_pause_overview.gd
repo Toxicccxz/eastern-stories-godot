@@ -9,8 +9,6 @@ extends RefCounted
 ## death card's 回到上次自动存档 tells it): slots may hold other characters' saves, and the
 ## lines that speak of "the last save" count this journey's alone.
 
-## The slips' order: the autosave, the player's three, then the two the game keeps.
-const ORDER: Array[StringName] = [&"auto", &"slot-1", &"slot-2", &"slot-3", &"keep", &"death"]
 ## A save older than this says its day, not how many hours ago.
 const DAY_SECONDS: int = 86400
 
@@ -33,7 +31,7 @@ func _init() -> void:
 	now_unix = int(Time.get_unix_time_from_system())
 
 
-## The slots as read, put in the slips' order.
+## The slots as read, put in the slips' order (_rank).
 func set_rows(rows: Array[GameSaveSlotSummary]) -> void:
 	_rows = rows.duplicate()
 	_rows.sort_custom(func(a: GameSaveSlotSummary, b: GameSaveSlotSummary) -> bool: return _rank(a.slot_id) < _rank(b.slot_id))
@@ -43,9 +41,15 @@ func rows() -> Array[GameSaveSlotSummary]:
 	return _rows
 
 
+## The slips' order: the autosave, the player's three, then the two the game keeps.
 static func _rank(slot_id: StringName) -> int:
-	var at: int = ORDER.find(slot_id)
-	return ORDER.size() if at < 0 else at
+	if slot_id == GameSaveSnapshot.AUTO_SLOT_ID:
+		return 0
+	var manual: int = GameSaveSnapshot.MANUAL_SLOT_IDS.find(slot_id)
+	if manual >= 0:
+		return 1 + manual
+	var kept: int = [GameSaveSnapshot.KEEP_SLOT_ID, GameSaveSnapshot.DEATH_SLOT_ID].find(slot_id)
+	return 100 + (kept if kept >= 0 else 2)
 
 
 ## Whether `row` holds a save of the journey being played.
