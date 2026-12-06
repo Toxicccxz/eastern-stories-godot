@@ -135,8 +135,8 @@ func _test_full_loot_inventory_equip_second_fight_loop(
 	panel.select_item(short_id)
 	_assert_true(panel.inspection_display().contains("短剑"), "typed Inspect renders authored short name")
 	_assert_true(panel.inspection_display().contains("粗制滥造的短剑"), "typed Inspect renders authored short description")
-	_assert_true(panel.inspection_display().contains("兵器：剑"), "typed Inspect renders sword category fact")
-	_assert_true(panel.inspection_display().contains("伤害：15"), "typed Inspect renders authored damage 15")
+	_assert_true(panel.inspection_display().contains("武器 · 剑"), "typed Inspect renders the kind line: a sword")
+	_assert_true(panel.inspection_display().contains("伤害 15"), "typed Inspect renders authored damage 15")
 	_assert_eq(operation_random.calls, 0, "Inventory open and Inspect consume zero Combat RNG")
 
 	panel.wield_requested.emit(short_id)
