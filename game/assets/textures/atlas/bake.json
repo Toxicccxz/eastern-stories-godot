@@ -1236,7 +1236,7 @@
     ]
    },
    "size": [
-    342,
+    341,
     243
    ]
   },
@@ -2259,113 +2259,113 @@
   "village.main": {
    "anchor": [
     203.4,
-    163.0
+    164.0
    ],
    "pins": {
     "door:canyon.pass": [
      388.5,
-     173.3
+     174.3
     ],
     "door:chuenyu.main": [
      336.6,
-     156.9
+     157.9
     ],
     "door:city.main": [
      307.2,
-     226.6
+     227.6
     ],
     "door:fanfang.cliff_road": [
      66.8,
-     124.7
+     125.7
     ],
     "door:village.farmhouse_house": [
      256.3,
-     165.5
+     166.5
     ],
     "door:village.icecave": [
      95.1,
-     113.6
+     114.6
     ],
     "door:village.liu_house": [
      247.8,
-     126.6
+     127.6
     ],
     "door:village.lord_house": [
      153.1,
-     209.0
+     210.0
     ],
     "door:village.melonguard_house": [
      187.0,
-     186.8
+     187.8
     ],
     "door:village.midlake": [
      149.5,
-     140.0
+     141.0
     ],
     "zone:village.field": [
      100.0,
-     183.5
+     184.5
     ],
     "zone:village.lakeside": [
      159.4,
-     146.5
+     147.5
     ],
     "zone:village.littlegarden": [
      239.3,
-     132.1
+     133.1
     ],
     "zone:village.melonfarm": [
      227.3,
-     186.3
+     187.3
     ],
     "zone:village.road1": [
      356.7,
-     182.1
+     183.1
     ],
     "zone:village.road2": [
      322.1,
-     217.8
+     218.8
     ],
     "zone:village.road3": [
      284.6,
-     193.3
+     194.3
     ],
     "zone:village.road4": [
      250.6,
-     171.0
+     172.0
     ],
     "zone:village.road5": [
      216.7,
-     148.8
+     149.8
     ],
     "zone:village.road6": [
      184.2,
-     127.5
+     128.5
     ],
     "zone:village.road7": [
      186.3,
-     168.7
+     169.7
     ],
     "zone:village.road8": [
      159.4,
-     186.3
+     187.3
     ],
     "zone:village.road9": [
      138.9,
-     199.7
+     200.7
     ],
     "zone:village.valley1": [
      84.5,
-     106.7
+     107.7
     ],
     "zone:village.valley2": [
      140.3,
-     94.2
+     95.2
     ]
    },
    "size": [
     442,
-    305
+    306
    ]
   },
   "waterfog.mountain": {
@@ -4910,7 +4910,7 @@
    "a": "canyon.pass",
    "at": [
     1996,
-    957
+    952
    ],
    "b": "guanbei.gorge",
    "file": "road_31",
@@ -5036,32 +5036,28 @@
      1039.0
     ],
     [
-     2748.0,
-     1039.0
+     2747.0,
+     1038.0
     ],
     [
-     2778.0,
-     1027.0
+     2772.0,
+     1023.0
     ],
     [
-     2789.0,
-     1017.0
+     2779.0,
+     1011.0
     ],
     [
-     2798.0,
-     1005.0
+     2785.0,
+     999.0
     ],
     [
-     2804.0,
-     992.0
+     2795.0,
+     973.0
     ],
     [
-     2807.0,
-     980.0
-    ],
-    [
-     2823.0,
-     934.0
+     2822.0,
+     935.0
     ]
    ],
    "stub_a": [
@@ -5069,8 +5065,8 @@
     1046
    ],
    "stub_b": [
-    2598,
-    957
+    2595,
+    952
    ]
   },
   {
