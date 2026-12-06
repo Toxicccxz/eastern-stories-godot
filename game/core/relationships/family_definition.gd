@@ -52,6 +52,10 @@ class SchoolGuide:
 	## The mark the player gets once the lesson ended (any verdict), "" none; such a lesson is no
 	## school's first look and leaves the 见识录's lesson line alone (CombatInsights.lesson_taken).
 	var done_mark: String = ""
+	## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): in the lesson the guide neither dodges nor
+	## parries (`lesson.takes_blows`), so a newcomer's blows land on him — a school that wins its
+	## hand by a blow taken (讨) could not show it to one who cannot hit.
+	var takes_blows: bool = false
 
 	func rounds_count() -> int:
 		return rounds.size()
@@ -123,6 +127,7 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 			guide.refuse_family = lesson.text("refuse_family")
 			guide.accept = lesson.text("accept")
 			guide.done_mark = lesson.text("done_mark")
+			guide.takes_blows = lesson.boolean("takes_blows", false)
 			if guide.rounds.is_empty() or guide.earned.is_empty() or guide.not_earned.is_empty():
 				lesson.fail("", "needs rounds, earned and not_earned")
 			lesson.finish()

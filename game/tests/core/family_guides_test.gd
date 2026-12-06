@@ -14,6 +14,7 @@ var _failures: Array[String] = []
 func run_all() -> Dictionary[String, Variant]:
 	_test_data()
 	_test_zhenyuan()
+	_test_huazi()
 	_test_hearsay_on_talk()
 	_test_insights()
 	_test_records()
@@ -73,6 +74,39 @@ func _test_zhenyuan() -> void:
 	_check(skill.groups == (["护", "撩", "劈"] as Array[String]), "春风快意刀's groups: 护 / 撩 / 劈: %s" % [skill.groups])
 	for move: CombatActionDefinition in skill.action_set().actions():
 		_check(skill.groups.has(move.group), "%s falls in a group: %s" % [move.action_id, move.group])
+
+
+## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): 花紫会's guide is 瓢儿张 by the well on
+## 南门广场 (two beats, so his 讨 can show), his master 陆得财, whose only condition (poor) has
+## no number to quote; three lines of hearsay in 乔阴 on 油流麻香手, none in system words, none
+## naming 七娘 (her line is H2's, after one is grown); the groups the moves fall in.
+func _test_huazi() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var family: FamilyDefinition = catalog.family(&"family.huazi")
+	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"spicyclaw")
+	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 3 and family.origin.begins_with("native"), "花紫会: 瓢儿张 the town points to, three lines of hearsay, the origin named")
+	_check(guide != null and guide.npc_id == &"native.npc.piao_zhang" and guide.master_id == &"common.npc.beggar.master" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and catalog.guide_of_npc(&"native.npc.piao_zhang") == guide, "油流麻香手's guide is 瓢儿张, 陆得财 his master, four lines, three rounds")
+	_check(guide.takes_blows and not catalog.guide_for(&"liuh-ken").takes_blows and not catalog.guide_for(&"spring-blade").takes_blows, "瓢儿张 takes the blows in his lesson (讨 needs the player's blow to land); the other guides keep their guard")
+	var piao: NpcDefinition = catalog.npc(&"native.npc.piao_zhang")
+	_check(piao != null and piao.beats == 2 and piao.can_speak(), "瓢儿张 speaks and fights with two beats, so his 讨 can show in the lesson")
+	var teach: Array[NpcInquiryRule] = piao.talk().inquiry_rules("打法")
+	_check(teach.size() == 1 and teach[0].hearsay == "taught/spicyclaw" and teach[0].lines.size() == 4 and teach[0].lines[3].text.contains("一百文"), "瓢儿张 answers 打法; 陆得财's condition said in words (it has no number)")
+	var npcs: Array[StringName] = []
+	for line: FamilyDefinition.Hearsay in family.hearsay:
+		npcs.append(line.npc_id)
+		_check(line.skill_id == &"spicyclaw" and line.topic == "油流麻香手" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("七娘"), "a line on 油流麻香手, to anyone, no system word, no 七娘: " + line.say)
+		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("油流麻香手"), "%s can be asked 油流麻香手" % line.npc_id)
+	_check(npcs == ([&"choyin.npc.dumpling_seller", &"choyin.npc.cake_vendor", &"choyin.npc.cityguard"] as Array[StringName]), "乔阴's 卖包子的, 卖饼大叔, 守城官兵: %s" % [npcs])
+	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("七娘"), "no system word, no 七娘 in the guide's lines: " + said)
+	var skill: SkillDefinition = catalog.skill(&"spicyclaw")
+	_check(skill.groups == (["黏", "晃", "掼"] as Array[String]), "油流麻香手's groups: 黏 / 晃 / 掼: %s" % [skill.groups])
+	var grouped: Dictionary[String, Array] = {}
+	for move: CombatActionDefinition in skill.action_set().actions():
+		_check(skill.groups.has(move.group), "%s falls in a group: %s" % [move.action_id, move.group])
+		grouped.get_or_add(move.group, []).append(move.tag)
+	_check(grouped.get("黏", []) == [CombatMoveTags.QUICK, CombatMoveTags.GUARD, CombatMoveTags.QUICK] and grouped.get("晃", []) == [CombatMoveTags.FEINT, CombatMoveTags.FEINT] and grouped.get("掼", []) == [CombatMoveTags.HEAVY, CombatMoveTags.HEAVY], "黏: 毒龙扑舟 / 青蛇十段锦 / 随棍上身; 晃 the two feints; 掼 the two heavies: %s" % [grouped])
+	_check(skill.skeleton != null and skill.skeleton.style_word == "讨打" and skill.skeleton.style_line.begins_with("先挨一下") and not skill.skeleton.style_line.contains("拍"), "麻香手's way in one plain sentence: " + skill.skeleton.style_line)
 
 
 ## Each line of hearsay is a rule put first on the NPC's topic, with its key; the guide's

@@ -49,6 +49,9 @@ wrong. This catches them. Rules (docs/production/english_style.md):
   forms você|m|f, {n:te|o|a}); no ¿ ¡; no tu-verbs of Portugal (vós, vosso), no word from the
   style guide's never list
 
+A message under the context "crest" is a house's mark on its banner (the 声望 page): one
+character, or one or two letters, and no two houses the same.
+
 A message under the context "lit" is the forms a sentence writes a name in (Town Square → square;
 several with | between), which the game looks for to light the name in a line (KeySpans): any
 message the template has may get one.
@@ -153,6 +156,7 @@ def problems_in(po: Path, pot: Path = POT) -> list[str]:
     russian = po.stem.startswith("ru")
     spanish = po.stem.startswith("es")
     portuguese = po.stem.startswith("pt")
+    crests: dict[str, str] = {}
     for ctx, msgid, msgstr in parse(po):
         where = f"{po.name}: {msgid[:40]!r}"
         if (ctx, msgid) not in known:
@@ -160,6 +164,14 @@ def problems_in(po: Path, pot: Path = POT) -> list[str]:
             continue
         if not msgstr:
             continue
+        if ctx == "crest":
+            # A house's mark on its banner (StandingBanner): it stands in a small disc, and it is
+            # how a banner is told from the next one.
+            if len(msgstr) > 2:
+                problems.append(f"{where}: a crest is one character, or one or two letters")
+            if msgstr in crests:
+                problems.append(f"{where}: the crest {msgstr!r} is already {crests[msgstr]!r}'s")
+            crests.setdefault(msgstr, msgid)
         if sorted(PRINTF.findall(msgid)) != sorted(PRINTF.findall(msgstr)):
             problems.append(f"{where}: %s/%d slots differ")
         for token in TOKENS:

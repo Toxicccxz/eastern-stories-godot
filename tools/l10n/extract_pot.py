@@ -383,6 +383,8 @@ def extract_content(document: object, relative: str, catalog: Catalog) -> None:
         for faction in document["factions"]:
             if isinstance(faction, dict) and isinstance(faction.get("place"), str):
                 catalog.add(faction["place"], relative, note=f"{faction.get('id', '')} place")
+            if isinstance(faction, dict) and isinstance(faction.get("crest"), str):
+                catalog.add(faction["crest"], relative, context="crest", note=f"{faction.get('name', '')}'s crest on its banner: ONE character (or one or two letters), a different one for each house")
     # A document's own list of lines (day_phases.json sky_levels: natured.c's weather_msg).
     if isinstance(document, dict):
         for key, value in document.items():

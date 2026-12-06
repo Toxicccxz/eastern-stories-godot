@@ -13,6 +13,7 @@ extends Theme
 ##            lacquer), DangerButton (dark lacquer), ChipButton (bronze), RowButton (a list
 ##            row, a board only when chosen), SlotButton (an iron-banded board), ToggleButton
 ##            (a choice that stays chosen: lacquer while down), TabButton (a page's tab)
+##            BagRowButton, BagPatchButton (the 背包's rows and sections on its cloth)
 ##   menu     MenuWindow (the game menu's window: a panel with room inside)
 ##   world    HudCard (the status card), DialoguePanel (the talk box), PaperPanel (a speech
 ##            bubble: a torn scrap), BannerPanel (the arrival banner, a room's text) with
@@ -247,6 +248,65 @@ func _buttons(kind_name: StringName, kind: int, top: Color, side: Color, text: C
 	set_font_size("font_size", kind_name, BODY_SIZE)
 
 
+## The 背包's rows and section patches lie on its blue cloth (背包页, DECISIONS「背包页」): a row
+## is the cloth itself until the pointer is on it, a paler blue with a lantern edge once read; a
+## section is a patch of the same blue, the one shown its undyed side.
+func _bag_rows(row_pad: Vector4) -> void:
+	_variation(&"BagRowButton", &"RowButton")
+	var plain := StyleBoxFlat.new()
+	plain.draw_center = false
+	plain.border_width_bottom = 1
+	plain.border_color = Color(UiPalette.COTTON, 0.08)
+	var under := StyleBoxFlat.new()
+	under.bg_color = UiPalette.INDIGO_HOVER
+	var read := StyleBoxFlat.new()
+	read.bg_color = UiPalette.INDIGO_LIGHT
+	read.border_width_left = 3
+	read.border_width_top = 1
+	read.border_width_bottom = 1
+	read.border_color = UiPalette.LANTERN
+	for box: StyleBoxFlat in [plain, under, read]:
+		box.content_margin_left = 10.0
+		box.content_margin_top = 3.0
+		box.content_margin_right = row_pad.z
+		box.content_margin_bottom = 3.0
+		box.anti_aliasing = false
+	set_stylebox("normal", &"BagRowButton", plain)
+	set_stylebox("disabled", &"BagRowButton", plain)
+	set_stylebox("hover", &"BagRowButton", under)
+	for state: String in ["pressed", "hover_pressed"]:
+		set_stylebox(state, &"BagRowButton", read)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		set_color(state, &"BagRowButton", UiPalette.COTTON_TEXT)
+	_variation(&"BagPatchButton", &"Button")
+	var patch := Vector4(8, 5, 8, 6)
+	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH, patch))
+	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_HOVER, patch))
+	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_OFF, patch))
+	for state: String in ["pressed", "hover_pressed"]:
+		set_stylebox(state, &"BagPatchButton", _patch(UiPalette.UNDYED, patch))
+	set_stylebox("focus", &"BagPatchButton", UiBlocks.rim())
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		set_color(state, &"BagPatchButton", UiPalette.COTTON)
+	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		set_color(state, &"BagPatchButton", UiPalette.INDIGO_DEEP)
+	set_color("font_disabled_color", &"BagPatchButton", Color(UiPalette.COTTON, 0.4))
+	set_font_size("font_size", &"BagPatchButton", BODY_SIZE)
+
+
+func _patch(face: Color, content: Vector4) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = face
+	box.set_border_width_all(2)
+	box.border_color = UiPalette.INDIGO_SEAM
+	box.anti_aliasing = false
+	box.content_margin_left = content.x
+	box.content_margin_top = content.y
+	box.content_margin_right = content.z
+	box.content_margin_bottom = content.w
+	return box
+
+
 ## A list row is flat until chosen: hovered it is a dark board, chosen (pressed) a warm one.
 ## A save slot is an iron-banded board, warmer when hovered.
 func _rows() -> void:
@@ -270,6 +330,7 @@ func _rows() -> void:
 	set_color("font_hover_pressed_color", &"RowButton", UiPalette.LANTERN)
 	set_color("font_disabled_color", &"RowButton", UiPalette.DIM)
 	set_font_size("font_size", &"RowButton", BODY_SIZE)
+	_bag_rows(row_pad)
 	_variation(&"SlotButton", &"Button")
 	var slot_pad := Vector4(30, 10, 16, 12)
 	var slot_sunk := Vector4(30, 13, 16, 9)
@@ -359,6 +420,18 @@ func _world() -> void:
 	set_color("font_shadow_color", &"PlaceCaption", Color(0, 0, 0, 0.45))
 	set_constant("shadow_offset_y", &"PlaceCaption", PIXEL_STEP)
 	_label(&"NameLabel", UiPalette.LANTERN, BODY_SIZE)
+
+
+## A scroll's bar in two flat colours (a page with its own ground: the 背包's cloth and tag).
+static func tint_scroll(scroll: ScrollContainer, track: Color, grab: Color) -> void:
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = track
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = grab
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll", groove)
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, grabber)
 
 
 ## A bar in the interface's way: square, on a dark groove, its fill a block with a darker

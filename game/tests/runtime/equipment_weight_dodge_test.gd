@@ -73,8 +73,8 @@ func _test_details_page_and_combat() -> void:
 	var map: WorldMapController = _session.active_map() as WorldMapController
 	for pair: Array in [[&"test:sword", LONG_SWORD], [&"test:leather", LEATHER], [&"test:thin", THIN_SWORD]]:
 		_add_item(pair[0], pair[1]) # TEST-ONLY
-	_check(_details(map, &"test:sword").contains("伤害：25\n轻功：-2"), "the sword's details: 轻功：-2 — " + _details(map, &"test:sword"))
-	_check(_details(map, &"test:leather").contains("防护：+5\n轻功：-2"), "the leather's details: 轻功：-2")
+	_check(_details(map, &"test:sword").contains("伤害 25\n轻功 -2"), "the sword's details: 轻功 -2 — " + _details(map, &"test:sword"))
+	_check(_details(map, &"test:leather").contains("防护 +5\n轻功 -2"), "the leather's details: 轻功 -2")
 	_check(not _details(map, &"test:thin").contains("轻功"), "a light sword shows no 轻功")
 	_hud.close_inventory()
 	_hud.open_martial_arts()

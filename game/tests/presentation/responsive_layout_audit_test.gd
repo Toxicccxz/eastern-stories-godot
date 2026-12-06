@@ -248,6 +248,16 @@ func _cycle_surface(tree: SceneTree, shell: ApplicationShellController, surface:
 		for panel: Node in surface.find_children("*", "PanelContainer", true, false):
 			if (panel as Control).is_visible_in_tree():
 				_check(next.content_rect().grow(0.5).encloses((panel as Control).get_global_rect()), "reflow visible panel stays inside the window: %s %s at %s: %s" % [surface.name, (panel as Control).name, screen, (panel as Control).get_global_rect()])
+		# The 背包 lays its own parts out (no panel among them): each stays on its cloth, and the
+		# cloth inside the window's width.
+		if surface is PlayerInventoryPanel:
+			var cloth: BagCloth = (surface as PlayerInventoryPanel).cloth
+			var window: Rect2 = next.content_rect().grow(0.5)
+			_check(cloth.get_global_rect().position.x >= window.position.x and cloth.get_global_rect().end.x <= window.end.x, "reflow: the 背包's cloth inside the window's width at %s: %s" % [screen, cloth.get_global_rect()])
+			for part: Control in [cloth.rail, cloth.list_scroll, cloth.purse, cloth.burden_note, cloth.tag, cloth.figure]:
+				if part.is_visible_in_tree():
+					_check(cloth.get_global_rect().grow(0.5).encloses(part.get_global_rect()), "reflow: the 背包's %s stays on its cloth at %s: %s in %s" % [part.name, screen, part.get_global_rect(), cloth.get_global_rect()])
+			_check(cloth.figure.visible != cloth.burden_note.visible, "reflow: the 负重 is shown once at %s, at the body's foot or on the 钱袋's row" % [screen])
 		_upright_text(surface, "%s at %s" % [surface.name, screen])
 
 

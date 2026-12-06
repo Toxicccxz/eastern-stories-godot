@@ -7081,8 +7081,8 @@ msgstr "Cintura"
 msgid "负重 {percent}%"
 msgstr "Carga {percent}%"
 
-msgid "{section} {count}"
-msgstr "{section} {count}"
+#~ msgid "{section} {count}"
+#~ msgstr "{section} {count}"
 
 msgid "钱袋：{coins}"
 msgstr "Bolsa: {coins}"
@@ -7099,29 +7099,29 @@ msgstr "Você não leva nem um wen."
 msgid "合计价值：{value} 文"
 msgstr "Valor total: {value} wen"
 
-msgid "类别：%s"
-msgstr "Categoria: %s"
+#~ msgid "类别：%s"
+#~ msgstr "Categoria: %s"
 
-msgid "装备：%s"
-msgstr "Equipado: %s"
+#~ msgid "装备：%s"
+#~ msgstr "Equipado: %s"
 
-msgid "兵器：%s"
-msgstr "Arma: %s"
+#~ msgid "兵器：%s"
+#~ msgstr "Arma: %s"
 
-msgid "伤害：%d"
-msgstr "Dano: %d"
+#~ msgid "伤害：%d"
+#~ msgstr "Dano: %d"
 
-msgid "数量：%d"
-msgstr "Quantidade: %d"
+#~ msgid "数量：%d"
+#~ msgstr "Quantidade: %d"
 
 msgid "价值：%d"
 msgstr "Valor: %d"
 
-msgid "部位：%s"
-msgstr "Parte: %s"
+#~ msgid "部位：%s"
+#~ msgstr "Parte: %s"
 
-msgid "防护：%+d"
-msgstr "Proteção: %+d"
+#~ msgid "防护：%+d"
+#~ msgstr "Proteção: %+d"
 
 msgid "里面有："
 msgstr "Contém:"
@@ -7183,8 +7183,8 @@ msgstr "Guardar em %s"
 msgid "丢下"
 msgstr "Largar"
 
-msgid "轻功：%+d"
-msgstr "Qinggong: %+d"
+#~ msgid "轻功：%+d"
+#~ msgstr "Qinggong: %+d"
 
 msgid "{item} · {slot}"
 msgstr "{item} · {slot}"
@@ -43303,6 +43303,86 @@ msgstr "Uma folha de modelo em escrita regular pequena, o papel cortado no salã
 msgid "砚里还是那一夜磨的墨。\n"
 msgstr "Na pedra de tinta ainda está a tinta que você moeu naquela noite.\n"
 
+msgctxt "bag"
+msgid "头"
+msgstr "Cabeça"
+
+msgctxt "bag"
+msgid "颈"
+msgstr "Pescoço"
+
+msgctxt "bag"
+msgid "衣"
+msgstr "Roupa"
+
+msgctxt "bag"
+msgid "甲"
+msgstr "Armadura"
+
+msgctxt "bag"
+msgid "披"
+msgstr "Sobreveste"
+
+msgctxt "bag"
+msgid "腰"
+msgstr "Cintura"
+
+msgctxt "bag"
+msgid "靴"
+msgstr "Botas"
+
+msgctxt "bag"
+msgid "兵"
+msgstr "Arma"
+
+msgctxt "bag"
+msgid "副"
+msgstr "Mão secundária"
+
+msgctxt "bag"
+msgid "盾"
+msgstr "Escudo"
+
+msgctxt "bag"
+msgid "腕"
+msgstr "Pulsos"
+
+msgctxt "bag"
+msgid "指"
+msgstr "Dedo"
+
+msgctxt "bag"
+msgid "手"
+msgstr "Mãos"
+
+msgctxt "bag"
+msgid "足"
+msgstr "Pés"
+
+msgid "在身"
+msgstr "Equipado"
+
+msgid "脚部"
+msgstr "Pés"
+
+msgid "佩"
+msgstr "na mão"
+
+msgid "穿"
+msgstr "em uso"
+
+msgctxt "bag"
+msgid "伤害"
+msgstr "Dano"
+
+msgctxt "bag"
+msgid "防护"
+msgstr "Proteção"
+
+msgctxt "bag"
+msgid "轻功"
+msgstr "Qinggong"
+
 msgid "坟 · 祭扫"
 msgstr "túmulo · cuidar dele"
 
@@ -43614,6 +43694,159 @@ msgstr "Página de um manual de sabre"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "Uma página amarelada de um manual de sabre, com um canto chamuscado. Traz o oitavo golpe do Sabre alegre da brisa primaveral, com um título de cinco caracteres: Despedida no Pavilhão Longo. Embaixo, uma linha em letra pequena: \"Passa às filhas dos Wen, nunca a outro sobrenome\".\n"
+
+msgid "讨"
+msgstr "Esmola"
+
+msgid "挨打讨回 1 手"
+msgstr "+1 turno quando te acertam"
+
+msgid "黏"
+msgstr "Grudar"
+
+msgid "晃"
+msgstr "Gingar"
+
+msgid "掼"
+msgstr "Arremessar"
+
+msgid "讨打"
+msgstr "Pedir pancada"
+
+msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
+msgstr "Primeiro leve um: se o oponente te acerta, siga esse golpe e cobre um turno de volta; sem golpe, sem turno extra."
+
+msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
+msgstr "A Mão de pimenta? A mão de um mendigo não tem segredo além deste: primeiro leve um. Seu soco me acerta, e eu me grudo seguindo esse soco — \"Subir pelo porrete\" — e cobro um turno de volta."
+
+msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
+msgstr "Então esse turno é mendigado. Se você não me bate, não cobro nada; se erra, ou se eu aparo, também não: só conta se acertar."
+
+msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
+msgstr "Mas o turno mendigado se paga com sangue. Quanto mais pesada a mão do oponente, mais caro sai: levar um golpe pesado por um turno é mau negócio. Contra quem só se cobre e não bate, ou só ginga e não acerta, você não cobra turno nenhum."
+
+msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
+msgstr "Quer entrar na Irmandade dos Mendigos? O Cabeça do Dragão só aceita os pobres: quem consegue tirar cem moedas do bolso, ele não quer. Se quiser, troque uns golpes comigo antes; estes ossos velhos aguentam."
+
+msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
+msgstr "Tá bom, três rodadas. Pode mandar ver em mim, que este velho mendigo está acostumado a apanhar."
+
+msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
+msgstr "Viu? Você me acertou, e eu me grudei seguindo esse golpe e cobrei um turno de volta: é isso que chamamos de \"Esmola\". Os turnos da Mão de pimenta saem na base da pancada."
+
+msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
+msgstr "Três rodadas e você não me acertou nenhuma vez: se você não me bate, não tenho o que cobrar, e só sobram os dois turnos de sempre. É assim a Mão de pimenta contra quem não bate."
+
+msgid "你挨了我那一下，顺手就讨回来了，讨得对。记着：挨得值，才讨。"
+msgstr "Você levou uma minha e cobrou na hora; bem cobrado. Lembre: só aguente um golpe quando valer a pena."
+
+msgid "你身上带着伤，挨不起打。先去把伤养好再来。"
+msgstr "Você está {jogador:ferido|ferida}; não aguenta apanhar. Vá se curar primeiro e depois volte."
+
+msgid "你是别派的人。叫花子的手艺，不拆给外人看。"
+msgstr "Você é de outra escola. O ofício de mendigo não se mostra a quem é de fora."
+
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
+msgstr "Uma rodada não é um golpe, são vários turnos. Você faz um, eu faço um; quem leva um golpe e continua de pé ganha mais um."
+
+msgid "来，往我身上打。打中了，看我怎么顺着你那一下贴上来。"
+msgstr "Vamos, bata em mim. Quando acertar, veja como eu me grudo seguindo o seu golpe."
+
+msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回来。"
+msgstr "Última rodada. Tente você também: deixe eu te acertar um e depois siga esse golpe para cobrar de volta."
+
+msgid "麻香手？井边那个瓢儿张就会。前些天有个愣头青揍了他一拳，他顺着那一拳就贴上去了，反手一抓，那小子半天没缓过气来。"
+msgstr "A Mão de pimenta? O Zhang da Concha, lá do poço, sabe. Outro dia um cabeça-quente deu um soco nele, e ele se grudou seguindo o soco e agarrou de volta: o rapaz levou um tempão pra recuperar o fôlego."
+
+msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
+msgstr "Os mendigos da Irmandade brigam ao contrário: os outros têm medo de apanhar, eles esperam a pancada; levam uma e devolvem um turno. Mas se apanharem demais, caem como qualquer um."
+
+msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
+msgstr "As mãos desses mendigos são difíceis de aparar: você nem consegue se cobrir e a garra já está na sua cara. Mas não aguentam o que é pesado: acertei um em cheio com as costas do sabre, e o que ele cobrou depois saiu mole. Quer ser discípulo do Cabeça do Dragão deles? Dizem que só aceita quem não tem dinheiro."
+
+msgid "瓢儿张"
+msgstr "Zhang da Concha"
+
+msgid "花紫会五结弟子"
+msgstr "Discípulo de cinco nós da Irmandade dos Mendigos"
+
+msgid "瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n"
+msgstr "Zhang da Concha é um mendigo velho e magricela, com uma concha d'água lascada pendurada na cintura e cinco nós no odre de couro. Passa o dia de cócoras junto ao poço da Praça do Portão Sul, e cada vez que alguém tira água, estende a concha pedindo um gole. Tem o rosto e os braços cheios de hematomas, os velhos debaixo dos novos, e nem liga: \"Levo uma pancada, ganho um gole; não perco nada\".\n"
+
+msgid "人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
+msgstr "Me chamam de Zhang da Concha. A concha é para pedir água; Zhang era o sobrenome do meu pai.\n"
+
+msgid "南门广场。井水甜，打水的人多，讨口水喝不难。\n"
+msgstr "A Praça do Portão Sul. A água do poço é doce, e como muita gente tira água, um gole não é difícil de pedir.\n"
+
+msgid "结"
+msgstr "Nós"
+
+msgid "五个结。叫花子一个结一层辈分，我这五个，是挨了半辈子打挨出来的。\n"
+msgstr "Cinco nós. Para um mendigo, cada nó é um degrau; estes meus cinco custaram meia vida de pancada.\n"
+
+msgid "瓢"
+msgstr "Concha"
+
+msgid "这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
+msgstr "Esta concha anda comigo há trinta anos. A lasca foi de aparar um porrete que ia em alguém: o porrete não pegou no homem, pegou na concha.\n"
+
+msgid "瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n"
+msgstr "Zhang da Concha estende a concha até o balde de alguém, pede um gole e estala os lábios.\n"
+
+msgid "瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n"
+msgstr "Zhang da Concha esfrega um hematoma no braço e dá uma risadinha.\n"
+
+msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+msgstr "Zhang da Concha se encosta na borda do poço com os olhos semicerrados, mas o dedo vai marcando o compasso com a caneca da corda do poço.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "V"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "E"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "R"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "D"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "M"
+
+msgctxt "crest"
+msgid "月"
+msgstr "L"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "B"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "P"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "I"
+
+msgctxt "crest"
+msgid "官"
+msgstr "G"
+
+msgctxt "crest"
+msgid "教"
+msgstr "C"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "N"
 
 msgid "这是另一位角色的存档。覆盖它？"
 msgstr "Este jogo salvo é de outro personagem. Sobrescrever?"

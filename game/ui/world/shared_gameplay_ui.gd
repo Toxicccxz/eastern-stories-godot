@@ -905,13 +905,11 @@ func _build_menu() -> void:
 	arts_page = MartialArtsPage.new()
 	arts_page.name = "MartialArtsPage"
 	# 界面重做 2: the 背包 takes the window's height; its list and item read scroll on their
-	# own. The panel is the page, so the menu asks it where keys and pad start.
+	# own. The panel is the page, so the menu asks it where keys and pad start; its cloth is
+	# its own ground (背包页).
 	inventory_page = inventory_panel
 	inventory_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# The tab names it and the window closes it: the panel's own title and 关闭 go.
 	inventory_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	for path: String in ["Margin/VBox/Title", "Margin/VBox/Separator", "Margin/VBox/PlayerInventoryCloseButton"]:
-		inventory_panel.get_node(path).queue_free()
 	quest_page = QuestPage.new()
 	quest_page.see_on_map = func(target: StoryQuestDefinition.Target) -> void:
 		menu.show_tab(GameMenu.Tab.MAP)
@@ -1034,7 +1032,7 @@ func menu_tab_shown(tab: int) -> void:
 		GameMenu.Tab.STANDING:
 			if _session != null:
 				_session.record_journal()
-			standing_page.fill(Callable() if _session == null else _session.quest_condition_test())
+			standing_page.fill(Callable() if _session == null else _session.quest_condition_test(), null if _player == null else _player.state)
 		GameMenu.Tab.CODEX:
 			if _session != null:
 				_session.record_journal()

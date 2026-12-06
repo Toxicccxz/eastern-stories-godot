@@ -432,6 +432,7 @@ msgstr ""
 #. native.npc.liaochen_sanyen gender
 #. native.npc.assembly_liaochen gender
 #. native.npc.he_shouzhuo gender
+#. native.npc.piao_zhang gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -680,16 +681,12 @@ msgstr ""
 msgid "尸体"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn scenes/ui/player_inventory_panel.tscn ui/world/give_panel.gd
+#: scenes/ui/oldpine_loot_panel.tscn ui/world/give_panel.gd
 msgid "空无一物"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn scenes/ui/player_inventory_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/shared_ui_nearby.gd
+#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/shared_ui_nearby.gd
 msgid "关闭"
-msgstr ""
-
-#: scenes/ui/player_inventory_panel.tscn ui/common/key_bindings_page.gd ui/world/game_menu.gd
-msgid "背包"
 msgstr ""
 
 #. es2:d/canyon/camp1 short
@@ -5448,6 +5445,10 @@ msgid "连"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
+msgid "讨"
+msgstr ""
+
+#: core/combat/decision/combat_school_skeleton.gd
 msgid "对方打空得 1 手"
 msgstr ""
 
@@ -5457,6 +5458,10 @@ msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
 msgid "换招连打得 1 手"
+msgstr ""
+
+#: core/combat/decision/combat_school_skeleton.gd
+msgid "挨打讨回 1 手"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
@@ -8158,12 +8163,12 @@ msgstr ""
 msgid "没手了"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手（{word}）"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手"
 msgstr ""
@@ -10127,7 +10132,7 @@ msgstr ""
 msgid "$N这一笔没收住，身形还滞着。"
 msgstr ""
 
-#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连).
+#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N抢得一手（{label}）！"
 msgstr ""
@@ -10775,11 +10780,11 @@ msgstr ""
 msgid "风：{quarter}风 {arrow}"
 msgstr ""
 
-#: runtime/world/player_inventory_row_projection.gd
+#: runtime/world/player_inventory_row_projection.gd ui/world/bag_figure.gd
 msgid "主手"
 msgstr ""
 
-#: runtime/world/player_inventory_row_projection.gd
+#: runtime/world/player_inventory_row_projection.gd ui/world/bag_figure.gd
 msgid "副手"
 msgstr ""
 
@@ -10924,7 +10929,7 @@ msgstr ""
 msgid "已持用 · 副手"
 msgstr ""
 
-#: runtime/world/services/hockshop_service.gd ui/world/player_inventory_panel.gd
+#: runtime/world/services/hockshop_service.gd
 msgid "未装备"
 msgstr ""
 
@@ -11223,6 +11228,10 @@ msgstr ""
 msgid "角色"
 msgstr ""
 
+#: ui/common/key_bindings_page.gd ui/world/game_menu.gd
+msgid "背包"
+msgstr ""
+
 #. guanbei.side_hall.landmark.map name
 #: ui/common/key_bindings_page.gd ui/world/game_menu.gd data/guanbei/world.json
 msgid "地图"
@@ -11511,6 +11520,105 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "无法计算"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: head. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "头"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: neck. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "颈"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: clothes. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "衣"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: body armour. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "甲"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: surcoat. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "披"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: waist. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "腰"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: boots. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "靴"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: the weapon hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "兵"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: the other hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "副"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: shield. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "盾"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: wrists. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "腕"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: finger. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "指"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: hands. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "手"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: feet. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "足"
+msgstr ""
+
+#. inventory.c's 负重: how much of the most the player can carry they carry, in percent.
+#: ui/world/bag_figure.gd
+msgid "负重 {percent}%"
+msgstr ""
+
+#. the 背包's body heading while a place is pointed at: 在身 · 头部.
+#. an item the player has on, and how: 短剑 · 主手.
+#: ui/world/bag_figure.gd ui/world/player_inventory_panel.gd
+msgid "{item} · {slot}"
+msgstr ""
+
+#: ui/world/bag_figure.gd
+msgid "在身"
 msgstr ""
 
 #. native (A2): the 雪亭驿 bounty board's heading.
@@ -12531,14 +12639,18 @@ msgstr ""
 msgid "腰部"
 msgstr ""
 
-#. inventory.c's 负重: how much of the most the player can carry they carry, in percent.
 #: ui/world/player_inventory_panel.gd
-msgid "负重 {percent}%"
+msgid "脚部"
 msgstr ""
 
-#. a 背包 section and how many things it lists: 装备 4.
+#. 背包 row seal for what is in hand. Drawn only if ONE square-script character (汉字, かな, 한글: 佩); else write a word (held) and the seal is plain.
 #: ui/world/player_inventory_panel.gd
-msgid "{section} {count}"
+msgid "佩"
+msgstr ""
+
+#. 背包 row seal for what is worn. Drawn only if ONE square-script character (汉字, かな, 한글: 穿); else write a word (worn) and the seal is plain.
+#: ui/world/player_inventory_panel.gd
+msgid "穿"
 msgstr ""
 
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
@@ -12549,6 +12661,33 @@ msgstr ""
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #: ui/world/player_inventory_panel.gd
 msgid "空"
+msgstr ""
+
+#. 背包 tag, a small tile's name: a weapon's damage. One short word (Damage), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "伤害"
+msgstr ""
+
+#. 背包 tag, a small tile's name: an armour's protection. One short word (Armor), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "防护"
+msgstr ""
+
+#. 背包 tag, a small tile's name: what the item adds to dodging. One short word (Dodge), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "轻功"
+msgstr ""
+
+#: ui/world/player_inventory_panel.gd
+msgid "价值：%d"
+msgstr ""
+
+#. what a container holds (look.c), one name a line after it.
+#: ui/world/player_inventory_panel.gd
+msgid "里面有："
 msgstr ""
 
 #: ui/world/player_inventory_panel.gd
@@ -12562,43 +12701,6 @@ msgstr ""
 #. what all the coins in the 背包's purse are worth together, in 文.
 #: ui/world/player_inventory_panel.gd
 msgid "合计价值：{value} 文"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "类别：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "装备：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "兵器：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "伤害：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "数量：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "价值：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "部位：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "防护：%+d"
-msgstr ""
-
-#. what a container holds (look.c), one name a line after it.
-#: ui/world/player_inventory_panel.gd
-msgid "里面有："
 msgstr ""
 
 #: ui/world/player_inventory_panel.gd
@@ -12683,16 +12785,6 @@ msgstr ""
 
 #: ui/world/player_inventory_panel.gd
 msgid "丢下"
-msgstr ""
-
-#. an item's apply/dodge, e.g. 轻功：-2 (the 武学 page's 轻功 use).
-#: ui/world/player_inventory_panel.gd
-msgid "轻功：%+d"
-msgstr ""
-
-#. an item the player has on, and how: 短剑 · 主手.
-#: ui/world/player_inventory_panel.gd
-msgid "{item} · {slot}"
 msgstr ""
 
 #. unarmed name
@@ -13514,7 +13606,7 @@ msgstr ""
 msgid "江湖上还没有哪一家记得你。"
 msgstr ""
 
-#. a house on the 声望 page: {name} its name, {layer} 门派 / 交情 / 秘密, {place} where it is.
+#. a house on the 声望 page (its banner's hint): {name} its name, {layer} 门派 / 交情 / 秘密, {place} where it is.
 #: ui/world/standing_page.gd
 msgid "{name} · {layer} · {place}"
 msgstr ""
@@ -16086,7 +16178,10 @@ msgid "$N手中$w一个圈转，使出「薰容逐电」中锋直进刺向$n的$
 msgstr ""
 
 #. spicyclaw name
-#: data/common/skills.json
+#. family.huazi hearsay choyin.npc.dumpling_seller topic
+#. family.huazi hearsay choyin.npc.cake_vendor topic
+#. family.huazi hearsay choyin.npc.cityguard topic
+#: data/common/skills.json data/common/families.json
 msgid "油流麻香手"
 msgstr ""
 
@@ -16118,6 +16213,34 @@ msgstr ""
 #. spicyclaw hit_wound.messages
 #: data/common/skills.json
 msgid "只听见$n的$l「喀」地一声 ..."
+msgstr ""
+
+#. spicyclaw groups
+#. spicyclaw actions.group
+#: data/common/skills.json
+msgid "黏"
+msgstr ""
+
+#. spicyclaw groups
+#. spicyclaw actions.group
+#: data/common/skills.json
+msgid "晃"
+msgstr ""
+
+#. spicyclaw groups
+#. spicyclaw actions.group
+#: data/common/skills.json
+msgid "掼"
+msgstr ""
+
+#. spicyclaw skeleton.style_word
+#: data/common/skills.json
+msgid "讨打"
+msgstr ""
+
+#. spicyclaw skeleton.style_line
+#: data/common/skills.json
+msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
 msgstr ""
 
 #. spicyclaw actions.action
@@ -17809,6 +17932,7 @@ msgstr ""
 #. huazi name
 #. faction.huazi title
 #. native.npc.lu_decai_home family.name
+#. native.npc.piao_zhang family.name
 #: data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_huazi.json data/native/npcs.json
 msgid "花紫会"
 msgstr ""
@@ -17821,6 +17945,86 @@ msgstr ""
 #. family.huazi seat
 #: data/common/families.json
 msgid "乔阴县城的福林大街"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.accept
+#: data/common/families.json
+msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.earned
+#: data/common/families.json
+msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.not_earned
+#: data/common/families.json
+msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.player_earned
+#: data/common/families.json
+msgid "你挨了我那一下，顺手就讨回来了，讨得对。记着：挨得值，才讨。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.refuse_hurt
+#: data/common/families.json
+msgid "你身上带着伤，挨不起打。先去把伤养好再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.refuse_family
+#: data/common/families.json
+msgid "你是别派的人。叫花子的手艺，不拆给外人看。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "来，往我身上打。打中了，看我怎么顺着你那一下贴上来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回来。"
+msgstr ""
+
+#. family.huazi hearsay choyin.npc.dumpling_seller say
+#: data/common/families.json
+msgid "麻香手？井边那个瓢儿张就会。前些天有个愣头青揍了他一拳，他顺着那一拳就贴上去了，反手一抓，那小子半天没缓过气来。"
+msgstr ""
+
+#. family.huazi hearsay choyin.npc.cake_vendor say
+#: data/common/families.json
+msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
+msgstr ""
+
+#. family.huazi hearsay choyin.npc.cityguard say
+#: data/common/families.json
+msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
 msgstr ""
 
 #. family.shield_guild intro
@@ -28164,9 +28368,81 @@ msgstr ""
 msgid "林忌那天一路追到北麓，追回了两个放火的孩子。"
 msgstr ""
 
+#. 封山剑派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "封"
+msgstr ""
+
+#. 振远镖局's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "镖"
+msgstr ""
+
+#. 天邪派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "邪"
+msgstr ""
+
+#. 绝尘派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "尘"
+msgstr ""
+
+#. 茅山派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "茅"
+msgstr ""
+
+#. 晚月庄's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "月"
+msgstr ""
+
+#. 山烟寺's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "烟"
+msgstr ""
+
+#. 步玄派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "玄"
+msgstr ""
+
+#. 花紫会's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "紫"
+msgstr ""
+
 #. court place
 #: data/story/factions.json
 msgid "乔阴 · 天驼关 · 京师"
+msgstr ""
+
+#. 官府's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "官"
+msgstr ""
+
+#. 东方神教's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "教"
+msgstr ""
+
+#. 逆灵宫's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "灵"
 msgstr ""
 
 #. fonxan lines.text
@@ -30538,7 +30814,8 @@ msgid "从兵部的管事身上摸回了槐阳八户的卖身契"
 msgstr ""
 
 #. faction.huazi/deeds reward.rank.title
-#: data/story/faction_huazi.json
+#. native.npc.piao_zhang family.title
+#: data/story/faction_huazi.json data/native/npcs.json
 msgid "五结弟子"
 msgstr ""
 
@@ -78766,6 +79043,74 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "顾停云抬头往窗外的桃林看了一眼。\n"
+msgstr ""
+
+#. native.npc.piao_zhang name
+#: data/native/npcs.json
+msgid "瓢儿张"
+msgstr ""
+
+#. native.npc.piao_zhang title
+#: data/native/npcs.json
+msgid "花紫会五结弟子"
+msgstr ""
+
+#. native.npc.piao_zhang long
+#: data/native/npcs.json
+msgid ""
+"瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry.name
+#: data/native/npcs.json
+msgid ""
+"人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry.here
+#: data/native/npcs.json
+msgid ""
+"南门广场。井水甜，打水的人多，讨口水喝不难。\n"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry topic
+#: data/native/npcs.json
+msgid "结"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry.结
+#: data/native/npcs.json
+msgid ""
+"五个结。叫花子一个结一层辈分，我这五个，是挨了半辈子打挨出来的。\n"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry topic
+#: data/native/npcs.json
+msgid "瓢"
+msgstr ""
+
+#. native.npc.piao_zhang inquiry.瓢
+#: data/native/npcs.json
+msgid ""
+"这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
+msgstr ""
+
+#. native.npc.piao_zhang chat_msg
+#: data/native/npcs.json
+msgid ""
+"瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n"
+msgstr ""
+
+#. native.npc.piao_zhang chat_msg
+#: data/native/npcs.json
+msgid ""
+"瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n"
+msgstr ""
+
+#. native.npc.piao_zhang chat_msg
+#: data/native/npcs.json
+msgid ""
+"瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
 msgstr ""
 
 #. native:snow/letter_to_chen name

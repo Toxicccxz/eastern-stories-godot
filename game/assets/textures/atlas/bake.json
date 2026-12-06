@@ -2486,7 +2486,7 @@
   }
  },
  "common": "c1ba39048a5df73c8e527e33ff40e8c023a35bc40163ac0a5dcc277e4190b5d1",
- "fingerprint": "c932166d8405b32ace8b748cf607bc54ba4f504e6e652fe57e981481104fa909",
+ "fingerprint": "22979ae85ba27bb921628a4a30b5a72b4bcc604f96b3737bcab7ce1082928758",
  "frame": [
   -769.1,
   14.6,
@@ -2498,7 +2498,7 @@
  "px": 4.0,
  "regions": {
   "canyon": "a225c41ad57c16a07f78cfe719b9dccb1bde276b1d19388ebd8701ef8882743d",
-  "choyin": "b7919b449321863e489c0fb57aa0b3f57bf84485f94311dd632c984ebbc17f8d",
+  "choyin": "aff6ff6e8ba095f439e557b4af961eefd9acd760be77d91e4af1e0709bf123e5",
   "chuenyu": "7f4bdb437a0b349bdb54771c444162e1a6bd37a172cfb32e8a3e1e6c2b8a8121",
   "city": "57e091c2b633d3bb584cfad7734dde794db0e7bcffde08f633b3f767eb61852a",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
