@@ -146,6 +146,52 @@ class StandardTest(unittest.TestCase):
         self.assertIn('portal_id = &"t.shop.east"', text)
         self.assertIn('spawn_point_id = &"t.shop.from_street"', text)
 
+    def test_a_room_may_have_a_size_of_its_own_and_lie_against_a_side(self) -> None:
+        lane = copy.deepcopy(SHOP)
+        lane['draw']['rooms']['t.store'] = {'size': [4.0, 3.0]}
+        wall = standard.wall_px()
+        zones = standard.prepare_interior(self.region, lane)['draw']['zones']
+        shop, store = zones['t.shop'], zones['t.store']
+        self.assertEqual((store[2] - store[0], store[3] - store[1]), (standard.px(4.0) + 2 * wall, standard.px(3.0) + 2 * wall))
+        self.assertLessEqual(abs((store[1] - shop[1]) - (shop[3] - store[3])), 16, 'centred in its row, to a tile')
+        self.assertEqual(standard.size_notes(self.region, lane['draw']['rooms']), standard.size_notes(self.region, SHOP['draw']['rooms']),
+                         'a size of its own is not held against the description')
+        for side, edge in (('n', 1), ('s', 3)):
+            lane['draw']['rooms']['t.store']['hug'] = side
+            zones = standard.prepare_interior(self.region, lane)['draw']['zones']
+            self.assertEqual(zones['t.store'][edge], zones['t.shop'][edge], 'against the %s side of its cell' % side)
+            self.assertEqual(zones['t.store'][3] - zones['t.store'][1], standard.px(3.0) + 2 * wall, 'and no deeper for it')
+
+    def test_a_narrow_room_keeps_its_width_under_a_wider_one(self) -> None:
+        # The store moved south of the shop, with a door of its own out to the street.
+        rooms = copy.deepcopy(ROOMS)
+        rooms[1]['exits'] = {'east': 'es2:t/street', 'south': 'es2:t/store'}
+        rooms[2]['exits'] = {'north': 'es2:t/shop'}
+        world = copy.deepcopy(WORLD)
+        world['portals'].append({'id': 't.store.east', 'from_zone': 't.store', 'to_zone': 't.street', 'to_spawn': 't.street.from_shop',
+                                 'legacy_room': 'es2:t/store', 'legacy_command': 'east'})
+        data = Path(self.dir.name) / 't'
+        (data / 'rooms.json').write_text(json.dumps({'rooms': rooms}, ensure_ascii=False), encoding='utf-8')
+        (data / 'world.json').write_text(json.dumps(world, ensure_ascii=False), encoding='utf-8')
+        region = Region('t', Path(self.dir.name))
+        wall = standard.wall_px()
+        lane = copy.deepcopy(SHOP)
+        lane['draw']['rooms']['t.store'] = {'size': [4.0, 12.0]}
+        lane['draw']['doors'] = {'t.store.east': 'east'}
+        zones = standard.prepare_interior(region, lane)['draw']['zones']
+        self.assertEqual(zones['t.store'][2] - zones['t.store'][0], zones['t.shop'][2] - zones['t.shop'][0],
+                         'with a way out on one side and the shop above, it fills its cell')
+        lane['draw']['rooms']['t.store']['narrow'] = True
+        zones = standard.prepare_interior(region, lane)['draw']['zones']
+        shop, store = zones['t.shop'], zones['t.store']
+        self.assertEqual(store[2] - store[0], standard.px(4.0) + 2 * wall, 'narrow: its own width')
+        self.assertEqual(store[1], shop[3], 'still wall to wall with the shop above')
+        self.assertLessEqual(abs((store[0] - shop[0]) - (shop[2] - store[2])), 16, 'and centred under it')
+        for side, edge in (('w', 0), ('e', 2)):
+            lane['draw']['rooms']['t.store']['hug'] = side
+            zones = standard.prepare_interior(region, lane)['draw']['zones']
+            self.assertEqual(zones['t.store'][edge], zones['t.shop'][edge], 'against the %s side of its cell' % side)
+
     def test_a_building_must_reach_its_class(self) -> None:
         small = copy.deepcopy(SHOP)
         small['draw']['building'] = 'school'

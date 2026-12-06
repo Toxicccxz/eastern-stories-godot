@@ -208,7 +208,7 @@ layout_path = "res://data/imperial/voxel/cold_palace.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(120, 240)
-metadata/look = {"kind": "water_vat"}
+metadata/look = {"kind": "bronze_vat", "cracked": true, "water": ""}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]

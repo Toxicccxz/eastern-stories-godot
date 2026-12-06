@@ -23,7 +23,8 @@
     "large": [18.0, 12.0],
     "hall": [22.0, 14.0],
     "yard": [22.0, 16.0],
-    "grand": [26.0, 18.0]
+    "grand": [26.0, 18.0],
+    "plaza": [36.0, 26.0]
   },
   "building_note": "a building's floor, all its rooms together, at least (square bodies)",
   "building": {

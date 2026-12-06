@@ -2857,7 +2857,7 @@ msgid "金水桥"
 msgstr ""
 
 #. native:imperial/taihe_gate short
-#: scenes/world/imperial/imperial_meridian.tscn data/imperial/rooms.json
+#: scenes/world/imperial/imperial_meridian.tscn data/imperial/rooms.json data/imperial/voxel/meridian.json
 msgid "太和门"
 msgstr ""
 
@@ -2867,7 +2867,7 @@ msgid "太和殿广场"
 msgstr ""
 
 #. native:imperial/throne_hall short
-#: scenes/world/imperial/imperial_throne_hall.tscn data/imperial/rooms.json
+#: scenes/world/imperial/imperial_throne_hall.tscn data/imperial/rooms.json data/imperial/voxel/court_square.json
 msgid "太和殿"
 msgstr ""
 
@@ -69576,7 +69576,7 @@ msgid ""
 msgstr ""
 
 #. imperial.yangxin_gate.landmark.gate name
-#: data/imperial/world.json
+#: data/imperial/world.json data/imperial/voxel/lanes.json
 msgid "养心门"
 msgstr ""
 
