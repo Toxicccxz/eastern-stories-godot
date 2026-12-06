@@ -47,6 +47,14 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"orchid": _orchid(w,d)
 		"city_wall": _city_wall(w,d)
 		"gate_tower": _gate_tower(w,d)
+		"bronze_vat": _bronze_vat(w)
+		"canal": _canal(w,d)
+		"marble_bridge": _marble_bridge(w,d)
+		"sundial": _sundial(w)
+		"bronze_tortoise": _bronze_tortoise(w)
+		"gate_cheek": _gate_cheek(w,d)
+		"wall_lantern": _wall_lantern()
+		"wisteria_trellis": _wisteria_trellis(w,d)
 		_:
 			return false
 	return true
@@ -111,7 +119,8 @@ func _pavilion(w: float, d: float) -> void:
 		for tile: int in 6:
 			s.tilted_box(root,Vector3(rng.randf_range(-0.5,0.5)*w,0.34,rng.randf_range(-0.5,0.5)*d),Vector3(0.36,0.06,0.3),tint.darkened(0.1).to_html(false),Vector3(rng.randf()*0.4,rng.randf()*TAU,0))
 
-## 假山: a pile of pale holed lake stones, tall and lean, moss in its hollows.
+## 假山: a pile of pale holed lake stones, tall and lean, moss in its hollows. `scale`: the
+## stones' size (a garden's great pile, 一块叠着一块).
 func _rockery(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	var height: float = float(data.get("height",2.2))
@@ -119,7 +128,7 @@ func _rockery(w: float, d: float) -> void:
 	for i: int in count:
 		var t: float = float(i)/count
 		var at := Vector3(rng.randf_range(-0.32,0.32)*w*(1.0-t*0.6),t*height*0.85,rng.randf_range(-0.32,0.32)*d*(1.0-t*0.6))
-		var size: float = rng.randf_range(0.5,0.9)*(1.15-t*0.5)
+		var size: float = rng.randf_range(0.5,0.9)*(1.15-t*0.5)*float(data.get("scale",1.0))
 		s.shard(root,at+Vector3(0,size*0.4,0),Vector3(size*rng.randf_range(0.7,1.1),size*rng.randf_range(0.9,1.5),size*rng.randf_range(0.6,1.0)),_pick(stone),i*3,rng.randf()*TAU)
 		if i%2==0:
 			# The holes that make a lake stone: dark pockets on its face.
@@ -939,6 +948,198 @@ func _censer(w: float) -> void:
 	if ambience != null:
 		ambience.smoke(root,Vector3(0,1.95,0),String(data.get("smoke","cfcac0")),6,0.16)
 
+## 金水河 (native:imperial/bridges: 一道弯弯的河从西流到东，河水是绿的，水面上漂着几片落叶): a stretch
+## of a walled river running along the box's length — green water (`color`) between two dressed
+## stone banks (`stone`), each a low kerb with stub posts (`rail`: post, cap), weed at the
+## waterline, a few fallen leaves (`leaves`) adrift. `ends` ("west", "east"): where a bridge
+## crosses beside it the stretch ends in that bridge's parapet (栏杆上雕着龙，龙的爪子缺了好几根，
+## 青苔从缺口里长出来) — every post carved (`dragons`: a dragon reared on each, a head gone on
+## some, moss in the break); an end without one is open to the next stretch.
+func _canal(w: float, d: float) -> void:
+	var stone: Array = _colors("stone",["c6c2b6","d2cec2","b0ac9e"])
+	var rail: Array = _colors("rail",["dcd8cc","eae6da"])
+	var leaves: Array = _colors("leaves",["a8843a","8a6a2e","b89a4a"])
+	var moss: Array = ["5a7a46","6a8a50","4e6c3e"]
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,9)
+	s.box(root,Vector3(0,0.015,0),Vector3(w,0.03,d-0.5),String(data.get("color","3a5a4a"))+":gloss")
+	for glint: int in maxi(2,roundi(w)):
+		s.box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.034,vary.randf_range(-0.3,0.3)*(d-0.6)),Vector3(vary.randf_range(0.2,0.5),0.004,0.03),"8aa89a")
+	for leaf: int in maxi(1,roundi(w*0.7)):
+		s.tilted_box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.04,vary.randf_range(-0.3,0.3)*(d-0.7)),Vector3(0.12,0.008,0.08),String(leaves[leaf%leaves.size()]),Vector3(0,vary.randf()*TAU,0))
+	for side: float in [-1.0,1.0]:
+		var z: float = side*(d/2-0.14)
+		s.box(root,Vector3(0,0.14,z),Vector3(w,0.28,0.28),String(stone[0]))
+		s.box(root,Vector3(0,0.3,z),Vector3(w,0.05,0.34),String(stone[1]))
+		# Weed and damp where the water meets the stone.
+		for tuft: int in maxi(1,roundi(w*0.8)):
+			s.box(root,Vector3(vary.randf_range(-0.48,0.48)*w,0.07,z-side*0.15),Vector3(vary.randf_range(0.12,0.4),0.1,0.03),String(moss[tuft%3]))
+		# The bank's own rail is low — a kerb with a stub of a post now and then — so the water shows
+		# and the bridges' parapets stand above it.
+		var posts: int = maxi(1,roundi(w/1.2))
+		for post: int in posts:
+			var x: float = -w/2+(post+0.5)*w/posts
+			s.box(root,Vector3(x,0.42,z),Vector3(0.16,0.2,0.16),String(rail[0]))
+			s.box(root,Vector3(x,0.54,z),Vector3(0.2,0.06,0.2),String(rail[1]))
+	for end: String in data.get("ends",[]):
+		var side: float = -1.0 if end == "west" else 1.0
+		var x: float = side*(w/2-0.15)
+		s.box(root,Vector3(x,0.16,0),Vector3(0.3,0.32,d),String(stone[2]))
+		var posts: int = maxi(2,roundi(d/0.8))
+		for post: int in posts+1:
+			var z: float = -d/2+0.1+post*(d-0.2)/posts
+			var broken: bool = vary.randf() < 0.22
+			s.box(root,Vector3(x,0.62,z),Vector3(0.16,0.6,0.16),String(rail[0]))
+			if not data.get("dragons",false):
+				s.box(root,Vector3(x,0.96,z),Vector3(0.2,0.1,0.2),String(rail[1]))
+			elif broken:
+				s.box(root,Vector3(x,0.95,z),Vector3(0.12,0.06,0.12),String(moss[post%3]))
+			else:
+				s.box(root,Vector3(x,1.0,z),Vector3(0.2,0.16,0.2),String(rail[1]))
+				s.box(root,Vector3(x+side*0.08,1.14,z),Vector3(0.14,0.14,0.22),String(rail[1]))
+				s.box(root,Vector3(x+side*0.14,1.2,z),Vector3(0.08,0.06,0.1),String(rail[0]))
+			if post < posts:
+				var mid: float = z+(d-0.2)/posts*0.5
+				if not (broken and vary.randf() < 0.5):
+					s.box(root,Vector3(x,0.52,mid),Vector3(0.06,0.32,(d-0.2)/posts-0.16),String(rail[1]))
+				s.box(root,Vector3(x,0.78,mid),Vector3(0.1,0.08,(d-0.2)/posts-0.16),String(rail[0]))
+
+## 汉白玉桥 (native:imperial/bridges: 并排五座汉白玉的桥，当中一座最宽): the deck of a flat marble bridge
+## walked across along the box's depth, in long slabs worn pale down the middle, moss (`moss`) in
+## the joints. Its parapets are the ends of the river's stretches either side (canal `ends`).
+func _marble_bridge(w: float, d: float) -> void:
+	var stone: Array = _colors("colors",["d6d2c6","e2ded2","c4c0b2"])
+	var moss: Array = _colors("moss",["5a7a46","6a8a50","4e6c3e"])
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,11)
+	var rows: int = maxi(2,roundi(d/0.75))
+	var cols: int = maxi(1,roundi(w/1.6))
+	for row: int in rows:
+		for col: int in cols:
+			var worn: bool = absf((col+0.5)/cols-0.5) < 0.3
+			var at := Vector3(-w/2+(col+0.5)*w/cols,0.03,-d/2+(row+0.5)*d/rows)
+			s.box(root,at,Vector3(w/cols-0.03,0.06,d/rows-0.03),String(stone[1 if worn else (row+col)%2*2]))
+			if vary.randf() < 0.15:
+				s.box(root,at+Vector3(vary.randf_range(-0.3,0.3)*w/cols,0.032,d/rows/2),Vector3(vary.randf_range(0.15,0.4),0.008,0.05),String(moss[row%moss.size()]))
+
+## 大铜缸 (native:imperial/square: 缸身生了绿锈，缸沿有一圈被手摸亮的铜色): a palace's great bronze
+## vat on its stone stand, a full belly drawn in at the foot and the neck, a beast's face with a
+## ring on either side, verdigris (`rust`) crept over it in patches that differ vat by vat, the
+## rim (`rim`) rubbed bright by hands. `water`: what stands in it ("" for none, a `scum` colour
+## for 结了一层薄薄的绿); `cracked` (lanes_north: 几口裂了的大缸): split down the side, a piece of
+## the lip gone, the rain in it low.
+func _bronze_vat(w: float) -> void:
+	var bronze: Array = _colors("bronze",["6a5a3c","7c6a44","52462e"])
+	var rust: Array = _colors("rust",["5c8a72","6e9a80","4c7862"])
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,5)
+	var h: float = vary.randf_range(1.12,1.24)
+	var cracked: bool = data.get("cracked",false)
+	s.box(root,Vector3(0,0.09,0),Vector3(w*0.84,0.18,w*0.84),String(data.get("stand","c6c2b6")))
+	_round(Vector3(0,0.2,0),w*0.6,0.08,String(bronze[2]))
+	_round(Vector3(0,0.24+h*0.1,0),w*0.68,h*0.2,String(bronze[0]))
+	_round(Vector3(0,0.24+h*0.42,0),w*0.92,h*0.46,String(bronze[0]))
+	_round(Vector3(0,0.24+h*0.42,0),w*0.98,h*0.26,String(bronze[1]))
+	_round(Vector3(0,0.24+h*0.72,0),w*0.8,h*0.16,String(bronze[0]))
+	var top: float = 0.24+h*0.8
+	# The lip, rubbed bright; a cracked vat has lost a piece of it.
+	_round(Vector3(0,top+0.04,0),w*0.94,0.08,String(data.get("rim","c89a4a")))
+	for side: int in 4:
+		var a: float = side*PI/2
+		var out := Vector3(cos(a),0,sin(a))
+		var along := Vector3(-sin(a),0,cos(a))
+		# Verdigris from the lip down and up from the foot, never the same on two faces.
+		for patch: int in vary.randi_range(2,3):
+			var across: float = vary.randf_range(-0.15,0.15)*w
+			var tall: float = vary.randf_range(0.14,0.42)*h
+			var from_top: bool = vary.randf() < 0.6
+			var y: float = (0.24+h*0.55-tall/2) if from_top else (0.24+h*0.3+tall/2)
+			var wide: float = vary.randf_range(0.08,0.16)*w
+			s.box(root,out*w*0.492+along*across+Vector3(0,y,0),Vector3(0.02 if side%2==0 else wide,tall,wide if side%2==0 else 0.02),String(rust[patch%rust.size()]))
+		# And on the shoulders between the faces.
+		var corner: Vector3 = (out+along)*w*0.352
+		var down: float = vary.randf_range(0.16,0.4)*h
+		s.box(root,corner+Vector3(0,0.24+h*0.6-down/2,0),Vector3(0.06,down,0.06),String(rust[side%rust.size()]))
+		if side%2 == 0:
+			# 铺首: a beast's face and its ring.
+			s.box(root,out*w*0.51+Vector3(0,0.24+h*0.5,0),Vector3(0.06,0.2,0.22),String(bronze[2]))
+			s.box(root,out*w*0.55+Vector3(0,0.24+h*0.38,0),Vector3(0.04,0.16,0.16),String(bronze[1]))
+	var water: String = String(data.get("water","2e4a44:gloss"))
+	# Inside the lip, dark: a cracked vat's stands low, down in its shadow; an empty one is all shadow.
+	var surface: String = "1c1a16"
+	if not water.is_empty():
+		surface = Color(water.get_slice(":",0)).darkened(0.45).to_html(false) if cracked else water
+	_round(Vector3(0,top+0.07,0),w*0.74,0.03,surface)
+	if data.has("scum") and not water.is_empty():
+		for film: int in 5:
+			s.box(root,Vector3(vary.randf_range(-0.2,0.2)*w,top+0.09,vary.randf_range(-0.2,0.2)*w),Vector3(vary.randf_range(0.12,0.3),0.006,vary.randf_range(0.1,0.26)),String(data["scum"]))
+	if cracked:
+		s.box(root,Vector3(w*0.12,top+0.05,w*0.44),Vector3(w*0.22,0.11,0.14),"1c1a16")
+		s.tilted_box(root,Vector3(w*0.1,0.24+h*0.45,w*0.497),Vector3(0.03,h*0.7,0.02),"2a241a",Vector3(0,0,0.18))
+		s.tilted_box(root,Vector3(w*0.16,0.24+h*0.6,w*0.497),Vector3(0.025,h*0.3,0.02),"2a241a",Vector3(0,0,-0.4))
+		s.shard(root,Vector3(w*0.3,0.08,w*0.66),Vector3(0.3,0.1,0.2),String(bronze[0]),3,0.6)
+
+## A round of boxes: a thing `across` wide and `tall` high about `at`, its corners cut the way a
+## turned or cast thing's are (a square, and a cross through it).
+func _round(at: Vector3, across: float, tall: float, hex: String) -> void:
+	s.box(root,at,Vector3(across*0.74,tall,across*0.74),hex)
+	s.box(root,at,Vector3(across,tall,across*0.42),hex)
+	s.box(root,at,Vector3(across*0.42,tall,across),hex)
+
+## 日晷 (native:imperial/square: 一座汉白玉的日晷，晷面斜斜地朝着南天，铜针的影子落在刻度上): a marble
+## sundial on its pillar, facing +z — a stepped foot, a square shaft, the round face tilted to the
+## southern sky with the hours cut round its rim, the bronze needle through its middle.
+func _sundial(w: float) -> void:
+	var stone: Array = _colors("stone",["dcd8cc","e8e4d8","c2beb0"])
+	var bronze: String = String(data.get("bronze","8a6a3a"))
+	s.box(root,Vector3(0,0.1,0),Vector3(w*0.9,0.2,w*0.9),String(stone[2]))
+	s.box(root,Vector3(0,0.28,0),Vector3(w*0.7,0.16,w*0.7),String(stone[0]))
+	s.box(root,Vector3(0,0.86,0),Vector3(w*0.34,1.0,w*0.34),String(stone[1]))
+	s.box(root,Vector3(0,0.86,0),Vector3(w*0.4,0.12,w*0.4),String(stone[2]))
+	s.box(root,Vector3(0,1.4,0),Vector3(w*0.52,0.1,w*0.52),String(stone[0]))
+	var face := Node3D.new()
+	face.position = Vector3(0,1.86,0)
+	face.rotation.x = -0.87
+	root.add_child(face)
+	# The face, round as boxes go: a square with its corners cut.
+	s.box(face,Vector3.ZERO,Vector3(w*0.84,w*0.56,0.1),String(stone[1]))
+	s.box(face,Vector3.ZERO,Vector3(w*0.56,w*0.84,0.1),String(stone[1]))
+	s.box(face,Vector3.ZERO,Vector3(w*0.72,w*0.72,0.1),String(stone[0]))
+	for hour: int in 12:
+		var a: float = hour*TAU/12.0
+		s.box(face,Vector3(cos(a)*w*0.32,sin(a)*w*0.32,0.052),Vector3(0.04,0.04,0.01),String(stone[2]))
+	s.box(face,Vector3(0,0,0),Vector3(0.04,0.04,w*0.9),bronze)
+	s.box(face,Vector3(0,0,0.06),Vector3(0.1,0.1,0.03),bronze)
+	# The needle's shadow lying across the hours.
+	s.box(face,Vector3(w*0.14,-w*0.06,0.054),Vector3(w*0.3,0.025,0.006),"8a867a")
+
+## 铜龟 (native:imperial/square: 殿前…一座铜龟): a bronze tortoise on a marble plinth, facing +z, its
+## dragon's head reared, the shell in ridged plates, green with age (`rust`) in the hollows, the
+## head and the shell's top rubbed bright.
+func _bronze_tortoise(w: float) -> void:
+	var bronze: Array = _colors("bronze",["6a5a3c","80704a","52462e"])
+	var rust: Array = _colors("rust",["5c8a72","6e9a80"])
+	var stone: Array = _colors("stone",["dcd8cc","c2beb0"])
+	s.box(root,Vector3(0,0.2,0),Vector3(w*0.8,0.4,w*1.0),String(stone[0]))
+	s.box(root,Vector3(0,0.43,0),Vector3(w*0.88,0.06,w*1.08),String(stone[1]))
+	for x: float in [-1.0,1.0]:
+		for z: float in [-1.0,1.0]:
+			s.box(root,Vector3(x*w*0.27,0.56,z*w*0.3),Vector3(0.16,0.2,0.2),String(bronze[2]))
+	s.box(root,Vector3(0,0.76,-0.02),Vector3(w*0.62,0.24,w*0.8),String(bronze[0]))
+	s.box(root,Vector3(0,0.93,-0.02),Vector3(w*0.5,0.14,w*0.66),String(bronze[1]))
+	s.box(root,Vector3(0,1.03,-0.02),Vector3(w*0.32,0.08,w*0.44),String(bronze[1]))
+	for plate: int in 6:
+		var x: float = (plate%2-0.5)*w*0.3
+		var z: float = (plate/2-1)*w*0.24-0.02
+		s.box(root,Vector3(x,0.89,z),Vector3(0.03,0.1,w*0.2),String(rust[plate%rust.size()]))
+	for seam: int in 2:
+		s.box(root,Vector3(0,0.9,(seam-0.5)*w*0.26-0.02),Vector3(w*0.56,0.03,0.03),String(rust[seam%rust.size()]))
+	# The neck stretched up and the dragon's head, mouth open to the sky; a short tail.
+	s.tilted_box(root,Vector3(0,0.98,w*0.44),Vector3(0.16,0.44,0.16),String(bronze[0]),Vector3(0.5,0,0))
+	s.box(root,Vector3(0,1.24,w*0.56),Vector3(0.22,0.18,0.3),String(bronze[1]))
+	s.box(root,Vector3(0,1.3,w*0.7),Vector3(0.14,0.06,0.12),String(bronze[1]))
+	s.box(root,Vector3(0,1.18,w*0.7),Vector3(0.12,0.05,0.1),String(bronze[2]))
+	for x: float in [-0.08,0.08]:
+		s.box(root,Vector3(x,1.36,w*0.5),Vector3(0.04,0.1,0.04),String(bronze[2]))
+	s.box(root,Vector3(0,0.72,-w*0.46),Vector3(0.08,0.08,0.16),String(bronze[2]))
+
 ## 石灯: a stone lantern: a square foot and shaft, the fire box with its windows lit at night, a
 ## cap curling up at its corners, a jewel on top. By its place each is a little taller or
 ## shorter than the next, leans a touch, is mossed low down, and now and then one is unlit.
@@ -1137,3 +1338,126 @@ func _gate_frame(w: float, d: float) -> void:
 			root.add_child(title)
 	if data.get("lantern",false):
 		s.lantern(root,Vector3(post_x+0.55,height-0.75,0.0),false,"d8452f:glow")
+
+## 随墙门的门垛 (native:imperial/lanes_south: 两道红墙夹着一条长街): the stub of palace wall that stands
+## out from the lane's wall on either side of a shut side gate — red plaster in close shades on
+## a grey foot, white bloom crept up it, a coping of glazed tiles (`coping`) across its head,
+## lower than the wall it leaves (`height`). Long across x. Between a pair is a recess a body
+## stands aside in; cut down with the wall it stands against (VoxelMapGeometry.WALL_STUB_KINDS).
+func _gate_cheek(w: float, d: float) -> void:
+	var reds: Array = _colors("colors",["a8362a","b03c2e","9c3226","ac3a2c"])
+	var height: float = float(data.get("height",3.4))
+	var tile := Color(String(data.get("coping","b0862c")))
+	var thick: float = d*0.86
+	var cells: int = maxi(1,roundi(w/0.5))
+	var step: float = w/cells
+	for i: int in cells:
+		var x: float = -w/2+(i+0.5)*step
+		var tag: int = Shapes.place_seed(roundi(root.position.x*2)+i,0,roundi(root.position.z*2),11)
+		s.box(root,Vector3(x,height/2,0),Vector3(step,height,thick),String(reds[tag%reds.size()]))
+		s.box(root,Vector3(x,0.17,0),Vector3(step+0.01,0.34,thick+0.06),Color("8a8478").darkened(0.05*float(tag%3)).to_html(false))
+		var bloom: float = 0.12+0.45*float(tag/7%100)/100.0
+		s.box(root,Vector3(x,0.34+bloom/2,0),Vector3(step+0.005,bloom,thick+0.02),"c4b0a0")
+		if tag/700%5 == 0:
+			s.box(root,Vector3(x,1.1+float(tag/97%100)/100.0*(height-2.0),0),Vector3(step*0.8,0.34,thick+0.03),"8e8478")
+	s.box(root,Vector3(0,height+0.03,0),Vector3(w+0.12,0.06,thick+0.22),"5a6a58")
+	s.box(root,Vector3(0,height+0.12,0),Vector3(w+0.16,0.12,thick+0.34),tile.to_html(false)+":gloss")
+	s.box(root,Vector3(0,height+0.24,0),Vector3(w+0.16,0.12,thick),tile.darkened(0.05).to_html(false)+":gloss")
+	s.box(root,Vector3(0,height+0.36,0),Vector3(w+0.16,0.12,0.2),tile.darkened(0.12).to_html(false)+":gloss")
+
+## 墙头铁钩上的宫灯 (native:imperial/lanes_south: 墙头的铁钩上挂着宫灯，一盏接一盏，灯纸让风吹破了几个洞): an
+## iron hook let into the wall's head (`wall`: the side the wall is on; `height`, units), a
+## palace lantern (`lamp`) hanging from it, a kerb stone at the wall's foot under it. `torn`:
+## the paper in holes and the lamp out.
+func _wall_lantern() -> void:
+	var out: Vector3 = {"west":Vector3(1,0,0),"east":Vector3(-1,0,0),"north":Vector3(0,0,1),"south":Vector3(0,0,-1)}.get(String(data.get("wall","north")),Vector3(0,0,1))
+	var side: Vector3 = Vector3(out.z,0,out.x)
+	var height: float = float(data.get("height",4.3))
+	var torn: bool = data.get("torn",false)
+	var back: Vector3 = -out*0.25
+	s.box(root,back+out*0.14+Vector3(0,0.13,0),Vector3(0.34,0.26,0.34),"8a8478")
+	s.box(root,back+out*0.12+Vector3(0,0.3,0),Vector3(0.26,0.1,0.26),"7c766a")
+	# The hook: a bar out from the wall, a stay under it, the curl at its end.
+	var reach: float = 0.95
+	s.box(root,back+out*reach/2+Vector3(0,height,0),Vector3(0.06,0.06,0.06)+Vector3(absf(out.x),0,absf(out.z))*(reach-0.06),"2e2a28")
+	s.tilted_box(root,back+out*0.28+Vector3(0,height-0.26,0),Vector3(0.04,0.62,0.04),"2e2a28",Vector3(out.z*0.9,0,-out.x*0.9))
+	s.box(root,back+out*reach+Vector3(0,height+0.08,0),Vector3(0.06,0.2,0.06),"2e2a28")
+	var at: Vector3 = back+out*(reach-0.1)+Vector3(0,height-0.72,0)
+	s.box(root,at+Vector3(0,0.5,0),Vector3(0.03,0.5,0.03),"594732")
+	var paper: String = String(data.get("lamp","d8452f"))
+	if torn:
+		paper = Color(paper).lerp(Color("8a7a6a"),0.55).to_html(false)
+	s.box(root,at,Vector3(0.4,0.5,0.4),paper if torn else paper+":glow")
+	for y: float in [-0.28,0.28]:
+		s.box(root,at+Vector3(0,y,0),Vector3(0.46,0.07,0.46),"2a2420")
+	s.box(root,at+Vector3(0,0.36,0),Vector3(0.3,0.08,0.3),"b08a2e")
+	for face: float in [-1.0,1.0]:
+		s.box(root,at+out*0.205*face,Vector3(0.16,0.2,0.16)-Vector3(absf(out.x),0,absf(out.z))*0.15,"f2d27a" if not torn else "5a5048")
+	if torn:
+		# Holes blown through the paper, a strip of it hanging.
+		s.box(root,at+side*0.205+Vector3(0,0.06,0),Vector3(0.14,0.2,0.14)-Vector3(absf(side.x),0,absf(side.z))*0.13,"2a2420")
+		s.box(root,at+out*0.1-side*0.205+Vector3(0,-0.08,0),Vector3(0.12,0.16,0.12)-Vector3(absf(side.x),0,absf(side.z))*0.11,"2a2420")
+		s.tilted_box(root,at+side*0.24+Vector3(0,-0.3,0),Vector3(0.03,0.26,0.1),paper,Vector3(0.3,0,0.2))
+	s.box(root,at+Vector3(0,-0.42,0),Vector3(0.05,0.3,0.05),"c8382a" if not torn else "7a3a30")
+	if not torn:
+		var lamp := OmniLight3D.new()
+		lamp.position = at
+		lamp.light_color = Color("ff9a68")
+		lamp.omni_range = 5.0
+		lamp.set_meta("day_energy",0.4)
+		lamp.set_meta("night_energy",2.0)
+		lamp.set_meta("flicker",0.08)
+		root.add_child(lamp)
+
+## 藤萝架 (native:imperial/garden: 藤萝架下一条石子路): the head of a trellis over a path — two long
+## beams (`wood`) on the layout's posts, rafters across them, laths along; the old vine's
+## leaves (`leaves`) lie on it in drifts with the path showing between, its racemes (`bloom`,
+## [] for none) hang under the beams and stir. Across x, along z; `height` its posts'.
+func _wisteria_trellis(w: float, d: float) -> void:
+	var wood: Array = _colors("wood",["6a5a48","5c4e3e","786650"])
+	var leaves: Array = _colors("leaves",["4a6a3a","5a7a44","3e5c34","6a8a4e"])
+	var bloom: Array = _colors("bloom",["8a6ab0","a084c4","7458a0","b8a0d4"])
+	var height: float = float(data.get("height",2.7))
+	var vary := RandomNumberGenerator.new()
+	vary.seed = Shapes.place_seed(roundi(root.position.x*2),0,roundi(root.position.z*2),23)
+	for x: float in [-w/2+0.25,w/2-0.25]:
+		s.box(root,Vector3(x,height+0.07,0),Vector3(0.16,0.14,d+0.5),String(wood[0]))
+	var rafters: int = maxi(2,roundi(d/0.75))
+	for i: int in rafters+1:
+		var z: float = -d/2+i*d/rafters
+		s.box(root,Vector3(0,height+0.2,z),Vector3(w+0.7,0.1,0.12),String(wood[(i%2)+1]))
+	for x: float in [-w/4,0.0,w/4]:
+		s.box(root,Vector3(x,height+0.28,0),Vector3(0.06,0.05,d+0.3),String(wood[1]))
+	# The vine's own stems up two posts and along a beam.
+	for corner: Vector3 in [Vector3(-w/2+0.25,0,-d/2+0.2),Vector3(w/2-0.25,0,d/2-0.4)]:
+		var y: float = 0.0
+		var bend: int = 0
+		while y < height:
+			s.box(root,corner+Vector3(0.14+0.05*sin(bend*1.9),y+0.2,0.1*cos(bend*1.3)),Vector3(0.1,0.42,0.1),"5a4a3a" if bend%2 else "4e4034")
+			y += 0.4
+			bend += 1
+	# Leaves in drifts over the laths, thicker along the beams.
+	var drifts: int = roundi(d*w*1.7)
+	for i: int in drifts:
+		var edge: bool = i%3 != 0
+		var x: float = (vary.randf_range(0.55,1.05) if edge else vary.randf_range(0.0,0.5))*w/2*(1.0 if vary.randf()<0.5 else -1.0)
+		var z: float = vary.randf_range(-0.5,0.5)*d
+		var size := Vector3(vary.randf_range(0.35,0.8),vary.randf_range(0.1,0.2),vary.randf_range(0.35,0.8))
+		s.box(root,Vector3(x,height+0.34+vary.randf_range(0.0,0.12),z),size,String(leaves[i%leaves.size()]))
+	# Racemes under the beams and the rafters' ends.
+	if not bloom.is_empty():
+		for i: int in roundi(d*3.4):
+			var hang := Node3D.new()
+			var x: float = (w/2-0.25+vary.randf_range(-0.2,0.3))*(1.0 if i%2 else -1.0)
+			if i%5 == 0:
+				x = vary.randf_range(-0.3,0.3)*w
+			hang.position = Vector3(x,height+0.02,vary.randf_range(-0.5,0.5)*d)
+			root.add_child(hang)
+			var length: int = vary.randi_range(2,4)
+			for bead: int in length:
+				var wide: float = 0.22-bead*0.04
+				s.box(hang,Vector3(0,-0.1-bead*0.17,0),Vector3(wide,0.16,wide),String(bloom[(i+bead)%bloom.size()]))
+			s.box(hang,Vector3(0.06,-0.02,0),Vector3(0.2,0.05,0.14),String(leaves[i%leaves.size()]))
+			if ambience != null:
+				ambience.sway(hang,i*1.7,0.07)
+

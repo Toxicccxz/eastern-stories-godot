@@ -2,8 +2,8 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 28,
-  "note": "太和殿广场 (native:imperial/square; 第九章 A): the endless paving, the 御道 down its middle worn to a shine, the bronze vats green with age with a rim rubbed bright, the three-tiered marble terrace on the north with the sundial and the bronze tortoise. On court mornings it fills; otherwise the wind goes over it and there is nothing.",
+  "camera_size": 30,
+  "note": "太和殿广场 (native:imperial/square; 第九章 A): the endless paving, the 御道 down its middle worn to a shine, rows of bronze vats green with age with a rim rubbed bright, the three-tiered marble terrace on the north with the 太和殿 on it (金瓦红柱), the sundial and the bronze tortoise before it. On court mornings it fills; otherwise the wind goes over it and there is nothing.",
   "palette": {
     "wood": [
       "7a2a22",
@@ -21,15 +21,15 @@
         2000,
         2000
       ],
-      "style": "plaster",
-      "wall": "a8362a",
+      "style": "palace",
       "colors": [
         "a8362a",
         "b03c2e",
         "9c3226",
-        "b4402e"
+        "ac3a2c"
       ],
-      "note": "the 皇城's red walls under glazed coping, a band of white bloom at the foot where the plaster has gone"
+      "coping": "b0862c:gloss",
+      "note": "the 皇城's red walls under a coping of dull-gold glazed tiles, white bloom at the foot, plaster gone in patches"
     }
   ],
   "door_looks": {},
@@ -77,6 +77,36 @@
         "a8a294",
         "9a9486"
       ]
+    },
+    "street": {
+      "style": "slabs",
+      "lengths": [
+        5,
+        6
+      ],
+      "depths": [
+        3,
+        4
+      ],
+      "cracks": 0.07,
+      "broken": 0.02,
+      "sunk": 0.01,
+      "tufts": 0.0,
+      "stones": [
+        "b6b2a4",
+        "c0bcae",
+        "aca89a",
+        "c6c2b4"
+      ],
+      "worn": [
+        "d0ccbe",
+        "d8d4c6"
+      ],
+      "bed": "7a786e",
+      "joint": 0.03,
+      "mud": "8a887e",
+      "crack": "6a685e",
+      "note": "the 御道 (native:imperial/square: 中间一条御道是整块的石板，被车轮和脚磨得发亮): whole pale slabs, polished"
     }
   },
   "flora": {
@@ -101,37 +131,19 @@
     {
       "kind": "stains",
       "at": [
-        0,
+        -16,
         0
       ],
       "size": [
-        140,
-        560
+        176,
+        860
       ],
-      "count": 12,
+      "count": 16,
       "colors": [
-        "a6a49c",
-        "aeaca4"
+        "d0ccbe",
+        "d8d4c6"
       ],
       "note": "the 御道 worn to a shine"
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        -160,
-        -240
-      ],
-      "paper": "e8b050",
-      "height": 3.4
-    },
-    {
-      "kind": "hanging_lantern",
-      "at": [
-        160,
-        -240
-      ],
-      "paper": "e8b050",
-      "height": 3.4
     }
   ],
   "actors": {
@@ -142,5 +154,94 @@
       "coat": "e0dcd4",
       "note": "素白的武官袍服"
     }
-  }
+  },
+  "buildings": [
+    {
+      "rect": [
+        -464,
+        -992,
+        432,
+        -448
+      ],
+      "portals": [
+        "imperial.square.north"
+      ],
+      "note": "native:imperial/square: 北面是三层汉白玉的台基，台上立着太和殿，金瓦红柱 — the hall on its terraces beyond the square's north wall line; the foot of its steps is the way in (the hall itself is imperial.taihe_hall)",
+      "yard": "9a988e",
+      "platform": {
+        "tiers": 3,
+        "tier": 0.5,
+        "setback": 1.0,
+        "apron": 1.4,
+        "stairs": 6.0,
+        "stone": [
+          "d2cec2",
+          "e2ded2",
+          "b8b4a6"
+        ],
+        "rail": [
+          "dcd8cc",
+          "eae6da"
+        ],
+        "ramp": "c6c2b4",
+        "moss": "7c8a5c"
+      },
+      "construction": "plaster",
+      "wall": "a8362a",
+      "timber": "4a6258",
+      "columns": "9a2e24",
+      "posts": "9a2e24",
+      "plinth": [
+        "d2cec2",
+        "c6c2b4",
+        "dcd8cc"
+      ],
+      "foundation": 0.3,
+      "roof": "c89a30:gloss",
+      "roof_form": "hip",
+      "height": 6.4,
+      "rise": 2.8,
+      "overhang": 2.6,
+      "eave_lift": 0.5,
+      "skirt": 3.5,
+      "skirt_depth": 1.5,
+      "worn": 0.12,
+      "worn_colors": [
+        "a88a3a",
+        "8e8448",
+        "b8a44e"
+      ],
+      "ridge_ends": "b08a2e",
+      "ridge_beasts": {
+        "count": 9,
+        "color": "b08a2e"
+      },
+      "corner_beasts": "d8b048",
+      "eave_tiles": true,
+      "bells": true,
+      "bay": 5,
+      "lattice": "diamond",
+      "doorway_width": 6.0,
+      "gate": "red",
+      "porch": "none",
+      "goods": "none",
+      "lanterns": true,
+      "lantern": "e8b050:glow",
+      "signboard": {
+        "text": "太和殿",
+        "board": "1e2c52",
+        "letters": "efcd6c:glow",
+        "frame": "c89a30",
+        "width": 2.6,
+        "height": 1.0,
+        "y": 4.6
+      },
+      "stains": 0.1,
+      "cracks": 0.05,
+      "damp": {
+        "height": 0.3,
+        "share": 0.3
+      }
+    }
+  ]
 }

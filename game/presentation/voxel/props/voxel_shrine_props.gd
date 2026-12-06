@@ -40,6 +40,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"dragon_pillar": _dragon_pillar(w,d)
 		"guan_gong": _guan_gong(w,d)
 		"altar_terrace": _altar_terrace(w,d)
+		"throne_dais": _throne_dais(w,d)
 		"fire_altar": _fire_altar(w,d)
 		_:
 			return false
@@ -209,11 +210,68 @@ func _dragon_pillar(w: float, d: float) -> void:
 		var a: float = i*TAU*2.4/turns
 		var y: float = 0.4+(height-1.0)*float(i)/turns
 		s.box(root,Vector3(cos(a)*r*0.65,y,sin(a)*r*0.65),Vector3(0.14,0.16,0.14),gilt if i%3 else "e8d890")
+	# `peeled` (native:imperial/throne_hall: 漆掉了的地方露出底下的红): the lacquer gone in patches,
+	# what is under it showing, never the same on two pillars.
+	if data.has("peeled"):
+		var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,13)
+		for patch: int in vary.randi_range(4,7):
+			var a: float = floorf(vary.randf()*4.0)*PI/2
+			var tall: float = vary.randf_range(0.2,0.7)
+			var across: float = vary.randf_range(-0.3,0.3)*r
+			s.box(root,Vector3(cos(a)*r*0.556-sin(a)*across,vary.randf_range(0.4,height-0.6),sin(a)*r*0.556+cos(a)*across),Vector3(0.02 if is_zero_approx(sin(a)) else vary.randf_range(0.1,0.3),tall,vary.randf_range(0.1,0.3) if is_zero_approx(sin(a)) else 0.02),String(data["peeled"]))
 	var last: float = TAU*2.4
 	var head := Vector3(cos(last)*r*0.75,height-0.5,sin(last)*r*0.75)
 	s.box(root,head,Vector3(0.24,0.2,0.3),gilt)
 	s.box(root,head+Vector3(0,0.14,0),Vector3(0.06,0.14,0.06),gilt)
 	s.box(root,head+Vector3(0,0.0,0.3),Vector3(0.12,0.12,0.12),"e8e0c0:glow")
+
+## 龙椅 (native:imperial/throne_hall: 殿的尽头是一座七层的台子，台上一把龙椅，椅背后一面雕龙的屏风。
+## 龙椅很大，坐上去的人显得很小): the throne's dais against the north wall, facing +z — `steps`
+## steps of dark lacquer (`wood`) edged in gilt (`gilt`), a strip of carpet (`carpet`) down their
+## middle, the great chair on top with its dragon arms and high back, and behind it a screen of
+## three leaves with a gilt dragon up each.
+func _throne_dais(w: float, d: float) -> void:
+	var wood: Array = data.get("wood",["6a2420","7a2a22","521c1a"])
+	var gilt: String = String(data.get("gilt","c9a24a"))
+	var carpet: String = String(data.get("carpet","9a2a24"))
+	var steps: int = int(data.get("steps",7))
+	var tread: float = minf(0.16,minf(w*0.2,d*0.4)/steps)
+	for step: int in steps:
+		var sw: float = w-step*tread*2.0
+		var sd: float = d-step*tread
+		var at := Vector3(0,0.06+step*0.12,-step*tread/2.0)
+		s.box(root,at,Vector3(sw,0.12,sd),String(wood[step%2]))
+		s.box(root,at+Vector3(0,0.05,sd/2-0.02),Vector3(sw,0.025,0.05),gilt)
+		s.box(root,at+Vector3(0,0.061,sd/2-tread/2),Vector3(w*0.26,0.006,tread+0.02),carpet)
+	var top: float = steps*0.12
+	var deck: float = d-steps*tread
+	var back: float = -d/2+0.12
+	s.box(root,Vector3(0,top+0.004,-steps*tread/2.0),Vector3(w*0.26,0.008,deck-0.1),carpet)
+	# The screen: three leaves, the middle one taller, a dragon climbing each.
+	for leaf: int in 3:
+		var x: float = (leaf-1)*w*0.27
+		var tall: float = 2.9 if leaf == 1 else 2.4
+		var z: float = back+(0.0 if leaf == 1 else 0.08)
+		s.box(root,Vector3(x,top+tall/2,z),Vector3(w*0.26,tall,0.1),"7a5c28")
+		s.box(root,Vector3(x,top+tall+0.06,z),Vector3(w*0.28,0.12,0.16),gilt)
+		s.box(root,Vector3(x,top+0.1,z+0.02),Vector3(w*0.27,0.2,0.12),String(wood[2]))
+		for edge: float in [-1.0,1.0]:
+			s.box(root,Vector3(x+edge*w*0.125,top+tall/2,z+0.02),Vector3(0.06,tall,0.1),String(wood[1]))
+		for coil: int in 9:
+			s.box(root,Vector3(x+sin(coil*1.3+leaf)*w*0.07,top+0.4+coil*(tall-0.7)/9.0,z+0.07),Vector3(0.2,0.12,0.03),gilt if coil%3 else "e8d890")
+	# The chair: too big for whoever sits in it.
+	var seat := Vector3(0,top,back+0.75)
+	s.box(root,seat+Vector3(0,0.3,0),Vector3(1.3,0.6,0.9),String(wood[1]))
+	s.box(root,seat+Vector3(0,0.62,0.02),Vector3(1.1,0.08,0.78),String(data.get("cushion","d8a830")))
+	s.box(root,seat+Vector3(0,1.15,-0.4),Vector3(1.3,1.5,0.12),String(wood[1]))
+	s.box(root,seat+Vector3(0,1.2,-0.33),Vector3(0.9,1.1,0.03),gilt)
+	s.box(root,seat+Vector3(0,1.96,-0.4),Vector3(1.5,0.14,0.16),gilt)
+	for side: float in [-1.0,1.0]:
+		s.box(root,seat+Vector3(side*0.66,0.78,0),Vector3(0.14,0.4,0.9),String(wood[1]))
+		s.box(root,seat+Vector3(side*0.66,1.02,0.38),Vector3(0.2,0.18,0.24),gilt)
+		s.box(root,seat+Vector3(side*0.66,1.08,0.52),Vector3(0.1,0.08,0.1),"e8d890")
+		s.box(root,seat+Vector3(side*0.75,2.1,-0.4),Vector3(0.16,0.2,0.18),gilt)
+	s.box(root,seat+Vector3(0,0.12,0.62),Vector3(0.8,0.24,0.36),String(wood[0]))
 
 ## A sacred beast in gilt and glaze on its plinth beside a god (uproom.c: 雨神「天龙」、火神
 ## 「凤凰」): `beast` "dragon" (coiled, rearing, whiskered), "phoenix" (wings raised, a long
