@@ -77,6 +77,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_service()
 	await _test_settings_page(tree)
 	await _test_size_for_a_bigger_monitor(tree)
+	await _test_window_on_a_small_monitor(tree)
+	await _test_ui_scale_levels(tree)
 	await _test_keys_and_pad(tree)
 	await _test_platform_managed(tree)
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
@@ -107,17 +109,17 @@ func _test_storage() -> void:
 	var defaults: ApplicationSettingsSnapshot = ApplicationSettingsSnapshot.defaults()
 	_check(defaults.resolution() == ApplicationWindowSize.AUTO and defaults.screen() == ApplicationSettingsSnapshot.NO_SCREEN, "the default is 自动, wherever the system opens the window")
 	_check(not defaults.with_display(0, Vector2i(1234, 567), 0).is_valid(), "a snapshot with a size off the list rejects")
-	var chosen: ApplicationSettingsSnapshot = defaults.with_display(ApplicationWindowMode.Value.BORDERLESS, HD_PLUS, 1).with_ui_scale(125)
+	var chosen: ApplicationSettingsSnapshot = defaults.with_display(ApplicationWindowMode.Value.BORDERLESS, HD_PLUS, 1).with_ui_scale(150)
 	_check(repository.write(chosen).succeeded(), "the display settings write")
 	var back: ApplicationSettingsResult = repository.load()
 	_check(back.succeeded() and back.snapshot().resolution() == HD_PLUS and back.snapshot().screen() == 1 and back.snapshot().window_mode() == ApplicationWindowMode.Value.BORDERLESS, "and read back")
-	_check(back.snapshot().ui_scale() == 125, "the other settings beside them stay")
+	_check(back.snapshot().ui_scale() == 150, "the other settings beside them stay")
 	var path: String = ApplicationSettingsRepository.SETTINGS_PATH
 	var previous: String = "[application]\nschema_version=8\nwindow_mode=\"fullscreen\"\nlanguage=\"\"\nbattle_speed=\"fast\"\nhit_flash=false\nui_scale=125\nafter_knockout=\"finish\"\nobjective_hints=false\nday_night=\"day\"\nautosave_notice=false\n"
 	files.files[path] = previous.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
 	_check(old.succeeded() and old.snapshot().resolution() == ApplicationWindowSize.AUTO and old.snapshot().screen() == ApplicationSettingsSnapshot.NO_SCREEN, "a version 8 file reads as 自动")
-	_check(old.snapshot().window_mode() == ApplicationWindowMode.Value.FULLSCREEN and old.snapshot().ui_scale() == 125 and not old.snapshot().autosave_notice(), "and keeps the rest")
+	_check(old.snapshot().window_mode() == ApplicationWindowMode.Value.FULLSCREEN and old.snapshot().ui_scale() == 150 and not old.snapshot().autosave_notice(), "and keeps the rest")
 	var current: String = previous.replace("schema_version=8", "schema_version=9")
 	files.files[path] = current.to_utf8_buffer()
 	_check(not repository.load().succeeded(), "a version 9 file without them rejects")
@@ -250,6 +252,69 @@ func _test_size_for_a_bigger_monitor(tree: SceneTree) -> void:
 	_check(shell.apply_settings(), "应用 a smaller size")
 	_check(ApplicationSettingsRepository.new(files).load().snapshot().resolution() == HD, "a real choice replaces it")
 	_free(shell)
+	await tree.process_frame
+
+
+## DECISIONS「窗口就是窗口」: a window is 1280×720 at least. A 1366×768 laptop's window room
+## (1350×689 with the frame) has none: 窗口 cannot be picked, a kept 窗口 shows as 无边框窗口,
+## and 应用 leaves it kept for a larger monitor.
+func _test_window_on_a_small_monitor(tree: SceneTree) -> void:
+	var files := MemoryFiles.new()
+	ApplicationSettingsRepository.new(files).write(ApplicationSettingsSnapshot.defaults().with_display(ApplicationWindowMode.Value.WINDOWED, ApplicationWindowSize.AUTO, 0))
+	var display := FakeDisplay.new()
+	display.window_room = Vector2i(1350, 689)
+	display.covered_room = Vector2i(1366, 768)
+	var shell: ApplicationShellController = await _shell(tree, "display-small", files, display)
+	_check(display.mode == ApplicationWindowMode.Value.BORDERLESS, "a kept 窗口 opens covering the laptop's screen")
+	_check(shell.request_settings_from_main_menu(), "设置 opens")
+	await tree.process_frame
+	var window_index: int = shell.window_mode_option.get_item_index(ApplicationWindowMode.Value.WINDOWED)
+	_check(shell.window_mode_option.is_item_disabled(window_index) and shell.window_mode_option.get_item_tooltip(window_index) != "", "窗口 cannot be picked here, and says why")
+	_check(shell.window_mode_option.get_selected_id() == ApplicationWindowMode.Value.BORDERLESS, "the page shows 无边框窗口")
+	_check(shell.apply_settings(), "应用 as it is")
+	_check(ApplicationSettingsRepository.new(files).load().snapshot().window_mode() == ApplicationWindowMode.Value.WINDOWED, "the kept 窗口 stays")
+	_check(shell.request_settings_from_main_menu(), "设置 again")
+	await tree.process_frame
+	_pick(shell.window_mode_option, shell.window_mode_option.get_item_index(ApplicationWindowMode.Value.FULLSCREEN))
+	_check(shell.apply_settings(), "应用 全屏")
+	_check(ApplicationSettingsRepository.new(files).load().snapshot().window_mode() == ApplicationWindowMode.Value.FULLSCREEN, "a real choice replaces it")
+	_free(shell)
+	await tree.process_frame
+	var roomy := FakeDisplay.new()
+	var at_home: ApplicationShellController = await _shell(tree, "display-roomy", files, roomy)
+	_check(at_home.request_settings_from_main_menu(), "on a QHD monitor 设置 opens")
+	await tree.process_frame
+	_check(not at_home.window_mode_option.is_item_disabled(at_home.window_mode_option.get_item_index(ApplicationWindowMode.Value.WINDOWED)), "where 1280×720 fits, 窗口 is offered")
+	_free(at_home)
+	await tree.process_frame
+
+
+## DECISIONS「界面缩放两档」: 标准 and 大, and 大 only where it draws larger. At 1280×720 the page
+## offers 标准 alone and says so; a kept 大 stays kept for a larger window.
+func _test_ui_scale_levels(tree: SceneTree) -> void:
+	var files := MemoryFiles.new()
+	ApplicationSettingsRepository.new(files).write(ApplicationSettingsSnapshot.defaults().with_ui_scale(ApplicationUiScale.LARGE))
+	var original_scale: Vector2i = tree.root.content_scale_size
+	var original_size: Vector2i = tree.root.size
+	tree.root.content_scale_size = Vector2i.ZERO
+	tree.root.size = HD
+	var shell: ApplicationShellController = await _shell(tree, "display-scale", files, FakeDisplay.new())
+	_check(shell.request_settings_from_main_menu(), "设置 opens")
+	await tree.process_frame
+	_check(_items(shell.ui_scale_option) == ["标准"] and shell.ui_scale_note.visible, "1280×720: 标准 alone, and the page says the interface has one size here: %s" % [_items(shell.ui_scale_option)])
+	_check(shell.apply_settings(), "应用 as it is")
+	_check(ApplicationSettingsRepository.new(files).load().snapshot().ui_scale() == ApplicationUiScale.LARGE, "the kept 大 stays")
+	_check(shell.request_settings_from_main_menu(), "设置 again")
+	tree.root.size = FULL_HD
+	await _wait_frames(tree, 2)
+	_check(_items(shell.ui_scale_option) == ["标准", "大"] and not shell.ui_scale_note.visible, "1920×1080: both, no note: %s" % [_items(shell.ui_scale_option)])
+	_check(shell.ui_scale_option.get_selected_id() == ApplicationUiScale.LARGE, "the kept 大 shows")
+	_pick(shell.ui_scale_option, 0)
+	_check(shell.apply_settings(), "应用 标准")
+	_check(ApplicationSettingsRepository.new(files).load().snapshot().ui_scale() == ApplicationUiScale.DEFAULT, "标准 is kept")
+	_free(shell)
+	tree.root.size = original_size
+	tree.root.content_scale_size = original_scale
 	await tree.process_frame
 
 

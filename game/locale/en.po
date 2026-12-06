@@ -85,8 +85,8 @@ msgstr "UI Scale"
 msgid "画质"
 msgstr "Graphics"
 
-msgid "这个窗口大小下，三档界面缩放画出来一样大。"
-msgstr "At this window size, all three UI scales come out the same."
+#~ msgid "这个窗口大小下，三档界面缩放画出来一样大。"
+#~ msgstr "At this window size, all three UI scales come out the same."
 
 msgid "语言"
 msgstr "Language"
@@ -43920,6 +43920,20 @@ msgstr "G"
 msgctxt "crest"
 msgid "灵"
 msgstr "Bp"
+
+msgid "这个分辨率下界面只有一种大小。"
+msgstr "At this resolution the interface has only one size."
+
+msgid "这块屏幕放不下 1280×720 的窗口，请用无边框窗口或全屏。"
+msgstr "This screen has no room for a 1280×720 window: use Borderless or Fullscreen."
+
+msgctxt "界面缩放"
+msgid "标准"
+msgstr "Standard"
+
+msgctxt "界面缩放"
+msgid "大"
+msgstr "Large"
 
 msgid "这是另一位角色的存档。覆盖它？"
 msgstr "This save belongs to another character. Overwrite it?"

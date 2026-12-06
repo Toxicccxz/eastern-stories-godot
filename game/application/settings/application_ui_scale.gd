@@ -1,15 +1,25 @@
 class_name ApplicationUiScale
 extends RefCounted
 
-## 界面缩放: the whole interface drawn this many percent of its size (the world camera
-## makes up for it, so the map, with the names and labels drawn on it, stays as large as
-## at 100%).
+## 界面缩放: 标准 or 大 (DECISIONS「界面缩放两档」). Stored as the percent the setting asks for
+## (100, 150); the interface is drawn at whole pixel steps (pixel_factor), so on a real screen
+## 标准 is the step nearest the window's own size and 大 one step more where the layouts have
+## room. The world camera makes up for it, so the map, with the names and labels drawn on it,
+## stays as large either way.
 const DEFAULT: int = 100
-const PERCENTS: Array[int] = [100, 125, 150]
+const LARGE: int = 150
+const PERCENTS: Array[int] = [DEFAULT, LARGE]
+## The old middle setting (125 %), which drew as 150 % at every listed size: read as 大.
+const RETIRED_MIDDLE: int = 125
 
 
 static func is_valid(percent: int) -> bool:
 	return PERCENTS.has(percent)
+
+
+## A stored percent as the setting it is now; anything else stays as it was (and fails is_valid).
+static func from_storage(percent: int) -> int:
+	return LARGE if percent == RETIRED_MIDDLE else percent
 
 
 static func factor(percent: int) -> float:
@@ -28,10 +38,10 @@ const MOBILE_LEAST := Vector2(800, 480)
 
 
 ## The content scale for `percent` in a `window` (screen pixels) over the project's `base`
-## size: the nearest whole-pixel scale to what the setting asks for, never under one step and
-## never over the largest setting's (the interface is laid out down to 150 % of the base
-## size). Whole steps are coarse on a small screen: at 1280×720 and on a Steam Deck the three
-## settings all draw at 4/3; at 1920×1080 125 % and 150 % both draw at 2.
+## size. 标准 is the whole-pixel step nearest the window's stretch, never under one step; 大 is
+## one step more, never over 150 % of the stretch (the interface is laid out down to 150 % of
+## the base size). Whole steps are coarse on a small screen: at 1280×720, 1600×900 and on a
+## Steam Deck there is no room for the step more, and both settings draw alike (levels_differ).
 ## On a phone or tablet (`mobile`) it is as large as the layouts allow, whatever the setting:
 ## the largest whole step that still leaves MOBILE_LEAST logical units (owner, 2026-11-21:
 ## 界面太小、字也太小 — a 2400×1080 phone drew the 100 % interface at 4/3, 16-pixel text on a
@@ -44,8 +54,10 @@ static func pixel_factor(percent: int, window: Vector2i, base: Vector2i, mobile:
 	if mobile:
 		var fit: int = floori(minf(float(window.x) / MOBILE_LEAST.x, float(window.y) / MOBILE_LEAST.y) / PIXEL_SCALE_STEP + 0.001)
 		return float(maxi(1, fit)) * PIXEL_SCALE_STEP / stretch
-	var most: int = maxi(1, floori(stretch * factor(PERCENTS[PERCENTS.size() - 1]) / PIXEL_SCALE_STEP + 0.001))
-	var steps: int = clampi(roundi(stretch * factor(percent) / PIXEL_SCALE_STEP), 1, most)
+	var most: int = maxi(1, floori(stretch * factor(LARGE) / PIXEL_SCALE_STEP + 0.001))
+	var steps: int = mini(maxi(1, roundi(stretch / PIXEL_SCALE_STEP)), most)
+	if percent == LARGE:
+		steps = mini(steps + 1, most)
 	return float(steps) * PIXEL_SCALE_STEP / stretch
 
 
@@ -65,7 +77,7 @@ static func title_menu_scale(percent: int, window: Vector2i, base: Vector2i, cur
 	return minf(1.0, float(steps) * PIXEL_SCALE_STEP / (stretch * current))
 
 
-## Whether the three settings draw differently in `window`: on a small one they all come out
-## at the same whole step, and the 设置 page says so.
+## Whether 标准 and 大 draw differently in `window`: on a small one there is no room for the
+## step more, and the 设置 page says so instead of offering 大.
 static func levels_differ(window: Vector2i, base: Vector2i, mobile: bool = false) -> bool:
-	return not is_equal_approx(pixel_factor(PERCENTS[0], window, base, mobile), pixel_factor(PERCENTS[PERCENTS.size() - 1], window, base, mobile))
+	return not is_equal_approx(pixel_factor(DEFAULT, window, base, mobile), pixel_factor(LARGE, window, base, mobile))

@@ -52,7 +52,7 @@ func load_and_apply() -> ApplicationSettingsServiceResult:
 			_committed,
 		)
 	_window_capability.show_on_screen(requested.screen())
-	if not _window_capability.apply_window_mode(requested.window_mode()):
+	if not _window_capability.apply_window_mode(shown_window_mode(requested.window_mode())):
 		_committed = requested.with_window_mode(_window_capability.current_window_mode())
 		return ApplicationSettingsServiceResult.new(
 			ApplicationSettingsServiceResult.Outcome.APPLY_FAILURE,
@@ -128,6 +128,20 @@ func resolution_choices(mode: int) -> Array[Vector2i]:
 	return ApplicationWindowSize.choices(_window_capability.resolution_room(mode))
 
 
+## Whether 窗口 has room on the monitor the game is on: a window is one of the 分辨率's sizes,
+## 1280×720 at least (DECISIONS「窗口就是窗口」). A capability that cannot measure the room is
+## taken at its word.
+func window_fits() -> bool:
+	var room: Vector2i = _window_capability.resolution_room(ApplicationWindowMode.Value.WINDOWED)
+	return room == Vector2i.ZERO or not ApplicationWindowSize.choices(room).is_empty()
+
+
+## The mode `mode` is shown as here: 窗口 on a monitor without room for it covers the monitor
+## as 无边框窗口, and the kept setting stays 窗口 (for a larger monitor), like the 分辨率.
+func shown_window_mode(mode: int) -> int:
+	return ApplicationWindowMode.Value.BORDERLESS if mode == ApplicationWindowMode.Value.WINDOWED and not window_fits() else mode
+
+
 ## The largest picture `mode` has room for on the monitor the game is on.
 func resolution_room(mode: int) -> Vector2i:
 	return _window_capability.resolution_room(mode)
@@ -142,7 +156,7 @@ func _show_display(mode: int, resolution: Vector2i) -> bool:
 		not ApplicationWindowMode.is_valid(mode)
 		or not ApplicationWindowSize.is_valid(resolution)
 		or (mode == ApplicationWindowMode.Value.FULLSCREEN and not _window_capability.offers_exclusive_fullscreen())
-		or not _window_capability.apply_window_mode(mode)
+		or not _window_capability.apply_window_mode(shown_window_mode(mode))
 	):
 		return false
 	_window_capability.apply_resolution(resolution)

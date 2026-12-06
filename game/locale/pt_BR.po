@@ -22011,8 +22011,8 @@ msgstr "Escala da interface"
 msgid "画质"
 msgstr "Qualidade gráfica"
 
-msgid "这个窗口大小下，三档界面缩放画出来一样大。"
-msgstr "Neste tamanho de janela, as três escalas da interface ficam do mesmo tamanho."
+#~ msgid "这个窗口大小下，三档界面缩放画出来一样大。"
+#~ msgstr "Neste tamanho de janela, as três escalas da interface ficam do mesmo tamanho."
 
 msgid "语言"
 msgstr "Idioma"
@@ -43847,6 +43847,20 @@ msgstr "C"
 msgctxt "crest"
 msgid "灵"
 msgstr "N"
+
+msgid "这个分辨率下界面只有一种大小。"
+msgstr "Nesta resolução, a interface tem um só tamanho."
+
+msgid "这块屏幕放不下 1280×720 的窗口，请用无边框窗口或全屏。"
+msgstr "Esta tela não comporta uma janela de 1280×720: use Janela sem borda ou Tela cheia."
+
+msgctxt "界面缩放"
+msgid "标准"
+msgstr "Normal"
+
+msgctxt "界面缩放"
+msgid "大"
+msgstr "Grande"
 
 msgid "这是另一位角色的存档。覆盖它？"
 msgstr "Este jogo salvo é de outro personagem. Sobrescrever?"

@@ -85,8 +85,8 @@ msgstr "UI 크기"
 msgid "画质"
 msgstr "화질"
 
-msgid "这个窗口大小下，三档界面缩放画出来一样大。"
-msgstr "이 창 크기에서는 세 가지 UI 크기가 모두 똑같이 보입니다."
+#~ msgid "这个窗口大小下，三档界面缩放画出来一样大。"
+#~ msgstr "이 창 크기에서는 세 가지 UI 크기가 모두 똑같이 보입니다."
 
 msgid "语言"
 msgstr "언어"
@@ -43847,6 +43847,20 @@ msgstr "교"
 msgctxt "crest"
 msgid "灵"
 msgstr "령"
+
+msgid "这个分辨率下界面只有一种大小。"
+msgstr "이 해상도에서는 UI 크기가 한 가지뿐입니다."
+
+msgid "这块屏幕放不下 1280×720 的窗口，请用无边框窗口或全屏。"
+msgstr "이 화면에는 1280×720 창이 들어가지 않습니다. 테두리 없는 창이나 전체 화면을 사용하세요."
+
+msgctxt "界面缩放"
+msgid "标准"
+msgstr "표준"
+
+msgctxt "界面缩放"
+msgid "大"
+msgstr "크게"
 
 msgid "这是另一位角色的存档。覆盖它？"
 msgstr "다른 인물의 저장입니다. 덮어쓸까요?"

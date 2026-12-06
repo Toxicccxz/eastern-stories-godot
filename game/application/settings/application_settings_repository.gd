@@ -110,7 +110,7 @@ func load() -> ApplicationSettingsResult:
 	if not BattlePace.is_valid(speed):
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	var scale_value: Variant = config.get_value(SECTION, UI_SCALE_KEY, ApplicationUiScale.DEFAULT)
-	if typeof(scale_value) != TYPE_INT or not ApplicationUiScale.is_valid(int(scale_value)):
+	if typeof(scale_value) != TYPE_INT or not ApplicationUiScale.is_valid(ApplicationUiScale.from_storage(int(scale_value))):
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	var knockout_value: Variant = config.get_value(SECTION, AFTER_KNOCKOUT_KEY, BattlePace.knockout_storage_value(BattlePace.AfterKnockout.ASK))
 	var knockout: int = BattlePace.knockout_from_storage(String(knockout_value)) if typeof(knockout_value) == TYPE_STRING else -1
@@ -167,7 +167,7 @@ func load() -> ApplicationSettingsResult:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	return ApplicationSettingsResult.success(
 		ApplicationSettingsSnapshot.new(
-			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), int(scale_value), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), chart, bool(tips_value), learned_value as PackedStringArray
+			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), ApplicationUiScale.from_storage(int(scale_value)), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), chart, bool(tips_value), learned_value as PackedStringArray
 		)
 	)
 
