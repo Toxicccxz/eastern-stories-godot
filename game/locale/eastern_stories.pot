@@ -680,16 +680,12 @@ msgstr ""
 msgid "尸体"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn scenes/ui/player_inventory_panel.tscn ui/world/give_panel.gd
+#: scenes/ui/oldpine_loot_panel.tscn ui/world/give_panel.gd
 msgid "空无一物"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn scenes/ui/player_inventory_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/shared_ui_nearby.gd
+#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/shared_ui_nearby.gd
 msgid "关闭"
-msgstr ""
-
-#: scenes/ui/player_inventory_panel.tscn ui/common/key_bindings_page.gd ui/world/game_menu.gd
-msgid "背包"
 msgstr ""
 
 #. es2:d/canyon/camp1 short
@@ -10730,11 +10726,11 @@ msgstr ""
 msgid "风：{quarter}风 {arrow}"
 msgstr ""
 
-#: runtime/world/player_inventory_row_projection.gd
+#: runtime/world/player_inventory_row_projection.gd ui/world/bag_figure.gd
 msgid "主手"
 msgstr ""
 
-#: runtime/world/player_inventory_row_projection.gd
+#: runtime/world/player_inventory_row_projection.gd ui/world/bag_figure.gd
 msgid "副手"
 msgstr ""
 
@@ -10879,7 +10875,7 @@ msgstr ""
 msgid "已持用 · 副手"
 msgstr ""
 
-#: runtime/world/services/hockshop_service.gd ui/world/player_inventory_panel.gd
+#: runtime/world/services/hockshop_service.gd
 msgid "未装备"
 msgstr ""
 
@@ -11178,6 +11174,10 @@ msgstr ""
 msgid "角色"
 msgstr ""
 
+#: ui/common/key_bindings_page.gd ui/world/game_menu.gd
+msgid "背包"
+msgstr ""
+
 #. guanbei.side_hall.landmark.map name
 #: ui/common/key_bindings_page.gd ui/world/game_menu.gd data/guanbei/world.json
 msgid "地图"
@@ -11466,6 +11466,105 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "无法计算"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: head. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "头"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: neck. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "颈"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: clothes. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "衣"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: body armour. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "甲"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: surcoat. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "披"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: waist. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "腰"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: boots. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "靴"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: the weapon hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "兵"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: the other hand. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "副"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: shield. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "盾"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: wrists. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "腕"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: finger. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "指"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: hands. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "手"
+msgstr ""
+
+#. 背包, mark of an empty place on the body: feet. Drawn only if ONE square-script character (汉字, かな, 한글); else write the word.
+#: ui/world/bag_figure.gd
+msgctxt "bag"
+msgid "足"
+msgstr ""
+
+#. inventory.c's 负重: how much of the most the player can carry they carry, in percent.
+#: ui/world/bag_figure.gd
+msgid "负重 {percent}%"
+msgstr ""
+
+#. the 背包's body heading while a place is pointed at: 在身 · 头部.
+#. an item the player has on, and how: 短剑 · 主手.
+#: ui/world/bag_figure.gd ui/world/player_inventory_panel.gd
+msgid "{item} · {slot}"
+msgstr ""
+
+#: ui/world/bag_figure.gd
+msgid "在身"
 msgstr ""
 
 #. native (A2): the 雪亭驿 bounty board's heading.
@@ -12486,14 +12585,18 @@ msgstr ""
 msgid "腰部"
 msgstr ""
 
-#. inventory.c's 负重: how much of the most the player can carry they carry, in percent.
 #: ui/world/player_inventory_panel.gd
-msgid "负重 {percent}%"
+msgid "脚部"
 msgstr ""
 
-#. a 背包 section and how many things it lists: 装备 4.
+#. 背包 row seal for what is in hand. Drawn only if ONE square-script character (汉字, かな, 한글: 佩); else write a word (held) and the seal is plain.
 #: ui/world/player_inventory_panel.gd
-msgid "{section} {count}"
+msgid "佩"
+msgstr ""
+
+#. 背包 row seal for what is worn. Drawn only if ONE square-script character (汉字, かな, 한글: 穿); else write a word (worn) and the seal is plain.
+#: ui/world/player_inventory_panel.gd
+msgid "穿"
 msgstr ""
 
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
@@ -12504,6 +12607,33 @@ msgstr ""
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #: ui/world/player_inventory_panel.gd
 msgid "空"
+msgstr ""
+
+#. 背包 tag, a small tile's name: a weapon's damage. One short word (Damage), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "伤害"
+msgstr ""
+
+#. 背包 tag, a small tile's name: an armour's protection. One short word (Armor), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "防护"
+msgstr ""
+
+#. 背包 tag, a small tile's name: what the item adds to dodging. One short word (Dodge), the same the comparison line uses.
+#: ui/world/player_inventory_panel.gd
+msgctxt "bag"
+msgid "轻功"
+msgstr ""
+
+#: ui/world/player_inventory_panel.gd
+msgid "价值：%d"
+msgstr ""
+
+#. what a container holds (look.c), one name a line after it.
+#: ui/world/player_inventory_panel.gd
+msgid "里面有："
 msgstr ""
 
 #: ui/world/player_inventory_panel.gd
@@ -12517,43 +12647,6 @@ msgstr ""
 #. what all the coins in the 背包's purse are worth together, in 文.
 #: ui/world/player_inventory_panel.gd
 msgid "合计价值：{value} 文"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "类别：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "装备：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "兵器：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "伤害：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "数量：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "价值：%d"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "部位：%s"
-msgstr ""
-
-#: ui/world/player_inventory_panel.gd
-msgid "防护：%+d"
-msgstr ""
-
-#. what a container holds (look.c), one name a line after it.
-#: ui/world/player_inventory_panel.gd
-msgid "里面有："
 msgstr ""
 
 #: ui/world/player_inventory_panel.gd
@@ -12638,16 +12731,6 @@ msgstr ""
 
 #: ui/world/player_inventory_panel.gd
 msgid "丢下"
-msgstr ""
-
-#. an item's apply/dodge, e.g. 轻功：-2 (the 武学 page's 轻功 use).
-#: ui/world/player_inventory_panel.gd
-msgid "轻功：%+d"
-msgstr ""
-
-#. an item the player has on, and how: 短剑 · 主手.
-#: ui/world/player_inventory_panel.gd
-msgid "{item} · {slot}"
 msgstr ""
 
 #. unarmed name

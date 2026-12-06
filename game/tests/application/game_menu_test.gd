@@ -265,7 +265,7 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	var panel: PlayerInventoryPanel = ui.inventory_panel
 	var row: Control = panel.row_container.get_child(0) as Control
 	var chips: Array[Node] = panel.action_rows.find_children("*", "Button", true, false)
-	_check(row is Button and (row as Button).theme_type_variation == &"RowButton" and not chips.is_empty() and chips.all(func(chip: Node) -> bool: return (chip as Button).theme_type_variation == &"ChipButton"), "背包: rows to read, the actions as chips beside them")
+	_check(row is Button and (row as Button).theme_type_variation == &"BagRowButton" and not chips.is_empty() and chips.all(func(chip: Node) -> bool: return (chip as Button).theme_type_variation == &"ChipButton"), "背包: rows to read, the actions as chips beside them")
 	_check(chips.all(func(chip: Node) -> bool: return (chip as Button).text != "观察" and not (chip as Button).text.begins_with("给")), "no 观察 and no 给 in the 背包")
 	_check(panel.inspect_well.is_visible_in_tree() and panel.inspect_well.global_position.x >= row.get_global_rect().end.x and not panel.inspection_display().is_empty(), "the item read beside the list")
 	var first_chip: Button = chips[0] as Button
