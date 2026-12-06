@@ -34,6 +34,20 @@ func _test_theme() -> void:
 	_check(theme == GameTheme.shared(), "one theme for every user")
 	for variation: StringName in [&"TitleLabel", &"HeadingLabel", &"MutedLabel", &"SmallLabel", &"WarningLabel", &"KeyCap", &"WellPanel", &"PlatePanel", &"ToastPanel", &"PrimaryButton", &"DangerButton", &"ChipButton", &"ToggleButton", &"RowButton", &"SlotButton", &"MenuWindow", &"TabButton", &"TitleMenuItem", &"TitleMenuLetters", &"TitleCaption", &"BarePanel"]:
 		_check(theme.is_type_variation(variation, theme.get_type_variation_base(variation)), "%s is a variation" % variation)
+	# 系统页's plaques (DECISIONS「系统页」): a tall one is PLAQUE_TALL high in the title's letters
+	# and in the body's alike, pressed or not; its left pad clears the picture's box.
+	var font: Font = theme.default_font
+	for primary: bool in [false, true]:
+		for big: bool in [false, true]:
+			var plaque: StringName = GameTheme.plaque(primary, true, big)
+			var letters: float = font.get_height(theme.get_font_size("font_size", plaque))
+			var tall: bool = theme.is_type_variation(plaque, &"Button")
+			for state: String in ["normal", "hover", "pressed", "disabled"]:
+				tall = tall and is_equal_approx(theme.get_stylebox(state, plaque).get_minimum_size().y + letters, GameTheme.PLAQUE_TALL)
+			_check(tall, "%s is %d high in every state" % [plaque, int(GameTheme.PLAQUE_TALL)])
+		var low: StringName = GameTheme.plaque(primary, false, true)
+		_check(low == GameTheme.plaque(primary, false, false) and theme.is_type_variation(low, &"Button") and theme.get_stylebox("normal", low).get_minimum_size().y + font.get_height(theme.get_font_size("font_size", low)) <= GameTheme.PLAQUE_LOW, "%s: one low plaque, its name inside %d" % [low, int(GameTheme.PLAQUE_LOW)])
+	_check(GameTheme.PLAQUE_PAD_BIG.x >= GameTheme.PLAQUE_TALL - GameTheme.PLAQUE_BOX_MARGIN + GameTheme.PLAQUE_BOX_GAP and GameTheme.PLAQUE_PAD_LOW.x >= GameTheme.PLAQUE_LOW - GameTheme.PLAQUE_BOX_MARGIN, "a plaque's name starts clear of its picture's box")
 	var normal: PixelBox = theme.get_stylebox("normal", &"Button") as PixelBox
 	var pressed: PixelBox = theme.get_stylebox("pressed", &"Button") as PixelBox
 	_check(normal != null and pressed != null and is_equal_approx(normal.scale, GameTheme.GRID), "a button is a box drawn on the pixel grid")

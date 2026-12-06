@@ -43845,3 +43845,45 @@ msgstr "標準"
 msgctxt "界面缩放"
 msgid "大"
 msgstr "大"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "これは別の人物の記録です。上書きしますか？"
+
+msgid "眼下没有要紧事。"
+msgstr "今は急ぎの用はない。"
+
+msgid "回到江湖"
+msgstr "江湖へ戻る"
+
+msgid "这一程还没存过"
+msgstr "この旅はまだ保存していない"
+
+msgid "上次存档：{when}"
+msgstr "前回の保存：{when}"
+
+msgid "还没有存档"
+msgstr "記録はまだない"
+
+msgid "{n} 份存档"
+msgstr "記録 {n} 件"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "記録 {n} 件（別の人物 {m} 件）"
+
+msgid "没存的进度会丢"
+msgstr "未保存の進行は失われる"
+
+msgid "所在"
+msgstr "現在地"
+
+msgid "时长"
+msgstr "時間"
+
+msgid "眼下"
+msgstr "目下"
+
+msgid "存档栏"
+msgstr "記録"
+
+msgid "本程"
+msgstr "この旅"

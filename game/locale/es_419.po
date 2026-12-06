@@ -43775,3 +43775,45 @@ msgstr "Normal"
 msgctxt "界面缩放"
 msgid "大"
 msgstr "Grande"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "Esta partida es de otro personaje. ¿Sobrescribirla?"
+
+msgid "眼下没有要紧事。"
+msgstr "Nada urgente por ahora."
+
+msgid "回到江湖"
+msgstr "De vuelta al jianghu"
+
+msgid "这一程还没存过"
+msgstr "Viaje sin guardar todavía"
+
+msgid "上次存档：{when}"
+msgstr "Guardado: {when}"
+
+msgid "还没有存档"
+msgstr "Sin partidas guardadas"
+
+msgid "{n} 份存档"
+msgstr "Partidas guardadas: {n}"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "Partidas: {n} (de otros: {m})"
+
+msgid "没存的进度会丢"
+msgstr "Perderás lo no guardado"
+
+msgid "所在"
+msgstr "Lugar"
+
+msgid "时长"
+msgstr "Jugado"
+
+msgid "眼下"
+msgstr "Ahora"
+
+msgid "存档栏"
+msgstr "Partidas"
+
+msgid "本程"
+msgstr "Actual"

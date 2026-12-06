@@ -43861,3 +43861,45 @@ msgstr "표준"
 msgctxt "界面缩放"
 msgid "大"
 msgstr "크게"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "다른 인물의 저장입니다. 덮어쓸까요?"
+
+msgid "眼下没有要紧事。"
+msgstr "지금은 급한 일이 없다."
+
+msgid "回到江湖"
+msgstr "강호로 돌아가기"
+
+msgid "这一程还没存过"
+msgstr "이번 여정은 아직 저장하지 않음"
+
+msgid "上次存档：{when}"
+msgstr "마지막 저장: {when}"
+
+msgid "还没有存档"
+msgstr "저장이 아직 없음"
+
+msgid "{n} 份存档"
+msgstr "저장 {n}개"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "저장 {n}개, 다른 인물 {m}개"
+
+msgid "没存的进度会丢"
+msgstr "저장하지 않은 진행은 사라짐"
+
+msgid "所在"
+msgstr "위치"
+
+msgid "时长"
+msgstr "시간"
+
+msgid "眼下"
+msgstr "지금"
+
+msgid "存档栏"
+msgstr "저장 목록"
+
+msgid "本程"
+msgstr "현재"

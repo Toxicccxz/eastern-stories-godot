@@ -43946,3 +43946,45 @@ msgstr "標準"
 msgctxt "界面缩放"
 msgid "大"
 msgstr "大"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "這是另一位角色的存檔。覆蓋它？"
+
+msgid "眼下没有要紧事。"
+msgstr "眼下沒有要緊事。"
+
+msgid "回到江湖"
+msgstr "回到江湖"
+
+msgid "这一程还没存过"
+msgstr "這一程還沒存過"
+
+msgid "上次存档：{when}"
+msgstr "上次存檔：{when}"
+
+msgid "还没有存档"
+msgstr "還沒有存檔"
+
+msgid "{n} 份存档"
+msgstr "{n} 份存檔"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "{n} 份存檔，{m} 份是別的角色"
+
+msgid "没存的进度会丢"
+msgstr "沒存的進度會丟"
+
+msgid "所在"
+msgstr "所在"
+
+msgid "时长"
+msgstr "時長"
+
+msgid "眼下"
+msgstr "眼下"
+
+msgid "存档栏"
+msgstr "存檔欄"
+
+msgid "本程"
+msgstr "本程"
