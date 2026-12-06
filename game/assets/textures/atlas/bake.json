@@ -2259,113 +2259,113 @@
   "village.main": {
    "anchor": [
     203.4,
-    164.0
+    163.0
    ],
    "pins": {
     "door:canyon.pass": [
      388.5,
-     174.3
+     173.3
     ],
     "door:chuenyu.main": [
      336.6,
-     157.9
+     156.9
     ],
     "door:city.main": [
      307.2,
-     227.6
+     226.6
     ],
     "door:fanfang.cliff_road": [
      66.8,
-     125.7
+     124.7
     ],
     "door:village.farmhouse_house": [
      256.3,
-     166.5
+     165.5
     ],
     "door:village.icecave": [
      95.1,
-     114.6
+     113.6
     ],
     "door:village.liu_house": [
      247.8,
-     127.6
+     126.6
     ],
     "door:village.lord_house": [
      153.1,
-     210.0
+     209.0
     ],
     "door:village.melonguard_house": [
      187.0,
-     187.8
+     186.8
     ],
     "door:village.midlake": [
      149.5,
-     141.0
+     140.0
     ],
     "zone:village.field": [
      100.0,
-     184.5
+     183.5
     ],
     "zone:village.lakeside": [
      159.4,
-     147.5
+     146.5
     ],
     "zone:village.littlegarden": [
      239.3,
-     133.1
+     132.1
     ],
     "zone:village.melonfarm": [
      227.3,
-     187.3
+     186.3
     ],
     "zone:village.road1": [
      356.7,
-     183.1
+     182.1
     ],
     "zone:village.road2": [
      322.1,
-     218.8
+     217.8
     ],
     "zone:village.road3": [
      284.6,
-     194.3
+     193.3
     ],
     "zone:village.road4": [
      250.6,
-     172.0
+     171.0
     ],
     "zone:village.road5": [
      216.7,
-     149.8
+     148.8
     ],
     "zone:village.road6": [
      184.2,
-     128.5
+     127.5
     ],
     "zone:village.road7": [
      186.3,
-     169.7
+     168.7
     ],
     "zone:village.road8": [
      159.4,
-     187.3
+     186.3
     ],
     "zone:village.road9": [
      138.9,
-     200.7
+     199.7
     ],
     "zone:village.valley1": [
      84.5,
-     107.7
+     106.7
     ],
     "zone:village.valley2": [
      140.3,
-     95.2
+     94.2
     ]
    },
    "size": [
     442,
-    306
+    305
    ]
   },
   "waterfog.mountain": {
@@ -2486,7 +2486,7 @@
   }
  },
  "common": "c1ba39048a5df73c8e527e33ff40e8c023a35bc40163ac0a5dcc277e4190b5d1",
- "fingerprint": "c932166d8405b32ace8b748cf607bc54ba4f504e6e652fe57e981481104fa909",
+ "fingerprint": "6b114c5deb41a354b0491da0df7feb70915fa6cdcd5de4e379070293cd7ebc1c",
  "frame": [
   -769.1,
   14.6,
@@ -2497,25 +2497,25 @@
  "places": "d6c41e97ced7c475460e12212164083f2bec1e614ec9a01231404ad17202a773",
  "px": 4.0,
  "regions": {
-  "canyon": "a225c41ad57c16a07f78cfe719b9dccb1bde276b1d19388ebd8701ef8882743d",
-  "choyin": "b7919b449321863e489c0fb57aa0b3f57bf84485f94311dd632c984ebbc17f8d",
-  "chuenyu": "7f4bdb437a0b349bdb54771c444162e1a6bd37a172cfb32e8a3e1e6c2b8a8121",
-  "city": "57e091c2b633d3bb584cfad7734dde794db0e7bcffde08f633b3f767eb61852a",
+  "canyon": "97ce1c58dbca06259dfe78aa16f0b6b49b2c76dec07d348389ff5e33ebc3aa14",
+  "choyin": "9d70fedc246e7b0f3e34b167a3ea5c1e18db1269498789e9a87d5de2a7708d81",
+  "chuenyu": "42b2252927263e885bc80f8ddabcdd6605fd635f63b7224a289335b66373b17e",
+  "city": "2356c382f009e955ed5554a55100b687b5f68eb450ce81de65e23842edc7704e",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
-  "death": "245709d3574c8fa0492d45d663c074bed4e64477dc1540a324c0c30bf9a94cd2",
+  "death": "1f4729726f26b8311eda3b66d735af3e5830ef0a234f8e3845c3966f25e51a4b",
   "fanfang": "c2f9f3f3097e82917f03a56ca3f3a3d19a2efd87bcf26a7be5407eca09941887",
-  "goathill": "7953370469de67ac34216e87f843257583ae3520c835a34c85480674a00d292b",
-  "green": "64b34d97f916747034120cb2c6a2747a6e3d870e9c43749ce819b2faa56e3cb7",
+  "goathill": "8c427129d57d9c5c5ac0e20ac1dcf0469a95c1ba427fbe29a922450c8ce0c845",
+  "green": "393caea6169443122be7d1c6e14165b0535f9faf9f76432f8db4817ced50e945",
   "guanbei": "698f45238636de04ad6406dff9c7392fbb99e0b0d8e659075ebcff3690bc0d36",
-  "imperial": "408a637b4ece8fb9f9e0d3756f36a26c6a6b721de92c2590807c4320457f8d2a",
+  "imperial": "0f29911ac33495493ea7282786dd4a8fe25371bde978e5f1b272b8606f8956b1",
   "lancheng": "ed62d3c2f232e7469b82f6fced582586fcbd9eace43d63afdbd9ccd7d8ee5c29",
   "latemoon": "ce4915695a46a5e88e555b8df1a2c14dc9050ad58768267d3e538eefbd004536",
-  "niling": "cb6bc2d486890ea223bb1377463fba89fb42d1cc285e569ea5133741ef0a91e8",
-  "oldpine": "6fa57bd0bdbf55d438bf5d6770a8f3af07ae1b112dabd569b9598ff3589fe8d0",
-  "sanyen": "de9131b730b5bef00a363f746c5cd936393ef75025e8377738200adb80ae13b4",
-  "snow": "cf10c1c5e19e625d690ab6d3a634451aafa7000e1ac29222b03436bcd701b973",
+  "niling": "f3b37a0e5b0e6203eca8f861b45199293cb4fa0ade88e990c0925fa976587237",
+  "oldpine": "623e3a9b3271ff6b6bbf7e70bebbf19c925b4709b82db0605e0b02c5b6027a48",
+  "sanyen": "06d21eacb78a73cb1931a082398f975e2d6a748424d10e7ccaea5591a86f4a87",
+  "snow": "e26d0b8a6848ec79bc5d6c6d6ee58d0a511691000641835b48ebb2942d41e6c0",
   "temple": "8332f762abef4ce435796e6c4d2f369f8642779cfe351077214022a7a0eed38e",
-  "village": "4d2b4715644a86b65009ec98757a1b9ac2a4cbeae5c7af49d20a56358ed5ae0d",
+  "village": "2c57147d4545da3a35f2fb1a10e9be243bf61fd3ad44957460f6248f94d588de",
   "waterfog": "25aff5987fead7776e8b1e7c22dc0c2fa23fbf68baab56e8e845c35a514ab892"
  },
  "roads": [
