@@ -43687,3 +43687,108 @@ msgstr "page of a blade manual"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "A yellowed page of a blade manual, one corner scorched black. On it is the Spring Blade's eighth move, headed with five characters: Farewell at the Long Pavilion. Beneath, a line in small script: Passed to the Wen daughters, never to another name.\n"
+
+msgid "讨"
+msgstr "Alms"
+
+msgid "挨打讨回 1 手"
+msgstr "+1 beat when you're hit"
+
+msgid "黏"
+msgstr "Cling"
+
+msgid "晃"
+msgstr "Sway"
+
+msgid "掼"
+msgstr "Slam"
+
+msgid "讨打"
+msgstr "Asking for It"
+
+msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
+msgstr "Take one first: when they hit you, ride that blow and beg a move back; no hit, no extra move."
+
+msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
+msgstr "Pepper Hand? A beggar's hand has no secret but this: take one first. Your punch lands on me, and I ride that punch straight in — Up the Stick — and beg a move back."
+
+msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
+msgstr "So that move is begged. Don't hit me and I get nothing; miss, or let me parry you, and I still get nothing — it only counts if it lands."
+
+msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
+msgstr "But a begged move is paid for in blood. The harder they strike, the dearer it comes: take a heavy blow for one move back and you've made a bad trade. Against someone who only guards and never hits, or only feints and never lands, you won't beg a single move."
+
+msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
+msgstr "Want to join the Beggars' Guild? The Dragon Head only takes the poor — if you can dig a hundred coppers out of your pockets, he won't have you. You can trade a few moves with me first, though; these old bones can take it."
+
+msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
+msgstr "All right, three rounds. Just lay into me — this old beggar is used to a beating."
+
+msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
+msgstr "See that? You hit me, and I rode that blow in and begged a move back — that's what we call \"Alms\". The Pepper Hand's moves are beaten out of you, one blow at a time."
+
+msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
+msgstr "Three rounds and you didn't touch me once — don't hit me and I can't beg a thing, so I'm left with the two moves I'd have anyway. That's the Pepper Hand against someone who won't strike."
+
+msgid "你挨了我那一下，顺手就讨回来了，讨得对。记着：挨得值，才讨。"
+msgstr "You took that one from me and begged it straight back — rightly begged. Remember: only take a blow that's worth it."
+
+msgid "你身上带着伤，挨不起打。先去把伤养好再来。"
+msgstr "You're hurt; you can't afford a beating. Go heal up first, then come back."
+
+msgid "你是别派的人。叫花子的手艺，不拆给外人看。"
+msgstr "You're from another school. A beggar's craft isn't shown to outsiders."
+
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
+msgstr "A round isn't one move, it's a few. You make a move, I make a move; whoever takes a blow and stays on their feet gets one more."
+
+msgid "来，往我身上打。打中了，看我怎么顺着你那一下贴上来。"
+msgstr "Come on, hit me. When it lands, watch how I ride your blow straight in."
+
+msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回来。"
+msgstr "Last round. You try it too: let me land one on you, then ride it back."
+
+msgid "麻香手？井边那个瓢儿张就会。前些天有个愣头青揍了他一拳，他顺着那一拳就贴上去了，反手一抓，那小子半天没缓过气来。"
+msgstr "The Pepper Hand? Ladle Zhang by the well knows it. A few days ago some hothead punched him, and he rode that punch straight in, grabbed back — the lad couldn't catch his breath for ages."
+
+msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
+msgstr "Beggars' Guild beggars fight backwards: everyone else is afraid of being hit, they wait for it — take one, give one back. Take enough, though, and they go down like anyone."
+
+msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
+msgstr "Those beggars' hands are hard to parry — you can't block them, and the claws are in your face. But they can't take a heavy one: I landed the back of my blade square on one, and what he begged back after that was soft. Want to join their Dragon Head? I hear he only takes people with no money on them."
+
+msgid "瓢儿张"
+msgstr "Ladle Zhang"
+
+msgid "花紫会五结弟子"
+msgstr "Five-Knot Disciple of the Beggars' Guild"
+
+msgid "瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n"
+msgstr "Ladle Zhang is a scrawny old beggar with a chipped water ladle hanging at his waist and five knots tied in his wineskin. He squats by the well on South Gate Square all day, and whenever someone draws water he holds out the ladle for a mouthful. His face and arms are blotched blue and purple, old bruises under new, and he doesn't mind a bit: \"Take a blow, beg a sip — no loss.\"\n"
+
+msgid "人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
+msgstr "People call me Ladle Zhang. The ladle's for begging water; Zhang was my father's name.\n"
+
+msgid "南门广场。井水甜，打水的人多，讨口水喝不难。\n"
+msgstr "South Gate Square. The well water's sweet, and with so many drawing it, a sip's not hard to beg.\n"
+
+msgid "结"
+msgstr "Knots"
+
+msgid "五个结。叫花子一个结一层辈分，我这五个，是挨了半辈子打挨出来的。\n"
+msgstr "Five knots. For a beggar, every knot is a rung; these five of mine took half a lifetime of beatings.\n"
+
+msgid "瓢"
+msgstr "Ladle"
+
+msgid "这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
+msgstr "This ladle's been with me thirty years. The chip came from stopping a stick meant for somebody — the stick missed the man and hit the ladle.\n"
+
+msgid "瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n"
+msgstr "Ladle Zhang holds his ladle out to someone's bucket, begs a mouthful, and smacks his lips.\n"
+
+msgid "瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n"
+msgstr "Ladle Zhang rubs a bruise on his arm and chuckles.\n"
+
+msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+msgstr "Ladle Zhang leans on the well curb with his eyes half shut, his finger tapping along with the cups on the well rope.\n"
