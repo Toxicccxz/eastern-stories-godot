@@ -45,7 +45,6 @@ func sync(view: WorldVoxelView, _delta: float) -> void:
 
 
 func _figures(view: WorldVoxelView, stage: WorldMapStaging) -> void:
-	var depth: float = float(SceneStage.part("emerge").get("depth", 2.0))
 	for id: StringName in view.actors:
 		var actor: Node3D = view.actors[id]
 		if not is_instance_valid(actor) or actor.get_child_count() == 0:
@@ -62,18 +61,26 @@ func _figures(view: WorldVoxelView, stage: WorldMapStaging) -> void:
 			continue
 		var kept: Dictionary = _touched.get(id, {})
 		if kept.is_empty():
-			kept = {"y": model.position.y, "scale": model.scale, "guard": false, "hops": 0, "puff": false}
+			kept = {"y": model.position.y, "scale": model.scale, "guard": false, "hops": 0, "puff": false, "came": false}
 			_touched[id] = kept
 		if unseen:
 			actor.visible = false
-		# Rising out of the ground: the figure comes up from under it.
-		model.position.y = float(kept["y"]) - (1.0 - rise) * depth
+		# Rising out of the ground: the figure comes up from under it — or as its look says (set
+		# down from above by the wind: a depth below 0), a gust around it as it begins.
+		if rise < 1.0:
+			var coming: Dictionary = SceneStage.look_of("emerge", stage.look_of(id, &"emerge"))
+			model.position.y = float(kept["y"]) - (1.0 - rise) * float(coming.get("depth", 2.0))
+			if not unseen and not bool(kept["came"]):
+				kept["came"] = true
+				_puff(coming, actor.position, SceneStage.seconds(&"emerge"))
+		else:
+			model.position.y = float(kept["y"])
 		# Thinning away: it sinks and narrows to nothing, a puff of smoke rising where it stood.
 		var own: Vector3 = kept["scale"]
 		model.scale = own if thin <= 0.0 else Vector3(own.x * maxf(0.04, 1.0 - 0.8 * thin), own.y * maxf(0.03, 1.0 - thin), own.z * maxf(0.04, 1.0 - 0.8 * thin))
 		if thin > 0.0 and not bool(kept["puff"]):
 			kept["puff"] = true
-			_puff(actor.position)
+			_puff(SceneStage.look_of("dissolve", stage.look_of(id, &"dissolve")), actor.position, SceneStage.seconds(&"dissolve"))
 		if hops != int(kept["hops"]):
 			kept["hops"] = hops
 			if hops > 0 and view._touches() != null and view.touches.startle(model, null):
@@ -133,14 +140,14 @@ func _fights(view: WorldVoxelView, id: StringName) -> bool:
 	return npc != null and npc.relationship.is_fighting()
 
 
-## The smoke of one thinning away (scene_stage.json `dissolve`).
-func _puff(at: Vector3) -> void:
-	var look: Dictionary = SceneStage.part("dissolve")
-	var art: String = String(look.get("art", "vanish"))
+## The smoke of one thinning away, the gust that sets one down (`look`: scene_stage.json's
+## `dissolve` or `emerge` as shown; one without an `art` has none).
+func _puff(look: Dictionary, at: Vector3, seconds: float) -> void:
+	var art: String = String(look.get("art", ""))
 	if not BattleArts.KINDS.has(art) or not is_inside_tree():
 		return
 	var tween: Tween = create_tween().set_parallel(true)
-	var figure: Node3D = BattleArts.play(self, tween, art, Color(String(look.get("colour", "2c2430"))), at, at, maxf(0.2, SceneStage.seconds(&"dissolve")), _rng)
+	var figure: Node3D = BattleArts.play(self, tween, art, Color(String(look.get("colour", "2c2430"))), at, at, maxf(0.2, seconds), _rng)
 	if figure == null:
 		tween.kill()
 		return

@@ -282,9 +282,11 @@ func _ready() -> void:
 ## `speaker` says `lines` (DECISIONS「说话和交互」): into 消息, and over their head as
 ## `spoken` (what is said, in the alert red when `alert`); no toast while bubbles show.
 ## With no speaker (an item's act: the golden rope, a letter) they are the game's own
-## message, toasted as ever.
+## message, toasted as ever — unless a room's own command is being told as a scene (过场演出
+## 房间动作; DECISIONS「房间动作当过场」): then what nobody says is read in the dialogue box too, a
+## page a line, under no name.
 func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], alert: bool = false) -> void:
-	if speaker == null:
+	if speaker == null and _teller() != WorldMapNpcLife.ACT_TELLER:
 		message_log.append_colored_lines(lines)
 		_pass_pages(lines)
 		return
@@ -313,7 +315,7 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 			keys.append(marked.get(text, []))
 			var waiting: Array = pages.get(text, [])
 			beats.append(waiting.pop_front() if not waiting.is_empty() else null)
-		dialogue_box.say(tr(speaker.definition().display_name), spoken, teller, speaker, keys, beats)
+		dialogue_box.say("" if speaker == null else tr(speaker.definition().display_name), spoken, teller, speaker, keys, beats)
 		# A staged line that is not spoken (it has no page) is gone through at once.
 		for waiting: Array in pages.values():
 			for beat: Variant in waiting:
@@ -360,6 +362,7 @@ func _read_out(teller: StringName) -> void:
 	var stage: WorldMapStaging = staging()
 	if stage == null or not stage.pages_read(waits.hurry_teller.bind(teller)):
 		waits.hurry_teller(teller)
+	_act_scene_read()
 
 
 ## The box was shut before it was read out (a fight, a fall): what the scene was showing is over.
@@ -373,6 +376,15 @@ func _closed_unread() -> void:
 		stage.finish()
 	else:
 		stage.settle()
+	_act_scene_read()
+
+
+## 过场演出 房间动作: the box has no page left of a room's own scene (WorldMapNpcLife): it is over once
+## what it still shows is.
+func _act_scene_read() -> void:
+	var map: WorldMapController = null if _session == null else _session.active_map() as WorldMapController
+	if map != null:
+		map.npc_life.act_scene_read()
 
 
 ## A scene's actions play on with no page open: E / A takes them to their end.

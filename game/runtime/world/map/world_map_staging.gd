@@ -30,6 +30,8 @@ const HOLD: StringName = &"staging"
 const PLAYING_HOLDS: Array[StringName] = [&"dialogue", HOLD]
 ## A walk beside someone ends this far from them (tried in order).
 const BESIDE: Array[int] = [44, 64, 96]
+## A spot is taken when someone stands this close to it.
+const STOOD_ON: float = 32.0
 
 const POSE_BOW: StringName = &"bow"
 const POSE_KNEEL: StringName = &"kneel"
@@ -113,9 +115,18 @@ var _hops: Dictionary[StringName, int] = {}
 var _shot: SceneCue.Shot = null
 var _shot_speaker_id: StringName = &""
 var _shot_room: StringName = &""
+## Where the one a `near` shot is on was last seen (INF: not yet): the shot stays there once he is
+## gone as his line says so, until the line is read.
+var _shot_stood: Vector2 = Vector2.INF
 ## 主线场面 a step will play: the view keeps their own triggers quiet; and those due now.
 var _fx_claimed: Dictionary[String, bool] = {}
 var _fx_due: Array[String] = []
+## Whether the stage's props wait for the scene's 主线场面 (过场演出 房间动作; DECISIONS「房间动作当过场」):
+## the marks were all written as the act ran, and what they change in the picture (the black flame
+## over the 封坛, the 旋风 gone) comes with the moment that shows it, not before the first line:
+## with the last of the scene's 主线场面 to begin (`_fx_waited`: those still to come).
+var _props_wait: bool = false
+var _fx_waited: Dictionary[String, bool] = {}
 ## What goes on once the actions after the last page are over (the HUD hurrying the next call).
 var _then: Callable = Callable()
 var _holding: bool = false
@@ -184,6 +195,11 @@ func _bind(cue: SceneCue, subjects: Array, speaker: NpcRuntimeState, room: Strin
 	bound.room = room
 	if not cue.fx.is_empty():
 		_fx_claimed[cue.fx] = true
+		# Only a room's own told act settles its marks before the lines that tell them: an NPC's
+		# scene sets them as it goes, and its props change with them as ever.
+		if _map.npc_life.act_scene:
+			_fx_waited[cue.fx] = true
+			_props_wait = true
 	return bound
 
 
@@ -286,6 +302,11 @@ func busy() -> bool:
 
 
 func advance(delta: float) -> void:
+	# The last 主线场面 of the scene has begun: the props change with it. (Judged as the frame turns,
+	# not as the page shows: a page may show while the act that tells it is still being settled,
+	# with only the first of its 主线场面 bound.)
+	if _props_wait and _fx_waited.is_empty():
+		_show_props()
 	if busy() or _holding:
 		_told = true
 		_play(delta)
@@ -374,6 +395,7 @@ func settle() -> void:
 	_unseen.clear()
 	_shot = null
 	_fx_due.clear()
+	_show_props()
 	_let_go(true)
 
 
@@ -416,9 +438,26 @@ func _let_go(at_once: bool) -> void:
 	_fx_claimed.clear()
 	_fx_due.clear()
 	_shot = null
+	_show_props()
+
+
+## The stage's props are shown as they now stand, if they waited (the view judges them again).
+func _show_props() -> void:
+	_fx_waited.clear()
+	if not _props_wait:
+		return
+	_props_wait = false
+	var view: Node = _map.get_node_or_null("MapView")
+	if view != null and view.has_method("restage"):
+		view.call("restage")
 
 
 # --- what the view reads ---
+
+
+## Whether the picture's staged props stay as they were for now (the view's restage() waits).
+func props_wait() -> bool:
+	return _props_wait
 
 
 ## Whether the scene shows anything of its own now (the view asks the rest only then).
@@ -458,6 +497,15 @@ func dissolved(id: StringName) -> float:
 		if run.id == id and run.act == &"dissolve":
 			return run.progress()
 	return 0.0
+
+
+## As which of scene_stage.json's looks `id` rises (`word` emerge) or thins away (dissolve) now
+## (&"": the plain one, or it does neither).
+func look_of(id: StringName, word: StringName) -> StringName:
+	for run: Run in _runs:
+		if run.id == id and run.act == word:
+			return run.action.look
+	return &""
 
 
 ## The pose `id` is in by the scene (&"": none of its own) and how far into it (0..1).
@@ -522,6 +570,15 @@ func shot_anchor() -> Vector2:
 	if _shot == null:
 		return Vector2.INF
 	match _shot.frame:
+		&"near":
+			# Gone as the line says so (thinned away, walked out): the camera does not swing off to
+			# someone else in the middle of the line.
+			var npc: NpcRuntimeState = _map.npcs.find_resident_npc(_shot_speaker_id)
+			var speaker: WorldCharacterBody2D = _body(_shot_speaker_id)
+			if npc != null and npc.exists_in_map and speaker != null:
+				_shot_stood = speaker.global_position
+				return Vector2.INF
+			return _shot_stood
 		&"look":
 			return _spot(_shot.place, _shot_room)
 		&"two":
@@ -538,7 +595,8 @@ func shot_points() -> PackedVector2Array:
 	var points := PackedVector2Array()
 	if _shot == null or _shot.frame != &"two":
 		return points
-	var speaker: WorldCharacterBody2D = _body(_shot_speaker_id)
+	# A line nobody speaks (a room's own scene): the player stands in the speaker's place.
+	var speaker: WorldCharacterBody2D = _body(_shot_speaker_id if not _shot_speaker_id.is_empty() else _player_id())
 	var other: Vector2 = _spot(_shot.place, _shot_room)
 	if speaker != null and other.is_finite():
 		points.append(speaker.global_position)
@@ -571,8 +629,10 @@ func _begin(bound: Bound) -> void:
 		_shot = bound.cue.shot
 		_shot_speaker_id = bound.speaker_id
 		_shot_room = bound.room
+		_shot_stood = Vector2.INF
 	if not bound.cue.fx.is_empty():
 		_fx_due.append(bound.cue.fx)
+		_fx_waited.erase(bound.cue.fx)
 	var left: Dictionary[StringName, bool] = {}
 	for action: SceneCue.Action in bound.cue.actions:
 		for id: StringName in _doers(action, bound):
@@ -809,6 +869,13 @@ func _stays(id: StringName, body: WorldCharacterBody2D) -> void:
 func _gone(id: StringName) -> void:
 	var npc: NpcRuntimeState = _map.npcs.find_resident_npc(id)
 	if npc != null:
+		# Where it walked in the scene was the picture's: it leaves from where the rule had it (the
+		# spot the save keeps for one gone, as with the scene untold; 过场演出 房间动作).
+		var body: WorldCharacterBody2D = _body(id)
+		if body != null and _homes.has(id):
+			body.global_position = _homes[id][0]
+			body.facing = _homes[id][1]
+			body.placed()
 		_map.npcs.leave_for_good(npc)
 	_held.erase(id)
 	_homes.erase(id)
@@ -890,7 +957,7 @@ func _person(place: StringName, room: StringName) -> StringName:
 
 
 ## Where a place is on this map: the player, one of an NPC definition standing in `room`, a
-## door's doorway, a spawn point's marker; INF when it names nothing here.
+## door's doorway, a spawn point's marker, a landmark; INF when it names nothing here.
 func _spot(place: StringName, room: StringName) -> Vector2:
 	if place.is_empty():
 		return Vector2.INF
@@ -901,13 +968,22 @@ func _spot(place: StringName, room: StringName) -> Vector2:
 	if door != null and door.wall_shape() != null:
 		return door.wall_shape().global_position
 	var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(place)
-	return marker.global_position if marker != null else Vector2.INF
+	if marker != null:
+		return marker.global_position
+	var landmark: WorldLandmarkArea2D = _map.landmark_areas.get(place)
+	return landmark.global_position if landmark != null and is_instance_valid(landmark) else Vector2.INF
 
 
-## Where a walk to `place` ends: beside a person (a free spot by them), else the spot itself.
+## Where a walk to `place` ends: beside a person (a free spot by them), else the spot itself —
+## unless someone stands on that spot (the player at the thing they touched): then beside them.
 func _beside(place: StringName, room: StringName, spot: Vector2, body: WorldCharacterBody2D) -> Vector2:
-	if not spot.is_finite() or _person(place, room).is_empty():
+	if not spot.is_finite():
 		return spot
+	if _person(place, room).is_empty():
+		var taken: Vector2 = _stood_on(spot, body)
+		if not taken.is_finite():
+			return spot
+		spot = taken
 	var location: WorldLocationState = _map.location_for_zone(room)
 	if location == null:
 		return spot
@@ -918,6 +994,16 @@ func _beside(place: StringName, room: StringName, spot: Vector2, body: WorldChar
 		if MapPlacementValidator.is_valid_character_position(_map, room, near):
 			return near.round()
 	return _map.floor_items.at_feet(location, spot, false, BESIDE)
+
+
+## Where the one standing on `spot` stands (closer than a body's width to it; not `body` itself);
+## INF when the spot is free. Only someone seen stands there: the body of one absent, dead, gone or
+## not yet risen waits hidden on its own spawn point, which is where others are sent to stand.
+func _stood_on(spot: Vector2, body: WorldCharacterBody2D) -> Vector2:
+	for other: WorldCharacterBody2D in _map.npcs.character_bodies():
+		if other != body and is_instance_valid(other) and other.is_inside_tree() and other.visible and other.global_position.distance_to(spot) < STOOD_ON:
+			return other.global_position
+	return Vector2.INF
 
 
 ## The spot nearest `spot` a body may stand on (a doorway's own cell is in its wall).

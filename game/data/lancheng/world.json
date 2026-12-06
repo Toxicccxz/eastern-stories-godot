@@ -918,12 +918,13 @@
 					},
 					{
 						"mark": "接下了接风三刃",
+						"scene": true,
 						"steps": [
 							{
-								"line": "你走进旋风。风刃从四面八方削过来，削到身上，却不再伤人——它认得你了。\n"
+								"line": "你走进旋风。风刃从四面八方削过来，削到身上，却不再伤人——它认得你了。\n", "do": {"who": "player", "act": "face", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"}
 							},
 							{
-								"line": "你伸手。剑柄落进掌心，凉的，又是暖的。风一下子散了。\n",
+								"line": "你伸手。剑柄落进掌心，凉的，又是暖的。风一下子散了。\n", "fx": "xuanmang_out", "do": {"who": "player", "act": "reach", "toward": "lancheng.whirl.landmark.whirl"}, "shot": {"look": "lancheng.whirl.landmark.whirl"},
 								"color": "HIW"
 							},
 							{
@@ -936,13 +937,13 @@
 								"by": "native.npc.lan_weng_terrace"
 							},
 							{
-								"emote": "看着台心的风散尽，点了点头。"
+								"emote": "看着台心的风散尽，点了点头。", "do": {"act": "face", "toward": "lancheng.whirl.landmark.whirl"}, "shot": "near"
 							},
 							{
-								"say": "十口铃里有人信你，剑就认你。拿去吧——不扰民的剑，你们先帝要对了。"
+								"say": "十口铃里有人信你，剑就认你。拿去吧——不扰民的剑，你们先帝要对了。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
 							},
 							{
-								"say": "云边有风，会送你回去。"
+								"say": "云边有风，会送你回去。", "shot": "near", "keys": ["云边"]
 							}
 						]
 					},
@@ -1645,44 +1646,45 @@
 						"mark": "皇叔入朝",
 						"ask": "请皇叔来拔？\n京师那口铃一响，风就去京城把於兰天武找来。剑跟他走，终章他持剑，你在旁边。",
 						"choice": "请皇叔",
+						"scene": true,
 						"steps": [
 							{
 								"unmark": "要自己拔旋芒"
 							},
 							{
-								"line": "岚翁伸手往楼下一指。底下风铃阁里，京师那口大铃自己响了一声，又一声。\n"
+								"line": "岚翁伸手往楼下一指。底下风铃阁里，京师那口大铃自己响了一声，又一声。\n", "do": {"who": "native.npc.lan_weng_terrace", "act": "reach"}, "shot": {"look": "native.npc.lan_weng_terrace"}
 							},
 							{
-								"line": "一阵大风从云里落下来，落在台上，风里站着一个人，朝服被吹得猎猎地响。\n",
+								"summon": "lancheng.whirl.uncle_wind", "do": {"act": "emerge", "as": "wind"}
+							},
+							{
+								"line": "一阵大风从云里落下来，落在台上，风里站着一个人，朝服被吹得猎猎地响。\n", "do": {"who": "player", "act": "face", "toward": "native.npc.yulan_tianwu_wind"}, "shot": {"look": "native.npc.yulan_tianwu_wind"},
 								"color": "HIW"
-							},
-							{
-								"summon": "lancheng.whirl.uncle_wind"
 							},
 							{
 								"by": "native.npc.yulan_tianwu_wind"
 							},
 							{
-								"emote": "四下看了一眼，目光落在台心的风上，看了很久。"
+								"emote": "四下看了一眼，目光落在台心的风上，看了很久。", "do": {"act": "face", "toward": "lancheng.whirl.landmark.whirl"}, "shot": "near"
 							},
 							{
-								"say": "三百年前，於兰家拔错了一把剑。这一把，我来。"
+								"say": "三百年前，於兰家拔错了一把剑。这一把，我来。", "do": {"act": "walk", "to": "lancheng.whirl.landmark.whirl"}, "shot": {"two": "player"}
 							},
 							{
-								"line": "於兰天武走进旋风。风刃削过他的朝服，他一步也没停。他伸手，剑落进他手里，风散了。\n",
+								"line": "於兰天武走进旋风。风刃削过他的朝服，他一步也没停。他伸手，剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": "reach", "shot": {"look": "lancheng.whirl.landmark.whirl"},
 								"color": "HIW"
 							},
 							{
 								"mark": "旋芒在皇叔手里"
 							},
 							{
-								"say": "昭儿还在殿上等我。剑我带回去——决战那日，你来叫我。"
+								"say": "昭儿还在殿上等我。剑我带回去——决战那日，你来叫我。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}
 							},
 							{
-								"line": "又一阵风卷过来，於兰天武不见了。\n"
+								"leave": true, "do": {"act": "dissolve", "as": "wind"}
 							},
 							{
-								"leave": true
+								"line": "又一阵风卷过来，於兰天武不见了。\n", "shot": "near"
 							}
 						]
 					},
@@ -1750,6 +1752,7 @@
 						"carries": "风铃",
 						"ask": "让萧辟尘来拔？\n岚翁会把他的风铃挂回萧家的钩上，风认得铃上的名字，会把他送回来。剑跟他走：他会拿着它去决战，那一战，他可能回不来。铃也就还给他了。",
 						"choice": "让萧辟尘拔",
+						"scene": true,
 						"steps": [
 							{
 								"unmark": "要自己拔旋芒"
@@ -1758,42 +1761,42 @@
 								"take": "native:lancheng/wind_bell"
 							},
 							{
-								"line": "岚翁接过风铃，拇指在铃舌的「尘」字上摸了一下，朝着白石街的方向摇了摇。\n"
+								"line": "岚翁接过风铃，拇指在铃舌的「尘」字上摸了一下，朝着白石街的方向摇了摇。\n", "do": {"who": "native.npc.lan_weng_terrace", "act": "reach"}, "shot": {"two": "native.npc.lan_weng_terrace"}
 							},
 							{
-								"line": "底下长街上，萧家门楣那只空钩叮的一声。风从街上一路卷上来，卷到台上，风里站着一个人，白衣，长发，被风吹得乱飞。\n",
+								"summon": "lancheng.whirl.xiao_wind", "do": {"act": "emerge", "as": "updraft"}
+							},
+							{
+								"line": "底下长街上，萧家门楣那只空钩叮的一声。风从街上一路卷上来，卷到台上，风里站着一个人，白衣，长发，被风吹得乱飞。\n", "do": {"who": "player", "act": "face", "toward": "native.npc.xiao_pichen_home"}, "shot": {"look": "native.npc.xiao_pichen_home"},
 								"color": "HIW"
-							},
-							{
-								"summon": "lancheng.whirl.xiao_wind"
 							},
 							{
 								"by": "native.npc.xiao_pichen_home"
 							},
 							{
-								"emote": "四下看，看了很久。"
+								"emote": "四下看，看了很久。", "shot": "near"
 							},
 							{
-								"say": "……城还是这个样子。"
+								"say": "……城还是这个样子。", "shot": "wide"
 							},
 							{
-								"say": "铃在，风认人。你替我把铃带回来了。"
+								"say": "铃在，风认人。你替我把铃带回来了。", "do": {"act": "walk", "to": "lancheng.whirl.landmark.whirl"}, "shot": {"two": "player"}
 							},
 							{
-								"line": "萧辟尘走进旋风。风绕着他转，转得慢了，像是认得他。剑落进他手里，风散了。\n",
+								"line": "萧辟尘走进旋风。风绕着他转，转得慢了，像是认得他。剑落进他手里，风散了。\n", "fx": "xuanmang_out", "do": "reach", "shot": {"look": "lancheng.whirl.landmark.whirl"},
 								"color": "HIW"
 							},
 							{
 								"mark": "旋芒在萧辟尘手里"
 							},
 							{
-								"say": "我回水烟阁。决战那日，剑跟我下湖。"
+								"say": "我回水烟阁。决战那日，剑跟我下湖。", "do": {"act": "face", "toward": "player"}, "shot": {"two": "player"}, "keys": ["水烟阁"]
 							},
 							{
-								"line": "又一阵风卷过来，萧辟尘不见了。\n"
+								"leave": true, "do": {"act": "dissolve", "as": "wind"}
 							},
 							{
-								"leave": true
+								"line": "又一阵风卷过来，萧辟尘不见了。\n", "shot": "near"
 							}
 						]
 					},

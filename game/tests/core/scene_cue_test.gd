@@ -55,7 +55,7 @@ func _check_wrong() -> void:
 	_check(_problems({"do": {"act": "toss", "to": "player"}}, "line")[0].contains("item: is required"), "a toss needs its thing")
 	_check(_problems({"do": {"act": "kneel", "toward": "player"}}, "line")[0].contains("toward: unknown field"), "kneel takes no place")
 	_check(_problems({"do": {"act": "face", "toward": "player", "stay": true}}, "line")[0].contains("stay: unknown field"), "only a walk stays")
-	_check(_problems({"do": {"who": "player", "act": "draw"}}, "line")[0].contains("the player's figure does not 'draw'"), "the player's figure does only its own words")
+	_check(_problems({"do": {"who": "player", "act": "fall"}}, "line")[0].contains("the player's figure does not 'fall'"), "the player's figure does only its own words")
 	for word: StringName in SceneCue.PLAYER_WORDS:
 		var record: Dictionary = {"who": "player", "act": String(word)}
 		if SceneCue.WORDS[word].has("place"):
@@ -122,7 +122,7 @@ func _check_names() -> void:
 		{"who": "native.npc.headless_shade", "act": "reach"},
 	], "shot": {"look": "niling.master.door"}, "fx": "shade_called"}, "line", errors)
 	_check(errors.is_empty() and builder.cue_problems("t", fine, teller).is_empty(), "the player, an NPC, a door, a spawn point, an item and a 主线场面 the game has: %s" % [builder.cue_problems("t", fine, teller)])
-	_check(builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller) == ["t.do.toward: 'native.npc.nobody' is not the player, an NPC, a door or a spawn point"], "a place that is nothing: %s" % [builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller)])
+	_check(builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller) == ["t.do.toward: 'native.npc.nobody' is not the player, an NPC, a door, a spawn point or a landmark"], "a place that is nothing: %s" % [builder.cue_problems("t", _read({"do": {"act": "face", "toward": "native.npc.nobody"}}, "line", errors), teller)])
 	_check(builder.cue_problems("t", _read({"do": {"who": "native.npc.nobody", "act": "bow"}}, "line", errors), teller) == ["t.do.who: unknown NPC 'native.npc.nobody'"], "someone who is nobody")
 	_check(builder.cue_problems("t", _read({"do": {"act": "hand", "item": "t:nothing", "to": "player"}}, "line", errors), teller) == ["t.do.item: unknown item 't:nothing'"], "a thing that is nothing")
 	_check(builder.cue_problems("t", _read({"do": {"act": "toss", "item": "native:niling/cell_key", "to": "niling.master.door"}}, "line", errors), teller) == ["t.do.to: 'niling.master.door' is a door, not someone"], "a thing is handed to someone, not to a door")
@@ -133,6 +133,54 @@ func _check_names() -> void:
 	_check(builder.cue_problems("t", _read({"do": {"act": "walk", "to": "snow.square.inn_entry"}}, "line", errors)).is_empty(), "a room's own act has no teller to judge the map by")
 	_check(errors.is_empty(), "the records themselves read: %s" % [errors])
 	_check(SceneStage.fx_names().has("shade_called") and SceneStage.fx_names().size() >= 6, "the 主线场面 are known by name: %s" % [SceneStage.fx_names()])
+	_check_told(builder)
+
+
+## 过场演出 房间动作: what a room's own told branch does not hold (ContentCatalogBuilder.told_problems()) —
+## every step is settled before its first line is read and the world is held while it is told.
+func _check_told(builder: ContentCatalogBuilder) -> void:
+	var staged: StringName = &""
+	for id: StringName in builder._npcs:
+		if _has_scene(builder._npcs[id]):
+			staged = id
+			break
+	var brings: StringName = &""
+	var plain: StringName = &""
+	for id: StringName in builder._spawns:
+		if _has_scene(builder._npcs.get(builder._spawns[id].npc_definition_id)):
+			brings = id
+		elif plain.is_empty():
+			plain = id
+	_check(not staged.is_empty() and not brings.is_empty() and not plain.is_empty(), "the game has someone with a scene of their own, a spawn of one and a spawn of one without")
+	var room: StringName = &"village.seal_chamber"
+	var fine: Array[String] = builder.told_problems(_act(true, [
+		{"line": "一", "do": "reach", "shot": "near"}, {"summon": String(plain), "do": "emerge"}, {"leave": true, "do": "dissolve"},
+	]), "t", false, room)
+	_check(fine.is_empty(), "lines, one brought in and one who thins away: %s" % [fine])
+	for refused: Dictionary in [{"keep_save": true}, {"restage": true}]:
+		var kept: Array[String] = builder.told_problems(_act(true, [refused]), "t", false, room)
+		_check(kept.size() == 1 and kept[0].contains("a room's scene does none of these"), "%s is no step of a room's scene (no save while it holds the world; nobody moved before its first line): %s" % [refused.keys()[0], kept])
+		_check(builder.told_problems(_act(false, [refused]), "t", false, room).is_empty(), "%s untold is as ever" % refused.keys()[0])
+	for bringing: Dictionary in [{"summon": String(brings)}, {"comes": String(staged), "from": "t.zone"}]:
+		var brought: Array[String] = builder.told_problems(_act(true, [bringing]), "t", false, room)
+		_check(brought.size() == 1 and brought[0].contains("has no scene of their own"), "%s: a scene would begin under the room's: %s" % [bringing.keys()[0], brought])
+		_check(builder.told_problems(_act(true, [bringing]), "t", true, &"").is_empty(), "%s in an NPC's own scene is as ever" % bringing.keys()[0])
+	var left: Array[String] = builder.told_problems(_act(true, [{"leave": true}]), "t", false, room)
+	_check(left.size() == 1 and left[0].contains("leaves by an exit or a dissolve"), "who leaves is shown leaving: %s" % [left])
+	var shown: Array[String] = builder.told_problems(_act(false, [{"line": "一", "shot": "near"}]), "t", false, room)
+	_check(shown.size() == 1 and shown[0].contains("only in a branch marked scene"), "a cue in a branch not told shows nothing: %s" % [shown])
+	_check(builder.told_problems(_act(true, [{"line": "一"}]), "t", false, &"") == ["t.scene: only a room's own command or an NPC's call is told as a scene"], "an item's or a greeting's act is no scene")
+
+
+func _has_scene(npc: NpcDefinition) -> bool:
+	return npc != null and npc.hooks() != null and npc.hooks().calls.any(func(own: NpcHooks.Call) -> bool: return own.scene)
+
+
+func _act(scene: bool, steps: Array) -> ScriptedAct:
+	var errors: Array[String] = []
+	var act: ScriptedAct = ScriptedAct.from_record(ContentRecordReader.new({"scene": scene, "steps": steps}, "t", errors))
+	_check(errors.is_empty(), "the act reads: %s" % [errors])
+	return act
 
 
 ## scene_stage.json times every word, in units of the feel's scene_action_ms; off, nothing shows.
@@ -149,6 +197,19 @@ func _check_timing() -> void:
 	_check(float(shots.get("near", 0.0)) > 0.0 and float(shots.get("near", 0.0)) < 1.0 and String(shots.get("move", "")) in ["pan", "cut"], "the shots' framing")
 	var art: String = String(SceneStage.part("dissolve").get("art", ""))
 	_check(BattleArts.KINDS.has(art), "the smoke of one thinning away is an art the fight draws: %s" % art)
+	# 过场演出 房间动作: a dissolve shown as another look.
+	_check(SceneStage.looks_of("dissolve").has("wind") and SceneStage.looks_of("dissolve").has("light") and SceneStage.looks_of("emerge").has("wind"), "the other looks: %s, %s" % [SceneStage.looks_of("dissolve"), SceneStage.looks_of("emerge")])
+	for word: String in ["dissolve", "emerge"]:
+		for look: String in SceneStage.looks_of(word):
+			var shown: Dictionary = SceneStage.look_of(word, StringName(look))
+			_check(BattleArts.KINDS.has(String(shown.get("art", ""))) and String(shown.get("colour", "")).is_valid_html_color() and shown != SceneStage.part(word), "%s as %s is an art the fight draws" % [word, look])
+		_check(SceneStage.look_of(word, &"nothing") == SceneStage.part(word) and SceneStage.look_of(word) == SceneStage.part(word), "an unknown look of %s is the plain one" % word)
+	_check(not SceneStage.part("emerge").has("art"), "one rising out of the ground has no gust of its own")
+	var errors: Array[String] = []
+	var gone: SceneCue = _read({"do": {"act": "dissolve", "as": "wind"}}, "leave", errors)
+	var come: SceneCue = _read({"do": {"act": "emerge", "as": "wind"}}, "summon", errors)
+	_check(errors.is_empty() and gone.actions[0].look == &"wind" and gone.leaving() and come.actions[0].look == &"wind", "emerge and dissolve {as} read: %s" % [errors])
+	_check(_problems({"do": {"act": "kneel", "as": "wind"}}, "line")[0].contains("as: unknown field"), "only those two are shown as something")
 
 
 func _read(record: Dictionary, kind: String, errors: Array[String]) -> SceneCue:

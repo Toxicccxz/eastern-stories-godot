@@ -207,6 +207,11 @@ func pages_left() -> int:
 	return maxi(_pages.size() - 1, 0)
 
 
+## Whether a page of `teller`'s story is open now (shown or still to come).
+func telling(teller: StringName) -> bool:
+	return is_open() and not _pages.is_empty() and _teller == teller
+
+
 ## `speaker_name` (the NPC `who`, whose bust shows; null for none) says `lines` (as the log
 ## shows them) of `teller`'s story: a page each, after those still unread. `keys`: each line's
 ## marked words (ColoredLine.keys), line by line; none marked when left out. `beats`: each line's

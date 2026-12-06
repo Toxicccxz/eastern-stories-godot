@@ -44,6 +44,29 @@ static func step_back_px() -> float:
 	return float(data().get("step_back_px", 30.0))
 
 
+## How `word` (emerge, dissolve) is shown `as` a look: the word's record, with its `looks` entry
+## `look` laid over it (&"": the plain one; an unknown one too).
+static func look_of(word: String, look: StringName = &"") -> Dictionary:
+	var plain: Dictionary = part(word)
+	var looks: Variant = plain.get("looks", {})
+	if look.is_empty() or not looks is Dictionary or not (looks as Dictionary).get(String(look)) is Dictionary:
+		return plain
+	var merged: Dictionary = plain.duplicate()
+	merged.merge((looks as Dictionary)[String(look)], true)
+	return merged
+
+
+## The looks `word` may be shown `as`.
+static func looks_of(word: String) -> Array[String]:
+	var names: Array[String] = []
+	var looks: Variant = part(word).get("looks", {})
+	if looks is Dictionary:
+		for name: Variant in looks:
+			if not String(name).begins_with("_"):
+				names.append(String(name))
+	return names
+
+
 ## The scenes of story_fx.json by name (a step's `fx` is one of them).
 static func fx_names() -> Array[String]:
 	if _fx.is_empty():

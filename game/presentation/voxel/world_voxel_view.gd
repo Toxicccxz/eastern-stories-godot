@@ -430,8 +430,12 @@ func _judge_config_props() -> void:
 			prop["staged_off"] = not WorldStoryPresence.look_on_stage(prop,player,session.player_held_item_ids(),session.player_worn_item_ids(),session.day_phase_id())
 
 ## The stage judged again (WorldStoryPresence.stage()): each staged prop shown or hidden as it now stands.
+## While a scene's 主线场面 is still to play the props stay as they were (WorldMapStaging.props_wait():
+## the black flame comes with the moment that shows it); the staging asks again then.
 func restage() -> void:
 	if not _built or geometry == null or map == null or map.session == null or map.session.player_runtime() == null:
+		return
+	if map.staging != null and map.staging.props_wait():
 		return
 	var session: WorldSessionController = map.session
 	var player: WorldPlayerRuntimeState = session.player_runtime() as WorldPlayerRuntimeState

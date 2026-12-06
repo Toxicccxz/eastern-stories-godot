@@ -15,6 +15,11 @@ extends RefCounted
 ##   map's own distance in the middle of the scene);
 ## - the scenes of the main story listed here are staged.
 ## Steps told after a question or a choice are not gone through (they show no cue: SceneCue.NO_CUE).
+##
+## 过场演出 房间动作 (DECISIONS「房间动作当过场」): a room's own command told as a scene (a branch marked
+## `scene`) is gone through the same way — its cast is who is spawned in its room and whom the
+## branch itself names; every line of it is framed (a gift's lines are pages too); a 主线场面 is
+## named once; and the main story's scenes listed here are told so.
 
 ## The NPCs whose scene of the main story carries actions and shots (过场演出 B's 唤首 and C's).
 const STAGED: Array[StringName] = [
@@ -43,6 +48,20 @@ const STAGED: Array[StringName] = [
 	&"native.npc.herald_ministry",
 ]
 
+## The rooms' commands of the main story told as scenes, with how many of their branches are:
+## 第八章 拔穿灵 / 留剑得羽, 第十章 旋芒 (三种拔法), 终章 侮天鬼成形 (拔出来 / 迎上去) and 钉灭.
+const STAGED_ROOMS: Dictionary[StringName, int] = {
+	&"village.seal_altar.pull": 2,
+	&"village.seal_altar.keep": 1,
+	&"village.seal_altar.face": 1,
+	&"village.seal_altar.nail": 1,
+	&"lancheng.whirl.self": 1,
+	&"lancheng.whirl.uncle": 1,
+	&"lancheng.whirl.xiao": 1,
+}
+## The 主线场面 those scenes name on their lines (each somewhere among them).
+const ROOM_FX: Array[String] = ["impaler_pulled", "feather_given", "xuanmang_out", "demon_formed", "demon_slain"]
+
 var assertions: int = 0
 var failures: Array[String] = []
 
@@ -64,7 +83,97 @@ func run_all(_tree: SceneTree) -> Dictionary:
 			framed.append(npc.definition_id)
 	for id: StringName in STAGED:
 		_check(framed.has(id), "%s's scene is staged (its lines framed)" % id)
+	_check_rooms(catalog)
 	return {"assertions": assertions, "failures": failures}
+
+
+## Every room's own command with a branch told as a scene.
+func _check_rooms(catalog: ContentCatalog) -> void:
+	var maps: Dictionary[StringName, bool] = {}
+	for zone: ZoneDefinition in catalog.zones():
+		maps[zone.map_id] = true
+	var told: Dictionary[StringName, int] = {}
+	var named: Dictionary[String, bool] = {}
+	for map_id: StringName in maps:
+		for service: ServiceDefinition in catalog.services_for_map(map_id):
+			if service.act == null:
+				continue
+			for index: int in service.act.acts.size():
+				var act: ScriptedAct = service.act.acts[index]
+				if not act.scene:
+					continue
+				told[service.service_id] = int(told.get(service.service_id, 0)) + 1
+				_check_room_scene(catalog, service, act, "%s branch %d" % [service.service_id, index], named)
+	for id: StringName in STAGED_ROOMS:
+		_check(int(told.get(id, 0)) == STAGED_ROOMS[id], "%s: %d of its branches are told as scenes (%d)" % [id, STAGED_ROOMS[id], int(told.get(id, 0))])
+	for fx: String in ROOM_FX:
+		_check(named.has(fx), "the 主线场面 %s is named on a line of its scene" % fx)
+
+
+## One told branch of a room's command. `named`: the 主线场面 the rooms' scenes name (added to).
+func _check_room_scene(catalog: ContentCatalog, service: ServiceDefinition, act: ScriptedAct, at: String, named: Dictionary[String, bool]) -> void:
+	var cast: Dictionary[StringName, bool] = {}
+	for spawn: NpcSpawnDefinition in catalog.spawns():
+		if spawn.zone_id == service.zone_id:
+			cast[NpcDefinition.unnamed_id(spawn.npc_definition_id)] = true
+	for id: StringName in [act.present] + act.presents:
+		if not id.is_empty():
+			cast[id] = true
+	for step: ScriptedAct.Step in act.steps:
+		if step.kind in [ScriptedAct.Kind.BY, ScriptedAct.Kind.COMES, ScriptedAct.Kind.LEAVE, ScriptedAct.Kind.HOME] and not step.npc_id.is_empty():
+			cast[step.npc_id] = true
+		if not step.only_present.is_empty():
+			cast[step.only_present] = true
+	var speaker: StringName = &""
+	var down: Dictionary[StringName, bool] = {}
+	var guard: Dictionary[StringName, bool] = {}
+	var played: Dictionary[String, bool] = {}
+	for number: int in act.steps.size():
+		var step: ScriptedAct.Step = act.steps[number]
+		var where: String = "%s step %d" % [at, number]
+		if step.kind in [ScriptedAct.Kind.BY, ScriptedAct.Kind.COMES]:
+			speaker = step.npc_id
+		# Who a step that brings or sends off is about.
+		var subject: StringName = speaker
+		if step.kind == ScriptedAct.Kind.LEAVE and not step.npc_id.is_empty():
+			subject = step.npc_id
+		elif step.kind == ScriptedAct.Kind.SUMMON:
+			subject = &""
+			for spawn: NpcSpawnDefinition in catalog.spawns():
+				if spawn.spawn_id == step.spawn_id:
+					subject = NpcDefinition.unnamed_id(spawn.npc_definition_id)
+					# Who is summoned is of the cast from here on (not before: nobody of them stands there yet).
+					cast[subject] = true
+		# Every page is framed: a line, and a gift that says something.
+		var pages: bool = step.kind == ScriptedAct.Kind.LINE or (step.kind == ScriptedAct.Kind.GIVE and not step.lines.is_empty())
+		if pages:
+			_check(step.cue != null and step.cue.shot != null, "%s: every line of a room's scene is framed" % where)
+		if step.cue == null:
+			continue
+		if not step.cue.fx.is_empty():
+			_check(pages, "%s: the 主线场面 '%s' is named on a line (it plays as the line shows)" % [where, step.cue.fx])
+			_check(not played.has(step.cue.fx), "%s: the 主线场面 '%s' is named once" % [where, step.cue.fx])
+			played[step.cue.fx] = true
+			named[step.cue.fx] = true
+		for action: SceneCue.Action in step.cue.actions:
+			var doer: StringName = subject if action.who.is_empty() else action.who
+			_check(not doer.is_empty(), "%s: someone is to %s" % [where, action.act])
+			if doer != SceneCue.PLAYER and not doer.is_empty():
+				_check(cast.has(doer), "%s: '%s' who is to %s is of the scene's cast (spawned in %s, or named by the branch before)" % [where, doer, action.act, service.zone_id])
+			match action.act:
+				&"kneel", &"fall":
+					down[doer] = true
+				&"rise":
+					_check(down.has(doer), "%s: '%s' rises after kneeling or falling" % [where, doer])
+					down.erase(doer)
+				&"draw":
+					guard[doer] = true
+				&"sheathe":
+					_check(guard.has(doer), "%s: '%s' sheathes what it drew" % [where, doer])
+					guard.erase(doer)
+		for place: Array in step.cue.places():
+			if place[1] != SceneCue.PLAYER and catalog.npc(place[1]) != null:
+				_check(cast.has(place[1]), "%s: '%s' (%s) is of the scene's cast" % [where, place[1], place[0]])
 
 
 ## One NPC's scene, its calls in the order written. True when its lines carry shots.

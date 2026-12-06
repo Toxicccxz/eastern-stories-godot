@@ -42587,6 +42587,10 @@ msgstr "Stop Using: {use}"
 msgid "{level} 级"
 msgstr "Level {level}"
 
+msgctxt "lit"
+msgid "云边"
+msgstr "edge of the cloud"
+
 msgid "用 {move} 走几步。"
 msgstr "Use {move} to walk a few steps."
 

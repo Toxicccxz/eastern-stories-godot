@@ -573,9 +573,9 @@ func condition_problems(origin: String, entry: JournalEntryDefinition) -> Array[
 
 ## The problems _check_cue() finds in a step's cue (过场演出 B) told by the NPC `teller_id` (&"":
 ## nobody's), after build(): scene_staging_test checks what a wrong name gives.
-func cue_problems(origin: String, cue: SceneCue, teller_id: StringName = &"") -> Array[String]:
+func cue_problems(origin: String, cue: SceneCue, teller_id: StringName = &"", room_map: StringName = &"") -> Array[String]:
 	var before: int = _errors.size()
-	_check_cue(cue, origin, _npcs.get(teller_id))
+	_check_cue(cue, origin, _npcs.get(teller_id), room_map)
 	var found: Array[String] = _errors.slice(before)
 	_errors.resize(before)
 	return found
@@ -938,7 +938,7 @@ func _resolve_npc_dealings() -> void:
 				_errors.append("%s.die_carries: '%s' records no master" % [origin, hooks.die_item_id])
 		if hooks != null:
 			for index: int in hooks.calls.size():
-				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition)
+				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition, &"", true)
 				if hooks.calls[index].act.moves_player():
 					_errors.append("%s.calls[%d]: a call_out moves nobody" % [origin, index])
 		var talk: NpcTalk = definition.talk()
@@ -1127,7 +1127,7 @@ func _resolve_services() -> void:
 		_services[service_id] = definition.with_map(zone.map_id)
 		if definition.act != null:
 			for act: ScriptedAct in definition.act.acts:
-				_check_act(act, "%s.act" % origin, false, true)
+				_check_act(act, "%s.act" % origin, false, true, null, zone.map_id)
 			var stronger: StringName = definition.act.stronger_npc_id
 			if not stronger.is_empty() and (not _npcs.has(stronger) or not _zones.has(definition.act.stronger_zone_id)):
 				_errors.append("%s.act.stronger: unknown NPC '%s' or zone '%s'" % [origin, stronger, definition.act.stronger_zone_id])
@@ -1378,8 +1378,10 @@ func _check_exit_rules() -> void:
 ## greeting (`by_npc`) closes doors, attacks or gains force; a move to another map ends an
 ## act, so it is its last step. A mood it puts on is one of the NPC's (`npc`), the item an NPC
 ## wields an item and the NPC that leaves with it an NPC. (Spawn points are the scene's: the
-## map checks them.)
-func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: bool = false, npc: NpcDefinition = null) -> void:
+## map checks them.) `room_map`: the map of a room's own command (&"": the act is no room's), which
+## alone besides an NPC's call (`call`) may be told as a scene (`scene`; DECISIONS「房间动作当过场」).
+func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: bool = false, npc: NpcDefinition = null, room_map: StringName = &"", call: bool = false) -> void:
+	_check_told(act, origin, call, room_map)
 	for entry: Array in act.ask_lines:
 		if entry[1] != null:
 			_check_condition(origin + ".ask_lines", entry[1])
@@ -1423,7 +1425,11 @@ func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: b
 		_check_condition("%s.steps[%d].when" % [origin, index], step.only_when)
 		if not step.only_present.is_empty() and not _npcs.has(step.only_present):
 			_errors.append("%s: step %d's present: unknown NPC '%s'" % [origin, index, step.only_present])
-		_check_cue(step.cue, "%s.steps[%d]" % [origin, index], teller)
+		_check_cue(step.cue, "%s.steps[%d]" % [origin, index], teller, room_map)
+		# 过场演出 房间动作: with nobody acting yet (a room's own scene before its first `by`) an
+		# action that names nobody would be done by nobody.
+		if not acting and step.cue != null and step.cue.needs_own() and not step.kind in [ScriptedAct.Kind.COMES, ScriptedAct.Kind.SUMMON] and not (step.kind == ScriptedAct.Kind.LEAVE and not step.npc_id.is_empty()):
+			_errors.append("%s.steps[%d].do: nobody acts here yet: say who does it" % [origin, index])
 		if step.kind == ScriptedAct.Kind.BY:
 			acting = true
 			# The one standing by is the act's NPC from here on: a mood it puts on is one of his
@@ -1483,15 +1489,71 @@ func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: b
 						_check_condition(at + ".locked", locked[0])
 					var picked := ScriptedAct.new()
 					picked.steps = option.steps
-					_check_act(picked, at, acting, drawn, npc)
+					_check_act(picked, at, acting, drawn, npc, room_map)
+
+
+## The steps a room's own scene does not take (told_problems()): the ones that wait on the player
+## or take them or the day elsewhere, and the ones the telling itself would undo — a kept save (no
+## save is written while a scene holds the world) and a restaging (it would move people before
+## the first line is read).
+const ROOM_SCENE_REFUSES: Array[ScriptedAct.Kind] = [
+	ScriptedAct.Kind.QUESTIONS, ScriptedAct.Kind.CHOOSE, ScriptedAct.Kind.MOVE, ScriptedAct.Kind.REINCARNATE,
+	ScriptedAct.Kind.EPILOGUE, ScriptedAct.Kind.UNTIL_PHASE, ScriptedAct.Kind.KEEP_SAVE, ScriptedAct.Kind.RESTAGE,
+]
+
+
+## 过场演出 房间动作 (DECISIONS「房间动作当过场」): what `scene` and the cues ask of where they stand. A
+## branch is told as a scene only where something reads it so — a room's own command (ActService)
+## or an NPC's call (NpcHooks.Call.scene, its own flag) — and a room's own told branch neither waits
+## on the player nor takes them or the day elsewhere (its pages would be read after that). A room's
+## own branch that shows something (`do`, `shot`, `fx`) says `scene`: untold, nothing would show it.
+## Whoever a told branch sends off goes by a way that is shown (an exit, a dissolve): every step is
+## settled before the first line is read, so one who simply left would be gone before anyone spoke.
+## And whoever it brings in has no scene of their own: theirs would begin under the room's telling.
+func _check_told(act: ScriptedAct, origin: String, call: bool, room_map: StringName) -> void:
+	_errors.append_array(told_problems(act, origin, call, room_map))
+
+
+func told_problems(act: ScriptedAct, origin: String, call: bool, room_map: StringName) -> Array[String]:
+	var problems: Array[String] = []
+	if act.scene and room_map.is_empty() and not call:
+		problems.append("%s.scene: only a room's own command or an NPC's call is told as a scene" % origin)
+	if room_map.is_empty():
+		return problems
+	for index: int in act.steps.size():
+		var step: ScriptedAct.Step = act.steps[index]
+		if act.scene and step.kind in ROOM_SCENE_REFUSES:
+			problems.append("%s: step %d waits on the player, takes them elsewhere, keeps a save or restages: a room's scene does none of these" % [origin, index])
+		if not act.scene and step.cue != null:
+			problems.append("%s.steps[%d]: do, shot and fx are shown only in a branch marked scene" % [origin, index])
+		if act.scene and step.kind == ScriptedAct.Kind.LEAVE and (step.cue == null or not step.cue.leaving()):
+			problems.append("%s.steps[%d].leave: in a room's scene one leaves by an exit or a dissolve (he would be gone before the first line is read)" % [origin, index])
+		if act.scene and _brings_a_scene(step):
+			problems.append("%s.steps[%d]: who a room's scene brings in has no scene of their own (it would begin under this one)" % [origin, index])
+	return problems
+
+
+## Whether `step` brings in an NPC whose own calls are told as a scene.
+func _brings_a_scene(step: ScriptedAct.Step) -> bool:
+	var npc_id: StringName = &""
+	if step.kind == ScriptedAct.Kind.COMES:
+		npc_id = step.npc_id
+	elif step.kind == ScriptedAct.Kind.SUMMON and _spawns.has(step.spawn_id):
+		npc_id = _spawns[step.spawn_id].npc_definition_id
+	var npc: NpcDefinition = _npcs.get(npc_id)
+	if npc == null or npc.hooks() == null:
+		return false
+	return npc.hooks().calls.any(func(own: NpcHooks.Call) -> bool: return own.scene)
 
 
 ## 过场演出 B (DECISIONS「过场动作」): what a step's cue (SceneCue: `do`, `shot`, `fx`) names exists —
 ## who does it (the player or an NPC), the thing handed over, the 主线场面, and each place: the
 ## player, an NPC, a door or a spawn point (an NPC's, an item's, a passage's arrival). A name that
 ## is none of them fails, and one that is two of them (it could not be told which is meant); a
-## door or a point lies on a map `teller` (the NPC whose act it is) is spawned on.
-func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition) -> void:
+## door or a point lies on a map `teller` (the NPC whose act it is) is spawned on. A landmark is a
+## place too (过场演出 房间动作: the 封坛, the 旋风 looked at); `room_map`: the map of a room's own
+## command, where its places lie (&"": the teller's maps).
+func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition, room_map: StringName = &"") -> void:
 	if cue == null:
 		return
 	for action: SceneCue.Action in cue.actions:
@@ -1499,8 +1561,12 @@ func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition) -> void:
 			_errors.append("%s.do.who: unknown NPC '%s'" % [at, action.who])
 		if not action.item.is_empty() and not _items.has(action.item):
 			_errors.append("%s.do.item: unknown item '%s'" % [at, action.item])
+		if not action.look.is_empty() and not SceneStage.looks_of(String(action.act)).has(String(action.look)):
+			_errors.append("%s.do.as: '%s' is no %s look of scene_stage.json (%s)" % [at, action.look, action.act, ", ".join(SceneStage.looks_of(String(action.act)))])
 	var maps: Dictionary[StringName, bool] = {}
-	if teller != null:
+	if not room_map.is_empty():
+		maps[room_map] = true
+	elif teller != null:
 		for spawn: NpcSpawnDefinition in _spawns.values():
 			if NpcDefinition.unnamed_id(spawn.npc_definition_id) == NpcDefinition.unnamed_id(teller.definition_id) and _zones.has(spawn.zone_id):
 				maps[_zones[spawn.zone_id].map_id] = true
@@ -1515,8 +1581,10 @@ func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition) -> void:
 			kinds.append("a door")
 		if _stage_points().has(place):
 			kinds.append("a spawn point")
+		if _landmarks.has(place):
+			kinds.append("a landmark")
 		if kinds.is_empty():
-			_errors.append("%s.%s: '%s' is not the player, an NPC, a door or a spawn point" % [at, named[0], place])
+			_errors.append("%s.%s: '%s' is not the player, an NPC, a door, a spawn point or a landmark" % [at, named[0], place])
 		elif kinds.size() > 1:
 			_errors.append("%s.%s: '%s' is %s at once" % [at, named[0], place, " and ".join(kinds)])
 		elif bool(named[2]) and not kinds[0] in ["the player", "an NPC"]:
@@ -1529,8 +1597,10 @@ func _check_cue(cue: SceneCue, at: String, teller: NpcDefinition) -> void:
 						on.append(_zones[zone_id].map_id)
 			elif kinds[0] == "a spawn point":
 				on = [_stage_points()[place]]
+			elif kinds[0] == "a landmark":
+				on = [_map_of_zone(_landmarks[place].zone_id)]
 			if not on.is_empty() and not on.any(func(map_id: StringName) -> bool: return maps.has(map_id)):
-				_errors.append("%s.%s: '%s' is on %s, where %s is never spawned" % [at, named[0], place, on, teller.definition_id])
+				_errors.append("%s.%s: '%s' is on %s, %s" % [at, named[0], place, on, "not on the command's own map" if not room_map.is_empty() else "where %s is never spawned" % teller.definition_id])
 	if not cue.fx.is_empty() and not SceneStage.fx_names().has(cue.fx):
 		_errors.append("%s.fx: '%s' is no scene of story_fx.json" % [at, cue.fx])
 
