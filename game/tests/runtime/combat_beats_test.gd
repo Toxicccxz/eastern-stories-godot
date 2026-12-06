@@ -4,7 +4,7 @@ extends RefCounted
 ## as a string of beats in exchange order; what a beat costs; a beat won by a school's
 ## skeleton, once a round; busy confiscating beats across rounds; an NPC's own beats (1vN);
 ## the settled first beat of an NPC's plan never changing; the schools' lines (封山, 柳家拳 and
-## its lock, 春风快意刀's 连); and the one-beat round staying ES2's.
+## its lock, 春风快意刀's 连, 油流麻香手's 讨); and the one-beat round staying ES2's.
 
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
 const Probe := preload("res://tests/support/cxr5_probe_policy.gd")
@@ -25,6 +25,10 @@ const FEINT_FIST: StringName = &"es2:daemon/skill/liuh-ken/gu-ya-ting-tao"
 const GUARD_FIST: StringName = &"es2:daemon/skill/liuh-ken/gu-song-gua-yue"
 const QUICK_SWORD: StringName = &"es2:daemon/skill/fonxansword/feng-hui-lu-zhuan"
 const COUNTER: StringName = &"perform/counterattack"
+const SPICY: StringName = &"spicyclaw"
+const SPICY_FOLLOW: StringName = &"es2:daemon/skill/spicyclaw/sui-gun-shang-shen"
+const SPICY_ASH: StringName = &"es2:daemon/skill/spicyclaw/cuo-hui-shou"
+const SPICY_THIEF: StringName = &"es2:daemon/skill/spicyclaw/liang-shang-jun-zi"
 
 var _assertions: int = 0
 var _failures: Array[String] = []
@@ -44,6 +48,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_fonxan_line()
 	_test_liuh_line_and_lock()
 	_test_spring_chain()
+	_test_spicy_tao()
 	_test_settled_beat_holds()
 	_test_point_one_resolve_one()
 	_test_yield()
@@ -70,6 +75,14 @@ class TopRandom:
 
 	func next_below(exclusive_upper_bound: int) -> int:
 		return exclusive_upper_bound - 1 if exclusive_upper_bound >= 100 else 0
+
+
+## Every draw 1 (0 under a bound of 2): a gate's roll stands just above a power of 1.
+class OneRandom:
+	extends ScriptedCombatRandomSource
+
+	func next_below(exclusive_upper_bound: int) -> int:
+		return mini(1, exclusive_upper_bound - 1)
 
 
 static func _modern(interleaved: bool = true, cap: int = 1, busy_in_beats: bool = true) -> CombatBeatRules:
@@ -154,10 +167,10 @@ func _move_with(f: Fixtures.SchedulerFixture, tag: StringName) -> CombatActionDe
 	return null
 
 
-## `binding` fights with `skill_id` (封山剑法 through its sword, 柳家拳 bare-handed).
+## `binding` fights with `skill_id` (封山剑法 through its sword, 柳家拳 and 油流麻香手 bare-handed).
 static func _learn(binding: CombatSliceCharacterBinding, skill_id: StringName, level: int = 40) -> void:
 	binding.state.skills.set_raw_level(skill_id, level)
-	if skill_id == LIUH:
+	if skill_id == LIUH or skill_id == SPICY:
 		var primary: EquippedWeaponRef = binding.state.equipment.primary_weapon()
 		if primary != null:
 			binding.state.equipment.unwield(primary.instance_id)
@@ -482,6 +495,126 @@ func _test_spring_chain() -> void:
 	_check(pick.ordered and not pick.chosen.is_empty(), "the guide's beat is carried out as an order")
 	var plain: CombatEncounterScheduler.BeatPick = npc.scheduler._pick_beat(npc.bindings[1], CombatRoundBeats.new(ENEMY, 2), npc.bindings, npc.random)
 	_check(not plain.ordered, "outside a lesson an NPC's beat is not")
+
+
+## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): a 油流麻香手 fighter wins 讨 once a round
+## when an enemy's move lands on it, never on a miss, never by its own blows; the state stands
+## struck until its own next beat (a riposte is none) or a miss at it; an NPC of the school
+## answers the blow with 随棍上身 (its line) once, else draws from 撮灰手 / 梁上君子, and a blow
+## landing on it between its beats turns its read beat into 随棍上身 (变招).
+func _test_spicy_tao() -> void:
+	var skeleton: CombatSchoolSkeleton = GameContent.catalog().skill(SPICY).skeleton
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OPPONENT_LANDED and skeleton.label() == "讨" and skeleton.style_word == "讨打" and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "油流麻香手's skeleton: 讨 by a blow taken, 讨打, no state, no lock")
+	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_STRUCK and skeleton.npc_do == SPICY_FOLLOW and skeleton.npc_else_pool == ([SPICY_ASH, SPICY_THIEF] as Array[StringName]) and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 随棍上身 once struck, else 撮灰手 / 梁上君子")
+	_check(skeleton.earns_on_opponent_attack(true) and not skeleton.earns_on_opponent_attack(false) and not skeleton.earns_on_own_attack(true, true, true) and not skeleton.earns_on_own_attack(false, false, false), "讨: an enemy's move that landed, and only that")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OPPONENT_LANDED, "") == "挨打讨回 1 手", "the dashed slot's hint")
+	var fonxan: CombatSchoolSkeleton = GameContent.catalog().skill(FONXAN).skeleton
+	_check(fonxan.earns_on_opponent_attack(false) and not fonxan.earns_on_opponent_attack(true) and not fonxan.line_spent_by_own_beat(), "隙 stays the other way round")
+	# The state.
+	var tracker := CombatSkeletonState.new()
+	tracker.note_struck(true)
+	_check(tracker.struck, "a blow landed: struck")
+	tracker.note_attack(SPICY_ASH, CombatMoveTags.FEINT, false, false, false)
+	_check(tracker.struck, "a riposte is no beat of its own: still struck")
+	tracker.note_attack(SPICY_FOLLOW, CombatMoveTags.QUICK, true, false)
+	_check(not tracker.struck, "its own beat answers the blow: struck no more")
+	tracker.note_struck(true)
+	tracker.note_move(&"perform/x")
+	_check(not tracker.struck, "a perform played as its beat answers it too")
+	tracker.note_struck(true)
+	tracker.note_struck(false)
+	_check(not tracker.struck, "the next blow at it missed: struck no more")
+	# The player of the school: the enemy's two moves land on the top draws; one beat won (讨),
+	# the second blow wins nothing (cap 1).
+	var f: Fixtures.SchedulerFixture = _lethal(_fixture(_modern()))
+	_learn(f.bindings[0], SPICY)
+	_npc_beats[ENEMY] = 2
+	_advance(f, 1.0)
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
+	var round: CombatSchedulerAdvanceResult = _round(f)
+	var landed: int = 0
+	for event: CombatSchedulerEvent in _ordinary_of(round, ENEMY):
+		if _base_outcome(event) == CombatAttackResult.Outcome.HIT:
+			landed += 1
+	_check(landed == 2, "the enemy's two moves landed on the top draws (%d)" % landed)
+	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(beats.earned == ([CombatSchoolSkeleton.EARN_OPPONENT_LANDED] as Array[StringName]) and _ordinary_of(round, PLAYER).size() == 3 and _notes(round, "抢得一手（讨）") == 1, "the player won one beat (讨) of the blows taken and took three: %s" % str(beats.earned))
+	# Nothing lands on the zero draws: nothing begged back, two beats.
+	var missed: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(missed.bindings[0], SPICY)
+	_npc_beats[ENEMY] = 2
+	_advance(missed, 1.0)
+	missed.scheduler.choose_attack(_move_with(missed, CombatMoveTags.QUICK).action_id, missed.bindings)
+	var dry: CombatSchedulerAdvanceResult = _round(missed)
+	_check(missed.scheduler.round_beats_of(PLAYER).earned.is_empty() and _ordinary_of(dry, PLAYER).size() == 2 and _notes(dry, "抢得一手") == 0, "the enemy's moves missed: nothing won, two beats")
+	# An NPC of the school, not struck: two beats from 撮灰手 / 梁上君子.
+	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(npc.bindings[1], SPICY)
+	_npc_beats[ENEMY] = 2
+	_advance(npc, 1.0)
+	var plan: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 2 and [SPICY_ASH, SPICY_THIEF].has(plan.entry(0).action) and [SPICY_ASH, SPICY_THIEF].has(plan.entry(1).action) and not plan.entry(0).from_line, "not struck: two beats from the pool 撮灰手 / 梁上君子")
+	# Struck before its plan: 随棍上身 first, once; the beat after it from the pool.
+	var state: CombatSkeletonState = npc.scheduler._skeleton_state(ENEMY)
+	state.note_struck(true)
+	npc.scheduler._plans.erase(ENEMY)
+	npc.scheduler._draw_plan(npc.bindings[1], npc.random, npc.bindings)
+	var answering: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+	_check(answering != null and answering.size() == 2 and answering.entry(0).action == SPICY_FOLLOW and answering.entry(0).from_line and answering.entry(0).cost == 1 and [SPICY_ASH, SPICY_THIEF].has(answering.entry(1).action) and not answering.entry(1).from_line, "struck: 随棍上身 by the line, then one from the pool (the line answers one blow)")
+	# Its read beat, drawn from the pool, meets a blow that landed since: 变招 into 随棍上身.
+	state.note_struck(false)
+	var read: CombatNpcBeatPlan.Entry = plan.entry(1)
+	state.note_struck(true)
+	var revised: CombatNpcBeatPlan.Entry = npc.scheduler._revise_entry(npc.bindings[1], read, CombatRoundBeats.new(ENEMY, 2), npc.random, npc.bindings)
+	_check(revised != read and revised.action == SPICY_FOLLOW and revised.from_line and revised.confirmed, "a read beat revised on the blow taken: 随棍上身 by the line")
+	_check(npc.scheduler._emitted.any(func(event: CombatSchedulerEvent) -> bool: return event.actor_id == ENEMY and event.chat != null and event.chat.lines()[0].template.contains("变招")), "and the log says 变招")
+	# Played in a real round: the player's blow lands, the NPC answers it and wins 讨.
+	var real: Fixtures.SchedulerFixture = _lethal(_fixture(_modern()))
+	_learn(real.bindings[1], SPICY)
+	_npc_beats[ENEMY] = 2
+	_advance(real, 1.0)
+	real.scheduler.choose_attack(_move_with(real, CombatMoveTags.QUICK).action_id, real.bindings)
+	var fought: CombatSchedulerAdvanceResult = _round(real)
+	var theirs: Array[CombatSchedulerEvent] = _ordinary_of(fought, ENEMY)
+	var moves: Array[StringName] = []
+	for event: CombatSchedulerEvent in theirs:
+		var move: CombatActionDefinition = CombatEncounterScheduler._struck_move(event.resolution)
+		moves.append(&"" if move == null else move.action_id)
+	_check(real.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OPPONENT_LANDED] as Array[StringName]) and theirs.size() == 3, "the player's blows landed: the enemy begged one back (讨) and took three: %s" % str(moves))
+	_check(moves.has(SPICY_FOLLOW), "and answered a blow with 随棍上身: %s" % str(moves))
+	# A lesson's guide who takes the blows (瓢儿张): it dodges and parries nothing; another guide
+	# keeps its guard.
+	var lesson: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(lesson.bindings[1], SPICY)
+	_check(lesson.scheduler.configure_lesson(ENEMY, func(_index: int) -> String: return "", true), "a lesson set up whose guide takes the blows")
+	lesson.scheduler._fill_modifiers(lesson.bindings)
+	var open: CombatRoundModifiers.Fighter = lesson.scheduler._modifiers.read(ENEMY)
+	_check(open.dodge_percent == -100 and open.parry_percent == -100, "the guide's dodge and parry at −100%%: %d %d" % [open.dodge_percent, open.parry_percent])
+	var guarded: Fixtures.SchedulerFixture = _fixture(_modern())
+	guarded.scheduler.configure_lesson(ENEMY, func(_index: int) -> String: return "")
+	guarded.scheduler._fill_modifiers(guarded.bindings)
+	_check(guarded.scheduler._modifiers.read(ENEMY).dodge_percent > -100, "another guide keeps its guard")
+	# Played on draws of 1 (each gate's roll just above a power of 1): the player's blow lands on
+	# the open guide, which begs a hand back; the guide that keeps its guard dodges it.
+	var taking: Fixtures.SchedulerFixture = _lethal(_fixture(_modern()))
+	taking.random = OneRandom.new()
+	_learn(taking.bindings[1], SPICY)
+	_npc_beats[ENEMY] = 2
+	taking.scheduler.configure_lesson(ENEMY, func(_index: int) -> String: return "", true)
+	_advance(taking, 1.0)
+	taking.scheduler.choose_attack(_move_with(taking, CombatMoveTags.QUICK).action_id, taking.bindings)
+	var taken: CombatSchedulerAdvanceResult = _round(taking)
+	var mine: Array[CombatSchedulerEvent] = _ordinary_of(taken, PLAYER)
+	_check(not mine.is_empty() and _base_outcome(mine[0]) == CombatAttackResult.Outcome.HIT and taking.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OPPONENT_LANDED] as Array[StringName]), "the player's blow landed on the open guide; it won 讨: %s %s %s" % [mine.map(func(e: CombatSchedulerEvent) -> int: return _base_outcome(e)), taking.scheduler.round_beats_of(ENEMY).earned, taking.scheduler.round_beats_of(PLAYER).spent])
+	var kept: Fixtures.SchedulerFixture = _lethal(_fixture(_modern()))
+	kept.random = OneRandom.new()
+	_learn(kept.bindings[1], SPICY)
+	_npc_beats[ENEMY] = 2
+	kept.scheduler.configure_lesson(ENEMY, func(_index: int) -> String: return "")
+	_advance(kept, 1.0)
+	kept.scheduler.choose_attack(_move_with(kept, CombatMoveTags.QUICK).action_id, kept.bindings)
+	var guarded_round: Array[CombatSchedulerEvent] = _ordinary_of(_round(kept), PLAYER)
+	_check(not guarded_round.is_empty() and _base_outcome(guarded_round[0]) != CombatAttackResult.Outcome.HIT, "the same draws on a guide that keeps its guard: dodged or parried")
 
 
 ## The settled first beat of an NPC's plan never changes after it is shown, whatever the
