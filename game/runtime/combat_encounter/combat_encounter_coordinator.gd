@@ -219,11 +219,16 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 			var player_id: StringName = player.character_id
 			var guide_id: StringName = target.character_id
 			# Passed, or either side down to the floor (the guide beaten down to it stops too: the
-			# trial is the player's 讨, not a fight to win).
+			# trial is the player's 讨, not a fight to win). The resolution keeps this callable and
+			# this coordinator keeps the resolution: held weakly, so the two do not keep each other.
+			var me: WeakRef = weakref(self)
 			over = func(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+				var coordinator: CombatEncounterCoordinator = me.get_ref() as CombatEncounterCoordinator
+				if coordinator == null:
+					return true
 				var player_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, player_id)
 				var guide_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, guide_id)
-				return _lesson_passed(guide, player_id) or (player_now != null and lesson_kee_spent(guide, player_now.state)) or (guide_now != null and lesson_kee_spent(guide, guide_now.state))
+				return coordinator._lesson_passed(guide, player_id) or (player_now != null and lesson_kee_spent(guide, player_now.state)) or (guide_now != null and lesson_kee_spent(guide, guide_now.state))
 		_resolution.set_lesson(guide.lesson_rounds(LESSON_ROUNDS), _active_scheduler.rounds_completed, over)
 	return receipt
 
