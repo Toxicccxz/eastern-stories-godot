@@ -43767,3 +43767,51 @@ msgstr "page of a blade manual"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "A yellowed page of a blade manual, one corner scorched black. On it is the Spring Blade's eighth move, headed with five characters: Farewell at the Long Pavilion. Beneath, a line in small script: Passed to the Wen daughters, never to another name.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "E"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "F"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "W"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "D"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "M"
+
+msgctxt "crest"
+msgid "月"
+msgstr "L"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "Mi"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "My"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "B"
+
+msgctxt "crest"
+msgid "官"
+msgstr "O"
+
+msgctxt "crest"
+msgid "教"
+msgstr "G"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "Bp"

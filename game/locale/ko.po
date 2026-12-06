@@ -43694,3 +43694,51 @@ msgstr "도보 한 장"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "누렇게 바랜 도보 한 장. 한쪽 귀퉁이가 불에 그을려 검게 탔다. 춘풍쾌의도의 여덟째 초식이 적혀 있고, 다섯 글자가 제목으로 달려 있다: 장정송인원. 그 아래 작은 글씨 한 줄: 온씨 딸에게 전하고, 다른 성에는 전하지 않는다.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "봉"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "표"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "악"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "진"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "모"
+
+msgctxt "crest"
+msgid "月"
+msgstr "월"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "연"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "현"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "자"
+
+msgctxt "crest"
+msgid "官"
+msgstr "관"
+
+msgctxt "crest"
+msgid "教"
+msgstr "교"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "령"
