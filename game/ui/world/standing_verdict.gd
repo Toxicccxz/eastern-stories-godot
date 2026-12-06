@@ -181,38 +181,48 @@ func _arrange() -> void:
 	var beside: bool = across()
 	var head_wide: float = clampf(size.x * HEAD_SHARE, HEAD_LEAST, HEAD_MOST) if beside else size.x - head_x - PAD - SEAL - 10.0
 	head_wide = maxf(head_wide, 60.0)
-	# The name as large as its column lets it be written on one line; else small and wrapped.
+	# The name as large as its column lets it be written on one line; else small and wrapped,
+	# and at the page's own size when the wrapped name would push the column off a low paper (a
+	# long name in a language of letters, in a 1280×720 window).
 	var brush: Font = GameTheme.brush_font()
-	var px: int = GameTheme.brush_size(TITLE_SIZES[TITLE_SIZES.size() - 1])
+	var font: Font = get_theme_default_font()
+	var small: int = get_theme_default_font_size()
+	var sizes: Array[int] = []
 	for asked: int in TITLE_SIZES:
 		var tried: int = GameTheme.brush_size(asked)
 		if asked + PAD * 2.0 <= size.y * 0.5 and brush.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tried).x <= head_wide:
-			px = tried
+			sizes = [tried]
 			break
-	title.add_theme_font_override("font", brush)
-	title.add_theme_font_size_override("font_size", px)
-	var title_high: float = title.get_minimum_size().y
-	title.reset_size()
-	var wanted: float = brush.get_multiline_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, head_wide, px).y
-	fit_child_in_rect(title, Rect2(head_x, PAD - 2.0, head_wide, maxf(title_high, wanted)))
-	var y: float = PAD - 2.0 + maxf(title_high, wanted) + 6.0
-	# The layer's stamp, then where the house is.
-	var font: Font = get_theme_default_font()
-	var small: int = get_theme_default_font_size()
+	if sizes.is_empty():
+		sizes = [GameTheme.brush_size(TITLE_SIZES[TITLE_SIZES.size() - 1]), small]
 	var word: String = tr(FactionDefinition.LAYER_TITLES[_house.layer])
-	_stamp = Rect2(head_x, y, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x + 12.0, small + 8.0)
-	var place_x: float = _stamp.end.x + 10.0
-	var place_wide: float = head_x + head_wide - place_x
-	if font.get_string_size(place.text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x > place_wide:
-		# A long place goes under the stamp, on the column's whole width.
-		place_x = head_x
-		place_wide = head_wide
-		y = _stamp.end.y + 4.0
-	else:
-		y = _stamp.position.y + 4.0
-	var place_high: float = font.get_multiline_string_size(place.text, HORIZONTAL_ALIGNMENT_LEFT, place_wide, small).y
-	fit_child_in_rect(place, Rect2(place_x, y, place_wide, place_high))
-	var head_end: float = maxf(_stamp.end.y, y + place_high)
+	# What the column needs under it: nothing beside the sentences, a few lines of them otherwise.
+	var under: float = PAD if beside else PAD + 10.0 + small * 3.0
+	var head_end: float = 0.0
+	title.add_theme_font_override("font", brush)
+	for px: int in sizes:
+		title.add_theme_font_size_override("font_size", px)
+		var title_high: float = title.get_minimum_size().y
+		title.reset_size()
+		var wanted: float = brush.get_multiline_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, head_wide, px).y
+		fit_child_in_rect(title, Rect2(head_x, PAD - 2.0, head_wide, maxf(title_high, wanted)))
+		var y: float = PAD - 2.0 + maxf(title_high, wanted) + 6.0
+		# The layer's stamp, then where the house is.
+		_stamp = Rect2(head_x, y, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x + 12.0, small + 8.0)
+		var place_x: float = _stamp.end.x + 10.0
+		var place_wide: float = head_x + head_wide - place_x
+		if font.get_string_size(place.text, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x > place_wide:
+			# A long place goes under the stamp, on the column's whole width.
+			place_x = head_x
+			place_wide = head_wide
+			y = _stamp.end.y + 4.0
+		else:
+			y = _stamp.position.y + 4.0
+		var place_high: float = font.get_multiline_string_size(place.text, HORIZONTAL_ALIGNMENT_LEFT, place_wide, small).y
+		fit_child_in_rect(place, Rect2(place_x, y, place_wide, place_high))
+		head_end = maxf(_stamp.end.y, y + place_high)
+		if head_end + under <= size.y:
+			break
 	if beside:
 		_rule = head_x + head_wide + 8.0
 		fit_child_in_rect(scroll, Rect2(_rule + 14.0, PAD + 2.0, size.x - (_rule + 14.0) - PAD - SEAL - 10.0, size.y - PAD * 2.0 - 2.0))
@@ -221,6 +231,11 @@ func _arrange() -> void:
 		var top: float = head_end + 10.0
 		fit_child_in_rect(scroll, Rect2(head_x, top, size.x - head_x - PAD, maxf(20.0, size.y - top - PAD)))
 	queue_redraw()
+
+
+## Where the notch is drawn along the top edge (point_at kept on the paper); -1 with none.
+func notch_at() -> float:
+	return -1.0 if point_at < 0.0 else clampf(point_at, NOTCH + 2.0, maxf(NOTCH + 2.0, size.x - NOTCH - 2.0))
 
 
 func _draw() -> void:
@@ -232,8 +247,11 @@ func _draw() -> void:
 	draw_rect(Rect2(at.position + Vector2(5.0, 6.0), at.size), Color(UiPalette.OUTLINE, 0.4))
 	draw_rect(at, paper)
 	draw_rect(Rect2(0.0, size.y - 4.0, size.x, 4.0), paper.darkened(0.18))
-	if point_at >= NOTCH and point_at <= size.x - NOTCH:
-		draw_colored_polygon(PackedVector2Array([Vector2(point_at - NOTCH, 1.0), Vector2(point_at, -NOTCH + 1.0), Vector2(point_at + NOTCH, 1.0)]), paper)
+	if point_at >= 0.0:
+		# The banner at either end of a full beam hangs past the paper's corner: the notch stays
+		# on the paper, as near it as it can.
+		var notch: float = notch_at()
+		draw_colored_polygon(PackedVector2Array([Vector2(notch - NOTCH, 1.0), Vector2(notch, -NOTCH + 1.0), Vector2(notch + NOTCH, 1.0)]), paper)
 	if _secret():
 		draw_rect(at.grow(-5.0), Color(UiPalette.GOLD, 0.55), false, 1.0)
 	elif _house.layer == FactionDefinition.LAYER_TIE:

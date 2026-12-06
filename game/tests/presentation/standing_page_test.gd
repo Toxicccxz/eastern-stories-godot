@@ -36,6 +36,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_small(tree, host, page, state)
 	await _test_every_house(tree, host, page)
 	await _test_names(tree, host)
+	await _test_long_names(tree, host)
 	await _test_moving(tree, page, state)
 	host.free()
 	await tree.process_frame
@@ -196,7 +197,7 @@ func _test_faces(tree: SceneTree, page: StandingPage, state: CharacterState) -> 
 	await _settle(tree)
 	_check(not page.verdict.face.visible, "the 官府's man not met: its crest")
 	# A drawn name's suffix does not hide who it is.
-	state.seen_npcs["choyin.npc.judgeman"] = 2
+	state.seen_npcs[String(NpcDefinition.named_id(&"choyin.npc.judgeman", 2))] = 2
 	page.fill(_test_of(state), state)
 	await _settle(tree)
 	_check(page.shows_face(&"court") and page.verdict.face.visible, "met since: the page shows him the next time it is filled")
@@ -241,7 +242,9 @@ func _test_small(tree: SceneTree, host: Control, page: StandingPage, state: Char
 	var paper: StandingVerdict = page.verdict
 	for item: StandingBanner in page.banners:
 		_check(_inside(whole, item.get_rect()), "a 1280×720 window: %s on the page" % item.name)
-	_check(not page.banners[0].name_fits() and page.banners[0].high <= WINDOW_PAGE.y * 0.31, "short banners there, the crest alone (%s)" % page.banners[0].high)
+	_check(not page.banners[0].name_fits() and page.banners[0].high <= WINDOW_PAGE.y * 0.31, "short banners there, the name left to the paper (%s)" % page.banners[0].high)
+	for item: StandingBanner in page.banners:
+		_check(item.crest_shown(), "a 1280×720 window: %s carries its crest, wide and short as it hangs (%s × %s)" % [item.name, item.size.x, item.high])
 	_check(_inside(whole, paper.get_rect()) and paper.size.y >= 150.0, "the paper has the height the banners left (%s)" % paper.get_rect())
 	var sheet := Rect2(Vector2.ZERO, paper.size)
 	for part: Control in [paper.face, paper.title, paper.place, paper.scroll]:
@@ -300,6 +303,30 @@ func _test_names(tree: SceneTree, host: Control) -> void:
 		item.free()
 
 
+## A long name in letters on the low paper of a 1280×720 window: the name's column (name, stamp,
+## place) stays on the paper beside the sentences.
+func _test_long_names(tree: SceneTree, host: Control) -> void:
+	var paper := StandingVerdict.new()
+	host.add_child(paper)
+	paper.size = Vector2(752.0, 171.0)
+	for row: Array in [["Охранная контора Чжэньюань", "Уезд Цяоинь · застава Тяньто · столица"], ["Escuela de la Montaña Vacía", "Sombra Alta · Paso del Camello · la Capital"], ["Hermandad de los Mendigos", "Sombra Alta"]]:
+		var house := FactionDefinition.new()
+		house.faction_id = &"long"
+		house.name = row[0]
+		house.place = row[1]
+		house.layer = FactionDefinition.LAYER_TIE
+		house.mark = "t"
+		house.banner = "3f6f8f"
+		var said: Array[String] = ["一句。"]
+		paper.show_house(house, said, null, false, false)
+		paper.queue_sort()
+		await _settle(tree)
+		var sheet := Rect2(Vector2.ZERO, paper.size)
+		_check(paper.across() and _inside(sheet, paper.title.get_rect()) and _inside(sheet, paper.place.get_rect()), "%s: its name and place on the low paper (%s, %s in %s)" % [row[0], paper.title.get_rect(), paper.place.get_rect(), paper.size])
+		_check(paper.title.get_rect().end.y <= paper.place.position.y + 0.5 and paper.title.get_rect().end.x <= paper.scroll.position.x, "%s: the name over the place, clear of the sentences" % row[0])
+	paper.free()
+
+
 ## Every house at once (TEST-ONLY: a test under which every sentence holds): twelve banners
 ## still hang clear of each other on the owner's screen and in a 1280×720 window, and the
 ## longest verdict scrolls inside its paper.
@@ -318,9 +345,18 @@ func _test_every_house(tree: SceneTree, host: Control, page: StandingPage) -> vo
 				clear = false
 			last_end = item.get_rect().end.x
 		_check(clear, "%s: twelve banners on the page, clear of each other (to %s of %s)" % [room, last_end, page.size.x])
+		var paper: StandingVerdict = page.verdict
+		var crests: bool = true
+		for item: StandingBanner in page.banners:
+			crests = crests and item.crest_shown()
+		_check(crests, "%s: every one of the twelve carries its crest" % room)
+		# The banners at the beam's ends hang past the paper's corners: the notch stays on the paper.
+		for id: StringName in [page.house_ids()[0], page.house_ids()[11]]:
+			page.choose(id)
+			await _settle(tree)
+			_check(paper.notch_at() >= StandingVerdict.NOTCH and paper.notch_at() <= paper.size.x - StandingVerdict.NOTCH, "%s: %s chosen, the paper's notch on the paper (%s of %s)" % [room, id, paper.notch_at(), paper.size.x])
 		page.choose(&"court")
 		await _settle(tree)
-		var paper: StandingVerdict = page.verdict
 		_check(paper.sentences().size() == 21 and paper.lines.size.y > paper.scroll.size.y and _inside(Rect2(Vector2.ZERO, paper.size), paper.scroll.get_rect()), "%s: the 官府's twenty-one sentences scroll inside the paper" % room)
 		page.choose(&"fonxan")
 	host.size = OWNER_PAGE
@@ -349,6 +385,7 @@ func _test_moving(tree: SceneTree, page: StandingPage, state: CharacterState) ->
 	var rows: Array[Node] = page.verdict.lines.get_children()
 	_check(rows.size() == 2 and (rows[0] as Control).modulate.a == 0.0 and page.verdict.position.y > page._paper_top, "a new choice: the paper comes up from below, its sentences not yet written")
 	await _settle(tree, 4)
+	_check(page.verdict.position.y > page._paper_top + 1.0 and page.verdict.position.y < page._paper_top + StandingPage.RISE, "a few frames on it is still on its way up (%s over %s)" % [page.verdict.position.y, page._paper_top])
 	_check(absf(page.banner(&"court").swing) > 0.02, "the chosen banner swings (%s)" % page.banner(&"court").swing)
 	await _settle(tree, 50)
 	_check((rows[0] as Control).modulate.a == 1.0 and (rows[1] as Control).modulate.a == 1.0 and page.verdict.title.modulate.a == 1.0, "written in inside a second")

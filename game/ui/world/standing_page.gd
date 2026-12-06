@@ -127,7 +127,7 @@ func fill(test: Callable, state: CharacterState = null) -> void:
 	_rebuild()
 
 
-## The page is shown: the banners come down one after the other (about 0.9 s for a full beam),
+## The page is shown: the banners come down one after the other (about 0.9 s for seven, 1.2 s for all twelve),
 ## then sway a little for as long as the page is up.
 func play_open() -> void:
 	if not _moving() or not is_visible_in_tree():
@@ -276,7 +276,9 @@ func _show_chosen(moving: bool) -> void:
 	if moving and is_inside_tree():
 		verdict.position.y = _paper_top + RISE
 		_rise = create_tween()
-		_rise.tween_property(verdict, "position:y", _paper_top, RISE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		# From where it starts, said outright: the sort this choice queues lays the paper back
+		# in its place before the tween's first step reads it.
+		_rise.tween_property(verdict, "position:y", _paper_top, RISE_SECONDS).from(_paper_top + RISE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _process(delta: float) -> void:

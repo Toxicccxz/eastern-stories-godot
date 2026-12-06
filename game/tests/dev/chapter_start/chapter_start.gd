@@ -549,7 +549,8 @@ static func _paid(session: WorldSessionController, quest_id: StringName) -> void
 
 ## The people the story so far sent the player to. A step names whom it is about (`target.npcs`);
 ## with the step done the player has stood before them, and play leaves them among the people met
-## (seen_npcs: 游识's list, the masters on the 武学 page, the faces on the 声望 page).
+## (seen_npcs: 游识's list, the masters on the 武学 page, the 百科's people, the faces on the 声望
+## page). Near enough for a start made by hand: a step about several people counts them all.
 static func _met(session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	for quest: StoryQuestDefinition in GameContent.catalog().story_quests():

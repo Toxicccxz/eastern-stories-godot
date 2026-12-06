@@ -17,6 +17,10 @@ const LIT_DROP: float = 18.0
 ## What a control needs under its cloth for the chosen one's drop.
 const FOOT: float = 26.0
 const NAME_GAP: float = 3.0
+## The crest's disc: its radius as a share of the cloth's width, and from the cloth's top to the
+## disc's foot in radii (a margin above it, then the disc).
+const DISC_SHARE: float = 0.36
+const DISC_SPAN: float = 2.39
 ## A name in letters takes this many lines down the cloth at most.
 const NAME_LINES: int = 3
 
@@ -157,11 +161,18 @@ func _secret() -> bool:
 
 
 func _disc() -> Vector2:
-	return Vector2(0.0, ROD + size.x * 0.5 + 6.0)
+	return Vector2(0.0, ROD + 6.0 + _radius() * (DISC_SPAN - 1.0))
 
 
+## A wide cloth that is short (few houses in a low window) carries a smaller disc: the crest
+## stands on every banner, whatever else it has room for.
 func _radius() -> float:
-	return size.x * 0.36
+	return minf(size.x * DISC_SHARE, (high - minf(TAIL, high * 0.2) - 8.0) / DISC_SPAN)
+
+
+## Whether the cloth at rest carries its crest (tests).
+func crest_shown() -> bool:
+	return _radius() >= 8.0 and _disc().y + _radius() < ROD + high - minf(TAIL, high * 0.2)
 
 
 func _name_size() -> int:
