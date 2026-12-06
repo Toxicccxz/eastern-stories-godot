@@ -13561,7 +13561,7 @@ msgstr ""
 msgid "江湖上还没有哪一家记得你。"
 msgstr ""
 
-#. a house on the 声望 page: {name} its name, {layer} 门派 / 交情 / 秘密, {place} where it is.
+#. a house on the 声望 page (its banner's hint): {name} its name, {layer} 门派 / 交情 / 秘密, {place} where it is.
 #: ui/world/standing_page.gd
 msgid "{name} · {layer} · {place}"
 msgstr ""
@@ -28298,9 +28298,81 @@ msgstr ""
 msgid "林忌那天一路追到北麓，追回了两个放火的孩子。"
 msgstr ""
 
+#. 封山剑派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "封"
+msgstr ""
+
+#. 振远镖局's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "镖"
+msgstr ""
+
+#. 天邪派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "邪"
+msgstr ""
+
+#. 绝尘派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "尘"
+msgstr ""
+
+#. 茅山派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "茅"
+msgstr ""
+
+#. 晚月庄's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "月"
+msgstr ""
+
+#. 山烟寺's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "烟"
+msgstr ""
+
+#. 步玄派's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "玄"
+msgstr ""
+
+#. 花紫会's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "紫"
+msgstr ""
+
 #. court place
 #: data/story/factions.json
 msgid "乔阴 · 天驼关 · 京师"
+msgstr ""
+
+#. 官府's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "官"
+msgstr ""
+
+#. 东方神教's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "教"
+msgstr ""
+
+#. 逆灵宫's crest on its banner: ONE character (or one or two letters), a different one for each house
+#: data/story/factions.json
+msgctxt "crest"
+msgid "灵"
 msgstr ""
 
 #. fonxan lines.text

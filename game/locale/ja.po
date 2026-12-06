@@ -43783,3 +43783,51 @@ msgstr "瓢児張は腕の青あざをさすって、へへっと笑った。\n"
 
 msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
 msgstr "瓢児張は井戸の縁にもたれて目を細めているが、指先だけは井戸綱の杯に合わせて、とんとんと拍子をとっている。\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "封"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "鏢"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "邪"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "塵"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "茅"
+
+msgctxt "crest"
+msgid "月"
+msgstr "月"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "煙"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "玄"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "紫"
+
+msgctxt "crest"
+msgid "官"
+msgstr "官"
+
+msgctxt "crest"
+msgid "教"
+msgstr "教"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "霊"

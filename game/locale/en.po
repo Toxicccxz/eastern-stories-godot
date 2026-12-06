@@ -43872,3 +43872,51 @@ msgstr "Ladle Zhang rubs a bruise on his arm and chuckles.\n"
 
 msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
 msgstr "Ladle Zhang leans on the well curb with his eyes half shut, his finger tapping along with the cups on the well rope.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "E"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "F"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "W"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "D"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "M"
+
+msgctxt "crest"
+msgid "月"
+msgstr "L"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "Mi"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "My"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "B"
+
+msgctxt "crest"
+msgid "官"
+msgstr "O"
+
+msgctxt "crest"
+msgid "教"
+msgstr "G"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "Bp"

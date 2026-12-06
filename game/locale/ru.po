@@ -48478,3 +48478,51 @@ msgstr "Чжан-Черпак потирает синяк на руке и хи�
 
 msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
 msgstr "Чжан-Черпак привалился к колодезному срубу и щурится, а пальцем всё постукивает в такт кружке на колодезной верёвке.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "Ф"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "Ч"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "Т"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "Ц"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "М"
+
+msgctxt "crest"
+msgid "月"
+msgstr "В"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "Ш"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "Б"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "Х"
+
+msgctxt "crest"
+msgid "官"
+msgstr "Вл"
+
+msgctxt "crest"
+msgid "教"
+msgstr "Д"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "Н"

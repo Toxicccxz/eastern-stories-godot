@@ -43799,3 +43799,51 @@ msgstr "Zhang da Concha esfrega um hematoma no braço e dá uma risadinha.\n"
 
 msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
 msgstr "Zhang da Concha se encosta na borda do poço com os olhos semicerrados, mas o dedo vai marcando o compasso com a caneca da corda do poço.\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "V"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "E"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "R"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "D"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "M"
+
+msgctxt "crest"
+msgid "月"
+msgstr "L"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "B"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "P"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "I"
+
+msgctxt "crest"
+msgid "官"
+msgstr "G"
+
+msgctxt "crest"
+msgid "教"
+msgstr "C"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "N"

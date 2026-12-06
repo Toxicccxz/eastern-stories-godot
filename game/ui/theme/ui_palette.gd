@@ -38,6 +38,12 @@ const LORE := Color("9fc2ad")
 ## A speech bubble's paper and its darker edge; a key's bone tile.
 const PAPER := Color("f1e6c8")
 const PAPER_SIDE := Color("a38a5e")
+## 声望页: an official's ruled sheet (交情), a secret house's black card, the softer ink of a
+## paper's small writing, the dark disc a secret house's crest stands in.
+const PAPER_OFFICIAL := Color("e7e9d6")
+const PAPER_SECRET := Color("1c1714")
+const INK_SOFT := Color("6b5a44")
+const CREST_NIGHT := Color("0f0c0a")
 const BONE_TILE := Color("d8cdb6")
 const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
