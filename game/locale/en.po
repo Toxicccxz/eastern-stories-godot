@@ -43687,3 +43687,45 @@ msgstr "page of a blade manual"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "A yellowed page of a blade manual, one corner scorched black. On it is the Spring Blade's eighth move, headed with five characters: Farewell at the Long Pavilion. Beneath, a line in small script: Passed to the Wen daughters, never to another name.\n"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "This save belongs to another character. Overwrite it?"
+
+msgid "眼下没有要紧事。"
+msgstr "Nothing pressing right now."
+
+msgid "回到江湖"
+msgstr "Back to the jianghu"
+
+msgid "这一程还没存过"
+msgstr "Not saved on this journey yet"
+
+msgid "上次存档：{when}"
+msgstr "Last saved: {when}"
+
+msgid "还没有存档"
+msgstr "No saves yet"
+
+msgid "{n} 份存档"
+msgstr "Saves: {n}"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "Saves: {n} · other characters: {m}"
+
+msgid "没存的进度会丢"
+msgstr "Unsaved progress will be lost"
+
+msgid "所在"
+msgstr "Place"
+
+msgid "时长"
+msgstr "Played"
+
+msgid "眼下"
+msgstr "Next"
+
+msgid "存档栏"
+msgstr "Saves"
+
+msgid "本程"
+msgstr "This run"

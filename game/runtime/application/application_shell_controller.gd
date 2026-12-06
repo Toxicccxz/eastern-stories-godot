@@ -93,6 +93,8 @@ signal interaction_changed
 ## The pause panel's rows (暂停, the lifecycle note, 继续, 存档, 设置, 返回主菜单): lent to
 ## the game menu's 系统 page while the pause shows the menu, home again otherwise.
 var _pause_actions: Control
+## The 系统 page wearing the pause's rows now (a WeakRef: the Session owns the page).
+var _pause_page: WeakRef
 var _pause_home: Node
 
 ## 现代基线 A (DECISIONS「存档位」): what the slot list is open for, where from, its rows (the
@@ -671,7 +673,21 @@ func _render_pause_surface(mode: int) -> void:
 	var hosted: bool = mode == ApplicationShellState.Mode.PAUSED and menu != null
 	var home: Node = menu.system_mount if hosted else _pause_home
 	if _pause_actions.get_parent() != home:
+		# The rows leave the 系统 page as the buttons they were.
+		var left: SystemPage = _pause_page.get_ref() as SystemPage if _pause_page != null else null
+		if left != null:
+			left.release()
+		else:
+			SystemPage.strip([resume_button, save_button, pause_load_button, pause_settings_button, return_button])
+		_pause_page = null
 		ResponsivePanelLayout.reparent_content(_pause_actions, home)
+	if hosted:
+		# On the 系统 page the rows are plaques, beside what the journey and the slots say now
+		# (DECISIONS「系统页」).
+		if not menu.system_page.adopted():
+			menu.system_page.adopt(resume_button, save_button, pause_load_button, pause_settings_button, return_button)
+			_pause_page = weakref(menu.system_page)
+		menu.system_page.fill(_pause_overview())
 	# The 系统 tab names the page; the panel keeps its 暂停 title.
 	(_pause_actions.get_node("Title") as Control).visible = not hosted
 	pause_panel.visible = mode == ApplicationShellState.Mode.PAUSED and not hosted
@@ -682,6 +698,37 @@ func _render_pause_surface(mode: int) -> void:
 		menu.begin_pause_view(session.combat_encounter_coordinator().has_active_encounter())
 	elif mode == ApplicationShellState.Mode.PLAYING and menu.in_pause_view():
 		menu.end_pause_view()
+
+
+## What the 系统 page says beside the pause's rows: the journey being played and the slots as
+## their files read now.
+func _pause_overview() -> ApplicationPauseOverview:
+	var overview := ApplicationPauseOverview.new()
+	var session: WorldSessionController = null if _host == null else _host.current_session() as WorldSessionController
+	if session == null:
+		return overview
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	overview.display_name = player.facts.display_name
+	overview.gender = player.state.gender
+	overview.ghost = player.state.ghost
+	var here: WorldLocationState = player.world_location()
+	overview.zone_id = &"" if here == null else here.zone_id
+	overview.played_seconds = session.played_seconds()
+	overview.objective = OldPineWorldSaveCapture.objective_of(player.state)
+	overview.run_id = session.item_id_allocator().scope
+	# A request under way (a save being written) has the files: the rows as last read.
+	overview.set_rows(_host.slots() if _host.request_pending() else _host.read_slots())
+	overview.settings_line = _settings_line()
+	return overview
+
+
+## 设置's line on the 系统 page: how the window is shown and the language ("窗口 · 简体中文").
+func _settings_line() -> String:
+	var parts: Array[String] = []
+	for option: OptionButton in [window_mode_option, language_option]:
+		if option != null and option.selected >= 0:
+			parts.append(tr(option.get_item_text(option.selected)))
+	return " · ".join(parts)
 
 
 func recovery_visible() -> bool:
@@ -1132,7 +1179,7 @@ func choose_slot_row(index: int) -> bool:
 	if _slot_purpose == SlotPurpose.SAVE:
 		if row.state == GameSaveSlotSummary.State.EMPTY and not row.recoverable:
 			return _save_to(row.slot_id)
-		return _ask_about_row(ApplicationOperationResult.Operation.SAVE, &"slot.overwrite_confirm", row)
+		return _ask_about_row(ApplicationOperationResult.Operation.SAVE, &"slot.overwrite_other_confirm" if _others_save(row) else &"slot.overwrite_confirm", row)
 	if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED:
 		_load_origin = ApplicationShellState.ResultOrigin.PAUSED
 		return _ask_about_row(ApplicationOperationResult.Operation.LOAD, &"slot.load_confirm", row)
@@ -1157,6 +1204,12 @@ func choose_slot_row(index: int) -> bool:
 		return true
 	_show_request_failure(ApplicationOperationResult.Operation.CONTINUE, ApplicationShellState.ResultOrigin.MAIN_MENU)
 	return false
+
+
+## Whether `row` holds a save of another journey than the one being played (another character's).
+func _others_save(row: GameSaveSlotSummary) -> bool:
+	var session: WorldSessionController = null if _host == null else _host.current_session() as WorldSessionController
+	return session != null and row.state == GameSaveSlotSummary.State.READY and row.run_id != session.item_id_allocator().scope
 
 
 func _ask_about_row(operation: int, message_key: StringName, row: GameSaveSlotSummary) -> bool:

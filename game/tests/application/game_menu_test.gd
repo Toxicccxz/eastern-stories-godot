@@ -286,7 +286,7 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	await _frames(tree, 4)
 	var mount: Rect2 = menu.system_mount.get_global_rect()
 	var window: Rect2 = menu.window.get_global_rect()
-	_check(is_equal_approx(mount.size.x, GameMenu.SYSTEM_WIDTH) and absf(mount.get_center().x - window.get_center().x) < 12.0, "系统: a column in the middle: %s in %s" % [mount, window])
+	_check(is_equal_approx(mount.size.x, SystemPage.COLUMN_ALONE) and absf(mount.get_center().x - window.get_center().x) < 12.0, "系统 without the shell's pause (nothing to say on the paper): a column in the middle: %s in %s" % [mount, window])
 	menu.close()
 	await _frames(tree, 2)
 	_check(not menu.is_presented() and is_equal_approx(layout.bar.modulate.a, 1.0) and is_equal_approx(layout.toasts.modulate.a, 1.0), "closed: the card and toasts come back")

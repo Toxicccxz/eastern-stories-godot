@@ -43699,3 +43699,45 @@ msgstr "刀譜一頁"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "一頁發黃的刀譜，邊角被火燎黑了一塊。上面是春風快意刀的第八招，題著五個字：長亭送人遠。底下一行小字：溫氏女傳，不傳外姓。\n"
+
+msgid "这是另一位角色的存档。覆盖它？"
+msgstr "這是另一位角色的存檔。覆蓋它？"
+
+msgid "眼下没有要紧事。"
+msgstr "眼下沒有要緊事。"
+
+msgid "回到江湖"
+msgstr "回到江湖"
+
+msgid "这一程还没存过"
+msgstr "這一程還沒存過"
+
+msgid "上次存档：{when}"
+msgstr "上次存檔：{when}"
+
+msgid "还没有存档"
+msgstr "還沒有存檔"
+
+msgid "{n} 份存档"
+msgstr "{n} 份存檔"
+
+msgid "{n} 份存档，{m} 份是别的角色"
+msgstr "{n} 份存檔，{m} 份是別的角色"
+
+msgid "没存的进度会丢"
+msgstr "沒存的進度會丟"
+
+msgid "所在"
+msgstr "所在"
+
+msgid "时长"
+msgstr "時長"
+
+msgid "眼下"
+msgstr "眼下"
+
+msgid "存档栏"
+msgstr "存檔欄"
+
+msgid "本程"
+msgstr "本程"
