@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 20,
   "note": "stove.c: 雷霆不断击向一粒粒仙丹, 仙丹慢慢由黑转为红色. 你注意到炉门好象开着 — the immortal's furnace in the cliff: a rock chamber lit red by the fire, lightning striking the pills, the door open onto the mountain.",

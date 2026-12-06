@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 20,
   "palette": {"wall": "5e4a38", "wood": ["6a5440", "735b45", "6f5843", "7a614a"]},

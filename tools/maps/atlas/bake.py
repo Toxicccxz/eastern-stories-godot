@@ -29,7 +29,7 @@ LAYOUTS = ROOT / "tools" / "maps" / "layouts"
 SCRATCH = ROOT / "build" / "atlas"
 SCRIPT = Path(__file__).with_name("bake_atlas.gd")
 LAND = Path(__file__).with_name("bake_land.gd")
-LAND_FILES = ("land", "mist", "shade", "clouds")
+LAND_FILES = ("land", "land_far", "mist", "shade", "clouds")
 PX = 4.0
 BATCH = 10
 ## The 沙盘's rim round the places, in projected units.
@@ -214,7 +214,7 @@ def bake(godot: str, whole: bool, land_too: bool) -> None:
                 shutil.copyfile(SCRATCH / icon, OUT / icon)
         roads = old.get("roads", [])
         _write(cells, viewless, places, roads, False)
-        if moved or not (OUT / "land.png").is_file():
+        if moved or any(not (OUT / f"{name}.png").is_file() for name in LAND_FILES):
             roads = _bake_land(godot)
         _write(cells, viewless, places, roads, True)
     finally:

@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 20,
   "note": "halfhole.c: 这里就是半山腰处的山洞. 四壁空无一物, 极为荒凉 — a bare cave half way up the cliff, wind and cloud at its mouth, the 缚仙绳 on the floor.",

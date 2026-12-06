@@ -52,6 +52,10 @@ var _low_walls: Node3D
 var ground: VoxelGround
 ## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
 var wet: VoxelWetGround
+## DECISIONS「地图外面」: the land far below and the mist at the map's foot.
+var outside: VoxelOutside
+## The lowest thing the map shows under itself (a pit's floor, a prop set down by `elevation`).
+var lowest: float = 0.0
 var tree_shapes := VoxelTree.new()
 ## Trees by 16-unit chunk: {"node": the grove, "crowns": crown mesh -> transforms}. A big
 ## forest is a few hundred draws this way, not thousands.
@@ -294,7 +298,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	household.ambience = ambience
 	life.prepare(self,map,layout)
 	await breathe()
-	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}))
+	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
@@ -339,6 +343,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if leaf_fall != null:
 		leaf_fall.lands = _leaf_lands
 		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
+	if outside != null:
+		outside.lower(lowest)
 	set_view_side(false)
 	sync_passages(map)
 
@@ -399,7 +405,7 @@ func _pick(colors: Array) -> String:
 const BREATHE_CELLS: int = 64
 const BLOCKING: Array[String] = ["cliff","chasm","forest","boundary","wall","wall_wood","shutter","shop_front","blocked","water","deep_water"]
 
-func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}) -> void:
+func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}, outside_kind: String = "land") -> void:
 	var cells: Dictionary[Vector2i, String] = {}
 	for node: Node in map.find_children("*", "TileMapLayer", true, false):
 		var layer := node as TileMapLayer
@@ -485,6 +491,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		water.base_depth = landmass.depth
 		landmass.make_base(self,holes)
 		await breathe()
+	# DECISIONS「地图外面」: what lies past the map's edge. A map with no landmass (a room) stands
+	# on its own cells.
+	outside = VoxelOutside.new()
+	add_child(outside)
+	outside.setup(landmass.patches if landmass != null else VoxelOutside.patches_of(cells),landmass.depth if landmass != null else 1.0,VoxelOutside.land_under(map.map_id()) if outside_kind == "land" else Vector2.INF,landmass == null or not edge_config.get("none",false))
+	if cliffs != null:
+		lowest = minf(lowest,cliffs.lowest())
+	await breathe()
 	var sites: Dictionary = {}
 	var painted: Dictionary[Vector2i, bool] = {}
 	# Merged paving and boards must also see the hole, not bridge over a skipped cell.
@@ -1253,6 +1267,7 @@ func _prop(data: Dictionary) -> void:
 		at.y = cliffs.footing(Rect2(Vector2(a[0],a[1])-box/2.0,box),data.get("perch","")=="highest")
 	# `elevation`: up or down from there (what is seen far below a ledge, a pad in the air).
 	at.y += float(data.get("elevation",0.0))
+	lowest = minf(lowest,at.y)
 	var root: Node3D = _node(at)
 	root.rotation.y = deg_to_rad(float(data.get("rotation",0)))
 	var size: Array = data.get("size",[64,32])

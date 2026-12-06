@@ -6,6 +6,8 @@ extends RefCounted
 const PATCH: int = 32
 const TILE: int = 16
 const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]
+## The first band of a side under the base: the foot begins here.
+const FOOT: int = 5
 var patches: Dictionary[Vector2i, bool] = {}
 ## Patches dropped for the open sea (`drop_water`): the slab shows no cut-away side toward them.
 var sea: Dictionary[Vector2i, bool] = {}
@@ -107,14 +109,22 @@ func drop_water(cells: Dictionary[Vector2i,String], kinds: Array[String]) -> voi
 		if open:
 			sea[spot] = true
 
-## `holes`: sunken cells (a gorge) whose ground the base must not cover.
+## `holes`: sunken cells (a gorge) whose ground the base must not cover. The cut-away sides are in
+## bands (DECISIONS「地图外面」): the turf's lip, a rim of the region's stone (`rim` of the edge's
+## colours, else from its strata), three strata of earth; over them water stains and stones bedded
+## in the earth ("LandmassWear"); under them a ragged, darker foot ("LandmassFoot") that the mist
+## of VoxelOutside swallows.
 func make_base(parent: Node3D, holes: Dictionary[Vector2i, bool] = {}) -> void:
 	var surface := Quads.new()
+	var wear := Quads.new()
+	var foot := Quads.new()
 	var top := Color(String(colors.get("top","6b7951")))
 	var bottom := Color(String(colors.get("bottom","665e4b")))
 	var strata: Array[Color] = []
 	for strip: Variant in colors.get("strata",["8a805b","9b8966","786b54"]):
 		strata.append(Color(String(strip)))
+	var rim: Color = Color(String(colors["rim"])) if colors.has("rim") else strata[1].lerp(Color("a8a294"),0.55)
+	var bands: Array[Color] = [top.darkened(0.16),rim,strata[0],strata[1],strata[2],strata[2].darkened(0.24),strata[2].darkened(0.42)]
 	for patch: Vector2i in patches:
 		var x: float = float(patch.x)
 		var z: float = float(patch.y)
@@ -140,30 +150,79 @@ func make_base(parent: Node3D, holes: Dictionary[Vector2i, bool] = {}) -> void:
 			var a: Vector3 = center-tangent*0.5
 			var b: Vector3 = center+tangent*0.5
 			var shade: float = _contour.get_noise_2d(x*58,z*58)
-			for layer: int in 3:
-				var top_a: Vector3 = a+Vector3.UP*_level(a,layer)
-				var top_b: Vector3 = b+Vector3.UP*_level(b,layer)
-				var low_a: Vector3 = a+Vector3.UP*_level(a,layer+1)
-				var low_b: Vector3 = b+Vector3.UP*_level(b,layer+1)
-				var base: Color = strata[layer]
-				var color: Color = base.lightened(shade*0.12) if shade>0 else base.darkened(-shade*0.14)
-				_quad(surface,top_a,top_b,low_b,low_a,normal,color)
-	var geometry := MeshInstance3D.new()
-	geometry.name = "LandmassCutaway"
-	geometry.mesh = surface.commit()
+			# Where a pit lies past this side its own wall goes on down from the base: no foot there.
+			var walled: bool = false
+			for cell: Vector2i in [Vector2i(8,8),Vector2i(24,8),Vector2i(8,24),Vector2i(24,24)]:
+				walled = walled or holes.has((patch+direction)*PATCH+cell)
+			for band: int in FOOT if walled else bands.size():
+				var top_a: Vector3 = a+Vector3.UP*_level(a,band)
+				var top_b: Vector3 = b+Vector3.UP*_level(b,band)
+				var low_a: Vector3 = a+Vector3.UP*_level(a,band+1)
+				var low_b: Vector3 = b+Vector3.UP*_level(b,band+1)
+				# The turf's lip and the rim keep their colour; the earth below is mottled patch by patch.
+				var color: Color = bands[band] if band<2 else (bands[band].lightened(shade*0.12) if shade>0 else bands[band].darkened(-shade*0.14))
+				_quad(surface if band<FOOT else foot,top_a,top_b,low_b,low_a,normal,color)
+			_wear(wear,a,b,normal,tangent,strata[2],patch.x*127.1+patch.y*311.7+direction.x*74.7+direction.y*19.3)
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.roughness = 1.0
-	geometry.material_override = material
-	parent.add_child(geometry)
+	for part: Array in [["LandmassCutaway",surface],["LandmassWear",wear],["LandmassFoot",foot]]:
+		if (part[1] as Quads).vertices.is_empty():
+			continue
+		var geometry := MeshInstance3D.new()
+		geometry.name = part[0]
+		geometry.mesh = (part[1] as Quads).commit()
+		geometry.material_override = material
+		parent.add_child(geometry)
 
-func _level(at: Vector3, layer: int) -> float:
-	if layer==0:
-		return -0.12
-	if layer==3:
-		return -depth
-	# Matching heights at shared corners keep the soil strata watertight.
-	return -depth*([0.0,0.23,0.63][layer]+_contour.get_noise_2d(at.x*46,at.z*46)*0.07)
+## What the years left on one patch's side: dark runs of water from under the rim, and stones
+## bedded in the earth, standing a little proud of it.
+func _wear(surface: Quads, a: Vector3, b: Vector3, normal: Vector3, tangent: Vector3, earth: Color, key: float) -> void:
+	for i: int in int(_roll(key,1.0)*2.6):
+		var along: float = 0.12+_roll(key,2.0+i)*0.76
+		var wide: float = 0.07+_roll(key,5.0+i)*0.09
+		var from: float = _level(a,2)+0.02
+		var to: float = maxf(from-0.7-_roll(key,8.0+i)*1.7,-depth)
+		var at: Vector3 = a.lerp(b,clampf(along,wide+0.02,0.98-wide))+normal*0.012
+		_quad(surface,at-tangent*wide+Vector3.UP*from,at+tangent*wide+Vector3.UP*from,at+tangent*wide*0.6+Vector3.UP*to,at-tangent*wide*0.6+Vector3.UP*to,normal,earth.darkened(0.40))
+	for i: int in int(_roll(key,11.0)*2.4):
+		var along: float = 0.16+_roll(key,12.0+i)*0.68
+		var size := Vector2(0.16+_roll(key,15.0+i)*0.22,0.12+_roll(key,18.0+i)*0.16)
+		# Under the rim and inside the base, whatever the depth.
+		var height: float = clampf(-0.75-_roll(key,21.0+i)*maxf(depth-1.0,0.0),-depth+size.y*0.5+0.05,_level(a,2)-size.y*0.5-0.03)
+		along = clampf(along,size.x*0.5+0.03,0.97-size.x*0.5)
+		var stone: Color = Color("8f8b80").lerp(Color("6f6a60"),_roll(key,24.0+i))
+		var centre: Vector3 = a.lerp(b,along)+Vector3.UP*height
+		var out: Vector3 = normal*0.07
+		var left: Vector3 = tangent*size.x*0.5
+		var up: Vector3 = Vector3.UP*size.y*0.5
+		_quad(surface,centre-left+up+out,centre+left+up+out,centre+left-up+out,centre-left-up+out,normal,stone)
+		_quad(surface,centre-left+up,centre+left+up,centre+left+up+out,centre-left+up+out,Vector3.UP,stone.lightened(0.16))
+		_quad(surface,centre-left+up,centre-left+up+out,centre-left-up+out,centre-left-up,-tangent,stone.darkened(0.12))
+		_quad(surface,centre+left+up+out,centre+left+up,centre+left-up,centre+left-up+out,tangent,stone.darkened(0.12))
+
+## Where a side's band begins at `at`: the turf's lip, the rim, three strata (their two inner
+## heights wander, the same at shared corners so the base stays watertight), then, under the base
+## (FOOT on), the foot's two ragged steps.
+func _level(at: Vector3, band: int) -> float:
+	match band:
+		0:
+			return -0.12
+		1:
+			return -minf(0.22,depth*0.2)
+		2:
+			return -minf(0.52,depth*0.3)
+		3, 4:
+			# Between the rim's foot and the base, in order whatever the depth.
+			return lerpf(-minf(0.52,depth*0.3),-depth,(0.16 if band==3 else 0.58)+_contour.get_noise_2d(at.x*46,at.z*46)*0.09)
+		FOOT:
+			return -depth
+		6:
+			return -depth-0.5-snappedf((0.5+_contour.get_noise_2d(at.x*31+90,at.z*31)*0.5)*1.0,0.5)
+	return -depth-1.5-snappedf((0.5+_contour.get_noise_2d(at.x*23,at.z*23+50)*0.5)*1.5,0.5)
+
+func _roll(key: float, salt: float) -> float:
+	return fposmod(sin(key*0.731+salt*12.9898)*43758.5453,1.0)
 
 func _quad(surface: Quads, a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3, color: Color) -> void:
 	var linear: Color = color.srgb_to_linear()

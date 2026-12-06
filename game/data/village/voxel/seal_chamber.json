@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "outside": "mist",
   "camera_size": 16,
   "note": "冰下封坛 (native:village/seal_altar, 第八章 A): a round room of the same ice as the cave above, its walls veined with gold, lit by 璃虹's light in her pillar (the one warm light, day and night) and a little of the pool's blue from the mouth in the north; the vault one slab of half-clear ice with the dragons' shadows going over; the black stone 封坛 in the middle (the layout's blocked box: seal_altar). Not cold here: her light.",
   "edge": {
