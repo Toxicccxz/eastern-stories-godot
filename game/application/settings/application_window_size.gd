@@ -1,8 +1,9 @@
 class_name ApplicationWindowSize
 extends RefCounted
 
-## A desktop window opens at the largest of these within 85% of the screen; on a screen
-## too small for any, at the largest 16:9 size that is.
+## A desktop window opens at the largest of these within 85% of the screen, and never under
+## the smallest: a window is 1280×720 at least (DECISIONS「窗口就是窗口」); a screen without room
+## for it shows the game as 无边框窗口 instead (ApplicationSettingsService.shown_window_mode).
 const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1280, 720)]
 const SCREEN_SHARE: float = 0.85
 ## 分辨率's choices, smallest first; AUTO is the size above, or the whole monitor.
@@ -18,8 +19,7 @@ static func initial(screen: Vector2i) -> Vector2i:
 	for size: Vector2i in SIZES:
 		if size.x <= room.x and size.y <= room.y:
 			return size
-	var width: int = floori(minf(room.x, room.y * 16.0 / 9.0))
-	return Vector2i(maxi(width, 1), maxi(floori(width * 9.0 / 16.0), 1))
+	return SIZES[SIZES.size() - 1]
 
 
 ## The window mode a first start takes (no settings file; DECISIONS「显示设置」): a window where

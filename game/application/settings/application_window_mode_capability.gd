@@ -15,8 +15,8 @@ func apply_window_mode(_mode: int) -> bool:
 
 
 ## The 分辨率 (ApplicationWindowSize): a window's size, or how sharply the map is drawn while
-## the window covers the monitor. A window the player has resized keeps its size until
-## another 分辨率 is chosen.
+## the window covers the monitor. The player cannot resize or maximise a window: its size is
+## the 分辨率 (DECISIONS「窗口就是窗口」).
 func apply_resolution(_resolution: Vector2i) -> void:
 	pass
 

@@ -60,7 +60,7 @@ func _test_settings() -> void:
 	var repository := ApplicationSettingsRepository.new(files)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = "[application]\nschema_version=4\nwindow_mode=\"windowed\"\nlanguage=\"\"\nbattle_speed=\"fast\"\nhit_flash=false\nui_scale=125\n".to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
-	_check(old.succeeded() and old.snapshot().after_knockout() == BattlePace.AfterKnockout.ASK and old.snapshot().battle_speed() == BattlePace.Speed.FAST and old.snapshot().ui_scale() == 125, "a version 4 file: 询问, the rest kept")
+	_check(old.succeeded() and old.snapshot().after_knockout() == BattlePace.AfterKnockout.ASK and old.snapshot().battle_speed() == BattlePace.Speed.FAST and old.snapshot().ui_scale() == 150, "a version 4 file: 询问, the rest kept")
 	var written: ApplicationSettingsResult = repository.write(old.snapshot().with_battle(BattlePace.Speed.FAST, false, BattlePace.AfterKnockout.FINISH))
 	var back: ApplicationSettingsResult = repository.load()
 	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == ApplicationSettingsSnapshot.SCHEMA_VERSION and back.snapshot().after_knockout() == BattlePace.AfterKnockout.FINISH, "written and read back: 直接了结")

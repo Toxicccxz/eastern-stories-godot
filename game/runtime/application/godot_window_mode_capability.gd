@@ -37,8 +37,8 @@ func apply_window_mode(mode: int) -> bool:
 		ApplicationWindowMode.Value.BORDERLESS:
 			display_mode = DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(display_mode)
-	# The window opens, or comes back from full screen, at its size for this screen; a
-	# window the player has resized keeps its size while it stays a window.
+	# The window opens, or comes back from full screen, at its size for this screen; the
+	# player cannot resize it (prepare_platform_window), so only a new 分辨率 changes it.
 	if mode == ApplicationWindowMode.Value.WINDOWED and (not _sized or not was_windowed):
 		_size_window()
 	_draw_picture()
@@ -90,11 +90,25 @@ func first_start_window_mode() -> int:
 
 
 ## Phones and tablets always play full screen, in landscape (project.godot's orientation).
+## A desktop window is the 分辨率's size and nothing else (DECISIONS「窗口就是窗口」): no
+## dragging its edges, no maximise button; full screen is 全屏 or 无边框窗口.
 func prepare_platform_window() -> void:
 	if (OS.has_feature("android") or OS.has_feature("ios")) and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif can_edit_window_mode():
-		_measure_frame() # A game that opens in full screen has no frame to read later.
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_RESIZE_DISABLED, true)
+		_measure_frame() # A game that opens in full screen has no frame to read later; read without the resizing border.
+		var tree: SceneTree = Engine.get_main_loop() as SceneTree
+		if tree != null and tree.root != null and not tree.root.size_changed.is_connected(_keep_window):
+			tree.root.size_changed.connect(_keep_window)
+
+
+## A window manager that maximises the window anyway (a keyboard shortcut, a tiling desktop):
+## back to the 分辨率's size.
+func _keep_window() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		_size_window()
 
 
 ## The root window's content scale: every Control and the world grow by it, and the
