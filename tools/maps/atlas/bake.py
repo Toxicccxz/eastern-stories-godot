@@ -214,7 +214,7 @@ def bake(godot: str, whole: bool, land_too: bool) -> None:
                 shutil.copyfile(SCRATCH / icon, OUT / icon)
         roads = old.get("roads", [])
         _write(cells, viewless, places, roads, False)
-        if moved or not (OUT / "land.png").is_file():
+        if moved or any(not (OUT / f"{name}.png").is_file() for name in LAND_FILES):
             roads = _bake_land(godot)
         _write(cells, viewless, places, roads, True)
     finally:

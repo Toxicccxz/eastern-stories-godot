@@ -150,7 +150,11 @@ func make_base(parent: Node3D, holes: Dictionary[Vector2i, bool] = {}) -> void:
 			var a: Vector3 = center-tangent*0.5
 			var b: Vector3 = center+tangent*0.5
 			var shade: float = _contour.get_noise_2d(x*58,z*58)
-			for band: int in bands.size():
+			# Where a pit lies past this side its own wall goes on down from the base: no foot there.
+			var walled: bool = false
+			for cell: Vector2i in [Vector2i(8,8),Vector2i(24,8),Vector2i(8,24),Vector2i(24,24)]:
+				walled = walled or holes.has((patch+direction)*PATCH+cell)
+			for band: int in FOOT if walled else bands.size():
 				var top_a: Vector3 = a+Vector3.UP*_level(a,band)
 				var top_b: Vector3 = b+Vector3.UP*_level(b,band)
 				var low_a: Vector3 = a+Vector3.UP*_level(a,band+1)
@@ -177,14 +181,16 @@ func _wear(surface: Quads, a: Vector3, b: Vector3, normal: Vector3, tangent: Vec
 	for i: int in int(_roll(key,1.0)*2.6):
 		var along: float = 0.12+_roll(key,2.0+i)*0.76
 		var wide: float = 0.07+_roll(key,5.0+i)*0.09
-		var from: float = -0.5
+		var from: float = _level(a,2)+0.02
 		var to: float = maxf(from-0.7-_roll(key,8.0+i)*1.7,-depth)
-		var at: Vector3 = a.lerp(b,along)+normal*0.012
+		var at: Vector3 = a.lerp(b,clampf(along,wide+0.02,0.98-wide))+normal*0.012
 		_quad(surface,at-tangent*wide+Vector3.UP*from,at+tangent*wide+Vector3.UP*from,at+tangent*wide*0.6+Vector3.UP*to,at-tangent*wide*0.6+Vector3.UP*to,normal,earth.darkened(0.40))
 	for i: int in int(_roll(key,11.0)*2.4):
 		var along: float = 0.16+_roll(key,12.0+i)*0.68
 		var size := Vector2(0.16+_roll(key,15.0+i)*0.22,0.12+_roll(key,18.0+i)*0.16)
-		var height: float = -0.75-_roll(key,21.0+i)*maxf(depth-1.0,0.0)
+		# Under the rim and inside the base, whatever the depth.
+		var height: float = clampf(-0.75-_roll(key,21.0+i)*maxf(depth-1.0,0.0),-depth+size.y*0.5+0.05,_level(a,2)-size.y*0.5-0.03)
+		along = clampf(along,size.x*0.5+0.03,0.97-size.x*0.5)
 		var stone: Color = Color("8f8b80").lerp(Color("6f6a60"),_roll(key,24.0+i))
 		var centre: Vector3 = a.lerp(b,along)+Vector3.UP*height
 		var out: Vector3 = normal*0.07
@@ -203,11 +209,12 @@ func _level(at: Vector3, band: int) -> float:
 		0:
 			return -0.12
 		1:
-			return -0.22
+			return -minf(0.22,depth*0.2)
 		2:
-			return minf(-0.52,-depth*0.2)
+			return -minf(0.52,depth*0.3)
 		3, 4:
-			return minf(-0.62,-depth*((0.36 if band==3 else 0.68)+_contour.get_noise_2d(at.x*46,at.z*46)*0.07))
+			# Between the rim's foot and the base, in order whatever the depth.
+			return lerpf(-minf(0.52,depth*0.3),-depth,(0.16 if band==3 else 0.58)+_contour.get_noise_2d(at.x*46,at.z*46)*0.09)
 		FOOT:
 			return -depth
 		6:

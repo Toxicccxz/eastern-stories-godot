@@ -21,15 +21,19 @@ const SPAN: float = 420.0
 ## camera's reach: the view is orthographic, the depth is the picture's, not the distance).
 const MIST_UNDER: float = 0.45
 const FAR_UNDER: float = 11.0
+## The far layer goes under whatever the map shows below itself (a pit's floor, land seen from a
+## height), this much lower, and never further down than this (the camera's reach).
+const FAR_CLEAR: float = 1.5
+const FAR_DEEPEST: float = 40.0
 ## A place at the world's rim still looks down on land: its window's middle stays this far inside
 ## the picture (what of the window runs past the edge is the haze alone).
 const LAND_INSET := Vector2(0.08, 0.10)
 
 var _far := ShaderMaterial.new()
 var _near := ShaderMaterial.new()
-var _far_plane := MeshInstance3D.new()
-var _near_plane := MeshInstance3D.new()
-var _clock: float = 0.0
+var _far_plane: MeshInstance3D
+var _near_plane: MeshInstance3D
+var _drift: Vector2 = Vector2.ZERO
 
 
 ## What `layout` (a map's voxel config) asks for: one of KINDS.
@@ -63,8 +67,9 @@ static func patches_of(cells: Dictionary[Vector2i, String]) -> Dictionary[Vector
 
 
 ## `patches`: the land's footprint; `depth`: how far down its sides go; `land_at`: where the map
-## lies in the land's picture (land_under), Vector2.INF for no land below.
-func setup(patches: Dictionary[Vector2i, bool], depth: float, land_at: Vector2) -> void:
+## lies in the land's picture (land_under), Vector2.INF for no land below; `footed`: whether the
+## map has a foot for the mist to lie at (a landmass's base, a room's floor: not boughs in the air).
+func setup(patches: Dictionary[Vector2i, bool], depth: float, land_at: Vector2, footed: bool = true) -> void:
 	name = "Outside"
 	var footprint: Dictionary = _footprint(patches)
 	for material: ShaderMaterial in [_far, _near]:
@@ -74,14 +79,17 @@ func setup(patches: Dictionary[Vector2i, bool], depth: float, land_at: Vector2) 
 		material.set_shader_parameter("reach", float(REACH))
 	_far.shader = FAR
 	_near.shader = NEAR
-	_far.set_shader_parameter("land_share", 1.0 if land_at.is_finite() else 0.0)
-	if land_at.is_finite():
-		var land: Texture2D = load(LAND)
+	var land: Texture2D = load(LAND) if land_at.is_finite() else null
+	_far.set_shader_parameter("land_share", 0.0 if land == null else 1.0)
+	if land != null:
 		_far.set_shader_parameter("land", land)
 		_far.set_shader_parameter("land_aspect", float(land.get_height())/float(land.get_width()))
 		_far.set_shader_parameter("land_centre", land_at)
-	# Under every other see-through thing of the map (water, rain, smoke).
+	# Under every other see-through thing of the map (water, rain, smoke), the far layer first.
 	_near.render_priority = -8
+	_far.render_priority = -9
+	_far_plane = MeshInstance3D.new()
+	_near_plane = MeshInstance3D.new()
 	for plane: MeshInstance3D in [_far_plane, _near_plane]:
 		var mesh := PlaneMesh.new()
 		mesh.size = Vector2(SPAN, SPAN)
@@ -94,7 +102,14 @@ func setup(patches: Dictionary[Vector2i, bool], depth: float, land_at: Vector2) 
 	_far_plane.material_override = _far
 	_near_plane.material_override = _near
 	_near_plane.position.y = -(depth+MIST_UNDER)
+	_near_plane.visible = footed
 	_far_plane.position.y = -(depth+FAR_UNDER)
+
+
+## `lowest`: the height of the lowest thing the map shows under itself (0 or less). The far layer
+## lies under it.
+func lower(lowest: float) -> void:
+	_far_plane.position.y = maxf(minf(_far_plane.position.y, lowest-FAR_CLEAR), -FAR_DEEPEST)
 
 
 ## Whether the land shows under this map.
@@ -105,15 +120,15 @@ func has_land() -> bool:
 ## Each frame: where the eye rests, the camera, the sky's colour now, the wind's heading and
 ## strength.
 func advance(delta: float, focus: Vector3, camera: Camera3D, sky: Color, heading: Vector2, blow: float) -> void:
-	_clock += delta*(0.35+blow*1.4)
+	var wind: Vector2 = heading.normalized() if heading.length() > 0.01 else VoxelWind.PREVAILING
+	# Carried step by step: the wind turns all the time, and what it has carried must not swing with it.
+	_drift += wind*delta*(0.35+blow*1.4)
 	var at := Vector3(snappedf(focus.x, 0.5), 0.0, snappedf(focus.z, 0.5))
 	_far_plane.position = Vector3(at.x, _far_plane.position.y, at.z)
 	_near_plane.position = Vector3(at.x, _near_plane.position.y, at.z)
-	var wind: Vector2 = heading.normalized() if heading.length() > 0.01 else VoxelWind.PREVAILING
 	for material: ShaderMaterial in [_far, _near]:
 		material.set_shader_parameter("sky", sky)
-		material.set_shader_parameter("clock", _clock)
-		material.set_shader_parameter("wind", wind)
+		material.set_shader_parameter("drift", _drift)
 	_far.set_shader_parameter("focus", focus)
 	if camera != null:
 		_far.set_shader_parameter("eye_right", camera.global_basis.x)
@@ -121,7 +136,7 @@ func advance(delta: float, focus: Vector3, camera: Camera3D, sky: Color, heading
 
 
 ## The footprint as a picture: one texel a patch, 0 on the land, rising to 1 at REACH patches off.
-func _footprint(patches: Dictionary[Vector2i, bool]) -> Dictionary:
+static func _footprint(patches: Dictionary[Vector2i, bool]) -> Dictionary:
 	var low := Vector2i(1 << 30, 1 << 30)
 	var high := Vector2i(-(1 << 30), -(1 << 30))
 	for patch: Vector2i in patches:

@@ -1,5 +1,7 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+// (No depth written: what reads the picture's depth — the fight's veil, the water — sees past
+// the map what it always saw, nothing.)
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
 
 // 地图外面 (DECISIONS「地图外面」): what lies far under the map, on a plane below everything that
 // follows the eye — the haze in the sky's colour, thin cloud passing in blocks, and (land_share
@@ -30,7 +32,7 @@ void fragment() {
 	vec2 at = blocks(world.xz, 0.5);
 	float light = daylight();
 	// The haze alone: the sky's colour, deeper, slow swells in it.
-	vec3 colour = sky * mix(0.70, 0.90, fbm(at * 0.03 - wind * clock * 0.006));
+	vec3 colour = sky * mix(0.70, 0.90, fbm(at * 0.03 - drift * 0.006));
 	if (land_share > 0.0) {
 		// The picture is itself a view from above at a slant: laid on the screen, not on the ground.
 		vec3 from = world - focus;
@@ -46,7 +48,7 @@ void fragment() {
 		colour = mix(colour, below, margin.x * margin.y * land_share);
 	}
 	// Thin cloud passing over, in blocks.
-	float cloud = smoothstep(0.56, 0.74, fbm(at * 0.05 - wind * clock * 0.012));
+	float cloud = smoothstep(0.56, 0.74, fbm(at * 0.05 - drift * 0.012));
 	cloud = floor(cloud * 3.0 + 0.5) / 3.0;
 	ALBEDO = mix(colour, mix(sky * 1.45 + vec3(0.006), sky * 1.14 + vec3(0.02), light), cloud * 0.62);
 }

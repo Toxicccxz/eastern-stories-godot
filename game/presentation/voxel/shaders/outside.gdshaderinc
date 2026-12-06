@@ -2,8 +2,8 @@
 // footprint as a distance field (one texel a patch of the landmass: 0 on it, 1 at `reach`
 // patches away), and how much daylight the sky's own colour says there is.
 uniform vec3 sky : source_color = vec3(0.61, 0.71, 0.67);
-uniform float clock = 0.0;
-uniform vec2 wind = vec2(0.8, 0.6);
+// How far the wind has carried the mist since the map was entered (units).
+uniform vec2 drift = vec2(0.0);
 uniform sampler2D footprint : filter_linear, repeat_disable;
 uniform vec2 footprint_origin = vec2(0.0);
 uniform vec2 footprint_size = vec2(1.0);
