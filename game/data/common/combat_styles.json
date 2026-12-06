@@ -28,6 +28,12 @@
 			"specials": false
 		},
 		{
+			"id": "picks_heavy",
+			"name": "专挑重招",
+			"weights": {"quick": 1, "heavy": 4, "guard": 0, "plain": 0, "feint": 1},
+			"specials": false
+		},
+		{
 			"id": "beast",
 			"name": "兽",
 			"weights": {"quick": 2},

@@ -88,7 +88,9 @@ func note(lines: Array[BattleNarrationLine]) -> Array[BattleNarrationLine]:
 ## `walked_out`: an NPC walked out of it (go.c's 落荒而逃, told in the fight).
 ## `corpse`: someone of the other side died in it (a won fight whose fallen all live — one
 ## spared, DECISIONS「了结 / 放过」, or one the player only fought back — has nobody to loot).
-static func completion_text(receipt: CombatEncounterCompletionResult, player_life: int, departed: bool = false, walked_out: bool = false, corpse: bool = true) -> String:
+## `trial`: the lesson was a guide's trial with a goal (七娘's 讨三手, 师娘彩蛋 花紫会 H2), not
+## three rounds.
+static func completion_text(receipt: CombatEncounterCompletionResult, player_life: int, departed: bool = false, walked_out: bool = false, corpse: bool = true, trial: bool = false) -> String:
 	if receipt == null or not receipt.succeeded() or receipt.terminal_result == null:
 		return ""
 	if departed and receipt.terminal_result.kind == CombatEncounterResultKind.Value.FLED:
@@ -109,6 +111,9 @@ static func completion_text(receipt: CombatEncounterCompletionResult, player_lif
 		CombatEncounterResultKind.Value.SPAR_CONCLUDED:
 			return TranslationServer.translate("切磋结束。")
 		CombatEncounterResultKind.Value.LESSON_CONCLUDED:
+			if trial:
+				# TRANSLATORS: the line once a guide's trial (七娘's 讨三手: hands won before half the blood is gone) is over; the guide's verdict follows.
+				return TranslationServer.translate("两边收了手。")
 			# TRANSLATORS: the line once a guide's three harmless rounds (拆招) are over.
 			return TranslationServer.translate("三回合拆完了。")
 		CombatEncounterResultKind.Value.FLED:

@@ -189,6 +189,11 @@
 			"revision": "SOURCE_ENTRY_PIAO_ZHANG_V1",
 			"spawn_points": 899,
 			"fingerprint": "0c59135982b159a5be161e1295feaeec95fda6fb7fb6ca162df902f6e807b176"
+		},
+		{
+			"revision": "SOURCE_ENTRY_QINIANG_V1",
+			"spawn_points": 901,
+			"fingerprint": "a28ca1b69aaf6f440451069f7a14e4cce450539fa5bb7a82e617f79f80b9e2bd"
 		}
 	]
 }

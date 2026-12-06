@@ -129,6 +129,25 @@
 			"exits": {
 				"south": "native:choyin/cottage_clearing"
 			}
+		},
+		{
+			"id": "native:choyin/south_shore",
+			"short": "翠柳湖南岸",
+			"long": "从街道往南，一条小路沿着湖岸走到这里就到了头。岸边几棵老柳树，枝条垂到水面上；一根木桩斜斜地钉在泥里，缆绳从桩上一直牵到水里那条乌篷船的船头。一块跳板搭在岸和船之间，被人踩得发亮。往北回到街道。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "es2:d/choyin/sw_road1",
+				"south": "native:choyin/wupeng_boat"
+			}
+		},
+		{
+			"id": "native:choyin/wupeng_boat",
+			"short": "乌篷船",
+			"long": "一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "native:choyin/south_shore"
+			}
 		}
 	]
 }

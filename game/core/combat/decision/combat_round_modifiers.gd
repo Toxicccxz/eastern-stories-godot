@@ -26,6 +26,10 @@ class Fighter:
 	## 「玄羽乱舞」's busy): a blow at them meets their dodge and parry as one not busy
 	## (CombatDefenderSnapshot.busy false: no combatd.c `dp /= 3`, `pp /= 3`).
 	var steady: bool = false
+	## 师娘彩蛋 花紫会 H2 (DECISIONS「七娘与解缆」): this fighter's blows draw no blood (as a lesson's,
+	## `harmless`) while the other side's do: a trial's player (七娘's 讨三手 is the player's 讨, not a
+	## fight to win: she takes their blows, only hers count).
+	var harmless: bool = false
 
 	func add(p_attack: int, p_damage: int, p_dodge: int, p_parry: int) -> Fighter:
 		attack_percent += p_attack

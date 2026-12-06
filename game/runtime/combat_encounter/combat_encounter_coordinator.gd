@@ -33,6 +33,10 @@ var _walked_out_encounter_id: StringName = &""
 ## encounter: three harmless rounds, its lines as the rounds begin, one verdict after).
 var _lesson_guide: FamilyDefinition.SchoolGuide
 var _lesson_guide_id: StringName = &""
+## 师娘彩蛋 花紫会 H2: the last lesson that ended as a trial with a goal (concluded_trial()).
+var _concluded_trial_id: StringName = &""
+## 师娘彩蛋 花紫会 H2: the two relationships a running trial marked (CombatRelationshipState.trial_with).
+var _trial_relationships: Array[CombatRelationshipState] = []
 ## How many rounds a guide's lesson runs.
 const LESSON_ROUNDS: int = 3
 
@@ -202,11 +206,49 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 		return receipt
 	_lesson_guide = guide
 	_lesson_guide_id = target.character_id
+	# 师娘彩蛋 花紫会 H2: a trial with a goal runs on through landed blows (its own end, not ES2's friendly stop).
+	if guide.has_goal():
+		player.relationship.trial_with = target.character_id
+		target.relationship.trial_with = player.character_id
+		_trial_relationships = [player.relationship, target.relationship]
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows)
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal())
 	if _resolution != null:
-		_resolution.set_lesson(LESSON_ROUNDS, _active_scheduler.rounds_completed)
+		var over: Callable = Callable()
+		if guide.has_goal():
+			var player_id: StringName = player.character_id
+			var guide_id: StringName = target.character_id
+			# Passed, or either side down to the floor (the guide beaten down to it stops too: the
+			# trial is the player's 讨, not a fight to win).
+			over = func(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+				var player_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, player_id)
+				var guide_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, guide_id)
+				return _lesson_passed(guide, player_id) or (player_now != null and lesson_kee_spent(guide, player_now.state)) or (guide_now != null and lesson_kee_spent(guide, guide_now.state))
+		_resolution.set_lesson(guide.lesson_rounds(LESSON_ROUNDS), _active_scheduler.rounds_completed, over)
 	return receipt
+
+
+## 师娘彩蛋 花紫会 H2 (DECISIONS「七娘与解缆」): whether `player_id` passed the goal of `guide`'s
+## lesson: won its hands by the guide's own school.
+func _lesson_passed(guide: FamilyDefinition.SchoolGuide, player_id: StringName) -> bool:
+	if guide == null or not guide.has_goal() or _active_scheduler == null:
+		return false
+	var mine: SkillDefinition = school_of(player_id)
+	return mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player_id) >= guide.goal_earned
+
+
+## 师娘彩蛋 花紫会 H2: whether `state` has paid as much blood as `guide`'s goal allows (kee at or
+## under its floor of the most).
+static func lesson_kee_spent(guide: FamilyDefinition.SchoolGuide, state: CharacterState) -> bool:
+	if guide == null or not guide.has_goal() or state == null or state.vitality.maximum <= 0:
+		return false
+	return state.vitality.current * 100 <= state.vitality.maximum * guide.kee_floor_percent
+
+
+## 师娘彩蛋 花紫会 H2: whether the lesson `encounter_id` that ended was a guide's trial with a goal
+## (七娘's 讨三手), so its result line does not count three rounds.
+func concluded_trial(encounter_id: StringName) -> bool:
+	return not encounter_id.is_empty() and encounter_id == _concluded_trial_id
 
 
 ## The guide of the active lesson, null outside one.
@@ -219,6 +261,7 @@ func lesson_guide() -> FamilyDefinition.SchoolGuide:
 ## did, or nobody did.
 func _conclude_lesson() -> void:
 	var guide: FamilyDefinition.SchoolGuide = _lesson_guide
+	_concluded_trial_id = _active_encounter.encounter_id if guide != null and guide.has_goal() and _active_encounter != null else &""
 	var guide_id: StringName = _lesson_guide_id
 	_lesson_guide = null
 	_lesson_guide_id = &""
@@ -227,14 +270,25 @@ func _conclude_lesson() -> void:
 	var player: WorldPlayerRuntimeState = _session.player_runtime()
 	var mine: SkillDefinition = school_of(player.character_id)
 	var verdict: int = CombatInsights.VERDICT_NOTHING_EARNED
-	if mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player.character_id) > 0 and not guide.player_earned.is_empty():
+	if guide.has_goal():
+		# 师娘彩蛋 花紫会 H2: passed (player_earned, its mark), or failed by blood (earned) or by
+		# the rounds running out (not_earned): its mark, which lapses at retry_at.
+		# The hand won by the blow that also took the blood to the floor does not count: half the
+		# blood gone is the trial lost.
+		if _lesson_passed(guide, player.character_id) and not lesson_kee_spent(guide, player.state):
+			verdict = CombatInsights.VERDICT_PLAYER_EARNED
+			player.state.marks[guide.pass_mark] = 1
+		else:
+			verdict = CombatInsights.VERDICT_GUIDE_EARNED if lesson_kee_spent(guide, player.state) else CombatInsights.VERDICT_NOTHING_EARNED
+			player.state.marks[guide.fail_mark] = 1
+	elif mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player.character_id) > 0 and not guide.player_earned.is_empty():
 		verdict = CombatInsights.VERDICT_PLAYER_EARNED
 	elif _active_scheduler.earned_count(guide_id) > 0:
 		verdict = CombatInsights.VERDICT_GUIDE_EARNED
 	# 师娘彩蛋第二批 Z2: a second guide's lesson leaves its mark, not the school's first-look line.
-	if guide.done_mark.is_empty():
+	if guide.done_mark.is_empty() and not guide.has_goal():
 		CombatInsights.lesson_taken(player.state, guide.skill_id, verdict)
-	else:
+	elif not guide.done_mark.is_empty():
 		player.state.marks[guide.done_mark] = 1
 	var npc: NpcRuntimeState = _resident_npc(guide_id)
 	var map: WorldMapController = _session.active_map() as WorldMapController
@@ -1317,6 +1371,10 @@ func _return_world(result: CombatEncounterResult) -> CombatEncounterCompletionRe
 	_completed_feedback = CombatCompletedFeedback.new(encounter_id, _active_scheduler)
 	if result.kind == CombatEncounterResultKind.Value.SPAR_CONCLUDED:
 		_spar_summary = _summarise_spar(encounter_id)
+	# 师娘彩蛋 花紫会 H2: however it ended, a trial's mark on the two relationships goes with it.
+	for relationship: CombatRelationshipState in _trial_relationships:
+		relationship.trial_with = &""
+	_trial_relationships.clear()
 	# 战斗拍数 D: the guide's verdict, with the scheduler's counts still at hand.
 	if result.kind == CombatEncounterResultKind.Value.LESSON_CONCLUDED:
 		_conclude_lesson()

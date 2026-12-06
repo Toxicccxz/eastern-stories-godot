@@ -544,6 +544,7 @@ msgstr ""
 #. native.npc.shen_shuyu gender
 #. native.npc.wen_luxue gender
 #. native.npc.gu_tingyun gender
+#. native.npc.qiniang gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/death/death_inventory_service.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/snow/npcs.json data/cloud/npcs.json data/green/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/choyin/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "女性"
 msgstr ""
@@ -1150,6 +1151,10 @@ msgid "翠柳湖"
 msgstr ""
 
 #: scenes/world/choyin/choyin_town.tscn
+msgid "南 · 湖岸"
+msgstr ""
+
+#: scenes/world/choyin/choyin_town.tscn
 msgid "东 · 桃林"
 msgstr ""
 
@@ -1248,6 +1253,25 @@ msgstr ""
 #. native:choyin/cottage_clearing short
 #: scenes/world/choyin/gu_cottage.tscn data/native/rooms.json
 msgid "草堂前"
+msgstr ""
+
+#. native:choyin/south_shore short
+#: scenes/world/choyin/wupeng.tscn data/native/rooms.json
+msgid "翠柳湖南岸"
+msgstr ""
+
+#. native.npc.qiniang inquiry topic
+#. native:choyin/wupeng_boat short
+#: scenes/world/choyin/wupeng.tscn data/native/npcs.json data/native/rooms.json
+msgid "乌篷船"
+msgstr ""
+
+#: scenes/world/choyin/wupeng.tscn
+msgid "北 · 街道"
+msgstr ""
+
+#: scenes/world/choyin/wupeng.tscn
+msgid "船缆 · 解缆"
 msgstr ""
 
 #. es2:d/chuenyu/west_garden short
@@ -6920,7 +6944,7 @@ msgstr ""
 msgid "「回锋」"
 msgstr ""
 
-#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd
+#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/untie_perform.gd
 msgid "你所使用的外功中没有这种功能。"
 msgstr ""
 
@@ -7449,6 +7473,27 @@ msgstr ""
 
 #: core/specials/swordjab_perform.gd
 msgid "$N使出封山剑法「逐」字诀，剑法一紧，剑光罩向$n，$p从容化解"
+msgstr ""
+
+#: core/specials/untie_perform.gd
+msgid "「解缆」"
+msgstr ""
+
+#: core/specials/untie_perform.gd
+msgid "「解缆」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/untie_perform.gd
+msgid "你的内力不够，使不出「解缆」。"
+msgstr ""
+
+#: core/specials/untie_perform.gd
+msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
+msgstr ""
+
+#. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (手): from a blow that lands on you.
+#: core/specials/untie_perform.gd
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
 msgstr ""
 
 #. doc/skill/essencemagic: 空识 (void sense), as a button.
@@ -8695,6 +8740,11 @@ msgstr ""
 msgid "切磋结束。"
 msgstr ""
 
+#. the line once a guide's trial (七娘's 讨三手: hands won before half the blood is gone) is over; the guide's verdict follows.
+#: presentation/battle/battle_feedback_reader.gd
+msgid "两边收了手。"
+msgstr ""
+
 #. the line once a guide's three harmless rounds (拆招) are over.
 #: presentation/battle/battle_feedback_reader.gd
 msgid "三回合拆完了。"
@@ -8784,7 +8834,6 @@ msgid "死斗"
 msgstr ""
 
 #. the word at the top of the battle screen while a guide's three harmless rounds run.
-#. the popup row on a school's guide: three rounds of 拆招, no blood drawn.
 #: presentation/battle/battle_mode_look.gd ui/world/shared_ui_nearby.gd
 msgid "拆招"
 msgstr ""
@@ -10146,6 +10195,11 @@ msgstr ""
 msgid "$N这一笔没收住，身形还滞着。"
 msgstr ""
 
+#. the round ended with the player still in 「解缆」's guard and no move came at them: $N the player.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
+msgstr ""
+
 #. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N抢得一手（{label}）！"
@@ -10637,6 +10691,11 @@ msgstr ""
 #. the player asks a school's guide for three rounds of 拆招: {npc} the guide, {skill} the school.
 #: runtime/world/map/world_map_selection.gd
 msgid "你向{npc}讨教{skill}，请{npc}拆几招给你看。"
+msgstr ""
+
+#. the player asks a guide for a trial named by its own row (七娘's 讨三手): {npc} the guide, {row} the trial's name.
+#: runtime/world/map/world_map_selection.gd
+msgid "你向{npc}请教「{row}」。"
 msgstr ""
 
 #: runtime/world/map/world_map_selection.gd
@@ -14851,7 +14910,8 @@ msgid "封山派内功只能用学的，或是从运用中增加熟练度。"
 msgstr ""
 
 #. serpentforce name
-#: data/common/skills.json
+#. native.npc.qiniang inquiry topic
+#: data/common/skills.json data/native/npcs.json
 msgid "伏蛟功"
 msgstr ""
 
@@ -16903,6 +16963,11 @@ msgstr ""
 msgid "喂招"
 msgstr ""
 
+#. picks_heavy name
+#: data/common/combat_styles.json
+msgid "专挑重招"
+msgstr ""
+
 #. beast name
 #: data/common/combat_styles.json
 msgid "兽"
@@ -17218,11 +17283,12 @@ msgstr ""
 #. buxuan place
 #. huazi place
 #. region.taolin_cottage region
+#. region.lake_boat region
 #. region.taolin_ink region
 #. faction.huazi region
 #. faction.court region
 #. choyin name
-#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/region_taolin_ink.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
+#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/region_lake_boat.json data/story/region_taolin_ink.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
 msgid "乔阴县城"
 msgstr ""
 
@@ -18024,6 +18090,107 @@ msgstr ""
 #. family.huazi guides spicyclaw lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "船上站不稳。我不跟你比谁打得重——我专拣重的打你。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach
+#: data/common/families.json
+msgid "什么时候该挨，什么时候不该挨，你自己看。"
+msgstr ""
+
+#. family.huazi guides spicyclaw teach_topic
+#. family.huazi guides spicyclaw lesson.row
+#: data/common/families.json
+msgid "讨三手"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.accept
+#: data/common/families.json
+msgid "上船。站稳了。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.earned
+#: data/common/families.json
+msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.not_earned
+#: data/common/families.json
+msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.player_earned
+#: data/common/families.json
+msgid "三手，讨满了，血也还剩着。……行。到船头去，看我解缆。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.refuse_hurt
+#: data/common/families.json
+msgid "你一身是伤，再挨就真伤了。养好了再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.refuse_family
+#: data/common/families.json
+msgid "这是花紫会的手艺，我只拆给花紫会的人。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.refuse_elsewhere
+#: data/common/families.json
+msgid "井边人多，不动手。夜里到船上来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.row_hint
+#: data/common/families.json
+msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.goal.refuse_again
+#: data/common/families.json
+msgid "今夜就到这儿了。回去歇着，明晚再来。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "第一手。我来了。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "重的来了，你挨还是不挨？"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "讨来的手要用出去，攥在手里不算数。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "看清楚我手上是轻是重。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "天快亮了。"
+msgstr ""
+
+#. family.huazi guides spicyclaw lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。"
 msgstr ""
 
 #. family.huazi hearsay choyin.npc.dumpling_seller say
@@ -23062,6 +23229,7 @@ msgstr ""
 #. native.npc.lu_decai_cloud name
 #. native.npc.lu_decai_true name
 #. native.npc.lu_decai_home name
+#. native.npc.qiniang inquiry topic
 #: data/common/npcs.json data/native/npcs.json
 msgid "陆得财"
 msgstr ""
@@ -23094,6 +23262,7 @@ msgstr ""
 #. native.npc.lu_decai_true inquiry topic
 #. native.npc.lu_decai_home inquiry topic
 #. native.npc.lu_decai_home family.title
+#. native.npc.qiniang inquiry topic
 #: data/common/npcs.json data/native/npcs.json
 msgid "龙头"
 msgstr ""
@@ -29670,6 +29839,51 @@ msgstr ""
 #. region.taolin_cottage/learn reward.deed
 #: data/story/region_taolin_cottage.json
 msgid "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+msgstr ""
+
+#. region.lake_boat title
+#: data/story/region_lake_boat.json
+msgid "湖南岸的乌篷船"
+msgstr ""
+
+#. region.lake_boat summary
+#: data/story/region_lake_boat.json
+msgid "南门广场的井边，有个打络子的女人看了你一眼。"
+msgstr ""
+
+#. region.lake_boat/ask objective
+#: data/story/region_lake_boat.json
+msgid "在井边问七娘「结」。"
+msgstr ""
+
+#. region.lake_boat/ask text
+#: data/story/region_lake_boat.json
+msgid "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘子」，她只说自己是打络子的。"
+msgstr ""
+
+#. region.lake_boat/trial objective
+#: data/story/region_lake_boat.json
+msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
+msgstr ""
+
+#. region.lake_boat/trial text
+#: data/story/region_lake_boat.json
+msgid "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。"
+msgstr ""
+
+#. region.lake_boat/learn objective
+#: data/story/region_lake_boat.json
+msgid "到船头，看七娘解缆。"
+msgstr ""
+
+#. region.lake_boat/learn text
+#: data/story/region_lake_boat.json
+msgid "三手讨满了。她要你到船头去，看她怎么解那根缆。"
+msgstr ""
+
+#. region.lake_boat/learn reward.deed
+#: data/story/region_lake_boat.json
+msgid "从七娘那里学到了油流麻香手的「解缆」"
 msgstr ""
 
 #. region.taolin_ink title
@@ -50376,6 +50590,76 @@ msgstr ""
 #: data/choyin/world.json
 msgid ""
 "书案上一方旧砚、一锭墨、一叠裁好的纸。砚是干的。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring name
+#: data/choyin/world.json
+msgid "船缆"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.verb
+#. native.npc.qiniang inquiry topic
+#: data/choyin/world.json data/native/npcs.json
+msgid "解缆"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"缆又系回了岸边的木桩上，还是七娘的那个结。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.emote
+#: data/choyin/world.json
+msgid "走到船头，蹲下身，两只手在缆绳的结上一拨一抽——那个结散开了，像从来没打过。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "看清楚了？结打得再紧，解开只要一下。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"缆一松，水推着船头，船往湖里漂开了半尺。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "水推过来，你别撑，让它推。推过来那一下，你借着它走。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.emote
+#: data/choyin/world.json
+msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "这一下叫「解缆」。缆解得开，船才走得了。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"缆绳上是七娘的结。她不在，你不该动它。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"船头的缆绳系在岸边的木桩上，打的是一个你没见过的结，又紧又好看。你试着拽了拽，纹丝不动。\n"
 msgstr ""
 
 #. choyin.club.scratch act.verb
@@ -79112,6 +79396,7 @@ msgid ""
 msgstr ""
 
 #. native.npc.piao_zhang inquiry topic
+#. native.npc.qiniang inquiry topic
 #: data/native/npcs.json
 msgid "结"
 msgstr ""
@@ -79149,6 +79434,205 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+msgstr ""
+
+#. native.npc.qiniang name
+#: data/native/npcs.json
+msgid "七娘"
+msgstr ""
+
+#. native.npc.qiniang title
+#: data/native/npcs.json
+msgid "打络子的"
+msgstr ""
+
+#. native.npc.qiniang long
+#: data/native/npcs.json
+msgid ""
+"七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
+msgstr ""
+
+#. native.npc.qiniang accept_fight.say
+#: data/native/npcs.json
+msgid "我不跟人比划。要讨，夜里到船上来。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.name
+#: data/native/npcs.json
+msgid ""
+"七娘。我本名阮菱——乔阴没人这么叫了。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.here
+#: data/native/npcs.json
+msgid ""
+"白天在井边打络子，夜里回船上。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.say
+#: data/native/npcs.json
+msgid "结打得好，是解得开的结。死结谁都会打。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.say
+#: data/native/npcs.json
+msgid "三手讨满了。船头那根缆，去解一解看。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.say
+#: data/native/npcs.json
+msgid "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.emote
+#: data/native/npcs.json
+msgid "手里的络子没停，眼睛从你的手看到你的胳膊。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "会里给你打了几个结，我不管。看你这双手，我给九个。会里打到九个结的，我一只手数得过来。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "叫花子挨打是本分，挨得不值，是自己蠢。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.lines.say
+#: data/native/npcs.json
+msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.say
+#: data/native/npcs.json
+msgid "结？我打络子的。要买，自己挑一个。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.解缆.rules.say
+#: data/native/npcs.json
+msgid "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.解缆.rules.say
+#: data/native/npcs.json
+msgid "缆在船头。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.解缆.rules.say
+#: data/native/npcs.json
+msgid "船要走，就解缆。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.龙头
+#: data/native/npcs.json
+msgid ""
+"二十三个结那只，是我娘打的。哪一个是真的，结说了不算，你说了算。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.陆得财
+#: data/native/npcs.json
+msgid ""
+"我只认结，不认人。二十三个结那只，是我娘打的；别的那几只，是我打的。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry topic
+#: data/native/npcs.json
+msgid "龙头娘子"
+msgstr ""
+
+#. native.npc.qiniang inquiry.龙头娘子
+#: data/native/npcs.json
+msgid ""
+"叫我龙头娘子的，都是没见过龙头的人。龙头的结归我打，就这么叫开了。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.龙头娘子
+#: data/native/npcs.json
+msgid ""
+"花紫会有条老规矩：打结的人不嫁人——嫁了谁，谁的结就打歪了。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry topic
+#: data/native/npcs.json
+msgid "络子"
+msgstr ""
+
+#. native.npc.qiniang inquiry.络子
+#: data/native/npcs.json
+msgid ""
+"络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.乌篷船
+#: data/native/npcs.json
+msgid ""
+"我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry.伏蛟功
+#: data/native/npcs.json
+msgid ""
+"伏蛟功要有水才练得成。船上什么都缺，就是不缺水。\n"
+msgstr ""
+
+#. native.npc.qiniang inquiry topic
+#: data/native/npcs.json
+msgid "杯子"
+msgstr ""
+
+#. native.npc.qiniang inquiry.杯子
+#: data/native/npcs.json
+msgid ""
+"井绳上那几只杯子，结是我打的。拴了七年，一只没丢。\n"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.emote
+#: data/native/npcs.json
+msgid "手上的络子停了一停，抬眼把你从头到脚看了一遍。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.say
+#: data/native/npcs.json
+msgid "花紫会的？过来，让我看看你的结。"
+msgstr ""
+
+#. native.npc.qiniang chat_msg
+#: data/native/npcs.json
+msgid ""
+"七娘手指一绕一抽，络子上又多了一个结。\n"
+msgstr ""
+
+#. native.npc.qiniang chat_msg
+#: data/native/npcs.json
+msgid ""
+"七娘咬断一截线头，换了一股红线。\n"
+msgstr ""
+
+#. native.npc.qiniang chat_msg
+#: data/native/npcs.json
+msgid ""
+"七娘把打好的一只络子举起来看了看，拆了，重打。\n"
 msgstr ""
 
 #. native:snow/letter_to_chen name
@@ -79909,6 +80393,18 @@ msgstr ""
 #: data/native/rooms.json
 msgid ""
 "草堂里只有一张书案、一架书、一张窄床。书案上铺着毡子，压着一方镇纸，砚台里的墨还是湿的。墙上挂的没有一幅狂草，全是楷书，一笔一画都收得住。窗纸新糊过，桃林的影子落在上面，风一吹就动。\n"
+msgstr ""
+
+#. native:choyin/south_shore long
+#: data/native/rooms.json
+msgid ""
+"从街道往南，一条小路沿着湖岸走到这里就到了头。岸边几棵老柳树，枝条垂到水面上；一根木桩斜斜地钉在泥里，缆绳从桩上一直牵到水里那条乌篷船的船头。一块跳板搭在岸和船之间，被人踩得发亮。往北回到街道。\n"
+msgstr ""
+
+#. native:choyin/wupeng_boat long
+#: data/native/rooms.json
+msgid ""
+"一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n"
 msgstr ""
 
 #: data/canyon/voxel/pass.json data/guanbei/voxel/gorge.json

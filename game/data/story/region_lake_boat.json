@@ -1,0 +1,87 @@
+{
+	"quests": [
+		{
+			"id": "region.lake_boat",
+			"title": "湖南岸的乌篷船",
+			"line": "region",
+			"region": "乔阴县城",
+			"sources": [
+				"native: 师娘彩蛋 花紫会 H2 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.4 第 1–3 场, owner 2026-12-05「都照推荐」; DECISIONS「七娘与解缆」) — 包 H2: the well, the boat, 「讨三手」 and 「解缆」; the night on the lake is 包 H3."
+			],
+			"summary": "南门广场的井边，有个打络子的女人看了你一眼。",
+			"starts": {
+				"mark": "七娘看过你"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "ask",
+					"objective": "在井边问七娘「结」。",
+					"done": {
+						"any": [
+							{
+								"mark": "七娘要讨三手"
+							},
+							{
+								"mark": "七娘点了头"
+							},
+							{
+								"mark": "学了解缆"
+							}
+						]
+					},
+					"text": "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘子」，她只说自己是打络子的。",
+					"target": {
+						"map": "choyin.town",
+						"zone": "choyin.s_street1",
+						"npcs": [
+							"native.npc.qiniang"
+						]
+					}
+				},
+				{
+					"id": "trial",
+					"objective": "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。",
+					"done": {
+						"any": [
+							{
+								"mark": "七娘点了头"
+							},
+							{
+								"mark": "学了解缆"
+							}
+						]
+					},
+					"text": "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。",
+					"target": {
+						"map": "choyin.wupeng",
+						"zone": "choyin.wupeng_boat",
+						"npcs": [
+							"native.npc.qiniang"
+						]
+					}
+				},
+				{
+					"id": "learn",
+					"objective": "到船头，看七娘解缆。",
+					"done": {
+						"mark": "学了解缆"
+					},
+					"text": "三手讨满了。她要你到船头去，看她怎么解那根缆。",
+					"target": {
+						"map": "choyin.wupeng",
+						"zone": "choyin.wupeng_boat",
+						"npcs": [
+							"native.npc.qiniang"
+						]
+					},
+					"reward": {
+						"deed": "从七娘那里学到了油流麻香手的「解缆」"
+					}
+				}
+			]
+		}
+	]
+}

@@ -14081,7 +14081,7 @@
 		},
 		{
 			"id": "native.npc.piao_zhang",
-			"legacy_source": "native: 师娘彩蛋 花紫会 H1 (计划 build/plans/师娘彩蛋_花紫会_计划.md §2.2, owner 2026-12-05「都照推荐」; DECISIONS「花紫会的打法：讨」) — a five-knot old beggar of 花紫会 by the well on 南门广场 (d/choyin/s_street1.c), the school's guide for newcomers (战斗拍数 D): 乔阴 had no beggar but 陆得财, who is the faction line's and no guide. Name 暂名. 续写.",
+			"legacy_source": "native: 师娘彩蛋 花紫会 H1 (计划 build/plans/师娘彩蛋_花紫会_计划.md §2.2, owner 2026-12-05「都照推荐」; DECISIONS「花紫会的打法：讨」) — a five-knot old beggar of 花紫会 by the well on 南门广场 (d/choyin/s_street1.c), the school's guide for newcomers (战斗拍数 D): 乔阴 had no beggar but 陆得财, who is the faction line's and no guide. 续写.",
 			"name": "瓢儿张",
 			"aliases": [
 				"piao zhang",
@@ -14146,6 +14146,229 @@
 				"瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n",
 				"瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n",
 				"瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+			]
+		},
+		{
+			"id": "native.npc.qiniang",
+			"legacy_source": "native: 师娘彩蛋 花紫会 H2 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.1–§3.4, §4, owner 2026-12-05「都照推荐」; DECISIONS「七娘与解缆」) — ES2's 花紫会 has no woman: 陆得财 (daemon/class/beggar/master.c) is known by the wineskin of 二十三个结, and 伏蛟功 is practised only by water (daemon/skill/serpentforce.c). The game's 七娘 (阮菱, name provisional) ties every knot of 花紫会 — her mother tied the twenty-three, she the 替身's — sells 络子 by the well of 南门广场 by day (d/choyin/s_street1.c: 井旁用绳索绑著几只杯子) and lives on a 乌篷船 on 翠柳湖's south shore by night. Called 「龙头娘子」 though by the old rule a knot-tier marries no one; she reads and writes no mark of 花紫会's faction line (计划 §3.2). 续写.",
+			"name": "七娘",
+			"aliases": [
+				"qiniang",
+				"qi niang",
+				"ruan ling"
+			],
+			"title": "打络子的",
+			"gender": "女性",
+			"age": 37,
+			"long": "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n",
+			"attributes": {
+				"str": 16,
+				"cor": 26,
+				"int": 26,
+				"spi": 24,
+				"cps": 30,
+				"per": 24,
+				"con": 26,
+				"kar": 20
+			},
+			"resources": {
+				"max_kee": 2400,
+				"max_force": 1200,
+				"force": 1200
+			},
+			"combat_exp": 150000,
+			"force_factor": 0,
+			"attitude": "friendly",
+			"skills": {
+				"unarmed": 100,
+				"parry": 80,
+				"dodge": 90,
+				"force": 90,
+				"spicyclaw": 110,
+				"serpentforce": 110
+			},
+			"skill_map": {
+				"unarmed": "spicyclaw",
+				"parry": "spicyclaw",
+				"force": "serpentforce"
+			},
+			"fight_style": "picks_heavy",
+			"beats": 2,
+			"always_kept": true,
+			"accept_fight": [
+				{
+					"say": "我不跟人比划。要讨，夜里到船上来。",
+					"accept": false
+				}
+			],
+			"inquiry": {
+				"name": [
+					"七娘。我本名阮菱——乔阴没人这么叫了。\n"
+				],
+				"here": [
+					"白天在井边打络子，夜里回船上。\n"
+				],
+				"结": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了解缆"
+							],
+							"say": "结打得好，是解得开的结。死结谁都会打。"
+						},
+						{
+							"asker_marks": [
+								"七娘点了头"
+							],
+							"say": "三手讨满了。船头那根缆，去解一解看。"
+						},
+						{
+							"asker_marks": [
+								"七娘要讨三手"
+							],
+							"say": "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+						},
+						{
+							"asker_marks": [
+								"七娘看过你"
+							],
+							"asker_exp_at_least": 200000,
+							"mark_asker": "七娘要讨三手",
+							"lines": [
+								{
+									"emote": "手里的络子没停，眼睛从你的手看到你的胳膊。"
+								},
+								{
+									"say": "会里给你打了几个结，我不管。看你这双手，我给九个。会里打到九个结的，我一只手数得过来。"
+								},
+								{
+									"say": "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+								},
+								{
+									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
+								},
+								{
+									"say": "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"七娘看过你"
+							],
+							"asker_exp_at_least": 50000,
+							"mark_asker": "七娘要讨三手",
+							"lines": [
+								{
+									"emote": "手里的络子没停，眼睛从你的手看到你的胳膊。"
+								},
+								{
+									"say": "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+								},
+								{
+									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
+								},
+								{
+									"say": "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"七娘看过你"
+							],
+							"mark_asker": "七娘要讨三手",
+							"lines": [
+								{
+									"emote": "手里的络子没停，眼睛从你的手看到你的胳膊。"
+								},
+								{
+									"say": "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
+								},
+								{
+									"say": "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+								},
+								{
+									"say": "叫花子挨打是本分，挨得不值，是自己蠢。"
+								},
+								{
+									"say": "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+								}
+							]
+						},
+						{
+							"say": "结？我打络子的。要买，自己挑一个。"
+						}
+					]
+				},
+				"解缆": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了解缆"
+							],
+							"say": "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+						},
+						{
+							"asker_marks": [
+								"七娘点了头"
+							],
+							"say": "缆在船头。"
+						},
+						{
+							"say": "船要走，就解缆。"
+						}
+					]
+				},
+				"龙头": [
+					"二十三个结那只，是我娘打的。哪一个是真的，结说了不算，你说了算。\n"
+				],
+				"陆得财": [
+					"我只认结，不认人。二十三个结那只，是我娘打的；别的那几只，是我打的。\n"
+				],
+				"龙头娘子": [
+					"叫我龙头娘子的，都是没见过龙头的人。龙头的结归我打，就这么叫开了。\n",
+					"花紫会有条老规矩：打结的人不嫁人——嫁了谁，谁的结就打歪了。\n"
+				],
+				"络子": [
+					"络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
+				],
+				"乌篷船": [
+					"我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
+				],
+				"伏蛟功": [
+					"伏蛟功要有水才练得成。船上什么都缺，就是不缺水。\n"
+				],
+				"杯子": [
+					"井绳上那几只杯子，结是我打的。拴了七年，一只没丢。\n"
+				]
+			},
+			"calls": [
+				{
+					"after": 1,
+					"reaction": true,
+					"when": {
+						"cond": "huazi.qiniang_welcome"
+					},
+					"not_mark": "七娘看过你",
+					"steps": [
+						{
+							"emote": "手上的络子停了一停，抬眼把你从头到脚看了一遍。"
+						},
+						{
+							"say": "花紫会的？过来，让我看看你的结。"
+						},
+						{
+							"mark": "七娘看过你"
+						}
+					]
+				}
+			],
+			"chat_chance": 3,
+			"chat_msg": [
+				"七娘手指一绕一抽，络子上又多了一个结。\n",
+				"七娘咬断一截线头，换了一股红线。\n",
+				"七娘把打好的一只络子举起来看了看，拆了，重打。\n"
 			]
 		}
 	]

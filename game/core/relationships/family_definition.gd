@@ -56,9 +56,37 @@ class SchoolGuide:
 	## parries (`lesson.takes_blows`), so a newcomer's blows land on him — a school that wins its
 	## hand by a blow taken (讨) could not show it to one who cannot hit.
 	var takes_blows: bool = false
+	## 师娘彩蛋 花紫会 H2 (DECISIONS「七娘与解缆」): a lesson with a goal (`lesson.goal`; 七娘's
+	## 「讨三手」): its blows draw kee but leave no wound or condition (CombatRoundModifiers.spare_life);
+	## it runs at most `goal_rounds` rounds and ends passed once the player won `goal_earned` hands
+	## by the guide's school, failed once their kee is at or under `kee_floor_percent` of its most
+	## (the guide's `earned` line) or the rounds ran out (`not_earned`). Passed: `pass_mark` and
+	## the `player_earned` line; failed: `fail_mark`, which lapses as `retry_at` (a day phase)
+	## begins — until then the guide says `refuse_again`. 0: an ordinary lesson.
+	var goal_earned: int = 0
+	var goal_rounds: int = 0
+	var kee_floor_percent: int = 0
+	var pass_mark: String = ""
+	var fail_mark: String = ""
+	var retry_at: StringName = &""
+	var refuse_again: String = ""
+	## 师娘彩蛋 花紫会 H2: the zone the lesson is given in ("" anywhere), what the guide says elsewhere,
+	## and the popup row's label and hover ("" the 拆招 row's own).
+	var at_zone: StringName = &""
+	var refuse_elsewhere: String = ""
+	var row: String = ""
+	var row_hint: String = ""
 
 	func rounds_count() -> int:
 		return rounds.size()
+
+	## Whether the lesson has a goal (passed or failed) rather than three rounds to show.
+	func has_goal() -> bool:
+		return goal_earned > 0
+
+	## The rounds the lesson runs at most: its goal's, else `default_rounds` (the three).
+	func lesson_rounds(default_rounds: int) -> int:
+		return goal_rounds if has_goal() else default_rounds
 
 	## Whether the guide's rows are offered to `state` (its `when` holds, or it has none).
 	func offered_to(state: CharacterState) -> bool:
@@ -128,8 +156,30 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 			guide.accept = lesson.text("accept")
 			guide.done_mark = lesson.text("done_mark")
 			guide.takes_blows = lesson.boolean("takes_blows", false)
+			guide.at_zone = StringName(lesson.text("at_zone"))
+			guide.refuse_elsewhere = lesson.text("refuse_elsewhere")
+			if guide.at_zone.is_empty() != guide.refuse_elsewhere.is_empty():
+				lesson.fail("at_zone", "a zone the lesson is given in and what the guide says elsewhere go together")
+			guide.row = lesson.text("row")
+			guide.row_hint = lesson.text("row_hint")
+			var goal: ContentRecordReader = lesson.child("goal")
+			if goal != null:
+				guide.goal_earned = goal.required_integer("earned")
+				guide.goal_rounds = goal.required_integer("rounds")
+				guide.kee_floor_percent = goal.required_integer("kee_floor_percent")
+				guide.pass_mark = goal.required_text("pass_mark")
+				guide.fail_mark = goal.required_text("fail_mark")
+				guide.retry_at = StringName(goal.required_text("retry_at"))
+				guide.refuse_again = goal.required_text("refuse_again")
+				if guide.goal_earned <= 0 or guide.goal_rounds < guide.goal_earned:
+					goal.fail("rounds", "a goal of hands won, one a round at most, within its rounds")
+				if guide.kee_floor_percent <= 0 or guide.kee_floor_percent >= 100:
+					goal.fail("kee_floor_percent", "a percent from 1 to 99")
+				goal.finish()
 			if guide.rounds.is_empty() or guide.earned.is_empty() or guide.not_earned.is_empty():
 				lesson.fail("", "needs rounds, earned and not_earned")
+			if guide.has_goal() and guide.player_earned.is_empty():
+				lesson.fail("player_earned", "a lesson with a goal says player_earned once it is passed")
 			lesson.finish()
 		if guide.when == null and definition.guide_for(guide.skill_id) != null:
 			record.fail("skill", "'%s' already has a guide" % guide.skill_id)

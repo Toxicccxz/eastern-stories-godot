@@ -85,6 +85,8 @@ static func apply(
 		and not result._defender_is_lethal
 		and result._attacker_is_fighting
 		and result._defender_is_fighting
+		# 师娘彩蛋 花紫会 H2: a guide's trial runs on through its blows.
+		and attacker_relationship.trial_with != defender_id
 	)
 	if not result._friendly_stop_predicate_matched:
 		result._outcome = CombatPostRelationshipResult.Outcome.FRIENDLY_STOP_NOT_MATCHED

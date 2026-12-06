@@ -79,12 +79,13 @@ func _test_zhenyuan() -> void:
 ## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): 花紫会's guide is 瓢儿张 by the well on
 ## 南门广场 (two beats, so his 讨 can show), his master 陆得财, whose only condition (poor) has
 ## no number to quote; three lines of hearsay in 乔阴 on 油流麻香手, none in system words, none
-## naming 七娘 (her line is H2's, after one is grown); the groups the moves fall in.
+## naming 七娘 (her line is H2's, after one is grown); the groups the moves fall in. H2 (DECISIONS
+## 「七娘与解缆」) adds 七娘's 讨三手 as the second guide, gated by her own mark (qiniang_test).
 func _test_huazi() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.huazi")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"spicyclaw")
-	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 3 and family.origin.begins_with("native"), "花紫会: 瓢儿张 the town points to, three lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].npc_id == &"native.npc.qiniang" and family.guides[1].when != null and family.guides[1].has_goal() and family.hearsay.size() == 3 and family.origin.begins_with("native"), "花紫会: 瓢儿张 the town points to, 七娘's 讨三手 behind her mark, three lines of hearsay, the origin named")
 	_check(guide != null and guide.npc_id == &"native.npc.piao_zhang" and guide.master_id == &"common.npc.beggar.master" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and catalog.guide_of_npc(&"native.npc.piao_zhang") == guide, "油流麻香手's guide is 瓢儿张, 陆得财 his master, four lines, three rounds")
 	_check(guide.takes_blows and not catalog.guide_for(&"liuh-ken").takes_blows and not catalog.guide_for(&"spring-blade").takes_blows, "瓢儿张 takes the blows in his lesson (讨 needs the player's blow to land); the other guides keep their guard")
 	var piao: NpcDefinition = catalog.npc(&"native.npc.piao_zhang")

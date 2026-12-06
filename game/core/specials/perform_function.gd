@@ -31,6 +31,11 @@ var in_busy_of: StringName = &""
 ## parrying as one not busy, with a 守 move's bonus (CombatRoundModifiers.Fighter.steady) — and
 ## that blow dodged or parried ends the busy they are in; landed, the busy goes on.
 var ends_busy_on_guard: bool = false
+## 师娘彩蛋 花紫会 H2 (DECISIONS「七娘与解缆」): played, its performer stands in a 守 until the next
+## blow at them this round, and that blow wins them a hand by their school (讨) whether it lands,
+## is dodged or is parried; the round's cap on won hands is unchanged, and a round that ends with
+## no blow at them leaves it spent for nothing.
+var earns_on_next_blow: bool = false
 
 
 func perform(_context: SpecialContext) -> bool:

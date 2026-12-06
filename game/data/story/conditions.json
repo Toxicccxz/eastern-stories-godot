@@ -2960,7 +2960,7 @@
 		{
 			"id": "shiniang.grown",
 			"sources": [
-				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome) and 顾停云's note (buxuan.gu_welcome) all ask it."
+				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome), 顾停云's note (buxuan.gu_welcome) and 七娘 (huazi.qiniang_welcome) all ask it."
 			],
 			"when": {
 				"exp_at_least": 12000
@@ -3004,6 +3004,28 @@
 					{
 						"skill_at_least": {
 							"skill": "mysterrier",
+							"level": 40
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "huazi.qiniang_welcome",
+			"sources": [
+				"native: 师娘彩蛋 花紫会 H2 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.4 第 1 场「井边」, owner 2026-12-05「都照推荐」; DECISIONS「七娘与解缆」) — whom 七娘 at the well looks over and asks about their knots: grown, of 花紫会, with 油流麻香手 at 40 (what a fighter of 12,000 exp may hold). It reads no mark of 花紫会's faction line (计划 §3.2: she stands outside the fork of which 陆得财 is the true one)."
+			],
+			"when": {
+				"all": [
+					{
+						"cond": "shiniang.grown"
+					},
+					{
+						"family": "family.huazi"
+					},
+					{
+						"skill_at_least": {
+							"skill": "spicyclaw",
 							"level": 40
 						}
 					}

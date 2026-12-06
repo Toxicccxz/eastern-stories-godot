@@ -226,6 +226,10 @@
      150.4,
      217.1
     ],
+    "door:choyin.wupeng": [
+     151.1,
+     238.8
+    ],
     "door:choyin.yamen_compound": [
      156.8,
      142.5
@@ -2486,7 +2490,7 @@
   }
  },
  "common": "c1ba39048a5df73c8e527e33ff40e8c023a35bc40163ac0a5dcc277e4190b5d1",
- "fingerprint": "83f68ffa9cc6114f7ecaf37e1a2e9ff3d37e503301f4fd1fb6143c48f76f7596",
+ "fingerprint": "987b4b66c5ed937e61568f8b92c65b9cc6128d163b33fc487738f90c15937243",
  "frame": [
   -769.1,
   14.6,
@@ -2498,7 +2502,7 @@
  "px": 4.0,
  "regions": {
   "canyon": "97ce1c58dbca06259dfe78aa16f0b6b49b2c76dec07d348389ff5e33ebc3aa14",
-  "choyin": "5a2879d27f41cd6381e1ae6a443c54f74bb9cee1888193c068287b17ba482039",
+  "choyin": "efd8347518f6fb1c57b9076d9f8c52f171af3b6c43233747fe4d12c9e560454a",
   "chuenyu": "42b2252927263e885bc80f8ddabcdd6605fd635f63b7224a289335b66373b17e",
   "city": "2356c382f009e955ed5554a55100b687b5f68eb450ce81de65e23842edc7704e",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",

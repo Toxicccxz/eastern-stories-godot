@@ -21,6 +21,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"sacks": _sacks(w,d)
 		"baskets": _baskets(w,d)
 		"rope_coil": _rope_coil(w,d)
+		"knotwork": _knotwork(w,d)
 		"crocks": _crocks(w,d)
 		"bedding": _bedding(w,d)
 		"chest_stack": _chest_stack(w,d)
@@ -399,6 +400,53 @@ func _rope_coil(w: float, d: float) -> void:
 			var rr: float = r*(0.5+ring*0.25)
 			s.tilted_box(root,Vector3(cos(a)*rr,0.03+ring*0.03,sin(a)*rr),Vector3(rr*0.62,0.05,0.06),String(strands[(i+ring)%strands.size()]),Vector3(0,-a+PI/2,0))
 	s.tilted_box(root,Vector3(r*0.6,0.04,r*0.9),Vector3(0.06,0.05,0.5),String(strands[0]),Vector3(0,0.6,0))
+
+## 络子 (师娘彩蛋 花紫会 H2: 七娘 ties every knot of 花紫会 and sells 络子 by the well): a half-tied
+## 络子 with its loose cords trailing, skeins of coloured cord beside it; `rack`: a little bamboo
+## frame hung with finished ones for sale, the half-tied one on its end. `cords`: the cords' colours.
+func _knotwork(w: float, d: float) -> void:
+	var cords: Array = data.get("cords",["b8412f","3f6f5a","d6b862","2e4a6e"])
+	var bamboo: Array = ["9a8a52","a8985c","8a7a48"]
+	if data.get("rack",false):
+		var span: float = maxf(w,d)*0.8
+		var along_x: bool = w>=d
+		for side: float in [-0.5,0.5]:
+			var foot := Vector3(side*span,0.6,0) if along_x else Vector3(0,0.6,side*span)
+			s.box(root,foot,Vector3(0.07,1.2,0.07),String(bamboo[0]))
+		s.box(root,Vector3(0,1.18,0),Vector3(span+0.1,0.06,0.06) if along_x else Vector3(0.06,0.06,span+0.1),String(bamboo[1]))
+		var hung: int = 5
+		for i: int in hung:
+			var t: float = -0.5+(float(i)+0.5)/hung
+			var at := Vector3(t*span,0,0) if along_x else Vector3(0,0,t*span)
+			var cord: String = String(cords[(i+rng.randi_range(0,3))%cords.size()])
+			s.box(root,at+Vector3(0,1.06,0),Vector3(0.02,0.14,0.02),cord)
+			s.tilted_box(root,at+Vector3(0,0.9,0),Vector3(0.14,0.14,0.05),cord,Vector3(0,0,PI/4))
+			s.box(root,at+Vector3(0,0.9,0.03),Vector3(0.05,0.05,0.02),"e8d8a8")
+			for strand: int in 3:
+				s.box(root,at+Vector3((strand-1)*0.03,0.66,0),Vector3(0.018,0.3,0.018),cord)
+		# The one still being tied hangs off the end, its cords loose to the ground.
+		var end := Vector3(span*0.62,0,0) if along_x else Vector3(0,0,span*0.62)
+		_half_knot(end+Vector3(0,0.95,0),String(cords[0]),0.9)
+	else:
+		s.box(root,Vector3(0,0.02,0),Vector3(w*0.7,0.03,d*0.6),"6b5a3e")
+		_half_knot(Vector3(-w*0.1,0.08,0),String(cords[0]),0.0)
+		for skein: int in 3:
+			var at := Vector3(w*0.18+skein*0.1,0.06,-d*0.12+_jitter(0.06))
+			s.box(root,at,Vector3(0.09,0.07,0.16),String(cords[(skein+1)%cords.size()]))
+
+
+## A 络子 half tied at `at`: its upper knots done, the lower cords loose and trailing down by
+## `fall` units (lying on the floor when 0).
+func _half_knot(at: Vector3, cord: String, fall: float) -> void:
+	for knot: int in 2:
+		s.tilted_box(root,at+Vector3(0,-knot*0.14,0),Vector3(0.12,0.12,0.05),cord,Vector3(0,0,PI/4))
+	for strand: int in 4:
+		var x: float = (strand-1.5)*0.045
+		if fall > 0.0:
+			s.tilted_box(root,at+Vector3(x,-0.2-fall*0.5,0),Vector3(0.018,fall,0.018),cord,Vector3(0,0,x*1.5))
+		else:
+			s.tilted_box(root,at+Vector3(x,0,0.25+strand*0.03),Vector3(0.018,0.018,0.4),cord,Vector3(0,x*2.0,0))
+
 
 func _couplet() -> void:
 	var red: String = "b8463a" if rng.randf()<0.5 else "c8342a"

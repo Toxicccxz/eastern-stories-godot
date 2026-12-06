@@ -43980,3 +43980,288 @@ msgstr "Saves"
 
 msgid "本程"
 msgstr "This run"
+
+msgid "南 · 湖岸"
+msgstr "South · Lakeshore"
+
+msgid "翠柳湖南岸"
+msgstr "South Shore of Green Willow Lake"
+
+msgid "乌篷船"
+msgstr "Awning Boat"
+
+msgid "北 · 街道"
+msgstr "North · Street"
+
+msgid "船缆 · 解缆"
+msgstr "Mooring Rope · Untie"
+
+msgid "「解缆」"
+msgstr "\"Slipping the Mooring\""
+
+msgid "「解缆」只能在战斗中使用。"
+msgstr "\"Slipping the Mooring\" can only be used in a fight."
+
+msgid "你的内力不够，使不出「解缆」。"
+msgstr "Your Inner Force isn't enough to use \"Slipping the Mooring.\""
+
+msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
+msgstr "$N {N:let|lets} both hands go slack and {N:lean|leans} back, like a boat slipped from its mooring, letting the water push it half a foot off — waiting for the blow across the way to come."
+
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
+msgstr "Take a guard: this round, your opponent's next move — landed, parried or dodged — begs you a move back (at most one extra move a round); if your opponent has no move left this round, the guard is wasted. Uses {force} Inner Force"
+
+msgid "两边收了手。"
+msgstr "Both sides lower their hands."
+
+msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
+msgstr "$N {N:hold|holds} the guard all round, but no move comes from across the way — that one was wasted."
+
+msgid "你向{npc}请教「{row}」。"
+msgstr "You ask {npc} for \"{row}.\""
+
+msgid "专挑重招"
+msgstr "Picks the Heavy Ones"
+
+msgid "船上站不稳。我不跟你比谁打得重——我专拣重的打你。"
+msgstr "You can't stand steady on a boat. I won't see who hits harder — I'll pick the heavy ones and hit you with those."
+
+msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
+msgstr "Beg three moves back off my hands, and don't lose half your blood doing it. Get all three and I'll nod; fall short and the sky gets light, and you come back tomorrow night."
+
+msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
+msgstr "When a heavy one comes, taking it square means trading a big mouthful of blood for one move — a bad deal. When a light one comes, let it land and ride it back. Light or heavy, you can see it in my hand before I strike."
+
+msgid "什么时候该挨，什么时候不该挨，你自己看。"
+msgstr "When to take a blow and when not to — you work it out."
+
+msgid "讨三手"
+msgstr "Beg Three Moves"
+
+msgid "上船。站稳了。"
+msgstr "Get on the boat. Stand steady."
+
+msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
+msgstr "Half your blood paid out and three moves still not begged — that's a losing deal. The sky's getting light. Come back tomorrow night."
+
+msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
+msgstr "Stop. Three moves still not begged — that's it for tonight. Go and rest, and come back tomorrow night."
+
+msgid "三手，讨满了，血也还剩着。……行。到船头去，看我解缆。"
+msgstr "Three moves, all begged back, and blood to spare. ...Fine. Go to the bow and watch me slip the mooring."
+
+msgid "你一身是伤，再挨就真伤了。养好了再来。"
+msgstr "You're covered in wounds; take any more and you'll really be hurt. Heal up and come back."
+
+msgid "这是花紫会的手艺，我只拆给花紫会的人。"
+msgstr "This is the Beggars' Guild's craft. I only take it apart for the Guild's own."
+
+msgid "井边人多，不动手。夜里到船上来。"
+msgstr "Too many people at the well. I don't fight here. Come to the boat at night."
+
+msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
+msgstr "Beg three moves back off {npc}'s hands without losing half your blood; she picks her heavy moves to hit you with. Fall short and that's it for the night — come back the next night, no penalty."
+
+msgid "今夜就到这儿了。回去歇着，明晚再来。"
+msgstr "That's it for tonight. Go and rest, and come back tomorrow night."
+
+msgid "第一手。我来了。"
+msgstr "First move. Here I come."
+
+msgid "重的来了，你挨还是不挨？"
+msgstr "Here comes a heavy one. Will you take it or not?"
+
+msgid "讨来的手要用出去，攥在手里不算数。"
+msgstr "A move you beg has to be spent. Clutched in your hand, it doesn't count."
+
+msgid "看清楚我手上是轻是重。"
+msgstr "Look hard at my hand — light or heavy."
+
+msgid "天快亮了。"
+msgstr "The sky's getting light."
+
+msgid "最后一回合。"
+msgstr "Last round."
+
+msgid "湖南岸的乌篷船"
+msgstr "The Awning Boat on the Lake's South Shore"
+
+msgid "南门广场的井边，有个打络子的女人看了你一眼。"
+msgstr "At the well on South Gate Square, a woman tying cord knots gives you a look."
+
+msgid "在井边问七娘「结」。"
+msgstr "Ask Seventh Sister about \"Knots\" at the well."
+
+msgid "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘子」，她只说自己是打络子的。"
+msgstr "The knots that tie the cups to the well rope are hers. The Beggars' Guild calls her \"Dragon Head's Lady\"; she only says she ties cord knots."
+
+msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
+msgstr "At night, on the awning boat on the south shore of Green Willow Lake, beg three moves back off Seventh Sister's hands without losing half your blood."
+
+msgid "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。"
+msgstr "She says you pay too much for the blows you take: \"Taking blows is a beggar's lot; taking them at a bad price is his own stupidity.\" She picks the heavy moves to hit you with — when to take a blow and when not to, you work it out."
+
+msgid "到船头，看七娘解缆。"
+msgstr "Go to the bow and watch Seventh Sister slip the mooring."
+
+msgid "三手讨满了。她要你到船头去，看她怎么解那根缆。"
+msgstr "All three moves begged back. She wants you at the bow, to watch how she unties that rope."
+
+msgid "从七娘那里学到了油流麻香手的「解缆」"
+msgstr "Learned \"Slipping the Mooring\" of the Greasy Pepper Hand from Seventh Sister"
+
+msgid "船缆"
+msgstr "Mooring Rope"
+
+msgid "解缆"
+msgstr "Slipping the Mooring"
+
+msgid "缆又系回了岸边的木桩上，还是七娘的那个结。\n"
+msgstr "The rope is tied back to the post on the shore, still with Seventh Sister's knot.\n"
+
+msgid "走到船头，蹲下身，两只手在缆绳的结上一拨一抽——那个结散开了，像从来没打过。"
+msgstr " walks to the bow, crouches, and gives the knot on the rope one flick and one pull with both hands — the knot falls open, as if it had never been tied."
+
+msgid "看清楚了？结打得再紧，解开只要一下。"
+msgstr "See that? However tight the knot, it takes one move to undo."
+
+msgid "缆一松，水推着船头，船往湖里漂开了半尺。\n"
+msgstr "The rope goes slack, the water pushes at the bow, and the boat drifts half a foot out onto the lake.\n"
+
+msgid "水推过来，你别撑，让它推。推过来那一下，你借着它走。"
+msgstr "When the water pushes, don't brace against it — let it push. The moment it pushes, you go with it."
+
+msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
+msgstr "It's the same when someone hits you. Set yourself first and wait for that blow to come — landed, parried or dodged, that blow is one you've begged."
+
+msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+msgstr "And if he has no move left this round? Then you've set yourself for nothing. Before you set yourself, see how many moves he still has in hand."
+
+msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
+msgstr " reaches out, hauls the rope back in, and ties it to the post again — the same knot as before."
+
+msgid "这一下叫「解缆」。缆解得开，船才走得了。"
+msgstr "This one's called \"Slipping the Mooring.\" Only a rope that can be untied lets the boat go."
+
+msgid "缆绳上是七娘的结。她不在，你不该动它。\n"
+msgstr "That's Seventh Sister's knot on the rope. She isn't here; you shouldn't touch it.\n"
+
+msgid "船头的缆绳系在岸边的木桩上，打的是一个你没见过的结，又紧又好看。你试着拽了拽，纹丝不动。\n"
+msgstr "The bow rope is tied to a post on the shore with a knot you've never seen, tight and handsome. You give it a tug; it doesn't budge.\n"
+
+msgid "七娘"
+msgstr "Seventh Sister"
+
+msgid "打络子的"
+msgstr "Knot-Tier"
+
+msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
+msgstr "Seventh Sister is thirty-seven or -eight; that's what everyone in Tallshade calls her. Her real name is Ruan Ling, and few remember it. She wears a half-worn indigo cotton dress with the sleeves rolled to the elbow, a few strands of red and green silk wound around her fingers. Her hands never stop when she ties knots, but her eyes are always on people. The knots that tie the cups to the well rope on South Gate Square are hers too. When the Beggars' Guild see her, they call her \"Dragon Head's Lady,\" properly and politely.\n"
+
+msgid "我不跟人比划。要讨，夜里到船上来。"
+msgstr "I don't spar with people. If you want to beg, come to the boat at night."
+
+msgid "七娘。我本名阮菱——乔阴没人这么叫了。\n"
+msgstr "Seventh Sister. My real name is Ruan Ling — nobody in Tallshade calls me that anymore.\n"
+
+msgid "白天在井边打络子，夜里回船上。\n"
+msgstr "By day I tie knots by the well; at night I go back to the boat.\n"
+
+msgid "结打得好，是解得开的结。死结谁都会打。"
+msgstr "A well-tied knot is one that can be untied. Anyone can tie a dead knot."
+
+msgid "三手讨满了。船头那根缆，去解一解看。"
+msgstr "You begged all three. The rope at the bow — go and untie it."
+
+msgid "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+msgstr "At night, the lake's south shore, the awning boat. If you want to beg, come and beg three moves."
+
+msgid "手里的络子没停，眼睛从你的手看到你的胳膊。"
+msgstr " keeps working the cord in her hands as her eyes go from your hands up your arms."
+
+msgid "会里给你打了几个结，我不管。看你这双手，我给九个。会里打到九个结的，我一只手数得过来。"
+msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I'd give you nine. The people the Guild has tied up to nine knots, I can count on one hand."
+
+msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+msgstr "You've got the skill. You still pay too much for the blows you take. Someone at nine knots shouldn't still be trading blood for moves."
+
+msgid "叫花子挨打是本分，挨得不值，是自己蠢。"
+msgstr "Taking blows is a beggar's lot. Taking them at a bad price is your own stupidity."
+
+msgid "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+msgstr "Come to the south shore of Green Willow Lake at night. There's an awning boat moored by the bank — that's my home."
+
+msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I'd give you five. If I were tying those five, I'd ask one thing first — with all those bruises, how many moves did you beg back?"
+
+msgid "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
+msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I wouldn't give you a single one — the Guild's knots are mine to tie, and you're not in line for one yet."
+
+msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+msgstr "But I can see those bruises of yours: you took the blow, and the move you begged back wasn't worth the blood."
+
+msgid "结？我打络子的。要买，自己挑一个。"
+msgstr "Knots? I tie cord knots. If you want to buy one, pick it yourself."
+
+msgid "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+msgstr "Take a guard and wait for the blow across the way. If he has no move left this round, don't bother."
+
+msgid "缆在船头。"
+msgstr "The rope's at the bow."
+
+msgid "船要走，就解缆。"
+msgstr "If the boat's to go, slip the mooring."
+
+msgid "二十三个结那只，是我娘打的。哪一个是真的，结说了不算，你说了算。\n"
+msgstr "The one with twenty-three knots was my mother's. Which one's real isn't for the knots to say. It's for you to say.\n"
+
+msgid "我只认结，不认人。二十三个结那只，是我娘打的；别的那几只，是我打的。\n"
+msgstr "I go by knots, not by people. The one with twenty-three knots was my mother's; the other few are mine.\n"
+
+msgid "龙头娘子"
+msgstr "Dragon Head's Lady"
+
+msgid "叫我龙头娘子的，都是没见过龙头的人。龙头的结归我打，就这么叫开了。\n"
+msgstr "The ones who call me Dragon Head's Lady have never met a Dragon Head. The Dragon Head's knots are mine to tie, so the name stuck.\n"
+
+msgid "花紫会有条老规矩：打结的人不嫁人——嫁了谁，谁的结就打歪了。\n"
+msgstr "The Beggars' Guild has an old rule: whoever ties the knots doesn't marry — marry someone, and his knots come out crooked.\n"
+
+msgid "络子"
+msgstr "Cord Knots"
+
+msgid "络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
+msgstr "Ten coppers a knot. Hang it on a blade, on a fan, on your belt — anywhere.\n"
+
+msgid "我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
+msgstr "My mother's boat. I've lived on it twenty years, and I trained the Serpent-Taming Force on it too — the Serpent-Taming Force can't do without water.\n"
+
+msgid "伏蛟功要有水才练得成。船上什么都缺，就是不缺水。\n"
+msgstr "The Serpent-Taming Force needs water to train. A boat's short of everything except water.\n"
+
+msgid "杯子"
+msgstr "Cups"
+
+msgid "井绳上那几只杯子，结是我打的。拴了七年，一只没丢。\n"
+msgstr "The knots on those cups on the well rope are mine. Seven years tied there, and not one cup lost.\n"
+
+msgid "手上的络子停了一停，抬眼把你从头到脚看了一遍。"
+msgstr " stops the cord in her hands for a moment and looks you over from head to foot."
+
+msgid "花紫会的？过来，让我看看你的结。"
+msgstr "Beggars' Guild? Come here. Let me see your knots."
+
+msgid "七娘手指一绕一抽，络子上又多了一个结。\n"
+msgstr "Seventh Sister loops and pulls, and the cord has one more knot.\n"
+
+msgid "七娘咬断一截线头，换了一股红线。\n"
+msgstr "Seventh Sister bites off a bit of thread and switches to a strand of red.\n"
+
+msgid "七娘把打好的一只络子举起来看了看，拆了，重打。\n"
+msgstr "Seventh Sister holds up a finished cord knot, looks at it, picks it apart and ties it again.\n"
+
+msgid "从街道往南，一条小路沿着湖岸走到这里就到了头。岸边几棵老柳树，枝条垂到水面上；一根木桩斜斜地钉在泥里，缆绳从桩上一直牵到水里那条乌篷船的船头。一块跳板搭在岸和船之间，被人踩得发亮。往北回到街道。\n"
+msgstr "South from the street, a little path follows the lakeshore and ends here. A few old willows stand on the bank, their branches trailing in the water; a wooden post is driven slantwise into the mud, and a rope runs from it out to the bow of an awning boat on the water. A gangplank lies between bank and boat, trodden to a shine. North leads back to the street.\n"
+
+msgid "一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n"
+msgstr "An old awning boat, its woven bamboo canopy oiled more times than anyone can count, black and glossy. A coil of hemp rope lies at the bow; a half-tied cord knot hangs from a bamboo peg at the canopy's edge, a few strands of colored thread trailing down; a storm lantern hangs at the stern, and two old shirts washed pale dry on a thin line. The boat rocks gently with the water, and only after standing a while do you notice there's not one steady spot under your feet.\n"

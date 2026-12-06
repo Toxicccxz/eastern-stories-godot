@@ -600,9 +600,13 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
                 if isinstance(guide.get("teach_topic"), str):
                     catalog.add(guide["teach_topic"], relative, note=f"{note} {guide.get('skill', '')} teach_topic")
                 lesson = guide.get("lesson", {})
-                for field in ("accept", "earned", "not_earned", "player_earned", "refuse_hurt", "refuse_family"):
+                for field in ("accept", "earned", "not_earned", "player_earned", "refuse_hurt", "refuse_family", "refuse_elsewhere", "row", "row_hint"):
                     if isinstance(lesson.get(field), str):
                         catalog.add(lesson[field], relative, note=f"{note} {guide.get('skill', '')} lesson.{field}")
+                # 师娘彩蛋 花紫会 H2: a lesson with a goal says why it will not go again tonight.
+                goal = lesson.get("goal", {})
+                if isinstance(goal, dict) and isinstance(goal.get("refuse_again"), str):
+                    catalog.add(goal["refuse_again"], relative, note=f"{note} {guide.get('skill', '')} lesson.goal.refuse_again")
                 for text in lesson.get("rounds", []):
                     if isinstance(text, str):
                         catalog.add(text, relative, note=f"{note} {guide.get('skill', '')} lesson.rounds")
