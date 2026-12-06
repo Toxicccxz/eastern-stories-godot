@@ -184,6 +184,11 @@
 			"revision": "SOURCE_ENTRY_WEN_ESCORT_V1",
 			"spawn_points": 898,
 			"fingerprint": "ff426f1b0931c1c6b7ebb8b7b93e9e23d7cc899dc8b221f84382eeedef1542f3"
+		},
+		{
+			"revision": "SOURCE_ENTRY_PIAO_ZHANG_V1",
+			"spawn_points": 899,
+			"fingerprint": "0c59135982b159a5be161e1295feaeec95fda6fb7fb6ca162df902f6e807b176"
 		}
 	]
 }

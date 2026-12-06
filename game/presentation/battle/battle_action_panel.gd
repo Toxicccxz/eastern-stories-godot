@@ -740,7 +740,7 @@ func _note_result(projection: BattlePresentationProjection) -> void:
 ## 「多一手（隙）」: a beat the player's school won (`source`: CombatSchoolSkeleton EARN_*).
 static func _won_line(source: StringName) -> String:
 	var word: String = TranslationServer.translate(CombatSchoolSkeleton.EARN_LABELS.get(source, ""))
-	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连).
+	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
 	return TranslationServer.translate("多一手（{word}）").format({"word": word}) if not word.is_empty() else TranslationServer.translate("多一手")
 
 

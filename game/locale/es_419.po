@@ -43609,6 +43609,111 @@ msgstr "Página de un manual de sable"
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "Una página amarillenta de un manual de sable, con una esquina chamuscada. Trae el octavo golpe del Sable de la brisa primaveral, con un título de cinco caracteres: Despedida en el Pabellón Largo. Debajo, una línea en letra pequeña: \"Se transmite a las hijas de los Wen, nunca a otro apellido\".\n"
 
+msgid "讨"
+msgstr "Limosna"
+
+msgid "挨打讨回 1 手"
+msgstr "+1 turno si te golpean"
+
+msgid "黏"
+msgstr "Pegarse"
+
+msgid "晃"
+msgstr "Amagar"
+
+msgid "掼"
+msgstr "Estampar"
+
+msgid "讨打"
+msgstr "Buscarse los golpes"
+
+msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
+msgstr "Primero recibe uno: si el rival te golpea, sigue ese golpe y cobra un turno de vuelta; sin golpe, no hay turno extra."
+
+msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
+msgstr "¿La Mano de pimienta? La mano de un mendigo no tiene más secreto que este: primero recibe uno. Tu puñetazo me da, y yo me pego siguiendo ese puñetazo —\"Trepar por el palo\"— y cobro un turno de vuelta."
+
+msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
+msgstr "Así que ese turno se mendiga. Si no me pegas, no cobro nada; si fallas, o te lo paro, tampoco: solo cuenta si acierta."
+
+msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
+msgstr "Pero el turno mendigado se paga con sangre. Cuanto más pesada la mano del rival, más caro sale: recibir un golpe pesado por un turno es mal negocio. Contra quien solo se cubre y no pega, o solo amaga y no acierta, no cobras ni un turno."
+
+msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
+msgstr "¿Quieres entrar en la Hermandad de los Mendigos? El Cabeza de Dragón solo acepta a los pobres: al que pueda sacar cien monedas del bolsillo no lo quiere. Si quieres, primero cruza unos golpes conmigo; estos huesos viejos aguantan."
+
+msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
+msgstr "Bueno, tres asaltos. Tú dale nomás, que este viejo mendigo está acostumbrado a los golpes."
+
+msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
+msgstr "¿Viste? Me pegaste, y yo me pegué siguiendo ese golpe y cobré un turno de vuelta: a eso le decimos \"Limosna\". Los turnos de la Mano de pimienta salen a punta de golpes."
+
+msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
+msgstr "Tres asaltos y no me tocaste ni una vez: si no me pegas, no tengo qué cobrar, y solo quedan los dos turnos de siempre. Así se ve la Mano de pimienta contra quien no pega."
+
+msgid "你挨了我那一下，顺手就讨回来了，讨得对。记着：挨得值，才讨。"
+msgstr "Te llevaste uno mío y lo cobraste en el acto; bien cobrado. Recuerda: aguanta un golpe solo cuando te convenga."
+
+msgid "你身上带着伤，挨不起打。先去把伤养好再来。"
+msgstr "Estás {jugador:herido|herida}; no aguantas una paliza. Ve a curarte primero y luego vuelve."
+
+msgid "你是别派的人。叫花子的手艺，不拆给外人看。"
+msgstr "Eres de otra escuela. El oficio de mendigo no se le enseña a los de afuera."
+
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
+msgstr "Un asalto no es un golpe, son varios turnos. Tú haces uno, yo hago uno; el que recibe un golpe y sigue en pie se gana otro."
+
+msgid "来，往我身上打。打中了，看我怎么顺着你那一下贴上来。"
+msgstr "Anda, pégame. Cuando aciertes, mira cómo me pego siguiendo tu golpe."
+
+msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回来。"
+msgstr "Último asalto. Pruébalo tú también: deja que te acierte uno y luego síguelo para cobrarlo."
+
+msgid "麻香手？井边那个瓢儿张就会。前些天有个愣头青揍了他一拳，他顺着那一拳就贴上去了，反手一抓，那小子半天没缓过气来。"
+msgstr "¿La Mano de pimienta? Zhang el Cucharón, el del pozo, la sabe. Hace unos días un cabeza hueca le dio un puñetazo, y él se le pegó siguiendo ese puñetazo y le echó la garra: el muchacho tardó un buen rato en recuperar el aliento."
+
+msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
+msgstr "Los mendigos de la Hermandad pelean al revés: los demás le temen al golpe, ellos lo esperan; reciben uno y devuelven un turno. Pero si reciben demasiados, también caen."
+
+msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
+msgstr "Las manos de esos mendigos son difíciles de parar: no alcanzas a cubrirte y ya tienes la garra en la cara. Pero no aguantan lo pesado: a uno le di de lleno con el lomo del sable, y lo que cobró después ya salió flojo. ¿Quieres ser discípulo de su Cabeza de Dragón? Dicen que solo acepta a los que no traen dinero."
+
+msgid "瓢儿张"
+msgstr "Zhang el Cucharón"
+
+msgid "花紫会五结弟子"
+msgstr "Discípulo de cinco nudos de la Hermandad de los Mendigos"
+
+msgid "瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n"
+msgstr "Zhang el Cucharón es un mendigo viejo y enjuto, con un cucharón de agua desportillado colgado de la cintura y cinco nudos atados en su odre. Se pasa el día en cuclillas junto al pozo de la Plaza de la Puerta Sur, y cada vez que alguien saca agua, le acerca el cucharón para pedir un trago. Tiene la cara y los brazos llenos de moretones, los viejos bajo los nuevos, y no le importa nada: \"Un golpe, un trago: no se pierde\".\n"
+
+msgid "人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
+msgstr "Me dicen Zhang el Cucharón. El cucharón es para pedir agua; Zhang era el apellido de mi padre.\n"
+
+msgid "南门广场。井水甜，打水的人多，讨口水喝不难。\n"
+msgstr "La Plaza de la Puerta Sur. El agua del pozo es dulce, y como saca mucha gente, un trago no cuesta pedirlo.\n"
+
+msgid "结"
+msgstr "Nudos"
+
+msgid "五个结。叫花子一个结一层辈分，我这五个，是挨了半辈子打挨出来的。\n"
+msgstr "Cinco nudos. Para un mendigo cada nudo es un escalón; estos cinco míos me costaron media vida de golpes.\n"
+
+msgid "瓢"
+msgstr "Cucharón"
+
+msgid "这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
+msgstr "Este cucharón me acompaña hace treinta años. La mella fue por parar un palo dirigido a otro: el palo no le dio al hombre, le dio al cucharón.\n"
+
+msgid "瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n"
+msgstr "Zhang el Cucharón acerca su cucharón al balde de alguien, pide un trago y chasquea la lengua.\n"
+
+msgid "瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n"
+msgstr "Zhang el Cucharón se soba un moretón del brazo y se ríe por lo bajo.\n"
+
+msgid "瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+msgstr "Zhang el Cucharón se recarga en el brocal con los ojos entrecerrados, pero su dedo va marcando el compás con la taza de la cuerda del pozo.\n"
+
 msgctxt "crest"
 msgid "封"
 msgstr "V"

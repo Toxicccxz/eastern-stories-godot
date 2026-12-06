@@ -784,9 +784,10 @@
 		"native.rain_yard.shen_shuyu",
 		"native.rain_yard.he_shouzhuo",
 		"native.biaoju_account.wen_luxue",
-		"native.cottage.gu_tingyun"
+		"native.cottage.gu_tingyun",
+		"native.s_street1.piao_zhang"
 	],
-	"world_npcs": 898,
+	"world_npcs": 899,
 	"resident_maps": 171,
 	"new_game_items": 1338,
 	"snow_outdoor_passages": 19,
@@ -1046,7 +1047,7 @@
 		"sanyen.heal_room_house": 5,
 		"sanyen.kitchen_house": 1,
 		"sanyen.tunnels": 0,
-		"choyin.town": 54,
+		"choyin.town": 55,
 		"choyin.yamen_compound": 8,
 		"choyin.temple_altar": 1,
 		"choyin.hotel_2f": 5,

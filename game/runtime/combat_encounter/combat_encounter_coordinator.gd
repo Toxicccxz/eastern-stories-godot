@@ -203,7 +203,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 	_lesson_guide = guide
 	_lesson_guide_id = target.character_id
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "")
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows)
 	if _resolution != null:
 		_resolution.set_lesson(LESSON_ROUNDS, _active_scheduler.rounds_completed)
 	return receipt
