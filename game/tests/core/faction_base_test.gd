@@ -94,10 +94,11 @@ func _test_named_condition_errors() -> void:
 func _test_factions() -> void:
 	var errors: Array[String] = []
 	var faction: FactionDefinition = FactionDefinition.from_record(ContentRecordReader.new({
-		"id": "t.house", "name": "某派", "layer": "sect", "place": "某地",
-		"lines": [{"text": "认得你", "when": {"mark": "met"}}, {"text": "欠你一回", "when": {"mark": "owed"}}],
+		"id": "t.house", "name": "某派", "layer": "sect", "place": "某地", "crest": "某", "banner": "3f6f8f", "face": "t.npc.head",
+		"lines": [{"text": "认得你", "when": {"mark": "met"}}, {"text": "欠你一回", "when": {"mark": "owed"}}, {"text": "你是某派的人", "when": {"family": "family.t"}}],
 	}, "test", errors))
-	_check(errors.is_empty() and faction.faction_id == &"t.house" and faction.layer == FactionDefinition.LAYER_SECT and faction.lines.size() == 2, "a house reads: %s" % [errors])
+	_check(errors.is_empty() and faction.faction_id == &"t.house" and faction.layer == FactionDefinition.LAYER_SECT and faction.lines.size() == 3, "a house reads: %s" % [errors])
+	_check(faction.crest == "某" and faction.banner == "3f6f8f" and faction.face == "t.npc.head", "its crest, its cloth's colour and who speaks for it (声望页)")
 	var state := CharacterState.new()
 	var test: Callable = func(condition: JournalEntryDefinition) -> bool: return _holds(condition, state)
 	_check(faction.shown(test).is_empty(), "nothing holds: nothing to say (the house is left off the page)")
@@ -106,7 +107,10 @@ func _test_factions() -> void:
 	state.marks["met"] = 1
 	_check(faction.shown(test) == ["认得你", "欠你一回"], "in authored order")
 	_check(faction.shown(Callable()).is_empty(), "no test: nothing")
-	FactionDefinition.from_record(ContentRecordReader.new({"id": "t.bad", "name": "某派", "layer": "guild", "place": "某地", "lines": [{"text": "x", "when": {"mark": "m"}}]}, "test", errors))
+	_check(not faction.member(test) and not faction.member(Callable()), "not of the house: no line that asks the family holds")
+	state.family.family_id = &"family.t"
+	_check(faction.member(test) and faction.shown(test).size() == 3, "of the house once the line that asks their family holds")
+	FactionDefinition.from_record(ContentRecordReader.new({"id": "t.bad", "name": "某派", "layer": "guild", "place": "某地", "crest": "某", "banner": "3f6f8f", "lines": [{"text": "x", "when": {"mark": "m"}}]}, "test", errors))
 	_check(errors.size() == 1 and errors[0].contains("layer"), "an unknown layer is refused: %s" % [errors])
 	errors.clear()
 	FactionDefinition.from_record(ContentRecordReader.new({"id": "t.bad", "name": "某派", "layer": "tie", "place": "某地", "lines": [{"text": "x"}]}, "test", errors))
@@ -114,6 +118,12 @@ func _test_factions() -> void:
 	errors.clear()
 	FactionDefinition.from_record(ContentRecordReader.new({"id": "t.bad", "name": "某派", "layer": "secret", "place": "某地"}, "test", errors))
 	_check(not errors.is_empty(), "a house that says nothing is refused")
+	for bad: Dictionary in [{"crest": "某派"}, {"banner": "red"}, {"banner": "fff"}, {"crest": ""}, {"banner": ""}]:
+		errors.clear()
+		var record: Dictionary = {"id": "t.bad", "name": "某派", "layer": "sect", "place": "某地", "crest": "某", "banner": "3f6f8f", "lines": [{"text": "x", "when": {"mark": "m"}}]}
+		record.merge(bad, true)
+		FactionDefinition.from_record(ContentRecordReader.new(record, "test", errors))
+		_check(errors.size() == 1, "a crest is one character, a cloth's colour rrggbb (%s): %s" % [bad, errors])
 
 
 func _quest(record: Dictionary, errors: Array[String]) -> StoryQuestDefinition:

@@ -48373,3 +48373,51 @@ msgstr "Страница руководства по сабле"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr "Пожелтевшая страница руководства по сабле, один угол обуглен огнём. На ней восьмой приём Сабли радостного весеннего ветра под заглавием из пяти знаков: «Проводы у Длинной беседки». Ниже мелкая строка: «Передаётся дочерям рода Вэнь, чужой фамилии не передаётся».\n"
+
+msgctxt "crest"
+msgid "封"
+msgstr "Ф"
+
+msgctxt "crest"
+msgid "镖"
+msgstr "Ч"
+
+msgctxt "crest"
+msgid "邪"
+msgstr "Т"
+
+msgctxt "crest"
+msgid "尘"
+msgstr "Ц"
+
+msgctxt "crest"
+msgid "茅"
+msgstr "М"
+
+msgctxt "crest"
+msgid "月"
+msgstr "В"
+
+msgctxt "crest"
+msgid "烟"
+msgstr "Ш"
+
+msgctxt "crest"
+msgid "玄"
+msgstr "Б"
+
+msgctxt "crest"
+msgid "紫"
+msgstr "Х"
+
+msgctxt "crest"
+msgid "官"
+msgstr "Вл"
+
+msgctxt "crest"
+msgid "教"
+msgstr "Д"
+
+msgctxt "crest"
+msgid "灵"
+msgstr "Н"

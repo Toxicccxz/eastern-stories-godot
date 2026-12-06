@@ -9,6 +9,10 @@ extends RefCounted
 ## player, each a sentence shown while its `when` holds (EpilogueDefinition's cards read the same
 ## way). A faction none of whose lines holds is not on the page: one the player never dealt with.
 ## The page writes sentences, never numbers (owner 2026-11-09).
+##
+## 声望页 (DECISIONS「声望页」): a house hangs a banner — its `crest` (one character in the disc,
+## player text under the context `crest`), its cloth's colour `banner` — and has someone who
+## speaks for it, `face` (an NPC definition id: their picture once the player has met them).
 
 const LAYER_SECT: String = "sect"
 const LAYER_TIE: String = "tie"
@@ -30,6 +34,13 @@ var name: String = ""
 var layer: String = LAYER_SECT
 ## Where the house is, as the player knows the place (a region's name), as authored.
 var place: String = ""
+## The crest on the house's banner: one character, as authored (translated under `crest`).
+var crest: String = ""
+## The banner's cloth, "rrggbb".
+var banner: String = ""
+## Who speaks for the house: an NPC definition id (the id their card and pictures go by), "" for
+## nobody. Shown once the player has met them.
+var face: String = ""
 ## Traceability (LPC files, 剧情总纲 sections); never shown.
 var sources: Array[String] = []
 var lines: Array[Line] = []
@@ -46,7 +57,17 @@ func shown(test: Callable) -> Array[String]:
 	return result
 
 
-## {id, name, layer, place, sources?, lines: [{text, when}]}.
+## Whether the player is of the house: one of its lines asks their family alone, and it holds.
+func member(test: Callable) -> bool:
+	if not test.is_valid():
+		return false
+	for line: Line in lines:
+		if line.condition.when == JournalEntryDefinition.When.FAMILY and bool(test.call(line.condition)):
+			return true
+	return false
+
+
+## {id, name, layer, place, crest, banner, face?, sources?, lines: [{text, when}]}.
 static func from_record(reader: ContentRecordReader) -> FactionDefinition:
 	var definition := FactionDefinition.new()
 	definition.faction_id = StringName(reader.required_text("id"))
@@ -55,6 +76,13 @@ static func from_record(reader: ContentRecordReader) -> FactionDefinition:
 	if not LAYERS.has(definition.layer):
 		reader.fail("layer", "expected one of %s" % [LAYERS])
 	definition.place = reader.required_text("place")
+	definition.crest = reader.required_text("crest")
+	if definition.crest.length() > 1:
+		reader.fail("crest", "one character")
+	definition.banner = reader.required_text("banner")
+	if not definition.banner.is_empty() and (not definition.banner.is_valid_html_color() or definition.banner.length() != 6):
+		reader.fail("banner", "a colour as rrggbb")
+	definition.face = reader.text("face")
 	definition.sources = reader.text_list("sources")
 	for record: ContentRecordReader in reader.children("lines"):
 		var line := Line.new()
