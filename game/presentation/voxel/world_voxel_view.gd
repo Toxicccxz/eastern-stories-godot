@@ -250,7 +250,7 @@ func _process(delta: float) -> void:
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
 	if geometry.outside != null:
-		geometry.outside.advance(delta,_target,camera,lighting.environment.background_color,wind.direction,wind.strength)
+		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
 	_sync_story(delta)
 	if geometry.foliage != null:
