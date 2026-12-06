@@ -80,8 +80,8 @@ func _test_data() -> void:
 	var factions: Array[FactionDefinition] = GameContent.catalog().factions()
 	_check(factions.size() == 12, "twelve houses (%d)" % factions.size())
 	for faction: FactionDefinition in factions:
-		_check(faction.mark.length() == 1 and not marks.has(faction.mark), "%s: a crest of one character, its own (%s)" % [faction.faction_id, faction.mark])
-		marks[faction.mark] = true
+		_check(faction.crest.length() == 1 and not marks.has(faction.crest), "%s: a crest of one character, its own (%s)" % [faction.faction_id, faction.crest])
+		marks[faction.crest] = true
 		_check(faction.banner.length() == 6 and faction.banner.is_valid_html_color() and not cloths.has(faction.banner), "%s: a cloth colour of its own (%s)" % [faction.faction_id, faction.banner])
 		cloths[faction.banner] = true
 		_check(not faction.face.is_empty() and PersonPortraits.bust(faction.face) != null, "%s: someone speaks for it, and they have a picture (%s)" % [faction.faction_id, faction.face])
@@ -277,7 +277,7 @@ func _test_names(tree: SceneTree, host: Control) -> void:
 		house.faction_id = StringName("t%d" % made.size())
 		house.name = name
 		house.layer = FactionDefinition.LAYER_SECT
-		house.mark = "t"
+		house.crest = "t"
 		house.banner = "3f6f8f"
 		var item := StandingBanner.new(house)
 		host.add_child(item)
@@ -315,7 +315,7 @@ func _test_long_names(tree: SceneTree, host: Control) -> void:
 		house.name = row[0]
 		house.place = row[1]
 		house.layer = FactionDefinition.LAYER_TIE
-		house.mark = "t"
+		house.crest = "t"
 		house.banner = "3f6f8f"
 		var said: Array[String] = ["一句。"]
 		paper.show_house(house, said, null, false, false)

@@ -264,7 +264,7 @@ func _draw() -> void:
 	# The face's frame; without a face, the house's crest.
 	draw_rect(_face_at.grow(3.0), UiPalette.OUTLINE)
 	draw_rect(_face_at, cloth.darkened(0.35))
-	var crest: String = tr(_house.mark, "crest")
+	var crest: String = tr(_house.crest, "crest")
 	var brush: Font = GameTheme.brush_font()
 	if face.texture == null:
 		draw_circle(_face_at.get_center(), _face_at.size.x * 0.36, cloth.lightened(0.1) if not _secret() else UiPalette.CREST_NIGHT)

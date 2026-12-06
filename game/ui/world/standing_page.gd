@@ -9,7 +9,7 @@ extends Container
 ##
 ## Presentation only (owner 2026-12-05「甲」, the 旗阵 sample): which houses show, which sentences
 ## hold and in what order are FactionDefinition's, unchanged. The page adds a house's crest and
-## cloth colour (its `mark` and `banner`) and the face of whoever speaks for it (`face`), shown
+## cloth colour (its `crest` and `banner`) and the face of whoever speaks for it (`face`), shown
 ## once the player has met that person under any of their definitions (seen_npcs, through the
 ## card they share).
 

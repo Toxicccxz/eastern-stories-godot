@@ -88,7 +88,7 @@ static func squares(text: String) -> bool:
 
 ## The crest as the shown language writes it.
 func crest() -> String:
-	return "" if house == null else KoreanText.without_joiners(tr(house.mark, "crest"))
+	return "" if house == null else KoreanText.without_joiners(tr(house.crest, "crest"))
 
 
 ## The house's name as the cloth carries it. A control's translation comes with Korean's word

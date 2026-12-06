@@ -5,7 +5,7 @@
 			"name": "封山剑派",
 			"layer": "sect",
 			"place": "雪亭镇",
-			"mark": "封",
+			"crest": "封",
 			"banner": "3f6f8f",
 			"face": "common.npc.swordsman.master",
 			"sources": [
@@ -133,7 +133,7 @@
 			"name": "振远镖局",
 			"layer": "sect",
 			"place": "绮云镇",
-			"mark": "镖",
+			"crest": "镖",
 			"banner": "a5562a",
 			"face": "cloud.npc.b_header",
 			"sources": [
@@ -249,7 +249,7 @@
 			"name": "天邪派",
 			"layer": "sect",
 			"place": "水烟阁",
-			"mark": "邪",
+			"crest": "邪",
 			"banner": "5a3f7a",
 			"face": "common.npc.fighter.master",
 			"sources": [
@@ -394,7 +394,7 @@
 			"name": "绝尘派",
 			"layer": "sect",
 			"place": "青石村",
-			"mark": "尘",
+			"crest": "尘",
 			"banner": "68757c",
 			"face": "common.npc.juechen.master",
 			"sources": [
@@ -516,7 +516,7 @@
 			"name": "茅山派",
 			"layer": "sect",
 			"place": "灵心观",
-			"mark": "茅",
+			"crest": "茅",
 			"banner": "b0832c",
 			"face": "common.npc.taoist.taolord",
 			"sources": [
@@ -668,7 +668,7 @@
 			"name": "晚月庄",
 			"layer": "sect",
 			"place": "晚月庄",
-			"mark": "月",
+			"crest": "月",
 			"banner": "b0557a",
 			"face": "common.npc.dancer.master",
 			"sources": [
@@ -786,7 +786,7 @@
 			"name": "山烟寺",
 			"layer": "sect",
 			"place": "山烟寺",
-			"mark": "烟",
+			"crest": "烟",
 			"banner": "7a5a35",
 			"face": "common.npc.bonze.master",
 			"sources": [
@@ -891,7 +891,7 @@
 			"name": "步玄派",
 			"layer": "sect",
 			"place": "乔阴县城",
-			"mark": "玄",
+			"crest": "玄",
 			"banner": "2f6f5f",
 			"face": "common.npc.scholar.master",
 			"sources": [
@@ -1021,7 +1021,7 @@
 			"name": "花紫会",
 			"layer": "sect",
 			"place": "乔阴县城",
-			"mark": "紫",
+			"crest": "紫",
 			"banner": "7a3f8f",
 			"face": "common.npc.beggar.master",
 			"sources": [
@@ -1106,7 +1106,7 @@
 			"name": "官府",
 			"layer": "tie",
 			"place": "乔阴 · 天驼关 · 京师",
-			"mark": "官",
+			"crest": "官",
 			"banner": "8f2a1f",
 			"face": "choyin.npc.judgeman",
 			"sources": [
@@ -1281,7 +1281,7 @@
 			"name": "东方神教",
 			"layer": "secret",
 			"place": "绮云镇",
-			"mark": "教",
+			"crest": "教",
 			"banner": "2a2338",
 			"face": "latemoon.npc.room.annihi",
 			"sources": [
@@ -1456,7 +1456,7 @@
 			"name": "逆灵宫",
 			"layer": "secret",
 			"place": "野羊山北麓",
-			"mark": "灵",
+			"crest": "灵",
 			"banner": "1c2a24",
 			"face": "native.npc.shang_jue",
 			"sources": [
