@@ -38,10 +38,43 @@ const LORE := Color("9fc2ad")
 ## A speech bubble's paper and its darker edge; a key's bone tile.
 const PAPER := Color("f1e6c8")
 const PAPER_SIDE := Color("a38a5e")
+## 声望页: an official's ruled sheet (交情), a secret house's black card, the softer ink of a
+## paper's small writing, the dark disc a secret house's crest stands in.
+const PAPER_OFFICIAL := Color("e7e9d6")
+const PAPER_SECRET := Color("1c1714")
+const INK_SOFT := Color("6b5a44")
+const CREST_NIGHT := Color("0f0c0a")
 const BONE_TILE := Color("d8cdb6")
 const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
+## The 背包's 蓝印花布 (背包页, DECISIONS「背包页」): the dyed cloth, a patch sewn on it, the seam
+## round a patch, a row under the pointer and the row read, the undyed thread and the undyed side.
+const INDIGO := Color("27405a")
+const INDIGO_DEEP := Color("1f3447")
+const INDIGO_SEAM := Color("16283a")
+const INDIGO_HOVER := Color("314c66")
+const INDIGO_LIGHT := Color("3a5876")
+const COTTON := Color("c9d6dc")
+const UNDYED := Color("e6dcc2")
+## A section's patch (plain, under the pointer, not to be had), a place on the body (empty, with
+## something in it), a tied corner, and a row's name on the cloth.
+const INDIGO_PATCH := Color("2c4763")
+const INDIGO_PATCH_HOVER := Color("35557a")
+const INDIGO_PATCH_OFF := Color("22374c")
+const INDIGO_PLACE := Color("243a50")
+const INDIGO_PLACE_ON := Color("32506c")
+const INDIGO_KNOT := Color("3c5d7c")
+const COTTON_TEXT := Color("e4e9e6")
+## The paper tag: the wash behind the thing, a number's tile, better and worse in ink, its nail.
+const PAPER_WASH := Color("d9c9a3")
+const PAPER_TILE := Color("e3d6b4")
+const INK_BETTER := Color("3f7a2c")
+const INK_WORSE := Color("a3301f")
+const NAIL := Color("3a2b1c")
+## Writing on paper: its lines, and the smaller words beside them.
+const UMBER := Color("4a3a28")
+const SEPIA := Color("7a6247")
 ## The focus rim and cursor.
 const FOCUS := LANTERN
 ## A recess cut into the wood (a text field, a scroll track).

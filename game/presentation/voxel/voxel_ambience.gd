@@ -36,6 +36,11 @@ var night: float = 0.0
 ## 第十章 A (DECISIONS「风」): the map's guiding wind as the view gives it each frame (px space unit
 ## vector, ZERO still); dust with `follows_wind` drifts along it instead of its own `wind`.
 var guiding_wind: Vector2 = Vector2.ZERO
+## 风 (DECISIONS「风与落叶」): how hard the map's air blows (VoxelWind.strength, 0 still .. 1 a gale)
+## and where to, as the view gives them each frame: what hangs swings the wider, a flag flies the
+## harder, smoke leans along it. 0 (a bare ambience): each as it was built.
+var wind_blow: float = 0.0
+var wind_heading: Vector2 = Vector2.ZERO
 ## DECISIONS「氛围动画」: the view's camera. What stirs out of its sight is not moved (each
 ## frame's pose is the clock's, so it is where it should be when it comes back into sight), and a
 ## slow sway is written only once it has moved a step: a moved thing is work for the renderer
@@ -662,7 +667,7 @@ func advance(delta: float) -> void:
 	for puff: Dictionary in _near["_puffs"]:
 		var node: MeshInstance3D = puff["node"]
 		var life: float = fposmod(clock*0.28+float(puff["phase"]),1.0)
-		node.position = puff["base"]+Vector3(sin(life*4.0+float(puff["phase"])*6.0)*0.15+life*0.6,life*float(puff["rise"]),life*0.25)
+		node.position = puff["base"]+Vector3(sin(life*4.0+float(puff["phase"])*6.0)*0.15+life*0.6,life*float(puff["rise"]),life*0.25)+Vector3(wind_heading.x,0,wind_heading.y)*wind_blow*life*2.4
 		node.scale = Vector3.ONE*(0.5+life*2.2)*(1.0-smoothstep(0.75,1.0,life))
 	if lamp_shadows != _flags_still_shadow or _flags.size() != _flags_shadowed:
 		_flags_still_shadow = lamp_shadows
@@ -674,7 +679,7 @@ func advance(delta: float) -> void:
 	for flag: Dictionary in _near["_flags"]:
 		var cloth: Node3D = flag["node"]
 		var t: float = clock*3.2+float(flag["phase"])
-		cloth.rotation = Vector3(sin(t*1.7)*0.12,sin(t)*0.45+FLAG_REST.y,sin(t*2.3)*0.08)
+		cloth.rotation = Vector3(sin(t*1.7)*0.12*(1.0+wind_blow),sin(t)*0.45*(1.0+0.6*wind_blow)+FLAG_REST.y,sin(t*2.3)*0.08*(1.0+wind_blow))
 	for flame: Dictionary in _near["_flame_entries"]:
 		var node: Node3D = flame["node"]
 		node.scale.y = 0.75+0.35*absf(sin(clock*11.0+node.position.x*7.0))+0.15*sin(clock*23.0)
@@ -767,7 +772,7 @@ func advance(delta: float) -> void:
 	for hanging: Dictionary in _near["_swaying"]:
 		var node: Node3D = hanging["node"]
 		var t: float = clock*1.1+float(hanging["phase"])
-		var turn := Vector3(sin(t)*float(hanging["amount"]),0,sin(t*0.73+1.3)*float(hanging["amount"])*0.7)
+		var turn := Vector3(sin(t)*float(hanging["amount"]),0,sin(t*0.73+1.3)*float(hanging["amount"])*0.7)*(1.0+1.5*wind_blow)
 		var shown: Variant = hanging.get("shown")
 		if shown != null and absf(turn.x-(shown as Vector3).x) < SWAY_STEP and absf(turn.z-(shown as Vector3).z) < SWAY_STEP:
 			continue

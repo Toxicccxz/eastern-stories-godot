@@ -13,6 +13,8 @@ const CUT: float = 20.0
 const VIEW_RISE: float = 0.8667
 const PITCH: float = 112.0
 const PX: float = 4.0
+## How wide the small copy of the land is that shows far under every map.
+const FAR_WIDTH: int = 2048
 const COS_X: float = 0.7071
 const COS_Y: float = 0.4631
 const STEP_UP: float = 0.7557
@@ -246,7 +248,12 @@ func _run() -> void:
 	var forest: MultiMeshInstance3D = _trees(trees)
 	world.add_child(forest)
 	await _shoot(viewport, 8)
-	viewport.get_texture().get_image().save_png(out.path_join("land.png"))
+	var whole_land: Image = viewport.get_texture().get_image()
+	whole_land.save_png(out.path_join("land.png"))
+	# The same land, small: what shows far under every map (VoxelOutside; DECISIONS「地图外面」).
+	whole_land.resize(FAR_WIDTH, roundi(float(FAR_WIDTH) * whole_land.get_height() / whole_land.get_width()), Image.INTERPOLATE_LANCZOS)
+	whole_land.convert(Image.FORMAT_RGB8)
+	whole_land.save_png(out.path_join("land_far.png"))
 	print("LAND PNG ", size, " ", Time.get_ticks_msec() - began, " ms")
 	# Each road alone: the land only throws its shadows on it, what the land hides is left out.
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

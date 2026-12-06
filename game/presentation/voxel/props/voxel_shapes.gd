@@ -8,6 +8,9 @@ var _slots: Dictionary = {}
 var cube := BoxMesh.new()
 var stones: Dictionary[int, ArrayMesh] = {}
 var _pooled: StandardMaterial3D
+## The material of the ground's pooled boxes (a parent with meta `flat`) in place of the plain
+## one: the wet ground's (VoxelWetGround), the same picture while dry. Null: the plain one.
+var ground_material: Material
 const LIGHT_SPLIT_DEPTH: int = 12
 var spatial_batching: bool = false
 var spatial_cell_size: float = 12.0
@@ -80,7 +83,8 @@ static var flushed: Array[Dictionary] = []
 
 ## A colour key; "<hex>:gloss" is the same colour, wet and shiny (its own material);
 ## "<hex>:glow" gives off its own light (a red paper lantern, gilt letters catching the sun);
-## "<hex>:haze" is seen through, flat, as far hills in the mist (fainter by night); "<hex>:mist"
+## "<hex>:haze" is seen through, flat, as far hills in the mist (fainter by night, and as dark as
+## the night leaves the land: VoxelLighting, meta `day_color`); "<hex>:mist"
 ## is seen through but lit like the land (a cloud sea: white by day, dark blue by night).
 func color(hex: String) -> Color:
 	return Color.html(hex.get_slice(":",0))
@@ -619,7 +623,7 @@ func _add_batch(entry: Dictionary, transforms: Array, colors: PackedColorArray) 
 		multi.set_instance_color(i,colors[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = _plain_material() if colors.size()>0 else material(entry["color"])
+	instance.material_override = material(entry["color"]) if colors.is_empty() else (ground_material if ground_material != null and parent.get_meta("flat",false) else _plain_material())
 	# The ground's own boxes and stones lie flat: their shadows would fall on nothing, yet they
 	# would fill every shadow map pass (meta `flat` on the parent they are drawn into).
 	if entry["color"] in ["ffd88a","ffb858"] or String(entry["color"]).ends_with(":glow") or String(entry["color"]).ends_with(":haze") or String(entry["color"]).ends_with(":mist") or parent.get_meta("light_fixture",false) or parent.get_meta("flat",false):
@@ -664,6 +668,7 @@ func material(hex: String) -> StandardMaterial3D:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.albedo_color.a = 0.5
 			mat.set_meta("haze",[0.5,0.22])
+			mat.set_meta("day_color",color(hex))
 		if hex.ends_with(":mist"):
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			mat.roughness = 1.0

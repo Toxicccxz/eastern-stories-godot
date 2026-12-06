@@ -1,12 +1,22 @@
 {
-  "note": "野羊山: dry hot yellow by day; an ochre-red dusk; a cold starry night and midnight where the campfire is the brightest thing.",
+  "note": "野羊山: dry hot yellow by day; an ochre-red dusk; a cold indigo starry night and midnight where the campfire is the brightest thing. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "9c9a90", "ambient": "aaa69a", "sun": "dedacc", "note": "under cloud (DECISIONS「天气」): a dusty warm grey over the bare hill"},
-    "sky": {"dawn": "b8a898", "day": "7f8b8b", "dusk": "b4583a", "night": "111726", "midnight": "0a0f1e"},
-    "ambient": {"dawn": "c4b09a", "day": "c9b89c", "dusk": "c08a66", "night": "6d7ca6", "midnight": "5a6a98"},
+    "sky": {"dawn": "b8a898", "day": "7f8b8b", "dusk": "b4583a", "night": "1f2445", "midnight": "151932"},
+    "ambient": {"dawn": "c4b09a", "day": "c9b89c", "dusk": "c08a66", "night": "788bef", "midnight": "6477d5"},
     "ambient_energy": {"dawn": 0.4, "day": 0.42, "dusk": 0.42, "night": 0.3, "midnight": 0.26},
-    "sun": {"dawn": "ffcf9a", "day": "ffe2b8", "dusk": "ff8a46", "night": "9db5ec", "midnight": "8aa6e0"},
-    "sun_energy": {"dawn": 0.55, "day": 0.95, "dusk": 0.72, "night": 0.34, "midnight": 0.24}
+    "sun": {"dawn": "ffcf9a", "day": "ffe2b8", "dusk": "ff8a46", "night": "a3b3e9", "midnight": "93a4db"},
+    "sun_energy": {"dawn": 0.55, "day": 0.95, "dusk": 0.72, "night": 0.34, "midnight": 0.24},
+    "window_glow": 1.4,
+    "lamp_glow": 1.25,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "171b34", "midnight": "101326"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "8b98de", "midnight": "8998e3"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "a0b0e5", "midnight": "9db0eb"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

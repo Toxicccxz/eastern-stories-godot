@@ -1,12 +1,22 @@
 {
-  "note": "老松岭: green and dim under the pines by day; a short amber dusk, soon night; a silver-blue moon night and midnight (the fireflies' hour, the moon flecks' night).",
+  "note": "老松岭: green and dim under the pines by day; a short amber dusk, soon night; a pine-teal moon night and midnight (the fireflies' hour, the moon flecks' night). By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "7e8c86", "ambient": "8e9c96", "sun": "ccd4cc", "note": "under cloud (DECISIONS「天气」): a dark green-grey under the pines"},
-    "sky": {"dawn": "b5bfae", "day": "9db3a4", "dusk": "b88c74", "night": "0e1622", "midnight": "0a1020"},
-    "ambient": {"dawn": "a8b49c", "day": "b6c2a2", "dusk": "a89a88", "night": "6a80aa", "midnight": "5c72a4"},
+    "sky": {"dawn": "b5bfae", "day": "9db3a4", "dusk": "b88c74", "night": "183940", "midnight": "122d33"},
+    "ambient": {"dawn": "a8b49c", "day": "b6c2a2", "dusk": "a89a88", "night": "568e94", "midnight": "497f85"},
     "ambient_energy": {"dawn": 0.4, "day": 0.42, "dusk": 0.4, "night": 0.4, "midnight": 0.4},
-    "sun": {"dawn": "ffd8a8", "day": "ffe8c0", "dusk": "ff9e62", "night": "a6c0f0", "midnight": "a0bcf4"},
-    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.62, "night": 0.45, "midnight": 0.48}
+    "sun": {"dawn": "ffd8a8", "day": "ffe8c0", "dusk": "ff9e62", "night": "9cc7cd", "midnight": "94c4cb"},
+    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.62, "night": 0.45, "midnight": 0.48},
+    "window_glow": 1.4,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "122b30", "midnight": "0e2226"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "74a4a9", "midnight": "71a5ab"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "90b8be", "midnight": "8cb9c0"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "outside": "mist",
   "camera_size": 21,
   "note": "lakebottom1/2.c: all ice, pure white like the north's 玄冰, lit from below by glowing weed; the way in frozen over behind you; west the hall opens wide under a half-clear vault with fish going by beyond it, the white dragons, their pool, the ice stair winding up. Not 冻伤: the lake itself never freezes.",
   "edge": {

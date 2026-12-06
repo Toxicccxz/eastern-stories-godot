@@ -37,6 +37,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary) -> bool:
 			_whisk(data)
 		"broom":
 			_broom(data)
+		"brush":
+			_brush(data)
 		"fan":
 			_fan(data)
 		"scissors":
@@ -326,6 +328,22 @@ func _whisk(data: Dictionary) -> void:
 	for i: int in 9:
 		var a: float = i * TAU / 9
 		_t(Vector3(cos(a) * 0.03, -0.27, sin(a) * 0.03), Vector3(0.03, 0.42, 0.03), hair, Vector3(sin(a) * 0.12, 0, cos(a) * 0.12))
+
+
+## 毛笔: a thin bamboo shaft, a band where the tuft is set, the tuft tapering to its point;
+## `worn` (a brush written down to a stub): the tuft short and blunt.
+func _brush(data: Dictionary) -> void:
+	_b(Vector3(0, 0.14, 0), Vector3(0.04, 0.64, 0.04), _c(data, "shaft", "a8865a"))
+	_b(Vector3(0, 0.45, 0), Vector3(0.046, 0.03, 0.046), _c(data, "band", "3a2a20"))
+	_b(Vector3(0, -0.19, 0), Vector3(0.052, 0.04, 0.052), _c(data, "band", "3a2a20"))
+	var tip: String = _c(data, "tip", "2a2420")
+	if bool(data.get("worn", false)):
+		_b(Vector3(0, -0.24, 0), Vector3(0.056, 0.07, 0.056), tip)
+		_b(Vector3(0, -0.285, 0), Vector3(0.04, 0.025, 0.04), tip)
+	else:
+		_b(Vector3(0, -0.25, 0), Vector3(0.05, 0.09, 0.05), tip)
+		_b(Vector3(0, -0.32, 0), Vector3(0.034, 0.06, 0.034), tip)
+		_b(Vector3(0, -0.365, 0), Vector3(0.016, 0.035, 0.016), tip)
 
 
 ## 扫把: a long handle and a fan of bristles.

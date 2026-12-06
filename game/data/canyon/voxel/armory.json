@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 19,
   "note": "兵器库 (blackmarket.c): a chamber cut into the rock behind 隘口中道's smooth west wall; 墙上挂满了各式各样的武器, a great 「武」 written on the north wall; the 后备兵 among the racks. Its one door opens east onto the pass.",

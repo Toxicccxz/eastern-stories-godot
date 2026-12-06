@@ -107,6 +107,35 @@ func lit(index: int) -> bool:
 	return _span_at(index) >= 0
 
 
+## Where lit place `index` (of `spans`) stands on the screen: on the line that holds most of it
+## (a word that wraps is not framed across two lines); an empty rectangle for none.
+func span_rect(index: int) -> Rect2:
+	if index < 0 or index >= spans.size() or not is_inside_tree():
+		return Rect2()
+	var server: TextServer = TextServerManager.get_primary_interface()
+	var best := Rect2()
+	var most: int = 0
+	for at: int in _paragraph.get_line_count():
+		var line: RID = _paragraph.get_line_rid(at)
+		var x: float = 0.0
+		var from: float = -1.0
+		var to: float = 0.0
+		var count: int = 0
+		for glyph: Dictionary in server.shaped_text_get_glyphs(line):
+			var width: float = float(glyph.get("advance", 0.0)) * maxi(int(glyph.get("repeat", 1)), 1)
+			var start: int = int(glyph.get("start", 0))
+			if start >= spans[index].x and start < spans[index].y:
+				if from < 0.0:
+					from = x
+				to = x + width
+				count += 1
+			x += width
+		if count > most:
+			most = count
+			best = Rect2(from, _tops[at], to - from, server.shaped_text_get_ascent(line) + server.shaped_text_get_descent(line))
+	return get_global_transform() * best if best.has_area() else Rect2()
+
+
 ## How bright the character at `index` is now: 0 its colour, 1 white (tests, the kit).
 func brightness(index: int) -> float:
 	var span: int = _span_at(index)

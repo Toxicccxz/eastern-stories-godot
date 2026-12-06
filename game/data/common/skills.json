@@ -205,10 +205,31 @@
 				"kee": 40,
 				"fail": "你的体力不够练这门刀法，还是先休息休息吧。"
 			},
+			"groups": ["护", "撩", "劈"],
+			"perform": [
+				"longpavilion",
+				"lonelylamp"
+			],
+			"perform_rules": {
+				"longpavilion": {
+					"when": {"all": [{"mark": "学了长亭送人远"}, {"not": {"mark": "学了孤灯照人眠"}}]},
+					"numbers": {
+						"force": 15
+					}
+				},
+				"lonelylamp": {"when": {"mark": "学了孤灯照人眠"}}
+			},
+			"skeleton": {
+				"earn": "chain_changed_move",
+				"style_word": "换刀",
+				"style_line": "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。",
+				"earn_label": "连"
+			},
 			"actions": [
 				{
 					"id": "chun-feng-fu-ren-zui",
 					"tag": "heavy",
+					"group": "劈",
 					"action": "$N使一招「春风拂人醉」，手中$w轻飘飘地向$n的$l斩去！",
 					"damage": 200,
 					"damage_type": "割伤"
@@ -216,6 +237,7 @@
 				{
 					"id": "yuan-shan-ban-ren-chi",
 					"tag": "quick",
+					"group": "撩",
 					"action": "$N金刃劈风，$w随著一招「远山伴人痴」由下而上撩往$n的$l",
 					"damage": 40,
 					"damage_type": "割伤"
@@ -223,6 +245,7 @@
 				{
 					"id": "fei-hua-zhu-ren-xiang",
 					"tag": "feint",
+					"group": "撩",
 					"action": "$N身形一转，一招「飞花逐人香」$w刀光不定，斩向$n的$l",
 					"damage": 20,
 					"damage_type": "割伤"
@@ -230,12 +253,14 @@
 				{
 					"id": "liu-ye-sui-ren-xiao",
 					"tag": "quick",
+					"group": "撩",
 					"action": "$N舞动$w，一招「柳叶随人笑」迅捷无伦地劈向$n的$l",
 					"damage_type": "擦伤"
 				},
 				{
 					"id": "qian-ying-re-ren-lian",
 					"tag": "feint",
+					"group": "撩",
 					"action": "$N手中$w一晃，一招「倩影惹人怜」往$n的$l斜斜砍出一刀",
 					"damage": 40,
 					"damage_type": "擦伤"
@@ -243,6 +268,7 @@
 				{
 					"id": "lu-xue-sui-ren-ying",
 					"tag": "heavy",
+					"group": "劈",
 					"action": "$N提刀过肩，蓄劲发力，一招「芦雪碎人影」直劈$n$l",
 					"damage": 40,
 					"damage_type": "擦伤"
@@ -250,6 +276,7 @@
 				{
 					"id": "cai-die-zhuo-ren-yi",
 					"tag": "guard",
+					"group": "护",
 					"action": "$N移步侧身，使一招「彩蝶灼人衣」刀光霍霍斩向$n的$l",
 					"damage": 40,
 					"damage_type": "擦伤"
@@ -1379,8 +1406,34 @@
 			],
 			"legacy_source": "daemon/skill/mysterrier.c",
 			"perform": [
-				"hasten"
+				"hasten",
+				"backstroke",
+				"hiddenstroke"
 			],
+			"perform_rules": {
+				"backstroke": {
+					"when": {
+						"all": [
+							{
+								"mark": "学了回锋"
+							},
+							{
+								"not": {
+									"mark": "学了藏锋"
+								}
+							}
+						]
+					},
+					"numbers": {
+						"force": 10
+					}
+				},
+				"hiddenstroke": {
+					"when": {
+						"mark": "学了藏锋"
+					}
+				}
+			},
 			"practice": {
 				"kee": 20,
 				"sen": 20,
@@ -1494,10 +1547,23 @@
 					"只听见$n的$l「喀」地一声 ..."
 				]
 			},
+			"groups": ["黏", "晃", "掼"],
+			"skeleton": {
+				"earn": "opponent_landed",
+				"style_word": "讨打",
+				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。",
+				"earn_label": "讨",
+				"npc_if": {
+					"when": "own_last_struck",
+					"do": "sui-gun-shang-shen",
+					"else_pool": ["cuo-hui-shou", "liang-shang-jun-zi"]
+				}
+			},
 			"actions": [
 				{
 					"id": "du-long-pu-zhou",
 					"tag": "quick",
+					"group": "黏",
 					"action": "$N左掌微分，右手一长使出一招「毒龙扑舟」，抓向$n的$l",
 					"force": 160,
 					"damage_type": "抓伤"
@@ -1505,6 +1571,7 @@
 				{
 					"id": "cuan-guo-shou",
 					"tag": "heavy",
+					"group": "掼",
 					"action": "$N倏地一个转身，双手一翻「撺锅手」直掼$n$l",
 					"force": 140,
 					"damage_type": "瘀伤"
@@ -1512,6 +1579,7 @@
 				{
 					"id": "cuo-hui-shou",
 					"tag": "feint",
+					"group": "晃",
 					"action": "$N身子微斜，随即跨出一步，左手忽掌忽爪使出「撮灰手」，拍向$n的$l",
 					"force": 120,
 					"damage_type": "瘀伤"
@@ -1519,6 +1587,7 @@
 				{
 					"id": "qing-she-shi-duan-jin",
 					"tag": "guard",
+					"group": "黏",
 					"action": "$N使出「青蛇十段锦」，双手滑溜异常对准$n的$l抓去",
 					"force": 140,
 					"damage_type": "抓伤"
@@ -1526,6 +1595,7 @@
 				{
 					"id": "liang-shang-jun-zi",
 					"tag": "feint",
+					"group": "晃",
 					"action": "$N左手虚晃，右掌飘飘，一招「梁上君子」击向$n$l",
 					"force": 150,
 					"damage_type": "瘀伤"
@@ -1533,6 +1603,7 @@
 				{
 					"id": "bo-cao-xun-lv",
 					"tag": "heavy",
+					"group": "掼",
 					"action": "$N使出「拨草寻履」，凌空跃起，冷不防在落地前对准$n$l踢出一脚",
 					"force": 180,
 					"damage_type": "瘀伤"
@@ -1540,6 +1611,7 @@
 				{
 					"id": "sui-gun-shang-shen",
 					"tag": "quick",
+					"group": "黏",
 					"action": "$N右手在$n$l划过，随後一招「随棍上身」左爪又向同一方位抓到",
 					"force": 100,
 					"damage_type": "抓伤"

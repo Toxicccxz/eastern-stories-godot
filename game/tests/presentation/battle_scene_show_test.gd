@@ -18,12 +18,18 @@ var failures: Array[String] = []
 var _root: Node3D
 var _view: WorldVoxelView
 var _show: BattleSceneShow
+## 战斗观感 B: the moments the show told (BattleSceneShow.impact): [power, fatal] each.
+var _impacts: Array = []
+var _slow_pace: float = 1.0
+var _watch: Callable
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_feel_keys()
 	_sound_ration()
 	_volume_setting()
+	# (The sections that time a blow's steps: without the felling blow's slow motion.)
+	_slow_motion(false)
 	await _feel_off_moves_nothing(tree)
 	await _templates(tree)
 	await _signatures(tree)
@@ -31,6 +37,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _heavy_aftermath(tree)
 	await _limbs(tree)
 	_fall_curve()
+	_slow_motion(true)
 	await _blow_effects(tree)
 	await _stage_answers(tree)
 	await _specials(tree)
@@ -103,9 +110,9 @@ func _volume_setting() -> void:
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = (v9.replace("schema_version=9", "schema_version=10") + "master_volume=150\n").to_utf8_buffer()
 	check(not repository.load().succeeded(), "over 100 rejects")
 	check(not ApplicationSettingsSnapshot.defaults().with_master_volume(-1).is_valid() and ApplicationSettingsSnapshot.defaults().with_master_volume(0).is_valid(), "0–100 is the range")
-	var written: ApplicationSettingsResult = repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(35).with_ui_scale(125))
+	var written: ApplicationSettingsResult = repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(35).with_ui_scale(150))
 	var back: ApplicationSettingsResult = repository.load()
-	check(written.succeeded() and back.succeeded() and back.snapshot().master_volume() == 35 and back.snapshot().ui_scale() == 125, "35 % round-trips beside the other settings")
+	check(written.succeeded() and back.succeeded() and back.snapshot().master_volume() == 35 and back.snapshot().ui_scale() == 150, "35 % round-trips beside the other settings")
 	var bus: int = AudioServer.get_bus_index(&"Master")
 	var before_db: float = AudioServer.get_bus_volume_db(bus)
 	var before_mute: bool = AudioServer.is_bus_mute(bus)
@@ -257,7 +264,8 @@ func _camera_and_stance(tree: SceneTree) -> void:
 	await tree.create_timer(1.6).timeout
 	check(me.position.is_equal_approx(Vector3.ZERO), "apart again")
 	_show.end()
-	check(is_equal_approx(_view.zoom(), 1.0) and _show.effect_count() == 0, "the end: the camera back, nothing left in the scene")
+	await tree.create_timer(0.8).timeout
+	check(is_equal_approx(_view.zoom(), 1.0) and is_equal_approx(_view.nudged(), 1.0) and _show.effect_count() == 0, "the end: the camera back, nothing left in the scene")
 	# The zoom's feel off: the camera never moves.
 	GameContent.catalog().pacing().feel = TestFeel.production.but({"battle_zoom_ms": 0})
 	_show.begin(_view)
@@ -531,35 +539,91 @@ func _blow_effects(tree: SceneTree) -> void:
 	dart = _effect_named("Thrown")
 	check(dart != null and dart.global_position.y > 1.3, "parried: it flies up off the guard (%.2f)" % (dart.global_position.y if dart != null else -1.0))
 	await tree.create_timer(3.0).timeout
-	# The base answers through the show: a 重 that lands makes its bricks hop under the one hit, a
-	# special's opening and a felling blow make it flare.
+	# The ground answers through the show: a 重 that lands sends a ripple out from the ring, a
+	# special's opening and a felling blow light it.
 	var arena := BattleArena.new()
 	_root.add_child(arena)
 	var spots: Array[Vector2] = [Vector2(0, 0), Vector2(0, 48)]
-	arena.lay(spots, spots[0], CombatEncounterMode.Value.LETHAL)
-	arena.skip()
-	arena._process(0.0)
+	arena.lay(spots, CombatEncounterMode.Value.LETHAL, 0.0)
 	_show.stage = arena
+	_impacts.clear()
+	var seen: Dictionary = _watch_moment(tree)
 	_show.windup(ME)
 	await tree.create_timer(0.8).timeout
 	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), true)
 	await tree.create_timer(1.0).timeout
-	check(arena.jolting() and arena.lifted_bricks() > 0 and arena.lifted_bricks() < arena.brick_count() and arena.lift_at(Vector3(0, 0, 1.5)) > 0.0, "a 重 that lands: the bricks under the one hit are in the air, the far ones lie still (%d of %d)" % [arena.lifted_bricks(), arena.brick_count()])
-	check(arena.flaring(), "a felling blow: the braziers flare")
+	check(arena.rippling() and arena.backdrop.ring_wave > 0.0 and arena.backdrop.ring_wave < 1.0, "a 重 that lands: a ripple is going out from the ring (%.2f)" % arena.backdrop.ring_wave)
+	check(arena.flaring() and arena.backdrop.ring_glow > 0.0, "a felling blow: the ring is lit")
+	# 战斗观感 B: the moment it landed — the map darker and the dark drawn in to the ring, the
+	# camera punched in, and the panel told (its ink, the number, the strip).
+	var burst_data: Dictionary = BattleArena.data()["impact"]["burst"]
+	check(_impacts.size() == 1 and _impacts[0][1] == true and is_equal_approx(float(_impacts[0][0]), float(burst_data["powers"]["fatal"])), "a felling blow's moment told once, at its power: %s" % [_impacts])
+	check(arena.pulsing() and float(arena.backdrop.parameter("draw_in")) > 0.0 and float(arena.backdrop.parameter("veil_strength")) > float(BattleArena.data()["looks"][arena.look_key]["backdrop"]["strength"]), "the map round the fight darker, the dark drawn in (%.2f, %.2f)" % [float(arena.backdrop.parameter("draw_in")), float(arena.backdrop.parameter("veil_strength"))])
+	check(_show.punched() and _view.nudged() < 1.0 and _view.nudged() >= float(burst_data["zoom"]) * 0.85, "the camera punched in (%.2f)" % _view.nudged())
 	await tree.create_timer(4.0).timeout
-	check(not arena.jolting() and not arena.flaring(), "and the base is at rest again")
-	_show.play_line(BattleNarrationLine.new("x").with_special(ME, "「封」"))
-	check(arena.flaring(), "a special's opening: they flare")
-	# One who joins while it flares: the base built again starts at rest.
-	arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-	var wide: Array[Vector2] = [Vector2(0, 0), Vector2(0, 48), Vector2(0, 400)]
-	arena.grow_to(wide, wide[0])
-	arena._process(0.016)
-	var flames_wild: bool = false
-	for flame: MeshInstance3D in arena._flames:
-		flames_wild = flames_wild or flame.scale.y > 3.0
-	check(not arena.flaring() and not arena.jolting() and not flames_wild, "built again mid-flare: at rest, no flame out of size")
+	check(not arena.rippling() and not arena.flaring() and is_zero_approx(arena.backdrop.ring_wave) and is_zero_approx(arena.backdrop.ring_glow), "and the ground is at rest again")
+	check(not arena.pulsing() and is_zero_approx(float(arena.backdrop.parameter("draw_in"))) and is_equal_approx(float(arena.backdrop.parameter("veil_strength")), float(BattleArena.data()["looks"][arena.look_key]["backdrop"]["strength"])), "the dark back where it was")
+	check(_show.punched() and _view.nudged() < 1.0, "a felling blow's punch stays in until the fight's end")
+	# 战斗观感 B, the second round: the 重 gathered light, the ground was thrown out round the one
+	# struck, and the felling blow ran in slow motion with the camera shaken — all over by now.
+	_unwatch(tree)
+	var slowing: Dictionary = burst_data["slow"]
+	check(is_equal_approx(float(seen["pace"]), float(slowing["pace"])) and is_equal_approx(float(seen["fall"]), float(slowing["pace"])), "the felling blow in slow motion: the show and the fall at %.2f (%.2f, %.2f)" % [float(slowing["pace"]), float(seen["pace"]), float(seen["fall"])])
+	check(is_equal_approx(_show.pace_now(), 1.0) and is_equal_approx(_view.fall_pace, 1.0), "then at its own pace again")
+	# (Shaken through the camera: this view has one only when it was built.)
+	check(bool(seen["shook"]) == (BattlePace.hit_flash and _view.camera != null) and not _view.shaking(), "the camera shaken for the felling blow, still again (%s)" % [seen["shook"]])
+	_view.shake(0.1, 0.2, Vector2.UP)
+	check(_view.shaking(), "a shake asked of the view: it shakes")
+	_view.shake(0.0, 0.0)
+	check(not _view.shaking() and _view.shake_offset() == Vector3.ZERO, "and is still when told to be")
+	check(bool(seen["shock"]) and _effect_named("Shock") == null, "the ground thrown out round the one struck, gone again")
+	# 战斗观感 C: what is thrown out is the ground's own.
+	var shock: Dictionary = BattleArena.data().get("impact", {}).get("burst", {}).get("shock", {})
+	var on_grass: Dictionary = BattleSceneShow.shock_on(shock, "grass")
+	var on_wood: Dictionary = BattleSceneShow.shock_on(shock, "floor_wood")
+	var nowhere: Dictionary = BattleSceneShow.shock_on(shock, "")
+	check(on_grass.get("ground") == "grass" and on_wood.get("ground") == "floor_wood" and on_grass.get("colour") != on_wood.get("colour") and float(on_grass.get("lift", 0.0)) > 0.0 and not on_grass.has("grounds") and not on_grass.has("kinds"), "leaves off grass, splinters off a wooden floor: each ground its own pieces (%s | %s)" % [on_grass.get("colour"), on_wood.get("colour")])
+	check(nowhere.get("ground") == "" and nowhere.get("colour") == shock.get("colour") and int(nowhere.get("count", 0)) == int(shock.get("count", 0)), "ground no entry names: the pale flecks as before")
+	for entry: Dictionary in shock.get("grounds", []):
+		check(not (entry.get("kinds", []) as Array).is_empty() and Color.html_is_valid(String(entry.get("colour", ""))) and (entry.get("shape", [1, 1, 1]) as Array).size() == 3, "a ground's entry names its kinds, a colour and a shape of three: %s" % [entry.get("kinds")])
+	check(bool(seen["gather"]) == GraphicsQuality.stage_lights(), "the 重 gathered light as it was wound up (%s)" % [seen["gather"]])
+	# A 重 that does not fell: the moment at its own power, the camera back after it.
+	_show.end()
+	_show.begin(_view)
+	_show.stage = arena
+	_impacts.clear()
+	seen = _watch_moment(tree)
+	_show.windup(ME)
+	await tree.create_timer(0.8).timeout
+	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), false)
+	await tree.create_timer(1.0).timeout
+	check(_impacts.size() == 1 and _impacts[0][1] == false and is_equal_approx(float(_impacts[0][0]), float(burst_data["powers"]["heavy"])) and _show.punched() and _show.blows_playing(), "a 重 that lands: its moment, the camera in: %s" % [_impacts])
+	await tree.create_timer(4.0).timeout
+	check(not _show.punched() and is_equal_approx(_view.nudged(), 1.0) and not _show.blows_playing(), "then the camera is back (%.2f)" % _view.nudged())
+	_unwatch(tree)
+	check(is_equal_approx(float(seen["pace"]), 1.0) and not bool(seen["shook"]) and bool(seen["shock"]), "a 重 that does not fell: no slow motion, the camera not shaken, the ground thrown out all the same (%s)" % [seen])
+	# A 快 that lands has no such moment; neither has anything with the feel's time off.
+	_impacts.clear()
+	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.QUICK, 0), false)
+	await tree.create_timer(2.0).timeout
+	check(_impacts.is_empty() and not _show.punched(), "a 快: no moment")
+	GameContent.catalog().pacing().feel = TestFeel.production.but({"impact_burst_ms": 0})
+	_show.windup(ME)
+	await tree.create_timer(0.8).timeout
+	_show.play_line(_strike(ME, YOU, Outcome.HIT, &"sword").with_ring(CombatMoveTags.HEAVY, 0), false)
+	await tree.create_timer(1.0).timeout
+	check(_impacts.is_empty() and not _show.punched() and not arena.pulsing(), "impact_burst_ms 0: no moment")
+	TestFeel.use()
 	await tree.create_timer(3.0).timeout
+	_show.play_line(BattleNarrationLine.new("x").with_special(ME, "「封」"))
+	check(arena.flaring(), "a special's opening: it is lit")
+	# One who joins while it is lit: the ring widens round them and comes to rest all the same.
+	arena.ripple(0.2)
+	var before: float = arena.radius()
+	var wide: Array[Vector2] = [Vector2(0, 0), Vector2(0, 48), Vector2(0, 400)]
+	arena.grow_to(wide)
+	await tree.create_timer(3.0).timeout
+	check(arena.radius() > before and is_equal_approx(float(arena.backdrop.parameter("ring_radius")), arena.radius()) and not arena.flaring() and not arena.rippling() and is_zero_approx(arena.backdrop.ring_glow), "one who joins mid-flare: the ring wider (%.2f), at rest" % arena.radius())
 	_show.stage = null
 	arena.queue_free()
 	# A beast leaps all the way to the one it strikes at.
@@ -585,39 +649,36 @@ func _blow_effects(tree: SceneTree) -> void:
 	TestFeel.restore()
 
 
-## 战斗特效: the base answers — its bricks hop under a blow with weight, its braziers and flags
-## flare; not while it is being laid or taken down.
+## 战斗特效: the ground answers — a ripple goes out from the ring under a blow with weight, the
+## ring is lit; no ripple while it is being drawn, neither as it fades.
 func _stage_answers(tree: SceneTree) -> void:
 	TestFeel.use()
 	for mode: int in [CombatEncounterMode.Value.LETHAL, CombatEncounterMode.Value.SPAR]:
 		var arena := BattleArena.new()
 		_root.add_child(arena)
 		var spots: Array[Vector2] = [Vector2(-24, 0), Vector2(24, 0)]
-		arena.lay(spots, spots[0], mode)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		check(arena.laying() and not arena.jolting(), "while it is laid: no hop")
+		arena.lay(spots, mode, 1.0)
+		arena.ripple(0.2)
+		check(arena.laying() and not arena.rippling(), "while it is drawn: no ripple")
 		arena.skip()
-		arena._process(0.0)
 		await tree.process_frame
-		check(not arena.laying() and not arena.jolting() and not arena.flaring(), "mode %d: laid, at rest" % mode)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		arena._process(0.1)
-		check(arena.jolting() and arena.lift_at(Vector3.ZERO) > 0.09 and arena.lift_at(Vector3(1.0, 0, 0)) < arena.lift_at(Vector3.ZERO) and is_zero_approx(arena.lift_at(Vector3(3.0, 0, 0))), "a hop: highest at its middle, none past its reach (%.3f, %.3f)" % [arena.lift_at(Vector3.ZERO), arena.lift_at(Vector3(1.0, 0, 0))])
-		arena._process(0.4)
-		check(not arena.jolting() and is_zero_approx(arena.lift_at(Vector3.ZERO)), "then every brick lies where it lay")
-		arena.flare(1.3, 0.4)
-		check(arena.flaring(), "a flare: the braziers or the flags answer")
-		arena._process(0.2)
-		var flags: Array = arena.find_children("Flag", "Node3D", false, false)
-		var braziers: Array = arena.find_children("Brazier", "Node3D", false, false)
-		check(not flags.is_empty() or not braziers.is_empty(), "the base has corners to answer with (%d flags, %d braziers)" % [flags.size(), braziers.size()])
-		if not flags.is_empty():
-			check(flags.any(func(flag: Node3D) -> bool: return not is_zero_approx(flag.rotation.z)), "a flag snaps")
-		arena._process(0.3)
-		check(not arena.flaring() and (flags.is_empty() or flags.all(func(flag: Node3D) -> bool: return is_zero_approx(flag.rotation.z))), "and is over: the flags hang still")
+		check(not arena.laying() and is_equal_approx(arena.backdrop.ring_drawn, 1.0) and not arena.rippling() and not arena.flaring(), "mode %d: drawn, at rest" % mode)
+		arena.ripple(0.2)
+		await tree.create_timer(0.1).timeout
+		check(arena.rippling() and arena.backdrop.ring_wave > 0.0 and arena.backdrop.ring_wave < 1.0, "a ripple: on its way out (%.2f)" % arena.backdrop.ring_wave)
+		await tree.create_timer(0.2).timeout
+		check(not arena.rippling() and is_zero_approx(arena.backdrop.ring_wave), "then the ring lies as it lay")
+		arena.flare(1.3, 0.2)
+		var lit: float = arena.backdrop.ring_glow
+		check(arena.flaring() and lit > 0.5, "a flare: the ring lit at once (%.2f)" % lit)
+		await tree.create_timer(0.1).timeout
+		check(arena.backdrop.ring_glow < lit and (arena.backdrop.parameter("ring_glow_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"][arena.look_key]["ring_glow"]))), "dying away, in its look's colour")
+		await tree.create_timer(0.2).timeout
+		check(not arena.flaring() and is_zero_approx(arena.backdrop.ring_glow), "and is over")
 		arena.take_down(0.3)
-		arena.jolt(Vector3.ZERO, 1.5, 0.1, 0.2)
-		check(not arena.jolting(), "coming down: no hop")
+		arena.ripple(0.2)
+		arena.flare(1.3, 0.2)
+		check(not arena.rippling() and not arena.flaring(), "fading: no ripple, no flare")
 		arena.queue_free()
 		await tree.process_frame
 	TestFeel.restore()
@@ -703,15 +764,19 @@ func _specials(tree: SceneTree) -> void:
 	_show.special_gather(ME, 2.4)
 	var light: OmniLight3D = _effect_named("SpecialLight") as OmniLight3D
 	check(light != null and light.light_color.is_equal_approx(blue) and _effect_named("Charge") != null, "a special opens: the figure gathers in a light of its school's colour")
-	check(_show.pushed() and _view.zoom() < before, "the camera pushes in (%.3f from %.3f)" % [_view.zoom(), before])
+	await tree.process_frame
+	await tree.process_frame
+	# 战斗观感 B: the push is the view's nudge — a share on top of wherever the fight's frame holds it.
+	check(_show.pushed() and _view.nudged() < 1.0 and is_equal_approx(_view.zoom(), before), "the camera pushes in (nudged to %.3f, the frame's zoom kept at %.3f)" % [_view.nudged(), _view.zoom()])
 	var moments: Dictionary = BattleArena.data()["special"]
 	check(float(moments["short_hold"]) < float(moments["push_from"]) and float(moments["hold"]) >= float(moments["push_from"]), "the data: a full moment has the push, a short one is under its least")
+	var pushed_to: float = _view.nudged()
 	_show.special_gather(YOU, 2.4)
-	check(is_equal_approx(_show._pushed_from, before), "another opening meanwhile: no second push")
+	check(_show.pushed() and is_equal_approx(_view.nudged(), pushed_to), "another opening meanwhile: no second push")
 	await tree.create_timer(1.0).timeout
 	check(light != null and is_instance_valid(light) and light.light_energy > 0.5, "the light comes up (%.2f)" % (light.light_energy if is_instance_valid(light) else -1.0))
 	await tree.create_timer(4.0).timeout
-	check(not _show.pushed() and is_equal_approx(_view.zoom(), before) and _effect_named("SpecialLight") == null, "the moment over: the camera back, the light out")
+	check(not _show.pushed() and is_equal_approx(_view.nudged(), 1.0) and is_equal_approx(_view.zoom(), before) and _effect_named("SpecialLight") == null, "the moment over: the camera back, the light out")
 	# A 重 gathers the school's 气.
 	_show.windup(ME)
 	var gather: Node3D = _effect_named("Charge")
@@ -940,6 +1005,7 @@ func _setup(tree: SceneTree, people: bool = false) -> void:
 		body.position = Vector3(0, 0.9, 0)
 		model.add_child(body)
 	_show = BattleSceneShow.new()
+	_show.impact.connect(func(_line: BattleNarrationLine, power: float, fatal: bool) -> void: _impacts.append([power, fatal]))
 	_root.add_child(_show)
 
 
@@ -958,6 +1024,36 @@ func _model(id: StringName) -> Node3D:
 
 func _ghost() -> Node3D:
 	return _effect_named("Afterimage")
+
+
+## The felling blow's slow motion off (a pace of 1), and as the data has it again.
+func _slow_motion(on: bool) -> void:
+	var slowing: Dictionary = BattleArena.data()["impact"]["burst"]["slow"]
+	if not on:
+		_slow_pace = float(slowing["pace"])
+	slowing["pace"] = _slow_pace if on else 1.0
+
+
+## What is seen of a blow's moment from now on, frame by frame (战斗观感 B): the slowest pace of
+## the show and of the falls, whether the camera shook, the ground was thrown out, light was
+## gathered.
+func _watch_moment(tree: SceneTree) -> Dictionary:
+	var seen: Dictionary = {"pace": 1.0, "fall": 1.0, "shook": false, "shock": false, "gather": false, "ghosts": 0}
+	_watch = func() -> void:
+		seen["pace"] = minf(float(seen["pace"]), _show.pace_now())
+		seen["fall"] = minf(float(seen["fall"]), _view.fall_pace)
+		seen["shook"] = bool(seen["shook"]) or _view.shaking()
+		seen["shock"] = bool(seen["shock"]) or _effect_named("Shock") != null
+		seen["gather"] = bool(seen["gather"]) or _effect_named("GatherLight") != null
+	tree.process_frame.connect(_watch)
+	return seen
+
+
+func _unwatch(tree: SceneTree) -> void:
+	if _watch.is_valid() and tree.process_frame.is_connected(_watch):
+		tree.process_frame.disconnect(_watch)
+	# (Let go of: it holds this suite, which holds it.)
+	_watch = Callable()
 
 
 func _effect_named(name: String) -> Node3D:

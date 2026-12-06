@@ -19,8 +19,8 @@ extends Node
 ## light with sparks before the chest. The camera moves twice: a little nearer as the fight
 ## begins, nearer again on its last blow (WorldVoxelView.set_zoom()).
 ## Presentation only: it moves each figure's model (the child of the view's actor node,
-## whose own position the view sets from the 2D body every frame — or, 战斗演出 D, from its place
-## on the raised stage, WorldVoxelView.place_actor()), never the 2D body, a
+## whose own position the view sets from the 2D body every frame — or, in a fight, from its place
+## round the fight's middle, WorldVoxelView.place_actor()), never the 2D body, a
 ## rule, a draw or a saved value. Every duration is pacing.json's feel, 0 = that piece is
 ## not shown; all scale with the 战斗速度 (BattlePace) and the 自动 pace the strip uses.
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): a 重 is two beats and looks it — a longer crouch
@@ -45,15 +45,15 @@ extends Node
 ## A swung weapon leaves its light (BattleSwingTrail, along VoxelPerson.strike_edge(), coloured
 ## by the wound; a bare hand leaves none); something thrown flies to the one struck at (on past
 ## a dodge, up off a parry); chips fly off the one hit, the colours of its coat (dark ones among
-## them in a 死斗, `blood_chips`); the base answers — its bricks hop under a 重, a special's blow
-## and a felling blow, its braziers leap and its flags snap at a special's opening and a felling
-## blow (BattleArena.jolt(), flare()); a beast leaps all the way to the one it strikes at.
+## them in a 死斗, `blood_chips`); the ground answers — a ripple goes out from the ring under a
+## 重, a special's blow and a felling blow, the ring is lit at a special's opening and a felling
+## blow (BattleArena.ripple(), flare()); a beast leaps all the way to the one it strikes at.
 
 ## 战斗绝招 (DECISIONS「战斗绝招」): each school has its colour (battle_stage.json `schools`, by
 ## the skill a fighter has enabled for what is in its hand; settle() takes it from the
 ## projection). The 气 a figure gathers before a 重 is its school's; as a special opens
 ## (special_gather(): the controller holds the lines meanwhile) the figure gathers in a light of
-## that colour, the base flares and the camera pushes in a little; a special's blows leave their
+## that colour, the ring on the ground is lit and the camera pushes in a little; a special's blows leave their
 ## light in that colour, and each that lands leaves the school's figure round the one struck
 ## (BattleSchoolMotifs).
 
@@ -122,6 +122,9 @@ const TEMPLATE_FEINT: StringName = &"feint"
 const TEMPLATE_GUARD: StringName = &"guard"
 const TEMPLATE_PLAIN: StringName = &"plain"
 
+## 战斗观感 B: a blow landed with weight on `line`'s target (`power` by what landed: battle_stage.json
+## impact.burst.powers; `fatal` a felling blow) — the panel draws its burst over the scene.
+signal impact(line: BattleNarrationLine, power: float, fatal: bool)
 var view: WorldVoxelView
 ## The strip's pace over the feel's seconds (1: 手动; the 快 share under 自动).
 var pace: float = 1.0
@@ -136,10 +139,21 @@ var _wound_up: Dictionary[StringName, bool] = {}
 ## 战斗肢体: who stands on guard and with what (the weapon's skill, "" bare-handed), and each
 ## figure's limbs in a blow or an answer (apart from its step: easing home does not stop them).
 var _guards: Dictionary[StringName, String] = {}
-## 战斗绝招: each fighter's school (the skill; &"" none), and where the camera stood before a
-## special's push (-1: no push under way).
+## 战斗绝招: each fighter's school (the skill; &"" none), and whether the camera is pushed in for
+## a special now.
 var _schools: Dictionary[StringName, StringName] = {}
-var _pushed_from: float = -1.0
+var _pushed: bool = false
+## 战斗观感 B: whether the camera is punched in for a blow now (both are the view's nudge: a share
+## on top of wherever the fight's frame holds it).
+var _punched: bool = false
+var _punch_tween: Tween
+var _rush_tweens: Array[Tween] = []
+## 战斗观感 B: a felling blow slows the show for a moment — the pace every tween of it runs at now,
+## the tweens made (those still running), and the one tween that keeps real time to end it.
+var _slow: float = 1.0
+var _made: Array[Tween] = []
+var _slow_tween: Tween
+var _blow_fatal: bool = false
 var _push_tween: Tween
 ## 战斗特效: a chip is in the air this many times the dust's time.
 const CHIP_FLIGHT: float = 1.4
@@ -227,7 +241,22 @@ func end() -> void:
 	_schools.clear()
 	if _push_tween != null and _push_tween.is_valid():
 		_push_tween.kill()
-	_pushed_from = -1.0
+	_pushed = false
+	for tween: Tween in _rush_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_rush_tweens.clear()
+	if _slow_tween != null and _slow_tween.is_valid():
+		_slow_tween.kill()
+	_unslow()
+	if view != null and is_instance_valid(view):
+		view.shake(0.0, 0.0)
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	_punched = false
+	# A staged camera's nudge goes back with it (WorldVoxelView.unstage()).
+	if view != null and is_instance_valid(view) and not view.staged:
+		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds))
 	if view != null and is_instance_valid(view):
 		view.release_falls()
 	for id: StringName in _rest.keys():
@@ -326,11 +355,19 @@ func windup(actor_id: StringName) -> void:
 	_stop(actor_id)
 	_wound_up[actor_id] = true
 	_charge(model, seconds, _colour_of(actor_id, CHARGE_MOTE))
+	_gather(actor_id, model, seconds)
 	_raise(actor_id, model, TEMPLATE_HEAVY, seconds * 0.5)
 	var tween: Tween = _tween(actor_id)
 	tween.set_parallel(true)
 	tween.tween_property(model, "scale:y", CROUCH, seconds * 0.5).set_ease(Tween.EASE_OUT)
 	tween.tween_property(model, "rotation:x", LEAN * 0.5, seconds * 0.5).set_ease(Tween.EASE_OUT)
+
+
+## 战斗观感 B: a 重 gathers light as it is wound up — a light of its school's colour on the one
+## who winds it, `seconds` and a little more.
+func _gather(id: StringName, model: Node3D, seconds: float) -> void:
+	if model.get_parent() != null and _seconds(_feel().impact_burst_seconds) > 0.0:
+		_light("GatherLight", model.get_parent(), model.position + Vector3.UP * 1.2, _colour_of(id, CHARGE_MOTE), _impact("burst").get("gather", {}), seconds * 1.2)
 
 
 ## The line told now plays in the scene: a blow's attacker steps by its template, the one
@@ -377,6 +414,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		_blow_colour = Color(_colour_of(line.actor_id, _blow_colour), _blow_colour.a)
 	_blow_target = line.target_id
 	_blow_outcome = line.outcome
+	_blow_fatal = fatal
 	# How far the one struck at is from where the striker stands (not from where a blow just
 	# before left it: a beast still coming back leaps from its place all the same).
 	var stand: Vector3 = me.global_position - me.position + _stand(line.actor_id)
@@ -386,7 +424,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		_defend(line.target_id, you, direction, line, impact, stop)
 	if fatal and not line.target_id.is_empty():
 		# The one felled falls as the blow lands (after its freeze), dust rising where it comes down.
-		var fall: Tween = create_tween()
+		var fall: Tween = _new_tween()
 		_fall_tweens = _fall_tweens.filter(func(tween: Tween) -> bool: return tween.is_valid() and tween.is_running())
 		_fall_tweens.append(fall)
 		_falling[line.target_id] = true
@@ -400,7 +438,9 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 			fall.tween_callback(_dust_of.bind(line.target_id, 2.0))
 	if fatal and not _final_zoomed:
 		_final_zoomed = true
-		_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
+		# A staged camera is the frame's: the felling blow's punch-in holds it near instead (_burst()).
+		if not view.staged:
+			_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
 
 
 ## The template a move's tag plays.
@@ -463,6 +503,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 			if not wound and windup_seconds > 0.0:
 				lead_in = windup_seconds
 				_charge(model, windup_seconds, _colour_of(id, CHARGE_MOTE))
+				_gather(id, model, windup_seconds)
 				_together(tween).tween_property(model, "scale:y", CROUCH, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 				tween.tween_property(model, "rotation:x", LEAN * 0.5, windup_seconds * 0.5).set_ease(Tween.EASE_OUT)
 				tween.set_parallel(false)
@@ -473,6 +514,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 				landing = home + direction * _beast_reach(STEP_HEAVY, apart)
 				_leap(tween, model, landing, step * 1.3, pounce * HEAVY_POUNCE)
 			else:
+				_rush_ghosts(id, model, lead_in, step * 1.3)
 				_together(tween).tween_property(model, "position", home + direction * STEP_HEAVY, step * 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 				tween.tween_property(model, "scale:y", 1.0, step * 1.3)
 				tween.tween_property(model, "rotation:x", LEAN, step * 1.3)
@@ -544,6 +586,7 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 				tween.tween_callback(_motif.bind(id, line.actor_id, direction))
 			if stop > 0.0:
 				tween.tween_callback(_jolt_stage.bind(id, heavy))
+				tween.tween_callback(_burst.bind(line, _blow_fatal, stop))
 			var knocked: Vector3 = _knock.get(id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
 			if knocked.length() > KNOCKBACK_CAP:
 				knocked = knocked.normalized() * KNOCKBACK_CAP
@@ -649,7 +692,7 @@ func _side_tween(id: StringName) -> Tween:
 	var old: Tween = _side_tweens.get(id)
 	if old != null and old.is_valid():
 		old.kill()
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_side_tweens[id] = tween
 	return tween
 
@@ -771,7 +814,7 @@ func _limb(id: StringName) -> Tween:
 	var old: Tween = _limb_tweens.get(id)
 	if old != null and old.is_valid():
 		old.kill()
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_limb_tweens[id] = tween
 	return tween
 
@@ -814,7 +857,7 @@ func _model(id: StringName) -> Node3D:
 
 
 ## Where `id` stands now: its rest (nearer its target when close) plus what it was knocked
-## back by this round (战斗演出 D: the stage's place is the actor node's, not the model's).
+## back by this round (战斗观感 A: its place in the formation is the actor node's, not the model's).
 func _stand(id: StringName) -> Vector3:
 	return _rest.get(id, Vector3.ZERO) + _knock.get(id, Vector3.ZERO)
 
@@ -850,7 +893,7 @@ func _ease_home(id: StringName, model: Node3D, seconds: float) -> void:
 
 func _tween(id: StringName) -> Tween:
 	_stop(id)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_tweens[id] = tween
 	return tween
 
@@ -877,6 +920,17 @@ func _done(id: StringName) -> void:
 			_ease_home(id, model, _seconds(_feel().scene_return_seconds))
 
 
+## Whether a blow is still playing in the scene: a figure in its swing or its answer, the camera
+## in for a blow or a special (战斗观感 B: the panel stays out of the way until it is over).
+func blows_playing() -> bool:
+	if _punched or _pushed:
+		return true
+	for tween: Tween in _tweens.values():
+		if tween != null and tween.is_valid() and tween.is_running():
+			return true
+	return false
+
+
 ## Whether `id`'s figure is in a show now.
 func _running(id: StringName) -> bool:
 	var tween: Tween = _tweens.get(id)
@@ -897,7 +951,7 @@ func _flash(model: Node3D, colour: Color, seconds: float) -> void:
 	for part: GeometryInstance3D in _parts(model):
 		part.material_overlay = overlay
 	model.set_meta("battle_flash", overlay)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	tween.tween_interval(seconds)
 	tween.tween_callback(_unflash.bind(model, overlay))
 
@@ -913,8 +967,8 @@ func _unflash(model: Node3D, overlay: Material = null) -> void:
 
 
 ## The afterimage: the figure's parts copied where it stands, pale and seen through, fading.
-func _ghost(model: Node3D) -> void:
-	var seconds: float = _seconds(_feel().afterimage_seconds)
+func _ghost(model: Node3D, colour: Color = GHOST, lasting: float = 1.0) -> void:
+	var seconds: float = _seconds(_feel().afterimage_seconds) * lasting
 	if seconds <= 0.0 or not is_instance_valid(model) or model.get_parent() == null:
 		return
 	var ghost := model.duplicate(0) as Node3D
@@ -924,7 +978,7 @@ func _ghost(model: Node3D) -> void:
 	var pale := StandardMaterial3D.new()
 	pale.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pale.albedo_color = GHOST
+	pale.albedo_color = colour
 	pale.render_priority = VoxelBackdrop.OVER_BACKDROP
 	for part: GeometryInstance3D in _parts(ghost):
 		part.material_override = pale
@@ -933,7 +987,7 @@ func _ghost(model: Node3D) -> void:
 	model.get_parent().add_child(ghost)
 	ghost.transform = model.transform
 	_effects.append(ghost)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_effect_tweens[ghost] = tween
 	tween.tween_property(pale, "albedo_color:a", 0.0, seconds)
 	tween.tween_callback(_drop_effect.bind(ghost))
@@ -954,7 +1008,7 @@ func _dust(model: Node3D, amount: float = 1.0) -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = DUST
 	material.roughness = 1.0
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	_effect_tweens[puff] = tween
 	for index: int in roundi(4.0 * amount):
 		var mote := MeshInstance3D.new()
@@ -988,7 +1042,7 @@ func _charge(model: Node3D, seconds: float, colour: Color = CHARGE_MOTE) -> void
 	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glow.albedo_color = Color(colour, 0.25)
 	glow.render_priority = VoxelBackdrop.OVER_BACKDROP
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	_effect_tweens[gather] = tween
 	var chest := Vector3.UP * 1.0
 	for index: int in 8:
@@ -1034,7 +1088,7 @@ func _parry_arc(model: Node3D, toward: Vector3) -> void:
 	var spark := StandardMaterial3D.new()
 	spark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spark.albedo_color = SPARK
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	_effect_tweens[arc] = tween
 	for index: int in 3:
 		var bit := MeshInstance3D.new()
@@ -1080,8 +1134,13 @@ func _colour_of(id: StringName, fallback: Color) -> Color:
 	return school_colour(skill) if school_named(skill) else fallback
 
 
+## The colour of `id`'s school (the default school's for one with none).
+func school_colour_of(id: StringName) -> Color:
+	return _colour_of(id, school_colour(&"default"))
+
+
 ## A special that strikes opens: for `seconds` (the controller holds the lines that long)
-## `actor_id` gathers its 气 in a light of its school's colour, the base flares and the camera
+## `actor_id` gathers its 气 in a light of its school's colour, the ring is lit and the camera
 ## pushes in a little, to come back as the moment ends.
 func special_gather(actor_id: StringName, seconds: float) -> void:
 	var model: Node3D = _model(actor_id)
@@ -1111,7 +1170,7 @@ func _light(light_name: String, parent: Node3D, at: Vector3, colour: Color, data
 	light.position = at
 	parent.add_child(light)
 	_effects.append(light)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_effect_tweens[light] = tween
 	tween.tween_method(_light_step.bind(light, float(data.get("energy", 2.4))), 0.0, 1.0, seconds)
 	tween.tween_callback(_drop_effect.bind(light))
@@ -1130,25 +1189,27 @@ func _light_step(t: float, light: Variant, energy: float) -> void:
 func _push(seconds: float) -> void:
 	var share: float = float(_special("push", 0.94))
 	var ease: float = _seconds(_feel().battle_zoom_seconds)
-	if view == null or not is_instance_valid(view) or _final_zoomed or _pushed_from >= 0.0 or ease <= 0.0 or share >= 1.0 or share <= 0.0:
+	if view == null or not is_instance_valid(view) or _final_zoomed or _pushed or ease <= 0.0 or share >= 1.0 or share <= 0.0:
 		return
-	_pushed_from = view.zoom()
-	view.set_zoom(_pushed_from * share, minf(ease, seconds * 0.4))
-	_push_tween = create_tween()
+	_unpunch()
+	_pushed = true
+	view.nudge(share, minf(ease, seconds * 0.4))
+	_push_tween = _new_tween()
 	_push_tween.tween_interval(seconds)
 	_push_tween.tween_callback(_push_back)
 
 
 func _push_back() -> void:
-	var back: float = _pushed_from
-	_pushed_from = -1.0
-	if back >= 0.0 and view != null and is_instance_valid(view) and not _final_zoomed:
-		view.set_zoom(back, _seconds(_feel().battle_zoom_seconds) * 0.6)
+	if not _pushed:
+		return
+	_pushed = false
+	if view != null and is_instance_valid(view):
+		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds) * 0.6)
 
 
 ## Whether the camera is pushed in for a special now (tests).
 func pushed() -> bool:
-	return _pushed_from >= 0.0
+	return _pushed
 
 
 ## A special's blow has landed on `id`: the figure of `actor_id`'s school round it.
@@ -1158,7 +1219,7 @@ func _motif(id: StringName, actor_id: StringName, direction: Vector3) -> void:
 	if model == null or model.get_parent() == null or seconds <= 0.0:
 		return
 	var look: Dictionary = school_look(_schools.get(actor_id, &""))
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	var motif: Node3D = BattleSchoolMotifs.play(model.get_parent(), tween, String(look.get("motif", "ring")), Color(String(look.get("colour", "ffd98a"))), model.position, direction, seconds, _dust_rng)
 	_effects.append(motif)
 	_effect_tweens[motif] = tween
@@ -1179,7 +1240,7 @@ static func art_look(key: StringName) -> Dictionary:
 ## The exert or spell `line` tells shows in the scene (DECISIONS「战斗运功」): its figure of
 ## glowing blocks (BattleArts) in its colour about the one who does it — or about the one it is
 ## for (`on_target`: 疗伤他人), or flown at the one it is aimed at — a light of that colour, the
-## doer's stance (`pose`), the base's answer (`stage`: jolt / flare), and the flinch of one it
+## doer's stance (`pose`), the ground's answer (`stage`: jolt — a ripple from the ring / flare — the ring lit), and the flinch of one it
 ## reached and took. An art may need someone there to be aimed at (`needs`: aim) or to have taken
 ## (`needs`: took), and name another to show when it has not (`otherwise`: a 召天将 that brought
 ## nobody is the words alone). False when there is nothing to show (no such art, its need not
@@ -1203,7 +1264,7 @@ func play_art(line: BattleNarrationLine) -> bool:
 	var landed: bool = line.art_landed and you != null
 	if bool(look.get("on_target", false)) and you != null:
 		at = to
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	var art: Node3D = BattleArts.play(parent, tween, kind, colour, at, to, seconds, _dust_rng, landed, look)
 	art.name = "Art"
 	art.set_meta(&"art", line.art)
@@ -1229,7 +1290,7 @@ func play_art(line: BattleNarrationLine) -> bool:
 	var reach: float = float(BattleArts.REACHES.get(kind, 0.0)) * seconds
 	if reach > 0.0 and landed:
 		_art_tweens = _art_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid() and waiting.is_running())
-		var struck: Tween = create_tween()
+		var struck: Tween = _new_tween()
 		_art_tweens.append(struck)
 		struck.tween_interval(reach)
 		struck.tween_callback(_art_struck.bind(line.art_target))
@@ -1256,7 +1317,7 @@ func _art_struck(id: StringName) -> void:
 	limb.tween_property(person, "react_amount", 0.0, maxf(0.01, _seconds(_feel().scene_return_seconds))).set_ease(Tween.EASE_OUT)
 
 
-# --- 战斗特效: the light of a swing, what is thrown, the chips, the base -------------------------
+# --- 战斗特效: the light of a swing, what is thrown, the chips, the ground -------------------------
 
 
 static func _impact(key: String) -> Dictionary:
@@ -1309,7 +1370,7 @@ func _trail(id: StringName, seconds: float, colour: Color) -> void:
 	trail.fade = fade
 	person.get_parent().add_child(trail)
 	_effects.append(trail)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_effect_tweens[trail] = tween
 	tween.tween_interval(seconds + fade + 0.05)
 	tween.tween_callback(_drop_effect.bind(trail))
@@ -1348,7 +1409,7 @@ func _throw(id: StringName, target_id: StringName, outcome: int, seconds: float)
 		mesh.position = part[1]
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		dart.add_child(mesh)
-	var tween: Tween = create_tween()
+	var tween: Tween = _new_tween()
 	_effect_tweens[dart] = tween
 	tween.tween_property(dart, "global_position", to, seconds)
 	match outcome:
@@ -1392,7 +1453,7 @@ func _chips(id: StringName, direction: Vector3, heavy: bool) -> void:
 	var side := Vector3(-direction.z, 0.0, direction.x)
 	var gravity: float = float(data.get("gravity", 14.0))
 	var floor_y: float = 0.04 - burst.position.y
-	var tween: Tween = create_tween().set_parallel(true)
+	var tween: Tween = _new_tween().set_parallel(true)
 	_effect_tweens[burst] = tween
 	# Each chip's flight: [the chip, the way it flies, how it spins].
 	var flights: Array[Array] = []
@@ -1429,23 +1490,240 @@ func _fly_chips(t: float, burst: Variant, flights: Array, gravity: float, floor_
 		chip.rotation = (flight[2] as Vector3) * t
 
 
-## The fight's base, when one is laid (`stage`: the controller hands over the opening's).
+## The fight's ground, when its ring is drawn (`stage`: the controller hands over the opening's).
 func _stage() -> BattleArena:
 	return stage if stage != null and is_instance_valid(stage) and stage.is_inside_tree() else null
 
 
-## The base's bricks hop round `id` as a blow with weight lands on it (a 重: higher).
+## A ripple goes out from the ring as a blow with weight lands on `id` (a 重: slower, so wider).
 func _jolt_stage(id: StringName, heavy: bool) -> void:
 	var base: BattleArena = _stage()
-	var model: Node3D = _model(id)
 	var seconds: float = _seconds(_feel().scene_dust_seconds)
-	if base == null or model == null or seconds <= 0.0:
+	if base == null or _model(id) == null or seconds <= 0.0:
 		return
 	var data: Dictionary = _impact("stage")
-	base.jolt(base.to_local(model.global_position), float(data.get("jolt_radius", 1.5)), float(data.get("jolt_height", 0.12)) * (float(data.get("heavy_jolt", 1.7)) if heavy else 1.0), seconds)
+	base.ripple(seconds * float(data.get("ripple", 1.0)) * (float(data.get("heavy_ripple", 1.4)) if heavy else 1.0))
 
 
-## The base's braziers leap and its flags snap (a special's opening, a felling blow).
+## 战斗观感 B: the moment a blow lands with weight — the camera punches in and the map round the
+## fight goes darker for the freeze and a little after, and the panel is told to draw its burst.
+func _burst(line: BattleNarrationLine, fatal: bool, stop: float) -> void:
+	var seconds: float = _seconds(_feel().impact_burst_seconds)
+	if seconds <= 0.0:
+		return
+	var data: Dictionary = _impact("burst")
+	var powers: Dictionary = data.get("powers", {})
+	var power: float = float(powers.get("fatal" if fatal else "special" if line.in_special else "heavy", 1.0))
+	var base: BattleArena = _stage()
+	if base != null:
+		base.pulse(float(data.get("dark", 0.3)) * power, stop + seconds * 0.2, seconds * 0.7, float(data.get("close", 0.0)) * minf(power, 1.0))
+	# The felling blow's stays in until the fight's end gives the camera back.
+	_punch(lerpf(1.0, float(data.get("zoom", 0.85)), minf(power, 1.5)), stop + seconds * 0.25, -1.0 if fatal else seconds * 0.6)
+	# The ground thrown out round the one struck, a white light where it landed, the camera shaken
+	# the way the blow went (not with the setting's 闪光 off).
+	_shock(line.target_id, power, seconds * float(data.get("shock", {}).get("seconds", 0.7)))
+	var struck: Node3D = _model(line.target_id)
+	if struck != null and struck.get_parent() != null:
+		_light("ImpactLight", struck.get_parent(), struck.position + Vector3.UP * 1.1, Color(String(data.get("light_colour", "fff4dc"))), data.get("light", {}), stop + seconds * 0.6)
+	var striker: Node3D = _model(line.actor_id)
+	# The camera shaken the way the blow went, only for a special's blow and a felling one (a 重
+	# has the freeze; not with the setting's 闪光 off).
+	if power > 1.0 and BattlePace.hit_flash and view != null and is_instance_valid(view) and view.camera != null and striker != null and struck != null:
+		var way: Vector3 = _direction(striker, struck)
+		view.shake(float(data.get("shake", 0.08)) * (power - 1.0), stop + seconds * 0.3, Vector2(way.dot(view.camera.basis.x), way.dot(view.camera.basis.y)))
+	if fatal:
+		var slowing: Dictionary = data.get("slow", {})
+		slow(float(slowing.get("pace", 1.0)), stop, seconds * float(slowing.get("seconds", 0.0)))
+	impact.emit(line, power, fatal)
+
+
+## Every tween of the show is made here, at the pace the show runs at now.
+func _new_tween() -> Tween:
+	var tween: Tween = create_tween()
+	if _slow < 1.0:
+		tween.set_speed_scale(_slow)
+	_made = _made.filter(func(running: Tween) -> bool: return running.is_valid())
+	_made.append(tween)
+	return tween
+
+
+## 战斗观感 B: the felling blow in slow motion — `after` real seconds from now (its freeze), all that
+## moves in the show (and the fall of the one felled) runs at `pace` of its speed for `seconds`
+## real seconds, then as before.
+func slow(pace: float, after: float, seconds: float) -> void:
+	if pace >= 1.0 or pace <= 0.0 or seconds <= 0.0:
+		return
+	if _slow_tween != null and _slow_tween.is_valid():
+		_slow_tween.kill()
+	_slow_tween = create_tween()
+	_slow_tween.tween_interval(maxf(after, 0.001))
+	_slow_tween.tween_callback(_set_pace.bind(pace))
+	_slow_tween.tween_interval(seconds)
+	_slow_tween.tween_callback(_unslow)
+
+
+func _set_pace(pace: float) -> void:
+	_slow = pace
+	for tween: Tween in _made:
+		if tween.is_valid():
+			tween.set_speed_scale(pace)
+	if view != null and is_instance_valid(view):
+		view.fall_pace = pace
+
+
+func _unslow() -> void:
+	if _slow >= 1.0:
+		return
+	_set_pace(1.0)
+
+
+## The pace the show runs at now (1 but in a felling blow's slow motion; tests).
+func pace_now() -> float:
+	return _slow
+
+
+## The colour of the blow being played (its trail's; a special's in the school's).
+func blow_colour() -> Color:
+	return _blow_colour
+
+
+## 战斗观感 B: a 重's rush leaves afterimages behind it in the school's 气 colour — three along
+## the lunge (`after` seconds from now, `seconds` long), each fading as the next is left.
+func _rush_ghosts(id: StringName, model: Node3D, after: float, seconds: float) -> void:
+	var count: int = int(_impact("burst").get("rush_ghosts", 3))
+	if count <= 0 or seconds <= 0.0 or _seconds(_feel().afterimage_seconds) <= 0.0 or _seconds(_feel().impact_burst_seconds) <= 0.0:
+		return
+	var colour: Color = Color(_colour_of(id, Color(GHOST.r, GHOST.g, GHOST.b)), 0.45)
+	var tween: Tween = _new_tween()
+	_rush_tweens = _rush_tweens.filter(func(running: Tween) -> bool: return running.is_valid() and running.is_running())
+	_rush_tweens.append(tween)
+	tween.tween_interval(maxf(after, 0.001))
+	for index: int in count:
+		tween.tween_interval(seconds * (0.3 if index == 0 else 0.6 / float(count)))
+		tween.tween_callback(_ghost.bind(model, colour, 1.6))
+
+
+## The ground thrown out round the one struck: a ring of small pieces flung along the ground from
+## its feet, `power` wide, shrinking away as they go — what they are by the ground it stands on
+## (战斗观感 C; `shock.grounds`: leaves off grass, dust off earth, chips off paving, splinters off
+## a wooden floor, spray off water), pale flecks where no entry names the ground.
+func _shock(id: StringName, power: float, seconds: float) -> void:
+	var model: Node3D = _model(id)
+	var data: Dictionary = shock_on(_impact("burst").get("shock", {}), _ground_under(model))
+	var count: int = int(data.get("count", 16))
+	if model == null or model.get_parent() == null or seconds <= 0.0 or count <= 0:
+		return
+	var ring := Node3D.new()
+	ring.name = "Shock"
+	ring.position = model.position
+	ring.set_meta(&"ground", String(data.get("ground", "")))
+	model.get_parent().add_child(ring)
+	_effects.append(ring)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3.ONE * float(data.get("size", 0.14))
+	var fade: bool = bool(data.get("fade", false))
+	var materials: Array[StandardMaterial3D] = []
+	for colour: String in [String(data.get("colour", "f6ecd6")), String(data.get("second", data.get("colour", "f6ecd6")))]:
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color(colour)
+		material.render_priority = VoxelBackdrop.OVER_BACKDROP
+		if fade:
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		materials.append(material)
+	var reach: float = float(data.get("reach", 1.6)) * (0.7 + 0.3 * power)
+	var lift: float = float(data.get("lift", 0.0))
+	var shape: Array = data.get("shape", [1.6, 0.5, 0.7])
+	var from := Vector3(float(shape[0]), float(shape[1]), float(shape[2]))
+	var grow: float = float(data.get("grow", 0.2))
+	var spin: float = float(data.get("spin", 0.0))
+	var tween: Tween = _new_tween().set_parallel(true)
+	_effect_tweens[ring] = tween
+	for index: int in count:
+		var mote := MeshInstance3D.new()
+		mote.mesh = mesh
+		mote.material_override = materials[index % 2]
+		mote.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var angle: float = TAU * (float(index) + _dust_rng.randf_range(-0.25, 0.25)) / float(count)
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		mote.position = out * 0.3 + Vector3.UP * 0.08
+		mote.rotation.y = -angle
+		mote.scale = from
+		ring.add_child(mote)
+		var far: float = reach * _dust_rng.randf_range(0.8, 1.15)
+		tween.tween_property(mote, "position:x", out.x * far, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+		tween.tween_property(mote, "position:z", out.z * far, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+		if lift > 0.0:
+			# Up and down again as it flies.
+			var high: float = lift * _dust_rng.randf_range(0.6, 1.2)
+			tween.tween_property(mote, "position:y", 0.08 + high, seconds * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tween.tween_property(mote, "position:y", 0.06, seconds * 0.65).set_delay(seconds * 0.35).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		if spin != 0.0:
+			tween.tween_property(mote, "rotation:x", spin * _dust_rng.randf_range(0.6, 1.4), seconds)
+		tween.tween_property(mote, "scale", from * grow, seconds).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	if fade:
+		for material: StandardMaterial3D in materials:
+			tween.tween_property(material, "albedo_color:a", 0.0, seconds).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(_drop_effect.bind(ring))
+
+
+## The kind of ground under `model` ("" unknown: no view, off the map).
+func _ground_under(model: Node3D) -> String:
+	if model == null or not model.is_inside_tree() or view == null or not is_instance_valid(view) or view.geometry == null:
+		return ""
+	var at: Vector3 = model.global_position
+	return view.geometry.ground_kind(Vector2(at.x, at.z) * VoxelMapGeometry.UNIT)
+
+
+## The shock's numbers on `ground`: `shock` with the entry of its `grounds` that names the kind
+## laid over it (and `ground` the kind it matched, "" none).
+static func shock_on(shock: Dictionary, ground: String) -> Dictionary:
+	var merged: Dictionary = shock.duplicate()
+	merged.erase("grounds")
+	merged["ground"] = ""
+	for entry: Dictionary in shock.get("grounds", []):
+		if (entry.get("kinds", []) as Array).has(ground):
+			merged.merge(entry, true)
+			merged.erase("kinds")
+			merged["ground"] = ground
+			break
+	return merged
+
+
+## The camera in to `share` of its size at once, held `hold`, eased back over `back` (below 0: it
+## stays in). Not over a special's push (that holds the camera already).
+func _punch(share: float, hold: float, back: float) -> void:
+	if view == null or not is_instance_valid(view) or _pushed or share >= 1.0 or share <= 0.0:
+		return
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	_punched = true
+	view.nudge(share, 0.05)
+	if back < 0.0:
+		return
+	_punch_tween = _new_tween()
+	_punch_tween.tween_interval(0.05 + hold)
+	_punch_tween.tween_callback(func() -> void:
+		_punched = false
+		if view != null and is_instance_valid(view) and not _pushed:
+			view.nudge(1.0, back))
+
+
+## A blow's punch-in given up at once (the camera is wanted for a longer move).
+func _unpunch() -> void:
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	if _punched and view != null and is_instance_valid(view):
+		view.nudge(1.0)
+	_punched = false
+
+
+## Whether the camera is punched in for a blow now (tests).
+func punched() -> bool:
+	return _punched
+
+
+## The ring lit in its look's glow (a special's opening, a felling blow).
 func _flare_stage() -> void:
 	var base: BattleArena = _stage()
 	var seconds: float = _seconds(_feel().scene_windup_seconds) * 2.0

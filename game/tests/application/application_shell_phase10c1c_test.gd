@@ -54,6 +54,8 @@ class FakeWindowCapability extends ApplicationWindowModeCapability:
 	## The monitor and Steam's SteamDeck variable a first start reads.
 	var screen: Vector2i = Vector2i(1920, 1080)
 	var deck: String = ""
+	## 窗口's room (resolution_room); zero: not measured.
+	var window_room: Vector2i = Vector2i.ZERO
 
 	func can_edit_window_mode() -> bool:
 		return editable
@@ -76,6 +78,9 @@ class FakeWindowCapability extends ApplicationWindowModeCapability:
 
 	func first_start_window_mode() -> int:
 		return ApplicationWindowSize.first_mode(screen, deck)
+
+	func resolution_room(of_mode: int) -> Vector2i:
+		return window_room if of_mode == ApplicationWindowMode.Value.WINDOWED else screen
 
 
 var _assertions: int = 0
@@ -228,9 +233,10 @@ func _test_service_policy() -> void:
 	_assert_eq(service.committed_snapshot().window_mode(), ApplicationWindowMode.Value.WINDOWED, "runtime-applied value becomes committed for this run")
 
 	files.write_error = OK
-	var scaled: ApplicationSettingsServiceResult = service.apply_and_persist_ui_scale(125)
-	_assert_true(scaled.succeeded() and capability.ui_scale == 125, "the UI scale applies at once")
-	_assert_eq(ApplicationSettingsRepository.new(files).load().snapshot().ui_scale(), 125, "and is kept")
+	var scaled: ApplicationSettingsServiceResult = service.apply_and_persist_ui_scale(150)
+	_assert_true(scaled.succeeded() and capability.ui_scale == 150, "the UI scale applies at once")
+	_assert_eq(ApplicationSettingsRepository.new(files).load().snapshot().ui_scale(), 150, "and is kept")
+	_assert_false(service.apply_and_persist_ui_scale(125).succeeded(), "the retired middle setting is not taken")
 	_assert_false(service.apply_and_persist_ui_scale(90).succeeded(), "a UI scale off the list is refused")
 
 	var unsupported := FakeWindowCapability.new()
@@ -255,9 +261,10 @@ func _test_service_policy() -> void:
 		[Vector2i(2560, 1440), Vector2i(1920, 1080)],
 		[Vector2i(1920, 1080), Vector2i(1600, 900)],
 		[Vector2i(1536, 864), Vector2i(1280, 720)],
-		[Vector2i(1366, 768), Vector2i(1160, 652)],
+		[Vector2i(1440, 900), Vector2i(1280, 720)],
+		[Vector2i(1366, 768), Vector2i(1280, 720)],
 	]:
-		_assert_eq(ApplicationWindowSize.initial(case[0]), case[1], "the window opens at the largest size within 85%% of a %s screen" % case[0])
+		_assert_eq(ApplicationWindowSize.initial(case[0]), case[1], "the window opens at the largest size within 85%% of a %s screen, never under 1280×720" % case[0])
 	_test_first_start_mode()
 
 
@@ -284,10 +291,22 @@ func _test_first_start_mode() -> void:
 	var kept_files := MemoryFiles.new()
 	ApplicationSettingsRepository.new(kept_files).write(ApplicationSettingsSnapshot.defaults().with_window_mode(ApplicationWindowMode.Value.WINDOWED))
 	var kept := FakeWindowCapability.new()
-	kept.screen = Vector2i(1280, 800)
+	kept.screen = Vector2i(1920, 1080)
+	kept.window_room = Vector2i(1904, 1001)
 	kept.mode = ApplicationWindowMode.Value.BORDERLESS
 	ApplicationSettingsService.new(ApplicationSettingsRepository.new(kept_files), kept).load_and_apply()
-	_assert_eq(kept.mode, ApplicationWindowMode.Value.WINDOWED, "a kept 窗口 stays a window on the same screen")
+	_assert_eq(kept.mode, ApplicationWindowMode.Value.WINDOWED, "a kept 窗口 stays a window where 1280×720 fits")
+	# DECISIONS「窗口就是窗口」: a window is 1280×720 at least; a monitor without room for it shows
+	# the game covering it, and the kept 窗口 stays for a larger monitor.
+	var small := FakeWindowCapability.new()
+	small.screen = Vector2i(1280, 800)
+	small.window_room = Vector2i(1264, 761)
+	var small_service := ApplicationSettingsService.new(ApplicationSettingsRepository.new(kept_files), small)
+	var shown: ApplicationSettingsServiceResult = small_service.load_and_apply()
+	_assert_eq(small.mode, ApplicationWindowMode.Value.BORDERLESS, "a kept 窗口 on a 1280×800 screen covers it")
+	_assert_true(shown.succeeded() and shown.snapshot().window_mode() == ApplicationWindowMode.Value.WINDOWED and not small_service.window_fits(), "and 窗口 stays kept, not offered here")
+	_assert_eq(small_service.shown_window_mode(ApplicationWindowMode.Value.WINDOWED), ApplicationWindowMode.Value.BORDERLESS, "the page shows 无边框窗口 for it")
+	_assert_eq(small_service.shown_window_mode(ApplicationWindowMode.Value.FULLSCREEN), ApplicationWindowMode.Value.FULLSCREEN, "the other modes as they are")
 
 
 func _test_state_model() -> void:

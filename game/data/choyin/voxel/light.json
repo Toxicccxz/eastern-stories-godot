@@ -1,12 +1,22 @@
 {
-  "note": "乔阴县城: brick grey and willow green by day; the dusk glow on the lake; strings of warm lanterns at night.",
+  "note": "乔阴县城: brick grey and willow green by day; the dusk glow on the lake; strings of warm lanterns under a willow-teal night. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "909690", "ambient": "a0a69e", "sun": "d8dad4", "note": "under cloud (DECISIONS「天气」): a plain town grey"},
-    "sky": {"dawn": "c4c8cc", "day": "b4c8d4", "dusk": "d89470", "night": "0e1624", "midnight": "0a1220"},
-    "ambient": {"dawn": "c8c8c0", "day": "d6d4c8", "dusk": "d4b4a0", "night": "6a7ca6", "midnight": "6274a0"},
+    "sky": {"dawn": "c4c8cc", "day": "b4c8d4", "dusk": "d89470", "night": "1f3a40", "midnight": "152a2e"},
+    "ambient": {"dawn": "c8c8c0", "day": "d6d4c8", "dusk": "d4b4a0", "night": "598894", "midnight": "50808c"},
     "ambient_energy": {"dawn": 0.44, "day": 0.46, "dusk": 0.46, "night": 0.32, "midnight": 0.3},
-    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffa060", "night": "a0b8ec", "midnight": "9ab4ec"},
-    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.76, "night": 0.34, "midnight": 0.3}
+    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffa060", "night": "97becc", "midnight": "90bbca"},
+    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.76, "night": 0.34, "midnight": 0.3},
+    "window_glow": 1.6,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "172c30", "midnight": "101f22"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "79a2ad", "midnight": "76a3ae"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "91b7c5", "midnight": "8eb8c7"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

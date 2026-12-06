@@ -19,6 +19,19 @@ static func written(text: String) -> String:
 	return out
 
 
+## Writes `text` into `label`, each `{action}` drawn as its buttons on the input in use.
+static func fill(label: RichTextLabel, text: String) -> void:
+	label.clear()
+	for part: String in TipDefinition.token_split(text):
+		if part.begins_with("{") and part.ends_with("}"):
+			for glyph: InputGlyphs.Glyph in glyphs_of(part.substr(1, part.length() - 2)):
+				var texture: InputGlyphTexture = InputGlyphTexture.of(glyph)
+				label.add_image(texture, texture.get_width(), texture.get_height(), Color.WHITE, INLINE_ALIGNMENT_CENTER)
+				label.add_text(" ")
+		else:
+			label.add_text(part)
+
+
 ## The glyphs a `{token}` draws on the input in use, a repeated one once; `{move}` on a pad is its
 ## left stick.
 static func glyphs_of(token: String) -> Array[InputGlyphs.Glyph]:

@@ -9,9 +9,11 @@ extends RefCounted
 ## pick of three: a dark rim, the board, thick letters). Signboards and the other lettering of
 ## the props are map art and keep theirs.
 ##
-## They are drawn at one size on screen: one of the face's pixels is a whole number of the 3D
-## picture's pixels, about three quarters of the interface's own grid pixel at the default
-## 界面缩放 (a name a little smaller than the text of a menu; the setting grows the interface
+## They keep one small share of the picture: one of the face's pixels is a whole number of the 3D
+## picture's pixels, a name's letters about a sixtieth of its height (name_pixels()), the same in
+## a window and covering the screen (owner, 2026-12-05: a small window drew them twice as large
+## against the people as full screen did — they followed the interface's grid, which never goes
+## under two pixels). They follow neither the interface nor 界面缩放 (it grows the interface
 ## only), on every map and through every shot. When the camera pushes in (a scene's shot, a
 ## fight's), the letters do not grow with the faces (owner, 2026-11-29: they covered the
 ## close-up).
@@ -19,8 +21,14 @@ extends RefCounted
 ## World units a texel of the letters where no picture is drawn (headless), at the camera's resting
 ## size.
 const PIXEL_SIZE: float = 0.012
-## A name's font pixel against the interface's grid pixel (rounded to whole pixels).
-const NAME_DOTS: float = 0.75
+## The lines of the 3D picture to one pixel of a name's face: its letters (12 of them) a sixtieth
+## of the picture's height, as a 2560×1440 screen shows them at 2×2.
+const NAME_LINES: float = 720.0
+## Whole pixels cannot keep that share between 720 and 1440 lines, so the smaller count is kept
+## until the picture is this far on to the next (the names stay small rather than swell: 1 pixel
+## up to 1260 lines, 2 to 1980, 3 to 2700). The steps fall between the sizes screens and their
+## windows come in, so a window and full screen on one monitor are not a step apart by a title bar.
+const NAME_STEP_AT: float = 0.75
 ## The size (font_size) a name is drawn at; another size is drawn larger or smaller by as much.
 const NAME_SIZE: int = 36
 ## The pixel face's own size: drawn at a whole number of it, its grid stays square.
@@ -41,7 +49,7 @@ const BOARD_DROP: float = 0.5
 var _labels: Array[Label3D] = []
 var _scale: float = 1.0
 var _picture_pixel: float = 0.0
-var _dot: float = 0.0
+var _lines: float = 0.0
 
 
 ## A label of `text` on its board over `parent`, `height` over its foot, at `size` (rounded to the
@@ -58,7 +66,7 @@ func make(parent: Node3D, text: String, height: float, size: int = 36) -> Label3
 	label.modulate = Color("f0e6ce")
 	# The board stands it off the map; no rim.
 	label.outline_size = 0
-	# 战斗演出 D: a name over a head on a raised stage shows over the map's backdrop. Its board
+	# A name over a fighter's head shows over the fight's veil (VoxelBackdrop). Its board
 	# draws at the same priority, a hair behind it: the letters come right after their own board,
 	# and one name in front of another covers it, board and all.
 	label.render_priority = VoxelBackdrop.OVER_BACKDROP
@@ -79,13 +87,13 @@ func set_size(label: Label3D, asked: int) -> void:
 
 ## Every frame: the camera's size against its resting one (`scale` below 1: pushed in), how much
 ## of the world a pixel of the 3D picture is now (`picture_pixel`; 0 where no picture is drawn)
-## and how many of those pixels the interface's grid pixel is (`dot`). Each board follows its
+## and how many lines of those pixels the picture is high (`lines`). Each board follows its
 ## letters.
-func advance(scale: float, picture_pixel: float = 0.0, dot: float = 0.0) -> void:
-	var changed: bool = not is_equal_approx(scale, _scale) or not is_equal_approx(picture_pixel, _picture_pixel) or not is_equal_approx(dot, _dot)
+func advance(scale: float, picture_pixel: float = 0.0, lines: float = 0.0) -> void:
+	var changed: bool = not is_equal_approx(scale, _scale) or not is_equal_approx(picture_pixel, _picture_pixel) or not is_equal_approx(lines, _lines)
 	_scale = scale
 	_picture_pixel = picture_pixel
-	_dot = dot
+	_lines = lines
 	var kept: Array[Label3D] = []
 	for label: Label3D in _labels:
 		if not is_instance_valid(label):
@@ -98,16 +106,25 @@ func advance(scale: float, picture_pixel: float = 0.0, dot: float = 0.0) -> void
 	_labels = kept
 
 
+## The pixels of a picture `lines` high that one pixel of a name's face is drawn as: a whole
+## number, about one for every NAME_LINES, never none.
+static func name_pixels(lines: float) -> int:
+	return maxi(1, floori(lines/NAME_LINES + 1.0 - NAME_STEP_AT + 0.001))
+
+
+## The pixels of that picture one of `font_size`'s face pixels is drawn as: a name's, larger or
+## smaller with the size (the alert mark, a small beast's name), whole and never none.
+static func face_pixels(lines: float, font_size: int) -> int:
+	return maxi(1, roundi(float(name_pixels(lines))*float(font_size)/float(NAME_SIZE)))
+
+
 ## A texel's size in the world. With a picture to draw on, one of the face's pixels is
-## NAME_DOTS of the interface's grid pixel (for a name; larger or smaller with the label's size),
-## rounded to whole pixels of the picture, never none; else PIXEL_SIZE, less as the camera pushes
-## in.
+## face_pixels() of the picture's; else PIXEL_SIZE, less as the camera pushes in.
 func _pixel_size(label: Label3D) -> float:
 	var texels: int = maxi(1, label.font_size/FACE_STEP)
-	if _picture_pixel <= 0.0 or _dot <= 0.0:
+	if _picture_pixel <= 0.0 or _lines < 1.0:
 		return PIXEL_SIZE*_scale
-	var pixels: int = maxi(1, roundi(_dot*NAME_DOTS*float(label.font_size)/float(NAME_SIZE)))
-	return pixels*_picture_pixel/texels
+	return face_pixels(_lines, label.font_size)*_picture_pixel/texels
 
 
 ## How many labels it keeps (tests).

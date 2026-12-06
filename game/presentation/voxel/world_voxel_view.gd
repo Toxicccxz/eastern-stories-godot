@@ -30,6 +30,8 @@ var map: WorldMapController
 var _entrance_labels: Array[Label3D] = []
 ## 第十章 A: the guiding wind as shown, easing toward the rule's (WorldMapWinds.vector()).
 var _wind_shown: Vector2 = Vector2.ZERO
+## 风 (DECISIONS「风与落叶」): the air over the map; what grows, hangs, rises and falls moves on it.
+var wind := VoxelWind.new()
 var camera: Camera3D
 var world: Node3D
 var geometry: VoxelMapGeometry
@@ -50,6 +52,21 @@ var words := VoxelLabels.new()
 var _camera_base_size: float = 24.0
 var _zoom: float = 1.0
 var _zoom_tween: Tween
+## What the camera shows of it now (eased to _zoom), and a moment's nudge on top of it (战斗观感 B:
+## a blow's punch-in — its own share, so whoever frames the fight may move the camera meanwhile).
+var _zoom_shown: float = 1.0
+var _nudge: float = 1.0
+var _nudge_tween: Tween
+## 战斗观感 B: a blow's shake — the camera thrown `_shake_amount` units along `_shake_way` (the
+## screen's right and up) and swinging back to rest over `_shake_seconds`.
+## The pace falls run at (below 1: a felling blow in slow motion; the battle show sets it and puts it back).
+var fall_pace: float = 1.0
+var _shake_amount: float = 0.0
+var _shake_seconds: float = 0.0
+var _shake_age: float = 0.0
+var _shake_way := Vector2.RIGHT
+## How many times it swings across before it is still.
+const SHAKE_SWINGS: float = 3.5
 ## The push-in the camera rests at between shows: 1.0 on a desktop; on a phone or tablet the
 ## feel's phone_view_percent (nearer: the people larger on a small screen). A show works from
 ## the layout's size as before and gives the camera back to this (unstage()).
@@ -64,8 +81,8 @@ var _stage_target: Vector3 = Vector3.ZERO
 var _stage_blend: float = 0.0
 var _view_height: float = VIEW_HEIGHT
 var _stage_tween: Tween
-## 战斗演出 D (DECISIONS「战斗演出 D」): figures shown somewhere other than their bodies (on a stage
-## raised over the map): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
+## 战斗观感 A (DECISIONS「战斗观感 A」): figures shown somewhere other than their bodies (at their
+## places in a fight's formation): id -> [where Vector3, facing yaw]. Each is drawn between its body's point
 ## and that place by `placed_blend` (0 at its body, 1 there), facing that way while placed; while any
 ## is placed, no name over a head (战斗演出 E: the battle's name plates stand for the placed ones) and
 ## nothing on the floor is named (the map is the backdrop then). The body, its collision and
@@ -232,6 +249,8 @@ func _process(delta: float) -> void:
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
+	if geometry.outside != null:
+		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
 	_sync_story(delta)
 	if geometry.foliage != null:
@@ -242,7 +261,8 @@ func _process(delta: float) -> void:
 	geometry.ambience.advance(delta)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
-## splits, how many lamps cast. The renderer's own part GraphicsQuality.apply() has set.
+## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks.
+## The renderer's own part GraphicsQuality.apply() has set.
 func _apply_quality() -> void:
 	_quality_applied = GraphicsQuality.revision
 	if is_instance_valid(weather):
@@ -250,6 +270,9 @@ func _apply_quality() -> void:
 		weather = null
 	lighting.lamp_shadow_limit = GraphicsQuality.lamp_shadows()
 	lighting.lamp_light_limit = GraphicsQuality.lamp_lights()
+	lighting.halo = GraphicsQuality.night_halo()
+	if geometry.wet != null:
+		geometry.wet.mirror = GraphicsQuality.wet_reflections()
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if lighting.sun != null:
 		lighting.sun.directional_shadow_mode = GraphicsQuality.sun_shadow_mode()
@@ -280,18 +303,40 @@ func _watch_frames() -> void:
 ## it, hard in a gust, upright in the calm, wild when it veers; the dust that follows it drifts. The
 ## direction eases round (presentation only; the rule is the 2D map's).
 func _sync_wind(delta: float) -> void:
-	if map.winds.wind() == null:
-		return
-	var target: Vector2 = map.winds.vector()
-	if map.winds.gusty():
-		target = target.rotated(sin(Time.get_ticks_msec()/180.0)*1.2)
-	_wind_shown = _wind_shown.lerp(target, clampf(delta*1.6, 0.0, 1.0))
-	geometry.ambience.guiding_wind = _wind_shown
+	var guided: bool = map.winds.wind() != null
+	if guided:
+		var target: Vector2 = map.winds.vector()
+		if map.winds.gusty():
+			target = target.rotated(sin(Time.get_ticks_msec()/180.0)*1.2)
+		_wind_shown = _wind_shown.lerp(target, clampf(delta*1.6, 0.0, 1.0))
+		geometry.ambience.guiding_wind = _wind_shown
+	# The map's own air (VoxelWind), the guiding wind where there is one: the crowns stir on it, the
+	# grass bends to it, the trees shed their leaves into it, what hangs swings and smoke leans.
+	wind.indoor = geometry.indoor
+	wind.advance(delta, _wind_shown, guided and map.winds.gusty(), clampf(float(_sky_level())/4.0, 0.0, 1.0))
+	occlusion.set_wind(wind.clock, wind.strength, wind.direction)
+	geometry.ambience.wind_blow = wind.strength
+	geometry.ambience.wind_heading = wind.direction
 	if geometry.foliage != null and geometry.foliage.material != null:
-		var strength: float = _wind_shown.length()
-		geometry.foliage.material.set_shader_parameter("gust", 0.05 + strength*(1.3 if map.winds.gusty() else 0.9))
-		if strength > 0.05:
-			geometry.foliage.material.set_shader_parameter("gust_dir", _wind_shown.normalized())
+		if guided:
+			var strength: float = _wind_shown.length()
+			geometry.foliage.material.set_shader_parameter("gust", 0.05 + strength*(1.3 if map.winds.gusty() else 0.9))
+			if strength > 0.05:
+				geometry.foliage.material.set_shader_parameter("gust_dir", _wind_shown.normalized())
+		else:
+			geometry.foliage.material.set_shader_parameter("gust", maxf(geometry.foliage.gust, wind.strength*0.7))
+			geometry.foliage.material.set_shader_parameter("gust_dir", wind.direction)
+	if geometry.leaf_fall != null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
+		geometry.leaf_fall.advance(delta, wind, _target)
+
+## The sky's level the view shows, 0 clear .. 4 its darkest: a held one, the layout's, else the
+## session's.
+func _sky_level() -> int:
+	var hold: Dictionary = layout.get("hold",{})
+	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
+	if level < 0:
+		level = map.session.sky_level() if map.session != null else 0
+	return level
 
 
 ## With the feel's map_loading_slice_ms this goes on over several frames, the session held and
@@ -321,7 +366,8 @@ func _build() -> void:
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera_base_size = float(layout.get("camera_size",24.0))
-	camera.size = _camera_base_size*_zoom
+	_zoom_shown = _zoom
+	camera.size = _camera_base_size*_zoom_shown*_nudge
 	camera.near = 0.1
 	camera.far = 160.0
 	world.add_child(camera)
@@ -335,6 +381,12 @@ func _build() -> void:
 		await geometry.breathe()
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
+	# The crowns that hide nobody stir in the wind too.
+	occlusion.stir(geometry)
+	# One clock for the grass and the crowns (a world built again starts where the wind is), so the
+	# wave that bends the one bends the other.
+	if geometry.foliage != null:
+		geometry.foliage.clock = wind.clock
 	# A world built again after a release has a new VoxelOcclusion: the 画质's part again.
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if geometry.foliage != null:
@@ -343,6 +395,8 @@ func _build() -> void:
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
 	_sync_light(true)
+	if geometry.wet != null:
+		geometry.wet.gather(world,lighting.lamps,lighting.carried)
 	# The figures of everyone here, under the loading screen too: made on the first frame shown,
 	# a town's dozens of them stalled it (a phone's for seconds). Hidden until that frame, which
 	# shows each as first seen (one lying is down already, VoxelPerson).
@@ -595,6 +649,11 @@ func _follow(delta: float) -> void:
 	var looked: Vector3 = _target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target
 	camera.position = looked+_offset
 	camera.look_at(looked,Vector3.UP)
+	if _shake_amount > 0.0:
+		_shake_age += delta
+		camera.position += shake_offset()
+		if _shake_age >= _shake_seconds:
+			_shake_amount = 0.0
 	camera.position = on_pixels(camera.position)
 	_update_movement_basis()
 	# Reproject on resize; orientation stays fixed between explicit side switches.
@@ -634,19 +693,77 @@ func picture_lines() -> float:
 		return 0.0
 	return float(viewport.get_texture().get_size().y)*viewport.scaling_3d_scale
 
+## The nearest the camera pushes in: this many units of the world down the screen (战斗观感 B: a
+## duel fills the screen on a town's wide map as in a small room — a share of the layout's size
+## would leave them small on the wide one).
+const MIN_SIZE: float = 3.6
+
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
-	_zoom = clampf(factor,0.3,1.0)
+	_zoom = clampf(factor,minf(MIN_SIZE/maxf(_camera_base_size,0.001),1.0),1.0)
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:
 		return
 	if seconds <= 0.0:
-		camera.size = _camera_base_size*_zoom
+		_show_zoom(_zoom)
 		return
 	_zoom_tween = create_tween()
-	_zoom_tween.tween_property(camera,"size",_camera_base_size*_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	_zoom_tween.tween_method(_show_zoom,_zoom_shown,_zoom,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_zoom(shown: float) -> void:
+	_zoom_shown = shown
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## 战斗观感 B: the camera in to `share` of whatever size it is given (1: no nudge) over `seconds`
+## (0: at once) — a blow's punch-in, a special's push; set_zoom() and stage() go on under it.
+func nudge(share: float, seconds: float = 0.0) -> void:
+	if _nudge_tween != null and _nudge_tween.is_valid():
+		_nudge_tween.kill()
+	var to: float = clampf(share,0.3,1.0)
+	if seconds <= 0.0 or camera == null:
+		_show_nudge(to)
+		return
+	_nudge_tween = create_tween()
+	_nudge_tween.tween_method(_show_nudge,_nudge,to,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _show_nudge(share: float) -> void:
+	_nudge = share
+	if camera != null:
+		camera.size = _camera_base_size*_zoom_shown*_nudge
+
+## 战斗观感 B: the camera shaken — thrown `amount` units of the world along `way` (on the screen:
+## x right, y up) and swinging back to rest over `seconds`. The picture only.
+func shake(amount: float, seconds: float, way: Vector2 = Vector2.RIGHT) -> void:
+	if amount <= 0.0 or seconds <= 0.0:
+		_shake_amount = 0.0
+		return
+	_shake_amount = amount
+	_shake_seconds = seconds
+	_shake_age = 0.0
+	_shake_way = way.normalized() if way.length() > 0.01 else Vector2.RIGHT
+
+## Where the shake holds the camera off its place now (zero: still).
+func shake_offset() -> Vector3:
+	if _shake_amount <= 0.0 or _shake_seconds <= 0.0 or camera == null:
+		return Vector3.ZERO
+	var t: float = clampf(_shake_age/_shake_seconds,0.0,1.0)
+	var swing: float = _shake_amount*pow(1.0-t,2.0)*cos(t*TAU*SHAKE_SWINGS)
+	# Mostly the way the blow went, a third as much across it.
+	var across: float = _shake_amount*0.35*pow(1.0-t,2.0)*sin(t*TAU*SHAKE_SWINGS*1.7)
+	var right: Vector3 = camera.basis.x.normalized()
+	var up: Vector3 = camera.basis.y.normalized()
+	return (right*_shake_way.x+up*_shake_way.y)*swing+(right*-_shake_way.y+up*_shake_way.x)*across
+
+## Whether the camera is being shaken now.
+func shaking() -> bool:
+	return _shake_amount > 0.0
+
+## The nudge now (1: none).
+func nudged() -> float:
+	return _nudge
 
 ## The camera's push-in now (1.0: the layout's size; rest_zoom between shows).
 func zoom() -> float:
@@ -666,6 +783,9 @@ func unstage(seconds: float) -> void:
 	if quest_marker != null:
 		quest_marker.visible = true
 	_ease_stage(0.0, VIEW_HEIGHT, seconds)
+	shake(0.0, 0.0)
+	fall_pace = 1.0
+	nudge(1.0, seconds)
 	set_zoom(rest_zoom, seconds)
 
 func _ease_stage(blend: float, height: float, seconds: float) -> void:
@@ -695,7 +815,7 @@ func base_size() -> float:
 func stage_settled() -> bool:
 	return _stage_tween == null or not _stage_tween.is_valid() or not _stage_tween.is_running()
 
-## 战斗演出 D: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
+## 战斗观感 A: `id`'s figure shown at `at` (a point in the world) facing `yaw`, as far as
 ## placed_blend takes it from its body.
 func place_actor(id: StringName, at: Vector3, yaw: float) -> void:
 	_placed[id] = [at, yaw]
@@ -768,16 +888,9 @@ func placing() -> bool:
 func _label(parent: Node3D, text: String, height: float = 2.2, size: int = 36) -> Label3D:
 	return words.make(parent, text, height, size)
 
-## The screen pixels of the interface's grid pixel at the default 界面缩放: the words over the map
-## follow the window, not that setting (owner, 2026-10-17: it grows the interface only).
-static func _grid_pixels(window: Window) -> float:
-	var base := Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)), int(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
-	var stretch: float = minf(float(window.size.x)/float(base.x), float(window.size.y)/float(base.y))
-	return GameTheme.GRID*stretch*ApplicationUiScale.pixel_factor(ApplicationUiScale.DEFAULT, window.size, base, OS.has_feature("android") or OS.has_feature("ios"))
-
-## The words over the map at one size on screen, whatever the map's framing or the shot
-## (VoxelLabels): the camera's size against its resting one, the world a pixel of the 3D picture
-## spans, the interface's grid pixel in those pixels.
+## The words over the map keep one small share of the picture, whatever the window, the map's
+## framing or the shot (VoxelLabels): the camera's size against its resting one, the world a pixel
+## of the 3D picture spans, and how many lines of them the picture is high.
 func _sync_words() -> void:
 	if camera == null or _camera_base_size <= 0.0 or rest_zoom <= 0.0:
 		return
@@ -786,7 +899,8 @@ func _sync_words() -> void:
 	# smaller), so the letters' pixels stay square in it.
 	var picture: float = 1.0 if window == null else clampf(window.scaling_3d_scale, 0.1, 1.0)
 	var lines: float = 0.0 if window == null or DisplayServer.get_name() == "headless" else float(window.size.y)*picture
-	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else _grid_pixels(window)*picture)
+	# A phone's nearer resting view (rest_zoom) shows the people larger: its names with them.
+	words.advance(camera.size/(_camera_base_size*rest_zoom), 0.0 if lines < 1.0 else camera.size/lines, 0.0 if lines < 1.0 else lines/rest_zoom)
 
 ## The player's body and every resident's here.
 func _bodies() -> Array[WorldCharacterBody2D]:
@@ -828,7 +942,7 @@ func _sync_actors(delta: float) -> void:
 		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
-		# 战斗演出 D: a placed figure is drawn toward its place (it stands there, not walking).
+		# 战斗观感 A: a placed figure is drawn toward its place (it stands there, not walking).
 		var place: Array = _placed.get(id,[]) if placed_blend > 0.0 else []
 		if not place.is_empty():
 			next = next.lerp(place[0],placed_blend)
@@ -869,7 +983,7 @@ func _sync_actors(delta: float) -> void:
 			var down: float = 1.0 if felled and (_falls.has(id) or not fall_holds.has(id)) else 0.0
 			if hidden_before and not felled:
 				_falls.erase(id)
-			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta/fall_seconds if fall_seconds > 0.0 else 1.0)
+			var fall: float = move_toward(float(_falls.get(id,down if fresh else 0.0)),down,delta*fall_pace/fall_seconds if fall_seconds > 0.0 else 1.0)
 			if is_zero_approx(fall):
 				_falls.erase(id)
 			else:
@@ -934,7 +1048,7 @@ func _sync_actors(delta: float) -> void:
 			if _lingering.has(id) and fall_seconds > 0.0:
 				var fall: float = float(_falls.get(id,0.0))
 				if fall < 1.0:
-					fall = move_toward(fall,1.0,delta/fall_seconds)
+					fall = move_toward(fall,1.0,delta*fall_pace/fall_seconds)
 					_falls[id] = fall
 					if model is Person:
 						(model as Person).limp = fall_turn(fall,true)
@@ -1033,6 +1147,9 @@ func _sync_weather(delta: float) -> void:
 	if GameContent.catalog().pacing().feel.world_fx_seconds <= 0.0 or world == null:
 		if is_instance_valid(weather):
 			weather.visible = false
+		# No rain shown: no wet ground either (the setting turned off under a wet sky).
+		if geometry != null and geometry.wet != null and lighting != null:
+			geometry.wet.advance(INF, 0.0, camera, lighting)
 		return
 	if not is_instance_valid(weather):
 		weather = VoxelWeather.new()
@@ -1040,11 +1157,9 @@ func _sync_weather(delta: float) -> void:
 		world.add_child(weather)
 		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW)
 		_weather_fresh = true
-	var hold: Dictionary = layout.get("hold",{})
-	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
-	if level < 0:
-		level = map.session.sky_level() if map.session != null else 0
-	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(level, geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown)
+	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength)
+	if geometry.wet != null:
+		geometry.wet.advance(INF if _weather_fresh else delta, weather.amount, camera, lighting)
 	_weather_fresh = false
 
 
@@ -1419,7 +1534,7 @@ func _sync_objects() -> void:
 			_object(corpse.corpse_item_instance_id,view.global_position,map.corpses.corpse_name(corpse),true,_corpse_look(corpse),
 				float(_lay_facing.get(corpse.corpse_item_instance_id,NAN)),corpse.decay_stage)
 			seen[corpse.corpse_item_instance_id] = true
-			# 战斗演出 D: one felled on a raised stage lies there until the stage comes down.
+			# One felled in a fight lies at their place there until the fight is over.
 			var place: Array = _placed.get(corpse.victim_character_id,[]) if placed_blend > 0.0 else []
 			if not place.is_empty():
 				var node: Node3D = objects[corpse.corpse_item_instance_id]
@@ -1958,7 +2073,7 @@ func _reveal_entrances() -> void:
 		var entry: Dictionary = entrances[id]
 		var passage: WorldPassageArea2D = entry["passage"]
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
-		# 战斗演出 D: the map is the backdrop while figures stand on a raised stage.
+		# The map is the backdrop while figures stand at their places in a fight.
 		(entry["node"] as Node3D).visible = passage.is_open() and distance<900.0 and not placing() and not _scene_has_screen()
 
 func _plant_contacts() -> PackedVector3Array:

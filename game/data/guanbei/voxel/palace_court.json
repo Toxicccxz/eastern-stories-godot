@@ -21,7 +21,7 @@
   "flora": {"grass_density": 0.02, "density": {"floor_yard": 0.0, "town_ground": 0.01, "boundary": 0.3}, "grass_colors": ["9a8c52", "8a9458", "a89e62", "b8aa6a"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.4, "butterflies": 0},
   "light": {
     "areas": [
-      {"rect": [-1000, -1000, 1000, 1000], "sky": ["ccd6e0", "0a1022"], "ambient": ["ece4cc", "566690"], "ambient_energy": [0.5, 0.3], "sun": ["fff4d0", "aac0ee"], "sun_energy": [1.0, 0.32], "note": "both yards lie open to the sky"}
+      {"rect": [-1000, -1000, 1000, 1000], "sky": ["ccd6e0", "162639"], "ambient": ["ece4cc", "5878a9"], "ambient_energy": [0.5, 0.3], "sun": ["fff4d0", "beb6a7"], "sun_energy": [1.0, 0.32], "note": "both yards lie open to the sky"}
     ]
   },
   "life": {

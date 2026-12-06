@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": false,
   "camera_size": 17,
   "low_walls": [

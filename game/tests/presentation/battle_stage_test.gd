@@ -1,23 +1,22 @@
 extends RefCounted
 
-## 战斗演出 B (DECISIONS「战斗演出 B」): a fight's opening. The stepped base's plan (three steps,
-## each a brick narrower all round, every brick on one below, a table's or a wall's cell left
-## open, the edges hand-laid and the same each time at one place, a crowd too far apart centred
-## on the player); which opening a fight gets (全程 first few of a run, then 简短; 简短 / 关 by the
-## setting; 自动 short; a feel with no times is instant); the setting's round trip; and one real
-## fight on a built map — the camera staged lower and nearer, the exit arrows and the quest
-## marker away, the panel's lines waiting, the base laid in rows under the fighters, the player
-## stepping up onto it, the panel back in place, a key putting the next opening in place at
-## once, the base taken down and the camera given back at the end. Rules are untouched.
-## 战斗演出 D (DECISIONS「战斗演出 D」): the stage the standard size for the fighters' places (the
-## player left, their side behind, the other side right in ranks), raised over the map with the
-## fighters' figures on it while their 2D bodies stay put, the map below a backdrop, all of it
-## back at the end; a key puts the stage up at once.
-## 战斗演出 E (DECISIONS「战斗演出 E」): the two sides — the stage's halves lit in their colours
-## with a seam between, the player's card a side panel on the left with their bust, the target's
-## on the right, each on a voxel banner let down as the panel opens and flapping when its side
-## strikes; a name plate under each fighter's feet in their side's colour
-## (a back rank's over the head), clicked to pick a target.
+## 战斗观感 A (DECISIONS「战斗观感 A」): a fight fought where it stands. Where its middle is set
+## down (every place on free ground and reached over free ground, a wall's or a table's cells
+## left alone, the nearest such middle, the same each time; where none holds everyone, the one
+## that frees the most); the ring round the places and what it blows outward by the ground;
+## which opening a fight gets (全程 first few of a run, then 简短; 简短 / 关 by the setting; 自动
+## short; a feel with no times is instant); the setting's round trip; and one real fight on a
+## built map — the camera staged lower and nearer, the exit arrows and the quest marker away, the
+## panel's lines waiting, the fighters' figures stepping to their places on the ground (the
+## player left, the other right) while their 2D bodies stay put, the ring drawn round them, the
+## map dimmed away from it, what stands before them giving way, one who joins seated and the
+## ring wider, a ripple and a flare, the ring restained, the panel back in place, a key putting
+## the next opening in place at once, and at the end the ring gone, every figure back on its
+## body and the camera given back. Rules are untouched.
+## 战斗演出 E (DECISIONS「战斗演出 E」): the two sides — the player's card a side panel on the left
+## with their bust, the target's on the right, each on a voxel banner let down as the panel opens
+## and flapping when its side strikes; a name plate under each fighter's feet in their side's
+## colour (a back rank's over the head), clicked to pick a target.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 
@@ -26,7 +25,8 @@ var _failures: Array[String] = []
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
-	_plan()
+	_settle()
+	_ring()
 	_formation()
 	_ranks()
 	_plates_apart()
@@ -43,52 +43,59 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	return {"assertions": _count, "failures": _failures}
 
 
-func _plan() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var fighters: Array[Vector2i] = [Vector2i(0, 0), Vector2i(4, 1)]
-	var all_free := func(_cell: Vector2i) -> bool: return true
-	var steps: Array[Dictionary] = BattleArena.plan(fighters, Vector2i(0, 0), all_free, 3, 2, Vector2i(28, 20), 0.18, rng)
-	_check(steps.size() == 3, "three steps")
-	var nested: bool = true
-	for index: int in range(1, steps.size()):
-		for cell: Vector2i in steps[index]:
-			nested = nested and steps[index - 1].has(cell)
-	_check(nested, "every brick lies on one below")
-	_check(steps[0].size() > steps[1].size() and steps[1].size() > steps[2].size(), "each step smaller than the one below: %d %d %d" % [steps[0].size(), steps[1].size(), steps[2].size()])
-	_check(steps[2].has(Vector2i(0, 0)) and steps[2].has(Vector2i(4, 1)), "the fighters stand on the top")
-	# The top's box: the fighters' box grown by the margin (a jittered edge may lose or gain one).
-	var box := Rect2i(steps[2].keys()[0], Vector2i.ONE)
-	for cell: Vector2i in steps[2]:
-		box = box.expand(cell).expand(cell + Vector2i.ONE)
-	_check(box.size.x >= 8 and box.size.x <= 10 and box.size.y >= 5 and box.size.y <= 7, "the top: the fighters plus two bricks each way: %s" % box.size)
-	var full: int = 13 * 10
-	_check(steps[0].size() != full or steps[1].size() != 11 * 8, "the edges hand-laid (not a ruled rectangle)")
-	var again := RandomNumberGenerator.new()
-	again.seed = 11
-	var second: Array[Dictionary] = BattleArena.plan(fighters, Vector2i(0, 0), all_free, 3, 2, Vector2i(28, 20), 0.18, again)
-	_check(second[0].keys() == steps[0].keys() and second[2].keys() == steps[2].keys(), "the same place, the same base")
-	var table := func(cell: Vector2i) -> bool: return not (cell.x >= 6 and cell.x <= 7 and cell.y >= -1 and cell.y <= 0)
-	rng.seed = 11
-	var around: Array[Dictionary] = BattleArena.plan(fighters, Vector2i(0, 0), table, 3, 2, Vector2i(28, 20), 0.18, rng)
-	var open: bool = true
-	for step: Dictionary in around:
-		open = open and not step.has(Vector2i(6, 0)) and not step.has(Vector2i(7, -1))
-	_check(open, "a table's cells stay open on every step")
-	rng.seed = 11
-	var far: Array[Dictionary] = BattleArena.plan([Vector2i(0, 0), Vector2i(60, 40)], Vector2i(0, 0), all_free, 3, 2, Vector2i(28, 20), 0.0, rng)
-	var top := Rect2i(far[2].keys()[0], Vector2i.ONE)
-	for cell: Vector2i in far[2]:
-		top = top.expand(cell).expand(cell + Vector2i.ONE)
-	_check(top.size.x <= 28 and top.size.y <= 20 and far[2].has(Vector2i(0, 0)) and not far[2].has(Vector2i(60, 40)), "too far apart: the top at most 28 × 20 round the player, the far one off it: %s" % top.size)
-	_check(BattleArena.look_for(CombatEncounterMode.Value.SPAR) == "spar" and BattleArena.look_for(CombatEncounterMode.Value.LESSON) == "lesson" and BattleArena.look_for(CombatEncounterMode.Value.LETHAL) == "lethal" and BattleArena.look_for(CombatEncounterMode.Value.SCRIPTED) == "lethal", "the look by mode")
-	var looks: Dictionary = BattleArena.data().get("looks", {})
-	_check(looks.get("spar", {}).get("corners") == "flag" and looks.get("lethal", {}).get("corners") == "brazier" and int(looks.get("lethal", {}).get("rubble", 0)) > 0, "切磋 flags, 死斗 braziers and rubble")
+func _settle() -> void:
+	# A duel's places, 38 px either side of the fight's middle.
+	var local: Array[Vector2] = [Vector2(-38, 0), Vector2(38, 0)]
+	var open := func(_point: Vector2) -> bool: return true
+	_check(BattleArena.settle_on(open, Vector2(100, 100), 0.0, local, 6) == Vector2(100, 100), "open ground: the fight stays at its middle")
+	_check(BattleArena.on_map(Vector2(100, 100), 0.0, Vector2(38, 0)) == Vector2(138, 100) and BattleArena.on_map(Vector2.ZERO, PI / 2.0, Vector2(10, 0)).is_equal_approx(Vector2(0, -10)), "a place turns with the camera")
+	# A wall east of x = 120: the right-hand place would stand in it.
+	var wall := func(point: Vector2) -> bool: return point.x < 120.0
+	var moved: Vector2 = BattleArena.settle_on(wall, Vector2(100, 100), 0.0, local, 6)
+	_check(BattleArena.standing(wall, Vector2(100, 100), 0.0, local) == 1 and BattleArena.standing(wall, moved, 0.0, local) == 2, "a wall where a place would be: the fight is set down where both stand free")
+	_check(moved == Vector2(68, 100), "the nearest such middle: two cells west (%s)" % moved)
+	_check(BattleArena.settle_on(wall, Vector2(100, 100), 0.0, local, 6) == moved, "the same place, the same middle")
+	# A table on the way to a place: nobody is set down across it.
+	var table := func(point: Vector2) -> bool: return not Rect2(110, 90, 12, 20).has_point(point)
+	_check(table.call(Vector2(138, 100)) and BattleArena.standing(table, Vector2(100, 100), 0.0, local) == 1, "a table between the middle and a place: that place does not count")
+	_check(BattleArena.standing(table, BattleArena.settle_on(table, Vector2(100, 100), 0.0, local, 6), 0.0, local) == 2, "the fight moves clear of the table")
+	# A lane too narrow for both places side by side: the middle that frees the most, nearest.
+	var lane := func(point: Vector2) -> bool: return absf(point.x - 100.0) < 30.0
+	var best: Vector2 = BattleArena.settle_on(lane, Vector2(100, 100), 0.0, local, 6)
+	_check(BattleArena.standing(lane, best, 0.0, local) == 1 and best.distance_to(Vector2(100, 100)) <= BattleArena.CELL, "nowhere holds both: the nearest middle that frees one (%s)" % best)
+	_check(BattleArena.settle_on(lane, Vector2(100, 100), PI / 2.0, local, 6) == Vector2(100, 100), "seen from the side the places run along the lane: both stand")
+	_check(BattleArena.standing(func(_point: Vector2) -> bool: return false, Vector2(100, 100), 0.0, local) == 0, "a middle in a wall frees nobody")
 
 
-## 战斗演出 D: the places on the stage — a duel face to face across the gap, the player on the
-## left; a helper behind the player; six foes in two ranks of three on the right, the back of each
-## a little further out, no two in one place.
+## The ring: round every place with room to spare, never smaller than its least; what it blows
+## outward is the ground's; its look the mode's; one who joins widens it.
+func _ring() -> void:
+	var ring: Dictionary = BattleArena.data()["ring"]
+	var unit: float = VoxelMapGeometry.UNIT
+	var arena := BattleArena.new()
+	var laid: Array[bool] = []
+	arena.laid.connect(func() -> void: laid.append(true))
+	arena.lay([Vector2(-1.2, 0) * unit, Vector2(1.2, 0) * unit], CombatEncounterMode.Value.LETHAL, 0.0, 0.0, 7, "grass")
+	_check(laid == [true] and not arena.laying() and is_equal_approx(arena.backdrop.ring_drawn, 1.0), "no time to draw it: the ring whole at once")
+	_check(is_equal_approx(arena.radius(), maxf(float(ring["min_radius"]), 1.2 + float(ring["margin"]))) and arena.footprint(0.0).get_center().is_zero_approx(), "a duel's ring: round both places with the margin to spare (%.2f)" % arena.radius())
+	_check(is_equal_approx(float(arena.backdrop.parameter("ring_radius")), arena.radius()) and arena.standing_box(0.0).size.is_equal_approx(Vector2(2.4, 0.0)), "the pass over the screen draws it; the places' box inside it")
+	var lethal: Dictionary = BattleArena.data()["looks"]["lethal"]
+	_check((arena.backdrop.parameter("ring_colour") as Color).is_equal_approx(Color(String(lethal["ink"]))) and is_equal_approx(float(arena.backdrop.parameter("veil_strength")), float(lethal["backdrop"]["strength"])), "a 死斗's ink and veil")
+	var grass: Dictionary = BattleArena.ring_for("grass")
+	var wood: Dictionary = BattleArena.ring_for("floor_wood")
+	_check(grass["colour"] != wood["colour"] and float(grass["specks"]) > float(wood["specks"]) and (arena.backdrop.parameter("speck_colour") as Color).is_equal_approx(Color(String(grass["colour"]))), "what the stroke blows outward is the ground's: leaves on grass, less on a floor")
+	_check(BattleArena.ring_for("no such ground")["colour"] == String(ring["colour"]), "ground the table does not name: the ring's own")
+	var before: float = arena.radius()
+	arena.grow_to([Vector2(-1.2, 0) * unit, Vector2(1.2, 0) * unit, Vector2(3.6, 0) * unit])
+	_check(arena.radius() > before and is_equal_approx(arena.footprint(0.0).get_center().x, 1.2), "one who joins: the ring wider, its middle between the outermost (%.2f)" % arena.radius())
+	arena.restyle(CombatEncounterMode.Value.SPAR, 0.0)
+	_check(arena.look_key == "spar" and (arena.backdrop.parameter("ring_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"]["spar"]["ink"]))), "restained: a 切磋's ink")
+	arena.shade(0.3, 0.0)
+	var spar: Dictionary = BattleArena.data()["looks"]["spar"]["backdrop"]
+	_check(is_equal_approx(float(arena.backdrop.parameter("veil_strength")), float(spar["strength"]) + 0.3), "a special's dark: the veil that much deeper")
+	arena.free()
+
+
 func _formation() -> void:
 	var data: Dictionary = BattleArena.data().get("formation", {})
 	var gap: float = float(data.get("gap", 2.4)) * VoxelMapGeometry.UNIT
@@ -184,7 +191,7 @@ func _kinds() -> void:
 	TestFeel.restore()
 	_check(BattleStageOpening.next_instant(false), "the suites' feel (no times): at once")
 	var feel: FeelDefinition = TestFeel.production
-	_check(feel.arena_brick_seconds > 0.0 and feel.arena_build_max_seconds > 0.0 and feel.opening_camera_seconds > 0.0 and feel.opening_slide_seconds > 0.0 and feel.arena_take_down_seconds > 0.0 and feel.arena_restyle_seconds > 0.0, "pacing.json carries the opening's times")
+	_check(feel.arena_draw_seconds > 0.0 and feel.opening_step_seconds > 0.0 and feel.opening_camera_seconds > 0.0 and feel.opening_slide_seconds > 0.0 and feel.arena_take_down_seconds > 0.0 and feel.arena_restyle_seconds > 0.0, "pacing.json carries the opening's times")
 
 
 func _setting() -> void:
@@ -206,28 +213,30 @@ func _setting() -> void:
 	_check(not ApplicationSettingsSnapshot.defaults().with_battle_opening(9).is_valid(), "no such opening: invalid")
 
 
-## 手机稳 30 帧 (DECISIONS「手机画质」): a lethal base laid whole — on the desktop its lamp and the
-## braziers' fires light it; on a phone's 低 none of them is a light, the flames and the glowing
-## bricks still there; a phone's 高 lights it as the desktop does.
+## 手机稳 30 帧 (DECISIONS「手机画质」): a fight's ring drawn whole — on the desktop its lamp
+## lights the fighters and they stand in a rim; on a phone's 低 there is no light and no rim, the
+## ring and the veil still there; a phone's 高 as the desktop.
 func _stage_lights(tree: SceneTree) -> void:
 	var was_phone: bool = GraphicsQuality.phone
 	var was_level: int = GraphicsQuality.level
 	var lights: Dictionary[String, int] = {}
-	var glowing: Dictionary[String, bool] = {}
+	var rims: Dictionary[String, bool] = {}
+	var rings: Dictionary[String, bool] = {}
 	for case: Array in [["desktop", false, GraphicsQuality.Value.LOW], ["phone 低", true, GraphicsQuality.Value.LOW], ["phone 高", true, GraphicsQuality.Value.HIGH]]:
 		GraphicsQuality.phone = case[1]
 		GraphicsQuality.level = case[2] # the level as the settings left it (apply() would change the renderer)
 		var arena := BattleArena.new()
 		tree.root.add_child(arena)
-		arena.lay([Vector2(-48, 0), Vector2(48, 0)], Vector2(-48, 0), CombatEncounterMode.Value.LETHAL, 1.0, false, 7)
+		arena.lay([Vector2(-48, 0), Vector2(48, 0)], CombatEncounterMode.Value.LETHAL, 1.0, 0.0, 7)
 		arena.skip()
 		lights[case[0]] = arena.find_children("*", "OmniLight3D", true, false).size()
-		glowing[case[0]] = arena.glowing_bricks() > 0 and not arena._flames.is_empty()
+		rims[case[0]] = (arena.backdrop.parameter("rim_half") as Vector2).x > 0.0
+		rings[case[0]] = float(arena.backdrop.parameter("ring_radius")) > 0.0 and is_equal_approx(arena.backdrop.ring_drawn, 1.0)
 		arena.free()
 	GraphicsQuality.phone = was_phone
 	GraphicsQuality.level = was_level
-	_check(lights["desktop"] >= 2 and lights["phone 高"] == lights["desktop"], "the desktop's and a phone's 高 lethal base are lit: lamp and fires (%d, %d)" % [lights["desktop"], lights["phone 高"]])
-	_check(lights["phone 低"] == 0 and glowing["phone 低"] and glowing["desktop"], "a phone's 低: no light of the stage's own (%d), the flames and glowing bricks still there" % lights["phone 低"])
+	_check(lights["desktop"] == 1 and lights["phone 高"] == 1 and rims["desktop"] and rims["phone 高"], "the desktop's and a phone's 高 fight: its lamp and the fighters' rim (%d, %d)" % [lights["desktop"], lights["phone 高"]])
+	_check(lights["phone 低"] == 0 and not rims["phone 低"] and rings["phone 低"] and rings["desktop"], "a phone's 低: no light of the fight's own (%d) and no rim, the ring still drawn" % lights["phone 低"])
 
 
 ## 战斗演出 C: a blow's sounds by what it was struck with — the player's own: the weapon's layer
@@ -311,14 +320,15 @@ func _fight(tree: SceneTree) -> void:
 	var opening: BattleStageOpening = ui.opening
 	_check(opening.running() and opening.kind == BattleStageOpening.Kind.FULL, "the first fight opens in full")
 	var arena: BattleArena = opening.arena
-	_check(arena != null and arena.get_parent() == view.world and arena.laying(), "the base is being laid in the map's voxel world")
+	_check(arena != null and arena.get_parent() == view.world and arena.laying() and arena.backdrop.ring_drawn < 1.0, "the ring is being drawn in the map's voxel world")
 	var player_at: Vector2 = map.player_body.global_position
 	var trainee_at: Vector2 = trainee_body.global_position
-	_check(opening.backdrop != null and opening.backdrop.get_parent() == view.world and opening.risen() < 1.0, "the backdrop is there and the stage still rising")
+	_check(opening.backdrop != null and opening.backdrop == arena.backdrop and opening.stepped() < 1.0, "the veil is there and the fighters still stepping to their places")
 	_check(view.staged, "the camera is staged")
 	var frame: Array = opening.frame()
 	var pitch: float = rad_to_deg(atan(float(frame[1]) / WorldVoxelView.VIEW_RADIUS))
-	_check((is_equal_approx(snappedf(pitch, 0.1), 26.0) or is_equal_approx(snappedf(pitch, 0.1), 33.0)) and float(frame[2]) >= 0.4 and float(frame[2]) <= 0.85, "lower (%.1f°) and nearer (%.2f)" % [pitch, float(frame[2])])
+	var camera_data: Dictionary = BattleArena.data()["camera"]
+	_check((is_equal_approx(snappedf(pitch, 0.1), float(camera_data["pitch_degrees"])) or is_equal_approx(snappedf(pitch, 0.1), float(camera_data["small_pitch_degrees"]))) and pitch < 41.0 and float(frame[2]) * view.base_size() >= float(camera_data["size"]) - 0.001 and float(frame[2]) < 0.5, "lower (%.1f°) and much nearer (%.2f: %.1f units down the screen)" % [pitch, float(frame[2]), float(frame[2]) * view.base_size()])
 	await tree.process_frame # The view hides them on its next frame.
 	var quest_hidden: bool = view.quest_marker == null or not view.quest_marker.visible
 	var arrows_hidden: bool = view.arrows.values().all(func(arrow: Node3D) -> bool: return not arrow.visible)
@@ -332,32 +342,46 @@ func _fight(tree: SceneTree) -> void:
 			break
 		await tree.process_frame
 	_check(not opening.running() and not arena.laying(), "the opening is done in time")
-	_check(arena.brick_count() > 40 and arena.steps.size() == 3, "a base of %d bricks in %d steps" % [arena.brick_count(), arena.steps.size()])
+	_check(ui._told.size() == told + 1, "the waiting line told once it is done")
+	_check(is_equal_approx(arena.backdrop.ring_drawn, 1.0) and arena.radius() >= float(BattleArena.data()["ring"]["min_radius"]), "the ring drawn whole (radius %.2f)" % arena.radius())
 	var player_id: StringName = session.player_runtime().character_id
 	var trainee_id: StringName = trainee.character_id
-	_check(_stage_up(opening, view, arena), "the stage in the air, square to the camera, its own size")
+	_check(_in_place(opening, view, arena, map, [player_at, trainee_at]), "the fight on the ground, square to the camera, every place inside the ring on free ground")
 	await tree.process_frame
-	_check(_on_stage(opening, view, [player_id, trainee_id]), "the figures stand in their places on the stage")
+	_check(_on_stage(opening, view, [player_id, trainee_id]), "the figures stand in their places")
 	_check(map.player_body.global_position == player_at and trainee_body.global_position == trainee_at, "the 2D bodies have not moved")
 	_check(view.camera.unproject_position(opening.spots()[player_id]).x < view.camera.unproject_position(opening.spots()[trainee_id]).x, "the player on the left, the trainee on the right")
-	_check(opening.backdrop.visible and is_equal_approx(opening.backdrop.amount, 1.0) and float(opening.backdrop.parameter("darken")) > 0.0 and _holds_stage(opening.backdrop, arena), "the map round the stage a soft, darker backdrop; the stage's own space clear")
-	_check(ui._shade.modulate.a < 1.0, "the panel's shade lighter: the backdrop darkens the map instead")
-	_check(_clears_front(view, arena, opening), "what stands in the stage's space or before it gives way (the occluders and the grass): %s" % [view.occlusion.show])
-	# One who joins (a 天将 summoned) gets a place at the back of their side; the base grows to hold them.
+	_check(opening.backdrop.visible and is_equal_approx(opening.backdrop.amount, 1.0) and float(opening.backdrop.parameter("veil_strength")) > 0.0 and _holds_ring(opening.backdrop, arena), "the map dims away from the ring; nothing round the fighters")
+	_check(ui._shade.modulate.a < 1.0, "the panel's shade lighter: the veil dims the map instead")
+	_check(_clears_front(view, arena, opening), "what stands before the fighters gives way, the grass and what lies low stay: %s" % [view.occlusion.show])
+	# The ground answers a blow: a ripple out from the ring, the ring lit.
+	arena.ripple(0.2)
+	arena.flare(1.3, 0.2)
+	_check(arena.rippling() and arena.flaring() and arena.backdrop.ring_glow > 0.0, "a ripple goes out and the ring is lit")
+	for _frame: int in 30:
+		await tree.process_frame
+	_check(not arena.rippling() and not arena.flaring() and is_zero_approx(arena.backdrop.ring_wave) and is_zero_approx(arena.backdrop.ring_glow), "and it is at rest again")
+	# One who joins (a 天将 summoned) gets a place at the back of their side; the ring widens round them.
+	var radius_before: float = arena.radius()
 	var joined: Dictionary[StringName, Vector2] = {player_id: player_at, trainee_id: trainee_at, &"test.joiner": trainee_at}
 	opening.seat(joined, [trainee_id, &"test.joiner"])
-	_check(opening.spots().has(&"test.joiner") and _stage_up(opening, view, arena) and view.placed_at(&"test.joiner") != null, "one who joins: a place on the stage, the base wide enough")
+	_check(opening.spots().has(&"test.joiner") and arena.radius() > radius_before and view.placed_at(&"test.joiner") != null and arena.footprint(0.0).has_point(Vector2(arena.to_local(opening.spots()[&"test.joiner"]).x, arena.to_local(opening.spots()[&"test.joiner"]).z)), "one who joins: a place at the back, the ring wide enough")
 	var others_named: bool = view.labels.keys().any(func(id: StringName) -> bool: return id != player_id and id != trainee_id and view.labels[id].visible)
 	_check(not others_named, "no name shown over those left on the map")
-	# 战斗演出 E: the two sides on the stage, the side panels, the name plates.
-	var glow: Array[float] = arena.glow_strengths()
-	var lethal_glow: Dictionary = BattleArena.data().get("looks", {}).get("lethal", {}).get("glow", {})
-	_check(arena.glowing_bricks() > 0 and arena.glowing_bricks() < arena.brick_count() / 3, "glowing bricks set among the stone: %d of %d" % [arena.glowing_bricks(), arena.brick_count()])
-	_check(glow.size() == 2 and is_equal_approx(glow[0], float(lethal_glow.get("mine", -1))) and is_equal_approx(glow[1], float(lethal_glow.get("theirs", -1))), "a 死斗's stage: each half lit in its side's colour: %s" % [glow])
+	# 战斗演出 E: the side panels, the name plates.
 	var left: BattleParticipantCard = _panel_of(ui, 0)
 	var right: BattleParticipantCard = _panel_of(ui, 1)
 	_check(left != null and left.participant_id() == player_id and left.panel_style() == BattlePresentationController.PANEL_STYLE and left._portrait.texture != null and String(left._portrait.texture.resource_path).contains("player."), "the player's card the left panel, their bust chosen (shown where a whole multiple of its pixels fits)")
 	_check(right != null and right.participant_id() == trainee_id and right.get_global_rect().position.x > left.get_global_rect().end.x, "the trainee's the right panel")
+	# The rows' height is the same with the bust up and without it: a bust that just fits is not
+	# put up and taken down without end (the screen froze at 1600 × 900).
+	var bust: Vector2 = left._portrait.custom_minimum_size
+	var bust_shown: bool = left._portrait.visible
+	left.fit_portrait(Vector2(102.4, 102.4))
+	var rows_with: float = left.rows_height()
+	left.fit_portrait(Vector2.ZERO)
+	_check(is_equal_approx(left.rows_height(), rows_with) and is_zero_approx(left.portrait_size().y), "the panel's rows are as tall with its bust as without (%.1f, %.1f)" % [rows_with, left.rows_height()])
+	left.fit_portrait(bust if bust_shown else Vector2.ZERO)
 	await tree.process_frame
 	var plates: Dictionary = ui.nameplates.shown()
 	_check(plates.has(player_id) and plates.has(trainee_id), "a name plate for each: %s" % [plates.keys()])
@@ -397,11 +421,69 @@ func _fight(tree: SceneTree) -> void:
 	_check(not is_equal_approx(right.rotation, turn), "and goes on moving with it: %.4f → %.4f" % [turn, right.rotation])
 	ui.move_titles.clear()
 	_check(is_equal_approx(ui._head.modulate.a, 1.0) and is_equal_approx(ui.action_panel.modulate.a, 1.0), "the panel in place")
-	_check(ui._told.size() == told + 1, "the waiting line told once it is done")
-	_check(is_equal_approx(view.view_height(), float(frame[1])) and is_equal_approx(view.zoom(), float(frame[2])), "the camera where the opening put it")
-	# A 切磋 look restained into a 死斗's (the stage's restyle; the fight here is a 死斗 already).
+	# (战斗观感 B: the blow shown above drew the camera near and the panel away; both come back.)
+	for wait: int in 240:
+		if not ui.given_way() and view.stage_settled():
+			break
+		await tree.process_frame
+	frame = opening.frame()
+	_check(not ui.given_way() and is_equal_approx(view.view_height(), float(frame[1])) and is_equal_approx(view.zoom(), float(frame[2])), "the camera where the opening holds it (height %.3f / %.3f, zoom %.4f / %.4f)" % [view.view_height(), float(frame[1]), view.zoom(), float(frame[2])])
+	# 战斗观感 B: framed near while the blows are told (the fighters the picture: lower, the ring's
+	# ends no longer kept in, a taller band to stand in), and back to the whole ring for the
+	# player's choice — as the panel stands laid out now.
+	var band: Rect2 = ui._stage_band()
+	opening.focus(band, false, 0.0)
+	var rest: Array = opening.frame()
+	opening.focus(Rect2(band.position.x, 0.1, band.size.x, 0.8), true, 0.0)
+	var near: Array = opening.frame()
+	var near_pitch: float = rad_to_deg(atan(float(near[1]) / WorldVoxelView.VIEW_RADIUS))
+	_check(opening.near() and float(near[2]) <= float(rest[2]) + 0.0001 and float(near[2]) * view.base_size() >= float(camera_data["near_size"]) - 0.001 and near_pitch <= pitch + 0.01 and is_equal_approx(view.zoom(), float(near[2])) and is_equal_approx(view.view_height(), float(near[1])), "near: %.1f units down the screen at %.1f° (from %.1f at %.1f°)" % [float(near[2]) * view.base_size(), near_pitch, float(rest[2]) * view.base_size(), pitch])
+	_check(ui._show_band().end.y >= band.end.y and ui._show_band().position.y <= band.position.y and ui._show_band().end.y * ui.get_viewport_rect().size.y <= ui.action_panel.get_global_rect().position.y + 0.5, "the band the fighters have while the panel gives way reaches no less low and no less high, never under the action panel: %s from %s" % [ui._show_band(), band])
+	opening.focus(band, false, 0.0)
+	_check(not opening.near() and is_equal_approx(view.zoom(), float(rest[2])) and (opening.frame()[0] as Vector3).is_equal_approx(rest[0]), "and back for the choice (%.3f)" % float(opening.frame()[2]))
+	frame = opening.frame()
+	# The moment a blow lands with weight, on the panel (BattleSceneShow.impact): ink flung from the
+	# one struck and the wound's figure; a felling blow's name down the strip as well, on the side
+	# of the one who struck it; all of it gone when cleared.
+	ui.impact_burst.clear()
+	var struck: BattleNarrationLine = BattleNarrationLine.new("x", 205).with_blow(player_id, trainee_id, "空山鸟语", CombatAttackResult.Outcome.HIT, -1).with_ring(CombatMoveTags.HEAVY, 0)
+	ui._show_impact(struck, 1.0, false)
+	_check(ui.impact_burst.shown() == [1, 1, false] and ui.impact_burst.showing() and ui.impact_burst._numbers[0]["text"] == "205", "a 重 lands: its ink and its figure: %s" % [ui.impact_burst.shown()])
+	ui._show_impact(struck, 1.6, true)
+	_check(ui.impact_burst.shown() == [2, 2, true] and ui.impact_burst._strip["text"] == "空山鸟语" and ui.impact_burst._strip["right"] == false and ui.impact_burst._strip["seal"] == BattleImpactBurst.FELL_SEAL, "a felling blow: its name down the strip at the player's side, sealed: %s" % [ui.impact_burst.shown()])
+	ui._show_impact(BattleNarrationLine.new("x", 30).with_blow(trainee_id, player_id, "黑虎掏心", CombatAttackResult.Outcome.HIT, -1), 1.6, true)
+	_check(ui.impact_burst._strip["right"] == true, "the trainee's: at theirs")
+	var hand_before: bool = GameTheme.brush_hand
+	GameTheme.brush_hand = false # TEST-ONLY: a language whose words do not stand upright
+	_check(not ui.impact_burst.strip("x", true, "y", 1.0, 1), "no strip in a language without the brush hand")
+	GameTheme.brush_hand = hand_before
+	ui.impact_burst.clear()
+	_check(ui.impact_burst.shown() == [0, 0, false] and not ui.impact_burst.showing(), "cleared: nothing left")
+	# 战斗观感 B, the second round: the scene a painting for the freeze and, after a felling blow,
+	# black and white but for the red — drawn under every control of the fight (the buttons stay
+	# as they are); gone when cleared.
+	ui._show_impact(struck, 1.6, true)
+	await tree.create_timer(0.1).timeout
+	var painting: ColorRect = ui.impact_burst.get_node("Painting") as ColorRect
+	_check(painting.z_index < 0 and not painting.z_as_relative and (not GraphicsQuality.stage_lights() or (painting.visible and ui.impact_burst.painted()[1] > 0.0)), "a felling blow: the scene repainted under the fight's controls, going black and white: %s" % [ui.impact_burst.painted()])
+	_check(not BattlePace.hit_flash or not GraphicsQuality.stage_lights() or ui.impact_burst.painted()[0] > 0.0, "and a painting for the freeze: %s" % [ui.impact_burst.painted()])
+	ui.impact_burst.clear()
+	_check(ui.impact_burst.painted() == [0.0, 0.0] and not painting.visible and not ui.impact_burst.showing(), "cleared: the scene as it is")
+	# A special's owner cut in: a band from their own side with their bust, the name's place in it;
+	# nothing without a bust.
+	var cut: BattleCutIn = ui.cut_in
+	_check(not cut.present(null, true, Color.WHITE, 1.0, {}) and not cut.showing(), "no bust: nobody cut in")
+	var face: ImageTexture = ImageTexture.create_from_image(Image.create(128, 128, false, Image.FORMAT_RGBA8))
+	_check(cut.present(face, true, Color.WHITE, 0.3, {}) and cut.showing() and is_zero_approx(cut.band().position.x) and cut.band().has_point(cut.name_place()) and cut.bust_size().y >= cut.band().size.y and cut.bust_size().y <= cut.band().size.y * 1.7, "cut in from the left: the band at that edge, the name's place in it, the bust taller than the band (%s, %s, %s, %s)" % [cut.size, cut.band(), cut.name_place(), cut.bust_size()])
+	_check(cut.present(face, false, Color.WHITE, 0.3, {}) and is_equal_approx(cut.band().end.x, cut.size.x) and cut.band().has_point(cut.name_place()), "from the right: at that edge")
+	_check(is_zero_approx(cut.slide()), "not in yet as it starts")
+	await tree.create_timer(0.15).timeout
+	_check(cut.slide() > 0.9, "shot in (%.2f)" % cut.slide())
+	await tree.create_timer(0.3).timeout
+	_check(not cut.showing(), "and gone when its time is up")
+	# A 死斗's ring restained into a 切磋's look (the arena's restyle; the fight here is a 死斗).
 	arena.restyle(CombatEncounterMode.Value.SPAR, 0.0)
-	_check(arena.look_key == "spar", "restained")
+	_check(arena.look_key == "spar" and (arena.backdrop.parameter("ring_colour") as Color).is_equal_approx(Color(String(BattleArena.data()["looks"]["spar"]["ink"]))), "restained")
 	# 战斗演出 C: the player's blow named over their head (a sword: pale gold); the trainee's at
 	# the player too; a blow between two others named nowhere; never more than three.
 	var titles: BattleMoveTitles = ui.move_titles
@@ -417,14 +499,14 @@ func _fight(tree: SceneTree) -> void:
 		ui._show_line(_blow(trainee_id, player_id, CombatAttackResult.Outcome.DODGE, &"", "瘀伤"))
 	_check(titles.shown().size() == 3, "three names at most: %d" % titles.shown().size())
 	titles.clear()
-	# The fight ends: the base comes down and the camera goes back.
+	# The fight ends: the ring fades and the camera goes back.
 	_check(Multi.finish(session), "the fight ends")
 	for _frame: int in 200:
 		ui.refresh_projection()
 		if not is_instance_valid(arena) and not view.staged and is_equal_approx(view.view_height(), WorldVoxelView.VIEW_HEIGHT):
 			break
 		await tree.process_frame
-	_check(not is_instance_valid(arena), "the base taken down")
+	_check(not is_instance_valid(arena), "the ring gone")
 	_check(not view.staged and is_equal_approx(view.view_height(), WorldVoxelView.VIEW_HEIGHT) and is_equal_approx(view.zoom(), 1.0), "the camera given back (height %.2f, zoom %.2f)" % [view.view_height(), view.zoom()])
 	# A phone's camera rests nearer (the feel's phone_view_percent): a show starts from the
 	# layout's size and gives it back to that rest, not to the layout's.
@@ -443,7 +525,7 @@ func _fight(tree: SceneTree) -> void:
 	_check(view.occlusion.show.is_empty() and _show_on(view) == [0.0], "everyone down: the map whole again: %s" % [_show_on(view)])
 	_check(not ui.opening.landing() and not view.placing() and view.placed_at(player_id) == null, "everyone down again")
 	_check(view.actors[player_id].position.is_equal_approx(VoxelMapGeometry.point(map.player_body.global_position, 0.02)) and view.actors[trainee_id].position.is_equal_approx(VoxelMapGeometry.point(trainee_body.global_position, 0.02)), "each figure back where its body stands")
-	_check(view.world.get_children().all(func(node: Node) -> bool: return not node is VoxelBackdrop or node.is_queued_for_deletion()), "the backdrop gone")
+	_check(view.world.find_children("*", "VoxelBackdrop", true, false).all(func(node: Node) -> bool: return node.is_queued_for_deletion()), "the veil gone")
 	_check(is_equal_approx(ui._shade.modulate.a, 1.0), "the shade its own again")
 	# Later fights open short; a key puts one in place at once.
 	BattleStageOpening.fights_opened = GameContent.catalog().pacing().feel.opening_full_fights
@@ -459,7 +541,7 @@ func _fight(tree: SceneTree) -> void:
 	key.pressed = true
 	ui.opening._input(key)
 	_check(not ui.opening.running() and ui.opening.arena != null and not ui.opening.arena.laying() and is_equal_approx(ui._head.modulate.a, 1.0), "a key: everything in place at once")
-	_check(is_equal_approx(ui.opening.risen(), 1.0) and _stage_up(ui.opening, view, ui.opening.arena) and is_equal_approx(ui.opening.backdrop.amount, 1.0), "a key: the stage up and the backdrop in at once")
+	_check(is_equal_approx(ui.opening.stepped(), 1.0) and is_equal_approx(ui.opening.backdrop.ring_drawn, 1.0) and is_equal_approx(ui.opening.backdrop.amount, 1.0), "a key: the fighters in their places, the ring whole and the veil in at once")
 	Multi.finish(session)
 	for _frame: int in 60:
 		ui.refresh_projection()
@@ -480,39 +562,48 @@ static func _panel_of(ui: BattlePresentationController, side: int) -> BattlePart
 	return null
 
 
-## The stage up in the air at its height, turned to the camera's yaw, every place on its top.
-func _stage_up(opening: BattleStageOpening, view: WorldVoxelView, arena: BattleArena) -> bool:
-	var height: float = float(BattleArena.data().get("arena", {}).get("float_height", 2.6))
+## The fight on the ground at the camera's yaw: every place at ground height inside the ring,
+## and (those of `bodies`' fighters) on free ground of `map`, reached from the fight's middle.
+func _in_place(opening: BattleStageOpening, view: WorldVoxelView, arena: BattleArena, map: WorldMapController, bodies: Array) -> bool:
 	var yaw: float = -WorldVoxelView.VIEW_SIDE_ANGLE if view.left_view else WorldVoxelView.VIEW_SIDE_ANGLE
-	if arena.position.y < height - 0.001 or not is_equal_approx(arena.rotation.y, yaw):
-		_failures.append("battle stage: up at %.2f (want at least %.2f), turned %.2f (want %.2f)" % [arena.position.y, height, arena.rotation.y, yaw])
+	if not is_zero_approx(arena.position.y) or not is_equal_approx(arena.rotation.y, yaw):
+		_failures.append("battle stage: on the ground at %.2f, turned %.2f (want %.2f)" % [arena.position.y, arena.rotation.y, yaw])
 		return false
+	var middle := Vector2(arena.position.x, arena.position.z) * VoxelMapGeometry.UNIT
+	var free: Callable = BattleArena.free_ground(map, middle, 400.0)
+	var places: Array[Vector2] = []
 	for id: StringName in opening.spots():
 		var local: Vector3 = arena.to_local(opening.spots()[id])
-		if not arena.holds(Vector2(local.x, local.z) * VoxelMapGeometry.UNIT) or not is_equal_approx(local.y, arena.top_height()):
-			_failures.append("battle stage: %s not on the top (%s)" % [id, local])
+		if not is_equal_approx(local.y, BattleStageOpening.GROUND) or Vector2(local.x, local.z).distance_to(arena.footprint(0.0).get_center()) > arena.radius():
+			_failures.append("battle stage: %s not on the ground inside the ring (%s)" % [id, local])
 			return false
-	return true
+		places.append(Vector2(local.x, local.z) * VoxelMapGeometry.UNIT)
+	if BattleArena.standing(free, middle, yaw, places) != places.size():
+		_failures.append("battle stage: %d of %d places on free ground" % [BattleArena.standing(free, middle, yaw, places), places.size()])
+		return false
+	# Set down near where the bodies stand, not somewhere else on the map.
+	var between := Vector2.ZERO
+	for body: Vector2 in bodies:
+		between += body / float(bodies.size())
+	return middle.distance_to(between) <= float(int(BattleArena.data()["arena"]["search_cells"]) + 1) * BattleArena.CELL * 1.5
 
 
-## The backdrop leaves the stage's own space clear: the base's footprint (and a little more), in
-## the stage's frame as it stands now.
-## The view's occluders (and its grass) give way round the raised stage: its space from under its
-## foot to over the fighters' heads, its footprint all round (owner, 2026-11-12: a gorge's walls
-## hid the stage).
+## The view's occluders (and its grass) give way before the fighters: their places' box, from a
+## little over the ground (the grass and what lies low stay) to over their heads (owner,
+## 2026-11-12: a gorge's walls hid the fight).
 func _clears_front(view: WorldVoxelView, arena: BattleArena, opening: BattleStageOpening) -> bool:
 	var show: Dictionary = view.occlusion.show
 	if show.is_empty() or _show_on(view) != [1.0] or view.occlusion.materials.is_empty():
 		return false
 	var box: Vector4 = show["box"]
 	var span: Vector2 = show["span"]
-	var foot: Rect2 = arena.footprint(0.0)
+	var foot: Rect2 = arena.standing_box(0.0)
 	var inverse: Projection = show["inverse"]
 	var origin: Vector4 = inverse * Vector4(arena.global_position.x, arena.global_position.y, arena.global_position.z, 1.0)
 	var heads: bool = true
 	for id: StringName in opening.spots():
 		heads = heads and opening.spots()[id].y - arena.global_position.y + 1.9 <= span.y
-	return box.x <= foot.position.x and box.y <= foot.position.y and box.z >= foot.end.x and box.w >= foot.end.y and span.x < 0.0 and heads and Vector3(origin.x, origin.y, origin.z).is_zero_approx()
+	return box.x < foot.position.x and box.y < foot.position.y and box.z > foot.end.x and box.w > foot.end.y and span.x > 0.0 and span.x < 0.5 and heads and Vector3(origin.x, origin.y, origin.z).is_zero_approx()
 
 
 ## The show_on of every material that gives way to a show (VoxelOcclusion), each value once.
@@ -525,15 +616,13 @@ func _show_on(view: WorldVoxelView) -> Array:
 	return values
 
 
-func _holds_stage(backdrop: VoxelBackdrop, arena: BattleArena) -> bool:
-	var box: Vector4 = backdrop.parameter("box")
-	var foot: Rect2 = arena.footprint(0.0)
-	var inverse: Projection = backdrop.parameter("stage_inverse")
-	var origin: Vector4 = inverse * Vector4(arena.global_position.x, arena.global_position.y, arena.global_position.z, 1.0)
-	return box.x < foot.position.x and box.y < foot.position.y and box.z > foot.end.x and box.w > foot.end.y and Vector3(origin.x, origin.y, origin.z).is_zero_approx()
+## The veil is held to the ring: none inside it, its middle the ring's, the ring drawn at the
+## arena's radius.
+func _holds_ring(backdrop: VoxelBackdrop, arena: BattleArena) -> bool:
+	return (backdrop.parameter("centre") as Vector3).is_equal_approx(arena.centre()) and float(backdrop.parameter("inner")) >= arena.radius() and float(backdrop.parameter("outer")) > float(backdrop.parameter("inner")) and is_equal_approx(float(backdrop.parameter("ring_radius")), arena.radius()) and is_equal_approx(float(backdrop.parameter("turn")), arena.rotation.y)
 
 
-## Each of `ids` drawn at its place on the stage (its actor node there; the model on it).
+## Each of `ids` drawn at its place (its actor node there; the model on it).
 func _on_stage(opening: BattleStageOpening, view: WorldVoxelView, ids: Array) -> bool:
 	for id: StringName in ids:
 		var spot: Variant = view.placed_at(id)

@@ -1,7 +1,6 @@
 // Water drawn as voxels: blocky ripple glints drifting with the flow, foam where the
-// vertex alpha says a bank or a rock is near. water.gdshader sees through it to the bed;
-// water_opaque.gdshader is the same surface shut (behind a fight's backdrop). Presentation only;
-// TIME drives it.
+// vertex alpha says a bank or a rock is near. water.gdshader sees through it to the bed.
+// Presentation only; TIME drives it.
 uniform vec2 flow = vec2(0.0, 0.0);
 uniform float speed = 0.35;
 uniform vec4 glint : source_color = vec4(0.82, 0.9, 0.9, 1.0);

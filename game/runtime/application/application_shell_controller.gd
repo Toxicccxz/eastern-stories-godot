@@ -46,8 +46,13 @@ signal interaction_changed
 ## 界面缩放 (ApplicationUiScale): on every platform.
 @onready var ui_scale_row: Control = %UiScaleRow
 @onready var ui_scale_option: OptionButton = %UiScaleOption
-## Shown where the window is too small for the three 界面缩放 to differ (ApplicationUiScale.levels_differ).
+## Shown where the window has no room for 大 (ApplicationUiScale.levels_differ).
 @onready var ui_scale_note: Label = %UiScaleNote
+## Whether 界面缩放 offers 大 in the window as it is (the list is rebuilt when that changes).
+var _ui_scale_offers_large: bool = true
+## The 界面缩放 picked on the page (the kept one when it opens): it shows again when the list
+## rebuilds, also after a window without room for 大 showed 标准 alone.
+var _ui_scale_choice: int = ApplicationUiScale.DEFAULT
 ## 画质 (GraphicsQuality; DECISIONS「画质」), beside the 界面缩放.
 @onready var graphics_quality_option: OptionButton = %GraphicsQualityOption
 @onready var language_row: Control = %LanguageRow
@@ -93,6 +98,11 @@ signal interaction_changed
 ## The pause panel's rows (暂停, the lifecycle note, 继续, 存档, 设置, 返回主菜单): lent to
 ## the game menu's 系统 page while the pause shows the menu, home again otherwise.
 var _pause_actions: Control
+## The 系统 page wearing the pause's rows now (a WeakRef: the Session owns the page).
+var _pause_page: WeakRef
+## The 系统 page was told of the slots as last read, a save being written at the time: it is
+## told again once the write is done (_process).
+var _pause_rows_owed: bool = false
 var _pause_home: Node
 
 ## 现代基线 A (DECISIONS「存档位」): what the slot list is open for, where from, its rows (the
@@ -354,6 +364,7 @@ func _ready() -> void:
 	knockout_option.get_popup().window_input.connect(_popup_system_input.bind(knockout_option))
 	battle_opening_option.get_popup().window_input.connect(_popup_system_input.bind(battle_opening_option))
 	ui_scale_option.get_popup().window_input.connect(_popup_system_input.bind(ui_scale_option))
+	ui_scale_option.item_selected.connect(func(_index: int) -> void: _ui_scale_choice = ui_scale_option.get_selected_id())
 	graphics_quality_option.get_popup().window_input.connect(_popup_system_input.bind(graphics_quality_option))
 	language_option.get_popup().window_input.connect(_popup_system_input.bind(language_option))
 	key_page = KeyBindingsPage.new()
@@ -396,6 +407,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and is_inside_tree():
 		_show_window_title()
 		_show_version()
+		if ui_scale_option != null and _settings_service != null:
+			_configure_ui_scale_options()
 
 
 ## The build's version, small and faint: the main menu's lower right corner, and under
@@ -434,19 +447,23 @@ func _show_version() -> void:
 
 ## 分辨率's list follows the window to another monitor while 设置 is open.
 func _process(_delta: float) -> void:
+	if _pause_rows_owed and _host != null and not _host.request_pending() and not _host.saves_under_way():
+		_pause_rows_owed = false
+		var menu: GameMenu = _game_menu()
+		if menu != null and menu_hosted() and menu.system_page.adopted():
+			menu.system_page.fill(_pause_overview())
 	if settings_visible() and settings_editable() and _settings_service.current_screen() != _resolution_screen:
 		_configure_resolution_options(_selected_resolution())
-	if settings_visible():
-		_show_ui_scale_note()
+	if settings_visible() and _ui_scale_levels_differ() != _ui_scale_offers_large:
+		_configure_ui_scale_options()
 
 
-## The three 界面缩放 draw alike in a small window (a Steam Deck's screen, a window under
-## 1280×720 at 100 %): the page says so rather than offer three choices that change nothing.
-func _show_ui_scale_note() -> void:
+## Whether 标准 and 大 draw differently in the window as it is: at 1280×720, 1600×900 and on
+## a Steam Deck there is no room for the step more, and the page says so rather than offer a
+## choice that changes nothing.
+func _ui_scale_levels_differ() -> bool:
 	var base := Vector2i(int(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)), int(ProjectSettings.get_setting("display/window/size/viewport_height", 720)))
-	var differ: bool = ApplicationUiScale.levels_differ(get_tree().root.size, base, OS.has_feature("android") or OS.has_feature("ios"))
-	if ui_scale_note.visible == differ:
-		ui_scale_note.visible = not differ
+	return ApplicationUiScale.levels_differ(get_tree().root.size, base, OS.has_feature("android") or OS.has_feature("ios"))
 
 
 ## The window title follows the language; config/name stays as it is, it names the
@@ -671,7 +688,21 @@ func _render_pause_surface(mode: int) -> void:
 	var hosted: bool = mode == ApplicationShellState.Mode.PAUSED and menu != null
 	var home: Node = menu.system_mount if hosted else _pause_home
 	if _pause_actions.get_parent() != home:
+		# The rows leave the 系统 page as the buttons they were.
+		var left: SystemPage = _pause_page.get_ref() as SystemPage if _pause_page != null else null
+		if left != null:
+			left.release()
+		else:
+			SystemPage.strip([resume_button, save_button, pause_load_button, pause_settings_button, return_button])
+		_pause_page = null
 		ResponsivePanelLayout.reparent_content(_pause_actions, home)
+	if hosted:
+		# On the 系统 page the rows are plaques, beside what the journey and the slots say now
+		# (DECISIONS「系统页」).
+		if not menu.system_page.adopted():
+			menu.system_page.adopt(resume_button, save_button, pause_load_button, pause_settings_button, return_button)
+			_pause_page = weakref(menu.system_page)
+		menu.system_page.fill(_pause_overview())
 	# The 系统 tab names the page; the panel keeps its 暂停 title.
 	(_pause_actions.get_node("Title") as Control).visible = not hosted
 	pause_panel.visible = mode == ApplicationShellState.Mode.PAUSED and not hosted
@@ -682,6 +713,44 @@ func _render_pause_surface(mode: int) -> void:
 		menu.begin_pause_view(session.combat_encounter_coordinator().has_active_encounter())
 	elif mode == ApplicationShellState.Mode.PLAYING and menu.in_pause_view():
 		menu.end_pause_view()
+
+
+## What the 系统 page says beside the pause's rows: the journey being played and the slots as
+## their files read now.
+func _pause_overview() -> ApplicationPauseOverview:
+	var overview := ApplicationPauseOverview.new()
+	var session: WorldSessionController = null if _host == null else _host.current_session() as WorldSessionController
+	if session == null:
+		return overview
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	overview.display_name = player.facts.display_name
+	overview.gender = player.state.gender
+	overview.ghost = player.state.ghost
+	var here: WorldLocationState = player.world_location()
+	overview.zone_id = &"" if here == null else here.zone_id
+	overview.played_seconds = session.played_seconds()
+	overview.objective = OldPineWorldSaveCapture.objective_of(player.state)
+	overview.run_id = session.item_id_allocator().scope
+	# A save being written (the player's, or one the game makes on its own thread: the
+	# autosave takes over a second) has the files: the rows as last read, and the page is told
+	# again once the write is done (_process). Pausing never waits for a write.
+	_pause_rows_owed = _host.request_pending() or _host.saves_under_way()
+	overview.set_rows(_host.slots() if _pause_rows_owed else _host.read_slots())
+	overview.settings_line = _settings_line()
+	return overview
+
+
+## 设置's line on the 系统 page: how the window is shown, where that can be chosen, and the
+## language shown ("窗口 · 简体中文"; the language in effect, also while it follows the system).
+func _settings_line() -> String:
+	var parts: Array[String] = []
+	if _settings_service != null and _settings_service.can_edit_window_mode() and window_mode_option != null and window_mode_option.selected >= 0:
+		parts.append(tr(window_mode_option.get_item_text(window_mode_option.selected)))
+	if _localization != null and _settings_service != null:
+		var language: LanguageDefinition = _localization.language_for(_settings_service.committed_snapshot().language())
+		if language != null:
+			parts.append(language.name)
+	return " · ".join(parts)
 
 
 func recovery_visible() -> bool:
@@ -870,8 +939,10 @@ func apply_settings() -> bool:
 			settings_status_label.text = "无法切换到这种语言。"
 			_select_committed_language()
 			return false
-	if ui_scale_option.get_selected_id() != _settings_service.committed_snapshot().ui_scale():
-		var scaled: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_ui_scale(ui_scale_option.get_selected_id())
+	# What the player picked: with 标准 alone on the list a kept 大 stays kept (for a larger
+	# window or monitor).
+	if _ui_scale_choice != _settings_service.committed_snapshot().ui_scale():
+		var scaled: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_ui_scale(_ui_scale_choice)
 		if scaled.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
 			settings_status_label.text = "界面缩放已生效，但未能保存。"
 			return false
@@ -931,8 +1002,7 @@ func apply_settings() -> bool:
 		# The platform keeps the window; every other setting has applied above.
 		settings_status_label.text = ""
 		return _return_from_settings(_state.settings_origin())
-	var selected_mode: int = window_mode_option.get_selected_id()
-	var result: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_display(selected_mode, _resolution_to_keep())
+	var result: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_display(_window_mode_to_keep(), _resolution_to_keep())
 	match result.outcome():
 		ApplicationSettingsServiceResult.Outcome.SUCCESS:
 			settings_status_label.text = ""
@@ -963,6 +1033,7 @@ func _open_settings(origin: int) -> bool:
 	settings_status_label.text = ""
 	_select_committed_window_mode()
 	_configure_resolution_options(_settings_service.committed_snapshot().resolution())
+	_configure_ui_scale_options()
 	_select_committed_ui_scale()
 	_select_committed_language()
 	_select_committed_battle()
@@ -1132,7 +1203,7 @@ func choose_slot_row(index: int) -> bool:
 	if _slot_purpose == SlotPurpose.SAVE:
 		if row.state == GameSaveSlotSummary.State.EMPTY and not row.recoverable:
 			return _save_to(row.slot_id)
-		return _ask_about_row(ApplicationOperationResult.Operation.SAVE, &"slot.overwrite_confirm", row)
+		return _ask_about_row(ApplicationOperationResult.Operation.SAVE, &"slot.overwrite_other_confirm" if _others_save(row) else &"slot.overwrite_confirm", row)
 	if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED:
 		_load_origin = ApplicationShellState.ResultOrigin.PAUSED
 		return _ask_about_row(ApplicationOperationResult.Operation.LOAD, &"slot.load_confirm", row)
@@ -1157,6 +1228,12 @@ func choose_slot_row(index: int) -> bool:
 		return true
 	_show_request_failure(ApplicationOperationResult.Operation.CONTINUE, ApplicationShellState.ResultOrigin.MAIN_MENU)
 	return false
+
+
+## Whether `row` holds a save of another journey than the one being played (another character's).
+func _others_save(row: GameSaveSlotSummary) -> bool:
+	var session: WorldSessionController = null if _host == null else _host.current_session() as WorldSessionController
+	return session != null and row.state == GameSaveSlotSummary.State.READY and row.run_id != session.item_id_allocator().scope
 
 
 func _ask_about_row(operation: int, message_key: StringName, row: GameSaveSlotSummary) -> bool:
@@ -1762,6 +1839,11 @@ func _configure_resolution_options(wanted: Vector2i) -> void:
 		return
 	var mode: int = window_mode_option.get_selected_id()
 	_resolution_screen = _settings_service.current_screen()
+	# 窗口 is 1280×720 at least: on a monitor without room for that it cannot be picked.
+	var window_index: int = window_mode_option.get_item_index(ApplicationWindowMode.Value.WINDOWED)
+	var fits: bool = _settings_service.window_fits()
+	window_mode_option.set_item_disabled(window_index, not fits)
+	window_mode_option.set_item_tooltip(window_index, "" if fits else tr("这块屏幕放不下 1280×720 的窗口，请用无边框窗口或全屏。"))
 	var selected: Vector2i = ApplicationWindowSize.fitted(wanted, _settings_service.resolution_room(mode))
 	resolution_option.clear()
 	resolution_option.add_item("自动")
@@ -1788,6 +1870,14 @@ func _resolution_to_keep() -> Vector2i:
 	return kept if _selected_resolution() == fitting else _selected_resolution()
 
 
+## The page shows 无边框窗口 for a 窗口 kept on a monitor without room for a window: unless the
+## player chose another, 应用 leaves 窗口 kept, for when a larger monitor comes back.
+func _window_mode_to_keep() -> int:
+	var kept: int = _settings_service.committed_snapshot().window_mode()
+	var selected: int = window_mode_option.get_selected_id()
+	return kept if selected == _settings_service.shown_window_mode(kept) else selected
+
+
 ## Picking a window mode or a 分辨率 shows it at once; 应用 keeps it, 取消 goes back.
 func _on_display_selected(_index: int) -> void:
 	_configure_resolution_options(_selected_resolution())
@@ -1799,21 +1889,28 @@ func _on_display_selected(_index: int) -> void:
 		_configure_resolution_options(_settings_service.committed_snapshot().resolution())
 
 
-## 100%, 125%, 150% (the percent as the id).
+## 标准, and 大 where the window has room for it (the percent as the id; the names in the
+## setting's own context, so a translation can fit them to 界面缩放). The choice on the page
+## stays across a rebuild.
 func _configure_ui_scale_options() -> void:
+	if ui_scale_option.item_count == 0:
+		_ui_scale_choice = _settings_service.committed_snapshot().ui_scale()
+	_ui_scale_offers_large = _ui_scale_levels_differ()
 	ui_scale_option.clear()
-	for percent: int in ApplicationUiScale.PERCENTS:
-		ui_scale_option.add_item("%d%%" % percent, percent)
-		ui_scale_option.get_popup().set_item_auto_translate_mode(ui_scale_option.item_count - 1, Node.AUTO_TRANSLATE_MODE_DISABLED)
-	_select_committed_ui_scale()
+	ui_scale_option.add_item(tr("标准", "界面缩放"), ApplicationUiScale.DEFAULT)
+	if _ui_scale_offers_large:
+		ui_scale_option.add_item(tr("大", "界面缩放"), ApplicationUiScale.LARGE)
+	for index: int in ui_scale_option.item_count:
+		ui_scale_option.get_popup().set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
+	ui_scale_option.select(maxi(0, ui_scale_option.get_item_index(_ui_scale_choice)))
+	ui_scale_note.visible = not _ui_scale_offers_large
 
 
 func _select_committed_ui_scale() -> void:
 	if ui_scale_option == null or _settings_service == null:
 		return
-	var index: int = ui_scale_option.get_item_index(_settings_service.committed_snapshot().ui_scale())
-	if index >= 0:
-		ui_scale_option.select(index)
+	_ui_scale_choice = _settings_service.committed_snapshot().ui_scale()
+	ui_scale_option.select(maxi(0, ui_scale_option.get_item_index(_ui_scale_choice)))
 
 
 ## 跟随系统 first, then each language by its own name (never translated).
@@ -1851,8 +1948,9 @@ func _configure_battle_options() -> void:
 	# 自动存档提示 (DECISIONS「自动存档」): only the line; the autosave goes on.
 	autosave_notice_check.tooltip_text = "自动存档后左下角提示一行；关掉后照样自动存档，只是不提示"
 	# 对白自动继续 (DECISIONS「过场读法」): a told line goes on by itself after its reading time.
-	# 新手提示 (DECISIONS「新手提示」): the corner tips; 重新提示 shows every tip again from the first.
-	newcomer_tips_check.tooltip_text = "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
+	# 新手提示 (DECISIONS「新手提示」): the guide steps and the corner tips; 重新提示 shows every
+	# one again from the first.
+	newcomer_tips_check.tooltip_text = "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 	tips_reset_button.tooltip_text = "学过的新手提示从头再提示一遍"
 	dialogue_auto_check.tooltip_text = "剧情演出和大段讲述里，一句话读完的时间到了就自己到下一句；关掉后每一句都等你按键。打听、问话和选择始终等你"
 	# 昼夜 (DECISIONS「昼夜」): the map's light follows the game's day, or holds day or night.
@@ -1927,7 +2025,7 @@ func _select_committed_window_mode() -> void:
 	if window_mode_option == null or _settings_service == null:
 		return
 	var index: int = window_mode_option.get_item_index(
-		_settings_service.committed_snapshot().window_mode()
+		_settings_service.shown_window_mode(_settings_service.committed_snapshot().window_mode())
 	)
 	if index >= 0:
 		window_mode_option.select(index)

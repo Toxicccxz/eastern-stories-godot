@@ -16,6 +16,27 @@
 			}
 		}
 	},
+	"wet": {
+		"_comment": "DECISIONS「夜色与雨后」 (VoxelWetGround): the ground wet while it rains, out of doors. ground: how much of a ground kind takes the gloss (1 paving .. 0 earth and grass, which only darken); styles: the same by the ground style laid there, over the kind's (loose scree hardly shines). soak_seconds / dry_seconds: how long the ground takes to get wet once the rain falls and to dry after it stops. darken / earth_darken: the share of its colour soaked paving / earth keeps; gloss / pool_gloss: the roughness of wet paving / of a pool; pool_level: where pools begin on their noise once soaked (lower: more), pool_scale: how broad they lie, pool_sky: how much of the sky a pool gives back, sheen: how much every wet stone does, sheen_cap / sky_cap: the most the sheen / a pool may give (by night the sky is too dark to reach them; by day they keep the wet ground from going pale, which reads as snow). The pools and the streaks go where 画质 says (GraphicsQuality.wet_reflections). The streaks (one flat piece on the ground per light, added to the picture): lamp: a lamp's streak for each unit of its light's energy, window: a window pane's for each square unit of its face (window_most at most), streak: all of them.",
+		"ground": {"town_ground": 1.0, "street": 1.0, "floor_yard": 1.0, "rock": 0.7, "path": 0.3, "riverbank": 0.3},
+		"styles": {"scree": 0.25, "litter": 0.0, "bark": 0.0, "paddy": 0.0},
+		"soak_seconds": 5.0,
+		"dry_seconds": 30.0,
+		"darken": 0.72,
+		"earth_darken": 0.8,
+		"gloss": 0.32,
+		"pool_gloss": 0.07,
+		"pool_level": 0.6,
+		"pool_scale": 0.42,
+		"pool_sky": 2.0,
+		"sheen": 0.9,
+		"sheen_cap": 0.05,
+		"sky_cap": 0.13,
+		"lamp": 0.3,
+		"window": 1.6,
+		"window_most": 1.2,
+		"streak": 0.7
+	},
 	"door": {
 		"_comment": "A door swings on its hinge as it opens and shuts (its leaf was there or gone before): `swing` how far (radians), `seconds` how long (shares of world_fx_ms). Only a plain leaf swings (a room's door, the plain shutter); a door drawn by a look of its own (layout door_looks: a boulder, a curtain, a gate with its posts) changes as before.",
 		"swing": 1.45,

@@ -1,0 +1,87 @@
+{
+	"quests": [
+		{
+			"id": "region.biaoju_yard",
+			"title": "镖局的后院",
+			"line": "region",
+			"region": "绮云镇",
+			"sources": [
+				"native: 师娘彩蛋第二批 Z2 (计划 build/plans/师娘彩蛋_第二批_计划.md §3.2–§3.4 第 1、2 场, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — 包 Z2: the back yard, 温芦雪, the 账房 window, her three rounds and 「长亭送人远」 by trust alone; the private escort and the night are 包 Z3."
+			],
+			"summary": "绮云镇振远镖局的后院里有两个木桩，账房的窗子正对着它们。",
+			"starts": {
+				"mark": "见过温芦雪"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "ask",
+					"objective": "进账房，问温芦雪「春风拂人醉」。",
+					"done": {
+						"any": [
+							{
+								"mark": "温芦雪要喂招"
+							},
+							{
+								"mark": "和温芦雪拆过招"
+							},
+							{
+								"mark": "学了长亭送人远"
+							}
+						]
+					},
+					"text": "账房里算账的是陈剑秋的妻子温芦雪，镖局的人叫她师娘。她隔着窗子看出你连来的那一刀砍偏了。",
+					"target": {
+						"map": "cloud.biaoju_back",
+						"zone": "cloud.biaoju_account",
+						"npcs": [
+							"native.npc.wen_luxue"
+						]
+					}
+				},
+				{
+					"id": "feed",
+					"objective": "和温芦雪拆三回合。她只出虚招——看看你连来的那几刀落在哪儿。",
+					"done": {
+						"any": [
+							{
+								"mark": "和温芦雪拆过招"
+							},
+							{
+								"mark": "学了长亭送人远"
+							}
+						]
+					},
+					"text": "她从墙上取下陈剑秋的刀，要喂你几招：「连，只认你换了招，不认你换得对不对。」",
+					"target": {
+						"map": "cloud.biaoju_back",
+						"zone": "cloud.biaoju_account",
+						"npcs": [
+							"native.npc.wen_luxue"
+						]
+					}
+				},
+				{
+					"id": "learn",
+					"objective": "再问温芦雪「第八招」。",
+					"done": {
+						"mark": "学了长亭送人远"
+					},
+					"text": "春风快意刀原有八招。第八招温家只传女儿，陈剑秋从没问过。她教给了你，叫它「长亭送人远」。",
+					"target": {
+						"map": "cloud.biaoju_back",
+						"zone": "cloud.biaoju_account",
+						"npcs": [
+							"native.npc.wen_luxue"
+						]
+					},
+					"reward": {
+						"deed": "从温芦雪那里学到了春风快意刀的第八招「长亭送人远」"
+					}
+				}
+			]
+		}
+	]
+}

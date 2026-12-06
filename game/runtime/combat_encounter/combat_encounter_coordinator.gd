@@ -203,7 +203,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 	_lesson_guide = guide
 	_lesson_guide_id = target.character_id
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "")
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows)
 	if _resolution != null:
 		_resolution.set_lesson(LESSON_ROUNDS, _active_scheduler.rounds_completed)
 	return receipt
@@ -231,7 +231,11 @@ func _conclude_lesson() -> void:
 		verdict = CombatInsights.VERDICT_PLAYER_EARNED
 	elif _active_scheduler.earned_count(guide_id) > 0:
 		verdict = CombatInsights.VERDICT_GUIDE_EARNED
-	CombatInsights.lesson_taken(player.state, guide.skill_id, verdict)
+	# 师娘彩蛋第二批 Z2: a second guide's lesson leaves its mark, not the school's first-look line.
+	if guide.done_mark.is_empty():
+		CombatInsights.lesson_taken(player.state, guide.skill_id, verdict)
+	else:
+		player.state.marks[guide.done_mark] = 1
 	var npc: NpcRuntimeState = _resident_npc(guide_id)
 	var map: WorldMapController = _session.active_map() as WorldMapController
 	if npc == null or map == null or map.hud() == null:
@@ -508,10 +512,17 @@ func move_cost(action_id: StringName) -> int:
 	return 1
 
 
-## The cost in beats of an order (CombatTacticalActionInfo), 0 for one that costs none.
+## The cost in beats of an order (CombatTacticalActionInfo), 0 for one that costs none (师娘彩蛋
+## 第二批 B1: the perform a busy opens on, 「回锋」, is played in a hand of that busy: none of the player's).
 func action_cost(info: CombatTacticalActionInfo) -> int:
 	var key: StringName = CombatEncounterScheduler.cost_key_of(info.category, info.action_id)
-	return 0 if key.is_empty() else beat_rules().cost_of_action(key)
+	if key.is_empty():
+		return 0
+	if _active_scheduler != null and _active_encounter != null:
+		var opening: StringName = _active_scheduler.busy_opening(_session.encounter_combat_bindings(_active_encounter))
+		if not opening.is_empty() and key == CombatBeatRules.perform_key(opening):
+			return 0
+	return beat_rules().cost_of_action(key)
 
 
 ## 战斗拍数 B: the 打法词 of the school `actor_id` fights with (its skeleton's), "" when it has

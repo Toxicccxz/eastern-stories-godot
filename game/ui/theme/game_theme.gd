@@ -13,6 +13,7 @@ extends Theme
 ##            lacquer), DangerButton (dark lacquer), ChipButton (bronze), RowButton (a list
 ##            row, a board only when chosen), SlotButton (an iron-banded board), ToggleButton
 ##            (a choice that stays chosen: lacquer while down), TabButton (a page's tab)
+##            BagRowButton, BagPatchButton (the 背包's rows and sections on its cloth)
 ##   menu     MenuWindow (the game menu's window: a panel with room inside)
 ##   world    HudCard (the status card), DialoguePanel (the talk box), PaperPanel (a speech
 ##            bubble: a torn scrap), BannerPanel (the arrival banner, a room's text) with
@@ -51,6 +52,20 @@ const TITLE_MENU_PAD_TOP: int = 2
 const TITLE_MENU_TRIM_TOP: int = 8
 const TITLE_MENU_TRIM_BOTTOM: int = 2
 const HUD_CHIP_PAD := Vector4(10, 3, 10, 6)
+## The 系统 page's plaques (DECISIONS「系统页」; PlaqueMark draws the picture in the room at the
+## left and the line under the name): a tall one holds a name and a line, a low one a name.
+## Their pads leave that room: left = the picture's box, a tall one's foot = the line.
+const PLAQUE_TALL: float = 84.0
+const PLAQUE_LOW: float = 44.0
+## The room round the picture's box in a plaque, and between it and the name.
+const PLAQUE_BOX_MARGIN: float = 8.0
+const PLAQUE_BOX_GAP: float = 12.0
+const PLAQUE_PAD_BIG := Vector4(88, 4, 14, 36)
+const PLAQUE_SUNK_BIG := Vector4(88, 7, 14, 33)
+const PLAQUE_PAD_PLAIN := Vector4(88, 14, 14, 49)
+const PLAQUE_SUNK_PLAIN := Vector4(88, 17, 14, 46)
+const PLAQUE_PAD_LOW := Vector4(48, 6, 12, 9)
+const PLAQUE_SUNK_LOW := Vector4(48, 9, 12, 6)
 const HUD_CHIP_SUNK_PAD := Vector4(10, 6, 10, 3)
 const KIND := UiBlocks.Kind
 
@@ -160,6 +175,7 @@ func _init() -> void:
 	set_color("font_pressed_color", &"ToggleButton", Color("ffe9c2"))
 	set_color("font_hover_pressed_color", &"ToggleButton", Color("ffe9c2"))
 	_rows()
+	_plaques()
 	_menu()
 	_title(pixel)
 	_world()
@@ -232,6 +248,65 @@ func _buttons(kind_name: StringName, kind: int, top: Color, side: Color, text: C
 	set_font_size("font_size", kind_name, BODY_SIZE)
 
 
+## The 背包's rows and section patches lie on its blue cloth (背包页, DECISIONS「背包页」): a row
+## is the cloth itself until the pointer is on it, a paler blue with a lantern edge once read; a
+## section is a patch of the same blue, the one shown its undyed side.
+func _bag_rows(row_pad: Vector4) -> void:
+	_variation(&"BagRowButton", &"RowButton")
+	var plain := StyleBoxFlat.new()
+	plain.draw_center = false
+	plain.border_width_bottom = 1
+	plain.border_color = Color(UiPalette.COTTON, 0.08)
+	var under := StyleBoxFlat.new()
+	under.bg_color = UiPalette.INDIGO_HOVER
+	var read := StyleBoxFlat.new()
+	read.bg_color = UiPalette.INDIGO_LIGHT
+	read.border_width_left = 3
+	read.border_width_top = 1
+	read.border_width_bottom = 1
+	read.border_color = UiPalette.LANTERN
+	for box: StyleBoxFlat in [plain, under, read]:
+		box.content_margin_left = 10.0
+		box.content_margin_top = 3.0
+		box.content_margin_right = row_pad.z
+		box.content_margin_bottom = 3.0
+		box.anti_aliasing = false
+	set_stylebox("normal", &"BagRowButton", plain)
+	set_stylebox("disabled", &"BagRowButton", plain)
+	set_stylebox("hover", &"BagRowButton", under)
+	for state: String in ["pressed", "hover_pressed"]:
+		set_stylebox(state, &"BagRowButton", read)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		set_color(state, &"BagRowButton", UiPalette.COTTON_TEXT)
+	_variation(&"BagPatchButton", &"Button")
+	var patch := Vector4(8, 5, 8, 6)
+	set_stylebox("normal", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH, patch))
+	set_stylebox("hover", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_HOVER, patch))
+	set_stylebox("disabled", &"BagPatchButton", _patch(UiPalette.INDIGO_PATCH_OFF, patch))
+	for state: String in ["pressed", "hover_pressed"]:
+		set_stylebox(state, &"BagPatchButton", _patch(UiPalette.UNDYED, patch))
+	set_stylebox("focus", &"BagPatchButton", UiBlocks.rim())
+	for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+		set_color(state, &"BagPatchButton", UiPalette.COTTON)
+	for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
+		set_color(state, &"BagPatchButton", UiPalette.INDIGO_DEEP)
+	set_color("font_disabled_color", &"BagPatchButton", Color(UiPalette.COTTON, 0.4))
+	set_font_size("font_size", &"BagPatchButton", BODY_SIZE)
+
+
+func _patch(face: Color, content: Vector4) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = face
+	box.set_border_width_all(2)
+	box.border_color = UiPalette.INDIGO_SEAM
+	box.anti_aliasing = false
+	box.content_margin_left = content.x
+	box.content_margin_top = content.y
+	box.content_margin_right = content.z
+	box.content_margin_bottom = content.w
+	return box
+
+
 ## A list row is flat until chosen: hovered it is a dark board, chosen (pressed) a warm one.
 ## A save slot is an iron-banded board, warmer when hovered.
 func _rows() -> void:
@@ -255,6 +330,7 @@ func _rows() -> void:
 	set_color("font_hover_pressed_color", &"RowButton", UiPalette.LANTERN)
 	set_color("font_disabled_color", &"RowButton", UiPalette.DIM)
 	set_font_size("font_size", &"RowButton", BODY_SIZE)
+	_bag_rows(row_pad)
 	_variation(&"SlotButton", &"Button")
 	var slot_pad := Vector4(30, 10, 16, 12)
 	var slot_sunk := Vector4(30, 13, 16, 9)
@@ -269,6 +345,25 @@ func _rows() -> void:
 		set_color(state, &"SlotButton", UiPalette.BONE)
 	set_color("font_disabled_color", &"SlotButton", UiPalette.DIM)
 	set_font_size("font_size", &"SlotButton", BODY_SIZE)
+
+
+## The 系统 page's rows (DECISIONS「系统页」): a wooden plaque each, 继续 a lacquered one. Three
+## sizes of each: a name in the title's letters over a line, a name in the text's letters over
+## a line (a language whose names are long), a low one with the name alone (a small window).
+func _plaques() -> void:
+	var wood: Color = UiPalette.WOOD_SIDE.lerp(UiPalette.WOOD, 0.55)
+	for size: Array in [["Big", PLAQUE_PAD_BIG, PLAQUE_SUNK_BIG, PIXEL_SIZE], ["Plain", PLAQUE_PAD_PLAIN, PLAQUE_SUNK_PLAIN, BODY_SIZE], ["Low", PLAQUE_PAD_LOW, PLAQUE_SUNK_LOW, BODY_SIZE]]:
+		for kind: Array in [["Plaque", KIND.WOOD, wood, UiPalette.WOOD_SIDE.lerp(UiPalette.INK, 0.35), UiPalette.BONE, 113], ["PlaquePrimary", KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, Color("ffe9c2"), 127]]:
+			var name := StringName("%s%s" % [kind[0], size[0]])
+			_variation(name, &"Button")
+			_buttons(name, kind[1], kind[2], kind[3], kind[4], kind[5], size[1], size[2])
+			set_font_size("font_size", name, size[3])
+
+
+## The plaque a row of the 系统 page wears: `primary` 继续's lacquer; `tall` with a line under its
+## name, and then `big` its name in the title's letters.
+static func plaque(primary: bool, tall: bool, big: bool) -> StringName:
+	return StringName("%s%s" % ["PlaquePrimary" if primary else "Plaque", ("Big" if big else "Plain") if tall else "Low"])
 
 
 ## The game menu (DECISIONS「界面样式」): its window a panel with room inside, its tabs flat
@@ -325,6 +420,18 @@ func _world() -> void:
 	set_color("font_shadow_color", &"PlaceCaption", Color(0, 0, 0, 0.45))
 	set_constant("shadow_offset_y", &"PlaceCaption", PIXEL_STEP)
 	_label(&"NameLabel", UiPalette.LANTERN, BODY_SIZE)
+
+
+## A scroll's bar in two flat colours (a page with its own ground: the 背包's cloth and tag).
+static func tint_scroll(scroll: ScrollContainer, track: Color, grab: Color) -> void:
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = track
+	var grabber := StyleBoxFlat.new()
+	grabber.bg_color = grab
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	bar.add_theme_stylebox_override("scroll", groove)
+	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		bar.add_theme_stylebox_override(state, grabber)
 
 
 ## A bar in the interface's way: square, on a dark groove, its fill a block with a darker

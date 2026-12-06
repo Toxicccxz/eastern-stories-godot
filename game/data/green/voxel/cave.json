@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 21,
   "note": "黑暗山洞 (cave1.c, cave2.c): 山洞很矮，几乎站不直身子，脚下偶尔踩到石头或是些莫名其妙的东西，洞内奇寒澈骨。cave1: 南面是一扇木门，北面隐隐地有些亮光; cave2: 北面是一出口. Rock low overhead, cold blue-grey, a glimmer from the way out north.",

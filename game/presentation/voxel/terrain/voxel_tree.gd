@@ -10,9 +10,13 @@ const BARKS: Dictionary = {"willow": ["6b5a46","5a4b3b"], "bamboo": ["6f8a44","7
 	"plum": ["3a2a26","4a3630"], "crabapple": ["4e3a30","5c463a"], "apricot": ["4a3a32","5a463c"], "peach": ["4a3a32","5a463c"],
 	"osmanthus": ["5a4e40","6a5c4c"], "banana": ["6a8a48","7a9a52"], "poplar": ["d8d4c4","c8c4b2"],
 	"broadleaf": ["65553e","776046"], "slender": ["65553e","776046"], "shrub": ["65553e","776046"], "scrub": ["65553e","776046"],
-	"pine": ["65553e","776046","61513c"], "mountain_pine": ["65553e","776046","61513c"], "banyan": ["5a5048","6a6058","4e463e"]}
+	"pine": ["65553e","776046","61513c"], "mountain_pine": ["65553e","776046","61513c"], "banyan": ["5a5048","6a6058","4e463e"],
+	"cypress": ["6a5c50","54483e","80705e"]}
 var crowns: Dictionary[String, ArrayMesh] = {}
+## Each cached crown's lighter shades (VoxelCellSurface.tones): what it sheds (VoxelLeafFall).
+var _tones: Dictionary[String, PackedColorArray] = {}
 var leaf_material: StandardMaterial3D
+var _still_material: StandardMaterial3D
 ## Crown colours by species, dark to light (layout flora `crown_colors`); bark the same
 ## (flora `bark_colors`). A map without them keeps the defaults below.
 var palettes: Dictionary = {}
@@ -53,6 +57,7 @@ func build(parent: Node3D, shapes: Shapes, species: String, variant: int, frame 
 		"banana": _banana_wood(parent,shapes,variant)
 		"banyan": _banyan_wood(parent,shapes,variant)
 		"poplar": _poplar_wood(parent,shapes,variant)
+		"cypress": _cypress_wood(parent,shapes,variant)
 		"young_pine":
 			shapes.box(parent,Vector3(0,0.5,0),Vector3(0.14,1.0,0.15),_bark(species,0))
 		"stunted_pine":
@@ -77,12 +82,38 @@ func build(parent: Node3D, shapes: Shapes, species: String, variant: int, frame 
 					shapes.box(parent,Vector3(0,1.8+tier*0.85,0),Vector3(1.8-tier*0.4,0.13,0.16),_bark(species,2))
 	shapes.frame = Transform3D.IDENTITY
 
+## The colours of the leaves this tree sheds: the lighter shades of the crown `build` draws for
+## the same species, variant and colours.
+func leaf_tones(species: String, variant: int, colors: Array = []) -> PackedColorArray:
+	if species=="dead":
+		return PackedColorArray()
+	if species in ["old_pine","tall_pine","young_pine","stunted_pine"]:
+		variant %= 3
+	_crown(species,variant,colors)
+	return _tones.get(_crown_key(species,variant,colors),PackedColorArray())
+
+func _crown_key(species: String, variant: int, colors: Array) -> String:
+	# The same colours by either way (given, or the map's palette) share one cached crown.
+	var shades: Array = colors if not colors.is_empty() else palettes.get(species,[])
+	return species+str(variant)+",".join(PackedStringArray(shades))
+
+## The same leaves for a crown too great to stir (a giant tree's, held on limbs that stand still).
+func still_material() -> StandardMaterial3D:
+	if _still_material == null:
+		_still_material = StandardMaterial3D.new()
+		_still_material.vertex_color_use_as_albedo = true
+		_still_material.roughness = 0.97
+		_still_material.metallic_specular = 0.08
+	return _still_material
+
 func material() -> StandardMaterial3D:
 	if leaf_material == null:
 		leaf_material = StandardMaterial3D.new()
 		leaf_material.vertex_color_use_as_albedo = true
 		leaf_material.roughness = 0.97
 		leaf_material.metallic_specular = 0.08
+		# Crowns stir in the wind (VoxelOcclusion gives them the swaying surface; VoxelWind).
+		leaf_material.set_meta("sways",true)
 	return leaf_material
 
 ## A species' bark shades (flora `bark_colors`, else BARKS): each colour is one more batch in
@@ -98,9 +129,7 @@ func _greens(species: String, fallback: Array[String]) -> Array[String]:
 	return result
 
 func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
-	# The same colours by either way (given, or the map's palette) share one cached crown.
-	var shades: Array = colors if not colors.is_empty() else palettes.get(species,[])
-	var key: String = species+str(variant)+",".join(PackedStringArray(shades))
+	var key: String = _crown_key(species,variant,colors)
 	if crowns.has(key):
 		return crowns[key]
 	var own: Dictionary = palettes
@@ -108,6 +137,7 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 		palettes = palettes.duplicate()
 		palettes[species] = colors
 	var surface := VoxelCellSurface.new()
+	surface.leafy = true
 	var random := RandomNumberGenerator.new()
 	random.seed = 491+variant*73
 	var green: Array[String] = ["315645","456b4a","668752","8ba264"]
@@ -162,6 +192,15 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 			for tier: int in 3:
 				var span: float = 0.72-tier*0.18
 				surface.ellipsoid(Vector3(sin(lean)*(1.4+tier*0.5)+0.18*sin(tier*2.0+variant),1.45+tier*0.5,0.15*cos(tier+variant)),Vector3(span,0.32,span*0.75),green,variant+tier)
+		"cypress":
+			# 古柏 (native:imperial/garden: 枝子伸得比宫墙还高): near-black scale leaves in uneven
+			# clumps high on a bare trunk, thinner on one side, a ragged top.
+			green = _greens(species,["1c3328","27443a","36583e","4a6c46"])
+			for clump: int in 8:
+				var angle: float = clump*2.4+variant*0.9
+				var out: float = 0.3+0.6*random.randf()
+				var thin: float = 0.7 if sin(angle+variant)>0.4 else 1.0
+				surface.ellipsoid(Vector3(cos(angle)*out,3.5+clump*0.42+random.randf_range(-0.15,0.15),sin(angle)*out*0.9),Vector3((0.9-clump*0.05)*thin,0.46,(0.85-clump*0.05)*thin),green,variant+clump)
 		"scrub":
 			surface.cell_size = 0.22
 			green = _greens(species,["4d4a2c","646036","7f7843","9c9254"])
@@ -250,6 +289,7 @@ func _crown(species: String, variant: int, colors: Array = []) -> ArrayMesh:
 			green = _greens(species,["4f7a36","5f8c3e","78a24c","98b85e"])
 			surface.ellipsoid(Vector3(0,2.3,0),Vector3(0.22,0.5,0.22),green,variant)
 	crowns[key] = surface.mesh()
+	_tones[key] = surface.tones()
 	palettes = own
 	return crowns[key]
 
@@ -434,6 +474,29 @@ func _willow_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
 		var r: float = 0.75+0.35*sin(i*1.7+variant)
 		var length: float = 1.4+0.6*sin(i*2.3+variant*1.1)
 		shapes.box(parent,Vector3(cos(a)*r,3.0-length/2,sin(a)*r),Vector3(0.07,length,0.07),strands[i%strands.size()])
+
+## 古柏 (native:imperial/garden: 老得树皮一条一条地裂开): a thick trunk that turns as it rises, its
+## bark in long split strips, a dead limb or two bare among the green.
+func _cypress_wood(parent: Node3D, shapes: Shapes, variant: int) -> void:
+	var y: float = 0.0
+	var part: int = 0
+	while y < 5.6:
+		var thick: float = lerpf(0.52,0.2,y/5.6)
+		var turn: float = sin(y*0.9+variant)*0.1
+		shapes.box(parent,Vector3(turn,y+0.4,cos(y*0.7+variant)*0.06),Vector3(thick,0.82,thick*1.1),_bark("cypress",part%2))
+		if y < 4.0:
+			# Strips of bark standing proud of the trunk, split from each other.
+			for strip: int in 3:
+				var around: float = strip*2.1+part*0.8+variant
+				shapes.box(parent,Vector3(turn+cos(around)*thick*0.5,y+0.4,sin(around)*thick*0.55),Vector3(0.07,0.8,0.07),_bark("cypress",2))
+		y += 0.8
+		part += 1
+	shapes.box(parent,Vector3(0,0.12,0),Vector3(0.8,0.24,0.85),_bark("cypress",1))
+	for limb: int in 3:
+		var side: float = 1.0 if (limb+variant)%2 else -1.0
+		var at := Vector3(side*(0.5+limb*0.12),2.6+limb*0.9,0.1*sin(limb+variant))
+		shapes.tilted_box(parent,at,Vector3(1.0+limb*0.2,0.12,0.13),_bark("cypress",limb%2),Vector3(0,side*0.3,side*(0.45-limb*0.08)))
+	shapes.tilted_box(parent,Vector3(0.75 if variant%2 else -0.75,2.1,0.05),Vector3(0.9,0.07,0.08),"8a8478",Vector3(0,0.2,0.5 if variant%2 else -0.5))
 
 ## 白杨's trunk: tall, straight and pale, dark eye-shaped scars where old branches fell, a few
 ## thin limbs held up close to the stem.

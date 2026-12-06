@@ -169,6 +169,26 @@
 			"revision": "SOURCE_ENTRY_RAIN_YARD_B_V1",
 			"spawn_points": 896,
 			"fingerprint": "dd333924b7dd6c435a9a260f6d1d455b346acf6dace30022b5805533357a2342"
+		},
+		{
+			"revision": "SOURCE_ENTRY_BIAOJU_YARD_V1",
+			"spawn_points": 897,
+			"fingerprint": "47eb1dc678b9ea042559f6aec907116d12026a76850a1c823a6a413a83b5dbb1"
+		},
+		{
+			"revision": "SOURCE_ENTRY_TAOLIN_COTTAGE_V1",
+			"spawn_points": 898,
+			"fingerprint": "5dddabb2cb4df2ea537752c33d6b30f8a4c39ceabc7aacf5953f22a48c1aefc2"
+		},
+		{
+			"revision": "SOURCE_ENTRY_WEN_ESCORT_V1",
+			"spawn_points": 898,
+			"fingerprint": "ff426f1b0931c1c6b7ebb8b7b93e9e23d7cc899dc8b221f84382eeedef1542f3"
+		},
+		{
+			"revision": "SOURCE_ENTRY_PIAO_ZHANG_V1",
+			"spawn_points": 899,
+			"fingerprint": "0c59135982b159a5be161e1295feaeec95fda6fb7fb6ca162df902f6e807b176"
 		}
 	]
 }

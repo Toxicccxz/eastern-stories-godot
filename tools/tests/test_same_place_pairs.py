@@ -23,6 +23,7 @@ PINNED = [
     ("canyon/canyon_pass", "canyon.canyon1.landmark.chain", "service", "canyon.canyon1.chain"),
     ("canyon/canyon_stoneroom", "canyon.train.landmark.bookcase", "service", "canyon.train.bookcase"),
     ("choyin/choyin_east", "choyin.fence.landmark.fence", "door", "choyin.fence.door"),
+    ("choyin/choyin_town", "choyin.taolin.landmark.note*", "service", "choyin.taolin.new_note"),
     ("chuenyu/castle", "chuenyu.center.landmark.rope", "service", "chuenyu.center.pull"),
     ("chuenyu/chuenyu_main", "chuenyu.trap_castle.landmark.hole", "door", "chuenyu.gate_castle.door"),
     ("chuenyu/chuenyu_main", "chuenyu.trap_castle.landmark.rock", "door", "chuenyu.gate_castle.door"),

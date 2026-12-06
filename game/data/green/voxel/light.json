@@ -1,12 +1,22 @@
 {
-  "note": "青石村: grey-green stone and moss by day; the quarry's earth-yellow turning warm at dusk; a starry midnight and the hearth fires.",
+  "note": "青石村: grey-green stone and moss by day; the quarry's earth-yellow turning warm at dusk; a stone-blue night, green in it, a starry midnight and the hearth fires. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "889490", "ambient": "98a4a0", "sun": "d2dad6", "note": "under cloud (DECISIONS「天气」): a mossy grey over the stone village"},
-    "sky": {"dawn": "b8c0b4", "day": "a6bcae", "dusk": "c89c62", "night": "0f1a28", "midnight": "080e1c"},
-    "ambient": {"dawn": "b4bcb0", "day": "b6c4b0", "dusk": "c0ac88", "night": "6e86aa", "midnight": "5a6c96"},
+    "sky": {"dawn": "b8c0b4", "day": "a6bcae", "dusk": "c89c62", "night": "1f3845", "midnight": "152832"},
+    "ambient": {"dawn": "b4bcb0", "day": "b6c4b0", "dusk": "c0ac88", "night": "6190a7", "midnight": "4c768b"},
     "ambient_energy": {"dawn": 0.38, "day": 0.4, "dusk": 0.42, "night": 0.3, "midnight": 0.26},
-    "sun": {"dawn": "ffd6ae", "day": "fff0d6", "dusk": "ffb060", "night": "91b3ee", "midnight": "7e9cd8"},
-    "sun_energy": {"dawn": 0.52, "day": 0.85, "dusk": 0.7, "night": 0.32, "midnight": 0.24}
+    "sun": {"dawn": "ffd6ae", "day": "fff0d6", "dusk": "ffb060", "night": "91b6cf", "midnight": "7ba0b8"},
+    "sun_energy": {"dawn": 0.52, "day": 0.85, "dusk": 0.7, "night": 0.32, "midnight": 0.24},
+    "window_glow": 1.5,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "172a34", "midnight": "101e26"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "7ba1b4", "midnight": "78a2b6"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "91b6cf", "midnight": "8db7d3"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

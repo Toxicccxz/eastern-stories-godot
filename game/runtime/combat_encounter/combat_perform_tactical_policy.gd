@@ -19,6 +19,10 @@ var function_id: StringName:
 func _init(p_function_id: StringName) -> void:
 	super(action_id_for(p_function_id), CombatTacticalRequest.Category.MARTIAL_SPECIAL, CombatTacticalRequest.TargetRule.CURRENT_HOSTILE)
 	_function_id = p_function_id
+	# 师娘彩蛋第二批 B1: one played in another's busy (「回锋」 in 「玄羽乱舞」's) runs in it, not after.
+	var function: PerformFunction = SpecialFunctions.perform(p_function_id)
+	if function != null and not function.in_busy_of.is_empty():
+		_blocks_when_busy = false
 	_effects = SkillImprovementEffectRegistry.new()
 	_effects.register_legacy_defaults()
 

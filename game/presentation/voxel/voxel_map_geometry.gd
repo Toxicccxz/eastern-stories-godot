@@ -21,12 +21,17 @@ const UNIT: float = 32.0
 const OVERHEAD_KINDS: Array[String] = ["hanging_lantern","lantern_string","hanging_rope"]
 ## Kinds always on a wall (else a look's `wall_mounted` says so): hidden with a cut-away wall.
 const MOUNTED_KINDS: Array[String] = ["window","wall_scroll","closed_door"]
+## Kinds that are a piece of wall standing out from a wall (a gate's cheek): where the wall they
+## touch is cut away for the view they are cut down with it, to the same foot.
+const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var indoor: bool = false
 var foliage: VoxelFoliage
+## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
+var leaf_fall: VoxelLeafFall
 var meadow := FastNoiseLite.new()
 var flora: Dictionary = {}
 ## flora `zones`: zone id -> overrides (grown by `margin` px) where a place shades into the
@@ -45,6 +50,12 @@ var _walls: Node3D
 ## Cut-away walls are knee height and hide nothing, so they are not occluders.
 var _low_walls: Node3D
 var ground: VoxelGround
+## DECISIONS「夜色与雨后」: the ground wet in the rain; null indoors.
+var wet: VoxelWetGround
+## DECISIONS「地图外面」: the land far below and the mist at the map's foot.
+var outside: VoxelOutside
+## The lowest thing the map shows under itself (a pit's floor, a prop set down by `elevation`).
+var lowest: float = 0.0
 var tree_shapes := VoxelTree.new()
 ## Trees by 16-unit chunk: {"node": the grove, "crowns": crown mesh -> transforms}. A big
 ## forest is a few hundred draws this way, not thousands.
@@ -119,6 +130,10 @@ signal next_slice
 
 static func point(at: Vector2, height: float = 0.0) -> Vector3:
 	return Vector3(at.x / UNIT, height, at.y / UNIT)
+
+## The kind of ground drawn under `at` (2D); "" off the map.
+func ground_kind(at: Vector2) -> String:
+	return terrain_cells.get(Vector2i(floori(at.x/16.0)*16+8, floori(at.y/16.0)*16+8), "")
 
 func _notification(what: int) -> void:
 	# A worker thread may still be settling this map's boxes (Shapes.settle_coplanar_in_background).
@@ -236,12 +251,17 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.butterfly_count = int(flora.get("butterflies",8))
 		foliage.density = GraphicsQuality.grass()
 		add_child(foliage)
+		leaf_fall = VoxelLeafFall.new()
+		add_child(leaf_fall)
 	for building: Dictionary in layout.get("buildings", []):
 		var a: Array = building["rect"]
 		footprints.append(Rect2(Vector2(a[0],a[1]), Vector2(a[2]-a[0],a[3]-a[1])))
 	ground = VoxelGround.new()
 	ground.parent = self
 	set_meta("flat",true)
+	if not indoor:
+		wet = VoxelWetGround.new()
+		shapes.ground_material = wet.material
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
 	ground.rng = rng
@@ -265,6 +285,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	fixtures.ambience = ambience
 	woods.rng = rng
 	woods.tree_shapes = tree_shapes
+	woods.leaf_fall = leaf_fall
 	furniture.ambience = ambience
 	trade_props.rng = rng
 	trade_props.ambience = ambience
@@ -277,7 +298,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	household.ambience = ambience
 	life.prepare(self,map,layout)
 	await breathe()
-	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}))
+	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
@@ -319,6 +340,11 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	if foliage != null:
 		foliage.finish()
 		await breathe()
+	if leaf_fall != null:
+		leaf_fall.lands = _leaf_lands
+		leaf_fall.finish(200 if GraphicsQuality.level == GraphicsQuality.Value.LOW else 600)
+	if outside != null:
+		outside.lower(lowest)
 	set_view_side(false)
 	sync_passages(map)
 
@@ -327,11 +353,20 @@ func set_view_side(left: bool) -> void:
 		side_walls[0].visible = not left
 		side_walls[1].visible = left
 	for entry: Dictionary in mounted_props:
-		(entry["node"] as Node3D).visible = not _mounted_cut(entry["at"],left)
+		var cut: bool = _box_cut(entry["box"],left) if entry.has("box") else _mounted_cut(entry["at"],left)
+		(entry["node"] as Node3D).visible = not cut
+		if entry.has("low"):
+			(entry["low"] as Node3D).visible = cut
 
 func _mounted_cut(at: Vector2, left: bool) -> bool:
 	for rect: Rect2 in left_low_walls if left else low_walls:
 		if rect.grow(12).has_point(at):
+			return true
+	return false
+
+func _box_cut(box: Rect2, left: bool) -> bool:
+	for rect: Rect2 in left_low_walls if left else low_walls:
+		if rect.grow(4).intersects(box):
 			return true
 	return false
 
@@ -370,7 +405,7 @@ func _pick(colors: Array) -> String:
 const BREATHE_CELLS: int = 64
 const BLOCKING: Array[String] = ["cliff","chasm","forest","boundary","wall","wall_wood","shutter","shop_front","blocked","water","deep_water"]
 
-func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}) -> void:
+func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Dictionary = {}, outside_kind: String = "land") -> void:
 	var cells: Dictionary[Vector2i, String] = {}
 	for node: Node in map.find_children("*", "TileMapLayer", true, false):
 		var layer := node as TileMapLayer
@@ -456,6 +491,14 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		water.base_depth = landmass.depth
 		landmass.make_base(self,holes)
 		await breathe()
+	# DECISIONS「地图外面」: what lies past the map's edge. A map with no landmass (a room) stands
+	# on its own cells.
+	outside = VoxelOutside.new()
+	add_child(outside)
+	outside.setup(landmass.patches if landmass != null else VoxelOutside.patches_of(cells),landmass.depth if landmass != null else 1.0,VoxelOutside.land_under(map.map_id()) if outside_kind == "land" else Vector2.INF,landmass == null or not edge_config.get("none",false))
+	if cliffs != null:
+		lowest = minf(lowest,cliffs.lowest())
+	await breathe()
 	var sites: Dictionary = {}
 	var painted: Dictionary[Vector2i, bool] = {}
 	# Merged paving and boards must also see the hole, not bridge over a skipped cell.
@@ -574,6 +617,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 					ground.dirt(edge_cell)
 		ground.puddles()
 	terrain_cells = cells
+	if wet != null:
+		wet.lay(cells,ground.style_at)
 
 ## Outdoors a blocked box (a board, a stone lion) stands on the ground beside it, not on
 ## grass: each blocked cell takes the nearest open ground kind along the four axes.
@@ -706,6 +751,32 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 			shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),String(look["wall"]))
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"78513b")
 			_interior_wall(into,p,height,horizontal)
+			return
+		"palace":
+			# 宫墙 (native:imperial/gate_court: 高得望不到头的红墙，墙帽上一溜暗金的琉璃瓦，墙根返着一圈
+			# 白碱，灰皮剥了几块，露出里面的砖): red plaster in close shades on a grey brick foot, white
+			# bloom (`alkali`) crept up from the foot to its own height cell by cell, a patch of
+			# plaster gone here and there (`brick` under it), a coping of glazed tiles (`coping`)
+			# sloped both ways under a ridge. A wall cut low keeps only its foot.
+			var tag: int = Shapes.place_seed(roundi(p.x*2),0,roundi(p.z*2),7)
+			var foot := Color(String(look.get("foot","8a8478")))
+			if height <= 1.0:
+				shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),foot.darkened(0.05*float(tag%3)).to_html(false))
+				return
+			shapes.box(into,p+Vector3(0,height/2,0),Vector3(0.5,height,0.5),String(colors[tag%colors.size()]))
+			shapes.box(into,p+Vector3(0,0.17,0),Vector3(0.55,0.34,0.55),foot.darkened(0.05*float(tag%3)).to_html(false))
+			var bloom: float = 0.12+0.5*float(tag/7%100)/100.0
+			shapes.box(into,p+Vector3(0,0.34+bloom/2,0),Vector3(0.512,bloom,0.512),String(look.get("alkali","c4b0a0")))
+			if tag/700%6 == 0:
+				var gone: float = 0.3+0.4*float(tag/4200%100)/100.0
+				shapes.box(into,p+Vector3(0,0.9+float(tag/97%100)/100.0*maxf(0.1,height-2.2),0),Vector3(0.515,gone,0.515) if tag%2 else Vector3(0.515,gone*0.6,0.515),String(look.get("brick","8e8478")))
+			var tile := Color(String(look.get("coping","b0862c")).get_slice(":",0))
+			var glaze: String = ":gloss" if String(look.get("coping","b0862c:gloss")).contains(":") else ""
+			var shade: String = tile.darkened(0.06*float(tag/13%3)).to_html(false)+glaze
+			shapes.box(into,p+Vector3(0,height+0.03,0),Vector3(0.5,0.06,0.72) if horizontal else Vector3(0.72,0.06,0.5),String(look.get("eave","5a6a58")))
+			shapes.box(into,p+Vector3(0,height+0.12,0),Vector3(0.5,0.12,0.84) if horizontal else Vector3(0.84,0.12,0.5),shade)
+			shapes.box(into,p+Vector3(0,height+0.24,0),Vector3(0.5,0.12,0.52) if horizontal else Vector3(0.52,0.12,0.5),tile.darkened(0.04*float(tag/29%3)).to_html(false)+glaze)
+			shapes.box(into,p+Vector3(0,height+0.36,0),Vector3(0.5,0.12,0.2) if horizontal else Vector3(0.2,0.12,0.5),tile.darkened(0.12).to_html(false)+glaze)
 			return
 		"boards":
 			# Upright planks, two to a cell, of slightly different lengths and shades, a dark seam
@@ -1057,6 +1128,14 @@ func _plant_groves() -> void:
 			instance.material_override = tree_shapes.material()
 			grove.add_child(instance)
 
+## Where a falling leaf comes to rest at a place (local units): the ground, the top of the rock
+## there; NAN off the land's edge, where it falls on out of sight.
+func _leaf_lands(at: Vector3) -> float:
+	var px := Vector2(at.x,at.z)*UNIT
+	if landmass != null and not landmass.contains(px):
+		return NAN
+	return cliffs.height(Vector2i(floori(px.x/16.0)*16+8,floori(px.y/16.0)*16+8)) if cliffs != null else 0.0
+
 ## `critters`: [{"kind": "chicken"|"dog"|"sheep"|"pig", "rect": [x0, y0, x1, y1] px, "count", "colors", "speed",
 ## "scale"}]: they wander the open ground within their rect (walkable cells no building or
 ## furnishing stands on), presentation only (VoxelCritter). `penned`: a sty, every cell of the rect
@@ -1149,7 +1228,10 @@ func _tree(at: Vector3, pink: bool, local: Dictionary = {}, random: RandomNumber
 		_groves[chunk] = {"node":grove,"crowns":{}}
 		occluders.append({"node":grove})
 	var colors: Array = (local.get("crown_colors",{}) as Dictionary).get(species,[])
-	tree_shapes.build(_groves[chunk]["node"],shapes,species,random.randi_range(0,5),frame,_groves[chunk]["crowns"],colors)
+	var variant: int = random.randi_range(0,5)
+	tree_shapes.build(_groves[chunk]["node"],shapes,species,variant,frame,_groves[chunk]["crowns"],colors)
+	if leaf_fall != null:
+		leaf_fall.plant(at,species,scale,tree_shapes.leaf_tones(species,variant,colors))
 	if ground != null and species!="shrub":
 		ground.roots(at,size)
 	for petal: int in 10 if pink else 3:
@@ -1185,6 +1267,7 @@ func _prop(data: Dictionary) -> void:
 		at.y = cliffs.footing(Rect2(Vector2(a[0],a[1])-box/2.0,box),data.get("perch","")=="highest")
 	# `elevation`: up or down from there (what is seen far below a ledge, a pad in the air).
 	at.y += float(data.get("elevation",0.0))
+	lowest = minf(lowest,at.y)
 	var root: Node3D = _node(at)
 	root.rotation.y = deg_to_rad(float(data.get("rotation",0)))
 	var size: Array = data.get("size",[64,32])
@@ -1194,7 +1277,8 @@ func _prop(data: Dictionary) -> void:
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
 	var occludes: bool = data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
-	var shown_alone: bool = staged or occludes or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
+	var stub: bool = data["kind"] in WALL_STUB_KINDS
+	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
 		shapes.merge(root,_static_chunk(at))
 	if staged:
@@ -1203,8 +1287,38 @@ func _prop(data: Dictionary) -> void:
 		root.visible = not data.get("staged_off",data.has("present"))
 		staged_props.append({"node":root,"look":data})
 	if _draw_kind(shapes,root,data,w,d):
-		if data.get("wall_mounted",false) or data["kind"] in MOUNTED_KINDS:
-			mounted_props.append({"node":root,"at":Vector2(a[0],a[1])})
+		if stub:
+			# Its foot alone, shown in its place where its wall is cut away.
+			var low := _node(at)
+			low.rotation = root.rotation
+			low.visible = false
+			shapes.box(low,Vector3(0,0.18,0),Vector3(w,0.36,d*0.86),"8a8478")
+			var turned: bool = posmod(roundi(float(data.get("rotation",0))),180)==90
+			var span := Vector2(float(size[1]),float(size[0])) if turned else Vector2(float(size[0]),float(size[1]))
+			mounted_props.append({"node":root,"low":low,"box":Rect2(Vector2(a[0],a[1])-span/2.0,span)})
+		elif data.get("wall_mounted",false) or data["kind"] in MOUNTED_KINDS:
+			var mounted: Dictionary = {"node":root,"at":Vector2(a[0],a[1])}
+			if data.has("light"):
+				# The watch sees further whoever stands in this light (WorldMapWatches): its pool
+				# stays on the ground when the wall it hangs on is cut away.
+				var kept := _node(at)
+				kept.rotation = root.rotation
+				for lamp: Node in root.find_children("*","Light3D",true,false):
+					# Wherever in the prop it hangs (a lamp inside its housing): at the same spot.
+					var placed: Transform3D = (lamp as Node3D).transform
+					var holder: Node = lamp.get_parent()
+					while holder != root:
+						placed = (holder as Node3D).transform*placed
+						holder = holder.get_parent()
+					lamp.get_parent().remove_child(lamp)
+					kept.add_child(lamp)
+					(lamp as Node3D).transform = placed
+				if staged:
+					# It comes and goes with the prop it hangs on.
+					kept.visible = root.visible
+					staged_props.append({"node":kept,"look":data})
+				mounted["light"] = kept
+			mounted_props.append(mounted)
 		if data.has("portal"):
 			var cover := _node(at)
 			for i: int in 3:

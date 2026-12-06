@@ -16,6 +16,7 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const SHELL := preload("res://scenes/application/application_shell.tscn")
 const COMBAT_SEED: int = 4242
+const LESSON_SEED: int = 4242
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -281,8 +282,14 @@ func _learn(tree: SceneTree, hud: SharedGameplayUI, state: CharacterState) -> bo
 	hud.life_overlay.go_on()
 	var gin: int = state.essence.current
 	var spent: int = state.progression.potential_spent
+	# TEST-ONLY: the lesson's gain is random(悟性 + …) and may be 0 (nothing learnt); seeded for
+	# this one lesson, it gains, so the 武学 page below has the skill.
+	var world_random: WorldInteractionRandomSource = _session.world_interaction_random_source()
+	_session.configure_world_interaction_random_source(GodotWorldInteractionRandomSource.new(LESSON_SEED, true))
 	hall.ui.learn_buttons[&"unarmed"].pressed.emit()
+	_session.configure_world_interaction_random_source(world_random)
 	check(state.progression.potential_spent == spent + 1 and state.essence.current < gin and _plain(hall.last_lines[0]).begins_with("你向柳淳风请教"), "learn.c: a lesson in unarmed: %s" % [hall.last_lines])
+	check(state.skills.raw_level(&"unarmed") > 0, "the seeded lesson gains a level (roll %d of %d)" % [hall.last_learn.deterministic_improvement_roll, hall.last_learn.random_upper_bound])
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	# The menu's 武学 page: skills.c's list, and exercise.c with no force enabled.

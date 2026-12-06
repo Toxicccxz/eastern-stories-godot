@@ -1,12 +1,22 @@
 {
-  "note": "山烟寺: the gilt tiles' glare by day; the gilt at its brightest at dusk; candlelight through the hall's windows and the pagoda's shadow at night.",
+  "note": "山烟寺: the gilt tiles' glare by day; the gilt at its brightest at dusk; candlelight through the hall's windows and the pagoda's shadow under a blue night with a pale gold moon. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "8e968e", "ambient": "9ea69c", "sun": "d8dcd2", "note": "under cloud (DECISIONS「天气」): a river-green grey"},
-    "sky": {"dawn": "c6ccc8", "day": "b6cdd6", "dusk": "e8a860", "night": "0e1624", "midnight": "0a1220"},
-    "ambient": {"dawn": "ccccc0", "day": "d6d6c6", "dusk": "dcbe90", "night": "6a7ca6", "midnight": "60729c"},
+    "sky": {"dawn": "c6ccc8", "day": "b6cdd6", "dusk": "e8a860", "night": "213245", "midnight": "162332"},
+    "ambient": {"dawn": "ccccc0", "day": "d6d6c6", "dusk": "dcbe90", "night": "6882a3", "midnight": "5e789a"},
     "ambient_energy": {"dawn": 0.44, "day": 0.46, "dusk": 0.48, "night": 0.32, "midnight": 0.3},
-    "sun": {"dawn": "ffdab4", "day": "fff0d0", "dusk": "ffb050", "night": "a0b8ec", "midnight": "98b4ec"},
-    "sun_energy": {"dawn": 0.58, "day": 0.95, "dusk": 0.86, "night": 0.34, "midnight": 0.32}
+    "sun": {"dawn": "ffdab4", "day": "fff0d0", "dusk": "ffb050", "night": "bdb7a3", "midnight": "bab29a"},
+    "sun_energy": {"dawn": 0.58, "day": 0.95, "dusk": 0.86, "night": 0.34, "midnight": 0.32},
+    "window_glow": 1.8,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.8, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "192634", "midnight": "101a26"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "879db9", "midnight": "859dbc"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "b6b09d", "midnight": "b8b098"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.8, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

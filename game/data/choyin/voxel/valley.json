@@ -4,12 +4,12 @@
   "note": "hollow-hollow3.c: 两面皆为峭壁, 光滑无物. 一阵寒谷幽香 — the cold valley under the cliff: sheer smooth walls either side, thin grass, a cold scent from nowhere; at its end the orchid by the vase-shaped hollow full of dew.",
   "edge": {"minimum_margin": 16, "maximum_margin": 48, "depth": 3.0, "top": "6e7478", "bottom": "4a5054", "strata": ["6e7478", "7a8084", "62686c"]},
   "light": {
-    "sky": ["8aa0b4", "0e1624"],
-    "ambient": ["8aa0b4", "3a4a66"],
+    "sky": ["8aa0b4", "1f3a40"],
+    "ambient": ["8aa0b4", "345057"],
     "ambient_energy": [0.36, 0.3],
-    "sun": ["d8e4f0", "98acd8"],
+    "sun": ["d8e4f0", "8db2bf"],
     "sun_energy": [0.45, 0.24],
-    "fog": {"color": ["98acbc", "1c2433"], "density": [0.0, 0.0], "depth": [44.0, 100.0], "depth_density": 0.35},
+    "fog": {"color": ["98acbc", "202f32"], "density": [0.0, 0.0], "depth": [44.0, 100.0], "depth_density": 0.35},
     "carried": {"color": "d8e8ff", "range": 6.0, "attenuation": 1.2, "day": 0.0, "night": 0.9}
   },
   "cliffs": {

@@ -1,17 +1,24 @@
 {
-  "note": "黄石隘口: dry heat and yellow light by day, the rock going ruddy at dusk, cold nights thick with stars where the camp fire is the brightest thing; the 石林's fog is the pass map's own `areas`. Indoors (the tents, the 兵器库, the 石室) only what differs from outdoors.",
+  "note": "黄石隘口: dry heat and yellow light by day, the rock going ruddy at dusk, cold cobalt nights thick with stars, the sand gone lilac under a cream moon, where the camp fire is the brightest thing; the 石林's fog is the pass map's own `areas`. Indoors (the tents, the 兵器库, the 石室) only what differs from outdoors. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "a29c8c", "ambient": "aea698", "sun": "e2dac8", "note": "under cloud (DECISIONS「天气」): a dust-yellow grey over the pass"},
-    "sky": {"dawn": "d8c6a8", "day": "c4ccd4", "dusk": "d8884e", "night": "0c1220", "midnight": "080e1a"},
-    "ambient": {"dawn": "d8c8a8", "day": "e0d6bc", "dusk": "d8a070", "night": "5a6a94", "midnight": "506090"},
+    "sky": {"dawn": "d8c6a8", "day": "c4ccd4", "dusk": "d8884e", "night": "1d274c", "midnight": "131a37"},
+    "ambient": {"dawn": "d8c8a8", "day": "e0d6bc", "dusk": "d8a070", "night": "7280dc", "midnight": "6674d1"},
     "ambient_energy": {"dawn": 0.42, "day": 0.48, "dusk": 0.46, "night": 0.3, "midnight": 0.28},
-    "sun": {"dawn": "ffd0a0", "day": "fff2c8", "dusk": "ff9050", "night": "a8bce8", "midnight": "9ab0e0"},
-    "sun_energy": {"dawn": 0.55, "day": 1.0, "dusk": 0.8, "night": 0.32, "midnight": 0.28}
+    "sun": {"dawn": "ffd0a0", "day": "fff2c8", "dusk": "ff9050", "night": "cbc4b6", "midnight": "bfb7a6"},
+    "sun_energy": {"dawn": 0.55, "day": 1.0, "dusk": 0.8, "night": 0.38, "midnight": 0.32},
+    "window_glow": 1.4,
+    "lamp_glow": 1.25,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {
-    "ambient": {"dawn": "d0c0a0", "day": "d8ccb0", "dusk": "d0a888", "night": "6a6a84", "midnight": "606080"},
+    "ambient": {"dawn": "d0c0a0", "day": "d8ccb0", "dusk": "d0a888", "night": "636a9a", "midnight": "596091"},
     "ambient_energy": {"dawn": 0.42, "day": 0.44, "dusk": 0.44, "night": 0.34, "midnight": 0.32},
-    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffb080", "night": "a0b8ec", "midnight": "9ab4ec"},
-    "sun_energy": {"dawn": 0.3, "day": 0.45, "dusk": 0.35, "night": 0.12, "midnight": 0.1}
+    "sun": {"dawn": "ffd8b0", "day": "fff0d0", "dusk": "ffb080", "night": "bdb6a9", "midnight": "bab2a2"},
+    "sun_energy": {"dawn": 0.3, "day": 0.45, "dusk": 0.35, "night": 0.12, "midnight": 0.1},
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "161d39", "midnight": "0e1429"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   }
 }

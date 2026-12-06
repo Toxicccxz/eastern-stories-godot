@@ -72,7 +72,7 @@ var _left_word: Label
 var chips: BattleBeatChips
 var strip_text: Label
 var ring: BattleCounterRing
-## 节拍填格 (DECISIONS「节拍填格」): the pressed move's beat flying up and filling its slot, drawn
+## 飞牌盖印 (DECISIONS「战斗观感 C」): the pressed move's plaque flying up and stamped onto its slot, drawn
 ## over the whole panel; whether it is still filling (the count waits for it).
 var beat_fill: BattleBeatFill
 var _filling: bool = false
@@ -83,6 +83,10 @@ var _left_px: int = -1
 ## state is the rule's) and are bright while the fight waits for the player.
 var decision_area: VBoxContainer
 const PLAYING_DIM: float = 0.55
+## 飞牌盖印: the seal's knock as a move's plaque strikes its slot — higher and quieter than a
+## verdict's seal.
+const STAMP_PITCH: float = 1.35
+const STAMP_DB: float = -6.0
 var _bounce: Tween
 ## (action_id) -> PackedStringArray: [question, choice] when the action is asked
 ## first (owner: 天邪虎啸, powerfade), empty otherwise.
@@ -158,6 +162,7 @@ func _ready() -> void:
 		button.theme_type_variation = &"ToggleButton"
 		button.custom_minimum_size = STANCE_SIZE
 		button.pressed.connect(_stance_pressed.bind(value))
+		BattleMovePlaque.dress_plain(button)
 		stance_column.add_child(button)
 		stance_buttons[value] = button
 	decision_area = VBoxContainer.new()
@@ -230,6 +235,7 @@ func _ready() -> void:
 	exert_menu.switch_on_hover = false
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
 	_add_cost_label(exert_menu)
+	BattleMovePlaque.dress_plain(exert_menu)
 	yield_button = Button.new()
 	yield_button.name = "YieldRound"
 	# TRANSLATORS: the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
@@ -240,6 +246,7 @@ func _ready() -> void:
 	yield_button.custom_minimum_size = ACTION_SIZE
 	yield_button.visible = false
 	yield_button.pressed.connect(func() -> void: yield_requested.emit())
+	BattleMovePlaque.dress_plain(yield_button)
 	orders.add_child(yield_button)
 	# What waits and the switches stand at the orders' end (the row has room for them).
 	var status_row: HBoxContainer = orders
@@ -257,6 +264,7 @@ func _ready() -> void:
 	_cancel.theme_type_variation = &"ChipButton"
 	_cancel.custom_minimum_size = Vector2(64, 36)
 	_cancel.pressed.connect(_cancel_pressed)
+	BattleMovePlaque.dress_plain(_cancel)
 	status_row.add_child(_cancel)
 	InputGlyphs.decorate(_cancel, &"battle_back")
 	enforce_row = HBoxContainer.new()
@@ -275,6 +283,7 @@ func _ready() -> void:
 	enforce_button.text = "加力"
 	enforce_button.custom_minimum_size = Vector2(64, 36)
 	enforce_button.pressed.connect(_enforce_pressed)
+	BattleMovePlaque.dress_plain(enforce_button)
 	enforce_row.add_child(enforce_button)
 	manual_button = Button.new()
 	manual_button.name = "ManualTurns"
@@ -282,6 +291,7 @@ func _ready() -> void:
 	manual_button.custom_minimum_size = Vector2(96, 36)
 	manual_button.visible = false
 	manual_button.pressed.connect(_manual_pressed)
+	BattleMovePlaque.dress_plain(manual_button)
 	status_row.add_child(manual_button)
 	ring = BattleCounterRing.new()
 	ring.name = "CounterRing"
@@ -304,6 +314,8 @@ func _ready() -> void:
 	beat_fill = BattleBeatFill.new()
 	beat_fill.name = "BeatFill"
 	beat_fill.finished.connect(_fill_finished)
+	# The stamp's knock as the plaque strikes its slot.
+	beat_fill.landed.connect(func() -> void: BattleSounds.cue(BattleSounds.SEAL, STAMP_PITCH, STAMP_DB))
 	add_child(beat_fill)
 
 
@@ -393,6 +405,8 @@ func _fit_move_button(button: Button) -> void:
 	lines.offset_right = -2 if _compact else -6
 	var sub: Label = lines.get_node("Sub") as Label
 	sub.add_theme_font_size_override("font_size", SMALL_SIZE if _compact else GameTheme.text_size(18))
+	if button is BattleMovePlaque:
+		(button as BattleMovePlaque).fit()
 
 
 func present(projection: BattlePresentationProjection) -> void:
@@ -497,9 +511,13 @@ func _action_button(id: StringName) -> Button:
 	button.text = short_label(id)
 	button.custom_minimum_size = Vector2(ACTION_SIZE.x, COMPACT_ACTION_HEIGHT if _compact else ACTION_SIZE.y)
 	button.pressed.connect(_action_pressed.bind(id))
-	# 逃跑 and 投降 read small (纪要 §九): chips at the row's end.
+	# 逃跑 and 投降 read small (纪要 §九): chips at the row's end. 战斗观感 C: plaques of the
+	# panel's wood, a special's edged and worded in its gold.
 	if id == CombatSurrenderTacticalPolicy.ACTION_ID or id == CombatFleeTacticalPolicy.ACTION_ID:
 		button.theme_type_variation = &"ChipButton"
+		BattleMovePlaque.dress_plain(button)
+	else:
+		BattleMovePlaque.dress_plain(button, BattleBeatChips.PERFORM_COLOR)
 	_add_cost_label(button)
 	_fit_order_button(button)
 	button.mouse_entered.connect(_point.bind(id))
@@ -593,7 +611,9 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	strip_row.visible = _strip_shown
 	_place_status()
 	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
-	ring.mark(projection.opponent_tag)
+	var target: BattleParticipantProjection = projection.participant(projection.current_target_id)
+	ring.mark(projection.opponent_tag, target != null and target.next_move_known and target.next_move_guard)
+	_show_verdict()
 	_note_result(projection)
 	if not offered:
 		return
@@ -635,8 +655,9 @@ func _fit_left_word() -> void:
 	_left_word.custom_minimum_size.x = ceilf(width)
 
 
-## 节拍填格: the move pressed (and taken by the fight) sends its beat from its button into the
-## strip, filling its slot (a 重's two); the slot stays filled until the round's record has it.
+## 飞牌盖印 (战斗观感 C; 节拍填格 before it): the move pressed (and taken by the fight) sends its
+## plaque from its button into the strip, stamped onto its slot (a 重's two); the slot stays
+## filled until the round's record has it.
 ## False with the feel off (the slot fills when the record shows it, as before) or no free slot.
 func fill_beat(action_id: StringName) -> bool:
 	var seconds: float = GameContent.catalog().pacing().feel.beat_fill_seconds
@@ -654,9 +675,12 @@ func fill_beat(action_id: StringName) -> bool:
 	var to_local: Transform2D = beat_fill.get_global_transform().affine_inverse()
 	var from: Rect2 = to_local * button.get_global_rect()
 	var to: Rect2 = to_local * (chips.get_global_transform() * chips.slot_rect(run[0], run[1]))
-	_filling = beat_fill.play(from, to, BattleBeatChips.color_of(key), BattleBeatChips.glyph_of(key), seconds)
+	_filling = beat_fill.play(from, to, BattleBeatChips.color_of(key), BattleBeatChips.glyph_of(key), seconds, move_title(action_id))
 	if not _filling:
 		chips.release()
+	elif button is BattleMovePlaque:
+		# 飞牌盖印: the button is the hollow its plaque left until the stamp settles.
+		(button as BattleMovePlaque).leave(seconds)
 	_show_left()
 	return _filling
 
@@ -716,7 +740,7 @@ func _note_result(projection: BattlePresentationProjection) -> void:
 ## 「多一手（隙）」: a beat the player's school won (`source`: CombatSchoolSkeleton EARN_*).
 static func _won_line(source: StringName) -> String:
 	var word: String = TranslationServer.translate(CombatSchoolSkeleton.EARN_LABELS.get(source, ""))
-	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连).
+	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
 	return TranslationServer.translate("多一手（{word}）").format({"word": word}) if not word.is_empty() else TranslationServer.translate("多一手")
 
 
@@ -805,7 +829,21 @@ func _pointed_line() -> String:
 	if cost <= 0:
 		return ""
 	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed)
-	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed))
+	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed), _pointed_links())
+
+
+## 师娘彩蛋第二批 Z1: whether the move pointed at would win the player's school its 连 (1: it
+## changes the move of their last beat this round), would not (-1: the same move again), or
+## the question does not arise (0: no 连 school, no beat yet this round, the cap reached, not
+## a move).
+func _pointed_links() -> int:
+	if not move_buttons.has(_pointed) or _projection.player_earn != CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE:
+		return 0
+	if _projection.player_chain_last.is_empty() or _projection.beat_rules == null:
+		return 0
+	if _projection.player_beats.earned.size() >= _projection.beat_rules.earned_beat_cap:
+		return 0
+	return 1 if _pointed != _projection.player_chain_last else -1
 
 
 ## Whether a move or action is pointed at and the fight waits for the player (while the
@@ -832,12 +870,21 @@ static func own_busy_of(id: StringName) -> int:
 
 ## The sentence for a move or action `name` costing `cost` with `left` 手 left, the target
 ## holding `theirs` this round (-1 unknown); a perform that leaves the performer `busy` longer
-## than it costs says so after.
-static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: int = 0) -> String:
-	var line: String = _pointed_cost(name, cost, left, theirs, busy)
-	if busy > cost and cost <= left:
+## than it costs says so after. `links` (_pointed_links()): 1 the move changes the last one
+## and wins 连 — what is left after it counts the hand it wins, and the sentence says so; -1
+## the same move again, which links nothing.
+static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: int = 0, links: int = 0) -> String:
+	var affordable: bool = cost <= left
+	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, busy)
+	if busy > cost and affordable:
 		# TRANSLATORS: the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (手) in all.
 		line += TranslationServer.translate("；出手后自己要忙 {busy} 手").format({"busy": busy})
+	if links > 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (手) by it: 连 the word for that.
+		line += TranslationServer.translate("；换了招，多得 1 手（连）")
+	elif links < 0 and affordable:
+		# TRANSLATORS: the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
+		line += TranslationServer.translate("；同一招，连不上")
 	return line
 
 
@@ -892,6 +939,7 @@ func _point(id: StringName) -> void:
 		# What it takes this round: its price, or the busy it leaves when longer (within what is left).
 		chips.set_preview(mini(maxi(cost, own_busy_of(id)), left) if ok else cost, key, ok)
 	ring.light(_move_tags.get(id, &""))
+	_show_verdict()
 	_show_sentence()
 
 
@@ -906,7 +954,21 @@ func _clear_point() -> void:
 	_pointed = &""
 	chips.clear_preview()
 	ring.light(&"")
+	_show_verdict()
 	_show_sentence()
+
+
+## 战斗观感 C: the one move button pointed at shows what its tag does to the target's opening
+## (克 / 怕); the others show nothing (never a recommendation).
+func _show_verdict() -> void:
+	for id: StringName in move_buttons:
+		var plaque := move_buttons[id] as BattleMovePlaque
+		if plaque == null:
+			continue
+		if id == _pointed and _pointing():
+			plaque.point(BattleCounterRing.verdict_of(_move_tags.get(id, CombatMoveTags.NONE), ring.marked()))
+		elif plaque.pointed():
+			plaque.unpoint()
 
 
 ## The battle's own focus (the first move when the fight waits): no pointing.
@@ -1166,7 +1228,7 @@ func _column(tag: StringName, moves: Array[CombatActionDefinition]) -> VBoxConta
 
 ## One move button: the ridge in its tag's colour, the name over the sub line.
 func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
-	var button := Button.new()
+	var button := BattleMovePlaque.new()
 	button.name = "Move%d" % move_buttons.size()
 	button.toggle_mode = true
 	# 界面重做 4: the move chosen for the beat is lacquer.
@@ -1219,6 +1281,8 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	ridge.offset_top = 4
 	ridge.offset_bottom = -7
 	button.add_child(ridge)
+	# 战斗观感 C: the button draws itself, a plaque with its tag's seal.
+	button.dress(move.tag if CombatMoveTags.ALL.has(move.tag) else CombatMoveTags.NONE, ridge_color, lines, ridge, hash(String(move.action_id)))
 	_fit_move_button(button)
 	move_buttons[move.action_id] = button
 	_move_titles[move.action_id] = title
@@ -1237,6 +1301,8 @@ func _show_lines(id: StringName, move: CombatActionDefinition, projection: Battl
 	var ridge: ColorRect = _move_ridges.get(id)
 	if ridge != null:
 		ridge.modulate = Color(0.5, 0.5, 0.5) if not reason.is_empty() else Color.WHITE
+	if move_buttons.get(id) is BattleMovePlaque:
+		(move_buttons[id] as BattleMovePlaque).short = not reason.is_empty()
 	if not reason.is_empty():
 		sub.text = reason
 		sub.add_theme_color_override("font_color", UiPalette.DIM)
@@ -1286,6 +1352,9 @@ func move_order() -> Array[StringName]:
 ## The move chosen for the beat stays lacquer while the round plays and the buttons are
 ## greyed (界面重做 4): the others grey, it does not.
 static func _show_chosen(button: Button, chosen: bool) -> void:
+	if button is BattleMovePlaque:
+		(button as BattleMovePlaque).chosen = chosen
+		return
 	if chosen:
 		button.add_theme_stylebox_override("disabled", GameTheme.shared().get_stylebox("pressed", &"ToggleButton"))
 		button.add_theme_color_override("font_disabled_color", GameTheme.shared().get_color("font_pressed_color", &"ToggleButton"))

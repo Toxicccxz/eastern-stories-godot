@@ -82,6 +82,11 @@ func drop_under(node: Node2D) -> float:
 	return _prompt.position.y + _prompt.size.y - _marked_at.y
 
 
+## Where the prompt is on the screen (empty when nothing is marked; TipTargets).
+func prompt_rect() -> Rect2:
+	return _prompt.get_global_rect() if _prompt.visible else Rect2()
+
+
 ## The prompt's text now ("" when nothing is marked).
 func prompt_text() -> String:
 	return _prompt_text.text if _prompt.visible else ""

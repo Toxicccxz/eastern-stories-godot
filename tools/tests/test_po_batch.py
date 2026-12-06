@@ -136,6 +136,15 @@ class PoBatchTest(unittest.TestCase):
             pot.write_text(TEMPLATE, encoding="utf-8")
             self.assertEqual(check_po.problems_in(po, pot), [])
 
+    def test_sync_keeps_the_forms_a_sentence_writes_a_name_in(self) -> None:
+        template = po_batch.parse(TEMPLATE)
+        name = next(block.msgid for block in template if block.is_message)
+        blocks = po_batch.parse(PO + '\nmsgctxt "lit"\nmsgid "%s"\nmsgstr "square"\n\nmsgctxt "lit"\nmsgid "删掉的"\nmsgstr "gone"\n' % name)
+        self.assertEqual(po_batch.sync(blocks, template), 1)
+        out = po_batch.write(blocks)
+        self.assertIn('\nmsgctxt "lit"\nmsgid "%s"\nmsgstr "square"' % name, out)
+        self.assertIn('#~ msgctxt "lit"\n#~ msgid "删掉的"', out)
+
 
 if __name__ == "__main__":
     unittest.main()

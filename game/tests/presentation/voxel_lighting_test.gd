@@ -95,6 +95,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check_lamp_light_limit(tree)
 	_check_frames(tree)
 	_check_cloud(tree)
+	_check_far_haze(tree)
 	# The headless dummy renderer returns identity for every MultiMesh transform.
 	# Check generated mesh bounds/volume in the native windowed rendering pass.
 	if DisplayServer.get_name()!="headless":
@@ -302,6 +303,67 @@ func _check_cloud(tree: SceneTree) -> void:
 	fogged.set_frame("night",true)
 	_check(is_zero_approx(fogged.environment.fog_density) and fogged.environment.fog_height<0.0,"none by night, and no height fog unless written")
 	misty.free()
+
+## What no light reaches (":haze": far hills in the mist, the ground far below a balcony, drawn
+## unshaded) darkens by night as the land does and in the night's own colour, or it stands pale
+## against the dark (黑松山堡楼上's 山脚, a pale rectangle in the night); the day, the dusk and
+## the dawn keep its colour. A moonbeam and a lit mist are left alone, and a cave's unchanging
+## light changes nothing.
+func _check_far_haze(tree: SceneTree) -> void:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var shapes := Shapes.new()
+	shapes.box(world,Vector3(0,0,-20),Vector3(8,4,1),"c8c8c0:haze")
+	shapes.box(world,Vector3(10,0,-20),Vector3(8,1,8),"e6ecef:mist")
+	shapes.flush()
+	var ray := StandardMaterial3D.new()
+	ray.albedo_color = Color("c6d6ff",0.0)
+	ray.set_meta("haze",[0.0,0.22])
+	var beam := MeshInstance3D.new()
+	beam.mesh = BoxMesh.new()
+	beam.material_override = ray
+	world.add_child(beam)
+	var hill: StandardMaterial3D = shapes.material("c8c8c0:haze")
+	var mist: StandardMaterial3D = shapes.material("e6ecef:mist")
+	var lighting := VoxelLighting.new()
+	lighting.build(world,VoxelOcclusion.new(),false,{"ambient":["b4c4c9","5884bf"],"ambient_energy":[0.4,0.3],"sun":["fff0d6","a4c8eb"],"sun_energy":[0.8,0.3]})
+	_check(lighting.hazes.has(hill) and lighting.hazes.has(mist) and lighting.hazes.has(ray),"a far hill, a mist and a moonbeam all follow the light")
+	var pale := Color("c8c8c0")
+	var kept: bool = true
+	for frame: String in ["day","dusk","dawn"]:
+		lighting.set_frame(frame,true)
+		kept = kept and _same_rgb(hill.albedo_color,pale)
+	_check(kept and lighting.night_light_share({"dawn":0.0,"day":0.0,"dusk":1.0,"night":0.0,"midnight":0.0}) == Color.WHITE,"by day, at dusk and at dawn a far hill keeps its colour: %s" % hill.albedo_color)
+	lighting.set_frame("day",true)
+	_check(is_equal_approx(hill.albedo_color.a,0.5),"seen through by day")
+	lighting.set_frame("night",true)
+	var by_day: Color = Color("b4c4c9").srgb_to_linear()*0.4+Color("fff0d6").srgb_to_linear()*0.8
+	var by_night: Color = Color("5884bf").srgb_to_linear()*0.3+Color("a4c8eb").srgb_to_linear()*0.3
+	var lit: Color = pale.srgb_to_linear()
+	var expected: Color = Color(lit.r*by_night.r/by_day.r,lit.g*by_night.g/by_day.g,lit.b*by_night.b/by_day.b).linear_to_srgb()
+	var dark: Color = hill.albedo_color
+	_check(_same_rgb(dark,expected) and is_equal_approx(dark.a,0.22),"by night it takes what the night leaves of the day's light, and is fainter: %s, expected %s" % [dark,expected])
+	_check(dark.get_luminance() < pale.get_luminance()*0.6 and dark.b > dark.r*1.2,"darker than by day and in the night's blue, not pale against the dark: %s" % dark)
+	lighting.set_frame("midnight",true)
+	_check(_same_rgb(hill.albedo_color,expected),"the same in the small hours of a [day, night] pair")
+	_check(_same_rgb(mist.albedo_color,Color("e6ecef")) and not mist.has_meta("day_color"),"a mist is lit like the land: its colour is its own")
+	_check(_same_rgb(ray.albedo_color,Color("c6d6ff")) and is_equal_approx(ray.albedo_color.a,0.22),"a moonbeam is light: only its opacity follows the night")
+	var half: Color = lighting.night_light_share({"dawn":0.0,"day":0.0,"dusk":0.5,"night":0.5,"midnight":0.0})
+	_check(half.r < 1.0 and half.r > by_night.r/by_day.r and is_equal_approx(half.r,lerpf(1.0,by_night.r/by_day.r,0.5)),"between dusk and night it darkens by the night's share: %s" % half)
+	world.free()
+	var cave := Node3D.new()
+	tree.root.add_child(cave)
+	var ice := Shapes.new()
+	ice.box(cave,Vector3.ZERO,Vector3(2,3,2),"b8e4f4:haze")
+	ice.flush()
+	var under := VoxelLighting.new()
+	under.build(cave,VoxelOcclusion.new(),false,{"ambient":["94b8d2","94b8d2"],"ambient_energy":[0.48,0.48],"sun":["a8cae4","a8cae4"],"sun_energy":[0.12,0.12]})
+	under.set_frame("night",true)
+	_check(_same_rgb(ice.material("b8e4f4:haze").albedo_color,Color("b8e4f4")),"where the light is the same day and night (a cave's ice) nothing darkens: %s" % ice.material("b8e4f4:haze").albedo_color)
+	cave.free()
+
+func _same_rgb(a: Color, b: Color) -> bool:
+	return absf(a.r-b.r) < 0.004 and absf(a.g-b.g) < 0.004 and absf(a.b-b.b) < 0.004
 
 func _check_light_batches(tree: SceneTree) -> void:
 	var holder := Node3D.new()

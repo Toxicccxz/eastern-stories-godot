@@ -28,8 +28,6 @@ const WINDOW_SIZE: Vector2 = Vector2(920, 600)
 ## Every tab takes nearly the whole screen, as 地图 did (owner 2026-12-01: 「将整个菜单放大到和
 ## 地图一样大小，统一起来」): what is left round it.
 const MAP_MARGIN: float = 24.0
-## 系统's column of buttons.
-const SYSTEM_WIDTH: float = 400.0
 # TRANSLATORS: the 系统 tab during a fight: the other tabs wait until it is over.
 const FIGHT_HINT: String = "战斗中只能使用系统功能。"
 
@@ -42,8 +40,9 @@ var tab_glyphs: Array[TextureRect] = []
 var close_button: Button
 var _tabs: HFlowContainer
 var pages: Array[Control] = []
-## Where the shell puts its pause buttons (继续, 存档, 设置, 返回主菜单) while it shows
-## this window.
+## The 系统 page (DECISIONS「系统页」), and the column in it where the shell puts its pause
+## buttons (继续, 存档, 读档, 设置, 返回主菜单) while it shows this window.
+var system_page: SystemPage
 var system_mount: VBoxContainer
 var fight_hint: Label
 var _page_scroll: ScrollContainer
@@ -143,13 +142,12 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	page_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_child(page_rows)
-	system_mount = VBoxContainer.new()
-	system_mount.name = "SystemPage"
-	system_mount.add_theme_constant_override("separation", 10)
+	system_page = SystemPage.new()
+	system_mount = system_page.column
 	fight_hint = _placeholder(FIGHT_HINT)
 	fight_hint.name = "FightHint"
 	system_mount.add_child(fight_hint)
-	for page: Control in [character_page, arts_page, inventory_page, journal_page, map_page, standing_page, codex_page, system_mount]:
+	for page: Control in [character_page, arts_page, inventory_page, journal_page, map_page, standing_page, codex_page, system_page]:
 		if page.get_parent() != null:
 			page.reparent(page_rows, false)
 		else:
@@ -157,10 +155,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		page.hide()
 		pages.append(page)
-	# 界面重做 2: 系统's buttons stand in a column in the middle, not across the window.
-	system_mount.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	system_mount.custom_minimum_size.x = SYSTEM_WIDTH
-	system_mount.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	system_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_layout = ResponsivePanelLayout.new()
 	_layout.name = "WindowLayout"
 	add_child(_layout)
@@ -375,7 +370,8 @@ func show_tab(tab: int) -> void:
 
 
 ## Keys and pad start on the page's first control (a 背包 row, a 武学 button, a 百科
-## section, 继续), or on its tab when the page has none (角色, 任务).
+## section, 继续) or where the page says (任务: the row of what is chosen), or on its tab when
+## the page has none.
 func focus_page() -> void:
 	if not visible or _current < 0 or _current >= pages.size():
 		return
@@ -420,6 +416,11 @@ func _stop_revealing() -> void:
 	if _reveal_tree != null and _reveal_tree.process_frame.is_connected(_reveal_after_layout):
 		_reveal_tree.process_frame.disconnect(_reveal_after_layout)
 	_reveal_tree = null
+
+
+## The row of tabs (TipTargets).
+func tab_row() -> Control:
+	return _tabs
 
 
 ## The tab buttons show the shown tab (a refused switch leaves the pressed one wrong).

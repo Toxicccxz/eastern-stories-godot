@@ -16,6 +16,8 @@ const MESSAGES: Dictionary[StringName, String] = {
 	&"continue.map_changed": "这份存档之后地图改过，存档时你站的地方现在站不了人，读不进来。",
 	&"new_game.confirm": "手动存档不受影响；新角色第一次自动存档时会覆盖现在的自动存档。",
 	&"slot.overwrite_confirm": "覆盖这一位的存档？",
+	# TRANSLATORS: before saving over a slot that holds another character's save.
+	&"slot.overwrite_other_confirm": "这是另一位角色的存档。覆盖它？",
 	&"slot.load_confirm": "读取这份存档？上次存档之后的进度会丢失。",
 	&"slot.autosave_confirm": "回到上次自动存档？这之后的进度都会丢失。",
 	&"save.success": "已存档。",

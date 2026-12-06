@@ -70,6 +70,10 @@
 			"perform/powerfocus": 2,
 			"perform/rainpress": 1,
 			"perform/nightrain": 1,
+			"perform/longpavilion": 1,
+			"perform/lonelylamp": 1,
+			"perform/backstroke": 1,
+			"perform/hiddenstroke": 1,
 			"perform/swordjab": 2,
 			"stance": 1,
 			"exert": 1,
@@ -176,7 +180,7 @@
 			"turn_cue_ms": 220,
 			"intent_pulse_ms": 500,
 			"beat_chip_ms": 260,
-			"beat_fill_ms": 450,
+			"beat_fill_ms": 950,
 			"knockout_choice_guard_ms": 500,
 			"scene_step_ms": 120,
 			"scene_windup_ms": 300,
@@ -187,16 +191,16 @@
 			"scene_return_ms": 320,
 			"beat_pause_ms": 140,
 			"battle_zoom_ms": 500,
-			"arena_brick_ms": 40,
-			"arena_row_ms": 22,
-			"arena_build_max_ms": 700,
+			"impact_burst_ms": 520,
+			"arena_draw_ms": 450,
 			"arena_take_down_ms": 300,
 			"arena_restyle_ms": 600,
 			"opening_camera_ms": 700,
 			"opening_slide_ms": 500,
-			"opening_rise_ms": 800,
+			"opening_step_ms": 500,
 			"opening_full_fights": 3,
-			"tip_ms": 15000
+			"tip_ms": 15000,
+			"guide_skip_ms": 800
 		}
 	}
 }

@@ -61,6 +61,8 @@ func _phone() -> void:
 	_check(not GraphicsQuality.settings(GraphicsQuality.Value.HIGH).has("scale_3d") and GraphicsQuality.device_default() == GraphicsQuality.default_for(RenderingServer.get_video_adapter_name(), OS.get_environment("SteamDeck")), "and keeps its own levels and first level")
 	_check(GraphicsQuality.max_fps(GraphicsQuality.Value.LOW) == 0 and GraphicsQuality.max_fps(GraphicsQuality.Value.HIGH) == 0 and not GraphicsQuality.settings(GraphicsQuality.Value.LOW).has("max_fps"), "the desktop's frame rate is never held by 画质")
 	_check(GraphicsQuality.stage_lights(GraphicsQuality.Value.LOW) and GraphicsQuality.stage_lights(GraphicsQuality.Value.HIGH), "and a fight's stage keeps its lights at either level")
+	# 夜色与雨后: 低 goes without the lights' halo by night; the wet ground keeps its pools and streaks.
+	_check(GraphicsQuality.night_halo(GraphicsQuality.Value.HIGH) and not GraphicsQuality.night_halo(GraphicsQuality.Value.LOW) and GraphicsQuality.wet_reflections(GraphicsQuality.Value.HIGH) and GraphicsQuality.wet_reflections(GraphicsQuality.Value.LOW), "高 draws the lights' halo by night, 低 does not; wet ground mirrors the lights at either level")
 	GraphicsQuality.phone = true
 	var phone: Dictionary = GraphicsQuality.data().get("phone", {})
 	var low: Dictionary = phone.get("levels", {}).get("low", {})
@@ -72,6 +74,7 @@ func _phone() -> void:
 	# 60 even on a 120 Hz screen.
 	_check(GraphicsQuality.max_fps(GraphicsQuality.Value.LOW) == 30 and GraphicsQuality.max_fps(GraphicsQuality.Value.HIGH) == 60, "its 低 holds a steady 30 frames a second, its 高 no more than 60")
 	_check(not GraphicsQuality.stage_lights(GraphicsQuality.Value.LOW) and GraphicsQuality.stage_lights(GraphicsQuality.Value.HIGH), "its 低's fights bring no lights of their own (the glow stays); its 高's do")
+	_check(not GraphicsQuality.night_halo(GraphicsQuality.Value.HIGH) and not GraphicsQuality.night_halo(GraphicsQuality.Value.LOW) and GraphicsQuality.wet_reflections(GraphicsQuality.Value.HIGH) and not GraphicsQuality.wet_reflections(GraphicsQuality.Value.LOW), "no halo at either of its levels; its 低's wet ground shows no pools or streaks")
 	GraphicsQuality.phone = was
 
 

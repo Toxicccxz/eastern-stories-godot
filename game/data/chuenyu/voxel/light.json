@@ -1,17 +1,24 @@
 {
-  "note": "黑松山 (美术规划 §1: 墨绿、冷灰、暗褐): a cool grey-green day under the black pines, the light thin even at noon; dusk a dull copper; night blue-black, the castle's few lamps. Gloom from the woods and the decay, never a permanent night.",
+  "note": "黑松山 (美术规划 §1: 墨绿、冷灰、暗褐): a cool grey-green day under the black pines, the light thin even at noon; dusk a dull copper; night an ink green, darker than any other region's, the castle's few lamps. Gloom from the woods and the decay, never a permanent night. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "7e8a88", "ambient": "8e9a96", "sun": "c8d0cc", "note": "under cloud (DECISIONS「天气」): green-grey"},
-    "sky": {"dawn": "b8c0bc", "day": "98b4c0", "dusk": "b8805a", "night": "0a1220", "midnight": "080e1a"},
-    "ambient": {"dawn": "b4bcb4", "day": "b8c4bc", "dusk": "b89880", "night": "4e5e80", "midnight": "46587a"},
+    "sky": {"dawn": "b8c0bc", "day": "98b4c0", "dusk": "b8805a", "night": "18332d", "midnight": "112520"},
+    "ambient": {"dawn": "b4bcb4", "day": "b8c4bc", "dusk": "b89880", "night": "4d8073", "midnight": "45786a"},
     "ambient_energy": {"dawn": 0.4, "day": 0.44, "dusk": 0.42, "night": 0.29, "midnight": 0.27},
-    "sun": {"dawn": "f0d0b0", "day": "f4ecd8", "dusk": "e8904a", "night": "9ab0e0", "midnight": "92a8dc"},
-    "sun_energy": {"dawn": 0.5, "day": 0.86, "dusk": 0.72, "night": 0.3, "midnight": 0.26}
+    "sun": {"dawn": "f0d0b0", "day": "f4ecd8", "dusk": "e8904a", "night": "89bab3", "midnight": "7fb3ac"},
+    "sun_energy": {"dawn": 0.5, "day": 0.86, "dusk": 0.72, "night": 0.3, "midnight": 0.26},
+    "window_glow": 1.5,
+    "lamp_glow": 1.2,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
   "indoor": {
-    "ambient": {"dawn": "c8c0b0", "day": "d0c8b8", "dusk": "c8a890", "night": "5e6680", "midnight": "565e7c"},
+    "ambient": {"dawn": "c8c0b0", "day": "d0c8b8", "dusk": "c8a890", "night": "4d6e65", "midnight": "46665d"},
     "ambient_energy": {"dawn": 0.42, "day": 0.44, "dusk": 0.44, "night": 0.32, "midnight": 0.3},
-    "sun": {"dawn": "f8d8b8", "day": "f8eed4", "dusk": "f0b080", "night": "a0b8e8", "midnight": "98b2e8"},
-    "sun_energy": {"dawn": 0.3, "day": 0.42, "dusk": 0.34, "night": 0.12, "midnight": 0.1}
+    "sun": {"dawn": "f8d8b8", "day": "f8eed4", "dusk": "f0b080", "night": "8fc2ba", "midnight": "86bdb5"},
+    "sun_energy": {"dawn": 0.3, "day": 0.42, "dusk": 0.34, "night": 0.12, "midnight": 0.1},
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "122622", "midnight": "0d1c18"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   }
 }

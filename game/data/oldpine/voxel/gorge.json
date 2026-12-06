@@ -10,10 +10,10 @@
     "strata": ["5a5c54", "4c4e47", "3e403a"]
   },
   "light": {
-    "sky": {"day": "7f9590", "night": "0c121c"},
-    "ambient": {"day": "a7b4ac", "night": "62769e"},
+    "sky": {"day": "7f9590", "night": "142f35"},
+    "ambient": {"day": "a7b4ac", "night": "4f8388"},
     "ambient_energy": {"day": 0.66, "night": 0.46},
-    "sun": {"day": "f3e2bf", "night": "a6c0f0"},
+    "sun": {"day": "f3e2bf", "night": "9cc7cd"},
     "sun_energy": {"day": 0.62, "night": 0.4},
     "note": "deep in the gorge: softer sun, the walls in shade"
   },

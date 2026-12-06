@@ -1,12 +1,22 @@
 {
-  "note": "晚月庄: pink walls and pale cyan, a little cold, by day; the plum blossom against the dusk glow; strings of palace lanterns and the moon on the water at night.",
+  "note": "晚月庄: pink walls and pale cyan, a little cold, by day; the plum blossom against the dusk glow; strings of palace lanterns and the moon on the water under a plum-purple night. By night the windows and lamps burn a little brighter, with a halo (DECISIONS「夜色与雨后」).",
   "outdoor": {
     "overcast": {"sky": "908c9c", "ambient": "a09caa", "sun": "dad6e0", "note": "under cloud (DECISIONS「天气」): a lavender grey over the manor"},
-    "sky": {"dawn": "c6ccd4", "day": "b8d0d6", "dusk": "d898a0", "night": "0e1624", "midnight": "0a1224"},
-    "ambient": {"dawn": "c8ccd0", "day": "d4dccc", "dusk": "d0b0b8", "night": "6a7ca6", "midnight": "6476a8"},
+    "sky": {"dawn": "c6ccd4", "day": "b8d0d6", "dusk": "d898a0", "night": "362745", "midnight": "2c1f3a"},
+    "ambient": {"dawn": "c8ccd0", "day": "d4dccc", "dusk": "d0b0b8", "night": "8e77af", "midnight": "8971ae"},
     "ambient_energy": {"dawn": 0.44, "day": 0.46, "dusk": 0.46, "night": 0.32, "midnight": 0.32},
-    "sun": {"dawn": "ffd8b8", "day": "fff0d4", "dusk": "ff9e78", "night": "a0b8ec", "midnight": "a0bcf8"},
-    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.74, "night": 0.34, "midnight": 0.38}
+    "sun": {"dawn": "ffd8b8", "day": "fff0d4", "dusk": "ff9e78", "night": "cbafcb", "midnight": "d4b0d4"},
+    "sun_energy": {"dawn": 0.55, "day": 0.92, "dusk": 0.74, "night": 0.34, "midnight": 0.38},
+    "window_glow": 1.6,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
   },
-  "indoor": {}
+  "indoor": {
+    "sky": {"dawn": "495a65", "day": "9cb5ac", "dusk": "3a4a58", "night": "291d34", "midnight": "21172c"},
+    "ambient": {"dawn": "a7a9ac", "day": "c7bdac", "dusk": "a2a5ac", "night": "a693c1", "midnight": "a792c6"},
+    "sun": {"dawn": "bdcbe4", "day": "fff0d6", "dusk": "b1c5e7", "night": "c3a8c3", "midnight": "c8a6c8"},
+    "window_glow": 1.3,
+    "lamp_glow": 1.15,
+    "bloom": {"intensity": 0.7, "strength": 1.0, "threshold": 0.8, "bloom": 0.1}
+  }
 }

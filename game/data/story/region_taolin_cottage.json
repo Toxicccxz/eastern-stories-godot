@@ -1,0 +1,62 @@
+{
+	"quests": [
+		{
+			"id": "region.taolin_cottage",
+			"title": "桃林深处",
+			"line": "region",
+			"region": "乔阴县城",
+			"sources": [
+				"native: 师娘彩蛋第二批 B1 (计划 build/plans/师娘彩蛋_第二批_计划.md §4.2–§4.4, owner 2026-12-04「都照推荐」「开始做 B1」; DECISIONS「顾停云与回锋」) — 包 B1: the new note, the 草堂, 顾停云 and 「回锋」 by her word alone; the night of grinding ink and the brush are 包 B2."
+			],
+			"summary": "乔阴县东边的桃林里，多了一张新字条。",
+			"starts": {
+				"mark": "找到草堂"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "ask",
+					"objective": "进草堂，问顾停云「玄羽乱舞」。",
+					"done": {
+						"any": [
+							{
+								"mark": "顾停云说收不住"
+							},
+							{
+								"mark": "学了回锋"
+							}
+						]
+					},
+					"text": "字条上空着的是「云」字。桃林深处的草堂里住着骆云舟的师姐顾停云，她认得出你的步法。",
+					"target": {
+						"map": "choyin.gu_cottage",
+						"zone": "choyin.cottage_room",
+						"npcs": [
+							"native.npc.gu_tingyun"
+						]
+					}
+				},
+				{
+					"id": "learn",
+					"objective": "再问顾停云「回锋」。",
+					"done": {
+						"mark": "学了回锋"
+					},
+					"text": "她说你的玄羽乱舞和骆云舟的一样，收不住。狂草写到最后一笔，笔锋要往回收。",
+					"target": {
+						"map": "choyin.gu_cottage",
+						"zone": "choyin.cottage_room",
+						"npcs": [
+							"native.npc.gu_tingyun"
+						]
+					},
+					"reward": {
+						"deed": "从顾停云那里学到了步玄七诀的最后一笔「回锋」"
+					}
+				}
+			]
+		}
+	]
+}

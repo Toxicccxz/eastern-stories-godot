@@ -19,7 +19,7 @@ const HOLES: float = 0.9
 var materials: Dictionary[String, ShaderMaterial] = {}
 var subjects := PackedVector4Array()
 var roots: Array[Node3D] = []
-## 战斗演出 (owner, 2026-11-12: the gorge's walls hid a stage raised in it): a show's space — a
+## 战斗演出 (owner, 2026-11-12: the gorge's walls hid the fight in it): a show's space — a
 ## fight's stage over the map, from its foot to over the fighters' heads — that every occluder
 ## standing in it or between it and the eye gives way to outright, with a rim of dots
 ## (occlusion_mask: show_reveal). Empty: none.
@@ -39,6 +39,10 @@ var plain_when_clear: bool = false:
 		if not value:
 			_reveal_all()
 var plain_materials: Dictionary[String, ShaderMaterial] = {}
+## The surfaces that stir in the wind (crowns), see-through and plain: `set_wind`.
+var _swaying: Array[ShaderMaterial] = []
+## The plain swaying surface of crowns that are no occluders (`stir`).
+var _stirring: ShaderMaterial
 ## Every occluder surface: its node, its see-through and its plain material, and whether it may
 ## move (a door's leaf: always see-through).
 var surfaces: Array[Dictionary] = []
@@ -71,7 +75,9 @@ func register(root: Node3D, moves: bool = false) -> void:
 		if original == null:
 			continue
 		var emission: Color = original.emission*original.emission_energy_multiplier if original.emission_enabled else Color.BLACK
-		var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))
+		# A crown's leaves stir in the wind (VoxelTree's material): a surface of their own.
+		var sways: bool = original.get_meta("sways",false)
+		var key: String = original.albedo_color.to_html()+str(original.vertex_color_use_as_albedo)+emission.to_html()+str(original.get_meta("night_only",false))+("sways" if sways else "")
 		if not materials.has(key):
 			var material := ShaderMaterial.new()
 			material.shader = SHADER
@@ -89,6 +95,10 @@ func register(root: Node3D, moves: bool = false) -> void:
 			flat.set_shader_parameter("emission_tint",emission)
 			flat.set_shader_parameter("night_only",original.get_meta("night_only",false))
 			plain_materials[key] = flat
+			if sways:
+				for stirring: ShaderMaterial in [material,flat]:
+					stirring.set_shader_parameter("sway",1.0)
+					_swaying.append(stirring)
 		# The opening's dots must not punch holes in sunlight shadows as the player moves.
 		if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			var shadow: GeometryInstance3D
@@ -98,7 +108,8 @@ func register(root: Node3D, moves: bool = false) -> void:
 			else:
 				shadow = MeshInstance3D.new()
 				(shadow as MeshInstance3D).mesh = (mesh as MeshInstance3D).mesh
-			shadow.material_override = original
+			# A crown's shadow stirs with it: cast by its plain surface, which sways and has no dots.
+			shadow.material_override = plain_materials[key] if sways else original
 			shadow.transform = mesh.transform
 			shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			mesh.get_parent().add_child(shadow)
@@ -108,6 +119,30 @@ func register(root: Node3D, moves: bool = false) -> void:
 	_grid_key = ""
 	_grids.clear()
 	_chosen = false
+
+## Every crown under `root` that is no occluder (a tree placed by hand that hides nobody) stirs in
+## the wind as the occluding ones do: its leaves wear the plain swaying surface, its shadow too.
+func stir(root: Node3D) -> void:
+	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var original := (node as GeometryInstance3D).material_override as StandardMaterial3D
+		if original == null or not original.get_meta("sways",false):
+			continue
+		if _stirring == null:
+			_stirring = ShaderMaterial.new()
+			_stirring.shader = PLAIN
+			_stirring.set_shader_parameter("tint", original.albedo_color)
+			_stirring.set_shader_parameter("vertex_tint",original.vertex_color_use_as_albedo)
+			_stirring.set_shader_parameter("sway",1.0)
+			_swaying.append(_stirring)
+		(node as GeometryInstance3D).material_override = _stirring
+
+## The wind now (VoxelWind), for the surfaces that stir in it: its clock, how hard it blows
+## (0 still .. 1 a gale) and where to (a unit vector on the ground).
+func set_wind(clock: float, strength: float, direction: Vector2) -> void:
+	for material: ShaderMaterial in _swaying:
+		material.set_shader_parameter("wind_clock",clock)
+		material.set_shader_parameter("wind_strength",strength)
+		material.set_shader_parameter("wind_dir",direction)
 
 ## Holds the show's space: `stage` the stage's transform in the world (its middle and foot, its
 ## turn), `footprint` in its own frame (units; x along its x, y along its z) and `low` .. `high`
@@ -146,11 +181,12 @@ func _show_on(material: ShaderMaterial) -> void:
 		material.set_shader_parameter("show_box", show["box"])
 		material.set_shader_parameter("show_span", show["span"])
 
-func set_night(amount: float) -> void:
+## `glow`: how much brighter than usual what glows by night alone (a window) glows (VoxelLighting's `window_glow`).
+func set_night(amount: float, glow: float = 1.0) -> void:
 	for material: ShaderMaterial in materials.values():
-		material.set_shader_parameter("night_amount",amount)
+		material.set_shader_parameter("night_amount",amount*glow)
 	for material: ShaderMaterial in plain_materials.values():
-		material.set_shader_parameter("night_amount",amount)
+		material.set_shader_parameter("night_amount",amount*glow)
 
 func update(camera: Camera3D, points: PackedVector4Array) -> void:
 	subjects = points.slice(0, LIMIT)

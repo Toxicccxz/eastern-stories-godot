@@ -1,23 +1,20 @@
 extends RefCounted
 
 ## DECISIONS「清水见底」「尸体的样子」: every water has a bed under it, stepping down from the bank;
-## its fish keep inside the water and above its bed and never swim backwards; a fight's backdrop
-## shuts the water while it is up; what lies where someone died is a body, then rot, then bones,
-## never a box.
+## its fish keep inside the water and above its bed and never swim backwards; what lies where
+## someone died is a body, then rot, then bones, never a box.
 var assertions: int = 0
 var failures: Array[String] = []
 
 const Ambience = preload("res://presentation/voxel/voxel_ambience.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Remains = preload("res://presentation/voxel/actors/voxel_remains.gd")
-const OPAQUE = preload("res://presentation/voxel/shaders/water_opaque.gdshader")
 
 
 func run_all(tree: SceneTree) -> Dictionary:
 	var pond: Dictionary = await _pond(tree)
 	_test_bed(pond)
 	_test_fish(pond)
-	_test_backdrop_shuts_the_water(pond)
 	(pond["holder"] as Node).queue_free()
 	_test_remains(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -85,31 +82,6 @@ func _test_fish(pond: Dictionary) -> void:
 	_check(inside, "over a minute the fish never leave the water")
 	_check(above_bed, "nor go under its bed (closest %.3f over it)" % closest)
 	_check(forward, "and their speed only swells and ebbs, never turning them back")
-
-
-func _test_backdrop_shuts_the_water(pond: Dictionary) -> void:
-	var water: VoxelWater = pond["water"]
-	var surfaces: Array = water._surfaces.keys()
-	var backdrop := VoxelBackdrop.new()
-	backdrop.water = water
-	(pond["holder"] as Node3D).add_child(backdrop)
-	backdrop.amount = 0.5
-	var shut: bool = true
-	for surface: MeshInstance3D in surfaces:
-		shut = shut and ((surface.material_override as ShaderMaterial).shader == OPAQUE)
-	_check(not surfaces.is_empty() and shut, "the backdrop up: the water is shut (the backdrop's copy of the screen holds it)")
-	backdrop.amount = 0.0
-	var open: bool = true
-	for surface: MeshInstance3D in surfaces:
-		open = open and ((surface.material_override as ShaderMaterial).shader != OPAQUE)
-	_check(open, "the backdrop gone: the water is clear again")
-	backdrop.amount = 0.5
-	backdrop.queue_free()
-	(pond["holder"] as Node3D).remove_child(backdrop)
-	var reopened: bool = true
-	for surface: MeshInstance3D in surfaces:
-		reopened = reopened and ((surface.material_override as ShaderMaterial).shader != OPAQUE)
-	_check(reopened, "a backdrop taken away while up leaves the water clear")
 
 
 func _test_remains(tree: SceneTree) -> void:

@@ -90,9 +90,29 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	await _key(tree, KEY_J)
 	_check(menu.current_tab() == GameMenu.Tab.JOURNAL and not ui.inventory_is_open(), "J: 任务; the 背包 no longer counts as open")
 	# 任务系统: 朱鸿雪's lines stand under the 差事 column only while she gave a task.
-	_check(ui.quest_text.text.is_empty() and not ui.quest_text.visible and ui.combat_log.is_visible_in_tree(), "任务: no quest.c lines without a task, and the log")
+	_check(ui.quest_page.task_lines().is_empty() and not ui.quest_page.shown_text().contains("你现在的任务") and not ui.combat_log.is_visible_in_tree(), "任务: no quest.c lines without a task; the log waits behind its row")
+	ui.quest_page.show_log()
+	await _frames(tree, 2)
+	_check(ui.quest_page.chosen() == QuestPage.KEY_LOG and ui.combat_log.is_visible_in_tree(), "消息记录: its row shows the log")
 	await _key(tree, KEY_J)
 	_check(not menu.is_presented(), "the shown tab's key closes the menu")
+	# 声望 (DECISIONS「声望页」): the menu fills the page from the player; keys start on the chosen
+	# house's banner, and going along the beam chooses the next house.
+	var known: CharacterState = session.player_runtime().state
+	known.marks["程不平写了信"] = 1
+	known.marks["进了逆灵宫"] = 1
+	menu.present(GameMenu.Tab.STANDING)
+	await _frames(tree, 4)
+	var standing: StandingPage = ui.standing_page
+	_check(standing.is_visible_in_tree() and standing.banners.size() == 2 and standing.chosen() == &"court", "声望: a banner for each house that has something to say, the first chosen (%s)" % [standing.house_ids()])
+	_check(tree.root.gui_get_focus_owner() == standing.banner(&"court"), "声望: keys start on the chosen banner (%s)" % tree.root.gui_get_focus_owner())
+	await _key(tree, KEY_RIGHT)
+	await _frames(tree, 2)
+	_check(standing.chosen() == &"niling" and tree.root.gui_get_focus_owner() == standing.banner(&"niling") and standing.shown_text().contains("你进过那座黑砖道观。"), "声望: right along the beam chooses the next house")
+	known.marks.erase("程不平写了信")
+	known.marks.erase("进了逆灵宫")
+	ui.dismiss_current_panel()
+	_check(not menu.is_presented(), "Back closes 声望")
 
 	ui.open_martial_arts()
 	ui.ask_first("确定吗？", "确定", func() -> void: pass)
@@ -229,10 +249,10 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	_check(menu.tab_buttons.all(func(button: Button) -> bool: return button.theme_type_variation == &"TabButton"), "its tabs are tab buttons")
 	_check(is_zero_approx(layout.bar.modulate.a) and is_zero_approx(layout.toasts.modulate.a), "the status card and the toasts step back")
 	var sheet: CharacterSheet = ui.character_sheet
-	var who := sheet.find_child("Who", true, false) as PanelContainer
+	var gifts := sheet.find_child("Nature", true, false) as PanelContainer
 	var deeds := sheet.find_child("Milestones", true, false) as PanelContainer
-	_check(who.theme_type_variation == &"WellPanel" and deeds.theme_type_variation == &"WellPanel", "角色's blocks are recesses")
-	_check(is_equal_approx(deeds.global_position.x, who.global_position.x) and deeds.global_position.y > who.global_position.y, "历练 stands under 身份")
+	_check(gifts.theme_type_variation == &"WellPanel" and deeds.theme_type_variation == &"WellPanel", "角色's blocks are recesses")
+	_check(is_equal_approx(deeds.global_position.x, gifts.global_position.x) and deeds.global_position.y > gifts.global_position.y, "历练 stands under 天赋")
 	menu.show_tab(GameMenu.Tab.MARTIAL_ARTS)
 	await _frames(tree, 4)
 	var arts: MartialArtsPage = ui.martial_arts_page()
@@ -245,7 +265,7 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	var panel: PlayerInventoryPanel = ui.inventory_panel
 	var row: Control = panel.row_container.get_child(0) as Control
 	var chips: Array[Node] = panel.action_rows.find_children("*", "Button", true, false)
-	_check(row is Button and (row as Button).theme_type_variation == &"RowButton" and not chips.is_empty() and chips.all(func(chip: Node) -> bool: return (chip as Button).theme_type_variation == &"ChipButton"), "背包: rows to read, the actions as chips beside them")
+	_check(row is Button and (row as Button).theme_type_variation == &"BagRowButton" and not chips.is_empty() and chips.all(func(chip: Node) -> bool: return (chip as Button).theme_type_variation == &"ChipButton"), "背包: rows to read, the actions as chips beside them")
 	_check(chips.all(func(chip: Node) -> bool: return (chip as Button).text != "观察" and not (chip as Button).text.begins_with("给")), "no 观察 and no 给 in the 背包")
 	_check(panel.inspect_well.is_visible_in_tree() and panel.inspect_well.global_position.x >= row.get_global_rect().end.x and not panel.inspection_display().is_empty(), "the item read beside the list")
 	var first_chip: Button = chips[0] as Button
@@ -266,20 +286,24 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	_check(panel.row_scroll.is_visible_in_tree() and not panel.empty_label.visible, "things again: the list comes back")
 	menu.show_tab(GameMenu.Tab.JOURNAL)
 	await _frames(tree, 4)
-	var cards: Array[Node] = ui.quest_page.find_children("*Card*", "PanelContainer", true, false)
-	_check(not cards.is_empty() and cards.all(func(card: Node) -> bool: return (card as Control).theme_type_variation == &"WellPanel"), "任务: each quest a card (%d)" % cards.size())
+	var wells: Array[Node] = ui.quest_page.find_children("*Well", "PanelContainer", true, false)
+	_check(wells.size() == 3 and wells.all(func(well: Node) -> bool: return (well as Control).theme_type_variation == &"WellPanel"), "任务: the index, the chosen thing and the log each in a recess (%d)" % wells.size())
 	_check(ui.combat_log.get_parent().get_parent().name == "LogWell", "the log in a recess of its own")
 	var state: CharacterState = session.player_runtime().state
 	ui.quest_page.fill(state, "", "你现在的任务是杀『宝官』。")
-	var task_card: Control = ui.quest_text.get_parent().get_parent() as Control
-	_check(ui.quest_text.visible and task_card.visible and ui.quest_text.text.begins_with("你现在的任务"), "朱鸿雪's task: its card under 差事")
+	ui.quest_page.choose(QuestPage.KEY_TASK)
+	var task_line: Label = ui.quest_page.detail.get_node_or_null("Line") as Label
+	_check(ui.quest_page.task_lines().begins_with("你现在的任务") and ui.quest_page.shown_text().contains("差事\n你现在的任务") and task_line != null and task_line.text.begins_with("你现在的任务"), "朱鸿雪's task: a row of its own under 差事")
+	ui.quest_page.set_task_lines("你现在的任务是杀『宝官』。\n你还有一分去完成它。")
+	task_line = ui.quest_page.detail.get_node_or_null("Line") as Label
+	_check(ui.quest_page.task_lines().ends_with("你还有一分去完成它。") and ui.quest_page.chosen() == QuestPage.KEY_TASK and task_line != null and ui.quest_page.detail.get_child_count() == 3, "its time left moves on where it stands")
 	ui.quest_page.fill(state, "", "")
-	_check(ui.quest_text.text.is_empty() and not ui.quest_text.visible and not task_card.visible, "the task over: its card and its lines go (the refresh compares them)")
+	_check(ui.quest_page.task_lines().is_empty() and ui.quest_page.chosen() != QuestPage.KEY_TASK and not ui.quest_page.shown_text().contains("你现在的任务"), "the task over: its row and its lines go (the refresh compares them)")
 	menu.show_tab(GameMenu.Tab.SYSTEM)
 	await _frames(tree, 4)
 	var mount: Rect2 = menu.system_mount.get_global_rect()
 	var window: Rect2 = menu.window.get_global_rect()
-	_check(is_equal_approx(mount.size.x, GameMenu.SYSTEM_WIDTH) and absf(mount.get_center().x - window.get_center().x) < 12.0, "系统: a column in the middle: %s in %s" % [mount, window])
+	_check(is_equal_approx(mount.size.x, SystemPage.COLUMN_ALONE) and absf(mount.get_center().x - window.get_center().x) < 12.0, "系统 without the shell's pause (nothing to say on the paper): a column in the middle: %s in %s" % [mount, window])
 	menu.close()
 	await _frames(tree, 2)
 	_check(not menu.is_presented() and is_equal_approx(layout.bar.modulate.a, 1.0) and is_equal_approx(layout.toasts.modulate.a, 1.0), "closed: the card and toasts come back")

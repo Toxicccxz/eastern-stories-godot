@@ -235,7 +235,11 @@ func spar_selected() -> CombatSliceInitiationResult:
 ## `guides`), null for anyone else.
 func selected_guide() -> FamilyDefinition.SchoolGuide:
 	var target: NpcRuntimeState = selected_npc()
-	return null if target == null else GameContent.catalog().guide_of_npc(target.definition().definition_id)
+	var guide: FamilyDefinition.SchoolGuide = null if target == null else GameContent.catalog().guide_of_npc(target.definition().definition_id)
+	# 师娘彩蛋第二批 Z2: a guide with a `when` is none to one it does not hold for.
+	if guide != null and _player != null and not guide.offered_to(_player.state):
+		return null
+	return guide
 
 
 ## Why the guide will not spar its three rounds with the player now ("" when it will): the

@@ -110,13 +110,25 @@ static func max_fps(value: int = level) -> int:
 	return maxi(0, int(settings(value).get("max_fps", 0)))
 
 
-## Whether a fight's stage brings lights of its own (the lamp over the base, a brazier's fire, a
-## special's flash: OmniLight3D). A phone's 低 goes without (手机稳 30 帧): on the 8T they cost
-## 4–9 ms a frame through a fight, and the first one a run shows makes every material in view
-## build a lit variant of itself on the spot (the 0.8 s stall as a fight opened); the glowing
-## bricks and flames still glow. True but where a phone's level says otherwise.
+## Whether a fight brings lights of its own (the lamp over its ring, a special's flash:
+## OmniLight3D) and the fighters' rim. A phone's 低 goes without (手机稳 30 帧): on the 8T the
+## lights cost 4–9 ms a frame through a fight, and the first one a run shows makes every material
+## in view build a lit variant of itself on the spot (the 0.8 s stall as a fight opened). True
+## but where a phone's level says otherwise.
 static func stage_lights(value: int = level) -> bool:
 	return bool(settings(value).get("stage_lights", true))
+
+
+## Whether the lights wear a halo by night (DECISIONS「夜色与雨后」: a region's `bloom`, a pass over
+## the whole picture). 低 goes without.
+static func night_halo(value: int = level) -> bool:
+	return bool(settings(value).get("night_halo", true))
+
+
+## Whether wet ground shows pools and the streaks lamps and lit windows leave on it
+## (VoxelWetGround.mirror). Only a phone's 低 goes without; the wet ground itself stays.
+static func wet_reflections(value: int = level) -> bool:
+	return bool(settings(value).get("wet_reflections", true))
 
 
 ## What the 3D viewport's MSAA is at this level.

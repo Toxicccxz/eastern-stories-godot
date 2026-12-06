@@ -56,6 +56,11 @@ class Shown:
 	var lapsed: bool = false
 	## The step and option texts recorded, in the order they happened.
 	var entries: Array[String] = []
+	## The step each of `entries` was (the page's road: where it led, whom it was about); a lapsed
+	## quest's last entry has none (null).
+	var entry_steps: Array[StoryQuestDefinition.Step] = []
+	## The step to do now; null once done or cut short.
+	var current: StoryQuestDefinition.Step
 	## What to do now ("" once done).
 	var objective: String = ""
 	## The quest's own checklist rows, then the current step's, as they stand now (only when shown()
@@ -496,15 +501,18 @@ static func shown(state: CharacterState, quests: Array[StoryQuestDefinition], li
 			var key: String = key_step(quest, step, option)
 			if state.quests.has(key):
 				var text: String = option.text if option != null else step.text
-				recorded.append([int(state.quests[key]), text])
+				recorded.append([int(state.quests[key]), text, step])
 				view.latest = maxi(view.latest, int(state.quests[key]))
 		recorded.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
 		for entry: Array in recorded:
 			view.entries.append(entry[1])
+			view.entry_steps.append(entry[2])
 		if view.lapsed:
 			view.entries.append(lapsed_text(state, quest))
+			view.entry_steps.append(null)
 		elif not view.done:
 			var step: StoryQuestDefinition.Step = current_step(state, quest)
+			view.current = step
 			view.objective = "" if step == null else step.objective
 			view.checklist = checked_rows(quest.checklist, test) + checked(step, test)
 			view.pinned = quest.pinned

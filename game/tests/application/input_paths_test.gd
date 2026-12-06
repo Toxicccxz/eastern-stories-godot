@@ -239,7 +239,7 @@ func _test_focus_pause_setting() -> void:
 	var text: String = files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8()
 	var back: ApplicationSettingsResult = repository.load()
 	_check(back.succeeded() and not back.snapshot().pause_on_focus_loss() and text.contains("pause_on_focus_loss=false"), "off is kept: %s" % text)
-	_check(back.snapshot().with_ui_scale(125).pause_on_focus_loss() == false, "another setting changed keeps it")
+	_check(back.snapshot().with_ui_scale(150).pause_on_focus_loss() == false, "another setting changed keeps it")
 	var lines := PackedStringArray()
 	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=12").split("\n"):
 		if not line.begins_with("pause_on_focus_loss=") and not line.begins_with("dialogue_auto=") and not line.begins_with("martial_chart=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):
@@ -257,7 +257,7 @@ func _test_dialogue_auto_setting() -> void:
 	var text: String = files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8()
 	var back: ApplicationSettingsResult = repository.load()
 	_check(back.succeeded() and not back.snapshot().dialogue_auto() and text.contains("dialogue_auto=false"), "对白自动继续 off is kept: %s" % text)
-	_check(back.snapshot().with_ui_scale(125).dialogue_auto() == false and back.snapshot().with_pause_on_focus_loss(false).dialogue_auto() == false, "another setting changed keeps it")
+	_check(back.snapshot().with_ui_scale(150).dialogue_auto() == false and back.snapshot().with_pause_on_focus_loss(false).dialogue_auto() == false, "another setting changed keeps it")
 	var lines := PackedStringArray()
 	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=13").split("\n"):
 		if not line.begins_with("dialogue_auto=") and not line.begins_with("martial_chart=") and not line.begins_with("newcomer_tips=") and not line.begins_with("tips_learned="):

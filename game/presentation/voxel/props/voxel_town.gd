@@ -780,6 +780,19 @@ func _gateway(w: float, d: float) -> void:
 		back.position.z = -0.25
 		back.rotation.y = PI
 		root.add_child(back)
+	if data.get("lotus",false):
+		# 垂花门 (native:imperial/lanes_north: 北头一道垂花门): the eave carried out either way on
+		# short hanging posts, a carved lotus bud (`bud`) at each one's foot, a painted beam
+		# (`frieze`) between each pair.
+		var bud := Color(String(data.get("bud","c8a850")))
+		for z: float in [-0.72,0.72]:
+			for x: float in [-w/2+0.2,w/2-0.2]:
+				s.box(root,Vector3(x,height-0.3,z),Vector3(0.16,0.9,0.16),posts)
+				s.box(root,Vector3(x,height-0.84,z),Vector3(0.26,0.18,0.26),bud.to_html(false))
+				s.box(root,Vector3(x,height-0.98,z),Vector3(0.16,0.12,0.16),bud.darkened(0.2).to_html(false))
+				s.box(root,Vector3(x,height-0.1,z/2),Vector3(0.12,0.12,absf(z)),timber)
+			s.box(root,Vector3(0,height-0.22,z),Vector3(w-0.5,0.2,0.1),String(data.get("frieze","2f6a70")))
+			s.box(root,Vector3(0,height-0.4,z),Vector3(w-0.5,0.08,0.08),bud.darkened(0.1).to_html(false))
 	if data.get("lanterns",not stone):
 		for x: float in [-w/2+0.2,w/2-0.2]:
 			s.lantern(root,Vector3(x,height-1.4,0.35),false,String(data.get("lantern","d8452f:glow")))

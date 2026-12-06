@@ -112,6 +112,9 @@ func _check_start(session: WorldSessionController, spec: ChapterStart.Spec, labe
 	for required: StringName in quest.requires + ([&"main.finale"] as Array[StringName] if after else [] as Array[StringName]):
 		_check(StoryQuestLog.is_done(state, catalog.story_quest(required)), "%s: %s done" % [label, required])
 	_check(StoryQuestLog.is_active(state, quest) and (after or StoryQuestLog.tracked(state, quests) == quest), "%s: the chapter begun and tracked" % label)
+	# The people the story so far sent the player to are people met (第二章 goes to 柳淳风).
+	if StoryQuestLog.is_done(state, catalog.story_quest(&"main.chapter2")):
+		_check(state.seen_npcs.has("common.npc.swordsman.master"), "%s: 柳淳风, whom 第二章 sent the player to, is among the people met" % label)
 	var step: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest)
 	var first: StoryQuestDefinition.Step = quest.steps[0]
 	for candidate: StoryQuestDefinition.Step in quest.steps:

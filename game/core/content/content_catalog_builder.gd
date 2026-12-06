@@ -420,6 +420,11 @@ func _check_guides() -> void:
 				_errors.append("%s.guides: unknown skill '%s'" % [origin, guide.skill_id])
 			elif skill.skeleton == null or skill.skeleton.style_line.is_empty():
 				_errors.append("%s.guides: '%s' has no skeleton with a style_line to show" % [origin, guide.skill_id])
+			if guide.when != null:
+				_check_condition("%s.guides.%s.when" % [origin, guide.npc_id], guide.when)
+				# Its 请教打法 topic is asked only by one holding the mark (an inquiry rule reads marks).
+				if guide.when.when != JournalEntryDefinition.When.MARK:
+					_errors.append("%s.guides.%s.when: a second guide's condition is one mark" % [origin, guide.npc_id])
 			var npc: NpcDefinition = _npcs.get(guide.npc_id)
 			if npc == null or not npc.can_speak():
 				_errors.append("%s.guides: '%s' is no NPC that speaks" % [origin, guide.npc_id])
@@ -439,7 +444,12 @@ func _check_guides() -> void:
 			var teach := NpcInquiryRule.new()
 			for said: String in guide.teach:
 				teach.lines.append(NpcLine.new(false, CombatInsights.fill(said, master)))
-			teach.hearsay = CombatInsights.TAUGHT + String(guide.skill_id)
+			# A second guide (one with `when`) is asked only by those it is offered to, and tells
+			# no school hearsay of its own: taught/<skill> is the first guide's (the 见识录 quotes it).
+			if guide.when == null:
+				teach.hearsay = CombatInsights.TAUGHT + String(guide.skill_id)
+			else:
+				teach.asker_marks.append(guide.when.key)
 			npc.talk().add_rule_first(guide.teach_topic, teach)
 		for line: FamilyDefinition.Hearsay in family.hearsay:
 			var npc: NpcDefinition = _npcs.get(line.npc_id)

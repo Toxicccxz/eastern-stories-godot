@@ -71,7 +71,8 @@ extends RefCounted
 ##   when the fight comes back to waiting for the player; intent_pulse_ms the 起手 / 要出
 ##   line's gold flash when it changes.
 ## - tip_ms: 新手提示 (DECISIONS「新手提示」): a tip stays up this long unless done sooner (0: no
-##   tips at all; suites run without them, tips_test turns them on).
+##   tips at all; suites run without them, tips_test turns them on). guide_skip_ms: a 引导步 is
+##   skipped by holding the skip this long (owner 2026-12-03: 长按跳过, one step at a time).
 ## - phone_view_percent: on a phone or tablet the voxel view's camera rests this near, in percent
 ##   of a map's own framing (75: the people and the map drawn 4/3 as large; owner, 2026-11-21:
 ##   人物很小 on a phone's screen); a fight's camera still frames from the map's own size, and
@@ -98,9 +99,9 @@ extends RefCounted
 ##   stand; beat_pause_ms the pause between one beat's lines and the next's; battle_zoom_ms the
 ##   camera pushing in a little as the fight begins and on its last blow, and back after.
 ##   All scale with the 战斗速度 (BattlePace) and the 自动 pace, as the lines do.
-## - beat_fill_ms (DECISIONS「节拍填格」): a move pressed sends its beat from its button into the
-##   strip and fills its slot in this long (0: no effect; the slot fills when the round's record
-##   shows it, as before).
+## - beat_fill_ms (DECISIONS「战斗观感 C」; 「节拍填格」 before it): a move pressed sends its
+##   plaque from its button into the strip and stamps it onto its slot in this long (0: no
+##   effect; the slot fills when the round's record shows it, as before).
 ## - knockout_choice_guard_ms (DECISIONS「了结 / 放过」): when one who fell waits on 了结 / 放过 and
 ##   nobody is left to strike, neither button takes the confirm key (pad A, Enter, Space) until
 ##   the question has been told in the strip and this long has passed — a key pressed to order
@@ -184,22 +185,22 @@ var _afterimage_ms: int = 0
 var _scene_return_ms: int = 0
 var _beat_pause_ms: int = 0
 var _battle_zoom_ms: int = 0
-## 战斗演出 B (DECISIONS「战斗演出 B」): the opening — a brick dropping into place, the gap between
-## rows, the whole base at most, the base taken down, a 切磋 turning 死斗 (the bricks restained),
-## the camera's move, the panel sliding in; opening_full_fights: the fights each run of the game
-## opens in full before the short one (a count, not ms).
-var _arena_brick_ms: int = 0
-var _arena_row_ms: int = 0
-var _arena_build_max_ms: int = 0
+## 战斗观感 A (DECISIONS「战斗观感 A」): the opening — the ring's stroke drawn on the ground, the
+## ring fading at the end, a 切磋 turning 死斗 (the ring restained), the camera's move, the panel
+## sliding in; opening_full_fights: the fights each run of the game opens in full before the
+## short one (a count, not ms).
+var _arena_draw_ms: int = 0
+## 战斗观感 B (DECISIONS「战斗观感 B」): how long the burst of a blow that lands with weight shows (0: none).
+var _impact_burst_ms: int = 0
 var _arena_take_down_ms: int = 0
 var _arena_restyle_ms: int = 0
 var _opening_camera_ms: int = 0
 var _opening_slide_ms: int = 0
-## 战斗演出 D (DECISIONS「战斗演出 D」): the fighters and their stage rising off the map into the air
-## (and the map going soft beneath them).
-var _opening_rise_ms: int = 0
+## The fighters stepping to their places round the fight's middle (and the map dimming round them).
+var _opening_step_ms: int = 0
 var _opening_full_fights: int = 0
 var _tip_ms: int = 0
+var _guide_skip_ms: int = 800
 
 var map_fade_out_seconds: float:
 	get:
@@ -357,15 +358,12 @@ var beat_pause_seconds: float:
 var battle_zoom_seconds: float:
 	get:
 		return float(_battle_zoom_ms) / 1000.0
-var arena_brick_seconds: float:
+var impact_burst_seconds: float:
 	get:
-		return float(_arena_brick_ms) / 1000.0
-var arena_row_seconds: float:
+		return float(_impact_burst_ms) / 1000.0
+var arena_draw_seconds: float:
 	get:
-		return float(_arena_row_ms) / 1000.0
-var arena_build_max_seconds: float:
-	get:
-		return float(_arena_build_max_ms) / 1000.0
+		return float(_arena_draw_ms) / 1000.0
 var arena_take_down_seconds: float:
 	get:
 		return float(_arena_take_down_ms) / 1000.0
@@ -378,9 +376,9 @@ var opening_camera_seconds: float:
 var opening_slide_seconds: float:
 	get:
 		return float(_opening_slide_ms) / 1000.0
-var opening_rise_seconds: float:
+var opening_step_seconds: float:
 	get:
-		return float(_opening_rise_ms) / 1000.0
+		return float(_opening_step_ms) / 1000.0
 var opening_full_fights: int:
 	get:
 		return _opening_full_fights
@@ -388,6 +386,10 @@ var opening_full_fights: int:
 var tip_seconds: float:
 	get:
 		return float(_tip_ms) / 1000.0
+## 引导步: the skip is held this long.
+var guide_skip_seconds: float:
+	get:
+		return float(_guide_skip_ms) / 1000.0
 
 
 ## Seconds a bubble saying `line` stays up (0: no bubbles).
@@ -527,16 +529,16 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_scene_return_ms = int(values.get("scene_return_ms", _scene_return_ms))
 	_beat_pause_ms = int(values.get("beat_pause_ms", _beat_pause_ms))
 	_battle_zoom_ms = int(values.get("battle_zoom_ms", _battle_zoom_ms))
-	_arena_brick_ms = int(values.get("arena_brick_ms", _arena_brick_ms))
-	_arena_row_ms = int(values.get("arena_row_ms", _arena_row_ms))
-	_arena_build_max_ms = int(values.get("arena_build_max_ms", _arena_build_max_ms))
+	_arena_draw_ms = int(values.get("arena_draw_ms", _arena_draw_ms))
+	_impact_burst_ms = int(values.get("impact_burst_ms", _impact_burst_ms))
 	_arena_take_down_ms = int(values.get("arena_take_down_ms", _arena_take_down_ms))
 	_arena_restyle_ms = int(values.get("arena_restyle_ms", _arena_restyle_ms))
 	_opening_camera_ms = int(values.get("opening_camera_ms", _opening_camera_ms))
 	_opening_slide_ms = int(values.get("opening_slide_ms", _opening_slide_ms))
-	_opening_rise_ms = int(values.get("opening_rise_ms", _opening_rise_ms))
+	_opening_step_ms = int(values.get("opening_step_ms", _opening_step_ms))
 	_opening_full_fights = int(values.get("opening_full_fights", _opening_full_fights))
 	_tip_ms = int(values.get("tip_ms", _tip_ms))
+	_guide_skip_ms = int(values.get("guide_skip_ms", _guide_skip_ms))
 	return self
 
 
@@ -562,8 +564,8 @@ const KEYS: Array[String] = [
 	"move_title_ms", "special_title_ms", "damage_float_ms", "hit_shake_ms", "crack_flash_ms", "mend_ms", "fall_ms", "end_stamp_ms",
 	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",
 	"scene_step_ms", "scene_windup_ms", "hit_stop_ms", "scene_flash_ms", "scene_dust_ms", "afterimage_ms", "scene_return_ms", "beat_pause_ms", "battle_zoom_ms",
-	"arena_brick_ms", "arena_row_ms", "arena_build_max_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_rise_ms", "opening_full_fights",
-	"tip_ms",
+	"impact_burst_ms", "arena_draw_ms", "arena_take_down_ms", "arena_restyle_ms", "opening_camera_ms", "opening_slide_ms", "opening_step_ms", "opening_full_fights",
+	"tip_ms", "guide_skip_ms",
 ]
 
 

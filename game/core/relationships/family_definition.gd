@@ -44,9 +44,29 @@ class SchoolGuide:
 	var refuse_family: String = ""
 	## What the guide says taking the player on (a default when "").
 	var accept: String = ""
+	## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): a journal condition on the player for the
+	## guide's two rows (请教打法, 拆招) to be offered at all; null: to everyone. A guide with one is
+	## a school's second guide, for its own disciples further on (温芦雪 feeding her blade), not
+	## the one the town points newcomers to (guide_for() passes it over).
+	var when: JournalEntryDefinition = null
+	## The mark the player gets once the lesson ended (any verdict), "" none; such a lesson is no
+	## school's first look and leaves the 见识录's lesson line alone (CombatInsights.lesson_taken).
+	var done_mark: String = ""
+	## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): in the lesson the guide neither dodges nor
+	## parries (`lesson.takes_blows`), so a newcomer's blows land on him — a school that wins its
+	## hand by a blow taken (讨) could not show it to one who cannot hit.
+	var takes_blows: bool = false
 
 	func rounds_count() -> int:
 		return rounds.size()
+
+	## Whether the guide's rows are offered to `state` (its `when` holds, or it has none).
+	func offered_to(state: CharacterState) -> bool:
+		if when == null:
+			return true
+		var no_temps: Dictionary[String, int] = {}
+		var nothing_held: Dictionary[StringName, bool] = {}
+		return state != null and JournalLog.holds(when, state, no_temps, nothing_held)
 
 
 ## One line of hearsay: said by `npc_id` when asked `topic` (as an inquiry rule put first on
@@ -69,10 +89,10 @@ func _init(p_family_id: StringName = &"", p_display_name: String = "") -> void:
 	display_name = p_display_name
 
 
-## The guide of `skill_id`, or null.
+## The guide of `skill_id` the town points newcomers to (one with no `when`), or null.
 func guide_for(skill_id: StringName) -> SchoolGuide:
 	for guide: SchoolGuide in guides:
-		if guide.skill_id == skill_id:
+		if guide.skill_id == skill_id and guide.when == null:
 			return guide
 	return null
 
@@ -92,6 +112,9 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 		guide.master_id = StringName(record.text("master"))
 		guide.teach = record.text_list("teach")
 		guide.teach_topic = record.text("teach_topic", "打法")
+		if record.has("when"):
+			guide.when = JournalEntryDefinition.new()
+			JournalEntryDefinition.read_when(record, guide.when)
 		if guide.teach.is_empty():
 			record.fail("teach", "the guide needs lines to teach")
 		var lesson: ContentRecordReader = record.child("lesson")
@@ -103,10 +126,12 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 			guide.refuse_hurt = lesson.text("refuse_hurt")
 			guide.refuse_family = lesson.text("refuse_family")
 			guide.accept = lesson.text("accept")
+			guide.done_mark = lesson.text("done_mark")
+			guide.takes_blows = lesson.boolean("takes_blows", false)
 			if guide.rounds.is_empty() or guide.earned.is_empty() or guide.not_earned.is_empty():
 				lesson.fail("", "needs rounds, earned and not_earned")
 			lesson.finish()
-		if definition.guide_for(guide.skill_id) != null:
+		if guide.when == null and definition.guide_for(guide.skill_id) != null:
 			record.fail("skill", "'%s' already has a guide" % guide.skill_id)
 		definition.guides.append(guide)
 		record.finish()
