@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "camera_size": 18,
   "note": "tunnel1–6.c: 这里黑黑暗暗，几乎伸手不见五指。唯一的光亮来自墙上忽明忽暗的松油灯 — rock, damp, old blood gone black on the floor, a torch each; the 刑房 with their chains and instruments and bones; in tunnel4 sunlight through the slab's cracks. A cave: no lived-in layer.",
   "edge": {

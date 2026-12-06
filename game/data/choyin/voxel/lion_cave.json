@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 22,
   "note": "lionroom.c: 洞内黑漆漆的, 几乎什么都看不见, 只是在一个角落里有两点红光闪烁 — the beast's cave under the stone lion: nearly black, two red points in the corner, bones, dripping rock.",

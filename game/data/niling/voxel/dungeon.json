@@ -1,5 +1,6 @@
 {
   "indoor": true,
+  "outside": "mist",
   "cutaway_rooms": true,
   "camera_size": 20,
   "note": "地牢 (native:niling/corridor, cell_huo, cell_shitou, cell_others; 逆灵宫 B): the low passage under the 丹房's stair — one pine-oil lamp, damp on the floor, the jailers' bench and their wine — and the three cells off it behind barred iron doors (door_looks: barred_door), 霍铮's to the west with the tally scratched on its wall, the boy's to the north with his row of pebbles, the two 关北 men's to the east with the river drawn in charcoal. No daylight: the lamp is the only light, the same by day and night.",

@@ -242,6 +242,13 @@ func _pit(surface: SurfaceTool, cell: Vector2i, h: float, shade: float, box: Vec
 			_quad(surface,a+Vector3.UP*next_y,b+Vector3.UP*next_y,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
 			y = next_y
 
+## The floor of the deepest pit (0 with none).
+func lowest() -> float:
+	var found: float = 0.0
+	for cell: Vector2i in heights:
+		found = minf(found,heights[cell])
+	return found
+
 ## Sunken cells (for the landmass to leave open).
 func holes() -> Dictionary[Vector2i, bool]:
 	var result: Dictionary[Vector2i, bool] = {}

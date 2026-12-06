@@ -1,5 +1,6 @@
 {
   "indoor": false,
+  "outside": "mist",
   "hold": {
     "frame": "night",
     "cloud": 0,

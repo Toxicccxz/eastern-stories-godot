@@ -123,6 +123,11 @@ func _bake(view: WorldVoxelView, map: WorldMapController, path: String, scale: f
 		view.quest_marker.visible = false
 	view.lighting.set_frame("day", true)
 	view.process_mode = Node.PROCESS_MODE_DISABLED
+	# A place on the 沙盘 stands on the 沙盘's land: nothing of what lies under a map (DECISIONS「地图外面」).
+	for under: String in ["Outside", "LandmassFoot"]:
+		var node := view.geometry.get_node_or_null(under) as Node3D
+		if node != null:
+			node.visible = false
 	var environment: Environment = view.lighting.environment
 	environment.fog_enabled = false
 	environment.ambient_light_color = SKY_COLOUR
