@@ -117,6 +117,8 @@ var _special_ready: Dictionary[StringName, int] = {}
 var _rounds_completed: int = 0
 var _lesson_guide_id: StringName = &""
 var _lesson_lines: Callable = Callable()
+## 师娘彩蛋 花紫会 H1: the guide takes the player's blows (FamilyDefinition.SchoolGuide.takes_blows).
+var _lesson_takes_blows: bool = false
 var _earned_counts: Dictionary[StringName, int] = {}
 var _note_habit: Callable = Callable()
 var _note_wound: Callable = Callable()
@@ -208,12 +210,14 @@ func beat_rules() -> CombatBeatRules:
 
 
 ## 战斗拍数 D: the guide `guide_id` says `lines_for_round.call(index)` (0 the first round; ""
-## says nothing) as each round begins, as its own line in the record. Configured once.
-func configure_lesson(guide_id: StringName, lines_for_round: Callable) -> bool:
+## says nothing) as each round begins, as its own line in the record; `takes_blows`: it
+## neither dodges nor parries (师娘彩蛋 花紫会 H1). Configured once.
+func configure_lesson(guide_id: StringName, lines_for_round: Callable, takes_blows: bool = false) -> bool:
 	if _accumulated_input_seconds != 0.0 or _rounds_completed > 0:
 		return false
 	_lesson_guide_id = guide_id
 	_lesson_lines = lines_for_round
+	_lesson_takes_blows = takes_blows
 	# 师娘彩蛋第二批 Z1: the guide's plan drawn as the fight opened carries out every beat.
 	var plan: CombatNpcBeatPlan = _plans.get(guide_id)
 	if plan != null:
@@ -796,6 +800,12 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	# 战斗拍数 E: one standing open (露空) dodges and parries the next blow worse.
 	for open_id: StringName in _exposed:
 		_modifiers.side(open_id).add(0, 0, -_exposed[open_id], -_exposed[open_id])
+	# 师娘彩蛋 花紫会 H1: a guide who takes the blows in its lesson dodges and parries nothing
+	# (the resolver keeps a power of 1): the player's blows land, so 讨 can show.
+	if _lesson_takes_blows and not _lesson_guide_id.is_empty():
+		var guide: CombatRoundModifiers.Fighter = _modifiers.side(_lesson_guide_id)
+		guide.dodge_percent = -100
+		guide.parry_percent = -100
 
 
 ## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): the player's perform `request` that strikes with
@@ -943,24 +953,29 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 	var budget: int = _base_beats(actor)
 	var first: bool = true
 	var previous: StringName = &""
+	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
+	var line_off: bool = false
 	while budget > 0:
-		var entry: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, budget, first, previous)
+		var entry: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, budget, first, previous, line_off)
 		if entry == null:
 			break
 		plan.append(entry)
 		previous = entry.action
 		budget -= maxi(1, entry.cost)
 		first = false
+		# 师娘彩蛋 花紫会 H1: a line its own beat spends (讨's 随棍上身 answers one blow) is not
+		# foreseen for the beats after it; a blow landing meanwhile brings it back (变招).
+		line_off = line_off or (entry.from_line and skeleton != null and skeleton.line_spent_by_own_beat())
 	if not plan.is_empty():
 		_plans[actor.character_id] = plan
 
 
 ## One beat of an NPC's plan: its school's line when it fires (a perform resting goes to its
 ## else_cooldown move), else a weighted draw over the moves it can afford and is not locked
-## out of (its line's else_pool when it has one and did not fire; a 连 school leaves out
-## `after`, the move of its beat before, while another is left); then the courage draw (none
-## for a lesson's guide, _demonstrates()).
-func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandomSource, bindings: Array[CombatSliceCharacterBinding], budget: int, confirmed: bool, after: StringName = &"") -> CombatNpcBeatPlan.Entry:
+## out of (its line's else_pool when it has one and did not fire, or is `line_off`; a 连
+## school leaves out `after`, the move of its beat before, while another is left); then the
+## courage draw (none for a lesson's guide, _demonstrates()).
+func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandomSource, bindings: Array[CombatSliceCharacterBinding], budget: int, confirmed: bool, after: StringName = &"", line_off: bool = false) -> CombatNpcBeatPlan.Entry:
 	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
 	var set: CombatActionSet = null if input == null else input.current_action_set()
 	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
@@ -969,7 +984,7 @@ func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandom
 	var action: StringName = &""
 	var from_line: bool = false
 	var fired: bool = false
-	if skeleton != null and skeleton.has_npc_line() and skeleton.npc_fires(me, target_state):
+	if skeleton != null and skeleton.has_npc_line() and not line_off and skeleton.npc_fires(me, target_state):
 		fired = true
 		var function_id: StringName = CombatBeatRules.perform_of(skeleton.npc_do)
 		if not function_id.is_empty():
@@ -1837,7 +1852,7 @@ static func _struck_move(resolution: CombatSliceOpportunityResult) -> CombatActi
 
 
 ## 战斗拍数 A: what the beat's blows mean to the fighters' school skeletons — the attacker's
-## move and whether it landed (近身, 换招), what each side wins by it (隙 / 压 / 连), and a
+## move and whether it landed (近身, 换招), what each side wins by it (隙 / 压 / 连 / 讨), and a
 ## landed move that breaks the victim's charge. The forward attack, then the riposte.
 func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[CombatSliceCharacterBinding]) -> void:
 	var forward: CombatSingleAttackExecutionResult = resolution.forward_result
@@ -1873,6 +1888,7 @@ func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActi
 			_earn(attacker, mine, bindings)
 		if landed and mine.interrupts(move.tag, was_close) and _pending_specials.has(victim_id):
 			_interrupted[victim_id] = true
+	_skeleton_state(victim_id).note_struck(landed)
 	var theirs: CombatSchoolSkeleton = _skeleton_of(victim)
 	if theirs != null and theirs.earns_on_opponent_attack(landed):
 		_earn(victim, theirs, bindings)
@@ -1957,7 +1973,7 @@ func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, b
 	if not beats.earn(skeleton.earn, _beat_rules.earned_beat_cap):
 		return
 	_earned_counts[actor.character_id] = _earned_counts.get(actor.character_id, 0) + 1
-	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连).
+	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨).
 	var line: String = TranslationServer.translate("$N抢得一手（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
 

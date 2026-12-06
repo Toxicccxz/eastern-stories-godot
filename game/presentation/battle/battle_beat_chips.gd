@@ -7,7 +7,7 @@ extends Control
 ## the colour and the one character of what it went on (the move's tag, a perform, an order);
 ## a move that cost two lies over its two slots as one long slot; one given up by 收势 or paid
 ## to busy is struck through with one ink stroke and greyed; a beat won slides in from the
-## right as a gold-edged slot over feel.beat_chip_ms with where it came from (隙 / 压 / 连)
+## right as a gold-edged slot over feel.beat_chip_ms with where it came from (隙 / 压 / 连 / 讨)
 ## written small in its corner. While the school can still win a beat this round a dashed gold slot
 ## stands after the others with how it is won written inside (set_earnable). The slot the
 ## player's next beat takes has a gold edge and a small triangle (set_cursor); pointing at a
@@ -429,7 +429,7 @@ func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int) -> void:
 	if not glyph.is_empty() and _font != null:
 		_draw_centered(glyph, Vector2(rect.get_center().x, rect.get_center().y + size_px * 0.35), size_px, Color(UiPalette.BONE, alpha))
 	if won and not _compact and _font != null:
-		# Where it came from, small in the slot's top corner (隙 / 压 / 连).
+		# Where it came from, small in the slot's top corner (隙 / 压 / 连 / 讨).
 		var source: StringName = _earned[index - _base] if index - _base < _earned.size() else &""
 		var word: String = CombatSchoolSkeleton.EARN_LABELS.get(source, "")
 		if not word.is_empty():
