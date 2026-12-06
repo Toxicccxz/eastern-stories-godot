@@ -30,20 +30,26 @@ and repainting re-scales every map drawn from it. Three things read it:
 
       "draw": {"technique": "interior", "building": "school" | "inn" | ...,
                "larger_than": ["<region>/<map key>", ...],
-               "rooms": {"<zone>": {"size": "<room class>", "floor": "floor_wood", "wall": "wall_wood",
-                                    "at": [column, row], "life": {...} (life.py)}, ...},
+               "rooms": {"<zone>": {"size": "<room class>" | [wide, deep], "floor": "floor_wood", "wall": "wall_wood",
+                                    "at": [column, row], "narrow": true, "hug": "n" | "s" | "w" | "e",
+                                    "life": {...} (life.py)}, ...},
                "props": [[kind, "<zone>", anchor, wide, deep, note?], ...],
                "placed": {"<spawn point>": ["<zone>", anchor]},
-               "doors": {"<portal id>": "north" | "south" | "east" | "west" | {"side", "width"}},
+               "doors": {"<portal id>": "north" | "south" | "east" | "west" | {"side", "width", "along"}},
                "reach_from": "<marker name>"}
 
   The first room sits at column 0, row 0 and every other one beside the room whose exit leads
   to it, in the exit's direction (an `at` overrides; a diagonal exit needs one). A column is as wide as its widest room, a
   row as tall as its tallest; a room keeps its own size but reaches to the edges of its cell
-  where a neighbour or a way out lies, so neighbours share a wall with a doorway in it. A
+  where a neighbour or a way out lies, so neighbours share a wall with a doorway in it (a
+  `size` of [wide, deep] bodies is a room no class fits: a lane; `narrow`: the room keeps its
+  own size and reaches only towards its neighbours on this map, centred on them, as a lane
+  that opens into a court; `hug`: a room smaller than its cell lies against that side of it,
+  the corner of a garden). A
   portal from a room to another map is a door on that room's wall in the portal's direction, or
   the wall `doors` names (its passage, shutter and the marker of the way back in; `width`, px,
-  an opening wider than the standard door, DECISIONS「地图尺寸以体素视角为准」); stairs (scene.stairs with "zone"
+  an opening wider than the standard door, DECISIONS「地图尺寸以体素视角为准」; `along`, bodies
+  from the wall's middle towards east or south, a door the text puts in a corner); stairs (scene.stairs with "zone"
   and an "anchor" instead of "at") stand in their room, as do scene nodes, interactions and
   spawn points given a "room" and an "anchor" (a rect node also a "size" in bodies): a service
   point by a counter, a shelf on its wall, the temple's revival spot. Anchors are "c", "n", "s", "e", "w",
@@ -93,8 +99,9 @@ def wall_px() -> int:
     return STANDARD['wall_tiles'] * T
 
 
-def room_floor(size: str) -> tuple[int, int]:
-    w, h = STANDARD['room'][size]
+def room_floor(size) -> tuple[int, int]:
+    """A room's floor in pixels: its class's, or [wide, deep] bodies of its own."""
+    w, h = size if isinstance(size, list) else STANDARD['room'][size]
     return px(w), px(h)
 
 
@@ -299,7 +306,7 @@ def prepare_interior(region, entry: dict) -> dict:
         door = door if isinstance(door, dict) else {'side': door}
         side = door['side'] or (sides[CARDINAL[p['legacy_command']]] if p['legacy_command'] in CARDINAL else None)
         assert side, ('a way out needs a wall (give it in "doors")', p['id'])
-        outside.setdefault(p['from_zone'], []).append((p, side, door.get('width')))
+        outside.setdefault(p['from_zone'], []).append((p, side, door.get('width'), door.get('along', 0)))
     floors = {z: room_floor(spec.get('size', 'room')) for z, spec in rooms.items()}
     cols, rows = {}, {}
     for z, (c, r) in grid.items():
@@ -317,19 +324,27 @@ def prepare_interior(region, entry: dict) -> dict:
     for z, (c, r) in grid.items():
         cx0, cy0, cx1, cy1 = xs[c] + ox, ys[r] + oy, xs[c] + ox + cols[c], ys[r] + oy + rows[r]
         w, h = floors[z][0] + 2 * wall, floors[z][1] + 2 * wall
-        reach = set(_neighbour_sides(z, grid, links)) | {side[0] for _, side, _ in outside.get(z, [])}
+        spec = rooms[z]
+        reach = set(_neighbour_sides(z, grid, links))
+        if not spec.get('narrow'):
+            reach |= {side[0] for _, side, *_ in outside.get(z, [])}
         # Stretched to one side, a room would slide away from a neighbour across that axis
         # (the room south of it is centred): with one there it fills the cell's width instead.
         across_x, across_y = bool(reach & {'n', 's'}), bool(reach & {'w', 'e'})
         to_w, to_e = 'w' in reach, 'e' in reach
         to_n, to_s = 'n' in reach, 's' in reach
-        if to_w != to_e and across_x:
+        if to_w != to_e and across_x and not spec.get('narrow'):
             to_w = to_e = True
-        if to_n != to_s and across_y:
+        if to_n != to_s and across_y and not spec.get('narrow'):
             to_n = to_s = True
+        # `hug`: a room no neighbour pulls along that axis lies against the side named.
+        hug = spec.get('hug', '')
+        if not (to_w or to_e):
+            to_w, to_e = 'w' in hug, 'e' in hug
+        if not (to_n or to_s):
+            to_n, to_s = 'n' in hug, 's' in hug
         rx0, rx1 = _stretch(cx0, cx1, w, to_w, to_e)
         ry0, ry1 = _stretch(cy0, cy1, h, to_n, to_s)
-        spec = rooms[z]
         zones[z] = [rx0, ry0, rx1, ry1, 'enclosed', spec.get('floor', 'floor_wood'), spec.get('wall', 'wall_wood')]
     margin = 3 * T
     d['bounds'] = [ox - margin, oy - margin, ox + x + margin, oy + y + margin]
@@ -339,12 +354,13 @@ def prepare_interior(region, entry: dict) -> dict:
     assert wall == 2 * T, 'town.py draws two-tile walls and doorways: keep wall_tiles at 2'
     for z, ps in outside.items():
         on_side = {}
-        for i, (p, side, width) in enumerate(ps):
+        for i, (p, side, width, along) in enumerate(ps):
             zx0, zy0, zx1, zy1 = zones[z][:4]
             opening = width or door_px()
             at = (zy0 + zy1) // 2 // T * T if side in ('east', 'west') else (zx0 + zx1) // 2 // T * T
             k = on_side[side] = on_side.get(side, -1) + 1
             at += (k + 1) // 2 * (opening + 2 * T) * (1 if k % 2 else -1)
+            at += int(along * STANDARD['body'] / T) * T
             lo, hi = (zy0, zy1) if side in ('east', 'west') else (zx0, zx1)
             assert lo + wall <= at - opening // 2 and at + opening // 2 <= hi - wall, ('no room on the wall for the door', p['id'])
             edge = _door(region, scene, shapes, p, portals, zones[z], side, at, f'{_node(z.split(".")[-1])}Door{i}', width)
@@ -421,12 +437,14 @@ def size_notes(region, rooms: dict) -> list:
     notes = []
     for z, spec in rooms.items():
         size = spec.get('size', 'room')
+        if isinstance(size, list):
+            continue
         text = longs.get(z, '')
         big = [w for w in large if w in text]
         tiny = [w for w in small if w in text]
         if big and size in ('closet', 'small', 'room'):
             notes.append(f'{z} is "{size}" but its description says {"/".join(big)}')
-        if tiny and size in ('large', 'hall', 'yard', 'grand'):
+        if tiny and size in ('large', 'hall', 'yard', 'grand', 'plaza'):
             notes.append(f'{z} is "{size}" but its description says {"/".join(tiny)}')
     return notes
 
