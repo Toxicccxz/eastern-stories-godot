@@ -14078,6 +14078,75 @@
 				"顾停云提笔写了一行小楷，写完看了一会儿，又把纸折了起来。\n",
 				"顾停云抬头往窗外的桃林看了一眼。\n"
 			]
+		},
+		{
+			"id": "native.npc.piao_zhang",
+			"legacy_source": "native: 师娘彩蛋 花紫会 H1 (计划 build/plans/师娘彩蛋_花紫会_计划.md §2.2, owner 2026-12-05「都照推荐」; DECISIONS「花紫会的打法：讨」) — a five-knot old beggar of 花紫会 by the well on 南门广场 (d/choyin/s_street1.c), the school's guide for newcomers (战斗拍数 D): 乔阴 had no beggar but 陆得财, who is the faction line's and no guide. Name 暂名. 续写.",
+			"name": "瓢儿张",
+			"aliases": [
+				"piao zhang",
+				"piao",
+				"zhang"
+			],
+			"title": "花紫会五结弟子",
+			"gender": "男性",
+			"age": 63,
+			"long": "瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n",
+			"attributes": {
+				"str": 22,
+				"cor": 20,
+				"int": 16,
+				"spi": 16,
+				"cps": 24,
+				"per": 14,
+				"con": 26,
+				"kar": 16
+			},
+			"resources": {
+				"max_force": 300,
+				"force": 300
+			},
+			"combat_exp": 8000,
+			"family": {
+				"name": "花紫会",
+				"generation": 5,
+				"title": "五结弟子"
+			},
+			"attitude": "friendly",
+			"skills": {
+				"unarmed": 40,
+				"parry": 30,
+				"dodge": 40,
+				"force": 30,
+				"spicyclaw": 40,
+				"serpentforce": 30
+			},
+			"skill_map": {
+				"unarmed": "spicyclaw",
+				"parry": "spicyclaw",
+				"force": "serpentforce"
+			},
+			"beats": 2,
+			"inquiry": {
+				"name": [
+					"人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
+				],
+				"here": [
+					"南门广场。井水甜，打水的人多，讨口水喝不难。\n"
+				],
+				"结": [
+					"五个结。叫花子一个结一层辈分，我这五个，是挨了半辈子打挨出来的。\n"
+				],
+				"瓢": [
+					"这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
+				]
+			},
+			"chat_chance": 4,
+			"chat_msg": [
+				"瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n",
+				"瓢儿张揉了揉胳膊上一块青紫，嘿嘿笑了两声。\n",
+				"瓢儿张靠着井台眯起眼睛，手指头却跟着井绳上的杯子一下一下地点。\n"
+			]
 		}
 	]
 }

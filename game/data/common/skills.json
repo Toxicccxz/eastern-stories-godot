@@ -1547,10 +1547,23 @@
 					"只听见$n的$l「喀」地一声 ..."
 				]
 			},
+			"groups": ["黏", "晃", "掼"],
+			"skeleton": {
+				"earn": "opponent_landed",
+				"style_word": "讨打",
+				"style_line": "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。",
+				"earn_label": "讨",
+				"npc_if": {
+					"when": "own_last_struck",
+					"do": "sui-gun-shang-shen",
+					"else_pool": ["cuo-hui-shou", "liang-shang-jun-zi"]
+				}
+			},
 			"actions": [
 				{
 					"id": "du-long-pu-zhou",
 					"tag": "quick",
+					"group": "黏",
 					"action": "$N左掌微分，右手一长使出一招「毒龙扑舟」，抓向$n的$l",
 					"force": 160,
 					"damage_type": "抓伤"
@@ -1558,6 +1571,7 @@
 				{
 					"id": "cuan-guo-shou",
 					"tag": "heavy",
+					"group": "掼",
 					"action": "$N倏地一个转身，双手一翻「撺锅手」直掼$n$l",
 					"force": 140,
 					"damage_type": "瘀伤"
@@ -1565,6 +1579,7 @@
 				{
 					"id": "cuo-hui-shou",
 					"tag": "feint",
+					"group": "晃",
 					"action": "$N身子微斜，随即跨出一步，左手忽掌忽爪使出「撮灰手」，拍向$n的$l",
 					"force": 120,
 					"damage_type": "瘀伤"
@@ -1572,6 +1587,7 @@
 				{
 					"id": "qing-she-shi-duan-jin",
 					"tag": "guard",
+					"group": "黏",
 					"action": "$N使出「青蛇十段锦」，双手滑溜异常对准$n的$l抓去",
 					"force": 140,
 					"damage_type": "抓伤"
@@ -1579,6 +1595,7 @@
 				{
 					"id": "liang-shang-jun-zi",
 					"tag": "feint",
+					"group": "晃",
 					"action": "$N左手虚晃，右掌飘飘，一招「梁上君子」击向$n$l",
 					"force": 150,
 					"damage_type": "瘀伤"
@@ -1586,6 +1603,7 @@
 				{
 					"id": "bo-cao-xun-lv",
 					"tag": "heavy",
+					"group": "掼",
 					"action": "$N使出「拨草寻履」，凌空跃起，冷不防在落地前对准$n$l踢出一脚",
 					"force": 180,
 					"damage_type": "瘀伤"
@@ -1593,6 +1611,7 @@
 				{
 					"id": "sui-gun-shang-shen",
 					"tag": "quick",
+					"group": "黏",
 					"action": "$N右手在$n$l划过，随後一招「随棍上身」左爪又向同一方位抓到",
 					"force": 100,
 					"damage_type": "抓伤"
