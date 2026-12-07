@@ -15,6 +15,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_data()
 	_test_zhenyuan()
 	_test_huazi()
+	_test_shield_guild()
 	_test_hearsay_on_talk()
 	_test_insights()
 	_test_records()
@@ -108,6 +109,39 @@ func _test_huazi() -> void:
 		grouped.get_or_add(move.group, []).append(move.tag)
 	_check(grouped.get("黏", []) == [CombatMoveTags.QUICK, CombatMoveTags.GUARD, CombatMoveTags.QUICK] and grouped.get("晃", []) == [CombatMoveTags.FEINT, CombatMoveTags.FEINT] and grouped.get("掼", []) == [CombatMoveTags.HEAVY, CombatMoveTags.HEAVY], "黏: 毒龙扑舟 / 青蛇十段锦 / 随棍上身; 晃 the two feints; 掼 the two heavies: %s" % [grouped])
 	_check(skill.skeleton != null and skill.skeleton.style_word == "讨打" and skill.skeleton.style_line.begins_with("先挨一下") and not skill.skeleton.style_line.contains("拍"), "麻香手's way in one plain sentence: " + skill.skeleton.style_line)
+
+
+## 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): 铁盾会's guide is 老塞维 in the yard (two
+## beats, so his 挡 can show; not 安敦, the master, nor 卢卡, chapter 8's companion), there only
+## while 铁盾会 stands (until 「大秦人被清走」, as 安敦); 安敦's condition said in words, no
+## chapter-7 mark read or written by him; two lines of hearsay in 番坊 on 铁盾剑法, none in
+## system words, none naming 盾娘 (her line is T2's, after one is grown); the 大秦剑手 fight
+## with the school.
+func _test_shield_guild() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var family: FamilyDefinition = catalog.family(&"family.shield_guild")
+	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"shield-sword")
+	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 2 and family.origin.begins_with("native"), "铁盾会: 老塞维 the guide, two lines of hearsay, the origin named")
+	_check(guide != null and guide.npc_id == &"native.npc.old_sevi" and guide.master_id == &"native.npc.andun" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and not guide.takes_blows and not guide.has_goal() and catalog.guide_of_npc(&"native.npc.old_sevi") == guide, "铁盾剑法's guide is 老塞维, 安敦 his master, four lines, three rounds, keeping his guard (挡 counts a miss too)")
+	var sevi: NpcDefinition = catalog.npc(&"native.npc.old_sevi")
+	_check(sevi != null and sevi.beats == 2 and sevi.can_speak() and sevi.skill_map().get(&"sword", &"") == &"shield-sword", "老塞维 speaks, fights with two beats and 铁盾剑法")
+	var teach: Array[NpcInquiryRule] = sevi.talk().inquiry_rules("打法")
+	_check(teach.size() == 1 and teach[0].hearsay == "taught/shield-sword" and teach[0].lines.size() == 4 and teach[0].lines[3].text.contains("站过门口"), "老塞维 answers 打法; 安敦's condition (the 冯禄 affair) said in words")
+	var until: Dictionary[StringName, String] = {}
+	for spawn: NpcSpawnDefinition in catalog.spawns():
+		if spawn.npc_definition_id in [&"native.npc.old_sevi", &"native.npc.andun"] and spawn.map_id == &"fanfang.shield_hall":
+			until[spawn.npc_definition_id] = "" if spawn.until == null else spawn.until.key
+	_check(until.size() == 2 and until[&"native.npc.old_sevi"] == until[&"native.npc.andun"] and until[&"native.npc.old_sevi"] == "大秦人被清走", "老塞维 is in the yard as long as 安敦 is in his hall (until 大秦人被清走): %s" % [until])
+	var npcs: Array[StringName] = []
+	for line: FamilyDefinition.Hearsay in family.hearsay:
+		npcs.append(line.npc_id)
+		_check(line.skill_id == &"shield-sword" and line.topic == "铁盾剑法" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("盾娘"), "a line on 铁盾剑法, to anyone, no system word, no 盾娘: " + line.say)
+		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("铁盾剑法"), "%s can be asked 铁盾剑法" % line.npc_id)
+	_check(npcs == ([&"native.npc.storyteller", &"native.npc.boatman"] as Array[StringName]), "番坊's 说书的老胡人 and 船工: %s" % [npcs])
+	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
+	var swordsman: NpcDefinition = catalog.npc(&"native.npc.shield_swordsman")
+	_check(swordsman.skill_map().get(&"sword", &"") == &"shield-sword" and swordsman.skill_map().get(&"parry", &"") == &"shield-sword", "the 大秦剑手 fight with 铁盾剑法 (its 挡 shows in their fights)")
 
 
 ## Each line of hearsay is a rule put first on the NPC's topic, with its key; the guide's

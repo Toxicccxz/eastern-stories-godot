@@ -482,6 +482,13 @@
       "prop_color": "d4c9b7", "accent": "a24a2a", "extras": ["shield"], "shield_color": "d5c8b8",
       "height": "standard", "build": "standard", "shoes": "dark"
     },
+    "native.npc.old_sevi": {
+      "note": "老塞维：上了年纪的大秦剑手，头发白了大半、剪得很短，灰白短须，左臂一面漆磨光了的旧圆盾，腰里一把短剑（师娘彩蛋 番坊 T1）；立绘未画",
+      "coat": "7d4a36", "pants": "4a3328", "skin": "d4a985", "hair": "c9c4bb",
+      "hair_style": "short", "beard": "chin_three", "waist": "belt", "prop": "sword_waist",
+      "prop_color": "bdb3a2", "accent": "6a3c2a", "extras": ["shield"], "shield_color": "b9ad9a",
+      "height": "standard", "build": "standard", "shoes": "dark"
+    },
     "native.npc.fire_priest": {
       "note": "穆护：拜火祠的祭司，瘦高的老人，白袍、白帽，嘴上蒙一块白布（怕气息污了火），眼睛被火光照得发亮；立绘 Muse 2026-11-06",
       "coat": "ffffff", "pants": "eeeceb", "skin": "b67073", "hair": "796e6e",

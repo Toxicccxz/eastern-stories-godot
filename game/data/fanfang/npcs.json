@@ -534,7 +534,7 @@
 		},
 		{
 			"id": "native.npc.shield_swordsman",
-			"legacy_source": "native: 番坊 B (剧情总纲 §6 番坊卡「大秦剑会『铁盾会』：流亡者和佣兵，不是使团」; 计划 build/plans/番坊_计划.md §2「大秦剑手 ×6」; DECISIONS「番坊 B」) — 续写; 番坊 C: the three the 会首's hut sends out fight beside the player at the 争地 (summoned; DECISIONS「番坊 C」)",
+			"legacy_source": "native: 番坊 B (剧情总纲 §6 番坊卡「大秦剑会『铁盾会』：流亡者和佣兵，不是使团」; 计划 build/plans/番坊_计划.md §2「大秦剑手 ×6」; DECISIONS「番坊 B」) — 续写; 番坊 C: the three the 会首's hut sends out fight beside the player at the 争地 (summoned; DECISIONS「番坊 C」); 师娘彩蛋 番坊 T1: they fight with 铁盾剑法 80 and its 挡 (DECISIONS「铁盾会的打法：挡」)",
 			"name": "大秦剑手",
 			"aliases": ["swordsman", "剑手", "大秦人"],
 			"title": "铁盾会",
@@ -544,7 +544,8 @@
 			"attributes": { "str": 28, "cor": 26, "int": 18, "spi": 20, "cps": 26, "per": 18, "con": 28, "kar": 16 },
 			"combat_exp": 150000,
 			"attitude": "peaceful",
-			"skills": { "sword": 80, "parry": 90, "dodge": 70, "unarmed": 60, "force": 50 },
+			"skills": { "sword": 80, "parry": 90, "dodge": 70, "unarmed": 60, "force": 50, "shield-sword": 80 },
+			"skill_map": { "sword": "shield-sword", "parry": "shield-sword" },
 			"carry": [
 				{ "item": "native:guanbei/gladius", "source": "native: 关北 A", "equip": "wield" },
 				{ "item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear" }
@@ -561,6 +562,35 @@
 				"卢卡": ["回来了。剑没卖。会首说他做得对。"]
 			},
 			"fights_beside_player": true
+		},
+		{
+			"id": "native.npc.old_sevi",
+			"legacy_source": "native: 师娘彩蛋 番坊 T1 (计划 build/plans/师娘彩蛋_番坊_计划.md §2.2, owner 2026-12-07「都照推荐」; DECISIONS「铁盾会的打法：挡」) — an old 大秦 swordsman in 铁盾会's yard, the school's guide for newcomers (战斗拍数 D): 安敦 is the master and 卢卡 the eighth chapter's companion, so neither guides. Name 暂名. 续写.",
+			"name": "老塞维",
+			"aliases": ["sevi", "old sevi", "塞维", "老剑手"],
+			"title": "铁盾会老剑手",
+			"gender": "男性",
+			"age": 66,
+			"long": "一个上了年纪的大秦人，头发白了大半，剪得很短，左臂上挂一面旧圆盾，盾面的漆早磨光了，只剩一圈一圈的白印。他不跟年轻剑手一起操练，只坐在院角看，谁的盾举得慢了，他就喊一声。\n",
+			"attributes": { "str": 22, "cor": 24, "int": 20, "spi": 22, "cps": 26, "per": 16, "con": 24, "kar": 18 },
+			"combat_exp": 8000,
+			"attitude": "friendly",
+			"skills": { "sword": 40, "parry": 40, "dodge": 30, "unarmed": 20, "force": 20, "shield-sword": 40 },
+			"skill_map": { "sword": "shield-sword", "parry": "shield-sword" },
+			"beats": 2,
+			"carry": [
+				{ "item": "native:guanbei/gladius", "source": "native: 关北 A", "equip": "wield" },
+				{ "item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear" }
+			],
+			"family": { "name": "铁盾会", "generation": 2, "title": "剑手" },
+			"chat_chance": 4,
+			"chat_msg": ["老塞维冲院子里喊了一声：盾！慢了！\n", "老塞维用指节敲了敲自己那面旧盾，侧耳听了听，点点头。\n", "老塞维眯着眼看两个剑手对练，手里的短剑跟着一下一下地点。\n"],
+			"inquiry": {
+				"name": ["塞维。人家叫我老塞维——院里比我老的，只剩会首。\n"],
+				"here": ["铁盾会的院子。我在这儿看了四十年的盾。\n"],
+				"盾": ["这面盾，比你岁数大。漆磨光了，白印是挡下来的，一圈一个。\n"],
+				"会首": ["安敦。他说话慢，可他说的话，我们都听。\n"]
+			}
 		},
 		{
 			"id": "native.npc.fire_priest",
