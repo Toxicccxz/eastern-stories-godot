@@ -166,6 +166,11 @@ position = Vector2(215, 374)
 script = ExtResource("marker")
 spawn_point_id = &"fanfang.shield_yard.swordsman.6"
 
+[node name="ShieldYardOldSevi1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-286, 249)
+script = ExtResource("marker")
+spawn_point_id = &"fanfang.shield_yard.old_sevi.1"
+
 [node name="ShieldYardFengLu1" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(0, 312)
 script = ExtResource("marker")

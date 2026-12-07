@@ -281,6 +281,7 @@ msgstr ""
 #. native.npc.customs_runner gender
 #. native.npc.andun gender
 #. native.npc.shield_swordsman gender
+#. native.npc.old_sevi gender
 #. native.npc.fire_priest gender
 #. native.npc.fire_worshipper gender
 #. fanfang.npc.lama_master gender
@@ -2202,6 +2203,7 @@ msgstr ""
 #. native.npc.andun inquiry topic
 #. native.npc.andun family.name
 #. native.npc.shield_swordsman title
+#. native.npc.old_sevi family.name
 #. fanfang.npc.ronin_master inquiry topic
 #. native.npc.ronin inquiry topic
 #. native.npc.shield_swordsman_lake title
@@ -5486,6 +5488,11 @@ msgstr ""
 msgid "讨"
 msgstr ""
 
+#. the word floating off a card when its fighter parried a blow.
+#: core/combat/decision/combat_school_skeleton.gd presentation/battle/battle_card_stage.gd
+msgid "挡"
+msgstr ""
+
 #: core/combat/decision/combat_school_skeleton.gd
 msgid "对方打空得 1 手"
 msgstr ""
@@ -5500,6 +5507,10 @@ msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
 msgid "挨打讨回 1 手"
+msgstr ""
+
+#: core/combat/decision/combat_school_skeleton.gd
+msgid "举盾挡下得 1 手"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
@@ -8238,12 +8249,12 @@ msgstr ""
 msgid "没手了"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手（{word}）"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手"
 msgstr ""
@@ -8562,11 +8573,6 @@ msgstr ""
 #. the word floating off a card when its fighter dodged a blow.
 #: presentation/battle/battle_card_stage.gd
 msgid "闪"
-msgstr ""
-
-#. the word floating off a card when its fighter parried a blow.
-#: presentation/battle/battle_card_stage.gd
-msgid "挡"
 msgstr ""
 
 #. the word floating off a card when a blow landed but drew no 气.
@@ -10230,7 +10236,7 @@ msgstr ""
 msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
 msgstr ""
 
-#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨).
+#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N抢得一手（{label}）！"
 msgstr ""
@@ -16674,7 +16680,9 @@ msgid "$N手腕一翻，一招「归鞘」$w收势时顺手一撩，刀背扫过
 msgstr ""
 
 #. shield-sword name
-#: data/common/skills.json
+#. family.shield_guild hearsay native.npc.storyteller topic
+#. family.shield_guild hearsay native.npc.copper_merchant topic
+#: data/common/skills.json data/common/families.json
 msgid "铁盾剑法"
 msgstr ""
 
@@ -16706,6 +16714,36 @@ msgstr ""
 #. shield-sword learn.forbidden_refusal
 #: data/common/skills.json
 msgid "你是鬼笠馆的人。铁盾会的剑法，不教鬼笠馆。"
+msgstr ""
+
+#. shield-sword groups
+#. shield-sword actions.group
+#. latemoon.latemoon6.landmark.wall name
+#. death.inn2.landmark.wall name
+#: data/common/skills.json data/latemoon/world.json data/death/world.json
+msgid "墙"
+msgstr ""
+
+#. shield-sword groups
+#. shield-sword actions.group
+#: data/common/skills.json
+msgid "锋"
+msgstr ""
+
+#. shield-sword groups
+#. shield-sword actions.group
+#: data/common/skills.json
+msgid "撞"
+msgstr ""
+
+#. shield-sword skeleton.style_word
+#: data/common/skills.json
+msgid "立盾"
+msgstr ""
+
+#. shield-sword skeleton.style_line
+#: data/common/skills.json
+msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。"
 msgstr ""
 
 #. shield-sword actions.action
@@ -18248,6 +18286,81 @@ msgstr ""
 #. family.shield_guild seat
 #: data/common/families.json
 msgid "番坊的铁盾会"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "想进铁盾会？会首只收替我们站过门口的人：市舶司要清我们走，那件事了结了，他才收徒弟。先跟我拆几招也行，盾不伤人。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.accept
+#: data/common/families.json
+msgid "好，拆三回合。盾不伤人，你也别怕。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.earned
+#: data/common/families.json
+msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.not_earned
+#: data/common/families.json
+msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.player_earned
+#: data/common/families.json
+msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.refuse_hurt
+#: data/common/families.json
+msgid "你身上带着伤。先去把伤养好，再来拆。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.refuse_family
+#: data/common/families.json
+msgid "你是别派的人。铁盾会的剑法，不拆给外人看。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.rounds
+#: data/common/families.json
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁的盾挡住了来的那一下，谁就多一手。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.rounds
+#: data/common/families.json
+msgid "看好：我先把盾举起来。你打过来——打中打不中，都撞在盾上。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。你也试试：先出一记守的，把盾举在前头，等我打过来。"
+msgstr ""
+
+#. family.shield_guild hearsay native.npc.storyteller say
+#: data/common/families.json
+msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
+msgstr ""
+
+#. family.shield_guild hearsay native.npc.copper_merchant say
+#: data/common/families.json
+msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 msgstr ""
 
 #. family.ghost_hat_ronin name
@@ -46743,12 +46856,6 @@ msgid ""
 "月影高挂和风婉约 \n"
 msgstr ""
 
-#. latemoon.latemoon6.landmark.wall name
-#. death.inn2.landmark.wall name
-#: data/latemoon/world.json data/death/world.json
-msgid "墙"
-msgstr ""
-
 #. latemoon.latemoon6.landmark.wall long
 #: data/latemoon/world.json
 msgid ""
@@ -63568,6 +63675,7 @@ msgstr ""
 #. native.npc.luca inquiry topic
 #. native.npc.andun family.title
 #. native.npc.shield_swordsman inquiry topic
+#. native.npc.old_sevi inquiry topic
 #: data/guanbei/npcs.json data/fanfang/npcs.json
 msgid "会首"
 msgstr ""
@@ -67085,6 +67193,7 @@ msgstr ""
 
 #. native.npc.andun inquiry topic
 #. native.npc.shield_swordsman inquiry topic
+#. native.npc.old_sevi inquiry topic
 #: data/fanfang/npcs.json
 msgid "盾"
 msgstr ""
@@ -67207,6 +67316,69 @@ msgstr ""
 #. native.npc.shield_swordsman inquiry.卢卡
 #: data/fanfang/npcs.json
 msgid "回来了。剑没卖。会首说他做得对。"
+msgstr ""
+
+#. native.npc.old_sevi name
+#: data/fanfang/npcs.json
+msgid "老塞维"
+msgstr ""
+
+#. native.npc.old_sevi title
+#: data/fanfang/npcs.json
+msgid "铁盾会老剑手"
+msgstr ""
+
+#. native.npc.old_sevi long
+#: data/fanfang/npcs.json
+msgid ""
+"一个上了年纪的大秦人，头发白了大半，剪得很短，左臂上挂一面旧圆盾，盾面的漆早磨光了，只剩一圈一圈的白印。他不跟年轻剑手一起操练，只坐在院角看，谁的盾举得慢了，他就喊一声。\n"
+msgstr ""
+
+#. native.npc.old_sevi family.title
+#: data/fanfang/npcs.json
+msgid "剑手"
+msgstr ""
+
+#. native.npc.old_sevi chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老塞维冲院子里喊了一声：盾！慢了！\n"
+msgstr ""
+
+#. native.npc.old_sevi chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老塞维用指节敲了敲自己那面旧盾，侧耳听了听，点点头。\n"
+msgstr ""
+
+#. native.npc.old_sevi chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老塞维眯着眼看两个剑手对练，手里的短剑跟着一下一下地点。\n"
+msgstr ""
+
+#. native.npc.old_sevi inquiry.name
+#: data/fanfang/npcs.json
+msgid ""
+"塞维。人家叫我老塞维——院里比我老的，只剩会首。\n"
+msgstr ""
+
+#. native.npc.old_sevi inquiry.here
+#: data/fanfang/npcs.json
+msgid ""
+"铁盾会的院子。我在这儿看了四十年的盾。\n"
+msgstr ""
+
+#. native.npc.old_sevi inquiry.盾
+#: data/fanfang/npcs.json
+msgid ""
+"这面盾，比你岁数大。漆磨光了，白印是挡下来的，一圈一个。\n"
+msgstr ""
+
+#. native.npc.old_sevi inquiry.会首
+#: data/fanfang/npcs.json
+msgid ""
+"安敦。他说话慢，可他说的话，我们都听。\n"
 msgstr ""
 
 #. native.npc.fire_priest name

@@ -1914,10 +1914,23 @@
 				],
 				"forbidden_refusal": "你是鬼笠馆的人。铁盾会的剑法，不教鬼笠馆。"
 			},
+			"groups": ["墙", "锋", "撞"],
+			"skeleton": {
+				"earn": "own_guard_met",
+				"style_word": "立盾",
+				"style_line": "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。",
+				"earn_label": "挡",
+				"npc_if": {
+					"when": "own_last_guarded",
+					"do": "dun-xia-yi-jian",
+					"else_pool": ["dun-qiang", "hui-dun", "ce-ci", "duan-feng"]
+				}
+			},
 			"actions": [
 				{
 					"id": "dun-qiang",
 					"tag": "guard",
+					"group": "墙",
 					"action": "$N左臂一抬，一招「盾墙」盾面迎上$n的$l，$w从盾沿底下刺出",
 					"damage": 20,
 					"damage_type": "刺伤"
@@ -1925,6 +1938,7 @@
 				{
 					"id": "ce-ci",
 					"tag": "quick",
+					"group": "锋",
 					"action": "$N盾身一侧，一招「侧刺」$w贴着盾沿直刺$n的$l",
 					"damage": 50,
 					"damage_type": "刺伤"
@@ -1932,6 +1946,7 @@
 				{
 					"id": "dun-zhuang",
 					"tag": "heavy",
+					"group": "撞",
 					"action": "$N踏前一步，一招「盾撞」整面盾撞向$n的$l",
 					"damage": 60,
 					"damage_type": "瘀伤"
@@ -1939,6 +1954,7 @@
 				{
 					"id": "duan-feng",
 					"tag": "quick",
+					"group": "锋",
 					"action": "$N手腕一沉，一招「短锋」$w只探出半尺，点向$n的$l",
 					"damage": 40,
 					"damage_type": "刺伤"
@@ -1946,6 +1962,7 @@
 				{
 					"id": "hui-dun",
 					"tag": "guard",
+					"group": "墙",
 					"action": "$N盾面一收，一招「回盾」盾沿磕开来势，$w顺势划向$n的$l",
 					"damage": 30,
 					"damage_type": "割伤"
@@ -1960,6 +1977,7 @@
 				{
 					"id": "dun-xia-yi-jian",
 					"tag": "heavy",
+					"group": "撞",
 					"action": "$N矮身藏在盾后，一招「盾下一剑」$w从盾底下猛地刺向$n的$l",
 					"damage": 70,
 					"damage_type": "刺伤"

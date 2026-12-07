@@ -199,6 +199,11 @@
 			"revision": "SOURCE_ENTRY_LAKE_NIGHT_V1",
 			"spawn_points": 902,
 			"fingerprint": "555b19908f03ba00b2c2f8a12b5ccd62750dc51f44b730e606f5f26ba397f79e"
+		},
+		{
+			"revision": "SOURCE_ENTRY_OLD_SEVI_V1",
+			"spawn_points": 903,
+			"fingerprint": "10bd59f7e164dbaffe76fc719552e6fb43f8d387855b4382e30f213dfe4d987b"
 		}
 	]
 }
