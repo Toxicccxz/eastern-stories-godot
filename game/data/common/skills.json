@@ -2010,10 +2010,23 @@
 				],
 				"forbidden_refusal": "你是铁盾会的人。盾在前的，用不着刀。"
 			},
+			"groups": ["出鞘", "斩", "收"],
+			"skeleton": {
+				"earn": "held_beat",
+				"style_word": "按刀",
+				"style_line": "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。",
+				"earn_label": "蓄",
+				"npc_if": {
+					"when": "own_held",
+					"do": "yi-dao",
+					"else_pool": ["ba-dao", "tui-bu"]
+				}
+			},
 			"actions": [
 				{
 					"id": "ba-dao",
 					"tag": "quick",
+					"group": "出鞘",
 					"action": "$N手按刀柄，一招「拔刀」$w出鞘的一瞬斜斜划向$n的$l",
 					"damage": 40,
 					"damage_type": "割伤"
@@ -2021,6 +2034,7 @@
 				{
 					"id": "heng-sao",
 					"tag": "feint",
+					"group": "收",
 					"action": "$N$w平举，一招「横扫」刀光齐腰扫向$n的$l",
 					"damage": 30,
 					"damage_type": "割伤"
@@ -2028,6 +2042,7 @@
 				{
 					"id": "xia-pi",
 					"tag": "heavy",
+					"group": "斩",
 					"action": "$N双手握刀举过头顶，一招「下劈」$w直劈$n的$l",
 					"damage": 60,
 					"damage_type": "割伤"
@@ -2035,6 +2050,7 @@
 				{
 					"id": "na-dao",
 					"tag": "guard",
+					"group": "收",
 					"action": "$N$w收势回鞘，一招「纳刀」刀背顺势磕向$n的$l",
 					"damage": 20,
 					"damage_type": "割伤"
@@ -2042,6 +2058,7 @@
 				{
 					"id": "tui-bu",
 					"tag": "quick",
+					"group": "出鞘",
 					"action": "$N退了半步，一招「退步」$w在退势里反撩$n的$l",
 					"damage": 30,
 					"damage_type": "割伤"
@@ -2049,6 +2066,7 @@
 				{
 					"id": "yi-dao",
 					"tag": "heavy",
+					"group": "斩",
 					"action": "$N双手握刀，一动不动，忽然一招「一刀」——$w从头顶直劈而下，一击之内定生死，直取$n的$l",
 					"damage": 110,
 					"damage_type": "割伤"

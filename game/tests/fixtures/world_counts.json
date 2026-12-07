@@ -565,6 +565,7 @@
 		"fanfang.shield_yard.ronin_fighting",
 		"fanfang.shield_yard.swordsmen_beside",
 		"fanfang.dojo.master",
+		"fanfang.dojo.old_ronin",
 		"fanfang.dojo.ronin",
 		"fanfang.dojo.hired",
 		"fanfang.dojo.hired_back",
@@ -793,9 +794,9 @@
 		"native.wupeng_boat.qiniang",
 		"native.huxin_boat.qiniang"
 	],
-	"world_npcs": 903,
+	"world_npcs": 904,
 	"resident_maps": 173,
-	"new_game_items": 1340,
+	"new_game_items": 1342,
 	"snow_outdoor_passages": 19,
 	"map_zones": {
 		"snow.inn": 1,
@@ -1132,7 +1133,7 @@
 		"fanfang.shield_hall": 20,
 		"fanfang.fire_temple": 5,
 		"fanfang.lama_temple": 3,
-		"fanfang.ronin_hall": 10,
+		"fanfang.ronin_hall": 11,
 		"imperial.meridian": 4,
 		"imperial.court_square": 0,
 		"imperial.taihe_hall": 19,
