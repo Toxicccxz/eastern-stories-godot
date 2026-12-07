@@ -286,7 +286,12 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		explained.append(tr("还有：%s") % " · ".join(folded))
 	explained.append_array(BattleConditionTags.descriptions(value.conditions))
 	var intents := PackedStringArray()
-	if value.next_move_guard:
+	if holds_next(value):
+		# TRANSLATORS: an enemy's card: it will hold its blade on its next move (鬼笠刀法's 按刀: no blow; one more move next round).
+		intents.append(tr("起手：按刀"))
+		# TRANSLATORS: hover of 起手：按刀.
+		explained.append(tr("按刀：这一手不出刀，下一回合多出一手。"))
+	elif value.next_move_guard:
 		# TRANSLATORS: an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
 		intents.append(tr("起手：守势"))
 		# TRANSLATORS: hover of 起手：守势: a guarding fighter ripostes when the other misses.
@@ -339,11 +344,20 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	_present_choice(value, knockout)
 
 
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether this one's settled next beat holds its
+## blade (按刀).
+static func holds_next(value: BattleParticipantProjection) -> bool:
+	return not value.beat_plan_tags.is_empty() and value.beat_plan_tags[0] == CombatBeatRules.COST_HOLD
+
+
 ## The word on the first seal: the perform's 「」 word (「封」字诀 → 封) when the settled beat is
-## one, 守 for 守势, ？ for a move not read, else the move's tag.
+## one, 按 for a hold of the blade, 守 for 守势, ？ for a move not read, else the move's tag.
 static func stamp_word(value: BattleParticipantProjection) -> String:
 	if value.beat_plan_tags.is_empty():
 		return ""
+	if holds_next(value):
+		# TRANSLATORS: the one character on an enemy's plan seal when it will hold its blade next (按刀).
+		return TranslationServer.translate("按")
 	if value.beat_plan_tags[0].is_empty() and not value.telegraph.is_empty():
 		var name: String = CombatActionDefinition.name_in(value.telegraph)
 		return name.left(1) if not name.is_empty() else TranslationServer.translate("绝")

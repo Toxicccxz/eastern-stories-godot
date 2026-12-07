@@ -543,6 +543,14 @@ func yield_round() -> bool:
 	return _active_scheduler.yield_round(_session.encounter_combat_bindings(_active_encounter))
 
 
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 — the player holds their blade on their
+## next beat; the hand it brings comes at the next round's start.
+func hold_blade() -> bool:
+	if _active_scheduler == null or _active_encounter == null or not _fight_input_allowed():
+		return false
+	return _active_scheduler.hold_blade(_session.encounter_combat_bindings(_active_encounter))
+
+
 ## The beats `actor_id` holds now: the round running, else the round to come (the
 ## player's less what their orders cost); null without a fight.
 func beats_now(actor_id: StringName) -> CombatRoundBeats:

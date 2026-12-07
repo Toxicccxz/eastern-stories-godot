@@ -7,7 +7,7 @@ extends RefCounted
 ## - round_beats: the beats each side has in a round (the player's; an NPC's own `beats`
 ##   stands in for it, DECISIONS「战斗拍数」). 1 (ES2): one move a round.
 ## - beat_costs: what a beat of each kind costs, by the move's tag (quick / heavy / feint /
-##   guard / plain) or the action's key (perform/<id>, stance, exert, item, flee); a key left
+##   guard / plain) or the action's key (perform/<id>, stance, exert, item, flee, hold); a key left
 ##   out costs 1. All 1 (ES2): every action is one heart beat.
 ## - earned_beat_cap: how many beats a fighter may win in one round through its school's
 ##   skeleton (CombatSchoolSkeleton). 0 (ES2): none.
@@ -31,6 +31,10 @@ const COST_FLEE: StringName = &"flee"
 ## 战斗拍数 B: a spell cast as an order (not in the data: it costs 1, as a key left out).
 const COST_CAST: StringName = &"cast"
 const COST_PLAIN: StringName = &"plain"
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 — a beat that strikes nothing, so a 蓄
+## school (CombatSchoolSkeleton.EARN_HELD_BEAT) wins a beat at the next round's start. Not in
+## the data: it costs 1, as a key left out.
+const COST_HOLD: StringName = &"hold"
 const PERFORM_PREFIX: String = "perform/"
 
 var round_beats: int = 1

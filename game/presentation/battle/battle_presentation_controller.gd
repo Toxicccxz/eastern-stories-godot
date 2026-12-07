@@ -1104,6 +1104,7 @@ func _build() -> void:
 	action_panel.stance_requested.connect(_set_stance)
 	action_panel.manual_toggled.connect(_set_manual)
 	action_panel.yield_requested.connect(_yield_round)
+	action_panel.hold_requested.connect(_hold_blade)
 	_content.add_child(action_panel)
 	_receipt = Label.new()
 	_receipt.name = "IntentReceipt"
@@ -2201,6 +2202,14 @@ func _yield_round() -> void:
 	if not _projection.active or _session == null or not _session.is_initialized():
 		return
 	if _session.combat_encounter_coordinator().yield_round():
+		refresh_projection()
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 — the next beat held; the round goes on.
+func _hold_blade() -> void:
+	if not _projection.active or _session == null or not _session.is_initialized():
+		return
+	if _session.combat_encounter_coordinator().hold_blade():
 		refresh_projection()
 
 

@@ -13,7 +13,8 @@ extends PanelContainer
 ##   target's move (the ring is a map, not advice); a move the school locks or the beats
 ##   cannot pay is dimmed with why (够不着, 手不够). The buttons never reorder.
 ## - The orders: the performs and the other actions as buttons with their price small in the
-##   corner, every 运功 in one menu, 逃跑 and 投降 small at the end, then 收势.
+##   corner, every 运功 in one menu, 逃跑 and 投降 small at the end, then 按刀 (a 蓄 school only,
+##   师娘彩蛋 番坊 G1) and 收势.
 ## - What waits and the planned order, 取消, 加力 and 改为自动 at the orders' end.
 ## - On the right the counter ring (BattleCounterRing): the target's next move ringed, the
 ##   tag pointed at lit with what it beats and what beats it.
@@ -30,6 +31,8 @@ signal stance_requested(stance: int)
 signal manual_toggled(on: bool)
 ## 战斗拍数 B: 收势, the beats left this round given up.
 signal yield_requested
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀, the next beat held for a hand next round.
+signal hold_requested
 
 var catalog: BattleActionPresentationCatalog = BattleActionPresentationCatalog.new()
 ## The order buttons (by action ID) in the row's order, the 运功 menu among them; the suites
@@ -66,6 +69,10 @@ var stance_column: VBoxContainer
 var stance_buttons: Dictionary[int, Button] = {}
 var manual_button: Button
 var yield_button: Button
+## 师娘彩蛋 番坊 G1: 按刀 — a plaque of the panel's wood before 收势, shown only to a 蓄 school.
+var hold_button: Button
+## 按刀's edge: the steel grey of 鬼笠刀法 (battle_stage.json's colour for it).
+const HOLD_COLOR := Color("8e98a8")
 ## The strip: the words before the slots, the slots, the sentence after them.
 var strip_row: HBoxContainer
 var _left_word: Label
@@ -236,6 +243,16 @@ func _ready() -> void:
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
 	_add_cost_label(exert_menu)
 	BattleMovePlaque.dress_plain(exert_menu)
+	hold_button = Button.new()
+	hold_button.name = "HoldBlade"
+	# TRANSLATORS: the battle panel's button of 鬼笠刀法 (蓄): hold the blade this move, strike nothing, and have one more move next round.
+	hold_button.text = "按刀"
+	hold_button.custom_minimum_size = ACTION_SIZE
+	hold_button.visible = false
+	hold_button.pressed.connect(func() -> void: hold_requested.emit())
+	_add_cost_label(hold_button)
+	BattleMovePlaque.dress_plain(hold_button, HOLD_COLOR)
+	orders.add_child(hold_button)
 	yield_button = Button.new()
 	yield_button.name = "YieldRound"
 	# TRANSLATORS: the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
@@ -371,7 +388,8 @@ func set_compact(on: bool) -> void:
 			(child as Button).custom_minimum_size.y = action_height
 			_fit_order_button(child as Button)
 	yield_button.custom_minimum_size.y = action_height
-	for button: Button in [yield_button, exert_menu, _cancel, manual_button, enforce_button]:
+	hold_button.custom_minimum_size.y = action_height
+	for button: Button in [hold_button, yield_button, exert_menu, _cancel, manual_button, enforce_button]:
 		_fit_order_button(button)
 	_place_status()
 	for button: Button in [_cancel, manual_button, enforce_button]:
@@ -466,11 +484,24 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_strip(projection, shown)
 	yield_button.visible = shown and projection.turns_offered and not is_asking()
 	yield_button.disabled = not (projection.waiting and projection.manual)
+	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
 		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": tr(projection.display_name(queued.resolved_target_id))})
 	_cancel.visible = queued != null
 	_wire_focus()
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 for a 蓄 school — its price in the corner,
+## greyed with why while it cannot be pressed (已按刀, 手不够, busy), else what it does.
+func _present_hold(projection: BattlePresentationProjection, shown: bool) -> void:
+	hold_button.visible = shown and projection.turns_offered and projection.hold_offered and not is_asking()
+	if not hold_button.visible:
+		return
+	hold_button.disabled = not (projection.waiting and projection.manual) or not projection.hold_reason.is_empty()
+	# TRANSLATORS: hover of 按刀 (鬼笠刀法's 蓄).
+	hold_button.tooltip_text = projection.hold_reason if not projection.hold_reason.is_empty() else tr("这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。")
+	_set_cost(hold_button, projection.hold_cost)
 
 
 ## The order row's buttons: the performs and the other actions in the projection's order,
@@ -740,7 +771,7 @@ func _note_result(projection: BattlePresentationProjection) -> void:
 ## 「多一手（隙）」: a beat the player's school won (`source`: CombatSchoolSkeleton EARN_*).
 static func _won_line(source: StringName) -> String:
 	var word: String = TranslationServer.translate(CombatSchoolSkeleton.EARN_LABELS.get(source, ""))
-	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡).
+	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
 	return TranslationServer.translate("多一手（{word}）").format({"word": word}) if not word.is_empty() else TranslationServer.translate("多一手")
 
 
@@ -1038,6 +1069,8 @@ func _wire_focus() -> void:
 		for child: Node in _actions.get_children():
 			if child is Button:
 				orders.append(child)
+	if hold_button.visible:
+		orders.append(hold_button)
 	if yield_button.visible:
 		orders.append(yield_button)
 	var stances: Array[Button] = []
@@ -1402,6 +1435,7 @@ func _action_pressed(id: StringName) -> void:
 	_asking_id = id
 	_actions.hide()
 	yield_button.hide()
+	hold_button.hide()
 	_moves.get_parent().hide()
 	_strip_shown = false
 	strip_row.hide()

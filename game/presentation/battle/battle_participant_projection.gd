@@ -75,7 +75,8 @@ var telegraph: String = ""
 var next_move_known: bool = true
 var next_move_guard: bool = false
 ## 战斗拍数 A (DECISIONS「战斗拍数」): the tags of this one's planned beats (an NPC's plan: the
-## first `beat_plan_confirmed` settled, the rest its read; a perform's beat is &""), and its
+## first `beat_plan_confirmed` settled, the rest its read; a perform's beat is &"", a hold of
+## the blade CombatBeatRules.COST_HOLD — 师娘彩蛋 番坊 G1), and its
 ## beats in the round that last ran (what each went on, what it won); 包 B draws them.
 var beat_plan_tags: Array[StringName] = []
 var beat_plan_confirmed: int = 0
