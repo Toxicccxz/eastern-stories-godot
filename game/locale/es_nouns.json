@@ -1847,5 +1847,9 @@
 	"viejo nudo de cordón": ["m", "viejos nudos de cordón"],
 	"Centro del lago": ["m", "", "el"],
 	"farol de viento": ["m", "faroles de viento"],
-	"pértiga de bambú": ["f", "pértigas de bambú"]
+	"pértiga de bambú": ["f", "pértigas de bambú"],
+	"Shizu": ["f", ""],
+	"sable de madera": ["m", "sables de madera"],
+	"piedra de afilar": ["f", "piedras de afilar"],
+	"Sala de pulido": ["f", "", "la"]
 }
