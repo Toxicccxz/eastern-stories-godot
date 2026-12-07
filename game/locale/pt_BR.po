@@ -45412,3 +45412,312 @@ msgstr "Você abre a porta da casa dos barcos e volta ao cais.\n"
 
 msgid "这里不比刀。要喂招，回研刀房来。"
 msgstr "Aqui não se cruzam sabres. Se quer que eu te dê golpes, volte para a sala de polimento."
+
+msgid "崖上石屋"
+msgstr "Cabana da falésia"
+
+msgid "下 · 海崖道"
+msgstr "abaixo · Estrada da Falésia"
+
+msgid "十面盾 · 看盾"
+msgstr "dez escudos · olhar os escudos"
+
+msgid "火盆 · 坐下"
+msgstr "braseiro · sentar"
+
+msgid "「敛翼」"
+msgstr "\"Asas recolhidas\""
+
+msgid "「敛翼」只能对战斗中的对手使用。"
+msgstr "\"Asas recolhidas\" só funciona contra um oponente em luta."
+
+msgid "你的内力不够，使不出「敛翼」。"
+msgstr "Sua Força interior não basta para usar \"Asas recolhidas\"."
+
+msgid "$N盾不放下，盾沿往里一收，像鹰把翅膀收在了身侧——「敛翼」！剑从盾底下贴着出去，奔$n而去！"
+msgstr "$N{:o} mantém o escudo erguido e recolhe a borda para dentro, como uma águia que fecha as asas junto ao corpo — \"Asas recolhidas\"! A espada sai rente por baixo do escudo, {n:direto contra você|direto contra $n{:o}}!"
+
+msgid "崖上那一夜"
+msgstr "Uma noite na falésia"
+
+msgid "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。"
+msgstr "O vento está subindo no mar. Lívia diz que tem um assunto e quer você na mesa de pintar escudos."
+
+msgid "到盾坊漆盾的案子前头，听莉维娅把那件事说完。"
+msgstr "Ir à mesa de pintar escudos da Oficina de escudos e ouvir Lívia até o fim."
+
+msgid "她看了一眼墙角那面裂了的旧盾。"
+msgstr "Ela olhou de relance o velho escudo rachado no canto."
+
+msgid "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。"
+msgstr "Depois que escurecer, subir pela trilha no meio da Estrada da Falésia e acompanhar Lívia para jogar o velho escudo no mar. O golpe aprendido é o mesmo."
+
+msgid "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。"
+msgstr "Era o escudo do marido dela, que ficou para trás quando o barco dele partiu há dez anos. Ela pediu que você não contasse a Andun."
+
+msgid "盾扔进了海里。你在崖上的石屋里掩上了门，陪她等到风停。天亮时她把第十面盾上那只鹰的翅膀改成收着的，给了你一支鹰羽漆笔；那一招，往后叫「敛翼」。"
+msgstr "O escudo foi para o mar. Na cabana de pedra da falésia, você encostou a porta e esperou com ela até o vento parar. Ao amanhecer, ela repintou a águia do décimo escudo de asas recolhidas e lhe deu um pincel de pena de águia; daí em diante, aquele golpe se chama \"Asas recolhidas\"."
+
+msgid "在番坊海崖的石屋里留了下来，学到了「敛翼」"
+msgstr "Ficou na cabana de pedra da falésia do Bairro Estrangeiro e aprendeu \"Asas recolhidas\""
+
+msgid "盾扔进了海里。你在石屋外守着火坐到天亮。她给了你一片漆着鹰的旧盾片；那一招，还叫「展翼」。"
+msgstr "O escudo foi para o mar. Você cuidou do fogo do lado de fora da cabana de pedra até o amanhecer. Ela lhe deu um pedaço do velho escudo com uma águia pintada; aquele golpe continua se chamando \"Asas abertas\"."
+
+msgid "在番坊海崖的石屋外守了一夜火，收下一片旧盾片"
+msgstr "Cuidou do fogo a noite toda do lado de fora da cabana de pedra da falésia do Bairro Estrangeiro e recebeu um pedaço de um velho escudo"
+
+msgid "鹰羽漆笔"
+msgstr "Pincel de pena de águia"
+
+msgid "一支漆笔，笔杆是一截鹰羽的翎管，削得光溜溜的，管口缠着一圈红漆皮。笔头是硬毛的，根上沁满了干漆，红的、黄的，一层压一层。会里盾上的鹰，十年都是拿它漆的。\n"
+msgstr "Um pincel cujo cabo é um pedaço de pena de águia, raspado até ficar liso, com uma tira de couro laqueado de vermelho enrolada na ponta. As cerdas são duras e têm a raiz encharcada de tinta seca, vermelha e amarela, camada sobre camada. Por dez anos, todas as águias dos escudos da irmandade foram pintadas com ele.\n"
+
+msgid "旧盾片"
+msgstr "Pedaço de escudo velho"
+
+msgid "巴掌大的一片旧盾，硬木蒙皮，边上是参差的裂口。盾面上残着一截红漆，红漆上一只鹰的半边翅膀，金粉掉得只剩几道，翅膀还是展着的。\n"
+msgstr "Um pedaço de escudo velho do tamanho da palma, de madeira dura forrada de couro, com as bordas irregulares por onde rachou. Na face resta uma faixa de tinta vermelha e, sobre o vermelho, meia asa de águia, com o dourado gasto até sobrarem poucos riscos. A asa continua aberta.\n"
+
+msgid "拨了拨铜灯的灯芯，没有抬头。"
+msgstr " apara o pavio da lâmpada de bronze sem erguer os olhos."
+
+msgid "盾娘今年漆的鹰，换了个样子。"
+msgstr "As águias que a Escudeira pintou este ano estão diferentes."
+
+msgid "收着的翅膀，也是鹰。"
+msgstr "De asas recolhidas também é uma águia."
+
+msgid "崖上那十面，我明年不漆了。"
+msgstr "Aqueles dez da falésia... ano que vem eu não pinto mais nenhum."
+
+msgid "敛翼"
+msgstr "Asas recolhidas"
+
+msgid "和展翼是一招。盾还那样举，剑还从盾底下出——翅膀收着就是了。"
+msgstr "É o mesmo golpe que 'Asas abertas'. O escudo se ergue igual, a espada sai igual por baixo; só que as asas ficam recolhidas."
+
+msgid "鹰收翅膀。"
+msgstr "Uma águia que recolhe as asas."
+
+msgid "旧盾"
+msgstr "Escudo velho"
+
+msgid "扔了。海收着它。"
+msgstr "Joguei. Agora quem guarda é o mar."
+
+msgid "天黑以后，崖上。"
+msgstr "Depois que escurecer. Na falésia."
+
+msgid "到案子这边来说。"
+msgstr "Venha até a mesa que a gente conversa."
+
+msgid "会里的盾，哪一面不旧。"
+msgstr "Que escudo da irmandade não é velho?"
+
+msgid "手里的锤子停了，侧过头，看了一眼墙角那面裂了的旧盾。"
+msgstr " para o martelo na mão, vira a cabeça e olha de relance o velho escudo rachado no canto."
+
+msgid "这几天海上风大。"
+msgstr "Esses dias o vento está forte no mar."
+
+msgid "你得空，到案子这边来。有件事。"
+msgstr "Quando tiver um tempo, venha até a mesa. Tem um assunto."
+
+#~ msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+#~ msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelado, onde o vento mal deixa ficar de pé e o capim cresce rente ao chão. Na ponta leste fica uma cabana baixa de pedra, de pedras esquadrejadas assentadas ao modo de Daqin, com a porta para o leste, de costas para o vento: antigamente a irmandade vigiava os navios daqui, e um navio vindo do oeste veria primeiro o fogo desta cabana. Dentro há um braseiro de ferro. Ao longo da beira da falésia, dez escudos grandes ficam em fila, com a face para o oeste, para o mar, e em cada um há uma águia de asas abertas pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova. Abaixo fica a Estrada da Falésia.\n"
+
+#~ msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
+#~ msgstr "Sobre a mesa há um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo, e a tinta ainda não secou de todo.\n"
+
+msgid "把漆罐的盖子一个一个按紧。"
+msgstr " aperta bem as tampas dos potes de tinta, uma por uma."
+
+msgid "天黑以后，海崖道半腰那条小路，往上走。"
+msgstr "Depois que escurecer: a trilha no meio da Estrada da Falésia, e para cima."
+
+msgid "案子上的漆罐都盖着。她不在。\n"
+msgstr "Os potes de tinta da mesa estão todos tampados. Ela não está.\n"
+
+msgid "从墙角搬过一面旧盾，靠在案子边上。盾面上的鹰早没了颜色，一道裂口从上到下，拿皮条捆着。"
+msgstr " traz um velho escudo do canto e o encosta na mesa. A águia dele perdeu a cor faz tempo; uma rachadura o atravessa de cima a baixo, amarrada com tiras de couro."
+
+msgid "这是他的盾。我男人的。"
+msgstr "Este é o escudo dele. Do meu marido."
+
+msgid "十年前他驾船往西边去，找大秦。船走那天早上，他嫌这面裂了，换了一面新的带走。这面留在家里。"
+msgstr "Dez anos atrás ele partiu para o oeste, procurando Daqin. Na manhã em que o barco saiu, achou este rachado demais e levou um novo. Este ficou em casa."
+
+msgid "会首不让动它。他说，盾在，人就在。"
+msgstr "O chefe não deixa ninguém mexer nele. Diz que, enquanto o escudo estiver aqui, o homem também está."
+
+msgid "拿指节敲了敲那道裂口。"
+msgstr " bate na rachadura com o nó dos dedos."
+
+msgid "我要把它扔进海里，从海崖上。"
+msgstr "Vou jogá-lo no mar. Do alto da falésia."
+
+msgid "会首还在等他。……这件事，别告诉安敦。"
+msgstr "O chefe ainda espera por ele. ...Não conte isto ao Andun."
+
+msgid "天黑以后，你陪我上崖。"
+msgstr "Depois que escurecer, suba a falésia comigo."
+
+msgid "莉维娅在等你回答："
+msgstr "Lívia espera sua resposta:"
+
+msgid "答应她，不告诉安敦"
+msgstr "Aceitar e não contar ao Andun"
+
+msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
+msgstr "Aceitar subir a falésia com Lívia e, por ela, esconder isso do seu mestre.\nSó vocês dois vão saber; Andun não vai saber.\nAceitar?"
+
+msgid "点了点头，把旧盾靠回墙角。"
+msgstr " assente e torna a encostar o velho escudo no canto."
+
+msgid "天黑以后，海崖道半腰那条小路，往上走。崖顶上有间石屋。"
+msgstr "Depois que escurecer: a trilha no meio da Estrada da Falésia, e para cima. Lá no alto tem uma cabana de pedra."
+
+msgid "看了你一眼，把旧盾靠回墙角。"
+msgstr " olha para você um instante e torna a encostar o velho escudo no canto."
+
+msgid "那就当我没说。盾，接着漆。"
+msgstr "Então faça de conta que eu não disse nada. De volta aos escudos."
+
+msgid "十面盾"
+msgstr "Dez escudos"
+
+msgid "看盾"
+msgstr "Olhar os escudos"
+
+msgid "崖顶上风大得站不稳。崖边一溜立着十面大盾，盾面朝西，对着黑沉沉的海，每一面上都漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，南头这面还亮着。\n"
+msgstr "No topo o vento mal deixa ficar de pé. Ao longo da beira, dez escudos grandes ficam em fila, com a face para o oeste, para o mar negro, e em cada um há uma águia de asas abertas pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo; a deste, ao sul, ainda brilha.\n"
+
+msgid "站在第十面盾旁边，背上背着一面旧盾。盾裂了，一道口子从上到下，拿皮条捆着。"
+msgstr " está ao lado do décimo escudo, com um escudo velho nas costas. Ele está rachado, com uma fenda de cima a baixo amarrada com tiras de couro."
+
+msgid "船走的那一天，我每年漆一面，立在这儿，朝西。十年，十面。"
+msgstr "Todo ano, no dia em que o barco partiu, eu pinto um e o finco aqui, virado para o oeste. Dez anos, dez escudos."
+
+msgid "会里的人说，盾娘在等。会首也这么想。……等，是他们替我等的。"
+msgstr "Na irmandade dizem que a Escudeira está esperando. O chefe também acha. ...A espera, são eles que fazem por mim."
+
+msgid "把背上的旧盾解下来，抱在怀里看了一会儿。"
+msgstr " tira o escudo velho das costas e o segura nos braços um tempo, olhando para ele."
+
+msgid "盾在，会首就觉得人还在。"
+msgstr "Enquanto o escudo estiver aqui, o chefe acha que o homem também está."
+
+msgid "她走到崖边，把那面裂盾举过头顶，扔了出去。盾在风里翻了两翻，落下去，听不见一点声音。\n"
+msgstr "Ela caminha até a beira da falésia, ergue o escudo rachado acima da cabeça e o arremessa. O escudo dá duas voltas no vento e cai, sem que se ouça nada.\n"
+
+msgid "海上的风一下子大了，呼地压上崖顶，十面盾一齐响了一声。\n"
+msgstr "De repente o vento do mar aumenta e desaba rugindo sobre o topo; os dez escudos ressoam ao mesmo tempo.\n"
+
+msgid "进屋去。这风，一时半会儿停不了。"
+msgstr "Entre. Esse vento não vai parar tão cedo."
+
+msgid "崖边只有风，和十面朝西的盾。她说天黑以后，在这儿。\n"
+msgstr "Na beira só há vento e dez escudos virados para o oeste. Ela disse que aqui, depois que escurecer.\n"
+
+msgid "十面盾立在崖边，朝着西边的海。前九面上的鹰都展着翅膀；第十面上那只，两只翅膀收在身侧，漆还新。\n"
+msgstr "Dez escudos ficam na beira da falésia, de frente para o mar do oeste. As águias dos nove primeiros estão de asas abertas; a do décimo está com as duas asas recolhidas junto ao corpo, e a tinta ainda é nova.\n"
+
+msgid "十面大盾立在崖边，盾脚埋进土里，盾面朝西，对着海。每一面上漆着一只展翅的鹰，北头那面的漆早叫海风吹白了，越往南越新。\n"
+msgstr "Dez escudos grandes ficam na beira da falésia, com o pé enterrado no chão e a face para o oeste, para o mar. Em cada um há uma águia de asas abertas pintada; a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova.\n"
+
+msgid "火盆"
+msgstr "Braseiro"
+
+msgid "石屋里方方正正，四壁是大块的石头，缝里塞着干草。铁火盆里几块炭还红着，风从门缝里钻进来，火苗一伏一伏。\n"
+msgstr "A cabana de pedra é quadrada; as quatro paredes são de grandes blocos de pedra, com palha seca enfiada nas frestas. No braseiro de ferro algumas brasas ainda estão acesas; o vento entra pela fresta da porta, e a chama se abaixa e se levanta.\n"
+
+msgid "在火盆边坐下，把手伸到火上烤了烤。"
+msgstr " senta-se junto ao braseiro e estende as mãos sobre o fogo."
+
+msgid "早年会里的人在这儿看船。西边来的船，先看见这屋里的火。"
+msgstr "Antigamente a irmandade vigiava os navios daqui. Um navio vindo do oeste via primeiro o fogo desta cabana."
+
+msgid "十年了，没有船从西边来。"
+msgstr "Dez anos, e nenhum navio do oeste."
+
+msgid "看着火，很久没说话。"
+msgstr " olha o fogo e fica muito tempo sem dizer nada."
+
+msgid "会首不会知道今天的事。会里也不会知道。"
+msgstr "O chefe não vai saber de hoje. A irmandade também não."
+
+msgid "风停之前，我不下去。你要下去，现在还下得去；要留，就把门掩上。"
+msgstr "Não desço enquanto o vento não parar. Se quiser descer, ainda dá. Se for ficar, encoste a porta."
+
+msgid "掩上门，留下"
+msgstr "Encostar a porta e ficar"
+
+msgid "掩上石屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n学到的还是那一招，改叫「敛翼」：同一招，一样强。\n要留下吗？"
+msgstr "Encostar a porta da cabana de pedra e esperar com ela o vento parar.\nO que vier depois desta noite só vocês dois vão saber; a Irmandade do Escudo de Ferro não vai saber.\nO golpe aprendido continua o mesmo, mas passa a se chamar \"Asas recolhidas\": o mesmo golpe, igualmente forte.\nFicar?"
+
+msgid "你把门掩上了。风声隔远了一点，火苗直了起来。\n"
+msgstr "Você encosta a porta. O som do vento se afasta um pouco, e a chama se endireita.\n"
+
+msgid "把盘在脑后的辫子解下来，蓝布叠好，搁在膝上。"
+msgstr " solta a trança presa na nuca, dobra o pano azul e o deixa sobre o joelho."
+
+msgid "后来炭一块一块地暗下去，火盆灭了。\n"
+msgstr "Mais tarde as brasas vão escurecendo uma a uma, e o braseiro se apaga.\n"
+
+msgid "天亮的时候风停了。她不在屋里。你出了门，看见她蹲在崖边第十面盾前头，手边一罐漆。\n"
+msgstr "Ao amanhecer o vento parou. Ela não está na cabana. Você sai e a vê agachada na beira da falésia diante do décimo escudo, com um pote de tinta ao lado.\n"
+
+msgid "蘸了漆，把第十面盾上那只鹰的两只翅膀，一笔一笔改成收着的。"
+msgstr " molha o pincel e, traço a traço, repinta as duas asas da águia do décimo escudo como recolhidas."
+
+msgid "鹰飞了十年，也该收一收翅膀了。"
+msgstr "A águia voou dez anos. Já é hora de recolher um pouco as asas."
+
+msgid "那一招，往后叫「敛翼」吧。盾还那样举，剑还从盾底下出，只是翅膀收着。"
+msgstr "Aquele golpe, daqui em diante, chame de \"Asas recolhidas\". O escudo se ergue igual, a espada sai igual por baixo, só que com as asas recolhidas."
+
+msgid "把手里那支漆笔递给你。笔杆是一截鹰羽的翎管。"
+msgstr " lhe estende o pincel que tem na mão. O cabo é um pedaço de pena de águia."
+
+msgid "我漆了十年鹰的笔。往后，用不着漆那么多了。"
+msgstr "O pincel com que pintei águias por dez anos. Daqui em diante, não vou precisar pintar tantas."
+
+msgid "她把漆罐收好，先下崖去了。\n"
+msgstr "Ela guarda o pote de tinta e desce a falésia antes de você.\n"
+
+msgid "告辞，到门外守着火"
+msgstr "Despedir-se e cuidar do fogo lá fora"
+
+msgid "不留了，到石屋外头守着火，等天亮。\n她会给你一片漆着鹰的旧盾片，那一招还叫「展翼」。\n要出去吗？"
+msgstr "Não ficar: cuidar de um fogo do lado de fora da cabana de pedra e esperar o amanhecer.\nEla lhe dará um pedaço de escudo velho com uma águia pintada, e o golpe continua se chamando \"Asas abertas\".\nSair?"
+
+msgid "也好。火别让它灭了。"
+msgstr "Tudo bem. Não deixe o fogo apagar."
+
+msgid "你从火盆里引了火，在门外背风的墙根下拢了一小堆，守着它坐了一夜。屋里一直没有声音。\n"
+msgstr "Você pega fogo do braseiro, monta uma pequena fogueira do lado de fora, junto à parede, ao abrigo do vento, e passa a noite toda junto dela. De dentro não vem nenhum som.\n"
+
+msgid "天亮的时候风停了。她推门出来，看了一会儿崖边那十面盾。鹰都展着翅膀，朝着西边的海。\n"
+msgstr "Ao amanhecer o vento parou. Ela empurra a porta e sai, e fica um tempo olhando os dez escudos da beira da falésia. Todas as águias estão de asas abertas, voltadas para o mar do oeste.\n"
+
+msgid "那一招，还叫「展翼」。会首要的鹰，翅膀都得展着。"
+msgstr "Aquele golpe continua se chamando \"Asas abertas\". O chefe quer todas as águias de asas abertas."
+
+msgid "从怀里摸出一片巴掌大的旧盾片，递给你。"
+msgstr " tira do peito um pedaço de escudo velho do tamanho da palma e o entrega a você."
+
+msgid "那面盾裂下来的一片，我留着的。你拿着吧。"
+msgstr "Um pedaço que rachou daquele escudo. Eu guardei. Fique com ele."
+
+msgid "她先下崖去了。\n"
+msgstr "Ela desce a falésia antes de você.\n"
+
+msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的炭。\n"
+msgstr "Um braseiro de ferro, com cinza fria no fundo e alguns carvões meio queimados na borda.\n"
+
+msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelado, onde o vento mal deixa ficar de pé e o capim cresce rente ao chão. Na ponta leste fica uma cabana baixa de pedra, de pedras esquadrejadas assentadas ao modo de Daqin, com a porta para o leste, de costas para o vento: antigamente a irmandade vigiava os navios daqui, e um navio vindo do oeste veria primeiro o fogo desta cabana. Dentro há um braseiro de ferro. Ao longo da beira da falésia, dez escudos grandes ficam em fila, com a face para o oeste, para o mar, e em cada um há uma águia pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova. Abaixo fica a Estrada da Falésia.\n"
+
+msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
+msgstr "Junto à janela está encostado um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo.\n"

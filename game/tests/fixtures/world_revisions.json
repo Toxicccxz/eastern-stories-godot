@@ -224,6 +224,11 @@
 			"revision": "SOURCE_ENTRY_TYPHOON_V1",
 			"spawn_points": 908,
 			"fingerprint": "0e28148a5ab3b437c5c606d1e9c051db1561df13c980fd3d9d1be42a9eec65f7"
+		},
+		{
+			"revision": "SOURCE_ENTRY_CLIFF_HUT_V1",
+			"spawn_points": 909,
+			"fingerprint": "21131a0f538d367d7c518f6a5754f522883b6dc407b3575180a1d21a323b6c48"
 		}
 	]
 }

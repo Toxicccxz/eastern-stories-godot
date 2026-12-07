@@ -23,12 +23,18 @@
             [640, 1344, 40, 120, 120, 8],
             [640, 1504, 40, 120, 120, 6],
             [640, 1648, 40, 112, 112, 0, "the steps down to the dock"]
+          ]],
+          "track": [[
+            [592, 800, 32, 32, 32, 2, "师娘彩蛋 番坊 T3: a goat track trodden up the cliff wall from the road's middle"],
+            [664, 776, 32, 32, 32, 4],
+            [744, 744, 32, 32, 32, 2, "its head, where it climbs out of sight to the old boat-watch hut on the cliff top (fanfang.cliff_hut)"]
           ]]
         },
         "steps": [
           {"op": "freeze"},
           {"op": "blobs", "note": "the headland's open turf, and where the foot opens out above the dock", "amp": 0.2, "seed": [0.013, 0.007], "blobs": [[704, 320, 176, 168], [608, 1440, 168, 150]]},
           {"op": "lines", "group": "road"},
+          {"op": "lines", "group": "track"},
           {"op": "clip"},
           {"op": "separate"},
           {"op": "drop_pockets", "from": "CliffTopValleyArrival"},
@@ -48,20 +54,22 @@
       },
       "scene": {
         "style": "map", "root": "FanfangCliffRoad", "map": "fanfang.cliff_road", "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
-        "shapes": {"Rect_96_32": [96, 32], "Rect_64_32": [64, 32]},
+        "shapes": {"Rect_96_32": [96, 32], "Rect_64_32": [64, 32], "Rect_32_32": [32, 32]},
         "nodes": [
           {"generated": "captions"},
           {"node": "caption", "name": "ValleyLabel", "at": [688, 36], "text": "北 · 忘情谷外 · 玉螺湖村", "size": 12},
           {"node": "caption", "name": "DockLabel", "at": [640, 1700], "text": "南 · 番坊码头", "size": 14},
           {"node": "passage", "name": "ValleyPassage", "id": "fanfang.cliff_top.north", "at": [688, 96], "shape": "Rect_96_32"},
-          {"node": "passage", "name": "DockPassage", "id": "fanfang.cliff_foot.south", "at": [640, 1632], "shape": "Rect_96_32"}
+          {"node": "passage", "name": "DockPassage", "id": "fanfang.cliff_foot.south", "at": [640, 1632], "shape": "Rect_96_32"},
+          {"node": "passage", "name": "HutPassage", "id": "fanfang.cliff_path.up", "at": [736, 744], "shape": "Rect_32_32"}
         ],
         "zones": [{"generated": "zones"}],
         "spawn_points": [
           {"name": "CliffTopValleyArrival", "at": [688, 176], "id": "fanfang.cliff_top.valley_arrival"},
           {"name": "CliffFootDockReturn", "at": [640, 1552], "id": "fanfang.cliff_foot.dock_return"},
           {"name": "CliffPathPorter1", "at": [612, 744], "id": "fanfang.cliff_path.porter.1"},
-          {"name": "CliffPathPorter2", "at": [500, 912], "id": "fanfang.cliff_path.porter.2"}
+          {"name": "CliffPathPorter2", "at": [500, 912], "id": "fanfang.cliff_path.porter.2"},
+          {"name": "CliffPathHutReturn", "at": [664, 776], "id": "fanfang.cliff_path.hut_return"}
         ],
         "interactions": [
           {"name": "ShrineInteraction", "id": "fanfang.cliff_top.landmark.shrine", "at": [552, 384], "shape": "Rect_64_32"},
@@ -255,6 +263,514 @@
         }
       }
     },
+    "cliff_hut": {
+      "note": "师娘彩蛋 番坊 T3 (DECISIONS「崖上那一夜与敛翼」): the bare cliff top above the 海崖道, up a goat track from the road (native:fanfang/cliff_hut), a place of the game's own: an old boat-watch hut of squared stone the 大秦 men built when they first came, its door to the east out of the wind, an iron fire basin inside; along the west edge, facing the sea, the ten great shields 莉维娅 has painted and set up one a year since her husband sailed west, the oldest bleached by the wind, the newest still bright. The way down is the track back to the road.",
+      "file": "fanfang_cliff_hut.tscn",
+      "draw": {
+        "technique": "canvas",
+        "base": "cliff",
+        "bounds": [
+          0,
+          0,
+          896,
+          704
+        ],
+        "zones": {
+          "fanfang.cliff_hut_room": [
+            192,
+            64,
+            864,
+            672,
+            "grass"
+          ]
+        },
+        "steps": [
+          {
+            "op": "freeze"
+          },
+          {
+            "op": "blobs",
+            "note": "the bare cliff top, and the head of the track down at its south-east corner",
+            "amp": 0.16,
+            "seed": [
+              0.011,
+              0.009
+            ],
+            "blobs": [
+              [
+                520,
+                368,
+                380,
+                300
+              ],
+              [
+                744,
+                600,
+                104,
+                72
+              ]
+            ]
+          },
+          {
+            "op": "clip"
+          },
+          {
+            "op": "separate"
+          },
+          {
+            "op": "fill",
+            "fills": [
+              [
+                "chasm",
+                0,
+                0,
+                208,
+                704,
+                "the drop to the sea (voxel: cliffs.sink, water.open_sea past the map)"
+              ]
+            ]
+          },
+          {
+            "op": "fill",
+            "note": "the hut: squared stone, its door east out of the wind (voxel: game/data/fanfang/voxel/cliff_hut.json)",
+            "fills": [
+              [
+                "floor_shop",
+                528,
+                192,
+                720,
+                416,
+                "the hut's floor of flagstones"
+              ],
+              [
+                "wall",
+                512,
+                176,
+                736,
+                192,
+                "the hut's north wall"
+              ],
+              [
+                "wall",
+                512,
+                416,
+                736,
+                432,
+                "its south wall"
+              ],
+              [
+                "wall",
+                512,
+                192,
+                528,
+                416,
+                "its west wall, to the sea"
+              ],
+              [
+                "wall",
+                720,
+                192,
+                736,
+                272,
+                "its east wall, the doorway in it"
+              ],
+              [
+                "wall",
+                720,
+                336,
+                736,
+                416
+              ],
+              [
+                "blocked",
+                592,
+                272,
+                624,
+                304,
+                "the iron fire basin (fanfang.cliff_hut_room.brazier)",
+                {
+                  "look": {
+                    "kind": "brazier"
+                  }
+                }
+              ],
+              [
+                "blocked",
+                544,
+                368,
+                592,
+                400,
+                "a pile of firewood and charcoal by the wall",
+                {
+                  "look": {
+                    "kind": "firewood"
+                  }
+                }
+              ]
+            ]
+          },
+          {
+            "op": "fill",
+            "note": "the ten great shields along the west edge, facing the sea, oldest north (fanfang.cliff_hut_room.shields)",
+            "fills": [
+              [
+                "blocked",
+                224,
+                96,
+                256,
+                128,
+                "the first: its paint gone white in ten years of sea wind",
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "a8908a",
+                      "c8c0a8",
+                      "6a6660",
+                      "8a7a6a"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                144,
+                256,
+                176,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "a48078",
+                      "c4b898",
+                      "646058",
+                      "84745e"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                192,
+                256,
+                224,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "a07068",
+                      "c0b088",
+                      "5e5a52",
+                      "7e6e56"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                240,
+                256,
+                272,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "9c6258",
+                      "bea878",
+                      "58544c",
+                      "786850"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                288,
+                256,
+                320,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "98544a",
+                      "bca070",
+                      "524e48",
+                      "72624a"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                336,
+                256,
+                368,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "94483e",
+                      "c09c62",
+                      "4c4844",
+                      "6e5e46"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                384,
+                256,
+                416,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "903e34",
+                      "c49a58",
+                      "484440",
+                      "6a5a42"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                432,
+                256,
+                464,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "8c362c",
+                      "c89a50",
+                      "44403c",
+                      "66563e"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                480,
+                256,
+                512,
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "8a2e26",
+                      "cc9e4c",
+                      "403e3a",
+                      "62523a"
+                    ]
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                528,
+                256,
+                560,
+                "the tenth, last year's: still bright, the eagle's wings spread",
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "colors": [
+                      "8a2a22",
+                      "d6b862",
+                      "3e3a36",
+                      "b89040"
+                    ],
+                    "until": {
+                      "mark": "崖上留下了"
+                    }
+                  }
+                }
+              ],
+              [
+                "blocked",
+                224,
+                528,
+                256,
+                560,
+                "the tenth repainted the dawn after the one who stayed: its eagle's wings folded",
+                {
+                  "look": {
+                    "kind": "great_shield",
+                    "rotation": 270,
+                    "height": 1.9,
+                    "width": 1.0,
+                    "wings": "folded",
+                    "colors": [
+                      "8a2a22",
+                      "d6b862",
+                      "3e3a36",
+                      "b89040"
+                    ],
+                    "present": {
+                      "mark": "崖上留下了"
+                    }
+                  }
+                }
+              ]
+            ]
+          },
+          {
+            "op": "drop_pockets",
+            "from": "CliffHutArrival"
+          }
+        ],
+        "reach_from": "CliffHutArrival",
+        "caption_near": {
+          "fanfang.cliff_hut_room": [
+            432,
+            112
+          ]
+        }
+      },
+      "scene": {
+        "style": "map",
+        "root": "FanfangCliffHut",
+        "map": "fanfang.cliff_hut",
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {
+          "Rect_32_32": [
+            32,
+            32
+          ]
+        },
+        "nodes": [
+          {
+            "generated": "captions"
+          },
+          {
+            "node": "caption",
+            "name": "DownLabel",
+            "at": [
+              776,
+              668
+            ],
+            "text": "下 · 海崖道",
+            "size": 12
+          },
+          {
+            "node": "passage",
+            "name": "DownPassage",
+            "id": "fanfang.cliff_hut_room.down",
+            "at": [
+              784,
+              624
+            ],
+            "shape": "Rect_32_32"
+          },
+          {
+            "node": "service",
+            "name": "ShieldsService",
+            "id": "fanfang.cliff_hut_room.shields",
+            "at": [
+              296,
+              496
+            ],
+            "text": "十面盾 · 看盾"
+          },
+          {
+            "node": "service",
+            "name": "BrazierService",
+            "id": "fanfang.cliff_hut_room.brazier",
+            "at": [
+              608,
+              336
+            ],
+            "text": "火盆 · 坐下"
+          }
+        ],
+        "zones": [
+          {
+            "generated": "zones"
+          }
+        ],
+        "spawn_points": [
+          {
+            "name": "CliffHutArrival",
+            "at": [
+              712,
+              568
+            ],
+            "id": "fanfang.cliff_hut_room.arrival"
+          },
+          {
+            "name": "CliffHutLivia1",
+            "at": [
+              336,
+              528
+            ],
+            "id": "fanfang.cliff_hut_room.livia.1"
+          },
+          {
+            "name": "CliffHutEdge",
+            "at": [
+              320,
+              480
+            ],
+            "id": "fanfang.cliff_hut_room.edge"
+          },
+          {
+            "name": "CliffHutOutside",
+            "at": [
+              768,
+              304
+            ],
+            "id": "fanfang.cliff_hut_room.outside"
+          }
+        ],
+        "interactions": [],
+        "presentation": {
+          "script": "res://presentation/voxel/world_voxel_view.gd",
+          "layout": "res://data/fanfang/voxel/cliff_hut.json"
+        }
+      }
+    },
     "bazaar": {
       "note": "番坊 A: the bazaar's one street of beaten earth running east from the dock road, crowded with stalls and low houses — west the felt-and-glass stalls, the 市舶司's grey-walled compound on the south side (an interior map); east the spice sacks and the coppersmith's rack, the black-stone 拜火祠 across the street's east end with its door onto the fire hall (番坊 B); a short lane north to 铁盾会's gate with its two great shields, the gate open onto its yard (番坊 B); and off the east end between the spice seller's and the hostel a lane of beaten earth sloping south to 日陀罗寺's red wall (寺前坡道, 番坊 B).",
       "file": "fanfang_bazaar.tscn",
@@ -414,9 +930,11 @@
           ["blocked", "fanfang.shield_workshop", ["rel", 0.32, 0.08], 3.6, 0.7, "the rack of round shields waiting to be mended, some split at the rim, some lost their paint (native:fanfang/shield_workshop: 靠墙的架子上竖着十几面等着修的圆盾)", {"look": {"kind": "shield_rack", "shields": 5, "face": "9a6a4a", "boss": "8a7a60", "rim": "5a4a3a"}}],
           ["blocked", "fanfang.shield_workshop", ["rel", 0.07, 0.42], 0.7, 2.6, {"look": {"kind": "shield_rack", "shields": 3, "face": "cfc2a8", "rotation": 90}}],
           ["blocked", "fanfang.shield_workshop", ["rel", 0.62, 0.2], 3.0, 1.1, "the long bench under the window: lacquer pots, brushes, a little hammer, eagles drawn in charcoal (窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样)", {"look": {"kind": "table", "set": "lacquer", "wood": "6a4a32"}}],
-          ["blocked", "fanfang.shield_workshop", ["rel", 0.88, 0.1], 0.9, 0.5, "a new shield propped by the window, the eagle's wings spread (会首要的鹰，翅膀都是展着的)", {"look": {"kind": "great_shield", "height": 1.2, "width": 0.8, "colors": ["8a2a22", "d6b862", "3e3a36", "b89040"]}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.88, 0.1], 0.9, 0.5, "a new shield propped by the window, the eagle's wings spread (会首要的鹰，翅膀都是展着的)", {"look": {"kind": "great_shield", "height": 1.2, "width": 0.8, "colors": ["8a2a22", "d6b862", "3e3a36", "b89040"], "until": {"mark": "崖上留下了"}}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.88, 0.1], 0.9, 0.5, "师娘彩蛋 番坊 T3: for one who stayed on the 海崖, the new shield by the window has its eagle's wings folded (窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧)", {"look": {"kind": "great_shield", "height": 1.2, "width": 0.8, "wings": "folded", "colors": ["8a2a22", "d6b862", "3e3a36", "b89040"], "present": {"mark": "崖上留下了"}}}],
           ["blocked", "fanfang.shield_workshop", ["rel", 0.86, 0.84], 0.9, 0.9, "the brazier drying the fresh lacquer (墙角一盆炭火，烘着刚上过漆的盾面)", {"look": {"kind": "brazier"}}],
-          ["blocked", "fanfang.shield_workshop", ["rel", 0.3, 0.84], 0.9, 0.7, "the anvil the rims are beaten straight on", {"look": {"kind": "anvil"}}]
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.3, 0.84], 0.9, 0.7, "the anvil the rims are beaten straight on", {"look": {"kind": "anvil"}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.1, 0.9], 0.9, 0.5, "师娘彩蛋 番坊 T3: her husband's old shield leaning in the corner, split from rim to foot and bound with straps, the eagle long faded (墙角那面裂了的旧盾); gone once she has thrown it off the 海崖", {"look": {"kind": "great_shield", "height": 1.2, "width": 0.8, "cracked": true, "colors": ["5a3a30", "7a6a4a", "3e3a36", "4a3a2a"], "until": {"mark": "盾扔下崖了"}}}]
         ],
         "placed": {
           "fanfang.hall.andun.1": ["fanfang.hall", ["rel", 0.5, 0.4]],

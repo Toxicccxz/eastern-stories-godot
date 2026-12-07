@@ -1,0 +1,91 @@
+{
+  "indoor": false,
+  "cutaway_rooms": true,
+  "camera_size": 20,
+  "note": "崖上石屋 (native:fanfang/cliff_hut; 师娘彩蛋 番坊 T3, DECISIONS「崖上那一夜与敛翼」): the bare cliff top above the 海崖道 — grey-green turf flattened by the wind, thrift and lichen, salt-white stones — and the sea far below to the west under the sky. On its east side an old boat-watch hut of squared grey stone, the 大秦 way of building, its door to the east out of the wind, cut away to show the inside: an iron fire basin with charcoal, a heap of firewood, a lamp niche, a coil of rope, old net on a peg. Along the west edge, facing the sea, ten great shields on their feet in the turf, the eagles on them from bleached white (the first, north) to bright red and gilt (the tenth, south); round their feet, stones heaped against the wind. Old and used: the track up worn bare, a fire-blackened ring on the flags, gulls below the edge.",
+  "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 2.4, "top": "6a7458", "bottom": "3a3630", "strata": ["4e4842", "5a544c", "443e38"]},
+  "cliffs": {
+    "kinds": ["cliff", "chasm"],
+    "low": 0.6,
+    "high": 4.0,
+    "rise": 200,
+    "step": 0.5,
+    "rough": 0.5,
+    "keep": 200,
+    "trim": ["cliff"],
+    "grooves": 0.1,
+    "strata": ["4a4440", "56504a", "3e3a36", "625a52", "48423c", "524c46"],
+    "tops": ["6a7656", "76805e", "5e6a4e", "828a66"],
+    "moss": {"colors": ["4e5e3e", "5a6a46"], "amount": 0.25, "hang": 1.2},
+    "sink": {"kinds": ["chasm"], "depth": 7.0, "rough": 0.4, "bed": "deep_water", "bed_level": 0.5, "floor": ["1e2a2e", "24323a"], "strata": ["3e3a36", "4a4440", "56504a", "443e3a", "5e5650", "38342f"], "gloom": 0.35, "note": "the sea cliff under the shields: the rock drops away to the surf far below"}
+  },
+  "exit_trails": {
+    "fanfang.cliff_hut_room.down": {"cells": 4, "kind": "path", "width": 3},
+    "note": "the goat track goes down over the south-east lip to the 海崖道"
+  },
+  "palette": {"wall": "6e6a62"},
+  "wall_height": 2.4,
+  "low_walls": [[512, 416, 736, 432], [720, 176, 736, 432]],
+  "low_walls_left": [[512, 416, 736, 432], [512, 176, 528, 432]],
+  "wall_looks": [
+    {"rect": [512, 176, 736, 432], "style": "brick", "mortar": "4a4640", "colors": ["6e6a62", "7a766c", "625e58", "86827a"], "note": "squared grey stone laid the 大秦 way, salt-white in the joints, lichen on the sea side"}
+  ],
+  "ground": {
+    "grass": {"colors": ["76845e", "829066", "6a7856"], "note": "the cliff top's turf, flattened by the wind"},
+    "floor_shop": {"style": "paving", "stones": ["5e5a54", "68645e", "56524c", "726e66"], "worn": ["7e7a72", "8a867e"], "bed": "3e3a36", "mud": "4a4640", "crack": "3a3632", "moss": "5a6a4a", "moss_chance": 0.04, "note": "the hut's flags, a ring burnt black round the fire basin"},
+    "path": {"style": "scree", "colors": ["6e6a62", "7a766c", "64605a"], "gravel": 0.5, "stones": 0.06, "pebbles": ["9a968c", "86827a", "aaa69c"], "note": "the track worn bare to the rock"},
+    "boundary": {"colors": ["5e6c4e", "687656", "74805c"]}
+  },
+  "ground_tints": {"bank": "5a5650", "mud": "6a6658", "chips": ["9a968c", "8a867c", "aaa69c"], "dust": "d8dcd8", "grit": "e4e8e4"},
+  "water": {
+    "kinds": {
+      "deep_water": {"colors": ["7aa4a8", "54848e", "3a6674", "2c5262"], "depth": 220, "flow": [0.08, 0.02], "speed": 0.3, "swell": 0.02, "swell_speed": 1.4, "foam": 0.05, "rock_foam": 0.9, "bank_foam": 0.6, "foam_color": "f0f4f2", "bank": ["3e3a36", "4a4440", "56504a"], "sky": 0.2, "glint": "6a96a0", "sunset": {"color": "f0904a", "amount": 0.42}, "note": "the sea far below the cliff, white where it breaks"}
+    },
+    "open_sea": {"kind": "chasm", "rects": [[-960, -800, 208, 1500]], "note": "the sea runs on west under the sky, down at the cliff's foot"}
+  },
+  "flora": {
+    "grass_density": 0.8,
+    "density": {"grass": 0.95, "floor_shop": 0.0, "path": 0.0, "boundary": 0.5},
+    "flower_threshold": 0.4,
+    "blossom_trees": 0.0,
+    "tree_types": ["stunted_pine", "scrub"],
+    "tree_kinds": ["boundary"],
+    "tree_chance": 0.2,
+    "tree_spacing": 96,
+    "cliff_tufts": 0.18,
+    "cliff_flowers": 0.05,
+    "cliff_trees": 0.02,
+    "cliff_tree_types": ["stunted_pine", "shrub"],
+    "outcrop_colors": ["6e6a62", "7a766c", "5e5a54"],
+    "wind": 1.0,
+    "butterflies": 0,
+    "meadows": [
+      {"rect": [272, 96, 512, 640], "on": ["grass"], "scale": [0.7, 1.1], "density": 0.6, "tufts": 3, "note": "草都贴着地长: low turf and thrift between the shields and the hut"}
+    ]
+  },
+  "ambience": {
+    "birds": [
+      {"at": [80, 360], "radius": 260, "count": 3, "height": 2, "color": "e4e4e0", "note": "gulls hanging in the wind below the edge"}
+    ],
+    "dust": [
+      {"rect": [208, 96, 400, 640], "count": 8, "color": "dde6e6", "wind": [0.6, -0.1], "note": "spray blown up over the edge, past the shields"}
+    ]
+  },
+  "props": [
+    {"kind": "trail", "points": [[784, 640], [744, 600], [704, 560], [656, 480], [736, 360], [728, 304]], "color": "8a8880", "note": "the track worn up from the lip to the hut's door"},
+    {"kind": "glow", "at": [608, 288], "color": "ff9a50", "day": 0.0, "night": 0.9, "range": 5.0, "height": 0.8, "flicker": 0.6, "note": "the fire basin's glow on the stone, the light the boats from the west would see"},
+    {"kind": "stains", "at": [608, 288], "size": [72, 64], "count": 6, "colors": ["2e2a26", "36322e", "26221e"], "note": "a ring burnt black on the flags round the basin"},
+    {"kind": "rope_coil", "at": [688, 208], "size": [20, 20], "colors": ["a8925a", "8f7a48", "b8a26a"]},
+    {"kind": "clutter", "at": [544, 208], "size": [40, 24], "items": ["basket", "bundle"], "note": "a basket of charcoal and a rolled blanket by the sea wall"},
+    {"kind": "rock_pile", "at": [240, 76], "size": [56, 28], "count": 5, "colors": ["8a867c", "96928a", "7a766c"], "note": "stones heaped against the wind at the first shield's foot"},
+    {"kind": "rock_pile", "at": [272, 584], "size": [48, 28], "count": 4, "colors": ["8a867c", "96928a", "7a766c"], "note": "and at the tenth's"},
+    {"kind": "stains", "at": [240, 340], "size": [48, 460], "count": 10, "colors": ["c8ccc8", "d0d4d0", "bcc0bc"], "note": "salt crusted along the edge where the spray lands"},
+    {"kind": "standing_rock", "at": [800, 128], "size": [40, 32], "height": 1.6, "colors": ["5a544e", "66605a", "4e4842"], "cap": "7a8460"},
+    {"kind": "rock_pile", "at": [432, 624], "size": [48, 32], "count": 5, "colors": ["6e6a62", "7a766c", "64605a"], "note": "lichened stones heaped where the track tops the lip"},
+    {"kind": "far_peak", "at": [-700, 300], "size": [320, 200], "height": 3.6, "elevation": -6.6, "colors": ["7a8a90", "86969a", "6e7e86"], "note": "a rocky islet out to sea, in the haze"},
+    {"kind": "far_ground", "at": [1300, 360], "size": [700, 1100], "colors": ["5e6c4e", "687656", "74805c"], "elevation": 0.0, "trees": 30, "crowns": ["3a5a3c", "426446", "4a6a44"], "note": "the wooded hills inland, east over the cliff"}
+  ],
+  "actors": {
+    "default": {"coat": "7a7a6a"}
+  }
+}

@@ -18,6 +18,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_sword_student()
 	_steps_order()
 	_teachers()
+	_renamed()
 	_force_cap()
 	_setting()
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -32,6 +33,27 @@ func _empty() -> void:
 	var keys: Array = chart.entries().map(func(e: MartialChart.Entry) -> String: return e.key)
 	_check(chart.columns.size() == 1 and keys.has("skill:force") and keys.has("cap:%s" % MartialChart.FORCE_CAP) and chart.entry("skill:force").status == MartialChart.Status.OPEN, "nothing learned, nobody to ask: only 内功 and its 内力上限 (where 打坐 is): %s" % [keys])
 	_check(chart.next_steps().is_empty(), "and nothing to do")
+
+
+## 师娘彩蛋 番坊 T3 (DECISIONS「崖上那一夜与敛翼」): 「敛翼」 is 「展翼」 under another name; one who
+## holds either has the move, and the other name is no 「？？？」 still to come.
+func _renamed() -> void:
+	for case: Array in [[[], ["spread", "furl"].size(), []], [["学了展翼"], 0, ["spread"]], [["学了展翼", "学了敛翼"], 0, ["furl"]]]:
+		var state := CharacterState.new()
+		state.skills.set_raw_level(&"sword", 40)
+		state.skills.set_raw_level(&"shield-sword", 40)
+		state.skills.map_skill(&"sword", &"shield-sword")
+		for mark: String in case[0]:
+			state.marks[mark] = 1 # TEST-ONLY
+		var chart := MartialChart.of(state, _catalog())
+		var sealed: int = 0
+		var performs: Array[String] = []
+		for item: MartialChart.Entry in chart.children("skill:shield-sword"):
+			if item.status == MartialChart.Status.SEALED:
+				sealed = item.maximum
+			elif item.kind == MartialChart.Kind.PERFORM:
+				performs.append(String(item.id))
+		_check(sealed == case[1] and performs == Array(case[2], TYPE_STRING, "", null), "铁盾剑法 with %s: %s shown, %d sealed (%s, %d)" % [case[0], case[2], case[1], performs, sealed])
 
 
 ## 基本剑法 20, 封山剑法 10 (enabled for sword and parry), 基本内功 5.

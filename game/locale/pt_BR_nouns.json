@@ -2004,5 +2004,10 @@
 	"casa dos barcos": ["f", ""],
 	"píer oeste": ["m", ""],
 	"pequena pedra de afiar": ["f", "pequenas pedras de afiar"],
-	"papel oleado": ["m", "papéis oleados"]
+	"papel oleado": ["m", "papéis oleados"],
+	"cabana da falésia": ["f", "cabanas da falésia"],
+	"dez escudos": ["mp", ""],
+	"braseiro": ["m", "braseiros"],
+	"pincel de pena de águia": ["m", "pincéis de pena de águia"],
+	"pedaço de escudo velho": ["m", "pedaços de escudo velho"]
 }

@@ -45489,3 +45489,312 @@ msgstr "You push open the boathouse door and go back out onto the docks.\n"
 
 msgid "这里不比刀。要喂招，回研刀房来。"
 msgstr "We don't cross blades out here. If you want me to feed you moves, come back to the Polishing Room."
+
+msgid "崖上石屋"
+msgstr "Cliff-Top Hut"
+
+msgid "下 · 海崖道"
+msgstr "Down · Sea Cliff Road"
+
+msgid "十面盾 · 看盾"
+msgstr "Ten Shields · Look at the Shields"
+
+msgid "火盆 · 坐下"
+msgstr "Fire Basin · Sit"
+
+msgid "「敛翼」"
+msgstr "\"Folded Wings\""
+
+msgid "「敛翼」只能对战斗中的对手使用。"
+msgstr "\"Folded Wings\" can only be used on an opponent in a fight."
+
+msgid "你的内力不够，使不出「敛翼」。"
+msgstr "Your Inner Force isn't enough to use \"Folded Wings.\""
+
+msgid "$N盾不放下，盾沿往里一收，像鹰把翅膀收在了身侧——「敛翼」！剑从盾底下贴着出去，奔$n而去！"
+msgstr "$N {N:keep|keeps} the shield up and {N:draw|draws} its rim in, like an eagle folding its wings to its sides — \"Folded Wings\"! The sword slips out close under the shield at $n!"
+
+msgid "崖上那一夜"
+msgstr "A Night on the Cliff"
+
+msgid "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。"
+msgstr "The wind is rising over the sea. Livia says there is something, and wants you at the shield-painting bench."
+
+msgid "到盾坊漆盾的案子前头，听莉维娅把那件事说完。"
+msgstr "At the shield-painting bench in the Shield Workshop, hear Livia out."
+
+msgid "她看了一眼墙角那面裂了的旧盾。"
+msgstr "She glanced at the cracked old shield in the corner."
+
+msgid "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。"
+msgstr "After dark, climb the small path halfway along the Sea Cliff Road, and go with Livia to throw that old shield into the sea. The move you learn is the same."
+
+msgid "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。"
+msgstr "It was her husband's shield, left behind when his boat sailed ten years ago. She doesn't want you telling Andun."
+
+msgid "盾扔进了海里。你在崖上的石屋里掩上了门，陪她等到风停。天亮时她把第十面盾上那只鹰的翅膀改成收着的，给了你一支鹰羽漆笔；那一招，往后叫「敛翼」。"
+msgstr "The shield went into the sea. In the stone hut on the cliff you pulled the door to and waited with her until the wind dropped. At dawn she repainted the eagle on the tenth shield with its wings folded, and gave you an eagle-quill paintbrush; from then on, that move is called \"Folded Wings.\""
+
+msgid "在番坊海崖的石屋里留了下来，学到了「敛翼」"
+msgstr "Stayed in the stone hut on the Foreign Quarter's sea cliff and learned \"Folded Wings\""
+
+msgid "盾扔进了海里。你在石屋外守着火坐到天亮。她给了你一片漆着鹰的旧盾片；那一招，还叫「展翼」。"
+msgstr "The shield went into the sea. You kept the fire outside the stone hut until dawn. She gave you a piece of the old shield with an eagle painted on it; that move is still called \"Spread Wings.\""
+
+msgid "在番坊海崖的石屋外守了一夜火，收下一片旧盾片"
+msgstr "Kept the fire all night outside the stone hut on the Foreign Quarter's sea cliff and accepted a piece of an old shield"
+
+msgid "鹰羽漆笔"
+msgstr "eagle-quill paintbrush"
+
+msgid "一支漆笔，笔杆是一截鹰羽的翎管，削得光溜溜的，管口缠着一圈红漆皮。笔头是硬毛的，根上沁满了干漆，红的、黄的，一层压一层。会里盾上的鹰，十年都是拿它漆的。\n"
+msgstr "A paintbrush whose handle is a length of eagle quill, whittled smooth, a band of red lacquered leather wound round its mouth. The bristles are stiff, their roots soaked through with dried paint, red and yellow, layer on layer. For ten years every eagle on the guild's shields was painted with it.\n"
+
+msgid "旧盾片"
+msgstr "piece of an old shield"
+
+msgid "巴掌大的一片旧盾，硬木蒙皮，边上是参差的裂口。盾面上残着一截红漆，红漆上一只鹰的半边翅膀，金粉掉得只剩几道，翅膀还是展着的。\n"
+msgstr "A palm-sized piece of an old shield, hardwood under hide, its edges ragged where it split. On its face is a strip of red paint, and on the red, half of an eagle's wing, the gilt worn down to a few streaks. The wing is still spread.\n"
+
+msgid "拨了拨铜灯的灯芯，没有抬头。"
+msgstr " trims the wick of the bronze lamp and does not look up."
+
+msgid "盾娘今年漆的鹰，换了个样子。"
+msgstr "The eagles the Shield Maid painted this year look different."
+
+msgid "收着的翅膀，也是鹰。"
+msgstr "Folded wings — it's still an eagle."
+
+msgid "崖上那十面，我明年不漆了。"
+msgstr "Those ten on the cliff — I won't paint one next year."
+
+msgid "敛翼"
+msgstr "Folded Wings"
+
+msgid "和展翼是一招。盾还那样举，剑还从盾底下出——翅膀收着就是了。"
+msgstr "It's the same move as Spread Wings. Shield held the same, sword out from under it the same — just the wings kept folded."
+
+msgid "鹰收翅膀。"
+msgstr "An eagle with its wings folded."
+
+msgid "旧盾"
+msgstr "Old Shield"
+
+msgid "扔了。海收着它。"
+msgstr "Thrown. The sea has it now."
+
+msgid "天黑以后，崖上。"
+msgstr "After dark. On the cliff."
+
+msgid "到案子这边来说。"
+msgstr "Come over to the bench and we'll talk."
+
+msgid "会里的盾，哪一面不旧。"
+msgstr "Which shield in this guild isn't old?"
+
+msgid "手里的锤子停了，侧过头，看了一眼墙角那面裂了的旧盾。"
+msgstr "'s hammer stops in her hand; she turns her head and glances at the cracked old shield in the corner."
+
+msgid "这几天海上风大。"
+msgstr "The wind's been strong on the sea these past days."
+
+msgid "你得空，到案子这边来。有件事。"
+msgstr "When you have a moment, come over to the bench. There's something."
+
+#~ msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+#~ msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle with spread wings painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
+
+#~ msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
+#~ msgstr "On the bench lies a newly painted shield, its eagle's two wings folded to its sides, the paint not yet dry.\n"
+
+msgid "把漆罐的盖子一个一个按紧。"
+msgstr " presses the lids of the paint pots down tight, one by one."
+
+msgid "天黑以后，海崖道半腰那条小路，往上走。"
+msgstr "After dark — the small path halfway along the Sea Cliff Road, and up."
+
+msgid "案子上的漆罐都盖着。她不在。\n"
+msgstr "The paint pots on the bench are all lidded. She isn't here.\n"
+
+msgid "从墙角搬过一面旧盾，靠在案子边上。盾面上的鹰早没了颜色，一道裂口从上到下，拿皮条捆着。"
+msgstr " fetches an old shield from the corner and leans it against the bench. The eagle on it has long lost its colour; a crack runs from top to bottom, bound with strips of hide."
+
+msgid "这是他的盾。我男人的。"
+msgstr "This is his shield. My husband's."
+
+msgid "十年前他驾船往西边去，找大秦。船走那天早上，他嫌这面裂了，换了一面新的带走。这面留在家里。"
+msgstr "Ten years ago he sailed west, looking for Daqin. The morning his boat left, he thought this one too cracked and took a new one with him. This one stayed home."
+
+msgid "会首不让动它。他说，盾在，人就在。"
+msgstr "The Guild Head won't let anyone touch it. He says as long as the shield's here, the man is too."
+
+msgid "拿指节敲了敲那道裂口。"
+msgstr " raps the crack with a knuckle."
+
+msgid "我要把它扔进海里，从海崖上。"
+msgstr "I'm going to throw it into the sea. Off the sea cliff."
+
+msgid "会首还在等他。……这件事，别告诉安敦。"
+msgstr "The Guild Head is still waiting for him. ...Don't tell Andun about this."
+
+msgid "天黑以后，你陪我上崖。"
+msgstr "After dark, come up the cliff with me."
+
+msgid "莉维娅在等你回答："
+msgstr "Livia is waiting for your answer:"
+
+msgid "答应她，不告诉安敦"
+msgstr "Agree, and don't tell Andun"
+
+msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
+msgstr "Agree to go up the sea cliff with Livia, and keep it from your master for her.\nOnly the two of you will know; Andun won't.\nAgree?"
+
+msgid "点了点头，把旧盾靠回墙角。"
+msgstr " nods and leans the old shield back in the corner."
+
+msgid "天黑以后，海崖道半腰那条小路，往上走。崖顶上有间石屋。"
+msgstr "After dark — the small path halfway along the Sea Cliff Road, and up. There's a stone hut on the cliff top."
+
+msgid "看了你一眼，把旧盾靠回墙角。"
+msgstr " looks at you once and leans the old shield back in the corner."
+
+msgid "那就当我没说。盾，接着漆。"
+msgstr "Then forget I said anything. Back to the shields."
+
+msgid "十面盾"
+msgstr "Ten Shields"
+
+msgid "看盾"
+msgstr "Look at the Shields"
+
+msgid "崖顶上风大得站不稳。崖边一溜立着十面大盾，盾面朝西，对着黑沉沉的海，每一面上都漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，南头这面还亮着。\n"
+msgstr "The wind on the cliff top is too strong to stand in. Along the edge stand ten great shields in a row, their faces west to the black sea, an eagle with spread wings painted on each: the northernmost's paint long since bleached white by the sea wind, this southern one still bright.\n"
+
+msgid "站在第十面盾旁边，背上背着一面旧盾。盾裂了，一道口子从上到下，拿皮条捆着。"
+msgstr " stands beside the tenth shield with an old shield on her back. It is cracked, a split from top to bottom, bound with strips of hide."
+
+msgid "船走的那一天，我每年漆一面，立在这儿，朝西。十年，十面。"
+msgstr "Every year on the day the boat sailed, I paint one and set it up here, facing west. Ten years, ten shields."
+
+msgid "会里的人说，盾娘在等。会首也这么想。……等，是他们替我等的。"
+msgstr "The guild says the Shield Maid is waiting. The Guild Head thinks so too. ...The waiting is something they do for me."
+
+msgid "把背上的旧盾解下来，抱在怀里看了一会儿。"
+msgstr " unslings the old shield from her back and holds it in her arms a while, looking at it."
+
+msgid "盾在，会首就觉得人还在。"
+msgstr "While the shield's here, the Guild Head thinks the man is too."
+
+msgid "她走到崖边，把那面裂盾举过头顶，扔了出去。盾在风里翻了两翻，落下去，听不见一点声音。\n"
+msgstr "She walks to the edge of the cliff, lifts the cracked shield over her head, and throws it. It turns over twice in the wind and falls, without a sound.\n"
+
+msgid "海上的风一下子大了，呼地压上崖顶，十面盾一齐响了一声。\n"
+msgstr "All at once the wind off the sea grows stronger and comes down on the cliff top with a roar; the ten shields sound together.\n"
+
+msgid "进屋去。这风，一时半会儿停不了。"
+msgstr "Get inside. This wind won't stop any time soon."
+
+msgid "崖边只有风，和十面朝西的盾。她说天黑以后，在这儿。\n"
+msgstr "There is only the wind on the edge, and ten shields facing west. She said after dark, here.\n"
+
+msgid "十面盾立在崖边，朝着西边的海。前九面上的鹰都展着翅膀；第十面上那只，两只翅膀收在身侧，漆还新。\n"
+msgstr "Ten shields stand at the cliff's edge, facing the sea to the west. The eagles on the first nine all have their wings spread; the one on the tenth has both wings folded to its sides, the paint still new.\n"
+
+msgid "十面大盾立在崖边，盾脚埋进土里，盾面朝西，对着海。每一面上漆着一只展翅的鹰，北头那面的漆早叫海风吹白了，越往南越新。\n"
+msgstr "Ten great shields stand at the cliff's edge, their feet buried in the earth, their faces west to the sea. On each is painted an eagle with spread wings, the northernmost's paint long since bleached white by the sea wind, each newer the further south.\n"
+
+msgid "火盆"
+msgstr "Fire Basin"
+
+msgid "石屋里方方正正，四壁是大块的石头，缝里塞着干草。铁火盆里几块炭还红着，风从门缝里钻进来，火苗一伏一伏。\n"
+msgstr "The stone hut is square, its four walls of great blocks of stone, dry grass stuffed in the cracks. A few coals still glow in the iron fire basin; the wind gets in under the door, and the flame dips and rises.\n"
+
+msgid "在火盆边坐下，把手伸到火上烤了烤。"
+msgstr " sits down by the fire basin and holds her hands over the flame."
+
+msgid "早年会里的人在这儿看船。西边来的船，先看见这屋里的火。"
+msgstr "In the old days the guild kept watch for ships here. A ship from the west would see this hut's fire first."
+
+msgid "十年了，没有船从西边来。"
+msgstr "Ten years, and no ship from the west."
+
+msgid "看着火，很久没说话。"
+msgstr " looks into the fire and says nothing for a long time."
+
+msgid "会首不会知道今天的事。会里也不会知道。"
+msgstr "The Guild Head won't know about today. Nor will the guild."
+
+msgid "风停之前，我不下去。你要下去，现在还下得去；要留，就把门掩上。"
+msgstr "I'm not going down until the wind stops. If you want to go down, you still can. If you're staying, pull the door to."
+
+msgid "掩上门，留下"
+msgstr "Pull the door to, and stay"
+
+msgid "掩上石屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n学到的还是那一招，改叫「敛翼」：同一招，一样强。\n要留下吗？"
+msgstr "Pull the stone hut's door to and wait with her for the wind to stop.\nWhat comes after tonight only the two of you will know; the Iron Shield Guild won't.\nThe move you learn stays the same one, renamed \"Folded Wings\": the same move, just as strong.\nStay?"
+
+msgid "你把门掩上了。风声隔远了一点，火苗直了起来。\n"
+msgstr "You pull the door to. The sound of the wind draws back a little, and the flame stands up straight.\n"
+
+msgid "把盘在脑后的辫子解下来，蓝布叠好，搁在膝上。"
+msgstr " unpins the braid coiled at the back of her head, folds the blue cloth, and lays it on her knee."
+
+msgid "后来炭一块一块地暗下去，火盆灭了。\n"
+msgstr "Later the coals darken one by one, and the fire basin goes out.\n"
+
+msgid "天亮的时候风停了。她不在屋里。你出了门，看见她蹲在崖边第十面盾前头，手边一罐漆。\n"
+msgstr "At dawn the wind has dropped. She isn't in the hut. You step outside and see her crouched before the tenth shield at the cliff's edge, a pot of paint at her side.\n"
+
+msgid "蘸了漆，把第十面盾上那只鹰的两只翅膀，一笔一笔改成收着的。"
+msgstr " dips her brush and, stroke by stroke, repaints the two wings of the eagle on the tenth shield as folded."
+
+msgid "鹰飞了十年，也该收一收翅膀了。"
+msgstr "The eagle's flown ten years. It's time it folded its wings a while."
+
+msgid "那一招，往后叫「敛翼」吧。盾还那样举，剑还从盾底下出，只是翅膀收着。"
+msgstr "That move — from now on, call it \"Folded Wings.\" Shield held the same, sword out from under it the same, only with the wings folded."
+
+msgid "把手里那支漆笔递给你。笔杆是一截鹰羽的翎管。"
+msgstr " hands you the brush she holds. Its handle is a length of eagle quill."
+
+msgid "我漆了十年鹰的笔。往后，用不着漆那么多了。"
+msgstr "The brush I painted eagles with for ten years. From now on, I won't need to paint so many."
+
+msgid "她把漆罐收好，先下崖去了。\n"
+msgstr "She puts away the paint pot and goes down the cliff ahead of you.\n"
+
+msgid "告辞，到门外守着火"
+msgstr "Take your leave and keep the fire outside the door"
+
+msgid "不留了，到石屋外头守着火，等天亮。\n她会给你一片漆着鹰的旧盾片，那一招还叫「展翼」。\n要出去吗？"
+msgstr "Don't stay; keep a fire outside the stone hut and wait for dawn.\nShe will give you a piece of an old shield with an eagle painted on it, and the move is still called \"Spread Wings.\"\nGo outside?"
+
+msgid "也好。火别让它灭了。"
+msgstr "All right. Don't let the fire go out."
+
+msgid "你从火盆里引了火，在门外背风的墙根下拢了一小堆，守着它坐了一夜。屋里一直没有声音。\n"
+msgstr "You take fire from the basin, build a small heap of it against the wall outside the door, out of the wind, and sit by it all night. Not a sound comes from inside.\n"
+
+msgid "天亮的时候风停了。她推门出来，看了一会儿崖边那十面盾。鹰都展着翅膀，朝着西边的海。\n"
+msgstr "At dawn the wind has dropped. She pushes the door open and comes out, and looks a while at the ten shields at the cliff's edge. The eagles all have their wings spread, toward the sea to the west.\n"
+
+msgid "那一招，还叫「展翼」。会首要的鹰，翅膀都得展着。"
+msgstr "That move is still called \"Spread Wings.\" The Guild Head wants every eagle with its wings spread."
+
+msgid "从怀里摸出一片巴掌大的旧盾片，递给你。"
+msgstr " takes a palm-sized piece of old shield from inside her coat and hands it to you."
+
+msgid "那面盾裂下来的一片，我留着的。你拿着吧。"
+msgstr "A piece that split off that shield. I kept it. You take it."
+
+msgid "她先下崖去了。\n"
+msgstr "She goes down the cliff ahead of you.\n"
+
+msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的炭。\n"
+msgstr "An iron fire basin, cold ash in the bottom, a few half-burnt coals on its rim.\n"
+
+msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
+
+msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
+msgstr "By the window leans a newly painted shield, its eagle's two wings folded to its sides.\n"

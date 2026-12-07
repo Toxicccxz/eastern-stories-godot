@@ -139,7 +139,7 @@
     "grain_sacks": {"keys": ["cloth"]},
     "grand_chair": {"keys": ["cushion", "dais", "dais_color", "fur", "hide", "trim", "wood"], "tall": true},
     "great_pine": {"keys": ["aerial_roots", "bark", "blossoms", "canopy", "cone", "cones", "fallen", "height", "moss", "needles", "roots", "strands", "trunk"], "tall": true},
-    "great_shield": {"keys": ["colors", "height", "width"], "tall": true},
+    "great_shield": {"keys": ["colors", "height", "width", "wings", "cracked"], "tall": true},
     "great_stump": {"keys": ["colors", "height", "moss", "rings"], "tall": true},
     "great_tree": {"keys": ["aerial_roots", "bark", "blossoms", "canopy", "cone", "cones", "fallen", "height", "moss", "needles", "roots", "strands", "trunk"], "tall": true},
     "guan_gong": {"keys": ["back", "cloth", "face", "robe", "wood"]},
