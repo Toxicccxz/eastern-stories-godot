@@ -16681,7 +16681,7 @@ msgstr ""
 
 #. shield-sword name
 #. family.shield_guild hearsay native.npc.storyteller topic
-#. family.shield_guild hearsay native.npc.boatman topic
+#. family.shield_guild hearsay native.npc.copper_merchant topic
 #: data/common/skills.json data/common/families.json
 msgid "铁盾剑法"
 msgstr ""
@@ -18358,7 +18358,7 @@ msgstr ""
 msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
 msgstr ""
 
-#. family.shield_guild hearsay native.npc.boatman say
+#. family.shield_guild hearsay native.npc.copper_merchant say
 #: data/common/families.json
 msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 msgstr ""

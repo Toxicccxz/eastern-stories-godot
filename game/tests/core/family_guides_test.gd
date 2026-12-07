@@ -137,7 +137,7 @@ func _test_shield_guild() -> void:
 		npcs.append(line.npc_id)
 		_check(line.skill_id == &"shield-sword" and line.topic == "铁盾剑法" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("盾娘"), "a line on 铁盾剑法, to anyone, no system word, no 盾娘: " + line.say)
 		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("铁盾剑法"), "%s can be asked 铁盾剑法" % line.npc_id)
-	_check(npcs == ([&"native.npc.storyteller", &"native.npc.boatman"] as Array[StringName]), "番坊's 说书的老胡人 and 船工: %s" % [npcs])
+	_check(npcs == ([&"native.npc.storyteller", &"native.npc.copper_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 铜器商 (both out at night): %s" % [npcs])
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
 	var swordsman: NpcDefinition = catalog.npc(&"native.npc.shield_swordsman")

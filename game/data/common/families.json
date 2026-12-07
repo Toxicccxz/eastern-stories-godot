@@ -483,7 +483,7 @@
 				},
 				{
 					"skill": "shield-sword",
-					"npc": "native.npc.boatman",
+					"npc": "native.npc.copper_merchant",
 					"topic": "铁盾剑法",
 					"say": "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
 				}
