@@ -44512,3 +44512,111 @@ msgstr "Este escudo é mais velho que você. A pintura gastou; as marcas brancas
 
 msgid "安敦。他说话慢，可他说的话，我们都听。\n"
 msgstr "Andun. Fala devagar, mas o que ele diz, todo mundo escuta.\n"
+
+msgid "蓄"
+msgstr "Espera"
+
+msgid "按刀一手，下回合多 1 手"
+msgstr "+1 turno na rodada seguinte se segurar um agora"
+
+msgid "按刀"
+msgstr "Mão no cabo"
+
+msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgstr "Neste turno você deixa a mão no cabo e não golpeia nada; no começo da rodada seguinte, ganha mais um turno. Vale só essa rodada e não se acumula."
+
+msgid "按"
+msgstr "Mão"
+
+msgid "起手：按刀"
+msgstr "Abre: Mão no cabo"
+
+msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgstr "Mão no cabo: neste turno não golpeia; na rodada seguinte, um turno a mais."
+
+msgid "已按刀"
+msgstr "Já está com a mão no cabo"
+
+msgid "$N手按刀柄，这一手按着不出。"
+msgstr "$N{:o} pousa a mão no cabo e segura este turno."
+
+msgid "出鞘"
+msgstr "Sacar"
+
+msgid "收"
+msgstr "Embainhar"
+
+msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
+msgstr "O sabre não tem pressa: segure um turno nesta rodada e na seguinte você terá um a mais, para Um golpe e outro movimento caberem na mesma rodada."
+
+msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
+msgstr "O Sabre do Chapéu Fantasma começa com a mão no cabo. Neste turno você pousa a mão no cabo, não saca, não golpeia nada; e logo no começo da rodada seguinte, ganha mais um turno."
+
+msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
+msgstr "Então esse turno se ganha esperando. Se não pousar a mão, não tem nada; se pousar, na rodada seguinte ele vem com certeza, te acertem ou não. Mas vale só uma rodada: se não usar na seguinte, se perde. Não se acumula."
+
+msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
+msgstr "O turno que você segura é presente para o outro lado: você golpeia uma vez a menos, e ele nem uma a menos. Espera uma rodada e troca por Um golpe: o turno a mais vai na mesma rodada que Um golpe. Quando não dá para esperar, não tem Um golpe."
+
+msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
+msgstr "Quer entrar no Salão do Chapéu Fantasma? O mestre do salão só aceita quem aguentou um golpe do sabre dele. Mas dá para treinar comigo primeiro: sabre de treino não corta."
+
+msgid "好，拆三回合。刀不伤人，你也别急。"
+msgstr "Tá bom, três rodadas. O sabre não corta; você também não se apresse."
+
+msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
+msgstr "Viu? Na rodada passada eu segurei, e nesta tenho um turno a mais: é isso que a gente chama de \"Espera\". Os turnos do Salão do Chapéu Fantasma se ganham esperando."
+
+msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
+msgstr "Três rodadas, e não ganhei nem um turno esperando. Quem não consegue segurar a mão no cabo só tem os dois turnos que estão na frente."
+
+msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
+msgstr "Na rodada passada você estava com a mão no cabo, e nesta tem um turno a mais: esperou certo. Lembre-se: o sabre não tem pressa."
+
+msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
+msgstr "Você é de outra escola. O Salão do Chapéu Fantasma não treina o sabre na frente de estranhos."
+
+msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
+msgstr "Uma rodada não é um golpe, são vários turnos. Olhe para mim nesta rodada: mão no cabo, sem sacar ainda."
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。"
+msgstr "Preste atenção: na rodada passada eu estava com a mão no cabo, então nesta tenho um turno a mais. Um golpe, e um rápido depois."
+
+msgid "最后一回合。你也试试：这一回合先按刀——下一回合，这一手就是你的。"
+msgstr "Última rodada. Agora tente você: nesta rodada, primeiro ponha a mão no cabo; na seguinte, esse turno é seu."
+
+msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
+msgstr "O Sabre do Chapéu Fantasma? Esses japoneses de chapéu de palha, quando brigam, primeiro ficam parados feito poste, com a mão no cabo, e numa rodada inteira não dão um golpe. Você acha que ele ficou com medo, e na rodada seguinte desce o Um golpe dele, com outro golpe logo atrás. O velho Shima, lá no assoalho, sempre diz: o sabre não tem pressa."
+
+msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
+msgstr "Se for brigar com um japonês, não parta para cima só porque ele está parado com a mão no cabo. Ele segura uma rodada, e na seguinte parece que nasceu outra mão nele. Se quer acertar, acerte enquanto a mão dele está no cabo: essa rodada ele apanha de graça."
+
+msgid "老岛"
+msgstr "Velho Shima"
+
+msgid "鬼笠馆老浪人"
+msgstr "Ronin velho do Salão do Chapéu Fantasma"
+
+msgid "一个上了年纪的倭人，斗笠挂在背后，头发全白了，在脑后扎成一束。他盘腿坐在板地边上，左手一直按在刀柄上，看年轻浪人一刀一刀地砍木桩；谁的刀出得早了，他就拿刀鞘在地板上敲一下。\n"
+msgstr "Um japonês de idade, com o chapéu de palha pendurado nas costas e o cabelo todo branco, preso num rabo na nuca. Está sentado de pernas cruzadas na beira do assoalho, com a mão esquerda sempre no cabo, olhando os ronin jovens talharem os postes de madeira golpe a golpe; quando o sabre de alguém sai cedo demais, ele bate uma vez no chão com a bainha.\n"
+
+msgid "老岛拿刀鞘在地板上敲了一下：早了。\n"
+msgstr "O velho Shima bate uma vez no chão com a bainha: \"Cedo demais.\"\n"
+
+msgid "老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
+msgstr "O velho Shima está com a mão no cabo e os olhos fechados, como se dormisse; toda vez que um sabre sai lá perto dos postes, as pálpebras dele tremem.\n"
+
+msgid "老岛把刀推出鞘一寸，看了看刃口，又按了回去。\n"
+msgstr "O velho Shima tira o sabre uma polegada da bainha, olha o fio e empurra de volta.\n"
+
+msgid "岛。人家叫我老岛——跟馆主一条船过来的那些人，还拿着刀的，就剩我一个。\n"
+msgstr "Shima. Me chamam de velho Shima. Dos que vieram no mesmo barco que o mestre do salão, sou o único que ainda segura um sabre.\n"
+
+msgid "鬼笠馆的板地。这些木桩，我看着它们一根一根砍断，又一根一根换上。\n"
+msgstr "O assoalho do Salão do Chapéu Fantasma. Esses postes, eu vi serem derrubados um por um, e trocados um por um.\n"
+
+msgid "刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"
+msgstr "O sabre pesa mais quando está na bainha. Depois que sai, só sobra um golpe.\n"
+
+msgid "早川。他话少，刀也少。\n"
+msgstr "Hayakawa. Poucas palavras, e menos golpes ainda.\n"
