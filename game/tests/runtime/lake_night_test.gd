@@ -14,6 +14,8 @@ extends RefCounted
 ## family, skills and experience, the 花紫会 line's marks (StoryFixtures), the clock put into a phase,
 ## where the player stands, the calls started as an arrival starts them, the ambience source.
 
+## The greeting that tries to take the player off its map (TEST-ONLY, in _test_leave_broken_line).
+const EXPECTED_ERRORS: Dictionary = {"greeting cannot move the player off its map": 1}
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const Qiniang := preload("res://tests/runtime/qiniang_test.gd")
@@ -69,6 +71,12 @@ func _test_data() -> void:
 		if call.act.not_mark == ASKED:
 			invite = call
 	_check(invite != null and _names_zone(invite.act.when, WELL), "she asks at the well (by day), never on the boat the night she taught it")
+	var asked: Dictionary = {}
+	for call: Dictionary in _record("res://data/native/npcs.json", "npcs", QINIANG).get("calls", []):
+		if call.get("not_mark") == ASKED:
+			asked = call
+	_check(JSON.stringify(asked.get("when", {})).contains("\"family.huazi\""), "as H2's gate: only one still of 花紫会")
+	_check(JSON.stringify(_record("res://data/native/spawns.json", "spawns", &"native.huxin_boat.qiniang").get("present", {})).contains("\"dawn\""), "she stays on the lake through the dawn her 系缆 lines are said in")
 	# The aftertaste: the same call on whichever 陆得财 sits in 乔阴.
 	var said: Array[String] = []
 	for npc_id: StringName in [MASTER, LU_HOME]:
@@ -80,6 +88,12 @@ func _test_data() -> void:
 						lines.append(step.line.text)
 		said.append("\n".join(lines))
 	_check(not said[0].is_empty() and said[0] == said[1] and said[0].contains(AFTERTASTE), "both 陆得财 of 乔阴 say the same: %s" % [said])
+	var calls: Array[Dictionary] = []
+	for where: Array in [["res://data/common/npcs.json", MASTER], ["res://data/native/npcs.json", LU_HOME]]:
+		for call: Dictionary in _record(where[0], "npcs", where[1]).get("calls", []):
+			if call.get("not_mark") == HEARD:
+				calls.append(call)
+	_check(calls.size() == 2 and calls[0] == calls[1], "the two 陆得财's call is one record, written twice (when, after, steps): %s" % [calls])
 	# Her items: plain things, nothing to wear or wield, nothing to sell.
 	for item_id: StringName in [KNOT, LUOZI]:
 		var item: ItemContentDefinition = catalog.item(item_id)
@@ -215,6 +229,15 @@ func _test_leave_broken_line(tree: SceneTree, session: WorldSessionController) -
 	await _settle(tree)
 	_check(_said(_recent(ui, 12), "话还没说完") and session.active_map_id() == &"choyin.wupeng", "the pole first: 「话还没说完，就要回去？」 and back")
 	_check(not state.marks.has(STAYED) and not state.marks.has(LEFT) and state.marks.get(ASKED, 0) == 1, "nothing chosen; she still asks")
+	# A greeting (her own act) still cannot take the player off its map; only a room's act can.
+	var on_boat: NpcRuntimeState = _first(session, BOAT, QINIANG)
+	var errors: Array[String] = []
+	var greeting: ScriptedAct = ScriptedAct.from_record(ContentRecordReader.new({"steps": [{"say": "走。"}, {"move": String(LAKE), "point": "choyin.huxin_boat.arrival"}]}, "test", errors)) # TEST-ONLY
+	if on_boat != null and errors.is_empty():
+		(session.active_map() as WorldMapController).acts.run(greeting, on_boat, func(_n: int) -> int: return 0)
+		await _settle(tree)
+		_close_box(ui)
+	_check(on_boat != null and errors.is_empty() and session.active_map_id() == &"choyin.wupeng", "a greeting that tries to take them out: refused, still on the shore")
 	# Out again (the same night: she is back on her boat), 解缆.
 	lake = await _out(tree, session)
 	_check(lake != null and _first(session, LAKE, QINIANG) != null, "out again, she with them")
@@ -254,6 +277,17 @@ func _test_leave_broken_line(tree: SceneTree, session: WorldSessionController) -
 	await _stand_by(tree, town, session.player_runtime(), lu)
 	await _greet(tree, town, lu)
 	_check(state.marks.get(HEARD, 0) == 1 and _said(_recent(ui, 8), AFTERTASTE), "陆得财, the line broken: 「%s」" % AFTERTASTE)
+	# By day on the lake (TEST-ONLY: as a save made there would load), she gone: the pole still takes them back.
+	var lake_by_day: WorldMapController = MapPlaces.enter(session, LAKE, &"choyin.huxin_boat.arrival")
+	await MapPlaces.until_built(tree, session)
+	await _beats(tree, session)
+	_check(lake_by_day != null and _first(session, LAKE, QINIANG) == null, "the lake by day: nobody")
+	if lake_by_day == null:
+		return
+	await _use(tree, lake_by_day, POLE, LAKE)
+	await MapPlaces.until_built(tree, session)
+	await _settle(tree)
+	_check(session.active_map_id() == &"choyin.wupeng" and _said(_recent(ui, 8), "往南岸撑了回去"), "the pole, any other time: back to the south shore")
 
 
 ## H2's marks by hand (TEST-ONLY: taught in qiniang_test): grown, of 花紫会, 油流麻香手 at 40, 「解缆」 learned.
