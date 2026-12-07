@@ -12,7 +12,7 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const MapPlaces := preload("res://tests/support/map_places.gd")
-const MAPS: Dictionary = {&"fanfang.cliff_road": 3, &"fanfang.port": 2, &"fanfang.bazaar": 4, &"fanfang.customs": 2, &"fanfang.shield_hall": 2, &"fanfang.fire_temple": 2, &"fanfang.lama_temple": 2, &"fanfang.ronin_hall": 2}
+const MAPS: Dictionary = {&"fanfang.cliff_road": 3, &"fanfang.port": 2, &"fanfang.bazaar": 4, &"fanfang.customs": 2, &"fanfang.shield_hall": 3, &"fanfang.fire_temple": 2, &"fanfang.lama_temple": 2, &"fanfang.ronin_hall": 2}
 ## Where each kind stands (卢卡 is counted on the walk: he comes after 关北).
 const PEOPLE: Dictionary = {
 	&"fanfang.cliff_path": {&"native.npc.salt_porter": 2},
@@ -58,7 +58,7 @@ func _test_data() -> void:
 		if String(zone.zone_id).begins_with("fanfang."):
 			maps[zone.map_id] = maps.get(zone.map_id, 0) + 1
 			_check(zone.room_ids().size() == 1 and catalog.room(zone.room_ids()[0]) != null and String(zone.room_ids()[0]).begins_with("native:fanfang/"), "%s: one native room" % zone.zone_id)
-	_check(maps == MAPS, "nineteen native rooms on eight maps: %s" % maps)
+	_check(maps == MAPS, "twenty native rooms on eight maps (the 盾坊 is T2's): %s" % maps)
 	_check(catalog.region(&"fanfang").display_name == "番坊", "the region is 番坊")
 	_check(catalog.map(&"fanfang.customs").interior and not catalog.map(&"fanfang.cliff_road").interior and not catalog.map(&"fanfang.port").interior and not catalog.map(&"fanfang.bazaar").interior, "the 市舶司 is indoors, the road, the dock and the bazaar outdoors")
 	_check(catalog.map(&"fanfang.shield_hall").interior and catalog.map(&"fanfang.fire_temple").interior and catalog.map(&"fanfang.lama_temple").interior, "铁盾会, the 拜火祠 and 日陀罗寺 are buildings of their own (番坊 B)")

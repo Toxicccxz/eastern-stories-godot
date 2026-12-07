@@ -209,6 +209,11 @@
 			"revision": "SOURCE_ENTRY_OLD_RONIN_V1",
 			"spawn_points": 904,
 			"fingerprint": "fc452c8aedef8fb00531b16c043b8ed55b9815fc6e4f1965a00a59ef87028258"
+		},
+		{
+			"revision": "SOURCE_ENTRY_LIVIA_V1",
+			"spawn_points": 905,
+			"fingerprint": "d1796d83cffc5194db29389b218a71f85e230ee98c0750106d00875017990b94"
 		}
 	]
 }

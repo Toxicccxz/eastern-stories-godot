@@ -292,7 +292,8 @@
         "technique": "interior", "building": "compound",
         "rooms": {
           "fanfang.shield_yard": {"floor": "town_ground", "wall": "wall", "size": "grand", "life": {"use": "training_yard", "wealth": "plain", "seed": 81}},
-          "fanfang.hall": {"floor": "floor_shop", "wall": "wall", "size": "room", "life": {"use": "barracks", "wealth": "plain", "seed": 82}}
+          "fanfang.hall": {"floor": "floor_shop", "wall": "wall", "size": "room", "life": {"use": "barracks", "wealth": "plain", "seed": 82}},
+          "fanfang.shield_workshop": {"floor": "floor_shop", "wall": "wall", "size": "room", "life": {"use": "lacquer_workshop", "wealth": "plain", "seed": 86}}
         },
         "props": [
           ["blocked", "fanfang.shield_yard", ["rel", 0.28, 0.07], 4.0, 0.7, "the shield racks along the north wall, round shields rim to rim (native:fanfang/shield_yard: 北墙下一排盾牌架)", {"look": {"kind": "shield_rack"}}],
@@ -308,10 +309,17 @@
           ["blocked", "fanfang.hall", ["rel", 0.1, 0.42], 0.9, 2.6, "bedding rolls tied along the walls (靠墙一排铺盖卷)", {"look": {"kind": "bedding", "cloth": "8a7a5c", "rotation": 90}}],
           ["blocked", "fanfang.hall", ["rel", 0.9, 0.42], 0.9, 2.6, {"look": {"kind": "bedding", "cloth": "7a6a50", "rotation": 90}}],
           ["blocked", "fanfang.hall", ["rel", 0.36, 0.08], 1.0, 0.5, "the old shield leaning on the north wall, the eagle a shadow (墙根靠着一面旧盾)", {"look": {"kind": "great_shield", "height": 1.3, "width": 0.8, "colors": ["6a3a30", "8a7a50", "3e3a36", "5a4a32"]}}],
-          ["blocked", "fanfang.hall", ["rel", 0.88, 0.9], 1.0, 1.0, "a chest", {"look": {"kind": "chest_stack"}}]
+          ["blocked", "fanfang.hall", ["rel", 0.88, 0.9], 1.0, 1.0, "a chest", {"look": {"kind": "chest_stack"}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.32, 0.08], 3.6, 0.7, "the rack of round shields waiting to be mended, some split at the rim, some lost their paint (native:fanfang/shield_workshop: 靠墙的架子上竖着十几面等着修的圆盾)", {"look": {"kind": "shield_rack", "shields": 5, "face": "9a6a4a", "boss": "8a7a60", "rim": "5a4a3a"}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.07, 0.42], 0.7, 2.6, {"look": {"kind": "shield_rack", "shields": 3, "face": "cfc2a8", "rotation": 90}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.62, 0.2], 3.0, 1.1, "the long bench under the window: lacquer pots, brushes, a little hammer, eagles drawn in charcoal (窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样)", {"look": {"kind": "table", "set": "lacquer", "wood": "6a4a32"}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.88, 0.1], 0.9, 0.5, "a new shield propped by the window, the eagle's wings spread (会首要的鹰，翅膀都是展着的)", {"look": {"kind": "great_shield", "height": 1.2, "width": 0.8, "colors": ["8a2a22", "d6b862", "3e3a36", "b89040"]}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.86, 0.84], 0.9, 0.9, "the brazier drying the fresh lacquer (墙角一盆炭火，烘着刚上过漆的盾面)", {"look": {"kind": "brazier"}}],
+          ["blocked", "fanfang.shield_workshop", ["rel", 0.3, 0.84], 0.9, 0.7, "the anvil the rims are beaten straight on", {"look": {"kind": "anvil"}}]
         ],
         "placed": {
           "fanfang.hall.andun.1": ["fanfang.hall", ["rel", 0.5, 0.4]],
+          "fanfang.shield_workshop.livia.1": ["fanfang.shield_workshop", ["rel", 0.62, 0.4]],
           "fanfang.shield_yard.swordsman.1": ["fanfang.shield_yard", ["rel", 0.3, 0.3]],
           "fanfang.shield_yard.swordsman.2": ["fanfang.shield_yard", ["rel", 0.3, 0.48]],
           "fanfang.shield_yard.swordsman.3": ["fanfang.shield_yard", ["rel", 0.56, 0.28]],
@@ -341,7 +349,8 @@
         "shapes": {"Rect_64_32": [64, 32], "Rect_32_64": [32, 64]},
         "nodes": [
           {"generated": "captions"},
-          {"node": "service", "name": "PapersService", "id": "fanfang.shield_yard.papers", "room": "fanfang.shield_yard", "anchor": ["rel", 0.5, 0.93], "text": "冯禄的文书 · 对质"}
+          {"node": "service", "name": "PapersService", "id": "fanfang.shield_yard.papers", "room": "fanfang.shield_yard", "anchor": ["rel", 0.5, 0.93], "text": "冯禄的文书 · 对质"},
+          {"node": "service", "name": "LacquerBench", "id": "fanfang.shield_workshop.bench", "room": "fanfang.shield_workshop", "anchor": ["rel", 0.62, 0.32], "text": "漆盾的案子 · 看她漆鹰"}
         ],
         "zones": [{"generated": "zones"}],
         "spawn_points": [{"generated": "markers"}],
