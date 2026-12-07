@@ -19,6 +19,7 @@
 		{ "id": "native:fanfang/temple_yard", "short": "日陀罗寺", "long": "一座不大的寺院，赭红的墙，墙头长着草。院子当中一棵大榕树，树冠把半个院子罩住，气根一根根垂下来，有的已经扎进地里成了树干。树下一个蒲团，一个老僧盘腿坐在上头。院角一口铜钟挂在木架上，钟身发绿。东边一间佛殿，门开着，里头一点灯光。南墙开着一道小门，门外的坡道底下是浪人的武馆。\n", "outdoors": false, "exits": { "north": "native:fanfang/bazaar_slope", "east": "native:fanfang/shrine", "south": "native:fanfang/gate_yard" } },
 		{ "id": "native:fanfang/shrine", "short": "日陀罗寺佛殿", "long": "殿不大，供着一尊佛像，不是中原的样子：高鼻、细眼、卷发，衣褶一道一道贴在身上，是天竺来的。佛前一张供桌，桌上几盏酥油灯，灯火一跳一跳的。地上几个蒲团，一个天竺僧跪在那里念经，念的是谁也听不懂的话。殿角堆着几卷贝叶经。\n", "outdoors": false, "exits": { "west": "native:fanfang/temple_yard" } },
 		{ "id": "native:fanfang/gate_yard", "short": "鬼笠馆门庭", "long": "一道刷黑的木门，门楣上挂着一顶破了边的斗笠——这就是「鬼笠」。门里一小片夯土的门庭，墙根立着一块白木牌，墨写着一行字：「一击之内定生死」。东边一道敞着的板门，里头是练刀的板地，刀劈在木头上的声音一下一下，不紧不慢。\n", "outdoors": false, "exits": { "north": "native:fanfang/temple_yard", "east": "native:fanfang/dojo" } },
-		{ "id": "native:fanfang/dojo", "short": "鬼笠馆板地", "long": "一间长长的板屋，地上铺着刷黑的木板，板缝里全是刀口。墙上一排刀架，架上的刀都比中原的刀窄、弯。几个浪人在板地上练刀，一人一刀，劈下去就收，谁也不出第二刀。板屋尽头坐着一个人，刀横在膝上，不说话。\n", "outdoors": false, "exits": { "west": "native:fanfang/gate_yard" } }
+		{ "id": "native:fanfang/dojo", "short": "鬼笠馆板地", "long": "一间长长的板屋，地上铺着刷黑的木板，板缝里全是刀口。墙上一排刀架，架上的刀都比中原的刀窄、弯。几个浪人在板地上练刀，一人一刀，劈下去就收，谁也不出第二刀。板屋尽头坐着一个人，刀横在膝上，不说话。\n", "outdoors": false, "exits": { "west": "native:fanfang/gate_yard", "south": "native:fanfang/whetstone_room" } },
+		{"id": "native:fanfang/whetstone_room", "short": "研刀房", "long": "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n", "outdoors": false, "exits": {"north": "native:fanfang/dojo"}}
 	]
 }

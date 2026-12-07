@@ -70,6 +70,12 @@ class SchoolGuide:
 	var fail_mark: String = ""
 	var retry_at: StringName = &""
 	var refuse_again: String = ""
+	## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): a goal of waiting (`goal.wait`; 静's 「谁先出手谁输」):
+	## the player who strikes the guide before the guide struck them has lost at once (the guide says
+	## `struck_first`); once the guide struck, a blow of the player's in a round a held hand (蓄) came
+	## to them passes it. `goal_earned` is then that one hand.
+	var goal_waits: bool = false
+	var struck_first: String = ""
 	## 师娘彩蛋 花紫会 H2: the zone the lesson is given in ("" anywhere), what the guide says elsewhere,
 	## and the popup row's label and hover ("" the 拆招 row's own).
 	var at_zone: StringName = &""
@@ -190,6 +196,12 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 				guide.fail_mark = goal.required_text("fail_mark")
 				guide.retry_at = StringName(goal.required_text("retry_at"))
 				guide.refuse_again = goal.required_text("refuse_again")
+				guide.goal_waits = goal.boolean("wait", false)
+				guide.struck_first = goal.text("struck_first")
+				if guide.goal_waits != not guide.struck_first.is_empty():
+					goal.fail("struck_first", "a goal of waiting and what the guide says to one who struck first go together")
+				if guide.goal_waits and guide.goal_earned != 1:
+					goal.fail("earned", "a goal of waiting is the one held hand")
 				if guide.goal_rounds < maxi(1, maxi(guide.goal_earned, guide.goal_earned_blows)):
 					goal.fail("rounds", "a goal of hands won, one a round at most, within its rounds")
 				if guide.kee_floor_percent <= 0 or guide.kee_floor_percent >= 100:

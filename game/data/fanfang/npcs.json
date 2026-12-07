@@ -1214,7 +1214,7 @@
 		},
 		{
 			"id": "native.npc.old_ronin",
-			"legacy_source": "native: 师娘彩蛋 番坊 G1 (计划 build/plans/师娘彩蛋_番坊_计划.md §2.3, owner 2026-12-07「都照推荐」; DECISIONS「鬼笠馆的打法：蓄」) — an old 浪人 on 鬼笠馆's 板地, the school's guide for newcomers (战斗拍数 D): 早川 is the master, so he does not guide. Name 暂名 (计划 §8 Q6). 续写.",
+			"legacy_source": "native: 师娘彩蛋 番坊 G1 (计划 build/plans/师娘彩蛋_番坊_计划.md §2.3, owner 2026-12-07「都照推荐」; DECISIONS「鬼笠馆的打法：蓄」) — an old 浪人 on 鬼笠馆's 板地, the school's guide for newcomers (战斗拍数 D): 早川 is the master, so he does not guide. Named 老岛 (owner 2026-12-07). 续写.",
 			"name": "老岛",
 			"aliases": ["shima", "old shima", "岛", "老浪人"],
 			"title": "鬼笠馆老浪人",
@@ -1240,6 +1240,163 @@
 				"刀": ["刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"],
 				"馆主": ["早川。他话少，刀也少。\n"]
 			}
+		},
+		{
+			"id": "native.npc.shizu",
+			"legacy_source": "native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」) — ES2's 早川直义 (daemon/class/ronin/master.c) has no family and is never placed. The game's 静 (早川静, 41) is his wife, who crossed the sea with him twenty years ago and could not go back; 鬼笠馆's 研师 — every blade on its racks that has been drawn she hones. She does not hold with the house rule (一击之内定生死): a blade is one that can go back into its sheath, she says, and 早川 knows it and lets the rule stand. In the 研刀房 behind the 板地 day and night (G3's night at the 码头 is not here). She reads and writes no mark of chapter 7 (计划 §0 第 3 条): only her own; the family is read by ronin.shizu_welcome. 续写.",
+			"name": "静",
+			"aliases": [
+				"shizu",
+				"hayakawa shizu",
+				"早川静",
+				"奥方",
+				"师娘"
+			],
+			"title": "鬼笠馆研师",
+			"gender": "女性",
+			"age": 41,
+			"long": "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n",
+			"attributes": {
+				"str": 4,
+				"cor": 24,
+				"int": 26,
+				"spi": 26,
+				"cps": 30,
+				"per": 24,
+				"con": 24,
+				"kar": 18
+			},
+			"resources": {
+				"max_kee": 1800,
+				"max_force": 1000,
+				"force": 1000
+			},
+			"combat_exp": 150000,
+			"force_factor": 0,
+			"attitude": "friendly",
+			"skills": {
+				"sword": 90,
+				"parry": 90,
+				"dodge": 80,
+				"unarmed": 40,
+				"force": 60,
+				"ghost-hat-sword": 100
+			},
+			"skill_map": {
+				"sword": "ghost-hat-sword",
+				"parry": "ghost-hat-sword"
+			},
+			"beats": 2,
+			"always_kept": true,
+			"carry": [
+				{
+					"item": "native:fanfang/bokken",
+					"source": "native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」)",
+					"equip": "wield"
+				},
+				{
+					"item": "es2:obj/cloth",
+					"source": "obj/cloth.c",
+					"equip": "wear"
+				}
+			],
+			"accept_fight": [
+				{
+					"say": "研刀房里不比刀。要喂招，等我叫你。",
+					"accept": false
+				}
+			],
+			"inquiry": {
+				"name": [
+					"静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
+				],
+				"here": [
+					"研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
+				],
+				"刀": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了待潮"
+							],
+							"say": "刀收得回鞘，才叫刀。你的，现在收得回来了。"
+						},
+						{
+							"asker_marks": [
+								"静点了头"
+							],
+							"say": "等到了。到研石这边来，刀放上去。"
+						},
+						{
+							"asker_marks": [
+								"静要喂招"
+							],
+							"say": "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+						},
+						{
+							"asker_marks": [
+								"静看过你"
+							],
+							"say": "把刀放到研石上。"
+						},
+						{
+							"say": "架上那些，都是我磨的。"
+						}
+					]
+				},
+				"研石": [
+					"粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
+				],
+				"门规": [
+					"一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
+				],
+				"馆主": [
+					"早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
+				],
+				"早川": [
+					"他是馆主。在板地上，我也叫他馆主。\n"
+				],
+				"待潮": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了待潮"
+							],
+							"say": "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+						},
+						{
+							"say": "潮？海边的人都等潮。"
+						}
+					]
+				}
+			},
+			"calls": [
+				{
+					"after": 1,
+					"reaction": true,
+					"when": {
+						"cond": "ronin.shizu_welcome"
+					},
+					"not_mark": "静看过你",
+					"steps": [
+						{
+							"emote": "手里的刀停在研石上，抬眼看了你一下。"
+						},
+						{
+							"say": "鬼笠馆新来的。刀拿来，我看看。"
+						},
+						{
+							"mark": "静看过你"
+						}
+					]
+				}
+			],
+			"chat_chance": 3,
+			"chat_msg": [
+				"静把刀在研石上推出去，又拉回来，一下，又一下。\n",
+				"静往研石上淋了一勺水，对着窗光看了看刃口。\n",
+				"静把一把磨好的刀插回鞘里，拇指按着鞘口，停了一会儿。\n"
+			]
 		},
 		{
 			"id": "native.npc.shadow_thief",

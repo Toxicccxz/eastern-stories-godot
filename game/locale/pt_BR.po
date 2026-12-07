@@ -44621,6 +44621,249 @@ msgstr "Preste atenção: na rodada passada eu estava com a mão no cabo, então
 msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
 msgstr "Última rodada. Se na rodada passada você estava com a mão no cabo, nesta tem um turno a mais; se não, continuam sendo dois."
 
+msgid "研刀房"
+msgstr "Sala de polimento"
+
+msgid "研石 · 磨刀"
+msgstr "Pedra de afiar · Afiar"
+
+msgid "「待潮」"
+msgstr "\"Esperar a maré\""
+
+msgid "「待潮」只能在战斗中使用。"
+msgstr "\"Esperar a maré\" só pode ser usado em luta."
+
+msgid "你的内力不够，使不出「待潮」。"
+msgstr "Sua Força interior não basta para usar \"Esperar a maré\"."
+
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
+msgstr "$N{:o} não tira o sabre da bainha: o polegar firme na boca da bainha, o corpo afunda, como um barco ancorado no porto à espera da maré — só esperando o golpe do outro lado."
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgstr "Conta como \"Mão no cabo\", e enquanto segura você fica em guarda: se o próximo golpe do oponente errar, o turno ganho esperando chega já nesta rodada; se acertar, espera a rodada seguinte, como sempre (no máximo um turno extra por rodada, mão no cabo uma vez por rodada); usa {force} de Força interior"
+
+msgid "潮落了空，$N按着的那一手到了。"
+msgstr "A maré quebra no vazio: chega o turno que $N{:o} segurava."
+
+msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgstr "A maré quebra no vazio, mas $N{:o} já ganhou um turno extra nesta rodada; o turno que segurava fica para a rodada seguinte."
+
+msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgstr "$N{:o} recebe o golpe; o turno que segurava fica para a rodada seguinte."
+
+msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
+msgstr "O mestre do salão ensina a vocês: vida ou morte num só golpe. Eu só te ensino uma coisa: quem ataca primeiro perde."
+
+msgid "我拿木刀，你拿你的刀。三回合里你先别动——按住刀，收住势，等我先出手。"
+msgstr "Eu fico com o sabre de madeira, você com o seu sabre. Por três rodadas, não se mexa primeiro: mão no cabo, fique em espera, e deixe eu atacar primeiro."
+
+msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
+msgstr "Depois que eu atacar, o turno que você segurou chega. Use-o para me devolver um golpe."
+
+msgid "我还没动你就动了，这一场就是你输。输了不罚，明天再来。"
+msgstr "Se você se mexer antes de mim, esta você perdeu. Perder não tem castigo: volte amanhã."
+
+msgid "好。木刀对真刀，你别怕伤着我。"
+msgstr "Está bem. Madeira contra aço: não tenha medo de me machucar."
+
+msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
+msgstr "Apanhou demais. O sabre não chegou a esperar; você cedeu antes. Volte amanhã."
+
+msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
+msgstr "Três rodadas, e o turno que você segurou nunca voltou para mim. Por hoje chega; volte amanhã."
+
+msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
+msgstr "...Você esperou. Só é sabre o que sabe voltar para a bainha. Venha até a pedra de afiar."
+
+msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
+msgstr "Você está com ferimentos. Na sala de polimento não se treina com sabre ferido. Cure-se e volte."
+
+msgid "这是鬼笠馆的刀。我只喂馆里的人。"
+msgstr "Este é o sabre do Salão do Chapéu Fantasma. Só dou golpes à gente do Salão."
+
+msgid "今天到这儿。刀急不来，明天再来。"
+msgstr "Por hoje chega. Sabre não se apressa. Volte amanhã."
+
+msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
+msgstr "Você se mexeu primeiro. Quem ataca primeiro perde: por hoje chega, volte amanhã."
+
+msgid "谁先出手谁输。按住刀，等我。"
+msgstr "Quem ataca primeiro perde. Mão no cabo. Espere por mim."
+
+msgid "按着的那一手，到了，就还我。"
+msgstr "O turno que você segurou: quando chegar, me devolva."
+
+msgid "鬼笠馆的研刀房"
+msgstr "A sala de polimento do Chapéu Fantasma"
+
+msgid "鬼笠馆板地后头的研刀房里，磨刀的女人抬眼看了你一下。"
+msgstr "Na sala de polimento, atrás do assoalho do Salão do Chapéu Fantasma, a mulher que afia um sabre ergue os olhos para você por um instante."
+
+msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过鞘的刀，都是她磨的。"
+msgstr "Polidora de sabres do Salão do Chapéu Fantasma; no salão a chamam de \"Okugata\". Todos os sabres do suporte que já saíram da bainha foram afiados por ela."
+
+msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
+msgstr "Treinar com Shizu na sala de polimento (\"Dar golpes\"): quem ataca primeiro perde. Mão no cabo, Passar, e esperar que ela ataque primeiro; depois, devolver um golpe com o turno ganho esperando."
+
+msgid "回研石边，看静磨刀。"
+msgstr "Voltar à pedra de afiar e ver Shizu afiar."
+
+msgid "等到了。她叫你到研石这边去。"
+msgstr "Você esperou. Ela te chamou até a pedra de afiar."
+
+msgid "从静那里学到了鬼笠刀法的「待潮」"
+msgstr "Aprendeu com Shizu \"Esperar a maré\", do Sabre do Chapéu Fantasma"
+
+msgid "木刀"
+msgstr "Sabre de madeira"
+
+msgid "一把白橡木削的木刀，样子和倭刀一模一样，只是没有刃。刀身上磕满了印子，刀背上用墨写着一个小小的「静」字。\n"
+msgstr "Um sabre de madeira talhado em carvalho branco, com a forma exata de uma katana, só que sem fio. A lâmina está coberta de marcas de pancadas, e no dorso, a tinta, está escrito um pequeno caractere: \"Shizu\".\n"
+
+msgid "静"
+msgstr "Shizu"
+
+msgid "鬼笠馆研师"
+msgstr "Polidora de sabres do Salão do Chapéu Fantasma"
+
+msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr "Uma japonesa de uns quarenta anos, o cabelo preto preso na nuca sem um fio fora do lugar, as mangas amarradas às costas com um cordão fino. Ajoelhada diante da pedra de afiar, as duas mãos sobre um sabre, ela o empurra, passada a passada, muito devagar, e a água traça uma pasta fina sobre a pedra. No salão a chamam de \"Okugata\"; a gente da Planície Central a chama de esposa do Mestre. Todos os sabres do suporte que já saíram da bainha foram afiados por ela.\n"
+
+msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
+msgstr "Shizu. No salão me chamam de Okugata; a gente da Planície Central me chama de esposa do Mestre. Shizu basta.\n"
+
+msgid "研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
+msgstr "A sala de polimento. Os sabres do salão que já saíram da bainha, todos voltam para cá.\n"
+
+msgid "刀收得回鞘，才叫刀。你的，现在收得回来了。"
+msgstr "Só é sabre o que sabe voltar para a bainha. O seu, agora, volta."
+
+msgid "等到了。到研石这边来，刀放上去。"
+msgstr "Você esperou. Venha até a pedra de afiar e ponha o sabre em cima."
+
+msgid "把刀放到研石上。"
+msgstr "Ponha o sabre na pedra de afiar."
+
+msgid "架上那些，都是我磨的。"
+msgstr "Os do suporte, fui eu que afiei todos."
+
+msgid "研石"
+msgstr "Pedra de afiar"
+
+msgid "粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
+msgstr "A pedra grossa abre o fio; a pedra fina cuida dele. Quem tem pressa só usa a grossa.\n"
+
+msgid "一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
+msgstr "Vida ou morte num só golpe. ...O mestre do salão diz isso, e eu não o contradigo. Mas um sabre que sai da bainha e não consegue voltar é machado de lenhador.\n"
+
+msgid "早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
+msgstr "Hayakawa. Viemos no mesmo barco. Poucas palavras, e menos golpes ainda: você viu no assoalho.\n"
+
+msgid "早川"
+msgstr "Hayakawa"
+
+msgid "他是馆主。在板地上，我也叫他馆主。\n"
+msgstr "Ele é o mestre do salão. No assoalho, eu também o chamo de mestre do salão.\n"
+
+msgid "待潮"
+msgstr "Esperar a maré"
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. Mão no cabo só uma vez por rodada."
+
+msgid "潮？海边的人都等潮。"
+msgstr "A maré? Quem vive na beira do mar sempre espera a maré."
+
+msgid "手里的刀停在研石上，抬眼看了你一下。"
+msgstr " para o sabre sobre a pedra de afiar e ergue os olhos para você por um instante."
+
+msgid "鬼笠馆新来的。刀拿来，我看看。"
+msgstr "Chegou agora ao Salão do Chapéu Fantasma. Traga o sabre, quero ver."
+
+msgid "静把刀在研石上推出去，又拉回来，一下，又一下。\n"
+msgstr "Shizu empurra o sabre sobre a pedra de afiar e o puxa de volta, uma vez, e outra.\n"
+
+msgid "静往研石上淋了一勺水，对着窗光看了看刃口。\n"
+msgstr "Shizu derrama uma concha de água sobre a pedra de afiar e examina o fio contra a luz da janela.\n"
+
+msgid "静把一把磨好的刀插回鞘里，拇指按着鞘口，停了一会儿。\n"
+msgstr "Shizu enfia na bainha um sabre já afiado e fica um momento com o polegar na boca da bainha.\n"
+
+msgid "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n"
+msgstr "Um quarto estreito atrás do assoalho, também forrado de tábuas escuras, mas sem um único corte. Sob a janela sul corre uma calha comprida de água, e ao longo dela há algumas pedras de afiar, grossas e finas, cada uma gasta no meio num sulco raso; diante delas, uma almofada de ajoelhar, lustrosa de tanto uso. Na parede, uma fileira de suportes de madeira com os sabres todos fora da bainha, fio para cima, cada um polido a ponto de refletir um rosto; no canto, encostados, alguns sabres de madeira. Na sala só se ouvem a água e a pedra. Ao norte, de volta ao assoalho.\n"
+
+msgid "磨刀"
+msgstr "Afiar"
+
+msgid "你在研石上淋了水，照她教的，粗石开刃，细石养刃，一下一下地推。刃口上那些急出来的小口子，又浅了一些。\n"
+msgstr "Você molha a pedra de afiar e empurra, passada a passada, como ela ensinou: a pedra grossa abre o fio, a fina cuida dele. Os pequenos dentes que a pressa deixou no fio ficam um pouco mais rasos.\n"
+
+msgid "潮要来之前，海是平的。港里的船不出去，就停着等。"
+msgstr "Antes de a maré chegar, o mar fica liso. Os barcos do porto não saem: ficam parados, esperando."
+
+msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
+msgstr "Quando você põe a mão no cabo, também está em guarda. O outro ataca: se errar, o turno que você segurou chega na hora, sem esperar a rodada seguinte."
+
+msgid "打中了，那就等。下一回合，它还是你的。"
+msgstr "Se acertar, então espere. Na rodada seguinte, ele continua seu."
+
+msgid "可一回合只按一次。两只手都按着的人，一手也出不去。"
+msgstr "Mas a mão vai ao cabo só uma vez por rodada. Quem segura com as duas mãos não tem nenhuma livre para atacar."
+
+msgid "这一下叫「待潮」。"
+msgstr "Isso se chama \"Esperar a maré\"."
+
+msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
+msgstr "A pedra de afiar está molhada, e a almofada de ajoelhar ainda guarda a marca de alguém. Ela não está.\n"
+
+msgid "刀磨过了。先喂完招，再说。"
+msgstr "O sabre já foi afiado. Primeiro eu te dou os golpes; depois conversamos."
+
+msgid "你的刀出得太急，刃上全是砍出来的口子。"
+msgstr "Seu sabre sai rápido demais. O fio está todo dentado de tanto talhar."
+
+msgid "她往研石上淋了一勺水，把刀平平地按在石上，推出去，拉回来。屋里只有水声和石头的声音。\n"
+msgstr "Ela derrama uma concha de água sobre a pedra de afiar, assenta o sabre bem plano sobre a pedra, empurra, puxa de volta. Na sala só se ouvem a água e a pedra.\n"
+
+msgid "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
+msgstr "O mestre do salão diz: vida ou morte num só golpe. Faz vinte anos que afio sabres nesta sala: só é sabre o que sabe voltar para a bainha."
+
+msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
+msgstr " enfia o sabre na bainha e, com o polegar na boca da bainha, o devolve a você."
+
+msgid "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
+msgstr "Uma pedra de afiar cinza-azulada repousa à beira da calha d'água, com um sulco raso gasto no meio; ao toque, está molhada.\n"
+
+msgid "从木架上取下一把刀，放在研石上，自己却不磨，两手搁在膝上。"
+msgstr " tira um sabre do suporte e o põe na pedra de afiar, mas não o afia; deixa as mãos pousadas nos joelhos."
+
+msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
+msgstr " enfia aquele sabre na bainha e o pendura de volta no suporte; a lâmina entra sem fazer nenhum som."
+
+msgid "到研刀房的研石边，把刀给静看。"
+msgstr "Na pedra de afiar da sala de polimento, mostrar um sabre a Shizu."
+
+msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
+msgstr "Ela afiou um sabre na pedra e disse: \"Só é sabre o que sabe voltar para a bainha.\""
+
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr "{npc}{:o} treina com você usando um sabre de madeira, e quem ataca primeiro perde: Mão no cabo e Passar, esperando que ela ataque primeiro; depois que ela atacar, na rodada seguinte chega o turno ganho esperando, e com ele você devolve um golpe. Se não devolver em três rodadas, volte amanhã, sem castigo. Nesta, não use Auto: o Auto não sabe esperar."
+
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr "Na sala de polimento não se cruzam sabres. Se quer que eu te dê golpes, espere eu te chamar."
+
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr "Já vi o seu sabre. Eu pego um sabre de madeira, você usa o seu, e eu te dou golpes."
+
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr " pega um dos sabres de madeira encostados no canto e o sopesa na mão."
+
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr "Com palavras não fica claro. Eu pego um sabre de madeira e te dou alguns golpes. Nesta, quem ataca primeiro perde."
+
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr " pega o seu sabre, tira metade da bainha e examina o fio contra a luz da janela."
+
 msgid "盾坊"
 msgstr "Oficina de escudos"
 
@@ -44819,6 +45062,9 @@ msgstr "Lívia molha o pincel num pouco de laca vermelha e traça a asa de uma �
 msgid "莉维娅把一面刚漆好的盾挪到炭盆边上，用手背试了试漆面。\n"
 msgstr "Lívia leva para perto do braseiro um escudo recém-laqueado e testa a superfície com as costas da mão.\n"
 
+msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋；西头一间矮屋挂着油布帘子，飘出一股生漆的味儿。\n"
+msgstr "Passada a porta grossa de madeira há um grande pátio quadrado, com o chão coberto de areia e cheio de pegadas. Uma dezena de homens de nariz alto e olhos fundos treina em duplas, escudo na esquerda e espada curta na direita; os escudos se chocam com estrondos secos. Sob o muro norte há uma fileira de suportes de escudos, com os escudos redondos lado a lado; ao pé do muro leste, alguns troncos estão esburacados de tantas pontas de espada. No extremo norte do pátio há uma casa de pedra com a porta aberta: o quarto do chefe. No extremo oeste, um quarto baixo tem uma cortina de oleado, e de dentro sai um cheiro de laca crua.\n"
+
 msgid "院子西头隔出来的一间矮屋，门上没有门板，只挂一块油布帘子。屋里一股生漆和松脂的味儿。靠墙的架子上竖着十几面等着修的圆盾，有的裂了边，有的脱了漆；窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样。墙角一盆炭火，烘着刚上过漆的盾面。地上一层木屑和铁屑，扫过，又落了一层。往东回到院子。\n"
 msgstr "Um quarto baixo separado no extremo oeste do pátio; a entrada não tem porta, só uma cortina de oleado. Dentro cheira a laca crua e a resina de pinho. Contra a parede, numa estante, há uma dúzia de escudos redondos esperando conserto, uns com a borda rachada, outros com a pintura descascando; sob a janela há uma mesa comprida com potes de laca, pincéis, um martelinho e umas águias desenhadas a carvão. Num canto, um braseiro seca as faces de escudos recém-laqueados. O chão está coberto de lascas de madeira e limalha de ferro — varre-se, e cai de novo. A leste se volta ao pátio.\n"
 
@@ -44860,6 +45106,3 @@ msgstr "Na mesa há potes de laca e pincéis; Lívia não está. A águia pela m
 
 msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr "Uma mesa comprida com potes de laca, pincéis e um escudo pintado pela metade: uma águia com uma asa já laqueada e a outra ainda em traços de carvão.\n"
-
-msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋；西头一间矮屋挂着油布帘子，飘出一股生漆的味儿。\n"
-msgstr "Passada a porta grossa de madeira há um grande pátio quadrado, com o chão coberto de areia e cheio de pegadas. Uma dezena de homens de nariz alto e olhos fundos treina em duplas, escudo na esquerda e espada curta na direita; os escudos se chocam com estrondos secos. Sob o muro norte há uma fileira de suportes de escudos, com os escudos redondos lado a lado; ao pé do muro leste, alguns troncos estão esburacados de tantas pontas de espada. No extremo norte do pátio há uma casa de pedra com a porta aberta: o quarto do chefe. No extremo oeste, um quarto baixo tem uma cortina de oleado, e de dentro sai um cheiro de laca crua.\n"

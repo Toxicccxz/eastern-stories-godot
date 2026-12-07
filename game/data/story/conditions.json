@@ -2960,7 +2960,7 @@
 		{
 			"id": "shiniang.grown",
 			"sources": [
-				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome), 顾停云's note (buxuan.gu_welcome), 七娘 (huazi.qiniang_welcome) and 莉维娅 (shield.livia_welcome) all ask it."
+				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome), 顾停云's note (buxuan.gu_welcome), 七娘 (huazi.qiniang_welcome), 静 (ronin.shizu_welcome) and 莉维娅 (shield.livia_welcome) all ask it."
 			],
 			"when": {
 				"exp_at_least": 12000
@@ -3026,6 +3026,28 @@
 					{
 						"skill_at_least": {
 							"skill": "spicyclaw",
+							"level": 40
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "ronin.shizu_welcome",
+			"sources": [
+				"native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」) — whom 静 in the 研刀房 behind 鬼笠馆's 板地 looks up for and asks for their blade: grown, of 鬼笠馆, with 鬼笠刀法 at 40 (what a fighter of 12,000 exp may hold). It reads no mark of chapter 7 (计划 §0 第 3 条): only the family, which is on the 浪人's side of the fork already."
+			],
+			"when": {
+				"all": [
+					{
+						"cond": "shiniang.grown"
+					},
+					{
+						"family": "family.ghost_hat_ronin"
+					},
+					{
+						"skill_at_least": {
+							"skill": "ghost-hat-sword",
 							"level": 40
 						}
 					}

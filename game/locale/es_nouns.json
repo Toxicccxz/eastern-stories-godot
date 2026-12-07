@@ -1850,5 +1850,9 @@
 	"pértiga de bambú": ["f", "pértigas de bambú"],
 	"Livia": ["f", ""],
 	"taller de escudos": ["m", "talleres de escudos"],
-	"mesa de pintar escudos": ["f", "mesas de pintar escudos"]
+	"mesa de pintar escudos": ["f", "mesas de pintar escudos"],
+	"Shizu": ["f", ""],
+	"sable de madera": ["m", "sables de madera"],
+	"piedra de afilar": ["f", "piedras de afilar"],
+	"Sala de pulido": ["f", "", "la"]
 }
