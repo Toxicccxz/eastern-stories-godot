@@ -122,6 +122,14 @@ var _lesson_takes_blows: bool = false
 ## 师娘彩蛋 花紫会 H2: a lesson with a goal (七娘's 讨三手): the guide's blows take kee (spare_life),
 ## the player's draw none (CombatRoundModifiers.Fighter.harmless).
 var _lesson_draws_blood: bool = false
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): a lesson of waiting (静's 「谁先出手谁输」, a goal's
+## `wait`): the player struck the guide before the guide struck them (`_lesson_struck_first`, lost);
+## the guide struck the player (`_lesson_guide_struck`); after that, the player struck the guide on a
+## beat of theirs in a round a held hand (蓄) came to them (`_lesson_answered`, passed).
+var _lesson_waits: bool = false
+var _lesson_guide_struck: bool = false
+var _lesson_struck_first: bool = false
+var _lesson_answered: bool = false
 var _earned_counts: Dictionary[StringName, int] = {}
 var _note_habit: Callable = Callable()
 var _note_wound: Callable = Callable()
@@ -138,6 +146,14 @@ var _steady: Dictionary[StringName, int] = {}
 ## earns_on_next_blow), by the round it is for (the index rounds_completed() has while it runs): the
 ## next blow at them wins them a hand by their school, landed or not; the round ends, it is spent.
 var _untied: Dictionary[StringName, int] = {}
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): who stands in 「待潮」 (PerformFunction.holds_till_blow),
+## by the round it is for: their 按刀 of that round, and a 守 until the next blow at them — missed,
+## the held hand comes then; landed, next round. `_tide_came`: the round a hand came early so (that
+## round holds no second hold). `_held_hand_at`: the round a hold's hand last came to each fighter
+## (at the round's start, or early by 「待潮」).
+var _tide: Dictionary[StringName, int] = {}
+var _tide_came: Dictionary[StringName, int] = {}
+var _held_hand_at: Dictionary[StringName, int] = {}
 ## Who was said to strike twice while the player recovered from a 重 this round (said once).
 var _combo_told: Dictionary[StringName, bool] = {}
 ## The beats each NPC took since the player's 重 this round (-1 at: no 重 yet this round).
@@ -219,14 +235,17 @@ func beat_rules() -> CombatBeatRules:
 ## 战斗拍数 D: the guide `guide_id` says `lines_for_round.call(index)` (0 the first round; ""
 ## says nothing) as each round begins, as its own line in the record; `takes_blows`: it
 ## neither dodges nor parries (师娘彩蛋 花紫会 H1); `draws_blood`: the blows take kee as a story
-## trial's do — no wound, no condition (a lesson with a goal, 师娘彩蛋 花紫会 H2). Configured once.
-func configure_lesson(guide_id: StringName, lines_for_round: Callable, takes_blows: bool = false, draws_blood: bool = false) -> bool:
+## trial's do — no wound, no condition (a lesson with a goal, 师娘彩蛋 花紫会 H2); `waits`: a lesson of
+## waiting, whoever strikes first loses (师娘彩蛋 番坊 G2: lesson_struck_first(), lesson_answered()).
+## Configured once.
+func configure_lesson(guide_id: StringName, lines_for_round: Callable, takes_blows: bool = false, draws_blood: bool = false, waits: bool = false) -> bool:
 	if _accumulated_input_seconds != 0.0 or _rounds_completed > 0:
 		return false
 	_lesson_guide_id = guide_id
 	_lesson_lines = lines_for_round
 	_lesson_takes_blows = takes_blows
 	_lesson_draws_blood = draws_blood
+	_lesson_waits = waits
 	if draws_blood:
 		_modifiers.harmless = false
 		_modifiers.spare_life = true
@@ -259,6 +278,24 @@ func configure_insights(habit: Callable, wounded: Callable) -> bool:
 ## The rounds that ran to their end (or ended the fight) so far.
 func rounds_completed() -> int:
 	return _rounds_completed
+
+
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): in a lesson of waiting, the player struck the guide
+## before the guide had struck them (whoever strikes first loses).
+func lesson_struck_first() -> bool:
+	return _lesson_waits and _lesson_struck_first
+
+
+## 师娘彩蛋 番坊 G2: in a lesson of waiting, the player answered: once the guide had struck, they
+## struck back on a beat of theirs in a round a held hand (蓄) came to them.
+func lesson_answered() -> bool:
+	return _lesson_waits and _lesson_answered and not _lesson_struck_first
+
+
+## 师娘彩蛋 番坊 G2: the round (rounds_completed()'s index while it runs) a hold's hand last came to
+## `actor_id` — at its start, or early by 「待潮」 — -1 never.
+func held_hand_round(actor_id: StringName) -> int:
+	return _held_hand_at.get(actor_id, -1)
 
 
 ## The beats `actor_id` won by its school this fight.
@@ -444,10 +481,18 @@ func hold_reason(bindings: Array[CombatSliceCharacterBinding]) -> String:
 	var busy: String = _busy_reason(&"", bindings)
 	if not busy.is_empty():
 		return busy
-	if _round_running and _skeleton_state(_player_id).held_round:
+	if _held_already(_player_id):
 		# TRANSLATORS: the battle panel's 按刀 button greyed: the player already held their blade this round (one hold brings one move next round).
 		return TranslationServer.translate("已按刀")
 	return _unaffordable(_beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), bindings)
+
+
+## 师娘彩蛋 番坊 G1/G2: whether `actor_id` held its blade already in the round running, or the one to
+## come — by 按刀, or by 「待潮」 (one standing for that round, or whose hand came early in it).
+func _held_already(actor_id: StringName) -> bool:
+	if _round_running and _skeleton_state(actor_id).held_round:
+		return true
+	return _tide.get(actor_id, -1) == _rounds_completed or (_round_running and _tide_came.get(actor_id, -1) == _rounds_completed)
 
 
 ## 师娘彩蛋 番坊 G1: the player holds their blade (按刀) on their next beat — it strikes nothing,
@@ -586,7 +631,19 @@ func unaffordable_action_reason(key: StringName, bindings: Array[CombatSliceChar
 	var short: String = _unaffordable(_beat_rules.cost_of_action(key), bindings)
 	if short.is_empty():
 		short = _not_earned_hand(key, bindings)
+	if short.is_empty():
+		short = _held_tide(key)
 	return short
+
+
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): why a perform played as the round's 按刀
+## (PerformFunction.holds_till_blow: 「待潮」) cannot be played now — the player held their blade
+## already this round (one hold a round) — "" when it can (or it is no such perform).
+func _held_tide(key: StringName) -> String:
+	var perform: PerformFunction = SpecialFunctions.perform(CombatBeatRules.perform_of(key))
+	if perform == null or not perform.holds_till_blow or not _held_already(_player_id):
+		return ""
+	return TranslationServer.translate("已按刀")
 
 
 ## 师娘彩蛋第二批 Z2 (DECISIONS「温芦雪与第八招」): why a perform that can only be the hand the
@@ -834,6 +891,9 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 				mine.move_tag = CombatMoveTags.GUARD
 		# 师娘彩蛋 花紫会 H2: 「解缆」 is a 守 held until the next blow at them or the round's end.
 		if _untied.has(_player_id):
+			mine.move_tag = CombatMoveTags.GUARD
+		# 师娘彩蛋 番坊 G2: 「待潮」 too, for the round it stands in.
+		if _tide.get(_player_id, -1) == _rounds_completed and _round_running:
 			mine.move_tag = CombatMoveTags.GUARD
 		if mine.move_tag == CombatMoveTags.GUARD:
 			mine.add(0, 0, bonus, bonus)
@@ -1217,6 +1277,8 @@ func _perform_beat(
 		return null
 	_special_at_guard(_target_of(actor, bindings), bindings)
 	_untie_met(_target_of(actor, bindings), bindings)
+	_tide_met(_target_of(actor, bindings), true, bindings)
+	_note_lesson_blow(actor.character_id, _target_of(actor, bindings), true)
 	var context: SpecialContext = CombatSpecialAttackSource.context_for(actor, bindings, random_source, effect_registry, _modifiers)
 	context.target = context.other(_target_of(actor, bindings))
 	if NpcSpecials.run(NpcSpecialAction.new(NpcSpecialAction.Kind.PERFORM, use_id, function_id), context):
@@ -1430,6 +1492,12 @@ func advance(
 			# 师娘彩蛋 花紫会 H2: 「解缆」 played: the next blow at the player this round wins them a hand.
 			if guard != null and guard.earns_on_next_blow:
 				_untied[_player_id] = _rounds_completed
+			# 师娘彩蛋 番坊 G2: 「待潮」 played: the player's 按刀 of this round (or the round to come), a 守
+			# until the next blow at them.
+			if guard != null and guard.holds_till_blow:
+				_tide[_player_id] = _rounds_completed
+				if _round_running:
+					_skeleton_state(_player_id).note_hold()
 		# 师娘彩蛋 A: the order left someone open and won them a hand (「听雨」 dodged or parried), after its cost.
 		if tactical_result.special != null and not _one_beat():
 			_open_by(tactical_result.special)
@@ -1440,6 +1508,9 @@ func advance(
 				_pending_earns += 1
 	if tactical_result != null and tactical_result.special != null:
 		var special_blows: Array = _report_blows(tactical_result.special)
+		# 师娘彩蛋 番坊 G2: a perform of the player's that strikes the guide is a blow struck.
+		if not special_blows.is_empty():
+			_note_lesson_blow(_player_id, _encounter.current_target_for(_player_id), true)
 		_note_interrupts(special_blows, true)
 		_hurts(special_blows, bindings, random_source, boundary)
 	# An NPC the action sent away (meloner.c do_return()) walks out of the fight.
@@ -1567,6 +1638,7 @@ func _run_round(
 			_round_running = false
 			_rounds_completed += 1
 			_untied.clear()
+			_tide.clear()
 			return RoundStep.ENDED
 		# Interleaved: the next fighter's beat; else this one's beats together.
 		if _beat_rules.interleaved:
@@ -1574,6 +1646,7 @@ func _run_round(
 	_round_running = false
 	_rounds_completed += 1
 	_untie_spent(bindings)
+	_tide_spent()
 	return RoundStep.DONE
 
 
@@ -1608,8 +1681,13 @@ func _begin_round(bindings: Array[CombatSliceCharacterBinding]) -> void:
 				continue
 			var holder: CombatSliceCharacterBinding = _find_binding(bindings, actor_id)
 			var own: CombatSchoolSkeleton = _skeleton_of(holder)
-			if own != null and own.holds():
-				_earn(holder, own, bindings, true)
+			if own != null and own.holds() and _earn(holder, own, bindings, true):
+				_held_hand_at[actor_id] = _rounds_completed
+	# 师娘彩蛋 番坊 G2: 「待潮」 played between rounds is the hold of the round it was for — after the
+	# hand a hold of the round before brings (note_hold() forgets it as due).
+	for actor_id: StringName in _tide:
+		if _tide[actor_id] == _rounds_completed:
+			_skeleton_state(actor_id).note_hold()
 	if not _one_beat() and not _player_id.is_empty() and _find_binding(bindings, _player_id) != null:
 		var mine: CombatRoundBeats = _beats_of(_player_id, bindings)
 		for cost: Array in _pending_costs:
@@ -2046,6 +2124,8 @@ func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActi
 		_earn(victim, theirs, bindings)
 	elif theirs != null and theirs.earns_on_opponent_attack(landed, held):
 		_earn(victim, theirs, bindings)
+	_tide_met(victim_id, landed, bindings)
+	_note_lesson_blow(attacker_id, victim_id, own_beat)
 
 
 ## 战斗拍数 E: an NPC at the player struck twice since the player's 重 took their last beat —
@@ -2129,6 +2209,58 @@ func _untie_met(target_id: StringName, bindings: Array[CombatSliceCharacterBindi
 	_earn(target, _skeleton_of(target), bindings)
 
 
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): the blow at one in 「待潮」 (an NPC's perform at them
+## counts as one that landed) meets it: missed, the held hand comes now, this round, and no longer
+## next round (the cap of one a round holds: capped, it stays for next round); landed, it waits for
+## next round as any hold's. Either way the 守 is down, and the log says which.
+func _tide_met(target_id: StringName, landed: bool, bindings: Array[CombatSliceCharacterBinding]) -> void:
+	if target_id.is_empty() or _tide.get(target_id, -1) != _rounds_completed or not _round_running:
+		return
+	_tide.erase(target_id)
+	var target: CombatSliceCharacterBinding = _find_binding(bindings, target_id)
+	if target == null or target.life_status != CombatSliceLifeStatus.Value.ACTIVE:
+		return
+	if not landed:
+		if _beats_of(target_id, bindings).earned.size() < _beat_rules.earned_beat_cap:
+			# The line only for a hand that came (one out of the fight, or whose school is gone, gets none).
+			if _earn(target, _skeleton_of(target), bindings, true):
+				_skeleton_state(target_id).held_round = false
+				_tide_came[target_id] = _rounds_completed
+				_held_hand_at[target_id] = _rounds_completed
+				# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
+				_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一手到了。"), ColoredLine.HIC))
+			return
+		# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed, but its user already won a move this round (one a round at most): $N the one who used it; the move they held comes next round.
+		_emit(_note_event(target_id, TranslationServer.translate("潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"), ColoredLine.HIC))
+		return
+	# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that landed: $N the one who used it; the move they held comes next round, as a plain hold's.
+	_emit(_note_event(target_id, TranslationServer.translate("$N挨了这一下，按着的那一手留到下一回合。"), ColoredLine.HIR))
+
+
+## 师娘彩蛋 番坊 G2: a round ran out with one still in 「待潮」 (no blow came at them): the hold
+## stands, its hand comes next round; the 守 is over.
+func _tide_spent() -> void:
+	for actor_id: StringName in _tide.keys():
+		if _tide[actor_id] < _rounds_completed:
+			_tide.erase(actor_id)
+
+
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): a blow by `attacker_id` at `victim_id` in a lesson of
+## waiting: the guide's at the player is its first move; the player's at the guide before that is
+## striking first (lost); after it, one on a beat of theirs (`own_beat`) in a round a held hand came
+## to them is the answer (passed).
+func _note_lesson_blow(attacker_id: StringName, victim_id: StringName, own_beat: bool) -> void:
+	if not _lesson_waits or _lesson_guide_id.is_empty() or _player_id.is_empty():
+		return
+	if attacker_id == _lesson_guide_id and victim_id == _player_id:
+		_lesson_guide_struck = true
+	elif attacker_id == _player_id and victim_id == _lesson_guide_id:
+		if not _lesson_guide_struck:
+			_lesson_struck_first = true
+		elif own_beat and held_hand_round(_player_id) == _rounds_completed:
+			_lesson_answered = true
+
+
 ## 师娘彩蛋 花紫会 H2: a round ran out with one still in 「解缆」's 守势 (no move came at them: their
 ## opponent had no hand left for it): it was spent for nothing, and the log says so.
 func _untie_spent(bindings: Array[CombatSliceCharacterBinding]) -> void:
@@ -2142,16 +2274,17 @@ func _untie_spent(bindings: Array[CombatSliceCharacterBinding]) -> void:
 
 
 ## `actor` wins a beat this round by its school (within earned_beat_cap), and the log says so.
-func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, bindings: Array[CombatSliceCharacterBinding], while_busy: bool = false) -> void:
+func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, bindings: Array[CombatSliceCharacterBinding], while_busy: bool = false) -> bool:
 	if skeleton == null or actor == null or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE or not actor.relationship.is_fighting() or (actor.busy.is_busy() and not while_busy):
-		return
+		return false
 	var beats: CombatRoundBeats = _beats_of(actor.character_id, bindings)
 	if not beats.earn(skeleton.earn, _beat_rules.earned_beat_cap):
-		return
+		return false
 	_earned_counts[actor.character_id] = _earned_counts.get(actor.character_id, 0) + 1
 	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 	var line: String = TranslationServer.translate("$N抢得一手（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
+	return true
 
 
 ## A note of the round (a beat won, a changed move) as an NPC_CHAT event with one line.

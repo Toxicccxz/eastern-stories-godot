@@ -44697,3 +44697,246 @@ msgstr "Watch: last round I kept my hand on the hilt, so this round I have one m
 
 msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
 msgstr "Last round. If you kept your hand on the hilt last round, you have one more move this round; if you didn't, it's still two."
+
+msgid "研刀房"
+msgstr "Polishing Room"
+
+msgid "研石 · 磨刀"
+msgstr "Whetstone · Hone"
+
+msgid "「待潮」"
+msgstr "\"Awaiting the Tide\""
+
+msgid "「待潮」只能在战斗中使用。"
+msgstr "\"Awaiting the Tide\" can only be used in a fight."
+
+msgid "你的内力不够，使不出「待潮」。"
+msgstr "Your Inner Force isn't enough to use \"Awaiting the Tide.\""
+
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
+msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low like a boat moored in harbor awaiting the tide — waiting only for the blow from across."
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held move arrives this very round; if it lands, it waits for next round as usual (at most one extra move a round, one hold a round). Uses {force} Inner Force"
+
+msgid "潮落了空，$N按着的那一手到了。"
+msgstr "The tide breaks on nothing — the move $N held back arrives."
+
+msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgstr "The tide breaks on nothing, but $N already {N:have|has} an extra move this round; the held move waits for next round."
+
+msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgstr "$N {N:take|takes} the blow; the held move waits for next round."
+
+msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
+msgstr "The Master teaches you all that one cut decides life and death. I teach you one thing only: whoever moves first loses."
+
+msgid "我拿木刀，你拿你的刀。三回合里你先别动——按住刀，收住势，等我先出手。"
+msgstr "I take a bokken, you take your blade. For three rounds, don't move first — hand on the hilt, hold, and wait for me to strike."
+
+msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
+msgstr "Once I've struck, the move you held back is there. Use it to pay me back."
+
+msgid "我还没动你就动了，这一场就是你输。输了不罚，明天再来。"
+msgstr "If you move before I do, you've lost this one. No penalty for losing — come back tomorrow."
+
+msgid "好。木刀对真刀，你别怕伤着我。"
+msgstr "Good. Wood against steel — don't worry about hurting me."
+
+msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
+msgstr "You took too much. The blade never got its wait; the body gave out first. Come back tomorrow."
+
+msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
+msgstr "Three rounds, and the move you held never came back at me. That's enough for today. Come back tomorrow."
+
+msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
+msgstr "...You waited. A blade that can go back into its sheath is a blade. Come over to the whetstone."
+
+msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
+msgstr "You're hurt. The Polishing Room doesn't spar with a wounded blade. Heal, then come back."
+
+msgid "这是鬼笠馆的刀。我只喂馆里的人。"
+msgstr "This is Ghost Hat Hall's blade. I only feed moves to the Hall's own."
+
+msgid "今天到这儿。刀急不来，明天再来。"
+msgstr "That's enough for today. A blade can't be hurried. Come back tomorrow."
+
+msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
+msgstr "You moved first. Whoever moves first loses — that's enough for today. Come back tomorrow."
+
+msgid "谁先出手谁输。按住刀，等我。"
+msgstr "Whoever moves first loses. Hand on the hilt. Wait for me."
+
+msgid "按着的那一手，到了，就还我。"
+msgstr "The move you held — once it's there, pay me back."
+
+msgid "鬼笠馆的研刀房"
+msgstr "Ghost Hat Hall's Polishing Room"
+
+msgid "鬼笠馆板地后头的研刀房里，磨刀的女人抬眼看了你一下。"
+msgstr "In the polishing room behind Ghost Hat Hall's plank floor, the woman honing a blade looked up at you once."
+
+msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过鞘的刀，都是她磨的。"
+msgstr "Ghost Hat Hall's blade polisher; the Hall calls her \"Okugata.\" Every blade on the racks that has been drawn, she has honed."
+
+msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
+msgstr "Spar with Shizu in the Polishing Room (\"Feeding Moves\"): whoever moves first loses. Hand on Hilt, Hold, and wait for her to strike first; then pay her back with the held move."
+
+msgid "回研石边，看静磨刀。"
+msgstr "Go back to the whetstone and watch Shizu hone."
+
+msgid "等到了。她叫你到研石这边去。"
+msgstr "You waited. She told you to come over to the whetstone."
+
+msgid "从静那里学到了鬼笠刀法的「待潮」"
+msgstr "Learned \"Awaiting the Tide\" of the Ghost Hat Blade from Shizu"
+
+msgid "木刀"
+msgstr "bokken"
+
+msgid "一把白橡木削的木刀，样子和倭刀一模一样，只是没有刃。刀身上磕满了印子，刀背上用墨写着一个小小的「静」字。\n"
+msgstr "A wooden sword carved from white oak, shaped exactly like a katana but with no edge. Its body is covered in dents, and on its spine a small character, \"Shizu,\" is written in ink.\n"
+
+msgid "静"
+msgstr "Shizu"
+
+msgid "鬼笠馆研师"
+msgstr "Blade Polisher of Ghost Hat Hall"
+
+msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr "A woman from across the sea of about forty, her black hair pinned up without a strand out of place, her sleeves tied back with a thin cord. She kneels before the whetstone with both hands on a blade, pushing it, stroke after stroke, very slowly, the water drawing a thin slurry across the stone. The Hall calls her \"Okugata\"; the people of the Central Plains call her the Master's wife. Every blade on the racks that has been drawn, she has honed.\n"
+
+msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
+msgstr "Shizu. The Hall calls me Okugata, the Central Plains folk call me the Master's wife. Shizu will do.\n"
+
+msgid "研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
+msgstr "The Polishing Room. Every blade in this Hall that's been drawn comes back here.\n"
+
+msgid "刀收得回鞘，才叫刀。你的，现在收得回来了。"
+msgstr "A blade that can go back into its sheath is a blade. Yours can go back now."
+
+msgid "等到了。到研石这边来，刀放上去。"
+msgstr "You waited. Come over to the whetstone and lay your blade on it."
+
+msgid "把刀放到研石上。"
+msgstr "Lay your blade on the whetstone."
+
+msgid "架上那些，都是我磨的。"
+msgstr "The ones on the racks — I honed every one."
+
+msgid "研石"
+msgstr "whetstone"
+
+msgid "粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
+msgstr "The coarse stone opens the edge; the fine stone keeps it. People in a hurry only use the coarse one.\n"
+
+msgid "一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
+msgstr "One cut decides life and death. ...The Master says so, and I don't argue with him. But a blade drawn that can't go back into its sheath is a woodcutter's axe.\n"
+
+msgid "早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
+msgstr "Hayakawa. We came over on the same boat. He's a man of few words, and fewer cuts — you've seen it on the plank floor.\n"
+
+msgid "早川"
+msgstr "Hayakawa"
+
+msgid "他是馆主。在板地上，我也叫他馆主。\n"
+msgstr "He's the Master. On the plank floor, I call him Master too.\n"
+
+msgid "待潮"
+msgstr "Awaiting the Tide"
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+msgstr "While you hold, you're guarding too. If they miss, that move is there at once; if they hit, it waits for next round. Only one hold a round."
+
+msgid "潮？海边的人都等潮。"
+msgstr "The tide? Everyone by the sea waits for the tide."
+
+msgid "手里的刀停在研石上，抬眼看了你一下。"
+msgstr " stops the blade on the whetstone and looks up at you once."
+
+msgid "鬼笠馆新来的。刀拿来，我看看。"
+msgstr "New to Ghost Hat Hall. Bring me your blade — let me look."
+
+msgid "静把刀在研石上推出去，又拉回来，一下，又一下。\n"
+msgstr "Shizu pushes the blade across the whetstone and draws it back, once, and again.\n"
+
+msgid "静往研石上淋了一勺水，对着窗光看了看刃口。\n"
+msgstr "Shizu ladles water onto the whetstone and holds the edge up to the window light.\n"
+
+msgid "静把一把磨好的刀插回鞘里，拇指按着鞘口，停了一会儿。\n"
+msgstr "Shizu slides a honed blade back into its sheath and rests her thumb on the scabbard's mouth for a moment.\n"
+
+msgid "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n"
+msgstr "A narrow room behind the plank floor, also floored in dark boards, but without a single cut in them. Beneath the south window runs a long water trough, with several whetstones set along it, coarse and fine, each worn into a shallow groove down its middle; before the whetstones a kneeling mat, pressed to a shine. Along the wall a row of wooden racks holds blades all out of their sheaths, edge up, each wiped clean enough to see your face in; a few bokken lean in the corner. The only sounds are water and stone. North leads back to the plank floor.\n"
+
+msgid "磨刀"
+msgstr "Hone"
+
+msgid "你在研石上淋了水，照她教的，粗石开刃，细石养刃，一下一下地推。刃口上那些急出来的小口子，又浅了一些。\n"
+msgstr "You wet the whetstone and push, stroke after stroke, as she taught you: the coarse stone opens the edge, the fine stone keeps it. The little nicks that haste put in the edge grow a little shallower.\n"
+
+msgid "潮要来之前，海是平的。港里的船不出去，就停着等。"
+msgstr "Before the tide comes in, the sea is flat. The boats in the harbor don't go out. They just wait."
+
+msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
+msgstr "When you hold your hand on the hilt, you're guarding too. They strike — if they miss, the move you held is there at once; you needn't wait for next round."
+
+msgid "打中了，那就等。下一回合，它还是你的。"
+msgstr "If they hit, then wait. Next round, it's still yours."
+
+msgid "可一回合只按一次。两只手都按着的人，一手也出不去。"
+msgstr "But only one hold a round. Someone holding back with both hands can't get a single move out."
+
+msgid "这一下叫「待潮」。"
+msgstr "This one's called \"Awaiting the Tide.\""
+
+msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
+msgstr "The whetstone is wet, and the kneeling mat still holds the shape of someone. She isn't here.\n"
+
+msgid "刀磨过了。先喂完招，再说。"
+msgstr "The blade's honed. Finish the sparring first, then we'll talk."
+
+msgid "你的刀出得太急，刃上全是砍出来的口子。"
+msgstr "Your blade comes out too fast. The edge is all nicks from hacking."
+
+msgid "她往研石上淋了一勺水，把刀平平地按在石上，推出去，拉回来。屋里只有水声和石头的声音。\n"
+msgstr "She ladles water onto the whetstone, lays the blade flat on the stone, pushes it out and draws it back. The only sounds in the room are water and stone.\n"
+
+msgid "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
+msgstr "The Master says one cut decides life and death. I've honed blades in this room for twenty years — a blade that can go back into its sheath is a blade."
+
+msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
+msgstr " slides the blade back into its sheath, thumb on the scabbard's mouth, and hands it back to you."
+
+msgid "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
+msgstr "A blue-gray whetstone rests by the water trough, a shallow groove worn down its middle; it is wet to the touch.\n"
+
+msgid "从木架上取下一把刀，放在研石上，自己却不磨，两手搁在膝上。"
+msgstr " takes a blade down from the rack and lays it on the whetstone, but does not hone it, resting her hands on her knees."
+
+msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
+msgstr " slides that blade back into its sheath and hangs it on the rack; it goes in without a sound."
+
+msgid "到研刀房的研石边，把刀给静看。"
+msgstr "At the whetstone in the Polishing Room, show Shizu a blade."
+
+msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
+msgstr "She honed a blade on the whetstone and said: \"A blade that can go back into its sheath is a blade.\""
+
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held move comes to you next round — use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
+
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr "We don't cross blades in the Polishing Room. If you want me to feed you moves, wait until I ask you."
+
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr "I've looked at your blade. I'll take a bokken, you take your own blade, and I'll feed you some moves."
+
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr " picks up one of the bokken leaning in the corner and weighs it in her hand."
+
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr "Words won't make it clear. I'll take a bokken and feed you some moves. In this one, whoever moves first loses."
+
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr " takes your blade, draws it halfway, and looks at the edge against the window light."

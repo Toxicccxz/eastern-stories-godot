@@ -496,6 +496,13 @@
       "prop_color": "8a7458", "accent": "6a5a3a",
       "height": "standard", "build": "slim", "shoes": "straw"
     },
+    "native.npc.shizu": {
+      "note": "静：四十一岁的倭国女人，黑发在脑后挽得一丝不乱，深紫的旧长衣，袖子用一根本色细绳束到背后，腰里一条素带，跪坐在研石前（师娘彩蛋 番坊 G2）；立绘未画",
+      "coat": "4a3a52", "pants": "2e2834", "skin": "e6c4a0", "hair": "141012",
+      "hair_style": "topknot", "hair_tie": "c8b890", "headwear": "none", "beard": "none", "waist": "sash",
+      "prop": "none", "accent": "c8b890",
+      "height": "standard", "build": "slim", "shoes": "straw"
+    },
     "native.npc.fire_priest": {
       "note": "穆护：拜火祠的祭司，瘦高的老人，白袍、白帽，嘴上蒙一块白布（怕气息污了火），眼睛被火光照得发亮；立绘 Muse 2026-11-06",
       "coat": "ffffff", "pants": "eeeceb", "skin": "b67073", "hair": "796e6e",

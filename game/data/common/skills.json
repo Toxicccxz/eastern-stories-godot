@@ -2011,6 +2011,19 @@
 				"forbidden_refusal": "你是铁盾会的人。盾在前的，用不着刀。"
 			},
 			"groups": ["出鞘", "斩", "收"],
+			"perform": [
+				"wait_tide"
+			],
+			"perform_rules": {
+				"wait_tide": {
+					"when": {
+						"mark": "学了待潮"
+					},
+					"numbers": {
+						"force": 10
+					}
+				}
+			},
 			"skeleton": {
 				"earn": "held_beat",
 				"style_word": "按刀",

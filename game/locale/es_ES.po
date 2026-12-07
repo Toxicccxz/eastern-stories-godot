@@ -44534,3 +44534,246 @@ msgstr "Fíjate: el asalto pasado tuve la mano en la empuñadura, así que en es
 
 msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
 msgstr "Último asalto. Si el asalto pasado tuviste la mano en la empuñadura, en este tienes un turno más; si no, siguen siendo dos."
+
+msgid "研刀房"
+msgstr "Sala de pulido"
+
+msgid "研石 · 磨刀"
+msgstr "Piedra de afilar · Afilar"
+
+msgid "「待潮」"
+msgstr "\"Aguardar la marea\""
+
+msgid "「待潮」只能在战斗中使用。"
+msgstr "\"Aguardar la marea\" solo puede usarse en combate."
+
+msgid "你的内力不够，使不出「待潮」。"
+msgstr "No tienes Fuerza interior suficiente para usar \"Aguardar la marea\"."
+
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
+msgstr "$N{:el} no {N:sacas|saca} el sable de la vaina: con el pulgar en la boca de la vaina, {N:bajas|baja} el cuerpo como una barca amarrada en el puerto que aguarda la marea, a la espera solo del golpe de enfrente."
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgstr "Cuenta como \"Mano en la empuñadura\", y mientras la mantienes también te cubres: si el siguiente golpe del rival falla, el turno contenido llega en este mismo asalto; si acierta, espera al asalto siguiente como siempre (como mucho un turno extra por asalto, y la mano en la empuñadura solo una vez por asalto); usa {force} de Fuerza interior"
+
+msgid "潮落了空，$N按着的那一手到了。"
+msgstr "La marea rompe en el vacío: llega el turno que {N:contenías|$N{:el} contenía}."
+
+msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgstr "La marea rompe en el vacío, pero {N:ya has ganado|$N{:el} ya ha ganado} un turno extra en este asalto: el turno contenido queda para el asalto siguiente."
+
+msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgstr "$N{:el} {N:recibes|recibe} el golpe: el turno contenido queda para el asalto siguiente."
+
+msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
+msgstr "El maestro del salón les enseña: vida o muerte dentro de un solo golpe. Yo solo te enseño una cosa: el que golpea primero pierde."
+
+msgid "我拿木刀，你拿你的刀。三回合里你先别动——按住刀，收住势，等我先出手。"
+msgstr "Yo tomo un sable de madera; tú, tu sable. Durante tres asaltos no te muevas primero: pon la mano en la empuñadura, pasa y espera a que yo golpee primero."
+
+msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
+msgstr "Cuando yo haya golpeado, te llegará el turno que has contenido. Úsalo para devolverme uno."
+
+msgid "我还没动你就动了，这一场就是你输。输了不罚，明天再来。"
+msgstr "Si te mueves antes que yo, esta la pierdes. Perder no tiene castigo: vuelve mañana."
+
+msgid "好。木刀对真刀，你别怕伤着我。"
+msgstr "Bien. Madera contra acero: no tengas miedo de lastimarme."
+
+msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
+msgstr "Has recibido demasiados golpes. El sable no ha llegado a esperar; el cuerpo no ha aguantado antes. Vuelve mañana."
+
+msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
+msgstr "Tres asaltos, y el turno que has contenido no me ha llegado de vuelta. Hasta aquí por hoy; vuelve mañana."
+
+msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
+msgstr "...Has esperado. Un sable que puede volver a la vaina, eso es un sable. Ven aquí, a la piedra de afilar."
+
+msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
+msgstr "Traes heridas. En la sala de pulido no se practica con un sable herido. Cúrate y luego vuelve."
+
+msgid "这是鬼笠馆的刀。我只喂馆里的人。"
+msgstr "Este es el sable del Salón del Sombrero Fantasma. Solo se lo doy a la gente del salón."
+
+msgid "今天到这儿。刀急不来，明天再来。"
+msgstr "Hasta aquí por hoy. El sable no se apura. Vuelve mañana."
+
+msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
+msgstr "Te has movido primero. El que golpea primero pierde: hasta aquí por hoy, vuelve mañana."
+
+msgid "谁先出手谁输。按住刀，等我。"
+msgstr "El que golpea primero pierde. La mano en la empuñadura, y espérame."
+
+msgid "按着的那一手，到了，就还我。"
+msgstr "El turno que contienes: cuando te llegue, devuélvemelo."
+
+msgid "鬼笠馆的研刀房"
+msgstr "La sala de pulido del Sombrero Fantasma"
+
+msgid "鬼笠馆板地后头的研刀房里，磨刀的女人抬眼看了你一下。"
+msgstr "En la sala de pulido, detrás del tablado del Salón del Sombrero Fantasma, la mujer que afila un sable alza la vista y te mira un momento."
+
+msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过鞘的刀，都是她磨的。"
+msgstr "La pulidora de sables del Salón del Sombrero Fantasma; en el salón la llaman \"Okugata\". Todos los sables de los estantes que han salido de la vaina los afiló ella."
+
+msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
+msgstr "En la sala de pulido, pregúntale a Shizu por \"Dar golpes\": el que golpea primero pierde. Pon la mano en la empuñadura, pasa y espera a que ella golpee primero; luego devuélvele uno con el turno ganado esperando."
+
+msgid "回研石边，看静磨刀。"
+msgstr "Vuelve a la piedra de afilar y mira cómo afila Shizu."
+
+msgid "等到了。她叫你到研石这边去。"
+msgstr "Esperaste. Ella te dice que vayas a la piedra de afilar."
+
+msgid "从静那里学到了鬼笠刀法的「待潮」"
+msgstr "Aprendiste de Shizu \"Aguardar la marea\" del Sable del Sombrero Fantasma"
+
+msgid "木刀"
+msgstr "Sable de madera"
+
+msgid "一把白橡木削的木刀，样子和倭刀一模一样，只是没有刃。刀身上磕满了印子，刀背上用墨写着一个小小的「静」字。\n"
+msgstr "Un sable de madera tallado en roble blanco, con la forma exacta de una katana, pero sin filo. La hoja está llena de marcas de golpes, y en el lomo lleva escrito en tinta, en pequeño, el carácter de \"Shizu\".\n"
+
+msgid "静"
+msgstr "Shizu"
+
+msgid "鬼笠馆研师"
+msgstr "Pulidora de sables del Salón del Sombrero Fantasma"
+
+msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr "Una japonesa de unos cuarenta años, con el pelo negro recogido en la nuca sin un cabello fuera de lugar y las mangas atadas a la espalda con un cordón fino. Está arrodillada ante la piedra de afilar, con las dos manos sobre un sable, y lo empuja una y otra vez, muy despacio, mientras el agua deja sobre la piedra una pasta fina. En el salón la llaman \"Okugata\"; la gente de las Llanuras Centrales la llama la señora. Todos los sables de los estantes que han salido de la vaina los afiló ella.\n"
+
+msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
+msgstr "Shizu. En el salón me dicen Okugata; los de las Llanuras Centrales, señora. Con Shizu basta.\n"
+
+msgid "研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
+msgstr "La sala de pulido. Todos los sables del salón que han salido de la vaina vuelven aquí.\n"
+
+msgid "刀收得回鞘，才叫刀。你的，现在收得回来了。"
+msgstr "Un sable que puede volver a la vaina, eso es un sable. El tuyo ya puede volver."
+
+msgid "等到了。到研石这边来，刀放上去。"
+msgstr "Has esperado. Ven aquí, a la piedra de afilar, y pon tu sable encima."
+
+msgid "把刀放到研石上。"
+msgstr "Pon tu sable en la piedra de afilar."
+
+msgid "架上那些，都是我磨的。"
+msgstr "Los de los estantes los afilé todos yo."
+
+msgid "研石"
+msgstr "Piedra de afilar"
+
+msgid "粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
+msgstr "La piedra gruesa abre el filo; la fina lo cuida. Los que tienen prisa solo usan la gruesa.\n"
+
+msgid "一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
+msgstr "Vida o muerte dentro de un solo golpe... Así lo dice el maestro del salón, y yo no le discuto. Pero un sable que sale de la vaina y no puede volver a ella es un hacha de leñador.\n"
+
+msgid "早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
+msgstr "Hayakawa. Vinimos en el mismo barco. Es de pocas palabras, y de menos tajos; ya lo has visto en el tablado.\n"
+
+msgid "早川"
+msgstr "Hayakawa"
+
+msgid "他是馆主。在板地上，我也叫他馆主。\n"
+msgstr "Es el maestro del salón. En el tablado, yo también le digo maestro.\n"
+
+msgid "待潮"
+msgstr "Aguardar la marea"
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. La mano en la empuñadura, solo una vez por asalto."
+
+msgid "潮？海边的人都等潮。"
+msgstr "¿La marea? La gente del mar siempre espera la marea."
+
+msgid "手里的刀停在研石上，抬眼看了你一下。"
+msgstr " detiene el sable sobre la piedra de afilar y alza la vista para mirarte un momento."
+
+msgid "鬼笠馆新来的。刀拿来，我看看。"
+msgstr "Así que acabas de entrar al Salón del Sombrero Fantasma. Trae tu sable; déjame verlo."
+
+msgid "静把刀在研石上推出去，又拉回来，一下，又一下。\n"
+msgstr "Shizu empuja el sable sobre la piedra de afilar y lo trae de vuelta, una vez, y otra.\n"
+
+msgid "静往研石上淋了一勺水，对着窗光看了看刃口。\n"
+msgstr "Shizu echa un cucharón de agua sobre la piedra de afilar y mira el filo a la luz de la ventana.\n"
+
+msgid "静把一把磨好的刀插回鞘里，拇指按着鞘口，停了一会儿。\n"
+msgstr "Shizu mete en la vaina un sable ya afilado y se queda un rato con el pulgar en la boca de la vaina.\n"
+
+msgid "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n"
+msgstr "Un cuarto estrecho detrás del tablado, también con suelo de tablas negras, pero sin una sola marca de sable. Bajo la ventana del sur corre una larga pila de agua, y junto a ella descansan varias piedras de afilar, gruesas y finas, cada una con un surco poco hondo gastado en el centro; delante de las piedras, un cojín para arrodillarse, tan usado que brilla. En la pared, una hilera de estantes de madera con todos los sables fuera de la vaina, el filo hacia arriba, cada uno tan limpio que puedes verte la cara en él; en el rincón se apoyan algunos sables de madera. Solo se oyen el agua y la piedra. Al norte se vuelve al tablado.\n"
+
+msgid "磨刀"
+msgstr "Afilar"
+
+msgid "你在研石上淋了水，照她教的，粗石开刃，细石养刃，一下一下地推。刃口上那些急出来的小口子，又浅了一些。\n"
+msgstr "Mojas la piedra de afilar y empujas una y otra vez, como ella te enseñó: la piedra gruesa abre el filo, la fina lo cuida. Las pequeñas mellas que la prisa dejó en el filo quedan un poco menos hondas.\n"
+
+msgid "潮要来之前，海是平的。港里的船不出去，就停着等。"
+msgstr "Antes de que suba la marea, el mar está plano. Los barcos del puerto no salen: se quedan ahí, esperando."
+
+msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
+msgstr "Mientras tienes la mano en la empuñadura, también te cubres. El otro ataca: si falla, el turno que contienes te llega en el acto, sin esperar al asalto siguiente."
+
+msgid "打中了，那就等。下一回合，它还是你的。"
+msgstr "Si acierta, entonces esperas. En el asalto siguiente, ese turno sigue siendo tuyo."
+
+msgid "可一回合只按一次。两只手都按着的人，一手也出不去。"
+msgstr "Pero la mano en la empuñadura, solo una vez por asalto. Quien tiene las dos manos en la empuñadura no saca ni un turno."
+
+msgid "这一下叫「待潮」。"
+msgstr "A esto se le llama \"Aguardar la marea\"."
+
+msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
+msgstr "La piedra de afilar está mojada, y el cojín todavía guarda la marca de alguien arrodillado. Ella no está.\n"
+
+msgid "刀磨过了。先喂完招，再说。"
+msgstr "El sable ya está afilado. Primero terminamos los golpes; después hablamos."
+
+msgid "你的刀出得太急，刃上全是砍出来的口子。"
+msgstr "Tu sable sale con demasiada prisa. El filo está lleno de mellas de tanto tajar."
+
+msgid "她往研石上淋了一勺水，把刀平平地按在石上，推出去，拉回来。屋里只有水声和石头的声音。\n"
+msgstr "Ella echa un cucharón de agua sobre la piedra de afilar, apoya el sable plano sobre la piedra, lo empuja y lo trae de vuelta. Solo se oyen el agua y la piedra.\n"
+
+msgid "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
+msgstr "El maestro del salón dice: vida o muerte dentro de un solo golpe. Yo llevo veinte años afilando sables en este cuarto, y un sable que puede volver a la vaina, eso es un sable."
+
+msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
+msgstr " mete el sable en la vaina y, con el pulgar en la boca de la vaina, te lo devuelve."
+
+msgid "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
+msgstr "Una piedra de afilar gris azulada descansa junto a la pila de agua, con un surco poco hondo gastado en el centro; al tocarla, está mojada.\n"
+
+msgid "从木架上取下一把刀，放在研石上，自己却不磨，两手搁在膝上。"
+msgstr " toma un sable del estante y lo pone sobre la piedra de afilar, pero no lo afila: deja las manos sobre las rodillas."
+
+msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
+msgstr " mete ese sable en la vaina y lo cuelga de nuevo en el estante; al entrar en la vaina no hace el menor ruido."
+
+msgid "到研刀房的研石边，把刀给静看。"
+msgstr "En la piedra de afilar de la sala de pulido, muéstrale un sable a Shizu."
+
+msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
+msgstr "Afiló un sable en la piedra y dijo: \"Un sable que puede volver a la vaina, eso es un sable.\""
+
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr "{npc}{:el} practica contigo con un sable de madera, y el que golpea primero pierde: pon la mano en la empuñadura, pasa y espera a que ella golpee primero; cuando haya golpeado, en el asalto siguiente te llega el turno ganado esperando: úsalo para devolverle uno. Si en tres asaltos no se lo devuelves, vuelve mañana, sin castigo. En esta no uses Auto: Auto no sabe esperar."
+
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr "En la sala de pulido no se cruzan sables. Si quieres que te dé golpes, espera a que yo te llame."
+
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr "Ya he visto tu sable. Yo tomo un sable de madera, tú usas el tuyo, y te doy unos golpes."
+
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr " toma uno de los sables de madera apoyados en el rincón y lo sopesa en la mano."
+
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr "Con palabras no se entiende. Yo tomo un sable de madera y te doy unos golpes. En esta, el que golpea primero pierde."
+
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr " toma tu sable, lo saca a medias de la vaina y mira el filo a la luz de la ventana."

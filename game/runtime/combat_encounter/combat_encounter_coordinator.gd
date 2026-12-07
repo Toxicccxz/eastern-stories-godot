@@ -212,7 +212,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 		target.relationship.trial_with = player.character_id
 		_trial_relationships = [player.relationship, target.relationship]
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal())
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal(), guide.goal_waits)
 	if _resolution != null:
 		var over: Callable = Callable()
 		if guide.has_goal():
@@ -228,7 +228,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 					return true
 				var player_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, player_id)
 				var guide_now: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(bindings, guide_id)
-				return coordinator._lesson_passed(guide, player_id) or (player_now != null and lesson_kee_spent(guide, player_now.state)) or (guide_now != null and lesson_kee_spent(guide, guide_now.state))
+				return coordinator._lesson_passed(guide, player_id) or coordinator._lesson_struck_first(guide) or (player_now != null and lesson_kee_spent(guide, player_now.state)) or (guide_now != null and lesson_kee_spent(guide, guide_now.state))
 		_resolution.set_lesson(guide.lesson_rounds(LESSON_ROUNDS), _active_scheduler.rounds_completed, over)
 	return receipt
 
@@ -239,7 +239,18 @@ func _lesson_passed(guide: FamilyDefinition.SchoolGuide, player_id: StringName) 
 	if guide == null or not guide.has_goal() or _active_scheduler == null:
 		return false
 	var mine: SkillDefinition = school_of(player_id)
-	return mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player_id) >= guide.goal_earned
+	if mine == null or mine.skill_id != guide.skill_id:
+		return false
+	# 师娘彩蛋 番坊 G2: a goal of waiting is passed by its answer, not a count of hands.
+	if guide.goal_waits:
+		return _active_scheduler.lesson_answered()
+	return _active_scheduler.earned_count(player_id) >= guide.goal_earned
+
+
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): whether the player lost `guide`'s lesson of waiting by
+## striking first.
+func _lesson_struck_first(guide: FamilyDefinition.SchoolGuide) -> bool:
+	return guide != null and guide.goal_waits and _active_scheduler != null and _active_scheduler.lesson_struck_first()
 
 
 ## 师娘彩蛋 花紫会 H2: whether `state` has paid as much blood as `guide`'s goal allows (kee at or
@@ -275,16 +286,18 @@ func _conclude_lesson() -> void:
 	var player: WorldPlayerRuntimeState = _session.player_runtime()
 	var mine: SkillDefinition = school_of(player.character_id)
 	var verdict: int = CombatInsights.VERDICT_NOTHING_EARNED
+	var struck_first: bool = false
 	if guide.has_goal():
 		# 师娘彩蛋 花紫会 H2: passed (player_earned, its mark), or failed by blood (earned) or by
 		# the rounds running out (not_earned): its mark, which lapses at retry_at.
 		# The hand won by the blow that also took the blood to the floor does not count: half the
 		# blood gone is the trial lost.
+		struck_first = _lesson_struck_first(guide)
 		if _lesson_passed(guide, player.character_id) and not lesson_kee_spent(guide, player.state):
 			verdict = CombatInsights.VERDICT_PLAYER_EARNED
 			player.state.marks[guide.pass_mark] = 1
 		else:
-			verdict = CombatInsights.VERDICT_GUIDE_EARNED if lesson_kee_spent(guide, player.state) else CombatInsights.VERDICT_NOTHING_EARNED
+			verdict = CombatInsights.VERDICT_GUIDE_EARNED if lesson_kee_spent(guide, player.state) or struck_first else CombatInsights.VERDICT_NOTHING_EARNED
 			player.state.marks[guide.fail_mark] = 1
 	elif mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player.character_id) > 0 and not guide.player_earned.is_empty():
 		verdict = CombatInsights.VERDICT_PLAYER_EARNED
@@ -300,6 +313,9 @@ func _conclude_lesson() -> void:
 	if npc == null or map == null or map.hud() == null:
 		return
 	var said: String = CombatInsights.fill(CombatInsights.verdict_line(guide, verdict), GameContent.catalog().npc(guide.master_id))
+	# 师娘彩蛋 番坊 G2: the one who struck first hears so.
+	if struck_first:
+		said = CombatInsights.fill(guide.struck_first, GameContent.catalog().npc(guide.master_id))
 	# TRANSLATORS: a guide's verdict after their lesson: {npc} the guide, {line} what they say.
 	var line: String = TranslationServer.translate("{npc}说道：{line}").format({"npc": TranslationServer.translate(npc.definition().display_name), "line": said})
 	map.hud().npc_says(npc, [ColoredLine.new(line)], [line])

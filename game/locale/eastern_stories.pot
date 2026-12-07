@@ -513,6 +513,7 @@ msgstr ""
 #. native.npc.qin_popo gender
 #. native.npc.camp_family gender
 #. native.npc.spice_merchant gender
+#. native.npc.shizu gender
 #. native.npc.palace_maid gender
 #. native.npc.zhong_momo gender
 #. native.npc.lan_child gender
@@ -2320,8 +2321,17 @@ msgstr ""
 msgid "鬼笠馆板地"
 msgstr ""
 
+#. native:fanfang/whetstone_room short
+#: scenes/world/fanfang/fanfang_ronin_hall.tscn data/fanfang/rooms.json
+msgid "研刀房"
+msgstr ""
+
 #: scenes/world/fanfang/fanfang_ronin_hall.tscn
 msgid "板地 · 歇"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_ronin_hall.tscn
+msgid "研石 · 磨刀"
 msgstr ""
 
 #. native:fanfang/shield_yard short
@@ -6978,7 +6988,7 @@ msgstr ""
 msgid "「回锋」"
 msgstr ""
 
-#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/untie_perform.gd
+#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/untie_perform.gd core/specials/wait_tide_perform.gd
 msgid "你所使用的外功中没有这种功能。"
 msgstr ""
 
@@ -7569,6 +7579,27 @@ msgstr ""
 
 #: core/specials/void_sense_conjure.gd
 msgid "可是你只觉得一无所获。"
+msgstr ""
+
+#: core/specials/wait_tide_perform.gd
+msgid "「待潮」"
+msgstr ""
+
+#: core/specials/wait_tide_perform.gd
+msgid "「待潮」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/wait_tide_perform.gd
+msgid "你的内力不够，使不出「待潮」。"
+msgstr ""
+
+#: core/specials/wait_tide_perform.gd
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
+msgstr ""
+
+#. hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes. 按刀 is 鬼笠馆's way of winning an extra move (手): hold one move back this round, get one more next round.
+#: core/specials/wait_tide_perform.gd
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
 msgstr ""
 
 #. one glyph of a number written in Chinese characters (十, 百, 万...).
@@ -10277,6 +10308,21 @@ msgstr ""
 msgid "$N这一笔没收住，身形还滞着。"
 msgstr ""
 
+#. 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "潮落了空，$N按着的那一手到了。"
+msgstr ""
+
+#. 「待潮」 (a 鬼笠馆 move) met a blow that missed, but its user already won a move this round (one a round at most): $N the one who used it; the move they held comes next round.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgstr ""
+
+#. 「待潮」 (a 鬼笠馆 move) met a blow that landed: $N the one who used it; the move they held comes next round, as a plain hold's.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgstr ""
+
 #. the round ended with the player still in 「解缆」's guard and no move came at them: $N the player.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
@@ -12728,6 +12774,7 @@ msgstr ""
 
 #. fanfang.npc.ronin_master inquiry topic
 #. native.npc.old_ronin inquiry topic
+#. native.npc.shizu inquiry topic
 #: ui/world/player_inventory_panel.gd data/fanfang/npcs.json
 msgid "刀"
 msgstr ""
@@ -14363,6 +14410,7 @@ msgstr ""
 #. native:guanbei/saber unit
 #. native:guanbei/gladius unit
 #. native:fanfang/copper_kettle unit
+#. native:fanfang/bokken unit
 #. native:fanfang/katana unit
 #. native:lancheng/xuanmang unit
 #. native:village/soul_impaler unit
@@ -17096,6 +17144,8 @@ msgstr ""
 
 #. feeds_feints name
 #. family.zhenyuan guides spring-blade teach_topic
+#. family.ghost_hat_ronin guides ghost-hat-sword teach_topic
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.row
 #: data/common/combat_styles.json data/common/families.json
 msgid "喂招"
 msgstr ""
@@ -17547,6 +17597,7 @@ msgstr ""
 #. main.chapter7 title
 #. main.chapter7 region
 #. ending cards.title
+#. region.whetstone_room region
 #. sanyen.npc.monk inquiry topic
 #. native.npc.balang inquiry topic
 #. native.npc.luca inquiry topic
@@ -17556,7 +17607,7 @@ msgstr ""
 #. native.npc.stall_child inquiry topic
 #. native.npc.storyteller inquiry topic
 #. fanfang name
-#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
+#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/story/region_whetstone_room.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
 msgid "番坊"
 msgstr ""
 
@@ -18327,6 +18378,7 @@ msgid "天快亮了。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。"
 msgstr ""
@@ -18507,6 +18559,81 @@ msgstr ""
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "我拿木刀，你拿你的刀。三回合里你先别动——按住刀，收住势，等我先出手。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "我还没动你就动了，这一场就是你输。输了不罚，明天再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.accept
+#: data/common/families.json
+msgid "好。木刀对真刀，你别怕伤着我。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.earned
+#: data/common/families.json
+msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.not_earned
+#: data/common/families.json
+msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.player_earned
+#: data/common/families.json
+msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.refuse_hurt
+#: data/common/families.json
+msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.refuse_family
+#: data/common/families.json
+msgid "这是鬼笠馆的刀。我只喂馆里的人。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.row_hint
+#: data/common/families.json
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.goal.refuse_again
+#: data/common/families.json
+msgid "今天到这儿。刀急不来，明天再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.goal.struck_first
+#: data/common/families.json
+msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
+#: data/common/families.json
+msgid "谁先出手谁输。按住刀，等我。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
+#: data/common/families.json
+msgid "按着的那一手，到了，就还我。"
 msgstr ""
 
 #. family.ghost_hat_ronin hearsay native.npc.storyteller say
@@ -30181,6 +30308,51 @@ msgstr ""
 #. region.lake_boat/learn reward.deed
 #: data/story/region_lake_boat.json
 msgid "从七娘那里学到了油流麻香手的「解缆」"
+msgstr ""
+
+#. region.whetstone_room title
+#: data/story/region_whetstone_room.json
+msgid "鬼笠馆的研刀房"
+msgstr ""
+
+#. region.whetstone_room summary
+#: data/story/region_whetstone_room.json
+msgid "鬼笠馆板地后头的研刀房里，磨刀的女人抬眼看了你一下。"
+msgstr ""
+
+#. region.whetstone_room/ask objective
+#: data/story/region_whetstone_room.json
+msgid "到研刀房的研石边，把刀给静看。"
+msgstr ""
+
+#. region.whetstone_room/ask text
+#: data/story/region_whetstone_room.json
+msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过鞘的刀，都是她磨的。"
+msgstr ""
+
+#. region.whetstone_room/trial objective
+#: data/story/region_whetstone_room.json
+msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
+msgstr ""
+
+#. region.whetstone_room/trial text
+#: data/story/region_whetstone_room.json
+msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
+msgstr ""
+
+#. region.whetstone_room/learn objective
+#: data/story/region_whetstone_room.json
+msgid "回研石边，看静磨刀。"
+msgstr ""
+
+#. region.whetstone_room/learn text
+#: data/story/region_whetstone_room.json
+msgid "等到了。她叫你到研石这边去。"
+msgstr ""
+
+#. region.whetstone_room/learn reward.deed
+#: data/story/region_whetstone_room.json
+msgid "从静那里学到了鬼笠刀法的「待潮」"
 msgstr ""
 
 #. region.lake_night title
@@ -66404,6 +66576,17 @@ msgstr ""
 msgid "这是龙若法王托你带回山烟寺的经，不能随便丢。"
 msgstr ""
 
+#. native:fanfang/bokken name
+#: data/fanfang/items.json
+msgid "木刀"
+msgstr ""
+
+#. native:fanfang/bokken long
+#: data/fanfang/items.json
+msgid ""
+"一把白橡木削的木刀，样子和倭刀一模一样，只是没有刃。刀身上磕满了印子，刀背上用墨写着一个小小的「静」字。\n"
+msgstr ""
+
 #. native:fanfang/katana name
 #: data/fanfang/items.json
 msgid "倭刀"
@@ -68060,6 +68243,7 @@ msgstr ""
 
 #. fanfang.npc.ronin_master inquiry topic
 #. native.npc.ronin inquiry topic
+#. native.npc.shizu inquiry topic
 #: data/fanfang/npcs.json
 msgid "门规"
 msgstr ""
@@ -68227,6 +68411,7 @@ msgstr ""
 
 #. native.npc.ronin inquiry topic
 #. native.npc.old_ronin inquiry topic
+#. native.npc.shizu inquiry topic
 #: data/fanfang/npcs.json
 msgid "馆主"
 msgstr ""
@@ -68313,6 +68498,142 @@ msgstr ""
 #: data/fanfang/npcs.json
 msgid ""
 "早川。他话少，刀也少。\n"
+msgstr ""
+
+#. native.npc.shizu name
+#: data/fanfang/npcs.json
+msgid "静"
+msgstr ""
+
+#. native.npc.shizu title
+#: data/fanfang/npcs.json
+msgid "鬼笠馆研师"
+msgstr ""
+
+#. native.npc.shizu long
+#: data/fanfang/npcs.json
+msgid ""
+"一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr ""
+
+#. native.npc.shizu accept_fight.say
+#: data/fanfang/npcs.json
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr ""
+
+#. native.npc.shizu inquiry.name
+#: data/fanfang/npcs.json
+msgid ""
+"静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry.here
+#: data/fanfang/npcs.json
+msgid ""
+"研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry.刀.rules.say
+#: data/fanfang/npcs.json
+msgid "刀收得回鞘，才叫刀。你的，现在收得回来了。"
+msgstr ""
+
+#. native.npc.shizu inquiry.刀.rules.say
+#: data/fanfang/npcs.json
+msgid "等到了。到研石这边来，刀放上去。"
+msgstr ""
+
+#. native.npc.shizu inquiry.刀.rules.say
+#: data/fanfang/npcs.json
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr ""
+
+#. native.npc.shizu inquiry.刀.rules.say
+#: data/fanfang/npcs.json
+msgid "把刀放到研石上。"
+msgstr ""
+
+#. native.npc.shizu inquiry.刀.rules.say
+#: data/fanfang/npcs.json
+msgid "架上那些，都是我磨的。"
+msgstr ""
+
+#. native.npc.shizu inquiry topic
+#. fanfang.whetstone_room.whetstone name
+#: data/fanfang/npcs.json data/fanfang/world.json
+msgid "研石"
+msgstr ""
+
+#. native.npc.shizu inquiry.研石
+#: data/fanfang/npcs.json
+msgid ""
+"粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry.门规
+#: data/fanfang/npcs.json
+msgid ""
+"一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry.馆主
+#: data/fanfang/npcs.json
+msgid ""
+"早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry topic
+#: data/fanfang/npcs.json
+msgid "早川"
+msgstr ""
+
+#. native.npc.shizu inquiry.早川
+#: data/fanfang/npcs.json
+msgid ""
+"他是馆主。在板地上，我也叫他馆主。\n"
+msgstr ""
+
+#. native.npc.shizu inquiry topic
+#: data/fanfang/npcs.json
+msgid "待潮"
+msgstr ""
+
+#. native.npc.shizu inquiry.待潮.rules.say
+#: data/fanfang/npcs.json
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+msgstr ""
+
+#. native.npc.shizu inquiry.待潮.rules.say
+#: data/fanfang/npcs.json
+msgid "潮？海边的人都等潮。"
+msgstr ""
+
+#. native.npc.shizu calls.steps.emote
+#: data/fanfang/npcs.json
+msgid "手里的刀停在研石上，抬眼看了你一下。"
+msgstr ""
+
+#. native.npc.shizu calls.steps.say
+#: data/fanfang/npcs.json
+msgid "鬼笠馆新来的。刀拿来，我看看。"
+msgstr ""
+
+#. native.npc.shizu chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"静把刀在研石上推出去，又拉回来，一下，又一下。\n"
+msgstr ""
+
+#. native.npc.shizu chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"静往研石上淋了一勺水，对着窗光看了看刃口。\n"
+msgstr ""
+
+#. native.npc.shizu chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"静把一把磨好的刀插回鞘里，拇指按着鞘口，停了一会儿。\n"
 msgstr ""
 
 #. native.npc.shadow_thief name
@@ -68460,6 +68781,12 @@ msgstr ""
 #: data/fanfang/rooms.json
 msgid ""
 "一间长长的板屋，地上铺着刷黑的木板，板缝里全是刀口。墙上一排刀架，架上的刀都比中原的刀窄、弯。几个浪人在板地上练刀，一人一刀，劈下去就收，谁也不出第二刀。板屋尽头坐着一个人，刀横在膝上，不说话。\n"
+msgstr ""
+
+#. native:fanfang/whetstone_room long
+#: data/fanfang/rooms.json
+msgid ""
+"板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n"
 msgstr ""
 
 #. fanfang.cliff_top.landmark.shrine name
@@ -68852,6 +69179,105 @@ msgstr ""
 #: data/fanfang/world.json
 msgid ""
 "四个浪人拔了刀。会首的屋里冲出三个人，盾在前，剑在后，站到了你两边。\n"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.verb
+#: data/fanfang/world.json
+msgid "磨刀"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你在研石上淋了水，照她教的，粗石开刃，细石养刃，一下一下地推。刃口上那些急出来的小口子，又浅了一些。\n"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "从木架上取下一把刀，放在研石上，自己却不磨，两手搁在膝上。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "潮要来之前，海是平的。港里的船不出去，就停着等。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "打中了，那就等。下一回合，它还是你的。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "可一回合只按一次。两只手都按着的人，一手也出不去。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "这一下叫「待潮」。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"研石是湿的，跪垫上还有压出来的印子。她不在。\n"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "刀磨过了。先喂完招，再说。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "你的刀出得太急，刃上全是砍出来的口子。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"她往研石上淋了一勺水，把刀平平地按在石上，推出去，拉回来。屋里只有水声和石头的声音。\n"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
 msgstr ""
 
 #. fanfang.dojo.rest name
