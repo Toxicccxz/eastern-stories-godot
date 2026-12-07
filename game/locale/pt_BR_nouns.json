@@ -1993,5 +1993,8 @@
 	"Meio do lago": ["m", "", "o"],
 	"lanterna de vento": ["f", "lanternas de vento"],
 	"nó de fio vermelho": ["m", "nós de fio vermelho"],
-	"nó de cordão velho": ["m", "nós de cordão velhos"]
+	"nó de cordão velho": ["m", "nós de cordão velhos"],
+	"Lívia": ["f", ""],
+	"oficina de escudos": ["f", "oficinas de escudos"],
+	"mesa de pintar escudos": ["f", "mesas de pintar escudos"]
 }

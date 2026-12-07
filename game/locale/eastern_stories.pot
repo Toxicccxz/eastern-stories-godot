@@ -513,6 +513,7 @@ msgstr ""
 #. native.npc.qin_popo gender
 #. native.npc.camp_family gender
 #. native.npc.spice_merchant gender
+#. native.npc.livia gender
 #. native.npc.palace_maid gender
 #. native.npc.zhong_momo gender
 #. native.npc.lan_child gender
@@ -2334,8 +2335,17 @@ msgstr ""
 msgid "会首的屋"
 msgstr ""
 
+#. native:fanfang/shield_workshop short
+#: scenes/world/fanfang/fanfang_shield_hall.tscn data/fanfang/rooms.json
+msgid "盾坊"
+msgstr ""
+
 #: scenes/world/fanfang/fanfang_shield_hall.tscn
 msgid "冯禄的文书 · 对质"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_shield_hall.tscn
+msgid "漆盾的案子 · 看她漆鹰"
 msgstr ""
 
 #. name
@@ -2600,7 +2610,8 @@ msgstr ""
 msgid "石椅"
 msgstr ""
 
-#: scenes/world/green/stone_house.tscn
+#. native:fanfang/rudis name
+#: scenes/world/green/stone_house.tscn data/fanfang/items.json
 msgid "木剑"
 msgstr ""
 
@@ -6303,6 +6314,7 @@ msgid "东边"
 msgstr ""
 
 #. native.npc.cargo_merchant inquiry topic
+#. native.npc.livia inquiry topic
 #: core/npcs/npc_random_move.gd data/fanfang/npcs.json
 msgid "西边"
 msgstr ""
@@ -6978,7 +6990,7 @@ msgstr ""
 msgid "「回锋」"
 msgstr ""
 
-#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/untie_perform.gd
+#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/spread_perform.gd core/specials/untie_perform.gd
 msgid "你所使用的外功中没有这种功能。"
 msgstr ""
 
@@ -7494,6 +7506,27 @@ msgstr ""
 
 #: core/specials/special_functions.gd
 msgid "结果「嗤」地一声，青光从$p身上透体而过，无声无息地钻入地下！"
+msgstr ""
+
+#: core/specials/spread_perform.gd
+msgid "「展翼」"
+msgstr ""
+
+#: core/specials/spread_perform.gd
+msgid "「展翼」只能对战斗中的对手使用。"
+msgstr ""
+
+#: core/specials/spread_perform.gd
+msgid "你的内力不够，使不出「展翼」。"
+msgstr ""
+
+#: core/specials/spread_perform.gd
+msgid "$N盾不放下，盾沿往外一展，像鹰张开了翅膀——「展翼」！剑从盾底下直出，奔$n而去！"
+msgstr ""
+
+#. hover of 使出「展翼」: {force} the internal power it takes. 挡 is 铁盾剑法's way of winning a hand by a blow met on the raised shield; 重 / 守 two of the four kinds of move.
+#: core/specials/spread_perform.gd
+msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
 msgstr ""
 
 #: core/specials/surrender_command.gd
@@ -14364,6 +14397,7 @@ msgstr ""
 #. native:guanbei/gladius unit
 #. native:fanfang/copper_kettle unit
 #. native:fanfang/katana unit
+#. native:fanfang/rudis unit
 #. native:lancheng/xuanmang unit
 #. native:village/soul_impaler unit
 #. native:village/ice_chisel unit
@@ -17096,6 +17130,8 @@ msgstr ""
 
 #. feeds_feints name
 #. family.zhenyuan guides spring-blade teach_topic
+#. family.shield_guild guides shield-sword teach_topic
+#. family.shield_guild guides shield-sword lesson.row
 #: data/common/combat_styles.json data/common/families.json
 msgid "喂招"
 msgstr ""
@@ -17547,6 +17583,7 @@ msgstr ""
 #. main.chapter7 title
 #. main.chapter7 region
 #. ending cards.title
+#. region.shield_workshop region
 #. sanyen.npc.monk inquiry topic
 #. native.npc.balang inquiry topic
 #. native.npc.luca inquiry topic
@@ -17556,7 +17593,7 @@ msgstr ""
 #. native.npc.stall_child inquiry topic
 #. native.npc.storyteller inquiry topic
 #. fanfang name
-#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
+#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/story/region_shield_workshop.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
 msgid "番坊"
 msgstr ""
 
@@ -18327,6 +18364,7 @@ msgid "天快亮了。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
+#. family.shield_guild guides shield-sword lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。"
 msgstr ""
@@ -18420,6 +18458,81 @@ msgstr ""
 #. family.shield_guild guides shield-sword lesson.rounds
 #: data/common/families.json
 msgid "最后一回合。你也试试：先出一记守的，把盾举在前头，等我打过来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "挨归挨——盾举着，我砸过来那一下，你就多一手。这一手，别再拿去举盾。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "三回合。拿挡出来的那一手，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword teach
+#: data/common/families.json
+msgid "血掉到一半，就停。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.accept
+#: data/common/families.json
+msgid "好。那面没漆的盾，我拿着。站好。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.earned
+#: data/common/families.json
+msgid "血掉了一半，那一手还没用到我身上。盾放下，明天再来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.not_earned
+#: data/common/families.json
+msgid "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.player_earned
+#: data/common/families.json
+msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.refuse_hurt
+#: data/common/families.json
+msgid "你一身是伤，再挨重的就真伤了。养好了再来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.refuse_family
+#: data/common/families.json
+msgid "这是铁盾会的事。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.refuse_elsewhere
+#: data/common/families.json
+msgid "院子里人多。到盾坊来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.row_hint
+#: data/common/families.json
+msgid "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。没做到，明天再来，不罚。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.goal.refuse_again
+#: data/common/families.json
+msgid "今天就到这儿。盾放下，明天再来。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.rounds
+#: data/common/families.json
+msgid "第一下来了。盾举好。"
+msgstr ""
+
+#. family.shield_guild guides shield-sword lesson.rounds
+#: data/common/families.json
+msgid "挡下来了？那一手，往我身上用。"
 msgstr ""
 
 #. family.shield_guild hearsay native.npc.storyteller say
@@ -30181,6 +30294,51 @@ msgstr ""
 #. region.lake_boat/learn reward.deed
 #: data/story/region_lake_boat.json
 msgid "从七娘那里学到了油流麻香手的「解缆」"
+msgstr ""
+
+#. region.shield_workshop title
+#: data/story/region_shield_workshop.json
+msgid "铁盾会的盾坊"
+msgstr ""
+
+#. region.shield_workshop summary
+#: data/story/region_shield_workshop.json
+msgid "铁盾会院子西头的盾坊里，漆盾的女人朝你的盾看了一眼。"
+msgstr ""
+
+#. region.shield_workshop/ask objective
+#: data/story/region_shield_workshop.json
+msgid "在盾坊问莉维娅「盾」。"
+msgstr ""
+
+#. region.shield_workshop/ask text
+#: data/story/region_shield_workshop.json
+msgid "会里的人叫她盾娘。铁盾会每一面盾上的鹰，都是她漆的。"
+msgstr ""
+
+#. region.shield_workshop/trial objective
+#: data/story/region_shield_workshop.json
+msgid "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。"
+msgstr ""
+
+#. region.shield_workshop/trial text
+#: data/story/region_shield_workshop.json
+msgid "她说你的盾都是正面挨的：「挡下来的那一手，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一手。"
+msgstr ""
+
+#. region.shield_workshop/learn objective
+#: data/story/region_shield_workshop.json
+msgid "到漆盾的案子前头，看莉维娅漆鹰。"
+msgstr ""
+
+#. region.shield_workshop/learn text
+#: data/story/region_shield_workshop.json
+msgid "挡出来的那一手伤到了她。她要你到案子前头去，看她漆一只鹰。"
+msgstr ""
+
+#. region.shield_workshop/learn reward.deed
+#: data/story/region_shield_workshop.json
+msgid "从莉维娅那里学到了铁盾剑法的「展翼」"
 msgstr ""
 
 #. region.lake_night title
@@ -63816,6 +63974,7 @@ msgstr ""
 #. native.npc.andun family.title
 #. native.npc.shield_swordsman inquiry topic
 #. native.npc.old_sevi inquiry topic
+#. native.npc.livia inquiry topic
 #: data/guanbei/npcs.json data/fanfang/npcs.json
 msgid "会首"
 msgstr ""
@@ -63876,6 +64035,7 @@ msgstr ""
 
 #. native.npc.luca inquiry topic
 #. native.npc.andun name
+#. native.npc.livia inquiry topic
 #. native.npc.shield_youth inquiry topic
 #: data/guanbei/npcs.json data/fanfang/npcs.json data/native/npcs.json
 msgid "安敦"
@@ -66415,6 +66575,12 @@ msgid ""
 "一把倭国的长刀，刀身窄而弯，只开一面刃，刀背磨得发亮。刀柄长，缠着黑丝绳，两只手握得下。浪人说：一刀。\n"
 msgstr ""
 
+#. native:fanfang/rudis long
+#: data/fanfang/items.json
+msgid ""
+"一把练剑用的木剑，照着大秦短剑的样子削的：剑身宽而直，剑尖是个三角，没开刃。硬木的，叫盾沿磕得坑坑洼洼，剑柄缠的皮条磨得发亮。\n"
+msgstr ""
+
 #. native:fanfang/round_shield name
 #: data/fanfang/items.json
 msgid "大秦圆盾"
@@ -67335,6 +67501,7 @@ msgstr ""
 #. native.npc.andun inquiry topic
 #. native.npc.shield_swordsman inquiry topic
 #. native.npc.old_sevi inquiry topic
+#. native.npc.livia inquiry topic
 #: data/fanfang/npcs.json
 msgid "盾"
 msgstr ""
@@ -67460,6 +67627,7 @@ msgid "回来了。剑没卖。会首说他做得对。"
 msgstr ""
 
 #. native.npc.old_sevi name
+#. native.npc.livia inquiry topic
 #: data/fanfang/npcs.json
 msgid "老塞维"
 msgstr ""
@@ -67520,6 +67688,188 @@ msgstr ""
 #: data/fanfang/npcs.json
 msgid ""
 "安敦。他说话慢，可他说的话，我们都听。\n"
+msgstr ""
+
+#. native.npc.livia name
+#: data/fanfang/npcs.json
+msgid "莉维娅"
+msgstr ""
+
+#. native.npc.livia title
+#: data/fanfang/npcs.json
+msgid "铁盾会盾匠"
+msgstr ""
+
+#. native.npc.livia long
+#: data/fanfang/npcs.json
+msgid ""
+"一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
+msgstr ""
+
+#. native.npc.livia accept_fight.say
+#: data/fanfang/npcs.json
+msgid "我不跟人比划。要喂招，问我「喂招」。"
+msgstr ""
+
+#. native.npc.livia inquiry.name
+#: data/fanfang/npcs.json
+msgid ""
+"莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
+msgstr ""
+
+#. native.npc.livia inquiry.here
+#: data/fanfang/npcs.json
+msgid ""
+"盾坊。会里的盾坏了，送到这儿来；漆掉了，也送到这儿来。\n"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.say
+#: data/fanfang/npcs.json
+msgid "盾举着，剑从盾底下出。记着：这一剑要从挡开始，没挡下东西，就没有这一剑。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.say
+#: data/fanfang/npcs.json
+msgid "到漆盾的案子前头来。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.say
+#: data/fanfang/npcs.json
+msgid "那面没漆的盾在案子边上。要喂招，就来。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.emote
+#: data/fanfang/npcs.json
+msgid "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗前，对着光看盾面上的白印。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "白印叠着白印，数不过来了。你这面盾挡下的，比会里一半的剑手都多。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "可你的盾都是正面挨的，没有一处是侧着让开的。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "白印不少。这面盾跟着你，挨过真刀真枪。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.lines.say
+#: data/fanfang/npcs.json
+msgid "白印不多，可每一个都深。"
+msgstr ""
+
+#. native.npc.livia inquiry.盾.rules.say
+#: data/fanfang/npcs.json
+msgid "盾坏了？放下吧，过两天来拿。"
+msgstr ""
+
+#. native.npc.livia inquiry topic
+#: data/fanfang/npcs.json
+msgid "展翼"
+msgstr ""
+
+#. native.npc.livia inquiry.展翼.rules.say
+#: data/fanfang/npcs.json
+msgid "先举盾，等对面砸过来——挡下了，多出来那一手，就出这一剑。重的砸过来的时候，别指望它护你。"
+msgstr ""
+
+#. native.npc.livia inquiry.展翼.rules.say
+#: data/fanfang/npcs.json
+msgid "到案子前头来，看我漆鹰。"
+msgstr ""
+
+#. native.npc.livia inquiry.展翼.rules.say
+#: data/fanfang/npcs.json
+msgid "鹰展翅。漆在盾上的。"
+msgstr ""
+
+#. native.npc.livia inquiry topic
+#: data/fanfang/npcs.json
+msgid "鹰"
+msgstr ""
+
+#. native.npc.livia inquiry.鹰
+#: data/fanfang/npcs.json
+msgid ""
+"门口那两面大盾上的鹰，是我漆的。会里每一面盾上的鹰，都是我漆的。会首要的鹰，翅膀都得展着。\n"
+msgstr ""
+
+#. native.npc.livia inquiry.会首
+#. native.npc.livia inquiry.安敦
+#: data/fanfang/npcs.json
+msgid ""
+"我公公。他话少，盾的事只说一句：盾不倒，人不倒。\n"
+msgstr ""
+
+#. native.npc.livia inquiry.老塞维
+#: data/fanfang/npcs.json
+msgid ""
+"老塞维教人举盾，只教正面。他那一辈人，盾是拿来挨的。\n"
+msgstr ""
+
+#. native.npc.livia inquiry.西边
+#: data/fanfang/npcs.json
+msgid ""
+"会首说，西边没有了。\n"
+msgstr ""
+
+#. native.npc.livia inquiry topic
+#: data/fanfang/npcs.json
+msgid "漆"
+msgstr ""
+
+#. native.npc.livia inquiry.漆
+#: data/fanfang/npcs.json
+msgid ""
+"生漆、松脂、一点桐油。红的是会里的颜色，黄的是鹰嘴和爪子。漆要一层一层上，急不得。\n"
+msgstr ""
+
+#. native.npc.livia calls.steps.emote
+#: data/fanfang/npcs.json
+msgid "放下手里的漆刷，朝你左臂上的盾看了一眼，又看了一眼。"
+msgstr ""
+
+#. native.npc.livia calls.steps.say
+#: data/fanfang/npcs.json
+msgid "铁盾会的？把盾解下来，给我看看。"
+msgstr ""
+
+#. native.npc.livia chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"莉维娅拿小锤沿着一面盾的铁边一下一下地敲，敲平了，翻过来再敲。\n"
+msgstr ""
+
+#. native.npc.livia chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"莉维娅蘸了一点红漆，在一面盾上描鹰的翅膀，描一笔，退半步看一看。\n"
+msgstr ""
+
+#. native.npc.livia chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"莉维娅把一面刚漆好的盾挪到炭盆边上，用手背试了试漆面。\n"
 msgstr ""
 
 #. native.npc.fire_priest name
@@ -68417,13 +68767,19 @@ msgstr ""
 #. native:fanfang/shield_yard long
 #: data/fanfang/rooms.json
 msgid ""
-"厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋。\n"
+"厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋；西头一间矮屋挂着油布帘子，飘出一股生漆的味儿。\n"
 msgstr ""
 
 #. native:fanfang/shield_hall long
 #: data/fanfang/rooms.json
 msgid ""
 "一间石头砌的屋子，不大，屋顶很低。地上铺着一张红底黄花的毡毯，毯子中间一张矮桌，桌上一盏铜灯。墙根靠着一面旧盾，盾面上的鹰只剩一个影子；盾旁边钉着一块木牌，刻着一行弯弯曲曲的字。靠墙一排铺盖卷，卷得整整齐齐。一个白头发的老人坐在矮桌后头。\n"
+msgstr ""
+
+#. native:fanfang/shield_workshop long
+#: data/fanfang/rooms.json
+msgid ""
+"院子西头隔出来的一间矮屋，门上没有门板，只挂一块油布帘子。屋里一股生漆和松脂的味儿。靠墙的架子上竖着十几面等着修的圆盾，有的裂了边，有的脱了漆；窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样。墙角一盆炭火，烘着刚上过漆的盾面。地上一层木屑和铁屑，扫过，又落了一层。往东回到院子。\n"
 msgstr ""
 
 #. native:fanfang/fire_hall long
@@ -68552,6 +68908,75 @@ msgstr ""
 #: data/fanfang/world.json
 msgid ""
 "一块白木牌，立在墙根，墨写着一行字：「一击之内定生死」。字写得又瘦又硬，像刀刻的。牌子底下的土让人跪过，陷下去两个坑。\n"
+msgstr ""
+
+#. fanfang.shield_workshop.bench name
+#: data/fanfang/world.json
+msgid "漆盾的案子"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.verb
+#: data/fanfang/world.json
+msgid "看她漆鹰"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"案子上那面盾的漆干了：一只鹰，两边翅膀都张着，盾沿底下露出一截剑尖。\n"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "从架上取下一面新盾，搁在案子上，蘸了漆，一笔一笔地描那只鹰。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.say
+#: data/fanfang/world.json
+msgid "会首要的鹰，翅膀都是展着的。你看——翅膀一张开，盾沿就往外撑，盾面还在前头。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"她把盾竖起来，左臂一套，盾沿往外一撑，右手的木剑从盾底下直刺出来，剑尖停在你胸前一寸。\n"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.say
+#: data/fanfang/world.json
+msgid "盾不放下，剑从底下出。这一剑照重的伤人；可你人还在盾后头，对面看你，还是一面盾。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.say
+#: data/fanfang/world.json
+msgid "只是一样：这一剑得是挡出来的那一手。盾没挡下东西，就没有这一剑。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.say
+#: data/fanfang/world.json
+msgid "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一手，能伤人。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "把盾放回案子上，接着描那只鹰的另一边翅膀。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.say
+#: data/fanfang/world.json
+msgid "这一剑，叫「展翼」。"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"案子上摆着漆罐和刷子，莉维娅不在。没漆完的鹰，你不该动它。\n"
+msgstr ""
+
+#. fanfang.shield_workshop.bench act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr ""
 
 #. fanfang.office.papers act.acts.steps.line

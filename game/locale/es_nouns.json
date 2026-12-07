@@ -1847,5 +1847,8 @@
 	"viejo nudo de cordón": ["m", "viejos nudos de cordón"],
 	"Centro del lago": ["m", "", "el"],
 	"farol de viento": ["m", "faroles de viento"],
-	"pértiga de bambú": ["f", "pértigas de bambú"]
+	"pértiga de bambú": ["f", "pértigas de bambú"],
+	"Livia": ["f", ""],
+	"taller de escudos": ["m", "talleres de escudos"],
+	"mesa de pintar escudos": ["f", "mesas de pintar escudos"]
 }
