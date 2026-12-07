@@ -149,12 +149,13 @@ func _test_shield_guild() -> void:
 ## beats, so his hold and 一刀 can show; not 早川, the master); 早川's condition said in words,
 ## no chapter-7 mark read or written by him; two lines of hearsay in 番坊 on 鬼笠刀法 on people
 ## out at night, none in system words, none naming 早川's wife (hers is G2's, after one is
-## grown); the 浪人 fight with the school; 早川 as he was.
+## grown); the 浪人 fight with the school; 早川 as he was. 静's 喂招 (G2) is the school's second
+## guide, behind her mark (shizu_test).
 func _test_ghost_hat() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.ghost_hat_ronin")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"ghost-hat-sword")
-	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 2 and family.origin.begins_with("native"), "鬼笠馆: 老岛 the guide, two lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].npc_id == &"native.npc.shizu" and family.guides[1].when != null and family.hearsay.size() == 2 and family.origin.begins_with("native"), "鬼笠馆: 老岛 the guide (静's 喂招 the second, behind her mark), two lines of hearsay, the origin named")
 	_check(guide != null and guide.npc_id == &"native.npc.old_ronin" and guide.master_id == &"fanfang.npc.ronin_master" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and not guide.takes_blows and not guide.has_goal() and catalog.guide_of_npc(&"native.npc.old_ronin") == guide, "鬼笠刀法's guide is 老岛, 早川 his master, four lines, three rounds")
 	var old: NpcDefinition = catalog.npc(&"native.npc.old_ronin")
 	_check(old != null and old.display_name == "老岛" and old.beats == 2 and old.can_speak() and old.skill_map().get(&"sword", &"") == &"ghost-hat-sword", "老岛 speaks, fights with two beats and 鬼笠刀法")
