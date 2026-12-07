@@ -44496,3 +44496,96 @@ msgstr "An old cord knot. The silk has faded almost white, but the knots sit one
 
 msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
 msgstr "The middle of Green Willow Lake. Fog creeps over the water, white on every side; you can't see the Zigzag Bridge, or the shore. The awning boat is moored beside a lone wooden post that leans out of the water—no one knows who drove it in, or in what year. A storm lantern burns under the canopy; its light reaches only the stretch of rope at the bow.\n"
+
+msgid "举盾挡下得 1 手"
+msgstr "+1 beat when they strike at your shield"
+
+msgid "锋"
+msgstr "Edge"
+
+msgid "撞"
+msgstr "Ram"
+
+msgid "立盾"
+msgstr "Shield Up"
+
+msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。"
+msgstr "Shield up front: when they strike while you're on a guard move, you get one more move; shield down, no extra move."
+
+msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
+msgstr "Iron Shield Sword starts with the shield. Throw a Shield Wall or a Shield Return and the shield's out in front; if they strike at you then — hit or miss — the blow lands on the shield, and you get one more move."
+
+msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
+msgstr "So this move is one you raise. Shield down and they strike you: nothing. Shield up and they don't strike: nothing either."
+
+msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
+msgstr "But a move made behind the shield won't hurt anyone much — in Shield Wall and Shield Return the sword only gets halfway out. Bring something heavy down on it and even the shield gets knocked open. It holds, it doesn't kill; spend that extra move on Under the Shield."
+
+msgid "想进铁盾会？会首只收替我们站过门口的人：市舶司要清我们走，那件事了结了，他才收徒弟。先跟我拆几招也行，盾不伤人。"
+msgstr "Want to join the Iron Shield Guild? The Guild Head only takes those who stood at our gate for us: the Maritime Trade Office wants us gone, and only once that's settled will he take apprentices. You can spar with me first, though — a shield doesn't hurt."
+
+msgid "好，拆三回合。盾不伤人，你也别怕。"
+msgstr "All right, three rounds. A shield doesn't hurt — nothing to be afraid of."
+
+msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
+msgstr "See that? My shield was up, you struck, and I got one more move — that's what we call \"Block\". The Iron Shield Guild's moves come from raising the shield."
+
+msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
+msgstr "Three rounds, and not once did you strike while my shield was up — nobody hits the shield, it's raised for nothing, and all that's left is the usual two moves. That's how the Iron Shield Sword goes against someone who won't attack."
+
+msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
+msgstr "Your shield was up, I struck, and you got one more move — that's how you raise it. Remember: the shield has to be up before the blow comes."
+
+msgid "你身上带着伤。先去把伤养好，再来拆。"
+msgstr "You're hurt. Go heal up first, then come back and spar."
+
+msgid "你是别派的人。铁盾会的剑法，不拆给外人看。"
+msgstr "You're from another school. The Iron Shield Guild's sword isn't shown to outsiders."
+
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁的盾挡住了来的那一下，谁就多一手。"
+msgstr "A round isn't one move, it's a few. You make a move, I make a move; whoever's shield meets the blow coming at it gets one more."
+
+msgid "看好：我先把盾举起来。你打过来——打中打不中，都撞在盾上。"
+msgstr "Watch: I raise my shield first. Now strike — hit or miss, it all lands on the shield."
+
+msgid "最后一回合。你也试试：先出一记守的，把盾举在前头，等我打过来。"
+msgstr "Last round. Now you try: play a guard move first, get your shield out in front, and wait for me to strike."
+
+msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
+msgstr "The Iron Shield Sword? That's the Daqin way: shield in front, sword behind. Old Sevi in their yard always teaches it like this: shield down, every blow you take is wasted; shield up, every blow they throw buys you a move back."
+
+msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
+msgstr "The Iron Shield folk fight like turtles, tucked in behind their shields. Hit one and his shield shoves back while the sword comes out from underneath. But they're scared of anything heavy — land one solid blow with a hammer and even a shield gives."
+
+msgid "老塞维"
+msgstr "Old Sevi"
+
+msgid "铁盾会老剑手"
+msgstr "Iron Shield Guild Veteran"
+
+msgid "一个上了年纪的大秦人，头发白了大半，剪得很短，左臂上挂一面旧圆盾，盾面的漆早磨光了，只剩一圈一圈的白印。他不跟年轻剑手一起操练，只坐在院角看，谁的盾举得慢了，他就喊一声。\n"
+msgstr "An aging Daqin man, his hair mostly white and cropped short, an old round shield on his left arm, its paint long worn away to nothing but rings of white marks. He doesn't drill with the young swordsmen; he sits in a corner of the yard and watches, and whenever someone's shield comes up too slow, he shouts.\n"
+
+msgid "剑手"
+msgstr "Swordsman"
+
+msgid "老塞维冲院子里喊了一声：盾！慢了！\n"
+msgstr "Old Sevi shouts across the yard: \"Shield! Too slow!\"\n"
+
+msgid "老塞维用指节敲了敲自己那面旧盾，侧耳听了听，点点头。\n"
+msgstr "Old Sevi raps his old shield with a knuckle, cocks his head to listen, and nods.\n"
+
+msgid "老塞维眯着眼看两个剑手对练，手里的短剑跟着一下一下地点。\n"
+msgstr "Old Sevi squints at two swordsmen sparring, the short sword in his hand ticking along with every thrust.\n"
+
+msgid "塞维。人家叫我老塞维——院里比我老的，只剩会首。\n"
+msgstr "Sevi. Folks call me Old Sevi — the only one in this yard older than me is the Guild Head.\n"
+
+msgid "铁盾会的院子。我在这儿看了四十年的盾。\n"
+msgstr "The Iron Shield Guild's yard. I've been watching shields here for forty years.\n"
+
+msgid "这面盾，比你岁数大。漆磨光了，白印是挡下来的，一圈一个。\n"
+msgstr "This shield is older than you. The paint's worn off; the white marks are blows it stopped, a ring for each.\n"
+
+msgid "安敦。他说话慢，可他说的话，我们都听。\n"
+msgstr "Andun. He talks slow, but what he says, we all listen to.\n"

@@ -44333,3 +44333,96 @@ msgstr "Un viejo nudo de cordón: el hilo de seda está tan desteñido que casi 
 
 msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
 msgstr "El centro del Lago de Sauces Verdes. La niebla se arrastra sobre el agua y alrededor todo es un blanco sin fin; no se ve el puente en zigzag, ni la orilla. La barca de toldo flota junto a un poste solitario que sale del agua torcido; nadie sabe quién lo clavó ni en qué año. Bajo el toldo arde un farol de viento, y su luz solo alcanza el tramo de amarra de la proa.\n"
+
+msgid "举盾挡下得 1 手"
+msgstr "+1 turno si atacan tu escudo alzado"
+
+msgid "锋"
+msgstr "Filo"
+
+msgid "撞"
+msgstr "Embate"
+
+msgid "立盾"
+msgstr "Escudo en alto"
+
+msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。"
+msgstr "Escudo al frente: si el rival te ataca mientras haces un golpe de guardia, ganas un turno más; con el escudo abajo, no hay turno extra."
+
+msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
+msgstr "La Espada del escudo de hierro empieza por el escudo. Haz un \"Muro de escudos\" o un \"Escudo de vuelta\" y el escudo queda al frente; si el rival te ataca entonces, acierte o falle, ese golpe da en el escudo y ganas un turno más."
+
+msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
+msgstr "Así que este turno se gana alzando el escudo. Con el escudo abajo, te pegan y no ganas nada; con el escudo en alto y nadie te ataca, tampoco."
+
+msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
+msgstr "Pero el turno con el escudo en alto no le hace mucho daño a nadie: en el \"Muro de escudos\" y el \"Escudo de vuelta\" la espada apenas asoma. Si te cae algo pesado encima, hasta el escudo se abre. Aguanta, pero no mata; el turno de más, úsalo en la \"Espada bajo el escudo\"."
+
+msgid "想进铁盾会？会首只收替我们站过门口的人：市舶司要清我们走，那件事了结了，他才收徒弟。先跟我拆几招也行，盾不伤人。"
+msgstr "¿Quieres entrar en la Hermandad del Escudo de Hierro? El jefe solo acepta a quien se plantó en nuestra puerta por nosotros: la Aduana marítima quiere echarnos, y hasta que eso se resuelva no toma discípulos. Pero puedes practicar un rato conmigo; un escudo no lastima."
+
+msgid "好，拆三回合。盾不伤人，你也别怕。"
+msgstr "Bueno, tres asaltos. Un escudo no lastima; no tengas miedo."
+
+msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
+msgstr "¿Viste? Yo tenía el escudo en alto, me atacaste y gané un turno más: a eso le decimos \"Bloqueo\". Los turnos de la Hermandad del Escudo de Hierro salen de alzar el escudo."
+
+msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
+msgstr "Tres asaltos y ni una vez atacaste mientras yo tenía el escudo en alto: si nadie le pega al escudo, alzarlo no sirve de nada, y solo quedan los dos turnos de siempre. Así le va a la Espada del escudo de hierro contra quien no ataca."
+
+msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
+msgstr "Tenías el escudo en alto, te ataqué y ganaste un turno más: así se alza. Recuerda: el escudo tiene que estar arriba antes de que llegue el golpe."
+
+msgid "你身上带着伤。先去把伤养好，再来拆。"
+msgstr "Estás {jugador:herido|herida}. Ve a curarte primero y luego vuelve a practicar."
+
+msgid "你是别派的人。铁盾会的剑法，不拆给外人看。"
+msgstr "Eres de otra escuela. La espada de la Hermandad del Escudo de Hierro no se le enseña a los de afuera."
+
+msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁的盾挡住了来的那一下，谁就多一手。"
+msgstr "Un asalto no es un golpe, son varios turnos. Tú haces uno, yo hago uno; aquel cuyo escudo recibe el golpe que le llega se gana otro."
+
+msgid "看好：我先把盾举起来。你打过来——打中打不中，都撞在盾上。"
+msgstr "Mira bien: primero alzo el escudo. Ataca: aciertes o falles, todo da en el escudo."
+
+msgid "最后一回合。你也试试：先出一记守的，把盾举在前头，等我打过来。"
+msgstr "Último asalto. Ahora tú: haz primero un golpe de guardia, pon el escudo al frente y espera a que yo ataque."
+
+msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
+msgstr "¿La Espada del escudo de hierro? Es lo de la gente de Daqin: escudo delante, espada detrás. El viejo Sevi, en su patio, siempre lo enseña así: con el escudo abajo, cada golpe que te dan es en balde; con el escudo en alto, por cada golpe que te tiran devuelves un turno."
+
+msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
+msgstr "Los del Escudo de Hierro pelean como tortugas, metidos detrás del escudo. Le pegas a uno, te empuja con el escudo y la espada le sale por abajo. Pero le temen a lo pesado: un buen mazazo bien dado y hasta el escudo se abre."
+
+msgid "老塞维"
+msgstr "Viejo Sevi"
+
+msgid "铁盾会老剑手"
+msgstr "Veterano de la Hermandad del Escudo de Hierro"
+
+msgid "一个上了年纪的大秦人，头发白了大半，剪得很短，左臂上挂一面旧圆盾，盾面的漆早磨光了，只剩一圈一圈的白印。他不跟年轻剑手一起操练，只坐在院角看，谁的盾举得慢了，他就喊一声。\n"
+msgstr "Un hombre de Daqin ya entrado en años, con el pelo casi todo blanco y cortado al ras, y un viejo escudo redondo en el brazo izquierdo al que hace mucho se le borró la pintura: solo le quedan anillos de marcas blancas. No entrena con los espadachines jóvenes; se sienta en un rincón del patio a mirar, y cuando alguien alza el escudo demasiado lento, le grita.\n"
+
+msgid "剑手"
+msgstr "Espadachín"
+
+msgid "老塞维冲院子里喊了一声：盾！慢了！\n"
+msgstr "El viejo Sevi grita hacia el patio: \"¡Escudo! ¡Muy lento!\"\n"
+
+msgid "老塞维用指节敲了敲自己那面旧盾，侧耳听了听，点点头。\n"
+msgstr "El viejo Sevi golpea su viejo escudo con los nudillos, ladea la cabeza para escuchar y asiente.\n"
+
+msgid "老塞维眯着眼看两个剑手对练，手里的短剑跟着一下一下地点。\n"
+msgstr "El viejo Sevi mira con los ojos entrecerrados a dos espadachines que practican, y la espada corta en su mano marca cada estocada.\n"
+
+msgid "塞维。人家叫我老塞维——院里比我老的，只剩会首。\n"
+msgstr "Sevi. Me dicen el viejo Sevi; en este patio, el único más viejo que yo es el jefe.\n"
+
+msgid "铁盾会的院子。我在这儿看了四十年的盾。\n"
+msgstr "El patio de la Hermandad del Escudo de Hierro. Llevo cuarenta años aquí mirando escudos.\n"
+
+msgid "这面盾，比你岁数大。漆磨光了，白印是挡下来的，一圈一个。\n"
+msgstr "Este escudo es más viejo que tú. Se le borró la pintura; las marcas blancas son golpes que paró, un anillo por cada uno.\n"
+
+msgid "安敦。他说话慢，可他说的话，我们都听。\n"
+msgstr "Andun. Habla despacio, pero lo que dice, todos lo escuchamos.\n"
