@@ -451,7 +451,11 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 		elif not refusal.is_empty():
 			refusal = CombatInsights.fill(refusal, GameContent.catalog().npc(guide.master_id))
 		# TRANSLATORS: the popup row on a school's guide: three rounds of 拆招, no blood drawn.
-		offered.append(InteractionOption.new("拆招", _after(select, actions.lesson_context), tr("三回合，点到为止、不伤人；打完{npc}会点破这门功夫靠什么赢。").format({"npc": name}), false, refusal))
+		var hint: String = tr("三回合，点到为止、不伤人；打完{npc}会点破这门功夫靠什么赢。").format({"npc": name})
+		# 师娘彩蛋 花紫会 H2: a lesson with a row of its own (七娘's 「讨三手」).
+		if not guide.row_hint.is_empty():
+			hint = tr(guide.row_hint).format({"npc": name})
+		offered.append(InteractionOption.new(guide.row if not guide.row.is_empty() else "拆招", _after(select, actions.lesson_context), hint, false, refusal))
 	for service: WorldService in thing.services:
 		offered.append(InteractionOption.new(service.verb(), _after(select, service.interact), "", true))
 		var teacher: TeacherService = service as TeacherService

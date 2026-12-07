@@ -1548,6 +1548,19 @@
 				]
 			},
 			"groups": ["黏", "晃", "掼"],
+			"perform": [
+				"untie"
+			],
+			"perform_rules": {
+				"untie": {
+					"when": {
+						"mark": "学了解缆"
+					},
+					"numbers": {
+						"force": 15
+					}
+				}
+			},
 			"skeleton": {
 				"earn": "opponent_landed",
 				"style_word": "讨打",

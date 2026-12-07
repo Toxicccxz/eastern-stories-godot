@@ -165,6 +165,7 @@
     "jade_dais": {"keys": ["colors"], "tall": true},
     "jetty": {"keys": ["bed", "colors", "deck", "end", "gaps", "lamp", "lantern"]},
     "kang": {"keys": ["colors"]},
+    "knotwork": {"keys": ["cords", "rack"]},
     "koi": {"keys": ["colors", "count", "level"]},
     "lake_gleam": {"keys": ["count", "duty", "every", "level"]},
     "lamp_stand": {"keys": ["flicker", "gold", "paper", "shade"], "tall": true},

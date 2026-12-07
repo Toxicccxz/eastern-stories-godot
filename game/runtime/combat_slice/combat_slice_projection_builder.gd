@@ -221,7 +221,7 @@ static func build_attack_input(
 	if modifiers != null:
 		var mine: CombatRoundModifiers.Fighter = modifiers.read(attacker.character_id)
 		var theirs: CombatRoundModifiers.Fighter = modifiers.read(defender.character_id)
-		attacker_snapshot.harmless = modifiers.harmless
+		attacker_snapshot.harmless = modifiers.harmless or mine.harmless
 		attacker_snapshot.inner_force_percent = modifiers.inner_force_percent
 		attacker_snapshot.spare_life = modifiers.spare_life
 		attacker_snapshot.attack_power_percent = mine.attack_percent

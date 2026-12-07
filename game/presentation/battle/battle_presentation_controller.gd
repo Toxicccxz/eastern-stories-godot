@@ -903,6 +903,7 @@ func _present_completed_result() -> void:
 	var text: String = BattleFeedbackReader.completion_text(
 		receipt, _session.player_runtime().life_status, coordinator.departed(receipt.encounter_id),
 		coordinator.npc_walked_out(receipt.encounter_id), BattleFeedbackReader.left_a_corpse(coordinator.completed_feedback(), receipt.encounter_id, _hostile_to_player),
+		coordinator.concluded_trial(receipt.encounter_id),
 	)
 	if text.is_empty():
 		return

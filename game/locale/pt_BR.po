@@ -43903,3 +43903,288 @@ msgstr "Jogos salvos"
 
 msgid "本程"
 msgstr "Atual"
+
+msgid "南 · 湖岸"
+msgstr "Sul · Margem do lago"
+
+msgid "翠柳湖南岸"
+msgstr "Margem sul do Lago dos Salgueiros Verdes"
+
+msgid "乌篷船"
+msgstr "Barco de toldo"
+
+msgid "北 · 街道"
+msgstr "Norte · Rua"
+
+msgid "船缆 · 解缆"
+msgstr "Amarra · Soltar as amarras"
+
+msgid "「解缆」"
+msgstr "\"Soltar as amarras\""
+
+msgid "「解缆」只能在战斗中使用。"
+msgstr "\"Soltar as amarras\" só pode ser usado em luta."
+
+msgid "你的内力不够，使不出「解缆」。"
+msgstr "Sua Força interior não basta para usar \"Soltar as amarras\"."
+
+msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
+msgstr "$N{:o} afrouxa as duas mãos e recua o corpo, como um barco que solta as amarras e deixa a água empurrá-lo meio palmo — à espera do golpe que vem do outro lado."
+
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
+msgstr "Fica em guarda: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada); se o oponente não tiver mais turno nesta rodada, a guarda é desperdiçada; usa {force} de Força interior"
+
+msgid "两边收了手。"
+msgstr "Os dois lados baixam as mãos."
+
+msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
+msgstr "$N{:o} segura a guarda a rodada inteira, mas nenhum golpe vem do outro lado — essa guarda foi desperdiçada."
+
+msgid "你向{npc}请教「{row}」。"
+msgstr "Você pede \"{row}\" a {npc}{:o}."
+
+msgid "专挑重招"
+msgstr "Escolhe os golpes pesados"
+
+msgid "船上站不稳。我不跟你比谁打得重——我专拣重的打你。"
+msgstr "Em barco ninguém fica firme. Não vou disputar quem bate mais forte — vou escolher os golpes pesados e bater em você com eles."
+
+msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
+msgstr "Cobre três turnos das minhas mãos sem perder metade do sangue. Cobrou os três, eu dou meu aval; não cobrou, o dia clareia e você volta amanhã à noite."
+
+msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
+msgstr "Se vier um pesado, aguentar em cheio é pagar um bom gole de sangue por um turno — mau negócio. Se vier um leve, deixe cair e cobre de volta montado nele. Leve ou pesado, dá para ver na minha mão antes de eu bater."
+
+msgid "什么时候该挨，什么时候不该挨，你自己看。"
+msgstr "Quando aguentar um golpe e quando não, isso você vê."
+
+msgid "讨三手"
+msgstr "Cobrar três turnos"
+
+msgid "上船。站稳了。"
+msgstr "Suba no barco. Fique firme."
+
+msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
+msgstr "Pagou metade do sangue e ainda não cobrou os três turnos — mau negócio. O dia já vai clarear. Volte amanhã à noite."
+
+msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
+msgstr "Pare. Ainda não cobrou os três turnos — por esta noite, chega. Vá descansar e volte amanhã à noite."
+
+msgid "三手，讨满了，血也还剩着。……行。到船头去，看我解缆。"
+msgstr "Três turnos, todos cobrados, e ainda sobra sangue. ...Está bem. Vá até a proa e veja como eu solto a amarra."
+
+msgid "你一身是伤，再挨就真伤了。养好了再来。"
+msgstr "Você está {jogador:cheio|cheia} de ferimentos; se apanhar mais, vai se machucar de verdade. Cure-se e volte."
+
+msgid "这是花紫会的手艺，我只拆给花紫会的人。"
+msgstr "Este é o ofício da Irmandade dos Mendigos. Só desmonto ele para a gente da Irmandade."
+
+msgid "井边人多，不动手。夜里到船上来。"
+msgstr "No poço tem muita gente. Aqui eu não brigo. Venha ao barco à noite."
+
+msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
+msgstr "Cobre três turnos de {npc}{:o} sem perder metade do sangue; ela escolhe os golpes pesados para bater em você. Se não cobrar, por aquela noite acabou: volte na noite seguinte, sem castigo."
+
+msgid "今夜就到这儿了。回去歇着，明晚再来。"
+msgstr "Por esta noite, chega. Vá descansar e volte amanhã à noite."
+
+msgid "第一手。我来了。"
+msgstr "Primeiro turno. Lá vou eu."
+
+msgid "重的来了，你挨还是不挨？"
+msgstr "Lá vai um pesado. Vai aguentar ou não?"
+
+msgid "讨来的手要用出去，攥在手里不算数。"
+msgstr "Turno cobrado tem que ser gasto. Apertado na mão, não conta."
+
+msgid "看清楚我手上是轻是重。"
+msgstr "Repare bem se minha mão vem leve ou pesada."
+
+msgid "天快亮了。"
+msgstr "O dia já vai clarear."
+
+msgid "最后一回合。"
+msgstr "Última rodada."
+
+msgid "湖南岸的乌篷船"
+msgstr "O barco de toldo da margem sul"
+
+msgid "南门广场的井边，有个打络子的女人看了你一眼。"
+msgstr "Junto ao poço da Praça do Portão Sul, uma mulher que trança nós lança um olhar para você."
+
+msgid "在井边问七娘「结」。"
+msgstr "Pergunte à Sétima Irmã sobre \"Nós\" junto ao poço."
+
+msgid "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘子」，她只说自己是打络子的。"
+msgstr "Os nós que prendem as canecas à corda do poço foram feitos por ela. A Irmandade dos Mendigos a chama de \"Senhora do Cabeça do Dragão\"; ela só diz que trança nós."
+
+msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
+msgstr "À noite, no barco de toldo da margem sul do Lago dos Salgueiros Verdes, cobre três turnos da Sétima Irmã sem perder metade do sangue."
+
+msgid "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。"
+msgstr "Ela diz que você paga caro demais pelos golpes que leva: \"Mendigo apanhar é normal; apanhar a preço ruim é burrice dele\". Ela escolhe os golpes pesados para bater em você — quando aguentar um golpe e quando não, isso você vê."
+
+msgid "到船头，看七娘解缆。"
+msgstr "Vá até a proa e veja a Sétima Irmã soltar a amarra."
+
+msgid "三手讨满了。她要你到船头去，看她怎么解那根缆。"
+msgstr "Os três turnos foram cobrados. Ela quer que você vá até a proa ver como ela desata aquela amarra."
+
+msgid "从七娘那里学到了油流麻香手的「解缆」"
+msgstr "Aprendeu com a Sétima Irmã \"Soltar as amarras\", da Mão de óleo e pimenta"
+
+msgid "船缆"
+msgstr "Amarra"
+
+msgid "解缆"
+msgstr "Soltar as amarras"
+
+msgid "缆又系回了岸边的木桩上，还是七娘的那个结。\n"
+msgstr "A amarra está de novo presa ao poste da margem, ainda com o nó da Sétima Irmã.\n"
+
+msgid "走到船头，蹲下身，两只手在缆绳的结上一拨一抽——那个结散开了，像从来没打过。"
+msgstr " vai até a proa, se agacha e, com as duas mãos, dá no nó da amarra um toque e um puxão — o nó se desfaz, como se nunca tivesse sido dado."
+
+msgid "看清楚了？结打得再紧，解开只要一下。"
+msgstr "Viu? Por mais apertado que seja o nó, desfazer custa um turno só."
+
+msgid "缆一松，水推着船头，船往湖里漂开了半尺。\n"
+msgstr "A amarra afrouxa, a água empurra a proa e o barco se afasta meio palmo lago adentro.\n"
+
+msgid "水推过来，你别撑，让它推。推过来那一下，你借着它走。"
+msgstr "Quando a água empurrar, não faça força contra — deixe empurrar. No instante em que ela empurra, você vai junto."
+
+msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
+msgstr "Quando batem em você é igual. Primeiro se firme e espere o golpe chegar — acerte, seja aparado ou esquivado, esse golpe é um que você cobrou."
+
+msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+msgstr "E se nessa rodada ele não tiver mais turno? Aí você se firmou à toa. Antes de se firmar, veja quantos turnos ainda restam na mão dele."
+
+msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
+msgstr " estica a mão, puxa a amarra de volta e torna a amarrá-la no poste, com o mesmo nó de antes."
+
+msgid "这一下叫「解缆」。缆解得开，船才走得了。"
+msgstr "Isso se chama \"Soltar as amarras\". O barco só parte se a amarra puder ser desatada."
+
+msgid "缆绳上是七娘的结。她不在，你不该动它。\n"
+msgstr "Na amarra está o nó da Sétima Irmã. Ela não está aqui; você não deveria mexer nele.\n"
+
+msgid "船头的缆绳系在岸边的木桩上，打的是一个你没见过的结，又紧又好看。你试着拽了拽，纹丝不动。\n"
+msgstr "A amarra da proa está presa a um poste da margem com um nó que você nunca viu, apertado e bonito. Você dá um puxão; nem se mexe.\n"
+
+msgid "七娘"
+msgstr "Sétima Irmã"
+
+msgid "打络子的"
+msgstr "Trançadora de nós"
+
+msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
+msgstr "A Sétima Irmã tem uns trinta e sete, trinta e oito anos; é assim que todos em Sombra Alta a chamam. O nome verdadeiro dela é Ruan Ling, e poucos se lembram. Usa um vestido de algodão anil meio gasto, as mangas arregaçadas até o cotovelo, e alguns fios de seda vermelha e verde enrolados nos dedos. Quando trança nós, as mãos não param, mas os olhos estão sempre nas pessoas. Os nós que prendem as canecas à corda do poço da Praça do Portão Sul também foram feitos por ela. A gente da Irmandade dos Mendigos, ao vê-la, a chama com todo o respeito de \"Senhora do Cabeça do Dragão\".\n"
+
+msgid "我不跟人比划。要讨，夜里到船上来。"
+msgstr "Eu não troco golpes com ninguém. Se quer cobrar, venha ao barco à noite."
+
+msgid "七娘。我本名阮菱——乔阴没人这么叫了。\n"
+msgstr "Sétima Irmã. Meu nome verdadeiro é Ruan Ling — em Sombra Alta ninguém mais me chama assim.\n"
+
+msgid "白天在井边打络子，夜里回船上。\n"
+msgstr "De dia tranço nós junto ao poço; à noite volto para o barco.\n"
+
+msgid "结打得好，是解得开的结。死结谁都会打。"
+msgstr "Nó bem dado é nó que se desfaz. Nó cego qualquer um dá."
+
+msgid "三手讨满了。船头那根缆，去解一解看。"
+msgstr "Os três turnos foram cobrados. A amarra da proa — vá lá e desate."
+
+msgid "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
+msgstr "À noite, margem sul do lago, barco de toldo. Se quer cobrar, venha cobrar três turnos."
+
+msgid "手里的络子没停，眼睛从你的手看到你的胳膊。"
+msgstr " não para de trançar, mas os olhos dela vão das suas mãos até os seus braços."
+
+msgid "会里给你打了几个结，我不管。看你这双手，我给九个。会里打到九个结的，我一只手数得过来。"
+msgstr "Quantos nós a Irmandade deu em você não é da minha conta. Por essas mãos, eu daria nove. Quem chegou a nove nós na Irmandade eu conto nos dedos de uma mão."
+
+msgid "身手是够了，挨打还是挨得贵。打到九个结的人，不该还拿血去换手。"
+msgstr "Habilidade não falta. Mas você ainda paga caro pelos golpes. Quem tem nove nós não devia mais trocar sangue por turno."
+
+msgid "叫花子挨打是本分，挨得不值，是自己蠢。"
+msgstr "Mendigo apanhar é normal. Apanhar a preço ruim é burrice dele."
+
+msgid "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
+msgstr "Venha à noite até a margem sul do Lago dos Salgueiros Verdes. Tem um barco de toldo amarrado na margem — é a minha casa."
+
+msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
+msgstr "Quantos nós a Irmandade deu em você não é da minha conta. Por essas mãos, eu daria cinco. Se esses cinco fossem dados por mim, eu perguntaria uma coisa antes — com tanto roxo no corpo, quantos turnos você cobrou de volta?"
+
+msgid "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
+msgstr "Quantos nós a Irmandade deu em você não é da minha conta. Por essas mãos, eu não daria nenhum — os nós da Irmandade quem dá sou eu, e um nó meu ainda não é a sua vez."
+
+msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
+msgstr "Mas esses roxos eu vejo: você apanhou, e o turno que cobrou de volta não valia aquele sangue."
+
+msgid "结？我打络子的。要买，自己挑一个。"
+msgstr "Nós? Eu faço nós de cordão. Se quer comprar um, escolha você."
+
+msgid "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
+msgstr "Fique em guarda e espere o golpe do outro lado. Se nessa rodada ele não tiver mais turno, não fique."
+
+msgid "缆在船头。"
+msgstr "A amarra está na proa."
+
+msgid "船要走，就解缆。"
+msgstr "Se o barco tem que partir, solte as amarras."
+
+msgid "二十三个结那只，是我娘打的。哪一个是真的，结说了不算，你说了算。\n"
+msgstr "O de vinte e três nós foi minha mãe quem fez. Qual é o verdadeiro não são os nós que dizem: é você.\n"
+
+msgid "我只认结，不认人。二十三个结那只，是我娘打的；别的那几只，是我打的。\n"
+msgstr "Eu reconheço nós, não gente. O de vinte e três nós foi minha mãe quem fez; os outros poucos, fui eu.\n"
+
+msgid "龙头娘子"
+msgstr "Senhora do Cabeça do Dragão"
+
+msgid "叫我龙头娘子的，都是没见过龙头的人。龙头的结归我打，就这么叫开了。\n"
+msgstr "Quem me chama de Senhora do Cabeça do Dragão nunca viu um Cabeça do Dragão. Os nós do Cabeça do Dragão quem dá sou eu, e o nome pegou.\n"
+
+msgid "花紫会有条老规矩：打结的人不嫁人——嫁了谁，谁的结就打歪了。\n"
+msgstr "A Irmandade dos Mendigos tem uma regra antiga: quem dá os nós não se casa — casou com alguém, os nós dele saem tortos.\n"
+
+msgid "络子"
+msgstr "Nós de cordão"
+
+msgid "络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
+msgstr "Dez moedas o nó. Pendure na espada, no leque, no cinto, onde quiser.\n"
+
+msgid "我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
+msgstr "O barco da minha mãe. Moro nele há vinte anos, e foi nele também que treinei a Arte de domar serpentes — a Arte de domar serpentes não vive sem água.\n"
+
+msgid "伏蛟功要有水才练得成。船上什么都缺，就是不缺水。\n"
+msgstr "A Arte de domar serpentes precisa de água para ser treinada. No barco falta tudo, menos água.\n"
+
+msgid "杯子"
+msgstr "Canecas"
+
+msgid "井绳上那几只杯子，结是我打的。拴了七年，一只没丢。\n"
+msgstr "Aquelas canecas na corda do poço: os nós são meus. Sete anos presas, e nenhuma se perdeu.\n"
+
+msgid "手上的络子停了一停，抬眼把你从头到脚看了一遍。"
+msgstr " para um instante o nó nas mãos, ergue os olhos e olha você de cima a baixo."
+
+msgid "花紫会的？过来，让我看看你的结。"
+msgstr "Da Irmandade dos Mendigos? Chegue aqui. Deixe eu ver os seus nós."
+
+msgid "七娘手指一绕一抽，络子上又多了一个结。\n"
+msgstr "A Sétima Irmã dá uma volta com os dedos, puxa, e o cordão ganha mais um nó.\n"
+
+msgid "七娘咬断一截线头，换了一股红线。\n"
+msgstr "A Sétima Irmã corta um pedaço de linha com os dentes e troca por um fio vermelho.\n"
+
+msgid "七娘把打好的一只络子举起来看了看，拆了，重打。\n"
+msgstr "A Sétima Irmã ergue um nó pronto, olha, desfaz e trança de novo.\n"
+
+msgid "从街道往南，一条小路沿着湖岸走到这里就到了头。岸边几棵老柳树，枝条垂到水面上；一根木桩斜斜地钉在泥里，缆绳从桩上一直牵到水里那条乌篷船的船头。一块跳板搭在岸和船之间，被人踩得发亮。往北回到街道。\n"
+msgstr "Ao sul da rua, uma trilha segue a margem do lago e termina aqui. Na margem há alguns salgueiros velhos, com os galhos pendendo até a água; um poste de madeira está fincado de través na lama, e uma amarra vai do poste até a proa de um barco de toldo na água. Entre a margem e o barco há uma prancha, lustrosa de tanto ser pisada. Ao norte, volta-se para a rua.\n"
+
+msgid "一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n"
+msgstr "Um velho barco de toldo: o toldo de bambu trançado levou tantas demãos de óleo de tungue que ficou preto e brilhante. Na proa há um rolo de corda de cânhamo; de um prego de bambu na beira do toldo pende um nó trançado pela metade, com alguns fios coloridos caindo; na popa há uma lanterna de vento pendurada, e num barbante secam duas camisas velhas, desbotadas de tanto lavar. O barco balança de leve com a água, e só depois de ficar um tempo de pé você percebe que não há um só lugar firme sob os seus pés.\n"

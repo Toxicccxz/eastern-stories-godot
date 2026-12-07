@@ -12,6 +12,11 @@ var _last_opponent_id: StringName = &""
 ## damage.c receive_damage()/receive_wound(): set_temp("last_damage_from", who) on
 ## every blow that lands (0 damage too); nothing clears it. A temp: not saved.
 var _last_damage_from_id: StringName = &""
+## Native (师娘彩蛋 花紫会 H2; DECISIONS「七娘与解缆」): the one this character stands a guide's trial
+## with (a lesson with a goal: 七娘's 讨三手), &"" for none. A landed blow between the two does not
+## stop the fight as a friendly one (combatd.c's stop, CombatPostRelationshipService): the trial
+## ends by its own goal, floor or rounds. Set for the trial and cleared as it ends; not saved.
+var trial_with: StringName = &""
 
 var owner_character_id: StringName:
 	get:

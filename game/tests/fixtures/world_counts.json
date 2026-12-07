@@ -98,6 +98,7 @@
 		"choyin.valley",
 		"choyin.hotel_house",
 		"choyin.gu_cottage",
+		"choyin.wupeng",
 		"choyin.club_house",
 		"canyon.clifftop",
 		"canyon.pass",
@@ -172,7 +173,7 @@
 		"lancheng.pavilion",
 		"lancheng.terrace"
 	],
-	"rooms": 652,
+	"rooms": 654,
 	"snow_outdoor_portals": [
 		"snow.square.west",
 		"snow.eroad3.south",
@@ -785,10 +786,12 @@
 		"native.rain_yard.he_shouzhuo",
 		"native.biaoju_account.wen_luxue",
 		"native.cottage.gu_tingyun",
-		"native.s_street1.piao_zhang"
+		"native.s_street1.piao_zhang",
+		"native.s_street1.qiniang",
+		"native.wupeng_boat.qiniang"
 	],
-	"world_npcs": 899,
-	"resident_maps": 171,
+	"world_npcs": 901,
+	"resident_maps": 172,
 	"new_game_items": 1338,
 	"snow_outdoor_passages": 19,
 	"map_zones": {
@@ -890,6 +893,7 @@
 		"choyin.valley": 4,
 		"choyin.hotel_house": 1,
 		"choyin.gu_cottage": 2,
+		"choyin.wupeng": 2,
 		"choyin.club_house": 2,
 		"canyon.clifftop": 1,
 		"canyon.pass": 10,
@@ -1047,7 +1051,7 @@
 		"sanyen.heal_room_house": 5,
 		"sanyen.kitchen_house": 1,
 		"sanyen.tunnels": 0,
-		"choyin.town": 55,
+		"choyin.town": 56,
 		"choyin.yamen_compound": 8,
 		"choyin.temple_altar": 1,
 		"choyin.hotel_2f": 5,
@@ -1063,6 +1067,7 @@
 		"choyin.valley": 0,
 		"choyin.hotel_house": 2,
 		"choyin.gu_cottage": 1,
+		"choyin.wupeng": 1,
 		"choyin.club_house": 0,
 		"canyon.clifftop": 3,
 		"canyon.pass": 11,

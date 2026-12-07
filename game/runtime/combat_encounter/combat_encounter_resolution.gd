@@ -36,6 +36,9 @@ var _spar_loser: StringName = &""
 ## 战斗拍数 D: a lesson's rounds, and the scheduler's count of rounds completed (set_lesson()).
 var _lesson_rounds: int = 0
 var _lesson_rounds_completed: Callable = Callable()
+## 师娘彩蛋 花紫会 H2: (bindings) -> bool, true once a lesson with a goal is passed or failed
+## before its rounds ran out (set_lesson()); invalid for a lesson of three rounds to show.
+var _lesson_over: Callable = Callable()
 
 var failure: Failure:
 	get: return _failure
@@ -54,10 +57,12 @@ func _init(session: WorldSessionController, encounter: CombatEncounter) -> void:
 
 
 ## 战斗拍数 D: a lesson ends once `rounds` rounds completed (`rounds_completed` the scheduler's
-## count); without it a lesson runs until a side stops.
-func set_lesson(rounds: int, rounds_completed: Callable) -> void:
+## count); without it a lesson runs until a side stops. 师娘彩蛋 花紫会 H2: or once `over`
+## ((bindings) -> bool) says its goal was passed or failed.
+func set_lesson(rounds: int, rounds_completed: Callable, over: Callable = Callable()) -> void:
 	_lesson_rounds = rounds
 	_lesson_rounds_completed = rounds_completed
+	_lesson_over = over
 
 ## The NPCs that walked out of this fight and where to (character ID -> zone).
 func walked_out() -> Dictionary[StringName, StringName]:
@@ -678,6 +683,7 @@ func _derive_result(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	# stopped (the player fled or fell to something else, the guide walked out); no blow ends it.
 	if _encounter.mode == CombatEncounterMode.Value.LESSON:
 		var rounds_done: bool = _lesson_rounds > 0 and _lesson_rounds_completed.is_valid() and int(_lesson_rounds_completed.call()) >= _lesson_rounds
+		rounds_done = rounds_done or (_lesson_over.is_valid() and bool(_lesson_over.call(bindings)))
 		if not rounds_done and any_fight and player_active and any_hostile_active:
 			return
 		_result = CombatEncounterResult.new(_encounter.encounter_id, _encounter.mode, CombatEncounterResultKind.Value.LESSON_CONCLUDED, [], [], subjects)

@@ -248,7 +248,16 @@ func selected_guide() -> FamilyDefinition.SchoolGuide:
 func lesson_refusal(target: NpcRuntimeState, guide: FamilyDefinition.SchoolGuide) -> String:
 	if target == null or guide == null or _player == null:
 		return ""
+	# 师娘彩蛋 花紫会 H2: a lesson given in one place only (七娘's boat), and a goal failed tonight.
+	if not guide.at_zone.is_empty() and target.world_location().zone_id != guide.at_zone:
+		return guide.refuse_elsewhere
+	if guide.has_goal() and _player.state.marks.get(guide.fail_mark, 0) != 0:
+		return guide.refuse_again
 	if _kee_percent(_player.state) < LESSON_KEE_PERCENT:
+		return guide.refuse_hurt if not guide.refuse_hurt.is_empty() else LESSON_REFUSE_HURT
+	# A lesson whose blows draw kee asks for the kee too, not only that no wound holds it down.
+	var vitality: CharacterResourceState = _player.state.vitality
+	if guide.has_goal() and vitality.maximum > 0 and vitality.current * 100 < vitality.maximum * LESSON_KEE_PERCENT:
 		return guide.refuse_hurt if not guide.refuse_hurt.is_empty() else LESSON_REFUSE_HURT
 	var own: StringName = _player.state.family.family_id
 	if own.is_empty():
@@ -288,6 +297,9 @@ func lesson_selected() -> CombatSliceInitiationResult:
 	var skill: SkillDefinition = GameContent.catalog().skill(guide.skill_id)
 	# TRANSLATORS: the player asks a school's guide for three rounds of 拆招: {npc} the guide, {skill} the school.
 	var lines: Array[String] = [tr("你向{npc}讨教{skill}，请{npc}拆几招给你看。").format({"npc": name, "skill": tr(skill.display_name) if skill != null else String(guide.skill_id)})]
+	if not guide.row.is_empty():
+		# TRANSLATORS: the player asks a guide for a trial named by its own row (七娘's 讨三手): {npc} the guide, {row} the trial's name.
+		lines = [tr("你向{npc}请教「{row}」。").format({"npc": name, "row": tr(guide.row)})]
 	var refusal: String = lesson_refusal(target, guide)
 	if not refusal.is_empty():
 		lines.append(tr("{npc}说道：{line}").format({"npc": name, "line": CombatInsights.fill(refusal, GameContent.catalog().npc(guide.master_id))}))

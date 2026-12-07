@@ -1,0 +1,46 @@
+{
+  "indoor": false,
+  "camera_size": 18,
+  "note": "翠柳湖's south shore and 七娘's 乌篷船 (native:choyin/south_shore, native:choyin/wupeng_boat; 师娘彩蛋 花紫会 H2): the path from the 街道 ends on a strip of grass under old willows (s_street1.c: 绿柳环绕的湖泊), a mooring post slanting out of the mud, a gangplank trodden smooth; the boat lies along the shore, its bamboo canopy oiled black, a coil of hemp at the bow, a half-tied 络子 and skeins of cord by the canopy, two old shirts on a line at the stern, a wind lantern lit there at night. Duckweed and red carp in the water (bridge1.c), fireflies over it at night. 乔阴's willow green and warm wood, old and lived in.",
+  "edge": {
+    "none": true
+  },
+  "light": {
+    "carried": {"color": "ffd9a0", "range": 4.5, "attenuation": 1.2, "day": 0.0, "night": 0.5}
+  },
+  "ground": {
+    "grass": {"colors": ["4e6e3a", "58783f", "628246", "6a8a4c"], "note": "the shore's grass, trodden thin by the path"},
+    "path": {"colors": ["a8885a", "b29262", "9c7e52", "b89a6a"], "note": "sw_road1.c: 往南是一条小路继续沿著湖岸 — yellow earth worn into the grass"},
+    "bridge": {"colors": ["7e6040", "8a6a48", "74583a"], "note": "跳板: one plank, trodden smooth"},
+    "floor_wood": {"colors": ["6e5438", "7a5e3e", "634a32", "86684a"], "note": "the boat's deck boards, dark with years of water"}
+  },
+  "water": {
+    "life": {"fish": {"kind": "red_koi", "per": 40, "max": 8}, "finds": {"kinds": ["coins", "jar"]}, "note": "bridge1.c: 浮萍底下有不少艳红锦鲤穿梭来去"},
+    "kinds": {"water": {"colors": ["7aa094", "5a8478", "3e6460"], "depth": 220, "flow": [0.04, 0.02], "speed": 0.1, "swell": 0.016, "swell_speed": 1.1, "foam": 0.0, "bank_foam": 0.1, "sky": 0.3, "bank": ["6e6a52", "5e5a44", "7a7458"], "clear": true, "bed": ["3e5a4a", "4a6656", "36503e"], "stones": 0.1, "note": "翠柳湖, clear and green, as the town's"}}
+  },
+  "flora": {
+    "grass_density": 0.6,
+    "density": {"grass": 0.6, "path": 0.12, "bridge": 0.0, "floor_wood": 0.0},
+    "flower_threshold": 0.3,
+    "tree_types": ["willow"],
+    "crown_colors": {"willow": ["5a8a3a", "6a9a44", "7aaa50", "9aba5e"], "note": "柳绿, the town's willows"},
+    "tree_kinds": ["forest"],
+    "tree_chance": 0.8,
+    "tree_spacing": 56,
+    "wind": 0.2,
+    "butterflies": 2
+  },
+  "ambience": {
+    "birds": [{"at": [256, 400], "radius": 360, "count": 2, "height": 6.0, "color": "e8e4dc", "note": "egrets over 翠柳湖"}],
+    "fall": [{"rect": [0, -32, 512, 192], "count": 8, "height": 4.0, "colors": ["9cb664", "86a352", "b8c47a"], "wind": [0.4, 0.2], "note": "willow leaves onto the water"}],
+    "fireflies": [{"rect": [-64, 176, 576, 480], "count": 14, "height": 0.8, "note": "over the water at night"}]
+  },
+  "props": [
+    {"kind": "ferry", "at": [256, 296], "size": [336, 96], "float": 0.02, "swell": 0.0, "roll": 0.0, "lamp": true, "night": 2.2, "colors": ["4e3a2a", "5b4433", "43322a"], "canopy": ["24221e", "2e2a24", "1c1a18"], "mat": "8a7a52", "note": "乌篷船: the bamboo canopy oiled black, the pole along its side, the wind lantern at the stern lit at night; moored, it barely moves"},
+    {"kind": "knotwork", "at": [324, 318], "size": [32, 24], "cords": ["b8412f", "3f6f5a", "d6b862", "8a3a6a"], "note": "a half-tied 络子 and skeins of cord by the canopy, where 七娘 sits"},
+    {"kind": "laundry_line", "at": [156, 296], "size": [16, 64], "clothes": ["c8c2b4", "8a9aa4"], "note": "two old shirts washed white, drying at the stern"},
+    {"kind": "reeds", "at": [64, 184], "size": [112, 24], "count": 14, "height": 1.0, "note": "reeds where the grass meets the water"},
+    {"kind": "reeds", "at": [448, 180], "size": [96, 24], "count": 10, "height": 0.9},
+    {"kind": "koi", "at": [256, 440], "size": [192, 96], "count": 5, "level": -0.25, "note": "bridge1.c: 艳红锦鲤"}
+  ]
+}

@@ -435,6 +435,11 @@ func _check_guides() -> void:
 				_errors.append("%s.guides: master '%s' takes no apprentices" % [origin, guide.master_id])
 			elif skill != null and not _npc_has_skill(master, guide.skill_id):
 				_errors.append("%s.guides: master %s does not teach %s" % [origin, guide.master_id, guide.skill_id])
+			# 师娘彩蛋 花紫会 H2: a lesson's zone and its goal's day phase are the world's.
+			if not guide.at_zone.is_empty() and not _zones.has(guide.at_zone):
+				_errors.append("%s.guides.%s.at_zone: unknown zone '%s'" % [origin, guide.npc_id, guide.at_zone])
+			if guide.has_goal() and not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == guide.retry_at):
+				_errors.append("%s.guides.%s.goal.retry_at: unknown day phase '%s'" % [origin, guide.npc_id, guide.retry_at])
 			if npc == null or not npc.can_speak():
 				continue
 			if npc.talk().has_answer(guide.teach_topic):

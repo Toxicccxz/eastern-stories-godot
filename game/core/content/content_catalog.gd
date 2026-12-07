@@ -559,7 +559,8 @@ func npcs() -> Array[NpcDefinition]:
 
 
 ## Native (步玄 A; DECISIONS「打着念」): the marks that lapse as a day phase begins — {mark: phase id}, from
-## every NPC's fight chant lines that say so (the 问剑's 剑灵回了剑: tonight's try is spent, the next night is new).
+## every NPC's fight chant lines that say so (the 问剑's 剑灵回了剑: tonight's try is spent, the next night is new),
+## and every guide's lesson goal failed (师娘彩蛋 花紫会 H2: 七娘's 「讨三手」 is tried again the next night).
 func marks_lapsing() -> Dictionary[String, StringName]:
 	if _marks_lapsing.is_empty():
 		for definition: NpcDefinition in _npcs.values():
@@ -569,6 +570,10 @@ func marks_lapsing() -> Dictionary[String, StringName]:
 			for stage: NpcHooks.FightStage in hooks.fight_chant_stages:
 				if not stage.mark_lapses_at.is_empty():
 					_marks_lapsing[stage.mark] = stage.mark_lapses_at
+		for family: FamilyDefinition in _families.values():
+			for guide: FamilyDefinition.SchoolGuide in family.guides:
+				if guide.has_goal():
+					_marks_lapsing[guide.fail_mark] = guide.retry_at
 		if _marks_lapsing.is_empty():
 			_marks_lapsing[""] = &""
 	var result: Dictionary[String, StringName] = _marks_lapsing.duplicate()
