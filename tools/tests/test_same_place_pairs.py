@@ -30,6 +30,7 @@ PINNED = [
     ("chuenyu/chuenyu_main", "chuenyu.trap_castle.landmark.wall", "door", "chuenyu.gate_castle.door"),
     ("chuenyu/chuenyu_main", "chuenyu.west_castle.landmark.vine", "service", "chuenyu.west_castle.climb"),
     ("chuenyu/chuenyu_main", "chuenyu.west_castle.landmark.wall", "service", "chuenyu.west_castle.climb"),
+    ("fanfang/fanfang_port", "fanfang.dock.landmark.boats", "service", "fanfang.dock.west_jetty"),
     ("goathill/goathill_mountain", "goathill.mroad4.landmark.crack", "service", "goathill.mroad4.rope"),
     ("goathill/goathill_mountain", "goathill.mroad4.landmark.crack", "service", "goathill.mroad4.tarp"),
     ("guanbei/guanbei_town", "guanbei.palace_front.landmark.drums", "door", "guanbei.palace.gate"),

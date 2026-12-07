@@ -19,6 +19,10 @@ const PERFORM: StringName = &"wait_tide"
 const ACTION: StringName = &"perform.wait_tide"
 const KEY: StringName = &"perform/wait_tide"
 const MARK: String = "学了待潮"
+const MOON: StringName = &"wait_moon"
+const MOON_ACTION: StringName = &"perform.wait_moon"
+const MOON_KEY: StringName = &"perform/wait_moon"
+const MOON_MARK: String = "学了待月"
 const CAME: String = "潮落了空，$N按着的那一手到了"
 const STRUCK: String = "挨了这一下"
 const CAPPED: String = "已多过一手"
@@ -49,6 +53,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_between_rounds()
 	_test_parts()
 	_test_lesson_of_waiting()
+	_test_moon()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -238,6 +243,40 @@ func _test_lesson_of_waiting() -> void:
 	_check(not plain.scheduler.lesson_struck_first(), "another lesson: striking first is nothing")
 
 
+## 师娘彩蛋 番坊 G3 (DECISIONS「台风夜与待月」): 「待月」 (perform wait_moon), the move named the night
+## one stayed in the boathouse: the same move, its number 「待潮」's, one hand; one player has one of
+## the two (taught both marks, only 「待月」). Played, a missed move at the player brings the held
+## hand at once, as 「待潮」's does.
+func _test_moon() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var skill: SkillDefinition = catalog.skill(GHOST)
+	var moon: PerformFunction = SpecialFunctions.perform(MOON)
+	_check(moon is WaitMoonPerform and moon is WaitTidePerform and moon.label == "「待月」" and moon.holds_till_blow and not moon.earns_on_next_blow and moon.number_keys.is_empty() and not moon.ends_busy_on_guard and moon.in_busy_of.is_empty(), "「待月」: 「待潮」 under another name")
+	_check(skill.perform_functions.has(MOON) and catalog.pacing().beat_rules().cost_of_action(MOON_KEY) == 1, "鬼笠刀法 lists it; one hand")
+	_check(skill.performs(PERFORM, _learned([MARK])) and not skill.performs(MOON, _learned([MARK])), "taught 「待潮」 only: 「待潮」")
+	_check(not skill.performs(PERFORM, _learned([MARK, MOON_MARK])) and skill.performs(MOON, _learned([MARK, MOON_MARK])), "the night stayed: 「待月」 in its place, never both")
+	_check(not skill.performs(PERFORM, _learned([])) and not skill.performs(MOON, _learned([])), "neither without her")
+	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(MOON_ACTION)
+	var tide_tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
+	_check(tip.begins_with("使出「待月」：") and tip.trim_prefix("使出「待月」：") == tide_tip.trim_prefix("使出「待潮」：") and tip.contains("用 10 点内力"), "its button says what 「待潮」's says, 「待潮」's number: %s" % tip)
+	_check((moon as WaitTidePerform)._guard_line().contains("等云开") and (moon as WaitTidePerform)._short_line().contains("「待月」"), "its own lines, its own name in them")
+	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+	f.bindings[0].state.marks[MOON_MARK] = 1 # TEST-ONLY
+	var tide_context := SpecialContext.new(SpecialSide.new(PLAYER, f.bindings[0].state, ActionBusyState.new()), [], func(_n: int) -> int: return 0, catalog)
+	var moon_context := SpecialContext.new(SpecialSide.new(PLAYER, f.bindings[0].state, ActionBusyState.new()), [], func(_n: int) -> int: return 0, catalog)
+	_check(not PerformService.perform(tide_context, PERFORM) and tide_context.fail_line != null and tide_context.fail_line.template.contains("没有这种功能"), "「待潮」 no longer theirs")
+	_check(not PerformService.perform(moon_context, MOON) and moon_context.fail_line != null and moon_context.fail_line.template.contains("只能在战斗中使用"), "「待月」 theirs, only not out of a fight")
+	_npc_beats[ENEMY] = 2
+	_advance(f)
+	var force: int = f.bindings[0].state.recovery.inner_force.current
+	_check(_order(f, MOON_ACTION), "「待月」 ordered")
+	_advance(f, 0.0)
+	_check(f.bindings[0].state.recovery.inner_force.current == force - 10, "「待潮」's 10 force spent (%d → %d)" % [force, f.bindings[0].state.recovery.inner_force.current])
+	_check(f.scheduler.hold_reason(f.bindings) == "已按刀", "the round's 按刀, as 「待潮」's")
+	_run_round(f)
+	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一手（蓄）"), "a move that missed brought the held hand this round, as 「待潮」's: %d" % f.scheduler.earned_count(PLAYER))
+
+
 func _run_round(f: Fixtures.SchedulerFixture) -> void:
 	var round: int = f.scheduler.rounds_completed()
 	BattlePace.manual_turns = false
@@ -280,12 +319,13 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	var f: Fixtures.SchedulerFixture = Fixtures.new()._fixture(false)
 	var registry := CombatTacticalActionRegistry.new()
 	registry.register_policy(AnyMode.new(PERFORM))
+	registry.register_policy(AnyMode.new(MOON))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
 	f.scheduler.configure_styles(func(_id: StringName) -> CombatStyle: return null)
 	_npc_beats = {}
 	var costs: Dictionary[StringName, int] = {
-		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, CombatBeatRules.COST_HOLD: 1, KEY: 1,
+		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, CombatBeatRules.COST_HOLD: 1, KEY: 1, MOON_KEY: 1,
 	}
 	f.scheduler.configure_beats(CombatBeatRules.new(2, costs, 1, true, true), func(id: StringName) -> int: return _npc_beats.get(id, 1))
 	var state: CharacterState = f.bindings[0].state

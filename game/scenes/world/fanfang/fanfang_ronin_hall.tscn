@@ -229,6 +229,11 @@ position = Vector2(-21, 7)
 script = ExtResource("marker")
 spawn_point_id = &"fanfang.dojo.ronin_back.4"
 
+[node name="DojoWhetstoneDoor" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(264, -12)
+script = ExtResource("marker")
+spawn_point_id = &"fanfang.dojo.whetstone_door"
+
 [node name="Characters" type="Node2D" parent="."]
 
 [node name="Player" type="CharacterBody2D" parent="Characters"]

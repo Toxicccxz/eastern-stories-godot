@@ -2019,15 +2019,30 @@
 			},
 			"groups": ["出鞘", "斩", "收"],
 			"perform": [
-				"wait_tide"
+				"wait_tide",
+				"wait_moon"
 			],
 			"perform_rules": {
 				"wait_tide": {
 					"when": {
-						"mark": "学了待潮"
+						"all": [
+							{
+								"mark": "学了待潮"
+							},
+							{
+								"not": {
+									"mark": "学了待月"
+								}
+							}
+						]
 					},
 					"numbers": {
 						"force": 10
+					}
+				},
+				"wait_moon": {
+					"when": {
+						"mark": "学了待月"
 					}
 				}
 			},

@@ -13,9 +13,9 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const FACINGS: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 ## The pairs on the maps (tools/tests/test_same_place_pairs.py's PINNED).
-const PAIRS: int = 34
+const PAIRS: int = 35
 ## Those a new player finds both in reach: each must give E to the action.
-const CHECKED: int = 28
+const CHECKED: int = 29
 
 var _count: int = 0
 var _failures: Array[String] = []

@@ -45106,3 +45106,309 @@ msgstr "Na mesa há potes de laca e pincéis; Lívia não está. A águia pela m
 
 msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr "Uma mesa comprida com potes de laca, pincéis e um escudo pintado pela metade: uma águia com uma asa já laqueada e a outra ainda em traços de carvão.\n"
+
+msgid "船屋"
+msgstr "Casa dos barcos"
+
+msgid "门 · 出去"
+msgstr "porta · sair"
+
+msgid "西栈桥 · 等船"
+msgstr "píer oeste · esperar o barco"
+
+msgid "「待月」"
+msgstr "\"Esperar a lua\""
+
+msgid "「待月」只能在战斗中使用。"
+msgstr "\"Esperar a lua\" só pode ser usado em luta."
+
+msgid "你的内力不够，使不出「待月」。"
+msgstr "Sua Força interior não basta para usar \"Esperar a lua\"."
+
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像风停了等云开——就等对面那一下过来。"
+msgstr "$N{:o} não tira o sabre da bainha: o polegar firme na boca da bainha, o corpo afunda, como quem, parado o vento, espera as nuvens se abrirem — só esperando o golpe do outro lado."
+
+msgid "台风夜"
+msgstr "Noite de tufão"
+
+msgid "起风了。静说她有件事，要你到研石边去。"
+msgstr "O vento começou a soprar. Shizu diz que tem um assunto e quer que você vá até a pedra de afiar."
+
+msgid "到研刀房的研石边，听静把那件事说完。"
+msgstr "Ir até a pedra de afiar da sala de polimento e ouvir Shizu contar o assunto até o fim."
+
+msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
+msgstr "O sabre dela parou sobre a pedra de afiar; ela escutou um tempo o vento do lado de fora da janela."
+
+msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
+msgstr "Na noite em que o tufão chegar, ir à ponta do píer, a oeste do Cais do Bairro Estrangeiro, e esperar o barco com Shizu. O golpe aprendido é o mesmo."
+
+msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
+msgstr "Ela tinha uma carta para mandar ao Japão; há vinte anos escreve uma por ano. Pediu que você não contasse isso a Hayakawa."
+
+msgid "船没来。你在船屋里闩上了门，陪她等到风停。天亮时云裂开一道缝，她给了你一块小研石；那一招，往后叫「待月」。"
+msgstr "O barco não veio. Na casa dos barcos, você passou a tranca na porta e esperou com ela o vento parar. Ao amanhecer, as nuvens se abriram numa fresta, e ela te deu uma pequena pedra de afiar; daquele dia em diante, aquele golpe se chama \"Esperar a lua\"."
+
+msgid "台风夜里在番坊的船屋留了下来，学到了「待月」"
+msgstr "Ficou numa noite de tufão na casa dos barcos do Bairro Estrangeiro e aprendeu \"Esperar a lua\""
+
+msgid "船没来。你冒雨送她回了鬼笠馆，在研刀房外坐到天亮。她把包信的油纸给了你；那一招，还叫「待潮」。"
+msgstr "O barco não veio. Debaixo de chuva, você a levou de volta ao Salão do Chapéu Fantasma e esperou à porta da sala de polimento até o amanhecer. Ela te deu o papel oleado que envolvia a carta; aquele golpe continua se chamando \"Esperar a maré\"."
+
+msgid "台风夜里送静回了鬼笠馆，收下一张油纸"
+msgstr "Levou Shizu de volta ao Salão do Chapéu Fantasma numa noite de tufão e recebeu um papel oleado"
+
+msgid "小研石"
+msgstr "Pequena pedra de afiar"
+
+msgid "一块巴掌大的细研石，青灰色，石面当中磨出了一道浅浅的凹。是静从倭国带过来的，二十年里只拿它养刃。摸上去总是凉的，像刚从水里拿出来。\n"
+msgstr "Uma pedra de afiar fina, do tamanho da palma da mão, cinza-azulada, com um sulco raso gasto no meio. Shizu a trouxe do Japão e, em vinte anos, só a usou para cuidar do fio. Ao toque está sempre fria, como se tivesse acabado de sair da água.\n"
+
+msgid "油纸"
+msgstr "Papel oleado"
+
+msgid "一张叠成方块的油纸，黄褐色，对着光是半透的，折痕磨得起了毛。包过一封信，信不在了，纸上还留着信的四方印子，一角写着两个倭国字。\n"
+msgstr "Uma folha de papel oleado dobrada em quadrado, marrom-amarelada, translúcida contra a luz, com as dobras gastas até esgarçar. Envolveu uma carta; a carta não está mais ali, mas o papel ainda guarda a marca quadrada dela, e num canto há dois caracteres japoneses escritos.\n"
+
+msgid "抬眼看了你一下，又低下头去。"
+msgstr " ergue os olhos para você por um instante e volta a baixar a cabeça."
+
+msgid "静说你的刀，收得回来了。"
+msgstr "Shizu diz que o seu sabre agora sabe voltar para a bainha."
+
+msgid "没寄。"
+msgstr "Não mandei."
+
+msgid "明年还等。"
+msgstr "Ano que vem, espero de novo."
+
+msgid "台风来的夜里，码头西边的栈桥头。"
+msgstr "Na noite do tufão, na ponta do píer, a oeste do cais."
+
+msgid "研石这边来说。"
+msgstr "Venha até a pedra de afiar, que eu conto."
+
+msgid "信？……没有信。"
+msgstr "Carta? ...Não tem carta nenhuma."
+
+msgid "待月"
+msgstr "Esperar a lua"
+
+msgid "和待潮是一招。风停了，等云开——等的时候，你也在守。"
+msgstr "É o mesmo golpe que 'Esperar a maré'. O vento para, e você espera as nuvens se abrirem; enquanto espera, também está em guarda."
+
+msgid "月亮要等云开。"
+msgstr "Para ver a lua, é preciso esperar as nuvens se abrirem."
+
+msgid "手里的刀停在研石上，侧耳听了听窗外。"
+msgstr " para o sabre sobre a pedra de afiar e inclina o ouvido para a janela."
+
+msgid "起风了。海上的风，一年里就这几天最大。"
+msgstr "Começou a ventar. O vento do mar, no ano inteiro, nunca é tão forte quanto nestes poucos dias."
+
+msgid "磨完这一把，你到研石这边来。有件事。"
+msgstr "Quando eu terminar este, venha até a pedra de afiar. Tenho um assunto."
+
+msgid "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n"
+msgstr "Atrás do píer, na ponta oeste do cais, uma casa comprida de tábuas onde os barqueiros guardam os barcos. Um barco velho, apoiado em bancos de madeira, ocupa mais da metade do espaço; nas paredes de tábua pendem remos, redes e algumas capas de palha, e no canto se amontoam cabos e madeira; cheira a óleo de tungue e a madeira molhada. De uma viga pende uma lanterna de vento. Lá fora é o mar, e nas noites de muito vento a casa inteira range junto.\n"
+
+msgid "手里的刀磨得很慢，时不时抬头看一眼窗外的天。"
+msgstr " afia o sabre bem devagar e, de vez em quando, ergue os olhos para o céu do lado de fora da janela."
+
+msgid "台风来的夜里，我在码头西边的栈桥头。"
+msgstr "Na noite do tufão, vou estar na ponta do píer, a oeste do cais."
+
+msgid "跪垫空着，研石是干的。她去码头了。\n"
+msgstr "A almofada de ajoelhar está vazia, e a pedra de afiar, seca. Ela foi ao cais.\n"
+
+msgid "把刀放下，从怀里取出一只油纸包，四四方方的，搁在膝上，没有打开。"
+msgstr " deixa o sabre de lado, tira de dentro da roupa um pacote quadrado de papel oleado e o apoia nos joelhos, sem abrir."
+
+msgid "是一封信，寄回倭国的。二十年了，我年年写一封。"
+msgstr "É uma carta, para mandar ao Japão. Faz vinte anos que escrevo uma todo ano."
+
+msgid "台风来的时候，倭国的船会进番坊来避风。哪一条船上的船工肯捎，信就到得了家。"
+msgstr "Quando o tufão chega, os navios do Japão entram no Bairro Estrangeiro para se abrigar. Se em algum deles houver um marinheiro disposto a levar, a carta chega em casa."
+
+msgid "馆主不许。他说浪人没有家。"
+msgstr "O mestre do salão não permite. Ele diz que ronin não tem lar."
+
+msgid "手按在油纸包上，停了一会儿。"
+msgstr " pousa a mão no pacote de papel oleado e fica assim um tempo."
+
+msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
+msgstr "Na noite em que o tufão chegar, vou ao cais esperar o barco. À noite o vento é forte, e as ondas também... Venha comigo."
+
+msgid "这件事，别告诉早川。"
+msgstr "Disso, não diga nada a Hayakawa."
+
+msgid "静在等你回答："
+msgstr "Shizu espera a sua resposta:"
+
+msgid "答应她，不告诉早川"
+msgstr "Aceitar e não contar a Hayakawa"
+
+msgid "答应陪静去码头等船，这件事替她瞒着师父。\n只有你们两个人知道；早川不会知道。\n要答应吗？"
+msgstr "Aceitar ir com Shizu ao cais esperar o barco e esconder isso do seu Shifu.\nSó {jogador:vocês dois|vocês duas} vão saber; Hayakawa não vai saber.\nVai aceitar?"
+
+msgid "答应"
+msgstr "Aceitar"
+
+msgid "点了点头，把油纸包收回怀里。"
+msgstr " assente e guarda de volta o pacote de papel oleado dentro da roupa."
+
+msgid "这件事，不瞒师父"
+msgstr "Não esconder nada do Shifu"
+
+msgid "看了你一眼，把油纸包收回怀里。"
+msgstr " olha para você e guarda de volta o pacote de papel oleado dentro da roupa."
+
+msgid "那就当我没说。刀，接着磨。"
+msgstr "Então, faça de conta que eu não disse nada. De volta ao sabre."
+
+msgid "西栈桥"
+msgstr "Píer oeste"
+
+msgid "等船"
+msgstr "Esperar o barco"
+
+msgid "风从海上压过来，一阵紧过一阵。栈桥下的浪一个接一个拍上来，打湿了桥板。海上黑沉沉的，一点灯火也没有。\n"
+msgstr "O vento vem do mar, cada rajada mais forte que a outra. Sob o píer, as ondas batem uma atrás da outra e molham as tábuas. O mar está negro, sem uma luz sequer.\n"
+
+msgid "跪坐在栈桥头，怀里抱着那只油纸包，望着海。"
+msgstr " está ajoelhada na ponta do píer, com o pacote de papel oleado junto ao peito, olhando o mar."
+
+msgid "来了。"
+msgstr "Você veio."
+
+msgid "倭国的船要进港避风，总在风最大之前。过了这一阵，就不会来了。"
+msgstr "Os navios do Japão entram no porto para se abrigar sempre antes do pior do vento. Passado isto, não vêm mais."
+
+msgid "你们等了很久。雨下来了，先是几点，后来一片一片地打在脸上。海上始终没有灯。\n"
+msgstr "Vocês esperam muito tempo. A chuva chega: primeiro umas gotas, depois em cortinas que batem no rosto. No mar, nenhuma luz aparece.\n"
+
+msgid "站起来，把油纸包往怀里又塞了塞。"
+msgstr " se levanta e enfia o pacote de papel oleado mais fundo dentro da roupa."
+
+msgid "……今年不来了。"
+msgstr "...Este ano não vem."
+
+msgid "栈桥后头有间船屋，船工放船的。进去躲一躲。"
+msgstr "Atrás do píer tem uma casa de barcos, onde os barqueiros guardam os deles. Vamos entrar e nos abrigar."
+
+msgid "栈桥后头那间船屋的门缝里透出一点灯光。你顶着风推门进去。\n"
+msgstr "Pela fresta da porta da casa dos barcos, atrás do píer, escapa um pouco de luz. Você empurra a porta contra o vento e entra.\n"
+
+msgid "栈桥头空着。她说台风来的夜里，在这里等船。\n"
+msgstr "A ponta do píer está vazia. Ela disse que, na noite do tufão, esperaria o barco aqui.\n"
+
+msgid "西边的栈桥伸进海里，桥板叫浪打得发黑。桥头拴船的木桩上缠着几圈旧缆。\n"
+msgstr "O píer oeste avança mar adentro, com as tábuas escurecidas pelas ondas. No poste de amarração da ponta, algumas voltas de um cabo velho.\n"
+
+msgid "船屋里一股桐油和湿木头的味道。一条旧船架在木凳上，占了大半间屋，桨和网挂在板壁上。风撞在板壁上，整间屋子跟着响，梁上那盏风灯晃来晃去。\n"
+msgstr "Na casa dos barcos, cheiro de óleo de tungue e de madeira molhada. Um barco velho, apoiado em bancos de madeira, ocupa mais da metade do espaço; remos e redes pendem das paredes de tábua. O vento bate nas tábuas, a casa inteira range, e a lanterna de vento da viga balança de um lado para o outro.\n"
+
+msgid "在船边坐下，拧了拧袖口的水，把那只油纸包放在膝上，打开了。"
+msgstr " se senta ao lado do barco, torce a água das mangas, põe o pacote de papel oleado sobre os joelhos e o abre."
+
+msgid "里头是一封信，叠得方方正正，封口上写着两个倭国字。她没有拆，就那么看着。\n"
+msgstr "Dentro há uma carta, dobrada com todo o cuidado, com dois caracteres japoneses escritos no fecho. Ela não a abre; só olha.\n"
+
+msgid "她看了很久。风灯的火苗叫门缝里钻进来的风压得一伏一伏。\n"
+msgstr "Ela olha por muito tempo. O vento que entra pela fresta da porta achata a chama da lanterna, uma vez e outra.\n"
+
+msgid "写给我娘的。我走的时候她说，船到了，就捎个信。"
+msgstr "É para a minha mãe. Quando eu parti, ela disse que, quando o barco chegasse, eu mandasse notícias."
+
+msgid "二十年，一封也没到。……也许到了，她没能回。"
+msgstr "Vinte anos, e nenhuma chegou. ...Ou talvez tenham chegado e ela não pôde responder."
+
+msgid "把信翻过来，又翻回去。"
+msgstr " vira a carta e depois a desvira."
+
+msgid "馆主说浪人没有家。他说得对。刀收得回鞘，人收不回去。"
+msgstr "O mestre do salão diz que ronin não tem lar. Ele tem razão. O sabre volta para a bainha; a pessoa, não."
+
+msgid "她没有再说下去。外头的风一阵比一阵大。\n"
+msgstr "Ela não diz mais nada. Lá fora, o vento fica cada vez mais forte.\n"
+
+msgid "风停之前，这扇门开不得。你要走，现在还走得了；要留，就把门闩上。"
+msgstr "Até o vento parar, esta porta não pode ser aberta. Se quiser ir, ainda dá tempo; se for ficar, passe a tranca na porta."
+
+msgid "闩上门，留下"
+msgstr "Trancar a porta e ficar"
+
+msgid "闩上船屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n学到的还是那一招，改叫「待月」：同一招，一样强。\n要留下吗？"
+msgstr "Trancar a porta da casa dos barcos e esperar com ela o vento parar.\nO que acontecer depois desta noite, só {jogador:vocês dois|vocês duas} vão saber; a gente do Salão do Chapéu Fantasma não vai saber.\nO golpe aprendido continua o mesmo, mas passa a se chamar \"Esperar a lua\": o mesmo golpe, a mesma força.\nVai ficar?"
+
+msgid "你把门闩上了。门板在闩后头震了一下，风声隔远了一点。\n"
+msgstr "Você passa a tranca na porta. A folha estremece um instante atrás da tranca, e o barulho do vento se afasta um pouco.\n"
+
+msgid "把信叠好，包回油纸里，没有再打开。"
+msgstr " dobra a carta, embrulha de novo no papel oleado e não a abre mais."
+
+msgid "后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
+msgstr "Mais tarde, uma rajada entra por uma fresta das tábuas; a lanterna de vento balança duas vezes e se apaga.\n"
+
+msgid "风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
+msgstr "Quando o vento para, já está quase amanhecendo. Vocês abrem a porta: as nuvens se abriram numa fresta, e nela pende uma lua tênue.\n"
+
+msgid "站在门口看了一会儿那点月亮，从袖子里摸出一块小研石，放在你手心里。"
+msgstr " fica um tempo na porta olhando aquele pouco de lua; depois tira da manga uma pequena pedra de afiar e a põe na palma da sua mão."
+
+msgid "我从家里带出来的。细的石头养刃，二十年，就用它。"
+msgstr "Eu trouxe de casa. A pedra fina cuida do fio; vinte anos, e só usei esta."
+
+msgid "那一招，往后叫「待月」吧。风停了，等云开；对面那一下过来，你还是那么等。"
+msgstr "De agora em diante, chame aquele golpe de 'Esperar a lua'. O vento para, e você espera as nuvens se abrirem; quando vier o golpe do outro lado, você espera do mesmo jeito."
+
+msgid "信不寄了。"
+msgstr "A carta, não mando mais."
+
+msgid "她把油纸包揣回怀里，先回馆里去了。\n"
+msgstr "Ela guarda o pacote de papel oleado dentro da roupa e volta antes para o salão.\n"
+
+msgid "告辞，送她回馆"
+msgstr "Despedir-se e levá-la ao salão"
+
+msgid "不留了，冒雨送她回鬼笠馆。\n她会把包信的油纸给你，那一招还叫「待潮」。\n要走吗？"
+msgstr "Não ficar, e levá-la de volta ao Salão do Chapéu Fantasma debaixo de chuva.\nEla vai te dar o papel oleado que envolvia a carta, e o golpe continua se chamando \"Esperar a maré\".\nVai embora?"
+
+msgid "点了点头，把信叠好，包回油纸里。"
+msgstr " assente, dobra a carta e a embrulha de novo no papel oleado."
+
+msgid "你们顶着风雨回了鬼笠馆。她进了研刀房，你在门外的板地上坐着，听雨一直下到天亮。\n"
+msgstr "Vocês voltam ao Salão do Chapéu Fantasma contra o vento e a chuva. Ela entra na sala de polimento; você se senta no assoalho, do lado de fora da porta, e ouve a chuva até o amanhecer.\n"
+
+msgid "天亮的时候，研刀房的门开了一条缝。她把那封信抽出来收进袖子里，把包信的油纸叠好，递了出来。\n"
+msgstr "Ao amanhecer, a porta da sala de polimento se entreabre. Ela tira a carta, guarda na manga, dobra o papel oleado que a envolvia e o estende para você.\n"
+
+msgid "信，我明年再寄。这张纸你拿着。"
+msgstr "A carta, mando no ano que vem. Este papel, fique com você."
+
+msgid "风灯挂在梁上，灯罩上蒙着一层水汽，灯芯短了一截。\n"
+msgstr "A lanterna de vento pende da viga; o vidro está coberto de vapor, e o pavio encurtou um pouco.\n"
+
+msgid "门"
+msgstr "Porta"
+
+msgid "出去"
+msgstr "Sair"
+
+msgid "风这么大，你要走？"
+msgstr "Com um vento desses, você vai embora?"
+
+msgid "看了一眼门，又低头看膝上的信。"
+msgstr " olha para a porta e volta a baixar os olhos para a carta sobre os joelhos."
+
+msgid "……那你先回去。我再去栈桥头等一会儿，说不定船还来。"
+msgstr "...Então volte você primeiro. Vou esperar mais um pouco na ponta do píer; talvez o barco ainda venha."
+
+msgid "你推开门，风雨一下子灌了进来。\n"
+msgstr "Você abre a porta, e o vento e a chuva entram de uma vez.\n"
+
+msgid "你推开船屋的门，回到码头上。\n"
+msgstr "Você abre a porta da casa dos barcos e volta ao cais.\n"
+
+msgid "这里不比刀。要喂招，回研刀房来。"
+msgstr "Aqui não se cruzam sabres. Se quer que eu te dê golpes, volte para a sala de polimento."

@@ -219,6 +219,11 @@
 			"revision": "SOURCE_ENTRY_LIVIA_V1",
 			"spawn_points": 906,
 			"fingerprint": "0978c1920ee7e02ee569c61b64fcc722a17822b719e184382ef68ccfb093c5c6"
+		},
+		{
+			"revision": "SOURCE_ENTRY_TYPHOON_V1",
+			"spawn_points": 908,
+			"fingerprint": "0e28148a5ab3b437c5c606d1e9c051db1561df13c980fd3d9d1be42a9eec65f7"
 		}
 	]
 }

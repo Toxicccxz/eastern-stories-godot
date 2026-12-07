@@ -27,8 +27,9 @@ const ASKED: String = "静要喂招"
 const PASSED: String = "静点了头"
 const FAILED: String = "今天没等到"
 const TAUGHT: String = "学了待潮"
-## The marks her record, her 研石, her 喂招 and her line may read or write: her own, none of chapter 7's.
-const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT]
+## The marks her record, her 研石, her 喂招 and her line may read or write: her own, none of chapter 7's
+## (G3's typhoon night too, and 早川's one line after it; typhoon_night_test).
+const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT, "静有话说", "答应了静", "船没来", "船屋留下了", "船屋告辞了", "学了待月", "早川说过静的话"]
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -72,14 +73,16 @@ func _test_data() -> void:
 	_conds_in(_record("res://data/fanfang/npcs.json", "npcs", String(SHIZU)), conds)
 	_conds_in(_record("res://data/fanfang/world.json", "services", String(STONE)), conds)
 	_check(conds.all(func(cond: String) -> bool: return cond == "ronin.shizu_welcome"), "she asks no condition but her own: %s" % [conds])
-	# Every line of 早川 as it was (G2 writes none of his).
+	# Every line of 早川 as it was (G2 writes none of his; G3 adds one call after the typhoon night, typhoon_night_test).
 	var master: NpcDefinition = catalog.npc(&"fanfang.npc.ronin_master")
-	_check(master != null and not JSON.stringify(_record("res://data/fanfang/npcs.json", "npcs", "fanfang.npc.ronin_master")).contains("静"), "早川's record names no 静")
+	var his: Dictionary = _record("res://data/fanfang/npcs.json", "npcs", "fanfang.npc.ronin_master")
+	his["calls"] = (his.get("calls", []) as Array).filter(func(call: Dictionary) -> bool: return call.get("not_mark") != "早川说过静的话")
+	_check(master != null and not JSON.stringify(his).contains("静"), "早川's record names no 静 but G3's one line")
 	# The 喂招.
 	_check(guide != null and catalog.family(FAMILY).guides.has(guide) and guide.skill_id == GHOST and guide.when != null and catalog.guide_for(GHOST) != guide and guide.teach_topic == "喂招", "her 喂招: 鬼笠馆's second guide, behind her mark, asked as 喂招; 老岛 still the school's own")
 	_check(guide.has_goal() and guide.goal_waits and guide.goal_earned == 1 and guide.goal_rounds == 3 and guide.kee_floor_percent == 50 and guide.lesson_rounds(3) == 3, "a goal of waiting, three rounds, before half the blood")
 	_check(guide.pass_mark == PASSED and guide.fail_mark == FAILED and guide.retry_at == &"dawn" and catalog.marks_lapsing().get(FAILED, &"") == &"dawn", "passed 「%s」; failed 「%s」, gone at dawn" % [PASSED, FAILED])
-	_check(not guide.struck_first.is_empty() and not guide.refuse_again.is_empty() and guide.row == "喂招" and guide.done_mark.is_empty() and guide.at_zone.is_empty(), "a line for striking first and for today again; anywhere she is")
+	_check(not guide.struck_first.is_empty() and not guide.refuse_again.is_empty() and guide.row == "喂招" and guide.done_mark.is_empty() and guide.at_zone == ROOM and not guide.refuse_elsewhere.is_empty(), "a line for striking first and for today again; only in the 研刀房 (G3: she is on the jetty one night)")
 	var state := CharacterState.new()
 	_check(not guide.offered_to(state), "not offered before she asked")
 	state.marks[ASKED] = 1 # TEST-ONLY

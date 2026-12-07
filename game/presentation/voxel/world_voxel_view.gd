@@ -1155,9 +1155,9 @@ func _sync_weather(delta: float) -> void:
 		weather = VoxelWeather.new()
 		weather.name = "Weather"
 		world.add_child(weather)
-		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW)
+		weather.configure(VoxelWeather.kind_for(map.region_id(), map.map_id()), GraphicsQuality.level == GraphicsQuality.Value.LOW, layout.get("dry", []))
 		_weather_fresh = true
-	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength)
+	weather.advance(INF if _weather_fresh else delta, VoxelWeather.falls(_sky_level(), geometry.indoor, not weather.kind.is_empty()), _target, _wind_shown if map.winds.wind() != null else wind.direction*wind.strength, -camera.global_basis.z if camera != null else Vector3.ZERO)
 	if geometry.wet != null:
 		geometry.wet.advance(INF if _weather_fresh else delta, weather.amount, camera, lighting)
 	_weather_fresh = false

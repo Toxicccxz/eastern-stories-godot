@@ -45183,3 +45183,309 @@ msgstr "Pots of lacquer and brushes lie on the bench; Livia isn't here. The unfi
 
 msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr "A long bench with pots of lacquer, brushes, and a half-painted shield on it: an eagle, one wing lacquered, the other still only charcoal lines.\n"
+
+msgid "船屋"
+msgstr "Boathouse"
+
+msgid "门 · 出去"
+msgstr "Door · Go Out"
+
+msgid "西栈桥 · 等船"
+msgstr "West Jetty · Wait for the Ship"
+
+msgid "「待月」"
+msgstr "\"Awaiting the Moon\""
+
+msgid "「待月」只能在战斗中使用。"
+msgstr "\"Awaiting the Moon\" can only be used in a fight."
+
+msgid "你的内力不够，使不出「待月」。"
+msgstr "Your Inner Force isn't enough to use \"Awaiting the Moon.\""
+
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像风停了等云开——就等对面那一下过来。"
+msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low, like the wind gone still, waiting for the clouds to part—waiting only for the blow from across."
+
+msgid "台风夜"
+msgstr "Typhoon Night"
+
+msgid "起风了。静说她有件事，要你到研石边去。"
+msgstr "The wind is rising. Shizu says there is something, and wants you at the whetstone."
+
+msgid "到研刀房的研石边，听静把那件事说完。"
+msgstr "At the whetstone in the Polishing Room, hear Shizu out."
+
+msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
+msgstr "The blade in her hands stopped on the whetstone, and she listened a while to the wind outside the window."
+
+msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
+msgstr "On the night the typhoon comes, wait for the ship with Shizu at the end of the west jetty of the Foreign Quarter Docks. The move you learn is the same."
+
+msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
+msgstr "She has a letter to send home to Japan; for twenty years she has written one every year. She doesn't want you telling Hayakawa."
+
+msgid "船没来。你在船屋里闩上了门，陪她等到风停。天亮时云裂开一道缝，她给了你一块小研石；那一招，往后叫「待月」。"
+msgstr "The ship never came. You barred the boathouse door and waited with her until the wind dropped. At dawn the clouds split open a crack, and she gave you a small whetstone; from then on, that move is called \"Awaiting the Moon.\""
+
+msgid "台风夜里在番坊的船屋留了下来，学到了「待月」"
+msgstr "Stayed in the Foreign Quarter's boathouse on the typhoon night and learned \"Awaiting the Moon\""
+
+msgid "船没来。你冒雨送她回了鬼笠馆，在研刀房外坐到天亮。她把包信的油纸给了你；那一招，还叫「待潮」。"
+msgstr "The ship never came. You walked her back to Ghost Hat Hall through the rain and sat outside the Polishing Room until dawn. She gave you the oiled paper her letter was wrapped in; that move is still called \"Awaiting the Tide.\""
+
+msgid "台风夜里送静回了鬼笠馆，收下一张油纸"
+msgstr "Walked Shizu back to Ghost Hat Hall on the typhoon night and accepted a sheet of oiled paper"
+
+msgid "小研石"
+msgstr "small whetstone"
+
+msgid "一块巴掌大的细研石，青灰色，石面当中磨出了一道浅浅的凹。是静从倭国带过来的，二十年里只拿它养刃。摸上去总是凉的，像刚从水里拿出来。\n"
+msgstr "A fine whetstone the size of a palm, blue-gray, a shallow hollow worn into the middle of its face. Shizu brought it from Japan, and for twenty years used it only to keep an edge. It is always cool to the touch, as if just lifted out of water.\n"
+
+msgid "油纸"
+msgstr "oiled paper"
+
+msgid "一张叠成方块的油纸，黄褐色，对着光是半透的，折痕磨得起了毛。包过一封信，信不在了，纸上还留着信的四方印子，一角写着两个倭国字。\n"
+msgstr "A sheet of oiled paper folded into a square, yellow-brown, half clear against the light, its creases worn fuzzy. It once wrapped a letter. The letter is gone, but the paper still holds its square imprint, and two Japanese characters are written in one corner.\n"
+
+msgid "抬眼看了你一下，又低下头去。"
+msgstr " looks up at you once, then lowers his head again."
+
+msgid "静说你的刀，收得回来了。"
+msgstr "Shizu says your blade can go back into its sheath now."
+
+msgid "没寄。"
+msgstr "I didn't send it."
+
+msgid "明年还等。"
+msgstr "Next year, I wait again."
+
+msgid "台风来的夜里，码头西边的栈桥头。"
+msgstr "The night the typhoon comes. The end of the west jetty, at the docks."
+
+msgid "研石这边来说。"
+msgstr "Come over to the whetstone, and I'll tell you."
+
+msgid "信？……没有信。"
+msgstr "A letter? ...There's no letter."
+
+msgid "待月"
+msgstr "Awaiting the Moon"
+
+msgid "和待潮是一招。风停了，等云开——等的时候，你也在守。"
+msgstr "It's the same move as Awaiting the Tide. The wind drops, you wait for the clouds to part—and while you wait, you're guarding too."
+
+msgid "月亮要等云开。"
+msgstr "For the moon, you wait for the clouds to part."
+
+msgid "手里的刀停在研石上，侧耳听了听窗外。"
+msgstr " stops the blade on the whetstone and turns an ear to the window."
+
+msgid "起风了。海上的风，一年里就这几天最大。"
+msgstr "The wind is rising. Off the sea, it blows hardest on these few days of the year."
+
+msgid "磨完这一把，你到研石这边来。有件事。"
+msgstr "When I've finished this one, come over to the whetstone. There's something."
+
+msgid "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n"
+msgstr "A long plank shed behind the jetty at the west end of the docks, where the boatmen keep their boats. An old boat rests on wooden trestles, filling most of the room; oars, fishing nets and a few straw rain capes hang on the plank walls, and mooring rope and timber are piled in the corner. It smells of tung oil and wet wood. A storm lantern hangs from the beam. Outside is the sea; on windy nights the whole shed creaks along with it.\n"
+
+msgid "手里的刀磨得很慢，时不时抬头看一眼窗外的天。"
+msgstr " hones the blade very slowly, glancing up now and then at the sky outside the window."
+
+msgid "台风来的夜里，我在码头西边的栈桥头。"
+msgstr "On the night the typhoon comes, I'll be at the end of the west jetty, at the docks."
+
+msgid "跪垫空着，研石是干的。她去码头了。\n"
+msgstr "The kneeling mat is empty, and the whetstone is dry. She has gone to the docks.\n"
+
+msgid "把刀放下，从怀里取出一只油纸包，四四方方的，搁在膝上，没有打开。"
+msgstr " sets the blade down, takes a square packet of oiled paper from inside her robe, and rests it on her knees without opening it."
+
+msgid "是一封信，寄回倭国的。二十年了，我年年写一封。"
+msgstr "It's a letter, to go home to Japan. For twenty years I've written one every year."
+
+msgid "台风来的时候，倭国的船会进番坊来避风。哪一条船上的船工肯捎，信就到得了家。"
+msgstr "When a typhoon comes, ships from Japan put into the Foreign Quarter to shelter from the wind. If a sailor on any one of them will carry it, the letter can get home."
+
+msgid "馆主不许。他说浪人没有家。"
+msgstr "The Master won't allow it. He says a ronin has no home."
+
+msgid "手按在油纸包上，停了一会儿。"
+msgstr " rests her hand on the oiled-paper packet and is still for a while."
+
+msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
+msgstr "The night the typhoon comes, I'll go to the docks to wait for the ship. The wind will be high that night, and the waves too... You'll come with me."
+
+msgid "这件事，别告诉早川。"
+msgstr "Don't tell Hayakawa about this."
+
+msgid "静在等你回答："
+msgstr "Shizu is waiting for your answer:"
+
+msgid "答应她，不告诉早川"
+msgstr "Promise, and keep it from Hayakawa"
+
+msgid "答应陪静去码头等船，这件事替她瞒着师父。\n只有你们两个人知道；早川不会知道。\n要答应吗？"
+msgstr "Promise to wait for the ship at the docks with Shizu, and keep it from your Shifu for her.\nOnly the two of you will know; Hayakawa will not.\nPromise?"
+
+msgid "答应"
+msgstr "Promise"
+
+msgid "点了点头，把油纸包收回怀里。"
+msgstr " nods and tucks the oiled-paper packet back inside her robe."
+
+msgid "这件事，不瞒师父"
+msgstr "I won't hide it from Shifu"
+
+msgid "看了你一眼，把油纸包收回怀里。"
+msgstr " looks at you, and tucks the oiled-paper packet back inside her robe."
+
+msgid "那就当我没说。刀，接着磨。"
+msgstr "Then I never said it. The blade—keep honing."
+
+msgid "西栈桥"
+msgstr "West Jetty"
+
+msgid "等船"
+msgstr "Wait for the Ship"
+
+msgid "风从海上压过来，一阵紧过一阵。栈桥下的浪一个接一个拍上来，打湿了桥板。海上黑沉沉的，一点灯火也没有。\n"
+msgstr "The wind bears down off the sea, each gust harder than the last. Under the jetty the waves slap up one after another, soaking the planks. The sea is pitch dark, without a single light.\n"
+
+msgid "跪坐在栈桥头，怀里抱着那只油纸包，望着海。"
+msgstr " kneels at the end of the jetty, the oiled-paper packet held to her chest, watching the sea."
+
+msgid "来了。"
+msgstr "You came."
+
+msgid "倭国的船要进港避风，总在风最大之前。过了这一阵，就不会来了。"
+msgstr "Ships from Japan always put in to shelter before the wind is at its worst. Once this passes, none will come."
+
+msgid "你们等了很久。雨下来了，先是几点，后来一片一片地打在脸上。海上始终没有灯。\n"
+msgstr "You wait a long time. The rain comes, a few drops at first, then sheets of it beating on your faces. There is never a light on the sea.\n"
+
+msgid "站起来，把油纸包往怀里又塞了塞。"
+msgstr " stands and tucks the oiled-paper packet deeper inside her robe."
+
+msgid "……今年不来了。"
+msgstr "...Not this year."
+
+msgid "栈桥后头有间船屋，船工放船的。进去躲一躲。"
+msgstr "There's a boathouse behind the jetty, where the boatmen keep their boats. We'll shelter in there."
+
+msgid "栈桥后头那间船屋的门缝里透出一点灯光。你顶着风推门进去。\n"
+msgstr "A little lamplight shows through the crack of the boathouse door behind the jetty. You push it open against the wind and go in.\n"
+
+msgid "栈桥头空着。她说台风来的夜里，在这里等船。\n"
+msgstr "The end of the jetty is empty. She said that on the night the typhoon comes, she would wait for the ship here.\n"
+
+msgid "西边的栈桥伸进海里，桥板叫浪打得发黑。桥头拴船的木桩上缠着几圈旧缆。\n"
+msgstr "The west jetty reaches out into the sea, its planks beaten black by the waves. A few turns of old rope are wound round the mooring post at its end.\n"
+
+msgid "船屋里一股桐油和湿木头的味道。一条旧船架在木凳上，占了大半间屋，桨和网挂在板壁上。风撞在板壁上，整间屋子跟着响，梁上那盏风灯晃来晃去。\n"
+msgstr "The boathouse smells of tung oil and wet wood. An old boat rests on wooden trestles, filling most of the room; oars and nets hang on the plank walls. The wind slams into the walls, the whole shed creaks with it, and the storm lantern on the beam swings back and forth.\n"
+
+msgid "在船边坐下，拧了拧袖口的水，把那只油纸包放在膝上，打开了。"
+msgstr " sits down by the boat, wrings the water from her cuffs, sets the oiled-paper packet on her knees, and opens it."
+
+msgid "里头是一封信，叠得方方正正，封口上写着两个倭国字。她没有拆，就那么看着。\n"
+msgstr "Inside is a letter, folded neat and square, two Japanese characters written across the seal. She doesn't open it. She only looks at it.\n"
+
+msgid "她看了很久。风灯的火苗叫门缝里钻进来的风压得一伏一伏。\n"
+msgstr "She looks at it a long time. The draft through the door crack presses the lantern flame down, and down again.\n"
+
+msgid "写给我娘的。我走的时候她说，船到了，就捎个信。"
+msgstr "It's to my mother. When I left, she said: when the ship gets there, send word."
+
+msgid "二十年，一封也没到。……也许到了，她没能回。"
+msgstr "Twenty years, and not one has arrived. ...Or maybe they did, and she couldn't answer."
+
+msgid "把信翻过来，又翻回去。"
+msgstr " turns the letter over, and back again."
+
+msgid "馆主说浪人没有家。他说得对。刀收得回鞘，人收不回去。"
+msgstr "The Master says a ronin has no home. He's right. A blade can go back into its sheath. A person can't go back."
+
+msgid "她没有再说下去。外头的风一阵比一阵大。\n"
+msgstr "She says no more. Outside, each gust is stronger than the last.\n"
+
+msgid "风停之前，这扇门开不得。你要走，现在还走得了；要留，就把门闩上。"
+msgstr "Until the wind drops, this door can't be opened. If you want to go, you still can now; if you'll stay, bar the door."
+
+msgid "闩上门，留下"
+msgstr "Bar the door and stay"
+
+msgid "闩上船屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n学到的还是那一招，改叫「待月」：同一招，一样强。\n要留下吗？"
+msgstr "Bar the boathouse door, and wait with her for the wind to drop.\nWhat happens after this night only the two of you will know; no one at Ghost Hat Hall will.\nYou still learn the same move, now called \"Awaiting the Moon\": the same move, just as strong.\nStay?"
+
+msgid "你把门闩上了。门板在闩后头震了一下，风声隔远了一点。\n"
+msgstr "You bar the door. The boards shudder against the bar, and the wind sounds a little farther off.\n"
+
+msgid "把信叠好，包回油纸里，没有再打开。"
+msgstr " folds the letter, wraps it back in the oiled paper, and does not open it again."
+
+msgid "后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
+msgstr "Later a gust pours in through a gap in the boards; the storm lantern sways twice and goes out.\n"
+
+msgid "风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
+msgstr "When the wind drops, dawn is near. The door opens on a split in the clouds, and in the split hangs a faint moon.\n"
+
+msgid "站在门口看了一会儿那点月亮，从袖子里摸出一块小研石，放在你手心里。"
+msgstr " stands in the doorway looking at the moon for a while, then takes a small whetstone from her sleeve and puts it in your palm."
+
+msgid "我从家里带出来的。细的石头养刃，二十年，就用它。"
+msgstr "I brought it from home. The fine stone keeps the edge. Twenty years, and this is the one I used."
+
+msgid "那一招，往后叫「待月」吧。风停了，等云开；对面那一下过来，你还是那么等。"
+msgstr "That move—from now on, call it \"Awaiting the Moon.\" The wind drops, you wait for the clouds to part; when the blow comes from across, you wait just the same."
+
+msgid "信不寄了。"
+msgstr "I won't send the letter."
+
+msgid "她把油纸包揣回怀里，先回馆里去了。\n"
+msgstr "She tucks the oiled-paper packet back inside her robe and goes back to the Hall ahead of you.\n"
+
+msgid "告辞，送她回馆"
+msgstr "Leave, see her home"
+
+msgid "不留了，冒雨送她回鬼笠馆。\n她会把包信的油纸给你，那一招还叫「待潮」。\n要走吗？"
+msgstr "Don't stay; walk her back to Ghost Hat Hall through the rain.\nShe will give you the oiled paper her letter was wrapped in, and the move will still be called \"Awaiting the Tide.\"\nLeave?"
+
+msgid "点了点头，把信叠好，包回油纸里。"
+msgstr " nods, folds the letter, and wraps it back in the oiled paper."
+
+msgid "你们顶着风雨回了鬼笠馆。她进了研刀房，你在门外的板地上坐着，听雨一直下到天亮。\n"
+msgstr "You make your way back to Ghost Hat Hall against the wind and rain. She goes into the Polishing Room; you sit on the plank floor outside the door and listen to the rain until dawn.\n"
+
+msgid "天亮的时候，研刀房的门开了一条缝。她把那封信抽出来收进袖子里，把包信的油纸叠好，递了出来。\n"
+msgstr "At dawn the Polishing Room door opens a crack. She slips the letter out and into her sleeve, folds the paper it was wrapped in, and hands it out to you.\n"
+
+msgid "信，我明年再寄。这张纸你拿着。"
+msgstr "The letter, I'll send next year. You keep this paper."
+
+msgid "风灯挂在梁上，灯罩上蒙着一层水汽，灯芯短了一截。\n"
+msgstr "The storm lantern hangs from the beam, a film of mist on its shade, its wick burned down a little.\n"
+
+msgid "门"
+msgstr "Door"
+
+msgid "出去"
+msgstr "Go Out"
+
+msgid "风这么大，你要走？"
+msgstr "In wind like this, you're leaving?"
+
+msgid "看了一眼门，又低头看膝上的信。"
+msgstr " glances at the door, then looks down again at the letter on her knees."
+
+msgid "……那你先回去。我再去栈桥头等一会儿，说不定船还来。"
+msgstr "...Then you go back first. I'll wait at the end of the jetty a while longer. The ship might still come."
+
+msgid "你推开门，风雨一下子灌了进来。\n"
+msgstr "You push the door open, and the wind and rain burst in at once.\n"
+
+msgid "你推开船屋的门，回到码头上。\n"
+msgstr "You push open the boathouse door and go back out onto the docks.\n"
+
+msgid "这里不比刀。要喂招，回研刀房来。"
+msgstr "We don't cross blades out here. If you want me to feed you moves, come back to the Polishing Room."

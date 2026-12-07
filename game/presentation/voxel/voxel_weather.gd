@@ -12,6 +12,8 @@ extends Node3D
 const DATA_PATH: String = "res://data/common/world_fx.json"
 ## The rings lie a little over the ground.
 const RING_LIFT: float = 0.08
+## Where a drop or ring under a roof is put: out of sight below the ground.
+const _HIDDEN := Vector3(0.0, -50.0, 0.0)
 
 static var _data: Dictionary = {}
 
@@ -28,6 +30,13 @@ var _seeds: PackedVector3Array = []
 var _ring_seeds: PackedFloat32Array = []
 var _clock: float = 0.0
 var _ring_tone := Color.WHITE
+## 师娘彩蛋 番坊 G3: where a roof keeps the rain off (the voxel config's `dry`): each a box on the
+## ground (world x, z) with the height of its roof; no drop is drawn under it, no ring on its floor.
+## The roof itself is not drawn (the room is shown cut away, as any room), so a drop is also left
+## out where it would be seen over the box: where the camera's line through it, on down to the
+## ground, passes through the box (`view`: the camera's looking direction, zero for none).
+var _dry: Array[AABB] = []
+var _view := Vector3.ZERO
 
 
 ## world_fx.json, read once.
@@ -59,9 +68,17 @@ static func falls(level: int, indoor: bool, takes_weather: bool) -> float:
 	return 1.0 if not indoor and takes_weather and level >= int(part("weather").get("from_level", 4)) else 0.0
 
 
-## Builds the drops and rings of `p_kind` (kind_for()); nothing for "".
-func configure(p_kind: String, low_quality: bool) -> void:
+## Builds the drops and rings of `p_kind` (kind_for()); nothing for "". `dry`: the voxel config's
+## roofed places, each [x0, y0, x1, y1] in map px and the roof's height in units after it (3 if none).
+func configure(p_kind: String, low_quality: bool, dry: Array = []) -> void:
 	kind = p_kind
+	_dry.clear()
+	for rect: Variant in dry:
+		if rect is Array and (rect as Array).size() >= 4:
+			var from: Vector3 = VoxelMapGeometry.point(Vector2(float(rect[0]), float(rect[1])))
+			var to: Vector3 = VoxelMapGeometry.point(Vector2(float(rect[2]), float(rect[3])))
+			var top: float = float(rect[4]) if (rect as Array).size() > 4 else 3.0
+			_dry.append(AABB(Vector3(minf(from.x, to.x), -1.0, minf(from.z, to.z)), Vector3(absf(to.x - from.x), top + 1.0, absf(to.z - from.z))))
 	_look = part("weather").get("kinds", {}).get(kind, {})
 	if _look.is_empty():
 		kind = ""
@@ -89,10 +106,12 @@ func configure(p_kind: String, low_quality: bool) -> void:
 
 
 ## Moves the rain on by `delta`: `falling` how much should fall now (falls()), `centre` what the
-## camera looks at, `wind` the map's guiding wind (units a second; zero: the kind's own drift).
-func advance(delta: float, falling: float, centre: Vector3, wind: Vector2) -> void:
+## camera looks at, `wind` the map's guiding wind (units a second; zero: the kind's own drift),
+## `view` the camera's looking direction (for `dry`; zero: only what is under a roof).
+func advance(delta: float, falling: float, centre: Vector3, wind: Vector2, view: Vector3 = Vector3.ZERO) -> void:
 	if kind.is_empty():
 		return
+	_view = view.normalized() if view.y < -0.05 else Vector3.ZERO
 	var fade: float = float(part("weather").get("fade_seconds", 6.0))
 	amount = move_toward(amount, clampf(falling, 0.0, 1.0), delta / fade if fade > 0.0 and is_finite(delta) else 1.0)
 	if not is_finite(delta):
@@ -120,7 +139,7 @@ func advance(delta: float, falling: float, centre: Vector3, wind: Vector2) -> vo
 		var x: float = seed.x * span + blown.x * t * height / fall
 		var z: float = seed.z * span + blown.y * t * height / fall
 		var at := Vector3(centre.x - radius + fposmod(x - centre.x, span), height * (1.0 - t), centre.z - radius + fposmod(z - centre.z, span))
-		_drops.set_instance_transform(index, Transform3D(basis, at))
+		_drops.set_instance_transform(index, Transform3D(basis, _HIDDEN if _sheltered(at) else at))
 	if _rings == null:
 		return
 	var lasts: float = maxf(0.05, float(_look.get("rings", {}).get("seconds", 0.45)))
@@ -134,8 +153,29 @@ func advance(delta: float, falling: float, centre: Vector3, wind: Vector2) -> vo
 		var u: float = fposmod(sin(round_index * 12.9898) * 43758.5453, 1.0)
 		var v: float = fposmod(sin(round_index * 78.233) * 24634.6345, 1.0)
 		var at := Vector3(centre.x - radius + fposmod(u * span - centre.x, span), RING_LIFT, centre.z - radius + fposmod(v * span - centre.z, span))
-		_rings.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(0.25 + 0.75 * t, 1.0, 0.25 + 0.75 * t)), at))
+		_rings.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3(0.25 + 0.75 * t, 1.0, 0.25 + 0.75 * t)), _HIDDEN if _sheltered(at) else at))
 		_rings.set_instance_color(index, Color(_ring_tone, _ring_tone.a * (1.0 - t)))
+
+
+## Whether `at` is under one of the map's roofs (`dry`), or seen over one: nothing falls there.
+func _sheltered(at: Vector3) -> bool:
+	if _dry.is_empty():
+		return false
+	for box: AABB in _dry:
+		if box.has_point(at):
+			return true
+		if _view == Vector3.ZERO or at.y <= 0.0:
+			continue
+		# The camera's line on past the drop, from the roof's height (or the drop's, if lower) down
+		# to the ground: seen over the box if that stretch passes over its floor.
+		var top: float = minf(at.y, box.end.y)
+		var from: Vector3 = at + _view * ((at.y - top) / -_view.y)
+		var to: Vector3 = at + _view * (at.y / -_view.y)
+		for step: int in 5:
+			var point: Vector3 = from.lerp(to, float(step) / 4.0)
+			if point.x >= box.position.x and point.x <= box.end.x and point.z >= box.position.z and point.z <= box.end.z:
+				return true
+	return false
 
 
 ## How many drops are drawn now (tests, kits).

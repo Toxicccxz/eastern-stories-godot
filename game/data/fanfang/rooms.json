@@ -20,6 +20,7 @@
 		{ "id": "native:fanfang/shrine", "short": "日陀罗寺佛殿", "long": "殿不大，供着一尊佛像，不是中原的样子：高鼻、细眼、卷发，衣褶一道一道贴在身上，是天竺来的。佛前一张供桌，桌上几盏酥油灯，灯火一跳一跳的。地上几个蒲团，一个天竺僧跪在那里念经，念的是谁也听不懂的话。殿角堆着几卷贝叶经。\n", "outdoors": false, "exits": { "west": "native:fanfang/temple_yard" } },
 		{ "id": "native:fanfang/gate_yard", "short": "鬼笠馆门庭", "long": "一道刷黑的木门，门楣上挂着一顶破了边的斗笠——这就是「鬼笠」。门里一小片夯土的门庭，墙根立着一块白木牌，墨写着一行字：「一击之内定生死」。东边一道敞着的板门，里头是练刀的板地，刀劈在木头上的声音一下一下，不紧不慢。\n", "outdoors": false, "exits": { "north": "native:fanfang/temple_yard", "east": "native:fanfang/dojo" } },
 		{ "id": "native:fanfang/dojo", "short": "鬼笠馆板地", "long": "一间长长的板屋，地上铺着刷黑的木板，板缝里全是刀口。墙上一排刀架，架上的刀都比中原的刀窄、弯。几个浪人在板地上练刀，一人一刀，劈下去就收，谁也不出第二刀。板屋尽头坐着一个人，刀横在膝上，不说话。\n", "outdoors": false, "exits": { "west": "native:fanfang/gate_yard", "south": "native:fanfang/whetstone_room" } },
-		{"id": "native:fanfang/whetstone_room", "short": "研刀房", "long": "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n", "outdoors": false, "exits": {"north": "native:fanfang/dojo"}}
+		{"id": "native:fanfang/whetstone_room", "short": "研刀房", "long": "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n", "outdoors": false, "exits": {"north": "native:fanfang/dojo"}},
+		{"id": "native:fanfang/boathouse", "short": "船屋", "long": "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n", "outdoors": false, "exits": {}}
 	]
 }
