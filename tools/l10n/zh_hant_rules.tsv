@@ -34,6 +34,7 @@ phrase	单只有	單只有
 phrase	多只回	多只回
 phrase	几只画	幾隻畫
 phrase	那几只	那幾隻
+phrase	首只收	首只收
 # 回 is never 迴 in a name or "go back to"
 phrase	回音仙子	回音仙子
 phrase	回雪亭	回雪亭
@@ -50,6 +51,8 @@ phrase	汗干了	汗乾了
 phrase	汗还没干	汗還沒乾
 phrase	一行还没干	一行還沒乾
 phrase	已经干了	已經乾了
+phrase	漆干了	漆乾了
+phrase	干了一层	乾了一層
 phrase	干净	乾淨
 phrase	干饼	乾餅
 phrase	让干的	讓幹的
@@ -72,10 +75,16 @@ phrase	只只	隻隻
 phrase	不准	不准
 phrase	不准备	不準備
 phrase	准。赐	准。賜
+phrase	砍不准	砍不準
+phrase	对不准	對不準
 # 系: tie (繫)
 phrase	系在	繫在
 phrase	腰里系	腰裡繫
 phrase	给我系	給我繫
+phrase	系回	繫回
+phrase	新系好	新繫好
+phrase	上系一	上繫一
+phrase	系缆	繫纜
 # 托: entrust (託) or hold up (托)
 phrase	托你	託你
 phrase	托给	託給
@@ -87,6 +96,11 @@ phrase	喂（	餵（
 phrase	喂骡	餵騾
 phrase	喂老	餵老
 phrase	喂药	餵藥
+# 喂招: sparring by feeding moves (餵)
+phrase	喂招	餵招
+phrase	喂几招	餵幾招
+phrase	喂完招	餵完招
+phrase	只喂	只餵
 # 卷: a scroll (卷) or rolling (捲)
 phrase	那卷	那卷
 phrase	卷沙	捲沙
@@ -124,6 +138,8 @@ phrase	一出	一出
 phrase	发茬	髮茬
 phrase	佛云	佛云
 phrase	冲鼻	衝鼻
+phrase	雨水冲	雨水沖
+phrase	、松的	、鬆的
 phrase	香烟	香煙
 phrase	烟灰	煙灰
 phrase	别着	別著
@@ -181,6 +197,7 @@ char	菸	煙
 char	剋	克
 char	閤	合
 char	嫋	裊
+char	溼	濕
 
 # interface words (Taiwan)
 ui	設置	設定
@@ -199,3 +216,4 @@ ui	消息記錄	訊息紀錄
 ui	兼容	相容
 ui	本次運行	本次執行
 ui	滾動	捲動
+ui	屏幕	螢幕
