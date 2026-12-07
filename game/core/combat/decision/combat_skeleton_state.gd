@@ -5,7 +5,8 @@ extends RefCounted
 ## reads of this fight — its own last move and whether it landed, whether it is 近身 (the
 ## `close` state: pulled apart at the start, close once a move of its lands, apart again
 ## once one misses), the moves it used this round (for 换招), and whether the last blow at it
-## landed since it last struck a beat of its own (`struck`, for 讨's line). Kept by the
+## landed since it last struck a beat of its own (`struck`, for 讨's line), and whether it came
+## while the fighter held a 守 move (`guarded`, for 挡's line). Kept by the
 ## scheduler for the fight, never saved.
 
 var close: bool = false
@@ -16,6 +17,9 @@ var last_landed: bool = false
 var round_moves: Array[StringName] = []
 ## 师娘彩蛋 花紫会 H1: the last blow at the fighter landed, and it has played no beat since.
 var struck: bool = false
+## 师娘彩蛋 番坊 T1: the last blow at the fighter came while it held a 守 move (met on the
+## shield, landed or not), and it has played no beat since.
+var guarded: bool = false
 
 
 ## A new round began: the moves of the last one are forgotten (the rest stays).
@@ -37,15 +41,18 @@ func note_attack(action_id: StringName, tag: StringName, landed: bool, tracks_cl
 	if own_beat:
 		round_moves.append(action_id)
 		struck = false
+		guarded = false
 	if tracks_close:
 		close = landed
 	return changed
 
 
 ## A blow at the fighter landed (or missed): it stands struck until its next beat, or the
-## next blow at it misses (师娘彩蛋 花紫会 H1).
-func note_struck(landed: bool) -> void:
+## next blow at it misses (师娘彩蛋 花紫会 H1); `held_guard`: it held a 守 move as the blow
+## came, so it stands guarded until its next beat, or the next blow at it finds no 守 (番坊 T1).
+func note_struck(landed: bool, held_guard: bool = false) -> void:
 	struck = landed
+	guarded = held_guard
 
 
 ## The move of the fighter's last beat this round, &"" before its first (what a move must
@@ -59,3 +66,4 @@ func last_round_move() -> StringName:
 func note_move(key: StringName) -> void:
 	round_moves.append(key)
 	struck = false
+	guarded = false

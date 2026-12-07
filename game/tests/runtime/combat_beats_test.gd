@@ -4,7 +4,7 @@ extends RefCounted
 ## as a string of beats in exchange order; what a beat costs; a beat won by a school's
 ## skeleton, once a round; busy confiscating beats across rounds; an NPC's own beats (1vN);
 ## the settled first beat of an NPC's plan never changing; the schools' lines (封山, 柳家拳 and
-## its lock, 春风快意刀's 连, 油流麻香手's 讨); and the one-beat round staying ES2's.
+## its lock, 春风快意刀's 连, 油流麻香手's 讨, 铁盾剑法's 挡); and the one-beat round staying ES2's.
 
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
 const Probe := preload("res://tests/support/cxr5_probe_policy.gd")
@@ -29,6 +29,7 @@ const SPICY: StringName = &"spicyclaw"
 const SPICY_FOLLOW: StringName = &"es2:daemon/skill/spicyclaw/sui-gun-shang-shen"
 const SPICY_ASH: StringName = &"es2:daemon/skill/spicyclaw/cuo-hui-shou"
 const SPICY_THIEF: StringName = &"es2:daemon/skill/spicyclaw/liang-shang-jun-zi"
+const SHIELD: StringName = &"shield-sword"
 
 var _assertions: int = 0
 var _failures: Array[String] = []
@@ -49,6 +50,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_liuh_line_and_lock()
 	_test_spring_chain()
 	_test_spicy_tao()
+	_test_shield_dang()
 	_test_settled_beat_holds()
 	_test_point_one_resolve_one()
 	_test_yield()
@@ -615,6 +617,128 @@ func _test_spicy_tao() -> void:
 	kept.scheduler.choose_attack(_move_with(kept, CombatMoveTags.QUICK).action_id, kept.bindings)
 	var guarded_round: Array[CombatSchedulerEvent] = _ordinary_of(_round(kept), PLAYER)
 	_check(not guarded_round.is_empty() and _base_outcome(guarded_round[0]) != CombatAttackResult.Outcome.HIT, "the same draws on a guide that keeps its guard: dodged or parried")
+
+
+## 铁盾剑法's move named `name` (its full action ID).
+static func _shield(name: String) -> StringName:
+	for move: CombatActionDefinition in GameContent.catalog().skill(SHIELD).action_set().actions():
+		if String(move.action_id).ends_with("/" + name):
+			return move.action_id
+	return &""
+
+
+## 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): a 铁盾剑法 fighter wins 挡 once a round when an
+## enemy's move comes at it while it holds a 守 move (盾墙, 回盾) — landed or missed — never
+## without one, never by its own blows; it stands guarded until its own next beat (a riposte is
+## none) or a blow that finds no 守; an NPC of the school answers with 盾下一剑 (its line) once,
+## else draws from 墙 and 锋, and a blow met on its shield between its beats turns its read beat
+## into 盾下一剑 (变招). The other schools earn as they did.
+func _test_shield_dang() -> void:
+	var wall: StringName = _shield("dun-qiang")
+	var back: StringName = _shield("hui-dun")
+	var side: StringName = _shield("ce-ci")
+	var short: StringName = _shield("duan-feng")
+	var under: StringName = _shield("dun-xia-yi-jian")
+	var pool: Array[StringName] = [wall, back, side, short]
+	var skill: SkillDefinition = GameContent.catalog().skill(SHIELD)
+	var skeleton: CombatSchoolSkeleton = skill.skeleton
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
+	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_GUARDED and skeleton.npc_do == under and skeleton.npc_else_pool == pool and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 盾下一剑 once a blow was met on the shield, else 盾墙 / 回盾 / 侧刺 / 短锋")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "举盾挡下得 1 手" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "挡", "the dashed slot's hint and the beat's word")
+	_check(skill.groups == (["墙", "锋", "撞"] as Array[String]), "铁盾剑法's groups: 墙 / 锋 / 撞: %s" % [skill.groups])
+	var grouped: Dictionary[String, Array] = {}
+	for move: CombatActionDefinition in skill.action_set().actions():
+		grouped.get_or_add(move.group, []).append(move.tag)
+	_check(grouped.get("墙", []) == [CombatMoveTags.GUARD, CombatMoveTags.GUARD] and grouped.get("锋", []) == [CombatMoveTags.QUICK, CombatMoveTags.QUICK] and grouped.get("撞", []) == [CombatMoveTags.HEAVY, CombatMoveTags.HEAVY] and grouped.get("", []) == [CombatMoveTags.FEINT], "墙 the two guards, 锋 the two quicks, 撞 the two heavies, 连刺 alone: %s" % [grouped])
+	# The rule: a 守 held as the blow comes, landed or not; nothing else.
+	_check(skeleton.earns_on_opponent_attack(true, CombatMoveTags.GUARD) and skeleton.earns_on_opponent_attack(false, CombatMoveTags.GUARD), "挡: a blow at a 守, landed or missed")
+	for tag: StringName in [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT, &""]:
+		_check(not skeleton.earns_on_opponent_attack(true, tag) and not skeleton.earns_on_opponent_attack(false, tag), "no 守 held (%s): nothing" % tag)
+	_check(not skeleton.earns_on_own_attack(true, true, true) and not skeleton.earns_on_own_attack(false, false, false), "never by its own blows")
+	var fonxan: CombatSchoolSkeleton = GameContent.catalog().skill(FONXAN).skeleton
+	var spicy: CombatSchoolSkeleton = GameContent.catalog().skill(SPICY).skeleton
+	_check(fonxan.earns_on_opponent_attack(false, CombatMoveTags.GUARD) and not fonxan.earns_on_opponent_attack(true, CombatMoveTags.GUARD) and spicy.earns_on_opponent_attack(true, CombatMoveTags.GUARD) and not spicy.earns_on_opponent_attack(false, CombatMoveTags.GUARD), "隙 and 讨 earn as before, whatever the victim holds")
+	# The state.
+	var tracker := CombatSkeletonState.new()
+	tracker.note_struck(false, true)
+	_check(tracker.guarded and not tracker.struck, "a blow missed a raised shield: guarded, not struck")
+	tracker.note_attack(back, CombatMoveTags.GUARD, false, false, false)
+	_check(tracker.guarded, "a riposte is no beat of its own: still guarded")
+	tracker.note_attack(under, CombatMoveTags.HEAVY, true, false)
+	_check(not tracker.guarded, "its own beat answers it: guarded no more")
+	tracker.note_struck(true, true)
+	tracker.note_move(&"perform/x")
+	_check(not tracker.guarded, "a perform played as its beat answers it too")
+	tracker.note_struck(true, true)
+	tracker.note_struck(true, false)
+	_check(not tracker.guarded and tracker.struck, "the next blow found no 守: guarded no more")
+	# The player raises the shield (盾墙) and the enemy's first move comes: one hand (挡), landed
+	# (top draws) or missed (zero draws).
+	for lethal: bool in [true, false]:
+		var f: Fixtures.SchedulerFixture = _fixture(_modern())
+		if lethal:
+			_lethal(f)
+		_learn(f.bindings[0], SHIELD)
+		_npc_beats[ENEMY] = 2
+		_advance(f, 1.0)
+		f.scheduler.choose_attack(wall, f.bindings)
+		var first: CombatSchedulerAdvanceResult = _advance(f, 1.0)
+		var theirs: Array[CombatSchedulerEvent] = _ordinary_of(first, ENEMY)
+		var outcome: int = -1 if theirs.is_empty() else _base_outcome(theirs[0])
+		_check(not theirs.is_empty() and (outcome == CombatAttackResult.Outcome.HIT) == lethal, "%s: the enemy's first move came at the raised shield (%d)" % ["top draws" if lethal else "zero draws", outcome])
+		_check(f.scheduler.round_beats_of(PLAYER).earned == ([CombatSchoolSkeleton.EARN_OWN_GUARD_MET] as Array[StringName]) and _notes(first, "抢得一手（挡）") == 1, "%s: the player won one hand (挡): %s" % ["landed" if lethal else "missed", f.scheduler.round_beats_of(PLAYER).earned])
+		_check(f.scheduler._skeleton_state(PLAYER).guarded, "and stands guarded until its next beat")
+		# Cap 1: the shield raised again, the enemy's second move at it wins nothing more.
+		f.scheduler.choose_attack(back, f.bindings)
+		var second: CombatSchedulerAdvanceResult = _advance(f, 1.0)
+		_check(_ordinary_of(second, ENEMY).size() == 1 and f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(second, "抢得一手") == 0, "%s: the second blow at the shield wins nothing more (cap 1)" % ("landed" if lethal else "missed"))
+		var rest: CombatSchedulerAdvanceResult = _round(f)
+		_check(_ordinary_of(first, PLAYER).size() + _ordinary_of(second, PLAYER).size() + _ordinary_of(rest, PLAYER).size() == 3, "and the player took three moves")
+	# No shield raised (侧刺): the enemy's move at it wins nothing.
+	var plain: Fixtures.SchedulerFixture = _lethal(_fixture(_modern()))
+	_learn(plain.bindings[0], SHIELD)
+	_npc_beats[ENEMY] = 2
+	_advance(plain, 1.0)
+	plain.scheduler.choose_attack(side, plain.bindings)
+	var bare: CombatSchedulerAdvanceResult = _advance(plain, 1.0)
+	_check(_ordinary_of(bare, ENEMY).size() == 1 and plain.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(bare, "抢得一手") == 0 and not plain.scheduler._skeleton_state(PLAYER).guarded, "no shield raised (侧刺): the enemy's move wins the player nothing")
+	# An NPC of the school, its shield never met: two beats from 墙 and 锋.
+	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(npc.bindings[1], SHIELD)
+	_npc_beats[ENEMY] = 2
+	_advance(npc, 1.0)
+	var plan: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 2 and pool.has(plan.entry(0).action) and pool.has(plan.entry(1).action) and not plan.entry(0).from_line, "not guarded: two beats from 盾墙 / 回盾 / 侧刺 / 短锋")
+	# A blow met on its shield before its plan: 盾下一剑 (two hands) by the line.
+	var state: CombatSkeletonState = npc.scheduler._skeleton_state(ENEMY)
+	state.note_struck(false, true)
+	npc.scheduler._plans.erase(ENEMY)
+	npc.scheduler._draw_plan(npc.bindings[1], npc.random, npc.bindings)
+	var answering: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+	_check(answering != null and answering.size() == 1 and answering.entry(0).action == under and answering.entry(0).from_line and answering.entry(0).cost == 2, "guarded: 盾下一剑 by the line, both hands")
+	# Its read beat meets a blow on its shield since: 变招 into 盾下一剑.
+	state.note_struck(false, false)
+	var read: CombatNpcBeatPlan.Entry = plan.entry(1)
+	state.note_struck(false, true)
+	var revised: CombatNpcBeatPlan.Entry = npc.scheduler._revise_entry(npc.bindings[1], read, CombatRoundBeats.new(ENEMY, 2), npc.random, npc.bindings)
+	_check(revised != read and revised.action == under and revised.from_line and revised.confirmed, "a read beat revised on the blow met on the shield: 盾下一剑 by the line")
+	# Played in a real round: the NPC's settled first beat is 盾墙; the player's blow comes at it
+	# (landed or missed) and the NPC wins 挡.
+	for lethal: bool in [true, false]:
+		var real: Fixtures.SchedulerFixture = _fixture(_modern())
+		if lethal:
+			_lethal(real)
+		_learn(real.bindings[1], SHIELD)
+		_npc_beats[ENEMY] = 2
+		_advance(real, 1.0)
+		var raised := CombatNpcBeatPlan.new(ENEMY)
+		raised.append(CombatNpcBeatPlan.Entry.new(wall, CombatMoveTags.GUARD, 1, null, true))
+		raised.append(CombatNpcBeatPlan.Entry.new(side, CombatMoveTags.QUICK, 1, null, false))
+		real.scheduler._plans[ENEMY] = raised
+		real.scheduler.choose_attack(_move_with(real, CombatMoveTags.QUICK).action_id, real.bindings)
+		var fought: CombatSchedulerAdvanceResult = _advance(real, 1.0)
+		var mine: Array[CombatSchedulerEvent] = _ordinary_of(fought, PLAYER)
+		_check(not mine.is_empty() and (_base_outcome(mine[0]) == CombatAttackResult.Outcome.HIT) == lethal and real.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OWN_GUARD_MET] as Array[StringName]), "%s: the player's blow at the NPC's raised 盾墙 won it 挡: %s" % ["landed" if lethal else "missed", real.scheduler.round_beats_of(ENEMY).earned])
 
 
 ## The settled first beat of an NPC's plan never changes after it is shown, whatever the

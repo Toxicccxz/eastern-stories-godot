@@ -979,8 +979,9 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 		previous = entry.action
 		budget -= maxi(1, entry.cost)
 		first = false
-		# 师娘彩蛋 花紫会 H1: a line its own beat spends (讨's 随棍上身 answers one blow) is not
-		# foreseen for the beats after it; a blow landing meanwhile brings it back (变招).
+		# 师娘彩蛋 花紫会 H1: a line its own beat spends (讨's 随棍上身 answers one blow, 挡's
+		# 盾下一剑 one blow met on the shield) is not foreseen for the beats after it; a blow
+		# meanwhile brings it back (变招).
 		line_off = line_off or (entry.from_line and skeleton != null and skeleton.line_spent_by_own_beat())
 	if not plan.is_empty():
 		_plans[actor.character_id] = plan
@@ -1874,7 +1875,7 @@ static func _struck_move(resolution: CombatSliceOpportunityResult) -> CombatActi
 
 
 ## 战斗拍数 A: what the beat's blows mean to the fighters' school skeletons — the attacker's
-## move and whether it landed (近身, 换招), what each side wins by it (隙 / 压 / 连 / 讨), and a
+## move and whether it landed (近身, 换招), what each side wins by it (隙 / 压 / 连 / 讨 / 挡), and a
 ## landed move that breaks the victim's charge. The forward attack, then the riposte.
 func _note_skeleton(resolution: CombatSliceOpportunityResult, bindings: Array[CombatSliceCharacterBinding]) -> void:
 	var forward: CombatSingleAttackExecutionResult = resolution.forward_result
@@ -1910,14 +1911,17 @@ func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActi
 			_earn(attacker, mine, bindings)
 		if landed and mine.interrupts(move.tag, was_close) and _pending_specials.has(victim_id):
 			_interrupted[victim_id] = true
-	_skeleton_state(victim_id).note_struck(landed)
+	# 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): the move the victim holds as the blow comes
+	# (its tag is what the round's modifiers guarded it with): a 守 is the shield raised.
+	var held: StringName = _modifiers.read(victim_id).move_tag
+	_skeleton_state(victim_id).note_struck(landed, held == CombatMoveTags.GUARD)
 	var theirs: CombatSchoolSkeleton = _skeleton_of(victim)
 	# 师娘彩蛋 花紫会 H2: one in 「解缆」's 守势 wins the hand whatever came of the blow (no more
 	# than the round's cap: a 讨 the blow also earned is the same hand).
 	if _untied.has(victim_id):
 		_untied.erase(victim_id)
 		_earn(victim, theirs, bindings)
-	elif theirs != null and theirs.earns_on_opponent_attack(landed):
+	elif theirs != null and theirs.earns_on_opponent_attack(landed, held):
 		_earn(victim, theirs, bindings)
 
 
@@ -2022,7 +2026,7 @@ func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, b
 	if not beats.earn(skeleton.earn, _beat_rules.earned_beat_cap):
 		return
 	_earned_counts[actor.character_id] = _earned_counts.get(actor.character_id, 0) + 1
-	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨).
+	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡).
 	var line: String = TranslationServer.translate("$N抢得一手（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
 

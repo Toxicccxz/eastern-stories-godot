@@ -7,7 +7,8 @@ extends RefCounted
 ## - earn: how a fighter of this school wins a beat (up to the round's earned_beat_cap):
 ##   opponent_missed (an enemy's move at it missed: 隙), own_hit_while_close (its own move
 ##   landed while it was close: 压), chain_changed_move (it changed its move from the last
-##   beat of the round: 连), opponent_landed (an enemy's move at it landed: 讨). `earn_label` is
+##   beat of the round: 连), opponent_landed (an enemy's move at it landed: 讨), own_guard_met
+##   (an enemy's move came at it while it held a 守 move, landed or not: 挡). `earn_label` is
 ##   the one-character word the beat wears.
 ## - state: `close` — the fighter starts pulled apart, is close once a move of its lands,
 ##   apart again once one misses (CombatSkeletonState).
@@ -16,7 +17,8 @@ extends RefCounted
 ## - npc_if: {when, do, else_cooldown?, else_pool?} — the one line an NPC of this school plays
 ##   by: when `when` holds (player_last_heavy_missed: its target's last move was 重 and missed;
 ##   own_last_landed: its own last move landed; own_last_struck: the last blow at it landed
-##   and it has not played a beat since) it does `do` (a move, or perform/<id>);
+##   and it has not played a beat since; own_last_guarded: the last blow at it came while it
+##   held a 守 move, and it has not played a beat since) it does `do` (a move, or perform/<id>);
 ##   a perform resting goes to `else_cooldown` instead; when `when` does not hold, it draws
 ##   from `else_pool` (the whole set when none).
 ## - interrupts_charge: {tag, state} — a landed move of that tag, in that state, breaks the
@@ -27,20 +29,24 @@ const EARN_OWN_HIT_WHILE_CLOSE: StringName = &"own_hit_while_close"
 const EARN_CHAIN_CHANGED_MOVE: StringName = &"chain_changed_move"
 ## 师娘彩蛋 花紫会 H1 (DECISIONS「花紫会的打法：讨」): an enemy's move at it landed (讨).
 const EARN_OPPONENT_LANDED: StringName = &"opponent_landed"
-const EARNS: Array[StringName] = [EARN_OPPONENT_MISSED, EARN_OWN_HIT_WHILE_CLOSE, EARN_CHAIN_CHANGED_MOVE, EARN_OPPONENT_LANDED]
+## 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): an enemy's move came at it while it held a
+## 守 move, landed or not (挡).
+const EARN_OWN_GUARD_MET: StringName = &"own_guard_met"
+const EARNS: Array[StringName] = [EARN_OPPONENT_MISSED, EARN_OWN_HIT_WHILE_CLOSE, EARN_CHAIN_CHANGED_MOVE, EARN_OPPONENT_LANDED, EARN_OWN_GUARD_MET]
 const STATE_CLOSE: StringName = &"close"
 const WHEN_PLAYER_LAST_HEAVY_MISSED: StringName = &"player_last_heavy_missed"
 const WHEN_OWN_LAST_LANDED: StringName = &"own_last_landed"
 const WHEN_OWN_LAST_STRUCK: StringName = &"own_last_struck"
-const WHENS: Array[StringName] = [WHEN_PLAYER_LAST_HEAVY_MISSED, WHEN_OWN_LAST_LANDED, WHEN_OWN_LAST_STRUCK]
-## TRANSLATORS: the one-character word of a beat won each way: 隙 an opening the enemy gave, 压 pressing a landed hit, 连 a chained change of move, 讨 a move begged back from a blow taken.
-const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙", EARN_OWN_HIT_WHILE_CLOSE: "压", EARN_CHAIN_CHANGED_MOVE: "连", EARN_OPPONENT_LANDED: "讨"}
+const WHEN_OWN_LAST_GUARDED: StringName = &"own_last_guarded"
+const WHENS: Array[StringName] = [WHEN_PLAYER_LAST_HEAVY_MISSED, WHEN_OWN_LAST_LANDED, WHEN_OWN_LAST_STRUCK, WHEN_OWN_LAST_GUARDED]
+## TRANSLATORS: the one-character word of a beat won each way: 隙 an opening the enemy gave, 压 pressing a landed hit, 连 a chained change of move, 讨 a move begged back from a blow taken, 挡 a blow met on the raised shield.
+const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙", EARN_OWN_HIT_WHILE_CLOSE: "压", EARN_CHAIN_CHANGED_MOVE: "连", EARN_OPPONENT_LANDED: "讨", EARN_OWN_GUARD_MET: "挡"}
 ## 战斗界面第二轮: how each way wins a beat, in the player's words, written under the battle
 ## panel's dashed slot (DECISIONS「战斗界面 · 节拍条」).
-## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨).
+## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨 / 挡).
 const EARN_HINTS: Dictionary[StringName, String] = {
 	EARN_OPPONENT_MISSED: "对方打空得 1 手", EARN_OWN_HIT_WHILE_CLOSE: "近身打中得 1 手", EARN_CHAIN_CHANGED_MOVE: "换招连打得 1 手",
-	EARN_OPPONENT_LANDED: "挨打讨回 1 手",
+	EARN_OPPONENT_LANDED: "挨打讨回 1 手", EARN_OWN_GUARD_MET: "举盾挡下得 1 手",
 }
 ## TRANSLATORS: why a locked move cannot be chosen now: 够不着 the fighter is not close enough.
 const LOCK_REASONS: Dictionary[StringName, String] = {STATE_CLOSE: "够不着"}
@@ -85,9 +91,10 @@ func has_npc_line() -> bool:
 
 
 ## Whether the NPC line's own beat spends what it answers (own_last_struck: 随棍上身 answers
-## the blow taken, and stands struck no more), so a plan foresees it once, not on every beat.
+## the blow taken, and stands struck no more; own_last_guarded: 盾下一剑 answers the blow met
+## on the shield), so a plan foresees it once, not on every beat.
 func line_spent_by_own_beat() -> bool:
-	return npc_when == WHEN_OWN_LAST_STRUCK
+	return npc_when == WHEN_OWN_LAST_STRUCK or npc_when == WHEN_OWN_LAST_GUARDED
 
 
 ## The label of a beat this school wins (data, or the vocabulary's).
@@ -109,13 +116,16 @@ func earns_on_own_attack(landed: bool, was_close: bool, changed: bool) -> bool:
 
 
 ## Whether an enemy's move at this fighter that `landed` (or not) wins it a beat: 隙 on a
-## miss, 讨 on a hit.
-func earns_on_opponent_attack(landed: bool) -> bool:
+## miss, 讨 on a hit, 挡 on either while the fighter holds a 守 move (`own_tag`, the tag of
+## the move it holds as the blow comes: the one the round's modifiers guard it with).
+func earns_on_opponent_attack(landed: bool, own_tag: StringName = &"") -> bool:
 	match earn:
 		EARN_OPPONENT_MISSED:
 			return not landed
 		EARN_OPPONENT_LANDED:
 			return landed
+		EARN_OWN_GUARD_MET:
+			return own_tag == CombatMoveTags.GUARD
 	return false
 
 
@@ -143,6 +153,8 @@ func npc_fires(me: CombatSkeletonState, target: CombatSkeletonState) -> bool:
 			return me != null and me.attacked and me.last_landed
 		WHEN_OWN_LAST_STRUCK:
 			return me != null and me.struck
+		WHEN_OWN_LAST_GUARDED:
+			return me != null and me.guarded
 	return false
 
 
