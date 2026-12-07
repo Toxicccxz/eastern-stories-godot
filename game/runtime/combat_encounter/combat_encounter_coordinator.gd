@@ -212,7 +212,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 		target.relationship.trial_with = player.character_id
 		_trial_relationships = [player.relationship, target.relationship]
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal(), guide.goal_waits)
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal(), guide.goal_waits, guide.player_bleeds_guide(), guide.guide_tag)
 	if _resolution != null:
 		var over: Callable = Callable()
 		if guide.has_goal():
@@ -244,6 +244,9 @@ func _lesson_passed(guide: FamilyDefinition.SchoolGuide, player_id: StringName) 
 	# 师娘彩蛋 番坊 G2: a goal of waiting is passed by its answer, not a count of hands.
 	if guide.goal_waits:
 		return _active_scheduler.lesson_answered()
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a goal of blows landed with the won hand.
+	if guide.goal_earned_blows > 0:
+		return _active_scheduler.earned_landed_count(player_id) >= guide.goal_earned_blows
 	return _active_scheduler.earned_count(player_id) >= guide.goal_earned
 
 

@@ -122,7 +122,7 @@ func _test_shield_guild() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var family: FamilyDefinition = catalog.family(&"family.shield_guild")
 	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"shield-sword")
-	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 2 and family.origin.begins_with("native"), "铁盾会: 老塞维 the guide, two lines of hearsay, the origin named")
+	_check(family != null and family.guides.size() == 2 and family.guides[0] == guide and family.guides[1].npc_id == &"native.npc.livia" and family.guides[1].when != null and family.guides[1].has_goal() and family.hearsay.size() == 2 and family.origin.begins_with("native"), "铁盾会: 老塞维 the guide, 莉维娅's 喂招 behind her mark (T2), two lines of hearsay, the origin named")
 	_check(guide != null and guide.npc_id == &"native.npc.old_sevi" and guide.master_id == &"native.npc.andun" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and not guide.takes_blows and not guide.has_goal() and catalog.guide_of_npc(&"native.npc.old_sevi") == guide, "铁盾剑法's guide is 老塞维, 安敦 his master, four lines, three rounds, keeping his guard (挡 counts a miss too)")
 	var sevi: NpcDefinition = catalog.npc(&"native.npc.old_sevi")
 	_check(sevi != null and sevi.beats == 2 and sevi.can_speak() and sevi.skill_map().get(&"sword", &"") == &"shield-sword", "老塞维 speaks, fights with two beats and 铁盾剑法")

@@ -337,6 +337,7 @@
 		"es2:d/waterfog/obj/iron_staff": { "kind": "staff", "thick": 0.065, "shaft": "2f2a26", "cap": "4e4842:gloss", "bands": "3d3631" },
 		"native:fanfang/bokken": { "kind": "saber", "curve": 0.08, "blade": "c8b48c", "back": "a8946c", "grip": "b09a70", "wrap": "3a3026", "guard": "8a7452", "pommel": "a08a62" },
 		"native:fanfang/katana": { "kind": "saber", "curve": 0.08, "blade": "c4ccd0:gloss", "back": "8a9298:gloss", "grip": "2a2622", "wrap": "4a4038", "guard": "6a5a3a", "pommel": "2a2622" },
+		"native:fanfang/rudis": { "kind": "sword", "length": 0.75, "width": 0.12, "blade": "a8865a", "ridge": "8a6a42", "grip": "6a4a32", "wrap": "4a3628", "pommel": "7a5a3a", "guard": "6a4a32" },
 		"native:fanfang/round_shield": { "kind": "shield", "face": "6a3a30", "rim": "3e3a36", "boss": "8a8a8a:gloss", "studs": "8a7a50" },
 		"native:niling/offering_register": { "kind": "book", "cover": "161414", "label": "161414", "pages": "d8ccb0", "thread": "5a1a1a", "thick": 0.1 },
 		"native:niling/scripture_lower": { "kind": "book", "cover": "1a1618", "label": "3a1414", "pages": "c8bca0", "thread": "3a1414", "thick": 0.16 },

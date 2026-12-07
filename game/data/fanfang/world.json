@@ -26,6 +26,7 @@
 		{ "id": "fanfang.bazaar_slope", "map": "fanfang.bazaar", "rooms": ["native:fanfang/bazaar_slope"] },
 		{ "id": "fanfang.shield_yard", "map": "fanfang.shield_hall", "indoors": true, "rooms": ["native:fanfang/shield_yard"] },
 		{ "id": "fanfang.hall", "map": "fanfang.shield_hall", "indoors": true, "rooms": ["native:fanfang/shield_hall"] },
+		{ "id": "fanfang.shield_workshop", "map": "fanfang.shield_hall", "indoors": true, "rooms": ["native:fanfang/shield_workshop"] },
 		{ "id": "fanfang.fire_hall", "map": "fanfang.fire_temple", "indoors": true, "rooms": ["native:fanfang/fire_hall"] },
 		{ "id": "fanfang.priest_room", "map": "fanfang.fire_temple", "indoors": true, "rooms": ["native:fanfang/priest_room"] },
 		{ "id": "fanfang.temple_yard", "map": "fanfang.lama_temple", "indoors": true, "rooms": ["native:fanfang/temple_yard"] },
@@ -65,6 +66,80 @@
 		{ "id": "fanfang.gate_yard.landmark.rule", "zone": "fanfang.gate_yard", "name": "门规木牌", "policy": "look", "long": "一块白木牌，立在墙根，墨写着一行字：「一击之内定生死」。字写得又瘦又硬，像刀刻的。牌子底下的土让人跪过，陷下去两个坑。\n", "legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写" }
 	],
 	"services": [
+		{
+			"id": "fanfang.shield_workshop.bench",
+			"kind": "act",
+			"zone": "fanfang.shield_workshop",
+			"name": "漆盾的案子",
+			"reach": 96,
+			"legacy_source": "native: 师娘彩蛋 番坊 T2 (计划 build/plans/师娘彩蛋_番坊_计划.md §3.1–§3.4, owner 2026-12-07「都照推荐」; DECISIONS「盾娘与展翼」) — the long bench under the 盾坊's window where 莉维娅 paints the eagles of 铁盾会's shields. The day a grown 铁盾会 disciple hurt her with the hand their shield won them (莉维娅点了头), she paints an eagle with its wings spread before them and shows them 铁盾剑法's 「展翼」; anyone else finds an eagle half painted.",
+			"act": {
+				"verb": "看她漆鹰",
+				"acts": [
+					{
+						"mark": "学了展翼",
+						"steps": [
+							{
+								"line": "案子上那面盾的漆干了：一只鹰，两边翅膀都张着，盾沿底下露出一截剑尖。\n"
+							}
+						]
+					},
+					{
+						"mark": "莉维娅点了头",
+						"present": [
+							"native.npc.livia"
+						],
+						"steps": [
+							{
+								"by": "native.npc.livia"
+							},
+							{
+								"emote": "从架上取下一面新盾，搁在案子上，蘸了漆，一笔一笔地描那只鹰。"
+							},
+							{
+								"say": "会首要的鹰，翅膀都是展着的。你看——翅膀一张开，盾沿就往外撑，盾面还在前头。"
+							},
+							{
+								"line": "她把盾竖起来，左臂一套，盾沿往外一撑，右手的木剑从盾底下直刺出来，剑尖停在你胸前一寸。\n"
+							},
+							{
+								"say": "盾不放下，剑从底下出。这一剑照重的伤人；可你人还在盾后头，对面看你，还是一面盾。"
+							},
+							{
+								"say": "只是一样：这一剑得是挡出来的那一手。盾没挡下东西，就没有这一剑。"
+							},
+							{
+								"say": "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一手，能伤人。"
+							},
+							{
+								"emote": "把盾放回案子上，接着描那只鹰的另一边翅膀。"
+							},
+							{
+								"say": "这一剑，叫「展翼」。"
+							},
+							{
+								"mark": "学了展翼"
+							}
+						]
+					},
+					{
+						"mark": "莉维娅点了头",
+						"steps": [
+							{
+								"line": "案子上摆着漆罐和刷子，莉维娅不在。没漆完的鹰，你不该动它。\n"
+							}
+						]
+					},
+					{
+						"steps": [
+							{
+								"line": "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
+							}
+						]
+					}
+				]
+			}
+		},
 		{ "id": "fanfang.bazaar_west.coach", "kind": "coach", "zone": "fanfang.bazaar_west", "name": "车马行", "reach": 96, "arrival": "fanfang.bazaar_west.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" },
 		{
 			"id": "fanfang.office.papers",

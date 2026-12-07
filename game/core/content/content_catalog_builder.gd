@@ -440,6 +440,9 @@ func _check_guides() -> void:
 				_errors.append("%s.guides.%s.at_zone: unknown zone '%s'" % [origin, guide.npc_id, guide.at_zone])
 			if guide.has_goal() and not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == guide.retry_at):
 				_errors.append("%s.guides.%s.goal.retry_at: unknown day phase '%s'" % [origin, guide.npc_id, guide.retry_at])
+			# 师娘彩蛋 番坊 T2: the one kind a guide keeps to is a kind of its school's moves.
+			if not guide.guide_tag.is_empty() and skill != null and not skill.action_set().actions().any(func(move: CombatActionDefinition) -> bool: return move.tag == guide.guide_tag):
+				_errors.append("%s.guides.%s.guide_moves: %s has no %s move" % [origin, guide.npc_id, guide.skill_id, guide.guide_tag])
 			if npc == null or not npc.can_speak():
 				continue
 			if npc.talk().has_answer(guide.teach_topic):

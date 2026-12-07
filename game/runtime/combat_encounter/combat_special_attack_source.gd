@@ -37,17 +37,24 @@ func attack(attacker_id: StringName, victim_id: StringName) -> SpecialAttack:
 func _move_of_kind(actor: CombatSliceCharacterBinding) -> StringName:
 	if _modifiers == null or actor == null or not actor.is_valid():
 		return &""
-	var tag: StringName = _modifiers.read(actor.character_id).strike_tag
+	var mine: CombatRoundModifiers.Fighter = _modifiers.read(actor.character_id)
+	var tag: StringName = mine.strike_tag
 	if tag.is_empty():
 		return &""
 	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
 	var set: CombatActionSet = null if input == null else input.current_action_set()
 	if set == null or not set.is_valid():
 		return &""
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): the heaviest of the kind (「展翼」's 盾下一剑), the first on a tie.
+	var picked: CombatActionDefinition = null
 	for action: CombatActionDefinition in set.actions():
-		if action.tag == tag:
+		if action.tag != tag:
+			continue
+		if not mine.strike_heaviest:
 			return action.action_id
-	return &""
+		if picked == null or action.damage_percent > picked.damage_percent:
+			picked = action
+	return &"" if picked == null else picked.action_id
 
 
 ## combatd.c fight(): the fight's own opportunity at `victim_id` (CombatSliceOpportunityExecutor

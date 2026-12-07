@@ -36,6 +36,14 @@ var ends_busy_on_guard: bool = false
 ## is dodged or is parried; the round's cap on won hands is unchanged, and a round that ends with
 ## no blow at them leaves it spent for nothing.
 var earns_on_next_blow: bool = false
+## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): its blow strikes with the performer's heaviest move of
+## this kind (CombatRoundModifiers.Fighter.strike_tag, strike_heaviest) and takes that kind's damage
+## lean; &"" none (a move drawn as ever).
+var strikes_with: StringName = &""
+## 师娘彩蛋 番坊 T2: the kind its blow counts as on the counter ring and for its aim (CombatRoundModifiers.
+## Fighter.ring_tag), and the kind its performer holds for the rest of the round (a 守: dodging and
+## parrying with a 守's bonus, a 重 beats it); &"" none.
+var counts_as: StringName = &""
 ## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): played, it is its performer's 按刀 of the round (a 蓄
 ## school's hold: CombatSkeletonState.held_round, its hand due next round) and a 守 until the next
 ## blow at them this round. That blow missed (dodged or parried), the held hand comes now instead of

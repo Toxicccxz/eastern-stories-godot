@@ -231,6 +231,20 @@
 			"scatter": ["stone_chips", "dust"], "spread": 0.14,
 			"ambience": [{"kind": "dust", "color": "d8d4c8", "count": 12, "height": [0.2, 1.4]}]
 		},
+		"lacquer_workshop": {
+			"walls": "boards", "grime": 0.6,
+			"hangings": ["tool_hooks", "tool_hooks:chisels", "wall_lamp"], "hang": 0.26,
+			"tables": ["lacquer"],
+			"pieces": [
+				{"kind": "lumber", "size": [48, 32], "lean": true},
+				{"kind": "crocks", "size": [32, 32]},
+				{"kind": "clutter", "size": [32, 32], "items": ["bucket", "broom"]},
+				{"kind": "sacks", "size": [32, 32], "cloth": "6a5a48"}
+			],
+			"count": 3,
+			"scatter": ["shavings", "scrap", "dust"], "spread": 0.12,
+			"ambience": [{"kind": "dust", "color": "d8d0c0", "count": 8, "height": [0.2, 1.3]}]
+		},
 		"general_store": {
 			"walls": "boards", "grime": 0.55,
 			"hangings": ["string_hang:garlic", "straw_cape", "tool_hooks:sickles", "wall_shelf", "calendar", "string_hang:chili"], "hang": 0.26,

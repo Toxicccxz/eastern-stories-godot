@@ -214,6 +214,11 @@
 			"revision": "SOURCE_ENTRY_SHIZU_V1",
 			"spawn_points": 905,
 			"fingerprint": "045ae4f7768da5a2bac2eff992877360696e9be9c037ef23c347904fd36d1a38"
+		},
+		{
+			"revision": "SOURCE_ENTRY_LIVIA_V1",
+			"spawn_points": 906,
+			"fingerprint": "0978c1920ee7e02ee569c61b64fcc722a17822b719e184382ef68ccfb093c5c6"
 		}
 	]
 }

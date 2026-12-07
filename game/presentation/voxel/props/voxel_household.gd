@@ -820,6 +820,28 @@ func table_set(shapes: Shapes, parent: Node3D, top: float, w: float, d: float, c
 			s.tilted_box(root,Vector3(_jitter(w*0.25),top+0.05,_jitter(d*0.2)),Vector3(0.08,0.08,0.5),"a58456",Vector3(0,_jitter(0.8),0))
 			s.box(root,Vector3(_jitter(w*0.3),top+0.06,_jitter(d*0.25)),Vector3(0.2,0.12,0.12),"4e5657")
 			s.box(root,Vector3(_jitter(w*0.3),top+0.02,_jitter(d*0.25)),Vector3(0.4,0.03,0.1),"6f7879")
+		"lacquer":
+			# 漆盾的案子 (native:fanfang/shield_workshop): a round shield laid flat with an eagle half
+			# painted on it, pots of red, yellow and black lacquer, a brush, a little hammer, eagles
+			# drawn in charcoal on paper.
+			var shield := Vector3(-w*0.18,top,0)
+			s.box(root,shield+Vector3(0,0.03,0),Vector3(0.78,0.05,0.78),"cfc2a8")
+			s.box(root,shield+Vector3(0,0.035,0),Vector3(0.86,0.04,0.6),"cfc2a8")
+			s.box(root,shield+Vector3(0,0.035,0),Vector3(0.6,0.04,0.86),"cfc2a8")
+			s.box(root,shield+Vector3(0,0.06,0),Vector3(0.12,0.03,0.12),"b89040")
+			s.box(root,shield+Vector3(0.0,0.058,0.04),Vector3(0.1,0.006,0.3),"8a2a22")
+			s.tilted_box(root,shield+Vector3(-0.18,0.058,-0.02),Vector3(0.32,0.006,0.1),"8a2a22",Vector3(0,0.35,0))
+			s.tilted_box(root,shield+Vector3(0.18,0.058,-0.02),Vector3(0.32,0.006,0.03),"3e3a36",Vector3(0,-0.35,0))
+			for pot: int in 3:
+				var at := Vector3(w*0.12+pot*0.2,top,-d*0.22+_jitter(0.04))
+				s.box(root,at+Vector3(0,0.07,0),Vector3(0.14,0.14,0.14),"4a4038")
+				s.box(root,at+Vector3(0,0.145,0),Vector3(0.11,0.012,0.11),["9e2a22","d6a838","2a2622"][pot])
+			s.tilted_box(root,Vector3(w*0.18,top+0.02,d*0.12),Vector3(0.03,0.025,0.32),"a58456",Vector3(0,_jitter(0.5),0))
+			s.box(root,Vector3(w*0.18+0.02,top+0.02,d*0.12+0.16),Vector3(0.04,0.03,0.05),"9e2a22")
+			s.box(root,Vector3(w*0.36,top+0.04,d*0.15),Vector3(0.16,0.07,0.08),"4e5657")
+			s.tilted_box(root,Vector3(w*0.36-0.1,top+0.02,d*0.15),Vector3(0.24,0.03,0.04),"8a6a42",Vector3(0,0.1,0))
+			for sheet: int in 2:
+				s.tilted_box(root,Vector3(w*0.38+_jitter(0.05),top+0.004+sheet*0.004,-d*0.05+_jitter(0.06)),Vector3(0.36,0.004,0.26),"e4d8af",Vector3(0,_jitter(0.4),0))
 		"offering":
 			for i: int in 3:
 				var at := Vector3((i-1)*w*0.28,top,_jitter(0.05))

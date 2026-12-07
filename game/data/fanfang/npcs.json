@@ -593,6 +593,248 @@
 			}
 		},
 		{
+			"id": "native.npc.livia",
+			"legacy_source": "native: 师娘彩蛋 番坊 T2 (计划 build/plans/师娘彩蛋_番坊_计划.md §3.1–§3.4, owner 2026-12-07「都照推荐」; DECISIONS「盾娘与展翼」) — ES2 has no 铁盾会 (it is the game's own, 番坊 A–D). 莉维娅 is 安敦's daughter-in-law: his only son sailed west to look for 大秦 ten years ago with two men and never came back. She is the guild's shieldsmith — she mends its shields and paints the eagle on every one, the two great shields at the gate too (番坊 B's 大盾, 盾面上漆着一只展翅的鹰). The guild calls her 盾娘. She reads and writes no mark of the seventh chapter (计划 §0 第 3 条); only the spawn's `until` follows 安敦's (大秦人被清走). Name fixed by the owner 2026-12-07 (计划 §8 Q6). 续写.",
+			"name": "莉维娅",
+			"aliases": [
+				"livia",
+				"盾娘",
+				"shield maiden",
+				"女人"
+			],
+			"title": "铁盾会盾匠",
+			"gender": "女性",
+			"age": 39,
+			"long": "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n",
+			"attributes": {
+				"str": 24,
+				"cor": 24,
+				"int": 24,
+				"spi": 22,
+				"cps": 28,
+				"per": 22,
+				"con": 26,
+				"kar": 20
+			},
+			"resources": {
+				"max_kee": 2400,
+				"max_force": 900,
+				"force": 900
+			},
+			"combat_exp": 100000,
+			"force_factor": 0,
+			"attitude": "friendly",
+			"skills": {
+				"sword": 80,
+				"parry": 80,
+				"dodge": 60,
+				"unarmed": 40,
+				"force": 60,
+				"shield-sword": 80
+			},
+			"skill_map": {
+				"sword": "shield-sword",
+				"parry": "shield-sword"
+			},
+			"beats": 2,
+			"always_kept": true,
+			"carry": [
+				{
+					"item": "native:fanfang/rudis",
+					"source": "native: 师娘彩蛋 番坊 T2 (her wooden sword)",
+					"equip": "wield"
+				},
+				{
+					"item": "es2:obj/cloth",
+					"source": "obj/cloth.c",
+					"equip": "wear"
+				}
+			],
+			"accept_fight": [
+				{
+					"say": "我不跟人比划。要喂招，问我「喂招」。",
+					"accept": false
+				}
+			],
+			"inquiry": {
+				"name": [
+					"莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
+				],
+				"here": [
+					"盾坊。会里的盾坏了，送到这儿来；漆掉了，也送到这儿来。\n"
+				],
+				"盾": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了展翼"
+							],
+							"say": "盾举着，剑从盾底下出。记着：这一剑要从挡开始，没挡下东西，就没有这一剑。"
+						},
+						{
+							"asker_marks": [
+								"莉维娅点了头"
+							],
+							"say": "到漆盾的案子前头来。"
+						},
+						{
+							"asker_marks": [
+								"莉维娅要喂招"
+							],
+							"say": "那面没漆的盾在案子边上。要喂招，就来。"
+						},
+						{
+							"asker_marks": [
+								"莉维娅看过你"
+							],
+							"asker_exp_at_least": 200000,
+							"mark_asker": "莉维娅要喂招",
+							"lines": [
+								{
+									"emote": "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗前，对着光看盾面上的白印。"
+								},
+								{
+									"say": "白印叠着白印，数不过来了。你这面盾挡下的，比会里一半的剑手都多。"
+								},
+								{
+									"say": "可你的盾都是正面挨的，没有一处是侧着让开的。"
+								},
+								{
+									"say": "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
+								},
+								{
+									"say": "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+								},
+								{
+									"say": "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"莉维娅看过你"
+							],
+							"asker_exp_at_least": 50000,
+							"mark_asker": "莉维娅要喂招",
+							"lines": [
+								{
+									"emote": "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗前，对着光看盾面上的白印。"
+								},
+								{
+									"say": "白印不少。这面盾跟着你，挨过真刀真枪。"
+								},
+								{
+									"say": "可你的盾都是正面挨的，没有一处是侧着让开的。"
+								},
+								{
+									"say": "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
+								},
+								{
+									"say": "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+								},
+								{
+									"say": "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"莉维娅看过你"
+							],
+							"mark_asker": "莉维娅要喂招",
+							"lines": [
+								{
+									"emote": "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗前，对着光看盾面上的白印。"
+								},
+								{
+									"say": "白印不多，可每一个都深。"
+								},
+								{
+									"say": "可你的盾都是正面挨的，没有一处是侧着让开的。"
+								},
+								{
+									"say": "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
+								},
+								{
+									"say": "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+								},
+								{
+									"say": "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+								}
+							]
+						},
+						{
+							"say": "盾坏了？放下吧，过两天来拿。"
+						}
+					]
+				},
+				"展翼": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了展翼"
+							],
+							"say": "先举盾，等对面砸过来——挡下了，多出来那一手，就出这一剑。重的砸过来的时候，别指望它护你。"
+						},
+						{
+							"asker_marks": [
+								"莉维娅点了头"
+							],
+							"say": "到案子前头来，看我漆鹰。"
+						},
+						{
+							"say": "鹰展翅。漆在盾上的。"
+						}
+					]
+				},
+				"鹰": [
+					"门口那两面大盾上的鹰，是我漆的。会里每一面盾上的鹰，都是我漆的。会首要的鹰，翅膀都得展着。\n"
+				],
+				"会首": [
+					"我公公。他话少，盾的事只说一句：盾不倒，人不倒。\n"
+				],
+				"安敦": [
+					"我公公。他话少，盾的事只说一句：盾不倒，人不倒。\n"
+				],
+				"老塞维": [
+					"老塞维教人举盾，只教正面。他那一辈人，盾是拿来挨的。\n"
+				],
+				"西边": [
+					"会首说，西边没有了。\n"
+				],
+				"漆": [
+					"生漆、松脂、一点桐油。红的是会里的颜色，黄的是鹰嘴和爪子。漆要一层一层上，急不得。\n"
+				]
+			},
+			"calls": [
+				{
+					"after": 1,
+					"reaction": true,
+					"when": {
+						"cond": "shield.livia_welcome"
+					},
+					"not_mark": "莉维娅看过你",
+					"steps": [
+						{
+							"emote": "放下手里的漆刷，朝你左臂上的盾看了一眼，又看了一眼。"
+						},
+						{
+							"say": "铁盾会的？把盾解下来，给我看看。"
+						},
+						{
+							"mark": "莉维娅看过你"
+						}
+					]
+				}
+			],
+			"chat_chance": 3,
+			"chat_msg": [
+				"莉维娅拿小锤沿着一面盾的铁边一下一下地敲，敲平了，翻过来再敲。\n",
+				"莉维娅蘸了一点红漆，在一面盾上描鹰的翅膀，描一笔，退半步看一看。\n",
+				"莉维娅把一面刚漆好的盾挪到炭盆边上，用手背试了试漆面。\n"
+			]
+		},
+		{
 			"id": "native.npc.fire_priest",
 			"legacy_source": "native: 番坊 B (剧情总纲 §3 第七章 ③「拜火祠的祭司只守一条祠规：火前不说谎」; 穆护 is what 唐人 called a Persian fire priest (magus) — the name is a title, 续写; 计划 build/plans/番坊_计划.md §2; DECISIONS「番坊 B」「火前问话」) — 续写",
 			"name": "穆护",

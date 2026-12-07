@@ -472,6 +472,49 @@
 						"refuse_hurt": "你身上带着伤。先去把伤养好，再来拆。",
 						"refuse_family": "你是别派的人。铁盾会的剑法，不拆给外人看。"
 					}
+				},
+				{
+					"skill": "shield-sword",
+					"npc": "native.npc.livia",
+					"master": "native.npc.andun",
+					"when": {
+						"mark": "莉维娅要喂招"
+					},
+					"teach_topic": "喂招",
+					"teach": [
+						"我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。",
+						"挨归挨——盾举着，我砸过来那一下，你就多一手。这一手，别再拿去举盾。",
+						"三回合。拿挡出来的那一手，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。",
+						"血掉到一半，就停。"
+					],
+					"lesson": {
+						"accept": "好。那面没漆的盾，我拿着。站好。",
+						"takes_blows": true,
+						"row": "喂招",
+						"row_hint": "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。没做到，明天再来，不罚。",
+						"at_zone": "fanfang.shield_workshop",
+						"refuse_elsewhere": "院子里人多。到盾坊来。",
+						"guide_moves": "heavy",
+						"rounds": [
+							"第一下来了。盾举好。",
+							"挡下来了？那一手，往我身上用。",
+							"最后一回合。"
+						],
+						"goal": {
+							"earned_blows": 1,
+							"rounds": 3,
+							"kee_floor_percent": 50,
+							"pass_mark": "莉维娅点了头",
+							"fail_mark": "今天没喂成",
+							"retry_at": "dawn",
+							"refuse_again": "今天就到这儿。盾放下，明天再来。"
+						},
+						"player_earned": "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。",
+						"earned": "血掉了一半，那一手还没用到我身上。盾放下，明天再来。",
+						"not_earned": "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。",
+						"refuse_hurt": "你一身是伤，再挨重的就真伤了。养好了再来。",
+						"refuse_family": "这是铁盾会的事。"
+					}
 				}
 			],
 			"hearsay": [

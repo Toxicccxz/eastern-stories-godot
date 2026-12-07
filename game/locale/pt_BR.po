@@ -27060,8 +27060,8 @@ msgstr "O pátio dos fundos não é grande. Junto à parede empilha-se uma torre
 msgid "市集东头的屋子中间裂开一条巷子，往南一路下坡。坡道是黄土夯的，两边是香料铺和胡商客栈的后墙，墙根晒着一排香料口袋，墙头爬着一丛开紫花的藤。坡底一座赭红墙的小寺，寺门口一棵大榕树，气根一根根垂到地上。寺里有时传出一声钟。\n"
 msgstr "Entre as casas do extremo leste do mercado abre-se um beco que desce, ladeira abaixo, para o sul. A rampa é de terra amarela socada, com os muros dos fundos das lojas de especiarias e das estalagens de mercadores dos lados, sacos de especiarias postos a secar ao pé dos muros e uma trepadeira de flores roxas subindo pelo alto. Ao pé da rampa há um templo pequeno de muros vermelho-ocre; diante da porta, uma grande figueira-de-bengala, com raízes aéreas que pendem até o chão, uma a uma. De vez em quando, do templo sai uma badalada de sino.\n"
 
-msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋。\n"
-msgstr "Passada a porta grossa de madeira há um grande pátio quadrado, com o chão coberto de areia e cheio de pegadas. Uma dezena de homens de nariz alto e olhos fundos treina em duplas, escudo na esquerda e espada curta na direita; os escudos se chocam com estrondos secos. Sob o muro norte há uma fileira de suportes de escudos, com os escudos redondos lado a lado; ao pé do muro leste, alguns troncos estão esburacados de tantas pontas de espada. No extremo norte do pátio há uma casa de pedra com a porta aberta: o quarto do chefe.\n"
+#~ msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋。\n"
+#~ msgstr "Passada a porta grossa de madeira há um grande pátio quadrado, com o chão coberto de areia e cheio de pegadas. Uma dezena de homens de nariz alto e olhos fundos treina em duplas, escudo na esquerda e espada curta na direita; os escudos se chocam com estrondos secos. Sob o muro norte há uma fileira de suportes de escudos, com os escudos redondos lado a lado; ao pé do muro leste, alguns troncos estão esburacados de tantas pontas de espada. No extremo norte do pátio há uma casa de pedra com a porta aberta: o quarto do chefe.\n"
 
 msgid "一间石头砌的屋子，不大，屋顶很低。地上铺着一张红底黄花的毡毯，毯子中间一张矮桌，桌上一盏铜灯。墙根靠着一面旧盾，盾面上的鹰只剩一个影子；盾旁边钉着一块木牌，刻着一行弯弯曲曲的字。靠墙一排铺盖卷，卷得整整齐齐。一个白头发的老人坐在矮桌后头。\n"
 msgstr "Uma casa de pedra, pequena, de teto muito baixo. No chão, um tapete de feltro de fundo vermelho com flores amarelas; no centro, uma mesinha baixa com uma lamparina de cobre. Encostado ao pé da parede, um velho escudo cuja águia é agora só uma sombra; junto ao escudo, pregada, uma tabuinha de madeira com uma linha de letras tortas. Contra a parede, uma fileira de rolos de cama, enrolados com esmero. Um velho de cabelos brancos está sentado atrás da mesinha.\n"
@@ -44863,3 +44863,246 @@ msgstr "Com palavras não fica claro. Eu pego um sabre de madeira e te dou algun
 
 msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
 msgstr " pega o seu sabre, tira metade da bainha e examina o fio contra a luz da janela."
+
+msgid "盾坊"
+msgstr "Oficina de escudos"
+
+msgid "漆盾的案子 · 看她漆鹰"
+msgstr "Mesa de pintar escudos · Vê-la pintar a águia"
+
+msgid "「展翼」"
+msgstr "\"Asas abertas\""
+
+msgid "「展翼」只能对战斗中的对手使用。"
+msgstr "\"Asas abertas\" só funciona contra um oponente em luta."
+
+msgid "你的内力不够，使不出「展翼」。"
+msgstr "Sua Força interior não basta para usar \"Asas abertas\"."
+
+msgid "$N盾不放下，盾沿往外一展，像鹰张开了翅膀——「展翼」！剑从盾底下直出，奔$n而去！"
+msgstr "$N{:o} mantém o escudo erguido e abre a borda para fora, como uma águia que estende as asas — \"Asas abertas\"! A espada sai reta por baixo do escudo, {n:direto contra você|direto contra $n{:o}}!"
+
+msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
+msgstr "Só no turno que a Defesa ganha: o escudo continua erguido e a espada sai por baixo; o golpe causa dano como um Pesado, e os golpes te pegam como se você estivesse em Guarda; no anel conta como Guarda, então um Pesado ainda vence. Não ganha turnos extras; usa {force} de Força interior"
+
+msgid "我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。"
+msgstr "Eu só dou os pesados: Investida de escudo, Sob o escudo, um atrás do outro no seu escudo. Pesado vence Guarda: de escudo erguido, você vai ter que aguentar."
+
+msgid "挨归挨——盾举着，我砸过来那一下，你就多一手。这一手，别再拿去举盾。"
+msgstr "Aguentar, você vai aguentar — mas, de escudo erguido, cada golpe que eu descer nele te dá um turno a mais. E esse turno, não gaste erguendo o escudo de novo."
+
+msgid "三回合。拿挡出来的那一手，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。"
+msgstr "Três rodadas. Me fira uma vez com o turno que a defesa te ganha. Conseguiu, eu te mostro uma coisa; não conseguiu, volte amanhã."
+
+msgid "血掉到一半，就停。"
+msgstr "Perdeu metade do sangue, a gente para."
+
+msgid "好。那面没漆的盾，我拿着。站好。"
+msgstr "Certo. Eu fico com o escudo sem pintura. Fique em posição."
+
+msgid "血掉了一半，那一手还没用到我身上。盾放下，明天再来。"
+msgstr "Metade do sangue foi embora e aquele turno nunca chegou em mim. Abaixe o escudo e volte amanhã."
+
+msgid "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。"
+msgstr "Três rodadas. Defender, você defendeu, mas aquele turno não me feriu. Abaixe o escudo e volte amanhã."
+
+msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
+msgstr "...Feriu. Então o turno que uma defesa ganha pode ferir, afinal. Venha até a mesa de pintar escudos e me veja pintar uma águia."
+
+msgid "你一身是伤，再挨重的就真伤了。养好了再来。"
+msgstr "Você está coberto de ferimentos; se levar outro pesado, vai se machucar de verdade. Cure-se e volte."
+
+msgid "这是铁盾会的事。"
+msgstr "Isso é assunto da Irmandade do Escudo de Ferro."
+
+msgid "院子里人多。到盾坊来。"
+msgstr "O pátio está cheio de gente. Venha à oficina."
+
+msgid "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。没做到，明天再来，不罚。"
+msgstr "{npc}{:o} só dá golpes pesados no seu escudo; em três rodadas, fira-a uma vez com o turno que a Defesa te ganha, sem perder metade do sangue. Se não conseguir, volte amanhã, sem castigo."
+
+msgid "今天就到这儿。盾放下，明天再来。"
+msgstr "Por hoje chega. Abaixe o escudo e volte amanhã."
+
+msgid "第一下来了。盾举好。"
+msgstr "Lá vai o primeiro. Erga bem o escudo."
+
+msgid "挡下来了？那一手，往我身上用。"
+msgstr "Defendeu? Então use esse turno em mim."
+
+msgid "铁盾会的盾坊"
+msgstr "A oficina da Irmandade do Escudo de Ferro"
+
+msgid "铁盾会院子西头的盾坊里，漆盾的女人朝你的盾看了一眼。"
+msgstr "Na oficina de escudos, no extremo oeste do pátio da Irmandade do Escudo de Ferro, a mulher que pinta os escudos dá uma olhada no seu."
+
+msgid "在盾坊问莉维娅「盾」。"
+msgstr "Pergunte a Lívia sobre \"Escudo\" na oficina de escudos."
+
+msgid "会里的人叫她盾娘。铁盾会每一面盾上的鹰，都是她漆的。"
+msgstr "Na irmandade a chamam de Escudeira. Cada águia de cada escudo da Irmandade do Escudo de Ferro foi pintada por ela."
+
+msgid "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。"
+msgstr "Treine com Lívia na oficina de escudos: em três rodadas, fira-a uma vez com o turno que a Defesa te ganha, sem perder metade do sangue."
+
+msgid "她说你的盾都是正面挨的：「挡下来的那一手，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一手。"
+msgstr "Ela diz que seu escudo recebeu tudo de frente: \"O turno que a defesa te ganha, você só gasta erguendo o escudo de novo.\" Ela só dá golpes pesados no seu escudo — Pesado vence Guarda, então de escudo erguido você tem que aguentar, mas cada golpe que aguenta também te dá um turno a mais."
+
+msgid "到漆盾的案子前头，看莉维娅漆鹰。"
+msgstr "Vá até a mesa de pintar escudos e veja Lívia pintar uma águia."
+
+msgid "挡出来的那一手伤到了她。她要你到案子前头去，看她漆一只鹰。"
+msgstr "O turno que a defesa te ganhou a feriu. Ela quer você na mesa, para vê-la pintar uma águia."
+
+msgid "从莉维娅那里学到了铁盾剑法的「展翼」"
+msgstr "Aprendeu com Lívia \"Asas abertas\", da Espada do escudo de ferro"
+
+msgid "一把练剑用的木剑，照着大秦短剑的样子削的：剑身宽而直，剑尖是个三角，没开刃。硬木的，叫盾沿磕得坑坑洼洼，剑柄缠的皮条磨得发亮。\n"
+msgstr "Uma espada de madeira de treino, talhada à imagem da espada curta de Daqin: lâmina larga e reta, ponta triangular, sem fio. É de madeira dura, amassada pelas bordas dos escudos, e a tira de couro do cabo está gasta e brilhante.\n"
+
+msgid "莉维娅"
+msgstr "Lívia"
+
+msgid "铁盾会盾匠"
+msgstr "Escudeira da Irmandade do Escudo de Ferro"
+
+msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
+msgstr "Uma mulher de Daqin de uns trinta e oito, trinta e nove anos, o cabelo castanho trançado numa única trança grossa enrolada na nuca e envolta num velho pano azul. Olhos cinza-azulados e nariz alto, como os homens da irmandade. Traz amarrado à cintura um avental de couro todo salpicado de laca — vermelha, amarela, preta, seca camada sobre camada. Entre os dedos tem laca que não sai com água, e a base do polegar direito é calejada de tanto martelo. Na irmandade a chamam de \"a Escudeira\".\n"
+
+msgid "我不跟人比划。要喂招，问我「喂招」。"
+msgstr "Eu não luto com as pessoas. Se quer treinar, me pergunte sobre \"Dar golpes\"."
+
+msgid "莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
+msgstr "Lívia. Na irmandade me chamam de Escudeira — quando o apelido pega, ninguém mais usa o nome.\n"
+
+msgid "盾坊。会里的盾坏了，送到这儿来；漆掉了，也送到这儿来。\n"
+msgstr "A oficina de escudos. Quando um escudo da irmandade quebra, vem para cá; quando a pintura sai, também vem para cá.\n"
+
+msgid "盾举着，剑从盾底下出。记着：这一剑要从挡开始，没挡下东西，就没有这一剑。"
+msgstr "Escudo erguido, espada por baixo dele. Lembre: esse golpe começa com uma defesa. Se não defendeu nada, não tem golpe."
+
+msgid "到漆盾的案子前头来。"
+msgstr "Venha até a mesa de pintar escudos."
+
+msgid "那面没漆的盾在案子边上。要喂招，就来。"
+msgstr "O escudo sem pintura está ao lado da mesa. Quando quiser treinar, venha."
+
+msgid "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗前，对着光看盾面上的白印。"
+msgstr " pega seu escudo, vira-o e bate aqui e ali com os nós dos dedos; depois o ergue contra a janela e olha contra a luz as marcas brancas da face."
+
+msgid "白印叠着白印，数不过来了。你这面盾挡下的，比会里一半的剑手都多。"
+msgstr "Marcas brancas sobre marcas brancas, já nem dá para contar. Esse seu escudo segurou mais que metade dos espadachins da irmandade."
+
+msgid "可你的盾都是正面挨的，没有一处是侧着让开的。"
+msgstr "Mas seu escudo recebeu tudo de frente. Nem uma marca onde tenha desviado algo de lado."
+
+msgid "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
+msgstr "Quem te ensinou a segurar o escudo assim? O Velho Sevi? ...A geração dele segura todo mundo assim: aguentar de frente — enquanto o escudo está de pé, você está."
+
+msgid "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
+msgstr "De tanto aguentar de frente, o escudo racha. E o turno que a defesa te ganha, você só gasta erguendo o escudo de novo — você aguenta, mas não mata."
+
+msgid "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
+msgstr "O turno que um escudo erguido ganha só conta se puder ferir. Vou pegar um escudo sem pintura e te dar uns golpes: só dou os pesados, no seu escudo. Em três rodadas, me fira uma vez com o turno que a defesa te ganha."
+
+msgid "白印不少。这面盾跟着你，挨过真刀真枪。"
+msgstr "Bastantes marcas brancas. Esse escudo já esteve em lutas de verdade com você."
+
+msgid "白印不多，可每一个都深。"
+msgstr "Poucas marcas brancas, mas cada uma é funda."
+
+msgid "盾坏了？放下吧，过两天来拿。"
+msgstr "Escudo quebrado? Deixe aqui e venha buscar daqui a uns dias."
+
+msgid "展翼"
+msgstr "Asas abertas"
+
+msgid "先举盾，等对面砸过来——挡下了，多出来那一手，就出这一剑。重的砸过来的时候，别指望它护你。"
+msgstr "Primeiro ergue o escudo e espera que desçam alguma coisa nele — defende, e com o turno que isso te ganha, dá esse golpe. Quando vier um pesado, não conte com ele para te proteger."
+
+msgid "到案子前头来，看我漆鹰。"
+msgstr "Venha até a mesa e me veja pintar a águia."
+
+msgid "鹰展翅。漆在盾上的。"
+msgstr "A águia de asas abertas. A que está pintada nos escudos."
+
+msgid "鹰"
+msgstr "Águia"
+
+msgid "门口那两面大盾上的鹰，是我漆的。会里每一面盾上的鹰，都是我漆的。会首要的鹰，翅膀都得展着。\n"
+msgstr "As águias daqueles dois escudos grandes da entrada, fui eu que pintei. A águia de cada escudo da irmandade, fui eu que pintei. O chefe quer todas as águias de asas abertas.\n"
+
+msgid "我公公。他话少，盾的事只说一句：盾不倒，人不倒。\n"
+msgstr "Meu sogro. Fala pouco, e de escudos diz uma coisa só: enquanto o escudo está de pé, o homem está de pé.\n"
+
+msgid "老塞维教人举盾，只教正面。他那一辈人，盾是拿来挨的。\n"
+msgstr "O Velho Sevi ensina a segurar o escudo de frente, e só. Para a geração dele, escudo é para levar golpe.\n"
+
+msgid "会首说，西边没有了。\n"
+msgstr "O chefe diz que no oeste não sobrou nada.\n"
+
+msgid "漆"
+msgstr "Laca"
+
+msgid "生漆、松脂、一点桐油。红的是会里的颜色，黄的是鹰嘴和爪子。漆要一层一层上，急不得。\n"
+msgstr "Laca crua, resina de pinho, um pouco de óleo de tungue. O vermelho é a cor da irmandade; o amarelo é para o bico e as garras. A laca vai camada por camada — não dá para ter pressa.\n"
+
+msgid "放下手里的漆刷，朝你左臂上的盾看了一眼，又看了一眼。"
+msgstr " larga o pincel de laca e olha o escudo no seu braço esquerdo, e olha de novo."
+
+msgid "铁盾会的？把盾解下来，给我看看。"
+msgstr "Da Irmandade do Escudo de Ferro? Tire o escudo e me deixe ver."
+
+msgid "莉维娅拿小锤沿着一面盾的铁边一下一下地敲，敲平了，翻过来再敲。\n"
+msgstr "Lívia bate com um martelinho ao longo da borda de ferro de um escudo, golpe a golpe; deixa plana, vira e bate de novo.\n"
+
+msgid "莉维娅蘸了一点红漆，在一面盾上描鹰的翅膀，描一笔，退半步看一看。\n"
+msgstr "Lívia molha o pincel num pouco de laca vermelha e traça a asa de uma águia num escudo — um traço, e meio passo para trás para olhar.\n"
+
+msgid "莉维娅把一面刚漆好的盾挪到炭盆边上，用手背试了试漆面。\n"
+msgstr "Lívia leva para perto do braseiro um escudo recém-laqueado e testa a superfície com as costas da mão.\n"
+
+msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出一个个脚印。十来个高鼻深目的汉子两两对着练，左手盾右手短剑，盾撞在一起砰砰地响。北墙下一排盾牌架，架上的圆盾一面挨一面；东墙根几根木桩让剑尖戳得坑坑洼洼。院子北头一间石屋，门敞着——那是会首的屋；西头一间矮屋挂着油布帘子，飘出一股生漆的味儿。\n"
+msgstr "Passada a porta grossa de madeira há um grande pátio quadrado, com o chão coberto de areia e cheio de pegadas. Uma dezena de homens de nariz alto e olhos fundos treina em duplas, escudo na esquerda e espada curta na direita; os escudos se chocam com estrondos secos. Sob o muro norte há uma fileira de suportes de escudos, com os escudos redondos lado a lado; ao pé do muro leste, alguns troncos estão esburacados de tantas pontas de espada. No extremo norte do pátio há uma casa de pedra com a porta aberta: o quarto do chefe. No extremo oeste, um quarto baixo tem uma cortina de oleado, e de dentro sai um cheiro de laca crua.\n"
+
+msgid "院子西头隔出来的一间矮屋，门上没有门板，只挂一块油布帘子。屋里一股生漆和松脂的味儿。靠墙的架子上竖着十几面等着修的圆盾，有的裂了边，有的脱了漆；窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样。墙角一盆炭火，烘着刚上过漆的盾面。地上一层木屑和铁屑，扫过，又落了一层。往东回到院子。\n"
+msgstr "Um quarto baixo separado no extremo oeste do pátio; a entrada não tem porta, só uma cortina de oleado. Dentro cheira a laca crua e a resina de pinho. Contra a parede, numa estante, há uma dúzia de escudos redondos esperando conserto, uns com a borda rachada, outros com a pintura descascando; sob a janela há uma mesa comprida com potes de laca, pincéis, um martelinho e umas águias desenhadas a carvão. Num canto, um braseiro seca as faces de escudos recém-laqueados. O chão está coberto de lascas de madeira e limalha de ferro — varre-se, e cai de novo. A leste se volta ao pátio.\n"
+
+msgid "漆盾的案子"
+msgstr "Mesa de pintar escudos"
+
+msgid "看她漆鹰"
+msgstr "Vê-la pintar a águia"
+
+msgid "案子上那面盾的漆干了：一只鹰，两边翅膀都张着，盾沿底下露出一截剑尖。\n"
+msgstr "A laca do escudo da mesa secou: uma águia com as duas asas abertas e, sob a borda do escudo, aparece uma ponta de espada.\n"
+
+msgid "从架上取下一面新盾，搁在案子上，蘸了漆，一笔一笔地描那只鹰。"
+msgstr " tira um escudo novo da estante, põe na mesa, molha o pincel e pinta a águia, traço a traço."
+
+msgid "会首要的鹰，翅膀都是展着的。你看——翅膀一张开，盾沿就往外撑，盾面还在前头。"
+msgstr "O chefe quer as águias dele de asas abertas. Olhe — quando as asas se abrem, a borda empurra para fora, e a face do escudo continua na frente."
+
+msgid "她把盾竖起来，左臂一套，盾沿往外一撑，右手的木剑从盾底下直刺出来，剑尖停在你胸前一寸。\n"
+msgstr "Ela põe o escudo de pé, enfia o braço esquerdo, empurra a borda para fora, e a espada de madeira da mão direita sai reta por baixo do escudo — a ponta para a um dedo do seu peito.\n"
+
+msgid "盾不放下，剑从底下出。这一剑照重的伤人；可你人还在盾后头，对面看你，还是一面盾。"
+msgstr "Escudo erguido, espada por baixo. Esse golpe fere como um pesado; mas você continua atrás do escudo, e para quem está na sua frente, você continua sendo um escudo."
+
+msgid "只是一样：这一剑得是挡出来的那一手。盾没挡下东西，就没有这一剑。"
+msgstr "Só uma coisa: esse golpe tem que ser o turno que uma defesa te ganha. Se o escudo não defendeu nada, não tem golpe."
+
+msgid "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一手，能伤人。"
+msgstr "E mais uma: se descerem algo pesado nele, o escudo se abre do mesmo jeito. Esse golpe não te protege; ele só faz o turno que a defesa te ganha poder ferir."
+
+msgid "把盾放回案子上，接着描那只鹰的另一边翅膀。"
+msgstr " põe o escudo de volta na mesa e continua pintando a outra asa da águia."
+
+msgid "这一剑，叫「展翼」。"
+msgstr "Esse golpe se chama \"Asas abertas\"."
+
+msgid "案子上摆着漆罐和刷子，莉维娅不在。没漆完的鹰，你不该动它。\n"
+msgstr "Na mesa há potes de laca e pincéis; Lívia não está. A águia pela metade não é sua para mexer.\n"
+
+msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
+msgstr "Uma mesa comprida com potes de laca, pincéis e um escudo pintado pela metade: uma águia com uma asa já laqueada e a outra ainda em traços de carvão.\n"

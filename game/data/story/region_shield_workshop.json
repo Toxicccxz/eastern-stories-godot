@@ -1,0 +1,87 @@
+{
+	"quests": [
+		{
+			"id": "region.shield_workshop",
+			"title": "铁盾会的盾坊",
+			"line": "region",
+			"region": "番坊",
+			"sources": [
+				"native: 师娘彩蛋 番坊 T2 (计划 build/plans/师娘彩蛋_番坊_计划.md §3.1–§3.4, owner 2026-12-07「都照推荐」; DECISIONS「盾娘与展翼」) — 包 T2: the 盾坊, her reading of the shield, the 喂招 and 「展翼」; the night on the cliff is 包 T3."
+			],
+			"summary": "铁盾会院子西头的盾坊里，漆盾的女人朝你的盾看了一眼。",
+			"starts": {
+				"mark": "莉维娅看过你"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "ask",
+					"objective": "在盾坊问莉维娅「盾」。",
+					"done": {
+						"any": [
+							{
+								"mark": "莉维娅要喂招"
+							},
+							{
+								"mark": "莉维娅点了头"
+							},
+							{
+								"mark": "学了展翼"
+							}
+						]
+					},
+					"text": "会里的人叫她盾娘。铁盾会每一面盾上的鹰，都是她漆的。",
+					"target": {
+						"map": "fanfang.shield_hall",
+						"zone": "fanfang.shield_workshop",
+						"npcs": [
+							"native.npc.livia"
+						]
+					}
+				},
+				{
+					"id": "trial",
+					"objective": "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。",
+					"done": {
+						"any": [
+							{
+								"mark": "莉维娅点了头"
+							},
+							{
+								"mark": "学了展翼"
+							}
+						]
+					},
+					"text": "她说你的盾都是正面挨的：「挡下来的那一手，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一手。",
+					"target": {
+						"map": "fanfang.shield_hall",
+						"zone": "fanfang.shield_workshop",
+						"npcs": [
+							"native.npc.livia"
+						]
+					}
+				},
+				{
+					"id": "learn",
+					"objective": "到漆盾的案子前头，看莉维娅漆鹰。",
+					"done": {
+						"mark": "学了展翼"
+					},
+					"text": "挡出来的那一手伤到了她。她要你到案子前头去，看她漆一只鹰。",
+					"target": {
+						"map": "fanfang.shield_hall",
+						"zone": "fanfang.shield_workshop",
+						"npcs": [
+							"native.npc.livia"
+						]
+					},
+					"reward": {
+						"deed": "从莉维娅那里学到了铁盾剑法的「展翼」"
+					}
+				}
+			]
+		}
+	]
+}
