@@ -15,7 +15,7 @@ const MapPlaces := preload("res://tests/support/map_places.gd")
 const MAPS: Dictionary = {
 	&"choyin.town": 29, &"choyin.hotel_house": 1, &"choyin.yamen_compound": 3, &"choyin.temple_altar": 1, &"choyin.hotel_2f": 1, &"choyin.hotel_3f": 1,
 	&"choyin.tree_hollow": 3, &"choyin.lion_cave": 1, &"choyin.east": 8, &"choyin.club_house": 2, &"choyin.furnace": 1, &"choyin.guye": 3,
-	&"choyin.crown": 1, &"choyin.cliff_cave": 1, &"choyin.summit": 1, &"choyin.valley": 4, &"choyin.gu_cottage": 2, &"choyin.wupeng": 2,
+	&"choyin.crown": 1, &"choyin.cliff_cave": 1, &"choyin.summit": 1, &"choyin.valley": 4, &"choyin.gu_cottage": 2, &"choyin.wupeng": 2, &"choyin.huxin": 1,
 }
 ## Each map's way in for the handoff check: zone and spawn point.
 const ENTRIES: Dictionary = {
@@ -59,7 +59,7 @@ func _test_data() -> void:
 		if String(zone.zone_id).begins_with("choyin."):
 			maps[zone.map_id] = maps.get(zone.map_id, 0) + 1
 			_check(zone.room_ids().size() == 1 and catalog.room(zone.room_ids()[0]) != null, "%s: one room" % zone.zone_id)
-	_check(maps == MAPS, "63 rooms on eighteen maps (the 福林楼's ground floor, the 草堂 with its yard and 七娘's shore and boat on their own): %s" % maps)
+	_check(maps == MAPS, "64 rooms on nineteen maps (the 福林楼's ground floor, the 草堂 with its yard, 七娘's shore and boat and the lake's middle on their own): %s" % maps)
 	_check(catalog.zone_of_room(&"es2:d/choyin/stonehole") == null, "the 石室 has no way in: not placed")
 	_check(catalog.region(&"choyin").display_name == "乔阴县城" and catalog.region(&"choyin_east").display_name == "乔阴东郊" and catalog.region(&"guye").display_name == "姑射山", "乔阴县城, 乔阴东郊, 姑射山")
 	_check(catalog.portal(&"sunhill.road1.east").destination_zone_id == &"choyin.n_gate" and catalog.portal(&"choyin.n_gate.west").destination_zone_id == &"sunhill.road1", "the foot of the hill east to the 北门, and back")
