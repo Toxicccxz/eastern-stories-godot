@@ -76,13 +76,26 @@ class SchoolGuide:
 	var refuse_elsewhere: String = ""
 	var row: String = ""
 	var row_hint: String = ""
+	## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a goal of blows instead of hands (`goal.earned_blows`;
+	## 莉维娅's 喂招): passed once the player landed this many blows, each drawing kee, with a hand the
+	## guide's school won them — so the player's blows draw kee too (no wound) — instead of winning
+	## `goal_earned` hands. A goal has one of the two.
+	var goal_earned_blows: int = 0
+	## 师娘彩蛋 番坊 T2: the one kind of move the guide plays in its lesson (`lesson.guide_moves`: 莉维娅
+	## strikes only 重), off its school's line; &"" as ever.
+	var guide_tag: StringName = &""
 
 	func rounds_count() -> int:
 		return rounds.size()
 
 	## Whether the lesson has a goal (passed or failed) rather than three rounds to show.
 	func has_goal() -> bool:
-		return goal_earned > 0
+		return goal_earned > 0 or goal_earned_blows > 0
+
+	## Whether the player's blows paid with the hand their school won draw kee in the lesson (a goal
+	## of blows landed; the scheduler leaves the other blows harmless).
+	func player_bleeds_guide() -> bool:
+		return goal_earned_blows > 0
 
 	## The rounds the lesson runs at most: its goal's, else `default_rounds` (the three).
 	func lesson_rounds(default_rounds: int) -> int:
@@ -162,16 +175,22 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 				lesson.fail("at_zone", "a zone the lesson is given in and what the guide says elsewhere go together")
 			guide.row = lesson.text("row")
 			guide.row_hint = lesson.text("row_hint")
+			guide.guide_tag = StringName(lesson.text("guide_moves"))
+			if not guide.guide_tag.is_empty() and not CombatMoveTags.ALL.has(guide.guide_tag):
+				lesson.fail("guide_moves", "a move tag (quick, heavy, feint, guard)")
 			var goal: ContentRecordReader = lesson.child("goal")
 			if goal != null:
-				guide.goal_earned = goal.required_integer("earned")
+				guide.goal_earned = goal.integer("earned", 0)
+				guide.goal_earned_blows = goal.integer("earned_blows", 0)
+				if (guide.goal_earned > 0) == (guide.goal_earned_blows > 0):
+					goal.fail("earned", "a goal of hands won (earned) or of blows landed with them (earned_blows), one of the two")
 				guide.goal_rounds = goal.required_integer("rounds")
 				guide.kee_floor_percent = goal.required_integer("kee_floor_percent")
 				guide.pass_mark = goal.required_text("pass_mark")
 				guide.fail_mark = goal.required_text("fail_mark")
 				guide.retry_at = StringName(goal.required_text("retry_at"))
 				guide.refuse_again = goal.required_text("refuse_again")
-				if guide.goal_earned <= 0 or guide.goal_rounds < guide.goal_earned:
+				if guide.goal_rounds < maxi(1, maxi(guide.goal_earned, guide.goal_earned_blows)):
 					goal.fail("rounds", "a goal of hands won, one a round at most, within its rounds")
 				if guide.kee_floor_percent <= 0 or guide.kee_floor_percent >= 100:
 					goal.fail("kee_floor_percent", "a percent from 1 to 99")

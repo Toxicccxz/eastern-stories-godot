@@ -122,7 +122,19 @@ var _lesson_takes_blows: bool = false
 ## 师娘彩蛋 花紫会 H2: a lesson with a goal (七娘's 讨三手): the guide's blows take kee (spare_life),
 ## the player's draw none (CombatRoundModifiers.Fighter.harmless).
 var _lesson_draws_blood: bool = false
+## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a trial whose goal is a blow landed with the hand the
+## school won (莉维娅's 喂招): the player's blows paid with that hand draw kee (no wound), the
+## others land harmless as ever (her floor cannot end the trial first); the guide draws only moves
+## of `_lesson_guide_tag` (&"": as ever), off its school's line.
+var _lesson_player_bleeds: bool = false
+var _lesson_guide_tag: StringName = &""
 var _earned_counts: Dictionary[StringName, int] = {}
+## 师娘彩蛋 番坊 T2: the blows each fighter landed (drawing kee) with a hand its school won this
+## fight — the move or perform paid with that hand (it is what is left of the round).
+var _earned_landed: Dictionary[StringName, int] = {}
+## 师娘彩蛋 番坊 T2: who holds another kind for the rest of a round (a perform's counts_as: 「展翼」's
+## 守), [round index, tag].
+var _held_as: Dictionary[StringName, Array] = {}
 var _note_habit: Callable = Callable()
 var _note_wound: Callable = Callable()
 ## 战斗拍数 E (DECISIONS「战斗拍数 E · 重招」): who stands open after a 重 of theirs was dodged
@@ -219,17 +231,24 @@ func beat_rules() -> CombatBeatRules:
 ## 战斗拍数 D: the guide `guide_id` says `lines_for_round.call(index)` (0 the first round; ""
 ## says nothing) as each round begins, as its own line in the record; `takes_blows`: it
 ## neither dodges nor parries (师娘彩蛋 花紫会 H1); `draws_blood`: the blows take kee as a story
-## trial's do — no wound, no condition (a lesson with a goal, 师娘彩蛋 花紫会 H2). Configured once.
-func configure_lesson(guide_id: StringName, lines_for_round: Callable, takes_blows: bool = false, draws_blood: bool = false) -> bool:
+## trial's do — no wound, no condition (a lesson with a goal, 师娘彩蛋 花紫会 H2); `player_bleeds`:
+## the player's blows draw kee too, `guide_tag`: the guide draws only moves of that kind (莉维娅's
+## 喂招, 师娘彩蛋 番坊 T2). Configured once.
+func configure_lesson(guide_id: StringName, lines_for_round: Callable, takes_blows: bool = false, draws_blood: bool = false, player_bleeds: bool = false, guide_tag: StringName = &"") -> bool:
 	if _accumulated_input_seconds != 0.0 or _rounds_completed > 0:
 		return false
 	_lesson_guide_id = guide_id
 	_lesson_lines = lines_for_round
 	_lesson_takes_blows = takes_blows
 	_lesson_draws_blood = draws_blood
+	_lesson_player_bleeds = draws_blood and player_bleeds
+	_lesson_guide_tag = guide_tag
 	if draws_blood:
 		_modifiers.harmless = false
 		_modifiers.spare_life = true
+	# 师娘彩蛋 番坊 T2: a plan drawn before the guide kept to one kind is drawn again (the next wait).
+	if not guide_tag.is_empty():
+		_plans.erase(guide_id)
 	# 师娘彩蛋第二批 Z1: the guide's plan drawn as the fight opened carries out every beat.
 	var plan: CombatNpcBeatPlan = _plans.get(guide_id)
 	if plan != null:
@@ -264,6 +283,26 @@ func rounds_completed() -> int:
 ## The beats `actor_id` won by its school this fight.
 func earned_count(actor_id: StringName) -> int:
 	return _earned_counts.get(actor_id, 0)
+
+
+## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): the blows `actor_id` landed with a hand its school won
+## this fight (each drew kee).
+func earned_landed_count(actor_id: StringName) -> int:
+	return _earned_landed.get(actor_id, 0)
+
+
+## 师娘彩蛋 番坊 T2: whether paying `cost` out of `beats` spends a hand the school won (the won
+## hands are the last of the round).
+static func _pays_earned(beats: CombatRoundBeats, cost: int) -> bool:
+	return beats != null and not beats.earned.is_empty() and beats.remaining - maxi(1, cost) < beats.earned.size()
+
+
+## 师娘彩蛋 番坊 T2: `actor_id` paid with a hand its school won: each of `blows` ([victim, kee]) at
+## someone else counts.
+func _note_earned_landed(actor_id: StringName, blows: Array) -> void:
+	for blow: Array in blows:
+		if blow.size() >= 2 and blow[0] != actor_id and int(blow[1]) > 0:
+			_earned_landed[actor_id] = _earned_landed.get(actor_id, 0) + 1
 
 
 ## The NPCs' fight styles (CombatStyleTable.style_of() behind `style_for`), configured once.
@@ -835,9 +874,13 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		# 师娘彩蛋 花紫会 H2: 「解缆」 is a 守 held until the next blow at them or the round's end.
 		if _untied.has(_player_id):
 			mine.move_tag = CombatMoveTags.GUARD
+		# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): 「展翼」 played: its kind (守) held for the rest of the round.
+		var held: Array = _held_as.get(_player_id, [])
+		if held.size() == 2 and int(held[0]) == _rounds_completed and _round_running:
+			mine.move_tag = held[1]
 		if mine.move_tag == CombatMoveTags.GUARD:
 			mine.add(0, 0, bonus, bonus)
-		mine.harmless = _lesson_draws_blood
+		mine.harmless = _lesson_draws_blood and not _lesson_player_bleeds
 	for binding: CombatSliceCharacterBinding in bindings:
 		if binding == null or binding.is_user or binding.character_id == _player_id:
 			continue
@@ -877,7 +920,16 @@ func _counter_with(request: CombatTacticalRequest) -> void:
 	if request == null or request.category != CombatTacticalRequest.Category.MARTIAL_SPECIAL or _player_id.is_empty() or _one_beat():
 		return
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(request.action_id))
-	if perform == null or not perform.counters_target:
+	if perform == null:
+		return
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a blow of one kind counted as another (「展翼」: the
+	# heaviest 重 for its damage, a 守 for the ring and its aim).
+	if not perform.strikes_with.is_empty():
+		var mine: CombatRoundModifiers.Fighter = _modifiers.side(_player_id)
+		mine.strike_tag = perform.strikes_with
+		mine.strike_heaviest = true
+		mine.ring_tag = perform.counts_as
+	if not perform.counters_target:
 		return
 	var target_id: StringName = request.target_id if not request.target_id.is_empty() else _encounter.current_target_for(_player_id)
 	_modifiers.side(_player_id).strike_tag = countering_tag(target_id)
@@ -1060,6 +1112,9 @@ func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandom
 	var action: StringName = &""
 	var from_line: bool = false
 	var fired: bool = false
+	# 师娘彩蛋 番坊 T2: a guide keeping to one kind in its trial (莉维娅's 重) plays off its school's line.
+	var kept_to: StringName = _lesson_guide_tag if actor.character_id == _lesson_guide_id else &""
+	line_off = line_off or not kept_to.is_empty()
 	if skeleton != null and skeleton.has_npc_line() and not line_off and skeleton.npc_fires(me, target_state):
 		fired = true
 		var function_id: StringName = CombatBeatRules.perform_of(skeleton.npc_do)
@@ -1081,13 +1136,16 @@ func _draw_entry(actor: CombatSliceCharacterBinding, random_source: CombatRandom
 		var excluded: Array[StringName] = []
 		if set != null and not _one_beat():
 			var pool: Array[StringName] = []
-			if skeleton != null and not fired:
+			if skeleton != null and not fired and kept_to.is_empty():
 				pool = skeleton.npc_else_pool
 			var open: int = 0
 			for move: CombatActionDefinition in set.actions():
-				var out: bool = _beat_rules.cost_of_tag(move.tag) > budget
+				# A guide kept to one kind keeps to it on a short beat too: a cost above what is left
+				# takes the rest of the round (CombatRoundBeats.spend), so a 重 on her last hand still goes.
+				var out: bool = _beat_rules.cost_of_tag(move.tag) > budget and kept_to.is_empty()
 				out = out or (skeleton != null and skeleton.is_locked(move.action_id, me))
 				out = out or (not pool.is_empty() and not pool.has(move.action_id))
+				out = out or (not kept_to.is_empty() and move.tag != kept_to)
 				if out:
 					excluded.append(move.action_id)
 				elif move.action_id != after:
@@ -1133,7 +1191,9 @@ func _revise_entry(actor: CombatSliceCharacterBinding, entry: CombatNpcBeatPlan.
 	var me: CombatSkeletonState = _skeleton_state(actor.character_id)
 	var changed: bool = false
 	# 师娘彩蛋 番坊 G1: a line of the next round (蓄's own_held) is never revised in this one.
-	if skeleton.has_npc_line() and not skeleton.line_reads_next_round():
+	# 师娘彩蛋 番坊 T2: a guide keeping to one kind in its trial plays off its line (_draw_entry).
+	var kept: bool = actor.character_id == _lesson_guide_id and not _lesson_guide_tag.is_empty()
+	if skeleton.has_npc_line() and not skeleton.line_reads_next_round() and not kept:
 		var fires: bool = skeleton.npc_fires(me, _skeleton_states.get(_target_of(actor, bindings)))
 		changed = fires != entry.from_line
 	if not entry.is_perform() and skeleton.is_locked(entry.action, me):
@@ -1396,6 +1456,9 @@ func advance(
 		if queued != null:
 			_fill_modifiers(bindings)
 			_counter_with(queued.request)
+			# 师娘彩蛋 番坊 T2: in a trial whose guide bleeds, an order off the won hand lands harmless too.
+			if _lesson_player_bleeds and _round_running and not _one_beat():
+				_modifiers.side(_player_id).harmless = not _pays_earned(beats_now(_player_id, bindings), _beat_rules.cost_of_action(cost_key_of(queued.request.category, queued.request.action_id)))
 		tactical_result = _tactical.process_command_boundary(bindings, random_source, effect_registry)
 		if tactical_result != null and tactical_result.outcome == CombatTacticalExecutionResult.Outcome.DISENGAGED:
 			if boundary != null:
@@ -1405,9 +1468,12 @@ func advance(
 			return CombatSchedulerAdvanceResult.new(CombatSchedulerAdvanceResult.Outcome.ADVANCED_NO_OPPORTUNITY)
 	if boundary != null and tactical_result != null and not (tactical_result.joiners.is_empty() and tactical_result.allies.is_empty() and tactical_result.joins.is_empty()):
 		boundary.admit(bindings, tactical_result)
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): whether the order that ran was paid with the hand the school won.
+	var paid_earned: bool = false
 	# 战斗拍数 B: the order that ran costs its beats.
 	if tactical_result != null and tactical_result.outcome == CombatTacticalExecutionResult.Outcome.APPLIED and queued != null:
 		var key: StringName = cost_key_of(queued.request.category, queued.request.action_id)
+		paid_earned = _round_running and not _one_beat() and _pays_earned(beats_now(_player_id, bindings), _beat_rules.cost_of_action(key))
 		# 师娘彩蛋第二批 B1: a perform played in another's busy (「回锋」) is played in a hand of that
 		# busy: it costs no hand of the player's and pays none of the busy (the busy goes on as it was).
 		var in_busy: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(queued.request.action_id)) if queued.request.category == CombatTacticalRequest.Category.MARTIAL_SPECIAL else null
@@ -1430,6 +1496,9 @@ func advance(
 			# 师娘彩蛋 花紫会 H2: 「解缆」 played: the next blow at the player this round wins them a hand.
 			if guard != null and guard.earns_on_next_blow:
 				_untied[_player_id] = _rounds_completed
+			# 师娘彩蛋 番坊 T2: 「展翼」 played: the player holds its kind (守) for the rest of the round.
+			if guard != null and not guard.counts_as.is_empty() and _round_running:
+				_held_as[_player_id] = [_rounds_completed, guard.counts_as]
 		# 师娘彩蛋 A: the order left someone open and won them a hand (「听雨」 dodged or parried), after its cost.
 		if tactical_result.special != null and not _one_beat():
 			_open_by(tactical_result.special)
@@ -1440,6 +1509,8 @@ func advance(
 				_pending_earns += 1
 	if tactical_result != null and tactical_result.special != null:
 		var special_blows: Array = _report_blows(tactical_result.special)
+		if paid_earned:
+			_note_earned_landed(_player_id, special_blows)
 		_note_interrupts(special_blows, true)
 		_hurts(special_blows, bindings, random_source, boundary)
 	# An NPC the action sent away (meloner.c do_return()) walks out of the fight.
@@ -1700,6 +1771,14 @@ func _unplanned_hold(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats
 	return CombatNpcBeatPlan.Entry.new(CombatBeatRules.COST_HOLD, &"", _beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), null, true, false)
 
 
+## The tag of the player's move `action` in their action set now ("" when not in it).
+func _player_move_tag(actor: CombatSliceCharacterBinding, action: StringName) -> StringName:
+	if actor == null or action.is_empty():
+		return &""
+	var input: CombatActionSelectionInput = CombatSliceProjectionBuilder.build_action_selection_input(actor)
+	return _tag_of(null if input == null else input.current_action_set(), action)
+
+
 ## The player's beat after their order (or under 自动): the set's draw, leaving out the moves
 ## their school locks and those costing more beats than are left (CombatActionSelector).
 func _draw_player_move(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, random_source: CombatRandomSource) -> StringName:
@@ -1745,6 +1824,7 @@ func _take_beat(
 	var event: CombatSchedulerEvent = null
 	var is_player: bool = actor_id == _player_id or (actor != null and actor.is_user)
 	var beat_number: int = beats.beats_taken() + 1
+	var paid_earned: bool = false
 	# 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 — a busy one pays its busy instead.
 	if pick.chosen == CombatBeatRules.COST_HOLD:
 		if actor.busy.is_busy():
@@ -1770,6 +1850,10 @@ func _take_beat(
 		if beats.has_beats() or beats.settled:
 			return true
 		return _npc_round_end(actor, beats, bindings, random_source, effect_registry, boundary)
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): in a trial whose guide bleeds, only the hand the
+	# player's school won draws her kee; the others land harmless (so her floor never ends it first).
+	if is_player and _lesson_player_bleeds and not _one_beat():
+		_modifiers.side(_player_id).harmless = not _pays_earned(beats, _beat_rules.cost_of_tag(_player_move_tag(actor, pick.chosen)))
 	# 战斗拍数 E: the blow of this beat is the beat's own (a 重 weighs two); none other is.
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = true
@@ -1795,6 +1879,8 @@ func _take_beat(
 				beats.forfeit()
 		elif struck != null:
 			var met: Array = _ring_met(resolution, bindings)
+			# 师娘彩蛋 番坊 T2: a move paid with the hand the school won (its blows counted below).
+			paid_earned = not _one_beat() and _pays_earned(beats, _beat_rules.cost_of_tag(struck.tag))
 			beats.spend(CombatBeatRules.COST_PLAIN if struck.tag.is_empty() else struck.tag, _beat_rules.cost_of_tag(struck.tag), met[0], met[1], met[2])
 			if npc_beat:
 				_note_habit_of(actor_id, beat_number, struck.tag)
@@ -1809,6 +1895,8 @@ func _take_beat(
 		else:
 			beats.spend(SPENT_WAIT, 1)
 		var blows: Array = _blows(resolution.forward_result, resolution.chain_result)
+		if paid_earned:
+			_note_earned_landed(actor_id, blows)
 		if is_player:
 			_note_interrupts(blows, struck != null and struck.tag == CombatMoveTags.FEINT)
 			# The order is spent; its tag stays the player's for the ring this round.

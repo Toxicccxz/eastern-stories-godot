@@ -212,7 +212,7 @@ func start_lesson(player: CombatSliceCharacterBinding, target: CombatSliceCharac
 		target.relationship.trial_with = player.character_id
 		_trial_relationships = [player.relationship, target.relationship]
 	_active_scheduler.configure_lesson(target.character_id, func(index: int) -> String:
-		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal())
+		return CombatInsights.fill(guide.rounds[index], GameContent.catalog().npc(guide.master_id)) if index < guide.rounds.size() else "", guide.takes_blows, guide.has_goal(), guide.player_bleeds_guide(), guide.guide_tag)
 	if _resolution != null:
 		var over: Callable = Callable()
 		if guide.has_goal():
@@ -239,7 +239,12 @@ func _lesson_passed(guide: FamilyDefinition.SchoolGuide, player_id: StringName) 
 	if guide == null or not guide.has_goal() or _active_scheduler == null:
 		return false
 	var mine: SkillDefinition = school_of(player_id)
-	return mine != null and mine.skill_id == guide.skill_id and _active_scheduler.earned_count(player_id) >= guide.goal_earned
+	if mine == null or mine.skill_id != guide.skill_id:
+		return false
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a goal of blows landed with the won hand.
+	if guide.goal_earned_blows > 0:
+		return _active_scheduler.earned_landed_count(player_id) >= guide.goal_earned_blows
+	return _active_scheduler.earned_count(player_id) >= guide.goal_earned
 
 
 ## 师娘彩蛋 花紫会 H2: whether `state` has paid as much blood as `guide`'s goal allows (kee at or

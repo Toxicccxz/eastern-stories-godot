@@ -1915,6 +1915,13 @@
 				"forbidden_refusal": "你是鬼笠馆的人。铁盾会的剑法，不教鬼笠馆。"
 			},
 			"groups": ["墙", "锋", "撞"],
+			"perform": ["spread"],
+			"perform_rules": {
+				"spread": {
+					"when": { "mark": "学了展翼" },
+					"numbers": { "force": 15 }
+				}
+			},
 			"skeleton": {
 				"earn": "own_guard_met",
 				"style_word": "立盾",

@@ -141,11 +141,14 @@ static func resolve(
 	)
 	calculation._attack_power = CombatMath.skill_power(attack_power_input, rules)
 	# 战斗决策层 1B: the stance's and the move tag's lean on the attack power (0: nothing).
-	var attack_percent: int = attacker.attack_power_percent + CombatMoveTags.attack_percent(action.tag, defender.move_tag, rules.action_tag_bonus_percent, rules.tag_counter_percent)
+	# 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): a blow that counts as another kind (「展翼」: a 守)
+	# aims and meets the ring as that kind; its damage leans as its move's own.
+	var ring_tag: StringName = attacker.ring_tag if not attacker.ring_tag.is_empty() else action.tag
+	var attack_percent: int = attacker.attack_power_percent + CombatMoveTags.attack_percent(ring_tag, defender.move_tag, rules.action_tag_bonus_percent, rules.tag_counter_percent)
 	# 战斗拍数 C: the ring's verdict, recorded for the show (no number changes on it).
-	if CombatMoveTags.beats(action.tag, defender.move_tag):
+	if CombatMoveTags.beats(ring_tag, defender.move_tag):
 		calculation._ring = 1
-	elif CombatMoveTags.beats(defender.move_tag, action.tag):
+	elif CombatMoveTags.beats(defender.move_tag, ring_tag):
 		calculation._ring = -1
 	if attack_percent != 0:
 		@warning_ignore("integer_division")
@@ -471,7 +474,7 @@ static func resolve(
 		calculation._damage_value = 0
 	# DECISIONS「姿态整记」: the stance's and the move tag's damage percents weigh the whole blow,
 	# weapon and strength (an unarmed fighter's weapon share is 0: on it alone they did nothing).
-	var damage_percent: int = attacker.damage_percent_bonus + CombatMoveTags.damage_percent(action.tag, defender.move_tag, rules.action_tag_bonus_percent, rules.tag_counter_percent, rules.heavy_blow_percent > 0 and attacker.beat_blow)
+	var damage_percent: int = attacker.damage_percent_bonus + CombatMoveTags.damage_percent(action.tag, defender.move_tag, rules.action_tag_bonus_percent, rules.tag_counter_percent, rules.heavy_blow_percent > 0 and attacker.beat_blow, attacker.ring_tag)
 	if damage_percent != 0:
 		@warning_ignore("integer_division")
 		calculation._damage_value += damage_percent * calculation._damage_value / 100

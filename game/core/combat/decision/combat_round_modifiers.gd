@@ -22,6 +22,12 @@ class Fighter:
 	## strikes with — a perform that strikes with what beats its target's move (「长亭送人远」);
 	## the special's attack takes their first move of that kind (CombatSpecialAttackSource). &"": any.
 	var strike_tag: StringName = &""
+	## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): the special's blow takes the attacker's heaviest move of
+	## `strike_tag` (the most damage) instead of its first (「展翼」's 盾下一剑).
+	var strike_heaviest: bool = false
+	## 师娘彩蛋 番坊 T2: the kind this fighter's blow counts as on the counter ring and for its aim (a
+	## 守 for 「展翼」), its damage leaning as its move's own kind; &"": its move's.
+	var ring_tag: StringName = &""
 	## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): this fighter stands guard though busy (「回锋」 in
 	## 「玄羽乱舞」's busy): a blow at them meets their dodge and parry as one not busy
 	## (CombatDefenderSnapshot.busy false: no combatd.c `dp /= 3`, `pp /= 3`).

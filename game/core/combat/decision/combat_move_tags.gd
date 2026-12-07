@@ -62,15 +62,16 @@ static func attack_percent(tag: StringName, other: StringName, bonus: int, count
 
 ## The damage percent for `tag`: heavy +p, the rest −p, plus the counter; the resolver puts it
 ## on the whole blow (DECISIONS「姿态整记」). 战斗拍数 E: `heavy_whole`, a heavy's lean is
-## CombatPowerRules.heavy_blow_percent instead of +p.
-static func damage_percent(tag: StringName, other: StringName, bonus: int, counter: int, heavy_whole: bool = false) -> int:
+## CombatPowerRules.heavy_blow_percent instead of +p. 师娘彩蛋 番坊 T2: `ring`, the kind the blow counts
+## as on the ring when not its own (「展翼」: a 守 whose damage leans as a 重), &"" its own.
+static func damage_percent(tag: StringName, other: StringName, bonus: int, counter: int, heavy_whole: bool = false, ring: StringName = &"") -> int:
 	var percent: int = 0
 	if tag == HEAVY:
 		if not heavy_whole:
 			percent += bonus
 	elif tag != NONE:
 		percent -= bonus
-	if beats(tag, other):
+	if beats(tag if ring.is_empty() else ring, other):
 		percent += counter
 	return percent
 
