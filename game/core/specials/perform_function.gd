@@ -36,6 +36,12 @@ var ends_busy_on_guard: bool = false
 ## is dodged or is parried; the round's cap on won hands is unchanged, and a round that ends with
 ## no blow at them leaves it spent for nothing.
 var earns_on_next_blow: bool = false
+## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): played, it is its performer's 按刀 of the round (a 蓄
+## school's hold: CombatSkeletonState.held_round, its hand due next round) and a 守 until the next
+## blow at them this round. That blow missed (dodged or parried), the held hand comes now instead of
+## next round; landed, it waits for the next round as any hold's. No cap is raised: one hand won a
+## round, as ever, and one hold a round.
+var holds_till_blow: bool = false
 
 
 func perform(_context: SpecialContext) -> bool:
