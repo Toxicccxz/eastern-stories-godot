@@ -44656,12 +44656,6 @@ msgstr "You're from another school. Ghost Hat Hall doesn't spar its blade in fro
 msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
 msgstr "A round isn't one move, it's several. Watch me this round — hand on the hilt, not drawing yet."
 
-msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。"
-msgstr "Watch: last round I kept my hand on the hilt, so this round I have one more move. One Stroke, and a quick one after."
-
-msgid "最后一回合。你也试试：这一回合先按刀——下一回合，这一手就是你的。"
-msgstr "Last round. Now you try: put your hand on the hilt this round first — next round, that move is yours."
-
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr "The Ghost Hat Blade? Those Japanese in straw hats stand stock-still when they fight, hand on the hilt, not one stroke for a whole round. You think he's scared — and next round his One Stroke comes down, with another stroke right behind it. Old Shima on the plank floor always says: the blade isn't hurried."
 
@@ -44697,3 +44691,9 @@ msgstr "A blade is heaviest while it's in the scabbard. Once it's out, all that'
 
 msgid "早川。他话少，刀也少。\n"
 msgstr "Hayakawa. Few words, and fewer strokes.\n"
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr "Watch: last round I kept my hand on the hilt, so this round I have one more move. One Stroke, and a quick one after. Now you try: put your hand on the hilt this round first."
+
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr "Last round. If you kept your hand on the hilt last round, you have one more move this round; if you didn't, it's still two."

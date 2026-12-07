@@ -44493,12 +44493,6 @@ msgstr "Eres de otra escuela. El Salón del Sombrero Fantasma no practica su sab
 msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
 msgstr "Un asalto no es un golpe, son varios turnos. Mírame en este asalto: la mano en la empuñadura, sin desenvainar todavía."
 
-msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。"
-msgstr "Fíjate: el asalto pasado tuve la mano en la empuñadura, así que en este tengo un turno más. Un solo tajo, y uno rápido después."
-
-msgid "最后一回合。你也试试：这一回合先按刀——下一回合，这一手就是你的。"
-msgstr "Último asalto. Ahora prueba tú: en este asalto primero pon la mano en la empuñadura; en el siguiente, ese turno es tuyo."
-
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr "¿El Sable del Sombrero Fantasma? Esos japoneses de sombrero de paja, cuando pelean, primero se quedan quietos como poste, con la mano en la empuñadura, y en todo un asalto no tiran ni un tajo. Crees que se asustó, y al asalto siguiente te cae su Un solo tajo, con otro tajo detrás. El viejo Shima, el del tablado, siempre lo dice: el sable no tiene prisa."
 
@@ -44534,3 +44528,9 @@ msgstr "El sable pesa más cuando está en la vaina. Una vez fuera, solo queda u
 
 msgid "早川。他话少，刀也少。\n"
 msgstr "Hayakawa. Pocas palabras, y menos tajos.\n"
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr "Fíjate: el asalto pasado tuve la mano en la empuñadura, así que en este tengo un turno más. Un solo tajo, y uno rápido después. Ahora prueba tú: en este asalto primero pon la mano en la empuñadura."
+
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr "Último asalto. Si el asalto pasado tuviste la mano en la empuñadura, en este tienes un turno más; si no, siguen siendo dos."

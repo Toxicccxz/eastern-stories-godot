@@ -44579,12 +44579,6 @@ msgstr "Você é de outra escola. O Salão do Chapéu Fantasma não treina o sab
 msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
 msgstr "Uma rodada não é um golpe, são vários turnos. Olhe para mim nesta rodada: mão no cabo, sem sacar ainda."
 
-msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。"
-msgstr "Preste atenção: na rodada passada eu estava com a mão no cabo, então nesta tenho um turno a mais. Um golpe, e um rápido depois."
-
-msgid "最后一回合。你也试试：这一回合先按刀——下一回合，这一手就是你的。"
-msgstr "Última rodada. Agora tente você: nesta rodada, primeiro ponha a mão no cabo; na seguinte, esse turno é seu."
-
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
 msgstr "O Sabre do Chapéu Fantasma? Esses japoneses de chapéu de palha, quando brigam, primeiro ficam parados feito poste, com a mão no cabo, e numa rodada inteira não dão um golpe. Você acha que ele ficou com medo, e na rodada seguinte desce o Um golpe dele, com outro golpe logo atrás. O velho Shima, lá no assoalho, sempre diz: o sabre não tem pressa."
 
@@ -44620,3 +44614,9 @@ msgstr "O sabre pesa mais quando está na bainha. Depois que sai, só sobra um g
 
 msgid "早川。他话少，刀也少。\n"
 msgstr "Hayakawa. Poucas palavras, e menos golpes ainda.\n"
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr "Preste atenção: na rodada passada eu estava com a mão no cabo, então nesta tenho um turno a mais. Um golpe, e um rápido depois. Agora tente você: nesta rodada, primeiro ponha a mão no cabo."
+
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr "Última rodada. Se na rodada passada você estava com a mão no cabo, nesta tem um turno a mais; se não, continuam sendo dois."

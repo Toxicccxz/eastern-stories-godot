@@ -18501,12 +18501,12 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。"
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
 #: data/common/families.json
-msgid "最后一回合。你也试试：这一回合先按刀——下一回合，这一手就是你的。"
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
 msgstr ""
 
 #. family.ghost_hat_ronin hearsay native.npc.storyteller say
