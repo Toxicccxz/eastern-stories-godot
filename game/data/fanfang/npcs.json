@@ -922,7 +922,7 @@
 		},
 		{
 			"id": "native.npc.ronin",
-			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — the 鬼笠馆's men; four of them 冯禄's hired hands at the 争地; 师娘彩蛋 番坊 G1: they fight with 鬼笠刀法 80 and its 蓄 (DECISIONS「鬼笠馆的打法：蓄」)",
+			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — the 鬼笠馆's men; four of them 冯禄's hired hands at the 争地; 师娘彩蛋 番坊 G1: these, on the 板地, fight with 鬼笠刀法 80 and its 蓄; 冯禄's four (native.npc.ronin_fighting) keep the 争地 as it was (DECISIONS「鬼笠馆的打法：蓄」)",
 			"name": "浪人",
 			"aliases": ["ronin", "倭人", "浪人"],
 			"title": "鬼笠馆",
@@ -951,7 +951,7 @@
 		},
 		{
 			"id": "native.npc.ronin_fighting",
-			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — 冯禄's four with their swords out (summoned by 拿下; all down marks 冯禄的浪人倒了); 师娘彩蛋 番坊 G1: they fight with 鬼笠刀法 80 and its 蓄 (DECISIONS「鬼笠馆的打法：蓄」)",
+			"legacy_source": "native: 番坊 C (剧情总纲 §3 第七章 ④⑤, §6 番坊卡「鬼笠馆」; 计划 build/plans/番坊_计划.md §0「争地」「读铜牒与钩子」 §3, owner 2026-11-04 Q3 站浪人代价重; DECISIONS「番坊 C」) — 续写 — 冯禄's four with their swords out (summoned by 拿下; all down marks 冯禄的浪人倒了)",
 			"name": "浪人",
 			"aliases": ["ronin", "倭人", "浪人"],
 			"title": "鬼笠馆",
@@ -962,8 +962,7 @@
 			"combat_exp": 100000,
 			"attitude": "aggressive",
 			"capabilities": ["aggressive_on_player_presence"],
-			"skills": { "sword": 80, "parry": 70, "dodge": 70, "unarmed": 50, "force": 50, "ghost-hat-sword": 80 },
-			"skill_map": { "sword": "ghost-hat-sword", "parry": "ghost-hat-sword" },
+			"skills": { "sword": 80, "parry": 70, "dodge": 70, "unarmed": 50, "force": 50 },
 			"carry": [
 				{ "item": "native:fanfang/katana", "source": "native: 番坊 C", "equip": "wield" },
 				{ "item": "es2:obj/cloth", "source": "obj/cloth.c", "equip": "wear" }

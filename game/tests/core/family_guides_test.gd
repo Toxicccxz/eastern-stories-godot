@@ -177,9 +177,10 @@ func _test_ghost_hat() -> void:
 	_check(npcs == ([&"native.npc.storyteller", &"native.npc.spice_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 香料商: %s" % [npcs])
 	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("静") and not said.contains("师娘"), "no system word, no 静 in the guide's lines: " + said)
-	for id: StringName in [&"native.npc.ronin", &"native.npc.ronin_fighting"]:
-		var ronin: NpcDefinition = catalog.npc(id)
-		_check(ronin.skill_map().get(&"sword", &"") == &"ghost-hat-sword" and ronin.skill_map().get(&"parry", &"") == &"ghost-hat-sword" and ronin.beats == 1, "%s fights with 鬼笠刀法, one hand (it stands a round, then 一刀)" % id)
+	var ronin: NpcDefinition = catalog.npc(&"native.npc.ronin")
+	_check(ronin.skill_map().get(&"sword", &"") == &"ghost-hat-sword" and ronin.skill_map().get(&"parry", &"") == &"ghost-hat-sword" and ronin.beats == 1, "the 板地's 浪人 fight with 鬼笠刀法, one hand (it stands a round, then 一刀)")
+	# 冯禄's four at the 争地 (第七章) as they were: mapped, they won the must-win fight.
+	_check(catalog.npc(&"native.npc.ronin_fighting").skill_map().is_empty(), "冯禄's four at the 争地 as they were: no school mapped")
 	var master: NpcDefinition = catalog.npc(&"fanfang.npc.ronin_master")
 	_check(master.skill_map().is_empty(), "早川 as he was: no school mapped (his 一刀 is a trial, not a fight)")
 
