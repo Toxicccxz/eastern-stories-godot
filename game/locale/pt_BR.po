@@ -44819,9 +44819,6 @@ msgstr "A pedra de afiar está molhada, e a almofada de ajoelhar ainda guarda a 
 msgid "刀磨过了。先喂完招，再说。"
 msgstr "O sabre já foi afiado. Primeiro eu te dou os golpes; depois conversamos."
 
-msgid "接过你的倭刀，抽出一半，对着窗光看了看刃口。"
-msgstr " pega a sua katana, tira metade da bainha e examina o fio contra a luz da janela."
-
 msgid "你的刀出得太急，刃上全是砍出来的口子。"
 msgstr "Seu sabre sai rápido demais. O fio está todo dentado de tanto talhar."
 
@@ -44834,9 +44831,6 @@ msgstr "O mestre do salão diz: vida ou morte num só golpe. Faz vinte anos que 
 msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
 msgstr " enfia o sabre na bainha e, com o polegar na boca da bainha, o devolve a você."
 
-msgid "看了看你空着的手。"
-msgstr " olha para as suas mãos vazias."
-
 msgid "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
 msgstr "Uma pedra de afiar cinza-azulada repousa à beira da calha d'água, com um sulco raso gasto no meio; ao toque, está molhada.\n"
 
@@ -44845,15 +44839,6 @@ msgstr " tira um sabre do suporte e o põe na pedra de afiar, mas não o afia; d
 
 msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
 msgstr " enfia aquele sabre na bainha e o pendura de volta no suporte; a lâmina entra sem fazer nenhum som."
-
-msgid "没带刀来？那就看这一把。"
-msgstr "Não trouxe sabre? Então olhe este."
-
-msgid "从墙上的木架取下一把出了鞘的刀，对着窗光看了看刃口。"
-msgstr " tira do suporte na parede um sabre desembainhado e olha o fio contra a luz da janela."
-
-msgid "把刀挂回木架上。"
-msgstr " pendura o sabre de volta no suporte."
 
 msgid "到研刀房的研石边，把刀给静看。"
 msgstr "Na pedra de afiar da sala de polimento, mostrar um sabre a Shizu."
@@ -44875,3 +44860,6 @@ msgstr " pega um dos sabres de madeira encostados no canto e o sopesa na mão."
 
 msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
 msgstr "Com palavras não fica claro. Eu pego um sabre de madeira e te dou alguns golpes. Nesta, quem ataca primeiro perde."
+
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr " pega o seu sabre, tira metade da bainha e examina o fio contra a luz da janela."

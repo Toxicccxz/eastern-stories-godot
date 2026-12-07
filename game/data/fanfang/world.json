@@ -320,7 +320,7 @@
 			"zone": "fanfang.whetstone_room",
 			"name": "研石",
 			"reach": 96,
-			"legacy_source": "native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」) — 静's whetstone in the 研刀房 behind 鬼笠馆's 板地: to one grown, of 鬼笠馆, 鬼笠刀法 at 40 who brings the 倭刀 早川 gave them, she hones it and reads its edge (empty-handed — the 倭刀 sold or lost, 早川 gives it once — she hones one of her own off the rack), and asks them to a 喂招 where whoever strikes first loses; passed, by her, she teaches 鬼笠刀法's 「待潮」 here. Anyone else finds a wet stone.",
+			"legacy_source": "native: 师娘彩蛋 番坊 G2 (计划 build/plans/师娘彩蛋_番坊_计划.md §4.1–§4.4, owner 2026-12-07「都照推荐」; DECISIONS「静与待潮」) — 静's whetstone in the 研刀房 behind 鬼笠馆's 板地: to one grown, of 鬼笠馆, 鬼笠刀法 at 40 she hones their blade and reads its edge (no item is read: the 倭刀 早川 gives once may be sold or lost, and nobody is stuck), and asks them to a 喂招 where whoever strikes first loses; passed, by her, she teaches 鬼笠刀法's 「待潮」 here. Anyone else finds a wet stone.",
 			"act": {
 				"verb": "磨刀",
 				"acts": [
@@ -393,13 +393,12 @@
 							"cond": "ronin.shizu_welcome"
 						},
 						"present": "native.npc.shizu",
-						"carries": "katana",
 						"steps": [
 							{
 								"by": "native.npc.shizu"
 							},
 							{
-								"emote": "接过你的倭刀，抽出一半，对着窗光看了看刃口。"
+								"emote": "接过你的刀，抽出一半，对着窗光看了看刃口。"
 							},
 							{
 								"say": "你的刀出得太急，刃上全是砍出来的口子。"
@@ -412,41 +411,6 @@
 							},
 							{
 								"emote": "把刀插回鞘里，拇指按着鞘口，递还给你。"
-							},
-							{
-								"say": "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
-							},
-							{
-								"mark": "静要喂招"
-							}
-						]
-					},
-					{
-						"when": {
-							"cond": "ronin.shizu_welcome"
-						},
-						"present": "native.npc.shizu",
-						"steps": [
-							{
-								"by": "native.npc.shizu"
-							},
-							{
-								"emote": "看了看你空着的手。"
-							},
-							{
-								"say": "没带刀来？那就看这一把。"
-							},
-							{
-								"emote": "从墙上的木架取下一把出了鞘的刀，对着窗光看了看刃口。"
-							},
-							{
-								"line": "她往研石上淋了一勺水，把刀平平地按在石上，推出去，拉回来。屋里只有水声和石头的声音。\n"
-							},
-							{
-								"say": "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
-							},
-							{
-								"emote": "把刀挂回木架上。"
 							},
 							{
 								"say": "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"

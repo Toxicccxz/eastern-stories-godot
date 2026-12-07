@@ -44896,9 +44896,6 @@ msgstr "The whetstone is wet, and the kneeling mat still holds the shape of some
 msgid "刀磨过了。先喂完招，再说。"
 msgstr "The blade's honed. Finish the sparring first, then we'll talk."
 
-msgid "接过你的倭刀，抽出一半，对着窗光看了看刃口。"
-msgstr " takes your katana, draws it halfway, and looks at the edge against the window light."
-
 msgid "你的刀出得太急，刃上全是砍出来的口子。"
 msgstr "Your blade comes out too fast. The edge is all nicks from hacking."
 
@@ -44911,9 +44908,6 @@ msgstr "The Master says one cut decides life and death. I've honed blades in thi
 msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
 msgstr " slides the blade back into its sheath, thumb on the scabbard's mouth, and hands it back to you."
 
-msgid "看了看你空着的手。"
-msgstr " looks at your empty hands."
-
 msgid "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
 msgstr "A blue-gray whetstone rests by the water trough, a shallow groove worn down its middle; it is wet to the touch.\n"
 
@@ -44922,15 +44916,6 @@ msgstr " takes a blade down from the rack and lays it on the whetstone, but does
 
 msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
 msgstr " slides that blade back into its sheath and hangs it on the rack; it goes in without a sound."
-
-msgid "没带刀来？那就看这一把。"
-msgstr "Didn't bring a blade? Then look at this one."
-
-msgid "从墙上的木架取下一把出了鞘的刀，对着窗光看了看刃口。"
-msgstr " takes a bare blade down from the rack on the wall and holds its edge to the window light."
-
-msgid "把刀挂回木架上。"
-msgstr " hangs the blade back on the rack."
 
 msgid "到研刀房的研石边，把刀给静看。"
 msgstr "At the whetstone in the Polishing Room, show Shizu a blade."
@@ -44952,3 +44937,6 @@ msgstr " picks up one of the bokken leaning in the corner and weighs it in her h
 
 msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
 msgstr "Words won't make it clear. I'll take a bokken and feed you some moves. In this one, whoever moves first loses."
+
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
+msgstr " takes your blade, draws it halfway, and looks at the edge against the window light."

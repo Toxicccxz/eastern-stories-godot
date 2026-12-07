@@ -69245,7 +69245,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.emote
 #: data/fanfang/world.json
-msgid "接过你的倭刀，抽出一半，对着窗光看了看刃口。"
+msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
@@ -69272,26 +69272,6 @@ msgstr ""
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
 msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
-msgstr ""
-
-#. fanfang.whetstone_room.whetstone act.acts.steps.emote
-#: data/fanfang/world.json
-msgid "看了看你空着的手。"
-msgstr ""
-
-#. fanfang.whetstone_room.whetstone act.acts.steps.say
-#: data/fanfang/world.json
-msgid "没带刀来？那就看这一把。"
-msgstr ""
-
-#. fanfang.whetstone_room.whetstone act.acts.steps.emote
-#: data/fanfang/world.json
-msgid "从墙上的木架取下一把出了鞘的刀，对着窗光看了看刃口。"
-msgstr ""
-
-#. fanfang.whetstone_room.whetstone act.acts.steps.emote
-#: data/fanfang/world.json
-msgid "把刀挂回木架上。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.line

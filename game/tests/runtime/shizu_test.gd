@@ -94,6 +94,8 @@ func _test_data() -> void:
 	_check(quest != null and quest.line == StoryQuestDefinition.LINE_REGION, "鬼笠馆的研刀房: a 地区 line")
 	var ids: Array = [] if quest == null else quest.steps.map(func(step: StoryQuestDefinition.Step) -> StringName: return step.step_id)
 	_check(ids == [&"ask", &"trial", &"learn"], "ask, trial, learn: %s" % [ids])
+	var stone: String = JSON.stringify(_record("res://data/fanfang/world.json", "services", String(STONE)))
+	_check(not stone.is_empty() and not stone.contains("carries") and not stone.contains("\"item\""), "the 研石 reads no item: the 倭刀 早川 gives once may be sold, and nobody is stuck")
 
 
 func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
@@ -141,15 +143,11 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	session.record_journal()
 	_check(StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"ask", "the line begins: show her the blade")
 	_check(_said(_ask(hall, shizu, "刀"), "放到研石上"), "「刀」 now: put it on the stone")
-	# No 倭刀 carried (早川 gives it once; sold or lost): she hones one of her own and asks all the same.
-	await _use_stone(tree, hall)
-	_check(_said(_recent(ui, 12), "那就看这一把") and _said(_recent(ui, 12), "谁先出手谁输") and not _said(_recent(ui, 12), "砍出来的口子") and state.marks.get(ASKED, 0) == 1, "empty-handed at the 研石: her own blade from the rack, and the 喂招 asked all the same")
-	state.marks.erase(ASKED)  # TEST-ONLY: back to before she asked, for the 倭刀 in hand
 	# The 倭刀 早川 gave them, in hand (TEST-ONLY).
 	StoryFixtures._give(session, KATANA)
 	_check(_wield(hall, KATANA), "TEST-ONLY: the 倭刀 in hand")
 	await _use_stone(tree, hall)
-	_check(state.marks.get(ASKED, 0) == 1 and _said(_recent(ui, 14), "谁先出手谁输") and _said(_recent(ui, 14), "砍出来的口子"), "the 倭刀 on the stone: she hones it, reads its edge, asks for the 喂招")
+	_check(state.marks.get(ASKED, 0) == 1 and _said(_recent(ui, 14), "谁先出手谁输") and _said(_recent(ui, 14), "砍出来的口子"), "their blade on the stone: she hones it, reads its edge, asks for the 喂招")
 	_check(_said(_ask(hall, shizu, "喂招"), "谁先出手谁输") and _said(_ask(hall, shizu, "喂招"), "等我先出手"), "「喂招」 now: her own words on it — hold the blade, wait for her")
 	session.record_journal()
 	_check(StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"trial", "next: the 喂招")
