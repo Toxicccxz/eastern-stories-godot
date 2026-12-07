@@ -45438,11 +45438,11 @@ msgstr "Estos días sopla fuerte el viento en el mar."
 msgid "你得空，到案子这边来。有件事。"
 msgstr "Cuando tengas un rato, ven a la mesa. Hay un asunto."
 
-msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
-msgstr "Un sendero pisoteado sube desde la mitad del Camino del Acantilado hasta una cima pelada, donde el viento casi no deja estar de pie y la hierba crece pegada al suelo. En su extremo este hay una choza baja de piedra, de piedras escuadradas puestas a la manera de Daqin, con la puerta al este, de espaldas al viento: en otros tiempos la hermandad vigilaba aquí los barcos, y un barco que viniera del oeste vería primero el fuego de esta choza. Dentro hay un brasero de hierro. A lo largo del borde del acantilado se alzan en fila diez escudos grandes, con la cara al oeste, hacia el mar, y en cada uno pintada un águila con las alas abiertas: la pintura del de más al norte ya la blanqueó hace tiempo el viento del mar, y cuanto más al sur, más nueva. Abajo está el Camino del Acantilado.\n"
+#~ msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+#~ msgstr "Un sendero pisoteado sube desde la mitad del Camino del Acantilado hasta una cima pelada, donde el viento casi no deja estar de pie y la hierba crece pegada al suelo. En su extremo este hay una choza baja de piedra, de piedras escuadradas puestas a la manera de Daqin, con la puerta al este, de espaldas al viento: en otros tiempos la hermandad vigilaba aquí los barcos, y un barco que viniera del oeste vería primero el fuego de esta choza. Dentro hay un brasero de hierro. A lo largo del borde del acantilado se alzan en fila diez escudos grandes, con la cara al oeste, hacia el mar, y en cada uno pintada un águila con las alas abiertas: la pintura del de más al norte ya la blanqueó hace tiempo el viento del mar, y cuanto más al sur, más nueva. Abajo está el Camino del Acantilado.\n"
 
-msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
-msgstr "Sobre la mesa hay un escudo recién pintado: el águila tiene las dos alas plegadas junto al cuerpo, y la pintura aún no se ha secado del todo.\n"
+#~ msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
+#~ msgstr "Sobre la mesa hay un escudo recién pintado: el águila tiene las dos alas plegadas junto al cuerpo, y la pintura aún no se ha secado del todo.\n"
 
 msgid "把漆罐的盖子一个一个按紧。"
 msgstr " aprieta bien las tapas de los botes de pintura, una por una."
@@ -45629,3 +45629,9 @@ msgstr "Ella baja del acantilado antes que tú.\n"
 
 msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的炭。\n"
 msgstr "Un brasero de hierro, con ceniza fría en el fondo y unos carbones a medio quemar en el borde.\n"
+
+msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+msgstr "Un sendero pisoteado sube desde la mitad del Camino del Acantilado hasta una cima pelada, donde el viento casi no deja estar de pie y la hierba crece pegada al suelo. En su extremo este hay una choza baja de piedra, de piedras escuadradas puestas a la manera de Daqin, con la puerta al este, de espaldas al viento: en otros tiempos la hermandad vigilaba aquí los barcos, y un barco que viniera del oeste vería primero el fuego de esta choza. Dentro hay un brasero de hierro. A lo largo del borde del acantilado se alzan en fila diez escudos grandes, con la cara al oeste, hacia el mar, y en cada uno pintada un águila: la pintura del de más al norte ya la blanqueó hace tiempo el viento del mar, y cuanto más al sur, más nueva. Abajo está el Camino del Acantilado.\n"
+
+msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
+msgstr "Junto a la ventana hay apoyado un escudo recién pintado: el águila tiene las dos alas plegadas junto al cuerpo.\n"

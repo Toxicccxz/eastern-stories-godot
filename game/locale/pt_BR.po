@@ -45524,11 +45524,11 @@ msgstr "Esses dias o vento está forte no mar."
 msgid "你得空，到案子这边来。有件事。"
 msgstr "Quando tiver um tempo, venha até a mesa. Tem um assunto."
 
-msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
-msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelado, onde o vento mal deixa ficar de pé e o capim cresce rente ao chão. Na ponta leste fica uma cabana baixa de pedra, de pedras esquadrejadas assentadas ao modo de Daqin, com a porta para o leste, de costas para o vento: antigamente a irmandade vigiava os navios daqui, e um navio vindo do oeste veria primeiro o fogo desta cabana. Dentro há um braseiro de ferro. Ao longo da beira da falésia, dez escudos grandes ficam em fila, com a face para o oeste, para o mar, e em cada um há uma águia de asas abertas pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova. Abaixo fica a Estrada da Falésia.\n"
+#~ msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+#~ msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelado, onde o vento mal deixa ficar de pé e o capim cresce rente ao chão. Na ponta leste fica uma cabana baixa de pedra, de pedras esquadrejadas assentadas ao modo de Daqin, com a porta para o leste, de costas para o vento: antigamente a irmandade vigiava os navios daqui, e um navio vindo do oeste veria primeiro o fogo desta cabana. Dentro há um braseiro de ferro. Ao longo da beira da falésia, dez escudos grandes ficam em fila, com a face para o oeste, para o mar, e em cada um há uma águia de asas abertas pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova. Abaixo fica a Estrada da Falésia.\n"
 
-msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
-msgstr "Sobre a mesa há um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo, e a tinta ainda não secou de todo.\n"
+#~ msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
+#~ msgstr "Sobre a mesa há um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo, e a tinta ainda não secou de todo.\n"
 
 msgid "把漆罐的盖子一个一个按紧。"
 msgstr " aperta bem as tampas dos potes de tinta, uma por uma."
@@ -45715,3 +45715,9 @@ msgstr "Ela desce a falésia antes de você.\n"
 
 msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的炭。\n"
 msgstr "Um braseiro de ferro, com cinza fria no fundo e alguns carvões meio queimados na borda.\n"
+
+msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelado, onde o vento mal deixa ficar de pé e o capim cresce rente ao chão. Na ponta leste fica uma cabana baixa de pedra, de pedras esquadrejadas assentadas ao modo de Daqin, com a porta para o leste, de costas para o vento: antigamente a irmandade vigiava os navios daqui, e um navio vindo do oeste veria primeiro o fogo desta cabana. Dentro há um braseiro de ferro. Ao longo da beira da falésia, dez escudos grandes ficam em fila, com a face para o oeste, para o mar, e em cada um há uma águia pintada: a tinta do mais ao norte o vento do mar já desbotou faz tempo, e quanto mais ao sul, mais nova. Abaixo fica a Estrada da Falésia.\n"
+
+msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
+msgstr "Junto à janela está encostado um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo.\n"

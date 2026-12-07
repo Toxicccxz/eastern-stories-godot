@@ -109,7 +109,10 @@ func _test_data() -> void:
 	for service_id: String in [String(BENCH), String(SHIELDS), String(BRAZIER)]:
 		_marks_in(_record("res://data/fanfang/world.json", "services", service_id), named)
 	_marks_in(_record("res://data/story/region_cliff_hut.json", "quests", String(QUEST)), named)
-	_marks_in(_record("res://data/fanfang/spawns.json", "spawns", "native.cliff_hut.livia"), named)
+	var cliff_spawn: Dictionary = _record("res://data/fanfang/spawns.json", "spawns", "native.cliff_hut.livia")
+	# (The cliff's `until` is her bench's: 安敦's 大秦人被清走, the guild's side, not hers.)
+	_check(cliff_spawn.get("until") == {"mark": "大秦人被清走"}, "on the cliff only while the guild is: until as at her bench and 安敦's")
+	_marks_in(cliff_spawn.get("present", {}), named)
 	var bench_spawn: Dictionary = _record("res://data/fanfang/spawns.json", "spawns", "fanfang.shield_workshop.livia")
 	# (Her bench's `until` keeps T2's 大秦人被清走, 安敦's: the place's, not hers; the rest is the night's.)
 	_marks_in((bench_spawn.get("until", {}) as Dictionary).get("any", []).slice(1), named)

@@ -242,6 +242,22 @@ func _skill_entry(skill: SkillDefinition, parent: String, teachers: Dictionary[S
 	return item
 
 
+## Whether the player has the 绝招 `function_id` under another name: 师娘彩蛋's choices give one of a
+## pair that is one move (a perform file extending the other's: 「敛翼」 of 「展翼」, 「待月」 of
+## 「待潮」, DECISIONS「崖上那一夜与敛翼」), so the other name is no 「？？？」 still to come.
+func _held_under_another_name(skill: SkillDefinition, function_id: StringName) -> bool:
+	var this: PerformFunction = SpecialFunctions.perform(function_id)
+	if this == null:
+		return false
+	for other_id: StringName in skill.perform_functions:
+		if other_id == function_id or not skill.performs(other_id, _state):
+			continue
+		var other: PerformFunction = SpecialFunctions.perform(other_id)
+		if other != null and (is_instance_of(other, this.get_script()) or is_instance_of(this, other.get_script())):
+			return true
+	return false
+
+
 ## What hangs on `skill`: its 绝招, 运功, 神通 and 法术.
 func _functions(skill: SkillDefinition, under: Entry) -> Array[Entry]:
 	var out: Array[Entry] = []
@@ -257,7 +273,8 @@ func _functions(skill: SkillDefinition, under: Entry) -> Array[Entry]:
 	for list: Array in lists:
 		for function_id: StringName in list[2]:
 			if list[0] == Kind.PERFORM and not skill.performs(function_id, _state):
-				sealed += 1
+				if not _held_under_another_name(skill, function_id):
+					sealed += 1
 				continue
 			var item := Entry.new()
 			item.kind = list[0]

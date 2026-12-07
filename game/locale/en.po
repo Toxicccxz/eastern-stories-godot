@@ -45601,11 +45601,11 @@ msgstr "The wind's been strong on the sea these past days."
 msgid "你得空，到案子这边来。有件事。"
 msgstr "When you have a moment, come over to the bench. There's something."
 
-msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
-msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle with spread wings painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
+#~ msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+#~ msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle with spread wings painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
 
-msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
-msgstr "On the bench lies a newly painted shield, its eagle's two wings folded to its sides, the paint not yet dry.\n"
+#~ msgid "案子上摆着一面新漆的盾，鹰的两只翅膀收在身侧，漆还没干透。\n"
+#~ msgstr "On the bench lies a newly painted shield, its eagle's two wings folded to its sides, the paint not yet dry.\n"
 
 msgid "把漆罐的盖子一个一个按紧。"
 msgstr " presses the lids of the paint pots down tight, one by one."
@@ -45792,3 +45792,9 @@ msgstr "She goes down the cliff ahead of you.\n"
 
 msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的炭。\n"
 msgstr "An iron fire basin, cold ash in the bottom, a few half-burnt coals on its rim.\n"
+
+msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
+msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
+
+msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
+msgstr "By the window leans a newly painted shield, its eagle's two wings folded to its sides.\n"
