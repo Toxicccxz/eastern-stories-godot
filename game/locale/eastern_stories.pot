@@ -1265,7 +1265,7 @@ msgstr ""
 msgid "湖心"
 msgstr ""
 
-#: scenes/world/choyin/huxin.tscn
+#: scenes/world/choyin/huxin.tscn scenes/world/fanfang/fanfang_boathouse.tscn
 msgid "风灯 · 坐下"
 msgstr ""
 
@@ -2234,6 +2234,15 @@ msgstr ""
 msgid "客栈"
 msgstr ""
 
+#. native:fanfang/boathouse short
+#: scenes/world/fanfang/fanfang_boathouse.tscn data/fanfang/rooms.json
+msgid "船屋"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_boathouse.tscn
+msgid "门 · 出去"
+msgstr ""
+
 #. native:fanfang/cliff_top short
 #: scenes/world/fanfang/fanfang_cliff_road.tscn data/fanfang/rooms.json
 msgid "海崖口"
@@ -2310,6 +2319,10 @@ msgstr ""
 
 #: scenes/world/fanfang/fanfang_port.tscn
 msgid "东 · 市集"
+msgstr ""
+
+#: scenes/world/fanfang/fanfang_port.tscn
+msgid "西栈桥 · 等船"
 msgstr ""
 
 #. native:fanfang/gate_yard short
@@ -7612,6 +7625,22 @@ msgstr ""
 
 #: core/specials/void_sense_conjure.gd
 msgid "可是你只觉得一无所获。"
+msgstr ""
+
+#: core/specials/wait_moon_perform.gd
+msgid "「待月」"
+msgstr ""
+
+#: core/specials/wait_moon_perform.gd
+msgid "「待月」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/wait_moon_perform.gd
+msgid "你的内力不够，使不出「待月」。"
+msgstr ""
+
+#: core/specials/wait_moon_perform.gd
+msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像风停了等云开——就等对面那一下过来。"
 msgstr ""
 
 #: core/specials/wait_tide_perform.gd
@@ -13270,7 +13299,8 @@ msgstr ""
 #. snow.rain_house.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.choice
-#: ui/world/shared_ui_ask_panel.gd data/snow/world.json data/choyin/world.json
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.choice
+#: ui/world/shared_ui_ask_panel.gd data/snow/world.json data/choyin/world.json data/fanfang/world.json
 msgid "告辞"
 msgstr ""
 
@@ -14837,6 +14867,7 @@ msgstr ""
 #. native:niling/offering_list unit
 #. native:fanfang/carpet unit
 #. native:fanfang/hu_bread unit
+#. native:fanfang/oil_paper unit
 #. native:imperial/edict_for_uncle unit
 #. native:waterfog/assembly_invitation unit
 #. native:cloud/escort_note unit
@@ -17635,6 +17666,7 @@ msgstr ""
 #. ending cards.title
 #. region.shield_workshop region
 #. region.whetstone_room region
+#. region.typhoon_night region
 #. sanyen.npc.monk inquiry topic
 #. native.npc.balang inquiry topic
 #. native.npc.luca inquiry topic
@@ -17644,7 +17676,7 @@ msgstr ""
 #. native.npc.stall_child inquiry topic
 #. native.npc.storyteller inquiry topic
 #. fanfang name
-#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/story/region_shield_workshop.json data/story/region_whetstone_room.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
+#: data/common/atlas.json data/story/chapter7.json data/story/epilogue.json data/story/region_shield_workshop.json data/story/region_whetstone_room.json data/story/region_typhoon_night.json data/sanyen/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/fanfang/world.json
 msgid "番坊"
 msgstr ""
 
@@ -30513,6 +30545,56 @@ msgstr ""
 msgid "从静那里学到了鬼笠刀法的「待潮」"
 msgstr ""
 
+#. region.typhoon_night title
+#: data/story/region_typhoon_night.json
+msgid "台风夜"
+msgstr ""
+
+#. region.typhoon_night summary
+#: data/story/region_typhoon_night.json
+msgid "起风了。静说她有件事，要你到研石边去。"
+msgstr ""
+
+#. region.typhoon_night/hear objective
+#: data/story/region_typhoon_night.json
+msgid "到研刀房的研石边，听静把那件事说完。"
+msgstr ""
+
+#. region.typhoon_night/hear text
+#: data/story/region_typhoon_night.json
+msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
+msgstr ""
+
+#. region.typhoon_night/answer objective
+#: data/story/region_typhoon_night.json
+msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
+msgstr ""
+
+#. region.typhoon_night/answer text
+#: data/story/region_typhoon_night.json
+msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
+msgstr ""
+
+#. region.typhoon_night/answer/stay text
+#: data/story/region_typhoon_night.json
+msgid "船没来。你在船屋里闩上了门，陪她等到风停。天亮时云裂开一道缝，她给了你一块小研石；那一招，往后叫「待月」。"
+msgstr ""
+
+#. region.typhoon_night/answer/stay reward.deed
+#: data/story/region_typhoon_night.json
+msgid "台风夜里在番坊的船屋留了下来，学到了「待月」"
+msgstr ""
+
+#. region.typhoon_night/answer/leave text
+#: data/story/region_typhoon_night.json
+msgid "船没来。你冒雨送她回了鬼笠馆，在研刀房外坐到天亮。她把包信的油纸给了你；那一招，还叫「待潮」。"
+msgstr ""
+
+#. region.typhoon_night/answer/leave reward.deed
+#: data/story/region_typhoon_night.json
+msgid "台风夜里送静回了鬼笠馆，收下一张油纸"
+msgstr ""
+
 #. region.lake_night title
 #: data/story/region_lake_night.json
 msgid "湖心那一夜"
@@ -35206,7 +35288,8 @@ msgstr ""
 
 #. snow.rain_house.desk act.verb
 #. choyin.huxin_boat.lamp act.verb
-#: data/snow/world.json data/choyin/world.json
+#. fanfang.boathouse_room.lamp act.verb
+#: data/snow/world.json data/choyin/world.json data/fanfang/world.json
 msgid "坐下"
 msgstr ""
 
@@ -35263,6 +35346,7 @@ msgstr ""
 #. snow.rain_house.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.choice
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.choice
 #. native.npc.lihong inquiry topic
 #. native.npc.lihong_ashore inquiry topic
 #. native.npc.elon_altar inquiry topic
@@ -35271,7 +35355,7 @@ msgstr ""
 #. native.npc.yulan_tianwu_altar inquiry topic
 #. native.npc.annie_altar inquiry topic
 #. native.npc.lihong_finale inquiry topic
-#: data/snow/world.json data/choyin/world.json data/native/npcs.json
+#: data/snow/world.json data/choyin/world.json data/fanfang/world.json data/native/npcs.json
 msgid "留下"
 msgstr ""
 
@@ -35523,7 +35607,8 @@ msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.steps.say
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
-#: data/snow/world.json data/choyin/world.json
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/snow/world.json data/choyin/world.json data/fanfang/world.json
 msgid "也好。"
 msgstr ""
 
@@ -37208,12 +37293,13 @@ msgstr ""
 #. es2:d/latemoon/obj/cake unit
 #. es2:d/city/npc/obj/cake unit
 #. native:canyon/seal_mould unit
+#. native:fanfang/small_whetstone unit
 #. native:imperial/guard_token unit
 #. native:sanyen/fuzi unit
 #. native:snow/fonxan_tally unit
 #. native:cloud/copper_token unit
 #. native:choyin/constable_badge unit
-#: data/latemoon/items.json data/city/items.json data/guanbei/items.json data/imperial/items.json data/native/items.json
+#: data/latemoon/items.json data/city/items.json data/guanbei/items.json data/fanfang/items.json data/imperial/items.json data/native/items.json
 msgid "块"
 msgstr ""
 
@@ -51371,7 +51457,8 @@ msgid ""
 msgstr ""
 
 #. choyin.huxin_boat.lamp name
-#: data/choyin/world.json
+#. fanfang.boathouse_room.lamp name
+#: data/choyin/world.json data/fanfang/world.json
 msgid "风灯"
 msgstr ""
 
@@ -52013,7 +52100,8 @@ msgstr ""
 #. canyon.npc.general inquiry topic
 #. native.npc.pass_gate_soldier inquiry topic
 #. native.npc.palace_gate_guard inquiry topic
-#: data/canyon/npcs.json data/guanbei/npcs.json
+#. native.npc.shizu inquiry topic
+#: data/canyon/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json
 msgid "信"
 msgstr ""
 
@@ -66747,6 +66835,28 @@ msgid ""
 "一把白橡木削的木刀，样子和倭刀一模一样，只是没有刃。刀身上磕满了印子，刀背上用墨写着一个小小的「静」字。\n"
 msgstr ""
 
+#. native:fanfang/small_whetstone name
+#: data/fanfang/items.json
+msgid "小研石"
+msgstr ""
+
+#. native:fanfang/small_whetstone long
+#: data/fanfang/items.json
+msgid ""
+"一块巴掌大的细研石，青灰色，石面当中磨出了一道浅浅的凹。是静从倭国带过来的，二十年里只拿它养刃。摸上去总是凉的，像刚从水里拿出来。\n"
+msgstr ""
+
+#. native:fanfang/oil_paper name
+#: data/fanfang/items.json
+msgid "油纸"
+msgstr ""
+
+#. native:fanfang/oil_paper long
+#: data/fanfang/items.json
+msgid ""
+"一张叠成方块的油纸，黄褐色，对着光是半透的，折痕磨得起了毛。包过一封信，信不在了，纸上还留着信的四方印子，一角写着两个倭国字。\n"
+msgstr ""
+
 #. native:fanfang/katana name
 #: data/fanfang/items.json
 msgid "倭刀"
@@ -68670,6 +68780,16 @@ msgstr ""
 
 #. fanfang.npc.ronin_master calls.steps.emote
 #: data/fanfang/npcs.json
+msgid "抬眼看了你一下，又低下头去。"
+msgstr ""
+
+#. fanfang.npc.ronin_master calls.steps.say
+#: data/fanfang/npcs.json
+msgid "静说你的刀，收得回来了。"
+msgstr ""
+
+#. fanfang.npc.ronin_master calls.steps.emote
+#: data/fanfang/npcs.json
 msgid "抬眼看了你一下，又低下头。"
 msgstr ""
 
@@ -68943,6 +69063,46 @@ msgid ""
 "他是馆主。在板地上，我也叫他馆主。\n"
 msgstr ""
 
+#. native.npc.shizu inquiry.信.rules.say
+#: data/fanfang/npcs.json
+msgid "没寄。"
+msgstr ""
+
+#. native.npc.shizu inquiry.信.rules.say
+#: data/fanfang/npcs.json
+msgid "明年还等。"
+msgstr ""
+
+#. native.npc.shizu inquiry.信.rules.say
+#: data/fanfang/npcs.json
+msgid "台风来的夜里，码头西边的栈桥头。"
+msgstr ""
+
+#. native.npc.shizu inquiry.信.rules.say
+#: data/fanfang/npcs.json
+msgid "研石这边来说。"
+msgstr ""
+
+#. native.npc.shizu inquiry.信.rules.say
+#: data/fanfang/npcs.json
+msgid "信？……没有信。"
+msgstr ""
+
+#. native.npc.shizu inquiry topic
+#: data/fanfang/npcs.json
+msgid "待月"
+msgstr ""
+
+#. native.npc.shizu inquiry.待月.rules.say
+#: data/fanfang/npcs.json
+msgid "和待潮是一招。风停了，等云开——等的时候，你也在守。"
+msgstr ""
+
+#. native.npc.shizu inquiry.待月.rules.say
+#: data/fanfang/npcs.json
+msgid "月亮要等云开。"
+msgstr ""
+
 #. native.npc.shizu inquiry topic
 #: data/fanfang/npcs.json
 msgid "待潮"
@@ -68956,6 +69116,21 @@ msgstr ""
 #. native.npc.shizu inquiry.待潮.rules.say
 #: data/fanfang/npcs.json
 msgid "潮？海边的人都等潮。"
+msgstr ""
+
+#. native.npc.shizu calls.steps.emote
+#: data/fanfang/npcs.json
+msgid "手里的刀停在研石上，侧耳听了听窗外。"
+msgstr ""
+
+#. native.npc.shizu calls.steps.say
+#: data/fanfang/npcs.json
+msgid "起风了。海上的风，一年里就这几天最大。"
+msgstr ""
+
+#. native.npc.shizu calls.steps.say
+#: data/fanfang/npcs.json
+msgid "磨完这一把，你到研石这边来。有件事。"
 msgstr ""
 
 #. native.npc.shizu calls.steps.emote
@@ -69143,6 +69318,12 @@ msgstr ""
 #: data/fanfang/rooms.json
 msgid ""
 "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n"
+msgstr ""
+
+#. native:fanfang/boathouse long
+#: data/fanfang/rooms.json
+msgid ""
+"码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n"
 msgstr ""
 
 #. fanfang.cliff_top.landmark.shrine name
@@ -69611,6 +69792,102 @@ msgstr ""
 msgid "磨刀"
 msgstr ""
 
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "手里的刀磨得很慢，时不时抬头看一眼窗外的天。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "台风来的夜里，我在码头西边的栈桥头。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"跪垫空着，研石是干的。她去码头了。\n"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "把刀放下，从怀里取出一只油纸包，四四方方的，搁在膝上，没有打开。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "是一封信，寄回倭国的。二十年了，我年年写一封。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "台风来的时候，倭国的船会进番坊来避风。哪一条船上的船工肯捎，信就到得了家。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "馆主不许。他说浪人没有家。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "手按在油纸包上，停了一会儿。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "这件事，别告诉早川。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.text
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.text
+#: data/fanfang/world.json
+msgid "静在等你回答："
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.text
+#: data/fanfang/world.json
+msgid "答应她，不告诉早川"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.confirm
+#: data/fanfang/world.json
+msgid ""
+"答应陪静去码头等船，这件事替她瞒着师父。\n"
+"只有你们两个人知道；早川不会知道。\n"
+"要答应吗？"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.choice
+#: data/fanfang/world.json
+msgid "答应"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.emote
+#: data/fanfang/world.json
+msgid "点了点头，把油纸包收回怀里。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.text
+#: data/fanfang/world.json
+msgid "这件事，不瞒师父"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.emote
+#: data/fanfang/world.json
+msgid "看了你一眼，把油纸包收回怀里。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "那就当我没说。刀，接着磨。"
+msgstr ""
+
 #. fanfang.whetstone_room.whetstone act.acts.steps.line
 #: data/fanfang/world.json
 msgid ""
@@ -69703,6 +69980,271 @@ msgstr ""
 #: data/fanfang/world.json
 msgid ""
 "一块青灰的研石架在水槽边，石面当中磨出了一道浅槽，摸上去是湿的。\n"
+msgstr ""
+
+#. fanfang.dock.west_jetty name
+#: data/fanfang/world.json
+msgid "西栈桥"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.verb
+#: data/fanfang/world.json
+msgid "等船"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"风从海上压过来，一阵紧过一阵。栈桥下的浪一个接一个拍上来，打湿了桥板。海上黑沉沉的，一点灯火也没有。\n"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "跪坐在栈桥头，怀里抱着那只油纸包，望着海。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.say
+#: data/fanfang/world.json
+msgid "来了。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.say
+#: data/fanfang/world.json
+msgid "倭国的船要进港避风，总在风最大之前。过了这一阵，就不会来了。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你们等了很久。雨下来了，先是几点，后来一片一片地打在脸上。海上始终没有灯。\n"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "站起来，把油纸包往怀里又塞了塞。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.say
+#: data/fanfang/world.json
+msgid "……今年不来了。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.say
+#: data/fanfang/world.json
+msgid "栈桥后头有间船屋，船工放船的。进去躲一躲。"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"栈桥后头那间船屋的门缝里透出一点灯光。你顶着风推门进去。\n"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"栈桥头空着。她说台风来的夜里，在这里等船。\n"
+msgstr ""
+
+#. fanfang.dock.west_jetty act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"西边的栈桥伸进海里，桥板叫浪打得发黑。桥头拴船的木桩上缠着几圈旧缆。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"船屋里一股桐油和湿木头的味道。一条旧船架在木凳上，占了大半间屋，桨和网挂在板壁上。风撞在板壁上，整间屋子跟着响，梁上那盏风灯晃来晃去。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "在船边坐下，拧了拧袖口的水，把那只油纸包放在膝上，打开了。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"里头是一封信，叠得方方正正，封口上写着两个倭国字。她没有拆，就那么看着。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"她看了很久。风灯的火苗叫门缝里钻进来的风压得一伏一伏。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.say
+#: data/fanfang/world.json
+msgid "写给我娘的。我走的时候她说，船到了，就捎个信。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.say
+#: data/fanfang/world.json
+msgid "二十年，一封也没到。……也许到了，她没能回。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "把信翻过来，又翻回去。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.say
+#: data/fanfang/world.json
+msgid "馆主说浪人没有家。他说得对。刀收得回鞘，人收不回去。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"她没有再说下去。外头的风一阵比一阵大。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.say
+#: data/fanfang/world.json
+msgid "风停之前，这扇门开不得。你要走，现在还走得了；要留，就把门闩上。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.text
+#: data/fanfang/world.json
+msgid "闩上门，留下"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.confirm
+#: data/fanfang/world.json
+msgid ""
+"闩上船屋的门，陪她等风停。\n"
+"这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n"
+"学到的还是那一招，改叫「待月」：同一招，一样强。\n"
+"要留下吗？"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你把门闩上了。门板在闩后头震了一下，风声隔远了一点。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.emote
+#: data/fanfang/world.json
+msgid "把信叠好，包回油纸里，没有再打开。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.emote
+#: data/fanfang/world.json
+msgid "站在门口看了一会儿那点月亮，从袖子里摸出一块小研石，放在你手心里。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "我从家里带出来的。细的石头养刃，二十年，就用它。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "那一招，往后叫「待月」吧。风停了，等云开；对面那一下过来，你还是那么等。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "信不寄了。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"她把油纸包揣回怀里，先回馆里去了。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.text
+#: data/fanfang/world.json
+msgid "告辞，送她回馆"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.confirm
+#: data/fanfang/world.json
+msgid ""
+"不留了，冒雨送她回鬼笠馆。\n"
+"她会把包信的油纸给你，那一招还叫「待潮」。\n"
+"要走吗？"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.emote
+#: data/fanfang/world.json
+msgid "点了点头，把信叠好，包回油纸里。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你们顶着风雨回了鬼笠馆。她进了研刀房，你在门外的板地上坐着，听雨一直下到天亮。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"天亮的时候，研刀房的门开了一条缝。她把那封信抽出来收进袖子里，把包信的油纸叠好，递了出来。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "信，我明年再寄。这张纸你拿着。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"风灯挂在梁上，灯罩上蒙着一层水汽，灯芯短了一截。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.door name
+#: data/fanfang/world.json
+msgid "门"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.verb
+#: data/fanfang/world.json
+msgid "出去"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.acts.steps.say
+#: data/fanfang/world.json
+msgid "风这么大，你要走？"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.acts.steps.emote
+#: data/fanfang/world.json
+msgid "看了一眼门，又低头看膝上的信。"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.acts.steps.say
+#: data/fanfang/world.json
+msgid "……那你先回去。我再去栈桥头等一会儿，说不定船还来。"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你推开门，风雨一下子灌了进来。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.door act.acts.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你推开船屋的门，回到码头上。\n"
 msgstr ""
 
 #. fanfang.dojo.rest name

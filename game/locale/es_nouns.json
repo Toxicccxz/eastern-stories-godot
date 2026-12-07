@@ -1854,5 +1854,9 @@
 	"Shizu": ["f", ""],
 	"sable de madera": ["m", "sables de madera"],
 	"piedra de afilar": ["f", "piedras de afilar"],
-	"Sala de pulido": ["f", "", "la"]
+	"Sala de pulido": ["f", "", "la"],
+	"casa de las barcas": ["f", ""],
+	"embarcadero oeste": ["m", ""],
+	"pequeña piedra de afilar": ["f", "pequeñas piedras de afilar"],
+	"papel aceitado": ["m", "papeles aceitados"]
 }

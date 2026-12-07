@@ -77,6 +77,7 @@
 			"perform/moor": 1,
 			"perform/spread": 1,
 			"perform/wait_tide": 1,
+			"perform/wait_moon": 1,
 			"perform/hiddenstroke": 1,
 			"perform/swordjab": 2,
 			"stance": 1,

@@ -131,7 +131,14 @@
           {"node": "caption", "name": "CliffLabel", "at": [576, 164], "text": "北 · 崖脚 · 海崖道", "size": 12},
           {"node": "caption", "name": "BazaarLabel", "at": [1400, 440], "text": "东 · 市集", "size": 14},
           {"node": "passage", "name": "CliffPassage", "id": "fanfang.dock.north", "at": [576, 208], "shape": "Rect_96_32"},
-          {"node": "passage", "name": "BazaarPassage", "id": "fanfang.dock.east", "at": [1424, 512], "shape": "Rect_32_96"}
+          {"node": "passage", "name": "BazaarPassage", "id": "fanfang.dock.east", "at": [1424, 512], "shape": "Rect_32_96"},
+          {
+            "node": "service",
+            "name": "WestJettyService",
+            "id": "fanfang.dock.west_jetty",
+            "at": [616, 928],
+            "text": "西栈桥 · 等船"
+          }
         ],
         "zones": [{"generated": "zones"}],
         "spawn_points": [
@@ -146,12 +153,106 @@
           {"name": "DockAndun1", "at": [880, 720], "id": "fanfang.dock.andun.1"},
           {"name": "DockCustomsRunner1", "at": [832, 724], "id": "fanfang.dock.customs_runner.1"},
           {"name": "DockCustomsRunner2", "at": [928, 724], "id": "fanfang.dock.customs_runner.2"},
-          {"name": "DockLuca1", "at": [1140, 712], "id": "fanfang.dock.luca.1"}
+          {"name": "DockLuca1", "at": [1140, 712], "id": "fanfang.dock.luca.1"},
+          {"name": "DockShizu1", "at": [616, 976], "id": "fanfang.dock.shizu.1"},
+          {"name": "DockJettyReturn", "at": [616, 800], "id": "fanfang.dock.jetty_return"}
         ],
         "interactions": [
           {"name": "BoatsInteraction", "id": "fanfang.dock.landmark.boats", "at": [616, 1000], "shape": "Rect_64_32"}
         ],
         "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/fanfang/voxel/port.json"}
+      }
+    },
+    "boathouse": {
+      "note": "师娘彩蛋 番坊 G3: the boatmen's 船屋 by the 码头's west jetty (native:fanfang/boathouse), a place ES2 never had: a long plank shed under the cliff where the boats are hauled up in the bad season, an old boat on trestles filling half of it, oars, nets, rope and straw capes on its walls, one wind lantern on the beam. Outside, the typhoon night: rain driven in off the sea, the waves on the rocks below. Only the night 静 waits for the boat from 倭国 and it does not come is anyone here: the way in is the jetty's act on the 码头, the way out the door's act (DECISIONS「台风夜与待月」).",
+      "file": "fanfang_boathouse.tscn",
+      "draw": {
+        "technique": "town",
+        "base": "boundary",
+        "bounds": [-640, -576, 1152, 960],
+        "ground": [
+          ["deep_water", -640, 416, 1152, 960, "the sea, the typhoon coming in on it"],
+          ["water", -640, 384, 1152, 448, "the surf along the shingle"]
+        ],
+        "zones": {"fanfang.boathouse_room": [0, 0, 512, 352, "enclosed", "floor_wood", "wall"]},
+        "roads": [],
+        "props": [
+          [
+            "blocked",
+            144,
+            112,
+            368,
+            192,
+            "the old boat hauled up on trestles for the bad season, filling the middle of the shed",
+            {"look": {"kind": "skiff", "colors": ["4a3a2c", "56443a", "3e3026"], "net": "6a6650", "lamp": false}}
+          ],
+          ["blocked", 48, 48, 112, 112, "nets heaped in the corner to be mended", {"look": {"kind": "fishing_net"}}],
+          [
+            "blocked",
+            400,
+            48,
+            464,
+            96,
+            "spare planks and a broken mast stacked against the wall",
+            {"look": {"kind": "lumber"}}
+          ],
+          ["blocked", 416, 112, 464, 144, "a saw-horse with a plank half cut", {"look": {"kind": "saw_horse"}}],
+          [
+            "blocked",
+            48,
+            256,
+            96,
+            304,
+            "a rain butt by the wall, brimming",
+            {"look": {"kind": "water_vat", "lid": false}}
+          ],
+          [
+            "blocked",
+            400,
+            272,
+            464,
+            320,
+            "pots of tar and a brush, for the boats' seams",
+            {"look": {"kind": "crocks", "seed": 7}}
+          ]
+        ],
+        "reach_from": "BoathouseArrival",
+        "markers_in_middle": [],
+        "placed": {"fanfang.boathouse_room.shizu.1": [208, 240]}
+      },
+      "scene": {
+        "style": "map",
+        "root": "FanfangBoathouse",
+        "map": "fanfang.boathouse",
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {},
+        "nodes": [
+          {"generated": "captions"},
+          {
+            "node": "service",
+            "name": "BoathouseLamp",
+            "id": "fanfang.boathouse_room.lamp",
+            "at": [160, 240],
+            "text": "风灯 · 坐下"
+          },
+          {
+            "node": "service",
+            "name": "BoathouseDoor",
+            "id": "fanfang.boathouse_room.door",
+            "at": [448, 208],
+            "text": "门 · 出去"
+          }
+        ],
+        "zones": [{"generated": "zones"}],
+        "spawn_points": [
+          {"name": "BoathouseArrival", "at": [384, 240], "id": "fanfang.boathouse_room.arrival"},
+          {"generated": "markers"}
+        ],
+        "interactions": [],
+        "presentation": {
+          "script": "res://presentation/voxel/world_voxel_view.gd",
+          "layout": "res://data/fanfang/voxel/boathouse.json"
+        }
       }
     },
     "bazaar": {
@@ -484,6 +585,14 @@
           "fanfang.dojo.ronin_back.2": ["fanfang.dojo", ["rel", 0.34, 0.84]],
           "fanfang.dojo.ronin_back.3": ["fanfang.dojo", ["rel", 0.66, 0.78]],
           "fanfang.dojo.ronin_back.4": ["fanfang.dojo", ["rel", 0.12, 0.88]],
+          "fanfang.dojo.whetstone_door": [
+            "fanfang.dojo",
+            [
+              "rel",
+              0.5,
+              0.84
+            ]
+          ],
           "fanfang.whetstone_room.shizu.1": ["fanfang.whetstone_room", ["rel", 0.34, 0.52]]
         },
         "doors": {"fanfang.gate_yard.north": "north"},

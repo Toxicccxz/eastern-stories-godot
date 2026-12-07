@@ -78,6 +78,16 @@ func _check_rain(tree: SceneTree) -> void:
 	none.configure("", false)
 	none.advance(1.0, 1.0, Vector3.ZERO, Vector2.ZERO)
 	check(none.kind.is_empty() and none.get_child_count() == 0 and none.shown_drops() == 0, "nothing where nothing falls")
+	# 师娘彩蛋 番坊 G3 (DECISIONS「台风夜与待月」): a roofed place (`dry`, the 船屋's walls 512×352 px, the
+	# roof at 3): nothing falls inside it; with the camera's direction, nothing is seen over it either —
+	# a drop in front of it whose line runs on over its floor is left out, one behind it is not.
+	var roofed := VoxelWeather.new()
+	root.add_child(roofed)
+	roofed.configure("rain", false, [[0, 0, 512, 352, 3.0]])
+	check(roofed._sheltered(Vector3(8.0, 1.0, 5.0)) and not roofed._sheltered(Vector3(30.0, 1.0, 5.0)) and not rain._sheltered(Vector3(8.0, 1.0, 5.0)), "under the roof: kept off; past it, and on a map with no roof: it falls")
+	check(not roofed._sheltered(Vector3(19.0, 6.0, 12.0)), "no camera given: only what is under the roof")
+	roofed.advance(fade * 2.0, 1.0, Vector3(8.0, 0.0, 5.0), Vector2.ZERO, Vector3(-0.53, -0.65, -0.53))
+	check(roofed._sheltered(Vector3(19.0, 6.0, 12.0)) and not roofed._sheltered(Vector3(-6.0, 6.0, -6.0)) and not roofed._sheltered(Vector3(30.0, 6.0, 30.0)), "seen over the roofed place: left out; behind it or away from it: falls")
 	root.free()
 	await tree.process_frame
 
