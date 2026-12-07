@@ -124,6 +124,10 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 		var own: CombatSchoolSkeleton = read.skeleton(player_id)
 		projection.player_earn = &"" if own == null else own.earn
 		projection.player_chain_last = read.chain_last_move(player_id)
+		projection.hold_offered = read.hold_offered()
+		if projection.hold_offered:
+			projection.hold_reason = read.hold_reason()
+			projection.hold_cost = projection.beat_rules.cost_of_action(CombatBeatRules.COST_HOLD) if projection.beat_rules != null else 1
 		var target: BattleParticipantProjection = projection.participant(current)
 		if target != null and target.next_move_known and not target.next_move_guard:
 			projection.opponent_tag = target.next_move_tag

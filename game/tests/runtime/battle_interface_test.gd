@@ -23,6 +23,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _beats_panel(tree)
 	_chain_strip(tree)
 	_stamps_and_style_word(tree)
+	_hold_plaque(tree)
 	_folded_beats()
 	await _mode_looks_and_one_size(tree)
 	return {"assertions": assertions, "failures": failures}
@@ -573,6 +574,68 @@ func _stamps_and_style_word(tree: SceneTree) -> void:
 	card.present(dog, &"p", &"n")
 	check(card.stamps.first_text().is_empty(), "no plan: no seal")
 	check(BattleParticipantCard.stamp_word(dog).is_empty(), "stamp_word of no plan")
+	card.free()
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): a 蓄 school's panel has 按刀 — a plaque of the
+## panel's wood before 收势, its price in the corner, greyed with why (已按刀) and pressed into
+## hold_requested; the dashed slot says how the hand comes; another school has none. The slot
+## a hold spent reads 按, and an enemy that will hold shows 按 on its seal and 起手：按刀.
+func _hold_plaque(tree: SceneTree) -> void:
+	var rules: CombatBeatRules = GameContent.catalog().pacing().beat_rules()
+	var moves: Array[CombatActionDefinition] = []
+	var tags: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT, CombatMoveTags.GUARD]
+	for index: int in tags.size():
+		moves.append(CombatActionDefinition.new(StringName("es2:hold/%d" % index), 0, 0, &"割伤", StringName("h%d" % index), "$N一刀", "", &"", tags[index], "刀%d" % index, ""))
+	var panel := BattleActionPanel.new()
+	tree.root.add_child(panel)
+	var foe: BattleParticipantProjection = _one(&"n", "浪人", true, true, true, 80, 80, 100)
+	var projection := BattlePresentationProjection.new(&"e", CombatEncounterMode.Value.LETHAL, &"p", &"n", [_one(&"p", "雪工", false, true, false, 80, 80, 100), foe], [])
+	projection.moves = moves
+	projection.turns_offered = true
+	projection.manual = true
+	projection.waiting = true
+	projection.beat_rules = rules
+	projection.player_beats = CombatRoundBeats.new(&"p", 2)
+	projection.player_earn = CombatSchoolSkeleton.EARN_HELD_BEAT
+	projection.hold_offered = true
+	projection.hold_cost = rules.cost_of_action(CombatBeatRules.COST_HOLD)
+	for move: CombatActionDefinition in moves:
+		projection.move_costs[move.action_id] = rules.cost_of_tag(move.tag)
+	panel.present(projection)
+	var hold: Button = panel.hold_button
+	var cost: Label = hold.get_node("Cost") as Label
+	check(hold.visible and not hold.disabled and hold.text == "按刀" and cost.text == "1手" and hold.tooltip_text.contains("下一回合开始时多一手") and hold.get_parent() == panel.yield_button.get_parent() and hold.get_index() == panel.yield_button.get_index() - 1, "按刀 stands before 收势, 1 手 in its corner, saying what it does: %s" % hold.tooltip_text)
+	check(hold.get_theme_stylebox(&"normal") is StyleBoxFlat and (hold.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color == BattleMovePlaque.WOOD, "a plaque of the panel's wood")
+	check(panel.chips.earnable() and panel.chips.earn_hint() == "按刀一手，下回合多 1 手", "the dashed slot says how 蓄's hand comes: " + panel.chips.earn_hint())
+	var pressed: Array[int] = [0]
+	panel.hold_requested.connect(func() -> void: pressed[0] += 1)
+	hold.pressed.emit()
+	check(pressed[0] == 1, "pressing it asks to hold")
+	projection.hold_reason = "已按刀"
+	projection.round_running = true
+	projection.player_beats.spend(CombatBeatRules.COST_HOLD, 1)
+	panel.present(projection)
+	check(hold.visible and hold.disabled and hold.tooltip_text == "已按刀" and panel.chips.slots()[0] == CombatBeatRules.COST_HOLD, "held this round: greyed with why; the slot it spent reads 按: %s" % [panel.chips.slots()])
+	check(BattleBeatChips.glyph_of(CombatBeatRules.COST_HOLD) == "按" and BattleBeatChips.color_of(CombatBeatRules.COST_HOLD) == BattleBeatChips.COLORS[CombatBeatRules.COST_HOLD], "the held slot: 按 in steel grey")
+	projection.hold_reason = ""
+	projection.waiting = false
+	panel.present(projection)
+	check(hold.disabled, "nothing to press while the round plays")
+	projection.hold_offered = false
+	projection.player_earn = CombatSchoolSkeleton.EARN_OPPONENT_MISSED
+	projection.waiting = true
+	panel.present(projection)
+	check(not hold.visible and panel.yield_button.visible, "another school: no 按刀, 收势 as ever")
+	panel.free()
+	# An enemy that will hold its blade next: 按 on its seal, 起手：按刀.
+	var card := BattleParticipantCard.new()
+	tree.root.add_child(card)
+	var ronin: BattleParticipantProjection = _one(&"n", "浪人", true, true, true, 90, 100, 100)
+	ronin.beat_plan_tags = [CombatBeatRules.COST_HOLD, CombatMoveTags.QUICK]
+	ronin.beat_plan_confirmed = 1
+	card.present(ronin, &"p", &"n")
+	check(card.stamps.first_text() == "按" and card.stamps.read_count() == 1 and card._intent.text == "起手：按刀" and card.target_button.tooltip_text.contains("下一回合多出一手"), "the seal 按, then one ？; 起手：按刀 with what it means: %s | %s" % [card.stamps.first_text(), card._intent.text])
 	card.free()
 
 

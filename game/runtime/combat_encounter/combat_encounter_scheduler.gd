@@ -426,6 +426,47 @@ func yield_round(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	return true
 
 
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether the player's school wins its beat by
+## holding its blade (a 蓄 school, CombatSchoolSkeleton.holds()), so the panel offers 按刀. Never
+## in ES2's one beat (no skeleton) nor under 自动.
+func hold_offered(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+	if _one_beat() or not manual() or _player_id.is_empty():
+		return false
+	var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, _player_id))
+	return own != null and own.holds()
+
+
+## 师娘彩蛋 番坊 G1: why the player cannot hold their blade (按刀) on their next beat now — busy,
+## 手不够 / 已收势, or held already this round (已按刀: one hold brings one hand) — "" when they can.
+func hold_reason(bindings: Array[CombatSliceCharacterBinding]) -> String:
+	if not hold_offered(bindings):
+		return ""
+	var busy: String = _busy_reason(&"", bindings)
+	if not busy.is_empty():
+		return busy
+	if _round_running and _skeleton_state(_player_id).held_round:
+		# TRANSLATORS: the battle panel's 按刀 button greyed: the player already held their blade this round (one hold brings one move next round).
+		return TranslationServer.translate("已按刀")
+	return _unaffordable(_beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), bindings)
+
+
+## 师娘彩蛋 番坊 G1: the player holds their blade (按刀) on their next beat — it strikes nothing,
+## and the next round begins with one more hand (蓄). The round runs (or resumes) as on a move
+## chosen. False when it is not offered or not possible now (hold_reason()).
+func hold_blade(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+	if not hold_offered(bindings) or not hold_reason(bindings).is_empty():
+		return false
+	if _round_running and not waiting_for_player(bindings):
+		return false
+	if not _round_running and not _player_can_act(bindings):
+		return false
+	_player_choice = CombatBeatRules.COST_HOLD
+	_player_choice_tag = &""
+	if not _round_running:
+		open_round()
+	return true
+
+
 ## 师娘彩蛋第二批 B1 (DECISIONS「顾停云与回锋」): the perform the player may play in the busy they are
 ## in now (PerformFunction.in_busy_of the perform that left it: 「回锋」 in 「玄羽乱舞」's), &"" none:
 ## not busy, a busy no perform of theirs left, its opening spent, or no such perform known.
@@ -473,17 +514,20 @@ func _outside_busy_reason(key: StringName) -> String:
 ## 战斗拍数 B: the beats the player's round holds now — the round running (what is left,
 ## what each beat went on, what was won), else the round to come (base beats less what
 ## the orders given between rounds cost). An NPC's: its beats in the round running, else
-## its own base beats. ES2's one beat: the round that last ran (null before the first).
+## its own base beats (and the hand a 蓄 hold brings). ES2's one beat: the round that last ran (null before the first).
 func beats_now(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> CombatRoundBeats:
 	if _one_beat():
 		return _round_beats.get(actor_id)
 	if _round_running:
 		return _beats_of(actor_id, bindings)
 	var preview := CombatRoundBeats.new(actor_id, _base_beats(_find_binding(bindings, actor_id)))
+	var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, actor_id))
+	# 师娘彩蛋 番坊 G1: the hand a hold of the round that ended brings (蓄), an NPC's as the player's.
+	if own != null and own.holds() and _skeleton_state(actor_id).held_round:
+		preview.earn(own.earn, _beat_rules.earned_beat_cap)
 	if actor_id == _player_id:
 		for cost: Array in _pending_costs:
 			preview.spend(cost[0], cost[1])
-		var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, actor_id))
 		for _won: int in _pending_earns:
 			preview.earn(CombatSchoolSkeleton.EARN_OPPONENT_MISSED if own == null or own.earn.is_empty() else own.earn, _beat_rules.earned_beat_cap)
 		if _yield_pending:
@@ -971,8 +1015,23 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 	var previous: StringName = &""
 	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
 	var line_off: bool = false
+	# 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): a 蓄 NPC that held its blade plans the hand the
+	# hold brings (its line's 一刀 first); one that did not holds its blade as its first beat. A
+	# plan is drawn between rounds, before CombatSkeletonState.new_round(): the next round's hand
+	# is `held_round`; `held_due` is the round just over's, unspent if it waited it out.
+	var holding: bool = false
+	if skeleton != null and skeleton.holds() and not _one_beat():
+		if _skeleton_state(actor.character_id).held_round:
+			budget += mini(1, _beat_rules.earned_beat_cap)
+		else:
+			holding = true
+			line_off = true
 	while budget > 0:
-		var entry: CombatNpcBeatPlan.Entry = _draw_entry(actor, random_source, bindings, budget, first, previous, line_off)
+		var entry: CombatNpcBeatPlan.Entry = null
+		if holding and first:
+			entry = CombatNpcBeatPlan.Entry.new(CombatBeatRules.COST_HOLD, &"", _beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), null, true, false)
+		else:
+			entry = _draw_entry(actor, random_source, bindings, budget, first, previous, line_off)
 		if entry == null:
 			break
 		plan.append(entry)
@@ -1073,7 +1132,8 @@ func _revise_entry(actor: CombatSliceCharacterBinding, entry: CombatNpcBeatPlan.
 		return entry
 	var me: CombatSkeletonState = _skeleton_state(actor.character_id)
 	var changed: bool = false
-	if skeleton.has_npc_line():
+	# 师娘彩蛋 番坊 G1: a line of the next round (蓄's own_held) is never revised in this one.
+	if skeleton.has_npc_line() and not skeleton.line_reads_next_round():
 		var fires: bool = skeleton.npc_fires(me, _skeleton_states.get(_target_of(actor, bindings)))
 		changed = fires != entry.from_line
 	if not entry.is_perform() and skeleton.is_locked(entry.action, me):
@@ -1539,6 +1599,17 @@ func _begin_round(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		if not said.is_empty():
 			# TRANSLATORS: a guide's word as a round of their lesson begins: $N the guide, {line} what they say.
 			_emit(_note_event(_lesson_guide_id, TranslationServer.translate("$N说道：{line}").format({"line": said}), &""))
+	# 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): one who held its blade last round (按刀) has
+	# its hand now, at the round's start, busy or not (a busy pays its beats from all it holds).
+	if not _one_beat():
+		for actor_id: StringName in _round_order:
+			var state: CombatSkeletonState = _skeleton_states.get(actor_id)
+			if state == null or not state.held_due:
+				continue
+			var holder: CombatSliceCharacterBinding = _find_binding(bindings, actor_id)
+			var own: CombatSchoolSkeleton = _skeleton_of(holder)
+			if own != null and own.holds():
+				_earn(holder, own, bindings, true)
 	if not _one_beat() and not _player_id.is_empty() and _find_binding(bindings, _player_id) != null:
 		var mine: CombatRoundBeats = _beats_of(_player_id, bindings)
 		for cost: Array in _pending_costs:
@@ -1595,7 +1666,12 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 		if not entry.confirmed and not _one_beat() and not actor.busy.is_busy():
 			entry = _revise_entry(actor, entry, beats, random_source, bindings)
 	elif not _one_beat() and _decisions.npc_telegraph and not actor.busy.is_busy():
-		entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, _skeleton_state(actor.character_id).last_round_move())
+		entry = _unplanned_hold(actor, beats)
+		if entry == null:
+			var me: CombatSkeletonState = _skeleton_state(actor.character_id)
+			# 蓄: a beat after its hold this round is drawn off the line (一刀 is the next round's).
+			var held_now: bool = me.held_round and not me.held_due
+			entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, me.last_round_move(), held_now)
 	if entry == null:
 		return pick
 	# A busy NPC's beat pays its busy whatever it planned (the busy gate, _process_participant):
@@ -1609,6 +1685,19 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 		pick.courage = entry.courage
 		pick.ordered = _demonstrates(actor)
 	return pick
+
+
+## 师娘彩蛋 番坊 G1: a 蓄 NPC with no plan (the fight opened before it was fighting, so its
+## first round was never drawn) holds its blade on the round's first beat, as _draw_plan would
+## have planned, unless this round has the held hand or it held already; else null.
+func _unplanned_hold(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats) -> CombatNpcBeatPlan.Entry:
+	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
+	if skeleton == null or not skeleton.holds() or not beats.spent.is_empty():
+		return null
+	var me: CombatSkeletonState = _skeleton_state(actor.character_id)
+	if me.held_round or me.held_due:
+		return null
+	return CombatNpcBeatPlan.Entry.new(CombatBeatRules.COST_HOLD, &"", _beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), null, true, false)
 
 
 ## The player's beat after their order (or under 自动): the set's draw, leaving out the moves
@@ -1656,6 +1745,12 @@ func _take_beat(
 	var event: CombatSchedulerEvent = null
 	var is_player: bool = actor_id == _player_id or (actor != null and actor.is_user)
 	var beat_number: int = beats.beats_taken() + 1
+	# 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 — a busy one pays its busy instead.
+	if pick.chosen == CombatBeatRules.COST_HOLD:
+		if actor.busy.is_busy():
+			pick.chosen = &""
+		else:
+			return _hold_beat(actor, beats, is_player, bindings, random_source, effect_registry, boundary)
 	if not pick.perform.is_empty():
 		event = _perform_beat(actor, pick.perform, bindings, random_source, effect_registry)
 		if not is_player:
@@ -1743,6 +1838,34 @@ func _take_beat(
 		# owner 2026-11-19 (DECISIONS「打着念」): a round it lost to being busy (失衡) says no chat, but its
 		# chant counts the round all the same.
 		return _chant_round_end(actor, beats, bindings, boundary)
+	return _npc_round_end(actor, beats, bindings, random_source, effect_registry, boundary)
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): `actor` holds its blade (按刀) on this beat: it
+## strikes nothing, pays the hold's price, and its school's hand comes at the next round's start
+## (CombatSkeletonState.held_round). An NPC's last beat runs its round-end work as any other.
+## Returns false when the fight ended.
+func _hold_beat(
+	actor: CombatSliceCharacterBinding,
+	beats: CombatRoundBeats,
+	is_player: bool,
+	bindings: Array[CombatSliceCharacterBinding],
+	random_source: CombatRandomSource,
+	effect_registry: SkillImprovementEffectRegistry,
+	boundary: CombatOpportunityBoundary,
+) -> bool:
+	beats.spend(CombatBeatRules.COST_HOLD, _beat_rules.cost_of_action(CombatBeatRules.COST_HOLD))
+	_skeleton_state(actor.character_id).note_hold()
+	if is_player:
+		_player_choice = &""
+		_player_choice_tag = &""
+	# TRANSLATORS: the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.
+	var event: CombatSchedulerEvent = _note_event(actor.character_id, TranslationServer.translate("$N手按刀柄，这一手按着不出。"), ColoredLine.HIC)
+	_emit(event)
+	if boundary != null and not _inspect(boundary, bindings, event):
+		return false
+	if is_player or beats.has_beats() or beats.settled:
+		return true
 	return _npc_round_end(actor, beats, bindings, random_source, effect_registry, boundary)
 
 
@@ -2019,14 +2142,14 @@ func _untie_spent(bindings: Array[CombatSliceCharacterBinding]) -> void:
 
 
 ## `actor` wins a beat this round by its school (within earned_beat_cap), and the log says so.
-func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, bindings: Array[CombatSliceCharacterBinding]) -> void:
-	if skeleton == null or actor == null or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE or not actor.relationship.is_fighting() or actor.busy.is_busy():
+func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, bindings: Array[CombatSliceCharacterBinding], while_busy: bool = false) -> void:
+	if skeleton == null or actor == null or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE or not actor.relationship.is_fighting() or (actor.busy.is_busy() and not while_busy):
 		return
 	var beats: CombatRoundBeats = _beats_of(actor.character_id, bindings)
 	if not beats.earn(skeleton.earn, _beat_rules.earned_beat_cap):
 		return
 	_earned_counts[actor.character_id] = _earned_counts.get(actor.character_id, 0) + 1
-	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡).
+	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 	var line: String = TranslationServer.translate("$N抢得一手（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
 

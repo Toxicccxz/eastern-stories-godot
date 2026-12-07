@@ -44589,3 +44589,111 @@ msgstr "This shield is older than you. The paint's worn off; the white marks are
 
 msgid "安敦。他说话慢，可他说的话，我们都听。\n"
 msgstr "Andun. He talks slow, but what he says, we all listen to.\n"
+
+msgid "蓄"
+msgstr "Bide"
+
+msgid "按刀一手，下回合多 1 手"
+msgstr "Hold a move now: +1 beat next round"
+
+msgid "按刀"
+msgstr "Hand on Hilt"
+
+msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgstr "Keep your hand on the hilt this move and strike nothing; you get one more move at the start of next round. It lasts that one round only and doesn't stack."
+
+msgid "按"
+msgstr "hilt"
+
+msgid "起手：按刀"
+msgstr "Opens: Hand on Hilt"
+
+msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgstr "Hand on Hilt: no blow this move; one more move next round."
+
+msgid "已按刀"
+msgstr "Hand already on hilt"
+
+msgid "$N手按刀柄，这一手按着不出。"
+msgstr "$N {N:rest|rests} a hand on the hilt and {N:hold|holds} this move back."
+
+msgid "出鞘"
+msgstr "Draw"
+
+msgid "收"
+msgstr "Sheathe"
+
+msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
+msgstr "The blade isn't hurried: hold one move back this round and you get one more next round, so One Stroke and another move fit in the same round."
+
+msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
+msgstr "The Ghost Hat Blade starts with the hand on the hilt. This move you keep your hand on the hilt, don't draw, strike nothing — and at the very start of next round, you get one more move."
+
+msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
+msgstr "So this move is one you wait for. Don't hold, and there's none; hold, and next round it's there for certain, whether they hit you or not. But it lasts one round only: don't use it next round and it's gone. It doesn't pile up."
+
+msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
+msgstr "The move you hold is a gift to the other side — you strike one less, they strike no less. Wait a round, trade it for One Stroke: the extra move goes into the same round as One Stroke. When you can't afford to wait, there's no One Stroke."
+
+msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
+msgstr "Want to join Ghost Hat Hall? The Master only takes those who've taken one stroke of his blade. You can spar with me first, though — a sparring blade doesn't cut."
+
+msgid "好，拆三回合。刀不伤人，你也别急。"
+msgstr "All right, three rounds. The blade won't cut, so don't rush."
+
+msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
+msgstr "See that? Last round I held back, and this round I have one more move — that's what we call \"Bide\". Ghost Hat Hall's moves are the ones you wait for."
+
+msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
+msgstr "Three rounds, and I didn't bide a single move. Someone who can't keep a hand on the hilt only has the two moves in front of him."
+
+msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
+msgstr "You kept your hand on the hilt last round, and this round you have one more move — you waited right. Remember: the blade isn't hurried."
+
+msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
+msgstr "You're from another school. Ghost Hat Hall doesn't spar its blade in front of outsiders."
+
+msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
+msgstr "A round isn't one move, it's several. Watch me this round — hand on the hilt, not drawing yet."
+
+msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
+msgstr "The Ghost Hat Blade? Those Japanese in straw hats stand stock-still when they fight, hand on the hilt, not one stroke for a whole round. You think he's scared — and next round his One Stroke comes down, with another stroke right behind it. Old Shima on the plank floor always says: the blade isn't hurried."
+
+msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
+msgstr "When the Japanese fight, don't go at one just because he's standing there with his hand on the hilt. He holds a round, and next round it's like he's grown another hand. If you want to hit him, hit him while his hand's on the hilt — that round, he takes it for nothing."
+
+msgid "老岛"
+msgstr "Old Shima"
+
+msgid "鬼笠馆老浪人"
+msgstr "Old Ronin of Ghost Hat Hall"
+
+msgid "一个上了年纪的倭人，斗笠挂在背后，头发全白了，在脑后扎成一束。他盘腿坐在板地边上，左手一直按在刀柄上，看年轻浪人一刀一刀地砍木桩；谁的刀出得早了，他就拿刀鞘在地板上敲一下。\n"
+msgstr "An aging Japanese man, his straw hat hanging on his back, his hair gone completely white and tied in a tail at the back of his head. He sits cross-legged at the edge of the plank floor, his left hand always on the hilt, watching the young ronin hack at the wooden posts stroke by stroke; whenever someone's blade comes out too early, he taps the floor once with his scabbard.\n"
+
+msgid "老岛拿刀鞘在地板上敲了一下：早了。\n"
+msgstr "Old Shima taps the floor once with his scabbard: \"Too early.\"\n"
+
+msgid "老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
+msgstr "Old Shima sits with his hand on the hilt and his eyes closed, as if asleep; whenever a blade comes out over by the posts, his eyelids twitch.\n"
+
+msgid "老岛把刀推出鞘一寸，看了看刃口，又按了回去。\n"
+msgstr "Old Shima pushes his blade an inch out of the scabbard, looks at the edge, and presses it back in.\n"
+
+msgid "岛。人家叫我老岛——跟馆主一条船过来的那些人，还拿着刀的，就剩我一个。\n"
+msgstr "Shima. People call me Old Shima. Of the men who came over on the same boat as the Master, I'm the only one still holding a blade.\n"
+
+msgid "鬼笠馆的板地。这些木桩，我看着它们一根一根砍断，又一根一根换上。\n"
+msgstr "Ghost Hat Hall's plank floor. These posts — I've watched them hacked down one by one, and put back up one by one.\n"
+
+msgid "刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"
+msgstr "A blade is heaviest while it's in the scabbard. Once it's out, all that's left is one stroke.\n"
+
+msgid "早川。他话少，刀也少。\n"
+msgstr "Hayakawa. Few words, and fewer strokes.\n"
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr "Watch: last round I kept my hand on the hilt, so this round I have one more move. One Stroke, and a quick one after. Now you try: put your hand on the hilt this round first."
+
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr "Last round. If you kept your hand on the hilt last round, you have one more move this round; if you didn't, it's still two."

@@ -44426,3 +44426,111 @@ msgstr "Este escudo es más viejo que tú. Se le borró la pintura; las marcas b
 
 msgid "安敦。他说话慢，可他说的话，我们都听。\n"
 msgstr "Andun. Habla despacio, pero lo que dice, todos lo escuchamos.\n"
+
+msgid "蓄"
+msgstr "Espera"
+
+msgid "按刀一手，下回合多 1 手"
+msgstr "+1 turno el asalto siguiente si contienes uno ahora"
+
+msgid "按刀"
+msgstr "Mano en la empuñadura"
+
+msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgstr "Este turno dejas la mano en la empuñadura y no golpeas nada; al empezar el asalto siguiente tienes un turno más. Dura solo ese asalto y no se acumula."
+
+msgid "按"
+msgstr "Mano"
+
+msgid "起手：按刀"
+msgstr "Inicio: Mano en la empuñadura"
+
+msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgstr "Mano en la empuñadura: este turno no golpea; el asalto siguiente tiene un turno más."
+
+msgid "已按刀"
+msgstr "Ya tienes la mano en la empuñadura"
+
+msgid "$N手按刀柄，这一手按着不出。"
+msgstr "$N{:el} {N:pones|pone} la mano en la empuñadura y {N:contienes|contiene} este turno."
+
+msgid "出鞘"
+msgstr "Desenvainar"
+
+msgid "收"
+msgstr "Envainar"
+
+msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
+msgstr "El sable no tiene prisa: contén un turno en este asalto y en el siguiente tendrás uno más, para que Un solo tajo y otro movimiento quepan en el mismo asalto."
+
+msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
+msgstr "El Sable del Sombrero Fantasma empieza con la mano en la empuñadura. Este turno pones la mano en la empuñadura, no desenvainas, no golpeas nada; y en cuanto empieza el asalto siguiente, tienes un turno más."
+
+msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
+msgstr "Así que este turno se gana esperando. Si no pones la mano, no hay nada; si la pones, el asalto siguiente lo tienes seguro, te golpeen o no. Pero dura solo un asalto: si no lo usas en el siguiente, se pierde. No se acumula."
+
+msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
+msgstr "El turno que contienes se lo regalas al otro: tú golpeas una vez menos y él ni una menos. Esperas un asalto y lo cambias por Un solo tajo: el turno de más va en el mismo asalto que Un solo tajo. Cuando no puedes permitirte esperar, no hay Un solo tajo."
+
+msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
+msgstr "¿Quieres entrar en el Salón del Sombrero Fantasma? El maestro del salón solo acepta a quien haya aguantado un tajo de su sable. Pero puedes practicar conmigo primero: el sable de práctica no corta."
+
+msgid "好，拆三回合。刀不伤人，你也别急。"
+msgstr "Vale, tres asaltos. El sable no corta; tú tampoco te apresures."
+
+msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
+msgstr "¿Lo viste? El asalto pasado me contuve, y en este tengo un turno más: a eso le llamamos «Espera». Los turnos del Salón del Sombrero Fantasma se ganan esperando."
+
+msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
+msgstr "Tres asaltos y no me gané ni un turno esperando. Al que no sabe dejar la mano en la empuñadura solo le quedan los dos turnos que tiene enfrente."
+
+msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
+msgstr "El asalto pasado tuviste la mano en la empuñadura, y en este tienes un turno más: esperaste bien. Recuerda: el sable no tiene prisa."
+
+msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
+msgstr "Eres de otra escuela. El Salón del Sombrero Fantasma no practica su sable frente a extraños."
+
+msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
+msgstr "Un asalto no es un golpe, son varios turnos. Mírame en este asalto: la mano en la empuñadura, sin desenvainar todavía."
+
+msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
+msgstr "¿El Sable del Sombrero Fantasma? Esos japoneses de sombrero de paja, cuando pelean, primero se quedan quietos como poste, con la mano en la empuñadura, y en todo un asalto no tiran ni un tajo. Crees que se asustó, y al asalto siguiente te cae su Un solo tajo, con otro tajo detrás. El viejo Shima, el del tablado, siempre lo dice: el sable no tiene prisa."
+
+msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
+msgstr "Si peleas con un japonés, no te le eches encima solo porque está quieto con la mano en la empuñadura. Se contiene un asalto, y en el siguiente es como si le saliera otra mano. Si le quieres pegar, pégale mientras tiene la mano en la empuñadura: ese asalto lo recibe gratis."
+
+msgid "老岛"
+msgstr "Viejo Shima"
+
+msgid "鬼笠馆老浪人"
+msgstr "Ronin viejo del Salón del Sombrero Fantasma"
+
+msgid "一个上了年纪的倭人，斗笠挂在背后，头发全白了，在脑后扎成一束。他盘腿坐在板地边上，左手一直按在刀柄上，看年轻浪人一刀一刀地砍木桩；谁的刀出得早了，他就拿刀鞘在地板上敲一下。\n"
+msgstr "Un japonés entrado en años, con el sombrero de paja colgado a la espalda y el pelo completamente blanco, atado en una coleta en la nuca. Está sentado con las piernas cruzadas en el borde del tablado, con la mano izquierda siempre en la empuñadura, mirando a los ronin jóvenes tajar los postes de madera golpe tras golpe; cuando a alguno se le adelanta el sable, da un golpecito en el suelo con la vaina.\n"
+
+msgid "老岛拿刀鞘在地板上敲了一下：早了。\n"
+msgstr "El viejo Shima da un golpecito en el suelo con la vaina: «Muy pronto».\n"
+
+msgid "老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
+msgstr "El viejo Shima tiene la mano en la empuñadura y los ojos cerrados, como si durmiera; cada vez que sale un sable junto a los postes, se le mueven los párpados.\n"
+
+msgid "老岛把刀推出鞘一寸，看了看刃口，又按了回去。\n"
+msgstr "El viejo Shima saca el sable una pulgada de la vaina, mira el filo y lo vuelve a meter.\n"
+
+msgid "岛。人家叫我老岛——跟馆主一条船过来的那些人，还拿着刀的，就剩我一个。\n"
+msgstr "Shima. Me llaman el viejo Shima. De los que llegamos en el mismo barco que el maestro del salón, soy el único que todavía tiene un sable en la mano.\n"
+
+msgid "鬼笠馆的板地。这些木桩，我看着它们一根一根砍断，又一根一根换上。\n"
+msgstr "El tablado del Salón del Sombrero Fantasma. Estos postes los he visto caer tajados uno por uno, y ponerse nuevos uno por uno.\n"
+
+msgid "刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"
+msgstr "El sable pesa más cuando está en la vaina. Una vez fuera, solo queda un tajo.\n"
+
+msgid "早川。他话少，刀也少。\n"
+msgstr "Hayakawa. Pocas palabras, y menos tajos.\n"
+
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr "Fíjate: el asalto pasado tuve la mano en la empuñadura, así que en este tengo un turno más. Un solo tajo, y uno rápido después. Ahora prueba tú: en este asalto primero pon la mano en la empuñadura."
+
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr "Último asalto. Si el asalto pasado tuviste la mano en la empuñadura, en este tienes un turno más; si no, siguen siendo dos."

@@ -8,8 +8,9 @@ extends RefCounted
 ##   opponent_missed (an enemy's move at it missed: 隙), own_hit_while_close (its own move
 ##   landed while it was close: 压), chain_changed_move (it changed its move from the last
 ##   beat of the round: 连), opponent_landed (an enemy's move at it landed: 讨), own_guard_met
-##   (an enemy's move came at it while it held a 守 move, landed or not: 挡). `earn_label` is
-##   the one-character word the beat wears.
+##   (an enemy's move came at it while it held a 守 move, landed or not: 挡), held_beat (it held
+##   its blade — 按刀, a beat that strikes nothing — in the round before: the beat comes at this
+##   round's start, 蓄). `earn_label` is the one-character word the beat wears.
 ## - state: `close` — the fighter starts pulled apart, is close once a move of its lands,
 ##   apart again once one misses (CombatSkeletonState).
 ## - lock: [{move, unless}] — the move cannot be chosen unless the fighter is in that state
@@ -18,7 +19,10 @@ extends RefCounted
 ##   by: when `when` holds (player_last_heavy_missed: its target's last move was 重 and missed;
 ##   own_last_landed: its own last move landed; own_last_struck: the last blow at it landed
 ##   and it has not played a beat since; own_last_guarded: the last blow at it came while it
-##   held a 守 move, and it has not played a beat since) it does `do` (a move, or perform/<id>);
+##   held a 守 move, and it has not played a beat since; own_held: it held its blade in the round
+##   the plan is drawn in (or the one before, no beat played since) — a 蓄 line, read as its plan
+##   for the next round is drawn and never revised mid-round; a 蓄 NPC whose line does not
+##   fire holds its blade as its first beat) it does `do` (a move, or perform/<id>);
 ##   a perform resting goes to `else_cooldown` instead; when `when` does not hold, it draws
 ##   from `else_pool` (the whole set when none).
 ## - interrupts_charge: {tag, state} — a landed move of that tag, in that state, breaks the
@@ -32,21 +36,25 @@ const EARN_OPPONENT_LANDED: StringName = &"opponent_landed"
 ## 师娘彩蛋 番坊 T1 (DECISIONS「铁盾会的打法：挡」): an enemy's move came at it while it held a
 ## 守 move, landed or not (挡).
 const EARN_OWN_GUARD_MET: StringName = &"own_guard_met"
-const EARNS: Array[StringName] = [EARN_OPPONENT_MISSED, EARN_OWN_HIT_WHILE_CLOSE, EARN_CHAIN_CHANGED_MOVE, EARN_OPPONENT_LANDED, EARN_OWN_GUARD_MET]
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): it held its blade (按刀) in the round before:
+## the beat comes at this round's start (蓄).
+const EARN_HELD_BEAT: StringName = &"held_beat"
+const EARNS: Array[StringName] = [EARN_OPPONENT_MISSED, EARN_OWN_HIT_WHILE_CLOSE, EARN_CHAIN_CHANGED_MOVE, EARN_OPPONENT_LANDED, EARN_OWN_GUARD_MET, EARN_HELD_BEAT]
 const STATE_CLOSE: StringName = &"close"
 const WHEN_PLAYER_LAST_HEAVY_MISSED: StringName = &"player_last_heavy_missed"
 const WHEN_OWN_LAST_LANDED: StringName = &"own_last_landed"
 const WHEN_OWN_LAST_STRUCK: StringName = &"own_last_struck"
 const WHEN_OWN_LAST_GUARDED: StringName = &"own_last_guarded"
-const WHENS: Array[StringName] = [WHEN_PLAYER_LAST_HEAVY_MISSED, WHEN_OWN_LAST_LANDED, WHEN_OWN_LAST_STRUCK, WHEN_OWN_LAST_GUARDED]
-## TRANSLATORS: the one-character word of a beat won each way: 隙 an opening the enemy gave, 压 pressing a landed hit, 连 a chained change of move, 讨 a move begged back from a blow taken, 挡 a blow met on the raised shield.
-const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙", EARN_OWN_HIT_WHILE_CLOSE: "压", EARN_CHAIN_CHANGED_MOVE: "连", EARN_OPPONENT_LANDED: "讨", EARN_OWN_GUARD_MET: "挡"}
+const WHEN_OWN_HELD: StringName = &"own_held"
+const WHENS: Array[StringName] = [WHEN_PLAYER_LAST_HEAVY_MISSED, WHEN_OWN_LAST_LANDED, WHEN_OWN_LAST_STRUCK, WHEN_OWN_LAST_GUARDED, WHEN_OWN_HELD]
+## TRANSLATORS: the one-character word of a beat won each way: 隙 an opening the enemy gave, 压 pressing a landed hit, 连 a chained change of move, 讨 a move begged back from a blow taken, 挡 a blow met on the raised shield, 蓄 a move held back last round and let go now.
+const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙", EARN_OWN_HIT_WHILE_CLOSE: "压", EARN_CHAIN_CHANGED_MOVE: "连", EARN_OPPONENT_LANDED: "讨", EARN_OWN_GUARD_MET: "挡", EARN_HELD_BEAT: "蓄"}
 ## 战斗界面第二轮: how each way wins a beat, in the player's words, written under the battle
 ## panel's dashed slot (DECISIONS「战斗界面 · 节拍条」).
-## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨 / 挡).
+## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨 / 挡); 蓄: holding the blade one move now brings one more move next round.
 const EARN_HINTS: Dictionary[StringName, String] = {
 	EARN_OPPONENT_MISSED: "对方打空得 1 手", EARN_OWN_HIT_WHILE_CLOSE: "近身打中得 1 手", EARN_CHAIN_CHANGED_MOVE: "换招连打得 1 手",
-	EARN_OPPONENT_LANDED: "挨打讨回 1 手", EARN_OWN_GUARD_MET: "举盾挡下得 1 手",
+	EARN_OPPONENT_LANDED: "挨打讨回 1 手", EARN_OWN_GUARD_MET: "举盾挡下得 1 手", EARN_HELD_BEAT: "按刀一手，下回合多 1 手",
 }
 ## TRANSLATORS: why a locked move cannot be chosen now: 够不着 the fighter is not close enough.
 const LOCK_REASONS: Dictionary[StringName, String] = {STATE_CLOSE: "够不着"}
@@ -94,7 +102,20 @@ func has_npc_line() -> bool:
 ## the blow taken, and stands struck no more; own_last_guarded: 盾下一剑 answers the blow met
 ## on the shield), so a plan foresees it once, not on every beat.
 func line_spent_by_own_beat() -> bool:
-	return npc_when == WHEN_OWN_LAST_STRUCK or npc_when == WHEN_OWN_LAST_GUARDED
+	return npc_when == WHEN_OWN_LAST_STRUCK or npc_when == WHEN_OWN_LAST_GUARDED or npc_when == WHEN_OWN_HELD
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether this school wins its beat by holding its
+## blade (按刀): its fighters may hold a beat, and an NPC of it holds its first beat when its line
+## does not fire.
+func holds() -> bool:
+	return earn == EARN_HELD_BEAT
+
+
+## Whether the NPC line speaks of the next round (own_held: the hold of the round its plan is
+## drawn in), so a read beat of the round running is never revised on it.
+func line_reads_next_round() -> bool:
+	return npc_when == WHEN_OWN_HELD
 
 
 ## The label of a beat this school wins (data, or the vocabulary's).
@@ -155,6 +176,8 @@ func npc_fires(me: CombatSkeletonState, target: CombatSkeletonState) -> bool:
 			return me != null and me.struck
 		WHEN_OWN_LAST_GUARDED:
 			return me != null and me.guarded
+		WHEN_OWN_HELD:
+			return me != null and (me.held_round or me.held_due)
 	return false
 
 
@@ -200,6 +223,8 @@ static func from_record(reader: ContentRecordReader, skill_id: StringName, id_pr
 		skeleton.npc_when = StringName(line.required_text("when"))
 		if not WHENS.has(skeleton.npc_when):
 			line.fail("when", "expected one of %s" % ", ".join(WHENS))
+		elif skeleton.npc_when == WHEN_OWN_HELD and not skeleton.holds():
+			line.fail("when", "own_held needs earn held_beat (only a school that holds its blade)")
 		var do_text: String = line.required_text("do")
 		if do_text.begins_with(CombatBeatRules.PERFORM_PREFIX):
 			var function_id: StringName = CombatBeatRules.perform_of(StringName(do_text))

@@ -60,6 +60,11 @@ var player_earn: StringName = &""
 ## 师娘彩蛋第二批 Z1: the move of the player's last beat this round (&"" before the first),
 ## for the strip's 连 word on a pointed move.
 var player_chain_last: StringName = &""
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether the panel offers 按刀 (the player's
+## school is 蓄), why it cannot be pressed now ("" when it can), and what it costs in beats.
+var hold_offered: bool = false
+var hold_reason: String = ""
+var hold_cost: int = 1
 
 
 ## Whether the beats change anything from ES2's one beat a round (the panel's chips, 收势

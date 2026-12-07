@@ -7,7 +7,7 @@ extends Control
 ## the colour and the one character of what it went on (the move's tag, a perform, an order);
 ## a move that cost two lies over its two slots as one long slot; one given up by 收势 or paid
 ## to busy is struck through with one ink stroke and greyed; a beat won slides in from the
-## right as a gold-edged slot over feel.beat_chip_ms with where it came from (隙 / 压 / 连 / 讨 / 挡)
+## right as a gold-edged slot over feel.beat_chip_ms with where it came from (隙 / 压 / 连 / 讨 / 挡 / 蓄)
 ## written small in its corner. While the school can still win a beat this round a dashed gold slot
 ## stands after the others with how it is won written inside (set_earnable). The slot the
 ## player's next beat takes has a gold edge and a small triangle (set_cursor); pointing at a
@@ -44,12 +44,15 @@ const COLORS: Dictionary[StringName, Color] = {
 	CombatBeatRules.COST_PLAIN: Color("c9b48a"), CombatBeatRules.COST_STANCE: Color("7a6034"),
 	CombatBeatRules.COST_EXERT: Color("7a6034"), CombatBeatRules.COST_ITEM: Color("7a6034"),
 	CombatBeatRules.COST_FLEE: Color("7a6034"), CombatBeatRules.COST_CAST: Color("7a6034"),
+	CombatBeatRules.COST_HOLD: Color("8e98a8"),
 }
 const PERFORM_COLOR := Color("d9a441")
 ## The one character on a spent slot.
 const GLYPHS: Dictionary[StringName, String] = {
 	CombatBeatRules.COST_STANCE: "势", CombatBeatRules.COST_EXERT: "功", CombatBeatRules.COST_ITEM: "物",
 	CombatBeatRules.COST_FLEE: "逃", CombatBeatRules.COST_CAST: "法",
+	# TRANSLATORS: the one character on a battle slot spent holding the blade (按刀, 鬼笠刀法).
+	CombatBeatRules.COST_HOLD: "按",
 }
 const STRUCK_KEYS: Array[StringName] = [&"busy", &"wait", &"yielded"]
 ## A pressed move's slots wait this long at most for the record to show them spent.
@@ -429,7 +432,7 @@ func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int) -> void:
 	if not glyph.is_empty() and _font != null:
 		_draw_centered(glyph, Vector2(rect.get_center().x, rect.get_center().y + size_px * 0.35), size_px, Color(UiPalette.BONE, alpha))
 	if won and not _compact and _font != null:
-		# Where it came from, small in the slot's top corner (隙 / 压 / 连 / 讨 / 挡).
+		# Where it came from, small in the slot's top corner (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 		var source: StringName = _earned[index - _base] if index - _base < _earned.size() else &""
 		var word: String = CombatSchoolSkeleton.EARN_LABELS.get(source, "")
 		if not word.is_empty():

@@ -459,6 +459,7 @@
         "placed": {
           "fanfang.dojo.ronin_master.1": ["fanfang.dojo", ["rel", 0.82, 0.5]],
           "fanfang.dojo.ronin.1": ["fanfang.dojo", ["rel", 0.24, 0.24]],
+          "fanfang.dojo.old_ronin.1": ["fanfang.dojo", ["rel", 0.86, 0.78]],
           "fanfang.dojo.ronin.2": ["fanfang.dojo", ["rel", 0.24, 0.78]],
           "fanfang.dojo.ronin.3": ["fanfang.dojo", ["rel", 0.44, 0.26]],
           "fanfang.dojo.ronin.4": ["fanfang.dojo", ["rel", 0.44, 0.74]],

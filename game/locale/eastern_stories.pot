@@ -290,6 +290,7 @@ msgstr ""
 #. fanfang.npc.ronin_master gender
 #. native.npc.ronin gender
 #. native.npc.ronin_fighting gender
+#. native.npc.old_ronin gender
 #. native.npc.shadow_thief gender
 #. native.npc.ge_sheng gender
 #. native.npc.exam_lieutenant_1 gender
@@ -5494,6 +5495,10 @@ msgid "挡"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
+msgid "蓄"
+msgstr ""
+
+#: core/combat/decision/combat_school_skeleton.gd
 msgid "对方打空得 1 手"
 msgstr ""
 
@@ -5511,6 +5516,10 @@ msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
 msgid "举盾挡下得 1 手"
+msgstr ""
+
+#: core/combat/decision/combat_school_skeleton.gd
+msgid "按刀一手，下回合多 1 手"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
@@ -8182,6 +8191,12 @@ msgstr ""
 msgid "运功"
 msgstr ""
 
+#. the battle panel's button of 鬼笠刀法 (蓄): hold the blade this move, strike nothing, and have one more move next round.
+#. ghost-hat-sword skeleton.style_word
+#: presentation/battle/battle_action_panel.gd data/common/skills.json
+msgid "按刀"
+msgstr ""
+
 #. the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
 #: presentation/battle/battle_action_panel.gd
 msgid "收势"
@@ -8220,6 +8235,11 @@ msgstr ""
 msgid "{action} · 目标：{target}"
 msgstr ""
 
+#. hover of 按刀 (鬼笠刀法's 蓄).
+#: presentation/battle/battle_action_panel.gd
+msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgstr ""
+
 #. the small corner of an order button: its price in moves (手) this round.
 #: presentation/battle/battle_action_panel.gd
 msgid "%d手"
@@ -8249,12 +8269,12 @@ msgstr ""
 msgid "没手了"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手（{word}）"
 msgstr ""
 
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡).
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
 #: presentation/battle/battle_action_panel.gd
 msgid "多一手"
 msgstr ""
@@ -8550,6 +8570,12 @@ msgstr ""
 
 #: presentation/battle/battle_beat_chips.gd
 msgid "法"
+msgstr ""
+
+#. the one character on a battle slot spent holding the blade (按刀, 鬼笠刀法).
+#. the one character on an enemy's plan seal when it will hold its blade next (按刀).
+#: presentation/battle/battle_beat_chips.gd presentation/battle/battle_participant_card.gd
+msgid "按"
 msgstr ""
 
 #: presentation/battle/battle_beat_chips.gd
@@ -8999,6 +9025,16 @@ msgstr ""
 #. a battle card's hover: the tags that did not fit on the card.
 #: presentation/battle/battle_participant_card.gd
 msgid "还有：%s"
+msgstr ""
+
+#. an enemy's card: it will hold its blade on its next move (鬼笠刀法's 按刀: no blow; one more move next round).
+#: presentation/battle/battle_participant_card.gd
+msgid "起手：按刀"
+msgstr ""
+
+#. hover of 起手：按刀.
+#: presentation/battle/battle_participant_card.gd
+msgid "按刀：这一手不出刀，下一回合多出一手。"
 msgstr ""
 
 #. an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
@@ -10166,6 +10202,11 @@ msgstr ""
 msgid "你对著{npc}喝道：「{rude}！今日不是你死就是我活！」"
 msgstr ""
 
+#. the battle panel's 按刀 button greyed: the player already held their blade this round (one hold brings one move next round).
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "已按刀"
+msgstr ""
+
 #. a battle button greyed while the player is busy after 「玄羽乱舞」: {move} the one move they can still play (「回锋」).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "忙着，只使得出{move}"
@@ -10206,6 +10247,11 @@ msgstr ""
 msgid "$N说道：{line}"
 msgstr ""
 
+#. the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N手按刀柄，这一手按着不出。"
+msgstr ""
+
 #. an enemy struck twice in a row while the player's heavy (重) move took their last move (手) this round: $N the enemy.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N趁你收招，连出两手！"
@@ -10236,7 +10282,7 @@ msgstr ""
 msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
 msgstr ""
 
-#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡).
+#. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N抢得一手（{label}）！"
 msgstr ""
@@ -12681,6 +12727,7 @@ msgid "剑"
 msgstr ""
 
 #. fanfang.npc.ronin_master inquiry topic
+#. native.npc.old_ronin inquiry topic
 #: ui/world/player_inventory_panel.gd data/fanfang/npcs.json
 msgid "刀"
 msgstr ""
@@ -16782,7 +16829,9 @@ msgid "$N矮身藏在盾后，一招「盾下一剑」$w从盾底下猛地刺向
 msgstr ""
 
 #. ghost-hat-sword name
-#: data/common/skills.json
+#. family.ghost_hat_ronin hearsay native.npc.storyteller topic
+#. family.ghost_hat_ronin hearsay native.npc.spice_merchant topic
+#: data/common/skills.json data/common/families.json
 msgid "鬼笠刀法"
 msgstr ""
 
@@ -16809,6 +16858,30 @@ msgstr ""
 #. ghost-hat-sword learn.forbidden_refusal
 #: data/common/skills.json
 msgid "你是铁盾会的人。盾在前的，用不着刀。"
+msgstr ""
+
+#. ghost-hat-sword groups
+#. ghost-hat-sword actions.group
+#: data/common/skills.json
+msgid "出鞘"
+msgstr ""
+
+#. ghost-hat-sword groups
+#. ghost-hat-sword actions.group
+#. actions.name
+#: data/common/skills.json data/common/combat_actions.json
+msgid "斩"
+msgstr ""
+
+#. ghost-hat-sword groups
+#. ghost-hat-sword actions.group
+#: data/common/skills.json
+msgid "收"
+msgstr ""
+
+#. ghost-hat-sword skeleton.style_line
+#: data/common/skills.json
+msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
 msgstr ""
 
 #. ghost-hat-sword actions.action
@@ -16889,11 +16962,6 @@ msgstr ""
 #. actions.action
 #: data/common/combat_actions.json
 msgid "$N对准$n的$l用力挥出一拳"
-msgstr ""
-
-#. actions.name
-#: data/common/combat_actions.json
-msgid "斩"
 msgstr ""
 
 #. actions.action
@@ -18329,6 +18397,7 @@ msgid "你盾举着，我打过去，你就多了一手——举得对。记着�
 msgstr ""
 
 #. family.shield_guild guides shield-sword lesson.refuse_hurt
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.refuse_hurt
 #: data/common/families.json
 msgid "你身上带着伤。先去把伤养好，再来拆。"
 msgstr ""
@@ -18365,6 +18434,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin name
 #. fanfang.npc.ronin_master family.name
+#. native.npc.old_ronin family.name
 #: data/common/families.json data/fanfang/npcs.json
 msgid "鬼笠馆浪人"
 msgstr ""
@@ -18377,6 +18447,76 @@ msgstr ""
 #. family.ghost_hat_ronin seat
 #: data/common/families.json
 msgid "番坊的鬼笠馆"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword teach
+#: data/common/families.json
+msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.accept
+#: data/common/families.json
+msgid "好，拆三回合。刀不伤人，你也别急。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.earned
+#: data/common/families.json
+msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.not_earned
+#: data/common/families.json
+msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.player_earned
+#: data/common/families.json
+msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.refuse_family
+#: data/common/families.json
+msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
+#: data/common/families.json
+msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
+#: data/common/families.json
+msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
+msgstr ""
+
+#. family.ghost_hat_ronin guides ghost-hat-sword lesson.rounds
+#: data/common/families.json
+msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
+msgstr ""
+
+#. family.ghost_hat_ronin hearsay native.npc.storyteller say
+#: data/common/families.json
+msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
+msgstr ""
+
+#. family.ghost_hat_ronin hearsay native.npc.spice_merchant say
+#: data/common/families.json
+msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 msgstr ""
 
 #. family.ritola_temple intro
@@ -66873,6 +67013,7 @@ msgstr ""
 #. fanfang.npc.lama_master inquiry topic
 #. native.npc.ronin name
 #. native.npc.ronin_fighting name
+#. native.npc.old_ronin family.title
 #: data/fanfang/npcs.json
 msgid "浪人"
 msgstr ""
@@ -68085,6 +68226,7 @@ msgid ""
 msgstr ""
 
 #. native.npc.ronin inquiry topic
+#. native.npc.old_ronin inquiry topic
 #: data/fanfang/npcs.json
 msgid "馆主"
 msgstr ""
@@ -68113,6 +68255,64 @@ msgstr ""
 #: data/fanfang/npcs.json
 msgid ""
 "一个戴斗笠的倭人，刀已经出了鞘，窄而弯的刀身贴着小臂。\n"
+msgstr ""
+
+#. native.npc.old_ronin name
+#: data/fanfang/npcs.json
+msgid "老岛"
+msgstr ""
+
+#. native.npc.old_ronin title
+#: data/fanfang/npcs.json
+msgid "鬼笠馆老浪人"
+msgstr ""
+
+#. native.npc.old_ronin long
+#: data/fanfang/npcs.json
+msgid ""
+"一个上了年纪的倭人，斗笠挂在背后，头发全白了，在脑后扎成一束。他盘腿坐在板地边上，左手一直按在刀柄上，看年轻浪人一刀一刀地砍木桩；谁的刀出得早了，他就拿刀鞘在地板上敲一下。\n"
+msgstr ""
+
+#. native.npc.old_ronin chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老岛拿刀鞘在地板上敲了一下：早了。\n"
+msgstr ""
+
+#. native.npc.old_ronin chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
+msgstr ""
+
+#. native.npc.old_ronin chat_msg
+#: data/fanfang/npcs.json
+msgid ""
+"老岛把刀推出鞘一寸，看了看刃口，又按了回去。\n"
+msgstr ""
+
+#. native.npc.old_ronin inquiry.name
+#: data/fanfang/npcs.json
+msgid ""
+"岛。人家叫我老岛——跟馆主一条船过来的那些人，还拿着刀的，就剩我一个。\n"
+msgstr ""
+
+#. native.npc.old_ronin inquiry.here
+#: data/fanfang/npcs.json
+msgid ""
+"鬼笠馆的板地。这些木桩，我看着它们一根一根砍断，又一根一根换上。\n"
+msgstr ""
+
+#. native.npc.old_ronin inquiry.刀
+#: data/fanfang/npcs.json
+msgid ""
+"刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"
+msgstr ""
+
+#. native.npc.old_ronin inquiry.馆主
+#: data/fanfang/npcs.json
+msgid ""
+"早川。他话少，刀也少。\n"
 msgstr ""
 
 #. native.npc.shadow_thief name

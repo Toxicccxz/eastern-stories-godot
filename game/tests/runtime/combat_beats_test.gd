@@ -4,7 +4,7 @@ extends RefCounted
 ## as a string of beats in exchange order; what a beat costs; a beat won by a school's
 ## skeleton, once a round; busy confiscating beats across rounds; an NPC's own beats (1vN);
 ## the settled first beat of an NPC's plan never changing; the schools' lines (封山, 柳家拳 and
-## its lock, 春风快意刀's 连, 油流麻香手's 讨, 铁盾剑法's 挡); and the one-beat round staying ES2's.
+## its lock, 春风快意刀's 连, 油流麻香手's 讨, 铁盾剑法's 挡, 鬼笠刀法's 蓄); and the one-beat round staying ES2's.
 
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
 const Probe := preload("res://tests/support/cxr5_probe_policy.gd")
@@ -30,6 +30,7 @@ const SPICY_FOLLOW: StringName = &"es2:daemon/skill/spicyclaw/sui-gun-shang-shen
 const SPICY_ASH: StringName = &"es2:daemon/skill/spicyclaw/cuo-hui-shou"
 const SPICY_THIEF: StringName = &"es2:daemon/skill/spicyclaw/liang-shang-jun-zi"
 const SHIELD: StringName = &"shield-sword"
+const GHOST: StringName = &"ghost-hat-sword"
 
 var _assertions: int = 0
 var _failures: Array[String] = []
@@ -51,6 +52,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_spring_chain()
 	_test_spicy_tao()
 	_test_shield_dang()
+	_test_ghost_hat_xu()
 	_test_settled_beat_holds()
 	_test_point_one_resolve_one()
 	_test_yield()
@@ -739,6 +741,172 @@ func _test_shield_dang() -> void:
 		var fought: CombatSchedulerAdvanceResult = _advance(real, 1.0)
 		var mine: Array[CombatSchedulerEvent] = _ordinary_of(fought, PLAYER)
 		_check(not mine.is_empty() and (_base_outcome(mine[0]) == CombatAttackResult.Outcome.HIT) == lethal and real.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OWN_GUARD_MET] as Array[StringName]), "%s: the player's blow at the NPC's raised 盾墙 won it 挡: %s" % ["landed" if lethal else "missed", real.scheduler.round_beats_of(ENEMY).earned])
+
+
+## 鬼笠刀法's move named `name` (its full action ID).
+static func _ghost(name: String) -> StringName:
+	for move: CombatActionDefinition in GameContent.catalog().skill(GHOST).action_set().actions():
+		if String(move.action_id).ends_with("/" + name):
+			return move.action_id
+	return &""
+
+
+## The move an ordinary beat's event struck with, &"" none.
+static func _struck_id(event: CombatSchedulerEvent) -> StringName:
+	var move: CombatActionDefinition = null if event == null or event.resolution == null else CombatEncounterScheduler._struck_move(event.resolution)
+	return &"" if move == null else move.action_id
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): a 鬼笠刀法 fighter may hold its blade (按刀): the
+## beat strikes nothing and costs one hand, and the next round begins with one hand more (蓄) —
+## one round only, never two, and no more than the round's cap of one (a second hold in a round
+## is refused). Only a 蓄 school is offered it, never under 自动. An NPC of the school holds its
+## first beat, then the round after opens with 一刀 by its line and the rest from 出鞘; its line
+## is never revised in the round it held.
+func _test_ghost_hat_xu() -> void:
+	var draw: StringName = _ghost("ba-dao")
+	var sweep: StringName = _ghost("heng-sao")
+	var chop: StringName = _ghost("xia-pi")
+	var sheathe: StringName = _ghost("na-dao")
+	var step: StringName = _ghost("tui-bu")
+	var one_cut: StringName = _ghost("yi-dao")
+	var skill: SkillDefinition = GameContent.catalog().skill(GHOST)
+	var skeleton: CombatSchoolSkeleton = skill.skeleton
+	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
+	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_HELD and skeleton.npc_do == one_cut and skeleton.npc_else_pool == ([draw, step] as Array[StringName]) and skeleton.line_spent_by_own_beat() and skeleton.line_reads_next_round(), "the line: 一刀 the round after a hold, else 拔刀 / 退步; read for the next round")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "按刀一手，下回合多 1 手" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "蓄", "the dashed slot's hint and the beat's word")
+	_check(skill.groups == (["出鞘", "斩", "收"] as Array[String]), "鬼笠刀法's groups: 出鞘 / 斩 / 收: %s" % [skill.groups])
+	var grouped: Dictionary[String, Array] = {}
+	for move: CombatActionDefinition in skill.action_set().actions():
+		grouped.get_or_add(move.group, []).append(move.action_id)
+	_check(grouped.get("出鞘", []) == [draw, step] and grouped.get("斩", []) == [chop, one_cut] and grouped.get("收", []) == [sweep, sheathe] and not grouped.has(""), "出鞘 拔刀 退步, 斩 下劈 一刀, 收 横扫 纳刀: %s" % [grouped])
+	var cut: CombatActionDefinition = null
+	for move: CombatActionDefinition in skill.action_set().actions():
+		if move.action_id == one_cut:
+			cut = move
+	_check(cut != null and cut.tag == CombatMoveTags.HEAVY and cut.damage_percent == 110, "一刀 stays a 重 of 110")
+	for others: StringName in [FONXAN, LIUH, SPICY, SHIELD]:
+		_check(not GameContent.catalog().skill(others).skeleton.holds(), "%s does not hold its blade" % others)
+	_check(not skeleton.earns_on_opponent_attack(true, CombatMoveTags.GUARD) and not skeleton.earns_on_opponent_attack(false, &"") and not skeleton.earns_on_own_attack(true, true, true), "蓄 is won by no blow")
+	var errors: Array[String] = []
+	var bad := ContentRecordReader.new({"earn": "opponent_missed", "npc_if": {"when": "own_held", "do": "a"}}, "skeleton", errors)
+	CombatSchoolSkeleton.from_record(bad, &"x", "x/", [&"x/a"] as Array[StringName])
+	_check(not errors.is_empty(), "own_held on a school that does not hold is refused: %s" % errors)
+	# The state: a hold is due the round after, gone the round after that.
+	var tracker := CombatSkeletonState.new()
+	tracker.note_hold()
+	_check(tracker.held_round and not tracker.held_due, "a hold: held this round")
+	tracker.new_round()
+	_check(not tracker.held_round and tracker.held_due, "the next round: due")
+	tracker.note_attack(sweep, CombatMoveTags.FEINT, false, false, false)
+	_check(tracker.held_due, "a riposte is no beat of its own: still due")
+	tracker.note_attack(one_cut, CombatMoveTags.HEAVY, true, false)
+	_check(not tracker.held_due, "its own beat spends it")
+	tracker.note_hold()
+	tracker.new_round()
+	tracker.new_round()
+	_check(not tracker.held_round and not tracker.held_due, "never two rounds on")
+	# The player holds: no blow, one hand; the next round three hands, the one after two.
+	var f: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(f.bindings[0], GHOST)
+	_advance(f, 1.0)
+	_check(f.scheduler.hold_offered(f.bindings) and f.scheduler.hold_reason(f.bindings).is_empty(), "a 蓄 player is offered 按刀")
+	_check(f.scheduler.hold_blade(f.bindings), "按刀 taken")
+	var held: CombatSchedulerAdvanceResult = _advance(f, 1.0)
+	var mine: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(_ordinary_of(held, PLAYER).is_empty() and _notes(held, "按着不出") == 1 and mine.spent.size() == 1 and mine.spent[0] == CombatBeatRules.COST_HOLD and mine.remaining == 1 and mine.earned.is_empty(), "the held beat strikes nothing, costs a hand and wins nothing now: %s" % [mine.spent])
+	_check(f.scheduler._skeleton_state(PLAYER).held_round and f.scheduler.hold_reason(f.bindings) == "已按刀" and not f.scheduler.hold_blade(f.bindings), "a second hold this round is refused (已按刀)")
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
+	_round(f)
+	var preview: CombatRoundBeats = f.scheduler.beats_now(PLAYER, f.bindings)
+	_check(not f.scheduler.round_running() and preview.remaining == 3 and preview.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]), "between rounds the round to come shows three hands: %d %s" % [preview.remaining, preview.earned])
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
+	var next: CombatSchedulerAdvanceResult = _advance(f, 1.0)
+	mine = f.scheduler.round_beats_of(PLAYER)
+	_check(mine.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]) and mine.base == 2 and _notes(next, "抢得一手（蓄）") == 1, "the next round begins with the hand (蓄): %s" % [mine.earned])
+	# Hold again in it: the hand of this hold comes next round, still one (cap 1).
+	f.scheduler.hold_blade(f.bindings)
+	_advance(f, 1.0)
+	var rest: CombatSchedulerAdvanceResult = _round(f)
+	mine = f.scheduler.round_beats_of(PLAYER)
+	_check(mine.spent.size() == 3 and mine.spent[1] == CombatBeatRules.COST_HOLD and mine.earned.size() == 1, "three hands, one of them held: %s" % [mine.spent])
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
+	_round(f)
+	mine = f.scheduler.round_beats_of(PLAYER)
+	_check(mine.earned.size() == 1 and mine.spent.size() == 3, "the round after a hold: one hand more, no more (cap 1): %s" % [mine.earned])
+	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
+	_round(f)
+	mine = f.scheduler.round_beats_of(PLAYER)
+	_check(mine.earned.is_empty() and mine.spent.size() == 2, "the round after that: two hands — the hand never carries two rounds: %s" % [mine.spent])
+	_check(rest != null, "rounds ran")
+	# Not offered: another school, or under 自动.
+	var other: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(other.bindings[0], SHIELD)
+	_advance(other, 1.0)
+	_check(not other.scheduler.hold_offered(other.bindings) and not other.scheduler.hold_blade(other.bindings), "another school is not offered 按刀")
+	var auto: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(auto.bindings[0], GHOST)
+	BattlePace.manual_turns = false
+	_check(not auto.scheduler.hold_offered(auto.bindings), "nor under 自动")
+	BattlePace.manual_turns = true
+	# An NPC of one hand: it stands a whole round with its blade held, then 一刀 with two.
+	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(npc.bindings[1], GHOST)
+	_advance(npc, 1.0)
+	var plan: CombatNpcBeatPlan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).is_hold() and plan.tags() == ([CombatBeatRules.COST_HOLD] as Array[StringName]) and npc.scheduler.next_move(ENEMY, npc.bindings) == null, "one hand, nothing held yet: it plans to hold its blade")
+	npc.scheduler.choose_attack(_move_with(npc, CombatMoveTags.QUICK).action_id, npc.bindings)
+	var stood: CombatSchedulerAdvanceResult = _round(npc)
+	_check(_ordinary_of(stood, ENEMY).is_empty() and _notes(stood, "按着不出") == 1 and npc.scheduler.round_beats_of(ENEMY).spent == ([CombatBeatRules.COST_HOLD] as Array[StringName]), "it stood the round with its blade held")
+	plan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).action == one_cut and plan.entry(0).from_line and plan.entry(0).cost == 2, "its next round: 一刀 by the line, both hands of it")
+	var coming: CombatRoundBeats = npc.scheduler.beats_now(ENEMY, npc.bindings)
+	_check(coming != null and coming.remaining == 2 and coming.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]), "between rounds its hands show the held one: 2")
+	npc.scheduler.choose_attack(_move_with(npc, CombatMoveTags.QUICK).action_id, npc.bindings)
+	var struck: CombatSchedulerAdvanceResult = _round(npc)
+	var theirs: Array[CombatSchedulerEvent] = _ordinary_of(struck, ENEMY)
+	_check(npc.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]) and theirs.size() == 1 and _struck_id(theirs[0]) == one_cut, "the round after: one hand won (蓄) and 一刀 struck: %s" % [npc.scheduler.round_beats_of(ENEMY).spent])
+	plan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).is_hold(), "and then it holds again")
+	# A round whose held hand it waited out (held_due still set as the next is drawn): the next
+	# round brings no hand, so it holds again, no 一刀 planned on a hand that will not come.
+	var waited: CombatSkeletonState = npc.scheduler._skeleton_state(ENEMY)
+	waited.held_round = false
+	waited.held_due = true
+	npc.scheduler._draw_plan(npc.bindings[1], npc.random, npc.bindings)
+	plan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).is_hold(), "a held hand waited out: the next round holds again, no 一刀 on a hand that will not come")
+	# No plan at all (the fight opened before it was fighting): its first beat still holds.
+	var bare: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(bare.bindings[1], GHOST)
+	_advance(bare, 1.0)
+	bare.scheduler._plans.erase(ENEMY)
+	bare.scheduler.choose_attack(_move_with(bare, CombatMoveTags.QUICK).action_id, bare.bindings)
+	var unplanned: CombatSchedulerAdvanceResult = _round(bare)
+	_check(_ordinary_of(unplanned, ENEMY).is_empty() and bare.scheduler.round_beats_of(ENEMY).spent == ([CombatBeatRules.COST_HOLD] as Array[StringName]), "no plan drawn: its first beat holds all the same: %s" % [bare.scheduler.round_beats_of(ENEMY).spent])
+	plan = bare.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).action == one_cut, "and the round after is 一刀")
+	# An NPC of two hands: hold + 出鞘, then 一刀 + 出鞘 with three.
+	var pair: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(pair.bindings[1], GHOST)
+	_npc_beats[ENEMY] = 2
+	_advance(pair, 1.0)
+	plan = pair.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 2 and plan.entry(0).is_hold() and [draw, step].has(plan.entry(1).action) and not plan.entry(1).confirmed, "two hands: hold, then one from 出鞘")
+	# Its read beat is not turned into 一刀 by the hold of this round (the line is next round's).
+	var read: CombatNpcBeatPlan.Entry = plan.entry(1)
+	pair.scheduler._skeleton_state(ENEMY).note_hold()
+	var kept: CombatNpcBeatPlan.Entry = pair.scheduler._revise_entry(pair.bindings[1], read, CombatRoundBeats.new(ENEMY, 2), pair.random, pair.bindings)
+	_check(kept == read, "its read beat stays as drawn in the round it held")
+	pair.scheduler._skeleton_state(ENEMY).held_round = false
+	pair.scheduler.choose_attack(_move_with(pair, CombatMoveTags.QUICK).action_id, pair.bindings)
+	_round(pair)
+	plan = pair.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 2 and plan.entry(0).action == one_cut and plan.entry(0).from_line and [draw, step].has(plan.entry(1).action), "after the hold: 一刀 and one from 出鞘, three hands planned")
+	pair.scheduler.choose_attack(_move_with(pair, CombatMoveTags.QUICK).action_id, pair.bindings)
+	var three: CombatSchedulerAdvanceResult = _round(pair)
+	var blows: Array[CombatSchedulerEvent] = _ordinary_of(three, ENEMY)
+	_check(blows.size() == 2 and _struck_id(blows[0]) == one_cut and [draw, step].has(_struck_id(blows[1])) and pair.scheduler.round_beats_of(ENEMY).spent.size() == 2 and pair.scheduler.round_beats_of(ENEMY).remaining == 0, "the round after: 一刀 then a 出鞘 cut, three hands spent: %s" % [pair.scheduler.round_beats_of(ENEMY).spent])
 
 
 ## The settled first beat of an NPC's plan never changes after it is shown, whatever the

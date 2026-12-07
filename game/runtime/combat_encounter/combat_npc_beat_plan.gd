@@ -5,12 +5,13 @@ extends RefCounted
 ## (npc_telegraph): the first is settled and never changes once shown; the rest are its
 ## read (预判), changed only by what the player can see — its target's last move, a lock,
 ## its school's line — and the log says 变招 when one changes. Each entry carries the move
-## (an action ID, or perform/<id>) and fight()'s courage draw taken with it.
+## (an action ID, perform/<id>, or 按刀's hold) and fight()'s courage draw taken with it.
 
 
 class Entry:
 	extends RefCounted
-	## An action ID of the NPC's set, or perform/<id> (CombatBeatRules.perform_of()).
+	## An action ID of the NPC's set, perform/<id> (CombatBeatRules.perform_of()), or
+	## CombatBeatRules.COST_HOLD (按刀: no move, tag &"").
 	var action: StringName
 	var tag: StringName
 	var cost: int
@@ -29,6 +30,10 @@ class Entry:
 
 	func is_perform() -> bool:
 		return not CombatBeatRules.perform_of(action).is_empty()
+
+	## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): the beat holds the blade (按刀): no move.
+	func is_hold() -> bool:
+		return action == CombatBeatRules.COST_HOLD
 
 
 var actor_id: StringName
@@ -64,11 +69,12 @@ func append(value: Entry) -> void:
 	entries.append(value)
 
 
-## The tags of the planned beats, in order (the card's stamps).
+## The tags of the planned beats, in order (the card's stamps); a hold (按刀) reads
+## CombatBeatRules.COST_HOLD.
 func tags() -> Array[StringName]:
 	var result: Array[StringName] = []
 	for value: Entry in entries:
-		result.append(value.tag)
+		result.append(CombatBeatRules.COST_HOLD if value.is_hold() else value.tag)
 	return result
 
 

@@ -16,6 +16,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_zhenyuan()
 	_test_huazi()
 	_test_shield_guild()
+	_test_ghost_hat()
 	_test_hearsay_on_talk()
 	_test_insights()
 	_test_records()
@@ -142,6 +143,46 @@ func _test_shield_guild() -> void:
 		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("盾娘"), "no system word, no 盾娘 in the guide's lines: " + said)
 	var swordsman: NpcDefinition = catalog.npc(&"native.npc.shield_swordsman")
 	_check(swordsman.skill_map().get(&"sword", &"") == &"shield-sword" and swordsman.skill_map().get(&"parry", &"") == &"shield-sword", "the 大秦剑手 fight with 铁盾剑法 (its 挡 shows in their fights)")
+
+
+## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 鬼笠馆's guide is 老岛 on the 板地 (two
+## beats, so his hold and 一刀 can show; not 早川, the master); 早川's condition said in words,
+## no chapter-7 mark read or written by him; two lines of hearsay in 番坊 on 鬼笠刀法 on people
+## out at night, none in system words, none naming 早川's wife (hers is G2's, after one is
+## grown); the 浪人 fight with the school; 早川 as he was.
+func _test_ghost_hat() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var family: FamilyDefinition = catalog.family(&"family.ghost_hat_ronin")
+	var guide: FamilyDefinition.SchoolGuide = catalog.guide_for(&"ghost-hat-sword")
+	_check(family != null and family.guides.size() == 1 and family.guides[0] == guide and family.hearsay.size() == 2 and family.origin.begins_with("native"), "鬼笠馆: 老岛 the guide, two lines of hearsay, the origin named")
+	_check(guide != null and guide.npc_id == &"native.npc.old_ronin" and guide.master_id == &"fanfang.npc.ronin_master" and guide.teach.size() == 4 and guide.rounds.size() == 3 and not guide.player_earned.is_empty() and guide.when == null and not guide.takes_blows and not guide.has_goal() and catalog.guide_of_npc(&"native.npc.old_ronin") == guide, "鬼笠刀法's guide is 老岛, 早川 his master, four lines, three rounds")
+	var old: NpcDefinition = catalog.npc(&"native.npc.old_ronin")
+	_check(old != null and old.display_name == "老岛" and old.beats == 2 and old.can_speak() and old.skill_map().get(&"sword", &"") == &"ghost-hat-sword", "老岛 speaks, fights with two beats and 鬼笠刀法")
+	var teach: Array[NpcInquiryRule] = old.talk().inquiry_rules("打法")
+	_check(teach.size() == 1 and teach[0].hearsay == "taught/ghost-hat-sword" and teach[0].lines.size() == 4 and teach[0].lines[3].text.contains("一刀"), "老岛 answers 打法; 早川's condition (his 一刀) said in words")
+	var where: Array[StringName] = []
+	for spawn: NpcSpawnDefinition in catalog.spawns():
+		if spawn.npc_definition_id == &"native.npc.old_ronin":
+			where.append(spawn.map_id)
+			_check(spawn.until == null and spawn.present == null, "老岛 is on the 板地 on both sides of the chapter-7 choice (鬼笠馆 stays either way)")
+	_check(where == ([&"fanfang.ronin_hall"] as Array[StringName]), "one 老岛, in 鬼笠馆: %s" % [where])
+	var life: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/native/npc_life.json"))
+	var npcs: Array[StringName] = []
+	for line: FamilyDefinition.Hearsay in family.hearsay:
+		npcs.append(line.npc_id)
+		_check(line.skill_id == &"ghost-hat-sword" and line.topic == "鬼笠刀法" and line.asker_marks.is_empty() and not line.say.contains("拍") and not line.say.contains("骨架") and not line.say.contains("静") and not line.say.contains("奥方"), "a line on 鬼笠刀法, to anyone, no system word, no 静: " + line.say)
+		_check(NpcInquiry.topics(catalog.npc(line.npc_id)).has("鬼笠刀法"), "%s can be asked 鬼笠刀法" % line.npc_id)
+		var mode: Variant = life["people"].get(String(line.npc_id), "")
+		_check(not (mode is Dictionary and (mode as Dictionary).get("night", "") == "home"), "%s stays out at night (no hearsay on one who goes home)" % line.npc_id)
+	_check(npcs == ([&"native.npc.storyteller", &"native.npc.spice_merchant"] as Array[StringName]), "番坊's 说书的老胡人 and 香料商: %s" % [npcs])
+	for said: String in guide.teach + guide.rounds + [guide.accept, guide.earned, guide.not_earned, guide.player_earned, guide.refuse_hurt, guide.refuse_family]:
+		_check(not said.contains("骨架") and not said.contains("标签") and not said.contains("拍") and not said.contains("静") and not said.contains("师娘"), "no system word, no 静 in the guide's lines: " + said)
+	var ronin: NpcDefinition = catalog.npc(&"native.npc.ronin")
+	_check(ronin.skill_map().get(&"sword", &"") == &"ghost-hat-sword" and ronin.skill_map().get(&"parry", &"") == &"ghost-hat-sword" and ronin.beats == 1, "the 板地's 浪人 fight with 鬼笠刀法, one hand (it stands a round, then 一刀)")
+	# 冯禄's four at the 争地 (第七章) as they were: mapped, they won the must-win fight.
+	_check(catalog.npc(&"native.npc.ronin_fighting").skill_map().is_empty(), "冯禄's four at the 争地 as they were: no school mapped")
+	var master: NpcDefinition = catalog.npc(&"fanfang.npc.ronin_master")
+	_check(master.skill_map().is_empty(), "早川 as he was: no school mapped (his 一刀 is a trial, not a fight)")
 
 
 ## Each line of hearsay is a rule put first on the NPC's topic, with its key; the guide's

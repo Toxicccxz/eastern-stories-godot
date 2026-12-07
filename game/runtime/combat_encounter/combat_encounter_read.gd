@@ -65,6 +65,16 @@ func skeleton(actor_id: StringName) -> CombatSchoolSkeleton:
 	return null if _scheduler == null else _scheduler.school_skeleton(actor_id, _bindings)
 
 
+## 师娘彩蛋 番坊 G1: whether the panel offers 按刀 (the player's school is 蓄), and why it cannot
+## be pressed now ("" when it can).
+func hold_offered() -> bool:
+	return _scheduler != null and _scheduler.hold_offered(_bindings)
+
+
+func hold_reason() -> String:
+	return "" if _scheduler == null else _scheduler.hold_reason(_bindings)
+
+
 ## The move of `actor_id`'s last beat this round (CombatEncounterScheduler.chain_last_move()).
 func chain_last_move(actor_id: StringName) -> StringName:
 	return &"" if _scheduler == null else _scheduler.chain_last_move(actor_id)

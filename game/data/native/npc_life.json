@@ -171,6 +171,7 @@
 		"native.npc.shang_jue_lake": "still",
 		"native.npc.shepherd": {"mode": "still", "pose": "sit"},
 		"native.npc.shield_swordsman": {"mode": "wander", "radius": 64},
+		"native.npc.old_ronin": {"mode": "still", "pose": "sit_ground"},
 		"native.npc.old_sevi": "still",
 		"native.npc.shitou": {"mode": "still", "pose": "sit_ground"},
 		"native.npc.site_corvee": {"mode": "work", "gesture": "pick", "radius": 24},
