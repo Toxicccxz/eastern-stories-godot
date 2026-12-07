@@ -159,6 +159,8 @@ func advance(delta: float, falling: float, centre: Vector3, wind: Vector2, view:
 
 ## Whether `at` is under one of the map's roofs (`dry`), or seen over one: nothing falls there.
 func _sheltered(at: Vector3) -> bool:
+	if _dry.is_empty():
+		return false
 	for box: AABB in _dry:
 		if box.has_point(at):
 			return true

@@ -45409,3 +45409,6 @@ msgstr "Você abre a porta, e o vento e a chuva entram de uma vez.\n"
 
 msgid "你推开船屋的门，回到码头上。\n"
 msgstr "Você abre a porta da casa dos barcos e volta ao cais.\n"
+
+msgid "这里不比刀。要喂招，回研刀房来。"
+msgstr "Aqui não se cruzam sabres. Se quer que eu te dê golpes, volte para a sala de polimento."

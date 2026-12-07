@@ -1114,12 +1114,24 @@
 					"reaction": true,
 					"npc_in": "fanfang.dojo",
 					"when": {
-						"any": [
+						"all": [
 							{
-								"mark": "船屋留下了"
+								"any": [
+									{
+										"mark": "船屋留下了"
+									},
+									{
+										"mark": "船屋告辞了"
+									}
+								]
 							},
 							{
-								"mark": "船屋告辞了"
+								"not": {
+									"phase": [
+										"dawn",
+										"sunrise"
+									]
+								}
 							}
 						]
 					},

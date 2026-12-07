@@ -45486,3 +45486,6 @@ msgstr "You push the door open, and the wind and rain burst in at once.\n"
 
 msgid "你推开船屋的门，回到码头上。\n"
 msgstr "You push open the boathouse door and go back out onto the docks.\n"
+
+msgid "这里不比刀。要喂招，回研刀房来。"
+msgstr "We don't cross blades out here. If you want me to feed you moves, come back to the Polishing Room."

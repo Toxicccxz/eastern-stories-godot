@@ -85,6 +85,12 @@ func _test_data() -> void:
 	_check(skill.performs(&"wait_tide", _learned([TIDE])) and not skill.performs(&"wait_moon", _learned([TIDE])), "taught 「待潮」 only: 「待潮」")
 	_check(not skill.performs(&"wait_tide", _learned([TIDE, MOON])) and skill.performs(&"wait_moon", _learned([TIDE, MOON])), "the night stayed: 「待月」 in its place, never both")
 	_check(not skill.performs(&"wait_tide", _learned([])) and not skill.performs(&"wait_moon", _learned([])), "neither without her")
+	var family: FamilyDefinition = catalog.family(FAMILY)
+	var her_guide: FamilyDefinition.SchoolGuide = null
+	for guide: FamilyDefinition.SchoolGuide in ([] if family == null else family.guides):
+		if guide.npc_id == SHIZU:
+			her_guide = guide
+	_check(her_guide != null and her_guide.at_zone == ROOM and not her_guide.refuse_elsewhere.is_empty(), "her 喂招 only in the 研刀房 (she is on the jetty and in the 船屋 this night)")
 	# Her things: plain, nothing to wear or wield, nothing to sell.
 	for item_id: StringName in [PEBBLE, PAPER]:
 		var item: ItemContentDefinition = catalog.item(item_id)
@@ -162,6 +168,10 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(session.wait_until_phase([&"night"]), "night")
 	port = await _port(tree, session)
 	_check(_first(session, DOCK, SHIZU) != null, "at night she waits on the west jetty")
+	var waiting: NpcRuntimeState = _first(session, DOCK, SHIZU)
+	if waiting != null and port.select_npc(waiting.character_id):
+		var guide: FamilyDefinition.SchoolGuide = port.selection.selected_guide()
+		_check(guide != null and guide.at_zone == ROOM and port.selection.lesson_refusal(waiting, guide) == guide.refuse_elsewhere, "on the jetty her 喂招 is refused: only in the 研刀房")
 	var shed: WorldMapController = await _in_shed(tree, session)
 	_check(shed != null, "the boat not come: into the 船屋")
 	if shed == null:
@@ -256,6 +266,14 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	hall.place_player(ROOM, MapPlaces.zone_spot(hall, ROOM)) # TEST-ONLY: walked in from the 板地
 	await _beats(tree, session)
 	_check(_said(_ask(hall, MapPlaces.npc_at(session, SPOT), "信"), "明年还等。"), "「信」: 「明年还等」")
+	# The same dawn 早川 says nothing of her yet (the 告辞 ends on his 板地): the day after he does.
+	var master: NpcRuntimeState = _first(session, DOJO, MASTER)
+	if master != null:
+		await _stand_by(tree, hall, session.player_runtime(), master)
+		await _greet(tree, hall, master)
+	_check(master != null and not state.marks.has(HEARD) and not _said(_recent(ui, 8), AFTERTASTE), "the same dawn: 早川 says nothing of her yet")
+	_set_phase(session, &"morning") # TEST-ONLY
+	hall = await _hall(tree, session)
 	await _master(tree, session, hall)
 	# By day in the 船屋 (TEST-ONLY: as a save made there would load), nobody: the door still takes them out.
 	_set_phase(session, &"noon") # TEST-ONLY

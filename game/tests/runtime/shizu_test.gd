@@ -82,7 +82,7 @@ func _test_data() -> void:
 	_check(guide != null and catalog.family(FAMILY).guides.has(guide) and guide.skill_id == GHOST and guide.when != null and catalog.guide_for(GHOST) != guide and guide.teach_topic == "喂招", "her 喂招: 鬼笠馆's second guide, behind her mark, asked as 喂招; 老岛 still the school's own")
 	_check(guide.has_goal() and guide.goal_waits and guide.goal_earned == 1 and guide.goal_rounds == 3 and guide.kee_floor_percent == 50 and guide.lesson_rounds(3) == 3, "a goal of waiting, three rounds, before half the blood")
 	_check(guide.pass_mark == PASSED and guide.fail_mark == FAILED and guide.retry_at == &"dawn" and catalog.marks_lapsing().get(FAILED, &"") == &"dawn", "passed 「%s」; failed 「%s」, gone at dawn" % [PASSED, FAILED])
-	_check(not guide.struck_first.is_empty() and not guide.refuse_again.is_empty() and guide.row == "喂招" and guide.done_mark.is_empty() and guide.at_zone.is_empty(), "a line for striking first and for today again; anywhere she is")
+	_check(not guide.struck_first.is_empty() and not guide.refuse_again.is_empty() and guide.row == "喂招" and guide.done_mark.is_empty() and guide.at_zone == ROOM and not guide.refuse_elsewhere.is_empty(), "a line for striking first and for today again; only in the 研刀房 (G3: she is on the jetty one night)")
 	var state := CharacterState.new()
 	_check(not guide.offered_to(state), "not offered before she asked")
 	state.marks[ASKED] = 1 # TEST-ONLY
