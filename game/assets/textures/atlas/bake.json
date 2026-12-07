@@ -886,33 +886,37 @@
   },
   "fanfang.cliff_road": {
    "anchor": [
-    146.9,
+    147.9,
     114.8
    ],
    "pins": {
+    "door:fanfang.cliff_hut": [
+     164.8,
+     112.0
+    ],
     "door:fanfang.port": [
-     76.9,
+     77.9,
      157.9
     ],
     "door:village.main": [
-     216.9,
+     217.9,
      71.7
     ],
     "zone:fanfang.cliff_foot": [
-     97.4,
+     98.4,
      145.4
     ],
     "zone:fanfang.cliff_path": [
-     144.8,
+     145.8,
      113.4
     ],
     "zone:fanfang.cliff_top": [
-     198.5,
+     199.5,
      85.6
     ]
    },
    "size": [
-    346,
+    347,
     263
    ]
   },
@@ -2490,7 +2494,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "650d6a857a9fdb311897e021ea068fd30e166067fc288b381060ea5ceac0445d",
+ "fingerprint": "8b10a443c0223c2bf4b0536295456d8384f25878a0c741542933c0a452a537a4",
  "frame": [
   -769.1,
   14.6,
@@ -2507,7 +2511,7 @@
   "city": "2356c382f009e955ed5554a55100b687b5f68eb450ce81de65e23842edc7704e",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
   "death": "1f4729726f26b8311eda3b66d735af3e5830ef0a234f8e3845c3966f25e51a4b",
-  "fanfang": "b474985485875c48ef02708a81581a26836b475c95d73941cbd35541e5760631",
+  "fanfang": "e9461c1ba91d5698582372ce2317a26f3298e2ab08327ea5f0a748792e461568",
   "goathill": "8c427129d57d9c5c5ac0e20ac1dcf0469a95c1ba427fbe29a922450c8ce0c845",
   "green": "393caea6169443122be7d1c6e14165b0535f9faf9f76432f8db4817ced50e945",
   "guanbei": "698f45238636de04ad6406dff9c7392fbb99e0b0d8e659075ebcff3690bc0d36",

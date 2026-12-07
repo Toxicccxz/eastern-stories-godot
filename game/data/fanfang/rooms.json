@@ -1,7 +1,7 @@
 {
 	"rooms": [
 		{ "id": "native:fanfang/cliff_top", "short": "海崖口", "long": "忘情谷外的小路出了林子，地势一下子高了。眼前是一片光秃秃的崖头，风很大，草都贴着地长。往西看，崖下是一片灰蓝，一直铺到天边——那是海。路边一座小石龛，龛前摆着几个贝壳。路顺着崖往南下去。\n", "outdoors": true, "exits": { "north": "es2:d/village/valley1", "south": "native:fanfang/cliff_path" } },
-		{ "id": "native:fanfang/cliff_path", "short": "海崖道", "long": "路是从崖壁上凿出来的。东边是黑褐色的石壁，西边一道矮矮的石沿，石沿外头就是海。浪打在崖脚，轰的一声碎成白沫，风把水星子一直吹到路上。路面湿漉漉的，凿出来的台阶让背盐的脚夫踩得发亮。\n", "outdoors": true, "exits": { "north": "native:fanfang/cliff_top", "south": "native:fanfang/cliff_foot" } },
+		{ "id": "native:fanfang/cliff_path", "short": "海崖道", "long": "路是从崖壁上凿出来的。东边是黑褐色的石壁，西边一道矮矮的石沿，石沿外头就是海。浪打在崖脚，轰的一声碎成白沫，风把水星子一直吹到路上。路面湿漉漉的，凿出来的台阶让背盐的脚夫踩得发亮。\n", "outdoors": true, "exits": { "north": "native:fanfang/cliff_top", "south": "native:fanfang/cliff_foot", "up": "native:fanfang/cliff_hut" } },
 		{ "id": "native:fanfang/cliff_foot", "short": "崖脚", "long": "崖到这里低了下来，路变成一段石阶，弯弯曲曲地通到下面的码头。从这儿看得见码头上的平底船和一垛一垛的货，再往东是一片挤在一起的屋顶——番坊。海风里有盐味、鱼腥味，还有一股说不上来的香料味。\n", "outdoors": true, "exits": { "north": "native:fanfang/cliff_path", "south": "native:fanfang/dock" } },
 		{ "id": "native:fanfang/dock", "short": "番坊码头", "long": "一道石砌的码头沿着海边铺开，两条木栈道伸进海里。三条平底船拴在栈道边，船身黑乎乎的，帆卷着。卸货的胡商和船工吆喝着把一箱箱货抬上岸；码头当中摆着一张桌子，一个小吏坐在那里收税。往东，一条路通进市集。\n", "outdoors": true, "exits": { "north": "native:fanfang/cliff_foot", "east": "native:fanfang/bazaar_west", "west": "native:fanfang/shed" } },
 		{ "id": "native:fanfang/shed", "short": "船工棚", "long": "码头西头，崖脚下搭着一溜草棚，几根木柱撑着一面草顶，风一大就哗哗地响。棚里堆着渔网、船桨、缆绳，一口锅架在石头上煮着鱼汤。船工没活的时候就坐在这里，补网，晒太阳，骂船主。\n", "outdoors": true, "exits": { "east": "native:fanfang/dock" } },
@@ -21,6 +21,7 @@
 		{ "id": "native:fanfang/gate_yard", "short": "鬼笠馆门庭", "long": "一道刷黑的木门，门楣上挂着一顶破了边的斗笠——这就是「鬼笠」。门里一小片夯土的门庭，墙根立着一块白木牌，墨写着一行字：「一击之内定生死」。东边一道敞着的板门，里头是练刀的板地，刀劈在木头上的声音一下一下，不紧不慢。\n", "outdoors": false, "exits": { "north": "native:fanfang/temple_yard", "east": "native:fanfang/dojo" } },
 		{ "id": "native:fanfang/dojo", "short": "鬼笠馆板地", "long": "一间长长的板屋，地上铺着刷黑的木板，板缝里全是刀口。墙上一排刀架，架上的刀都比中原的刀窄、弯。几个浪人在板地上练刀，一人一刀，劈下去就收，谁也不出第二刀。板屋尽头坐着一个人，刀横在膝上，不说话。\n", "outdoors": false, "exits": { "west": "native:fanfang/gate_yard", "south": "native:fanfang/whetstone_room" } },
 		{"id": "native:fanfang/whetstone_room", "short": "研刀房", "long": "板地后头一间窄屋，地上也铺着黑木板，只是没有一道刀口。南窗底下一条长水槽，槽边架着几块研石，粗的、细的，石面当中都磨出了一道浅浅的槽；研石前一块跪垫，压得发亮。墙上一排木架，架上的刀全出了鞘，刃朝上，一把一把擦得照得见人；角落里靠着几把木刀。屋里只有水声和石头的声音。往北回到板地。\n", "outdoors": false, "exits": {"north": "native:fanfang/dojo"}},
-		{"id": "native:fanfang/boathouse", "short": "船屋", "long": "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n", "outdoors": false, "exits": {}}
+		{"id": "native:fanfang/boathouse", "short": "船屋", "long": "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n", "outdoors": false, "exits": {}},
+		{"id": "native:fanfang/cliff_hut", "short": "崖上石屋", "long": "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只展翅的鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n", "outdoors": true, "exits": {"down": "native:fanfang/cliff_path"}}
 	]
 }

@@ -161,6 +161,7 @@
 		"fanfang.lama_temple",
 		"fanfang.ronin_hall",
 		"fanfang.boathouse",
+		"fanfang.cliff_hut",
 		"imperial.meridian",
 		"imperial.court_square",
 		"imperial.taihe_hall",
@@ -175,7 +176,7 @@
 		"lancheng.pavilion",
 		"lancheng.terrace"
 	],
-	"rooms": 658,
+	"rooms": 659,
 	"snow_outdoor_portals": [
 		"snow.square.west",
 		"snow.eroad3.south",
@@ -555,6 +556,7 @@
 		"fanfang.shield_yard.swordsmen",
 		"fanfang.shield_yard.old_sevi",
 		"fanfang.shield_workshop.livia",
+		"native.cliff_hut.livia",
 		"fanfang.fire_hall.priest",
 		"fanfang.fire_hall.worshippers",
 		"fanfang.temple_yard.lama",
@@ -799,9 +801,9 @@
 		"native.wupeng_boat.qiniang",
 		"native.huxin_boat.qiniang"
 	],
-	"world_npcs": 908,
-	"resident_maps": 174,
-	"new_game_items": 1350,
+	"world_npcs": 909,
+	"resident_maps": 175,
+	"new_game_items": 1352,
 	"snow_outdoor_passages": 19,
 	"map_zones": {
 		"snow.inn": 1,
@@ -965,6 +967,7 @@
 		"fanfang.lama_temple": 2,
 		"fanfang.ronin_hall": 3,
 		"fanfang.boathouse": 1,
+		"fanfang.cliff_hut": 1,
 		"imperial.meridian": 3,
 		"imperial.court_square": 1,
 		"imperial.taihe_hall": 1,
@@ -1141,6 +1144,7 @@
 		"fanfang.lama_temple": 3,
 		"fanfang.ronin_hall": 12,
 		"fanfang.boathouse": 1,
+		"fanfang.cliff_hut": 1,
 		"imperial.meridian": 4,
 		"imperial.court_square": 0,
 		"imperial.taihe_hall": 19,

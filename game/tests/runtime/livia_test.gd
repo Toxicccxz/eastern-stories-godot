@@ -26,8 +26,9 @@ const ASKED: String = "莉维娅要喂招"
 const PASSED: String = "莉维娅点了头"
 const FAILED: String = "今天没喂成"
 const TAUGHT: String = "学了展翼"
-## The marks her record, her bench and her trial may read or write: her own, none of chapter 7's.
-const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT]
+## The marks her record, her bench and her trial may read or write: her own, none of chapter 7's
+## (T3's night on the 海崖 too, and 安敦's one line after it; cliff_night_test).
+const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT, "莉维娅有话说", "答应了莉维娅", "盾扔下崖了", "崖上留下了", "崖上告辞了", "学了敛翼", "安敦说过鹰的话"]
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -59,7 +60,8 @@ func _test_data() -> void:
 	for each: NpcSpawnDefinition in catalog.spawns():
 		if each.npc_definition_id == ANDUN and each.map_id == &"fanfang.shield_hall":
 			andun = each
-	_check(spawn != null and spawn.map_id == &"fanfang.shield_hall" and spawn.zone_id == WORKSHOP and spawn.until != null and andun != null and andun.until != null and spawn.until.key == andun.until.key, "in the 盾坊 while 安敦 is in his hall (until %s)" % ("-" if spawn == null or spawn.until == null else spawn.until.key))
+	# (T3: her `until` is 安敦's or one of the nights she is up on the 海崖; cliff_night_test.)
+	_check(spawn != null and spawn.map_id == &"fanfang.shield_hall" and spawn.zone_id == WORKSHOP and spawn.until != null and spawn.until.when == JournalEntryDefinition.When.ANY and andun != null and andun.until != null and spawn.until.parts[0].key == andun.until.key, "in the 盾坊 while 安敦 is in his hall (until %s)" % ("-" if spawn == null or spawn.until == null or spawn.until.parts.is_empty() else spawn.until.parts[0].key))
 	# Out by day and by night at her bench: no 「night: home」 (a guide stays where she is asked).
 	var life: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/native/npc_life.json"))
 	var hers: Variant = (life.get("people", life) as Dictionary).get(String(LIVIA))

@@ -1858,5 +1858,10 @@
 	"casa de las barcas": ["f", ""],
 	"embarcadero oeste": ["m", ""],
 	"pequeña piedra de afilar": ["f", "pequeñas piedras de afilar"],
-	"papel aceitado": ["m", "papeles aceitados"]
+	"papel aceitado": ["m", "papeles aceitados"],
+	"choza del acantilado": ["f", "chozas del acantilado"],
+	"diez escudos": ["mp", ""],
+	"brasero": ["m", "braseros"],
+	"pincel de pluma de águila": ["m", "pinceles de pluma de águila"],
+	"pedazo de escudo viejo": ["m", "pedazos de escudo viejo"]
 }

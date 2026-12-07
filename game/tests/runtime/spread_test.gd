@@ -52,7 +52,7 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var skill: SkillDefinition = catalog.skill(SHIELD)
 	var perform: PerformFunction = SpecialFunctions.perform(PERFORM)
-	_check(skill.perform_functions.has(PERFORM) and skill.perform_when.get(PERFORM).key == MARK and skill.perform_number(PERFORM, "force") == 15, "铁盾剑法 lists 「展翼」, her mark its condition, 15 force")
+	_check(skill.perform_functions.has(PERFORM) and skill.perform_when.get(PERFORM).when == JournalEntryDefinition.When.ALL and skill.perform_when.get(PERFORM).parts[0].key == MARK and skill.perform_number(PERFORM, "force") == 15, "铁盾剑法 lists 「展翼」, her mark its condition (and not 「敛翼」, T3), 15 force")
 	_check(perform is SpreadPerform and perform.label == "「展翼」" and perform.on_earned_hand and not perform.counters_target and perform.strikes_with == CombatMoveTags.HEAVY and perform.counts_as == CombatMoveTags.GUARD and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "one hand, only the one 挡 won, a 重 counted as a 守")
 	_check(not perform.earns_on_next_blow and perform.in_busy_of.is_empty(), "it wins no hand and is no busy play (no 解缆, no 回锋)")
 	var actions: Array[StringName] = []
