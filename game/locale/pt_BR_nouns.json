@@ -1987,5 +1987,9 @@
 	"Zhang da Concha": ["m", ""],
 	"Barco de toldo": ["m", "", "o"],
 	"Margem sul do Lago dos Salgueiros Verdes": ["f", "", "a"],
-	"amarra": ["f", "amarras"]
+	"amarra": ["f", "amarras"],
+	"Meio do lago": ["m", "", "o"],
+	"lanterna de vento": ["f", "lanternas de vento"],
+	"nó de fio vermelho": ["m", "nós de fio vermelho"],
+	"nó de cordão velho": ["m", "nós de cordão velhos"]
 }

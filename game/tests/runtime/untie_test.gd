@@ -5,7 +5,8 @@ extends RefCounted
 ## move this round wins them a hand by 讨 whether it lands, is parried or is dodged (H1's 讨 wins
 ## only a landed one). No cap is raised: a blow that lands earns the same one hand. A round that
 ## ends with no move at them leaves it spent for nothing, and the log says so. An NPC's perform at
-## them is the move it waited for. Data first, then the scheduler.
+## them is the move it waited for. Data first, then the scheduler. 「系缆」 (perform moor, H3; DECISIONS
+## 「湖心那一夜」) is the same move under the name the night on the lake gave it: one player has one of the two.
 ## TEST-ONLY fixtures, each marked where used: the fighters' skills, marks and force, the scripted
 ## draws, the guard set by hand.
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
@@ -18,6 +19,10 @@ const PERFORM: StringName = &"untie"
 const ACTION: StringName = &"perform.untie"
 const KEY: StringName = &"perform/untie"
 const MARK: String = "学了解缆"
+const MOOR: StringName = &"moor"
+const MOOR_ACTION: StringName = &"perform.moor"
+const MOOR_KEY: StringName = &"perform/moor"
+const MOOR_MARK: String = "学了系缆"
 const WASTED: String = "这一下白摆了"
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -42,6 +47,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_landed_blow_earns_once()
 	_test_wasted()
 	_test_parts()
+	_test_moor()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -146,6 +152,40 @@ func _test_parts() -> void:
 	_check(h.scheduler.earned_count(PLAYER) == 0, "no school of 讨: nothing won")
 
 
+## 师娘彩蛋 花紫会 H3: 「系缆」 (perform moor), the move named the night one stayed on the lake: the same
+## move, its number 「解缆」's, one hand; one player has one of the two (taught both marks, only 「系缆」).
+## Played, a missed move at the player wins the hand as 「解缆」's does.
+func _test_moor() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var skill: SkillDefinition = catalog.skill(SPICY)
+	var moor: PerformFunction = SpecialFunctions.perform(MOOR)
+	_check(moor is MoorPerform and moor is UntiePerform and moor.label == "「系缆」" and moor.earns_on_next_blow and moor.number_keys.is_empty() and not moor.ends_busy_on_guard and moor.in_busy_of.is_empty(), "「系缆」: 「解缆」 under another name")
+	_check(skill.perform_functions.has(MOOR) and catalog.pacing().beat_rules().cost_of_action(MOOR_KEY) == 1, "油流麻香手 lists it; one hand")
+	_check(skill.performs(PERFORM, _learned([MARK])) and not skill.performs(MOOR, _learned([MARK])), "taught 「解缆」 only: 「解缆」")
+	_check(not skill.performs(PERFORM, _learned([MARK, MOOR_MARK])) and skill.performs(MOOR, _learned([MARK, MOOR_MARK])), "the night stayed: 「系缆」 in its place, never both")
+	_check(not skill.performs(PERFORM, _learned([])) and not skill.performs(MOOR, _learned([])), "neither without her")
+	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(MOOR_ACTION)
+	var untie_tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
+	_check(tip.begins_with("使出「系缆」：") and tip.trim_prefix("使出「系缆」：") == untie_tip.trim_prefix("使出「解缆」：") and tip.contains("用 15 点内力"), "its button says what 「解缆」's says, 「解缆」's number: %s" % tip)
+	_check((moor as UntiePerform)._guard_line().contains("缆绳绕上了木桩") and (moor as UntiePerform)._short_line().contains("「系缆」"), "its own lines, its own name in them")
+	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
+	f.bindings[0].state.marks[MOOR_MARK] = 1 # TEST-ONLY
+	# Out of a fight the file is asked for before its own rules: 「解缆」 is no longer theirs at all,
+	# 「系缆」 is (refused only for want of a fight).
+	var untie_context := SpecialContext.new(SpecialSide.new(PLAYER, f.bindings[0].state, ActionBusyState.new()), [], func(_n: int) -> int: return 0, catalog)
+	var moor_context := SpecialContext.new(SpecialSide.new(PLAYER, f.bindings[0].state, ActionBusyState.new()), [], func(_n: int) -> int: return 0, catalog)
+	_check(not PerformService.perform(untie_context, PERFORM) and untie_context.fail_line != null and untie_context.fail_line.template.contains("没有这种功能"), "「解缆」 no longer theirs")
+	_check(not PerformService.perform(moor_context, MOOR) and moor_context.fail_line != null and moor_context.fail_line.template.contains("只能在战斗中使用"), "「系缆」 theirs, only not out of a fight")
+	_npc_beats[ENEMY] = 2
+	_advance(f)
+	var force: int = f.bindings[0].state.recovery.inner_force.current
+	_check(_order(f, MOOR_ACTION), "「系缆」 ordered")
+	_advance(f, 0.0)
+	_check(f.bindings[0].state.recovery.inner_force.current == force - 15, "「解缆」's 15 force spent (%d → %d)" % [force, f.bindings[0].state.recovery.inner_force.current])
+	_run_round(f)
+	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一手（讨）"), "a move that missed won the hand, as 「解缆」's: %d" % f.scheduler.earned_count(PLAYER))
+
+
 func _run_round(f: Fixtures.SchedulerFixture) -> void:
 	var round: int = f.scheduler.rounds_completed()
 	BattlePace.manual_turns = false
@@ -188,12 +228,13 @@ func _fixture(random: CombatRandomSource) -> Fixtures.SchedulerFixture:
 	var f: Fixtures.SchedulerFixture = Fixtures.new()._fixture(false)
 	var registry := CombatTacticalActionRegistry.new()
 	registry.register_policy(AnyMode.new(PERFORM))
+	registry.register_policy(AnyMode.new(MOOR))
 	f.scheduler.configure_decisions(Beats._rules())
 	f.scheduler.configure_player_tactics(PLAYER, registry)
 	f.scheduler.configure_styles(func(_id: StringName) -> CombatStyle: return null)
 	_npc_beats = {}
 	var costs: Dictionary[StringName, int] = {
-		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, KEY: 1,
+		CombatMoveTags.QUICK: 1, CombatMoveTags.HEAVY: 2, CombatMoveTags.FEINT: 1, CombatMoveTags.GUARD: 1, CombatBeatRules.COST_PLAIN: 1, KEY: 1, MOOR_KEY: 1,
 	}
 	f.scheduler.configure_beats(CombatBeatRules.new(2, costs, 1, true, true), func(id: StringName) -> int: return _npc_beats.get(id, 1))
 	var state: CharacterState = f.bindings[0].state

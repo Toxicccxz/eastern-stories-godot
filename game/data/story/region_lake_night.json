@@ -1,0 +1,57 @@
+{
+	"quests": [
+		{
+			"id": "region.lake_night",
+			"title": "湖心那一夜",
+			"line": "region",
+			"region": "乔阴县城",
+			"sources": [
+				"native: 师娘彩蛋 花紫会 H3 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.4 第 4–6 场, owner 2026-12-05「都照推荐」, 2026-12-07「继续」; DECISIONS「湖心那一夜」) — 包 H3: some nights after 「解缆」, 七娘 has the boat poled to the lake's middle, and the choice: tie the line to the post and stay (「系缆」, a 红绳结) or pole back to the south shore (「解缆」, her mother's old 络子)."
+			],
+			"summary": "七娘请你哪天夜里替她撑一回船，到湖心去。",
+			"starts": {
+				"mark": "七娘约了湖心"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "answer",
+					"weight": "small",
+					"objective": "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。",
+					"text": "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。",
+					"target": {
+						"map": "choyin.wupeng",
+						"zone": "choyin.wupeng_boat",
+						"npcs": [
+							"native.npc.qiniang"
+						]
+					},
+					"options": [
+						{
+							"id": "stay",
+							"done": {
+								"mark": "湖心留下了"
+							},
+							"text": "你把缆系在了湖心的木桩上。天亮的时候，她在你腕上系了一根红绳结；那一招，往后叫「系缆」。",
+							"reward": {
+								"deed": "在翠柳湖的湖心系了缆，学到了「系缆」"
+							}
+						},
+						{
+							"id": "leave",
+							"done": {
+								"mark": "湖心告辞了"
+							},
+							"text": "你把船撑回了南岸。她送了你一只旧络子；那一招，还叫「解缆」。",
+							"reward": {
+								"deed": "在翠柳湖的湖心解了缆，收下一只旧络子"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

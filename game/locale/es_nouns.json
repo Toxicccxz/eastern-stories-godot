@@ -1840,5 +1840,10 @@
 	"Zhang el Cucharón": ["m", ""],
 	"Barca de toldo": ["f", "", "la"],
 	"Orilla sur del Lago de Sauces Verdes": ["f", "", "la"],
-	"amarra": ["f", "amarras"]
+	"amarra": ["f", "amarras"],
+	"nudo de cordón rojo": ["m", "nudos de cordón rojo"],
+	"viejo nudo de cordón": ["m", "viejos nudos de cordón"],
+	"Centro del lago": ["m", "", "el"],
+	"farol de viento": ["m", "faroles de viento"],
+	"pértiga de bambú": ["f", "pértigas de bambú"]
 }

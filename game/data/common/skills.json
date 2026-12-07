@@ -1549,15 +1549,30 @@
 			},
 			"groups": ["黏", "晃", "掼"],
 			"perform": [
-				"untie"
+				"untie",
+				"moor"
 			],
 			"perform_rules": {
 				"untie": {
 					"when": {
-						"mark": "学了解缆"
+						"all": [
+							{
+								"mark": "学了解缆"
+							},
+							{
+								"not": {
+									"mark": "学了系缆"
+								}
+							}
+						]
 					},
 					"numbers": {
 						"force": 15
+					}
+				},
+				"moor": {
+					"when": {
+						"mark": "学了系缆"
 					}
 				}
 			},

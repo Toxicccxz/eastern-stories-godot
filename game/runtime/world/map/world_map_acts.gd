@@ -81,11 +81,15 @@ func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:
 ## the log before a door, a move or a fight, which say their own; the fight's opening
 ## says the lines before it. A move to another map is a handoff and ends the act (the
 ## steps after it would act on the map left behind); a greeting's NPC moves the player
-## only on its own map. `room_zone_id` is the act's room (else where the player stands).
+## only on its own map (a room's act moves them anywhere, after a `by` too). `room_zone_id` is the act's room (else where the player stands).
 ## An NPC that `comes` is the act's NPC from then on (its kill, its flag).
-func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"") -> void:
+## `room_act`: the steps after a choice in a room's act, run with the NPC who spoke before it (still
+## a room's act: it may take the player to another map).
+func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false) -> void:
 	if act == null or _player == null:
 		return
+	# An NPC's own act (its greeting) keeps the player on its map; a room's moves them anywhere.
+	var greeting: bool = acting_npc != null and not room_act
 	var room: StringName = _player.world_location().zone_id if room_zone_id.is_empty() else room_zone_id
 	var npc: NpcRuntimeState = acting_npc
 	var state: CharacterState = _player.state
@@ -174,7 +178,10 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 			ScriptedAct.Kind.MOVE:
 				_show(said, hears, npc, spoken)
 				var zone: ZoneDefinition = GameContent.catalog().zone(step.zone_id)
-				if zone != null and zone.map_id != _map.map_id() and npc != null:
+				# Only a greeting (an NPC's own act) is kept on its map; a room's act whose lines someone
+				# came to speak (`by`, `comes`) still takes the player where it says (师娘彩蛋 花紫会 H3:
+				# 七娘 has the boat poled out to the lake's middle, and back).
+				if zone != null and zone.map_id != _map.map_id() and greeting:
 					push_error("%s's greeting cannot move the player off its map to %s" % [npc_name, step.zone_id])
 				elif not move_player(step.zone_id, step.point_id):
 					push_error("%s could not move the player to %s at %s" % [npc_name, step.zone_id, step.point_id])
@@ -349,7 +356,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				# The options wait on the player; the steps after this one follow the one picked
 				# (DECISIONS「台上的选择」). None offered now: passed over.
 				_show(said, hears, npc, spoken)
-				if _choose(step, act.steps.slice(index + 1), npc, draw, room):
+				if _choose(step, act.steps.slice(index + 1), npc, draw, room, greeting):
 					if marked and _map.session != null:
 						WorldStoryPresence.stage_props(_map.session, _map)
 					return
@@ -419,7 +426,7 @@ func _ask_questions(step: ScriptedAct.Step, index: int, truthful: bool, npc: Npc
 ## entry holds (its text after the option's); the one picked is asked first when it says so (取消 asks
 ## the options again), then its steps and `rest` run as an act of their own. Walking away (走开) ends it
 ## with nothing done. Whether anything was offered (none: the act goes on past the step).
-func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName) -> bool:
+func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName, greeting: bool = true) -> bool:
 	var hud: SharedGameplayUI = _map.hud()
 	# Nobody to ask: the act stops here, as a `questions` step does (nothing is chosen for the player).
 	if hud == null or _player == null:
@@ -441,7 +448,7 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 		offered.append(option)
 	if offered.is_empty():
 		return false
-	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room)
+	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room, greeting)
 	hud.ask_choices(npc, step.flag, texts, func(chosen: int) -> void:
 		var index: int = clampi(chosen, 0, offered.size() - 1)
 		if greyed.has(index):
@@ -457,7 +464,7 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 			next.steps.append_array(option.steps)
 			next.steps.append_array(rest)
 			if not next.steps.is_empty():
-				run(next, npc, draw, room)
+				run(next, npc, draw, room, not greeting)
 		if option.confirm.is_empty():
 			go.call()
 		else:

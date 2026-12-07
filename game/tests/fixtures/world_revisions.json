@@ -194,6 +194,11 @@
 			"revision": "SOURCE_ENTRY_QINIANG_V1",
 			"spawn_points": 901,
 			"fingerprint": "a28ca1b69aaf6f440451069f7a14e4cce450539fa5bb7a82e617f79f80b9e2bd"
+		},
+		{
+			"revision": "SOURCE_ENTRY_LAKE_NIGHT_V1",
+			"spawn_points": 902,
+			"fingerprint": "555b19908f03ba00b2c2f8a12b5ccd62750dc51f44b730e606f5f26ba397f79e"
 		}
 	]
 }

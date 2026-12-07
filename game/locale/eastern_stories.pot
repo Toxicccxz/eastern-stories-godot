@@ -1255,6 +1255,20 @@ msgstr ""
 msgid "草堂前"
 msgstr ""
 
+#. native.npc.qiniang inquiry topic
+#. native:choyin/huxin_boat short
+#: scenes/world/choyin/huxin.tscn data/native/npcs.json data/native/rooms.json
+msgid "湖心"
+msgstr ""
+
+#: scenes/world/choyin/huxin.tscn
+msgid "风灯 · 坐下"
+msgstr ""
+
+#: scenes/world/choyin/huxin.tscn
+msgid "竹篙 · 撑回去"
+msgstr ""
+
 #. native:choyin/south_shore short
 #: scenes/world/choyin/wupeng.tscn data/native/rooms.json
 msgid "翠柳湖南岸"
@@ -7302,6 +7316,22 @@ msgstr ""
 #. hover of 使出「长亭送人远」: {force} the internal power it takes. 连 is 春风快意刀's way of winning a hand by changing the move; 快 / 重 / 虚 / 守 the four kinds of move.
 #: core/specials/longpavilion_perform.gd
 msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgstr ""
+
+#: core/specials/moor_perform.gd
+msgid "「系缆」"
+msgstr ""
+
+#: core/specials/moor_perform.gd
+msgid "「系缆」只能在战斗中使用。"
+msgstr ""
+
+#: core/specials/moor_perform.gd
+msgid "你的内力不够，使不出「系缆」。"
+msgstr ""
+
+#: core/specials/moor_perform.gd
+msgid "$N脚下一沉，两手往回一收，像把缆绳绕上了木桩——船不走了，就等对面那一下过来。"
 msgstr ""
 
 #: core/specials/nightrain_perform.gd
@@ -14120,6 +14150,7 @@ msgstr ""
 #. es2:u/cloud/obj/meat/tail unit
 #. es2:u/cloud/obj/meat/dog_m food.leaves.unit
 #. native:guanbei/mutton food.leaves.unit
+#. native:choyin/red_cord_knot unit
 #. native:cloud/red_tassel unit
 #: data/common/items.json data/oldpine/items.json data/latemoon/items.json data/chuenyu/items.json data/cloud/items.json data/guanbei/items.json data/native/items.json
 msgid "根"
@@ -17284,11 +17315,12 @@ msgstr ""
 #. huazi place
 #. region.taolin_cottage region
 #. region.lake_boat region
+#. region.lake_night region
 #. region.taolin_ink region
 #. faction.huazi region
 #. faction.court region
 #. choyin name
-#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/region_lake_boat.json data/story/region_taolin_ink.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
+#: data/common/atlas.json data/common/journal.json data/story/chapter5.json data/story/epilogue.json data/story/factions.json data/story/region_taolin_cottage.json data/story/region_lake_boat.json data/story/region_lake_night.json data/story/region_taolin_ink.json data/story/faction_huazi.json data/story/faction_court.json data/choyin/world.json data/sanyen/voxel/mountain.json
 msgid "乔阴县城"
 msgstr ""
 
@@ -23318,6 +23350,18 @@ msgstr ""
 #: data/common/npcs.json
 msgid ""
 "陆得财守在福林大街上，手里摩挲着腰间的皮酒囊。\n"
+msgstr ""
+
+#. common.npc.beggar.master calls.steps.emote
+#. native.npc.lu_decai_home calls.steps.emote
+#: data/common/npcs.json data/native/npcs.json
+msgid "拎起皮酒囊喝了一口，看了一眼囊口上那一串结。"
+msgstr ""
+
+#. common.npc.beggar.master calls.steps.say
+#. native.npc.lu_decai_home calls.steps.say
+#: data/common/npcs.json data/native/npcs.json
+msgid "七娘的结，近来打得紧。"
 msgstr ""
 
 #. common.npc.beggar.master inquiry.差事.rules.say
@@ -29886,6 +29930,46 @@ msgstr ""
 msgid "从七娘那里学到了油流麻香手的「解缆」"
 msgstr ""
 
+#. region.lake_night title
+#: data/story/region_lake_night.json
+msgid "湖心那一夜"
+msgstr ""
+
+#. region.lake_night summary
+#: data/story/region_lake_night.json
+msgid "七娘请你哪天夜里替她撑一回船，到湖心去。"
+msgstr ""
+
+#. region.lake_night/answer objective
+#: data/story/region_lake_night.json
+msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
+msgstr ""
+
+#. region.lake_night/answer text
+#: data/story/region_lake_night.json
+msgid "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。"
+msgstr ""
+
+#. region.lake_night/answer/stay text
+#: data/story/region_lake_night.json
+msgid "你把缆系在了湖心的木桩上。天亮的时候，她在你腕上系了一根红绳结；那一招，往后叫「系缆」。"
+msgstr ""
+
+#. region.lake_night/answer/stay reward.deed
+#: data/story/region_lake_night.json
+msgid "在翠柳湖的湖心系了缆，学到了「系缆」"
+msgstr ""
+
+#. region.lake_night/answer/leave text
+#: data/story/region_lake_night.json
+msgid "你把船撑回了南岸。她送了你一只旧络子；那一招，还叫「解缆」。"
+msgstr ""
+
+#. region.lake_night/answer/leave reward.deed
+#: data/story/region_lake_night.json
+msgid "在翠柳湖的湖心解了缆，收下一只旧络子"
+msgstr ""
+
 #. region.taolin_ink title
 #: data/story/region_taolin_ink.json
 msgid "一夜的墨"
@@ -34538,7 +34622,8 @@ msgid "书案"
 msgstr ""
 
 #. snow.rain_house.desk act.verb
-#: data/snow/world.json
+#. choyin.huxin_boat.lamp act.verb
+#: data/snow/world.json data/choyin/world.json
 msgid "坐下"
 msgstr ""
 
@@ -34854,7 +34939,8 @@ msgid "守夜"
 msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.steps.say
-#: data/snow/world.json
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/snow/world.json data/choyin/world.json
 msgid "也好。"
 msgstr ""
 
@@ -36371,6 +36457,7 @@ msgstr ""
 #. es2:u/cloud/obj/meat/hind unit
 #. native:lancheng/wind_bell unit
 #. native:oldpine/stone_box unit
+#. native:choyin/old_luozi unit
 #: data/latemoon/items.json data/cloud/items.json data/lancheng/items.json data/native/items.json
 msgid "只"
 msgstr ""
@@ -50606,6 +50693,50 @@ msgstr ""
 #. choyin.wupeng_boat.mooring act.acts.steps.line
 #: data/choyin/world.json
 msgid ""
+"缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"船缆换了一根新的，麻色还白，结还是七娘的那个结。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.emote
+#: data/choyin/world.json
+msgid "从篷下站起来，把竹篙递到你手里。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "来了。今夜就是那一夜——哪一夜，是我定的。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.emote
+#: data/choyin/world.json
+msgid "蹲到船头，两只手在缆绳的结上一拨一抽，缆散开了。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.say
+#: data/choyin/world.json
+msgid "往湖心撑。看不见曲桥了，就到了。"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你把篙往岸上一点，船离了岸。柳影一点一点退远，水声越来越轻；湖面上起了雾。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"缆绳上是七娘的结。她说过，夜里来。\n"
+msgstr ""
+
+#. choyin.wupeng_boat.mooring act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
 "缆又系回了岸边的木桩上，还是七娘的那个结。\n"
 msgstr ""
 
@@ -50660,6 +50791,211 @@ msgstr ""
 #: data/choyin/world.json
 msgid ""
 "船头的缆绳系在岸边的木桩上，打的是一个你没见过的结，又紧又好看。你试着拽了拽，纹丝不动。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp name
+#: data/choyin/world.json
+msgid "风灯"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"雾从水面上漫上来，回头已经看不见曲桥，也看不见岸。四下里只有船篷底下这一盏风灯。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.emote
+#: data/choyin/world.json
+msgid "从篷下拎出一只布袋，解开袋口。里头是一把打坏了的结：歪的、松的、打到一半断了线的。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.say
+#: data/choyin/world.json
+msgid "一年打坏的，都在这儿。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.emote
+#: data/choyin/world.json
+msgid "拣出一个，看了一眼，丢进湖里；又拣出一个。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"结一个一个沉下去，水面上连一点响动都没有。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.say
+#: data/choyin/world.json
+msgid "我娘在的时候，年年这一夜也这样。她丢，我撑船。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.emote
+#: data/choyin/world.json
+msgid "手停了。最后一个结攥在手心里，没有丢。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.say
+#: data/choyin/world.json
+msgid "花紫会有条老规矩：打结的人不嫁人。嫁了谁……"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"她没有说下去。灯芯爆了一下。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.say
+#: data/choyin/world.json
+msgid "缆在你手边。系在那根桩上，船就在这儿过夜；不系，就撑回去。你说。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.text
+#: data/choyin/world.json
+msgid "七娘在等你回答："
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "系缆，留下"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.confirm
+#: data/choyin/world.json
+msgid ""
+"把船缆系在湖心的木桩上，留下来。\n"
+"这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n"
+"学到的还是那一招，改叫「系缆」：同一招，一样强。\n"
+"要留下吗？"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.choice
+#. native.npc.qiniang inquiry topic
+#: data/choyin/world.json data/native/npcs.json
+msgid "系缆"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你把缆绳绕上那根木桩，打了一个结。结打得不好看。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "看了一眼那个结，没有拆，把攥在手心里的那一个放回了布袋。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"天亮的时候，雾散了一半，曲桥从水里浮出一道淡淡的影子。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "从自己腕上解下一股红绳，在你手腕上绕了两圈，打了一个结。那个结，花紫会哪一只皮酒囊上都没有。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "这个结，我只打过这一回。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "那一招，往后叫「系缆」吧。缆系住了，船还是那条船；对面那一下过来，你还是那么讨。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "解缆，撑回去"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.confirm
+#: data/choyin/world.json
+msgid ""
+"解开船缆，把船撑回南岸。\n"
+"她会送你一只旧络子，那一招还叫「解缆」。\n"
+"要回去吗？"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.choice
+#. choyin.huxin_boat.pole act.verb
+#: data/choyin/world.json
+msgid "撑回去"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "点了点头，把攥在手心里的那个结丢进了湖里。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你撑着篙往回走。雾一点一点淡了，曲桥的影子出来了，岸边的柳树也出来了。\n"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "从篷边的竹钉上取下一只旧络子，放在你手心里。络子的颜色褪得发白，结却打得一丝不乱。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "我娘打的。缆解得开，船才走得了。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"风灯的灯芯短了一截，灯罩上蒙着一层水汽。\n"
+msgstr ""
+
+#. choyin.huxin_boat.pole name
+#: data/choyin/world.json
+msgid "竹篙"
+msgstr ""
+
+#. choyin.huxin_boat.pole act.acts.steps.say
+#: data/choyin/world.json
+msgid "话还没说完，就要回去？"
+msgstr ""
+
+#. choyin.huxin_boat.pole act.acts.steps.emote
+#: data/choyin/world.json
+msgid "看了你一眼，把那只布袋的口系上了。"
+msgstr ""
+
+#. choyin.huxin_boat.pole act.acts.steps.say
+#: data/choyin/world.json
+msgid "……那就回去。哪天夜里想来，再来。"
+msgstr ""
+
+#. choyin.huxin_boat.pole act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你撑着篙往回走，雾一点一点淡了。\n"
+msgstr ""
+
+#. choyin.huxin_boat.pole act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你撑着篙，把船往南岸撑了回去。\n"
 msgstr ""
 
 #. choyin.club.scratch act.verb
@@ -79469,6 +79805,16 @@ msgid ""
 "白天在井边打络子，夜里回船上。\n"
 msgstr ""
 
+#. native.npc.qiniang inquiry.结.rules.lines.emote
+#: data/native/npcs.json
+msgid "手上的络子停了一下，又接着打下去，什么也没说。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.结.rules.say
+#: data/native/npcs.json
+msgid "船缆我换了根新的。"
+msgstr ""
+
 #. native.npc.qiniang inquiry.结.rules.say
 #: data/native/npcs.json
 msgid "结打得好，是解得开的结。死结谁都会打。"
@@ -79544,6 +79890,22 @@ msgstr ""
 msgid "船要走，就解缆。"
 msgstr ""
 
+#. native.npc.qiniang inquiry.系缆.rules.say
+#: data/native/npcs.json
+msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.系缆.rules.say
+#: data/native/npcs.json
+msgid "船要停，就系缆。"
+msgstr ""
+
+#. native.npc.qiniang inquiry.湖心
+#: data/native/npcs.json
+msgid ""
+"湖心雾大，没什么好看的。\n"
+msgstr ""
+
 #. native.npc.qiniang inquiry.龙头
 #: data/native/npcs.json
 msgid ""
@@ -79615,6 +79977,31 @@ msgstr ""
 #. native.npc.qiniang calls.steps.say
 #: data/native/npcs.json
 msgid "花紫会的？过来，让我看看你的结。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.emote
+#: data/native/npcs.json
+msgid "手上的络子没停，抬眼看了看你的手。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.say
+#: data/native/npcs.json
+msgid "缆你会解了。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.say
+#: data/native/npcs.json
+msgid "一年里有一夜，我要撑船到湖心去，把这一年打坏的结一个一个丢进湖里。我娘在的时候，年年也这样。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.say
+#: data/native/npcs.json
+msgid "今年这一夜，想请个人撑船。哪天夜里你得空，到船上来。"
+msgstr ""
+
+#. native.npc.qiniang calls.steps.say
+#: data/native/npcs.json
+msgid "这件事，别跟会里的人说。"
 msgstr ""
 
 #. native.npc.qiniang chat_msg
@@ -80254,6 +80641,28 @@ msgid ""
 "一张小楷字帖，纸是草堂里裁的，帖上只有两个字：回锋。「锋」字的最后一笔，顿住，往回一勒，收得一丝不乱。\n"
 msgstr ""
 
+#. native:choyin/red_cord_knot name
+#: data/native/items.json
+msgid "红绳结"
+msgstr ""
+
+#. native:choyin/red_cord_knot long
+#: data/native/items.json
+msgid ""
+"一根细红绳，在腕上绕了两圈，打着一个结。那个结不在花紫会的哪一条规矩里，也不像谁教过的打法，只是打得很紧。\n"
+msgstr ""
+
+#. native:choyin/old_luozi name
+#: data/native/items.json
+msgid "旧络子"
+msgstr ""
+
+#. native:choyin/old_luozi long
+#: data/native/items.json
+msgid ""
+"一只旧络子，丝线的颜色褪得发白，结却一个挨着一个，打得一丝不乱，收口处压着一个小小的回头结。是七娘的娘打的。\n"
+msgstr ""
+
 #. native:cloud/red_tassel name
 #: data/native/items.json
 msgid "旧红穗子"
@@ -80399,6 +80808,12 @@ msgstr ""
 #: data/native/rooms.json
 msgid ""
 "从街道往南，一条小路沿着湖岸走到这里就到了头。岸边几棵老柳树，枝条垂到水面上；一根木桩斜斜地钉在泥里，缆绳从桩上一直牵到水里那条乌篷船的船头。一块跳板搭在岸和船之间，被人踩得发亮。往北回到街道。\n"
+msgstr ""
+
+#. native:choyin/huxin_boat long
+#: data/native/rooms.json
+msgid ""
+"翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
 msgstr ""
 
 #. native:choyin/wupeng_boat long
