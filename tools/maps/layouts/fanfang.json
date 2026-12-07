@@ -443,7 +443,8 @@
         "technique": "interior", "building": "compound",
         "rooms": {
           "fanfang.gate_yard": {"floor": "town_ground", "wall": "wall", "size": "room", "life": {"use": "front_yard", "wealth": "poor", "seed": 87}},
-          "fanfang.dojo": {"floor": "floor_wood", "wall": "wall", "size": "hall", "life": {"use": "training_hall", "wealth": "plain", "seed": 88}}
+          "fanfang.dojo": {"floor": "floor_wood", "wall": "wall", "size": "hall", "life": {"use": "training_hall", "wealth": "plain", "seed": 88}},
+          "fanfang.whetstone_room": {"floor": "floor_wood", "wall": "wall", "size": "small", "life": {"use": "workshop", "wealth": "plain", "seed": 89}}
         },
         "props": [
           ["blocked", "fanfang.gate_yard", ["rel", 0.12, 0.5], 0.5, 1.2, "the white rule-board by the wall: 一击之内定生死 (fanfang.gate_yard.landmark.rule)", {"look": {"kind": "board", "rotation": 90}}],
@@ -451,10 +452,16 @@
           ["blocked", "fanfang.gate_yard", ["rel", 0.5, 0.9], 1.8, 0.6, "a bench against the south wall", {"look": {"kind": "bench"}}],
           ["blocked", "fanfang.dojo", ["rel", 0.22, 0.07], 3.0, 0.6, "the sword racks along the north wall, the narrow curved swords in rows (墙上一排刀架)", {"look": {"kind": "weapon_rack"}}],
           ["blocked", "fanfang.dojo", ["rel", 0.56, 0.07], 3.0, 0.6, {"look": {"kind": "weapon_rack"}}],
-          ["blocked", "fanfang.dojo", ["rel", 0.5, 0.93], 0.9, 0.9, "a post hacked by a thousand single cuts", {"look": {"kind": "training_post"}}],
+          ["blocked", "fanfang.dojo", ["rel", 0.28, 0.93], 0.9, 0.9, "a post hacked by a thousand single cuts (moved off the middle of the south wall for the 研刀房's doorway, 师娘彩蛋 番坊 G2)", {"look": {"kind": "training_post"}}],
           ["blocked", "fanfang.dojo", ["rel", 0.72, 0.93], 0.9, 0.9, {"look": {"kind": "training_post"}}],
           ["blocked", "fanfang.dojo", ["rel", 0.92, 0.5], 1.0, 1.2, "the low dais at the hall's end where 早川 sits (板屋尽头)", {"look": {"kind": "bench", "wood": "2a2622", "rotation": 90}}],
-          ["blocked", "fanfang.dojo", ["rel", 0.92, 0.1], 1.0, 1.0, "a chest in the corner", {"look": {"kind": "chest_stack"}}]
+          ["blocked", "fanfang.dojo", ["rel", 0.92, 0.1], 1.0, 1.0, "a chest in the corner", {"look": {"kind": "chest_stack"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.5, 0.93], 4.4, 0.6, "师娘彩蛋 番坊 G2: the long water trough under the south window (南窗底下一条长水槽)", {"look": {"kind": "trough", "wood": "3a3430", "water": "5a6a68:gloss"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.34, 0.72], 1.2, 0.8, "her whetstone on its low trestle, a bucket of water and a blade across it (研石)", {"look": {"kind": "whetstone"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.05, 0.42], 0.6, 3.0, "the rack of honed blades along the west wall, drawn, edge up (墙上一排木架，架上的刀全出了鞘)", {"look": {"kind": "weapon_rack", "rotation": 90, "wood": "2a2622"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.9, 0.24], 1.2, 0.6, "a stand of blades waiting their turn", {"look": {"kind": "sword_stand", "wood": "2a2622", "cloth": "6a5a48"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.94, 0.86], 0.6, 0.6, "wooden swords leaning in the corner (角落里靠着几把木刀)", {"look": {"kind": "weapon_pegs"}}],
+          ["blocked", "fanfang.whetstone_room", ["rel", 0.08, 0.88], 0.8, 0.8, "the water vat she fills the trough from", {"look": {"kind": "water_vat", "lid": true}}]
         ],
         "placed": {
           "fanfang.dojo.ronin_master.1": ["fanfang.dojo", ["rel", 0.82, 0.5]],
@@ -467,7 +474,8 @@
           "fanfang.dojo.ronin_back.1": ["fanfang.dojo", ["rel", 0.56, 0.7]],
           "fanfang.dojo.ronin_back.2": ["fanfang.dojo", ["rel", 0.34, 0.84]],
           "fanfang.dojo.ronin_back.3": ["fanfang.dojo", ["rel", 0.66, 0.78]],
-          "fanfang.dojo.ronin_back.4": ["fanfang.dojo", ["rel", 0.12, 0.88]]
+          "fanfang.dojo.ronin_back.4": ["fanfang.dojo", ["rel", 0.12, 0.88]],
+          "fanfang.whetstone_room.shizu.1": ["fanfang.whetstone_room", ["rel", 0.34, 0.52]]
         },
         "doors": {"fanfang.gate_yard.north": "north"},
         "reach_from": "GateYardTempleArrival"
@@ -478,7 +486,8 @@
         "shapes": {"Rect_64_32": [64, 32], "Rect_32_64": [32, 64]},
         "nodes": [
           {"generated": "captions"},
-          {"node": "service", "name": "RestService", "id": "fanfang.dojo.rest", "room": "fanfang.dojo", "anchor": ["rel", 0.74, 0.62], "text": "板地 · 歇"}
+          {"node": "service", "name": "RestService", "id": "fanfang.dojo.rest", "room": "fanfang.dojo", "anchor": ["rel", 0.74, 0.62], "text": "板地 · 歇"},
+          {"node": "service", "name": "WhetstoneService", "id": "fanfang.whetstone_room.whetstone", "room": "fanfang.whetstone_room", "anchor": ["rel", 0.52, 0.7], "text": "研石 · 磨刀"}
         ],
         "zones": [{"generated": "zones"}],
         "spawn_points": [{"generated": "markers"}],

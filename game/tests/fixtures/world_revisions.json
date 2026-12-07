@@ -209,6 +209,11 @@
 			"revision": "SOURCE_ENTRY_OLD_RONIN_V1",
 			"spawn_points": 904,
 			"fingerprint": "fc452c8aedef8fb00531b16c043b8ed55b9815fc6e4f1965a00a59ef87028258"
+		},
+		{
+			"revision": "SOURCE_ENTRY_SHIZU_V1",
+			"spawn_points": 905,
+			"fingerprint": "045ae4f7768da5a2bac2eff992877360696e9be9c037ef23c347904fd36d1a38"
 		}
 	]
 }

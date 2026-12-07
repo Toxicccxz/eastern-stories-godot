@@ -607,6 +607,9 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
                 goal = lesson.get("goal", {})
                 if isinstance(goal, dict) and isinstance(goal.get("refuse_again"), str):
                     catalog.add(goal["refuse_again"], relative, note=f"{note} {guide.get('skill', '')} lesson.goal.refuse_again")
+                # 师娘彩蛋 番坊 G2: a lesson of waiting says so to one who struck first.
+                if isinstance(goal, dict) and isinstance(goal.get("struck_first"), str):
+                    catalog.add(goal["struck_first"], relative, note=f"{note} {guide.get('skill', '')} lesson.goal.struck_first")
                 for text in lesson.get("rounds", []):
                     if isinstance(text, str):
                         catalog.add(text, relative, note=f"{note} {guide.get('skill', '')} lesson.rounds")
