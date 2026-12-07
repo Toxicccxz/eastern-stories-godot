@@ -8671,6 +8671,32 @@
 							"mark": "两个陆得财说完了话"
 						}
 					]
+				},
+				{
+					"after": 1,
+					"reaction": true,
+					"when": {
+						"any": [
+							{
+								"mark": "湖心留下了"
+							},
+							{
+								"mark": "湖心告辞了"
+							}
+						]
+					},
+					"not_mark": "陆得财说过七娘的结",
+					"steps": [
+						{
+							"emote": "拎起皮酒囊喝了一口，看了一眼囊口上那一串结。"
+						},
+						{
+							"say": "七娘的结，近来打得紧。"
+						},
+						{
+							"mark": "陆得财说过七娘的结"
+						}
+					]
 				}
 			]
 		},
@@ -14150,7 +14176,7 @@
 		},
 		{
 			"id": "native.npc.qiniang",
-			"legacy_source": "native: 师娘彩蛋 花紫会 H2 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.1–§3.4, §4, owner 2026-12-05「都照推荐」; DECISIONS「七娘与解缆」) — ES2's 花紫会 has no woman: 陆得财 (daemon/class/beggar/master.c) is known by the wineskin of 二十三个结, and 伏蛟功 is practised only by water (daemon/skill/serpentforce.c). The game's 七娘 (阮菱, name provisional) ties every knot of 花紫会 — her mother tied the twenty-three, she the 替身's — sells 络子 by the well of 南门广场 by day (d/choyin/s_street1.c: 井旁用绳索绑著几只杯子) and lives on a 乌篷船 on 翠柳湖's south shore by night. Called 「龙头娘子」 though by the old rule a knot-tier marries no one; she reads and writes no mark of 花紫会's faction line (计划 §3.2). 续写.",
+			"legacy_source": "native: 师娘彩蛋 花紫会 H2 (计划 build/plans/师娘彩蛋_花紫会_计划.md §3.1–§3.4, §4, owner 2026-12-05「都照推荐」; DECISIONS「七娘与解缆」) — ES2's 花紫会 has no woman: 陆得财 (daemon/class/beggar/master.c) is known by the wineskin of 二十三个结, and 伏蛟功 is practised only by water (daemon/skill/serpentforce.c). The game's 七娘 (阮菱) ties every knot of 花紫会 — her mother tied the twenty-three, she the 替身's — sells 络子 by the well of 南门广场 by day (d/choyin/s_street1.c: 井旁用绳索绑著几只杯子) and lives on a 乌篷船 on 翠柳湖's south shore by night. Called 「龙头娘子」 though by the old rule a knot-tier marries no one; she reads and writes no mark of 花紫会's faction line (计划 §3.2). H3 (DECISIONS「湖心那一夜」): the one who learned 「解缆」 she asks, by day at the well, to pole her out to the lake's middle one night; after that night she says nothing of it — her hands stop a moment over the knot, or the boat has a new line. 续写.",
 			"name": "七娘",
 			"aliases": [
 				"qiniang",
@@ -14210,6 +14236,22 @@
 				],
 				"结": {
 					"rules": [
+						{
+							"asker_marks": [
+								"湖心留下了"
+							],
+							"lines": [
+								{
+									"emote": "手上的络子停了一下，又接着打下去，什么也没说。"
+								}
+							]
+						},
+						{
+							"asker_marks": [
+								"湖心告辞了"
+							],
+							"say": "船缆我换了根新的。"
+						},
 						{
 							"asker_marks": [
 								"学了解缆"
@@ -14320,6 +14362,22 @@
 						}
 					]
 				},
+				"系缆": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了系缆"
+							],
+							"say": "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+						},
+						{
+							"say": "船要停，就系缆。"
+						}
+					]
+				},
+				"湖心": [
+					"湖心雾大，没什么好看的。\n"
+				],
 				"龙头": [
 					"二十三个结那只，是我娘打的。哪一个是真的，结说了不算，你说了算。\n"
 				],
@@ -14360,6 +14418,41 @@
 						},
 						{
 							"mark": "七娘看过你"
+						}
+					]
+				},
+				{
+					"after": 1,
+					"reaction": true,
+					"when": {
+						"all": [
+							{
+								"mark": "学了解缆"
+							},
+							{
+								"zone": "choyin.s_street1"
+							}
+						]
+					},
+					"not_mark": "七娘约了湖心",
+					"steps": [
+						{
+							"emote": "手上的络子没停，抬眼看了看你的手。"
+						},
+						{
+							"say": "缆你会解了。"
+						},
+						{
+							"say": "一年里有一夜，我要撑船到湖心去，把这一年打坏的结一个一个丢进湖里。我娘在的时候，年年也这样。"
+						},
+						{
+							"say": "今年这一夜，想请个人撑船。哪天夜里你得空，到船上来。"
+						},
+						{
+							"say": "这件事，别跟会里的人说。"
+						},
+						{
+							"mark": "七娘约了湖心"
 						}
 					]
 				}

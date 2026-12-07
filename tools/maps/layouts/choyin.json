@@ -2771,6 +2771,11 @@
             "id": "choyin.south_shore.path_arrival"
           },
           {
+            "name": "BoatDeckArrival",
+            "at": [224, 296],
+            "id": "choyin.wupeng_boat.deck_arrival"
+          },
+          {
             "generated": "markers"
           }
         ],
@@ -2778,6 +2783,84 @@
         "presentation": {
           "script": "res://presentation/voxel/world_voxel_view.gd",
           "layout": "res://data/choyin/voxel/wupeng.json"
+        }
+      }
+    },
+    "huxin": {
+      "note": "师娘彩蛋 花紫会 H3: 翠柳湖's middle (native:choyin/huxin_boat), a place ES2 never had: 七娘's 乌篷船 poled out from the south shore the one night a year she drops the year's spoilt knots into the lake. Water all round, fog over it, no bridge or shore in sight; a lone post standing out of the water by the bow, the wind lantern the only light. The boat as on the shore (its deck, the stove at the stern, the coil of rope at the bow). The way back is the pole: an act, not a passage.",
+      "file": "huxin.tscn",
+      "draw": {
+        "technique": "town",
+        "base": "boundary",
+        "bounds": [-960, -800, 1472, 1120],
+        "ground": [
+          ["water", -960, -800, 1472, 1120, "翠柳湖 all round, the shore lost in the fog"]
+        ],
+        "zones": {
+          "choyin.huxin_boat": [0, 192, 512, 384, "open", "water", null]
+        },
+        "roads": [
+          ["floor_wood", 96, 256, 416, 336, "the 乌篷船's deck"]
+        ],
+        "props": [
+          ["water", 96, 256, 112, 272, "the boat's rounded stern and bow"],
+          ["water", 96, 320, 112, 336],
+          ["water", 400, 256, 416, 272],
+          ["water", 400, 320, 416, 336],
+          ["blocked", 448, 272, 480, 304, "the post in the lake's middle, standing alone out of the water by the bow: what the line is tied to, or not", {"look": {"kind": "mooring_post", "rope": "a8925a"}}],
+          ["blocked", 368, 288, 400, 320, "a coil of hemp rope at the bow", {"look": {"kind": "rope_coil", "colors": ["a8925a", "8f7a48", "b8a26a"]}}],
+          ["blocked", 112, 272, 144, 304, "the stern: a small clay stove and a water jar", {"look": {"kind": "crocks", "seed": 3}}]
+        ],
+        "reach_from": "HuxinBoatArrival",
+        "markers_in_middle": [],
+        "placed": {
+          "choyin.huxin_boat.qiniang.1": [296, 312]
+        }
+      },
+      "scene": {
+        "style": "map",
+        "root": "ChoyinHuxin",
+        "map": "choyin.huxin",
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {},
+        "nodes": [
+          {
+            "generated": "captions"
+          },
+          {
+            "node": "service",
+            "name": "BoatLamp",
+            "id": "choyin.huxin_boat.lamp",
+            "at": [184, 272],
+            "text": "风灯 · 坐下"
+          },
+          {
+            "node": "service",
+            "name": "BoatPole",
+            "id": "choyin.huxin_boat.pole",
+            "at": [216, 328],
+            "text": "竹篙 · 撑回去"
+          }
+        ],
+        "zones": [
+          {
+            "generated": "zones"
+          }
+        ],
+        "spawn_points": [
+          {
+            "name": "HuxinBoatArrival",
+            "at": [256, 296],
+            "id": "choyin.huxin_boat.arrival"
+          },
+          {
+            "generated": "markers"
+          }
+        ],
+        "interactions": [],
+        "presentation": {
+          "script": "res://presentation/voxel/world_voxel_view.gd",
+          "layout": "res://data/choyin/voxel/huxin.json"
         }
       }
     },

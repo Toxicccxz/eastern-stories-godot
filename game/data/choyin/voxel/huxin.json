@@ -1,0 +1,43 @@
+{
+  "indoor": false,
+  "camera_size": 16,
+  "note": "翠柳湖's middle (native:choyin/huxin_boat; 师娘彩蛋 花紫会 H3): 七娘's 乌篷船 out on the lake the one night a year, fog lying on the water so that neither the 曲桥 nor the shore can be seen, a lone weathered post standing out of the water by the bow; the wind lantern at the stern the only light, a half-tied 络子 by the canopy, the old shirts still on their line. Grey-green water going dark, mist in slow banks; 乔阴's warm wood under it, old and lived in.",
+  "edge": {
+    "none": true
+  },
+  "outside": "mist",
+  "light": {
+    "fog": {"color": ["c4ccc8", "34403e"], "density": [0.0, 0.0], "depth": [18.0, 56.0], "depth_density": 0.7},
+    "carried": {"color": "ffd9a0", "range": 4.0, "attenuation": 1.3, "day": 0.0, "night": 0.4}
+  },
+  "ground": {
+    "floor_wood": {"colors": ["6e5438", "7a5e3e", "634a32", "86684a"], "note": "the boat's deck boards, dark with years of water"}
+  },
+  "water": {
+    "life": {"fish": {"kind": "red_koi", "per": 80, "max": 3}, "note": "bridge1.c's 锦鲤, few this far out"},
+    "kinds": {"water": {"colors": ["6a8a82", "4c6e66", "34524e"], "depth": 260, "flow": [0.02, 0.01], "speed": 0.06, "swell": 0.012, "swell_speed": 0.9, "foam": 0.0, "bank_foam": 0.0, "sky": 0.4, "bank": ["5e5a48", "4e4a3c", "6a6450"], "clear": false, "bed": ["2e4a42", "36524a", "283e36"], "stones": 0.0, "note": "翠柳湖 out in the middle: deeper, greyer, the bed lost"}}
+  },
+  "flora": {
+    "grass_density": 0.0,
+    "density": {"floor_wood": 0.0},
+    "tree_types": [],
+    "tree_chance": 0.0,
+    "wind": 0.1,
+    "butterflies": 0
+  },
+  "ambience": {
+    "fireflies": [{"rect": [96, 240, 416, 352], "count": 3, "height": 1.2, "note": "a few, drawn to the lantern"}]
+  },
+  "props": [
+    {"kind": "cloud_sea", "at": [256, 120], "size": [1100, 160], "elevation": 0.15, "count": 12, "billow": 0.5, "drift": 0.4, "colors": ["d6dedb", "e2e8e4", "cdd6d2"], "thickness": [0.3, 0.7], "note": "the fog bank north of the boat, where the 曲桥 and the shore should be"},
+    {"kind": "cloud_sea", "at": [256, 470], "size": [1100, 180], "elevation": 0.15, "count": 12, "billow": 0.5, "drift": 0.4, "colors": ["d6dedb", "e2e8e4", "cdd6d2"], "thickness": [0.3, 0.7], "note": "and south"},
+    {"kind": "cloud_sea", "at": [-200, 296], "size": [360, 360], "elevation": 0.15, "count": 6, "billow": 0.5, "drift": 0.4, "colors": ["d6dedb", "e2e8e4"], "thickness": [0.3, 0.7], "note": "west"},
+    {"kind": "cloud_sea", "at": [100, 380], "size": [260, 90], "elevation": 0.05, "count": 5, "billow": 0.35, "drift": 0.3, "colors": ["d6dedb", "e2e8e4"], "thickness": [0.15, 0.35], "note": "a low drift close by the stern"},
+    {"kind": "cloud_sea", "at": [420, 200], "size": [280, 90], "elevation": 0.05, "count": 5, "billow": 0.35, "drift": 0.3, "colors": ["d6dedb", "e2e8e4"], "thickness": [0.15, 0.35], "note": "and off the bow, past the post"},
+    {"kind": "cloud_sea", "at": [720, 296], "size": [360, 360], "elevation": 0.15, "count": 6, "billow": 0.5, "drift": 0.4, "colors": ["d6dedb", "e2e8e4"], "thickness": [0.3, 0.7], "note": "east, past the post"},
+    {"kind": "ferry", "at": [256, 296], "size": [336, 96], "float": 0.02, "swell": 0.01, "roll": 0.004, "lamp": true, "night": 2.6, "colors": ["4e3a2a", "5b4433", "43322a"], "canopy": ["24221e", "2e2a24", "1c1a18"], "mat": "8a7a52", "note": "七娘's 乌篷船, the same boat as on the shore; out here it rocks a little, its wind lantern the only light in the fog"},
+    {"kind": "knotwork", "at": [324, 318], "size": [32, 24], "cords": ["b8412f", "3f6f5a", "d6b862", "8a3a6a"], "note": "the half-tied 络子 by the canopy, where 七娘 sits"},
+    {"kind": "laundry_line", "at": [156, 296], "size": [16, 64], "clothes": ["c8c2b4", "8a9aa4"], "note": "the two old shirts, still on their line at the stern"},
+    {"kind": "reeds", "at": [470, 316], "size": [48, 20], "count": 5, "height": 0.8, "note": "a few reeds round the foot of the post: the only thing growing out here"}
+  ]
+}

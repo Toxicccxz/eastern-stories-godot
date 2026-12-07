@@ -23,8 +23,8 @@ const ASKED: String = "七娘要讨三手"
 const PASSED: String = "七娘点了头"
 const FAILED: String = "今夜没讨满"
 const TAUGHT: String = "学了解缆"
-## The marks her record may read or write: her own, none of the 花紫会 line's.
-const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT]
+## The marks her record may read or write: her own, none of the 花紫会 line's (H3's night on the lake too).
+const HERS: Array[String] = [SEEN, ASKED, PASSED, FAILED, TAUGHT, "七娘约了湖心", "学了系缆", "湖心留下了", "湖心告辞了"]
 
 var _count: int = 0
 var _failures: Array[String] = []

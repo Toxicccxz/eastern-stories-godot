@@ -44265,3 +44265,234 @@ msgstr "South from the street, a little path follows the lakeshore and ends here
 
 msgid "一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n"
 msgstr "An old awning boat, its woven bamboo canopy oiled more times than anyone can count, black and glossy. A coil of hemp rope lies at the bow; a half-tied cord knot hangs from a bamboo peg at the canopy's edge, a few strands of colored thread trailing down; a storm lantern hangs at the stern, and two old shirts washed pale dry on a thin line. The boat rocks gently with the water, and only after standing a while do you notice there's not one steady spot under your feet.\n"
+
+msgid "湖心"
+msgstr "Middle of the Lake"
+
+msgid "风灯 · 坐下"
+msgstr "Storm Lantern · Sit"
+
+msgid "竹篙 · 撑回去"
+msgstr "Bamboo Pole · Pole Back"
+
+msgid "「系缆」"
+msgstr "\"Tying the Mooring\""
+
+msgid "「系缆」只能在战斗中使用。"
+msgstr "\"Tying the Mooring\" can only be used in a fight."
+
+msgid "你的内力不够，使不出「系缆」。"
+msgstr "Your Inner Force isn't enough to use \"Tying the Mooring.\""
+
+msgid "$N脚下一沉，两手往回一收，像把缆绳绕上了木桩——船不走了，就等对面那一下过来。"
+msgstr "$N {N:sink|sinks} low and {N:draw|draws} both hands back, like a rope wound onto a post—the boat goes nowhere, waiting for the blow across the way to come."
+
+msgid "拎起皮酒囊喝了一口，看了一眼囊口上那一串结。"
+msgstr " lifts his leather wineskin, takes a swig, and glances at the string of knots at its mouth."
+
+msgid "七娘的结，近来打得紧。"
+msgstr "Seventh Sister's knots have been tied tight lately."
+
+msgid "湖心那一夜"
+msgstr "That Night on the Lake"
+
+msgid "七娘请你哪天夜里替她撑一回船，到湖心去。"
+msgstr "Seventh Sister asks you to pole her boat out to the middle of the lake one night."
+
+msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
+msgstr "At night, go to the awning boat on the south shore of Green Willow Lake, pole it out to the middle of the lake for Seventh Sister, and answer her. The move you learn is the same."
+
+msgid "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。"
+msgstr "One night a year, she goes out to the middle of the lake and drops the year's spoiled knots into the water, one by one. She doesn't want you telling anyone in the Guild."
+
+msgid "你把缆系在了湖心的木桩上。天亮的时候，她在你腕上系了一根红绳结；那一招，往后叫「系缆」。"
+msgstr "You moored the boat to the post in the middle of the lake. At dawn she tied a red cord knot on your wrist; from then on, that move is called \"Tying the Mooring.\""
+
+msgid "在翠柳湖的湖心系了缆，学到了「系缆」"
+msgstr "Moored the boat in the middle of Green Willow Lake and learned \"Tying the Mooring\""
+
+msgid "你把船撑回了南岸。她送了你一只旧络子；那一招，还叫「解缆」。"
+msgstr "You poled the boat back to the south shore. She gave you an old cord knot; that move is still called \"Slipping the Mooring.\""
+
+msgid "在翠柳湖的湖心解了缆，收下一只旧络子"
+msgstr "Untied the boat in the middle of Green Willow Lake and accepted an old cord knot"
+
+msgid "缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
+msgstr "The rope is tied to the post on the shore, still with Seventh Sister's knot. Half a loop of red cord is wound around the post as well.\n"
+
+msgid "船缆换了一根新的，麻色还白，结还是七娘的那个结。\n"
+msgstr "The boat's rope is a new one, the hemp still pale; the knot is still Seventh Sister's.\n"
+
+msgid "从篷下站起来，把竹篙递到你手里。"
+msgstr " gets up from under the canopy and puts the bamboo pole in your hands."
+
+msgid "来了。今夜就是那一夜——哪一夜，是我定的。"
+msgstr "You came. Tonight is that night—which night, I decide."
+
+msgid "蹲到船头，两只手在缆绳的结上一拨一抽，缆散开了。"
+msgstr " crouches at the bow; her hands flick and pull at the knot on the rope, and it falls open."
+
+msgid "往湖心撑。看不见曲桥了，就到了。"
+msgstr "Pole for the middle of the lake. When you can't see the Zigzag Bridge anymore, we're there."
+
+msgid "你把篙往岸上一点，船离了岸。柳影一点一点退远，水声越来越轻；湖面上起了雾。\n"
+msgstr "You touch the pole to the bank, and the boat leaves the shore. The willow shadows draw back little by little, the sound of the water grows fainter; a fog rises on the lake.\n"
+
+msgid "缆绳上是七娘的结。她说过，夜里来。\n"
+msgstr "That's Seventh Sister's knot on the rope. She said to come at night.\n"
+
+msgid "风灯"
+msgstr "Storm Lantern"
+
+msgid "雾从水面上漫上来，回头已经看不见曲桥，也看不见岸。四下里只有船篷底下这一盏风灯。\n"
+msgstr "Fog creeps up off the water; looking back, you can no longer see the Zigzag Bridge, or the shore. All around there is only this one storm lantern under the canopy.\n"
+
+msgid "从篷下拎出一只布袋，解开袋口。里头是一把打坏了的结：歪的、松的、打到一半断了线的。"
+msgstr " brings a cloth bag out from under the canopy and opens it. Inside is a handful of spoiled knots: crooked ones, loose ones, ones whose thread broke halfway through."
+
+msgid "一年打坏的，都在这儿。"
+msgstr "Every knot I spoiled this year. All here."
+
+msgid "拣出一个，看了一眼，丢进湖里；又拣出一个。"
+msgstr " picks one out, looks at it, and drops it into the lake; then picks out another."
+
+msgid "结一个一个沉下去，水面上连一点响动都没有。\n"
+msgstr "The knots sink one by one, without a sound on the water.\n"
+
+msgid "我娘在的时候，年年这一夜也这样。她丢，我撑船。"
+msgstr "When my mother was alive, it was like this every year on this night. She dropped them; I poled the boat."
+
+msgid "手停了。最后一个结攥在手心里，没有丢。"
+msgstr "'s hands stop. The last knot stays clenched in her palm; she doesn't drop it."
+
+msgid "花紫会有条老规矩：打结的人不嫁人。嫁了谁……"
+msgstr "The Beggars' Guild has an old rule: whoever ties the knots doesn't marry. Marry someone, and..."
+
+msgid "她没有说下去。灯芯爆了一下。\n"
+msgstr "She doesn't go on. The lamp wick sputters.\n"
+
+msgid "缆在你手边。系在那根桩上，船就在这儿过夜；不系，就撑回去。你说。"
+msgstr "The rope's by your hand. Tie it to that post, and the boat stays here for the night; don't, and pole us back. Tell me."
+
+msgid "七娘在等你回答："
+msgstr "Seventh Sister is waiting for your answer:"
+
+msgid "系缆，留下"
+msgstr "Moor and stay"
+
+msgid "把船缆系在湖心的木桩上，留下来。\n这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n学到的还是那一招，改叫「系缆」：同一招，一样强。\n要留下吗？"
+msgstr "Moor the boat to the post in the middle of the lake, and stay.\nWhat happens after this night only the two of you will know; no one in the Beggars' Guild will.\nYou still learn the same move, now called \"Tying the Mooring\": the same move, just as strong.\nStay?"
+
+msgid "系缆"
+msgstr "Moor"
+
+msgid "你把缆绳绕上那根木桩，打了一个结。结打得不好看。\n"
+msgstr "You wind the rope around the post and tie a knot. It isn't a pretty knot.\n"
+
+msgid "看了一眼那个结，没有拆，把攥在手心里的那一个放回了布袋。"
+msgstr " looks at the knot and doesn't undo it. She puts the one clenched in her palm back in the bag."
+
+msgid "雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
+msgstr "The fog thickens until you can't even see the bow. Later, the storm lantern goes out.\n"
+
+msgid "天亮的时候，雾散了一半，曲桥从水里浮出一道淡淡的影子。\n"
+msgstr "At dawn the fog has half lifted, and the Zigzag Bridge rises from the water as a faint shadow.\n"
+
+msgid "从自己腕上解下一股红绳，在你手腕上绕了两圈，打了一个结。那个结，花紫会哪一只皮酒囊上都没有。"
+msgstr " unties a strand of red cord from her own wrist, winds it twice around yours, and ties a knot. That knot is on none of the Beggars' Guild's wineskins."
+
+msgid "这个结，我只打过这一回。"
+msgstr "I've tied this knot only this once."
+
+msgid "那一招，往后叫「系缆」吧。缆系住了，船还是那条船；对面那一下过来，你还是那么讨。"
+msgstr "From now on, call that move \"Tying the Mooring.\" The rope's tied, but the boat's the same boat; when the blow comes across the way, you beg it back just the same."
+
+msgid "她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
+msgstr "She unties the rope, poles the boat back to the south shore, ties it up, and goes ashore with the cloth bag.\n"
+
+msgid "解缆，撑回去"
+msgstr "Untie and return"
+
+msgid "解开船缆，把船撑回南岸。\n她会送你一只旧络子，那一招还叫「解缆」。\n要回去吗？"
+msgstr "Untie the rope and pole the boat back to the south shore.\nShe will give you an old cord knot, and the move will still be called \"Slipping the Mooring.\"\nGo back?"
+
+msgid "撑回去"
+msgstr "Pole Back"
+
+msgid "点了点头，把攥在手心里的那个结丢进了湖里。"
+msgstr " nods and drops the knot clenched in her palm into the lake."
+
+msgid "你撑着篙往回走。雾一点一点淡了，曲桥的影子出来了，岸边的柳树也出来了。\n"
+msgstr "You pole the boat back. Little by little the fog thins; the shadow of the Zigzag Bridge appears, then the willows on the shore.\n"
+
+msgid "从篷边的竹钉上取下一只旧络子，放在你手心里。络子的颜色褪得发白，结却打得一丝不乱。"
+msgstr " takes an old cord knot down from a bamboo peg at the canopy's edge and lays it in your palm. Its color has faded almost white, but every knot is tied without a strand out of place."
+
+msgid "我娘打的。缆解得开，船才走得了。"
+msgstr "My mother tied it. Only a rope that can be untied lets the boat go."
+
+msgid "风灯的灯芯短了一截，灯罩上蒙着一层水汽。\n"
+msgstr "The storm lantern's wick has burned down a little; a film of mist clouds its shade.\n"
+
+msgid "竹篙"
+msgstr "Bamboo Pole"
+
+msgid "话还没说完，就要回去？"
+msgstr "I haven't finished, and you want to go back?"
+
+msgid "看了你一眼，把那只布袋的口系上了。"
+msgstr " gives you a look and ties the mouth of the cloth bag shut."
+
+msgid "……那就回去。哪天夜里想来，再来。"
+msgstr "...Then we go back. Any night you want to come, come again."
+
+msgid "你撑着篙往回走，雾一点一点淡了。\n"
+msgstr "You pole the boat back, and little by little the fog thins.\n"
+
+msgid "你撑着篙，把船往南岸撑了回去。\n"
+msgstr "You pole the boat back toward the south shore.\n"
+
+msgid "手上的络子停了一下，又接着打下去，什么也没说。"
+msgstr "'s hands pause on the cord, then go on tying. She says nothing."
+
+msgid "船缆我换了根新的。"
+msgstr "I put a new rope on the boat."
+
+msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+msgstr "Same move as before: set yourself and wait for the blow across the way. If he has no move left this round, don't bother."
+
+msgid "船要停，就系缆。"
+msgstr "If the boat's to stay, tie the mooring."
+
+msgid "湖心雾大，没什么好看的。\n"
+msgstr "The fog's thick in the middle of the lake. Nothing to see.\n"
+
+msgid "手上的络子没停，抬眼看了看你的手。"
+msgstr " keeps working the cord in her hands and glances up at your hands."
+
+msgid "缆你会解了。"
+msgstr "You can untie a rope now."
+
+msgid "一年里有一夜，我要撑船到湖心去，把这一年打坏的结一个一个丢进湖里。我娘在的时候，年年也这样。"
+msgstr "One night a year I pole the boat out to the middle of the lake and drop the year's spoiled knots into the water, one by one. When my mother was alive, it was the same every year."
+
+msgid "今年这一夜，想请个人撑船。哪天夜里你得空，到船上来。"
+msgstr "This year, I'd like someone to pole for me. Some night when you're free, come to the boat."
+
+msgid "这件事，别跟会里的人说。"
+msgstr "Don't tell anyone in the Guild about this."
+
+msgid "红绳结"
+msgstr "red cord knot"
+
+msgid "一根细红绳，在腕上绕了两圈，打着一个结。那个结不在花紫会的哪一条规矩里，也不像谁教过的打法，只是打得很紧。\n"
+msgstr "A thin red cord, wound twice around the wrist and tied in a knot. The knot is in none of the Beggars' Guild's rules, nor does it look like anything anyone was taught; it is only tied very tight.\n"
+
+msgid "旧络子"
+msgstr "old cord knot"
+
+msgid "一只旧络子，丝线的颜色褪得发白，结却一个挨着一个，打得一丝不乱，收口处压着一个小小的回头结。是七娘的娘打的。\n"
+msgstr "An old cord knot. The silk has faded almost white, but the knots sit one against the next, tied without a strand out of place, and a small turn-back knot holds down the end. Seventh Sister's mother tied it.\n"
+
+msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
+msgstr "The middle of Green Willow Lake. Fog creeps over the water, white on every side; you can't see the Zigzag Bridge, or the shore. The awning boat is moored beside a lone wooden post that leans out of the water—no one knows who drove it in, or in what year. A storm lantern burns under the canopy; its light reaches only the stretch of rope at the bow.\n"

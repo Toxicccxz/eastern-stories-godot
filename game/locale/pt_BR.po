@@ -44188,3 +44188,234 @@ msgstr "Ao sul da rua, uma trilha segue a margem do lago e termina aqui. Na marg
 
 msgid "一条旧乌篷船，竹篾编的篷刷过不知多少遍桐油，黑得发亮。船头盘着一捆麻绳，篷边的竹钉上挂着一只打了一半的络子，几股彩线垂下来；船尾挑着一盏风灯，一根细绳上晾着两件洗得发白的旧衫。船身随着水轻轻地晃，站久了才知道，脚下没有一块地是稳的。\n"
 msgstr "Um velho barco de toldo: o toldo de bambu trançado levou tantas demãos de óleo de tungue que ficou preto e brilhante. Na proa há um rolo de corda de cânhamo; de um prego de bambu na beira do toldo pende um nó trançado pela metade, com alguns fios coloridos caindo; na popa há uma lanterna de vento pendurada, e num barbante secam duas camisas velhas, desbotadas de tanto lavar. O barco balança de leve com a água, e só depois de ficar um tempo de pé você percebe que não há um só lugar firme sob os seus pés.\n"
+
+msgid "湖心"
+msgstr "Meio do lago"
+
+msgid "风灯 · 坐下"
+msgstr "Lanterna de vento · Sentar"
+
+msgid "竹篙 · 撑回去"
+msgstr "Vara de bambu · Voltar"
+
+msgid "「系缆」"
+msgstr "\"Prender as amarras\""
+
+msgid "「系缆」只能在战斗中使用。"
+msgstr "\"Prender as amarras\" só pode ser usado em luta."
+
+msgid "你的内力不够，使不出「系缆」。"
+msgstr "Sua Força interior não basta para usar \"Prender as amarras\"."
+
+msgid "$N脚下一沉，两手往回一收，像把缆绳绕上了木桩——船不走了，就等对面那一下过来。"
+msgstr "$N{:o} finca o peso nos pés e recolhe as duas mãos, como quem enrola a amarra num poste — o barco não sai do lugar, à espera do golpe que vem do outro lado."
+
+msgid "拎起皮酒囊喝了一口，看了一眼囊口上那一串结。"
+msgstr " ergue o odre de couro, toma um gole e dá uma olhada na fileira de nós da boca do odre."
+
+msgid "七娘的结，近来打得紧。"
+msgstr "Os nós da Sétima Irmã andam apertados ultimamente."
+
+msgid "湖心那一夜"
+msgstr "Aquela noite no meio do lago"
+
+msgid "七娘请你哪天夜里替她撑一回船，到湖心去。"
+msgstr "A Sétima Irmã pede que, numa noite qualquer, você leve o barco dela na vara até o meio do lago."
+
+msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
+msgstr "À noite, no barco de toldo da margem sul do Lago dos Salgueiros Verdes, leve o barco na vara até o meio do lago no lugar da Sétima Irmã e responda a ela. O golpe aprendido é o mesmo."
+
+msgid "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。"
+msgstr "Uma noite por ano, ela vai até o meio do lago e joga na água, um por um, os nós que saíram ruins naquele ano. Ela não quer que você conte isso a ninguém da Irmandade."
+
+msgid "你把缆系在了湖心的木桩上。天亮的时候，她在你腕上系了一根红绳结；那一招，往后叫「系缆」。"
+msgstr "Você prendeu a amarra no poste do meio do lago. Ao amanhecer, ela atou no seu pulso um nó de fio vermelho; aquele golpe, daí em diante, passou a se chamar \"Prender as amarras\"."
+
+msgid "在翠柳湖的湖心系了缆，学到了「系缆」"
+msgstr "Prendeu as amarras no meio do Lago dos Salgueiros Verdes e aprendeu \"Prender as amarras\""
+
+msgid "你把船撑回了南岸。她送了你一只旧络子；那一招，还叫「解缆」。"
+msgstr "Você levou o barco de volta à margem sul. Ela deu a você um nó de cordão velho; aquele golpe continua se chamando \"Soltar as amarras\"."
+
+msgid "在翠柳湖的湖心解了缆，收下一只旧络子"
+msgstr "Soltou as amarras no meio do Lago dos Salgueiros Verdes e recebeu um nó de cordão velho"
+
+msgid "缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
+msgstr "A amarra está presa ao poste da margem, ainda com o nó da Sétima Irmã. No poste há também meia volta de fio vermelho enrolada.\n"
+
+msgid "船缆换了一根新的，麻色还白，结还是七娘的那个结。\n"
+msgstr "A amarra do barco foi trocada por uma nova, o cânhamo ainda claro; o nó continua sendo o nó da Sétima Irmã.\n"
+
+msgid "从篷下站起来，把竹篙递到你手里。"
+msgstr " se levanta de sob o toldo e põe a vara de bambu nas suas mãos."
+
+msgid "来了。今夜就是那一夜——哪一夜，是我定的。"
+msgstr "Você veio. Esta noite é aquela noite — qual noite, quem decide sou eu."
+
+msgid "蹲到船头，两只手在缆绳的结上一拨一抽，缆散开了。"
+msgstr " se agacha na proa e, com as duas mãos, dá no nó da amarra um toque e um puxão; a amarra se solta."
+
+msgid "往湖心撑。看不见曲桥了，就到了。"
+msgstr "Leve o barco para o meio do lago. Quando não der mais para ver a Ponte em zigue-zague, chegamos."
+
+msgid "你把篙往岸上一点，船离了岸。柳影一点一点退远，水声越来越轻；湖面上起了雾。\n"
+msgstr "Você apoia a vara na margem e o barco se afasta. A sombra dos salgueiros recua aos poucos, o som da água fica cada vez mais baixo; sobre o lago, sobe uma névoa.\n"
+
+msgid "缆绳上是七娘的结。她说过，夜里来。\n"
+msgstr "Na amarra está o nó da Sétima Irmã. Ela disse para vir à noite.\n"
+
+msgid "风灯"
+msgstr "Lanterna de vento"
+
+msgid "雾从水面上漫上来，回头已经看不见曲桥，也看不见岸。四下里只有船篷底下这一盏风灯。\n"
+msgstr "A névoa sobe da água; olhando para trás, já não se vê a Ponte em zigue-zague nem a margem. Ao redor, só esta lanterna de vento sob o toldo do barco.\n"
+
+msgid "从篷下拎出一只布袋，解开袋口。里头是一把打坏了的结：歪的、松的、打到一半断了线的。"
+msgstr " tira de sob o toldo um saco de pano e desata a boca. Dentro há um punhado de nós que saíram ruins: tortos, frouxos, com o fio partido no meio."
+
+msgid "一年打坏的，都在这儿。"
+msgstr "Tudo o que estraguei no ano está aqui."
+
+msgid "拣出一个，看了一眼，丢进湖里；又拣出一个。"
+msgstr " pega um, olha e joga no lago; depois pega outro."
+
+msgid "结一个一个沉下去，水面上连一点响动都没有。\n"
+msgstr "Os nós afundam um a um, sem um único ruído na água.\n"
+
+msgid "我娘在的时候，年年这一夜也这样。她丢，我撑船。"
+msgstr "Quando minha mãe era viva, era assim todo ano nesta noite. Ela jogava, eu levava o barco."
+
+msgid "手停了。最后一个结攥在手心里，没有丢。"
+msgstr " para a mão. O último nó fica apertado na palma, e ela não o joga."
+
+msgid "花紫会有条老规矩：打结的人不嫁人。嫁了谁……"
+msgstr "A Irmandade dos Mendigos tem uma regra antiga: quem dá os nós não se casa. Casou com alguém..."
+
+msgid "她没有说下去。灯芯爆了一下。\n"
+msgstr "Ela não termina a frase. O pavio da lanterna estala.\n"
+
+msgid "缆在你手边。系在那根桩上，船就在这儿过夜；不系，就撑回去。你说。"
+msgstr "A amarra está ao alcance da sua mão. Prenda naquele poste, e o barco passa a noite aqui; não prenda, e leve o barco de volta. Diga."
+
+msgid "七娘在等你回答："
+msgstr "A Sétima Irmã espera a sua resposta:"
+
+msgid "系缆，留下"
+msgstr "Prender as amarras, ficar"
+
+msgid "把船缆系在湖心的木桩上，留下来。\n这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n学到的还是那一招，改叫「系缆」：同一招，一样强。\n要留下吗？"
+msgstr "Prender a amarra do barco no poste do meio do lago e ficar.\nO que acontecer depois desta noite, só vocês dois vão saber; a gente da Irmandade dos Mendigos não vai saber.\nO golpe aprendido continua o mesmo, mas passa a se chamar \"Prender as amarras\": o mesmo golpe, a mesma força.\nQuer ficar?"
+
+msgid "系缆"
+msgstr "Prender as amarras"
+
+msgid "你把缆绳绕上那根木桩，打了一个结。结打得不好看。\n"
+msgstr "Você enrola a amarra no poste e dá um nó. O nó não sai bonito.\n"
+
+msgid "看了一眼那个结，没有拆，把攥在手心里的那一个放回了布袋。"
+msgstr " olha para aquele nó, não o desfaz e devolve ao saco o que tinha apertado na palma."
+
+msgid "雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
+msgstr "A névoa fica mais densa; nem a proa se distingue. Depois, a lanterna de vento se apaga.\n"
+
+msgid "天亮的时候，雾散了一半，曲桥从水里浮出一道淡淡的影子。\n"
+msgstr "Ao amanhecer, metade da névoa se dissipou, e a Ponte em zigue-zague surge da água como uma sombra pálida.\n"
+
+msgid "从自己腕上解下一股红绳，在你手腕上绕了两圈，打了一个结。那个结，花紫会哪一只皮酒囊上都没有。"
+msgstr " desata do próprio pulso um fio vermelho, dá duas voltas no seu pulso e faz um nó. Aquele nó não está em nenhum odre de couro da Irmandade dos Mendigos."
+
+msgid "这个结，我只打过这一回。"
+msgstr "Este nó, eu só dei uma vez."
+
+msgid "那一招，往后叫「系缆」吧。缆系住了，船还是那条船；对面那一下过来，你还是那么讨。"
+msgstr "Aquele golpe, daqui em diante, chame de \"Prender as amarras\". A amarra está presa, e o barco é o mesmo barco; quando vier o golpe do outro lado, você cobra do mesmo jeito."
+
+msgid "她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
+msgstr "Ela solta a amarra, leva o barco de volta à margem sul, prende-o e desce à margem com o saco de pano na mão.\n"
+
+msgid "解缆，撑回去"
+msgstr "Soltar as amarras, voltar"
+
+msgid "解开船缆，把船撑回南岸。\n她会送你一只旧络子，那一招还叫「解缆」。\n要回去吗？"
+msgstr "Soltar a amarra do barco e levá-lo de volta à margem sul.\nEla vai dar a você um nó de cordão velho, e o golpe continua se chamando \"Soltar as amarras\".\nQuer voltar?"
+
+msgid "撑回去"
+msgstr "Voltar"
+
+msgid "点了点头，把攥在手心里的那个结丢进了湖里。"
+msgstr " assente e joga no lago o nó que tinha apertado na palma."
+
+msgid "你撑着篙往回走。雾一点一点淡了，曲桥的影子出来了，岸边的柳树也出来了。\n"
+msgstr "Você leva o barco na vara de volta. A névoa vai se desfazendo aos poucos; surge a sombra da Ponte em zigue-zague, e depois os salgueiros da margem.\n"
+
+msgid "从篷边的竹钉上取下一只旧络子，放在你手心里。络子的颜色褪得发白，结却打得一丝不乱。"
+msgstr " tira de um prego de bambu na beira do toldo um nó de cordão velho e o põe na palma da sua mão. As cores do cordão desbotaram quase até o branco, mas os nós não têm um fio fora do lugar."
+
+msgid "我娘打的。缆解得开，船才走得了。"
+msgstr "Foi minha mãe quem fez. O barco só parte se a amarra puder ser desatada."
+
+msgid "风灯的灯芯短了一截，灯罩上蒙着一层水汽。\n"
+msgstr "O pavio da lanterna de vento encurtou um pouco, e o vidro está coberto de vapor.\n"
+
+msgid "竹篙"
+msgstr "Vara de bambu"
+
+msgid "话还没说完，就要回去？"
+msgstr "Nem terminei de falar e você já quer voltar?"
+
+msgid "看了你一眼，把那只布袋的口系上了。"
+msgstr " te olha e amarra a boca do saco de pano."
+
+msgid "……那就回去。哪天夜里想来，再来。"
+msgstr "...Então vamos voltar. Se numa noite quiser vir, venha de novo."
+
+msgid "你撑着篙往回走，雾一点一点淡了。\n"
+msgstr "Você leva o barco na vara de volta, e a névoa vai se desfazendo aos poucos.\n"
+
+msgid "你撑着篙，把船往南岸撑了回去。\n"
+msgstr "Você leva o barco na vara de volta à margem sul.\n"
+
+msgid "手上的络子停了一下，又接着打下去，什么也没说。"
+msgstr " para por um instante o nó nas mãos, depois continua trançando sem dizer nada."
+
+msgid "船缆我换了根新的。"
+msgstr "Troquei a amarra do barco por uma nova."
+
+msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
+msgstr "É o mesmo de antes: fique em guarda e espere o golpe do outro lado. Se nessa rodada ele não tiver mais turno, não fique."
+
+msgid "船要停，就系缆。"
+msgstr "Se o barco tem que parar, prenda as amarras."
+
+msgid "湖心雾大，没什么好看的。\n"
+msgstr "No meio do lago a névoa é densa; não tem nada para ver.\n"
+
+msgid "手上的络子没停，抬眼看了看你的手。"
+msgstr " não para de trançar, mas ergue os olhos para as suas mãos."
+
+msgid "缆你会解了。"
+msgstr "A amarra você já sabe soltar."
+
+msgid "一年里有一夜，我要撑船到湖心去，把这一年打坏的结一个一个丢进湖里。我娘在的时候，年年也这样。"
+msgstr "Uma noite por ano, levo o barco até o meio do lago e jogo na água, um por um, os nós que saíram ruins naquele ano. Quando minha mãe era viva, era assim todo ano também."
+
+msgid "今年这一夜，想请个人撑船。哪天夜里你得空，到船上来。"
+msgstr "Neste ano, nessa noite, quero pedir a alguém que leve o barco. Numa noite em que estiver livre, venha ao barco."
+
+msgid "这件事，别跟会里的人说。"
+msgstr "Não conte isso a ninguém da Irmandade."
+
+msgid "红绳结"
+msgstr "Nó de fio vermelho"
+
+msgid "一根细红绳，在腕上绕了两圈，打着一个结。那个结不在花紫会的哪一条规矩里，也不像谁教过的打法，只是打得很紧。\n"
+msgstr "Um fio vermelho fino, com duas voltas no pulso e um nó. Aquele nó não está em nenhuma regra da Irmandade dos Mendigos nem parece ter sido ensinado por alguém; só está muito apertado.\n"
+
+msgid "旧络子"
+msgstr "Nó de cordão velho"
+
+msgid "一只旧络子，丝线的颜色褪得发白，结却一个挨着一个，打得一丝不乱，收口处压着一个小小的回头结。是七娘的娘打的。\n"
+msgstr "Um nó de cordão velho: as cores da seda desbotaram quase até o branco, mas os nós vêm um junto do outro, sem um fio fora do lugar, e o arremate leva um pequeno nó de volta. Foi feito pela mãe da Sétima Irmã.\n"
+
+msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
+msgstr "O meio do Lago dos Salgueiros Verdes. A névoa rasteja sobre a água e tudo ao redor é um branco só; não se vê a Ponte em zigue-zague nem a margem. O barco de toldo está parado junto a um poste de madeira solitário, que sai torto da água — ninguém sabe quem o fincou, nem em que ano. Sob o toldo arde uma lanterna de vento, e a luz só alcança o trecho de amarra da proa.\n"

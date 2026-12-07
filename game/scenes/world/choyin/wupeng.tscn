@@ -123,6 +123,11 @@ position = Vector2(240, 80)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.south_shore.path_arrival"
 
+[node name="BoatDeckArrival" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(224, 296)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.wupeng_boat.deck_arrival"
+
 [node name="WupengBoatQiniang1" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(296, 312)
 script = ExtResource("marker")
