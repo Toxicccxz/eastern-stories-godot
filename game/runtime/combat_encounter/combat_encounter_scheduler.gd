@@ -2222,12 +2222,13 @@ func _tide_met(target_id: StringName, landed: bool, bindings: Array[CombatSliceC
 		return
 	if not landed:
 		if _beats_of(target_id, bindings).earned.size() < _beat_rules.earned_beat_cap:
-			# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
-			_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一手到了。"), ColoredLine.HIC))
+			# The line only for a hand that came (one out of the fight, or whose school is gone, gets none).
 			if _earn(target, _skeleton_of(target), bindings, true):
 				_skeleton_state(target_id).held_round = false
 				_tide_came[target_id] = _rounds_completed
 				_held_hand_at[target_id] = _rounds_completed
+				# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
+				_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一手到了。"), ColoredLine.HIC))
 			return
 		# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed, but its user already won a move this round (one a round at most): $N the one who used it; the move they held comes next round.
 		_emit(_note_event(target_id, TranslationServer.translate("潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"), ColoredLine.HIC))

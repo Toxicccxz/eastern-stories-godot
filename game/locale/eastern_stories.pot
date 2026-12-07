@@ -18613,7 +18613,7 @@ msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.row_hint
 #: data/common/families.json
-msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。"
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
 msgstr ""
 
 #. family.ghost_hat_ronin guides ghost-hat-sword lesson.goal.refuse_again
@@ -68518,7 +68518,7 @@ msgstr ""
 
 #. native.npc.shizu accept_fight.say
 #: data/fanfang/npcs.json
-msgid "研刀房里不比刀。要喂招，拿木刀来。"
+msgid "研刀房里不比刀。要喂招，等我叫你。"
 msgstr ""
 
 #. native.npc.shizu inquiry.name
@@ -68545,7 +68545,7 @@ msgstr ""
 
 #. native.npc.shizu inquiry.刀.rules.say
 #: data/fanfang/npcs.json
-msgid "你的刀我看过了。墙角有木刀，拿一把，跟我喂招。"
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
 msgstr ""
 
 #. native.npc.shizu inquiry.刀.rules.say
@@ -69235,7 +69235,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.emote
 #: data/fanfang/world.json
-msgid "朝墙角那几把木刀抬了抬下巴。"
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
@@ -69271,7 +69271,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
-msgid "嘴上说不明白。拿把木刀，我喂你几招。这一场，谁先出手谁输。"
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.emote

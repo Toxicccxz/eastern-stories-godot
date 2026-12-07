@@ -44758,9 +44758,6 @@ msgstr "You're hurt. The Polishing Room doesn't spar with a wounded blade. Heal,
 msgid "这是鬼笠馆的刀。我只喂馆里的人。"
 msgstr "This is Ghost Hat Hall's blade. I only feed moves to the Hall's own."
 
-msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。"
-msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held move comes to you next round — use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty."
-
 msgid "今天到这儿。刀急不来，明天再来。"
 msgstr "That's enough for today. A blade can't be hurried. Come back tomorrow."
 
@@ -44809,9 +44806,6 @@ msgstr "Blade Polisher of Ghost Hat Hall"
 msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
 msgstr "A woman from across the sea of about forty, her black hair pinned up without a strand out of place, her sleeves tied back with a thin cord. She kneels before the whetstone with both hands on a blade, pushing it, stroke after stroke, very slowly, the water drawing a thin slurry across the stone. The Hall calls her \"Okugata\"; the people of the Central Plains call her the Master's wife. Every blade on the racks that has been drawn, she has honed.\n"
 
-msgid "研刀房里不比刀。要喂招，拿木刀来。"
-msgstr "We don't cross blades in the Polishing Room. If you want me to feed you moves, bring a bokken."
-
 msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
 msgstr "Shizu. The Hall calls me Okugata, the Central Plains folk call me the Master's wife. Shizu will do.\n"
 
@@ -44823,9 +44817,6 @@ msgstr "A blade that can go back into its sheath is a blade. Yours can go back n
 
 msgid "等到了。到研石这边来，刀放上去。"
 msgstr "You waited. Come over to the whetstone and lay your blade on it."
-
-msgid "你的刀我看过了。墙角有木刀，拿一把，跟我喂招。"
-msgstr "I've looked at your blade. There are bokken in the corner — take one and let me feed you some moves."
 
 msgid "把刀放到研石上。"
 msgstr "Lay your blade on the whetstone."
@@ -44920,9 +44911,6 @@ msgstr "The Master says one cut decides life and death. I've honed blades in thi
 msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
 msgstr " slides the blade back into its sheath, thumb on the scabbard's mouth, and hands it back to you."
 
-msgid "嘴上说不明白。拿把木刀，我喂你几招。这一场，谁先出手谁输。"
-msgstr "Words won't make it clear. Take a bokken; I'll feed you some moves. In this one, whoever moves first loses."
-
 msgid "看了看你空着的手。"
 msgstr " looks at your empty hands."
 
@@ -44934,9 +44922,6 @@ msgstr " takes a blade down from the rack and lays it on the whetstone, but does
 
 msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
 msgstr " slides that blade back into its sheath and hangs it on the rack; it goes in without a sound."
-
-msgid "朝墙角那几把木刀抬了抬下巴。"
-msgstr " nods toward the bokken in the corner."
 
 msgid "没带刀来？那就看这一把。"
 msgstr "Didn't bring a blade? Then look at this one."
@@ -44952,3 +44937,18 @@ msgstr "At the whetstone in the Polishing Room, show Shizu a blade."
 
 msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
 msgstr "She honed a blade on the whetstone and said: \"A blade that can go back into its sheath is a blade.\""
+
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held move comes to you next round — use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
+
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr "We don't cross blades in the Polishing Room. If you want me to feed you moves, wait until I ask you."
+
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr "I've looked at your blade. I'll take a bokken, you take your own blade, and I'll feed you some moves."
+
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr " picks up one of the bokken leaning in the corner and weighs it in her hand."
+
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr "Words won't make it clear. I'll take a bokken and feed you some moves. In this one, whoever moves first loses."

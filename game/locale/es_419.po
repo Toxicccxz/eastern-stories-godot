@@ -44595,9 +44595,6 @@ msgstr "Traes heridas. En la sala de pulido no se practica con un sable herido. 
 msgid "这是鬼笠馆的刀。我只喂馆里的人。"
 msgstr "Este es el sable del Salón del Sombrero Fantasma. Solo se lo doy a la gente del salón."
 
-msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。"
-msgstr "{npc}{:el} practica contigo con un sable de madera, y el que golpea primero pierde: pon la mano en la empuñadura, pasa y espera a que ella golpee primero; cuando haya golpeado, en el asalto siguiente te llega el turno ganado esperando: úsalo para devolverle uno. Si en tres asaltos no se lo devuelves, vuelve mañana, sin castigo."
-
 msgid "今天到这儿。刀急不来，明天再来。"
 msgstr "Hasta aquí por hoy. El sable no se apura. Vuelve mañana."
 
@@ -44646,9 +44643,6 @@ msgstr "Pulidora de sables del Salón del Sombrero Fantasma"
 msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
 msgstr "Una japonesa de unos cuarenta años, con el pelo negro recogido en la nuca sin un cabello fuera de lugar y las mangas atadas a la espalda con un cordón fino. Está arrodillada ante la piedra de afilar, con las dos manos sobre un sable, y lo empuja una y otra vez, muy despacio, mientras el agua deja sobre la piedra una pasta fina. En el salón la llaman \"Okugata\"; la gente de las Llanuras Centrales la llama la señora. Todos los sables de los estantes que han salido de la vaina los afiló ella.\n"
 
-msgid "研刀房里不比刀。要喂招，拿木刀来。"
-msgstr "En la sala de pulido no se cruzan sables. Si quieres que te dé golpes, trae un sable de madera."
-
 msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
 msgstr "Shizu. En el salón me dicen Okugata; los de las Llanuras Centrales, señora. Con Shizu basta.\n"
 
@@ -44660,9 +44654,6 @@ msgstr "Un sable que puede volver a la vaina, eso es un sable. El tuyo ya puede 
 
 msgid "等到了。到研石这边来，刀放上去。"
 msgstr "Esperaste. Ven aquí, a la piedra de afilar, y pon tu sable encima."
-
-msgid "你的刀我看过了。墙角有木刀，拿一把，跟我喂招。"
-msgstr "Ya vi tu sable. En el rincón hay sables de madera: toma uno y deja que te dé unos golpes."
 
 msgid "把刀放到研石上。"
 msgstr "Pon tu sable en la piedra de afilar."
@@ -44757,9 +44748,6 @@ msgstr "El maestro del salón dice: vida o muerte dentro de un solo golpe. Yo ll
 msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
 msgstr " mete el sable en la vaina y, con el pulgar en la boca de la vaina, te lo devuelve."
 
-msgid "嘴上说不明白。拿把木刀，我喂你几招。这一场，谁先出手谁输。"
-msgstr "Con palabras no se entiende. Toma un sable de madera y te doy unos golpes. En esta, el que golpea primero pierde."
-
 msgid "看了看你空着的手。"
 msgstr " te mira las manos vacías."
 
@@ -44771,9 +44759,6 @@ msgstr " toma un sable del estante y lo pone sobre la piedra de afilar, pero no 
 
 msgid "把那把刀插回鞘里，挂回架上，刀进鞘的时候一点声音也没有。"
 msgstr " mete ese sable en la vaina y lo cuelga de nuevo en el estante; al entrar en la vaina no hace el menor ruido."
-
-msgid "朝墙角那几把木刀抬了抬下巴。"
-msgstr " señala con la barbilla los sables de madera del rincón."
 
 msgid "没带刀来？那就看这一把。"
 msgstr "¿No trajiste sable? Entonces mira este."
@@ -44789,3 +44774,18 @@ msgstr "En la piedra de afilar de la sala de pulido, muéstrale un sable a Shizu
 
 msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。」"
 msgstr "Afiló un sable en la piedra y dijo: \"Un sable que puede volver a la vaina, eso es un sable.\""
+
+msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
+msgstr "{npc}{:el} practica contigo con un sable de madera, y el que golpea primero pierde: pon la mano en la empuñadura, pasa y espera a que ella golpee primero; cuando haya golpeado, en el asalto siguiente te llega el turno ganado esperando: úsalo para devolverle uno. Si en tres asaltos no se lo devuelves, vuelve mañana, sin castigo. En esta no uses Auto: Auto no sabe esperar."
+
+msgid "研刀房里不比刀。要喂招，等我叫你。"
+msgstr "En la sala de pulido no se cruzan sables. Si quieres que te dé golpes, espera a que yo te llame."
+
+msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
+msgstr "Ya vi tu sable. Yo tomo un sable de madera, tú usas el tuyo, y te doy unos golpes."
+
+msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
+msgstr " toma uno de los sables de madera apoyados en el rincón y lo sopesa en la mano."
+
+msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
+msgstr "Con palabras no se entiende. Yo tomo un sable de madera y te doy unos golpes. En esta, el que golpea primero pierde."
