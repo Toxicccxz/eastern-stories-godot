@@ -860,12 +860,32 @@ func _test_ghost_hat_xu() -> void:
 	_check(_ordinary_of(stood, ENEMY).is_empty() and _notes(stood, "按着不出") == 1 and npc.scheduler.round_beats_of(ENEMY).spent == ([CombatBeatRules.COST_HOLD] as Array[StringName]), "it stood the round with its blade held")
 	plan = npc.scheduler.beat_plan(ENEMY)
 	_check(plan != null and plan.size() == 1 and plan.entry(0).action == one_cut and plan.entry(0).from_line and plan.entry(0).cost == 2, "its next round: 一刀 by the line, both hands of it")
+	var coming: CombatRoundBeats = npc.scheduler.beats_now(ENEMY, npc.bindings)
+	_check(coming != null and coming.remaining == 2 and coming.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]), "between rounds its hands show the held one: 2")
 	npc.scheduler.choose_attack(_move_with(npc, CombatMoveTags.QUICK).action_id, npc.bindings)
 	var struck: CombatSchedulerAdvanceResult = _round(npc)
 	var theirs: Array[CombatSchedulerEvent] = _ordinary_of(struck, ENEMY)
 	_check(npc.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]) and theirs.size() == 1 and _struck_id(theirs[0]) == one_cut, "the round after: one hand won (蓄) and 一刀 struck: %s" % [npc.scheduler.round_beats_of(ENEMY).spent])
 	plan = npc.scheduler.beat_plan(ENEMY)
 	_check(plan != null and plan.size() == 1 and plan.entry(0).is_hold(), "and then it holds again")
+	# A round whose held hand it waited out (held_due still set as the next is drawn): the next
+	# round brings no hand, so it holds again, no 一刀 planned on a hand that will not come.
+	var waited: CombatSkeletonState = npc.scheduler._skeleton_state(ENEMY)
+	waited.held_round = false
+	waited.held_due = true
+	npc.scheduler._draw_plan(npc.bindings[1], npc.random, npc.bindings)
+	plan = npc.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).is_hold(), "a held hand waited out: the next round holds again, no 一刀 on a hand that will not come")
+	# No plan at all (the fight opened before it was fighting): its first beat still holds.
+	var bare: Fixtures.SchedulerFixture = _fixture(_modern())
+	_learn(bare.bindings[1], GHOST)
+	_advance(bare, 1.0)
+	bare.scheduler._plans.erase(ENEMY)
+	bare.scheduler.choose_attack(_move_with(bare, CombatMoveTags.QUICK).action_id, bare.bindings)
+	var unplanned: CombatSchedulerAdvanceResult = _round(bare)
+	_check(_ordinary_of(unplanned, ENEMY).is_empty() and bare.scheduler.round_beats_of(ENEMY).spent == ([CombatBeatRules.COST_HOLD] as Array[StringName]), "no plan drawn: its first beat holds all the same: %s" % [bare.scheduler.round_beats_of(ENEMY).spent])
+	plan = bare.scheduler.beat_plan(ENEMY)
+	_check(plan != null and plan.size() == 1 and plan.entry(0).action == one_cut, "and the round after is 一刀")
 	# An NPC of two hands: hold + 出鞘, then 一刀 + 出鞘 with three.
 	var pair: Fixtures.SchedulerFixture = _fixture(_modern())
 	_learn(pair.bindings[1], GHOST)

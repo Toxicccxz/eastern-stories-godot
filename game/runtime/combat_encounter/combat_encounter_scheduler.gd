@@ -514,20 +514,20 @@ func _outside_busy_reason(key: StringName) -> String:
 ## 战斗拍数 B: the beats the player's round holds now — the round running (what is left,
 ## what each beat went on, what was won), else the round to come (base beats less what
 ## the orders given between rounds cost). An NPC's: its beats in the round running, else
-## its own base beats. ES2's one beat: the round that last ran (null before the first).
+## its own base beats (and the hand a 蓄 hold brings). ES2's one beat: the round that last ran (null before the first).
 func beats_now(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> CombatRoundBeats:
 	if _one_beat():
 		return _round_beats.get(actor_id)
 	if _round_running:
 		return _beats_of(actor_id, bindings)
 	var preview := CombatRoundBeats.new(actor_id, _base_beats(_find_binding(bindings, actor_id)))
+	var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, actor_id))
+	# 师娘彩蛋 番坊 G1: the hand a hold of the round that ended brings (蓄), an NPC's as the player's.
+	if own != null and own.holds() and _skeleton_state(actor_id).held_round:
+		preview.earn(own.earn, _beat_rules.earned_beat_cap)
 	if actor_id == _player_id:
 		for cost: Array in _pending_costs:
 			preview.spend(cost[0], cost[1])
-		var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, actor_id))
-		# 师娘彩蛋 番坊 G1: the hand a hold of the round that ended brings (蓄).
-		if own != null and own.holds() and _skeleton_state(actor_id).held_round:
-			preview.earn(own.earn, _beat_rules.earned_beat_cap)
 		for _won: int in _pending_earns:
 			preview.earn(CombatSchoolSkeleton.EARN_OPPONENT_MISSED if own == null or own.earn.is_empty() else own.earn, _beat_rules.earned_beat_cap)
 		if _yield_pending:
@@ -1016,14 +1016,16 @@ func _draw_plan(actor: CombatSliceCharacterBinding, random_source: CombatRandomS
 	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
 	var line_off: bool = false
 	# 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): a 蓄 NPC that held its blade plans the hand the
-	# hold brings (its line's 一刀 first); one that did not holds its blade as its first beat.
+	# hold brings (its line's 一刀 first); one that did not holds its blade as its first beat. A
+	# plan is drawn between rounds, before CombatSkeletonState.new_round(): the next round's hand
+	# is `held_round`; `held_due` is the round just over's, unspent if it waited it out.
 	var holding: bool = false
 	if skeleton != null and skeleton.holds() and not _one_beat():
-		var me: CombatSkeletonState = _skeleton_state(actor.character_id)
-		if me.held_round or me.held_due:
+		if _skeleton_state(actor.character_id).held_round:
 			budget += mini(1, _beat_rules.earned_beat_cap)
 		else:
 			holding = true
+			line_off = true
 	while budget > 0:
 		var entry: CombatNpcBeatPlan.Entry = null
 		if holding and first:
@@ -1664,7 +1666,12 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 		if not entry.confirmed and not _one_beat() and not actor.busy.is_busy():
 			entry = _revise_entry(actor, entry, beats, random_source, bindings)
 	elif not _one_beat() and _decisions.npc_telegraph and not actor.busy.is_busy():
-		entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, _skeleton_state(actor.character_id).last_round_move())
+		entry = _unplanned_hold(actor, beats)
+		if entry == null:
+			var me: CombatSkeletonState = _skeleton_state(actor.character_id)
+			# 蓄: a beat after its hold this round is drawn off the line (一刀 is the next round's).
+			var held_now: bool = me.held_round and not me.held_due
+			entry = _draw_entry(actor, random_source, bindings, maxi(1, beats.remaining), true, me.last_round_move(), held_now)
 	if entry == null:
 		return pick
 	# A busy NPC's beat pays its busy whatever it planned (the busy gate, _process_participant):
@@ -1678,6 +1685,19 @@ func _pick_beat(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats, bin
 		pick.courage = entry.courage
 		pick.ordered = _demonstrates(actor)
 	return pick
+
+
+## 师娘彩蛋 番坊 G1: a 蓄 NPC with no plan (the fight opened before it was fighting, so its
+## first round was never drawn) holds its blade on the round's first beat, as _draw_plan would
+## have planned, unless this round has the held hand or it held already; else null.
+func _unplanned_hold(actor: CombatSliceCharacterBinding, beats: CombatRoundBeats) -> CombatNpcBeatPlan.Entry:
+	var skeleton: CombatSchoolSkeleton = _skeleton_of(actor)
+	if skeleton == null or not skeleton.holds() or not beats.spent.is_empty():
+		return null
+	var me: CombatSkeletonState = _skeleton_state(actor.character_id)
+	if me.held_round or me.held_due:
+		return null
+	return CombatNpcBeatPlan.Entry.new(CombatBeatRules.COST_HOLD, &"", _beat_rules.cost_of_action(CombatBeatRules.COST_HOLD), null, true, false)
 
 
 ## The player's beat after their order (or under 自动): the set's draw, leaving out the moves

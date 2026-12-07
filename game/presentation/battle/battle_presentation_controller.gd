@@ -2209,6 +2209,10 @@ func _yield_round() -> void:
 func _hold_blade() -> void:
 	if not _projection.active or _session == null or not _session.is_initialized():
 		return
+	# As a move (_choose_move): the fight waits on 了结 / 放过 with nobody to strike — say it again.
+	if _awaiting_choice():
+		_tell_choice()
+		return
 	if _session.combat_encounter_coordinator().hold_blade():
 		refresh_projection()
 
