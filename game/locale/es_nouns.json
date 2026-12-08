@@ -1863,5 +1863,9 @@
 	"diez escudos": ["mp", ""],
 	"brasero": ["m", "braseros"],
 	"pincel de pluma de águila": ["m", "pinceles de pluma de águila"],
-	"pedazo de escudo viejo": ["m", "pedazos de escudo viejo"]
+	"pedazo de escudo viejo": ["m", "pedazos de escudo viejo"],
+	"Wen Luxue": ["f"],
+	"Gu Tingyun": ["f"],
+	"postes de madera": ["mp", "postes de madera"],
+	"nota nueva": ["f", "notas nuevas"]
 }

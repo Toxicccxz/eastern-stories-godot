@@ -44509,7 +44509,7 @@ msgid "一个上了年纪的倭人，斗笠挂在背后，头发全白了，在�
 msgstr "Un japonés entrado en años, con el sombrero de paja colgado a la espalda y el pelo completamente blanco, atado en una coleta en la nuca. Está sentado con las piernas cruzadas en el borde del tablado, con la mano izquierda siempre en la empuñadura, mirando a los ronin jóvenes tajar los postes de madera golpe tras golpe; cuando a alguno se le adelanta el sable, da un golpecito en el piso con la vaina.\n"
 
 msgid "老岛拿刀鞘在地板上敲了一下：早了。\n"
-msgstr "El viejo Shima da un golpecito en el piso con la vaina: «Muy pronto».\n"
+msgstr "El viejo Shima da un golpecito en el piso con la vaina: \"Muy pronto\".\n"
 
 msgid "老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
 msgstr "El viejo Shima tiene la mano en la empuñadura y los ojos cerrados, como si durmiera; cada vez que sale un sable junto a los postes, se le mueven los párpados.\n"
@@ -44725,7 +44725,7 @@ msgid "可一回合只按一次。两只手都按着的人，一手也出不去�
 msgstr "Pero la mano en la empuñadura, solo una vez por asalto. Quien tiene las dos manos en la empuñadura no saca ni un turno."
 
 msgid "这一下叫「待潮」。"
-msgstr "A esto se le llama \"Aguardar la marea\"."
+msgstr "A esto se le llama 'Aguardar la marea'."
 
 msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
 msgstr "La piedra de afilar está mojada, y el cojín todavía guarda la marca de alguien arrodillado. Ella no está.\n"
@@ -44884,7 +44884,7 @@ msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫�
 msgstr "Una mujer de Daqin de unos treinta y ocho o treinta y nueve años, con el pelo castaño trenzado en una sola trenza gruesa enrollada en la nuca y envuelta en un viejo paño azul. Ojos gris azulados y nariz alta, como los hombres de la hermandad. Lleva atado a la cintura un delantal de cuero salpicado de laca, roja, amarilla y negra, seca capa sobre capa. Entre los dedos tiene laca que no sale con agua, y la base del pulgar derecho está encallecida de tanto martillo. En la hermandad la llaman \"la Escudera\".\n"
 
 msgid "我不跟人比划。要喂招，问我「喂招」。"
-msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por \"Dar golpes\"."
+msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por 'Dar golpes'."
 
 msgid "莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
 msgstr "Livia. En la hermandad me dicen la Escudera; cuando el apodo pega, nadie usa el nombre.\n"
@@ -45013,10 +45013,10 @@ msgid "把盾放回案子上，接着描那只鹰的另一边翅膀。"
 msgstr " vuelve a dejar el escudo en la mesa y sigue pintando la otra ala del águila."
 
 msgid "这一剑，叫「展翼」。"
-msgstr "Este golpe se llama \"Alas abiertas\"."
+msgstr "Este golpe se llama 'Alas abiertas'."
 
 msgid "案子上摆着漆罐和刷子，莉维娅不在。没漆完的鹰，你不该动它。\n"
-msgstr "Sobre la mesa hay potes de laca y pinceles; Livia no está. El águila a medio pintar no te toca tocarla.\n"
+msgstr "Sobre la mesa hay potes de laca y pinceles; Livia no está. El águila a medio pintar no debes tocarla.\n"
 
 msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr "Una mesa larga con potes de laca, pinceles y un escudo pintado a medias: un águila con un ala ya lacada y la otra todavía en trazos de carbón.\n"
@@ -45484,7 +45484,7 @@ msgid "答应她，不告诉安敦"
 msgstr "Aceptar y no contárselo a Andun"
 
 msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
-msgstr "Aceptar subir con Livia al acantilado y, por ella, ocultárselo a tu maestro.\nSolo lo sabrán ustedes dos; Andun no lo sabrá.\n¿Aceptas?"
+msgstr "Aceptar subir con Livia al acantilado y, por ella, ocultárselo a tu Shifu.\nSolo lo sabrán ustedes dos; Andun no lo sabrá.\n¿Aceptas?"
 
 msgid "点了点头，把旧盾靠回墙角。"
 msgstr " asiente y vuelve a apoyar el viejo escudo en el rincón."
@@ -45589,7 +45589,7 @@ msgid "鹰飞了十年，也该收一收翅膀了。"
 msgstr "El águila lleva diez años volando. Ya es hora de que pliegue un poco las alas."
 
 msgid "那一招，往后叫「敛翼」吧。盾还那样举，剑还从盾底下出，只是翅膀收着。"
-msgstr "Ese movimiento, de ahora en adelante, llámalo \"Alas plegadas\". El escudo se alza igual, la espada sale igual por debajo, solo que con las alas plegadas."
+msgstr "Ese movimiento, de ahora en adelante, llámalo 'Alas plegadas'. El escudo se alza igual, la espada sale igual por debajo, solo que con las alas plegadas."
 
 msgid "把手里那支漆笔递给你。笔杆是一截鹰羽的翎管。"
 msgstr " te tiende el pincel que tiene en la mano. El mango es un cañón de pluma de águila."
@@ -45616,7 +45616,7 @@ msgid "天亮的时候风停了。她推门出来，看了一会儿崖边那十�
 msgstr "Al amanecer el viento ha amainado. Ella empuja la puerta y sale, y se queda un rato mirando los diez escudos del borde del acantilado. Todas las águilas tienen las alas abiertas, hacia el mar del oeste.\n"
 
 msgid "那一招，还叫「展翼」。会首要的鹰，翅膀都得展着。"
-msgstr "Ese movimiento sigue llamándose \"Alas abiertas\". El jefe quiere todas las águilas con las alas abiertas."
+msgstr "Ese movimiento sigue llamándose 'Alas abiertas'. El jefe quiere todas las águilas con las alas abiertas."
 
 msgid "从怀里摸出一片巴掌大的旧盾片，递给你。"
 msgstr " saca del pecho un pedazo de escudo viejo del tamaño de la palma y te lo da."
