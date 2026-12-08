@@ -2891,7 +2891,7 @@ msgid "大井 · 喝水"
 msgstr "pozo grande · beber"
 
 msgid "杂货"
-msgstr "Abarrotes"
+msgstr "Ultramarinos"
 
 msgid "米"
 msgstr "Arroz"
@@ -3353,7 +3353,7 @@ msgid "场院前厅"
 msgstr "Vestíbulo del patio de recreo"
 
 msgid "杂货铺"
-msgstr "Tienda de abarrotes"
+msgstr "Tienda de ultramarinos"
 
 msgid "路的尽头"
 msgstr "Fin del camino"
@@ -11738,7 +11738,7 @@ msgid "茅山（林忌）截住了北麓下湖的路"
 msgstr "El Monte Mao (Lin Ji) cortó el camino de la Falda norte hacia el lago"
 
 msgid "岸上：庾子建来要剑"
-msgstr "En la orilla: Yu Zijian vino por la espada"
+msgstr "En la orilla: Yu Zijian vino a por la espada"
 
 msgid "三器都在，帮手也够：能灭它"
 msgstr "Están las tres reliquias y hay aliados de sobra: se puede destruir"
@@ -16325,10 +16325,10 @@ msgid "你将架子往左推...，忽然「喀」一声架子又移回原位。"
 msgstr "Empujas el estante hacia la izquierda... y de pronto, con un clic, vuelve a su sitio."
 
 msgid "地板忽然发出轧轧的声音，一块地面缓缓移动著，露出一个向下的阶梯。"
-msgstr "De pronto el suelo cruje y rechina; una parte del piso se desliza despacio y deja ver unos escalones que bajan."
+msgstr "De pronto el suelo cruje y rechina; una parte del suelo se desliza despacio y deja ver unos escalones que bajan."
 
 msgid "地板忽然发出轧轧的声音，一块地面缓缓移动著，将向下的通道盖住了。"
-msgstr "De pronto el suelo cruje y rechina; una parte del piso se desliza despacio y vuelve a tapar el paso hacia abajo."
+msgstr "De pronto el suelo cruje y rechina; una parte del suelo se desliza despacio y vuelve a tapar el paso hacia abajo."
 
 msgid "药铺"
 msgstr "Botica"
@@ -16436,7 +16436,7 @@ msgid "你走著走著..... 发现四周景色居然都没有变...."
 msgstr "Caminas y caminas... y descubres que el paisaje a tu alrededor no ha cambiado en absoluto..."
 
 msgid "从你站的位置很难辨别出那几个人的容貌, 四个披著黑斗蓬的人斜靠在壁\n炉边的角落, 偶尔传来其中几人说话的声音, 不过从这个距离你无法听到\n他们讨论的内容. 当你还在考虑要不要靠过去一点时, 其中一人回头看了\n你一眼, 你愣住了... 那人... 那人......... 居然长得跟你一模一样!\n"
-msgstr "Desde donde estás es difícil distinguir las caras de esas personas: cuatro figuras con capas negras se recuestan en el rincón junto a la chimenea; de vez en cuando se oye hablar a alguna, pero a esta distancia no alcanzas a oír de qué hablan. Mientras todavía dudas si acercarte un poco más, una de ellas voltea a mirarte, y te quedas de piedra... Esa persona... esa persona... ¡es idéntica a ti!"
+msgstr "Desde donde estás es difícil distinguir las caras de esas personas: cuatro figuras con capas negras se recuestan en el rincón junto a la chimenea; de vez en cuando se oye hablar a alguna, pero a esta distancia no alcanzas a oír de qué hablan. Mientras todavía dudas si acercarte un poco más, una de ellas se vuelve a mirarte, y te quedas de piedra... Esa persona... esa persona... ¡es idéntica a ti!"
 
 msgid "几行你勉强分辨得出来的字:\n我被困在这里了.... 我要回家啦!!!!!!!!!!!\n                      ^^^^\n                        靠自己啦...\n什么叫靠自己啊?!?!? 这里连个活人都没有...\n\n看到你自己时问一下吧... 自己人都会互相帮忙的说.. \n                                    ^^^^\n                                 你... 确... 定?!?!\n喔.. \n"
 msgstr "Unas líneas que apenas alcanzas a descifrar:\nEstoy atrapado aquí... ¡¡¡Quiero ir a casa!!!\n                                      ^^^^\n                                        Cuenta contigo mismo...\n¿¿¡¡Cómo que contar conmigo mismo!!?? Aquí no hay ni un alma viva...\n\nPregunta cuando te veas a ti mismo... Uno siempre ayuda a los suyos, digo..\n                                                  ^^^^^\n                                               ¿¡Se... gu... ro!?\nAh.."
@@ -22630,7 +22630,7 @@ msgid "这强盗满脸伤疤，虎背熊腰，一脸凶狠而霸道的样子。\
 msgstr "Este bandido tiene la cara llena de cicatrices y un cuerpo ancho y robusto. Se ve feroz y prepotente."
 
 msgid "看你也不象有钱的样子，大爷我只要十两金子意思一下。\n"
-msgstr "No tienes pinta de traer dinero, así que este señor se conforma con diez taels de oro, nomás por el gesto."
+msgstr "No tienes pinta de traer dinero, así que este señor se conforma con diez taels de oro, solo por el gesto."
 
 msgid "强盗喝道：呔！此山是我开，此树乃我栽。要想从此过，留下 买路财！\n"
 msgstr "El bandido ruge: \"¡Alto! Esta montaña es mía y estos árboles los planté yo. ¡Si quieres pasar, deja el peaje!\""
@@ -22645,7 +22645,7 @@ msgid "强盗高喊：叫你人财两空。\n"
 msgstr "El bandido grita: \"¡Te dejo sin dinero y sin vida!\""
 
 msgid "强盗眼中放出异样的光彩，忙不迭的笑道：算你识相，以后我不会难为你的。\n"
-msgstr "A los ojos del bandido asoma un brillo extraño y, muy apurado, sonríe: \"Qué {jugador:listo|lista} eres. No te daré más problemas.\""
+msgstr "A los ojos del bandido asoma un brillo extraño y, muy apresurado, sonríe: \"Qué {jugador:listo|lista} eres. No te daré más problemas.\""
 
 msgid "强盗接过钱，眼睛瞪得大大的，点了点头，说道：大爷今天做个善人，放你条生路。还不快滚！\n"
 msgstr "El bandido toma el dinero, abre mucho los ojos, asiente y dice: \"Hoy este señor se siente caritativo. Te dejo ir con vida. ¡Y ahora largo!\""
@@ -23119,7 +23119,7 @@ msgid "裁缝的手脚甚是麻利，显然已做了多年了。\n"
 msgstr "El sastre tiene manos rápidas y hábiles; se nota que lleva muchos años en el oficio."
 
 msgid "卖杂货的是个年轻汉子，面带微笑。\n"
-msgstr "El que vende abarrotes es un joven de sonrisa amable."
+msgstr "El que vende ultramarinos es un joven de sonrisa amable."
 
 msgid "这是祖上传下来的产业，小的在勉力维持。"
 msgstr "Este negocio lo heredé de mis antepasados; yo solo hago lo posible por mantenerlo."
@@ -23755,10 +23755,10 @@ msgid "你现在正站在布庄里。靠近门口的墙壁上挂着招牌。\n"
 msgstr "Estás en la tienda de telas. En la pared cerca de la puerta cuelga un letrero."
 
 msgid "这里是绮云镇的中市场，北面是茶楼，南面是杂货铺。\n"
-msgstr "Este es el Mercado central de Tejenubes. Al norte está la casa de té; al sur, la tienda de abarrotes."
+msgstr "Este es el Mercado central de Tejenubes. Al norte está la casa de té; al sur, la tienda de ultramarinos."
 
 msgid "你现在正站在杂货铺里\n    靠近门口的地方有一块乌木雕成的招牌。\n"
-msgstr "Estás en la tienda de abarrotes.\nCerca de la puerta cuelga un letrero tallado en ébano."
+msgstr "Estás en la tienda de ultramarinos.\nCerca de la puerta cuelga un letrero tallado en ébano."
 
 msgid "这里是绮云镇的东市场，北面是药店，东面是兵器店。\n"
 msgstr "Este es el Mercado este de Tejenubes. Al norte está la botica; al este, la armería."
@@ -23770,13 +23770,13 @@ msgid "你现在正站在兵器屋里\n    靠近门口的地方有一块乌木�
 msgstr "Estás en la armería.\nCerca de la puerta cuelga un letrero tallado en ébano."
 
 msgid "这里是绮云镇的南市场，西面是杂货铺，向东可看到 怡红院 的二楼。\n"
-msgstr "Este es el Mercado sur de Tejenubes. Al oeste está la tienda de abarrotes; hacia el este se ve el piso alto de la Casa Deleite Rojo."
+msgstr "Este es el Mercado sur de Tejenubes. Al oeste está la tienda de ultramarinos; hacia el este se ve el piso alto de la Casa Deleite Rojo."
 
 msgid "绮云镇的两条青石路在这里交叉，路旁栽着棵古槐，有两个汉子合\n抱那么粗。槐树下有个告示，象是官府立的。\n"
 msgstr "Los dos caminos de piedra azul de Tejenubes se cruzan aquí. Junto al camino crece una vieja sófora, tan gruesa que dos hombres apenas la abrazarían. Bajo el árbol hay un aviso, al parecer puesto por el gobierno."
 
 msgid "这里是绮云镇西，东边就是十字路口。南面的院子里甚是喧闹，象\n是有很多人的样子。北面是杂货铺，不过门不朝这个方向开。\n"
-msgstr "Este es el oeste de Tejenubes; al este queda el cruce. En el patio del sur hay mucho ruido, como si hubiera mucha gente. Al norte está la tienda de abarrotes, aunque su puerta no da hacia aquí."
+msgstr "Este es el oeste de Tejenubes; al este queda el cruce. En el patio del sur hay mucho ruido, como si hubiera mucha gente. Al norte está la tienda de ultramarinos, aunque su puerta no da hacia aquí."
 
 msgid "你现在正站在斋院里\n    靠近门口的地方有一块乌木雕成的招牌。\n"
 msgstr "Estás en la fonda vegetariana.\nCerca de la puerta cuelga un letrero tallado en ébano."
@@ -27937,7 +27937,7 @@ msgid "染坊"
 msgstr "Tintorería"
 
 msgid "南北货"
-msgstr "Abarrotes"
+msgstr "Ultramarinos"
 
 msgid "陶"
 msgstr "Cerámica"
@@ -28441,7 +28441,7 @@ msgid "你拨开半人高的芦苇。一个穿黑衣的人脸朝下伏在泥里�
 msgstr "Apartas los juncos, altos hasta la cintura. Un hombre vestido de negro yace boca abajo en el barro; tiene tres agujeros en la espalda, un tridente de acero. Ya hace tiempo que dejó de respirar."
 
 msgid "他的右手压在身子底下，攥得很紧。你把他翻过来，一根一根掰开他的手指——\n"
-msgstr "Su mano derecha está aplastada bajo su cuerpo y cerrada con fuerza. Lo volteas y le abres los dedos, uno por uno..."
+msgstr "Su mano derecha está aplastada bajo su cuerpo y cerrada con fuerza. Le das la vuelta y le abres los dedos, uno por uno..."
 
 msgid "一块黑木作的令牌，上面刻著火焰的图腾。\n"
 msgstr "Una placa de madera negra con el tótem de una llama grabado."
@@ -35239,7 +35239,7 @@ msgid "我弟弟？他随母姓，入了江湖，二十年没音信。不提。"
 msgstr "¿Mi hermano? Tomó el apellido de la madre, entró en el jianghu y en veinte años no dio noticia. No lo menciones."
 
 msgid "我侄子。读书读得太多，当官当得太清。他写信来，是真急了。"
-msgstr "Mi sobrino. Leyó demasiado y es demasiado limpio como funcionario. Si escribe, es que de verdad está apurado."
+msgstr "Mi sobrino. Leyó demasiado y es demasiado limpio como funcionario. Si escribe, es que de verdad tiene prisa."
 
 msgid "兵部去年发令：征三千民夫修官道，寻剑。先帝的令只说寻剑，没说征人——我不接。他们就自己来人，拿着文书到关北拿人。我拦不住朝廷的印，只能贴告示。"
 msgstr "El año pasado el Ministerio ordenó: reclutar tres mil peones para abrir un camino real y buscar la espada. La orden del difunto emperador solo decía buscar la espada, no reclutar gente: no la acepté. Entonces mandaron a su gente con documentos a llevarse gente al Norte del Paso. No puedo detener el sello de la corte; solo pego avisos."
@@ -42294,7 +42294,7 @@ msgid "【{key}】"
 msgstr "[{key}]"
 
 msgid "新手提示已生效，但未能保存。"
-msgstr "Los consejos se aplicaron, pero no se pudo guardar el ajuste."
+msgstr "Los consejos se han aplicado, pero no se ha podido guardar el ajuste."
 
 #~ msgid "第一次走路、说话、打开菜单时，右下角提示一句该怎么做；做过一次就不再提示"
 #~ msgstr "La primera vez que caminas, hablas o abres el menú, una línea abajo a la derecha te dice cómo hacerlo. Cuando ya lo has hecho, no vuelve a salir"
@@ -42306,7 +42306,7 @@ msgid "新手提示会从头再提示一遍。"
 msgstr "Los consejos volverán a salir desde el principio."
 
 msgid "新手提示会从头再提示，但未能保存。"
-msgstr "Los consejos volverán a salir desde el principio, pero no se pudo guardar el ajuste."
+msgstr "Los consejos volverán a salir desde el principio, pero no se ha podido guardar el ajuste."
 
 #~ msgid "{move} 走动。"
 #~ msgstr "{move} para caminar."
@@ -42348,7 +42348,7 @@ msgid "练习{skill}：还能练到 {level} 级"
 msgstr "Practicar: {skill}. Todavía puede llegar al nivel {level}"
 
 msgid "向{teacher}请教{skill}：你还没学过"
-msgstr "Aprender con {teacher}{:el}: {skill}. Todavía no lo aprendiste"
+msgstr "Aprender con {teacher}{:el}: {skill}. Todavía no lo has aprendido"
 
 msgid "向{teacher}请教{basic}：{special}已经和它一样高，练习要等它先涨"
 msgstr "Aprender con {teacher}{:el}: {basic}. {special} ya está a la misma altura y la práctica espera a que suba"
@@ -42357,7 +42357,7 @@ msgid "打坐：最大内力还能练到 {cap}"
 msgstr "Meditar: el máximo de fuerza interior todavía puede llegar a {cap}"
 
 msgid "最大内力到了瓶颈（{cap}），先提高{basic}"
-msgstr "Fuerza interior: el máximo llegó a su tope ({cap}); sube antes {basic}"
+msgstr "Fuerza interior: el máximo ha llegado a su tope ({cap}); sube antes {basic}"
 
 msgid "武学谱"
 msgstr "Tabla de artes"
@@ -42489,7 +42489,7 @@ msgid "行，拆三回合，刀背朝外，伤不着你。"
 msgstr "Vale, tres asaltos, con el lomo del sable; no te voy a hacer daño."
 
 msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
-msgstr "¿Viste? Con ese tajo cambié de golpe y me sobró otro en la mano: eso es la 'Cadena'. Así se encadena el Sable despreocupado de la brisa primaveral."
+msgstr "¿Has visto? Con ese tajo he cambiado de golpe y me ha sobrado otro en la mano: eso es la 'Cadena'. Así se encadena el Sable despreocupado de la brisa primaveral."
 
 msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
 msgstr "Tres asaltos y mi sable no encadenó ni una vez: si se detiene o repite un golpe, se rompe, y solo quedan los dos turnos de siempre. ¿Ves? Así se ve una cadena rota."
@@ -42498,7 +42498,7 @@ msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
 msgstr "Ese tajo lo cambiaste bien, encadenó. Recuerda: cambia de golpe, nunca repitas."
 
 msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
-msgstr "Estás {jugador:herido|herida}, ¿qué haces cruzando tajos? Primero ve a la botica por una medicina."
+msgstr "Estás {jugador:herido|herida}, ¿qué haces cruzando tajos? Primero ve a la botica a por una medicina."
 
 msgid "你是别派的人，镖局的规矩，不跟外人过招。"
 msgstr "Eres de otra escuela. Regla de la agencia: no se combate con gente de fuera."
@@ -43646,7 +43646,7 @@ msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯�
 msgstr "Bueno, tres asaltos. Tú dale sin miedo, que este viejo mendigo está acostumbrado a los golpes."
 
 msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
-msgstr "¿Viste? Me pegaste, y yo me pegué siguiendo ese golpe y cobré un turno de vuelta: a eso le decimos 'Limosna'. Los turnos de la Mano de pimienta salen a base de golpes."
+msgstr "¿Has visto? Me has pegado, y yo me he pegado siguiendo ese golpe y he cobrado un turno de vuelta: a eso le decimos 'Limosna'. Los turnos de la Mano de pimienta salen a base de golpes."
 
 msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
 msgstr "Tres asaltos y no me tocaste ni una vez: si no me pegas, no tengo qué cobrar, y solo quedan los dos turnos de siempre. Así se ve la Mano de pimienta contra quien no pega."
@@ -44365,13 +44365,13 @@ msgid "好，拆三回合。盾不伤人，你也别怕。"
 msgstr "Bueno, tres asaltos. Un escudo no hace daño; no tengas miedo."
 
 msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
-msgstr "¿Lo ves? Yo tenía el escudo en alto, me atacaste y gané un turno más: a eso le decimos 'Bloqueo'. Los turnos de la Hermandad del Escudo de Hierro salen de alzar el escudo."
+msgstr "¿Lo ves? Yo tenía el escudo en alto, me has atacado y he ganado un turno más: a eso le decimos 'Bloqueo'. Los turnos de la Hermandad del Escudo de Hierro salen de alzar el escudo."
 
 msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
 msgstr "Tres asaltos y ni una vez atacaste mientras yo tenía el escudo en alto: si nadie le pega al escudo, alzarlo no sirve de nada, y solo quedan los dos turnos de siempre. Así le va a la Espada del escudo de hierro contra quien no ataca."
 
 msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
-msgstr "Tenías el escudo en alto, te ataqué y ganaste un turno más: así se alza. Recuerda: el escudo tiene que estar arriba antes de que llegue el golpe."
+msgstr "Tenías el escudo en alto, te he atacado y has ganado un turno más: así se alza. Recuerda: el escudo tiene que estar arriba antes de que llegue el golpe."
 
 msgid "你身上带着伤。先去把伤养好，再来拆。"
 msgstr "Estás {jugador:herido|herida}. Ve a curarte primero y luego vuelve a practicar."
@@ -44578,7 +44578,7 @@ msgid "我还没动你就动了，这一场就是你输。输了不罚，明天�
 msgstr "Si te mueves antes que yo, esta la pierdes. Perder no tiene castigo: vuelve mañana."
 
 msgid "好。木刀对真刀，你别怕伤着我。"
-msgstr "Bien. Madera contra acero: no tengas miedo de lastimarme."
+msgstr "Bien. Madera contra acero: no tengas miedo de hacerme daño."
 
 msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
 msgstr "Has recibido demasiados golpes. El sable no ha llegado a esperar; el cuerpo no ha aguantado antes. Vuelve mañana."
@@ -44596,7 +44596,7 @@ msgid "这是鬼笠馆的刀。我只喂馆里的人。"
 msgstr "Este es el sable del Salón del Sombrero Fantasma. Solo se lo doy a la gente del salón."
 
 msgid "今天到这儿。刀急不来，明天再来。"
-msgstr "Hasta aquí por hoy. El sable no se apura. Vuelve mañana."
+msgstr "Hasta aquí por hoy. El sable no admite prisas. Vuelve mañana."
 
 msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
 msgstr "Te has movido primero. El que golpea primero pierde: hasta aquí por hoy, vuelve mañana."
@@ -44644,7 +44644,7 @@ msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，�
 msgstr "Una japonesa de unos cuarenta años, con el pelo negro recogido en la nuca sin un cabello fuera de lugar y las mangas atadas a la espalda con un cordón fino. Está arrodillada ante la piedra de afilar, con las dos manos sobre un sable, y lo empuja una y otra vez, muy despacio, mientras el agua deja sobre la piedra una pasta fina. En el salón la llaman \"Okugata\"; la gente de las Llanuras Centrales la llama la señora. Todos los sables de los estantes que han salido de la vaina los afiló ella.\n"
 
 msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
-msgstr "Shizu. En el salón me dicen Okugata; los de las Llanuras Centrales, señora. Con Shizu basta.\n"
+msgstr "Shizu. En el salón me llaman Okugata; los de las Llanuras Centrales, señora. Con Shizu basta.\n"
 
 msgid "研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
 msgstr "La sala de pulido. Todos los sables del salón que han salido de la vaina vuelven aquí.\n"
@@ -44692,7 +44692,7 @@ msgid "手里的刀停在研石上，抬眼看了你一下。"
 msgstr " detiene el sable sobre la piedra de afilar y alza la vista para mirarte un momento."
 
 msgid "鬼笠馆新来的。刀拿来，我看看。"
-msgstr "Así que acabas de entrar al Salón del Sombrero Fantasma. Trae tu sable; déjame verlo."
+msgstr "Así que acabas de entrar en el Salón del Sombrero Fantasma. Trae tu sable; déjame verlo."
 
 msgid "静把刀在研石上推出去，又拉回来，一下，又一下。\n"
 msgstr "Shizu empuja el sable sobre la piedra de afilar y lo trae de vuelta, una vez, y otra.\n"
@@ -44815,16 +44815,16 @@ msgid "好。那面没漆的盾，我拿着。站好。"
 msgstr "Bien. Yo agarro el escudo sin pintar. Ponte en guardia."
 
 msgid "血掉了一半，那一手还没用到我身上。盾放下，明天再来。"
-msgstr "Perdiste la mitad de la sangre y ese turno nunca me alcanzó. Baja el escudo y vuelve mañana."
+msgstr "Has perdido la mitad de la sangre y ese turno nunca me ha alcanzado. Baja el escudo y vuelve mañana."
 
 msgid "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。"
-msgstr "Tres rondas. Bloquear, bloqueaste, pero ese turno no me hirió. Baja el escudo y vuelve mañana."
+msgstr "Tres rondas. Bloquear, has bloqueado, pero ese turno no me ha herido. Baja el escudo y vuelve mañana."
 
 msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
-msgstr "...Me heriste. Así que el turno que gana un bloqueo sí puede herir. Ven a la mesa de pintar escudos y mírame pintar un águila."
+msgstr "...Me has herido. Así que el turno que gana un bloqueo sí puede herir. Ven a la mesa de pintar escudos y mírame pintar un águila."
 
 msgid "你一身是伤，再挨重的就真伤了。养好了再来。"
-msgstr "Estás {jugador:lleno|llena} de heridas; si te llevas otro pesado te vas a lastimar de verdad. Cúrate y vuelve."
+msgstr "Estás {jugador:lleno|llena} de heridas; si te llevas otro pesado te vas a hacer daño de verdad. Cúrate y vuelve."
 
 msgid "这是铁盾会的事。"
 msgstr "Esto es cosa de la Hermandad del Escudo de Hierro."
@@ -44887,7 +44887,7 @@ msgid "我不跟人比划。要喂招，问我「喂招」。"
 msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por 'Dar golpes'."
 
 msgid "莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
-msgstr "Livia. En la hermandad me dicen la Escudera; cuando el apodo pega, nadie usa el nombre.\n"
+msgstr "Livia. En la hermandad me llaman la Escudera; cuando el apodo pega, nadie usa el nombre.\n"
 
 msgid "盾坊。会里的盾坏了，送到这儿来；漆掉了，也送到这儿来。\n"
 msgstr "El taller de escudos. Cuando un escudo de la hermandad se rompe, viene aquí; cuando se le cae la pintura, también viene aquí.\n"
@@ -44926,7 +44926,7 @@ msgid "白印不多，可每一个都深。"
 msgstr "No hay muchas marcas blancas, pero cada una es honda."
 
 msgid "盾坏了？放下吧，过两天来拿。"
-msgstr "¿Se te rompió el escudo? Déjalo y ven por él en un par de días."
+msgstr "¿Se te rompió el escudo? Déjalo y ven a por él en un par de días."
 
 msgid "展翼"
 msgstr "Alas abiertas"
@@ -44959,7 +44959,7 @@ msgid "漆"
 msgstr "Laca"
 
 msgid "生漆、松脂、一点桐油。红的是会里的颜色，黄的是鹰嘴和爪子。漆要一层一层上，急不得。\n"
-msgstr "Laca cruda, resina de pino, un poco de aceite de tung. El rojo es el color de la hermandad; el amarillo, para el pico y las garras. La laca va capa por capa; no se puede apurar.\n"
+msgstr "Laca cruda, resina de pino, un poco de aceite de tung. El rojo es el color de la hermandad; el amarillo, para el pico y las garras. La laca va capa por capa; no admite prisas.\n"
 
 msgid "放下手里的漆刷，朝你左臂上的盾看了一眼，又看了一眼。"
 msgstr " deja el pincel de laca y mira el escudo de tu brazo izquierdo, y luego lo vuelve a mirar."
@@ -44980,7 +44980,7 @@ msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出�
 msgstr "Pasada la gruesa puerta de madera hay un gran patio cuadrado, con el suelo cubierto de arena y lleno de huellas. Una decena de hombres de nariz alta y ojos hundidos entrenan en parejas, escudo en la izquierda y espada corta en la derecha; los escudos chocan con golpes secos. Bajo el muro norte hay una hilera de estantes de escudos, con los escudos redondos uno al lado de otro; al pie del muro este, unos troncos están agujereados de tantas puntas de espada. En el extremo norte del patio hay una casa de piedra con la puerta abierta: el cuarto del jefe. En el extremo oeste, un cuarto bajo tiene una cortina de hule, y de dentro sale un olor a laca cruda.\n"
 
 msgid "院子西头隔出来的一间矮屋，门上没有门板，只挂一块油布帘子。屋里一股生漆和松脂的味儿。靠墙的架子上竖着十几面等着修的圆盾，有的裂了边，有的脱了漆；窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样。墙角一盆炭火，烘着刚上过漆的盾面。地上一层木屑和铁屑，扫过，又落了一层。往东回到院子。\n"
-msgstr "Un cuarto bajo separado en el extremo oeste del patio; la entrada no tiene puerta, solo una cortina de hule. Dentro huele a laca cruda y a resina de pino. Contra la pared, en un estante, hay una docena de escudos redondos esperando arreglo, unos con el borde rajado, otros con la pintura descascarada; bajo la ventana hay una mesa larga con potes de laca, pinceles, un martillito y unas águilas dibujadas al carbón. En un rincón, un brasero seca las caras de escudos recién lacados. El piso está cubierto de virutas de madera y limaduras de hierro: se barre y vuelve a caer. Al este se vuelve al patio.\n"
+msgstr "Un cuarto bajo separado en el extremo oeste del patio; la entrada no tiene puerta, solo una cortina de hule. Dentro huele a laca cruda y a resina de pino. Contra la pared, en un estante, hay una docena de escudos redondos esperando arreglo, unos con el borde rajado, otros con la pintura descascarada; bajo la ventana hay una mesa larga con potes de laca, pinceles, un martillito y unas águilas dibujadas al carbón. En un rincón, un brasero seca las caras de escudos recién lacados. El suelo está cubierto de virutas de madera y limaduras de hierro: se barre y vuelve a caer. Al este se vuelve al patio.\n"
 
 msgid "漆盾的案子"
 msgstr "Mesa de pintar escudos"
@@ -45193,10 +45193,10 @@ msgid "跪坐在栈桥头，怀里抱着那只油纸包，望着海。"
 msgstr " está arrodillada en la punta del embarcadero, con el paquete de papel aceitado contra el pecho, mirando el mar."
 
 msgid "来了。"
-msgstr "Viniste."
+msgstr "Has venido."
 
 msgid "倭国的船要进港避风，总在风最大之前。过了这一阵，就不会来了。"
-msgstr "Los barcos de Japón entran a puerto a resguardarse siempre antes de lo peor del viento. Pasado esto, ya no vienen."
+msgstr "Los barcos de Japón entran en puerto a resguardarse siempre antes de lo peor del viento. Pasado esto, ya no vienen."
 
 msgid "你们等了很久。雨下来了，先是几点，后来一片一片地打在脸上。海上始终没有灯。\n"
 msgstr "Esperan mucho rato. Llega la lluvia: primero unas gotas, luego cortinas enteras que les azotan la cara. En el mar no aparece ninguna luz.\n"
@@ -45397,7 +45397,7 @@ msgid "拨了拨铜灯的灯芯，没有抬头。"
 msgstr " recorta la mecha de la lámpara de bronce sin levantar la vista."
 
 msgid "盾娘今年漆的鹰，换了个样子。"
-msgstr "Las águilas que pintó la Escudera este año tienen otro aire."
+msgstr "Las águilas que ha pintado la Escudera este año tienen otro aire."
 
 msgid "收着的翅膀，也是鹰。"
 msgstr "Con las alas plegadas también es un águila."
@@ -45568,7 +45568,7 @@ msgid "掩上门，留下"
 msgstr "Entornar la puerta y quedarse"
 
 msgid "掩上石屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n学到的还是那一招，改叫「敛翼」：同一招，一样强。\n要留下吗？"
-msgstr "Entornar la puerta de la choza de piedra y esperar con ella a que pare el viento.\nLo que pase después de esta noche solo lo sabrán vosotros dos; la Hermandad del Escudo de Hierro no lo sabrá.\nEl movimiento que aprendes sigue siendo el mismo, pero pasa a llamarse \"Alas plegadas\": el mismo movimiento, igual de fuerte.\n¿Te quedas?"
+msgstr "Entornar la puerta de la choza de piedra y esperar con ella a que pare el viento.\nLo que pase después de esta noche solo lo sabréis vosotros dos; la Hermandad del Escudo de Hierro no lo sabrá.\nEl movimiento que aprendes sigue siendo el mismo, pero pasa a llamarse \"Alas plegadas\": el mismo movimiento, igual de fuerte.\n¿Te quedas?"
 
 msgid "你把门掩上了。风声隔远了一点，火苗直了起来。\n"
 msgstr "Entornas la puerta. El ruido del viento se aleja un poco y la llama se endereza.\n"
