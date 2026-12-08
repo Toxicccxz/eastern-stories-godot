@@ -223,10 +223,14 @@ not a second translation (DECISIONS「Español (España) (preview)」; the list 
 * **words**: 桃 tree and wood melocotonero, the fruit melocotón, a valley of them melocotoneros; afuera / adentro → fuera / dentro
   (idioms keep theirs: puertas adentro, más adentro); plata meaning money → dinero (plata meaning
   silver stays); parado meaning standing → de pie (stunned, stopped, parried stay); banca → banco,
-  frijol → judía, pasto verde → hierba verde, chiquita → pequeña. agarrar, mamá / papá, señorita,
-  carro, vereda and jugo (a plant's) are Spain's too.
+  frijol → judía, pasto verde → hierba verde, chiquita → pequeña; from the second review (2026-12-07):
+  lastimar → hacer daño, ir / venir por (to fetch) → ir / venir a por, entrar a → entrar en, el piso
+  (the floor) → el suelo, abarrotes → ultramarinos, nomás → solo, me dicen (my name) → me llaman,
+  apurado / no se apura (hurried) → apresurado / tiene prisa / no admite prisas, a person who voltea
+  se vuelve; an unfinished time (hoy, este año, todavía no) takes the perfect tense. agarrar, mamá /
+  papá, señorita, carro, vereda, jugo (a plant's) and voltear a pot are Spain's too.
 * **the never list** drops vosotros, os, coger and vale (Spain's own words: write none of them in as
-  a habit, though: no vale as «okay» in a historical novel) and adds durazno, frijol and chiquita;
+  a habit, though: no vale as «okay» in a historical novel) and adds durazno, frijol, chiquita, abarrotes and nomás;
   still no leísmo, no slang.
 
 `tools/l10n/es_es.py` drafts a new Latin American line for Spain with the word list

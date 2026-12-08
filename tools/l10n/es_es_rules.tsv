@@ -16,6 +16,7 @@ word	durazno	melocotonero
 word	afuera	fuera
 word	adentro	dentro
 word	allá fuera	ahí fuera
+word	abarrotes	ultramarinos
 # idioms Spain says too
 keep	11c9a752	adentro
 keep	095cbcd1	adentro
@@ -29,3 +30,10 @@ ask	\b(?:frijol\w*|banca|chiquit\w*|pasto)\b	frijol judía, banca banco, chiquit
 ask	\bplata\b	plata meaning money (钱) is dinero; silver (银子) stays
 ask	\bparad[oa]s?\b	parado meaning standing is de pie; stunned, stopped and parried stay
 ask	^(?:¡?(?:Ganaste|Perdiste|Llegaste|Volviste|Lo lograste|Cumpliste)\b|.*\b(?:Hiciste bien|Ya llegamos|¿Qué pasó\?|ya se fue)\b)	a reaction to what just happened takes the perfect tense
+# second review (Muse 2026-12-07)
+ask	\blastim\w*	lastimar(se) is hacer(se) daño in Spain
+ask	\b(?:ve|ven|vienes|vengo|voy|vas|vino|volver|vuelve|vuelvo|ir)\s+por\s+(?:él|ella|ellos|ellas|el|la|los|las|una?|tu|su|mi)\b	ir / venir por to fetch something is ir / venir a por in Spain (going along a road stays por)
+ask	\b(?:entr\w*)\s+a\s+(?:la|el|los|las|una?)\b	entrar a is entrar en in Spain
+ask	\bpiso\b	el piso meaning the floor is el suelo; a storey (piso de arriba) stays
+ask	\b(?:apur\w*|apúr\w*|volte\w*|nomás|me dicen|le dicen|les dicen)\b	apurado / no se apura (hurried, no hurry) apresurado / tiene prisa / no admite prisas (apurado is «in a fix» in Spain); a person volteando se vuelve, someone volteado le das la vuelta (a pot is volteado in Spain too); nomás solo; me dicen (my name) me llaman
+ask	\b(?:este año|esta mañana|hoy|esta noche|todavía no|aún no)\b[^.;:!?]{0,30}\b\w+(?:é|ó|aste|iste|aron|ieron)\b	an unfinished time (este año, hoy, todavía no) takes the perfect tense

@@ -351,7 +351,7 @@ SPANISH_NAME = re.compile(r"(\{(?:npc|item|target|who|master|teacher|whom|weapon
 SPANISH_NEVER = re.compile(r"\b(coger|cog[ei]|concha|pendej\w*|ching\w*|vale|guay|mola|flipa\w*|chido|güey|che|boludo|okey|bro|chévere|vosotr[oa]s|vuestr[oa]s?|habéis|sois|os)\b", re.IGNORECASE)
 # Spain's Spanish (es_ES.po): slang and rude words stay out; vosotros, os, coger and vale are Spain's
 # own; the Latin American words es_es_rules.tsv and the adaptation replaced must not come back.
-SPAIN_NEVER = re.compile(r"\b(pendej\w*|ching\w*|guay|mola|flipa\w*|chido|güey|che|boludo|okey|bro|chévere|vos|durazn\w*|frijol\w*|chiquit\w*)\b", re.IGNORECASE)
+SPAIN_NEVER = re.compile(r"\b(pendej\w*|ching\w*|guay|mola|flipa\w*|chido|güey|che|boludo|okey|bro|chévere|vos|durazn\w*|frijol\w*|chiquit\w*|abarrotes|nomás)\b", re.IGNORECASE)
 SPANISH_WIDE = ("“", "”", "…")
 # Portugal's words, slurs and coarse words, chat spelling and the vós forms (portuguese_style.md, Tone).
 PORTUGUESE_NEVER = re.compile(r"\b(rapariga\w*|miúd[oa]s?|gaj[oa]s?|fixe|bué|autocarro|comboio|pequeno-almoço|telemóve\w*|frigorífico|casa de banho|facto|factura|eléctric\w*|óptim\w*|puto|puta|bicha|viado|porra|caralho|cacete|vc|cê|vós|vosso|vossa|vossos|vossas|sois|tendes|estais|okay|parça|véi|tipo assim|gringo)\b", re.IGNORECASE)

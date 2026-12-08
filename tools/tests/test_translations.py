@@ -231,7 +231,7 @@ class TranslationsTest(unittest.TestCase):
         spain = [("看见你，放下了手里的扫帚。", "Te ve y deja la escoba: \"Os esperaba. Coged sitio, vale.\"")]
         self.assertEqual(check_po.problems_in(_po(spain, "es_ES")), [], "vosotros, coger and vale are Spain's own")
         self.assertTrue(check_po.problems_in(_po(spain, "es_419")), "but not Latin America's")
-        for word in ("durazno", "frijoles", "chiquita", "guay"):
+        for word in ("durazno", "frijoles", "chiquita", "guay", "abarrotes"):
             with self.subTest(word=word):
                 problems = check_po.problems_in(_po([("看见你，放下了手里的扫帚。", f"Te ve y deja un {word}.")], "es_ES"))
                 self.assertTrue(any("Tone: never" in problem for problem in problems), problems)
