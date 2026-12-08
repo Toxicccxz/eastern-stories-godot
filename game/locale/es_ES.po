@@ -8945,7 +8945,7 @@ msgid "包扎着：每次心跳回气 3。"
 msgstr "Vendado: recuperas 3 de Qi con cada latido."
 
 msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
-msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. A la izquierda, la clase con que abre el rival; a la derecha, el movimiento que señalas. Si entre ambos se estampa «Vence», gana el tuyo; si pone «Teme», gana el suyo."
+msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. A la izquierda, la clase con que abre el rival; a la derecha, el movimiento que señalas. Si entre ambos se estampa \"Vence\", gana el tuyo; si pone \"Teme\", gana el suyo."
 
 msgid "克制"
 msgstr "Ventajas"
@@ -42339,7 +42339,7 @@ msgid "内力上限"
 msgstr "Máximo de fuerza interior"
 
 msgid "？？？"
-msgstr "¿¿??"
+msgstr "¿¿¿???"
 
 msgid "激发{skill}：{use}还空着，激发了才用得上"
 msgstr "Activar: {skill}. {use} todavía no tiene nada activado, y un arte solo cuenta una vez activado"
@@ -42444,7 +42444,7 @@ msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里
 msgstr "Pulsa {menu_open} para abrir el menú: misiones, mochila, artes y mapa están ahí."
 
 msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
-msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al juego."
+msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al jianghu."
 
 msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 msgstr "La primera vez que caminas, hablas o abres el menú, el juego se detiene y te muestra cómo hacerlo, y sigue cuando lo haces (mantén pulsada la tecla de cancelar para saltarte un paso). Lo demás sale en una línea abajo a la derecha. Cuando ya lo has hecho, no vuelve a salir"
@@ -42489,7 +42489,7 @@ msgid "行，拆三回合，刀背朝外，伤不着你。"
 msgstr "Vale, tres asaltos, con el lomo del sable; no te voy a hacer daño."
 
 msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
-msgstr "¿Viste? Con ese tajo cambié de golpe y me sobró otro en la mano: eso es la «Cadena». Así se encadena el Sable despreocupado de la brisa primaveral."
+msgstr "¿Viste? Con ese tajo cambié de golpe y me sobró otro en la mano: eso es la 'Cadena'. Así se encadena el Sable despreocupado de la brisa primaveral."
 
 msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
 msgstr "Tres asaltos y mi sable no encadenó ni una vez: si se detiene o repite un golpe, se rompe, y solo quedan los dos turnos de siempre. ¿Ves? Así se ve una cadena rota."
@@ -42498,7 +42498,7 @@ msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
 msgstr "Ese tajo lo cambiaste bien, encadenó. Recuerda: cambia de golpe, nunca repitas."
 
 msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
-msgstr "Estás herido, ¿qué haces cruzando tajos? Primero ve a la botica por una medicina."
+msgstr "Estás {jugador:herido|herida}, ¿qué haces cruzando tajos? Primero ve a la botica por una medicina."
 
 msgid "你是别派的人，镖局的规矩，不跟外人过招。"
 msgstr "Eres de otra escuela. Regla de la agencia: no se combate con gente de fuera."
@@ -42558,7 +42558,7 @@ msgid "对面出虚的，克它的只有守。你上一手刚出了守，连来�
 msgstr "Si el rival tira una finta, solo la guardia la vence. Pero si tu golpe anterior fue de guardia, el turno que gana la cadena tiene que ser otro golpe, y lo cambies por lo que lo cambies, no va a dar en el blanco."
 
 msgid "七招里只有一招是守的。春风快意刀手多，可对不准；连得越多，偏得越多。"
-msgstr "De los siete golpes solo uno es de guardia. El Sable de la brisa primaveral tiene muchos turnos y poca puntería: cuanto más encadenas, más te desvías."
+msgstr "De los siete golpes solo uno es de guardia. El Sable despreocupado de la brisa primaveral tiene muchos turnos y poca puntería: cuanto más encadenas, más te desvías."
 
 msgid "我喂你三回合，只出虚招。你只管连，看看连来的那几刀落在哪儿。"
 msgstr "Te voy a dar tres rondas, solo fintas. Tú encadena y nada más, y fíjate dónde caen los tajos que te da la cadena."
@@ -42612,10 +42612,10 @@ msgid "再问温芦雪「第八招」。"
 msgstr "Vuelve a preguntarle a Wen Luxue por \"el octavo golpe\"."
 
 msgid "春风快意刀原有八招。第八招温家只传女儿，陈剑秋从没问过。她教给了你，叫它「长亭送人远」。"
-msgstr "El Sable de la brisa primaveral tenía ocho golpes. La familia Wen solo enseñaba el octavo a sus hijas, y Chen Jianqiu nunca preguntó. Ella te lo enseñó y lo llamó \"Despedida en el Pabellón Largo\"."
+msgstr "El Sable despreocupado de la brisa primaveral tenía ocho golpes. La familia Wen solo enseñaba el octavo a sus hijas, y Chen Jianqiu nunca preguntó. Ella te lo enseñó y lo llamó \"Despedida en el Pabellón Largo\"."
 
 msgid "从温芦雪那里学到了春风快意刀的第八招「长亭送人远」"
-msgstr "Aprendiste de Wen Luxue el octavo golpe del Sable de la brisa primaveral, \"Despedida en el Pabellón Largo\""
+msgstr "Aprendiste de Wen Luxue el octavo golpe del Sable despreocupado de la brisa primaveral, \"Despedida en el Pabellón Largo\""
 
 msgid "木桩"
 msgstr "Postes de madera"
@@ -42624,7 +42624,7 @@ msgid "练刀"
 msgstr "Practicar con el sable"
 
 msgid "你对着木桩走了一趟春风快意刀。刀刀换招，一刀快过一刀，最后那一刀砍在桩上，「笃」的一声。\n"
-msgstr "Recorres el Sable de la brisa primaveral frente a los postes. Cada tajo, un golpe nuevo; cada uno más rápido que el anterior, y el último se clava en el poste con un golpe seco.\n"
+msgstr "Recorres el Sable despreocupado de la brisa primaveral frente a los postes. Cada tajo, un golpe nuevo; cada uno más rápido que el anterior, y el último se clava en el poste con un golpe seco.\n"
 
 msgid "西边账房的窗子推开了半扇。一个女人的声音从窗里传出来，不高，算盘珠子还在响：\n"
 msgstr "Al oeste, la ventana de la contaduría se abre a medias. Una voz de mujer sale por ella, sin alzarse, mientras las cuentas del ábaco siguen sonando:\n"
@@ -42636,7 +42636,7 @@ msgid "「春风拂人醉，是剑秋教你的？……进来说话。」\n"
 msgstr "\"Ebrio de brisa... ¿te lo ha enseñado Jianqiu? ... Pasa y hablamos\".\n"
 
 msgid "你对着木桩走了一趟春风快意刀，桩上又多了几道新的刀痕。\n"
-msgstr "Recorres el Sable de la brisa primaveral frente a los postes, y la madera suma unas cuantas marcas nuevas.\n"
+msgstr "Recorres el Sable despreocupado de la brisa primaveral frente a los postes, y la madera suma unas cuantas marcas nuevas.\n"
 
 msgid "温芦雪"
 msgstr "Wen Luxue"
@@ -42699,13 +42699,13 @@ msgid "因为你只想着换，没想着他。"
 msgstr "Porque solo pensabas en cambiar, y nunca en él."
 
 msgid "春风快意刀原有八招。前七招写的是人，温家给了天星叔，他凭这七招开了振远；第八招写的是送人，温家只传女儿。"
-msgstr "El Sable de la brisa primaveral tenía ocho golpes. Los primeros siete hablan de personas; la familia Wen se los dio al tío Tianxing, y con ellos fundó el Largo Camino. El octavo habla de despedir a la gente, y la familia Wen solo se lo enseñaba a sus hijas."
+msgstr "El Sable despreocupado de la brisa primaveral tenía ocho golpes. Los primeros siete hablan de personas; la familia Wen se los dio al tío Tianxing, y con ellos fundó el Largo Camino. El octavo habla de despedir a la gente, y la familia Wen solo se lo enseñaba a sus hijas."
 
 msgid "拿起丈夫的刀，没有摆架子，只是顺着你方才那一刀的去势，轻轻往前一送。"
 msgstr " toma el sable de su esposo, sin guardia ni floritura, y siguiendo el impulso del tajo que acabas de tirar, lo manda suavemente hacia adelante."
 
 msgid "连来的那一手，不必再抢。他出什么，你就送他什么——这叫「长亭送人远」。"
-msgstr "Ese turno que te da la cadena ya no hace falta pelearlo. Tire lo que tire, mándale lo que le responde: eso se llama \"Despedida en el Pabellón Largo\"."
+msgstr "Ese turno que te da la cadena ya no hace falta pelearlo. Tire lo que tire, mándale lo que le responde: eso se llama 'Despedida en el Pabellón Largo'."
 
 msgid "剑秋没学过这一招。他从没问过，我也就没说。"
 msgstr "Jianqiu nunca aprendió este golpe. Nunca preguntó, y yo nunca se lo dije."
@@ -42714,13 +42714,13 @@ msgid "先喂完招再说。"
 msgstr "Primero te doy los golpes; después hablamos."
 
 msgid "第八招？春风快意刀只有七招。"
-msgstr "¿El octavo golpe? El Sable de la brisa primaveral solo tiene siete."
+msgstr "¿El octavo golpe? El Sable despreocupado de la brisa primaveral solo tiene siete."
 
 msgid "温家"
 msgstr "La familia Wen"
 
 msgid "春风快意刀原是温家的刀，女人使的刀，所以七招写的都是人。三十年前天星叔押镖救过温家，温家就把七招给了他。"
-msgstr "El Sable de la brisa primaveral era el sable de la familia Wen, un sable de mujer; por eso los siete golpes hablan de personas. Hace treinta años, el tío Tianxing salvó a la familia Wen en el camino mientras escoltaba una carga, y la familia le dio los siete golpes."
+msgstr "El Sable despreocupado de la brisa primaveral era el sable de la familia Wen, un sable de mujer; por eso los siete golpes hablan de personas. Hace treinta años, el tío Tianxing salvó a la familia Wen en el camino mientras escoltaba una carga, y la familia le dio los siete golpes."
 
 msgid "我娘家姓温。别的没什么好说的。"
 msgstr "De soltera me apellido Wen. No hay más que decir."
@@ -42732,7 +42732,7 @@ msgid "芦雪"
 msgstr "Luxue"
 
 msgid "第六招叫「芦雪碎人影」。我娘给我起名字的时候，就是照着这一招起的。"
-msgstr "El sexto golpe se llama \"Nieve de juncos rompe la sombra\". Mi madre me puso el nombre por él."
+msgstr "El sexto golpe se llama 'Nieve de juncos rompe la sombra'. Mi madre me puso el nombre por él."
 
 msgid "那是我的名字。"
 msgstr "Ese es mi nombre."
@@ -43062,7 +43062,7 @@ msgid "锋藏在笔画里头，不露出来。看着是停住了，其实是收�
 msgstr "La punta queda escondida dentro del trazo; no asoma. Parece que se detuvo, pero en realidad volvió atrás."
 
 msgid "这一笔，夜里写的，就叫「藏锋」吧。"
-msgstr "Este trazo lo escribimos de noche. Llamémoslo \"Punta oculta\"."
+msgstr "Este trazo lo escribimos de noche. Llamémoslo 'Punta oculta'."
 
 msgid "从笔筒里抽出一支用秃了的旧笔，放在你手心里。"
 msgstr " saca del portapinceles un pincel viejo, gastado hasta el muñón, y te lo pone en la palma."
@@ -43403,7 +43403,7 @@ msgid "连来的那一手，夜里也是一样——他出什么，你就送他�
 msgstr "Ese turno que te da la cadena es igual de noche: tire lo que tire, mándale eso mismo."
 
 msgid "这一招，夜里就叫它「孤灯照人眠」吧。"
-msgstr "De noche, que este golpe se llame \"Una lámpara sola vela el sueño\"."
+msgstr "De noche, que este golpe se llame 'Una lámpara sola vela el sueño'."
 
 msgid "把刀柄上那根旧红穗子解下来，放在你手里。"
 msgstr " desata de su empuñadura la vieja borla roja y te la pone en la mano."
@@ -43484,7 +43484,7 @@ msgid "把那一页叠好，放在你手里。"
 msgstr " dobla la página y te la pone en la mano."
 
 msgid "这一招你已经会了。这一页，你替温家收着——它还叫「长亭送人远」。"
-msgstr "El golpe ya lo sabes. Esta página guárdala tú por los Wen: sigue llamándose \"Despedida en el Pabellón Largo\"."
+msgstr "El golpe ya lo sabes. Esta página guárdala tú por los Wen: sigue llamándose 'Despedida en el Pabellón Largo'."
 
 msgid "温家上坟，赶的是清早。先回镇上，在饮风客栈住一宿，明早再来。"
 msgstr "A las tumbas de los Wen se va al alba. Primero volvamos al pueblo, pasemos la noche en la Posada Bebeviento y vengamos otra vez por la mañana."
@@ -43496,10 +43496,10 @@ msgid "从柜台后面站起来，抱了抱拳。"
 msgstr " se levanta detrás del mostrador y junta los puños."
 
 msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
-msgstr "Mi esposa dice que este viaje se lo debe a usted. Ese camino al Santuario del Dios de la Tierra no es seguro; con usted al lado, me quedé tranquilo."
+msgstr "Mi esposa dice que este viaje te lo debe. Ese camino al Santuario del Dios de la Tierra no es seguro; contigo al lado, me quedé tranquilo."
 
 msgid "那一招，夜里叫它「孤灯照人眠」。白天，它还是第八招。"
-msgstr "Ese golpe, de noche, se llama \"Una lámpara sola vela el sueño\". De día sigue siendo el octavo golpe."
+msgstr "Ese golpe, de noche, se llama 'Una lámpara sola vela el sueño'. De día sigue siendo el octavo golpe."
 
 msgid "……他什么也不知道。这样就好。"
 msgstr "...Él no sabe nada. Así está bien."
@@ -43544,7 +43544,7 @@ msgid "回来了。账还没算完。"
 msgstr "He vuelto. Las cuentas todavía no están hechas."
 
 msgid "也好，你先去办你的事。我回账房等着——要走了，再来账房问我「温家坟」。"
-msgstr "Está bien, ocúpate primero de lo tuyo. Vuelvo a la oficina a esperar; cuando quieras salir, ven y pregúntame otra vez por \"La tumba de los Wen\"."
+msgstr "Está bien, ocúpate primero de lo tuyo. Vuelvo a la oficina a esperar; cuando quieras salir, ven y pregúntame otra vez por 'La tumba de los Wen'."
 
 msgid "烧了。现在只有你记得。"
 msgstr "La he quemado. Ahora solo tú lo recuerdas."
@@ -43607,7 +43607,7 @@ msgid "刀谱一页"
 msgstr "Página de un manual de sable"
 
 msgid "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
-msgstr "Una página amarillenta de un manual de sable, con una esquina chamuscada. Trae el octavo golpe del Sable de la brisa primaveral, con un título de cinco caracteres: Despedida en el Pabellón Largo. Debajo, una línea en letra pequeña: \"Se transmite a las hijas de los Wen, nunca a otro apellido\".\n"
+msgstr "Una página amarillenta de un manual de sable, con una esquina chamuscada. Trae el octavo golpe del Sable despreocupado de la brisa primaveral, con un título de cinco caracteres: Despedida en el Pabellón Largo. Debajo, una línea en letra pequeña: \"Se transmite a las hijas de los Wen, nunca a otro apellido\".\n"
 
 msgid "讨"
 msgstr "Limosna"
@@ -43631,7 +43631,7 @@ msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不�
 msgstr "Primero recibe uno: si el rival te golpea, sigue ese golpe y cobra un turno de vuelta; sin golpe, no hay turno extra."
 
 msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
-msgstr "¿La Mano de pimienta? La mano de un mendigo no tiene más secreto que este: primero recibe uno. Tu puñetazo me da, y yo me pego siguiendo ese puñetazo —\"Trepar por el palo\"— y cobro un turno de vuelta."
+msgstr "¿La Mano de pimienta? La mano de un mendigo no tiene más secreto que este: primero recibe uno. Tu puñetazo me da, y yo me pego siguiendo ese puñetazo —'Trepar por el palo'— y cobro un turno de vuelta."
 
 msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
 msgstr "Así que ese turno se mendiga. Si no me pegas, no cobro nada; si fallas, o te lo paro, tampoco: solo cuenta si acierta."
@@ -43640,13 +43640,13 @@ msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下�
 msgstr "Pero el turno mendigado se paga con sangre. Cuanto más pesada la mano del rival, más caro sale: recibir un golpe pesado por un turno es mal negocio. Contra quien solo se cubre y no pega, o solo amaga y no acierta, no cobras ni un turno."
 
 msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
-msgstr "¿Quieres entrar en la Hermandad de los Mendigos? El Cabeza de Dragón solo acepta a los pobres: al que pueda sacar cien monedas del bolsillo no lo quiere. Si quieres, primero cruza unos golpes conmigo; estos huesos viejos aguantan."
+msgstr "¿Quieres entrar en la Hermandad de los Mendigos? El Cabeza de Dragón solo acepta a los pobres: al que pueda sacar cien wen del bolsillo no lo quiere. Si quieres, primero cruza unos golpes conmigo; estos huesos viejos aguantan."
 
 msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
 msgstr "Bueno, tres asaltos. Tú dale sin miedo, que este viejo mendigo está acostumbrado a los golpes."
 
 msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
-msgstr "¿Viste? Me pegaste, y yo me pegué siguiendo ese golpe y cobré un turno de vuelta: a eso le decimos \"Limosna\". Los turnos de la Mano de pimienta salen a base de golpes."
+msgstr "¿Viste? Me pegaste, y yo me pegué siguiendo ese golpe y cobré un turno de vuelta: a eso le decimos 'Limosna'. Los turnos de la Mano de pimienta salen a base de golpes."
 
 msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
 msgstr "Tres asaltos y no me tocaste ni una vez: si no me pegas, no tengo qué cobrar, y solo quedan los dos turnos de siempre. Así se ve la Mano de pimienta contra quien no pega."
@@ -43891,7 +43891,7 @@ msgid "你一身是伤，再挨就真伤了。养好了再来。"
 msgstr "Estás {jugador:lleno|llena} de heridas; si aguantas más, te vas a hacer daño de verdad. Cúrate y vuelve."
 
 msgid "这是花紫会的手艺，我只拆给花紫会的人。"
-msgstr "Este es el oficio de la Hermandad de los Mendigos. Solo lo desarmo para la gente de la Hermandad."
+msgstr "Este es el oficio de la Hermandad de los Mendigos. Solo practico con la gente de la Hermandad."
 
 msgid "井边人多，不动手。夜里到船上来。"
 msgstr "En el pozo hay mucha gente. Aquí no peleo. Ven a la barca por la noche."
@@ -43960,7 +43960,7 @@ msgid "走到船头，蹲下身，两只手在缆绳的结上一拨一抽——�
 msgstr " camina hasta la proa, se agacha y con las dos manos le da al nudo de la amarra un toque y un tirón: el nudo se deshace como si nunca lo hubieran hecho."
 
 msgid "看清楚了？结打得再紧，解开只要一下。"
-msgstr "¿Lo has visto? Por apretado que esté el nudo, deshacerlo cuesta un solo turno."
+msgstr "¿Lo has visto? Por apretado que esté el nudo, deshacerlo cuesta un solo tirón."
 
 msgid "缆一松，水推着船头，船往湖里漂开了半尺。\n"
 msgstr "La amarra se afloja, el agua empuja la proa y la barca se aparta medio pie hacia el lago.\n"
@@ -43978,7 +43978,7 @@ msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结�
 msgstr " alarga la mano, recoge la amarra y la vuelve a atar al poste, con el mismo nudo de antes."
 
 msgid "这一下叫「解缆」。缆解得开，船才走得了。"
-msgstr "A esto se le llama \"Soltar amarras\". La barca solo se va si la amarra se puede desatar."
+msgstr "A esto se le llama 'Soltar amarras'. La barca solo se va si la amarra se puede desatar."
 
 msgid "缆绳上是七娘的结。她不在，你不该动它。\n"
 msgstr "En la amarra está el nudo de la Séptima Hermana. Ella no está; no deberías tocarlo.\n"
@@ -44068,7 +44068,7 @@ msgid "络子"
 msgstr "Nudos de cordón"
 
 msgid "络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
-msgstr "Diez monedas el nudo. Cuélgalo en el sable, en el abanico, en el cinturón, donde sea.\n"
+msgstr "Diez wen el nudo. Cuélgalo en el sable, en el abanico, en el cinturón, donde sea.\n"
 
 msgid "我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
 msgstr "La barca de mi madre. Llevo veinte años viviendo en ella, y también ahí entrené el Arte de domar serpientes: el Arte de domar serpientes no se da sin agua.\n"
@@ -44242,7 +44242,7 @@ msgid "这个结，我只打过这一回。"
 msgstr "Este nudo solo lo he hecho esta vez."
 
 msgid "那一招，往后叫「系缆」吧。缆系住了，船还是那条船；对面那一下过来，你还是那么讨。"
-msgstr "Ese movimiento, de ahora en adelante, que se llame \"Echar amarras\". La amarra quedó atada y la barca sigue siendo la misma barca; cuando venga el golpe del otro lado, cobras tu turno igual que siempre."
+msgstr "Ese movimiento, de ahora en adelante, que se llame 'Echar amarras'. La amarra quedó atada y la barca sigue siendo la misma barca; cuando venga el golpe del otro lado, cobras tu turno igual que siempre."
 
 msgid "她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
 msgstr "Ella suelta la amarra, lleva la barca de vuelta a la orilla sur, la deja bien atada y baja a tierra con la bolsa de tela.\n"
@@ -44350,13 +44350,13 @@ msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾�
 msgstr "Escudo al frente: si el rival te ataca mientras haces un golpe de guardia, ganas un turno más; con el escudo abajo, no hay turno extra."
 
 msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
-msgstr "La Espada del escudo de hierro empieza por el escudo. Haz un \"Muro de escudos\" o un \"Escudo de vuelta\" y el escudo queda al frente; si el rival te ataca entonces, acierte o falle, ese golpe da en el escudo y ganas un turno más."
+msgstr "La Espada del escudo de hierro empieza por el escudo. Haz un 'Muro de escudos' o un 'Escudo de vuelta' y el escudo queda al frente; si el rival te ataca entonces, acierte o falle, ese golpe da en el escudo y ganas un turno más."
 
 msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
 msgstr "Así que este turno se gana alzando el escudo. Con el escudo abajo, te pegan y no ganas nada; con el escudo en alto y nadie te ataca, tampoco."
 
 msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
-msgstr "Pero el turno con el escudo en alto no le hace mucho daño a nadie: en el \"Muro de escudos\" y el \"Escudo de vuelta\" la espada apenas asoma. Si te cae algo pesado encima, hasta el escudo se abre. Aguanta, pero no mata; el turno de más, úsalo en la \"Espada bajo el escudo\"."
+msgstr "Pero el turno con el escudo en alto no le hace mucho daño a nadie: en el 'Muro de escudos' y el 'Escudo de vuelta' la espada apenas asoma. Si te cae algo pesado encima, hasta el escudo se abre. Aguanta, pero no mata; el turno de más, úsalo en la 'Espada bajo el escudo'."
 
 msgid "想进铁盾会？会首只收替我们站过门口的人：市舶司要清我们走，那件事了结了，他才收徒弟。先跟我拆几招也行，盾不伤人。"
 msgstr "¿Quieres entrar en la Hermandad del Escudo de Hierro? El jefe solo acepta a quien se plantó en nuestra puerta por nosotros: la Aduana marítima quiere echarnos, y hasta que eso se resuelva no toma discípulos. Pero puedes practicar un rato conmigo; un escudo no hace daño."
@@ -44365,7 +44365,7 @@ msgid "好，拆三回合。盾不伤人，你也别怕。"
 msgstr "Bueno, tres asaltos. Un escudo no hace daño; no tengas miedo."
 
 msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
-msgstr "¿Lo ves? Yo tenía el escudo en alto, me atacaste y gané un turno más: a eso le decimos \"Bloqueo\". Los turnos de la Hermandad del Escudo de Hierro salen de alzar el escudo."
+msgstr "¿Lo ves? Yo tenía el escudo en alto, me atacaste y gané un turno más: a eso le decimos 'Bloqueo'. Los turnos de la Hermandad del Escudo de Hierro salen de alzar el escudo."
 
 msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
 msgstr "Tres asaltos y ni una vez atacaste mientras yo tenía el escudo en alto: si nadie le pega al escudo, alzarlo no sirve de nada, y solo quedan los dos turnos de siempre. Así le va a la Espada del escudo de hierro contra quien no ataca."
@@ -44461,7 +44461,7 @@ msgid "收"
 msgstr "Envainar"
 
 msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
-msgstr "El sable no tiene prisa: contén un turno en este asalto y en el siguiente tendrás uno más, para que Un solo tajo y otro movimiento quepan en el mismo asalto."
+msgstr "El sable no tiene prisa: contén un turno en este asalto y en el siguiente tendrás uno más, para que un solo tajo y otro movimiento quepan en el mismo asalto."
 
 msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
 msgstr "El Sable del Sombrero Fantasma empieza con la mano en la empuñadura. Este turno pones la mano en la empuñadura, no desenvainas, no golpeas nada; y en cuanto empieza el asalto siguiente, tienes un turno más."
@@ -44470,7 +44470,7 @@ msgid "所以这一手是等出来的。不按，就没有；按了，下一回�
 msgstr "Así que este turno se gana esperando. Si no pones la mano, no hay nada; si la pones, el asalto siguiente lo tienes seguro, te golpeen o no. Pero dura solo un asalto: si no lo usas en el siguiente, se pierde. No se acumula."
 
 msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
-msgstr "El turno que contienes se lo regalas al otro: tú golpeas una vez menos y él ni una menos. Esperas un asalto y lo cambias por Un solo tajo: el turno de más va en el mismo asalto que Un solo tajo. Cuando no puedes permitirte esperar, no hay Un solo tajo."
+msgstr "El turno que contienes se lo regalas al otro: tú golpeas una vez menos y él ni una menos. Esperas un asalto y lo cambias por un solo tajo: el turno de más va en el mismo asalto que un solo tajo. Cuando no puedes permitirte esperar, no hay un solo tajo."
 
 msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
 msgstr "¿Quieres entrar en el Salón del Sombrero Fantasma? El maestro del salón solo acepta a quien haya aguantado un tajo de su sable. Pero puedes practicar conmigo primero: el sable de práctica no corta."
@@ -44479,7 +44479,7 @@ msgid "好，拆三回合。刀不伤人，你也别急。"
 msgstr "Vale, tres asaltos. El sable no corta; tú tampoco te apresures."
 
 msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
-msgstr "¿Lo viste? El asalto pasado me contuve, y en este tengo un turno más: a eso le llamamos «Espera». Los turnos del Salón del Sombrero Fantasma se ganan esperando."
+msgstr "¿Lo viste? El asalto pasado me contuve, y en este tengo un turno más: a eso le llamamos 'Espera'. Los turnos del Salón del Sombrero Fantasma se ganan esperando."
 
 msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
 msgstr "Tres asaltos y no me gané ni un turno esperando. Al que no sabe dejar la mano en la empuñadura solo le quedan los dos turnos que tiene enfrente."
@@ -44494,7 +44494,7 @@ msgid "一回合不是一招，是几手的事。你看我这一回合——手�
 msgstr "Un asalto no es un golpe, son varios turnos. Mírame en este asalto: la mano en la empuñadura, sin desenvainar todavía."
 
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
-msgstr "¿El Sable del Sombrero Fantasma? Esos japoneses de sombrero de paja, cuando pelean, primero se quedan quietos como poste, con la mano en la empuñadura, y en todo un asalto no tiran ni un tajo. Crees que se asustó, y al asalto siguiente te cae su Un solo tajo, con otro tajo detrás. El viejo Shima, el del tablado, siempre lo dice: el sable no tiene prisa."
+msgstr "¿El Sable del Sombrero Fantasma? Esos japoneses de sombrero de paja, cuando pelean, primero se quedan quietos como poste, con la mano en la empuñadura, y en todo un asalto no tiran ni un tajo. Crees que se asustó, y al asalto siguiente te cae un solo tajo suyo, con otro tajo detrás. El viejo Shima, el del tablado, siempre lo dice: el sable no tiene prisa."
 
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
 msgstr "Si peleas con un japonés, no te le eches encima solo porque está quieto con la mano en la empuñadura. Se contiene un asalto, y en el siguiente es como si le saliera otra mano. Si le quieres pegar, pégale mientras tiene la mano en la empuñadura: ese asalto lo recibe gratis."
@@ -44509,7 +44509,7 @@ msgid "一个上了年纪的倭人，斗笠挂在背后，头发全白了，在�
 msgstr "Un japonés entrado en años, con el sombrero de paja colgado a la espalda y el pelo completamente blanco, atado en una coleta en la nuca. Está sentado con las piernas cruzadas en el borde del tablado, con la mano izquierda siempre en la empuñadura, mirando a los ronin jóvenes tajar los postes de madera golpe tras golpe; cuando a alguno se le adelanta el sable, da un golpecito en el suelo con la vaina.\n"
 
 msgid "老岛拿刀鞘在地板上敲了一下：早了。\n"
-msgstr "El viejo Shima da un golpecito en el suelo con la vaina: «Muy pronto».\n"
+msgstr "El viejo Shima da un golpecito en el suelo con la vaina: \"Muy pronto\".\n"
 
 msgid "老岛手按刀柄，闭着眼，像是睡着了；木桩那边一出刀，他眼皮就动一下。\n"
 msgstr "El viejo Shima tiene la mano en la empuñadura y los ojos cerrados, como si durmiera; cada vez que sale un sable junto a los postes, se le mueven los párpados.\n"
@@ -44590,7 +44590,7 @@ msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
 msgstr "...Has esperado. Un sable que puede volver a la vaina, eso es un sable. Ven aquí, a la piedra de afilar."
 
 msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
-msgstr "Traes heridas. En la sala de pulido no se practica con un sable herido. Cúrate y luego vuelve."
+msgstr "Traes heridas. En la sala de pulido no se practica con heridas. Cúrate y luego vuelve."
 
 msgid "这是鬼笠馆的刀。我只喂馆里的人。"
 msgstr "Este es el sable del Salón del Sombrero Fantasma. Solo se lo doy a la gente del salón."
@@ -44617,7 +44617,7 @@ msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过�
 msgstr "La pulidora de sables del Salón del Sombrero Fantasma; en el salón la llaman \"Okugata\". Todos los sables de los estantes que han salido de la vaina los afiló ella."
 
 msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
-msgstr "En la sala de pulido, pregúntale a Shizu por \"Dar golpes\": el que golpea primero pierde. Pon la mano en la empuñadura, pasa y espera a que ella golpee primero; luego devuélvele uno con el turno ganado esperando."
+msgstr "En la sala de pulido, haz \"Dar golpes\" con Shizu: el que golpea primero pierde. Pon la mano en la empuñadura, pasa y espera a que ella golpee primero; luego devuélvele uno con el turno ganado esperando."
 
 msgid "回研石边，看静磨刀。"
 msgstr "Vuelve a la piedra de afilar y mira cómo afila Shizu."
@@ -44725,7 +44725,7 @@ msgid "可一回合只按一次。两只手都按着的人，一手也出不去�
 msgstr "Pero la mano en la empuñadura, solo una vez por asalto. Quien tiene las dos manos en la empuñadura no saca ni un turno."
 
 msgid "这一下叫「待潮」。"
-msgstr "A esto se le llama \"Aguardar la marea\"."
+msgstr "A esto se le llama 'Aguardar la marea'."
 
 msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
 msgstr "La piedra de afilar está mojada, y el cojín todavía guarda la marca de alguien arrodillado. Ella no está.\n"
@@ -44824,7 +44824,7 @@ msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，�
 msgstr "...Me heriste. Así que el turno que gana un bloqueo sí puede herir. Ven a la mesa de pintar escudos y mírame pintar un águila."
 
 msgid "你一身是伤，再挨重的就真伤了。养好了再来。"
-msgstr "Estás lleno de heridas; si te llevas otro pesado te vas a lastimar de verdad. Cúrate y vuelve."
+msgstr "Estás {jugador:lleno|llena} de heridas; si te llevas otro pesado te vas a lastimar de verdad. Cúrate y vuelve."
 
 msgid "这是铁盾会的事。"
 msgstr "Esto es cosa de la Hermandad del Escudo de Hierro."
@@ -44884,7 +44884,7 @@ msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫�
 msgstr "Una mujer de Daqin de unos treinta y ocho o treinta y nueve años, con el pelo castaño trenzado en una sola trenza gruesa enrollada en la nuca y envuelta en un viejo paño azul. Ojos gris azulados y nariz alta, como los hombres de la hermandad. Lleva atado a la cintura un delantal de cuero salpicado de laca, roja, amarilla y negra, seca capa sobre capa. Entre los dedos tiene laca que no sale con agua, y la base del pulgar derecho está encallecida de tanto martillo. En la hermandad la llaman \"la Escudera\".\n"
 
 msgid "我不跟人比划。要喂招，问我「喂招」。"
-msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por \"Dar golpes\"."
+msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por 'Dar golpes'."
 
 msgid "莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
 msgstr "Livia. En la hermandad me dicen la Escudera; cuando el apodo pega, nadie usa el nombre.\n"
@@ -45013,10 +45013,10 @@ msgid "把盾放回案子上，接着描那只鹰的另一边翅膀。"
 msgstr " vuelve a dejar el escudo en la mesa y sigue pintando la otra ala del águila."
 
 msgid "这一剑，叫「展翼」。"
-msgstr "Este golpe se llama \"Alas abiertas\"."
+msgstr "Este golpe se llama 'Alas abiertas'."
 
 msgid "案子上摆着漆罐和刷子，莉维娅不在。没漆完的鹰，你不该动它。\n"
-msgstr "Sobre la mesa hay potes de laca y pinceles; Livia no está. El águila a medio pintar no te toca tocarla.\n"
+msgstr "Sobre la mesa hay potes de laca y pinceles; Livia no está. El águila a medio pintar no debes tocarla.\n"
 
 msgid "一张长案子，上头摆着漆罐、刷子和一面描了一半的盾：一只鹰，一边翅膀漆好了，一边还只是炭笔的线。\n"
 msgstr "Una mesa larga con potes de laca, pinceles y un escudo pintado a medias: un águila con un ala ya lacada y la otra todavía en trazos de carbón.\n"
@@ -45484,7 +45484,7 @@ msgid "答应她，不告诉安敦"
 msgstr "Aceptar y no contárselo a Andun"
 
 msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
-msgstr "Aceptar subir con Livia al acantilado y, por ella, ocultárselo a tu maestro.\nSolo lo sabrán vosotros dos; Andun no lo sabrá.\n¿Aceptas?"
+msgstr "Aceptar subir con Livia al acantilado y, por ella, ocultárselo a tu Shifu.\nSolo lo sabréis vosotros dos; Andun no lo sabrá.\n¿Aceptas?"
 
 msgid "点了点头，把旧盾靠回墙角。"
 msgstr " asiente y vuelve a apoyar el viejo escudo en el rincón."
@@ -45589,7 +45589,7 @@ msgid "鹰飞了十年，也该收一收翅膀了。"
 msgstr "El águila lleva diez años volando. Ya es hora de que pliegue un poco las alas."
 
 msgid "那一招，往后叫「敛翼」吧。盾还那样举，剑还从盾底下出，只是翅膀收着。"
-msgstr "Ese movimiento, de ahora en adelante, llámalo \"Alas plegadas\". El escudo se alza igual, la espada sale igual por debajo, solo que con las alas plegadas."
+msgstr "Ese movimiento, de ahora en adelante, llámalo 'Alas plegadas'. El escudo se alza igual, la espada sale igual por debajo, solo que con las alas plegadas."
 
 msgid "把手里那支漆笔递给你。笔杆是一截鹰羽的翎管。"
 msgstr " te tiende el pincel que tiene en la mano. El mango es un cañón de pluma de águila."
@@ -45616,7 +45616,7 @@ msgid "天亮的时候风停了。她推门出来，看了一会儿崖边那十�
 msgstr "Al amanecer el viento ha amainado. Ella empuja la puerta y sale, y se queda un rato mirando los diez escudos del borde del acantilado. Todas las águilas tienen las alas abiertas, hacia el mar del oeste.\n"
 
 msgid "那一招，还叫「展翼」。会首要的鹰，翅膀都得展着。"
-msgstr "Ese movimiento sigue llamándose \"Alas abiertas\". El jefe quiere todas las águilas con las alas abiertas."
+msgstr "Ese movimiento sigue llamándose 'Alas abiertas'. El jefe quiere todas las águilas con las alas abiertas."
 
 msgid "从怀里摸出一片巴掌大的旧盾片，递给你。"
 msgstr " saca del pecho un pedazo de escudo viejo del tamaño de la palma y te lo da."
