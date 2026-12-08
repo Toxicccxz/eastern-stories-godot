@@ -43717,7 +43717,7 @@ msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不�
 msgstr "Primeiro leve um: se o oponente te acerta, siga esse golpe e cobre um turno de volta; sem golpe, sem turno extra."
 
 msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
-msgstr "A Mão de pimenta? A mão de um mendigo não tem segredo além deste: primeiro leve um. Seu soco me acerta, e eu me grudo seguindo esse soco — \"Subir pelo porrete\" — e cobro um turno de volta."
+msgstr "A Mão de pimenta? A mão de um mendigo não tem segredo além deste: primeiro leve um. Seu soco me acerta, e eu me grudo seguindo esse soco — 'Subir pelo porrete' — e cobro um turno de volta."
 
 msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
 msgstr "Então esse turno é mendigado. Se você não me bate, não cobro nada; se erra, ou se eu aparo, também não: só conta se acertar."
@@ -43974,7 +43974,7 @@ msgid "三手，讨满了，血也还剩着。……行。到船头去，看我�
 msgstr "Três turnos, todos cobrados, e ainda sobra sangue. ...Está bem. Vá até a proa e veja como eu solto a amarra."
 
 msgid "你一身是伤，再挨就真伤了。养好了再来。"
-msgstr "A Mão de pimenta? A mão de um mendigo não tem segredo além deste: primeiro leve um. Seu soco me acerta, e eu me grudo seguindo esse soco — 'Subir pelo porrete' — e cobro um turno de volta."
+msgstr "Você está {jogador:cheio|cheia} de ferimentos; se apanhar mais, vai se machucar de verdade. Cure-se e volte."
 
 msgid "这是花紫会的手艺，我只拆给花紫会的人。"
 msgstr "Este é o ofício da Irmandade dos Mendigos. Só desmonto ele para a gente da Irmandade."
