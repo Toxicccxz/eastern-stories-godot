@@ -47,6 +47,11 @@ class ConvertTest(unittest.TestCase):
             "风把萧辟尘送回了家。": "風把蕭辟塵送回了家。",
             "丑阴鬼卒": "丑陰鬼卒",
             "车上的箱子一只只吊进去": "車上的箱子一隻隻吊進去",
+            "这里不比刀。要喂招，回研刀房来。": "這裡不比刀。要餵招，回研刀房來。",
+            "船要停，就系缆。": "船要停，就繫纜。",
+            "碑前的纸灰早被雨水冲没了。": "碑前的紙灰早被雨水沖沒了。",
+            "摸上去是湿的。": "摸上去是濕的。",
+            "会首只收替我们站过门口的人": "會首只收替我們站過門口的人",
             "草原先黑，天后黑。": "草原先黑，天後黑。",
         }
         for source, expected in cases.items():
@@ -61,6 +66,7 @@ class ConvertTest(unittest.TestCase):
         self.assertEqual(self.converter.convert("切出窗口时暂停", interface=True), "切出視窗時暫停")
         self.assertEqual(self.converter.convert("语言已切换，但这项设置未能保存。", interface=True), "語言已切換，但這項設定未能儲存。")
         self.assertEqual(self.converter.convert("返回主菜单", interface=False), "返回主選單")
+        self.assertEqual(self.converter.convert("这块屏幕放不下", interface=True), "這塊螢幕放不下")
 
 
 if __name__ == "__main__":

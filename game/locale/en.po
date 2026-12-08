@@ -42634,34 +42634,34 @@ msgid "换刀"
 msgstr "Keep Switching"
 
 msgid "刀不停：这一手换一招，就多一手；一招使两遍，刀就断了。"
-msgstr "The blade never stops: change your move each time and you gain a move; use one move twice and the chain breaks."
+msgstr "The blade never stops: change your move each beat and you gain a beat; use one move twice and the chain breaks."
 
 msgid "春风快意刀？咱们走镖的刀，讲究一个不停：这一刀砍出去，下一刀就换一招——换了招，手上就多出一刀来。"
-msgstr "The Spring Blade? An escort's blade is about one thing: never stopping. One cut goes out, and the next is a different move — change your move, and there's an extra cut in your hand."
+msgstr "The Spring Blade? An escort's blade is about one thing: never stopping. One cut goes out, and the next is a different move—change your move, and there's an extra cut in your hand."
 
 msgid "最忌讳一招使两遍。同一招砍第二回，刀就断了，多出来的那一刀也就没了。"
-msgstr "Worst thing you can do is use one move twice. Swing the same move a second time and the chain breaks — and that extra cut is gone."
+msgstr "Worst thing you can do is use one move twice. Swing the same move a second time and the chain breaks—and that extra cut is gone."
 
 msgid "可刀多了不见得砍得准。七招里只有一招是守的，连起来就顾不上守——对面出虚的，你那一刀十有八九砍偏。走镖的人，宁可多挨一下，也要刀不停。"
-msgstr "But more cuts don't mean truer ones. Only one of the seven moves is a guard, so once you're chaining you can't keep guarding — when the other side feints, nine times in ten your cut goes wide. An escort would rather take an extra hit than let the blade stop."
+msgstr "But more cuts don't mean truer ones. Only one of the seven moves is a guard, so once you're chaining you can't keep guarding—when the other side feints, nine times in ten your cut goes wide. An escort would rather take an extra hit than let the blade stop."
 
 msgid "想进镖局？陈镖头只看{requires}——走镖危险，没胆子的他不收。先跟我拆几刀也行。"
-msgstr "Want to join the agency? Chief Chen only looks at {requires} — escorting is dangerous, and he won't take anyone without nerve. You can trade a few cuts with me first if you like."
+msgstr "Want to join the agency? Chief Chen only looks at {requires}—escorting is dangerous, and he won't take anyone without nerve. You can trade a few cuts with me first if you like."
 
 msgid "行，拆三回合，刀背朝外，伤不着你。"
-msgstr "All right, three rounds, back of the blade out — I won't hurt you."
+msgstr "All right, three rounds, back of the blade out—I won't hurt you."
 
 msgid "看见没有？我这一刀换了招，手上就多出一刀——这就叫「连」。春风快意刀的刀，是这么连起来的。"
-msgstr "See that? I changed moves with that cut, and there was an extra one in my hand — that's what we call the \"Chain\". That's how the Spring Blade strings together."
+msgstr "See that? I changed moves with that cut, and there was an extra one in my hand—that's what we call the \"Chain\". That's how the Spring Blade strings together."
 
 msgid "三回合我的刀一回都没连上——刀一停，或是一招使了两遍，就断了，只剩底下那两手。你看，断了就是这个样子。"
-msgstr "Three rounds and my blade never chained once — let it stop, or use one move twice, and it breaks, leaving just the two moves you'd have anyway. See? That's what broken looks like."
+msgstr "Three rounds and my blade never chained once—let it stop, or use one move twice, and it breaks, leaving just the two moves you'd have anyway. See? That's what broken looks like."
 
 msgid "你那一刀换得好，连上了。记着：换招，别使两遍。"
-msgstr "You switched well on that cut — it chained. Remember: change your move, never the same one twice."
+msgstr "You switched well on that cut—it chained. Remember: change your move, never the same one twice."
 
 msgid "你身上带着伤，拆什么刀？先去药店抓副药。"
-msgstr "You're hurt — what are you doing trading cuts? Go to the apothecary and get some medicine first."
+msgstr "You're hurt—what are you doing trading cuts? Go to the apothecary and get some medicine first."
 
 msgid "你是别派的人，镖局的规矩，不跟外人过招。"
 msgstr "You're from another school. Agency rules: we don't spar with outsiders."
@@ -42670,25 +42670,25 @@ msgid "一回合不是一刀，是几手的事。你出一手，我出一手；�
 msgstr "A round isn't one cut, it's a few moves. You make a move, I make a move; whoever's blade doesn't stop gets one more."
 
 msgid "看好了：这一刀换一招，下一刀再换一招——刀不停，就多出一刀来。"
-msgstr "Watch: this cut is one move, the next is another — the blade doesn't stop, so out comes an extra cut."
+msgstr "Watch: this cut is one move, the next is another—the blade doesn't stop, so out comes an extra cut."
 
 msgid "最后一回合。你也试试，一手换一招，别使两遍。"
 msgstr "Last round. You try it too: a different move each time, never the same twice."
 
 msgid "春风快意刀？镖局的趟子手来喝茶，嘴上就没停过：一刀砍出去，下一刀准换一招，刀从来不停。"
-msgstr "The Spring Blade? The agency's runners come in for tea and never stop talking about it: one cut goes out, and the next is sure to be a different move — the blade never stops."
+msgstr "The Spring Blade? The agency's runners come in for tea and never stop talking about it: one cut goes out, and the next is sure to be a different move—the blade never stops."
 
 msgid "我跟镖局的趟子手过过手。他们的刀快是快，最怕一招使两遍——刀一断，后面那一手就没了。想拜陈镖头？他只看{requires}。"
-msgstr "I've traded blows with the agency's runners. Fast blades, all right, but what they dread is using one move twice — once the chain breaks, that next move is gone. Want to study under Chief Chen? He only looks at {requires}."
+msgstr "I've traded blows with the agency's runners. Fast blades, all right, but what they dread is using one move twice—once the chain breaks, that next move is gone. Want to study under Chief Chen? He only looks at {requires}."
 
 msgid "振远的刀我挨过一回——脸上这一道就是。那刀一招接一招，招招不一样，你刚看清这一招，下一招已经换了。可它不大顾着守：那一回，我也还了他一下。"
-msgstr "I took a Far-Road blade once — this scar on my face is it. One move after another, every one different; by the time you've seen one, the next has already changed. But it doesn't mind its guard much: that time, I gave him one back."
+msgstr "I took a Far-Road blade once—this scar on my face is it. One move after another, every one different; by the time you've seen one, the next has already changed. But it doesn't mind its guard much: that time, I gave him one back."
 
 msgid "振远的刀？花里胡哨。七招名字一个比一个酸，什么醉啊痴啊的——要我说，剔骨头还不如我这把钢刀。"
-msgstr "Far-Road's blade? All show. Seven move names, each more mawkish than the last — drunk this, smitten that. If you ask me, it's no match for this cleaver of mine when it comes to boning meat."
+msgstr "Far-Road's blade? All show. Seven move names, each more mawkish than the last—drunk this, smitten that. If you ask me, it's no match for this cleaver of mine when it comes to boning meat."
 
 msgid "木桩 · 练刀"
-msgstr "Posts · Practise the Saber"
+msgstr "Posts · Practice the Saber"
 
 msgid "镖局后院"
 msgstr "Escort Agency Back Yard"
@@ -42763,7 +42763,7 @@ msgid "进账房，问温芦雪「春风拂人醉」。"
 msgstr "Go into the counting room and ask Wen Luxue about \"Drunk on the Breeze.\""
 
 msgid "账房里算账的是陈剑秋的妻子温芦雪，镖局的人叫她师娘。她隔着窗子看出你连来的那一刀砍偏了。"
-msgstr "The one keeping the accounts is Chen Jianqiu's wife, Wen Luxue; the agency's people call her Mistress. Through the window she saw that the cut your chain won went wide."
+msgstr "The one keeping the accounts is Chen Jianqiu's wife, Wen Luxue; the agency's people call her the chief's wife. Through the window she saw that the cut your chain won went wide."
 
 msgid "和温芦雪拆三回合。她只出虚招——看看你连来的那几刀落在哪儿。"
 msgstr "Spend three rounds with Wen Luxue. She throws only feints—see where the cuts your chain wins land."
@@ -42772,7 +42772,7 @@ msgid "她从墙上取下陈剑秋的刀，要喂你几招：「连，只认你�
 msgstr "She takes Chen Jianqiu's blade down from the wall to feed you a few moves: \"Chain only cares that you changed your move, not whether you changed it to the right one.\""
 
 msgid "再问温芦雪「第八招」。"
-msgstr "Ask Wen Luxue about \"the Eighth Move.\""
+msgstr "Ask Wen Luxue about \"The Eighth Move.\""
 
 msgid "春风快意刀原有八招。第八招温家只传女儿，陈剑秋从没问过。她教给了你，叫它「长亭送人远」。"
 msgstr "The Spring Blade once had eight moves. The Wen family passed the eighth only to its daughters, and Chen Jianqiu never asked. She taught it to you and called it \"Farewell at the Long Pavilion.\""
@@ -42784,7 +42784,7 @@ msgid "木桩"
 msgstr "Wooden Posts"
 
 msgid "练刀"
-msgstr "Practise the Saber"
+msgstr "Practice the Saber"
 
 msgid "你对着木桩走了一趟春风快意刀。刀刀换招，一刀快过一刀，最后那一刀砍在桩上，「笃」的一声。\n"
 msgstr "You run through the Spring Blade at the posts. Each cut a new move, each faster than the last, and the final one bites into the post with a dull thunk.\n"
@@ -42808,7 +42808,7 @@ msgid "振远镖局内掌柜"
 msgstr "Steward of the Far-Road Escorts"
 
 msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
-msgstr "Wen Luxue is in her thirties, in a plain blue cotton jacket with one cuff turned back, an abacus always at her elbow. The agency's people call her Mistress, and the escort chiefs stand up straight when they hand in their accounts. She never looks up while she works the books, but if anyone in the yard cuts wide, she can hear it through the window.\n"
+msgstr "Wen Luxue is in her thirties, in a plain blue cotton jacket with one cuff turned back, an abacus always at her elbow. The agency's people call her the chief's wife, and the escort chiefs stand up straight when they hand in their accounts. She never looks up while she works the books, but if anyone in the yard cuts wide, she can hear it through the window.\n"
 
 msgid "内掌柜"
 msgstr "Steward"
@@ -42889,7 +42889,7 @@ msgid "我娘家姓温。别的没什么好说的。"
 msgstr "I was born a Wen. There's nothing more to say."
 
 msgid "剑秋的刀快，人也直。镖局的事他管，账我管。"
-msgstr "Jianqiu's blade is quick and so is his temper—honest, I mean. He runs the escorts; I run the books."
+msgstr "Jianqiu's blade is quick, and the man himself is straightforward. He runs the escorts; I run the books."
 
 msgid "芦雪"
 msgstr "Luxue"
@@ -42910,7 +42910,7 @@ msgid "镖局后面是一片夯土的院子，地上的土被脚板踩得又平�
 msgstr "Behind the escort agency lies a yard of rammed earth, trodden flat and hard by years of feet. Two wooden posts stand against the wall, covered in criss-crossing cuts, the new over the old. Along the west side runs the counting room, its window facing the posts, an abacus resting on the sill; the wing room to the east has a bamboo blind over its door. A water vat stands in the corner with a blade-cloth draped over its rim. North is the agency's main hall.\n"
 
 msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
-msgstr "The counting room is small; a long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard; pushed half open, it lets whoever sits at the table see plainly who is practising out there and how well. On the wall hangs a blade, its scabbard wound with a faded red tassel.\n"
+msgstr "The counting room is small; a long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard; pushed half open, it lets whoever sits at the table see plainly who is practicing out there and how well. On the wall hangs a blade, its scabbard wound with a faded red tassel.\n"
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "The wing room is kept spotless. A bed, a clothes chest, and under the window a dressing table with no powder on it—only a bronze mirror and a wooden comb. Pinned to the wall by the bed is a yellowed painting of reeds: a riverbank, the reed flowers white as snow.\n"
@@ -43282,7 +43282,7 @@ msgid "接着磨"
 msgstr "Keep grinding"
 
 msgid "窗外的桃林起了一阵风，又停了。你手里的墨越磨越慢，越磨越匀。\n"
-msgstr "A wind rises in the Peach Grove outside the window and dies down again. The ink in your hand turns slower and slower, smoother and smoother.\n"
+msgstr "A wind rises in the Peach Grove outside the window and dies down again. Your hand grinds slower and slower, and the ink grows smoother and smoother.\n"
 
 msgid "手腕酸了，灯芯也短了一截。你："
 msgstr "Your wrist aches, and the wick has burned down a little. You:"
@@ -43342,13 +43342,13 @@ msgid "锋藏在里头，不露出来。别人看你停住了，其实你是收�
 msgstr "The tip stays inside; it never shows. To others you look as if you've stopped. In truth you've drawn it back."
 
 msgid "秃笔"
-msgstr "worn brush"
+msgstr "Worn Brush"
 
 msgid "我写了十年的笔。不必用，收着就好。"
 msgstr "I wrote with that brush for ten years. You needn't use it. Just keep it."
 
 msgid "字帖"
-msgstr "copybook"
+msgstr "Copybook"
 
 msgid "临一临。收笔的时候，想着它。"
 msgstr "Copy it a few times. When you end a stroke, think of it."
@@ -43467,7 +43467,7 @@ msgid "温氏之墓"
 msgstr "Grave of the Wen Family"
 
 msgid "柜台 · 投宿"
-msgstr "Counter · Take a room"
+msgstr "Counter · Take a Room"
 
 msgid "「孤灯照人眠」"
 msgstr "\"A Lone Lamp Lights the Sleeper\""
@@ -43482,22 +43482,22 @@ msgid "$N刀势一敛，使出「孤灯照人眠」，这一刀像夜里的一�
 msgstr "$N's blade draws in—then, in \"A Lone Lamp Lights the Sleeper,\" the cut comes like a lamp in the night, without a sound, and falls right on the place $n left open!"
 
 msgid "振远的师娘？前些日子去雪亭镇的土地庙进香，回来那天在我这儿歇了歇脚。一壶茶从晌午坐到天黑，一句话也没说。"
-msgstr "Far-Road's Mistress? A while back she went to burn incense at the Earth God Shrine in Snow Pavilion. The day she came back she rested here. Sat over one pot of tea from noon till dark and didn't say a word."
+msgstr "The Far-Road chief's wife? A while back she went to burn incense at the Earth God Shrine in Snow Pavilion. The day she came back she rested here. Sat over one pot of tea from noon till dark and didn't say a word."
 
 msgid "师娘"
-msgstr "The Mistress"
+msgstr "The Chief's Wife"
 
 msgid "师娘那一趟进香，是你跟着去的？刀柄上那根红穗子还在。镖头说多亏你——咱们走镖的，跟人出门，就得把人好好地带回来。"
-msgstr "That trip the Mistress made to burn incense—you went with her? The red tassel's still on her hilt. The chief says it's thanks to you. Our trade: you go out with someone, you bring them back whole."
+msgstr "That trip the chief's wife made to burn incense—you went with her? The red tassel's still on her hilt. The chief says it's thanks to you. Our trade: you go out with someone, you bring them back whole."
 
 msgid "师娘刀柄上那根红穗子不见了。问她，她说路上丢了。……咱们走镖的，不该看的不看，不该问的不问。"
-msgstr "The red tassel on the Mistress's hilt is gone. Ask her and she says she lost it on the road. ... In our trade, what you shouldn't see, you don't; what you shouldn't ask, you don't."
+msgstr "The red tassel on the chief's wife's hilt is gone. Ask her and she says she lost it on the road. ... In our trade, what you shouldn't see, you don't; what you shouldn't ask, you don't."
 
 msgid "振远账房的墙上挂着一把刀，刀柄上空着。每年清明，师娘都说去雪亭镇的土地庙进香，回来总比说好的晚一天。"
-msgstr "A blade hangs on the wall of the Far-Road counting room, its hilt bare. Every Qingming, the Mistress says she is going to burn incense at the Earth God Shrine in Snow Pavilion, and she always comes back a day later than she said."
+msgstr "A blade hangs on the wall of the Far-Road counting room, its hilt bare. Every Qingming, the chief's wife says she is going to burn incense at the Earth God Shrine in Snow Pavilion, and she always comes back a day later than she said."
 
 msgid "振远账房的墙上挂着一把刀，刀柄上缠着一根旧红穗子。每年清明，师娘都说去雪亭镇的土地庙进香，一个人去，一个人回来。"
-msgstr "A blade hangs on the wall of the Far-Road counting room, an old red tassel wound round its hilt. Every Qingming, the Mistress says she is going to burn incense at the Earth God Shrine in Snow Pavilion. She goes alone, and comes back alone."
+msgstr "A blade hangs on the wall of the Far-Road counting room, an old red tassel wound round its hilt. Every Qingming, the chief's wife says she is going to burn incense at the Earth God Shrine in Snow Pavilion. She goes alone, and comes back alone."
 
 msgid "温家坟"
 msgstr "The Wen Family Grave"
@@ -43791,31 +43791,31 @@ msgid "讨打"
 msgstr "Asking for It"
 
 msgid "先挨一下：对方打中你，你就顺着那一下讨回一手；不挨打，就没有这一手。"
-msgstr "Take one first: when they hit you, ride that blow and beg a move back; no hit, no extra move."
+msgstr "Take one first: when they hit you, ride that blow and beg a beat back; no hit, no extra beat."
 
 msgid "麻香手？叫花子的手，没别的门道：先挨一下。你一拳打中我，我就顺着你那一拳贴上去——随棍上身，讨回一手。"
-msgstr "Pepper Hand? A beggar's hand has no secret but this: take one first. Your punch lands on me, and I ride that punch straight in — Up the Stick — and beg a move back."
+msgstr "Pepper Hand? A beggar's hand has no secret but this: take one first. Your punch lands on me, and I ride that punch straight in—Up the Stick—and beg a beat back."
 
 msgid "所以这一手是讨来的。你不打我，我讨不着；你打空了，或是叫我架住了，也讨不着——非得挨上才算。"
-msgstr "So that move is begged. Don't hit me and I get nothing; miss, or let me parry you, and I still get nothing — it only counts if it lands."
+msgstr "So that beat is begged. Don't hit me and I get nothing; miss, or let me parry you, and I still get nothing—it only counts if it lands."
 
 msgid "可讨来的那一手，是拿血换的。对面出手越重，那一下越贵：挨一记重的才换回一手，不划算。碰上只守不打、只晃不实的人，一手也讨不着。"
-msgstr "But a begged move is paid for in blood. The harder they strike, the dearer it comes: take a heavy blow for one move back and you've made a bad trade. Against someone who only guards and never hits, or only feints and never lands, you won't beg a single move."
+msgstr "But a begged beat is paid for in blood. The harder they strike, the dearer it comes: take a heavy blow for one beat back and you've made a bad trade. Against someone who only guards and never hits, or only feints and never lands, you won't beg a single beat."
 
 msgid "想进花紫会？龙头只收穷的，身上掏得出一百文的，他不要。先跟我拆几招也行，老叫花这把骨头挨得起。"
-msgstr "Want to join the Beggars' Guild? The Dragon Head only takes the poor — if you can dig a hundred coppers out of your pockets, he won't have you. You can trade a few moves with me first, though; these old bones can take it."
+msgstr "Want to join the Beggars' Guild? The Dragon Head only takes the poor—if you can dig a hundred coppers out of your pockets, he won't have you. You can trade a few moves with me first, though; these old bones can take it."
 
 msgid "行，拆三回合。你只管往我身上招呼，老叫花挨打挨惯了。"
-msgstr "All right, three rounds. Just lay into me — this old beggar is used to a beating."
+msgstr "All right, three rounds. Just lay into me—this old beggar is used to a beating."
 
 msgid "看见没有？你打中我那一下，我就顺着贴上去，讨回一手——这就叫「讨」。麻香手的手，是挨打挨出来的。"
-msgstr "See that? You hit me, and I rode that blow in and begged a move back — that's what we call \"Alms\". The Pepper Hand's moves are beaten out of you, one blow at a time."
+msgstr "See that? You hit me, and I rode that blow in and begged a beat back—that's what we call \"Alms\". The Pepper Hand's moves are beaten out of you, one blow at a time."
 
 msgid "三回合你一下也没打着我——你不打我，我就讨不着，只剩底下那两手。麻香手碰上不出手的人，就是这个样子。"
-msgstr "Three rounds and you didn't touch me once — don't hit me and I can't beg a thing, so I'm left with the two moves I'd have anyway. That's the Pepper Hand against someone who won't strike."
+msgstr "Three rounds and you didn't touch me once—don't hit me and I can't beg a thing, so I'm left with the two beats I'd have anyway. That's the Pepper Hand against someone who won't strike."
 
 msgid "你挨了我那一下，顺手就讨回来了，讨得对。记着：挨得值，才讨。"
-msgstr "You took that one from me and begged it straight back — rightly begged. Remember: only take a blow that's worth it."
+msgstr "You took that one from me and begged it straight back—rightly begged. Remember: only take a blow that's worth it."
 
 msgid "你身上带着伤，挨不起打。先去把伤养好再来。"
 msgstr "You're hurt; you can't afford a beating. Go heal up first, then come back."
@@ -43824,7 +43824,7 @@ msgid "你是别派的人。叫花子的手艺，不拆给外人看。"
 msgstr "You're from another school. A beggar's craft isn't shown to outsiders."
 
 msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁挨了打还站得住，谁就多一手。"
-msgstr "A round isn't one move, it's a few. You make a move, I make a move; whoever takes a blow and stays on their feet gets one more."
+msgstr "A round isn't one move, it's a few beats. You spend a beat, I spend a beat; whoever takes a blow and stays on their feet gets one more beat."
 
 msgid "来，往我身上打。打中了，看我怎么顺着你那一下贴上来。"
 msgstr "Come on, hit me. When it lands, watch how I ride your blow straight in."
@@ -43833,13 +43833,13 @@ msgid "最后一回合。你也试试：让我打中你一下，再顺着讨回�
 msgstr "Last round. You try it too: let me land one on you, then ride it back."
 
 msgid "麻香手？井边那个瓢儿张就会。前些天有个愣头青揍了他一拳，他顺着那一拳就贴上去了，反手一抓，那小子半天没缓过气来。"
-msgstr "The Pepper Hand? Ladle Zhang by the well knows it. A few days ago some hothead punched him, and he rode that punch straight in, grabbed back — the lad couldn't catch his breath for ages."
+msgstr "The Pepper Hand? Ladle Zhang by the well knows it. A few days ago some hothead punched him, and he rode that punch straight in, grabbed back—the lad couldn't catch his breath for ages."
 
 msgid "花紫会的叫花子打架，跟别人反着来：别人怕挨打，他们等着挨打，挨一下还一手。可挨得多了，也是要躺下的。"
-msgstr "Beggars' Guild beggars fight backwards: everyone else is afraid of being hit, they wait for it — take one, give one back. Take enough, though, and they go down like anyone."
+msgstr "Beggars' Guild beggars fight backwards: everyone else is afraid of being hit, they wait for it—take a blow, get a beat back. Take enough, though, and they go down like anyone."
 
 msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
-msgstr "Those beggars' hands are hard to parry — you can't block them, and the claws are in your face. But they can't take a heavy one: I landed the back of my blade square on one, and what he begged back after that was soft. Want to join their Dragon Head? I hear he only takes people with no money on them."
+msgstr "Those beggars' hands are hard to parry—you can't block them, and the claws are in your face. But they can't take a heavy one: I landed the back of my blade square on one, and what he begged back after that was soft. Want to join their Dragon Head? I hear he only takes people with no money on them."
 
 msgid "瓢儿张"
 msgstr "Ladle Zhang"
@@ -43848,7 +43848,7 @@ msgid "花紫会五结弟子"
 msgstr "Five-Knot Disciple of the Beggars' Guild"
 
 msgid "瓢儿张是个干瘦的老叫花子，腰里挂着一只豁了口的水瓢，皮酒囊上打着五个结。他成天蹲在南门广场的井台边上，人家打水，他就把瓢伸过去讨一口。他脸上、胳膊上青一块紫一块，旧伤叠着新伤，自己倒不在乎：「挨一下，讨一口，不亏。」\n"
-msgstr "Ladle Zhang is a scrawny old beggar with a chipped water ladle hanging at his waist and five knots tied in his wineskin. He squats by the well on South Gate Square all day, and whenever someone draws water he holds out the ladle for a mouthful. His face and arms are blotched blue and purple, old bruises under new, and he doesn't mind a bit: \"Take a blow, beg a sip — no loss.\"\n"
+msgstr "Ladle Zhang is a scrawny old beggar with a chipped water ladle hanging at his waist and five knots tied in his wineskin. He squats by the well on South Gate Square all day, and whenever someone draws water he holds out the ladle for a mouthful. His face and arms are blotched blue and purple, old bruises under new, and he doesn't mind a bit: \"Take a blow, beg a sip—no loss.\"\n"
 
 msgid "人家叫我瓢儿张。瓢是讨水的瓢，张是我爹的姓。\n"
 msgstr "People call me Ladle Zhang. The ladle's for begging water; Zhang was my father's name.\n"
@@ -43866,7 +43866,7 @@ msgid "瓢"
 msgstr "Ladle"
 
 msgid "这瓢跟了我三十年，豁口是替人挡了一棍挡出来的。棍子没打着人，打着瓢了。\n"
-msgstr "This ladle's been with me thirty years. The chip came from stopping a stick meant for somebody — the stick missed the man and hit the ladle.\n"
+msgstr "This ladle's been with me thirty years. The chip came from stopping a stick meant for somebody—the stick missed the man and hit the ladle.\n"
 
 msgid "瓢儿张把水瓢伸到打水的人桶边，讨了一口，咂咂嘴。\n"
 msgstr "Ladle Zhang holds his ladle out to someone's bucket, begs a mouthful, and smacks his lips.\n"
@@ -44006,16 +44006,16 @@ msgid "你的内力不够，使不出「解缆」。"
 msgstr "Your Inner Force isn't enough to use \"Slipping the Mooring.\""
 
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
-msgstr "$N {N:let|lets} both hands go slack and {N:lean|leans} back, like a boat slipped from its mooring, letting the water push it half a foot off — waiting for the blow across the way to come."
+msgstr "$N {N:let|lets} both hands go slack and {N:lean|leans} back, like a boat slipped from its mooring, letting the water push it half a foot off—waiting for the blow across the way to come."
 
 msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
-msgstr "Take a guard: this round, your opponent's next move — landed, parried or dodged — begs you a move back (at most one extra move a round); if your opponent has no move left this round, the guard is wasted. Uses {force} Inner Force"
+msgstr "Take a guard: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round); if your opponent has no beat left this round, the guard is wasted. Uses {force} Inner Force"
 
 msgid "两边收了手。"
 msgstr "Both sides lower their hands."
 
 msgid "$N守了一回合，对面没有再出手——这一下白摆了。"
-msgstr "$N {N:hold|holds} the guard all round, but no move comes from across the way — that one was wasted."
+msgstr "$N {N:hold|holds} the guard all round, but no move comes from across the way—that one was wasted."
 
 msgid "你向{npc}请教「{row}」。"
 msgstr "You ask {npc} for \"{row}.\""
@@ -44024,31 +44024,31 @@ msgid "专挑重招"
 msgstr "Picks the Heavy Ones"
 
 msgid "船上站不稳。我不跟你比谁打得重——我专拣重的打你。"
-msgstr "You can't stand steady on a boat. I won't see who hits harder — I'll pick the heavy ones and hit you with those."
+msgstr "You can't stand steady on a boat. I won't see who hits harder—I'll pick the heavy ones and hit you with those."
 
 msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
-msgstr "Beg three moves back off my hands, and don't lose half your blood doing it. Get all three and I'll nod; fall short and the sky gets light, and you come back tomorrow night."
+msgstr "Beg three beats back off my hands, and don't lose half your blood doing it. Get all three and I'll nod; fall short and the sky gets light, and you come back tomorrow night."
 
 msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
-msgstr "When a heavy one comes, taking it square means trading a big mouthful of blood for one move — a bad deal. When a light one comes, let it land and ride it back. Light or heavy, you can see it in my hand before I strike."
+msgstr "When a heavy one comes, taking it square means trading a big mouthful of blood for one beat—a bad deal. When a light one comes, let it land and ride it back. Light or heavy, you can see it in my hand before I strike."
 
 msgid "什么时候该挨，什么时候不该挨，你自己看。"
-msgstr "When to take a blow and when not to — you work it out."
+msgstr "When to take a blow and when not to—you work it out."
 
 msgid "讨三手"
-msgstr "Beg Three Moves"
+msgstr "Beg Three Beats"
 
 msgid "上船。站稳了。"
 msgstr "Get on the boat. Stand steady."
 
 msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
-msgstr "Half your blood paid out and three moves still not begged — that's a losing deal. The sky's getting light. Come back tomorrow night."
+msgstr "Half your blood paid out and three beats still not begged—that's a losing deal. The sky's getting light. Come back tomorrow night."
 
 msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
-msgstr "Stop. Three moves still not begged — that's it for tonight. Go and rest, and come back tomorrow night."
+msgstr "Stop. Three beats still not begged—that's it for tonight. Go and rest, and come back tomorrow night."
 
 msgid "三手，讨满了，血也还剩着。……行。到船头去，看我解缆。"
-msgstr "Three moves, all begged back, and blood to spare. ...Fine. Go to the bow and watch me slip the mooring."
+msgstr "Three beats, all begged back, and blood to spare. ...Fine. Go to the bow and watch me slip the mooring."
 
 msgid "你一身是伤，再挨就真伤了。养好了再来。"
 msgstr "You're covered in wounds; take any more and you'll really be hurt. Heal up and come back."
@@ -44060,22 +44060,22 @@ msgid "井边人多，不动手。夜里到船上来。"
 msgstr "Too many people at the well. I don't fight here. Come to the boat at night."
 
 msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
-msgstr "Beg three moves back off {npc}'s hands without losing half your blood; she picks her heavy moves to hit you with. Fall short and that's it for the night — come back the next night, no penalty."
+msgstr "Beg three beats back off {npc}'s hands without losing half your blood; she picks her heavy moves to hit you with. Fall short and that's it for the night—come back the next night, no penalty."
 
 msgid "今夜就到这儿了。回去歇着，明晚再来。"
 msgstr "That's it for tonight. Go and rest, and come back tomorrow night."
 
 msgid "第一手。我来了。"
-msgstr "First move. Here I come."
+msgstr "First beat. Here I come."
 
 msgid "重的来了，你挨还是不挨？"
 msgstr "Here comes a heavy one. Will you take it or not?"
 
 msgid "讨来的手要用出去，攥在手里不算数。"
-msgstr "A move you beg has to be spent. Clutched in your hand, it doesn't count."
+msgstr "A beat you beg has to be spent. Clutched in your hand, it doesn't count."
 
 msgid "看清楚我手上是轻是重。"
-msgstr "Look hard at my hand — light or heavy."
+msgstr "Look hard at my hand—light or heavy."
 
 msgid "天快亮了。"
 msgstr "The sky's getting light."
@@ -44096,16 +44096,16 @@ msgid "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘�
 msgstr "The knots that tie the cups to the well rope are hers. The Beggars' Guild calls her \"Dragon Head's Lady\"; she only says she ties cord knots."
 
 msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
-msgstr "At night, on the awning boat on the south shore of Green Willow Lake, beg three moves back off Seventh Sister's hands without losing half your blood."
+msgstr "At night, on the awning boat on the south shore of Green Willow Lake, beg three beats back off Seventh Sister's hands without losing half your blood."
 
 msgid "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。"
-msgstr "She says you pay too much for the blows you take: \"Taking blows is a beggar's lot; taking them at a bad price is his own stupidity.\" She picks the heavy moves to hit you with — when to take a blow and when not to, you work it out."
+msgstr "She says you pay too much for the blows you take: \"Taking blows is a beggar's lot; taking them at a bad price is your own stupidity.\" She picks the heavy moves to hit you with—when to take a blow and when not to, you work it out."
 
 msgid "到船头，看七娘解缆。"
 msgstr "Go to the bow and watch Seventh Sister slip the mooring."
 
 msgid "三手讨满了。她要你到船头去，看她怎么解那根缆。"
-msgstr "All three moves begged back. She wants you at the bow, to watch how she unties that rope."
+msgstr "All three beats begged back. She wants you at the bow, to watch how she unties that rope."
 
 msgid "从七娘那里学到了油流麻香手的「解缆」"
 msgstr "Learned \"Slipping the Mooring\" of the Greasy Pepper Hand from Seventh Sister"
@@ -44120,7 +44120,7 @@ msgid "缆又系回了岸边的木桩上，还是七娘的那个结。\n"
 msgstr "The rope is tied back to the post on the shore, still with Seventh Sister's knot.\n"
 
 msgid "走到船头，蹲下身，两只手在缆绳的结上一拨一抽——那个结散开了，像从来没打过。"
-msgstr " walks to the bow, crouches, and gives the knot on the rope one flick and one pull with both hands — the knot falls open, as if it had never been tied."
+msgstr " walks to the bow, crouches, and gives the knot on the rope one flick and one pull with both hands—the knot falls open, as if it had never been tied."
 
 msgid "看清楚了？结打得再紧，解开只要一下。"
 msgstr "See that? However tight the knot, it takes one move to undo."
@@ -44129,16 +44129,16 @@ msgid "缆一松，水推着船头，船往湖里漂开了半尺。\n"
 msgstr "The rope goes slack, the water pushes at the bow, and the boat drifts half a foot out onto the lake.\n"
 
 msgid "水推过来，你别撑，让它推。推过来那一下，你借着它走。"
-msgstr "When the water pushes, don't brace against it — let it push. The moment it pushes, you go with it."
+msgstr "When the water pushes, don't brace against it—let it push. The moment it pushes, you go with it."
 
 msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
-msgstr "It's the same when someone hits you. Set yourself first and wait for that blow to come — landed, parried or dodged, that blow is one you've begged."
+msgstr "It's the same when someone hits you. Set yourself first and wait for that blow to come—landed, parried or dodged, that blow is one you've begged."
 
 msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
-msgstr "And if he has no move left this round? Then you've set yourself for nothing. Before you set yourself, see how many moves he still has in hand."
+msgstr "And if he has no beat left this round? Then you've set yourself for nothing. Before you set yourself, see how many beats he still has in hand."
 
 msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
-msgstr " reaches out, hauls the rope back in, and ties it to the post again — the same knot as before."
+msgstr " reaches out, hauls the rope back in, and ties it to the post again—the same knot as before."
 
 msgid "这一下叫「解缆」。缆解得开，船才走得了。"
 msgstr "This one's called \"Slipping the Mooring.\" Only a rope that can be untied lets the boat go."
@@ -44162,7 +44162,7 @@ msgid "我不跟人比划。要讨，夜里到船上来。"
 msgstr "I don't spar with people. If you want to beg, come to the boat at night."
 
 msgid "七娘。我本名阮菱——乔阴没人这么叫了。\n"
-msgstr "Seventh Sister. My real name is Ruan Ling — nobody in Tallshade calls me that anymore.\n"
+msgstr "Seventh Sister. My real name is Ruan Ling—nobody in Tallshade calls me that anymore.\n"
 
 msgid "白天在井边打络子，夜里回船上。\n"
 msgstr "By day I tie knots by the well; at night I go back to the boat.\n"
@@ -44171,10 +44171,10 @@ msgid "结打得好，是解得开的结。死结谁都会打。"
 msgstr "A well-tied knot is one that can be untied. Anyone can tie a dead knot."
 
 msgid "三手讨满了。船头那根缆，去解一解看。"
-msgstr "You begged all three. The rope at the bow — go and untie it."
+msgstr "You begged all three. The rope at the bow—go and untie it."
 
 msgid "夜里，湖南岸，乌篷船。要讨，就来讨三手。"
-msgstr "At night, the lake's south shore, the awning boat. If you want to beg, come and beg three moves."
+msgstr "At night, the lake's south shore, the awning boat. If you want to beg, come and beg three beats."
 
 msgid "手里的络子没停，眼睛从你的手看到你的胳膊。"
 msgstr " keeps working the cord in her hands as her eyes go from your hands up your arms."
@@ -44189,22 +44189,22 @@ msgid "叫花子挨打是本分，挨得不值，是自己蠢。"
 msgstr "Taking blows is a beggar's lot. Taking them at a bad price is your own stupidity."
 
 msgid "夜里到翠柳湖南岸来。岸边系着一条乌篷船，那是我家。"
-msgstr "Come to the south shore of Green Willow Lake at night. There's an awning boat moored by the bank — that's my home."
+msgstr "Come to the south shore of Green Willow Lake at night. There's an awning boat moored by the bank—that's my home."
 
 msgid "会里给你打了几个结，我不管。看你这双手，我给五个。这五个结要是我来打，我得先问一句——你这一身伤，讨回来几手？"
-msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I'd give you five. If I were tying those five, I'd ask one thing first — with all those bruises, how many moves did you beg back?"
+msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I'd give you five. If I were tying those five, I'd ask one thing first—with all those bruises, how many beats did you beg back?"
 
 msgid "会里给你打了几个结，我不管。看你这双手，我一个也不给——会里的结是我打的，我打的结，你还轮不上。"
-msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I wouldn't give you a single one — the Guild's knots are mine to tie, and you're not in line for one yet."
+msgstr "However many knots the Guild tied for you is none of my business. Looking at those hands, I wouldn't give you a single one—the Guild's knots are mine to tie, and you're not in line for one yet."
 
 msgid "可你那几块青紫我看得出来：挨了打，讨回来的那一手，不值那口血。"
-msgstr "But I can see those bruises of yours: you took the blow, and the move you begged back wasn't worth the blood."
+msgstr "But I can see those bruises of yours: you took the blow, and the beat you begged back wasn't worth the blood."
 
 msgid "结？我打络子的。要买，自己挑一个。"
 msgstr "Knots? I tie cord knots. If you want to buy one, pick it yourself."
 
 msgid "摆个守势，等对面那一下。对面这一回合没手了，就别摆。"
-msgstr "Take a guard and wait for the blow across the way. If he has no move left this round, don't bother."
+msgstr "Take a guard and wait for the blow across the way. If he has no beat left this round, don't bother."
 
 msgid "缆在船头。"
 msgstr "The rope's at the bow."
@@ -44225,16 +44225,16 @@ msgid "叫我龙头娘子的，都是没见过龙头的人。龙头的结归我�
 msgstr "The ones who call me Dragon Head's Lady have never met a Dragon Head. The Dragon Head's knots are mine to tie, so the name stuck.\n"
 
 msgid "花紫会有条老规矩：打结的人不嫁人——嫁了谁，谁的结就打歪了。\n"
-msgstr "The Beggars' Guild has an old rule: whoever ties the knots doesn't marry — marry someone, and his knots come out crooked.\n"
+msgstr "The Beggars' Guild has an old rule: whoever ties the knots doesn't marry—marry someone, and his knots come out crooked.\n"
 
 msgid "络子"
 msgstr "Cord Knots"
 
 msgid "络子十文一个。挂刀上、挂扇子上、挂腰上，都行。\n"
-msgstr "Ten coppers a knot. Hang it on a blade, on a fan, on your belt — anywhere.\n"
+msgstr "Ten coppers a knot. Hang it on a blade, on a fan, on your belt—anywhere.\n"
 
 msgid "我娘的船。我在上头住了二十年，伏蛟功也是在上头练的——伏蛟功离不了水。\n"
-msgstr "My mother's boat. I've lived on it twenty years, and I trained the Serpent-Taming Force on it too — the Serpent-Taming Force can't do without water.\n"
+msgstr "My mother's boat. I've lived on it twenty years, and I trained the Serpent-Taming Force on it too—the Serpent-Taming Force can't do without water.\n"
 
 msgid "伏蛟功要有水才练得成。船上什么都缺，就是不缺水。\n"
 msgstr "The Serpent-Taming Force needs water to train. A boat's short of everything except water.\n"
@@ -44459,7 +44459,7 @@ msgid "船缆我换了根新的。"
 msgstr "I put a new rope on the boat."
 
 msgid "还是那一下：摆好了，等对面那一下过来。对面这一回合没手了，就别摆。"
-msgstr "Same move as before: set yourself and wait for the blow across the way. If he has no move left this round, don't bother."
+msgstr "Same move as before: set yourself and wait for the blow across the way. If he has no beat left this round, don't bother."
 
 msgid "船要停，就系缆。"
 msgstr "If the boat's to stay, tie the mooring."
@@ -44510,31 +44510,31 @@ msgid "立盾"
 msgstr "Shield Up"
 
 msgid "盾举在前：你出守招的时候对方打过来，就多一手；盾没举，就没有这一手。"
-msgstr "Shield up front: when they strike while you're on a guard move, you get one more move; shield down, no extra move."
+msgstr "Shield up front: when they strike while you're on a guard move, you get one more beat; shield down, no extra beat."
 
 msgid "铁盾剑法，先举盾。你出一记盾墙、回盾，盾就在前头；这时候对面打过来——打中也好，打空也好，那一下撞在盾上，你就多一手。"
-msgstr "Iron Shield Sword starts with the shield. Throw a Shield Wall or a Shield Return and the shield's out in front; if they strike at you then — hit or miss — the blow lands on the shield, and you get one more move."
+msgstr "Iron Shield Sword starts with the shield. Throw a Shield Wall or a Shield Return and the shield's out in front; if they strike at you then—hit or miss—the blow lands on the shield, and you get one more beat."
 
 msgid "所以这一手是举出来的。盾没举，对面打你，一手也没有；盾举着，对面不打你，也没有。"
-msgstr "So this move is one you raise. Shield down and they strike you: nothing. Shield up and they don't strike: nothing either."
+msgstr "So this beat is one you raise. Shield down and they strike you: nothing. Shield up and they don't strike: nothing either."
 
 msgid "可盾举着的那一手，伤不了多少人——盾墙、回盾，剑只探出半截。重家伙砸过来，盾也得被砸开。守得住，打不死人；多出来那一手，要用在盾底下那一剑上。"
-msgstr "But a move made behind the shield won't hurt anyone much — in Shield Wall and Shield Return the sword only gets halfway out. Bring something heavy down on it and even the shield gets knocked open. It holds, it doesn't kill; spend that extra move on Under the Shield."
+msgstr "But a beat made behind the shield won't hurt anyone much—in Shield Wall and Shield Return the sword only gets halfway out. Bring something heavy down on it and even the shield gets knocked open. It holds, it doesn't kill; spend that extra beat on Under the Shield."
 
 msgid "想进铁盾会？会首只收替我们站过门口的人：市舶司要清我们走，那件事了结了，他才收徒弟。先跟我拆几招也行，盾不伤人。"
-msgstr "Want to join the Iron Shield Guild? The Guild Head only takes those who stood at our gate for us: the Maritime Trade Office wants us gone, and only once that's settled will he take apprentices. You can spar with me first, though — a shield doesn't hurt."
+msgstr "Want to join the Iron Shield Guild? The Guild Head only takes those who stood at our gate for us: the Maritime Trade Office wants us gone, and only once that's settled will he take apprentices. You can spar with me first, though—a shield doesn't hurt."
 
 msgid "好，拆三回合。盾不伤人，你也别怕。"
-msgstr "All right, three rounds. A shield doesn't hurt — nothing to be afraid of."
+msgstr "All right, three rounds. A shield doesn't hurt—nothing to be afraid of."
 
 msgid "看见没有？我盾举着，你打过来，我就多出一手——这就叫「挡」。铁盾会的手，是盾举出来的。"
-msgstr "See that? My shield was up, you struck, and I got one more move — that's what we call \"Block\". The Iron Shield Guild's moves come from raising the shield."
+msgstr "See that? My shield was up, you struck, and I got one more beat—that's what we call \"Block\". The Iron Shield Guild's beats come from raising the shield."
 
 msgid "三回合，我盾举着的时候你一下也没打过来——你不打盾，盾就白举，只剩底下那两手。铁盾剑法碰上不出手的人，就是这个样子。"
-msgstr "Three rounds, and not once did you strike while my shield was up — nobody hits the shield, it's raised for nothing, and all that's left is the usual two moves. That's how the Iron Shield Sword goes against someone who won't attack."
+msgstr "Three rounds, and not once did you strike while my shield was up—nobody hits the shield, it's raised for nothing, and all that's left is the usual two beats. That's how the Iron Shield Sword goes against someone who won't attack."
 
 msgid "你盾举着，我打过去，你就多了一手——举得对。记着：盾要举在那一下前头。"
-msgstr "Your shield was up, I struck, and you got one more move — that's how you raise it. Remember: the shield has to be up before the blow comes."
+msgstr "Your shield was up, I struck, and you got one more beat—that's how you raise it. Remember: the shield has to be up before the blow comes."
 
 msgid "你身上带着伤。先去把伤养好，再来拆。"
 msgstr "You're hurt. Go heal up first, then come back and spar."
@@ -44543,19 +44543,19 @@ msgid "你是别派的人。铁盾会的剑法，不拆给外人看。"
 msgstr "You're from another school. The Iron Shield Guild's sword isn't shown to outsiders."
 
 msgid "一回合不是一招，是几手的事。你出一手，我出一手；谁的盾挡住了来的那一下，谁就多一手。"
-msgstr "A round isn't one move, it's a few. You make a move, I make a move; whoever's shield meets the blow coming at it gets one more."
+msgstr "A round isn't one move, it's a few beats. You spend a beat, I spend a beat; whoever's shield meets the blow coming at it gets one more beat."
 
 msgid "看好：我先把盾举起来。你打过来——打中打不中，都撞在盾上。"
-msgstr "Watch: I raise my shield first. Now strike — hit or miss, it all lands on the shield."
+msgstr "Watch: I raise my shield first. Now strike—hit or miss, it all lands on the shield."
 
 msgid "最后一回合。你也试试：先出一记守的，把盾举在前头，等我打过来。"
 msgstr "Last round. Now you try: play a guard move first, get your shield out in front, and wait for me to strike."
 
 msgid "铁盾剑法？大秦人那一套，盾在前，剑在后。他们院里的老塞维常这么教人：盾不举，人家打你是白挨；盾举着，人家打一下，你就多还一手。"
-msgstr "The Iron Shield Sword? That's the Daqin way: shield in front, sword behind. Old Sevi in their yard always teaches it like this: shield down, every blow you take is wasted; shield up, every blow they throw buys you a move back."
+msgstr "The Iron Shield Sword? That's the Daqin way: shield in front, sword behind. Old Sevi in their yard always teaches it like this: shield down, every blow you take is wasted; shield up, every blow they throw buys you a beat back."
 
 msgid "铁盾会的人打架，跟乌龟似的，缩在盾后头。你打他一下，他盾一顶，剑就从底下出来了。可他们怕重家伙——一锤子砸实了，盾也得开。"
-msgstr "The Iron Shield folk fight like turtles, tucked in behind their shields. Hit one and his shield shoves back while the sword comes out from underneath. But they're scared of anything heavy — land one solid blow with a hammer and even a shield gives."
+msgstr "The Iron Shield folk fight like turtles, tucked in behind their shields. Hit one and his shield shoves back while the sword comes out from underneath. But they're scared of anything heavy—land one solid blow with a hammer and even a shield gives."
 
 msgid "老塞维"
 msgstr "Old Sevi"
@@ -44579,7 +44579,7 @@ msgid "老塞维眯着眼看两个剑手对练，手里的短剑跟着一下一�
 msgstr "Old Sevi squints at two swordsmen sparring, the short sword in his hand ticking along with every thrust.\n"
 
 msgid "塞维。人家叫我老塞维——院里比我老的，只剩会首。\n"
-msgstr "Sevi. Folks call me Old Sevi — the only one in this yard older than me is the Guild Head.\n"
+msgstr "Sevi. Folks call me Old Sevi—the only one in this yard older than me is the Guild Head.\n"
 
 msgid "铁盾会的院子。我在这儿看了四十年的盾。\n"
 msgstr "The Iron Shield Guild's yard. I've been watching shields here for forty years.\n"
@@ -44594,13 +44594,13 @@ msgid "蓄"
 msgstr "Bide"
 
 msgid "按刀一手，下回合多 1 手"
-msgstr "Hold a move now: +1 beat next round"
+msgstr "Hold a beat now: +1 beat next round"
 
 msgid "按刀"
 msgstr "Hand on Hilt"
 
 msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
-msgstr "Keep your hand on the hilt this move and strike nothing; you get one more move at the start of next round. It lasts that one round only and doesn't stack."
+msgstr "Keep your hand on the hilt this beat and strike nothing; you get one more beat at the start of next round. It lasts that one round only and doesn't stack."
 
 msgid "按"
 msgstr "hilt"
@@ -44609,13 +44609,13 @@ msgid "起手：按刀"
 msgstr "Opens: Hand on Hilt"
 
 msgid "按刀：这一手不出刀，下一回合多出一手。"
-msgstr "Hand on Hilt: no blow this move; one more move next round."
+msgstr "Hand on Hilt: no blow this beat; one more beat next round."
 
 msgid "已按刀"
 msgstr "Hand already on hilt"
 
 msgid "$N手按刀柄，这一手按着不出。"
-msgstr "$N {N:rest|rests} a hand on the hilt and {N:hold|holds} this move back."
+msgstr "$N {N:rest|rests} a hand on the hilt and {N:hold|holds} this beat back."
 
 msgid "出鞘"
 msgstr "Draw"
@@ -44624,43 +44624,43 @@ msgid "收"
 msgstr "Sheathe"
 
 msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
-msgstr "The blade isn't hurried: hold one move back this round and you get one more next round, so One Stroke and another move fit in the same round."
+msgstr "The blade isn't hurried: hold one beat back this round and you get one more beat next round, so One Stroke and another move fit in the same round."
 
 msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
-msgstr "The Ghost Hat Blade starts with the hand on the hilt. This move you keep your hand on the hilt, don't draw, strike nothing — and at the very start of next round, you get one more move."
+msgstr "The Ghost Hat Blade starts with the hand on the hilt. This beat you keep your hand on the hilt, do not draw, strike nothing—and at the very start of next round, you get one more beat."
 
 msgid "所以这一手是等出来的。不按，就没有；按了，下一回合一定有，不看对面打不打你。可只算一回合：下一回合不用，就没了，攒不下。"
-msgstr "So this move is one you wait for. Don't hold, and there's none; hold, and next round it's there for certain, whether they hit you or not. But it lasts one round only: don't use it next round and it's gone. It doesn't pile up."
+msgstr "So this beat is one you wait for. Do not hold, and there is none; hold, and next round it is there for certain, whether they hit you or not. But it lasts one round only: do not use it next round and it is gone. It does not pile up."
 
 msgid "按刀那一手是白给对面的——你少打一手，他一手不少。等一回合，换一刀：多出来那一手，跟一刀放在同一回合里。等不起的时候，就没有这一刀。"
-msgstr "The move you hold is a gift to the other side — you strike one less, they strike no less. Wait a round, trade it for One Stroke: the extra move goes into the same round as One Stroke. When you can't afford to wait, there's no One Stroke."
+msgstr "The beat you hold is a gift to the other side—you strike one less, they strike no less. Wait a round, trade it for One Stroke: the extra beat goes into the same round as One Stroke. When you cannot afford to wait, there is no One Stroke."
 
 msgid "想进鬼笠馆？馆主只收接过他一刀的人。先跟我拆几招也行，拆招的刀不伤人。"
-msgstr "Want to join Ghost Hat Hall? The Master only takes those who've taken one stroke of his blade. You can spar with me first, though — a sparring blade doesn't cut."
+msgstr "Want to join Ghost Hat Hall? The Master only takes those who have taken one stroke of his blade. You can spar with me first, though—a sparring blade does not cut."
 
 msgid "好，拆三回合。刀不伤人，你也别急。"
-msgstr "All right, three rounds. The blade won't cut, so don't rush."
+msgstr "All right, three rounds. The blade will not cut, so do not rush."
 
 msgid "看见没有？上一回合我按着不出，这一回合就多出一手——这就叫「蓄」。鬼笠馆的手，是等出来的。"
-msgstr "See that? Last round I held back, and this round I have one more move — that's what we call \"Bide\". Ghost Hat Hall's moves are the ones you wait for."
+msgstr "See that? Last round I held back, and this round I have one more beat—that is what we call \"Bide\". Ghost Hat Hall's beats are the ones you wait for."
 
 msgid "三回合，我一手也没蓄出来。刀按不住的人，就只剩眼前那两手。"
-msgstr "Three rounds, and I didn't bide a single move. Someone who can't keep a hand on the hilt only has the two moves in front of him."
+msgstr "Three rounds, and I did not bide a single beat. Someone who cannot keep a hand on the hilt only has the two beats in front of him."
 
 msgid "你上一回合按着刀，这一回合就多了一手——等得对。记着：刀不急着出。"
-msgstr "You kept your hand on the hilt last round, and this round you have one more move — you waited right. Remember: the blade isn't hurried."
+msgstr "You kept your hand on the hilt last round, and this round you have one more beat—you waited right. Remember: the blade is not hurried."
 
 msgid "你是别派的人。鬼笠馆的刀，不拆给外人看。"
-msgstr "You're from another school. Ghost Hat Hall doesn't spar its blade in front of outsiders."
+msgstr "You are from another school. Ghost Hat Hall does not spar its blade in front of outsiders."
 
 msgid "一回合不是一招，是几手的事。你看我这一回合——手按着刀，先不出。"
-msgstr "A round isn't one move, it's several. Watch me this round — hand on the hilt, not drawing yet."
+msgstr "A round is not one move, it is several. Watch me this round—hand on the hilt, not drawing yet."
 
 msgid "鬼笠刀法？那些戴斗笠的倭人，打起来先站着不动，手按着刀，一回合一刀不出；你当他怕了，下一回合他一刀就下来了，后头还跟一刀。板地上那个老岛常说：刀不急着出。"
-msgstr "The Ghost Hat Blade? Those Japanese in straw hats stand stock-still when they fight, hand on the hilt, not one stroke for a whole round. You think he's scared — and next round his One Stroke comes down, with another stroke right behind it. Old Shima on the plank floor always says: the blade isn't hurried."
+msgstr "The Ghost Hat Blade? Those Japanese in straw hats stand stock-still when they fight, hand on the hilt, not one stroke for a whole round. You think he's scared—and next round his One Stroke comes down, with another stroke right behind it. Old Shima on the plank floor always says: the blade isn't hurried."
 
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
-msgstr "When the Japanese fight, don't go at one just because he's standing there with his hand on the hilt. He holds a round, and next round it's like he's grown another hand. If you want to hit him, hit him while his hand's on the hilt — that round, he takes it for nothing."
+msgstr "When the Japanese fight, don't go at one just because he's standing there with his hand on the hilt. He holds a round, and next round it's like he's grown another hand. If you want to hit him, hit him while his hand's on the hilt—that round, he takes it for nothing."
 
 msgid "老岛"
 msgstr "Old Shima"
@@ -44681,22 +44681,22 @@ msgid "老岛把刀推出鞘一寸，看了看刃口，又按了回去。\n"
 msgstr "Old Shima pushes his blade an inch out of the scabbard, looks at the edge, and presses it back in.\n"
 
 msgid "岛。人家叫我老岛——跟馆主一条船过来的那些人，还拿着刀的，就剩我一个。\n"
-msgstr "Shima. People call me Old Shima. Of the men who came over on the same boat as the Master, I'm the only one still holding a blade.\n"
+msgstr "Shima. People call me Old Shima. Of the men who came over on the same boat as the Master, I am the only one still holding a blade.\n"
 
 msgid "鬼笠馆的板地。这些木桩，我看着它们一根一根砍断，又一根一根换上。\n"
-msgstr "Ghost Hat Hall's plank floor. These posts — I've watched them hacked down one by one, and put back up one by one.\n"
+msgstr "Ghost Hat Hall's plank floor. These posts—I have watched them hacked down one by one, and put back up one by one.\n"
 
 msgid "刀在鞘里的时候最重。出了鞘，就只剩一刀了。\n"
-msgstr "A blade is heaviest while it's in the scabbard. Once it's out, all that's left is one stroke.\n"
+msgstr "A blade is heaviest while it is in the scabbard. Once it is out, all that is left is one stroke.\n"
 
 msgid "早川。他话少，刀也少。\n"
 msgstr "Hayakawa. Few words, and fewer strokes.\n"
 
 msgid "看好：上一回合我按了刀，这一回合就多一手。一刀，加一记快的。你也试试——这一回合先按刀。"
-msgstr "Watch: last round I kept my hand on the hilt, so this round I have one more move. One Stroke, and a quick one after. Now you try: put your hand on the hilt this round first."
+msgstr "Watch: last round I kept my hand on the hilt, so this round I have one more beat. One Stroke, and a quick one after. Now you try: put your hand on the hilt this round first."
 
 msgid "最后一回合。上一回合你按了刀，这一回合就多出一手；没按，就还是两手。"
-msgstr "Last round. If you kept your hand on the hilt last round, you have one more move this round; if you didn't, it's still two."
+msgstr "Last round. If you kept your hand on the hilt last round, you have one more beat this round; if you did not, it is still two beats."
 
 msgid "研刀房"
 msgstr "Polishing Room"
@@ -44714,61 +44714,61 @@ msgid "你的内力不够，使不出「待潮」。"
 msgstr "Your Inner Force isn't enough to use \"Awaiting the Tide.\""
 
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
-msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low like a boat moored in harbor awaiting the tide — waiting only for the blow from across."
+msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low like a boat moored in harbor awaiting the tide—waiting only for the blow from across."
 
 msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
-msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held move arrives this very round; if it lands, it waits for next round as usual (at most one extra move a round, one hold a round). Uses {force} Inner Force"
+msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held beat arrives this very round; if it lands, it waits for next round as usual (at most one extra beat a round, one hold a round). Uses {force} Inner Force"
 
 msgid "潮落了空，$N按着的那一手到了。"
-msgstr "The tide breaks on nothing — the move $N held back arrives."
+msgstr "The tide breaks on nothing—the beat $N held back arrives."
 
 msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
-msgstr "The tide breaks on nothing, but $N already {N:have|has} an extra move this round; the held move waits for next round."
+msgstr "The tide breaks on nothing, but $N already {N:have|has} an extra beat this round; the held beat waits for next round."
 
 msgid "$N挨了这一下，按着的那一手留到下一回合。"
-msgstr "$N {N:take|takes} the blow; the held move waits for next round."
+msgstr "$N {N:take|takes} the blow; the held beat waits for next round."
 
 msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
 msgstr "The Master teaches you all that one cut decides life and death. I teach you one thing only: whoever moves first loses."
 
 msgid "我拿木刀，你拿你的刀。三回合里你先别动——按住刀，收住势，等我先出手。"
-msgstr "I take a bokken, you take your blade. For three rounds, don't move first — hand on the hilt, hold, and wait for me to strike."
+msgstr "I take a bokken, you take your blade. For three rounds, do not move first—hand on the hilt, hold, and wait for me to strike."
 
 msgid "我出过手，你按着的那一手也就到了。拿它还我一下。"
-msgstr "Once I've struck, the move you held back is there. Use it to pay me back."
+msgstr "Once I have struck, the beat you held back is there. Use it to pay me back."
 
 msgid "我还没动你就动了，这一场就是你输。输了不罚，明天再来。"
-msgstr "If you move before I do, you've lost this one. No penalty for losing — come back tomorrow."
+msgstr "If you move before I do, you have lost this one. No penalty for losing—come back tomorrow."
 
 msgid "好。木刀对真刀，你别怕伤着我。"
-msgstr "Good. Wood against steel — don't worry about hurting me."
+msgstr "Good. Wood against steel—do not worry about hurting me."
 
 msgid "挨得太多了。刀没等到，人先撑不住。明天再来。"
 msgstr "You took too much. The blade never got its wait; the body gave out first. Come back tomorrow."
 
 msgid "三回合，你按着的那一手一直没还过来。今天到这儿，明天再来。"
-msgstr "Three rounds, and the move you held never came back at me. That's enough for today. Come back tomorrow."
+msgstr "Three rounds, and the beat you held never came back at me. That is enough for today. Come back tomorrow."
 
 msgid "……等到了。刀收得回鞘，才叫刀。到研石这边来。"
 msgstr "...You waited. A blade that can go back into its sheath is a blade. Come over to the whetstone."
 
 msgid "你身上有伤。研刀房里不拆带伤的刀，养好了再来。"
-msgstr "You're hurt. The Polishing Room doesn't spar with a wounded blade. Heal, then come back."
+msgstr "You are hurt. The Polishing Room does not spar with a wounded blade. Heal, then come back."
 
 msgid "这是鬼笠馆的刀。我只喂馆里的人。"
 msgstr "This is Ghost Hat Hall's blade. I only feed moves to the Hall's own."
 
 msgid "今天到这儿。刀急不来，明天再来。"
-msgstr "That's enough for today. A blade can't be hurried. Come back tomorrow."
+msgstr "That is enough for today. A blade cannot be hurried. Come back tomorrow."
 
 msgid "你先动了。谁先出手谁输——今天到这儿，明天再来。"
-msgstr "You moved first. Whoever moves first loses — that's enough for today. Come back tomorrow."
+msgstr "You moved first. Whoever moves first loses—that is enough for today. Come back tomorrow."
 
 msgid "谁先出手谁输。按住刀，等我。"
 msgstr "Whoever moves first loses. Hand on the hilt. Wait for me."
 
 msgid "按着的那一手，到了，就还我。"
-msgstr "The move you held — once it's there, pay me back."
+msgstr "The beat you held—once it is there, pay me back."
 
 msgid "鬼笠馆的研刀房"
 msgstr "Ghost Hat Hall's Polishing Room"
@@ -44780,7 +44780,7 @@ msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过�
 msgstr "Ghost Hat Hall's blade polisher; the Hall calls her \"Okugata.\" Every blade on the racks that has been drawn, she has honed."
 
 msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
-msgstr "Spar with Shizu in the Polishing Room (\"Feeding Moves\"): whoever moves first loses. Hand on Hilt, Hold, and wait for her to strike first; then pay her back with the held move."
+msgstr "Spar with Shizu in the Polishing Room (\"Feeding Moves\"): whoever moves first loses. Hand on Hilt, Hold, and wait for her to strike first; then pay her back with the held beat."
 
 msgid "回研石边，看静磨刀。"
 msgstr "Go back to the whetstone and watch Shizu hone."
@@ -44810,7 +44810,7 @@ msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\
 msgstr "Shizu. The Hall calls me Okugata, the Central Plains folk call me the Master's wife. Shizu will do.\n"
 
 msgid "研刀房。馆里的刀，出过鞘的，都要回到这里来。\n"
-msgstr "The Polishing Room. Every blade in this Hall that's been drawn comes back here.\n"
+msgstr "The Polishing Room. Every blade in this Hall that has been drawn comes back here.\n"
 
 msgid "刀收得回鞘，才叫刀。你的，现在收得回来了。"
 msgstr "A blade that can go back into its sheath is a blade. Yours can go back now."
@@ -44822,31 +44822,31 @@ msgid "把刀放到研石上。"
 msgstr "Lay your blade on the whetstone."
 
 msgid "架上那些，都是我磨的。"
-msgstr "The ones on the racks — I honed every one."
+msgstr "The ones on the racks—I honed every one."
 
 msgid "研石"
-msgstr "whetstone"
+msgstr "Whetstone"
 
 msgid "粗的石头开刃，细的石头养刃。急的人只用粗的。\n"
 msgstr "The coarse stone opens the edge; the fine stone keeps it. People in a hurry only use the coarse one.\n"
 
 msgid "一击之内定生死。……馆主这么说，我不驳他。可刀出了鞘收不回来，那是砍柴的斧头。\n"
-msgstr "One cut decides life and death. ...The Master says so, and I don't argue with him. But a blade drawn that can't go back into its sheath is a woodcutter's axe.\n"
+msgstr "One cut decides life and death. ...The Master says so, and I do not argue with him. But a blade drawn that cannot go back into its sheath is a woodcutter's axe.\n"
 
 msgid "早川。我们坐一条船过来的。他话少，刀也少——你在板地上也看见了。\n"
-msgstr "Hayakawa. We came over on the same boat. He's a man of few words, and fewer cuts — you've seen it on the plank floor.\n"
+msgstr "Hayakawa. We came over on the same boat. He is a man of few words, and fewer cuts—you have seen it on the plank floor.\n"
 
 msgid "早川"
 msgstr "Hayakawa"
 
 msgid "他是馆主。在板地上，我也叫他馆主。\n"
-msgstr "He's the Master. On the plank floor, I call him Master too.\n"
+msgstr "He is the Master. On the plank floor, I call him Master too.\n"
 
 msgid "待潮"
 msgstr "Awaiting the Tide"
 
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
-msgstr "While you hold, you're guarding too. If they miss, that move is there at once; if they hit, it waits for next round. Only one hold a round."
+msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. Only one hold a round."
 
 msgid "潮？海边的人都等潮。"
 msgstr "The tide? Everyone by the sea waits for the tide."
@@ -44855,7 +44855,7 @@ msgid "手里的刀停在研石上，抬眼看了你一下。"
 msgstr " stops the blade on the whetstone and looks up at you once."
 
 msgid "鬼笠馆新来的。刀拿来，我看看。"
-msgstr "New to Ghost Hat Hall. Bring me your blade — let me look."
+msgstr "New to Ghost Hat Hall. Bring me your blade—let me look."
 
 msgid "静把刀在研石上推出去，又拉回来，一下，又一下。\n"
 msgstr "Shizu pushes the blade across the whetstone and draws it back, once, and again.\n"
@@ -44876,25 +44876,25 @@ msgid "你在研石上淋了水，照她教的，粗石开刃，细石养刃，�
 msgstr "You wet the whetstone and push, stroke after stroke, as she taught you: the coarse stone opens the edge, the fine stone keeps it. The little nicks that haste put in the edge grow a little shallower.\n"
 
 msgid "潮要来之前，海是平的。港里的船不出去，就停着等。"
-msgstr "Before the tide comes in, the sea is flat. The boats in the harbor don't go out. They just wait."
+msgstr "Before the tide comes in, the sea is flat. The boats in the harbor do not go out. They just wait."
 
 msgid "你按刀的时候，也在守。对面打过来——打空了，你按着的那一手当时就到，用不着等下一回合。"
-msgstr "When you hold your hand on the hilt, you're guarding too. They strike — if they miss, the move you held is there at once; you needn't wait for next round."
+msgstr "When you hold your hand on the hilt, you are guarding too. They strike—if they miss, the beat you held is there at once; you need not wait for next round."
 
 msgid "打中了，那就等。下一回合，它还是你的。"
-msgstr "If they hit, then wait. Next round, it's still yours."
+msgstr "If they hit, then wait. Next round, it is still yours."
 
 msgid "可一回合只按一次。两只手都按着的人，一手也出不去。"
-msgstr "But only one hold a round. Someone holding back with both hands can't get a single move out."
+msgstr "But only one hold a round. Someone holding back with both hands cannot get a single beat out."
 
 msgid "这一下叫「待潮」。"
-msgstr "This one's called \"Awaiting the Tide.\""
+msgstr "This one is called \"Awaiting the Tide.\""
 
 msgid "研石是湿的，跪垫上还有压出来的印子。她不在。\n"
 msgstr "The whetstone is wet, and the kneeling mat still holds the shape of someone. She isn't here.\n"
 
 msgid "刀磨过了。先喂完招，再说。"
-msgstr "The blade's honed. Finish the sparring first, then we'll talk."
+msgstr "The blade is honed. Finish the sparring first, then we will talk."
 
 msgid "你的刀出得太急，刃上全是砍出来的口子。"
 msgstr "Your blade comes out too fast. The edge is all nicks from hacking."
@@ -44903,7 +44903,7 @@ msgid "她往研石上淋了一勺水，把刀平平地按在石上，推出去�
 msgstr "She ladles water onto the whetstone, lays the blade flat on the stone, pushes it out and draws it back. The only sounds in the room are water and stone.\n"
 
 msgid "馆主说，一击之内定生死。我在这间屋里磨了二十年刀——刀收得回鞘，才叫刀。"
-msgstr "The Master says one cut decides life and death. I've honed blades in this room for twenty years — a blade that can go back into its sheath is a blade."
+msgstr "The Master says one cut decides life and death. I have honed blades in this room for twenty years—a blade that can go back into its sheath is a blade."
 
 msgid "把刀插回鞘里，拇指按着鞘口，递还给你。"
 msgstr " slides the blade back into its sheath, thumb on the scabbard's mouth, and hands it back to you."
@@ -44924,19 +44924,19 @@ msgid "她在研石上磨了一把刀，说：「刀收得回鞘，才叫刀。�
 msgstr "She honed a blade on the whetstone and said: \"A blade that can go back into its sheath is a blade.\""
 
 msgid "{npc}拿木刀和你拆，谁先出手谁输：按刀、收势，等她先出手；她出过手，下一回合蓄来的那一手到了，就用它还她一下。三回合里没还上，明天再来，不罚。这一场别用「自动」：自动不会等。"
-msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held move comes to you next round — use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
+msgstr "{npc} spars with you with a bokken, and whoever moves first loses: Hand on Hilt, Hold, and wait for her to strike first; once she has, the held beat comes to you next round—use it to strike her back. Not done within three rounds? Come back tomorrow; no penalty. Don't use Auto for this one: Auto doesn't wait."
 
 msgid "研刀房里不比刀。要喂招，等我叫你。"
-msgstr "We don't cross blades in the Polishing Room. If you want me to feed you moves, wait until I ask you."
+msgstr "We do not cross blades in the Polishing Room. If you want me to feed you moves, wait until I ask you."
 
 msgid "你的刀我看过了。我拿木刀，你拿你的刀，跟我喂招。"
-msgstr "I've looked at your blade. I'll take a bokken, you take your own blade, and I'll feed you some moves."
+msgstr "I have looked at your blade. I will take a bokken, you take your own blade, and I will feed you some moves."
 
 msgid "拿起靠在墙角的一把木刀，在手里掂了掂。"
 msgstr " picks up one of the bokken leaning in the corner and weighs it in her hand."
 
 msgid "嘴上说不明白。我拿木刀，喂你几招。这一场，谁先出手谁输。"
-msgstr "Words won't make it clear. I'll take a bokken and feed you some moves. In this one, whoever moves first loses."
+msgstr "Words will not make it clear. I will take a bokken and feed you some moves. In this one, whoever moves first loses."
 
 msgid "接过你的刀，抽出一半，对着窗光看了看刃口。"
 msgstr " takes your blade, draws it halfway, and looks at the edge against the window light."
@@ -44957,19 +44957,19 @@ msgid "你的内力不够，使不出「展翼」。"
 msgstr "Your Inner Force isn't enough to use \"Spread Wings.\""
 
 msgid "$N盾不放下，盾沿往外一展，像鹰张开了翅膀——「展翼」！剑从盾底下直出，奔$n而去！"
-msgstr "$N {N:keep|keeps} the shield up and {N:spread|spreads} its rim outward, like an eagle opening its wings — \"Spread Wings\"! The sword drives straight out from under the shield at $n!"
+msgstr "$N {N:keep|keeps} the shield up and {N:spread|spreads} its rim outward, like an eagle opening its wings—\"Spread Wings\"! The sword drives straight out from under the shield at $n!"
 
 msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
-msgstr "Only on the beat Block wins you: the shield stays up and the sword comes from under it — the blow deals damage as a Heavy, while you are hit as if on a Guard; on the counter ring it counts as Guard, so a Heavy still beats it. Wins no extra move. Uses {force} Inner Force"
+msgstr "Only on the beat Block wins you: the shield stays up and the sword comes from under it—the blow deals damage as a Heavy, while you are hit as if on a Guard; on the counter ring it counts as Guard, so a Heavy still beats it. Wins no extra beat. Uses {force} Inner Force"
 
 msgid "我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。"
-msgstr "I only throw the heavy ones: Shield Bash, Under the Shield, one after another into your shield. Heavy beats Guard — hold your shield up and you'll have to take it."
+msgstr "I only throw the heavy ones: Shield Bash, Under the Shield, one after another into your shield. Heavy beats Guard—hold your shield up and you'll have to take it."
 
 msgid "挨归挨——盾举着，我砸过来那一下，你就多一手。这一手，别再拿去举盾。"
-msgstr "Take it you will — but with your shield up, every one I bring down on it gives you one more move. And that move, don't spend it raising the shield again."
+msgstr "Take it you will—but with your shield up, every one I bring down on it gives you one more beat. And that beat, don't spend it raising the shield again."
 
 msgid "三回合。拿挡出来的那一手，伤我一下。伤到了，我给你看一样东西；伤不到，明天再来。"
-msgstr "Three rounds. Hurt me once with the move your block wins you. Do that and I'll show you something; don't, and come back tomorrow."
+msgstr "Three rounds. Hurt me once with the beat your block wins you. Do that and I'll show you something; don't, and come back tomorrow."
 
 msgid "血掉到一半，就停。"
 msgstr "Lose half your blood and we stop."
@@ -44978,13 +44978,13 @@ msgid "好。那面没漆的盾，我拿着。站好。"
 msgstr "Good. I'll take the unpainted shield. Stand ready."
 
 msgid "血掉了一半，那一手还没用到我身上。盾放下，明天再来。"
-msgstr "Half your blood gone, and that move never reached me. Put the shield down and come back tomorrow."
+msgstr "Half your blood gone, and that beat never reached me. Put the shield down and come back tomorrow."
 
 msgid "三回合了。挡是挡下来了，那一手没伤着我。盾放下，明天再来。"
-msgstr "Three rounds. You blocked well enough, but that move never hurt me. Put the shield down and come back tomorrow."
+msgstr "Three rounds. You blocked well enough, but that beat never hurt me. Put the shield down and come back tomorrow."
 
 msgid "……伤到了。挡出来的那一手，到底伤得了人。过来，到漆盾的案子前头，看我漆一只鹰。"
-msgstr "...That hurt. So the move a block wins can hurt someone after all. Come here, to the shield-painting bench, and watch me paint an eagle."
+msgstr "...That hurt. So the beat a block wins can hurt someone after all. Come here, to the shield-painting bench, and watch me paint an eagle."
 
 msgid "你一身是伤，再挨重的就真伤了。养好了再来。"
 msgstr "You're covered in wounds; take any more heavy ones and you'll really be hurt. Heal up and come back."
@@ -44996,7 +44996,7 @@ msgid "院子里人多。到盾坊来。"
 msgstr "Too many people in the yard. Come to the workshop."
 
 msgid "{npc}只出重招砸你的盾；三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。没做到，明天再来，不罚。"
-msgstr "{npc} only throws heavy moves at your shield; within three rounds, hurt her once with the move Block wins you, without losing half your blood. Fall short and come back tomorrow, no penalty."
+msgstr "{npc} only throws heavy moves at your shield; within three rounds, hurt her once with the beat Block wins you, without losing half your blood. Fall short and come back tomorrow, no penalty."
 
 msgid "今天就到这儿。盾放下，明天再来。"
 msgstr "That's enough for today. Put the shield down and come back tomorrow."
@@ -45005,7 +45005,7 @@ msgid "第一下来了。盾举好。"
 msgstr "Here comes the first one. Get your shield up."
 
 msgid "挡下来了？那一手，往我身上用。"
-msgstr "Blocked it? Then use that move on me."
+msgstr "Blocked it? Then use that beat on me."
 
 msgid "铁盾会的盾坊"
 msgstr "The Iron Shield Guild's Workshop"
@@ -45020,16 +45020,16 @@ msgid "会里的人叫她盾娘。铁盾会每一面盾上的鹰，都是她漆�
 msgstr "The guild calls her the Shield Maid. Every eagle on every Iron Shield Guild shield was painted by her."
 
 msgid "在盾坊跟莉维娅喂招：三回合里，拿「挡」来的那一手伤她一下，血别掉过一半。"
-msgstr "Spar with Livia in the shield workshop: within three rounds, hurt her once with the move Block wins you, without losing half your blood."
+msgstr "Spar with Livia in the shield workshop: within three rounds, hurt her once with the beat Block wins you, without losing half your blood."
 
 msgid "她说你的盾都是正面挨的：「挡下来的那一手，你也只拿去再举一回盾。」她只出重招砸你的盾——重招克守，你举着盾就得挨，可挨下的那一下，也给你多一手。"
-msgstr "She says your shield has taken everything head-on: \"The move your block wins, you only spend raising the shield again.\" She throws nothing but heavy moves at your shield — Heavy beats Guard, so with your shield up you'll have to take them, but every blow you take also gives you one more move."
+msgstr "She says your shield has taken everything head-on: \"The beat your block wins, you only spend raising the shield again.\" She throws nothing but heavy moves at your shield—Heavy beats Guard, so with your shield up you'll have to take them, but every blow you take also gives you one more beat."
 
 msgid "到漆盾的案子前头，看莉维娅漆鹰。"
 msgstr "Go to the shield-painting bench and watch Livia paint an eagle."
 
 msgid "挡出来的那一手伤到了她。她要你到案子前头去，看她漆一只鹰。"
-msgstr "The move your block won hurt her. She wants you at the bench, to watch her paint an eagle."
+msgstr "The beat your block won hurt her. She wants you at the bench, to watch her paint an eagle."
 
 msgid "从莉维娅那里学到了铁盾剑法的「展翼」"
 msgstr "Learned \"Spread Wings\" of the Iron Shield Sword from Livia"
@@ -45044,13 +45044,13 @@ msgid "铁盾会盾匠"
 msgstr "Iron Shield Guild Shieldsmith"
 
 msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
-msgstr "A Daqin woman of thirty-eight or nine, her chestnut hair braided into one thick plait coiled at the back of her head and wrapped in an old blue cloth. Gray-blue eyes and a high-bridged nose, like the guild's men. A leather apron is tied round her waist, spattered all over with lacquer — red, yellow, black, dried coat on coat. Lacquer that won't wash out is caught between her fingers, and the web of her right hand is callused from the hammer. The guild calls her \"the Shield Maid.\"\n"
+msgstr "A Daqin woman of thirty-eight or nine, her chestnut hair braided into one thick plait coiled at the back of her head and wrapped in an old blue cloth. Gray-blue eyes and a high-bridged nose, like the guild's men. A leather apron is tied round her waist, spattered all over with lacquer—red, yellow, black, dried coat on coat. Lacquer that won't wash out is caught between her fingers, and the web of her right hand is callused from the hammer. The guild calls her \"the Shield Maid.\"\n"
 
 msgid "我不跟人比划。要喂招，问我「喂招」。"
 msgstr "I don't fight people. If you want to spar, ask me about \"Feeding Moves.\""
 
 msgid "莉维娅。会里叫我盾娘——叫顺了，名字就没人叫了。\n"
-msgstr "Livia. The guild calls me the Shield Maid — once a name like that sticks, nobody uses the real one.\n"
+msgstr "Livia. The guild calls me the Shield Maid—once a name like that sticks, nobody uses the real one.\n"
 
 msgid "盾坊。会里的盾坏了，送到这儿来；漆掉了，也送到这儿来。\n"
 msgstr "The shield workshop. When a guild shield breaks, it comes here; when its paint wears off, it comes here too.\n"
@@ -45068,19 +45068,19 @@ msgid "接过你的盾，翻过来，拿指节一处一处地敲，又举到窗�
 msgstr " takes your shield, turns it over and raps it here and there with her knuckles, then holds it up to the window and looks at the white marks on its face against the light."
 
 msgid "白印叠着白印，数不过来了。你这面盾挡下的，比会里一半的剑手都多。"
-msgstr "White marks on white marks — too many to count. This shield of yours has stopped more than half the swordsmen in the guild."
+msgstr "White marks on white marks—too many to count. This shield of yours has stopped more than half the swordsmen in the guild."
 
 msgid "可你的盾都是正面挨的，没有一处是侧着让开的。"
 msgstr "But your shield has taken everything head-on. Not one mark where it turned something aside."
 
 msgid "谁教你这么举盾的？老塞维？……他那一辈人都这么举：正面挨，盾在，人就在。"
-msgstr "Who taught you to hold a shield like that? Old Sevi? ...His generation all hold it that way: take it head-on — while the shield stands, so do you."
+msgstr "Who taught you to hold a shield like that? Old Sevi? ...His generation all hold it that way: take it head-on—while the shield stands, so do you."
 
 msgid "正面挨得多了，盾会裂。挡下来的那一手，你也只拿去再举一回盾——守得住，打不死人。"
-msgstr "Take enough head-on and a shield cracks. And the move your block wins, you only spend raising the shield again — you can hold, but you can't kill."
+msgstr "Take enough head-on and a shield cracks. And the beat your block wins, you only spend raising the shield again—you can hold, but you can't kill."
 
 msgid "盾举出来的那一手，要能伤人才算数。我拿一面没漆的盾跟你喂几招：我只出重的，砸你的盾。三回合里，拿你挡出来的那一手，伤我一下。"
-msgstr "The move a raised shield wins only counts if it can hurt someone. I'll take an unpainted shield and feed you a few moves: I only throw the heavy ones, at your shield. Within three rounds, hurt me once with the move your block wins."
+msgstr "The beat a raised shield wins only counts if it can hurt someone. I'll take an unpainted shield and feed you a few moves: I only throw the heavy ones, at your shield. Within three rounds, hurt me once with the beat your block wins."
 
 msgid "白印不少。这面盾跟着你，挨过真刀真枪。"
 msgstr "Plenty of white marks. This shield has been through real fights with you."
@@ -45095,7 +45095,7 @@ msgid "展翼"
 msgstr "Spread Wings"
 
 msgid "先举盾，等对面砸过来——挡下了，多出来那一手，就出这一剑。重的砸过来的时候，别指望它护你。"
-msgstr "Shield up first, and wait for them to bring something down on it — block it, and with the move that wins you, strike this blow. When a heavy one is coming, don't count on it to protect you."
+msgstr "Shield up first, and wait for them to bring something down on it—block it, and with the beat that wins you, strike this blow. When a heavy one is coming, don't count on it to protect you."
 
 msgid "到案子前头来，看我漆鹰。"
 msgstr "Come to the bench and watch me paint the eagle."
@@ -45107,7 +45107,7 @@ msgid "鹰"
 msgstr "Eagle"
 
 msgid "门口那两面大盾上的鹰，是我漆的。会里每一面盾上的鹰，都是我漆的。会首要的鹰，翅膀都得展着。\n"
-msgstr "The eagles on those two big shields at the gate — I painted them. The eagle on every shield in the guild, I painted. The Guild Head wants every eagle with its wings spread.\n"
+msgstr "The eagles on those two big shields at the gate—I painted them. The eagle on every shield in the guild, I painted. The Guild Head wants every eagle with its wings spread.\n"
 
 msgid "我公公。他话少，盾的事只说一句：盾不倒，人不倒。\n"
 msgstr "My father-in-law. He says little, and about shields only one thing: while the shield stands, the man stands.\n"
@@ -45122,7 +45122,7 @@ msgid "漆"
 msgstr "Lacquer"
 
 msgid "生漆、松脂、一点桐油。红的是会里的颜色，黄的是鹰嘴和爪子。漆要一层一层上，急不得。\n"
-msgstr "Raw lacquer, pine resin, a little tung oil. Red is the guild's colour; yellow is for the beak and the claws. Lacquer goes on one coat at a time — you can't hurry it.\n"
+msgstr "Raw lacquer, pine resin, a little tung oil. Red is the guild's color; yellow is for the beak and the claws. Lacquer goes on one coat at a time—you can't hurry it.\n"
 
 msgid "放下手里的漆刷，朝你左臂上的盾看了一眼，又看了一眼。"
 msgstr " puts down her lacquer brush and looks at the shield on your left arm, then looks again."
@@ -45134,7 +45134,7 @@ msgid "莉维娅拿小锤沿着一面盾的铁边一下一下地敲，敲平了�
 msgstr "Livia taps along the iron rim of a shield with a little hammer, stroke by stroke, beats it flat, turns it over and beats it again.\n"
 
 msgid "莉维娅蘸了一点红漆，在一面盾上描鹰的翅膀，描一笔，退半步看一看。\n"
-msgstr "Livia dips her brush in a little red lacquer and traces an eagle's wing on a shield — one stroke, then half a step back to look.\n"
+msgstr "Livia dips her brush in a little red lacquer and traces an eagle's wing on a shield—one stroke, then half a step back to look.\n"
 
 msgid "莉维娅把一面刚漆好的盾挪到炭盆边上，用手背试了试漆面。\n"
 msgstr "Livia moves a freshly lacquered shield over beside the brazier and tests the surface with the back of her hand.\n"
@@ -45143,7 +45143,7 @@ msgid "厚木门里是一个方方正正的大院子，地上铺着沙，踩出�
 msgstr "Beyond the thick wooden door is a big square yard, the ground paved with sand, trodden into footprints. A dozen or so big-nosed, deep-eyed men drill in pairs, shield in the left hand, short sword in the right, the shields crashing together with a bang. Under the north wall is a row of shield racks, round shields lined edge to edge; at the east wall the posts are pitted and pocked by sword points. At the north end of the yard is a stone room, its door open—that is the Guild Head's room. At the west end a low room hangs an oilcloth curtain, and the smell of raw lacquer drifts out of it.\n"
 
 msgid "院子西头隔出来的一间矮屋，门上没有门板，只挂一块油布帘子。屋里一股生漆和松脂的味儿。靠墙的架子上竖着十几面等着修的圆盾，有的裂了边，有的脱了漆；窗下一张长案子，案上是漆罐、刷子、一把小锤和几张炭笔描的鹰样。墙角一盆炭火，烘着刚上过漆的盾面。地上一层木屑和铁屑，扫过，又落了一层。往东回到院子。\n"
-msgstr "A low room partitioned off the west end of the yard, with no door in its doorway — only an oilcloth curtain. Inside it smells of raw lacquer and pine resin. Along the wall a dozen-odd round shields stand on a rack waiting for repair, some split at the rim, some with their paint peeling; under the window is a long bench with pots of lacquer, brushes, a little hammer and a few eagles sketched in charcoal. A brazier in the corner dries freshly lacquered shield faces. The floor is covered in wood shavings and iron filings, swept, and fallen again. East leads back to the yard.\n"
+msgstr "A low room partitioned off the west end of the yard, with no door in its doorway—only an oilcloth curtain. Inside it smells of raw lacquer and pine resin. Along the wall a dozen-odd round shields stand on a rack waiting for repair, some split at the rim, some with their paint peeling; under the window is a long bench with pots of lacquer, brushes, a little hammer and a few eagles sketched in charcoal. A brazier in the corner dries freshly lacquered shield faces. The floor is covered in wood shavings and iron filings, swept, and fallen again. East leads back to the yard.\n"
 
 msgid "漆盾的案子"
 msgstr "Shield-Painting Bench"
@@ -45158,19 +45158,19 @@ msgid "从架上取下一面新盾，搁在案子上，蘸了漆，一笔一笔�
 msgstr " takes a new shield from the rack, sets it on the bench, dips her brush and paints the eagle, stroke by stroke."
 
 msgid "会首要的鹰，翅膀都是展着的。你看——翅膀一张开，盾沿就往外撑，盾面还在前头。"
-msgstr "The Guild Head wants his eagles with their wings spread. Look — when the wings open, the rim pushes outward, and the face of the shield is still in front."
+msgstr "The Guild Head wants his eagles with their wings spread. Look—when the wings open, the rim pushes outward, and the face of the shield is still in front."
 
 msgid "她把盾竖起来，左臂一套，盾沿往外一撑，右手的木剑从盾底下直刺出来，剑尖停在你胸前一寸。\n"
-msgstr "She stands the shield up, slips her left arm into it, pushes the rim outward, and the wooden sword in her right hand drives straight out from under the shield — its point stops an inch from your chest.\n"
+msgstr "She stands the shield up, slips her left arm into it, pushes the rim outward, and the wooden sword in her right hand drives straight out from under the shield—its point stops an inch from your chest.\n"
 
 msgid "盾不放下，剑从底下出。这一剑照重的伤人；可你人还在盾后头，对面看你，还是一面盾。"
 msgstr "Shield up, sword out from underneath. This blow hurts like a heavy one; but you're still behind the shield, and to the one facing you, you're still a shield."
 
 msgid "只是一样：这一剑得是挡出来的那一手。盾没挡下东西，就没有这一剑。"
-msgstr "Just one thing: this blow has to be the move a block wins you. If the shield hasn't blocked anything, there's no blow."
+msgstr "Just one thing: this blow has to be the beat a block wins you. If the shield hasn't blocked anything, there's no blow."
 
 msgid "还有一样：重家伙砸过来，盾照样被砸开。这一剑护不住你，它只是让挡出来的那一手，能伤人。"
-msgstr "And one more: bring something heavy down on it and the shield still gets knocked open. This blow won't protect you; all it does is let the move your block wins hurt someone."
+msgstr "And one more: bring something heavy down on it and the shield still gets knocked open. This blow won't protect you; all it does is let the beat your block wins hurt someone."
 
 msgid "把盾放回案子上，接着描那只鹰的另一边翅膀。"
 msgstr " sets the shield back on the bench and goes on painting the eagle's other wing."
@@ -45254,7 +45254,7 @@ msgid "静说你的刀，收得回来了。"
 msgstr "Shizu says your blade can go back into its sheath now."
 
 msgid "没寄。"
-msgstr "I didn't send it."
+msgstr "I did not send it."
 
 msgid "明年还等。"
 msgstr "Next year, I wait again."
@@ -45263,16 +45263,16 @@ msgid "台风来的夜里，码头西边的栈桥头。"
 msgstr "The night the typhoon comes. The end of the west jetty, at the docks."
 
 msgid "研石这边来说。"
-msgstr "Come over to the whetstone, and I'll tell you."
+msgstr "Come over to the whetstone, and I will tell you."
 
 msgid "信？……没有信。"
-msgstr "A letter? ...There's no letter."
+msgstr "A letter? ...There is no letter."
 
 msgid "待月"
 msgstr "Awaiting the Moon"
 
 msgid "和待潮是一招。风停了，等云开——等的时候，你也在守。"
-msgstr "It's the same move as Awaiting the Tide. The wind drops, you wait for the clouds to part—and while you wait, you're guarding too."
+msgstr "It is the same move as Awaiting the Tide. The wind drops, you wait for the clouds to part—and while you wait, you are guarding too."
 
 msgid "月亮要等云开。"
 msgstr "For the moon, you wait for the clouds to part."
@@ -45284,7 +45284,7 @@ msgid "起风了。海上的风，一年里就这几天最大。"
 msgstr "The wind is rising. Off the sea, it blows hardest on these few days of the year."
 
 msgid "磨完这一把，你到研石这边来。有件事。"
-msgstr "When I've finished this one, come over to the whetstone. There's something."
+msgstr "When I have finished this one, come over to the whetstone. There is something."
 
 msgid "码头西头栈桥后面，船工放船的一间长板屋。一条旧船架在木凳上，占了大半间屋；板壁上挂着桨、渔网、几件蓑衣，墙角堆着缆绳和木料，一股桐油和湿木头的味道。梁上挂着一盏风灯。外头是海，风大的夜里，整间屋子跟着响。\n"
 msgstr "A long plank shed behind the jetty at the west end of the docks, where the boatmen keep their boats. An old boat rests on wooden trestles, filling most of the room; oars, fishing nets and a few straw rain capes hang on the plank walls, and mooring rope and timber are piled in the corner. It smells of tung oil and wet wood. A storm lantern hangs from the beam. Outside is the sea; on windy nights the whole shed creaks along with it.\n"
@@ -45293,7 +45293,7 @@ msgid "手里的刀磨得很慢，时不时抬头看一眼窗外的天。"
 msgstr " hones the blade very slowly, glancing up now and then at the sky outside the window."
 
 msgid "台风来的夜里，我在码头西边的栈桥头。"
-msgstr "On the night the typhoon comes, I'll be at the end of the west jetty, at the docks."
+msgstr "On the night the typhoon comes, I will be at the end of the west jetty, at the docks."
 
 msgid "跪垫空着，研石是干的。她去码头了。\n"
 msgstr "The kneeling mat is empty, and the whetstone is dry. She has gone to the docks.\n"
@@ -45302,22 +45302,22 @@ msgid "把刀放下，从怀里取出一只油纸包，四四方方的，搁在�
 msgstr " sets the blade down, takes a square packet of oiled paper from inside her robe, and rests it on her knees without opening it."
 
 msgid "是一封信，寄回倭国的。二十年了，我年年写一封。"
-msgstr "It's a letter, to go home to Japan. For twenty years I've written one every year."
+msgstr "It is a letter, to go home to Japan. For twenty years I have written one every year."
 
 msgid "台风来的时候，倭国的船会进番坊来避风。哪一条船上的船工肯捎，信就到得了家。"
 msgstr "When a typhoon comes, ships from Japan put into the Foreign Quarter to shelter from the wind. If a sailor on any one of them will carry it, the letter can get home."
 
 msgid "馆主不许。他说浪人没有家。"
-msgstr "The Master won't allow it. He says a ronin has no home."
+msgstr "The Master will not allow it. He says a ronin has no home."
 
 msgid "手按在油纸包上，停了一会儿。"
 msgstr " rests her hand on the oiled-paper packet and is still for a while."
 
 msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
-msgstr "The night the typhoon comes, I'll go to the docks to wait for the ship. The wind will be high that night, and the waves too... You'll come with me."
+msgstr "The night the typhoon comes, I will go to the docks to wait for the ship. The wind will be high that night, and the waves too... You will come with me."
 
 msgid "这件事，别告诉早川。"
-msgstr "Don't tell Hayakawa about this."
+msgstr "Do not tell Hayakawa about this."
 
 msgid "静在等你回答："
 msgstr "Shizu is waiting for your answer:"
@@ -45371,7 +45371,7 @@ msgid "……今年不来了。"
 msgstr "...Not this year."
 
 msgid "栈桥后头有间船屋，船工放船的。进去躲一躲。"
-msgstr "There's a boathouse behind the jetty, where the boatmen keep their boats. We'll shelter in there."
+msgstr "There is a boathouse behind the jetty, where the boatmen keep their boats. We will shelter in there."
 
 msgid "栈桥后头那间船屋的门缝里透出一点灯光。你顶着风推门进去。\n"
 msgstr "A little lamplight shows through the crack of the boathouse door behind the jetty. You push it open against the wind and go in.\n"
@@ -45395,22 +45395,22 @@ msgid "她看了很久。风灯的火苗叫门缝里钻进来的风压得一伏�
 msgstr "She looks at it a long time. The draft through the door crack presses the lantern flame down, and down again.\n"
 
 msgid "写给我娘的。我走的时候她说，船到了，就捎个信。"
-msgstr "It's to my mother. When I left, she said: when the ship gets there, send word."
+msgstr "It is to my mother. When I left, she said: when the ship gets there, send word."
 
 msgid "二十年，一封也没到。……也许到了，她没能回。"
-msgstr "Twenty years, and not one has arrived. ...Or maybe they did, and she couldn't answer."
+msgstr "Twenty years, and not one has arrived. ...Or maybe they did, and she could not answer."
 
 msgid "把信翻过来，又翻回去。"
 msgstr " turns the letter over, and back again."
 
 msgid "馆主说浪人没有家。他说得对。刀收得回鞘，人收不回去。"
-msgstr "The Master says a ronin has no home. He's right. A blade can go back into its sheath. A person can't go back."
+msgstr "The Master says a ronin has no home. He is right. A blade can go back into its sheath. A person cannot go back."
 
 msgid "她没有再说下去。外头的风一阵比一阵大。\n"
 msgstr "She says no more. Outside, each gust is stronger than the last.\n"
 
 msgid "风停之前，这扇门开不得。你要走，现在还走得了；要留，就把门闩上。"
-msgstr "Until the wind drops, this door can't be opened. If you want to go, you still can now; if you'll stay, bar the door."
+msgstr "Until the wind drops, this door cannot be opened. If you want to go, you still can now; if you will stay, bar the door."
 
 msgid "闩上门，留下"
 msgstr "Bar the door and stay"
@@ -45440,7 +45440,7 @@ msgid "那一招，往后叫「待月」吧。风停了，等云开；对面那�
 msgstr "That move—from now on, call it \"Awaiting the Moon.\" The wind drops, you wait for the clouds to part; when the blow comes from across, you wait just the same."
 
 msgid "信不寄了。"
-msgstr "I won't send the letter."
+msgstr "I will not send the letter."
 
 msgid "她把油纸包揣回怀里，先回馆里去了。\n"
 msgstr "She tucks the oiled-paper packet back inside her robe and goes back to the Hall ahead of you.\n"
@@ -45461,7 +45461,7 @@ msgid "天亮的时候，研刀房的门开了一条缝。她把那封信抽出�
 msgstr "At dawn the Polishing Room door opens a crack. She slips the letter out and into her sleeve, folds the paper it was wrapped in, and hands it out to you.\n"
 
 msgid "信，我明年再寄。这张纸你拿着。"
-msgstr "The letter, I'll send next year. You keep this paper."
+msgstr "The letter, I will send next year. You keep this paper."
 
 msgid "风灯挂在梁上，灯罩上蒙着一层水汽，灯芯短了一截。\n"
 msgstr "The storm lantern hangs from the beam, a film of mist on its shade, its wick burned down a little.\n"
@@ -45473,13 +45473,13 @@ msgid "出去"
 msgstr "Go Out"
 
 msgid "风这么大，你要走？"
-msgstr "In wind like this, you're leaving?"
+msgstr "In wind like this, you are leaving?"
 
 msgid "看了一眼门，又低头看膝上的信。"
 msgstr " glances at the door, then looks down again at the letter on her knees."
 
 msgid "……那你先回去。我再去栈桥头等一会儿，说不定船还来。"
-msgstr "...Then you go back first. I'll wait at the end of the jetty a while longer. The ship might still come."
+msgstr "...Then you go back first. I will wait at the end of the jetty a while longer. The ship might still come."
 
 msgid "你推开门，风雨一下子灌了进来。\n"
 msgstr "You push the door open, and the wind and rain burst in at once.\n"
@@ -45488,7 +45488,7 @@ msgid "你推开船屋的门，回到码头上。\n"
 msgstr "You push open the boathouse door and go back out onto the docks.\n"
 
 msgid "这里不比刀。要喂招，回研刀房来。"
-msgstr "We don't cross blades out here. If you want me to feed you moves, come back to the Polishing Room."
+msgstr "We do not cross blades out here. If you want me to feed you moves, come back to the Polishing Room."
 
 msgid "崖上石屋"
 msgstr "Cliff-Top Hut"
@@ -45512,7 +45512,7 @@ msgid "你的内力不够，使不出「敛翼」。"
 msgstr "Your Inner Force isn't enough to use \"Folded Wings.\""
 
 msgid "$N盾不放下，盾沿往里一收，像鹰把翅膀收在了身侧——「敛翼」！剑从盾底下贴着出去，奔$n而去！"
-msgstr "$N {N:keep|keeps} the shield up and {N:draw|draws} its rim in, like an eagle folding its wings to its sides — \"Folded Wings\"! The sword slips out close under the shield at $n!"
+msgstr "$N {N:keep|keeps} the shield up and {N:draw|draws} its rim in, like an eagle folding its wings to its sides—\"Folded Wings\"! The sword slips out close under the shield at $n!"
 
 msgid "崖上那一夜"
 msgstr "A Night on the Cliff"
@@ -45563,16 +45563,16 @@ msgid "盾娘今年漆的鹰，换了个样子。"
 msgstr "The eagles the Shield Maid painted this year look different."
 
 msgid "收着的翅膀，也是鹰。"
-msgstr "Folded wings — it's still an eagle."
+msgstr "Folded wings—it's still an eagle."
 
 msgid "崖上那十面，我明年不漆了。"
-msgstr "Those ten on the cliff — I won't paint one next year."
+msgstr "Those ten on the cliff—I won't paint one next year."
 
 msgid "敛翼"
 msgstr "Folded Wings"
 
 msgid "和展翼是一招。盾还那样举，剑还从盾底下出——翅膀收着就是了。"
-msgstr "It's the same move as Spread Wings. Shield held the same, sword out from under it the same — just the wings kept folded."
+msgstr "It's the same move as Spread Wings. Shield held the same, sword out from under it the same—just the wings kept folded."
 
 msgid "鹰收翅膀。"
 msgstr "An eagle with its wings folded."
@@ -45611,13 +45611,13 @@ msgid "把漆罐的盖子一个一个按紧。"
 msgstr " presses the lids of the paint pots down tight, one by one."
 
 msgid "天黑以后，海崖道半腰那条小路，往上走。"
-msgstr "After dark — the small path halfway along the Sea Cliff Road, and up."
+msgstr "After dark—the small path halfway along the Sea Cliff Road, and up."
 
 msgid "案子上的漆罐都盖着。她不在。\n"
 msgstr "The paint pots on the bench are all lidded. She isn't here.\n"
 
 msgid "从墙角搬过一面旧盾，靠在案子边上。盾面上的鹰早没了颜色，一道裂口从上到下，拿皮条捆着。"
-msgstr " fetches an old shield from the corner and leans it against the bench. The eagle on it has long lost its colour; a crack runs from top to bottom, bound with strips of hide."
+msgstr " fetches an old shield from the corner and leans it against the bench. The eagle on it has long lost its color; a crack runs from top to bottom, bound with strips of hide."
 
 msgid "这是他的盾。我男人的。"
 msgstr "This is his shield. My husband's."
@@ -45647,13 +45647,13 @@ msgid "答应她，不告诉安敦"
 msgstr "Agree, and don't tell Andun"
 
 msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
-msgstr "Agree to go up the sea cliff with Livia, and keep it from your master for her.\nOnly the two of you will know; Andun won't.\nAgree?"
+msgstr "Agree to go up the sea cliff with Livia, and keep it from your Shifu for her.\nOnly the two of you will know; Andun won't.\nAgree?"
 
 msgid "点了点头，把旧盾靠回墙角。"
 msgstr " nods and leans the old shield back in the corner."
 
 msgid "天黑以后，海崖道半腰那条小路，往上走。崖顶上有间石屋。"
-msgstr "After dark — the small path halfway along the Sea Cliff Road, and up. There's a stone hut on the cliff top."
+msgstr "After dark—the small path halfway along the Sea Cliff Road, and up. There's a stone hut on the cliff top."
 
 msgid "看了你一眼，把旧盾靠回墙角。"
 msgstr " looks at you once and leans the old shield back in the corner."
@@ -45752,7 +45752,7 @@ msgid "鹰飞了十年，也该收一收翅膀了。"
 msgstr "The eagle's flown ten years. It's time it folded its wings a while."
 
 msgid "那一招，往后叫「敛翼」吧。盾还那样举，剑还从盾底下出，只是翅膀收着。"
-msgstr "That move — from now on, call it \"Folded Wings.\" Shield held the same, sword out from under it the same, only with the wings folded."
+msgstr "That move—from now on, call it \"Folded Wings.\" Shield held the same, sword out from under it the same, only with the wings folded."
 
 msgid "把手里那支漆笔递给你。笔杆是一截鹰羽的翎管。"
 msgstr " hands you the brush she holds. Its handle is a length of eagle quill."
@@ -45794,7 +45794,7 @@ msgid "一只铁火盆，盆底积着冷灰，盆沿上搁着几块没烧完的�
 msgstr "An iron fire basin, cold ash in the bottom, a few half-burnt coals on its rim.\n"
 
 msgid "海崖道半腰一条踩出来的小路，爬上来是一块光秃秃的崖顶，风大得站不稳，草都贴着地长。崖顶东头一间矮石屋，石头方方正正地垒着，是大秦人的砌法，门朝东，背着风——早年会里的人在这儿看船，西边来的船，先看见这屋里的火。屋里一只铁火盆。崖边一溜立着十面大盾，盾面朝西，对着海，每一面上漆着一只鹰：北头那面的漆早叫海风吹白了，越往南越新。往下是海崖道。\n"
-msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind — in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
+msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cliff top, where the wind is too strong to stand in and the grass grows flat to the ground. At its east end stands a low stone hut, the stones squared and laid the Daqin way, its door facing east, its back to the wind—in the old days the guild kept watch for ships here, and a ship from the west would see this hut's fire first. Inside is an iron fire basin. Along the cliff's edge stand ten great shields in a row, their faces to the west and the sea, an eagle painted on each: the northernmost one's paint long since bleached white by the sea wind, each newer the further south. Down leads to the Sea Cliff Road.\n"
 
 msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
 msgstr "By the window leans a newly painted shield, its eagle's two wings folded to its sides.\n"
