@@ -8945,7 +8945,7 @@ msgid "包扎着：每次心跳回气 3。"
 msgstr "Vendado: recuperas 3 de Qi con cada latido."
 
 msgid "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
-msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. A la izquierda, la clase con que abre el rival; a la derecha, el movimiento que señalas. Si entre ambos se estampa «Vence», gana el tuyo; si pone «Teme», gana el suyo."
+msgstr "Ventajas: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. A la izquierda, la clase con que abre el rival; a la derecha, el movimiento que señalas. Si entre ambos se estampa \"Vence\", gana el tuyo; si pone \"Teme\", gana el suyo."
 
 msgid "克制"
 msgstr "Ventajas"
@@ -42339,7 +42339,7 @@ msgid "内力上限"
 msgstr "Máximo de fuerza interior"
 
 msgid "？？？"
-msgstr "¿¿??"
+msgstr "¿¿¿???"
 
 msgid "激发{skill}：{use}还空着，激发了才用得上"
 msgstr "Activar: {skill}. {use} todavía no tiene nada activado, y un arte solo cuenta una vez activado"
@@ -42444,7 +42444,7 @@ msgid "按 {menu_open} 打开菜单：任务、背包、武学和地图都在里
 msgstr "Pulsa {menu_open} para abrir el menú: misiones, mochila, artes y mapa están ahí."
 
 msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
-msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al juego."
+msgstr "{menu_tab_previous} {menu_tab_next} pasan las páginas; prueba a pasar una. La página Misiones guarda lo que averigües y la página Mapa es una maqueta. {ui_cancel} te devuelve al jianghu."
 
 msgid "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 msgstr "La primera vez que caminas, hablas o abres el menú, el juego se detiene y te muestra cómo hacerlo, y sigue cuando lo haces (mantén pulsada la tecla de cancelar para saltarte un paso). Lo demás sale en una línea abajo a la derecha. Una vez que lo hiciste, no vuelve a salir"
@@ -43403,7 +43403,7 @@ msgid "连来的那一手，夜里也是一样——他出什么，你就送他�
 msgstr "Ese turno que te da la cadena es igual de noche: tire lo que tire, mándale eso mismo."
 
 msgid "这一招，夜里就叫它「孤灯照人眠」吧。"
-msgstr "De noche, que este golpe se llame \"Una lámpara sola vela el sueño\"."
+msgstr "De noche, que este golpe se llame 'Una lámpara sola vela el sueño'."
 
 msgid "把刀柄上那根旧红穗子解下来，放在你手里。"
 msgstr " desata de su empuñadura la vieja borla roja y te la pone en la mano."
@@ -43484,7 +43484,7 @@ msgid "把那一页叠好，放在你手里。"
 msgstr " dobla la página y te la pone en la mano."
 
 msgid "这一招你已经会了。这一页，你替温家收着——它还叫「长亭送人远」。"
-msgstr "El golpe ya lo sabes. Esta página guárdala tú por los Wen: sigue llamándose \"Despedida en el Pabellón Largo\"."
+msgstr "El golpe ya lo sabes. Esta página guárdala tú por los Wen: sigue llamándose 'Despedida en el Pabellón Largo'."
 
 msgid "温家上坟，赶的是清早。先回镇上，在饮风客栈住一宿，明早再来。"
 msgstr "A las tumbas de los Wen se va al alba. Primero volvamos al pueblo, pasemos la noche en la Posada Bebeviento y vengamos otra vez por la mañana."
@@ -43496,7 +43496,7 @@ msgid "从柜台后面站起来，抱了抱拳。"
 msgstr " se levanta detrás del mostrador y junta los puños."
 
 msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
-msgstr "Mi esposa dice que este viaje se lo debe a usted. Ese camino al Santuario del Dios de la Tierra no es seguro; con usted al lado, me quedé tranquilo."
+msgstr "Mi esposa dice que este viaje te lo debe. Ese camino al Santuario del Dios de la Tierra no es seguro; contigo al lado, me quedé tranquilo."
 
 msgid "那一招，夜里叫它「孤灯照人眠」。白天，它还是第八招。"
 msgstr "Ese golpe, de noche, se llama \"Una lámpara sola vela el sueño\". De día sigue siendo el octavo golpe."
@@ -44461,7 +44461,7 @@ msgid "收"
 msgstr "Envainar"
 
 msgid "刀不急着出：这一回合按着一手不出，下一回合就多一手，一刀和别的招能放在同一回合里。"
-msgstr "El sable no tiene prisa: contén un turno en este asalto y en el siguiente tendrás uno más, para que Un solo tajo y otro movimiento quepan en el mismo asalto."
+msgstr "El sable no tiene prisa: contén un turno en este asalto y en el siguiente tendrás uno más, para que un solo tajo y otro movimiento quepan en el mismo asalto."
 
 msgid "鬼笠刀法，先按刀。这一手你手按着刀柄，不出刀，什么也不打——下一回合一开头，你就多一手。"
 msgstr "El Sable del Sombrero Fantasma empieza con la mano en la empuñadura. Este turno pones la mano en la empuñadura, no desenvainas, no golpeas nada; y en cuanto empieza el asalto siguiente, tienes un turno más."
@@ -44617,7 +44617,7 @@ msgid "鬼笠馆的研师，馆里的人叫她「奥方」。架上那些出过�
 msgstr "La pulidora de sables del Salón del Sombrero Fantasma; en el salón la llaman \"Okugata\". Todos los sables de los estantes que han salido de la vaina los afiló ella."
 
 msgid "在研刀房和静「喂招」：谁先出手谁输。按刀、收势，等她先出手；再用蓄来的那一手还她一下。"
-msgstr "En la sala de pulido, pregúntale a Shizu por \"Dar golpes\": el que golpea primero pierde. Pon la mano en la empuñadura, pasa y espera a que ella golpee primero; luego devuélvele uno con el turno ganado esperando."
+msgstr "En la sala de pulido, haz \"Dar golpes\" con Shizu: el que golpea primero pierde. Pon la mano en la empuñadura, pasa y espera a que ella golpee primero; luego devuélvele uno con el turno ganado esperando."
 
 msgid "回研石边，看静磨刀。"
 msgstr "Vuelve a la piedra de afilar y mira cómo afila Shizu."
