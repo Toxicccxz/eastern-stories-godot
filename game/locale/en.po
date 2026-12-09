@@ -2656,11 +2656,11 @@ msgstr "Evade"
 msgid "攻：伤害高，闪躲、招架低；有内功时加力到上限的一半。"
 msgstr "Attack: high damage, low dodge and parry. With a neigong, Extra Force goes up to half its max."
 
-msgid "守：招架高，伤害低。"
-msgstr "Guard: high parry, low damage."
+msgid "守：招架高，挨打轻些，伤害略低；有内功时加力到上限的四分之一。"
+msgstr "Guard: high parry, blows land lighter, slightly lower damage. With a neigong, Extra Force goes up to a quarter of its max."
 
-msgid "游走：闪躲高，命中低。"
-msgstr "Evade: high dodge, low accuracy."
+msgid "游走：闪躲高；有内功时加力到上限的四分之一。"
+msgstr "Evade: high dodge. With a neigong, Extra Force goes up to a quarter of its max."
 
 msgid "稳赢"
 msgstr "Sure win"
@@ -38434,8 +38434,8 @@ msgstr "Inner Force is a fighter's second life. Both hitting and being hit depen
 msgid "学了基本内功，再把一门特殊内功激发上去，就能在武学页打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。连续打坐可以定一个数，练到就停。"
 msgstr "Once you've learned Basic Neigong and applied a special neigong to it, you can Meditate on the Martial Arts page: it costs Qi, refining Qi into Inner Force that you store. Meditate past your cap and the cap slowly rises; how high it can go depends on your Basic Neigong level. \"Keep Meditating\" can be set to a number, and stops when it gets there."
 
-msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半。"
-msgstr "Pour more Inner Force into each strike: you hit harder, and burn Inner Force faster. Taking the \"Attack\" stance in a fight turns Extra Force up to half along the way."
+msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半；取「守」或「游走」，开到四分之一。"
+msgstr "Pour more Inner Force into each strike: you hit harder, and burn Inner Force faster. Taking the \"Attack\" stance in a fight turns Extra Force up to half along the way; \"Guard\" or \"Evade\", to a quarter."
 
 msgid "各门内功的本事不一样：有的能恢复精、气、神，有的能疗伤，有的能压下杀气、提升战斗力。百科「武学」里每门内功都写着它能运哪些。运功耗内力，战斗里也能用。"
 msgstr "Each neigong has its own powers: some restore Essence, Qi and Spirit, some heal wounds, some suppress Bloodlust or raise your fighting strength. Under \"Martial Arts\" in the Codex, every neigong lists what it can Exert. Exerting costs Inner Force, and works in a fight too."
@@ -38473,8 +38473,8 @@ msgstr "During a fight the world stops, and each round waits for your move. In a
 msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两手，打实了伤得重，还能打掉对手一手；落空了就露出空门。"
 msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. A Heavy move takes two beats: if it lands, it hurts badly and can knock a beat off your opponent; if it misses, it leaves you open."
 
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、伤得轻；游走，闪躲高、命中低。点「改为自动」就让它自己打下去。"
-msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry and lighter wounds; Evade, with higher dodge and lower accuracy. Click \"Switch to Auto\" to let the fight run itself."
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
+msgstr "There are three stances: Attack, which hits hard but is easy to hit; Guard, with higher parry, lighter blows taken and slightly lighter strikes; Evade, with higher dodge and strikes as usual. Click \"Switch to Auto\" to let the fight run itself."
 
 msgid "识招"
 msgstr "Reading Moves"

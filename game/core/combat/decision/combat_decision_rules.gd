@@ -10,6 +10,13 @@ extends RefCounted
 ##   runs and can be interrupted. false (ES2): drawn and run on the beat.
 ## - stance_percent: 攻 / 守 / 游走 (CombatStance); 0 (ES2): no stances, the 加力 SpinBox.
 ## - stance_enforce_percent: 攻 sets enforce.c's factor to this much of its limit; 0: none.
+## - guard_stance (DECISIONS「守改折中」): 守's own percents, an object of damage_percent, parry_percent,
+##   enforce_percent (加力 as a share of its limit, as 攻's) and taken_percent (off the damage of
+##   every blow at the player). Left out: the even trade, damage −stance_percent and parry
+##   +stance_percent, no 加力, nothing off.
+## - evade_stance (DECISIONS「游走改命中不减」): 游走's own percents, an object of attack_percent,
+##   dodge_percent and enforce_percent. Left out: dodge +stance_percent, attack power
+##   −stance_percent/2, no 加力 (「姿态整记」).
 ## - perform_cooldown_rounds: the player's perform waits this many rounds before the same
 ##   one again; 0 (ES2): none.
 ## 战斗决策层 4 (DECISIONS「战斗内容」):
@@ -24,6 +31,13 @@ var player_turns: bool = false
 var npc_telegraph: bool = false
 var stance_percent: int = 0
 var stance_enforce_percent: int = 0
+var guard_damage_percent: int = 0
+var guard_parry_percent: int = 0
+var guard_enforce_percent: int = 0
+var guard_taken_percent: int = 0
+var evade_attack_percent: int = 0
+var evade_dodge_percent: int = 0
+var evade_enforce_percent: int = 0
 var perform_cooldown_rounds: int = 0
 var npc_special_cooldown_rounds: int = 0
 var recognise_after: int = 0
@@ -34,6 +48,11 @@ func _init(p_player_turns: bool = false, p_npc_telegraph: bool = false, p_stance
 	npc_telegraph = p_npc_telegraph
 	stance_percent = p_stance_percent
 	stance_enforce_percent = p_stance_enforce_percent
+	guard_damage_percent = -p_stance_percent
+	guard_parry_percent = p_stance_percent
+	@warning_ignore("integer_division")
+	evade_attack_percent = -p_stance_percent / 2
+	evade_dodge_percent = p_stance_percent
 	perform_cooldown_rounds = p_perform_cooldown_rounds
 	npc_special_cooldown_rounds = p_npc_special_cooldown_rounds
 	recognise_after = p_recognise_after
@@ -44,11 +63,26 @@ static func classic() -> CombatDecisionRules:
 
 
 func is_valid() -> bool:
-	return stance_percent >= 0 and stance_enforce_percent >= 0 and stance_enforce_percent <= 100 and perform_cooldown_rounds >= 0 and npc_special_cooldown_rounds >= 0 and recognise_after >= 0
+	return (stance_percent >= 0 and stance_enforce_percent >= 0 and stance_enforce_percent <= 100 and perform_cooldown_rounds >= 0 and npc_special_cooldown_rounds >= 0 and recognise_after >= 0
+		and guard_parry_percent >= 0 and guard_enforce_percent >= 0 and guard_enforce_percent <= 100 and guard_taken_percent >= 0 and guard_taken_percent <= 100
+		and evade_dodge_percent >= 0 and evade_enforce_percent >= 0 and evade_enforce_percent <= 100)
 
 
 func has_stances() -> bool:
 	return stance_percent > 0
+
+
+## The 加力 `stance` puts, as a percent of enforce.c's limit: 攻's stance_enforce_percent, 守's
+## guard_enforce_percent, 游走's evade_enforce_percent.
+func enforce_percent_of(stance: int) -> int:
+	match stance:
+		CombatStance.Value.ATTACK:
+			return stance_enforce_percent
+		CombatStance.Value.GUARD:
+			return guard_enforce_percent
+		CombatStance.Value.EVADE:
+			return evade_enforce_percent
+	return 0
 
 
 ## Whether the NPCs' fight styles (weights, cooldowns) are read: the modern decision layer
@@ -58,7 +92,15 @@ func uses_styles() -> bool:
 
 
 func duplicate_snapshot() -> CombatDecisionRules:
-	return CombatDecisionRules.new(player_turns, npc_telegraph, stance_percent, stance_enforce_percent, perform_cooldown_rounds, npc_special_cooldown_rounds, recognise_after)
+	var copy := CombatDecisionRules.new(player_turns, npc_telegraph, stance_percent, stance_enforce_percent, perform_cooldown_rounds, npc_special_cooldown_rounds, recognise_after)
+	copy.guard_damage_percent = guard_damage_percent
+	copy.guard_parry_percent = guard_parry_percent
+	copy.guard_enforce_percent = guard_enforce_percent
+	copy.guard_taken_percent = guard_taken_percent
+	copy.evade_attack_percent = evade_attack_percent
+	copy.evade_dodge_percent = evade_dodge_percent
+	copy.evade_enforce_percent = evade_enforce_percent
+	return copy
 
 
 static func from_record(reader: ContentRecordReader) -> CombatDecisionRules:
@@ -68,6 +110,19 @@ static func from_record(reader: ContentRecordReader) -> CombatDecisionRules:
 		reader.integer("perform_cooldown_rounds", 0), reader.integer("npc_special_cooldown_rounds", 0),
 		reader.integer("recognise_after", 0),
 	)
+	if reader.is_object("guard_stance"):
+		var guard: ContentRecordReader = reader.child("guard_stance")
+		rules.guard_damage_percent = guard.integer("damage_percent", rules.guard_damage_percent)
+		rules.guard_parry_percent = guard.integer("parry_percent", rules.guard_parry_percent)
+		rules.guard_enforce_percent = guard.integer("enforce_percent", 0)
+		rules.guard_taken_percent = guard.integer("taken_percent", 0)
+		guard.finish()
+	if reader.is_object("evade_stance"):
+		var evade: ContentRecordReader = reader.child("evade_stance")
+		rules.evade_attack_percent = evade.integer("attack_percent", rules.evade_attack_percent)
+		rules.evade_dodge_percent = evade.integer("dodge_percent", rules.evade_dodge_percent)
+		rules.evade_enforce_percent = evade.integer("enforce_percent", 0)
+		evade.finish()
 	if not rules.is_valid():
-		reader.fail("stance_percent", "the decision knobs must not be negative (stance_enforce_percent up to 100)")
+		reader.fail("stance_percent", "the decision knobs must not be negative (stance_enforce_percent, the guard's and evade's enforce_percent and the guard's taken_percent up to 100)")
 	return rules

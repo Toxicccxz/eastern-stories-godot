@@ -110,7 +110,7 @@ static func _stance(player: CombatSliceCharacterBinding) -> CombatRoundModifiers
 	var modifiers := CombatRoundModifiers.new()
 	var decisions: CombatDecisionRules = GameContent.catalog().pacing().decision_rules()
 	if decisions.has_stances():
-		CombatStance.apply(modifiers.side(player.character_id), BattlePace.stance, decisions.stance_percent)
+		CombatStance.apply(modifiers.side(player.character_id), BattlePace.stance, decisions)
 	return modifiers
 
 
@@ -132,11 +132,8 @@ static func _player_fighter(player: CombatSliceCharacterBinding) -> CombatForeca
 	fighter.orders = decisions.player_turns and BattlePace.manual_turns
 	fighter.current_force = player.state.recovery.inner_force.current
 	if decisions.has_stances() and not player.state.skills.mapped_skill(EnforceService.BASIC_FORCE).is_empty():
-		var points: int = 0
-		if BattlePace.stance == CombatStance.Value.ATTACK:
-			@warning_ignore("integer_division")
-			points = EnforceService.limit(player.state.skills.effective_level(EnforceService.BASIC_FORCE, 0)) * decisions.stance_enforce_percent / 100
-		fighter.force_factor = points
+		@warning_ignore("integer_division")
+		fighter.force_factor = EnforceService.limit(player.state.skills.effective_level(EnforceService.BASIC_FORCE, 0)) * decisions.enforce_percent_of(BattlePace.stance) / 100
 	return fighter
 
 

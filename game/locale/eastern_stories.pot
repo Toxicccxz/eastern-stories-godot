@@ -5590,11 +5590,11 @@ msgid "攻：伤害高，闪躲、招架低；有内功时加力到上限的一�
 msgstr ""
 
 #: core/combat/decision/combat_stance.gd
-msgid "守：招架高，伤害低。"
+msgid "守：招架高，挨打轻些，伤害略低；有内功时加力到上限的四分之一。"
 msgstr ""
 
 #: core/combat/decision/combat_stance.gd
-msgid "游走：闪躲高，命中低。"
+msgid "游走：闪躲高；有内功时加力到上限的四分之一。"
 msgstr ""
 
 #: core/combat/forecast/combat_forecast.gd
@@ -26208,7 +26208,7 @@ msgstr ""
 
 #. guide.force paragraphs
 #: data/common/codex.json
-msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半。"
+msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半；取「守」或「游走」，开到四分之一。"
 msgstr ""
 
 #. guide.force paragraphs
@@ -26273,7 +26273,7 @@ msgstr ""
 
 #. guide.combat paragraphs
 #: data/common/codex.json
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、伤得轻；游走，闪躲高、命中低。点「改为自动」就让它自己打下去。"
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
 msgstr ""
 
 #. guide.combat paragraphs

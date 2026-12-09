@@ -7162,11 +7162,11 @@ msgstr "Esquiva"
 msgid "攻：伤害高，闪躲、招架低；有内功时加力到上限的一半。"
 msgstr "Ataque: daña mucho, esquiva y para poco. Con un neigong, la Fuerza extra sube hasta la mitad de su tope."
 
-msgid "守：招架高，伤害低。"
-msgstr "Guardia: para mucho, daña poco."
+msgid "守：招架高，挨打轻些，伤害略低；有内功时加力到上限的四分之一。"
+msgstr "Guardia: para mucho, recibe golpes más leves, daña un poco menos. Con un neigong, la Fuerza extra sube hasta un cuarto de su tope."
 
-msgid "游走：闪躲高，命中低。"
-msgstr "Esquiva: esquiva mucho, acierta poco."
+msgid "游走：闪躲高；有内功时加力到上限的四分之一。"
+msgstr "Esquiva: esquiva mucho. Con un neigong, la Fuerza extra sube hasta un cuarto de su tope."
 
 msgid "稳赢"
 msgstr "Victoria segura"
@@ -29382,8 +29382,8 @@ msgstr "La Fuerza interior es la segunda vida del guerrero: cuenta para golpear 
 msgid "学了基本内功，再把一门特殊内功激发上去，就能在武学页打坐：耗气，把气炼成内力存起来。存过了上限再坐下去，上限就慢慢往上长；能长多高，看基本内功的等级。连续打坐可以定一个数，练到就停。"
 msgstr "Tras aprender Neigong básico y aplicarle un neigong especial, puedes meditar en la página Artes: gasta Qi y lo refina en Fuerza interior almacenada. Si sigues meditando pasado el tope, el tope sube poco a poco; hasta dónde llega depende del nivel del Neigong básico. En la meditación continua puedes fijar una cifra y se detiene al alcanzarla."
 
-msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半。"
-msgstr "Cada golpe vierte algo más de Fuerza interior: golpeas más fuerte y la Fuerza interior se gasta más rápido. En combate, la postura de \"Ataque\" sube de paso la Fuerza extra a la mitad."
+msgid "每一击多灌进一些内力，打得更重，内力也耗得更快。战斗里取「攻」的姿态，会顺手把加力开到一半；取「守」或「游走」，开到四分之一。"
+msgstr "Cada golpe vierte algo más de Fuerza interior: golpeas más fuerte y la Fuerza interior se gasta más rápido. En combate, la postura de \"Ataque\" sube de paso la Fuerza extra a la mitad; la de \"Guardia\" o \"Esquiva\", a un cuarto."
 
 msgid "各门内功的本事不一样：有的能恢复精、气、神，有的能疗伤，有的能压下杀气、提升战斗力。百科「武学」里每门内功都写着它能运哪些。运功耗内力，战斗里也能用。"
 msgstr "Cada neigong tiene sus talentos: unos recuperan Esencia, Qi y Espíritu, otros curan heridas, otros reprimen la Sed de sangre o potencian el combate. En el Códice, bajo \"Artes\", cada neigong indica qué puede canalizar. Canalizar gasta Fuerza interior y sirve también en combate."
@@ -29421,8 +29421,8 @@ msgstr "En combate el mundo se detiene y la ronda espera tu movimiento. Cada ron
 msgid "招式分快、重、虚、守四种：快克重，重克守，守克虚，虚克快。重招占两手，打实了伤得重，还能打掉对手一手；落空了就露出空门。"
 msgstr "Los movimientos son de cuatro tipos: Rápido, Pesado, Finta y Guardia. Rápido vence a Pesado, Pesado vence a Guardia, Guardia vence a Finta y Finta vence a Rápido. Un movimiento Pesado ocupa dos turnos: si acierta, hiere mucho y puede quitarle un turno al rival; si falla, te deja al descubierto."
 
-msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、伤得轻；游走，闪躲高、命中低。点「改为自动」就让它自己打下去。"
-msgstr "Hay tres posturas: Ataque, que hiere mucho pero te deja más expuesto; Guardia, con parada alta y heridas leves; Esquiva, con más esquiva y menos puntería. Pulsa \"Pasar a automático\" para que el combate siga solo."
+msgid "姿态有三种：攻，伤得重、自己也好打；守，招架高、挨打轻些、出手略轻；游走，闪躲高、出手照旧。点「改为自动」就让它自己打下去。"
+msgstr "Hay tres posturas: Ataque, que hiere mucho pero te deja más expuesto; Guardia, con parada alta, golpes recibidos más leves y algo menos de daño; Esquiva, con más esquiva y los golpes de siempre. Pulsa \"Pasar a automático\" para que el combate siga solo."
 
 msgid "识招"
 msgstr "Reconocer movimientos"
