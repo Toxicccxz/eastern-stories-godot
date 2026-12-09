@@ -225,7 +225,7 @@ static func build_attack_input(
 		attacker_snapshot.inner_force_percent = modifiers.inner_force_percent
 		attacker_snapshot.spare_life = modifiers.spare_life
 		attacker_snapshot.attack_power_percent = mine.attack_percent
-		attacker_snapshot.damage_percent_bonus = mine.damage_percent
+		attacker_snapshot.damage_percent_bonus = mine.damage_percent - theirs.taken_percent
 		attacker_snapshot.beat_blow = mine.beat_blow
 		attacker_snapshot.ring_tag = mine.ring_tag
 		defender_snapshot.dodge_power_percent = theirs.dodge_percent

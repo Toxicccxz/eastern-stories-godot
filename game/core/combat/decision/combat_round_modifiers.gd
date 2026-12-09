@@ -15,6 +15,9 @@ class Fighter:
 	var damage_percent: int = 0
 	var dodge_percent: int = 0
 	var parry_percent: int = 0
+	## 守 (DECISIONS「守改折中」): this much off the damage of every blow at this fighter, on the
+	## striker's damage percent (CombatAttackerSnapshot.damage_percent_bonus).
+	var taken_percent: int = 0
 	var move_tag: StringName = &""
 	## 战斗拍数 E: this fighter's beat runs now — its own blow is the beat's (CombatAttackerSnapshot.beat_blow).
 	var beat_blow: bool = false

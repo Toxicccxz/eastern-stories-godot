@@ -916,7 +916,7 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	if not _player_id.is_empty():
 		var mine: CombatRoundModifiers.Fighter = _modifiers.side(_player_id)
 		if _decisions.has_stances():
-			CombatStance.apply(mine, BattlePace.stance, _decisions.stance_percent)
+			CombatStance.apply(mine, BattlePace.stance, _decisions)
 		mine.move_tag = _player_choice_tag if not _player_choice_tag.is_empty() else _round_tags.get(_player_id, &"")
 		# 师娘彩蛋第二批 B1: 「回锋」 holds a 守 in the busy, as one not busy, until the next blow at
 		# them, the busy's end, or the round after the one it began (no blow came) — whichever first.

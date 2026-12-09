@@ -25,6 +25,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_turns_and_chosen_move()
 	_test_busy_and_auto()
 	_test_telegraph_and_stance()
+	_test_guard_stance()
 	_test_cooldown()
 	_test_classic_is_auto()
 	await _test_special_telegraph(tree)
@@ -137,6 +138,29 @@ func _test_telegraph_and_stance() -> void:
 	_check(mine.attack_percent == -10 and mine.dodge_percent == 20 and mine.damage_percent == 0 and mine.move_tag == moves[0].tag, "游走: attack −10 (half), dodge +20; the chosen move's tag held")
 
 
+## 守 (DECISIONS「守改折中」): guard_stance's percents on the player's side, and the enemy's blow
+## at them 10% lighter while the player's own blow loses guard_stance's damage.
+func _test_guard_stance() -> void:
+	var rules := CombatDecisionRules.new(true, true, 20, 50, 2)
+	rules.guard_damage_percent = -10
+	rules.guard_taken_percent = 10
+	var f: Fixtures.SchedulerFixture = _fixture(rules)
+	var stance_before: int = BattlePace.stance
+	BattlePace.stance = CombatStance.Value.GUARD
+	var moves: Array[CombatActionDefinition] = f.scheduler.player_moves(f.bindings)
+	_advance(f, 1.0)
+	f.scheduler.choose_attack(moves[0].action_id, f.bindings)
+	_advance(f, 1.0)
+	var mine: CombatRoundModifiers.Fighter = f.scheduler._modifiers.read(PLAYER)
+	var theirs: CombatRoundModifiers.Fighter = f.scheduler._modifiers.read(ENEMY)
+	_check(mine.damage_percent == -10 and mine.parry_percent == 20 and mine.dodge_percent == 0 and mine.taken_percent == 10 and theirs.taken_percent == 0, "守: damage −10, parry +20, blows taken −10 on the player's side: %s" % [[mine.damage_percent, mine.parry_percent, mine.dodge_percent, mine.taken_percent]])
+	var enemy_move: CombatActionDefinition = CombatSliceProjectionBuilder.build_action_selection_input(f.bindings[1]).current_action_set().actions()[0]
+	var at_player: CombatAttackInput = CombatSliceProjectionBuilder.build_attack_input(f.bindings[1], f.bindings[0], enemy_move, f.scheduler._modifiers)
+	var by_player: CombatAttackInput = CombatSliceProjectionBuilder.build_attack_input(f.bindings[0], f.bindings[1], moves[0], f.scheduler._modifiers)
+	_check(at_player.attacker.damage_percent_bonus == theirs.damage_percent - 10 and by_player.attacker.damage_percent_bonus == -10, "the enemy's blow at a guarding player is 10%% lighter; the player's own blow −10: %d, %d" % [at_player.attacker.damage_percent_bonus, by_player.attacker.damage_percent_bonus])
+	BattlePace.stance = stance_before
+
+
 ## A session: 柳绘心's perform (chat_chance_combat 25, counterattack) is announced one beat
 ## before it runs — 蓄势待发 on its card and in the log, the special on her next beat.
 func _test_special_telegraph(tree: SceneTree) -> void:
@@ -215,7 +239,7 @@ func _test_stance_from_panel(tree: SceneTree) -> void:
 	var guard: Button = ui.action_panel.stance_buttons[CombatStance.Value.GUARD]
 	_check(guard.visible and not guard.disabled, "the 守 button is offered")
 	guard.pressed.emit()
-	_check(BattlePace.stance == CombatStance.Value.GUARD and player.state.attributes.force_factor == 0, "守 from the panel: the stance set, 加力 off")
+	_check(BattlePace.stance == CombatStance.Value.GUARD and player.state.attributes.force_factor == limit / 4, "守 from the panel: the stance set, 加力 a quarter of the limit (DECISIONS「守改折中」): %d" % player.state.attributes.force_factor)
 	ui.action_panel.stance_buttons[CombatStance.Value.ATTACK].pressed.emit()
 	_check(BattlePace.stance == CombatStance.Value.ATTACK and player.state.attributes.force_factor == limit / 2, "攻 from the panel: 加力 back to half the limit")
 	session.free()

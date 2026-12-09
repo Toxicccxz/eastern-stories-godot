@@ -653,8 +653,8 @@ func decision_rules() -> CombatDecisionRules:
 	return GameContent.catalog().pacing().decision_rules() if _active_scheduler == null else _active_scheduler.decisions()
 
 
-## The player's stance (CombatStance): set at once; 攻 puts 加力 at stance_enforce_percent
-## of its limit, the others at 0 (enforce.c's lines come back for the log).
+## The player's stance (CombatStance): set at once; 攻 and 守 put 加力 at their share of its
+## limit (CombatDecisionRules.enforce_percent_of), 游走 at 0 (enforce.c's lines come back for the log).
 func set_stance(value: int) -> Array[ColoredLine]:
 	if not CombatStance.is_valid(value):
 		return []
@@ -670,12 +670,10 @@ func set_stance(value: int) -> Array[ColoredLine]:
 	return _session.martial_arts().enforce(_stance_enforce_points(value, rules))
 
 
-## The 加力 the stance puts: stance_enforce_percent of the limit under 攻, none otherwise.
+## The 加力 the stance puts: its share of the limit (攻's, 守's), none under 游走.
 func _stance_enforce_points(value: int, rules: CombatDecisionRules) -> int:
-	if value != CombatStance.Value.ATTACK:
-		return 0
 	@warning_ignore("integer_division")
-	return _session.martial_arts().enforce_limit() * rules.stance_enforce_percent / 100
+	return _session.martial_arts().enforce_limit() * rules.enforce_percent_of(value) / 100
 
 
 ## A fight the player is in opens with the stance's 加力 (DECISIONS「姿态整记」): a force learned

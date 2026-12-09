@@ -181,21 +181,35 @@ func _test_records_and_presets() -> void:
 		"combat_round_ms": 1000, "player_turns": true, "npc_telegraph": true, "stance_percent": 20, "stance_enforce_percent": 50,
 		"perform_cooldown_rounds": 2, "action_tag_bonus_percent": 15, "tag_counter_percent": 15, "heavy_blow_percent": 150,
 		"stagger_beats": 1, "exposed_percent": 30,
+		"guard_stance": {"damage_percent": -10, "parry_percent": 20, "enforce_percent": 25, "taken_percent": 10},
 	}, "p", errors))
 	_assert_true(read.combat_rules().heavy_blow_percent == 150 and read.beat_rules().stagger_beats == 1 and read.beat_rules().exposed_percent == 30 and read.copy().beat_rules().exposed_percent == 30, "战斗拍数 E's three knobs are read and copied")
 	_assert_true(bare.combat_rules().heavy_blow_percent == 0 and bare.beat_rules().stagger_beats == 0 and bare.beat_rules().exposed_percent == 0, "left out: ES2's (none)")
 	var rules: CombatDecisionRules = read.decision_rules()
 	_assert_true(errors.is_empty() and rules.player_turns and rules.npc_telegraph and rules.stance_percent == 20 and rules.stance_enforce_percent == 50 and rules.perform_cooldown_rounds == 2 and read.combat_rules().action_tag_bonus_percent == 15 and read.combat_rules().tag_counter_percent == 15, "the knobs are read: %s" % [errors])
 	_assert_true(read.copy().decision_rules().player_turns and read.copy().combat_rules().tag_counter_percent == 15, "copy() keeps them")
+	var guard_read: CombatDecisionRules = read.copy().decision_rules()
+	_assert_eq([guard_read.guard_damage_percent, guard_read.guard_parry_percent, guard_read.guard_enforce_percent, guard_read.guard_taken_percent], [-10, 20, 25, 10], "守's own knobs are read and copied (DECISIONS「守改折中」)")
+	_assert_eq([guard_read.enforce_percent_of(CombatStance.Value.ATTACK), guard_read.enforce_percent_of(CombatStance.Value.GUARD), guard_read.enforce_percent_of(CombatStance.Value.EVADE)], [50, 25, 0], "加力 by stance: 攻 half, 守 a quarter, 游走 none")
+	var even := CombatDecisionRules.new(true, true, 20, 50)
+	_assert_eq([even.guard_damage_percent, even.guard_parry_percent, even.guard_enforce_percent, even.guard_taken_percent], [-20, 20, 0, 0], "guard_stance left out: the even trade (damage −p, parry +p, no 加力, nothing off)")
+	errors.clear()
+	PacingDefinition.from_record(ContentRecordReader.new({"combat_round_ms": 1000, "stance_percent": 20, "guard_stance": {"taken_percent": 120}}, "p", errors))
+	_assert_true(not errors.is_empty(), "a guard taken_percent over 100 is refused")
+	var guard_production: CombatDecisionRules = GameContent.catalog().pacing().decision_rules()
+	_assert_eq([guard_production.guard_damage_percent, guard_production.guard_parry_percent, guard_production.guard_enforce_percent, guard_production.guard_taken_percent], [-10, 20, 25, 10], "pacing.json: 守 is F 折中 (damage −10, parry +20, 加力 a quarter, blows taken −10)")
 	var production: PacingDefinition = GameContent.catalog().pacing()
 	_assert_true(production.decision_rules().player_turns and production.decision_rules().npc_telegraph and production.decision_rules().stance_percent == 20 and production.decision_rules().perform_cooldown_rounds == 2 and production.combat_rules().action_tag_bonus_percent == 15, "pacing.json: the decision layer is the default")
 	_assert_true(production.combat_rules().heavy_blow_percent == 150 and production.beat_rules().stagger_beats == 1 and production.beat_rules().exposed_percent == 30, "pacing.json: 重 ×2.5, 失衡 1, 露空 30")
 	var side := CombatRoundModifiers.new()
-	CombatStance.apply(side.side(&"p"), CombatStance.Value.ATTACK, 20)
+	var stances: CombatDecisionRules = guard_read
+	CombatStance.apply(side.side(&"p"), CombatStance.Value.ATTACK, stances)
 	_assert_eq([side.read(&"p").damage_percent, side.read(&"p").dodge_percent, side.read(&"p").parry_percent, side.read(&"p").attack_percent], [20, -20, -20, 0], "攻: damage +p, dodge and parry −p")
-	CombatStance.apply(side.side(&"g"), CombatStance.Value.GUARD, 20)
-	CombatStance.apply(side.side(&"e"), CombatStance.Value.EVADE, 20)
-	_assert_true(side.read(&"g").parry_percent == 20 and side.read(&"g").damage_percent == -20 and side.read(&"e").dodge_percent == 20 and side.read(&"e").attack_percent == -10 and side.read(&"nobody").dodge_percent == 0, "守: parry +p, damage −p; 游走: dodge +p, attack −p/2; others nothing")
+	CombatStance.apply(side.side(&"g"), CombatStance.Value.GUARD, stances)
+	CombatStance.apply(side.side(&"e"), CombatStance.Value.EVADE, stances)
+	_assert_true(side.read(&"g").parry_percent == 20 and side.read(&"g").damage_percent == -10 and side.read(&"g").dodge_percent == 0 and side.read(&"g").taken_percent == 10 and side.read(&"e").dodge_percent == 20 and side.read(&"e").attack_percent == -10 and side.read(&"e").taken_percent == 0 and side.read(&"p").taken_percent == 0 and side.read(&"nobody").dodge_percent == 0, "守: guard_stance's parry, damage and blows taken; 游走: dodge +p, attack −p/2; others nothing")
+	CombatStance.apply(side.side(&"old"), CombatStance.Value.GUARD, even)
+	_assert_true(side.read(&"old").parry_percent == 20 and side.read(&"old").damage_percent == -20 and side.read(&"old").taken_percent == 0, "守 without guard_stance: parry +p, damage −p")
 
 
 func _assert_true(value: bool, message: String) -> void:
