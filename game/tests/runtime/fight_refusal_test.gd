@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## DECISIONS「不能动手的人」: one the story will not let the player fight (`fight_deferred`) is
-## never offered 切磋, but its 攻击 row and the attack button stay; choosing 攻击 shows that
+## shown no 战前预判 (「打不了的人不预判」), never offered 切磋, but its 攻击 row and the attack button stay; choosing 攻击 shows that
 ## person's own line in the message log and starts nothing — no fight, no confirm page, no
 ## hostility, no time. One person from each data file that writes such lines, played through
 ## the interaction popup as the player would. No rule of their own starts a fight either (全项目审查
@@ -153,6 +153,11 @@ func _test_case(tree: SceneTree, session: WorldSessionController, case: Array) -
 	_check(attack.size() == 1 and String(attack[0][1]).is_empty(), "%s: 攻击 offered and not greyed: %s" % [case[3], rows])
 	_check(not labels.has("切磋"), "%s: no 切磋: %s" % [case[3], labels])
 	_check(map.select_npc(npc.character_id) and not hud.attack_button.disabled and hud.spar_button.disabled, "%s: the attack button pressable, the spar button not" % case[3])
+	# DECISIONS「打不了的人不预判」: no forecast of a fight that never comes — none to read, no word
+	# on the popup's title, no line under 查看.
+	_check(map.combat_outlook(npc).is_empty() and map.combat_outlook(npc, true).is_empty(), "%s: no forecast" % case[3])
+	_check(not hud._presentation_layout.frame_badge.visible, "%s: no forecast word beside the popup's title" % case[3])
+	_check(map.inspect_selected() and not CombatForecast.VERDICT_WORDS.values().any(func(word: String) -> bool: return hud.inspection_text.text.contains(word)), "%s: no forecast line under 查看: %s" % [case[3], hud.inspection_text.text])
 	# Choosing 攻击: the line, and nothing else.
 	var page_before: Control = _presentation_page(hud)
 	_check(hud.interaction_panel.press("攻击"), "%s: 攻击 pressed" % case[3])

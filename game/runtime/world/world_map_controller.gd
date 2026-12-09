@@ -1566,6 +1566,10 @@ func kneel_selected() -> Array[String]:
 func combat_outlook(npc: NpcRuntimeState, spar: bool = false) -> CombatOutlook:
 	if npc == null or _player == null:
 		return CombatOutlook.new()
+	# DECISIONS「打不了的人不预判」: one the story will not let the player fight (fight_deferred,
+	# 「不能动手的人」) gets no line at all: a 必败 for a fight that never comes only misleads.
+	if not npc.definition().dealings().fight_refusal().is_empty():
+		return CombatOutlook.new()
 	if GameContent.catalog().pacing().combat_forecast:
 		var forecast: CombatForecast = CombatForecastBuilder.for_attack(self, npc)
 		if forecast != null:
