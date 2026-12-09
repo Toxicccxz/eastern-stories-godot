@@ -2062,14 +2062,14 @@ msgstr "Show a line at the bottom left after an autosave. When off, it still aut
 msgid "跟随游戏时间"
 msgstr "Follow Game Time"
 
-msgid "一直白天"
-msgstr "Always Day"
+#~ msgid "一直白天"
+#~ msgstr "Always Day"
 
-msgid "一直夜晚"
-msgstr "Always Night"
+#~ msgid "一直夜晚"
+#~ msgstr "Always Night"
 
-msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
-msgstr "Map lighting: follow the in-game day (dawn, day, dusk, night, late night), or keep it always day, or always night"
+#~ msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
+#~ msgstr "Map lighting: follow the in-game day (dawn, day, dusk, night, late night), or keep it always day, or always night"
 
 msgid "高"
 msgstr "High"
@@ -45801,3 +45801,21 @@ msgstr "A trodden path from halfway along the Sea Cliff Road climbs to a bare cl
 
 msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
 msgstr "By the window leans a newly painted shield, its eagle's two wings folded to its sides.\n"
+
+msgid "设置里的「昼夜」让画面一直是白天或夜晚，可时辰照常走：街上的人照样按时辰起居。这里是现在真正的时辰。"
+msgstr "The Day and Night setting can keep the picture always day or always night, but the hours still pass: people still keep to their hours. This is the real hour now."
+
+msgid "画面一直白天"
+msgstr "Always Day (Look Only)"
+
+msgid "画面一直夜晚"
+msgstr "Always Night (Look Only)"
+
+msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚。只改画面：时辰照常走，街上的人照样天黑回家、店铺照样关门，状态卡上写着现在的时辰"
+msgstr "Map lighting: follow the in-game day (dawn, day, dusk, night, late night), or keep it always day, or always night. Only the look changes: the hours still pass, people still go home after dark and shops still close, and the status card shows the current hour"
+
+msgid "{npc}想给你{item}，可你身上的东西太多，拿不动了。"
+msgstr "{npc} would give you {item}, but you are carrying too much to take it."
+
+msgid "时辰：{phase}"
+msgstr "Hour: {phase}"

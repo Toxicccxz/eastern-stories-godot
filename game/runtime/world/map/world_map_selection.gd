@@ -649,10 +649,10 @@ func _hand_over(npc: NpcRuntimeState, answer: NpcInquiry.Answer) -> void:
 	var moved: StringName = &"" if carried.is_empty() else ItemHandlingService.npc_hands_over(
 		carried, answer.hands_over_amount, player_owner, _player.maximum_encumbrance, authorities,
 	)
-	if moved.is_empty() or content == null:
+	if content == null or carried.is_empty():
 		answer.lines.append_array(answer.after_empty)
 		return
-	# What went: `amount` of them, or all he had when that was fewer (0: the whole
+	# What goes: `amount` of them, or all he had when that was fewer (0: the whole
 	# object, give.c's 一<unit><name>).
 	var amount: int = 0 if answer.hands_over_amount <= 0 else mini(answer.hands_over_amount, held)
 	var item_text: String = HeldItemFacts.one_unit(content)
@@ -661,6 +661,13 @@ func _hand_over(npc: NpcRuntimeState, answer: NpcInquiry.Answer) -> void:
 		item_text = tr("两{unit}{item}").format({"unit": tr(content.base_unit), "item": tr(content.display_name)})
 	elif amount > 0:
 		item_text = HeldItemFacts.counted(content, amount)
+	if moved.is_empty():
+		# DECISIONS「拿不动就说拿不动」: he has it, the player cannot carry it — said so, and it
+		# stays his (give.c told only the giver); what he says is what he says having none to give.
+		# TRANSLATORS: an NPC would hand the player {item} but the player carries too much.
+		answer.say(tr("{npc}想给你{item}，可你身上的东西太多，拿不动了。").format({"npc": tr(npc.definition().display_name), "item": item_text}))
+		answer.lines.append_array(answer.after_empty)
+		return
 	# give.c to the receiver: "<npc>给你<amount><unit><name>。"
 	answer.say(tr("{npc}给你{item}。").format({"npc": tr(npc.definition().display_name), "item": item_text}))
 	answer.lines.append_array(answer.after)

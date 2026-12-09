@@ -96,6 +96,11 @@ var _still_left: float = -1.0
 ## The hold goes on this long after the picture is still, so the autosave moment falls in it
 ## (the session takes it on its next frame; the capture's own long frame then ends the hold).
 const STILL_TAIL_SECONDS: float = 0.05
+## DECISIONS「打完可跳过」: a key, a pad button or a click during the hold ends it at once (the
+## lines left told, the autosave moment kept); not in its first moments, so a key still held
+## from the last blow does not pass the result unseen.
+const SKIP_GUARD_SECONDS: float = 0.3
+var _hold_age: float = 0.0
 var _held_result: String = ""
 ## The finished spar's summary, shown with the result (SparSummaryPanel).
 var _held_spar: CombatSparSummary
@@ -231,6 +236,7 @@ func _process(delta: float) -> void:
 		if _strip_left <= 0.0:
 			_set_strip_open(false)
 	if _holding():
+		_hold_age += delta
 		_count_to_still(delta)
 		_hold_left -= delta
 		if _hold_left <= 0.0 and _line_queue.is_empty():
@@ -254,6 +260,30 @@ func _count_to_still(delta: float) -> void:
 ## The fight is over and the panel still shows its last lines.
 func _holding() -> bool:
 	return not _held_result.is_empty()
+
+
+## DECISIONS「打完可跳过」: the hold ends now — its waiting lines told at once, the cards settled,
+## the autosave moment taken on the session's next frame, then the result. False when nothing
+## is held or the hold has only just begun (SKIP_GUARD_SECONDS).
+func skip_hold() -> bool:
+	if not _holding() or _hold_age < SKIP_GUARD_SECONDS:
+		return false
+	while not _line_queue.is_empty():
+		var line: BattleNarrationLine = _line_queue.pop_front()
+		_told.append(line)
+		_show_line(line)
+	_line_wait = 0.0
+	_paused_for = null
+	if _told.size() > BattleFeedbackReader.RECENT_LINES:
+		_told = _told.slice(_told.size() - BattleFeedbackReader.RECENT_LINES)
+	_present_recent(_told)
+	if _final_cards:
+		_settle_final_cards()
+	if _still_left >= 0.0:
+		_still_left = -1.0
+		_session.fight_picture_settled()
+	_hold_left = STILL_TAIL_SECONDS
+	return true
 
 
 func _end_hold() -> void:
@@ -944,6 +974,7 @@ func _present_completed_result() -> void:
 	_final_cards = true
 	_held_result = text
 	_hold_left = hold
+	_hold_age = 0.0
 	_hold_shield.visible = true
 	_queue_lines(_lines_of(entries))
 	if _line_queue.is_empty():
@@ -1183,6 +1214,9 @@ func _build() -> void:
 	_hold_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hold_shield.mouse_filter = Control.MOUSE_FILTER_STOP
 	_hold_shield.visible = false
+	_hold_shield.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.is_pressed():
+			skip_hold())
 	add_child(_hold_shield)
 
 
@@ -1831,9 +1865,15 @@ func shown_mode() -> int:
 ## Y (L) opens or closes the log, B (Backspace) goes back: the log closes, a question is
 ## answered 取消, else the planned action is dropped. Esc stays the pause.
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not _projection.active or event.is_echo() or not event.is_pressed() or get_tree().paused:
-		if _holding() and is_visible_in_tree() and not event.is_action(&"pause_game"):
+	# The end hold takes every key but the pause; a key or pad button pressed ends it
+	# (DECISIONS「打完可跳过」).
+	if _holding() and is_visible_in_tree():
+		if not event.is_action(&"pause_game"):
+			if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventJoypadButton) and not get_tree().paused:
+				skip_hold()
 			get_viewport().set_input_as_handled()
+		return
+	if not is_visible_in_tree() or not _projection.active or event.is_echo() or not event.is_pressed() or get_tree().paused:
 		return
 	if event.is_action_pressed(&"battle_log"):
 		if log_panel.visible:

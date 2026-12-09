@@ -206,6 +206,21 @@ func _test_chess(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(player_npc.character_state.equipment.primary_weapon() != null, "he still wields the rest")
 	var lost: Array[String] = map.ask_selected("下棋")
 	_check(lost == ["你向弈者打听有关『下棋』的消息。", "弈者说道：要比试一盘？好啊！", "你输了。", "弈者说道：承让承让！"], "a loss: %s" % [lost])
+	# DECISIONS「拿不动就说拿不动」: a win while the player carries all they can: said so, the 棋子 stay his.
+	var inv: InventoryState = session.inventory_state()
+	var carried := ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, session.player_runtime().character_id)
+	var heavy: StringName = &""
+	for id: StringName in inv.direct_children(carried):
+		if not session.stack_collection().has_stack(id):
+			heavy = id # TEST-ONLY: a thing that is not a pile, made heavier
+			break
+	var heavy_weight: int = inv.own_weight(heavy)
+	inv.update_own_weight(heavy, heavy_weight + session.player_runtime().maximum_encumbrance - inv.contents_weight(carried)) # TEST-ONLY: full to the last ounce
+	session.configure_world_interaction_random_source(ScriptedWorldInteractionRandomSource.new([10]))
+	var full: Array[String] = map.ask_selected("下棋")
+	_check(full == ["你向弈者打听有关『下棋』的消息。", "弈者说道：要比试一盘？好啊！", "你赢了。", "弈者想给你两枚棋子，可你身上的东西太多，拿不动了。", "弈者说道：好棋技！佩服。"], "a win with no room: %s" % [full])
+	_check(_amount_of(session, session.player_runtime().character_id, CHESS) == 2 and _amount_of(session, CHESS_PLAYER, CHESS) == 98, "no room: the 棋子 stay his")
+	inv.update_own_weight(heavy, heavy_weight) # TEST-ONLY: room again
 	# TEST-ONLY: he has none left.
 	var holder := ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, CHESS_PLAYER)
 	for item_id: StringName in session.inventory_state().direct_children(holder):

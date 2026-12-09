@@ -67,6 +67,7 @@ func refresh_exploration() -> void:
 	_ui.player_vitality_text.text = tr("、").join(_conditions.shown_names(state))
 	_ui.player_vitality_text.visible = not _ui.player_vitality_text.text.is_empty()
 	refresh_objective(state)
+	refresh_hour()
 	_ui.waits.refresh()
 	# What is in reach, one group each (owner, 2026-10-11); the selected thing's own
 	# buttons and the context button stay off the card.
@@ -92,6 +93,19 @@ func refresh_objective(state: CharacterState) -> void:
 	# TRANSLATORS: the status card's advice row (任务系统): {next} a guide chain's next step while a quest holds 目标.
 	_ui.player_advice.text = "" if advice.is_empty() else tr("建议：{next}").format({"next": tr(advice)})
 	_ui.player_advice.visible = not advice.is_empty()
+
+
+## The 时辰 row (DECISIONS「一直白天只改画面」): while the 昼夜 setting holds day or night the
+## light no longer tells the hour, so the card does; following the game's time, no row.
+func refresh_hour() -> void:
+	if _ui.player_time == null:
+		return
+	var session: WorldSessionController = _ui._session
+	var phase: DayPhaseDefinition = null if session == null or session.day_clock() == null else session.day_clock().phase()
+	var shown: bool = DayNightPreference.mode != DayNightPreference.Value.FOLLOW and phase != null
+	# TRANSLATORS: the HUD's hour row while the 昼夜 setting holds the light: {phase} 夜晚, 正午 ….
+	_ui.player_time.text = tr("时辰：{phase}").format({"phase": tr(phase.name)}) if shown else ""
+	_ui.player_time.visible = shown
 
 
 func current_zone() -> ZoneDefinition:

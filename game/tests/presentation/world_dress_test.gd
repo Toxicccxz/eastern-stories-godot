@@ -78,9 +78,10 @@ func _test_words() -> void:
 	# A title too long for its row loses its front, from where a part begins, never its name.
 	var chars: Callable = func(text: String) -> float: return float(text.length())
 	check(SharedGameplayLayout.fitted_title(LONG_TITLE, 20.0, chars) == LONG_TITLE, "a title that fits stays whole")
-	check(SharedGameplayLayout.fitted_title(LONG_TITLE, 17.0, chars) == "…「镇国大将军」严廷殷", "one too long drops its title, not half a word: %s" % SharedGameplayLayout.fitted_title(LONG_TITLE, 17.0, chars))
-	check(SharedGameplayLayout.fitted_title(LONG_TITLE, 10.0, chars) == "…严廷殷", "shorter still, the name alone: %s" % SharedGameplayLayout.fitted_title(LONG_TITLE, 10.0, chars))
-	check(SharedGameplayLayout.fitted_title("门房 刘安禄", 5.0, chars) == "…刘安禄", "a title before a space goes the same way")
+	check(SharedGameplayLayout.fitted_title(LONG_TITLE, 17.0, chars) == "「镇国大将军」严廷殷", "one too long drops its title whole, no …, not half a word: %s" % SharedGameplayLayout.fitted_title(LONG_TITLE, 17.0, chars))
+	check(SharedGameplayLayout.fitted_title(LONG_TITLE, 9.0, chars) == "严廷殷", "shorter still, the name alone: %s" % SharedGameplayLayout.fitted_title(LONG_TITLE, 9.0, chars))
+	check(SharedGameplayLayout.fitted_title("很长很长的名字", 4.0, chars) == "…的名字", "no part fits: its end after …")
+	check(SharedGameplayLayout.fitted_title("门房 刘安禄", 5.0, chars) == "刘安禄", "a title before a space goes the same way")
 
 
 ## 天驼关 canyon.camp8's general: a family title and a nickname before the name.
@@ -120,7 +121,7 @@ func _test_long_title(tree: SceneTree, layout: SharedGameplayLayout, short_title
 			var plate := Rect2(layout.frame_badge.position, layout.frame_badge.size)
 			check(shown.ends_with(LONG_NAME) and text_end <= title.size.x, "%s: the name ends the title, whole in its row: %s (%.0f of %.0f)" % [at, shown, text_end, title.size.x])
 			check(layout.frame_badge.visible and plate.position.x >= text_end and plate.end.x <= title.size.x + 0.5, "%s: the plate after the text, inside the row: text to %.0f, plate %s, row %.0f" % [at, text_end, plate, title.size.x])
-			check(shown == LONG_TITLE or (shown.begins_with(SharedGameplayLayout.TITLE_CUT) and title.tooltip_text == LONG_TITLE), "%s: cut at its front, the whole title the hover" % at)
+			check(shown == LONG_TITLE or (LONG_TITLE.ends_with(shown) and title.tooltip_text == LONG_TITLE), "%s: cut at its front, the whole title the hover: %s" % [at, shown])
 			check(plate.position == plate.position.round(), "%s: the plate on whole pixels" % at)
 			cut += 1 if shown != LONG_TITLE else 0
 	check(cut > 0, "the rows are narrow enough to cut it somewhere (the case is tested)")
