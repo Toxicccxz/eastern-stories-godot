@@ -37615,6 +37615,9 @@ msgstr "{pronoun}은(는) 손이 너무 매워 당신은 몇 합 버티지 못�
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "당신은 병기를 들고 있어 {pronoun}은(는) 맨손으로 막지 못합니다."
 
+msgid "这是算上你身边帮手的。"
+msgstr "당신 곁의 조력자까지 셈한 것입니다."
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "비무 필승: {pronoun}의 초식이 한눈에 보입니다."
 

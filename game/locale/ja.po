@@ -16048,6 +16048,9 @@ msgstr "{pronoun}の攻撃は重すぎて、何合ももたない。"
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "あなたは武器を手にしている。{pronoun}の素手では防ぎきれない。"
 
+msgid "这是算上你身边帮手的。"
+msgstr "そばにいる助っ人も数に入れての話だ。"
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "手合わせ・楽勝：{pronoun}の技は一目で見切れる。"
 

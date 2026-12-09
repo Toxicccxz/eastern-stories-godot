@@ -2710,6 +2710,9 @@ msgstr "Hits too hard—you won't last many rounds."
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "You're armed—bare hands won't stop you."
 
+msgid "这是算上你身边帮手的。"
+msgstr "That's counting the help at your side."
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "Spar, sure win: you can read every move."
 

@@ -25,6 +25,7 @@ static func for_attack(map: WorldMapController, target: NpcRuntimeState) -> Comb
 	var outgoing_chance: Array[float] = []
 	var incoming_chance: Array[float] = []
 	var them: Array[CombatForecastFighter] = []
+	var foes: Array[CombatSliceCharacterBinding] = []
 	var stance: CombatRoundModifiers = _stance(player)
 	for npc: NpcRuntimeState in map.hostilities.would_join(target):
 		var enemy: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(everyone, npc.character_id)
@@ -39,9 +40,11 @@ static func for_attack(map: WorldMapController, target: NpcRuntimeState) -> Comb
 		outgoing_chance.append(_chance(player, enemy))
 		incoming_chance.append(_chance(enemy, player))
 		them.append(_npc_fighter(enemy, npc))
+		foes.append(enemy)
 	if outgoing.is_empty():
 		return null
-	return CombatForecast.estimate(outgoing, incoming, kee, player.state.vitality.current, outgoing_chance, incoming_chance, true, _player_fighter(player), them, _beat_rules())
+	var helpers: Array[CombatForecastHelper] = _helpers(map, everyone, foes)
+	return CombatForecast.estimate(outgoing, incoming, kee, player.state.vitality.current, outgoing_chance, incoming_chance, true, _player_fighter(player), them, _beat_rules(), helpers)
 
 
 ## The player against `target` alone, whoever else would join (the battle card's word,
@@ -63,6 +66,26 @@ static func for_one(map: WorldMapController, target: NpcRuntimeState) -> CombatF
 	if out == null:
 		return null
 	return CombatForecast.estimate([out], [_attack(enemy, player, stance)], [enemy.state.vitality.current], player.state.vitality.current, [_chance(player, enemy)], [_chance(enemy, player)], true, _player_fighter(player), [_npc_fighter(enemy, target)], _beat_rules())
+
+
+## Those already at the player's side who come in as the fight opens (WorldMapHostilities.would_help(),
+## DECISIONS「预判算上在场的帮手」), each read against every one of `foes`.
+static func _helpers(map: WorldMapController, everyone: Array[CombatSliceCharacterBinding], foes: Array[CombatSliceCharacterBinding]) -> Array[CombatForecastHelper]:
+	var result: Array[CombatForecastHelper] = []
+	for npc: NpcRuntimeState in map.hostilities.would_help():
+		var binding: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(everyone, npc.character_id)
+		if binding == null:
+			continue
+		var helper := CombatForecastHelper.new()
+		for foe: CombatSliceCharacterBinding in foes:
+			helper.outgoing.append(_attack(binding, foe))
+			helper.incoming.append(_attack(foe, binding))
+			helper.outgoing_chance.append(_chance(binding, foe))
+			helper.incoming_chance.append(_chance(foe, binding))
+		helper.kee = binding.state.vitality.current
+		helper.fighter = _npc_fighter(binding, npc)
+		result.append(helper)
+	return result
 
 
 ## fight()'s courage gate (CombatFightDecisionFacts) as a chance per round. Under

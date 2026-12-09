@@ -7216,6 +7216,9 @@ msgstr "Golpea demasiado fuerte: no aguantarás muchas rondas."
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "Tienes un arma en la mano: con las manos vacías no podrá pararte."
 
+msgid "这是算上你身边帮手的。"
+msgstr "Eso contando a quienes están a tu lado."
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "Práctica, victoria segura: ves venir cada golpe."
 
