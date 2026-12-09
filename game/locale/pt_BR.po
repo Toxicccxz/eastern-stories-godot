@@ -13845,6 +13845,9 @@ msgstr "Bate forte demais: você não vai durar muitas rodadas."
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "Você tem uma arma na mão: de mãos vazias, o oponente não consegue te deter."
 
+msgid "这是算上你身边帮手的。"
+msgstr "Isso contando quem está ao seu lado."
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "Treino, vitória certa: você enxerga cada golpe."
 

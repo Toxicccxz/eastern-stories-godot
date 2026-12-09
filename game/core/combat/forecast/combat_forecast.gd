@@ -26,6 +26,8 @@ var verdict: Verdict = Verdict.EVEN
 var reason: Reason = Reason.NONE
 ## The other side's count.
 var enemies: int = 0
+## How many already at the player's side the read counts with them (DECISIONS「预判算上在场的帮手」).
+var helpers: int = 0
 ## Expected rounds for the player to fell them all, and for them to fell the player
 ## (INF when a side cannot land a blow).
 var rounds_to_win: float = INF
@@ -52,15 +54,18 @@ var spar_verdict: Verdict = Verdict.EVEN
 ## the 加力 and its force hook, a 重's whole-blow weight when its two beats are paid; a round is
 ## the beats it has (its own, the one its school may win, less those the other's landed 重 take
 ## away), each beat worth the damage per beat its way of choosing gets. A gang falls one after
-## the other, those still standing striking on.
+## the other, those still standing striking on. `helpers`: those already at the player's side who
+## come in as it opens (DECISIONS「预判算上在场的帮手」, _with_helpers()).
 static func estimate(
 	outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int,
 	outgoing_chance: Array[float] = [], incoming_chance: Array[float] = [], read_reason: bool = true,
 	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
+	helpers: Array[CombatForecastHelper] = [],
 ) -> CombatForecast:
 	var result := CombatForecast.new()
 	result.enemies = outgoing.size()
+	result.helpers = helpers.size()
 	if outgoing.is_empty() or outgoing.size() != incoming.size() or enemy_kee.size() != outgoing.size():
 		return result
 	var mine_side: CombatForecastFighter = me if me != null else CombatForecastFighter.plain()
@@ -121,7 +126,9 @@ static func estimate(
 	for value: float in theirs:
 		all_theirs += value
 	result.rounds_to_win = to_win
-	if to_win == INF:
+	if not helpers.is_empty():
+		_with_helpers(result, mine, theirs, enemy_kee, player_kee, helpers, sides, beat_rules)
+	elif to_win == INF:
 		result.rounds_to_lose = INF if all_theirs <= 0.0 else float(player_kee + 1) / all_theirs
 	else:
 		result.rounds_to_lose = INF if taken <= 0.0 else float(player_kee + 1) * to_win / taken
@@ -137,7 +144,122 @@ static func estimate(
 		SPAR_BANDS,
 	)
 	if read_reason:
-		result.reason = _reason(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules)
+		result.reason = _reason(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules, helpers)
+	return result
+
+
+## The fight with `helpers` beside the player (DECISIONS「预判算上在场的帮手」), read as it runs: the
+## player strikes the first enemy still standing; each helper and each enemy picks whom to strike
+## as feature/attack.c select_opponent() does — random(4) over its opponents, a draw past them
+## falling on the first (the enemies' first is the player, the helpers' the first enemy still
+## standing). Between one fall and the next every rate holds, so the read steps from fall to fall:
+## rounds_to_win is when the last enemy falls, rounds_to_lose what the player took by then.
+static func _with_helpers(
+	result: CombatForecast, mine: Array[float], theirs: Array[float], enemy_kee: Array[int], player_kee: int,
+	helpers: Array[CombatForecastHelper], sides: Array[CombatForecastFighter], beat_rules: CombatBeatRules,
+) -> void:
+	var count: int = mine.size()
+	# helper_on[j][k]: helper j on enemy k a round; on_helper[j][k]: enemy k on helper j.
+	var helper_on: Array = []
+	var on_helper: Array = []
+	var helper_left: Array[float] = []
+	for helper: CombatForecastHelper in helpers:
+		var hits: Array[float] = []
+		var taken: Array[float] = []
+		for index: int in count:
+			hits.append(_round_damage(helper.outgoing[index] if index < helper.outgoing.size() else null, helper.fighter, CombatForecastHelper.chance_at(helper.outgoing_chance, index), beat_rules))
+			taken.append(_round_damage(helper.incoming[index] if index < helper.incoming.size() else null, sides[index], CombatForecastHelper.chance_at(helper.incoming_chance, index), beat_rules))
+		helper_on.append(hits)
+		on_helper.append(taken)
+		helper_left.append(float(helper.kee + 1))
+	var enemy_left: Array[float] = []
+	for index: int in count:
+		enemy_left.append(float(enemy_kee[index] + 1))
+	var elapsed: float = 0.0
+	var lost: float = 0.0
+	var to_player: float = 0.0
+	# Each step fells at least one: enemies and helpers both, at most.
+	for step: int in count + helpers.size() + 1:
+		var standing: Array[int] = []
+		for index: int in count:
+			if enemy_left[index] > 0.0:
+				standing.append(index)
+		if standing.is_empty():
+			break
+		var beside: Array[int] = []
+		for helper: int in helpers.size():
+			if helper_left[helper] > 0.0:
+				beside.append(helper)
+		var on_enemy: Array[float] = []
+		on_enemy.resize(count)
+		on_enemy.fill(0.0)
+		on_enemy[standing[0]] += mine[standing[0]]
+		for helper: int in beside:
+			for place: int in standing.size():
+				on_enemy[standing[place]] += _opponent_share(place, standing.size()) * float(helper_on[helper][standing[place]])
+		to_player = 0.0
+		var on_beside: Array[float] = []
+		for index: int in standing:
+			to_player += _opponent_share(0, 1 + beside.size()) * theirs[index]
+		for place: int in beside.size():
+			var damage: float = 0.0
+			for index: int in standing:
+				damage += _opponent_share(place + 1, 1 + beside.size()) * float(on_helper[beside[place]][index])
+			on_beside.append(damage)
+		var step_rounds: float = INF
+		for index: int in standing:
+			if on_enemy[index] > 0.0:
+				step_rounds = minf(step_rounds, enemy_left[index] / on_enemy[index])
+		for place: int in beside.size():
+			if on_beside[place] > 0.0:
+				step_rounds = minf(step_rounds, helper_left[beside[place]] / on_beside[place])
+		if step_rounds == INF:
+			elapsed = INF
+			break
+		elapsed += step_rounds
+		lost += to_player * step_rounds
+		for index: int in standing:
+			enemy_left[index] = 0.0 if enemy_left[index] - on_enemy[index] * step_rounds <= 0.0001 else enemy_left[index] - on_enemy[index] * step_rounds
+		for place: int in beside.size():
+			var helper: int = beside[place]
+			helper_left[helper] = 0.0 if helper_left[helper] - on_beside[place] * step_rounds <= 0.0001 else helper_left[helper] - on_beside[place] * step_rounds
+	result.rounds_to_win = elapsed
+	if elapsed == INF:
+		result.rounds_to_lose = INF if to_player <= 0.0 else float(player_kee + 1) / to_player
+	else:
+		result.rounds_to_lose = INF if lost <= 0.0 else float(player_kee + 1) * elapsed / lost
+
+
+## How often select_opponent() falls on the opponent at `place` of `size` (random(4); a draw past
+## the list falls on the first).
+static func _opponent_share(place: int, size: int) -> float:
+	if place >= mini(size, CombatOpponentSelectionService.MAX_OPPONENT_SELECTION):
+		return 0.0
+	var rest: int = maxi(0, CombatOpponentSelectionService.MAX_OPPONENT_SELECTION - size)
+	return float(1 + (rest if place == 0 else 0)) / float(CombatOpponentSelectionService.MAX_OPPONENT_SELECTION)
+
+
+## An NPC's 气 a round on one other (`input`), as `fighter` spends its beats, attacking with
+## `chance` a beat.
+static func _round_damage(input: CombatAttackInput, fighter: CombatForecastFighter, chance: float, beat_rules: CombatBeatRules) -> float:
+	if input == null:
+		return 0.0
+	var side: CombatForecastFighter = fighter if fighter != null else CombatForecastFighter.plain()
+	return read_moves(input, side, beat_rules).per_beat * float(side.beats) * chance
+
+
+## `helpers` against the first enemy alone (the NUMBERS test).
+static func _first_only(helpers: Array[CombatForecastHelper]) -> Array[CombatForecastHelper]:
+	var result: Array[CombatForecastHelper] = []
+	for helper: CombatForecastHelper in helpers:
+		var one := CombatForecastHelper.new()
+		one.outgoing = helper.outgoing.slice(0, 1)
+		one.incoming = helper.incoming.slice(0, 1)
+		one.outgoing_chance = helper.outgoing_chance.slice(0, 1)
+		one.incoming_chance = helper.incoming_chance.slice(0, 1)
+		one.kee = helper.kee
+		one.fighter = helper.fighter
+		result.append(one)
 	return result
 
 
@@ -287,11 +409,12 @@ static func _reason(
 	result: CombatForecast, outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int, outgoing_chance: Array[float] = [], incoming_chance: Array[float] = [],
 	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
+	helpers: Array[CombatForecastHelper] = [],
 ) -> Reason:
 	var first: CombatAttackInput = outgoing[0]
 	if outgoing.size() > 1:
 		# Would the first alone have gone better? Then it is the numbers.
-		var alone: CombatForecast = estimate([first], [incoming[0]], [enemy_kee[0]], player_kee, outgoing_chance.slice(0, 1), incoming_chance.slice(0, 1), false, me, them.slice(0, 1), beat_rules)
+		var alone: CombatForecast = estimate([first], [incoming[0]], [enemy_kee[0]], player_kee, outgoing_chance.slice(0, 1), incoming_chance.slice(0, 1), false, me, them.slice(0, 1), beat_rules, _first_only(helpers))
 		if alone.verdict < result.verdict:
 			return Reason.NUMBERS
 	var attacker: CombatAttackerSnapshot = first.attacker
@@ -299,7 +422,7 @@ static func _reason(
 	if result.verdict >= Verdict.UNFAVOURED or result.land_chance < 0.3:
 		# Bare hands against their weapons (DECISIONS「空手对兵器」): when the fight would read
 		# better with the bare-hand rules even (parry the same either way), that is what loses it.
-		if not attacker.has_weapon and defender.has_primary_weapon and _bare_hands_weigh(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules):
+		if not attacker.has_weapon and defender.has_primary_weapon and _bare_hands_weigh(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules, helpers):
 			return Reason.WEAPON_PARRY
 		# A wide experience gap lifts everything of theirs (power and defense): it comes first.
 		if experience_multiplier(first) < 0.7:
@@ -322,6 +445,7 @@ static func _bare_hands_weigh(
 	result: CombatForecast, outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int, outgoing_chance: Array[float], incoming_chance: Array[float],
 	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
+	helpers: Array[CombatForecastHelper] = [],
 ) -> bool:
 	var rules: CombatPowerRules = outgoing[0].rules
 	var even: CombatPowerRules = rules.duplicate_snapshot().with_parries(
@@ -333,7 +457,7 @@ static func _bare_hands_weigh(
 	for index: int in outgoing.size():
 		even_out.append(_with_rules(outgoing[index], even, true))
 		even_in.append(_with_rules(incoming[index], even, false))
-	var evened: CombatForecast = estimate(even_out, even_in, enemy_kee, player_kee, outgoing_chance, incoming_chance, false, me, them, beat_rules)
+	var evened: CombatForecast = estimate(even_out, even_in, enemy_kee, player_kee, outgoing_chance, incoming_chance, false, me, them, beat_rules, helpers)
 	return evened.verdict < result.verdict
 
 
@@ -570,6 +694,8 @@ const REASON_LINES: Dictionary[Reason, String] = {
 	Reason.MY_WEAPON: "你有兵刃在手，{pronoun}空手挡不住。",
 }
 
+## TRANSLATORS: the fight forecast's last sentence when it counts those already at the player's side (DECISIONS「预判算上在场的帮手」).
+const HELPERS_LINE: String = "这是算上你身边帮手的。"
 
 ## TRANSLATORS: the 切磋 forecast (native): {pronoun} is 他/她/它; a spar ends on the first blow that lands.
 const SPAR_LINES: Dictionary[Verdict, String] = {
@@ -600,4 +726,6 @@ func line_parts(spar: bool = false) -> PackedStringArray:
 	var parts := PackedStringArray([VERDICT_LINES[verdict]])
 	if reason != Reason.NONE:
 		parts.append(REASON_LINES[reason])
+	if helpers > 0:
+		parts.append(HELPERS_LINE)
 	return parts

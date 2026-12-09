@@ -5662,6 +5662,10 @@ msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr ""
 
 #: core/combat/forecast/combat_forecast.gd
+msgid "这是算上你身边帮手的。"
+msgstr ""
+
+#: core/combat/forecast/combat_forecast.gd
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr ""
 
