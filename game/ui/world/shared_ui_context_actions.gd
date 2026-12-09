@@ -295,9 +295,9 @@ func lesson_context() -> void:
 	if map == null or map.selected_npc() == null:
 		return
 	var npc: NpcRuntimeState = map.selected_npc()
-	var about: String = _strength_of(npc, true)
+	# DECISIONS「拆招不挂预判」: a lesson is shown, not won — no fight forecast on its page.
 	# TRANSLATORS: the interaction popup's confirm page before 拆招 with a school's guide ({npc}).
-	confirm_in_popup(tr("{npc}会拆三回合给你看，点到为止、不伤人。确定要讨教吗？").format({"npc": tr(npc.definition().display_name)}), "确定讨教", map.selection.lesson_selected, _ui.selection.selected_npc_askable, about)
+	confirm_in_popup(tr("{npc}会拆三回合给你看，点到为止、不伤人。确定要讨教吗？").format({"npc": tr(npc.definition().display_name)}), "确定讨教", map.selection.lesson_selected, _ui.selection.selected_npc_askable)
 
 
 func traverse_context() -> void:

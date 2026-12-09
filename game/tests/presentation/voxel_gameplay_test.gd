@@ -245,7 +245,13 @@ func run_all(tree: SceneTree) -> Dictionary:
 	street_view._sync_light()
 	street_view.lighting.advance(1.0,VoxelMapGeometry.point(outdoor.player_body.global_position))
 	_check(is_zero_approx(street_view.lighting.amount),"一直白天 switches back to daylight at once")
+	# DECISIONS「一直白天只改画面」: the light held, the card says the hour that goes on.
+	session.shared_ui().card.refresh_hour()
+	var hour: Label = session.shared_ui().player_time
+	_check(hour.visible and hour.text == "时辰：%s" % session.day_clock().phase().name,"画面一直白天: the card says the real hour: %s" % hour.text)
 	DayNightPreference.mode = DayNightPreference.Value.FOLLOW
+	session.shared_ui().card.refresh_hour()
+	_check(not hour.visible,"跟随游戏时间: no hour row, the light tells it")
 	street_view._sync_light()
 	street_view.lighting.advance(1.0,VoxelMapGeometry.point(outdoor.player_body.global_position))
 	_check(street_view.lighting.amount<0.3 and street_view.lighting.weights["night"]<0.01 and street_view.lighting.weights["day"]>0.4,"跟随游戏时间 in a new game's morning: the dawn turning to day, no night: %s" % [street_view.lighting.weights])

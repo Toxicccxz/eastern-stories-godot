@@ -1953,12 +1953,13 @@ func _configure_battle_options() -> void:
 	newcomer_tips_check.tooltip_text = "第一次走路、说话、打开菜单时，游戏停下来指给你看该怎么做，做对了再往下走（按住取消键可以跳过一步）；别的事在右下角提示一句。做过一次就不再提示"
 	tips_reset_button.tooltip_text = "学过的新手提示从头再提示一遍"
 	dialogue_auto_check.tooltip_text = "剧情演出和大段讲述里，一句话读完的时间到了就自己到下一句；关掉后每一句都等你按键。打听、问话和选择始终等你"
-	# 昼夜 (DECISIONS「昼夜」): the map's light follows the game's day, or holds day or night.
+	# 昼夜 (DECISIONS「昼夜」「一直白天只改画面」): the map's light follows the game's day, or holds
+	# day or night — the light only: the hour goes on, and the status card says it.
 	day_night_option.clear()
 	day_night_option.add_item("跟随游戏时间", DayNightPreference.Value.FOLLOW)
-	day_night_option.add_item("一直白天", DayNightPreference.Value.DAY)
-	day_night_option.add_item("一直夜晚", DayNightPreference.Value.NIGHT)
-	day_night_option.tooltip_text = "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
+	day_night_option.add_item("画面一直白天", DayNightPreference.Value.DAY)
+	day_night_option.add_item("画面一直夜晚", DayNightPreference.Value.NIGHT)
+	day_night_option.tooltip_text = "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚。只改画面：时辰照常走，街上的人照样天黑回家、店铺照样关门，状态卡上写着现在的时辰"
 	# 画质 (DECISIONS「画质」): graphics_quality.json's two levels.
 	graphics_quality_option.clear()
 	graphics_quality_option.add_item("高", GraphicsQuality.Value.HIGH)

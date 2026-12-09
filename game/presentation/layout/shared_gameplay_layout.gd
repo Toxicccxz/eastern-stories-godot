@@ -157,6 +157,14 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	# TRANSLATORS: 第十章 A: the HUD wind row's hover (DECISIONS「风」).
 	ui.player_wind.tooltip_text = "草往哪边倒，风就往哪边吹。"
 	ui.player_wind.hide()
+	# The hour while the 昼夜 setting holds the light (DECISIONS「一直白天只改画面」).
+	ui.player_time = _label(_bar_rows, "Hour")
+	ui.player_time.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
+	ui.player_time.add_theme_color_override("font_color", MUTED_COLOR)
+	ui.player_time.mouse_filter = Control.MOUSE_FILTER_STOP
+	# TRANSLATORS: the HUD hour row's hover while the 昼夜 setting holds day or night.
+	ui.player_time.tooltip_text = "设置里的「昼夜」让画面一直是白天或夜晚，可时辰照常走：街上的人照样按时辰起居。这里是现在真正的时辰。"
+	ui.player_time.hide()
 	waits = VBoxContainer.new()
 	waits.name = "Waits"
 	waits.add_theme_constant_override("separation", 6)
@@ -785,22 +793,23 @@ func _fit_title() -> void:
 		frame_badge.position = Vector2(x, (frame_title.size.y - frame_badge.size.y) / 2.0).round()
 
 
-## `title` as it fits in `room` by `width` (text → its width): whole; else its end after …,
-## from where a part begins (after a space, · or 」, or at 「) so no word is cut; else as much
-## of its end as fits. A frame's title ends with what it is about: name.c short() puts the name
-## last (天邪派第十六代弟子「镇国大将军」严廷殷 → …「镇国大将军」严廷殷).
+## `title` as it fits in `room` by `width` (text → its width): whole; else its end from where
+## a part begins (after a space, · or 」, or at 「), the parts before it left out whole — no …
+## there, which read as letters lost (DECISIONS「标题不截名字」); else as much of its end as fits
+## after …. A frame's title ends with what it is about: name.c short() puts the name last
+## (天邪派第十六代弟子「镇国大将军」严廷殷 → 「镇国大将军」严廷殷).
 static func fitted_title(title: String, room: float, width: Callable) -> String:
 	if title.length() < 2 or width.call(title) <= room:
 		return title
 	var longest: String = ""
 	for start: int in range(1, title.length()):
-		var tail: String = TITLE_CUT + title.substr(start).strip_edges(true, false)
-		if width.call(tail) > room:
-			continue
-		if longest.is_empty():
+		var part: String = title.substr(start).strip_edges(true, false)
+		var boundary: bool = title[start] == "「" or title[start - 1] in [" ", "·", "」"]
+		if boundary and width.call(part) <= room:
+			return part
+		var tail: String = TITLE_CUT + part
+		if longest.is_empty() and width.call(tail) <= room:
 			longest = tail
-		if title[start] == "「" or title[start - 1] in [" ", "·", "」"]:
-			return tail
 	return title if longest.is_empty() else longest
 
 

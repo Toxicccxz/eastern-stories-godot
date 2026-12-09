@@ -33,6 +33,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_lines(tree)
 	await _test_end_hold(tree)
 	await _test_scene_input(tree)
+	await _test_end_skip(tree)
 	_test_card(tree)
 	BattlePace.speed = BattlePace.Speed.NORMAL
 	BattlePace.hit_flash = true
@@ -393,6 +394,47 @@ func _test_end_hold(tree: SceneTree) -> void:
 	while _player.busy.is_busy():
 		_player.busy.advance()
 	_player.state.quest.clear_task()
+	TestFeel.restore()
+	await tree.process_frame
+
+
+## DECISIONS「打完可跳过」: a key during the end hold ends it — not in its first moments; the lines
+## left are told, the autosave's moment kept, the result shown a frame or two later.
+func _test_end_skip(tree: SceneTree) -> void:
+	TestFeel.use()
+	var map: WorldMapController = await _beside(tree, &"snow.school2", &"snow.school2.fist_trainer.1")
+	var trainer: NpcRuntimeState = MapPlaces.npc_at(_session, &"snow.school2.fist_trainer.1")
+	_check(map != null and trainer != null, "beside 李火狮")
+	if map == null or trainer == null:
+		TestFeel.restore()
+		return
+	trainer.character_state.vitality = CharacterResourceState.new(1, 1, 100000) # TEST-ONLY: the next blow ends it
+	_player.state.vitality = CharacterResourceState.new(100000, 100000, 100000)
+	_player.state.progression.combat_experience = 100000 # TEST-ONLY: it lands
+	map.select_npc(trainer.character_id)
+	var started: CombatSliceInitiationResult = map.attack_selected()
+	_check(started.outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks (%d)" % started.outcome)
+	for frame: int in 5:
+		await tree.process_frame
+	_ui.refresh_projection()
+	var lines_before: int = _session.shared_ui().log_lines().size()
+	for step: int in 600:
+		if not _coordinator.has_active_encounter():
+			break
+		_coordinator.advance_scheduler(1.0)
+	_ui.refresh_projection()
+	_check(not _coordinator.has_active_encounter() and _ui._holding(), "over: the panel holds (fight %s, holding %s)" % [_coordinator.has_active_encounter(), _ui._holding()])
+	_check(not _ui.skip_hold() and _ui._holding(), "a key at once does not pass it (a key held from the last blow)")
+	_ui._process(BattlePresentationController.SKIP_GUARD_SECONDS + 0.01)
+	_check(_ui._holding(), "still held after the guard")
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	_ui._unhandled_input(key)
+	_check(_ui._line_queue.is_empty() and _session._fight_picture_still and _ui._hold_left <= BattlePresentationController.STILL_TAIL_SECONDS, "a key now: the lines told, the picture taken as still for the autosave (hold %.2f)" % _ui._hold_left)
+	for frame: int in 4:
+		_ui._process(1.0 / 60.0)
+	_check(not _ui._holding() and not _ui.visible and _session.shared_ui().log_lines().size() > lines_before, "a few frames on: the result and the world")
 	TestFeel.restore()
 	await tree.process_frame
 

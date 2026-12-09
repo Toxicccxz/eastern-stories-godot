@@ -9780,14 +9780,14 @@ msgstr "Mostra uma linha no canto inferior esquerdo após um salvamento automát
 msgid "跟随游戏时间"
 msgstr "Seguir a hora do jogo"
 
-msgid "一直白天"
-msgstr "Sempre dia"
+#~ msgid "一直白天"
+#~ msgstr "Sempre dia"
 
-msgid "一直夜晚"
-msgstr "Sempre noite"
+#~ msgid "一直夜晚"
+#~ msgstr "Sempre noite"
 
-msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
-msgstr "Iluminação do mapa: acompanha o dia do jogo (alvorecer, dia, entardecer, noite, madrugada), ou fica sempre de dia, ou sempre de noite"
+#~ msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
+#~ msgstr "Iluminação do mapa: acompanha o dia do jogo (alvorecer, dia, entardecer, noite, madrugada), ou fica sempre de dia, ou sempre de noite"
 
 msgid "高"
 msgstr "Alta"
@@ -45724,3 +45724,21 @@ msgstr "Uma trilha batida sobe do meio da Estrada da Falésia até um topo pelad
 
 msgid "窗下靠着一面新漆的盾，鹰的两只翅膀收在身侧。\n"
 msgstr "Junto à janela está encostado um escudo recém-pintado: a águia está com as duas asas recolhidas junto ao corpo.\n"
+
+msgid "设置里的「昼夜」让画面一直是白天或夜晚，可时辰照常走：街上的人照样按时辰起居。这里是现在真正的时辰。"
+msgstr "O ajuste Dia e noite pode deixar a imagem sempre de dia ou sempre de noite, mas as horas continuam passando: as pessoas seguem seus horários. Esta é a hora de verdade."
+
+msgid "画面一直白天"
+msgstr "Sempre dia (só visual)"
+
+msgid "画面一直夜晚"
+msgstr "Sempre noite (só visual)"
+
+msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚。只改画面：时辰照常走，街上的人照样天黑回家、店铺照样关门，状态卡上写着现在的时辰"
+msgstr "Iluminação do mapa: acompanha o dia do jogo (alvorecer, dia, entardecer, noite, madrugada), ou fica sempre de dia, ou sempre de noite. Só muda a imagem: as horas continuam passando, as pessoas voltam para casa ao escurecer e as lojas fecham do mesmo jeito, e o cartão de estado mostra a hora atual"
+
+msgid "{npc}想给你{item}，可你身上的东西太多，拿不动了。"
+msgstr "{npc}{:o} quer te dar {item}{:um}, mas você já está carregando coisas demais e não aguenta mais."
+
+msgid "时辰：{phase}"
+msgstr "Hora: {phase}"

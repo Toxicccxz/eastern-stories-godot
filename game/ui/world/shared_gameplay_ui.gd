@@ -29,6 +29,8 @@ var player_objective: Label
 var player_advice: Label
 ## The 风 row (第十章 A, DECISIONS「风」): where a guiding wind comes from; hidden off its zones.
 var player_wind: Label
+## The 时辰 row (DECISIONS「一直白天只改画面」): the real hour while the 昼夜 setting holds the light.
+var player_time: Label
 var selected_target_label: Label
 var target_vitality: ProgressBar
 var target_vitality_text: Label
@@ -171,6 +173,7 @@ func _ready() -> void:
 	_session = get_parent() as WorldSessionController
 	if _session != null:
 		_session.day_phase_began.connect(message_log.note_day_phase)
+		_session.day_phase_began.connect(func(_phase: DayPhaseDefinition) -> void: card.refresh_hour())
 	layer = 8
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false

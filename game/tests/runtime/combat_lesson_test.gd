@@ -195,6 +195,14 @@ func _test_in_town(tree: SceneTree) -> void:
 	var rows: Array[InteractionOption] = hud.nearby.options_for(map, hud.nearby.find(trainer.character_id))
 	var lesson_row: InteractionOption = rows.filter(func(row: InteractionOption) -> bool: return row.label == "拆招")[0]
 	_check(lesson_row.hint.contains("三回合") and lesson_row.available(), "拆招's hover says what it is")
+	# DECISIONS「拆招不挂预判」: its confirm page asks, and carries no fight forecast.
+	hud.open_interaction(hud.nearby.find(trainer.character_id))
+	await tree.process_frame
+	_check(hud.interaction_panel.press("拆招") and hud.is_asking(), "拆招 asks first")
+	_check(hud.confirm_prompt.message.text.contains("三回合") and not hud.confirm_prompt.detail.visible, "no forecast on the lesson's page: %s" % hud.confirm_prompt.detail.text)
+	hud.confirm_prompt.cancel_button.pressed.emit()
+	hud.dismiss_current_panel()
+	await tree.process_frame
 	# 请教打法: his 打听 opened on 打法; the lines heard are kept.
 	_check(map.select_npc(trainer.character_id) and map.ask_topics_selected().has("打法"), "打法 among his topics: %s" % [map.ask_topics_selected()])
 	var taught: Array[String] = map.ask_selected("打法")

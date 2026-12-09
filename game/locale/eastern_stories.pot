@@ -9978,6 +9978,11 @@ msgstr ""
 msgid "草往哪边倒，风就往哪边吹。"
 msgstr ""
 
+#. the HUD hour row's hover while the 昼夜 setting holds day or night.
+#: presentation/layout/shared_gameplay_layout.gd
+msgid "设置里的「昼夜」让画面一直是白天或夜晚，可时辰照常走：街上的人照样按时辰起居。这里是现在真正的时辰。"
+msgstr ""
+
 #. the marker's label in the voxel view: where the player chose on the 地图 page (指路), or where the tracked quest leads (目标).
 #: presentation/layout/shared_gameplay_layout.gd presentation/voxel/world_voxel_view.gd
 msgid "目标"
@@ -10274,15 +10279,15 @@ msgid "跟随游戏时间"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "一直白天"
+msgid "画面一直白天"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "一直夜晚"
+msgid "画面一直夜晚"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚"
+msgid "地图的光照：跟着游戏里的一天走（黎明、白天、黄昏、夜、深夜），或者一直是白天、一直是夜晚。只改画面：时辰照常走，街上的人照样天黑回家、店铺照样关门，状态卡上写着现在的时辰"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
@@ -10940,6 +10945,11 @@ msgstr ""
 #. two of a stack (两枚棋子): {unit} its measure word, {item} its name.
 #: runtime/world/map/world_map_selection.gd
 msgid "两{unit}{item}"
+msgstr ""
+
+#. an NPC would hand the player {item} but the player carries too much.
+#: runtime/world/map/world_map_selection.gd
+msgid "{npc}想给你{item}，可你身上的东西太多，拿不动了。"
 msgstr ""
 
 #: runtime/world/map/world_map_selection.gd
@@ -13828,6 +13838,11 @@ msgstr ""
 #. the status card's advice row (任务系统): {next} a guide chain's next step while a quest holds 目标.
 #: ui/world/shared_ui_status_card.gd
 msgid "建议：{next}"
+msgstr ""
+
+#. the HUD's hour row while the 昼夜 setting holds the light: {phase} 夜晚, 正午 ….
+#: ui/world/shared_ui_status_card.gd
+msgid "时辰：{phase}"
 msgstr ""
 
 #. the HUD while the player is busy (their last action not done, char.c continue_action()): {n} seconds left, rounded up.
