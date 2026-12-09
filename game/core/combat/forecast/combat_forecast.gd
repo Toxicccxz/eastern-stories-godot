@@ -12,11 +12,14 @@ enum Verdict { SURE_WIN, FAVOURED, EVEN, UNFAVOURED, SURE_LOSS }
 ## The one thing that weighs most, for the line's second sentence.
 enum Reason { NONE, NUMBERS, DODGE, WEAPON_PARRY, EXPERIENCE, DAMAGE, MY_WEAPON }
 
-## rounds_to_win / rounds_to_lose at which each verdict ends (the last is open).
-const SURE_WIN_RATIO: float = 0.5
-const FAVOURED_RATIO: float = 0.8
-const EVEN_RATIO: float = 1.25
-const UNFAVOURED_RATIO: float = 2.0
+## rounds_to_win / rounds_to_lose at which each verdict ends (the last is open). DECISIONS「预判照实打」:
+## set on the must-win, ordinary, faction and bounty fights the fight sim plays (96 of them, 12 duels
+## each): a fight of a few big blows swings, so 占优 needs the player four times as fast and 稳赢
+## eight; at 0.3 it is still a coin toss. What the bands call a win the sim won as often (none
+## read better than it played); a mirror image stays 五五开.
+const FIGHT_BANDS: Array[float] = [0.12, 0.25, 1.25, 2.0]
+## The 切磋's bands, over the rounds to the first blow each way (a ratio of two chances).
+const SPAR_BANDS: Array[float] = [0.5, 0.8, 1.25, 2.0]
 const LOOP_FACTOR: float = 2.0 / 3.0
 
 var verdict: Verdict = Verdict.EVEN
@@ -41,49 +44,218 @@ var spar_verdict: Verdict = Verdict.EVEN
 
 ## `outgoing[i]`: the player's attack on enemy i; `incoming[i]`: enemy i's on the player;
 ## `enemy_kee[i]` their 气 now; `player_kee` the player's. `outgoing_chance[i]` /
-## `incoming_chance[i]`: how often each side attacks at all in a round (attack_chance();
-## left out: every round).
+## `incoming_chance[i]`: how often each side attacks at a beat (attack_chance(); left out:
+## every beat). `me` / `them[i]`: how the player and enemy i spend a round
+## (CombatForecastFighter; left out: one move a round, drawn at random); `beat_rules`: the
+## round's beats and what a 重 does (CombatBeatRules; null: ES2's one beat).
+## DECISIONS「预判照实打」: each side's moves are read one by one under the stance and tag leans,
+## the 加力 and its force hook, a 重's whole-blow weight when its two beats are paid; a round is
+## the beats it has (its own, the one its school may win, less those the other's landed 重 take
+## away), each beat worth the damage per beat its way of choosing gets. A gang falls one after
+## the other, those still standing striking on.
 static func estimate(
 	outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int,
 	outgoing_chance: Array[float] = [], incoming_chance: Array[float] = [], read_reason: bool = true,
+	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
 ) -> CombatForecast:
 	var result := CombatForecast.new()
 	result.enemies = outgoing.size()
 	if outgoing.is_empty() or outgoing.size() != incoming.size() or enemy_kee.size() != outgoing.size():
 		return result
+	var mine_side: CombatForecastFighter = me if me != null else CombatForecastFighter.plain()
+	var stagger: float = 0.0 if beat_rules == null else float(beat_rules.stagger_beats)
+	var cap: float = 0.0 if beat_rules == null else minf(1.0, float(beat_rules.earned_beat_cap))
+	var count: int = outgoing.size()
+	var my_reads: Array[MoveRead] = []
+	var their_reads: Array[MoveRead] = []
+	var sides: Array[CombatForecastFighter] = []
+	var a: Array[float] = []
+	var b: Array[float] = []
+	for index: int in count:
+		var side: CombatForecastFighter = them[index] if index < them.size() and them[index] != null else CombatForecastFighter.plain()
+		sides.append(side)
+		my_reads.append(read_moves(outgoing[index], mine_side, beat_rules))
+		their_reads.append(null if incoming[index] == null else read_moves(incoming[index], side, beat_rules))
+		a.append(outgoing_chance[index] if index < outgoing_chance.size() else 1.0)
+		b.append(incoming_chance[index] if index < incoming_chance.size() else 1.0)
+	# The player's beats: its own, the one its school may win, less those the gang's landed 重 take.
+	var my_attacks: float = float(mine_side.beats) * my_reads[0].moves_per_beat * a[0]
+	var lost: float = 0.0
+	var their_attacks: Array[float] = []
+	for index: int in count:
+		var read: MoveRead = their_reads[index]
+		var attacks: float = 0.0 if read == null else float(sides[index].beats) * read.moves_per_beat * b[index]
+		their_attacks.append(attacks)
+		if read != null:
+			lost += float(sides[index].beats) * b[index] * read.heavy_per_beat * stagger
+	var my_beats: float = maxf(0.0, float(mine_side.beats) + cap * _earn_chance(mine_side.earn, my_reads[0], my_attacks, their_reads, their_attacks) - lost)
+	var mine: Array[float] = []
+	var theirs: Array[float] = []
+	for index: int in count:
+		var read: MoveRead = their_reads[index]
+		var my_land: float = my_reads[index].land
+		var their_land: float = 0.0 if read == null else read.land
+		mine.append(my_reads[index].per_beat * my_beats * (a[index] + (1.0 - a[index]) * b[index] * (1.0 - their_land)))
+		var damage: float = 0.0
+		if read != null:
+			var mine_at_them: Array[MoveRead] = [my_reads[index]]
+			var their_lost: float = float(mine_side.beats) * a[index] * my_reads[index].heavy_per_beat * stagger
+			var their_beats: float = maxf(0.0, float(sides[index].beats) + cap * _earn_chance(sides[index].earn, read, their_attacks[index], mine_at_them, [my_attacks]) - their_lost)
+			damage = read.per_beat * their_beats * (b[index] + (1.0 - b[index]) * a[index] * (1.0 - my_land))
+		theirs.append(damage)
+	# The gang falls in order; while one is felled, every one still standing strikes.
 	var to_win: float = 0.0
-	var to_player: float = 0.0
-	for index: int in outgoing.size():
-		# fight(): a side that fails its courage draw guards instead, and a guarding side
-		# ripostes whenever the other attacks and misses; so each side's attacks a round are
-		# its own plus the ripostes the other's misses give it.
-		var a: float = outgoing_chance[index] if index < outgoing_chance.size() else 1.0
-		var b: float = incoming_chance[index] if index < incoming_chance.size() else 1.0
-		var mine_land: float = land_chance_of(outgoing[index])
-		var theirs_land: float = 0.0 if incoming[index] == null else land_chance_of(incoming[index])
-		var mine: float = damage_per_round(outgoing[index]) * (a + (1.0 - a) * b * (1.0 - theirs_land))
-		to_win = INF if mine <= 0.0 or to_win == INF else to_win + float(enemy_kee[index] + 1) / mine
-		var theirs: float = 0.0
-		if incoming[index] != null:
-			theirs = damage_per_round(incoming[index]) * (b + (1.0 - b) * a * (1.0 - mine_land))
-			to_player += theirs
-		if index == 0:
-			result.mine_per_round = mine
-			result.theirs_per_round = theirs
+	var taken: float = 0.0
+	for index: int in count:
+		if mine[index] <= 0.0:
+			to_win = INF
+			break
+		var rounds: float = float(enemy_kee[index] + 1) / mine[index]
+		to_win += rounds
+		var standing: float = 0.0
+		for later: int in range(index, count):
+			standing += theirs[later]
+		taken += rounds * standing
+	var all_theirs: float = 0.0
+	for value: float in theirs:
+		all_theirs += value
 	result.rounds_to_win = to_win
-	result.rounds_to_lose = INF if to_player <= 0.0 else float(player_kee + 1) / to_player
+	if to_win == INF:
+		result.rounds_to_lose = INF if all_theirs <= 0.0 else float(player_kee + 1) / all_theirs
+	else:
+		result.rounds_to_lose = INF if taken <= 0.0 else float(player_kee + 1) * to_win / taken
+	result.mine_per_round = mine[0]
+	result.theirs_per_round = theirs[0]
 	result.land_chance = land_chance_of(outgoing[0])
 	result.enemy_land_chance = 0.0 if incoming[0] == null else land_chance_of(incoming[0])
 	result.verdict = _verdict(result.rounds_to_win, result.rounds_to_lose)
-	# Rounds to the first blow each way: 1 / chance; the same bands over their ratio.
+	# Rounds to the first blow each way: 1 / chance; the spar's bands over their ratio.
 	result.spar_verdict = _verdict(
 		INF if result.land_chance <= 0.0 else 1.0 / result.land_chance,
 		INF if result.enemy_land_chance <= 0.0 else 1.0 / result.enemy_land_chance,
+		SPAR_BANDS,
 	)
 	if read_reason:
-		result.reason = _reason(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance)
+		result.reason = _reason(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules)
 	return result
+
+
+## One side's moves read against one defender: per beat it spends, the 气 it takes and the 重
+## that land with their whole weight; the moves it makes a beat; the chance one of them lands; how
+## often it stands on a 守; how often it plays the same move twice.
+class MoveRead:
+	extends RefCounted
+	var per_beat: float = 0.0
+	var heavy_per_beat: float = 0.0
+	var moves_per_beat: float = 1.0
+	var land: float = 0.0
+	var guard_share: float = 0.0
+	var repeat: float = 1.0
+
+
+## `input`'s moves as `fighter` plays them under `beat_rules` (CombatForecastFighter, MoveRead).
+static func read_moves(input: CombatAttackInput, fighter: CombatForecastFighter, beat_rules: CombatBeatRules = null) -> MoveRead:
+	var read := MoveRead.new()
+	if input == null or not input.is_valid():
+		return read
+	var side: CombatForecastFighter = fighter if fighter != null else CombatForecastFighter.plain()
+	var rules: CombatPowerRules = input.rules
+	var approved: CombatActionSet = input.approved_actions()
+	var actions: Array[CombatActionDefinition] = []
+	if approved != null and not approved.is_empty():
+		actions = approved.actions()
+	else:
+		actions.append(input.selected_action)
+	var beats: int = maxi(1, side.beats)
+	var pays: bool = beat_rules != null and not beat_rules.is_classic()
+	var lands: Array[float] = []
+	var blows: Array[float] = []
+	var costs: Array[float] = []
+	var whole: Array[bool] = []
+	for action: CombatActionDefinition in actions:
+		var cost: int = 1 if beat_rules == null else beat_rules.cost_of_tag(action.tag)
+		# A 重 weighs its whole blow only when its two beats are paid; one that cannot be paid eats
+		# what is left of the round and strikes as an ordinary 重 (DECISIONS「战斗拍数 E · 重招」).
+		var paid: bool = pays and action.tag == CombatMoveTags.HEAVY and rules.heavy_blow_percent > 0 and cost <= beats
+		lands.append(_move_land(input, action.tag))
+		blows.append(_move_damage(input, action, side, paid))
+		costs.append(float(mini(cost, beats)))
+		whole.append(paid)
+	var weights: Array[float] = []
+	if side.orders:
+		# The player's own pick: the most damage per beat, a 守 only when nothing else is there.
+		var best: int = -1
+		for index: int in actions.size():
+			if actions[index].tag == CombatMoveTags.GUARD and actions.size() > 1:
+				continue
+			if best < 0 or lands[index] * blows[index] / costs[index] > lands[best] * blows[best] / costs[best]:
+				best = index
+		for index: int in actions.size():
+			weights.append(1.0 if index == best else 0.0)
+	else:
+		var total: float = 0.0
+		for action: CombatActionDefinition in actions:
+			weights.append(float(side.weight_of(action.tag)))
+			total += weights[-1]
+		if total <= 0.0:
+			weights.fill(1.0)
+	var sum_w: float = 0.0
+	var sum_cost: float = 0.0
+	var damage: float = 0.0
+	var heavy: float = 0.0
+	var land: float = 0.0
+	var guard: float = 0.0
+	for index: int in actions.size():
+		sum_w += weights[index]
+		sum_cost += weights[index] * costs[index]
+		damage += weights[index] * lands[index] * blows[index]
+		land += weights[index] * lands[index]
+		if whole[index]:
+			heavy += weights[index] * lands[index]
+		if actions[index].tag == CombatMoveTags.GUARD:
+			guard += weights[index]
+	if sum_w <= 0.0 or sum_cost <= 0.0:
+		return read
+	read.per_beat = damage / sum_cost
+	read.heavy_per_beat = heavy / sum_cost
+	read.moves_per_beat = sum_w / sum_cost
+	read.land = land / sum_w
+	read.guard_share = guard / sum_w
+	var repeat: float = 0.0
+	for weight: float in weights:
+		repeat += (weight / sum_w) * (weight / sum_w)
+	read.repeat = repeat
+	return read
+
+
+## The chance a fighter whose school wins a beat by `earn` wins it in a round: its own moves
+## `own` (`own_attacks` a round), the other side's at it (`others[i]`, `other_attacks[i]` a round).
+static func _earn_chance(earn: StringName, own: MoveRead, own_attacks: float, others: Array[MoveRead], other_attacks: Array[float]) -> float:
+	if earn.is_empty():
+		return 0.0
+	var none_missed: float = 1.0
+	var none_landed: float = 1.0
+	var attacks: float = 0.0
+	for index: int in others.size():
+		if others[index] == null:
+			continue
+		none_missed *= pow(others[index].land, other_attacks[index])
+		none_landed *= pow(1.0 - others[index].land, other_attacks[index])
+		attacks += other_attacks[index]
+	match earn:
+		CombatSchoolSkeleton.EARN_OPPONENT_MISSED:
+			return 1.0 - none_missed
+		CombatSchoolSkeleton.EARN_OPPONENT_LANDED:
+			return 1.0 - none_landed
+		CombatSchoolSkeleton.EARN_OWN_HIT_WHILE_CLOSE:
+			return 1.0 - pow(1.0 - own.land, own_attacks)
+		CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE:
+			return 1.0 - own.repeat if own.repeat < 1.0 else 1.0
+		CombatSchoolSkeleton.EARN_OWN_GUARD_MET:
+			return own.guard_share * minf(1.0, attacks)
+	# 蓄 (held_beat) spends a beat to win one: no beat gained over the round.
+	return 0.0
 
 
 ## combatd.c fight(): an attack comes when random(victim cps × 3) < cor + bellicosity / 50,
@@ -98,32 +270,28 @@ static func attack_chance(courage: int, bellicosity: int, victim_composure: int,
 	return clampf(float(threshold) / float(bound), 0.0, 1.0)
 
 
-## The verdict of `to_win` rounds against `to_lose`.
-static func _verdict(to_win: float, to_lose: float) -> Verdict:
+## The verdict of `to_win` rounds against `to_lose`, by `bands` (FIGHT_BANDS, SPAR_BANDS).
+static func _verdict(to_win: float, to_lose: float, bands: Array[float] = FIGHT_BANDS) -> Verdict:
 	if to_win == INF:
 		return Verdict.SURE_LOSS
 	if to_lose == INF:
 		return Verdict.SURE_WIN
 	var ratio: float = to_win / to_lose
-	if ratio <= SURE_WIN_RATIO:
-		return Verdict.SURE_WIN
-	if ratio <= FAVOURED_RATIO:
-		return Verdict.FAVOURED
-	if ratio <= EVEN_RATIO:
-		return Verdict.EVEN
-	if ratio <= UNFAVOURED_RATIO:
-		return Verdict.UNFAVOURED
+	for index: int in bands.size():
+		if ratio <= bands[index]:
+			return index as Verdict
 	return Verdict.SURE_LOSS
 
 
 static func _reason(
 	result: CombatForecast, outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int, outgoing_chance: Array[float] = [], incoming_chance: Array[float] = [],
+	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
 ) -> Reason:
 	var first: CombatAttackInput = outgoing[0]
 	if outgoing.size() > 1:
 		# Would the first alone have gone better? Then it is the numbers.
-		var alone: CombatForecast = estimate([first], [incoming[0]], [enemy_kee[0]], player_kee, outgoing_chance.slice(0, 1), incoming_chance.slice(0, 1))
+		var alone: CombatForecast = estimate([first], [incoming[0]], [enemy_kee[0]], player_kee, outgoing_chance.slice(0, 1), incoming_chance.slice(0, 1), false, me, them.slice(0, 1), beat_rules)
 		if alone.verdict < result.verdict:
 			return Reason.NUMBERS
 	var attacker: CombatAttackerSnapshot = first.attacker
@@ -131,7 +299,7 @@ static func _reason(
 	if result.verdict >= Verdict.UNFAVOURED or result.land_chance < 0.3:
 		# Bare hands against their weapons (DECISIONS「空手对兵器」): when the fight would read
 		# better with the bare-hand rules even (parry the same either way), that is what loses it.
-		if not attacker.has_weapon and defender.has_primary_weapon and _bare_hands_weigh(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance):
+		if not attacker.has_weapon and defender.has_primary_weapon and _bare_hands_weigh(result, outgoing, incoming, enemy_kee, player_kee, outgoing_chance, incoming_chance, me, them, beat_rules):
 			return Reason.WEAPON_PARRY
 		# A wide experience gap lifts everything of theirs (power and defense): it comes first.
 		if experience_multiplier(first) < 0.7:
@@ -153,6 +321,7 @@ static func _reason(
 static func _bare_hands_weigh(
 	result: CombatForecast, outgoing: Array[CombatAttackInput], incoming: Array[CombatAttackInput],
 	enemy_kee: Array[int], player_kee: int, outgoing_chance: Array[float], incoming_chance: Array[float],
+	me: CombatForecastFighter = null, them: Array[CombatForecastFighter] = [], beat_rules: CombatBeatRules = null,
 ) -> bool:
 	var rules: CombatPowerRules = outgoing[0].rules
 	var even: CombatPowerRules = rules.duplicate_snapshot().with_parries(
@@ -164,7 +333,7 @@ static func _bare_hands_weigh(
 	for index: int in outgoing.size():
 		even_out.append(_with_rules(outgoing[index], even, true))
 		even_in.append(_with_rules(incoming[index], even, false))
-	var evened: CombatForecast = estimate(even_out, even_in, enemy_kee, player_kee, outgoing_chance, incoming_chance, false)
+	var evened: CombatForecast = estimate(even_out, even_in, enemy_kee, player_kee, outgoing_chance, incoming_chance, false, me, them, beat_rules)
 	return evened.verdict < result.verdict
 
 
@@ -204,19 +373,26 @@ static func attack_power(input: CombatAttackInput) -> int:
 
 
 static func dodge_gate(input: CombatAttackInput) -> float:
-	var defender: CombatDefenderSnapshot = input.defender
 	var ap: int = attack_power(input)
-	var dp: int = maxi(1, CombatMath.skill_power(CombatSkillPowerInput.new(
+	return float(ap) / float(ap + dodge_power(input))
+
+
+static func dodge_power(input: CombatAttackInput) -> int:
+	var defender: CombatDefenderSnapshot = input.defender
+	return maxi(1, CombatMath.skill_power(CombatSkillPowerInput.new(
 		defender.living, defender.effective_dodge_skill_level, defender.defense_usage_bonus,
 		defender.combat_experience, defender.maximum_spirit, defender.current_spirit,
 	), input.rules, true))
-	return float(ap) / float(ap + dp)
 
 
 static func parry_gate(input: CombatAttackInput) -> float:
+	var ap: int = attack_power(input)
+	return float(ap) / float(ap + parry_power(input))
+
+
+static func parry_power(input: CombatAttackInput) -> int:
 	var attacker: CombatAttackerSnapshot = input.attacker
 	var defender: CombatDefenderSnapshot = input.defender
-	var ap: int = attack_power(input)
 	var pp: int
 	var side: CombatPowerRules.ParrySide = CombatPowerRules.parry_side(attacker.player, defender.player)
 	if defender.has_primary_weapon:
@@ -225,8 +401,7 @@ static func parry_gate(input: CombatAttackInput) -> float:
 		pp = 0
 	else:
 		pp = input.rules.parry_power(false, attacker.has_weapon, 0, _power(defender, defender.effective_unarmed_skill_level, input.rules), side)
-	pp = maxi(1, pp)
-	return float(ap) / float(ap + pp)
+	return maxi(1, pp)
 
 
 static func _power(defender: CombatDefenderSnapshot, level: int, rules: CombatPowerRules) -> int:
@@ -265,6 +440,77 @@ static func _action_damage(attacker: CombatAttackerSnapshot, action: CombatActio
 	if strength > 0:
 		damage += _half_with_draw(strength)
 	return damage
+
+
+## The chance a move with `tag` lands: the gates with the stance's and the tag's leans on the
+## attack power and on the defender's dodge and parry (CombatAttackResolver's percent sites).
+static func _move_land(input: CombatAttackInput, tag: StringName) -> float:
+	var rules: CombatPowerRules = input.rules
+	var attacker: CombatAttackerSnapshot = input.attacker
+	var defender: CombatDefenderSnapshot = input.defender
+	var ap: float = float(attack_power(input))
+	var lean: int = attacker.attack_power_percent + CombatMoveTags.attack_percent(tag, CombatMoveTags.NONE, rules.action_tag_bonus_percent, 0)
+	ap = maxf(1.0, ap + ap * float(lean) / 100.0)
+	var dp: float = float(dodge_power(input))
+	dp = maxf(1.0, dp + dp * float(defender.dodge_power_percent) / 100.0)
+	var pp: float = float(parry_power(input))
+	var parry_lean: int = defender.parry_power_percent + CombatMoveTags.parry_percent(tag, rules.action_tag_bonus_percent)
+	pp = maxf(1.0, pp + pp * float(parry_lean) / 100.0)
+	return ap / (ap + dp) * ap / (ap + pp)
+
+
+## The expected 气 a landed `action` of `input` takes as `fighter` strikes it: do_attack() (5) with
+## the fighter's 加力 and the force hook's expected share in the strength, the stance's and the
+## tag's lean on the whole blow, a paid 重's whole-blow weight, the experience defense.
+static func _move_damage(input: CombatAttackInput, action: CombatActionDefinition, fighter: CombatForecastFighter, paid_heavy: bool) -> float:
+	var rules: CombatPowerRules = input.rules
+	var attacker: CombatAttackerSnapshot = input.attacker
+	var bare: int = rules.bare_damage(attacker.has_weapon, attacker.effective_attack_skill_level, attacker.trained_bare_hands)
+	var damage: float = _half_with_draw(attacker.projected_apply_damage + bare)
+	if action != null and action.damage_percent != 0:
+		damage += float(action.damage_percent) * damage / 100.0
+	var projection: CombatStrengthProjection = attacker.strength_projection
+	var factor: int = projection.force_factor if fighter.force_factor < 0 else fighter.force_factor
+	var strength: float = float(projection.base_strength + factor + projection.strength_modifier)
+	strength += _force_share(input, fighter, factor, strength)
+	if action != null and action.force_percent != 0:
+		strength += float(action.force_percent) * strength / 100.0
+	if strength > 0.0:
+		damage += (strength + (strength - 1.0) / 2.0) / 2.0
+	damage = maxf(0.0, damage)
+	var tag: StringName = CombatMoveTags.NONE if action == null else action.tag
+	var lean: int = attacker.damage_percent_bonus + CombatMoveTags.damage_percent(tag, CombatMoveTags.NONE, rules.action_tag_bonus_percent, 0, rules.heavy_blow_percent > 0 and paid_heavy)
+	damage += damage * float(lean) / 100.0
+	if paid_heavy:
+		damage += damage * float(rules.heavy_blow_percent) / 100.0
+	return maxf(0.0, damage * experience_multiplier(input))
+
+
+## The force hook's expected share of a landed blow's strength (StandardForceHitPolicy): with
+## `factor` 加力 and the fighter's 内力 above it, (内力 − factor) / 20 + factor − the defender's
+## 内力 / 25, less their armour against force, taken when random(force level) falls under it.
+static func _force_share(input: CombatAttackInput, fighter: CombatForecastFighter, factor: int, strength: float) -> float:
+	var attacker: CombatAttackerSnapshot = input.attacker
+	var defender: CombatDefenderSnapshot = input.defender
+	if (
+		factor == 0 or attacker.mapped_force_skill_id.is_empty() or attacker.inner_force_percent <= 0
+		or fighter.current_force <= factor
+		or attacker.force_hit_policy_status != CombatHitPolicyStatus.Value.STANDARD_FORCE
+		or attacker.projected_force_skill_type != StandardForceHitPolicy.FORCE_SKILL_ID
+		or defender.projected_force_skill_type != StandardForceHitPolicy.FORCE_SKILL_ID
+	):
+		return 0.0
+	var share: float = float(fighter.current_force - factor) / 20.0 + float(factor) - float(defender.current_inner_force) / 25.0
+	if share < 0.0:
+		return maxf(share, -strength) * float(attacker.inner_force_percent) / 100.0
+	share -= float(defender.armor_vs_force)
+	if strength + share < 0.0:
+		return -strength
+	if share <= 0.0:
+		return 0.0
+	var level: int = attacker.effective_force_skill_level
+	var chance: float = 1.0 if level <= 0 else clampf(share / float(level), 0.0, 1.0)
+	return share * chance * float(attacker.inner_force_percent) / 100.0
 
 
 ## E[(n + random(n)) / 2] = (n + (n - 1) / 2) / 2 for n > 0.
