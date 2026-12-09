@@ -59,8 +59,10 @@ func _test_verdicts() -> void:
 	_assert_eq(weak.verdict, CombatForecast.Verdict.SURE_WIN, "20 against 0 with 40 kee: SURE_WIN (%f / %f)" % [weak.rounds_to_win, weak.rounds_to_lose])
 	var strong: CombatForecast = CombatForecast.estimate([_input(0, 30, 0, 2000)], [_input(30, 0, 2000, 0, 40, 30)], [200], 100)
 	_assert_eq(strong.verdict, CombatForecast.Verdict.SURE_LOSS, "0 against 30 with 2000 exp: SURE_LOSS (%f / %f)" % [strong.rounds_to_win, strong.rounds_to_lose])
-	var a_bit: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10)], [70], 100)
-	_assert_eq(a_bit.verdict, CombatForecast.Verdict.FAVOURED, "the same fighter with 70 kee against 100: FAVOURED")
+	var a_bit: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10)], [20], 100)
+	_assert_eq(a_bit.verdict, CombatForecast.Verdict.FAVOURED, "the same fighter with a fifth of the kee: FAVOURED")
+	var not_yet: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10)], [70], 100)
+	_assert_eq(not_yet.verdict, CombatForecast.Verdict.EVEN, "70 kee against 100 is still a coin toss (DECISIONS「预判照实打」)")
 	var harmless: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10, 0, 0, 0, 0)], [100], 100)
 	_assert_eq([harmless.verdict, harmless.rounds_to_lose], [CombatForecast.Verdict.SURE_WIN, INF], "one that cannot hurt: SURE_WIN, never felled")
 	_assert_eq(CombatForecast.estimate([], [], [], 100).verdict, CombatForecast.Verdict.EVEN, "nothing to read: EVEN, 0 enemies")
@@ -68,7 +70,7 @@ func _test_verdicts() -> void:
 	var timid: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10)], [100], 100, [1.0], [1.0 / 3.0])
 	# It attacks a third of the rounds and ripostes two thirds of my misses (land 8 / 15).
 	var expected: float = even.rounds_to_lose / (1.0 / 3.0 + 2.0 / 3.0 * (1.0 - 8.0 / 15.0))
-	_assert_true(timid.verdict == CombatForecast.Verdict.FAVOURED and absf(timid.rounds_to_lose - expected) < 0.001 and absf(timid.rounds_to_win - even.rounds_to_win) < 0.001, "one that attacks a third of the rounds, riposting my misses: FAVOURED (%f against %f)" % [timid.rounds_to_lose, expected])
+	_assert_true(timid.verdict == CombatForecast.Verdict.EVEN and absf(timid.rounds_to_lose - expected) < 0.001 and absf(timid.rounds_to_win - even.rounds_to_win) < 0.001, "one that attacks a third of the rounds, riposting my misses: still EVEN (%f against %f)" % [timid.rounds_to_lose, expected])
 
 
 func _test_reasons_and_gang() -> void:
@@ -84,7 +86,7 @@ func _test_reasons_and_gang() -> void:
 	_assert_eq(veteran.reason, CombatForecast.Reason.EXPERIENCE, "5000 exp against 0: EXPERIENCE (mult %f)" % CombatForecast.experience_multiplier(_input(10, 10, 0, 5000)))
 	var heavy: CombatForecast = CombatForecast.estimate([_input(10, 10)], [_input(10, 10, 0, 0, 200, 200)], [100], 100)
 	_assert_eq(heavy.reason, CombatForecast.Reason.DAMAGE, "a blow that fells in a round or two: DAMAGE (%f)" % heavy.rounds_to_lose)
-	var my_sword: CombatForecast = CombatForecast.estimate([_input(10, 10, 0, 0, 20, 20, true)], [_input(10, 10)], [80], 100)
+	var my_sword: CombatForecast = CombatForecast.estimate([_input(10, 10, 0, 0, 20, 20, true)], [_input(10, 10)], [30], 100)
 	_assert_eq(my_sword.reason, CombatForecast.Reason.MY_WEAPON, "my weapon against bare hands, favoured: MY_WEAPON")
 
 
