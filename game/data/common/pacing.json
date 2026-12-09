@@ -61,6 +61,11 @@
 			"enforce_percent": 25,
 			"taken_percent": 10
 		},
+		"evade_stance": {
+			"attack_percent": 0,
+			"dodge_percent": 20,
+			"enforce_percent": 25
+		},
 		"perform_cooldown_rounds": 2,
 		"npc_special_cooldown_rounds": 3,
 		"recognise_after": 2,

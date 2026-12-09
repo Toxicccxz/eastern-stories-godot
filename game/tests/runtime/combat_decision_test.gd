@@ -240,6 +240,8 @@ func _test_stance_from_panel(tree: SceneTree) -> void:
 	_check(guard.visible and not guard.disabled, "the 守 button is offered")
 	guard.pressed.emit()
 	_check(BattlePace.stance == CombatStance.Value.GUARD and player.state.attributes.force_factor == limit / 4, "守 from the panel: the stance set, 加力 a quarter of the limit (DECISIONS「守改折中」): %d" % player.state.attributes.force_factor)
+	ui.action_panel.stance_buttons[CombatStance.Value.EVADE].pressed.emit()
+	_check(BattlePace.stance == CombatStance.Value.EVADE and player.state.attributes.force_factor == limit / 4, "游走 from the panel: 加力 a quarter of the limit (DECISIONS「游走改命中不减」): %d" % player.state.attributes.force_factor)
 	ui.action_panel.stance_buttons[CombatStance.Value.ATTACK].pressed.emit()
 	_check(BattlePace.stance == CombatStance.Value.ATTACK and player.state.attributes.force_factor == limit / 2, "攻 from the panel: 加力 back to half the limit")
 	session.free()

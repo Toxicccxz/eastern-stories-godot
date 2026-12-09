@@ -14,6 +14,9 @@ extends RefCounted
 ##   enforce_percent (加力 as a share of its limit, as 攻's) and taken_percent (off the damage of
 ##   every blow at the player). Left out: the even trade, damage −stance_percent and parry
 ##   +stance_percent, no 加力, nothing off.
+## - evade_stance (DECISIONS「游走改命中不减」): 游走's own percents, an object of attack_percent,
+##   dodge_percent and enforce_percent. Left out: dodge +stance_percent, attack power
+##   −stance_percent/2, no 加力 (「姿态整记」).
 ## - perform_cooldown_rounds: the player's perform waits this many rounds before the same
 ##   one again; 0 (ES2): none.
 ## 战斗决策层 4 (DECISIONS「战斗内容」):
@@ -32,6 +35,9 @@ var guard_damage_percent: int = 0
 var guard_parry_percent: int = 0
 var guard_enforce_percent: int = 0
 var guard_taken_percent: int = 0
+var evade_attack_percent: int = 0
+var evade_dodge_percent: int = 0
+var evade_enforce_percent: int = 0
 var perform_cooldown_rounds: int = 0
 var npc_special_cooldown_rounds: int = 0
 var recognise_after: int = 0
@@ -44,6 +50,9 @@ func _init(p_player_turns: bool = false, p_npc_telegraph: bool = false, p_stance
 	stance_enforce_percent = p_stance_enforce_percent
 	guard_damage_percent = -p_stance_percent
 	guard_parry_percent = p_stance_percent
+	@warning_ignore("integer_division")
+	evade_attack_percent = -p_stance_percent / 2
+	evade_dodge_percent = p_stance_percent
 	perform_cooldown_rounds = p_perform_cooldown_rounds
 	npc_special_cooldown_rounds = p_npc_special_cooldown_rounds
 	recognise_after = p_recognise_after
@@ -55,7 +64,8 @@ static func classic() -> CombatDecisionRules:
 
 func is_valid() -> bool:
 	return (stance_percent >= 0 and stance_enforce_percent >= 0 and stance_enforce_percent <= 100 and perform_cooldown_rounds >= 0 and npc_special_cooldown_rounds >= 0 and recognise_after >= 0
-		and guard_parry_percent >= 0 and guard_enforce_percent >= 0 and guard_enforce_percent <= 100 and guard_taken_percent >= 0 and guard_taken_percent <= 100)
+		and guard_parry_percent >= 0 and guard_enforce_percent >= 0 and guard_enforce_percent <= 100 and guard_taken_percent >= 0 and guard_taken_percent <= 100
+		and evade_dodge_percent >= 0 and evade_enforce_percent >= 0 and evade_enforce_percent <= 100)
 
 
 func has_stances() -> bool:
@@ -63,13 +73,15 @@ func has_stances() -> bool:
 
 
 ## The 加力 `stance` puts, as a percent of enforce.c's limit: 攻's stance_enforce_percent, 守's
-## guard_enforce_percent, none under 游走.
+## guard_enforce_percent, 游走's evade_enforce_percent.
 func enforce_percent_of(stance: int) -> int:
 	match stance:
 		CombatStance.Value.ATTACK:
 			return stance_enforce_percent
 		CombatStance.Value.GUARD:
 			return guard_enforce_percent
+		CombatStance.Value.EVADE:
+			return evade_enforce_percent
 	return 0
 
 
@@ -85,6 +97,9 @@ func duplicate_snapshot() -> CombatDecisionRules:
 	copy.guard_parry_percent = guard_parry_percent
 	copy.guard_enforce_percent = guard_enforce_percent
 	copy.guard_taken_percent = guard_taken_percent
+	copy.evade_attack_percent = evade_attack_percent
+	copy.evade_dodge_percent = evade_dodge_percent
+	copy.evade_enforce_percent = evade_enforce_percent
 	return copy
 
 
@@ -102,6 +117,12 @@ static func from_record(reader: ContentRecordReader) -> CombatDecisionRules:
 		rules.guard_enforce_percent = guard.integer("enforce_percent", 0)
 		rules.guard_taken_percent = guard.integer("taken_percent", 0)
 		guard.finish()
+	if reader.is_object("evade_stance"):
+		var evade: ContentRecordReader = reader.child("evade_stance")
+		rules.evade_attack_percent = evade.integer("attack_percent", rules.evade_attack_percent)
+		rules.evade_dodge_percent = evade.integer("dodge_percent", rules.evade_dodge_percent)
+		rules.evade_enforce_percent = evade.integer("enforce_percent", 0)
+		evade.finish()
 	if not rules.is_valid():
-		reader.fail("stance_percent", "the decision knobs must not be negative (stance_enforce_percent, guard enforce_percent and taken_percent up to 100)")
+		reader.fail("stance_percent", "the decision knobs must not be negative (stance_enforce_percent, the guard's and evade's enforce_percent and the guard's taken_percent up to 100)")
 	return rules
