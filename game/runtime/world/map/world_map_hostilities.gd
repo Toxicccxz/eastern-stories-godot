@@ -954,14 +954,7 @@ func _allies_join(encounter: CombatEncounter) -> void:
 	var here: WorldLocationState = _player.world_location()
 	var allies: Array[StringName] = []
 	for npc: NpcRuntimeState in _map.npcs.residents:
-		var hooks: NpcHooks = npc.definition().hooks()
-		if (
-			hooks == null or not hooks.fights_beside_player or not npc.exists_in_map
-			or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting()
-			or encounter.participant_for(npc.character_id) != null or not npc.world_location().shares_combat_location(here)
-		):
-			continue
-		if _map.npcs.summoner_of(npc.character_id) == _player.character_id or npc.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER) or hooks.fights_beside_here:
+		if encounter.participant_for(npc.character_id) == null and _stands_beside(npc, here):
 			allies.append(npc.character_id)
 	if allies.is_empty():
 		return
@@ -977,6 +970,32 @@ func _allies_join(encounter: CombatEncounter) -> void:
 				told.append(TranslationServer.translate("{npc}拔刀上前，和你并肩而立！").format({"npc": TranslationServer.translate(npc.definition().display_name)}))
 	if not told.is_empty():
 		_map.hud().append_log_lines(told, true)
+
+
+## Whether `npc` comes in on the player's side as a fight opens where the player stands
+## (`here`): _allies_join()'s test, before the fight.
+func _stands_beside(npc: NpcRuntimeState, here: WorldLocationState) -> bool:
+	var hooks: NpcHooks = npc.definition().hooks()
+	if (
+		hooks == null or not hooks.fights_beside_player or not npc.exists_in_map
+		or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting()
+		or not npc.world_location().shares_combat_location(here)
+	):
+		return false
+	return _map.npcs.summoner_of(npc.character_id) == _player.character_id or npc.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER) or hooks.fights_beside_here
+
+
+## The helpers already at the player's side who would come in as a fight opens here
+## (_allies_join()): a read for the 战前预判 (DECISIONS「预判算上在场的帮手」); it marks nobody.
+func would_help() -> Array[NpcRuntimeState]:
+	var result: Array[NpcRuntimeState] = []
+	if _player == null:
+		return result
+	var here: WorldLocationState = _player.world_location()
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		if _stands_beside(npc, here):
+			result.append(npc)
+	return result
 
 
 ## combatd.c do_attack(npc, player, the npc's weapon) called straight outside any fight

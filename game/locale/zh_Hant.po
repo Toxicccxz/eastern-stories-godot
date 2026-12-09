@@ -2956,6 +2956,9 @@ msgstr "{pronoun}下手太重，你撐不了幾回合。"
 msgid "你有兵刃在手，{pronoun}空手挡不住。"
 msgstr "你有兵刃在手，{pronoun}空手擋不住。"
 
+msgid "这是算上你身边帮手的。"
+msgstr "這是算上你身邊幫手的。"
+
 msgid "切磋稳赢：{pronoun}的招式你一眼看穿。"
 msgstr "切磋穩贏：{pronoun}的招式你一眼看穿。"
 
