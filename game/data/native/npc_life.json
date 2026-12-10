@@ -58,6 +58,7 @@
 		"native.npc.hell_runner": {"mode": "wander", "radius": 80},
 		"native.npc.hell_runner_tomb": {"mode": "wander", "radius": 80},
 		"native.npc.tomb_night_ghoul": {"mode": "wander", "radius": 80},
+		"native.npc.temple_helper": "still",
 		"native.npc.hell_runner_finale": {"mode": "wander", "radius": 80},
 		"native.npc.inn_raider": {"mode": "wander", "radius": 80},
 		"native.npc.herdsman": {"mode": "still", "pose": "sit"},

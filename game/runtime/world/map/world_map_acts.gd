@@ -474,10 +474,23 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 			next.steps.append_array(rest)
 			if not next.steps.is_empty():
 				run(next, npc, draw, room, not greeting)
+		# What the option does to the player may knock them out (a `hurt` among its steps): asked
+		# first, as a command that would is (ActService.ask_first_or_run(); owner's rule on choices
+		# that knock out), after the option's own question.
+		var costly := ScriptedAct.new()
+		costly.steps.append_array(option.steps)
+		var verb: String = TranslationServer.translate(option.text if option.choice.is_empty() else option.choice)
+		var weighed: Callable = func() -> void:
+			if _player == null:
+				return
+			if costly.fainting_costs(_player.state).is_empty():
+				go.call()
+			else:
+				ActService.ask_first_or_run(_map, costly, verb, go, Callable(), again)
 		if option.confirm.is_empty():
-			go.call()
+			weighed.call()
 		else:
-			hud.ask_first(TranslationServer.translate(option.confirm), TranslationServer.translate(option.choice), go, Callable(), again),
+			hud.ask_first(TranslationServer.translate(option.confirm), TranslationServer.translate(option.choice), weighed, Callable(), again),
 		Callable(), greyed)
 	return true
 

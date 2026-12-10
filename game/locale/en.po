@@ -38140,14 +38140,14 @@ msgstr "You ask Luo Yunzhou to take you as a disciple. He tells you to first tak
 msgid "你读着树上的字条找路，走出了曼雩台东边的桃林。"
 msgstr "Reading the notes on the trees to find your way, you walk out of the Peach Grove east of the Rain Dance Terrace."
 
-msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
-msgstr "In a cave on the Sheer Cliff, you get an immortal-binding rope woven of gold thread and carved all over with incantations."
+#~ msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
+#~ msgstr "In a cave on the Sheer Cliff, you get an immortal-binding rope woven of gold thread and carved all over with incantations."
 
 msgid "你在云台向紫衣童子问起仙人。"
 msgstr "On the Cloud Terrace, you ask the Boy in Purple about the immortal."
 
-msgid "你在丹炉里得到了仙丹。"
-msgstr "In the Elixir Furnace you find an elixir pill."
+#~ msgid "你在丹炉里得到了仙丹。"
+#~ msgstr "In the Elixir Furnace you find an elixir pill."
 
 msgid "你在寒谷尽头采到一株寒谷幽兰，淡淡的香气似乎在哪里闻到过。"
 msgstr "At the end of the Cold Valley you pick a cold-valley orchid. Its faint scent seems like one you have smelled somewhere before."
@@ -46146,6 +46146,285 @@ msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win,
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
+
+msgid "紫衣童子 · 开口"
+msgstr "Boy in Purple · Speak Up"
+
+msgid "姑射山的仙人"
+msgstr "The Immortal of Mount Guye"
+
+msgid "砾石路的断碑上刻着「姑射山」。传说有位仙人曾住在这里，不知如今还在不在。"
+msgstr "The broken stele on Pebble Road is carved \"Mount Guye.\" Legend says an immortal once lived here, and it is unknown whether he is still there."
+
+msgid "绝壁下留着采药人的一句话：有仙人乘鹤飞升，径入此山，不知所终。"
+msgstr "Below the Sheer Cliff a herb gatherer's words remain: an immortal rode a crane up to heaven and went straight into this mountain, and where he ended up no one knows."
+
+msgid "卖糖葫芦的说，前些年街上有两个没爹没娘的孩子，后来不见了，人说是让仙人带上了姑射山。"
+msgstr "The candied-haw seller says there were two children on the street some years back with no father or mother; then they were gone, and people say the immortal took them up Mount Guye."
+
+msgid "青石峪采药的老者说，他只见过仙人一回：骑着鹤走的，没回头。桐柏山那口炉子倒是一直烧着。"
+msgstr "The old herb gatherer in Bluestone Gully says he saw the immortal only once: riding away on a crane, not looking back. The furnace on Mount Tongbai, though, has been burning all along."
+
+msgid "半山腰的山洞四壁空无一物。地上扔着一条金丝编成、刻满咒文的缚仙绳。"
+msgstr "The cave halfway up the mountain has bare walls. On the ground lies an immortal-binding rope, braided from gold thread and carved all over with spells."
+
+msgid "古树的树冠上栖着四只仙鹤，白羽如雪，不像凡间的鸟。"
+msgstr "Four immortal cranes roost in the crown of the old tree, feathers white as snow, not like birds of this mortal world."
+
+msgid "云台的矮几上立着一只玉瓶，瓶里几株寒谷幽兰正开着。"
+msgstr "On the low table on the Cloud Terrace stands a jade vase, with a few cold-valley orchids in bloom in it."
+
+msgid "丹炉里雷霆击着一粒粒仙丹，丹由黑转红。丹上说，服食可位列仙班。"
+msgstr "In the Elixir Furnace thunder strikes the pills one by one, and the pills turn from black to red. The pills say: swallow one and you take a seat among the immortals."
+
+msgid "丹炉的炉底积着一层药渣：山药皮、黄精须、没烧透的松脂。最上面一层还是湿的。"
+msgstr "A layer of herb dregs has built up on the bottom of the Elixir Furnace: yam peel, Solomon's seal rootlets, pine resin not burned through. The top layer is still wet."
+
+msgid "寒谷尽头只长着一株幽兰，两面都是峭壁。云台的玉瓶里却有好几株，都是新开的。"
+msgstr "Only one orchid grows at the Cold Valley's End, with sheer cliffs on both sides. Yet the jade vase on the Cloud Terrace holds several, all freshly opened."
+
+msgid "你对紫衣童子说，仙人早就不在了。他没有答话；另一个童子把玉瓶转了半圈，朝外的那一面，兰叶已经黄了。"
+msgstr "You told the Boy in Purple the immortal was long gone. He did not answer; the other boy gave the jade vase a half turn, and on the side facing out, the orchid leaves had already yellowed."
+
+msgid "你对紫衣童子说仙人就在炉子里。他让开了。你碰了云幡，这一回雷是冲你来的。"
+msgstr "You told the Boy in Purple the immortal was in the furnace. He stepped aside. You touched the cloud banner, and this time the thunder came for you."
+
+msgid "你对紫衣童子说没有什么仙人、他们在骗人。他说你欺负他年纪小。树冠上的仙鹤从此不肯驮你。"
+msgstr "You told the Boy in Purple there was no immortal and they were frauds. He said you were bullying him because he was small. Since then the cranes in the treetop will not carry you."
+
+msgid "你带了一株寒谷幽兰上云台。童子接了，肯再听你说一次。"
+msgstr "You brought a cold-valley orchid up to the Cloud Terrace. The boy took it, and is willing to hear you once more."
+
+msgid "你答应替他们瞒着。山下的人还会说，姑射山上有仙人。"
+msgstr "You promised to keep it hidden for them. The people below will go on saying there is an immortal on Mount Guye."
+
+msgid "看穿了姑射山云台的事，替两个童子瞒了下来"
+msgstr "Saw through the Cloud Terrace on Mount Guye and kept it hidden for the two boys"
+
+msgid "你说山下的人该知道。两个童子系了紫绦，下山去了。云台空了。"
+msgstr "You said the people below should know. The two boys tied the purple sash to the banner pole and went down the mountain. The Cloud Terrace is empty."
+
+msgid "说破了姑射山云台的事，两个童子下了山"
+msgstr "Made the truth of the Cloud Terrace on Mount Guye known, and the two boys went down the mountain"
+
+msgid "山下的人还说，姑射山上有仙人。山上其实是两个孩子，每天下寒谷采一回兰。"
+msgstr "The people below still say there is an immortal on Mount Guye. On the mountain there are in fact two children, who go down to the Cold Valley once a day to pick orchids."
+
+msgid "姑射山空了。火龙将军庙门口，老太婆的摊子后面多了一个少年，红龟上的印子盖得越来越正。"
+msgstr "Mount Guye is empty. At the door of the Fire Dragon Temple there is now a boy behind the old woman's stall, and the seals on the red turtle cakes are stamped straighter and straighter."
+
+msgid "姑射山的云台上，有个童子至今不肯同你说话。"
+msgstr "On the Cloud Terrace of Mount Guye, there is a boy who will not speak to you to this day."
+
+msgid "你在姑射山的云台上说错过一句话，后来赔了一株寒谷的幽兰。"
+msgstr "On the Cloud Terrace of Mount Guye you once said the wrong thing, and later made up for it with an orchid from the Cold Valley."
+
+msgid "你双手合掌。仙鹤偏过头，一振翅退到了枝梢，不肯让你近身。\n"
+msgstr "You press your palms together. The crane turns its head aside, backs off to the tip of the branch with one beat of its wings, and will not let you near.\n"
+
+msgid "四只鹤朝绝壁底下的寒谷叫了一声。\n"
+msgstr "The four cranes call once toward the Cold Valley at the foot of the cliff.\n"
+
+msgid "仙鹤认得你，低下了颈子。你随风而起，落于仙鹤背上......\n"
+msgstr "The crane knows you and lowers its neck. You rise on the wind, landing on the back of the crane...\n"
+
+msgid "那两个孩子回来了一个，在将军庙门口帮老太婆看摊。长高了，我差点没认出来。给他一串，他还是先咬最底下那一颗。"
+msgstr "One of those two children came back, and he's minding the old woman's stall at the temple door. Grown so tall I almost didn't know him. Give him a stick and he still bites the bottom one off first."
+
+msgid "姑射山？都说山顶有仙人。前些年街上有两个没爹没娘的孩子，常蹲在我这摊子前头，后来不见了。人说是让仙人带上山享福去了。"
+msgstr "Mount Guye? Everyone says there's an immortal on the peak. Some years back there were two children on the street with no father or mother, always squatting in front of my stall here, and then they were gone. People say the immortal took them up the mountain to live the good life."
+
+msgid "仙人？老头子在这山里采了一辈子药，只见过他一回：骑着鹤走的，没回头。桐柏山那口炉子，倒是一直烧着。"
+msgstr "The immortal? This old man has gathered herbs in these mountains all his life and saw him only once: riding away on a crane, not looking back. That furnace on Mount Tongbai, though, has been burning all along."
+
+msgid "有缘人"
+msgstr "The Fated"
+
+msgid "他只教了我们两句话。上来的人问什么，我们都答这两句。答了这么些年，你是头一个听出来的。"
+msgstr "He taught us only two sentences. Whatever those who come up ask, we answer with these two. After all these years of answering, you are the first to hear it."
+
+msgid "他走的那天"
+msgstr "The Day He Left"
+
+msgid "天没亮，他说去去就回，让我们把炉子看好。鹤飞出去五只，傍晚回来四只。"
+msgstr "Before dawn, he said he would be back soon and told us to mind the furnace. Five cranes flew out, and four came back at dusk."
+
+msgid "云台背面有一条鹤踩出来的路，我们踩着它下去。兰要带着露水采，过了午就不香了。"
+msgstr "Behind the Cloud Terrace there is a path the cranes have trodden, and we go down by it. The orchids must be picked with the dew still on them; past noon they have no scent."
+
+msgid "炉子是真的，雷也是真的，云幡一动它就劈。丹是我们搓的：山药、黄精、松脂。吃不坏人。"
+msgstr "The furnace is real, and the thunder is real: when the cloud banner moves, it strikes. The pills we roll ourselves: yam, Solomon's seal, pine resin. They do no one any harm."
+
+msgid "一座精雕细琢的玉台,放有一矮几;几上立有玉瓶,瓶里几株幽兰已经枯了,没有人来换.\n台旁置一云幡,杆上系着一条紫绦.\n"
+msgstr "A finely carved jade terrace with a low table. On the table stands a jade vase; the few orchids in it have withered, and no one comes to change them.\nBeside the terrace stands a cloud banner, with a purple sash tied to its pole.\n"
+
+msgid "炉底"
+msgstr "Furnace Bottom"
+
+msgid "炉门开着，炉底积着厚厚一层药渣：山药皮、黄精须、几块没烧透的松脂。最上面一层还是湿的，像是今天才添的。\n"
+msgstr "The furnace door is open, and a thick layer of herb dregs has built up on the bottom: yam peel, Solomon's seal rootlets, a few lumps of pine resin not burned through. The top layer is still wet, as if added only today.\n"
+
+msgid "炉门开着，炉底的药渣干成了一块一块。没有人再往里添东西了。\n"
+msgstr "The furnace door is open, and the dregs on the bottom have dried into lumps. No one adds anything to it anymore.\n"
+
+msgid "开口"
+msgstr "Speak Up"
+
+msgid "你把那株寒谷幽兰递过去。另一个童子接了，看了看根上的泥，把它插进玉瓶，换下最蔫的一株。\n"
+msgstr "You hold out the cold-valley orchid. The other boy takes it, looks at the mud on its roots, and sets it in the jade vase in place of the most wilted one.\n"
+
+msgid "紫衣童子说道：你下去过了。寒谷的路不好走。\n"
+msgstr "The Boy in Purple says, \"You have been down there. The way to the Cold Valley is hard going.\"\n"
+
+msgid "紫衣童子躬身一揖：有什么话，再说一次吧。\n"
+msgstr "The Boy in Purple bows with cupped hands. \"Whatever you have to say, say it once more.\"\n"
+
+msgid "他不再看你。另一个童子看了一眼玉瓶，低声说：今天的兰还没有采。\n"
+msgstr "He no longer looks at you. The other boy glances at the jade vase and says in a low voice, \"Today's orchids have not been picked yet.\"\n"
+
+msgid "玉瓶朝外的那一面，兰叶黄了一半。\n"
+msgstr "On the side of the jade vase facing out, the orchid leaves are half yellow.\n"
+
+msgid "两个童子都看着你。"
+msgstr "Both boys are looking at you."
+
+msgid "「我不说。」"
+msgstr "\"I will say nothing.\""
+
+msgid "替两个童子瞒着：下山以后，不提云台是空的。\n姑射山还是仙山，他们还守在这里。\n要答应吗？"
+msgstr "Keep it hidden for the two boys: once down the mountain, never mention that the Cloud Terrace is empty.\nMount Guye stays an immortal's mountain, and they stay here keeping it.\nPromise?"
+
+msgid "紫衣童子躬身一揖，这一回揖得很深。\n"
+msgstr "The Boy in Purple bows with cupped hands, and this time the bow is very deep.\n"
+
+msgid "另一个童子从瓶里抽出一株开得最好的兰，想了想，又插了回去。\n"
+msgstr "The other boy draws the finest orchid from the vase, thinks a moment, and puts it back.\n"
+
+msgid "他说道：这个不能给你。给了，明天又要多下去一趟。\n"
+msgstr "He says, \"This one I cannot give you. If I did, there would be one more trip down tomorrow.\"\n"
+
+msgid "紫衣童子说道：鹤认得你了。往后上来，不费你的神。\n"
+msgstr "The Boy in Purple says, \"The cranes know you now. From now on, coming up will be no trouble to you.\"\n"
+
+msgid "「山下的人该知道。」"
+msgstr "\"The people below should know.\""
+
+msgid "把云台是空的这件事带下山。\n两个童子不会再守在这里，姑射山从此只是一座山。\n要说破吗？"
+msgstr "Take word down the mountain that the Cloud Terrace is empty.\nThe two boys will not keep watch here any longer, and from then on Mount Guye is only a mountain.\nMake it known?"
+
+msgid "说破"
+msgstr "Make It Known"
+
+msgid "紫衣童子看了你很久。\n"
+msgstr "The Boy in Purple looks at you for a long time.\n"
+
+msgid "紫衣童子说道：也好。守了这么些年，早就分不清是在等他，还是在等一个上来说这句话的人。\n"
+msgstr "The Boy in Purple says, \"Just as well. After keeping watch all these years, we long ago lost track of whether we were waiting for him, or for someone to come up and say this.\"\n"
+
+msgid "小的那个把瓶里的水倒在台边，把玉瓶放回几上。大的那个解下腰间的紫绦，系在云幡的杆子上。\n"
+msgstr "The younger one pours the water from the vase out at the edge of the terrace and sets the jade vase back on the table. The elder one unties the purple sash at his waist and ties it to the pole of the cloud banner.\n"
+
+msgid "紫衣童子说道：下山的路我们认得。你上来靠的是绳子，往后靠脚——落地之前，先看好第二步。\n"
+msgstr "The Boy in Purple says, \"We know the way down the mountain. You came up by the rope; from now on, go by your feet—before you land, have your second step picked out.\"\n"
+
+msgid "两个紫衣的身影一前一后跃下云台，几个起落，没进了云里。\n"
+msgstr "Two figures in purple leap from the Cloud Terrace one after the other, and in a few bounds are lost in the clouds.\n"
+
+msgid "紫衣童子躬身一揖，等你开口。\n"
+msgstr "The Boy in Purple bows with cupped hands and waits for you to speak.\n"
+
+msgid "你想对他说——"
+msgstr "You want to say to him—"
+
+msgid "「仙人早就不在了。」"
+msgstr "\"The immortal is long gone.\""
+
+msgid "对紫衣童子说：「仙人早就不在了。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"The immortal is long gone.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "说"
+msgstr "Say It"
+
+msgid "紫衣童子没有答话。\n"
+msgstr "The Boy in Purple does not answer.\n"
+
+msgid "另一个童子走到矮几前，把玉瓶转了半圈。朝外的那一面，兰叶已经黄了一半。\n"
+msgstr "The other boy goes to the low table and gives the jade vase a half turn. On the side facing out, the orchid leaves are already half yellow.\n"
+
+msgid "紫衣童子说道：他走的那天，说去去就回。鹤回来了四只，他没有。\n"
+msgstr "The Boy in Purple says, \"The day he left, he said he would be back soon. Four cranes came back; he did not.\"\n"
+
+msgid "紫衣童子说道：花是我们下寒谷采的，炉里是我们添的药渣。我们不要香火钱。\n"
+msgstr "The Boy in Purple says, \"The flowers we pick ourselves, down in the Cold Valley, and what is in the furnace is dregs we put there. We take no incense money.\"\n"
+
+msgid "紫衣童子说道：山下要是知道山空了，这里就只是一座山。我们也没有别的地方去。\n"
+msgstr "The Boy in Purple says, \"If the people below learn the mountain is empty, this is only a mountain. And we have nowhere else to go.\"\n"
+
+msgid "「仙人就在炉子里，让我见他。」"
+msgstr "\"The immortal is in the furnace. Let me see him.\""
+
+msgid "对紫衣童子说：「仙人就在炉子里，让我见他。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"The immortal is in the furnace. Let me see him.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "紫衣童子没有说话，往旁边让了一步。\n"
+msgstr "The Boy in Purple says nothing and takes a step to one side.\n"
+
+msgid "你碰了云幡,云幡动了一下.....\n"
+msgstr "You touch the cloud banner, and it stirs a little...\n"
+
+msgid "刹那间彤云密布,山川改色.无数雷霆霹向你...\n"
+msgstr "In an instant dark clouds close in, and mountains and rivers change color. Countless thunderbolts strike at you...\n"
+
+msgid "你顿时周身起火,七窍冒烟...\n"
+msgstr "At once your whole body catches fire, and smoke pours from your eyes, ears, nose and mouth...\n"
+
+msgid "你闻到一股烧焦的味道.\n"
+msgstr "You smell something scorched.\n"
+
+msgid "白光一闪,云台忽地裂开\n"
+msgstr "A flash of white light, and the Cloud Terrace suddenly splits open.\n"
+
+msgid "「没有什么仙人，你们在骗人。」"
+msgstr "\"There is no immortal. You are frauds.\""
+
+msgid "对紫衣童子说：「没有什么仙人，你们在骗人。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"There is no immortal. You are frauds.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "另一个童子抬起头，朝树冠那边打了一声呼哨。\n"
+msgstr "The other boy lifts his head and whistles once toward the treetop.\n"
+
+msgid "看摊的少年"
+msgstr "Boy at the Stall"
+
+msgid "一个十三四岁的少年，穿着改小了的旧布衫，领口还露着一截紫色的里子。他在帮庙门口的老太婆看摊，红龟码得整整齐齐。\n"
+msgstr "A boy of thirteen or fourteen in an old cloth tunic taken in to fit, a strip of purple lining still showing at the collar. He is minding the stall for the old woman at the temple door, the red turtle cakes stacked in neat rows.\n"
+
+msgid "看摊的少年把一摞红龟码齐。\n"
+msgstr "The boy at the stall squares up a stack of red turtle cakes.\n"
+
+msgid "看摊的少年踮起脚，朝南边的山望了一眼。\n"
+msgstr "The boy at the stall rises on tiptoe and looks once toward the mountains to the south.\n"
+
+msgid "看摊的少年笑道：你杀不死我的。\n"
+msgstr "The boy at the stall laughs, \"You cannot kill me.\"\n"
+
+msgid "山还在那儿。瓶里的花没人换了。"
+msgstr "The mountain's still there. Nobody changes the flowers in the vase anymore."
+
+msgid "走了。……这句话，我以前不敢说。"
+msgstr "Gone. ...I never dared say that before."
+
+msgid "婆婆教我盖印子，「保境安民」。头三个我盖歪了，她也卖出去了。"
+msgstr "Granny taught me to stamp the seal: \"Keep the Land Safe, the People at Peace.\" I stamped the first three crooked, and she sold them all the same."
+
+msgid "婆婆说，明年入秋的香让我下去换，说我爬得动。下面有什么，她还没讲。"
+msgstr "Granny says next autumn I'm the one to go down and change the incense, says I can manage the climb. What's down there, she hasn't told me yet."
+
+msgid "婆婆不大说话。夜里她总朝树王坟那边看。"
+msgstr "Granny doesn't talk much. At night she's always looking toward the Tree King's Tomb."
+
+msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
+msgstr "Granny's hard of hearing. But whenever I talk about the mountain, she hears it all."
 
 msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
 msgstr "Taking a Shifu is a big step: you can have only one at a time. This page lists the requirements and what this choice brings with it. Read it before you decide. Press {interact} to go on."

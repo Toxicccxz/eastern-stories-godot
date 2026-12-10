@@ -44,13 +44,17 @@
     {"kind": "cloud_sea", "at": [192, -240], "size": [1100, 400], "elevation": -4.5, "count": 22, "billow": 1.2, "drift": 0.8, "colors": ["ecc8b4", "f0d4bc", "e4b8a4", "f2dcc8"], "thickness": [0.5, 1.2], "note": "and north"},
     {"kind": "cloud_sea", "at": [-360, 160], "size": [400, 600], "elevation": -4.5, "count": 14, "billow": 1.2, "drift": 0.8, "colors": ["ecc8b4", "f0d4bc", "e4b8a4"], "thickness": [0.5, 1.2], "note": "west"},
     {"kind": "cloud_sea", "at": [744, 160], "size": [400, 600], "elevation": -4.5, "count": 14, "billow": 1.2, "drift": 0.8, "colors": ["ecc8b4", "f0d4bc", "e4b8a4"], "thickness": [0.5, 1.2], "note": "east"},
-    {"kind": "glow", "at": [192, 136], "size": [16, 16], "color": "ffd8b0", "day": 0.6, "night": 1.6, "range": 10.0, "height": 4.0, "note": "瑞彩: a warm light over the 云台"},
+    {"kind": "glow", "at": [192, 136], "size": [16, 16], "color": "ffd8b0", "day": 0.6, "night": 1.6, "range": 10.0, "height": 4.0, "note": "瑞彩: a warm light over the 云台 (out once the boys went down)", "until": {"mark": "云台说破了"}},
     {"kind": "glow", "at": [60, 60], "size": [16, 16], "color": "d8b8ff", "day": 0.4, "night": 1.2, "range": 7.0, "height": 3.0},
     {"kind": "glow", "at": [330, 260], "size": [16, 16], "color": "b8e0ff", "day": 0.4, "night": 1.2, "range": 7.0, "height": 3.0},
     {"kind": "stains", "at": [192, 160], "size": [240, 200], "count": 6, "colors": ["e6dece", "ece4d4"], "note": "the stone worn smooth"},
     {"kind": "strange_stone", "at": [16, 48], "size": [24, 24], "height": 1.2, "on_cliff": true, "colors": ["a8aab0", "b8bac0", "9a9ca0"], "note": "on the rock rim round the 云台"},
     {"kind": "strange_stone", "at": [368, 48], "size": [24, 24], "height": 1.0, "on_cliff": true, "colors": ["a8aab0", "b8bac0", "9a9ca0"]},
-    {"kind": "candles", "at": [230, 150], "size": [16, 16], "count": 3, "note": "candles before the 云台"}
+    {"kind": "candles", "at": [230, 150], "size": [16, 16], "count": 3, "note": "candles before the 云台 (nobody lights them once the boys went down)", "until": {"mark": "云台说破了"}},
+    {"kind": "orchid", "at": [192, 136], "size": [16, 16], "elevation": 1.2, "bloom": "c8a8e0", "note": "platform.c: 几株寒谷幽兰绽放其中 — in the vase on the 云台, changed every day (志怪乙: until the boys go down)", "until": {"mark": "云台说破了"}},
+    {"kind": "orchid", "at": [192, 136], "size": [16, 16], "elevation": 1.2, "withered": true, "bloom": "8a7448", "leaves": ["8a7a4a", "7a6a3e", "9a8a52"], "note": "志怪乙: the same orchids withered, nobody to change them", "present": {"mark": "云台说破了"}},
+    {"kind": "tied_cord", "at": [264, 136], "size": [8, 8], "elevation": 2.0, "tails": 3, "color": "6a3a8a", "note": "志怪乙: the elder boy's 紫绦 tied to the 云幡's pole when they went down", "present": {"mark": "云台说破了"}},
+    {"kind": "stains", "at": [192, 174], "size": [56, 20], "count": 6, "colors": ["8a7a52", "6a5a3a", "9a8a5e"], "note": "志怪乙: dried orchid leaves before the 云台", "present": {"mark": "云台说破了"}}
   ],
   "ambience": {
     "birds": [{"at": [192, 160], "radius": 320, "count": 3, "height": 7.0, "color": "f4f4f0", "note": "platform.c: 仙踪难觅 — cranes"}],

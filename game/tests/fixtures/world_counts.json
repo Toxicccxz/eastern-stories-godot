@@ -800,9 +800,10 @@
 		"native.s_street1.qiniang",
 		"native.wupeng_boat.qiniang",
 		"native.huxin_boat.qiniang",
-		"native.tree_tomb.night_ghouls"
+		"native.tree_tomb.night_ghouls",
+		"native.dragon_temple.helper"
 	],
-	"world_npcs": 912,
+	"world_npcs": 913,
 	"resident_maps": 175,
 	"new_game_items": 1355,
 	"snow_outdoor_passages": 19,
@@ -1066,7 +1067,7 @@
 		"sanyen.heal_room_house": 5,
 		"sanyen.kitchen_house": 1,
 		"sanyen.tunnels": 0,
-		"choyin.town": 59,
+		"choyin.town": 60,
 		"choyin.yamen_compound": 8,
 		"choyin.temple_altar": 1,
 		"choyin.hotel_2f": 5,
@@ -1160,7 +1161,7 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 2633,
+	"npc_draws_after_oldpine": 2641,
 	"technical_maps": 9,
 	"technical_items": 58,
 	"technical_npcs": 37,

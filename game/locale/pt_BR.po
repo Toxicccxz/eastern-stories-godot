@@ -38598,14 +38598,14 @@ msgstr "Você pediu a Luo Yunzhou que fosse seu Shifu, e ele disse: \"Vá primei
 msgid "你读着树上的字条找路，走出了曼雩台东边的桃林。"
 msgstr "Lendo os bilhetes nas árvores para achar o caminho, você saiu do pomar de pessegueiros a leste do Terraço da Dança da Chuva."
 
-msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
-msgstr "Numa caverna do paredão, você ganhou uma corda de amarrar imortais, trançada com fio de ouro e coberta de encantamentos gravados."
+#~ msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
+#~ msgstr "Numa caverna do paredão, você ganhou uma corda de amarrar imortais, trançada com fio de ouro e coberta de encantamentos gravados."
 
 msgid "你在云台向紫衣童子问起仙人。"
 msgstr "No Terraço das Nuvens, você perguntou ao menino de roxo sobre o imortal."
 
-msgid "你在丹炉里得到了仙丹。"
-msgstr "Na fornalha de elixires, você achou uma pílula de elixir."
+#~ msgid "你在丹炉里得到了仙丹。"
+#~ msgstr "Na fornalha de elixires, você achou uma pílula de elixir."
 
 msgid "你在寒谷尽头采到一株寒谷幽兰，淡淡的香气似乎在哪里闻到过。"
 msgstr "No fundo do Vale Frio, você colheu uma orquídea do Vale Frio; seu perfume leve parecia conhecido, como se você já o tivesse sentido em algum lugar."
@@ -46069,6 +46069,285 @@ msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para venc
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "À esquerda ficam as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."
+
+msgid "紫衣童子 · 开口"
+msgstr "menino de roxo · dizer algo"
+
+msgid "姑射山的仙人"
+msgstr "O imortal do Monte Guye"
+
+msgid "砾石路的断碑上刻着「姑射山」。传说有位仙人曾住在这里，不知如今还在不在。"
+msgstr "Na estela quebrada do caminho de seixos estava gravado \"Monte Guye\". Diz a lenda que um imortal viveu ali; não se sabe se ainda está lá."
+
+msgid "绝壁下留着采药人的一句话：有仙人乘鹤飞升，径入此山，不知所终。"
+msgstr "Ao pé do paredão ficou um dito dos colhedores de ervas: um imortal subiu aos céus num grou e entrou direto nesta montanha, e ninguém soube onde parou."
+
+msgid "卖糖葫芦的说，前些年街上有两个没爹没娘的孩子，后来不见了，人说是让仙人带上了姑射山。"
+msgstr "O vendedor de espetinhos de espinheiro disse que, anos atrás, havia na rua duas crianças sem pai nem mãe que depois sumiram; dizem que o imortal as levou para o Monte Guye."
+
+msgid "青石峪采药的老者说，他只见过仙人一回：骑着鹤走的，没回头。桐柏山那口炉子倒是一直烧着。"
+msgstr "O velho coletor de ervas da Grota da Pedra Azul disse que só viu o imortal uma vez: foi embora montado num grou, sem olhar para trás. Já a fornalha do Monte Tongbai nunca parou de queimar."
+
+msgid "半山腰的山洞四壁空无一物。地上扔着一条金丝编成、刻满咒文的缚仙绳。"
+msgstr "A caverna a meia encosta tinha as quatro paredes nuas. No chão, jogada, havia uma corda de amarrar imortais, trançada com fio de ouro e coberta de encantamentos gravados."
+
+msgid "古树的树冠上栖着四只仙鹤，白羽如雪，不像凡间的鸟。"
+msgstr "Na copa da árvore antiga pousavam quatro grous imortais, de penas brancas como a neve; não pareciam aves deste mundo."
+
+msgid "云台的矮几上立着一只玉瓶，瓶里几株寒谷幽兰正开着。"
+msgstr "Na mesinha baixa do Terraço das Nuvens havia um vaso de jade, e nele desabrochavam algumas orquídeas do Vale Frio."
+
+msgid "丹炉里雷霆击着一粒粒仙丹，丹由黑转红。丹上说，服食可位列仙班。"
+msgstr "Na fornalha de elixires, os trovões caíam sobre as pílulas de elixir, uma a uma, e elas passavam do preto ao vermelho. Na pílula se lê: quem a toma entra nas fileiras dos imortais."
+
+msgid "丹炉的炉底积着一层药渣：山药皮、黄精须、没烧透的松脂。最上面一层还是湿的。"
+msgstr "No fundo da fornalha de elixires se acumulava uma camada de borra de ervas: cascas de inhame, raizinhas de selo-de-salomão, resina de pinho mal queimada. A camada de cima ainda estava úmida."
+
+msgid "寒谷尽头只长着一株幽兰，两面都是峭壁。云台的玉瓶里却有好几株，都是新开的。"
+msgstr "No fundo do Vale Frio só crescia uma orquídea, entre dois penhascos íngremes. Já no vaso de jade do Terraço das Nuvens havia várias, todas recém-abertas."
+
+msgid "你对紫衣童子说，仙人早就不在了。他没有答话；另一个童子把玉瓶转了半圈，朝外的那一面，兰叶已经黄了。"
+msgstr "Você disse ao menino de roxo que o imortal se foi há muito tempo. Ele não respondeu; o outro menino girou o vaso de jade meia volta: no lado que ficava para fora, as folhas das orquídeas já tinham amarelado."
+
+msgid "你对紫衣童子说仙人就在炉子里。他让开了。你碰了云幡，这一回雷是冲你来的。"
+msgstr "Você disse ao menino de roxo que o imortal estava dentro da fornalha. Ele saiu da frente. Você tocou o estandarte de nuvens, e desta vez o trovão veio para você."
+
+msgid "你对紫衣童子说没有什么仙人、他们在骗人。他说你欺负他年纪小。树冠上的仙鹤从此不肯驮你。"
+msgstr "Você disse ao menino de roxo que não existe imortal nenhum e que eles enganam as pessoas. Ele disse que você abusava dele por ser pequeno. Desde então, os grous imortais da copa da árvore se recusam a te carregar."
+
+msgid "你带了一株寒谷幽兰上云台。童子接了，肯再听你说一次。"
+msgstr "Você levou uma orquídea do Vale Frio ao Terraço das Nuvens. O menino a aceitou e se dispôs a te ouvir mais uma vez."
+
+msgid "你答应替他们瞒着。山下的人还会说，姑射山上有仙人。"
+msgstr "Você prometeu guardar o segredo deles. Lá embaixo, vão continuar dizendo que há um imortal no Monte Guye."
+
+msgid "看穿了姑射山云台的事，替两个童子瞒了下来"
+msgstr "Viu a verdade do Terraço das Nuvens do Monte Guye e guardou o segredo dos dois meninos"
+
+msgid "你说山下的人该知道。两个童子系了紫绦，下山去了。云台空了。"
+msgstr "Você disse que o povo lá de baixo devia saber. Os dois meninos amarraram o cordão roxo e desceram a montanha. O Terraço das Nuvens ficou vazio."
+
+msgid "说破了姑射山云台的事，两个童子下了山"
+msgstr "Revelou a verdade do Terraço das Nuvens do Monte Guye, e os dois meninos desceram a montanha"
+
+msgid "山下的人还说，姑射山上有仙人。山上其实是两个孩子，每天下寒谷采一回兰。"
+msgstr "Lá embaixo ainda dizem que há um imortal no Monte Guye. Na montanha, na verdade, há duas crianças, que todo dia descem uma vez ao Vale Frio para colher orquídeas."
+
+msgid "姑射山空了。火龙将军庙门口，老太婆的摊子后面多了一个少年，红龟上的印子盖得越来越正。"
+msgstr "O Monte Guye ficou vazio. Na porta do Templo do Dragão de Fogo, atrás da banca da velha, agora há um rapaz, e o selo nos bolos de tartaruga vermelha sai cada vez mais reto."
+
+msgid "姑射山的云台上，有个童子至今不肯同你说话。"
+msgstr "No Terraço das Nuvens do Monte Guye, um menino até hoje se recusa a falar com você."
+
+msgid "你在姑射山的云台上说错过一句话，后来赔了一株寒谷的幽兰。"
+msgstr "No Terraço das Nuvens do Monte Guye, você disse uma frase errada; depois pagou por ela com uma orquídea do Vale Frio."
+
+msgid "你双手合掌。仙鹤偏过头，一振翅退到了枝梢，不肯让你近身。\n"
+msgstr "Você junta as palmas das mãos. O grou imortal vira a cabeça, bate as asas e recua para a ponta do galho; não deixa você chegar perto.\n"
+
+msgid "四只鹤朝绝壁底下的寒谷叫了一声。\n"
+msgstr "Os quatro grous soltam um grito na direção do Vale Frio, ao pé do paredão.\n"
+
+msgid "仙鹤认得你，低下了颈子。你随风而起，落于仙鹤背上......\n"
+msgstr "O grou imortal te reconhece e baixa o pescoço. Você se ergue com o vento e pousa nas costas do grou imortal...\n"
+
+msgid "那两个孩子回来了一个，在将军庙门口帮老太婆看摊。长高了，我差点没认出来。给他一串，他还是先咬最底下那一颗。"
+msgstr "Uma daquelas duas crianças voltou, e está ajudando a velha a cuidar da banca na porta do templo do general. Cresceu, quase não reconheci. Dou um espetinho para ele, e ele ainda morde primeiro a frutinha lá de baixo."
+
+msgid "姑射山？都说山顶有仙人。前些年街上有两个没爹没娘的孩子，常蹲在我这摊子前头，后来不见了。人说是让仙人带上山享福去了。"
+msgstr "O Monte Guye? Todo mundo diz que tem um imortal lá no topo. Uns anos atrás havia na rua duas crianças sem pai nem mãe, que viviam agachadas aqui na frente da minha banca; depois sumiram. Dizem que o imortal as levou para a montanha, para ter vida boa."
+
+msgid "仙人？老头子在这山里采了一辈子药，只见过他一回：骑着鹤走的，没回头。桐柏山那口炉子，倒是一直烧着。"
+msgstr "O imortal? Este velho passou a vida inteira colhendo ervas nestas montanhas e só o viu uma vez: foi embora montado num grou, sem olhar para trás. Já aquela fornalha do Monte Tongbai, essa nunca parou de queimar."
+
+msgid "有缘人"
+msgstr "Os predestinados"
+
+msgid "他只教了我们两句话。上来的人问什么，我们都答这两句。答了这么些年，你是头一个听出来的。"
+msgstr "Ele só nos ensinou duas frases. O que quer que perguntem os que sobem, respondemos com essas duas. Depois de tantos anos respondendo, você é a primeira pessoa a perceber."
+
+msgid "他走的那天"
+msgstr "O dia em que ele partiu"
+
+msgid "天没亮，他说去去就回，让我们把炉子看好。鹤飞出去五只，傍晚回来四只。"
+msgstr "Antes de amanhecer, ele disse que ia e já voltava, e nos mandou cuidar bem da fornalha. Saíram voando cinco grous; ao entardecer voltaram quatro."
+
+msgid "云台背面有一条鹤踩出来的路，我们踩着它下去。兰要带着露水采，过了午就不香了。"
+msgstr "Atrás do Terraço das Nuvens há uma trilha aberta pelas patas dos grous; descemos por ela. A orquídea tem de ser colhida ainda com orvalho; depois do meio-dia já não tem perfume."
+
+msgid "炉子是真的，雷也是真的，云幡一动它就劈。丹是我们搓的：山药、黄精、松脂。吃不坏人。"
+msgstr "A fornalha é de verdade, o trovão também; é o estandarte de nuvens se mexer, e ele cai. As pílulas, somos nós que enrolamos: inhame, selo-de-salomão, resina de pinho. Não fazem mal a ninguém."
+
+msgid "一座精雕细琢的玉台,放有一矮几;几上立有玉瓶,瓶里几株幽兰已经枯了,没有人来换.\n台旁置一云幡,杆上系着一条紫绦.\n"
+msgstr "Um terraço de jade, finamente lavrado, com uma mesinha baixa; sobre ela, um vaso de jade em que algumas orquídeas já secaram, e ninguém veio trocá-las.\nAo lado do terraço há um estandarte de nuvens, com um cordão roxo amarrado na haste.\n"
+
+msgid "炉底"
+msgstr "Fundo da fornalha"
+
+msgid "炉门开着，炉底积着厚厚一层药渣：山药皮、黄精须、几块没烧透的松脂。最上面一层还是湿的，像是今天才添的。\n"
+msgstr "A porta da fornalha está aberta, e no fundo se acumula uma camada grossa de borra de ervas: cascas de inhame, raizinhas de selo-de-salomão, alguns pedaços de resina de pinho mal queimada. A camada de cima ainda está úmida, como se tivesse sido posta hoje.\n"
+
+msgid "炉门开着，炉底的药渣干成了一块一块。没有人再往里添东西了。\n"
+msgstr "A porta da fornalha está aberta, e a borra do fundo secou em torrões. Ninguém mais põe nada lá dentro.\n"
+
+msgid "开口"
+msgstr "Dizer algo"
+
+msgid "你把那株寒谷幽兰递过去。另一个童子接了，看了看根上的泥，把它插进玉瓶，换下最蔫的一株。\n"
+msgstr "Você estende a orquídea do Vale Frio. O outro menino a recebe, olha a terra das raízes, põe a orquídea no vaso de jade e tira a mais murcha.\n"
+
+msgid "紫衣童子说道：你下去过了。寒谷的路不好走。\n"
+msgstr "O menino de roxo diz: \"Você desceu até lá. O caminho do Vale Frio não é fácil.\"\n"
+
+msgid "紫衣童子躬身一揖：有什么话，再说一次吧。\n"
+msgstr "O menino de roxo faz uma reverência, de mãos postas: \"O que tiver a dizer, diga mais uma vez.\"\n"
+
+msgid "他不再看你。另一个童子看了一眼玉瓶，低声说：今天的兰还没有采。\n"
+msgstr "Ele não olha mais para você. O outro menino dá uma olhada no vaso de jade e diz baixinho: \"As orquídeas de hoje ainda não foram colhidas.\"\n"
+
+msgid "玉瓶朝外的那一面，兰叶黄了一半。\n"
+msgstr "No lado do vaso de jade que fica para fora, as folhas das orquídeas amarelaram pela metade.\n"
+
+msgid "两个童子都看着你。"
+msgstr "Os dois meninos olham para você."
+
+msgid "「我不说。」"
+msgstr "\"Não vou contar.\""
+
+msgid "替两个童子瞒着：下山以后，不提云台是空的。\n姑射山还是仙山，他们还守在这里。\n要答应吗？"
+msgstr "Guardar o segredo dos dois meninos: depois de descer, não dizer que o Terraço das Nuvens está vazio.\nO Monte Guye continua sendo uma montanha de imortais, e eles continuam de guarda aqui.\nVai prometer?"
+
+msgid "紫衣童子躬身一揖，这一回揖得很深。\n"
+msgstr "O menino de roxo faz uma reverência, de mãos postas; desta vez, uma reverência bem funda.\n"
+
+msgid "另一个童子从瓶里抽出一株开得最好的兰，想了想，又插了回去。\n"
+msgstr "O outro menino tira do vaso a orquídea mais bonita, pensa um pouco e a põe de volta.\n"
+
+msgid "他说道：这个不能给你。给了，明天又要多下去一趟。\n"
+msgstr "Ele diz: \"Esta eu não posso te dar. Se der, amanhã tenho de descer mais uma vez.\"\n"
+
+msgid "紫衣童子说道：鹤认得你了。往后上来，不费你的神。\n"
+msgstr "O menino de roxo diz: \"Os grous já te conhecem. Daqui em diante, subir não vai gastar o seu Espírito.\"\n"
+
+msgid "「山下的人该知道。」"
+msgstr "\"O povo lá de baixo deve saber.\""
+
+msgid "把云台是空的这件事带下山。\n两个童子不会再守在这里，姑射山从此只是一座山。\n要说破吗？"
+msgstr "Levar montanha abaixo a notícia de que o Terraço das Nuvens está vazio.\nOs dois meninos não ficarão mais de guarda aqui, e o Monte Guye passará a ser só uma montanha.\nQuer revelar isso?"
+
+msgid "说破"
+msgstr "Revelar"
+
+msgid "紫衣童子看了你很久。\n"
+msgstr "O menino de roxo fica muito tempo olhando para você.\n"
+
+msgid "紫衣童子说道：也好。守了这么些年，早就分不清是在等他，还是在等一个上来说这句话的人。\n"
+msgstr "O menino de roxo diz: \"Está bem. Depois de tantos anos de guarda, já não sabemos se esperávamos por ele ou por alguém que subisse e dissesse essa frase.\"\n"
+
+msgid "小的那个把瓶里的水倒在台边，把玉瓶放回几上。大的那个解下腰间的紫绦，系在云幡的杆子上。\n"
+msgstr "O menor despeja a água do vaso na beira do terraço e põe o vaso de jade de volta na mesinha. O maior desata o cordão roxo da cintura e o amarra na haste do estandarte de nuvens.\n"
+
+msgid "紫衣童子说道：下山的路我们认得。你上来靠的是绳子，往后靠脚——落地之前，先看好第二步。\n"
+msgstr "O menino de roxo diz: \"O caminho de descida nós conhecemos. Você subiu com a corda; daqui em diante, conte com os pés: antes de pousar, veja bem onde vai dar o segundo passo.\"\n"
+
+msgid "两个紫衣的身影一前一后跃下云台，几个起落，没进了云里。\n"
+msgstr "Os dois vultos de roxo saltam do Terraço das Nuvens, um atrás do outro; em poucos saltos, somem nas nuvens.\n"
+
+msgid "紫衣童子躬身一揖，等你开口。\n"
+msgstr "O menino de roxo faz uma reverência, de mãos postas, e espera você falar.\n"
+
+msgid "你想对他说——"
+msgstr "Você quer dizer a ele:"
+
+msgid "「仙人早就不在了。」"
+msgstr "\"O imortal se foi há muito tempo.\""
+
+msgid "对紫衣童子说：「仙人早就不在了。」\n话说出口就收不回来。要说吗？"
+msgstr "Dizer ao menino de roxo: \"O imortal se foi há muito tempo.\"\nPalavra dita não volta atrás. Quer dizer isso?"
+
+msgid "说"
+msgstr "Dizer"
+
+msgid "紫衣童子没有答话。\n"
+msgstr "O menino de roxo não responde.\n"
+
+msgid "另一个童子走到矮几前，把玉瓶转了半圈。朝外的那一面，兰叶已经黄了一半。\n"
+msgstr "O outro menino vai até a mesinha baixa e gira o vaso de jade meia volta. No lado que fica para fora, as folhas das orquídeas já amarelaram pela metade.\n"
+
+msgid "紫衣童子说道：他走的那天，说去去就回。鹤回来了四只，他没有。\n"
+msgstr "O menino de roxo diz: \"No dia em que partiu, ele disse que ia e já voltava. Voltaram quatro grous; ele, não.\"\n"
+
+msgid "紫衣童子说道：花是我们下寒谷采的，炉里是我们添的药渣。我们不要香火钱。\n"
+msgstr "O menino de roxo diz: \"As flores, somos nós que descemos ao Vale Frio para colher; na fornalha, a borra de ervas é a que nós pomos. Não queremos esmola para o incenso.\"\n"
+
+msgid "紫衣童子说道：山下要是知道山空了，这里就只是一座山。我们也没有别的地方去。\n"
+msgstr "O menino de roxo diz: \"Se lá embaixo souberem que a montanha está vazia, isto aqui vira só uma montanha. E nós não temos outro lugar para ir.\"\n"
+
+msgid "「仙人就在炉子里，让我见他。」"
+msgstr "\"O imortal está dentro da fornalha; me deixe vê-lo.\""
+
+msgid "对紫衣童子说：「仙人就在炉子里，让我见他。」\n话说出口就收不回来。要说吗？"
+msgstr "Dizer ao menino de roxo: \"O imortal está dentro da fornalha; me deixe vê-lo.\"\nPalavra dita não volta atrás. Quer dizer isso?"
+
+msgid "紫衣童子没有说话，往旁边让了一步。\n"
+msgstr "O menino de roxo não diz nada e dá um passo para o lado.\n"
+
+msgid "你碰了云幡,云幡动了一下.....\n"
+msgstr "Você toca o estandarte de nuvens, e ele se mexe um pouco...\n"
+
+msgid "刹那间彤云密布,山川改色.无数雷霆霹向你...\n"
+msgstr "Num instante, nuvens rubras cobrem o céu, e montanhas e rios mudam de cor. Incontáveis trovões caem sobre você...\n"
+
+msgid "你顿时周身起火,七窍冒烟...\n"
+msgstr "Na mesma hora, seu corpo inteiro pega fogo, e sai fumaça dos seus sete orifícios...\n"
+
+msgid "你闻到一股烧焦的味道.\n"
+msgstr "Você sente um cheiro de queimado.\n"
+
+msgid "白光一闪,云台忽地裂开\n"
+msgstr "Um clarão branco, e o Terraço das Nuvens de repente se abre.\n"
+
+msgid "「没有什么仙人，你们在骗人。」"
+msgstr "\"Não existe imortal nenhum; vocês enganam as pessoas.\""
+
+msgid "对紫衣童子说：「没有什么仙人，你们在骗人。」\n话说出口就收不回来。要说吗？"
+msgstr "Dizer ao menino de roxo: \"Não existe imortal nenhum; vocês enganam as pessoas.\"\nPalavra dita não volta atrás. Quer dizer isso?"
+
+msgid "另一个童子抬起头，朝树冠那边打了一声呼哨。\n"
+msgstr "O outro menino ergue a cabeça e dá um assobio na direção da copa da árvore.\n"
+
+msgid "看摊的少年"
+msgstr "Rapaz da banca"
+
+msgid "一个十三四岁的少年，穿着改小了的旧布衫，领口还露着一截紫色的里子。他在帮庙门口的老太婆看摊，红龟码得整整齐齐。\n"
+msgstr "Um rapaz de treze ou catorze anos, com uma velha camisa de pano que foi diminuída para servir nele; na gola ainda aparece um pedaço de forro roxo. Ele ajuda a velha da porta do templo a cuidar da banca, e os bolos de tartaruga vermelha estão empilhados com capricho.\n"
+
+msgid "看摊的少年把一摞红龟码齐。\n"
+msgstr "O rapaz da banca alinha uma pilha de bolos de tartaruga vermelha.\n"
+
+msgid "看摊的少年踮起脚，朝南边的山望了一眼。\n"
+msgstr "O rapaz da banca fica na ponta dos pés e dá uma olhada para a montanha ao sul.\n"
+
+msgid "看摊的少年笑道：你杀不死我的。\n"
+msgstr "O rapaz da banca ri e diz: \"Você não consegue me matar.\"\n"
+
+msgid "山还在那儿。瓶里的花没人换了。"
+msgstr "A montanha continua lá. As flores do vaso, ninguém troca mais."
+
+msgid "走了。……这句话，我以前不敢说。"
+msgstr "Foi embora. ...Essa frase, antes eu não tinha coragem de dizer."
+
+msgid "婆婆教我盖印子，「保境安民」。头三个我盖歪了，她也卖出去了。"
+msgstr "A vovó me ensinou a bater o selo, 'Proteger a fronteira, dar paz ao povo'. Os três primeiros eu bati torto, e ela vendeu assim mesmo."
+
+msgid "婆婆说，明年入秋的香让我下去换，说我爬得动。下面有什么，她还没讲。"
+msgstr "A vovó disse que, no começo do outono do ano que vem, sou eu que vou descer para trocar o incenso; disse que eu aguento a escalada. O que tem lá embaixo, ela ainda não contou."
+
+msgid "婆婆不大说话。夜里她总朝树王坟那边看。"
+msgstr "A vovó não é de falar muito. À noite, ela sempre olha para os lados do Túmulo do Rei Árvore."
+
+msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
+msgstr "A vovó é dura de ouvido. Mas quando eu falo das coisas da montanha, ela ouve tudo."
 
 msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
 msgstr "Seguir um Shifu é um passo sério: só dá para ter um de cada vez. Esta página mostra os requisitos e o que esta escolha traz consigo. Leia antes de decidir. Pressione {interact} para continuar."

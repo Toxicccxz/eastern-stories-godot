@@ -218,6 +218,7 @@
           "choyin.s_street1.piao_zhang.1": [1680, 2250],
           "choyin.s_street1.qiniang.1": [1600, 2320],
           "choyin.dragon_temple.crone.1": [880, 2600],
+          "choyin.dragon_temple.helper.1": [928, 2600],
           "choyin.bridge1.visitor.1": [1732, 2464],
           "choyin.bridge1.visitor.2": [1852, 2464],
           "choyin.bridge1.visitor.3": [1732, 2608],
@@ -1567,7 +1568,14 @@
             "generated": "markers"
           }
         ],
-        "interactions": [],
+        "interactions": [
+          {
+            "name": "DregsInteraction",
+            "id": "choyin.stove.landmark.dregs",
+            "at": [192, 192],
+            "shape": "Rect_64_32"
+          }
+        ],
         "presentation": {
           "script": "res://presentation/voxel/world_voxel_view.gd",
           "layout": "res://data/choyin/voxel/furnace.json"
@@ -1896,7 +1904,7 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 160, 112, 224, 160, "platform.c: 一座精雕细琢的玉台, 放有一矮几; 几上立有玉瓶, 几株寒谷幽兰绽放其中", {"look": {"kind": "jade_dais"}}],
+          ["blocked", 160, 112, 224, 160, "platform.c: 一座精雕细琢的玉台, 放有一矮几; 几上立有玉瓶, 几株寒谷幽兰绽放其中 (the orchids are the voxel config's: fresh, then withered)", {"look": {"kind": "jade_dais", "flowers": false}}],
           ["blocked", 256, 112, 272, 160, "platform.c: 台旁置一云幡(flag), 可是仙家宝物", {"look": {"kind": "banner", "height": 3.6, "cloth": "eef2f8", "trim": "7a9ac8", "text": "云"}}]
         ],
         "reach_from": "PlatformCraneArrival",
@@ -1924,6 +1932,13 @@
           },
           {
             "generated": "stairs"
+          },
+          {
+            "node": "service",
+            "name": "PlatformSpeak",
+            "id": "choyin.platform.speak",
+            "at": [192, 228],
+            "text": "紫衣童子 · 开口"
           }
         ],
         "zones": [

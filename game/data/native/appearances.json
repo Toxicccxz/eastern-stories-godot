@@ -228,6 +228,12 @@
     },
     "native.npc.hell_runner_tomb": {"same_as": "native.npc.hell_runner"},
     "native.npc.tomb_night_ghoul": {"same_as": "native.npc.hell_runner"},
+    "native.npc.temple_helper": {
+      "note": "看摊的少年：下了山的紫衣童子（小的那个），旧布衫改小了，领口露一截紫里子；志怪乙",
+      "coat": "8a7a62", "pants": "5a5046", "skin": "eec39f", "hair": "14101c",
+      "hair_style": "topknot", "beard": "none", "waist": "sash", "prop": "none", "accent": "513577",
+      "height": "short", "build": "slim", "shoes": "dark"
+    },
     "native.npc.hell_runner_finale": {"same_as": "native.npc.hell_runner"},
     "native.npc.hell_runner": {
       "note": "鬼卒：阴司的鬼卒，灰绿皮肤、面目狰狞，手里一柄钢叉（方块人画成枪），眼眶里两点青火；立绘 Muse 2026-11-06",

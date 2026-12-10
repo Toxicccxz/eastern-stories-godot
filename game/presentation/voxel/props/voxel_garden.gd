@@ -526,7 +526,9 @@ func _jade_dais(w: float, d: float) -> void:
 			s.box(root,Vector3(x,top+0.14,z),Vector3(0.06,0.28,0.06),String(jade[2]))
 	s.box(root,Vector3(0,top+0.46,0),Vector3(0.14,0.26,0.14),String(jade[3]))
 	s.box(root,Vector3(0,top+0.62,0),Vector3(0.08,0.1,0.08),String(jade[3]))
-	for i: int in 5:
+	# `flowers`: false for a vase whose orchids are a prop of their own (the 云台: fresh until the
+	# boys go down, withered after).
+	for i: int in (5 if bool(data.get("flowers",true)) else 0):
 		var a: float = i*1.26
 		s.tilted_box(root,Vector3(cos(a)*0.08,top+0.9,sin(a)*0.08),Vector3(0.03,0.5,0.03),"5a8a4a",Vector3(0.3*sin(a),0,0.3*cos(a)))
 		s.box(root,Vector3(cos(a)*0.16,top+1.12+0.04*i,sin(a)*0.16),Vector3(0.1,0.06,0.1),["c8a8e0","e8d0f0","b890d0"][i%3])
@@ -542,6 +544,8 @@ func _jade_dais(w: float, d: float) -> void:
 ## on their stems, a faint cold light about it.
 func _orchid(w: float, d: float) -> void:
 	var leaves: Array = _colors("leaves",["4a7a3e","5a8a4a","3e6a36"])
+	# `withered`: nobody changed it (no pale heart to its blooms, no glow).
+	var withered: bool = bool(data.get("withered",false))
 	for i: int in 9:
 		var a: float = i*0.7
 		s.tilted_box(root,Vector3(cos(a)*0.06,0.26,sin(a)*0.06),Vector3(0.05,0.55,0.03),String(leaves[i%leaves.size()]),Vector3(0.5*sin(a),a,0.45*cos(a)))
@@ -550,7 +554,10 @@ func _orchid(w: float, d: float) -> void:
 		s.tilted_box(root,Vector3(cos(a)*0.05,0.42,sin(a)*0.05),Vector3(0.02,0.7,0.02),"6a8a5a",Vector3(0.25*sin(a),0,0.25*cos(a)))
 		var at := Vector3(cos(a)*0.2,0.78+bloom*0.06,sin(a)*0.2)
 		s.box(root,at,Vector3(0.1,0.05,0.1),String(data.get("bloom","d8c0ea")))
-		s.box(root,at+Vector3(0,0.04,0),Vector3(0.05,0.05,0.05),"f0e4f8")
+		if not withered:
+			s.box(root,at+Vector3(0,0.04,0),Vector3(0.05,0.05,0.05),"f0e4f8")
+	if withered:
+		return
 	var light := OmniLight3D.new()
 	light.position = Vector3(0,0.9,0)
 	light.light_color = Color("c8d8ff")
