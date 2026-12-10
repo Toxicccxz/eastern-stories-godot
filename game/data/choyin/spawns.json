@@ -325,7 +325,8 @@
 			"zone": "choyin.tomb1",
 			"points": ["choyin.tomb1.shadow.1", "choyin.tomb1.shadow.2", "choyin.tomb1.shadow.3"],
 			"legacy_room": "d/choyin/tomb1.c",
-			"legacy_quantity": 3
+			"legacy_quantity": 3,
+			"until": { "mark": "挖开了土层" }
 		},
 		{
 			"id": "choyin.lion_cave.lionroom.lion",

@@ -76,11 +76,14 @@ static func heard_entries(state: CharacterState, npc_id: StringName, topic: Stri
 
 
 ## Whether an entry not yet recorded waits for `npc_id`'s answer about `topic` (heard_entries()
-## without recording: the 打听 list marks the topic, DECISIONS「打听话题」).
-static func waits_for_heard(state: CharacterState, npc_id: StringName, topic: String, chains: Array[JournalChainDefinition]) -> bool:
+## without recording: the 打听 list marks the topic, DECISIONS「打听话题」). `lore`: of the chains of
+## hearsay (JournalChainDefinition.lore) or of the others.
+static func waits_for_heard(state: CharacterState, npc_id: StringName, topic: String, chains: Array[JournalChainDefinition], lore: bool = false) -> bool:
 	if state == null:
 		return false
 	for chain: JournalChainDefinition in chains:
+		if chain.lore != lore:
+			continue
 		for entry: JournalEntryDefinition in chain.entries:
 			if (
 				entry.when == JournalEntryDefinition.When.HEARD and not state.journal.has(chain.key_of(entry))
@@ -167,6 +170,8 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 				if key.begins_with(prefix):
 					return true
 			return false
+		JournalEntryDefinition.When.RECORDED:
+			return state.journal.has(entry.key)
 		JournalEntryDefinition.When.COND:
 			# A named condition is linked as the content is built: one left over names nothing.
 			push_error("JournalLog: the named condition '%s' was never linked" % entry.key)

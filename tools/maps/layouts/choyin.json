@@ -189,6 +189,9 @@
         "reach_from": "NGateRoadArrival",
         "markers_in_middle": ["choyin.nw_street", "choyin.tree_tomb", "choyin.entrance", "choyin.taolin"],
         "placed": {
+          "choyin.tree_tomb.night_ghoul.1": [1592, 1400],
+          "choyin.tree_tomb.night_ghoul.2": [1800, 1320],
+          "choyin.tree_tomb.night_ghoul.3": [1800, 1440],
           "choyin.n_gate.cityguard.1": [1568, 232],
           "choyin.n_gate.cityguard.2": [1824, 232],
           "choyin.n_gate.garrison.1": [1584, 336],
@@ -869,7 +872,14 @@
             "generated": "markers"
           }
         ],
-        "interactions": [],
+        "interactions": [
+          {
+            "name": "StatueInteraction",
+            "id": "choyin.altar.landmark.statue",
+            "at": [256, 160],
+            "shape": "Rect_64_32"
+          }
+        ],
         "presentation": {
           "script": "res://presentation/voxel/world_voxel_view.gd",
           "layout": "res://data/choyin/voxel/altar.json"
@@ -1095,6 +1105,13 @@
           },
           {
             "generated": "stairs"
+          },
+          {
+            "node": "service",
+            "name": "Tomb1Soil",
+            "id": "choyin.tomb1.soil",
+            "at": [488, 352],
+            "text": "土层 · 细看"
           }
         ],
         "zones": [

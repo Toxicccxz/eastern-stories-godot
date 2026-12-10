@@ -473,8 +473,9 @@ def _extract_journal(document: dict, relative: str, catalog: Catalog) -> None:
             if isinstance(chain.get(key), str):
                 catalog.add(chain[key], relative, note=f"{chain_id} {key}")
         for entry in chain.get("entries", []):
-            # A guide chain's entry also says what comes next (the status card's 目标 row).
-            for key in ("text", "next"):
+            # A guide chain's entry also says what comes next (the status card's 目标 row); one that
+            # ends a case nobody gave out writes a deed (DECISIONS「志怪甲」).
+            for key in ("text", "next", "deed"):
                 if isinstance(entry.get(key), str):
                     catalog.add(entry[key], relative, note=f"{chain_id}/{entry.get('id', '')} {key}")
     for topic in document.get("codex_topics", []):

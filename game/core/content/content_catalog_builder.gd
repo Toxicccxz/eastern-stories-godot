@@ -39,6 +39,7 @@ var _stats_display: StatDisplayTable = StatDisplayTable.new()
 var _atlas: AtlasTable = AtlasTable.new()
 var _quest_tiers: Array[QuestTier] = []
 var _journal_chains: Array[JournalChainDefinition] = []
+var _journal_key_index: Dictionary[String, bool] = {}
 var _story_quests: Array[StoryQuestDefinition] = []
 var _epilogues: Dictionary[StringName, EpilogueDefinition] = {}
 ## Native (势力线; DECISIONS「具名条件」): the named conditions (`conditions`: {id, when}) a `cond` names.
@@ -562,10 +563,22 @@ func _check_condition(origin: String, entry: JournalEntryDefinition) -> void:
 		JournalEntryDefinition.When.ZONE:
 			if not _zones.has(StringName(entry.key)):
 				_errors.append("%s.zone: no zone '%s'" % [origin, entry.key])
+		JournalEntryDefinition.When.RECORDED:
+			if not _journal_keys().has(entry.key):
+				_errors.append("%s.journal: no entry '%s' on the 任务 page" % [origin, entry.key])
 		JournalEntryDefinition.When.PHASE:
 			for phase_id: StringName in entry.phases:
 				if not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == phase_id):
 					_errors.append("%s.phase: no day phase '%s'" % [origin, phase_id])
+
+
+## Every entry key of the 任务 page's chains ("<chain>/<entry>"), for a `journal` condition.
+func _journal_keys() -> Dictionary[String, bool]:
+	if _journal_key_index.is_empty():
+		for chain: JournalChainDefinition in _journal_chains:
+			for entry: JournalEntryDefinition in chain.entries:
+				_journal_key_index[chain.key_of(entry)] = true
+	return _journal_key_index
 
 
 ## The problems _check_condition() finds in a condition authored outside the catalog's own
@@ -954,6 +967,7 @@ func _resolve_npc_dealings() -> void:
 			for inquiry_rule: NpcInquiryRule in talk.inquiry_rules(topic):
 				if not inquiry_rule.asker_family.is_empty() and not _families.has(inquiry_rule.asker_family):
 					_errors.append("%s.inquiry.%s.asker_family: unknown family '%s'" % [origin, topic, inquiry_rule.asker_family])
+				_check_condition("%s.inquiry.%s.asker_when" % [origin, topic], inquiry_rule.asker_when)
 				if not inquiry_rule.also_leaves.is_empty() and not _npcs.has(inquiry_rule.also_leaves):
 					_errors.append("%s.inquiry.%s.also_leaves: unknown NPC '%s'" % [origin, topic, inquiry_rule.also_leaves])
 				if not inquiry_rule.epilogue.is_empty() and not _epilogues.has(inquiry_rule.epilogue):

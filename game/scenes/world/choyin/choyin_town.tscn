@@ -1326,6 +1326,21 @@ position = Vector2(1600, 2320)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.s_street1.qiniang.1"
 
+[node name="TreeTombNightGhoul1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1592, 1400)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.1"
+
+[node name="TreeTombNightGhoul2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1800, 1320)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.2"
+
+[node name="TreeTombNightGhoul3" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1800, 1440)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.3"
+
 [node name="Characters" type="Node2D" parent="."]
 
 [node name="Player" type="CharacterBody2D" parent="Characters"]

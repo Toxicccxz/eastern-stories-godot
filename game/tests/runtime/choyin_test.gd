@@ -258,11 +258,12 @@ func _test_unreached_maps(tree: SceneTree, session: WorldSessionController) -> v
 		var entry: Array = ENTRIES[map_id]
 		# TEST-ONLY: nobody on these maps starts a fight (the 树王坟's 鬼影 and the 护草神兽
 		# attack on sight, and the fight would hold the world against the next map); out of the
-		# way, as choyin_secrets_test and the others meet them.
+		# way, as choyin_secrets_test and the others meet them. Gone for good, and those not on the
+		# map yet too: the 鬼影 are on the story's stage now (志怪甲: until the soil is dug), which
+		# brings them onto their markers as the player comes in.
 		var other: WorldMapController = session.world_map_of(map_id)
 		for npc: NpcRuntimeState in other.npc_runtimes():
-			if npc.exists_in_map:
-				other.npcs.vanish(npc)
+			other.npcs.leave_for_good(npc)
 		_check(session.handoff_to(map_id, entry[0], entry[0], entry[1]).succeeded(), "onto %s" % map_id)
 		await tree.physics_frame
 		_check(session.active_map_id() == map_id and session.player_runtime().world_location().zone_id == entry[0], "%s: in %s" % [map_id, entry[0]])
