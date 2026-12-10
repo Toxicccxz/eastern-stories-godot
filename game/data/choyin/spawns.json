@@ -298,7 +298,8 @@
 			"zone": "choyin.platform",
 			"points": ["choyin.platform.lboy.1", "choyin.platform.lboy.2"],
 			"legacy_room": "d/choyin/platform.c",
-			"legacy_quantity": 2
+			"legacy_quantity": 2,
+			"until": { "mark": "云台说破了" }
 		},
 		{
 			"id": "choyin.town.n_gate.ghost",

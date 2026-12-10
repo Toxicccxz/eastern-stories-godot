@@ -33,6 +33,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"cave_mouth": _cave_mouth(w,d)
 		"campfire": _campfire(w,d)
 		"banner": _banner()
+		"tied_cord": _tied_cord()
 		"barricade": _barricade(w,d)
 		"lean_to": _lean_to(w,d)
 		"wine_jars": _wine_jars(w,d)
@@ -479,6 +480,20 @@ func _banner() -> void:
 		title.modulate = Color("e8d7a8")
 		title.outline_size = 0
 		root.add_child(title)
+
+## A cord tied round a pole or a post (the 紫绦 on the 云台's banner pole): a band and its hanging
+## ends, `color`, `tails` of them; its `elevation` is how high on the pole it is tied.
+func _tied_cord() -> void:
+	var color: String = String(data.get("color","6a3a8a"))
+	s.box(root,Vector3(0,0,0),Vector3(0.2,0.1,0.2),color)
+	s.box(root,Vector3(0.1,0.02,0.1),Vector3(0.1,0.12,0.1),Color(color).darkened(0.2).to_html(false))
+	for tail: int in int(data.get("tails",2)):
+		var piece := Node3D.new()
+		piece.position = Vector3(0.12+tail*0.06,-0.04,0.12-tail*0.05)
+		root.add_child(piece)
+		s.box(piece,Vector3(0,-0.2-tail*0.06,0),Vector3(0.05,0.4+tail*0.12,0.03),color)
+		if ambience != null:
+			ambience.flutter(piece,tail*0.8)
 
 ## 拦路木栅: sharpened stakes crossed along a beam, to bar a way (a blocked box).
 func _barricade(w: float, d: float) -> void:

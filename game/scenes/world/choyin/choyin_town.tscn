@@ -1341,6 +1341,11 @@ position = Vector2(1800, 1440)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.tree_tomb.night_ghoul.3"
 
+[node name="DragonTempleHelper1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(928, 2600)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.dragon_temple.helper.1"
+
 [node name="Characters" type="Node2D" parent="."]
 
 [node name="Player" type="CharacterBody2D" parent="Characters"]
