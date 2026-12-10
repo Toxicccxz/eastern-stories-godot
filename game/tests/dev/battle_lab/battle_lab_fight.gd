@@ -104,6 +104,9 @@ var _weapons_made: int = 0
 var _npc_seed: int = 1
 ## A duel the fight could not be closed after: the batch stops there.
 var _broken: bool = false
+## The 新手提示 setting as the lab found it: off while its session stands (a set-up fight is not
+## anybody's first — no coach's steps over it), put back as the session closes.
+var _tips_shown: bool = true
 
 
 func _init(p_tree: SceneTree) -> void:
@@ -113,6 +116,8 @@ func _init(p_tree: SceneTree) -> void:
 ## A fresh New Game session under `parent` (the tree's root when null), the world's time still.
 func make_session(parent: Node = null) -> void:
 	await close()
+	_tips_shown = NewcomerTips.shown
+	NewcomerTips.shown = false
 	session = (load(SESSION_SCENE) as PackedScene).instantiate() as WorldSessionController
 	session.configure_source_entry("试战", CharacterState.GENDER_MALE)
 	session.deterministic_combat_seed = true
@@ -127,6 +132,7 @@ func close() -> void:
 	if session != null and is_instance_valid(session):
 		session.queue_free()
 		await tree.process_frame
+		NewcomerTips.shown = _tips_shown
 	session = null
 	map = null
 	_made.clear()

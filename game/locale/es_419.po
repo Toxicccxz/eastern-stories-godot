@@ -45956,3 +45956,30 @@ msgstr "Talismán de paz viejo"
 
 msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr "Un talismán de paz que se llevó durante décadas; el hilo rojo se desgastó hasta quedar pardo y las esquinas del papel están deshilachadas. En el reverso hay un carácter escrito con tinta muy vieja: Águila.\n"
+
+msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+msgstr "Cada ronda tienes dos turnos: cada movimiento que eliges gasta un turno, y uno Pesado ocupa dos. Estas casillas son los turnos que te quedan en esta ronda. Pulsa {ui_accept} para continuar."
+
+msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+msgstr "Este es tu rival: cuánto Qi le queda y, junto al nombre, si puedes vencerlo. \"Inicio\" es el movimiento que hará a continuación; el que aún no conoces bien aparece como \"¿?\". Pulsa {ui_accept} para continuar."
+
+msgid "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+msgstr "Los movimientos son de cuatro tipos: Rápido, Pesado, Finta y Guardia; cada tablilla dice cuántos turnos ocupa. Elige uno y golpea."
+
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+msgstr "Los cuatro tipos se vencen en círculo: Rápido vence a Pesado, Pesado a Guardia, Guardia a Finta y Finta a Rápido. Fíjate en el inicio del rival y responde con el tipo que lo vence. Pulsa {ui_accept} para continuar."
+
+msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+msgstr "Este eres tú. Si tu Qi se agota, caes. Si no puedes ganar, en la fila de abajo está \"Huir\". Pulsa {ui_accept} para continuar."
+
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+msgstr "Ya tienes un neigong: en \"Canalizar\" están sus usos. Gastan Fuerza interior y también ocupan turnos. Pulsa {ui_accept} para continuar."
+
+msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
+msgstr "El rival cayó. \"Rematar\" le quita la vida; \"Perdonar\" lo deja vivir, y no te guardará rencor."
+
+msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+msgstr "Tu Qi está por agotarse, y si se agota, caes. Si no puedes ganar, elige \"Huir\"; con la postura \"Guardia\" los golpes que recibes también son más leves."
+
+msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgstr "A la izquierda están las posturas: Ataque hiere más, Guardia recibe golpes más leves, Esquiva esquiva más. Cambiar de postura en combate cuesta un turno."

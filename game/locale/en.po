@@ -46119,3 +46119,30 @@ msgstr "old peace charm"
 
 msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr "A peace charm worn for decades, its red thread rubbed brown, the corners of its paper frayed. On the back is one character in very old ink: Eagle.\n"
+
+msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+msgstr "You have two beats a round: each move you choose plays one beat, and a Heavy move takes two. These slots are the beats you have left this round. Press {ui_accept} to go on."
+
+msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+msgstr "This is your opponent: how much Qi is left and, beside the name, whether you can win. \"Opens\" is the move coming next; one you don't know well yet shows \"?\". Press {ui_accept} to go on."
+
+msgid "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+msgstr "Moves come in four kinds: Fast, Heavy, Feint and Guard. Each plaque says how many beats it takes. Choose one and strike."
+
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+msgstr "The four kinds beat one another in a ring: Fast beats Heavy, Heavy beats Guard, Guard beats Feint, Feint beats Fast. Read the opening move and answer with the kind that beats it. Press {ui_accept} to go on."
+
+msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+msgstr "This is you. When your Qi runs out, you fall. If you can't win, \"Flee\" is in the row below. Press {ui_accept} to go on."
+
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+msgstr "You have a neigong now: \"Exert\" holds its uses. They cost Inner Force, and beats too. Press {ui_accept} to go on."
+
+msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
+msgstr "Your opponent is down. \"Finish\" takes their life; \"Spare\" lets them live, and they hold no grudge."
+
+msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win, \"Flee\"; the \"Guard\" stance also softens the blows you take."
+
+msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."

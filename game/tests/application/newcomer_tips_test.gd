@@ -5,10 +5,14 @@ extends RefCounted
 ## in the world each tip shows at its moment, one at a time, and goes once done (walk, E, close,
 ## ask, the menu and its pages), the read-only one after its time; learned tips stay learned and
 ## are kept at once; off shows none; the 百科 lists what was learned.
+## 新手提示 B: the first fight's coach — at the first move choice the fight's steps come in turn
+## (手, 对手, 选一招; at the next choice 克制, 你), then its boards (姿态, 气低, 了结 / 放过).
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 
 const WAITER_SPAWN: StringName = &"snow.inn.waiter"
+const RATS_SPAWN: StringName = &"snow.inn_upstairs.inn_2f.rats"
+const RAT: StringName = &"snow.npc.rat"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -27,6 +31,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	NewcomerTips.keep_learned = func() -> void: _kept += 1
 	GameContent.catalog().pacing().feel = FeelDefinition.new().but({"tip_ms": 3000, "dialogue_char_ms": 12})
 	await _test_in_the_world(tree)
+	NewcomerTips.learned = PackedStringArray()
+	await _test_in_a_fight(tree)
 	GameContent.catalog().pacing().feel = feel
 	NewcomerTips.learned = learned
 	NewcomerTips.keep_learned = keep
@@ -52,6 +58,15 @@ func _test_data() -> void:
 	_check(GameContent.catalog().tip(&"move") != null and GameContent.catalog().tip(&"move").learned_by == &"moved", "the walking tip")
 	var move: TipDefinition = GameContent.catalog().tip(&"move")
 	_check(move.guided() and move.target == &"player" and move.allows == [&"move_up", &"move_left", &"move_down", &"move_right"], "walking is a guide on the player that lets walking pass: %s" % [move.allows])
+	# 新手提示 B: the fight's steps in their order; E is the fight's 换目标, so the confirm alone chooses.
+	var chain: Array[StringName] = []
+	for tip: TipDefinition in tips:
+		if tip.in_fight() and tip.guided() and tip.tip_id != &"fight_exert":
+			chain.append(tip.tip_id)
+			_check(tip.shows_on == &"fight_turn" and String(tip.target).begins_with("fight_"), "%s waits for the move choice, on the battle panel" % tip.tip_id)
+	_check(chain == [&"fight_hands", &"fight_foe", &"fight_move", &"fight_ring", &"fight_self"], "the first fight's steps: %s" % [chain])
+	var choose: TipDefinition = GameContent.catalog().tip(&"fight_move")
+	_check(choose != null and choose.learned_by == &"fight_move" and choose.keeps_focus and choose.allows.has(&"ui_accept") and not choose.allows.has(&"interact"), "选一招 is done by choosing one, with the confirm")
 	_check(not GameContent.catalog().tip(&"objective").guided() and GameContent.catalog().tip(&"objective").target == &"objective", "the 目标 rows' tip stays a board, its rows framed")
 	_check(TestFeel.production.guide_skip_seconds > 0.3 and is_zero_approx(TestFeel.production.tip_seconds), "the skip is a hold, not a tap (%.2f s); the suites' feel has no tips" % TestFeel.production.guide_skip_seconds)
 
@@ -63,7 +78,7 @@ func _test_definition() -> void:
 	errors.clear()
 	TipDefinition.from_record(ContentRecordReader.new({"id": "t", "source": "test", "shows_on": "start", "learned_by": "slept", "hint": "甲"}, "test", errors))
 	_check(not errors.is_empty(), "an unknown deed is refused")
-	for wrong: Dictionary in [{"style": "banner"}, {"points_at": "moon"}, {"allows": ["interact"]}, {"keeps_focus": true}, {"points_at": "popup_row"}, {"points_at": "player", "points_at_row": "打听"}, {"style": "guide", "learned_by": "read", "allows": ["interact"]}]:
+	for wrong: Dictionary in [{"style": "banner"}, {"points_at": "moon"}, {"points_at": "fight_ring"}, {"shows_on": "fight_turn", "points_at": "player"}, {"allows": ["interact"]}, {"keeps_focus": true}, {"points_at": "popup_row"}, {"points_at": "player", "points_at_row": "打听"}, {"style": "guide", "learned_by": "read", "allows": ["interact"]}]:
 		errors.clear()
 		var record: Dictionary = {"id": "t", "source": "test", "shows_on": "start", "learned_by": "moved", "hint": "甲"}
 		record.merge(wrong, true)
@@ -436,6 +451,199 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	NewcomerTips.shown = true
 	session.free()
 	await tree.process_frame
+
+
+## 新手提示 B (owner 2026-12-01: 真打老鼠时停住逐步教): a rat upstairs, 死斗, 手动. Nothing over
+## the opening; at the first move choice 手 (the strip lit, read), 对手 (his panel, read), 选一招
+## (the moves lit, the focus kept there, done by choosing one); at the next choice 克制 and 你;
+## then the fight is the player's, with boards over the panel's foot: 姿态, 气低, 了结 / 放过.
+## The world's tips do not show in a fight. Esc held skips one step, tapped pauses.
+func _test_in_a_fight(tree: SceneTree) -> void:
+	var manual: bool = BattlePace.manual_turns
+	var knockout: int = BattlePace.after_knockout
+	BattlePace.manual_turns = true
+	BattlePace.after_knockout = BattlePace.AfterKnockout.ASK
+	var session: WorldSessionController = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
+	session.configure_source_entry("提示", CharacterState.GENDER_MALE)
+	session.deterministic_combat_seed = true
+	session.deterministic_npc_seed = true
+	session.deterministic_world_interaction_seed = true
+	tree.root.add_child(session)
+	await _frames(tree, 4)
+	var ui: SharedGameplayUI = session.shared_ui()
+	var coach: TipCoach = ui.tips
+	var light: TipSpotlight = coach.spotlight()
+	var host := Host.new()
+	host.menu = ui.menu
+	tree.root.add_child(host)
+	# The world's tips learned but 下一句's board.
+	for tip: TipDefinition in GameContent.catalog().tips():
+		if not tip.in_fight() and tip.tip_id != &"told":
+			NewcomerTips.learned.append(String(tip.tip_id))
+	await _stand_at(tree, session, RATS_SPAWN)
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var rat: NpcRuntimeState = null
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if rat == null and npc.definition().definition_id == RAT:
+			rat = npc
+	_check(rat != null, "a rat upstairs")
+	if rat == null:
+		host.free()
+		session.free()
+		return
+	rat.character_state.vitality = CharacterResourceState.new(100000, 100000, 100000) # TEST-ONLY: it outlives the lesson
+	map.runtime_player_body().global_position = map.runtime_body_for_character(rat.character_id).global_position + Vector2(0, 30)
+	await _frames(tree, 4)
+	# A board of the world's is up, a key pressed under it, as the fight begins and shuts what
+	# it spoke of: put away, not learned (the fight shut the box, not the player).
+	ui.dialogue_box.say("店小二", ["楼上有老鼠。", "客官当心。"])
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"told", 200)
+	_check(coach.shown_tip() == &"told", "下一句's board on a told line")
+	_act(tree, &"menu_tab_next")
+	_act(tree, &"menu_tab_next", false)
+	_check(map.select_npc(rat.character_id) and map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks the rat")
+	ui.dialogue_box.close()
+	await _until(tree, func() -> bool: return session.battle_panel_shown(), 60)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"told"), "the fight shut the box: the board away, not learned: %s" % coach.shown_tip())
+	# The walking step forgotten: it must not come up over the fight either.
+	NewcomerTips.learn(&"told")
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("move"))
+	var battle := session.battle_panel() as BattlePresentationController
+	var panel: BattleActionPanel = battle.action_panel
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
+	# The opening: nothing over it, and not the world's walking step either.
+	await _until(tree, func() -> bool: return session.battle_panel_shown(), 60)
+	var over_opening: Array[StringName] = []
+	for frame: int in 600:
+		if coach.shown_tip() == &"fight_hands":
+			break
+		if coach.shown_tip() != &"" and not over_opening.has(coach.shown_tip()):
+			over_opening.append(coach.shown_tip())
+		if (battle.opening.running() or battle.versus.showing()) and coach.shown_tip() != &"":
+			over_opening.append(&"over the opening")
+		await tree.process_frame
+	_check(over_opening.is_empty(), "nothing over the opening, no world tip in the fight: %s" % [over_opening])
+	# 手: the strip lit under the dim, the banner at the top off the panel's buttons, read.
+	_check(coach.shown_tip() == &"fight_hands" and coach.guiding() and battle.awaits_move(), "手 at the first move choice: %s" % coach.shown_tip())
+	await _frames(tree, 3)
+	var foot: Rect2 = panel.get_global_rect()
+	_check(light.dims() and light.hole().encloses(panel.hands_rect()) and not light.hole().intersects(panel.moves_rect().grow(-8.0)), "the strip's count and slots lit: %s" % light.hole())
+	_check(screen.encloses(coach.card_rect()) and coach.card_rect().end.y < foot.position.y and coach.card_rect().position.y < screen.size.y * 0.3, "the banner at the top, off the battle panel: %s" % coach.card_rect())
+	_check(coach.skip_chip().visible and not coach.skip_chip().get_global_rect().intersects(foot) and not coach.skip_chip().get_global_rect().intersects(coach.card_rect()), "the plate off the panel and the banner")
+	_check(coach.shown_text().contains("【Enter】"), "it names the fight's confirm: %s" % coach.shown_text())
+	# Another key waits: the log stays shut, the target is not changed.
+	_act(tree, &"battle_log")
+	_act(tree, &"battle_target_next")
+	await _frames(tree, 2)
+	_check(not battle.log_panel.visible and light.nudged(), "the log's key waits")
+	# The confirm goes on, and chooses no move though the focus is on one.
+	var left: int = battle.current_projection().player_beats.remaining
+	_act(tree, &"ui_accept")
+	_act(tree, &"ui_accept", false)
+	await _frames(tree, 3)
+	_check(NewcomerTips.is_learned(&"fight_hands") and coach.shown_tip() == &"fight_foe" and battle.current_projection().player_beats.remaining == left and battle.awaits_move(), "the confirm goes on to 对手, no move chosen: %s" % coach.shown_tip())
+	_check(light.dims() and light.hole().intersects(battle.side_card(1).get_global_rect()) and not light.hole().intersects(foot), "his panel lit: %s" % light.hole())
+	# Esc held skips this one step.
+	_act(tree, &"ui_cancel")
+	await _frames(tree, 70)
+	_check(NewcomerTips.is_learned(&"fight_foe") and coach.shown_tip() == &"fight_move" and coordinator.has_active_encounter(), "the skip passes 对手 alone: %s" % coach.shown_tip())
+	_act(tree, &"ui_cancel", false)
+	await _frames(tree, 3)
+	# 选一招: the moves lit, the focus kept on them; a click elsewhere waits.
+	var focus: Control = tree.root.gui_get_focus_owner()
+	_check(light.hole().encloses(panel.moves_rect()) and focus != null and panel.move_row().is_ancestor_of(focus), "the moves lit, the focus on one: %s" % focus)
+	_act(tree, &"ui_left")
+	_act(tree, &"ui_left", false)
+	await _frames(tree, 3)
+	focus = tree.root.gui_get_focus_owner()
+	_check(focus != null and panel.move_row().is_ancestor_of(focus), "the focus does not leave the moves: %s" % focus)
+	await _until(tree, func() -> bool: return not light.nudged(), 60)
+	var flee: Vector2 = panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect().get_center()
+	_click(tree, flee)
+	_click(tree, flee, false)
+	await _frames(tree, 2)
+	_check(coordinator.has_active_encounter() and light.nudged() and coach.shown_tip() == &"fight_move", "a click on 逃跑 waits")
+	_act(tree, &"ui_accept")
+	_act(tree, &"ui_accept", false)
+	await _frames(tree, 3)
+	_check(NewcomerTips.is_learned(&"fight_move") and coach.shown_tip() == &"" and not light.dims(), "a move chosen with the confirm: done, the fight goes on")
+	# The blow is told with nothing over it; at the next move choice 克制.
+	var over_blow: bool = false
+	for frame: int in 900:
+		if coach.shown_tip() == &"fight_ring":
+			break
+		over_blow = over_blow or (coach.shown_tip() != &"" and not battle.awaits_move())
+		await tree.process_frame
+	_check(coach.shown_tip() == &"fight_ring" and not over_blow and battle.awaits_move(), "克制 at the next move choice, nothing over the blow: %s" % coach.shown_tip())
+	await _frames(tree, 3)
+	_check(light.hole().encloses(panel.ring.get_global_rect()), "the ring lit: %s" % light.hole())
+	# Esc tapped: the shell's pause; the step is back after it, unlearned.
+	tree.root.push_input(_bound(&"pause_game", true))
+	await _frames(tree, 2)
+	tree.root.push_input(_bound(&"pause_game", true, false))
+	await _frames(tree, 2)
+	_check(ui.menu.in_pause_view() and coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"fight_ring"), "Esc tapped: the pause, the step away unlearned")
+	host.request_resume()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_ring", 120)
+	_check(coach.shown_tip() == &"fight_ring" and coordinator.has_active_encounter(), "back after the pause")
+	await _frames(tree, 3)
+	_act(tree, &"interact")
+	_act(tree, &"interact", false)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"fight_self" and light.hole().intersects(battle.side_card(0).get_global_rect()), "你: the player's panel lit: %s" % coach.shown_tip())
+	_click(tree, Vector2(8, 8))
+	_click(tree, Vector2(8, 8), false)
+	await _frames(tree, 2)
+	_check(NewcomerTips.is_learned(&"fight_self") and coordinator.has_active_encounter() and battle.awaits_move(), "a click goes on; the lesson is over")
+	# 运功's step waits for a fight that offers one (nobody has an inner force yet).
+	_check(not panel.exert_menu.is_visible_in_tree() and not NewcomerTips.is_learned(&"fight_exert"), "no 运功 yet: its step waits")
+	# The boards: 姿态 over the panel's foot, the column framed, nothing dimmed or held.
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_stance", 200)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"fight_stance" and not coach.guiding() and not light.dims() and light.hole().intersects(panel.stance_column.get_global_rect()), "姿态 is a board, the column framed: %s" % coach.shown_tip())
+	_check(screen.encloses(coach.card_rect()) and coach.card_rect().end.y <= foot.position.y and coach.card_rect().position.x > screen.size.x * 0.5, "the board over the panel's foot, on the right: %s" % coach.card_rect())
+	await _frames(tree, 200)
+	_check(NewcomerTips.is_learned(&"fight_stance") and coach.shown_tip() == &"", "read its time: learned")
+	# 气低: the player's 气 at three tenths.
+	session.player_runtime().state.vitality = CharacterResourceState.new(30, 100, 100) # TEST-ONLY: hurt
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_low", 200)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"fight_low" and not coach.guiding() and light.hole().intersects(panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect()), "气低: a board, 逃跑 framed: %s" % coach.shown_tip())
+	session.player_runtime().state.vitality = CharacterResourceState.new(100, 100, 100) # TEST-ONLY: well again
+	await _frames(tree, 4)
+	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"fight_low"), "well again: the board goes, to come back another time")
+	NewcomerTips.learn(&"fight_low")
+	# 了结 / 放过: the rat falls to the next blow; the board as the choice waits, done by choosing.
+	rat.character_state.vitality = CharacterResourceState.new(25, 100000, 100000) # TEST-ONLY: the next blow fells it, none kills it
+	for frame: int in 1800:
+		if coordinator.held_victims().has(rat.character_id) or not coordinator.has_active_encounter():
+			break
+		if battle.awaits_move() and frame % 30 == 0:
+			(panel.move_buttons.values()[0] as Button).pressed.emit()
+		await tree.process_frame
+	_check(coordinator.held_victims().has(rat.character_id), "the rat falls, and waits on the choice")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"fight_spare", 600)
+	await _frames(tree, 3)
+	var card: BattleParticipantCard = battle.choice_card()
+	_check(coach.shown_tip() == &"fight_spare" and not coach.guiding() and card != null and light.hole().intersects(card.choice_row.get_global_rect()), "了结 / 放过: a board, the two buttons framed: %s" % coach.shown_tip())
+	if card != null:
+		var spare: Vector2 = card.spare_button.get_global_rect().get_center()
+		_click(tree, spare)
+		_click(tree, spare, false)
+	await _until(tree, func() -> bool: return NewcomerTips.is_learned(&"fight_spare"), 120)
+	_check(NewcomerTips.is_learned(&"fight_spare") and not coordinator.held_victims().has(rat.character_id), "chosen: done")
+	# The fight over: the HUD back, nothing shown.
+	await _until(tree, func() -> bool: return ui.visible and not session.battle_panel_shown(), 900)
+	NewcomerTips.learn(&"move")
+	await _frames(tree, 30)
+	_check(ui.visible and coach.shown_tip() == &"" and not light.dims() and not session.world_time_held(), "back in the room: nothing shown, the world goes on")
+	host.free()
+	session.free()
+	await tree.process_frame
+	BattlePace.manual_turns = manual
+	BattlePace.after_knockout = knockout
 
 
 ## 关键词 (owner 2026-12-03「对话里面第一次出现关键词，也要做出同样的提醒」): the first line with

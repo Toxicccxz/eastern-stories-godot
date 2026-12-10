@@ -26862,6 +26862,51 @@ msgstr ""
 msgid "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
 msgstr ""
 
+#. fight_hands hint
+#: data/common/tips.json
+msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+msgstr ""
+
+#. fight_foe hint
+#: data/common/tips.json
+msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+msgstr ""
+
+#. fight_move hint
+#: data/common/tips.json
+msgid "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+msgstr ""
+
+#. fight_ring hint
+#: data/common/tips.json
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+msgstr ""
+
+#. fight_self hint
+#: data/common/tips.json
+msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+msgstr ""
+
+#. fight_exert hint
+#: data/common/tips.json
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+msgstr ""
+
+#. fight_spare hint
+#: data/common/tips.json
+msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
+msgstr ""
+
+#. fight_low hint
+#: data/common/tips.json
+msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+msgstr ""
+
+#. fight_stance hint
+#: data/common/tips.json
+msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgstr ""
+
 #. main.prologue title
 #. city.npc.shangshu.shangshu inquiry topic
 #. native.npc.wei_zhizhong inquiry topic

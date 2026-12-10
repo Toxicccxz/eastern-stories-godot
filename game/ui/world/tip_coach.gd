@@ -8,16 +8,19 @@ extends CanvasLayer
 ## One that runs out (FeelDefinition.tip_seconds()) or loses its moment unlearned comes back next
 ## time; after TipDefinition.MAX_SHOWS such showings it counts as learned. A window closing or a
 ## line turning counts only when the player pressed something since the tip showed (a fight that
-## shuts the popup, a line that goes on by itself, teach nothing). Nothing shows over a fight, a
-## card, a question, the shell's pause, a resting player, the 切磋 summary or the epilogue; the
-## world tips wait for nothing else to be open. It changes no rule. Off with the setting or with
-## tip_ms 0 (suites).
+## shuts the popup, a line that goes on by itself, teach nothing). Nothing shows over a card, a
+## question, the shell's pause, a resting player, the 切磋 summary or the epilogue; the world
+## tips wait for nothing else to be open, and over a fight only the fight's own tips show
+## (新手提示 B, TipFight: the first fight's coach — the steps at the first move choice — and its
+## boards, which stand over the battle panel's foot). It changes no rule. Off with the setting
+## or with tip_ms 0 (suites).
 ##
 ## 引导步 (owner 2026-12-03: the boards were 不明显; 适当夺取控制权，可以长按跳过): a tip of the
 ## `guide` style holds the game while it shows. World time stands still (GUIDE_HOLD), the screen
 ## dims but for its target (TipSpotlight, TipTargets), its line stands as a banner across the
 ## screen's lower middle (owner 2026-12-03, of three looks: 「下方横幅」; at the top when the
-## target is down there), and only what the step asks for passes: the actions it `allows` and a
+## target is down there; in a fight the other way round, off the battle panel's buttons), and
+## only what the step asks for passes: the actions it `allows` and a
 ## click on the target; any other press makes the frame shake. It stays, with no time limit,
 ## until the player has done it. Holding the cancel key or button (or the plate, TipSkipChip) for
 ## FeelDefinition.guide_skip_seconds skips this one step, which then counts as learned. The pause
@@ -52,6 +55,7 @@ const BANNER_TOP: float = 72.0
 var _ui: SharedGameplayUI
 var _card: TipCard
 var _targets: TipTargets
+var _fight: TipFight
 var _spotlight: TipSpotlight
 var _chip: TipSkipChip
 ## The skip is held: its key since a fresh press, seconds so far.
@@ -70,6 +74,7 @@ var _shows: Dictionary[StringName, int] = {}
 var _from_position := Vector2.INF
 var _from_line: String = ""
 var _from_tab: int = -1
+var _from_moves: int = 0
 ## The player pressed a key, a button or the mouse since the tip showed.
 var _acted: bool = false
 ## The last press a guide let through was what its step asks for (not the pause).
@@ -80,7 +85,8 @@ var _learned_count: int = 0
 
 func configure(ui: SharedGameplayUI) -> void:
 	_ui = ui
-	_targets = TipTargets.new(ui)
+	_fight = TipFight.new(ui)
+	_targets = TipTargets.new(ui, _fight)
 
 
 func _ready() -> void:
@@ -165,8 +171,9 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 			continue
 		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
 			continue
-		# A guide needs its target on the screen to point at.
-		if not _moment(tip.shows_on) or (tip.guided() and not tip.target.is_empty() and not _targets.rect_of(tip).has_area()):
+		# A guide needs its target on the screen to point at; so does any tip of a fight (the
+		# battle panel shows a part only when the fight has it).
+		if not _moment(tip.shows_on) or ((tip.guided() or tip.in_fight()) and not tip.target.is_empty() and not _targets.rect_of(tip).has_area()):
 			_held.erase(tip.tip_id)
 			continue
 		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
@@ -185,6 +192,11 @@ func _follow(delta: float) -> void:
 			_learn()
 		else:
 			_put_away(not _current.guided())
+		return
+	# A fight that began over a tip of the world's shut what it spoke of: not the player's doing
+	# either. (A fight's own tip is asked first: the move chosen may well have ended the fight.)
+	if _fight.on() and not _current.in_fight():
+		_put_away(not _current.guided())
 		return
 	if _learned_now(_current):
 		_learn()
@@ -213,6 +225,7 @@ func _show(tip: TipDefinition) -> void:
 	_from_position = Vector2.INF if body == null else body.global_position
 	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
 	_from_tab = _ui.menu.current_tab()
+	_from_moves = _fight.moves_chosen()
 	_acted = false
 	_asked = false
 	_drop_skip()
@@ -419,9 +432,14 @@ func _place_guide(rect: Rect2) -> void:
 	var clear: Rect2 = rect
 	if rect.has_area() and _ui.dialogue_box.is_open() and _ui.dialogue_box.panel().get_global_rect().intersects(rect):
 		clear = rect.merge(_ui.dialogue_box.panel().get_global_rect())
-	var place := Vector2(view.get_center().x - size.x / 2.0, view.end.y - size.y - BANNER_FOOT)
+	# Over a fight the banner keeps off the battle panel's buttons: at the top first.
+	var spots: Array[float] = [view.end.y - size.y - BANNER_FOOT, view.position.y + BANNER_TOP]
+	var foot: Rect2 = _fight.foot_rect() if _fight.on() else Rect2()
+	if foot.has_area():
+		spots.reverse()
+	var place := Vector2(view.get_center().x - size.x / 2.0, spots[0])
 	if clear.has_area() and Rect2(place, size).grow(CARD_GAP).intersects(clear):
-		place.y = view.position.y + BANNER_TOP
+		place.y = spots[1]
 	_card.position = place.round()
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
@@ -430,7 +448,7 @@ func _place_guide(rect: Rect2) -> void:
 	_chip.visible = true
 	_chip.reset_size()
 	var chip := Vector2(view.get_center().x - _chip.size.x / 2.0, view.end.y - _chip.size.y)
-	var taken: Array[Rect2] = [clear, Rect2(_card.position, size)]
+	var taken: Array[Rect2] = [clear, Rect2(_card.position, size), foot]
 	if taken.any(func(other: Rect2) -> bool: return other.has_area() and other.intersects(Rect2(chip, _chip.size).grow(CARD_GAP / 2.0))):
 		chip.y = view.position.y
 	_chip.position = chip.round()
@@ -443,6 +461,10 @@ func _place() -> void:
 	var foot: float = view.y - MARGIN
 	if _ui.dialogue_box.is_open():
 		foot = minf(foot, _ui.dialogue_box.right_top() - MARGIN)
+	# Over the battle panel's foot rows in a fight.
+	var rows: Rect2 = _fight.foot_rect() if _fight.on() else Rect2()
+	if rows.has_area():
+		foot = minf(foot, rows.position.y - MARGIN)
 	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
 	# What the board speaks of is framed (no dim: the world goes on).
 	_spotlight.light(_targets.rect_of(_current), false)
@@ -452,10 +474,10 @@ func _place() -> void:
 	_card.mouse_filter = Control.MOUSE_FILTER_STOP if _free() else Control.MOUSE_FILTER_IGNORE
 
 
-## Nothing shows: a fight or a load (the HUD away), the shell's pause, a card, a question, a rest,
-## the 切磋 summary, the epilogue.
+## Nothing shows: a load (the HUD away, and no fight), the shell's pause, a card, a question, a
+## rest, the 切磋 summary, the epilogue.
 func _blocked() -> bool:
-	if not _ui.visible or _ui.session() == null:
+	if _ui.session() == null or (not _ui.visible and not _fight.on()):
 		return true
 	if _ui.menu.in_pause_view():
 		return true
@@ -472,6 +494,12 @@ func _blocked() -> bool:
 
 ## Whether the HUD is at `moment` now (TipDefinition.SHOWS_ON).
 func _moment(moment: StringName) -> bool:
+	# A fight's tips in a fight, the world's out of one.
+	var fight: bool = _fight.on()
+	if moment.begins_with(TipDefinition.FIGHT_PREFIX):
+		return fight and not _ui.menu.is_presented() and _fight.at(moment)
+	if fight or not _ui.visible:
+		return false
 	match moment:
 		&"start":
 			return _free()
@@ -524,6 +552,10 @@ func _learned_now(tip: TipDefinition) -> bool:
 			return not _ui.menu.is_presented()
 		&"menu_tab":
 			return _ui.menu.is_presented() and _ui.menu.current_tab() != _from_tab
+		&"fight_move":
+			return _fight.moves_chosen() > _from_moves
+		&"fight_chosen":
+			return _acted and not _fight.choosing()
 	return false
 
 

@@ -12,14 +12,19 @@ const FIGURE_PAD: float = 10.0
 const CONTROL_PAD: float = 6.0
 
 var _ui: SharedGameplayUI
+## A fight's targets are the battle panel's (新手提示 B).
+var _fight: TipFight
 
 
-func _init(ui: SharedGameplayUI) -> void:
+func _init(ui: SharedGameplayUI, fight: TipFight) -> void:
 	_ui = ui
+	_fight = fight
 
 
 ## `tip`'s target on the screen, or an empty rectangle.
 func rect_of(tip: TipDefinition) -> Rect2:
+	if tip.in_fight():
+		return Rect2() if tip.target.is_empty() else _fight.rect_of(tip.target)
 	match tip.target:
 		&"player":
 			var map: WorldMapController = _map()
@@ -44,6 +49,8 @@ func rect_of(tip: TipDefinition) -> Rect2:
 
 ## The control `tip` is about, or null (a figure in the world, a target not shown now).
 func control_of(tip: TipDefinition) -> Control:
+	if tip.in_fight():
+		return null if tip.target.is_empty() else _fight.control_of(tip.target)
 	var found: Control = null
 	match tip.target:
 		&"popup_row":

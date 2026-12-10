@@ -716,6 +716,30 @@ func fill_beat(action_id: StringName) -> bool:
 	return _filling
 
 
+## 新手提示 B: a pressed move's plaque is still on its way to its slot.
+func filling() -> bool:
+	return _filling
+
+
+## 新手提示 B: the move columns as far as they show (the row scrolls when they are many).
+func moves_rect() -> Rect2:
+	if not _moves.is_visible_in_tree():
+		return Rect2()
+	return _moves.get_global_rect().intersection((_moves.get_parent() as Control).get_global_rect())
+
+
+## 新手提示 B: the row the move columns stand in.
+func move_row() -> Control:
+	return _moves
+
+
+## 新手提示 B: 「还剩 N 手」 and the slots beside it, or nothing when the fight has no strip.
+func hands_rect() -> Rect2:
+	if not strip_row.is_visible_in_tree():
+		return Rect2()
+	return _left_word.get_global_rect().merge(chips.get_global_rect())
+
+
 ## The fill is full: the strip and the count take the record's last look.
 func _fill_finished() -> void:
 	if beat_fill.playing():
