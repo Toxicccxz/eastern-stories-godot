@@ -832,9 +832,12 @@ func _test_growth(tree: SceneTree) -> void:
 	ui.toasts().push(tr(AutosaveNotice.SAVED_LINE))
 	await _until(tree, func() -> bool: return coach.shown_tip() == &"autosaved", 120)
 	_check(coach.shown_tip() == &"autosaved", "已自动存档 shows: its board")
-	NewcomerTips.learn(&"autosaved")
+	# The line goes in a few seconds; the board stays to be read.
 	ui.toasts().clear()
-	await _frames(tree, 3)
+	await _frames(tree, 60)
+	_check(coach.shown_tip() == &"autosaved" and not NewcomerTips.is_learned(&"autosaved"), "the line gone: the board still up")
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"autosaved", 260)
+	_check(NewcomerTips.is_learned(&"autosaved"), "read through: learned")
 
 	# Killed: nothing over the death card; the ghost's board at 鬼门关.
 	await _only(tree, coach, [&"ghost"])

@@ -151,7 +151,7 @@ func _process(delta: float) -> void:
 	if NewcomerTips.learned.size() < _learned_count:
 		_shows.clear()
 	_learned_count = NewcomerTips.learned.size()
-	_world.tick()
+	_world.tick(delta)
 	if _current != null:
 		_follow(delta)
 		# A step goes before a board: the board steps aside, that showing not counted.

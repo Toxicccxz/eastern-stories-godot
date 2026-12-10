@@ -25,7 +25,7 @@ extends RefCounted
 ## - worn: 精, 气 or 神 is at or under TipWorld.WORN_SHARE of what it can come back to.
 ## - supplies_low: 食物 or 饮水 is at or under TipWorld.LOW_SUPPLIES_SHARE of what the body holds.
 ## - ghost: the player is a ghost (dead, past the death card).
-## - autosaved: the 已自动存档 line shows.
+## - autosaved: the 已自动存档 line shows, or did within TipWorld.SAVED_LINGER_SECONDS.
 ## In a fight (新手提示 B; TipFight reads the battle panel), where only these show:
 ## - fight: a fight goes on (its opening over, not yet ended).
 ## - fight_turn: the fight waits for the player's move, the panel standing to be read.

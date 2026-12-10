@@ -13,6 +13,9 @@ const WORN_SHARE: float = 0.6
 ## Nothing is lost before either is gone (CharacterRecovery.apply_tick()): the tip comes early
 ## enough to act on.
 const LOW_SUPPLIES_SHARE: float = 0.2
+## The 已自动存档 line is gone in a few seconds (MessageToasts); its tip's moment lasts this long
+## after it was last seen, the time a board takes to be read.
+const SAVED_LINGER_SECONDS: float = 20.0
 
 var _ui: SharedGameplayUI
 ## The character watched, and their 实战经验 as last read.
@@ -20,21 +23,29 @@ var _watched: WeakRef
 var _experience: int = 0
 ## 实战经验 rose since this character was first read (the `gained` moment, for this run).
 var _gained: bool = false
+## Seconds left of the `autosaved` moment.
+var _saved_left: float = 0.0
 
 
 func _init(ui: SharedGameplayUI) -> void:
 	_ui = ui
 
 
-## Each frame: what is told by a change is read (实战经验 rising).
-func tick() -> void:
+## Each frame: what is told by a change is read (实战经验 rising, the 已自动存档 line coming).
+func tick(delta: float) -> void:
 	var state: CharacterState = _state()
 	if state == null:
+		_saved_left = 0.0
 		return
+	if _ui.toasts().shown_texts().has(_ui.tr(AutosaveNotice.SAVED_LINE)):
+		_saved_left = SAVED_LINGER_SECONDS
+	else:
+		_saved_left = maxf(0.0, _saved_left - delta)
 	if _watched == null or _watched.get_ref() != state:
 		# Another character (a new game, a load): nothing gained yet.
 		_watched = weakref(state)
 		_gained = false
+		_saved_left = 0.0
 	elif state.progression.combat_experience > _experience:
 		_gained = true
 	_experience = state.progression.combat_experience
@@ -57,7 +68,7 @@ func at(moment: StringName) -> bool:
 		&"ghost":
 			return state.ghost and _ui.session().player_life_flow().phase == PlayerLifeFlow.Phase.NONE
 		&"autosaved":
-			return _ui.toasts().shown_texts().has(_ui.tr(AutosaveNotice.SAVED_LINE))
+			return _saved_left > 0.0 and not state.ghost
 	return false
 
 
