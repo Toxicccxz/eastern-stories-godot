@@ -193,6 +193,11 @@ func _follow(delta: float) -> void:
 		else:
 			_put_away(not _current.guided())
 		return
+	# A fight that began over a tip of the world's shut what it spoke of: not the player's doing
+	# either. (A fight's own tip is asked first: the move chosen may well have ended the fight.)
+	if _fight.on() and not _current.in_fight():
+		_put_away(not _current.guided())
+		return
 	if _learned_now(_current):
 		_learn()
 		return

@@ -476,9 +476,9 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	var host := Host.new()
 	host.menu = ui.menu
 	tree.root.add_child(host)
-	# The world's tips learned but the walking one: it must not come up over the fight.
+	# The world's tips learned but 下一句's board.
 	for tip: TipDefinition in GameContent.catalog().tips():
-		if not tip.in_fight() and tip.tip_id != &"move":
+		if not tip.in_fight() and tip.tip_id != &"told":
 			NewcomerTips.learned.append(String(tip.tip_id))
 	await _stand_at(tree, session, RATS_SPAWN)
 	var map: WorldMapController = session.active_map() as WorldMapController
@@ -494,7 +494,21 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	rat.character_state.vitality = CharacterResourceState.new(100000, 100000, 100000) # TEST-ONLY: it outlives the lesson
 	map.runtime_player_body().global_position = map.runtime_body_for_character(rat.character_id).global_position + Vector2(0, 30)
 	await _frames(tree, 4)
+	# A board of the world's is up, a key pressed under it, as the fight begins and shuts what
+	# it spoke of: put away, not learned (the fight shut the box, not the player).
+	ui.dialogue_box.say("店小二", ["楼上有老鼠。", "客官当心。"])
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"told", 200)
+	_check(coach.shown_tip() == &"told", "下一句's board on a told line")
+	_act(tree, &"menu_tab_next")
+	_act(tree, &"menu_tab_next", false)
 	_check(map.select_npc(rat.character_id) and map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks the rat")
+	ui.dialogue_box.close()
+	await _until(tree, func() -> bool: return session.battle_panel_shown(), 60)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"told"), "the fight shut the box: the board away, not learned: %s" % coach.shown_tip())
+	# The walking step forgotten: it must not come up over the fight either.
+	NewcomerTips.learn(&"told")
+	NewcomerTips.learned.remove_at(NewcomerTips.learned.find("move"))
 	var battle := session.battle_panel() as BattlePresentationController
 	var panel: BattleActionPanel = battle.action_panel
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()

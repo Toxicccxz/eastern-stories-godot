@@ -23,15 +23,17 @@ func _init(ui: SharedGameplayUI) -> void:
 
 ## The battle panel, or null (no session, no panel in it).
 func panel() -> BattlePresentationController:
+	var known: BattlePresentationController = null if _heard == null else _heard.get_ref() as BattlePresentationController
+	if known != null and known.is_inside_tree():
+		return known
 	var session: WorldSessionController = _ui.session()
 	if session == null:
 		return null
 	var found := session.battle_panel() as BattlePresentationController
 	if found == null or found.action_panel == null:
 		return null
-	if _heard == null or _heard.get_ref() != found:
-		_heard = weakref(found)
-		found.action_panel.move_requested.connect(_on_move_requested)
+	_heard = weakref(found)
+	found.action_panel.move_requested.connect(_on_move_requested)
 	return found
 
 
