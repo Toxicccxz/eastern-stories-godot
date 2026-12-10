@@ -475,7 +475,7 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	_check(shown.y > 0.0 and is_equal_approx(fmod(shown.y * hud.get_viewport().get_final_transform().get_scale().x, 256.0), 0.0), "at a whole multiple of its pixels: %s" % shown)
 	_check(hud.interaction_panel.press("购买"), "his shop opens")
 	await _frames(tree, 2)
-	_check(hud.interaction_panel.portrait() == null, "a page has the column to itself")
+	_check(hud.interaction_panel.portrait() == PersonPortraits.full("snow.npc.waiter") and hud.interaction_panel.portrait_size() == shown, "he stands beside a page too, at the same size (DECISIONS「交互窗口」)")
 	hud.dismiss_current_panel()
 	await _frames(tree, 2)
 	if hud.interaction_open():
