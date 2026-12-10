@@ -610,6 +610,160 @@
 			]
 		},
 		{
+			"id": "choyin.general",
+			"title": "火龙将军",
+			"region": "乔阴县城",
+			"lore": true,
+			"sources": [
+				"native: 志怪甲「将军没有回来」(计划 build/plans/志怪两桩_计划.md §2 §4 §7, owner 2026-12-10「都照推荐，开始做」; DECISIONS「志怪甲」)",
+				"d/choyin/dragon_temple.c",
+				"d/choyin/altar.c",
+				"d/choyin/tree_tomb.c",
+				"d/choyin/tomb1.c",
+				"d/choyin/tomb2.c",
+				"d/choyin/tomb3.c",
+				"d/choyin/npc/crone.c",
+				"d/choyin/npc/shadow.c",
+				"d/choyin/npc/obj/blade.c",
+				"d/choyin/npc/obj/amulet.c",
+				"d/choyin/npc/obj/red_guay.c"
+			],
+			"entries": [
+				{
+					"id": "boss",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.boss",
+							"topic": "火龙将军"
+						}
+					},
+					"text": "福林酒楼的汤掌柜说，黎将军一把火烧了骷髅妖怪，得胜回朝，封了侯。"
+				},
+				{
+					"id": "scholar",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.scholar",
+							"topic": "火龙将军"
+						}
+					},
+					"text": "桥上的书生说，县志里有将军入乔阴，有妖物伏诛，没有将军班师的那一页。"
+				},
+				{
+					"id": "seller",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.dumpling_seller",
+							"topic": "老太婆"
+						}
+					},
+					"text": "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+				},
+				{
+					"id": "statue",
+					"when": {
+						"mark": "看过将军像"
+					},
+					"text": "将军庙的高台上，将军像旁立着虎、豹、熊、鹰四位部属。虎、豹、熊各握一把黑木刀；鹰空着手，脸朝着庙门外。像座上的字只写到将军率兵与妖怪作战。"
+				},
+				{
+					"id": "shrine",
+					"when": {
+						"mark": "看过树王公像"
+					},
+					"text": "树王坟的小庙里，树王公的木像左手残缺，身上一条条白蚁的痕迹。树桩中间那个大洞，也像是从里头蛀出来的。"
+				},
+				{
+					"id": "hay",
+					"when": {
+						"zone": "choyin.tomb2"
+					},
+					"text": "树洞西头铺着一堆干草，有人睡过。"
+				},
+				{
+					"id": "scent",
+					"when": {
+						"zone": "choyin.tomb3"
+					},
+					"text": "树洞北头有一股浓郁的檀香。这棵树并不是檀木。"
+				},
+				{
+					"id": "blade",
+					"when": {
+						"item": "es2:d/choyin/obj/blade"
+					},
+					"text": "树洞里得来的乌檀木刀，闻起来有一股淡淡的香气。"
+				},
+				{
+					"id": "guay",
+					"when": {
+						"item": "es2:d/choyin/npc/obj/red_guay"
+					},
+					"text": "将军庙门口的老太婆卖的红龟上，盖着一个印子：保境安民。"
+				},
+				{
+					"id": "soil",
+					"when": {
+						"mark": "看过土层"
+					},
+					"text": "树洞东头树根少的地方露着一片土，土色比别处新，像是填过的。"
+				},
+				{
+					"id": "yield",
+					"when": {
+						"mark": "影子让了路"
+					},
+					"text": "戴着老太婆的平安符下树洞，洞里有什么东西向两边让开了。"
+				},
+				{
+					"id": "crone",
+					"when": {
+						"mark": "老太婆开了口"
+					},
+					"text": "庙门口的老太婆并不耳背。她说将军没有回来：他把妖怪引进树心，连人带妖封在树根底下，虎、豹、熊三位跟着下去了。上来的那一个留了一句话：香不能断，土不能动。"
+				},
+				{
+					"id": "dug",
+					"when": {
+						"mark": "挖开了土层"
+					},
+					"text": "你挖开了树洞东头的土。底下有东西动了一下，三把乌檀木刀自己立起来，插进了翻开的土里。"
+				},
+				{
+					"id": "filled",
+					"final": true,
+					"when": {
+						"mark": "填回了土层"
+					},
+					"deed": "挖开了树王坟底下的封土，又亲手填了回去",
+					"text": "你打退了夜里上到石台的鬼卒，把土填了回去。三把木刀还插在土里，握刀的再没有回来。"
+				},
+				{
+					"id": "changed",
+					"when": {
+						"mark": "换了香"
+					},
+					"text": "你下了树洞，把老太婆的香插在土前，点着了。"
+				},
+				{
+					"id": "amulet",
+					"final": true,
+					"when": {
+						"mark": "得了旧符"
+					},
+					"deed": "替火龙将军庙前的老太婆下树王坟换了香",
+					"text": "老太婆把自己戴了一辈子的旧平安符给了你。符的背面有一个字：鹰。"
+				},
+				{
+					"id": "told",
+					"when": {
+						"mark": "告诉了街坊"
+					},
+					"text": "你把将军没有回来的事告诉了汤掌柜。"
+				}
+			]
+		},
+		{
 			"id": "guye.mountain",
 			"title": "姑射山",
 			"region": "姑射山",

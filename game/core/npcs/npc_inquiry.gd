@@ -23,7 +23,8 @@ const FIRST_KEE_CASE: int = 1000
 ## would be answered now; LEADS its answer moves something on (moves_on(), or a quest step or a
 ## 任务 page entry waits for it: the caller knows those); SPENT heard before and answered the same
 ## way now (CharacterState.asked_topics); LORE its answer is a line of a school's hearsay the
-## 见识录 does not have yet (owner 2026-11-29: marked, less than LEADS).
+## 见识录 does not have yet (owner 2026-11-29: marked, less than LEADS), or a line a chain of
+## hearsay on the 任务 page waits for (JournalChainDefinition.lore; DECISIONS「志怪甲」).
 enum Standing { FRESH, LEADS, SPENT, LORE }
 
 ## ask.c msg_dunno, $n the NPC.
@@ -54,6 +55,9 @@ class Asker:
 	var family_id: StringName = &""
 	## The asker's caught steals (CrimeRecord.thief; NpcInquiryRule.asker_thief_above). Set by who makes the asker.
 	var thief: int = 0
+	## Whether a condition holds for the asker now (NpcInquiryRule.asker_when): (JournalEntryDefinition)
+	## -> bool. Set by who makes the asker; without it such a rule matches nobody.
+	var holds: Callable = Callable()
 
 	func _init(p_gender: StringName = &"", p_age: int = 0, p_class_id: StringName = &"", p_kee_percent: int = 100, p_marks: Dictionary[String, int] = {}, p_combat_exp: int = 0, p_carried: Array[String] = []) -> void:
 		gender = p_gender
@@ -140,19 +144,21 @@ static func topics(definition: NpcDefinition, forgotten: Array[String] = [], mar
 ## lines (a kee answer only for one hurt as it asks), a rule the asker meets (one with a `chance`
 ## counts: it may answer) or its relay_ask(); not ask.c's own lines alone (名字's 可真会开玩笑, 这里's
 ## 不便多说, 没听说过), which the list leaves out. A topic the NPC deleted (`forgotten`) has only its relay.
+## A topic made of rules alone is not listed on the relay's strength (native, DECISIONS「志怪甲」): the
+## 老太婆's 「三把木刀」 shows once one of its rules is met, not while she would only say she is deaf.
 static func answers_now(definition: NpcDefinition, topic: String, asker: Asker, npc_flags: Dictionary[StringName, bool] = {}, forgotten: Array[String] = []) -> bool:
 	if definition == null or asker == null:
 		return false
 	var talk: NpcTalk = definition.talk()
-	if not talk.relay_ask().is_empty():
-		return true
 	var key: String = asked_key(definition, topic)
+	if not talk.relay_ask().is_empty() and (talk.has_answer(key) or talk.inquiry_rules(key).is_empty()):
+		return true
 	if forgotten.has(key):
 		return false
 	if _fixed_now(talk, key, asker):
 		return true
 	for rule: NpcInquiryRule in talk.inquiry_rules(key):
-		if rule.matches(asker.marks, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief):
+		if rule.matches(asker.marks, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief, asker.holds):
 			return true
 	return false
 
@@ -225,7 +231,7 @@ static func _rule_now(definition: NpcDefinition, topic: String, asker: Asker, np
 	if definition == null or asker == null:
 		return null
 	var key: String = asked_key(definition, topic)
-	return NpcInquiryRule.decide(definition.talk().inquiry_rules(key), asker.marks, null, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief)
+	return NpcInquiryRule.decide(definition.talk().inquiry_rules(key), asker.marks, null, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief, asker.holds)
 
 
 ## The key a topic is remembered under once heard (CharacterState.asked_topics): the NPC's
@@ -314,7 +320,7 @@ static func answer(
 	# Deviation (青石村 B): once it has said or given something, ask.c's 没听说过 that
 	# followed its 0 does not follow; a function that does nothing (command("?")) still
 	# leaves ask.c to its own lines.
-	var rule: NpcInquiryRule = null if deleted else NpcInquiryRule.decide(talk.inquiry_rules(key), asker.marks, random, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief)
+	var rule: NpcInquiryRule = null if deleted else NpcInquiryRule.decide(talk.inquiry_rules(key), asker.marks, random, asker.class_id, asker.gender, asker.combat_exp, npc_flags, asker.carried, asker.family_id, asker.thief, asker.holds)
 	if rule != null:
 		_with(result, lines)
 		var asker_respect: String = RankWords.query_respect(asker.gender, asker.age, asker.class_id)

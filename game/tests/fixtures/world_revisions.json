@@ -229,6 +229,11 @@
 			"revision": "SOURCE_ENTRY_CLIFF_HUT_V1",
 			"spawn_points": 909,
 			"fingerprint": "21131a0f538d367d7c518f6a5754f522883b6dc407b3575180a1d21a323b6c48"
+		},
+		{
+			"revision": "SOURCE_ENTRY_ZHIGUAI_A_V1",
+			"spawn_points": 912,
+			"fingerprint": "898bd861e3c911e3d461a3b3bb36bd6826b14142ebdadecd0fd7d0238e5af07c"
 		}
 	]
 }

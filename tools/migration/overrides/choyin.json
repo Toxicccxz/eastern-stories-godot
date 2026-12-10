@@ -67,6 +67,8 @@
 				"福林酒楼": [
 					"这里就是，客倌是第一次来吗？\n"
 				],
+				"火龙将军": {"rules": [{"asker_marks": ["告诉了街坊"], "say": "这几天楼上楼下都在说这件事。说来也怪，庙里的香火倒比从前旺了，红龟一早就卖空。"}, {"say": "黎将军？两百年前就在咱们这儿扎的营。一把火烧得那骷髅妖怪灰都不剩，得胜回朝，封了侯。小店这块地，当年是将军的伙房。"}]},
+				"将军没有回来": {"confirm": "把将军没有回来的事告诉汤掌柜。\n酒楼里的话传得快，过不了几天全城都会知道。\n要说吗？", "confirm_any": ["得了旧符", "填回了土层"], "confirm_lacks": ["告诉了街坊"], "rules": [{"asker_marks": ["告诉了街坊"], "say": "听你说过了。小店的说书先生已经在改词了。"}, {"asker_marks": ["得了旧符"], "mark_asker": "告诉了街坊", "lines": [{"emote": "手里的算盘停了。"}, {"say": "没回来？庙里供了两百年，供的是一个没回来的人？"}, {"say": "这话我得跟楼上的客人说说。"}]}, {"asker_marks": ["填回了土层"], "mark_asker": "告诉了街坊", "lines": [{"emote": "手里的算盘停了。"}, {"say": "没回来？庙里供了两百年，供的是一个没回来的人？"}, {"say": "这话我得跟楼上的客人说说。"}]}]},
 				"武官": {
 					"rules": [
 						{
@@ -123,6 +125,9 @@
 				]
 			}
 		},
+		"choyin.tree_hollow.tomb1.shadows": {
+			"until": {"mark": "挖开了土层"}
+		},
 		"choyin.hotel_house.hotel1.sergeant": {
 			"until": {
 				"any": [
@@ -141,7 +146,9 @@
 			"ghost": true
 		},
 		"choyin.npc.shadow": {
-			"ghost": true
+			"ghost": true,
+			"ignores_when": {"any": [{"wearing": "es2:d/choyin/obj/amulet"}, {"mark": "换了香"}]},
+			"greeting": {"rules": [{"wears": "amulet", "not_mark": "影子让了路", "steps": [{"line": "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"}, {"mark": "影子让了路"}]}]}
 		},
 		"choyin.npc.lion": {
 			"die_carries": { "item": "es2:d/choyin/obj/grass", "master": true }
@@ -467,12 +474,16 @@
 			"inquiry": { "大饼": { "rules": [ { "vendor_list": true } ] } }
 		},
 		"choyin.npc.dumpling_seller": {
-			"inquiry": { "包子": { "rules": [ { "vendor_list": true } ] } }
+			"inquiry": {"包子": {"rules": [{"vendor_list": true}]}, "老太婆": {"rules": [{"say": "将军庙门口卖符那个？耳朵背，卖东西倒不含糊。一年到头她就一天不出摊，入秋的时候。第二天回来，指甲缝里都是土。"}]}}
+		},
+		"choyin.npc.scholar": {
+			"inquiry": {"火龙将军": {"rules": [{"asker_marks": ["告诉了街坊"], "say": "学生把那一页补上了。只写了一行：将军入树，不复出。"}, {"say": "学生翻过县志。黎将军率兵入乔阴，有；妖物伏诛，有；将军班师——这一页没有。不是缺页，是从来没有写。"}]}}
 		},
 		"choyin.npc.cucurbit_seller": {
 			"inquiry": { "糖葫芦": { "rules": [ { "vendor_list": true } ] } }
 		},
 		"choyin.npc.crone": {
+			"inquiry": {"年龄": ["老身今年七十有八啦。\n"], "here": ["这一带我可熟了。\n"], "忘忧草": ["老身隐隐约约地听说过什么‘草’啊，‘狮子’的，具体的也就不知了。\n"], "三把木刀": {"rules": [{"asker_marks": ["填回了土层"], "lines": [{"say": "土填回去了。刀还在，握刀的不在了。"}, {"say": "老身这辈子的香，算是上完了。"}]}, {"asker_marks": ["挖开了土层"], "lines": [{"emote": "抬起头，头一回正眼看你。"}, {"say": "你动了土。"}, {"say": "夜里上石台去。上来什么，打回去什么。然后下去，把土填上。"}, {"say": "别的，老婆子帮不了你。"}]}, {"asker_marks": ["得了旧符"], "say": "明年入秋，老身要是还在，再托你一回。要是不在了，香在竹篓底下，你知道插在哪儿。"}, {"asker_marks": ["换了香"], "gives": "native:choyin/old_amulet", "mark_asker": "得了旧符", "lines": [{"emote": "凑近闻了闻你的袖口。"}, {"say": "是那股味道。他们让你过去了。"}, {"emote": "从领口里拽出一根磨成褐色的线，解了半天。"}, {"say": "这个你拿着。我爹给我的，他爹给他的。往后你下去，他们不拦你。"}]}, {"asker_marks": ["答应换香"], "say": "香插在东头那片土前面。别的什么都别动。"}, {"asker_marks": ["老太婆开了口"], "say": "老身等了三年，没等到一个下得去的。你要是肯，就问老身要香。"}, {"asker_when": {"all": [{"at_least": {"n": 3, "of": [{"journal": "choyin.general/boss"}, {"journal": "choyin.general/scholar"}, {"journal": "choyin.general/seller"}, {"journal": "choyin.general/statue"}, {"journal": "choyin.general/shrine"}, {"journal": "choyin.general/hay"}, {"journal": "choyin.general/scent"}, {"journal": "choyin.general/blade"}, {"journal": "choyin.general/guay"}, {"journal": "choyin.general/soil"}, {"journal": "choyin.general/yield"}]}}, {"any": [{"journal": "choyin.general/hay"}, {"journal": "choyin.general/scent"}, {"journal": "choyin.general/blade"}, {"journal": "choyin.general/soil"}, {"journal": "choyin.general/yield"}]}]}, "mark_asker": "老太婆开了口", "lines": [{"emote": "抱着竹篓的手停住了。"}, {"say": "你下去过了。"}, {"say": "老婆子耳朵不背。背了几十年，是因为来问的人，问完了都想下去挖。"}, {"say": "将军没有回来。那东西把树王从里头蛀空了，将军把它引进树心，连人带妖，封在根底下。虎、豹、熊三位跟着下去了，没有上来。"}, {"say": "上来的只有一个，带了一句话：香不能断，土不能动。庙是他修的，符是他画的。刀是乌檀的，要拿檀香年年熏着才不朽。"}, {"say": "他是我家祖上。到老身这一辈，下不去那个洞了。"}, {"say": "底下那东西是死是活，老身不知道。你想怎么办？"}]}]}, "换香": {"listed_marks": ["老太婆开了口"], "rules": [{"asker_marks": ["换了香"], "say": "香换过了。老身闻得出来。"}, {"asker_marks": ["填回了土层"], "say": "香，老身自己想办法。"}, {"asker_marks": ["挖开了土层"], "say": "土都动了，香还有什么用。"}, {"asker_marks": ["答应换香"], "say": "香在你手里了。洞东头，露着土的地方。"}, {"asker_marks": ["老太婆开了口"], "gives": "native:choyin/sandal_incense", "mark_asker": "答应换香", "lines": [{"emote": "从竹篓最底下摸出一束香，红线扎着。"}, {"say": "洞东头，树根少、露着土的地方。插在土前面，点上。"}, {"say": "把符戴上再下去。他们认得那个结。"}]}]}},
 			"relay_ask": [
 				{ "say": "对不起，老婆子耳背，$RESPECT您是想买东西吧？这儿有价钱 ...." },
 				{ "line": "老太婆打开竹篓，盖子上贴了张纸片。" }

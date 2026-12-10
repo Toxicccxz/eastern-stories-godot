@@ -357,6 +357,8 @@
 		"native:choyin/backstroke_copybook": { "kind": "paper", "paper": "e8dcc0", "ink": "2a2420" },
 		"native:choyin/red_cord_knot": { "kind": "rope", "color": "b8322a", "color2": "8a2420" },
 		"native:choyin/old_luozi": { "kind": "necklace", "style": "amulet", "cord": "c8b8a0", "charm": "b8a888", "mark": "8a7a62" },
+		"native:choyin/old_amulet": { "kind": "necklace", "style": "amulet", "cord": "7a4a32", "charm": "c9b27a", "mark": "7a3a2a" },
+		"native:choyin/sandal_incense": { "kind": "skewer", "fruit": "8a5a3a", "stick": "6a4a30" },
 		"native:cloud/red_tassel": { "kind": "rope", "color": "a8322a", "color2": "7a2420" },
 		"native:cloud/blade_page": { "kind": "paper", "paper": "d8c8a0", "ink": "2a2018" }
 	}

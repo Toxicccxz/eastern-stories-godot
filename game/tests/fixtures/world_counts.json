@@ -799,11 +799,12 @@
 		"native.s_street1.piao_zhang",
 		"native.s_street1.qiniang",
 		"native.wupeng_boat.qiniang",
-		"native.huxin_boat.qiniang"
+		"native.huxin_boat.qiniang",
+		"native.tree_tomb.night_ghouls"
 	],
-	"world_npcs": 909,
+	"world_npcs": 912,
 	"resident_maps": 175,
-	"new_game_items": 1352,
+	"new_game_items": 1355,
 	"snow_outdoor_passages": 19,
 	"map_zones": {
 		"snow.inn": 1,
@@ -1065,7 +1066,7 @@
 		"sanyen.heal_room_house": 5,
 		"sanyen.kitchen_house": 1,
 		"sanyen.tunnels": 0,
-		"choyin.town": 56,
+		"choyin.town": 59,
 		"choyin.yamen_compound": 8,
 		"choyin.temple_altar": 1,
 		"choyin.hotel_2f": 5,

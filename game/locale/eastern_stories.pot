@@ -435,6 +435,7 @@ msgstr ""
 #. native.npc.assembly_liaochen gender
 #. native.npc.he_shouzhuo gender
 #. native.npc.piao_zhang gender
+#. native.npc.tomb_night_ghoul gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -1199,6 +1200,10 @@ msgstr ""
 
 #: scenes/world/choyin/choyin_tree_hollow.tscn
 msgid "洞壁 · 攀上去"
+msgstr ""
+
+#: scenes/world/choyin/choyin_tree_hollow.tscn
+msgid "土层 · 细看"
 msgstr ""
 
 #. es2:d/choyin/hollow short
@@ -5735,6 +5740,10 @@ msgstr ""
 
 #: core/conditions/effects/snake_poison_condition_effect.gd
 msgid "蛇毒"
+msgstr ""
+
+#: core/content/content_catalog_builder.gd
+msgid "%s.journal: no entry '%s' on the 任务 page"
 msgstr ""
 
 #. an item with no description of its own: its name and its ES2 id, e.g. 草鞋(Sandals)。
@@ -14340,7 +14349,8 @@ msgstr ""
 #. es2:d/chuenyu/obj/qiwine unit
 #. es2:d/green/npc/obj/ricewine unit
 #. es2:d/green/obj/jade unit
-#: data/common/items.json data/snow/items.json data/latemoon/items.json data/sanyen/items.json data/choyin/items.json data/canyon/items.json data/village/items.json data/chuenyu/items.json data/green/items.json
+#. native:choyin/old_amulet unit
+#: data/common/items.json data/snow/items.json data/latemoon/items.json data/sanyen/items.json data/choyin/items.json data/canyon/items.json data/village/items.json data/chuenyu/items.json data/green/items.json data/native/items.json
 msgid "个"
 msgstr ""
 
@@ -17585,6 +17595,7 @@ msgstr ""
 #. choyin.silk_bag region
 #. choyin.windspring region
 #. choyin.taolin region
+#. choyin.general region
 #. main.chapter5 region
 #. ending cards.title
 #. buxuan place
@@ -25689,6 +25700,108 @@ msgstr ""
 msgid "你读着树上的字条找路，走出了曼雩台东边的桃林。"
 msgstr ""
 
+#. choyin.general title
+#. choyin.npc.boss inquiry topic
+#. choyin.npc.scholar inquiry topic
+#: data/common/journal.json data/choyin/npcs.json
+msgid "火龙将军"
+msgstr ""
+
+#. choyin.general/boss text
+#: data/common/journal.json
+msgid "福林酒楼的汤掌柜说，黎将军一把火烧了骷髅妖怪，得胜回朝，封了侯。"
+msgstr ""
+
+#. choyin.general/scholar text
+#: data/common/journal.json
+msgid "桥上的书生说，县志里有将军入乔阴，有妖物伏诛，没有将军班师的那一页。"
+msgstr ""
+
+#. choyin.general/seller text
+#: data/common/journal.json
+msgid "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+msgstr ""
+
+#. choyin.general/statue text
+#: data/common/journal.json
+msgid "将军庙的高台上，将军像旁立着虎、豹、熊、鹰四位部属。虎、豹、熊各握一把黑木刀；鹰空着手，脸朝着庙门外。像座上的字只写到将军率兵与妖怪作战。"
+msgstr ""
+
+#. choyin.general/shrine text
+#: data/common/journal.json
+msgid "树王坟的小庙里，树王公的木像左手残缺，身上一条条白蚁的痕迹。树桩中间那个大洞，也像是从里头蛀出来的。"
+msgstr ""
+
+#. choyin.general/hay text
+#: data/common/journal.json
+msgid "树洞西头铺着一堆干草，有人睡过。"
+msgstr ""
+
+#. choyin.general/scent text
+#: data/common/journal.json
+msgid "树洞北头有一股浓郁的檀香。这棵树并不是檀木。"
+msgstr ""
+
+#. choyin.general/blade text
+#: data/common/journal.json
+msgid "树洞里得来的乌檀木刀，闻起来有一股淡淡的香气。"
+msgstr ""
+
+#. choyin.general/guay text
+#: data/common/journal.json
+msgid "将军庙门口的老太婆卖的红龟上，盖着一个印子：保境安民。"
+msgstr ""
+
+#. choyin.general/soil text
+#: data/common/journal.json
+msgid "树洞东头树根少的地方露着一片土，土色比别处新，像是填过的。"
+msgstr ""
+
+#. choyin.general/yield text
+#: data/common/journal.json
+msgid "戴着老太婆的平安符下树洞，洞里有什么东西向两边让开了。"
+msgstr ""
+
+#. choyin.general/crone text
+#: data/common/journal.json
+msgid "庙门口的老太婆并不耳背。她说将军没有回来：他把妖怪引进树心，连人带妖封在树根底下，虎、豹、熊三位跟着下去了。上来的那一个留了一句话：香不能断，土不能动。"
+msgstr ""
+
+#. choyin.general/dug text
+#: data/common/journal.json
+msgid "你挖开了树洞东头的土。底下有东西动了一下，三把乌檀木刀自己立起来，插进了翻开的土里。"
+msgstr ""
+
+#. choyin.general/filled text
+#: data/common/journal.json
+msgid "你打退了夜里上到石台的鬼卒，把土填了回去。三把木刀还插在土里，握刀的再没有回来。"
+msgstr ""
+
+#. choyin.general/filled deed
+#: data/common/journal.json
+msgid "挖开了树王坟底下的封土，又亲手填了回去"
+msgstr ""
+
+#. choyin.general/changed text
+#: data/common/journal.json
+msgid "你下了树洞，把老太婆的香插在土前，点着了。"
+msgstr ""
+
+#. choyin.general/amulet text
+#: data/common/journal.json
+msgid "老太婆把自己戴了一辈子的旧平安符给了你。符的背面有一个字：鹰。"
+msgstr ""
+
+#. choyin.general/amulet deed
+#: data/common/journal.json
+msgid "替火龙将军庙前的老太婆下树王坟换了香"
+msgstr ""
+
+#. choyin.general/told text
+#: data/common/journal.json
+msgid "你把将军没有回来的事告诉了汤掌柜。"
+msgstr ""
+
 #. guye.mountain/rope text
 #: data/common/journal.json
 msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
@@ -28681,6 +28794,31 @@ msgstr ""
 #. ending cards.lines.text
 #: data/story/epilogue.json
 msgid "唤首那一夜，玄冥子没有下湖——他等的是商玦回不来。北麓的黑砖道观里，添灯的人换成了他。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "乔阴人还是说，火龙将军得胜回朝，封了侯。入秋的时候，有人替庙门口的老太婆下了一趟树洞，上来时袖口一股檀香。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "乔阴人现在说，将军没有回来。火龙将军庙的香火反倒旺了，从将军脚底下走过的人，会抬头看一眼。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "树王坟的洞里，三把乌檀木刀插在一块填过的土上，握刀的没有回来。这件事，乔阴没有人知道。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "乔阴人现在说，将军没有回来，守了他两百年的三个人也不在了。庙门口的老太婆，还在卖她的平安符。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "树王坟的石台，入夜以后没有人敢走了。"
 msgstr ""
 
 #. ending cards.lines.text
@@ -46644,7 +46782,8 @@ msgid "人灵「区冥」"
 msgstr ""
 
 #. latemoon.npc.upstar.statue title
-#: data/latemoon/npcs.json
+#. choyin.altar.landmark.statue name
+#: data/latemoon/npcs.json data/choyin/world.json
 msgid "神像"
 msgstr ""
 
@@ -48495,6 +48634,16 @@ msgid ""
 "卖包子的吆喝道：包子！热腾腾的包子！\n"
 msgstr ""
 
+#. choyin.npc.dumpling_seller inquiry topic
+#: data/choyin/npcs.json
+msgid "老太婆"
+msgstr ""
+
+#. choyin.npc.dumpling_seller inquiry.老太婆.rules.say
+#: data/choyin/npcs.json
+msgid "将军庙门口卖符那个？耳朵背，卖东西倒不含糊。一年到头她就一天不出摊，入秋的时候。第二天回来，指甲缝里都是土。"
+msgstr ""
+
 #. choyin.npc.boss name
 #: data/choyin/npcs.json
 msgid "汤掌柜"
@@ -48535,6 +48684,49 @@ msgstr ""
 #: data/choyin/npcs.json data/city/npcs.json
 msgid ""
 "这里就是，客倌是第一次来吗？\n"
+msgstr ""
+
+#. choyin.npc.boss inquiry.火龙将军.rules.say
+#: data/choyin/npcs.json
+msgid "这几天楼上楼下都在说这件事。说来也怪，庙里的香火倒比从前旺了，红龟一早就卖空。"
+msgstr ""
+
+#. choyin.npc.boss inquiry.火龙将军.rules.say
+#: data/choyin/npcs.json
+msgid "黎将军？两百年前就在咱们这儿扎的营。一把火烧得那骷髅妖怪灰都不剩，得胜回朝，封了侯。小店这块地，当年是将军的伙房。"
+msgstr ""
+
+#. choyin.npc.boss inquiry topic
+#: data/choyin/npcs.json
+msgid "将军没有回来"
+msgstr ""
+
+#. choyin.npc.boss inquiry.将军没有回来.confirm
+#: data/choyin/npcs.json
+msgid ""
+"把将军没有回来的事告诉汤掌柜。\n"
+"酒楼里的话传得快，过不了几天全城都会知道。\n"
+"要说吗？"
+msgstr ""
+
+#. choyin.npc.boss inquiry.将军没有回来.rules.say
+#: data/choyin/npcs.json
+msgid "听你说过了。小店的说书先生已经在改词了。"
+msgstr ""
+
+#. choyin.npc.boss inquiry.将军没有回来.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "手里的算盘停了。"
+msgstr ""
+
+#. choyin.npc.boss inquiry.将军没有回来.rules.lines.say
+#: data/choyin/npcs.json
+msgid "没回来？庙里供了两百年，供的是一个没回来的人？"
+msgstr ""
+
+#. choyin.npc.boss inquiry.将军没有回来.rules.lines.say
+#: data/choyin/npcs.json
+msgid "这话我得跟楼上的客人说说。"
 msgstr ""
 
 #. choyin.npc.boss inquiry.武官.rules.say
@@ -48923,6 +49115,151 @@ msgid ""
 "老身隐隐约约地听说过什么‘草’啊，‘狮子’的，具体的也就不知了。\n"
 msgstr ""
 
+#. choyin.npc.crone inquiry topic
+#: data/choyin/npcs.json
+msgid "三把木刀"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "土填回去了。刀还在，握刀的不在了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "老身这辈子的香，算是上完了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "抬起头，头一回正眼看你。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "你动了土。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "夜里上石台去。上来什么，打回去什么。然后下去，把土填上。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "别的，老婆子帮不了你。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.say
+#: data/choyin/npcs.json
+msgid "明年入秋，老身要是还在，再托你一回。要是不在了，香在竹篓底下，你知道插在哪儿。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "凑近闻了闻你的袖口。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "是那股味道。他们让你过去了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "从领口里拽出一根磨成褐色的线，解了半天。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "这个你拿着。我爹给我的，他爹给他的。往后你下去，他们不拦你。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.say
+#: data/choyin/npcs.json
+msgid "香插在东头那片土前面。别的什么都别动。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.say
+#: data/choyin/npcs.json
+msgid "老身等了三年，没等到一个下得去的。你要是肯，就问老身要香。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "抱着竹篓的手停住了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "你下去过了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "老婆子耳朵不背。背了几十年，是因为来问的人，问完了都想下去挖。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "将军没有回来。那东西把树王从里头蛀空了，将军把它引进树心，连人带妖，封在根底下。虎、豹、熊三位跟着下去了，没有上来。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "上来的只有一个，带了一句话：香不能断，土不能动。庙是他修的，符是他画的。刀是乌檀的，要拿檀香年年熏着才不朽。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "他是我家祖上。到老身这一辈，下不去那个洞了。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.三把木刀.rules.lines.say
+#: data/choyin/npcs.json
+msgid "底下那东西是死是活，老身不知道。你想怎么办？"
+msgstr ""
+
+#. choyin.npc.crone inquiry topic
+#: data/choyin/npcs.json
+msgid "换香"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.say
+#: data/choyin/npcs.json
+msgid "香换过了。老身闻得出来。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.say
+#: data/choyin/npcs.json
+msgid "香，老身自己想办法。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.say
+#: data/choyin/npcs.json
+msgid "土都动了，香还有什么用。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.say
+#: data/choyin/npcs.json
+msgid "香在你手里了。洞东头，露着土的地方。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.lines.emote
+#: data/choyin/npcs.json
+msgid "从竹篓最底下摸出一束香，红线扎着。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.lines.say
+#: data/choyin/npcs.json
+msgid "洞东头，树根少、露着土的地方。插在土前面，点上。"
+msgstr ""
+
+#. choyin.npc.crone inquiry.换香.rules.lines.say
+#: data/choyin/npcs.json
+msgid "把符戴上再下去。他们认得那个结。"
+msgstr ""
+
 #. choyin.npc.crone relay_ask.say
 #: data/choyin/npcs.json
 msgid "对不起，老婆子耳背，$RESPECT您是想买东西吧？这儿有价钱 ...."
@@ -48965,6 +49302,16 @@ msgstr ""
 #: data/choyin/npcs.json
 msgid ""
 "一个看起来相当斯文的书生，正拿著一本书摇头晃脑地读著。\n"
+msgstr ""
+
+#. choyin.npc.scholar inquiry.火龙将军.rules.say
+#: data/choyin/npcs.json
+msgid "学生把那一页补上了。只写了一行：将军入树，不复出。"
+msgstr ""
+
+#. choyin.npc.scholar inquiry.火龙将军.rules.say
+#: data/choyin/npcs.json
+msgid "学生翻过县志。黎将军率兵入乔阴，有；妖物伏诛，有；将军班师——这一页没有。不是缺页，是从来没有写。"
 msgstr ""
 
 #. choyin.npc.girl name
@@ -50017,6 +50364,11 @@ msgid ""
 "一个高大的身影，看起来像是个人，不过 ....\n"
 msgstr ""
 
+#. choyin.npc.shadow greeting.rules.steps.line
+#: data/choyin/npcs.json
+msgid "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"
+msgstr ""
+
 #. choyin.npc.lion name
 #: data/choyin/npcs.json
 msgid "护草神兽"
@@ -50710,6 +51062,21 @@ msgid ""
 "你注意到石狮的额头上刻著一个「举」字，不知是何用意？\n"
 msgstr ""
 
+#. choyin.altar.landmark.statue long
+#: data/choyin/world.json
+msgid ""
+"火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n"
+"旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n"
+msgstr ""
+
+#. choyin.altar.landmark.statue looks.long
+#: data/choyin/world.json
+msgid ""
+"火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n"
+"旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n"
+"像前多了一盏长明灯，灯油是新添的。\n"
+msgstr ""
+
 #. choyin.tree_tomb.landmark.hole name
 #: data/choyin/world.json
 msgid "大洞"
@@ -50744,6 +51111,15 @@ msgid ""
 "一间砖砌的小庙，庙里供奉的当然就是「树王公」，你注意到庙里\n"
 "树王公的神像左手残缺不全，木刻的神像竟然有一条条白蚁的痕迹，和\n"
 "一般庙里金身神像给人的印象不太一样。\n"
+msgstr ""
+
+#. choyin.tree_tomb.landmark.shrine looks.long
+#: data/choyin/world.json
+msgid ""
+"一间砖砌的小庙，庙里供奉的当然就是「树王公」，你注意到庙里\n"
+"树王公的神像左手残缺不全，木刻的神像竟然有一条条白蚁的痕迹，和\n"
+"一般庙里金身神像给人的印象不太一样。\n"
+"不知是谁，在神像残缺的左手上缠了一圈红线。\n"
 msgstr ""
 
 #. choyin.fence.landmark.fence name
@@ -50976,6 +51352,131 @@ msgstr ""
 #. choyin.s_street1.drink name
 #: data/choyin/world.json
 msgid "大井"
+msgstr ""
+
+#. choyin.tomb1.soil name
+#: data/choyin/world.json
+msgid "土层"
+msgstr ""
+
+#. choyin.tomb1.soil act.verb
+#: data/choyin/world.json
+msgid "细看"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"土层前插着一束香，烧剩半截，香灰落在土上没有散。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"填回去的土比别处高出一块。三把乌檀木刀插在土里，刀柄朝上，没有人握着。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.ask
+#: data/choyin/world.json
+msgid "把挖开的土填回去？"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.choice
+#: data/choyin/world.json
+msgid "填回去"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你把翻出来的土一捧一捧推回去，踩实。底下那一点动静慢慢停了。三把木刀你没有拔，留在土里。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"翻开的土在一点一点往外拱，三把乌檀木刀插在上头压着。有一股冷气从土缝里往上走，走的是洞口的方向。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"树洞东头的树根比别处少，露着一片土。土色比洞里别处新，踩上去不实，像是填过的。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"你把手伸向那片土。洞里的风停了，有什么东西站到了你和土层中间。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.text
+#: data/choyin/world.json
+msgid "你手里有老太婆给的香。"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "把香插在土前"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你把香插在土层前面，点着了。檀香的味道慢慢盖过了洞里的土腥气。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"两边的黑暗里，有三个高大的影子各退了半步，像是让出一个上香的位置。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.text
+#: data/choyin/world.json
+msgid "这片土像是有人填过。"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "挖开它"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.confirm
+#: data/choyin/world.json
+msgid ""
+"挖开树洞东头的这片土。\n"
+"土色比别处新，像是有人填过；底下埋的是什么，没有人告诉过你。\n"
+"挖开了，就不只是填回去那么简单。要挖吗？"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.choice
+#: data/choyin/world.json
+msgid "挖开"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你用手和刀鞘把土一层层刨开。刨到一臂深，土是温的。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"底下有东西动了一下。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"三把乌檀木刀从黑暗里自己立了起来，一把接一把插进翻开的土里，压住了。握刀的影子没有再出现。\n"
+msgstr ""
+
+#. choyin.tomb1.soil act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"一股冷气贴着洞壁，往洞口上面去了。\n"
 msgstr ""
 
 #. choyin.tree_tomb.guijiu name
@@ -53144,6 +53645,7 @@ msgstr ""
 #. native.npc.hell_runner_tomb name
 #. native.npc.hell_runner_finale name
 #. native.npc.toutuo_liuyun inquiry topic
+#. native.npc.tomb_night_ghoul name
 #: data/village/npcs.json data/niling/npcs.json data/native/npcs.json
 msgid "鬼卒"
 msgstr ""
@@ -62152,6 +62654,7 @@ msgstr ""
 #. native.npc.hell_runner long
 #. native.npc.hell_runner_tomb long
 #. native.npc.hell_runner_finale long
+#. native.npc.tomb_night_ghoul long
 #: data/niling/npcs.json data/native/npcs.json
 msgid ""
 "一个灰绿皮肤、面目狰狞的鬼卒，手里一柄钢叉。它的眼眶里没有眼珠，只有两点青火。\n"
@@ -62160,6 +62663,7 @@ msgstr ""
 #. native.npc.hell_runner chat_msg_combat
 #. native.npc.hell_runner_tomb chat_msg_combat
 #. native.npc.hell_runner_finale chat_msg_combat
+#. native.npc.tomb_night_ghoul chat_msg_combat
 #: data/niling/npcs.json data/native/npcs.json
 msgid ""
 "鬼卒喝道：孽障！随我赴阴司受审吧。\n"
@@ -62168,6 +62672,7 @@ msgstr ""
 #. native.npc.hell_runner chat_msg_combat
 #. native.npc.hell_runner_tomb chat_msg_combat
 #. native.npc.hell_runner_finale chat_msg_combat
+#. native.npc.tomb_night_ghoul chat_msg_combat
 #: data/niling/npcs.json data/native/npcs.json
 msgid ""
 "鬼卒的钢叉带起一股腥风。\n"
@@ -62176,6 +62681,7 @@ msgstr ""
 #. native.npc.hell_runner vanishes.line
 #. native.npc.hell_runner_tomb vanishes.line
 #. native.npc.hell_runner_finale vanishes.line
+#. native.npc.tomb_night_ghoul vanishes.line
 #: data/niling/npcs.json data/native/npcs.json
 msgid "鬼卒一声不响地散成一股黑烟，钢叉当啷掉在地上。"
 msgstr ""
@@ -83010,6 +83516,38 @@ msgstr ""
 #: data/native/items.json
 msgid ""
 "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
+msgstr ""
+
+#. native:choyin/sandal_incense name
+#: data/native/items.json
+msgid "一束檀香"
+msgstr ""
+
+#. native:choyin/sandal_incense long
+#: data/native/items.json
+msgid ""
+"一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"
+msgstr ""
+
+#. native:choyin/sandal_incense unit
+#: data/native/items.json
+msgid "束"
+msgstr ""
+
+#. native:choyin/sandal_incense no_drop
+#: data/native/items.json
+msgid "这是老太婆托你带下树洞的香，不能随便丢。"
+msgstr ""
+
+#. native:choyin/old_amulet name
+#: data/native/items.json
+msgid "旧平安符"
+msgstr ""
+
+#. native:choyin/old_amulet long
+#: data/native/items.json
+msgid ""
+"一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr ""
 
 #. tiers.after_hint

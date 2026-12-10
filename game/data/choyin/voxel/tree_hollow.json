@@ -31,6 +31,9 @@
     {"kind": "cobweb", "at": [480, 40], "size": [32, 16], "elevation": 2.8},
     {"kind": "tracks", "at": [384, 400], "size": [200, 120], "note": "tomb2.c: 似乎有人睡过的样子 — feet in the rot"},
     {"kind": "stains", "at": [440, 300], "size": [100, 160], "count": 4, "colors": ["7a6a4a", "8a7a5a"], "note": "tomb1.c: 东边的树根比较少, 露出一些土层"},
+    {"kind": "candles", "at": [478, 330], "size": [16, 12], "count": 3, "range": 2.4, "present": {"mark": "换了香"}, "note": "志怪甲 (DECISIONS「志怪甲」): the 老太婆's incense set before the soil, burning"},
+    {"kind": "stuck_swords", "at": [480, 322], "size": [40, 24], "count": 3, "colors": ["2a2622", "342e28", "221e1a"], "tassel": "2a2622", "present": {"mark": "挖开了土层"}, "note": "志怪甲: the three 乌檀木刀 that stood themselves in the soil once it was dug open, nobody holding them"},
+    {"kind": "stains", "at": [476, 330], "size": [64, 80], "count": 6, "colors": ["4a3a28", "3e3020", "56442e"], "present": {"mark": "挖开了土层"}, "note": "志怪甲: the soil turned over, darker than the rest"},
     {"kind": "glow", "at": [320, 60], "size": [16, 16], "color": "c8a070", "day": 0.5, "night": 0.6, "range": 4.0, "height": 1.0, "flicker": 0.1},
     {"kind": "bones", "at": [100, 340], "size": [40, 24], "note": "what the 鬼影 left"},
     {"kind": "straw_patch", "at": [120, 420], "size": [48, 32]}

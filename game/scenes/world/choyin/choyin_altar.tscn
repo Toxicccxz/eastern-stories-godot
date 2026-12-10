@@ -151,6 +151,15 @@ position_smoothing_speed = 6.0
 
 [node name="Interactions" type="Node2D" parent="."]
 
+[node name="StatueInteraction" type="Area2D" parent="Interactions"]
+position = Vector2(256, 160)
+collision_layer = 2
+script = ExtResource("landmark")
+landmark_id = &"choyin.altar.landmark.statue"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactions/StatueInteraction"]
+shape = SubResource("Rect_64_32")
+
 
 [node name="MapView" type="Node" parent="."]
 script = ExtResource("map_view")

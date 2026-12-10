@@ -5,7 +5,9 @@ extends Node3D
 ## each thing on the map that does something but may not look like it — a vine or a rope to climb,
 ## a tree, a stone to push, grass to part, a picture that teaches a dance (a landmark with an action,
 ## or one whose look teaches), and a room's own command the player has a branch for (ActService:
-## 泡澡, 静修, 摘瓜). A landmark that is only looked at and teaches nothing has none. So the player
+## 泡澡, 静修, 摘瓜). A landmark that is only looked at and teaches nothing has none, and one that
+## is only looked at loses its point once the player knows all it teaches (DECISIONS「志怪甲」: a
+## 细看点 read through is a sign again). So the player
 ## knows "there is something here" before walking up to it. Presentation only: it reads the 2D map's
 ## landmark areas and services and changes nothing; it stands beside the world (a child of the view,
 ## in the world's coordinates) like the quest marker.
@@ -29,6 +31,9 @@ const REFRESH_SECONDS: float = 0.5
 var points: Dictionary[StringName, MeshInstance3D] = {}
 var _phases: Dictionary[StringName, float] = {}
 var _acts: Dictionary[StringName, ActService] = {}
+## landmark id -> the marks a look-only landmark teaches: its point shows while one is lacking.
+var _lessons: Dictionary[StringName, Array] = {}
+var _map: WorldMapController
 var _clock: float = 0.0
 var _since_refresh: float = INF
 static var _texture: ImageTexture
@@ -37,6 +42,7 @@ static var _texture: ImageTexture
 ## A point over each landmark and room command of `map` worth one (see above).
 func build(map: WorldMapController) -> void:
 	name = "Glints"
+	_map = map
 	# Out of doors over whatever stands there (the tree a vine hangs from, the rock), so never
 	# hidden by it; indoors behind the walls and the roof like the room itself.
 	var materials: Array[StandardMaterial3D] = [_material(false), _material(true)]
@@ -47,6 +53,8 @@ func build(map: WorldMapController) -> void:
 		if landmark == null or not worth_a_glint(landmark):
 			continue
 		_add(landmark_id, _middle(map.landmark_areas[landmark_id]), materials[int(_outdoors(landmark.zone_id))], quad)
+		if only_teaches(landmark):
+			_lessons[landmark_id] = landmark.teaches
 	for service: WorldService in map.service_nodes:
 		if service is ActService:
 			_add(service.service_id(), service.anchor(), materials[int(_outdoors(service.definition.zone_id))], quad)
@@ -57,6 +65,17 @@ func build(map: WorldMapController) -> void:
 static func worth_a_glint(landmark: WorldLandmarkDefinition) -> bool:
 	var policy: Dictionary = WorldLandmarkDefinition.POLICIES.get(landmark.policy, {})
 	return not bool(policy.get("no_action", false)) or not landmark.teaches.is_empty()
+
+
+## A landmark that is only looked at, with something to teach: its point goes once that is known.
+static func only_teaches(landmark: WorldLandmarkDefinition) -> bool:
+	var policy: Dictionary = WorldLandmarkDefinition.POLICIES.get(landmark.policy, {})
+	return bool(policy.get("no_action", false)) and not landmark.teaches.is_empty()
+
+
+## Whether `marks` (the player's) lack one of what a landmark `teaches`.
+static func still_teaches(teaches: Array, marks: Dictionary[String, int]) -> bool:
+	return teaches.any(func(mark: String) -> bool: return int(marks.get(mark, 0)) == 0)
 
 
 ## Twinkles each point; all away while `hidden` (a show on a stage), a room command's while the
@@ -77,6 +96,10 @@ func advance(delta: float, hidden: bool) -> void:
 					continue
 				known = _acts[id].map.acts.facts()
 			points[id].visible = _acts[id].offers_player_given(known)
+		var player: WorldPlayerRuntimeState = null if _map == null else _map.player_runtime()
+		if player != null and player.state != null:
+			for id: StringName in _lessons:
+				points[id].visible = still_teaches(_lessons[id], player.state.marks)
 	for id: StringName in points:
 		var point: MeshInstance3D = points[id]
 		if not point.visible:

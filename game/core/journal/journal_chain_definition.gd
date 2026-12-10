@@ -19,6 +19,10 @@ var guide: bool = false
 ## Native (任务系统; DECISIONS「任务系统」): the 任务 page's column the chain is listed under
 ## (StoryQuestDefinition.LINES: main / faction / region / errand); "region" when unsaid.
 var line: String = StoryQuestDefinition.LINE_REGION
+## Native (志怪甲; DECISIONS「志怪甲」): a chain of hearsay — things seen and said that do not fit, which
+## nobody asked the player to look into. A topic one of its entries waits for is marked as LORE on
+## the 打听 list (淡玉色: worth hearing), not as LEADS (灯火黄: something moves on).
+var lore: bool = false
 
 
 ## The entry's saved key in CharacterState.journal.
@@ -33,6 +37,7 @@ static func from_record(reader: ContentRecordReader) -> JournalChainDefinition:
 	definition.region = reader.required_text("region")
 	definition.sources = reader.text_list("sources")
 	definition.guide = reader.boolean("guide", false)
+	definition.lore = reader.boolean("lore", false)
 	definition.line = reader.text("line", StoryQuestDefinition.LINE_REGION)
 	if not StoryQuestDefinition.LINES.has(definition.line):
 		reader.fail("line", "expected one of %s" % [StoryQuestDefinition.LINES])
