@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://runtime/world/world_landmark_area_2d.gd" id="landmark"]
 [ext_resource type="Script" path="res://runtime/world/world_passage_area_2d.gd" id="passage"]
 [ext_resource type="Script" path="res://runtime/world/world_physical_zone_area_2d.gd" id="zone"]
+[ext_resource type="Script" path="res://runtime/world/world_service_point.gd" id="service"]
 [ext_resource type="TileSet" path="res://scenes/world/common/placeholder_terrain_tileset.tres" id="terrain_tiles"]
 
 [sub_resource type="RectangleShape2D" id="StairsShape"]
@@ -58,6 +59,23 @@ offset_bottom = 285
 mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "云台"
+
+[node name="PlatformSpeak" type="Marker2D" parent="."]
+position = Vector2(192, 228)
+script = ExtResource("service")
+service_id = &"choyin.platform.speak"
+
+[node name="Visual" type="Polygon2D" parent="PlatformSpeak"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="PlatformSpeak"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "紫衣童子 · 开口"
+horizontal_alignment = 1
 
 [node name="Zones" type="Node2D" parent="."]
 
@@ -151,7 +169,7 @@ layout_path = "res://data/choyin/voxel/summit.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 136)
-metadata/look = {"kind": "jade_dais"}
+metadata/look = {"kind": "jade_dais", "flowers": false}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
