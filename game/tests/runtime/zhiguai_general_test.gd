@@ -252,8 +252,11 @@ func _test_dig(tree: SceneTree, session: WorldSessionController) -> void:
 	var blade: StringName = hollow.give_new_item_to_player(BLADE) # TEST-ONLY: what a shadow let fall
 	session.record_journal()
 	_check(not blade.is_empty() and state.journal.has("choyin.general/blade"), "the 乌檀木刀 in hand: its scent written down")
-	_clear(hollow, SHADOW) # TEST-ONLY: the three cut down
 	await _flee(tree, session)
+	for npc: NpcRuntimeState in hollow.npc_runtimes():
+		if npc.definition().definition_id == SHADOW and npc.exists_in_map:
+			npc.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY: the three beaten, and let live
+	await _settle(tree)
 	await _use(tree, hollow, SOIL, HOLLOW, false)
 	_check(ui.is_asking() and _index(ui, "挖开它") >= 0 and _index(ui, "把香插在土前") < 0, "nobody bars it now: it can be dug; no incense to set")
 	if _index(ui, "挖开它") < 0:
@@ -267,6 +270,7 @@ func _test_dig(tree: SceneTree, session: WorldSessionController) -> void:
 	session.record_journal()
 	_check(state.marks.get(DUG, 0) == 1 and _said(_recent(ui, 12), "底下有东西动了一下") and _said(_recent(ui, 12), "握刀的影子没有再出现"), "dug: something moved; the three blades stand in the soil")
 	_check(state.journal.has("choyin.general/dug") and not state.milestones.has("chain/choyin.general"), "written down; not seen through")
+	_check(_count_in(session, HOLLOW, SHADOW) == 0, "the three who lay beaten are gone with it: none gets up again")
 	await _use(tree, hollow, SOIL, HOLLOW)
 	_check(_said(_recent(ui, 3), "往外拱") and not ui.is_asking() and not state.marks.has(FILLED), "the soil heaves; not to be filled in before the night is dealt with")
 	# The 老太婆, who never spoke to this one, speaks once.

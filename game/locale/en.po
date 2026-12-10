@@ -46102,7 +46102,7 @@ msgstr "Three ebony sabers rise by themselves out of the dark, one after another
 msgid "一股冷气贴着洞壁，往洞口上面去了。\n"
 msgstr "A cold air creeps along the wall of the hollow and goes up and out toward the mouth.\n"
 
-msgid "一束檀香"
+msgid "檀香"
 msgstr "bundle of sandalwood incense"
 
 msgid "一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"

@@ -46025,7 +46025,7 @@ msgstr "Três sabres de ébano se erguem sozinhos da escuridão e, um após o ou
 msgid "一股冷气贴着洞壁，往洞口上面去了。\n"
 msgstr "Um ar frio corre rente à parede do oco e sobe, rumo à boca do oco.\n"
 
-msgid "一束檀香"
+msgid "檀香"
 msgstr "Maço de incenso de sândalo"
 
 msgid "一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"

@@ -45939,7 +45939,7 @@ msgstr "Tres sables de ébano se levantan solos de la oscuridad y se clavan uno 
 msgid "一股冷气贴着洞壁，往洞口上面去了。\n"
 msgstr "Un aire frío se pega a la pared del hueco y sube hacia la salida.\n"
 
-msgid "一束檀香"
+msgid "檀香"
 msgstr "Haz de incienso de sándalo"
 
 msgid "一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"

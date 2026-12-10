@@ -83520,7 +83520,7 @@ msgstr ""
 
 #. native:choyin/sandal_incense name
 #: data/native/items.json
-msgid "一束檀香"
+msgid "檀香"
 msgstr ""
 
 #. native:choyin/sandal_incense long

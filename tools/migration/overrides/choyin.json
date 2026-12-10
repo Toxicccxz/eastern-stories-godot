@@ -148,7 +148,7 @@
 		"choyin.npc.shadow": {
 			"ghost": true,
 			"ignores_when": {"any": [{"wearing": "es2:d/choyin/obj/amulet"}, {"mark": "换了香"}]},
-			"greeting": {"rules": [{"wears": "amulet", "not_mark": "影子让了路", "steps": [{"line": "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"}, {"mark": "影子让了路"}]}]}
+			"greeting": {"rules": [{"when": {"wearing": "es2:d/choyin/obj/amulet"}, "not_mark": "影子让了路", "steps": [{"line": "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"}, {"mark": "影子让了路"}]}]}
 		},
 		"choyin.npc.lion": {
 			"die_carries": { "item": "es2:d/choyin/obj/grass", "master": true }
