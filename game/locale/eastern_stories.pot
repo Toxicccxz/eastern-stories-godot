@@ -690,7 +690,7 @@ msgstr ""
 msgid "空无一物"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/shared_ui_nearby.gd
+#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/interaction_panel.gd ui/world/shared_ui_nearby.gd
 msgid "关闭"
 msgstr ""
 
@@ -5469,11 +5469,13 @@ msgstr ""
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
+#. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
 #. between two conditions on the HUD (蛇毒).
+#. joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd ui/world/character_sheet.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -9993,7 +9995,7 @@ msgid "交互"
 msgstr ""
 
 #. the 地图 page's pad and key hints at the foot of the 沙盘.
-#: presentation/layout/shared_gameplay_layout.gd ui/world/map_page.gd ui/world/shared_gameplay_ui.gd ui/world/shared_ui_nearby.gd
+#: presentation/layout/shared_gameplay_layout.gd ui/world/interaction_panel.gd ui/world/map_page.gd ui/world/shared_gameplay_ui.gd ui/world/shared_ui_nearby.gd
 msgid "查看"
 msgstr ""
 
@@ -10020,7 +10022,7 @@ msgstr ""
 msgid "行贿"
 msgstr ""
 
-#: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd ui/common/slot_list_panel.gd
+#: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd ui/common/slot_list_panel.gd ui/world/interaction_panel.gd
 msgid "返回"
 msgstr ""
 
@@ -11275,8 +11277,9 @@ msgstr ""
 msgid "你看到:"
 msgstr ""
 
+#. on a skill's opened ledger line: what pressing the line does (one lesson).
 #. guide.learn paragraphs
-#: runtime/world/services/teacher_service.gd data/common/codex.json
+#: runtime/world/services/teacher_service.gd ui/teacher/teacher_panel.gd data/common/codex.json
 msgid "请教"
 msgstr ""
 
@@ -11292,17 +11295,35 @@ msgid ""
 "你成了{family}第{generation}代弟子。往后向师父请教，就能学他会的武功；请教页写着每门能学到几级，武学页能打坐练内力。"
 msgstr ""
 
-#: runtime/world/services/vendor_service.gd ui/world/shop_front_panel.gd
-msgid "购买"
-msgstr ""
-
 #. what a container holds when it is sold: 红酒15份.
 #: runtime/world/services/vendor_service.gd
 msgid "{liquid}{portions}份"
 msgstr ""
 
+#. at the foot of a good's opened ledger line: %d how many of it the player carries already.
 #: runtime/world/services/vendor_service.gd
 msgid "买一%s"
+msgstr ""
+
+#. at the foot of a good's opened ledger line: %d how many of it the player carries already.
+#: runtime/world/services/vendor_service.gd
+msgid "身上已有 %d"
+msgstr ""
+
+#. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
+#. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
+#: runtime/world/services/vendor_service.gd ui/world/player_inventory_panel.gd
+msgid "钱袋：{coins}"
+msgstr ""
+
+#. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
+#. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
+#: runtime/world/services/vendor_service.gd ui/world/player_inventory_panel.gd
+msgid "空"
+msgstr ""
+
+#: runtime/world/services/vendor_service.gd ui/world/shop_front_panel.gd
+msgid "购买"
 msgstr ""
 
 #: runtime/world/services/vendor_service.gd
@@ -11793,6 +11814,16 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "精 {gin}（须大于消耗才可进步） · 可用潜能 {potential} · 实战经验 {exp}"
+msgstr ""
+
+#. a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
+#: ui/teacher/teacher_panel.gd
+msgid "%d 级"
+msgstr ""
+
+#. under a skill's opened ledger line on a teacher's 请教 page: {progress} points learned toward the next level, {cost} the 精 one lesson takes.
+#: ui/teacher/teacher_panel.gd
+msgid "学习进度 {progress} · 耗精 {cost}"
 msgstr ""
 
 #: ui/teacher/teacher_panel.gd ui/world/shared_ui_nearby.gd
@@ -12325,6 +12356,42 @@ msgstr ""
 msgid "卖断未执行，物品状态已变化；请重新选择。"
 msgstr ""
 
+#: ui/world/interaction_panel.gd
+msgid "身上看得见的"
+msgstr ""
+
+#. 查看's line after the pictures of what a keeper sells: %d how many kinds of goods.
+#: ui/world/interaction_panel.gd
+msgid "共 %d 样"
+msgstr ""
+
+#: ui/world/interaction_panel.gd
+msgid "卖的东西"
+msgstr ""
+
+#: ui/world/interaction_panel.gd
+msgid "能打听的事"
+msgstr ""
+
+#. the red seal between the two names on a fight's question page (凌雪 对 柳淳风): one character, "versus".
+#: ui/world/interaction_panel.gd
+msgid "对"
+msgstr ""
+
+#. what one holds on a fight's question page when no weapon is in hand.
+#: ui/world/interaction_panel.gd
+msgid "空手"
+msgstr ""
+
+#. 查看's line for something the rules refuse now: {action} the bookmark (切磋), {reason} why.
+#: ui/world/interaction_panel.gd
+msgid "{action}：{reason}"
+msgstr ""
+
+#: ui/world/interaction_panel.gd
+msgid "眼下做不了的"
+msgstr ""
+
 #: ui/world/inventory_sections.gd
 msgid "全部"
 msgstr ""
@@ -12337,7 +12404,7 @@ msgstr ""
 msgid "书籍"
 msgstr ""
 
-#: ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd
+#: ui/world/inventory_sections.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd
 msgid "杂物"
 msgstr ""
 
@@ -12963,16 +13030,6 @@ msgstr ""
 #. 背包 row seal for what is worn. Drawn only if ONE square-script character (汉字, かな, 한글: 穿); else write a word (worn) and the seal is plain.
 #: ui/world/player_inventory_panel.gd
 msgid "穿"
-msgstr ""
-
-#. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
-#: ui/world/player_inventory_panel.gd
-msgid "钱袋：{coins}"
-msgstr ""
-
-#. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
-#: ui/world/player_inventory_panel.gd
-msgid "空"
 msgstr ""
 
 #. 背包 tag, a small tile's name: a weapon's damage. One short word (Damage), the same the comparison line uses.

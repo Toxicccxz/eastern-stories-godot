@@ -45769,3 +45769,36 @@ msgstr "기가 거의 바닥입니다. 바닥나면 쓰러집니다. 이길 수 
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "왼쪽은 자세입니다. 공은 더 크게 상하게 하고, 방은 덜 아프게 맞고, 유주는 더 잘 피합니다. 전투 중에 자세를 바꾸면 한 수를 씁니다."
+
+msgid "身上已有 %d"
+msgstr "소지 %d"
+
+msgid "%d 级"
+msgstr "%d레벨"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "학습 진도 {progress} · 정 소모 {cost}"
+
+msgid "身上看得见的"
+msgstr "몸에 지닌 것"
+
+msgid "共 %d 样"
+msgstr "총 %d종"
+
+msgid "卖的东西"
+msgstr "파는 물건"
+
+msgid "能打听的事"
+msgstr "물어볼 수 있는 것"
+
+msgid "对"
+msgstr "대"
+
+msgid "空手"
+msgstr "맨손"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "지금은 할 수 없는 것"

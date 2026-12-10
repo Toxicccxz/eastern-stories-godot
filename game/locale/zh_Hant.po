@@ -45854,3 +45854,36 @@ msgstr "氣快見底了，打空就倒下。打不過就「逃跑」；換成「
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "左邊是姿態：攻傷得重，守挨打輕，遊走躲得多。戰鬥裡換一次佔一手。"
+
+msgid "身上已有 %d"
+msgstr "身上已有 %d"
+
+msgid "%d 级"
+msgstr "%d 級"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "學習進度 {progress} · 耗精 {cost}"
+
+msgid "身上看得见的"
+msgstr "身上看得見的"
+
+msgid "共 %d 样"
+msgstr "共 %d 樣"
+
+msgid "卖的东西"
+msgstr "賣的東西"
+
+msgid "能打听的事"
+msgstr "能打聽的事"
+
+msgid "对"
+msgstr "對"
+
+msgid "空手"
+msgstr "空手"
+
+msgid "{action}：{reason}"
+msgstr "{action}：{reason}"
+
+msgid "眼下做不了的"
+msgstr "眼下做不了的"

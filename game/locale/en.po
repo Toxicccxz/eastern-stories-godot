@@ -45846,3 +45846,36 @@ msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win,
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
+
+msgid "身上已有 %d"
+msgstr "You carry %d"
+
+msgid "%d 级"
+msgstr "Level %d"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "Progress {progress} · Essence {cost}"
+
+msgid "身上看得见的"
+msgstr "Worn and carried"
+
+msgid "共 %d 样"
+msgstr "%d kinds"
+
+msgid "卖的东西"
+msgstr "For sale"
+
+msgid "能打听的事"
+msgstr "Things to ask about"
+
+msgid "对"
+msgstr "vs"
+
+msgid "空手"
+msgstr "Bare hands"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "Can't do right now"

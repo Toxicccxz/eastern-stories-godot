@@ -45683,3 +45683,36 @@ msgstr "Tu Qi está a punto de agotarse, y si se agota, caes. Si no puedes ganar
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "A la izquierda están las posturas: Ataque hiere más, Guardia recibe golpes más leves, Esquiva esquiva más. Cambiar de postura en combate cuesta un turno."
+
+msgid "身上已有 %d"
+msgstr "Ya llevas %d"
+
+msgid "%d 级"
+msgstr "Nivel %d"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "progreso {progress} · cuesta {cost} de Esencia"
+
+msgid "身上看得见的"
+msgstr "Lo que lleva a la vista"
+
+msgid "共 %d 样"
+msgstr "%d artículos"
+
+msgid "卖的东西"
+msgstr "En venta"
+
+msgid "能打听的事"
+msgstr "Temas para preguntar"
+
+msgid "对"
+msgstr "vs"
+
+msgid "空手"
+msgstr "A mano limpia"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "Por ahora no se puede"

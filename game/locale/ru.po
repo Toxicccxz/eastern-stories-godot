@@ -50448,3 +50448,36 @@ msgstr "Ци почти на исходе: иссякнет — вы упадё�
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "Слева — стойки: «Атака» бьёт сильнее, в «Защите» удары по вам слабее, «Манёвр» чаще уклоняется. Смена стойки в бою стоит один ход."
+
+msgid "身上已有 %d"
+msgstr "У вас уже: %d"
+
+msgid "%d 级"
+msgstr "ур. %d"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "прогресс {progress} · затраты Цзин: {cost}"
+
+msgid "身上看得见的"
+msgstr "На виду"
+
+msgid "共 %d 样"
+msgstr "Всего: %d"
+
+msgid "卖的东西"
+msgstr "Товары"
+
+msgid "能打听的事"
+msgstr "О чём можно расспросить"
+
+msgid "对"
+msgstr "vs"
+
+msgid "空手"
+msgstr "Без оружия"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "Сейчас нельзя"

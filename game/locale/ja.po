@@ -45757,3 +45757,36 @@ msgstr "気が尽きかけています。尽きると倒れます。勝てない
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "左は構えです。攻は与える傷が重く、守は受ける傷が軽く、遊撃はよくかわします。戦闘中に構えを変えると一手使います。"
+
+msgid "身上已有 %d"
+msgstr "所持 %d"
+
+msgid "%d 级"
+msgstr "%d 級"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "習得度 {progress} · 精の消費 {cost}"
+
+msgid "身上看得见的"
+msgstr "身につけているもの"
+
+msgid "共 %d 样"
+msgstr "全 %d 種"
+
+msgid "卖的东西"
+msgstr "売り物"
+
+msgid "能打听的事"
+msgstr "尋ねられること"
+
+msgid "对"
+msgstr "対"
+
+msgid "空手"
+msgstr "素手"
+
+msgid "{action}：{reason}"
+msgstr "{action}：{reason}"
+
+msgid "眼下做不了的"
+msgstr "今はできないこと"
