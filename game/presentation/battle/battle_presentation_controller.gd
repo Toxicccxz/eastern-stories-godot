@@ -1804,6 +1804,32 @@ func given_way() -> bool:
 	return _given_way
 
 
+## 新手提示 B (DECISIONS「新手提示」): the fight waits for the player's move and the panel stands
+## to be read — the opening and its card over, nothing being told or played, the panel back from
+## giving way, no question, the log shut, nobody waiting on 了结 / 放过 alone.
+func awaits_move() -> bool:
+	if not is_visible_in_tree() or not _projection.active or not _projection.turns_offered or not _projection.manual or not _projection.waiting:
+		return false
+	if _opening_pending or opening.running() or versus.showing() or _holding():
+		return false
+	if _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling():
+		return false
+	return not action_panel.is_asking() and not log_panel.visible and not _awaiting_choice()
+
+
+## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
+## buttons up (the card that holds them, or null).
+func choice_card() -> BattleParticipantCard:
+	if not is_visible_in_tree() or not _awaiting_choice() or not is_instance_valid(_wired_choice) or not _wired_choice.choice_row.is_visible_in_tree():
+		return null
+	return _wired_choice
+
+
+## 新手提示 B: the side panels' cards (0: the player's, 1: the other side's in focus), or null.
+func side_card(side: int) -> BattleParticipantCard:
+	return _panel_card(side)
+
+
 ## The band the fighters stand in while the panel has given way: between the side panels, from
 ## under the recent line (the title is gone) down to the action panel's top (the hints are gone).
 func _show_band() -> Rect2:

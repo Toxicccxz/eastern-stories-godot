@@ -438,8 +438,13 @@ func world_building() -> bool:
 
 ## The battle panel is on the screen (a fight, or the last lines of one).
 func battle_panel_shown() -> bool:
-	var panel: CanvasItem = get_node_or_null("BattlePresentationLayer/BattleSurface") as CanvasItem
+	var panel: CanvasItem = battle_panel()
 	return panel != null and panel.visible
+
+
+## The battle panel (the presentation's BattlePresentationController), or null.
+func battle_panel() -> CanvasItem:
+	return get_node_or_null("BattlePresentationLayer/BattleSurface") as CanvasItem
 
 
 func presentation_held(owner: StringName) -> bool:
