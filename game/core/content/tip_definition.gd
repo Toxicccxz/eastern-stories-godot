@@ -15,12 +15,25 @@ extends RefCounted
 ##   nothing a scene stages is still under way.
 ## - objective: the status card shows a 目标 or 建议 row.
 ## - menu: the menu window is open (not 系统, the shell's pause).
+## - arts: the menu shows the 武学 page.
+## - page: the interaction popup shows the page of its row `page_of` (the row's source text:
+##   请教, 购买), with no question on it.
+## - page_asks: the popup asks before the choice of its row `page_of` (拜师's confirm page). The
+##   one moment a tip shows over a question.
+## What the player's own state brings (新手提示 C; TipWorld reads it), walking about:
+## - gained: 实战经验 rose in this run.
+## - worn: 精, 气 or 神 is at or under TipWorld.WORN_SHARE of what it can come back to.
+## - supplies_low: 食物 or 饮水 is at or under TipWorld.LOW_SUPPLIES_SHARE of what the body holds.
+## - ghost: the player is a ghost (dead, past the death card).
+## - autosaved: the 已自动存档 line shows.
 ## In a fight (新手提示 B; TipFight reads the battle panel), where only these show:
 ## - fight: a fight goes on (its opening over, not yet ended).
 ## - fight_turn: the fight waits for the player's move, the panel standing to be read.
 ## - fight_choice: it waits on 了结 / 放过 with nobody else to strike.
 ## - fight_low: it goes on and the player's 气 is at or under three tenths (TipFight.LOW_SHARE).
-const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu", &"fight", &"fight_turn", &"fight_choice", &"fight_low"]
+const SHOWS_ON: Array[StringName] = [&"start", &"person_near", &"popup", &"asking", &"told", &"key_word", &"objective", &"menu", &"arts", &"page", &"page_asks", &"gained", &"worn", &"supplies_low", &"ghost", &"autosaved", &"fight", &"fight_turn", &"fight_choice", &"fight_low"]
+## The moments that are about one row of the interaction popup (`page_of` names it).
+const PAGE_MOMENTS: Array[StringName] = [&"page", &"page_asks"]
 ## The moments of a fight: nothing else shows in one, and these nowhere else.
 const FIGHT_PREFIX: String = "fight"
 
@@ -31,12 +44,13 @@ const FIGHT_PREFIX: String = "fight"
 ## - asked: an answer came (the dialogue box's line changed) or the box closed.
 ## - page_turned: the dialogue box went to another line or closed.
 ## - menu_opened / menu_closed / menu_tab: the menu opened / closed / showed another page.
+## - taught: a lesson was taken (潜能 was spent on one).
 ## - fight_move: the player chose a move in the fight.
 ## - fight_chosen: 了结 or 放过 was chosen (the question went after a press).
 ## - read: nothing to do; shown its whole time (FeelDefinition.tip_seconds()), it is learned.
 ## A window closing or a line changing counts only after the player pressed something (TipCoach).
 ## Any tip is also learned when clicked, and after MAX_SHOWS showings that ran out unlearned.
-const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"fight_move", &"fight_chosen", &"read"]
+const LEARNED_BY: Array[StringName] = [&"moved", &"popup_opened", &"popup_closed", &"asking", &"asked", &"page_turned", &"menu_opened", &"menu_closed", &"menu_tab", &"taught", &"fight_move", &"fight_chosen", &"read"]
 
 ## How it shows (DECISIONS「新手提示」, 引导步; owner 2026-12-03):
 ## - board: a board at the bottom right; the world goes on, and the board goes by itself.
@@ -54,6 +68,10 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - key_word: the first lit word of the dialogue box's line.
 ## - objective: the status card's 目标 and 建议 rows.
 ## - menu_button / menu_tabs: the HUD's 菜单 button; the menu window's tabs.
+## - vitals: the status card's 精, 气 and 神.
+## - page: the interaction popup's page (what the chosen row opened).
+## - arts_steps / arts_practice / arts_exercise: on the 武学 page, the 下一步 line; the chosen
+##   skill's 练习 buttons; 打坐's row.
 ## On the battle panel (a fight's tips only; TipFight):
 ## - fight_hands: 「还剩 N 手」 and the strip's slots.
 ## - fight_moves: the move columns.
@@ -63,7 +81,7 @@ const STYLES: Array[StringName] = [&"board", &"guide"]
 ## - fight_exert: the 运功 menu (when one can be run).
 ## - fight_flee: 逃跑.
 ## - fight_choice: 了结 / 放过 on the fallen one's panel.
-const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flee", &"fight_choice"]
+const TARGETS: Array[StringName] = [&"", &"player", &"person", &"popup_row", &"topics", &"dialogue", &"key_word", &"objective", &"menu_button", &"menu_tabs", &"vitals", &"page", &"arts_steps", &"arts_practice", &"arts_exercise", &"fight_hands", &"fight_moves", &"fight_foe", &"fight_self", &"fight_ring", &"fight_stances", &"fight_exert", &"fight_flee", &"fight_choice"]
 
 ## A tip that ran out unlearned comes back the next time its moment comes; this many such showings
 ## count as learned (it does not come back each time the game starts). Boards only.
@@ -86,6 +104,8 @@ var style: StringName = &"board"
 ## TARGETS ("" for none) and, for popup_row, the row.
 var target: StringName = &""
 var target_key: String = ""
+## PAGE_MOMENTS: the popup row the moment is about (its source text).
+var page_of: String = ""
 ## A guide: the input actions that pass while it shows (`move` is the four walking directions);
 ## everything else waits. One learned by `read` passes interact and ui_accept, which go on.
 var allows: Array[StringName] = []
@@ -105,6 +125,7 @@ static func from_record(reader: ContentRecordReader) -> TipDefinition:
 	definition.style = StringName(reader.text("style", "board"))
 	definition.target = StringName(reader.text("points_at"))
 	definition.target_key = reader.text("points_at_row")
+	definition.page_of = reader.text("page_of")
 	for token: String in reader.text_list("allows"):
 		definition.allows.append_array(token_actions(token))
 	definition.keeps_focus = reader.boolean("keeps_focus", false)
@@ -122,6 +143,8 @@ static func from_record(reader: ContentRecordReader) -> TipDefinition:
 		definition.allows = [&"interact", &"ui_accept"]
 	if not SHOWS_ON.has(definition.shows_on):
 		reader.fail("shows_on", "one of %s" % ", ".join(SHOWS_ON))
+	if PAGE_MOMENTS.has(definition.shows_on) != (not definition.page_of.is_empty()):
+		reader.fail("page_of", "the popup row of a page or page_asks moment, and of nothing else")
 	if not definition.target.is_empty() and String(definition.target).begins_with(FIGHT_PREFIX) != definition.in_fight():
 		reader.fail("points_at", "a fight's tip points at the battle panel, and no other does")
 	if not LEARNED_BY.has(definition.learned_by):

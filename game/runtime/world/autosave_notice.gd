@@ -6,3 +6,6 @@ extends RefCounted
 ## failed one is told either way. The application settings set it once loaded and on 应用.
 
 static var shown: bool = true
+
+## The line a finished autosave is told with (the host's toast; 新手提示 C reads for it).
+const SAVED_LINE: String = "已自动存档"
