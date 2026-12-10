@@ -135,6 +135,8 @@ func _ready() -> void:
 		var line := LedgerRow.new()
 		line.name = "Learn_" + String(skill_id)
 		line.custom_minimum_size.y = 44
+		line.theme_type_variation = &""
+		line.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.pressed.connect(_learn.bind(skill_id))
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(line)
@@ -596,8 +598,14 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 		# Right under the run's stop line, where the eye is.
 		_place_rest(progress)
 	var focus: Button = rest_button if tired and rest_button.visible and not rest_button.disabled else run_buttons.get(_run_skill)
-	if focus != null and focus.is_visible_in_tree():
+	if focus == null:
+		return
+	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
+	if focus.is_visible_in_tree():
 		focus.grab_focus()
+	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
+		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
+		line.focus_companion(focus)
 
 
 func _show_last() -> void:

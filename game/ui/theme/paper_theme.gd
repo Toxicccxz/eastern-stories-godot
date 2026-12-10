@@ -10,8 +10,6 @@ extends Theme
 ## dress() rewrites the light colours a page set on its own labels for the dark window (gold,
 ## bone, a pale warning) in ink, undress() puts them back when the page leaves the paper.
 
-## A jade that reads on paper (GameTheme's LORE is for the dark window).
-const INK_LORE := Color("2f6a55")
 ## Marks a label dress() rewrote: [the colour it had, the ink it got].
 const INKED: StringName = &"paper_ink"
 ## Marks a plain button dress() made a plaque.
@@ -123,7 +121,7 @@ static func ink_for(colour: Color) -> Color:
 	if colour.r > colour.g + 0.18 and colour.r > colour.b + 0.18:
 		return UiPalette.INK_WORSE
 	if colour.g > colour.r + 0.08 and colour.g >= colour.b:
-		return INK_LORE
+		return UiPalette.INK_LORE
 	if colour.is_equal_approx(UiPalette.BONE) or colour.is_equal_approx(UiPalette.LIGHT_TEXT):
 		return UiPalette.INK
 	return UiPalette.INK_SOFT

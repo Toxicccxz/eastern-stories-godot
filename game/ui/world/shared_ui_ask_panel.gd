@@ -194,7 +194,7 @@ static func _style_topic(button: Button, standing: NpcInquiry.Standing, on_paper
 			NpcInquiry.Standing.LEADS:
 				button.add_theme_color_override(state, UiPalette.LACQUER if on_paper else UiPalette.GOLD)
 			NpcInquiry.Standing.LORE:
-				button.add_theme_color_override(state, PaperTheme.INK_LORE if on_paper else UiPalette.LORE)
+				button.add_theme_color_override(state, UiPalette.INK_LORE if on_paper else UiPalette.LORE)
 			NpcInquiry.Standing.SPENT:
 				button.add_theme_color_override(state, UiPalette.SEPIA if on_paper else UiPalette.MUTED)
 
@@ -257,14 +257,23 @@ func _ask_topic(topic: String) -> void:
 		confirm = ""
 	if not confirm.is_empty():
 		# TRANSLATORS: the confirm's choice for asking an NPC a topic it may turn on the player for.
-		_ui.questions.ask_first(tr(confirm), tr("问"), _ask_now.bind(topic), map.can_ask_selected, Callable(), tr(topic))
+		# On paper the question takes the page: either way the topics come back after it.
+		_ui.questions.ask_first(tr(confirm), tr("问"), _ask_now.bind(topic), map.can_ask_selected, _back_to_paper if _on_paper else Callable(), tr(topic))
 		return
 	_ask_now(topic)
+
+
+## The topics on the popup's paper again, after a question that took their page.
+func _back_to_paper() -> void:
+	if _on_paper and not _shown() and _ui.interaction_open():
+		open_ask()
 
 
 func _ask_now(topic: String) -> void:
 	var map := _session.active_map() as WorldMapController
 	if map != null:
+		# Asked after a confirm on paper: the answer is written where any other is.
+		_back_to_paper()
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.ask_selected(topic)
 		# On paper the answer alone (ask.c's 你向…打听 is what was just pressed), written out.

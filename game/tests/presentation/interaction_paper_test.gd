@@ -27,7 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 func _test_ink() -> void:
 	check(PaperTheme.ink_for(UiPalette.GOLD) == UiPalette.LACQUER and PaperTheme.ink_for(UiPalette.BONE) == UiPalette.INK and PaperTheme.ink_for(UiPalette.INK_SOFT) == UiPalette.INK_SOFT, "gold is a seal's red on paper, bone is ink, what reads already stays")
-	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == PaperTheme.INK_LORE, "a pale warning and the pale jade get their inks")
+	check(PaperTheme.ink_for(UiPalette.WARNING) == UiPalette.INK_WORSE and PaperTheme.ink_for(UiPalette.LORE) == UiPalette.INK_LORE, "a pale warning and the pale jade get their inks")
 	var page := VBoxContainer.new()
 	var gold := Label.new()
 	gold.add_theme_color_override("font_color", UiPalette.GOLD)
@@ -102,6 +102,21 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(row._aside_over and is_equal_approx(row._opened(), opened + LedgerRow.ASIDE_LINE) and is_equal_approx(row.custom_minimum_size.y, LedgerRow.LINE + row._opened()), "a long aside: its own line over the plates, the line taller by it")
 	row.aside = ""
 	row._process(0.02)
+	# The keys go between the line and a companion at its foot; off paper those ways are let go.
+	check(row.get_node_or_null(row.focus_neighbor_right) == beside and beside.get_node_or_null(beside.focus_neighbor_left) == row, "right of the line is its companion, left of it the line")
+	# The focus promised to a companion of a closed line: the line takes it, opens, hands it on.
+	other.grab_focus()
+	for i: int in 30:
+		row._process(0.02)
+		other._process(0.02)
+	check(not beside.visible, "closed: the companion away")
+	row.focus_companion(beside)
+	check(row.has_focus(), "the line takes the focus first")
+	for i: int in 30:
+		row._process(0.02)
+		other._process(0.02)
+	check(beside.visible and beside.has_focus() and row.read(), "opened: the companion has the focus")
+	row.grab_focus()
 	beside.grab_focus()
 	row._process(0.02)
 	check(row.read() and beside.visible, "the focus on its companion keeps it open")
@@ -114,6 +129,7 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(not other.read(), "a line that cannot be pressed does not open")
 	row.ledger = false
 	check(not row.has_theme_stylebox_override("normal") and is_equal_approx(row.custom_minimum_size.y, row.plain_height) and beside.visible, "off paper again: the row it was")
+	check(row.focus_neighbor_right.is_empty() and beside.focus_neighbor_left.is_empty() and row.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and the paper's ways between them are let go")
 	holder.queue_free()
 	await tree.process_frame
 
@@ -182,5 +198,28 @@ func _test_panel(tree: SceneTree) -> void:
 	await tree.process_frame
 	var pick: Button = panel.button_of("拾取")
 	check(panel.form() == InteractionPanel.Form.SLIP and pick != null and pick.visible and not look.visible, "a thing is a slip: its action a plaque, no 查看 bookmark")
+	# Plaques that do not fit one row (three actions, long words in another language) wrap:
+	# every one shown and inside the panel, none under 关闭.
+	var turns: Array[InteractionOption] = []
+	for word: String in ["Turn the dial clockwise", "Turn the dial counterclockwise", "Press the dial down"]:
+		var turn := InteractionOption.new(word, Callable())
+		turn.accent = true
+		turns.append(turn)
+	panel.show_thing([], ["一个凸起。"], turns)
+	for i: int in 40:
+		panel._process(0.05)
+	await tree.process_frame
+	await tree.process_frame
+	var close: Control = panel.find_child("Close", true, false) as Control
+	var plaques: Array[Button] = []
+	for word: String in ["Turn the dial clockwise", "Turn the dial counterclockwise", "Press the dial down"]:
+		plaques.append(panel.button_of(word))
+	var rows_seen: Dictionary[float, bool] = {}
+	var all_fit: bool = true
+	for plaque: Button in plaques:
+		rows_seen[plaque.position.y] = true
+		all_fit = all_fit and plaque.visible and plaque.modulate.a == 1.0 and Rect2(Vector2.ZERO, panel.size).encloses(plaque.get_rect()) and not plaque.get_rect().intersects(close.get_rect())
+	check(all_fit and rows_seen.size() >= 2, "three long plaques wrap into rows, all shown: %s" % [plaques.map(func(plaque: Button) -> Rect2: return plaque.get_rect())])
+	check(not plaques[0].get_rect().intersects(plaques[1].get_rect()) and not plaques[1].get_rect().intersects(plaques[2].get_rect()), "none over another")
 	panel.queue_free()
 	await tree.process_frame

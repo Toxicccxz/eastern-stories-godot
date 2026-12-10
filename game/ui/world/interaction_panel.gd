@@ -147,7 +147,7 @@ class Sheet extends Control:
 		if rule_at >= 0.0 and rule_at < sheet.size.y - 12.0:
 			draw_rect(Rect2(sheet.position.x + inset, sheet.position.y + rule_at, sheet.size.x - inset * 2.0, 2.0), UiPalette.LACQUER)
 		if turn < 1.0:
-			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 8.0 + (sheet.size.y - 30.0) * turn, sheet.size.x - 10.0, 14.0), Color(1.0, 1.0, 1.0, 0.35 * (1.0 - turn)))
+			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 8.0 + (sheet.size.y - 30.0) * turn, sheet.size.x - 10.0, 14.0), Color(UiPalette.PAPER_SHEEN, 0.35 * (1.0 - turn)))
 		draw_rect(Rect2(0.0, 0.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
 		draw_rect(Rect2(0.0, sheet.end.y - 2.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
 
@@ -274,6 +274,9 @@ const SLIP_WIDTH: float = 500.0
 const HEAD: float = 68.0
 const INSET: float = 26.0
 const FOOT: float = 22.0
+## A slip's plaques: their height, and from one row of them to the next.
+const PLAQUE_TALL: float = 40.0
+const PLAQUE_STEP: float = 48.0
 ## A slip's turning model.
 const MODEL: int = 96
 const OPEN_SECONDS: float = 0.45
@@ -940,10 +943,17 @@ func _chip(item: StringName, text: String) -> Chip:
 
 
 func _on_icon(_id: StringName, _texture: Texture2D) -> void:
-	for chip: Node in _page.find_children("Chip*", "", true, false):
-		(chip as Control).update_minimum_size()
-		(chip as Control).queue_redraw()
+	_redraw_chips(_page)
 	_versus.queue_redraw()
+
+
+func _redraw_chips(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Chip:
+			(child as Chip).update_minimum_size()
+			(child as Chip).queue_redraw()
+		else:
+			_redraw_chips(child)
 
 
 ## A slip's turning model: made on the first thing that has one.
@@ -1063,7 +1073,21 @@ func _arrange() -> void:
 		# A second line takes the label's own pitch (the face's height and the theme's gap).
 		kind_pitch = kind_font.get_height(kind_px) + _kind_label.get_theme_constant(&"line_spacing")
 	var head: float = (MODEL + 22.0) if with_model else HEAD + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
-	var foot: float = FOOT + 40.0 + 14.0 if slip else FOOT
+	# A slip's plaques stand in rows at its foot; one that does not fit beside 关闭 starts the
+	# next row (三个动作的地标, longer words in another language).
+	var plaque_at: Array[Vector2] = []
+	var plaque_rows: int = 1
+	var plaque_line: float = maxf(inner - _close.get_combined_minimum_size().x - 8.0, 1.0)
+	if slip:
+		var along: float = 0.0
+		for button: Bookmark in _buttons:
+			var plaque_wide: float = minf(button.wanted().x, plaque_line)
+			if along > 0.0 and along + plaque_wide > plaque_line:
+				plaque_rows += 1
+				along = 0.0
+			plaque_at.append(Vector2(along, (plaque_rows - 1) * PLAQUE_STEP))
+			along += plaque_wide + 10.0
+	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else FOOT
 	var longest: float = room.size.y - (0.0 if slip else EDGE * 2.0)
 	var step: float = clampf((longest - MARKS_TOP - 14.0) / maxf(count, 1), CLOSE_STEP, MARK_STEP)
 	var shortest: float = minf(maxf(MARKS_TOP + (count - 1) * step + (step - 6.0) + 14.0, 200.0), longest) if not slip else 0.0
@@ -1098,16 +1122,15 @@ func _arrange() -> void:
 	_marks.position = Vector2.ZERO
 	_marks.size = size
 	if slip:
-		var at := Vector2(paper_x + INSET, paper_y + _wanted - FOOT - 40.0)
+		var at := Vector2(paper_x + INSET, paper_y + _wanted - FOOT - PLAQUE_TALL - (plaque_rows - 1) * PLAQUE_STEP)
 		var end: float = paper_x + paper_w - INSET
 		var close_wide: float = _close.get_combined_minimum_size().x
-		for button: Bookmark in _buttons:
-			var wide: float = button.wanted().x
-			button.position = at
-			button.size = Vector2(wide, 40.0)
-			button.visible = at.x + wide <= end - close_wide - 8.0
+		for index: int in _buttons.size():
+			var button: Bookmark = _buttons[index]
+			button.position = at + plaque_at[index]
+			button.size = Vector2(minf(button.wanted().x, plaque_line), PLAQUE_TALL)
+			button.visible = true
 			button.modulate.a = 1.0 if shown >= _wanted - 1.0 else 0.0
-			at.x += wide + 10.0
 		_close.position = Vector2(end - close_wide, paper_y + _wanted - FOOT - 36.0)
 		_close.size = Vector2(close_wide, 32.0)
 		_close.visible = shown >= _wanted - 1.0

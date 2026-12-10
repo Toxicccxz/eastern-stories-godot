@@ -224,6 +224,20 @@ func _test_world(tree: SceneTree) -> void:
 	(topics[0] as Button).pressed.emit()
 	await tree.process_frame
 	check(hud.interaction_open() and hud.ask._ask_answer_box.visible and not hud.ask._ask_answer.text.is_empty() and not hud.ask._ask_answer.text.begins_with("你向"), "the answer written under them (not ask.c's own line), the popup still open: %s" % hud.ask._ask_answer.text.left(30))
+	# A topic asked after a question (ask_confirm: the question takes the page): 取消 goes
+	# back to the topics; 问 writes the answer on the paper as any other, the popup open.
+	var asked_topic: String = String((topics[0] as Button).get_meta(&"topic"))
+	hud.questions.ask_first("真要问吗？", "问", hud.ask._ask_now.bind(asked_topic), map.can_ask_selected, hud.ask._back_to_paper, asked_topic)
+	await tree.process_frame
+	check(hud.is_asking() and hud.interaction_open() and hud.ask.shown_panel() == null, "a question before a topic takes the page")
+	hud.confirm_prompt.cancel_button.pressed.emit()
+	await tree.process_frame
+	check(not hud.is_asking() and hud.interaction_open() and hud.ask.shown_panel() != null and panel.current() == "打听", "取消: the topics again, not 查看")
+	hud.questions.ask_first("真要问吗？", "问", hud.ask._ask_now.bind(asked_topic), map.can_ask_selected, hud.ask._back_to_paper, asked_topic)
+	await tree.process_frame
+	hud.confirm_prompt.confirm_button.pressed.emit()
+	await tree.process_frame
+	check(hud.interaction_open() and hud.ask.shown_panel() != null and panel.current() == "打听" and hud.ask._ask_answer_box.visible and not hud.ask._ask_answer.text.is_empty(), "问: the answer on the paper, the popup still open: %s" % hud.ask._ask_answer.text)
 	hud.dismiss_current_panel()
 	hud.dismiss_current_panel()
 	await tree.process_frame
@@ -239,14 +253,21 @@ func _test_world(tree: SceneTree) -> void:
 	bare.queue_free()
 	await tree.process_frame
 	# 打听 without the popup is the box's; then his popup: the box closes first, one window.
-	hud.nearby.choose(waiter.character_id)
+	# What is in reach is read again a moment after a window closes.
+	var reached: bool = false
+	for i: int in 120:
+		reached = hud.nearby.choose(waiter.character_id)
+		if reached:
+			break
+		await tree.process_frame
+	check(reached, "the waiter is in reach again once the window is closed")
+	# No frame between: with the box up, what is in reach is let go at the next refresh.
 	hud.ask.open_ask()
-	await tree.process_frame
 	check(hud.dialogue_box.is_open() and hud.dialogue_box.hosting() and not hud.interaction_open(), "打听 outside the popup: the conversation in the box")
 	var plate: Control = hud.dialogue_box.get_node("NamePlate") as Control
 	check(plate.visible and plate.theme_type_variation == &"PlatePanel" and plate.global_position.y < (hud.dialogue_box.get_node("Box") as Control).global_position.y, "his name on a lacquer plate over the box's edge")
-	hud.interact()
-	check(hud.interaction_open() and not hud.dialogue_box.is_open(), "his popup again: the box closed, one window and one Esc")
+	var again: bool = hud.interact()
+	check(hud.interaction_open() and not hud.dialogue_box.is_open(), "his popup again: the box closed, one window and one Esc (interact %s, target %s, popup %s, box %s)" % [again, "none" if hud.nearby.target() == null else String(hud.nearby.target().id), hud.interaction_open(), hud.dialogue_box.is_open()])
 	hud.dismiss_current_panel()
 	session.queue_free()
 	await tree.process_frame

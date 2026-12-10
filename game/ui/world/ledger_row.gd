@@ -42,6 +42,8 @@ var _open: float = 0.0
 var _plate_end: float = 0.0
 ## The aside has its own line over the plates (no room beside them).
 var _aside_over: bool = false
+## A companion the focus is handed to once the line has opened (focus_companion()).
+var _hand_on: Control
 
 
 func _init() -> void:
@@ -72,8 +74,11 @@ func _dress() -> void:
 			remove_theme_color_override(colour)
 		_open = 0.0
 		custom_minimum_size.y = plain_height
+		tooltip_text = ""
+		focus_neighbor_right = NodePath()
 		for companion: Control in companions:
 			if is_instance_valid(companion):
+				companion.focus_neighbor_left = NodePath()
 				companion.show()
 	queue_redraw()
 
@@ -88,6 +93,16 @@ func read() -> bool:
 		if is_instance_valid(companion) and companion.has_focus():
 			return true
 	return false
+
+
+## The focus for `companion`, which shows only while the line is open: off paper (or shown
+## already) it takes it; on paper the line takes it now and hands it on once it has opened.
+func focus_companion(companion: Control) -> void:
+	if not ledger or companion.is_visible_in_tree():
+		companion.grab_focus()
+	elif not disabled and focus_mode != Control.FOCUS_NONE:
+		_hand_on = companion
+		grab_focus()
 
 
 ## The pointer reads the line: it takes the focus, so one line is open at a time.
@@ -141,8 +156,16 @@ func _process(delta: float) -> void:
 			companion.size = room
 			companion.position = Vector2(right - room.x, LINE + _opened() - room.y - 4.0)
 			right -= room.x + 10.0
-			companion.focus_neighbor_left = companion.get_path_to(self)
-			focus_neighbor_right = get_path_to(companion)
+			if companion.focus_neighbor_left.is_empty():
+				companion.focus_neighbor_left = companion.get_path_to(self)
+				focus_neighbor_right = get_path_to(companion)
+	# The focus promised to a companion: handed on once the line has opened far enough to show it.
+	if _hand_on != null:
+		if not is_instance_valid(_hand_on) or not has_focus():
+			_hand_on = null
+		elif _hand_on.is_visible_in_tree():
+			_hand_on.grab_focus()
+			_hand_on = null
 	if not is_equal_approx(_plate_end, right):
 		_plate_end = right
 		queue_redraw()
@@ -202,6 +225,7 @@ func _draw() -> void:
 		lines.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		lines.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 		lines.add_string(note, font, px)
+		tooltip_text = note if lines.get_line_count() > 2 else ""
 		lines.draw(get_canvas_item(), Vector2(left, LINE + 2.0), Color(UiPalette.INK_SOFT, show))
 	var foot_tall: float = _foot_tall()
 	var foot: float = LINE + _opened() - foot_tall
