@@ -46425,3 +46425,39 @@ msgstr "Granny doesn't talk much. At night she's always looking toward the Tree 
 
 msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
 msgstr "Granny's hard of hearing. But whenever I talk about the mountain, she hears it all."
+
+msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+msgstr "Taking a Shifu is a big step: you can have only one at a time. This page lists the requirements and what this choice brings with it. Read it before you decide. Press {interact} to go on."
+
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgstr "Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. \"Keep Learning\" goes on lesson after lesson, resting by itself when Essence runs short, and stops at a level-up, when Potential runs out, or when you can learn no more."
+
+msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+msgstr "\"Spar\" stops at a touch: whoever first lands a solid hit wins, and no one holds a grudge. \"Attack\" is a fight to the death, until one side dies."
+
+msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+msgstr "Click a row to buy one: you pay on the spot, and what you buy goes into your Items. To eat or drink, select the food or drink in Items and use it there."
+
+msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgstr "\"Next\" says what is most worth learning or practicing right now. Click an entry to select it; its description and what you can do with it are on the right."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" stops at a level-up."
+
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the cap rises; how high it can go depends on your Basic Neigong. The \"No limit\" box can be set to a number, and \"Keep Meditating\" stops when it gets there."
+
+msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+msgstr "Your Combat Experience went up: it decides how high your arts can be learned. Potential is what lessons cost; fights and errands both earn it. Both are on the Character page of the menu."
+
+msgid "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+msgstr "Out of a fight, Essence, Qi and Spirit slowly come back on their own, but not while the menu or a window is open. To speed it up, use \"Rest Until Full\" on the Martial Arts page."
+
+msgid "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+msgstr "Food or water is running low. When food runs out, Inner Force stops recovering; when water runs out, nothing recovers. Select food or drink in Items to use it; inns and eateries sell both."
+
+msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+msgstr "You are a ghost now, standing at the Ghost Gate. Once White Impermanence has had his say, he sends you back to the world of the living; \"Continue\" on the status card hurries his next line. Walk off and come back, and he starts over."
+
+msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "The game just saved on its own: it does so when you change maps or finish a fight. The System page of the menu also has three save slots, where you can save whenever you like."

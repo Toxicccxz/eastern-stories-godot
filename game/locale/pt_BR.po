@@ -46348,3 +46348,39 @@ msgstr "A vovó não é de falar muito. À noite, ela sempre olha para os lados 
 
 msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
 msgstr "A vovó é dura de ouvido. Mas quando eu falo das coisas da montanha, ela ouve tudo."
+
+msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+msgstr "Seguir um Shifu é um passo sério: só dá para ter um de cada vez. Esta página mostra os requisitos e o que esta escolha traz consigo. Leia antes de decidir. Pressione {interact} para continuar."
+
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgstr "Cada lição gasta Essência e um ponto de Potencial, e a primeira lição de uma arte nova gasta o dobro de Essência. \"Aprender sem parar\" segue lição após lição, descansa por conta própria quando falta Essência e para ao subir um nível, ao acabar o Potencial ou quando não dá para aprender mais."
+
+msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+msgstr "\"Treino\" para no toque: vence quem primeiro acerta o outro com um golpe firme, e ninguém guarda rancor. \"Atacar\" é luta até a morte, até um dos lados morrer."
+
+msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+msgstr "Clique em uma linha para comprar uma unidade: o pagamento sai na hora e a compra vai para a Mochila. Para comer ou beber, escolha a comida ou a bebida na Mochila e use por lá."
+
+msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgstr "\"Próximo passo\" diz o que mais vale aprender ou praticar agora. Clique em um item para selecioná-lo; à direita ficam a descrição dele e o que dá para fazer com ele."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgstr "Uma arte ativada se pratica aqui: \"Praticar\" gasta Qi e nenhum Potencial, e vai no máximo até o nível da arte básica que ela tem por baixo. \"Praticar em série\" para ao subir de nível."
+
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgstr "Meditar refina o Qi em Força interior. Se continuar meditando além do limite, o limite sobe; até onde pode subir depende do Neigong básico. Na caixa \"Sem limite\" dá para fixar um número, e \"Meditar em série\" para ao chegar nele."
+
+msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+msgstr "Sua Experiência de combate subiu: é ela que decide até que nível você pode aprender as artes. O Potencial é o que as lições custam; lutas e encargos rendem Potencial. Os dois estão na página Personagem do menu."
+
+msgid "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+msgstr "Fora de luta, Essência, Qi e Espírito voltam sozinhos, devagar, mas não enquanto o menu ou uma janela estiverem abertos. Para ir mais rápido, use \"Repouso pleno\" na página Artes."
+
+msgid "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+msgstr "A comida ou a água está quase no fim. Sem comida, a Força interior deixa de se recuperar; sem água, nada se recupera. Escolha comida ou bebida na Mochila para usar; estalagens e restaurantes vendem."
+
+msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+msgstr "Agora você é um fantasma, diante do Portão dos Fantasmas. Quando o Impermanente Branco terminar de falar, ele devolve você ao mundo dos vivos; \"Continuar\", no cartão de estado, apressa a próxima fala dele. Se você se afastar e voltar, ele começa de novo."
+
+msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "O jogo acabou de salvar sozinho: ele faz isso ao trocar de mapa ou terminar uma luta. A página Sistema do menu tem ainda três espaços para salvar, onde você pode salvar quando quiser."

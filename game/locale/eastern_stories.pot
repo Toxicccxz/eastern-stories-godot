@@ -10577,10 +10577,6 @@ msgstr ""
 msgid "自动存档失败"
 msgstr ""
 
-#: runtime/persistence/oldpine_game_runtime_host.gd
-msgid "已自动存档"
-msgstr ""
-
 #. native (终章 A): the save kept from before the finale's battle was written (DECISIONS「决战前存档」).
 #: runtime/persistence/oldpine_game_runtime_host.gd
 msgid "已存下「决战前」存档"
@@ -10594,6 +10590,10 @@ msgstr ""
 #. native: the autosave could not be copied as the player died (DECISIONS「死前存档」).
 #: runtime/persistence/oldpine_game_runtime_host.gd
 msgid "「死前存档」没能存下"
+msgstr ""
+
+#: runtime/world/autosave_notice.gd
+msgid "已自动存档"
 msgstr ""
 
 #. a landmark used to move on: {action} (爬树) and the landmark (大松树).
@@ -26999,6 +26999,66 @@ msgstr ""
 #. fight_stance hint
 #: data/common/tips.json
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgstr ""
+
+#. apprentice hint
+#: data/common/tips.json
+msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+msgstr ""
+
+#. learn hint
+#: data/common/tips.json
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgstr ""
+
+#. spar hint
+#: data/common/tips.json
+msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+msgstr ""
+
+#. shop hint
+#: data/common/tips.json
+msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+msgstr ""
+
+#. arts hint
+#: data/common/tips.json
+msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgstr ""
+
+#. practice hint
+#: data/common/tips.json
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgstr ""
+
+#. exercise hint
+#: data/common/tips.json
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgstr ""
+
+#. gained hint
+#: data/common/tips.json
+msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+msgstr ""
+
+#. worn hint
+#: data/common/tips.json
+msgid "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+msgstr ""
+
+#. supplies hint
+#: data/common/tips.json
+msgid "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+msgstr ""
+
+#. ghost hint
+#: data/common/tips.json
+msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+msgstr ""
+
+#. autosaved hint
+#: data/common/tips.json
+msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr ""
 
 #. main.prologue title

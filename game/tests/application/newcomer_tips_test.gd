@@ -7,12 +7,21 @@ extends RefCounted
 ## are kept at once; off shows none; the 百科 lists what was learned.
 ## 新手提示 B: the first fight's coach — at the first move choice the fight's steps come in turn
 ## (手, 对手, 选一招; at the next choice 克制, 你), then its boards (姿态, 气低, 了结 / 放过).
+## 新手提示 C: 拜师's step over its question (read before the choice, the choice not made by it);
+## boards on the popup's rows and pages (切磋, 购买, 请教 — learned by a lesson), on the 武学 page
+## (下一步, 练习, 打坐) and for what the player's own state brings (实战经验, worn, 食物 and 饮水,
+## a ghost, 已自动存档).
 
 const ShellTests := preload("res://tests/application/application_shell_test.gd")
 
 const WAITER_SPAWN: StringName = &"snow.inn.waiter"
 const RATS_SPAWN: StringName = &"snow.inn_upstairs.inn_2f.rats"
 const RAT: StringName = &"snow.npc.rat"
+const MASTER_SPAWN: StringName = &"snow.school_compound.schoolhall.master"
+const MASTER: StringName = &"common.npc.swordsman.master"
+const WAITER: StringName = &"snow.npc.waiter"
+## 新手提示 C's tips.
+const GROWTH: Array[StringName] = [&"apprentice", &"learn", &"spar", &"shop", &"arts", &"practice", &"exercise", &"gained", &"worn", &"supplies", &"ghost", &"autosaved"]
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -33,6 +42,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_in_the_world(tree)
 	NewcomerTips.learned = PackedStringArray()
 	await _test_in_a_fight(tree)
+	await _test_growth(tree)
 	GameContent.catalog().pacing().feel = feel
 	NewcomerTips.learned = learned
 	NewcomerTips.keep_learned = keep
@@ -68,6 +78,13 @@ func _test_data() -> void:
 	var choose: TipDefinition = GameContent.catalog().tip(&"fight_move")
 	_check(choose != null and choose.learned_by == &"fight_move" and choose.keeps_focus and choose.allows.has(&"ui_accept") and not choose.allows.has(&"interact"), "选一招 is done by choosing one, with the confirm")
 	_check(not GameContent.catalog().tip(&"objective").guided() and GameContent.catalog().tip(&"objective").target == &"objective", "the 目标 rows' tip stays a board, its rows framed")
+	# 新手提示 C: one step (拜师's, over its question, read), the rest boards.
+	for id: StringName in GROWTH:
+		var tip: TipDefinition = GameContent.catalog().tip(id)
+		_check(tip != null and tip.guided() == (id == &"apprentice") and not tip.in_fight(), "%s: C's, a board but for 拜师's step" % id)
+	var apprentice: TipDefinition = GameContent.catalog().tip(&"apprentice")
+	_check(apprentice.shows_on == &"page_asks" and apprentice.page_of == "拜师" and apprentice.learned_by == &"read" and apprentice.target == &"page", "拜师's step is read on its confirm page")
+	_check(GameContent.catalog().tip(&"learn").learned_by == &"taught" and GameContent.catalog().tip(&"learn").page_of == "请教", "请教's board is learned by a lesson")
 	_check(TestFeel.production.guide_skip_seconds > 0.3 and is_zero_approx(TestFeel.production.tip_seconds), "the skip is a hold, not a tap (%.2f s); the suites' feel has no tips" % TestFeel.production.guide_skip_seconds)
 
 
@@ -78,7 +95,7 @@ func _test_definition() -> void:
 	errors.clear()
 	TipDefinition.from_record(ContentRecordReader.new({"id": "t", "source": "test", "shows_on": "start", "learned_by": "slept", "hint": "甲"}, "test", errors))
 	_check(not errors.is_empty(), "an unknown deed is refused")
-	for wrong: Dictionary in [{"style": "banner"}, {"points_at": "moon"}, {"points_at": "fight_ring"}, {"shows_on": "fight_turn", "points_at": "player"}, {"allows": ["interact"]}, {"keeps_focus": true}, {"points_at": "popup_row"}, {"points_at": "player", "points_at_row": "打听"}, {"style": "guide", "learned_by": "read", "allows": ["interact"]}]:
+	for wrong: Dictionary in [{"style": "banner"}, {"points_at": "moon"}, {"points_at": "fight_ring"}, {"shows_on": "fight_turn", "points_at": "player"}, {"allows": ["interact"]}, {"keeps_focus": true}, {"points_at": "popup_row"}, {"points_at": "player", "points_at_row": "打听"}, {"style": "guide", "learned_by": "read", "allows": ["interact"]}, {"shows_on": "page"}, {"shows_on": "page_asks"}, {"page_of": "请教"}]:
 		errors.clear()
 		var record: Dictionary = {"id": "t", "source": "test", "shows_on": "start", "learned_by": "moved", "hint": "甲"}
 		record.merge(wrong, true)
@@ -644,6 +661,236 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await tree.process_frame
 	BattlePace.manual_turns = manual
 	BattlePace.after_knockout = knockout
+
+
+## 新手提示 C (owner 2026-12-10「开 C」): each of C's tips at its moment, and none when it is not.
+func _test_growth(tree: SceneTree) -> void:
+	var manual: bool = BattlePace.manual_turns
+	BattlePace.manual_turns = false
+	var session: WorldSessionController = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
+	session.configure_source_entry("提示", CharacterState.GENDER_MALE)
+	session.deterministic_combat_seed = true
+	session.deterministic_npc_seed = true
+	session.deterministic_world_interaction_seed = true
+	tree.root.add_child(session)
+	await _frames(tree, 4)
+	var ui: SharedGameplayUI = session.shared_ui()
+	var coach: TipCoach = ui.tips
+	var light: TipSpotlight = coach.spotlight()
+	var state: CharacterState = session.player_runtime().state
+	var screen := Rect2(Vector2.ZERO, ui.get_viewport().get_visible_rect().size)
+	# A new player with everything before C learned: none of C's comes by itself.
+	await _only(tree, coach, GROWTH)
+	await _frames(tree, 200)
+	_check(coach.shown_tip() == &"", "a new player walking about: none of C's yet (%s)" % coach.shown_tip())
+
+	# The waiter's popup: 切磋 and 攻击; his goods.
+	await _only(tree, coach, [&"spar", &"shop"])
+	_check(await _beside(tree, session, WAITER_SPAWN, WAITER), "the waiter's popup")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"spar", 120)
+	await _frames(tree, 3)
+	var spar_row: Button = ui.interaction_panel.button_of("切磋")
+	_check(coach.shown_tip() == &"spar" and not coach.guiding() and not light.dims() and spar_row != null and light.hole().encloses(spar_row.get_global_rect()), "切磋's board, the row framed: %s" % light.hole())
+	_check(not session.world_time_held() or ui.interaction_open(), "a board holds nothing itself")
+	ui.interaction_panel.press(tr("购买"))
+	await _frames(tree, 3)
+	_check(coach.shown_tip() != &"spar" and not NewcomerTips.is_learned(&"spar"), "the popup turned to a page: the row's board away, not learned")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"shop", 120)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"shop" and light.hole().has_area() and not coach.card_rect().intersects(light.hole()), "购买's board, the goods framed, the board off them: %s / %s" % [coach.shown_tip(), light.hole()])
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"shop", 260)
+	_check(NewcomerTips.is_learned(&"shop"), "read through: learned")
+	# Back from the page to the rows, then out.
+	ui.dismiss_current_panel()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"spar", 120)
+	_check(ui.interaction_open() and coach.shown_tip() == &"spar", "back on the rows: 切磋's board again")
+	ui.dismiss_current_panel()
+	await _frames(tree, 5)
+	_check(not ui.interaction_open() and coach.shown_tip() == &"" and not light.hole().has_area(), "the popup shut: nothing shown, nothing framed (%s, open %s)" % [coach.shown_tip(), ui.interaction_open()])
+
+	# 拜师: the step over the question; it makes no choice.
+	await _only(tree, coach, [&"apprentice", &"learn"])
+	_check(await _beside(tree, session, MASTER_SPAWN, MASTER), "the master's popup")
+	await _frames(tree, 90)
+	_check(coach.shown_tip() == &"", "the popup's rows: nothing of 拜师's yet")
+	ui.interaction_panel.press("拜师")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"apprentice", 120)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"apprentice" and coach.guiding() and light.dims() and ui.is_asking(), "拜师's step over its question: %s" % coach.shown_tip())
+	_check(light.hole().has_area() and ui.frame_rect().encloses(light.hole().grow(-TipTargets.CONTROL_PAD)) and not coach.card_rect().intersects(light.hole()), "the page lit, the banner off it: %s / %s" % [light.hole(), coach.card_rect()])
+	_check(screen.encloses(coach.card_rect()) and screen.encloses(coach.skip_chip().get_global_rect()) and not coach.skip_chip().get_global_rect().intersects(light.hole()), "the banner and the plate on the screen, the plate off the page")
+	_act(tree, &"menu_tab_next")
+	_act(tree, &"menu_tab_next", false)
+	await _frames(tree, 2)
+	_check(coach.shown_tip() == &"apprentice" and light.nudged(), "another key waits: the frame shakes")
+	_act(tree, &"ui_accept")
+	_act(tree, &"ui_accept", false)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"" and NewcomerTips.is_learned(&"apprentice") and ui.is_asking() and not state.family.has_family(), "the confirm goes on: the step away, the question still asked, nobody's apprentice")
+	await _frames(tree, 60)
+	_check(coach.shown_tip() == &"", "nothing else over the question")
+	ui.confirm_prompt.confirm_button.pressed.emit()
+	await _until(tree, func() -> bool: return ui.life_overlay.card_shown(), 240)
+	_check(state.family.has_family() and coach.shown_tip() == &"", "apprenticed: nothing over the card")
+	# 请教: learned by a lesson.
+	for press: int in 4:
+		if not ui.life_overlay.card_shown():
+			break
+		_act(tree, &"ui_accept")
+		_act(tree, &"ui_accept", false)
+		await _frames(tree, 30)
+	if not ui.interaction_open():
+		ui.interact()
+		await _frames(tree, 10)
+	ui.interaction_panel.press(tr("请教"))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"learn", 120)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"learn" and not coach.guiding() and light.hole().has_area() and not coach.card_rect().intersects(light.hole()), "请教's board, the page framed: %s" % coach.shown_tip())
+	var lesson: Button = ui.interaction_panel.page_mount().find_child("Learn_sword", true, false) as Button
+	_check(lesson != null and not lesson.disabled, "基本剑法 can be asked for")
+	var spent: int = state.progression.potential_spent
+	if lesson != null:
+		lesson.pressed.emit()
+	await _frames(tree, 20)
+	_check(state.progression.potential_spent > spent and NewcomerTips.is_learned(&"learn") and coach.shown_tip() == &"", "a lesson taken: learned (%d spent)" % state.progression.potential_spent)
+	ui.dismiss_current_panel()
+	await _frames(tree, 5)
+
+	# The 武学 page: 下一步, then 练习 and 打坐 once there is something to practise.
+	await _only(tree, coach, [&"arts", &"practice", &"exercise"])
+	ui.open_martial_arts()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"arts", 120)
+	await _frames(tree, 3)
+	var page: MartialArtsPage = ui.martial_arts_page()
+	_check(coach.shown_tip() == &"arts" and light.hole().encloses(page.steps_box.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "下一步's board on the 武学 page: %s" % coach.shown_tip())
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"arts", 260)
+	await _frames(tree, 120)
+	_check(NewcomerTips.is_learned(&"arts") and coach.shown_tip() == &"", "read; nothing to practise yet: no 练习, no 打坐 (%s)" % coach.shown_tip())
+	ui.close_menu()
+	await _frames(tree, 5)
+	# TEST-ONLY: 封山剑法 and its 内功 known and enabled.
+	state.skills.set_raw_level(&"sword", 10)
+	state.skills.set_raw_level(&"fonxansword", 5)
+	state.skills.set_raw_level(&"force", 10)
+	state.skills.set_raw_level(&"fonxanforce", 10)
+	_check(SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxansword"), &"sword").applied and SkillEnableService.enable(state, GameContent.catalog().skill(&"fonxanforce"), &"force").applied, "封山剑法 and 封山派内功 enabled")
+	ui.open_martial_arts()
+	await _frames(tree, 10)
+	page._choose("skill:fonxansword")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"practice", 120)
+	await _frames(tree, 3)
+	var practice: Button = page.buttons.get("practice:sword")
+	_check(coach.shown_tip() == &"practice" and practice != null and light.hole().encloses(practice.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "练习's board, its buttons framed: %s / %s" % [coach.shown_tip(), light.hole()])
+	_check(screen.encloses(coach.card_rect()), "the board on the screen: %s" % coach.card_rect())
+	page._choose("cap:%s" % MartialChart.FORCE_CAP)
+	await _frames(tree, 4)
+	_check(coach.shown_tip() != &"practice" and not NewcomerTips.is_learned(&"practice"), "another card chosen: 练习's board away, not learned")
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"exercise", 120)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"exercise" and light.hole().encloses(page.exercise_run_button.get_global_rect()) and light.hole().encloses(page.exercise_target.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "打坐's board, its row framed: %s / %s" % [coach.shown_tip(), light.hole()])
+	ui.close_menu()
+	await _frames(tree, 5)
+	_check(coach.shown_tip() == &"", "the menu shut: nothing shown")
+
+	# What the player's own state brings.
+	await _only(tree, coach, [&"gained", &"worn", &"supplies", &"autosaved"])
+	state.essence = CharacterResourceState.new(state.essence.maximum, state.essence.maximum, state.essence.maximum)
+	await _frames(tree, 200)
+	_check(coach.shown_tip() == &"", "hale, fed, nothing gained: nothing (%s)" % coach.shown_tip())
+	state.progression.combat_experience += 12
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"gained", 200)
+	_check(coach.shown_tip() == &"gained" and light.hole().intersects(ui.menu_button().get_global_rect()), "实战经验 rose: its board, the 菜单 button framed")
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"gained", 260)
+	_check(NewcomerTips.is_learned(&"gained"), "read: learned")
+	state.vitality = CharacterResourceState.new(int(state.vitality.maximum * TipWorld.WORN_SHARE) + 1, state.vitality.maximum, state.vitality.maximum)
+	await _frames(tree, 200)
+	_check(coach.shown_tip() == &"", "气 just over the share: not worn")
+	state.vitality = CharacterResourceState.new(int(state.vitality.maximum * TipWorld.WORN_SHARE), state.vitality.maximum, state.vitality.maximum)
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"worn", 200)
+	_check(coach.shown_tip() == &"worn" and light.hole().encloses(ui.player_vitality.get_global_rect()) and not coach.card_rect().intersects(light.hole()), "气 at the share: the worn board, the bars framed")
+	state.vitality = CharacterResourceState.new(state.vitality.maximum, state.vitality.maximum, state.vitality.maximum)
+	await _frames(tree, 3)
+	_check(coach.shown_tip() == &"" and not NewcomerTips.is_learned(&"worn"), "well again: the board away, not learned")
+	NewcomerTips.learn(&"worn")
+	var holds: int = CharacterRecovery.maximum_food_capacity(session.player_runtime().body_facts.body_weight)
+	state.recovery.food = int(holds * TipWorld.LOW_SUPPLIES_SHARE) + 1
+	state.recovery.water = holds
+	await _frames(tree, 120)
+	_check(coach.shown_tip() == &"", "食物 just over the share: nothing")
+	state.recovery.food = holds
+	state.recovery.water = int(holds * TipWorld.LOW_SUPPLIES_SHARE)
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"supplies", 120)
+	_check(coach.shown_tip() == &"supplies", "饮水 at the share: its board")
+	state.recovery.water = holds
+	await _frames(tree, 3)
+	NewcomerTips.learn(&"supplies")
+	_check(coach.shown_tip() == &"", "drunk: the board away")
+	ui.toasts().push(tr("自动存档失败"))
+	await _frames(tree, 90)
+	_check(coach.shown_tip() == &"", "a failed autosave's line: nothing")
+	ui.toasts().clear()
+	ui.toasts().push(tr(AutosaveNotice.SAVED_LINE))
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"autosaved", 120)
+	_check(coach.shown_tip() == &"autosaved", "已自动存档 shows: its board")
+	# The line goes in a few seconds; the board stays to be read.
+	ui.toasts().clear()
+	await _frames(tree, 60)
+	_check(coach.shown_tip() == &"autosaved" and not NewcomerTips.is_learned(&"autosaved"), "the line gone: the board still up")
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"autosaved", 260)
+	_check(NewcomerTips.is_learned(&"autosaved"), "read through: learned")
+
+	# Killed: nothing over the death card; the ghost's board at 鬼门关.
+	await _only(tree, coach, [&"ghost"])
+	var map: WorldMapController = session.active_map() as WorldMapController
+	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if npc.definition().definition_id == MASTER:
+			map.select_npc(npc.character_id)
+			map.attack_selected()
+	state.vitality = CharacterResourceState.new(1, 1, state.vitality.maximum)
+	var steps: int = 0
+	while coordinator.has_active_encounter() and steps < 600:
+		coordinator.advance_scheduler(1.0)
+		steps += 1
+	await tree.physics_frame
+	var flow: PlayerLifeFlow = session.player_life_flow()
+	_check(flow.phase == PlayerLifeFlow.Phase.DEATH_SEQUENCE, "killed by the master")
+	await _frames(tree, 120)
+	_check(coach.shown_tip() == &"", "dead: nothing over the death card (%s)" % coach.shown_tip())
+	session.continue_after_death()
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"ghost", 900)
+	_check(state.ghost and coach.shown_tip() == &"ghost" and not coach.guiding(), "a ghost at 鬼门关: its board")
+	await _until(tree, func() -> bool: return coach.shown_tip() != &"ghost", 260)
+	_check(NewcomerTips.is_learned(&"ghost"), "read: learned")
+	session.free()
+	await tree.process_frame
+	BattlePace.manual_turns = manual
+
+
+## Only `ids` are left to learn; a board still up from before is let go.
+func _only(tree: SceneTree, coach: TipCoach, ids: Array[StringName]) -> void:
+	var learned := PackedStringArray()
+	for tip: TipDefinition in GameContent.catalog().tips():
+		if not ids.has(tip.tip_id):
+			learned.append(String(tip.tip_id))
+	NewcomerTips.learned = learned
+	await _until(tree, func() -> bool: return coach.shown_tip() == &"" or ids.has(coach.shown_tip()), 300)
+
+
+## The player beside the first `npc_id` of `spawn_id`'s zone, the popup open on them.
+func _beside(tree: SceneTree, session: WorldSessionController, spawn_id: StringName, npc_id: StringName) -> bool:
+	await _stand_at(tree, session, spawn_id)
+	var map: WorldMapController = session.active_map() as WorldMapController
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if npc.definition().definition_id != npc_id:
+			continue
+		map.runtime_player_body().global_position = map.runtime_body_for_character(npc.character_id).global_position + Vector2(0, 30)
+		for frame: int in 20:
+			await tree.physics_frame
+		session.shared_ui().interact()
+		await _frames(tree, 10)
+		return session.shared_ui().interaction_open()
+	return false
 
 
 ## 关键词 (owner 2026-12-03「对话里面第一次出现关键词，也要做出同样的提醒」): the first line with
