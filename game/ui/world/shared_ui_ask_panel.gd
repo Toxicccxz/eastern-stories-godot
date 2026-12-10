@@ -6,6 +6,11 @@ extends RefCounted
 # TRANSLATORS: asked before 跪下受戒 (daemon/class/bonze/master.c do_kneel()): {npc} the master, {prefixes} the characters a 法名 begins with (空明圆净虚悟方渡慧法), {first} the first character of the player's name, {example} one 法名 it could make.
 const ORDINATION_WARNING: String = "跪下受戒就是剃度出家：{npc}会剃去你的头发，你从此是僧人。\n你的名字会改成法名：「{prefixes}」中随机一字，加上你名字的第一个字「{first}」（例如「{example}」），原来的名字从此不再使用。\n确定要跪下受戒吗？"
 
+## Asked from the interaction popup, the topics and the answer stay on its paper
+## (DECISIONS「交互窗口」); false: the popup closes and the dialogue box holds them, as
+## DECISIONS「对话框」 first had it.
+const ON_PAPER: bool = true
+
 var _ui: SharedGameplayUI
 var _ask_panel: VBoxContainer
 var _ask_heading: Label
@@ -16,6 +21,12 @@ var _ask_relay: HFlowContainer
 ## The NPC's own commands the player can use beside it now (跪下受戒).
 var _ask_verbs: HFlowContainer
 var _ask_answer: Label
+## The answer's place: a red bar at its left (on paper it is written out under the topics).
+var _ask_answer_box: PanelContainer
+## The topics are on the popup's paper (DECISIONS「交互窗口」): lines in two columns, ink
+## for how each stands, the answer written under them.
+var _on_paper: bool = false
+var _writing: Tween
 
 # The HUD's authorities, read as SharedGameplayUI reads them.
 var _session: WorldSessionController:
@@ -59,10 +70,19 @@ func open_ask() -> void:
 		_ask_verbs.add_theme_constant_override("h_separation", 8)
 		_ask_verbs.add_theme_constant_override("v_separation", 8)
 		_ask_panel.add_child(_ask_verbs)
+		_ask_answer_box = PanelContainer.new()
+		_ask_answer_box.name = "AnswerBox"
+		var bar := StyleBoxFlat.new()
+		bar.draw_center = false
+		bar.border_color = UiPalette.LACQUER
+		bar.border_width_left = 3
+		bar.content_margin_left = 12
+		_ask_answer_box.add_theme_stylebox_override("panel", bar)
+		_ask_panel.add_child(_ask_answer_box)
 		_ask_answer = Label.new()
 		_ask_answer.name = "Answer"
 		_ask_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_ask_panel.add_child(_ask_answer)
+		_ask_answer_box.add_child(_ask_answer)
 		_ask_leave = Button.new()
 		_ask_leave.name = "Leave"
 		# TRANSLATORS: leaves the conversation in the dialogue box.
@@ -77,6 +97,17 @@ func open_ask() -> void:
 		_presentation_layout.holding.add_child(_ask_panel)
 	for child: Node in _ask_topics.get_children():
 		child.queue_free()
+	# In the popup the conversation stays on its paper (DECISIONS「交互窗口」); elsewhere it is
+	# the dialogue box's (DECISIONS「对话框」).
+	_on_paper = ON_PAPER and _ui.interaction_open()
+	# On paper the topics are a list's lines, close under one another (the panel layout would
+	# space a flow's rows by itself otherwise).
+	if _on_paper:
+		_ask_topics.set_meta(&"own_separation", true)
+	elif _ask_topics.has_meta(&"own_separation"):
+		_ask_topics.remove_meta(&"own_separation")
+	_ask_topics.add_theme_constant_override("h_separation", 12 if _on_paper else 8)
+	_ask_topics.add_theme_constant_override("v_separation", 0 if _on_paper else 8)
 	# DECISIONS「打听话题」: only topics it answers in its own words; those that lead somewhere
 	# first, in gold; those heard already last, dimmed (still asked).
 	for row: Array in map.shown_topics_selected():
@@ -85,10 +116,14 @@ func open_ask() -> void:
 		button.name = "Topic"
 		button.text = ShownText.label(tr(topic))
 		button.set_meta(&"topic", topic)
-		button.theme_type_variation = &"ChipButton"
-		button.custom_minimum_size = Vector2(80, 40)
+		button.theme_type_variation = &"RowButton" if _on_paper else &"ChipButton"
+		button.custom_minimum_size = Vector2(190, 34) if _on_paper else Vector2(80, 40)
+		if _on_paper:
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.pressed.connect(_ask_topic.bind(topic))
-		_style_topic(button, row[1])
+		_style_topic(button, row[1], _on_paper)
 		_ask_topics.add_child(button)
 	for child: Node in _ask_relay.get_children():
 		child.queue_free()
@@ -105,9 +140,9 @@ func open_ask() -> void:
 	_ask_relay.visible = not map.relay_phrases_selected().is_empty()
 	_refresh_ask_verbs(map)
 	_ask_answer.text = ""
-	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box()
-	_ask_heading.visible = not boxed
-	_ask_answer.visible = not boxed
+	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and not _on_paper
+	_ask_heading.visible = not boxed and not _on_paper
+	_ask_answer_box.visible = false
 	_ask_leave.visible = boxed
 	if boxed:
 		# Out of the popup: the box is the conversation (DECISIONS「对话框」).
@@ -150,17 +185,18 @@ func relabel() -> void:
 
 ## A topic chip as its standing shows it: LEADS gold, LORE a quiet jade (seen, never louder than
 ## the gold), SPENT muted, FRESH as the theme has it.
-static func _style_topic(button: Button, standing: NpcInquiry.Standing) -> void:
+## On paper the same in ink: LEADS a seal's red, LORE a dark jade, SPENT sepia.
+static func _style_topic(button: Button, standing: NpcInquiry.Standing, on_paper: bool = false) -> void:
 	button.set_meta(&"standing", standing)
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
 		button.remove_theme_color_override(state)
 		match standing:
 			NpcInquiry.Standing.LEADS:
-				button.add_theme_color_override(state, UiPalette.GOLD)
+				button.add_theme_color_override(state, UiPalette.LACQUER if on_paper else UiPalette.GOLD)
 			NpcInquiry.Standing.LORE:
-				button.add_theme_color_override(state, UiPalette.LORE)
+				button.add_theme_color_override(state, PaperTheme.INK_LORE if on_paper else UiPalette.LORE)
 			NpcInquiry.Standing.SPENT:
-				button.add_theme_color_override(state, UiPalette.MUTED)
+				button.add_theme_color_override(state, UiPalette.SEPIA if on_paper else UiPalette.MUTED)
 
 
 ## After an answer the chips stay where they are (the one pressed keeps its place under the
@@ -171,7 +207,7 @@ func _restyle_topics(map: WorldMapController) -> void:
 		return
 	for child: Node in _ask_topics.get_children():
 		if child.has_meta(&"topic") and not child.is_queued_for_deletion():
-			_style_topic(child as Button, map.selection.topic_standing(npc, String(child.get_meta(&"topic"))))
+			_style_topic(child as Button, map.selection.topic_standing(npc, String(child.get_meta(&"topic"))), _on_paper)
 
 
 ## How the shown topics stand, as [topic, NpcInquiry.Standing] (tests and the walk).
@@ -187,6 +223,11 @@ func ask_topic_standings() -> Array[Array]:
 ## The 打听 panel shows (in the dialogue box, or the shared frame).
 func _shown() -> bool:
 	return _ask_panel != null and (_presentation_layout._content == _ask_panel or _ui.dialogue_box.hosted() == _ask_panel)
+
+
+## The 打听 panel while it shows (in the dialogue box or on the popup's paper), else null.
+func shown_panel() -> Control:
+	return _ask_panel if _shown() else null
 
 
 func ask_topics_shown() -> Array[String]:
@@ -226,7 +267,12 @@ func _ask_now(topic: String) -> void:
 	if map != null:
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.ask_selected(topic)
-		_ask_answer.text = "\n".join(lines)
+		# On paper the answer alone (ask.c's 你向…打听 is what was just pressed), written out.
+		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
+		_ask_answer_box.visible = not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel
+		_write_out()
+		if _on_paper and _ask_answer_box.visible:
+			_ui.interaction_panel.reveal(_ask_answer_box)
 		_restyle_topics(map)
 		_refresh_ask_verbs(map)
 		_presentation_layout.refresh_rows()
@@ -284,7 +330,11 @@ func _say_beside(phrase: String) -> void:
 	if map != null and not _ui.dialogue_box.finish_typing():
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.say_beside_selected(phrase)
-		_ask_answer.text = "\n".join(lines)
+		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
+		_ask_answer_box.visible = not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel
+		_write_out()
+		if _on_paper and _ask_answer_box.visible:
+			_ui.interaction_panel.reveal(_ask_answer_box)
 		_answered(map, waiting, lines)
 
 
@@ -307,11 +357,29 @@ func _answered(map: WorldMapController, waiting: Dictionary[String, float], line
 		else:
 			_ui.dialogue_box.answer(answer)
 		return
-	if not _ui.interaction_open() or not started:
+	if not _ui.interaction_open() or (not started and _ui.selection.selected_npc_askable()):
 		return
+	# An answer that starts something (a story told on, the one asked walking off) is not for
+	# the paper: the popup closes and the box reads it, as it reads what follows.
+	var asked: NpcRuntimeState = map.selected_npc()
 	_presentation_layout.close_frame()
+	if asked != null and GameContent.catalog().pacing().feel.shows_dialogue_box():
+		_ui.dialogue_box.say(tr(asked.definition().display_name), lines.slice(1) if lines.size() > 1 else lines, asked.character_id, asked)
+		return
 	for line: String in lines:
 		_presentation_layout.toasts.push(line.replace("\n", " "))
+
+
+## The answer comes letter by letter, as a hand writes it (DECISIONS「交互窗口」).
+func _write_out() -> void:
+	if _writing != null and _writing.is_valid():
+		_writing.kill()
+	_ask_answer.visible_ratio = 1.0
+	if not _on_paper or _ask_answer.text.is_empty() or not _ask_answer.is_inside_tree():
+		return
+	_ask_answer.visible_ratio = 0.0
+	_writing = _ask_answer.create_tween()
+	_writing.tween_property(_ask_answer, "visible_ratio", 1.0, clampf(_ask_answer.text.length() / 60.0, 0.2, 1.4))
 
 
 ## The 接话 lines the open 打听 panel offers (as shown).

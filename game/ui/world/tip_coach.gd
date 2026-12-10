@@ -223,7 +223,7 @@ func _show(tip: TipDefinition) -> void:
 	_held.clear()
 	var body: WorldCharacterBody2D = _player_body()
 	_from_position = Vector2.INF if body == null else body.global_position
-	_from_line = _ui.dialogue_box.line() if _ui.dialogue_box.is_open() else ""
+	_from_line = _line()
 	_from_tab = _ui.menu.current_tab()
 	_from_moves = _fight.moves_chosen()
 	_acted = false
@@ -509,7 +509,7 @@ func _moment(moment: StringName) -> bool:
 		&"popup":
 			return _ui.interaction_open() and not _ui.dialogue_box.is_open() and not _ui.menu.is_presented()
 		&"asking":
-			return _ui.dialogue_box.is_open() and _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
+			return _ui.ask.shown_panel() != null and not _ui.menu.is_presented()
 		&"told":
 			return _ui.dialogue_box.is_open() and not _ui.dialogue_box.hosting() and not _ui.menu.is_presented()
 		&"key_word":
@@ -528,6 +528,14 @@ func _free() -> bool:
 	return not _ui.menu.is_presented() and not _ui.panel_open() and not _ui.dialogue_box.is_open() and not _ui.scene_covered() and not _ui.session().presentation_frozen()
 
 
+## The line a conversation shows now: the dialogue box's, or the answer written on the
+## interaction popup's paper (打听 there, DECISIONS「交互窗口」); "" outside one.
+func _line() -> String:
+	if _ui.dialogue_box.is_open():
+		return _ui.dialogue_box.line()
+	return _ui.ask_answer_text() if _ui.ask.shown_panel() != null else ""
+
+
 ## Whether the player has done what `tip` says since it showed (TipDefinition.LEARNED_BY).
 func _learned_now(tip: TipDefinition) -> bool:
 	match tip.learned_by:
@@ -539,12 +547,13 @@ func _learned_now(tip: TipDefinition) -> bool:
 		&"popup_closed":
 			return _acted and not _ui.interaction_open()
 		&"asking":
-			return _ui.dialogue_box.is_open() and _ui.dialogue_box.hosting()
+			return _ui.ask.shown_panel() != null
 		&"asked", &"page_turned":
-			var changed: bool = not _ui.dialogue_box.is_open() or _ui.dialogue_box.line() != _from_line
+			var talking: bool = _ui.dialogue_box.is_open() or _ui.ask.shown_panel() != null
+			var changed: bool = not talking or _line() != _from_line
 			if changed and not _acted and _ui.dialogue_box.is_open():
 				# The line went on by itself (对白自动继续): wait for one the player turns.
-				_from_line = _ui.dialogue_box.line()
+				_from_line = _line()
 			return changed and _acted
 		&"menu_opened":
 			return _ui.menu.is_presented() and not _ui.menu.in_pause_view()

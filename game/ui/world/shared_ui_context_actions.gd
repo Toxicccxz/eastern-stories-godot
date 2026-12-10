@@ -236,6 +236,7 @@ func attack_context() -> void:
 	var about: String = _strength_of(npc) if _ui.interaction_open() else ""
 	if npc != null and map.selected_attack_starts() and hooks != null and not hooks.attack_ask.is_empty():
 		_ui.questions.ask_danger(tr(hooks.attack_ask), hooks.attack_choice, map.attack_selected, _ui.selection.attack_is_enabled, Callable(), about)
+		_show_versus(npc, true)
 		return
 	if npc == null or not map.selected_attack_starts():
 		# No fight would start (kill.c refuses): its line, nothing asked.
@@ -244,6 +245,7 @@ func attack_context() -> void:
 	if not PlayerKillerReward.is_own_master(_player.state, npc.definition()):
 		# TRANSLATORS: the interaction popup's confirm page before 攻击 on {npc} (kill.c): a fight to the death.
 		confirm_in_popup(tr("攻击就是生死相搏。确定要攻击{npc}吗？").format({"npc": tr(npc.definition().display_name)}), "确定攻击", map.attack_selected, _ui.selection.attack_is_enabled, about, true)
+		_show_versus(npc, true)
 		return
 	var teaching: NpcTeaching = npc.definition().teaching()
 	var family: FamilyDefinition = GameContent.catalog().family(teaching.family_id)
@@ -251,6 +253,15 @@ func attack_context() -> void:
 		"master": tr(npc.definition().display_name), "family": tr(family.display_name) if family != null else "",
 		"score": _player.state.progression.score, "next": _player.state.apprenticeship.betrayer_count + 1,
 	}), "确定攻击", map.attack_selected, _ui.selection.attack_is_enabled, Callable(), about)
+	_show_versus(npc, true)
+
+
+## A fight's question page in the popup (DECISIONS「交互窗口」): the two who may fight over the
+## question, what each holds; `grave` a fight to the death (a red edge along the paper's top).
+func _show_versus(npc: NpcRuntimeState, grave: bool) -> void:
+	if npc == null or _player == null or not _ui.interaction_open() or not _ui.questions.is_asking():
+		return
+	_ui.interaction_panel.show_versus(_player.facts.display_name, _ui.nearby.held_by_player(), tr(npc.definition().display_name), _ui.nearby.held_by(npc), grave)
 
 
 ## 切磋; asked first when it will be fought to the death (accept_fight()'s kill_ob()),
@@ -266,6 +277,7 @@ func spar_context() -> void:
 	if risk == WorldMapController.SparRisk.NONE:
 		# TRANSLATORS: the interaction popup's confirm page before a 切磋 with no risk named (fight.c): {npc} the one asked.
 		confirm_in_popup(tr("切磋点到为止。确定要和{npc}切磋吗？").format({"npc": "" if npc == null else tr(npc.definition().display_name)}), "确定切磋", map.spar_selected, _ui.selection.spar_is_enabled, about)
+		_show_versus(npc, false)
 		return
 	var warning: String = DEADLY_SPAR_WARNING
 	match risk:
@@ -274,6 +286,7 @@ func spar_context() -> void:
 		WorldMapController.SparRisk.STRONGER:
 			warning = STRONGER_SPAR_WARNING
 	_ui.questions.ask_danger(tr(warning).format({"npc": tr(map.selected_npc().definition().display_name)}), "确定切磋", map.spar_selected, _ui.selection.spar_is_enabled, Callable(), about)
+	_show_versus(npc, risk == WorldMapController.SparRisk.DEADLY)
 
 
 func ask_context() -> void:

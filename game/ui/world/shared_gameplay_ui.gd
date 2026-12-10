@@ -252,8 +252,12 @@ func _ready() -> void:
 	inventory_panel.icons = icons
 	interaction_panel = InteractionPanel.new()
 	_presentation_layout.holding.add_child(interaction_panel)
+	interaction_panel.icons = icons
 	interaction_panel.hold_look(_presentation_layout.details)
 	interaction_panel.chosen.connect(_on_interaction_chosen)
+	# 查看's bookmark and the popup's own 返回 / 关闭 (DECISIONS「交互窗口」).
+	interaction_panel.look_asked.connect(func() -> void: _presentation_layout.close_page())
+	interaction_panel.close_asked.connect(dismiss_current_panel)
 	confirm_prompt.confirmed.connect(questions.on_prompt_confirmed)
 	confirm_prompt.cancelled.connect(questions.on_prompt_cancelled)
 	confirm_prompt.chosen.connect(questions.on_prompt_chosen)
@@ -685,9 +689,12 @@ func open_interaction(thing: WorldNearbyThing) -> void:
 	# The target stays on it while the popup shows (time runs on a page; others walk by).
 	nearby.choose(thing.id)
 	_fill_interaction()
-	# 人物立绘: a person's whole picture on 查看 (none for a thing, a corpse, someone without one).
+	# 人物立绘: a person stands whole beside the paper (one without a picture: the name on a
+	# cloth); a thing, a corpse, a landmark is a slip of paper (DECISIONS「交互窗口」).
 	var person: bool = thing.kind == WorldNearbyThing.Kind.NPC and thing.npc != null
 	interaction_panel.set_portrait(PersonPortraits.full(PersonPortraits.npc_id(thing.npc, _session)) if person else null)
+	var subject: Array = nearby.subject(thing)
+	interaction_panel.set_subject(subject[0], person, subject[1], subject[2])
 	var key: StringName = thing.id
 	_presentation_layout.open_panel(nearby.shown_name(thing), interaction_panel, func() -> bool: return nearby.target() != null and nearby.target().id == key)
 	if not interaction_open():
@@ -702,6 +709,8 @@ func open_interaction(thing: WorldNearbyThing) -> void:
 		# Selects it and shows the details: the popup keeps their text as its 查看.
 		look.action.call()
 	interaction_panel.set_look(inspection_text.get_parsed_text().strip_edges() if look != null else "", nearby.shown_name(thing))
+	var finds: Array = nearby.finds(thing)
+	interaction_panel.set_finds(finds[0], finds[1], finds[2])
 
 
 ## The popup shows the target as it is now (its options greyed or not); 查看 is its right
