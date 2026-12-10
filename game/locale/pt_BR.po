@@ -45742,3 +45742,30 @@ msgstr "{npc}{:o} quer te dar {item}{:um}, mas você já está carregando coisas
 
 msgid "时辰：{phase}"
 msgstr "Hora: {phase}"
+
+msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+msgstr "Em cada rodada você tem dois turnos: cada golpe que você escolhe gasta um turno, e um golpe Pesado ocupa dois. Estas casas são os turnos que restam nesta rodada. Pressione {ui_accept} para continuar."
+
+msgid "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+msgstr "Este é o oponente: quanto Qi ainda tem e, ao lado do nome, se dá para vencer. \"Abre\" é o golpe que ele vai dar em seguida; um golpe que você ainda não conhece bem aparece como \"?\". Pressione {ui_accept} para continuar."
+
+msgid "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+msgstr "Os golpes são de quatro tipos: Rápido, Pesado, Finta e Guarda; cada placa diz quantos turnos ocupa. Escolha um e ataque."
+
+msgid "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+msgstr "Os quatro tipos se vencem em círculo: Rápido vence Pesado, Pesado vence Guarda, Guarda vence Finta e Finta vence Rápido. Veja com o que o oponente abre e responda com o tipo que vence esse. Pressione {ui_accept} para continuar."
+
+msgid "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+msgstr "Este é você. Se o seu Qi acabar, você cai. Se não der para vencer, na fileira de baixo há \"Fugir\". Pressione {ui_accept} para continuar."
+
+msgid "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+msgstr "Agora você tem um neigong: em \"Canalizar\" estão os usos dele. Gastam Força interior e também ocupam turnos. Pressione {ui_accept} para continuar."
+
+msgid "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
+msgstr "O oponente caiu. \"Finalizar\" tira a vida dele; \"Poupar\" o deixa viver, e ele não guarda rancor."
+
+msgid "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+msgstr "Seu Qi está quase no fim, e se acabar, você cai. Se não der para vencer, use \"Fugir\"; na postura \"Guarda\" os golpes recebidos também ficam mais leves."
+
+msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+msgstr "À esquerda ficam as posturas: Ataque fere mais, Guarda recebe golpes mais leves, Evasão esquiva mais. Trocar de postura na luta custa um turno."

@@ -119,6 +119,104 @@
 				"menu_tab_next"
 			],
 			"hint": "{menu_tab_previous} {menu_tab_next} 翻页，翻一页试试。「任务」页记着问到的事，「地图」页是一张沙盘。{ui_cancel} 回到江湖。"
+		},
+		{
+			"id": "fight_hands",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"wait_ms": 500,
+			"style": "guide",
+			"points_at": "fight_hands",
+			"hint": "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
+		},
+		{
+			"id": "fight_foe",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"after": "fight_hands",
+			"style": "guide",
+			"points_at": "fight_foe",
+			"hint": "这是对手：气还剩多少，名字旁写着打不打得过；「起手」是他下一手要出的招，没看熟的写「？」。按 {ui_accept} 继续。"
+		},
+		{
+			"id": "fight_move",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "fight_move",
+			"after": "fight_foe",
+			"style": "guide",
+			"points_at": "fight_moves",
+			"allows": [
+				"ui_accept",
+				"ui_left",
+				"ui_right",
+				"ui_up",
+				"ui_down"
+			],
+			"keeps_focus": true,
+			"hint": "招分快、重、虚、守四种，牌子上写着各占几手。选一招，打出去。"
+		},
+		{
+			"id": "fight_ring",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"after": "fight_move",
+			"wait_ms": 500,
+			"style": "guide",
+			"points_at": "fight_ring",
+			"hint": "四种招一环克一环：快克重，重克守，守克虚，虚克快。看准他的起手，出克它的那一种。按 {ui_accept} 继续。"
+		},
+		{
+			"id": "fight_self",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"after": "fight_ring",
+			"style": "guide",
+			"points_at": "fight_self",
+			"hint": "这是你。气打空就倒下；打不过，下面那一排有「逃跑」。按 {ui_accept} 继续。"
+		},
+		{
+			"id": "fight_exert",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_turn",
+			"learned_by": "read",
+			"after": "fight_move",
+			"wait_ms": 500,
+			"style": "guide",
+			"points_at": "fight_exert",
+			"hint": "你有内功了：「运功」里是它的各种用法，耗内力，也占手。按 {ui_accept} 继续。"
+		},
+		{
+			"id": "fight_spare",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_choice",
+			"learned_by": "fight_chosen",
+			"wait_ms": 300,
+			"points_at": "fight_choice",
+			"hint": "对手倒下了。「了结」取他性命；「放过」留他一命，他也不记仇。"
+		},
+		{
+			"id": "fight_low",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight_low",
+			"learned_by": "read",
+			"wait_ms": 500,
+			"points_at": "fight_flee",
+			"hint": "气快见底了，打空就倒下。打不过就「逃跑」；换成「守」，挨打也轻些。"
+		},
+		{
+			"id": "fight_stance",
+			"source": "native: 新手引导 B 第一场战斗的教练 (owner, 2026-12-01「真打老鼠时停住逐步教」; DECISIONS「新手提示」)",
+			"shows_on": "fight",
+			"learned_by": "read",
+			"after": "fight_self",
+			"wait_ms": 1500,
+			"points_at": "fight_stances",
+			"hint": "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 		}
 	]
 }
