@@ -66,6 +66,10 @@ var asker_family: StringName = &""
 ## query("thief")) must be more than this for the rule to match (程不平 will not make a 惯窃 his 捕快:
 ## rankd.c's 惯窃 is above 10); -1 for none.
 var asker_thief_above: int = -1
+## Native (志怪甲; DECISIONS「志怪甲」): any condition the rule asks of the asker besides (a `when`
+## as a journal entry's: at_least so many clues written on the 任务 page before the 老太婆 hears).
+## Judged by the caller's `holds` (NpcInquiry.Asker.holds); with none it holds for nobody. null: none.
+var asker_when: JournalEntryDefinition = null
 var lines: Array[NpcLine] = []
 var mark_asker: String = ""
 ## Native (主线 第四章): more marks set on the asker at once (an answer that is both a choice
@@ -95,7 +99,9 @@ var forgets: Array[String] = []
 var make: NpcMaking
 
 
-func matches(marks: Dictionary[String, int], class_id: StringName = &"", gender: StringName = &"", combat_exp: int = 0, npc_flags: Dictionary[StringName, bool] = {}, carried: Array[String] = [], family_id: StringName = &"", thief: int = 0) -> bool:
+func matches(marks: Dictionary[String, int], class_id: StringName = &"", gender: StringName = &"", combat_exp: int = 0, npc_flags: Dictionary[StringName, bool] = {}, carried: Array[String] = [], family_id: StringName = &"", thief: int = 0, holds: Callable = Callable()) -> bool:
+	if asker_when != null and not (holds.is_valid() and holds.call(asker_when)):
+		return false
 	if (not asker_class.is_empty() and class_id != asker_class) or (not asker_gender.is_empty() and gender != asker_gender):
 		return false
 	if not asker_family.is_empty() and family_id != asker_family:
@@ -119,9 +125,9 @@ func matches(marks: Dictionary[String, int], class_id: StringName = &"", gender:
 	return true
 
 
-static func decide(rules: Array[NpcInquiryRule], marks: Dictionary[String, int], random: WorldInteractionRandomSource = null, class_id: StringName = &"", gender: StringName = &"", combat_exp: int = 0, npc_flags: Dictionary[StringName, bool] = {}, carried: Array[String] = [], family_id: StringName = &"", thief: int = 0) -> NpcInquiryRule:
+static func decide(rules: Array[NpcInquiryRule], marks: Dictionary[String, int], random: WorldInteractionRandomSource = null, class_id: StringName = &"", gender: StringName = &"", combat_exp: int = 0, npc_flags: Dictionary[StringName, bool] = {}, carried: Array[String] = [], family_id: StringName = &"", thief: int = 0, holds: Callable = Callable()) -> NpcInquiryRule:
 	for rule: NpcInquiryRule in rules:
-		if not rule.matches(marks, class_id, gender, combat_exp, npc_flags, carried, family_id, thief):
+		if not rule.matches(marks, class_id, gender, combat_exp, npc_flags, carried, family_id, thief, holds):
 			continue
 		if rule.chance_of > 0 and (random == null or random.legacy_random(rule.chance_of) >= rule.chance_below):
 			continue
@@ -137,6 +143,9 @@ static func from_record(reader: ContentRecordReader) -> NpcInquiryRule:
 	rule.asker_lacks = reader.text_list("asker_lacks")
 	rule.asker_exp_at_least = reader.integer("asker_exp_at_least", 0)
 	rule.asker_thief_above = reader.integer("asker_thief_above", -1)
+	if reader.has("asker_when"):
+		rule.asker_when = JournalEntryDefinition.new()
+		JournalEntryDefinition.read_when(reader, rule.asker_when, "asker_when")
 	rule.npc_flag = StringName(reader.text("npc_flag"))
 	rule.unless_npc_flag = StringName(reader.text("unless_npc_flag"))
 	rule.mood = reader.text("mood")

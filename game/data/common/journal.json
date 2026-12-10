@@ -610,33 +610,330 @@
 			]
 		},
 		{
-			"id": "guye.mountain",
-			"title": "姑射山",
-			"region": "姑射山",
-			"sources": ["d/choyin/guyehill.c", "d/choyin/halfhole.c", "d/choyin/obj/goldenrope.c", "d/choyin/platform.c", "d/choyin/npc/lboy.c", "d/choyin/stove.c", "d/choyin/obj/tablet.c", "d/choyin/hollow3.c", "d/choyin/obj/orchid.c"],
+			"id": "choyin.general",
+			"title": "火龙将军",
+			"region": "乔阴县城",
+			"lore": true,
+			"sources": [
+				"native: 志怪甲「将军没有回来」(计划 build/plans/志怪两桩_计划.md §2 §4 §7, owner 2026-12-10「都照推荐，开始做」; DECISIONS「志怪甲」)",
+				"d/choyin/dragon_temple.c",
+				"d/choyin/altar.c",
+				"d/choyin/tree_tomb.c",
+				"d/choyin/tomb1.c",
+				"d/choyin/tomb2.c",
+				"d/choyin/tomb3.c",
+				"d/choyin/npc/crone.c",
+				"d/choyin/npc/shadow.c",
+				"d/choyin/npc/obj/blade.c",
+				"d/choyin/npc/obj/amulet.c",
+				"d/choyin/npc/obj/red_guay.c"
+			],
 			"entries": [
 				{
+					"id": "boss",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.boss",
+							"topic": "火龙将军"
+						}
+					},
+					"text": "福林酒楼的汤掌柜说，黎将军一把火烧了骷髅妖怪，得胜回朝，封了侯。"
+				},
+				{
+					"id": "scholar",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.scholar",
+							"topic": "火龙将军"
+						}
+					},
+					"text": "桥上的书生说，县志里有将军入乔阴，有妖物伏诛，没有将军班师的那一页。"
+				},
+				{
+					"id": "seller",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.dumpling_seller",
+							"topic": "老太婆"
+						}
+					},
+					"text": "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+				},
+				{
+					"id": "statue",
+					"when": {
+						"mark": "看过将军像"
+					},
+					"text": "将军庙的高台上，将军像旁立着虎、豹、熊、鹰四位部属。虎、豹、熊各握一把黑木刀；鹰空着手，脸朝着庙门外。像座上的字只写到将军率兵与妖怪作战。"
+				},
+				{
+					"id": "shrine",
+					"when": {
+						"mark": "看过树王公像"
+					},
+					"text": "树王坟的小庙里，树王公的木像左手残缺，身上一条条白蚁的痕迹。树桩中间那个大洞，也像是从里头蛀出来的。"
+				},
+				{
+					"id": "hay",
+					"when": {
+						"zone": "choyin.tomb2"
+					},
+					"text": "树洞西头铺着一堆干草，有人睡过。"
+				},
+				{
+					"id": "scent",
+					"when": {
+						"zone": "choyin.tomb3"
+					},
+					"text": "树洞北头有一股浓郁的檀香。这棵树并不是檀木。"
+				},
+				{
+					"id": "blade",
+					"when": {
+						"item": "es2:d/choyin/obj/blade"
+					},
+					"text": "树洞里得来的乌檀木刀，闻起来有一股淡淡的香气。"
+				},
+				{
+					"id": "guay",
+					"when": {
+						"item": "es2:d/choyin/npc/obj/red_guay"
+					},
+					"text": "将军庙门口的老太婆卖的红龟上，盖着一个印子：保境安民。"
+				},
+				{
+					"id": "soil",
+					"when": {
+						"mark": "看过土层"
+					},
+					"text": "树洞东头树根少的地方露着一片土，土色比别处新，像是填过的。"
+				},
+				{
+					"id": "yield",
+					"when": {
+						"mark": "影子让了路"
+					},
+					"text": "戴着老太婆的平安符下树洞，洞里有什么东西向两边让开了。"
+				},
+				{
+					"id": "crone",
+					"when": {
+						"mark": "老太婆开了口"
+					},
+					"text": "庙门口的老太婆并不耳背。她说将军没有回来：他把妖怪引进树心，连人带妖封在树根底下，虎、豹、熊三位跟着下去了。上来的那一个留了一句话：香不能断，土不能动。"
+				},
+				{
+					"id": "dug",
+					"when": {
+						"mark": "挖开了土层"
+					},
+					"text": "你挖开了树洞东头的土。底下有东西动了一下，三把乌檀木刀自己立起来，插进了翻开的土里。"
+				},
+				{
+					"id": "filled",
+					"final": true,
+					"when": {
+						"mark": "填回了土层"
+					},
+					"deed": "挖开了树王坟底下的封土，又亲手填了回去",
+					"text": "你打退了夜里上到石台的鬼卒，把土填了回去。三把木刀还插在土里，握刀的再没有回来。"
+				},
+				{
+					"id": "changed",
+					"when": {
+						"mark": "换了香"
+					},
+					"text": "你下了树洞，把老太婆的香插在土前，点着了。"
+				},
+				{
+					"id": "amulet",
+					"final": true,
+					"when": {
+						"mark": "得了旧符"
+					},
+					"deed": "替火龙将军庙前的老太婆下树王坟换了香",
+					"text": "老太婆把自己戴了一辈子的旧平安符给了你。符的背面有一个字：鹰。"
+				},
+				{
+					"id": "told",
+					"when": {
+						"mark": "告诉了街坊"
+					},
+					"text": "你把将军没有回来的事告诉了汤掌柜。"
+				}
+			]
+		},
+		{
+			"id": "guye.mountain",
+			"title": "姑射山的仙人",
+			"region": "姑射山",
+			"lore": true,
+			"sources": [
+				"native: 志怪乙「云深不知处」(计划 build/plans/志怪两桩_计划.md §3 §7, owner 2026-12-10「都照推荐，开始做」; DECISIONS「志怪乙」)",
+				"d/choyin/rockroad.c",
+				"d/choyin/guyehill.c",
+				"d/choyin/halfhole.c",
+				"d/choyin/craneroom.c",
+				"d/choyin/obj/goldenrope.c",
+				"d/choyin/platform.c",
+				"d/choyin/npc/lboy.c",
+				"d/choyin/stove.c",
+				"d/choyin/obj/tablet.c",
+				"d/choyin/hollow3.c",
+				"d/choyin/obj/orchid.c",
+				"d/choyin/tongbhill.c",
+				"d/choyin/npc/oldman.c"
+			],
+			"entries": [
+				{
+					"id": "stele",
+					"when": {
+						"zone": "choyin.rockroad"
+					},
+					"text": "砾石路的断碑上刻着「姑射山」。传说有位仙人曾住在这里，不知如今还在不在。"
+				},
+				{
+					"id": "cliff",
+					"when": {
+						"zone": "choyin.guyehill"
+					},
+					"text": "绝壁下留着采药人的一句话：有仙人乘鹤飞升，径入此山，不知所终。"
+				},
+				{
+					"id": "orphans",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.cucurbit_seller",
+							"topic": "姑射山"
+						}
+					},
+					"text": "卖糖葫芦的说，前些年街上有两个没爹没娘的孩子，后来不见了，人说是让仙人带上了姑射山。"
+				},
+				{
+					"id": "herbman",
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.oldman",
+							"topic": "仙人"
+						}
+					},
+					"text": "青石峪采药的老者说，他只见过仙人一回：骑着鹤走的，没回头。桐柏山那口炉子倒是一直烧着。"
+				},
+				{
 					"id": "rope",
-					"when": { "item": "es2:d/choyin/obj/goldenrope" },
-					"text": "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
+					"when": {
+						"item": "es2:d/choyin/obj/goldenrope"
+					},
+					"text": "半山腰的山洞四壁空无一物。地上扔着一条金丝编成、刻满咒文的缚仙绳。"
+				},
+				{
+					"id": "cranes",
+					"when": {
+						"zone": "choyin.craneroom"
+					},
+					"text": "古树的树冠上栖着四只仙鹤，白羽如雪，不像凡间的鸟。"
 				},
 				{
 					"id": "immortal",
-					"when": { "heard": { "npc": "choyin.npc.lboy", "topic": "仙人" } },
+					"when": {
+						"heard": {
+							"npc": "choyin.npc.lboy",
+							"topic": "仙人"
+						}
+					},
 					"text": "你在云台向紫衣童子问起仙人。",
-					"quote": { "npc": "choyin.npc.lboy", "topic": "仙人" }
+					"quote": {
+						"npc": "choyin.npc.lboy",
+						"topic": "仙人"
+					}
+				},
+				{
+					"id": "vase",
+					"when": {
+						"mark": "看过云台"
+					},
+					"text": "云台的矮几上立着一只玉瓶，瓶里几株寒谷幽兰正开着。"
 				},
 				{
 					"id": "pill",
-					"final": true,
-					"when": { "item": "es2:d/choyin/obj/tablet" },
-					"text": "你在丹炉里得到了仙丹。"
+					"when": {
+						"item": "es2:d/choyin/obj/tablet"
+					},
+					"text": "丹炉里雷霆击着一粒粒仙丹，丹由黑转红。丹上说，服食可位列仙班。"
+				},
+				{
+					"id": "dregs",
+					"when": {
+						"mark": "看过炉底"
+					},
+					"text": "丹炉的炉底积着一层药渣：山药皮、黄精须、没烧透的松脂。最上面一层还是湿的。"
 				},
 				{
 					"id": "orchid",
-					"final": true,
-					"when": { "item": "es2:d/choyin/obj/orchid" },
+					"when": {
+						"item": "es2:d/choyin/obj/orchid"
+					},
 					"text": "你在寒谷尽头采到一株寒谷幽兰，淡淡的香气似乎在哪里闻到过。"
+				},
+				{
+					"id": "fresh",
+					"when": {
+						"all": [
+							{
+								"mark": "看过云台"
+							},
+							{
+								"journal": "guye.mountain/orchid"
+							}
+						]
+					},
+					"text": "寒谷尽头只长着一株幽兰，两面都是峭壁。云台的玉瓶里却有好几株，都是新开的。"
+				},
+				{
+					"id": "right",
+					"when": {
+						"mark": "云台说对了"
+					},
+					"text": "你对紫衣童子说，仙人早就不在了。他没有答话；另一个童子把玉瓶转了半圈，朝外的那一面，兰叶已经黄了。"
+				},
+				{
+					"id": "furnace",
+					"when": {
+						"mark": "说过仙人在炉里"
+					},
+					"text": "你对紫衣童子说仙人就在炉子里。他让开了。你碰了云幡，这一回雷是冲你来的。"
+				},
+				{
+					"id": "fraud",
+					"when": {
+						"mark": "说过童子骗人"
+					},
+					"text": "你对紫衣童子说没有什么仙人、他们在骗人。他说你欺负他年纪小。树冠上的仙鹤从此不肯驮你。"
+				},
+				{
+					"id": "amends",
+					"when": {
+						"mark": "赔过幽兰"
+					},
+					"text": "你带了一株寒谷幽兰上云台。童子接了，肯再听你说一次。"
+				},
+				{
+					"id": "kept",
+					"final": true,
+					"when": {
+						"mark": "替云台瞒着"
+					},
+					"deed": "看穿了姑射山云台的事，替两个童子瞒了下来",
+					"text": "你答应替他们瞒着。山下的人还会说，姑射山上有仙人。"
+				},
+				{
+					"id": "told",
+					"final": true,
+					"when": {
+						"mark": "云台说破了"
+					},
+					"deed": "说破了姑射山云台的事，两个童子下了山",
+					"text": "你说山下的人该知道。两个童子系了紫绦，下山去了。云台空了。"
 				}
 			]
 		},

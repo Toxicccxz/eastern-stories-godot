@@ -128,7 +128,7 @@ func _process(_delta: float) -> void:
 	if not saved.succeeded():
 		_current_session.shared_ui().toasts().push(tr("自动存档失败"))
 	elif AutosaveNotice.shown:
-		_current_session.shared_ui().toasts().push(tr("已自动存档"))
+		_current_session.shared_ui().toasts().push(tr(AutosaveNotice.SAVED_LINE))
 
 
 ## The 决战前 save, once written, is told (always: it is asked for once, before the battle).

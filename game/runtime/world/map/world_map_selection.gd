@@ -477,7 +477,8 @@ func shown_topics_selected() -> Array[Array]:
 
 ## How `topic` of `npc` stands for the player now (NpcInquiry.Standing): its answer moves
 ## something on, or a quest step or a 任务 page entry waits for it (LEADS); it tells a school's
-## hearsay the 见识录 lacks (LORE); heard before and answered the same way now (SPENT); else FRESH. One lying unconscious answers nothing: FRESH.
+## hearsay the 见识录 lacks, or a line a chain of hearsay on the 任务 page waits for (LORE;
+## DECISIONS「志怪甲」); heard before and answered the same way now (SPENT); else FRESH. One lying unconscious answers nothing: FRESH.
 func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker = null) -> NpcInquiry.Standing:
 	if npc == null or _player == null or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
 		return NpcInquiry.Standing.FRESH
@@ -494,6 +495,8 @@ func topic_standing(npc: NpcRuntimeState, topic: String, asker: NpcInquiry.Asker
 	var hearsay: String = NpcInquiry.hearsay_now(definition, topic, who, npc.flags(), npc.forgotten_topics())
 	if not hearsay.is_empty() and not CombatInsights.has_heard(_player.state, hearsay):
 		return NpcInquiry.Standing.LORE
+	if JournalLog.waits_for_heard(_player.state, definition.definition_id, key, catalog.journal_chains(), true):
+		return NpcInquiry.Standing.LORE
 	var heard: int = int(_player.state.asked_topics.get(NpcInquiry.heard_key(definition, topic), 0))
 	if heard != 0 and heard == NpcInquiry.answer_id_of(definition, topic, who, npc.flags(), npc.forgotten_topics()):
 		return NpcInquiry.Standing.SPENT
@@ -505,6 +508,8 @@ func _asker() -> NpcInquiry.Asker:
 	var asker := NpcInquiry.Asker.new(_player.state.gender, _player.facts.age, _player.state.affiliation.class_id, _kee_percent(_player.state), _player.state.marks, _player.state.progression.combat_experience, _map.acts.facts().carried)
 	asker.family_id = _player.state.family.family_id
 	asker.thief = CrimeRecord.thief(_player.state)
+	# DECISIONS「志怪甲」: a rule's `asker_when`, judged as the player stands now.
+	asker.holds = session.quest_condition_test() if session != null else Callable()
 	return asker
 
 

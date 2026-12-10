@@ -693,6 +693,11 @@ func undress(page: Control) -> void:
 	PaperTheme.undress(page)
 
 
+## The right column as it stands on the screen (the page scrolls inside it), or null.
+func page_area() -> Control:
+	return _page_scroll if page_shown() else null
+
+
 ## What looking at the thing showed (the details' text), kept for 查看 while the popup
 ## shows (a bookmark selects the thing again, which clears the details); "" for none: 查看 then
 ## shows the lines about it. Its first line, the thing's name (`name`, the paper's title),

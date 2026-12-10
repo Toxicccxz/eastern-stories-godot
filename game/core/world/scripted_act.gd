@@ -64,7 +64,9 @@ extends RefCounted
 ##   chat), lasting until its room resets;
 ## - `npc_wield` an item: carry_object(item)->wield(), a new one in the NPC's hand;
 ## - `leave`: the NPC leaves for good (oldliu.c destruct(): it is not made anew), or, naming
-##   an NPC definition, the first of them standing by leaves with it (刘老农领着娟儿匆匆离去);
+##   an NPC definition, the first of them standing by leaves with it (刘老农领着娟儿匆匆离去); with
+##   `every` true (native, DECISIONS「志怪甲」) every one of that definition in the room leaves, one
+##   lying unconscious too (the three shadows once the soil is dug: none gets up again);
 ## - `by` (an NPC definition; native, 主线 A, DECISIONS「剧情演出」): the first of them standing in
 ##   the room is the act's NPC from then on (its lines in its bubble, its leave, its drop), as
 ##   `comes` makes the comer so; one not there ends the act (its remaining steps are theirs). The
@@ -785,6 +787,7 @@ static func _step(reader: ContentRecordReader) -> Step:
 			# true: the NPC itself; a definition: the first of them standing by.
 			if reader.is_text("leave"):
 				step.npc_id = StringName(reader.required_text("leave"))
+				step.value = int(reader.boolean("every", false))
 			elif not reader.boolean("leave", false):
 				reader.fail("leave", "is true or names the NPC that leaves with it")
 		"reincarnate":

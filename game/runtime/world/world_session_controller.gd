@@ -2937,15 +2937,20 @@ func record_journal() -> void:
 
 
 ## Entries just recorded (JournalLog; 前两小时 A, DECISIONS「新手链与当前目标」) are told once
-## in 消息 and as a toast, a guide chain's with what to do next while 目标提示 is on.
+## in 消息 and as a toast, a guide chain's with what to do next while 目标提示 is on; an entry's
+## deed (DECISIONS「志怪甲」) is written down after them.
 func tell_journal(fresh: Array[JournalLog.Fresh]) -> void:
-	var hud: SharedGameplayUI = shared_ui()
-	if hud == null or fresh.is_empty():
+	if fresh.is_empty():
 		return
-	var lines: Array[ColoredLine] = []
+	var hud: SharedGameplayUI = shared_ui()
+	if hud != null:
+		var lines: Array[ColoredLine] = []
+		for entry: JournalLog.Fresh in fresh:
+			lines.append_array(JournalLog.told_lines(entry, ObjectiveHints.shown))
+		hud.append_colored_lines(lines)
 	for entry: JournalLog.Fresh in fresh:
-		lines.append_array(JournalLog.told_lines(entry, ObjectiveHints.shown))
-	hud.append_colored_lines(lines)
+		if not entry.entry.deed.is_empty():
+			deeds().report(entry.entry.deed)
 
 
 ## The player stands where they asked to be shown the way: the 指路 is done.

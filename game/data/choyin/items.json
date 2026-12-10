@@ -209,6 +209,8 @@
 				"verb": "缚",
 				"command": "tie",
 				"acts": [
+					{ "present": "choyin.npc.crane", "mark": "仙鹤不驮你", "when": { "not": { "item": "es2:d/choyin/obj/orchid" } }, "steps": [{ "line": "你双手合掌。仙鹤偏过头，一振翅退到了枝梢，不肯让你近身。\n" }, { "line": "四只鹤朝绝壁底下的寒谷叫了一声。\n" }] },
+					{ "present": "choyin.npc.crane", "mark": "替云台瞒着", "steps": [{ "line": "仙鹤认得你，低下了颈子。你随风而起，落于仙鹤背上......\n" }, { "move": "choyin.platform", "point": "choyin.platform.crane_arrival" }] },
 					{ "present": "choyin.npc.crane", "steps": [{ "line": "你双手合掌，随风而起，落于仙鹤背上......\n" }, { "damage": { "sen": 50 } }, { "move": "choyin.platform", "point": "choyin.platform.crane_arrival" }] },
 					{ "steps": [{ "line": "你要缚何物? \n" }] }
 				]

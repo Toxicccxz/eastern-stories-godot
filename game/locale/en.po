@@ -38140,14 +38140,14 @@ msgstr "You ask Luo Yunzhou to take you as a disciple. He tells you to first tak
 msgid "你读着树上的字条找路，走出了曼雩台东边的桃林。"
 msgstr "Reading the notes on the trees to find your way, you walk out of the Peach Grove east of the Rain Dance Terrace."
 
-msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
-msgstr "In a cave on the Sheer Cliff, you get an immortal-binding rope woven of gold thread and carved all over with incantations."
+#~ msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
+#~ msgstr "In a cave on the Sheer Cliff, you get an immortal-binding rope woven of gold thread and carved all over with incantations."
 
 msgid "你在云台向紫衣童子问起仙人。"
 msgstr "On the Cloud Terrace, you ask the Boy in Purple about the immortal."
 
-msgid "你在丹炉里得到了仙丹。"
-msgstr "In the Elixir Furnace you find an elixir pill."
+#~ msgid "你在丹炉里得到了仙丹。"
+#~ msgstr "In the Elixir Furnace you find an elixir pill."
 
 msgid "你在寒谷尽头采到一株寒谷幽兰，淡淡的香气似乎在哪里闻到过。"
 msgstr "At the end of the Cold Valley you pick a cold-valley orchid. Its faint scent seems like one you have smelled somewhere before."
@@ -45820,6 +45820,306 @@ msgstr "{npc} would give you {item}, but you are carrying too much to take it."
 msgid "时辰：{phase}"
 msgstr "Hour: {phase}"
 
+msgid "土层 · 细看"
+msgstr "Patch of Soil · Look Closely"
+
+msgid "%s.journal: no entry '%s' on the 任务 page"
+msgstr "%s.journal: no entry '%s' on the Quests page"
+
+msgid "火龙将军"
+msgstr "Fire Dragon General"
+
+msgid "福林酒楼的汤掌柜说，黎将军一把火烧了骷髅妖怪，得胜回朝，封了侯。"
+msgstr "Shopkeeper Tang of Fulin Tavern says General Li burned the skeleton demon in one fire, came home in triumph and was made a marquis."
+
+msgid "桥上的书生说，县志里有将军入乔阴，有妖物伏诛，没有将军班师的那一页。"
+msgstr "The scholar on the bridge says the county gazetteer has the general coming to Tallshade and the demon put to death, but no page for the general's return in triumph."
+
+msgid "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+msgstr "The bun seller says the hard-of-hearing old woman at the Fire Dragon Temple door takes only one day off a year, at the start of autumn, and comes back with dirt under every fingernail."
+
+msgid "将军庙的高台上，将军像旁立着虎、豹、熊、鹰四位部属。虎、豹、熊各握一把黑木刀；鹰空着手，脸朝着庙门外。像座上的字只写到将军率兵与妖怪作战。"
+msgstr "On the raised platform of the Fire Dragon Temple, four officers stand beside the general's statue: Tiger, Leopard, Bear and Eagle. Tiger, Leopard and Bear each hold a black wooden saber. Eagle's hands are empty, and Eagle faces out toward the temple gate. The words on the plinth say only that the general led his troops against the demon."
+
+msgid "树王坟的小庙里，树王公的木像左手残缺，身上一条条白蚁的痕迹。树桩中间那个大洞，也像是从里头蛀出来的。"
+msgstr "In the little shrine at the Tree King's Tomb, the wooden statue of the Lord Tree King is missing its left hand and marked all over with the tracks of white ants. The great hole in the middle of the stump looks eaten out from the inside too."
+
+msgid "树洞西头铺着一堆干草，有人睡过。"
+msgstr "A heap of dry hay is spread at the west end of the hollow. Someone has slept on it."
+
+msgid "树洞北头有一股浓郁的檀香。这棵树并不是檀木。"
+msgstr "A heavy scent of sandalwood hangs at the north end of the hollow. The tree is not sandalwood."
+
+msgid "树洞里得来的乌檀木刀，闻起来有一股淡淡的香气。"
+msgstr "The ebony saber from the hollow smells faintly sweet."
+
+msgid "将军庙门口的老太婆卖的红龟上，盖着一个印子：保境安民。"
+msgstr "The red turtle cakes the old woman sells at the Fire Dragon Temple door are stamped with a seal: Keep the Land Safe, the People at Peace."
+
+msgid "树洞东头树根少的地方露着一片土，土色比别处新，像是填过的。"
+msgstr "At the east end of the hollow, where the roots are fewer, a patch of soil lies bare. It is a newer color than the soil elsewhere, as if it had been filled in."
+
+msgid "戴着老太婆的平安符下树洞，洞里有什么东西向两边让开了。"
+msgstr "Wearing the old woman's peace charm down into the hollow, you saw something in there draw aside to either side."
+
+msgid "庙门口的老太婆并不耳背。她说将军没有回来：他把妖怪引进树心，连人带妖封在树根底下，虎、豹、熊三位跟着下去了。上来的那一个留了一句话：香不能断，土不能动。"
+msgstr "The old woman at the temple door is not hard of hearing. She says the general did not come back: he led the demon into the heart of the tree and sealed it, and himself with it, under the roots. Tiger, Leopard and Bear went down after him. The one who came up left one sentence: The incense must not stop, the soil must not be moved."
+
+msgid "你挖开了树洞东头的土。底下有东西动了一下，三把乌檀木刀自己立起来，插进了翻开的土里。"
+msgstr "You dug open the soil at the east end of the hollow. Something stirred underneath, and three ebony sabers stood up by themselves and drove into the turned earth."
+
+msgid "你打退了夜里上到石台的鬼卒，把土填了回去。三把木刀还插在土里，握刀的再没有回来。"
+msgstr "You beat back the ghost soldiers who came up onto the stone terrace at night, and filled the soil back in. The three wooden sabers are still in the ground. The ones who held them never came back."
+
+msgid "挖开了树王坟底下的封土，又亲手填了回去"
+msgstr "Dug open the sealing earth beneath the Tree King's Tomb, then filled it back in with your own hands"
+
+msgid "你下了树洞，把老太婆的香插在土前，点着了。"
+msgstr "You went down into the hollow, set the old woman's incense before the soil, and lit it."
+
+msgid "老太婆把自己戴了一辈子的旧平安符给了你。符的背面有一个字：鹰。"
+msgstr "The old woman gave you the old peace charm she had worn all her life. On the back is one character: Eagle."
+
+msgid "替火龙将军庙前的老太婆下树王坟换了香"
+msgstr "Went down into the Tree King's Tomb to change the incense for the old woman at the Fire Dragon Temple"
+
+msgid "你把将军没有回来的事告诉了汤掌柜。"
+msgstr "You told Shopkeeper Tang that the general did not come back."
+
+msgid "乔阴人还是说，火龙将军得胜回朝，封了侯。入秋的时候，有人替庙门口的老太婆下了一趟树洞，上来时袖口一股檀香。"
+msgstr "The people of Tallshade still say the Fire Dragon General came home in triumph and was made a marquis. In autumn, someone went down into the hollow for the old woman at the temple door, and came up with a scent of sandalwood on their sleeves."
+
+msgid "乔阴人现在说，将军没有回来。火龙将军庙的香火反倒旺了，从将军脚底下走过的人，会抬头看一眼。"
+msgstr "The people of Tallshade now say the general did not come back. More incense burns at the Fire Dragon Temple than before, and those who pass beneath the general's feet look up for a moment."
+
+msgid "树王坟的洞里，三把乌檀木刀插在一块填过的土上，握刀的没有回来。这件事，乔阴没有人知道。"
+msgstr "In the hollow at the Tree King's Tomb, three ebony sabers stand in a patch of filled-in soil. The ones who held them never came back. Nobody in Tallshade knows this."
+
+msgid "乔阴人现在说，将军没有回来，守了他两百年的三个人也不在了。庙门口的老太婆，还在卖她的平安符。"
+msgstr "The people of Tallshade now say the general did not come back, and the three who kept watch over him for two hundred years are gone as well. The old woman at the temple door is still selling her peace charms."
+
+msgid "树王坟的石台，入夜以后没有人敢走了。"
+msgstr "After nightfall, nobody at the Tree King's Tomb dares set foot on the stone terrace."
+
+msgid "老太婆"
+msgstr "Old Woman"
+
+msgid "将军庙门口卖符那个？耳朵背，卖东西倒不含糊。一年到头她就一天不出摊，入秋的时候。第二天回来，指甲缝里都是土。"
+msgstr "The one selling charms at the temple door? Hard of hearing, but she's sharp enough at selling. One day a year she doesn't set up her stall, at the start of autumn. The day after, she's back with dirt under every fingernail."
+
+msgid "这几天楼上楼下都在说这件事。说来也怪，庙里的香火倒比从前旺了，红龟一早就卖空。"
+msgstr "That's all anyone talks about, upstairs and down, these past few days. Funny thing, the temple's busier than ever, and the red turtle cakes are sold out first thing in the morning."
+
+msgid "黎将军？两百年前就在咱们这儿扎的营。一把火烧得那骷髅妖怪灰都不剩，得胜回朝，封了侯。小店这块地，当年是将军的伙房。"
+msgstr "General Li? He camped right here, two hundred years ago. One fire, and that skeleton demon didn't leave a speck of ash. Back he went in triumph and was made a marquis. This very ground my little inn stands on was the general's kitchen back then."
+
+msgid "将军没有回来"
+msgstr "The General Did Not Come Back"
+
+msgid "把将军没有回来的事告诉汤掌柜。\n酒楼里的话传得快，过不了几天全城都会知道。\n要说吗？"
+msgstr "Tell Shopkeeper Tang that the general did not come back.\nWord travels fast in a tavern. In a few days the whole town will know.\nSay it?"
+
+msgid "听你说过了。小店的说书先生已经在改词了。"
+msgstr "I've heard it from you already. My storyteller is changing his lines as we speak."
+
+msgid "手里的算盘停了。"
+msgstr "'s hand goes still on the abacus."
+
+msgid "没回来？庙里供了两百年，供的是一个没回来的人？"
+msgstr "Didn't come back? Two hundred years of offerings at that temple, and the one we've been offering to never came back?"
+
+msgid "这话我得跟楼上的客人说说。"
+msgstr "I'd better tell the guests upstairs."
+
+msgid "三把木刀"
+msgstr "Three Wooden Sabers"
+
+msgid "土填回去了。刀还在，握刀的不在了。"
+msgstr "The soil is filled back in. The sabers are still there. The ones who held them are not."
+
+msgid "老身这辈子的香，算是上完了。"
+msgstr "This old woman's lifetime of incense is done now."
+
+msgid "抬起头，头一回正眼看你。"
+msgstr " lifts her head and looks straight at you for the first time."
+
+msgid "你动了土。"
+msgstr "You moved the soil."
+
+msgid "夜里上石台去。上来什么，打回去什么。然后下去，把土填上。"
+msgstr "Go up to the stone terrace at night. Whatever comes up, beat it back. Then go down and fill the soil in."
+
+msgid "别的，老婆子帮不了你。"
+msgstr "For the rest, this old woman can't help you."
+
+msgid "明年入秋，老身要是还在，再托你一回。要是不在了，香在竹篓底下，你知道插在哪儿。"
+msgstr "Next autumn, if this old woman is still here, I'll ask you again. If I'm not, the incense is at the bottom of the basket. You know where to set it."
+
+msgid "凑近闻了闻你的袖口。"
+msgstr " leans close and sniffs at your sleeve."
+
+msgid "是那股味道。他们让你过去了。"
+msgstr "That's the smell. They let you through."
+
+msgid "从领口里拽出一根磨成褐色的线，解了半天。"
+msgstr " pulls a cord worn brown from inside her collar and picks at the knot a long while."
+
+msgid "这个你拿着。我爹给我的，他爹给他的。往后你下去，他们不拦你。"
+msgstr "Take this. My father gave it to me, and his father to him. Go down from now on, and they won't stop you."
+
+msgid "香插在东头那片土前面。别的什么都别动。"
+msgstr "Set the incense before the patch of soil at the east end. Touch nothing else."
+
+msgid "老身等了三年，没等到一个下得去的。你要是肯，就问老身要香。"
+msgstr "This old woman waited three years and found no one who could go down. If you're willing, ask me for the incense."
+
+msgid "抱着竹篓的手停住了。"
+msgstr " stops, hands on the basket she carries."
+
+msgid "你下去过了。"
+msgstr "You've been down."
+
+msgid "老婆子耳朵不背。背了几十年，是因为来问的人，问完了都想下去挖。"
+msgstr "This old woman isn't hard of hearing. I played at it for decades, because everyone who comes asking wants to go down and dig when they're done."
+
+msgid "将军没有回来。那东西把树王从里头蛀空了，将军把它引进树心，连人带妖，封在根底下。虎、豹、熊三位跟着下去了，没有上来。"
+msgstr "The general did not come back. That thing ate the Tree King hollow from the inside. The general led it into the heart of the tree and sealed it there, man and demon, under the roots. Tiger, Leopard and Bear went down after him and never came up."
+
+msgid "上来的只有一个，带了一句话：香不能断，土不能动。庙是他修的，符是他画的。刀是乌檀的，要拿檀香年年熏着才不朽。"
+msgstr "Only one came up, with one sentence: The incense must not stop, the soil must not be moved. He built the temple. He drew the charms. The sabers are ebony, and only sandalwood smoke, year after year, keeps them from rotting."
+
+msgid "他是我家祖上。到老身这一辈，下不去那个洞了。"
+msgstr "He was my family's ancestor. By my generation, this old woman can't get down that hole anymore."
+
+msgid "底下那东西是死是活，老身不知道。你想怎么办？"
+msgstr "Whether the thing below is dead or alive, this old woman doesn't know. What will you do?"
+
+msgid "换香"
+msgstr "Change the Incense"
+
+msgid "香换过了。老身闻得出来。"
+msgstr "The incense has been changed. This old woman can smell it."
+
+msgid "香，老身自己想办法。"
+msgstr "The incense, I'll see to myself."
+
+msgid "土都动了，香还有什么用。"
+msgstr "The soil's been moved. What use is incense now?"
+
+msgid "香在你手里了。洞东头，露着土的地方。"
+msgstr "The incense is in your hands now. The east end of the hollow, where the soil shows."
+
+msgid "从竹篓最底下摸出一束香，红线扎着。"
+msgstr " feels down to the very bottom of the basket and brings out a bundle of incense tied with red thread."
+
+msgid "洞东头，树根少、露着土的地方。插在土前面，点上。"
+msgstr "The east end of the hollow, where the roots are few and the soil shows. Set it before the soil and light it."
+
+msgid "把符戴上再下去。他们认得那个结。"
+msgstr "Put on the charm before you go down. They know that knot."
+
+msgid "学生把那一页补上了。只写了一行：将军入树，不复出。"
+msgstr "This student has filled in that page. One line only: The general entered the tree and did not come out again."
+
+msgid "学生翻过县志。黎将军率兵入乔阴，有；妖物伏诛，有；将军班师——这一页没有。不是缺页，是从来没有写。"
+msgstr "This student has gone through the gazetteer. General Li led his troops into Tallshade: that is there. The demon put to death: that is there. The general's return in triumph: that page does not exist. It is not missing. It was never written."
+
+msgid "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"
+msgstr "The peace charm on your chest suddenly sinks, as if someone had pressed it gently. The wind in the hollow stops, and something tall draws aside to either side."
+
+msgid "火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n"
+msgstr "The statue of the Fire Dragon General stands fully two men tall, armored, a hand on his sword, facing toward the Tree King's Tomb. On the plinth are the general's name and one line: Led officers and men to battle the demon beneath the Tree King. The words end there.\nBeside him stand four smaller statues, his officers. Tiger, Leopard and Bear each hold a blade whittled from black wood, not the same stuff as the statue. General Eagle's hands are empty, and he faces out beyond the temple gate.\n"
+
+msgid "火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n像前多了一盏长明灯，灯油是新添的。\n"
+msgstr "The statue of the Fire Dragon General stands fully two men tall, armored, a hand on his sword, facing toward the Tree King's Tomb. On the plinth are the general's name and one line: Led officers and men to battle the demon beneath the Tree King. The words end there.\nBeside him stand four smaller statues, his officers. Tiger, Leopard and Bear each hold a blade whittled from black wood, not the same stuff as the statue. General Eagle's hands are empty, and he faces out beyond the temple gate.\nA long-burning lamp has been added before the statue, its oil freshly filled.\n"
+
+msgid "一间砖砌的小庙，庙里供奉的当然就是「树王公」，你注意到庙里\n树王公的神像左手残缺不全，木刻的神像竟然有一条条白蚁的痕迹，和\n一般庙里金身神像给人的印象不太一样。\n不知是谁，在神像残缺的左手上缠了一圈红线。\n"
+msgstr "A small brick shrine. What it houses is, of course, the Lord Tree King. You notice that the left hand of the Tree King's statue is missing, and the wooden statue bears the tracks of white ants, quite unlike the impression a golden-bodied statue in an ordinary temple gives.\nSomeone has wound a loop of red thread around the statue's broken left hand.\n"
+
+msgid "土层"
+msgstr "Patch of Soil"
+
+msgid "细看"
+msgstr "Look Closely"
+
+msgid "土层前插着一束香，烧剩半截，香灰落在土上没有散。\n"
+msgstr "A bundle of incense is stuck upright before the patch of soil, burned down to a half stub, the ash lying undisturbed on the soil.\n"
+
+msgid "填回去的土比别处高出一块。三把乌檀木刀插在土里，刀柄朝上，没有人握着。\n"
+msgstr "The refilled soil stands higher than the ground around it. Three ebony sabers are planted in it, hilts up, held by no one.\n"
+
+msgid "把挖开的土填回去？"
+msgstr "Fill the dug-up soil back in?"
+
+msgid "填回去"
+msgstr "Fill It Back In"
+
+msgid "你把翻出来的土一捧一捧推回去，踩实。底下那一点动静慢慢停了。三把木刀你没有拔，留在土里。\n"
+msgstr "You push the turned soil back by the handful and tread it down. The faint stirring underneath slowly stops. You leave the three sabers where they are, in the ground.\n"
+
+msgid "翻开的土在一点一点往外拱，三把乌檀木刀插在上头压着。有一股冷气从土缝里往上走，走的是洞口的方向。\n"
+msgstr "The turned soil is pushing out little by little, the three ebony sabers planted in it, weighing it down. A cold air creeps up through the cracks in the soil, heading toward the mouth of the hollow.\n"
+
+msgid "树洞东头的树根比别处少，露着一片土。土色比洞里别处新，踩上去不实，像是填过的。\n"
+msgstr "At the east end of the hollow the roots are fewer, and a patch of soil lies bare. It is a newer color than the soil elsewhere in here, and soft underfoot, as if it had been filled in.\n"
+
+msgid "你把手伸向那片土。洞里的风停了，有什么东西站到了你和土层中间。\n"
+msgstr "You reach a hand toward the soil. The wind in the hollow stops, and something stands between you and the patch.\n"
+
+msgid "你手里有老太婆给的香。"
+msgstr "You have the incense the old woman gave you."
+
+msgid "把香插在土前"
+msgstr "Set Incense Here"
+
+msgid "你把香插在土层前面，点着了。檀香的味道慢慢盖过了洞里的土腥气。\n"
+msgstr "You stick the incense in front of the patch of soil and light it. The scent of sandalwood slowly covers the earthy smell in the hollow.\n"
+
+msgid "两边的黑暗里，有三个高大的影子各退了半步，像是让出一个上香的位置。\n"
+msgstr "In the dark on either side, three tall shadows each draw back half a step, as if making room for someone to offer incense.\n"
+
+msgid "这片土像是有人填过。"
+msgstr "This patch of soil looks as if someone filled it in."
+
+msgid "挖开它"
+msgstr "Dig It Up"
+
+msgid "挖开树洞东头的这片土。\n土色比别处新，像是有人填过；底下埋的是什么，没有人告诉过你。\n挖开了，就不只是填回去那么简单。要挖吗？"
+msgstr "Dig up this patch of soil at the east end of the hollow.\nIt is a newer color than the soil around it, as if someone filled it in. No one has told you what is buried underneath.\nOnce it is dug, it will be more than a matter of filling it back in. Dig?"
+
+msgid "挖开"
+msgstr "Dig"
+
+msgid "你用手和刀鞘把土一层层刨开。刨到一臂深，土是温的。\n"
+msgstr "You scrape the soil away layer by layer with your hands and your scabbard. An arm's depth down, the soil is warm.\n"
+
+msgid "底下有东西动了一下。\n"
+msgstr "Something moves underneath.\n"
+
+msgid "三把乌檀木刀从黑暗里自己立了起来，一把接一把插进翻开的土里，压住了。握刀的影子没有再出现。\n"
+msgstr "Three ebony sabers rise by themselves out of the dark, one after another driving into the turned soil, pressing it down. The shadows that held them do not appear again.\n"
+
+msgid "一股冷气贴着洞壁，往洞口上面去了。\n"
+msgstr "A cold air creeps along the wall of the hollow and goes up and out toward the mouth.\n"
+
+msgid "檀香"
+msgstr "bundle of sandalwood incense"
+
+msgid "一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"
+msgstr "A bundle of hand-rolled sandalwood incense tied with red thread, the knot the same as on the peace charm. The stems are whittled thin, for sticking in soil.\n"
+
+msgid "束"
+msgstr "bundle"
+
+msgid "这是老太婆托你带下树洞的香，不能随便丢。"
+msgstr "This is the incense the old woman asked you to take down into the hollow. You can't just throw it away."
+
+msgid "旧平安符"
+msgstr "old peace charm"
+
+msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
+msgstr "A peace charm worn for decades, its red thread rubbed brown, the corners of its paper frayed. On the back is one character in very old ink: Eagle.\n"
+
 msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
 msgstr "You have two beats a round: each move you choose plays one beat, and a Heavy move takes two. These slots are the beats you have left this round. Press {ui_accept} to go on."
 
@@ -45846,6 +46146,321 @@ msgstr "Your Qi is nearly gone, and when it runs out you fall. If you can't win,
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "On the left are the stances: Attack hits harder, Guard takes lighter blows, Evade dodges more. Changing stance in a fight costs one beat."
+
+msgid "紫衣童子 · 开口"
+msgstr "Boy in Purple · Speak Up"
+
+msgid "姑射山的仙人"
+msgstr "The Immortal of Mount Guye"
+
+msgid "砾石路的断碑上刻着「姑射山」。传说有位仙人曾住在这里，不知如今还在不在。"
+msgstr "The broken stele on Pebble Road is carved \"Mount Guye.\" Legend says an immortal once lived here, and it is unknown whether he is still there."
+
+msgid "绝壁下留着采药人的一句话：有仙人乘鹤飞升，径入此山，不知所终。"
+msgstr "Below the Sheer Cliff a herb gatherer's words remain: an immortal rode a crane up to heaven and went straight into this mountain, and where he ended up no one knows."
+
+msgid "卖糖葫芦的说，前些年街上有两个没爹没娘的孩子，后来不见了，人说是让仙人带上了姑射山。"
+msgstr "The candied-haw seller says there were two children on the street some years back with no father or mother; then they were gone, and people say the immortal took them up Mount Guye."
+
+msgid "青石峪采药的老者说，他只见过仙人一回：骑着鹤走的，没回头。桐柏山那口炉子倒是一直烧着。"
+msgstr "The old herb gatherer in Bluestone Gully says he saw the immortal only once: riding away on a crane, not looking back. The furnace on Mount Tongbai, though, has been burning all along."
+
+msgid "半山腰的山洞四壁空无一物。地上扔着一条金丝编成、刻满咒文的缚仙绳。"
+msgstr "The cave halfway up the mountain has bare walls. On the ground lies an immortal-binding rope, braided from gold thread and carved all over with spells."
+
+msgid "古树的树冠上栖着四只仙鹤，白羽如雪，不像凡间的鸟。"
+msgstr "Four immortal cranes roost in the crown of the old tree, feathers white as snow, not like birds of this mortal world."
+
+msgid "云台的矮几上立着一只玉瓶，瓶里几株寒谷幽兰正开着。"
+msgstr "On the low table on the Cloud Terrace stands a jade vase, with a few cold-valley orchids in bloom in it."
+
+msgid "丹炉里雷霆击着一粒粒仙丹，丹由黑转红。丹上说，服食可位列仙班。"
+msgstr "In the Elixir Furnace thunder strikes the pills one by one, and the pills turn from black to red. The pills say: swallow one and you take a seat among the immortals."
+
+msgid "丹炉的炉底积着一层药渣：山药皮、黄精须、没烧透的松脂。最上面一层还是湿的。"
+msgstr "A layer of herb dregs has built up on the bottom of the Elixir Furnace: yam peel, Solomon's seal rootlets, pine resin not burned through. The top layer is still wet."
+
+msgid "寒谷尽头只长着一株幽兰，两面都是峭壁。云台的玉瓶里却有好几株，都是新开的。"
+msgstr "Only one orchid grows at the Cold Valley's End, with sheer cliffs on both sides. Yet the jade vase on the Cloud Terrace holds several, all freshly opened."
+
+msgid "你对紫衣童子说，仙人早就不在了。他没有答话；另一个童子把玉瓶转了半圈，朝外的那一面，兰叶已经黄了。"
+msgstr "You told the Boy in Purple the immortal was long gone. He did not answer; the other boy gave the jade vase a half turn, and on the side facing out, the orchid leaves had already yellowed."
+
+msgid "你对紫衣童子说仙人就在炉子里。他让开了。你碰了云幡，这一回雷是冲你来的。"
+msgstr "You told the Boy in Purple the immortal was in the furnace. He stepped aside. You touched the cloud banner, and this time the thunder came for you."
+
+msgid "你对紫衣童子说没有什么仙人、他们在骗人。他说你欺负他年纪小。树冠上的仙鹤从此不肯驮你。"
+msgstr "You told the Boy in Purple there was no immortal and they were frauds. He said you were bullying him because he was small. Since then the cranes in the treetop will not carry you."
+
+msgid "你带了一株寒谷幽兰上云台。童子接了，肯再听你说一次。"
+msgstr "You brought a cold-valley orchid up to the Cloud Terrace. The boy took it, and is willing to hear you once more."
+
+msgid "你答应替他们瞒着。山下的人还会说，姑射山上有仙人。"
+msgstr "You promised to keep it hidden for them. The people below will go on saying there is an immortal on Mount Guye."
+
+msgid "看穿了姑射山云台的事，替两个童子瞒了下来"
+msgstr "Saw through the Cloud Terrace on Mount Guye and kept it hidden for the two boys"
+
+msgid "你说山下的人该知道。两个童子系了紫绦，下山去了。云台空了。"
+msgstr "You said the people below should know. The two boys tied the purple sash to the banner pole and went down the mountain. The Cloud Terrace is empty."
+
+msgid "说破了姑射山云台的事，两个童子下了山"
+msgstr "Made the truth of the Cloud Terrace on Mount Guye known, and the two boys went down the mountain"
+
+msgid "山下的人还说，姑射山上有仙人。山上其实是两个孩子，每天下寒谷采一回兰。"
+msgstr "The people below still say there is an immortal on Mount Guye. On the mountain there are in fact two children, who go down to the Cold Valley once a day to pick orchids."
+
+msgid "姑射山空了。火龙将军庙门口，老太婆的摊子后面多了一个少年，红龟上的印子盖得越来越正。"
+msgstr "Mount Guye is empty. At the door of the Fire Dragon Temple there is now a boy behind the old woman's stall, and the seals on the red turtle cakes are stamped straighter and straighter."
+
+msgid "姑射山的云台上，有个童子至今不肯同你说话。"
+msgstr "On the Cloud Terrace of Mount Guye, there is a boy who will not speak to you to this day."
+
+msgid "你在姑射山的云台上说错过一句话，后来赔了一株寒谷的幽兰。"
+msgstr "On the Cloud Terrace of Mount Guye you once said the wrong thing, and later made up for it with an orchid from the Cold Valley."
+
+msgid "你双手合掌。仙鹤偏过头，一振翅退到了枝梢，不肯让你近身。\n"
+msgstr "You press your palms together. The crane turns its head aside, backs off to the tip of the branch with one beat of its wings, and will not let you near.\n"
+
+msgid "四只鹤朝绝壁底下的寒谷叫了一声。\n"
+msgstr "The four cranes call once toward the Cold Valley at the foot of the cliff.\n"
+
+msgid "仙鹤认得你，低下了颈子。你随风而起，落于仙鹤背上......\n"
+msgstr "The crane knows you and lowers its neck. You rise on the wind, landing on the back of the crane...\n"
+
+msgid "那两个孩子回来了一个，在将军庙门口帮老太婆看摊。长高了，我差点没认出来。给他一串，他还是先咬最底下那一颗。"
+msgstr "One of those two children came back, and he's minding the old woman's stall at the temple door. Grown so tall I almost didn't know him. Give him a stick and he still bites the bottom one off first."
+
+msgid "姑射山？都说山顶有仙人。前些年街上有两个没爹没娘的孩子，常蹲在我这摊子前头，后来不见了。人说是让仙人带上山享福去了。"
+msgstr "Mount Guye? Everyone says there's an immortal on the peak. Some years back there were two children on the street with no father or mother, always squatting in front of my stall here, and then they were gone. People say the immortal took them up the mountain to live the good life."
+
+msgid "仙人？老头子在这山里采了一辈子药，只见过他一回：骑着鹤走的，没回头。桐柏山那口炉子，倒是一直烧着。"
+msgstr "The immortal? This old man has gathered herbs in these mountains all his life and saw him only once: riding away on a crane, not looking back. That furnace on Mount Tongbai, though, has been burning all along."
+
+msgid "有缘人"
+msgstr "The Fated"
+
+msgid "他只教了我们两句话。上来的人问什么，我们都答这两句。答了这么些年，你是头一个听出来的。"
+msgstr "He taught us only two sentences. Whatever those who come up ask, we answer with these two. After all these years of answering, you are the first to hear it."
+
+msgid "他走的那天"
+msgstr "The Day He Left"
+
+msgid "天没亮，他说去去就回，让我们把炉子看好。鹤飞出去五只，傍晚回来四只。"
+msgstr "Before dawn, he said he would be back soon and told us to mind the furnace. Five cranes flew out, and four came back at dusk."
+
+msgid "云台背面有一条鹤踩出来的路，我们踩着它下去。兰要带着露水采，过了午就不香了。"
+msgstr "Behind the Cloud Terrace there is a path the cranes have trodden, and we go down by it. The orchids must be picked with the dew still on them; past noon they have no scent."
+
+msgid "炉子是真的，雷也是真的，云幡一动它就劈。丹是我们搓的：山药、黄精、松脂。吃不坏人。"
+msgstr "The furnace is real, and the thunder is real: when the cloud banner moves, it strikes. The pills we roll ourselves: yam, Solomon's seal, pine resin. They do no one any harm."
+
+msgid "一座精雕细琢的玉台,放有一矮几;几上立有玉瓶,瓶里几株幽兰已经枯了,没有人来换.\n台旁置一云幡,杆上系着一条紫绦.\n"
+msgstr "A finely carved jade terrace with a low table. On the table stands a jade vase; the few orchids in it have withered, and no one comes to change them.\nBeside the terrace stands a cloud banner, with a purple sash tied to its pole.\n"
+
+msgid "炉底"
+msgstr "Furnace Bottom"
+
+msgid "炉门开着，炉底积着厚厚一层药渣：山药皮、黄精须、几块没烧透的松脂。最上面一层还是湿的，像是今天才添的。\n"
+msgstr "The furnace door is open, and a thick layer of herb dregs has built up on the bottom: yam peel, Solomon's seal rootlets, a few lumps of pine resin not burned through. The top layer is still wet, as if added only today.\n"
+
+msgid "炉门开着，炉底的药渣干成了一块一块。没有人再往里添东西了。\n"
+msgstr "The furnace door is open, and the dregs on the bottom have dried into lumps. No one adds anything to it anymore.\n"
+
+msgid "开口"
+msgstr "Speak Up"
+
+msgid "你把那株寒谷幽兰递过去。另一个童子接了，看了看根上的泥，把它插进玉瓶，换下最蔫的一株。\n"
+msgstr "You hold out the cold-valley orchid. The other boy takes it, looks at the mud on its roots, and sets it in the jade vase in place of the most wilted one.\n"
+
+msgid "紫衣童子说道：你下去过了。寒谷的路不好走。\n"
+msgstr "The Boy in Purple says, \"You have been down there. The way to the Cold Valley is hard going.\"\n"
+
+msgid "紫衣童子躬身一揖：有什么话，再说一次吧。\n"
+msgstr "The Boy in Purple bows with cupped hands. \"Whatever you have to say, say it once more.\"\n"
+
+msgid "他不再看你。另一个童子看了一眼玉瓶，低声说：今天的兰还没有采。\n"
+msgstr "He no longer looks at you. The other boy glances at the jade vase and says in a low voice, \"Today's orchids have not been picked yet.\"\n"
+
+msgid "玉瓶朝外的那一面，兰叶黄了一半。\n"
+msgstr "On the side of the jade vase facing out, the orchid leaves are half yellow.\n"
+
+msgid "两个童子都看着你。"
+msgstr "Both boys are looking at you."
+
+msgid "「我不说。」"
+msgstr "\"I will say nothing.\""
+
+msgid "替两个童子瞒着：下山以后，不提云台是空的。\n姑射山还是仙山，他们还守在这里。\n要答应吗？"
+msgstr "Keep it hidden for the two boys: once down the mountain, never mention that the Cloud Terrace is empty.\nMount Guye stays an immortal's mountain, and they stay here keeping it.\nPromise?"
+
+msgid "紫衣童子躬身一揖，这一回揖得很深。\n"
+msgstr "The Boy in Purple bows with cupped hands, and this time the bow is very deep.\n"
+
+msgid "另一个童子从瓶里抽出一株开得最好的兰，想了想，又插了回去。\n"
+msgstr "The other boy draws the finest orchid from the vase, thinks a moment, and puts it back.\n"
+
+msgid "他说道：这个不能给你。给了，明天又要多下去一趟。\n"
+msgstr "He says, \"This one I cannot give you. If I did, there would be one more trip down tomorrow.\"\n"
+
+msgid "紫衣童子说道：鹤认得你了。往后上来，不费你的神。\n"
+msgstr "The Boy in Purple says, \"The cranes know you now. From now on, coming up will be no trouble to you.\"\n"
+
+msgid "「山下的人该知道。」"
+msgstr "\"The people below should know.\""
+
+msgid "把云台是空的这件事带下山。\n两个童子不会再守在这里，姑射山从此只是一座山。\n要说破吗？"
+msgstr "Take word down the mountain that the Cloud Terrace is empty.\nThe two boys will not keep watch here any longer, and from then on Mount Guye is only a mountain.\nMake it known?"
+
+msgid "说破"
+msgstr "Make It Known"
+
+msgid "紫衣童子看了你很久。\n"
+msgstr "The Boy in Purple looks at you for a long time.\n"
+
+msgid "紫衣童子说道：也好。守了这么些年，早就分不清是在等他，还是在等一个上来说这句话的人。\n"
+msgstr "The Boy in Purple says, \"Just as well. After keeping watch all these years, we long ago lost track of whether we were waiting for him, or for someone to come up and say this.\"\n"
+
+msgid "小的那个把瓶里的水倒在台边，把玉瓶放回几上。大的那个解下腰间的紫绦，系在云幡的杆子上。\n"
+msgstr "The younger one pours the water from the vase out at the edge of the terrace and sets the jade vase back on the table. The elder one unties the purple sash at his waist and ties it to the pole of the cloud banner.\n"
+
+msgid "紫衣童子说道：下山的路我们认得。你上来靠的是绳子，往后靠脚——落地之前，先看好第二步。\n"
+msgstr "The Boy in Purple says, \"We know the way down the mountain. You came up by the rope; from now on, go by your feet—before you land, have your second step picked out.\"\n"
+
+msgid "两个紫衣的身影一前一后跃下云台，几个起落，没进了云里。\n"
+msgstr "Two figures in purple leap from the Cloud Terrace one after the other, and in a few bounds are lost in the clouds.\n"
+
+msgid "紫衣童子躬身一揖，等你开口。\n"
+msgstr "The Boy in Purple bows with cupped hands and waits for you to speak.\n"
+
+msgid "你想对他说——"
+msgstr "You want to say to him—"
+
+msgid "「仙人早就不在了。」"
+msgstr "\"The immortal is long gone.\""
+
+msgid "对紫衣童子说：「仙人早就不在了。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"The immortal is long gone.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "说"
+msgstr "Say It"
+
+msgid "紫衣童子没有答话。\n"
+msgstr "The Boy in Purple does not answer.\n"
+
+msgid "另一个童子走到矮几前，把玉瓶转了半圈。朝外的那一面，兰叶已经黄了一半。\n"
+msgstr "The other boy goes to the low table and gives the jade vase a half turn. On the side facing out, the orchid leaves are already half yellow.\n"
+
+msgid "紫衣童子说道：他走的那天，说去去就回。鹤回来了四只，他没有。\n"
+msgstr "The Boy in Purple says, \"The day he left, he said he would be back soon. Four cranes came back; he did not.\"\n"
+
+msgid "紫衣童子说道：花是我们下寒谷采的，炉里是我们添的药渣。我们不要香火钱。\n"
+msgstr "The Boy in Purple says, \"The flowers we pick ourselves, down in the Cold Valley, and what is in the furnace is dregs we put there. We take no incense money.\"\n"
+
+msgid "紫衣童子说道：山下要是知道山空了，这里就只是一座山。我们也没有别的地方去。\n"
+msgstr "The Boy in Purple says, \"If the people below learn the mountain is empty, this is only a mountain. And we have nowhere else to go.\"\n"
+
+msgid "「仙人就在炉子里，让我见他。」"
+msgstr "\"The immortal is in the furnace. Let me see him.\""
+
+msgid "对紫衣童子说：「仙人就在炉子里，让我见他。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"The immortal is in the furnace. Let me see him.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "紫衣童子没有说话，往旁边让了一步。\n"
+msgstr "The Boy in Purple says nothing and takes a step to one side.\n"
+
+msgid "你碰了云幡,云幡动了一下.....\n"
+msgstr "You touch the cloud banner, and it stirs a little...\n"
+
+msgid "刹那间彤云密布,山川改色.无数雷霆霹向你...\n"
+msgstr "In an instant dark clouds close in, and mountains and rivers change color. Countless thunderbolts strike at you...\n"
+
+msgid "你顿时周身起火,七窍冒烟...\n"
+msgstr "At once your whole body catches fire, and smoke pours from your eyes, ears, nose and mouth...\n"
+
+msgid "你闻到一股烧焦的味道.\n"
+msgstr "You smell something scorched.\n"
+
+msgid "白光一闪,云台忽地裂开\n"
+msgstr "A flash of white light, and the Cloud Terrace suddenly splits open.\n"
+
+msgid "「没有什么仙人，你们在骗人。」"
+msgstr "\"There is no immortal. You are frauds.\""
+
+msgid "对紫衣童子说：「没有什么仙人，你们在骗人。」\n话说出口就收不回来。要说吗？"
+msgstr "Say to the Boy in Purple: \"There is no immortal. You are frauds.\"\nOnce spoken, the words cannot be taken back. Say it?"
+
+msgid "另一个童子抬起头，朝树冠那边打了一声呼哨。\n"
+msgstr "The other boy lifts his head and whistles once toward the treetop.\n"
+
+msgid "看摊的少年"
+msgstr "Boy at the Stall"
+
+msgid "一个十三四岁的少年，穿着改小了的旧布衫，领口还露着一截紫色的里子。他在帮庙门口的老太婆看摊，红龟码得整整齐齐。\n"
+msgstr "A boy of thirteen or fourteen in an old cloth tunic taken in to fit, a strip of purple lining still showing at the collar. He is minding the stall for the old woman at the temple door, the red turtle cakes stacked in neat rows.\n"
+
+msgid "看摊的少年把一摞红龟码齐。\n"
+msgstr "The boy at the stall squares up a stack of red turtle cakes.\n"
+
+msgid "看摊的少年踮起脚，朝南边的山望了一眼。\n"
+msgstr "The boy at the stall rises on tiptoe and looks once toward the mountains to the south.\n"
+
+msgid "看摊的少年笑道：你杀不死我的。\n"
+msgstr "The boy at the stall laughs, \"You cannot kill me.\"\n"
+
+msgid "山还在那儿。瓶里的花没人换了。"
+msgstr "The mountain's still there. Nobody changes the flowers in the vase anymore."
+
+msgid "走了。……这句话，我以前不敢说。"
+msgstr "Gone. ...I never dared say that before."
+
+msgid "婆婆教我盖印子，「保境安民」。头三个我盖歪了，她也卖出去了。"
+msgstr "Granny taught me to stamp the seal: \"Keep the Land Safe, the People at Peace.\" I stamped the first three crooked, and she sold them all the same."
+
+msgid "婆婆说，明年入秋的香让我下去换，说我爬得动。下面有什么，她还没讲。"
+msgstr "Granny says next autumn I'm the one to go down and change the incense, says I can manage the climb. What's down there, she hasn't told me yet."
+
+msgid "婆婆不大说话。夜里她总朝树王坟那边看。"
+msgstr "Granny doesn't talk much. At night she's always looking toward the Tree King's Tomb."
+
+msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
+msgstr "Granny's hard of hearing. But whenever I talk about the mountain, she hears it all."
+
+msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+msgstr "Taking a Shifu is a big step: you can have only one at a time. This page lists the requirements and what this choice brings with it. Read it before you decide. Press {interact} to go on."
+
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgstr "Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. \"Keep Learning\" goes on lesson after lesson, resting by itself when Essence runs short, and stops at a level-up, when Potential runs out, or when you can learn no more."
+
+msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+msgstr "\"Spar\" stops at a touch: whoever first lands a solid hit wins, and no one holds a grudge. \"Attack\" is a fight to the death, until one side dies."
+
+msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+msgstr "Click a row to buy one: you pay on the spot, and what you buy goes into your Items. To eat or drink, select the food or drink in Items and use it there."
+
+msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgstr "\"Next\" says what is most worth learning or practicing right now. Click an entry to select it; its description and what you can do with it are on the right."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" stops at a level-up."
+
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the cap rises; how high it can go depends on your Basic Neigong. The \"No limit\" box can be set to a number, and \"Keep Meditating\" stops when it gets there."
+
+msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+msgstr "Your Combat Experience went up: it decides how high your arts can be learned. Potential is what lessons cost; fights and errands both earn it. Both are on the Character page of the menu."
+
+msgid "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+msgstr "Out of a fight, Essence, Qi and Spirit slowly come back on their own, but not while the menu or a window is open. To speed it up, use \"Rest Until Full\" on the Martial Arts page."
+
+msgid "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+msgstr "Food or water is running low. When food runs out, Inner Force stops recovering; when water runs out, nothing recovers. Select food or drink in Items to use it; inns and eateries sell both."
+
+msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+msgstr "You are a ghost now, standing at the Ghost Gate. Once White Impermanence has had his say, he sends you back to the world of the living; \"Continue\" on the status card hurries his next line. Walk off and come back, and he starts over."
+
+msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "The game just saved on its own: it does so when you change maps or finish a fight. The System page of the menu also has three save slots, where you can save whenever you like."
 
 msgid "身上已有 %d"
 msgstr "You carry %d"

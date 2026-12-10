@@ -59,6 +59,10 @@ enum When {
 	## each one the condition it names (its when, key, amount, parts), so nothing that asks a
 	## condition later ever meets this kind.
 	COND,
+	## Native (志怪甲; DECISIONS「志怪甲」): the 任务 page holds the entry `key` ("<chain>/<entry>",
+	## JournalChainDefinition.key_of(): CharacterState.journal) — `journal`. What was seen and heard
+	## is counted where it is written down (at_least so many of a chain's clues), with no mark besides.
+	RECORDED,
 }
 
 const WHEN_KEYS: Dictionary[String, int] = {
@@ -66,7 +70,7 @@ const WHEN_KEYS: Dictionary[String, int] = {
 	"milestone": When.MILESTONE, "force_at_least": When.FORCE_AT_LEAST, "exp_at_least": When.EXP_AT_LEAST,
 	"skill_at_least": When.SKILL_AT_LEAST, "family": When.FAMILY, "chat": When.CHAT, "zone": When.ZONE,
 	"quest": When.QUEST, "wearing": When.WEARING, "any": When.ANY, "all": When.ALL, "phase": When.PHASE,
-	"at_least": When.AT_LEAST, "not": When.NOT, "cond": When.COND,
+	"at_least": When.AT_LEAST, "not": When.NOT, "cond": When.COND, "journal": When.RECORDED,
 }
 
 ## The `cond` conditions read since the last link_named(): each waits to become what it names.
@@ -93,6 +97,9 @@ var quote_topic: String = ""
 ## Native (A2): the chain's story is seen through once this entry is recorded (one of its
 ## `final` entries, any of them): the 历练 reward for the chain (MilestoneRewards).
 var final: bool = false
+## Native (志怪甲; DECISIONS「志怪甲」): what the player did, written down (WorldDeeds.report) as the
+## entry is recorded — a story nobody gave out has no quest to carry its deed; "" none.
+var deed: String = ""
 ## Native (前两小时 A): what to do next, once this entry is the chain's latest (a guide
 ## chain only); "" says nothing.
 var next: String = ""
@@ -103,6 +110,7 @@ static func from_record(reader: ContentRecordReader) -> JournalEntryDefinition:
 	definition.entry_id = StringName(reader.required_text("id"))
 	definition.text = reader.required_text("text")
 	definition.final = reader.boolean("final", false)
+	definition.deed = reader.text("deed")
 	definition.next = reader.text("next")
 	read_when(reader, definition)
 	var quote: ContentRecordReader = reader.child("quote") if reader.has("quote") else null

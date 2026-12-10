@@ -38,13 +38,47 @@ func rect_of(tip: TipDefinition) -> Rect2:
 	if control == null or not control.is_visible_in_tree():
 		return Rect2()
 	var rect: Rect2 = control.get_global_rect()
-	if tip.target == &"objective":
-		# The 目标 row and the 建议 row under it, whichever show.
-		rect = Rect2()
-		for row: Control in [_ui.player_objective, _ui.player_advice]:
-			if row.is_visible_in_tree():
-				rect = row.get_global_rect() if not rect.has_area() else rect.merge(row.get_global_rect())
+	match tip.target:
+		&"objective":
+			# The 目标 row and the 建议 row under it, whichever show.
+			rect = _around([_ui.player_objective, _ui.player_advice])
+		&"vitals":
+			rect = _around([_ui.player_essence, _ui.player_essence_text, _ui.player_vitality, _ui.player_vitality_text, _ui.player_spirit, _ui.player_spirit_text])
+		&"arts_practice":
+			rect = _around(_practice_buttons())
+		&"arts_exercise":
+			var page: MartialArtsPage = _arts_page()
+			rect = _around([page.exercise_amount, page.exercise_button, page.exercise_run_button, page.exercise_target])
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
+
+
+## The rectangle round those of `controls` that show.
+static func _around(controls: Array) -> Rect2:
+	var rect := Rect2()
+	for control: Control in controls:
+		if control != null and control.is_visible_in_tree():
+			rect = control.get_global_rect() if not rect.has_area() else rect.merge(control.get_global_rect())
+	return rect
+
+
+## The 武学 page while the menu shows it, or null.
+func _arts_page() -> MartialArtsPage:
+	if not _ui.menu.is_presented() or _ui.menu.current_tab() != GameMenu.Tab.MARTIAL_ARTS:
+		return null
+	return _ui.martial_arts_page()
+
+
+## 练习 and 连续练习 on the chosen skill's card (MartialArtsPage.buttons: practice:<use>,
+## practice_run:<use>), those that show.
+func _practice_buttons() -> Array:
+	var found: Array = []
+	var page: MartialArtsPage = _arts_page()
+	if page == null:
+		return found
+	for key: String in page.buttons:
+		if key.begins_with("practice") and page.buttons[key].is_visible_in_tree():
+			found.append(page.buttons[key])
+	return found
 
 
 ## The control `tip` is about, or null (a figure in the world, a target not shown now).
@@ -72,6 +106,17 @@ func control_of(tip: TipDefinition) -> Control:
 			found = _ui.menu_button()
 		&"menu_tabs":
 			found = _ui.menu.tab_row() if _ui.menu.is_presented() else null
+		&"vitals":
+			found = _ui.player_vitality
+		&"page":
+			found = _ui.interaction_panel.page_area() if _ui.interaction_open() else null
+		&"arts_steps":
+			found = null if _arts_page() == null else _arts_page().steps_box
+		&"arts_practice":
+			var buttons: Array = _practice_buttons()
+			found = null if buttons.is_empty() else buttons[0] as Control
+		&"arts_exercise":
+			found = null if _arts_page() == null else _arts_page().exercise_button
 	return found if found != null and found.is_visible_in_tree() else null
 
 

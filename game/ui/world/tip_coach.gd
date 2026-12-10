@@ -12,8 +12,10 @@ extends CanvasLayer
 ## question, the shell's pause, a resting player, the 切磋 summary or the epilogue; the world
 ## tips wait for nothing else to be open, and over a fight only the fight's own tips show
 ## (新手提示 B, TipFight: the first fight's coach — the steps at the first move choice — and its
-## boards, which stand over the battle panel's foot). It changes no rule. Off with the setting
-## or with tip_ms 0 (suites).
+## boards, which stand over the battle panel's foot). The one tip over a question is 拜师's
+## (新手提示 C, the `page_asks` moment: read before the choice); C's others are boards on the
+## popup's pages, the 武学 page and what the player's own state brings (TipWorld). It changes no
+## rule. Off with the setting or with tip_ms 0 (suites).
 ##
 ## 引导步 (owner 2026-12-03: the boards were 不明显; 适当夺取控制权，可以长按跳过): a tip of the
 ## `guide` style holds the game while it shows. World time stands still (GUIDE_HOLD), the screen
@@ -56,6 +58,7 @@ var _ui: SharedGameplayUI
 var _card: TipCard
 var _targets: TipTargets
 var _fight: TipFight
+var _world: TipWorld
 var _spotlight: TipSpotlight
 var _chip: TipSkipChip
 ## The skip is held: its key since a fresh press, seconds so far.
@@ -75,6 +78,7 @@ var _from_position := Vector2.INF
 var _from_line: String = ""
 var _from_tab: int = -1
 var _from_moves: int = 0
+var _from_lessons: int = 0
 ## The player pressed a key, a button or the mouse since the tip showed.
 var _acted: bool = false
 ## The last press a guide let through was what its step asks for (not the pause).
@@ -86,6 +90,7 @@ var _learned_count: int = 0
 func configure(ui: SharedGameplayUI) -> void:
 	_ui = ui
 	_fight = TipFight.new(ui)
+	_world = TipWorld.new(ui)
 	_targets = TipTargets.new(ui, _fight)
 
 
@@ -146,6 +151,7 @@ func _process(delta: float) -> void:
 	if NewcomerTips.learned.size() < _learned_count:
 		_shows.clear()
 	_learned_count = NewcomerTips.learned.size()
+	_world.tick(delta)
 	if _current != null:
 		_follow(delta)
 		# A step goes before a board: the board steps aside, that showing not counted.
@@ -171,9 +177,9 @@ func _due(delta: float, steps_only: bool) -> TipDefinition:
 			continue
 		if not tip.after.is_empty() and not NewcomerTips.is_learned(tip.after):
 			continue
-		# A guide needs its target on the screen to point at; so does any tip of a fight (the
-		# battle panel shows a part only when the fight has it).
-		if not _moment(tip.shows_on) or ((tip.guided() or tip.in_fight()) and not tip.target.is_empty() and not _targets.rect_of(tip).has_area()):
+		# What it points at is on the screen (the battle panel, the popup and the 武学 page
+		# show a part only when there is one).
+		if not _moment(tip) or (not tip.target.is_empty() and not _targets.rect_of(tip).has_area()):
 			_held.erase(tip.tip_id)
 			continue
 		_held[tip.tip_id] = _held.get(tip.tip_id, 0.0) + delta
@@ -201,8 +207,14 @@ func _follow(delta: float) -> void:
 	if _learned_now(_current):
 		_learn()
 		return
-	if not _moment(_current.shows_on):
+	if not _moment(_current):
 		_put_away(not _current.guided())
+		return
+	# A board whose row or button went (the popup turned to a page, another skill was chosen)
+	# has nothing left to speak of: it comes back with it, that showing not counted. (A fight's
+	# board stays: the battle panel gives way for each blow.)
+	if not _current.guided() and not _current.in_fight() and not _current.target.is_empty() and not _targets.rect_of(_current).has_area():
+		_put_away(false)
 		return
 	_shown_for += delta
 	if _current.guided():
@@ -226,6 +238,7 @@ func _show(tip: TipDefinition) -> void:
 	_from_line = _line()
 	_from_tab = _ui.menu.current_tab()
 	_from_moves = _fight.moves_chosen()
+	_from_lessons = _world.lessons()
 	_acted = false
 	_asked = false
 	_drop_skip()
@@ -440,6 +453,11 @@ func _place_guide(rect: Rect2) -> void:
 	var place := Vector2(view.get_center().x - size.x / 2.0, spots[0])
 	if clear.has_area() and Rect2(place, size).grow(CARD_GAP).intersects(clear):
 		place.y = spots[1]
+	# A page of the popup fills the frame's height: over the frame, at the screen's very top,
+	# when the frame leaves the room (its title is not read through the banner).
+	var frame: Rect2 = _ui.frame_rect()
+	if frame.has_area() and frame.encloses(rect) and Rect2(place, size).intersects(frame) and frame.position.y - view.position.y >= size.y:
+		place.y = view.position.y
 	_card.position = place.round()
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
@@ -465,17 +483,25 @@ func _place() -> void:
 	var rows: Rect2 = _fight.foot_rect() if _fight.on() else Rect2()
 	if rows.has_area():
 		foot = minf(foot, rows.position.y - MARGIN)
-	_card.position = Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y)
+	var target: Rect2 = _targets.rect_of(_current)
+	# The bottom right; off what it speaks of (a page of the menu fills the screen): then the
+	# bottom left, then the top right.
+	var spots: Array[Vector2] = [Vector2(view.x - _card.size.x - MARGIN, foot - _card.size.y), Vector2(MARGIN, foot - _card.size.y), Vector2(view.x - _card.size.x - MARGIN, MARGIN)]
+	_card.position = spots[0]
+	for spot: Vector2 in spots:
+		if not target.has_area() or not Rect2(spot, _card.size).grow(CARD_GAP).intersects(target):
+			_card.position = spot
+			break
 	# What the board speaks of is framed (no dim: the world goes on).
-	_spotlight.light(_targets.rect_of(_current), false)
+	_spotlight.light(target, false)
 	if _shown_for > 0.0:
 		_card.modulate.a = 1.0
 	# Over a window (the menu's corner, the popup) a click goes to the window, not the card.
 	_card.mouse_filter = Control.MOUSE_FILTER_STOP if _free() else Control.MOUSE_FILTER_IGNORE
 
 
-## Nothing shows: a load (the HUD away, and no fight), the shell's pause, a card, a question, a
-## rest, the 切磋 summary, the epilogue.
+## Nothing shows: a load (the HUD away, and no fight), the shell's pause, a card, a rest, the
+## 切磋 summary, the epilogue. (A question: _moment().)
 func _blocked() -> bool:
 	if _ui.session() == null or (not _ui.visible and not _fight.on()):
 		return true
@@ -487,13 +513,16 @@ func _blocked() -> bool:
 		return true
 	if is_instance_valid(_ui.spar_summary) and _ui.spar_summary.shown():
 		return true
-	if is_instance_valid(_ui.epilogue) and _ui.epilogue.visible:
-		return true
-	return _ui.confirm_prompt != null and _ui.confirm_prompt.is_visible_in_tree()
+	return is_instance_valid(_ui.epilogue) and _ui.epilogue.visible
 
 
-## Whether the HUD is at `moment` now (TipDefinition.SHOWS_ON).
-func _moment(moment: StringName) -> bool:
+## Whether the HUD is at `tip`'s moment now (TipDefinition.SHOWS_ON).
+func _moment(tip: TipDefinition) -> bool:
+	var moment: StringName = tip.shows_on
+	# Nothing shows over a question but the tip that is about it.
+	var asking: bool = _ui.confirm_prompt != null and _ui.confirm_prompt.is_visible_in_tree()
+	if asking != (moment == &"page_asks"):
+		return false
 	# A fight's tips in a fight, the world's out of one.
 	var fight: bool = _fight.on()
 	if moment.begins_with(TipDefinition.FIGHT_PREFIX):
@@ -519,6 +548,14 @@ func _moment(moment: StringName) -> bool:
 			return _free() and (_ui.player_objective.visible or _ui.player_advice.visible)
 		&"menu":
 			return _ui.menu.is_presented()
+		&"arts":
+			return _ui.menu.is_presented() and _ui.menu.current_tab() == GameMenu.Tab.MARTIAL_ARTS
+		&"page", &"page_asks":
+			# The row's label is its source text, a service's its verb as shown.
+			var row: String = _ui.interaction_panel.current() if _ui.interaction_open() else ""
+			return not row.is_empty() and (row == tip.page_of or row == tr(tip.page_of)) and not _ui.dialogue_box.is_open() and not _ui.menu.is_presented()
+		&"gained", &"worn", &"supplies_low", &"ghost", &"autosaved":
+			return _free() and _world.at(moment)
 	return false
 
 
@@ -561,6 +598,8 @@ func _learned_now(tip: TipDefinition) -> bool:
 			return not _ui.menu.is_presented()
 		&"menu_tab":
 			return _ui.menu.is_presented() and _ui.menu.current_tab() != _from_tab
+		&"taught":
+			return _world.lessons() > _from_lessons
 		&"fight_move":
 			return _fight.moves_chosen() > _from_moves
 		&"fight_chosen":

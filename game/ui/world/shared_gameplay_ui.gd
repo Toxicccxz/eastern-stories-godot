@@ -487,6 +487,11 @@ func panel_open() -> bool:
 	return _presentation_layout.frame.visible
 
 
+## Where the shared frame is on the screen, or an empty rectangle (nothing has it).
+func frame_rect() -> Rect2:
+	return _presentation_layout.frame.get_global_rect() if panel_open() else Rect2()
+
+
 ## The selected thing's details (目标详情) are open.
 func details_shown() -> bool:
 	return panel_open() and _presentation_layout.details.is_visible_in_tree()

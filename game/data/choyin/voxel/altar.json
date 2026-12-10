@@ -27,6 +27,7 @@
     {"kind": "banner_cloth", "at": [120, 4], "size": [48, 16], "wall_mounted": true, "cloth": "a8382a"},
     {"kind": "banner_cloth", "at": [392, 4], "size": [48, 16], "wall_mounted": true, "cloth": "c8902a"},
     {"kind": "paper_charms", "at": [460, 4], "size": [48, 16], "wall_mounted": true},
+    {"kind": "candles", "at": [256, 134], "size": [16, 12], "count": 1, "elevation": 0.95, "range": 3.0, "present": {"mark": "换了香"}, "note": "志怪甲 (DECISIONS「志怪甲」): a 长明灯 before the general once the incense below was changed"},
     {"kind": "stairs", "at": [256, 216], "size": [48, 48], "rotation": 180, "colors": ["9a9a90", "7a7a72", "8a8a82"], "note": "altar.c: 南北各有一道阶梯往下回到街道"},
     {"kind": "far_ground", "at": [256, 420], "size": [1000, 200], "colors": ["868a88", "909492", "7c8280"], "trees": 0, "clearing": [0, 0, 26, 5], "roofs": 10, "clearing_color": "8a8e8c", "walls": ["c8c4b8", "b8b4a8"], "roof_colors": ["5a6266", "606a6e", "566062"], "note": "altar.c: 下面的街道川流不息的人群 — the roofs of the lake road below"}
   ],

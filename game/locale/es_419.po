@@ -29088,14 +29088,14 @@ msgstr "Le pediste a Luo Yunzhou que fuera tu Shifu y te dijo: \"Mejor ve primer
 msgid "你读着树上的字条找路，走出了曼雩台东边的桃林。"
 msgstr "Leíste las notas de los árboles para encontrar el camino y saliste de la arboleda de duraznos al este de la Terraza de la Danza de Lluvia."
 
-msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
-msgstr "En una cueva del risco conseguiste una soga de atar inmortales, trenzada con hilo de oro y cubierta de conjuros grabados."
+#~ msgid "你在绝壁上的山洞里得到一条金丝编成、刻满咒文的缚仙绳。"
+#~ msgstr "En una cueva del risco conseguiste una soga de atar inmortales, trenzada con hilo de oro y cubierta de conjuros grabados."
 
 msgid "你在云台向紫衣童子问起仙人。"
 msgstr "En la Terraza de las Nubes le preguntaste al niño de púrpura por el inmortal."
 
-msgid "你在丹炉里得到了仙丹。"
-msgstr "Conseguiste una píldora de elixir en el horno de elixires."
+#~ msgid "你在丹炉里得到了仙丹。"
+#~ msgstr "Conseguiste una píldora de elixir en el horno de elixires."
 
 msgid "你在寒谷尽头采到一株寒谷幽兰，淡淡的香气似乎在哪里闻到过。"
 msgstr "Al final del valle frío recogiste una orquídea del valle frío; su tenue fragancia te pareció conocida, como si ya la hubieras olido antes."
@@ -45657,6 +45657,306 @@ msgstr "{npc}{:el} quiere darte {item}{:un}, pero ya llevas demasiado encima y n
 msgid "时辰：{phase}"
 msgstr "Hora: {phase}"
 
+msgid "土层 · 细看"
+msgstr "capa de tierra · mirar de cerca"
+
+msgid "%s.journal: no entry '%s' on the 任务 page"
+msgstr "%s.journal: no hay entrada '%s' en la página de Misiones"
+
+msgid "火龙将军"
+msgstr "Dragón de Fuego"
+
+msgid "福林酒楼的汤掌柜说，黎将军一把火烧了骷髅妖怪，得胜回朝，封了侯。"
+msgstr "El tabernero Tang, de la Taberna Fulin, dijo que el general Li quemó de un solo fuego al monstruo esqueleto, volvió victorioso a la corte y lo hicieron marqués."
+
+msgid "桥上的书生说，县志里有将军入乔阴，有妖物伏诛，没有将军班师的那一页。"
+msgstr "El erudito del puente dijo que en las crónicas del condado consta que el general entró en Sombra Alta y que el monstruo fue abatido, pero no existe la página en que el general regresa victorioso."
+
+msgid "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+msgstr "El vendedor de bollos al vapor dijo que la vieja sorda de la puerta del templo del general solo deja de poner su puesto un día al año, al empezar el otoño, y que cuando vuelve trae tierra hasta en las uñas."
+
+msgid "将军庙的高台上，将军像旁立着虎、豹、熊、鹰四位部属。虎、豹、熊各握一把黑木刀；鹰空着手，脸朝着庙门外。像座上的字只写到将军率兵与妖怪作战。"
+msgstr "En la plataforma alta del templo del general, junto a la estatua, se alzaban cuatro subordinados: Tigre, Leopardo, Oso y Águila. Tigre, Leopardo y Oso empuñaban cada uno un sable de madera negra; Águila tenía las manos vacías y miraba hacia fuera, hacia la puerta del templo. Las letras del pedestal solo decían que el general había dirigido a sus tropas contra el monstruo."
+
+msgid "树王坟的小庙里，树王公的木像左手残缺，身上一条条白蚁的痕迹。树桩中间那个大洞，也像是从里头蛀出来的。"
+msgstr "En el pequeño santuario de la Tumba del Rey Árbol, la estatua de madera del Señor Rey Árbol tenía la mano izquierda rota y el cuerpo surcado de huellas de termitas. El gran hueco en medio del tocón parecía también carcomido desde dentro."
+
+msgid "树洞西头铺着一堆干草，有人睡过。"
+msgstr "En el extremo oeste del hueco había un montón de paja seca: alguien había dormido allí."
+
+msgid "树洞北头有一股浓郁的檀香。这棵树并不是檀木。"
+msgstr "En el extremo norte del hueco olía fuerte a sándalo. El árbol no era de sándalo."
+
+msgid "树洞里得来的乌檀木刀，闻起来有一股淡淡的香气。"
+msgstr "El sable de ébano que sacaste del hueco despedía un tenue aroma."
+
+msgid "将军庙门口的老太婆卖的红龟上，盖着一个印子：保境安民。"
+msgstr "En los pasteles de tortuga roja que vende la vieja de la puerta del templo del general había un sello estampado: \"Seguridad en la frontera, paz para el pueblo.\""
+
+msgid "树洞东头树根少的地方露着一片土，土色比别处新，像是填过的。"
+msgstr "En el extremo este del hueco, donde hay menos raíces, asomaba un trozo de tierra de color más nuevo que el del resto, como si la hubieran rellenado."
+
+msgid "戴着老太婆的平安符下树洞，洞里有什么东西向两边让开了。"
+msgstr "Con el talismán de paz de la vieja puesto, bajaste al hueco: algo se apartó hacia los dos lados."
+
+msgid "庙门口的老太婆并不耳背。她说将军没有回来：他把妖怪引进树心，连人带妖封在树根底下，虎、豹、熊三位跟着下去了。上来的那一个留了一句话：香不能断，土不能动。"
+msgstr "La vieja de la puerta del templo no era sorda. Dijo que el general no volvió: llevó al monstruo hasta el corazón del árbol y los selló a los dos, hombre y monstruo, bajo las raíces, y Tigre, Leopardo y Oso bajaron tras él. El que subió dejó una frase: el incienso no debe cortarse, la tierra no debe moverse."
+
+msgid "你挖开了树洞东头的土。底下有东西动了一下，三把乌檀木刀自己立起来，插进了翻开的土里。"
+msgstr "Abriste la tierra del extremo este del hueco. Algo se movió debajo: tres sables de ébano se alzaron solos y se clavaron en la tierra removida."
+
+msgid "你打退了夜里上到石台的鬼卒，把土填了回去。三把木刀还插在土里，握刀的再没有回来。"
+msgstr "Rechazaste a los soldados fantasma que subían de noche a la plataforma de piedra y rellenaste la tierra. Los tres sables de madera seguían clavados en ella; los que los empuñaban no volvieron."
+
+msgid "挖开了树王坟底下的封土，又亲手填了回去"
+msgstr "Abriste la tierra sellada bajo la Tumba del Rey Árbol y la rellenaste con tus propias manos"
+
+msgid "你下了树洞，把老太婆的香插在土前，点着了。"
+msgstr "Bajaste al hueco, plantaste el incienso de la vieja delante de la tierra y lo encendiste."
+
+msgid "老太婆把自己戴了一辈子的旧平安符给了你。符的背面有一个字：鹰。"
+msgstr "La vieja te dio el viejo talismán de paz que llevó toda la vida. En el reverso hay un carácter: Águila."
+
+msgid "替火龙将军庙前的老太婆下树王坟换了香"
+msgstr "Cambiaste el incienso de la Tumba del Rey Árbol en lugar de la vieja de la puerta del Templo del Dragón de Fuego"
+
+msgid "你把将军没有回来的事告诉了汤掌柜。"
+msgstr "Le contaste al tabernero Tang que el general no volvió."
+
+msgid "乔阴人还是说，火龙将军得胜回朝，封了侯。入秋的时候，有人替庙门口的老太婆下了一趟树洞，上来时袖口一股檀香。"
+msgstr "La gente de Sombra Alta sigue diciendo que el Dragón de Fuego volvió victorioso a la corte y lo hicieron marqués. Al empezar el otoño, alguien bajó al hueco en lugar de la vieja de la puerta del templo, y subió con olor a sándalo en la manga."
+
+msgid "乔阴人现在说，将军没有回来。火龙将军庙的香火反倒旺了，从将军脚底下走过的人，会抬头看一眼。"
+msgstr "La gente de Sombra Alta dice ahora que el general no volvió. El incienso del Templo del Dragón de Fuego arde más que nunca, y quien pasa bajo los pies del general alza la vista un instante."
+
+msgid "树王坟的洞里，三把乌檀木刀插在一块填过的土上，握刀的没有回来。这件事，乔阴没有人知道。"
+msgstr "En el hueco de la Tumba del Rey Árbol, tres sables de ébano siguen clavados en una tierra rellenada; los que los empuñaban no volvieron. En Sombra Alta nadie lo sabe."
+
+msgid "乔阴人现在说，将军没有回来，守了他两百年的三个人也不在了。庙门口的老太婆，还在卖她的平安符。"
+msgstr "La gente de Sombra Alta dice ahora que el general no volvió, y que los tres que lo guardaron doscientos años tampoco están. La vieja de la puerta del templo sigue vendiendo sus talismanes de paz."
+
+msgid "树王坟的石台，入夜以后没有人敢走了。"
+msgstr "Desde que cae la noche, nadie se atreve ya a pisar la plataforma de piedra de la Tumba del Rey Árbol."
+
+msgid "老太婆"
+msgstr "Vieja arrugada"
+
+msgid "将军庙门口卖符那个？耳朵背，卖东西倒不含糊。一年到头她就一天不出摊，入秋的时候。第二天回来，指甲缝里都是土。"
+msgstr "¿La que vende talismanes en la puerta del templo del general? Está dura de oído, pero para vender no se le escapa nada. Un solo día al año no pone el puesto, al empezar el otoño. Al día siguiente vuelve con tierra bajo las uñas."
+
+msgid "这几天楼上楼下都在说这件事。说来也怪，庙里的香火倒比从前旺了，红龟一早就卖空。"
+msgstr "Estos días se habla de esto arriba y abajo. Y es raro: el incienso del templo arde más que antes, y los pasteles de tortuga roja se agotan desde por la mañana."
+
+msgid "黎将军？两百年前就在咱们这儿扎的营。一把火烧得那骷髅妖怪灰都不剩，得胜回朝，封了侯。小店这块地，当年是将军的伙房。"
+msgstr "¿El general Li? Hace doscientos años acampó justo aquí. De un solo fuego dejó al monstruo esqueleto sin una ceniza, volvió victorioso a la corte y lo hicieron marqués. Donde está esta taberna era entonces la cocina del general."
+
+msgid "将军没有回来"
+msgstr "El general no volvió"
+
+msgid "把将军没有回来的事告诉汤掌柜。\n酒楼里的话传得快，过不了几天全城都会知道。\n要说吗？"
+msgstr "Contarle al tabernero Tang que el general no volvió.\nLas palabras corren rápido en la taberna; en pocos días lo sabrá toda la ciudad.\n¿Lo cuentas?"
+
+msgid "听你说过了。小店的说书先生已经在改词了。"
+msgstr "Ya me lo contó. El cuentacuentos de la taberna ya está reescribiendo el relato."
+
+msgid "手里的算盘停了。"
+msgstr " deja quieto el ábaco que tiene en la mano."
+
+msgid "没回来？庙里供了两百年，供的是一个没回来的人？"
+msgstr "¿Que no volvió? ¿Doscientos años de ofrendas en el templo, para un hombre que no volvió?"
+
+msgid "这话我得跟楼上的客人说说。"
+msgstr "Esto tengo que contárselo a los clientes de arriba."
+
+msgid "三把木刀"
+msgstr "Tres sables de madera"
+
+msgid "土填回去了。刀还在，握刀的不在了。"
+msgstr "La tierra está rellena. Los sables siguen; los que los empuñaban ya no."
+
+msgid "老身这辈子的香，算是上完了。"
+msgstr "Esta vieja ya ofreció todo el incienso de su vida."
+
+msgid "抬起头，头一回正眼看你。"
+msgstr " levanta la cabeza y, por primera vez, te mira de frente."
+
+msgid "你动了土。"
+msgstr "Moviste la tierra."
+
+msgid "夜里上石台去。上来什么，打回去什么。然后下去，把土填上。"
+msgstr "De noche, sube a la plataforma de piedra. Lo que suba, devuélvelo a golpes. Luego baja y rellena la tierra."
+
+msgid "别的，老婆子帮不了你。"
+msgstr "Con lo demás, esta vieja no puede ayudarte."
+
+msgid "明年入秋，老身要是还在，再托你一回。要是不在了，香在竹篓底下，你知道插在哪儿。"
+msgstr "El año que viene, al empezar el otoño, si esta vieja sigue aquí, te lo pediré otra vez. Y si ya no estoy, el incienso está en el fondo del cesto de bambú; sabes dónde se pone."
+
+msgid "凑近闻了闻你的袖口。"
+msgstr " se acerca y huele el puño de tu manga."
+
+msgid "是那股味道。他们让你过去了。"
+msgstr "Es ese olor. Te dejaron pasar."
+
+msgid "从领口里拽出一根磨成褐色的线，解了半天。"
+msgstr " saca de entre el cuello de la ropa un hilo gastado, de color pardo, y tarda mucho en desatarlo."
+
+msgid "这个你拿着。我爹给我的，他爹给他的。往后你下去，他们不拦你。"
+msgstr "Toma esto. Me lo dio mi padre, y a él el suyo. De ahora en adelante, cuando bajes, no te detendrán."
+
+msgid "香插在东头那片土前面。别的什么都别动。"
+msgstr "Planta el incienso delante de la tierra del extremo este. No toques nada más."
+
+msgid "老身等了三年，没等到一个下得去的。你要是肯，就问老身要香。"
+msgstr "Esta vieja esperó tres años y no encontró a nadie capaz de bajar. Si quieres hacerlo, pídeme el incienso."
+
+msgid "抱着竹篓的手停住了。"
+msgstr " deja quietas las manos que abrazan el cesto de bambú."
+
+msgid "你下去过了。"
+msgstr "Ya bajaste."
+
+msgid "老婆子耳朵不背。背了几十年，是因为来问的人，问完了都想下去挖。"
+msgstr "Esta vieja no es sorda. Lleva décadas fingiéndolo, porque todo el que viene a preguntar, en cuanto termina, quiere bajar a cavar."
+
+msgid "将军没有回来。那东西把树王从里头蛀空了，将军把它引进树心，连人带妖，封在根底下。虎、豹、熊三位跟着下去了，没有上来。"
+msgstr "El general no volvió. Aquello se había comido el Rey Árbol desde dentro; el general lo llevó hasta el corazón del árbol y los selló a los dos, hombre y monstruo, bajo las raíces. Tigre, Leopardo y Oso bajaron tras él y no subieron."
+
+msgid "上来的只有一个，带了一句话：香不能断，土不能动。庙是他修的，符是他画的。刀是乌檀的，要拿檀香年年熏着才不朽。"
+msgstr "Subió uno solo, con una frase: el incienso no debe cortarse, la tierra no debe moverse. Él levantó el templo y dibujó los talismanes. Los sables son de ébano, y solo se libran de pudrirse si cada año se los ahúma con incienso de sándalo."
+
+msgid "他是我家祖上。到老身这一辈，下不去那个洞了。"
+msgstr "Era antepasado de mi casa. Con esta generación, esta vieja ya no puede bajar a ese hueco."
+
+msgid "底下那东西是死是活，老身不知道。你想怎么办？"
+msgstr "Si lo de abajo está muerto o vivo, esta vieja no lo sabe. ¿Qué piensas hacer?"
+
+msgid "换香"
+msgstr "Cambiar el incienso"
+
+msgid "香换过了。老身闻得出来。"
+msgstr "El incienso ya se cambió. Esta vieja lo huele."
+
+msgid "香，老身自己想办法。"
+msgstr "El incienso, esta vieja lo arreglará por su cuenta."
+
+msgid "土都动了，香还有什么用。"
+msgstr "La tierra ya se movió; ¿de qué sirve ahora el incienso?"
+
+msgid "香在你手里了。洞东头，露着土的地方。"
+msgstr "El incienso ya está en tu mano. En el extremo este del hueco, donde asoma la tierra."
+
+msgid "从竹篓最底下摸出一束香，红线扎着。"
+msgstr " saca del fondo del cesto de bambú un haz de incienso atado con hilo rojo."
+
+msgid "洞东头，树根少、露着土的地方。插在土前面，点上。"
+msgstr "En el extremo este del hueco, donde hay pocas raíces y asoma la tierra. Plántalo delante de la tierra y enciéndelo."
+
+msgid "把符戴上再下去。他们认得那个结。"
+msgstr "Ponte el talismán antes de bajar. Ellos reconocen ese nudo."
+
+msgid "学生把那一页补上了。只写了一行：将军入树，不复出。"
+msgstr "Este estudiante completó esa página. Solo escribió una línea: el general entró en el árbol y no volvió a salir."
+
+msgid "学生翻过县志。黎将军率兵入乔阴，有；妖物伏诛，有；将军班师——这一页没有。不是缺页，是从来没有写。"
+msgstr "Este estudiante revisó las crónicas del condado. Que el general Li entró en Sombra Alta al mando de tropas, consta; que el monstruo fue abatido, consta; que el general regresó victorioso... esa página no existe. No es una página perdida: nunca se escribió."
+
+msgid "你胸前的平安符忽然往下一坠，像被谁轻轻按了一下。洞里的风停了，有什么高大的东西向两边让开了。"
+msgstr "El talismán de paz que llevas sobre el pecho se hunde de pronto, como si alguien lo hubiera presionado con suavidad. El viento del hueco se detiene y algo muy alto se aparta hacia ambos lados."
+
+msgid "火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n"
+msgstr "La estatua del Dragón de Fuego mide al menos dos hombres de alto; viste armadura, apoya la mano en la espada y mira hacia la Tumba del Rey Árbol. En el pedestal están grabados el nombre del general y una línea: \"Al frente de oficiales y soldados, combatió al monstruo bajo el Rey Árbol.\" La inscripción termina ahí.\nA su lado, cuatro estatuas menores son sus subordinados. Tigre, Leopardo y Oso empuñan un sable cada uno, tallado en madera negra, que no es del mismo material que la estatua; el general Águila tiene las manos vacías y mira hacia fuera, hacia la puerta del templo.\n"
+
+msgid "火龙将军的神像足有两人高，披甲按剑，脸朝着树王坟的方向。像座上刻着将军的名讳和一行字：率官兵与妖战于树王之下。字到这里就完了。\n旁边四尊小像是他的部属。虎、豹、熊三位各握一把刀，刀是黑木削的，和神像不是一块料；鹰将军空着手，脸朝着庙门外。\n像前多了一盏长明灯，灯油是新添的。\n"
+msgstr "La estatua del Dragón de Fuego mide al menos dos hombres de alto; viste armadura, apoya la mano en la espada y mira hacia la Tumba del Rey Árbol. En el pedestal están grabados el nombre del general y una línea: \"Al frente de oficiales y soldados, combatió al monstruo bajo el Rey Árbol.\" La inscripción termina ahí.\nA su lado, cuatro estatuas menores son sus subordinados. Tigre, Leopardo y Oso empuñan un sable cada uno, tallado en madera negra, que no es del mismo material que la estatua; el general Águila tiene las manos vacías y mira hacia fuera, hacia la puerta del templo.\nDelante de la estatua hay ahora una lámpara que nunca se apaga; el aceite es nuevo.\n"
+
+msgid "一间砖砌的小庙，庙里供奉的当然就是「树王公」，你注意到庙里\n树王公的神像左手残缺不全，木刻的神像竟然有一条条白蚁的痕迹，和\n一般庙里金身神像给人的印象不太一样。\n不知是谁，在神像残缺的左手上缠了一圈红线。\n"
+msgstr "Un pequeño santuario de ladrillo; lo que se venera aquí es, por supuesto, el \"Señor Rey Árbol\". Notas que la estatua tiene la mano izquierda rota, y que la imagen de madera tiene surcos de termitas blancas: no se parece nada a la impresión que dan las imágenes doradas de otros templos.\nAlguien enrolló un hilo rojo en la mano izquierda rota de la estatua.\n"
+
+msgid "土层"
+msgstr "Capa de tierra"
+
+msgid "细看"
+msgstr "Mirar de cerca"
+
+msgid "土层前插着一束香，烧剩半截，香灰落在土上没有散。\n"
+msgstr "Delante de la capa de tierra hay clavado un haz de incienso, quemado hasta la mitad; la ceniza cayó sobre la tierra y no se esparció.\n"
+
+msgid "填回去的土比别处高出一块。三把乌檀木刀插在土里，刀柄朝上，没有人握着。\n"
+msgstr "La tierra rellenada sobresale un poco más que la de alrededor. Tres sables de ébano están clavados en ella, con la empuñadura hacia arriba, sin nadie que los sostenga.\n"
+
+msgid "把挖开的土填回去？"
+msgstr "¿Rellenar la tierra que abriste?"
+
+msgid "填回去"
+msgstr "Rellenar"
+
+msgid "你把翻出来的土一捧一捧推回去，踩实。底下那一点动静慢慢停了。三把木刀你没有拔，留在土里。\n"
+msgstr "Empujas la tierra removida de vuelta, un puñado tras otro, y la pisas hasta apisonarla. El ligero movimiento de abajo se va apagando. Los tres sables de madera no los sacas: los dejas en la tierra.\n"
+
+msgid "翻开的土在一点一点往外拱，三把乌檀木刀插在上头压着。有一股冷气从土缝里往上走，走的是洞口的方向。\n"
+msgstr "La tierra removida se va abombando hacia fuera, con los tres sables de ébano clavados encima, apretándola. Por las grietas sube un aire frío que se dirige hacia la salida del hueco.\n"
+
+msgid "树洞东头的树根比别处少，露着一片土。土色比洞里别处新，踩上去不实，像是填过的。\n"
+msgstr "En el extremo este del hueco hay menos raíces que en el resto y asoma un trozo de tierra. Su color es más nuevo que el del resto del hueco, y al pisarla no está firme, como si la hubieran rellenado.\n"
+
+msgid "你把手伸向那片土。洞里的风停了，有什么东西站到了你和土层中间。\n"
+msgstr "Extiendes la mano hacia la tierra. El viento del hueco se detiene y algo se coloca entre tú y la capa de tierra.\n"
+
+msgid "你手里有老太婆给的香。"
+msgstr "Tienes el incienso que te dio la vieja."
+
+msgid "把香插在土前"
+msgstr "Plantar incienso"
+
+msgid "你把香插在土层前面，点着了。檀香的味道慢慢盖过了洞里的土腥气。\n"
+msgstr "Clavas el incienso delante de la capa de tierra y lo enciendes. El olor del sándalo cubre poco a poco el olor a tierra húmeda del hueco.\n"
+
+msgid "两边的黑暗里，有三个高大的影子各退了半步，像是让出一个上香的位置。\n"
+msgstr "En la oscuridad, a ambos lados, tres sombras altas retroceden medio paso, como si dejaran sitio a quien ofrece el incienso.\n"
+
+msgid "这片土像是有人填过。"
+msgstr "Esta tierra parece rellenada por alguien."
+
+msgid "挖开它"
+msgstr "Cavar la tierra"
+
+msgid "挖开树洞东头的这片土。\n土色比别处新，像是有人填过；底下埋的是什么，没有人告诉过你。\n挖开了，就不只是填回去那么简单。要挖吗？"
+msgstr "Cavar la tierra del extremo este del hueco.\nSu color es más nuevo que el del resto, como si alguien la hubiera rellenado; nadie te ha dicho qué hay enterrado debajo.\nUna vez abierta, ya no bastará con volver a rellenarla. ¿Quieres cavar?"
+
+msgid "挖开"
+msgstr "Cavar"
+
+msgid "你用手和刀鞘把土一层层刨开。刨到一臂深，土是温的。\n"
+msgstr "Con las manos y la vaina del sable abres la tierra capa por capa. A un brazo de profundidad, la tierra está tibia.\n"
+
+msgid "底下有东西动了一下。\n"
+msgstr "Algo se mueve debajo.\n"
+
+msgid "三把乌檀木刀从黑暗里自己立了起来，一把接一把插进翻开的土里，压住了。握刀的影子没有再出现。\n"
+msgstr "Tres sables de ébano se levantan solos de la oscuridad y se clavan uno tras otro en la tierra removida, apretándola. Las sombras que los empuñaban no vuelven a aparecer.\n"
+
+msgid "一股冷气贴着洞壁，往洞口上面去了。\n"
+msgstr "Un aire frío se pega a la pared del hueco y sube hacia la salida.\n"
+
+msgid "檀香"
+msgstr "Haz de incienso de sándalo"
+
+msgid "一束手搓的檀香，用红线扎着，线的打法和平安符上的一样。香脚削得很细，是插土用的。\n"
+msgstr "Un haz de incienso de sándalo hecho a mano, atado con hilo rojo; el nudo es el mismo que el del talismán de paz. Las varillas están afiladas y muy finas, para clavarlas en la tierra.\n"
+
+msgid "束"
+msgstr "haz"
+
+msgid "这是老太婆托你带下树洞的香，不能随便丢。"
+msgstr "Es el incienso que la vieja te encargó llevar al hueco; no se puede tirar así como así."
+
+msgid "旧平安符"
+msgstr "Talismán de paz viejo"
+
+msgid "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
+msgstr "Un talismán de paz que se llevó durante décadas; el hilo rojo se desgastó hasta quedar pardo y las esquinas del papel están deshilachadas. En el reverso hay un carácter escrito con tinta muy vieja: Águila.\n"
+
 msgid "一回合你有两手：点一招就打出一手，重招占两手。这几格是这一回合还剩的手。按 {ui_accept} 继续。"
 msgstr "Cada ronda tienes dos turnos: cada movimiento que eliges gasta un turno, y uno Pesado ocupa dos. Estas casillas son los turnos que te quedan en esta ronda. Pulsa {ui_accept} para continuar."
 
@@ -45683,6 +45983,321 @@ msgstr "Tu Qi está por agotarse, y si se agota, caes. Si no puedes ganar, elige
 
 msgid "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
 msgstr "A la izquierda están las posturas: Ataque hiere más, Guardia recibe golpes más leves, Esquiva esquiva más. Cambiar de postura en combate cuesta un turno."
+
+msgid "紫衣童子 · 开口"
+msgstr "niño de púrpura · hablar"
+
+msgid "姑射山的仙人"
+msgstr "El inmortal del Monte Guye"
+
+msgid "砾石路的断碑上刻着「姑射山」。传说有位仙人曾住在这里，不知如今还在不在。"
+msgstr "En la estela rota del camino de guijarros estaba grabado \"Monte Guye\". Cuenta la leyenda que allí vivió un inmortal; no se sabe si aún está."
+
+msgid "绝壁下留着采药人的一句话：有仙人乘鹤飞升，径入此山，不知所终。"
+msgstr "Al pie del precipicio quedaba un dicho de los recolectores de hierbas: un inmortal ascendió en una grulla y entró directo en esta montaña, y no se supo más de él."
+
+msgid "卖糖葫芦的说，前些年街上有两个没爹没娘的孩子，后来不见了，人说是让仙人带上了姑射山。"
+msgstr "El vendedor de brochetas de espino dijo que hace unos años había en la calle dos niños sin padre ni madre que luego desaparecieron; la gente dice que el inmortal se los llevó al Monte Guye."
+
+msgid "青石峪采药的老者说，他只见过仙人一回：骑着鹤走的，没回头。桐柏山那口炉子倒是一直烧着。"
+msgstr "El anciano recolector de hierbas del Barranco de Piedra Azul dijo que solo vio al inmortal una vez: se iba montado en una grulla, sin mirar atrás. El horno del Monte Tongbai, eso sí, sigue ardiendo."
+
+msgid "半山腰的山洞四壁空无一物。地上扔着一条金丝编成、刻满咒文的缚仙绳。"
+msgstr "En la cueva de media montaña, las cuatro paredes estaban vacías. En el suelo, tirada, había una soga de atar inmortales, trenzada con hilo de oro y cubierta de conjuros grabados."
+
+msgid "古树的树冠上栖着四只仙鹤，白羽如雪，不像凡间的鸟。"
+msgstr "En la copa del árbol antiguo se posaban cuatro grullas inmortales, de plumas blancas como la nieve; no parecían aves de este mundo."
+
+msgid "云台的矮几上立着一只玉瓶，瓶里几株寒谷幽兰正开着。"
+msgstr "En la mesita baja de la Terraza de las Nubes había un jarrón de jade, con unas orquídeas del Valle Frío en flor."
+
+msgid "丹炉里雷霆击着一粒粒仙丹，丹由黑转红。丹上说，服食可位列仙班。"
+msgstr "En el horno de elixires, los rayos caían sobre las píldoras de elixir, que pasaban del negro al rojo. En la píldora decía: quien la toma, entra en las filas de los inmortales."
+
+msgid "丹炉的炉底积着一层药渣：山药皮、黄精须、没烧透的松脂。最上面一层还是湿的。"
+msgstr "En el fondo del horno de elixires se acumulaba una capa de restos de hierbas: cáscaras de ñame, raicillas de sello de Salomón, resina de pino a medio quemar. La capa de arriba todavía estaba húmeda."
+
+msgid "寒谷尽头只长着一株幽兰，两面都是峭壁。云台的玉瓶里却有好几株，都是新开的。"
+msgstr "Al fondo del Valle Frío crecía una sola orquídea, entre dos paredes de roca escarpada. En el jarrón de jade de la Terraza de las Nubes, en cambio, había varias, todas recién abiertas."
+
+msgid "你对紫衣童子说，仙人早就不在了。他没有答话；另一个童子把玉瓶转了半圈，朝外的那一面，兰叶已经黄了。"
+msgstr "Le dijiste al niño de púrpura que hace mucho que el inmortal ya no está. No respondió; el otro niño le dio media vuelta al jarrón de jade: del lado que quedó hacia afuera, las hojas de las orquídeas ya estaban amarillas."
+
+msgid "你对紫衣童子说仙人就在炉子里。他让开了。你碰了云幡，这一回雷是冲你来的。"
+msgstr "Le dijiste al niño de púrpura que el inmortal está en el horno. Se hizo a un lado. Tocaste el estandarte de nubes, y esta vez el rayo vino por ti."
+
+msgid "你对紫衣童子说没有什么仙人、他们在骗人。他说你欺负他年纪小。树冠上的仙鹤从此不肯驮你。"
+msgstr "Le dijiste al niño de púrpura que no hay ningún inmortal y que ellos engañan a la gente. Dijo que te aprovechas de que es pequeño. Desde entonces, las grullas inmortales de la copa no quieren llevarte."
+
+msgid "你带了一株寒谷幽兰上云台。童子接了，肯再听你说一次。"
+msgstr "Subiste una orquídea del Valle Frío a la Terraza de las Nubes. El niño la recibió y aceptó escucharte una vez más."
+
+msgid "你答应替他们瞒着。山下的人还会说，姑射山上有仙人。"
+msgstr "Prometiste guardarles el secreto. La gente de abajo seguirá diciendo que en el Monte Guye hay un inmortal."
+
+msgid "看穿了姑射山云台的事，替两个童子瞒了下来"
+msgstr "Descubriste la verdad de la Terraza de las Nubes del Monte Guye y les guardaste el secreto a los dos niños"
+
+msgid "你说山下的人该知道。两个童子系了紫绦，下山去了。云台空了。"
+msgstr "Dijiste que la gente de abajo debe saberlo. Los dos niños ataron la cinta púrpura y bajaron de la montaña. La Terraza de las Nubes quedó vacía."
+
+msgid "说破了姑射山云台的事，两个童子下了山"
+msgstr "Revelaste la verdad de la Terraza de las Nubes del Monte Guye, y los dos niños bajaron de la montaña"
+
+msgid "山下的人还说，姑射山上有仙人。山上其实是两个孩子，每天下寒谷采一回兰。"
+msgstr "La gente de abajo sigue diciendo que en el Monte Guye hay un inmortal. En la montaña hay, en realidad, dos niños que cada día bajan una vez al Valle Frío a recoger orquídeas."
+
+msgid "姑射山空了。火龙将军庙门口，老太婆的摊子后面多了一个少年，红龟上的印子盖得越来越正。"
+msgstr "El Monte Guye quedó vacío. En la puerta del Templo del Dragón de Fuego, detrás del puesto de la vieja, hay ahora un muchacho, y el sello de los pasteles de tortuga roja le sale cada vez más derecho."
+
+msgid "姑射山的云台上，有个童子至今不肯同你说话。"
+msgstr "En la Terraza de las Nubes del Monte Guye hay un niño que hasta hoy no quiere hablarte."
+
+msgid "你在姑射山的云台上说错过一句话，后来赔了一株寒谷的幽兰。"
+msgstr "En la Terraza de las Nubes del Monte Guye dijiste una vez una frase equivocada; después la pagaste con una orquídea del Valle Frío."
+
+msgid "你双手合掌。仙鹤偏过头，一振翅退到了枝梢，不肯让你近身。\n"
+msgstr "Juntas las palmas. La grulla inmortal ladea la cabeza, de un aletazo se retira a la punta de la rama y no te deja acercarte.\n"
+
+msgid "四只鹤朝绝壁底下的寒谷叫了一声。\n"
+msgstr "Las cuatro grullas lanzan un grito hacia el Valle Frío, al pie del precipicio.\n"
+
+msgid "仙鹤认得你，低下了颈子。你随风而起，落于仙鹤背上......\n"
+msgstr "La grulla inmortal te reconoce y baja el cuello. El viento te eleva y te posas sobre el lomo de la grulla inmortal...\n"
+
+msgid "那两个孩子回来了一个，在将军庙门口帮老太婆看摊。长高了，我差点没认出来。给他一串，他还是先咬最底下那一颗。"
+msgstr "De aquellos dos niños volvió uno; está en la puerta del templo del general, ayudando a la vieja con el puesto. Creció; casi no lo reconozco. Le di una brocheta: sigue mordiendo primero la fruta de más abajo."
+
+msgid "姑射山？都说山顶有仙人。前些年街上有两个没爹没娘的孩子，常蹲在我这摊子前头，后来不见了。人说是让仙人带上山享福去了。"
+msgstr "¿El Monte Guye? Todos dicen que en la cumbre hay un inmortal. Hace unos años había en la calle dos niños sin padre ni madre que siempre andaban acuclillados delante de mi puesto, y luego desaparecieron. La gente dice que el inmortal se los llevó a la montaña a vivir bien."
+
+msgid "仙人？老头子在这山里采了一辈子药，只见过他一回：骑着鹤走的，没回头。桐柏山那口炉子，倒是一直烧着。"
+msgstr "¿El inmortal? Este viejo lleva toda la vida recogiendo hierbas en estas montañas y solo lo vio una vez: se iba montado en una grulla, sin mirar atrás. El horno del Monte Tongbai, eso sí, sigue ardiendo."
+
+msgid "有缘人"
+msgstr "Quien tiene destino"
+
+msgid "他只教了我们两句话。上来的人问什么，我们都答这两句。答了这么些年，你是头一个听出来的。"
+msgstr "Él solo nos enseñó dos frases. A lo que pregunten los que suben, respondemos esas dos. Llevamos tantos años respondiéndolas, y tú eres la primera persona que se da cuenta."
+
+msgid "他走的那天"
+msgstr "El día que se fue"
+
+msgid "天没亮，他说去去就回，让我们把炉子看好。鹤飞出去五只，傍晚回来四只。"
+msgstr "Aún no amanecía; dijo que iba y volvía enseguida, y que cuidáramos bien el horno. Salieron volando cinco grullas; al atardecer volvieron cuatro."
+
+msgid "云台背面有一条鹤踩出来的路，我们踩着它下去。兰要带着露水采，过了午就不香了。"
+msgstr "Detrás de la Terraza de las Nubes hay un sendero que abrieron las grullas con sus pasos; por él bajamos. Las orquídeas hay que recogerlas con el rocío encima; pasado el mediodía ya no huelen."
+
+msgid "炉子是真的，雷也是真的，云幡一动它就劈。丹是我们搓的：山药、黄精、松脂。吃不坏人。"
+msgstr "El horno es de verdad, y el rayo también: en cuanto se mueve el estandarte de nubes, cae. Las píldoras las amasamos nosotros: ñame, sello de Salomón, resina de pino. No le hacen mal a nadie."
+
+msgid "一座精雕细琢的玉台,放有一矮几;几上立有玉瓶,瓶里几株幽兰已经枯了,没有人来换.\n台旁置一云幡,杆上系着一条紫绦.\n"
+msgstr "Una terraza de jade, primorosamente tallada, con una mesita baja; sobre ella, un jarrón de jade con unas orquídeas ya marchitas que nadie viene a cambiar.\nJunto a la terraza hay un estandarte de nubes; atada al asta, una cinta púrpura.\n"
+
+msgid "炉底"
+msgstr "Fondo del horno"
+
+msgid "炉门开着，炉底积着厚厚一层药渣：山药皮、黄精须、几块没烧透的松脂。最上面一层还是湿的，像是今天才添的。\n"
+msgstr "La puerta del horno está abierta; en el fondo se acumula una gruesa capa de restos de hierbas: cáscaras de ñame, raicillas de sello de Salomón, unos trozos de resina de pino a medio quemar. La capa de arriba todavía está húmeda, como si la hubieran echado hoy.\n"
+
+msgid "炉门开着，炉底的药渣干成了一块一块。没有人再往里添东西了。\n"
+msgstr "La puerta del horno está abierta; en el fondo, los restos de hierbas se secaron en terrones. Ya nadie echa nada adentro.\n"
+
+msgid "开口"
+msgstr "Hablar"
+
+msgid "你把那株寒谷幽兰递过去。另一个童子接了，看了看根上的泥，把它插进玉瓶，换下最蔫的一株。\n"
+msgstr "Tiendes la orquídea del Valle Frío. El otro niño la recibe, mira el barro de la raíz y la pone en el jarrón de jade, en lugar de la más mustia.\n"
+
+msgid "紫衣童子说道：你下去过了。寒谷的路不好走。\n"
+msgstr "El niño de púrpura dice: \"Bajaste. El camino del Valle Frío no es fácil.\"\n"
+
+msgid "紫衣童子躬身一揖：有什么话，再说一次吧。\n"
+msgstr "El niño de púrpura hace una reverencia: \"Si tienes algo que decir, dilo otra vez.\"\n"
+
+msgid "他不再看你。另一个童子看了一眼玉瓶，低声说：今天的兰还没有采。\n"
+msgstr "Ya no te mira. El otro niño echa una mirada al jarrón de jade y dice en voz baja: \"Hoy todavía no recogimos las orquídeas.\"\n"
+
+msgid "玉瓶朝外的那一面，兰叶黄了一半。\n"
+msgstr "Del lado del jarrón de jade que queda hacia afuera, las hojas de las orquídeas están medio amarillas.\n"
+
+msgid "两个童子都看着你。"
+msgstr "Los dos niños te miran."
+
+msgid "「我不说。」"
+msgstr "\"No lo diré.\""
+
+msgid "替两个童子瞒着：下山以后，不提云台是空的。\n姑射山还是仙山，他们还守在这里。\n要答应吗？"
+msgstr "Guardarles el secreto a los dos niños: al bajar, no decir que la Terraza de las Nubes está vacía.\nEl Monte Guye seguirá siendo una montaña de inmortales, y ellos seguirán aquí, cuidándola.\n¿Lo prometes?"
+
+msgid "紫衣童子躬身一揖，这一回揖得很深。\n"
+msgstr "El niño de púrpura hace una reverencia, esta vez muy profunda.\n"
+
+msgid "另一个童子从瓶里抽出一株开得最好的兰，想了想，又插了回去。\n"
+msgstr "El otro niño saca del jarrón la orquídea mejor abierta, lo piensa y la vuelve a poner.\n"
+
+msgid "他说道：这个不能给你。给了，明天又要多下去一趟。\n"
+msgstr "Dice: \"Esta no te la puedo dar. Si te la doy, mañana hay que bajar una vez más.\"\n"
+
+msgid "紫衣童子说道：鹤认得你了。往后上来，不费你的神。\n"
+msgstr "El niño de púrpura dice: \"Las grullas ya te conocen. De ahora en adelante, subir no te costará esfuerzo.\"\n"
+
+msgid "「山下的人该知道。」"
+msgstr "\"La gente de abajo debe saberlo.\""
+
+msgid "把云台是空的这件事带下山。\n两个童子不会再守在这里，姑射山从此只是一座山。\n要说破吗？"
+msgstr "Llevar montaña abajo la noticia de que la Terraza de las Nubes está vacía.\nLos dos niños ya no se quedarán aquí a cuidarla, y el Monte Guye será desde ahora solo una montaña.\n¿Lo revelas?"
+
+msgid "说破"
+msgstr "Revelarlo"
+
+msgid "紫衣童子看了你很久。\n"
+msgstr "El niño de púrpura te mira largo rato.\n"
+
+msgid "紫衣童子说道：也好。守了这么些年，早就分不清是在等他，还是在等一个上来说这句话的人。\n"
+msgstr "El niño de púrpura dice: \"Está bien. Tantos años cuidando esto, y hace mucho que ya no sé si lo esperábamos a él o a alguien que subiera a decir esta frase.\"\n"
+
+msgid "小的那个把瓶里的水倒在台边，把玉瓶放回几上。大的那个解下腰间的紫绦，系在云幡的杆子上。\n"
+msgstr "El menor vacía el agua del jarrón al borde de la terraza y deja el jarrón de jade de nuevo en la mesita. El mayor se desata la cinta púrpura de la cintura y la ata al asta del estandarte de nubes.\n"
+
+msgid "紫衣童子说道：下山的路我们认得。你上来靠的是绳子，往后靠脚——落地之前，先看好第二步。\n"
+msgstr "El niño de púrpura dice: \"El camino de bajada lo conocemos. Tú subiste con la soga; de ahora en adelante, con los pies: antes de tocar el suelo, mira bien dónde va el segundo paso.\"\n"
+
+msgid "两个紫衣的身影一前一后跃下云台，几个起落，没进了云里。\n"
+msgstr "Las dos figuras de púrpura saltan de la Terraza de las Nubes, una tras otra, y en unos pocos saltos se pierden en las nubes.\n"
+
+msgid "紫衣童子躬身一揖，等你开口。\n"
+msgstr "El niño de púrpura hace una reverencia y espera a que hables.\n"
+
+msgid "你想对他说——"
+msgstr "Quieres decirle:"
+
+msgid "「仙人早就不在了。」"
+msgstr "\"Hace mucho que el inmortal ya no está.\""
+
+msgid "对紫衣童子说：「仙人早就不在了。」\n话说出口就收不回来。要说吗？"
+msgstr "Decirle al niño de púrpura: \"Hace mucho que el inmortal ya no está.\"\nLo que digas ya no podrás retirarlo. ¿Lo dices?"
+
+msgid "说"
+msgstr "Decirlo"
+
+msgid "紫衣童子没有答话。\n"
+msgstr "El niño de púrpura no responde.\n"
+
+msgid "另一个童子走到矮几前，把玉瓶转了半圈。朝外的那一面，兰叶已经黄了一半。\n"
+msgstr "El otro niño va hasta la mesita baja y le da media vuelta al jarrón de jade. Del lado que queda hacia afuera, las hojas de las orquídeas ya están medio amarillas.\n"
+
+msgid "紫衣童子说道：他走的那天，说去去就回。鹤回来了四只，他没有。\n"
+msgstr "El niño de púrpura dice: \"El día que se fue, dijo que iba y volvía enseguida. De las grullas volvieron cuatro; él no.\"\n"
+
+msgid "紫衣童子说道：花是我们下寒谷采的，炉里是我们添的药渣。我们不要香火钱。\n"
+msgstr "El niño de púrpura dice: \"Las flores las recogemos nosotros en el Valle Frío; en el horno hay restos de hierbas que echamos nosotros. No queremos limosna para el incienso.\"\n"
+
+msgid "紫衣童子说道：山下要是知道山空了，这里就只是一座山。我们也没有别的地方去。\n"
+msgstr "El niño de púrpura dice: \"Si abajo se enteran de que la montaña está vacía, esto será solo una montaña. Y nosotros no tenemos otro lugar adonde ir.\"\n"
+
+msgid "「仙人就在炉子里，让我见他。」"
+msgstr "\"El inmortal está en el horno; déjame verlo.\""
+
+msgid "对紫衣童子说：「仙人就在炉子里，让我见他。」\n话说出口就收不回来。要说吗？"
+msgstr "Decirle al niño de púrpura: \"El inmortal está en el horno; déjame verlo.\"\nLo que digas ya no podrás retirarlo. ¿Lo dices?"
+
+msgid "紫衣童子没有说话，往旁边让了一步。\n"
+msgstr "El niño de púrpura no dice nada y da un paso a un lado.\n"
+
+msgid "你碰了云幡,云幡动了一下.....\n"
+msgstr "Tocas el estandarte de nubes y este se mueve un poco...\n"
+
+msgid "刹那间彤云密布,山川改色.无数雷霆霹向你...\n"
+msgstr "En un instante se cierran nubes rojas y cambian de color montes y ríos. Incontables rayos caen sobre ti...\n"
+
+msgid "你顿时周身起火,七窍冒烟...\n"
+msgstr "Al instante todo tu cuerpo arde y te sale humo por los siete orificios...\n"
+
+msgid "你闻到一股烧焦的味道.\n"
+msgstr "Te llega un olor a quemado.\n"
+
+msgid "白光一闪,云台忽地裂开\n"
+msgstr "Un destello de luz blanca y la Terraza de las Nubes se abre de pronto\n"
+
+msgid "「没有什么仙人，你们在骗人。」"
+msgstr "\"No hay ningún inmortal; ustedes engañan a la gente.\""
+
+msgid "对紫衣童子说：「没有什么仙人，你们在骗人。」\n话说出口就收不回来。要说吗？"
+msgstr "Decirle al niño de púrpura: \"No hay ningún inmortal; ustedes engañan a la gente.\"\nLo que digas ya no podrás retirarlo. ¿Lo dices?"
+
+msgid "另一个童子抬起头，朝树冠那边打了一声呼哨。\n"
+msgstr "El otro niño alza la cabeza y lanza un silbido hacia la copa del árbol.\n"
+
+msgid "看摊的少年"
+msgstr "Muchacho del puesto"
+
+msgid "一个十三四岁的少年，穿着改小了的旧布衫，领口还露着一截紫色的里子。他在帮庙门口的老太婆看摊，红龟码得整整齐齐。\n"
+msgstr "Un muchacho de trece o catorce años, con una vieja camisa de tela achicada; por el cuello aún asoma un trozo de forro púrpura. Ayuda a la vieja de la puerta del templo con el puesto, y tiene los pasteles de tortuga roja bien apilados.\n"
+
+msgid "看摊的少年把一摞红龟码齐。\n"
+msgstr "El muchacho del puesto empareja una pila de pasteles de tortuga roja.\n"
+
+msgid "看摊的少年踮起脚，朝南边的山望了一眼。\n"
+msgstr "El muchacho del puesto se pone de puntillas y echa una mirada a la montaña del sur.\n"
+
+msgid "看摊的少年笑道：你杀不死我的。\n"
+msgstr "El muchacho del puesto sonríe y dice: \"No puedes matarme.\"\n"
+
+msgid "山还在那儿。瓶里的花没人换了。"
+msgstr "La montaña sigue ahí. Las flores del jarrón ya no las cambia nadie."
+
+msgid "走了。……这句话，我以前不敢说。"
+msgstr "Se fue. ...Esta frase, antes no me atrevía a decirla."
+
+msgid "婆婆教我盖印子，「保境安民」。头三个我盖歪了，她也卖出去了。"
+msgstr "La abuela me enseñó a estampar el sello: 'Seguridad en la frontera, paz para el pueblo'. Los tres primeros me salieron torcidos, y ella los vendió igual."
+
+msgid "婆婆说，明年入秋的香让我下去换，说我爬得动。下面有什么，她还没讲。"
+msgstr "La abuela dice que el año que viene, al empezar el otoño, baje yo a cambiar el incienso; dice que yo sí puedo trepar. Qué hay abajo, todavía no me lo contó."
+
+msgid "婆婆不大说话。夜里她总朝树王坟那边看。"
+msgstr "La abuela no habla mucho. De noche siempre mira hacia la Tumba del Rey Árbol."
+
+msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
+msgstr "La abuela es dura de oído. Pero en cuanto hablo de las cosas de la montaña, lo oye todo."
+
+msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+msgstr "Tomar un Shifu es un paso serio: solo puedes tener uno a la vez. Esta página muestra las condiciones para ser discípulo y lo que trae consigo esta decisión. Léela antes de decidir. Pulsa {interact} para continuar."
+
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgstr "Cada lección gasta Esencia y un punto de Potencial, y la primera lección de un arte nuevo gasta el doble de Esencia. \"Aprender sin parar\" sigue lección tras lección, descansa por su cuenta cuando falta Esencia y se detiene al subir un nivel, al agotarse el Potencial o cuando ya no se puede aprender más."
+
+msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+msgstr "El \"combate amistoso\" se detiene al primer toque: gana quien primero acierta un golpe firme, y nadie guarda rencor. \"Atacar\" es a muerte: se pelea hasta que uno muera."
+
+msgid "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+msgstr "Haz clic en una fila para comprar una unidad: pagas en el momento y lo comprado va a la Mochila. Para comer o beber, elige la comida o la bebida en la Mochila y úsala ahí."
+
+msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+msgstr "\"Siguiente\" dice qué conviene aprender o practicar ahora. Haz clic en una entrada para seleccionarla; a la derecha están su descripción y lo que puedes hacer con ella."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgstr "Un arte aplicada se practica aquí: \"Practicar\" gasta Qi y nada de Potencial, y llega como mucho al nivel del arte básico que tiene debajo. \"Practicar seguido\" se detiene al subir de nivel."
+
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgstr "Meditar refina el Qi en Fuerza interior. Si sigues meditando pasado el tope, el tope sube; hasta dónde llega depende del Neigong básico. En la casilla \"Sin límite\" puedes fijar una cifra, y \"Meditar seguido\" se detiene al alcanzarla."
+
+msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+msgstr "Subió tu Experiencia de combate: de ella depende hasta qué nivel puedes aprender las artes. El Potencial es lo que cuestan las lecciones; lo dan las peleas y los encargos. Los dos están en la página Personaje del menú."
+
+msgid "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+msgstr "Fuera de combate, Esencia, Qi y Espíritu se recuperan solos poco a poco, pero no mientras el menú o una ventana estén abiertos. Para ir más rápido, usa \"Descansar del todo\" en la página Artes."
+
+msgid "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+msgstr "La comida o el agua están por acabarse. Sin comida, la Fuerza interior deja de recuperarse; sin agua, no se recupera nada. Elige comida o bebida en la Mochila para usarla; las venden en posadas y restaurantes."
+
+msgid "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+msgstr "Ahora eres un fantasma, ante la Puerta de los Fantasmas. Cuando el Impermanente Blanco termine de hablar, te devolverá al mundo de los vivos; \"Continuar\", en la tarjeta de estado, apura su siguiente frase. Si te alejas y vuelves, empieza de nuevo."
+
+msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr "El juego acaba de guardar solo: lo hace al cambiar de mapa o al terminar un combate. La página Sistema del menú tiene además tres ranuras de guardado, donde puedes guardar cuando quieras."
 
 msgid "身上已有 %d"
 msgstr "Ya llevas %d"

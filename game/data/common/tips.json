@@ -217,6 +217,126 @@
 			"wait_ms": 1500,
 			"points_at": "fight_stances",
 			"hint": "左边是姿态：攻伤得重，守挨打轻，游走躲得多。战斗里换一次占一手。"
+		},
+		{
+			"id": "apprentice",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "page_asks",
+			"page_of": "拜师",
+			"learned_by": "read",
+			"wait_ms": 400,
+			"style": "guide",
+			"points_at": "page",
+			"hint": "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
+		},
+		{
+			"id": "learn",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "page",
+			"page_of": "请教",
+			"learned_by": "taught",
+			"wait_ms": 600,
+			"points_at": "page",
+			"hint": "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+		},
+		{
+			"id": "spar",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "popup",
+			"learned_by": "read",
+			"after": "popup",
+			"wait_ms": 800,
+			"points_at": "popup_row",
+			"points_at_row": "切磋",
+			"hint": "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
+		},
+		{
+			"id": "shop",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "page",
+			"page_of": "购买",
+			"learned_by": "read",
+			"wait_ms": 600,
+			"points_at": "page",
+			"hint": "点一行就买一份，钱从身上扣，买到的东西进背包。吃的喝的要在背包里选中了再用。"
+		},
+		{
+			"id": "arts",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "arts",
+			"learned_by": "read",
+			"after": "menu_pages",
+			"wait_ms": 600,
+			"points_at": "arts_steps",
+			"hint": "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
+		},
+		{
+			"id": "practice",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "arts",
+			"learned_by": "read",
+			"after": "arts",
+			"wait_ms": 600,
+			"points_at": "arts_practice",
+			"hint": "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+		},
+		{
+			"id": "exercise",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "arts",
+			"learned_by": "read",
+			"after": "arts",
+			"wait_ms": 600,
+			"points_at": "arts_exercise",
+			"hint": "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+		},
+		{
+			"id": "gained",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "gained",
+			"learned_by": "read",
+			"after": "move",
+			"wait_ms": 1500,
+			"points_at": "menu_button",
+			"hint": "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
+		},
+		{
+			"id": "worn",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "worn",
+			"learned_by": "read",
+			"after": "move",
+			"wait_ms": 2000,
+			"points_at": "vitals",
+			"hint": "精、气、神不打架时会自己慢慢回来，菜单和窗口开着时不回。想快些，武学页有「歇到回满」。"
+		},
+		{
+			"id": "supplies",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "supplies_low",
+			"learned_by": "read",
+			"after": "move",
+			"wait_ms": 1000,
+			"points_at": "menu_button",
+			"hint": "食物或饮水快见底了：食物吃光，内力不再恢复；水喝光，什么都不恢复。背包里选中吃的喝的就能用，客栈、饭馆有卖。"
+		},
+		{
+			"id": "ghost",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "ghost",
+			"learned_by": "read",
+			"wait_ms": 1500,
+			"hint": "你成了鬼魂，站在鬼门关。白无常把话说完就放你回阳世，状态卡上的「继续」催他说下一句；走远了再回来，他从头说起。"
+		},
+		{
+			"id": "autosaved",
+			"source": "native: 新手引导 C 成长与生存 (owner, 2026-12-10「开 C」; DECISIONS「新手提示」)",
+			"shows_on": "autosaved",
+			"learned_by": "read",
+			"after": "move",
+			"wait_ms": 300,
+			"points_at": "menu_button",
+			"hint": "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 		}
 	]
 }
