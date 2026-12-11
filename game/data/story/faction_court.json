@@ -107,7 +107,7 @@
 					},
 					"text": "雪亭路口收钱的钱贵挨了打，扔下一叠路引跑了。",
 					"target": {
-						"map": "snow.outdoor",
+						"map": "snow.highway",
 						"zone": "snow.sroad4",
 						"npcs": [
 							"native.npc.toll_man_snow"

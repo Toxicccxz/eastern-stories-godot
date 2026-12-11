@@ -1022,11 +1022,51 @@ func _away_seed(map_id: StringName, owed_ms: int) -> int:
 
 func _entering(destination: WorldResidentMapController) -> void:
 	catch_up_map(destination as WorldMapController)
+	# What the road has today (DECISIONS「路上的事」), before the stage that shows it: what was
+	# settled on the map being left is over, by whatever way the player goes.
+	var left: WorldResidentMapController = active_map()
+	if left != null and left != destination and _player != null:
+		RoadHappenings.leave(_player.state, GameContent.catalog().road_table_for_map(left.map_id()), quest_condition_test())
+	if walking_in():
+		walk_onto_road(destination.map_id())
 	# The story's stage on the map the player comes onto (DECISIONS「剧情演出」).
 	WorldStoryPresence.stage(self, destination as WorldMapController)
 	# NPC 活起来 D (DECISIONS「夜里冷清」): the street's idle folk where the hour puts them.
 	if destination is WorldMapController:
 		(destination as WorldMapController).npc_idle.judge_night()
+
+
+## The player walks onto `map_id` (DECISIONS「路上的事」): its table, if it has one, draws or
+## moves on (RoadHappenings.walk_in). The draws are the road's own: the interaction stream's saved
+## seed is only read (as _away_seed), nothing is taken from any stream.
+func walk_onto_road(map_id: StringName) -> RoadHappenings.Result:
+	var table: RoadHappeningTable = GameContent.catalog().road_table_for_map(map_id)
+	if table == null or _player == null or _player.state == null:
+		return null
+	var source: WorldInteractionRandomSource = world_interaction_random_source()
+	var stream: RandomStreamSnapshot = source.capture_random_state() if source != null and source.has_method(&"capture_random_state") else null
+	return RoadHappenings.walk_in(_player.state, table, 0 if stream == null else stream.seed, quest_condition_test())
+
+
+## The practice spot (DECISIONS「练功的地方」) that helps the player's training of `kind`
+## (PracticeSpotDefinition.KINDS; `skill_id` the basic skill of a practice) where they stand now, in
+## this hour; null none.
+func practice_spot(kind: StringName, skill_id: StringName = &"") -> PracticeSpotDefinition:
+	var map: WorldMapController = active_map() as WorldMapController
+	var location: WorldLocationState = null if _player == null else _player.world_location()
+	if map == null or location == null:
+		return null
+	var body: Node2D = map.runtime_player_body()
+	if body == null:
+		return null
+	var phase_id: StringName = day_phase_id()
+	for spot: PracticeSpotDefinition in GameContent.catalog().practice_spots_for_map(map.map_id()):
+		if spot.zone_id != location.zone_id or not spot.helps(kind, skill_id, phase_id):
+			continue
+		var marker: Node2D = map.resolve_spawn_marker(spot.point_id)
+		if marker != null and marker.global_position.distance_to(body.global_position) <= float(spot.radius):
+			return spot
+	return null
 
 
 func _switched(source: WorldResidentMapController, destination: WorldResidentMapController) -> void:

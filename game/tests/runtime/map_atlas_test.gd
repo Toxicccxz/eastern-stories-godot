@@ -40,7 +40,7 @@ func _player(visited: Array[String]) -> CharacterState:
 func _test_table() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var table: AtlasTable = catalog.atlas()
-	_check(table.cells().size() == 39, "39 places (虹台 the 39th, 大会 A): %d" % table.cells().size())
+	_check(table.cells().size() == 40, "40 places (虹台 the 39th, 大会 A; 青石官道 the 40th, 路甲): %d" % table.cells().size())
 	var spots: Dictionary[Vector2, bool] = {}
 	for cell: AtlasCell in table.cells():
 		_check(catalog.map(cell.map_id) != null, "%s is a map" % cell.map_id)
@@ -91,10 +91,11 @@ func _test_pictures() -> void:
 	_check(load(AtlasPictures.DIRECTORY + "arrow.png") != null, "the arrow is baked")
 	for file: String in ["land", "mist", "shade", "clouds"]:
 		_check(pictures.layer(file) != null, "the %s layer is baked" % file)
-	_check(pictures.roads.size() == 36, "a road for each pair of places an ordinary way joins (the 36th from 葬剑亭 up to 虹台, 大会 A): %d" % pictures.roads.size())
+	_check(pictures.roads.size() == 37, "a road for each pair of places an ordinary way joins (the 36th from 葬剑亭 up to 虹台, 大会 A; the 37th between 青石官道 and 雪亭镇, 路甲): %d" % pictures.roads.size())
 	for road: AtlasPictures.Road in pictures.roads:
 		_check(catalog.atlas().cell(road.a) != null and catalog.atlas().cell(road.b) != null, "%s joins places" % road.file)
-		_check(pictures.layer(road.file) != null and road.line.size() >= 2, "%s has its layer and its line" % road.file)
+		# Two places that touch (青石官道 and 雪亭镇) have a line and no picture.
+		_check((road.at == Vector2.INF or pictures.layer(road.file) != null) and road.line.size() >= 2, "%s has its layer and its line" % road.file)
 		if road.stub_a != Vector2.INF:
 			_check(pictures.layer(road.file + "_a") != null, "%s has its stub" % road.file)
 		var joined: bool = false

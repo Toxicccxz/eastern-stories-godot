@@ -10,9 +10,9 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const NEW_ZONES: Array[StringName] = [&"snow.sroad2", &"snow.sroad3", &"snow.sroad4", &"snow.sroad5", &"snow.school",
 	&"snow.smithy", &"snow.herbshop", &"snow.postoffice", &"snow.hockshop2"]
-## The map each of them lies on since the remap.
+## The map each of them lies on since the remap (sroad3–5: the 青石官道, its own map since 路甲).
 const MAP_OF: Dictionary[StringName, StringName] = {
-	&"snow.sroad2": &"snow.outdoor", &"snow.sroad3": &"snow.outdoor", &"snow.sroad4": &"snow.outdoor", &"snow.sroad5": &"snow.outdoor",
+	&"snow.sroad2": &"snow.outdoor", &"snow.sroad3": &"snow.highway", &"snow.sroad4": &"snow.highway", &"snow.sroad5": &"snow.highway",
 	&"snow.school": &"snow.academy", &"snow.smithy": &"snow.smithy_house", &"snow.herbshop": &"snow.herbshop_house",
 	&"snow.postoffice": &"snow.postoffice_house", &"snow.hockshop2": &"snow.hockshop_house",
 }
@@ -82,18 +82,19 @@ func _test_every_zone_is_reachable_on_tiles(session: WorldSessionController) -> 
 
 func _test_authored_facts(session: WorldSessionController) -> void:
 	var outdoor: WorldMapController = session.world_map_of(&"snow.outdoor")
+	var road: WorldMapController = session.world_map_of(&"snow.highway")
 	# The dog's presence circle (the native "same room") reaches no player standing in sroad3 or sroad5.
-	var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(&"snow.outdoor.sroad4.crazy_dog")
-	var dog_at: Vector2 = outdoor.resolve_spawn_marker(&"snow.sroad4.crazy_dog.1").global_position
+	var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(&"snow.highway.sroad4.crazy_dog")
+	var dog_at: Vector2 = road.resolve_spawn_marker(&"snow.sroad4.crazy_dog.1").global_position
 	for zone_id: StringName in [&"snow.sroad3", &"snow.sroad5"]:
-		var reach: Rect2 = _zone_rect(outdoor, zone_id).grow(17.0)
+		var reach: Rect2 = _zone_rect(road, zone_id).grow(17.0)
 		var nearest: Vector2 = dog_at.clamp(reach.position, reach.end)
 		_check(dog_at.distance_to(nearest) > spawn.presence_radius, "疯狗 cannot notice a player in %s (%.0f px)" % [zone_id, dog_at.distance_to(nearest)])
 	for point: int in [1, 2]:
 		var farmer: NpcRuntimeState = outdoor.find_resident_npc(StringName("snow.sroad2.farmer.%d.character" % point))
 		_check(farmer != null and farmer.definition().attitude == NpcDefinition.Attitude.FRIENDLY and farmer.armor.occupied_slots().size() == 2, "farmer %d wears raincoat and sandals" % point)
 		_check(farmer != null and farmer.armor.aggregate_numeric_modifiers().armor == 2 and farmer.armor.aggregate_numeric_modifiers().personality == -1, "蓑衣: armor 2, personality -1")
-	var dog: NpcRuntimeState = outdoor.find_resident_npc(&"snow.sroad4.crazy_dog.1.character")
+	var dog: NpcRuntimeState = road.find_resident_npc(&"snow.sroad4.crazy_dog.1.character")
 	_check(dog != null and dog.definition().race_id == &"beast" and dog.definition().has_capability(NpcDefinition.CAPABILITY_AGGRESSIVE_ON_PLAYER_PRESENCE), "疯狗 is an aggressive beast")
 	_check(dog != null and dog.definition().authored_combat_facts().verbs() == [&"bite", &"claw"] and dog.character_state.progression.combat_experience == 100, "疯狗 bites and claws, 100 exp")
 	var teacher: NpcRuntimeState = _find(session, &"snow.school.teacher.1.character")
@@ -135,8 +136,14 @@ func _test_walk_the_south_road(tree: SceneTree, session: WorldSessionController)
 	await tree.physics_frame
 	map = session.active_map() as WorldMapController
 	_check(map == street and player.world_location().zone_id == &"snow.sroad2", "back on the road at sroad2")
+	# Out of the town's west mouth onto the 青石官道 (its own map, 路甲), and along it to sroad3's west end.
+	_check(await MapPlaces.drive_through(tree, map, [&"snow.sroad2"]) and await MapPlaces.take_passage(tree, map, &"snow.sroad2.west"), "out of the town's west mouth")
+	await tree.physics_frame
+	await tree.physics_frame
+	map = session.active_map() as WorldMapController
+	_check(map != null and map.map_id() == &"snow.highway", "the 青石官道's own map")
 	var highway: Rect2 = MapPlaces.zone_rect(map, &"snow.sroad3")
-	_check(await MapPlaces.drive_through(tree, map, [&"snow.sroad2"]) and await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"snow.sroad3", Vector2(highway.position.x + 40, highway.get_center().y))), "out and west to the highway's far end")
+	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"snow.sroad3", Vector2(highway.position.x + 40, highway.get_center().y))), "west to the highway's far end")
 	_check(player.world_location().zone_id == &"snow.sroad3", "on to the 青石官道")
 	await tree.physics_frame
 	_check(not session.combat_encounter_coordinator().has_active_encounter(), "the crazy dog does not notice anyone at sroad3's west end")

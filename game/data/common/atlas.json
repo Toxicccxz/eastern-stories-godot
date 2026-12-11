@@ -1,6 +1,7 @@
 {
 	"atlas": [
 		{"map": "snow.outdoor", "name": "雪亭镇", "x": 448, "y": 336},
+		{"map": "snow.highway", "name": "青石官道", "x": 348, "y": 392},
 		{"map": "goathill.mountain", "name": "野羊山", "x": 459, "y": 213},
 		{"map": "goathill.caverns", "name": "岩洞", "x": 571, "y": 112},
 		{"map": "temple.mountain", "name": "茅山", "x": 582, "y": 336},

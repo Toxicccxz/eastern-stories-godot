@@ -157,6 +157,8 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 			return state.progression.combat_experience >= entry.amount
 		JournalEntryDefinition.When.SKILL_AT_LEAST:
 			return state.skills.raw_level(StringName(entry.key)) >= entry.amount
+		JournalEntryDefinition.When.ATTRIBUTE_AT_LEAST:
+			return state.attributes.effective(entry.key) >= entry.amount
 		JournalEntryDefinition.When.FAMILY:
 			return state.family.family_id == StringName(entry.key)
 		JournalEntryDefinition.When.ZONE:
@@ -172,6 +174,8 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 			return false
 		JournalEntryDefinition.When.RECORDED:
 			return state.journal.has(entry.key)
+		JournalEntryDefinition.When.HAPPENING:
+			return RoadHappenings.is_on(state, entry.key)
 		JournalEntryDefinition.When.COND:
 			# A named condition is linked as the content is built: one left over names nothing.
 			push_error("JournalLog: the named condition '%s' was never linked" % entry.key)

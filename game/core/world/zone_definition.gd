@@ -84,13 +84,7 @@ static func from_record(reader: ContentRecordReader) -> ZoneDefinition:
 	definition._refusals = reader.text_map("refuses")
 	definition._indoors = reader.boolean("indoors", false)
 	for record: ContentRecordReader in reader.children("looks"):
-		var look := WorldLandmarkDefinition.Look.new()
-		look.marks = record.text_list("marks")
-		look.long = record.required_text("long")
-		record.finish()
-		if look.marks.is_empty():
-			record.fail("marks", "a look is for one bearing marks")
-		definition._looks.append(look)
+		definition._looks.append(WorldLandmarkDefinition.Look.read(record))
 	reader.finish()
 	return definition
 
@@ -105,10 +99,10 @@ func with_primary_room(room: RoomDefinition) -> ZoneDefinition:
 
 
 ## The room's text as one bearing `marks` reads it: the first of `looks` whose marks they all bear,
-## else the primary room's authored long text.
-func description_for(marks: Dictionary[String, int]) -> String:
+## else the primary room's authored long text (`roads` as WorldLandmarkDefinition.description_for()).
+func description_for(marks: Dictionary[String, int], roads: Dictionary[String, int] = {}) -> String:
 	for look: WorldLandmarkDefinition.Look in _looks:
-		if look.marks.all(func(mark: String) -> bool: return marks.get(mark, 0) != 0):
+		if look.shows(marks, roads):
 			return look.long
 	return description
 

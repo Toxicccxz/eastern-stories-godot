@@ -14,6 +14,8 @@ var _transitioning: bool = false
 var _passage_request_pending: bool = false
 ## A handoff the player leads is under way (handoff_led()).
 var _leading: bool = false
+## The handoff under way is the player walking through a passage (walking_in()).
+var _walking_in: bool = false
 var _last_map_handoff: OldPineMapHandoffResult
 ## Counts the view's fades; a fade-in's end releases the hold only if no fade began since.
 var _view_serial: int = 0
@@ -132,6 +134,12 @@ func leading() -> bool:
 	return _leading
 
 
+## Whether the handoff under way is the player walking through a passage onto the next map:
+## never a cart, an act's move, a fall or a Continue (DECISIONS「路上的事」).
+func walking_in() -> bool:
+	return _walking_in
+
+
 ## A passage asked for a handoff that has not run yet.
 func passage_request_pending() -> bool:
 	return _passage_request_pending
@@ -151,7 +159,9 @@ func _execute_passage_request(portal: PortalDefinition, source: WorldResidentMap
 	if target == null:
 		return
 	_door_transition = is_door(portal)
+	_walking_in = true
 	handoff_led(portal.destination_map_id, target.zone_id, target.combat_location_id, portal.destination_spawn_point_id)
+	_walking_in = false
 	_door_transition = false
 
 

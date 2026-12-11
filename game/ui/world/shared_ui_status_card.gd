@@ -116,7 +116,7 @@ func current_zone() -> ZoneDefinition:
 func room_description(zone: ZoneDefinition) -> String:
 	if zone == null:
 		return ""
-	return zone.description if _player == null else zone.description_for(_player.state.marks)
+	return zone.description if _player == null else zone.description_for(_player.state.marks, _player.state.roads)
 
 
 ## The current zone's name, as authored.

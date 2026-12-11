@@ -34,7 +34,7 @@
 			{ "map": "cloud.outdoor", "zone": "cloud.dragonhill.nroad" },
 			{ "map": "temple.mountain", "zone": "temple.sroad" },
 			{ "map": "waterfog.mountain", "zone": "waterfog.sroad1" },
-			{ "map": "snow.outdoor", "zone": "snow.sroad5" }
+			{ "map": "snow.highway", "zone": "snow.sroad5" }
 		]
 	}
 }

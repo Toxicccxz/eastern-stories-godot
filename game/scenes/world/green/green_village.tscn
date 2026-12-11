@@ -628,6 +628,11 @@ position = Vector2(704, 112)
 script = ExtResource("marker")
 spawn_point_id = &"green.path0.mother.1"
 
+[node name="Station0Helper1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1208, 1848)
+script = ExtResource("marker")
+spawn_point_id = &"green.station0.helper.1"
+
 [node name="Characters" type="Node2D" parent="."]
 
 [node name="Player" type="CharacterBody2D" parent="Characters"]

@@ -12,10 +12,14 @@ const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const ROUTES: Dictionary[StringName, Array] = {
 	&"snow.outdoor": [
 		[&"snow.square", &"snow.mstreet1", &"snow.mstreet2", &"snow.mstreet3", &"snow.mstreet4", &"snow.crossroad"],
-		[&"snow.square", &"snow.sroad1", &"snow.sroad2", &"snow.sroad3", &"snow.sroad4", &"snow.sroad5", &"snow.sroad5.west"],
-		[&"snow.sroad4", &"snow.sroad4.southwest"],
+		[&"snow.square", &"snow.sroad1", &"snow.sroad2", &"snow.sroad2.west"],
 		[&"snow.sroad1", &"snow.eroad1", &"snow.eroad2", &"snow.eroad3"],
 		[&"snow.mstreet1", &"snow.school1"],
+	],
+	&"snow.highway": [
+		[&"snow.sroad3", &"snow.sroad4", &"snow.sroad5", &"snow.sroad5.west"],
+		[&"snow.sroad4", &"snow.sroad4.southwest"],
+		[&"snow.sroad4", &"snow.sroad3", &"snow.sroad3.east"],
 	],
 	&"cloud.outdoor": [
 		[&"cloud.dragonhill.nroad", &"cloud.dragonhill.nhillfoot", &"cloud.dragonhill.hummock", &"cloud.dragonhill.shillfoot",

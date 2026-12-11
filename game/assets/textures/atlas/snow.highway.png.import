@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cljwknv8omq6x"
-path="res://.godot/imported/road_10.png-d1bd6878bd2ccf9120de41464980dc23.ctex"
+uid="uid://bcdfy0wiq23de"
+path="res://.godot/imported/snow.highway.png-2cfaf7a6f4190b1a868f01ced615ebae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/atlas/road_10.png"
-dest_files=["res://.godot/imported/road_10.png-d1bd6878bd2ccf9120de41464980dc23.ctex"]
+source_file="res://assets/textures/atlas/snow.highway.png"
+dest_files=["res://.godot/imported/snow.highway.png-2cfaf7a6f4190b1a868f01ced615ebae.ctex"]
 
 [params]
 

@@ -32,9 +32,9 @@ func physical_tests(tree: SceneTree) -> void:
 	var rng: Array[int] = Work.rng_state(session)
 	var sequence: int = session.item_id_allocator().next_dynamic_sequence
 	var snow_zones: int = 0
-	for map_id: StringName in [&"snow.inn", &"snow.outdoor", &"snow.bank_house", &"snow.smithy_house", &"snow.herbshop_house", &"snow.postoffice_house", &"snow.workplace_house", &"snow.hockshop_house", &"snow.school_compound", &"snow.temple_house", &"snow.academy"]:
+	for map_id: StringName in [&"snow.inn", &"snow.outdoor", &"snow.highway", &"snow.bank_house", &"snow.smithy_house", &"snow.herbshop_house", &"snow.postoffice_house", &"snow.workplace_house", &"snow.hockshop_house", &"snow.school_compound", &"snow.temple_house", &"snow.academy"]:
 		snow_zones += GameContent.catalog().zones_for_map(map_id).size()
-	check(snow_zones == 32, "32 Snow zones on the Inn, town and building maps (the remap spread the old outdoor map's), with 4B's and 4C's rooms")
+	check(snow_zones == 32, "32 Snow zones on the Inn, town, 青石官道 (路甲: sroad3–5 moved onto it) and building maps (the remap spread the old outdoor map's), with 4B's and 4C's rooms")
 	check(GameContent.catalog().zone(&"snow.hockshop").map_id == &"snow.hockshop_house" and GameContent.catalog().zone(&"snow.hockshop2").map_id == &"snow.hockshop_house" and GameContent.catalog().zone(&"snow.mstreet3").map_id == &"snow.outdoor" and shop != snow, "remap: the pawnshop and its storage room are on their own map, the street on the town's")
 	check(GameContent.catalog().zone(&"snow.hockshop").room_ids() == [&"es2:d/snow/hockshop"], "source metadata")
 	check(GameContent.catalog().zones_adjacent(&"snow.hockshop", &"snow.mstreet3") and GameContent.catalog().zones_adjacent(&"snow.mstreet3", &"snow.hockshop"), "two-way local neighbor")

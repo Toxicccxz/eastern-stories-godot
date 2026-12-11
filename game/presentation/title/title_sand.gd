@@ -55,6 +55,8 @@ func _dress() -> void:
 	roads.name = "Roads"
 	_stage.add_child(roads)
 	for road: AtlasPictures.Road in _pictures.roads:
+		if road.at == Vector2.INF:
+			continue # two places that touch: a line and no picture
 		var sprite := Sprite2D.new()
 		sprite.texture = _pictures.layer(road.file)
 		sprite.centered = false

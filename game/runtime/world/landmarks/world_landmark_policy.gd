@@ -23,7 +23,7 @@ func look(map: WorldMapController, landmark: WorldLandmarkDefinition) -> String:
 	if map != null and map.player_runtime() != null:
 		for mark: String in landmark.teaches:
 			map.player_runtime().state.marks[mark] = 1
-		return landmark.description_for(map.player_runtime().state.marks)
+		return landmark.description_for(map.player_runtime().state.marks, map.player_runtime().state.roads)
 	return landmark.description
 
 

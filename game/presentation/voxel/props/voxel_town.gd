@@ -34,6 +34,8 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"fence": _fence(w,d)
 		"cargo": _cargo(w,d)
 		"tea_stall": _tea_stall(w,d)
+		"cloth_roof": _cloth_roof(w,d)
+		"treed_figure": _treed_figure()
 		"stone_blocks": _stone_blocks(w,d)
 		"haystack": _haystack(w,d)
 		"derrick": _derrick(w,d)
@@ -985,6 +987,53 @@ func _tea_stall(w: float, d: float) -> void:
 	s.box(root,brazier+Vector3(0,0.58,0),Vector3(0.3,0.26,0.3),"3a3632")
 	if ambience != null:
 		ambience.smoke(root,brazier+Vector3(0,0.8,0),"e8e6df",4,0.14)
+
+## Someone up a tree (路甲's 货郎, treed by the 疯狗): astride a low limb that reaches out of the trunk
+## behind them (-z, `limb` long: the crown hides whatever sits at the fork), leaning forward with
+## both arms round it, legs hanging, a straw hat. `elevation` lifts it to the limb; `coat`, `pants`,
+## `skin`, `hat`, `bark`. A stage prop: nobody to talk to, the room's act speaks for him.
+func _treed_figure() -> void:
+	var coat: String = String(data.get("coat","6f7f6a"))
+	var pants: String = String(data.get("pants","4c463c"))
+	var skin: String = String(data.get("skin","d8a87c"))
+	var hat: String = String(data.get("hat","c9b06a"))
+	var bark: String = String(data.get("bark","5d4e3e"))
+	var limb: float = float(data.get("limb",1.2))
+	s.box(root,Vector3(0,-0.04,(0.35-limb)/2),Vector3(0.2,0.2,limb+0.35),bark)
+	s.tilted_box(root,Vector3(0.05,-0.02,-limb*0.5),Vector3(0.12,0.12,0.5),bark,Vector3(0.5,0.6,0))
+	s.tilted_box(root,Vector3(0,0.3,0.02),Vector3(0.42,0.56,0.3),coat,Vector3(-0.5,0,0))
+	for side: int in [-1,1]:
+		s.tilted_box(root,Vector3(side*0.2,-0.26,0.12),Vector3(0.15,0.5,0.16),pants,Vector3(0.18,0,side*0.2))
+		s.box(root,Vector3(side*0.24,-0.54,0.18),Vector3(0.14,0.08,0.2),"8a7a5a")
+		s.tilted_box(root,Vector3(side*0.2,0.22,-0.3),Vector3(0.12,0.4,0.14),coat,Vector3(-1.0,0,side*0.25))
+	s.box(root,Vector3(0,0.66,-0.22),Vector3(0.26,0.26,0.26),skin)
+	for tier: int in 2:
+		s.box(root,Vector3(0,0.8+tier*0.05,-0.22),Vector3(0.62-tier*0.3,0.05,0.62-tier*0.3),hat)
+
+## A roadside shed's cover (路甲's 茶棚): oilcloth over a frame of poles, the front higher than
+## the back, patched again and again, its front edge in tatters (`colors` the strips' colours,
+## `patches` the patches', `drop` how far the back hangs below the front, `pole` the frame).
+## Its posts are the map's own blocked boxes; `elevation` lifts it to their tops.
+func _cloth_roof(w: float, d: float) -> void:
+	var cloth: Array = data.get("colors",["8a7a55","7d6e4c","94845c"])
+	var patches: Array = data.get("patches",["6a5a40","a39468","5d6a5a"])
+	var pole: String = String(data.get("pole","6a5038"))
+	var drop: float = float(data.get("drop",0.5))
+	var slope: float = atan2(drop,d)
+	var rows: int = maxi(3,roundi(d/0.5))
+	for row: int in rows:
+		var t: float = (row+0.5)/rows
+		s.tilted_box(root,Vector3(0,-drop*(1.0-t),-d/2+t*d),Vector3(w+0.5-0.08*(row%2),0.07,d/rows+0.06),String(cloth[row%cloth.size()]),Vector3(-slope,0,0))
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(0,-0.09-(drop if side<0 else 0.0),side*d/2),Vector3(w+0.3,0.08,0.08),pole)
+		s.tilted_box(root,Vector3(side*w/2,-0.09-drop/2,0),Vector3(0.08,0.08,d+0.2),pole,Vector3(-slope,0,0))
+	for patch: int in patches.size()*2:
+		var t: float = rng.randf_range(0.1,0.9)
+		var size := Vector3(rng.randf_range(0.3,0.6),0.03,rng.randf_range(0.25,0.5))
+		s.tilted_box(root,Vector3(rng.randf_range(-w/2+0.3,w/2-0.3),-drop*(1.0-t)+0.05,-d/2+t*d),size,String(patches[patch%patches.size()]),Vector3(-slope,rng.randf_range(-0.3,0.3),0))
+	for tatter: int in maxi(2,floori(w/0.4)):
+		var hang: float = rng.randf_range(0.08,0.26)
+		s.box(root,Vector3(-w/2+0.2+tatter*0.4+rng.randf_range(-0.06,0.06),-hang/2,d/2+0.06),Vector3(rng.randf_range(0.16,0.3),hang,0.03),String(cloth[tatter%cloth.size()]))
 
 ## 石料: blocks cut at the quarry, stacked in courses that do not quite line up (切割整齐 means
 ## squared, not new: arrises chipped, some weathered and mossed from lying long), a few set

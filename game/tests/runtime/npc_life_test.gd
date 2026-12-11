@@ -156,12 +156,6 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 	var strolled: bool = false
 	var guard_still: bool = true
 	var guard_looked: bool = false
-	var dog: NpcRuntimeState = map.find_resident_npc(&"snow.sroad4.crazy_dog.1.character")
-	var dog_body: WorldCharacterBody2D = null if dog == null else map.runtime_body_for_character(dog.character_id)
-	var dog_spot: Vector2 = Vector2.INF if dog_body == null else dog_body.global_position
-	var dog_facing: Vector2 = Vector2.ZERO if dog_body == null else dog_body.facing
-	var dog_still: bool = dog_body != null
-	var dog_looked: bool = false
 	var in_room: bool = true
 	var near_home: bool = true
 	var on_spots: bool = true
@@ -177,9 +171,6 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 		near_home = near_home and farmer_body.global_position.distance_to(home) <= reach + WorldNpcWalker.CELL
 		guard_still = guard_still and guard_body.global_position.distance_to(post) < 1.0
 		guard_looked = guard_looked or not guard_body.facing.is_equal_approx(post_facing)
-		if dog_body != null:
-			dog_still = dog_still and dog_body.global_position.distance_to(dog_spot) < 1.0
-			dog_looked = dog_looked or not dog_body.facing.is_equal_approx(dog_facing)
 		# Wherever a stroll is stopped, the body may stand there (and a save keep it).
 		on_spots = on_spots and _off_seams(map, farmer_body.global_position, &"snow.sroad2") and MapPlacementValidator.is_valid_character_position(map, &"snow.sroad2", farmer_body.global_position)
 		if not froze_in_place and second > 40 and map.npc_life.npc_walker().is_strolling(FARMER):
@@ -193,7 +184,6 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(on_spots, "every spot of the farmer's strolls is off the street's mouths and free")
 	_check(froze_in_place, "a stroll stopped by finish_all() stays where it is (no jump)")
 	_check(guard_still and guard_looked, "刘安禄 keeps his spot and looks about")
-	_check(dog_still and dog_looked, "疯狗 attacks on sight: it keeps its spot (the new player's road stays as ES2 put it) and looks about")
 	# The player leaves the map: a post faces its own way again; home stays the marker.
 	map.npc_idle.clear()
 	_check(guard_body.facing.is_equal_approx(post_facing), "刘安禄 faces his own way again when the player is gone")
@@ -202,7 +192,9 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 	var walker: WorldNpcWalker = map.npc_life.npc_walker()
 	var started: bool = walker.stroll(FARMER, farmer_body, map.physical_zone(&"snow.sroad2"), home, reach, 16.0, 140.0, 46.0, func() -> float: return 0.5)
 	var ends: Vector2 = walker.rest_position(FARMER, farmer_body)
-	map.player_body.global_position = MapPlaces.spot(map, &"snow.sroad2", farmer_body.global_position, float(tuning.stop_reach_px) - 8.0) # TEST-ONLY: beside the farmer as it sets off
+	# TEST-ONLY: beside where its steps end, off its line (beside where it set off, a long stroll ended out of reach).
+	var aside: Vector2 = (ends - farmer_body.global_position).normalized().orthogonal() * 40.0
+	map.player_body.global_position = MapPlaces.spot(map, &"snow.sroad2", ends + (aside if aside.length() > 1.0 else Vector2(40.0, 0.0)), float(tuning.stop_reach_px) - 48.0)
 	await tree.physics_frame
 	for second: int in 12:
 		session.advance_npc_heartbeat(0.5)
@@ -247,6 +239,22 @@ func _test_street(tree: SceneTree, session: WorldSessionController) -> void:
 		if body != null and body.global_position.distance_to(places[character_id]) > 1.0:
 			moved.append(character_id)
 	_check(moved.is_empty(), "npc_idle off: nobody moves (%s)" % [moved])
+	# 疯狗 on the 青石官道 (its own map since 路甲), the player far up the road from it.
+	var road: WorldMapController = MapPlaces.enter(session, &"snow.sroad3", &"snow.sroad3.town_entry")
+	await tree.physics_frame
+	var dog: NpcRuntimeState = null if road == null else road.find_resident_npc(&"snow.sroad4.crazy_dog.1.character")
+	var dog_body: WorldCharacterBody2D = null if dog == null else road.runtime_body_for_character(dog.character_id)
+	var dog_spot: Vector2 = Vector2.INF if dog_body == null else dog_body.global_position
+	var dog_facing: Vector2 = Vector2.ZERO if dog_body == null else dog_body.facing
+	var dog_still: bool = dog_body != null
+	var dog_looked: bool = false
+	for second: int in 90:
+		session.advance_npc_heartbeat(0.5)
+		await tree.physics_frame
+		if dog_body != null:
+			dog_still = dog_still and dog_body.global_position.distance_to(dog_spot) < 1.0
+			dog_looked = dog_looked or not dog_body.facing.is_equal_approx(dog_facing)
+	_check(dog_still and dog_looked, "疯狗 attacks on sight: it keeps its spot (the new player's road stays as ES2 put it) and looks about")
 
 
 ## Whether `point` keeps WorldNpcWalker.SEAM_CLEAR from where `zone_id` meets the map's other

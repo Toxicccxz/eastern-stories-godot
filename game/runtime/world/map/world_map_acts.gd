@@ -4,6 +4,9 @@ extends RefCounted
 ## command or a carried item's does to the player who is there. The game rule is the
 ## act's data; this does it to the player, the NPC, the doors and the log.
 
+## No limit on the weight of the change a `pay` step gives back (a shop's till gives none either).
+const PAY_CHANGE_CARRY: int = 1 << 30
+
 var _map: WorldMapController
 
 var _player: WorldPlayerRuntimeState:
@@ -349,6 +352,13 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 					_map.npc_life.scene_look_at(npc)
 			ScriptedAct.Kind.TAKE:
 				_take_from_player(step.item_id)
+			ScriptedAct.Kind.PAY:
+				# DECISIONS「路上的事」: the money out of the purse, or what one who has not got it hears
+				# and nothing more of the act.
+				if not _pay(step.value):
+					for line: NpcLine in step.lines:
+						said.append(line.colored(npc_name, respect))
+					break
 			ScriptedAct.Kind.EPILOGUE:
 				_show(said, hears, npc, spoken)
 				if _map.session != null:
@@ -587,6 +597,21 @@ func take_from_player(definition_id: StringName) -> void:
 
 ## `take` (第十章 C, DECISIONS「拿走」): destruct(present(id, me)), one the player carries
 ## directly of that definition; none carried, nothing (the act's branch asked for it).
+## `amount` 文 out of the player's purse, change made (MoneyPaymentService, as a shop's till);
+## false when they have not got it, and nothing is taken.
+func _pay(amount: int) -> bool:
+	if not _map.player_can_afford(amount):
+		return false
+	var context := MoneyInventoryContext.new(
+		ItemLifecycleOwnerContext.new(_player.character_id, _player.state.equipment, _player.armor),
+		_map.inventory_state(), _map.stack_collection(), _map.item_instance_index(),
+	)
+	var paid: bool = MoneyPaymentService.pay_making_change(context, _map.item_id_allocator(), PAY_CHANGE_CARRY, amount)
+	if paid and _map.hud() != null and _map.hud().inventory_is_open() and _map.session != null:
+		_map.hud().show_inventory(_map.session.player_inventory_rows())
+	return paid
+
+
 func _take_from_player(definition_id: StringName) -> void:
 	var carried := ContainmentEndpoint.new(ContainmentEndpoint.Kind.CHARACTER, _player.character_id)
 	for item_id: StringName in _map.inventory_state().direct_children(carried):

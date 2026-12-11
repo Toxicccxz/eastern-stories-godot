@@ -32,6 +32,8 @@ NOT_SHOWN = {
     "teaches": "a mark", "done_mark": "a mark", "pass_mark": "a mark", "fail_mark": "a mark", "spar_won_mark": "a mark", "spar_over_mark": "a mark", "again_mark": "a mark",
     "die_marks_killer": "a mark", "die_marks": "a mark", "forbids_marks": "marks", "accept_marks": "marks",
     "attack_unless_mark": "a mark", "attack_unless_marks": "marks",
+    # A road happening's marks, one for each later walk-in it is left alone (RoadHappeningTable).
+    "passes": "marks",
     "unless_mark": "a mark", "unless_marks": "marks",
     "temp": "a temp", "set_temp": "a temp", "set_temps": "temps", "unset_temps": "temps",
     "clear_temp": "a temp", "giver_temp": "a temp", "unless_temp": "a temp", "not_temp": "a temp",
