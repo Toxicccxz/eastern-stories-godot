@@ -27,6 +27,7 @@ func _ready() -> void:
 	_ledger = LedgerList.new()
 	_ledger.name = "Ledger"
 	_ledger.line_pressed.connect(_on_take_pressed)
+	_ledger.child_exiting_tree.connect(func(_line: Node) -> void: _show_empty.call_deferred())
 	_ledger.hide()
 	row_container.get_parent().add_sibling(_ledger)
 	_foot = HBoxContainer.new()
@@ -110,7 +111,8 @@ func focus_default() -> void:
 		if _ledger.first() != null:
 			FocusNav.give(_ledger.first())
 		return
-	FocusNav.give(FocusNav.first_focusable(row_container, true))
+	# In the frame alone: the first thing that takes the focus, as the frame itself chose before.
+	FocusNav.give(FocusNav.first_focusable(self, true))
 
 
 func _clear() -> void:
@@ -133,7 +135,7 @@ func _replace_rows(rows: Array[WorldItemRowProjection]) -> void:
 			var row: WorldItemRowProjection = _copy_row(source)
 			_rows.append(row)
 			row_container.add_child(_build_row(row))
-	empty_label.visible = _rows.is_empty()
+	_show_empty()
 	if _foot != null:
 		var takeable: int = 0
 		for row: WorldItemRowProjection in _rows:
@@ -142,6 +144,13 @@ func _replace_rows(rows: Array[WorldItemRowProjection]) -> void:
 		_left.text = tr("还有 %d 样东西") % _rows.size() if not _rows.is_empty() else ""
 		take_all_button.disabled = takeable == 0
 		take_all_button.focus_mode = Control.FOCUS_NONE if takeable == 0 else Control.FOCUS_ALL
+
+
+## 空无一物 waits for the last line to fold away.
+func _show_empty() -> void:
+	if not is_inside_tree():
+		return
+	empty_label.visible = _rows.is_empty() and (not _hosted or _ledger.get_child_count() == 0)
 
 
 ## On paper the lines stay as they are: one whose thing is gone folds away, one whose amount

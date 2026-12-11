@@ -168,9 +168,18 @@ func _dress() -> void:
 		focus_neighbor_right = NodePath()
 		for companion: Control in companions:
 			if is_instance_valid(companion):
-				companion.focus_neighbor_left = NodePath()
+				_focus_of(companion).focus_neighbor_left = NodePath()
+				_focus_of(companion).focus_neighbor_top = NodePath()
 				companion.show()
 	queue_redraw()
+
+
+## A key or a pad button that comes up from inside a companion (a number box's 确定) is not
+## the line's own: only what the line hears while it holds the focus presses it.
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse or has_focus() or companions.is_empty():
+		return
+	accept_event()
 
 
 ## Whether the line is the one read now.
@@ -180,16 +189,22 @@ func read() -> bool:
 	if has_focus():
 		return true
 	for companion: Control in companions:
-		if is_instance_valid(companion) and companion.has_focus():
+		if is_instance_valid(companion) and _focus_of(companion).has_focus():
 			return true
 	return false
+
+
+## What takes the focus for `companion`: itself, or a number box's own line of text (a
+## SpinBox never holds the focus itself).
+static func _focus_of(companion: Control) -> Control:
+	return (companion as SpinBox).get_line_edit() if companion is SpinBox else companion
 
 
 ## The focus for `companion`, which shows only while the line is open: off paper (or shown
 ## already) it takes it; on paper the line takes it now and hands it on once it has opened.
 func focus_companion(companion: Control) -> void:
 	if not ledger or companion.is_visible_in_tree():
-		companion.grab_focus()
+		_focus_of(companion).grab_focus()
 	elif not disabled and focus_mode != Control.FOCUS_NONE:
 		_hand_on = companion
 		grab_focus()
@@ -261,15 +276,19 @@ func _process(delta: float) -> void:
 			companion.size = room
 			companion.position = Vector2(right - room.x, LINE + _opened() - room.y - 4.0)
 			right -= room.x + 10.0
-			if companion.focus_neighbor_left.is_empty():
-				companion.focus_neighbor_left = companion.get_path_to(self)
-				focus_neighbor_right = get_path_to(companion)
+			# → from the line reaches it; ← and ↑ come back (on a number box ← steps it:
+			# PadSupport, so ↑ is the way back there).
+			var held: Control = _focus_of(companion)
+			if held.focus_neighbor_left.is_empty():
+				held.focus_neighbor_left = held.get_path_to(self)
+				held.focus_neighbor_top = held.get_path_to(self)
+				focus_neighbor_right = get_path_to(held)
 	# The focus promised to a companion: handed on once the line has opened far enough to show it.
 	if _hand_on != null:
 		if not is_instance_valid(_hand_on) or not has_focus():
 			_hand_on = null
 		elif _hand_on.is_visible_in_tree():
-			_hand_on.grab_focus()
+			_focus_of(_hand_on).grab_focus()
 			_hand_on = null
 	if not is_equal_approx(_plate_end, right):
 		_plate_end = right
@@ -311,8 +330,11 @@ func _draw() -> void:
 		if ticked:
 			seal(self, box.get_center(), mark if mark.length() == 1 else "", MARK_BOX + 2.0, _marked_t, fade)
 	var figure_wide: float = font.get_string_size(figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var name_room: float = maxf(size.x - begin - figure_wide - 40.0, 40.0)
-	var name_wide: float = minf(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, name_room)
+	# The dots give their room to a name that needs it (a long name beside a long figure).
+	var name_whole: float = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var between: float = size.x - begin - figure_wide
+	var name_room: float = maxf(between - (40.0 if name_whole <= between - 40.0 else 12.0), 40.0)
+	var name_wide: float = minf(name_whole, name_room)
 	draw_string(font, Vector2(begin, base), title, HORIZONTAL_ALIGNMENT_LEFT, name_room, px, Color(UiPalette.LACQUER if ticked else UiPalette.INK, fade))
 	draw_string(font, Vector2(size.x - figure_wide, base), figure, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.INK_SOFT if dull else UiPalette.INK, fade))
 	var dot: float = begin + name_wide + 10.0

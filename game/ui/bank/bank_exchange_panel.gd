@@ -11,6 +11,11 @@ var target: OptionButton
 var quantity: LineEdit
 var holdings: Label
 var feedback: Label
+var _rows: VBoxContainer
+var _source_label: Label
+var _target_label: Label
+## On paper: what is paid and what is got, side by side.
+var _pair: GridContainer
 
 
 func _init() -> void:
@@ -19,11 +24,12 @@ func _init() -> void:
 	rows.name = "Rows"
 	rows.add_theme_constant_override("separation", 8)
 	add_child(rows)
+	_rows = rows
 	title = _label(rows, "Title", "")
 	holdings = _label(rows, "Holdings", "")
-	_label(rows, "SourceLabel", "支付货币")
+	_source_label = _label(rows, "SourceLabel", "支付货币")
 	source = _selector(rows, "Source")
-	_label(rows, "TargetLabel", "取得货币")
+	_target_label = _label(rows, "TargetLabel", "取得货币")
 	target = _selector(rows, "Target")
 	quantity = LineEdit.new()
 	quantity.name = "Quantity"
@@ -49,6 +55,36 @@ func hosted_in_popup(hosted: bool) -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new()) if hosted else remove_theme_stylebox_override("panel")
 	title.visible = not hosted
 	holdings.theme_type_variation = &"MutedLabel" if hosted else &""
+	_seat(hosted)
+
+
+## The paper is shorter than the old window: on it the two currencies stand side by side, and
+## what came of the exchange is said under what is carried, where the eye already is.
+func _seat(hosted: bool) -> void:
+	if hosted == (_pair != null):
+		return
+	if hosted:
+		_pair = GridContainer.new()
+		_pair.name = "Pair"
+		_pair.columns = 2
+		_pair.add_theme_constant_override("h_separation", 12)
+		_pair.add_theme_constant_override("v_separation", 4)
+		_rows.add_child(_pair)
+		_rows.move_child(_pair, _source_label.get_index())
+		for part: Control in [_source_label, _target_label, source, target]:
+			part.reparent(_pair, false)
+			part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_rows.move_child(feedback, holdings.get_index() + 1)
+		return
+	var at: int = _pair.get_index()
+	for part: Control in [_source_label, source, _target_label, target]:
+		part.reparent(_rows, false)
+		_rows.move_child(part, at)
+		at += 1
+	_rows.remove_child(_pair)
+	_pair.queue_free()
+	_pair = null
+	_rows.move_child(feedback, -1)
 
 
 ## Keys and pad start on what is paid.

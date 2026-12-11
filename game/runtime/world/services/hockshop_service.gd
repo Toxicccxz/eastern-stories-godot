@@ -25,6 +25,7 @@ func setup(p_map: WorldMapController, p_definition: ServiceDefinition, p_point: 
 	panel.hide()
 	ui_layer().add_child(panel)
 	panel.item_selected.connect(select_item)
+	panel.sale_asked.connect(ask_sale_of)
 	panel.value_requested.connect(request_value)
 	panel.sell_requested.connect(request_confirmation)
 	panel.sale_confirmed.connect(confirm_sale)
@@ -128,10 +129,19 @@ func select_item(id: StringName) -> void:
 	refresh()
 
 
+## A line pressed on paper: that thing chosen and its sale asked; nothing when it could not
+## be chosen (never the sale of the thing chosen before).
+func ask_sale_of(id: StringName) -> void:
+	select_item(id)
+	if _selected_id == id:
+		request_confirmation()
+
+
 func refresh() -> void:
 	var ids: Array[StringName] = []
 	var labels: Array[String] = []
 	var money: Array[String] = []
+	var appraisals: Array[HockshopValuationResult] = []
 	var current: MoneyInventoryContext = context()
 	for id: StringName in current.inventory.direct_children(current.endpoint()):
 		var item: ItemInstance = current.index.resolve(id)
@@ -149,8 +159,9 @@ func refresh() -> void:
 		if appraisal.outcome in [HockshopValuationResult.Outcome.SELLABLE, HockshopValuationResult.Outcome.WORTHLESS, HockshopValuationResult.Outcome.QUEST_ITEM]:
 			ids.append(id)
 			labels.append(item_label(id))
+			appraisals.append(appraisal)
 	panel.holdings.text = tr("直接携带的钱：%s") % (tr("无") if money.is_empty() else " / ".join(money))
-	_write_lines(ids)
+	_write_lines(ids, labels, appraisals)
 	if ids != _ids or labels != _labels:
 		_ids = ids
 		_labels = labels
@@ -165,21 +176,31 @@ func refresh() -> void:
 
 ## On the interaction popup's paper each thing's line says what the shop gives for it
 ## (HockshopPanel.write_lines()): the same appraisal 估价 tells, read before it is asked.
-func _write_lines(ids: Array[StringName]) -> void:
+func _write_lines(ids: Array[StringName], labels: Array[String], appraisals: Array[HockshopValuationResult]) -> void:
 	if not panel.ledger.visible:
 		return
+	# This runs each frame the page shows: the lines are put together only when what they
+	# say has changed (the things, their names and wear, what each fetches, the language).
+	var worth: Array[int] = []
+	for appraisal: HockshopValuationResult in appraisals:
+		worth.append(appraisal.actual_payout if appraisal.outcome == HockshopValuationResult.Outcome.SELLABLE else -1 - appraisal.outcome)
+	var written: String = "%s=%s=%s=%s" % [ids, labels, worth, TranslationServer.get_locale()]
+	if written == _written:
+		return
+	_written = written
 	var names: Array[String] = []
 	var figures: Array[String] = []
 	var notes: Array[String] = []
 	var asides: Array[String] = []
 	var items: Array[StringName] = []
 	var sells: Array[bool] = []
-	for id: StringName in ids:
-		var appraisal: HockshopValuationResult = quote(id)
+	for index: int in ids.size():
+		var appraisal: HockshopValuationResult = appraisals[index]
 		var sellable: bool = appraisal.outcome == HockshopValuationResult.Outcome.SELLABLE
-		var item: ItemInstance = map.session.item_instance_index().resolve(id)
-		var label: String = item_label(id)
-		names.append(label.get_slice(" · ", 0))
+		var item: ItemInstance = map.session.item_instance_index().resolve(ids[index])
+		var worn: String = equipment_label(ids[index])
+		# The label is the name, then how it is worn: the line has the name alone.
+		names.append(labels[index].trim_suffix(" · " + tr(worn)))
 		if sellable:
 			figures.append(tr("%d文钱") % appraisal.actual_payout)
 		elif appraisal.outcome == HockshopValuationResult.Outcome.QUEST_ITEM:
@@ -190,14 +211,9 @@ func _write_lines(ids: Array[StringName]) -> void:
 			figures.append(tr("不值钱"))
 		# What will not sell says why where a thing that sells says what it is.
 		notes.append(LedgerRow.item_note(item.item_definition_id) if sellable else HockshopPanel.valuation_text(appraisal))
-		var worn: String = equipment_label(id)
 		asides.append("" if worn == "未装备" else tr(worn))
 		items.append(item.item_definition_id)
 		sells.append(sellable)
-	var written: String = "%s=%s=%s=%s=%s" % [ids, names, figures, asides, TranslationServer.get_locale()]
-	if written == _written:
-		return
-	_written = written
 	panel.write_lines(ids, names, figures, notes, asides, items, sells)
 	map.session.shared_ui().refresh_panel_rows()
 

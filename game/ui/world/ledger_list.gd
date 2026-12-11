@@ -55,7 +55,25 @@ func ids() -> Array[StringName]:
 	return out
 
 
-## Only `kept` stay: every other line leaves, with the seal `seals` gives its thing ("" none).
+## The thing whose line stands nearest `id`'s: the one after it first, then the one before
+## (&"" when it stands alone or has no line).
+func beside(id: StringName) -> StringName:
+	var line: LedgerRow = _lines.get(id)
+	if line == null:
+		return &""
+	var lines: Array[Node] = get_children()
+	var at: int = line.get_index()
+	for step: int in range(1, lines.size()):
+		for index: int in [at + step, at - step]:
+			if index >= 0 and index < lines.size():
+				var key: Variant = _lines.find_key(lines[index])
+				if key != null:
+					return key
+	return &""
+
+
+## Only `kept` stay: every other line leaves, with the seal `seals` gives its thing (none
+## given: a plain red seal).
 func keep(kept: Array[StringName], seals: Dictionary[StringName, String] = {}) -> void:
 	var focused: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	for id: StringName in _lines.keys():

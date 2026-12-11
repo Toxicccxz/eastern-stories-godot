@@ -11,6 +11,8 @@ extends PanelContainer
 signal item_selected(id: StringName)
 signal value_requested
 signal sell_requested
+## A line pressed on paper: the sale of that thing is asked.
+signal sale_asked(id: StringName)
 signal sale_confirmed
 signal sale_cancelled
 signal close_requested
@@ -82,8 +84,13 @@ func hosted_in_popup(hosted: bool) -> void:
 	ledger.visible = hosted
 	_close.visible = not hosted
 	holdings.theme_type_variation = &"MutedLabel" if hosted else &""
-	_rows.move_child(sale_prompt, holdings.get_index() + 1 if hosted else _actions.get_index() + 1)
-	_rows.move_child(feedback, sale_prompt.get_index() + 1 if hosted else _close.get_index())
+	if hosted:
+		_rows.move_child(sale_prompt, holdings.get_index() + 1)
+		_rows.move_child(feedback, sale_prompt.get_index() + 1)
+	else:
+		# Back as the frame had them: the question, what the last act did, 关闭 at the end.
+		for part: Control in [sale_prompt, feedback, _close]:
+			_rows.move_child(part, -1)
 	feedback.visible = not hosted or not feedback.text.is_empty()
 	if not hosted:
 		ledger.clear()
@@ -100,8 +107,7 @@ func _show_parts() -> void:
 ## A line pressed on paper: the thing chosen, and its sale asked (what will not sell says why).
 func _line_pressed(id: StringName) -> void:
 	_asked = id
-	item_selected.emit(id)
-	sell_requested.emit()
+	sale_asked.emit(id)
 
 
 ## The carried things as their lines on paper: for each id its name, what the shop gives for
@@ -125,6 +131,9 @@ func write_lines(ids: Array[StringName], names: Array[String], figures: Array[St
 	var seals: Dictionary[StringName, String] = {}
 	if _sold != &"":
 		seals[_sold] = tr("当", "seal")
+		# The focus comes back beside the sold line, not at the list's head.
+		if _asked == _sold:
+			_asked = ledger.beside(_sold)
 	_sold = &""
 	ledger.keep(ids, seals)
 
@@ -137,7 +146,8 @@ func mark_sold(id: StringName) -> void:
 ## Keys and pad start on 估价; on paper, on the first thing.
 func focus_default() -> void:
 	if not _hosted:
-		FocusNav.give(value_button)
+		# 估价 is greyed until a thing is chosen: the focus rests on it all the same, as before.
+		value_button.grab_focus()
 	elif ledger.first() != null:
 		FocusNav.give(ledger.first())
 

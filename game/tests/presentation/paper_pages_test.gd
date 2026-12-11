@@ -21,6 +21,7 @@ func check(value: bool, message: String) -> void:
 func run_all(tree: SceneTree) -> Dictionary:
 	await _test_lines(tree)
 	await _test_loot(tree)
+	await _test_bank(tree)
 	await _test_in_the_world(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -94,6 +95,26 @@ func _test_lines(tree: SceneTree) -> void:
 	check(tree.root.gui_get_focus_owner() == c, "the focus goes to the line after it")
 	c.disabled = true
 	check(list.first() == a, "a line that cannot be pressed is passed over")
+	check(list.beside(&"a") == &"c" and list.beside(&"c") == &"a" and list.beside(&"b") == &"", "the line beside one: the next, else the one before; none for a thing without a line")
+	# A number box at a line's foot (给予 and 行贿's amount): the focus is on its own line of
+	# text, and the line stays open while it is.
+	var counted := LedgerRow.new()
+	counted.title = "银子"
+	counted.act = "行贿"
+	counted.ledger = true
+	var amount := SpinBox.new()
+	counted.add_child(amount)
+	counted.companions = [amount]
+	holder.add_child(counted)
+	counted.grab_focus()
+	for step: int in 30:
+		counted._process(0.05)
+	check(counted.read() and amount.visible, "read: the number box shows at the line's foot")
+	amount.get_line_edit().grab_focus()
+	for step: int in 30:
+		counted._process(0.05)
+	check(counted.read() and amount.visible and amount.get_line_edit().has_focus(), "typing in the box: the line stays open, the focus stays in the box")
+	check(counted.get_node_or_null(counted.focus_neighbor_right) == amount.get_line_edit() and amount.get_line_edit().get_node_or_null(amount.get_line_edit().focus_neighbor_top) == counted, "→ from the line reaches the box, ↑ comes back")
 	list.ledger = false
 	check(not a.ledger and not c.ledger, "the list off paper: its lines too")
 	holder.queue_free()
@@ -136,9 +157,33 @@ func _test_loot(tree: SceneTree) -> void:
 	var only_worn: Array[WorldItemRowProjection] = [fewer[1]]
 	panel.show_loot("尸体", only_worn)
 	check(panel.take_all_button.disabled and panel.take_all_button.focus_mode == Control.FOCUS_NONE, "nothing left that can be taken: 全部拿走 greyed")
+	var none: Array[WorldItemRowProjection] = []
+	panel.show_loot("尸体", none)
+	check(not panel.empty_label.visible, "the last thing gone: 空无一物 waits for its line to fold away")
+	await _frames(tree, 70)
+	check(panel.empty_label.visible, "the paper bare: 空无一物")
+	panel.show_loot("尸体", only_worn)
 	panel.hosted_in_popup(false)
 	check(panel.row_container.get_child_count() == 1 and not panel.page_foot().visible and panel.line_of(&"t.worn") == null, "back in the frame: its rows again")
 	panel.queue_free()
+	await tree.process_frame
+
+
+## 钱庄's form on paper: the two currencies side by side, the result under what is carried;
+## off it, the rows as they were.
+func _test_bank(tree: SceneTree) -> void:
+	var bank := BankExchangePanel.new()
+	tree.root.add_child(bank)
+	var rows: Node = bank.get_node("Rows")
+	bank.hosted_in_popup(true)
+	check(bank.source.get_parent() == bank.target.get_parent() and bank.source.get_parent().name == "Pair", "on paper: what is paid and what is got stand side by side")
+	check(bank.feedback.get_index() == bank.holdings.get_index() + 1 and rows.get_node("Convert") != null, "on paper: the result under what is carried, 兑换 where it was")
+	bank.hosted_in_popup(false)
+	var order: Array[String] = []
+	for child: Node in rows.get_children():
+		order.append(String(child.name))
+	check(order == ["Title", "Holdings", "SourceLabel", "Source", "TargetLabel", "Target", "Quantity", "Convert", "Feedback"], "off paper: the rows as they were (%s)" % [order])
+	bank.queue_free()
 	await tree.process_frame
 
 
@@ -224,6 +269,11 @@ func _test_in_the_world(tree: SceneTree) -> void:
 	# Opened by the service alone (no popup): the frame, as it was.
 	hock.interact()
 	check(layout.frame.visible and layout.page() == null and not hud.interaction_open() and hock.panel.value_button.is_visible_in_tree() and not hock.panel.ledger.visible, "by itself: the frame with 估价 and 卖断…")
+	var parts: Array[String] = []
+	for child: Node in hock.panel.get_node("Rows").get_children():
+		parts.append(String(child.name))
+	check(parts.slice(-3) == ["SaleConfirm", "Feedback", "Close"], "by itself after a visit on paper: the question, the result, 关闭 at the end as before (%s)" % [parts])
+	check(hock.panel.value_button.has_focus(), "by itself: the focus on 估价, as before")
 	hock.close_panel()
 	await _frames(tree, 2)
 	session.queue_free()

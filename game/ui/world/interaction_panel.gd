@@ -945,7 +945,8 @@ static func without_name_line(text: String, name: String) -> String:
 func _refresh_head(page_title: String = "") -> void:
 	if _form == Form.SLIP:
 		_heading.text = _name
-		_kind_label.text = _kind if page_title.is_empty() else page_title
+		# A page named as the thing itself (a corpse's, a chest's) says nothing new under it.
+		_kind_label.text = _kind if page_title.is_empty() or page_title == _name else page_title
 	else:
 		if page_title.is_empty():
 			_heading.text = _name
@@ -1118,9 +1119,11 @@ func _arrange() -> void:
 			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
 			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
 		Form.BANNER:
-			var wide: float = minf(BANNER_WIDTH, size.x)
-			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
 			side = SIDE_BANNER if _upright() else clampf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 40.0, SIDE_BANNER, 200.0)
+			# A name written across takes more room than one hanging down: the window is wider
+			# by the difference, so the paper keeps its width in a language without upright names.
+			var wide: float = minf(BANNER_WIDTH + side - SIDE_BANNER, size.x)
+			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
 		Form.SLIP:
 			var wide: float = minf(SLIP_WIDTH, size.x)
 			room = Rect2((size.x - wide) * 0.5, 0.0, wide, size.y)
