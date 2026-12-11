@@ -127,9 +127,9 @@ func write_lines(ids: Array[StringName], names: Array[String], figures: Array[St
 		# TRANSLATORS: on the plate of a carried thing's opened line at the pawnshop: asks its sale (the question follows).
 		line.act = tr("卖断…") if sells[index] else ""
 		line.queue_redraw()
-	# TRANSLATORS: the red seal pressed on a thing sold at the pawnshop, before its line folds away: one character (a longer word is drawn smaller).
 	var seals: Dictionary[StringName, String] = {}
 	if _sold != &"":
+		# TRANSLATORS: the red seal pressed on a thing sold at the pawnshop, before its line folds away: one character (a longer word is drawn smaller).
 		seals[_sold] = tr("当", "seal")
 		# The focus comes back beside the sold line, not at the list's head.
 		if _asked == _sold:
