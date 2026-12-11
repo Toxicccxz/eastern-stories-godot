@@ -14287,6 +14287,11 @@ msgstr ""
 msgid "想从{npc}身上偷什么？"
 msgstr ""
 
+#. stamped on a save slot's slip when a save has just been written to it ("Saved"); one short word.
+#: ui/world/system_paper.gd
+msgid "已存"
+msgstr ""
+
 #. the 系统 page, a short label before where the player stands ("Place").
 #: ui/world/system_paper.gd
 msgid "所在"
@@ -14302,14 +14307,34 @@ msgstr ""
 msgid "眼下"
 msgstr ""
 
+#. the 系统 page, over the save slots' slips while the player picks one to save in ("Save where?"); short.
+#: ui/world/system_paper.gd
+msgid "存到哪一格？"
+msgstr ""
+
+#. the 系统 page, over the save slots' slips while the player picks one to load ("Load which?"); short.
+#: ui/world/system_paper.gd
+msgid "读哪一份？"
+msgstr ""
+
 #. the 系统 page, the heading over the save slots' slips: a noun ("Saves", "Save slots"), not the 存档 button's verb.
 #: ui/world/system_paper.gd
 msgid "存档栏"
 msgstr ""
 
+#. on the autosave's slip while the player picks a slot to save in: only the game writes this one ("Written by the game"); short.
+#: ui/world/system_paper.gd
+msgid "游戏自己写"
+msgstr ""
+
 #. the 系统 page: a small seal on a save slip of the character being played now ("this journey"); as short as can be, one short word.
 #: ui/world/system_paper.gd
 msgid "本程"
+msgstr ""
+
+#. on an empty save slot's slip while the hand is on it, picking where to save ("Save here"); short.
+#: ui/world/system_paper.gd
+msgid "存到这里"
 msgstr ""
 
 #: ui/world/tip_skip_chip.gd
