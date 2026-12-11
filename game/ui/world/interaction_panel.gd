@@ -259,6 +259,9 @@ const SIDE: float = 236.0
 ## The least the paper keeps of the window's width: a picture that would leave it less (a
 ## small or narrow window, where the picture's whole pixels are large) does not stand.
 const PAPER_LEAST: float = 300.0
+## reveal() lets go once what it follows has not grown for this long (longer than a written
+## line takes to fill).
+const REVEAL_STILL: float = 0.8
 const SIDE_BANNER: float = 96.0
 ## A bookmark's height and the step from one to the next; as close as CLOSE_STEP when many.
 const MARK_HEIGHT: float = 34.0
@@ -325,6 +328,10 @@ var _model: ItemModelView
 var _signature: String = ""
 ## The picture stands in its column (it has one, and the window has room for it and the paper).
 var _stands: bool = false
+## What reveal() keeps in view, how tall it was a frame ago, and how long it has stood still.
+var _revealed: Control
+var _revealed_tall: float = -1.0
+var _revealed_still: float = 0.0
 var _options: Array[InteractionOption] = []
 var _buttons: Array[Bookmark] = []
 ## The bookmark whose page shows ("" on 查看).
@@ -645,6 +652,7 @@ func show_look(fresh: bool = false) -> void:
 func show_page(title: String) -> void:
 	_page_opened = true
 	_page_scroll.scroll_vertical = 0
+	_revealed = null
 	_turn_t = 0.0
 	# A bookmark's page is titled with its word (its question too: 攻击, not 请确认).
 	var mark: Bookmark = button_of(_current) as Bookmark
@@ -677,20 +685,31 @@ func dress_page() -> void:
 			(row as LedgerRow).icons = icons
 
 
-## Scrolls the page so `control` (on it) shows, once it has its place (an answer written
-## under a long list).
+## Keeps `control` (on the page) in view while it takes its place and grows: an answer under
+## a long list is written letter by letter, a line taller at a time, and the paper lengthens
+## with it until it can no more. The page is the reader's again once both stand still.
 func reveal(control: Control) -> void:
-	for wait: int in 2:
-		if not is_inside_tree():
-			return
-		await get_tree().process_frame
-	if not is_instance_valid(control) or not control.is_visible_in_tree() or not _page_scroll.is_ancestor_of(control):
+	_revealed = control
+	_revealed_tall = -1.0
+	_revealed_still = 0.0
+
+
+func _follow_revealed(delta: float) -> void:
+	if _revealed == null:
+		return
+	if not is_instance_valid(_revealed) or not _revealed.is_visible_in_tree() or not _page_scroll.is_ancestor_of(_revealed):
+		_revealed = null
 		return
 	# Its end into view; its beginning when it is longer than the view.
-	var top: float = control.global_position.y - _page.global_position.y
-	var bottom: float = top + control.size.y
+	var top: float = _revealed.global_position.y - _page.global_position.y
+	var bottom: float = top + _revealed.size.y
 	if bottom > _page_scroll.scroll_vertical + _page_scroll.size.y:
-		_page_scroll.scroll_vertical = int(minf(top, bottom - _page_scroll.size.y))
+		_page_scroll.scroll_vertical = ceili(minf(top, bottom - _page_scroll.size.y))
+	var still: bool = is_equal_approx(_revealed.size.y, _revealed_tall) and is_equal_approx(_length, _wanted)
+	_revealed_tall = _revealed.size.y
+	_revealed_still = _revealed_still + delta if still else 0.0
+	if _revealed_still > REVEAL_STILL:
+		_revealed = null
 
 
 ## A page leaves the paper: its colours as they were.
@@ -1017,6 +1036,7 @@ func _process(delta: float) -> void:
 		moving = true
 	if moving:
 		_arrange()
+	_follow_revealed(delta)
 	if _form == Form.BANNER and _upright():
 		queue_redraw() # the cloth sways
 

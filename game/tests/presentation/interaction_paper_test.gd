@@ -202,6 +202,45 @@ func _test_panel(tree: SceneTree) -> void:
 	check(huge and panel.portrait() == null and panel.form() == InteractionPanel.Form.PERSON, "a picture larger than the window leaves: %s in %s" % [panel.portrait_size(), panel.size])
 	check(sheet.size.x >= InteractionPanel.PAPER_LEAST - 40.0 and sheet.position.x >= 0.0 and sheet.position.x + sheet.size.x <= panel.size.x + 1.0, "the paper keeps its width, inside the window: %s" % sheet.get_rect())
 	panel.set_portrait(null)
+	# An answer written under a long list (打听 with many topics): the page scrolls until the
+	# answer's end shows, though the paper is still growing and the answer has no height yet
+	# when it is asked for.
+	panel.show_thing([], ["他是个将军。"], options)
+	await tree.process_frame
+	panel.press("攻击")
+	await tree.process_frame
+	var asked := VBoxContainer.new()
+	for i: int in 14:
+		var topic := Button.new()
+		topic.text = "话题 %d" % i
+		topic.custom_minimum_size.y = 40.0
+		asked.add_child(topic)
+	var answer := Label.new()
+	answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	answer.hide()
+	asked.add_child(answer)
+	panel.page_mount().add_child(asked)
+	for i: int in 30:
+		await tree.process_frame
+	var area: ScrollContainer = panel.page_area() as ScrollContainer
+	check(area != null and area.scroll_vertical == 0, "the list from its top")
+	answer.text = "他接过信，看了很久，又折好还给你。".repeat(9)
+	answer.show()
+	# Written out letter by letter, as 打听's answer is: the label grows a line at a time.
+	answer.visible_ratio = 0.0
+	answer.create_tween().tween_property(answer, "visible_ratio", 1.0, 1.0)
+	panel.reveal(answer)
+	for i: int in 150:
+		await tree.process_frame
+	check(area.scroll_vertical > 0 and answer.size.y > 60.0 and answer.get_global_rect().end.y <= area.get_global_rect().end.y + 1.0, "the answer's end in view: scrolled %d, answer %s in %s" % [area.scroll_vertical, answer.get_global_rect(), area.get_global_rect()])
+	# Written and still: the page is the reader's again.
+	area.scroll_vertical = 0
+	for i: int in 5:
+		await tree.process_frame
+	check(area.scroll_vertical == 0, "the reader scrolls back up: %d" % area.scroll_vertical)
+	asked.queue_free()
+	panel.show_look(true)
+	await tree.process_frame
 	# A thing: a slip, its actions plaques at its foot.
 	panel.set_subject("桃符纸", false, &"", "杂物")
 	panel.show_look(true)
