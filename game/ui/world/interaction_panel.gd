@@ -509,6 +509,10 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_item = item if not person else &""
 	_kind = kind
 	_form = Form.SLIP if not person else (Form.PERSON if _portrait.texture != null else Form.BANNER)
+	# A place that does one thing, named in a language that does not hang upright: a plate
+	# beside its one bookmark would leave the board bare, so it is a slip, its name over the page.
+	if _form == Form.BANNER and single and not _upright():
+		_form = Form.SLIP
 	_length = -1.0
 	_open_t = 0.0
 	_turn_t = 10.0

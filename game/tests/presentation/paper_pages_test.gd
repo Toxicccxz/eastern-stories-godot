@@ -22,6 +22,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _test_lines(tree)
 	await _test_loot(tree)
 	await _test_bank(tree)
+	await _test_one_thing_places(tree)
 	await _test_in_the_world(tree)
 	return {"assertions": assertions, "failures": failures}
 
@@ -184,6 +185,24 @@ func _test_bank(tree: SceneTree) -> void:
 		order.append(String(child.name))
 	check(order == ["Title", "Holdings", "SourceLabel", "Source", "TargetLabel", "Target", "Quantity", "Convert", "Feedback"], "off paper: the rows as they were (%s)" % [order])
 	bank.queue_free()
+	await tree.process_frame
+
+
+## A place that does one thing: its name hangs on a cloth where names hang upright; a name
+## that cannot (Latin letters) makes it a slip, the name over the page.
+func _test_one_thing_places(tree: SceneTree) -> void:
+	var popup := InteractionPanel.new()
+	tree.root.add_child(popup)
+	popup.set_portrait(null)
+	popup.single = true
+	popup.set_subject("丰登当铺", true)
+	check(popup.form() == InteractionPanel.Form.BANNER, "a place named in characters: its name on the cloth")
+	popup.set_subject("Harvest Pawnshop", true)
+	check(popup.form() == InteractionPanel.Form.SLIP, "a place whose name cannot hang upright: a slip")
+	popup.single = false
+	popup.set_subject("Stray Dog", true)
+	check(popup.form() == InteractionPanel.Form.BANNER, "one with several things to do keeps the board and its bookmarks")
+	popup.queue_free()
 	await tree.process_frame
 
 
