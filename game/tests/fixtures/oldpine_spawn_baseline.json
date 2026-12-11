@@ -145,6 +145,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -329,6 +330,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -513,6 +515,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -697,6 +700,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -954,6 +958,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -1190,6 +1195,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -1356,6 +1362,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -1536,6 +1543,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -1720,6 +1728,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -1904,6 +1913,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -2088,6 +2098,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -2272,6 +2283,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -2456,6 +2468,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -2713,6 +2726,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -2897,6 +2911,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3081,6 +3096,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3265,6 +3281,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3449,6 +3466,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3633,6 +3651,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3795,6 +3814,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -3953,6 +3973,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4111,6 +4132,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4269,6 +4291,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4427,6 +4450,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4585,6 +4609,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4743,6 +4768,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -4901,6 +4927,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -5059,6 +5086,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -5217,6 +5245,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -5375,6 +5404,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -5628,6 +5658,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -5792,6 +5823,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -6041,6 +6073,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -6300,6 +6333,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -6557,6 +6591,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -6814,6 +6849,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -7147,6 +7183,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -7192,7 +7229,7 @@
 		]
 	},
 	"source_entry": {
-		"next_npc_draw": 805100.0,
+		"next_npc_draw": 109027.0,
 		"npcs": [
 			{
 				"age": 19.0,
@@ -7337,6 +7374,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -7521,6 +7559,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -7705,6 +7744,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -7889,6 +7929,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -8146,6 +8187,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -8382,6 +8424,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -8548,6 +8591,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -8728,6 +8772,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -8912,6 +8957,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -9096,6 +9142,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -9280,6 +9327,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -9464,6 +9512,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -9648,6 +9697,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -9905,6 +9955,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10089,6 +10140,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10273,6 +10325,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10457,6 +10510,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10641,6 +10695,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10825,6 +10880,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -10987,6 +11043,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11145,6 +11202,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11303,6 +11361,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11461,6 +11520,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11619,6 +11679,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11777,6 +11838,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -11935,6 +11997,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12093,6 +12156,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12251,6 +12315,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12409,6 +12474,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12567,6 +12633,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12820,6 +12887,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -12984,6 +13052,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -13233,6 +13302,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -13492,6 +13562,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -13749,6 +13820,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -14006,6 +14078,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,
@@ -14339,6 +14412,7 @@
 						},
 						"water": 0.0
 					},
+					"roads": {},
 					"seen_npcs": {},
 					"skills": {
 						"_has_learned_mapping": false,

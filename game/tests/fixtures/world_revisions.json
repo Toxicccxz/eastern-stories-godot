@@ -239,6 +239,11 @@
 			"revision": "SOURCE_ENTRY_ZHIGUAI_B_V1",
 			"spawn_points": 913,
 			"fingerprint": "094ddf70df419a857baa9335fbead886f69e89eb0fcd82f65b910926fe41f1bf"
+		},
+		{
+			"revision": "SOURCE_ENTRY_ROAD_A_V1",
+			"spawn_points": 921,
+			"fingerprint": "3ed9770b3233886bb2a99433a161832f02192c03fba363090c74211361631252"
 		}
 	]
 }

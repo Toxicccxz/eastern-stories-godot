@@ -616,7 +616,9 @@ func _show_roads() -> void:
 		var a: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.a)
 		var b: MapAtlas.Seen = MapAtlas.seen(catalog, _state, road.b)
 		if a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.REACHED:
-			_road_sprite(_road_layer, road.file, road.at)
+			# Two places that touch (青石官道 and 雪亭镇) have a road with no picture.
+			if road.at != Vector2.INF:
+				_road_sprite(_road_layer, road.file, road.at)
 		elif a == MapAtlas.Seen.REACHED and b == MapAtlas.Seen.ROAD and road.stub_a != Vector2.INF:
 			_road_sprite(_road_layer, road.file + "_a", road.stub_a)
 		elif b == MapAtlas.Seen.REACHED and a == MapAtlas.Seen.ROAD and road.stub_b != Vector2.INF:
@@ -820,7 +822,7 @@ func _ride_lines() -> void:
 	var ride: CoachLines.Ride = _rides.get(_selected)
 	if ride != null:
 		# TRANSLATORS: the 地图 page's card at a 车马行: {fare} what the ride costs, {time} how long the road takes.
-		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.fare_text(catalog, ride.fare), "time": CoachLines.duration_text(ride.minutes)}), UiPalette.GOLD)
+		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), UiPalette.GOLD)
 		# TRANSLATORS: the 地图 page's card at a 车马行: takes the cart to this place.
 		_row(tr("坐车去这里"), _ride.bind(ride)).theme_type_variation = &"ChipButton"
 	elif catalog.atlas().home_of(catalog, _here_map) == _selected:
@@ -1092,9 +1094,10 @@ func _light_route(steps: Array[WorldRoute.Step]) -> void:
 			continue
 		var road: AtlasPictures.Road = _pictures.road_between(from, to)
 		if road != null and MapAtlas.seen(catalog, _state, from) == MapAtlas.Seen.REACHED and MapAtlas.seen(catalog, _state, to) == MapAtlas.Seen.REACHED:
-			var lit: Sprite2D = _road_sprite(_way_layer, road.file, road.at)
-			lit.modulate = WAY_COLOUR
-			lit.material = add
+			if road.at != Vector2.INF:
+				var lit: Sprite2D = _road_sprite(_way_layer, road.file, road.at)
+				lit.modulate = WAY_COLOUR
+				lit.material = add
 			var line: PackedVector2Array = road.line
 			if road.a != from:
 				line = line.duplicate()

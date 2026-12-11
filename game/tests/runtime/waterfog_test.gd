@@ -127,7 +127,7 @@ func _test_the_way_in(session: WorldSessionController) -> void:
 	var east: PortalDefinition = catalog.portal(&"waterfog.sroad1.east")
 	_check(west != null and west.source_zone_id == &"snow.sroad5" and west.destination_zone_id == &"waterfog.sroad1" and west.legacy_command == "west", "sroad5 west to the 青石官道")
 	_check(east != null and east.destination_zone_id == &"snow.sroad5" and east.destination_spawn_point_id == &"snow.sroad5.waterfog_return", "and back east")
-	var snow: WorldMapController = session.resident_map(&"snow.outdoor") as WorldMapController
+	var snow: WorldMapController = session.resident_map(&"snow.highway") as WorldMapController
 	_check(snow.spawn_matches_zone(&"snow.sroad5.waterfog_return", &"snow.sroad5"), "Snow's return marker inside sroad5")
 	var mountain: WorldMapController = session.world_map_of(&"waterfog.mountain")
 	_check(mountain != null and mountain.spawn_matches_zone(&"waterfog.sroad1.snow_entry", &"waterfog.sroad1") and mountain.spawn_matches_zone(&"waterfog.frontyard.gate_return", &"waterfog.frontyard"), "the mountain's arrival markers")

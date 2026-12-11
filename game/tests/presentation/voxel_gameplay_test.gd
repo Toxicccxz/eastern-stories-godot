@@ -149,8 +149,10 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(arch,"the 牌坊 at the north end stands worn, its words gone")
 	_check(street_view.geometry._ground_style(Vector2(0,0),"town_ground").get("style","")=="slabs" and street_view.geometry._ground_style(Vector2(0,-1000),"street").get("style","")=="slabs",
 		"the square and the streets are laid in big slabs (square.c: 整齐地铺著大石板)")
-	_check(street_view.geometry._ground_style(Vector2(-1100,800),"street").get("style","")=="paving","the 官道 west of town stays 青石板 (sroad3.c)")
-	_check("maple" in street_view.geometry._flora_at(Vector2(-1760,416)).get("tree_types",[]),"the 官道's stone leaves the first maples of 水烟阁's slopes by sroad5")
+	# The 青石官道 is its own map since 路甲 (voxel_waterfog_test reads its maples): the town keeps its west mouth.
+	_check(street_view.geometry._ground_style(Vector2(-1000,800),"street").get("style","")=="slabs","the town's west mouth is laid in the 官道's worn flags (sroad3.c: 青石板)")
+	var highway: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/snow/voxel/highway.json"))
+	_check(highway.get("ground",{}).get("street",{}).get("style","")=="slabs","the 青石官道's own map is laid in them too")
 	var land: VoxelLandmass = street_view.geometry.landmass
 	var supported: bool = land!=null
 	for node: Node in outdoor.find_children("*","Area2D",true,false):

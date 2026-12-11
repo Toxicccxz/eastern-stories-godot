@@ -25,6 +25,8 @@ const EffectResultType := preload(
 ## `at_water`: the practiser's room has resource/water (serpentforce.c asks it first).
 ## With `preview` nothing changes and nothing is drawn: a refusal is the command's, and
 ## a practice that would go through reads PROGRESSED (a continuous run looks first).
+## `spot_percent` (DECISIONS「练功的地方」): where the practice goes further, that percent of
+## practice.c's improvement amount (PracticeSpotDefinition.scaled); 100 is ES2.
 static func practice(
 	character: CharacterStateType,
 	basic_skill_id: StringName,
@@ -37,6 +39,7 @@ static func practice(
 	standing_conjured: String = "",
 	at_water: bool = true,
 	preview: bool = false,
+	spot_percent: int = 100,
 ) -> PracticeResultType:
 	if is_fighting:
 		return _failure(PracticeResultType.FailureReason.IN_COMBAT, basic_skill_id)
@@ -198,7 +201,7 @@ static func practice(
 			return came
 
 	@warning_ignore("integer_division")
-	var improvement_amount: int = basic_level / 5 + 1
+	var improvement_amount: int = PracticeSpotDefinition.scaled(basic_level / 5 + 1, spot_percent)
 	var weak_mode: bool = basic_level <= special_level
 	var improvement: SkillImprovementResultType = character.skills.improve_skill(
 		special_skill_id,

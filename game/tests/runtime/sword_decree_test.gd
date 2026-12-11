@@ -89,12 +89,12 @@ func _test_decree(tree: SceneTree, session: WorldSessionController, played: bool
 	_check(said.size() == 2 and not state.quests.has("main.prologue/square/crowd"), "the onlooker still answers, but the branch is decided: %s" % [said])
 	var target: StoryQuestDefinition.Target = StoryQuestLog.target(state, quests)
 	_check(target != null and target.map_id == &"canyon.pass" and target.zone_id == &"canyon.canyon1", "the target: 黄石隘口")
-	_check(WorldRoute.next_step(GameContent.catalog(), map.map_id(), target.map_id).portal.portal_id == &"snow.sroad4.southwest", "from the square the way is the road southwest")
+	_check(WorldRoute.next_step(GameContent.catalog(), map.map_id(), target.map_id).portal.portal_id == &"snow.sroad2.west", "from the square the way is the road west out of town (the 青石官道, 路甲)")
 	if square_view != null and square_view._built:
 		square_view._sync_quest_marker()
-		_check(square_view.quest_marker != null and square_view.quest_marker.get_meta("way", &"") == &"snow.sroad4.southwest", "the marker moved to the road out of town: %s" % [null if square_view.quest_marker == null else square_view.quest_marker.get_meta("way", &"")])
+		_check(square_view.quest_marker != null and square_view.quest_marker.get_meta("way", &"") == &"snow.sroad2.west", "the marker moved to the road out of town: %s" % [null if square_view.quest_marker == null else square_view.quest_marker.get_meta("way", &"")])
 		square_view._bob_arrows(0.0)
-		_check(not square_view.arrows[&"snow.sroad4.southwest"].visible, "the road's amber arrow gives way to the red one: one arrow there")
+		_check(not square_view.arrows[&"snow.sroad2.west"].visible, "the road's amber arrow gives way to the red one: one arrow there")
 	# 黄石隘口: arriving does the pass step; the officials are digging there (the stage,
 	# WorldStoryPresence) and the scene begins as the player comes in (DECISIONS「剧情演出」).
 	var rewards_before: int = _rewards(session).size()

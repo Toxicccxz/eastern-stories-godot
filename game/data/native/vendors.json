@@ -1,0 +1,5 @@
+{
+	"vendors": [
+		{"id": "native.vendor.road_pedlar", "legacy_source": "native: 路甲「青石官道」(计划 build/plans/路_计划.md §2 §4, owner 2026-12-10「都照推荐」; DECISIONS「路上的事」「青石官道」) — the 货郎's stall at the 路口: a few small things sold nowhere else", "goods": [{"key": "针线包", "item": "native:snow/sewing_kit"}, {"key": "红头绳", "item": "native:snow/red_cord"}, {"key": "麦芽糖", "item": "native:snow/malt_candy"}]}
+	]
+}

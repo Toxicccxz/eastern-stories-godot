@@ -11,6 +11,9 @@ extends RefCounted
 const FARE_STEP: int = 5
 ## Game minutes in half a 时辰 (an hour): the ride's time is told by the half 时辰.
 const HALF_SHICHEN_MINUTES: int = 60
+## Native (路甲; DECISIONS「路上的事」): one who bears this mark is owed a ride — the next one
+## costs nothing, wherever it goes, and takes the mark (CoachService). Whoever owes it sets it.
+const OWED_RIDE_MARK: String = "欠一趟车"
 
 
 ## A ride from one stop to another: where to, how far, what it costs and takes.
@@ -27,6 +30,8 @@ class Ride:
 	var fare: int = 0
 	## Game minutes on the road.
 	var minutes: int = 0
+	## The ride is owed to the player (OWED_RIDE_MARK): the fare is nothing.
+	var owed: bool = false
 
 	func legs() -> int:
 		return route.size()
@@ -87,9 +92,38 @@ static func ride_to(catalog: ContentCatalog, state: CharacterState, from: Servic
 	var cell: AtlasCell = table.cell(ride.cell)
 	ride.name = to.display_name if cell == null else cell.name
 	var pacing: PacingDefinition = catalog.pacing()
-	ride.fare = fare(pacing, route.size())
+	ride.owed = int(state.marks.get(OWED_RIDE_MARK, 0)) != 0
+	ride.fare = 0 if ride.owed else fare(pacing, route.size())
 	ride.minutes = pacing.coach_minutes_per_leg * route.size()
 	return ride
+
+
+## The places of the 沙盘 the road of `ride` runs through between its two ends, in order, by name
+## (坐车报站: the cart's way told once it has arrived). Maps folded into the place left or the place
+## reached are neither; a place is named once.
+static func places_passed(catalog: ContentCatalog, ride: Ride) -> Array[String]:
+	var names: Array[String] = []
+	if ride == null or ride.route.is_empty():
+		return names
+	var table: AtlasTable = catalog.atlas()
+	var ends: Array[StringName] = [table.home_of(catalog, ride.from.map_id), table.home_of(catalog, ride.to.map_id)]
+	var seen: Dictionary[StringName, bool] = {}
+	for step: WorldRoute.Step in ride.route:
+		var home: StringName = table.home_of(catalog, step.to_map)
+		var cell: AtlasCell = table.cell(home)
+		if cell == null or ends.has(home) or seen.has(home):
+			continue
+		seen[home] = true
+		names.append(cell.name)
+	return names
+
+
+## What a ride costs as the driver names it: its fare, or that an owed one costs nothing.
+static func price_text(catalog: ContentCatalog, ride: Ride) -> String:
+	if ride.owed:
+		# TRANSLATORS: a 车马行 ride that costs nothing (someone owes the player a ride); it stands where a fare would: 车钱{fare}.
+		return TranslationServer.translate("分文不取")
+	return fare_text(catalog, ride.fare)
 
 
 ## The fare for a ride of `legs` ways between maps, rounded up to whole 五文 (at least 五文).

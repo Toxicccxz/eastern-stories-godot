@@ -277,7 +277,7 @@ func _go_with(tree: SceneTree, session: WorldSessionController, zone_id: StringN
 ## sroad4 would start a fight on the way (canyon_test's, snow_south_road_test's): sent off for good first (knocked
 ## down, it is up again long before the player has walked from 绮云镇).
 func _to_road(tree: SceneTree, session: WorldSessionController) -> WorldMapController:
-	var snow: WorldMapController = session.world_map_of(&"snow.outdoor")
+	var snow: WorldMapController = session.world_map_of(&"snow.highway")
 	var dog: NpcRuntimeState = null if snow == null else snow.find_resident_npc(&"snow.sroad4.crazy_dog.1.character")
 	if dog != null and dog.exists_in_map:
 		snow.npcs.leave_for_good(dog)

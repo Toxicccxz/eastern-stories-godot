@@ -139,6 +139,7 @@ static func restore(
 	state.insights = snapshot.insights.duplicate()
 	state.visited_maps = snapshot.visited_maps.duplicate()
 	state.asked_topics = snapshot.asked_topics.duplicate()
+	state.roads = snapshot.roads.duplicate()
 	state.waypoint_map = snapshot.waypoint_map
 	state.waypoint_zone = snapshot.waypoint_zone
 	state.milestones = snapshot.milestones.duplicate()

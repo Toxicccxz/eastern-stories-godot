@@ -77,6 +77,8 @@
     "cloth_shelf": {"keys": ["colors", "height", "wood"]},
     "clothes_peg": {"keys": []},
     "clothes_rack": {"keys": ["cloth"]},
+    "cloth_roof": {"keys": ["colors", "drop", "patches", "pole"]},
+    "treed_figure": {"keys": ["bark", "coat", "hat", "limb", "pants", "skin"]},
     "cloud_sea": {"keys": ["billow", "colors", "count", "drift", "haze", "peaks", "rock", "shimmer", "shimmer_color", "thickness"]},
     "clutter": {"keys": ["items", "jar"]},
     "coach": {"keys": ["blaze", "coat", "colors", "curtain", "driver", "driver_coat", "hat", "hood", "mane", "pennant"]},

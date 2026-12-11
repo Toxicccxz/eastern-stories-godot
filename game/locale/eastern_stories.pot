@@ -437,6 +437,12 @@ msgstr ""
 #. native.npc.piao_zhang gender
 #. native.npc.tomb_night_ghoul gender
 #. native.npc.temple_helper gender
+#. native.npc.tea_seller gender
+#. native.npc.road_carter gender
+#. native.npc.road_runaway gender
+#. native.npc.runaway_helper gender
+#. native.npc.road_soldier gender
+#. native.npc.road_pedlar gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -3968,6 +3974,93 @@ msgstr ""
 msgid "药柜"
 msgstr ""
 
+#. name
+#. es2:d/snow/sroad3 short
+#. es2:d/snow/sroad4 short
+#. es2:d/snow/sroad5 short
+#. es2:d/waterfog/sroad1 short
+#. es2:d/waterfog/sroad2 short
+#. es2:d/waterfog/sroad3 short
+#. es2:d/temple/sroad short
+#: scenes/world/snow/snow_highway.tscn scenes/world/temple/temple_mountain.tscn scenes/world/waterfog/waterfog_mountain.tscn data/common/atlas.json data/snow/rooms.json data/waterfog/rooms.json data/temple/rooms.json
+msgid "青石官道"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn scenes/world/waterfog/waterfog_mountain.tscn
+msgid "东 · 雪亭镇"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "西 · 水烟阁"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "西南 · 黄石隘口"
+msgstr ""
+
+#. snow.sroad3.tea name
+#. native.npc.runaway_helper inquiry topic
+#: scenes/world/snow/snow_highway.tscn data/snow/world.json data/native/npcs.json
+msgid "茶棚"
+msgstr ""
+
+#. snow.sroad5.pavilion_dawn name
+#: scenes/world/snow/snow_highway.tscn data/snow/world.json
+msgid "路亭"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn scenes/world/snow/snow_outdoor.tscn
+msgid "赶车的老邢 · 搭话"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "柴垛后面的人 · 搭话"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "军士 · 答话"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "货郎 · 搭话"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "茶棚 · 喝茶"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "雪亭"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "西 官道 水烟阁 黄石隘口"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "淳风武馆收徒"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "[启事] 由此过路收取黄金一两"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "东 雪亭镇 西南 黄石隘口 天驼关 北 水烟阁"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn data/waterfog/voxel/mountain.json
+msgid "水烟阁封地"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "西 水烟阁 南 雪亭镇"
+msgstr ""
+
+#: scenes/world/snow/snow_highway.tscn
+msgid "黄石隘口 铁索"
+msgstr ""
+
 #. es2:d/snow/hockshop short
 #. snow.hockshop.counter name
 #: scenes/world/snow/snow_hockshop_house.tscn data/snow/rooms.json data/snow/world.json
@@ -4035,17 +4128,6 @@ msgstr ""
 #. es2:d/snow/school1 short
 #: scenes/world/snow/snow_outdoor.tscn data/snow/rooms.json
 msgid "淳风武馆大门"
-msgstr ""
-
-#. es2:d/snow/sroad3 short
-#. es2:d/snow/sroad4 short
-#. es2:d/snow/sroad5 short
-#. es2:d/waterfog/sroad1 short
-#. es2:d/waterfog/sroad2 short
-#. es2:d/waterfog/sroad3 short
-#. es2:d/temple/sroad short
-#: scenes/world/snow/snow_outdoor.tscn scenes/world/temple/temple_mountain.tscn scenes/world/waterfog/waterfog_mountain.tscn data/snow/rooms.json data/waterfog/rooms.json data/temple/rooms.json
-msgid "青石官道"
 msgstr ""
 
 #. es2:d/snow/eroad1 short
@@ -4137,19 +4219,7 @@ msgid "石阶 · 茅山"
 msgstr ""
 
 #: scenes/world/snow/snow_outdoor.tscn
-msgid "西 · 水烟阁"
-msgstr ""
-
-#: scenes/world/snow/snow_outdoor.tscn
-msgid "西南 · 黄石隘口"
-msgstr ""
-
-#: scenes/world/snow/snow_outdoor.tscn
-msgid "淳风武馆收徒"
-msgstr ""
-
-#: scenes/world/snow/snow_outdoor.tscn
-msgid "[启事] 由此过路收取黄金一两"
+msgid "西 · 青石官道"
 msgstr ""
 
 #: scenes/world/snow/snow_rain_compound.tscn
@@ -4514,10 +4584,6 @@ msgstr ""
 #. es2:d/waterfog/clifftop short
 #: scenes/world/waterfog/waterfog_mountain.tscn data/waterfog/rooms.json
 msgid "水烟阁半山亭"
-msgstr ""
-
-#: scenes/world/waterfog/waterfog_mountain.tscn
-msgid "东 · 雪亭镇"
 msgstr ""
 
 #. name
@@ -5483,13 +5549,14 @@ msgstr ""
 #. joins a master's conditions in a line of talk (胆识 20、定力 20).
 #. native (任务系统): after a deed: {place} where, {who} the people who saw it.
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
+#. 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
 #. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
 #. between two conditions on the HUD (蛇毒).
 #. joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -8215,6 +8282,15 @@ msgstr ""
 #. enable.c's answer when a skill is enabled or disabled; ES2 prints it in English.
 #: core/training/training_lines.gd
 msgid "Ok."
+msgstr ""
+
+#: core/world/coach_lines.gd
+msgid "欠一趟车"
+msgstr ""
+
+#. a 车马行 ride that costs nothing (someone owes the player a ride); it stands where a fare would: 车钱{fare}.
+#: core/world/coach_lines.gd
+msgid "分文不取"
 msgstr ""
 
 #. a 车马行 ride's time on the road: well under an hour.
@@ -11139,6 +11215,10 @@ msgstr ""
 msgid "需要先学会基本法术，灵力才能增长。"
 msgstr ""
 
+#: runtime/world/player_martial_arts.gd
+msgid "（在%s，这一趟比平日多得了几分。）"
+msgstr ""
+
 #: runtime/world/services/act_service.gd
 msgid ""
 "{verb}要耗去{cost}，你现在撑不住，会当场昏过去。\n"
@@ -11214,6 +11294,11 @@ msgstr ""
 msgid "车夫摇摇头：「这会儿走不了。」"
 msgstr ""
 
+#. a 车马行 ride that cost nothing: someone owed the player a ride.
+#: runtime/world/services/coach_service.gd
+msgid "车夫摆摆手：「有人替你打过招呼，这一趟不收钱。」"
+msgstr ""
+
 #. a 车马行 ride paid: {fare} the fare.
 #: runtime/world/services/coach_service.gd
 msgid "你付了{fare}车钱。"
@@ -11227,6 +11312,11 @@ msgstr ""
 #. a 车马行 ride ends (no time could go by): {place} where it set the player down.
 #: runtime/world/services/coach_service.gd
 msgid "车马行的车把你送到了{place}。"
+msgstr ""
+
+#. 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
+#: runtime/world/services/coach_service.gd
+msgid "车过{places}。"
 msgstr ""
 
 #: runtime/world/services/dance_service.gd
@@ -14444,6 +14534,7 @@ msgstr ""
 #. native:guanbei/mutton food.leaves.unit
 #. native:choyin/red_cord_knot unit
 #. native:cloud/red_tassel unit
+#. native:snow/red_cord unit
 #: data/common/items.json data/oldpine/items.json data/latemoon/items.json data/chuenyu/items.json data/cloud/items.json data/guanbei/items.json data/native/items.json
 msgid "根"
 msgstr ""
@@ -17555,6 +17646,7 @@ msgstr ""
 #. snow.wei_wuji region
 #. snow.weapon_storage region
 #. native.bounty region
+#. snow.highway.pavilion region
 #. main.prologue region
 #. ending cards.title
 #. assembly cards.title
@@ -19269,7 +19361,10 @@ msgid "这里便是淳风武馆。"
 msgstr ""
 
 #. common.npc.swordsman.master inquiry topic
-#: data/common/npcs.json
+#. native.npc.road_runaway inquiry topic
+#. native.npc.runaway_helper inquiry topic
+#. native.npc.road_soldier inquiry topic
+#: data/common/npcs.json data/native/npcs.json
 msgid "隘口"
 msgstr ""
 
@@ -24748,7 +24843,8 @@ msgstr ""
 
 #. quests.target
 #. snow.npc.crazy_dog name
-#: data/common/quests.json data/snow/npcs.json
+#. native.npc.road_pedlar inquiry topic
+#: data/common/quests.json data/snow/npcs.json data/native/npcs.json
 msgid "疯狗"
 msgstr ""
 
@@ -26163,6 +26259,21 @@ msgstr ""
 #. native.bounty/done text
 #: data/common/journal.json
 msgid "你第一次领到了雪亭驿的悬赏。告示上隔些时候就会贴出新的。"
+msgstr ""
+
+#. snow.highway.pavilion title
+#: data/common/journal.json
+msgid "官道上的路亭"
+msgstr ""
+
+#. snow.highway.pavilion/pillars text
+#: data/common/journal.json
+msgid "青石官道坡顶的路亭，柱子上刻满了过路人的字。刻得最深的一条说，这条路是禁兵统领督造的，石料取自黄石隘口。"
+msgstr ""
+
+#. snow.highway.pavilion/dawn text
+#: data/common/journal.json
+msgid "天刚亮的时候，你在官道的路亭里打坐，气息比平日顺了许多。"
 msgstr ""
 
 #. guide.start title
@@ -36178,6 +36289,437 @@ msgid ""
 "温芦雪没跟在你身边。要投宿，先去把她接来。\n"
 msgstr ""
 
+#. snow.sroad3.cart name
+#. snow.mstreet4.carter name
+#: data/snow/world.json
+msgid "赶车的老邢"
+msgstr ""
+
+#. snow.sroad3.cart act.verb
+#. snow.mstreet4.carter act.verb
+#. snow.sroad3.woodpile act.verb
+#. snow.sroad4.pedlar act.verb
+#: data/snow/world.json
+msgid "搭话"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"货车斜在路当中，一头的轮子塌了下去，箱子散了一地。车夫蹲在车底下，拿一根木杠比着断成两截的车轴。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.say
+#: data/snow/world.json
+msgid "轴断了。备用的我带着，可一个人抬不起车身，换不上去。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"货车还斜在路当中，地上的箱子少了两只。车夫的眼睛熬得通红。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.say
+#: data/snow/world.json
+msgid "夜里打了个盹，叫人顺走两箱。再没人搭把手，这一车就剩不下什么了。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "车夫看着你。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "「搭把手，抬车。」"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"你弯腰抵住车帮。车夫把木杠塞到车底下，喊了一声：「起！」\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"你憋红了脸，车身只晃了一晃，又落了回去。抬不动。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "不怪你。这一车少说八百斤，得是手上有功夫的人才抬得起来。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"车身离了地。他把新轴穿进去，抡起石头几下砸紧了楔子。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "好力气！这一趟的脚钱保住了。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "我跑雪亭驿那条线。回头在驿站门口碰见，我老邢还有话说。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"他把散在地上的箱子一只只码回车上，吆喝着牲口，往雪亭镇去了。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "「给你二十文，去镇上找人。」"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.short.line
+#: data/snow/world.json
+msgid ""
+"你摸了摸钱袋，凑不出二十文。\n"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "接过钱，在手里掂了掂。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "成。我这就去镇上叫两个人来。货搁在这儿，一时半会儿没人搬得动。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "我跑雪亭驿那条线。回头在驿站门口碰见，这二十文我记着。"
+msgstr ""
+
+#. snow.sroad3.cart act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"车夫把木杠往车上一扔，沿着官道往雪亭镇跑去了。\n"
+msgstr ""
+
+#. snow.mstreet4.carter act.acts.steps.emote
+#: data/snow/world.json
+msgid "正往车上套牲口，一抬头看见你，把缰绳往车辕上一搭。"
+msgstr ""
+
+#. snow.mstreet4.carter act.acts.steps.say
+#: data/snow/world.json
+msgid "是你！那天要不是你那一膀子力气，我那一车货就烂在官道上了。"
+msgstr ""
+
+#. snow.mstreet4.carter act.acts.steps.say
+#: data/snow/world.json
+msgid "是你！那二十文叫来了两个人，货一箱没少。"
+msgstr ""
+
+#. snow.mstreet4.carter act.acts.steps.say
+#: data/snow/world.json
+msgid "我跟车马行的伙计都打过招呼了。你下回坐车，哪一趟都行，不要钱。"
+msgstr ""
+
+#. snow.mstreet4.carter act.acts.steps.say
+#: data/snow/world.json
+msgid "新换的轴，枣木的，比原先那根粗一圈。再断就是我的命了。"
+msgstr ""
+
+#. snow.sroad3.woodpile name
+#: data/snow/world.json
+msgid "柴垛后面的人"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"柴垛后面蹲着一个人。一只脚光着，脚踝肿得发亮，上头一圈磨破了皮的印子。\n"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.say
+#: data/snow/world.json
+msgid "……给口水喝。就一口。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "他盯着茶棚里的水缸。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "舀一碗水给他。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"你回身到茶棚的水缸里舀了一碗水，又掰了半块干粮，递到柴垛后面。卖茶的老汉看了一眼，转过身去添柴。\n"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "仰头把水灌了下去，干粮揣进怀里。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "我是从隘口那边跑出来的。说是修路……不是修路。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "别跟人说见过我。"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"官道西头起了一阵尘土。两个军士一前一后，朝茶棚走了过来。\n"
+msgstr ""
+
+#. snow.sroad3.woodpile act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"柴垛后面的人把身子缩得更低，朝你摇了摇头。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers name
+#. native.npc.road_soldier name
+#: data/snow/world.json data/native/npcs.json
+msgid "军士"
+msgstr ""
+
+#. snow.sroad3.soldiers act.verb
+#: data/snow/world.json
+msgid "答话"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.say
+#: data/snow/world.json
+msgid "喂，过路的。看见一个瘸腿的没有？脚上带伤，跑不远。"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "两个军士盯着你。"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "「没看见。」"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"军士朝茶棚里扫了一眼。卖茶的老汉低头擦碗，没有抬头。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "走，往镇上追。"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"两个军士顺着官道往东去了。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"过了一阵，柴垛后面的人探出头来，朝你点了点头，一瘸一拐地钻进了路北的林子。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "朝柴垛后面指了指。"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.confirm
+#: data/snow/world.json
+msgid ""
+"把柴垛后面的人指给军士。\n"
+"他会被押回隘口去。\n"
+"要指吗？"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.choice
+#: data/snow/world.json
+msgid "指"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"你朝茶棚后头的柴垛抬了抬下巴。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"两个军士绕过去，把那人从柴垛后面拖了出来。他没有喊，只回头看了你一眼。\n"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "算你识相。"
+msgstr ""
+
+#. snow.sroad3.soldiers act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"他们押着人往西南去了。柴垛边剩下那截断了的麻绳。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar name
+#. native.npc.niling_captive_peddler name
+#. native.npc.road_pedlar name
+#: data/snow/world.json data/niling/npcs.json data/native/npcs.json
+msgid "货郎"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"老槐树的树杈上骑着一个货郎，两手死死抱着树干。树下针线撒了一地，一只拨浪鼓滚在路边。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"货郎在树上喊道：这位——行行好，把这畜生弄走！我一下来它就扑！\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"货郎从树杈上探出头，往下看了又看：那畜生……不在了？\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"他抱着树干一点一点蹭了下来，腿还在抖，先把地上的针线一样一样拾回担子里。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.say
+#: data/snow/world.json
+msgid "救命之恩。我也没别的，就这一担子零碎——你挑一样，算你半价。"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "货郎把担子上的布掀开。"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "针线包（五文）"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.short.line
+#: data/snow/world.json
+msgid ""
+"你摸了摸钱袋，凑不出五文。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.lines.line
+#: data/snow/world.json
+msgid ""
+"货郎把一只针线包塞到你手里。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "红头绳（三文）"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.short.line
+#: data/snow/world.json
+msgid ""
+"你摸了摸钱袋，凑不出三文。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.lines.line
+#: data/snow/world.json
+msgid ""
+"货郎抽出一根红头绳，在手上绕了两圈递给你。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.text
+#: data/snow/world.json
+msgid "麦芽糖（四文）"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.short.line
+#: data/snow/world.json
+msgid ""
+"你摸了摸钱袋，凑不出四文。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.choose.options.steps.lines.line
+#: data/snow/world.json
+msgid ""
+"货郎拿小锤敲下一块麦芽糖，用油纸包了给你。\n"
+msgstr ""
+
+#. snow.sroad4.pedlar act.acts.steps.say
+#: data/snow/world.json
+msgid "往后我就在这路口摆着。那棵树我认得了，爬过一回，心里有底。"
+msgstr ""
+
+#. snow.sroad3.tea act.verb
+#: data/snow/world.json
+msgid "喝茶"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.emote
+#: data/snow/world.json
+msgid "不等你开口，舀了满满一碗茶放在条凳上。"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.say
+#: data/snow/world.json
+msgid "坐。这碗不收钱。"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你在条凳上坐下，把一大碗粗茶喝了个干净。\n"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.short.say
+#: data/snow/world.json
+msgid "两文一碗。……没带钱？缸里有凉水，自己舀。"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.emote
+#: data/snow/world.json
+msgid "收了两文钱，舀了一大碗茶放在条凳上。"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你在条凳上坐下，把一大碗粗茶喝了个干净。茶是苦的，回口有一点甜。\n"
+msgstr ""
+
+#. snow.sroad3.tea act.acts.steps.line
+#: data/snow/world.json
+msgid ""
+"你现在不渴。条凳上坐着歇了一会儿，灶上的大铁壶咕嘟咕嘟地响。\n"
+msgstr ""
+
 #. snow.eroad2.rain_gate.shut lines
 #: data/snow/world.json
 msgid "柴门从里面闩着。（门边可以叩门。）"
@@ -36227,6 +36769,75 @@ msgstr ""
 #. city.jitan.landmark.button messages.close
 #: data/snow/world.json data/city/world.json
 msgid "地板忽然发出轧轧的声音，一块地面缓缓移动著，将向下的通道盖住了。"
+msgstr ""
+
+#. snow.sroad3.landmark.stone name
+#. guanbei.boundary.landmark.stone name
+#: data/snow/world.json data/guanbei/world.json
+msgid "界碑"
+msgstr ""
+
+#. snow.sroad3.landmark.stone long
+#: data/snow/world.json
+msgid ""
+"一块半人高的青石碑。朝东的一面刻着「雪亭」，朝西的一面刻着「官道」。\n"
+"碑脚长了一圈青苔，碑顶被歇脚的人摸得发亮。\n"
+msgstr ""
+
+#. snow.sroad4.landmark.sign name
+#. oldpine.outdoor.landmark.clearing_waypost name
+#. green.eight0.landmark.sign name
+#. green.eight1.landmark.sign name
+#. green.eight2.landmark.sign name
+#. green.eight3.landmark.sign name
+#. green.eight4.landmark.sign name
+#. green.eight5.landmark.sign name
+#. green.eight6.landmark.sign name
+#. green.eight7.landmark.sign name
+#: data/snow/world.json data/oldpine/world.json data/green/world.json
+msgid "路牌"
+msgstr ""
+
+#. snow.sroad4.landmark.sign long
+#: data/snow/world.json
+msgid ""
+"一根歪了的木桩上钉着三块木牌：朝东的写「雪亭镇」，朝北的写「水烟阁」，朝西南的写「黄石隘口　天驼关」。\n"
+"最后一块底下有人用炭添了一行小字：「铁索湿滑，雨天莫下。」\n"
+msgstr ""
+
+#. snow.sroad5.landmark.fief_stone name
+#: data/snow/world.json
+msgid "封地界石"
+msgstr ""
+
+#. snow.sroad5.landmark.fief_stone long
+#: data/snow/world.json
+msgid ""
+"一块方方正正的界石，刻着「水烟阁封地」五个字。字口填过朱砂，如今只剩凹处还有一点红。\n"
+"石头背面另有一行小字：「过此界者，官府不问。」\n"
+msgstr ""
+
+#. snow.sroad5.landmark.pillars name
+#: data/snow/world.json
+msgid "亭柱"
+msgstr ""
+
+#. snow.sroad5.landmark.pillars long
+#: data/snow/world.json
+msgid ""
+"四根亭柱上刻满了过路人的字，新的压着旧的，大半已经认不出来。\n"
+"还能读出来的有几条：\n"
+"「某年秋，贩茶过此，雨三日。」\n"
+"「往水烟阁求艺，不得其门，归。」底下另一只手补了三个字：「我也是。」\n"
+"「天驼关换防，过此歇马。」\n"
+"「禁兵统领督造此路，石取黄石隘口。」这一条刻得最深，字也最工整，像是完工那年匠人留下的。\n"
+"朝北的那根柱子上没有字，只有一道道指甲划的横线，数不清划了多少天。\n"
+msgstr ""
+
+#. snow.sroad5.pavilion_dawn first_line
+#: data/snow/world.json
+msgid ""
+"天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr ""
 
 #. es2:d/oldpine/npath1 long
@@ -36821,19 +37432,6 @@ msgstr ""
 #: data/oldpine/world.json
 msgid ""
 "「官府告示：此处常有歹人出没。」\n"
-msgstr ""
-
-#. oldpine.outdoor.landmark.clearing_waypost name
-#. green.eight0.landmark.sign name
-#. green.eight1.landmark.sign name
-#. green.eight2.landmark.sign name
-#. green.eight3.landmark.sign name
-#. green.eight4.landmark.sign name
-#. green.eight5.landmark.sign name
-#. green.eight6.landmark.sign name
-#. green.eight7.landmark.sign name
-#: data/oldpine/world.json data/green/world.json
-msgid "路牌"
 msgstr ""
 
 #. oldpine.outdoor.landmark.clearing_waypost long
@@ -37653,6 +38251,7 @@ msgstr ""
 #. native:lancheng/wind_bell unit
 #. native:oldpine/stone_box unit
 #. native:choyin/old_luozi unit
+#. native:snow/sewing_kit unit
 #: data/latemoon/items.json data/cloud/items.json data/lancheng/items.json data/native/items.json
 msgid "只"
 msgstr ""
@@ -37826,6 +38425,7 @@ msgstr ""
 #. native:snow/fonxan_tally unit
 #. native:cloud/copper_token unit
 #. native:choyin/constable_badge unit
+#. native:snow/malt_candy unit
 #: data/latemoon/items.json data/city/items.json data/guanbei/items.json data/fanfang/items.json data/imperial/items.json data/native/items.json
 msgid "块"
 msgstr ""
@@ -63564,11 +64164,6 @@ msgstr ""
 msgid "我走。货栈那边有个侧门，门槛低，他们夜里不看。"
 msgstr ""
 
-#. native.npc.niling_captive_peddler name
-#: data/niling/npcs.json
-msgid "货郎"
-msgstr ""
-
 #. native.npc.niling_captive_peddler long
 #: data/niling/npcs.json
 msgid ""
@@ -67584,11 +68179,6 @@ msgid ""
 "回头看，关门是一座石砌的门楼，门洞里嵌着铁栅，这会儿抬着。门楼上没有匾，只钉着一面褪了色的黄旗，旗上一个「严」字。门里是天驼关的谷地，门外就是关北了。\n"
 msgstr ""
 
-#. guanbei.boundary.landmark.stone name
-#: data/guanbei/world.json
-msgid "界碑"
-msgstr ""
-
 #. guanbei.boundary.landmark.stone long
 #: data/guanbei/world.json
 msgid ""
@@ -68329,7 +68919,8 @@ msgstr ""
 
 #. native.npc.cargo_merchant inquiry topic
 #. native.npc.customs_runner inquiry topic
-#: data/fanfang/npcs.json
+#. native.npc.road_pedlar inquiry topic
+#: data/fanfang/npcs.json data/native/npcs.json
 msgid "货"
 msgstr ""
 
@@ -83533,6 +84124,233 @@ msgstr ""
 msgid "婆婆耳朵背。可我一说山上的事，她都听得见。"
 msgstr ""
 
+#. native.npc.tea_seller name
+#: data/native/npcs.json
+msgid "卖茶的老汉"
+msgstr ""
+
+#. native.npc.tea_seller long
+#: data/native/npcs.json
+msgid ""
+"一个六十来岁的老汉，围一条洗得发白的蓝布围裙，手背上全是烫出来的旧疤。他守着官道边这座茶棚，棚顶的油布补了又补，灶上的大铁壶从早到晚咕嘟着。\n"
+msgstr ""
+
+#. native.npc.tea_seller chat_msg
+#: data/native/npcs.json
+msgid ""
+"卖茶的老汉往灶里添了一把柴。\n"
+msgstr ""
+
+#. native.npc.tea_seller chat_msg
+#: data/native/npcs.json
+msgid ""
+"卖茶的老汉拿抹布把条凳擦了一遍：歇歇脚，喝碗茶再走。\n"
+msgstr ""
+
+#. native.npc.tea_seller chat_msg
+#: data/native/npcs.json
+msgid ""
+"卖茶的老汉望着官道上的车辙出神。\n"
+msgstr ""
+
+#. native.npc.tea_seller inquiry topic
+#: data/native/npcs.json data/chuenyu/voxel/main.json data/city/voxel/main.json data/cloud/voxel/outdoor.json
+msgid "茶"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.茶.rules.say
+#: data/native/npcs.json
+msgid "两文一碗。喝完就走吧。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.茶.rules.say
+#: data/native/npcs.json
+msgid "我什么也没看见，你也是。往后路过，茶我请。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.茶.rules.say
+#: data/native/npcs.json
+msgid "两文一碗，粗茶，解渴。水是后山的泉水，我每天挑两趟。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry topic
+#. native.npc.road_carter inquiry topic
+#: data/native/npcs.json
+msgid "官道"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.官道.rules.say
+#: data/native/npcs.json
+msgid "路就是路。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.官道.rules.say
+#: data/native/npcs.json
+msgid "往东是雪亭镇，上了北边那道坡是水烟阁的地界，岔口往西南的碎石路通黄石隘口。我在这儿烧了二十年的茶，石板上的车辙就是这二十年磨深的。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry topic
+#. native.npc.road_carter inquiry topic
+#: data/native/npcs.json
+msgid "货车"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "不知道。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "断了轴的那辆？车夫守了两天两夜，货还是叫人顺走了一半。后来镇上来人把车拖走了，他那一趟算是白跑。……那天要是有人搭把手，也就是一袋烟的工夫。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "老邢那辆车是你帮着抬起来的？他回头路过，在我这儿说了你半天的好话。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "老邢后来带了两个人回来，货一箱没少。他说有个过路的垫了二十文。"
+msgstr ""
+
+#. native.npc.tea_seller inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "这条道上天天过车。重车走久了，轴说断就断，断在半道上，就只能等过路的搭把手。"
+msgstr ""
+
+#. native.npc.road_carter name
+#: data/native/npcs.json
+msgid "老邢"
+msgstr ""
+
+#. native.npc.road_carter title
+#: data/native/npcs.json
+msgid "赶车的"
+msgstr ""
+
+#. native.npc.road_carter long
+#: data/native/npcs.json
+msgid ""
+"一个四十出头的车夫，脸叫风吹得发红，裤腿上全是泥点子，腰里别着一根短鞭。他说话的时候，眼睛总往自己那辆车上瞟。\n"
+msgstr ""
+
+#. native.npc.road_carter chat_msg
+#: data/native/npcs.json
+msgid ""
+"老邢蹲下去，拿手量了量车轴。\n"
+msgstr ""
+
+#. native.npc.road_carter chat_msg
+#: data/native/npcs.json
+msgid ""
+"老邢冲着拉车的牲口嘟囔了一句什么。\n"
+msgstr ""
+
+#. native.npc.road_carter inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "新换的轴，枣木的。那一车货后来一箱没少，全送到了。"
+msgstr ""
+
+#. native.npc.road_carter inquiry.货车.rules.say
+#: data/native/npcs.json
+msgid "雪亭镇杂货铺的货。天黑前到不了，这一趟的脚钱就白跑了。"
+msgstr ""
+
+#. native.npc.road_carter inquiry.官道
+#: data/native/npcs.json
+msgid "这条道我跑了十几年。石板是好石板，可重车天天压，压出沟来了，轮子一卡进去，轴就吃不住。"
+msgstr ""
+
+#. native.npc.road_runaway name
+#: data/native/npcs.json
+msgid "瘸腿的汉子"
+msgstr ""
+
+#. native.npc.road_runaway long
+#: data/native/npcs.json
+msgid ""
+"一个二十八九岁的汉子，衣裳叫荆条挂得一条一条的，一只脚光着，脚踝肿得发亮，上头一圈磨破了皮的印子，像是叫绳子勒过。他蹲在柴垛后面，一有脚步声就把头埋下去。\n"
+msgstr ""
+
+#. native.npc.road_runaway inquiry.隘口
+#: data/native/npcs.json
+msgid "……别问。问了我也不敢说。"
+msgstr ""
+
+#. native.npc.runaway_helper name
+#: data/native/npcs.json
+msgid "帮工的汉子"
+msgstr ""
+
+#. native.npc.runaway_helper long
+#: data/native/npcs.json
+msgid ""
+"一个二十八九岁的汉子，在工作站帮着往车上搬石料。他走路还有一点瘸，脚踝上缠着一圈干净的布。\n"
+msgstr ""
+
+#. native.npc.runaway_helper chat_msg
+#: data/native/npcs.json
+msgid ""
+"帮工的汉子把一块石料扛上了车，喘了口气。\n"
+msgstr ""
+
+#. native.npc.runaway_helper chat_msg
+#: data/native/npcs.json
+msgid ""
+"帮工的汉子低头看了看自己的脚踝，又接着干活。\n"
+msgstr ""
+
+#. native.npc.runaway_helper inquiry.隘口
+#: data/native/npcs.json
+msgid "说是修官道。可路是平着修的，我们是往下挖——挖到石头了还叫挖。夜里有人下去，天亮才上来，上来的人一句话也不说。"
+msgstr ""
+
+#. native.npc.runaway_helper inquiry.茶棚
+#: data/native/npcs.json
+msgid "那碗水我记着。卖茶的老爷子，还有你。"
+msgstr ""
+
+#. native.npc.road_soldier long
+#: data/native/npcs.json
+msgid ""
+"一个天驼关的军士，旧军服上蒙着一层黄土，腰里挂着刀，手里提着一截麻绳。\n"
+msgstr ""
+
+#. native.npc.road_soldier inquiry.隘口
+#: data/native/npcs.json
+msgid "关上的事，过路的少打听。"
+msgstr ""
+
+#. native.npc.road_pedlar long
+#: data/native/npcs.json
+msgid ""
+"一个瘦瘦的货郎，挑着一副两头翘的担子，担子上插着拨浪鼓，针头线脑码得一格一格的。他的裤脚叫什么东西撕掉了一块。\n"
+msgstr ""
+
+#. native.npc.road_pedlar chat_msg
+#: data/native/npcs.json
+msgid ""
+"货郎摇了两下拨浪鼓：针线头绳麦芽糖——\n"
+msgstr ""
+
+#. native.npc.road_pedlar chat_msg
+#: data/native/npcs.json
+msgid ""
+"货郎抬头看了看身边的老槐树，往旁边挪了半步。\n"
+msgstr ""
+
+#. native.npc.road_pedlar inquiry.疯狗
+#: data/native/npcs.json
+msgid "那畜生咬住我的担子就不松口。我活了三十五年，头一回知道自己会爬树。"
+msgstr ""
+
+#. native.npc.road_pedlar inquiry.货
+#: data/native/npcs.json
+msgid "针线是乔阴的，头绳是自己染的，麦芽糖是我娘熬的。别处买不着。"
+msgstr ""
+
 #. native:snow/letter_to_chen name
 #: data/native/items.json
 msgid "雪亭驿的书信"
@@ -84228,6 +85046,39 @@ msgid ""
 "一个戴了几十年的平安符，红线磨成了褐色，纸角起了毛。背面有一个字，墨色很旧：鹰。\n"
 msgstr ""
 
+#. native:snow/sewing_kit name
+#: data/native/items.json
+msgid "针线包"
+msgstr ""
+
+#. native:snow/sewing_kit long
+#: data/native/items.json
+msgid ""
+"一只蓝布缝的小包，里头别着三根针，绕着黑白两色的线。\n"
+msgstr ""
+
+#. native:snow/red_cord name
+#: data/native/items.json
+msgid "红头绳"
+msgstr ""
+
+#. native:snow/red_cord long
+#: data/native/items.json
+msgid ""
+"一根染得很匀的红头绳，两头各打着一个小结。\n"
+msgstr ""
+
+#. native:snow/malt_candy name
+#: data/native/items.json
+msgid "麦芽糖"
+msgstr ""
+
+#. native:snow/malt_candy long
+#: data/native/items.json
+msgid ""
+"一块油纸包着的麦芽糖，黄澄澄的，粘牙。\n"
+msgstr ""
+
 #. tiers.after_hint
 #: data/native/bounties.json
 msgid "等乔阴的案子了结以后"
@@ -84445,10 +85296,6 @@ msgstr ""
 msgid "衙门口"
 msgstr ""
 
-#: data/chuenyu/voxel/main.json data/city/voxel/main.json data/cloud/voxel/outdoor.json
-msgid "茶"
-msgstr ""
-
 #: data/city/voxel/main.json
 msgid "官府告示"
 msgstr ""
@@ -84587,10 +85434,6 @@ msgstr ""
 
 #: data/waterfog/voxel/mountain.json
 msgid "武林"
-msgstr ""
-
-#: data/waterfog/voxel/mountain.json
-msgid "水烟阁封地"
 msgstr ""
 
 #: data/waterfog/voxel/mountain.json

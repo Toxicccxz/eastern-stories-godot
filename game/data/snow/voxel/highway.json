@@ -1,0 +1,118 @@
+{
+  "indoor": false,
+  "camera_size": 23,
+  "edge": {"minimum_margin": 48, "maximum_margin": 160, "depth": 2.6, "top": "6a7a4a", "bottom": "4f5a3c", "strata": ["7a7262", "8a8170", "958b77"]},
+  "light": {
+    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.0, "note": "the road shows round the player at night"}
+  },
+  "cliffs": {
+    "kinds": ["cliff"],
+    "low": 0.8,
+    "high": 4.4,
+    "rise": 220,
+    "step": 0.5,
+    "rough": 0.5,
+    "keep": 208,
+    "trim": ["cliff", "forest"],
+    "grooves": 0.06,
+    "south_rise": 1.6,
+    "strata": ["7a7262", "8a8170", "958b77", "a39883", "857c6a"],
+    "tops": ["6f7a50", "7a8256", "86895c"],
+    "areas": [
+      {"rect": [960, 2560, 1900, 3072], "strata": ["a8905e", "b89c66", "c4a870", "9c8454", "b29660"], "tops": ["8a8a4e", "989454", "a6a05a"], "grooves": 0.1, "note": "黄石隘口's yellow rock where the gravel path leaves (canyon/road.c)"},
+      {"rect": [0, 0, 2448, 420], "strata": ["a09c8f", "aca89b", "b6b2a5", "969286"], "tops": ["7d8a5e", "899565", "95a06c"], "note": "the hills north of the rise already take 水烟阁's pale stone"}
+    ],
+    "lifts": [
+      {"rect": [2496, 1400, 5120, 1760], "by": 2.2, "note": "the mountain the east leg runs under"}
+    ]
+  },
+  "exit_trails": {
+    "snow.sroad3.east": {"cells": 8, "kind": "street", "width": 10},
+    "snow.sroad5.west": {"cells": 12, "kind": "street", "width": 10},
+    "snow.sroad4.southwest": {"cells": 10, "kind": "path", "width": 6},
+    "note": "the 官道 runs on east into 雪亭镇's mouth and west into 水烟阁's land; the gravel drops south-west to the cliff top"
+  },
+  "ground": {
+    "street": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.05, "tufts": 0.16, "stones": ["7d8d8f", "879697", "91a0a0", "788889", "8a9796", "949c98"], "worn": ["8f9b98", "9aa5a1", "86928f"], "bed": "4f5a58", "joint": 0.045, "mud": "7a7c6c", "crack": "5e6866", "moss": "6f8a55", "moss_chance": 0.07, "note": "sroad3.c: 宽敞坚实的青石板铺成的大道 — big blue-grey flags in rows of uneven lengths, worn, some cracked or sunk, grass in the joints"},
+    "path": {"colors": ["8a7a5c", "96865f", "a08f66"], "note": "the ruts worn into the flags, the trodden spurs: earth packed dark"},
+    "grass": {"colors": ["5f7f44", "6a8a4a", "769552"]},
+    "forest": {"style": "litter", "colors": ["4f5a36", "58633b", "616c40"], "needles": ["6b6a48", "8a8460", "5f6b4a"], "strew": 0.35, "cones": 0.01, "moss": 0.14, "moss_below": 0.0, "moss_colors": ["5b7354", "6a8160", "7b9070"]}
+  },
+  "ground_tints": {"bank": "5f7a44", "mud": "86775a", "chips": ["8a968f", "96a19a", "7e8a84"], "dust": "a89a78", "grit": "b8ab8a"},
+  "flora": {
+    "grass_density": 0.8,
+    "density": {"path": 0.04, "street": 0.03},
+    "flower_threshold": 0.1,
+    "blossom_trees": 0.1,
+    "tree_types": ["broadleaf", "pine", "broadleaf", "slender", "shrub", "broadleaf"],
+    "bands": [{"within": 28, "types": []}, {"within": 72, "types": ["shrub", "shrub", "scrub"]}, {"within": 136, "types": ["shrub", "slender", "broadleaf"]}],
+    "south_reach": 2.0,
+    "tree_kinds": ["forest"],
+    "tree_chance": 0.55,
+    "tree_spacing": 60,
+    "cliff_tufts": 0.22,
+    "cliff_flowers": 0.05,
+    "cliff_trees": 0.02,
+    "cliff_tree_types": ["pine", "shrub", "scrub"],
+    "outcrop_colors": ["8a8170", "958b77", "7a7262"],
+    "wind": 0.16,
+    "butterflies": 6,
+    "petals": ["f2c4d0", "e8a8bc", "f8dce4"],
+    "areas": [
+      {"rect": [960, 2480, 2000, 3072], "blossom_trees": 0, "tree_types": ["scrub", "dead", "shrub"], "tree_chance": 0.3, "grass_density": 0.5, "flower_threshold": 0.4, "ground": ["8a8a4e", "989454", "a6a05a"], "ground_styles": {"path": {"style": "scree", "colors": ["b09060", "bc9c68", "a48456"], "gravel": 0.9, "stones": 0.12, "pebbles": ["c4b088", "b8a478", "a09060"]}}, "note": "the south-west corner: the 青石官道 gives out into gravel and 黄石隘口's yellow stone (canyon/road.c: 碎石小路, 荒凉的景色)"},
+      {"rect": [0, 0, 1000, 1000], "blossom_trees": 0, "tree_types": ["maple", "maple", "maple", "slender", "pine"], "bands": [{"within": 28, "types": []}, {"within": 72, "types": ["shrub", "shrub", "scrub"]}, {"within": 136, "types": ["maple", "shrub", "maple"]}], "petals": ["c4462c", "9a2e26", "e27a3a"], "ground_styles": {"forest": {"style": "litter", "colors": ["6e4a30", "7a5434", "845d38"], "strew": 0.55, "cones": 0.0, "moss": 0.08, "moss_below": 0.0}}, "note": "the west end: 水烟阁's maple woods begin (waterfog/sroad1.c: 映著山上茂密的枫树林), red leaves under them"},
+      {"rect": [2496, 1400, 5120, 1900], "blossom_trees": 0.05, "tree_types": ["pine", "tall_pine", "pine", "shrub"], "tree_chance": 0.5, "note": "the mountain's foot north of the east leg: pines"}
+    ]
+  },
+  "ambience": {
+    "birds": [
+      {"at": [3700, 2150], "radius": 320, "count": 2, "height": 12.0, "color": "3a3029", "note": "kites over the 官道"},
+      {"at": [2700, 1960], "radius": 200, "count": 4, "height": 7.5, "color": "4a3f36", "note": "sparrows round the 茶棚"},
+      {"at": [1320, 420], "radius": 240, "count": 3, "height": 9.0, "color": "2a2a30", "note": "swallows over the 路亭"}
+    ],
+    "fall": [
+      {"rect": [1700, 1000, 2100, 2200], "count": 26, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.2], "note": "blossom off the rows of flowering trees (sroad4.c, sroad5.c)"},
+      {"rect": [900, 560, 1800, 1000], "count": 22, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.15]},
+      {"rect": [48, 300, 800, 800], "count": 22, "height": 4.5, "colors": ["b8332a", "d4552e", "e8873a", "8e2a22", "c9452c"], "wind": [-0.4, 0.2], "note": "maple leaves at 水烟阁's end"}
+    ],
+    "fireflies": [
+      {"rect": [2560, 1840, 2980, 2120], "count": 8, "height": 1.0, "note": "round the 茶棚 at night"},
+      {"rect": [1160, 340, 1500, 620], "count": 8, "height": 1.0, "note": "the 路亭's knoll"}
+    ]
+  },
+  "props": [
+    {"kind": "pavilion_roof", "at": [1328, 464], "size": [136, 136], "elevation": 2.9, "occludes": true, "roof": "55605e", "timber": "5e3a2c", "frieze": "6a4a38", "rise": 1.5, "finial": "8a8a80", "note": "the 路亭 (native, 路甲): a grey tiled roof on four old posts (the layout's), its red gone brown"},
+    {"kind": "far_peak", "at": [900, -520], "size": [420, 320], "height": 15.0, "eaves": true, "note": "waterfog/sroad1.c: 可以望见北边山腰上水烟阁琉璃色的屋瓦，映著山上茂密的枫树林 — seen from the 路亭 and the top of the rise"},
+    {"kind": "far_peak", "at": [1700, -560], "size": [380, 300], "height": 12.0},
+    {"kind": "far_peak", "at": [200, -480], "size": [360, 300], "height": 13.0},
+    {"kind": "far_peak", "at": [3400, 900], "size": [520, 360], "height": 11.0, "note": "the mountain north of the east leg"},
+    {"kind": "far_peak", "at": [4500, 860], "size": [480, 340], "height": 13.0},
+    {"kind": "cloth_roof", "at": [2768, 1944], "size": [176, 112], "elevation": 2.3, "occludes": true, "drop": 0.5, "seed": 7, "colors": ["8a7a55", "7d6e4c", "94845c", "857650"], "patches": ["6a5a40", "a39468", "5d6a5a", "7a4a3a"], "note": "the 茶棚's cover (native, 路甲): oilcloth patched again and again over the layout's four poles"},
+    {"kind": "stool", "at": [2700, 2052], "size": [16, 16], "wood": "6e563c"},
+    {"kind": "stool", "at": [2820, 2064], "size": [16, 16], "wood": "74593d"},
+    {"kind": "tea_baskets", "at": [2836, 1976], "size": [32, 24], "count": 2, "note": "the 茶棚's baskets of leaf"},
+    {"kind": "straw_patch", "at": [2880, 1936], "size": [48, 32], "note": "straw trodden flat behind the woodpile"},
+    {"kind": "slippers", "at": [2890, 1940], "size": [24, 16], "rotation": 30, "cloth": "8a7a5a", "present": {"happening": "snow.highway/runaway"}, "note": "路上的事「躲在茶棚后面的人」: a straw sandal worn through, by the woodpile (stage prop, DECISIONS「路上的事」)"},
+    {"kind": "rope_coil", "at": [2866, 1960], "size": [24, 24], "colors": ["a8925a", "8f7a48", "b8a26a"], "present": {"any": [{"happening": "snow.highway/runaway"}, {"mark": "指了逃夫"}]}, "note": "a length of hemp rope, cut: it stays by the road if the player pointed him out"},
+    {"kind": "loot_crates", "at": [3600, 2330], "size": [64, 48], "rotation": 15, "present": {"all": [{"happening": "snow.highway/cart"}, {"not": {"any": [{"mark": "货车少了箱子"}, {"mark": "帮车夫抬了车"}]}}]}, "note": "路上的事「断了轴的货车」: its crates spilled beside it"},
+    {"kind": "loot_crates", "at": [3760, 2216], "size": [48, 40], "rotation": -20, "present": {"all": [{"happening": "snow.highway/cart"}, {"not": {"mark": "帮车夫抬了车"}}]}},
+    {"kind": "cart_wheel", "at": [3600, 2236], "size": [32, 32], "present": {"all": [{"happening": "snow.highway/cart"}, {"not": {"mark": "帮车夫抬了车"}}]}, "note": "the wheel that came off"},
+    {"kind": "baskets", "at": [1800, 2320], "size": [40, 32], "sewing": true, "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "路上的事「树上的货郎」: his needles and thread strewn under the tree"},
+    {"kind": "treed_figure", "at": [1744, 2282], "elevation": 1.0, "limb": 1.3, "coat": "6f7f6a", "pants": "4c463c", "hat": "c9b06a", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the 货郎 himself, astride a low limb of the old locust, both arms round it"},
+    {"kind": "lost_pack", "at": [1836, 2296], "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}},
+    {"kind": "slippers", "at": [1770, 2276], "size": [16, 12], "rotation": -20, "cloth": "4a4a3a", "present": {"mark": "货郎的鞋"}, "note": "left alone: only a shoe under the tree the next time"},
+    {"kind": "scarecrow", "at": [3080, 2500], "size": [16, 16], "lean": 0.12, "note": "a field's edge south of the road"},
+    {"kind": "dead_log", "at": [1600, 2500], "size": [64, 24], "note": "by the gravel path"},
+    {"kind": "rock_pile", "at": [1480, 2800], "size": [72, 56], "count": 10, "colors": ["b09a70", "9d8a66", "c4a870"], "note": "scree where the gravel gives out toward the cliff"},
+    {"kind": "rock_pile", "at": [1330, 2960], "size": [48, 40], "count": 6, "colors": ["b09a70", "9d8a66", "c4a870"]},
+    {"kind": "mossy_rock", "at": [4840, 2090], "size": [32, 24], "note": "by the 界碑"},
+    {"kind": "ferns", "at": [420, 470], "size": [40, 24], "count": 3},
+    {"kind": "ferns", "at": [1260, 560], "size": [32, 24], "count": 2},
+    {"kind": "flower_bed", "at": [2660, 2080], "size": [48, 16], "note": "wild flowers at the 茶棚's foot"},
+    {"kind": "tracks", "at": [1740, 2330], "points": [[1690, 2400], [1720, 2350], [1760, 2330], [1730, 2290], [1770, 2300]], "print": "paw", "spacing": 22, "color": "5a4a36", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the mad dog's prints round the tree"}
+  ],
+  "actors": {
+    "default": {"coat": "887b56"},
+    "snow.npc.crazy_dog": {"animal": true}
+  }
+}

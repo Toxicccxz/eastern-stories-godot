@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpi0kjgpm7r"
-path="res://.godot/imported/road_10_a.png-b58019dc1cc2447a242cb488afbb1730.ctex"
+uid="uid://ctkk4mlrmi8h3"
+path="res://.godot/imported/road_22_a.png-cf7f93cc5457d606c0c6ad9ba41970a4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/atlas/road_10_a.png"
-dest_files=["res://.godot/imported/road_10_a.png-b58019dc1cc2447a242cb488afbb1730.ctex"]
+source_file="res://assets/textures/atlas/road_22_a.png"
+dest_files=["res://.godot/imported/road_22_a.png-cf7f93cc5457d606c0c6ad9ba41970a4.ctex"]
 
 [params]
 

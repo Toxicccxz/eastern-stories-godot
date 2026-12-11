@@ -56,9 +56,9 @@
 			"legacy_quantity": 2
 		},
 		{
-			"id": "snow.outdoor.sroad4.crazy_dog",
+			"id": "snow.highway.sroad4.crazy_dog",
 			"npc": "snow.npc.crazy_dog",
-			"map": "snow.outdoor",
+			"map": "snow.highway",
 			"zone": "snow.sroad4",
 			"points": ["snow.sroad4.crazy_dog.1"],
 			"legacy_room": "d/snow/sroad4.c",

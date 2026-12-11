@@ -1186,6 +1186,35 @@
 					"text": "你第一次领到了雪亭驿的悬赏。告示上隔些时候就会贴出新的。"
 				}
 			]
+		},
+		{
+			"id": "snow.highway.pavilion",
+			"title": "官道上的路亭",
+			"region": "雪亭镇",
+			"lore": true,
+			"sources": [
+				"native: 路甲「青石官道」(计划 build/plans/路_计划.md §2 §4, owner 2026-12-10「都照推荐」; DECISIONS「路上的事」「青石官道」) — the 路亭's pillars (只进见闻) and its dawn sitting (练功的地方的第一次)",
+				"d/waterfog/sroad1.c",
+				"d/snow/sroad3.c",
+				"d/waterfog/frontyard.c"
+			],
+			"entries": [
+				{
+					"id": "pillars",
+					"when": {
+						"mark": "读过路亭的字"
+					},
+					"text": "青石官道坡顶的路亭，柱子上刻满了过路人的字。刻得最深的一条说，这条路是禁兵统领督造的，石料取自黄石隘口。"
+				},
+				{
+					"id": "dawn",
+					"final": true,
+					"when": {
+						"mark": "路亭晨坐"
+					},
+					"text": "天刚亮的时候，你在官道的路亭里打坐，气息比平日顺了许多。"
+				}
+			]
 		}
 	]
 }

@@ -19,7 +19,9 @@ const MAXIMUM_SKILL_MULTIPLIER: int = 10
 ## With `preview` (as in meditate() and respirate()) nothing changes: the result is what
 ## the command would do now (the continuous mode looks before each step, TrainingRun).
 ## `gain_multiplier` (pacing player_exercise_gain, A2) times force_gain once it is at least
-## 1; 1 is ES2.
+## 1; 1 is ES2. `spot_percent` (as in meditate() and respirate(); DECISIONS「练功的地方」): where
+## the training goes further, that percent of the formula's gain (PracticeSpotDefinition.scaled);
+## 100 is ES2.
 static func exercise(
 	character: CharacterStateType,
 	vitality_cost: int,
@@ -27,6 +29,7 @@ static func exercise(
 	force_temporary_modifier: int = 0,
 	preview: bool = false,
 	gain_multiplier: int = 1,
+	spot_percent: int = 100,
 ) -> CultivationResultType:
 	var action: int = CultivationResultType.Action.EXERCISE
 	if is_fighting:
@@ -83,6 +86,7 @@ static func exercise(
 	)
 	if gain >= 1:
 		gain *= maxi(gain_multiplier, 1)
+	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
 	var skill_cap: int = exercise_cap(character, force_temporary_modifier)
 	return _apply_gain(
 		action,
@@ -101,6 +105,7 @@ static func meditate(
 	is_fighting: bool,
 	spells_temporary_modifier: int = 0,
 	preview: bool = false,
+	spot_percent: int = 100,
 ) -> CultivationResultType:
 	var action: int = CultivationResultType.Action.MEDITATE
 	if is_fighting:
@@ -152,6 +157,7 @@ static func meditate(
 		spirit_cost * (effective_spells + character.attributes.spirituality),
 		GAIN_DIVISOR,
 	)
+	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
 	var skill_cap: int = meditate_cap(character)
 	return _apply_gain(action, spirit_cost, character.recovery.mana, gain, skill_cap, preview)
 
@@ -163,6 +169,7 @@ static func respirate(
 	is_fighting: bool,
 	magic_temporary_modifier: int = 0,
 	preview: bool = false,
+	spot_percent: int = 100,
 ) -> CultivationResultType:
 	var action: int = CultivationResultType.Action.RESPIRATE
 	if is_fighting:
@@ -214,6 +221,7 @@ static func respirate(
 		essence_cost * (effective_magic + character.attributes.spirituality),
 		GAIN_DIVISOR,
 	)
+	gain = PracticeSpotDefinition.scaled(gain, spot_percent)
 	var skill_cap: int = respirate_cap(character)
 	return _apply_gain(action, essence_cost, character.recovery.atman, gain, skill_cap, preview)
 

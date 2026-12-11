@@ -17,6 +17,7 @@ class Road:
 	var a: StringName
 	var b: StringName
 	var file: String
+	## The layer's corner; Vector2.INF when the two places touch and no picture was baked.
 	var at: Vector2
 	## The stubs' corners; Vector2.INF when the land hides that end.
 	var stub_a: Vector2 = Vector2.INF

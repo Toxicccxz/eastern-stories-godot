@@ -57,13 +57,13 @@ func choose(ride: CoachLines.Ride) -> String:
 	var refusal: String = _refusal()
 	if not refusal.is_empty():
 		return refusal
-	if not map.player_can_afford(fresh.fare):
+	if not _can_pay(fresh):
 		# TRANSLATORS: the player has less money than a 车马行 fare.
 		return tr("你的钱不够付车钱。")
 	var catalog: ContentCatalog = GameContent.catalog()
 	# TRANSLATORS: the 车马行's question before a ride: {place} where to, {fare} the fare, {time} the time on the road.
 	var question: String = tr("坐车去{place}？车钱{fare}，路上约{time}。").format({
-		"place": tr(fresh.name), "fare": CoachLines.fare_text(catalog, fresh.fare), "time": CoachLines.duration_text(fresh.minutes),
+		"place": tr(fresh.name), "fare": CoachLines.price_text(catalog, fresh), "time": CoachLines.duration_text(fresh.minutes),
 	})
 	# TRANSLATORS: the 车马行's question: the button that takes the ride.
 	map.session.shared_ui().ask_first(question, tr("坐车"), _set_off.bind(fresh.to), func() -> bool: return _can_go(fresh.to))
@@ -72,7 +72,12 @@ func choose(ride: CoachLines.Ride) -> String:
 
 func _can_go(to: ServiceDefinition) -> bool:
 	var ride: CoachLines.Ride = ride_to(to)
-	return ride != null and in_reach() and map.player_can_afford(ride.fare) and _refusal().is_empty()
+	return ride != null and in_reach() and _can_pay(ride) and _refusal().is_empty()
+
+
+## An owed ride (CoachLines.OWED_RIDE_MARK) asks nothing of the purse.
+func _can_pay(ride: CoachLines.Ride) -> bool:
+	return ride.owed or map.player_can_afford(ride.fare)
 
 
 ## Native (势力线第二批 振远 A; DECISIONS「车马行不拉」): one that follows the player every way, stands
@@ -107,7 +112,7 @@ func _ride(to: ServiceDefinition) -> bool:
 		return false
 	# The purse is looked at before the cart sets off (money dropped while it rolled on the 沙盘
 	# is not there to pay with); nothing changes it between here and the fare taken there.
-	if not map.player_can_afford(ride.fare):
+	if not _can_pay(ride):
 		session.shared_ui().append_log_lines([tr("你的钱不够付车钱。")])
 		return false
 	var zone: ZoneDefinition = GameContent.catalog().zone(to.zone_id)
@@ -119,7 +124,12 @@ func _ride(to: ServiceDefinition) -> bool:
 	var lines: Array[String] = []
 	var there: WorldMapController = session.active_map() as WorldMapController
 	var catalog: ContentCatalog = GameContent.catalog()
-	if there != null and _pay(there, ride.fare):
+	if ride.owed:
+		# DECISIONS「路上的事」: the ride someone owed is taken, and the mark with it.
+		session.player_runtime().state.marks.erase(CoachLines.OWED_RIDE_MARK)
+		# TRANSLATORS: a 车马行 ride that cost nothing: someone owed the player a ride.
+		lines.append(tr("车夫摆摆手：「有人替你打过招呼，这一趟不收钱。」"))
+	elif there != null and _pay(there, ride.fare):
 		# TRANSLATORS: a 车马行 ride paid: {fare} the fare.
 		lines.append(tr("你付了{fare}车钱。").format({"fare": CoachLines.fare_text(catalog, ride.fare)}))
 	else:
@@ -130,6 +140,13 @@ func _ride(to: ServiceDefinition) -> bool:
 	else:
 		# TRANSLATORS: a 车马行 ride ends (no time could go by): {place} where it set the player down.
 		lines.append(tr("车马行的车把你送到了{place}。").format({"place": tr(ride.name)}))
+	var passed: Array[String] = CoachLines.places_passed(catalog, ride)
+	if not passed.is_empty():
+		var names: Array[String] = []
+		for place: String in passed:
+			names.append(tr(place))
+		# TRANSLATORS: 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
+		lines.append(tr("车过{places}。").format({"places": tr("、").join(names)}))
 	session.shared_ui().append_log_lines(lines)
 	return true
 

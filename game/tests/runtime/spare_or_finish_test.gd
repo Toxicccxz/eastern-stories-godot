@@ -229,6 +229,9 @@ func _test_comes_to(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(card != null and card._status.text.ends_with("约 1 秒后醒来") and quarryman.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "two rounds: 约 1 秒后醒来")
 	var events_from: int = coordinator.active_scheduler().events().size()
 	var logged: int = session.shared_ui().log_lines().size()
+	# TEST-ONLY: breath enough to stand the blows that meet him as he wakes (whether they land is
+	# the seeded stream's luck: with none he is felled again within the round).
+	quarryman.character_state.vitality.current = quarryman.character_state.vitality.maximum
 	coordinator.advance_scheduler(1.0)
 	_check(quarryman.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and coordinator.held_victims().is_empty() and coordinator.has_active_encounter(), "the third: he comes to, the fight goes on")
 	_check(player.relationship.has_lethal_target(quarryman.character_id) and player.relationship.has_opponent(quarryman.character_id), "the player kills him again")
