@@ -62,6 +62,8 @@ const ALWAYS_DOABLE: Array[int] = [
 const WRITE_KEYS: Array[String] = [
 	"teaches", "mark_asker", "marks_asker", "mark_giver", "marks_giver", "cleared_mark", "scene_mark", "set_mark", "also_mark", "once_mark",
 	"die_marks_killer", "die_marks", "spar_won_mark", "spar_over_mark", "done_mark", "pass_mark", "fail_mark", "again_mark", "accept_marks", "refuse_marks", "mark_on_give",
+	# A happening walked away from (RoadHappenings.walk_in: each later walk-in sets the next).
+	"passes",
 ]
 ## Keys whose value names marks a condition reads.
 const READ_KEYS: Array[String] = [
@@ -76,7 +78,8 @@ const CONDITION_PARENTS: Array[String] = [
 	"shown_if", "checklist", "lapses_when",
 ]
 ## Under these keys a `mark` / `marks` is what happens (a trial passed, one spared, a way taken).
-const WRITE_PARENTS: Array[String] = ["trials", "caught", "spared", "routes", "lapses", "lapses_also", "landmarks"]
+## (`practice_spots`: the first training the place helps sets its mark, PlayerMartialArts._at_spot.)
+const WRITE_PARENTS: Array[String] = ["trials", "caught", "spared", "routes", "lapses", "lapses_also", "landmarks", "practice_spots"]
 
 ## Who writes a mark (gives an item): the file, the NPC whose record it is in ("" for none), the
 ## people an act's branch or a step's `by` needs standing first, the room of a world act, and what
