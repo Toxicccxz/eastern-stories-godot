@@ -76,6 +76,18 @@ func _init() -> void:
 	set_color("caret_color", "LineEdit", UiPalette.INK)
 	set_color("font_selected_color", "LineEdit", UiPalette.LIGHT_TEXT)
 	set_color("selection_color", "LineEdit", UiPalette.LACQUER)
+	# A choice made on paper (钱庄's currencies): the same tile, its arrow in ink.
+	var chosen: StyleBoxFlat = field.duplicate()
+	chosen.border_color = UiPalette.INK_SOFT
+	for state: String in ["normal", "disabled"]:
+		set_stylebox(state, "OptionButton", field)
+	for state: String in ["hover", "pressed", "hover_pressed"]:
+		set_stylebox(state, "OptionButton", chosen)
+	set_stylebox("focus", "OptionButton", rim)
+	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		set_color(state, "OptionButton", UiPalette.INK)
+	set_color("font_disabled_color", "OptionButton", Color(UiPalette.INK_SOFT, 0.7))
+	set_constant("modulate_arrow", "OptionButton", 1)
 
 
 func _label(name: StringName, colour: Color) -> void:

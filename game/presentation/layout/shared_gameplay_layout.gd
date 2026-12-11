@@ -423,6 +423,8 @@ var _host: InteractionPanel
 ## The page the popup shows (_content then), where it goes back to, and while it stays.
 var _page: Control
 var _page_parent: Node
+## The page's foot while it stands at the paper's lower edge (a page with page_foot()).
+var _page_foot: Control
 var _page_valid: Callable
 ## The frame's own content (the popup while it has a page).
 var _frame_content: Control
@@ -518,6 +520,11 @@ func _open_page(title: String, content: Control, valid: Callable) -> void:
 	content.show()
 	if content.has_method(&"hosted_in_popup"):
 		content.call(&"hosted_in_popup", true)
+	# What the page keeps under its lines (its sum, its confirm) stands at the paper's foot.
+	if content.has_method(&"page_foot"):
+		_page_foot = content.call(&"page_foot") as Control
+		if _page_foot != null:
+			_page_foot.reparent(_host.foot_mount(), false)
 	_host.show_page(page_heading(title, _title))
 	# 关闭 (B) goes back to 查看 first.
 	close_button.text = "返回"
@@ -549,8 +556,12 @@ func close_panel(restore: bool = true) -> void:
 
 
 ## The popup's page closes: its 查看 shows again, the focus on the row that opened the page.
+## The page of a place that does one thing is all its popup shows: the popup closes with it.
 func close_page(restore: bool = true) -> void:
 	if _page == null:
+		return
+	if _host != null and _host.single:
+		close_frame(restore)
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	var lost: bool = focused != null and _page.is_ancestor_of(focused)
@@ -569,6 +580,12 @@ func close_page(restore: bool = true) -> void:
 func _close_page() -> void:
 	var content: Control = _page
 	var destination: Node = _page_parent
+	# Its foot goes back under it first.
+	if is_instance_valid(_page_foot):
+		PaperTheme.undress(_page_foot)
+		if is_instance_valid(content):
+			_page_foot.reparent(content, false)
+	_page_foot = null
 	if is_instance_valid(content) and content.has_method(&"hosted_in_popup"):
 		content.call(&"hosted_in_popup", false)
 	if is_instance_valid(content):
