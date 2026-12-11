@@ -210,11 +210,15 @@ func _shell_screens(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	check(shell.request_settings_from_main_menu() and shell.language_row.visible, "Settings shows the language row")
 	_scan(shell, allowed, "Settings")
+	# 战斗速度's 快 is the setting's own message (the move tag 快 is another), named by the page.
+	var fast: int = shell.battle_speed_option.get_item_index(BattlePace.Speed.FAST)
+	check(shell.battle_speed_option.get_item_text(fast) == PseudoLocale.mark("快"), "战斗速度's 快 is shown in the kept language: %s" % shell.battle_speed_option.get_item_text(fast))
 	var option: OptionButton = shell.language_option
 	check(option.item_count == 11 and String(option.get_item_metadata(option.selected)) == PseudoLocale.CODE, "跟随系统 and the ten languages, the kept one selected")
 	option.select(0)
 	check(shell.apply_settings() and TranslationServer.get_locale() == "zh_CN", "跟随系统 applies at once (an English or Chinese system reads Simplified)")
 	check(settings.files.has(ApplicationSettingsRepository.SETTINGS_PATH) and ApplicationSettingsRepository.new(settings).load().snapshot().language() == "", "and is kept")
+	check(shell.battle_speed_option.get_item_text(fast) == "快", "and 战斗速度's 快 is named again in the new language: %s" % shell.battle_speed_option.get_item_text(fast))
 	shell.free()
 	await _frames(tree, 2)
 	# As shipped: Simplified Chinese; Traditional Chinese, English, Korean, Japanese, Russian, Spanish and Portuguese in preview, listed in Settings.
