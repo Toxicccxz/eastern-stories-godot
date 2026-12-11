@@ -15289,7 +15289,7 @@ msgid "半个时辰"
 msgstr "uma hora"
 
 msgid "两"
-msgstr "dois"
+msgstr "taéis"
 
 msgid "{count}个半时辰"
 msgstr "{count} {#:hora dupla|horas duplas} e meia"
@@ -46418,6 +46418,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "Por enquanto não dá"
 
+msgid "不收"
+msgstr "Não aceita"
+
+msgid "不值钱"
+msgstr "Sem valor"
+
+msgid "出没于{region}{place}一带。"
+msgstr "Visto pela última vez perto de {place}, {region}."
+
+msgid "取下"
+msgstr "Tirar"
+
+msgid "放上礼单"
+msgstr "Pôr no presente"
+
+msgid "礼单上还没有东西"
+msgstr "Nenhum presente escolhido ainda"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Presentes ({count}): {names}"
+
+msgid "赠"
+msgstr "Presente"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Vendido"
+
+msgid "全部拿走"
+msgstr "Pegar tudo"
+
+msgid "还有 %d 样东西"
+msgstr "Restam: %d"
+
+msgid "拿在手上"
+msgstr "Na mão"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "Sem escolher: o que a mão achar entre o que a pessoa carrega, à vista ou não."
+
+msgid "下手"
+msgstr "Roubar"
+
 msgid "茶棚"
 msgstr "Barraca de chá"
 
@@ -46874,6 +46917,18 @@ msgstr "Um pedaço de doce de malte embrulhado em papel oleado, bem amarelo, de 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "Mal clareou, e a névoa ao pé da ladeira ainda não se desfez. Você se senta no pavilhão da estrada e sente a respiração correr bem mais solta que de costume.\n"
 
+msgctxt "count"
+msgid "两"
+msgstr "dois"
+
+msgctxt "map"
+msgid "钱"
+msgstr "B"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "Rápida"
+
 msgid "南 · 乔阴县城"
 msgstr "sul · Sombra Alta"
 
@@ -47038,9 +47093,6 @@ msgstr "Homens da lanterna"
 
 msgid "看看"
 msgstr "Olhar"
-
-#~ msgid "田埂上晃着两点灯火。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
-#~ msgstr "No dique balançam dois pontos de luz. Dois homens, um com uma lanterna, outro com uma pá, enterram uma trouxa de lona na terra à beira do dique.\n"
 
 msgid "他们还没有看见你。"
 msgstr "Eles ainda não viram você."
@@ -47212,9 +47264,6 @@ msgstr "A água despenca do degrau de rocha e bate nos seus ombros, nas suas mã
 
 msgid "解开麻绳，把油布包里的东西倒在手上，一件一件翻过来看。"
 msgstr " desata a corda de cânhamo, despeja na mão o que há na trouxa de lona e vira as peças uma a uma para olhar."
-
-#~ msgid "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"
-#~ msgstr "No verso do cadeadinho de prata há o caractere 'Yao': a família Yao da Rua Norte deu parte de um furto no mês passado, e o que sumiu foi justamente o cadeado de longa vida da criança."
 
 msgid "哪儿挖出来的？……北门外的田埂上。好，这条坡我们夜里去蹲几天。"
 msgstr "Onde foi desenterrado? ...No dique, fora do portão norte. Bom, vamos ficar de tocaia nessa encosta por umas noites."

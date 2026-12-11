@@ -957,8 +957,9 @@ func _pin_word(kind: StringName) -> String:
 			# TRANSLATORS: one-word mark on the 地图 page: someone who sells.
 			return tr("店")
 		MapAtlas.BANK:
-			# TRANSLATORS: one-word mark on the 地图 page: a bank.
-			return tr("钱")
+			# 钱 without a context is the coin's name (items.json), so the mark has its own.
+			# TRANSLATORS: one-word mark on the 地图 page: a bank. Not the coin's name.
+			return tr("钱", "map")
 		MapAtlas.HOCKSHOP:
 			# TRANSLATORS: one-word mark on the 地图 page: a pawn shop.
 			return tr("当")

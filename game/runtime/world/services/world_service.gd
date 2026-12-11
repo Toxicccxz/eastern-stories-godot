@@ -32,6 +32,13 @@ func verb() -> String:
 	return ""
 
 
+## Whether interact() opens a page (a 当铺's goods, a 钱庄's exchange, a board): one that is a
+## place's only thing to do opens on the interaction popup's paper under the place's name
+## (DECISIONS「交互窗口」). False for what is done at once (a drink, a room's verb, a coach).
+func has_page() -> bool:
+	return false
+
+
 ## Services that ES2 gates on an idle, non-fighting player (busy blocks them).
 func requires_idle() -> bool:
 	return false

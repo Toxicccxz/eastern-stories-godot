@@ -5630,15 +5630,16 @@ msgstr ""
 #. 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
 #. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
 #. between two conditions on the HUD (蛇毒).
+#. the 给予 page's foot: nothing ticked yet / {count} gifts ticked and their names ({names}, joined by 、).
 #. joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
-#: core/combat/decision/combat_move_tags.gd runtime/application/application_shell_controller.gd
+#: core/combat/decision/combat_move_tags.gd
 msgid "快"
 msgstr ""
 
@@ -8381,11 +8382,10 @@ msgstr ""
 msgid "半个时辰"
 msgstr ""
 
-#. the number two before a measure word (两个时辰), not counted as 二.
-#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond.
-#. es2:obj/money/silver money.base_unit
-#. es2:obj/money/gold money.base_unit
-#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd data/common/items.json
+#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
+#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
+#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd
+msgctxt "count"
 msgid "两"
 msgstr ""
 
@@ -10388,6 +10388,12 @@ msgstr ""
 msgid "跟随系统"
 msgstr ""
 
+#. the 战斗速度 setting's fastest choice (慢 / 标准 / 快): worded like the other two.
+#: runtime/application/application_shell_controller.gd
+msgctxt "战斗速度"
+msgid "快"
+msgstr ""
+
 #: runtime/application/application_shell_controller.gd
 msgid "慢"
 msgstr ""
@@ -11272,7 +11278,8 @@ msgstr ""
 msgid "副手"
 msgstr ""
 
-#: runtime/world/player_inventory_row_projection.gd runtime/world/services/hockshop_service.gd
+#. at the end of a thing's line on the 偷窃 page: the person holds it as a weapon (the other word there is 已穿戴).
+#: runtime/world/player_inventory_row_projection.gd runtime/world/services/hockshop_service.gd ui/world/shared_ui_context_actions.gd
 msgid "已穿戴"
 msgstr ""
 
@@ -11440,6 +11447,20 @@ msgstr ""
 msgid "直接携带的钱：%s"
 msgstr ""
 
+#: runtime/world/services/hockshop_service.gd runtime/world/services/vendor_service.gd
+msgid "%d文钱"
+msgstr ""
+
+#. at the end of a carried thing's line at the pawnshop: the shop will not take it (a quest item).
+#: runtime/world/services/hockshop_service.gd
+msgid "不收"
+msgstr ""
+
+#. at the end of a carried thing's line at the pawnshop: it is worth nothing there.
+#: runtime/world/services/hockshop_service.gd
+msgid "不值钱"
+msgstr ""
+
 #. the pawnshop's question before a sale: {item}, {price} in 文 (paid whole, or the sale is refused: DECISIONS「拿不动就不收钱」).
 #: runtime/world/services/hockshop_service.gd
 msgid ""
@@ -11516,12 +11537,8 @@ msgstr ""
 msgid "%d两黄金"
 msgstr ""
 
-#: runtime/world/services/vendor_service.gd
+#: runtime/world/services/vendor_service.gd ui/world/bounty_board_panel.gd
 msgid "%d两银子"
-msgstr ""
-
-#: runtime/world/services/vendor_service.gd
-msgid "%d文钱"
 msgstr ""
 
 #: runtime/world/services/work_service.gd
@@ -12184,6 +12201,11 @@ msgstr ""
 msgid "一次只能揭一张榜。"
 msgstr ""
 
+#. native (A2): under an outlaw's name on the bounty board's paper: where it was last seen ({place} in {region}).
+#: ui/world/bounty_board_panel.gd
+msgid "出没于{region}{place}一带。"
+msgstr ""
+
 #. native (A2): the bounty board after the player took a bounty, or gave one up.
 #: ui/world/bounty_board_panel.gd
 msgid "你揭下了告示。"
@@ -12388,6 +12410,31 @@ msgstr ""
 msgid "确认给予"
 msgstr ""
 
+#. the 给予 page, on a carried thing's plate: puts it among the gifts / takes it off again.
+#: ui/world/give_panel.gd
+msgid "取下"
+msgstr ""
+
+#. the 给予 page, on a carried thing's plate: puts it among the gifts / takes it off again.
+#: ui/world/give_panel.gd
+msgid "放上礼单"
+msgstr ""
+
+#. the 给予 page's foot: nothing ticked yet / {count} gifts ticked and their names ({names}, joined by 、).
+#: ui/world/give_panel.gd
+msgid "礼单上还没有东西"
+msgstr ""
+
+#. the 给予 page's foot: nothing ticked yet / {count} gifts ticked and their names ({names}, joined by 、).
+#: ui/world/give_panel.gd
+msgid "礼单 {count} 件：{names}"
+msgstr ""
+
+#. the red seal pressed on a thing ticked as a gift on the 给予 page: one character (a longer word shows as a plain seal).
+#: ui/world/give_panel.gd
+msgid "赠"
+msgstr ""
+
 #. a carried food in the 背包: {portions} portions left, {value} its value in coins.
 #: ui/world/held_supplies.gd
 msgid "还剩 {portions} 份 · 价值 {value} 文"
@@ -12496,8 +12543,15 @@ msgstr ""
 msgid "估价"
 msgstr ""
 
+#. on the plate of a carried thing's opened line at the pawnshop: asks its sale (the question follows).
 #: ui/world/hockshop_panel.gd
 msgid "卖断…"
+msgstr ""
+
+#. the red seal pressed on a thing sold at the pawnshop, before its line folds away: one character (a longer word is drawn smaller).
+#: ui/world/hockshop_panel.gd
+msgctxt "seal"
+msgid "当"
 msgstr ""
 
 #: ui/world/hockshop_panel.gd
@@ -12734,10 +12788,9 @@ msgstr ""
 msgid "店"
 msgstr ""
 
-#. one-word mark on the 地图 page: a bank.
-#. es2:obj/money/coin name
-#. choyin.npc.yamen_po inquiry topic
-#: ui/world/map_page.gd data/common/items.json data/choyin/npcs.json
+#. one-word mark on the 地图 page: a bank. Not the coin's name.
+#: ui/world/map_page.gd
+msgctxt "map"
 msgid "钱"
 msgstr ""
 
@@ -13095,12 +13148,22 @@ msgstr ""
 msgid "{level} 级"
 msgstr ""
 
-#: ui/world/oldpine_loot_panel.gd ui/world/player_inventory_panel.gd
-msgid "{item} ×{amount}"
+#. at the foot of a corpse's or a container's page: takes everything on it, one thing after another, until one will not come (too heavy).
+#: ui/world/oldpine_loot_panel.gd
+msgid "全部拿走"
+msgstr ""
+
+#. at the foot of a corpse's or a container's page: %d how many things are still on it.
+#: ui/world/oldpine_loot_panel.gd
+msgid "还有 %d 样东西"
 msgstr ""
 
 #: ui/world/oldpine_loot_panel.gd
 msgid "拿取"
+msgstr ""
+
+#: ui/world/oldpine_loot_panel.gd ui/world/player_inventory_panel.gd
+msgid "{item} ×{amount}"
 msgstr ""
 
 #. city.npc.weaponor inquiry topic
@@ -13722,6 +13785,11 @@ msgstr ""
 msgid "确定运功"
 msgstr ""
 
+#. at the end of a thing's line on the 偷窃 page: the person holds it as a weapon (the other word there is 已穿戴).
+#: ui/world/shared_ui_context_actions.gd
+msgid "拿在手上"
+msgstr ""
+
 #. the interaction popup's confirm page before 偷窃: {item} what the player reaches for.
 #: ui/world/shared_ui_context_actions.gd
 msgid "下手目标：{item}"
@@ -14173,6 +14241,16 @@ msgstr ""
 msgid "{name} · {layer} · {place}"
 msgstr ""
 
+#. under 随手摸一样 on the 偷窃 page (steal.c with no thing named): the hand takes one of whatever the person carries, seen or not.
+#: ui/world/steal_panel.gd
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr ""
+
+#. on the plate of a thing's opened line on the 偷窃 page: reach for it.
+#: ui/world/steal_panel.gd
+msgid "下手"
+msgstr ""
+
 #. the 偷窃 list's question: {npc} the one the player means to steal from.
 #: ui/world/steal_panel.gd
 msgid "想从{npc}身上偷什么？"
@@ -14430,6 +14508,12 @@ msgstr ""
 msgid "夜幕低垂，满天繁星"
 msgstr ""
 
+#. es2:obj/money/coin name
+#. choyin.npc.yamen_po inquiry topic
+#: data/common/items.json data/choyin/npcs.json
+msgid "钱"
+msgstr ""
+
 #. es2:obj/money/coin long
 #: data/common/items.json
 msgid ""
@@ -14463,6 +14547,12 @@ msgstr ""
 #: data/common/items.json
 msgid ""
 "白花花的银子，人见人爱的银子。\n"
+msgstr ""
+
+#. es2:obj/money/silver money.base_unit
+#. es2:obj/money/gold money.base_unit
+#: data/common/items.json
+msgid "两"
 msgstr ""
 
 #. es2:obj/money/gold name

@@ -8660,7 +8660,7 @@ msgid "半个时辰"
 msgstr "una hora"
 
 msgid "两"
-msgstr "dos"
+msgstr "taels"
 
 msgid "{count}个半时辰"
 msgstr "{count} horas dobles y una hora"
@@ -46332,6 +46332,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "Por ahora no se puede"
 
+msgid "不收"
+msgstr "No se acepta"
+
+msgid "不值钱"
+msgstr "Sin valor"
+
+msgid "出没于{region}{place}一带。"
+msgstr "Visto por última vez cerca de {place}, en {region}."
+
+msgid "取下"
+msgstr "Quitar"
+
+msgid "放上礼单"
+msgstr "Añadir al regalo"
+
+msgid "礼单上还没有东西"
+msgstr "Aún no has elegido ningún regalo"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Regalos ({count}): {names}"
+
+msgid "赠"
+msgstr "Regalo"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Vendido"
+
+msgid "全部拿走"
+msgstr "Tomar todo"
+
+msgid "还有 %d 样东西"
+msgstr "Quedan: %d"
+
+msgid "拿在手上"
+msgstr "En la mano"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "Sin elegir: lo que la mano encuentre entre lo que lleva encima, se vea o no."
+
+msgid "下手"
+msgstr "Robarlo"
+
 msgid "茶棚"
 msgstr "Puesto de té"
 
@@ -46787,6 +46830,18 @@ msgstr "Un trozo de caramelo de malta envuelto en papel aceitado, de un amarillo
 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "Apenas clarea, y la niebla al pie de la cuesta todavía no se ha levantado. Te sientas en el templete del camino y sientes que la respiración te corre mucho más suelta que de costumbre.\n"
+
+msgctxt "count"
+msgid "两"
+msgstr "dos"
+
+msgctxt "map"
+msgid "钱"
+msgstr "B"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "Rápida"
 
 msgid "南 · 乔阴县城"
 msgstr "sur · Sombra Alta"

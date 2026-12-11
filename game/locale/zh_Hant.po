@@ -46503,6 +46503,49 @@ msgstr "{action}：{reason}"
 msgid "眼下做不了的"
 msgstr "眼下做不了的"
 
+msgid "不收"
+msgstr "不收"
+
+msgid "不值钱"
+msgstr "不值錢"
+
+msgid "出没于{region}{place}一带。"
+msgstr "出沒於{region}{place}一帶。"
+
+msgid "取下"
+msgstr "取下"
+
+msgid "放上礼单"
+msgstr "放上禮單"
+
+msgid "礼单上还没有东西"
+msgstr "禮單上還沒有東西"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "禮單 {count} 件：{names}"
+
+msgid "赠"
+msgstr "贈"
+
+msgctxt "seal"
+msgid "当"
+msgstr "當"
+
+msgid "全部拿走"
+msgstr "全部拿走"
+
+msgid "还有 %d 样东西"
+msgstr "還有 %d 樣東西"
+
+msgid "拿在手上"
+msgstr "拿在手上"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "不挑：對方身上帶著的，摸到哪樣算哪樣。"
+
+msgid "下手"
+msgstr "下手"
+
 msgid "茶棚"
 msgstr "茶棚"
 
@@ -46959,6 +47002,18 @@ msgstr "一塊油紙包著的麥芽糖，黃澄澄的，粘牙。\n"
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "天剛亮，坡下的霧還沒有散。你在路亭裡坐定，只覺得氣息比平日順了許多。\n"
 
+msgctxt "count"
+msgid "两"
+msgstr "兩"
+
+msgctxt "map"
+msgid "钱"
+msgstr "錢"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "快"
+
 msgid "南 · 乔阴县城"
 msgstr "南 · 喬陰縣城"
 
@@ -47123,9 +47178,6 @@ msgstr "提燈的人"
 
 msgid "看看"
 msgstr "看看"
-
-#~ msgid "田埂上晃着两点灯火。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
-#~ msgstr "田埂上晃著兩點燈火。兩個漢子一個提燈，一個拿鍬，正往田埂邊上的土裡埋一隻油布包。\n"
 
 msgid "他们还没有看见你。"
 msgstr "他們還沒有看見你。"
@@ -47297,9 +47349,6 @@ msgstr "水從石坎上砸下來，砸在你的肩上、手上。你頂著水一
 
 msgid "解开麻绳，把油布包里的东西倒在手上，一件一件翻过来看。"
 msgstr "解開麻繩，把油布包裡的東西倒在手上，一件一件翻過來看。"
-
-#~ msgid "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"
-#~ msgstr "銀鎖片背面有個「姚」字——北大街姚家上個月報過失竊，丟的就是孩子的長命鎖。"
 
 msgid "哪儿挖出来的？……北门外的田埂上。好，这条坡我们夜里去蹲几天。"
 msgstr "哪兒挖出來的？……北門外的田埂上。好，這條坡我們夜裡去蹲幾天。"

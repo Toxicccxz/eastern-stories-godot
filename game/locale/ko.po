@@ -46418,6 +46418,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "지금은 할 수 없는 것"
 
+msgid "不收"
+msgstr "안 받음"
+
+msgid "不值钱"
+msgstr "값어치 없음"
+
+msgid "出没于{region}{place}一带。"
+msgstr "{region} {place} 일대에 출몰."
+
+msgid "取下"
+msgstr "빼기"
+
+msgid "放上礼单"
+msgstr "선물에 올리기"
+
+msgid "礼单上还没有东西"
+msgstr "아직 고른 선물이 없음"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "선물 {count}개: {names}"
+
+msgid "赠"
+msgstr "선물"
+
+msgctxt "seal"
+msgid "当"
+msgstr "매각"
+
+msgid "全部拿走"
+msgstr "모두 가져가기"
+
+msgid "还有 %d 样东西"
+msgstr "남은 물건: %d"
+
+msgid "拿在手上"
+msgstr "손에 듦"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "가리지 않는다: 상대가 지닌 것 중 손에 잡히는 대로 가져간다."
+
+msgid "下手"
+msgstr "손대기"
+
 msgid "茶棚"
 msgstr "찻집"
 
@@ -46874,6 +46917,18 @@ msgstr "기름종이에 싼 엿 한 덩이다. 샛노랗고, 이에 달라붙는
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "날이 막 밝았고, 비탈 아래 안개는 아직 걷히지 않았다. 길가 정자에 자리를 잡고 앉으니, 기의 흐름이 평소보다 한결 순하게 느껴진다.\n"
 
+msgctxt "count"
+msgid "两"
+msgstr "2"
+
+msgctxt "map"
+msgid "钱"
+msgstr "돈"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "빠름"
+
 msgid "南 · 乔阴县城"
 msgstr "남 · 교음현성"
 
@@ -47038,9 +47093,6 @@ msgstr "등롱 든 사람들"
 
 msgid "看看"
 msgstr "살펴보기"
-
-#~ msgid "田埂上晃着两点灯火。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
-#~ msgstr "논두렁 위에 불빛 두 점이 흔들린다. 사내 둘이, 하나는 등롱을 들고 하나는 삽을 쥐고, 논두렁 가의 흙에 기름천 보따리 하나를 묻고 있다.\n"
 
 msgid "他们还没有看见你。"
 msgstr "그들은 아직 당신을 보지 못했다."
@@ -47212,9 +47264,6 @@ msgstr "물이 바위 턱에서 쏟아져 내려 어깨와 손을 내리친다. 
 
 msgid "解开麻绳，把油布包里的东西倒在手上，一件一件翻过来看。"
 msgstr "이(가) 삼끈을 풀고 기름천 보따리 속의 물건을 손에 쏟아, 하나하나 뒤집어 본다."
-
-#~ msgid "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"
-#~ msgstr "은 자물쇠 패 뒷면에 ‘요’ 자가 있소—북대로 요씨 댁에서 지난달 도둑을 맞았다고 신고했는데, 잃은 것이 바로 아이의 장명쇄요."
 
 msgid "哪儿挖出来的？……北门外的田埂上。好，这条坡我们夜里去蹲几天。"
 msgstr "어디서 파냈소? …북문 밖 논두렁이라. 좋소, 그 비탈에 우리가 며칠 밤 잠복하겠소."

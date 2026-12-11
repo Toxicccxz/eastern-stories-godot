@@ -2129,7 +2129,7 @@ msgid "五"
 msgstr "five"
 
 msgid "两"
-msgstr "two"
+msgstr "taels"
 
 msgid "运功"
 msgstr "Exert"
@@ -3452,7 +3452,7 @@ msgid "店"
 msgstr "S"
 
 msgid "钱"
-msgstr "$"
+msgstr "coin"
 
 msgid "榜"
 msgstr "B"
@@ -46495,6 +46495,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "Can't do right now"
 
+msgid "不收"
+msgstr "Won't buy"
+
+msgid "不值钱"
+msgstr "Worthless"
+
+msgid "出没于{region}{place}一带。"
+msgstr "Last seen around {place}, {region}."
+
+msgid "取下"
+msgstr "Remove"
+
+msgid "放上礼单"
+msgstr "Add to Gifts"
+
+msgid "礼单上还没有东西"
+msgstr "No gifts chosen yet"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Gifts ({count}): {names}"
+
+msgid "赠"
+msgstr "Gift"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Sold"
+
+msgid "全部拿走"
+msgstr "Take All"
+
+msgid "还有 %d 样东西"
+msgstr "Items left: %d"
+
+msgid "拿在手上"
+msgstr "In hand"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "No picking: whatever your hand finds on them, seen or not."
+
+msgid "下手"
+msgstr "Steal It"
+
 msgid "茶棚"
 msgstr "Tea Shed"
 
@@ -46951,6 +46994,18 @@ msgstr "A piece of malt candy wrapped in oiled paper, golden yellow, and it stic
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "It is just light, and the mist below the rise has not yet lifted. You settle yourself in the wayside pavilion, and your breath runs much smoother than usual.\n"
 
+msgctxt "count"
+msgid "两"
+msgstr "two"
+
+msgctxt "map"
+msgid "钱"
+msgstr "$"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "Fast"
+
 msgid "南 · 乔阴县城"
 msgstr "South · Tallshade"
 
@@ -47115,9 +47170,6 @@ msgstr "Men with the Lantern"
 
 msgid "看看"
 msgstr "Look"
-
-#~ msgid "田埂上晃着两点灯火。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
-#~ msgstr "Two points of lamplight sway on the paddy bank. Two men, one holding a lantern, one a spade, are burying an oilcloth bundle in the earth at the edge of the bank.\n"
 
 msgid "他们还没有看见你。"
 msgstr "They have not seen you yet."
@@ -47289,9 +47341,6 @@ msgstr "The water crashes down from the ledge onto your shoulders and your hands
 
 msgid "解开麻绳，把油布包里的东西倒在手上，一件一件翻过来看。"
 msgstr " unties the hemp cord, tips what is in the oilcloth bundle into his hand, and turns the things over one by one."
-
-#~ msgid "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"
-#~ msgstr "The silver lock charm has the character 'Yao' on its back—the Yao family on North Street reported a theft last month, and what they lost was their child's long-life lock."
 
 msgid "哪儿挖出来的？……北门外的田埂上。好，这条坡我们夜里去蹲几天。"
 msgstr "Where was it dug up? ...The paddy bank outside the north gate. Good. We will lie in wait on that slope for a few nights."

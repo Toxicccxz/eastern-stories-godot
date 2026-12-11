@@ -127,7 +127,10 @@ func _service() -> void:
 	check(not MessageGrammar.shows_chinese() and ChineseNumber.of(10) == "10", "numbers the game fills are digits")
 	check(WorldSpeechBubbles.bubble_text("店小二「いらっしゃいませ」") == "いらっしゃいませ" and WorldSpeechBubbles.bubble_text("店小二が首を振った。「知らない」") == "知らない", "a bubble shows what is said, without the name and the quotes")
 	check(TranslationServer.translate("两") == "両", "两 is the tael of silver there (the number two before a measure word is a digit outside Chinese)")
+	check(service.apply("en") and TranslationServer.translate("两") == "taels" and TranslationServer.translate("两", "count") == "two", "English: 两 is the tael, and the number two is its own message (the context count): %s / %s" % [TranslationServer.translate("两"), TranslationServer.translate("两", "count")])
+	check(TranslationServer.translate("钱", "map") == "$" and TranslationServer.translate("钱") != "$", "钱 the coin's name is not the 地图 page's bank mark (the context map): %s" % TranslationServer.translate("钱"))
 	check(service.apply("ru") and WorldSpeechBubbles.bubble_text("Трактирный слуга говорит: «Заходите!»") == "Заходите!" and WorldSpeechBubbles.bubble_text("Трактирный слуга зевает.") == "Трактирный слуга зевает.", "Русский: a bubble shows what is said, without who says it and the «»")
+	check(TranslationServer.translate("快", "战斗速度") == "Быстрая" and TranslationServer.translate("快") != "Быстрая", "战斗速度's 快 agrees with 慢 and 标准 (Медленная, Обычная); the move tag 快 is another message")
 	check(service.apply("es_419") and TranslationServer.get_translation_object("es") is FinishedTranslation and face.data == bundled, "Español: its catalog is loaded through FinishedTranslation, in the bundled face")
 	check(not MessageGrammar.shows_chinese() and ChineseNumber.of(10) == "10", "numbers in digits")
 	check(WorldSpeechBubbles.bubble_text("El mozo dice: \"¡Pase!\"") == "¡Pase!", "a bubble shows what is said, without who says it and the quotes")
@@ -207,11 +210,15 @@ func _shell_screens(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	check(shell.request_settings_from_main_menu() and shell.language_row.visible, "Settings shows the language row")
 	_scan(shell, allowed, "Settings")
+	# 战斗速度's 快 is the setting's own message (the move tag 快 is another), named by the page.
+	var fast: int = shell.battle_speed_option.get_item_index(BattlePace.Speed.FAST)
+	check(shell.battle_speed_option.get_item_text(fast) == PseudoLocale.mark("快"), "战斗速度's 快 is shown in the kept language: %s" % shell.battle_speed_option.get_item_text(fast))
 	var option: OptionButton = shell.language_option
 	check(option.item_count == 11 and String(option.get_item_metadata(option.selected)) == PseudoLocale.CODE, "跟随系统 and the ten languages, the kept one selected")
 	option.select(0)
 	check(shell.apply_settings() and TranslationServer.get_locale() == "zh_CN", "跟随系统 applies at once (an English or Chinese system reads Simplified)")
 	check(settings.files.has(ApplicationSettingsRepository.SETTINGS_PATH) and ApplicationSettingsRepository.new(settings).load().snapshot().language() == "", "and is kept")
+	check(shell.battle_speed_option.get_item_text(fast) == "快", "and 战斗速度's 快 is named again in the new language: %s" % shell.battle_speed_option.get_item_text(fast))
 	shell.free()
 	await _frames(tree, 2)
 	# As shipped: Simplified Chinese; Traditional Chinese, English, Korean, Japanese, Russian, Spanish and Portuguese in preview, listed in Settings.

@@ -16,6 +16,10 @@ func setup(p_map: WorldMapController, p_definition: ServiceDefinition, p_point: 
 	ui_layer().add_child(panel)
 
 
+func has_page() -> bool:
+	return true
+
+
 func verb() -> String:
 	return tr("看榜")
 
@@ -33,6 +37,8 @@ func interact() -> void:
 ## The panel shows the postings now.
 func refresh() -> void:
 	panel.show_postings(map.session.bounties().postings(), map.session.bounties().empty_line())
+	if panel.visible:
+		map.session.shared_ui().refresh_panel_rows()
 
 
 func take(slot: int) -> bool:

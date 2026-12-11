@@ -21,6 +21,10 @@ func setup(p_map: WorldMapController, p_definition: ServiceDefinition, p_point: 
 	ui_layer().add_child(panel)
 
 
+func has_page() -> bool:
+	return true
+
+
 func verb() -> String:
 	return tr("跳舞")
 
