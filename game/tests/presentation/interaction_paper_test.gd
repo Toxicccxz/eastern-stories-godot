@@ -188,6 +188,20 @@ func _test_panel(tree: SceneTree) -> void:
 		await tree.process_frame
 	var kind: Label = panel.find_child("Kind", true, false) as Label
 	check(kind.visible and kind.text == LONG_TITLE and kind.tooltip_text == LONG_TITLE and kind.max_lines_visible == 2 and kind.get_line_count() >= 2, "a long title wraps, two lines shown, the whole in the hover: %d lines" % kind.get_line_count())
+	# A picture the window has no room for beside the paper (its whole pixels larger than the
+	# popup: a small window) does not stand; the paper stays in the window, with its width.
+	var picture := ImageTexture.create_from_image(Image.create(PersonPortraits.FULL_SIZE.x, PersonPortraits.FULL_SIZE.y, false, Image.FORMAT_RGBA8))
+	panel.set_subject("柳淳风", true, &"", LONG_TITLE)
+	panel.set_portrait(picture)
+	panel.show_look(true)
+	panel.show_thing([], ["他是个将军。"], options)
+	for i: int in 3:
+		await tree.process_frame
+	var sheet: Control = panel.find_child("Paper", true, false) as Control
+	var huge: bool = panel.portrait_size().x + InteractionPanel.PAPER_LEAST > panel.size.x
+	check(huge and panel.portrait() == null and panel.form() == InteractionPanel.Form.PERSON, "a picture larger than the window leaves: %s in %s" % [panel.portrait_size(), panel.size])
+	check(sheet.size.x >= InteractionPanel.PAPER_LEAST - 40.0 and sheet.position.x >= 0.0 and sheet.position.x + sheet.size.x <= panel.size.x + 1.0, "the paper keeps its width, inside the window: %s" % sheet.get_rect())
+	panel.set_portrait(null)
 	# A thing: a slip, its actions plaques at its foot.
 	panel.set_subject("桃符纸", false, &"", "杂物")
 	panel.show_look(true)

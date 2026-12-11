@@ -256,6 +256,9 @@ const REASON_COLOR: Color = UiPalette.INK_SOFT
 const EDGE: float = 18.0
 ## The column a person stands in, and the narrower one of a name on its cloth.
 const SIDE: float = 236.0
+## The least the paper keeps of the window's width: a picture that would leave it less (a
+## small or narrow window, where the picture's whole pixels are large) does not stand.
+const PAPER_LEAST: float = 300.0
 const SIDE_BANNER: float = 96.0
 ## A bookmark's height and the step from one to the next; as close as CLOSE_STEP when many.
 const MARK_HEIGHT: float = 34.0
@@ -320,6 +323,8 @@ var _close: Button
 var _model: ItemModelView
 ## What the bookmarks offer now ("label:reason|…"): unchanged, nothing is rebuilt.
 var _signature: String = ""
+## The picture stands in its column (it has one, and the window has room for it and the paper).
+var _stands: bool = false
 var _options: Array[InteractionOption] = []
 var _buttons: Array[Bookmark] = []
 ## The bookmark whose page shows ("" on 查看).
@@ -1053,7 +1058,9 @@ func _arrange() -> void:
 	match _form:
 		Form.PERSON:
 			room = Rect2(Vector2.ZERO, size)
-			side = maxf(SIDE, _portrait.fit.x + 44.0)
+			var most: float = room.size.x - EDGE * 2.0 - marks_wide - PAPER_LEAST
+			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
+			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
 		Form.BANNER:
 			var wide: float = minf(BANNER_WIDTH, size.x)
 			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
@@ -1063,7 +1070,7 @@ func _arrange() -> void:
 			room = Rect2((size.x - wide) * 0.5, 0.0, wide, size.y)
 	# The paper: its sides, then its length from what the page needs.
 	var paper_x: float = room.position.x + (0.0 if slip else EDGE + side + marks_wide)
-	var paper_w: float = room.end.x - (0.0 if slip else EDGE + 2.0) - paper_x
+	var paper_w: float = maxf(room.end.x - (0.0 if slip else EDGE + 2.0) - paper_x, INSET * 2.0 + 1.0)
 	var with_model: bool = slip and _model != null and _model.visible
 	var inner: float = paper_w - INSET * 2.0
 	var kind_lines: int = 0
@@ -1165,7 +1172,7 @@ func _arrange() -> void:
 	var close_size: Vector2 = _close.get_combined_minimum_size()
 	match _form:
 		Form.PERSON:
-			_portrait.visible = _portrait.texture != null
+			_portrait.visible = _stands
 			_plate = Rect2(room.position.x + EDGE + 6.0, room.end.y - EDGE - 40.0, side - 8.0, 40.0)
 			_portrait.size = _portrait.fit
 			_portrait.position = Vector2(room.position.x + EDGE + (side - _portrait.fit.x) * 0.5, _plate.position.y - 8.0 - _portrait.fit.y)
