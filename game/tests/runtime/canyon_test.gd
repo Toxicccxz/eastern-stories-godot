@@ -85,7 +85,7 @@ func _test_data() -> void:
 
 ## Snow's 青石官道 south-west onto the clifftop, and back.
 func _test_way_in(tree: SceneTree, session: WorldSessionController) -> void:
-	_check(session.handoff_to(&"snow.outdoor", &"snow.sroad4", &"snow.sroad4", &"snow.sroad4.canyon_return").succeeded(), "on the 青石官道")
+	_check(session.handoff_to(&"snow.highway", &"snow.sroad4", &"snow.sroad4", &"snow.sroad4.canyon_return").succeeded(), "on the 青石官道")
 	var snow: WorldMapController = session.active_map() as WorldMapController
 	# TEST-ONLY: the crazy dog of the 青石官道 would start a fight (snow_south_road_test's).
 	snow.find_resident_npc(&"snow.sroad4.crazy_dog.1.character").set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS)
@@ -97,7 +97,7 @@ func _test_way_in(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(session.place_name(location) == "天驼关 · 碎石小路", "天驼关 · 碎石小路: %s" % session.place_name(location))
 	_check(Work.capture(session) != null, "Save on the clifftop")
 	_check(await MapPlaces.take_passage(tree, top, &"canyon.road.northeast"), "north-east back to Snow")
-	_check(session.active_map_id() == &"snow.outdoor" and session.player_runtime().world_location().zone_id == &"snow.sroad4", "the 青石官道")
+	_check(session.active_map_id() == &"snow.highway" and session.player_runtime().world_location().zone_id == &"snow.sroad4", "the 青石官道")
 	snow = session.active_map() as WorldMapController
 	_check(await MapPlaces.take_passage(tree, snow, &"snow.sroad4.southwest"), "and onto the clifftop again")
 

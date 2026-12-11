@@ -213,7 +213,7 @@ func _test_drift() -> void:
 
 func _test_road(tree: SceneTree, session: WorldSessionController) -> void:
 	var map := MapPlaces.enter(session, &"snow.sroad5", &"snow.sroad5.waterfog_return")
-	_check(map != null, "on 雪亭镇's south road")
+	_check(map != null, "on the 青石官道 (its own map, 路甲)")
 	if map == null:
 		return
 	var view: WorldVoxelView = await _built(tree, map)
@@ -232,7 +232,7 @@ func _test_road(tree: SceneTree, session: WorldSessionController) -> void:
 	var eye := Vector3(view._target.x, 0.0, view._target.z)
 	_check(Vector3(far.position.x, 0.0, far.position.z).distance_to(eye) <= 0.75 and Vector3(mist.position.x, 0.0, mist.position.z).distance_to(eye) <= 0.75, "both layers lie under the eye")
 	_check((material.get_shader_parameter("sky") as Color).is_equal_approx(view.lighting.environment.background_color), "they take the sky's colour of the moment")
-	_check((material.get_shader_parameter("land_centre") as Vector2).is_equal_approx(VoxelOutside.land_under(&"snow.outdoor")), "the land below is 雪亭镇's part of the world")
+	_check((material.get_shader_parameter("land_centre") as Vector2).is_equal_approx(VoxelOutside.land_under(&"snow.highway")), "the land below is the 青石官道's part of the world")
 	# The eye walks: the layers follow, the land's picture only a little (that is its distance).
 	var before: Vector3 = far.position
 	MapPlaces.release()

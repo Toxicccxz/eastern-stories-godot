@@ -50,6 +50,24 @@ func _init(
 	karma = p_karma
 
 
+## The legacy names of the eight (set("str", …) and its fellows).
+const KEYS: Array[String] = ["str", "cor", "int", "spi", "cps", "per", "con", "kar"]
+
+
+## The effective value by its legacy name (query_str() and its fellows); 0 for a name that is none.
+func effective(key: String) -> int:
+	match key:
+		"str": return effective_strength()
+		"cor": return effective_courage()
+		"int": return effective_intelligence()
+		"spi": return effective_spirituality()
+		"cps": return effective_composure()
+		"per": return effective_personality()
+		"con": return effective_constitution()
+		"kar": return effective_karma()
+	return 0
+
+
 func effective_strength() -> int:
 	return strength + force_factor + strength_modifier
 

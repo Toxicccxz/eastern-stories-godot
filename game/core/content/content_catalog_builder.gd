@@ -569,6 +569,9 @@ func _check_condition(origin: String, entry: JournalEntryDefinition) -> void:
 		JournalEntryDefinition.When.SKILL_AT_LEAST:
 			if not _skills.has(StringName(entry.key)):
 				_errors.append("%s.skill_at_least: no skill '%s'" % [origin, entry.key])
+		JournalEntryDefinition.When.ATTRIBUTE_AT_LEAST:
+			if not CharacterBaseAttributes.KEYS.has(entry.key):
+				_errors.append("%s.attribute_at_least: no attribute '%s' (one of %s)" % [origin, entry.key, CharacterBaseAttributes.KEYS])
 		JournalEntryDefinition.When.FAMILY:
 			if not _families.has(StringName(entry.key)):
 				_errors.append("%s.family: no family '%s'" % [origin, entry.key])

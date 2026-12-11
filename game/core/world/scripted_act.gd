@@ -79,6 +79,9 @@ extends RefCounted
 ##   沙盘, the world held until it is done (EpilogueDefinition);
 ## - `keep_save` true (native, 终章 A; DECISIONS「决战前存档」): the 决战前 save is written now, as
 ##   the world stands at this step (an act's first step before a point of no return: the dive);
+## - `pay` n with `short` (lines; native, 路甲, DECISIONS「路上的事」): the player pays n 文 out of
+##   their purse, change made as a shop makes it; one who has not got it hears `short` and the act
+##   ends there (nothing after it is done: no mark, no thanks);
 ## - `choose` {text, options: [{text, when?, locked?: [{when, text}], confirm?, choice?, steps?}]} (native,
 ##   势力线第一批 大会 B; DECISIONS「台上的选择」): the player picks one of the options whose `when` holds (none
 ##   holds: the step is passed over); one whose `locked` entry holds is shown greyed with that entry's text
@@ -117,7 +120,7 @@ extends RefCounted
 ##   death_stage(), inn1.c do_stuff()): the ghost lives again at the Snow temple. It is the
 ##   act's last step; the session makes the move once the act's map has had its beat
 ##   (WorldSessionController.request_reincarnation()).
-enum Kind { LINE, DAMAGE, HEAL, CONDITION, CALM, NPC_FORCE, CLOSE_DOOR, MOVE, KILL, GIVE, SET_TEMP, CLEAR_TEMP, UNMARK, WATER, SET_ROOM, CLEAR_ROOM, COMES, NPC_FLAG, HURT, MARK, NPC_MOOD, NPC_WIELD, LEAVE, REINCARNATE, BY, DROP, SUMMON, UNFOLLOW, UNTIL_PHASE, QUESTIONS, DRAIN_FORCE, TAKE, KEEP_SAVE, EPILOGUE, NPC_WOUND, CHOOSE, RESTAGE, TITLE, HOME }
+enum Kind { LINE, DAMAGE, HEAL, CONDITION, CALM, NPC_FORCE, CLOSE_DOOR, MOVE, KILL, GIVE, SET_TEMP, CLEAR_TEMP, UNMARK, WATER, SET_ROOM, CLEAR_ROOM, COMES, NPC_FLAG, HURT, MARK, NPC_MOOD, NPC_WIELD, LEAVE, REINCARNATE, BY, DROP, SUMMON, UNFOLLOW, UNTIL_PHASE, QUESTIONS, DRAIN_FORCE, TAKE, KEEP_SAVE, EPILOGUE, NPC_WOUND, CHOOSE, RESTAGE, TITLE, HOME, PAY }
 
 ## The resources receive_damage() and receive_heal() name.
 const RESOURCES: Array[String] = ["gin", "kee", "sen"]
@@ -367,7 +370,7 @@ class Step:
 	## condition: the ID and its duration.
 	var condition_id: StringName = &""
 	var duration: int = 0
-	## calm, npc_force, drain_force: the number.
+	## calm, npc_force, drain_force, pay: the number (pay: `lines` what one who cannot pay hears).
 	var value: int = 0
 	## move: where to.
 	var zone_id: StringName = &""
@@ -635,7 +638,7 @@ static func _step(reader: ContentRecordReader) -> Step:
 	var kinds: Array[String] = []
 	if ["say", "emote", "line", "whisper"].any(func(key: String) -> bool: return reader.has(key)):
 		kinds.append("line")
-	for key: String in ["damage", "hurt", "heal", "condition", "calm", "npc_force", "npc_wound", "close_door", "move", "kill", "give", "give_one_of", "set_temp", "clear_temp", "unmark", "mark", "water", "set_room", "clear_room", "comes", "npc_flag", "npc_mood", "npc_wield", "leave", "reincarnate", "by", "drop", "summon", "unfollow", "until_phase", "questions", "drain_force", "take", "keep_save", "epilogue", "choose", "restage", "title", "home"]:
+	for key: String in ["damage", "hurt", "heal", "condition", "calm", "npc_force", "npc_wound", "close_door", "move", "kill", "give", "give_one_of", "set_temp", "clear_temp", "unmark", "mark", "water", "set_room", "clear_room", "comes", "npc_flag", "npc_mood", "npc_wield", "leave", "reincarnate", "by", "drop", "summon", "unfollow", "until_phase", "questions", "drain_force", "take", "pay", "keep_save", "epilogue", "choose", "restage", "title", "home"]:
 		if reader.has(key):
 			kinds.append(key)
 	if kinds.size() != 1:
@@ -804,6 +807,18 @@ static func _step(reader: ContentRecordReader) -> Step:
 			step.value = reader.required_integer("drain_force")
 			if step.value <= 0:
 				reader.fail("drain_force", "must be positive")
+		"pay":
+			step.kind = Kind.PAY
+			step.value = reader.required_integer("pay")
+			if step.value <= 0:
+				reader.fail("pay", "must be positive")
+			for record: ContentRecordReader in reader.children("short"):
+				var short: NpcLine = NpcLine.from_record(record, true)
+				record.finish()
+				if short != null:
+					step.lines.append(short)
+			if step.lines.is_empty():
+				reader.fail("short", "says what one who cannot pay hears")
 		"by":
 			step.kind = Kind.BY
 			step.npc_id = StringName(reader.required_text("by"))

@@ -42,7 +42,7 @@
 					},
 					"text": "为首的罗七倒了，两个帮闲一哄而散。他胸前那块腰牌却是真的：背面刻着一个「逄」字，系绳上拴着绮云镇赌场的竹筹。",
 					"target": {
-						"map": "snow.outdoor",
+						"map": "snow.highway",
 						"zone": "snow.sroad3",
 						"npcs": ["native.npc.fake_disciple_head"]
 					}

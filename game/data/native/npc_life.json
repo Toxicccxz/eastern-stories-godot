@@ -252,6 +252,12 @@
 		"native.npc.luo_jianzhang": "still",
 		"native.npc.luo_yunzhou_capital": "still",
 		"native.npc.piao_zhang": "still",
-		"native.npc.qiniang": {"mode": "work", "gesture": "count", "radius": 8}
+		"native.npc.qiniang": {"mode": "work", "gesture": "count", "radius": 8},
+		"native.npc.tea_seller": {"mode": "work", "gesture": "wipe", "radius": 24},
+		"native.npc.road_carter": "still",
+		"native.npc.road_runaway": {"mode": "still", "pose": "sit_ground"},
+		"native.npc.runaway_helper": {"mode": "wander", "radius": 48},
+		"native.npc.road_soldier": "still",
+		"native.npc.road_pedlar": "still"
 	}
 }

@@ -820,7 +820,7 @@ func _ride_lines() -> void:
 	var ride: CoachLines.Ride = _rides.get(_selected)
 	if ride != null:
 		# TRANSLATORS: the 地图 page's card at a 车马行: {fare} what the ride costs, {time} how long the road takes.
-		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.fare_text(catalog, ride.fare), "time": CoachLines.duration_text(ride.minutes)}), UiPalette.GOLD)
+		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), UiPalette.GOLD)
 		# TRANSLATORS: the 地图 page's card at a 车马行: takes the cart to this place.
 		_row(tr("坐车去这里"), _ride.bind(ride)).theme_type_variation = &"ChipButton"
 	elif catalog.atlas().home_of(catalog, _here_map) == _selected:

@@ -67,6 +67,11 @@ enum When {
 	## RoadHappeningTable.key_of()) is under way on its map (CharacterState.roads) — `happening`.
 	## What a spawn's `present`, a stage prop, an act or a landmark's look asks of the road today.
 	HAPPENING,
+	## Native (路甲; DECISIONS「路上的事」): the player's attribute `key` (ES2's own names: str, cor, int,
+	## spi, cps, per, con, kar) as it stands with what is added to it (feature/attribute.c query_str():
+	## 加力 counts for strength) is `amount` or more — `attribute_at_least`: {attribute, amount}.
+	## A cart is lifted by one strong enough.
+	ATTRIBUTE_AT_LEAST,
 }
 
 const WHEN_KEYS: Dictionary[String, int] = {
@@ -75,7 +80,7 @@ const WHEN_KEYS: Dictionary[String, int] = {
 	"skill_at_least": When.SKILL_AT_LEAST, "family": When.FAMILY, "chat": When.CHAT, "zone": When.ZONE,
 	"quest": When.QUEST, "wearing": When.WEARING, "any": When.ANY, "all": When.ALL, "phase": When.PHASE,
 	"at_least": When.AT_LEAST, "not": When.NOT, "cond": When.COND, "journal": When.RECORDED,
-	"happening": When.HAPPENING,
+	"happening": When.HAPPENING, "attribute_at_least": When.ATTRIBUTE_AT_LEAST,
 }
 
 ## The `cond` conditions read since the last link_named(): each waits to become what it names.
@@ -169,6 +174,14 @@ static func _read_when_object(when: ContentRecordReader, definition: JournalEntr
 					if definition.amount <= 0:
 						skill.fail("level", "must be positive")
 					skill.finish()
+			When.ATTRIBUTE_AT_LEAST:
+				var attribute: ContentRecordReader = when.child("attribute_at_least")
+				if attribute != null:
+					definition.key = attribute.required_text("attribute")
+					definition.amount = attribute.required_integer("amount")
+					if definition.amount <= 0:
+						attribute.fail("amount", "must be positive")
+					attribute.finish()
 			When.ANY, When.ALL:
 				for part_reader: ContentRecordReader in when.children(names[0]):
 					var part := JournalEntryDefinition.new()

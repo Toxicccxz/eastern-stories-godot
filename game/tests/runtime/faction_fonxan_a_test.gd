@@ -109,7 +109,7 @@ func _test_guarding(tree: SceneTree, session: WorldSessionController) -> void:
 	session.record_journal()
 	_check(state.quests.has("faction.fonxan/hear"), "step hear done")
 	# The three on the road: friendly until called out.
-	var road: WorldMapController = MapPlaces.enter(session, &"snow.sroad2", &"snow.sroad2.academy_return")
+	var road: WorldMapController = MapPlaces.enter(session, &"snow.sroad3", &"snow.sroad3.town_entry") # the 青石官道 is its own map (路甲)
 	await _settle(tree)
 	_check(_count_in(session, &"snow.sroad3", HEAD) == 1 and _count_in(session, &"snow.sroad3", LACKEY) == 2, "罗七 and his two under the banner")
 	var boss: NpcRuntimeState = MapPlaces.npc_at(session, &"snow.sroad3.fake_head.1")

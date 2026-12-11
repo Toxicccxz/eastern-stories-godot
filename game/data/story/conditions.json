@@ -3075,6 +3075,18 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "road.lifts_cart",
+			"sources": [
+				"native: 路甲「青石官道」(计划 build/plans/路_计划.md §2 §4, owner 2026-12-10「都照推荐」; DECISIONS「路上的事」「青石官道」) — 路上的事「断了轴的货车」: 要力气. A new character's strength is 30 (NewPlayerInitializationPolicy.BIRTH_GIFT); 32 is one who has trained a little or raises 加力 (feature/attribute.c query_str())."
+			],
+			"when": {
+				"attribute_at_least": {
+					"attribute": "str",
+					"amount": 32
+				}
+			}
 		}
 
 	]

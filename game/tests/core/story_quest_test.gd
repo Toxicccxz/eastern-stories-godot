@@ -252,8 +252,8 @@ func _test_route() -> void:
 	var ways: Array[String] = []
 	for step: WorldRoute.Step in chain:
 		ways.append(String(step.portal.portal_id) if step.portal != null else String(step.service.service_id))
-	_check(ways == ["snow.inn.east", "snow.sroad4.southwest", "canyon.road.chain"], "the chain: %s" % [ways])
-	_check(chain.size() == 3 and chain[0].from_map == &"snow.inn" and chain[0].to_map == &"snow.outdoor" and chain[2].service != null and chain[2].to_map == &"canyon.pass" and chain[2].zone_id() == &"canyon.road", "each step's maps; the last is the 铁索 act")
+	_check(ways == ["snow.inn.east", "snow.sroad2.west", "snow.sroad4.southwest", "canyon.road.chain"], "the chain (through the town's west mouth onto the 青石官道, 路甲): %s" % [ways])
+	_check(chain.size() == 4 and chain[0].from_map == &"snow.inn" and chain[0].to_map == &"snow.outdoor" and chain[1].to_map == &"snow.highway" and chain[3].service != null and chain[3].to_map == &"canyon.pass" and chain[3].zone_id() == &"canyon.road", "each step's maps; the last is the 铁索 act")
 	_check(WorldRoute.next_step(catalog, &"snow.inn", &"canyon.pass").portal.portal_id == &"snow.inn.east" and WorldRoute.next_step(catalog, &"canyon.pass", &"canyon.pass") == null, "the first step; none where there already")
 	var back: Array[WorldRoute.Step] = WorldRoute.chain(catalog, &"canyon.pass", &"snow.inn")
 	_check(back.size() == 3 and back[2].to_map == &"snow.inn", "and back in three maps: %s" % [back.map(func(s: WorldRoute.Step) -> String: return String(s.to_map))])

@@ -157,6 +157,8 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 			return state.progression.combat_experience >= entry.amount
 		JournalEntryDefinition.When.SKILL_AT_LEAST:
 			return state.skills.raw_level(StringName(entry.key)) >= entry.amount
+		JournalEntryDefinition.When.ATTRIBUTE_AT_LEAST:
+			return state.attributes.effective(entry.key) >= entry.amount
 		JournalEntryDefinition.When.FAMILY:
 			return state.family.family_id == StringName(entry.key)
 		JournalEntryDefinition.When.ZONE:
