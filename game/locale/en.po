@@ -46461,3 +46461,36 @@ msgstr "You are a ghost now, standing at the Ghost Gate. Once White Impermanence
 
 msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr "The game just saved on its own: it does so when you change maps or finish a fight. The System page of the menu also has three save slots, where you can save whenever you like."
+
+msgid "身上已有 %d"
+msgstr "You carry %d"
+
+msgid "%d 级"
+msgstr "Level %d"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "Progress {progress} · Essence {cost}"
+
+msgid "身上看得见的"
+msgstr "Worn and carried"
+
+msgid "共 %d 样"
+msgstr "%d kinds"
+
+msgid "卖的东西"
+msgstr "For sale"
+
+msgid "能打听的事"
+msgstr "Things to ask about"
+
+msgid "对"
+msgstr "vs"
+
+msgid "空手"
+msgstr "Bare hands"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "Can't do right now"

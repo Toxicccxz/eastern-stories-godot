@@ -3,12 +3,18 @@ extends PanelContainer
 
 ## feature/vendor.c's goods as the player reads them: one button per good, and what the
 ## last `buy` did. VendorService gives it the goods' labels and acts on the one pressed.
+## As the interaction popup's page (DECISIONS「交互窗口」) the goods are a ledger's lines: the
+## name, dots, the price; the line read opens (its picture, what it is, how many are carried,
+## 买一把 on a plate); the purse is counted over them.
 signal purchase_requested(goods_key: String)
 
 var goods_rows: VBoxContainer
 var feedback: Label
+## What the player's purse holds, over the goods (on paper only).
+var purse: Label
 var _title: Label
-var _goods_buttons: Dictionary[String, Button] = {}
+var _goods_buttons: Dictionary[String, LedgerRow] = {}
+var _hosted: bool = false
 
 
 func _init() -> void:
@@ -17,6 +23,10 @@ func _init() -> void:
 	rows.name = "Rows"
 	add_child(rows)
 	_title = _label(rows, "Title")
+	purse = _label(rows, "Purse")
+	purse.theme_type_variation = &"MutedLabel"
+	purse.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	purse.hide()
 	goods_rows = VBoxContainer.new()
 	goods_rows.name = "Goods"
 	rows.add_child(goods_rows)
@@ -35,11 +45,10 @@ func _label(rows: VBoxContainer, node_name: String) -> Label:
 ## One button per good, in the vendor's order.
 func build_goods(keys: Array[String]) -> void:
 	for key: String in keys:
-		var button: Button = Button.new()
+		# 界面重做 3: the goods are a list, each a row; on paper, a ledger's line.
+		var button := LedgerRow.new()
 		button.custom_minimum_size = Vector2(0, 44)
-		# 界面重做 3: the goods are a list, each a row.
-		button.theme_type_variation = &"RowButton"
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.ledger = _hosted
 		button.pressed.connect(func() -> void: purchase_requested.emit(key))
 		goods_rows.add_child(button)
 		_goods_buttons[key] = button
@@ -48,7 +57,41 @@ func build_goods(keys: Array[String]) -> void:
 ## In the interaction popup the title (the keeper and the goods) says again what the frame
 ## and the rows say: it goes there.
 func hosted_in_popup(hosted: bool) -> void:
+	_hosted = hosted
 	_title.visible = not hosted
+	purse.visible = hosted and not purse.text.is_empty()
+	# On paper what the last purchase did is read over the goods (under them it would be off
+	# the page); its line is kept, so the goods do not move when it is written.
+	feedback.get_parent().move_child(feedback, goods_rows.get_index() if hosted else -1)
+	for key: String in _goods_buttons:
+		_goods_buttons[key].ledger = hosted
+
+
+## One good as its ledger line shows it (all in the shown language): its name, its price,
+## what pressing the line does (买一把), what it is, the word at the foot's left (how many are
+## carried; "" none), its item definition for the picture.
+func describe(key: String, shown_name: String, price: String, act: String, about: String, aside: String, item: StringName) -> void:
+	var row: LedgerRow = _goods_buttons.get(key)
+	if row == null:
+		return
+	row.title = shown_name
+	row.figure = price
+	row.act = act
+	row.note = about
+	row.aside = aside
+	row.item = item
+	row.queue_redraw()
+
+
+## The purse's line over the goods ("" none), in the shown language.
+func show_purse(text: String) -> void:
+	purse.text = text
+	purse.visible = _hosted and not text.is_empty()
+
+
+## A good's line (tests and the walk), or null.
+func row_of(key: String) -> LedgerRow:
+	return _goods_buttons.get(key)
 
 
 ## The title and each good's label (goods key -> label), in the shown language.

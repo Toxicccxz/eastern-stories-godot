@@ -311,6 +311,78 @@ func shown_name(thing: WorldNearbyThing) -> String:
 	return tr(thing.display_name)
 
 
+## How the popup names `thing`: [the name on its plate or its slip, a slip's item definition
+## for its turning model ("" none), the line under the name]. A person's plate has the name
+## alone; the whole short() (title, nickname) is the line under it when it says more.
+func subject(thing: WorldNearbyThing) -> Array:
+	var shown: String = shown_name(thing)
+	match thing.kind:
+		WorldNearbyThing.Kind.NPC:
+			var bare: String = tr(thing.npc.definition().display_name)
+			return [bare, &"", "" if shown == bare else shown]
+		WorldNearbyThing.Kind.ITEM:
+			var map: WorldMapController = _map()
+			var instance: ItemInstance = null if map == null else map.item_instance_index().resolve(thing.id)
+			var content: ItemContentDefinition = null if instance == null else GameContent.catalog().item(instance.item_definition_id)
+			if content != null:
+				return [shown, content.item_definition_id, tr(PlayerInventoryPanel.CATEGORY_WORDS.get(content.category, "杂物"))]
+	return [shown, &"", ""]
+
+
+## What 查看 finds on a person besides the look (DECISIONS「交互窗口」): what is seen on them
+## ([item definition id, shown name] each: what look.c shows them to wear or wield), what they
+## sell (item definition ids, a vendor's goods), what can be asked of them (the shown topics,
+## in 打听's order). Empty for anything else.
+func finds(thing: WorldNearbyThing) -> Array:
+	var seen: Array[Array] = []
+	var sold: Array[StringName] = []
+	var topics: Array[String] = []
+	var map: WorldMapController = _map()
+	if map == null or thing == null or thing.kind != WorldNearbyThing.Kind.NPC or thing.npc == null or thing.bribe_only:
+		return [seen, sold, topics]
+	var npc: NpcRuntimeState = thing.npc
+	if npc.exists_in_map and npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD:
+		for item_id: StringName in map.thefts.seen_items(npc):
+			var instance: ItemInstance = map.item_instance_index().resolve(item_id)
+			if instance != null:
+				seen.append([instance.item_definition_id, map.thefts.item_name(item_id)])
+	for service: WorldService in thing.services:
+		var shop: VendorService = service as VendorService
+		var vendor: VendorDefinition = null if shop == null else GameContent.catalog().vendor(shop.vendor_id())
+		if vendor != null:
+			for key: String in shop.sellable_keys():
+				sold.append(vendor.item_definition_id(key))
+	if map.selected_npc() == npc and map.selection.can_ask(npc):
+		for row: Array in map.shown_topics_selected():
+			topics.append(ShownText.label(tr(String(row[0]))))
+	return [seen, sold, topics]
+
+
+## What `npc` holds in hand, for a fight's question page: [item definition id, shown name],
+## [] for bare hands.
+func held_by(npc: NpcRuntimeState) -> Array:
+	var map: WorldMapController = _map()
+	if map == null or npc == null:
+		return []
+	for item_id: StringName in map.thefts.seen_items(npc):
+		if npc.character_state.equipment.has_weapon_instance(item_id):
+			var instance: ItemInstance = map.item_instance_index().resolve(item_id)
+			if instance != null:
+				return [instance.item_definition_id, map.thefts.item_name(item_id)]
+	return []
+
+
+## What the player holds in hand, as held_by() gives it.
+func held_by_player() -> Array:
+	if _session == null:
+		return []
+	for row: PlayerInventoryRowProjection in _session.player_inventory_rows():
+		if row.equipment_slot == PlayerInventoryRowProjection.EquipmentSlot.PRIMARY:
+			var content: ItemContentDefinition = GameContent.catalog().item(row.item_definition_id)
+			return [row.item_definition_id, "" if content == null else tr(content.display_name)]
+	return []
+
+
 ## The lines under the popup's title: how the thing is now (warmer) and what it is to the
 ## player, as look.c says them.
 ## The fight forecast about() worked out for `thing` last (the popup's title plate reads

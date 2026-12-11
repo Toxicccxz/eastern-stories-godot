@@ -46,6 +46,10 @@ var room: Label
 ## height: a RichTextLabel alone shows nothing once its minimum size is zeroed.
 var messages: VBoxContainer
 var close_button: Button
+## The frame's own heading (its title, 关闭) and the rule under it: hidden while the frame
+## shows the interaction popup, which has its own (DECISIONS「交互窗口」).
+var _heading_row: HBoxContainer
+var _heading_rule: ColorRect
 var _frame_layout: ResponsivePanelLayout
 var _safe: SafeAreaPresenter
 var _content: Control
@@ -244,6 +248,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 12)
 	rows.add_child(heading)
+	_heading_row = heading
 	frame_title = _label(heading, "Title")
 	frame_title.theme_type_variation = &"TitleLabel"
 	# One line, the row's width (a long title must not widen the frame past the screen); one too
@@ -278,6 +283,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	heading_rule.custom_minimum_size.y = 2
 	heading_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(heading_rule)
+	_heading_rule = heading_rule
 	mount = VBoxContainer.new()
 	mount.name = "Content"
 	# A panel of fixed size (the interaction popup) fills the frame's height.
@@ -476,6 +482,7 @@ func open_panel(title: String, content: Control, valid: Callable = Callable()) -
 	close_button.text = "关闭"
 	frame.show()
 	barrier.show()
+	_dress_frame()
 	if _host != null:
 		_host.show_look(true)
 		_apply_frame_width()
@@ -483,6 +490,15 @@ func open_panel(title: String, content: Control, valid: Callable = Callable()) -
 	ui.quarantine_movement()
 	_frame_layout.restyle_dynamic_content()
 	focus_content()
+
+
+## The interaction popup is its own window (a ledger, or a slip of paper): the frame round it
+## draws nothing and has no heading; anything else has the menu's window, titled.
+func _dress_frame() -> void:
+	var hosted: bool = _host != null
+	frame.theme_type_variation = &"BarePanel" if hosted else &"MenuWindow"
+	_heading_row.visible = not hosted
+	_heading_rule.visible = not hosted
 
 
 ## `content` becomes the popup's page (its right column), replacing the page before.
@@ -507,6 +523,7 @@ func _open_page(title: String, content: Control, valid: Callable) -> void:
 	close_button.text = "返回"
 	ui.panel_opened()
 	_frame_layout.restyle_dynamic_content()
+	_host.dress_page()
 	focus_content()
 
 
@@ -554,6 +571,9 @@ func _close_page() -> void:
 	var destination: Node = _page_parent
 	if is_instance_valid(content) and content.has_method(&"hosted_in_popup"):
 		content.call(&"hosted_in_popup", false)
+	if is_instance_valid(content):
+		# What the paper wrote in ink has its own colours again.
+		PaperTheme.undress(content)
 	_page = null
 	_page_parent = null
 	_page_valid = Callable()
@@ -592,6 +612,7 @@ func close_frame(restore: bool = true) -> void:
 		content.hide()
 		if is_instance_valid(destination):
 			content.reparent(destination, false)
+	_dress_frame()
 	if hosted:
 		_apply_frame_width()
 	ui.quarantine_movement()
@@ -636,6 +657,9 @@ func validate_open_panel() -> void:
 
 func refresh_rows() -> void:
 	_frame_layout.restyle_dynamic_content()
+	if _host != null:
+		# A page's rows made anew: their colours in ink again.
+		_host.dress_page()
 
 
 ## One row of `waits`: [line, bar, 继续 button] (the button hidden until it can hurry).
@@ -749,6 +773,9 @@ func _button(parent: Node, node_name: String, text: String, action: Callable) ->
 ## The forecast's word beside the frame's title (`verdict` a CombatForecast.Verdict; "" or -1
 ## none), `line` its full sentence as the hover.
 func set_badge(word: String, verdict: int, line: String = "") -> void:
+	if _host != null:
+		# The popup has the plate itself, at its top left.
+		_host.set_badge(word, verdict, line)
 	frame_badge.visible = not word.is_empty() and verdict >= 0
 	if not frame_badge.visible:
 		# The whole row the title's again.

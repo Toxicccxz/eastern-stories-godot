@@ -3,10 +3,12 @@ extends RefCounted
 ## 界面重做 3 (DECISIONS「界面样式」): the world's surfaces in GameTheme. The status card a
 ## slab, the name in voxel letters; the E prompt at his feet, clear of the player and of the
 ## name over his head; a said
-## line on paper; the interaction popup the menu's window with the name once (its title, and
-## the fight forecast's word on its plate beside it), its rows list rows, the open one held
-## down; a page's heading without the name again; a dangerous choice in dark lacquer, its
-## buttons under the question; the popup closing a conversation still in the box.
+## line on paper; the interaction popup its own board (DECISIONS「交互窗口」: the frame bare,
+## he stands in it, his name once on the paper with his whole title under it, the fight
+## forecast's word on its plate), its actions cloth bookmarks, the open one marked; a page's
+## heading its bookmark's word; the goods a ledger's lines; a dangerous choice in dark lacquer,
+## its buttons under the question, the two named over it; 打听 on the paper; a frame's long
+## title cut at its front; the popup closing a conversation still in the box.
 
 var assertions: int = 0
 var failures: Array[String] = []
@@ -182,37 +184,90 @@ func _test_world(tree: SceneTree) -> void:
 
 	check(hud.interact() and hud.interaction_open(), "E opens his popup")
 	var name: String = waiter.definition().short_name()
-	check(layout.frame.theme_type_variation == &"MenuWindow" and layout.frame_title.text == name and layout.frame_title.theme_type_variation == &"TitleLabel", "the menu's window, his name in voxel letters")
+	var panel: InteractionPanel = hud.interaction_panel
+	var heading: Label = panel.find_child("Heading", true, false) as Label
+	var kind: Label = panel.find_child("Kind", true, false) as Label
+	check(layout.frame.theme_type_variation == &"BarePanel" and not layout.frame_title.is_visible_in_tree() and panel.form() == InteractionPanel.Form.PERSON and panel.portrait() != null, "the popup is its own board: the frame bare, no title row, he stands in it")
+	check(heading.text == waiter.definition().display_name and heading.theme_type_variation == &"HeadingLabel" and (kind.text == name) == (name != waiter.definition().display_name), "his name the paper's title, his whole title under it when it says more: %s / %s" % [heading.text, kind.text])
+	check((panel.find_child("Paper", true, false) as Control).theme == PaperTheme.shared(), "what is on the paper is in the paper's theme")
 	var outlook: CombatOutlook = map.combat_outlook(waiter)
 	if outlook.forecast != null:
+		check(panel.badge_word() == CombatForecast.verdict_word(outlook.forecast.verdict), "the forecast's word on the board's plate: %s" % panel.badge_word())
 		check(layout.frame_badge.visible and layout.frame_badge_text.text == CombatForecast.verdict_word(outlook.forecast.verdict) and layout.frame_badge.theme_type_variation == GameTheme.verdict_plate(outlook.forecast.verdict) and not layout.frame_badge.tooltip_text.is_empty(), "the forecast's word beside it: %s" % layout.frame_badge_text.text)
 	check(not hud.interaction_panel.look_text().begins_with(name + "\n"), "查看 does not open with his name again: %s" % hud.interaction_panel.look_text().left(30))
-	await _test_long_title(tree, layout, name)
-	if outlook.forecast != null:
-		layout.set_badge(CombatForecast.verdict_word(outlook.forecast.verdict), outlook.forecast.verdict, "")
-	var buy: Button = hud.interaction_panel.button_of("购买")
-	check(buy != null and buy.theme_type_variation == &"RowButton" and not buy.button_pressed, "his rows are list rows")
-	check(hud.interaction_panel.press("购买") and buy.button_pressed and hud.interaction_panel.current() == "购买", "购买's row held down while its page shows")
-	var heading: Label = hud.interaction_panel.find_child("Heading", true, false) as Label
-	check(heading.text == "购买" and heading.theme_type_variation == &"HeadingLabel", "its heading without his name: %s" % heading.text)
+	var look: Button = panel.button_of("查看")
+	var buy: Button = panel.button_of("购买")
+	check(look is InteractionPanel.Bookmark and look.button_pressed and buy is InteractionPanel.Bookmark and not buy.button_pressed and (buy as InteractionPanel.Bookmark).accent, "his actions are cloth bookmarks, 查看 the first and the marked one, the shop's own in gold")
+	check(panel.press("购买") and buy.button_pressed and not look.button_pressed and panel.current() == "购买", "购买's bookmark marked while its page shows")
+	check(heading.text == "购买", "its heading is the bookmark's word, without his name: %s" % heading.text)
 	var page: Control = layout.page()
-	check(page is PanelContainer and page.has_theme_stylebox_override("panel") and page.get_theme_stylebox("panel") is StyleBoxEmpty, "the shop has the window for its box")
+	check(page is PanelContainer and page.has_theme_stylebox_override("panel") and page.get_theme_stylebox("panel") is StyleBoxEmpty, "the shop has the paper for its box")
+	var goods: Array[Node] = page.find_children("*", "Button", true, false).filter(func(node: Node) -> bool: return node is LedgerRow)
+	check(not goods.is_empty() and goods.all(func(node: Node) -> bool: return (node as LedgerRow).ledger and not (node as LedgerRow).title.is_empty() and not (node as LedgerRow).figure.is_empty() and not (node as LedgerRow).act.is_empty()), "the goods are a ledger's lines: a name, a price, what pressing does")
+	check((page as VendorPanel).purse.visible and (page as VendorPanel).feedback.get_index() < (page as VendorPanel).goods_rows.get_index(), "the purse and what the last purchase did are over the goods")
 	hud.dismiss_current_panel()
-	check(not buy.button_pressed, "back on 查看: no row held")
+	check(not buy.button_pressed and look.button_pressed and goods.all(func(node: Node) -> bool: return not is_instance_valid(node) or not (node as LedgerRow).ledger), "back on 查看: its bookmark marked, the goods off the paper")
 	# 攻击: dark lacquer, the buttons under the question from its left.
 	check(hud.interaction_panel.press("攻击") and hud.is_asking(), "攻击 asks first")
 	check(hud.confirm_prompt.confirm_button.theme_type_variation == &"DangerButton" and (hud.confirm_prompt.find_child("Actions", false, false) as HFlowContainer).alignment == FlowContainer.ALIGNMENT_BEGIN, "确定攻击 is dark lacquer, under the question")
+	check(panel.versus_shown() == [session.player_runtime().facts.display_name, waiter.definition().display_name] and hud.confirm_prompt.cancel_button.theme_type_variation == &"PaperButton", "the two named over the question; 取消 a wooden plaque on paper: %s" % [panel.versus_shown()])
 	hud.confirm_prompt.cancel_button.pressed.emit()
 	await tree.process_frame
+	check(hud.confirm_prompt.cancel_button.theme_type_variation.is_empty() and panel.versus_shown().is_empty(), "off the paper: the button it was, the two gone")
 	hud.dismiss_current_panel()
 	await tree.process_frame
-	# 打听 in the box, then his popup again: the box closes first, one window.
+	# 打听 on the paper: the topics a list's lines, the popup stays.
 	hud.interact()
-	check(hud.interaction_panel.press("打听") and hud.dialogue_box.is_open() and not hud.interaction_open(), "打听: the conversation in the box")
+	check(panel.press("打听") and hud.interaction_open() and not hud.dialogue_box.is_open() and panel.current() == "打听", "打听: the conversation on the paper")
+	var topics: Array[Node] = hud.ask._ask_topics.get_children()
+	check(not topics.is_empty() and topics.all(func(node: Node) -> bool: return (node as Button).theme_type_variation == &"RowButton"), "the topics are lines of the page")
+	(topics[0] as Button).pressed.emit()
+	await tree.process_frame
+	check(hud.interaction_open() and hud.ask._ask_answer_box.visible and not hud.ask._ask_answer.text.is_empty() and not hud.ask._ask_answer.text.begins_with("你向"), "the answer written under them (not ask.c's own line), the popup still open: %s" % hud.ask._ask_answer.text.left(30))
+	# A topic asked after a question (ask_confirm: the question takes the page): 取消 goes
+	# back to the topics; 问 writes the answer on the paper as any other, the popup open.
+	var asked_topic: String = String((topics[0] as Button).get_meta(&"topic"))
+	hud.questions.ask_first("真要问吗？", "问", hud.ask._ask_now.bind(asked_topic), map.can_ask_selected, hud.ask._back_to_paper, asked_topic)
+	await tree.process_frame
+	check(hud.is_asking() and hud.interaction_open() and hud.ask.shown_panel() == null, "a question before a topic takes the page")
+	hud.confirm_prompt.cancel_button.pressed.emit()
+	await tree.process_frame
+	check(not hud.is_asking() and hud.interaction_open() and hud.ask.shown_panel() != null and panel.current() == "打听", "取消: the topics again, not 查看")
+	hud.questions.ask_first("真要问吗？", "问", hud.ask._ask_now.bind(asked_topic), map.can_ask_selected, hud.ask._back_to_paper, asked_topic)
+	await tree.process_frame
+	hud.confirm_prompt.confirm_button.pressed.emit()
+	await tree.process_frame
+	check(hud.interaction_open() and hud.ask.shown_panel() != null and panel.current() == "打听" and hud.ask._ask_answer_box.visible and not hud.ask._ask_answer.text.is_empty(), "问: the answer on the paper, the popup still open: %s" % hud.ask._ask_answer.text)
+	hud.dismiss_current_panel()
+	hud.dismiss_current_panel()
+	await tree.process_frame
+	check(not hud.interaction_open(), "Esc twice: 查看, then the world")
+	# A frame's own title (a panel that is not the popup): cut at its front, never the name.
+	var bare := VBoxContainer.new()
+	hud.add_child(bare)
+	layout.open_panel(name, bare)
+	await tree.process_frame
+	check(layout.frame.theme_type_variation == &"MenuWindow" and layout.frame_title.is_visible_in_tree() and layout.frame_title.text == name and layout.frame_title.theme_type_variation == &"TitleLabel", "another panel: the menu's window, its title in voxel letters")
+	await _test_long_title(tree, layout, name)
+	layout.close_frame()
+	bare.queue_free()
+	await tree.process_frame
+	# 打听 without the popup is the box's; then his popup: the box closes first, one window.
+	# What is in reach is read again a moment after a window closes.
+	var reached: bool = false
+	for i: int in 120:
+		reached = hud.nearby.choose(waiter.character_id)
+		if reached:
+			break
+		await tree.process_frame
+	check(reached, "the waiter is in reach again once the window is closed")
+	# No frame between: with the box up, what is in reach is let go at the next refresh.
+	hud.ask.open_ask()
+	check(hud.dialogue_box.is_open() and hud.dialogue_box.hosting() and not hud.interaction_open(), "打听 outside the popup: the conversation in the box")
 	var plate: Control = hud.dialogue_box.get_node("NamePlate") as Control
 	check(plate.visible and plate.theme_type_variation == &"PlatePanel" and plate.global_position.y < (hud.dialogue_box.get_node("Box") as Control).global_position.y, "his name on a lacquer plate over the box's edge")
-	hud.interact()
-	check(hud.interaction_open() and not hud.dialogue_box.is_open(), "his popup again: the box closed, one window and one Esc")
+	var again: bool = hud.interact()
+	check(hud.interaction_open() and not hud.dialogue_box.is_open(), "his popup again: the box closed, one window and one Esc (interact %s, target %s, popup %s, box %s)" % [again, "none" if hud.nearby.target() == null else String(hud.nearby.target().id), hud.interaction_open(), hud.dialogue_box.is_open()])
 	hud.dismiss_current_panel()
 	session.queue_free()
 	await tree.process_frame

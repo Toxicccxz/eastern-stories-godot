@@ -46372,3 +46372,36 @@ msgstr "あなたは亡魂となり、鬼門関に立っています。白無常
 
 msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr "いま自動で保存されました。マップを移ったときや戦いが終わったときに保存されます。メニューの「システム」のページには保存の枠が三つあり、いつでも自分で保存できます。"
+
+msgid "身上已有 %d"
+msgstr "所持 %d"
+
+msgid "%d 级"
+msgstr "%d 級"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "習得度 {progress} · 精の消費 {cost}"
+
+msgid "身上看得见的"
+msgstr "身につけているもの"
+
+msgid "共 %d 样"
+msgstr "全 %d 種"
+
+msgid "卖的东西"
+msgstr "売り物"
+
+msgid "能打听的事"
+msgstr "尋ねられること"
+
+msgid "对"
+msgstr "対"
+
+msgid "空手"
+msgstr "素手"
+
+msgid "{action}：{reason}"
+msgstr "{action}：{reason}"
+
+msgid "眼下做不了的"
+msgstr "今はできないこと"
