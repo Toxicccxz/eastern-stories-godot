@@ -224,7 +224,7 @@ func _test_journal_finals() -> void:
 		for entry: JournalEntryDefinition in chain.entries:
 			if entry.final:
 				finals += 1
-	_assert_eq(finals, 30, "journal.json: 30 final entries over the chains that end (the 新手链, 雪亭驿的信, 门房的来历, 树上的刀痕 and 路甲's 路亭 among them; 志怪甲「火龙将军」 ends one of two ways, a chain's 历练 paid once)")
+	_assert_eq(finals, 31, "journal.json: 31 final entries over the chains that end (the 新手链, 雪亭驿的信, 门房的来历, 树上的刀痕, 路甲's 路亭 and 路乙's 南坡的潭子 among them; 志怪甲「火龙将军」 ends one of two ways, a chain's 历练 paid once)")
 	var state := CharacterState.new()
 	state.journal["green.jade/jade"] = 1
 	var finished: Array[JournalChainDefinition] = JournalLog.finished_chains(state, GameContent.catalog().journal_chains())

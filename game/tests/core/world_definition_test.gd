@@ -106,7 +106,7 @@ func _test_portals() -> void:
 	_assert_eq(south.source_map_id, SnowWorld.OUTDOOR_MAP_ID, "Snow south road starts in Snow")
 	_assert_eq(south.destination_map_id, OldPineWorld.OUTDOOR_MAP_ID, "and ends in Old Pine")
 	_assert_eq(catalog.portals_for_map(SnowWorld.OUTDOOR_MAP_ID).size(), WorldCounts.ids("snow_outdoor_portals").size(), "Snow outdoor: Inn door, Old Pine road, 野羊山 north, 卧龙岗 south, 水烟阁 west, 茅山's steps and the weapon storage's hidden way down")
-	_assert_eq(catalog.portals_for_map(OldPineWorld.OUTDOOR_MAP_ID).size(), 6, "Old Pine forest: Snow road, pine, two vine branches, cliffdown and the keep's hall door (its own map since the remap)")
+	_assert_eq(catalog.portals_for_map(OldPineWorld.OUTDOOR_MAP_ID).size(), 7, "Old Pine forest: Snow road, pine, two vine branches, cliffdown, the keep's hall door (its own map since the remap) and the slope's way south (路乙)")
 	# One map per height level (DECISIONS 3B5): every Old Pine move that is not a walk changes map.
 	for map: MapDefinition in catalog.maps():
 		if map.region_id == OldPineWorld.REGION_ID:

@@ -1065,7 +1065,8 @@
 					"killed_crime": 5,
 					"spares": {"all": [{"mark": "认了二十三个结"}, {"family": "family.huazi"}]}
 				}
-			}
+			},
+			"accept_object": [{"item": "native:oldpine/oilcloth_bundle", "accept": true, "destroys": true, "mark_giver": "交了油布包", "lines": [{"emote": "解开麻绳，把油布包里的东西倒在手上，一件一件翻过来看。"}, {"say": "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"}, {"say": "哪儿挖出来的？……北门外的田埂上。好，这条坡我们夜里去蹲几天。"}, {"emote": "把东西重新包好，朝你抱了抱拳。"}, {"say": "东西我带回衙门，失主那边，我替你说一声。这一笔，县衙记着。"}]}]
 		},
 		"choyin.npc.youngman": {
 			"inquiry": {

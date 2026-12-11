@@ -100,6 +100,12 @@
       "hair_style": "topknot", "headwear": "none", "beard": "none",
       "waist": "none", "accent": "765028", "shoes": "straw", "height": "standard", "build": "standard"
     },
+    "snow.npc.old_farmer": {
+      "note": "老农夫：六十多岁，面色黝黑，蓑衣草鞋（old_farmer.c）；ES2 里没有放进任何房间，路乙放在北门外的土地龛前；没有立绘",
+      "coat": "a8946a", "pants": "4a463e", "skin": "a87446", "hair": "b8b4ac",
+      "hair_style": "topknot", "headwear": "straw_hat", "beard": "chin_three",
+      "waist": "none", "accent": "6a4a28", "shoes": "straw", "height": "short", "build": "slim"
+    },
     "snow.npc.woodcutter": {
       "note": "樵夫（路人）：粗壮的大汉，普通樵夫的衣服，手里一把砍柴的斧头（woodcutter.c）；立绘 Muse 2026-11-05",
       "coat": "c4a594", "pants": "413536", "skin": "f4dcc3", "hair": "2d222a",

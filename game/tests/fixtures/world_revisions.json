@@ -244,6 +244,11 @@
 			"revision": "SOURCE_ENTRY_ROAD_A_V1",
 			"spawn_points": 921,
 			"fingerprint": "3ed9770b3233886bb2a99433a161832f02192c03fba363090c74211361631252"
+		},
+		{
+			"revision": "SOURCE_ENTRY_ROAD_B_V1",
+			"spawn_points": 931,
+			"fingerprint": "4f8ca5fc84c639844d500a96e53b134cca62003f3f6d14930d1f60318e66795a"
 		}
 	]
 }
