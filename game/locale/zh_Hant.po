@@ -46502,3 +46502,46 @@ msgstr "{action}：{reason}"
 
 msgid "眼下做不了的"
 msgstr "眼下做不了的"
+
+msgid "不收"
+msgstr "不收"
+
+msgid "不值钱"
+msgstr "不值錢"
+
+msgid "出没于{region}{place}一带。"
+msgstr "出沒於{region}{place}一帶。"
+
+msgid "取下"
+msgstr "取下"
+
+msgid "放上礼单"
+msgstr "放上禮單"
+
+msgid "礼单上还没有东西"
+msgstr "禮單上還沒有東西"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "禮單 {count} 件：{names}"
+
+msgid "赠"
+msgstr "贈"
+
+msgctxt "seal"
+msgid "当"
+msgstr "當"
+
+msgid "全部拿走"
+msgstr "全部拿走"
+
+msgid "还有 %d 样东西"
+msgstr "還有 %d 樣東西"
+
+msgid "拿在手上"
+msgstr "拿在手上"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "不挑：對方身上帶著的，摸到哪樣算哪樣。"
+
+msgid "下手"
+msgstr "下手"

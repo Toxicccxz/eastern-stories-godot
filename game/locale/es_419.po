@@ -46331,3 +46331,46 @@ msgstr "{action}: {reason}"
 
 msgid "眼下做不了的"
 msgstr "Por ahora no se puede"
+
+msgid "不收"
+msgstr "No se acepta"
+
+msgid "不值钱"
+msgstr "Sin valor"
+
+msgid "出没于{region}{place}一带。"
+msgstr "Visto por última vez cerca de {place}, en {region}."
+
+msgid "取下"
+msgstr "Quitar"
+
+msgid "放上礼单"
+msgstr "Añadir al regalo"
+
+msgid "礼单上还没有东西"
+msgstr "Aún no eliges ningún regalo"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Regalos ({count}): {names}"
+
+msgid "赠"
+msgstr "Regalo"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Vendido"
+
+msgid "全部拿走"
+msgstr "Tomar todo"
+
+msgid "还有 %d 样东西"
+msgstr "Quedan: %d"
+
+msgid "拿在手上"
+msgstr "En la mano"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "Sin elegir: lo que la mano encuentre entre lo que lleva encima, se vea o no."
+
+msgid "下手"
+msgstr "Robarlo"

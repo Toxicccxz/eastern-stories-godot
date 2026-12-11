@@ -46417,3 +46417,46 @@ msgstr "{action}: {reason}"
 
 msgid "眼下做不了的"
 msgstr "지금은 할 수 없는 것"
+
+msgid "不收"
+msgstr "안 받음"
+
+msgid "不值钱"
+msgstr "값어치 없음"
+
+msgid "出没于{region}{place}一带。"
+msgstr "{region} {place} 일대에 출몰."
+
+msgid "取下"
+msgstr "빼기"
+
+msgid "放上礼单"
+msgstr "선물에 올리기"
+
+msgid "礼单上还没有东西"
+msgstr "아직 고른 선물이 없음"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "선물 {count}개: {names}"
+
+msgid "赠"
+msgstr "선물"
+
+msgctxt "seal"
+msgid "当"
+msgstr "매각"
+
+msgid "全部拿走"
+msgstr "모두 가져가기"
+
+msgid "还有 %d 样东西"
+msgstr "남은 물건: %d"
+
+msgid "拿在手上"
+msgstr "손에 듦"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "가리지 않는다: 상대가 지닌 것 중 손에 잡히는 대로 가져간다."
+
+msgid "下手"
+msgstr "손대기"
