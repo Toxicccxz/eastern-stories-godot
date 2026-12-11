@@ -29,6 +29,8 @@ func hosted_in_popup(hosted: bool) -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new()) if hosted else remove_theme_stylebox_override("panel")
 	resources.theme_type_variation = &"MutedLabel" if hosted else &""
 	(get_node("Rows") as VBoxContainer).add_theme_constant_override("separation", 10 if hosted else 4)
+	# The paper is narrower than the old window: a long line of the plaque (another language) wraps.
+	(get_node("Rows/WorkButton") as Button).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if hosted else TextServer.AUTOWRAP_OFF
 
 
 func focus_default() -> void:

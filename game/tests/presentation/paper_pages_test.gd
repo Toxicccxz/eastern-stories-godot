@@ -199,7 +199,23 @@ func _test_one_thing_places(tree: SceneTree) -> void:
 	check(popup.form() == InteractionPanel.Form.BANNER, "a place named in characters: its name on the cloth")
 	popup.set_subject("Harvest Pawnshop", true)
 	check(popup.form() == InteractionPanel.Form.SLIP, "a place whose name cannot hang upright: a slip")
+	# Its one page has no plaque at the slip's foot; 返回 is where the focus rests.
+	var one: Array[InteractionOption] = [InteractionOption.new("交易", Callable())]
+	popup.size = Vector2(760, 420)
+	popup.show_look(true)
+	popup.set_look("", "Harvest Pawnshop")
+	popup.show_thing([], [], one)
+	await _frames(tree, 40)
+	var plaque: Button = popup.button_of("交易")
+	var back := popup.get_node("Close") as Button
+	check(plaque != null and not plaque.visible and back.focus_mode == Control.FOCUS_ALL, "a slip with one page: no plaque, 返回 takes the focus")
+	popup.focus_default()
+	check(back.has_focus(), "nothing else to press: the focus rests on 返回")
 	popup.single = false
+	popup.set_subject("Paper Seal", false)
+	popup.show_thing([], [], one)
+	await _frames(tree, 4)
+	check(popup.button_of("交易").visible and back.focus_mode == Control.FOCUS_NONE, "a thing's slip keeps its plaque")
 	popup.set_subject("Stray Dog", true)
 	check(popup.form() == InteractionPanel.Form.BANNER, "one with several things to do keeps the board and its bookmarks")
 	popup.queue_free()

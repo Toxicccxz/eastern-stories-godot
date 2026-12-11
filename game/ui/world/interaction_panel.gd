@@ -465,8 +465,14 @@ func _init() -> void:
 	_close.flat = true
 	_close.focus_mode = Control.FOCUS_NONE
 	var bare := StyleBoxEmpty.new()
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		_close.add_theme_stylebox_override(state, bare)
+	# Under the focus (only where it can take it: a slip without plaques): a red stroke.
+	var under := StyleBoxFlat.new()
+	under.bg_color = Color(0, 0, 0, 0)
+	under.border_color = UiPalette.LACQUER
+	under.border_width_bottom = 2
+	_close.add_theme_stylebox_override("focus", under)
 	_close.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
 	_close.pressed.connect(func() -> void: close_asked.emit())
 	InputGlyphs.decorate(_close, &"ui_cancel")
@@ -917,7 +923,8 @@ func _focus_row(from: int) -> void:
 		var button: Bookmark = _buttons[(from + step) % count]
 		if not button.disabled and FocusNav.give(button):
 			return
-	FocusNav.give(_look_mark)
+	if not FocusNav.give(_look_mark):
+		FocusNav.give(_close)
 
 
 ## The bookmark whose page shows is marked (red, further out): 查看's own without a page.
@@ -1038,6 +1045,11 @@ func _show_model() -> void:
 		_sheet.add_child(_model)
 	_model.show_item(_item)
 	_model.show()
+
+
+## A slip that shows the one page of a place that does one thing: no plaque at its foot.
+func _bare() -> bool:
+	return _form == Form.SLIP and single and _buttons.size() <= 1
 
 
 ## A slip's actions lie on its paper (over it); a ledger's bookmarks under the paper's edge.
@@ -1214,12 +1226,16 @@ func _arrange() -> void:
 			var button: Bookmark = _buttons[index]
 			button.position = at + plaque_at[index]
 			button.size = Vector2(minf(button.wanted().x, plaque_line), PLAQUE_TALL)
-			button.visible = true
+			# The one page of a place that does one thing has no plaque: it would name the
+			# page already shown and do nothing when pressed.
+			button.visible = not _bare()
 			button.modulate.a = 1.0 if shown >= _wanted - 1.0 else 0.0
 		_close.position = Vector2(end - close_wide, paper_y + _wanted - FOOT - 36.0)
 		_close.size = Vector2(close_wide, 32.0)
 		_close.visible = shown >= _wanted - 1.0
 		_close.add_theme_color_override("font_color", UiPalette.INK_SOFT)
+		# With no plaque, 返回 is where keys and pad rest when the page holds nothing to press.
+		_close.focus_mode = Control.FOCUS_ALL if _bare() else Control.FOCUS_NONE
 		_board = Rect2()
 	else:
 		var marks: Array[Bookmark] = []
@@ -1234,6 +1250,7 @@ func _arrange() -> void:
 			marks[index].visible = true
 			marks[index].modulate.a = clampf((paper_y + shown - marks[index].position.y) / maxf(marks[index].size.y, 1.0), 0.0, 1.0)
 		_close.remove_theme_color_override("font_color")
+		_close.focus_mode = Control.FOCUS_NONE
 		_close.visible = true
 		# The board: the whole room for one who stands in it, as tall as its paper for a name.
 		_board = room
