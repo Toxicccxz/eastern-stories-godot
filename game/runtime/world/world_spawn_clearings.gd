@@ -19,6 +19,10 @@ static func note(session: WorldSessionController) -> void:
 		var map: WorldMapController = session.resident_map(spawn.map_id) as WorldMapController
 		if map != null and cleared(map, spawn.spawn_id):
 			player.state.marks[spawn.cleared_mark] = 1
+			# The picture's props that read the mark (DECISIONS「舞台道具」: the spade the beaten men
+			# left) change now, in front of the player, as after an act's mark.
+			if map == session.active_map():
+				WorldStoryPresence.stage_props(session, map)
 
 
 ## None of the spawn's NPCs on `map` stands (there is at least one, and each is down,

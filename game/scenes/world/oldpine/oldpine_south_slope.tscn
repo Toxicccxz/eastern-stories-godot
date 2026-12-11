@@ -214,7 +214,7 @@ text = "烧纸的老农 · 搭话"
 horizontal_alignment = 1
 
 [node name="PoolWaterPoint" type="Marker2D" parent="."]
-position = Vector2(2408, 1010)
+position = Vector2(2440, 1044)
 script = ExtResource("service")
 service_id = &"oldpine.south_slope.pool.water"
 
@@ -516,7 +516,7 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(720, 1968)
-metadata/look = {"kind": "shrine_niche", "broken": true, "roof": "6e6a5e", "base": "7a766a", "plinth": "66625a", "robe": "8a8478", "cloth": "8c8474", "wood": "5a4a36"}
+metadata/look = {"kind": "shrine_niche", "broken": true, "roof": "6e6a5e", "base": 0.4, "plinth": "66625a", "robe": "8a8478", "cloth": "8c8474", "wood": "5a4a36"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
@@ -581,7 +581,7 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]
 position = Vector2(2288, 2608)
-metadata/look = {"kind": "mound", "height": 0.22, "grass": "5e4a32", "colors": ["5a4630", "66503a", "4e3c28"], "present": {"all": [{"any": [{"happening": "oldpine.south_slope/earth"}, {"all": [{"happening": "oldpine.south_slope/lamps"}, {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}, {"all": [{"mark": "跟埋东西的动了手"}, {"mark": "埋东西的倒了"}]}, {"mark": "田埂上埋了东西"}]}]}]}, {"not": {"any": [{"mark": "挖了油布包"}, {"mark": "田埂的坑空了"}]}}]}}
+metadata/look = {"kind": "mound", "height": 0.22, "grass": "5e4a32", "colors": ["5a4630", "66503a", "4e3c28"], "present": {"all": [{"any": [{"happening": "oldpine.south_slope/earth"}, {"all": [{"happening": "oldpine.south_slope/lamps"}, {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}, {"all": [{"mark": "埋东西的倒了"}, {"not": {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}]}}]}, {"mark": "田埂上埋了东西"}, {"not": {"phase": ["night", "midnight"]}}]}]}]}, {"not": {"any": [{"mark": "挖了油布包"}, {"mark": "田埂的坑空了"}]}}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]

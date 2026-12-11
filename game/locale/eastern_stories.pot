@@ -37469,7 +37469,7 @@ msgstr ""
 #. oldpine.south_slope.lamps act.acts.steps.line
 #: data/oldpine/world.json
 msgid ""
-"田埂上晃着两点灯火。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
+"田埂上亮着两点灯火：一盏搁在埂上，一盏提在手里。两个汉子一个提灯，一个拿锹，正往田埂边上的土里埋一只油布包。\n"
 msgstr ""
 
 #. oldpine.south_slope.lamps act.acts.steps.choose.text
@@ -52080,7 +52080,7 @@ msgstr ""
 
 #. choyin.npc.yamen_po accept_object.lines.say
 #: data/choyin/npcs.json
-msgid "银锁片背面有个「姚」字——北大街姚家上个月报过失窃，丢的就是孩子的长命锁。"
+msgid "银锁片背面有个「姚」字——福林大街的老姚布庄上个月报过失窃，丢的就是孩子的长命锁。"
 msgstr ""
 
 #. choyin.npc.yamen_po accept_object.lines.say

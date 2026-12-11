@@ -40,7 +40,7 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
 	_test_table()
-	for test: Callable in [_test_both_ends, _test_toll_paid, _test_toll_left, _test_toll_word, _test_toll_fought, _test_lamps_shouted, _test_lamps_watched, _test_earth_by_day, _test_paper, _test_pool_and_falls]:
+	for test: Callable in [_test_both_ends, _test_toll_paid, _test_toll_left, _test_toll_word, _test_toll_fought, _test_toll_struck, _test_lamps_shouted, _test_lamps_watched, _test_lamps_fought, _test_lamps_by_daylight, _test_earth_by_day, _test_paper, _test_pool_and_falls]:
 		var session: WorldSessionController = await _session(tree)
 		await test.call(tree, session)
 		session.free()
@@ -53,7 +53,7 @@ func _test_data() -> void:
 	for zone_id: StringName in [PINES, POOL, TERRACES, FOOT]:
 		_check(catalog.zone(zone_id) != null and catalog.zone(zone_id).map_id == SLOPE, "%s is the south slope's" % zone_id)
 	_check(catalog.room(&"native:oldpine/south_pines").short == "松林坡道" and catalog.room(&"native:oldpine/south_foot").short == "北门外", "its rooms are native")
-	_check(catalog.room(&"es2:d/oldpine/spath4").long.contains("似乎已经到了尽头") or not catalog.room(&"es2:d/oldpine/spath4").long.is_empty(), "spath4's own text as it was")
+	_check(catalog.room(&"es2:d/oldpine/spath4").long.contains("这是一条笔直的坡道，北高南低") and catalog.room(&"es2:d/oldpine/spath4").exits().keys() == ["south"], "spath4.c's own text and its one exit as they were (its way to the 北门 is commented out there)")
 	var down: PortalDefinition = catalog.portal(&"oldpine.spath4.south")
 	var up: PortalDefinition = catalog.portal(&"oldpine.south_slope.north")
 	_check(down != null and down.destination_zone_id == PINES and up != null and up.destination_zone_id == UPPER, "老松岭's slope and the south slope lead to each other")
@@ -77,7 +77,7 @@ func _test_table() -> void:
 	_check(table != null and table.one_in == 3 and table.happenings.size() == 4, "the slope's table: about one walk in three")
 	if table == null:
 		return
-	_check(table.happening(&"lamps").when != null and table.happening(&"earth").when != null and table.happening(&"toll").when == null and table.happening(&"paper").when == null, "the lamps by night and their earth by day; the others any hour")
+	_check(table.happening(&"lamps").when != null and table.happening(&"earth").when != null and table.happening(&"toll").when == null and table.happening(&"paper").when != null, "the lamps by night, their earth and the old farmer by day (天黑以前进城去); 柴税 any hour")
 	_check(table.happening(&"toll").passes == ["柴担还在路边", "樵夫回来了"] and table.happening(&"lamps").passes == ["田埂上埋了东西", "田埂的坑空了"] and table.happening(&"earth").passes == ["田埂的坑空了"] and table.happening(&"paper").passes == ["土地龛前的纸灰"], "what leaving each does, by marks")
 	var nothing: Callable = func(_entry: JournalEntryDefinition) -> bool: return false
 	# 柴税 left: the load by the road, then the 樵夫 back.
@@ -137,15 +137,17 @@ func _test_toll_paid(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_first(session, PINES, WOODCUTTER) != null and _count_in(session, PINES, BANDIT) == 2, "the 樵夫 and two 探哨 at the first bend")
 	var thicket: WorldDoor = slope.door(&"oldpine.south_slope.thicket")
 	await _use(tree, slope, &"oldpine.south_slope.toll", PINES, false)
-	_check(_said(_recent(ui, 8), "三十文") and _index(ui, "「常老大那里") < 0, "the tax asked; no word to say for one who never paid 常老大")
+	await _asked(tree, ui)
+	_check(_said(_recent(ui, 8), "三十文") and ui.is_asking() and _index(ui, "「这三十文我替他给。」") >= 0 and _index(ui, "「常老大那里") < 0, "the tax asked; no word to say for one who never paid 常老大")
+	_check(_value(session) < 30, "a new character has not thirty 文")
 	_check(await _choose(tree, ui, "「这三十文我替他给。」"), "paying offered")
 	_close_box(ui)
-	if _value(session) < 30 and not state.marks.has("替樵夫给了柴税"):
-		_check(_said(_recent(ui, 4), "凑不出三十文") and _count_in(session, PINES, BANDIT) == 2, "too poor: said, nothing settled")
-		Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 80, &"000-test-slope-coins") # TEST-ONLY
-		await _use(tree, slope, &"oldpine.south_slope.toll", PINES, false)
-		_check(await _choose(tree, ui, "「这三十文我替他给。」"), "asked again")
-		_close_box(ui)
+	_check(_said(_recent(ui, 4), "凑不出三十文") and _count_in(session, PINES, BANDIT) == 2 and not state.marks.has("替樵夫给了柴税"), "too poor: said, nothing settled")
+	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 80, &"000-test-slope-coins") # TEST-ONLY
+	await _use(tree, slope, &"oldpine.south_slope.toll", PINES, false)
+	_check(await _choose(tree, ui, "「这三十文我替他给。」"), "asked again")
+	_close_box(ui)
+	_check(_value(session) == 50, "thirty 文 paid, once")
 	_check(state.marks.get("替樵夫给了柴税", 0) == 1 and _count_in(session, PINES, BANDIT) == 0, "paid: the two go up into the trees")
 	_check(state.marks.get("樵夫谢过了", 0) == 1 and state.marks.get("南坡的潭子", 0) == 1 and _said(_recent(ui, 10), "顺着水声往东钻"), "he tells of the pool: %s" % [_recent(ui, 6)])
 	await _settle(tree)
@@ -240,6 +242,37 @@ func _test_toll_fought(tree: SceneTree, session: WorldSessionController) -> void
 	_check(state.marks.get("樵夫谢过了", 0) == 1 and state.marks.get("南坡的潭子", 0) == 1, "the 樵夫 thanks, and tells of the pool")
 
 
+## 柴税, the two fallen on unasked (攻击, not the scene's word): beaten all the same. The slope left before
+## the 樵夫 is spoken to: he thanks the next time (复查: the thanks was lost, the beating not known).
+func _test_toll_struck(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	state.roads[TOLL] = 1
+	var slope: WorldMapController = await _enter(tree, session, PINES, &"oldpine.south_slope.pines.north_entry")
+	var woodcutter: NpcRuntimeState = _first(session, PINES, WOODCUTTER)
+	_check(woodcutter != null and GameContent.catalog().spawn(woodcutter.spawn_id).stays and not slope.npc_life.random_move(woodcutter), "the 樵夫 keeps to his bend: his chat's random_move() does nothing here")
+	_check(not GameContent.catalog().spawn(&"snow.herbshop_house.herbshop.woodcutter").stays if GameContent.catalog().spawn(&"snow.herbshop_house.herbshop.woodcutter") != null else true, "ES2's own spawns wander as they did")
+	RealFight.ready_player(session, Arrival.exploring(&"main.chapter2"))
+	for round: int in 2:
+		var bandit: NpcRuntimeState = _standing(session, PINES, BANDIT)
+		if bandit == null:
+			break
+		var beside: Vector2 = MapPlaces.spot(slope, PINES, slope.npcs.runtime_body_for_character(bandit.character_id).global_position, 64.0)
+		_check(beside.is_finite() and slope.place_player(PINES, beside), "TEST-ONLY: beside a 探哨")
+		await tree.physics_frame
+		slope.select_npc(bandit.character_id)
+		_check(slope.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "fallen on unasked")
+		var steps: int = RealFight.fight_out(session, true)
+		await _settle(tree)
+		_check(steps < RealFight.MAX_STEPS and RealFight.player_stands(session), "fought out (%d steps)" % steps)
+	session.record_journal()
+	_check(not state.marks.has("跟柴税的喽啰动了手") and state.marks.get("柴税的喽啰倒了", 0) == 1 and _standing(session, PINES, BANDIT) == null, "both down without the scene's word: %s" % [state.marks.keys()])
+	await _enter(tree, session, UPPER, &"oldpine.outdoor.slope.south_return")
+	_check(RoadHappenings.is_over(state, TOLL) and not state.marks.has("樵夫谢过了"), "beaten: over as the slope is left, the 樵夫 not yet spoken to")
+	slope = await _enter(tree, session, PINES, &"oldpine.south_slope.pines.north_entry")
+	await _use(tree, slope, &"oldpine.south_slope.toll", PINES)
+	_check(state.marks.get("樵夫谢过了", 0) == 1 and state.marks.get("南坡的潭子", 0) == 1, "he thanks the next time, and tells of the pool")
+
+
 ## The lamps, shouted off: the bundle dug and kept; the two come back for it by night and are given it.
 func _test_lamps_shouted(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
@@ -304,6 +337,59 @@ func _test_lamps_watched(tree: SceneTree, session: WorldSessionController) -> vo
 	_check(_count_in(session, TERRACES, DIGGER) == 0, "handed in: nobody comes looking")
 
 
+## The lamps, gone at: both fall on the player, beaten they leave their spade; the earth shows at once,
+## is dug, and nobody comes looking for it afterwards.
+func _test_lamps_fought(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var ui: SharedGameplayUI = session.shared_ui()
+	_night(session)
+	state.roads[LAMPS] = 1
+	var slope: WorldMapController = await _enter(tree, session, TERRACES, &"oldpine.south_slope.terraces.farmer.2")
+	_check(not _prop_on(slope, "mound"), "no mound while they are still digging")
+	RealFight.ready_player(session, Arrival.exploring(&"main.chapter2"))
+	await _use(tree, slope, &"oldpine.south_slope.lamps", TERRACES, false)
+	_check(await _choose(tree, ui, "上去动手。"), "going at them offered")
+	_close_box(ui)
+	for second: int in 4:
+		if session.combat_encounter_coordinator().has_active_encounter():
+			break
+		session.advance_npc_heartbeat(1.0)
+		await _settle(tree)
+	_check(session.combat_encounter_coordinator().has_active_encounter() and _against(session, slope, DIGGER) == 2, "both fall on the player: %d" % _against(session, slope, DIGGER))
+	var steps: int = RealFight.fight_out(session)
+	await _settle(tree)
+	session.advance_npc_heartbeat(1.0)
+	await _settle(tree)
+	session.record_journal()
+	_check(steps < RealFight.MAX_STEPS and RealFight.player_stands(session) and state.marks.get("埋东西的倒了", 0) == 1 and _count_in(session, TERRACES, DIGGER) == 0, "beaten, they run (%d steps)" % steps)
+	_check(_prop_on(slope, "mound"), "the new-turned earth shows as the mark is set, not a walk later")
+	var earth: ActService = slope.service(&"oldpine.south_slope.fresh_earth") as ActService
+	_check(earth != null and earth.offers_player(), "and can be dug")
+	await _use(tree, slope, &"oldpine.south_slope.fresh_earth", TERRACES)
+	_check(not _carried(session, BUNDLE).is_empty(), "dug: the bundle in hand")
+	await _enter(tree, session, UPPER, &"oldpine.outdoor.slope.south_return")
+	_night(session)
+	await _enter(tree, session, TERRACES, &"oldpine.south_slope.terraces.farmer.2")
+	_check(_count_in(session, TERRACES, DIGGER) == 0, "the beaten two do not come looking")
+
+
+## The lamps drawn by night and outstayed: with the daylight the two are gone (not beaten) and the earth is there.
+func _test_lamps_by_daylight(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	_night(session)
+	state.roads[LAMPS] = 1
+	var slope: WorldMapController = await _enter(tree, session, TERRACES, &"oldpine.south_slope.terraces.farmer.2")
+	var earth: ActService = slope.service(&"oldpine.south_slope.fresh_earth") as ActService
+	_check(_count_in(session, TERRACES, DIGGER) == 2 and earth != null and not earth.offers_player(), "by night: the two, nothing to dig")
+	session.wait_until_phase([&"noon"])
+	await _settle(tree)
+	session.record_journal()
+	_check(_count_in(session, TERRACES, DIGGER) == 0 and not state.marks.has("埋东西的倒了"), "by daylight they are gone, and nobody was beaten")
+	_check(earth.offers_player(), "what they buried is there to dig")
+	await _use(tree, slope, &"oldpine.south_slope.fresh_earth", TERRACES)
+	_check(state.marks.get("挖了油布包", 0) == 1 and not _carried(session, BUNDLE).is_empty(), "dug by day")
+
+
 ## The same thing found by day: only the earth, dug at once.
 func _test_earth_by_day(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
@@ -324,7 +410,8 @@ func _test_earth_by_day(tree: SceneTree, session: WorldSessionController) -> voi
 	_check(_count_in(session, TERRACES, DIGGER) == 2, "the two come looking all the same")
 	RealFight.ready_player(session, Arrival.exploring(&"main.chapter2"))
 	await _use(tree, slope, &"oldpine.south_slope.lamps", TERRACES, false)
-	_check(_index(ui, "把油布包还给他们。") < 0, "nothing to give back")
+	await _asked(tree, ui)
+	_check(ui.is_asking() and _index(ui, "「没见过什么东西。」") >= 0 and _index(ui, "把油布包还给他们。") < 0, "nothing to give back")
 	_check(await _choose(tree, ui, "「没见过什么东西。」"), "denying offered")
 	_close_box(ui)
 	for second: int in 4:
@@ -399,14 +486,16 @@ func _test_pool_and_falls(tree: SceneTree, session: WorldSessionController) -> v
 	var before: int = ui.log_lines().size()
 	var result: PracticeResult = session.martial_arts().practice(&"unarmed")
 	_check(result != null and result.success, "柳家拳 practised under the falls")
-	if result != null and result.success and PracticeSpotDefinition.adds(result.improvement_amount, 150):
-		_check(state.marks.get("瀑下练掌", 0) == 1 and _said(ui.log_lines().slice(before), "每一掌的劲都比平日匀"), "the first time is told")
-		session.record_journal()
-		_check(state.journal.has("oldpine.south_slope.pool/falls"), "and written down: the chain ends")
+	_check(result != null and PracticeSpotDefinition.adds(result.improvement_amount, 150), "enough gained for half as much again to show")
+	_check(state.marks.get("瀑下练掌", 0) == 1 and _said(ui.log_lines().slice(before), "每一掌的劲都比平日匀"), "the first time is told")
+	session.record_journal()
+	_check(state.journal.has("oldpine.south_slope.pool/falls"), "and written down: the chain ends")
 	# Water from the pool.
 	state.recovery.water = 0
-	var water: WorldService = slope.service(&"oldpine.south_slope.pool.water")
-	_check(water != null, "the pool's water is a water point")
+	var water: WaterService = slope.service(&"oldpine.south_slope.pool.water") as WaterService
+	_check(water != null and slope.place_player(POOL, MapPlaces.service_spot(slope, &"oldpine.south_slope.pool.water")), "TEST-ONLY: at the pool's edge")
+	await _settle(tree)
+	_check(water != null and water.available(), "the pool's water can be drunk and drawn")
 	# The 荒龛.
 	_check(slope.place_player(PINES, MapPlaces.spot(slope, PINES, Vector2(790, 1990))), "TEST-ONLY: at the third bend")
 	await _settle(tree)
@@ -430,6 +519,39 @@ func _against(session: WorldSessionController, map: WorldMapController, definiti
 			if npc != null and npc.definition().definition_id == definition_id:
 				found += 1
 	return found
+
+
+## The lines before a choice read out, so that the choice stands asked (its options are offered only then).
+func _asked(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	if not ui.is_asking():
+		_close_box(ui)
+		await _settle(tree)
+
+
+## Whether the map's staged prop of `kind` (a Furnishing with `present` / `until`) is on the stage now.
+func _prop_on(map: WorldMapController, kind: String) -> bool:
+	var furnishings: Node = map.get_node_or_null("Furnishings")
+	if furnishings == null:
+		return false
+	for node: Node in furnishings.get_children():
+		var look: Dictionary = node.get_meta("look", {})
+		if String(look.get("kind", "")) == kind and WorldStoryPresence.is_staged_look(look):
+			return not bool(node.get_meta("staged_off", false))
+	return false
+
+
+## One of `definition_id` in the zone still on its feet.
+func _standing(session: WorldSessionController, zone_id: StringName, definition_id: StringName) -> NpcRuntimeState:
+	var map: WorldMapController = session.world_map_of(MapPlaces.map_of(zone_id))
+	if map == null:
+		return null
+	for npc: NpcRuntimeState in map.resident_npcs():
+		if (
+			npc.exists_in_map and npc.world_location().zone_id == zone_id and npc.definition().definition_id == definition_id
+			and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and not npc.has_flag(NpcDefinition.FLAG_GONE)
+		):
+			return npc
+	return null
 
 
 func _night(session: WorldSessionController) -> void:
