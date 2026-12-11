@@ -9,10 +9,17 @@ extends Control
 ## carries a red edge and the 本程 seal; another character's is a shade darker. With 存档 or
 ## 读档 under the hand the slips that row can use light up.
 ##
-## Drawn here, read by nobody's hand (the slot list still does the saving and loading); the
-## accessors say what is drawn and where.
+## The slot list's choice is made on these slips (DECISIONS「存档栏」): choose() puts the list's
+## rows in the slips' place — the ones that can be used lit, the one under the hand lifted,
+## the others dimmed — and the heading asks where to. The SlotListPanel lays its buttons over
+## the slips and tells the paper which one the hand is on; the paper only draws. A save being
+## written is a brush going across its slip (write()), a save made a 已存 stamped on it
+## (stamp()). `slips_only` is the same paper without a journey: a heading and the slips (the
+## title's 读取存档, a pause without the 系统 page).
 
 enum Lit { NONE, SAVE, LOAD }
+## What the slips are chosen for.
+enum Purpose { SAVE, LOAD }
 ## How many lines a slip holds, by its height.
 enum Tier { FOUR, THREE, TWO, ONE }
 
@@ -37,6 +44,18 @@ const NAME_SIZE_LOW: int = 28
 const LOW: float = 430.0
 const DEAL_EACH: float = 0.07
 const DEAL_SECONDS: float = 0.3
+## The slip under the hand lifts this far, in this long.
+const LIFT: float = 2.0
+const LIFT_SECONDS: float = 0.14
+## The brush crosses a slip being written in this long, again and again; the stamp lands in
+## this long and throws a ring for RING_SECONDS more.
+const SWEEP_SECONDS: float = 0.7
+const STAMP_SECONDS: float = 0.24
+const RING_SECONDS: float = 0.35
+const STAMP_SIZE: int = 30
+## A sheet of slips alone: its heading's size and the room at its foot (返回 stands there).
+const SHEET_HEAD: int = 40
+const SHEET_FOOT: float = 48.0
 
 var _overview: ApplicationPauseOverview
 var _face: Texture2D
@@ -47,6 +66,41 @@ var _deal: float = INF
 var _fitted: Dictionary[String, String] = {}
 ## The SHAPES row in use; -1: not yet found for this size and these words.
 var _shape: int = -1
+## A heading and the slips, no journey (the title's 读取存档); `sheet_title` is the heading.
+var slips_only: bool = false:
+	set(value):
+		slips_only = value
+		_shape = -1
+		queue_redraw()
+var sheet_title: String = "":
+	set(value):
+		sheet_title = value
+		queue_redraw()
+## The slot list's rows while a slot is chosen here, each with the heading that replaces its
+## slot's name ("" for none), whether it can be picked, and its place's miniature.
+var _choice: Array[GameSaveSlotSummary] = []
+var _choice_headings: Array[String] = []
+var _choice_usable: Array[bool] = []
+var _choice_pictures: Array[Texture2D] = []
+var _choosing: bool = false
+var _purpose: Purpose = Purpose.SAVE
+## Where each of those rows lies among the slips: the slots' own order (the list's may be
+## another), so a slip stays where it lay when the choice begins.
+var _places := PackedInt32Array()
+## The slip under the hand (-1: none), how far each slip is lifted, the slip a question is
+## asked about.
+var _pointed: int = -1
+var _lifts := PackedFloat32Array()
+var _asked: int = -1
+## The slot a save is being written to, and how far across its slip the brush is.
+var _writing: StringName = &""
+var _sweep: float = 0.0
+## The slot whose slip carries 已存, and the seconds since it was stamped (INF: it lies there).
+var _stamped: StringName = &""
+var _stamp_clock: float = INF
+## Held for as long as the paper draws with it: a font nobody holds is freed with the frame
+## that drew it, and its glyphs are blocks (the title, where no other page has it).
+var _brush: Font
 
 
 func _init() -> void:
@@ -59,9 +113,17 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED or what == NOTIFICATION_THEME_CHANGED:
 		_fitted.clear()
 		_shape = -1
+		_brush = GameTheme.brush_font()
 		queue_redraw()
 	elif what == NOTIFICATION_RESIZED:
 		_shape = -1
+	elif what == NOTIFICATION_READY:
+		# Ticking only while something on it moves.
+		set_process(_moves())
+	elif what == NOTIFICATION_VISIBILITY_CHANGED:
+		if not is_visible_in_tree():
+			_stamped = &""
+			_stamp_clock = INF
 
 
 func fill(overview: ApplicationPauseOverview) -> void:
@@ -77,11 +139,224 @@ func fill(overview: ApplicationPauseOverview) -> void:
 			if row.state == GameSaveSlotSummary.State.READY:
 				pictures[row.slot_id] = picture_of(row.zone_id)
 	_pictures = pictures
+	if _brush == null:
+		_brush = GameTheme.brush_font()
 	queue_redraw()
 
 
 func overview() -> ApplicationPauseOverview:
 	return _overview
+
+
+# --- a slot chosen on the slips ---
+
+
+## The slot list's rows take the slips' place: `rows` in the list's order, `headings[i]`
+## instead of row i's slot name where it is not empty (上一份自动存档), `usable[i]` whether it
+## can be picked.
+func choose(rows: Array[GameSaveSlotSummary], headings: Array[String], usable: Array[bool], purpose: Purpose) -> void:
+	_choice = rows.duplicate()
+	_choice_headings = headings.duplicate()
+	_choice_usable = usable.duplicate()
+	_choice_pictures.clear()
+	for row: GameSaveSlotSummary in _choice:
+		_choice_pictures.append(picture_of(row.zone_id) if row.state == GameSaveSlotSummary.State.READY else null)
+	_purpose = purpose
+	_choosing = true
+	var order: Array[int] = []
+	for index: int in _choice.size():
+		order.append(index)
+	# A heading's row (上一份自动存档) lies right after its slot's own.
+	var key: Callable = func(index: int) -> int: return ApplicationPauseOverview.rank(_choice[index].slot_id) * 2 + (0 if _choice_headings[index].is_empty() else 1)
+	order.sort_custom(func(a: int, b: int) -> bool: return key.call(a) < key.call(b) or (key.call(a) == key.call(b) and a < b))
+	_places.resize(_choice.size())
+	for place: int in order.size():
+		_places[order[place]] = place
+	_pointed = -1
+	_asked = -1
+	_lifts.resize(_choice.size())
+	_lifts.fill(0.0)
+	_fitted.clear()
+	_shape = -1
+	if _brush == null:
+		_brush = GameTheme.brush_font()
+	queue_redraw()
+
+
+## The slips say the slots as they are again.
+func rest() -> void:
+	if not _choosing:
+		return
+	_choosing = false
+	_choice.clear()
+	_choice_headings.clear()
+	_choice_usable.clear()
+	_choice_pictures.clear()
+	_pointed = -1
+	_asked = -1
+	_fitted.clear()
+	_shape = -1
+	queue_redraw()
+
+
+func choosing() -> bool:
+	return _choosing
+
+
+func purpose() -> Purpose:
+	return _purpose
+
+
+## The slip under the hand (-1: none).
+func point(index: int) -> void:
+	if _pointed == index:
+		return
+	_pointed = index
+	if not SystemPage.moving():
+		for at: int in _lifts.size():
+			_lifts[at] = 1.0 if at == _pointed else 0.0
+	else:
+		set_process(true)
+	queue_redraw()
+
+
+func pointed() -> int:
+	return _pointed
+
+
+## The slip a question is asked about (-1: none): the answer is given on it.
+func ask(index: int) -> void:
+	if _asked == index:
+		return
+	_asked = index
+	queue_redraw()
+
+
+func asked() -> int:
+	return _asked
+
+
+## A save is being written to `slot_id` (&"": none is): the brush goes across its slip.
+func write(slot_id: StringName) -> void:
+	if _writing == slot_id:
+		return
+	_writing = slot_id
+	_sweep = 0.0
+	if slot_id != &"" and SystemPage.moving():
+		set_process(true)
+	queue_redraw()
+
+
+func writing() -> StringName:
+	return _writing
+
+
+## 已存 on the slip of `slot_id`; it stays until the paper is put away.
+func stamp(slot_id: StringName) -> void:
+	_stamped = slot_id
+	_stamp_clock = 0.0 if SystemPage.moving() else INF
+	if SystemPage.moving():
+		set_process(true)
+	queue_redraw()
+
+
+func stamped() -> StringName:
+	return _stamped
+
+
+func stamp_text() -> String:
+	# TRANSLATORS: stamped on a save slot's slip when a save has just been written to it ("Saved"); one short word.
+	return tr("已存")
+
+
+## The heading that stands for row `index`'s slot name while a slot is chosen ("" for none).
+func choice_heading(index: int) -> String:
+	return _choice_headings[index] if _choosing and index >= 0 and index < _choice_headings.size() else ""
+
+
+## Where row `index` lies among the slips, counted along the rows.
+func place_of(index: int) -> int:
+	return _places[index] if _choosing and index >= 0 and index < _places.size() else index
+
+
+func slip_usable(index: int) -> bool:
+	return _choosing and index >= 0 and index < _choice_usable.size() and _choice_usable[index]
+
+
+func _moves() -> bool:
+	if _writing != &"" and SystemPage.moving():
+		return true
+	if not is_inf(_stamp_clock):
+		return true
+	for at: int in _lifts.size():
+		if absf(_lifts[at] - (1.0 if at == _pointed else 0.0)) > 0.001:
+			return true
+	return false
+
+
+func _process(delta: float) -> void:
+	for at: int in _lifts.size():
+		_lifts[at] = move_toward(_lifts[at], 1.0 if at == _pointed else 0.0, delta / LIFT_SECONDS)
+	if _writing != &"":
+		_sweep = fmod(_sweep + delta / SWEEP_SECONDS, 1.0)
+	if not is_inf(_stamp_clock):
+		_stamp_clock += delta
+		if _stamp_clock >= STAMP_SECONDS + RING_SECONDS:
+			_stamp_clock = INF
+	queue_redraw()
+	if not _moves():
+		set_process(false)
+
+
+## The rows the slips say now: the slot list's while one is chosen, else the slots as read.
+func _shown() -> Array[GameSaveSlotSummary]:
+	if _choosing:
+		return _choice
+	if _overview == null:
+		var none: Array[GameSaveSlotSummary] = []
+		return none
+	return _overview.rows()
+
+
+## The slip's first line: the slot's name (or the heading that stands for it), or what is
+## wrong with its save.
+func slip_title(index: int) -> String:
+	var row: GameSaveSlotSummary = slip_row(index)
+	if row == null or _overview == null:
+		return ""
+	var heading: String = _choice_headings[index] if _choosing and index < _choice_headings.size() else ""
+	if heading.is_empty():
+		return _overview.slip_title(row)
+	return heading if row.state == GameSaveSlotSummary.State.READY else ApplicationSlotText.row(row, heading)
+
+
+func _picture_at(index: int) -> Texture2D:
+	if _choosing:
+		return _choice_pictures[index] if index < _choice_pictures.size() else null
+	var row: GameSaveSlotSummary = slip_row(index)
+	return null if row == null else _pictures.get(row.slot_id)
+
+
+## Where the words of slip `index` stand (from its picture's right to its own): the room a
+## question asked on the slip has.
+func words_rect(index: int) -> Rect2:
+	var at: Rect2 = slip_rect(index)
+	var row: GameSaveSlotSummary = slip_row(index)
+	if row == null or row.state != GameSaveSlotSummary.State.READY:
+		return at
+	var wide: float = _slip_words(index) + 6.0
+	return Rect2(at.end.x - wide, at.position.y, wide, at.size.y)
+
+
+## Where a 返回 of `want` stands: at the right of the heading's line, or of the journey's
+## foot when the heading is left out; at a sheet's foot.
+func back_rect(want: Vector2) -> Rect2:
+	if slips_only:
+		return Rect2(size.x - PAD - want.x, size.y - PAD - want.y + 6.0, want.x, want.y)
+	var rule: float = rule_y()
+	if heading_shown():
+		return Rect2(size.x - PAD - want.x, rule + 2.0, want.x, minf(want.y, _slips_top() - rule - 3.0))
+	return Rect2(size.x - PAD - want.x, rule - want.y - 3.0, want.x, want.y)
 
 
 ## The slips 存档 or 读档 can use light up while that row is under the hand.
@@ -186,7 +461,7 @@ func shape() -> Array:
 		var down: int = ceili(slip_count() / float(across()))
 		var least: float = down * SLIP_LEAST + maxi(down - 1, 0) * BETWEEN_LEAST
 		for index: int in SHAPES.size():
-			if size.y - PAD - _slips_top_of(SHAPES[index]) >= least:
+			if size.y - PAD - _foot() - _slips_top_of(SHAPES[index]) >= least:
 				_shape = index
 				break
 	return SHAPES[_shape]
@@ -198,7 +473,7 @@ func next_shown() -> bool:
 
 
 func heading_shown() -> bool:
-	return bool(shape()[2])
+	return not slips_only and bool(shape()[2])
 
 
 ## How many lines the journey's row `index` takes from `y` down in `as_shape`; 0: left out.
@@ -215,6 +490,8 @@ func _row_lines(index: int, y: float, as_shape: Array) -> int:
 
 
 func _rule_of(as_shape: Array) -> float:
+	if slips_only:
+		return PAD + float(GameTheme.brush_size(SHEET_HEAD)) + 10.0
 	var words: Rect2 = _words()
 	var y: float = words.position.y + float(_name_px()) + 12.0
 	var label: float = _label_wide()
@@ -227,7 +504,14 @@ func _rule_of(as_shape: Array) -> float:
 
 
 func _slips_top_of(as_shape: Array) -> float:
+	if slips_only:
+		return _rule_of(as_shape) + 12.0
 	return _rule_of(as_shape) + (14.0 + float(_px()) if bool(as_shape[2]) else 8.0)
+
+
+## The room under the slips that is not theirs (a sheet's foot).
+func _foot() -> float:
+	return SHEET_FOOT if slips_only else 0.0
 
 
 ## The rule under the journey: its height on the paper.
@@ -240,11 +524,14 @@ func _slips_top() -> float:
 
 
 func slip_count() -> int:
-	return 0 if _overview == null else _overview.rows().size()
+	return _shown().size()
 
 
-## How many slips lie side by side: two where each keeps the width its lines need.
+## How many slips lie side by side: two where each keeps the width its lines need (a sheet's
+## lie one under another: they are read down, each with all its lines).
 func across() -> int:
+	if slips_only:
+		return 1
 	return 2 if (size.x - PAD * 2.0 - GAP) / 2.0 >= SLIP_PAIR_FROM else 1
 
 
@@ -256,14 +543,15 @@ func slip_rect(index: int) -> Rect2:
 	var columns: int = across()
 	var down: int = ceili(count / float(columns))
 	var top: float = _slips_top()
-	var room: float = size.y - PAD - top
-	var between: float = GAP if columns == 2 else GAP * 0.5
+	var room: float = size.y - PAD - _foot() - top
+	var between: float = GAP if columns == 2 or slips_only else GAP * 0.5
 	if room < down * SLIP_LEAST + between * (down - 1):
 		between = BETWEEN_LEAST
 	var wide: float = (size.x - PAD * 2.0 - GAP * (columns - 1)) / columns
 	var high: float = clampf((room - between * (down - 1)) / down, SLIP_LEAST, SLIP_MAX)
+	var place: int = place_of(index)
 	@warning_ignore("integer_division")
-	return Rect2(PAD + (index % columns) * (wide + GAP), top + (index / columns) * (high + between), wide, high)
+	return Rect2(PAD + (place % columns) * (wide + GAP), top + (place / columns) * (high + between), wide, high)
 
 
 func tier() -> Tier:
@@ -278,7 +566,7 @@ func tier() -> Tier:
 
 
 func slip_row(index: int) -> GameSaveSlotSummary:
-	return null if index < 0 or index >= slip_count() else _overview.rows()[index]
+	return null if index < 0 or index >= slip_count() else _shown()[index]
 
 
 ## Whether the slip carries the mark of the journey being played.
@@ -286,11 +574,13 @@ func slip_mine(index: int) -> bool:
 	return _overview != null and _overview.mine(slip_row(index))
 
 
-## Whether the slip is lit now: the row under the hand can use it.
+## Whether the slip is lit now: the row under the hand can use it, or it can be picked.
 func slip_lit(index: int) -> bool:
 	var row: GameSaveSlotSummary = slip_row(index)
 	if row == null:
 		return false
+	if _choosing:
+		return slip_usable(index)
 	match _lit:
 		Lit.SAVE:
 			return ApplicationPauseOverview.saves_to(row)
@@ -305,7 +595,7 @@ func slip_lines(index: int) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if row == null:
 		return lines
-	lines.append(_overview.slip_title(row))
+	lines.append(slip_title(index))
 	if row.state != GameSaveSlotSummary.State.READY:
 		return lines
 	var who: String = _overview.slip_who(row)
@@ -315,6 +605,10 @@ func slip_lines(index: int) -> PackedStringArray:
 			lines.append(who)
 			lines.append(_overview.slip_place(row))
 			lines.append(_joined([ApplicationSlotText.played(row.played_seconds), when]))
+			# A sheet's slip, when it is high enough, says what the save was about to do.
+			var next: String = ApplicationSlotText.objective_line(row)
+			if slips_only and not next.is_empty() and slip_rect(index).size.y >= _line() * 5.0 + 8.0:
+				lines.append(next)
 		Tier.THREE:
 			lines.append(_joined([who, _overview.slip_place(row)]))
 			lines.append(_joined([ApplicationSlotText.played(row.played_seconds), when]))
@@ -351,8 +645,25 @@ func shown_text() -> String:
 
 
 func heading_text() -> String:
+	if _choosing:
+		if _purpose == Purpose.SAVE:
+			# TRANSLATORS: the 系统 page, over the save slots' slips while the player picks one to save in ("Save where?"); short.
+			return tr("存到哪一格？")
+		# TRANSLATORS: the 系统 page, over the save slots' slips while the player picks one to load ("Load which?"); short.
+		return tr("读哪一份？")
 	# TRANSLATORS: the 系统 page, the heading over the save slots' slips: a noun ("Saves", "Save slots"), not the 存档 button's verb.
 	return tr("存档栏")
+
+
+## Why a slip cannot be picked, said on it ("" when its title says so already).
+func refusal(index: int) -> String:
+	var row: GameSaveSlotSummary = slip_row(index)
+	if not _choosing or row == null or slip_usable(index):
+		return ""
+	if _purpose == Purpose.SAVE and row.slot_id == GameSaveSnapshot.AUTO_SLOT_ID:
+		# TRANSLATORS: on the autosave's slip while the player picks a slot to save in: only the game writes this one ("Written by the game"); short.
+		return tr("游戏自己写")
+	return ""
 
 
 func seal_text() -> String:
@@ -415,6 +726,11 @@ func _draw() -> void:
 	if _overview == null or size.x < 160.0:
 		return
 	var soft: Color = UiPalette.WOOD_SIDE
+	if slips_only:
+		_text(Vector2(PAD + 2.0, PAD - 6.0), sheet_title, UiPalette.INK, GameTheme.brush_size(SHEET_HEAD), _brush)
+		draw_rect(Rect2(PAD, rule_y(), size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
+		_draw_slips(soft)
+		return
 	var face: Rect2 = face_rect()
 	draw_rect(face.grow(3.0), UiPalette.OUTLINE)
 	draw_rect(face, UiPalette.WOOD_SIDE)
@@ -422,7 +738,7 @@ func _draw() -> void:
 		draw_texture_rect(_face, face, false)
 	var words: Rect2 = _words()
 	var y: float = words.position.y
-	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), UiPalette.INK, _name_px(), GameTheme.brush_font())
+	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), UiPalette.INK, _name_px(), _brush)
 	y += float(_name_px()) + 12.0
 	var label: float = _label_wide()
 	var rows: Array[PackedStringArray] = journey_rows()
@@ -436,13 +752,21 @@ func _draw() -> void:
 	draw_rect(Rect2(PAD, rule, size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
 	if heading_shown():
 		_text(Vector2(PAD, rule + 8.0), heading_text(), UiPalette.LACQUER)
+	_draw_slips(soft)
+
+
+## The slips, the one under the hand last: lifted, its shadow lies on its neighbours.
+func _draw_slips(soft: Color) -> void:
 	for index: int in slip_count():
-		_draw_slip(index, soft)
+		if index != _pointed:
+			_draw_slip(index, soft)
+	if _pointed >= 0 and _pointed < slip_count():
+		_draw_slip(_pointed, soft)
 
 
 ## The name, shortened to its room (a name is a player's own: it may be long).
 func _fit_name(text: String, wide: float) -> String:
-	var font: Font = GameTheme.brush_font()
+	var font: Font = _brush
 	var px: int = _name_px()
 	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= wide:
 		return text
@@ -462,43 +786,124 @@ func _draw_slip(index: int, soft: Color) -> void:
 	var mine: bool = slip_mine(index)
 	var is_lit: bool = slip_lit(index)
 	var ready: bool = row.state == GameSaveSlotSummary.State.READY
-	var sheet: Color = UiPalette.PAPER.lightened(0.25) if is_lit else (UiPalette.PAPER.darkened(0.04) if mine or not ready else UiPalette.PAPER.darkened(0.12))
+	# While a slot is chosen, a slip that cannot be picked steps back; the one under the hand
+	# is lifted off the paper.
+	var out: bool = _choosing and not is_lit
+	var lift: float = _lifts[index] if _choosing and is_lit and index < _lifts.size() else 0.0
+	var asked_here: bool = _choosing and index == _asked
+	if _choosing and is_lit:
+		draw_rect(Rect2(at.position + Vector2(2.0, 3.0) * (0.5 + lift), at.size), Color(UiPalette.OUTLINE, 0.25 * came))
+		at.position -= Vector2(LIFT, LIFT) * lift
+	var sheet: Color = UiPalette.PAPER.lightened(0.25) if is_lit else (UiPalette.PAPER.darkened(0.04) if (mine or not ready) and not out else UiPalette.PAPER.darkened(0.12))
 	draw_rect(at, Color(sheet, came))
-	draw_rect(at, Color(UiPalette.GOLD if is_lit else soft, (1.0 if is_lit else 0.5) * came), false, 2.0 if is_lit else 1.0)
+	var edge: Color = UiPalette.LACQUER if asked_here else (UiPalette.GOLD.lerp(UiPalette.LACQUER, lift) if is_lit else soft)
+	draw_rect(at, Color(edge, (1.0 if is_lit else (0.3 if out else 0.5)) * came), false, (2.0 + lift if is_lit else 1.0))
+	var fade: float = came * (0.55 if out else 1.0)
 	var lines: PackedStringArray = slip_lines(index)
+	var level: Tier = tier()
 	if not ready:
-		_centred(at, lines[0], Color(soft, 0.8 * came))
+		_centred(at, lines[0], Color(soft, 0.8 * fade))
+		if lift > 0.5 and _purpose == Purpose.SAVE and level != Tier.ONE:
+			var here: String = here_text()
+			var wide: float = _font().get_string_size(here, HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
+			_text(Vector2(at.end.x - wide - 10.0, at.end.y - _line() - 2.0), here, Color(UiPalette.LACQUER, came * lift))
+		_draw_marks(index, at, at, came)
 		return
 	if mine:
-		draw_rect(Rect2(at.position, Vector2(3.0, at.size.y)), Color(UiPalette.LACQUER, came))
-	var level: Tier = tier()
+		draw_rect(Rect2(at.position, Vector2(3.0, at.size.y)), Color(UiPalette.LACQUER, fade))
 	var inset: float = _inset(at)
 	var thumb := Rect2(at.position + Vector2(inset + (2.0 if mine else 0.0), inset), Vector2(0.0, at.size.y - inset * 2.0))
 	thumb.size.x = minf(thumb.size.y * 1.5, at.size.x * 0.36)
-	_draw_picture(thumb, _pictures.get(row.slot_id), came)
+	_draw_picture(thumb, _picture_at(index), fade)
 	var x: float = thumb.end.x + 10.0
 	var right: float = at.end.x - 6.0
-	var ink := Color(UiPalette.INK if mine else UiPalette.INK.lerp(soft, 0.5), came)
+	var ink := Color(UiPalette.INK if mine else UiPalette.INK.lerp(soft, 0.5), fade)
 	if level == Tier.ONE:
 		var y: float = at.position.y + (at.size.y - float(_px())) * 0.5 - 2.0
 		if mine and seals_beside_titles():
-			_draw_seal(Vector2(right, y - 1.0), came)
+			_draw_seal(Vector2(right, y - 1.0), fade)
 			right -= _seal_wide() + 6.0
-		x += _text(Vector2(x, y), lines[0], Color(UiPalette.LACQUER, came)) + 10.0
+		x += _text(Vector2(x, y), lines[0], Color(UiPalette.LACQUER, fade)) + 10.0
 		if right - x > 30.0:
 			_text(Vector2(x, y), _fit(lines[1], right - x, 1), ink)
+		_draw_marks(index, at, thumb, came)
 		return
 	var top: float = at.position.y + inset - 1.0
 	if mine:
 		if seals_beside_titles():
-			_draw_seal(Vector2(right, top + 1.0), came)
+			_draw_seal(Vector2(right, top + 1.0), fade)
 		else:
-			_draw_seal(Vector2(thumb.position.x + _seal_wide(), thumb.position.y), came)
-	_text(Vector2(x, top), _fit(lines[0], right - x, 1), Color(UiPalette.LACQUER, came))
+			_draw_seal(Vector2(thumb.position.x + _seal_wide(), thumb.position.y), fade)
+	_text(Vector2(x, top), _fit(lines[0], right - x, 1), Color(UiPalette.LACQUER, fade))
 	for line: int in range(1, lines.size()):
 		# The last line (how long played, how long ago) in the softer ink.
 		var last: bool = line == lines.size() - 1 and lines.size() > 2
-		_text(Vector2(x, top + _line() * line), _fit(lines[line], right - x, 1), Color(soft, came) if last else ink)
+		_text(Vector2(x, top + _line() * line), _fit(lines[line], right - x, 1), Color(soft, fade) if last else ink)
+	var why: String = refusal(index)
+	if not why.is_empty() and at.size.y >= _line() * 4.0 + 12.0:
+		var wide: float = _font().get_string_size(why, HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
+		if wide < right - x:
+			_text(Vector2(right - wide, at.end.y - _line() - 1.0), why, Color(soft, 0.9 * came))
+	_draw_marks(index, at, thumb, came)
+
+
+## What is done to the slip: the brush going across it while its save is written, 已存 once
+## it is.
+func _draw_marks(index: int, at: Rect2, thumb: Rect2, alpha: float) -> void:
+	var row: GameSaveSlotSummary = slip_row(index)
+	if _writing != &"" and row.slot_id == _writing and SystemPage.moving():
+		# Wet ink in front of what the brush has written.
+		var band: float = at.position.x + at.size.x * _sweep
+		var strength: float = 1.0 - absf(_sweep - 0.5) * 1.2
+		for step: int in 5:
+			var left: float = maxf(band - 34.0 + step * 7.0, at.position.x + 1.0)
+			var right: float = minf(band - 26.0 + step * 7.0, at.end.x - 1.0)
+			if right > left:
+				draw_rect(Rect2(left, at.position.y + 1.0, right - left, at.size.y - 2.0), Color(UiPalette.INK, 0.12 * (step + 1) * strength * alpha))
+	if _stamped != &"" and row.slot_id == _stamped and _writing != _stamped:
+		_draw_stamp(stamp_rect(index).get_center() + (at.position - slip_rect(index).position), stamp_rect(index).size)
+
+
+## Where 已存 lies on slip `index`: over its picture's lower right corner, or in the middle of
+## a slip without one; as high as the slip lets it be.
+func stamp_rect(index: int) -> Rect2:
+	var at: Rect2 = slip_rect(index)
+	var row: GameSaveSlotSummary = slip_row(index)
+	if row == null:
+		return Rect2()
+	var px: int = clampi(int(at.size.y * 0.36), 12, STAMP_SIZE)
+	var font_px: int = GameTheme.brush_size(px)
+	var plate := Vector2(_brush.get_string_size(stamp_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + float(px) * 0.6, minf(float(px) + float(px) * 0.46, at.size.y - 4.0))
+	var centre: Vector2 = at.get_center()
+	if row.state == GameSaveSlotSummary.State.READY:
+		var inset: float = _inset(at)
+		var thumb_wide: float = minf((at.size.y - inset * 2.0) * 1.5, at.size.x * 0.36)
+		centre = Vector2(at.position.x + inset + thumb_wide - plate.x * 0.25, at.end.y - inset - plate.y * 0.5 - 2.0) if tier() != Tier.ONE else Vector2(at.position.x + inset + thumb_wide * 0.5, at.get_center().y)
+	return Rect2(centre - plate * 0.5, plate)
+
+
+## 已存, stamped: it comes down big and settles a little askew, and throws a ring as it lands.
+func _draw_stamp(centre: Vector2, plate: Vector2) -> void:
+	var landed: float = 1.0 if is_inf(_stamp_clock) else clampf(_stamp_clock / STAMP_SECONDS, 0.0, 1.0)
+	var grow: float = lerpf(2.1, 1.0, 1.0 - pow(1.0 - landed, 3.0))
+	var px: int = GameTheme.brush_size(int(plate.y / 1.46))
+	var text: String = stamp_text()
+	draw_set_transform(centre.round(), -0.14, Vector2(grow, grow))
+	var box := Rect2(-plate * 0.5, plate)
+	draw_rect(box, Color(UiPalette.LACQUER, 0.92 * landed))
+	draw_rect(box.grow(-2.0), Color(UiPalette.PAPER, 0.85 * landed), false, 1.0)
+	var wide: float = _brush.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	draw_string(_brush, Vector2(-wide * 0.5, (_brush.get_ascent(px) - _brush.get_descent(px)) * 0.5).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.PAPER, landed))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not is_inf(_stamp_clock):
+		var ring: float = clampf((_stamp_clock - STAMP_SECONDS * 0.7) / RING_SECONDS, 0.0, 1.0)
+		if ring > 0.0 and ring < 1.0:
+			draw_rect(Rect2(centre - plate * 0.5, plate).grow(4.0 + ring * 22.0), Color(UiPalette.LACQUER, (1.0 - ring) * 0.55), false, 2.0)
+
+
+func here_text() -> String:
+	# TRANSLATORS: on an empty save slot's slip while the hand is on it, picking where to save ("Save here"); short.
+	return tr("存到这里")
 
 
 ## The room round a slip's picture.
@@ -529,7 +934,7 @@ func seals_beside_titles() -> bool:
 	for index: int in slip_count():
 		if not slip_mine(index):
 			continue
-		var title: float = font.get_string_size(_overview.slip_title(slip_row(index)), HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
+		var title: float = font.get_string_size(slip_title(index), HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
 		if title + 8.0 + _seal_wide() > _slip_words(index):
 			return false
 	return true
