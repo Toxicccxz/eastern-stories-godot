@@ -72,6 +72,7 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	holder.add_child(row)
 	var other := LedgerRow.new()
 	other.title = "长剑"
+	other.act = "买一把"
 	holder.add_child(other)
 	var beside := Button.new()
 	beside.text = "连续请教"

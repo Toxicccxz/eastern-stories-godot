@@ -15,6 +15,10 @@ extends Container
 ## SharedGameplayLayout puts what opens while the popup shows into page_mount(); closing the
 ## page (返回, B, 查看's bookmark) shows 查看 again. Choosing a bookmark emits `chosen`. Keys
 ## and pad start on the first bookmark that can be done.
+## A page's foot (给予's list of gifts and 确认给予, a corpse's 全部拿走) stands in foot_mount(),
+## at the paper's lower edge, while the page's lines roll over it.
+## A place that does one thing (a 当铺's counter, a 钱庄, a board: `single`) has no 查看: its
+## name hangs on the cloth, its one bookmark's page is all the paper shows.
 
 signal chosen(option: InteractionOption)
 ## 查看's bookmark pressed while a page shows: the page closes.
@@ -150,6 +154,12 @@ class Sheet extends Control:
 			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 8.0 + (sheet.size.y - 30.0) * turn, sheet.size.x - 10.0, 14.0), Color(UiPalette.PAPER_SHEEN, 0.35 * (1.0 - turn)))
 		draw_rect(Rect2(0.0, 0.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
 		draw_rect(Rect2(0.0, sheet.end.y - 2.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
+
+
+## A page's foot at the paper's lower edge: a thin rule over what stands in it.
+class Foot extends VBoxContainer:
+	func _draw() -> void:
+		draw_rect(Rect2(0.0, -7.0, size.x, 1.0), UiPalette.PAPER_SIDE)
 
 
 ## A small heading inside a page: its words, a thin line after them.
@@ -319,6 +329,9 @@ var _versus: Versus
 ## frame takes as "back to 查看" (their text is copied into _look_text).
 var _held: Control
 var _mount: VBoxContainer
+var _foot: Foot
+## The thing does one thing and has no 查看 (set before set_subject()).
+var single: bool = false
 var _portrait: PortraitRect
 var _badge: PanelContainer
 var _badge_text: Label
@@ -402,6 +415,12 @@ func _init() -> void:
 	_page_scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", groove)
 	_sheet.add_child(_page_scroll)
 	_page.minimum_size_changed.connect(queue_sort)
+	_foot = Foot.new()
+	_foot.name = "Foot"
+	_foot.add_theme_constant_override("separation", 6)
+	_foot.hide()
+	_foot.minimum_size_changed.connect(queue_sort)
+	_sheet.add_child(_foot)
 	_status = _box(_page, "Status")
 	_about = _box(_page, "About")
 	_look = _box(_page, "Look")
@@ -446,8 +465,14 @@ func _init() -> void:
 	_close.flat = true
 	_close.focus_mode = Control.FOCUS_NONE
 	var bare := StyleBoxEmpty.new()
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		_close.add_theme_stylebox_override(state, bare)
+	# Under the focus (only where it can take it: a slip without plaques): a red stroke.
+	var under := StyleBoxFlat.new()
+	under.bg_color = Color(0, 0, 0, 0)
+	under.border_color = UiPalette.LACQUER
+	under.border_width_bottom = 2
+	_close.add_theme_stylebox_override("focus", under)
 	_close.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
 	_close.pressed.connect(func() -> void: close_asked.emit())
 	InputGlyphs.decorate(_close, &"ui_cancel")
@@ -490,6 +515,10 @@ func set_subject(shown_name: String, person: bool, item: StringName = &"", kind:
 	_item = item if not person else &""
 	_kind = kind
 	_form = Form.SLIP if not person else (Form.PERSON if _portrait.texture != null else Form.BANNER)
+	# A place that does one thing, named in a language that does not hang upright: a plate
+	# beside its one bookmark would leave the board bare, so it is a slip, its name over the page.
+	if _form == Form.BANNER and single and not _upright():
+		_form = Form.SLIP
 	_length = -1.0
 	_open_t = 0.0
 	_turn_t = 10.0
@@ -627,6 +656,22 @@ func page_mount() -> Control:
 	return _mount
 
 
+## The place of a page's foot, at the paper's lower edge under what scrolls
+## (SharedGameplayLayout puts a page's page_foot() there while the page shows).
+func foot_mount() -> Control:
+	return _foot
+
+
+## Whether the paper keeps a foot under its page now.
+func _foot_shown() -> bool:
+	if not _mount.visible:
+		return false
+	for child: Node in _foot.get_children():
+		if child is Control and (child as Control).visible:
+			return true
+	return false
+
+
 ## The paper shows 查看; its bookmark is the marked one. `fresh`: a new popup (no bookmark
 ## chosen yet; else the one chosen stays known, its page may come back: 给予 after its question).
 func show_look(fresh: bool = false) -> void:
@@ -680,6 +725,7 @@ func dress_page() -> void:
 	if not page_shown():
 		return
 	PaperTheme.dress(_mount)
+	PaperTheme.dress(_foot)
 	for row: Node in _mount.find_children("*", "Button", true, false):
 		if row is LedgerRow:
 			(row as LedgerRow).icons = icons
@@ -877,7 +923,8 @@ func _focus_row(from: int) -> void:
 		var button: Bookmark = _buttons[(from + step) % count]
 		if not button.disabled and FocusNav.give(button):
 			return
-	FocusNav.give(_look_mark)
+	if not FocusNav.give(_look_mark):
+		FocusNav.give(_close)
 
 
 ## The bookmark whose page shows is marked (red, further out): 查看's own without a page.
@@ -909,7 +956,8 @@ static func without_name_line(text: String, name: String) -> String:
 func _refresh_head(page_title: String = "") -> void:
 	if _form == Form.SLIP:
 		_heading.text = _name
-		_kind_label.text = _kind if page_title.is_empty() else page_title
+		# A page named as the thing itself (a corpse's, a chest's) says nothing new under it.
+		_kind_label.text = _kind if page_title.is_empty() or page_title == _name else page_title
 	else:
 		if page_title.is_empty():
 			_heading.text = _name
@@ -999,11 +1047,16 @@ func _show_model() -> void:
 	_model.show()
 
 
+## A slip that shows the one page of a place that does one thing: no plaque at its foot.
+func _bare() -> bool:
+	return _form == Form.SLIP and single and _buttons.size() <= 1
+
+
 ## A slip's actions lie on its paper (over it); a ledger's bookmarks under the paper's edge.
 func _place_marks() -> void:
 	var slip: bool = _form == Form.SLIP
 	move_child(_marks, _sheet.get_index() + 1 if slip and _marks.get_index() < _sheet.get_index() else (_sheet.get_index() if not slip and _marks.get_index() > _sheet.get_index() else _marks.get_index()))
-	_look_mark.visible = not slip
+	_look_mark.visible = not slip and not single
 	for button: Bookmark in _buttons:
 		button.plaque = slip
 
@@ -1072,7 +1125,7 @@ func _arrange() -> void:
 		for button: Bookmark in _buttons:
 			marks_wide = maxf(marks_wide, button.wanted().x)
 		marks_wide = clampf(marks_wide, 70.0, minf(210.0, size.x * 0.3)) + HANG
-	var count: int = _buttons.size() + 1
+	var count: int = _buttons.size() + (0 if single else 1)
 	var room: Rect2
 	var side: float = 0.0
 	match _form:
@@ -1082,9 +1135,11 @@ func _arrange() -> void:
 			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
 			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
 		Form.BANNER:
-			var wide: float = minf(BANNER_WIDTH, size.x)
-			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
 			side = SIDE_BANNER if _upright() else clampf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 40.0, SIDE_BANNER, 200.0)
+			# A name written across takes more room than one hanging down: the window is wider
+			# by the difference, so the paper keeps its width in a language without upright names.
+			var wide: float = minf(BANNER_WIDTH + side - SIDE_BANNER, size.x)
+			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
 		Form.SLIP:
 			var wide: float = minf(SLIP_WIDTH, size.x)
 			room = Rect2((size.x - wide) * 0.5, 0.0, wide, size.y)
@@ -1124,7 +1179,13 @@ func _arrange() -> void:
 	var step: float = clampf((longest - MARKS_TOP - 14.0) / maxf(count, 1), CLOSE_STEP, MARK_STEP)
 	var shortest: float = minf(maxf(MARKS_TOP + (count - 1) * step + (step - 6.0) + 14.0, 200.0), longest) if not slip else 0.0
 	_page_scroll.size.x = inner + 6.0
-	var needs: float = head + _page.get_combined_minimum_size().y + foot
+	# A page's foot keeps its room over the paper's own foot (a slip's plaques).
+	_foot.visible = _foot_shown()
+	var pinned: float = 0.0
+	if _foot.visible:
+		_foot.size.x = inner
+		pinned = _foot.get_combined_minimum_size().y + 14.0
+	var needs: float = head + _page.get_combined_minimum_size().y + pinned + foot
 	_wanted = clampf(needs, shortest, longest)
 	if _length < 0.0:
 		_length = _wanted
@@ -1149,7 +1210,11 @@ func _arrange() -> void:
 	_kind_label.position = Vector2(name_x, margins.y + 52.0)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
 	_page_scroll.position = Vector2(text_x, margins.y + head)
-	_page_scroll.size = Vector2(inner + 6.0, maxf(_wanted - head - foot, 1.0))
+	_page_scroll.size = Vector2(inner + 6.0, maxf(_wanted - head - foot - pinned, 1.0))
+	if _foot.visible:
+		_foot.position = Vector2(text_x, margins.y + _wanted - foot - pinned + 14.0)
+		_foot.size = Vector2(inner, pinned - 14.0)
+		_foot.modulate.a = 1.0 if shown >= _wanted - 1.0 else 0.0
 	# The bookmarks.
 	_marks.position = Vector2.ZERO
 	_marks.size = size
@@ -1161,15 +1226,21 @@ func _arrange() -> void:
 			var button: Bookmark = _buttons[index]
 			button.position = at + plaque_at[index]
 			button.size = Vector2(minf(button.wanted().x, plaque_line), PLAQUE_TALL)
-			button.visible = true
+			# The one page of a place that does one thing has no plaque: it would name the
+			# page already shown and do nothing when pressed.
+			button.visible = not _bare()
 			button.modulate.a = 1.0 if shown >= _wanted - 1.0 else 0.0
 		_close.position = Vector2(end - close_wide, paper_y + _wanted - FOOT - 36.0)
 		_close.size = Vector2(close_wide, 32.0)
 		_close.visible = shown >= _wanted - 1.0
 		_close.add_theme_color_override("font_color", UiPalette.INK_SOFT)
+		# With no plaque, 返回 is where keys and pad rest when the page holds nothing to press.
+		_close.focus_mode = Control.FOCUS_ALL if _bare() else Control.FOCUS_NONE
 		_board = Rect2()
 	else:
-		var marks: Array[Bookmark] = [_look_mark]
+		var marks: Array[Bookmark] = []
+		if not single:
+			marks.append(_look_mark)
 		marks.append_array(_buttons)
 		for index: int in marks.size():
 			marks[index].position = Vector2(paper_x - marks_wide, paper_y + MARKS_TOP + index * step)
@@ -1179,6 +1250,7 @@ func _arrange() -> void:
 			marks[index].visible = true
 			marks[index].modulate.a = clampf((paper_y + shown - marks[index].position.y) / maxf(marks[index].size.y, 1.0), 0.0, 1.0)
 		_close.remove_theme_color_override("font_color")
+		_close.focus_mode = Control.FOCUS_NONE
 		_close.visible = true
 		# The board: the whole room for one who stands in it, as tall as its paper for a name.
 		_board = room

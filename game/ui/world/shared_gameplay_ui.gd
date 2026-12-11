@@ -229,6 +229,7 @@ func _ready() -> void:
 	drift_panel.chosen.connect(panels.drift_choose)
 	drift_panel.cancelled.connect(panels.drift_cancel)
 	loot_panel.take_requested.connect(actions.take_context)
+	loot_panel.take_all_requested.connect(actions.take_all_context)
 	inventory_panel.wield_requested.connect(items.wield_item)
 	inventory_panel.unwield_requested.connect(items.unwield_item)
 	inventory_panel.wear_requested.connect(items.wear_item)
@@ -664,6 +665,19 @@ func interact() -> bool:
 	if thing == null or _session == null or not _session.portable_inventory_available():
 		return false
 	var single: InteractionOption = nearby.direct(thing)
+	var map := _session.active_map() as WorldMapController
+	var paged: bool = single != null and (
+		(thing.kind == WorldNearbyThing.Kind.SERVICE and thing.services[0].has_page())
+		or (thing.kind == WorldNearbyThing.Kind.ITEM and map != null and map.floor_items.is_container(thing.id))
+	)
+	if paged:
+		# A place whose one thing to do has a page (a 当铺's counter, a 钱庄, a board; a chest on
+		# the floor: what is in it): the page on the popup's paper, under the place's name, with
+		# no 查看 beside it.
+		open_interaction(thing, true)
+		if interaction_open() and not interaction_panel.press(single.label):
+			_presentation_layout.close_frame()
+		return true
 	if single != null:
 		# 查看 on what an action beside it works on (Tab or a click took the player there):
 		# looked at, E / A goes back to the action (DECISIONS「同一处的动作和查看」).
@@ -685,7 +699,8 @@ func interact_with(id: StringName) -> bool:
 
 ## The interaction popup on `thing`, in the shared frame, opened on its 查看: opening it
 ## looks at the thing (look.c), as 查看 did. It closes when the thing leaves reach.
-func open_interaction(thing: WorldNearbyThing) -> void:
+## `single`: a place that does one thing (interact()): its name on the cloth, no 查看.
+func open_interaction(thing: WorldNearbyThing, single: bool = false) -> void:
 	# 界面重做 3: a conversation still in the box (打听) ends first, so one window and one
 	# Esc show, not the popup over the box (a story being told keeps its pages).
 	if dialogue_box.hosting():
@@ -697,9 +712,11 @@ func open_interaction(thing: WorldNearbyThing) -> void:
 	# 人物立绘: a person stands whole beside the paper (one without a picture: the name on a
 	# cloth); a thing, a corpse, a landmark is a slip of paper (DECISIONS「交互窗口」).
 	var person: bool = thing.kind == WorldNearbyThing.Kind.NPC and thing.npc != null
+	interaction_panel.single = single
 	interaction_panel.set_portrait(PersonPortraits.full(PersonPortraits.npc_id(thing.npc, _session)) if person else null)
 	var subject: Array = nearby.subject(thing)
-	interaction_panel.set_subject(subject[0], person, subject[1], subject[2])
+	# A place's name hangs on a cloth, as a person's without a picture; a chest stays a slip.
+	interaction_panel.set_subject(subject[0], person or (single and thing.kind == WorldNearbyThing.Kind.SERVICE), subject[1], subject[2])
 	var key: StringName = thing.id
 	_presentation_layout.open_panel(nearby.shown_name(thing), interaction_panel, func() -> bool: return nearby.target() != null and nearby.target().id == key)
 	if not interaction_open():
@@ -783,10 +800,12 @@ func interaction_open() -> bool:
 func _hold_for_interaction() -> void:
 	if _session == null:
 		return
-	if interaction_open():
+	if interaction_open() and not interaction_panel.single:
 		_session.hold_world_time(INTERACTION_TIME_HOLD)
 	else:
-		_interacting = null
+		# A place's own page (single) holds nothing: time ran while its panel showed, and does.
+		if not interaction_open():
+			_interacting = null
 		_session.release_world_time(INTERACTION_TIME_HOLD)
 
 

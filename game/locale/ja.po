@@ -46406,6 +46406,49 @@ msgstr "{action}：{reason}"
 msgid "眼下做不了的"
 msgstr "今はできないこと"
 
+msgid "不收"
+msgstr "引き取らない"
+
+msgid "不值钱"
+msgstr "値がつかない"
+
+msgid "出没于{region}{place}一带。"
+msgstr "{region}の{place}あたりに出没。"
+
+msgid "取下"
+msgstr "外す"
+
+msgid "放上礼单"
+msgstr "贈り物に加える"
+
+msgid "礼单上还没有东西"
+msgstr "贈り物はまだ選んでいない"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "贈り物 {count} 点：{names}"
+
+msgid "赠"
+msgstr "贈"
+
+msgctxt "seal"
+msgid "当"
+msgstr "質"
+
+msgid "全部拿走"
+msgstr "すべて取る"
+
+msgid "还有 %d 样东西"
+msgstr "残り %d 点"
+
+msgid "拿在手上"
+msgstr "手に持っている"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "選ばない：相手が持っている物のうち、手に触れた物を取る。"
+
+msgid "下手"
+msgstr "盗る"
+
 msgid "茶棚"
 msgstr "茶店"
 

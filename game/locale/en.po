@@ -46495,6 +46495,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "Can't do right now"
 
+msgid "不收"
+msgstr "Won't buy"
+
+msgid "不值钱"
+msgstr "Worthless"
+
+msgid "出没于{region}{place}一带。"
+msgstr "Last seen around {place}, {region}."
+
+msgid "取下"
+msgstr "Remove"
+
+msgid "放上礼单"
+msgstr "Add to Gifts"
+
+msgid "礼单上还没有东西"
+msgstr "No gifts chosen yet"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Gifts ({count}): {names}"
+
+msgid "赠"
+msgstr "Gift"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Sold"
+
+msgid "全部拿走"
+msgstr "Take All"
+
+msgid "还有 %d 样东西"
+msgstr "Items left: %d"
+
+msgid "拿在手上"
+msgstr "In hand"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "No picking: whatever your hand finds on them, seen or not."
+
+msgid "下手"
+msgstr "Steal It"
+
 msgid "茶棚"
 msgstr "Tea Shed"
 

@@ -51097,6 +51097,49 @@ msgstr "{action}: {reason}"
 msgid "眼下做不了的"
 msgstr "Сейчас нельзя"
 
+msgid "不收"
+msgstr "Не берут"
+
+msgid "不值钱"
+msgstr "Ничего не стоит"
+
+msgid "出没于{region}{place}一带。"
+msgstr "В последний раз видели в окрестностях: {place}, {region}."
+
+msgid "取下"
+msgstr "Убрать"
+
+msgid "放上礼单"
+msgstr "Добавить к дарам"
+
+msgid "礼单上还没有东西"
+msgstr "Дары пока не выбраны"
+
+msgid "礼单 {count} 件：{names}"
+msgstr "Дары ({count}): {names}"
+
+msgid "赠"
+msgstr "Дар"
+
+msgctxt "seal"
+msgid "当"
+msgstr "Продано"
+
+msgid "全部拿走"
+msgstr "Взять всё"
+
+msgid "还有 %d 样东西"
+msgstr "Осталось вещей: %d"
+
+msgid "拿在手上"
+msgstr "В руке"
+
+msgid "不挑：对方身上带着的，摸到哪样算哪样。"
+msgstr "Не выбирая: что из чужих вещей попадётся под руку, на виду оно или нет."
+
+msgid "下手"
+msgstr "Украсть"
+
 msgid "茶棚"
 msgstr "Чайный навес"
 
