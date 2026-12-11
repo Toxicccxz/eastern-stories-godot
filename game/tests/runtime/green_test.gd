@@ -86,6 +86,8 @@ func _test_data() -> void:
 		&"native.npc.hell_runner_tomb": 2, &"native.npc.green_cave_kid": 1, &"native.npc.green_mother": 1,
 		# 绝尘 B (DECISIONS「绝尘 B」): 了尘 standing until 绝尘子 owns the name 玄尘, kneeling until the split, standing again after 守阵.
 		&"native.npc.juechen_liaochen": 2, &"native.npc.liaochen_kneel": 1,
+		# 路甲 (DECISIONS「青石官道」): the runaway the player hid, loading stone at the 工作站 afterwards.
+		&"native.npc.runaway_helper": 1,
 	}, "twenty villagers of twelve kinds, three spiders the web calls in, 绝尘子 and 了尘 in the hall, 绝尘 A's and B's stage: %s" % spawns)
 	_check(catalog.spawn(&"green.village.house3.spiders").summoned, "the spiders are summoned (house3.c call_spider())")
 	_check(catalog.item(ROPE).hang and catalog.item(ROPE).value == 5, "绳子: hang")
