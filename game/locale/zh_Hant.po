@@ -47001,3 +47001,15 @@ msgstr "一塊油紙包著的麥芽糖，黃澄澄的，粘牙。\n"
 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "天剛亮，坡下的霧還沒有散。你在路亭裡坐定，只覺得氣息比平日順了許多。\n"
+
+msgctxt "count"
+msgid "两"
+msgstr "兩"
+
+msgctxt "map"
+msgid "钱"
+msgstr "錢"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "快"

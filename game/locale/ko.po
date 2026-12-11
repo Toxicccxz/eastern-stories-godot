@@ -46916,3 +46916,15 @@ msgstr "기름종이에 싼 엿 한 덩이다. 샛노랗고, 이에 달라붙는
 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "날이 막 밝았고, 비탈 아래 안개는 아직 걷히지 않았다. 길가 정자에 자리를 잡고 앉으니, 기의 흐름이 평소보다 한결 순하게 느껴진다.\n"
+
+msgctxt "count"
+msgid "两"
+msgstr "2"
+
+msgctxt "map"
+msgid "钱"
+msgstr "돈"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "빠름"

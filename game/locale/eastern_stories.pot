@@ -5561,7 +5561,7 @@ msgstr ""
 msgid "、"
 msgstr ""
 
-#: core/combat/decision/combat_move_tags.gd runtime/application/application_shell_controller.gd
+#: core/combat/decision/combat_move_tags.gd
 msgid "快"
 msgstr ""
 
@@ -8304,11 +8304,10 @@ msgstr ""
 msgid "半个时辰"
 msgstr ""
 
-#. the number two before a measure word (两个时辰), not counted as 二.
-#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond.
-#. es2:obj/money/silver money.base_unit
-#. es2:obj/money/gold money.base_unit
-#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd data/common/items.json
+#. the number two before a measure word (两个时辰), not counted as 二. Not the tael.
+#. the count of moves in a folded battle line: 两 / 三 / 四 / 五, digits beyond. The number two, not the tael.
+#: core/world/coach_lines.gd presentation/battle/battle_presentation_controller.gd
+msgctxt "count"
 msgid "两"
 msgstr ""
 
@@ -10309,6 +10308,12 @@ msgstr ""
 
 #: runtime/application/application_shell_controller.gd
 msgid "跟随系统"
+msgstr ""
+
+#. the 战斗速度 setting's fastest choice (慢 / 标准 / 快): worded like the other two.
+#: runtime/application/application_shell_controller.gd
+msgctxt "战斗速度"
+msgid "快"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
@@ -12705,10 +12710,9 @@ msgstr ""
 msgid "店"
 msgstr ""
 
-#. one-word mark on the 地图 page: a bank.
-#. es2:obj/money/coin name
-#. choyin.npc.yamen_po inquiry topic
-#: ui/world/map_page.gd data/common/items.json data/choyin/npcs.json
+#. one-word mark on the 地图 page: a bank. Not the coin's name.
+#: ui/world/map_page.gd
+msgctxt "map"
 msgid "钱"
 msgstr ""
 
@@ -14426,6 +14430,12 @@ msgstr ""
 msgid "夜幕低垂，满天繁星"
 msgstr ""
 
+#. es2:obj/money/coin name
+#. choyin.npc.yamen_po inquiry topic
+#: data/common/items.json data/choyin/npcs.json
+msgid "钱"
+msgstr ""
+
 #. es2:obj/money/coin long
 #: data/common/items.json
 msgid ""
@@ -14459,6 +14469,12 @@ msgstr ""
 #: data/common/items.json
 msgid ""
 "白花花的银子，人见人爱的银子。\n"
+msgstr ""
+
+#. es2:obj/money/silver money.base_unit
+#. es2:obj/money/gold money.base_unit
+#: data/common/items.json
+msgid "两"
 msgstr ""
 
 #. es2:obj/money/gold name
