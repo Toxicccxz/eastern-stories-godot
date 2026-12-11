@@ -18,6 +18,7 @@ const INACTIVE_FROM_OUTDOOR: Array[StringName] = [
 	OldPineWorldDefinitions.TREE_MAP_ID,
 	OldPineWorldDefinitions.CLIFF_MAP_ID,
 	&"oldpine.keep_hall",
+	&"oldpine.south_slope",
 ]
 ## Forest tiles inside the North Approach zone, west of the Snow road: blocked terrain.
 const NORTH_APPROACH_FOREST: Vector2 = Vector2(-600.0, -180.0)
@@ -137,7 +138,7 @@ func _test_outdoor_restore_and_identity_injection(tree: SceneTree) -> void:
 	for map_id: StringName in INACTIVE_FROM_OUTDOOR:
 		_assert_true(candidate.world_map_of(map_id).get_parent() == null, "inactive %s is detached" % map_id)
 	_assert_eq(candidate.active_map_child_count(), 1, "exactly one resident is attached")
-	_assert_eq(candidate.resident_map_count(), 9, "all nine Old Pine residents are fresh and retained (the keep's hall is its own map since the remap)")
+	_assert_eq(candidate.resident_map_count(), 10, "all ten Old Pine residents are fresh and retained (the keep's hall is its own map since the remap, the south slope since 路乙)")
 	_assert_eq(candidate.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).initialization_count(), 1, "Outdoor initializes once")
 	for map_id: StringName in INACTIVE_FROM_OUTDOOR:
 		_assert_eq(candidate.world_map_of(map_id).initialization_count(), 1, "%s initializes once" % map_id)
@@ -436,7 +437,7 @@ func _test_spawn_ledger_adversarial_cases(tree: SceneTree) -> void:
 	_assert_eq(empty_tombstone_result.outcome, OldPineWorldRestoreResult.Outcome.SUCCESS, "dead tombstone restores after every former loadout item is gone")
 	_assert_eq(empty_tombstone_result.candidate.world_npcs().size(), WorldCounts.number("technical_npcs"), "itemless dead tombstone remains in the ledger")
 	_assert_eq(empty_tombstone_result.candidate.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).corpse_states().size(), 0, "dead tombstone does not require a surviving corpse")
-	_assert_eq(empty_tombstone_result.candidate.inventory_state().registered_item_ids().size(), 55, "destroyed former loadout items are not recreated")
+	_assert_eq(empty_tombstone_result.candidate.inventory_state().registered_item_ids().size(), 74, "destroyed former loadout items are not recreated (the south slope's people brought nineteen of their own, 路乙)")
 	_assert_false(_body_for(empty_tombstone_result.candidate.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID), dead_fat.character_id).visible, "itemless tombstone never respawns its body")
 	_free_node(empty_tombstone_result.candidate)
 	await tree.process_frame

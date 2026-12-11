@@ -122,7 +122,7 @@ func _test_definition_copy_boundaries() -> void:
 
 func _test_current_production_spawn_ledger() -> void:
 	var spawns: Array[NpcSpawnDefinition] = _oldpine_spawns()
-	_eq(spawns.size(), 16, "16 current production spawn definitions (the 黑衣道士's on the stage, 主线 A)")
+	_eq(spawns.size(), 22, "22 current production spawn definitions (the 黑衣道士's on the stage, 主线 A; the south slope's six, 路乙)")
 	var npc_count: int = 0
 	var item_count: int = 0
 	for spawn: NpcSpawnDefinition in spawns:
@@ -130,7 +130,7 @@ func _test_current_production_spawn_ledger() -> void:
 		npc_count += spawn.quantity
 		item_count += TestContent.npc(spawn.npc_definition_id).loadout_entries().size() * spawn.quantity
 	_eq(npc_count, WorldCounts.number("technical_npcs"), "Old Pine's NPCs")
-	_eq(item_count, 56, "56 NPC item objects; player starting sword remains separate")
+	_eq(item_count, 75, "75 NPC item objects (the south slope's people brought nineteen, 路乙); player starting sword remains separate")
 	_eq(TestContent.spawns_match_world(), true, "production spawn validation unchanged")
 
 

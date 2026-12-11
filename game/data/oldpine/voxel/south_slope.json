@@ -59,6 +59,7 @@
     "density": {"forest_floor": 0.05, "forest": 0.04, "grass": 0.7, "path": 0.03, "riverbank": 0.1},
     "flower_threshold": 0.12,
     "blossom_trees": 0.0,
+    "crown_colors": {"willow": ["3e6a3a", "4e7e44", "62944e", "7eaa5c"], "note": "the stream bank's willows, a shade brighter than the pines, on the way to 乔阴's 柳绿"},
     "tree_types": ["tall_pine", "tall_pine", "old_pine", "pine", "tall_pine", "old_pine"],
     "bands": [{"within": 28, "types": []}, {"within": 56, "types": ["shrub", "shrub", "young_pine"]}, {"within": 112, "types": ["young_pine", "stunted_pine", "young_pine"]}, {"within": 176, "types": ["pine", "old_pine", "pine"]}],
     "south_reach": 2.0,

@@ -1696,6 +1696,9 @@
               ["blocked", 704, 1952, 736, 1984, "半坡的荒龛 (native, 路乙 §3.4): a little shrine of piled stone, half its top fallen in, the image broken at the waist; half a rotted white tassel under a stone behind it", {"look": {"kind": "shrine_niche", "broken": true, "roof": "6e6a5e", "base": 0.4, "plinth": "66625a", "robe": "8a8478", "cloth": "8c8474", "wood": "5a4a36"}}],
               ["blocked", 672, 2016, 704, 2048, "stones fallen from its top", {"look": {"kind": "rubble", "count": 6, "colors": ["7a766a", "8a867a", "66625a"]}}],
               ["blocked", 1856, 2272, 1888, 2304, "the last of the tall pines, at the fields' top", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 4}}],
+              ["forest", 2096, 1216, 2128, 1296, "brush north of the gap"],
+              ["path", 2096, 1296, 2128, 1360, "the gap the door stands in (terrain_tilemap_test: a door covers walkable cells, wall to wall)"],
+              ["forest", 2096, 1360, 2128, 1456, "brush south of it"],
               ["blocked", 2304, 944, 2336, 976, "the 石灶 somebody piled on the pool's west shore, its ash long cold (south_pool: 有人用石块垒过一个灶)", {"look": {"kind": "hearth", "fire": "none", "colors": ["6e6c62", "7c7a6e", "5c5a52"]}}],
               ["blocked", 2640, 928, 2688, 976, "boulders on the pool's east shore, green with moss", {"look": {"kind": "boulder", "colors": ["5e6a58", "6a7662", "76826c"], "lichen": 0.7, "lichen_color": "5c7a46"}}],
               ["blocked", 2352, 1104, 2384, 1136, {"look": {"kind": "boulder", "colors": ["66705e", "727c68"], "lichen": 0.6, "lichen_color": "5c7a46"}}],
@@ -1762,14 +1765,14 @@
         "player_color": "Color(0.33333334, 0.6666667, 1, 1)",
         "shapes": {
           "Rect_160_32": [160, 32],
-          "Rect_32_144": [32, 144],
+          "Rect_32_64": [32, 64],
           "Rect_48_48": [48, 48],
           "Rect_64_64": [64, 64],
           "Rect_96_96": [96, 96]
         },
         "door_style": {"walls": "Terrain/GateWalls", "wall_suffix": "Wall", "shutters": "Terrain", "color": "Color(0.2, 0.32, 0.16, 1)"},
         "doors": [
-          {"name": "PoolThicket", "id": "oldpine.south_slope.thicket", "at": [2112, 1330], "shape": "Rect_32_144", "note": "the thicket across the way to the pool (DECISIONS「老松岭南坡」): shut until the water's sound, or the 樵夫's word, finds it"}
+          {"name": "PoolThicket", "id": "oldpine.south_slope.thicket", "at": [2112, 1328], "shape": "Rect_32_64", "note": "the thicket across the way to the pool (DECISIONS「老松岭南坡」): shut until the water's sound, or the 樵夫's word, finds it"}
         ],
         "nodes": [
           {"generated": "captions"},
