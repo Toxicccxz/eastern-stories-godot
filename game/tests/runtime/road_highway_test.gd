@@ -101,14 +101,12 @@ func _test_cart_helped(tree: SceneTree, session: WorldSessionController) -> void
 	_check(state.marks.get("帮车夫抬了车", 0) == 1 and _said(_recent(ui, 10), "好力气") and _first(session, ROAD, CARTER) == null, "lifted: he drives off")
 	var act: ActService = road.service(&"snow.sroad3.cart") as ActService
 	_check(act != null and act.context_title().is_empty(), "nothing left to say at the cart")
-	# The walk after: it is over; he is by 雪亭驿's door.
+	# Settled, it is over as the player leaves the road, by whatever way: he is by 雪亭驿's door.
 	var town: WorldMapController = await _enter(tree, session, &"snow.mstreet4", &"snow.mstreet4.carter.1")
-	_check(_first(session, &"snow.mstreet4", CARTER) == null, "not in town while the road still has his cart's day")
+	_check(RoadHappenings.is_over(state, CART) and _first(session, &"snow.mstreet4", CARTER) != null, "leaving the road ends it: the carter by 雪亭驿's door")
+	var drawn: int = int(state.roads.get("snow.highway#rolls", 0))
 	var result: RoadHappenings.Result = session.walk_onto_road(HIGHWAY)
-	_check(result != null and result.ended == &"cart" and RoadHappenings.is_over(state, CART), "the next walk onto the road ends it, and brings nothing")
-	road = await _enter(tree, session, ROAD, &"snow.sroad3.town_entry")
-	town = await _enter(tree, session, &"snow.mstreet4", &"snow.mstreet4.carter.1")
-	_check(_first(session, &"snow.mstreet4", CARTER) != null, "the carter by 雪亭驿's door")
+	_check(result != null and result.began.is_empty() and result.ended.is_empty() and int(state.roads.get("snow.highway#rolls", 0)) == drawn, "the next walk onto the road brings nothing, and draws nothing")
 	await _use(tree, town, &"snow.mstreet4.carter", &"snow.mstreet4")
 	_check(state.marks.get(CoachLines.OWED_RIDE_MARK, 0) == 1 and _said(_recent(ui, 8), "不要钱"), "he owes a ride")
 	await _use(tree, town, &"snow.mstreet4.carter", &"snow.mstreet4")
@@ -195,13 +193,9 @@ func _test_runaway_hidden(tree: SceneTree, session: WorldSessionController) -> v
 	var coins: int = _value(session)
 	await _use(tree, road, &"snow.sroad3.tea", ROAD)
 	_check(state.recovery.water == 30 and _value(session) == coins and _said(_recent(ui, 6), "这碗不收钱"), "a free bowl")
-	# 青石村, once the road is quiet again.
+	# 青石村: the road's day ended as the player left it.
 	var village: WorldMapController = await _enter(tree, session, &"green.station0", &"green.station0.helper.1")
-	_check(_first(session, &"green.station0", HELPER) == null, "not while the road's day is still on")
-	var result: RoadHappenings.Result = session.walk_onto_road(HIGHWAY)
-	_check(result != null and result.ended == &"runaway", "the next walk ends it")
-	await _enter(tree, session, ROAD, &"snow.sroad3.town_entry")
-	village = await _enter(tree, session, &"green.station0", &"green.station0.helper.1")
+	_check(RoadHappenings.is_over(state, MAN), "leaving the road ends it")
 	var helper: NpcRuntimeState = _first(session, &"green.station0", HELPER)
 	_check(helper != null and _said(_ask(village, helper, "隘口"), "往下挖"), "he loads stone in 青石村, and says what the pass is digging")
 
@@ -260,7 +254,6 @@ func _test_pedlar(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state.marks.get("帮了货郎", 0) == 1 and _first(session, FORK, PEDLAR) != null and _said(_recent(ui, 8), "算你半价"), "he climbs down and sets up")
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 50, &"000-test-road-coins") # TEST-ONLY
 	var coins: int = _value(session)
-	print("DEBUG at=", road.runtime_player_body().global_position, " reach=", act.in_reach())
 	await _use(tree, road, &"snow.sroad4.pedlar", FORK, false)
 	if not ui.is_asking():
 		_close_box(ui)

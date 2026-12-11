@@ -95,3 +95,13 @@ static func scaled(amount: int, p_percent: int) -> int:
 		return amount
 	@warning_ignore("integer_division")
 	return maxi(amount, amount * p_percent / 100)
+
+
+## Whether `gain`, as a formula's gain came out at a spot of `percent`, is more than the formula
+## alone gave (a gain of 1 at 150% is still 1: the place added nothing).
+static func adds(gain: int, p_percent: int) -> bool:
+	if gain < 1 or p_percent <= 100:
+		return false
+	@warning_ignore("integer_division")
+	var plain: int = (gain * 100 + p_percent - 1) / p_percent
+	return plain < gain and scaled(plain, p_percent) == gain

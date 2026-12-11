@@ -7,7 +7,8 @@ extends RefCounted
 ## - "<map>#rolls": how many draws this map has made (the position in its own stream);
 ## - "<map>/<id>": the happening under way there, with how many walk-ins it has seen (1: the one
 ##   that drew it);
-## - "<map>/<id>#over": it has ended, and is never drawn again.
+## - "<map>/<id>#over": it has ended, and is never drawn again;
+## - "<map>#rest": one ended as the player left; the next walk-in brings nothing.
 ## The draws are a stream of their own: hash(seed, map, the draw's number), `seed` the world's
 ## interaction seed (saved), so they take nothing from the NPC, combat or interaction streams and
 ## no spawn baseline moves.
@@ -18,11 +19,15 @@ extends RefCounted
 ##   (or with none) it ends, else it stays;
 ## - with nothing under way: one draw, one in `one_in` bringing one of the happenings whose `when`
 ##   holds and that never ended, picked by a second draw.
+## Leaving the map, by any way (leave()): a happening under way and settled ends there, so what
+## follows it elsewhere (the one helped, met again in town) is there at once, however the player
+## goes; the next walk-in then brings nothing.
 ## So a happening is on for the walk-in that drew it at least, the walk-in after it never brings a
 ## new one, and nothing else is drawn on a map until its happening is over.
 
 const ROLLS: String = "#rolls"
 const OVER: String = "#over"
+const REST: String = "#rest"
 
 
 ## What a walk-in did.
@@ -65,6 +70,8 @@ static func walk_in(state: CharacterState, table: RoadHappeningTable, seed: int,
 	var result := Result.new()
 	if state == null or table == null:
 		return result
+	if state.roads.erase(String(table.map_id) + REST):
+		return result
 	var on: StringName = now(state, table.map_id)
 	if not on.is_empty():
 		var key: String = RoadHappeningTable.key_of(table.map_id, on)
@@ -101,6 +108,22 @@ static func walk_in(state: CharacterState, table: RoadHappeningTable, seed: int,
 	state.roads[RoadHappeningTable.key_of(table.map_id, picked.happening_id)] = 1
 	result.began = picked.happening_id
 	return result
+
+
+## The player leaves `table`'s map, by any way: the happening under way ends if it is settled (its
+## `over` holds), and the next walk-in brings nothing. Returns the one that ended; &"" none.
+static func leave(state: CharacterState, table: RoadHappeningTable, holds: Callable) -> StringName:
+	if state == null or table == null:
+		return &""
+	var on: StringName = now(state, table.map_id)
+	if on.is_empty():
+		return &""
+	var under_way: RoadHappeningTable.Happening = table.happening(on)
+	if under_way != null and not _holds(holds, under_way.over):
+		return &""
+	_end(state, RoadHappeningTable.key_of(table.map_id, on))
+	state.roads[String(table.map_id) + REST] = 1
+	return on
 
 
 ## The `which`-th number of the map's `roll`-th draw, 0 to `below` - 1.

@@ -246,7 +246,7 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false) ->
 	if result.failure_reason == PracticeResult.FailureReason.PRACTICE_CONJURED:
 		_conjure(result, special)
 	else:
-		_tell(_at_spot(TrainingLines.practice(result, special), spot, result.success), quiet)
+		_tell(_at_spot(TrainingLines.practice(result, special), spot, result.success and PracticeSpotDefinition.adds(result.improvement_amount, _percent(spot))), quiet)
 	return result
 
 
@@ -315,7 +315,7 @@ func exercise(kee: int, quiet: bool = false) -> CultivationResult:
 	var spot: PracticeSpotDefinition = _session.practice_spot(&"exercise")
 	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), false, GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
 	_refresh_maxima(result)
-	_tell(_at_spot(TrainingLines.exercise(result), spot, result.success and result.calculated_gain >= 1), quiet)
+	_tell(_at_spot(TrainingLines.exercise(result), spot, _spot_added(result, spot)), quiet)
 	return result
 
 
@@ -329,7 +329,7 @@ func meditate(sen: int, quiet: bool = false) -> CultivationResult:
 	var lines: Array[ColoredLine] = TrainingLines.meditate(result)
 	if result.success and _state().skills.raw_level(SkillIds.SPELLS) <= 0:
 		lines.append(ColoredLine.new(tr(MEDITATE_NEEDS_SPELLS)))
-	_tell(_at_spot(lines, spot, result.success and result.calculated_gain >= 1), quiet)
+	_tell(_at_spot(lines, spot, _spot_added(result, spot)), quiet)
 	return result
 
 
@@ -343,7 +343,7 @@ func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	var lines: Array[ColoredLine] = TrainingLines.respirate(result)
 	if result.success and _state().skills.raw_level(SkillIds.MAGIC) <= 0:
 		lines.append(ColoredLine.new(tr(RESPIRATE_NEEDS_MAGIC)))
-	_tell(_at_spot(lines, spot, result.success and result.calculated_gain >= 1), quiet)
+	_tell(_at_spot(lines, spot, _spot_added(result, spot)), quiet)
 	return result
 
 
@@ -453,6 +453,11 @@ func _effects() -> SkillImprovementEffectRegistry:
 
 static func _percent(spot: PracticeSpotDefinition) -> int:
 	return 100 if spot == null else spot.percent
+
+
+## Whether `spot` made this training give more than its formula alone (the cap reached: nothing kept).
+func _spot_added(result: CultivationResult, spot: PracticeSpotDefinition) -> bool:
+	return result != null and result.success and result.completion != CultivationResult.Completion.SKILL_CAP_REACHED and PracticeSpotDefinition.adds(result.calculated_gain, _percent(spot))
 
 
 ## TRANSLATORS: after a training line, at a place where that training goes further (a practice

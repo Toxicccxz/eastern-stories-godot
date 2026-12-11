@@ -1022,7 +1022,11 @@ func _away_seed(map_id: StringName, owed_ms: int) -> int:
 
 func _entering(destination: WorldResidentMapController) -> void:
 	catch_up_map(destination as WorldMapController)
-	# What the road has today (DECISIONS「路上的事」), before the stage that shows it.
+	# What the road has today (DECISIONS「路上的事」), before the stage that shows it: what was
+	# settled on the map being left is over, by whatever way the player goes.
+	var left: WorldResidentMapController = active_map()
+	if left != null and left != destination and _player != null:
+		RoadHappenings.leave(_player.state, GameContent.catalog().road_table_for_map(left.map_id()), quest_condition_test())
 	if walking_in():
 		walk_onto_road(destination.map_id())
 	# The story's stage on the map the player comes onto (DECISIONS「剧情演出」).

@@ -13,6 +13,7 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_table_record()
 	_test_walk_in_sequence()
 	_test_passes()
+	_test_leaving()
 	_test_when_gates_the_draw()
 	_test_about_one_in_three()
 	_test_draws_are_its_own_stream()
@@ -76,6 +77,28 @@ func _test_walk_in_sequence() -> void:
 		_eq(RoadHappenings.walk_in(state, table, 7, holds).began, &"", "both over: the road is quiet")
 	_eq(RoadHappenings.walk_in(null, table, 7, holds).began, &"", "nobody walks: nothing")
 	_eq(RoadHappenings.walk_in(state, null, 7, holds).began, &"", "no table: nothing")
+
+
+## Leaving the map: a settled happening ends there, and the next walk-in brings nothing; one not
+## settled stays.
+func _test_leaving() -> void:
+	var table: RoadHappeningTable = _table({"happenings": [{"id": "cart", "over": {"mark": "helped"}, "passes": ["cart_gone"]}, {"id": "pedlar", "over": {"mark": "paid"}}]})
+	var state := CharacterState.new()
+	var holds: Callable = _holds_for(state)
+	_eq(RoadHappenings.leave(state, table, holds), &"", "nothing under way: nothing ends")
+	var began: StringName = RoadHappenings.walk_in(state, table, 7, holds).began
+	var key: String = RoadHappeningTable.key_of(MAP, began)
+	_eq([RoadHappenings.leave(state, table, holds), RoadHappenings.is_on(state, key)], [&"", true], "not settled: it stays as the player leaves")
+	state.marks["helped" if began == &"cart" else "paid"] = 1
+	var rolls: int = int(state.roads["t.road#rolls"])
+	_eq([RoadHappenings.leave(state, table, holds), RoadHappenings.is_on(state, key), RoadHappenings.is_over(state, key), RoadHappenings.now(state, MAP)], [began, false, true, &""], "settled: it ends as the player leaves")
+	var rest: RoadHappenings.Result = RoadHappenings.walk_in(state, table, 7, holds)
+	_eq([rest.began, rest.ended, rest.passed, int(state.roads["t.road#rolls"]), state.roads.has("t.road#rest")], [&"", &"", "", rolls, false], "the walk-in after it brings nothing and draws nothing")
+	var next: RoadHappenings.Result = RoadHappenings.walk_in(state, table, 7, holds)
+	_eq(next.began != &"" and next.began != began, true, "then the road draws again (%s)" % next.began)
+	_eq([RoadHappenings.leave(null, table, holds), RoadHappenings.leave(state, null, holds)], [&"", &""], "nobody, or no table: nothing")
+	# The spot's line is only for a gain the place made larger.
+	_eq([PracticeSpotDefinition.adds(1, 150), PracticeSpotDefinition.adds(3, 150), PracticeSpotDefinition.adds(36, 150), PracticeSpotDefinition.adds(36, 100), PracticeSpotDefinition.adds(0, 150)], [false, true, true, false, false], "a gain of 1 at 150% is the formula's own")
 
 
 ## Walked away from: each later walk-in leaves the next mark, the last one ending it.
