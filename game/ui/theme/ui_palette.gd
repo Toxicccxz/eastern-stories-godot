@@ -72,6 +72,10 @@ const PAPER_TILE := Color("e3d6b4")
 const INK_BETTER := Color("3f7a2c")
 const INK_WORSE := Color("a3301f")
 const NAIL := Color("3a2b1c")
+## On the interaction popup's paper: a jade that reads there (LORE is for the dark window),
+## and the light that sweeps down the sheet as a page turns.
+const INK_LORE := Color("2f6a55")
+const PAPER_SHEEN := Color("ffffff")
 ## Writing on paper: its lines, and the smaller words beside them.
 const UMBER := Color("4a3a28")
 const SEPIA := Color("7a6247")

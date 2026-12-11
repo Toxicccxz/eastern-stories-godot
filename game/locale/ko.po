@@ -46384,3 +46384,36 @@ msgstr "당신은 혼령이 되어 귀문관에 서 있습니다. 백무상이 �
 
 msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr "방금 자동으로 저장되었습니다. 다른 지도로 넘어갈 때와 싸움이 끝났을 때 저장됩니다. 메뉴의 시스템 탭에는 저장 칸이 세 개 있어 언제든 직접 저장할 수 있습니다."
+
+msgid "身上已有 %d"
+msgstr "소지 %d"
+
+msgid "%d 级"
+msgstr "%d레벨"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "학습 진도 {progress} · 정 소모 {cost}"
+
+msgid "身上看得见的"
+msgstr "몸에 지닌 것"
+
+msgid "共 %d 样"
+msgstr "총 %d종"
+
+msgid "卖的东西"
+msgstr "파는 물건"
+
+msgid "能打听的事"
+msgstr "물어볼 수 있는 것"
+
+msgid "对"
+msgstr "대"
+
+msgid "空手"
+msgstr "맨손"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "지금은 할 수 없는 것"

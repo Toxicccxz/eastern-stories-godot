@@ -92,8 +92,10 @@ func control_of(tip: TipDefinition) -> Control:
 				var row: Button = _ui.interaction_panel.button_of(tip.target_key)
 				found = null if row == null or row.disabled else row
 		&"topics":
-			if _ui.dialogue_box.is_open() and _ui.dialogue_box.hosting():
-				found = _ui.dialogue_box.hosted().find_child("Topics", true, false) as Control
+			# In the dialogue box, or on the interaction popup's paper (DECISIONS「交互窗口」).
+			var asking: Control = _ui.ask.shown_panel()
+			if asking != null:
+				found = asking.find_child("Topics", true, false) as Control
 				if found != null and found.get_child_count() == 0:
 					found = null
 		&"dialogue":

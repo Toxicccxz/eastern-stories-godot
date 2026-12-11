@@ -466,21 +466,27 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	_check(box.is_open() and not box.bust_shown(false) and not box.bust_shown(true), "someone without a picture: no busts, not the player alone")
 	box.close()
 	TestFeel.restore()
+	# A real window: on the headless one (a few pixels) the picture's whole pixels are larger
+	# than the popup, and it does not stand (DECISIONS「交互窗口」).
+	var headless_window: Vector2i = tree.root.size
+	tree.root.size = Vector2i(1920, 1080)
 	_check(inn.place_player(&"snow.inn.main_floor", Vector2(0, -105)), "beside the waiter")
 	await _frames(tree, 20)
 	_check(hud.interact_with(waiter_body.character_id), "the waiter can be looked at")
 	await _frames(tree, 3)
 	_check(hud.interaction_open() and hud.interaction_panel.portrait() == PersonPortraits.full("snow.npc.waiter"), "查看 shows his whole picture")
 	var shown: Vector2 = hud.interaction_panel.portrait_size()
-	_check(shown.y > 0.0 and is_equal_approx(fmod(shown.y * hud.get_viewport().get_final_transform().get_scale().x, 256.0), 0.0), "at a whole multiple of its pixels: %s" % shown)
+	var on_screen: float = shown.y * hud.get_viewport().get_final_transform().get_scale().x
+	_check(shown.y > 0.0 and on_screen > 255.0 and absf(on_screen - roundf(on_screen / 256.0) * 256.0) < 0.01, "at a whole multiple of its pixels: %s (%.3f on the screen)" % [shown, on_screen])
 	_check(hud.interaction_panel.press("购买"), "his shop opens")
 	await _frames(tree, 2)
-	_check(hud.interaction_panel.portrait() == null, "a page has the column to itself")
+	_check(hud.interaction_panel.portrait() == PersonPortraits.full("snow.npc.waiter") and hud.interaction_panel.portrait_size() == shown, "he stands beside a page too, at the same size (DECISIONS「交互窗口」)")
 	hud.dismiss_current_panel()
 	await _frames(tree, 2)
 	if hud.interaction_open():
 		_check(hud.interaction_panel.portrait() != null, "back on 查看, the picture again")
 	hud.dismiss_current_panel()
+	tree.root.size = headless_window
 	# ES2's long text keeps the MUD's hard line breaks (herbalist.c: three); the narrower
 	# column beside the picture wraps it as one paragraph.
 	var herbalist: NpcDefinition = TestContent.npc(&"snow.npc.herbalist")

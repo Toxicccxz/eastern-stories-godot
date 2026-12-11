@@ -46384,3 +46384,36 @@ msgstr "Agora você é um fantasma, diante do Portão dos Fantasmas. Quando o Im
 
 msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
 msgstr "O jogo acabou de salvar sozinho: ele faz isso ao trocar de mapa ou terminar uma luta. A página Sistema do menu tem ainda três espaços para salvar, onde você pode salvar quando quiser."
+
+msgid "身上已有 %d"
+msgstr "Você já tem %d"
+
+msgid "%d 级"
+msgstr "Nível %d"
+
+msgid "学习进度 {progress} · 耗精 {cost}"
+msgstr "progresso {progress} · custa {cost} de Essência"
+
+msgid "身上看得见的"
+msgstr "O que traz à vista"
+
+msgid "共 %d 样"
+msgstr "%d itens"
+
+msgid "卖的东西"
+msgstr "À venda"
+
+msgid "能打听的事"
+msgstr "Assuntos para perguntar"
+
+msgid "对"
+msgstr "vs"
+
+msgid "空手"
+msgstr "De mãos nuas"
+
+msgid "{action}：{reason}"
+msgstr "{action}: {reason}"
+
+msgid "眼下做不了的"
+msgstr "Por enquanto não dá"

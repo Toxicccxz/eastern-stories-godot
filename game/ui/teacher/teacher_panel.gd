@@ -129,9 +129,20 @@ func _ready() -> void:
 		row.name = "LearnRow_" + String(skill_id)
 		row.add_theme_constant_override("separation", 8)
 		_rows.add_child(row)
-		learn_buttons[skill_id] = _button("Learn_" + String(skill_id), "", _learn.bind(skill_id), row)
-		learn_buttons[skill_id].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# On paper (the interaction popup's 请教, DECISIONS「交互窗口」) a skill is a ledger's line:
+		# its name, dots, the level; read, it opens (its hint, the progress and the cost), 请教 on
+		# a plate, 连续请教 beside it. Elsewhere the button it was.
+		var line := LedgerRow.new()
+		line.name = "Learn_" + String(skill_id)
+		line.custom_minimum_size.y = 44
+		line.theme_type_variation = &""
+		line.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.pressed.connect(_learn.bind(skill_id))
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(line)
+		learn_buttons[skill_id] = line
 		run_buttons[skill_id] = _button("LearnRun_" + String(skill_id), "", _run_learn.bind(skill_id), row)
+		line.companions = [run_buttons[skill_id]]
 	progress = TrainingProgress.new()
 	_rows.add_child(progress)
 	progress.finished.connect(_run_finished)
@@ -215,13 +226,17 @@ func refresh() -> void:
 	var state: CharacterState = player.state
 	var catalog: ContentCatalog = GameContent.catalog()
 	var lines: Array[String] = [player.shown_title()]
+	# As the popup's page each skill's line says its own level, progress and cost.
+	var paper: bool = _hosted()
+	_title.visible = not paper
 	for skill_id: StringName in _contact.teachable_skills():
 		var skill: SkillDefinition = catalog.skill(skill_id)
 		var line: String = tr("{skill} {level} · 学习进度 {progress} · 耗精 {cost}").format({
 			"skill": tr(skill.display_name), "level": state.skills.raw_level(skill_id),
 			"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id),
 		})
-		lines.append(line)
+		if not paper:
+			lines.append(line)
 	var uses: Array[StringName] = []
 	for skill_id: StringName in _contact.teachable_skills():
 		for use_id: StringName in catalog.skill(skill_id).valid_enabled_uses():
@@ -239,7 +254,9 @@ func refresh() -> void:
 		"gin": state.essence.current, "potential": state.progression.potential - state.progression.potential_spent,
 		"exp": state.progression.combat_experience,
 	}))
-	status.text = ShownText.of("\n".join(lines))
+	# On paper the lines over the skills are only what a lesson draws on (精, 潜能, 经验).
+	status.text = ShownText.of(lines[-1] if paper else "\n".join(lines))
+	status.theme_type_variation = &"MutedLabel" if paper else &""
 	# As the interaction popup's page (请教), 拜师 and what follows it are the popup's own
 	# rows, asked on its pages (DECISIONS「说话和交互」).
 	var here: bool = not _hosted()
@@ -258,7 +275,28 @@ func refresh() -> void:
 			var quote: LearnQuote = _contact.quote(skill_id)
 			quote_labels[skill_id].text = "" if quote == null else ShownText.of(LearnLines.quote_line(quote, _contact.display_name(), catalog.skill(skill_id)))
 	for skill_id: StringName in quote_labels:
-		quote_labels[skill_id].visible = not quote_labels[skill_id].text.is_empty() and not is_confirming()
+		quote_labels[skill_id].visible = not paper and not quote_labels[skill_id].text.is_empty() and not is_confirming()
+	for skill_id: StringName in learn_buttons:
+		var row: LedgerRow = learn_buttons[skill_id] as LedgerRow
+		var run: Button = run_buttons[skill_id]
+		row.ledger = paper
+		row.title = tr(catalog.skill(skill_id).display_name)
+		# TRANSLATORS: a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
+		row.figure = tr("%d 级") % state.skills.raw_level(skill_id)
+		var hint: String = quote_labels[skill_id].text
+		# TRANSLATORS: under a skill's opened ledger line on a teacher's 请教 page: {progress} points learned toward the next level, {cost} the 精 one lesson takes.
+		var facts: String = tr("学习进度 {progress} · 耗精 {cost}").format({"progress": state.skills.learned_progress(skill_id), "cost": _cost_text(state, skill_id)})
+		row.note = hint
+		row.aside = facts
+		# TRANSLATORS: on a skill's opened ledger line: what pressing the line does (one lesson).
+		row.act = tr("请教")
+		# 连续请教 stands at the foot of its opened line on paper, beside the line elsewhere.
+		var beside: Node = row.get_parent()
+		if paper and run.get_parent() != row:
+			run.reparent(row, false)
+		elif not paper and run.get_parent() == row:
+			run.reparent(beside, false)
+		row.queue_redraw()
 	# While a continuous 请教 runs, only its 停止 (and 离开) can be pressed.
 	var running: bool = progress != null and progress.running()
 	for button: Button in [apprentice_button, cancel_button, oath_button, trial_button]:
@@ -560,8 +598,14 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 		# Right under the run's stop line, where the eye is.
 		_place_rest(progress)
 	var focus: Button = rest_button if tired and rest_button.visible and not rest_button.disabled else run_buttons.get(_run_skill)
-	if focus != null and focus.is_visible_in_tree():
+	if focus == null:
+		return
+	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
+	if focus.is_visible_in_tree():
 		focus.grab_focus()
+	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
+		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
+		line.focus_companion(focus)
 
 
 func _show_last() -> void:

@@ -29,6 +29,9 @@ func _init() -> void:
 	# TRANSLATORS: the 偷窃 list's choice for no thing in particular: steal.c takes one of everything the NPC carries.
 	anything_button.text = "随手摸一样"
 	anything_button.custom_minimum_size = Vector2(0, 44)
+	# The things and this are a list's rows (界面重做 3); 算了 is the button under them.
+	anything_button.theme_type_variation = &"RowButton"
+	anything_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	anything_button.pressed.connect(func() -> void: chosen.emit(&""))
 	add_child(anything_button)
 	cancel_button = Button.new()
@@ -36,6 +39,7 @@ func _init() -> void:
 	# TRANSLATORS: closes the 偷窃 list without stealing.
 	cancel_button.text = "算了"
 	cancel_button.custom_minimum_size = Vector2(120, 44)
+	cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	cancel_button.pressed.connect(func() -> void: cancelled.emit())
 	add_child(cancel_button)
 
@@ -52,6 +56,8 @@ func show_items(npc_name: String, ids: Array[StringName], names: Array[String]) 
 		button.name = "Item"
 		button.text = names[index]
 		button.custom_minimum_size = Vector2(0, 44)
+		button.theme_type_variation = &"RowButton"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var id: StringName = ids[index]
 		button.pressed.connect(func() -> void: chosen.emit(id))
 		items_box.add_child(button)

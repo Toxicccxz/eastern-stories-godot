@@ -1,26 +1,31 @@
 class_name InteractionPanel
-extends HBoxContainer
+extends Container
 
-## The interaction popup (DECISIONS「说话和交互」), in the shared frame (titled with the
-## thing's name and title), one window to the end: on the left everything the thing offers
-## (SharedUiNearby.options_for() but 查看), one row each, a row the rules refuse now greyed
-## with the reason under it; on the right its 查看 (how it is now, then what looking at it
-## shows: the details) or the page a row opened (打听, a shop, 给予, a question), titled, its
-## row marked on the left. SharedGameplayLayout puts what opens while the popup shows into
-## page_mount(); closing the page (返回, B) shows 查看 again. Choosing a row emits `chosen`.
-## Keys and pad start on the first row that can be done and move between the columns.
-## 界面重做 3: the rows are list rows (the marked one a warm block), a thin rule between the
-## columns, the page's title a heading; the frame's title has the thing's name and, for an
-## NPC, the fight forecast's word, so 查看 does not open with the name again.
-## 人物立绘 (DECISIONS「人物外观」): on 查看 a person with a picture stands at the popup's right end,
-## whole, at the largest whole multiple of its pixels the popup's height holds.
+## The interaction popup (DECISIONS「说话和交互」,「交互窗口」): a ledger with a page for every
+## bookmark. A person stands at the left, whole, their name on a lacquer plate at their feet
+## (one without a picture: the name on a hanging cloth, the window narrower); down the paper's
+## left edge a cloth bookmark for 查看 and for everything the thing offers
+## (SharedUiNearby.options_for()), one the rules refuse now faded (why is written on 查看);
+## at the right the paper, as long as its page needs: 查看 (how the thing is now, what looking
+## at it shows, what is seen on it, what it sells, what can be asked) or the page a bookmark
+## opened (打听, a shop, 给予, a question), titled in the brush hand over a red rule.
+## Something that is not a person (a thing on the floor, a corpse, a landmark) is a small slip
+## of paper alone: its turning model, its name, what looking at it shows, its actions as
+## plaques under that.
+## SharedGameplayLayout puts what opens while the popup shows into page_mount(); closing the
+## page (返回, B, 查看's bookmark) shows 查看 again. Choosing a bookmark emits `chosen`. Keys
+## and pad start on the first bookmark that can be done.
 
 signal chosen(option: InteractionOption)
+## 查看's bookmark pressed while a page shows: the page closes.
+signal look_asked
+## The popup's own 关闭 / 返回 pressed.
+signal close_asked
+
+enum Form { PERSON, BANNER, SLIP }
 
 ## The person's picture, sized by its own minimum (`fit`): ResponsivePanelLayout rewrites every
-## control's custom minimum size from what it first saw, which would undo the fit (and a
-## TextureRect's own minimum size cannot be overridden from a script). Drawn at `fit`, standing
-## on the column's foot.
+## control's custom minimum size from what it first saw, which would undo the fit.
 class PortraitRect extends Control:
 	var fit := Vector2.ZERO
 	var texture: Texture2D:
@@ -35,102 +40,478 @@ class PortraitRect extends Control:
 		if texture != null:
 			draw_texture_rect(texture, Rect2(Vector2((size.x - fit.x) / 2.0, size.y - fit.y), fit), false)
 
-const REASON_COLOR: Color = UiPalette.MUTED
-const STATUS_COLOR: Color = UiPalette.GOLD
-const ROW_WIDTH: float = 150.0
 
-var _rows: VBoxContainer
-var _options_scroll: ScrollContainer
-var _page_scroll: ScrollContainer
+## A cloth bookmark at the paper's edge (the one whose page shows red and further out), or,
+## on a slip, a wooden plaque in a row.
+class Bookmark extends Button:
+	## The word on it, in the shown language.
+	var label: String = "":
+		set(value):
+			label = value
+			queue_redraw()
+	## The place's own service (购买, 当铺 …): its word in gold.
+	var accent: bool = false
+	## On a slip: a plaque, not a cloth.
+	var plaque: bool = false:
+		set(value):
+			plaque = value
+			queue_redraw()
+	## How far out it hangs (0 … 1), eased toward 1 while its page shows.
+	var _out: float = 0.0
+
+	func _init() -> void:
+		toggle_mode = true
+		action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+		var none := StyleBoxEmpty.new()
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			add_theme_stylebox_override(state, none)
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+		toggled.connect(func(_on: bool) -> void: queue_redraw())
+
+	## The room its word needs (a Button's own minimum is not the script's to give).
+	func wanted() -> Vector2:
+		var wide: float = get_theme_default_font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x
+		return Vector2(maxf(wide + 34.0, 112.0), 40.0) if plaque else Vector2(wide + 30.0, 24.0)
+
+	func _process(delta: float) -> void:
+		var want: float = 1.0 if button_pressed else 0.0
+		if not is_equal_approx(_out, want):
+			_out = move_toward(_out, want, delta / 0.15)
+			queue_redraw()
+
+	func _draw() -> void:
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		var fade: float = 0.45 if disabled else 1.0
+		if plaque:
+			# The first thing to do with it on lacquer, the rest on wood (the button's own boxes
+			# are let go: it draws itself).
+			var first: bool = accent or get_index() <= 1
+			var lit: bool = (is_hovered() or has_focus()) and not disabled
+			var face: Color = (UiPalette.LACQUER if first else UiPalette.WOOD).lightened(0.1 if lit else 0.0)
+			var plate := Rect2(0.0, 0.0, size.x, size.y - 4.0)
+			draw_rect(Rect2(2.0, 4.0, size.x, size.y - 4.0), Color(UiPalette.OUTLINE, 0.4 * fade))
+			draw_rect(plate, Color(face, fade))
+			draw_rect(Rect2(0.0, 0.0, size.x, 3.0), Color(face.lightened(0.16), fade))
+			draw_rect(Rect2(0.0, plate.end.y - 4.0, size.x, 4.0), Color(UiPalette.LACQUER_SIDE if first else UiPalette.WOOD_SIDE, fade))
+			_word(font, px, Rect2(0.0, -3.0, size.x, plate.size.y), Color(UiPalette.LIGHT_TEXT, fade))
+			if has_focus():
+				draw_rect(plate.grow(2.0), UiPalette.LACQUER_SIDE, false, 2.0)
+			return
+		var eased: float = 1.0 - pow(1.0 - _out, 3.0)
+		var cloth := Rect2(HANG * (1.0 - eased), 0.0, size.x - HANG * (1.0 - eased), size.y)
+		var tone: Color = UiPalette.LACQUER if button_pressed else (UiPalette.INDIGO_HOVER if is_hovered() and not disabled else UiPalette.INDIGO)
+		draw_rect(Rect2(cloth.position + Vector2(2.0, 3.0), cloth.size), Color(UiPalette.OUTLINE, 0.5))
+		draw_rect(cloth, Color(tone, fade))
+		draw_rect(Rect2(cloth.position, Vector2(5.0, cloth.size.y)), Color(tone.darkened(0.3), fade))
+		draw_rect(cloth.grow(-3.0), Color(UiPalette.COTTON, 0.35 * fade), false, 1.0)
+		if has_focus():
+			draw_rect(cloth, UiPalette.FOCUS, false, 2.0)
+		_word(font, px, Rect2(cloth.position.x + 4.0, 0.0, cloth.size.x - TUCK - 4.0, cloth.size.y), Color(UiPalette.GOLD if accent and not button_pressed else UiPalette.COTTON_TEXT, fade))
+
+	func _word(font: Font, px: int, room: Rect2, colour: Color) -> void:
+		var wide: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var at := Vector2(room.position.x + maxf((room.size.x - wide) * 0.5, 4.0), room.position.y + (room.size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px))
+		draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, maxf(room.size.x - 8.0, 1.0), px, colour)
+
+
+## The paper: a sheet between two rods, a red rule under its title, a pale band going down it
+## as the page turns. Its content is clipped to it while it unrolls.
+class Sheet extends Control:
+	## Its margins round the paper itself (the rods and the shadow): left, top, right, bottom.
+	const ROOM := Vector4(4.0, 6.0, 8.0, 10.0)
+	## The red rule's height from the paper's top (< 0 none) and its inset from the sides.
+	var rule_at: float = -1.0
+	var inset: float = 26.0
+	## 0 … 1 as a page turns in.
+	var turn: float = 1.0
+	## A red edge along the top (a page that can cost a life).
+	var grave: bool = false
+
+	func paper() -> Rect2:
+		return Rect2(ROOM.x, ROOM.y, maxf(size.x - ROOM.x - ROOM.z, 0.0), maxf(size.y - ROOM.y - ROOM.w, 0.0))
+
+	func _draw() -> void:
+		var sheet: Rect2 = paper()
+		if sheet.size.y < 8.0:
+			return
+		draw_rect(Rect2(sheet.position + Vector2(5.0, 6.0), sheet.size), Color(UiPalette.OUTLINE, 0.4))
+		draw_rect(sheet, UiPalette.PAPER)
+		draw_rect(Rect2(sheet.position.x, sheet.end.y - 4.0, sheet.size.x, 4.0), UiPalette.PAPER.darkened(0.18))
+		draw_rect(sheet.grow(-5.0), Color(UiPalette.PAPER_SIDE, 0.6), false, 1.0)
+		if grave:
+			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 5.0, sheet.size.x - 10.0, 4.0), UiPalette.LACQUER)
+		if rule_at >= 0.0 and rule_at < sheet.size.y - 12.0:
+			draw_rect(Rect2(sheet.position.x + inset, sheet.position.y + rule_at, sheet.size.x - inset * 2.0, 2.0), UiPalette.LACQUER)
+		if turn < 1.0:
+			draw_rect(Rect2(sheet.position.x + 5.0, sheet.position.y + 8.0 + (sheet.size.y - 30.0) * turn, sheet.size.x - 10.0, 14.0), Color(UiPalette.PAPER_SHEEN, 0.35 * (1.0 - turn)))
+		draw_rect(Rect2(0.0, 0.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
+		draw_rect(Rect2(0.0, sheet.end.y - 2.0, sheet.size.x + 8.0, 10.0), UiPalette.WOOD_SIDE)
+
+
+## A small heading inside a page: its words, a thin line after them.
+class Caption extends Control:
+	var text: String = "":
+		set(value):
+			text = value
+			update_minimum_size()
+			queue_redraw()
+
+	func _get_minimum_size() -> Vector2:
+		return Vector2(0.0, 26.0)
+
+	func _draw() -> void:
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(font, Vector2(0.0, font.get_ascent(px) + 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK_SOFT)
+		draw_rect(Rect2(wide + 10.0, 14.0, maxf(size.x - wide - 10.0, 0.0), 1.0), UiPalette.PAPER_SIDE)
+
+
+## A thing as a chip on the paper: its small picture (when `icons` has one) and its name; with
+## no name, the picture alone in a square.
+class Chip extends Control:
+	var item: StringName = &""
+	var text: String = ""
+	var icons: ItemIcons
+
+	func _get_minimum_size() -> Vector2:
+		if text.is_empty():
+			return Vector2(40.0, 40.0)
+		var wide: float = get_theme_default_font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_default_font_size()).x
+		return Vector2((36.0 if _picture() != null else 12.0) + wide + 12.0, 32.0)
+
+	func _picture() -> Texture2D:
+		return null if icons == null or item.is_empty() else icons.icon(item)
+
+	func _draw() -> void:
+		var box := Rect2(Vector2.ZERO, size)
+		draw_rect(box, UiPalette.PAPER_TILE)
+		draw_rect(box, UiPalette.PAPER_SIDE, false, 1.0)
+		var picture: Texture2D = _picture()
+		if text.is_empty():
+			if picture != null:
+				draw_texture_rect(picture, box.grow(-3.0), false)
+			return
+		if picture != null:
+			draw_texture_rect(picture, Rect2(3.0, 2.0, 28.0, 28.0), false)
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		draw_string(font, Vector2(36.0 if picture != null else 12.0, (size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK)
+
+
+## Two who may fight, on a fight's question page: their names in the brush hand, a red seal
+## between them, what each holds under the name.
+class Versus extends Control:
+	var left: String = ""
+	var right: String = ""
+	## What each holds: [item definition id, shown name], or [] for bare hands.
+	var left_holds: Array = []
+	var right_holds: Array = []
+	var icons: ItemIcons
+	## The seal's word and the words for bare hands, in the shown language.
+	var seal: String = ""
+	var bare: String = ""
+
+	func _get_minimum_size() -> Vector2:
+		return Vector2(0.0, 112.0)
+
+	func _draw() -> void:
+		var brush: Font = GameTheme.brush_font()
+		var big: int = GameTheme.brush_size(32)
+		var font: Font = get_theme_default_font()
+		var px: int = get_theme_default_font_size()
+		var middle: float = size.x * 0.5
+		var names: Array[String] = [left, right]
+		var holds: Array[Array] = [left_holds, right_holds]
+		for side: int in 2:
+			var centre: float = middle * 0.5 if side == 0 else middle * 1.5
+			var room: float = middle - 40.0
+			var wide: float = minf(brush.get_string_size(names[side], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, room)
+			draw_string(brush, Vector2(centre - wide * 0.5, 8.0 + brush.get_ascent(big)), names[side], HORIZONTAL_ALIGNMENT_LEFT, room, big, UiPalette.INK)
+			var word: String = bare if holds[side].is_empty() else String(holds[side][1])
+			var picture: Texture2D = null if icons == null or holds[side].is_empty() else icons.icon(holds[side][0])
+			var chip_wide: float = minf((36.0 if picture != null else 12.0) + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, room)
+			var chip := Rect2(centre - chip_wide * 0.5, 62.0, chip_wide, 32.0)
+			draw_rect(chip, UiPalette.PAPER_TILE)
+			draw_rect(chip, UiPalette.PAPER_SIDE, false, 1.0)
+			if picture != null:
+				draw_texture_rect(picture, Rect2(chip.position + Vector2(3.0, 2.0), Vector2(28.0, 28.0)), false)
+			draw_string(font, Vector2(chip.position.x + (36.0 if picture != null else 12.0), chip.position.y + (32.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), word, HORIZONTAL_ALIGNMENT_LEFT, chip_wide - 16.0, px, UiPalette.INK)
+		draw_circle(Vector2(middle, 34.0), 20.0, UiPalette.LACQUER)
+		draw_arc(Vector2(middle, 34.0), 16.0, 0.0, TAU, 24, Color(UiPalette.BONE, 0.6), 1.0)
+		var seal_wide: float = font.get_string_size(seal, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		draw_string(font, Vector2(middle - seal_wide * 0.5, 34.0 - (font.get_ascent(px) + font.get_descent(px)) * 0.5 + font.get_ascent(px)), seal, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.BONE)
+		draw_rect(Rect2(0.0, size.y - 6.0, size.x, 1.0), UiPalette.PAPER_SIDE)
+
+
+const LOOK: String = "查看"
+## The lines of how the thing is now (a seal's red on paper) and what it is to the player.
+const STATUS_COLOR: Color = UiPalette.LACQUER
+const REASON_COLOR: Color = UiPalette.INK_SOFT
+## The window's edge to what stands in it.
+const EDGE: float = 18.0
+## The column a person stands in, and the narrower one of a name on its cloth.
+const SIDE: float = 236.0
+## The least the paper keeps of the window's width: a picture that would leave it less (a
+## small or narrow window, where the picture's whole pixels are large) does not stand.
+const PAPER_LEAST: float = 300.0
+## reveal() lets go once what it follows has not grown for this long (longer than a written
+## line takes to fill).
+const REVEAL_STILL: float = 0.8
+const SIDE_BANNER: float = 96.0
+## A bookmark's height and the step from one to the next; as close as CLOSE_STEP when many.
+const MARK_HEIGHT: float = 34.0
+const MARK_STEP: float = 40.0
+const CLOSE_STEP: float = 28.0
+## The first bookmark under the paper's top.
+const MARKS_TOP: float = 40.0
+## How much further out the bookmark whose page shows hangs, and how much of every bookmark
+## lies under the paper.
+const HANG: float = 20.0
+const TUCK: float = 8.0
+## The narrower window of one without a picture, and a slip's width.
+const BANNER_WIDTH: float = 660.0
+const SLIP_WIDTH: float = 500.0
+## The paper's title and rule, and the text's inset from the paper's sides and foot.
+const HEAD: float = 68.0
+const INSET: float = 26.0
+const FOOT: float = 22.0
+## A slip's plaques: their height, and from one row of them to the next.
+const PLAQUE_TALL: float = 40.0
+const PLAQUE_STEP: float = 48.0
+## A slip's turning model.
+const MODEL: int = 96
+const OPEN_SECONDS: float = 0.45
+const TURN_SECONDS: float = 0.22
+
+var icons: ItemIcons:
+	set(value):
+		icons = value
+		if icons != null and not icons.icon_ready.is_connected(_on_icon):
+			icons.icon_ready.connect(_on_icon)
+
+var _form: Form = Form.PERSON
+var _name: String = ""
+## A slip's item (its turning model; "" none) and the line under its name.
+var _item: StringName = &""
+var _kind: String = ""
+var _marks: Control
+var _look_mark: Bookmark
+var _sheet: Sheet
 var _heading: Label
+var _kind_label: Label
+var _page_scroll: ScrollContainer
+var _page: VBoxContainer
 var _status: VBoxContainer
 var _about: VBoxContainer
 var _look: VBoxContainer
 var _look_text: Label
+var _seen: VBoxContainer
+var _sold: VBoxContainer
+var _topics: VBoxContainer
+var _refused: VBoxContainer
+var _versus: Versus
 ## Where the details live, never shown here: looking at the thing opens them, which the
 ## frame takes as "back to 查看" (their text is copied into _look_text).
 var _held: Control
 var _mount: VBoxContainer
-## What the rows offer now ("label:reason|…"): unchanged, nothing is rebuilt.
+var _portrait: PortraitRect
+var _badge: PanelContainer
+var _badge_text: Label
+var _close: Button
+var _model: ItemModelView
+## What the bookmarks offer now ("label:reason|…"): unchanged, nothing is rebuilt.
 var _signature: String = ""
+## The picture stands in its column (it has one, and the window has room for it and the paper).
+var _stands: bool = false
+## What reveal() keeps in view, how tall it was a frame ago, and how long it has stood still.
+var _revealed: Control
+var _revealed_tall: float = -1.0
+var _revealed_still: float = 0.0
 var _options: Array[InteractionOption] = []
-## The row whose page shows ("" on 查看).
+var _buttons: Array[Bookmark] = []
+## The bookmark whose page shows ("" on 查看).
 var _current: String = ""
 ## 查看 shows the details (the thing was looked at); else the lines about it.
 var _looked: bool = false
-## Set when a page opens (show_page()): a chosen row that opened none is not held down.
+## Set when a page opens (show_page()): a chosen bookmark that opened none is not marked.
 var _page_opened: bool = false
-## The person's whole picture on 查看 (人物立绘), no texture for none.
-var _portrait: PortraitRect
+## The paper's length now and the one it grows or shrinks to (< 0: not laid out yet).
+var _length: float = -1.0
+var _wanted: float = 0.0
+## Seconds since the popup opened and since its page last turned.
+var _open_t: float = 10.0
+var _turn_t: float = 10.0
+var _clock: float = 0.0
+## The window's board as last laid out (PERSON, BANNER), the name's plate or cloth.
+var _board := Rect2()
+var _plate := Rect2()
+var _cloth := Rect2()
 
 
-func _ready() -> void:
+func _init() -> void:
 	name = "InteractionPanel"
-	add_theme_constant_override("separation", 14)
-	# The frame keeps one size (SharedGameplayLayout.HOST_SHARE): each column scrolls itself.
+	# The frame keeps one size (SharedGameplayLayout.HOST_SHARE): the paper scrolls itself.
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_rows = VBoxContainer.new()
-	_rows.name = "Options"
-	_rows.add_theme_constant_override("separation", 6)
-	_options_scroll = _scroll("OptionsScroll", _rows, false)
-	add_child(_options_scroll)
-	var rule := ColorRect.new()
-	rule.name = "Rule"
-	rule.color = Color(UiPalette.BONE, 0.12)
-	rule.custom_minimum_size.x = 2
-	rule.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(rule)
-	var column := VBoxContainer.new()
-	column.name = "Column"
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 8)
-	add_child(column)
+	_marks = Control.new()
+	_marks.name = "Options"
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_marks)
+	_look_mark = Bookmark.new()
+	_look_mark.name = "Look"
+	_look_mark.pressed.connect(_choose_look)
+	_marks.add_child(_look_mark)
+	_sheet = Sheet.new()
+	_sheet.name = "Paper"
+	_sheet.clip_contents = true
+	_sheet.theme = PaperTheme.shared()
+	add_child(_sheet)
 	_heading = Label.new()
 	_heading.name = "Heading"
-	_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_heading.theme_type_variation = &"HeadingLabel"
-	column.add_child(_heading)
-	var page := VBoxContainer.new()
-	page.name = "Page"
-	page.add_theme_constant_override("separation", 8)
-	_page_scroll = _scroll("PageScroll", page, true)
+	_heading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_heading.clip_text = true
+	_heading.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	_sheet.add_child(_heading)
+	_kind_label = Label.new()
+	_kind_label.name = "Kind"
+	_kind_label.theme_type_variation = &"MutedLabel"
+	_kind_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	# A long title and nickname take a second line; past that an ellipsis, the whole in the hover.
+	_kind_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_kind_label.max_lines_visible = 2
+	_kind_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_kind_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_sheet.add_child(_kind_label)
+	_page = VBoxContainer.new()
+	_page.name = "Page"
+	_page.add_theme_constant_override("separation", 8)
+	_page_scroll = _scroll("PageScroll", _page)
 	# The right stick scrolls a long page (a teacher's list) as it does the frame.
 	_page_scroll.add_to_group(PadSupport.SCROLL_GROUP)
-	column.add_child(_page_scroll)
-	_status = _box(page, "Status")
-	_about = _box(page, "About")
-	_look = _box(page, "Look")
+	GameTheme.tint_scroll(_page_scroll, Color(UiPalette.PAPER_SIDE, 0.25), UiPalette.SEPIA)
+	# A flat groove has no width of its own: its margins give the bar one.
+	var groove := StyleBoxFlat.new()
+	groove.bg_color = Color(UiPalette.PAPER_SIDE, 0.25)
+	groove.content_margin_left = 3.0
+	groove.content_margin_right = 2.0
+	_page_scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", groove)
+	_sheet.add_child(_page_scroll)
+	_page.minimum_size_changed.connect(queue_sort)
+	_status = _box(_page, "Status")
+	_about = _box(_page, "About")
+	_look = _box(_page, "Look")
 	_look_text = Label.new()
 	_look_text.name = "LookText"
 	_look_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_look_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_look.add_child(_look_text)
+	_seen = _box(_page, "Seen")
+	_sold = _box(_page, "Sold")
+	_topics = _box(_page, "Topics")
+	_refused = _box(_page, "Refused")
 	_held = Control.new()
 	_held.name = "Held"
 	_held.hide()
-	page.add_child(_held)
-	_mount = _box(page, "Mount")
+	_page.add_child(_held)
+	_versus = Versus.new()
+	_versus.name = "Versus"
+	_versus.hide()
+	_page.add_child(_versus)
+	_mount = _box(_page, "Mount")
 	_portrait = PortraitRect.new()
 	_portrait.name = "Portrait"
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_portrait.size_flags_vertical = Control.SIZE_SHRINK_END
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait.hide()
 	add_child(_portrait)
-	resized.connect(_fit_portrait)
+	_badge = PanelContainer.new()
+	_badge.name = "Badge"
+	_badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	_badge.hide()
+	add_child(_badge)
+	_badge_text = Label.new()
+	_badge_text.name = "Word"
+	_badge_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_badge_text.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
+	_badge_text.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	_badge.add_child(_badge_text)
+	_close = Button.new()
+	_close.name = "Close"
+	_close.text = "关闭"
+	_close.flat = true
+	_close.focus_mode = Control.FOCUS_NONE
+	var bare := StyleBoxEmpty.new()
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		_close.add_theme_stylebox_override(state, bare)
+	_close.add_theme_color_override("font_hover_color", UiPalette.LANTERN)
+	_close.pressed.connect(func() -> void: close_asked.emit())
+	InputGlyphs.decorate(_close, &"ui_cancel")
+	add_child(_close)
+
+
+func _ready() -> void:
+	_dress_heading()
 	show_look()
 
 
-## The person's whole picture for 查看 (null: none, the popup is about something else).
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_SORT_CHILDREN:
+			_arrange()
+		NOTIFICATION_TRANSLATION_CHANGED:
+			if is_node_ready():
+				# The bookmarks keep their place (and the focus): only their words are read
+				# again. The notification also comes when the popup moves into its frame.
+				_dress_heading()
+				_reword()
+				_show_finds()
+				queue_sort()
+
+
+## The brush hand where the shown language has it, the pixel face's nearest size elsewhere.
+func _dress_heading() -> void:
+	_heading.add_theme_font_override("font", GameTheme.brush_font())
+	_heading.add_theme_font_size_override("font_size", GameTheme.brush_size(32))
+	_heading.add_theme_color_override("font_color", UiPalette.INK)
+	_look_mark.label = tr(LOOK)
+
+
+## Who or what the popup is about: `person` an NPC (shown standing when set_portrait() gives
+## a picture, else the name on a cloth); anything else is a slip, `item` its item definition
+## for the turning model ("" none). `kind` is the line under the name on 查看 (a person's
+## whole title, a thing's kind). A new popup: the paper unrolls again.
+func set_subject(shown_name: String, person: bool, item: StringName = &"", kind: String = "") -> void:
+	_name = shown_name
+	_item = item if not person else &""
+	_kind = kind
+	_form = Form.SLIP if not person else (Form.PERSON if _portrait.texture != null else Form.BANNER)
+	_length = -1.0
+	_open_t = 0.0
+	_turn_t = 10.0
+	_show_model()
+	_place_marks()
+	_refresh_head()
+	queue_sort()
+	queue_redraw()
+
+
+## The person's whole picture (null: none, the name hangs on a cloth; a thing has none).
 func set_portrait(picture: Texture2D) -> void:
 	_portrait.texture = picture
-	_portrait.visible = picture != null and not page_shown()
+	_portrait.visible = picture != null
+	if _form != Form.SLIP:
+		_form = Form.PERSON if picture != null else Form.BANNER
 	_fit_portrait()
+	queue_sort()
+	queue_redraw()
 
 
-## The picture shown on 查看 now (null for none).
+## The picture shown now (null for none).
 func portrait() -> Texture2D:
 	return _portrait.texture if _portrait.visible else null
 
@@ -140,16 +521,100 @@ func portrait_size() -> Vector2:
 	return _portrait.fit
 
 
-func _fit_portrait() -> void:
-	if _portrait == null or _portrait.texture == null:
-		return
-	var scale: float = get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
-	var height: float = maxf(size.y, float(PersonPortraits.FULL_SIZE.y) / maxf(scale, 0.001))
-	var fit: Vector2 = PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(100000.0, height * scale), scale)
-	if fit != _portrait.fit:
-		_portrait.fit = fit
-		_portrait.update_minimum_size()
-		_portrait.queue_redraw()
+## How the popup shows its subject now.
+func form() -> Form:
+	return _form
+
+
+## The fight forecast's word on its plate at the window's top left (`verdict` a
+## CombatForecast.Verdict; "" or -1 none), `line` its sentence as the hover.
+func set_badge(word: String, verdict: int, line: String = "") -> void:
+	_badge.visible = not word.is_empty() and verdict >= 0 and _form != Form.SLIP
+	if _badge.visible:
+		_badge_text.text = word
+		_badge.theme_type_variation = GameTheme.verdict_plate(verdict)
+		_badge.tooltip_text = line
+	queue_sort()
+
+
+## The forecast's word shown now ("" none).
+func badge_word() -> String:
+	return _badge_text.text if _badge.visible else ""
+
+
+## 查看's finds: what is seen on the person ([item definition id, shown name] each), what
+## they sell (item definition ids), what can be asked of them (shown topics).
+func set_finds(seen: Array[Array], sold: Array[StringName], topics: Array[String]) -> void:
+	var on_them: Array[Control] = []
+	for row: Array in seen:
+		on_them.append(_chip(row[0], row[1]))
+	_fill(_seen, tr("身上看得见的"), on_them)
+	var goods: Array[Control] = []
+	for id: StringName in sold.slice(0, SOLD_SHOWN):
+		goods.append(_chip(id, ""))
+	if not sold.is_empty():
+		# TRANSLATORS: 查看's line after the pictures of what a keeper sells: %d how many kinds of goods.
+		var count: Label = _line(tr("共 %d 样") % sold.size(), &"MutedLabel")
+		count.autowrap_mode = TextServer.AUTOWRAP_OFF
+		count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		goods.append(count)
+	_fill(_sold, tr("卖的东西"), goods)
+	var asked: Array[Control] = []
+	if not topics.is_empty():
+		# TRANSLATORS: joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
+		var names: Label = _line(tr("、").join(PackedStringArray(topics)))
+		names.max_lines_visible = 3
+		names.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		asked.append(names)
+	_fill(_topics, tr("能打听的事"), asked, true)
+	_show_finds()
+
+
+## How many of a keeper's goods 查看 pictures; the count after them says the rest.
+const SOLD_SHOWN: int = 7
+
+
+## What 查看 lists as seen on the person, sold and askable, as plain text (tests and the walk).
+func finds_text() -> Array[String]:
+	var found: Array[String] = []
+	for box: VBoxContainer in [_seen, _sold, _topics, _refused]:
+		var parts: PackedStringArray = []
+		if box.visible:
+			for node: Node in box.find_children("*", "", true, false):
+				if node is Caption:
+					parts.append((node as Caption).text)
+				elif node is Chip and not (node as Chip).text.is_empty():
+					parts.append((node as Chip).text)
+				elif node is Label:
+					parts.append((node as Label).text)
+		found.append(" ".join(parts))
+	return found
+
+
+## A fight's question page: the two who may fight over its question (`holds` what each has in
+## hand: [item definition id, shown name], [] for bare hands). Hidden with the page.
+func show_versus(me: String, my_holds: Array, them: String, their_holds: Array, grave: bool) -> void:
+	_versus.left = me
+	_versus.right = them
+	_versus.left_holds = my_holds
+	_versus.right_holds = their_holds
+	_versus.icons = icons
+	# TRANSLATORS: the red seal between the two names on a fight's question page (凌雪 对 柳淳风): one character, "versus".
+	_versus.seal = tr("对")
+	# TRANSLATORS: what one holds on a fight's question page when no weapon is in hand.
+	_versus.bare = tr("空手")
+	_versus.visible = page_shown()
+	_versus.queue_redraw()
+	_sheet.grave = grave and page_shown()
+	_sheet.queue_redraw()
+
+
+## The two names over the question now ([] none; tests and the walk).
+func versus_shown() -> Array[String]:
+	var names: Array[String] = []
+	if _versus.visible:
+		names.assign([_versus.left, _versus.right])
+	return names
 
 
 ## Where 查看's details live (hidden): opening them while the popup shows is its 查看.
@@ -162,40 +627,94 @@ func page_mount() -> Control:
 	return _mount
 
 
-## The right column shows 查看; no row is marked. `fresh`: a new popup (no row chosen yet;
-## else the row stays known, its page may come back: 给予 after its question).
+## The paper shows 查看; its bookmark is the marked one. `fresh`: a new popup (no bookmark
+## chosen yet; else the one chosen stays known, its page may come back: 给予 after its question).
 func show_look(fresh: bool = false) -> void:
 	if fresh:
 		_current = ""
-		_options_scroll.scroll_vertical = 0
 	if fresh or _mount.visible:
 		_page_scroll.scroll_vertical = 0
-	_heading.hide()
+		_turn_t = 0.0 if not fresh else _turn_t
 	_mount.hide()
+	_versus.hide()
+	_sheet.grave = false
 	_status.visible = _status.get_child_count() > 0
 	_about.visible = not _looked and _about.get_child_count() > 0
 	_look.visible = _looked
-	_portrait.visible = _portrait.texture != null
+	_show_finds()
+	_close.text = "关闭"
+	_refresh_head()
 	_mark_current()
+	queue_sort()
 
 
-## The right column shows a page titled `title`; the row that opened it is marked.
+## The paper shows a page titled `title`; the bookmark that opened it is marked.
 func show_page(title: String) -> void:
 	_page_opened = true
 	_page_scroll.scroll_vertical = 0
-	_heading.text = title
-	_heading.show()
-	_status.hide()
-	_about.hide()
-	_look.hide()
-	_portrait.hide()
+	_revealed = null
+	_turn_t = 0.0
+	# A bookmark's page is titled with its word (its question too: 攻击, not 请确认).
+	var mark: Bookmark = button_of(_current) as Bookmark
+	_heading.text = title if mark == null else mark.label
+	for box: VBoxContainer in [_status, _about, _look, _seen, _sold, _topics, _refused]:
+		box.hide()
+	_versus.hide()
+	_sheet.grave = false
 	_mount.show()
+	_close.text = "返回"
+	_refresh_head(title)
 	_mark_current()
+	dress_page()
+	queue_sort()
 
 
-## Whether the right column shows a page.
+## Whether the paper shows a page.
 func page_shown() -> bool:
 	return _mount.visible
+
+
+## The page's own light colours (gold, bone, a pale warning) rewritten in ink: what was made
+## for the dark window reads on paper. Again after its rows were made anew.
+func dress_page() -> void:
+	if not page_shown():
+		return
+	PaperTheme.dress(_mount)
+	for row: Node in _mount.find_children("*", "Button", true, false):
+		if row is LedgerRow:
+			(row as LedgerRow).icons = icons
+
+
+## Keeps `control` (on the page) in view while it takes its place and grows: an answer under
+## a long list is written letter by letter, a line taller at a time, and the paper lengthens
+## with it until it can no more. The page is the reader's again once both stand still.
+func reveal(control: Control) -> void:
+	_revealed = control
+	_revealed_tall = -1.0
+	_revealed_still = 0.0
+
+
+func _follow_revealed(delta: float) -> void:
+	if _revealed == null:
+		return
+	if not is_instance_valid(_revealed) or not _revealed.is_visible_in_tree() or not _page_scroll.is_ancestor_of(_revealed):
+		_revealed = null
+		return
+	# Its end into view; its beginning when it is longer than the view.
+	var top: float = _revealed.global_position.y - _page.global_position.y
+	var bottom: float = top + _revealed.size.y
+	if bottom > _page_scroll.scroll_vertical + _page_scroll.size.y:
+		_page_scroll.scroll_vertical = ceili(minf(top, bottom - _page_scroll.size.y))
+	var still: bool = is_equal_approx(_revealed.size.y, _revealed_tall) and is_equal_approx(_length, _wanted)
+	_revealed_tall = _revealed.size.y
+	_revealed_still = _revealed_still + delta if still else 0.0
+	if _revealed_still > REVEAL_STILL:
+		_revealed = null
+
+
+## A page leaves the paper: its colours as they were.
+func undress(page: Control) -> void:
+	PaperTheme.undress(page)
 
 
 ## The right column as it stands on the screen (the page scrolls inside it), or null.
@@ -204,8 +723,8 @@ func page_area() -> Control:
 
 
 ## What looking at the thing showed (the details' text), kept for 查看 while the popup
-## shows (a row selects the thing again, which clears the details); "" for none: 查看 then
-## shows the lines about it. Its first line, the thing's name (`name`, the frame's title),
+## shows (a bookmark selects the thing again, which clears the details); "" for none: 查看 then
+## shows the lines about it. Its first line, the thing's name (`name`, the paper's title),
 ## is left out.
 func set_look(text: String, name: String = "") -> void:
 	_looked = not text.is_empty()
@@ -214,9 +733,9 @@ func set_look(text: String, name: String = "") -> void:
 		show_look()
 
 
-## Shows the lines about the thing (`status` in a warmer colour, then `about`, which 查看
-## shows only without the details) and `options`; rebuilds the rows only when what they
-## offer changed.
+## Shows the lines about the thing (`status` in a seal's red, then `about`, which 查看
+## shows only without the details) and `options` as bookmarks; makes them anew only when what
+## they offer changed.
 func show_thing(status: Array[String], about: Array[String], options: Array[InteractionOption]) -> void:
 	var changed: bool = _lines(_status, status, STATUS_COLOR)
 	changed = _lines(_about, about, REASON_COLOR) or changed
@@ -231,49 +750,48 @@ func show_thing(status: Array[String], about: Array[String], options: Array[Inte
 		return
 	_signature = signature
 	var focused: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	var place: int = focused.get_parent().get_index() if focused != null and _rows.is_ancestor_of(focused) else -1
-	for child: Node in _rows.get_children():
-		_rows.remove_child(child)
-		child.queue_free()
+	var place: int = _buttons.find(focused as Bookmark) if focused is Bookmark else -1
+	var on_look: bool = focused == _look_mark
+	for button: Bookmark in _buttons:
+		_marks.remove_child(button)
+		button.queue_free()
+	_buttons.clear()
 	for index: int in options.size():
 		var option: InteractionOption = options[index]
-		var row: VBoxContainer = VBoxContainer.new()
-		row.name = "Option"
-		row.add_theme_constant_override("separation", 2)
-		_rows.add_child(row)
-		var button: Button = Button.new()
+		var button := Bookmark.new()
 		button.name = "Do"
-		button.text = option.label
-		button.custom_minimum_size = Vector2(ROW_WIDTH, 38)
-		button.tooltip_text = option.hint
+		button.accent = option.accent
 		button.disabled = not option.available()
 		button.focus_mode = Control.FOCUS_NONE if button.disabled else Control.FOCUS_ALL
-		button.theme_type_variation = &"RowButton"
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		# Marked while its page shows (_mark_current); pressing it chooses, never unmarks.
-		button.toggle_mode = true
-		button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
-		if option.accent:
-			# The place's own service (购买, 当铺 …) in gold.
-			button.add_theme_color_override("font_color", UiPalette.GOLD)
-		# The row's place, not its option: the same rows on another thing are not rebuilt.
+		# The bookmark's place, not its option: the same ones on another thing are not made anew.
 		button.pressed.connect(_choose.bind(index))
-		# A service's verb comes in the shown language already.
-		if option.accent:
-			button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		row.add_child(button)
-		if not option.available():
-			var why: Label = Label.new()
-			why.name = "Reason"
-			why.text = ShownText.of(option.reason)
-			why.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			why.add_theme_font_size_override("font_size", GameTheme.text_size(13))
-			why.add_theme_color_override("font_color", REASON_COLOR)
-			row.add_child(why)
+		_marks.add_child(button)
+		_buttons.append(button)
+	_reword()
+	_show_finds()
+	_place_marks()
 	_mark_current()
-	if place >= 0:
+	queue_sort()
+	if on_look:
+		FocusNav.give(_look_mark)
+	elif place >= 0:
 		_focus_row(place)
+
+
+## The bookmarks' words and hovers in the shown language, and 查看's list of what the rules
+## refuse now with why.
+func _reword() -> void:
+	var refused: Array[Control] = []
+	for index: int in mini(_options.size(), _buttons.size()):
+		var option: InteractionOption = _options[index]
+		var button: Bookmark = _buttons[index]
+		# A service's verb comes in the shown language already.
+		button.label = option.label if option.accent else tr(option.label)
+		button.tooltip_text = option.hint if option.available() else ShownText.of(option.reason)
+		if not option.available() and not option.reason.is_empty():
+			# TRANSLATORS: 查看's line for something the rules refuse now: {action} the bookmark (切磋), {reason} why.
+			refused.append(_line(tr("{action}：{reason}").format({"action": button.label, "reason": ShownText.of(option.reason)}), &"MutedLabel"))
+	_fill(_refused, tr("眼下做不了的"), refused, true)
 
 
 func _choose(index: int) -> void:
@@ -289,7 +807,13 @@ func _choose(index: int) -> void:
 	_mark_current()
 
 
-## The rows as [label, reason] (tests and the walk).
+func _choose_look() -> void:
+	if page_shown():
+		look_asked.emit()
+	_mark_current()
+
+
+## The bookmarks as [label, reason] (tests and the walk); 查看's own is not among them.
 func shown() -> Array[Array]:
 	var rows: Array[Array] = []
 	for option: InteractionOption in _options:
@@ -297,8 +821,11 @@ func shown() -> Array[Array]:
 	return rows
 
 
-## Presses the row `label` (source text) when it can be done. False otherwise.
+## Presses the bookmark `label` (source text) when it can be done. False otherwise.
 func press(label: String) -> bool:
+	if label == LOOK:
+		_choose_look()
+		return true
 	for index: int in _options.size():
 		if _options[index].label == label and _options[index].available():
 			_choose(index)
@@ -306,15 +833,17 @@ func press(label: String) -> bool:
 	return false
 
 
-## The button of row `label` (source text), or null.
+## The bookmark `label` (source text; 查看 its own), or null.
 func button_of(label: String) -> Button:
+	if label == LOOK:
+		return _look_mark
 	for index: int in _options.size():
-		if _options[index].label == label and index < _rows.get_child_count():
-			return _rows.get_child(index).get_node("Do") as Button
+		if _options[index].label == label and index < _buttons.size():
+			return _buttons[index]
 	return null
 
 
-## The row whose page shows (source text), "" on 查看.
+## The bookmark whose page shows (source text), "" on 查看.
 func current() -> String:
 	return _current if page_shown() else ""
 
@@ -331,34 +860,37 @@ func look_text() -> String:
 	return "\n".join(parts)
 
 
-## Keys and pad start on the first row that can be done.
+## Keys and pad start on the first bookmark that can be done.
 func focus_default() -> void:
 	_focus_row(0)
 
 
-## Back from a page: the focus on the row `label` that opened it (else the first).
+## Back from a page: the focus on the bookmark `label` that opened it (else the first).
 func focus_row(label: String) -> void:
 	var button: Button = button_of(label)
-	_focus_row(0 if button == null else button.get_parent().get_index())
+	_focus_row(maxi(_buttons.find(button as Bookmark), 0))
 
 
 func _focus_row(from: int) -> void:
-	var count: int = _rows.get_child_count()
+	var count: int = _buttons.size()
 	for step: int in count:
-		var button: Button = _rows.get_child((from + step) % count).get_node("Do") as Button
+		var button: Bookmark = _buttons[(from + step) % count]
 		if not button.disabled and FocusNav.give(button):
 			return
+	FocusNav.give(_look_mark)
 
 
-## The row whose page shows is marked: a list row held down (a warm block).
+## The bookmark whose page shows is marked (red, further out): 查看's own without a page.
 func _mark_current() -> void:
-	var marked: Button = button_of(_current) if page_shown() else null
-	for row: Node in _rows.get_children():
-		var button: Button = row.get_node("Do") as Button
+	var marked: Button = button_of(_current) if page_shown() else _look_mark
+	_look_mark.set_pressed_no_signal(marked == _look_mark)
+	_look_mark.queue_redraw()
+	for button: Bookmark in _buttons:
 		button.set_pressed_no_signal(button == marked)
+		button.queue_redraw()
 
 
-## `text` without its first line when that line only names the thing (`name`): the frame's
+## `text` without its first line when that line only names the thing (`name`): the paper's
 ## title says it already.
 static func without_name_line(text: String, name: String) -> String:
 	if name.is_empty():
@@ -370,15 +902,354 @@ static func without_name_line(text: String, name: String) -> String:
 	return text.substr(first + 1).strip_edges()
 
 
+# --- the page's parts ---
+
+## The title over the rule: the page's, or on 查看 the subject's name; a slip keeps its name
+## and says the page after it.
+func _refresh_head(page_title: String = "") -> void:
+	if _form == Form.SLIP:
+		_heading.text = _name
+		_kind_label.text = _kind if page_title.is_empty() else page_title
+	else:
+		if page_title.is_empty():
+			_heading.text = _name
+		_kind_label.text = _kind if page_title.is_empty() else ""
+	_kind_label.visible = not _kind_label.text.is_empty()
+	_kind_label.tooltip_text = _kind_label.text
+
+
+## 查看's finds show under the look, never on a page; what the rules refuse now, last.
+func _show_finds() -> void:
+	var on_look: bool = not _mount.visible
+	for box: VBoxContainer in [_seen, _sold, _topics, _refused]:
+		box.visible = on_look and box.get_child_count() > 0 and not box.has_meta(&"empty")
+
+
+## Makes `box` anew: `caption`, then `parts` side by side (or one under another: `lined`);
+## nothing without parts.
+func _fill(box: VBoxContainer, caption: String, parts: Array[Control], lined: bool = false) -> void:
+	for child: Node in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	if parts.is_empty():
+		box.set_meta(&"empty", true)
+		return
+	box.remove_meta(&"empty")
+	var head := Caption.new()
+	head.name = "Caption"
+	head.text = caption
+	box.add_child(head)
+	var holder: Container = VBoxContainer.new() if lined else HFlowContainer.new()
+	holder.name = "Parts"
+	if not lined:
+		holder.set_meta(&"own_separation", true)
+		holder.add_theme_constant_override("h_separation", 8)
+		holder.add_theme_constant_override("v_separation", 6)
+	box.add_child(holder)
+	for part: Control in parts:
+		holder.add_child(part)
+
+
+## A wrapped line on the paper, in the shown language already.
+static func _line(text: String, variation: StringName = &"") -> Label:
+	var label := Label.new()
+	label.name = "Line"
+	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.theme_type_variation = variation
+	return label
+
+
+func _chip(item: StringName, text: String) -> Chip:
+	var chip := Chip.new()
+	chip.name = "Chip"
+	chip.item = item
+	chip.text = text
+	chip.icons = icons
+	chip.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	return chip
+
+
+func _on_icon(_id: StringName, _texture: Texture2D) -> void:
+	_redraw_chips(_page)
+	_versus.queue_redraw()
+
+
+func _redraw_chips(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Chip:
+			(child as Chip).update_minimum_size()
+			(child as Chip).queue_redraw()
+		else:
+			_redraw_chips(child)
+
+
+## A slip's turning model: made on the first thing that has one.
+func _show_model() -> void:
+	if _item.is_empty() or not ItemIcons.drawing():
+		if _model != null:
+			_model.hide()
+		return
+	if _model == null:
+		_model = ItemModelView.new(MODEL)
+		_model.name = "Model"
+		_sheet.add_child(_model)
+	_model.show_item(_item)
+	_model.show()
+
+
+## A slip's actions lie on its paper (over it); a ledger's bookmarks under the paper's edge.
+func _place_marks() -> void:
+	var slip: bool = _form == Form.SLIP
+	move_child(_marks, _sheet.get_index() + 1 if slip and _marks.get_index() < _sheet.get_index() else (_sheet.get_index() if not slip and _marks.get_index() > _sheet.get_index() else _marks.get_index()))
+	_look_mark.visible = not slip
+	for button: Bookmark in _buttons:
+		button.plaque = slip
+
+
+func _fit_portrait() -> void:
+	if _portrait == null or _portrait.texture == null:
+		return
+	var scale: float = get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
+	var height: float = maxf(size.y - 84.0, float(PersonPortraits.FULL_SIZE.y) / maxf(scale, 0.001))
+	var fit: Vector2 = PersonPortraits.fitted(PersonPortraits.FULL_SIZE, Vector2(100000.0, height * scale), scale)
+	if fit != _portrait.fit:
+		_portrait.fit = fit
+		_portrait.update_minimum_size()
+		_portrait.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	if not is_visible_in_tree():
+		return
+	var moving: bool = false
+	if _open_t < OPEN_SECONDS + 0.05:
+		_open_t += delta
+		moving = true
+	if _turn_t < TURN_SECONDS + 0.05:
+		_turn_t += delta
+		moving = true
+	if _length >= 0.0 and not is_equal_approx(_length, _wanted):
+		_length = _wanted if absf(_length - _wanted) < 0.5 else lerpf(_length, _wanted, 1.0 - pow(0.001, delta / 0.25))
+		moving = true
+	if moving:
+		_arrange()
+	_follow_revealed(delta)
+	if _form == Form.BANNER and _upright():
+		queue_redraw() # the cloth sways
+
+
+static func _ease(x: float) -> float:
+	return 1.0 - pow(1.0 - clampf(x, 0.0, 1.0), 3.0)
+
+
+## The name can hang down a cloth letter by letter: a few characters, none of them Latin.
+func _upright() -> bool:
+	if not GameTheme.brush_hand or _name.length() > 6:
+		return false
+	for index: int in _name.length():
+		if _name.unicode_at(index) < 0x2E80:
+			return false
+	return not _name.is_empty()
+
+
+## Everything in its place: the board, who stands in it, the bookmarks, the paper as long as
+## its page needs (growing or shrinking to it), what is on the paper.
+func _arrange() -> void:
+	if size.x < 8.0 or size.y < 8.0:
+		return
+	_fit_portrait()
+	var font: Font = get_theme_default_font()
+	var px: int = get_theme_default_font_size()
+	var open: float = _ease(_open_t / OPEN_SECONDS)
+	var slip: bool = _form == Form.SLIP
+	# The bookmarks' column: as wide as the longest word.
+	var marks_wide: float = 0.0
+	if not slip:
+		marks_wide = _look_mark.wanted().x
+		for button: Bookmark in _buttons:
+			marks_wide = maxf(marks_wide, button.wanted().x)
+		marks_wide = clampf(marks_wide, 70.0, minf(210.0, size.x * 0.3)) + HANG
+	var count: int = _buttons.size() + 1
+	var room: Rect2
+	var side: float = 0.0
+	match _form:
+		Form.PERSON:
+			room = Rect2(Vector2.ZERO, size)
+			var most: float = room.size.x - EDGE * 2.0 - marks_wide - PAPER_LEAST
+			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
+			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
+		Form.BANNER:
+			var wide: float = minf(BANNER_WIDTH, size.x)
+			room = Rect2((size.x - wide) * 0.5, minf(50.0, size.y * 0.1), wide, size.y - minf(50.0, size.y * 0.1))
+			side = SIDE_BANNER if _upright() else clampf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 40.0, SIDE_BANNER, 200.0)
+		Form.SLIP:
+			var wide: float = minf(SLIP_WIDTH, size.x)
+			room = Rect2((size.x - wide) * 0.5, 0.0, wide, size.y)
+	# The paper: its sides, then its length from what the page needs.
+	var paper_x: float = room.position.x + (0.0 if slip else EDGE + side + marks_wide)
+	var paper_w: float = maxf(room.end.x - (0.0 if slip else EDGE + 2.0) - paper_x, INSET * 2.0 + 1.0)
+	var with_model: bool = slip and _model != null and _model.visible
+	var inner: float = paper_w - INSET * 2.0
+	var kind_lines: int = 0
+	var kind_pitch: float = 24.0
+	if _kind_label.visible:
+		# Measured, not asked of the label: its own count is the one of its last width.
+		var kind_wide: float = maxf(inner - (MODEL + 2.0 if with_model else 0.0), 1.0)
+		var kind_font: Font = _kind_label.get_theme_font(&"font")
+		var kind_px: int = _kind_label.get_theme_font_size(&"font_size")
+		var kind_tall: float = kind_font.get_multiline_string_size(_kind_label.text, HORIZONTAL_ALIGNMENT_LEFT, kind_wide, kind_px).y
+		kind_lines = clampi(roundi(kind_tall / maxf(kind_font.get_height(kind_px), 1.0)), 1, 2)
+		# A second line takes the label's own pitch (the face's height and the theme's gap).
+		kind_pitch = kind_font.get_height(kind_px) + _kind_label.get_theme_constant(&"line_spacing")
+	var head: float = (MODEL + 22.0) if with_model else HEAD + (24.0 + kind_pitch * (kind_lines - 1) if kind_lines > 0 else 0.0)
+	# A slip's plaques stand in rows at its foot; one that does not fit beside 关闭 starts the
+	# next row (三个动作的地标, longer words in another language).
+	var plaque_at: Array[Vector2] = []
+	var plaque_rows: int = 1
+	var plaque_line: float = maxf(inner - _close.get_combined_minimum_size().x - 8.0, 1.0)
+	if slip:
+		var along: float = 0.0
+		for button: Bookmark in _buttons:
+			var plaque_wide: float = minf(button.wanted().x, plaque_line)
+			if along > 0.0 and along + plaque_wide > plaque_line:
+				plaque_rows += 1
+				along = 0.0
+			plaque_at.append(Vector2(along, (plaque_rows - 1) * PLAQUE_STEP))
+			along += plaque_wide + 10.0
+	var foot: float = FOOT + PLAQUE_TALL + 14.0 + (plaque_rows - 1) * PLAQUE_STEP if slip else FOOT
+	var longest: float = room.size.y - (0.0 if slip else EDGE * 2.0)
+	var step: float = clampf((longest - MARKS_TOP - 14.0) / maxf(count, 1), CLOSE_STEP, MARK_STEP)
+	var shortest: float = minf(maxf(MARKS_TOP + (count - 1) * step + (step - 6.0) + 14.0, 200.0), longest) if not slip else 0.0
+	_page_scroll.size.x = inner + 6.0
+	var needs: float = head + _page.get_combined_minimum_size().y + foot
+	_wanted = clampf(needs, shortest, longest)
+	if _length < 0.0:
+		_length = _wanted
+	var paper_y: float = room.position.y + (maxf((room.size.y - _wanted) * 0.4, 0.0) if slip else EDGE)
+	var shown: float = _length * open
+	var margins: Vector4 = Sheet.ROOM
+	_sheet.position = Vector2(paper_x - margins.x, paper_y - margins.y)
+	_sheet.size = Vector2(paper_w + margins.x + margins.z, shown + margins.y + margins.w)
+	_sheet.inset = INSET
+	_sheet.rule_at = head - 10.0
+	_sheet.turn = _ease(_turn_t / TURN_SECONDS)
+	_sheet.queue_redraw()
+	# On the paper.
+	var text_x: float = margins.x + INSET
+	var name_x: float = text_x
+	if with_model:
+		_model.position = Vector2(text_x - 6.0, margins.y + 12.0)
+		_model.size = Vector2(MODEL, MODEL)
+		name_x = text_x + MODEL + 8.0
+	_heading.position = Vector2(name_x, margins.y + 10.0)
+	_heading.size = Vector2(maxf(text_x + inner - name_x, 1.0), 46.0)
+	_kind_label.position = Vector2(name_x, margins.y + 52.0)
+	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
+	_page_scroll.position = Vector2(text_x, margins.y + head)
+	_page_scroll.size = Vector2(inner + 6.0, maxf(_wanted - head - foot, 1.0))
+	# The bookmarks.
+	_marks.position = Vector2.ZERO
+	_marks.size = size
+	if slip:
+		var at := Vector2(paper_x + INSET, paper_y + _wanted - FOOT - PLAQUE_TALL - (plaque_rows - 1) * PLAQUE_STEP)
+		var end: float = paper_x + paper_w - INSET
+		var close_wide: float = _close.get_combined_minimum_size().x
+		for index: int in _buttons.size():
+			var button: Bookmark = _buttons[index]
+			button.position = at + plaque_at[index]
+			button.size = Vector2(minf(button.wanted().x, plaque_line), PLAQUE_TALL)
+			button.visible = true
+			button.modulate.a = 1.0 if shown >= _wanted - 1.0 else 0.0
+		_close.position = Vector2(end - close_wide, paper_y + _wanted - FOOT - 36.0)
+		_close.size = Vector2(close_wide, 32.0)
+		_close.visible = shown >= _wanted - 1.0
+		_close.add_theme_color_override("font_color", UiPalette.INK_SOFT)
+		_board = Rect2()
+	else:
+		var marks: Array[Bookmark] = [_look_mark]
+		marks.append_array(_buttons)
+		for index: int in marks.size():
+			marks[index].position = Vector2(paper_x - marks_wide, paper_y + MARKS_TOP + index * step)
+			marks[index].size = Vector2(marks_wide + TUCK, minf(MARK_HEIGHT, step - 6.0))
+			# Each comes as the paper unrolls past it; never hidden (the focus is on one from
+			# the first frame).
+			marks[index].visible = true
+			marks[index].modulate.a = clampf((paper_y + shown - marks[index].position.y) / maxf(marks[index].size.y, 1.0), 0.0, 1.0)
+		_close.remove_theme_color_override("font_color")
+		_close.visible = true
+		# The board: the whole room for one who stands in it, as tall as its paper for a name.
+		_board = room
+		if _form == Form.BANNER:
+			var cloth_tall: float = (40.0 * _name.length() + 46.0) if _upright() else 44.0
+			_board.size.y = minf(room.size.y, maxf(_wanted + EDGE * 2.0, 46.0 + cloth_tall + 62.0))
+	# Who stands in it.
+	var badge_at := Vector2(room.position.x + EDGE + 8.0, room.position.y + EDGE + 2.0)
+	_badge.position = badge_at
+	_badge.size = _badge.get_combined_minimum_size()
+	var close_size: Vector2 = _close.get_combined_minimum_size()
+	match _form:
+		Form.PERSON:
+			_portrait.visible = _stands
+			_plate = Rect2(room.position.x + EDGE + 6.0, room.end.y - EDGE - 40.0, side - 8.0, 40.0)
+			_portrait.size = _portrait.fit
+			_portrait.position = Vector2(room.position.x + EDGE + (side - _portrait.fit.x) * 0.5, _plate.position.y - 8.0 - _portrait.fit.y)
+			_close.position = Vector2(badge_at.x + (_badge.size.x + 12.0 if _badge.visible else 0.0), badge_at.y + (_badge.size.y - close_size.y) * 0.5 if _badge.visible else badge_at.y)
+			_close.size = close_size
+		Form.BANNER:
+			_portrait.hide()
+			if _upright():
+				_cloth = Rect2(room.position.x + EDGE + 12.0, room.position.y + EDGE + 46.0, 64.0, 40.0 * _name.length() + 46.0)
+				_plate = Rect2()
+			else:
+				_cloth = Rect2()
+				_plate = Rect2(room.position.x + EDGE + 6.0, room.position.y + EDGE + 46.0, side - 8.0, 40.0)
+			_close.position = Vector2(room.position.x + EDGE + 4.0, _board.end.y - EDGE - close_size.y)
+			_close.size = close_size
+		Form.SLIP:
+			_portrait.hide()
+			_plate = Rect2()
+			_cloth = Rect2()
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _form == Form.SLIP or _board.size.x < 8.0:
+		return
+	draw_style_box(get_theme_stylebox("panel", &"MenuWindow"), _board)
+	var font: Font = get_theme_default_font()
+	var px: int = get_theme_default_font_size()
+	if _plate.size.x > 0.0:
+		draw_style_box(get_theme_stylebox("panel", &"PlatePanel"), _plate)
+		var wide: float = minf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, _plate.size.x - 16.0)
+		draw_string(font, Vector2(_plate.position.x + (_plate.size.x - wide) * 0.5, _plate.position.y + (_plate.size.y - 5.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), _name, HORIZONTAL_ALIGNMENT_LEFT, _plate.size.x - 16.0, px, UiPalette.LIGHT_TEXT)
+	if _cloth.size.x > 0.0:
+		# The name on a hanging cloth, swaying a little: one without a picture.
+		var brush: Font = GameTheme.brush_font()
+		var big: int = GameTheme.brush_size(32)
+		var sway: float = sin(_clock * 1.4) * 3.0
+		var at: Vector2 = _cloth.position
+		var tall: float = _cloth.size.y
+		draw_rect(Rect2(at.x - 8.0, at.y - 6.0, 80.0, 8.0), UiPalette.WOOD_SIDE)
+		var cloth := PackedVector2Array([at, at + Vector2(64.0, 0.0), at + Vector2(64.0 + sway, tall), at + Vector2(32.0 + sway, tall - 16.0), at + Vector2(sway, tall)])
+		draw_colored_polygon(cloth, UiPalette.LACQUER)
+		cloth.append(at)
+		draw_polyline(cloth, UiPalette.LACQUER_SIDE, 2.0)
+		for index: int in _name.length():
+			var letter: String = _name[index]
+			var wide: float = brush.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+			var lean: float = sway * (index + 1.0) / _name.length()
+			draw_string(brush, Vector2(at.x + lean + (64.0 - wide) * 0.5, at.y + 14.0 + index * 40.0 + (40.0 - brush.get_ascent(big) - brush.get_descent(big)) * 0.5 + brush.get_ascent(big)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big, UiPalette.BONE)
+
+
 ## Puts `lines` into `box`; false when it showed them already.
 func _lines(box: VBoxContainer, written: Array[String], color: Color) -> bool:
 	var lines: Array[String] = []
 	for text: String in written:
 		lines.append(ShownText.of(text))
-	var shown: Array[String] = []
-	for child: Node in box.get_children():
-		shown.append((child as Label).text)
-	if shown == lines:
+	if _texts(box) == lines:
 		return false
 	for child: Node in box.get_children():
 		box.remove_child(child)
@@ -388,21 +1259,26 @@ func _lines(box: VBoxContainer, written: Array[String], color: Color) -> bool:
 		label.text = text
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 		label.add_theme_color_override("font_color", color)
 		box.add_child(label)
 	return true
 
 
+## The lines `box` shows.
+static func _texts(box: VBoxContainer) -> Array[String]:
+	var shown: Array[String] = []
+	for child: Node in box.get_children():
+		if child is Label:
+			shown.append((child as Label).text)
+	return shown
+
+
 ## A column that scrolls up and down, `content` filling its width.
-static func _scroll(node_name: String, content: Control, expand: bool) -> ScrollContainer:
+static func _scroll(node_name: String, content: Control) -> ScrollContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = node_name
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if expand:
-		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
 	return scroll
