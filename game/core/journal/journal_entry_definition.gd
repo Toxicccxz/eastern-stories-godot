@@ -63,6 +63,10 @@ enum When {
 	## JournalChainDefinition.key_of(): CharacterState.journal) — `journal`. What was seen and heard
 	## is counted where it is written down (at_least so many of a chain's clues), with no mark besides.
 	RECORDED,
+	## Native (路甲; DECISIONS「路上的事」): the road happening `key` ("<map>/<happening>",
+	## RoadHappeningTable.key_of()) is under way on its map (CharacterState.roads) — `happening`.
+	## What a spawn's `present`, a stage prop, an act or a landmark's look asks of the road today.
+	HAPPENING,
 }
 
 const WHEN_KEYS: Dictionary[String, int] = {
@@ -71,6 +75,7 @@ const WHEN_KEYS: Dictionary[String, int] = {
 	"skill_at_least": When.SKILL_AT_LEAST, "family": When.FAMILY, "chat": When.CHAT, "zone": When.ZONE,
 	"quest": When.QUEST, "wearing": When.WEARING, "any": When.ANY, "all": When.ALL, "phase": When.PHASE,
 	"at_least": When.AT_LEAST, "not": When.NOT, "cond": When.COND, "journal": When.RECORDED,
+	"happening": When.HAPPENING,
 }
 
 ## The `cond` conditions read since the last link_named(): each waits to become what it names.

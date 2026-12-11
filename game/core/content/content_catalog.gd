@@ -27,6 +27,8 @@ var _landmarks: Dictionary[StringName, WorldLandmarkDefinition] = {}
 var _traps: Dictionary[StringName, RoomTrapDefinition] = {}
 var _hazards: Dictionary[StringName, RoomHazardDefinition] = {}
 var _winds: Dictionary[StringName, WindDefinition] = {}
+var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
+var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
 var _called_over: Dictionary[StringName, bool] = {}
 var _exit_rules: Dictionary[StringName, ZoneExitRuleDefinition] = {}
 var _pacing: PacingDefinition = PacingDefinition.new()
@@ -476,6 +478,42 @@ func set_hazards(p_hazards: Dictionary[StringName, RoomHazardDefinition]) -> voi
 ## Called once by ContentCatalogBuilder after cross-checking.
 func set_winds(p_winds: Dictionary[StringName, WindDefinition]) -> void:
 	_winds = p_winds.duplicate()
+
+
+## Called once by ContentCatalogBuilder after cross-checking.
+func set_roads(p_tables: Dictionary[StringName, RoadHappeningTable], p_spots: Dictionary[StringName, PracticeSpotDefinition]) -> void:
+	_road_tables = p_tables.duplicate()
+	_practice_spots = p_spots.duplicate()
+
+
+## The table of road happenings of a map (one at most, DECISIONS「路上的事」), or null.
+func road_table_for_map(map_id: StringName) -> RoadHappeningTable:
+	for table: RoadHappeningTable in _road_tables.values():
+		if table.map_id == map_id:
+			return table
+	return null
+
+
+func road_tables() -> Array[RoadHappeningTable]:
+	var result: Array[RoadHappeningTable] = []
+	result.assign(_road_tables.values())
+	return result
+
+
+## The practice spots of a map (DECISIONS「练功的地方」), in ID order.
+func practice_spots_for_map(map_id: StringName) -> Array[PracticeSpotDefinition]:
+	var result: Array[PracticeSpotDefinition] = []
+	for spot: PracticeSpotDefinition in _practice_spots.values():
+		if spot.map_id == map_id:
+			result.append(spot)
+	result.sort_custom(func(a: PracticeSpotDefinition, b: PracticeSpotDefinition) -> bool: return String(a.spot_id) < String(b.spot_id))
+	return result
+
+
+func practice_spots() -> Array[PracticeSpotDefinition]:
+	var result: Array[PracticeSpotDefinition] = []
+	result.assign(_practice_spots.values())
+	return result
 
 
 ## The wind of a map (one at most, DECISIONS「风」), or null.

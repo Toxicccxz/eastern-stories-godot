@@ -25,6 +25,8 @@ var _landmarks: Dictionary[StringName, WorldLandmarkDefinition] = {}
 var _traps: Dictionary[StringName, RoomTrapDefinition] = {}
 var _hazards: Dictionary[StringName, RoomHazardDefinition] = {}
 var _winds: Dictionary[StringName, WindDefinition] = {}
+var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
+var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
 # The NPCs a COMES step calls over (ContentCatalog.called_over()).
 var _called_over: Dictionary[StringName, bool] = {}
 ## 过场演出 B: the map of each spawn point content knows (an NPC's, an item's, a passage's arrival),
@@ -143,6 +145,14 @@ func add_document(document: Variant, origin: String) -> void:
 		var definition: WindDefinition = WindDefinition.from_record(record)
 		if _claim(definition.wind_id, record):
 			_winds[definition.wind_id] = definition
+	for record: ContentRecordReader in reader.children("road_happenings"):
+		var definition: RoadHappeningTable = RoadHappeningTable.from_record(record)
+		if _claim(definition.table_id, record):
+			_road_tables[definition.table_id] = definition
+	for record: ContentRecordReader in reader.children("practice_spots"):
+		var definition: PracticeSpotDefinition = PracticeSpotDefinition.from_record(record)
+		if _claim(definition.spot_id, record):
+			_practice_spots[definition.spot_id] = definition
 	for record: ContentRecordReader in reader.children("exit_rules"):
 		var definition: ZoneExitRuleDefinition = ZoneExitRuleDefinition.from_record(record)
 		if _claim(definition.rule_id, record):
@@ -265,6 +275,7 @@ func build() -> ContentCatalog:
 	_check_traps()
 	_check_hazards()
 	_check_winds()
+	_check_roads()
 	_check_exit_rules()
 	_check_combat_data()
 	_check_guides()
@@ -285,6 +296,7 @@ func build() -> ContentCatalog:
 	catalog.set_places(_services, _doors, _landmarks, _traps)
 	catalog.set_hazards(_hazards)
 	catalog.set_winds(_winds)
+	catalog.set_roads(_road_tables, _practice_spots)
 	catalog.set_called_over(_called_over)
 	catalog.set_exit_rules(_exit_rules)
 	catalog.set_item_spawns(_item_spawns)
@@ -566,10 +578,22 @@ func _check_condition(origin: String, entry: JournalEntryDefinition) -> void:
 		JournalEntryDefinition.When.RECORDED:
 			if not _journal_keys().has(entry.key):
 				_errors.append("%s.journal: no entry '%s' on the 任务 page" % [origin, entry.key])
+		JournalEntryDefinition.When.HAPPENING:
+			if not _road_happening_keys().has(entry.key):
+				_errors.append("%s.happening: no road happening '%s'" % [origin, entry.key])
 		JournalEntryDefinition.When.PHASE:
 			for phase_id: StringName in entry.phases:
 				if not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == phase_id):
 					_errors.append("%s.phase: no day phase '%s'" % [origin, phase_id])
+
+
+## Every road happening ("<map>/<happening>") of the tables, for a `happening` condition.
+func _road_happening_keys() -> Dictionary[String, bool]:
+	var keys: Dictionary[String, bool] = {}
+	for table: RoadHappeningTable in _road_tables.values():
+		for each: RoadHappeningTable.Happening in table.happenings:
+			keys[RoadHappeningTable.key_of(table.map_id, each.happening_id)] = true
+	return keys
 
 
 ## Every entry key of the 任务 page's chains ("<chain>/<entry>"), for a `journal` condition.
@@ -1291,6 +1315,60 @@ func _check_hazards() -> void:
 			if act.steps.any(func(step: ScriptedAct.Step) -> bool: return step.kind in [ScriptedAct.Kind.COMES, ScriptedAct.Kind.QUESTIONS, ScriptedAct.Kind.CHOOSE]):
 				_errors.append("%s.act: a hazard brings no NPC and asks nothing" % origin)
 			_check_act(act, "%s.act" % origin)
+
+
+## A table of road happenings is one map's (one table a map; DECISIONS「路上的事」), its conditions name
+## what the game has, and a happening never waits on itself; a practice spot stands in a zone, for
+## skills the game has, in day phases it has (DECISIONS「练功的地方」).
+func _check_roads() -> void:
+	var maps_taken: Dictionary[StringName, bool] = {}
+	for table_id: StringName in _road_tables.keys():
+		var table: RoadHappeningTable = _road_tables[table_id]
+		var origin: String = _origins[table_id]
+		if not _maps.has(table.map_id):
+			_errors.append("%s.map: unknown map '%s'" % [origin, table.map_id])
+		elif maps_taken.has(table.map_id):
+			_errors.append("%s.map: %s has a table of road happenings already" % [origin, table.map_id])
+		maps_taken[table.map_id] = true
+		for each: RoadHappeningTable.Happening in table.happenings:
+			var at: String = "%s.happenings.%s" % [origin, each.happening_id]
+			_check_condition(at + ".when", each.when)
+			_check_condition(at + ".over", each.over)
+			var own: String = RoadHappeningTable.key_of(table.map_id, each.happening_id)
+			for condition: JournalEntryDefinition in [each.when, each.over]:
+				if _names_happening(condition, own):
+					_errors.append("%s: a happening's when and over cannot ask whether it is under way" % at)
+	var keys: Dictionary[String, bool] = _road_happening_keys()
+	for landmark: WorldLandmarkDefinition in _landmarks.values():
+		for look: WorldLandmarkDefinition.Look in landmark.looks():
+			if not look.happening.is_empty() and not keys.has(look.happening):
+				_errors.append("%s.looks: no road happening '%s'" % [landmark.landmark_id, look.happening])
+	for zone: ZoneDefinition in _zones.values():
+		for look: WorldLandmarkDefinition.Look in zone.looks():
+			if not look.happening.is_empty() and not keys.has(look.happening):
+				_errors.append("%s.looks: no road happening '%s'" % [zone.zone_id, look.happening])
+	for spot_id: StringName in _practice_spots.keys():
+		var spot: PracticeSpotDefinition = _practice_spots[spot_id]
+		var origin: String = _origins[spot_id]
+		var zone: ZoneDefinition = _zones.get(spot.zone_id)
+		if zone == null:
+			_errors.append("%s.zone: unknown zone '%s'" % [origin, spot.zone_id])
+			continue
+		_practice_spots[spot_id] = spot.with_map(zone.map_id)
+		for skill_id: StringName in spot.skill_ids:
+			if not _skills.has(skill_id):
+				_errors.append("%s.skills: no skill '%s'" % [origin, skill_id])
+		for phase_id: StringName in spot.phases:
+			if not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == phase_id):
+				_errors.append("%s.phases: no day phase '%s'" % [origin, phase_id])
+
+
+func _names_happening(condition: JournalEntryDefinition, key: String) -> bool:
+	if condition == null:
+		return false
+	if condition.when == JournalEntryDefinition.When.HAPPENING and condition.key == key:
+		return true
+	return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _names_happening(part, key))
 
 
 ## A wind blows on one map (one wind a map), in zones of it; it is picked anew by portals into it;

@@ -172,6 +172,8 @@ static func holds(entry: JournalEntryDefinition, state: CharacterState, temps: D
 			return false
 		JournalEntryDefinition.When.RECORDED:
 			return state.journal.has(entry.key)
+		JournalEntryDefinition.When.HAPPENING:
+			return RoadHappenings.is_on(state, entry.key)
 		JournalEntryDefinition.When.COND:
 			# A named condition is linked as the content is built: one left over names nothing.
 			push_error("JournalLog: the named condition '%s' was never linked" % entry.key)

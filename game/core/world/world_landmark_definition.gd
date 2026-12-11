@@ -86,10 +86,28 @@ class Turn:
 	var line: String = ""
 
 
-## One of a landmark's `looks`: its text for one bearing every one of its marks.
+## One of a landmark's `looks`: its text for one bearing every one of its marks, while its
+## `happening` ("<map>/<id>", a RoadHappeningTable's; "" none asked) is under way.
 class Look:
 	var marks: Array[String] = []
+	var happening: String = ""
 	var long: String = ""
+
+	## {marks?, happening?, long}: one of the two at least.
+	static func read(record: ContentRecordReader) -> Look:
+		var look := Look.new()
+		look.marks = record.text_list("marks")
+		look.happening = record.text("happening")
+		look.long = record.required_text("long")
+		record.finish()
+		if look.marks.is_empty() and look.happening.is_empty():
+			record.fail("marks", "a look is for one bearing marks, or for a road happening under way")
+		return look
+
+	func shows(p_marks: Dictionary[String, int], roads: Dictionary[String, int]) -> bool:
+		if not happening.is_empty() and int(roads.get(happening, 0)) <= 0:
+			return false
+		return marks.all(func(mark: String) -> bool: return p_marks.get(mark, 0) != 0)
 
 
 ## One of a note_maze's notes: what it reads and the way it names (a portal's legacy_command).
@@ -292,13 +310,7 @@ static func from_record(reader: ContentRecordReader) -> WorldLandmarkDefinition:
 	definition._opens = StringName(reader.text("opens"))
 	definition._once_mark = reader.text("once_mark")
 	for record: ContentRecordReader in reader.children("looks"):
-		var look := Look.new()
-		look.marks = record.text_list("marks")
-		look.long = record.required_text("long")
-		record.finish()
-		if look.marks.is_empty():
-			record.fail("marks", "a look is for one bearing marks")
-		definition._looks.append(look)
+		definition._looks.append(Look.read(record))
 	var item_reader: ContentRecordReader = reader.child("items")
 	if item_reader != null:
 		for key: String in item_reader.keys():
@@ -394,10 +406,11 @@ func with_map(map_id: StringName) -> WorldLandmarkDefinition:
 	return copy
 
 
-## What one bearing `marks` sees: the first of `looks` whose marks they all bear, else `long`.
-func description_for(marks: Dictionary[String, int]) -> String:
+## What one bearing `marks` sees: the first of `looks` whose marks they all bear (and whose road
+## happening is under way in `roads`, CharacterState.roads), else `long`.
+func description_for(marks: Dictionary[String, int], roads: Dictionary[String, int] = {}) -> String:
 	for look: Look in _looks:
-		if look.marks.all(func(mark: String) -> bool: return marks.get(mark, 0) != 0):
+		if look.shows(marks, roads):
 			return look.long
 	return _description
 

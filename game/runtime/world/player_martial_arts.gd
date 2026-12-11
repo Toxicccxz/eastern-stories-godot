@@ -230,6 +230,7 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false) ->
 	var special: SkillDefinition = GameContent.catalog().skill(state.skills.mapped_skill(use_id))
 	var standing: NpcRuntimeState = standing_conjured()
 	var location: WorldLocationState = _session.player_runtime().world_location()
+	var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
 	var result: PracticeResult = PracticeService.practice(
 		state, use_id,
 		null if special == null else special.practice_policy(),
@@ -238,13 +239,14 @@ func practice(use_id: StringName, quiet: bool = false, preview: bool = false) ->
 		"" if standing == null else standing.definition().display_name,
 		location != null and GameContent.catalog().zone_has_water(location.zone_id),
 		preview,
+		100 if spot == null else spot.percent,
 	)
 	if preview:
 		return result
 	if result.failure_reason == PracticeResult.FailureReason.PRACTICE_CONJURED:
 		_conjure(result, special)
 	else:
-		_tell(TrainingLines.practice(result, special), quiet)
+		_tell(_at_spot(TrainingLines.practice(result, special), spot, result.success), quiet)
 	return result
 
 
@@ -310,9 +312,10 @@ func practice_hint(use_id: StringName) -> String:
 func exercise(kee: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
-	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), false, GameContent.catalog().pacing().player_exercise_gain)
+	var spot: PracticeSpotDefinition = _session.practice_spot(&"exercise")
+	var result: CultivationResult = CultivationService.exercise(_state(), kee, _fighting(), apply_modifier(&"force"), false, GameContent.catalog().pacing().player_exercise_gain, _percent(spot))
 	_refresh_maxima(result)
-	_tell(TrainingLines.exercise(result), quiet)
+	_tell(_at_spot(TrainingLines.exercise(result), spot, result.success and result.calculated_gain >= 1), quiet)
 	return result
 
 
@@ -320,12 +323,13 @@ func exercise(kee: int, quiet: bool = false) -> CultivationResult:
 func meditate(sen: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
-	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"))
+	var spot: PracticeSpotDefinition = _session.practice_spot(&"meditate")
+	var result: CultivationResult = CultivationService.meditate(_state(), sen, _fighting(), apply_modifier(&"spells"), false, _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.meditate(result)
 	if result.success and _state().skills.raw_level(SkillIds.SPELLS) <= 0:
 		lines.append(ColoredLine.new(tr(MEDITATE_NEEDS_SPELLS)))
-	_tell(lines, quiet)
+	_tell(_at_spot(lines, spot, result.success and result.calculated_gain >= 1), quiet)
 	return result
 
 
@@ -333,12 +337,13 @@ func meditate(sen: int, quiet: bool = false) -> CultivationResult:
 func respirate(gin: int, quiet: bool = false) -> CultivationResult:
 	if not available():
 		return null
-	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"))
+	var spot: PracticeSpotDefinition = _session.practice_spot(&"respirate")
+	var result: CultivationResult = CultivationService.respirate(_state(), gin, _fighting(), apply_modifier(&"magic"), false, _percent(spot))
 	_refresh_maxima(result)
 	var lines: Array[ColoredLine] = TrainingLines.respirate(result)
 	if result.success and _state().skills.raw_level(SkillIds.MAGIC) <= 0:
 		lines.append(ColoredLine.new(tr(RESPIRATE_NEEDS_MAGIC)))
-	_tell(lines, quiet)
+	_tell(_at_spot(lines, spot, result.success and result.calculated_gain >= 1), quiet)
 	return result
 
 
@@ -349,11 +354,11 @@ func preview_cultivation(kind: TrainingRun.Kind, amount: int) -> CultivationResu
 		return null
 	match kind:
 		TrainingRun.Kind.EXERCISE:
-			return CultivationService.exercise(_state(), amount, _fighting(), apply_modifier(&"force"), true, GameContent.catalog().pacing().player_exercise_gain)
+			return CultivationService.exercise(_state(), amount, _fighting(), apply_modifier(&"force"), true, GameContent.catalog().pacing().player_exercise_gain, _percent(_session.practice_spot(&"exercise")))
 		TrainingRun.Kind.MEDITATE:
-			return CultivationService.meditate(_state(), amount, _fighting(), apply_modifier(&"spells"), true)
+			return CultivationService.meditate(_state(), amount, _fighting(), apply_modifier(&"spells"), true, _percent(_session.practice_spot(&"meditate")))
 		TrainingRun.Kind.RESPIRATE:
-			return CultivationService.respirate(_state(), amount, _fighting(), apply_modifier(&"magic"), true)
+			return CultivationService.respirate(_state(), amount, _fighting(), apply_modifier(&"magic"), true, _percent(_session.practice_spot(&"respirate")))
 	return null
 
 
@@ -444,6 +449,31 @@ func in_own_fight() -> bool:
 
 func _effects() -> SkillImprovementEffectRegistry:
 	return _session.encounter_skill_effect_registry()
+
+
+static func _percent(spot: PracticeSpotDefinition) -> int:
+	return 100 if spot == null else spot.percent
+
+
+## TRANSLATORS: after a training line, at a place where that training goes further (a practice
+## spot: a pavilion at dawn); %s is the place's name.
+const AT_SPOT: String = "（在%s，这一趟比平日多得了几分。）"
+
+
+## `lines` of a training that went through at `spot` (DECISIONS「练功的地方」): the first time
+## the place helps, its mark is set (a 见闻 hangs on it) and its own line is told, always to the log;
+## every time, one line says the place is why.
+func _at_spot(lines: Array[ColoredLine], spot: PracticeSpotDefinition, went: bool) -> Array[ColoredLine]:
+	if spot == null or not went:
+		return lines
+	var state: CharacterState = _state()
+	if not state.marks.has(spot.mark):
+		state.marks[spot.mark] = 1
+		var hud: SharedGameplayUI = _session.shared_ui()
+		if hud != null:
+			hud.append_colored_lines([ColoredLine.new(tr(spot.first_line), ColoredLine.HIC)])
+	lines.append(ColoredLine.new(tr(AT_SPOT) % tr(spot.display_name)))
+	return lines
 
 
 ## To the log, or (quiet) only to last_lines.

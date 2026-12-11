@@ -352,6 +352,8 @@ class CharacterStateSnapshot extends RefCounted:
 	var counters: Dictionary[String, int] = {}
 	## CharacterState.ghost (damage.c); false for most characters.
 	var ghost: bool = false
+	## CharacterState.roads (RoadHappenings); empty for NPCs.
+	var roads: Dictionary[String, int] = {}
 
 	## A snapshot keeps copies of the parts it is given, so nothing that made them can change it
 	## afterwards. `p_adopt`: the parts are new and nothing else holds them (a save capture's own,
@@ -394,7 +396,11 @@ class CharacterStateSnapshot extends RefCounted:
 		affiliation =CharacterAffiliationState.legacy(not family.family_id.is_empty() or not apprenticeship.master_teacher_id.is_empty()) if p_affiliation == null else p_affiliation.duplicate_snapshot()
 
 	func duplicate_snapshot() -> CharacterStateSnapshot:
-		return CharacterStateSnapshot.new(gender, attributes, gin, kee, sen, internal_resources, progression, skills, _conditions, family, apprenticeship, affiliation).with_marks(marks).with_timed_applies(timed_applies).with_quest(quest).with_vendetta(vendetta).with_applies(applies).with_seen_npcs(seen_npcs).with_journal(journal, known_items).with_known_moves(known_moves, insights).with_atlas(visited_maps, waypoint_map, waypoint_zone).with_counters(counters).with_ghost(ghost).with_milestones(milestones).with_bounty(bounty).with_quests(quests).with_deeds(deeds).with_asked(asked_topics)
+		return CharacterStateSnapshot.new(gender, attributes, gin, kee, sen, internal_resources, progression, skills, _conditions, family, apprenticeship, affiliation).with_marks(marks).with_timed_applies(timed_applies).with_quest(quest).with_vendetta(vendetta).with_applies(applies).with_seen_npcs(seen_npcs).with_journal(journal, known_items).with_known_moves(known_moves, insights).with_atlas(visited_maps, waypoint_map, waypoint_zone).with_counters(counters).with_ghost(ghost).with_milestones(milestones).with_bounty(bounty).with_quests(quests).with_deeds(deeds).with_asked(asked_topics).with_roads(roads)
+
+	func with_roads(p_roads: Dictionary[String, int]) -> CharacterStateSnapshot:
+		roads = p_roads.duplicate()
+		return self
 
 	func with_milestones(p_milestones: Dictionary[String, int]) -> CharacterStateSnapshot:
 		milestones = p_milestones.duplicate()
