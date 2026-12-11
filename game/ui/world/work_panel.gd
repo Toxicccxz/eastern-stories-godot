@@ -2,7 +2,8 @@ class_name WorkPanel
 extends PanelContainer
 
 ## d/snow/workplace.c `work` as the player reads it. WorkService fills the player's
-## gin/sen/silver and acts on 工作.
+## gin/sen/silver and acts on 工作. On the interaction popup's paper (DECISIONS「交互窗口」)
+## the same, in ink, 工作 a plaque.
 signal work_requested
 
 var resources: Label
@@ -22,6 +23,16 @@ func _init() -> void:
 	work.pressed.connect(func() -> void: work_requested.emit())
 	rows.add_child(work)
 	feedback = _label(rows, "Feedback", "靠近磨盘，可以在这里工作。")
+
+
+func hosted_in_popup(hosted: bool) -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new()) if hosted else remove_theme_stylebox_override("panel")
+	resources.theme_type_variation = &"MutedLabel" if hosted else &""
+	(get_node("Rows") as VBoxContainer).add_theme_constant_override("separation", 10 if hosted else 4)
+
+
+func focus_default() -> void:
+	FocusNav.give(get_node("Rows/WorkButton") as Control)
 
 
 func _label(rows: VBoxContainer, node_name: String, text: String) -> Label:

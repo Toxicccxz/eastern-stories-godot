@@ -31,15 +31,6 @@ func _present() -> void:
 	_describe()
 
 
-## An authored description's lines as one paragraph (the ledger line wraps it itself):
-## joined with a space where the language writes spaces between words.
-static func _one_paragraph(text: String) -> String:
-	var lines: PackedStringArray = []
-	for line: String in ShownText.of(text).strip_edges().split("\n", false):
-		lines.append(line.strip_edges())
-	return (" " if text.contains(" ") else "").join(lines)
-
-
 ## Each good as its ledger line shows it on paper (VendorPanel.describe()), and the purse:
 ## made again after a purchase (what is carried and the purse changed).
 func _describe() -> void:
@@ -59,7 +50,7 @@ func _describe() -> void:
 			shown += " · " + tr("{liquid}{portions}份").format({"liquid": tr(content.liquid_initial_name), "portions": content.fresh_liquid_state().remaining})
 		var have: int = carried.get(content.item_definition_id, 0)
 		# TRANSLATORS: at the foot of a good's opened ledger line: %d how many of it the player carries already.
-		panel.describe(key, shown, price_string(vendor.price(key, content)), tr("买一%s") % tr(content.unit), _one_paragraph(content.shown_description()), tr("身上已有 %d") % have if have > 0 else "", content.item_definition_id)
+		panel.describe(key, shown, price_string(vendor.price(key, content)), tr("买一%s") % tr(content.unit), LedgerRow.paragraph(content.shown_description()), tr("身上已有 %d") % have if have > 0 else "", content.item_definition_id)
 	coins.sort_custom(func(a: PlayerInventoryRowProjection, b: PlayerInventoryRowProjection) -> bool:
 		return catalog.item(a.item_definition_id).currency_base_value > catalog.item(b.item_definition_id).currency_base_value)
 	var counted: PackedStringArray = []

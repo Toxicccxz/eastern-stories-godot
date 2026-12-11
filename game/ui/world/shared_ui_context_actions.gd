@@ -149,9 +149,16 @@ func _show_steal_question() -> void:
 		return
 	var ids: Array[StringName] = map.thefts.seen_items(npc)
 	var names: Array[String] = []
+	# For the lines on paper: each thing's definition (its picture, what it is) and how it is on.
+	var definitions: Array[StringName] = []
+	var worn: Array[String] = []
 	for id: StringName in ids:
 		names.append(map.thefts.item_name(id))
-	_ui.steal_panel.show_items(tr(npc.definition().display_name), ids, names)
+		var instance: ItemInstance = map.item_instance_index().resolve(id)
+		definitions.append(&"" if instance == null else instance.item_definition_id)
+		# TRANSLATORS: at the end of a thing's line on the 偷窃 page: the person holds it as a weapon (the other word there is 已穿戴).
+		worn.append(tr("已穿戴") if npc.armor.is_worn(id) else tr("拿在手上"))
+	_ui.steal_panel.show_items(tr(npc.definition().display_name), ids, names, definitions, worn)
 	var npc_id: StringName = npc.character_id
 	_presentation_layout.open_panel(tr("偷窃"), _ui.steal_panel, func() -> bool: return map.thefts.can_steal_selected() and map.selected_character_id() == npc_id)
 	_presentation_layout.refresh_rows()
@@ -195,13 +202,15 @@ func bribe_context(lines: Array[String] = []) -> void:
 	var ids: Array[StringName] = []
 	var names: Array[String] = []
 	var amounts: Array[int] = []
+	var definitions: Array[StringName] = []
 	for row: PlayerInventoryRowProjection in _session.player_inventory_rows():
 		var content: ItemContentDefinition = GameContent.catalog().item(row.item_definition_id)
 		if content != null and content.currency_base_value > 0 and row.amount > 0:
 			ids.append(row.item_instance_id)
 			names.append(tr(content.display_name))
 			amounts.append(row.amount)
-	_ui.bribe_panel.show_money(tr(npc.definition().display_name), ids, names, amounts, lines)
+			definitions.append(row.item_definition_id)
+	_ui.bribe_panel.show_money(tr(npc.definition().display_name), ids, names, amounts, lines, definitions)
 	var npc_id: StringName = npc.character_id
 	_presentation_layout.open_panel(tr("行贿"), _ui.bribe_panel, func() -> bool: return map.patrols.can_bribe(map.npcs.find_resident_npc(npc_id)))
 	_presentation_layout.refresh_rows()
@@ -332,3 +341,18 @@ func loot_context() -> void:
 func take_context(id: StringName) -> void:
 	var map := _session.active_map() as WorldMapController
 	if map != null: map.take_selected_loot_item(id)
+
+
+## 全部拿走 on a corpse's or a container's page: 拿取 on each thing in the list's order (get.c
+## takes them one by one, each with its own lines), until one will not come (too heavy: its
+## line stays) or the list closes.
+func take_all_context() -> void:
+	for row: WorldItemRowProjection in _ui.items.loot_rows():
+		if not row.can_take:
+			continue
+		if not _ui.items.loot_is_open():
+			return
+		take_context(row.item_instance_id)
+		for left: WorldItemRowProjection in _ui.items.loot_rows():
+			if left.item_instance_id == row.item_instance_id:
+				return

@@ -1,7 +1,8 @@
 class_name BankExchangePanel
 extends PanelContainer
 
-## d/snow/bank.c `convert`: pay one currency, receive another.
+## d/snow/bank.c `convert`: pay one currency, receive another. On the interaction popup's
+## paper (DECISIONS「交互窗口」) the form is the same, in ink, 兑换 a plaque at its foot.
 signal conversion_requested(from: CurrencyDenomination.Value, to: CurrencyDenomination.Value, amount_text: String)
 
 var title: Label
@@ -42,6 +43,17 @@ func _init() -> void:
 	target.select(0)
 	convert.pressed.connect(_submit)
 	quantity.text_submitted.connect(func(_text: String) -> void: _submit())
+
+
+func hosted_in_popup(hosted: bool) -> void:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new()) if hosted else remove_theme_stylebox_override("panel")
+	title.visible = not hosted
+	holdings.theme_type_variation = &"MutedLabel" if hosted else &""
+
+
+## Keys and pad start on what is paid.
+func focus_default() -> void:
+	FocusNav.give(source)
 
 
 func _label(rows: VBoxContainer, node_name: String, text: String) -> Label:

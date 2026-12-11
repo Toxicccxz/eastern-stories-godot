@@ -11,6 +11,8 @@ var _pending_equipment: String = ""
 var _ids: Array[StringName] = []
 var _labels: Array[String] = []
 var _selected_id: StringName = &""
+## What the lines on paper say ("id=name=figure|…"): written again only when it changed.
+var _written: String = ""
 var panel: HockshopPanel
 var last_valuation: HockshopValuationResult
 var last_sell: HockshopSellResult
@@ -31,6 +33,10 @@ func setup(p_map: WorldMapController, p_definition: ServiceDefinition, p_point: 
 	panel.visibility_changed.connect(_shared_visibility_changed)
 
 
+func has_page() -> bool:
+	return true
+
+
 func verb() -> String:
 	return tr("交易")
 
@@ -44,8 +50,9 @@ func interact() -> void:
 		# The title in the shown language, put together again on each opening.
 		panel.title.text = tr("%s · 估价 / 卖断") % tr(definition.display_name)
 		open_panel(tr(definition.display_name), panel)
+		_written = ""
 		refresh()
-		panel.value_button.grab_focus()
+		panel.focus_default()
 
 
 func _process(_delta: float) -> void:
@@ -143,6 +150,7 @@ func refresh() -> void:
 			ids.append(id)
 			labels.append(item_label(id))
 	panel.holdings.text = tr("直接携带的钱：%s") % (tr("无") if money.is_empty() else " / ".join(money))
+	_write_lines(ids)
 	if ids != _ids or labels != _labels:
 		_ids = ids
 		_labels = labels
@@ -153,6 +161,45 @@ func refresh() -> void:
 		panel.show_selection("")
 	var can_value: bool = _selected_id != &"" and _pending == null
 	panel.enable(can_value, can_value and quote(_selected_id).outcome == HockshopValuationResult.Outcome.SELLABLE, _pending == null)
+
+
+## On the interaction popup's paper each thing's line says what the shop gives for it
+## (HockshopPanel.write_lines()): the same appraisal 估价 tells, read before it is asked.
+func _write_lines(ids: Array[StringName]) -> void:
+	if not panel.ledger.visible:
+		return
+	var names: Array[String] = []
+	var figures: Array[String] = []
+	var notes: Array[String] = []
+	var asides: Array[String] = []
+	var items: Array[StringName] = []
+	var sells: Array[bool] = []
+	for id: StringName in ids:
+		var appraisal: HockshopValuationResult = quote(id)
+		var sellable: bool = appraisal.outcome == HockshopValuationResult.Outcome.SELLABLE
+		var item: ItemInstance = map.session.item_instance_index().resolve(id)
+		var label: String = item_label(id)
+		names.append(label.get_slice(" · ", 0))
+		if sellable:
+			figures.append(tr("%d文钱") % appraisal.actual_payout)
+		elif appraisal.outcome == HockshopValuationResult.Outcome.QUEST_ITEM:
+			# TRANSLATORS: at the end of a carried thing's line at the pawnshop: the shop will not take it (a quest item).
+			figures.append(tr("不收"))
+		else:
+			# TRANSLATORS: at the end of a carried thing's line at the pawnshop: it is worth nothing there.
+			figures.append(tr("不值钱"))
+		# What will not sell says why where a thing that sells says what it is.
+		notes.append(LedgerRow.item_note(item.item_definition_id) if sellable else HockshopPanel.valuation_text(appraisal))
+		var worn: String = equipment_label(id)
+		asides.append("" if worn == "未装备" else tr(worn))
+		items.append(item.item_definition_id)
+		sells.append(sellable)
+	var written: String = "%s=%s=%s=%s=%s" % [ids, names, figures, asides, TranslationServer.get_locale()]
+	if written == _written:
+		return
+	_written = written
+	panel.write_lines(ids, names, figures, notes, asides, items, sells)
+	map.session.shared_ui().refresh_panel_rows()
 
 
 func request_value() -> void:
@@ -213,6 +260,8 @@ func confirm_sale() -> void:
 		return
 	last_sell = HockshopSellService.sell(context(), map.session.food_collection(), map.session.liquid_collection(), map.session.item_id_allocator(), map.session.player_runtime().maximum_encumbrance, confirmed.item_id)
 	panel.feedback.text = HockshopPanel.sell_text(last_sell)
+	if last_sell.outcome == HockshopSellResult.Outcome.SOLD:
+		panel.mark_sold(confirmed.item_id)
 	refresh()
 
 

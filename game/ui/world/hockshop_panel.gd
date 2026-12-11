@@ -4,6 +4,10 @@ extends PanelContainer
 ## inherit HOCKSHOP (d/snow/hockshop.c) as the player reads it: the money carried, one
 ## button per carried thing, 估价 and 卖断… with the sale's question, and what the last act
 ## did. HockshopService fills it and acts on what the player asks.
+## On the interaction popup's paper (DECISIONS「交互窗口」) each carried thing is a ledger's line
+## with what the shop gives for it at the line's end (不值钱, 不收 for what it will not buy);
+## read, it opens (its picture, what it is, 卖断… on a plate), and pressing it asks the sale's
+## question over the lines. A thing sold is sealed 当 and its line folds away.
 signal item_selected(id: StringName)
 signal value_requested
 signal sell_requested
@@ -25,6 +29,15 @@ var confirm_button: Button
 var _rows: VBoxContainer
 var _goods: VBoxContainer
 var _actions: HBoxContainer
+var _close: Button
+## On paper: the carried things' lines.
+var ledger: LedgerList
+var _hosted: bool = false
+## The line last pressed: the focus goes back to it when the sale's question is gone.
+var _asked: StringName = &""
+var _refocus: bool = false
+## The thing just sold: its line leaves under the 当 seal.
+var _sold: StringName = &""
 
 
 func _init() -> void:
@@ -39,6 +52,11 @@ func _init() -> void:
 	_goods = VBoxContainer.new()
 	_goods.name = "Goods"
 	_rows.add_child(_goods)
+	ledger = LedgerList.new()
+	ledger.name = "Ledger"
+	ledger.hide()
+	ledger.line_pressed.connect(_line_pressed)
+	_rows.add_child(ledger)
 	selection = _label(NO_SELECTION, "Selection")
 	_actions = HBoxContainer.new()
 	_rows.add_child(_actions)
@@ -52,7 +70,76 @@ func _init() -> void:
 	sale_prompt.confirmed.connect(func() -> void: sale_confirmed.emit())
 	sale_prompt.cancelled.connect(func() -> void: sale_cancelled.emit())
 	feedback = _label("", "Feedback")
-	_button(_rows, "Close", "关闭", func() -> void: close_requested.emit())
+	_close = _button(_rows, "Close", "关闭", func() -> void: close_requested.emit())
+
+
+## On the popup's paper: the lines instead of the buttons, the sale's question and what the
+## last act did over them, and the paper's own 返回 for 关闭.
+func hosted_in_popup(hosted: bool) -> void:
+	_hosted = hosted
+	title.visible = not hosted
+	_goods.visible = not hosted
+	ledger.visible = hosted
+	_close.visible = not hosted
+	holdings.theme_type_variation = &"MutedLabel" if hosted else &""
+	_rows.move_child(sale_prompt, holdings.get_index() + 1 if hosted else _actions.get_index() + 1)
+	_rows.move_child(feedback, sale_prompt.get_index() + 1 if hosted else _close.get_index())
+	feedback.visible = not hosted or not feedback.text.is_empty()
+	if not hosted:
+		ledger.clear()
+	_show_parts()
+
+
+## The selection line and 估价 / 卖断… belong to the frame alone; the sale's question hides them.
+func _show_parts() -> void:
+	var asking: bool = sale_prompt.visible
+	selection.visible = not _hosted and not asking
+	_actions.visible = not _hosted and not asking
+
+
+## A line pressed on paper: the thing chosen, and its sale asked (what will not sell says why).
+func _line_pressed(id: StringName) -> void:
+	_asked = id
+	item_selected.emit(id)
+	sell_requested.emit()
+
+
+## The carried things as their lines on paper: for each id its name, what the shop gives for
+## it (shown), what it is, the word beside its plate, its item definition, and whether it sells.
+func write_lines(ids: Array[StringName], names: Array[String], figures: Array[String], notes: Array[String], asides: Array[String], items: Array[StringName], sells: Array[bool]) -> void:
+	if not _hosted:
+		return
+	for index: int in ids.size():
+		var line: LedgerRow = ledger.write(ids[index])
+		line.title = names[index]
+		line.text = names[index]
+		line.figure = figures[index]
+		line.note = notes[index]
+		line.aside = asides[index]
+		line.item = items[index]
+		line.dull = not sells[index]
+		# TRANSLATORS: on the plate of a carried thing's opened line at the pawnshop: asks its sale (the question follows).
+		line.act = tr("卖断…") if sells[index] else ""
+		line.queue_redraw()
+	# TRANSLATORS: the red seal pressed on a thing sold at the pawnshop, before its line folds away: one character (a longer word is drawn smaller).
+	var seals: Dictionary[StringName, String] = {}
+	if _sold != &"":
+		seals[_sold] = tr("当", "seal")
+	_sold = &""
+	ledger.keep(ids, seals)
+
+
+## `id` was sold: its line leaves sealed at the next write_lines().
+func mark_sold(id: StringName) -> void:
+	_sold = id
+
+
+## Keys and pad start on 估价; on paper, on the first thing.
+func focus_default() -> void:
+	if not _hosted:
+		FocusNav.give(value_button)
+	elif ledger.first() != null:
+		FocusNav.give(ledger.first())
 
 
 func _label(text: String, node_name: String) -> Label:
@@ -92,6 +179,16 @@ func enable(can_value: bool, can_sell: bool, can_pick: bool) -> void:
 	sell_button.disabled = not can_sell
 	for child: Node in _goods.get_children():
 		(child as Button).disabled = not can_pick
+	for id: StringName in ledger.ids():
+		ledger.line(id).disabled = not can_pick
+	if _hosted:
+		feedback.visible = not feedback.text.is_empty()
+	if _refocus and can_pick:
+		# The sale's question is gone: back on the line that asked it, if it is still there.
+		_refocus = false
+		var back: LedgerRow = ledger.line(_asked) if ledger.line(_asked) != null else ledger.first()
+		if back != null and _hosted and is_visible_in_tree():
+			FocusNav.give(back)
 
 
 ## The chosen thing's label; none chosen, the hint.
@@ -102,15 +199,14 @@ func show_selection(label: String) -> void:
 ## The sale's question in place of the selection and its buttons (the question names the item).
 func ask_sale(question: String) -> void:
 	sale_prompt.ask(question, "确认卖断（不可撤销）")
-	selection.hide()
-	_actions.hide()
+	_show_parts()
 
 
 ## The question gone: the selection and its buttons again.
 func end_sale() -> void:
+	_refocus = _hosted and sale_prompt.visible
 	sale_prompt.dismiss()
-	selection.show()
-	_actions.show()
+	_show_parts()
 
 
 static func valuation_text(result: HockshopValuationResult) -> String:
