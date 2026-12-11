@@ -46417,3 +46417,459 @@ msgstr "{action}: {reason}"
 
 msgid "眼下做不了的"
 msgstr "Por enquanto não dá"
+
+msgid "茶棚"
+msgstr "Barraca de chá"
+
+msgid "路亭"
+msgstr "Pavilhão da estrada"
+
+msgid "赶车的老邢 · 搭话"
+msgstr "carroceiro Xing · puxar conversa"
+
+msgid "柴垛后面的人 · 搭话"
+msgstr "homem atrás da lenha · puxar conversa"
+
+msgid "军士 · 答话"
+msgstr "soldados · responder"
+
+msgid "货郎 · 搭话"
+msgstr "mascate · puxar conversa"
+
+msgid "茶棚 · 喝茶"
+msgstr "barraca de chá · tomar chá"
+
+msgid "雪亭"
+msgstr "Pavilhão da Neve"
+
+msgid "西 官道 水烟阁 黄石隘口"
+msgstr "oeste · Estrada real · Pavilhão da Neblina · Desfiladeiro da Pedra Amarela"
+
+msgid "东 雪亭镇 西南 黄石隘口 天驼关 北 水烟阁"
+msgstr "leste · Pavilhão da Neve  sudoeste · Desfiladeiro da Pedra Amarela · Passo do Camelo  norte · Pavilhão da Neblina"
+
+msgid "西 水烟阁 南 雪亭镇"
+msgstr "oeste · Pavilhão da Neblina  sul · Pavilhão da Neve"
+
+msgid "黄石隘口 铁索"
+msgstr "Desfiladeiro da Pedra Amarela · corrente de ferro"
+
+msgid "西 · 青石官道"
+msgstr "oeste · Estrada real de pedra azul"
+
+msgid "欠一趟车"
+msgstr "Viagem devida"
+
+msgid "分文不取"
+msgstr "de graça"
+
+msgid "（在%s，这一趟比平日多得了几分。）"
+msgstr "(Em %s{:o}, desta vez o treino rendeu um pouco mais que de costume.)"
+
+msgid "车夫摆摆手：「有人替你打过招呼，这一趟不收钱。」"
+msgstr "O cocheiro abana a mão: \"Já me falaram a seu respeito; esta viagem não se cobra.\""
+
+msgid "车过{places}。"
+msgstr "Pelo caminho: {places}."
+
+msgid "官道上的路亭"
+msgstr "O pavilhão da estrada real"
+
+msgid "青石官道坡顶的路亭，柱子上刻满了过路人的字。刻得最深的一条说，这条路是禁兵统领督造的，石料取自黄石隘口。"
+msgstr "O pavilhão no alto da ladeira da Estrada real de pedra azul, com os pilares cobertos de palavras gravadas por viajantes. A gravada mais fundo diz que esta estrada foi construída sob a supervisão do comandante da guarda do palácio, com pedra tirada do Desfiladeiro da Pedra Amarela."
+
+msgid "天刚亮的时候，你在官道的路亭里打坐，气息比平日顺了许多。"
+msgstr "Ao raiar do dia, você meditou no pavilhão da estrada real, e a respiração correu bem mais solta que de costume."
+
+msgid "赶车的老邢"
+msgstr "Carroceiro Xing"
+
+msgid "搭话"
+msgstr "Puxar conversa"
+
+msgid "货车斜在路当中，一头的轮子塌了下去，箱子散了一地。车夫蹲在车底下，拿一根木杠比着断成两截的车轴。\n"
+msgstr "Uma carroça de carga está atravessada no meio da estrada, com a roda de um lado arriada e os caixotes espalhados pelo chão. O carroceiro, agachado debaixo dela, mede com um barrote o eixo partido em dois.\n"
+
+msgid "轴断了。备用的我带着，可一个人抬不起车身，换不上去。"
+msgstr "O eixo quebrou. O de reserva está comigo, mas sozinho não levanto a carroça para trocar."
+
+msgid "货车还斜在路当中，地上的箱子少了两只。车夫的眼睛熬得通红。\n"
+msgstr "A carroça de carga continua atravessada no meio da estrada, e no chão faltam dois caixotes. O carroceiro tem os olhos vermelhos de não dormir.\n"
+
+msgid "夜里打了个盹，叫人顺走两箱。再没人搭把手，这一车就剩不下什么了。"
+msgstr "De noite cochilei um instante e me surrupiaram dois caixotes. Se ninguém der uma mão, desta carga não sobra nada."
+
+msgid "车夫看着你。"
+msgstr "O carroceiro olha para você."
+
+msgid "「搭把手，抬车。」"
+msgstr "\"Dou uma mão, vamos levantar a carroça.\""
+
+msgid "你弯腰抵住车帮。车夫把木杠塞到车底下，喊了一声：「起！」\n"
+msgstr "Você se abaixa e firma o ombro contra a lateral da carroça. O carroceiro enfia o barrote debaixo dela e grita: \"Agora!\"\n"
+
+msgid "你憋红了脸，车身只晃了一晃，又落了回去。抬不动。\n"
+msgstr "Você faz força até o rosto ficar vermelho; a carroça só balança uma vez e cai de volta. Não dá para levantar.\n"
+
+msgid "不怪你。这一车少说八百斤，得是手上有功夫的人才抬得起来。"
+msgstr "A culpa não é sua. Esta carga tem oitocentos jin, no mínimo; só quem tem treino nos braços consegue levantar."
+
+msgid "车身离了地。他把新轴穿进去，抡起石头几下砸紧了楔子。\n"
+msgstr "A carroça sai do chão. Ele enfia o eixo novo, pega uma pedra e firma a cunha com umas poucas pancadas.\n"
+
+msgid "好力气！这一趟的脚钱保住了。"
+msgstr "Que força! O frete desta viagem está salvo."
+
+msgid "我跑雪亭驿那条线。回头在驿站门口碰见，我老邢还有话说。"
+msgstr "Faço a rota da Posta do Pavilhão da Neve. Mais adiante, se nos cruzarmos na porta da posta, o velho Xing ainda tem o que dizer."
+
+msgid "他把散在地上的箱子一只只码回车上，吆喝着牲口，往雪亭镇去了。\n"
+msgstr "Ele empilha de volta na carroça, um a um, os caixotes espalhados pelo chão, toca os animais aos gritos e segue para o Pavilhão da Neve.\n"
+
+msgid "「给你二十文，去镇上找人。」"
+msgstr "\"Tome vinte wen, busque gente na vila.\""
+
+msgid "你摸了摸钱袋，凑不出二十文。\n"
+msgstr "Você apalpa a bolsa e não consegue juntar vinte wen.\n"
+
+msgid "接过钱，在手里掂了掂。"
+msgstr " pega o dinheiro e o sopesa na mão."
+
+msgid "成。我这就去镇上叫两个人来。货搁在这儿，一时半会儿没人搬得动。"
+msgstr "Feito. Vou agora mesmo à vila chamar dois homens. A carga fica aqui; tão cedo ninguém consegue tirá-la do lugar."
+
+msgid "我跑雪亭驿那条线。回头在驿站门口碰见，这二十文我记着。"
+msgstr "Faço a rota da Posta do Pavilhão da Neve. Mais adiante, se nos cruzarmos na porta da posta, destes vinte wen eu me lembro."
+
+msgid "车夫把木杠往车上一扔，沿着官道往雪亭镇跑去了。\n"
+msgstr "O carroceiro joga o barrote em cima da carroça e sai correndo pela estrada real, rumo ao Pavilhão da Neve.\n"
+
+msgid "正往车上套牲口，一抬头看见你，把缰绳往车辕上一搭。"
+msgstr " está atrelando os animais à carroça; ergue a cabeça, te vê e larga as rédeas sobre o varal."
+
+msgid "是你！那天要不是你那一膀子力气，我那一车货就烂在官道上了。"
+msgstr "É você! Se não fosse a força dos seus braços naquele dia, a minha carga tinha apodrecido na estrada real."
+
+msgid "是你！那二十文叫来了两个人，货一箱没少。"
+msgstr "É você! Aqueles vinte wen trouxeram dois homens, e não se perdeu um caixote."
+
+msgid "我跟车马行的伙计都打过招呼了。你下回坐车，哪一趟都行，不要钱。"
+msgstr "Já falei com os ajudantes da Parada de carruagens. Na próxima vez que você pegar uma carruagem, seja para onde for, não paga nada."
+
+msgid "新换的轴，枣木的，比原先那根粗一圈。再断就是我的命了。"
+msgstr "Eixo novo, de jujubeira, mais grosso que o antigo. Se quebrar de novo, é o meu destino."
+
+msgid "柴垛后面的人"
+msgstr "Homem atrás da lenha"
+
+msgid "柴垛后面蹲着一个人。一只脚光着，脚踝肿得发亮，上头一圈磨破了皮的印子。\n"
+msgstr "Atrás da pilha de lenha há um homem agachado. Um pé descalço, o tornozelo inchado a ponto de brilhar, com um anel de pele esfolada em volta.\n"
+
+msgid "……给口水喝。就一口。"
+msgstr "...Me dê um gole de água. Só um gole."
+
+msgid "他盯着茶棚里的水缸。"
+msgstr "Ele não tira os olhos da talha de água da barraca de chá."
+
+msgid "舀一碗水给他。"
+msgstr "Levar a ele uma tigela de água."
+
+msgid "你回身到茶棚的水缸里舀了一碗水，又掰了半块干粮，递到柴垛后面。卖茶的老汉看了一眼，转过身去添柴。\n"
+msgstr "Você volta até a talha da barraca de chá, enche uma tigela de água, parte meio pedaço de pão seco e leva tudo para trás da pilha de lenha. O velho do chá dá uma olhada e se vira para pôr lenha no fogo.\n"
+
+msgid "仰头把水灌了下去，干粮揣进怀里。"
+msgstr " joga a cabeça para trás e vira a água de uma vez; o pão seco, guarda dentro da roupa."
+
+msgid "我是从隘口那边跑出来的。说是修路……不是修路。"
+msgstr "Eu fugi lá do desfiladeiro. Dizem que é para fazer estrada... não é para fazer estrada."
+
+msgid "别跟人说见过我。"
+msgstr "Não conte a ninguém que me viu."
+
+msgid "官道西头起了一阵尘土。两个军士一前一后，朝茶棚走了过来。\n"
+msgstr "Na ponta oeste da estrada real levanta-se uma nuvem de poeira. Dois soldados, um atrás do outro, vêm na direção da barraca de chá.\n"
+
+msgid "柴垛后面的人把身子缩得更低，朝你摇了摇头。\n"
+msgstr "O homem atrás da lenha se encolhe ainda mais e balança a cabeça para você.\n"
+
+msgid "军士"
+msgstr "Soldado"
+
+msgid "答话"
+msgstr "Responder"
+
+msgid "喂，过路的。看见一个瘸腿的没有？脚上带伤，跑不远。"
+msgstr "Ei, você aí, de passagem. Viu um manco? Está com o pé ferido, não vai longe."
+
+msgid "两个军士盯着你。"
+msgstr "Os dois soldados te encaram."
+
+msgid "「没看见。」"
+msgstr "\"Não vi.\""
+
+msgid "军士朝茶棚里扫了一眼。卖茶的老汉低头擦碗，没有抬头。\n"
+msgstr "O soldado corre os olhos pela barraca de chá. O velho do chá enxuga tigelas de cabeça baixa e não ergue os olhos.\n"
+
+msgid "走，往镇上追。"
+msgstr "Vamos, para a vila, atrás dele."
+
+msgid "两个军士顺着官道往东去了。\n"
+msgstr "Os dois soldados seguem pela estrada real, para o leste.\n"
+
+msgid "过了一阵，柴垛后面的人探出头来，朝你点了点头，一瘸一拐地钻进了路北的林子。\n"
+msgstr "Passado um tempo, o homem atrás da lenha põe a cabeça para fora, acena com a cabeça para você e, mancando, se enfia no bosque ao norte da estrada.\n"
+
+msgid "朝柴垛后面指了指。"
+msgstr "Apontar para trás da pilha de lenha."
+
+msgid "把柴垛后面的人指给军士。\n他会被押回隘口去。\n要指吗？"
+msgstr "Apontar aos soldados o homem atrás da lenha.\nEle será levado de volta ao desfiladeiro.\nVai apontar?"
+
+msgid "指"
+msgstr "Apontar"
+
+msgid "你朝茶棚后头的柴垛抬了抬下巴。\n"
+msgstr "Você indica com o queixo a pilha de lenha atrás da barraca de chá.\n"
+
+msgid "两个军士绕过去，把那人从柴垛后面拖了出来。他没有喊，只回头看了你一眼。\n"
+msgstr "Os dois soldados dão a volta e arrastam o homem de trás da pilha de lenha. Ele não grita; só vira a cabeça e te olha uma vez.\n"
+
+msgid "算你识相。"
+msgstr "Você tem juízo."
+
+msgid "他们押着人往西南去了。柴垛边剩下那截断了的麻绳。\n"
+msgstr "Eles levam o homem escoltado para o sudoeste. Junto à pilha de lenha fica aquele pedaço de corda de cânhamo arrebentada.\n"
+
+msgid "老槐树的树杈上骑着一个货郎，两手死死抱着树干。树下针线撒了一地，一只拨浪鼓滚在路边。\n"
+msgstr "Na forquilha de uma velha sófora está montado um mascate, agarrado ao tronco com as duas mãos. Debaixo da árvore, agulhas e linhas espalhadas pelo chão, e um tamborzinho de mão caído à beira da estrada.\n"
+
+msgid "货郎在树上喊道：这位——行行好，把这畜生弄走！我一下来它就扑！\n"
+msgstr "O mascate grita lá de cima da árvore: \"Ei, você aí... por caridade, tire essa fera daqui! É só eu descer que ela avança!\"\n"
+
+msgid "货郎从树杈上探出头，往下看了又看：那畜生……不在了？\n"
+msgstr "O mascate põe a cabeça para fora da forquilha e olha para baixo, uma vez e outra: \"A fera... foi embora?\"\n"
+
+msgid "他抱着树干一点一点蹭了下来，腿还在抖，先把地上的针线一样一样拾回担子里。\n"
+msgstr "Abraçado ao tronco, ele vem descendo aos poucos; as pernas ainda tremem. Antes de mais nada, recolhe do chão as agulhas e as linhas, uma a uma, e as devolve à carga.\n"
+
+msgid "救命之恩。我也没别的，就这一担子零碎——你挑一样，算你半价。"
+msgstr "Salvou a minha vida. Não tenho mais nada, só esta carga de miudezas... Escolha uma coisa: fica pela metade do preço."
+
+msgid "货郎把担子上的布掀开。"
+msgstr "O mascate levanta o pano que cobre a carga."
+
+msgid "针线包（五文）"
+msgstr "Estojo de costura (5 wen)"
+
+msgid "你摸了摸钱袋，凑不出五文。\n"
+msgstr "Você apalpa a bolsa e não consegue juntar cinco wen.\n"
+
+msgid "货郎把一只针线包塞到你手里。\n"
+msgstr "O mascate põe um estojo de costura na sua mão.\n"
+
+msgid "红头绳（三文）"
+msgstr "Cordão vermelho de cabelo (3 wen)"
+
+msgid "你摸了摸钱袋，凑不出三文。\n"
+msgstr "Você apalpa a bolsa e não consegue juntar três wen.\n"
+
+msgid "货郎抽出一根红头绳，在手上绕了两圈递给你。\n"
+msgstr "O mascate puxa um cordão vermelho de cabelo, dá duas voltas com ele na mão e te entrega.\n"
+
+msgid "麦芽糖（四文）"
+msgstr "Doce de malte (4 wen)"
+
+msgid "你摸了摸钱袋，凑不出四文。\n"
+msgstr "Você apalpa a bolsa e não consegue juntar quatro wen.\n"
+
+msgid "货郎拿小锤敲下一块麦芽糖，用油纸包了给你。\n"
+msgstr "O mascate solta um pedaço de doce de malte com um martelinho, embrulha em papel oleado e te entrega.\n"
+
+msgid "往后我就在这路口摆着。那棵树我认得了，爬过一回，心里有底。"
+msgstr "De agora em diante fico vendendo aqui neste entroncamento. Aquela árvore eu já conheço: subi nela uma vez, sei com o que conto."
+
+msgid "喝茶"
+msgstr "Tomar chá"
+
+msgid "不等你开口，舀了满满一碗茶放在条凳上。"
+msgstr " não espera você abrir a boca: enche uma tigela de chá até a borda e a põe no banco."
+
+msgid "坐。这碗不收钱。"
+msgstr "Sente. Esta tigela não se cobra."
+
+msgid "你在条凳上坐下，把一大碗粗茶喝了个干净。\n"
+msgstr "Você se senta no banco e toma até a última gota uma grande tigela de chá ordinário.\n"
+
+msgid "两文一碗。……没带钱？缸里有凉水，自己舀。"
+msgstr "Dois wen a tigela. ...Sem dinheiro? Na talha tem água fria, é só pegar."
+
+msgid "收了两文钱，舀了一大碗茶放在条凳上。"
+msgstr " recebe os dois wen, enche uma grande tigela de chá e a põe no banco."
+
+msgid "你在条凳上坐下，把一大碗粗茶喝了个干净。茶是苦的，回口有一点甜。\n"
+msgstr "Você se senta no banco e toma até a última gota uma grande tigela de chá ordinário. O chá é amargo e deixa um leve doce na boca.\n"
+
+msgid "你现在不渴。条凳上坐着歇了一会儿，灶上的大铁壶咕嘟咕嘟地响。\n"
+msgstr "Você não está com sede agora. Descansa um pouco no banco; no fogão, a grande chaleira de ferro borbulha.\n"
+
+msgid "一块半人高的青石碑。朝东的一面刻着「雪亭」，朝西的一面刻着「官道」。\n碑脚长了一圈青苔，碑顶被歇脚的人摸得发亮。\n"
+msgstr "Uma estela de pedra azul que bate na cintura. Na face leste está gravado \"Pavilhão da Neve\"; na face oeste, \"Estrada real\".\nUm anel de musgo cresce ao pé da estela, e o topo brilha, alisado pelas mãos de quem parou aqui para descansar.\n"
+
+msgid "一根歪了的木桩上钉着三块木牌：朝东的写「雪亭镇」，朝北的写「水烟阁」，朝西南的写「黄石隘口　天驼关」。\n最后一块底下有人用炭添了一行小字：「铁索湿滑，雨天莫下。」\n"
+msgstr "Num poste de madeira torto estão pregadas três tabuletas: a do leste diz \"Pavilhão da Neve\"; a do norte, \"Pavilhão da Neblina\"; a do sudoeste, \"Desfiladeiro da Pedra Amarela  Passo do Camelo\".\nDebaixo da última, alguém acrescentou a carvão uma linha em letra pequena: \"Corrente molhada escorrega. Com chuva, não desça.\"\n"
+
+msgid "封地界石"
+msgstr "Marco do feudo"
+
+msgid "一块方方正正的界石，刻着「水烟阁封地」五个字。字口填过朱砂，如今只剩凹处还有一点红。\n石头背面另有一行小字：「过此界者，官府不问。」\n"
+msgstr "Um marco de pedra bem esquadrado, com as palavras \"Feudo do Pavilhão da Neblina\" gravadas. As letras já foram preenchidas com cinábrio; hoje só resta um pouco de vermelho no fundo dos sulcos.\nNas costas da pedra há outra linha em letra pequena: \"Além deste marco, as autoridades nada perguntam.\"\n"
+
+msgid "亭柱"
+msgstr "Pilares do pavilhão"
+
+msgid "四根亭柱上刻满了过路人的字，新的压着旧的，大半已经认不出来。\n还能读出来的有几条：\n「某年秋，贩茶过此，雨三日。」\n「往水烟阁求艺，不得其门，归。」底下另一只手补了三个字：「我也是。」\n「天驼关换防，过此歇马。」\n「禁兵统领督造此路，石取黄石隘口。」这一条刻得最深，字也最工整，像是完工那年匠人留下的。\n朝北的那根柱子上没有字，只有一道道指甲划的横线，数不清划了多少天。\n"
+msgstr "Os quatro pilares do pavilhão estão cobertos de palavras gravadas por viajantes, as novas por cima das velhas, e a maior parte já não se reconhece.\nAinda dá para ler algumas:\n\"Outono de certo ano. Passei aqui vendendo chá. Três dias de chuva.\"\n\"Fui ao Pavilhão da Neblina pedir ensino. Não achei a entrada. Voltei.\" Embaixo, outra mão acrescentou duas palavras: \"Eu também.\"\n\"Troca de guarda no Passo do Camelo. Aqui descansamos os cavalos.\"\n\"O comandante da guarda do palácio dirigiu a obra desta estrada. Pedra do Desfiladeiro da Pedra Amarela.\" Esta é a gravada mais fundo, e a de letra mais caprichada; parece deixada pelos artesãos no ano em que a obra terminou.\nNo pilar voltado para o norte não há palavras, só riscos de unha, um ao lado do outro; não dá para contar quantos dias foram riscados.\n"
+
+msgid "卖茶的老汉"
+msgstr "Velho do chá"
+
+msgid "一个六十来岁的老汉，围一条洗得发白的蓝布围裙，手背上全是烫出来的旧疤。他守着官道边这座茶棚，棚顶的油布补了又补，灶上的大铁壶从早到晚咕嘟着。\n"
+msgstr "Um velho de uns sessenta anos, com um avental de pano azul desbotado de tanto lavar e as costas das mãos cobertas de velhas cicatrizes de queimadura. Ele cuida desta barraca de chá à beira da estrada real; a lona do teto é remendo sobre remendo, e a grande chaleira de ferro borbulha no fogão de manhã à noite.\n"
+
+msgid "卖茶的老汉往灶里添了一把柴。\n"
+msgstr "O velho do chá põe um punhado de lenha no fogão.\n"
+
+msgid "卖茶的老汉拿抹布把条凳擦了一遍：歇歇脚，喝碗茶再走。\n"
+msgstr "O velho do chá passa um pano no banco: \"Descanse os pés, tome uma tigela de chá antes de seguir.\"\n"
+
+msgid "卖茶的老汉望着官道上的车辙出神。\n"
+msgstr "O velho do chá fica olhando, perdido, os sulcos de roda da estrada real.\n"
+
+msgid "两文一碗。喝完就走吧。"
+msgstr "Dois wen a tigela. Tome e siga viagem."
+
+msgid "我什么也没看见，你也是。往后路过，茶我请。"
+msgstr "Eu não vi nada, e você também não. Quando passar por aqui, o chá é por minha conta."
+
+msgid "两文一碗，粗茶，解渴。水是后山的泉水，我每天挑两趟。"
+msgstr "Dois wen a tigela, chá ordinário, mata a sede. A água é da nascente do morro de trás; busco duas cargas por dia."
+
+msgid "官道"
+msgstr "Estrada real"
+
+msgid "路就是路。"
+msgstr "Estrada é estrada."
+
+msgid "往东是雪亭镇，上了北边那道坡是水烟阁的地界，岔口往西南的碎石路通黄石隘口。我在这儿烧了二十年的茶，石板上的车辙就是这二十年磨深的。"
+msgstr "Para o leste fica o Pavilhão da Neve; subindo aquela ladeira ao norte, são as terras do Pavilhão da Neblina; na bifurcação, a trilha de cascalho para o sudoeste leva ao Desfiladeiro da Pedra Amarela. Faz vinte anos que fervo chá aqui, e os sulcos nas lajes foram esses vinte anos que cavaram."
+
+msgid "货车"
+msgstr "Carroça"
+
+msgid "不知道。"
+msgstr "Não sei."
+
+msgid "断了轴的那辆？车夫守了两天两夜，货还是叫人顺走了一半。后来镇上来人把车拖走了，他那一趟算是白跑。……那天要是有人搭把手，也就是一袋烟的工夫。"
+msgstr "A do eixo quebrado? O carroceiro ficou de guarda dois dias e duas noites, e ainda assim surrupiaram metade da carga. Depois veio gente da vila e levou a carroça a reboque; para ele, foi viagem perdida. ...Se naquele dia alguém tivesse dado uma mão, não levava mais que o tempo de um cachimbo."
+
+msgid "老邢那辆车是你帮着抬起来的？他回头路过，在我这儿说了你半天的好话。"
+msgstr "A carroça do velho Xing, foi você quem ajudou a levantar? Na volta ele passou por aqui e ficou um tempão falando bem de você."
+
+msgid "老邢后来带了两个人回来，货一箱没少。他说有个过路的垫了二十文。"
+msgstr "Depois o velho Xing voltou com dois homens, e não se perdeu um caixote. Disse que alguém de passagem adiantou vinte wen."
+
+msgid "这条道上天天过车。重车走久了，轴说断就断，断在半道上，就只能等过路的搭把手。"
+msgstr "Por esta estrada passa carroça todo dia. Carroça pesada, de tanto rodar, o eixo quebra sem avisar; e, quebrando no meio do caminho, só resta esperar que alguém de passagem dê uma mão."
+
+msgid "老邢"
+msgstr "Velho Xing"
+
+msgid "赶车的"
+msgstr "Carroceiro"
+
+msgid "一个四十出头的车夫，脸叫风吹得发红，裤腿上全是泥点子，腰里别着一根短鞭。他说话的时候，眼睛总往自己那辆车上瞟。\n"
+msgstr "Um carroceiro de quarenta e poucos anos, o rosto vermelho de vento, as pernas da calça cheias de pingos de lama e um chicote curto enfiado na cintura. Enquanto fala, os olhos não param de ir para a carroça dele.\n"
+
+msgid "老邢蹲下去，拿手量了量车轴。\n"
+msgstr "O velho Xing se agacha e mede o eixo com a mão.\n"
+
+msgid "老邢冲着拉车的牲口嘟囔了一句什么。\n"
+msgstr "O velho Xing resmunga alguma coisa para os animais da carroça.\n"
+
+msgid "新换的轴，枣木的。那一车货后来一箱没少，全送到了。"
+msgstr "Eixo novo, de jujubeira. Daquela carga não se perdeu um caixote; entreguei tudo."
+
+msgid "雪亭镇杂货铺的货。天黑前到不了，这一趟的脚钱就白跑了。"
+msgstr "Mercadoria do armazém do Pavilhão da Neve. Se não chegar antes de escurecer, o frete desta viagem está perdido."
+
+msgid "这条道我跑了十几年。石板是好石板，可重车天天压，压出沟来了，轮子一卡进去，轴就吃不住。"
+msgstr "Faço esta estrada há mais de dez anos. As lajes são boas, mas carroça pesada passando todo dia abriu sulcos; a roda entala num deles, e o eixo não aguenta."
+
+msgid "瘸腿的汉子"
+msgstr "Homem manco"
+
+msgid "一个二十八九岁的汉子，衣裳叫荆条挂得一条一条的，一只脚光着，脚踝肿得发亮，上头一圈磨破了皮的印子，像是叫绳子勒过。他蹲在柴垛后面，一有脚步声就把头埋下去。\n"
+msgstr "Um homem de vinte e oito ou vinte e nove anos, a roupa rasgada em tiras pelos espinhos, um pé descalço, o tornozelo inchado a ponto de brilhar, com um anel de pele esfolada em volta, como se uma corda o tivesse apertado. Está agachado atrás da pilha de lenha e, ao menor som de passos, enterra a cabeça.\n"
+
+msgid "……别问。问了我也不敢说。"
+msgstr "...Não pergunte. Mesmo que pergunte, não ouso dizer."
+
+msgid "帮工的汉子"
+msgstr "Ajudante da pedreira"
+
+msgid "一个二十八九岁的汉子，在工作站帮着往车上搬石料。他走路还有一点瘸，脚踝上缠着一圈干净的布。\n"
+msgstr "Um homem de vinte e oito ou vinte e nove anos, que ajuda a carregar pedra nas carroças no Pátio da pedreira. Ainda manca um pouco ao andar e tem o tornozelo enrolado num pano limpo.\n"
+
+msgid "帮工的汉子把一块石料扛上了车，喘了口气。\n"
+msgstr "O ajudante da pedreira leva ao ombro um bloco de pedra, sobe-o na carroça e toma fôlego.\n"
+
+msgid "帮工的汉子低头看了看自己的脚踝，又接着干活。\n"
+msgstr "O ajudante da pedreira baixa os olhos para o próprio tornozelo e volta ao trabalho.\n"
+
+msgid "说是修官道。可路是平着修的，我们是往下挖——挖到石头了还叫挖。夜里有人下去，天亮才上来，上来的人一句话也不说。"
+msgstr "Dizem que é para fazer a estrada real. Mas estrada se faz no plano, e nós cavávamos para baixo — chegamos à pedra, e ainda mandavam cavar. De noite desce gente e só sobe quando clareia, e quem sobe não diz uma palavra."
+
+msgid "那碗水我记着。卖茶的老爷子，还有你。"
+msgstr "Aquela tigela de água eu não esqueço. O velho do chá, e você."
+
+msgid "一个天驼关的军士，旧军服上蒙着一层黄土，腰里挂着刀，手里提着一截麻绳。\n"
+msgstr "Um soldado do Passo do Camelo, com a farda velha coberta de pó amarelo, um sabre na cintura e um pedaço de corda de cânhamo na mão.\n"
+
+msgid "关上的事，过路的少打听。"
+msgstr "Dos assuntos do Passo, quem vai de passagem pergunta pouco."
+
+msgid "一个瘦瘦的货郎，挑着一副两头翘的担子，担子上插着拨浪鼓，针头线脑码得一格一格的。他的裤脚叫什么东西撕掉了一块。\n"
+msgstr "Um mascate magrinho, com uma vara de carga de pontas arrebitadas ao ombro; nela vai espetado um tamborzinho de mão, e as agulhas, linhas e miudezas estão arrumadas em casinhas. Alguma coisa arrancou um pedaço da barra da calça dele.\n"
+
+msgid "货郎摇了两下拨浪鼓：针线头绳麦芽糖——\n"
+msgstr "O mascate sacode duas vezes o tamborzinho de mão: \"Agulha, linha, cordão de cabelo, doce de malte...\"\n"
+
+msgid "货郎抬头看了看身边的老槐树，往旁边挪了半步。\n"
+msgstr "O mascate ergue os olhos para a velha sófora ao lado e se afasta meio passo.\n"
+
+msgid "那畜生咬住我的担子就不松口。我活了三十五年，头一回知道自己会爬树。"
+msgstr "A fera abocanhou a minha carga e não largava. Em trinta e cinco anos de vida, foi a primeira vez que descobri que sei subir em árvore."
+
+msgid "针线是乔阴的，头绳是自己染的，麦芽糖是我娘熬的。别处买不着。"
+msgstr "As agulhas e as linhas são de Sombra Alta, os cordões eu mesmo tinjo, e o doce de malte é minha mãe quem apura. Não se acha em outro lugar."
+
+msgid "针线包"
+msgstr "Estojo de costura"
+
+msgid "一只蓝布缝的小包，里头别着三根针，绕着黑白两色的线。\n"
+msgstr "Uma bolsinha costurada de pano azul; dentro, três agulhas espetadas e linha enrolada de duas cores, preta e branca.\n"
+
+msgid "红头绳"
+msgstr "Cordão vermelho de cabelo"
+
+msgid "一根染得很匀的红头绳，两头各打着一个小结。\n"
+msgstr "Um cordão vermelho de cabelo, tingido bem por igual, com um nozinho em cada ponta.\n"
+
+msgid "麦芽糖"
+msgstr "Doce de malte"
+
+msgid "一块油纸包着的麦芽糖，黄澄澄的，粘牙。\n"
+msgstr "Um pedaço de doce de malte embrulhado em papel oleado, bem amarelo, de grudar nos dentes.\n"
+
+msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
+msgstr "Mal clareou, e a névoa ao pé da ladeira ainda não se desfez. Você se senta no pavilhão da estrada e sente a respiração correr bem mais solta que de costume.\n"

@@ -1872,5 +1872,19 @@
 	"Wen Luxue": ["f"],
 	"Gu Tingyun": ["f"],
 	"postes de madera": ["mp", "postes de madera"],
-	"nota nueva": ["f", "notas nuevas"]
+	"nota nueva": ["f", "notas nuevas"],
+	"viejo vendedor de té": ["m", "viejos vendedores de té"],
+	"viejo Xing": ["m", ""],
+	"carretero Xing": ["m", ""],
+	"hombre cojo": ["m", "hombres cojos"],
+	"ayudante": ["m", "ayudantes"],
+	"soldado": ["m", "soldados"],
+	"hombre tras la pila de leña": ["m", ""],
+	"bolsita de costura": ["f", "bolsitas de costura"],
+	"cordón rojo para el pelo": ["m", "cordones rojos para el pelo"],
+	"caramelo de malta": ["m", "caramelos de malta"],
+	"puesto de té": ["m", "puestos de té"],
+	"templete del camino": ["m", ""],
+	"mojón del feudo": ["m", ""],
+	"pilares del templete": ["mp", ""]
 }

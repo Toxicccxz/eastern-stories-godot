@@ -59,6 +59,8 @@ TEXT_KEYS = frozenset({
     "style_word", "style_line", "summary", "intro", "seat",
     # A bounty tier's wait on the story, as the empty board says it (成长曲线 D).
     "after_hint",
+    # A practice spot's line the first time it helps (DECISIONS「练功的地方」).
+    "first_line",
     # 攻击 on one the story will not let the player fight (DECISIONS「不能动手的人」).
     "fight_deferred",
     # What an NPC shouts as it notices the player and turns on them (DECISIONS「势力线的仗」).
