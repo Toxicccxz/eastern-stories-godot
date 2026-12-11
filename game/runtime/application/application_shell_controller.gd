@@ -409,6 +409,8 @@ func _notification(what: int) -> void:
 		_show_version()
 		if ui_scale_option != null and _settings_service != null:
 			_configure_ui_scale_options()
+		if battle_speed_option != null:
+			_name_fast_battle_speed()
 
 
 ## The build's version, small and faint: the main menu's lower right corner, and under
@@ -1926,12 +1928,25 @@ func _configure_language_options() -> void:
 	_select_committed_language()
 
 
+## 战斗速度's 快, in the setting's own context: 快 without one is the move tag (CombatMoveTags), a
+## noun in most translations. The list does not translate this row itself, so it is named again
+## when the language changes.
+func _name_fast_battle_speed() -> void:
+	var index: int = battle_speed_option.get_item_index(BattlePace.Speed.FAST)
+	if index < 0:
+		return
+	# TRANSLATORS: the 战斗速度 setting's fastest choice (慢 / 标准 / 快): worded like the other two.
+	battle_speed_option.set_item_text(index, tr("快", "战斗速度"))
+	battle_speed_option.get_popup().set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
+
+
 ## 慢, 标准, 快 (BattlePace.Speed as the ids).
 func _configure_battle_options() -> void:
 	battle_speed_option.clear()
 	battle_speed_option.add_item("慢", BattlePace.Speed.SLOW)
 	battle_speed_option.add_item("标准", BattlePace.Speed.NORMAL)
-	battle_speed_option.add_item("快", BattlePace.Speed.FAST)
+	battle_speed_option.add_item("", BattlePace.Speed.FAST)
+	_name_fast_battle_speed()
 	# 击倒后 (DECISIONS「了结 / 放过」): 直接了结 is ES2.
 	knockout_option.clear()
 	knockout_option.add_item("询问", BattlePace.AfterKnockout.ASK)

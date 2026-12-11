@@ -2129,7 +2129,7 @@ msgid "五"
 msgstr "five"
 
 msgid "两"
-msgstr "two"
+msgstr "taels"
 
 msgid "运功"
 msgstr "Exert"
@@ -3452,7 +3452,7 @@ msgid "店"
 msgstr "S"
 
 msgid "钱"
-msgstr "$"
+msgstr "coin"
 
 msgid "榜"
 msgstr "B"
@@ -46950,3 +46950,15 @@ msgstr "A piece of malt candy wrapped in oiled paper, golden yellow, and it stic
 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "It is just light, and the mist below the rise has not yet lifted. You settle yourself in the wayside pavilion, and your breath runs much smoother than usual.\n"
+
+msgctxt "count"
+msgid "两"
+msgstr "two"
+
+msgctxt "map"
+msgid "钱"
+msgstr "$"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "Fast"

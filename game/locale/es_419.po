@@ -8660,7 +8660,7 @@ msgid "半个时辰"
 msgstr "una hora"
 
 msgid "两"
-msgstr "dos"
+msgstr "taels"
 
 msgid "{count}个半时辰"
 msgstr "{count} horas dobles y una hora"
@@ -46787,3 +46787,15 @@ msgstr "Un trozo de caramelo de malta envuelto en papel aceitado, de un amarillo
 
 msgid "天刚亮，坡下的雾还没有散。你在路亭里坐定，只觉得气息比平日顺了许多。\n"
 msgstr "Apenas clarea, y la niebla al pie de la cuesta todavía no se levanta. Te sientas en el templete del camino y sientes que la respiración te corre mucho más suelta que de costumbre.\n"
+
+msgctxt "count"
+msgid "两"
+msgstr "dos"
+
+msgctxt "map"
+msgid "钱"
+msgstr "B"
+
+msgctxt "战斗速度"
+msgid "快"
+msgstr "Rápida"
