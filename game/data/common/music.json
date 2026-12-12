@@ -5,14 +5,26 @@
 			"file": "res://assets/audio/music/snow_town_day.ogg",
 			"db": 0.0,
 			"note": "雪亭镇白天 v5 A, Muse 2026-12-12 (code composition + synthesis), owner's pick"
+		},
+		"forest_day": {
+			"file": "res://assets/audio/music/forest_day.ogg",
+			"db": 0.0,
+			"note": "山林 (野外), Muse 2026-12-12 by the 风格定版卡, owner's pick: 老松林一带"
+		},
+		"title_theme": {
+			"file": "res://assets/audio/music/title_theme.ogg",
+			"db": 0.0,
+			"note": "标题, Muse 2026-12-12 by the 风格定版卡, owner's pick; its motif G-B-D-E | D-B-A-G may be borrowed"
 		}
 	},
 	"places": [
 		{"maps": ["snow.highway"], "day": null, "night": null},
-		{"region": "snow", "day": "snow_town_day", "night": null}
+		{"region": "snow", "day": "snow_town_day", "night": null},
+		{"maps": ["oldpine.cave", "oldpine.caves"], "day": null, "night": null},
+		{"region": "oldpine", "day": "forest_day", "night": null}
 	],
 	"night_frames": ["night", "midnight"],
-	"title": null,
+	"title": "title_theme",
 	"epilogue": null,
 	"battle": {
 		"spar": null,
