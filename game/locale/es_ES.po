@@ -47229,3 +47229,18 @@ msgstr "Sobre el lindero brillan dos luces: un farol puesto en el lindero y otro
 
 msgid "银锁片背面有个「姚」字——福林大街的老姚布庄上个月报过失窃，丢的就是孩子的长命锁。"
 msgstr "El candadito de plata tiene en el reverso el apellido 'Yao': Telas del Viejo Yao, en la Calle Fulin, denunció un robo el mes pasado, y lo que les faltaba era justamente el candado de larga vida del niño."
+
+msgid "音乐"
+msgstr "Música"
+
+msgid "45%"
+msgstr "45 %"
+
+msgid "音效"
+msgstr "Efectos"
+
+msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+msgstr "Volumen de la música; a 0 no hay música y los demás sonidos siguen igual"
+
+msgid "打斗、成长时刻这些音效的音量"
+msgstr "Volumen de los efectos de sonido, como los combates y los momentos de progreso"

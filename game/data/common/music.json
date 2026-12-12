@@ -1,0 +1,28 @@
+{
+	"_comment": "声音底座 (DECISIONS「声音底座」): which track plays where. MusicRules reads it, MusicDirector plays it on the Music bus. A place is a list of maps or a region; the first place that names the player's map wins, else the first that names its region. day plays at the dawn / day / dusk frames, night at night / midnight (null: no music, the world's own sounds only). A fight with no track of its own keeps the place's track, ducked. Every file is project-commissioned (LICENSE_PROVENANCE「Music」).",
+	"tracks": {
+		"snow_town_day": {
+			"file": "res://assets/audio/music/snow_town_day.ogg",
+			"db": 0.0,
+			"note": "雪亭镇白天 v5 A, Muse 2026-12-12 (code composition + synthesis), owner's pick"
+		}
+	},
+	"places": [
+		{"maps": ["snow.highway"], "day": null, "night": null},
+		{"region": "snow", "day": "snow_town_day", "night": null}
+	],
+	"night_frames": ["night", "midnight"],
+	"title": null,
+	"epilogue": null,
+	"battle": {
+		"spar": null,
+		"lethal": null,
+		"scripted": null,
+		"lesson": null,
+		"duck_db": -10.0
+	},
+	"indoors": {"db": -4.0, "low_pass_hz": 2600.0},
+	"menu_db": -8.0,
+	"fade_seconds": 2.5,
+	"battle_fade_seconds": 0.8
+}

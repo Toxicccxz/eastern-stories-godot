@@ -124,8 +124,8 @@ func _test_settings() -> void:
 	repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(60).with_dialogue_auto(false))
 	var lines: PackedStringArray = []
 	for line: String in files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8().split("\n"):
-		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned"):
-			lines.append(line.replace("schema_version=16", "schema_version=15"))
+		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned") and not line.begins_with("music_volume") and not line.begins_with("effects_volume"):
+			lines.append(line.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=15"))
 	var v15: String = "\n".join(lines)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
@@ -134,7 +134,7 @@ func _test_settings() -> void:
 		return
 	var written: ApplicationSettingsResult = repository.write(old.snapshot().with_newcomer_tips(false).with_tips_learned(PackedStringArray(["move", "talk"])))
 	var back: ApplicationSettingsResult = repository.load()
-	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == 16 and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
+	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == ApplicationSettingsSnapshot.SCHEMA_VERSION and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
 	_check(back.snapshot().with_battle(BattlePace.Speed.SLOW, true, BattlePace.AfterKnockout.ASK).tips_learned().size() == 2, "another setting keeps what was learned")
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.replace("schema_version=15", "schema_version=16").to_utf8_buffer()
 	_check(repository.load().outcome() == ApplicationSettingsResult.Outcome.INVALID_SETTINGS, "a version 16 file without them is refused")

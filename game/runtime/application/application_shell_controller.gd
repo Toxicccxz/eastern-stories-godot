@@ -77,6 +77,11 @@ var _ui_scale_choice: int = ApplicationUiScale.DEFAULT
 ## 总音量 (DECISIONS「战斗拍数 C」): the Master bus, 0–100.
 @onready var master_volume_slider: HSlider = %MasterVolumeSlider
 @onready var master_volume_label: Label = %MasterVolumeLabel
+## 音乐 / 音效 (声音底座): the Music and Effects buses, 0–100.
+@onready var music_volume_slider: HSlider = %MusicVolumeSlider
+@onready var music_volume_label: Label = %MusicVolumeLabel
+@onready var effects_volume_slider: HSlider = %EffectsVolumeSlider
+@onready var effects_volume_label: Label = %EffectsVolumeLabel
 @onready var settings_status_label: Label = %SettingsStatusLabel
 @onready var settings_apply_button: Button = %SettingsApplyButton
 @onready var settings_cancel_button: Button = %SettingsCancelButton
@@ -142,6 +147,8 @@ var _settings_bootstrap_result: ApplicationSettingsServiceResult
 var _resolution_screen: int = 0
 var _configured: bool = false
 var _host: OldPineGameRuntimeHost
+## 声音底座: the game's music (MusicDirector), made in _ready.
+var music: MusicDirector
 var _state: ApplicationShellState = ApplicationShellState.new()
 var _slot_inspection: ApplicationSlotInspection
 ## The slot _slot_inspection speaks of: a row picked since and failed does not move 继续 or 恢复.
@@ -378,6 +385,11 @@ func _ready() -> void:
 	# Pad support (owner, DECISIONS「手柄」): last, so it sees every
 	# input event before the touch adapter takes touches.
 	add_child(PadSupport.new())
+	# 声音底座 (DECISIONS「声音底座」): the music, for the whole run.
+	music = MusicDirector.new()
+	music.name = "Music"
+	add_child(music)
+	music.attach(self)
 	quit_button.visible = not OS.has_feature("mobile")
 	for back: Button in [setup_cancel_button, settings_cancel_button, recovery_cancel_button]:
 		InputGlyphs.decorate(back, &"ui_cancel")
@@ -998,6 +1010,16 @@ func apply_settings() -> bool:
 	if roundi(master_volume_slider.value) != committed.master_volume():
 		var heard: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_master_volume(roundi(master_volume_slider.value))
 		if heard.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
+	if roundi(music_volume_slider.value) != committed.music_volume():
+		var tuned: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_music_volume(roundi(music_volume_slider.value))
+		if tuned.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
+	if roundi(effects_volume_slider.value) != committed.effects_volume():
+		var struck: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_effects_volume(roundi(effects_volume_slider.value))
+		if struck.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
 			settings_status_label.text = "音量已生效，但未能保存。"
 			return false
 	if not _settings_service.can_edit_window_mode():
@@ -1725,6 +1747,8 @@ func _render_state(defer_focus: bool = true) -> void:
 	tips_reset_button.disabled = not settings_interactive or _settings_service.committed_snapshot().tips_learned().is_empty()
 	day_night_option.disabled = not settings_interactive
 	master_volume_slider.editable = settings_interactive
+	music_volume_slider.editable = settings_interactive
+	effects_volume_slider.editable = settings_interactive
 	settings_apply_button.visible = window_mode_row.visible or ui_scale_row.visible or language_row.visible or battle_speed_row.visible
 	settings_apply_button.disabled = not settings_interactive
 	settings_cancel_button.disabled = not settings_interactive
@@ -1984,6 +2008,13 @@ func _configure_battle_options() -> void:
 	master_volume_slider.tooltip_text = "游戏里所有声音的音量；拉到 0 就没有声音"
 	if not master_volume_slider.value_changed.is_connected(_show_master_volume):
 		master_volume_slider.value_changed.connect(_show_master_volume)
+	# 音乐 / 音效 (声音底座): under the 总音量.
+	music_volume_slider.tooltip_text = "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+	effects_volume_slider.tooltip_text = "打斗、成长时刻这些音效的音量"
+	if not music_volume_slider.value_changed.is_connected(_show_music_volume):
+		music_volume_slider.value_changed.connect(_show_music_volume)
+	if not effects_volume_slider.value_changed.is_connected(_show_effects_volume):
+		effects_volume_slider.value_changed.connect(_show_effects_volume)
 	_select_committed_battle()
 
 
@@ -2014,12 +2045,28 @@ func _select_committed_battle() -> void:
 		graphics_quality_option.select(quality)
 	master_volume_slider.set_value_no_signal(committed.master_volume())
 	_show_master_volume(committed.master_volume())
+	music_volume_slider.set_value_no_signal(committed.music_volume())
+	_show_music_volume(committed.music_volume())
+	effects_volume_slider.set_value_no_signal(committed.effects_volume())
+	_show_effects_volume(committed.effects_volume())
 
 
 ## The 总音量's number beside its slider.
 func _show_master_volume(value: float) -> void:
 	# TRANSLATORS: the 总音量 beside its slider, in percent.
 	master_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 音乐's number beside its slider.
+func _show_music_volume(value: float) -> void:
+	# TRANSLATORS: the 音乐 volume beside its slider, in percent.
+	music_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 音效's number beside its slider.
+func _show_effects_volume(value: float) -> void:
+	# TRANSLATORS: the 音效 volume beside its slider, in percent.
+	effects_volume_label.text = tr("%d%%") % roundi(value)
 
 
 func _selected_language() -> String:
@@ -2079,6 +2126,8 @@ func _all_shell_focus_controls() -> Array[Control]:
 		tips_reset_button,
 		day_night_option,
 		master_volume_slider,
+		music_volume_slider,
+		effects_volume_slider,
 		settings_apply_button,
 		settings_cancel_button,
 		backup_recovery_button,
@@ -2133,7 +2182,7 @@ func _configure_active_focus_cycle(mode: int) -> void:
 				controls.append(language_option)
 			if focus_pause_check.visible:
 				controls.append(focus_pause_check)
-			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider])
+			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider, music_volume_slider, effects_volume_slider])
 			if settings_apply_button.visible:
 				controls.append(settings_apply_button)
 			controls.append_array([settings_cancel_button, keys_button])

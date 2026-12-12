@@ -20,11 +20,17 @@ extends RefCounted
 ## Version 15 adds the 武学谱's look (DECISIONS「武学谱」); an older file reads as 谱.
 ## Version 16 adds 新手提示 and the tips this machine has learned (DECISIONS「新手提示」); an older
 ## file reads as on, none learned.
-const SCHEMA_VERSION: int = 16
+## Version 17 adds the 音乐 and 音效 volumes (DECISIONS「声音底座」); an older file reads as
+## DEFAULT_MUSIC_VOLUME and DEFAULT_EFFECTS_VOLUME.
+const SCHEMA_VERSION: int = 17
 ## The 画质 is this machine's first level (GraphicsQuality.device_default()).
 const DEVICE_QUALITY: int = -1
 ## The 总音量 at first start, in percent of full.
 const DEFAULT_MASTER_VOLUME: int = 80
+## 声音底座: the 音乐 at first start, under the world's sounds (owner 2026-12-12: music quiet).
+const DEFAULT_MUSIC_VOLUME: int = 45
+## 声音底座: the 音效 (the fight's and the moments' sounds) at first start.
+const DEFAULT_EFFECTS_VOLUME: int = 80
 ## The monitor is not known: the window stays where the system opens it.
 const NO_SCREEN: int = -1
 
@@ -49,6 +55,8 @@ var _dialogue_auto: bool
 var _martial_chart_style: int
 var _newcomer_tips: bool
 var _tips_learned: PackedStringArray
+var _music_volume: int
+var _effects_volume: int
 
 
 func _init(
@@ -73,6 +81,8 @@ func _init(
 	p_martial_chart_style: int = MartialChartPreference.Value.SCROLL,
 	p_newcomer_tips: bool = true,
 	p_tips_learned: PackedStringArray = PackedStringArray(),
+	p_music_volume: int = DEFAULT_MUSIC_VOLUME,
+	p_effects_volume: int = DEFAULT_EFFECTS_VOLUME,
 ) -> void:
 	_version = p_version
 	_window_mode = p_window_mode
@@ -95,6 +105,8 @@ func _init(
 	_martial_chart_style = p_martial_chart_style
 	_newcomer_tips = p_newcomer_tips
 	_tips_learned = p_tips_learned.duplicate()
+	_music_volume = p_music_volume
+	_effects_volume = p_effects_volume
 
 
 func version() -> int:
@@ -198,73 +210,95 @@ func tips_learned() -> PackedStringArray:
 	return _tips_learned.duplicate()
 
 
+## 音乐 (声音底座): 0–100, the Music bus.
+func music_volume() -> int:
+	return _music_volume
+
+
+## 音效 (声音底座): 0–100, the Effects bus.
+func effects_volume() -> int:
+	return _effects_volume
+
+
 func with_newcomer_tips(shown: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, shown, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, shown, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_tips_learned(learned: PackedStringArray) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, learned, _music_volume, _effects_volume)
 
 
 func with_martial_chart_style(style: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_dialogue_auto(on: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, on, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, on, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_pause_on_focus_loss(paused: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, paused, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, paused, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_graphics_quality(quality: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_quality_hint_told(told: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_battle_opening(choice: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, choice, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, choice, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_display(mode: int, resolution: Vector2i, screen: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, resolution, screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, resolution, screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_window_mode(mode: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_language(language: String) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_battle(speed: int, flash: bool, after_knockout: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, speed, flash, _ui_scale, after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, speed, flash, _ui_scale, after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_ui_scale(percent: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, percent, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, percent, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_objective_hints(shown: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, shown, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, shown, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func with_day_night(mode: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, mode, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, mode, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 ## 总音量 (DECISIONS「战斗拍数 C」): 0–100, the Master bus.
 func with_master_volume(percent: int) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, percent, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, percent, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
+
+
+## 音乐 (声音底座): 0–100, the Music bus.
+func with_music_volume(percent: int) -> ApplicationSettingsSnapshot:
+	var next := ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, percent, _effects_volume)
+	return next
+
+
+## 音效 (声音底座): 0–100, the Effects bus.
+func with_effects_volume(percent: int) -> ApplicationSettingsSnapshot:
+	var next := ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, _autosave_notice, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, percent)
+	return next
 
 
 func with_autosave_notice(shown: bool) -> ApplicationSettingsSnapshot:
-	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, shown, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned)
+	return ApplicationSettingsSnapshot.new(_version, _window_mode, _language, _battle_speed, _hit_flash, _ui_scale, _after_knockout, _objective_hints, _day_night, shown, _resolution, _screen, _master_volume, _battle_opening, _graphics_quality, _quality_hint_told, _pause_on_focus_loss, _dialogue_auto, _martial_chart_style, _newcomer_tips, _tips_learned, _music_volume, _effects_volume)
 
 
 func is_valid() -> bool:
@@ -278,6 +312,8 @@ func is_valid() -> bool:
 		and ApplicationWindowSize.is_valid(_resolution)
 		and _screen >= NO_SCREEN
 		and _master_volume >= 0 and _master_volume <= 100
+		and _music_volume >= 0 and _music_volume <= 100
+		and _effects_volume >= 0 and _effects_volume <= 100
 		and BattlePace.is_valid_opening(_battle_opening)
 		and GraphicsQuality.is_valid(_graphics_quality)
 		and MartialChartPreference.is_valid(_martial_chart_style)
