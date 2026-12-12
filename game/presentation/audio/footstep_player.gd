@@ -92,5 +92,8 @@ func walk_to(at: Vector2) -> void:
 	if set_name == "":
 		return
 	steps += 1
-	_player.stream = _sets[set_name]
+	# Setting a player's stream stops what it plays: only a new set changes it, so a step's
+	# tail rings under the next one (max_polyphony).
+	if _player.stream != _sets[set_name]:
+		_player.stream = _sets[set_name]
 	_player.play()

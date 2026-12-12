@@ -49,6 +49,12 @@ func _test_file() -> void:
 	for set_name: String in sets:
 		for path: Variant in sets[set_name]:
 			_check(load(str(path)) is AudioStreamOggVorbis, "footstep %s loads" % path)
+	var catalog: ContentCatalog = GameContent.catalog()
+	for place: Dictionary in rules._places:
+		for map_id: Variant in place.get("maps", []):
+			_check(catalog.map(StringName(str(map_id))) != null, "the place's map %s is the game's" % map_id)
+		if place.has("region"):
+			_check(catalog.region(StringName(str(place["region"]))) != null, "the place's region %s is the game's" % place["region"])
 	var broken: AmbienceRules = AmbienceRules.from_text(JSON.stringify({"sounds": {"a": {"file": "res://a.ogg"}}, "settings": {"s": {"day": [{"sound": "nope"}]}}, "palette": {"town": "missing"}}))
 	_check(broken.problems.has("no sound nope") and broken.problems.has("no setting missing"), "a file naming a sound or setting it does not have says so: %s" % ", ".join(broken.problems))
 
@@ -185,14 +191,20 @@ func _test_settings() -> void:
 	ApplicationSettingsService._apply_battle(ApplicationSettingsSnapshot.defaults())
 
 
+## A ground layer (street, grass, path rows) and, as the painter puts it, the water that blocks on
+## a structures layer of its own (row 3).
 func _ground(tree: SceneTree) -> TileMapLayer:
 	var layer := TileMapLayer.new()
 	layer.tile_set = TILESET
+	var structures := TileMapLayer.new()
+	structures.name = "TerrainStructures"
+	structures.tile_set = TILESET
 	for x: int in range(0, 20):
 		layer.set_cell(Vector2i(x, 0), 0, STREET)
 		layer.set_cell(Vector2i(x, 1), 0, GRASS)
 		layer.set_cell(Vector2i(x, 2), 0, PATH)
-		layer.set_cell(Vector2i(x, 3), 0, WATER)
+		structures.set_cell(Vector2i(x, 3), 0, WATER)
+	layer.add_child(structures)
 	tree.root.add_child(layer)
 	return layer
 
@@ -207,10 +219,29 @@ func _test_ground(tree: SceneTree) -> void:
 	_check(AmbienceDirector.ground_kind(layer, _cell(Vector2i(4, 0))) == "street" and AmbienceDirector.ground_kind(layer, _cell(Vector2i(4, 1))) == "grass", "the ground's kind under a point")
 	_check(AmbienceDirector.ground_kind(layer, _cell(Vector2i(4, 9))) == "", "off the ground: none")
 	var kinds := PackedStringArray(["water"])
-	_check(is_equal_approx(AmbienceDirector.water_near(layer, _cell(Vector2i(4, 3)), kinds, 8), 1.0), "on the water: 1")
-	_check(is_equal_approx(AmbienceDirector.water_near(layer, _cell(Vector2i(4, 0)), kinds, 8), 1.0 - 3.0 / 8.0), "three cells off: 5/8")
-	_check(AmbienceDirector.water_near(layer, _cell(Vector2i(4, 0)), kinds, 2) == 0.0, "out of reach: 0")
+	var both: Array[TileMapLayer] = [layer, layer.get_node("TerrainStructures") as TileMapLayer]
+	_check(AmbienceDirector.water_near([layer] as Array[TileMapLayer], _cell(Vector2i(4, 0)), kinds, 8) == 0.0, "water is not on the ground layer")
+	_check(is_equal_approx(AmbienceDirector.water_near(both, _cell(Vector2i(4, 3)), kinds, 8), 1.0), "on the water: 1")
+	_check(is_equal_approx(AmbienceDirector.water_near(both, _cell(Vector2i(4, 0)), kinds, 8), 1.0 - 3.0 / 8.0), "three cells off: 5/8")
+	_check(AmbienceDirector.water_near(both, _cell(Vector2i(4, 0)), kinds, 2) == 0.0, "out of reach: 0")
 	layer.free()
+	# A painted lake map: its open water is on TerrainStructures, and found there.
+	var lake: Node = (load("res://scenes/world/village/village_midlake.tscn") as PackedScene).instantiate()
+	var ground: TileMapLayer = lake.find_child("TerrainGround", true, false) as TileMapLayer
+	var blocking: TileMapLayer = lake.find_child("TerrainStructures", true, false) as TileMapLayer
+	var water_cell := Vector2i(-99999, -99999)
+	if blocking != null:
+		for cell: Vector2i in blocking.get_used_cells():
+			var tile: TileData = blocking.get_cell_tile_data(cell)
+			if tile != null and String(tile.get_custom_data("terrain")) in ["water", "deep_water"]:
+				water_cell = cell
+				break
+	_check(ground != null and water_cell.x != -99999, "玉螺湖's water is painted on its structures layer")
+	if ground != null and water_cell.x != -99999:
+		var rules: AmbienceRules = AmbienceRules.load_default()
+		var at: Vector2 = blocking.map_to_local(water_cell)
+		_check(is_equal_approx(AmbienceDirector.water_near([ground, blocking] as Array[TileMapLayer], at, rules.water_grounds, rules.water_reach_cells), 1.0), "and heard there")
+	lake.free()
 
 
 func _test_director(tree: SceneTree) -> void:
@@ -240,6 +271,22 @@ func _test_director(tree: SceneTree) -> void:
 		director.apply(next)
 	_check(is_equal_approx(birds.volume_db, -2.0) and not is_instance_valid(crowd), "then, asked again and again: the loop at its loudness (%.1f dB), the other freed" % birds.volume_db)
 	_check(director._sprinkle_player.playing and director._sprinkle_player.stream is AudioStreamOggVorbis and not (director._sprinkle_player.stream as AudioStreamOggVorbis).loop, "a sprinkle drops in, once, not looped")
+	# Walking toward water: the target climbs a little every poll; the loop keeps up, not stuck low.
+	var walk := AmbienceMix.new()
+	walk.fade_seconds = 2.5
+	walk.add(&"birds_river", -2.0)
+	walk.add(&"stream", -20.0)
+	director.apply(walk)
+	for i: int in 6:
+		await tree.create_timer(0.25).timeout
+		var closer := AmbienceMix.new()
+		closer.fade_seconds = 2.5
+		closer.add(&"birds_river", -2.0)
+		closer.add(&"stream", -20.0 + 2.0 * float(i + 1))
+		director.apply(closer)
+	await tree.create_timer(0.25).timeout
+	var stream_db: float = (director._players[&"stream"] as AudioStreamPlayer).volume_db
+	_check(stream_db > -22.0, "walking toward water for 1.75 s: the water is up near its loudness (%.1f dB, wanted -8)" % stream_db)
 	director.apply(AmbienceMix.new())
 	await tree.create_timer(2.8).timeout
 	_check(director._players.is_empty() and director.get_children().filter(func(n: Node) -> bool: return n is AudioStreamPlayer and n != director._sprinkle_player and n.get_parent() == director and n.name != "Step").is_empty(), "nothing wanted: every loop fades and goes")

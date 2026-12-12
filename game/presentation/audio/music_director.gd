@@ -202,6 +202,12 @@ static func read_shell(shell: ApplicationShellController, context: MusicContext)
 	return session
 
 
+## The active map's voxel view, or null.
+static func map_view(session: WorldSessionController) -> WorldVoxelView:
+	var map: WorldMapController = session.active_map()
+	return null if map == null else map.get_node_or_null("MapView") as WorldVoxelView
+
+
 ## The session's part of `context`: map, zone, hour, fight, ending.
 static func read_world(session: WorldSessionController, context: MusicContext) -> void:
 	var player: WorldPlayerRuntimeState = session.player_runtime()
@@ -224,6 +230,10 @@ static func read_world(session: WorldSessionController, context: MusicContext) -
 			var clock: DayClock = session.day_clock()
 			var phase: DayPhaseDefinition = clock.phase() if clock != null else null
 			context.frame = phase.frame if phase != null else "day"
+	# A map or a scene that holds its light (the typhoon night, a story moment) holds the sound too.
+	var view: WorldVoxelView = map_view(session)
+	if view != null and view.shown_frame() != "":
+		context.frame = view.shown_frame()
 	var fights: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	if fights != null and fights.has_active_encounter():
 		context.battle_mode = fights.active_encounter().mode

@@ -35,6 +35,7 @@ var _sprinkle_player: AudioStreamPlayer
 var _since_poll: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _ground_layer: TileMapLayer
+var _structure_layer: TileMapLayer
 
 
 func _init(p_rules: AmbienceRules = null) -> void:
@@ -158,6 +159,7 @@ func _move(layer_key: StringName, db: float, seconds: float, then_free: bool) ->
 		return
 	var player: AudioStreamPlayer = _players[layer_key]
 	_targets[layer_key] = db
+	var interrupted: bool = _tweens.has(layer_key) and _tweens[layer_key] != null and _tweens[layer_key].is_running()
 	if _tweens.has(layer_key) and _tweens[layer_key] != null:
 		_tweens[layer_key].kill()
 	if then_free:
@@ -170,7 +172,13 @@ func _move(layer_key: StringName, db: float, seconds: float, then_free: bool) ->
 			player.queue_free()
 		return
 	var tween: Tween = create_tween()
-	tween.tween_property(player, "volume_db", db, seconds).set_trans(Tween.TRANS_SINE)
+	if interrupted and not then_free:
+		# A target that moves while the fade runs (walking toward water) goes on from where the
+		# volume is, fast at first, for the share of a whole fade the gap is.
+		var share: float = clampf(absf(db - player.volume_db) / absf(SILENT_DB), 0.2, 1.0)
+		tween.tween_property(player, "volume_db", db, seconds * share).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		tween.tween_property(player, "volume_db", db, seconds).set_trans(Tween.TRANS_SINE)
 	if then_free:
 		tween.tween_callback(player.queue_free)
 	else:
@@ -221,15 +229,23 @@ func read_ambience(session: WorldSessionController, context: AmbienceContext) ->
 	var body: WorldCharacterBody2D = map.runtime_player_body()
 	if not is_instance_valid(_ground_layer) or not map.is_ancestor_of(_ground_layer):
 		_ground_layer = map.find_child("TerrainGround", true, false) as TileMapLayer
+		# Open and deep water block, so it is painted on the structures layer, not the ground.
+		_structure_layer = map.find_child("TerrainStructures", true, false) as TileMapLayer
 	if body != null and _ground_layer != null:
 		context.ground = ground_kind(_ground_layer, body.global_position)
-		context.water_near = water_near(_ground_layer, body.global_position, rules.water_grounds, rules.water_reach_cells)
+		var water_layers: Array[TileMapLayer] = [_ground_layer]
+		if is_instance_valid(_structure_layer):
+			water_layers.append(_structure_layer)
+		context.water_near = water_near(water_layers, body.global_position, rules.water_grounds, rules.water_reach_cells)
 	var life: Node = map.get_node_or_null("RoomLife")
 	if life != null and context.indoors:
 		var rooms: Variant = life.get_meta("rooms", {})
 		if typeof(rooms) == TYPE_DICTIONARY:
 			context.room_use = String(((rooms as Dictionary).get(String(context.zone_id), {}) as Dictionary).get("use", ""))
-	context.rain_here = VoxelWeather.kind_for(context.region_id, context.map_id) == "rain" and VoxelWeather.falls(session.sky_level(), false, true) > 0.0
+	# The sky the picture shows: a map or scene may hold its cloud (the typhoon night).
+	var view: WorldVoxelView = MusicDirector.map_view(session)
+	var sky: int = view.shown_sky_level() if view != null else session.sky_level()
+	context.rain_here = VoxelWeather.kind_for(context.region_id, context.map_id) == "rain" and VoxelWeather.falls(sky, false, true) > 0.0
 	context.raining = context.rain_here and not context.indoors
 	footsteps.ground_layer = _ground_layer
 	return body
@@ -241,18 +257,20 @@ static func ground_kind(layer: TileMapLayer, at: Vector2) -> String:
 	return String(tile.get_custom_data("terrain")) if tile != null else ""
 
 
-## 1 standing at water (`kinds`), falling to 0 at `reach` cells away; 0 with none in reach.
-static func water_near(layer: TileMapLayer, at: Vector2, kinds: PackedStringArray, reach: int) -> float:
-	if kinds.is_empty() or reach <= 0:
+## 1 standing at water (`kinds`, on any of `layers`), falling to 0 at `reach` cells away; 0 with
+## none in reach.
+static func water_near(layers: Array[TileMapLayer], at: Vector2, kinds: PackedStringArray, reach: int) -> float:
+	if kinds.is_empty() or reach <= 0 or layers.is_empty():
 		return 0.0
-	var centre: Vector2i = layer.local_to_map(layer.to_local(at))
 	var best: float = INF
-	for dy: int in range(-reach, reach + 1):
-		for dx: int in range(-reach, reach + 1):
-			var distance: float = Vector2(dx, dy).length()
-			if distance > reach or distance >= best:
-				continue
-			var tile: TileData = layer.get_cell_tile_data(centre + Vector2i(dx, dy))
-			if tile != null and kinds.has(String(tile.get_custom_data("terrain"))):
-				best = distance
+	for layer: TileMapLayer in layers:
+		var centre: Vector2i = layer.local_to_map(layer.to_local(at))
+		for dy: int in range(-reach, reach + 1):
+			for dx: int in range(-reach, reach + 1):
+				var distance: float = Vector2(dx, dy).length()
+				if distance > reach or distance >= best:
+					continue
+				var tile: TileData = layer.get_cell_tile_data(centre + Vector2i(dx, dy))
+				if tile != null and kinds.has(String(tile.get_custom_data("terrain"))):
+					best = distance
 	return 0.0 if best == INF else clampf(1.0 - best / float(reach), 0.0, 1.0)
