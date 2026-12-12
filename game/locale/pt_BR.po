@@ -47315,3 +47315,18 @@ msgstr "No dique brilham dois pontos de luz: uma lanterna pousada no dique, outr
 
 msgid "银锁片背面有个「姚」字——福林大街的老姚布庄上个月报过失窃，丢的就是孩子的长命锁。"
 msgstr "No verso do cadeadinho de prata há o caractere 'Yao': a Tecidos do Velho Yao, da Rua Fulin, deu parte de um furto no mês passado, e o que sumiu foi justamente o cadeado de longa vida da criança."
+
+msgid "音乐"
+msgstr "Música"
+
+msgid "45%"
+msgstr "45%"
+
+msgid "音效"
+msgstr "Efeitos"
+
+msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+msgstr "O volume da música; em 0, sem música, os outros sons continuam"
+
+msgid "打斗、成长时刻这些音效的音量"
+msgstr "O volume dos efeitos sonoros, como as lutas e os momentos de progresso"

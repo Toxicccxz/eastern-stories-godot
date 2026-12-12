@@ -17,6 +17,8 @@ const AUTOSAVE_NOTICE_KEY: String = "autosave_notice"
 const RESOLUTION_KEY: String = "resolution"
 const SCREEN_KEY: String = "screen"
 const MASTER_VOLUME_KEY: String = "master_volume"
+const MUSIC_VOLUME_KEY: String = "music_volume"
+const EFFECTS_VOLUME_KEY: String = "effects_volume"
 const BATTLE_OPENING_KEY: String = "battle_opening"
 const GRAPHICS_QUALITY_KEY: String = "graphics_quality"
 const QUALITY_HINT_KEY: String = "quality_hint_told"
@@ -56,6 +58,8 @@ const VERSION_WITHOUT_DIALOGUE_AUTO: int = 13
 const VERSION_WITHOUT_MARTIAL_CHART: int = 14
 ## Version 15 had no 新手提示; it reads as on, no tip learned.
 const VERSION_WITHOUT_TIPS: int = 15
+## Version 16 had no 音乐 / 音效 volumes; they read as their defaults.
+const VERSION_WITHOUT_MUSIC: int = 16
 
 var _files: SaveFileOperations
 
@@ -84,7 +88,7 @@ func load() -> ApplicationSettingsResult:
 	if typeof(version_value) != TYPE_INT:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	var version: int = int(version_value)
-	if version not in [ApplicationSettingsSnapshot.SCHEMA_VERSION, VERSION_WITHOUT_LANGUAGE, VERSION_WITHOUT_BATTLE, VERSION_WITHOUT_UI_SCALE, VERSION_WITHOUT_KNOCKOUT, VERSION_WITHOUT_OBJECTIVE, VERSION_WITHOUT_DAY_NIGHT, VERSION_WITHOUT_AUTOSAVE_NOTICE, VERSION_WITHOUT_DISPLAY, VERSION_WITHOUT_VOLUME, VERSION_WITHOUT_OPENING, VERSION_WITHOUT_QUALITY, VERSION_WITHOUT_FOCUS_PAUSE, VERSION_WITHOUT_DIALOGUE_AUTO, VERSION_WITHOUT_MARTIAL_CHART, VERSION_WITHOUT_TIPS]:
+	if version not in [ApplicationSettingsSnapshot.SCHEMA_VERSION, VERSION_WITHOUT_LANGUAGE, VERSION_WITHOUT_BATTLE, VERSION_WITHOUT_UI_SCALE, VERSION_WITHOUT_KNOCKOUT, VERSION_WITHOUT_OBJECTIVE, VERSION_WITHOUT_DAY_NIGHT, VERSION_WITHOUT_AUTOSAVE_NOTICE, VERSION_WITHOUT_DISPLAY, VERSION_WITHOUT_VOLUME, VERSION_WITHOUT_OPENING, VERSION_WITHOUT_QUALITY, VERSION_WITHOUT_FOCUS_PAUSE, VERSION_WITHOUT_DIALOGUE_AUTO, VERSION_WITHOUT_MARTIAL_CHART, VERSION_WITHOUT_TIPS, VERSION_WITHOUT_MUSIC]:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.UNSUPPORTED_VERSION)
 	if not _has_exact_structure(config, version):
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
@@ -165,9 +169,14 @@ func load() -> ApplicationSettingsResult:
 	var learned_value: Variant = config.get_value(SECTION, TIPS_LEARNED_KEY, PackedStringArray())
 	if typeof(learned_value) != TYPE_PACKED_STRING_ARRAY:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
+	var music_value: Variant = config.get_value(SECTION, MUSIC_VOLUME_KEY, ApplicationSettingsSnapshot.DEFAULT_MUSIC_VOLUME)
+	var effects_value: Variant = config.get_value(SECTION, EFFECTS_VOLUME_KEY, ApplicationSettingsSnapshot.DEFAULT_EFFECTS_VOLUME)
+	for share: Variant in [music_value, effects_value]:
+		if typeof(share) != TYPE_INT or int(share) < 0 or int(share) > 100:
+			return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.INVALID_SETTINGS)
 	return ApplicationSettingsResult.success(
 		ApplicationSettingsSnapshot.new(
-			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), ApplicationUiScale.from_storage(int(scale_value)), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), chart, bool(tips_value), learned_value as PackedStringArray
+			ApplicationSettingsSnapshot.SCHEMA_VERSION, mode, language, speed, bool(flash_value), ApplicationUiScale.from_storage(int(scale_value)), knockout, bool(hints_value), day_night, bool(notice_value), resolution, int(screen_value), int(volume_value), opening, quality, bool(told_value), bool(focus_pause_value), bool(dialogue_auto_value), chart, bool(tips_value), learned_value as PackedStringArray, int(music_value), int(effects_value)
 		)
 	)
 
@@ -203,6 +212,8 @@ func write(snapshot: ApplicationSettingsSnapshot) -> ApplicationSettingsResult:
 	config.set_value(SECTION, MARTIAL_CHART_KEY, MartialChartPreference.storage_value(snapshot.martial_chart_style()))
 	config.set_value(SECTION, NEWCOMER_TIPS_KEY, snapshot.newcomer_tips())
 	config.set_value(SECTION, TIPS_LEARNED_KEY, snapshot.tips_learned())
+	config.set_value(SECTION, MUSIC_VOLUME_KEY, snapshot.music_volume())
+	config.set_value(SECTION, EFFECTS_VOLUME_KEY, snapshot.effects_volume())
 	var error: int = _files.write_bytes(SETTINGS_PATH, config.encode_to_text().to_utf8_buffer())
 	if error != OK:
 		return ApplicationSettingsResult.failure(ApplicationSettingsResult.Outcome.WRITE_FAILURE)
@@ -243,8 +254,10 @@ func _has_exact_structure(config: ConfigFile, version: int) -> bool:
 		expected.append(DIALOGUE_AUTO_KEY)
 	if version >= VERSION_WITHOUT_TIPS:
 		expected.append(MARTIAL_CHART_KEY)
-	if version == ApplicationSettingsSnapshot.SCHEMA_VERSION:
+	if version >= VERSION_WITHOUT_MUSIC:
 		expected.append_array([NEWCOMER_TIPS_KEY, TIPS_LEARNED_KEY])
+	if version == ApplicationSettingsSnapshot.SCHEMA_VERSION:
+		expected.append_array([MUSIC_VOLUME_KEY, EFFECTS_VOLUME_KEY])
 	if keys.size() != expected.size():
 		return false
 	for key: String in expected:

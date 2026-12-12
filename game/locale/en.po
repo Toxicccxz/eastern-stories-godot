@@ -47392,3 +47392,18 @@ msgstr "Two points of lamplight burn on the paddy bank: one lantern set down on 
 
 msgid "银锁片背面有个「姚」字——福林大街的老姚布庄上个月报过失窃，丢的就是孩子的长命锁。"
 msgstr "The silver lock charm has the character 'Yao' on its back—Old Yao's Cloth Shop on Fulin Street reported a theft last month, and what they lost was their child's long-life lock."
+
+msgid "音乐"
+msgstr "Music"
+
+msgid "45%"
+msgstr "45%"
+
+msgid "音效"
+msgstr "Effects"
+
+msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+msgstr "The music's volume; drag it to 0 for no music, other sounds stay"
+
+msgid "打斗、成长时刻这些音效的音量"
+msgstr "The volume of sound effects such as fights and moments of growth"

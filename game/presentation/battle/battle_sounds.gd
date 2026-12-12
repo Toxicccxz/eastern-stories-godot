@@ -10,7 +10,7 @@ extends Node
 ## 重 that lands, a special's blow or a felling blow, and the dull stamp of a seal (封成, 忙,
 ## 胜 / 败, 倒 / 亡). Every sound plays ±5 % off its pitch. Rationed by weight (纪要 §九):
 ## 普通 < 克制 < 绝招 < 致命; a beat won gets the whole ceremony only the first time in a
-## fight. No music. The 总音量 setting is the Master bus (ApplicationSettingsService).
+## fight. The 总音量 setting is the Master bus, 音效 the Effects bus they play on (声音底座).
 ## Presentation only: what to play is read off the told line (for_line()); nothing here
 ## touches a rule, a number or the fight's random source (the pitch jitter has its own).
 
@@ -85,10 +85,11 @@ var _jitter := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_jitter.randomize()
+	AudioBuses.ensure()
 	for index: int in VOICES:
 		var player := AudioStreamPlayer.new()
 		player.name = "Voice%d" % index
-		player.bus = &"Master"
+		player.bus = AudioBuses.EFFECTS
 		add_child(player)
 		_players.append(player)
 		_voice_priority.append(PRIORITY_IDLE)

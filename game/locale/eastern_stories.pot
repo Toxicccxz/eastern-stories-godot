@@ -665,6 +665,18 @@ msgid "战斗开场"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
+msgid "音乐"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "45%"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "音效"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
 msgid "应用"
 msgstr ""
 
@@ -10486,7 +10498,17 @@ msgstr ""
 msgid "游戏里所有声音的音量；拉到 0 就没有声音"
 msgstr ""
 
+#: runtime/application/application_shell_controller.gd
+msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "打斗、成长时刻这些音效的音量"
+msgstr ""
+
 #. the 总音量 beside its slider, in percent.
+#. the 音乐 volume beside its slider, in percent.
+#. the 音效 volume beside its slider, in percent.
 #: runtime/application/application_shell_controller.gd
 msgid "%d%%"
 msgstr ""

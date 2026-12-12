@@ -75,7 +75,7 @@ outside `addons/` are two:
 - `game/scenes/world/common/placeholder_terrain.png` (project-made), the flat-colour placeholder atlas of the 2D
   terrain TileSet ([TERRAIN_TILES](../migration/TERRAIN_TILES.md)).
 
-No model or external art/audio pack is tracked; the only audio is the project-made set below.
+No model or external art/audio pack is tracked; the audio is the project-made set and the AI-assisted music below.
 This inventory is not a guarantee about future content.
 
 ## Audio (project-made)
@@ -88,6 +88,20 @@ This inventory is not a guarantee about future content.
   from sines and filtered noise with the Python standard library alone, a fixed seed per file; no
   recording, sample pack or outside material went into them. Rerunning the script reproduces them
   byte for byte. Project-made: no outside licence applies.
+
+## Music (AI-assisted)
+
+- `game/assets/audio/music/snow_town_day.ogg` — 雪亭镇's day theme (DECISIONS「声音底座」), 75.79 s,
+  Ogg Vorbis 48 kHz stereo, looped whole. **Composed and rendered by Muse (muse.ai, an AI
+  assistant)** in the side chat「Eastern Stories 音乐」on 2026-12-12 (version v5 A), from this
+  project's briefs, chosen by the owner after five rounds. By Muse's own account it has no music
+  model: it writes the notes as event lists in scripts and renders them with physical-model and
+  modal synthesis (numpy / scipy / ffmpeg); no sample, soundfont, recording or third-party music
+  service went into it. The melody, harmony and motifs are original; Animal Crossing and Stardew
+  Valley were named as references for mood and instrumentation only. Muse keeps the scripts,
+  stems and a 24-bit master in its workspace (`workspace/music/xueting_day_v5/a/`).
+- It is AI-generated content and must be disclosed as such on a store page (Steam's AI content
+  disclosure, which lists sound).
 
 ## Fonts
 
