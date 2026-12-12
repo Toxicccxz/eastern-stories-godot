@@ -673,6 +673,10 @@ msgid "45%"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
+msgid "环境"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
 msgid "音效"
 msgstr ""
 
@@ -10503,12 +10507,17 @@ msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "打斗、成长时刻这些音效的音量"
+msgid "打斗、成长时刻、脚步这些音效的音量"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd
+msgid "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
 msgstr ""
 
 #. the 总音量 beside its slider, in percent.
 #. the 音乐 volume beside its slider, in percent.
 #. the 音效 volume beside its slider, in percent.
+#. the 环境 volume beside its slider, in percent.
 #: runtime/application/application_shell_controller.gd
 msgid "%d%%"
 msgstr ""

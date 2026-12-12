@@ -1,0 +1,201 @@
+{
+	"_comment": "环境声 (DECISIONS「环境声」): the world's own sounds. AmbienceRules reads it, AmbienceDirector plays it on the Ambience bus, FootstepPlayer the footsteps on the Effects bus. The ground underfoot says the kind of place (grounds; one not named keeps the last); a place (maps, else a region, as in music.json) turns each kind into a setting (palette, else the file's); a setting names its loops by day and night (night_frames). Indoors a room plays its loops (rooms, by RoomLife use) over the outside, heard through the walls outside_db quieter and muffled; a cave is its own setting. Every file is a CC0 recording (LICENSE_PROVENANCE「Ambience」), cut to a seamless loop by build/ambience/kit/process.py.",
+	"sounds": {
+		"town_crowd": {"file": "res://assets/audio/ambience/town_crowd.ogg", "db": 0.0},
+		"inn_murmur": {"file": "res://assets/audio/ambience/inn_murmur.ogg", "db": 0.0},
+		"birds_river": {"file": "res://assets/audio/ambience/birds_river.ogg", "db": 0.0},
+		"dawn_chorus": {"file": "res://assets/audio/ambience/dawn_chorus.ogg", "db": 0.0},
+		"night_village": {"file": "res://assets/audio/ambience/night_village.ogg", "db": 0.0},
+		"night_backyard": {"file": "res://assets/audio/ambience/night_backyard.ogg", "db": 0.0},
+		"night_still": {"file": "res://assets/audio/ambience/night_still.ogg", "db": 0.0},
+		"night_forest": {"file": "res://assets/audio/ambience/night_forest.ogg", "db": 0.0},
+		"frogs": {"file": "res://assets/audio/ambience/frogs.ogg", "db": 0.0},
+		"wind_forest": {"file": "res://assets/audio/ambience/wind_forest.ogg", "db": 0.0},
+		"leaves": {"file": "res://assets/audio/ambience/leaves.ogg", "db": 0.0},
+		"wind_howl": {"file": "res://assets/audio/ambience/wind_howl.ogg", "db": 0.0},
+		"stream": {"file": "res://assets/audio/ambience/stream.ogg", "db": 0.0},
+		"river": {"file": "res://assets/audio/ambience/river.ogg", "db": 0.0},
+		"waterfall": {"file": "res://assets/audio/ambience/waterfall.ogg", "db": 0.0},
+		"rain": {"file": "res://assets/audio/ambience/rain.ogg", "db": 0.0},
+		"rain_roof": {"file": "res://assets/audio/ambience/rain_roof.ogg", "db": 0.0},
+		"stove": {"file": "res://assets/audio/ambience/stove.ogg", "db": 0.0},
+		"smithy": {"file": "res://assets/audio/ambience/smithy.ogg", "db": 0.0},
+		"cave_drips": {"file": "res://assets/audio/ambience/cave_drips.ogg", "db": 0.0},
+		"temple_bell": {"file": "res://assets/audio/ambience/temple_bell.ogg", "db": 0.0},
+		"horse_cart": {"file": "res://assets/audio/ambience/horse_cart.ogg", "db": 0.0},
+		"owl": {"file": "res://assets/audio/ambience/owl.ogg", "db": 0.0},
+		"hens": {"file": "res://assets/audio/ambience/hens.ogg", "db": 0.0}
+	},
+	"grounds": {
+		"street": "town",
+		"town_ground": "town",
+		"floor_yard": "town",
+		"shop_front": "town",
+		"floor_shop": "town",
+		"grass": "open",
+		"forest_floor": "forest",
+		"forest": "forest",
+		"rock": "mountain",
+		"cliff": "mountain",
+		"cave_floor": "cave"
+	},
+	"palette": {"town": "town", "open": "hills", "forest": "forest", "mountain": "mountain", "cave": "cave"},
+	"settle_seconds": 1.5,
+	"places": [
+		{"maps": ["snow.highway"], "start": "open", "palette": {"town": "hills"}},
+		{"region": "snow", "start": "town"},
+		{"region": "cloud", "start": "town", "palette": {"town": "market"}},
+		{"maps": ["city.wall_top"], "start": "mountain", "palette": {"town": "mountain"}},
+		{"region": "city", "start": "town", "palette": {"town": "market"}},
+		{"region": "imperial", "start": "town"},
+		{"maps": ["choyin.huxin", "choyin.wupeng"], "start": "open", "water": "lake"},
+		{"region": "choyin", "start": "town", "palette": {"town": "market"}},
+		{"region": "choyin_east", "start": "town", "palette": {"town": "village"}},
+		{"maps": ["guye.summit"], "start": "mountain", "palette": {"town": "peak", "open": "peak", "mountain": "peak"}},
+		{"region": "guye", "start": "mountain", "palette": {"town": "mountain", "open": "mountain"}},
+		{"region": "chuenyu", "start": "town"},
+		{"maps": ["fanfang.bazaar"], "start": "town", "palette": {"town": "market"}},
+		{"maps": ["fanfang.port", "fanfang.boathouse"], "start": "town", "palette": {"town": "harbor"}, "water": "river"},
+		{"region": "fanfang", "start": "mountain", "palette": {"town": "village"}},
+		{"region": "goathill", "start": "mountain", "palette": {"open": "mountain"}},
+		{"maps": ["green.maze"], "start": "forest", "palette": {"open": "forest"}},
+		{"region": "green", "start": "town", "palette": {"town": "village"}},
+		{"maps": ["guanbei.horse_market"], "start": "town", "palette": {"town": "horse_market"}},
+		{"maps": ["guanbei.steppe", "guanbei.yurt_camp", "guanbei.worksite"], "start": "open", "palette": {"town": "steppe", "open": "steppe"}},
+		{"maps": ["guanbei.barrow"], "start": "open", "palette": {"town": "steppe", "open": "steppe", "cave": "nether"}},
+		{"region": "guanbei", "start": "town"},
+		{"region": "lancheng", "start": "town", "palette": {"town": "market"}},
+		{"region": "latemoon", "start": "town"},
+		{"region": "niling", "start": "mountain", "palette": {"town": "mountain", "open": "mountain"}},
+		{"maps": ["oldpine.gorge"], "start": "mountain", "water": "river", "layers": [{"sound": "waterfall", "db": -14.0}]},
+		{"maps": ["oldpine.cave"], "start": "cave", "layers": [{"sound": "waterfall", "db": -20.0}]},
+		{"region": "oldpine", "start": "forest", "palette": {"town": "village"}},
+		{"region": "sanyen", "start": "town", "palette": {"town": "temple_grounds"}},
+		{"region": "sunhill", "start": "mountain"},
+		{"maps": ["temple.mountain"], "start": "mountain"},
+		{"region": "temple", "start": "town", "palette": {"town": "temple_grounds"}},
+		{"maps": ["village.midlake"], "start": "open", "water": "lake"},
+		{"region": "village", "start": "town", "palette": {"town": "village"}, "water": "lake"},
+		{"region": "waterfog", "start": "town", "palette": {"town": "temple_grounds"}},
+		{"region": "canyon", "start": "mountain", "palette": {"town": "mountain", "open": "steppe"}},
+		{"region": "death", "start": "town", "palette": {"town": "nether", "open": "nether", "forest": "nether", "mountain": "nether", "cave": "nether"}}
+	],
+	"night_frames": ["night", "midnight"],
+	"settings": {
+		"market": {
+			"day": [{"sound": "town_crowd", "db": -4.0}, {"sound": "birds_river", "db": -18.0}],
+			"night": [{"sound": "night_village", "db": -6.0}]
+		},
+		"town": {
+			"day": [{"sound": "birds_river", "db": -8.0}, {"sound": "town_crowd", "db": -16.0}],
+			"night": [{"sound": "night_backyard", "db": -6.0}]
+		},
+		"village": {
+			"day": [{"sound": "birds_river", "db": -6.0}, {"sound": "dawn_chorus", "db": -16.0}],
+			"night": [{"sound": "night_backyard", "db": -5.0}, {"sound": "frogs", "db": -18.0}]
+		},
+		"harbor": {
+			"day": [{"sound": "town_crowd", "db": -10.0}, {"sound": "birds_river", "db": -16.0}],
+			"night": [{"sound": "night_still", "db": -6.0}, {"sound": "frogs", "db": -16.0}]
+		},
+		"horse_market": {
+			"day": [{"sound": "town_crowd", "db": -6.0}, {"sound": "wind_howl", "db": -20.0}],
+			"night": [{"sound": "night_still", "db": -6.0}, {"sound": "wind_howl", "db": -18.0}]
+		},
+		"temple_grounds": {
+			"day": [{"sound": "birds_river", "db": -8.0}, {"sound": "wind_forest", "db": -16.0}],
+			"night": [{"sound": "night_still", "db": -5.0}]
+		},
+		"hills": {
+			"day": [{"sound": "dawn_chorus", "db": -6.0}, {"sound": "wind_forest", "db": -12.0}],
+			"night": [{"sound": "night_forest", "db": -8.0}]
+		},
+		"forest": {
+			"day": [{"sound": "birds_river", "db": -6.0}, {"sound": "leaves", "db": -10.0}, {"sound": "wind_forest", "db": -14.0}],
+			"night": [{"sound": "night_forest", "db": -4.0}, {"sound": "wind_forest", "db": -18.0}]
+		},
+		"mountain": {
+			"day": [{"sound": "wind_forest", "db": -6.0}, {"sound": "wind_howl", "db": -16.0}, {"sound": "birds_river", "db": -20.0}],
+			"night": [{"sound": "wind_howl", "db": -10.0}, {"sound": "night_still", "db": -10.0}]
+		},
+		"peak": {
+			"day": [{"sound": "wind_howl", "db": -4.0}],
+			"night": [{"sound": "wind_howl", "db": -5.0}]
+		},
+		"steppe": {
+			"day": [{"sound": "wind_howl", "db": -6.0}, {"sound": "dawn_chorus", "db": -22.0}],
+			"night": [{"sound": "wind_howl", "db": -8.0}, {"sound": "night_still", "db": -10.0}]
+		},
+		"cave": {
+			"day": [{"sound": "cave_drips", "db": -4.0}, {"sound": "wind_howl", "db": -26.0}],
+			"night": [{"sound": "cave_drips", "db": -4.0}, {"sound": "wind_howl", "db": -26.0}]
+		},
+		"nether": {
+			"day": [{"sound": "wind_howl", "db": -12.0}, {"sound": "cave_drips", "db": -14.0}],
+			"night": [{"sound": "wind_howl", "db": -12.0}, {"sound": "cave_drips", "db": -14.0}]
+		}
+	},
+	"rooms": {
+		"default": {"layers": [], "outside_db": -10.0},
+		"inn_hall": {"layers": [{"sound": "inn_murmur", "db": -6.0}], "outside_db": -14.0},
+		"teahouse": {"layers": [{"sound": "inn_murmur", "db": -8.0}], "outside_db": -14.0},
+		"dining": {"layers": [{"sound": "inn_murmur", "db": -8.0}], "outside_db": -14.0},
+		"gaming_hall": {"layers": [{"sound": "inn_murmur", "db": -4.0}], "outside_db": -16.0},
+		"pleasure_house": {"layers": [{"sound": "inn_murmur", "db": -10.0}], "outside_db": -14.0},
+		"smithy": {"layers": [{"sound": "smithy", "db": -6.0}], "outside_db": -12.0},
+		"workshop": {"layers": [{"sound": "smithy", "db": -16.0}], "outside_db": -10.0},
+		"kitchen": {"layers": [{"sound": "stove", "db": -8.0}], "outside_db": -12.0}
+	},
+	"rain": {
+		"outside": {"sound": "rain", "db": -4.0},
+		"inside": {"sound": "rain_roof", "db": -10.0},
+		"others_db": -8.0
+	},
+	"water": {
+		"grounds": ["water", "deep_water", "shallow_water"],
+		"reach_cells": 8,
+		"default": "stream",
+		"kinds": {
+			"stream": {"sound": "stream", "db": -6.0},
+			"river": {"sound": "river", "db": -6.0},
+			"lake": {"sound": "stream", "db": -16.0}
+		}
+	},
+	"sprinkles": [
+		{"sound": "owl", "settings": ["forest", "hills"], "frames": ["night", "midnight"], "every": [45, 120], "db": -12.0},
+		{"sound": "temple_bell", "settings": ["temple_grounds"], "frames": ["dawn", "day", "dusk"], "every": [60, 150], "db": -10.0},
+		{"sound": "hens", "settings": ["village"], "frames": ["dawn", "day"], "every": [50, 140], "db": -16.0},
+		{"sound": "horse_cart", "settings": ["horse_market"], "frames": ["dawn", "day", "dusk"], "every": [35, 90], "db": -12.0}
+	],
+	"battle_db": -6.0,
+	"menu_db": -8.0,
+	"fade_seconds": 2.5,
+	"footsteps": {
+		"_comment": "Kenney Impact Sounds (CC0): stone = footstep_concrete, wood, grass, soft = footstep_carpet (earth paths). A ground not named here makes no step (water).",
+		"stride_px": 56.0,
+		"db": -14.0,
+		"pitch_jitter": 0.07,
+		"volume_jitter_db": 2.0,
+		"sets": {
+			"stone": ["res://assets/audio/footsteps/step_stone_000.ogg", "res://assets/audio/footsteps/step_stone_001.ogg", "res://assets/audio/footsteps/step_stone_002.ogg", "res://assets/audio/footsteps/step_stone_003.ogg", "res://assets/audio/footsteps/step_stone_004.ogg"],
+			"wood": ["res://assets/audio/footsteps/step_wood_000.ogg", "res://assets/audio/footsteps/step_wood_001.ogg", "res://assets/audio/footsteps/step_wood_002.ogg", "res://assets/audio/footsteps/step_wood_003.ogg", "res://assets/audio/footsteps/step_wood_004.ogg"],
+			"grass": ["res://assets/audio/footsteps/step_grass_000.ogg", "res://assets/audio/footsteps/step_grass_001.ogg", "res://assets/audio/footsteps/step_grass_002.ogg", "res://assets/audio/footsteps/step_grass_003.ogg", "res://assets/audio/footsteps/step_grass_004.ogg"],
+			"soft": ["res://assets/audio/footsteps/step_soft_000.ogg", "res://assets/audio/footsteps/step_soft_001.ogg", "res://assets/audio/footsteps/step_soft_002.ogg", "res://assets/audio/footsteps/step_soft_003.ogg", "res://assets/audio/footsteps/step_soft_004.ogg"]
+		},
+		"grounds": {
+			"street": "stone",
+			"town_ground": "stone",
+			"floor_yard": "stone",
+			"rock": "stone",
+			"cave_floor": "stone",
+			"floor_wood": "wood",
+			"floor_shop": "wood",
+			"shop_front": "wood",
+			"bridge": "wood",
+			"grass": "grass",
+			"forest_floor": "grass",
+			"path": "soft",
+			"riverbank": "soft"
+		}
+	}
+}

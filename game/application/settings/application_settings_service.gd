@@ -241,6 +241,7 @@ static func _apply_battle(settings: ApplicationSettingsSnapshot) -> void:
 	AudioBuses.ensure()
 	AudioBuses.set_share(AudioBuses.MUSIC, settings.music_volume())
 	AudioBuses.set_share(AudioBuses.EFFECTS, settings.effects_volume())
+	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience_volume())
 	BattlePace.speed = settings.battle_speed()
 	BattlePace.hit_flash = settings.hit_flash()
 	BattlePace.after_knockout = settings.after_knockout()
@@ -353,6 +354,12 @@ func apply_and_persist_effects_volume(percent: int) -> ApplicationSettingsServic
 		return _invalid()
 	return _commit(_committed.with_effects_volume(percent))
 
+
+## 环境 (环境声) at once, kept with the other settings.
+func apply_and_persist_ambience_volume(percent: int) -> ApplicationSettingsServiceResult:
+	if percent < 0 or percent > 100:
+		return _invalid()
+	return _commit(_committed.with_ambience_volume(percent))
 
 func _invalid() -> ApplicationSettingsServiceResult:
 	return ApplicationSettingsServiceResult.new(

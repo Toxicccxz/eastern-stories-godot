@@ -179,20 +179,27 @@ func _move_low_pass(hz: float, seconds: float) -> void:
 ## Where the player is, as music sees it: the shell's page, then the session's world.
 func read_context() -> MusicContext:
 	var context := MusicContext.new()
-	var mode: int = _shell.shell_state().mode()
-	var host: OldPineGameRuntimeHost = _shell.runtime_host()
+	read_shell(_shell, context)
+	return context
+
+
+## The shell's part of `context` (its page), then the world's when a game is on; returns the
+## session read, or null (the title, loading). AmbienceDirector reads through it too.
+static func read_shell(shell: ApplicationShellController, context: MusicContext) -> WorldSessionController:
+	var mode: int = shell.shell_state().mode()
+	var host: OldPineGameRuntimeHost = shell.runtime_host()
 	var session: WorldSessionController = host.current_session() if host != null else null
 	if mode == ApplicationShellState.Mode.STARTING_SESSION:
 		context.screen = MusicContext.Screen.LOADING
-		return context
+		return null
 	var title_pages: Array[int] = [ApplicationShellState.Mode.BOOT, ApplicationShellState.Mode.MAIN_MENU, ApplicationShellState.Mode.NEW_GAME_SETUP]
 	if session == null or not session.is_inside_tree() or mode in title_pages:
 		context.screen = MusicContext.Screen.TITLE
-		return context
+		return null
 	context.screen = MusicContext.Screen.WORLD
 	context.paused = mode != ApplicationShellState.Mode.PLAYING
 	read_world(session, context)
-	return context
+	return session
 
 
 ## The session's part of `context`: map, zone, hour, fight, ending.

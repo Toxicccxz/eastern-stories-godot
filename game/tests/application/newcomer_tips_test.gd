@@ -124,7 +124,7 @@ func _test_settings() -> void:
 	repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(60).with_dialogue_auto(false))
 	var lines: PackedStringArray = []
 	for line: String in files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8().split("\n"):
-		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned") and not line.begins_with("music_volume") and not line.begins_with("effects_volume"):
+		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned") and not line.begins_with("music_volume") and not line.begins_with("effects_volume") and not line.begins_with("ambience_volume"):
 			lines.append(line.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=15"))
 	var v15: String = "\n".join(lines)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.to_utf8_buffer()
