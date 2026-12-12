@@ -119,6 +119,7 @@ jobs:
           name: gameplay-suite-logs-${{ matrix.shard }}
           path: build/verify-suites/logs
           if-no-files-found: ignore
+          retention-days: 3
 
   godot-verify:
     name: Godot Verify
@@ -203,6 +204,7 @@ jobs:
           name: windows-start-log
           path: build/start-smoke/exe
           if-no-files-found: ignore
+          retention-days: 3
 
       - name: Upload Windows artifact
         if: steps.scope.outputs.godot == 'true'
@@ -213,3 +215,4 @@ jobs:
             dist/Eastern-Stories-Godot-windows-x86_64.zip
             dist/windows/build-manifest.json
           if-no-files-found: error
+          retention-days: 3
