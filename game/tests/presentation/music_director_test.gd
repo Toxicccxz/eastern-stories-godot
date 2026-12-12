@@ -165,6 +165,11 @@ func _test_director(tree: SceneTree) -> void:
 	_check(playing != null and is_equal_approx(playing.volume_db, 0.0), "at full")
 	director.apply(_cue(TOWN, -4.0, 2600.0))
 	_check(_playing(director) == playing and is_equal_approx(playing.volume_db, -4.0), "the same track indoors: quieter, not restarted")
+	director.apply(_cue(TOWN, -10.0, 2600.0, 0.3))
+	_check(playing.volume_db > -5.0, "a fight with a fade: not all at once (%.1f dB)" % playing.volume_db)
+	await tree.create_timer(0.45).timeout
+	_check(is_equal_approx(playing.volume_db, -10.0), "then there (%.1f dB)" % playing.volume_db)
+	director.apply(_cue(TOWN, -4.0, 2600.0))
 	_check(is_equal_approx(AudioBuses.music_low_pass().cutoff_hz, 2600.0), "and muffled")
 	playing.seek(20.0)
 	director.apply(_cue(&""))

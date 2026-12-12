@@ -23,6 +23,7 @@ var _gains: Array[float] = [SILENT, SILENT]
 var _dbs: Array[float] = [0.0, 0.0]
 var _tracks: Array[StringName] = [&"", &""]
 var _tweens: Array[Tween] = [null, null]
+var _db_tweens: Array[Tween] = [null, null]
 var _active: int = 0
 var _low_pass_tween: Tween
 ## Where each track stopped, in seconds.
@@ -70,7 +71,7 @@ func apply(next: MusicCue) -> void:
 			_active = 1 - _active
 			_start(_active, next.track_id)
 	if next.track_id != &"":
-		_dbs[_active] = next.db
+		_shift_db(_active, next.db, seconds if _gains[_active] > SILENT else 0.0)
 		_fade(_active, 1.0, seconds, false)
 	_move_low_pass(next.low_pass_hz, seconds)
 	cue = next
@@ -130,6 +131,22 @@ func _fade(index: int, gain: float, seconds: float, then_stop: bool) -> void:
 	if then_stop:
 		tween.tween_callback(_stop.bind(index))
 	_tweens[index] = tween
+
+
+## The same track louder or softer (indoors, a fight, a menu) moves there over the fade too.
+func _shift_db(index: int, db: float, seconds: float) -> void:
+	if _db_tweens[index] != null:
+		_db_tweens[index].kill()
+	if seconds <= 0.0 or not is_inside_tree() or is_equal_approx(_dbs[index], db):
+		_set_db(db, index)
+		return
+	_db_tweens[index] = create_tween()
+	_db_tweens[index].tween_method(_set_db.bind(index), _dbs[index], db, seconds)
+
+
+func _set_db(db: float, index: int) -> void:
+	_dbs[index] = db
+	_set_gain(_gains[index], index)
 
 
 func _stop(index: int) -> void:
