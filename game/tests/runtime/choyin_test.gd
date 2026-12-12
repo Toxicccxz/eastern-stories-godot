@@ -6,7 +6,7 @@ extends RefCounted
 ## east (桐柏山, 云梦大泽 and the furnace; the hermit's 草堂 and its yard through the 柴门, their
 ## own map since the remap) and 姑射山 with the rooms
 ## only its verbs reach (乔阴 B) — the way in from 泓水南岸's foot of the hill (the 北门's
-## north stays shut, as ES2), the gates and stairs, the well (drink, fill), the 桃林 behind
+## north is 老松岭's south slope since 路乙), the gates and stairs, the well (drink, fill), the 桃林 behind
 ## 骆云舟 (no_mark), the vendors' lists, the crone's relay_ask() (owner: said as meant). Walks
 ## use the move actions (MapPlaces). TEST-ONLY fixtures are marked.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
@@ -67,7 +67,7 @@ func _test_data() -> void:
 	for portal: PortalDefinition in catalog.portals_for_map(&"choyin.town"):
 		if portal.source_zone_id == &"choyin.n_gate" and portal.legacy_command == "north":
 			north.append(portal)
-	_check(north.is_empty() and not catalog.room(&"es2:d/choyin/n_gate").exits().has("north"), "the 北门's road north goes nowhere (both ends commented out in ES2; owner: as ES2)")
+	_check(north.size() == 1 and north[0].destination_zone_id == &"oldpine.south_slope.foot" and not catalog.room(&"es2:d/choyin/n_gate").exits().has("north"), "the 北门's road north goes up 老松岭's south slope (路乙; both ends commented out in ES2, the room's own exits as they were)")
 	_check(catalog.portal(&"choyin.yamen_yard.south").destination_zone_id == &"choyin.court1" and catalog.room(&"es2:d/choyin/court1").exits().keys() == ["south"], "the 衙门's courts lead out to its gate (court1.c has no north)")
 	_check(catalog.portal(&"choyin.court1.north").destination_zone_id == &"choyin.yamen_yard" and catalog.door(&"choyin.court1.gate").found_by == "击了鼓", "and in through the 衙门大门 since 第五章, found by the drum (DECISIONS「第五章 人证」)")
 	_check(catalog.portal(&"choyin.tomb1.up").destination_zone_id == &"choyin.tree_tomb", "the hollow climbs back up to the 树王坟 (the way down is 乔阴 B)")

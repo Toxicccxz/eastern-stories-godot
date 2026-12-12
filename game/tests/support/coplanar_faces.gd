@@ -10,6 +10,9 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 ## Faces nearer than this to one plane fight too (a collar 0.0002 before the face it touches);
 ## settled faces are at least Shapes.COPLANAR_STEP apart.
+## Measured from the one face to the other's middle, not between the two planes' distances from
+## the origin: two faces a hair's turn apart (a root lying 0.5° off a ground cell's side) have
+## planes that cross far from the map's origin without the faces being anywhere near each other.
 const NEAR: float = 0.0008
 ## How far across a stone's top (Shapes._stone_mesh), as a part of its size, it surely reaches
 ## whichever way its corners were chipped.
@@ -85,7 +88,7 @@ static func _fights_in(boxes: Array, place: String, found: PackedStringArray, li
 						if near == null:
 							continue
 						for other: Array in near:
-							if seen.has(other) or other[5] == face[5] or absf(float(other[1]) - float(face[1])) > NEAR or not Shapes._same_way(other[0], normal):
+							if seen.has(other) or other[5] == face[5] or absf(normal.dot((other[2] as Vector3) - centre)) > NEAR or not Shapes._same_way(other[0], normal):
 								continue
 							seen[other] = true
 							if Shapes._faces_overlap(centre, face[3], face[4], other[2], other[3], other[4], Shapes.SLIVER if for_map else 0.0005):

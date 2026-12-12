@@ -695,7 +695,7 @@ func _test_oldpine_scene_loot_loop(tree: SceneTree) -> void:
 	_assert_eq(view.selection_requested.get_connections().size(), 1, "completed corpse picking connects exactly once")
 	_assert_eq(view.loot_range_changed.get_connections().size(), 1, "completed corpse range connects exactly once")
 	_assert_true(controller.item_instance_index().has_snapshot(corpse.corpse_item_instance_id), "death boundary indexes generated corpse identity")
-	_assert_eq(controller.item_instance_index().snapshot_count(), 59, "corpse adds one index snapshot without replacing loot")
+	_assert_eq(controller.item_instance_index().snapshot_count(), 78, "corpse adds one index snapshot without replacing loot (the south slope's nineteen things since 路乙)")
 	var click: InputEventMouseButton = InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true

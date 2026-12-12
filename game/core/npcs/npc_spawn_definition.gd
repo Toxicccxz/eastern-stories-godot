@@ -208,6 +208,20 @@ func with_cleared_mark(mark: String) -> NpcSpawnDefinition:
 	return self
 
 
+## Native (路乙; DECISIONS「老松岭南坡」): `stays` — one of this spawn keeps to its place: its own chat's
+## random_move() does nothing here, seen or while the player is away (the 樵夫 at his bend, whom the
+## road's 柴税 is done to). False for every ES2 spawn: its people wander as npc.c lets them.
+var _stays: bool = false
+var stays: bool:
+	get:
+		return _stays
+
+
+func with_stays(flag: bool) -> NpcSpawnDefinition:
+	_stays = flag
+	return self
+
+
 func with_once(value: bool) -> NpcSpawnDefinition:
 	_once = value
 	return self

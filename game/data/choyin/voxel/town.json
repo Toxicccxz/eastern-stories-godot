@@ -22,10 +22,11 @@
   ],
   "exit_trails": {
     "choyin.n_gate.west": {"cells": 8, "kind": "path", "width": 10},
+    "choyin.n_gate.north": {"cells": 8, "kind": "path", "width": 10},
     "choyin.e_gate.east": {"cells": 8, "kind": "path", "width": 10},
     "choyin.s_gate.south": {"cells": 8, "kind": "path", "width": 10},
     "choyin.entrance.east": {"cells": 7, "kind": "path", "width": 8},
-    "note": "the yellow road west to 泓水南岸, east to the 土路, south to 姑射山; the path into the peach woods"
+    "note": "the yellow road west to 泓水南岸, north up 老松岭's south slope (路乙), east to the 土路, south to 姑射山; the path into the peach woods"
   },
   "ground": {
     "street": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.06, "sunk": 0.04, "tufts": 0.08, "stones": ["868a88", "909492", "7c8280", "9a9e9a", "828684"], "worn": ["a2a6a2", "9aa09a"], "bed": "4a504e", "joint": 0.05, "mud": "76705e", "crack": "5a605e", "moss": "5a7a4a", "moss_chance": 0.1, "note": "青石: the town's grey flags (s_street2.c: 一条宽敞的青石官道), laid long ago, worn in the middle"},
@@ -98,8 +99,8 @@
     {"rect": [800, 2432, 1312, 2688], "style": "plaster", "wall": "a85a48", "grime": 0.35, "note": "dragon_temple.c: 将军庙的建筑十分奇特 — red ochre temple walls, the smoke of two hundred years on them"}
   ],
   "props": [
-    {"kind": "gateway", "at": [1696, 152], "size": [192, 32], "stone": true, "text": "北门", "height": 4.4, "occludes": true, "note": "n_gate.c: the stone arch over the way north (the road beyond no longer goes through)"},
-    {"kind": "trail", "at": [1696, 128], "points": [[1696, 128], [1700, 40], [1690, -60]], "color": "a8885a", "note": "n_gate.c: 一条黄土路往北穿过一片松树林 — the old road into the pines"},
+    {"kind": "gateway", "at": [1696, 152], "size": [192, 32], "stone": true, "text": "北门", "height": 4.4, "occludes": true, "note": "n_gate.c: the stone arch over the way north: the yellow road goes on through it up 老松岭's south slope (路乙)"},
+    {"kind": "trail", "at": [1696, 128], "points": [[1696, 128], [1700, 40], [1690, -60]], "color": "a8885a", "note": "n_gate.c: 一条黄土路往北穿过一片松树林 — the road into the pines"},
     {"kind": "lantern_string", "at": [1552, 176], "points": [[1552, 176, 3.2], [1840, 176, 3.2]]},
     {"kind": "stains", "at": [1696, 300], "size": [280, 160], "count": 8, "colors": ["9a9a8c", "a2a294"], "note": "the flags worn pale through the gate"},
     {"kind": "tracks", "at": [1440, 304], "size": [160, 100], "note": "carts on the road west"},
@@ -277,6 +278,7 @@
   "door_looks": {"choyin.court1.gate": {"kind": "old_gate", "leaf": "9c3a2c", "studs": "d6b25a", "open": true, "size": [115, 32], "note": "court1.c: 高大的大门 — the yamen's red gate, gilt studs, opened by the drum (found_by)"}},
   "entrances": {
     "choyin.n_gate.west": {"title": "泓水南岸"},
+    "choyin.n_gate.north": {"title": "老松岭南坡"},
     "choyin.e_gate.east": {"title": "城外土路"},
     "choyin.s_gate.south": {"title": "姑射山"},
     "choyin.s_street2.east": {"title": "福林楼"},

@@ -356,7 +356,7 @@ func _wander(seconds: float, seed: int, arrivals: bool) -> void:
 				if not next.is_empty():
 					zone_id = next
 					moves += 1
-			elif entry == NpcTalk.RANDOM_MOVE and spawn != null:
+			elif entry == NpcTalk.RANDOM_MOVE and spawn != null and not spawn.stays:
 				var move: NpcRandomMove.Move = NpcRandomMove.choose(catalog, zone_id, spawn.zone_id, random, session.door_closed_between, true)
 				if move == null or not _way_open(move, zone_id):
 					continue
@@ -1446,7 +1446,7 @@ func _drink(npc: NpcRuntimeState, action: NpcDrinkAction) -> void:
 func random_move(npc: NpcRuntimeState) -> bool:
 	var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(npc.spawn_id)
 	var from_zone_id: StringName = npc.world_location().zone_id
-	if spawn == null or ambience == null:
+	if spawn == null or ambience == null or spawn.stays:
 		return false
 	# NpcHooks calls_hold (owner, 鬼门关 Q2): it stays while its calls for the player run.
 	var hooks: NpcHooks = npc.definition().hooks()

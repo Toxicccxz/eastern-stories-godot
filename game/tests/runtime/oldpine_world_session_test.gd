@@ -185,7 +185,7 @@ func _test_session_authorities_and_resident_lifetime(tree: SceneTree) -> void:
 	var cave: WorldMapController = session.world_map_of(OldPineWorldDefinitions.CAVE_MAP_ID)
 	var session_allocator: SessionItemIdAllocator = session.item_id_allocator()
 	_assert_true(outdoor != null and cave != null, "session retains the Outdoor and Cave typed resident maps")
-	_assert_eq(session.resident_map_count(), 9, "session has exactly nine Old Pine resident maps (the keep's hall is its own map since the remap)")
+	_assert_eq(session.resident_map_count(), 10, "session has exactly ten Old Pine resident maps (the keep's hall is its own map since the remap, the south slope since 路乙)")
 	_assert_eq(session.active_map_child_count(), 1, "exactly one resident map is tree-active")
 	_assert_eq(session.active_map_id(), OldPineWorldDefinitions.OUTDOOR_MAP_ID, "Outdoor starts active")
 	_assert_eq(session.player_runtime().world_location().map_id, OldPineWorldDefinitions.OUTDOOR_MAP_ID, "inactive Cave prewarm never changes player location")

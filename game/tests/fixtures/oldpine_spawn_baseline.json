@@ -1,6 +1,6 @@
 {
 	"technical_new_game": {
-		"next_npc_draw": 943961.0,
+		"next_npc_draw": 211065.0,
 		"npcs": [
 			{
 				"age": 19.0,
@@ -7225,11 +7225,2506 @@
 					"waypoint_zone": ""
 				},
 				"zone": "oldpine.outdoor.keep_hall"
+			},
+			{
+				"age": 33.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.farmer.1.character",
+				"definition": "snow.npc.farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.farmer.1",
+				"position": [
+					1000.0,
+					2838.0
+				],
+				"spawn": "native.south_slope.farmers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 24.0,
+						"composure_modifier": 0.0,
+						"constitution": 13.0,
+						"constitution_modifier": 0.0,
+						"courage": 11.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 13.0,
+						"intelligence_modifier": 0.0,
+						"karma": 26.0,
+						"karma_modifier": 0.0,
+						"personality": 21.0,
+						"personality_modifier": 0.0,
+						"spirituality": 15.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 205.0,
+						"_effective": 205.0,
+						"_maximum": 205.0,
+						"current": 205.0,
+						"effective": 205.0,
+						"maximum": 205.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 115.0,
+						"_effective": 115.0,
+						"_maximum": 115.0,
+						"current": 115.0,
+						"effective": 115.0,
+						"maximum": 115.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 33.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 40000.0,
+				"character_id": "oldpine.south_slope.terraces.farmer.2.character",
+				"definition": "snow.npc.farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 50000.0,
+				"point": "oldpine.south_slope.terraces.farmer.2",
+				"position": [
+					1500.0,
+					2726.0
+				],
+				"spawn": "native.south_slope.farmers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 22.0,
+						"composure_modifier": 0.0,
+						"constitution": 23.0,
+						"constitution_modifier": 0.0,
+						"courage": 21.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 21.0,
+						"intelligence_modifier": 0.0,
+						"karma": 16.0,
+						"karma_modifier": 0.0,
+						"personality": 26.0,
+						"personality_modifier": 0.0,
+						"spirituality": 13.0,
+						"spirituality_modifier": 0.0,
+						"strength": 10.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 205.0,
+						"_effective": 205.0,
+						"_maximum": 205.0,
+						"current": 205.0,
+						"effective": 205.0,
+						"maximum": 205.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 115.0,
+						"_effective": 115.0,
+						"_maximum": 115.0,
+						"current": 115.0,
+						"effective": 115.0,
+						"maximum": 115.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 26.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 80000.0,
+				"character_id": "oldpine.south_slope.pines.woodcutter.1.character",
+				"definition": "snow.npc.woodcutter",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+						"es2:d/snow/obj/lumber_axe"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 150000.0,
+				"point": "oldpine.south_slope.pines.woodcutter.1",
+				"position": [
+					790.0,
+					824.0
+				],
+				"spawn": "native.south_slope.woodcutter",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 17.0,
+						"composure_modifier": 0.0,
+						"constitution": 27.0,
+						"constitution_modifier": 0.0,
+						"courage": 13.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 26.0,
+						"intelligence_modifier": 0.0,
+						"karma": 25.0,
+						"karma_modifier": 0.0,
+						"personality": 19.0,
+						"personality_modifier": 0.0,
+						"spirituality": 23.0,
+						"spirituality_modifier": 0.0,
+						"strength": 30.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": false,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+							"_is_two_handed": true,
+							"_legacy_source_path": "d/snow/obj/lumber_axe.c",
+							"_skill_type": "axe",
+							"_weapon_id": "es2:d/snow/obj/lumber_axe",
+							"can_wield_as_secondary": false,
+							"instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+							"is_two_handed": true,
+							"legacy_source_path": "d/snow/obj/lumber_axe.c",
+							"skill_type": "axe",
+							"weapon_id": "es2:d/snow/obj/lumber_axe"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 140.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 19.0,
+				"armor": {
+					"_equipped_by_slot": {}
+				},
+				"body_weight": 60000.0,
+				"character_id": "oldpine.south_slope.pines.bandit.1.character",
+				"definition": "oldpine.npc.bandit",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+						"es2:d/oldpine/obj/short_sword"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.1.0",
+						"es2:obj/money/silver"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 100000.0,
+				"point": "oldpine.south_slope.pines.bandit.1",
+				"position": [
+					760.0,
+					888.0
+				],
+				"spawn": "native.south_slope.toll_bandits",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 14.0,
+						"composure_modifier": 0.0,
+						"constitution": 29.0,
+						"constitution_modifier": 0.0,
+						"courage": 22.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 21.0,
+						"intelligence_modifier": 0.0,
+						"karma": 26.0,
+						"karma_modifier": 0.0,
+						"personality": 10.0,
+						"personality_modifier": 0.0,
+						"spirituality": 20.0,
+						"spirituality_modifier": 0.0,
+						"strength": 20.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": true,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+							"_is_two_handed": false,
+							"_legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"_skill_type": "sword",
+							"_weapon_id": "es2:d/oldpine/obj/short_sword",
+							"can_wield_as_secondary": true,
+							"instance_id": "<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+							"is_two_handed": false,
+							"legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"skill_type": "sword",
+							"weapon_id": "es2:d/oldpine/obj/short_sword"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 600.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 10.0,
+							"parry": 10.0,
+							"sword": 10.0
+						}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 19.0,
+				"armor": {
+					"_equipped_by_slot": {}
+				},
+				"body_weight": 52000.0,
+				"character_id": "oldpine.south_slope.pines.bandit.2.character",
+				"definition": "oldpine.npc.bandit",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+						"es2:d/oldpine/obj/short_sword"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.1.0",
+						"es2:obj/money/silver"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 80000.0,
+				"point": "oldpine.south_slope.pines.bandit.2",
+				"position": [
+					840.0,
+					772.0
+				],
+				"spawn": "native.south_slope.toll_bandits",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 15.0,
+						"composure_modifier": 0.0,
+						"constitution": 13.0,
+						"constitution_modifier": 0.0,
+						"courage": 27.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 18.0,
+						"intelligence_modifier": 0.0,
+						"karma": 12.0,
+						"karma_modifier": 0.0,
+						"personality": 26.0,
+						"personality_modifier": 0.0,
+						"spirituality": 18.0,
+						"spirituality_modifier": 0.0,
+						"strength": 16.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": true,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+							"_is_two_handed": false,
+							"_legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"_skill_type": "sword",
+							"_weapon_id": "es2:d/oldpine/obj/short_sword",
+							"can_wield_as_secondary": true,
+							"instance_id": "<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+							"is_two_handed": false,
+							"legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"skill_type": "sword",
+							"weapon_id": "es2:d/oldpine/obj/short_sword"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 600.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 10.0,
+							"parry": 10.0,
+							"sword": 10.0
+						}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.digger.1.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.digger.1",
+				"position": [
+					2236.0,
+					2558.0
+				],
+				"spawn": "native.south_slope.diggers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.digger.2.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.digger.2",
+				"position": [
+					2304.0,
+					2562.0
+				],
+				"spawn": "native.south_slope.diggers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.seeker.1.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.seeker.1",
+				"position": [
+					2224.0,
+					2560.0
+				],
+				"spawn": "native.south_slope.seekers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.seeker.2.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.seeker.2",
+				"position": [
+					2316.0,
+					2564.0
+				],
+				"spawn": "native.south_slope.seekers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 63.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 56000.0,
+				"character_id": "oldpine.south_slope.foot.old_farmer.1.character",
+				"definition": "snow.npc.old_farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 90000.0,
+				"point": "oldpine.south_slope.foot.old_farmer.1",
+				"position": [
+					1656.0,
+					3452.0
+				],
+				"spawn": "native.south_slope.old_farmer",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 10.0,
+						"composure_modifier": 0.0,
+						"constitution": 24.0,
+						"constitution_modifier": 0.0,
+						"courage": 25.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 17.0,
+						"karma_modifier": 0.0,
+						"personality": 11.0,
+						"personality_modifier": 0.0,
+						"spirituality": 29.0,
+						"spirituality_modifier": 0.0,
+						"strength": 18.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 70.0,
+						"_effective": 70.0,
+						"_maximum": 70.0,
+						"current": 70.0,
+						"effective": 70.0,
+						"maximum": 70.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 265.0,
+						"_effective": 265.0,
+						"_maximum": 265.0,
+						"current": 265.0,
+						"effective": 265.0,
+						"maximum": 265.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.foot"
 			}
 		]
 	},
 	"source_entry": {
-		"next_npc_draw": 109027.0,
+		"next_npc_draw": 802410.0,
 		"npcs": [
 			{
 				"age": 19.0,
@@ -14454,6 +16949,2501 @@
 					"waypoint_zone": ""
 				},
 				"zone": "oldpine.outdoor.keep_hall"
+			},
+			{
+				"age": 33.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.farmer.1.character",
+				"definition": "snow.npc.farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.1.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.farmer.1",
+				"position": [
+					1000.0,
+					2838.0
+				],
+				"spawn": "native.south_slope.farmers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 24.0,
+						"composure_modifier": 0.0,
+						"constitution": 13.0,
+						"constitution_modifier": 0.0,
+						"courage": 11.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 13.0,
+						"intelligence_modifier": 0.0,
+						"karma": 26.0,
+						"karma_modifier": 0.0,
+						"personality": 21.0,
+						"personality_modifier": 0.0,
+						"spirituality": 15.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 205.0,
+						"_effective": 205.0,
+						"_maximum": 205.0,
+						"current": 205.0,
+						"effective": 205.0,
+						"maximum": 205.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 115.0,
+						"_effective": 115.0,
+						"_maximum": 115.0,
+						"current": 115.0,
+						"effective": 115.0,
+						"maximum": 115.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 33.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 40000.0,
+				"character_id": "oldpine.south_slope.terraces.farmer.2.character",
+				"definition": "snow.npc.farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.terraces.farmer.2.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 50000.0,
+				"point": "oldpine.south_slope.terraces.farmer.2",
+				"position": [
+					1500.0,
+					2726.0
+				],
+				"spawn": "native.south_slope.farmers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 22.0,
+						"composure_modifier": 0.0,
+						"constitution": 23.0,
+						"constitution_modifier": 0.0,
+						"courage": 21.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 21.0,
+						"intelligence_modifier": 0.0,
+						"karma": 16.0,
+						"karma_modifier": 0.0,
+						"personality": 26.0,
+						"personality_modifier": 0.0,
+						"spirituality": 13.0,
+						"spirituality_modifier": 0.0,
+						"strength": 10.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 205.0,
+						"_effective": 205.0,
+						"_maximum": 205.0,
+						"current": 205.0,
+						"effective": 205.0,
+						"maximum": 205.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 115.0,
+						"_effective": 115.0,
+						"_maximum": 115.0,
+						"current": 115.0,
+						"effective": 115.0,
+						"maximum": 115.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 26.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 80000.0,
+				"character_id": "oldpine.south_slope.pines.woodcutter.1.character",
+				"definition": "snow.npc.woodcutter",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+						"es2:d/snow/obj/lumber_axe"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.1.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 150000.0,
+				"point": "oldpine.south_slope.pines.woodcutter.1",
+				"position": [
+					790.0,
+					824.0
+				],
+				"spawn": "native.south_slope.woodcutter",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 17.0,
+						"composure_modifier": 0.0,
+						"constitution": 27.0,
+						"constitution_modifier": 0.0,
+						"courage": 13.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 26.0,
+						"intelligence_modifier": 0.0,
+						"karma": 25.0,
+						"karma_modifier": 0.0,
+						"personality": 19.0,
+						"personality_modifier": 0.0,
+						"spirituality": 23.0,
+						"spirituality_modifier": 0.0,
+						"strength": 30.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": false,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+							"_is_two_handed": true,
+							"_legacy_source_path": "d/snow/obj/lumber_axe.c",
+							"_skill_type": "axe",
+							"_weapon_id": "es2:d/snow/obj/lumber_axe",
+							"can_wield_as_secondary": false,
+							"instance_id": "<scope>.oldpine.south_slope.pines.woodcutter.1.character.loadout.0.0",
+							"is_two_handed": true,
+							"legacy_source_path": "d/snow/obj/lumber_axe.c",
+							"skill_type": "axe",
+							"weapon_id": "es2:d/snow/obj/lumber_axe"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 140.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 19.0,
+				"armor": {
+					"_equipped_by_slot": {}
+				},
+				"body_weight": 60000.0,
+				"character_id": "oldpine.south_slope.pines.bandit.1.character",
+				"definition": "oldpine.npc.bandit",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+						"es2:d/oldpine/obj/short_sword"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.1.0",
+						"es2:obj/money/silver"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 100000.0,
+				"point": "oldpine.south_slope.pines.bandit.1",
+				"position": [
+					760.0,
+					888.0
+				],
+				"spawn": "native.south_slope.toll_bandits",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 14.0,
+						"composure_modifier": 0.0,
+						"constitution": 29.0,
+						"constitution_modifier": 0.0,
+						"courage": 22.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 21.0,
+						"intelligence_modifier": 0.0,
+						"karma": 26.0,
+						"karma_modifier": 0.0,
+						"personality": 10.0,
+						"personality_modifier": 0.0,
+						"spirituality": 20.0,
+						"spirituality_modifier": 0.0,
+						"strength": 20.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": true,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+							"_is_two_handed": false,
+							"_legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"_skill_type": "sword",
+							"_weapon_id": "es2:d/oldpine/obj/short_sword",
+							"can_wield_as_secondary": true,
+							"instance_id": "<scope>.oldpine.south_slope.pines.bandit.1.character.loadout.0.0",
+							"is_two_handed": false,
+							"legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"skill_type": "sword",
+							"weapon_id": "es2:d/oldpine/obj/short_sword"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 600.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 10.0,
+							"parry": 10.0,
+							"sword": 10.0
+						}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 19.0,
+				"armor": {
+					"_equipped_by_slot": {}
+				},
+				"body_weight": 52000.0,
+				"character_id": "oldpine.south_slope.pines.bandit.2.character",
+				"definition": "oldpine.npc.bandit",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+						"es2:d/oldpine/obj/short_sword"
+					],
+					[
+						"<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.1.0",
+						"es2:obj/money/silver"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 80000.0,
+				"point": "oldpine.south_slope.pines.bandit.2",
+				"position": [
+					840.0,
+					772.0
+				],
+				"spawn": "native.south_slope.toll_bandits",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 15.0,
+						"composure_modifier": 0.0,
+						"constitution": 13.0,
+						"constitution_modifier": 0.0,
+						"courage": 27.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 18.0,
+						"intelligence_modifier": 0.0,
+						"karma": 12.0,
+						"karma_modifier": 0.0,
+						"personality": 26.0,
+						"personality_modifier": 0.0,
+						"spirituality": 18.0,
+						"spirituality_modifier": 0.0,
+						"strength": 16.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": {
+							"_can_wield_as_secondary": true,
+							"_instance_id": "<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+							"_is_two_handed": false,
+							"_legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"_skill_type": "sword",
+							"_weapon_id": "es2:d/oldpine/obj/short_sword",
+							"can_wield_as_secondary": true,
+							"instance_id": "<scope>.oldpine.south_slope.pines.bandit.2.character.loadout.0.0",
+							"is_two_handed": false,
+							"legacy_source_path": "d/oldpine/obj/short_sword.c",
+							"skill_type": "sword",
+							"weapon_id": "es2:d/oldpine/obj/short_sword"
+						},
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 600.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 10.0,
+							"parry": 10.0,
+							"sword": 10.0
+						}
+					},
+					"spirit": {
+						"_current": 100.0,
+						"_effective": 100.0,
+						"_maximum": 100.0,
+						"current": 100.0,
+						"effective": 100.0,
+						"maximum": 100.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.pines"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.digger.1.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.digger.1.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.digger.1",
+				"position": [
+					2236.0,
+					2558.0
+				],
+				"spawn": "native.south_slope.diggers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.digger.2.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.digger.2.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.digger.2",
+				"position": [
+					2304.0,
+					2562.0
+				],
+				"spawn": "native.south_slope.diggers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.seeker.1.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.seeker.1.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.seeker.1",
+				"position": [
+					2224.0,
+					2560.0
+				],
+				"spawn": "native.south_slope.seekers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 34.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"cloth": {
+							"_armor_type": "cloth",
+							"_item_definition_id": "es2:obj/cloth",
+							"_item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "cloth",
+							"item_definition_id": "es2:obj/cloth",
+							"item_instance_id": "<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 1.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 1.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 64000.0,
+				"character_id": "oldpine.south_slope.terraces.seeker.2.character",
+				"definition": "native.npc.slope_digger",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.terraces.seeker.2.character.loadout.0.0",
+						"es2:obj/cloth"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 110000.0,
+				"point": "oldpine.south_slope.terraces.seeker.2",
+				"position": [
+					2316.0,
+					2564.0
+				],
+				"spawn": "native.south_slope.seekers",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 16.0,
+						"composure_modifier": 0.0,
+						"constitution": 20.0,
+						"constitution_modifier": 0.0,
+						"courage": 20.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 14.0,
+						"karma_modifier": 0.0,
+						"personality": 14.0,
+						"personality_modifier": 0.0,
+						"spirituality": 14.0,
+						"spirituality_modifier": 0.0,
+						"strength": 22.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 200.0,
+						"_effective": 200.0,
+						"_maximum": 200.0,
+						"current": 200.0,
+						"effective": 200.0,
+						"maximum": 200.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 1200.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": true,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {
+							"dodge": 20.0,
+							"parry": 15.0,
+							"unarmed": 20.0
+						}
+					},
+					"spirit": {
+						"_current": 120.0,
+						"_effective": 120.0,
+						"_maximum": 120.0,
+						"current": 120.0,
+						"effective": 120.0,
+						"maximum": 120.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.terraces"
+			},
+			{
+				"age": 63.0,
+				"armor": {
+					"_equipped_by_slot": {
+						"boots": {
+							"_armor_type": "boots",
+							"_item_definition_id": "es2:d/snow/obj/sandals",
+							"_item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+							"_numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "boots",
+							"item_definition_id": "es2:d/snow/obj/sandals",
+							"item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+							"numeric_modifiers": {
+								"_armor": 0.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": 0.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": 0.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 0.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": 0.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": 0.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						},
+						"surcoat": {
+							"_armor_type": "surcoat",
+							"_item_definition_id": "es2:d/snow/obj/raincoat",
+							"_item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+							"_numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							},
+							"armor_type": "surcoat",
+							"item_definition_id": "es2:d/snow/obj/raincoat",
+							"item_instance_id": "<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+							"numeric_modifiers": {
+								"_armor": 2.0,
+								"_armor_vs_force": 0.0,
+								"_attack": 0.0,
+								"_composure": 0.0,
+								"_courage": 0.0,
+								"_defense": 0.0,
+								"_dodge": -2.0,
+								"_intelligence": 0.0,
+								"_karma": 0.0,
+								"_magic": 0.0,
+								"_move": 0.0,
+								"_personality": -1.0,
+								"_spells": 0.0,
+								"_unarmed": 0.0,
+								"armor": 2.0,
+								"armor_vs_force": 0.0,
+								"attack": 0.0,
+								"composure": 0.0,
+								"courage": 0.0,
+								"defense": 0.0,
+								"dodge": -2.0,
+								"intelligence": 0.0,
+								"karma": 0.0,
+								"magic": 0.0,
+								"move": 0.0,
+								"personality": -1.0,
+								"spells": 0.0,
+								"unarmed": 0.0
+							}
+						}
+					}
+				},
+				"body_weight": 56000.0,
+				"character_id": "oldpine.south_slope.foot.old_farmer.1.character",
+				"definition": "snow.npc.old_farmer",
+				"loadout": [
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.0.0",
+						"es2:d/snow/obj/raincoat"
+					],
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.1.0",
+						"es2:d/snow/obj/sandals"
+					],
+					[
+						"<scope>.oldpine.south_slope.foot.old_farmer.1.character.loadout.2.0",
+						"es2:obj/money/coin"
+					]
+				],
+				"map": "oldpine.south_slope",
+				"maximum_encumbrance": 90000.0,
+				"point": "oldpine.south_slope.foot.old_farmer.1",
+				"position": [
+					1656.0,
+					3452.0
+				],
+				"spawn": "native.south_slope.old_farmer",
+				"state": {
+					"affiliation": {
+						"class_id": "",
+						"entry_time_status": 0.0,
+						"entry_time_utc": 0.0,
+						"family_privileges": 0.0,
+						"family_title": "",
+						"has_family_rank": false
+					},
+					"applies": {},
+					"apprenticeship": {
+						"betrayer_count": 0.0,
+						"legacy_master_name": "",
+						"master_teacher_id": ""
+					},
+					"asked_topics": {},
+					"attributes": {
+						"bellicosity": 0.0,
+						"composure": 10.0,
+						"composure_modifier": 0.0,
+						"constitution": 24.0,
+						"constitution_modifier": 0.0,
+						"courage": 25.0,
+						"courage_modifier": 0.0,
+						"force_factor": 0.0,
+						"intelligence": 16.0,
+						"intelligence_modifier": 0.0,
+						"karma": 17.0,
+						"karma_modifier": 0.0,
+						"personality": 11.0,
+						"personality_modifier": 0.0,
+						"spirituality": 29.0,
+						"spirituality_modifier": 0.0,
+						"strength": 18.0,
+						"strength_modifier": 0.0
+					},
+					"bounty": {
+						"active": -1.0,
+						"places": [],
+						"refill_ms": [],
+						"serial": 0.0,
+						"tiers": []
+					},
+					"conditions": {
+						"_conditions": {}
+					},
+					"counters": {},
+					"deeds": [],
+					"equipment": {
+						"_primary_weapon": null,
+						"_secondary_weapon": null
+					},
+					"essence": {
+						"_current": 70.0,
+						"_effective": 70.0,
+						"_maximum": 70.0,
+						"current": 70.0,
+						"effective": 70.0,
+						"maximum": 70.0
+					},
+					"family": {
+						"family_id": "",
+						"generation": 0.0
+					},
+					"gender": "男性",
+					"ghost": false,
+					"insights": {},
+					"journal": {},
+					"known_items": {},
+					"known_moves": {},
+					"marks": {},
+					"milestones": {},
+					"progression": {
+						"berserk_warned": false,
+						"combat_experience": 20.0,
+						"gain_carry": 0.0,
+						"kills": 0.0,
+						"potential": 0.0,
+						"potential_spent": 0.0,
+						"score": 0.0
+					},
+					"quest": {
+						"current": null,
+						"factor": 0.0,
+						"finished": 0.0,
+						"remaining_ms": 0.0
+					},
+					"quests": {},
+					"recovery": {
+						"atman": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"food": 0.0,
+						"inner_force": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"mana": {
+							"current": 0.0,
+							"maximum": 0.0
+						},
+						"water": 0.0
+					},
+					"roads": {},
+					"seen_npcs": {},
+					"skills": {
+						"_has_learned_mapping": false,
+						"_has_skills_mapping": false,
+						"_learned_progress": {},
+						"_loadout": {
+							"_enabled_skills": {}
+						},
+						"_raw_levels": {}
+					},
+					"spirit": {
+						"_current": 265.0,
+						"_effective": 265.0,
+						"_maximum": 265.0,
+						"current": 265.0,
+						"effective": 265.0,
+						"maximum": 265.0
+					},
+					"timed_applies": {
+						"_entries": [],
+						"_held": {}
+					},
+					"vendetta": {},
+					"visited_maps": {},
+					"vitality": {
+						"_current": 220.0,
+						"_effective": 220.0,
+						"_maximum": 220.0,
+						"current": 220.0,
+						"effective": 220.0,
+						"maximum": 220.0
+					},
+					"waypoint_map": "",
+					"waypoint_zone": ""
+				},
+				"zone": "oldpine.south_slope.foot"
 			}
 		]
 	}

@@ -101,8 +101,10 @@ func _test_scene_spawn_and_authored_data(tree: SceneTree) -> void:
 	_assert_true(controller.find_children("ResetButton", "Button", true, false).is_empty(), "persisted Old Pine hierarchy excludes obsolete Reset control")
 	_assert_true(controller.session.shared_ui() != null, "world HUD initializes")
 	# The world edge and forest obstacles are terrain tiles now, not StaticBody2D shapes.
-	_assert_true(TerrainProbe.blocks_at(controller, Vector2(450.0, 1112.0)), "the pines close the slope's south end")
-	_assert_true(controller.player_body.test_move(Transform2D(0.0, Vector2(450.0, 1070.0)), Vector2(0.0, 60.0)), "the slope's end physically stops the player")
+	# The slope's south end is a way on since 路乙 (DECISIONS「老松岭南坡」): the pines close its sides, and the map's edge beyond the way down.
+	_assert_true(not TerrainProbe.blocks_at(controller, Vector2(450.0, 1112.0)) and TerrainProbe.blocks_at(controller, Vector2(300.0, 1112.0)) and TerrainProbe.blocks_at(controller, Vector2(700.0, 1112.0)), "the slope runs on south between the pines")
+	_assert_true(TerrainProbe.blocks_at(controller, Vector2(450.0, 1260.0)), "the pines close the map beyond the way down to the south slope")
+	_assert_true(controller.player_body.test_move(Transform2D(0.0, Vector2(450.0, 1112.0)), Vector2(-200.0, 0.0)), "the pines physically bound the slope's west side")
 	_assert_eq(TerrainProbe.terrain_at(controller, Vector2(-100.0, -200.0)), "forest", "forest obstacle is drawn between the approach and the clearing")
 	_assert_true(controller.player_body.test_move(Transform2D(0.0, Vector2(60.0, 400.0)), Vector2(-150.0, 0.0)), "forest obstacle physically bounds the clearing's west edge")
 	# The 2D camera follows the player until the map's voxel view, a frame later, takes over.

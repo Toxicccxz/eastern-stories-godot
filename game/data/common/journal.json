@@ -626,7 +626,8 @@
 				"d/choyin/npc/shadow.c",
 				"d/choyin/npc/obj/blade.c",
 				"d/choyin/npc/obj/amulet.c",
-				"d/choyin/npc/obj/red_guay.c"
+				"d/choyin/npc/obj/red_guay.c",
+				"native: 路乙「老松岭南坡」(计划 build/plans/路_计划.md §3.3: 烧纸的老农 — a clue for one who never began 志怪甲; d/choyin/n_gate.c, d/choyin/npc/ghost.c)"
 			],
 			"entries": [
 				{
@@ -658,6 +659,13 @@
 						}
 					},
 					"text": "卖包子的说，将军庙门口那个耳背的老太婆，一年里只有入秋的一天不出摊，回来时指甲缝里都是土。"
+				},
+				{
+					"id": "farmer",
+					"when": {
+						"mark": "听了烧纸老农的话"
+					},
+					"text": "北门外烧纸的老农说，北门夜里常有个影子转来转去，是当年跟着将军来的兵。他爷爷那一辈人讲，只见将军带着兵从北门进去，没见他出来。"
 				},
 				{
 					"id": "statue",
@@ -1215,6 +1223,8 @@
 					"text": "天刚亮的时候，你在官道的路亭里打坐，气息比平日顺了许多。"
 				}
 			]
-		}
+		},
+		{"id": "oldpine.south_slope.pool", "title": "南坡的潭子", "region": "老松岭", "lore": true, "sources": ["native: 路乙「老松岭南坡」(计划 build/plans/路_计划.md §3 §4, owner 2026-12-10「都照推荐」; DECISIONS「老松岭南坡」) — the hidden pool (§3.4) and its falls (练功的地方的第一次)", "d/oldpine/spath2.c", "d/oldpine/riverbank1.c"], "entries": [{"id": "told", "when": {"mark": "南坡的潭子"}, "text": "老松岭南坡的松林里，顺着水声往东，有一条灌木遮住的小径。"}, {"id": "found", "when": {"zone": "oldpine.south_slope.pool"}, "text": "小径尽头是一个石潭，山涧的水从石坎上跌下来。潭边有人垒过灶，石壁上有一个叠一个的掌印。"}, {"id": "falls", "final": true, "when": {"mark": "瀑下练掌"}, "text": "你站在南坡潭子的瀑布底下练掌，水砸着手，每一掌的劲都比平日匀。"}]},
+		{"id": "oldpine.south_slope.tassel", "title": "半截白缨", "region": "老松岭", "lore": true, "sources": ["native: 路乙「老松岭南坡」(计划 build/plans/路_计划.md §3 §4, owner 2026-12-10「都照推荐」; DECISIONS「老松岭南坡」) — 只进见闻 (§3.4, §8 第 4 条, 续写)", "d/choyin/npc/sergeant.c", "docs/design/剧情总纲.md §3 第五章"], "entries": [{"id": "seen", "when": {"mark": "看过荒龛的白缨"}, "text": "老松岭南坡半道有一座荒掉的小龛，龛后压着半截朽了的白缨。不知是谁丢的。"}, {"id": "whose", "when": {"all": [{"mark": "看过荒龛的白缨"}, {"mark": "陈显祖认了"}]}, "text": "陈显祖是二十年前老松岭那队白衣武官里走到半路跑掉的那一个。南坡荒龛后面那半截白缨，多半是他下山时摘下来扔掉的——这只是猜的，没有人能作证。"}]}
 	]
 }

@@ -389,6 +389,7 @@ static func spawn_from_record(reader: ContentRecordReader) -> NpcSpawnDefinition
 	definition.with_once(reader.boolean("once", false))
 	definition.with_pacing(StringName(reader.text("pacing")))
 	definition.with_cleared_mark(reader.text("cleared_mark"))
+	definition.with_stays(reader.boolean("stays", false))
 	definition.with_same_person(StringName(reader.text("same_person")))
 	definition.with_presence(_presence(reader, "present"), _presence(reader, "until"))
 	definition.with_native_resident(reader.boolean("resident", false))

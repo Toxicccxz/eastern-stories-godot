@@ -827,6 +827,24 @@
 			},
 			"gender": "男性",
 			"attributes": { "str": 24, "cor": 18, "int": 22, "spi": 18, "cps": 20, "per": 20, "con": 24, "kar": 12 }
+		},
+		{
+			"id": "snow.npc.old_farmer",
+			"legacy_source": "d/snow/npc/old_farmer.c",
+			"name": "老农夫",
+			"aliases": ["old farmer", "farmer"],
+			"gender": "男性",
+			"age": 63,
+			"long": "你看到一位面色黝黑的农夫。\n",
+			"combat_exp": 20,
+			"attitude": "friendly",
+			"carry": [
+				{ "item": "es2:d/snow/obj/raincoat", "source": "d/snow/npc/obj/raincoat.c", "equip": "wear" },
+				{ "item": "es2:d/snow/obj/sandals", "source": "d/snow/npc/obj/sandals.c", "equip": "wear" },
+				{ "item": "es2:obj/money/coin", "source": "obj/money/coin.c", "amount": 20 }
+			],
+			"chat_chance_combat": 50,
+			"chat_msg_combat": ["农夫叫道：杀人哪！杀人哪！\n", "农夫叫道：有土匪哪！光天化日下打劫哪！\n", { "action": "surrender" }]
 		}
 	]
 }

@@ -258,6 +258,7 @@
 		"native.npc.road_runaway": {"mode": "still", "pose": "sit_ground"},
 		"native.npc.runaway_helper": {"mode": "wander", "radius": 48},
 		"native.npc.road_soldier": "still",
-		"native.npc.road_pedlar": "still"
+		"native.npc.road_pedlar": "still",
+		"native.npc.slope_digger": "still"
 	}
 }

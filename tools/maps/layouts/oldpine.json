@@ -1,12 +1,12 @@
 {
   "maps": {
     "outdoor": {
-      "note": "老松林, laid out as the rooms describe themselves and as their climbs land (DECISIONS「老松林按原文方位排布」): the forest path from Snow (npath1-3) runs south and turns east to the round clearing with the great pine in its middle (clearing); three ways leave it, east, west and south (clearing.c), the sign by the south one, where the straight slope runs down south, high in the north and low in the south (spath1-4, a dead end); east the path to the mossy stone bridge over the gorge that runs south from the waterfall north of the bridge, and the strip at the foot of the cliff beyond it (epath3) with the broken plank road up the cliff (epath3.c: 一条破旧的栈道沿著山壁通往山上). On the high ground east of the gorge one trodden way runs between the pines (DECISIONS「老松林的林径与藏起来的寨门」: no maze): from pine1, at the plank road's top, south to the cliffside on the same edge, above the gorge; north into the deep pines (pine3-6), round to pine7's hollow and down to cliffdown on the west edge, above epath3; east to the thicket (the door oldpine.pine.thicket, found by the knife marks) and on to the keep's hidden gate (keep1) and the stockade (keep2: sandbags and stone piles, the stakes; keep3: the bear skin and three chairs, braziers, locked chests, the pit).",
+      "note": "老松林, laid out as the rooms describe themselves and as their climbs land (DECISIONS「老松林按原文方位排布」): the forest path from Snow (npath1-3) runs south and turns east to the round clearing with the great pine in its middle (clearing); three ways leave it, east, west and south (clearing.c), the sign by the south one, where the straight slope runs down south, high in the north and low in the south (spath1-4: ES2's dead end; since 路乙 it runs on to the south slope and 乔阴, DECISIONS「老松岭南坡」); east the path to the mossy stone bridge over the gorge that runs south from the waterfall north of the bridge, and the strip at the foot of the cliff beyond it (epath3) with the broken plank road up the cliff (epath3.c: 一条破旧的栈道沿著山壁通往山上). On the high ground east of the gorge one trodden way runs between the pines (DECISIONS「老松林的林径与藏起来的寨门」: no maze): from pine1, at the plank road's top, south to the cliffside on the same edge, above the gorge; north into the deep pines (pine3-6), round to pine7's hollow and down to cliffdown on the west edge, above epath3; east to the thicket (the door oldpine.pine.thicket, found by the knife marks) and on to the keep's hidden gate (keep1) and the stockade (keep2: sandbags and stone piles, the stakes; keep3: the bear skin and three chairs, braziers, locked chests, the pit).",
       "file": "oldpine_outdoor.tscn",
       "draw": {
         "technique": "canvas",
         "base": "forest",
-        "bounds": [-768, -544, 3808, 1216],
+        "bounds": [-768, -544, 3808, 1312],
         "names": {
           "oldpine.outdoor.north_approach": "NorthApproach",
           "oldpine.outdoor.central_clearing": "CentralClearing",
@@ -23,7 +23,7 @@
         "zones": {
           "oldpine.outdoor.north_approach": [-700, -500, 0, 300, "forest_floor"],
           "oldpine.outdoor.central_clearing": [0, 0, 900, 600, "grass"],
-          "oldpine.outdoor.slope": [0, 600, 900, 1100, "forest_floor"],
+          "oldpine.outdoor.slope": [0, 600, 900, 1248, "forest_floor"],
           "oldpine.outdoor.east_bridge": [900, 0, 1520, 600, "forest_floor"],
           "oldpine.outdoor.pine_cliff_edge": [1520, -500, 2100, 260, "forest_floor"],
           "oldpine.outdoor.pine_entrance": [1520, 260, 2596, 700, "forest_floor"],
@@ -35,7 +35,7 @@
         "lines": {
           "roads": [
             [[-352, -520, 22, 88, 88, 6, "npath1: from Snow's road into the tall pines"], [-352, -380, 22, 88, 88, 10], [-340, -240, 22, 88, 88, 12], [-312, -110, 22, 88, 88, 12, "npath2: birdsong in the pines"], [-250, 0, 22, 88, 88, 10], [-160, 110, 22, 88, 88, 10, "npath3: the pines grow short and thin"], [-40, 196, 22, 88, 88, 8], [100, 262, 22, 88, 88, 6], [270, 300, 20, 88, 88, 2, "into the clearing"]],
-            [[480, 520, 20, 96, 96, 2, "spath1: many footprints"], [470, 620, 22, 96, 96, 8], [454, 730, 24, 112, 112, 8], [450, 860, 24, 112, 112, 8, "spath2-4: a straight slope, high in the north, low in the south"], [450, 960, 24, 100, 100, 8], [450, 1020, 20, 72, 72, 6, "spath4: the end of the way"]],
+            [[480, 520, 20, 96, 96, 2, "spath1: many footprints"], [470, 620, 22, 96, 96, 8], [454, 730, 24, 112, 112, 8], [450, 860, 24, 112, 112, 8, "spath2-4: a straight slope, high in the north, low in the south"], [450, 960, 24, 100, 100, 8], [450, 1020, 22, 80, 80, 6, "spath4"], [454, 1110, 22, 80, 80, 6], [450, 1204, 20, 72, 72, 4, "spath4.c's south exit, commented out in ES2: on down the south slope to 乔阴 (native, 路乙; DECISIONS「老松岭南坡」)"]],
             [[850, 300, 20, 88, 88, 2, "out of the clearing east"], [960, 304, 22, 88, 88, 4, "epath1: knife marks on the pines"], [1060, 304, 24, 88, 88, 4], [1112, 304, 24, 72, 72, 0, "the bridge's west end"]],
             [[1368, 304, 24, 72, 72, 0, "the bridge's east end"], [1430, 300, 22, 72, 72, 8, "epath3: wet footprints, the forest's edge"], [1424, 200, 18, 72, 72, 8], [1430, 140, 18, 72, 72, 6]],
             [[1430, 300, 18, 72, 72, 8], [1426, 380, 18, 72, 72, 6], [1430, 420, 16, 72, 72, 4]],
@@ -132,7 +132,7 @@
               ["blocked", 512, 528, 528, 544, "the sign by the south way, to the bandits' slope (clearing.c: 往南的小路旁竖著一个牌子)", {"look": {"kind": "notice_post", "text": "官府告示：此处常有歹人出没。"}}],
               ["blocked", -256, -368, -208, -336, "the 温 family's grave mound (native, 师娘彩蛋第二批 Z3: 温芦雪's mother's family, five generations of daughters)", {"look": {"kind": "mound", "colors": ["6e5a3a", "7a6442", "5e4c30"]}}],
               ["blocked", -240, -336, -224, -320, "its stone, washed pale by the rain", {"look": {"kind": "stele", "text": "温氏之墓", "height": 1.2, "colors": ["8a8a80", "96968c", "727268"]}}],
-              ["blocked", 288, 224, 304, 240, "the waypost by the west way (native, 老松林可读化: the clearing's three ways)", {"look": {"kind": "notice_post", "text": "西·雪亭镇  东·小石桥  南·下坡道", "paper": "cbbb90"}}]
+              ["blocked", 288, 224, 304, 240, "the waypost by the west way (native, 老松林可读化: the clearing's three ways)", {"look": {"kind": "notice_post", "text": "西·雪亭镇  东·小石桥  南·乔阴县城", "paper": "cbbb90"}}]
             ]
           },
           {
@@ -312,6 +312,20 @@
             "shape": "Rect_32_64"
           },
           {
+            "node": "passage",
+            "name": "SouthSlopePassage",
+            "id": "oldpine.spath4.south",
+            "at": [450, 1216],
+            "shape": "Rect_160_32"
+          },
+          {
+            "node": "caption",
+            "name": "SouthSlopeLabel",
+            "at": [520, 1190],
+            "text": "南 · 乔阴县城",
+            "size": 14
+          },
+          {
             "generated": "doors"
           }
         ],
@@ -450,6 +464,11 @@
             "name": "OutdoorKeepYardKeepHallReturn",
             "at": [3280, 480],
             "id": "oldpine.outdoor.keep_yard.keep_hall_return"
+          },
+          {
+            "name": "SlopeSouthReturn",
+            "at": [450, 1136],
+            "id": "oldpine.outdoor.slope.south_return"
           }
         ],
         "interactions": [
@@ -1499,6 +1518,307 @@
           }
         ],
         "interactions": []
+      }
+    },
+    "south_slope": {
+      "note": "老松岭南坡 (native map, 路乙; DECISIONS「老松岭南坡」): the way ES2 half-built from 老松岭's slope (spath4.c: its south exit commented out) down to 乔阴's 北门 (n_gate.c: its north exit commented out; doc/help/plan: 从老松林往南，穿过一片山坡地). The yellow road zigzags down between tall pines (three bends: an axe-scarred pine at each), the 山涧 loud east of the trees; at the second bend a thicket hides the trodden way to the pool under the falls (the door oldpine.south_slope.thicket, found by the water's sound or by the 樵夫's word). Below, the pines thin into terraced plots between stone bunds, three earth-walled farmhouses by the road, the stream led into the top plot; at the foot the 土地龛 under a crooked locust, and the 北门 south. About 6400 px of road: a little over half a minute's walk.",
+      "file": "oldpine_south_slope.tscn",
+      "draw": {
+        "technique": "canvas",
+        "base": "forest",
+        "bounds": [0, 0, 3072, 3840],
+        "names": {"oldpine.south_slope.pool": "SouthPool", "oldpine.south_slope.pines": "SouthPines", "oldpine.south_slope.terraces": "SouthTerraces", "oldpine.south_slope.foot": "SouthFoot"},
+        "zones": {
+          "oldpine.south_slope.pool": [2112, 32, 3040, 1408, "riverbank"],
+          "oldpine.south_slope.pines": [32, 32, 2112, 2304, "forest_floor"],
+          "oldpine.south_slope.terraces": [32, 2304, 3040, 3200, "grass"],
+          "oldpine.south_slope.foot": [32, 3200, 3040, 3808, "grass"]
+        },
+        "lines": {
+          "road": [
+            [
+              [1504, 40, 28, 96, 96, 8, "the yellow road comes down off 老松岭's slope (spath4.c's south exit, commented out in ES2)"],
+              [1500, 200, 28, 96, 96, 8],
+              [1440, 380, 28, 96, 96, 8],
+              [1300, 540, 28, 96, 96, 8],
+              [1100, 690, 28, 96, 96, 8],
+              [930, 810, 28, 96, 96, 8, "the first bend: old axe scars on the pines at every corner"],
+              [880, 930, 28, 96, 96, 8],
+              [960, 1050, 28, 96, 96, 8],
+              [1160, 1150, 28, 96, 96, 8],
+              [1420, 1230, 28, 96, 96, 8],
+              [1660, 1310, 28, 96, 96, 8],
+              [1820, 1390, 28, 96, 96, 8, "the second bend: the water east of the trees is loud here"],
+              [1860, 1500, 28, 96, 96, 8],
+              [1780, 1610, 28, 96, 96, 8],
+              [1560, 1700, 28, 96, 96, 8],
+              [1300, 1780, 28, 96, 96, 8],
+              [1060, 1850, 28, 96, 96, 8],
+              [900, 1940, 28, 96, 96, 8, "the third bend: the ruined niche"],
+              [850, 2060, 28, 96, 96, 8],
+              [930, 2170, 28, 96, 96, 8],
+              [1140, 2230, 28, 96, 96, 8],
+              [1420, 2270, 28, 96, 96, 8],
+              [1660, 2310, 28, 96, 96, 8],
+              [1800, 2400, 28, 56, 56, 8, "the pines thin: the terraces begin"],
+              [1840, 2540, 28, 56, 56, 8],
+              [1760, 2680, 28, 56, 56, 8],
+              [1580, 2780, 28, 56, 56, 8],
+              [1400, 2860, 28, 56, 56, 8],
+              [1300, 2980, 28, 56, 56, 8],
+              [1320, 3120, 28, 56, 56, 8],
+              [1420, 3260, 28, 88, 88, 8, "the slope's foot: the road runs level"],
+              [1472, 3420, 28, 88, 88, 8],
+              [1472, 3600, 28, 88, 88, 8],
+              [1472, 3790, 28, 88, 88, 8, "to 乔阴's 北门 (n_gate.c's north exit, commented out in ES2)"]
+            ]
+          ],
+          "trail": [
+            [
+              [1880, 1404, 12, 48, 48, 4, "the trodden way through the thicket toward the water (the 樵夫's: 顺着水声往东钻)"],
+              [1996, 1372, 12, 44, 44, 4],
+              [2112, 1330, 12, 40, 40, 2, "the thicket (the door)"],
+              [2228, 1262, 12, 44, 44, 4],
+              [2330, 1172, 12, 48, 48, 4],
+              [2400, 1090, 12, 56, 56, 4, "out onto the pool's shore"]
+            ]
+          ],
+          "bunds": [
+            [
+              [1840, 2540, 0, 30, 30, 0, "a bund east off the road between two plots (south_terraces: 埂上踩出来的小路只容一个人走)"],
+              [2040, 2552, 0, 30, 30, 0],
+              [2260, 2560, 0, 34, 34, 0, "where the lanterns are, some nights"],
+              [2440, 2584, 0, 30, 30, 0]
+            ],
+            [
+              [1400, 2860, 0, 30, 30, 0, "a bund west off the road"],
+              [1180, 2850, 0, 30, 30, 0],
+              [960, 2836, 0, 32, 32, 0],
+              [760, 2880, 0, 30, 30, 0]
+            ],
+            [
+              [1760, 2680, 0, 30, 30, 0, "and one down between the lower plots, east"],
+              [1960, 2760, 0, 30, 30, 0],
+              [2140, 2880, 0, 30, 30, 0],
+              [2200, 3040, 0, 30, 30, 0]
+            ]
+          ],
+          "stream_top": [
+            [
+              [2640, 24, 22, 22, 22, 6, "the 山涧 that falls through 老松岭's gorge, come down the mountain's east side (spath2.c–spath4.c: 东边传来流水的声音)"],
+              [2600, 260, 22, 22, 22, 6],
+              [2550, 520, 22, 22, 22, 6],
+              [2524, 740, 20, 20, 20, 2],
+              [2516, 880, 18, 18, 18, 0, "over the ledge: the falls"]
+            ]
+          ],
+          "stream": [
+            [
+              [2536, 1050, 18, 18, 18, 2, "out of the pool's south lip"],
+              [2570, 1200, 20, 20, 20, 6],
+              [2620, 1400, 20, 20, 20, 8],
+              [2676, 1700, 22, 22, 22, 8],
+              [2700, 2000, 22, 22, 22, 8],
+              [2664, 2300, 22, 22, 22, 8, "past the top of the fields: a channel leads it into the highest plot"],
+              [2604, 2600, 22, 22, 22, 8],
+              [2624, 2900, 24, 24, 24, 8],
+              [2700, 3200, 24, 24, 24, 8],
+              [2800, 3500, 24, 24, 24, 8],
+              [2910, 3840, 24, 24, 24, 6, "on toward 乔阴's moat"]
+            ]
+          ],
+          "channel": [
+            [
+              [2664, 2330, 8, 8, 8, 0, "the channel into the top plot"],
+              [2500, 2400, 8, 8, 8, 0],
+              [2360, 2420, 8, 8, 8, 0]
+            ]
+          ]
+        },
+        "steps": [
+          {
+            "op": "blobs",
+            "note": "rock: the ledge the falls come over, outcrops on the slope's inner corners",
+            "kind": "cliff",
+            "amp": 0.18,
+            "seed": [0.011, 0.007],
+            "blobs": [
+              [2520, 600, 420, 250, "the mountain's east shoulder above the pool"],
+              [420, 420, 300, 240, "the slope's steep west side, above the first bend"],
+              [1420, 760, 190, 110, "the rock the first leg comes round"],
+              [1380, 1500, 240, 80, "between the second and third legs"],
+              [1360, 2050, 230, 70, "between the third and fourth"],
+              [300, 1500, 180, 300, "the west face"]
+            ]
+          },
+          {"op": "freeze"},
+          {
+            "op": "blobs",
+            "note": "open ground under the pines: the bends, a glade at the top, the fields' yards, the shrine's green, the apron before the 北门",
+            "amp": 0.15,
+            "seed": [0.013, 0.009],
+            "blobs": [
+              [1470, 210, 150, 110, "where the road comes off the upper slope: the 路标"],
+              [790, 840, 150, 116, "the first bend's outer side: where the 樵夫 is stopped"],
+              [1420, 1200, 110, 70, "a place to rest on the second leg"],
+              [1900, 1400, 140, 100, "the second bend: the water's sound"],
+              [800, 1990, 150, 110, "the third bend: the 荒龛"],
+              [1830, 2380, 130, 90, "the fourth: the fields open below"],
+              [1480, 2720, 170, 80, "the first farmhouse's yard"],
+              [1470, 3000, 110, 90, "the second's"],
+              [1140, 3040, 110, 60, "the store's"],
+              [1640, 3450, 170, 110, "the 土地龛's green under the locust"],
+              [1472, 3660, 220, 120, "the apron outside the 北门"],
+              [1240, 3400, 120, 90, "the road's west verge at the foot: a field's edge"]
+            ]
+          },
+          {"op": "blobs", "note": "the pool's shore", "amp": 0.12, "seed": [0.012, 0.01], "blobs": [[2470, 1010, 236, 186, "溪上潭: moss on the stones (south_pool)"]]},
+          {"op": "lines", "group": "road"},
+          {"op": "lines", "group": "trail"},
+          {"op": "lines", "group": "bunds"},
+          {"op": "blobs", "kind": "shallow_water", "only": ["riverbank"], "amp": 0.1, "blobs": [[2512, 962, 150, 108, 0.6, "the pool: 清得见底，不过齐腰深"]]},
+          {"op": "blobs", "note": "the ledge over the pool's north side", "kind": "cliff", "amp": 0.08, "seed": [0.01, 0.006], "blobs": [[2520, 760, 320, 108]]},
+          {"op": "lines", "group": "stream_top", "kind": "water"},
+          {"op": "lines", "group": "stream", "kind": "water"},
+          {"op": "lines", "group": "channel", "kind": "water"},
+          {
+            "op": "fill",
+            "fills": [
+              ["blocked", 1392, 208, 1424, 240, "the pine the 路标 is nailed to (doc/help/plan: 见松树下的路标)", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 0}}],
+              ["blocked", 1424, 224, 1472, 240, "the 路标 (native, 路乙): 往南 乔阴县城 / 往北 老松岭 雪亭镇; a knife drawn under it in charcoal, scraped out with a stone", {"look": {"kind": "notice_post", "text": "南 乔阴县城  北 老松岭 雪亭镇", "paper": "a89060", "tilt": -0.05, "worn": 0.3, "colors": ["5e4a34", "6e5840", "8a7352"]}}],
+              ["blocked", 736, 736, 768, 768, "the first bend's pine, an old axe scar and a new cut bleeding resin (路上的事「柴税」)", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 1}}],
+              ["blocked", 688, 880, 720, 912, "a stump the 樵夫 splits on, his axe left in it", {"look": {"kind": "stump", "axe": true, "height": 0.5}}],
+              ["blocked", 640, 800, 688, 832, "cut wood stacked to dry at the bend", {"look": {"kind": "firewood", "layers": 3}}],
+              ["blocked", 1392, 1136, 1424, 1168, "a rock to sit on half way down the second leg", {"look": {"kind": "boulder", "colors": ["7c786a", "8a8676"], "lichen": 0.4}}],
+              ["blocked", 1904, 1280, 1936, 1312, "the second bend's pine", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 2}}],
+              ["blocked", 1968, 1456, 2000, 1488, {"look": {"kind": "boulder", "colors": ["6e6a5c", "7c786a"], "lichen": 0.5}}],
+              ["blocked", 720, 1856, 752, 1888, "the third bend's pine", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 3}}],
+              ["blocked", 704, 1952, 736, 1984, "半坡的荒龛 (native, 路乙 §3.4): a little shrine of piled stone, half its top fallen in, the image broken at the waist; half a rotted white tassel under a stone behind it", {"look": {"kind": "shrine_niche", "broken": true, "roof": "6e6a5e", "base": 0.4, "plinth": "66625a", "robe": "8a8478", "cloth": "8c8474", "wood": "5a4a36"}}],
+              ["blocked", 672, 2016, 704, 2048, "stones fallen from its top", {"look": {"kind": "rubble", "count": 6, "colors": ["7a766a", "8a867a", "66625a"]}}],
+              ["blocked", 1856, 2272, 1888, 2304, "the last of the tall pines, at the fields' top", {"look": {"kind": "tree", "species": "tall_pine", "marks": true, "variant": 4}}],
+              ["forest", 2096, 1216, 2128, 1296, "brush north of the gap"],
+              ["path", 2096, 1296, 2128, 1360, "the gap the door stands in (terrain_tilemap_test: a door covers walkable cells, wall to wall)"],
+              ["forest", 2096, 1360, 2128, 1456, "brush south of it"],
+              ["blocked", 2304, 944, 2336, 976, "the 石灶 somebody piled on the pool's west shore, its ash long cold (south_pool: 有人用石块垒过一个灶)", {"look": {"kind": "hearth", "fire": "none", "colors": ["6e6c62", "7c7a6e", "5c5a52"]}}],
+              ["blocked", 2640, 928, 2688, 976, "boulders on the pool's east shore, green with moss", {"look": {"kind": "boulder", "colors": ["5e6a58", "6a7662", "76826c"], "lichen": 0.7, "lichen_color": "5c7a46"}}],
+              ["blocked", 2352, 1104, 2384, 1136, {"look": {"kind": "boulder", "colors": ["66705e", "727c68"], "lichen": 0.6, "lichen_color": "5c7a46"}}],
+              ["wall_wood", 1392, 2560, 1552, 2656, "a farmhouse of earth walls under thatch, north-west of the road (south_terraces: 几间土墙茅顶的农舍)"],
+              ["wall_wood", 1488, 2944, 1632, 3040, "a second, east of the road lower down"],
+              ["wall_wood", 1008, 2976, 1120, 3056, "a third, smaller, west of the road: a store for tools and straw"],
+              ["blocked", 1568, 2576, 1632, 2608, "firewood stacked under the first house's eave (门口晒着柴)", {"look": {"kind": "firewood", "layers": 4}}],
+              ["blocked", 1344, 2672, 1392, 2688, "radish strips drying on a rack by the door (门口晒着柴和萝卜干)", {"look": {"kind": "drying_rack", "tiers": 2, "wood": "6a5238", "colors": ["d8c8a0", "c8b488", "e0d2ac", "b8a070"]}}],
+              ["blocked", 1568, 2640, 1600, 2672, "its water vat", {"look": {"kind": "water_vat", "glaze": "5a4a3a", "lid": false}}],
+              ["blocked", 1648, 2960, 1696, 3008, "straw stacked beside the second house", {"look": {"kind": "haystack", "tiers": 3, "fork": true}}],
+              ["blocked", 1440, 3056, 1488, 3072, "its rack: more radish, a string of peppers", {"look": {"kind": "drying_rack", "tiers": 1, "wood": "6a5238", "colors": ["d8c8a0", "b84a30", "e0d2ac", "a83a26"]}}],
+              ["blocked", 1136, 2992, 1168, 3024, "a millstone by the store", {"look": {"kind": "millstone"}}],
+              ["blocked", 1632, 3056, 1680, 3088, "the second house's hens", {"look": {"kind": "chicken_coop", "eggs": true}}],
+              ["blocked", 2272, 2592, 2304, 2624, "路上的事「夜里田埂上的灯」 (native, 路乙): the patch of new-turned earth beside the bund, while what was buried is still in it (stage prop, DECISIONS「舞台道具」)", {"look": {"kind": "mound", "height": 0.22, "grass": "5e4a32", "colors": ["5a4630", "66503a", "4e3c28"], "present": {"all": [{"any": [{"happening": "oldpine.south_slope/earth"}, {"all": [{"happening": "oldpine.south_slope/lamps"}, {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}, {"all": [{"mark": "埋东西的倒了"}, {"not": {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}]}}]}, {"mark": "田埂上埋了东西"}, {"not": {"phase": ["night", "midnight"]}}]}]}]}, {"not": {"any": [{"mark": "挖了油布包"}, {"mark": "田埂的坑空了"}]}}]}}}],
+              ["blocked", 2272, 2592, 2304, 2624, "the same patch dug open and empty", {"look": {"kind": "dig_pit", "depth": 0.5, "colors": ["5a4630", "4a3a26", "3c2e1e"], "present": {"any": [{"mark": "挖了油布包"}, {"mark": "田埂的坑空了"}]}}}],
+              ["blocked", 1632, 3376, 1680, 3408, "the 土地龛 under the crooked locust (native, 路乙; south_foot: 一座半人高的土地龛，龛檐上压着几块瓦)", {"look": {"kind": "shrine_niche", "broken": false, "base": 0.45, "plinth": "7e7a70", "roof": "5e5c56", "wood": "5a4030", "cloth": "c89a92", "robe": "9d6a3c"}}],
+              ["blocked", 1696, 3392, 1712, 3408, "its 香炉 (south_foot: 香炉里的灰是新的)", {"look": {"kind": "incense_burner", "bronze": "5a5248", "lit": true}}],
+              ["blocked", 1712, 3344, 1744, 3376, "the 歪脖子老槐 (south_foot)", {"look": {"kind": "tree", "species": "locust", "variant": 2, "scale": 1.25}}],
+              ["blocked", 1280, 3632, 1296, 3648, "the stone that says whose ground this is", {"look": {"kind": "boundary_stone", "text": "乔阴", "colors": ["8a8a82", "98988e", "74746c"]}}],
+              ["blocked", 1600, 3680, 1648, 3696, "the sign outside the 北门 (native, 路乙)", {"look": {"kind": "notice_post", "text": "北 老松岭 雪亭镇  南 乔阴县城", "paper": "b89a6a", "tilt": 0.04, "colors": ["5e4a34", "6e5840", "8a7352"]}}]
+            ]
+          },
+          {
+            "op": "blobs",
+            "note": "lone pines in the road's verges",
+            "kind": "forest",
+            "only": ["forest_floor"],
+            "amp": 0.2,
+            "seed": [0.01, 0.003],
+            "blobs": [
+              [1600, 330, 14, 14],
+              [1330, 430, 14, 14],
+              [1210, 720, 12, 12],
+              [1010, 640, 14, 14],
+              [1060, 1170, 14, 14],
+              [1300, 1130, 12, 12],
+              [1560, 1210, 14, 14],
+              [1700, 1400, 12, 12],
+              [1660, 1740, 14, 14],
+              [1420, 1680, 12, 12],
+              [1180, 1880, 14, 14],
+              [1010, 2120, 12, 12],
+              [1300, 2190, 14, 14],
+              [1540, 2360, 12, 12]
+            ]
+          },
+          {"op": "clip"},
+          {"op": "separate"},
+          {"op": "drop_pockets", "from": "NorthEntry"}
+        ],
+        "reach_from": "NorthEntry",
+        "caption_near": {
+          "oldpine.south_slope.pines": [1180, 1000],
+          "oldpine.south_slope.pool": [2300, 1090],
+          "oldpine.south_slope.terraces": [1560, 2740],
+          "oldpine.south_slope.foot": [1560, 3560]
+        }
+      },
+      "scene": {
+        "style": "map",
+        "root": "OldPineSouthSlope",
+        "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/oldpine/voxel/south_slope.json"},
+        "map": "oldpine.south_slope",
+        "player_color": "Color(0.33333334, 0.6666667, 1, 1)",
+        "shapes": {
+          "Rect_160_32": [160, 32],
+          "Rect_32_64": [32, 64],
+          "Rect_48_48": [48, 48],
+          "Rect_64_64": [64, 64],
+          "Rect_96_96": [96, 96]
+        },
+        "door_style": {"walls": "Terrain/GateWalls", "wall_suffix": "Wall", "shutters": "Terrain", "color": "Color(0.2, 0.32, 0.16, 1)"},
+        "doors": [
+          {"name": "PoolThicket", "id": "oldpine.south_slope.thicket", "at": [2112, 1328], "shape": "Rect_32_64", "note": "the thicket across the way to the pool (DECISIONS「老松岭南坡」): shut until the water's sound, or the 樵夫's word, finds it"}
+        ],
+        "nodes": [
+          {"generated": "captions"},
+          {"node": "caption", "name": "OldPineSign", "at": [1560, 70], "text": "北 · 老松岭", "size": 14},
+          {"node": "caption", "name": "ChoyinSign", "at": [1560, 3760], "text": "南 · 乔阴县城", "size": 14},
+          {"node": "caption", "name": "ShrineLabel", "at": [1620, 3340], "text": "土地龛", "size": 12},
+          {"node": "caption", "name": "NicheLabel", "at": [690, 1920], "text": "荒龛", "size": 12},
+          {"node": "service", "name": "TollTalk", "id": "oldpine.south_slope.toll", "at": [800, 836], "text": "樵夫 · 搭话"},
+          {"node": "service", "name": "LoadLook", "id": "oldpine.south_slope.load", "at": [868, 872], "text": "柴担 · 看看"},
+          {"node": "service", "name": "LampsLook", "id": "oldpine.south_slope.lamps", "at": [2268, 2552], "text": "提灯的人 · 看看"},
+          {"node": "service", "name": "FreshEarthDig", "id": "oldpine.south_slope.fresh_earth", "at": [2288, 2584], "text": "新翻的土 · 挖"},
+          {"node": "service", "name": "PaperTalk", "id": "oldpine.south_slope.paper", "at": [1656, 3440], "text": "烧纸的老农 · 搭话"},
+          {"node": "service", "name": "PoolWaterPoint", "id": "oldpine.south_slope.pool.water", "at": [2440, 1044], "text": "潭水 · 靠近装水"},
+          {"node": "group", "name": "GateWalls", "type": "StaticBody2D", "parent": "Terrain"},
+          {"generated": "door_walls"},
+          {"generated": "shutters"},
+          {"node": "passage", "name": "OldPinePassage", "id": "oldpine.south_slope.north", "at": [1504, 64], "shape": "Rect_160_32"},
+          {"node": "passage", "name": "ChoyinPassage", "id": "oldpine.south_slope.south", "at": [1472, 3776], "shape": "Rect_160_32"},
+          {"generated": "doors"}
+        ],
+        "zones": [
+          {"generated": "zones"}
+        ],
+        "spawn_points": [
+          {"name": "NorthEntry", "at": [1502, 160], "id": "oldpine.south_slope.pines.north_entry"},
+          {"name": "SouthEntry", "at": [1472, 3688], "id": "oldpine.south_slope.foot.south_entry"},
+          {"name": "PinesWoodcutter1", "at": [790, 824], "id": "oldpine.south_slope.pines.woodcutter.1"},
+          {"name": "PinesBandit1", "at": [760, 888], "id": "oldpine.south_slope.pines.bandit.1"},
+          {"name": "PinesBandit2", "at": [840, 772], "id": "oldpine.south_slope.pines.bandit.2"},
+          {"name": "TerracesFarmer1", "at": [1000, 2838], "id": "oldpine.south_slope.terraces.farmer.1"},
+          {"name": "TerracesFarmer2", "at": [1500, 2726], "id": "oldpine.south_slope.terraces.farmer.2"},
+          {"name": "TerracesDigger1", "at": [2236, 2558], "id": "oldpine.south_slope.terraces.digger.1"},
+          {"name": "TerracesDigger2", "at": [2304, 2562], "id": "oldpine.south_slope.terraces.digger.2"},
+          {"name": "TerracesSeeker1", "at": [2224, 2560], "id": "oldpine.south_slope.terraces.seeker.1"},
+          {"name": "TerracesSeeker2", "at": [2316, 2564], "id": "oldpine.south_slope.terraces.seeker.2"},
+          {"name": "FootOldFarmer1", "at": [1656, 3452], "id": "oldpine.south_slope.foot.old_farmer.1"},
+          {"name": "PoolFalls", "at": [2514, 936], "id": "oldpine.south_slope.pool.falls"}
+        ],
+        "interactions": [
+          {"name": "WaypostInteraction", "id": "oldpine.south_slope.landmark.waypost", "at": [1448, 248], "shape": "Rect_48_48"},
+          {"name": "WaterSoundInteraction", "id": "oldpine.south_slope.landmark.water_sound", "at": [1920, 1400], "shape": "Rect_96_96"},
+          {"name": "OldNicheInteraction", "id": "oldpine.south_slope.landmark.old_niche", "at": [732, 1984], "shape": "Rect_64_64"},
+          {"name": "FallsInteraction", "id": "oldpine.south_slope.landmark.falls", "at": [2514, 912], "shape": "Rect_96_96"},
+          {"name": "HearthInteraction", "id": "oldpine.south_slope.landmark.hearth", "at": [2330, 984], "shape": "Rect_64_64"},
+          {"name": "EarthGodInteraction", "id": "oldpine.south_slope.landmark.earth_god", "at": [1656, 3408], "shape": "Rect_64_64"}
+        ]
       }
     }
   }
