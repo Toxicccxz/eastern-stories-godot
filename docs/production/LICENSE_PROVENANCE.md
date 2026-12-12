@@ -100,6 +100,10 @@ This inventory is not a guarantee about future content.
   service went into it. The melody, harmony and motifs are original; Animal Crossing and Stardew
   Valley were named as references for mood and instrumentation only. Muse keeps the scripts,
   stems and a 24-bit master in its workspace (`workspace/music/xueting_day_v5/a/`).
+- `game/assets/audio/music/forest_day.ogg` (山林, 80.0 s) and `title_theme.ogg` (标题, 72.0 s) —
+  composed and rendered the same way by Muse in the same side chat on 2026-12-12, following its
+  「音乐风格定版卡」 (workspace `music/batch1/forest/`, `title/`), chosen by the owner the same day.
+  Ogg Vorbis 48 kHz stereo, looped whole, about -18 LUFS.
 - It is AI-generated content and must be disclosed as such on a store page (Steam's AI content
   disclosure, which lists sound).
 

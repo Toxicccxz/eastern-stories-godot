@@ -34,8 +34,9 @@ func _test_file() -> void:
 		var path: String = String(rules.tracks[id]["file"])
 		var stream := load(path) as AudioStreamOggVorbis
 		_check(stream != null and stream.get_length() > 30.0, "%s loads as a long Ogg track: %s" % [id, path])
-	var importer := ConfigFile.new()
-	_check(importer.load(String(rules.tracks[TOWN]["file"]) + ".import") == OK and bool(importer.get_value("params", "loop", false)), "the town's track is imported to loop")
+	for id: StringName in rules.tracks:
+		var importer := ConfigFile.new()
+		_check(importer.load(String(rules.tracks[id]["file"]) + ".import") == OK and bool(importer.get_value("params", "loop", false)), "%s is imported to loop" % id)
 
 
 func _context(region: StringName, map: StringName, frame: String = "day") -> MusicContext:
@@ -54,7 +55,10 @@ func _test_rules() -> void:
 	_check(rules.pick(_context(&"snow", &"snow.outdoor", "dawn")).track_id == TOWN and rules.pick(_context(&"snow", &"snow.outdoor", "dusk")).track_id == TOWN, "at dawn and dusk too")
 	_check(rules.pick(_context(&"snow", &"snow.outdoor", "night")).track_id == &"" and rules.pick(_context(&"snow", &"snow.outdoor", "midnight")).track_id == &"", "at night no music: the world's own sounds")
 	_check(rules.pick(_context(&"snow", &"snow.highway")).track_id == &"", "the road out of town is not the town")
-	_check(rules.pick(_context(&"oldpine", &"oldpine.outdoor")).track_id == &"", "a region with no track yet: none")
+	_check(rules.pick(_context(&"oldpine", &"oldpine.outdoor")).track_id == &"forest_day" and rules.pick(_context(&"oldpine", &"oldpine.south_slope")).track_id == &"forest_day", "老松林一带 by day: 山林")
+	_check(rules.pick(_context(&"oldpine", &"oldpine.outdoor", "night")).track_id == &"", "山林 at night: none")
+	_check(rules.pick(_context(&"oldpine", &"oldpine.caves")).track_id == &"" and rules.pick(_context(&"oldpine", &"oldpine.cave")).track_id == &"", "老松林's caves: no 山林 (a cave's own track comes later)")
+	_check(rules.pick(_context(&"cloud", &"cloud.outdoor")).track_id == &"", "a region with no track yet: none")
 	var inside := _context(&"snow", &"snow.inn")
 	inside.indoors = true
 	var room: MusicCue = rules.pick(inside)
@@ -67,7 +71,7 @@ func _test_rules() -> void:
 	paused.paused = true
 	_check(rules.pick(paused).track_id == TOWN and rules.pick(paused).db < town.db, "under the 系统 page: quieter, not stopped")
 	var title := MusicContext.new()
-	_check(rules.pick(title).track_id == &"", "the title has no track yet")
+	_check(rules.pick(title).track_id == &"title_theme", "the title plays its theme")
 	title.screen = MusicContext.Screen.LOADING
 	_check(rules.pick(title).track_id == &"", "loading: the music fades out")
 	var ending := _context(&"snow", &"snow.outdoor")
@@ -205,6 +209,8 @@ func _test_new_game(tree: SceneTree) -> void:
 	await _frames(tree, 2)
 	_check(shell.music != null and shell.music.get_parent() == shell, "the shell has its music")
 	_check(shell.music.read_context().screen == MusicContext.Screen.TITLE, "the main menu reads as the title")
+	await _frames(tree, 30)
+	_check(shell.music.playing_track() == &"title_theme", "and plays the title theme: %s" % shell.music.playing_track())
 	_check(PublicNewGameTestFixture.request(shell), "New Game")
 	await _frames(tree, 4)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING, "playing")
