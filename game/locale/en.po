@@ -47405,5 +47405,14 @@ msgstr "Effects"
 msgid "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
 msgstr "The music's volume; drag it to 0 for no music, other sounds stay"
 
-msgid "打斗、成长时刻这些音效的音量"
-msgstr "The volume of sound effects such as fights and moments of growth"
+#~ msgid "打斗、成长时刻这些音效的音量"
+#~ msgstr "The volume of sound effects such as fights and moments of growth"
+
+msgid "环境"
+msgstr "Ambience"
+
+msgid "打斗、成长时刻、脚步这些音效的音量"
+msgstr "The volume of sound effects such as fights, moments of growth and footsteps"
+
+msgid "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
+msgstr "The volume of the world's own sounds: wind, birds and insects, voices, rain"

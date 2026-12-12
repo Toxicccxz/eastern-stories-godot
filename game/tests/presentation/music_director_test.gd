@@ -100,13 +100,13 @@ func _test_settings() -> void:
 	_check(defaults.music_volume() == 45 and defaults.effects_volume() == 80 and defaults.music_volume() < defaults.effects_volume(), "first start: the music under the sounds")
 	repository.write(defaults.with_master_volume(60).with_music_volume(30).with_effects_volume(70))
 	var text: String = files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8()
-	_check(text.contains("schema_version=17") and text.contains("music_volume=30") and text.contains("effects_volume=70"), "stored as version 17")
+	_check(text.contains("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION) and text.contains("music_volume=30") and text.contains("effects_volume=70"), "stored at the current version")
 	var back: ApplicationSettingsResult = repository.load()
 	_check(back.succeeded() and back.snapshot().music_volume() == 30 and back.snapshot().effects_volume() == 70 and back.snapshot().master_volume() == 60, "read back")
 	_check(back.snapshot().with_day_night(DayNightPreference.Value.DAY).music_volume() == 30 and back.snapshot().with_master_volume(10).effects_volume() == 70, "another setting keeps them")
 	var older: String = ""
-	for line: String in text.replace("schema_version=17", "schema_version=16").split("\n"):
-		if not line.begins_with("music_volume=") and not line.begins_with("effects_volume="):
+	for line: String in text.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=16").split("\n"):
+		if not line.begins_with("music_volume=") and not line.begins_with("effects_volume=") and not line.begins_with("ambience_volume="):
 			older += line + "\n"
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = older.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
@@ -131,7 +131,7 @@ func _test_buses(tree: SceneTree) -> void:
 	AudioBuses.ensure()
 	var music: int = AudioServer.get_bus_index(AudioBuses.MUSIC)
 	var effects: int = AudioServer.get_bus_index(AudioBuses.EFFECTS)
-	_check(music > 0 and effects > 0 and AudioServer.bus_count == 3, "Music and Effects made once, beside Master")
+	_check(music > 0 and effects > 0 and AudioServer.bus_count == 5, "Music, Effects, Ambience and AmbienceMuffled made once, beside Master")
 	_check(AudioServer.get_bus_send(music) == AudioBuses.MASTER and AudioServer.get_bus_send(effects) == AudioBuses.MASTER, "both into Master")
 	_check(AudioBuses.music_low_pass() != null, "the Music bus has its low pass")
 	var sounds := BattleSounds.new()

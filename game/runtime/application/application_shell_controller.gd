@@ -82,6 +82,8 @@ var _ui_scale_choice: int = ApplicationUiScale.DEFAULT
 @onready var music_volume_label: Label = %MusicVolumeLabel
 @onready var effects_volume_slider: HSlider = %EffectsVolumeSlider
 @onready var effects_volume_label: Label = %EffectsVolumeLabel
+@onready var ambience_volume_slider: HSlider = %AmbienceVolumeSlider
+@onready var ambience_volume_label: Label = %AmbienceVolumeLabel
 @onready var settings_status_label: Label = %SettingsStatusLabel
 @onready var settings_apply_button: Button = %SettingsApplyButton
 @onready var settings_cancel_button: Button = %SettingsCancelButton
@@ -149,6 +151,7 @@ var _configured: bool = false
 var _host: OldPineGameRuntimeHost
 ## 声音底座: the game's music (MusicDirector), made in _ready.
 var music: MusicDirector
+var ambience: AmbienceDirector
 var _state: ApplicationShellState = ApplicationShellState.new()
 var _slot_inspection: ApplicationSlotInspection
 ## The slot _slot_inspection speaks of: a row picked since and failed does not move 继续 or 恢复.
@@ -390,6 +393,11 @@ func _ready() -> void:
 	music.name = "Music"
 	add_child(music)
 	music.attach(self)
+	# 环境声 (DECISIONS「环境声」): the world's own sounds and the footsteps, for the whole run.
+	ambience = AmbienceDirector.new()
+	ambience.name = "Ambience"
+	add_child(ambience)
+	ambience.attach(self)
 	quit_button.visible = not OS.has_feature("mobile")
 	for back: Button in [setup_cancel_button, settings_cancel_button, recovery_cancel_button]:
 		InputGlyphs.decorate(back, &"ui_cancel")
@@ -1015,6 +1023,11 @@ func apply_settings() -> bool:
 	if roundi(music_volume_slider.value) != committed.music_volume():
 		var tuned: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_music_volume(roundi(music_volume_slider.value))
 		if tuned.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
+	if roundi(ambience_volume_slider.value) != committed.ambience_volume():
+		var aired: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_ambience_volume(roundi(ambience_volume_slider.value))
+		if aired.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
 			settings_status_label.text = "音量已生效，但未能保存。"
 			return false
 	if roundi(effects_volume_slider.value) != committed.effects_volume():
@@ -1749,6 +1762,7 @@ func _render_state(defer_focus: bool = true) -> void:
 	master_volume_slider.editable = settings_interactive
 	music_volume_slider.editable = settings_interactive
 	effects_volume_slider.editable = settings_interactive
+	ambience_volume_slider.editable = settings_interactive
 	settings_apply_button.visible = window_mode_row.visible or ui_scale_row.visible or language_row.visible or battle_speed_row.visible
 	settings_apply_button.disabled = not settings_interactive
 	settings_cancel_button.disabled = not settings_interactive
@@ -2010,7 +2024,11 @@ func _configure_battle_options() -> void:
 		master_volume_slider.value_changed.connect(_show_master_volume)
 	# 音乐 / 音效 (声音底座): under the 总音量.
 	music_volume_slider.tooltip_text = "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
-	effects_volume_slider.tooltip_text = "打斗、成长时刻这些音效的音量"
+	effects_volume_slider.tooltip_text = "打斗、成长时刻、脚步这些音效的音量"
+	# 环境 (环境声): the world's own sounds.
+	ambience_volume_slider.tooltip_text = "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
+	if not ambience_volume_slider.value_changed.is_connected(_show_ambience_volume):
+		ambience_volume_slider.value_changed.connect(_show_ambience_volume)
 	if not music_volume_slider.value_changed.is_connected(_show_music_volume):
 		music_volume_slider.value_changed.connect(_show_music_volume)
 	if not effects_volume_slider.value_changed.is_connected(_show_effects_volume):
@@ -2049,6 +2067,8 @@ func _select_committed_battle() -> void:
 	_show_music_volume(committed.music_volume())
 	effects_volume_slider.set_value_no_signal(committed.effects_volume())
 	_show_effects_volume(committed.effects_volume())
+	ambience_volume_slider.set_value_no_signal(committed.ambience_volume())
+	_show_ambience_volume(committed.ambience_volume())
 
 
 ## The 总音量's number beside its slider.
@@ -2067,6 +2087,12 @@ func _show_music_volume(value: float) -> void:
 func _show_effects_volume(value: float) -> void:
 	# TRANSLATORS: the 音效 volume beside its slider, in percent.
 	effects_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 环境's number beside its slider.
+func _show_ambience_volume(value: float) -> void:
+	# TRANSLATORS: the 环境 volume beside its slider, in percent.
+	ambience_volume_label.text = tr("%d%%") % roundi(value)
 
 
 func _selected_language() -> String:
@@ -2127,6 +2153,7 @@ func _all_shell_focus_controls() -> Array[Control]:
 		day_night_option,
 		master_volume_slider,
 		music_volume_slider,
+		ambience_volume_slider,
 		effects_volume_slider,
 		settings_apply_button,
 		settings_cancel_button,
@@ -2182,7 +2209,7 @@ func _configure_active_focus_cycle(mode: int) -> void:
 				controls.append(language_option)
 			if focus_pause_check.visible:
 				controls.append(focus_pause_check)
-			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider, music_volume_slider, effects_volume_slider])
+			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider, music_volume_slider, ambience_volume_slider, effects_volume_slider])
 			if settings_apply_button.visible:
 				controls.append(settings_apply_button)
 			controls.append_array([settings_cancel_button, keys_button])

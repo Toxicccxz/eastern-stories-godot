@@ -179,20 +179,33 @@ func _move_low_pass(hz: float, seconds: float) -> void:
 ## Where the player is, as music sees it: the shell's page, then the session's world.
 func read_context() -> MusicContext:
 	var context := MusicContext.new()
-	var mode: int = _shell.shell_state().mode()
-	var host: OldPineGameRuntimeHost = _shell.runtime_host()
+	read_shell(_shell, context)
+	return context
+
+
+## The shell's part of `context` (its page), then the world's when a game is on; returns the
+## session read, or null (the title, loading). AmbienceDirector reads through it too.
+static func read_shell(shell: ApplicationShellController, context: MusicContext) -> WorldSessionController:
+	var mode: int = shell.shell_state().mode()
+	var host: OldPineGameRuntimeHost = shell.runtime_host()
 	var session: WorldSessionController = host.current_session() if host != null else null
 	if mode == ApplicationShellState.Mode.STARTING_SESSION:
 		context.screen = MusicContext.Screen.LOADING
-		return context
+		return null
 	var title_pages: Array[int] = [ApplicationShellState.Mode.BOOT, ApplicationShellState.Mode.MAIN_MENU, ApplicationShellState.Mode.NEW_GAME_SETUP]
 	if session == null or not session.is_inside_tree() or mode in title_pages:
 		context.screen = MusicContext.Screen.TITLE
-		return context
+		return null
 	context.screen = MusicContext.Screen.WORLD
 	context.paused = mode != ApplicationShellState.Mode.PLAYING
 	read_world(session, context)
-	return context
+	return session
+
+
+## The active map's voxel view, or null.
+static func map_view(session: WorldSessionController) -> WorldVoxelView:
+	var map: WorldMapController = session.active_map()
+	return null if map == null else map.get_node_or_null("MapView") as WorldVoxelView
 
 
 ## The session's part of `context`: map, zone, hour, fight, ending.
@@ -217,6 +230,10 @@ static func read_world(session: WorldSessionController, context: MusicContext) -
 			var clock: DayClock = session.day_clock()
 			var phase: DayPhaseDefinition = clock.phase() if clock != null else null
 			context.frame = phase.frame if phase != null else "day"
+	# A map or a scene that holds its light (the typhoon night, a story moment) holds the sound too.
+	var view: WorldVoxelView = map_view(session)
+	if view != null and view.shown_frame() != "":
+		context.frame = view.shown_frame()
 	var fights: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	if fights != null and fights.has_active_encounter():
 		context.battle_mode = fights.active_encounter().mode

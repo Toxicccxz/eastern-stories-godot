@@ -329,8 +329,18 @@ func _sync_wind(delta: float) -> void:
 	if geometry.leaf_fall != null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
 		geometry.leaf_fall.advance(delta, wind, _target)
 
+## The frame the view holds the light at (a held one, else the layout's `hold`), "" when it
+## follows the hour; the sounds go with the picture.
+func shown_frame() -> String:
+	return held_frame if not held_frame.is_empty() else String(layout.get("hold",{}).get("frame",""))
+
+
 ## The sky's level the view shows, 0 clear .. 4 its darkest: a held one, the layout's, else the
 ## session's.
+func shown_sky_level() -> int:
+	return _sky_level()
+
+
 func _sky_level() -> int:
 	var hold: Dictionary = layout.get("hold",{})
 	var level: int = held_cloud if held_cloud >= 0 else int(hold.get("cloud",-1))
