@@ -208,10 +208,11 @@ func _move_hover_and_focus(tree: SceneTree) -> void:
 	check(a.get_node_or_null(a.focus_neighbor_right) == b and b.get_node_or_null(b.focus_neighbor_left) == a and b.focus_neighbor_right.is_empty(), "left and right between the moves; the last move ends the row")
 	check(a.get_node_or_null(a.focus_neighbor_left) == attack and attack.get_node_or_null(attack.focus_neighbor_right) == a, "left from the first move to the stance column, right from a stance to the first move")
 	check(attack.get_node_or_null(attack.focus_neighbor_bottom) == guard and guard.get_node_or_null(guard.focus_neighbor_bottom) == evade and evade.get_node_or_null(evade.focus_neighbor_top) == guard and attack.focus_neighbor_top.is_empty(), "the stances walk up and down their column")
-	check(a.get_node_or_null(a.focus_neighbor_bottom) == flee and b.get_node_or_null(b.focus_neighbor_bottom) == flee, "down from the move row to the first order")
+	check(a.focus_neighbor_bottom.is_empty() and b.focus_neighbor_bottom.is_empty() and FocusZone.container_of(a) == panel.move_row().get_parent(), "down from the move row: its zone gives the order straight below at the press (pad_walk_battle_test)")
 	check(flee.get_node_or_null(flee.focus_neighbor_top) == b and panel.first_move_button() == b, "up from an order to the chosen move, which is where the focus lands when the fight waits")
-	check(flee.get_node_or_null(flee.focus_neighbor_right) == surrender and surrender.get_node_or_null(surrender.focus_neighbor_left) == flee and surrender.focus_neighbor_right.is_empty(), "along the orders; no 收势 without the beats")
-	check(flee.get_node_or_null(flee.focus_neighbor_bottom) == panel.manual_button and panel.manual_button.get_node_or_null(panel.manual_button.focus_neighbor_top) == flee, "down from the orders to 改为自动 and back up")
+	var manual: Button = panel.manual_button
+	check(flee.get_node_or_null(flee.focus_neighbor_right) == surrender and surrender.get_node_or_null(surrender.focus_neighbor_left) == flee and surrender.get_node_or_null(surrender.focus_neighbor_right) == manual, "along the orders to 改为自动 at their end; no 收势 without the beats")
+	check(manual.get_node_or_null(manual.focus_neighbor_right) == manual and manual.get_node_or_null(manual.focus_neighbor_left) == surrender and manual.get_node_or_null(manual.focus_neighbor_top) == b and flee.focus_neighbor_bottom.is_empty(), "改为自动 ends the orders' row, up to the chosen move; nothing below the orders")
 	check(not panel.strip_row.visible and not panel.yield_button.visible, "ES2's one beat: no strip, no 收势")
 	projection.chosen_action_id = &""
 	panel.present(projection)

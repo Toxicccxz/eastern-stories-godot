@@ -576,6 +576,21 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	focus = tree.root.gui_get_focus_owner()
 	_check(focus != null and panel.move_row().is_ancestor_of(focus), "the focus does not leave the moves: %s" % focus)
+	# Walked to another move, a press out of the row brings the focus back there, not to the first.
+	var walked: Button = null
+	for button: Button in panel.move_buttons.values():
+		if button != FocusNav.first_focusable(panel.move_row(), true) and FocusNav.can_focus(button):
+			walked = button
+	_check(walked != null, "a move past the first to walk to")
+	if walked != null:
+		walked.grab_focus()
+		await _frames(tree, 2)
+		_act(tree, &"ui_down")
+		_act(tree, &"ui_down", false)
+		await _frames(tree, 3)
+		_check(tree.root.gui_get_focus_owner() == walked, "down out of the moves: back on the move walked to: %s" % tree.root.gui_get_focus_owner())
+		focus.grab_focus()
+		await _frames(tree, 2)
 	await _until(tree, func() -> bool: return not light.nudged(), 60)
 	var flee: Vector2 = panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect().get_center()
 	_click(tree, flee)

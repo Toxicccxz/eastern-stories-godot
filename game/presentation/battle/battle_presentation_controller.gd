@@ -1091,6 +1091,8 @@ func _build() -> void:
 	log_button.theme_type_variation = &"ChipButton"
 	log_button.custom_minimum_size = Vector2(0, STRIP_ROW_HEIGHT)
 	log_button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
+	# Y opens it; the D-pad never walks out of the panel onto it (DECISIONS「手柄焦点区」).
+	log_button.focus_mode = Control.FOCUS_CLICK
 	log_button.pressed.connect(_open_log)
 	strip_row.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")

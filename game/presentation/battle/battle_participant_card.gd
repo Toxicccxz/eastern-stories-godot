@@ -191,6 +191,9 @@ func _ready() -> void:
 	focus.border_color = Color("75d9ee") # Cyan input focus != gold authoritative target.
 	focus.set_border_width_all(2)
 	target_button.add_theme_stylebox_override("focus", focus)
+	# Clicked or touched; the pad changes target with LB / RB and never walks onto a card
+	# (DECISIONS「手柄焦点区」).
+	target_button.focus_mode = Control.FOCUS_CLICK
 	target_button.pressed.connect(_request_target)
 	add_child(target_button) # Native focus/touch overlay; no extra narrow-screen row.
 	_chrome = BattlePanelChrome.new()
