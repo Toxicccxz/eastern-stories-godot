@@ -192,6 +192,10 @@ func _test_self_learn_and_study() -> void:
 func _test_looks() -> void:
 	var before: int = MartialChartPreference.style
 	_hud.open_martial_arts()
+	# The menu's layout sets custom_minimum_size back each time a tab is shown: the picture's
+	# own size stays, or the scroll around it ends at what fits.
+	var canvas: Vector2 = _page.chart_view.canvas()
+	_check(canvas.x > 0.0 and _page.chart_view.get_combined_minimum_size() == canvas, "the picture keeps its size once the tab is shown: %s" % _page.chart_view.get_combined_minimum_size())
 	for style: int in [MartialChartPreference.Value.MERIDIAN, MartialChartPreference.Value.PLUM, MartialChartPreference.Value.SCROLL]:
 		_page.look_buttons[style].pressed.emit()
 		var missing: Array[String] = []
@@ -202,9 +206,9 @@ func _test_looks() -> void:
 	_page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
 	_page._choose("skill:sword")
 	var jab: MartialChartNode = _page.chart_view.node("perform:fonxansword:swordjab")
-	_check(jab != null and jab.folded, "经脉: 封山剑法's 绝招 folded while 基本剑法 is chosen")
+	_check(jab != null and jab.folded and jab.focus_mode == Control.FOCUS_NONE, "经脉: 封山剑法's 绝招 folded while 基本剑法 is chosen, no D-pad stop")
 	_page._choose("skill:fonxansword")
-	_check(not jab.folded and _page.card_title.text == "封山剑法", "choosing 封山剑法 opens its 绝招; the card shows it")
+	_check(not jab.folded and jab.focus_mode == Control.FOCUS_ALL and _page.card_title.text == "封山剑法", "choosing 封山剑法 opens its 绝招 (a stop again); the card shows it")
 	_page._choose("perform:fonxansword:swordjab")
 	_check(not jab.folded and _page.card_kind.text == "绝招", "a 绝招 chosen keeps its skill open")
 	_page.look_buttons[before].pressed.emit()
