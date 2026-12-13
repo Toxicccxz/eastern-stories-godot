@@ -4,7 +4,8 @@ extends RefCounted
 ## the game's menu, the page's top stays in the page and B steps back to the row read before
 ## it closes the menu; on the page itself, a stack's amount box on its own line (←/→ step it,
 ## ↑/↓ leave it), the actions linked line by line whatever the tag's swing, the rail's right
-## the row read (the 钱袋 when a section lists nothing) and the 钱袋's left the section shown,
+## the row read, else the first row listed (the 钱袋 only when a section lists nothing, even
+## with the 钱袋 read), the 钱袋's left the section shown and up the last row listed,
 ## the body entered at the thing read and left to the first action (no body on a narrow page:
 ## the last action keeps the keys), and the 脱掉 chip keeping the keys when it says 穿戴.
 ## TEST-ONLY rows, made here.
@@ -133,6 +134,7 @@ func _test_page(tree: SceneTree, page_size: Vector2, with_body: bool) -> void:
 	await _test_purse(tree, panel, at)
 	await _test_swing(tree, panel, at)
 	await _test_rail(tree, panel, at)
+	await _test_purse_rail(tree, panel, at)
 	await _test_body(tree, panel, at, with_body)
 	await _test_toggle(tree, panel, at)
 	frame.queue_free()
@@ -166,7 +168,11 @@ func _test_amount(tree: SceneTree, panel: PlayerInventoryPanel, at: String) -> v
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(box.has_focus(), "%s: ↑ from 丢下 too (at %s)" % [at, _focused(tree)])
+	# Typing a number: Esc only ends the typing, the keys stay on the box; the next B steps back.
+	box.edit()
 	_unhandled.clear()
+	await _key(tree, KEY_ESCAPE)
+	_check(box.has_focus() and not box.is_editing() and not _unhandled.has(&"ui_cancel"), "%s: Esc while typing the amount: the typing ends, the keys stay (at %s, typing %s)" % [at, _focused(tree), box.is_editing()])
 	await _press(tree, JOY_BUTTON_B)
 	_check(row.has_focus() and not _unhandled.has(&"ui_cancel"), "%s: B on the amount: back to the row read, the menu not told (at %s)" % [at, _focused(tree)])
 	await _press(tree, JOY_BUTTON_B)
@@ -266,6 +272,31 @@ func _test_rail(tree: SceneTree, panel: PlayerInventoryPanel, at: String) -> voi
 	await _frames(tree, 2)
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	_check(panel.purse_button.has_focus(), "%s: ↓ from the rail's last patch: the 钱袋 under it (at %s)" % [at, _focused(tree)])
+	FocusNav.give(panel.section_buttons[InventorySections.Section.ALL])
+	await _press(tree, JOY_BUTTON_A)
+	await _frames(tree, 2)
+
+
+## The 钱袋 stays read across sections, yet it does not shut the pad out of the list: the rail's
+## right into a section that lists rows is its first row, the 钱袋's up the last row listed.
+func _test_purse_rail(tree: SceneTree, panel: PlayerInventoryPanel, at: String) -> void:
+	FocusNav.give(panel.purse_button)
+	await _frames(tree, 3)
+	var supplies: Button = panel.section_buttons[InventorySections.Section.SUPPLIES]
+	FocusNav.give(supplies)
+	await _press(tree, JOY_BUTTON_A)
+	var rows: Array[PlayerInventoryRowProjection] = panel.listed_rows()
+	_check(panel.current_section() == InventorySections.Section.SUPPLIES and panel.selected_item() == PlayerInventoryPanel.PURSE and not rows.is_empty(), "%s: A on 补给 with the 钱袋 read: 补给 listed, the 钱袋 still read" % at)
+	if rows.is_empty():
+		return
+	var first: Button = panel.row_buttons.get(rows[0].item_instance_id)
+	var last: Button = panel.row_buttons.get(rows[-1].item_instance_id)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(first != null and first.has_focus() and panel.selected_item() == rows[0].item_instance_id, "%s: → from 补给, the 钱袋 read: the first row listed (at %s)" % [at, _focused(tree)])
+	FocusNav.give(panel.purse_button)
+	await _frames(tree, 3)
+	await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(last != null and last.has_focus(), "%s: ↑ from the 钱袋: the last row listed (at %s)" % [at, _focused(tree)])
 	FocusNav.give(panel.section_buttons[InventorySections.Section.ALL])
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 2)
@@ -396,6 +427,18 @@ func _focused(tree: SceneTree) -> String:
 func _press(tree: SceneTree, button: JoyButton) -> void:
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
+	event.pressed = true
+	Input.parse_input_event(event)
+	await _frames(tree, 1)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await _frames(tree, 2)
+
+
+func _key(tree: SceneTree, keycode: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
 	event.pressed = true
 	Input.parse_input_event(event)
 	await _frames(tree, 1)

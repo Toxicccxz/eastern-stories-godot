@@ -632,8 +632,9 @@ func _detail_for(key: StringName) -> void:
 ## actions line by line as laid out, the ends stopping; left from the first on a line is the
 ## row read (not the row nearest, which would read another thing), right from the last the
 ## body, or nothing on a page without it. The row read's right is its first action (not the
-## amount box, which keeps ←/→ to step), the rail's the row read (the 钱袋 when the section
-## lists nothing), the 钱袋's left the section shown; left from the body is the first action.
+## amount box, which keeps ←/→ to step), the rail's the row read, else the first row listed
+## (the 钱袋 only when the section lists nothing: it stays read across sections), the 钱袋's
+## left the section shown and up the last row listed; left from the body is the first action.
 func _link_focus() -> void:
 	var reading: Control = _reading()
 	var lines: Array[Array] = _action_lines()
@@ -655,9 +656,15 @@ func _link_focus() -> void:
 	purse_button.focus_neighbor_right = NodePath()
 	if reading != null:
 		reading.focus_neighbor_right = reading.get_path_to(first if first != null else reading)
-	var into: Control = reading if reading != null else purse_button
+	# The 钱袋 read must not shut the pad out of the list (DECISIONS「手柄焦点区」).
+	var first_row: Control = null if _shown.is_empty() else row_buttons.get(_shown[0].item_instance_id)
+	var last_row: Control = null if _shown.is_empty() else row_buttons.get(_shown[-1].item_instance_id)
+	var into: Control = reading if reading != null and reading != purse_button else first_row
+	if into == null:
+		into = purse_button
 	for section: Button in section_buttons:
 		section.focus_neighbor_right = section.get_path_to(into)
+	purse_button.focus_neighbor_top = NodePath() if last_row == null else purse_button.get_path_to(last_row)
 	if not section_buttons.is_empty():
 		section_buttons[-1].focus_neighbor_bottom = section_buttons[-1].get_path_to(purse_button)
 		purse_button.focus_neighbor_left = purse_button.get_path_to(section_buttons[_section])
