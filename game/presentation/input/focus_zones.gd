@@ -36,35 +36,50 @@ func _on_input(event: InputEvent, control: Control) -> void:
 	if viewport == null or viewport.is_input_handled():
 		return
 	if event.is_action_pressed(&"ui_cancel", false, true):
+		# Typing into a box: B / Esc ends the typing first, the next one steps back.
+		var line := control as LineEdit
+		var text := control as TextEdit
+		if (line != null and line.is_editing()) or (text != null and text.is_editing()):
+			return
+		# The viewport, not the control: a step back may take the control out of the tree.
 		if _step_back(control):
-			control.accept_event()
+			viewport.set_input_as_handled()
 		return
 	for action: StringName in SIDES:
 		if event.is_action_pressed(action, true, true):
 			var side: Side = SIDES[action]
-			_move(control, side)
+			if _move(control, side):
+				viewport.set_input_as_handled()
 			return
 
 
 ## A direction press: inside the zone it goes on as Godot (or BEAM) would; leaving it, the
-## zone's exit or nothing.
-func _move(control: Control, side: Side) -> void:
+## zone's exit or nothing. True when it used the press up.
+func _move(control: Control, side: Side) -> bool:
 	if not control.get_focus_neighbor(side).is_empty() or owns_arrow(control, side):
-		return
+		return false
 	var container: Control = FocusZone.container_of(control)
 	if container == null:
-		return
+		return false
 	var engine: Control = control.find_valid_focus_neighbor(side)
+	# Never onto the control holding the focus owner (a line's companion inside the line): go on
+	# from that control's own neighbour instead.
+	var through: bool = false
+	for hop: int in 4:
+		if engine == null or not engine.is_ancestor_of(control):
+			break
+		engine = engine.find_valid_focus_neighbor(side)
+		through = true
 	while container != null:
 		var zone: FocusZone = FocusZone.of(container)
 		var target: Control = engine
 		if zone.step == FocusZone.Step.BEAM:
 			target = FocusNav.step(control, side, container)
 		if target != null and container.is_ancestor_of(target):
-			if zone.step == FocusZone.Step.BEAM:
+			if zone.step == FocusZone.Step.BEAM or through:
 				FocusNav.give(target)
-				control.accept_event()
-			return # Godot moves there itself.
+				return true
+			return false # Godot moves there itself.
 		if side in zone.passes:
 			container = FocusZone.container_of(container.get_parent())
 			continue
@@ -73,9 +88,12 @@ func _move(control: Control, side: Side) -> void:
 			var to := exit.call() as Control
 			if to != null and to != control:
 				FocusNav.give(to)
-		control.accept_event()
-		return
+		return true
 	# Passed out of the outermost zone: Godot's own move.
+	if through and engine != null:
+		FocusNav.give(engine)
+		return true
+	return false
 
 
 ## B: the innermost zone with a place to step back to takes the focus there.

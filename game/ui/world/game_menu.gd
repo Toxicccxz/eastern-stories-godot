@@ -343,9 +343,14 @@ static func tab_available(tab: int) -> bool:
 	return tab != Tab.MAP or GameContent.catalog().pacing().map_page
 
 
-func show_tab(tab: int) -> void:
+## `from_button`: the focused COMES_BACK button itself asked for it (B comes back once); any
+## other switch (LB/RB, a tab key or click, opening the menu) drops the way back.
+func show_tab(tab: int, from_button: bool = false) -> void:
 	if tab < 0 or tab >= pages.size() or not tab_available(tab):
 		return
+	if not from_button:
+		_back_to = null
+		_back_tab = -1
 	if _system_only:
 		tab = Tab.SYSTEM
 	var host: Node = _host()
@@ -363,9 +368,7 @@ func show_tab(tab: int) -> void:
 			if not host.request_menu(Tab.SYSTEM):
 				_press_current()
 			return
-	# A page's own COMES_BACK button showing another tab leaves B one way back; any other switch
-	# drops it.
-	var focused: Control = root.get_viewport().gui_get_focus_owner() if visible and root.is_inside_tree() else null
+	var focused: Control = root.get_viewport().gui_get_focus_owner() if from_button and visible and root.is_inside_tree() else null
 	var comes_back: bool = focused != null and focused.has_meta(COMES_BACK) and tab != _current
 	_back_to = weakref(focused) if comes_back else null
 	_back_tab = _current if comes_back else -1

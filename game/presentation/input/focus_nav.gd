@@ -94,8 +94,9 @@ static func stop(control: Control, side: Side) -> void:
 	control.set_focus_neighbor(side, control.get_path_to(control))
 
 
-## Links `controls` (null and hidden ones skipped) one after another: ↑/↓ (`vertical`) or ←/→
-## to the one before and after, the ends stop; Tab goes the same way.
+## Links `controls` (null, hidden and click-only ones skipped) one after another: ↑/↓
+## (`vertical`) or ←/→ to the one before and after, the ends stop; Tab goes the same way and
+## past the ends on through the page.
 static func chain(controls: Array, vertical: bool = true) -> void:
 	var live: Array[Control] = _live_controls(controls)
 	var before: Side = SIDE_TOP if vertical else SIDE_LEFT
@@ -106,13 +107,15 @@ static func chain(controls: Array, vertical: bool = true) -> void:
 		var next: Control = live[index + 1] if index + 1 < live.size() else control
 		control.set_focus_neighbor(before, control.get_path_to(previous))
 		control.set_focus_neighbor(after, control.get_path_to(next))
-		control.focus_previous = control.get_path_to(previous)
-		control.focus_next = control.get_path_to(next)
+		# Tab walks the chain; past its ends it goes on through the page as before.
+		control.focus_previous = control.get_path_to(previous) if previous != control else NodePath()
+		control.focus_next = control.get_path_to(next) if next != control else NodePath()
 
 
 ## Links rows of controls (each an Array; null and hidden ones skipped, empty rows dropped):
 ## ←/→ within a row, ↑/↓ to the row above or below at the same place (its last when shorter);
-## the ends stop, or go round with `wrap`. Tab walks them in reading order.
+## the ends stop, or go round with `wrap`. Tab walks them in reading order, and past the ends
+## on through the page.
 static func wire_rows(rows: Array, wrap: bool = false) -> void:
 	var lines: Array[Array] = []
 	for row: Variant in rows:
@@ -138,31 +141,38 @@ static func wire_rows(rows: Array, wrap: bool = false) -> void:
 			control.set_focus_neighbor(SIDE_TOP, control.get_path_to(up))
 			control.set_focus_neighbor(SIDE_BOTTOM, control.get_path_to(down))
 			var at: int = reading.find(control)
-			control.focus_previous = control.get_path_to(reading[at - 1] if at > 0 else (reading[-1] if wrap else control))
-			control.focus_next = control.get_path_to(reading[at + 1] if at + 1 < reading.size() else (reading[0] if wrap else control))
+			var before: Control = reading[at - 1] if at > 0 else (reading[-1] if wrap else null)
+			var after: Control = reading[at + 1] if at + 1 < reading.size() else (reading[0] if wrap else null)
+			control.focus_previous = control.get_path_to(before) if before != null else NodePath()
+			control.focus_next = control.get_path_to(after) if after != null else NodePath()
 
 
 static func _live_controls(controls: Array) -> Array[Control]:
 	var live: Array[Control] = []
 	for item: Variant in controls:
 		var control := item as Control
-		if control != null and is_instance_valid(control) and control.is_visible_in_tree() and control.focus_mode != Control.FOCUS_NONE:
+		if control != null and is_instance_valid(control) and control.is_visible_in_tree() and control.focus_mode == Control.FOCUS_ALL:
 			live.append(control)
 	return live
 
 
 ## The focusable control under `root` nearest straight toward `side` from `from` (FocusZone's
 ## BEAM): those past `from`'s middle that share some of its height (or width) win by
-## distance; else those within 45° by distance + 2 × the offset; else null. Clipped ones
-## count (a scrolled grid), hidden and greyed ones do not.
+## distance, unless (↑/↓ only) one within 45° is less than half as far (a star of cells
+## under a row);
+## else those within 45° by distance + 2 × the offset; else null. Clipped ones count (a
+## scrolled grid), hidden and greyed ones do not.
 static func step(from: Control, side: Side, root: Control) -> Control:
 	var origin: Rect2 = from.get_global_rect()
 	var centre: Vector2 = origin.get_center()
 	var across_axis: bool = side == SIDE_LEFT or side == SIDE_RIGHT
 	var toward: float = -1.0 if side == SIDE_LEFT or side == SIDE_TOP else 1.0
-	var best: Control = null
-	var best_score: float = INF
-	var best_in_line: bool = false
+	var in_line: Control = null
+	var in_line_along: float = INF
+	var in_line_score: float = INF
+	var cone: Control = null
+	var cone_along: float = INF
+	var cone_score: float = INF
 	for control: Control in _focusables(root):
 		if control == from:
 			continue
@@ -174,19 +184,27 @@ static func step(from: Control, side: Side, root: Control) -> Control:
 		var aside: float = absf(offset.y if across_axis else offset.x)
 		if along <= 1.0:
 			continue
-		var in_line: bool
+		var shares: bool
 		if across_axis:
-			in_line = rect.position.y < origin.end.y - 1.0 and rect.end.y > origin.position.y + 1.0
+			shares = rect.position.y < origin.end.y - 1.0 and rect.end.y > origin.position.y + 1.0
 		else:
-			in_line = rect.position.x < origin.end.x - 1.0 and rect.end.x > origin.position.x + 1.0
-		if not in_line and aside > along:
-			continue
-		var score: float = along + aside * 0.01 if in_line else along + aside * 2.0
-		if (in_line and not best_in_line) or (in_line == best_in_line and score < best_score):
-			best = control
-			best_score = score
-			best_in_line = in_line
-	return best
+			shares = rect.position.x < origin.end.x - 1.0 and rect.end.x > origin.position.x + 1.0
+		if shares:
+			var score: float = along + aside * 0.01
+			if score < in_line_score:
+				in_line = control
+				in_line_score = score
+				in_line_along = along
+		elif aside <= along:
+			var score: float = along + aside * 2.0
+			if score < cone_score:
+				cone = control
+				cone_score = score
+				cone_along = along
+	# Rows line up, columns often do not: only ↑/↓ take a much nearer one off the line.
+	if in_line != null and (cone == null or across_axis or cone_along * 2.0 >= in_line_along):
+		return in_line
+	return cone
 
 
 static func _focusables(root: Node) -> Array[Control]:
