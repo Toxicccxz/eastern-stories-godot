@@ -61,8 +61,11 @@ class AnswerScroll extends Container:
 
 	func _get_minimum_size() -> Vector2:
 		var tall: float = box.get_combined_minimum_size().y
-		if lines > 0:
-			tall = minf(tall, text.get_line_height() * lines + box.get_combined_minimum_size().y - text.get_combined_minimum_size().y)
+		# `lines` lines or fewer show whole, no bar; a longer one is `lines` lines tall: their
+		# spacing and the frames round them (the label's own, the red bar's) counted.
+		if lines > 0 and text.get_line_count() > lines:
+			var frame: float = tall - text.get_combined_minimum_size().y + text.get_theme_stylebox(&"normal").get_minimum_size().y
+			tall = minf(tall, text.get_line_height() * lines + text.get_theme_constant(&"line_spacing") * (lines - 1) + frame)
 		return Vector2(0.0, tall)
 
 	func _notification(what: int) -> void:

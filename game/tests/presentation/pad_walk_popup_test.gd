@@ -5,9 +5,10 @@ extends RefCounted
 ## page's own bookmark, ↓ past the end to the foot once 确认给予 can be pressed and ↑ from there
 ## back to the line read; → from a bookmark lands on the line last read, the bookmark column
 ## ends; a slip's plaques are ↓ under its page; a question opened under a long text shows its
-## 取消; 打听's answer stands at the paper's foot with the topic asked still in view; a line's
-## companion → stops; LB / RB step the bookmarks without pressing one. Nothing here presses
-## 攻击, 偷窃, 杀死, 下毒 or 行刺. TEST-ONLY state, marked where set.
+## 取消; 打听's answer stands at the paper's foot with the topic asked still in view, four lines
+## of it whole; a line's companion → stops and ↓ goes on, not back into its line; LB / RB step
+## the bookmarks without pressing one. Nothing here presses 攻击, 偷窃, 杀死, 下毒 or 行刺.
+## TEST-ONLY state, marked where set.
 
 const MapPlaces := preload("res://tests/support/map_places.gd")
 
@@ -198,21 +199,19 @@ func _test_slip(tree: SceneTree, size: String) -> void:
 	await _frames(tree, 2)
 
 
-## A ledger line's companion (连续请教): → from the line reaches it, → again stays.
+## A ledger line's companion (连续请教) on a page zone: → from the line reaches it, → again
+## stays; ↓ from it goes on to the next line, or stops on the page's last line, never back up
+## into its own line (the companion stands inside it).
 func _test_companion(tree: SceneTree) -> void:
 	var holder := VBoxContainer.new()
 	holder.size = Vector2(420, 400)
 	tree.root.add_child(holder)
-	var row := LedgerRow.new()
-	row.title = "请教基本拳脚"
-	row.act = "请教一次"
-	row.ledger = true
-	holder.add_child(row)
-	var beside := Button.new()
-	beside.text = "连续请教"
-	row.add_child(beside)
-	row.companions = [beside]
-	_button(holder, "Next")
+	FocusZone.mark(holder)
+	var row := _companion_row(holder, "请教基本拳脚")
+	var beside := row.companions[0] as Button
+	var next: Button = _button(holder, "Next")
+	var last := _companion_row(holder, "请教基本剑法")
+	var last_beside := last.companions[0] as Button
 	await _frames(tree, 2)
 	row.grab_focus()
 	await _frames(tree, 40)
@@ -223,10 +222,35 @@ func _test_companion(tree: SceneTree) -> void:
 	_check(beside.has_focus(), "→ from the companion stays, not back into its line (on %s)" % _name(tree))
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(row.has_focus(), "← from the companion: its line (on %s)" % _name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	await _frames(tree, 4)
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(next.has_focus(), "↓ from the companion: the next line, not back up into its own (on %s)" % _name(tree))
+	last.grab_focus()
+	await _frames(tree, 40)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	await _frames(tree, 4)
+	_check(last_beside.has_focus(), "→ from the last line: its companion (on %s)" % _name(tree))
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(last_beside.has_focus(), "↓ from the last line's companion stays at the page's end (on %s)" % _name(tree))
 	row.ledger = false
 	_check(beside.focus_neighbor_right.is_empty(), "off paper its way on is let go")
 	holder.queue_free()
 	await _frames(tree, 2)
+
+
+## A ledger line on paper with its companion (连续请教) as its own child, as 请教 has it.
+func _companion_row(parent: Node, title: String) -> LedgerRow:
+	var row := LedgerRow.new()
+	row.title = title
+	row.act = "请教一次"
+	row.ledger = true
+	parent.add_child(row)
+	var beside := Button.new()
+	beside.text = "连续请教"
+	row.add_child(beside)
+	row.companions = [beside]
+	return row
 
 
 ## The master of the 武馆 in the world: 打听's answer at the paper's foot with the topic asked in
@@ -289,10 +313,27 @@ func _ask(tree: SceneTree, hud: SharedGameplayUI, panel: InteractionPanel, size:
 	_check(_owner(tree) == topic, "%s: ↑ from the first topic stays (on %s)" % [size, _name(tree)])
 	await _press(tree, JOY_BUTTON_A)
 	await _frames(tree, 150)
-	var answer: Control = hud.ask._ask_answer_scroll
-	_check(hud.interaction_open() and hud.ask._ask_answer_box.visible and not hud.ask._ask_answer.text.is_empty(), "%s: the answer written on the paper: %s" % [size, hud.ask._ask_answer.text.left(20)])
+	var answer: SharedUiAskPanel.AnswerScroll = hud.ask._ask_answer_scroll
+	var said: Label = hud.ask._ask_answer
+	_check(hud.interaction_open() and hud.ask._ask_answer_box.visible and not said.text.is_empty(), "%s: the answer written on the paper: %s" % [size, said.text.left(20)])
 	_check(answer.get_parent() == panel.foot_mount() and _shown(answer, panel.foot_mount()) > 0.99 and panel.foot_mount().modulate.a > 0.99, "%s: it stands at the paper's foot, whole (%s)" % [size, answer.get_parent().name])
-	_check(answer.size.y <= hud.ask._ask_answer.get_line_height() * SharedUiAskPanel.ANSWER_LINES + 1.0, "%s: at most %d lines tall (%.0f)" % [size, SharedUiAskPanel.ANSWER_LINES, answer.size.y])
+	# TEST-ONLY: answers of exactly ANSWER_LINES lines and of two more, written in its place.
+	var real: String = said.text
+	var lines: PackedStringArray = []
+	for line: int in SharedUiAskPanel.ANSWER_LINES:
+		lines.append("第%d行" % line)
+	said.text = "\n".join(lines)
+	await _frames(tree, 6)
+	var bar: VScrollBar = answer.scroll.get_v_scroll_bar()
+	var whole: float = answer.size.y
+	_check(said.get_line_count() == SharedUiAskPanel.ANSWER_LINES and bar.max_value - bar.page <= 1.0 and not bar.visible, "%s: an answer of %d lines shows whole, no bar (%.0f px over)" % [size, SharedUiAskPanel.ANSWER_LINES, bar.max_value - bar.page])
+	lines.append_array(PackedStringArray(["多一行", "再多一行"]))
+	said.text = "\n".join(lines)
+	await _frames(tree, 6)
+	_check(absf(answer.size.y - whole) <= 1.0 and bar.max_value - bar.page > 1.0, "%s: a longer one is %d lines tall and scrolls (%.0f, %d lines %.0f)" % [size, SharedUiAskPanel.ANSWER_LINES, answer.size.y, SharedUiAskPanel.ANSWER_LINES, whole])
+	said.text = real
+	await _frames(tree, 6)
+	_check(answer.size.y <= whole + 1.0, "%s: at most %d lines tall (%.0f, %d lines %.0f)" % [size, SharedUiAskPanel.ANSWER_LINES, answer.size.y, SharedUiAskPanel.ANSWER_LINES, whole])
 	_check(topic.has_focus() and _shown(topic, panel.page_area()) > 0.99, "%s: the topic asked keeps the focus and stays in view (%.2f)" % [size, _shown(topic, panel.page_area())])
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	await _frames(tree, 10)
