@@ -3,9 +3,12 @@ extends RefCounted
 ## The menu's 武学 page walked with real D-pad presses (DECISIONS「手柄焦点区」), at 1280×720 and
 ## 960×540 logical: the 谱 keeps its size after the tab is shown and scrolls to what the focus
 ## reaches (the 轻功 column, 内力上限); it goes by column and row; the card's buttons go one under
-## another down to the last, with ← and ↑ back to the entry and B stepping back to it, not out;
-## 修炼's rows in reading order; 经脉 and 梅枝 never send the focus back and forth while a fold
-## opens, a skill's 绝招 and 运功 open right under it, and folded beads are no stops. TEST-ONLY state, marked where set.
+## another down to the last, with ← and ↑ back to the entry and B stepping back to it, not out,
+## and the card's top shows again back on its first button, its entry or another entry; → past
+## the picture and A reach the card (歇 when it is all there is); 修炼's rows in reading order;
+## 经脉 and 梅枝 never send the focus back and forth while a fold opens, a skill's 绝招 and 运功
+## open right under it, folded beads are no stops, and a click on one keeps its card and takes
+## the focus. TEST-ONLY state, marked where set.
 
 const RIGHT := JOY_BUTTON_DPAD_RIGHT
 const LEFT := JOY_BUTTON_DPAD_LEFT
@@ -18,6 +21,7 @@ const SMALL_SCALE: float = 4.0 / 3.0
 var _count: int = 0
 var _failures: Array[String] = []
 var _unhandled: Array[StringName] = []
+var _state: CharacterState
 
 
 class Spy extends Node:
@@ -44,7 +48,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(session.configure_source_entry("凌雪", CharacterState.GENDER_FEMALE), "source setup")
 	tree.root.add_child(session)
 	await _frames(tree, 4)
-	_learned(session.player_runtime().state)
+	_state = session.player_runtime().state
+	_learned(_state)
 	var ui: SharedGameplayUI = session.shared_ui()
 	for small: bool in [false, true]:
 		tree.root.content_scale_factor = SMALL_SCALE if small else 1.0
@@ -96,7 +101,8 @@ func _close(tree: SceneTree, ui: SharedGameplayUI) -> void:
 
 ## 谱: the picture keeps its size once the tab is shown (the menu's layout set it to nothing and
 ## the 轻功 column and 内力上限 were cut off for good); ←/→ go to the same row of the next
-## column, ↑/↓ stay in a column, the top goes to the look and the scroll follows the focus.
+## column, ↑/↓ stay in a column, the top goes to the look and the scroll follows the focus; past
+## the last column → stays on a card with nothing to press, and reaches 歇 once it is offered.
 func _test_scroll(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
 	var view: MartialChartView = page.chart_view
@@ -136,14 +142,28 @@ func _test_scroll(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	_check(_owner(tree) == view.node("cap:max_force") and _shown(_owner(tree), page.chart_scroll), "%s: ↓ ×6 down the 内功 column reaches 内力上限, in view (on %s)" % [size, _name(_owner(tree))])
 	await _press(tree, DOWN)
 	_check(_owner(tree) == view.node("cap:max_force"), "%s: ↓ at a column's foot stays (on %s)" % [size, _name(_owner(tree))])
-	# Past the last column: the card (乱步's first button) when its column is the last one.
+	# Past the last column: 读书识字's card has nothing to press (歇 not offered, all full), → stays.
 	await _press_from(tree, view.node("skill:literate"), RIGHT)
-	_check(_owner(tree) == view.node("skill:literate") or page.card.is_ancestor_of(_owner(tree)), "%s: → past the last column stays or goes into the card (on %s)" % [size, _name(_owner(tree))])
+	_check(page._card_entry() == null, "%s: 读书识字's card has nothing to press (%s)" % [size, _name(page._card_entry())])
+	_check(_owner(tree) == view.node("skill:literate"), "%s: → past the last column stays when the card has nothing (on %s)" % [size, _name(_owner(tree))])
+	# TEST-ONLY: 精 below full, so 歇 is offered: the card's only button, → and A reach it.
+	var essence: int = _state.essence.current
+	_state.essence.current = essence - 10
+	page.refresh()
+	await _frames(tree, 2)
+	_check(page.rest_button.is_visible_in_tree() and not page.rest_button.disabled, "%s: 歇 is offered with 精 below full" % size)
+	await _press_from(tree, view.node("skill:literate"), RIGHT)
+	_check(_owner(tree) == page.rest_button, "%s: → past the last column is 歇 on a card with nothing else (on %s)" % [size, _name(_owner(tree))])
+	await _press_from(tree, view.node("skill:literate"), JOY_BUTTON_A)
+	_check(_owner(tree) == page.rest_button, "%s: A on 读书识字 is 歇 (on %s)" % [size, _name(_owner(tree))])
+	_state.essence.current = essence
+	page.refresh()
 	await _close(tree, ui)
 
 
 ## A on 封山剑法: its first button; ↓ walks every button to 停用招架 (the scroll follows), ↑ and
-## ← from the first go back to the entry, B steps back to it and is used up there.
+## ← from the first go back to the entry, B steps back to it and is used up there; back on the
+## first button, on the entry and on another entry the card shows its title again.
 func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
 	var entry: MartialChartNode = page.chart_view.node("skill:fonxansword")
@@ -153,6 +173,25 @@ func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	for action: String in ["practice_run:sword", "disable:sword", "practice:parry", "practice_run:parry", "disable:parry"]:
 		await _press(tree, DOWN)
 		_check(_owner(tree) == page.buttons[action] and _shown(_owner(tree), scroll), "%s: the card's ↓ reaches %s, in view (on %s)" % [size, action, _name(_owner(tree))])
+	# The card's top (its title) shows again back on its first button, on its entry and on
+	# another entry's card (at 960×540 the walk down scrolled it past the title).
+	if size == "960×540":
+		_check(scroll.scroll_vertical > 0 and not _shown(page.card_title, scroll), "%s: ↓ to 停用招架 scrolled the card past its title (%d)" % [size, scroll.scroll_vertical])
+	for press: int in 5:
+		await _press(tree, UP)
+	_check(_owner(tree) == page.buttons["practice:sword"] and _shown(page.card_title, scroll), "%s: ↑ back to the card's first button shows its title (on %s, scroll %d)" % [size, _name(_owner(tree)), scroll.scroll_vertical])
+	for press: int in 5:
+		await _press(tree, DOWN)
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == entry and _shown(page.card_title, scroll), "%s: B back to the entry shows the card's title (on %s, scroll %d)" % [size, _name(_owner(tree)), scroll.scroll_vertical])
+	await _press(tree, JOY_BUTTON_A)
+	for press: int in 5:
+		await _press(tree, DOWN)
+	page.chart_view.node("skill:sword").grab_focus()
+	await _frames(tree, 3)
+	_check(page.chosen == "skill:sword" and _shown(page.card_title, scroll), "%s: another entry's card shows its title (%s, scroll %d)" % [size, page.chosen, scroll.scroll_vertical])
+	entry.grab_focus()
+	await _frames(tree, 3)
 	await _press_from(tree, page.buttons["practice:sword"], UP)
 	_check(_owner(tree) == entry and page.chosen == "skill:fonxansword", "%s: ↑ from the card's top is its entry (on %s)" % [size, _name(_owner(tree))])
 	await _press_from(tree, page.buttons["practice:sword"], LEFT)
@@ -191,7 +230,8 @@ func _test_cultivation(tree: SceneTree, ui: SharedGameplayUI, size: String) -> v
 
 ## 经脉: folded beads take no focus; → and ← walks never come back to an entry they left (a fold
 ## opening moved the picture under the press), even pressed while it slides; ↓ onto a skill opens
-## it and the next ↓ is its first 绝招.
+## it and the next ↓ is its first 绝招; a click on a folded bead keeps its card; → past the
+## picture is the card's first button.
 func _test_meridian(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.MERIDIAN)
 	var view: MartialChartView = page.chart_view
@@ -214,6 +254,20 @@ func _test_meridian(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void
 	# 基本内功's 运功 open right under it: ↓ reaches them before 封山心法.
 	await _press_from(tree, view.node("skill:force"), DOWN)
 	_check(_owner(tree) == view.node("exert:force:recover"), "%s: 经脉 ↓ from 基本内功 is its 恢复气 (on %s)" % [size, _name(_owner(tree))])
+	# A click on a folded bead (it takes no focus) while the 运功 its choice folds away has it:
+	# the card and the focus are the bead's, not the first entry's.
+	var bead: MartialChartNode = view.node("perform:fonxansword:counterattack")
+	_check(bead.folded, "%s: 经脉 封山剑法's 反击 is a folded bead while 基本内功 is open" % size)
+	bead.pressed.emit()
+	await _frames(tree, 6)
+	_check(page._card_entry() == null, "%s: 经脉 反击's card has nothing to press (%s)" % [size, _name(page._card_entry())])
+	_check(page.chosen == "perform:fonxansword:counterattack" and _owner(tree) == bead, "%s: 经脉 a click on the folded 反击 keeps its card, the focus on it (%s, on %s)" % [size, page.chosen, _name(_owner(tree))])
+	# Past the picture's right: the card's first button.
+	for start: String in ["skill:chaos-steps", "skill:sword"]:
+		await _press_from(tree, view.node(start), RIGHT)
+		await _frames(tree, 30)
+		var into: Control = page._card_entry()
+		_check(into != null and page.card.is_ancestor_of(into) and _owner(tree) == into, "%s: 经脉 → from %s is its card's first button %s (on %s)" % [size, start, _name(into), _name(_owner(tree))])
 	await _close(tree, ui)
 
 
