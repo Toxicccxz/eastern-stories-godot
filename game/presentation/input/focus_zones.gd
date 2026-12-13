@@ -36,10 +36,17 @@ func _on_input(event: InputEvent, control: Control) -> void:
 	if viewport == null or viewport.is_input_handled():
 		return
 	if event.is_action_pressed(&"ui_cancel", false, true):
-		# Typing into a box: B / Esc ends the typing first, the next one steps back.
+		# Typing into a box: B / Esc ends the typing first, the next one steps back. A box ends it
+		# itself only on a key, so a pad's B ends it here.
 		var line := control as LineEdit
 		var text := control as TextEdit
 		if (line != null and line.is_editing()) or (text != null and text.is_editing()):
+			if not event is InputEventKey:
+				if line != null:
+					line.unedit()
+				else:
+					text.unedit()
+				viewport.set_input_as_handled()
 			return
 		# The viewport, not the control: a step back may take the control out of the tree.
 		if _step_back(control):

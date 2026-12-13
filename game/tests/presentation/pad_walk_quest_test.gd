@@ -49,6 +49,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_road(tree, hud, at)
 		await _test_finished(tree, hud, at)
 		await _test_back_from_map(tree, hud, at)
+		await _test_switch_from_see(tree, hud, at)
 		hud.menu.dismiss()
 		await _frames(tree, 2)
 	tree.root.size = size
@@ -223,6 +224,27 @@ func _test_back_from_map(tree: SceneTree, hud: SharedGameplayUI, at: String) -> 
 	_unhandled.clear()
 	await _press(tree, JOY_BUTTON_B)
 	_check(menu.current_tab() == GameMenu.Tab.MAP and _unhandled == [&"ui_cancel"], "%s: after another tab, B on the 地图 is the shell's (tab %d): %s" % [at, menu.current_tab(), _unhandled])
+
+
+## QM3: LB / RB with the focus on 在地图上看 is no press of it (RB opens the 地图 too): B on
+## the tab it shows is the shell's, the tab stays.
+func _test_switch_from_see(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
+	var key: String = "quest:%s" % UNDER_WAY
+	var menu: GameMenu = hud.menu
+	var shoulders: Dictionary[JoyButton, int] = {JOY_BUTTON_RIGHT_SHOULDER: GameMenu.Tab.MAP, JOY_BUTTON_LEFT_SHOULDER: GameMenu.Tab.INVENTORY}
+	for shoulder: JoyButton in shoulders:
+		var press: String = "RB" if shoulder == JOY_BUTTON_RIGHT_SHOULDER else "LB"
+		var page: QuestPage = await _open(tree, hud, key)
+		await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+		var see: Control = _see(page)
+		_check(see != null and see.has_focus(), "%s: on 在地图上看 before %s (at %s)" % [at, press, _focused(tree)])
+		await _press(tree, shoulder)
+		await _frames(tree, 2)
+		_check(menu.current_tab() == shoulders[shoulder], "%s: %s from 在地图上看 switches the tab (tab %d)" % [at, press, menu.current_tab()])
+		_unhandled.clear()
+		await _press(tree, JOY_BUTTON_B)
+		_check(menu.current_tab() == shoulders[shoulder] and _unhandled == [&"ui_cancel"], "%s: %s from 在地图上看, then B: the shell's, not back to 任务 (tab %d, at %s): %s" % [at, press, menu.current_tab(), _focused(tree), _unhandled])
+		_unhandled.clear()
 
 
 func _see(page: QuestPage) -> Control:
