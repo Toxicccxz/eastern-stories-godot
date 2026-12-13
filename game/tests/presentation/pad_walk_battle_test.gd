@@ -7,8 +7,8 @@ extends RefCounted
 ## walked where they stand (the orders' end, or the strip's above the moves when closed up: down
 ## from there to the chosen move) and rewired as the strip shows or hides; 加力 is reached past
 ## its amount box; a question asked below is still reached. Then a real fight in 青石村 at both
-## sizes: the cards and 战斗记录 take a click, not the D-pad, and 「放过」 is still reached from
-## the moves.
+## sizes: the cards and 战斗记录 take a click, not the D-pad, the open log holds the D-pad (and
+## nothing behind it is chosen), and 「放过」 is still reached from the moves.
 const Interface := preload("res://tests/runtime/battle_interface_test.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
@@ -240,8 +240,10 @@ func _question_below(tree: SceneTree) -> void:
 
 
 ## A real fight in 青石村 with the 采石工 (手动), full and closed up: the cards and 战斗记录 take a
-## click, not the D-pad; up and right from every move stay in the panel; he falls and 「放过」 is
-## reached up from the moves (closed up past 改为自动 in the strip).
+## click, not the D-pad; up and right from every move stay in the panel; the log opened with Y
+## keeps every D-pad press on its 关闭, and a move or an order pressed behind it is no choice; he
+## falls and 「放过」 is reached up from the moves (closed up past 改为自动 in the strip); with no
+## move and no order 「放过」 keeps the focus, never 战斗记录.
 func _real_fight(tree: SceneTree) -> void:
 	var knockout_before: int = BattlePace.after_knockout
 	var manual_before: bool = BattlePace.manual_turns
@@ -289,6 +291,35 @@ func _real_fight(tree: SceneTree) -> void:
 				if not panel.is_ancestor_of(_owner(tree)):
 					escaped.append("%s→%s" % [move.name, _name(_owner(tree))])
 		_check(escaped.is_empty(), "%s: up and right from every move stay in the panel: %s" % [size, escaped])
+		# The log over the panel holds the D-pad (DECISIONS「手柄焦点区」): every way stays on 关闭.
+		await _focus(tree, panel.first_move_button())
+		await _press(tree, JOY_BUTTON_Y)
+		var close: Button = battle.log_panel.close_button
+		_check(battle.log_panel.visible and _owner(tree) == close, "%s: Y opens the log, its 关闭 focused (at %s)" % [size, _name(_owner(tree))])
+		var strayed: Array[String] = []
+		for side: JoyButton in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT]:
+			if battle.log_panel.visible and _owner(tree) != close:
+				await _focus(tree, close)
+			await _press(tree, side)
+			if _owner(tree) != close or not battle.log_panel.visible:
+				strayed.append("%d→%s%s" % [side, _name(_owner(tree)), "" if battle.log_panel.visible else " (log shut)"])
+		_check(strayed.is_empty(), "%s: down, left, up and right stay on the open log's 关闭: %s" % [size, strayed])
+		# A move or an order pressed behind the open log is no choice.
+		var choice_before: StringName = coordinator.player_choice()
+		var other: StringName = &""
+		for id: StringName in panel.move_order():
+			if id != choice_before and not panel.move_buttons[id].disabled:
+				other = id
+				break
+		var orders: Array[int] = [0]
+		var count_order: Callable = func() -> void: orders[0] += 1
+		battle.intent_submitting.connect(count_order)
+		panel.move_requested.emit(other)
+		panel.action_requested.emit(CombatExertTacticalPolicy.action_id_for(&"recover"))
+		battle.intent_submitting.disconnect(count_order)
+		_check(other != &"" and coordinator.player_choice() == choice_before and orders[0] == 0 and battle.log_panel.visible, "%s: a move and an order behind the open log choose nothing (choice %s, was %s; %d orders)" % [size, coordinator.player_choice(), choice_before, orders[0]])
+		await _press(tree, JOY_BUTTON_B)
+		_check(not battle.log_panel.visible and panel.is_ancestor_of(_owner(tree)), "%s: B shuts the log, the panel focused again (at %s)" % [size, _name(_owner(tree))])
 	# He falls: 「放过」 is reached up from the moves, at either size.
 	_sof._fell(coordinator, quarryman)
 	await _frames(tree, 3)
@@ -308,6 +339,20 @@ func _real_fight(tree: SceneTree) -> void:
 				if _owner(tree) != path[-1]:
 					path.append(_owner(tree))
 			_check(path[-1] == card.spare_button and (small or path.size() == 2), "%s: up from the moves to 「放过」%s: %s" % [size, " (past 改为自动 when it stands in the strip)" if small else "", _names(path)])
+		# No move and no order on the panel (within one frame: the next shows the fight again):
+		# 「放过」's down stays and the battle's focus is 「放过」, never 战斗记录 (a click's).
+		var real: BattlePresentationProjection = battle._projection
+		var alone: Array[BattleParticipantProjection] = [Interface._one(&"p", "雪工", false, true, false, 80, 80, 100)]
+		var bare := BattlePresentationProjection.new(&"e", CombatEncounterMode.Value.LETHAL, &"p", &"", alone)
+		panel.present(bare)
+		battle._projection = bare
+		battle._wire_choice(false, false)
+		var below: Node = card.spare_button.get_node_or_null(card.spare_button.focus_neighbor_bottom)
+		battle._focus_battle()
+		var at: Control = _owner(tree)
+		battle._projection = real
+		battle.refresh_projection()
+		_check(below == card.spare_button and at == card.spare_button, "no move and no order: down from 「放过」 stays, the focus on 「放过」, not 战斗记录 (down %s, at %s)" % [below.name if below != null else &"none", _name(at)])
 	for id: StringName in coordinator.held_victims():
 		coordinator.spare_downed(id)
 	coordinator.advance_scheduler(0.0)
