@@ -107,6 +107,8 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 		button.theme_type_variation = &"TabButton"
 		button.button_group = group
 		button.custom_minimum_size = Vector2(72, 38)
+		# Clicked or switched with LB/RB, never a D-pad stop (DECISIONS「手柄焦点区」).
+		button.focus_mode = Control.FOCUS_CLICK
 		button.pressed.connect(show_tab.bind(tab))
 		tabs.add_child(button)
 		tab_buttons.append(button)
@@ -119,6 +121,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	close_button.name = "Close"
 	close_button.text = "关闭"
 	close_button.custom_minimum_size = Vector2(80, 38)
+	close_button.focus_mode = Control.FOCUS_CLICK # B closes on a pad.
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
 	InputGlyphs.decorate(close_button, &"ui_cancel")
@@ -142,6 +145,8 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	page_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_child(page_rows)
+	# A page's edges stop the D-pad: up from its top row stays on the page.
+	FocusZone.mark(page_rows)
 	system_page = SystemPage.new()
 	system_mount = system_page.column
 	fight_hint = _placeholder(FIGHT_HINT)

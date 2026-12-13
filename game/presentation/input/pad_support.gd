@@ -5,7 +5,8 @@ extends Node
 ## (SpinBox, or a LineEdit marked STEP_META) steps with ←/→ (a pad has no keys to type
 ## with); a pad's direction held repeats like a held key, and on a number box the steps grow
 ## the longer it is held (Godot repeats no pad button); the right stick or PgUp/PgDn scrolls
-## the topmost long text (SCROLL_GROUP); a control walked to shows its tooltip (FocusTip).
+## the topmost long text (SCROLL_GROUP); a control walked to shows its tooltip (FocusTip); the
+## D-pad stays inside the part of a window it is in (FocusZone, DECISIONS「手柄焦点区」).
 ## The shell adds one; it runs while the tree is paused.
 
 ## ScrollContainers and RichTextLabels the right stick scrolls; the last visible one in
@@ -26,6 +27,8 @@ const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_ri
 ## The stick's direction that stepped a number box last (-1, 1), 0 once it rests.
 var _stick_step: int = 0
 var focus_tip: FocusTip
+## Keeps the D-pad inside the zone the focus is in (FocusZone).
+var zones: FocusZones = FocusZones.new()
 ## The pad direction held (one of DIRECTIONS, &"" for none), for how long, and the time to
 ## the next repeat.
 var _held: StringName = &""
@@ -154,11 +157,12 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 func _on_focus_changed(control: Control) -> void:
 	focus_tip.focus_moved(control)
 	var line := control as LineEdit
-	if line == null or not (line.get_parent() is SpinBox or line.has_meta(STEP_META)):
-		return
-	var step: Callable = _on_number_input.bind(line)
-	if not line.gui_input.is_connected(step):
-		line.gui_input.connect(step)
+	if line != null and (line.get_parent() is SpinBox or line.has_meta(STEP_META)):
+		var step: Callable = _on_number_input.bind(line)
+		if not line.gui_input.is_connected(step):
+			line.gui_input.connect(step)
+	# After the number box's own listener: a step it takes is not a move out of the zone.
+	zones.focus_moved(control)
 
 
 ## ←/→ on a number box: one step down or up (on a pad always: it has no keys to type
