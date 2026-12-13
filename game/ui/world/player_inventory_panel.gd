@@ -176,6 +176,7 @@ func _ready() -> void:
 	detail_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	inspect_well.hide()
 	_section_titles()
+	_mark_zones()
 
 
 ## Whose picture stands in 在身: PersonPortraits' id of the one carrying ("" none).
@@ -325,6 +326,7 @@ func select_item(id: StringName) -> void:
 		use_feedback.text = ""
 		_show_selected()
 		_show_body()
+		_link_focus()
 	var button: Button = purse_button if id == PURSE else row_buttons.get(id)
 	if button == null:
 		return
@@ -443,6 +445,7 @@ func _refresh(focused: bool) -> void:
 		button.set_pressed_no_signal(true)
 	_show_selected()
 	_show_body()
+	_link_focus()
 	if focused:
 		var target: Control = focus_target()
 		if target != null and target.is_visible_in_tree():
@@ -624,44 +627,94 @@ func _detail_for(key: StringName) -> void:
 		inspect_well.swing()
 
 
-## Keys and pad: left from any action goes back to the row read (not to the row nearest the
-## action, which would read another thing), and right from that row to its first action.
+## Keys and pad (DECISIONS「手柄焦点区」), linked anew whenever the thing read, its actions or
+## their lines change, never from where things happen to stand (the tag swings): the tag's
+## actions line by line as laid out, the ends stopping; left from the first on a line is the
+## row read (not the row nearest, which would read another thing), right from the last the
+## body, or nothing on a page without it. The row read's right is its first action (not the
+## amount box, which keeps ←/→ to step), the rail's the row read (the 钱袋 when the section
+## lists nothing), the 钱袋's left the section shown; left from the body is the first action.
 func _link_focus() -> void:
-	var reading: Control = purse_button if _selected == PURSE else row_buttons.get(_selected)
-	if reading == null:
-		return
+	var reading: Control = _reading()
+	var lines: Array[Array] = _action_lines()
+	FocusNav.wire_rows(lines)
 	var first: Control = null
-	for node: Node in action_rows.find_children("*", "Control", true, false):
-		var control: Control = node as Control
-		if control is SpinBox:
-			control = (control as SpinBox).get_line_edit()
-		if control.focus_mode == Control.FOCUS_NONE:
-			continue
-		control.focus_neighbor_left = control.get_path_to(reading)
-		if first == null:
-			first = control
-	reading.focus_neighbor_right = NodePath() if first == null else reading.get_path_to(first)
+	var body: Control = _body_entry()
+	for line: Array in lines:
+		var start: Control = line[0]
+		var end: Control = line[-1]
+		if reading != null:
+			start.focus_neighbor_left = start.get_path_to(reading)
+		if body != null:
+			end.focus_neighbor_right = end.get_path_to(body)
+		if first == null and not start is LineEdit:
+			first = start
+	# Only the row read leads into the tag (another takes the focus only to be read).
+	for button: Button in row_buttons.values():
+		button.focus_neighbor_right = NodePath()
+	purse_button.focus_neighbor_right = NodePath()
+	if reading != null:
+		reading.focus_neighbor_right = reading.get_path_to(first if first != null else reading)
+	var into: Control = reading if reading != null else purse_button
+	for section: Button in section_buttons:
+		section.focus_neighbor_right = section.get_path_to(into)
+	if not section_buttons.is_empty():
+		section_buttons[-1].focus_neighbor_bottom = section_buttons[-1].get_path_to(purse_button)
+		purse_button.focus_neighbor_left = purse_button.get_path_to(section_buttons[_section])
+	var back_in: Control = first if first != null else focus_target()
+	for key: StringName in BagFigure.LEFT:
+		var place: BagFigure.Place = cloth.figure.places[key]
+		place.focus_neighbor_left = NodePath() if back_in == null else place.get_path_to(back_in)
 
 
-## Up and down from an action stay among the actions (the list beside the tag would read
-## another thing): one with none above or below it keeps the keys. Found again whenever the
-## actions are laid out (a narrower tag wraps them otherwise).
-func _fence_actions() -> void:
-	var stops: Array[Control] = []
-	for node: Node in action_rows.find_children("*", "Control", true, false):
-		var control: Control = node as Control
-		if control is SpinBox:
-			control = (control as SpinBox).get_line_edit()
-		if control.focus_mode != Control.FOCUS_NONE:
-			stops.append(control)
-	for control: Control in stops:
-		control.focus_neighbor_top = NodePath()
-		control.focus_neighbor_bottom = NodePath()
-	for control: Control in stops:
-		for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
-			var next: Control = control.find_valid_focus_neighbor(side)
-			if next == null or not action_rows.is_ancestor_of(next):
-				control.set_focus_neighbor(side, NodePath("."))
+## The row read, the 钱袋 when it is read, or null.
+func _reading() -> Control:
+	return purse_button if _selected == PURSE else row_buttons.get(_selected)
+
+
+## The tag's actions as the eye reads them: an amount box on a line of its own, then the chips
+## line by line as their flow laid them out, the 钱袋's coins one under another.
+func _action_lines() -> Array[Array]:
+	var lines: Array[Array] = []
+	for node: Node in action_rows.find_children("Actions", "HFlowContainer", true, false):
+		var flow := node as HFlowContainer
+		var amount := flow.get_parent().get_node_or_null("Amount") as SpinBox
+		if amount != null:
+			lines.append([amount.get_line_edit()])
+		var line: Array[Control] = []
+		var top: float = 0.0
+		for child: Node in flow.get_children():
+			var chip := child as Control
+			if chip == null or not chip.visible or chip.focus_mode == Control.FOCUS_NONE:
+				continue
+			if not line.is_empty() and absf(chip.position.y - top) > 1.0:
+				lines.append(line)
+				line = []
+			if line.is_empty():
+				top = chip.position.y
+			line.append(chip)
+		if not line.is_empty():
+			lines.append(line)
+	return lines
+
+
+## Where right from the tag's actions goes: the place of the thing read when it is on, else
+## the body's first place; null where the page has no room for the body.
+func _body_entry() -> Control:
+	if not cloth.figure.visible:
+		return null
+	var row: PlayerInventoryRowProjection = _row(_selected)
+	var on: bool = row != null and row.equipment_slot != PlayerInventoryRowProjection.EquipmentSlot.NONE
+	return cloth.figure.places.get(BagFigure.place_of(row) if on else BagFigure.LEFT[0])
+
+
+## The tag's actions and the body are a step in from the row read: B goes back to it before
+## it closes the menu (DECISIONS「手柄焦点区」). A press the links do not cover stays.
+func _mark_zones() -> void:
+	FocusZone.mark(action_rows, {SIDE_LEFT: _reading, SIDE_RIGHT: _body_entry}, focus_target)
+	FocusZone.mark(cloth.figure, {}, focus_target)
+	# The body comes and goes with the page's width: the actions' right follows it.
+	cloth.figure.visibility_changed.connect(_link_focus)
 
 
 func _show_item(row: PlayerInventoryRowProjection) -> void:
@@ -843,23 +896,28 @@ func _better(difference: int) -> Color:
 
 
 ## What can be done with the item read, as stone chips: put it on or take it off, eat or
-## drink, its own verbs, then the handling (an amount of a stack, put, drop).
-func _actions(row: PlayerInventoryRowProjection) -> HFlowContainer:
+## drink, its own verbs, then the handling (put, drop), with how many of a stack above them.
+func _actions(row: PlayerInventoryRowProjection) -> VBoxContainer:
+	var handling := VBoxContainer.new()
+	handling.name = "Handling"
+	handling.add_theme_constant_override("separation", 8)
 	var flow := HFlowContainer.new()
 	flow.name = "Actions"
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
-	flow.sort_children.connect(_fence_actions)
+	# Laid out (a narrower tag wraps them): the lines are linked anew.
+	flow.sort_children.connect(_link_focus)
 	var id: StringName = row.item_instance_id
+	# One chip by its role, whatever it says: after 脱掉 the keys stay on it, now 穿戴.
 	if row.can_wield:
-		_chip(flow, "Wield", "装备", func() -> void: wield_requested.emit(id))
+		_chip(flow, "Equip", "装备", func() -> void: wield_requested.emit(id))
 	elif row.can_unwield:
-		_chip(flow, "Unwield", "放下", func() -> void: unwield_requested.emit(id))
+		_chip(flow, "Equip", "放下", func() -> void: unwield_requested.emit(id))
 	elif row.can_wear:
-		_chip(flow, "Wear", "穿戴", func() -> void: wear_requested.emit(id))
+		_chip(flow, "Equip", "穿戴", func() -> void: wear_requested.emit(id))
 	elif row.can_remove:
-		_chip(flow, "Remove", "脱掉", func() -> void: remove_requested.emit(id))
+		_chip(flow, "Equip", "脱掉", func() -> void: remove_requested.emit(id))
 	if supplies != null:
 		if supplies.is_food(id) and supplies.food_available():
 			_chip(flow, "Eat", "吃一份", _use.bind(supplies.eat, id))
@@ -906,16 +964,18 @@ func _actions(row: PlayerInventoryRowProjection) -> HFlowContainer:
 		var held_id: StringName = held[0]
 		# TRANSLATORS: take something ({item}: 悟疾风劲竹书) out of a carried container (get.c).
 		_chip(flow, "TakeOut", tr("取出{item}").format({"item": held_label(held)}), func() -> void: take_out_requested.emit(id, held_id))
-	# A stack can be handled in part (drop 10 throwing knives, put 5 silver in the 功德箱).
+	# A stack can be handled in part (drop 10 throwing knives, put 5 silver in the 功德箱): how
+	# many on a line of its own above the chips, so the pad's ←/→ that step it hide no chip.
 	var amount: SpinBox = null
 	if content != null and content.is_stack and row.amount > 1:
 		amount = SpinBox.new()
 		amount.name = "Amount"
+		amount.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		amount.min_value = 1
 		amount.max_value = row.amount
 		amount.value = row.amount
 		amount.rounded = true
-		flow.add_child(amount)
+		handling.add_child(amount)
 	var count: Callable = func() -> int:
 		return 0 if amount == null or int(amount.value) >= row.amount else int(amount.value)
 	if not _container.is_empty():
@@ -934,7 +994,8 @@ func _actions(row: PlayerInventoryRowProjection) -> HFlowContainer:
 			text += " #%d" % (index + 1)
 		_chip(flow, "PutCarried", text, func() -> void: put_into_requested.emit(id, count.call(), target_id))
 	_chip(flow, "Drop", "丢下", func() -> void: drop_requested.emit(id, count.call()))
-	return flow
+	handling.add_child(flow)
+	return handling
 
 
 func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Callable) -> Button:
