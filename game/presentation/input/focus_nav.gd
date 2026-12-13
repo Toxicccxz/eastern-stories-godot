@@ -28,7 +28,8 @@ static func first_focusable(root: Node, skip_text: bool = false) -> Control:
 static func can_focus(control: Control) -> bool:
 	if not is_instance_valid(control) or not control.is_inside_tree() or not control.is_visible_in_tree():
 		return false
-	if control.focus_mode == Control.FOCUS_NONE:
+	# FOCUS_ACCESSIBILITY (a MenuButton's default in 4.7) takes no key or pad focus.
+	if control.focus_mode != Control.FOCUS_CLICK and control.focus_mode != Control.FOCUS_ALL:
 		return false
 	return not (control is BaseButton and (control as BaseButton).disabled)
 
