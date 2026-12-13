@@ -105,6 +105,8 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	row._process(0.02)
 	# The keys go between the line and a companion at its foot; off paper those ways are let go.
 	check(row.get_node_or_null(row.focus_neighbor_right) == beside and beside.get_node_or_null(beside.focus_neighbor_left) == row, "right of the line is its companion, left of it the line")
+	# DECISIONS「手柄焦点区」: → from the rightmost companion stops (not back into the line around it).
+	check(beside.get_node_or_null(beside.focus_neighbor_right) == beside, "right of the companion: nowhere")
 	# The focus promised to a companion of a closed line: the line takes it, opens, hands it on.
 	other.grab_focus()
 	for i: int in 30:
@@ -130,7 +132,7 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(not other.read(), "a line that cannot be pressed does not open")
 	row.ledger = false
 	check(not row.has_theme_stylebox_override("normal") and is_equal_approx(row.custom_minimum_size.y, row.plain_height) and beside.visible, "off paper again: the row it was")
-	check(row.focus_neighbor_right.is_empty() and beside.focus_neighbor_left.is_empty() and row.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and the paper's ways between them are let go")
+	check(row.focus_neighbor_right.is_empty() and beside.focus_neighbor_left.is_empty() and beside.focus_neighbor_right.is_empty() and row.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and the paper's ways between them are let go")
 	holder.queue_free()
 	await tree.process_frame
 
