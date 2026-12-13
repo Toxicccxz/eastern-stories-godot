@@ -335,7 +335,8 @@ func _cell_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## A line of the card: back (B, Esc) goes to its place on the 沙盘 (the next one closes the menu).
+## A line of the card: back (B, Esc) goes to its place on the 沙盘 (the next one closes the menu,
+## or goes back to 任务 after its 在地图上看: GameMenu.COMES_BACK).
 func _card_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") and not event.is_echo() and not riding():
 		var place: Button = cell_buttons.get(_selected)

@@ -124,6 +124,8 @@ func _test_over(tree: SceneTree, page: QuestPage, state: CharacterState) -> void
 	var road := page.road as QuestPage.RoadLine
 	var prologue: StoryQuestDefinition = GameContent.catalog().story_quest(DONE)
 	_check(road != null and road.ended == 1 and not road.current and road.entries == prologue.steps.size() and road.marks() == prologue.steps.size(), "its road: a mark for each step, closed")
+	var shown: Node = road.get_node("Mark%d" % (road.marks() - 1))
+	_check(road.chosen == road.marks() - 1 and row.get_node(row.focus_neighbor_right) == shown and (shown as Control).get_node((shown as Control).focus_neighbor_top) == shown, "right from its row: the mark of its last step, the one the road shows (not its first); nothing above it")
 	# Folding it away again: what is chosen falls back to what is under way.
 	page.fold(QuestPage.FOLD_OVER).pressed.emit()
 	await tree.process_frame
@@ -153,6 +155,14 @@ func _test_road(tree: SceneTree, page: QuestPage, state: CharacterState) -> void
 	_check(road.chosen == 2 and sentence.text == StoryQuestLog.current_step(state, chapter).objective, "on the last: what to do now")
 	_check((marks[0] as Control).position.x < (marks[1] as Control).position.x and (marks[1] as Control).position.x < (marks[2] as Control).position.x and (marks[2] as Control).get_rect().end.x < road.size.x, "the marks stand along the road, inside it")
 	_check((marks[1] as Control).focus_neighbor_right == (marks[1] as Control).get_path_to(marks[2]) and (marks[1] as Control).focus_neighbor_left == (marks[1] as Control).get_path_to(marks[0]), "left and right walk the road")
+	# DECISIONS「手柄焦点区」: back to the row chosen on the left, up to 在地图上看, the ends stop.
+	var see: Control = page.detail.find_child("SeeOnMap", true, false) as Control
+	var row: Button = page.row("quest:%s" % UNDER_WAY)
+	var first := marks[0] as Control
+	var last := marks[2] as Control
+	_check(see != null and see.get_node(see.focus_neighbor_left) == row and first.get_node(first.focus_neighbor_left) == row, "left from 在地图上看 and from the first mark: the row chosen")
+	_check(see != null and see.get_node(see.focus_neighbor_bottom) == marks[1] and (marks[1] as Control).get_node((marks[1] as Control).focus_neighbor_top) == see, "down from 在地图上看: the mark the road showed; up from a mark: 在地图上看")
+	_check(last.get_node(last.focus_neighbor_right) == last and last.get_node(last.focus_neighbor_bottom) == last, "the road's last mark stops right and down")
 	# Only what was walked: a step not reached stands nowhere on the page.
 	var ahead: String = chapter.steps[chapter.steps.size() - 1].objective
 	var shown: Array[String] = []
