@@ -355,12 +355,13 @@ func _test_walking_hud(tree: SceneTree) -> void:
 	ui.dismiss_current_panel()
 	await tree.process_frame
 
-	# Start: the menu on its last tab, the focus on the page or its tab; RB, LB; Start closes
+	# Start: the menu on its last tab, the focus on the page (角色: 精); RB, LB; Start closes
 	# it and the player walks again.
 	await _joy(tree, JOY_BUTTON_START)
 	await tree.process_frame
 	var menu: GameMenu = ui.menu
 	_check(menu.is_presented() and menu.window.is_ancestor_of(tree.root.gui_get_focus_owner()), "Start: the menu, focused")
+	_check(menu.current_tab() == GameMenu.Tab.CHARACTER and tree.root.gui_get_focus_owner() == ui.character_sheet.cells[&"essence"], "Start: 角色, on 精 (not its tab)")
 	_check(menu.tab_glyphs.size() == 2 and menu.tab_glyphs[0].visible and (menu.tab_glyphs[1].texture as InputGlyphTexture).glyph().text == "RB", "LB and RB at the strip's ends")
 	await _joy(tree, JOY_BUTTON_RIGHT_SHOULDER)
 	await tree.process_frame

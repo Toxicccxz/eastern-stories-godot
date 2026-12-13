@@ -105,6 +105,9 @@ var _conditions: ConditionSystem = ConditionSystem.new()
 var _opened: float = 10.0
 ## The name band's first line: the name, the title beside it or (a long name) under it.
 var _who: BoxContainer
+## The D-pad walks the cells straight (DECISIONS「手柄焦点区」): the nearest cell that way, else
+## on into the next well that way (_cross); the page's edges stop.
+var _zone: FocusZone
 
 
 func _init() -> void:
@@ -143,6 +146,69 @@ func _init() -> void:
 	_build_nature()
 	_build_gear()
 	_build_deeds()
+	var exits: Dictionary = {}
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		exits[side] = _cross.bind(side)
+	_zone = FocusZone.mark(self, exits, Callable(), FocusZone.Step.BEAM)
+
+
+## Where keys and pad start: the cell read last, else 精. The one page that opens on a cell, as
+## it has nothing else (DECISIONS「手柄焦点区」).
+func focus_target() -> Control:
+	var read: Control = _zone.recall(self)
+	return read if read != null else cells[&"essence"]
+
+
+## Nothing straight that way nor within 45° (the foot of 天赋's star over the road): the next
+## well that way beside the focused cell, its cell nearest straight on; null at the page's edge.
+func _cross(side: Side) -> Control:
+	var from: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var own: PanelContainer = null
+	for well: PanelContainer in _wells:
+		if from != null and well.is_ancestor_of(from):
+			own = well
+			break
+	if own == null:
+		return null
+	var centre: Vector2 = from.get_global_rect().get_center()
+	var across: bool = side == SIDE_LEFT or side == SIDE_RIGHT
+	var toward: float = -1.0 if side == SIDE_LEFT or side == SIDE_TOP else 1.0
+	var edge: Rect2 = own.get_global_rect()
+	var next: PanelContainer = null
+	var nearest: float = INF
+	for well: PanelContainer in _wells:
+		var rect: Rect2 = well.get_global_rect()
+		var gap: float = _past(edge, rect, side)
+		var beside: bool = (rect.position.y <= centre.y and rect.end.y >= centre.y) if across else (rect.position.x <= centre.x and rect.end.x >= centre.x)
+		if well != own and well.is_visible_in_tree() and beside and gap > -1.0 and gap < nearest:
+			next = well
+			nearest = gap
+	if next == null:
+		return null
+	var best: Control = null
+	var score: float = INF
+	for node: Node in next.find_children("*", "Control", true, false):
+		var cell := node as Control
+		if cell.focus_mode != Control.FOCUS_ALL or not FocusNav.can_focus(cell):
+			continue
+		var offset: Vector2 = cell.get_global_rect().get_center() - centre
+		var weighed: float = (offset.x if across else offset.y) * toward + absf(offset.y if across else offset.x) * 2.0
+		if weighed < score:
+			best = cell
+			score = weighed
+	return best
+
+
+## How far `rect` lies past `edge` toward `side` (below 0: not past it).
+static func _past(edge: Rect2, rect: Rect2, side: Side) -> float:
+	match side:
+		SIDE_LEFT:
+			return edge.position.x - rect.end.x
+		SIDE_RIGHT:
+			return rect.position.x - edge.end.x
+		SIDE_TOP:
+			return edge.position.y - rect.end.y
+	return rect.position.y - edge.end.y
 
 
 ## 精气神: a row each of name, bar and numbers, 内力 (and 法力, 灵力 once used) under them the

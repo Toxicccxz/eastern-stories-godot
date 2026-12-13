@@ -123,7 +123,8 @@ func _test_arts_page(session: WorldSessionController) -> void:
 	GameContent.catalog().set_pacing(base)
 
 
-## The sheet and every hover on it under the pseudo-locale; a page opens on its tab, not a cell.
+## The sheet and every hover on it under the pseudo-locale; a page does not open on a cell, but
+## 角色 has nothing else and says it starts on 精 (DECISIONS「手柄焦点区」).
 func _test_translated(session: WorldSessionController) -> void:
 	var hud: SharedGameplayUI = session.shared_ui()
 	var translation: Translation = PseudoLocale.translation()
@@ -135,6 +136,7 @@ func _test_translated(session: WorldSessionController) -> void:
 	var player_name := PackedStringArray([session.player_runtime().facts.display_name])
 	_check(VisibleTextScan.untranslated(hud.character_sheet, player_name).is_empty(), "the 角色 page: %s" % [VisibleTextScan.untranslated(hud.character_sheet, player_name)])
 	_check(FocusNav.first_focusable(hud.character_sheet) == null, "a page does not open on a cell")
+	_check(hud.character_sheet.focus_target() == hud.character_sheet.cells[&"essence"], "角色 says it starts on 精")
 	hud.menu.dismiss()
 	TranslationServer.set_locale(locale)
 	TranslationServer.remove_translation(translation)
