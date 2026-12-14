@@ -127,6 +127,7 @@
     "res://tests/presentation/pad_walk_martial_test.gd": 35.7,
     "res://tests/presentation/pad_walk_pages_test.gd": 24.4,
     "res://tests/presentation/pad_walk_popup_test.gd": 25.7,
+    "res://tests/presentation/teach_page_test.gd": 10.0,
     "res://tests/presentation/pad_walk_quest_test.gd": 25.0,
     "res://tests/presentation/person_looks_test.gd": 35.1,
     "res://tests/presentation/person_states_test.gd": 20.7,

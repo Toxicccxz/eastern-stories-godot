@@ -72,6 +72,17 @@ class AnswerScroll extends Container:
 		if what == NOTIFICATION_SORT_CHILDREN:
 			fit_child_in_rect(scroll, Rect2(Vector2.ZERO, size))
 
+
+## What an answer stands in: a red bar at its left (打听's answer, a teacher's reply on 请教).
+static func answer_bar() -> StyleBoxFlat:
+	var bar := StyleBoxFlat.new()
+	bar.draw_center = false
+	bar.border_color = UiPalette.LACQUER
+	bar.border_width_left = 3
+	bar.content_margin_left = 12
+	return bar
+
+
 var _ui: SharedGameplayUI
 var _ask_panel: VBoxContainer
 var _ask_heading: Label
@@ -134,12 +145,7 @@ func open_ask() -> void:
 		_ask_panel.add_child(_ask_verbs)
 		_ask_answer_box = PanelContainer.new()
 		_ask_answer_box.name = "AnswerBox"
-		var bar := StyleBoxFlat.new()
-		bar.draw_center = false
-		bar.border_color = UiPalette.LACQUER
-		bar.border_width_left = 3
-		bar.content_margin_left = 12
-		_ask_answer_box.add_theme_stylebox_override("panel", bar)
+		_ask_answer_box.add_theme_stylebox_override("panel", answer_bar())
 		_ask_answer = Label.new()
 		_ask_answer.name = "Answer"
 		_ask_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
