@@ -57,11 +57,12 @@ func _test_sheet(tree: SceneTree) -> void:
 	_check(paper.slip_lit(0) and not paper.slip_lit(1) and paper.slip_lit(3) and paper.choosing() and paper.purpose() == SystemPaper.Purpose.LOAD, "the slips that can be read are lit")
 	_check(paper.slip_lines(0).size() == 5 and paper.slip_lines(0)[4] == "目标：去雪亭镇的饮风客栈。" and paper.slip_lines(3).size() == 4, "a sheet's slip says what its save was about to do, when it has room and there is one: %s" % [paper.slip_lines(0)])
 	_check(not paper.slip_mine(0) and paper.slip_lines(2)[1] == "沈青梧", "no journey at the title: no slip is this journey's; each names its character")
-	# Where the keys go: down the sheet, 返回 past its end.
+	# Where the keys go: down the sheet to 返回 at its foot; the hand stops at either end.
 	panel.wire_focus()
 	_check(panel.first_stop() == buttons[3], "keys and pad start on the first slip that can be picked, as they lie")
-	_check(_next(buttons[3], SIDE_BOTTOM) == buttons[0] and _next(buttons[0], SIDE_BOTTOM) == buttons[2] and _next(buttons[2], SIDE_BOTTOM) == panel.back_button() and _next(panel.back_button(), SIDE_BOTTOM) == buttons[3], "down: the autosave, slot 1, slot 3 (the empty one is passed), 返回, and round")
-	_check(_next(buttons[0], SIDE_TOP) == buttons[3] and buttons[1].focus_mode == Control.FOCUS_NONE or buttons[1].disabled, "up the same way; a slip switched off is no stop")
+	_check(_next(buttons[3], SIDE_BOTTOM) == buttons[0] and _next(buttons[0], SIDE_BOTTOM) == buttons[2] and _next(buttons[2], SIDE_BOTTOM) == panel.back_button() and _next(panel.back_button(), SIDE_BOTTOM) == panel.back_button(), "down: the autosave, slot 1, slot 3 (the empty one is passed), 返回, and there it stops")
+	_check(_next(buttons[0], SIDE_TOP) == buttons[3] and _next(buttons[3], SIDE_TOP) == buttons[3] and _next(panel.back_button(), SIDE_TOP) == buttons[2] and (buttons[1].focus_mode == Control.FOCUS_NONE or buttons[1].disabled), "up the same way, stopping at the top; a slip switched off is no stop")
+	_check(_next(buttons[0], SIDE_LEFT) == buttons[0] and _next(buttons[0], SIDE_RIGHT) == buttons[0] and _next(panel.back_button(), SIDE_LEFT) == panel.back_button(), "one under another: sideways stays")
 	buttons[0].grab_focus()
 	await _frames(tree)
 	_check(paper.pointed() == 0, "the slip under the hand is the focused stop's")
@@ -127,7 +128,8 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	# Where the keys go: the slips two across.
 	panel.wire_focus()
 	_check(panel.first_stop() == buttons[0], "the hand starts on slot 1: the autosave's slip is no stop")
-	_check(_next(buttons[0], SIDE_BOTTOM) == buttons[2] and _next(buttons[2], SIDE_TOP) == buttons[0] and _next(buttons[0], SIDE_TOP) == panel.back_button() and _next(buttons[2], SIDE_BOTTOM) == panel.back_button(), "up and down stay in the column; past its end, 返回")
+	_check(_next(buttons[0], SIDE_BOTTOM) == buttons[2] and _next(buttons[2], SIDE_TOP) == buttons[0] and _next(buttons[0], SIDE_TOP) == panel.back_button() and _next(buttons[2], SIDE_BOTTOM) == buttons[2], "up and down stay in the column; over its top 返回 (above the slips), under its foot the hand stops")
+	_check(_next(panel.back_button(), SIDE_BOTTOM) == buttons[0] and _next(panel.back_button(), SIDE_TOP) == panel.back_button(), "from 返回 down to the slip under it (slot 1, the right column's top); up it stays")
 	_check(_next(buttons[1], SIDE_RIGHT) == buttons[2] and _next(buttons[2], SIDE_LEFT) == buttons[1] and _next(buttons[0], SIDE_RIGHT) == buttons[1] and _next(buttons[0], SIDE_LEFT) == buttons[0], "sideways: the slip beside it; beside one that is no stop, the next along the rows or none")
 	_check(_next(buttons[1], SIDE_TOP) == panel.back_button(), "over slot 2 lies the autosave, no stop: 返回")
 	# A question about slot 2 (another character's): the prompt comes onto a note over the

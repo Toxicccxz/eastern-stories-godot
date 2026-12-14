@@ -129,6 +129,9 @@ var _back_to_slots: bool = false
 ## picked from the slips is being written to (&"": none is).
 var _asked_row: int = -1
 var _saving_slot: StringName = &""
+## Back out of the slot list or 设置: the plaque or button it was opened from takes the hand
+## again (DECISIONS「存档栏」), not the first one; null: the surface's first.
+var _back_onto: Button = null
 ## Under the question: the save it is about.
 var _result_detail: String = ""
 
@@ -1088,8 +1091,10 @@ func _return_from_settings(origin: int) -> bool:
 	if origin == ApplicationShellState.SettingsOrigin.PAUSED:
 		if not get_tree().paused:
 			return false
+		_back_onto = pause_settings_button
 		return _set_state(ApplicationShellState.paused())
 	if origin == ApplicationShellState.SettingsOrigin.MAIN_MENU:
+		_back_onto = menu_settings_button
 		return _set_state(ApplicationShellState.main_menu())
 	return false
 
@@ -1260,6 +1265,10 @@ func _row_enabled(row: GameSaveSlotSummary) -> bool:
 func cancel_slots() -> bool:
 	if not interaction_allowed() or _state.mode() != ApplicationShellState.Mode.SLOT_LIST:
 		return false
+	if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED:
+		_back_onto = save_button if _slot_purpose == SlotPurpose.SAVE else pause_load_button
+	else:
+		_back_onto = load_button
 	_set_state(ApplicationShellState.paused() if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED else ApplicationShellState.main_menu())
 	return true
 
@@ -1723,6 +1732,8 @@ func _set_state(next: ApplicationShellState) -> bool:
 	input_context_changing.emit()
 	_release_transition_actions()
 	_state = next
+	if next.mode() not in [ApplicationShellState.Mode.PAUSED, ApplicationShellState.Mode.MAIN_MENU]:
+		_back_onto = null
 	_sync_application_pause()
 	if is_node_ready():
 		_render_state()
@@ -2315,7 +2326,11 @@ func _release_transition_actions() -> void:
 func _focus_first_menu_button() -> void:
 	if not interaction_allowed():
 		return
-	if _state.mode() == ApplicationShellState.Mode.MAIN_MENU and not new_game_button.disabled:
+	if _state.mode() != ApplicationShellState.Mode.MAIN_MENU:
+		return
+	if _take_back_onto():
+		return
+	if not new_game_button.disabled:
 		new_game_button.grab_focus()
 
 
@@ -2340,8 +2355,18 @@ func _focus_settings_control() -> void:
 func _focus_pause_button() -> void:
 	if not interaction_allowed():
 		return
-	if _state.mode() == ApplicationShellState.Mode.PAUSED:
+	if _state.mode() == ApplicationShellState.Mode.PAUSED and not _take_back_onto():
 		resume_button.grab_focus()
+
+
+## The button a list or 设置 was opened from takes the hand, where it still can (once).
+func _take_back_onto() -> bool:
+	var button: Button = _back_onto
+	_back_onto = null
+	if button == null or not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree() or button.focus_mode == Control.FOCUS_NONE:
+		return false
+	button.grab_focus()
+	return true
 
 
 func _focus_recovery_button() -> void:

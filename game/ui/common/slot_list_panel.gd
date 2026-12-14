@@ -223,8 +223,11 @@ func dress_note() -> void:
 		_laid.clear()
 
 
-## The stops' neighbours: the slips as they lie (one under another, or two across), 返回
-## past either end.
+## The stops' neighbours (DECISIONS「存档栏」, 「手柄焦点区」): the slips as they lie, one
+## under another or two across; up and down within a column, sideways to the slip beside (or,
+## where that one cannot be picked, the one before or after along the rows). Past the slips'
+## edge the hand stops, but for the side 返回 stands on: above them on the page's paper (its
+## heading's line), under them on a sheet of the panel's own. Tab goes round.
 func wire_focus() -> void:
 	var at_place: Array[Button] = _by_place()
 	var open: Array[int] = []
@@ -232,36 +235,58 @@ func wire_focus() -> void:
 		if not at_place[place].disabled:
 			open.append(place)
 	var columns: int = _paper.across()
+	var back_above: bool = not _paper.slips_only
 	var stops: Array[Control] = []
 	for place: int in open:
 		stops.append(at_place[place])
 	stops.append(_back)
 	for at: int in stops.size():
 		var stop: Control = stops[at]
-		var before: Control = stops[(at - 1 + stops.size()) % stops.size()]
-		var after: Control = stops[(at + 1) % stops.size()]
 		stop.focus_mode = Control.FOCUS_ALL
-		stop.focus_previous = stop.get_path_to(before)
-		stop.focus_next = stop.get_path_to(after)
-		var up: Control = before
-		var down: Control = after
-		var left: Control = before
-		var right: Control = after
-		if columns == 2 and stop != _back:
+		stop.focus_previous = stop.get_path_to(stops[(at - 1 + stops.size()) % stops.size()])
+		stop.focus_next = stop.get_path_to(stops[(at + 1) % stops.size()])
+		var up: Control = stop
+		var down: Control = stop
+		var left: Control = stop
+		var right: Control = stop
+		if stop == _back:
+			if open.is_empty():
+				pass
+			elif back_above:
+				# 返回 stands at the heading's right end: down to the top slip under it.
+				down = at_place[_top_open(open, columns)]
+			else:
+				up = stops[open.size() - 1]
+		else:
 			var place: int = open[at]
-			up = _in_column(at_place, place, -2)
-			down = _in_column(at_place, place, 2)
-			# Sideways: the slip beside it, else the one before or after along the rows.
-			var beside: int = place + 1 if place % 2 == 0 else place - 1
-			left = stops[at - 1] if at > 0 else stop
-			right = stops[at + 1] if at + 1 < open.size() else stop
-			if open.has(beside):
-				left = at_place[beside]
-				right = at_place[beside]
+			var step: int = columns
+			up = _in_column(at_place, place, -step)
+			down = _in_column(at_place, place, step)
+			if up == null:
+				up = _back if back_above else stop
+			if down == null:
+				down = stop if back_above else _back
+			if columns == 2:
+				# Sideways: the slip beside it, else the one before or after along the rows.
+				var beside: int = place + 1 if place % 2 == 0 else place - 1
+				left = stops[at - 1] if at > 0 else stop
+				right = stops[at + 1] if at + 1 < open.size() else stop
+				if open.has(beside):
+					left = at_place[beside]
+					right = at_place[beside]
 		stop.focus_neighbor_top = stop.get_path_to(up)
 		stop.focus_neighbor_bottom = stop.get_path_to(down)
 		stop.focus_neighbor_left = stop.get_path_to(left)
 		stop.focus_neighbor_right = stop.get_path_to(right)
+
+
+## The open slip nearest under 返回 (the paper's right end): the first in the last column,
+## else the first.
+func _top_open(open: Array[int], columns: int) -> int:
+	for place: int in open:
+		if place % columns == columns - 1:
+			return place
+	return open[0]
 
 
 ## The stop keys and a pad start on: the first slip that can be picked, as they lie.
@@ -281,14 +306,14 @@ func _by_place() -> Array[Button]:
 	return at_place
 
 
-## The next open slip above or below `place` in its column; past the column's end, 返回.
+## The next open slip above or below `place` in its column (null: none, past its end).
 func _in_column(at_place: Array[Button], place: int, step: int) -> Control:
 	var at: int = place + step
 	while at >= 0 and at < at_place.size():
 		if not at_place[at].disabled:
 			return at_place[at]
 		at += step
-	return _back
+	return null
 
 
 func _point(index: int) -> void:
