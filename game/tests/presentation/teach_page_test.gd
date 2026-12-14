@@ -6,7 +6,7 @@ extends RefCounted
 ## a 连续请教's lines once, there, not again under its line; 歇到回满 under the 精 line (reached by
 ## ↑ from the first line; after a run stopped for want of 精 it has the focus and ↓ goes back to
 ## the line run, whole in view over a full reply at 960×540). Pressed, the popup closes, the player rests and
-## the popup comes back on 请教 with the line last asked focused: never the panel by itself, its
+## the popup comes back on 请教, the rest's ending line in the reply, the line last asked focused: never the panel by itself, its
 ## title, 拜师 or 离开. Back to 查看, the page's parts are in their old order again; opened by
 ## itself (the suites call the service) it is still the panel it was. The hidden 交互 button, the
 ## only other way to that panel, never shows.
@@ -151,6 +151,9 @@ func _test_rest_comes_back(tree: SceneTree, skill: StringName) -> void:
 	_check(_hud.interaction_open() and _layout.page() == _ui.panel and _popup.current() == _school.verb(), "the popup again, on 请教")
 	_check(_layout.frame.theme_type_variation == &"BarePanel" and _layout._heading_row.visible == false, "not the old window with its heading")
 	_check(_shown_words("离开").is_empty() and _shown_words("拜师 / 向师父请安").is_empty(), "nothing of the old panel: no 离开, no 拜师 button")
+	var ended: String = _hud.rest_overlay.ended_line
+	var reply: Label = _reply()
+	_check(ended.contains("都回满了") and reply != null and reply.text == ShownText.of(ended) and reply.is_visible_in_tree(), "the rest's ending line in the reply: %s" % (reply.text if reply != null else "none"))
 	var line: LedgerRow = _ui.learn_buttons[skill] as LedgerRow
 	var owner: Control = tree.root.gui_get_focus_owner()
 	_check(owner == _ui.run_buttons[skill] or owner == line, "on the line run last, its 连续请教 (on %s)" % _focused_name(tree))

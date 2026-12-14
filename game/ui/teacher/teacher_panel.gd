@@ -751,12 +751,15 @@ func rest() -> void:
 
 
 ## After a rest begun on the popup's 请教 page: the popup on the teacher again, that page, the
-## line last asked for focused (its 连续请教 after a run). Nothing when he is out of reach or
-## something else shows.
+## rest's ending line in the reply (owner 2026-12-13), the line last asked for focused (its
+## 连续请教 after a run). Nothing when he is out of reach or something else shows.
 func _reopen_on_paper() -> void:
 	var hud: SharedGameplayUI = _contact.map.session.shared_ui()
 	if not hud.interact_with(_contact.npc.character_id) or not hud.interaction_open() or not hud.interaction_panel.press(_contact.verb()):
 		return
+	feedback.text = ShownText.of(hud.rest_overlay.ended_line) if is_instance_valid(hud.rest_overlay) else ""
+	_reply.scroll.scroll_vertical = 0
+	refresh()
 	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
 	if not panel.visible or line == null or not line.is_visible_in_tree():
 		return
