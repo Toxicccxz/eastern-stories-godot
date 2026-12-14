@@ -120,7 +120,7 @@ func _test_run_stops_tired(tree: SceneTree, skill: StringName) -> void:
 	_check(not _ui.progress.is_visible_in_tree(), "not a second time under its line")
 	_check(_rest().has_focus() and _rest().get_index() == _ui.status.get_index() + 1, "歇到回满 has the focus, under the 精 line")
 	await _frames(tree, 20)
-	_check(_seen(_rest()) > 0.99, "歇到回满 in view: %.2f" % _seen(_rest()))
+	_check(_seen(_rest()) > 0.99 and _seen(_ui.status) > 0.99, "歇到回满 in view, the 精 line over it too: %.2f %.2f" % [_seen(_rest()), _seen(_ui.status)])
 	var line: LedgerRow = _ui.learn_buttons[skill] as LedgerRow
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
 	await _frames(tree, 40)

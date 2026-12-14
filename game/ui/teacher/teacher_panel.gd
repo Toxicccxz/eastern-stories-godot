@@ -667,6 +667,9 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
 	if focus.is_visible_in_tree():
 		focus.grab_focus()
+		if focus == rest_button and panel.on_paper:
+			# The 精 line over it says why.
+			_show_status.call_deferred()
 	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
 		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
 		line.focus_companion(focus)
@@ -703,6 +706,15 @@ func _place_rest(control: Control) -> void:
 	if rest_button.get_parent() != null:
 		rest_button.get_parent().remove_child(rest_button)
 	(status if panel.on_paper else control).add_sibling(rest_button)
+
+
+## The 精 line in view (on paper, when 歇到回满 under it takes the focus after a run).
+func _show_status() -> void:
+	var node: Node = status.get_parent()
+	while node != null and not node is ScrollContainer:
+		node = node.get_parent()
+	if node != null and status.is_visible_in_tree():
+		(node as ScrollContainer).ensure_control_visible(status)
 
 
 ## ↓ from 歇到回满 goes to `line` (the line a run stopped for want of 精 on), or where the page's
