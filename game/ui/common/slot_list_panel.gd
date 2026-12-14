@@ -438,11 +438,9 @@ func _lay_note(sheet: Rect2) -> void:
 		_note.size = Vector2(wide, _note.size.y)
 	var high: float = maxf(_note.get_combined_minimum_size().y, slip.size.y)
 	var left: float = clampf(slip.end.x - wide, 8.0, maxf(size.x - wide - 8.0, 8.0))
-	# A note higher than its slip grows down, and up from the slip's foot where that would
-	# leave the paper.
-	var top: float = slip.position.y
-	if top + high > minf(sheet.end.y, size.y) - 8.0:
-		top = maxf(slip.end.y - high, 8.0)
+	# A note higher than its slip grows down; where that would leave the paper it is moved up
+	# by as much as keeps it on.
+	var top: float = maxf(minf(slip.position.y, minf(sheet.end.y, size.y) - 8.0 - high), 8.0)
 	_note.position = Vector2(left, top).round()
 	_note.size = Vector2(wide, high)
 

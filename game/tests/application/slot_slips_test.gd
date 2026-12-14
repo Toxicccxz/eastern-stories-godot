@@ -175,10 +175,10 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	_check(Rect2(Vector2.ZERO, host.size).encloses(note) and note.size.y >= panel.note().get_combined_minimum_size().y - 0.5 and note.size.y > buttons_rect(panel, 2).size.y, "the note is as high as its words need, past the slip, inside the screen: %s" % [note])
 	_check(paper.stamp_rect(2).size.y <= paper.slip_rect(2).size.y, "已存 as small as a slip of one line")
 	panel.ask_on(-1, prompt)
-	# The last slip's note would leave the paper growing down: it grows up from the slip's foot;
-	# the first slip's grows down.
+	# The last slip's note would leave the paper growing down: it is moved up by as much as
+	# keeps it on; the first slip's grows down from the slip's own top.
 	var last: Rect2 = buttons_rect(panel, 2)
-	_check(paper.place_of(2) == 3 and note.end.y <= paper.get_global_rect().end.y and absf(note.end.y - last.end.y) < 1.0 and note.position.y < last.position.y, "the last slip's note stays on the paper: %s on %s" % [note, last])
+	_check(paper.place_of(2) == 3 and absf(note.end.y - (paper.get_global_rect().end.y - 8.0)) < 1.5 and note.position.y < last.position.y and note.end.y >= last.end.y - 8.0, "the last slip's note stays on the paper: %s on %s" % [note, last])
 	panel.ask_on(-1, prompt)
 	panel.ask_on(3, prompt)
 	prompt.ask("读取这份存档？", "读取", "取消", ApplicationSlotText.row(slots[3]), true)
