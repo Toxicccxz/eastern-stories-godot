@@ -217,6 +217,10 @@ func _ready() -> void:
 	_moves.name = "Moves"
 	_moves.add_theme_constant_override("separation", COLUMN_GAP)
 	moves_scroll.add_child(_moves)
+	# DECISIONS「手柄焦点区」: the D-pad stays in the panel (never out to the cards or the log);
+	# out of the move row it goes to the order straight below, up to what stands above.
+	FocusZone.mark(self)
+	FocusZone.mark(moves_scroll, {SIDE_TOP: _above_moves, SIDE_BOTTOM: _below_moves})
 	var orders_scroll := ScrollContainer.new()
 	orders_scroll.name = "OrderRow"
 	orders_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -240,6 +244,8 @@ func _ready() -> void:
 	exert_menu.custom_minimum_size = ACTION_SIZE
 	exert_menu.flat = false
 	exert_menu.switch_on_hover = false
+	# A MenuButton is not walked to by default: the keys and the pad reach it along the orders.
+	exert_menu.focus_mode = Control.FOCUS_ALL
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
 	_add_cost_label(exert_menu)
 	BattleMovePlaque.dress_plain(exert_menu)
@@ -405,6 +411,8 @@ func _place_status() -> void:
 			node.get_parent().remove_child(node)
 			to.add_child(node)
 	_queue.visible = to == _orders
+	# The keys walk them in the row they stand in now.
+	_wire_focus()
 
 
 ## An order button's face: closed up the small pixel size, so the row fits 960 units.
@@ -1071,11 +1079,13 @@ static func move_tooltip(move: CombatActionDefinition) -> String:
 	return "%s\n%s" % [MessageGrammar.capitalize(line), tag]
 
 
-## The keys and the pad walk the rows (DECISIONS「战斗界面」): left and right along the moves
-## (column after column), down to the orders (the first, else 收势) and on down to 改为自动,
-## up again to the chosen move; the stances stand in a column on the left of the first move,
-## up and down among themselves. Up from the moves (the orders without them) to 「放过」 while
-## the right panel asks 了结 / 放过 (wire_above()).
+## The keys and the pad walk the rows (DECISIONS「战斗界面」「手柄焦点区」): left and right
+## along a row (the moves column after column), its ends stop; down from a move to the order
+## straight below it, up from an order to the chosen move; 取消 / 加力 / 改为自动 walk with the
+## row they stand in (the orders' end, or the strip's above the moves when closed up: down from
+## there to the chosen move); the stances stand in a column on the left of the first move, up
+## and down among themselves. Up from the moves (the strip's switches, the orders without
+## moves) to 「放过」 while the right panel asks 了结 / 放过 (wire_above()).
 func wire_above(button: Button) -> void:
 	if button == _above_rows:
 		return
@@ -1084,54 +1094,143 @@ func wire_above(button: Button) -> void:
 
 
 func _wire_focus() -> void:
-	var row: Array[Button] = []
+	var row: Array[Control] = []
 	if _moves.get_parent().visible:
 		for id: StringName in move_order():
 			row.append(move_buttons[id])
-	var orders: Array[Button] = []
-	if _actions.visible:
-		for child: Node in _actions.get_children():
-			if child is Button:
-				orders.append(child)
-	if hold_button.visible:
-		orders.append(hold_button)
-	if yield_button.visible:
-		orders.append(yield_button)
-	var stances: Array[Button] = []
-	for value: int in [CombatStance.Value.ATTACK, CombatStance.Value.GUARD, CombatStance.Value.EVADE]:
-		if stance_buttons[value].visible:
-			stances.append(stance_buttons[value])
-	if _compact:
-		# Closed up the stances head the orders' row: along it with the rest.
-		orders = stances + orders
-		stances = []
-	var below: Button = orders[0] if not orders.is_empty() else (manual_button if manual_button.visible else null)
-	var choice: Button = _above_rows if is_instance_valid(_above_rows) and _above_rows.is_visible_in_tree() else null
-	var above: Button = first_move_button()
-	if above == null and not row.is_empty():
-		above = row[0]
-	for index: int in row.size():
-		var button: Button = row[index]
-		button.focus_neighbor_left = button.get_path_to(row[index - 1]) if index > 0 else (button.get_path_to(stances[0]) if not stances.is_empty() else NodePath())
-		button.focus_neighbor_right = button.get_path_to(row[index + 1]) if index + 1 < row.size() else NodePath()
-		button.focus_neighbor_bottom = button.get_path_to(below) if below != null else NodePath()
-		button.focus_neighbor_top = button.get_path_to(choice) if choice != null else NodePath()
-	for index: int in orders.size():
-		var button: Button = orders[index]
-		button.focus_neighbor_left = button.get_path_to(orders[index - 1]) if index > 0 else (button.get_path_to(stances[0]) if not stances.is_empty() else NodePath())
-		button.focus_neighbor_right = button.get_path_to(orders[index + 1]) if index + 1 < orders.size() else NodePath()
-		button.focus_neighbor_top = button.get_path_to(above) if above != null else (button.get_path_to(choice) if choice != null else NodePath())
-		button.focus_neighbor_bottom = button.get_path_to(manual_button) if manual_button.visible else NodePath()
-	if manual_button.visible:
-		manual_button.focus_neighbor_top = manual_button.get_path_to(orders[0]) if not orders.is_empty() else (manual_button.get_path_to(above) if above != null else NodePath())
-		manual_button.focus_neighbor_bottom = NodePath()
-		manual_button.focus_neighbor_left = manual_button.get_path_to(stances[0]) if not stances.is_empty() else NodePath()
+	var stances: Array[Control] = []
+	if not _compact:
+		stances = _shown_stances()
+	var orders: Array[Control] = _orders_line()
+	var strip: Array[Control] = []
+	if _status_up_top():
+		strip = _status_line()
+	var choice: Control = _choice()
+	var chosen: Control = first_move_button()
+	if chosen == null and not row.is_empty():
+		chosen = row[0]
+	# The move row's ends and its up and down are its zone's (at the press: what stands there then).
+	_link_along(row, stances, false)
+	_link_along(orders, stances, true)
+	_link_along(strip, [], true)
+	for button: Control in row:
+		button.focus_neighbor_bottom = NodePath()
+		button.focus_neighbor_top = button.get_path_to(choice) if choice != null and strip.is_empty() else NodePath()
+	var above: Control = chosen if chosen != null else (strip[0] if not strip.is_empty() else choice)
+	for control: Control in orders:
+		control.focus_neighbor_top = control.get_path_to(above if above != null else control)
+		# Nothing below but a question being asked (the panel's zone stops the rest).
+		control.focus_neighbor_bottom = NodePath()
+	var under: Control = chosen if chosen != null else (orders[0] if not orders.is_empty() else null)
+	for control: Control in strip:
+		control.focus_neighbor_top = control.get_path_to(choice if choice != null else control)
+		control.focus_neighbor_bottom = control.get_path_to(under if under != null else control)
+	var amount: LineEdit = enforce_amount.get_line_edit()
+	if orders.has(amount) and enforce_button.visible and not is_asking():
+		# ←/→ step the amount (PadSupport): down is its way on to 加力.
+		amount.focus_neighbor_bottom = amount.get_path_to(enforce_button)
 	for index: int in stances.size():
-		var button: Button = stances[index]
+		var button: Control = stances[index]
 		button.focus_neighbor_top = button.get_path_to(stances[index - 1]) if index > 0 else NodePath()
 		button.focus_neighbor_bottom = button.get_path_to(stances[index + 1]) if index + 1 < stances.size() else NodePath()
 		button.focus_neighbor_left = NodePath()
-		button.focus_neighbor_right = button.get_path_to(row[0]) if not row.is_empty() else (button.get_path_to(below) if below != null else NodePath())
+		var beside: Control = row[0] if not row.is_empty() else (orders[0] if not orders.is_empty() else null)
+		button.focus_neighbor_right = button.get_path_to(beside) if beside != null else NodePath()
+
+
+## Left and right along `line`, the first's left to the stance column when it stands there;
+## the ends stop (`stop`: by a path to itself; else the move row's zone stops them).
+static func _link_along(line: Array[Control], stances: Array[Control], stop: bool) -> void:
+	var end: NodePath = NodePath()
+	for index: int in line.size():
+		var control: Control = line[index]
+		if stop:
+			end = control.get_path_to(control)
+		var left: Control = line[index - 1] if index > 0 else (stances[0] if not stances.is_empty() else null)
+		control.focus_neighbor_left = control.get_path_to(left) if left != null else end
+		control.focus_neighbor_right = control.get_path_to(line[index + 1]) if index + 1 < line.size() else end
+
+
+func _shown_stances() -> Array[Control]:
+	var shown: Array[Control] = []
+	for value: int in [CombatStance.Value.ATTACK, CombatStance.Value.GUARD, CombatStance.Value.EVADE]:
+		if stance_buttons[value].visible:
+			shown.append(stance_buttons[value])
+	return shown
+
+
+## The orders' row as the keys walk it: the stances at its head when closed up, the actions,
+## 按刀, 收势, then 取消 / 加力 / 改为自动 while they stand at its end.
+func _orders_line() -> Array[Control]:
+	var line: Array[Control] = []
+	if _compact:
+		line = _shown_stances()
+	if _actions.visible:
+		for child: Node in _actions.get_children():
+			if child is Button and (child as Button).visible:
+				line.append(child)
+	for button: Button in [hold_button, yield_button]:
+		if button.visible:
+			line.append(button)
+	if not _status_up_top():
+		line.append_array(_status_line())
+	return line
+
+
+## 取消, 加力's amount and button, 改为自动, as far as they show.
+func _status_line() -> Array[Control]:
+	var line: Array[Control] = []
+	if _cancel.visible:
+		line.append(_cancel)
+	if enforce_row.visible:
+		line.append(enforce_amount.get_line_edit())
+		line.append(enforce_button)
+	if manual_button.visible:
+		line.append(manual_button)
+	return line
+
+
+## Closed up with the strip shown, 取消 / 加力 / 改为自动 stand at the strip's end, above the moves.
+func _status_up_top() -> bool:
+	return manual_button.get_parent() == strip_row
+
+
+## 「放过」 while the right panel asks 了结 / 放过, else null.
+func _choice() -> Control:
+	return _above_rows if is_instance_valid(_above_rows) and _above_rows.is_visible_in_tree() else null
+
+
+## The move row's zone, up: the strip's switch nearest above the move (closed up), else 「放过」
+## while it is asked, else nothing (the press stops).
+func _above_moves() -> Control:
+	if _status_up_top():
+		var near: Control = _nearest(_status_line(), get_viewport().gui_get_focus_owner())
+		if near != null:
+			return near
+	return _choice()
+
+
+## The move row's zone, down (DECISIONS「手柄焦点区」): the order straight below the move, not
+## the row's first.
+func _below_moves() -> Control:
+	return _nearest(_orders_line(), get_viewport().gui_get_focus_owner())
+
+
+## The one of `line` the D-pad can land on whose middle is nearest across to `from`'s (null
+## `from`: the first that can), or null.
+static func _nearest(line: Array[Control], from: Control) -> Control:
+	var best: Control = null
+	var gap: float = INF
+	for control: Control in line:
+		if control.focus_mode != Control.FOCUS_ALL or not FocusNav.can_focus(control):
+			continue
+		if from == null:
+			return control
+		var across: float = absf(control.get_global_rect().get_center().x - from.get_global_rect().get_center().x)
+		if across < gap:
+			best = control
+			gap = across
+	return best
 
 
 ## The move the player chose for this beat, else the first move; null without moves.

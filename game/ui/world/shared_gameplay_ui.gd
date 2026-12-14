@@ -960,7 +960,7 @@ func _build_menu() -> void:
 	inventory_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	quest_page = QuestPage.new()
 	quest_page.see_on_map = func(target: StoryQuestDefinition.Target) -> void:
-		menu.show_tab(GameMenu.Tab.MAP)
+		menu.show_tab(GameMenu.Tab.MAP, true)
 		if menu.current_tab() == GameMenu.Tab.MAP:
 			map_page.show_place(target.map_id)
 	# The log stands in the page's own recess, shown by its row (消息记录).

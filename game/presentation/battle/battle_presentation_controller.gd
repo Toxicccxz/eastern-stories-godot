@@ -1091,6 +1091,8 @@ func _build() -> void:
 	log_button.theme_type_variation = &"ChipButton"
 	log_button.custom_minimum_size = Vector2(0, STRIP_ROW_HEIGHT)
 	log_button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
+	# Y opens it; the D-pad never walks out of the panel onto it (DECISIONS「手柄焦点区」).
+	log_button.focus_mode = Control.FOCUS_CLICK
 	log_button.pressed.connect(_open_log)
 	strip_row.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
@@ -2087,7 +2089,8 @@ func _faint_odds(chance: float) -> String:
 
 
 func _submit_action(id: StringName) -> void:
-	if _intent == null:
+	# The log open over the panel: a press behind its shade orders nothing.
+	if _intent == null or log_panel.visible:
 		return
 	var target: StringName = &""
 	for info: CombatTacticalActionInfo in _projection.actions():
@@ -2146,7 +2149,8 @@ func _withdraw_choice() -> void:
 ## 战斗决策层 1B: the move for this round (the round runs on it). 战斗拍数 C: the clap of the
 ## beat as it is pressed.
 func _choose_move(action_id: StringName) -> void:
-	if not _projection.active or _session == null or not _session.is_initialized():
+	# As an order (_submit_action): nothing is chosen behind the open log.
+	if not _projection.active or _session == null or not _session.is_initialized() or log_panel.visible:
 		return
 	# 战斗演出 E: the fight waits on 了结 / 放过 and nobody else is there to strike: a move would go
 	# nowhere — the question said again, its buttons calling for the eye. With someone still
@@ -2239,7 +2243,8 @@ func _wire_choice(awaiting: bool, newly: bool) -> void:
 	if card != null:
 		var below: Button = _first_battle_button()
 		for button: Button in [card.finish_button, card.spare_button]:
-			button.focus_neighbor_bottom = button.get_path_to(below) if below != null else NodePath()
+			# No move and no order: down stays (战斗记录 takes a click, DECISIONS「手柄焦点区」).
+			button.focus_neighbor_bottom = button.get_path_to(below if below != null else button)
 			button.focus_neighbor_top = button.get_path_to(button)
 		card.finish_button.focus_neighbor_right = card.finish_button.get_path_to(card.spare_button)
 		card.finish_button.focus_neighbor_left = card.finish_button.get_path_to(card.finish_button)
@@ -2344,17 +2349,21 @@ func _focus_battle() -> void:
 		return
 	# Waiting on 了结 / 放过 with nobody to strike: 「放过」.
 	var held: BattleParticipantCard = _panel_card(1)
-	if _awaiting_choice() and held != null and held.choice_row.visible:
-		action_panel.focus_quietly(held.spare_button)
+	var spare: Button = held.spare_button if held != null and held.choice_row.visible else null
+	if _awaiting_choice() and spare != null:
+		action_panel.focus_quietly(spare)
 		return
-	action_panel.focus_quietly(_first_battle_button())
+	# No move and no order: 「放过」 if asked, 战斗记录 (a click's, DECISIONS「手柄焦点区」) last.
+	var first: Button = _first_battle_button()
+	if first == null:
+		first = spare if spare != null else log_button
+	action_panel.focus_quietly(first)
 
 
-## 等你出招: the first move (DECISIONS「战斗界面」), else the first quick action, else the log.
+## 等你出招: the first move (DECISIONS「战斗界面」), else the first quick action (null: neither).
 func _first_battle_button() -> Button:
 	var move: Button = action_panel.first_move_button() if _projection.waiting and _projection.manual else null
-	var first: Button = move if move != null else action_panel.first_action_button()
-	return first if first != null else log_button
+	return move if move != null else action_panel.first_action_button()
 
 
 func _yield_world_hud() -> void:

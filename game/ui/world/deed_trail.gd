@@ -180,7 +180,36 @@ func _place() -> void:
 			cell.visible = true
 			cell.size = Vector2(widths[at], 22.0)
 			cell.position = Vector2(roundf(lefts[at]), size.y * 0.5 - 38.0 if row == 0 else size.y * 0.5 + 14.0)
+	_link(first)
 	queue_redraw()
+
+
+## The D-pad follows the road (DECISIONS「手柄焦点区」): ←/→ the mark before and after (the ends
+## stop), ↑/↓ the nearest of the other row; the rest is the page's.
+func _link(first: int) -> void:
+	for index: int in range(first, cells.size()):
+		var cell: StatCell = cells[index]
+		var before: StatCell = cells[index - 1] if index > first else cell
+		var after: StatCell = cells[index + 1] if index + 1 < cells.size() else cell
+		cell.focus_neighbor_left = cell.get_path_to(before)
+		cell.focus_neighbor_right = cell.get_path_to(after)
+		var across: StatCell = _nearest_across(index, first)
+		var over: bool = (index - first) % 2 == 0
+		cell.focus_neighbor_top = NodePath() if over or across == null else cell.get_path_to(across)
+		cell.focus_neighbor_bottom = NodePath() if not over or across == null else cell.get_path_to(across)
+
+
+## The shown mark of the other row whose words stand nearest above or below `index`'s, or null.
+func _nearest_across(index: int, first: int) -> StatCell:
+	var centre: float = cells[index].position.x + cells[index].size.x * 0.5
+	var nearest: StatCell = null
+	for other: int in range(first, cells.size()):
+		if (other - first) % 2 == (index - first) % 2:
+			continue
+		var cell: StatCell = cells[other]
+		if nearest == null or absf(cell.position.x + cell.size.x * 0.5 - centre) < absf(nearest.position.x + nearest.size.x * 0.5 - centre):
+			nearest = cell
+	return nearest
 
 
 func _draw() -> void:

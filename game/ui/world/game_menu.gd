@@ -30,6 +30,9 @@ const WINDOW_SIZE: Vector2 = Vector2(920, 600)
 const MAP_MARGIN: float = 24.0
 # TRANSLATORS: the 系统 tab during a fight: the other tabs wait until it is over.
 const FIGHT_HINT: String = "战斗中只能使用系统功能。"
+## Meta on a page's button that shows another tab (任务's 在地图上看): B there comes back to it
+## once, before it closes the menu (DECISIONS「手柄焦点区」).
+const COMES_BACK: StringName = &"menu_comes_back"
 
 var root: Control
 var barrier: ColorRect
@@ -54,6 +57,9 @@ var _system_only: bool = false
 var _paused_view: bool = false
 ## Where keys' or pad's focus goes back when the window closes (the card's list).
 var _return_focus: WeakRef
+## The COMES_BACK button and its tab B goes back to once (-1: none).
+var _back_to: WeakRef
+var _back_tab: int = -1
 ## Set while show_tab() asks the shell to resume: the window stays open.
 var _switching: bool = false
 ## Frames left in which the shown page is brought back to its top (_reveal_after_layout).
@@ -107,6 +113,8 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 		button.theme_type_variation = &"TabButton"
 		button.button_group = group
 		button.custom_minimum_size = Vector2(72, 38)
+		# Clicked or switched with LB/RB, never a D-pad stop (DECISIONS「手柄焦点区」).
+		button.focus_mode = Control.FOCUS_CLICK
 		button.pressed.connect(show_tab.bind(tab))
 		tabs.add_child(button)
 		tab_buttons.append(button)
@@ -119,6 +127,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	close_button.name = "Close"
 	close_button.text = "关闭"
 	close_button.custom_minimum_size = Vector2(80, 38)
+	close_button.focus_mode = Control.FOCUS_CLICK # B closes on a pad.
 	close_button.pressed.connect(close)
 	header.add_child(close_button)
 	InputGlyphs.decorate(close_button, &"ui_cancel")
@@ -142,6 +151,8 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	page_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page_scroll.add_child(page_rows)
+	# A page's edges stop the D-pad: up from its top row stays on the page.
+	FocusZone.mark(page_rows, {}, _back_to_page)
 	system_page = SystemPage.new()
 	system_mount = system_page.column
 	fight_hint = _placeholder(FIGHT_HINT)
@@ -332,9 +343,14 @@ static func tab_available(tab: int) -> bool:
 	return tab != Tab.MAP or GameContent.catalog().pacing().map_page
 
 
-func show_tab(tab: int) -> void:
+## `from_button`: the focused COMES_BACK button itself asked for it (B comes back once); any
+## other switch (LB/RB, a tab key or click, opening the menu) drops the way back.
+func show_tab(tab: int, from_button: bool = false) -> void:
 	if tab < 0 or tab >= pages.size() or not tab_available(tab):
 		return
+	if not from_button:
+		_back_to = null
+		_back_tab = -1
 	if _system_only:
 		tab = Tab.SYSTEM
 	var host: Node = _host()
@@ -352,6 +368,10 @@ func show_tab(tab: int) -> void:
 			if not host.request_menu(Tab.SYSTEM):
 				_press_current()
 			return
+	var focused: Control = root.get_viewport().gui_get_focus_owner() if from_button and visible and root.is_inside_tree() else null
+	var comes_back: bool = focused != null and focused.has_meta(COMES_BACK) and tab != _current
+	_back_to = weakref(focused) if comes_back else null
+	_back_tab = _current if comes_back else -1
 	_current = tab
 	if not visible:
 		return
@@ -421,6 +441,24 @@ func _stop_revealing() -> void:
 ## The row of tabs (TipTargets).
 func tab_row() -> Control:
 	return _tabs
+
+
+## B on a tab a COMES_BACK button showed: that tab again, on that button (where its page starts
+## when it was rebuilt meanwhile); null when there is no way back (B closes the menu).
+func _back_to_page() -> Control:
+	var to: Control = FocusNav.held(_back_to)
+	var tab: int = _back_tab
+	_back_to = null
+	_back_tab = -1
+	if tab < 0 or tab == _current:
+		return null
+	show_tab(tab)
+	if _current != tab:
+		return null
+	if FocusNav.can_focus(to):
+		return to
+	var page: Control = pages[tab]
+	return page.call(&"focus_target") if page.has_method(&"focus_target") else FocusNav.first_focusable(page)
 
 
 ## The tab buttons show the shown tab (a refused switch leaves the pressed one wrong).

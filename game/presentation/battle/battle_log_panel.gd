@@ -46,6 +46,9 @@ func _ready() -> void:
 	_layout.initialize(panel)
 	_layout.blocks_touch_gameplay = true
 	_layout.dismiss_requested.connect(close_log)
+	# DECISIONS「手柄焦点区」: open, the log holds the D-pad; the panel behind its shade is never
+	# reached (B or Y closes it).
+	FocusZone.mark(panel)
 	hide()
 
 

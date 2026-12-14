@@ -16,6 +16,8 @@ var _stop: Button
 var _fade: Tween
 ## What runs once the rest ends full (the page it was begun from), if it does.
 var _after: Callable = Callable()
+## The last rest's ending line (「你歇了X，精、气、神都回满了。」): the page opened again shows it.
+var ended_line: String = ""
 
 
 func configure(session: WorldSessionController) -> void:
@@ -106,8 +108,9 @@ func _input(event: InputEvent) -> void:
 		stop()
 
 
-func _on_rest_ended(outcome: int, _line: String) -> void:
+func _on_rest_ended(outcome: int, line: String) -> void:
 	_show(false)
+	ended_line = line
 	var after: Callable = _after
 	_after = Callable()
 	if outcome == RestRules.Outcome.RESTED and after.is_valid():

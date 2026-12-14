@@ -662,15 +662,39 @@ func _choose(key: String) -> void:
 	_link_right()
 
 
-## Right from the index goes to the first stop of the chosen thing, in sight or scrolled out of
-## it (the engine's own search passes over what a scroll hides).
+## Right from the index goes to the chosen thing's first stop, in sight or scrolled out of it
+## (the engine's own search passes over what a scroll hides): 在地图上看, else the mark of the
+## step the road shows (its first would turn the sentence back). Left from the chosen thing
+## comes back to its row; the road's marks go up to 在地图上看 and stop at their other ends
+## (DECISIONS「手柄焦点区」).
 func _link_right() -> void:
-	var first: Control = FocusNav.first_focusable(detail) if _detail_well.visible else null
+	var shown: bool = _detail_well.visible
+	var see: Control = detail.find_child("SeeOnMap", true, false) as Control if shown else null
+	var marks: Array[Node] = []
+	var mark: Control = null
+	if road != null and shown:
+		marks = road.find_children("Mark*", "", false, false)
+		mark = road.get_node_or_null("Mark%d" % maxi(road.chosen, 0)) as Control
+	var first: Control = see if see != null else mark if mark != null else FocusNav.first_focusable(detail) if shown else null
 	var stops: Array[Button] = []
 	stops.append_array(_rows.values())
 	stops.append_array(_folds.values())
 	for stop: Button in stops:
 		stop.focus_neighbor_right = stop.get_path_to(first) if first != null else NodePath()
+	var row: Control = focus_target()
+	if see != null:
+		see.focus_neighbor_left = see.get_path_to(row) if row != null else NodePath()
+		see.focus_neighbor_bottom = see.get_path_to(mark if mark != null else see)
+		FocusNav.stop(see, SIDE_TOP)
+		FocusNav.stop(see, SIDE_RIGHT)
+	for node: Node in marks:
+		var stop := node as Control
+		stop.focus_neighbor_top = stop.get_path_to(see if see != null else stop)
+		FocusNav.stop(stop, SIDE_BOTTOM)
+	if not marks.is_empty():
+		var start := marks[0] as Control
+		start.focus_neighbor_left = start.get_path_to(row) if row != null else NodePath()
+		FocusNav.stop(marks[-1] as Control, SIDE_RIGHT)
 
 
 # --- the chosen thing ---
@@ -762,6 +786,8 @@ func _next_block(parent: Node, item: Item) -> void:
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.theme_type_variation = &"ChipButton"
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# B on the 地图 comes back here (owner, DECISIONS「手柄焦点区」).
+		button.set_meta(GameMenu.COMES_BACK, true)
 		button.pressed.connect(func() -> void: see_on_map.call(target))
 		row.add_child(button)
 

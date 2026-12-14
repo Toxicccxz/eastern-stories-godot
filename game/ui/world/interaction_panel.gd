@@ -364,6 +364,8 @@ var _clock: float = 0.0
 var _board := Rect2()
 var _plate := Rect2()
 var _cloth := Rect2()
+## Whose focus changes the page follows (kept to let go of it on leaving the tree).
+var _viewport: Viewport
 
 
 func _init() -> void:
@@ -477,6 +479,12 @@ func _init() -> void:
 	_close.pressed.connect(func() -> void: close_asked.emit())
 	InputGlyphs.decorate(_close, &"ui_cancel")
 	add_child(_close)
+	# The D-pad stays in the page, its foot and the bookmarks (DECISIONS「手柄焦点区」): ← from
+	# the page is its own bookmark, ↓ past its end the foot (a slip's plaques), → from a bookmark
+	# and ↑ from the foot the line last read; every other edge stops.
+	FocusZone.mark(_page_scroll, {SIDE_LEFT: _page_left, SIDE_BOTTOM: _page_down})
+	FocusZone.mark(_foot, {SIDE_TOP: _page_entry, SIDE_BOTTOM: _plaque_entry})
+	FocusZone.mark(_marks, {SIDE_RIGHT: _marks_right, SIDE_TOP: _marks_up})
 
 
 func _ready() -> void:
@@ -486,6 +494,14 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	match what:
+		NOTIFICATION_ENTER_TREE:
+			_viewport = get_viewport()
+			if not _viewport.gui_focus_changed.is_connected(_on_focus_changed):
+				_viewport.gui_focus_changed.connect(_on_focus_changed)
+		NOTIFICATION_EXIT_TREE:
+			if _viewport != null and _viewport.gui_focus_changed.is_connected(_on_focus_changed):
+				_viewport.gui_focus_changed.disconnect(_on_focus_changed)
+			_viewport = null
 		NOTIFICATION_SORT_CHILDREN:
 			_arrange()
 		NOTIFICATION_TRANSLATION_CHANGED:
@@ -712,6 +728,9 @@ func show_page(title: String) -> void:
 	_mark_current()
 	dress_page()
 	queue_sort()
+	# The focus the page is opened on (a question's 取消 under a long text) is kept in view
+	# once the page has its size: the scroll's own follow came before the page was sorted.
+	_reveal_focus.call_deferred()
 
 
 ## Whether the paper shows a page.
@@ -756,6 +775,90 @@ func _follow_revealed(delta: float) -> void:
 	_revealed_still = _revealed_still + delta if still else 0.0
 	if _revealed_still > REVEAL_STILL:
 		_revealed = null
+
+
+## The focus moved onto the page: kept in view while it settles (a ledger line opening under it).
+func _on_focus_changed(control: Control) -> void:
+	if control != null and is_visible_in_tree() and _page.is_ancestor_of(control):
+		reveal(control)
+
+
+func _reveal_focus() -> void:
+	if is_inside_tree():
+		_on_focus_changed(get_viewport().gui_get_focus_owner())
+
+
+## The bookmark of the page shown (查看's own on 查看) when it can take the focus, else null.
+func _marked() -> Control:
+	var marked: Button = button_of(_current) if page_shown() else _look_mark
+	return marked if marked != null and FocusNav.can_focus(marked) else null
+
+
+## ← from the page: its own bookmark (a slip's plaques lie under it: ↓ goes there).
+func _page_left() -> Control:
+	return null if _form == Form.SLIP else _marked()
+
+
+## ↓ past the page's end: its foot when something there can be pressed (确认给予), else a
+## slip's plaques.
+func _page_down() -> Control:
+	var foot: Control = _foot_entry()
+	return foot if foot != null else _plaque_entry()
+
+
+## → from a bookmark, ↑ from the foot: the line last read on the page, else its first.
+func _page_entry() -> Control:
+	return FocusZone.of(_page_scroll).recall(_page_scroll)
+
+
+func _foot_entry() -> Control:
+	return FocusZone.of(_foot).recall(_foot) if _foot.is_visible_in_tree() else null
+
+
+## A slip's plaque for the page shown, else its first that can be pressed.
+func _plaque_entry() -> Control:
+	if _form != Form.SLIP:
+		return null
+	var marked: Control = _marked()
+	return marked if marked != null else FocusNav.first_focusable(_marks)
+
+
+func _marks_right() -> Control:
+	return null if _form == Form.SLIP else _page_entry()
+
+
+## ↑ from a slip's plaques: the foot over them, else the page.
+func _marks_up() -> Control:
+	if _form != Form.SLIP:
+		return null
+	var foot: Control = _foot_entry()
+	return foot if foot != null else _page_entry()
+
+
+## LB / RB step the cursor between the bookmarks (on from the page's own), wrapping as the
+## menu's tabs do; never pressing one: some act at once (偷窃, 攻击).
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventJoypadButton or not is_visible_in_tree():
+		return
+	var step: int = -1 if event.is_action_pressed(&"menu_tab_previous") else (1 if event.is_action_pressed(&"menu_tab_next") else 0)
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if step == 0 or focused == null or not is_ancestor_of(focused):
+		return
+	var marks: Array[Control] = []
+	for mark: Bookmark in _buttons:
+		if FocusNav.can_focus(mark):
+			marks.append(mark)
+	if FocusNav.can_focus(_look_mark):
+		marks.push_front(_look_mark)
+	if marks.is_empty():
+		return
+	var at: int = marks.find(focused)
+	if at < 0:
+		at = marks.find(_marked())
+		# From the page the first press goes to the next bookmark; with none marked, the first.
+		at = at if at >= 0 else (-1 if step > 0 else 0)
+	FocusNav.give(marks[posmod(at + step, marks.size())])
+	get_viewport().set_input_as_handled()
 
 
 ## A page leaves the paper: its colours as they were.
