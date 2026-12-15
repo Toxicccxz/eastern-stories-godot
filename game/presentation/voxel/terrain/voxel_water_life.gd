@@ -92,6 +92,8 @@ func build(seed_value: int, breathe: Callable = Callable()) -> void:
 			_weed(at, room, life.get("weed_colors", WEED))
 		if depth.get(cell, 0.0) <= 32.0 and rng.randf() < float(life.get("lotus", 0.0)):
 			_lotus(Vector3(at.x, water.levels[cell], at.z))
+		if life.has("lotus_beds"):
+			_lotus_bed(cell, float(life["lotus_beds"]))
 		done += 1
 		if breathe.is_valid() and done % 512 == 0:
 			await breathe.call()
@@ -125,6 +127,43 @@ func _weed(at: Vector3, room: float, colors: Array) -> void:
 		ambience.sway(clump, rng.randf()*TAU, 0.12)
 
 ## Lotus pads on the still water by the bank, now and then a flower or a bud standing on its stem.
+## Broad leaves in broken groups a little out from the bank. Start from
+## actual water cells so a flower never grows on the path or on a boat.
+func _lotus_bed(cell: Vector2i, abundance: float) -> void:
+	var distance: float = depth.get(cell, 0.0)
+	if distance < 24.0 or distance > 108.0:
+		return
+	var patch := sin(cell.x*0.029+cell.y*0.051)+cos(cell.y*0.064-cell.x*0.026)
+	var local := Shapes.spot_rng(Vector3(cell.x, 0, cell.y), 58)
+	if local.randf() > abundance * smoothstep(-0.25, 1.63, patch):
+		return
+	var at := Vector3(cell.x/VoxelMapGeometry.UNIT, water.levels[cell], cell.y/VoxelMapGeometry.UNIT)
+	var pad := local.randf_range(0.28, 0.61)
+	var angle := local.randf_range(-PI, PI)
+	var stem := local.randf_range(0.035, 0.16)
+	var leaf: String = ["286749","589d49","6f9c37","92bd4c","3b8b5e"][local.randi_range(0,4)]
+	var offset := Vector3(local.randf_range(-0.11, 0.11), stem, local.randf_range(-0.11, 0.11))
+	shapes.frame = _base * Transform3D(Basis(Vector3.UP, angle), at+offset)
+	shapes.box(water.root, Vector3.DOWN*stem*0.56, Vector3(0.025,stem*1.35,0.025), "476933")
+	for i: int in 7:
+		var a := (i+1)*TAU/8
+		var tip := Vector3(cos(a),0,sin(a))
+		shapes.tilted_box(water.root, tip*pad*0.22, Vector3(pad*0.53,0.033,pad*0.32),
+			Color(leaf).lightened(0.035*(i%3)).to_html(false), Vector3(0,-a,0.13))
+	var bloom := local.randf()
+	if bloom < 0.19:
+		var h := local.randf_range(0.21, 0.48)
+		shapes.box(water.root, Vector3.UP*h*0.5, Vector3(0.024,h,0.024), "739335")
+		for i: int in (5 if bloom < 0.05 else 12):
+			var a := i*TAU/6+0.46*floori(i/6.0)
+			var outer: bool = i < 6 and bloom >= 0.05
+			var centre := Vector3(cos(a)*(0.118 if outer else 0.052), h+(0.04 if outer else 0.10), sin(a)*(0.118 if outer else 0.052))
+			var tone: String = ["eb7998","fb9dba","e85d8e"][i%3] if outer else "fff1d9"
+			shapes.tilted_box(water.root, centre, Vector3(0.076,0.192,0.098), tone, Vector3(0,-a,-0.96 if outer else -0.39))
+		shapes.box(water.root, Vector3.UP*(h+0.185), Vector3(0.096,0.072,0.096), "ffbc42")
+	shapes.frame = _base
+
+
 func _lotus(at: Vector3) -> void:
 	for pad: int in rng.randi_range(1, 3):
 		var spot: Vector3 = at+Vector3(rng.randf_range(-0.2, 0.2), 0.012+pad*0.002, rng.randf_range(-0.2, 0.2))

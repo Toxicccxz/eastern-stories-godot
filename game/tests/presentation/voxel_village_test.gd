@@ -126,6 +126,15 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	for look: Dictionary in _looks(map):
 		willows += 1 if look["kind"] == "tree" and look.get("species", "") == "willow" else 0
 	_check(willows >= 12, "road7.c: 小路的两边种了一排垂柳, and road8's, road9's: %d" % willows)
+	var cutaway: Array[Vector3] = []
+	for node: Node3D in view.occlusion.roots:
+		if node.get_meta("species", "") == "willow":
+			cutaway.append(node.position)
+	for tree_node: Node2D in map.get_node("Furnishings").get_children():
+		var tree_look: Dictionary = tree_node.get_meta("look")
+		if tree_look.get("species", "") == "willow":
+			_check(VoxelMapGeometry.point(tree_node.position) in cutaway,
+				"the roadside willow at %s can clear the traveller's silhouette" % tree_node.position)
 	var cells: Dictionary[Vector2i, String] = view.geometry.terrain_cells
 	_check(_run(cells, Vector2i(2152, 600), Vector2i(16, 0), "path") >= 288, "road1.c: the 黄土大道 wide enough for eight carts: %d" % _run(cells, Vector2i(2152, 600), Vector2i(16, 0), "path"))
 	for row: Array in [["road4", Vector2i(1336, 1048), Vector2i(0, 16)], ["road6", Vector2i(600, 1048), Vector2i(0, 16)], ["road7", Vector2i(936, 1208), Vector2i(16, 0)]]:
@@ -150,6 +159,11 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(not fog.has("height") and float(fog["depth_density"]["dawn"]) > float(fog["depth_density"]["day"]) * 2.0 and float(fog["depth_density"]["day"]) > 0.0, "lake.c: 丝丝雾气 thickest at dawn, thin by day, depth fog")
 	_check(view.layout["ground"]["street"].get("style", "") == "slabs", "road4.c: the worn stones are old flags")
 	var gold: ShaderMaterial = view.geometry.water.materials[view.geometry.water.sunsets.keys()[0]]
+	_check(view.geometry.water._ripples == [gold] and view.geometry.water.materials.size() > 1,
+		"the wind riffles the lake, leaving the ditch and small pools alone")
+	var mist := view.geometry.ambience._veils
+	_check(mist.size() == 2 and mist[1].render_priority > mist[0].render_priority and mist[0].render_priority > gold.render_priority,
+		"both layers of mist stay over the water when the camera turns")
 	view.geometry.water.set_dusk(1.0)
 	_check(float(gold.get_shader_parameter("sunset_amount")) > 0.3, "the lake goes red-gold at dusk")
 	view.geometry.water.set_dusk(0.0)

@@ -1148,7 +1148,7 @@ metadata/footprint = Vector2(16, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(816, 1184)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15, "until": {"all": [{"mark": "湖畔的鬼卒退了"}, {"mark": "村口的鬼卒退了"}, {"mark": "稻田的鬼卒退了"}]}}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15, "until": {"all": [{"mark": "湖畔的鬼卒退了"}, {"mark": "村口的鬼卒退了"}, {"mark": "稻田的鬼卒退了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -1158,7 +1158,7 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(816, 1472)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15, "until": {"all": [{"mark": "湖畔的鬼卒退了"}, {"mark": "村口的鬼卒退了"}, {"mark": "稻田的鬼卒退了"}]}}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15, "until": {"all": [{"mark": "湖畔的鬼卒退了"}, {"mark": "村口的鬼卒退了"}, {"mark": "稻田的鬼卒退了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
@@ -1168,57 +1168,57 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(816, 1568)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(832, 1680)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1200)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1312)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1424)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1648)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1744)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(816, 1856)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(816, 1984)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 2048)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(1040, 1808)
-metadata/look = {"kind": "tree", "species": "willow", "scale": 1.15}
+metadata/look = {"kind": "tree", "species": "willow", "occludes": true, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing18" type="Node2D" parent="Furnishings"]

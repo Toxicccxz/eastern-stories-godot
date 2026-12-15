@@ -1036,7 +1036,22 @@ func _far_peak(w: float, d: float) -> void:
 			var t: float = float(tier)/tiers
 			var rr: float = r*(1.0-t*0.84)
 			var at := Vector3(float(shoulder[0])*radius+sin(tier*1.7+top)*rr*0.12,-1.0+tier*0.8+0.4,float(shoulder[1])*radius+cos(tier*1.3)*rr*0.1)
-			s.box(root,at,Vector3(rr*1.5,0.8,rr*1.2),_pick(slopes)+haze)
+			var rock: String = _pick(slopes)
+			if data.get("shelves",false):
+				# Leaning stacks of sandstone. Keep a broad shoulder below the
+				# crown and pick out the exposed caps of the projecting shelves.
+				var slab := Vector3(rr*1.56,0.94,rr*1.26)
+				var seed_value := Shapes.place_seed(tier,roundi(height*10),roundi(top*10))
+				var yaw: float = 0.24*sin(float(seed_value%51))
+				var ledge := Color(rock).lightened(0.13).to_html(false)
+				s.shard(root,at,slab,rock+haze,seed_value,yaw)
+				s.shard(root,at+Vector3.UP*0.46,slab*Vector3(1.04,0.15,1.06),ledge+haze,seed_value,yaw)
+				for k: int in 3:
+					var a: float = k*2.1+t*1.6+top
+					var off := Vector3(cos(a)*0.66,-0.12,sin(a)*0.55)*rr
+					s.shard(root,at+off,Vector3(rr*0.49,1.15,rr*0.42),rock+haze,k+tier,a)
+			else:
+				s.box(root,at,Vector3(rr*1.5,0.8,rr*1.2),rock+haze)
 		if shoulder[2] == 1.0:
 			summit = -1.0+tiers*0.8
 	if data.get("platform",false):
@@ -1245,6 +1260,8 @@ func _iron_gate(w: float, d: float) -> void:
 			_pier_at(pier,0.7,deep,height,_colors("posts",["8a7a5a","9a8864","7a6a4e"]),String(iron[0]),int(side))
 	var span: float = w-1.4
 	s.box(root,Vector3(0,height+0.3,0),Vector3(w,0.4,deep*0.9),String(iron[1]))
+	if data.has("standards"):
+		_gate_standards(w,deep,height,raised,data["standards"])
 	# The leaf: plates riveted in rows, bars across, spikes along its foot.
 	var leaf_h: float = height-raised+0.2
 	var cols: int = maxi(2,ceili(span/0.6))
@@ -1267,6 +1284,54 @@ func _iron_gate(w: float, d: float) -> void:
 			var t: float = float(link)/12.0
 			var at := Vector3(side*(span/2-0.2+t*0.5),height-t*0.3,0.2+t*0.1)
 			s.box(root,at,Vector3(0.06,0.12,0.04) if link%2 else Vector3(0.05,0.08,0.07),"4a4642")
+
+## A pair of sun devices in old brass. The dyed streamers ride the wind at
+## the head of the gate. Their poles and caged lights sit on the lintel.
+func _gate_standards(w: float, deep: float, high: float, raised: float, dyes: Array) -> void:
+	var cloth := Color(String(dyes[0]))
+	var gold := String(dyes[1])
+	var lintel := Vector3.UP*(high+0.54)
+	s.box(root,lintel,Vector3(w+0.23,0.12,deep+0.08),"692f23")
+	s.box(root,lintel+Vector3.UP*0.09,Vector3(w+0.4,0.09,deep+0.2),"383338")
+	for side: float in [-1.0,1.0]:
+		var post := lintel+Vector3.RIGHT*side*(w*0.5-0.41)
+		s.box(root,post+Vector3.UP*1.58,Vector3(0.09,3.16,0.09),"4a3025")
+		s.box(root,post+Vector3.UP*3.12,Vector3(0.18,0.26,0.18),gold)
+		for j: int in 5:
+			var ribbon := Node3D.new()
+			ribbon.position = post+Vector3.UP*(2.88-j*0.21)
+			root.add_child(ribbon)
+			var length: float = [2.23,1.71,1.43,1.74,2.44][j]
+			var dye: String = cloth.darkened(j*0.032).to_html(false)
+			for k: int in 9:
+				var u: float = (k+0.5)/9.0
+				var p := Vector3(u*length,-u*u*0.26,sin(u*7.6)*0.095)
+				var accent: bool = k==0 or (k==4-absi(j-2) and j>0 and j<4)
+				s.tilted_box(ribbon,p,Vector3(length/9+0.036,0.208,0.053),gold if accent else dye,Vector3(0,-cos(u*7.6)*0.31,-u*0.24))
+			if ambience != null:
+				ambience.flutter(ribbon,0.31*side+j*0.075)
+		for front: float in [-1.0,1.0]:
+			var badge := Vector3(w*0.173*side,lerpf(raised,high,0.55),front*0.18)
+			s.tilted_box(root,badge,Vector3(0.93,0.93,0.064),"793922",Vector3(0,0,PI/4))
+			s.box(root,badge+Vector3.BACK*front*0.098,Vector3(0.22,0.22,0.085),gold)
+			for j: int in 12:
+				var a: float = j*TAU/12
+				var stud := badge+Vector3(cos(a)*0.36,sin(a)*0.36,0.062*front)
+				s.tilted_box(root,stud,Vector3(0.09,0.19,0.071),gold if j%3==0 else "c88039",Vector3(0,0,a))
+		# Lanterns face into the pass and sit outside the opening.
+		var hook := post+Vector3(0,-0.45,deep*0.5+0.38)
+		s.box(root,hook+Vector3(0,0.44,-0.28),Vector3(0.12,0.11,0.74),"573929")
+		s.box(root,hook,Vector3(0.37,0.54,0.37),"ffb351:glow")
+		for sign_y: float in [-1.0,1.0]:
+			s.box(root,hook+Vector3.UP*(0.31*sign_y),Vector3(0.48,0.087,0.48),"59301c")
+		var lamp := OmniLight3D.new()
+		lamp.position = hook+Vector3(0,-0.64,0.25)
+		lamp.light_color = Color("ff9840")
+		lamp.omni_range = 7.2
+		lamp.set_meta("day_energy",0.4)
+		lamp.set_meta("night_energy",3.4)
+		lamp.set_meta("flicker",0.085)
+		root.add_child(lamp)
 
 ## One of the gate's stone piers (canyon5.c: 两片诺大的铁门 hang between them): squared courses of
 ## stone, iron-bound, a cap, rust streaked down its face, grit at its foot (`height`, `colors` the

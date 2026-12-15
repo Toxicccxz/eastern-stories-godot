@@ -13,6 +13,7 @@ const FAR := Vector3(300.0, 0.0, 0.0)
 
 
 func run_all(tree: SceneTree) -> Dictionary:
+	_test_veil_wind()
 	_test_only_what_is_seen_moves(tree)
 	_test_slow_sway_written_by_steps(tree)
 	_test_swarms_keep_in_their_box()
@@ -33,6 +34,9 @@ func _stage(tree: SceneTree) -> Dictionary:
 	var ambience: VoxelAmbience = Ambience.new()
 	world.add_child(ambience)
 	var camera := Camera3D.new()
+	# The test cuts between two positions in one frame. Do not interpolate
+	# the test camera from the previous physics tick after a walk suite.
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 24.0
 	world.add_child(camera)
@@ -127,6 +131,23 @@ func _test_slow_sway_written_by_steps(tree: SceneTree) -> void:
 			break
 	_check(writes > 10 and writes < 300, "a slow sway is written now and then, not every frame: %d of 600" % writes)
 	(stage["viewport"] as Node).free()
+
+
+func _test_veil_wind() -> void:
+	var air := VoxelAmbience.new()
+	air.configure({"veils": [{"rect": [0, 0, 96, 64], "height": 0.5, "color": "fcecb8",
+		"night": "456080", "opacity": 0.3, "speed": 1.0, "dry": true}]})
+	var sheet := air._veils[0]
+	air.wind_heading = Vector2.RIGHT
+	air.advance(1.0)
+	var start: Vector2 = sheet.get_shader_parameter("travel")
+	air.wind_heading = Vector2.DOWN
+	air.advance(0.5, 0.25, 0.7)
+	var end: Vector2 = sheet.get_shader_parameter("travel")
+	var weather: Vector4 = sheet.get_shader_parameter("air")
+	_check(start.x > 0.0 and end.x == start.x and end.y > start.y, "a wind turn adds to the dust's travel without resetting its previous drift")
+	_check(is_equal_approx(weather.y, 0.25) and is_equal_approx(weather.z, 0.7), "the shade tracks dawn and rain")
+	air.free()
 
 
 ## However long they drift, a swarm's things stay inside its MultiMesh's own box, which is set.
