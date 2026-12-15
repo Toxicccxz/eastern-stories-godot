@@ -21951,6 +21951,16 @@ msgstr "Carregar jogo"
 msgid "恢复存档"
 msgstr "Recuperar jogo"
 
+msgid "画面"
+msgstr "Tela"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "Som"
+
+msgid "界面与提示"
+msgstr "Interface e dicas"
+
 msgid "设置"
 msgstr "Configurações"
 

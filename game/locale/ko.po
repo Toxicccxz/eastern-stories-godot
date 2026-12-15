@@ -22,6 +22,16 @@ msgstr "불러오기"
 msgid "恢复存档"
 msgstr "저장 복구"
 
+msgid "画面"
+msgstr "화면"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "소리"
+
+msgid "界面与提示"
+msgstr "화면 표시 및 도움말"
+
 msgid "设置"
 msgstr "설정"
 

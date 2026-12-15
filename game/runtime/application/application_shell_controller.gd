@@ -38,10 +38,10 @@ signal interaction_changed
 @onready var pause_load_button: Button = %PauseLoadButton
 @onready var pause_settings_button: Button = %PauseSettingsButton
 @onready var return_button: Button = %ReturnButton
-@onready var settings_panel: Control = %SettingsPanel
+@onready var settings_panel: SettingsBook = %SettingsPanel
 @onready var window_mode_row: Control = %WindowModeRow
 @onready var window_mode_option: OptionButton = %WindowModeOption
-## 分辨率 (ApplicationWindowSize): in the window mode's row.
+## 分辨率 (ApplicationWindowSize) shares window mode's platform visibility.
 @onready var resolution_option: OptionButton = %ResolutionOption
 ## 界面缩放 (ApplicationUiScale): on every platform.
 @onready var ui_scale_row: Control = %UiScaleRow
@@ -384,14 +384,12 @@ func _ready() -> void:
 	ui_scale_option.item_selected.connect(func(_index: int) -> void: _ui_scale_choice = ui_scale_option.get_selected_id())
 	graphics_quality_option.get_popup().window_input.connect(_popup_system_input.bind(graphics_quality_option))
 	language_option.get_popup().window_input.connect(_popup_system_input.bind(language_option))
-	key_page = KeyBindingsPage.new()
-	shell_canvas.add_child(key_page)
+	key_page = settings_panel.key_page
 	# After RuntimeHostSlot: it hears the keys before the host's nodes do (_input runs from
 	# the last node up).
 	focus_layer = FocusPauseLayer.new()
 	add_child(focus_layer)
 	focus_layer.resume_requested.connect(resume_from_focus_pause)
-	keys_button.pressed.connect(func() -> void: key_page.open(keys_button))
 	# Pad support (owner, DECISIONS「手柄」): last, so it sees every
 	# input event before the touch adapter takes touches.
 	add_child(PadSupport.new())
@@ -2238,6 +2236,7 @@ func _all_shell_focus_controls() -> Array[Control]:
 		confirm_button,
 		cancel_button,
 	]
+	controls.append_array(settings_panel.chapters)
 	for button: Button in slot_panel.buttons():
 		controls.append(button)
 	controls.append(slot_panel.back_button())
@@ -2275,19 +2274,8 @@ func _configure_active_focus_cycle(mode: int) -> void:
 			slot_panel.wire_focus()
 			return
 		ApplicationShellState.Mode.SETTINGS:
-			if window_mode_row.visible:
-				controls.append_array([window_mode_option, resolution_option])
-			controls.append_array([ui_scale_option, graphics_quality_option])
-			if language_row.visible:
-				controls.append(language_option)
-			if focus_pause_check.visible:
-				controls.append(focus_pause_check)
-			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider, music_volume_slider, ambience_volume_slider, effects_volume_slider])
-			if settings_apply_button.visible:
-				controls.append(settings_apply_button)
-			controls.append_array([settings_cancel_button, keys_button])
-			if not tips_reset_button.disabled:
-				controls.append(tips_reset_button)
+			settings_panel.wire_focus()
+			return
 		ApplicationShellState.Mode.RECOVERY_CHOICE:
 			if backup_recovery_button.visible:
 				controls.append(backup_recovery_button)
@@ -2361,14 +2349,8 @@ func _focus_settings_control() -> void:
 	# 按键一览 open over 设置 (back from another window, say) keeps the focus on itself.
 	if key_page != null and key_page.visible:
 		key_page.back_button.grab_focus()
-	elif window_mode_row.visible and not window_mode_option.disabled:
-		window_mode_option.grab_focus()
-	elif not ui_scale_option.disabled:
-		ui_scale_option.grab_focus()
-	elif language_row.visible and not language_option.disabled:
-		language_option.grab_focus()
 	else:
-		settings_cancel_button.grab_focus()
+		settings_panel.first_control().grab_focus()
 
 
 func _focus_pause_button() -> void:
@@ -2475,6 +2457,7 @@ func _on_tips_reset_button_pressed() -> void:
 	if tips_reset_button.has_focus():
 		settings_cancel_button.grab_focus()
 	tips_reset_button.disabled = true
+	settings_panel.wire_focus()
 
 
 func _on_backup_recovery_button_pressed() -> void:

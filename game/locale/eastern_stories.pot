@@ -615,6 +615,14 @@ msgstr ""
 msgid "返回主菜单"
 msgstr ""
 
+#: scenes/application/application_shell.tscn ui/common/key_bindings_page.gd
+msgid "按键一览"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "应用"
+msgstr ""
+
 #: scenes/application/application_shell.tscn
 msgid "窗口模式"
 msgstr ""
@@ -632,47 +640,11 @@ msgid "画质"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
-msgid "这个分辨率下界面只有一种大小。"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "语言"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "切出窗口时暂停"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "战斗速度"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "受击闪红与震动"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "击倒后"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "目标提示"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
 msgid "昼夜"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
-msgid "自动存档提示"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "对白自动继续"
-msgstr ""
-
-#: scenes/application/application_shell.tscn ui/world/tip_card.gd
-msgid "新手提示"
+msgid "这个分辨率下界面只有一种大小。"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
@@ -681,10 +653,6 @@ msgstr ""
 
 #: scenes/application/application_shell.tscn
 msgid "80%"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "战斗开场"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
@@ -704,11 +672,43 @@ msgid "音效"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
-msgid "应用"
+msgid "战斗速度"
 msgstr ""
 
-#: scenes/application/application_shell.tscn ui/common/key_bindings_page.gd
-msgid "按键一览"
+#: scenes/application/application_shell.tscn
+msgid "战斗开场"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "击倒后"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "受击闪红与震动"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "语言"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "切出窗口时暂停"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "对白自动继续"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "目标提示"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "自动存档提示"
+msgstr ""
+
+#: scenes/application/application_shell.tscn ui/world/tip_card.gd
+msgid "新手提示"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
@@ -10228,10 +10228,6 @@ msgstr ""
 msgid "【{key}】"
 msgstr ""
 
-#: presentation/layout/application_shell_layout.gd runtime/application/application_shell_controller.gd
-msgid "窗口模式由这个平台管理。"
-msgstr ""
-
 #: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd
 msgid "菜单"
 msgstr ""
@@ -10393,6 +10389,10 @@ msgstr ""
 
 #: runtime/application/application_shell_controller.gd
 msgid "无法切换窗口模式。"
+msgstr ""
+
+#: runtime/application/application_shell_controller.gd ui/common/settings_book.gd
+msgid "窗口模式由这个平台管理。"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
@@ -11942,6 +11942,24 @@ msgstr ""
 
 #: ui/common/new_game_setup.gd
 msgid "请输入名称（1–24个字符），并选择性别。"
+msgstr ""
+
+#: ui/common/settings_book.gd
+msgid "画面"
+msgstr ""
+
+#: ui/common/settings_book.gd
+msgctxt "设置页"
+msgid "声音"
+msgstr ""
+
+#. guide.combat title
+#: ui/common/settings_book.gd data/common/codex.json
+msgid "战斗"
+msgstr ""
+
+#: ui/common/settings_book.gd
+msgid "界面与提示"
 msgstr ""
 
 #: ui/common/training_progress.gd
@@ -27012,11 +27030,6 @@ msgstr ""
 #. guide.mana paragraphs
 #: data/common/codex.json
 msgid "两样都和内力一样：存过了上限再练，上限就长。灵性高的人长得快。还没学这一路的时候，角色页和武学页都不显示它们。"
-msgstr ""
-
-#. guide.combat title
-#: data/common/codex.json
-msgid "战斗"
 msgstr ""
 
 #. guide.combat paragraphs
