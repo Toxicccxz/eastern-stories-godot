@@ -42157,8 +42157,8 @@ msgstr "You have been out of town a good deal lately. Training is a good thing; 
 msgid "沈疏雨问起柳淳风那卷竹书，要你别同他说她问过。你答应了：替她瞒了师父一回。"
 msgstr "Shen Shuyu asked about Liu Chunfeng's bamboo book and asked you not to tell him she had. You promised: for once, you kept something from your Shifu for her."
 
-msgid "天黑以后，到瓦屋的书案边坐下。留下，她在灯下把「雨」说完；告辞，她明早再教。学到的是同一招。"
-msgstr "After dark, sit down at the writing desk in the Tiled House. Stay, and she finishes \"Rain\" by lamplight; take your leave, and she teaches it tomorrow morning. What you learn is the same move."
+#~ msgid "天黑以后，到瓦屋的书案边坐下。留下，她在灯下把「雨」说完；告辞，她明早再教。学到的是同一招。"
+#~ msgstr "After dark, sit down at the writing desk in the Tiled House. Stay, and she finishes \"Rain\" by lamplight; take your leave, and she teaches it tomorrow morning. What you learn is the same move."
 
 msgid "你留下了。天快亮的时候，她把「雨」教给了你，叫它「夜雨」，又给了你一支旧银簪。"
 msgstr "You stayed. Near dawn she taught you \"Rain,\" named it \"Night Rain,\" and gave you an old silver hairpin."
@@ -42187,8 +42187,8 @@ msgstr "The writing desk is wiped very clean.\n"
 msgid "帘子一掀，沈疏雨进来了。她把灯拨亮了些，在书案对面坐下。\n"
 msgstr "The curtain lifts, and Shen Shuyu comes in. She turns the lamp up a little and sits down across the desk from you.\n"
 
-msgid "「雨」这一招，我只在夜里说。白天说，老何听得见；老何听见了，他也就知道了。"
-msgstr "I only speak of \"Rain\" at night. By day, Old He can hear; and if Old He hears, then he knows too."
+#~ msgid "「雨」这一招，我只在夜里说。白天说，老何听得见；老何听见了，他也就知道了。"
+#~ msgstr "I only speak of \"Rain\" at night. By day, Old He can hear; and if Old He hears, then he knows too."
 
 msgid "你替我瞒了一回。这一回，换我不瞒你。"
 msgstr "You kept one secret for me. This time, I keep none from you."
@@ -42202,8 +42202,8 @@ msgstr "It's late. Will you stay and hear me out, or come back in the morning?"
 msgid "沈疏雨在等你回答："
 msgstr "Shen Shuyu is waiting for your answer:"
 
-msgid "留下来，听她在灯下把「雨」说完。\n这一夜之后，有些话只有你们两个人知道；柳淳风不会知道。\n学到的是同一招，叫「夜雨」。\n要留下吗？"
-msgstr "Stay, and hear her finish \"Rain\" by lamplight.\nAfter this night, some things will be known only to the two of you; Liu Chunfeng will not know.\nIt is the same move, called \"Night Rain.\"\nStay?"
+#~ msgid "留下来，听她在灯下把「雨」说完。\n这一夜之后，有些话只有你们两个人知道；柳淳风不会知道。\n学到的是同一招，叫「夜雨」。\n要留下吗？"
+#~ msgstr "Stay, and hear her finish \"Rain\" by lamplight.\nAfter this night, some things will be known only to the two of you; Liu Chunfeng will not know.\nIt is the same move, called \"Night Rain.\"\nStay?"
 
 msgid "没有再说话，起身把门闩上了。"
 msgstr " says nothing more, rises, and bars the door."
@@ -42232,8 +42232,8 @@ msgstr "I wore it when I was young. Keep it."
 msgid "告辞，明早再来"
 msgstr "Take Leave Till Morning"
 
-msgid "告辞，明早再来。\n她会在白天把「雨」教给你，叫「听雨」。\n要告辞吗？"
-msgstr "Take your leave, and come back in the morning.\nShe will teach you \"Rain\" by day, as \"Listening to Rain.\"\nTake your leave?"
+#~ msgid "告辞，明早再来。\n她会在白天把「雨」教给你，叫「听雨」。\n要告辞吗？"
+#~ msgstr "Take your leave, and come back in the morning.\nShe will teach you \"Rain\" by day, as \"Listening to Rain.\"\nTake your leave?"
 
 msgid "点了点头，像是早知道你会这么说。"
 msgstr " nods, as if she knew all along you would say so."
@@ -42742,14 +42742,14 @@ msgstr "I'll feed you three rounds, feints only. Just keep chaining, and see whe
 msgid "刀背朝外。来。"
 msgstr "Blade back out. Come."
 
-msgid "我连来的那一刀，落在你身上了；你连来的那几刀，都落在我刀上。七招是写给人看的。"
-msgstr "The cut my chain won landed on you; the cuts yours won all landed on my blade. The seven moves were written for people to look at."
+#~ msgid "我连来的那一刀，落在你身上了；你连来的那几刀，都落在我刀上。七招是写给人看的。"
+#~ msgstr "The cut my chain won landed on you; the cuts yours won all landed on my blade. The seven moves were written for people to look at."
 
-msgid "三回合，我一刀也没连上——手生了。可你也看见了：连不上，刀就只剩两手。七招是写给人看的。"
-msgstr "Three rounds and I didn't chain once—I'm out of practice. But you saw it: without the chain, the blade has only its two beats. The seven moves were written for people to look at."
+#~ msgid "三回合，我一刀也没连上——手生了。可你也看见了：连不上，刀就只剩两手。七招是写给人看的。"
+#~ msgstr "Three rounds and I didn't chain once—I'm out of practice. But you saw it: without the chain, the blade has only its two beats. The seven moves were written for people to look at."
 
-msgid "你也连上了。可连来的那一刀，砍在哪儿了？七招是写给人看的。"
-msgstr "You chained too. But that cut your chain won—where did it land? The seven moves were written for people to look at."
+#~ msgid "你也连上了。可连来的那一刀，砍在哪儿了？七招是写给人看的。"
+#~ msgstr "You chained too. But that cut your chain won—where did it land? The seven moves were written for people to look at."
 
 msgid "你身上有伤。先去把伤养好，再来。"
 msgstr "You're hurt. Go and heal first, then come back."
@@ -42850,8 +42850,8 @@ msgstr "Jianqiu taught you? He teaches well enough. He knows all seven moves, an
 msgid "可你那一刀，连是连上了，却砍在人家刀背上。连，只认你换了招，不认你换得对不对。"
 msgstr "But that cut of yours—it chained, yes, but it struck the back of the other man's blade. Chain only cares that you changed your move, not whether you changed it to the right one."
 
-msgid "从墙上取下那把缠着红穗子的刀，掂了掂。"
-msgstr " takes down the blade with the red tassel wound round it and weighs it in her hand."
+#~ msgid "从墙上取下那把缠着红穗子的刀，掂了掂。"
+#~ msgstr " takes down the blade with the red tassel wound round it and weighs it in her hand."
 
 msgid "这是剑秋的刀。来，我喂你几招——你只管连，看看连来的那一刀落在哪儿。"
 msgstr "This is Jianqiu's blade. Come, I'll feed you a few moves—you just keep chaining, and see where the cut it wins you lands."
@@ -42865,14 +42865,14 @@ msgstr "The Eighth Move"
 msgid "连来的那一手，别再换着砍。看他出的是什么，就送他什么。"
 msgstr "That beat your chain wins—stop changing for the sake of it. See what they throw, and send them what answers it."
 
-msgid "三回合，你连来的那几刀，为什么总偏？"
-msgstr "Three rounds—why did the cuts your chain won always go wide?"
+#~ msgid "三回合，你连来的那几刀，为什么总偏？"
+#~ msgstr "Three rounds—why did the cuts your chain won always go wide?"
 
-msgid "等你答了，摇了摇头。"
-msgstr " hears your answer out and shakes her head."
+#~ msgid "等你答了，摇了摇头。"
+#~ msgstr " hears your answer out and shakes her head."
 
-msgid "因为你只想着换，没想着他。"
-msgstr "Because you only thought about changing. You never thought about him."
+#~ msgid "因为你只想着换，没想着他。"
+#~ msgstr "Because you only thought about changing. You never thought about him."
 
 msgid "春风快意刀原有八招。前七招写的是人，温家给了天星叔，他凭这七招开了振远；第八招写的是送人，温家只传女儿。"
 msgstr "The Spring Blade once had eight moves. The first seven are about people; the Wen family gave them to Uncle Tianxing, and with them he founded Far-Road. The eighth is about seeing people off, and the Wen family passed it only to its daughters."
@@ -42922,8 +42922,8 @@ msgstr "Wen Luxue glances out the window at the posts in the yard, then lowers h
 msgid "镖局后面是一片夯土的院子，地上的土被脚板踩得又平又硬。靠墙立着两个木桩，桩上横七竖八全是刀痕，新的压着旧的。西边一排是账房，窗户正对着木桩，窗台上搁着一把算盘；东边的厢房门上挂着一道竹帘。院角一口水缸，缸沿上搭着一块擦刀的布。往北是镖局的大堂。\n"
 msgstr "Behind the escort agency lies a yard of rammed earth, trodden flat and hard by years of feet. Two wooden posts stand against the wall, covered in criss-crossing cuts, the new over the old. Along the west side runs the counting room, its window facing the posts, an abacus resting on the sill; the wing room to the east has a bamboo blind over its door. A water vat stands in the corner with a blade-cloth draped over its rim. North is the agency's main hall.\n"
 
-msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
-msgstr "The counting room is small; a long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard; pushed half open, it lets whoever sits at the table see plainly who is practicing out there and how well. On the wall hangs a blade, its scabbard wound with a faded red tassel.\n"
+#~ msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
+#~ msgstr "The counting room is small; a long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard; pushed half open, it lets whoever sits at the table see plainly who is practicing out there and how well. On the wall hangs a blade, its scabbard wound with a faded red tassel.\n"
 
 msgid "厢房里收拾得干干净净。一张床，一只衣箱，窗下一张妆台，台上没有脂粉，只有一面铜镜和一把木梳。床头的墙上贴着一张发黄的芦苇画，画的是一片河滩，芦花白得像雪。\n"
 msgstr "The wing room is kept spotless. A bed, a clothes chest, and under the window a dressing table with no powder on it—only a bronze mirror and a wooden comb. Pinned to the wall by the bed is a yellowed painting of reeds: a riverbank, the reed flowers white as snow.\n"
@@ -43171,8 +43171,8 @@ msgstr "After dark, go to the thatched hall and grind ink for Gu Tingyun at her 
 msgid "她教了你「回锋」，说字还没写完。墨要磨一整夜，墨好了，她会说。"
 msgstr "She taught you \"Returning Stroke\" and said the writing wasn't finished. The ink takes a whole night to grind; when it's ready, she'll say so."
 
-msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
-msgstr "The ink is ground. Answer Gu Tingyun: stay and watch her finish, or come for it tomorrow. Either way you learn the same move."
+#~ msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
+#~ msgstr "The ink is ground. Answer Gu Tingyun: stay and watch her finish, or come for it tomorrow. Either way you learn the same move."
 
 msgid "你留下了。天亮的时候，那一幅写完了；她把那一笔叫作「藏锋」，又给了你一支用秃了的旧笔。"
 msgstr "You stayed. By daybreak the scroll was finished; she named that stroke \"Concealed Tip\" and gave you an old, worn-down brush."
@@ -43219,8 +43219,8 @@ msgstr "Gu Tingyun waits for your answer:"
 msgid "留下，看她写完"
 msgstr "Stay and watch her finish"
 
-msgid "留下来，看她把这一幅写完。\n这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n要留下吗？"
-msgstr "Stay and watch her finish the scroll.\nAfter this night, some things will be known only to the two of you; Luo Yunzhou will never know.\nYou still learn this stroke, now called \"Concealed Tip\": the same move, just as strong.\nStay?"
+#~ msgid "留下来，看她把这一幅写完。\n这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n要留下吗？"
+#~ msgstr "Stay and watch her finish the scroll.\nAfter this night, some things will be known only to the two of you; Luo Yunzhou will never know.\nYou still learn this stroke, now called \"Concealed Tip\": the same move, just as strong.\nStay?"
 
 msgid "没有松开你的手。"
 msgstr " doesn't let go of your hand."
@@ -43249,8 +43249,8 @@ msgstr "I wrote with this brush for ten years. Keep it."
 msgid "明天来取"
 msgstr "Come for it tomorrow"
 
-msgid "明天来取。\n她会把写好的一幅给你，这一笔还叫「回锋」。\n要告辞吗？"
-msgstr "Come for it tomorrow.\nShe will give you the finished sheet, and the stroke is still called \"Returning Stroke.\"\nTake your leave?"
+#~ msgid "明天来取。\n她会把写好的一幅给你，这一笔还叫「回锋」。\n要告辞吗？"
+#~ msgstr "Come for it tomorrow.\nShe will give you the finished sheet, and the stroke is still called \"Returning Stroke.\"\nTake your leave?"
 
 msgid "松开了你的手，点了点头。"
 msgstr " lets go of your hand and nods."
@@ -43297,11 +43297,11 @@ msgstr "Keep grinding"
 msgid "窗外的桃林起了一阵风，又停了。你手里的墨越磨越慢，越磨越匀。\n"
 msgstr "A wind rises in the Peach Grove outside the window and dies down again. Your hand grinds slower and slower, and the ink grows smoother and smoother.\n"
 
-msgid "手腕酸了，灯芯也短了一截。你："
-msgstr "Your wrist aches, and the wick has burned down a little. You:"
+#~ msgid "手腕酸了，灯芯也短了一截。你："
+#~ msgstr "Your wrist aches, and the wick has burned down a little. You:"
 
-msgid "不知过了多久，砚里的墨亮得照得见灯芯。\n"
-msgstr "You don't know how long it has been. The ink in the stone is glossy enough to mirror the wick.\n"
+#~ msgid "不知过了多久，砚里的墨亮得照得见灯芯。\n"
+#~ msgstr "You don't know how long it has been. The ink in the stone is glossy enough to mirror the wick.\n"
 
 msgid "放下书，看了一眼砚台。"
 msgstr " puts down her book and glances at the inkstone."
@@ -43309,14 +43309,14 @@ msgstr " puts down her book and glances at the inkstone."
 msgid "好了。"
 msgstr "It's ready."
 
-msgid "停下来歇一歇"
-msgstr "Stop for a rest"
+#~ msgid "停下来歇一歇"
+#~ msgstr "Stop for a rest"
 
-msgid "看了一眼你停下来的手。"
-msgstr " glances at your hand, which has stopped."
+#~ msgid "看了一眼你停下来的手。"
+#~ msgstr " glances at your hand, which has stopped."
 
-msgid "磨到一半停了，墨就不匀了。明晚再来。"
-msgstr "Stop halfway and the ink won't be even. Come again tomorrow night."
+#~ msgid "磨到一半停了，墨就不匀了。明晚再来。"
+#~ msgstr "Stop halfway and the ink won't be even. Come again tomorrow night."
 
 msgid "你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
 msgstr "You put down the ink stick, leave the thatched hall, and rest at the edge of the Peach Grove until daybreak.\n"
@@ -43381,8 +43381,8 @@ msgstr " looks up at you, then lowers her head to her writing again."
 msgid "来了？帖子临了没有。"
 msgstr "You came? Have you copied the sheet yet?"
 
-msgid "正在案前写字，看见你，笔锋停了一停。"
-msgstr " is writing at the desk; she sees you, and her brush tip pauses for a moment."
+#~ msgid "正在案前写字，看见你，笔锋停了一停。"
+#~ msgstr " is writing at the desk; she sees you, and her brush tip pauses for a moment."
 
 msgid "一支用秃了的旧毛笔，竹管磨得发亮，笔头只剩短短一截，锋却还收得拢。管上刻着两个小字：停云。\n"
 msgstr "An old brush written down to a stub. The bamboo shaft is worn to a shine and only a short tuft is left, yet it still draws to a fine point. Two small characters are carved on the shaft: Tingyun.\n"
@@ -43554,8 +43554,8 @@ msgstr "Wen Luxue is waiting for you to speak:"
 msgid "一间就一间"
 msgstr "One room, then"
 
-msgid "两个人住一间。\n这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n要住一间吗？"
-msgstr "The two of you share one room.\nAfter this night, some things will be known only to the two of you; Chen Jianqiu will not know.\nThe eighth move stays the same move, renamed \"A Lone Lamp Lights the Sleeper\": the same move, just as strong.\nShare the room?"
+#~ msgid "两个人住一间。\n这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n要住一间吗？"
+#~ msgstr "The two of you share one room.\nAfter this night, some things will be known only to the two of you; Chen Jianqiu will not know.\nThe eighth move stays the same move, renamed \"A Lone Lamp Lights the Sleeper\": the same move, just as strong.\nShare the room?"
 
 msgid "住一间"
 msgstr "Share the room"
@@ -43593,8 +43593,8 @@ msgstr "It's light. You go downstairs, she in front.\n"
 msgid "我在门外守着"
 msgstr "I'll keep watch outside"
 
-msgid "她住楼上那一间，你在门外的走廊上替她守一夜。\n第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n要在门外守夜吗？"
-msgstr "She takes the room upstairs; you keep watch for her all night in the corridor outside her door.\nThe eighth move stays \"Farewell at the Long Pavilion\"; tomorrow at the grave she will give you that page of the manual.\nKeep watch outside her door?"
+#~ msgid "她住楼上那一间，你在门外的走廊上替她守一夜。\n第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n要在门外守夜吗？"
+#~ msgstr "She takes the room upstairs; you keep watch for her all night in the corridor outside her door.\nThe eighth move stays \"Farewell at the Long Pavilion\"; tomorrow at the grave she will give you that page of the manual.\nKeep watch outside her door?"
 
 msgid "守夜"
 msgstr "Keep watch"
@@ -43692,8 +43692,8 @@ msgstr "We've been. The weeds on the grave can wait for next year."
 msgid "走吧。先到雪亭镇住一宿，明早上坟。"
 msgstr "Let's go. A night in Snow Pavilion first, the grave in the morning."
 
-msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
-msgstr " closes the ledger, pushes the abacus aside, and takes her own blade down from the wall."
+#~ msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
+#~ msgstr " closes the ledger, pushes the abacus aside, and takes her own blade down from the wall."
 
 msgid "我跟剑秋说，去雪亭镇的土地庙进香。他不会多问。"
 msgstr "I'll tell Jianqiu I'm going to burn incense at the Earth God Shrine in Snow Pavilion. He won't ask more."
@@ -43764,14 +43764,14 @@ msgstr "We'll stay the night here and visit the grave in the morning—a Wen gra
 msgid "去柜台问问，还有没有房。"
 msgstr "Ask at the counter if they have a room."
 
-msgid "抬头看了你一眼，拨了一下算盘。"
-msgstr " looks up at you and flicks a bead on the abacus."
+#~ msgid "抬头看了你一眼，拨了一下算盘。"
+#~ msgstr " looks up at you and flicks a bead on the abacus."
 
 msgid "来了？那一页，收好了没有。"
 msgstr "You're here? That page—have you put it somewhere safe?"
 
-msgid "正在算账，看见你，手上的算盘停了一停。"
-msgstr " is doing the accounts; seeing you, her hand on the abacus stops for a moment."
+#~ msgid "正在算账，看见你，手上的算盘停了一停。"
+#~ msgstr " is doing the accounts; seeing you, her hand on the abacus stops for a moment."
 
 msgid "旧红穗子"
 msgstr "old red tassel"
@@ -44039,8 +44039,8 @@ msgstr "Picks the Heavy Ones"
 msgid "船上站不稳。我不跟你比谁打得重——我专拣重的打你。"
 msgstr "You can't stand steady on a boat. I won't see who hits harder—I'll pick the heavy ones and hit you with those."
 
-msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
-msgstr "Beg three beats back off my hands, and don't lose half your blood doing it. Get all three and I'll nod; fall short and the sky gets light, and you come back tomorrow night."
+#~ msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
+#~ msgstr "Beg three beats back off my hands, and don't lose half your blood doing it. Get all three and I'll nod; fall short and the sky gets light, and you come back tomorrow night."
 
 msgid "重的来了，硬挨就是拿一大口血换一手，不划算；轻的来了，让它落下来，顺着讨回去。我手上是轻是重，出手之前你看得见。"
 msgstr "When a heavy one comes, taking it square means trading a big mouthful of blood for one beat—a bad deal. When a light one comes, let it land and ride it back. Light or heavy, you can see it in my hand before I strike."
@@ -44054,8 +44054,8 @@ msgstr "Beg Three Beats"
 msgid "上船。站稳了。"
 msgstr "Get on the boat. Stand steady."
 
-msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
-msgstr "Half your blood paid out and three beats still not begged—that's a losing deal. The sky's getting light. Come back tomorrow night."
+#~ msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
+#~ msgstr "Half your blood paid out and three beats still not begged—that's a losing deal. The sky's getting light. Come back tomorrow night."
 
 msgid "停手。三手还没讨满，今夜就到这儿。回去歇着，明晚再来。"
 msgstr "Stop. Three beats still not begged—that's it for tonight. Go and rest, and come back tomorrow night."
@@ -44072,8 +44072,8 @@ msgstr "This is the Beggars' Guild's craft. I only take it apart for the Guild's
 msgid "井边人多，不动手。夜里到船上来。"
 msgstr "Too many people at the well. I don't fight here. Come to the boat at night."
 
-msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
-msgstr "Beg three beats back off {npc}'s hands without losing half your blood; she picks her heavy moves to hit you with. Fall short and that's it for the night—come back the next night, no penalty."
+#~ msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
+#~ msgstr "Beg three beats back off {npc}'s hands without losing half your blood; she picks her heavy moves to hit you with. Fall short and that's it for the night—come back the next night, no penalty."
 
 msgid "今夜就到这儿了。回去歇着，明晚再来。"
 msgstr "That's it for tonight. Go and rest, and come back tomorrow night."
@@ -44084,8 +44084,8 @@ msgstr "First beat. Here I come."
 msgid "重的来了，你挨还是不挨？"
 msgstr "Here comes a heavy one. Will you take it or not?"
 
-msgid "讨来的手要用出去，攥在手里不算数。"
-msgstr "A beat you beg has to be spent. Clutched in your hand, it doesn't count."
+#~ msgid "讨来的手要用出去，攥在手里不算数。"
+#~ msgstr "A beat you beg has to be spent. Clutched in your hand, it doesn't count."
 
 msgid "看清楚我手上是轻是重。"
 msgstr "Look hard at my hand—light or heavy."
@@ -44108,8 +44108,8 @@ msgstr "Ask Seventh Sister about \"Knots\" at the well."
 msgid "井绳上拴杯子的结是她打的。花紫会的人叫她「龙头娘子」，她只说自己是打络子的。"
 msgstr "The knots that tie the cups to the well rope are hers. The Beggars' Guild calls her \"Dragon Head's Lady\"; she only says she ties cord knots."
 
-msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
-msgstr "At night, on the awning boat on the south shore of Green Willow Lake, beg three beats back off Seventh Sister's hands without losing half your blood."
+#~ msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
+#~ msgstr "At night, on the awning boat on the south shore of Green Willow Lake, beg three beats back off Seventh Sister's hands without losing half your blood."
 
 msgid "她说你挨打挨得太贵：「叫花子挨打是本分，挨得不值，是自己蠢。」她专拣重招打你——什么时候该挨，什么时候不该挨，你自己看。"
 msgstr "She says you pay too much for the blows you take: \"Taking blows is a beggar's lot; taking them at a bad price is your own stupidity.\" She picks the heavy moves to hit you with—when to take a blow and when not to, you work it out."
@@ -44312,8 +44312,8 @@ msgstr "That Night on the Lake"
 msgid "七娘请你哪天夜里替她撑一回船，到湖心去。"
 msgstr "Seventh Sister asks you to pole her boat out to the middle of the lake one night."
 
-msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
-msgstr "At night, go to the awning boat on the south shore of Green Willow Lake, pole it out to the middle of the lake for Seventh Sister, and answer her. The move you learn is the same."
+#~ msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
+#~ msgstr "At night, go to the awning boat on the south shore of Green Willow Lake, pole it out to the middle of the lake for Seventh Sister, and answer her. The move you learn is the same."
 
 msgid "一年里有一夜，她要到湖心去，把这一年打坏的结一个一个丢进湖里。这件事，她不让你跟会里的人说。"
 msgstr "One night a year, she goes out to the middle of the lake and drops the year's spoiled knots into the water, one by one. She doesn't want you telling anyone in the Guild."
@@ -44330,8 +44330,8 @@ msgstr "You poled the boat back to the south shore. She gave you an old cord kno
 msgid "在翠柳湖的湖心解了缆，收下一只旧络子"
 msgstr "Untied the boat in the middle of Green Willow Lake and accepted an old cord knot"
 
-msgid "缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
-msgstr "The rope is tied to the post on the shore, still with Seventh Sister's knot. Half a loop of red cord is wound around the post as well.\n"
+#~ msgid "缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
+#~ msgstr "The rope is tied to the post on the shore, still with Seventh Sister's knot. Half a loop of red cord is wound around the post as well.\n"
 
 msgid "船缆换了一根新的，麻色还白，结还是七娘的那个结。\n"
 msgstr "The boat's rope is a new one, the hemp still pale; the knot is still Seventh Sister's.\n"
@@ -44393,8 +44393,8 @@ msgstr "Seventh Sister is waiting for your answer:"
 msgid "系缆，留下"
 msgstr "Moor and stay"
 
-msgid "把船缆系在湖心的木桩上，留下来。\n这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n学到的还是那一招，改叫「系缆」：同一招，一样强。\n要留下吗？"
-msgstr "Moor the boat to the post in the middle of the lake, and stay.\nWhat happens after this night only the two of you will know; no one in the Beggars' Guild will.\nYou still learn the same move, now called \"Tying the Mooring\": the same move, just as strong.\nStay?"
+#~ msgid "把船缆系在湖心的木桩上，留下来。\n这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n学到的还是那一招，改叫「系缆」：同一招，一样强。\n要留下吗？"
+#~ msgstr "Moor the boat to the post in the middle of the lake, and stay.\nWhat happens after this night only the two of you will know; no one in the Beggars' Guild will.\nYou still learn the same move, now called \"Tying the Mooring\": the same move, just as strong.\nStay?"
 
 msgid "系缆"
 msgstr "Moor"
@@ -44420,14 +44420,14 @@ msgstr "I've tied this knot only this once."
 msgid "那一招，往后叫「系缆」吧。缆系住了，船还是那条船；对面那一下过来，你还是那么讨。"
 msgstr "From now on, call that move \"Tying the Mooring.\" The rope's tied, but the boat's the same boat; when the blow comes across the way, you beg it back just the same."
 
-msgid "她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
-msgstr "She unties the rope, poles the boat back to the south shore, ties it up, and goes ashore with the cloth bag.\n"
+#~ msgid "她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
+#~ msgstr "She unties the rope, poles the boat back to the south shore, ties it up, and goes ashore with the cloth bag.\n"
 
 msgid "解缆，撑回去"
 msgstr "Untie and return"
 
-msgid "解开船缆，把船撑回南岸。\n她会送你一只旧络子，那一招还叫「解缆」。\n要回去吗？"
-msgstr "Untie the rope and pole the boat back to the south shore.\nShe will give you an old cord knot, and the move will still be called \"Slipping the Mooring.\"\nGo back?"
+#~ msgid "解开船缆，把船撑回南岸。\n她会送你一只旧络子，那一招还叫「解缆」。\n要回去吗？"
+#~ msgstr "Untie the rope and pole the boat back to the south shore.\nShe will give you an old cord knot, and the move will still be called \"Slipping the Mooring.\"\nGo back?"
 
 msgid "撑回去"
 msgstr "Pole Back"
@@ -45221,20 +45221,20 @@ msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard
 msgid "台风夜"
 msgstr "Typhoon Night"
 
-msgid "起风了。静说她有件事，要你到研石边去。"
-msgstr "The wind is rising. Shizu says there is something, and wants you at the whetstone."
+#~ msgid "起风了。静说她有件事，要你到研石边去。"
+#~ msgstr "The wind is rising. Shizu says there is something, and wants you at the whetstone."
 
-msgid "到研刀房的研石边，听静把那件事说完。"
-msgstr "At the whetstone in the Polishing Room, hear Shizu out."
+#~ msgid "到研刀房的研石边，听静把那件事说完。"
+#~ msgstr "At the whetstone in the Polishing Room, hear Shizu out."
 
-msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
-msgstr "The blade in her hands stopped on the whetstone, and she listened a while to the wind outside the window."
+#~ msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
+#~ msgstr "The blade in her hands stopped on the whetstone, and she listened a while to the wind outside the window."
 
-msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
-msgstr "On the night the typhoon comes, wait for the ship with Shizu at the end of the west jetty of the Foreign Quarter Docks. The move you learn is the same."
+#~ msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
+#~ msgstr "On the night the typhoon comes, wait for the ship with Shizu at the end of the west jetty of the Foreign Quarter Docks. The move you learn is the same."
 
-msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
-msgstr "She has a letter to send home to Japan; for twenty years she has written one every year. She doesn't want you telling Hayakawa."
+#~ msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
+#~ msgstr "She has a letter to send home to Japan; for twenty years she has written one every year. She doesn't want you telling Hayakawa."
 
 msgid "船没来。你在船屋里闩上了门，陪她等到风停。天亮时云裂开一道缝，她给了你一块小研石；那一招，往后叫「待月」。"
 msgstr "The ship never came. You barred the boathouse door and waited with her until the wind dropped. At dawn the clouds split open a crack, and she gave you a small whetstone; from then on, that move is called \"Awaiting the Moon.\""
@@ -45272,8 +45272,8 @@ msgstr "I did not send it."
 msgid "明年还等。"
 msgstr "Next year, I wait again."
 
-msgid "台风来的夜里，码头西边的栈桥头。"
-msgstr "The night the typhoon comes. The end of the west jetty, at the docks."
+#~ msgid "台风来的夜里，码头西边的栈桥头。"
+#~ msgstr "The night the typhoon comes. The end of the west jetty, at the docks."
 
 msgid "研石这边来说。"
 msgstr "Come over to the whetstone, and I will tell you."
@@ -45305,8 +45305,8 @@ msgstr "A long plank shed behind the jetty at the west end of the docks, where t
 msgid "手里的刀磨得很慢，时不时抬头看一眼窗外的天。"
 msgstr " hones the blade very slowly, glancing up now and then at the sky outside the window."
 
-msgid "台风来的夜里，我在码头西边的栈桥头。"
-msgstr "On the night the typhoon comes, I will be at the end of the west jetty, at the docks."
+#~ msgid "台风来的夜里，我在码头西边的栈桥头。"
+#~ msgstr "On the night the typhoon comes, I will be at the end of the west jetty, at the docks."
 
 msgid "跪垫空着，研石是干的。她去码头了。\n"
 msgstr "The kneeling mat is empty, and the whetstone is dry. She has gone to the docks.\n"
@@ -45326,8 +45326,8 @@ msgstr "The Master will not allow it. He says a ronin has no home."
 msgid "手按在油纸包上，停了一会儿。"
 msgstr " rests her hand on the oiled-paper packet and is still for a while."
 
-msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
-msgstr "The night the typhoon comes, I will go to the docks to wait for the ship. The wind will be high that night, and the waves too... You will come with me."
+#~ msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
+#~ msgstr "The night the typhoon comes, I will go to the docks to wait for the ship. The wind will be high that night, and the waves too... You will come with me."
 
 msgid "这件事，别告诉早川。"
 msgstr "Do not tell Hayakawa about this."
@@ -45338,8 +45338,8 @@ msgstr "Shizu is waiting for your answer:"
 msgid "答应她，不告诉早川"
 msgstr "Promise, and keep it from Hayakawa"
 
-msgid "答应陪静去码头等船，这件事替她瞒着师父。\n只有你们两个人知道；早川不会知道。\n要答应吗？"
-msgstr "Promise to wait for the ship at the docks with Shizu, and keep it from your Shifu for her.\nOnly the two of you will know; Hayakawa will not.\nPromise?"
+#~ msgid "答应陪静去码头等船，这件事替她瞒着师父。\n只有你们两个人知道；早川不会知道。\n要答应吗？"
+#~ msgstr "Promise to wait for the ship at the docks with Shizu, and keep it from your Shifu for her.\nOnly the two of you will know; Hayakawa will not.\nPromise?"
 
 msgid "答应"
 msgstr "Promise"
@@ -45347,14 +45347,14 @@ msgstr "Promise"
 msgid "点了点头，把油纸包收回怀里。"
 msgstr " nods and tucks the oiled-paper packet back inside her robe."
 
-msgid "这件事，不瞒师父"
-msgstr "I won't hide it from Shifu"
+#~ msgid "这件事，不瞒师父"
+#~ msgstr "I won't hide it from Shifu"
 
 msgid "看了你一眼，把油纸包收回怀里。"
 msgstr " looks at you, and tucks the oiled-paper packet back inside her robe."
 
-msgid "那就当我没说。刀，接着磨。"
-msgstr "Then I never said it. The blade—keep honing."
+#~ msgid "那就当我没说。刀，接着磨。"
+#~ msgstr "Then I never said it. The blade—keep honing."
 
 msgid "西栈桥"
 msgstr "West Jetty"
@@ -45389,8 +45389,8 @@ msgstr "There is a boathouse behind the jetty, where the boatmen keep their boat
 msgid "栈桥后头那间船屋的门缝里透出一点灯光。你顶着风推门进去。\n"
 msgstr "A little lamplight shows through the crack of the boathouse door behind the jetty. You push it open against the wind and go in.\n"
 
-msgid "栈桥头空着。她说台风来的夜里，在这里等船。\n"
-msgstr "The end of the jetty is empty. She said that on the night the typhoon comes, she would wait for the ship here.\n"
+#~ msgid "栈桥头空着。她说台风来的夜里，在这里等船。\n"
+#~ msgstr "The end of the jetty is empty. She said that on the night the typhoon comes, she would wait for the ship here.\n"
 
 msgid "西边的栈桥伸进海里，桥板叫浪打得发黑。桥头拴船的木桩上缠着几圈旧缆。\n"
 msgstr "The west jetty reaches out into the sea, its planks beaten black by the waves. A few turns of old rope are wound round the mooring post at its end.\n"
@@ -45428,8 +45428,8 @@ msgstr "Until the wind drops, this door cannot be opened. If you want to go, you
 msgid "闩上门，留下"
 msgstr "Bar the door and stay"
 
-msgid "闩上船屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n学到的还是那一招，改叫「待月」：同一招，一样强。\n要留下吗？"
-msgstr "Bar the boathouse door, and wait with her for the wind to drop.\nWhat happens after this night only the two of you will know; no one at Ghost Hat Hall will.\nYou still learn the same move, now called \"Awaiting the Moon\": the same move, just as strong.\nStay?"
+#~ msgid "闩上船屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n学到的还是那一招，改叫「待月」：同一招，一样强。\n要留下吗？"
+#~ msgstr "Bar the boathouse door, and wait with her for the wind to drop.\nWhat happens after this night only the two of you will know; no one at Ghost Hat Hall will.\nYou still learn the same move, now called \"Awaiting the Moon\": the same move, just as strong.\nStay?"
 
 msgid "你把门闩上了。门板在闩后头震了一下，风声隔远了一点。\n"
 msgstr "You bar the door. The boards shudder against the bar, and the wind sounds a little farther off.\n"
@@ -45452,17 +45452,17 @@ msgstr "I brought it from home. The fine stone keeps the edge. Twenty years, and
 msgid "那一招，往后叫「待月」吧。风停了，等云开；对面那一下过来，你还是那么等。"
 msgstr "That move—from now on, call it \"Awaiting the Moon.\" The wind drops, you wait for the clouds to part; when the blow comes from across, you wait just the same."
 
-msgid "信不寄了。"
-msgstr "I will not send the letter."
+#~ msgid "信不寄了。"
+#~ msgstr "I will not send the letter."
 
 msgid "她把油纸包揣回怀里，先回馆里去了。\n"
 msgstr "She tucks the oiled-paper packet back inside her robe and goes back to the Hall ahead of you.\n"
 
-msgid "告辞，送她回馆"
-msgstr "Leave, see her home"
+#~ msgid "告辞，送她回馆"
+#~ msgstr "Leave, see her home"
 
-msgid "不留了，冒雨送她回鬼笠馆。\n她会把包信的油纸给你，那一招还叫「待潮」。\n要走吗？"
-msgstr "Don't stay; walk her back to Ghost Hat Hall through the rain.\nShe will give you the oiled paper her letter was wrapped in, and the move will still be called \"Awaiting the Tide.\"\nLeave?"
+#~ msgid "不留了，冒雨送她回鬼笠馆。\n她会把包信的油纸给你，那一招还叫「待潮」。\n要走吗？"
+#~ msgstr "Don't stay; walk her back to Ghost Hat Hall through the rain.\nShe will give you the oiled paper her letter was wrapped in, and the move will still be called \"Awaiting the Tide.\"\nLeave?"
 
 msgid "点了点头，把信叠好，包回油纸里。"
 msgstr " nods, folds the letter, and wraps it back in the oiled paper."
@@ -45530,20 +45530,20 @@ msgstr "$N {N:keep|keeps} the shield up and {N:draw|draws} its rim in, like an e
 msgid "崖上那一夜"
 msgstr "A Night on the Cliff"
 
-msgid "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。"
-msgstr "The wind is rising over the sea. Livia says there is something, and wants you at the shield-painting bench."
+#~ msgid "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。"
+#~ msgstr "The wind is rising over the sea. Livia says there is something, and wants you at the shield-painting bench."
 
-msgid "到盾坊漆盾的案子前头，听莉维娅把那件事说完。"
-msgstr "At the shield-painting bench in the Shield Workshop, hear Livia out."
+#~ msgid "到盾坊漆盾的案子前头，听莉维娅把那件事说完。"
+#~ msgstr "At the shield-painting bench in the Shield Workshop, hear Livia out."
 
-msgid "她看了一眼墙角那面裂了的旧盾。"
-msgstr "She glanced at the cracked old shield in the corner."
+#~ msgid "她看了一眼墙角那面裂了的旧盾。"
+#~ msgstr "She glanced at the cracked old shield in the corner."
 
-msgid "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。"
-msgstr "After dark, climb the small path halfway along the Sea Cliff Road, and go with Livia to throw that old shield into the sea. The move you learn is the same."
+#~ msgid "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。"
+#~ msgstr "After dark, climb the small path halfway along the Sea Cliff Road, and go with Livia to throw that old shield into the sea. The move you learn is the same."
 
-msgid "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。"
-msgstr "It was her husband's shield, left behind when his boat sailed ten years ago. She doesn't want you telling Andun."
+#~ msgid "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。"
+#~ msgstr "It was her husband's shield, left behind when his boat sailed ten years ago. She doesn't want you telling Andun."
 
 msgid "盾扔进了海里。你在崖上的石屋里掩上了门，陪她等到风停。天亮时她把第十面盾上那只鹰的翅膀改成收着的，给了你一支鹰羽漆笔；那一招，往后叫「敛翼」。"
 msgstr "The shield went into the sea. In the stone hut on the cliff you pulled the door to and waited with her until the wind dropped. At dawn she repainted the eagle on the tenth shield with its wings folded, and gave you an eagle-quill paintbrush; from then on, that move is called \"Folded Wings.\""
@@ -45659,8 +45659,8 @@ msgstr "Livia is waiting for your answer:"
 msgid "答应她，不告诉安敦"
 msgstr "Agree, and don't tell Andun"
 
-msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
-msgstr "Agree to go up the sea cliff with Livia, and keep it from your Shifu for her.\nOnly the two of you will know; Andun won't.\nAgree?"
+#~ msgid "答应陪莉维娅上海崖，这件事替她瞒着师父。\n只有你们两个人知道；安敦不会知道。\n要答应吗？"
+#~ msgstr "Agree to go up the sea cliff with Livia, and keep it from your Shifu for her.\nOnly the two of you will know; Andun won't.\nAgree?"
 
 msgid "点了点头，把旧盾靠回墙角。"
 msgstr " nods and leans the old shield back in the corner."
@@ -45671,8 +45671,8 @@ msgstr "After dark—the small path halfway along the Sea Cliff Road, and up. Th
 msgid "看了你一眼，把旧盾靠回墙角。"
 msgstr " looks at you once and leans the old shield back in the corner."
 
-msgid "那就当我没说。盾，接着漆。"
-msgstr "Then forget I said anything. Back to the shields."
+#~ msgid "那就当我没说。盾，接着漆。"
+#~ msgstr "Then forget I said anything. Back to the shields."
 
 msgid "十面盾"
 msgstr "Ten Shields"
@@ -45734,17 +45734,17 @@ msgstr "Ten years, and no ship from the west."
 msgid "看着火，很久没说话。"
 msgstr " looks into the fire and says nothing for a long time."
 
-msgid "会首不会知道今天的事。会里也不会知道。"
-msgstr "The Guild Head won't know about today. Nor will the guild."
+#~ msgid "会首不会知道今天的事。会里也不会知道。"
+#~ msgstr "The Guild Head won't know about today. Nor will the guild."
 
-msgid "风停之前，我不下去。你要下去，现在还下得去；要留，就把门掩上。"
-msgstr "I'm not going down until the wind stops. If you want to go down, you still can. If you're staying, pull the door to."
+#~ msgid "风停之前，我不下去。你要下去，现在还下得去；要留，就把门掩上。"
+#~ msgstr "I'm not going down until the wind stops. If you want to go down, you still can. If you're staying, pull the door to."
 
 msgid "掩上门，留下"
 msgstr "Pull the door to, and stay"
 
-msgid "掩上石屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n学到的还是那一招，改叫「敛翼」：同一招，一样强。\n要留下吗？"
-msgstr "Pull the stone hut's door to and wait with her for the wind to stop.\nWhat comes after tonight only the two of you will know; the Iron Shield Guild won't.\nThe move you learn stays the same one, renamed \"Folded Wings\": the same move, just as strong.\nStay?"
+#~ msgid "掩上石屋的门，陪她等风停。\n这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n学到的还是那一招，改叫「敛翼」：同一招，一样强。\n要留下吗？"
+#~ msgstr "Pull the stone hut's door to and wait with her for the wind to stop.\nWhat comes after tonight only the two of you will know; the Iron Shield Guild won't.\nThe move you learn stays the same one, renamed \"Folded Wings\": the same move, just as strong.\nStay?"
 
 msgid "你把门掩上了。风声隔远了一点，火苗直了起来。\n"
 msgstr "You pull the door to. The sound of the wind draws back a little, and the flame stands up straight.\n"
@@ -45776,11 +45776,11 @@ msgstr "The brush I painted eagles with for ten years. From now on, I won't need
 msgid "她把漆罐收好，先下崖去了。\n"
 msgstr "She puts away the paint pot and goes down the cliff ahead of you.\n"
 
-msgid "告辞，到门外守着火"
-msgstr "Take your leave and keep the fire outside the door"
+#~ msgid "告辞，到门外守着火"
+#~ msgstr "Take your leave and keep the fire outside the door"
 
-msgid "不留了，到石屋外头守着火，等天亮。\n她会给你一片漆着鹰的旧盾片，那一招还叫「展翼」。\n要出去吗？"
-msgstr "Don't stay; keep a fire outside the stone hut and wait for dawn.\nShe will give you a piece of an old shield with an eagle painted on it, and the move is still called \"Spread Wings.\"\nGo outside?"
+#~ msgid "不留了，到石屋外头守着火，等天亮。\n她会给你一片漆着鹰的旧盾片，那一招还叫「展翼」。\n要出去吗？"
+#~ msgstr "Don't stay; keep a fire outside the stone hut and wait for dawn.\nShe will give you a piece of an old shield with an eagle painted on it, and the move is still called \"Spread Wings.\"\nGo outside?"
 
 msgid "也好。火别让它灭了。"
 msgstr "All right. Don't let the fire go out."
@@ -49664,3 +49664,225 @@ msgstr "Anyone caught at Yellow Rock Pass stays at the pass. Why bring food here
 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "At Yellow Rock Pass a man commands troops from a tent. Ask him about the pass."
+
+msgid "我连上了，你没连上。再来时，换一招打实了，手里就能多出一刀。七招是写给人看的。"
+msgstr "I chained a cut. You didn't. Next time, switch moves and land the blow. That'll earn you another cut. The seven moves were written for people to look at."
+
+msgid "咱俩都没连上。换一招，还得打实了，才有下一刀。七招是写给人看的。"
+msgstr "Neither of us got a chain going. Switch moves and land the blow. That's how you earn the next cut. The seven moves were written for people to look at."
+
+msgid "你连上了。多出来的那一刀，你可看清我手上怎么动了？七招是写给人看的。"
+msgstr "You got a chain going. When you took that extra cut, did you see what my hands were doing? The seven moves were written for people to look at."
+
+msgid "我给你六回合。讨满三手，我就点头。可你这身血要是只剩一半，讨满了也不算。"
+msgstr "Six rounds. Beg three beats back and I'll give you the nod. Let your blood drop to half, though, and even three won't do."
+
+msgid "血赔了一半，这买卖亏了。明晚再来。"
+msgstr "Half your blood gone. A poor bargain. Come back tomorrow night."
+
+msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她专挑重招打你，没过明晚再来，不罚。"
+msgstr "Beg three beats back from {npc} in six rounds. Keep your blood above half. She favors heavy moves. If you fall short, try again tomorrow night with no penalty."
+
+msgid "讨到手就算你的。可别光顾着数，忘了看我下一招。"
+msgstr "Once you've earned it, it's yours. Mind you don't miss my next move while you're counting."
+
+msgid "说到封山剑法的尽头，沈疏雨忽然问你，读没读过柳淳风那卷竹书。"
+msgstr "As she speaks of the limits of Empty Mountain Sword, Shen Shuyu suddenly asks if you've read Liu Chunfeng's bamboo book."
+
+msgid "和沈疏雨谈谈「竹书」。"
+msgstr "Ask Shen Shuyu about \"The Bamboo Book\"."
+
+msgid "天黑以后，到瓦屋的书案边坐下。"
+msgstr "After dark, sit at the writing desk in the Tiled House."
+
+msgid "夜里到翠柳湖南岸的乌篷船上找七娘。六回合内讨满三手，血不能掉到一半。"
+msgstr "Find Seventh Sister at night on the awning boat on the south shore of Green Willow Lake. Beg three beats back in six rounds and keep your blood above half."
+
+msgid "静想托船工捎一封信回倭国。你答应瞒着早川，陪她到码头等船。"
+msgstr "Shizu wants a sailor to take a letter home to Japan. You've promised to wait for the ship with her at the docks and keep it from Hayakawa."
+
+msgid "入夜到番坊码头的西栈桥，陪静等船。"
+msgstr "After dark, wait for the ship with Shizu on the west jetty at the Foreign Quarter Docks."
+
+msgid "海上始终没有灯。静抱起油纸包，领你进了栈桥后的船屋。"
+msgstr "No light ever appears at sea. Shizu gathers up the oilpaper parcel and leads you into the boathouse behind the jetty."
+
+msgid "夜里从西栈桥进船屋，到风灯下坐一会儿。"
+msgstr "At night, enter the boathouse from the west jetty and sit beneath the storm lantern."
+
+msgid "莉维娅想把丈夫留下的旧盾扔进海里。你答应瞒着安敦，陪她上崖。"
+msgstr "Livia wants to throw the old shield her husband left behind into the sea. You've promised to go up the cliff with her and keep it from Andun."
+
+msgid "天黑后从海崖道半腰的小路上崖，去看崖边的十面盾。"
+msgstr "After dark, take the path up from halfway along the Sea Cliff Road. Look at the ten shields on the cliff's edge."
+
+msgid "莉维娅把旧盾扔进海里。风一起，十面盾一齐响了一声。"
+msgstr "Livia throws the old shield into the sea. A gust rises and all ten shields ring out as one."
+
+msgid "进崖上的石屋，在火盆边坐一会儿。"
+msgstr "Enter the stone hut on the cliff and sit by the brazier."
+
+msgid "夜里到翠柳湖南岸的乌篷船上，从船头解缆，撑到湖心后在风灯边坐下。"
+msgstr "At night, board the awning boat on the south shore of Green Willow Lake. Cast off at the bow, pole out to the middle of the lake and sit by the storm lantern."
+
+msgid "墨磨好了。到书案前回答顾停云，留下来看她写完，还是明天来取？"
+msgstr "The ink is ready. Give Gu Tingyun your answer at the desk. Will you stay to see her finish or come back for it tomorrow?"
+
+msgid "剑在哪儿都能教。可那卷竹书的事，我不想让老何听见。"
+msgstr "I can teach the sword anywhere. But I'd rather Old He didn't hear about that bamboo book."
+
+msgid "留下来，听沈疏雨在灯下把「雨」说完吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Stay and hear Shen Shuyu finish explaining \"Rain\" by lamplight?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "今夜先告辞，明早再来学剑吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Take your leave tonight and return for your lesson tomorrow morning?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "要和温芦雪同住一间房吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Share a room with Wen Luxue?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "要在温芦雪门外守一夜吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Stand guard outside Wen Luxue's door all night?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "要留下来看顾停云写完这一幅吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Stay and watch Gu Tingyun finish the piece?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "要先告辞，明早再来取吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Take your leave and come back for it tomorrow morning?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "手腕酸了。墨锭在砚底磕了一下，灯芯的倒影碎了。你："
+msgstr "Your wrist aches. The inkstick taps the bottom of the inkstone, shattering the reflection of the flame. What do you do?"
+
+msgid "加重力道，尽快磨完"
+msgstr "Press harder to finish sooner"
+
+msgid "伸手按住了墨锭。"
+msgstr " reaches out to still the inkstick."
+
+msgid "墨里有渣了。明晚再来，手上少使点劲。"
+msgstr "There's grit in the ink. Come back tomorrow night. A lighter hand next time."
+
+msgid "松开手腕，慢慢磨匀"
+msgstr "Relax your wrist and grind slowly and evenly"
+
+msgid "砚里的墨渐渐匀了。一星灯火映在里头，稳稳的，一点也不晃了。\n"
+msgstr "The ink evens out. A single pinprick of lamplight shines in it, perfectly still.\n"
+
+msgid "停下来问她"
+msgstr "Stop to ask her"
+
+msgid "岸边的木桩上缠着半圈红绳。缆头上，你那夜打的那个歪歪扭扭的结还在。\n"
+msgstr "Half a turn of red cord winds around the post on shore. At the end of the mooring line, the crooked knot you tied that night is still there.\n"
+
+msgid "把缆系在木桩上，留在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Tie up to the post and spend the night in the middle of the lake?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "她把缆绳从桩头一提，撑船回了南岸。船一系好，她就拎着那只布袋上了岸。\n"
+msgstr "She slips the line off the post and poles back to the south shore. Once the boat is tied up, she takes her cloth bag and steps ashore.\n"
+
+msgid "这就撑船回南岸吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Pole back to the south shore now?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "朝盾坊那边看了一眼。"
+msgstr " glances toward the shield workshop."
+
+msgid "她今年还没来领明年的漆。"
+msgstr "She hasn't come by for next year's lacquer yet."
+
+msgid "入夜后，码头西边的栈桥头。"
+msgstr "After dark. At the end of the west jetty, down at the docks."
+
+msgid "陪莉维娅上海崖，替她瞒着安敦。要答应吗？"
+msgstr "Promise to go up the sea cliff with Livia and keep it from Andun?"
+
+msgid "容我想想"
+msgstr "Let me think"
+
+msgid "想好了，来盾坊找我。"
+msgstr "Come find me in the shield workshop when you've made up your mind."
+
+msgid "入夜后，我在码头西边的栈桥头。"
+msgstr "After dark I'll be at the end of the west jetty, down at the docks."
+
+msgid "我入夜去码头等船。风大，浪也大……你陪我去。"
+msgstr "I'm going to the docks after dark to wait for a ship. The wind will be high, and so will the waves... Come with me."
+
+msgid "陪静到码头等船，替她瞒着早川。要答应吗？"
+msgstr "Promise to wait for the ship with Shizu at the docks and keep it from Hayakawa?"
+
+msgid "慢慢想。……我这儿还有几把刀要磨。"
+msgstr "Take your time. ...I've still a few blades to polish."
+
+msgid "栈桥头空着。她说入夜后，在这里等船。\n"
+msgstr "The end of the jetty is empty. She said she'd wait here for the ship after dark.\n"
+
+msgid "闩上船屋的门，陪静等到风停吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Bar the boathouse door and wait with Shizu for the wind to drop?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "这一封，先不寄了。……还有一句，没写进去。"
+msgstr "I won't send this one just yet. ...There's one more line I haven't written."
+
+msgid "冒雨送她回馆"
+msgstr "Walk her back to the hall in the rain"
+
+msgid "冒雨送静回鬼笠馆吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Walk Shizu back to Ghost Hat Hall in the rain?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "明早回去，还得给他们漆鹰。"
+msgstr "Come morning, I'll have to go back and paint eagles for them."
+
+msgid "风停之前，我不下去。门外背风处有柴。……你要在屋里陪我，就把门掩上。"
+msgstr "I'm staying up here till the wind drops. There's firewood outside, out of the wind. ...If you'll sit with me in here, pull the door to."
+
+msgid "掩上石屋的门，陪莉维娅等到风停吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Pull the stone hut door to and wait with Livia for the wind to drop?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "到门外替她守火"
+msgstr "Tend the fire for her outside"
+
+msgid "到石屋外头替莉维娅守火，等到天亮吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "Tend the fire for Livia outside the stone hut until dawn?\nNeither choice affects the move's power or your standing with your school."
+
+msgid "那时候他出剑，我从来不用看。"
+msgstr "Back then, when he drew his sword, I never had to look."
+
+msgid "后来，就得看了。"
+msgstr "Later, I did."
+
+msgid "从墙上取下那把刀，掂了掂。"
+msgstr " takes the blade down from the wall and hefts it."
+
+msgid "方才那三回合，倘若再多给你一刀，你先看哪儿？"
+msgstr "In those three rounds, if you'd had one more cut, where would you have looked first?"
+
+msgid "把刀放回桌上，指了指自己。"
+msgstr " sets the blade back on the table and points to herself."
+
+msgid "先看我。我手上有了动静，你才知道该往哪儿送。"
+msgstr "Watch me first. When my hand moves, you'll know where to send the blade."
+
+msgid "走吧，出雪亭镇往南，咱们直接去温家坟。"
+msgstr "Come on. South out of Snow Pavilion, straight to the Wen family grave."
+
+msgid "合上账本，把算盘推到一边，从墙边取了自己的刀，捋直刀柄上那根旧红穗子。"
+msgstr " closes the ledger, pushes the abacus aside and takes her own blade from the wall, smoothing the old red tassel on its hilt."
+
+msgid "正往墙上挂自己的刀，把刀柄上的红穗子捋了一捋。"
+msgstr " is hanging her blade back on the wall. She smooths the red tassel on the hilt."
+
+msgid "听见你的脚步，手下一顿，多拨了一颗珠子。墙上那把刀，刀柄上空着。"
+msgstr " hears your footsteps. Her hand falters and she slides one bead too many. The hilt of the blade on the wall is bare."
+
+msgid "……这一笔，得从头算了。"
+msgstr "...I'll have to add that column up all over again."
+
+msgid "小时候，我娘在院里一喊第六招「芦雪碎人影」，我隔着窗子就应声。她拿那一招给我起的名儿。"
+msgstr "When I was little, Mother would call out the sixth move in the yard, \"Reed Snow Breaks Shadows,\" and I'd answer from behind the window. She named me after it."
+
+msgid "墨磨好了。夜里来书案前，那一笔还等着你收呢。"
+msgstr "The ink's ready. Come to the desk tonight. That last stroke is still waiting for you."
+
+msgid "把身旁那张椅子拉了出来，往砚里滴了两滴水。"
+msgstr " pulls out the chair beside her and lets two drops of water fall into the inkstone."
+
+msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘下的墙皮磨白了一小块。\n"
+msgstr "The counting room is small. A long ledger table fills half of it, the account books stacked neat and square, the beads of an abacus worn to a shine. The window in the east wall faces the posts in the yard. Pushed half open, it lets whoever sits at the table see plainly who is practicing out there and how well. A blade hangs on the wall. Beneath its scabbard, a patch of plaster is worn white.\n"

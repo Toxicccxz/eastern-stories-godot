@@ -8,34 +8,24 @@
 			"sources": [
 				"native: 师娘彩蛋 番坊 T3 (计划 build/plans/师娘彩蛋_番坊_计划.md §3.3 第 3–5 条, §3.4, owner 2026-12-07「都照推荐」; DECISIONS「崖上那一夜与敛翼」) — 包 T3: 莉维娅's husband's cracked shield, which she will throw off the 海崖 into the sea without 安敦 knowing; the windy night in the old boat-watch hut on the cliff, and the choice: pull the door to and stay (the tenth shield's eagle repainted with its wings folded, her eagle-quill brush, the move named 「敛翼」) or keep the fire outside till dawn (a piece of the old shield, the move kept as 「展翼」)."
 			],
-			"summary": "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。",
+			"summary": "莉维娅想把丈夫留下的旧盾扔进海里。你答应瞒着安敦，陪她上崖。",
 			"starts": {
-				"mark": "莉维娅有话说"
+				"mark": "答应了莉维娅"
 			},
 			"reward": {
 				"milestone": true
 			},
 			"steps": [
 				{
-					"id": "hear",
-					"objective": "到盾坊漆盾的案子前头，听莉维娅把那件事说完。",
+					"id": "shields",
+					"objective": "天黑后从海崖道半腰的小路上崖，去看崖边的十面盾。",
 					"done": {
-						"any": [
-							{
-								"mark": "答应了莉维娅"
-							},
-							{
-								"mark": "崖上留下了"
-							},
-							{
-								"mark": "崖上告辞了"
-							}
-						]
+						"mark": "盾扔下崖了"
 					},
-					"text": "她看了一眼墙角那面裂了的旧盾。",
+					"text": "莉维娅把旧盾扔进海里。风一起，十面盾一齐响了一声。",
 					"target": {
-						"map": "fanfang.shield_hall",
-						"zone": "fanfang.shield_workshop",
+						"map": "fanfang.cliff_hut",
+						"zone": "fanfang.cliff_hut_room",
 						"npcs": [
 							"native.npc.livia"
 						]
@@ -44,8 +34,7 @@
 				{
 					"id": "answer",
 					"weight": "small",
-					"objective": "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。",
-					"text": "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。",
+					"objective": "进崖上的石屋，在火盆边坐一会儿。",
 					"target": {
 						"map": "fanfang.cliff_hut",
 						"zone": "fanfang.cliff_hut_room",

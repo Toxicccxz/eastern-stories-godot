@@ -162,7 +162,7 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(ui.is_asking() and _index(ui, "系缆") >= 0 and _index(ui, "解缆") >= 0, "she asks: 系缆 or 解缆")
 	ui.confirm_prompt.choice_buttons[_index(ui, "系缆")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("「系缆」") and ui.confirm_prompt.message.text.contains("一样强") and ui.confirm_prompt.message.text.contains("花紫会的人不会知道"), "系缆 asked first through the one confirm: the move's new name, as strong; who will not know")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "把缆系在木桩上，留在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。", "系缆: confirm without revealing the move or the outcome")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
@@ -178,7 +178,7 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state.quests.has("%s/answer/stay" % QUEST) and state.quests.has("%s#done" % QUEST), "the line is done, the 系缆 way")
 	_check(_line_marks(state) == line_marks, "the 花紫会 line's marks untouched")
 	await _use(tree, session.active_map() as WorldMapController, MOORING, BOAT)
-	_check(_said(_recent(ui, 6), "红绳"), "the 船缆 afterwards: half a turn of red cord round the post")
+	_check(_said(_recent(ui, 6), "红绳") and _said(_recent(ui, 6), "歪歪扭扭的结还在"), "the 船缆 afterwards: she kept the player's crooked knot")
 	# The next day at the well: nothing said; her hands stop.
 	_set_phase(session, &"noon") # TEST-ONLY
 	town = await _well(tree, session)
@@ -247,7 +247,7 @@ func _test_leave_broken_line(tree: SceneTree, session: WorldSessionController) -
 	_check(ui.is_asking() and _index(ui, "解缆") >= 0, "her question")
 	ui.confirm_prompt.choice_buttons[_index(ui, "解缆")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("还叫「解缆」"), "解缆 asked first, naming the move kept")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "这就撑船回南岸吗？\n两种选择都不影响武学强度和门派关系。", "解缆: confirm without revealing her gift")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
@@ -261,7 +261,7 @@ func _test_leave_broken_line(tree: SceneTree, session: WorldSessionController) -
 	_check(state.quests.has("%s/answer/leave" % QUEST) and state.quests.has("%s#done" % QUEST), "the line is done, the 解缆 way")
 	_check(_line_marks(state) == line_marks, "the 花紫会 line's marks untouched")
 	await _use(tree, session.active_map() as WorldMapController, MOORING, BOAT)
-	_check(_said(_recent(ui, 6), "换了一根新的"), "the 船缆 afterwards: a new line")
+	_check(_said(_recent(ui, 6), "换了一根新的") and not _said(_recent(ui, 6), "歪歪扭扭"), "the 船缆 afterwards: a new line, no crooked knot")
 	# The next day: the well, and 陆得财 (the line broken: the 管事 one, still on 福林大街).
 	_check(session.wait_until_phase([&"morning"]), "morning")
 	town = await _well(tree, session)
