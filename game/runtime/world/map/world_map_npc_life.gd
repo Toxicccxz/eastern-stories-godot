@@ -833,12 +833,14 @@ func _note_player_arrival() -> void:
 		if npc.world_location().zone_id == zone_id:
 			_start_own_calls(npc)
 	var here: Array[NpcRuntimeState] = []
+	var welcomed: Dictionary[StringName, bool] = {}
 	var resumed: bool = zone_id == restored_zone_id
 	restored_zone_id = &""
 	for npc: NpcRuntimeState in _map.npcs.residents:
 		if npc.world_location().zone_id == zone_id:
 			if not resumed:
 				_meet(npc)
+				_welcome(npc, welcomed)
 			_consider_stealing(npc)
 			_map.patrols.meet(npc)
 			here.append(npc)
@@ -1214,6 +1216,23 @@ func _meet(npc: NpcRuntimeState) -> void:
 	# A ghost is seen only by a ghost (char.c visible()); one not seen is not met.
 	if _player != null and _player.exists_in_world and _map.player_sees(npc):
 		PlayerEssenceMagic.meet(_player.state, npc, not _map.npcs.summoner_of(npc.character_id).is_empty())
+
+
+## Recognition is not an ES2 greeting roll. Say it once on entry, even at a gate
+## with several guards, without suppressing any of their normal actions.
+func _welcome(npc: NpcRuntimeState, welcomed: Dictionary[StringName, bool]) -> void:
+	var id: StringName = npc.definition().definition_id
+	if welcomed.has(id) or not GameContent.catalog().has_salutation(id):
+		return
+	if _map.session == null or _map.hud() == null or not npc.exists_in_map or not _map.player_sees(npc):
+		return
+	if npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting():
+		return
+	var words: String = GameContent.catalog().greeting_for(id, _player.state, _map.session.quest_condition_test())
+	if not words.is_empty():
+		welcomed[id] = true
+		var said: String = tr("{npc}说道：{line}").format({"npc": tr(npc.definition().display_name), "line": tr(words)})
+		_map.hud().npc_says(npc, [ColoredLine.new(said)], [said])
 
 
 ## thief.c init(): a player coming into its place (or it into theirs) is robbed one

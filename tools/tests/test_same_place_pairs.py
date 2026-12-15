@@ -32,6 +32,8 @@ PINNED = [
     ("chuenyu/chuenyu_main", "chuenyu.west_castle.landmark.wall", "service", "chuenyu.west_castle.climb"),
     # 京师·门: the 北门's name board is beside the 杂货铺's door (knocked at only at night, the
     # keeper indoors); the 铁匠铺's seal is on the door that is knocked at — one thing, E knocks.
+    ("city/city_main", "city.westdoor1.landmark.notice", "service", "city.westdoor1.gazette"),
+    ("snow/snow_highway", "snow.sroad5.landmark.pillars", "service", "snow.sroad5.ink"),
     ("city/city_main", "city.northdoor.landmark.sign", "service", "city.door.sundry"),
     ("city/city_main", "city.street13.landmark.seal", "service", "city.door.smithy"),
     ("fanfang/fanfang_port", "fanfang.dock.landmark.boats", "service", "fanfang.dock.west_jetty"),

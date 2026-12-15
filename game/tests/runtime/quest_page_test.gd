@@ -41,6 +41,13 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_click(tree, page)
 	await _test_ended(tree, page, state)
 	await _test_log_is_a_visit(tree, page, state)
+	DeedLog.record(state, "在京师捐了个例监生", &"city.teahouse", [&"native.npc.city_broker"])
+	DeedLog.record(state, "在京师校武场中了武状元", &"city.jiaowu", [])
+	page.fill(state, "", "")
+	page.choose(QuestPage.KEY_DEEDS)
+	var history := page.row(QuestPage.KEY_DEEDS) as QuestPage.IndexRow
+	_check(history != null and history.item.title == "江湖履历" and history.item.lines.size() >= 2, "history in the existing index")
+	_check(history != null and history.item.lines[-2].contains("钱经手") and history.item.lines[-1].contains("武状元"), "in order, with witnesses")
 	await _test_long(tree, host)
 	host.free()
 	await tree.process_frame

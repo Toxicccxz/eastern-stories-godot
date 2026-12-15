@@ -175,7 +175,7 @@ func _pay(npc: NpcRuntimeState, spared: bool) -> bool:
 	var catch_up: int = WorldProgressionRewards.catch_up_percent(state, &"" if location == null else location.zone_id)
 	var grant: MilestoneRewards.Grant = MilestoneRewards.award(state, rules, ProgressionRules.Kind.BOUNTY, catch_up, pacing.staged_potential_cap)
 	BountyBoard.close(state.bounty, _refresh_ms())
-	state.marks[MARK_DONE] = 1
+	state.marks[MARK_DONE] = int(state.marks.get(MARK_DONE, 0)) + 1
 	var lines: Array[ColoredLine] = []
 	if spared:
 		# TRANSLATORS: native (A2): the player spared the bounty's outlaw ({outlaw}); it is taken to the 驿站.

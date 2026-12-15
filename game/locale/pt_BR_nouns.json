@@ -2082,5 +2082,17 @@
 	"vendedora de wontons": ["f", "vendedoras de wontons"],
 	"vendedor de castanhas": ["m", "vendedores de castanhas"],
 	"wontons da feira noturna": ["m", "tigelas de wontons da feira noturna"],
-	"castanhas assadas com açúcar": ["f", "pacotes de castanhas assadas com açúcar"]
+	"castanhas assadas com açúcar": ["f", "pacotes de castanhas assadas com açúcar"],
+	"Yao Tianshui": ["m", ""],
+	"Qian Jingshou": ["m", ""],
+	"Shao Xingmu": ["m", ""],
+	"gazeta": ["f", "gazetas"],
+	"freguês da casa de chá": ["m", "fregueses da casa de chá"],
+	"pilar do pavilhão": ["m", ""],
+	"parede caiada": ["f", ""],
+	"pilar de Tianqiao": ["m", ""],
+	"quadro da Gazeta": ["m", ""],
+	"Casa de chá do Primeiro Portão Oeste": ["f", "", "a"],
+	"Estalagem do Segundo Portão Oeste": ["f", "", "a"],
+	"quarto de primeira": ["m", ""]
 }

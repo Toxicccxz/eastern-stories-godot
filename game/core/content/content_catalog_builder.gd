@@ -49,6 +49,7 @@ var _epilogues: Dictionary[StringName, EpilogueDefinition] = {}
 var _conditions: Dictionary[String, JournalEntryDefinition] = {}
 ## Native (势力线; DECISIONS「势力名册」): the 声望 page's houses, in authored order.
 var _factions: Array[FactionDefinition] = []
+var _readings: Array[ReadingDefinition] = []
 var _codex_topics: Array[CodexTopicDefinition] = []
 ## 新手提示 (tips.json), in the order authored.
 var _tips: Array[TipDefinition] = []
@@ -203,6 +204,8 @@ func add_document(document: Variant, origin: String) -> void:
 		if _epilogues.has(epilogue.epilogue_id):
 			record.fail("id", "duplicate epilogue '%s'" % epilogue.epilogue_id)
 		_epilogues[epilogue.epilogue_id] = epilogue
+	for record: ContentRecordReader in reader.children("readings"):
+		_readings.append(ReadingDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("codex_topics"):
 		_codex_topics.append(CodexTopicDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("tips"):
@@ -254,6 +257,8 @@ func add_document(document: Variant, origin: String) -> void:
 func build() -> ContentCatalog:
 	# First of all: every `cond` becomes the condition it names, so what follows reads none.
 	JournalEntryDefinition.link_named(_conditions, _errors)
+	for entry: ReadingDefinition in _readings:
+		entry.link(_codex_topics, _journal_chains, _npcs, _errors)
 	_add_named_npcs()
 	_add_named_items()
 	_add_mastered_items()
@@ -316,6 +321,7 @@ func build() -> ContentCatalog:
 	catalog.set_quest_tiers(_quest_tiers)
 	catalog.set_quest_mercy(_quest_mercy)
 	catalog.set_journal(_journal_chains, _codex_topics)
+	catalog.set_readings(_readings)
 	catalog.set_story_quests(_story_quests)
 	catalog.set_epilogues(_epilogues)
 	catalog.set_factions(_factions)
@@ -1161,6 +1167,10 @@ func _check_spawn_locations() -> void:
 	var places: Array[Array] = []
 	for definition: NpcSpawnDefinition in _spawns.values():
 		places.append([definition.spawn_id, definition.map_id, definition.zone_id])
+		if not definition.night_zone.is_empty():
+			var inn: ZoneDefinition = _zones.get(definition.night_zone)
+			if inn == null or inn.map_id == definition.map_id or definition.staged or definition.summoned or definition.drawn or definition.starts_absent:
+				_errors.append("%s.night_zone: an ordinary resident needs lodging on a different map" % _origins[definition.spawn_id])
 	for definition: ItemSpawnDefinition in _item_spawns.values():
 		places.append([definition.spawn_id, definition.map_id, definition.zone_id])
 	for place: Array in places:

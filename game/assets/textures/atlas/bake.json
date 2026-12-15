@@ -462,6 +462,10 @@
      219.7,
      296.5
     ],
+    "door:city.inn_hall": [
+     110.8,
+     195.5
+    ],
     "door:city.jiulou_house": [
      240.9,
      173.3
@@ -469,6 +473,10 @@
     "door:city.shangshu": [
      331.5,
      262.2
+    ],
+    "door:city.tea_hall": [
+     289.0,
+     78.8
     ],
     "door:city.weapon_house": [
      453.1,
@@ -2558,7 +2566,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "9c6fb0adec0db6080d5dafa9ad108aa218e2e16fa99925706f8a9aaabc8ea160",
+ "fingerprint": "67df7eeb40376456d1f12f8dec99949b47e8c0f4985b53d329a9efd39058530f",
  "frame": [
   -769.1,
   14.6,
@@ -2572,7 +2580,7 @@
   "canyon": "97ce1c58dbca06259dfe78aa16f0b6b49b2c76dec07d348389ff5e33ebc3aa14",
   "choyin": "52e38a883e32ed2f2403f320919851adf712790056ff669bd9d2a3635b3e9832",
   "chuenyu": "42b2252927263e885bc80f8ddabcdd6605fd635f63b7224a289335b66373b17e",
-  "city": "fbd7e487211b02cb5bd03552a963e38d657a0555c88033a9e97119aacebc04d9",
+  "city": "d31b007fa47c8f8cda1ce4f61196d092ea71622af2f63f58abde77a7cf639b91",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
   "death": "1f4729726f26b8311eda3b66d735af3e5830ef0a234f8e3845c3966f25e51a4b",
   "fanfang": "14eb78d9fd37a2d42a5dbe3ee7afcedfbe7bd4331b5e30c290603dfd4a2d7e1d",
@@ -2585,7 +2593,7 @@
   "niling": "f3b37a0e5b0e6203eca8f861b45199293cb4fa0ade88e990c0925fa976587237",
   "oldpine": "d3d3c8439742307032d63d9f0724dd4536b7e0800dcd18c91b0fb10a06286875",
   "sanyen": "06d21eacb78a73cb1931a082398f975e2d6a748424d10e7ccaea5591a86f4a87",
-  "snow": "b015ef4759ca17d703f5db17bc4b3d9449f0411c9a608265f605eee7f332ed6f",
+  "snow": "0b071d4dde521a0bcb8077991935a56098fa80a817142d1cf35e0748ebd14dd0",
   "temple": "8332f762abef4ce435796e6c4d2f369f8642779cfe351077214022a7a0eed38e",
   "village": "2c57147d4545da3a35f2fb1a10e9be243bf61fd3ad44957460f6248f94d588de",
   "waterfog": "25aff5987fead7776e8b1e7c22dc0c2fa23fbf68baab56e8e845c35a514ab892"
@@ -3607,8 +3615,8 @@
   {
    "a": "city.main",
    "at": [
-    1603,
-    1290
+    1594,
+    1291
    ],
    "b": "village.main",
    "file": "road_18",
@@ -3618,17 +3626,17 @@
      1309.0
     ],
     [
-     1818.0,
-     1269.0
+     1820.0,
+     1267.0
     ]
    ],
    "stub_a": [
-    1603,
-    1300
+    1594,
+    1291
    ],
    "stub_b": [
     1733,
-    1290
+    1292
    ]
   },
   {

@@ -317,7 +317,7 @@
 				"行人叹了口气：皇上太年幼了，朝廷就让那个老不死的把持着。咳！\n",
 				{ "action": "random_move" }
 			],
-			"inquiry": { "买官": ["全是那个该死的尚书作的孽。\n"] }
+			"inquiry": { "买官": ["全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"] }
 		},
 		"city.npc.trader": {
 			"chat_chance_combat": 15,
@@ -363,6 +363,7 @@
 			]
 		},
 		"city.npc.shangshu.guard": {
+			"inquiry": { "买官": ["要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"] },
 			"long": "尚书府的门房虽然没什么官衔，但所有想晋见\n尚书的白衣无不对他毕恭毕敬的\n",
 			"accept_object": [
 				{ "giver_mark": "尚书", "say": "大人太客气了", "accept": true },

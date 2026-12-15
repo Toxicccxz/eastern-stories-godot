@@ -50,6 +50,9 @@ var _loadout_items_indexed: bool = false
 var _skills: Dictionary[StringName, SkillDefinition] = {}
 var _families: Dictionary[StringName, FamilyDefinition] = {}
 var _journal_chains: Array[JournalChainDefinition] = []
+var _lodgers: Array[NpcSpawnDefinition] = []
+var _readings: Dictionary[String, Array] = {}
+var _greetings: Dictionary[StringName, Array] = {}
 var _codex_topics: Array[CodexTopicDefinition] = []
 var _day_phases: Array[DayPhaseDefinition] = []
 var _sky_levels: Array[String] = []
@@ -94,6 +97,10 @@ func set_world(
 	_maps = p_maps.duplicate()
 	_zones = p_zones.duplicate()
 	_portals = p_portals.duplicate()
+	_lodgers.clear()
+	for spawn: NpcSpawnDefinition in _spawns.values():
+		if not spawn.night_zone.is_empty():
+			_lodgers.append(spawn)
 	_zone_of_room.clear()
 	for definition: ZoneDefinition in _zones.values():
 		for room_id: StringName in definition.room_ids():
@@ -277,6 +284,39 @@ func hearsay_for(skill_id: StringName) -> Array[FamilyDefinition.Hearsay]:
 func set_journal(chains: Array[JournalChainDefinition], topics: Array[CodexTopicDefinition]) -> void:
 	_journal_chains = chains.duplicate()
 	_codex_topics = topics.duplicate()
+
+
+func set_readings(entries: Array[ReadingDefinition]) -> void:
+	for entry: ReadingDefinition in entries:
+		if not _readings.has(entry.series):
+			_readings[entry.series] = []
+		_readings[entry.series].append(entry)
+		for speaker: String in entry.speakers:
+			var id := StringName(speaker)
+			if not _greetings.has(id):
+				_greetings[id] = []
+			_greetings[id].append(entry)
+
+
+func has_salutation(id: StringName) -> bool:
+	return _greetings.has(id)
+
+
+func greeting_for(id: StringName, state: CharacterState, holds: Callable) -> String:
+	for entry: ReadingDefinition in _greetings.get(id, []):
+		if entry.available(state, holds):
+			return entry.line if entry.notice.is_empty() else entry.notice
+	return ""
+
+
+func read_series(series: String, state: CharacterState, holds: Callable) -> Array[String]:
+	var lines: Array[String] = []
+	for entry: ReadingDefinition in _readings.get(series, []):
+		if entry.available(state, holds):
+			lines.append_array(entry.read(state))
+			if not entry.more:
+				break
+	return lines
 
 
 ## The 任务 page's story chains (journal.json), in authored order.
@@ -648,6 +688,10 @@ func spawns_under(pacing: PacingDefinition) -> Array[NpcSpawnDefinition]:
 		if _placed(definition, pacing):
 			result.append(definition)
 	return result
+
+
+func lodgers() -> Array[NpcSpawnDefinition]:
+	return _lodgers.duplicate()
 
 
 func spawns_for_map(map_id: StringName) -> Array[NpcSpawnDefinition]:

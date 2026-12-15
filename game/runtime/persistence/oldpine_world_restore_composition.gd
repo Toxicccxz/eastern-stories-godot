@@ -277,6 +277,8 @@ static func _restore_npc_ledger(
 				or (
 					saved.world_location.map_id != spawn.map_id
 					and (definition.hooks() == null or not definition.hooks().follows_every_way)
+					# An ordinary resident at its authored lodging keeps the daytime slot.
+					and (spawn.night_zone.is_empty() or saved.world_location.zone_id != spawn.night_zone)
 					and not _wandered_to(definition, spawn.zone_id, saved.world_location.zone_id)
 				)
 				# Alive and not in the world: only a summoned or drawn spawn's NPC waiting for its room,

@@ -45,6 +45,9 @@ var _leaving: Dictionary[StringName, bool] = {}
 var _set_off: bool = false
 ## No one comes out on a spot the player stands this near (they wait till the player moves on).
 const SPOT_CLEAR_PX: float = 48.0
+## A move to lodging changes the resident map in the save. Use a fixed 2D distance
+## (thirty tiles) to decide whether to walk to the exit, independent of either camera.
+const LODGING_WALK_PX: float = 960.0
 
 
 func _init(map: WorldMapController) -> void:
@@ -66,7 +69,8 @@ func advance(delta: float) -> void:
 	var night: bool = _night_now(tuning)
 	_set_off = false
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	for npc: NpcRuntimeState in _map.npcs.residents:
+	# A walk through the door can transfer the resident to another map.
+	for npc: NpcRuntimeState in _map.npcs.residents.duplicate():
 		var entry: NpcLifeBook.Entry = _entry(npc.definition().definition_id)
 		var body: WorldCharacterBody2D = _map.npcs.runtime_body_for_character(npc.character_id)
 		# Indoors, and nothing in force sends it in now (judge_night() found the player on its spot).
@@ -78,8 +82,12 @@ func advance(delta: float) -> void:
 		# 过场演出 B: one a scene directs turns and walks as the scene says, until it is over.
 		if _map.staging.directed(npc.character_id):
 			continue
-		if tuning.night_home and entry.night_home and _night_spawn(npc) != null and _night_step(npc, body, night, selected, tuning, walker):
-			continue
+		if tuning.night_home and entry.night_home:
+			var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(npc.spawn_id)
+			if _ordinary(spawn):
+				var lodging: bool = not spawn.night_zone.is_empty() and npc.world_location().zone_id == spawn.night_zone
+				if (lodging or spawn.map_id == _map.map_id()) and _night_step(npc, body, not night if lodging else night, selected, tuning, walker, not spawn.night_zone.is_empty()):
+					continue
 		if not npc.exists_in_map:
 			continue
 		var zone_id: StringName = npc.world_location().zone_id
@@ -174,6 +182,8 @@ func judge_night(put_back: bool = true) -> void:
 		return
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	var night: bool = pacing.npc_idle.enabled and _night_now(pacing.npc_idle)
+	if put_back:
+		_map.session.place_lodgers(_map, night)
 	for npc: NpcRuntimeState in _map.npcs.residents.duplicate():
 		var spawn: NpcSpawnDefinition = _night_spawn(npc)
 		if spawn == null or not _up(npc):
@@ -264,7 +274,7 @@ static func _up(npc: NpcRuntimeState) -> bool:
 
 ## One tick of the night for one of the street's idle folk: true when it took the tick (the rest
 ## of the loop leaves it be), false when the day's ways go on (busy, or with the player).
-func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, selected: StringName, tuning: NpcIdleTuning, walker: WorldNpcWalker) -> bool:
+func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, selected: StringName, tuning: NpcIdleTuning, walker: WorldNpcWalker, changes_map: bool) -> bool:
 	var id: StringName = npc.character_id
 	if not night:
 		_leaving.erase(id)
@@ -274,6 +284,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 		return true
 	if not npc.exists_in_map:
 		return true
+	var nearby: bool = body.global_position.distance_to(_map.player_body.global_position) <= LODGING_WALK_PX if changes_map else _map.in_view(body.global_position)
 	if _leaving.has(id):
 		# A fight, a scene or a talk stopped it on the way: the day's ways till it is free again.
 		if not _free(npc):
@@ -281,7 +292,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 			return false
 		if bool(_leaving[id]) and walker.is_walking(id):
 			return true
-		if bool(_leaving[id]) or not _map.in_view(body.global_position):
+		if bool(_leaving[id]) or not nearby:
 			_go_in(npc)
 		return true
 	if not _free(npc) or id == selected or body.global_position.distance_to(_map.player_body.global_position) <= float(tuning.stop_reach_px):
@@ -289,7 +300,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 	if walker.is_strolling(id):
 		# Its few steps first.
 		return true
-	if not _map.in_view(body.global_position):
+	if not nearby:
 		_go_in(npc)
 		return true
 	if _set_off:
@@ -312,7 +323,11 @@ func _go_in(npc: NpcRuntimeState) -> void:
 	var body: WorldCharacterBody2D = _map.npcs.runtime_body_for_character(npc.character_id)
 	if body != null:
 		body.set_meta(ATTENDING, false)
-	_map.npcs.withdraw(npc)
+	var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(npc.spawn_id)
+	if spawn != null and not spawn.night_zone.is_empty():
+		_map.session.change_lodging(npc, _map, spawn)
+	else:
+		_map.npcs.withdraw(npc)
 
 
 ## Out again at dawn: on its spot, or (its spot in sight and not `at_once`) out of the nearest way
@@ -417,6 +432,10 @@ func _home(npc: NpcRuntimeState, body: WorldCharacterBody2D, zone_id: StringName
 
 ## Whether nothing else has the person now: standing and awake, not fighting or busy, not on
 ## a patrol, a watch, a scene, a way out or the player's heels, not raised or summoned.
+func free_to_leave(npc: NpcRuntimeState) -> bool:
+	return _up(npc) and _free(npc)
+
+
 func _free(npc: NpcRuntimeState) -> bool:
 	var life: WorldMapNpcLife = _map.npc_life
 	var dealings: NpcDealings = npc.definition().dealings()
