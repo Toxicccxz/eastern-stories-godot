@@ -456,6 +456,12 @@ msgstr ""
 #. native.npc.city_storyteller gender
 #. native.npc.city_broker gender
 #. native.npc.city_tea_guest gender
+#. native.npc.city_greeter gender
+#. native.npc.city_elder gender
+#. native.npc.city_gaoler gender
+#. native.npc.city_pilferer gender
+#. native.npc.city_watch gender
+#. native.npc.city_clerk gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -1580,6 +1586,10 @@ msgid "石板 · 下去"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
+msgid "较技榜 · 看榜"
+msgstr ""
+
+#: scenes/world/city/city_main.tscn
 msgid "报栏 · 读报"
 msgstr ""
 
@@ -1617,6 +1627,12 @@ msgstr ""
 
 #: scenes/world/city/city_main.tscn
 msgid "柴草 · 拨开"
+msgstr ""
+
+#. native.npc.city_watch inquiry topic
+#. native:city/field short
+#: scenes/world/city/city_main.tscn data/native/npcs.json data/native/rooms.json
+msgid "刑场"
 msgstr ""
 
 #. es2:d/city/nroad2 short
@@ -1766,12 +1782,12 @@ msgid "相国府"
 msgstr ""
 
 #. native.npc.city_tea_granny inquiry topic
-#: scenes/world/city/city_main.tscn data/native/npcs.json
+#: scenes/world/city/city_main.tscn data/native/npcs.json data/city/voxel/main.json
 msgid "监狱"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
-msgid "刑场"
+msgid "刑场空地"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
@@ -1788,6 +1804,10 @@ msgstr ""
 
 #: scenes/world/city/city_main.tscn
 msgid "相国府大门 · 叩门"
+msgstr ""
+
+#: scenes/world/city/city_main.tscn
+msgid "官府告示"
 msgstr ""
 
 #. native.npc.city_drug_keeper inquiry topic
@@ -1871,6 +1891,24 @@ msgstr ""
 msgid "空房间"
 msgstr ""
 
+#. native:city/huguo short
+#: scenes/world/city/huguo_hall.tscn data/native/rooms.json
+msgid "寺前院"
+msgstr ""
+
+#. native:city/dadian short
+#: scenes/world/city/huguo_hall.tscn data/native/rooms.json
+msgid "护国寺大殿"
+msgstr ""
+
+#: scenes/world/city/huguo_hall.tscn
+msgid "铜炉 · 上香"
+msgstr ""
+
+#: scenes/world/city/huguo_hall.tscn
+msgid "签筒 · 求签"
+msgstr ""
+
 #. native:city/inn short
 #: scenes/world/city/inn_hall.tscn data/native/rooms.json
 msgid "西二门客栈"
@@ -1883,6 +1921,26 @@ msgstr ""
 #. native:city/guestroom short
 #: scenes/world/city/inn_upstairs.tscn data/native/rooms.json
 msgid "客栈上房"
+msgstr ""
+
+#. native:city/jail short
+#: scenes/world/city/jail_hall.tscn data/native/rooms.json
+msgid "监狱前厅"
+msgstr ""
+
+#. native.bounty title
+#. snow.mstreet4.bounty name
+#. city.jail.bounty name
+#: scenes/world/city/jail_hall.tscn data/common/journal.json data/snow/world.json data/city/world.json
+msgid "官府悬赏"
+msgstr ""
+
+#: scenes/world/city/jail_hall.tscn
+msgid "犯由簿 · 看一眼"
+msgstr ""
+
+#: scenes/world/city/jail_hall.tscn
+msgid "隔栅搭话"
 msgstr ""
 
 #. city.tavern title
@@ -6708,6 +6766,10 @@ msgid "{npc}往{direction}落荒而逃了。"
 msgstr ""
 
 #: core/npcs/npc_spar_consent.gd
+msgid "既有武选司的帖子，咱们点到为止。"
+msgstr ""
+
+#: core/npcs/npc_spar_consent.gd
 msgid "想倚多为胜，这不是欺人太甚吗！"
 msgstr ""
 
@@ -10114,6 +10176,10 @@ msgid "你的等级：{level}"
 msgstr ""
 
 #: presentation/codex/codex_content.gd
+msgid "较技 · {npc}"
+msgstr ""
+
+#: presentation/codex/codex_content.gd
 msgid "禽兽"
 msgstr ""
 
@@ -10913,6 +10979,14 @@ msgstr ""
 msgid "{action}：{landmark}"
 msgstr ""
 
+#: runtime/world/map/world_map_acts.gd
+msgid "筒里剩的签，都是你走过的路了。钱收回去吧。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "一支签要{fee}文。你摸了摸钱袋，还是先放下了。"
+msgstr ""
+
 #. what the player answered ({answer}), in 消息.
 #: runtime/world/map/world_map_acts.gd
 msgid "你答道：{answer}"
@@ -10931,6 +11005,38 @@ msgstr ""
 #. close.c: an NPC ({npc}) shuts a door ({door}) in the player's room.
 #: runtime/world/map/world_map_acts.gd
 msgid "{npc}将{door}关上。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "书办验过胜帖，把你的名牌往上挪了一格。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "你挣得了「{title}」。想换称谓时，可在榜前挑选。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "较技榜 · 自上而下"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "九帖尽销。你的名牌挂在最高处。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "胜帖在手。选「领帖或交帖」便可升榜。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "本轮对手：{npc}"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "帖子在你手中。找本人切磋，胜了回来交帖。"
+msgstr ""
+
+#: runtime/world/map/world_map_acts.gd
+msgid "先在榜前领帖，切磋才算数。"
 msgstr ""
 
 #. weapond.c throw_weapon(): the last of a thrown weapon (飞刀) is gone.
@@ -11499,7 +11605,8 @@ msgstr ""
 msgid "请输入范围内的正整数，不支持小数或自动取整。"
 msgstr ""
 
-#: runtime/world/services/bounty_service.gd
+#. city.jiaowu.contest act.verb
+#: runtime/world/services/bounty_service.gd data/city/world.json
 msgid "看榜"
 msgstr ""
 
@@ -14214,7 +14321,8 @@ msgstr ""
 #. common.npc.fighter.champion inquiry topic
 #. common.npc.juechen.master inquiry topic
 #. city.npc.chen inquiry topic
-#: ui/world/shared_ui_nearby.gd data/common/npcs.json data/city/npcs.json
+#. native.npc.city_elder inquiry topic
+#: ui/world/shared_ui_nearby.gd data/common/npcs.json data/city/npcs.json data/native/npcs.json
 msgid "拜师"
 msgstr ""
 
@@ -25242,7 +25350,8 @@ msgstr ""
 
 #. quests.target
 #. sanyen.npc.greeting name
-#: data/common/quests.json data/sanyen/npcs.json
+#. native.npc.city_greeter name
+#: data/common/quests.json data/sanyen/npcs.json data/native/npcs.json
 msgid "知客僧"
 msgstr ""
 
@@ -26669,12 +26778,6 @@ msgstr ""
 msgid "你把令牌交给京师守城兵，他连忙说：原来是官府中人。"
 msgstr ""
 
-#. native.bounty title
-#. snow.mstreet4.bounty name
-#: data/common/journal.json data/snow/world.json
-msgid "官府悬赏"
-msgstr ""
-
 #. native.bounty/taken text
 #: data/common/journal.json
 msgid "你在雪亭驿门外揭下了一张官府悬赏告示，照告示上说的地方去找那个恶人。"
@@ -26813,6 +26916,114 @@ msgstr ""
 #. city.garden/visited text
 #: data/common/journal.json
 msgid "京师废园里只剩几堵残墙，荒草掩了昔日的门庭。"
+msgstr ""
+
+#. trainee hint
+#: data/common/readings.json
+msgid "雪亭镇，淳风武馆教练场。找一位武馆弟子即可。"
+msgstr ""
+
+#. trainee line
+#: data/common/readings.json
+msgid "少年出拳，总爱先把肩头抬高半寸。几趟下来，我先看见的是那半寸。"
+msgstr ""
+
+#. runner hint
+#: data/common/readings.json
+msgid "绮云镇镖局。若在押镖，就找随车的老周。"
+msgstr ""
+
+#. runner line
+#: data/common/readings.json
+msgid "老周走镖走惯了，脚下总给车辕留着地方。春风快意刀到了他手里，收得格外早。"
+msgstr ""
+
+#. cook hint
+#: data/common/readings.json
+msgid "乔阴县南门广场，寻那位掌勺的。"
+msgstr ""
+
+#. cook line
+#: data/common/readings.json
+msgid "瓢儿张腕子一翻，颇像在锅里颠菜。手指没动，掌心先换了方向。"
+msgstr ""
+
+#. cook title
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/common/readings.json data/city/world.json
+msgid "初登较技榜"
+msgstr ""
+
+#. trainer hint
+#: data/common/readings.json
+msgid "雪亭镇，淳风武馆教练场。持帖报上武选司的名号。"
+msgstr ""
+
+#. trainer line
+#: data/common/readings.json
+msgid "李火狮一声喝，满院都听得见。那记柳家拳倒先于喝声到了。"
+msgstr ""
+
+#. liu hint
+#: data/common/readings.json
+msgid "先去淳风武馆书房、内院。若已另立北宗，到绮云镇口找她。"
+msgstr ""
+
+#. liu line
+#: data/common/readings.json
+msgid "柳绘心说了一句「当心」。话音落时，剑尖已经在原处了。封山剑法的回势也要看。"
+msgstr ""
+
+#. chen hint
+#: data/common/readings.json
+msgid "绮云镇镖局，找陈总镖头。"
+msgstr ""
+
+#. chen line
+#: data/common/readings.json
+msgid "和老周使的是同一路刀。陈剑秋却敢把步子迈满，直叫人忘了还有退路。"
+msgstr ""
+
+#. chen title
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/common/readings.json data/city/world.json
+msgid "六帖连捷"
+msgstr ""
+
+#. luo hint
+#: data/common/readings.json
+msgid "乔阴曼雩台。若已进京，到相国府厅里去找。"
+msgstr ""
+
+#. luo line
+#: data/common/readings.json
+msgid "骆云舟折扇轻轻一点，先叫人看错了远近。小步玄剑的小，原来在脚底下。"
+msgstr ""
+
+#. andun hint
+#: data/common/readings.json
+msgid "番坊铁盾会。会馆若已空了，去码头找。"
+msgstr ""
+
+#. andun line
+#: data/common/readings.json
+msgid "安敦让出半边身子，露出一处空隙。剑却恰好从那处出来。"
+msgstr ""
+
+#. hayakawa hint
+#: data/common/readings.json
+msgid "番坊鬼笠馆，进门上板地。"
+msgstr ""
+
+#. hayakawa line
+#: data/common/readings.json
+msgid "早川直义收刀比拔刀还慢。刀入鞘前，谁也没敢先低头行礼。"
+msgstr ""
+
+#. hayakawa title
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/common/readings.json data/city/world.json
+msgid "九帖登顶"
 msgstr ""
 
 #. line
@@ -27033,6 +27244,146 @@ msgstr ""
 #. line
 #: data/common/readings.json
 msgid "茶客往旁边挪了挪，让出半条凳子。出门在外，坐得下就一道坐。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "铁栅里伸出两根手指，往东一指。天桥人挤人，过桥先把钱袋挪到前头。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "那双眼往榜上一瞟。去青石官道讨生活的人，几个不是从这张纸上认的路？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "那人一笑。要问先生在哪儿教人认字，雪亭镇有个魏无极。先学会认自己的名字，省得画押。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "他一根根扳着脚趾头。还差一回，才好跟你讲下一桩。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "雪亭镇上寻先生，问问淳风武馆那位门房的来历。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "书窗半掩，束脩几何？去问雪亭镇的魏无极。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "入淳风武馆，莫只抬头看拳脚，也看看兵器储藏室的盾。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "玉沉青石，村中长者记得它。当面问一声玉佩。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "一径入迷阵，回头也是路。青石村外，记牢来时的脚印。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老松深处石洞寒，白骨身边尚留半卷书。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "到老松岭，莫只看树梢。低头细辨树干上的刀痕。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "绮云镇口有人拦路，先问一句买路钱。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "怡红院上听弦索。上得二楼，问李师师如何学艺。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶凉一局未分明。上绮云香茗坊二楼，找弈者下一盘棋。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "振远镖局门前草，春风吹了又生。问问陈剑秋，可还记得陈天星？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "欲知芳绫旧事，先向傍厅寻蓝雨梅。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "福林酒楼里，武官喝到兴头上，且问他城里有何传闻。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "乔阴有个年轻人，心事比荷包还沉。替他问个明白。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "风送泉声入夜深。去曼雩台，听听风泉之剑的来历。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "将军案上一方印，问一声印鉴，听他怎么说。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "竹林深处石室凉，柜里一只书匣，铜皮比纸厚。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "玉螺湖边瓜儿甜。瓜农的眼，比瓜藤伸得远。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "玉螺湖中有客，见首未必见尾。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "玉螺湖村采花人，认得一个叫小娟的姑娘。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "乔阴城外望姑射，砾石路上有断碑。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老松岭南坡，拨开灌木听水声，石潭边上有字看。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "京师有园独无门庭，荒草里走一遭，也算访旧。"
 msgstr ""
 
 #. guide.start title
@@ -35751,7 +36102,8 @@ msgid "正好有封信，要送到绮云镇振远镖局陈镖头手里。驿里�
 msgstr ""
 
 #. snow.npc.post_officer inquiry topic
-#: data/snow/npcs.json
+#. native.npc.city_gaoler inquiry topic
+#: data/snow/npcs.json data/native/npcs.json
 msgid "悬赏"
 msgstr ""
 
@@ -37198,6 +37550,7 @@ msgstr ""
 #. city.street13.scholar act.verb
 #. city.southdoor.scholar act.verb
 #. city.teahouse.chat act.verb
+#. city.jail.bars act.verb
 #: data/snow/world.json data/oldpine/world.json data/city/world.json
 msgid "搭话"
 msgstr ""
@@ -63533,16 +63886,6 @@ msgstr ""
 msgid "当铺"
 msgstr ""
 
-#. city.door.temple_gate name
-#: data/city/world.json
-msgid "护国寺山门"
-msgstr ""
-
-#. city.door.temple_side name
-#: data/city/world.json
-msgid "护国寺侧门"
-msgstr ""
-
 #. city.door.h31 name
 #. city.door.h35 name
 #. city.door.h36 name
@@ -63673,6 +64016,7 @@ msgstr ""
 
 #. city.teahouse.broker act.acts.steps.choose.options.text
 #. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.text
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.text
 #: data/city/world.json
 msgid "仍用原来的。"
 msgstr ""
@@ -63881,6 +64225,163 @@ msgstr ""
 #. city.bridge.ink act.acts.steps.choose.text
 #: data/city/world.json
 msgid "在天桥柱子上留一句什么？"
+msgstr ""
+
+#. city.huguo.offer name
+#: data/city/world.json
+msgid "铜炉"
+msgstr ""
+
+#. city.huguo.offer act.verb
+#. native.npc.city_greeter inquiry topic
+#: data/city/world.json data/native/npcs.json
+msgid "上香"
+msgstr ""
+
+#. city.huguo.offer act.acts.steps.line
+#: data/city/world.json
+msgid ""
+"你拈起一炷断香，借余火点了。烟向北飘过门槛，老槐树上落下几朵小白花。\n"
+msgstr ""
+
+#. city.huguo.offer act.acts.steps.line
+#: data/city/world.json
+msgid ""
+"香油钱随意，功德箱在北边殿里。\n"
+msgstr ""
+
+#. city.dadian.stick name
+#: data/city/world.json
+msgid "签筒"
+msgstr ""
+
+#. city.dadian.stick act.verb
+#. native.npc.city_greeter inquiry topic
+#. native.npc.city_elder inquiry topic
+#: data/city/world.json data/native/npcs.json
+msgid "求签"
+msgstr ""
+
+#. city.dadian.stick act.acts.steps.choose.text
+#: data/city/world.json
+msgid "一筒竹签，签尾刻着小小的地名。"
+msgstr ""
+
+#. city.dadian.stick act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "求一支签（十文）。"
+msgstr ""
+
+#. city.dadian.stick act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "放回去。"
+msgstr ""
+
+#. city.dadian.stick act.acts.steps.choose.options.steps.line
+#: data/city/world.json
+msgid ""
+"你把签筒轻轻搁回原处。\n"
+msgstr ""
+
+#. city.jail.ledger name
+#: data/city/world.json
+msgid "犯由簿"
+msgstr ""
+
+#. city.jail.ledger act.verb
+#: data/city/world.json
+msgid "看一眼"
+msgstr ""
+
+#. city.jail.ledger act.acts.steps.line
+#: data/city/world.json
+msgid ""
+"狱卒按住簿子，摇了摇头。\n"
+msgstr ""
+
+#. city.jail.ledger act.acts.steps.line
+#: data/city/world.json
+msgid ""
+"狱卒欠了欠身，掀开一页。密密麻麻的小字里夹着一张条子：「隘口解回的逃夫，仍归隘口收管。」\n"
+msgstr ""
+
+#. city.jail.bars name
+#: data/city/world.json
+msgid "铁栅"
+msgstr ""
+
+#. city.jail.bars act.acts.steps.say
+#: data/city/world.json
+msgid "同道啊。那举子的盘缠，摸起来沉不沉？"
+msgstr ""
+
+#. city.jiaowu.contest name
+#. native.npc.city_clerk inquiry topic
+#: data/city/world.json data/native/npcs.json
+msgid "较技榜"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.text
+#: data/city/world.json
+msgid "兵部武选司较技榜。只许切磋，点到为止。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "看名次和去处。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "领帖或交帖。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "挑一个挣来的称号。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.text
+#: data/city/world.json
+msgid "三胜、六胜、九胜，各得一号。挂上会换下旧称谓。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「初登较技榜」。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.steps.line
+#: data/city/world.json
+msgid ""
+"你换上了榜上挣来的称号。\n"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「六帖连捷」。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「九帖登顶」。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.choose.options.steps.line
+#: data/city/world.json
+msgid ""
+"你把木牌放回槽里。\n"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "改日再来。"
+msgstr ""
+
+#. city.jiaowu.contest act.acts.steps.choose.options.steps.line
+#: data/city/world.json
+msgid ""
+"榜上木牌随风轻响。\n"
 msgstr ""
 
 #. chuenyu.npc.flower_seller name
@@ -64158,7 +64659,8 @@ msgid "小娟遍体鳞伤，只剩一口气，这一击会要了她的命。确�
 msgstr ""
 
 #. chuenyu.npc.guard2 name
-#: data/chuenyu/npcs.json
+#. native.npc.city_gaoler name
+#: data/chuenyu/npcs.json data/native/npcs.json
 msgid "狱卒"
 msgstr ""
 
@@ -82515,6 +83017,7 @@ msgid "老周"
 msgstr ""
 
 #. native.npc.escort_runner title
+#. native.npc.escort_runner moods.delivered.title
 #: data/native/npcs.json
 msgid "振远趟子手"
 msgstr ""
@@ -87789,6 +88292,7 @@ msgid ""
 msgstr ""
 
 #. native.npc.city_scholar inquiry topic
+#. native.npc.city_pilferer inquiry topic
 #: data/native/npcs.json
 msgid "盘缠"
 msgstr ""
@@ -87894,6 +88398,199 @@ msgstr ""
 #. native.npc.city_tea_guest inquiry.题字
 #: data/native/npcs.json
 msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
+msgstr ""
+
+#. native.npc.city_greeter long
+#: data/native/npcs.json
+msgid ""
+"袖口沾着香灰，怀里一把半长不短的线香。他把断的也挑出来，另扎一束。\n"
+msgstr ""
+
+#. native.npc.city_greeter chat_msg
+#: data/native/npcs.json
+msgid ""
+"知客僧把断香一根根扶直，插在铜炉边沿。\n"
+msgstr ""
+
+#. native.npc.city_greeter inquiry.上香
+#: data/native/npcs.json
+msgid "香在炉边，自取一炷。香油钱随心，进殿有功德箱。"
+msgstr ""
+
+#. native.npc.city_greeter inquiry.求签
+#: data/native/npcs.json
+msgid "殿里十文一签。若是旧相识的事，师父就替你把签挑了出去。"
+msgstr ""
+
+#. native.npc.city_elder name
+#: data/native/npcs.json
+msgid "老和尚"
+msgstr ""
+
+#. native.npc.city_elder long
+#: data/native/npcs.json
+msgid ""
+"一双白眉垂到眼角，手里捻着一支光板竹签，签上一个字也没有。\n"
+msgstr ""
+
+#. native.npc.city_elder chat_msg
+#: data/native/npcs.json
+msgid ""
+"老和尚拿袖口擦了擦手里的白签。\n"
+msgstr ""
+
+#. native.npc.city_elder inquiry.求签
+#: data/native/npcs.json
+msgid "有人摇出一支签，照着走了三年。有人一个字也没看懂，出门便撞见了。"
+msgstr ""
+
+#. native.npc.city_elder inquiry topic
+#: data/native/npcs.json
+msgid "白签"
+msgstr ""
+
+#. native.npc.city_elder inquiry.白签
+#: data/native/npcs.json
+msgid "我自己的。问我往哪里去，我还没想好。"
+msgstr ""
+
+#. native.npc.city_elder inquiry.拜师
+#: data/native/npcs.json
+msgid "老衲只认得几个字。庙里的拳脚，就数扫地时那一脚踢得远。"
+msgstr ""
+
+#. native.npc.city_gaoler long
+#: data/native/npcs.json
+msgid ""
+"腰带上挂了一串长短不齐的钥匙。他把簿子反扣在案上，手掌还捂着书角。\n"
+msgstr ""
+
+#. native.npc.city_gaoler chat_msg
+#: data/native/npcs.json
+msgid ""
+"狱卒把钥匙拢在掌心，铁栅后头立刻没了声响。\n"
+msgstr ""
+
+#. native.npc.city_gaoler inquiry.悬赏
+#: data/native/npcs.json
+msgid "雪亭驿和这儿抄的是同一块榜。你接走一张，那头也就揭了。"
+msgstr ""
+
+#. native.npc.city_gaoler inquiry topic
+#: data/native/npcs.json
+msgid "逃夫"
+msgstr ""
+
+#. native.npc.city_gaoler inquiry.逃夫
+#: data/native/npcs.json
+msgid "黄石隘口拿的人，关在隘口。往这儿递什么饭？"
+msgstr ""
+
+#. native.npc.city_gaoler inquiry topic
+#. native.npc.city_pilferer name
+#: data/native/npcs.json
+msgid "惯窃"
+msgstr ""
+
+#. native.npc.city_gaoler inquiry.惯窃
+#: data/native/npcs.json
+msgid "他自己说，有十回是让人冤枉的。我问他第十一回呢，他笑了。"
+msgstr ""
+
+#. native.npc.city_pilferer long
+#: data/native/npcs.json
+msgid ""
+"他盘腿坐在铁栅后，露在草席外头的十根脚趾，一根一根地在数数。\n"
+msgstr ""
+
+#. native.npc.city_pilferer chat_msg
+#: data/native/npcs.json
+msgid ""
+"铁栅后有人轻轻叫了一声。狱卒一回头，那人已经睡熟了。\n"
+msgstr ""
+
+#. native.npc.city_pilferer inquiry.盘缠
+#: data/native/npcs.json
+msgid "南门那个举子，盘缠丢过一回。去笔墨铺门口瞧瞧，他还缺什么。"
+msgstr ""
+
+#. native.npc.city_pilferer inquiry topic
+#: data/native/npcs.json
+msgid "出路"
+msgstr ""
+
+#. native.npc.city_pilferer inquiry.出路
+#: data/native/npcs.json
+msgid "看雪亭驿的榜，找不到差事就来这儿？这儿的纸也是从那边抄的。"
+msgstr ""
+
+#. native.npc.city_pilferer fight_deferred
+#: data/native/npcs.json
+msgid "铁栅横在当中。那人笑着往里缩了缩。"
+msgstr ""
+
+#. native.npc.city_watch name
+#: data/native/npcs.json
+msgid "看场老卒"
+msgstr ""
+
+#. native.npc.city_watch long
+#: data/native/npcs.json
+msgid ""
+"草鞋上全是白土。老卒拿半截枯枝，蹲在木台底下逗一队蚂蚁绕路。\n"
+msgstr ""
+
+#. native.npc.city_watch chat_msg
+#: data/native/npcs.json
+msgid ""
+"老卒屈指敲敲台板，侧耳听里面有没有虫。\n"
+msgstr ""
+
+#. native.npc.city_watch inquiry.刑场
+#: data/native/npcs.json
+msgid "有事那天，天不亮就有人来占地儿。你瞧今儿，蚂蚁都走得从容。"
+msgstr ""
+
+#. native.npc.city_watch inquiry topic
+#: data/native/npcs.json
+msgid "木台"
+msgstr ""
+
+#. native.npc.city_watch inquiry.木台
+#: data/native/npcs.json
+msgid "三年换一遍台板。底下这根梁，还是我当小兵那年抬来的。"
+msgstr ""
+
+#. native.npc.city_clerk name
+#: data/native/npcs.json
+msgid "武选司书办"
+msgstr ""
+
+#. native.npc.city_clerk long
+#: data/native/npcs.json
+msgid ""
+"右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n"
+msgstr ""
+
+#. native.npc.city_clerk chat_msg
+#: data/native/npcs.json
+msgid ""
+"书办呵了一口气，拿袖子擦去名牌上的浮土。\n"
+msgstr ""
+
+#. native.npc.city_clerk inquiry.较技榜
+#: data/native/npcs.json
+msgid "揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"
+msgstr ""
+
+#. native.npc.city_clerk inquiry topic
+#: data/native/npcs.json
+msgid "彩头"
+msgstr ""
+
+#. native.npc.city_clerk inquiry.彩头
+#: data/native/npcs.json
+msgid "三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"
 msgstr ""
 
 #. native:snow/letter_to_chen name
@@ -88900,6 +89597,30 @@ msgid ""
 "窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n"
 msgstr ""
 
+#. native:city/huguo long
+#: data/native/rooms.json
+msgid ""
+"古槐的根拱起了两块青砖。大铜炉里香灰积得半尺厚，东边一口钟，一条旧绳子垂到人手可及的地方。往北上三级石阶，是护国寺的大殿。\n"
+msgstr ""
+
+#. native:city/dadian long
+#: data/native/rooms.json
+msgid ""
+"金漆从佛像膝头剥落了一小片。供案上几枝白花，案前蒲团中间的草茎都跪断了。西侧的功德箱旁，一筒竹签摇得沙沙地响。\n"
+msgstr ""
+
+#. native:city/jail long
+#: data/native/rooms.json
+msgid ""
+"窗眼高得够不着，灯烟把梁熏黑了。书案上摊着一本犯由簿，旁边贴了官府悬赏。铁栅里一双眼睛打量着来人。\n"
+msgstr ""
+
+#. native:city/field long
+#: data/native/rooms.json
+msgid ""
+"土场子晒得发白，旗绳一下一下敲着杆子。台板间钻出几茎细草，台下散着几粒瓜子壳。平日里，只有个老卒看场。\n"
+msgstr ""
+
 #: data/common/outlooks.json
 msgid "酒楼回廊"
 msgstr ""
@@ -89369,7 +90090,11 @@ msgid "衙门口"
 msgstr ""
 
 #: data/city/voxel/main.json
-msgid "官府告示"
+msgid "护国寺山门"
+msgstr ""
+
+#: data/city/voxel/main.json
+msgid "护国寺侧门"
 msgstr ""
 
 #: data/city/voxel/main.json

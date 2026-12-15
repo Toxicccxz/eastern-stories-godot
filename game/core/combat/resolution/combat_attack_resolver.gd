@@ -539,6 +539,10 @@ static func resolve(
 	# 战斗拍数 D: a lesson's blow lands (the ring, the skeletons read it) but draws no blood.
 	if attacker.harmless:
 		calculation._damage_value = 0
+	# A 较技榜 bout scores the same hit as a regular spar, but the blow stops short.
+	if attacker.point_spar and calculation._damage_value > 0:
+		calculation._point_scored = true
+		calculation._damage_value = 0
 	calculation._requested_damage = calculation._damage_value
 	defender_vitality.apply_damage(calculation._requested_damage)
 	mutation = _mutation_snapshot(

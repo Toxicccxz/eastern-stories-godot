@@ -189,6 +189,16 @@ func _test_handed(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_said(_ask(yard, wei, "振远"), "他荐的人，老夫见") and state.marks.get("相国见了名帖", 0) == 1, "第九章: 振远's card is as good as 骆家's")
 	state.marks["程不平写了信"] = 1 # TEST-ONLY: 第五章
 	_check(_said(_ask(yard, wei, "奏本"), "本子老夫写了") and state.marks.get("相国写了奏本", 0) == 1, "and the 公文's way goes on")
+	# A delivered cart must not permanently remove the second opponent from the ladder.
+	var ladder := catalog.ladder
+	ladder.enter(state)
+	ladder.win(state, ladder.current(state).opponents[0], catalog)
+	ladder.enter(state)
+	var home := MapPlaces.enter(session, BUREAU, &"cloud.biaoju.escort_runner.1")
+	await _settle(tree)
+	var waiting := _first(session, BUREAU, CARTER)
+	_check(home != null and _count_in(session, BUREAU, CARTER) == 1 and _count_in(session, HQ, CARTER) == 0, "one 老周 back at the bureau after delivery")
+	_check(waiting != null and not waiting.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER) and home.spar_consent(waiting).accepted, "ready for the bout, no cart following")
 
 
 ## The fight lost (stopped where it stood): away and back, 贺平 falls on the player again.

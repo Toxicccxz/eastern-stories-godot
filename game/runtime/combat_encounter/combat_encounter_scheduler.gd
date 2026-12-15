@@ -201,6 +201,12 @@ func _init(
 	_modifiers.harmless = p_encounter != null and p_encounter.mode == CombatEncounterMode.Value.LESSON
 
 
+## Only the invited pair, for the lifetime of this spar.
+func configure_point_spar() -> void:
+	if _encounter != null and _encounter.mode == CombatEncounterMode.Value.SPAR:
+		_modifiers.point_spar = true
+
+
 ## Configured once before the first advance. Default registry is deliberately empty.
 func configure_player_tactics(player_id: StringName, registry: CombatTacticalActionRegistry) -> bool:
 	if _tactical != null or _accumulated_input_seconds != 0.0 or registry == null:

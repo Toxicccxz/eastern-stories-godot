@@ -1,0 +1,25 @@
+{
+  "indoor": true,
+  "cutaway_rooms": true,
+  "camera_size": 22,
+  "note": "护国寺 · 槐阴下的前院与北殿",
+  "palette": {"wood": ["754532", "774330", "6c3929", "814931"], "wall": "9a4c32"},
+  "light": {"carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}},
+  "props": [
+    {"kind": "window", "at": [-162, -528], "size": [64, 16]},
+    {"kind": "window", "at": [145, -528], "size": [64, 16]},
+    {"kind": "hanging_lantern", "at": [-196, -414], "elevation": -0.4, "paper": "e26932:glow"},
+    {"kind": "hanging_lantern", "at": [-196, -204], "elevation": -0.4, "paper": "e26932:glow"},
+    {"kind": "hanging_lantern", "at": [168, -414], "elevation": -0.4, "paper": "e26932:glow"},
+    {"kind": "hanging_lantern", "at": [168, -204], "elevation": -0.4, "paper": "e26932:glow"},
+    {"kind": "hanging_lantern", "at": [-224, 375], "elevation": -0.6, "paper": "d8452f:glow"},
+    {"kind": "hanging_lantern", "at": [224, 375], "elevation": -0.6, "paper": "d8452f:glow"},
+    {"kind": "rug", "at": [-8, -236], "size": [260, 196], "elevation": 0.05, "cloth": "833527", "border": "cb9946", "motif": "b56833"},
+    {"kind": "prayer_cushion", "at": [-94, -294], "size": [36, 32]},
+    {"kind": "prayer_cushion", "at": [-8, -294], "size": [36, 32]},
+    {"kind": "prayer_cushion", "at": [78, -294], "size": [36, 32]}
+  ],
+  "items": {"es2:d/snow/obj/denotation": {"kind": "strongbox", "note": "功德箱"}},
+  "wall_looks": [{"rect": [-440, -582, 428, -33], "style": "plaster", "wall": "9a4c32"}],
+  "life": {"city.dadian": {"hangings": ["couplet", "plaques", "mural", "banner_cloth"], "ambience": [{"kind": "incense"}]}, "city.huguo": {"hangings": ["couplet", "plaques"], "ambience": [{"kind": "moths"}]}}
+}

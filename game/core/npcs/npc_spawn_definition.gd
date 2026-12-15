@@ -108,9 +108,11 @@ var resident: bool:
 var _native_resident: bool = false
 ## A resident the story takes away only for a while (its `present`): off the stage it steps aside and
 ## comes back when `present` holds again, as a day phase's people do (WorldStoryPresence.stage).
+## Story guests whose invitations can recur also withdraw, but are not remade on death.
+var returns_to_stage: bool = false
 var away_for_a_while: bool:
 	get:
-		return resident and _present != null
+		return (resident or returns_to_stage) and _present != null
 
 
 ## Whether a room reset makes one of this spawn who died anew: an ES2 room's object (not on the

@@ -58,6 +58,8 @@ var harmless: bool = false
 ## who fails falls and wakes, and a full rest makes them whole.
 var inner_force_percent: int = 100
 var spare_life: bool = false
+## A judged spar stops on the first would-be damaging hit. Neither side earns experience.
+var point_spar: bool = false
 
 
 func clear() -> void:

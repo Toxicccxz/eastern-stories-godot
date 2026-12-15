@@ -45,7 +45,7 @@ func _test_data() -> void:
 		if service.kind == &"knock":
 			knocks.append(service)
 			_check(catalog.door_answers(service.knock.answers_id) != null and catalog.zone(service.zone_id).map_id == CITY, "%s has its table" % service.service_id)
-	_check(knocks.size() == 26, "26 doors answer a knock (14 houses, the temple's two, 10 shops): %d" % knocks.size())
+	_check(knocks.size() == 24, "24 doors answer a knock (14 houses, 10 shops): %d" % knocks.size())
 	for table_id: StringName in [&"door.house", &"door.shop", &"door.temple"]:
 		var table: DoorAnswerTable = catalog.door_answers(table_id)
 		_check(table != null and not table.again_say.is_empty() and table.answers.size() >= 2 and table.answers[-1].phases.is_empty() and table.answers[-1].when == null, "%s: an answer for every hour" % table_id)
@@ -102,13 +102,8 @@ func _test_day(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(first.begins_with("你叩了叩门。") and ui.log_lines().size() == before + 1 and ui.log_lines()[-1] == first, "somebody answers: %s" % first)
 	house.interact()
 	_check(house.last_line == "你又叩了两下。门里没有人再应。", "a second knock in the same hour gets no more")
-	# The temple.
-	var temple: KnockService = map.service(&"city.door.temple_gate") as KnockService
-	_check(temple != null and map.place_player(&"city.street15", MapPlaces.service_spot(map, &"city.door.temple_gate")), "TEST-ONLY: at the 山门")
-	await _settle(tree)
-	if temple != null:
-		temple.interact()
-		_check(temple.last_line.begins_with("你叩了叩寺门。"), "the temple answers as a temple: %s" % temple.last_line)
+	# The temple now opens on both streets (city_four_test).
+	_check(map.service(&"city.door.temple_gate") == null and map.service(&"city.door.temple_side") == null, "no knock over a real gate")
 	# The smithy: nobody's door, its own answer; the seal read.
 	var smithy: KnockService = map.service(&"city.door.smithy") as KnockService
 	_check(smithy != null and map.place_player(&"city.street13", MapPlaces.service_spot(map, &"city.door.smithy")), "TEST-ONLY: at the 铁匠铺")

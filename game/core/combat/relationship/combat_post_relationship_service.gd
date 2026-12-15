@@ -69,7 +69,7 @@ static func apply(
 	result._requested_damage = base_result.calculation.requested_damage
 	result._positive_hit_gate_matched = (
 		base_result.outcome == CombatAttackResult.Outcome.HIT
-		and result._requested_damage > 0
+		and (result._requested_damage > 0 or base_result.calculation.point_scored)
 	)
 	if not result._positive_hit_gate_matched:
 		result._outcome = CombatPostRelationshipResult.Outcome.NOT_POSITIVE_HIT

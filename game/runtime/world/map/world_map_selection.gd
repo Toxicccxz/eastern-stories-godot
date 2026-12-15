@@ -173,7 +173,7 @@ func attack_selected() -> CombatSliceInitiationResult:
 ## accepts or refuses (NpcSparConsent). Beasts are not asked (no button).
 func spar_selected() -> CombatSliceInitiationResult:
 	var target: NpcRuntimeState = selected_npc() if _map.gameplay_open() else null
-	if target == null or not target.definition().can_speak() or target.definition().dealings().is_fight_deferred():
+	if target == null or not target.definition().can_speak() or not GameContent.catalog().ladder.may_ask(_player.state, target.definition()):
 		return CombatSliceInitiationResult.new()
 	var catalog: ContentCatalog = GameContent.catalog()
 	var name: String = tr(target.definition().display_name)
@@ -220,7 +220,7 @@ func spar_selected() -> CombatSliceInitiationResult:
 			lines.append(NpcLine.acting(name, text) if line.emote else tr("{npc}说道：{line}").format({"npc": name, "line": text}))
 	if not started:
 		lines.append(tr("看起来%s并不想跟你较量。") % name)
-	elif not consent.kill and spar_is_armed(target):
+	elif not consent.kill and spar_is_armed(target) and not GameContent.catalog().ladder.invited(player_state, target.definition().definition_id):
 		# combatd.c wounds on `is_killing || weapon`: unlike a bare-handed spar, a
 		# blade draws blood. Native hint; ES2 says nothing here.
 		lines.append(tr("刀剑无眼，持兵刃比试可能真的受伤。"))
@@ -330,13 +330,13 @@ func spar_consent(target: NpcRuntimeState, asked: bool = false) -> NpcSparConsen
 		attitude = NpcContentRecords.attitude_of(String(roll.pick(_world_interaction_random.legacy_random(roll.bound))))
 	return NpcSparConsent.decide(target, NpcSparConsent.Challenger.new(
 		player_state.gender, _player.facts.age, player_state.affiliation.class_id, player_state.family.family_id, player_state.marks,
-	), attitude)
+	), attitude, GameContent.catalog().ladder.invited(player_state, target.definition().definition_id))
 
 
 func selected_spar_risk() -> WorldMapController.SparRisk:
 	var target: NpcRuntimeState = selected_npc() if _map.gameplay_open() else null
 	if (
-		target == null or not target.definition().can_speak() or target.definition().dealings().is_fight_deferred()
+		target == null or not target.definition().can_speak() or not GameContent.catalog().ladder.may_ask(_player.state, target.definition())
 		or GameContent.catalog().zone_forbids_fighting(_player.world_location().zone_id)
 		or not target.world_location().shares_combat_location(_player.world_location())
 		or target.relationship.has_opponent(_player.character_id)
@@ -348,6 +348,8 @@ func selected_spar_risk() -> WorldMapController.SparRisk:
 		return WorldMapController.SparRisk.NONE
 	if consent.kill:
 		return WorldMapController.SparRisk.DEADLY
+	if GameContent.catalog().ladder.invited(_player.state, target.definition().definition_id):
+		return WorldMapController.SparRisk.NONE
 	if spar_is_armed(target):
 		return WorldMapController.SparRisk.ARMED
 	return WorldMapController.SparRisk.STRONGER if selected_spar_stronger() else WorldMapController.SparRisk.NONE

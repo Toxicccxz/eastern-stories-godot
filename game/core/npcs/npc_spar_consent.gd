@@ -46,13 +46,18 @@ class Challenger:
 
 ## `attitude`: query("attitude") as asked now, for an NPC whose attitude is a function
 ## drawn each time (kid2.c); -1 takes the definition's.
-static func decide(npc: NpcRuntimeState, challenger: Challenger, attitude: int = -1) -> NpcSparConsent:
+static func decide(npc: NpcRuntimeState, challenger: Challenger, attitude: int = -1, invited: bool = false) -> NpcSparConsent:
 	var result := NpcSparConsent.new()
 	var definition: NpcDefinition = npc.definition()
 	var att: int = definition.attitude if attitude < 0 else attitude
 	var state: CharacterState = npc.character_state
 	result.npc_self = definition.query_self(state.gender, npc.age)
 	result.respect = RankWords.query_respect(challenger.gender, challenger.age, challenger.class_id)
+	# The named invitation permits a friendly bout only, never a lethal encounter.
+	if invited and not npc.relationship.is_fighting() and _healthy(state.essence) and _healthy(state.vitality) and _healthy(state.spirit):
+		result.lines.append(Line.new(false, "既有武选司的帖子，咱们点到为止。"))
+		result.accepted = true
+		return result
 	var rules: Array[NpcFightRule] = definition.fight_rules()
 	if not rules.is_empty():
 		for rule: NpcFightRule in rules:

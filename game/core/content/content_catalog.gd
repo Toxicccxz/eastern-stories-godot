@@ -51,6 +51,7 @@ var _skills: Dictionary[StringName, SkillDefinition] = {}
 var _families: Dictionary[StringName, FamilyDefinition] = {}
 var _journal_chains: Array[JournalChainDefinition] = []
 var _lodgers: Array[NpcSpawnDefinition] = []
+var ladder := SparLadder.new()
 var _readings: Dictionary[String, Array] = {}
 var _greetings: Dictionary[StringName, Array] = {}
 var _codex_topics: Array[CodexTopicDefinition] = []
@@ -307,6 +308,15 @@ func greeting_for(id: StringName, state: CharacterState, holds: Callable) -> Str
 		if entry.available(state, holds):
 			return entry.line if entry.notice.is_empty() else entry.notice
 	return ""
+
+
+## Only eligible slips enter the draw. Looking in the cylinder takes no money and no RNG.
+func available_readings(series: String, state: CharacterState, holds: Callable) -> Array[ReadingDefinition]:
+	var result: Array[ReadingDefinition] = []
+	for entry: ReadingDefinition in _readings.get(series, []):
+		if entry.available(state, holds):
+			result.append(entry)
+	return result
 
 
 func read_series(series: String, state: CharacterState, holds: Callable) -> Array[String]:

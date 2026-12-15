@@ -2094,5 +2094,20 @@
 	"quadro da Gazeta": ["m", ""],
 	"Casa de chá do Primeiro Portão Oeste": ["f", "", "a"],
 	"Estalagem do Segundo Portão Oeste": ["f", "", "a"],
-	"quarto de primeira": ["m", ""]
+	"quarto de primeira": ["m", ""],
+	"terreno do campo de execuções": ["m", ""],
+	"pátio de entrada do templo": ["m", ""],
+	"ladrão reincidente": ["m", "ladrões reincidentes"],
+	"salão principal do Templo Huguo": ["m", ""],
+	"estrado de madeira": ["m", "estrados de madeira"],
+	"escrivão da Seleção Militar": ["m", "escrivães da Seleção Militar"],
+	"livro de delitos": ["m", "livros de delitos"],
+	"entrada da prisão": ["f", ""],
+	"veterano da guarda": ["m", "veteranos da guarda"],
+	"copo da sorte": ["m", "copos da sorte"],
+	"monge ancião": ["m", "monges anciãos"],
+	"quadro de desafios": ["m", "quadros de desafios"],
+	"peão fugido": ["m", "peões fugidos"],
+	"grades de ferro": ["fp", ""],
+	"incensário de bronze": ["m", "incensários de bronze"]
 }

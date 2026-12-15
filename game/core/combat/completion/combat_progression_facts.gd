@@ -8,6 +8,7 @@ var _base_spirituality: int
 var _attack_skill_definition_id: StringName
 var _attack_skill_definition_available: bool
 var _experience_gain: int
+var _practice: bool = false
 var _gain_percent: int = 0
 var _potential_cap: int = ProgressionRules.ES2_POTENTIAL_CAP
 
@@ -33,7 +34,7 @@ var attack_skill_definition_available: bool:
 ## or the player's pacing.json player_exp_gain.
 var experience_gain: int:
 	get:
-		return _experience_gain
+		return 0 if _practice else _experience_gain
 ## Native (A2 落后补偿): percent more on top of experience_gain (ProgressionGain.scaled()).
 ## 0: ES2.
 var gain_percent: int:
@@ -64,7 +65,8 @@ func _init(
 
 
 ## These facts with the A2 knobs set (the player's; NPCs keep ES2's).
-func with_progression(gain_percent: int, potential_cap: int) -> CombatProgressionFacts:
+func with_progression(gain_percent: int, potential_cap: int, practice: bool = false) -> CombatProgressionFacts:
+	_practice = practice
 	_gain_percent = gain_percent
 	_potential_cap = potential_cap
 	return self
@@ -96,4 +98,4 @@ func duplicate_snapshot() -> CombatProgressionFacts:
 		_attack_skill_definition_id,
 		_attack_skill_definition_available,
 		_experience_gain,
-	).with_progression(_gain_percent, _potential_cap)
+	).with_progression(_gain_percent, _potential_cap, _practice)

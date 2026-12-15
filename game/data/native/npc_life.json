@@ -1,5 +1,11 @@
 {
 	"people": {
+		"native.npc.city_elder": "still",
+		"native.npc.city_greeter": "still",
+		"native.npc.city_clerk": "still",
+		"native.npc.city_watch": "post",
+		"native.npc.city_gaoler": "post",
+		"native.npc.city_pilferer": "still",
 		"native.npc.andun": {"mode": "still", "pose": "sit"},
 		"native.npc.bai_daozhang": "still",
 		"native.npc.balang": {"mode": "wander", "radius": 64, "night": "home"},

@@ -387,6 +387,18 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				if _map.session != null:
 					WorldStoryPresence.stage(_map.session, _map)
 				marked = false
+			ScriptedAct.Kind.SPAR_BOARD:
+				pages.append_array(_standings(state, step.flag == "enter"))
+			ScriptedAct.Kind.DRAW_READING:
+				var slips := GameContent.catalog().available_readings(step.flag, state, facts(room).holds)
+				if slips.is_empty():
+					pages.append(tr("筒里剩的签，都是你走过的路了。钱收回去吧。"))
+				elif not pay(step.value):
+					pages.append(tr("一支签要{fee}文。你摸了摸钱袋，还是先放下了。").format({"fee": step.value}))
+				else:
+					var slip: ReadingDefinition = slips[int(draw.call(slips.size()))]
+					for text: String in slip.read(state):
+						pages.append(TranslationServer.translate(text))
 			ScriptedAct.Kind.READING:
 				if not holds.is_valid():
 					holds = facts(room).holds
@@ -648,3 +660,41 @@ func _take_from_player(definition_id: StringName) -> void:
 		elif _map.hud() != null and _map.hud().inventory_is_open() and _map.session != null:
 			_map.hud().show_inventory(_map.session.player_inventory_rows())
 		return
+
+
+## The nameplates are read from the top. A victory changes the order only on handing in the slip.
+func _standings(state: CharacterState, enter: bool) -> Array[String]:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var ladder: SparLadder = catalog.ladder
+	var pages: Array[String] = []
+	var current: SparLadder.Rung = ladder.current(state)
+	if enter:
+		var previous: SparLadder.Rung = current
+		current = ladder.enter(state)
+		if previous != current:
+			pages.append(tr("书办验过胜帖，把你的名牌往上挪了一格。"))
+			if not previous.title.is_empty():
+				pages.append(tr("你挣得了「{title}」。想换称谓时，可在榜前挑选。").format({"title": tr(previous.title)}))
+		if _map.session != null:
+			WorldStoryPresence.stage(_map.session, _map)
+	else:
+		var names: Array[String] = []
+		for rung: SparLadder.Rung in ladder.rungs:
+			if current == rung:
+				names.push_front(_player.facts.display_name)
+			names.push_front(tr(catalog.npc(rung.opponents[0]).display_name))
+		if current == null:
+			names.push_front(_player.facts.display_name)
+		pages.append(tr("较技榜 · 自上而下") + "\n" + " · ".join(names))
+	if current == null:
+		pages.append(tr("九帖尽销。你的名牌挂在最高处。"))
+	elif state.marks.has(current.victory()):
+		pages.append(tr("胜帖在手。选「领帖或交帖」便可升榜。"))
+	else:
+		var name: String = tr(catalog.npc(current.opponents[0]).display_name)
+		pages.append(ShownText.of(tr("本轮对手：{npc}").format({"npc": name})) + "\n" + tr(current.hint))
+		if state.marks.has(current.invitation()):
+			pages.append(tr("帖子在你手中。找本人切磋，胜了回来交帖。"))
+		else:
+			pages.append(tr("先在榜前领帖，切磋才算数。"))
+	return pages

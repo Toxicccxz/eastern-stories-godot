@@ -188,6 +188,10 @@ func start_production(initiator: CombatSliceCharacterBinding, target: CombatSlic
 			_session.resolve_encounter_location(initiator.character_id))
 		var started: CombatEncounterStartResult = start(trigger)
 		if started.succeeded():
+			if cause == CombatTriggerCause.Value.PLAYER_SPAR:
+				var opponent := _session.resident_npc(target.character_id)
+				if opponent != null and GameContent.catalog().ladder.invited(initiator.state, opponent.definition().definition_id):
+					_active_scheduler.configure_point_spar()
 			return receipt
 		## No completed initiation is reported when the new engine could not start.
 		receipt._outcome = CombatSliceInitiationResult.Outcome.ENCOUNTER_START_FAILED

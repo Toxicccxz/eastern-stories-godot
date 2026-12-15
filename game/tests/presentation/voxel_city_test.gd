@@ -19,12 +19,14 @@ const COVERED: float = 0.11
 const AGE: Array[String] = ["damp", "stains", "patches", "cracks", "foot_weeds", "roof_weeds", "soot", "notices"]
 const SCENES: Array[String] = ["city_main", "city_upstairs", "city_cellar", "bank_house", "biaoju_house", "boots_house", "cloth_house", "jiulou_house", "weapon_house", "shangshu", "tea_hall", "inn_hall", "inn_upstairs"]
 const MAPS: Array[StringName] = [&"city.main", &"city.upstairs", &"city.wall_top", &"city.cellar", &"city.bank_house", &"city.biaoju_house", &"city.boots_house",
-	&"city.cloth_house", &"city.house1_house", &"city.jiulou_house", &"city.weapon_house", &"city.shangshu", &"city.tea_hall", &"city.inn_hall", &"city.inn_upstairs"]
+	&"city.cloth_house", &"city.house1_house", &"city.jiulou_house", &"city.weapon_house", &"city.shangshu", &"city.tea_hall", &"city.inn_hall", &"city.inn_upstairs", &"city.huguo_hall", &"city.jail_hall"]
 ## Maps that are no rooms of a house: no lived-in life expected (the wall top, the cell: 石室不上生活层).
 const NO_ROOMS: Array[StringName] = [&"city.main", &"city.wall_top", &"city.cellar"]
 ## house1.c: 这是一间什麽也没有的空房间 — the one room left bare.
 const BARE: Array[StringName] = [&"city.house1_house", &"city.wall_top", &"city.cellar"]
 const ENTRIES: Dictionary[StringName, Array] = {
+	&"city.huguo_hall": [&"city.huguo", &"city.huguo.entry"],
+	&"city.jail_hall": [&"city.jail", &"city.jail.entry"],
 	&"city.tea_hall": [&"city.teahouse", &"city.teahouse.entry"],
 	&"city.inn_hall": [&"city.inn", &"city.inn.entry"],
 	&"city.inn_upstairs": [&"city.guestroom", &"city.guestroom.stairs_arrival"],

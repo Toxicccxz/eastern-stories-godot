@@ -695,7 +695,9 @@ func _derive_result(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		_result = CombatEncounterResult.new(_encounter.encounter_id, _encounter.mode, CombatEncounterResultKind.Value.SPAR_CONCLUDED, [], [], subjects)
 		if _spar_winner == player_id:
 			var loser: NpcRuntimeState = _session.resident_npc(_spar_loser)
-			_session.progression_rewards().spar_won(loser)
+			var catalog: ContentCatalog = GameContent.catalog()
+			if loser == null or not catalog.ladder.win(_session.player_runtime().state, loser.definition().definition_id, catalog):
+				_session.progression_rewards().spar_won(loser)
 			_mark_spar_won(loser)
 		# 师娘彩蛋 A: a spar that a blow ended, won or lost, marks the player with the NPC's word for it.
 		if not _spar_winner.is_empty() and not _spar_loser.is_empty():

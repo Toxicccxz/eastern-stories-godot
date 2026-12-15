@@ -17,6 +17,7 @@ var harmless: bool = false
 ## A story trial's blow (CombatRoundModifiers.inner_force_percent / spare_life).
 var inner_force_percent: int = 100
 var spare_life: bool = false
+var point_spar: bool = false
 var _mapped_force_skill_id: StringName
 var _force_hit_policy_status: int
 var _mapped_attack_skill_id: StringName
@@ -217,6 +218,7 @@ func _copy() -> CombatAttackerSnapshot:
 	copied.harmless = harmless
 	copied.inner_force_percent = inner_force_percent
 	copied.spare_life = spare_life
+	copied.point_spar = point_spar
 	copied.trained_bare_hands = trained_bare_hands
 	copied.player = player
 	return copied
