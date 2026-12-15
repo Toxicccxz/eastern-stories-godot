@@ -169,7 +169,12 @@ func _check_wet(tree: SceneTree) -> void:
 	var panes := Shapes.new()
 	panes.window(world, Vector3(-4, 1.5, 0), Vector3(0.6, 0.8, 0.1))
 	panes.flush()
-	var lamps: Array[Light3D] = [lamp]
+	var fill := OmniLight3D.new()
+	fill.set_meta("wet_streak", false)
+	world.add_child(fill)
+	var lamps: Array[Light3D] = [lamp, fill]
+	wet.reflect_street(world, Rect2(0, 0, 64, 64))
+	_check(not wet.pools.visible and wet.pools.position == Vector3(1, VoxelWetGround.LIFT, 1), "no reflection in the dry street")
 	wet.gather(world, lamps, null)
 	_check(wet.lights.size() == 2 and wet.streaks != null and wet.streaks.multimesh.instance_count == 2 and not wet.streaks.visible, "a piece for the lamp and one for the pane, unseen while dry")
 	_check(is_equal_approx(float(wet.lights[0]["night"]), 2.0 * float(look["lamp"])) and is_zero_approx(float(wet.lights[1]["day"])) and float(wet.lights[1]["night"]) > 0.0, "a lamp's by its light, a window's by night alone")
@@ -178,6 +183,8 @@ func _check_wet(tree: SceneTree) -> void:
 	camera.position = Vector3(21.213203, 26, 21.213203)
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	wet.advance(INF, 1.0, camera, lighting)
+	_check(wet.pools.visible == (GraphicsQuality.level != GraphicsQuality.Value.LOW), "detailed wet reflections follow quality")
+	_check((wet.pools.material_override as ShaderMaterial).get_shader_parameter("paved") == wet.material.get_shader_parameter("paved"), "the same pavement mask")
 	var first: Vector3 = wet.laid[0].origin
 	var eye := Vector2(camera.global_basis.z.x, camera.global_basis.z.z).normalized()
 	var offset := Vector2(first.x - 3.0, first.z - 5.0)
@@ -189,7 +196,7 @@ func _check_wet(tree: SceneTree) -> void:
 	_check(turned.x < 3.0 and first.x > 3.0, "from the other side it lies the other way")
 	wet.mirror = false
 	wet.advance(0.1, 1.0, camera, lighting)
-	_check(not wet.streaks.visible and is_zero_approx(float(wet.material.get_shader_parameter("mirror"))) and is_equal_approx(wet.amount, 1.0), "画质 without the reflections: wet ground, no pools, no streaks")
+	_check(not wet.pools.visible and not wet.streaks.visible and is_zero_approx(float(wet.material.get_shader_parameter("mirror"))) and is_equal_approx(wet.amount, 1.0), "画质 without the reflections: wet ground, no pools, no streaks")
 	for node: Node in [world, ground, prop]:
 		node.queue_free()
 

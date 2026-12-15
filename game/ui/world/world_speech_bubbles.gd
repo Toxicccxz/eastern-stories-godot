@@ -208,6 +208,14 @@ func _process(delta: float) -> void:
 				var drop: float = maxf(DROP * map.screen_scale().y, _ui.focus_marker.drop_under(body) + 4.0)
 				at.y = map.screen_position(body.global_position).y + drop
 			at.x = clampf(at.x, view.position.x, maxf(view.position.x, view.end.x - bubble.size.x))
+			# A bystander's voice should not hide the player watching a show.
+			var voxel := map.get_node_or_null("MapView") as WorldVoxelView
+			if voxel != null and voxel.performance_rect().has_area():
+				var player: Rect2 = _ui.focus_marker.player_rect(map)
+				if player.intersects(Rect2(at, bubble.size)):
+					var above := Vector2(at.x, player.position.y - bubble.size.y - EDGE)
+					if view.encloses(Rect2(above, bubble.size)) and not _ui.card_rect().intersects(Rect2(above, bubble.size)):
+						at = above
 			bubble.position = at.round()
 
 

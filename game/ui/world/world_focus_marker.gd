@@ -25,7 +25,7 @@ var _prompt_text: Label
 ## The thing's middle on the screen (INF: nothing marked).
 var _marked_at: Vector2 = Vector2.INF
 ## Where the prompt shows: under the thing, beside it, or over it.
-enum Place { BELOW, SIDE, ABOVE }
+enum Place { BELOW, SIDE, ABOVE, LEFT }
 var _place: Place = Place.BELOW
 ## The player's figure on the screen, from the feet to over the name (projected units).
 const PLAYER_HEIGHT: float = 110.0
@@ -121,13 +121,12 @@ func _process(delta: float) -> void:
 		Place.SIDE: screen + Vector2(CLEAR_RADIUS * scale.x + PROMPT_DROP, -_prompt.size.y / 2.0),
 		Place.ABOVE: screen + Vector2(-_prompt.size.x / 2.0, -PROMPT_LIFT - _prompt.size.y),
 	}
-	var avoid: Array[Rect2] = [_ui.card_rect(), _player_rect(map)]
-	_place = Place.BELOW
-	for spot: Place in spots:
-		var rect := Rect2(spots[spot], _prompt.size)
-		if view.encloses(rect) and not avoid.any(func(other: Rect2) -> bool: return other.has_area() and other.intersects(rect)):
-			_place = spot
-			break
+	var avoid: Array[Rect2] = [_ui.card_rect(), player_rect(map)]
+	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
+	var act: Rect2 = voxel.performance_rect() if voxel != null else Rect2()
+	if act.has_area():
+		spots[Place.LEFT] = screen + Vector2(-CLEAR_RADIUS * scale.x - PROMPT_DROP - _prompt.size.x, _prompt.size.y * 0.55)
+	_place = _choose_place(spots, _prompt.size, view, avoid, act)
 	var place: Vector2 = spots[_place]
 	place.x = clampf(place.x, view.position.x, maxf(view.position.x, view.end.x - _prompt.size.x))
 	place.y = clampf(place.y, view.position.y, maxf(view.position.y, view.end.y - _prompt.size.y))
@@ -135,8 +134,23 @@ func _process(delta: float) -> void:
 	_marked_at = screen
 
 
+## Keep the player and HUD clear first. Only give the show priority
+## among positions that already work for the player.
+static func _choose_place(spots: Dictionary[Place, Vector2], extent: Vector2, view: Rect2, avoid: Array[Rect2], act: Rect2) -> Place:
+	var fallback: int = -1
+	for spot: Place in spots:
+		var rect := Rect2(spots[spot], extent)
+		if not view.encloses(rect) or avoid.any(func(other: Rect2) -> bool: return other.has_area() and other.intersects(rect)):
+			continue
+		if not act.has_area() or not act.intersects(rect):
+			return spot
+		if fallback < 0:
+			fallback = spot
+	return (fallback as Place) if fallback >= 0 else Place.BELOW
+
+
 ## The player's figure on the screen (feet to name), which the prompt keeps clear of.
-func _player_rect(map: WorldMapController) -> Rect2:
+func player_rect(map: WorldMapController) -> Rect2:
 	var body: Node2D = map.runtime_player_body()
 	if body == null:
 		return Rect2()
