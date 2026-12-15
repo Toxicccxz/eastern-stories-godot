@@ -11,7 +11,7 @@ extends RefCounted
 ## pull the door to and stay (the fire out, dawn, the tenth shield's eagle repainted with its wings
 ## folded, her eagle-quill brush, the move named 「敛翼」 in 「展翼」's place) or keep a fire outside
 ## till dawn (a piece of the old shield, 「展翼」 kept); the track down before an answer leaves it all
-## to come back to. Afterwards 安敦 says one line, the same either way, and her 「鹰」 answers 「收着的
+## to come back to. Afterwards 安敦 says one line, about the eagle or the paint, and her 「鹰」 answers 「收着的
 ## 翅膀，也是鹰」 or 「崖上那十面，我明年不漆了」. Nothing of it reads or writes a mark of chapter 7.
 ## TEST-ONLY fixtures, each marked where used: the marks of T2 (taught in livia_test), the player's
 ## family, skills and experience, chapter 7's marks a 铁盾会 disciple holds, the clock put into a
@@ -44,7 +44,8 @@ const SPREAD: String = "学了展翼"
 const HEARD: String = "安敦说过鹰的话"
 const BRUSH: StringName = &"native:fanfang/eagle_brush"
 const SHARD: StringName = &"native:fanfang/shield_shard"
-const AFTERTASTE: String = "盾娘今年漆的鹰，换了个样子。"
+const EAGLE: String = "盾娘今年漆的鹰，换了个样子。"
+const PAINT: String = "她今年还没来领明年的漆。"
 ## Chapter 7's marks (番坊 A–D): what a 铁盾会 disciple holds, and what nothing of the night may name.
 const CHAPTER7: Array[String] = ["安敦说了铜牒", "站了大秦人", "见了安敦", "铜牒到手", "争地过了", "大秦人留下了", "站了浪人", "过了一刀", "大秦人被清走", "铁盾会的弟子", "鬼笠馆的弟子"]
 
@@ -70,7 +71,7 @@ func _test_data() -> void:
 	var quest: StoryQuestDefinition = catalog.story_quest(QUEST)
 	_check(quest != null and quest.line == StoryQuestDefinition.LINE_REGION, "崖上那一夜: a 地区 line")
 	var ids: Array = [] if quest == null else quest.steps.map(func(step: StoryQuestDefinition.Step) -> StringName: return step.step_id)
-	_check(ids == [&"hear", &"answer"] and quest.step(&"answer").is_branch() and quest.step(&"answer").options.size() == 2, "hear her, then answer: a choice of two: %s" % [ids])
+	_check(ids == [&"shields", &"answer"] and quest.step(&"answer").is_branch() and quest.step(&"answer").options.size() == 2, "shields, then answer: a choice of two: %s" % [ids])
 	var spawn: NpcSpawnDefinition = catalog.spawn(&"native.cliff_hut.livia")
 	_check(spawn != null and spawn.staged and spawn.present != null and spawn.map_id == &"fanfang.cliff_hut" and spawn.zone_id == TOP, "on the cliff top only while her night is to come")
 	_check(JSON.stringify(_record("res://data/fanfang/spawns.json", "spawns", "fanfang.shield_workshop.livia").get("until", {})).contains(AGREED), "her bench empty the nights she is up on the cliff")
@@ -94,13 +95,15 @@ func _test_data() -> void:
 		var item: ItemContentDefinition = catalog.item(item_id)
 		_check(item != null and item.value == 0 and item.weapon_definition() == null and item.armor_definition() == null, "%s: a plain thing" % item_id)
 		_check(not VoxelItemLook.look(item_id).is_empty(), "%s has a look" % item_id)
-	# 安敦: one call, the same either way, his own mark; nothing else of his changed.
+	# 安敦: two lines sharing a single mark; nothing else of his changed.
 	var calls: Array[Dictionary] = []
 	for call: Dictionary in _record("res://data/fanfang/npcs.json", "npcs", String(ANDUN)).get("calls", []):
 		if call.get("not_mark") == HEARD:
 			calls.append(call)
-	_check(calls.size() == 1 and JSON.stringify(calls[0].get("when")).contains(STAYED) and JSON.stringify(calls[0].get("when")).contains(LEFT), "安敦's one call, on either side of the night")
-	_check(not calls.is_empty() and JSON.stringify(calls[0].get("steps")).contains(AFTERTASTE), "his line: 「%s」" % AFTERTASTE)
+	_check(calls.size() == 2, "安敦 reacts to each ending")
+	for call: Dictionary in calls:
+		var stayed: bool = JSON.stringify(call.get("when")).contains(STAYED)
+		_check(stayed != JSON.stringify(call.get("when")).contains(LEFT) and JSON.stringify(call.get("steps")).contains(EAGLE if stayed else PAINT), "his line follows her choice of wings")
 	var andun: Dictionary = _record("res://data/fanfang/npcs.json", "npcs", String(ANDUN))
 	andun["calls"] = (andun.get("calls", []) as Array).filter(func(call: Dictionary) -> bool: return call.get("not_mark") != HEARD)
 	_check(not JSON.stringify(andun).contains("盾娘") and not JSON.stringify(andun).contains("莉维娅") and not JSON.stringify(andun).contains("鹰"), "安敦's record otherwise names neither her nor the eagles")
@@ -141,28 +144,31 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	await _greet(tree, hall, livia)
 	_check(state.marks.get(TALK, 0) == 1 and _said(_recent(ui, 8), "海上风大") and _said(_recent(ui, 8), "有件事"), "coming in again: the wind on the sea, something to say")
 	session.record_journal()
-	_check(StoryQuestLog.current_step(state, catalog.story_quest(QUEST)) != null and StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"hear", "the line begins: hear her out")
+	var quest: StoryQuestDefinition = catalog.story_quest(QUEST)
+	_check(not StoryQuestLog.is_started(state, quest), "her invitation alone does not start the quest")
 	# At the bench: his shield; not agreed.
 	await _use(tree, hall, BENCH, WORKSHOP)
 	_check(_said(_recent(ui, 24), "我男人的") and _said(_recent(ui, 24), "别告诉安敦"), "her husband's shield; tell 安敦 nothing")
-	_check(ui.is_asking() and _index(ui, "答应她") >= 0 and _index(ui, "这件事，不瞒师父") >= 0, "she asks: agree, or not")
-	ui.confirm_prompt.choice_buttons[_index(ui, "这件事，不瞒师父")].pressed.emit()
+	_check(ui.is_asking() and _index(ui, "答应她") >= 0 and _index(ui, "容我想想") >= 0, "she asks: agree, or not")
+	ui.confirm_prompt.choice_buttons[_index(ui, "容我想想")].pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
-	_check(not state.marks.has(AGREED) and _said(_recent(ui, 6), "当我没说"), "not agreed: 「那就当我没说」, nothing marked")
+	session.record_journal()
+	_check(not state.marks.has(AGREED) and _said(_recent(ui, 6), "想好了") and not StoryQuestLog.is_started(state, quest), "time to think: no promise or open quest")
 	# Again: agreed, through the one confirm.
 	await _use(tree, hall, BENCH, WORKSHOP)
 	_check(ui.is_asking() and _index(ui, "答应她") >= 0, "the bench again: she asks again")
 	ui.confirm_prompt.choice_buttons[_index(ui, "答应她")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("安敦不会知道"), "agreeing asked first through the one confirm: who will not know")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("替她瞒着安敦") and not ui.confirm_prompt.message.text.contains("不会知道"), "a promise of secrecy without predicting its outcome")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
 	_check(state.marks.get(AGREED, 0) == 1 and _said(_recent(ui, 6), "海崖道半腰"), "agreed: up the track off the 海崖道, after dark")
 	session.record_journal()
-	_check(StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"answer", "next: the night on the cliff")
+	_check(StoryQuestLog.is_active(state, quest) and StoryQuestLog.current_step(state, quest).step_id == &"shields", "next: the night on the cliff")
 	_check(_said(_ask(hall, livia, "旧盾"), "天黑以后"), "「旧盾」 now: after dark")
+	_check(quest.step(&"shields").objective.contains("十面盾") and quest.step(&"shields").target.zone_id == TOP, "the ten shields after dark")
 	# By day the cliff top is open, and empty.
 	var top: WorldMapController = await _up(tree, session)
 	_check(top != null and _first(session, TOP, LIVIA) == null, "by day: up the track, nobody on the cliff top")
@@ -178,12 +184,15 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 		return
 	await _use(tree, top, SHIELDS, TOP)
 	_check(_said(_recent(ui, 30), "十年，十面") and _said(_recent(ui, 30), "扔了出去") and state.marks.get(THROWN, 0) == 1, "ten years, ten shields; the cracked one thrown into the sea")
+	session.record_journal()
+	var answer: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest)
+	_check(answer.step_id == &"answer" and answer.objective.contains("入夜") and answer.objective.contains("火盆") and answer.target.zone_id == TOP, "the fire is waiting after dark, even if the player leaves and comes back")
 	await _use(tree, top, BRAZIER, TOP)
-	_check(_said(_recent(ui, 30), "没有船从西边来") and _said(_recent(ui, 30), "会里也不会知道"), "by the fire: no boat from the west in ten years")
-	_check(ui.is_asking() and _index(ui, "掩上门") >= 0 and _index(ui, "告辞") >= 0, "she asks: stay or go")
+	_check(_said(_recent(ui, 30), "没有船从西边来") and _said(_recent(ui, 30), "还得给他们漆鹰"), "by the fire: no boat from the west in ten years")
+	_check(ui.is_asking() and _index(ui, "掩上门") >= 0 and _index(ui, "到门外替她守火") >= 0, "she asks: stay or go")
 	ui.confirm_prompt.choice_buttons[_index(ui, "掩上门")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("「敛翼」") and ui.confirm_prompt.message.text.contains("一样强") and ui.confirm_prompt.message.text.contains("铁盾会的人不会知道"), "staying asked first through the one confirm: the move's new name, as strong; who will not know")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "掩上石屋的门，陪莉维娅等到风停吗？\n两种选择都不影响武学强度和门派关系。", "stay: equal stakes, no spoilers")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
@@ -210,12 +219,12 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_said(_ask(hall, livia, "鹰"), "收着的翅膀，也是鹰") and _said(_ask(hall, livia, "敛翼"), "和展翼是一招") and _said(_ask(hall, livia, "旧盾"), "海收着它"), "「鹰」: 「收着的翅膀，也是鹰」; 「敛翼」 hers; the old shield, gone")
 	await _use(tree, hall, BENCH, WORKSHOP)
 	_check(_said(_recent(ui, 4), "翅膀收在身侧") and not ui.is_asking(), "the bench after: a shield with its eagle's wings folded, nothing asked")
-	await _master(tree, session, hall)
+	await _master(tree, session, hall, EAGLE)
 
 
 ## A grown 铁盾会 disciple who agreed (TEST-ONLY: her two marks): at night on the cliff top, the shield
 ## thrown, the track down before an answer: nothing chosen; up again, she by the fire; 告辞: a fire kept
-## outside till dawn, the shard, 「展翼」 kept; 安敦's line, the same; her 「鹰」.
+## outside till dawn, the shard, 「展翼」 kept; 安敦's line about the paint; her 「鹰」.
 func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var ui: SharedGameplayUI = session.shared_ui()
@@ -242,10 +251,10 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	if top == null:
 		return
 	await _use(tree, top, BRAZIER, TOP)
-	_check(ui.is_asking() and _index(ui, "告辞") >= 0, "her question")
-	ui.confirm_prompt.choice_buttons[_index(ui, "告辞")].pressed.emit()
+	_check(ui.is_asking() and _index(ui, "到门外替她守火") >= 0, "her question")
+	ui.confirm_prompt.choice_buttons[_index(ui, "到门外替她守火")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("还叫「展翼」"), "告辞 asked first, naming the move kept")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "到石屋外头替莉维娅守火，等到天亮吗？\n两种选择都不影响武学强度和门派关系。", "leave: equal stakes, no spoilers")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
@@ -269,16 +278,16 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 		hall.place_player(HALL, MapPlaces.zone_spot(hall, HALL)) # TEST-ONLY: walked into his hall
 		await _beats(tree, session)
 		await _greet(tree, hall, andun)
-	_check(andun != null and not state.marks.has(HEARD) and not _said(_recent(ui, 8), AFTERTASTE), "the same dawn: 安敦 says nothing yet")
+	_check(andun != null and not state.marks.has(HEARD) and not _said(_recent(ui, 8), PAINT), "the same dawn: 安敦 says nothing yet")
 	_set_phase(session, &"morning") # TEST-ONLY
 	hall = await _workshop(tree, session)
 	var livia: NpcRuntimeState = _first(session, WORKSHOP, LIVIA)
 	_check(livia != null and _said(_ask(hall, livia, "鹰"), "崖上那十面，我明年不漆了"), "「鹰」: 「崖上那十面，我明年不漆了」")
-	await _master(tree, session, hall)
+	await _master(tree, session, hall, PAINT)
 
 
 ## 安敦 in his hall: his one line, once (TEST-ONLY: his call started as an arrival starts it).
-func _master(tree: SceneTree, session: WorldSessionController, hall: WorldMapController) -> void:
+func _master(tree: SceneTree, session: WorldSessionController, hall: WorldMapController, expected: String) -> void:
 	var ui: SharedGameplayUI = session.shared_ui()
 	var state: CharacterState = session.player_runtime().state
 	var andun: NpcRuntimeState = _first(session, HALL, ANDUN)
@@ -288,10 +297,10 @@ func _master(tree: SceneTree, session: WorldSessionController, hall: WorldMapCon
 	hall.place_player(HALL, MapPlaces.zone_spot(hall, HALL)) # TEST-ONLY: walked into his hall
 	await _beats(tree, session)
 	await _greet(tree, hall, andun)
-	_check(state.marks.get(HEARD, 0) == 1 and _said(_recent(ui, 8), AFTERTASTE), "安敦: 「%s」" % AFTERTASTE)
+	_check(state.marks.get(HEARD, 0) == 1 and _said(_recent(ui, 8), expected), "安敦: 「%s」" % expected)
 	var heard: int = ui.log_lines().size()
 	await _greet(tree, hall, andun)
-	_check(not _said(ui.log_lines().slice(heard), AFTERTASTE), "said once")
+	_check(not _said(ui.log_lines().slice(heard), expected), "said once")
 
 
 ## T2's marks by hand (TEST-ONLY: taught in livia_test): grown, of 铁盾会, 铁盾剑法 at 40, 「展翼」 learned;
