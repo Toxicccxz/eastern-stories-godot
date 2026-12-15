@@ -49024,8 +49024,8 @@ msgstr "El cliente parte una semilla entre los dientes y se arrima un poco al es
 msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
 msgstr "Compre pincel y tinta junto a la Puerta sur. Arriba, en la Taberna Taibai, hay una pared encalada. En Tianqiao hay pilares. Y en el Camino real de piedra azul, un templete."
 
-msgid "一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
-msgstr "Un ejemplar de la Gaceta de la Capital doblado por la mitad. La tinta todavía te mancha los dedos. Llévaselo al copista y podrás cambiarlo por el último número.\n"
+msgid "一张对折的京师邸报，油墨还沾手。随身带着，展开便能读到最新一期。\n"
+msgstr "Un ejemplar de la Gaceta de la Capital doblado por la mitad. La tinta todavía te mancha los dedos. Llévala contigo y despliégala para leer el último número.\n"
 
 msgid "西一门茶馆"
 msgstr "Casa de té de la Primera puerta oeste"

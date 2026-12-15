@@ -88700,7 +88700,7 @@ msgstr ""
 #. native:city/gazette long
 #: data/native/items.json
 msgid ""
-"一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
+"一张对折的京师邸报，油墨还沾手。随身带着，展开便能读到最新一期。\n"
 msgstr ""
 
 #. tiers.after_hint

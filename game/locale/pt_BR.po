@@ -49110,8 +49110,8 @@ msgstr "O freguês quebra uma semente com os dentes e se aproxima um pouco do es
 msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
 msgstr "Compre pincel e tinta junto ao Portão Sul. No andar de cima da Taverna Taibai tem uma parede caiada. Em Tianqiao tem pilares. E na estrada oficial de pedra azul tem um pavilhão."
 
-msgid "一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
-msgstr "Um exemplar da Gazeta da Capital dobrado ao meio. A tinta ainda suja os dedos. Leve ao copista para trocar pelo número mais recente.\n"
+msgid "一张对折的京师邸报，油墨还沾手。随身带着，展开便能读到最新一期。\n"
+msgstr "Um exemplar da Gazeta da Capital dobrado ao meio. A tinta ainda suja os dedos. Leve a gazeta com você e abra quando quiser ler a edição mais recente.\n"
 
 msgid "西一门茶馆"
 msgstr "Casa de chá do Primeiro Portão Oeste"

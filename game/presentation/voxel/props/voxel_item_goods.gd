@@ -552,6 +552,19 @@ func _cloth_strip(data: Dictionary) -> void:
 ## 纸, 符纸: a few loose sheets, the top one written on.
 func _paper(data: Dictionary) -> void:
 	var paper: String = _c(data, "paper", "e6c34a")
+	if data.get("style", "") == "printed":
+		# A folded sheet with a masthead, vertical columns and a vermilion stamp.
+		var ink: String = _c(data, "ink", "30241e")
+		_t(Vector3(0.015, -0.01, -0.02), Vector3(0.52, 0.72, 0.012), paper, Vector3(0, 0, 0.045))
+		_b(Vector3.ZERO, Vector3(0.52, 0.72, 0.012), paper)
+		_b(Vector3(0, 0.19, 0.01), Vector3(0.45, 0.012, 0.004), ink)
+		for i: int in 4:
+			_b(Vector3(-0.15 + i * 0.1, 0.27, 0.01), Vector3(0.065, 0.075, 0.004), ink)
+		for i: int in 7:
+			var length: float = 0.30 if i < 2 else 0.43 - (i % 3) * 0.03
+			_b(Vector3(-0.195 + i * 0.065, 0.14 - length * 0.5, 0.01), Vector3(0.018, length, 0.004), ink)
+		_b(Vector3(-0.16, -0.25, 0.01), Vector3(0.1, 0.1, 0.004), _c(data, "seal", "a3301f"))
+		return
 	for i: int in 3:
 		_t(Vector3(i * 0.02, -0.02 * i, -0.02 * i), Vector3(0.3, 0.7, 0.012), paper, Vector3(0, 0, -0.1 + i * 0.08))
 	if data.has("ink"):

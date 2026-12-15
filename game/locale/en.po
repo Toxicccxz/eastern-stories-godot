@@ -49187,8 +49187,8 @@ msgstr "The tea drinker cracks a seed and edges closer to the storyteller's dais
 msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
 msgstr "Buy a brush and ink inside the South Gate. There's a whitewashed wall upstairs at Taibai Tavern, a pillar at Tianqiao, and a pavilion on Bluestone Road."
 
-msgid "一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
-msgstr "A copy of the Capital Gazette folded in half. The ink still rubs off on your fingers. Any news copyist will trade it for the latest issue.\n"
+msgid "一张对折的京师邸报，油墨还沾手。随身带着，展开便能读到最新一期。\n"
+msgstr "A copy of the Capital Gazette folded in half. The ink still rubs off on your fingers. Keep it with you and unfold it to read the latest issue.\n"
 
 msgid "西一门茶馆"
 msgstr "First West Gate Teahouse"
