@@ -2484,6 +2484,11 @@ func bring_npc_home(point_id: StringName, home: WorldMapController) -> NpcRuntim
 		if spawn == null or marker == null or location == null or spawn.map_id != home.map_id():
 			return null
 		var alive: bool = npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD
+		# A street reset must not recall a guest in the middle of the night.
+		if alive and not spawn.night_zone.is_empty() and npc.world_location().zone_id == spawn.night_zone:
+			var pacing: PacingDefinition = GameContent.catalog().pacing()
+			if WorldMapNpcIdle.goes_home_at_night(spawn, pacing) and pacing.npc_idle.night_phases.has(day_phase_id()):
+				return null
 		# A fighting or senseless one does not leave (npc.c return_home()); nor one that
 		# follows the player every way (小娟), nor a summoned one.
 		if alive and (npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting() or map.npc_life.follows_every_way(npc)):

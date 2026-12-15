@@ -76,6 +76,8 @@ func _lodge(tree: SceneTree, session: WorldSessionController) -> void:
 	var map: WorldMapController = await _enter(tree, session, &"city.inn", &"city.inn.entry")
 	for i: int in ids.size():
 		_check(map.npcs.npc_at_point(ids[i]) == merchants[i] and merchants[i].exists_in_map and session.world_map_of(CITY).npcs.npc_at_point(ids[i]) == null, "same traveller inside: %s" % ids[i])
+	for point: StringName in ids:
+		_check(session.bring_npc_home(point, session.world_map_of(CITY)) == null, "a street reset leaves the guest asleep")
 	var snapshot: GameSaveSnapshot = Work.capture(session)
 	_check(snapshot != null, "can save while the traders lodge")
 	if snapshot != null:

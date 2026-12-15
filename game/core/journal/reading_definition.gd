@@ -55,8 +55,9 @@ func link(topics: Array[CodexTopicDefinition], chains: Array[JournalChainDefinit
 		for chain: JournalChainDefinition in chains:
 			for entry: JournalEntryDefinition in chain.entries:
 				if chain.key_of(entry) == journal_entry and chain.lore and entry.when == JournalEntryDefinition.When.MARK:
+					if once_mark != entry.key:
+						errors.append("readings: read mark differs from %s" % journal_entry)
 					line = entry.text
-					once_mark = entry.key
 		if line.is_empty():
 			errors.append("readings: invalid lore entry %s" % journal_entry)
 	for speaker: String in speakers:

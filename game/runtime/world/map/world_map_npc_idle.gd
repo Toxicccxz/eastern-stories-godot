@@ -45,6 +45,9 @@ var _leaving: Dictionary[StringName, bool] = {}
 var _set_off: bool = false
 ## No one comes out on a spot the player stands this near (they wait till the player moves on).
 const SPOT_CLEAR_PX: float = 48.0
+## A move to lodging changes the resident map in the save. Use a fixed 2D distance
+## (thirty tiles) to decide whether to walk to the exit, independent of either camera.
+const LODGING_WALK_PX: float = 960.0
 
 
 func _init(map: WorldMapController) -> void:
@@ -83,7 +86,7 @@ func advance(delta: float) -> void:
 			var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(npc.spawn_id)
 			if _ordinary(spawn):
 				var lodging: bool = not spawn.night_zone.is_empty() and npc.world_location().zone_id == spawn.night_zone
-				if (lodging or spawn.map_id == _map.map_id()) and _night_step(npc, body, not night if lodging else night, selected, tuning, walker):
+				if (lodging or spawn.map_id == _map.map_id()) and _night_step(npc, body, not night if lodging else night, selected, tuning, walker, not spawn.night_zone.is_empty()):
 					continue
 		if not npc.exists_in_map:
 			continue
@@ -271,7 +274,7 @@ static func _up(npc: NpcRuntimeState) -> bool:
 
 ## One tick of the night for one of the street's idle folk: true when it took the tick (the rest
 ## of the loop leaves it be), false when the day's ways go on (busy, or with the player).
-func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, selected: StringName, tuning: NpcIdleTuning, walker: WorldNpcWalker) -> bool:
+func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, selected: StringName, tuning: NpcIdleTuning, walker: WorldNpcWalker, changes_map: bool) -> bool:
 	var id: StringName = npc.character_id
 	if not night:
 		_leaving.erase(id)
@@ -281,6 +284,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 		return true
 	if not npc.exists_in_map:
 		return true
+	var nearby: bool = body.global_position.distance_to(_map.player_body.global_position) <= LODGING_WALK_PX if changes_map else _map.in_view(body.global_position)
 	if _leaving.has(id):
 		# A fight, a scene or a talk stopped it on the way: the day's ways till it is free again.
 		if not _free(npc):
@@ -288,7 +292,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 			return false
 		if bool(_leaving[id]) and walker.is_walking(id):
 			return true
-		if bool(_leaving[id]) or not _map.in_view(body.global_position):
+		if bool(_leaving[id]) or not nearby:
 			_go_in(npc)
 		return true
 	if not _free(npc) or id == selected or body.global_position.distance_to(_map.player_body.global_position) <= float(tuning.stop_reach_px):
@@ -296,7 +300,7 @@ func _night_step(npc: NpcRuntimeState, body: WorldCharacterBody2D, night: bool, 
 	if walker.is_strolling(id):
 		# Its few steps first.
 		return true
-	if not _map.in_view(body.global_position):
+	if not nearby:
 		_go_in(npc)
 		return true
 	if _set_off:
