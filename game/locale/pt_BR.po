@@ -49588,11 +49588,11 @@ msgstr "Quem é preso no Desfiladeiro da Pedra Amarela fica preso lá. Para que 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "No Desfiladeiro da Pedra Amarela, dentro de uma tenda, há um homem que comanda soldados. Pergunte a ele pela passagem."
 
-msgid "我连上了，你没连上。再来时，换一招打实了，手里就能多出一刀。七招是写给人看的。"
-msgstr "Eu encadeei, você não. Da próxima vez, mude de golpe e acerte em cheio. Vai sobrar mais um talho. Os sete golpes foram escritos para os outros verem."
+msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
+msgstr "Eu encadeei, você não. Mude de golpe no próximo talho da mesma rodada e vai ganhar mais um. Os sete golpes foram escritos para os outros verem."
 
-msgid "咱俩都没连上。换一招，还得打实了，才有下一刀。七招是写给人看的。"
-msgstr "Nem eu nem você conseguimos encadear. Tem que mudar de golpe e acertar em cheio para ganhar outro talho. Os sete golpes foram escritos para os outros verem."
+msgid "咱俩都没连上。下一刀换个招，打空了也能连。七招是写给人看的。"
+msgstr "Nem eu nem você conseguimos encadear. Mude de golpe no próximo talho. Mesmo se errar, vai encadear. Os sete golpes foram escritos para os outros verem."
 
 msgid "你连上了。多出来的那一刀，你可看清我手上怎么动了？七招是写给人看的。"
 msgstr "Você encadeou. Na hora daquele talho a mais, viu bem como mexi a mão? Os sete golpes foram escritos para os outros verem."
@@ -49603,8 +49603,8 @@ msgstr "Te dou seis rodadas. Se cobrar três turnos, dou meu aval. Mas, se o san
 msgid "血赔了一半，这买卖亏了。明晚再来。"
 msgstr "Pagou com metade do sangue. Mau negócio. Volte amanhã à noite."
 
-msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她专挑重招打你，没过明晚再来，不罚。"
-msgstr "Cobre três turnos de {npc}{:o} em seis rodadas e conserve mais da metade do sangue. Ela só usa golpes pesados. Se não conseguir, volte amanhã à noite, sem castigo."
+msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
+msgstr "Cobre três turnos de {npc}{:o} em seis rodadas e conserve mais da metade do sangue. Ela prefere golpes pesados. Se não conseguir, volte amanhã à noite, sem castigo."
 
 msgid "讨到手就算你的。可别光顾着数，忘了看我下一招。"
 msgstr "O que você cobrar é seu. Só não perca de vista o meu próximo golpe enquanto conta."
@@ -49642,8 +49642,8 @@ msgstr "Ao anoitecer, subir pela trilha no meio da Estrada da Falésia e examina
 msgid "莉维娅把旧盾扔进海里。风一起，十面盾一齐响了一声。"
 msgstr "Lívia jogou o velho escudo no mar. Veio uma rajada de vento e os dez escudos ressoaram ao mesmo tempo."
 
-msgid "进崖上的石屋，在火盆边坐一会儿。"
-msgstr "Entrar na casa de pedra no alto da falésia e sentar-se um pouco junto ao braseiro."
+msgid "入夜后进崖上的石屋，在火盆边坐一会儿。"
+msgstr "Ao anoitecer, entrar na casa de pedra no alto da falésia e sentar-se um pouco junto ao braseiro."
 
 msgid "夜里到翠柳湖南岸的乌篷船上，从船头解缆，撑到湖心后在风灯边坐下。"
 msgstr "À noite, subir a bordo do barco de toldo na margem sul do Lago dos Salgueiros Verdes. Soltar a amarra na proa, levar o barco com a vara até o meio do lago e sentar-se junto à lanterna de vento."

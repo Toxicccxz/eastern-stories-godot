@@ -18788,12 +18788,12 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.earned
 #: data/common/families.json
-msgid "我连上了，你没连上。再来时，换一招打实了，手里就能多出一刀。七招是写给人看的。"
+msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.not_earned
 #: data/common/families.json
-msgid "咱俩都没连上。换一招，还得打实了，才有下一刀。七招是写给人看的。"
+msgid "咱俩都没连上。下一刀换个招，打空了也能连。七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.player_earned
@@ -19159,7 +19159,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.row_hint
 #: data/common/families.json
-msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她专挑重招打你，没过明晚再来，不罚。"
+msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.goal.refuse_again
@@ -32449,7 +32449,7 @@ msgstr ""
 
 #. region.cliff_night/answer objective
 #: data/story/region_cliff_hut.json
-msgid "进崖上的石屋，在火盆边坐一会儿。"
+msgid "入夜后进崖上的石屋，在火盆边坐一会儿。"
 msgstr ""
 
 #. region.cliff_night/answer/stay text

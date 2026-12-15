@@ -34,7 +34,7 @@
 				{
 					"id": "answer",
 					"weight": "small",
-					"objective": "进崖上的石屋，在火盆边坐一会儿。",
+					"objective": "入夜后进崖上的石屋，在火盆边坐一会儿。",
 					"target": {
 						"map": "fanfang.cliff_hut",
 						"zone": "fanfang.cliff_hut_room",

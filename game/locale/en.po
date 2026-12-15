@@ -49665,11 +49665,11 @@ msgstr "Anyone caught at Yellow Rock Pass stays at the pass. Why bring food here
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "At Yellow Rock Pass a man commands troops from a tent. Ask him about the pass."
 
-msgid "我连上了，你没连上。再来时，换一招打实了，手里就能多出一刀。七招是写给人看的。"
-msgstr "I chained a cut. You didn't. Next time, switch moves and land the blow. That'll earn you another cut. The seven moves were written for people to look at."
+msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
+msgstr "I got a chain going. You didn't. Switch moves on the next cut in the same round and you'll earn another. The seven moves were written for people to look at."
 
-msgid "咱俩都没连上。换一招，还得打实了，才有下一刀。七招是写给人看的。"
-msgstr "Neither of us got a chain going. Switch moves and land the blow. That's how you earn the next cut. The seven moves were written for people to look at."
+msgid "咱俩都没连上。下一刀换个招，打空了也能连。七招是写给人看的。"
+msgstr "Neither of us got a chain going. Switch moves on your next cut. Even a miss will do. The seven moves were written for people to look at."
 
 msgid "你连上了。多出来的那一刀，你可看清我手上怎么动了？七招是写给人看的。"
 msgstr "You got a chain going. When you took that extra cut, did you see what my hands were doing? The seven moves were written for people to look at."
@@ -49680,7 +49680,7 @@ msgstr "Six rounds. Beg three beats back and I'll give you the nod. Let your blo
 msgid "血赔了一半，这买卖亏了。明晚再来。"
 msgstr "Half your blood gone. A poor bargain. Come back tomorrow night."
 
-msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她专挑重招打你，没过明晚再来，不罚。"
+msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
 msgstr "Beg three beats back from {npc} in six rounds. Keep your blood above half. She favors heavy moves. If you fall short, try again tomorrow night with no penalty."
 
 msgid "讨到手就算你的。可别光顾着数，忘了看我下一招。"
@@ -49719,8 +49719,8 @@ msgstr "After dark, take the path up from halfway along the Sea Cliff Road. Look
 msgid "莉维娅把旧盾扔进海里。风一起，十面盾一齐响了一声。"
 msgstr "Livia throws the old shield into the sea. A gust rises and all ten shields ring out as one."
 
-msgid "进崖上的石屋，在火盆边坐一会儿。"
-msgstr "Enter the stone hut on the cliff and sit by the brazier."
+msgid "入夜后进崖上的石屋，在火盆边坐一会儿。"
+msgstr "After dark, enter the stone hut on the cliff and sit by the brazier."
 
 msgid "夜里到翠柳湖南岸的乌篷船上，从船头解缆，撑到湖心后在风灯边坐下。"
 msgstr "At night, board the awning boat on the south shore of Green Willow Lake. Cast off at the bow, pole out to the middle of the lake and sit by the storm lantern."

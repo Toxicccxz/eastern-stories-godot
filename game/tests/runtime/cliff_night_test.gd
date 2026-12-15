@@ -186,7 +186,7 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_said(_recent(ui, 30), "十年，十面") and _said(_recent(ui, 30), "扔了出去") and state.marks.get(THROWN, 0) == 1, "ten years, ten shields; the cracked one thrown into the sea")
 	session.record_journal()
 	var answer: StoryQuestDefinition.Step = StoryQuestLog.current_step(state, quest)
-	_check(answer.step_id == &"answer" and answer.objective.contains("火盆") and answer.target.zone_id == TOP, "now sit at the fire")
+	_check(answer.step_id == &"answer" and answer.objective.contains("入夜") and answer.objective.contains("火盆") and answer.target.zone_id == TOP, "the fire is waiting after dark, even if the player leaves and comes back")
 	await _use(tree, top, BRAZIER, TOP)
 	_check(_said(_recent(ui, 30), "没有船从西边来") and _said(_recent(ui, 30), "还得给他们漆鹰"), "by the fire: no boat from the west in ten years")
 	_check(ui.is_asking() and _index(ui, "掩上门") >= 0 and _index(ui, "到门外替她守火") >= 0, "she asks: stay or go")

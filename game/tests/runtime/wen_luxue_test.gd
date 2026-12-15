@@ -72,6 +72,7 @@ func _test_data() -> void:
 	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_PLAYER_EARNED).begins_with("你连上了"), "she notices the player's extra hand without declaring a miss")
 	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_GUIDE_EARNED).begins_with("我连上了，你没连上"), "only the guide chained")
 	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_NOTHING_EARNED).begins_with("咱俩都没连上"), "neither chained")
+	_check(guide.not_earned.contains("打空了也能连") and not guide.earned.contains("打实"), "the changed move earns a beat even on a miss")
 	# The line.
 	var quest: StoryQuestDefinition = catalog.story_quest(QUEST)
 	_check(quest != null and quest.line == StoryQuestDefinition.LINE_REGION, "镖局的后院: a 地区 line")
