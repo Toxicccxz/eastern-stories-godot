@@ -204,6 +204,13 @@ func _test_looks() -> void:
 				missing.append(item.key)
 		_check(MartialChartPreference.style == style and _page.chart_view.style == style and _page.look_buttons[style].button_pressed and missing.is_empty(), "look %d: every entry drawn %s" % [style, missing])
 	_page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
+	var gender: StringName = _state.gender
+	for body: StringName in [CharacterState.GENDER_FEMALE, CharacterState.GENDER_MALE]:
+		_state.gender = body
+		_page.refresh()
+		_check(_page.chart_view.female == (body == CharacterState.GENDER_FEMALE), "经脉 uses the current player's seated portrait on refresh: %s" % body)
+	_state.gender = gender
+	_page.refresh()
 	_page._choose("skill:sword")
 	var jab: MartialChartNode = _page.chart_view.node("perform:fonxansword:swordjab")
 	_check(jab != null and jab.folded and jab.focus_mode == Control.FOCUS_NONE, "经脉: 封山剑法's 绝招 folded while 基本剑法 is chosen, no D-pad stop")

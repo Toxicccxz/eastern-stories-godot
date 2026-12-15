@@ -7,7 +7,9 @@ extends Button
 
 enum Style { SCROLL, MERIDIAN, PLUM }
 
-const PLAQUE_SIZE := Vector2(150, 38)
+const PLAQUE_SIZE := Vector2(150, 36)
+const SLIP_FONT_SIZE := 16
+const LABEL_FONT_SIZE := 17
 const GLYPH_RADIUS: float = 11.0
 ## A label beside a glyph: this far from the glyph's centre.
 const LABEL_GAP: float = 18.0
@@ -74,7 +76,7 @@ func _font() -> Font:
 
 
 func _font_size() -> int:
-	return get_theme_font_size("font_size", "Label")
+	return SLIP_FONT_SIZE if style == Style.SCROLL else LABEL_FONT_SIZE
 
 
 ## The label as drawn now (the level's digits, the language).
@@ -98,14 +100,11 @@ func _mapped() -> bool:
 
 
 func _text_colour() -> Color:
-	match entry.status:
-		MartialChart.Status.SEALED:
-			return UiPalette.DIM
-		MartialChart.Status.OPEN:
-			return UiPalette.MUTED
-	if chosen or _mapped():
-		return UiPalette.LANTERN
-	return UiPalette.BONE
+	if chosen or is_hovered() or has_focus():
+		return UiPalette.LIGHT_TEXT
+	if entry.status == MartialChart.Status.SEALED:
+		return Color("815d39")
+	return UiPalette.LACQUER if _mapped() else UiPalette.INK
 
 
 func _draw() -> void:
@@ -124,33 +123,22 @@ func _draw() -> void:
 			_draw_blossom(hot)
 
 
-# --- 谱: a small board -----------------------------------------------------------------------
+# --- 谱: an ink slip --------------------------------------------------------------------------
 
 func _draw_plaque(hot: bool) -> void:
 	var box := Rect2(Vector2.ZERO, size).grow(-1)
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
-	var face: Color = UiPalette.EBONY.lightened(0.08)
-	var edge: Color = UiPalette.OUTLINE
-	if learned and _mapped():
-		face = UiPalette.LACQUER_SIDE.lerp(UiPalette.EBONY, 0.25)
-	elif not learned:
-		face = UiPalette.INK.lerp(UiPalette.EBONY, 0.4)
 	if hot:
-		face = face.lightened(0.1)
-	if learned:
-		draw_rect(Rect2(box.position + Vector2(0, 3), box.size), UiPalette.EBONY_SIDE)
-		draw_rect(box, face)
-		draw_rect(box, edge, false, 2.0)
-		# A gilt rule along the top, brighter while chosen.
-		var gilt: Color = UiBlocks.GILT.lerp(UiPalette.LANTERN, 0.5 if hot else 0.0)
-		gilt.a = 0.85 if hot or _mapped() else 0.45
-		draw_rect(Rect2(box.position + Vector2(3, 3), Vector2(box.size.x - 6, 2)), gilt)
+		draw_rect(box, UiPalette.LACQUER)
+		draw_rect(box.grow(-3), Color("e6ad65"), false, 1)
+	elif not learned:
+		_dashed_rect(box.grow(-2), Color("ae8959"))
 	else:
-		_dashed_rect(box, UiPalette.DIM if entry.status == MartialChart.Status.OPEN else UiPalette.DIM.darkened(0.3))
+		draw_rect(box, Color("c661382a") if _mapped() else Color("dab97c55"))
+		draw_rect(Rect2(1, 6, 3, size.y - 12), UiPalette.LACQUER if _mapped() else Color("a6834d"))
+		draw_line(Vector2(1, size.y - 1), Vector2(size.x - 1, size.y - 1), Color("aa845666"))
 	if flash > 0.0:
-		var glow: Color = UiPalette.LANTERN
-		glow.a = flash * 0.55
-		draw_rect(box, glow)
+		draw_rect(box, Color(UiPalette.LANTERN, flash * 0.55))
 	var font: Font = _font()
 	var font_size: int = _font_size()
 	var baseline: float = (size.y + font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
@@ -166,9 +154,7 @@ func _draw_plaque(hot: bool) -> void:
 	_glyph_mark(Vector2(14, size.y / 2), hot)
 	draw_string(font, Vector2(26, baseline), name_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 34 - level_width, font_size, _text_colour())
 	if not level_text.is_empty():
-		draw_string(font, Vector2(size.x - 8 - level_width, baseline), level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiPalette.GOLD if learned else UiPalette.DIM)
-	if chosen:
-		_seal(Vector2(size.x - 4, 2), 1.0)
+		draw_string(font, Vector2(size.x - 8 - level_width, baseline), level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _text_colour())
 
 
 ## The little mark at a board's left: what the entry is.
@@ -191,14 +177,6 @@ func _glyph_mark(at: Vector2, hot: bool) -> void:
 		var halo: Color = UiPalette.LANTERN
 		halo.a = 0.25 + 0.15 * sin(clock * 4.0)
 		draw_circle(at, 9, halo)
-
-
-## A cinnabar seal in the corner of the chosen board.
-func _seal(corner: Vector2, amount: float) -> void:
-	var side: float = 14.0 * amount
-	var rect := Rect2(corner - Vector2(side, 0), Vector2(side, side))
-	draw_rect(rect, Color("b8321f"))
-	draw_rect(rect.grow(-3), Color("e9d6b0"), false, 1.0)
 
 
 func _dashed_rect(box: Rect2, colour: Color) -> void:
@@ -281,11 +259,9 @@ func _side_label(centre: Vector2, hot: bool) -> void:
 	var width: float = font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var baseline: float = centre.y + (font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
 	var x: float = centre.x - GLYPH_RADIUS - LABEL_GAP + 8 - width if flip else centre.x + GLYPH_RADIUS + LABEL_GAP - 8
-	if hot:
-		var back: Color = UiPalette.INK
-		back.a = 0.7
-		draw_rect(Rect2(Vector2(x - 4, centre.y - 12), Vector2(width + 8, 24)), back)
-	draw_string_outline(font, Vector2(x, baseline), text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(UiPalette.OUTLINE, 0.85))
+	# Mask the branch or meridian behind each name, including an unselected one.
+	var paper := Color("f7e8c4e6")
+	draw_rect(Rect2(Vector2(x - 3, centre.y - 12), Vector2(width + 6, 24)), UiPalette.LACQUER if hot else paper)
 	draw_string(font, Vector2(x, baseline), text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _text_colour())
 
 

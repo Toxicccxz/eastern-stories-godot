@@ -28,6 +28,10 @@ const LOOKS_TITLE: String = "武学谱"
 # TRANSLATORS: the 武学谱's three looks, as tabs: 谱 (columns of boards), 经脉 (a seated figure's meridians), 梅枝 (a plum branch).
 const LOOK_NAMES: Array[String] = ["谱", "经脉", "梅枝"]
 
+const Scroll := preload("res://ui/world/martial_scroll.gd")
+var _scroll := Scroll.new()
+var _looks_title := Label.new()
+
 ## 下一步 over the tree.
 var steps_box: PanelContainer
 ## The 武学谱's looks (MartialChartPreference.Value order).
@@ -140,10 +144,11 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 	steps_box = PanelContainer.new()
 	steps_box.name = "Steps"
-	steps_box.theme_type_variation = &"BannerPanel"
 	add_child(steps_box)
 	steps_text = RichTextLabel.new()
 	steps_text.name = "StepsText"
+	steps_text.add_theme_color_override("default_color", UiPalette.LIGHT_TEXT)
+	steps_text.add_theme_font_size_override("normal_font_size", 17)
 	steps_text.bbcode_enabled = true
 	steps_text.fit_content = true
 	steps_text.scroll_active = false
@@ -152,29 +157,26 @@ func _init() -> void:
 	steps_box.add_child(steps_text)
 	var body := HBoxContainer.new()
 	body.name = "Body"
-	body.add_theme_constant_override("separation", 10)
+	body.add_theme_constant_override("separation", 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(body)
 	var tree_well := PanelContainer.new()
 	tree_well.name = "TreeWell"
-	tree_well.theme_type_variation = &"WellPanel"
 	tree_well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tree_well.size_flags_stretch_ratio = 2.3
+	tree_well.size_flags_stretch_ratio = 2.04
 	body.add_child(tree_well)
 	var tree_rows := VBoxContainer.new()
 	tree_rows.name = "TreeRows"
-	tree_rows.add_theme_constant_override("separation", 6)
+	tree_rows.add_theme_constant_override("separation", 23)
 	tree_well.add_child(tree_rows)
 	var switch_row := HBoxContainer.new()
 	switch_row.name = "Looks"
 	switch_row.add_theme_constant_override("separation", 4)
 	tree_rows.add_child(switch_row)
-	var looks_title := Label.new()
-	looks_title.name = "LooksTitle"
-	looks_title.text = LOOKS_TITLE
-	looks_title.theme_type_variation = &"HeadingLabel"
-	looks_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	switch_row.add_child(looks_title)
+	_looks_title.name = "LooksTitle"
+	_looks_title.text = LOOKS_TITLE
+	_looks_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	switch_row.add_child(_looks_title)
 	var looks := ButtonGroup.new()
 	for style: int in LOOK_NAMES.size():
 		var look := Button.new()
@@ -182,8 +184,9 @@ func _init() -> void:
 		look.text = LOOK_NAMES[style]
 		look.toggle_mode = true
 		look.button_group = looks
-		look.theme_type_variation = &"TabButton"
-		look.custom_minimum_size = Vector2(64, 34)
+		look.set_meta(TitleMenuFx.NO_ARROW, true)
+		look.custom_minimum_size = Vector2(78, 40)
+		Scroll.button(look)
 		look.pressed.connect(_switch_look.bind(style))
 		switch_row.add_child(look)
 		look_buttons.append(look)
@@ -201,7 +204,6 @@ func _init() -> void:
 	chart_scroll.add_child(chart_view)
 	card = PanelContainer.new()
 	card.name = "Card"
-	card.theme_type_variation = &"WellPanel"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = 290
 	body.add_child(card)
@@ -219,23 +221,27 @@ func _init() -> void:
 	var rows := VBoxContainer.new()
 	rows.name = "Rows"
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", 6)
+	rows.add_theme_constant_override("separation", 5)
 	card_scroll.add_child(rows)
 	_card_rows = rows
 	_into = rows
 	card_kind = _label("Kind")
-	card_kind.add_theme_color_override("font_color", UiPalette.MUTED)
+	Scroll.kind_label(card_kind)
 	card_title = _label("Title")
-	card_title.theme_type_variation = &"HeadingLabel"
+	_headings()
 	card_level = _label("Level")
+	Scroll.lettering(card_level, Color("873a1f"))
 	card_bar = ProgressBar.new()
 	card_bar.name = "LevelBar"
 	card_bar.show_percentage = false
-	card_bar.custom_minimum_size = Vector2(0, 12)
-	GameTheme.dress_bar(card_bar, UiPalette.GOLD)
+	card_bar.custom_minimum_size = Vector2(0, 7)
+	card_bar.add_theme_stylebox_override("background", Scroll.Paper.box(Color("cbb183"), Color("b99866")))
+	card_bar.add_theme_stylebox_override("fill", Scroll.Paper.box(UiPalette.LACQUER, UiPalette.LACQUER, 0))
 	rows.add_child(card_bar)
 	card_lines = RichTextLabel.new()
 	card_lines.name = "Lines"
+	card_lines.add_theme_color_override("default_color", Scroll.PEN)
+	card_lines.add_theme_font_size_override("normal_font_size", 17)
 	card_lines.bbcode_enabled = true
 	card_lines.fit_content = true
 	card_lines.scroll_active = false
@@ -250,7 +256,7 @@ func _init() -> void:
 	_build_cultivation(rows)
 	_into = rows
 	card_summary = _label("Summary")
-	card_summary.add_theme_color_override("font_color", UiPalette.MUTED)
+	Scroll.lettering(card_summary, UiPalette.INK_SOFT, 16)
 	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log,
 	# and these lines are there already.
 	feedback = _label("LastLines")
@@ -270,6 +276,17 @@ func _init() -> void:
 	progress = TrainingProgress.new()
 	rows.add_child(progress)
 	progress.finished.connect(_run_finished)
+	Scroll.lettering(progress.status)
+	Scroll.button(progress.stop_button)
+	for bar: ScrollBar in [card_scroll.get_v_scroll_bar(), chart_scroll.get_v_scroll_bar(), chart_scroll.get_h_scroll_bar()]:
+		Scroll.scroll_bar(bar)
+	add_child(_scroll)
+	_scroll.bind_panels(body, tree_well, card, steps_box)
+
+
+func _headings() -> void:
+	Scroll.heading(_looks_title, 39)
+	Scroll.heading(card_title, 37)
 
 
 ## 修炼: the 打坐, 加力, 冥思 and 修行 rows, on the 内力上限 card.
@@ -312,7 +329,7 @@ func _build_cultivation(parent: Container) -> void:
 	exercise.add_child(exercise_target)
 	var enforce_title: Label = _label("EnforceTitle")
 	enforce_title.text = "加力"
-	enforce_title.add_theme_color_override("font_color", UiPalette.GOLD)
+	Scroll.lettering(enforce_title, UiPalette.LACQUER)
 	var enforce := HBoxContainer.new()
 	enforce.name = "Enforce"
 	enforce.add_theme_constant_override("separation", 8)
@@ -327,7 +344,7 @@ func _build_cultivation(parent: Container) -> void:
 	enforce_button.pressed.connect(_enforce)
 	var meditate_title: Label = _label("MeditateTitle")
 	meditate_title.text = "冥思"
-	meditate_title.add_theme_color_override("font_color", UiPalette.GOLD)
+	Scroll.lettering(meditate_title, UiPalette.LACQUER)
 	mana_text = _stat_line("Mana")
 	mana_cap_text = _label("ManaCap")
 	var meditate_cost: Label = _label("MeditateCost")
@@ -341,7 +358,7 @@ func _build_cultivation(parent: Container) -> void:
 	meditate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.MEDITATE))
 	var respirate_title: Label = _label("RespirateTitle")
 	respirate_title.text = "修行"
-	respirate_title.add_theme_color_override("font_color", UiPalette.GOLD)
+	Scroll.lettering(respirate_title, UiPalette.LACQUER)
 	atman_text = _stat_line("Atman")
 	atman_cap_text = _label("AtmanCap")
 	var respirate_cost: Label = _label("RespirateCost")
@@ -353,6 +370,14 @@ func _build_cultivation(parent: Container) -> void:
 	# TRANSLATORS: the 武学 page's button that does 修行 again and again until something stops it.
 	respirate_run_button = _button(respirate_amount.get_parent(), "RespirateRunButton", "连续修行")
 	respirate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.RESPIRATE))
+	for spin: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
+		Scroll.number(spin)
+	Scroll.button(exercise_target)
+	exercise_target.add_theme_constant_override("modulate_arrow", 1)
+	for single: Button in [exercise_button, meditate_button, respirate_button]:
+		Scroll.button(single, UiPalette.LACQUER)
+	for repeated: Button in [exercise_run_button, meditate_run_button, respirate_run_button]:
+		Scroll.button(repeated, Scroll.JADE)
 
 
 func configure(session: WorldSessionController) -> void:
@@ -377,7 +402,9 @@ func _notification(what: int) -> void:
 		_viewport = null
 	elif what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
 		_label_exercise_targets()
+		_headings()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
+		_scroll.unroll()
 		# Each time the page is opened the tree draws itself out again.
 		chart_view.replay_reveal()
 		_queue_wire()
@@ -461,6 +488,7 @@ func refresh() -> void:
 	for style: int in look_buttons.size():
 		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
 		look_buttons[style].disabled = running
+	chart_view.female = state.gender == CharacterState.GENDER_FEMALE
 	chart_view.set_style(MartialChartPreference.style as MartialChartView.Style)
 	chart_view.show_chart(chart, chosen)
 	if chart_view.canvas() != before:
@@ -486,6 +514,10 @@ func _rest_the_scroll() -> void:
 	var at: Vector2 = chart_view.preferred_scroll(chart_scroll.size)
 	chart_scroll.scroll_horizontal = int(at.x)
 	chart_scroll.scroll_vertical = int(at.y)
+	# In a wider translation the selected label can be beyond the centred view.
+	var item: MartialChartNode = chart_view.node(chosen)
+	if item != null and chart_scroll.is_visible_in_tree():
+		chart_scroll.ensure_control_visible(item)
 
 
 ## The entry chosen when the page first opens: the one 下一步 is about, else the first learned special skill.
@@ -643,6 +675,8 @@ func _choose(key: String) -> void:
 	_fill_card()
 	if other:
 		_show_card_top()
+		if is_visible_in_tree():
+			_scroll.turn_card(card_scroll)
 
 
 ## Pressing an entry (click, the pad's confirm) takes the focus to its card; a card with nothing
@@ -662,9 +696,9 @@ func _on_entry_pressed(key: String) -> void:
 func _card_entry() -> Control:
 	var row: HFlowContainer = action_rows.get(chosen)
 	if row != null:
-		for child: Node in row.get_children():
-			if child is Button and (child as Button).visible and not (child as Button).disabled:
-				return child as Button
+		var first: Control = FocusNav.first_focusable(row)
+		if first != null:
+			return first
 	if cultivation.visible and not exercise_button.disabled:
 		return exercise_button
 	if guide_button.visible and not guide_button.disabled:
@@ -882,7 +916,7 @@ func _skill_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedSt
 	if item.kind == MartialChart.Kind.SPECIAL and item.status == MartialChart.Status.LEARNED and item.mapped_uses.is_empty():
 		# TRANSLATORS: the 武学谱 card of a learned special skill enabled for nothing.
 		lines.append(tr("还没激发：激发了才会在战斗里用上它。"))
-	var gold: String = UiPalette.GOLD.to_html(false)
+	var gold: String = UiPalette.LACQUER.to_html(false)
 	for teacher: StringName in item.teachers:
 		var npc: NpcDefinition = catalog.npc(teacher)
 		if npc == null:
@@ -1011,9 +1045,31 @@ func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[Player
 		flow.add_theme_constant_override("v_separation", 8)
 		card_actions.add_child(flow)
 		action_rows[key] = flow
+		# Stack a mapped use's three actions together. The D-pad still walks
+		# practice → continuous → disable before moving to the next use.
+		var stack: VBoxContainer
+		var uses: int = 0
 		for action: String in placed[key]:
+			if action.begins_with("practice:"):
+				uses += 1
+		for action: String in placed[key]:
+			var kind: String = action.get_slice(":", 0)
+			if kind == "practice" and uses > 1:
+				stack = VBoxContainer.new()
+				stack.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+				stack.custom_minimum_size.x = 156
+				stack.add_theme_constant_override("separation", 6)
+				flow.add_child(stack)
+			elif kind != "practice_run" and kind != "disable":
+				stack = null
 			_action_entry[action] = key
-			buttons[action] = _button(flow, action.replace(":", "_"), "")
+			var parent: Node = stack if stack != null else flow
+			var fill: Color = Scroll.TAN
+			if kind in ["practice", "enable"]:
+				fill = UiPalette.LACQUER
+			elif kind == "practice_run":
+				fill = Scroll.JADE
+			buttons[action] = _button(parent, action.replace(":", "_"), "", fill)
 			buttons[action].pressed.connect(_act.bind(action))
 	for book: PlayerInventoryRowProjection in books:
 		var action: String = "study:%s" % book.item_instance_id
@@ -1251,6 +1307,7 @@ func _cost_box(node_name: String) -> SpinBox:
 func _stat_line(node_name: String) -> StatCell:
 	var cell := StatCell.new(node_name)
 	cell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Scroll.lettering(cell)
 	_into.add_child(cell)
 	return cell
 
@@ -1260,14 +1317,17 @@ func _label(node_name: String) -> Label:
 	if not node_name.is_empty():
 		label.name = node_name
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if _into != self:
+		Scroll.lettering(label)
 	_into.add_child(label)
 	return label
 
 
-func _button(parent: Node, node_name: String, text: String) -> Button:
+func _button(parent: Node, node_name: String, text: String, fill: Color = Scroll.TAN) -> Button:
 	var button := Button.new()
 	button.name = node_name
 	button.text = text
 	button.custom_minimum_size = Vector2(80, 40)
+	Scroll.button(button, fill)
 	parent.add_child(button)
 	return button
