@@ -1,6 +1,8 @@
 extends RefCounted
 ## 江湖初见. Static layers are recorded once by their controls. Only the falling leaves
 ## need to be painted anew each frame. All texture and landscape noise is local to the art.
+const BRASS := Color("ae7c43")
+const SHEET := Rect2(34, 32, 1212, 656)
 
 
 static func grad(c: Control, r: Rect2, a: Color, b: Color, vertical := false) -> void:
@@ -22,16 +24,59 @@ static func line(c: Control, x: float, y: float, w: float, col: Color) -> void:
 
 
 static func backdrop(c: Control) -> void:
-	grad(c, Rect2(Vector2.ZERO, c.size), Color("0e191cfe"), Color("15293381"))
-	grad(c, Rect2(Vector2.ZERO, c.size), Color("0b242624"), Color("0b171bdf"), true)
+	grad(c, Rect2(Vector2.ZERO, c.size), Color("23160fd4"), Color("251e16ad"))
+	grad(c, Rect2(Vector2.ZERO, c.size), Color("efac5702"), Color("190f0aa2"), true)
 
 
-static func rules(c: Control) -> void:
-	line(c, 339, 162, 255, Color("c69c58"))
-	for side: int in [23, 696]:
-		c.draw_line(Vector2(50, side), Vector2(1230, side), Color("dfb36383"), 1)
-		for j: int in [40, 1240]:
-			diamond(c, Vector2(j, side), 5, Color("c69c58"))
+static func paper(c: Control) -> void:
+	var shadow := Rect2(SHEET.position + Vector2(3, 8), SHEET.size)
+	for i: int in 10:
+		c.draw_rect(shadow.grow(i * 1.7), Color(0, 0, 0, 0.043))
+	c.draw_rect(SHEET.grow(11), Color("3a281a"))
+	c.draw_rect(SHEET.grow(8), Color("956a38"))
+	c.draw_rect(SHEET.grow(4), Color("c7a462"), false, 2)
+	c.draw_rect(SHEET.grow(1), Color("785432"))
+	grad(c, SHEET, Color("edd7ad"), Color("fbf0d3"), true)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 174
+	var inner := Rect2i(SHEET.grow(-1))
+	for i: int in 8900:
+		var pos := Vector2(rng.randi_range(inner.position.x, inner.end.x - 3), rng.randi_range(inner.position.y, inner.end.y - 1))
+		c.draw_rect(Rect2(pos, Vector2(rng.randi_range(1, 4), rng.randi_range(1, 2))), Color("81440e12") if i % 2 else Color("fff7e337"))
+	_mist(c)
+	_edges(c)
+	line(c, 339, 162, 255, BRASS)
+
+
+## Three washed ridges fade out before they reach the writing.
+static func _mist(c: Control) -> void:
+	var shades: Array[Color] = [Color("80764922"), Color("49594d30"), Color("3753533a")]
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.008
+	for k: int in shades.size():
+		noise.seed = 158 + k
+		for x: int in range(392, 1229, 3):
+			var ridge: float = 225 - k * 64 + noise.get_noise_1d(x) * 114 + sin(x * 0.024 + k * 4) * 41
+			var h: float = maxf(0.0, floorf(smoothstep(392, 729, x) * ridge))
+			c.draw_rect(Rect2(x, 672 - h, 3, h), shades[k])
+		grad(c, Rect2(50, 501 + k * 40, 1180, 171 - k * 40), Color("faebcf00"), Color("fff2d6b2"), true)
+
+
+static func _edges(c: Control) -> void:
+	var center: Vector2 = SHEET.get_center()
+	var half: Vector2 = SHEET.size * 0.5
+	for side: int in [-1, 1]:
+		grad(c, Rect2(center.x + side * half.x, SHEET.position.y, -side * 49, SHEET.size.y), Color("9151244b"), Color("c69e5c00"))
+		grad(c, Rect2(SHEET.position.x, center.y + side * half.y, SHEET.size.x, -side * 31), Color("91512432"), Color("c69e5c00"), true)
+		for end: int in [-1, 1]:
+			var corner := Vector2(side, end)
+			c.draw_set_transform(center + half * corner, 0, -corner)
+			c.draw_polyline(PackedVector2Array([Vector2(11, 62), Vector2(11, 30), Vector2(31, 30), Vector2(31, 11), Vector2(62, 11)]), Color("95683c"), 3)
+			c.draw_rect(Rect2(16, 16, 10, 10), Color("95683c"), false, 2)
+			c.draw_rect(Rect2(20, 20, 3, 3), BRASS)
+	c.draw_set_transform(Vector2.ZERO)
+	c.draw_rect(SHEET.grow(-11), Color("a27e4d"), false, 1)
+	c.draw_rect(SHEET.grow(-15), Color("bd9d66"), false, 1)
 
 
 static func mask(c: Control) -> void:
@@ -123,15 +168,15 @@ static func dice(c: Control) -> void:
 
 
 static func clouds(c: Control) -> void:
-	var col := Color("dcb46ab2")
+	var col := BRASS
 	for d: int in [-1, 1]:
 		c.draw_set_transform(Vector2(255, 49), 0, Vector2(d, 1))
 		c.draw_polyline(PackedVector2Array([Vector2(18, 0), Vector2(39, 0), Vector2(39, -7), Vector2(31, -7), Vector2(31, -14), Vector2(46, -14), Vector2(46, -7), Vector2(63, -7), Vector2(63, 0), Vector2(78, 0)]), col, 2)
 		c.draw_line(Vector2(47, 0), Vector2(55, 0), col, 2)
 		c.draw_line(Vector2(25, 7), Vector2(64, 7), col, 2)
 		c.draw_line(Vector2(35, 14), Vector2(50, 14), col, 2)
-		grad(c, Rect2(78, -1, 177, 2), col, Color("dcb46a00"))
+		grad(c, Rect2(78, -1, 177, 2), col, Color(col, 0))
 	c.draw_set_transform(Vector2.ZERO)
 	diamond(c, Vector2(255, 49), 11, col)
-	diamond(c, Vector2(255, 49), 8, Color("122025"))
+	diamond(c, Vector2(255, 49), 8, UiPalette.PAPER)
 	diamond(c, Vector2(255, 49), 5, Color("ce4a2d"))
