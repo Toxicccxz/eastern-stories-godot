@@ -49588,5 +49588,239 @@ msgstr "Quem é preso no Desfiladeiro da Pedra Amarela fica preso lá. Para que 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "No Desfiladeiro da Pedra Amarela, dentro de uma tenda, há um homem que comanda soldados. Pergunte a ele pela passagem."
 
+msgid "菜摊 · 看看"
+msgstr "Banca de verduras · Olhar"
+
+msgid "面人摊 · 看看"
+msgstr "Banca de bonecos de massa · Olhar"
+
+msgid "面狮子 · 请师傅补腿"
+msgstr "Leão de massa · Pedir que consertem a pata"
+
+msgid "山药蛋 · 帮忙拾起"
+msgstr "Inhames · Ajudar a recolher"
+
+msgid "酒馆"
+msgstr "Taberna"
+
+msgid "米铺"
+msgstr "Loja de arroz"
+
+msgid "陶铺"
+msgstr "Olaria"
+
+msgid "面狮子"
+msgstr "Leão de massa"
+
+msgid "请师傅补腿"
+msgstr "Pedir que consertem a pata"
+
+msgid "孩子攥着半截面腿，不敢朝摊上看。\n你替孩子开了口。老人接过狮子，捻了条新腿，又给它添了一对翅膀。\n孩子悄声说：“西门那只也站着。你去瞧瞧，它可没有翅膀！”\n"
+msgstr "O menino aperta meia pata de massa na mão, sem coragem de olhar para a banca.\nVocê pede por ele. O velho pega o leão, enrola uma pata nova e ainda põe um par de asas.\n\"O do Portão Oeste também fica de pé\", sussurra o menino. \"Vai lá ver! Aquele não tem asas!\"\n"
+
+msgid "面人摊"
+msgstr "Banca de bonecos de massa"
+
+msgid "孩子举着面狮子跑过，新补的那条腿还是白的。\n"
+msgstr "O menino passa correndo com o leão erguido. A pata nova ainda está branca.\n"
+
+msgid "帮忙拾起"
+msgstr "Ajudar a recolher"
+
+msgid "筐底松了，山药蛋骨碌碌滚了一地。\n你把摊底下的山药蛋捡到她兜起的围裙里。菜农挑了颗顶圆的塞给你：“拿去，别叫它又跑了！”\n"
+msgstr "O fundo do cesto cede e os inhames rolam para todo lado.\nVocê pega os que foram parar debaixo da banca e põe no avental que a lavradora estende. Ela lhe dá o mais redondo. \"Tome! Não deixe esse fugir de novo!\"\n"
+
+msgid "菜摊"
+msgstr "Banca de verduras"
+
+msgid "菜摊下只剩个空筐，筐底用新麻绳扎过了。\n"
+msgstr "Só resta um cesto vazio debaixo da banca, o fundo amarrado com corda de cânhamo nova.\n"
+
+msgid "酒馆伙计"
+msgstr "Ajudante da taberna"
+
+msgid "他把酒袋一个个倒悬着，底下铺了一层干灰。\n"
+msgstr "Ele pendura os odres de boca para baixo sobre uma camada de cinza seca.\n"
+
+msgid "酒馆伙计说道：漏一滴，灰上就有个坑。\n"
+msgstr "O ajudante diz: \"Se vazar uma gota, fica um buraco na cinza.\"\n"
+
+msgid "铁匠拿两片薄绸试剪，剪下的碎花落了一鞋面。\n"
+msgstr "O ferreiro testa a tesoura em duas camadas de seda fina. Retalhos de flores cobrem os sapatos dele.\n"
+
+msgid "铁匠说道：老姚家的剪子，连根丝也不能挂。\n"
+msgstr "O ferreiro diz: \"A tesoura do velho Yao não pode puxar nem um fio.\"\n"
+
+msgid "掌柜坐不住，隔一会儿便踮脚望望北门外的天色。\n"
+msgstr "O dono do armazém não sossega. Vive na ponta dos pés, espiando o céu além do Portão Norte.\n"
+
+msgid "杂货铺掌柜说道：山那头要是落雨，蓑衣就不够卖了。\n"
+msgstr "O dono diz: \"Se chover do outro lado do monte, vai faltar capa de palha.\"\n"
+
+msgid "布庄掌柜"
+msgstr "Comerciante de tecidos"
+
+msgid "她左腕上缠着一截布头，客人一来就解下来让人摸。\n"
+msgstr "A cada freguês, ela desenrola uma amostra do pulso esquerdo e a dá para apalpar.\n"
+
+msgid "布庄掌柜说道：摸摸这经纬，过几回水才更软呢。\n"
+msgstr "A comerciante diz: \"Sinta a trama. Com umas lavagens fica mais macia ainda.\"\n"
+
+msgid "酒楼伙计"
+msgstr "Garçom"
+
+msgid "他臂上搭着块白手巾，眼睛却盯着对街。\n"
+msgstr "Leva um pano branco no braço e não tira os olhos do outro lado da rua.\n"
+
+msgid "酒楼伙计说道：染坊的蓝布一收，就该下第二锅面了。\n"
+msgstr "O garçom diz: \"Quando recolhem o pano azul na tinturaria, é hora da segunda panela de macarrão.\"\n"
+
+msgid "书肆主人"
+msgstr "Livreiro"
+
+msgid "老人用镇纸压着一摞书，最上头那本摊在膝上。\n"
+msgstr "Um peso segura a pilha de livros do velho. O de cima está aberto no colo.\n"
+
+msgid "书肆主人说道：风一吹就翻页，比我读得快。\n"
+msgstr "O livreiro diz: \"Lá vai o vento virando a página. Lê mais depressa que eu.\"\n"
+
+msgid "染坊伙计"
+msgstr "Ajudante da tinturaria"
+
+msgid "她的指甲染成了深蓝色，手上一把头绳却红得发亮。\n"
+msgstr "As unhas dela estão tingidas de azul-escuro. Os cordões de cabelo na mão brilham de tão vermelhos.\n"
+
+msgid "染坊伙计说道：头绳晾干了，别让它挨着湿布！\n"
+msgstr "A ajudante diz: \"Os cordões já secaram. Não deixe encostar no pano molhado!\"\n"
+
+msgid "她眼神极好，隔着柜台就看见你袖口的线头。\n"
+msgstr "Do outro lado do balcão, ela enxerga um fio solto na sua manga.\n"
+
+msgid "杂货铺掌柜说道：出门在外，少根针也叫人为难。\n"
+msgstr "A dona diz: \"Na estrada, até a falta de uma agulha pode dar trabalho.\"\n"
+
+msgid "米铺伙计"
+msgstr "Ajudante da loja de arroz"
+
+msgid "他刚把木斗刮平，一股荷叶的清香从柜下冒出来。\n"
+msgstr "Mal ele acaba de rasar a medida de arroz, sobe debaixo do balcão um cheiro de folhas de lótus.\n"
+
+msgid "米铺伙计说道：湖边来的鲜荷叶，焐一路也不干。\n"
+msgstr "O ajudante diz: \"Folhas frescas do lago. O arroz não resseca na viagem.\"\n"
+
+msgid "南北货掌柜"
+msgstr "Comerciante de mantimentos"
+
+msgid "掌柜把胡饼立在一排圆滚滚的山药蛋中间。\n"
+msgstr "Ele põe os pães chatos de pé entre inhames redondinhos.\n"
+
+msgid "南北货掌柜说道：谁说南北货都得走远路？这筐才过南门。\n"
+msgstr "O comerciante diz: \"Quem disse que tudo vem de longe? Este cesto acabou de passar pelo Portão Sul.\"\n"
+
+msgid "她把糖罐搁得低，正好够小孩子扒着看。\n"
+msgstr "Deixa o pote de doces bem na altura dos olhos das crianças.\n"
+
+msgid "杂货铺掌柜说道：看归看，别把鼻尖贴上去。\n"
+msgstr "A dona diz: \"Pode olhar à vontade, só não encoste o nariz no pote.\"\n"
+
+msgid "陶匠"
+msgstr "Oleiro"
+
+msgid "陶匠屈起指节，挨个敲过一排陶壶。\n"
+msgstr "O oleiro bate com o nó do dedo em cada jarro de barro.\n"
+
+msgid "陶匠说道：声音脆的挑走，哑的留下栽葱。\n"
+msgstr "O oleiro diz: \"Leve um que soe claro. Nos de som abafado eu planto cebolinha.\"\n"
+
+msgid "捏面人的"
+msgstr "Artesão de bonecos de massa"
+
+msgid "老人用一把小竹片，三两下便挑出一圈狮子鬃毛。\n"
+msgstr "Com uns toques de uma lasca de bambu, o velho forma a juba do leão.\n"
+
+msgid "捏面人的说道：照西门那尊捏的，连额头的记号都有。\n"
+msgstr "O artesão diz: \"Igual ao do Portão Oeste, até a marca na testa.\"\n"
+
+msgid "卖艺人"
+msgstr "Artista de rua"
+
+msgid "汉子卷起袖口，赤手站在一块磨白了边的毯子上。\n"
+msgstr "De mangas arregaçadas e mãos vazias, ele está num tapete com as bordas gastas e brancas.\n"
+
+msgid "卖艺人说道：乔阴柳家的外八套，诸位给掌掌眼！\n"
+msgstr "O artista anuncia: \"As oito formas externas dos Liu de Sombra Alta! Vejam o que acham!\"\n"
+
+msgid "抱着面狮子的孩子"
+msgstr "Menino com um leão de massa"
+
+msgid "孩子捧着面狮子，两眼盯着它的前爪。\n"
+msgstr "O menino segura o leão sem tirar os olhos da pata da frente.\n"
+
+msgid "菜农"
+msgstr "Horticultora"
+
+msgid "她一手扶着歪斜的筐，一手往摊底下够。\n"
+msgstr "Com uma mão ampara o cesto torto, com a outra tateia debaixo da banca.\n"
+
+msgid "荷叶饭"
+msgstr "Arroz na folha de lótus"
+
+msgid "荷叶一揭，饭粒上还印着细细的叶脉。\n"
+msgstr "Ao abrir a folha de lótus, você vê as nervuras finas marcadas no arroz.\n"
+
+msgid "粗陶水壶"
+msgstr "Jarro de barro"
+
+msgid "壶嘴烧歪了些，倒水倒是一滴也不漏。\n"
+msgstr "O bico saiu um pouco torto do forno, mas não derrama uma gota.\n"
+
+msgid "竹签上蹲着一只黄面捏的小狮子，额头戳了个方框。\n"
+msgstr "Um leãozinho de massa amarela num palito de bambu, com um quadrado marcado na testa.\n"
+
+msgid "看好了，脚下这一步！"
+msgstr "Olhe onde piso!"
+
+msgid "汉子收拳，抱拳谢过四邻。"
+msgstr "Ele recolhe o punho e saúda a roda."
+
+msgid "你记下了柳家拳的几招起手。"
+msgstr "Você memoriza alguns movimentos iniciais do Punho da família Liu."
+
+msgid "多谢捧场！井边留条道，叫人家好打水。"
+msgstr "Muito obrigado! Abram caminho para quem vem tirar água do poço."
+
+msgid "庄稼人"
+msgstr "Lavrador"
+
+msgid "趁早挑去福林街。"
+msgstr "É bom chegar cedo à Rua Fulin."
+
+msgid "南门外的菜，还带着露呢！"
+msgstr "Verduras de fora do Portão Sul, ainda com orvalho!"
+
+msgid "酒客"
+msgstr "Freguês da taberna"
+
+msgid "福林楼上还有座么？"
+msgstr "Tem lugar lá em cima no Fulin?"
+
+msgid "汤掌柜认得我。"
+msgstr "O taberneiro Tang me conhece."
+
+msgid "送布的"
+msgstr "Entregador de tecidos"
+
+msgid "让一让，新染的布！"
+msgstr "Abram caminho! Tecido recém-tingido!"
+
+msgid "得赶在收市前送到老姚家。"
+msgstr "Preciso chegar à loja do velho Yao antes de fechar a feira."
+
+msgid "你那串糖葫芦，又引来一群小的！"
+msgstr "Suas frutas carameladas atraíram mais uma turma de crianças!"
+
+msgid "还不是闻着你那笼包子来的！"
+msgstr "É o cheiro dos seus pãezinhos no vapor que os atrai!"
+
 msgid "江湖图志"
 msgstr "Códice do Jianghu"

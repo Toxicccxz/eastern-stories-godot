@@ -27,6 +27,9 @@
 		}
 	},
 	"looks": {
+		"native:choyin/leaf_rice": {"kind": "packet", "paper": "70804a", "string": "dbc177", "label": "526534"},
+		"native:choyin/clay_flask": {"kind": "teapot", "clay": "b37148", "knob": "663528"},
+		"native:choyin/dough_lion": {"kind": "skewer", "fruit": "e7ad4b", "stick": "bd8956"},
 		"es2:obj/money/coin": { "kind": "coins", "metal": "b07a3a:gloss", "string": "b0452f" },
 		"es2:obj/money/silver": { "kind": "ingot", "metal": "d6dcdf:gloss" },
 		"es2:obj/money/gold": { "kind": "ingot", "metal": "e8b84a:gloss" },
