@@ -162,7 +162,10 @@ func _settings_page(tree: SceneTree) -> void:
 	_check(shell.request_settings_from_main_menu(), "设置 opens")
 	await tree.process_frame
 	var option: OptionButton = shell.graphics_quality_option
-	_check(option.is_visible_in_tree() and not option.disabled and option.get_parent().get_parent() == shell.ui_scale_row, "the 画质 row is there, beside the 界面缩放")
+	var scale_rect: Rect2 = shell.ui_scale_option.get_global_rect()
+	var quality_rect: Rect2 = option.get_global_rect()
+	_check(option.is_visible_in_tree() and not option.disabled and shell.ui_scale_option.is_visible_in_tree(), "画质 and 界面缩放 share the display page")
+	_check(is_equal_approx(quality_rect.position.x, scale_rect.position.x) and quality_rect.position.y >= scale_rect.end.y, "画质 lines up below 界面缩放 on its own row")
 	_check(option.item_count == 2 and option.get_item_text(0) == "高" and option.get_item_text(1) == "低", "高 and 低")
 	_check(option.get_selected_id() == GraphicsQuality.device_default(), "this machine's first level chosen")
 	var revision: int = GraphicsQuality.revision

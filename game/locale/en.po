@@ -22,6 +22,16 @@ msgstr "Load Game"
 msgid "恢复存档"
 msgstr "Recover a Save"
 
+msgid "画面"
+msgstr "Display"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "Sound"
+
+msgid "界面与提示"
+msgstr "Interface & Tips"
+
 msgid "设置"
 msgstr "Settings"
 

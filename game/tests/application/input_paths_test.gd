@@ -360,10 +360,23 @@ func _test_key_page(tree: SceneTree, shell: ApplicationShellController) -> void:
 	await _key(tree, KEY_ESCAPE)
 	_check(shell.request_settings_from_pause(), "系统 → 设置")
 	await _frames(tree, 2)
-	shell.keys_button.grab_focus()
+	var book: SettingsBook = shell.settings_panel
+	await _joy(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(tree.root.gui_get_focus_owner() == book.chapters[0], "left to the chapter list")
+	await _joy(tree, JOY_BUTTON_DPAD_DOWN)
+	await _joy(tree, JOY_BUTTON_A)
+	await _joy(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(book.chapter == 1 and tree.root.gui_get_focus_owner() == shell.master_volume_slider, "choose sound and enter its controls")
+	var volume: float = shell.master_volume_slider.value
+	await _joy(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(shell.master_volume_slider.value < volume and tree.root.gui_get_focus_owner() == shell.master_volume_slider, "left on a slider changes the volume")
+	await _joy(tree, JOY_BUTTON_DPAD_UP)
+	_check(tree.root.gui_get_focus_owner() == shell.keys_button, "up from the first control reaches the bindings")
 	await _joy(tree, JOY_BUTTON_A)
 	var page: KeyBindingsPage = shell.key_page
 	_check(page.visible and tree.root.gui_get_focus_owner() == page.back_button, "A on 按键一览: the page, 返回 focused")
+	for row: Array in KeyBindingsPage.ROWS:
+		_check(page.row_text(row[0]).size() == 2, "keyboard and pad columns for %s" % row[0])
 	var walk: Array[String] = page.row_text("走路")
 	_check(walk.size() == 2 and walk[0] == "W / A / S / D / 方向键" and walk[1] == "LS / 十字键", "走路: keys and pad: %s" % [walk])
 	_check(page.row_text("暂停（系统）") == ["Esc", "视图键"], "暂停: %s" % [page.row_text("暂停（系统）")])

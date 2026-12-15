@@ -3,16 +3,13 @@ extends Node
 
 var _presenter: SafeAreaPresenter
 var _dialogs: Array[ResponsivePanelLayout] = []
-## The settings dialog is wide enough for its label/control pairs in two columns.
-var _widths: Array[float] = [330.0, 460.0, 720.0, 580.0, 560.0]
+var _widths: Array[float] = [330.0, 460.0, 580.0, 560.0]
 var _setup: NewGameSetup
 var _busy: Label
 ## The voxel animation over the busy note (owner, 2026-11-07: a wait shows it is working).
 var _busy_loader: VoxelLoader
-var _window_row: Control
-var _platform_hint: Label
 ## Below this content height (the 界面缩放 at 150%: 480) the dialogs close up their margins
-## and rows, so 设置 and the main menu fit without scrolling their title away.
+## and rows so their titles stay in view.
 const SHORT_HEIGHT: float = 600.0
 const SHORT_MARGIN: int = 14
 const SHORT_SEPARATION: int = 8
@@ -30,19 +27,9 @@ func _ready() -> void:
 		_dress(child)
 	canvas.child_entered_tree.connect(_dress)
 	canvas.add_child(FocusCursor.new(canvas))
-	_window_row = shell.get_node("%WindowModeRow") as Control
-	_platform_hint = Label.new()
-	_platform_hint.name = "PlatformWindowModeHint"
-	_platform_hint.text = "窗口模式由这个平台管理。"
-	_platform_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_platform_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_window_row.get_parent().add_child(_platform_hint)
-	_window_row.get_parent().move_child(_platform_hint, 2)
-	_window_row.visibility_changed.connect(_update_platform_hint)
-	_update_platform_hint()
 	for path: String in [
 		"ShellCanvas/MainMenuPanel/Center/Panel", "ShellCanvas/PausePanel/Center/Panel",
-		"ShellCanvas/SettingsPanel/Center/Panel", "ShellCanvas/RecoveryPanel/Center/Panel",
+		"ShellCanvas/RecoveryPanel/Center/Panel",
 		"ShellCanvas/ResultOverlay/ResultCenter/Panel",
 	]:
 		var layout: ResponsivePanelLayout = ResponsivePanelLayout.new()
@@ -78,8 +65,6 @@ static func _dress(node: Node) -> void:
 		(node as Control).theme = GameTheme.shared()
 
 
-func _update_platform_hint() -> void:
-	_platform_hint.visible = not _window_row.visible
 
 
 var _reflow_queued: bool = false
