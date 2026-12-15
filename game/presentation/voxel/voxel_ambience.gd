@@ -513,7 +513,7 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 			var shape := part as GeometryInstance3D
 			if shape.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				continue
-			parts.append([shape,shape.cast_shadow])
+			parts.append([shape,shape.cast_shadow,shape.visible])
 			if shape is Label3D:
 				continue
 			var copy := shape.duplicate(0) as GeometryInstance3D
@@ -528,7 +528,13 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 		flag["parts"] = parts
 	(flag["twin"] as Node3D).visible = still
 	for entry: Array in flag["parts"]:
-		(entry[0] as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if still else entry[1]
+		var part := entry[0] as GeometryInstance3D
+		if entry[1] == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			# Occlusion gives the cloth a separate caster. OFF would turn it
+			# into a second visible surface over the cutaway.
+			part.visible = not still and entry[2]
+		else:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if still else entry[1]
 	return true
 
 ## A drop falling from `height` onto the floor at a (local) point, every few seconds:

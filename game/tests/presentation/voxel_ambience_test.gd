@@ -19,6 +19,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_test_swarms_keep_in_their_box()
 	_test_swarm_out_of_sight_is_left(tree)
 	_test_flag_shadow_still_under_lamps(tree)
+	_test_flag_on_occluder(tree)
 	return {"assertions": assertions, "failures": failures}
 
 
@@ -232,6 +233,28 @@ func _test_flag_shadow_still_under_lamps(tree: SceneTree) -> void:
 	ambience.lamp_shadows = false
 	ambience.advance(0.1)
 	_check(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and twin != null and not twin.visible, "lamp shadows gone: the cloth casts again, the copy hidden")
+	(stage["viewport"] as Node).free()
+
+
+func _test_flag_on_occluder(tree: SceneTree) -> void:
+	var stage: Dictionary = _stage(tree)
+	var air: VoxelAmbience = stage["ambience"]
+	var pole := Node3D.new()
+	air.add_child(pole)
+	var cloth := Node3D.new()
+	pole.add_child(cloth)
+	var shapes := preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+	shapes.box(cloth, Vector3.ZERO, Vector3(1.0, 0.5, 0.04), "b8432f")
+	shapes.flush()
+	air.flutter(cloth, 0.0)
+	VoxelOcclusion.new().register(pole)
+	var face := cloth.get_child(0) as GeometryInstance3D
+	var caster := cloth.get_child(1) as GeometryInstance3D
+	for lamps: bool in [true, false, true]:
+		air.lamp_shadows = lamps
+		air.advance(0.1)
+		_check(face.visible and caster.visible != lamps and caster.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,
+			"the moving shadow never becomes a second solid flag over the cutaway")
 	(stage["viewport"] as Node).free()
 
 
