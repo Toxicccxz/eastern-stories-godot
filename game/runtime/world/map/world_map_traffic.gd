@@ -12,6 +12,7 @@ class Foot:
 	var travelled: float
 	var stride: float
 	var turned: float
+	var pass_side: float
 
 
 var book: StreetSchedule
@@ -68,6 +69,7 @@ func _drop(id: StringName) -> void:
 
 
 func reset_hour() -> void:
+	_last_time = -1.0
 	_challenged = false
 	_heard.clear()
 	_answer = null
@@ -90,7 +92,7 @@ func nearby(found: Array[WorldNearbyThing]) -> void:
 
 func address(id: StringName, threaten: bool = false) -> void:
 	var foot: Foot = feet.get(id)
-	if foot == null or not _near(foot) or not _map.gameplay_open() or _map.scene_running():
+	if foot == null or not _near(foot) or not _map.can_act(false) or _map.scene_running():
 		return
 	if not threaten:
 		_speak(foot)
@@ -248,9 +250,15 @@ func _move(foot: Foot, walk: StreetSchedule.Walker) -> void:
 	var gap: Vector2 = point - _map.player_body.global_position
 	var across: float = gap.dot(side)
 	var room: float = maxf(0.0, 37.0 - absf(across)) * (1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing))))
-	if room > 0.0:
-		var shifted: Vector2 = point + side * room * (-1.0 if across < 0.0 else 1.0)
-		if _map._zone_at(shifted) != null:
+	if room <= 0.0:
+		foot.pass_side = 0.0
+	else:
+		# Keep the same shoulder as the player crosses the centre of the path.
+		if foot.pass_side == 0.0:
+			foot.pass_side = -1.0 if across < 0.0 else 1.0
+		var shifted: Vector2 = point + side * room * foot.pass_side
+		var zone: WorldPhysicalZoneArea2D = _map._zone_at(shifted)
+		if zone != null and MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, shifted):
 			point = shifted
 	var next: float = atan2(walk.facing.x, walk.facing.y)
 	if foot.walker != null:

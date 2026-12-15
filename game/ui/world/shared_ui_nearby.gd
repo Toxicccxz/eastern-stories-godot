@@ -236,8 +236,11 @@ func _pick_target() -> void:
 	if current == null:
 		_target_key = _key(ranked[0])
 		_chosen = false
-	elif not _chosen and ranked[0] != current and (_yielding.has(_key(current)) or _score(ranked[0]) < _score(current) * SWITCH_SHARE):
-		_target_key = _key(ranked[0])
+	elif not _chosen and ranked[0] != current:
+		var best: WorldNearbyThing = ranked[0]
+		var order: int = _priority(best) - _priority(current)
+		if order < 0 or (order == 0 and _score(best) < _score(current) * SWITCH_SHARE):
+			_target_key = _key(best)
 
 
 ## The things E / A can go to, best first: the nearest, a faced one counting nearer; a
@@ -249,7 +252,7 @@ func _ranked() -> Array[WorldNearbyThing]:
 		if not options_for(_map(), thing).is_empty():
 			ranked.append(thing)
 	ranked.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool:
-		return [a.bribe_only, _yielding.has(_key(a)), _score(a)] < [b.bribe_only, _yielding.has(_key(b)), _score(b)])
+		return [_priority(a), _score(a)] < [_priority(b), _score(b)])
 	return ranked
 
 
@@ -285,10 +288,19 @@ func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictio
 	return yielding
 
 
-func _score(thing: WorldNearbyThing) -> float:
-	# A moving passer never steals the focus of a door or a resident.
+## Keep the climb and its own 查看 together ahead of a view from the same spot.
+## A passing figure never steals focus from anything at rest.
+func _priority(thing: WorldNearbyThing) -> int:
+	if thing.bribe_only:
+		return 4
 	if thing.kind == WorldNearbyThing.Kind.PASSER:
-		return 10000.0 + thing.distance
+		return 3
+	if thing.kind == WorldNearbyThing.Kind.OUTLOOK:
+		return 2
+	return 1 if _yielding.has(_key(thing)) else 0
+
+
+func _score(thing: WorldNearbyThing) -> float:
 	var map: WorldMapController = _map()
 	var focus: WorldFocus = null if map == null else map.selection.focus_of(thing, "")
 	var body: WorldCharacterBody2D = null if map == null else map.runtime_player_body()
@@ -762,7 +774,6 @@ static func _after(select: Callable, action: Callable) -> Callable:
 			action.call()
 
 
-## The session's map now (the HUD binds a new one only on its next _process).
 func _look_out(map: WorldMapController, id: StringName) -> void:
 	var spot: WorldOutlook = WorldOutlook.at_zone(_player.world_location().zone_id)
 	if spot == null or spot.point != id or not map.can_act(false):
@@ -773,6 +784,7 @@ func _look_out(map: WorldMapController, id: StringName) -> void:
 	_ui.dialogue_box.say("", [tr(spot.line)])
 
 
+## The session's map now (the HUD binds a new one only on its next _process).
 func _map() -> WorldMapController:
 	if _session != null and _session.is_initialized() and _session.active_map_child_count() > 0:
 		return _session.active_map() as WorldMapController

@@ -1759,7 +1759,7 @@ script = ExtResource("marker")
 spawn_point_id = &"city.westdoor1.tea_host.1"
 
 [node name="Street12TeaGranny1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(748, 3560)
+position = Vector2(756, 3620)
 script = ExtResource("marker")
 spawn_point_id = &"city.street12.tea_granny.1"
 

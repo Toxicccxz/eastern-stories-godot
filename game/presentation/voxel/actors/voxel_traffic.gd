@@ -10,7 +10,8 @@ var _performer: Person
 var models: Dictionary[StringName, Node3D] = {}
 
 
-func sync(world: Node3D, traffic: WorldMapTraffic) -> void:
+func sync(world: Node3D, map: WorldMapController) -> void:
+	var traffic: WorldMapTraffic = map.traffic
 	if traffic.book == null:
 		return
 	var left: int = traffic.book.limit
@@ -19,7 +20,7 @@ func sync(world: Node3D, traffic: WorldMapTraffic) -> void:
 	var shown: Dictionary[StringName, bool] = {}
 	var ordered: Array[WorldMapTraffic.Foot] = traffic.feet.values()
 	if GraphicsQuality.level == GraphicsQuality.Value.LOW:
-		var player: Vector2 = traffic._map.player_body.global_position
+		var player: Vector2 = map.player_body.global_position
 		ordered.sort_custom(func(a: WorldMapTraffic.Foot, b: WorldMapTraffic.Foot) -> bool: return a.body.global_position.distance_squared_to(player) < b.body.global_position.distance_squared_to(player))
 	for foot: WorldMapTraffic.Foot in ordered:
 		var walk: StreetSchedule.Walker = foot.walker

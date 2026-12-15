@@ -236,7 +236,7 @@ func _process(delta: float) -> void:
 	_advance_view_rotation(delta)
 	_follow(delta)
 	_sync_actors(delta)
-	_traffic.sync(world, map.traffic)
+	_traffic.sync(world, map)
 	if map.traffic.book != null:
 		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
 	_sync_states(delta)

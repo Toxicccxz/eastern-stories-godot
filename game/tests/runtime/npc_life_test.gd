@@ -292,13 +292,20 @@ func _test_night_list() -> void:
 				var rumour := '"npc": "city.npc.walker", "topic": "买官"'
 				_check(text.count(rumour) == 2, "the walker still tells of buying office by day")
 				text = text.replace(rumour, "")
+			# Passers borrow the look of a person, never the person. Keep every
+			# actual reference (e.g. who answers a cry or a street exchange).
+			if name == "passersby.json":
+				var schedule: Dictionary = JSON.parse_string(text)
+				for role: Dictionary in schedule.roles.values():
+					role.erase("card")
+				text = JSON.stringify(schedule)
 			other_text += text
 	var keepers: Array[StringName] = []
 	for map: MapDefinition in catalog.maps():
 		for service: ServiceDefinition in catalog.services_for_map(map.map_id):
 			if service.kind == &"knock" and not service.keeper_spawn_id.is_empty():
 				keepers.append(NpcDefinition.unnamed_id(catalog.spawn(service.keeper_spawn_id).npc_definition_id))
-	_check(keepers.size() >= 9, "the street counters' keepers have doors that answer for them (%d)" % keepers.size())
+	_check(keepers.size() >= 9 and not keepers.has(&"native.npc.city_tea_granny") and not NpcLifeBook.entry(&"native.npc.city_tea_granny").night_home, "the street counters' keepers have doors that answer for them (%d)" % keepers.size())
 	var homers: Array[StringName] = []
 	for definition: NpcDefinition in catalog.npcs():
 		var id: StringName = NpcDefinition.unnamed_id(definition.definition_id)

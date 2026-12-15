@@ -25,8 +25,10 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	check(book != null, "painted street timetable")
 	if book != null:
 		_paths(map, book)
-		_clock(map, traffic)
+		_replay(tree, session, traffic)
+		await _clock(tree, map, traffic)
 		await _play(tree, session, map)
+		await _outlooks(tree, session, city)
 	session.free()
 	await tree.process_frame
 	TestDay.restore()
@@ -42,7 +44,7 @@ func _paths(map: WorldMapController, book: StreetSchedule) -> void:
 			check(not PersonLooks.card(role.card).is_empty() and not role.lines.is_empty(), role.card)
 		for step: int in range(0, ceili(route.length), 8):
 			var here: Vector2 = route.point(step)
-			if TerrainProbe.blocks_at(map, here) or map._zone_at(here) == null:
+			if not map.static_nodes().walkable_tile(here) or map._zone_at(here) == null:
 				check(false, "%s blocked at %s" % [route.key, here])
 				break
 		check(true, "walkable %s" % route.key)
@@ -50,7 +52,29 @@ func _paths(map: WorldMapController, book: StreetSchedule) -> void:
 		check(map.npcs.npc_at_point(pair.first) != null and map.npcs.npc_at_point(pair.second) != null, "two speakers at %s" % pair.first)
 
 
-func _clock(map: WorldMapController, traffic: WorldMapTraffic) -> void:
+func _replay(tree: SceneTree, session: WorldSessionController, traffic: WorldMapTraffic) -> void:
+	# At an exact game second, Continue gathers the same walkers with the same voices.
+	session.wait_until_phase([&"noon"])
+	traffic.advance(0.0)
+	var snapshot: GameSaveSnapshot = City.Work.capture(session)
+	check(snapshot != null, "save at the bridge")
+	if snapshot == null:
+		return
+	var restored: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(snapshot, tree.root)
+	check(restored.succeeded(), "restore at the bridge")
+	if not restored.succeeded():
+		return
+	var fresh: WorldSessionController = restored.candidate
+	check(fresh.activate_restore_candidate(), "activate at the bridge")
+	var replay: WorldMapTraffic = (fresh.active_map() as WorldMapController).traffic
+	check(replay.feet.size() == traffic.feet.size() and not replay.feet.is_empty(), "same group on Continue")
+	for id: StringName in traffic.feet:
+		var foot: WorldMapTraffic.Foot = replay.feet.get(id)
+		check(foot != null and foot.walker.line == traffic.feet[id].walker.line and foot.body.global_position == traffic.feet[id].body.global_position, "same voice and position on Continue: %s" % id)
+	fresh.free()
+
+
+func _clock(tree: SceneTree, map: WorldMapController, traffic: WorldMapTraffic) -> void:
 	var source: WorldInteractionRandomSource = map.world_interaction_random_source()
 	var before: RandomStreamSnapshot = source.capture_random_state()
 	var book: StreetSchedule = traffic.book
@@ -94,7 +118,15 @@ func _clock(map: WorldMapController, traffic: WorldMapTraffic) -> void:
 	var zone: WorldPhysicalZoneArea2D = map._zone_at(spot)
 	if zone != null:
 		check(map.place_player(zone.zone_id, Places.spot(map, zone.zone_id, spot)), "beside a passer")
-		traffic.address(id, true)
+		var ui: SharedGameplayUI = map.hud()
+		ui.nearby.refresh()
+		check(ui.interact_with(id) and ui.interaction_open(), "the passer's two actions")
+		await tree.process_frame # HUD validates the panel and holds the world.
+		await tree.process_frame
+		var still: Vector2 = foot.body.global_position
+		traffic.advance(1.0)
+		check(ui.interaction_open() and ui.session().world_time_held() and foot.body.global_position == still, "popup holds the street")
+		check(ui.interaction_panel.press("动手"), "startle from the popup")
 		check(foot.running and not map.session.combat_encounter_coordinator().has_active_encounter(), "attacked passer runs without combat")
 		for step: int in 60:
 			if not traffic.feet.has(id):
@@ -122,7 +154,7 @@ func _play(tree: SceneTree, session: WorldSessionController, map: WorldMapContro
 		traffic.advance(traffic.duration + 0.1)
 		for action: CombatActionDefinition in skill.action_set().actions():
 			check(MoveRecognition.times_seen(state, action.action_id) == 1, "one observation only: %s" % action.action_id)
-	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 10, &"000-test-show")
+	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 30, &"000-test-show")
 	var city := City.new()
 	var money: int = city._value(session)
 	traffic.tip(artist)
@@ -133,5 +165,47 @@ func _play(tree: SceneTree, session: WorldSessionController, map: WorldMapContro
 		for key: StringName in [&"city.bridge.soup.1", &"city.bridge.nuts.1"]:
 			var npc: NpcRuntimeState = map.npcs.npc_at_point(key)
 			check(npc != null and npc.exists_in_map == (phase != &"dawn"), "night shop %s at %s" % [key,phase])
+		if phase == &"night":
+			Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 1, &"000-night-market")
+			await _buy(tree, session, map, city, &"city.bridge.soup.1", "夜市馄饨", &"native:city/wontons")
+			await _buy(tree, session, map, city, &"city.bridge.nuts.1", "糖炒栗子", &"native:city/chestnuts")
+	await city._round_trip(tree, session, "after both night stalls close")
 	for issue: String in city._failures:
 		check(false, issue)
+
+
+func _buy(tree: SceneTree, session: WorldSessionController, map: WorldMapController, city: City, point: StringName, key: String, item: StringName) -> void:
+	var npc: NpcRuntimeState = map.npcs.npc_at_point(point)
+	var vendor: VendorService = city._vendor(map, npc)
+	check(vendor != null, "a night vendor: " + key)
+	if vendor == null:
+		return
+	var at: Vector2 = map.runtime_body_for_character(npc.character_id).global_position
+	check(map.place_player(&"city.bridge", Places.spot(map, &"city.bridge", at)), "by the night stall")
+	await city._settle(tree)
+	vendor.interact()
+	check(vendor.in_reach() and vendor.panel.visible, "night shop is open")
+	var money: int = city._value(session)
+	var result: VendorPurchaseResult = vendor.request_purchase(key)
+	check(result.delivered and not city._carried(session, item).is_empty(), "bought %s: %s" % [key, result.outcome])
+	check(city._value(session) == money - result.price, "paid for " + key)
+	map.hud().dismiss_current_panel()
+	await city._settle(tree)
+
+
+func _outlooks(tree: SceneTree, session: WorldSessionController, city: City) -> void:
+	var ui: SharedGameplayUI = session.shared_ui()
+	for zone: StringName in [&"city.jiulou_2", &"snow.sroad5", &"choyin.platform", &"canyon.road"]:
+		var spot: WorldOutlook = WorldOutlook.at_zone(zone)
+		var map: WorldMapController = await city._enter(tree, session, zone, spot.point)
+		check(map != null, "at the lookout: %s" % zone)
+		if map == null:
+			continue
+		ui.nearby.refresh()
+		check(ui.interact_with(spot.point), "look out from %s" % zone)
+		check(ui.dialogue_box.is_open() and session.world_time_held(), "time stands still")
+		if zone == &"snow.sroad5":
+			ui.dialogue_box.close()
+		else:
+			city._close_box(ui)
+		check(not session.world_time_held(), "return from %s" % zone)
