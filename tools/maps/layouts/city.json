@@ -149,7 +149,7 @@
           ["blocked", 816, 4000, 976, 4080, "刑场的旧木台", {"look": {"kind": "altar_terrace", "height": 0.65, "colors": ["8d6240", "865d40", "755237"], "rail": "553320", "dais": ""}}],
           ["blocked", 976, 3968, 1008, 4000, "旗杆", {"look": {"kind": "flagpole", "cloth": "993c33", "flutter": true}}],
           ["blocked", 768, 3920, 800, 3968, {"look": {"kind": "notice_post", "rotation": 90, "text": "官府告示"}}],
-          ["blocked", 1328, 3488, 1408, 3504, "校武场较技榜", {"look": {"kind": "board"}}],
+          ["blocked", 1136, 3408, 1216, 3424, "校武场较技榜", {"look": {"kind": "board"}}],
           ["blocked", 64, 1584, 112, 1600, "茶馆门外的报栏", {"look": {"kind": "board"}}],
           ["blocked", 1120, 4224, 1168, 4240, "南门告示旁的报栏", {"look": {"kind": "board"}}],
           ["blocked", 688, 3536, 720, 3568, "京师·门: the 南街 茶铺's crock of cold tea (native)", {"look": {"kind": "water_vat"}}],
@@ -219,7 +219,7 @@
         "markers_in_middle": ["city.jitan", "city.jiaowu", "city.bridge"],
         "placed": {
           "city.field.watch.1": [822, 3944],
-          "city.jiaowu.clerk.1": [1338, 3434],
+          "city.jiaowu.clerk.1": [1176, 3360],
           "city.street12.tea_granny.1": [756, 3620],
           "city.street16.sundry_keeper.1": [1094, 1292],
           "city.street16.carters_boy.1": [1490, 1300],
@@ -474,7 +474,7 @@
         },
         "nodes": [
           {"generated": "knocks"},
-          {"node": "service", "name": "ContestBoard", "id": "city.jiaowu.contest", "text": "较技榜 · 看榜", "at": [1368, 3496]},
+          {"node": "service", "name": "ContestBoard", "id": "city.jiaowu.contest", "text": "较技榜 · 看榜", "at": [1176, 3416]},
           {"node": "service", "name": "TeaNews", "id": "city.westdoor1.gazette", "text": "报栏 · 读报", "at": [88, 1592]},
           {"node": "service", "name": "SouthNews", "id": "city.southdoor.gazette", "text": "报栏 · 读报", "at": [1144, 4232]},
           {"node": "service", "name": "BridgeInk", "id": "city.bridge.ink", "text": "天桥柱子 · 题字", "at": [1296, 3680]},

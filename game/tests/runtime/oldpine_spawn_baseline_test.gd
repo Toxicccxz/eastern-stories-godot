@@ -15,7 +15,7 @@ extends RefCounted
 ## 经典 pace went (DECISIONS「取消经典模式」: `pace` gone from every character, no draw moved) and when
 ## the 打听 list began remembering what was heard (DECISIONS「打听话题」: `asked_topics`, empty on every
 ## NPC, no draw moved) and when 路乙 gave Old Pine its south slope (a map of its own, last in the
-## region: its ten draw after the keep's hall, so nobody before them moved; next_npc_draw did). 京师·门 added NPCs
+## region: its ten draw after the keep's hall, so nobody before them moved; next_npc_draw did). 京师·门 and 京师·四地 added NPCs
 ## after Old Pine: only source_entry's next_npc_draw moved. Set
 ## UPDATE_OLDPINE_SPAWN_BASELINE=1 to rewrite it
 ## deliberately.
