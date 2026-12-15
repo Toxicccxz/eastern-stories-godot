@@ -15,6 +15,10 @@ var _answered_phase: StringName = &""
 var last_line: String = ""
 
 
+func reset_answer() -> void:
+	_answered_phase = &""
+
+
 func verb() -> String:
 	# TRANSLATORS: native (DECISIONS「叩门」): the verb on a shut door's button (人家 · 叩门).
 	return tr("叩门")

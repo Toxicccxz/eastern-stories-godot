@@ -51,10 +51,18 @@ static func row(summary: GameSaveSlotSummary, heading: String = "") -> String:
 		# TRANSLATORS: a slot row: {place} where, {played} the time played, {saved} when it was saved.
 		TranslationServer.translate("{place}    时长 {played}    {saved}").format({"place": place(summary.zone_id), "played": played(summary.played_seconds), "saved": saved_at(summary.saved_at_utc)}),
 	]
-	if not summary.objective.is_empty():
-		# TRANSLATORS: a slot row: {next} the objective at the save.
-		lines.append(TranslationServer.translate("目标：{next}").format({"next": TranslationServer.translate(summary.objective)}))
+	var next: String = objective_line(summary)
+	if not next.is_empty():
+		lines.append(next)
 	return "\n".join(lines)
+
+
+## "目标：…" for the objective the save stood at; "" when it had none.
+static func objective_line(summary: GameSaveSlotSummary) -> String:
+	if summary.objective.is_empty():
+		return ""
+	# TRANSLATORS: a slot row: {next} the objective at the save.
+	return TranslationServer.translate("目标：{next}").format({"next": TranslationServer.translate(summary.objective)})
 
 
 ## A save's character as a row names them: a ghost as one.

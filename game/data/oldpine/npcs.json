@@ -17,6 +17,12 @@
 				{ "item": "es2:obj/money/silver", "source": "obj/money/silver.c", "amount": 3 }
 			],
 			"capabilities": ["aggressive_on_player_presence"],
+			"ignores_when": {
+				"all": [
+					{ "zone": "oldpine.south_slope.pines" },
+					{ "any": [{ "not": { "mark": "跟柴税的喽啰动了手" } }, { "mark": "柴税的喽啰倒了" }] }
+				]
+			},
 			"resources": { "kee": 100, "max_kee": 100 },
 			"classic": { "combat_exp": 600, "without": ["resources"] }
 		},

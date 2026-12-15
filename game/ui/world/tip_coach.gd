@@ -85,6 +85,9 @@ var _acted: bool = false
 var _asked: bool = false
 ## How many tips were learned last tick: fewer now is 重新提示, and the run's showings start over.
 var _learned_count: int = 0
+## keeps_focus: the control last focused inside the guide's target (given back when a press
+## takes the focus out of it).
+var _kept: WeakRef = null
 
 
 func configure(ui: SharedGameplayUI) -> void:
@@ -241,6 +244,7 @@ func _show(tip: TipDefinition) -> void:
 	_from_lessons = _world.lessons()
 	_acted = false
 	_asked = false
+	_kept = null
 	_drop_skip()
 	_card.show_text(tr(tip.hint))
 	# Unseen for its first frame: a wrapping line has no height until laid out (_place() then).
@@ -416,12 +420,21 @@ func _focus_on_target() -> bool:
 	return control != null and focused != null and (focused == control or control.is_ancestor_of(focused))
 
 
+## keeps_focus: a press that took the focus out of the target gives it back where it was there
+## (the move or topic walked to), else to the target's first.
 func _keep_focus() -> void:
-	if not _current.keeps_focus or _focus_on_target():
+	if not _current.keeps_focus:
 		return
 	var control: Control = _targets.control_of(_current)
-	if control != null:
-		FocusNav.give(FocusNav.first_focusable(control, true))
+	if control == null:
+		return
+	if _focus_on_target():
+		_kept = weakref(get_viewport().gui_get_focus_owner())
+		return
+	var kept: Control = FocusNav.held(_kept)
+	if kept == null or not FocusNav.can_focus(kept) or not (kept == control or control.is_ancestor_of(kept)):
+		kept = FocusNav.first_focusable(control, true)
+	FocusNav.give(kept)
 
 
 func _release_world() -> void:

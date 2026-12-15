@@ -170,6 +170,7 @@ func _dress() -> void:
 			if is_instance_valid(companion):
 				_focus_of(companion).focus_neighbor_left = NodePath()
 				_focus_of(companion).focus_neighbor_top = NodePath()
+				_focus_of(companion).focus_neighbor_right = NodePath()
 				companion.show()
 	queue_redraw()
 
@@ -266,6 +267,7 @@ func _process(delta: float) -> void:
 	if not is_equal_approx(custom_minimum_size.y, _tall()):
 		custom_minimum_size.y = _tall()
 	var right: float = size.x - 2.0
+	var beyond: Control = self
 	for companion: Control in companions:
 		if not is_instance_valid(companion):
 			continue
@@ -277,12 +279,15 @@ func _process(delta: float) -> void:
 			companion.position = Vector2(right - room.x, LINE + _opened() - room.y - 4.0)
 			right -= room.x + 10.0
 			# → from the line reaches it; ← and ↑ come back (on a number box ← steps it:
-			# PadSupport, so ↑ is the way back there).
+			# PadSupport, so ↑ is the way back there); → goes on to the one right of it, the
+			# rightmost stops (DECISIONS「手柄焦点区」: not back into the line around it).
 			var held: Control = _focus_of(companion)
 			if held.focus_neighbor_left.is_empty():
 				held.focus_neighbor_left = held.get_path_to(self)
 				held.focus_neighbor_top = held.get_path_to(self)
+				held.focus_neighbor_right = held.get_path_to(held if beyond == self else beyond)
 				focus_neighbor_right = get_path_to(held)
+			beyond = held
 	# The focus promised to a companion: handed on once the line has opened far enough to show it.
 	if _hand_on != null:
 		if not is_instance_valid(_hand_on) or not has_focus():

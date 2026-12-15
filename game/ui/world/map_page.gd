@@ -335,7 +335,8 @@ func _cell_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## A line of the card: back (B, Esc) goes to its place on the 沙盘 (the next one closes the menu).
+## A line of the card: back (B, Esc) goes to its place on the 沙盘 (the next one closes the menu,
+## or goes back to 任务 after its 在地图上看: GameMenu.COMES_BACK).
 func _card_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") and not event.is_echo() and not riding():
 		var place: Button = cell_buttons.get(_selected)
@@ -957,8 +958,9 @@ func _pin_word(kind: StringName) -> String:
 			# TRANSLATORS: one-word mark on the 地图 page: someone who sells.
 			return tr("店")
 		MapAtlas.BANK:
-			# TRANSLATORS: one-word mark on the 地图 page: a bank.
-			return tr("钱")
+			# 钱 without a context is the coin's name (items.json), so the mark has its own.
+			# TRANSLATORS: one-word mark on the 地图 page: a bank. Not the coin's name.
+			return tr("钱", "map")
 		MapAtlas.HOCKSHOP:
 			# TRANSLATORS: one-word mark on the 地图 page: a pawn shop.
 			return tr("当")

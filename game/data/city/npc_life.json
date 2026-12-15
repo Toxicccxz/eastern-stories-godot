@@ -20,7 +20,7 @@
 		"city.npc.trader3": {"mode": "wander", "night": "home"},
 		"city.npc.vendor": {"mode": "still", "gesture": "teach"},
 		"city.npc.waiter": {"mode": "work", "radius": 96, "gesture": "wipe"},
-		"city.npc.walker": "wander",
+		"city.npc.walker": {"mode": "wander", "night": "home"},
 		"city.npc.weaponor": {"mode": "still", "gesture": "count"}
 	}
 }

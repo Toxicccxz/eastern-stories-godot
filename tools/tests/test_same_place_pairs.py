@@ -51,6 +51,7 @@ PINNED = [
     ("niling/niling_master_house", "niling.master.landmark.shelf", "service", "niling.master.back_door"),
     ("oldpine/oldpine_gorge", "oldpine.gorge.landmark.waterfall_fall", "service", "oldpine.gorge.waterfall.water"),
     ("oldpine/oldpine_outdoor", "oldpine.outdoor.landmark.pine_knife_marks*", "door", "oldpine.pine.thicket"),
+    ("oldpine/oldpine_south_slope", "oldpine.south_slope.landmark.earth_god", "service", "oldpine.south_slope.paper"),
     ("sanyen/kitchen_house", "sanyen.kitchen.landmark.steampot*", "service", "sanyen.kitchen.steampot"),
     ("village/village_main", "village.lakeside.landmark.boat", "service", "village.lakeside.paddle"),
     ("village/village_seal_chamber", "village.seal_altar.landmark.altar", "service", "village.seal_altar.face"),

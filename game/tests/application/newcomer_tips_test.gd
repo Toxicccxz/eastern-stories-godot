@@ -124,8 +124,8 @@ func _test_settings() -> void:
 	repository.write(ApplicationSettingsSnapshot.defaults().with_master_volume(60).with_dialogue_auto(false))
 	var lines: PackedStringArray = []
 	for line: String in files.files[ApplicationSettingsRepository.SETTINGS_PATH].get_string_from_utf8().split("\n"):
-		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned"):
-			lines.append(line.replace("schema_version=16", "schema_version=15"))
+		if not line.begins_with("newcomer_tips") and not line.begins_with("tips_learned") and not line.begins_with("music_volume") and not line.begins_with("effects_volume") and not line.begins_with("ambience_volume"):
+			lines.append(line.replace("schema_version=%d" % ApplicationSettingsSnapshot.SCHEMA_VERSION, "schema_version=15"))
 	var v15: String = "\n".join(lines)
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.to_utf8_buffer()
 	var old: ApplicationSettingsResult = repository.load()
@@ -134,7 +134,7 @@ func _test_settings() -> void:
 		return
 	var written: ApplicationSettingsResult = repository.write(old.snapshot().with_newcomer_tips(false).with_tips_learned(PackedStringArray(["move", "talk"])))
 	var back: ApplicationSettingsResult = repository.load()
-	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == 16 and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
+	_check(written.succeeded() and back.succeeded() and back.snapshot().version() == ApplicationSettingsSnapshot.SCHEMA_VERSION and not back.snapshot().newcomer_tips() and back.snapshot().tips_learned() == PackedStringArray(["move", "talk"]), "written and read back")
 	_check(back.snapshot().with_battle(BattlePace.Speed.SLOW, true, BattlePace.AfterKnockout.ASK).tips_learned().size() == 2, "another setting keeps what was learned")
 	files.files[ApplicationSettingsRepository.SETTINGS_PATH] = v15.replace("schema_version=15", "schema_version=16").to_utf8_buffer()
 	_check(repository.load().outcome() == ApplicationSettingsResult.Outcome.INVALID_SETTINGS, "a version 16 file without them is refused")
@@ -576,6 +576,21 @@ func _test_in_a_fight(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	focus = tree.root.gui_get_focus_owner()
 	_check(focus != null and panel.move_row().is_ancestor_of(focus), "the focus does not leave the moves: %s" % focus)
+	# Walked to another move, a press out of the row brings the focus back there, not to the first.
+	var walked: Button = null
+	for button: Button in panel.move_buttons.values():
+		if button != FocusNav.first_focusable(panel.move_row(), true) and FocusNav.can_focus(button):
+			walked = button
+	_check(walked != null, "a move past the first to walk to")
+	if walked != null:
+		walked.grab_focus()
+		await _frames(tree, 2)
+		_act(tree, &"ui_down")
+		_act(tree, &"ui_down", false)
+		await _frames(tree, 3)
+		_check(tree.root.gui_get_focus_owner() == walked, "down out of the moves: back on the move walked to: %s" % tree.root.gui_get_focus_owner())
+		focus.grab_focus()
+		await _frames(tree, 2)
 	await _until(tree, func() -> bool: return not light.nudged(), 60)
 	var flee: Vector2 = panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID].get_global_rect().get_center()
 	_click(tree, flee)

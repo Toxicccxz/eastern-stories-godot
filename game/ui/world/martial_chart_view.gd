@@ -68,6 +68,12 @@ var _branch_x: Array[float] = []
 ## Effects under way: {kind, at, t, life, ...}.
 var _effects: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
+## The picture's size, its minimum: not custom_minimum_size, which the menu's layout sets back to
+## what it first saw (nothing) each time a tab is shown, and the scroll around it then ends.
+var _canvas := Vector2.ZERO
+## Where a D-pad press past the picture's edge goes: Side → Callable() returning a Control (the
+## page's look above, its card on the right); a side not here, or nothing, stops.
+var focus_exits: Dictionary = {}
 
 
 func _init() -> void:
@@ -132,6 +138,20 @@ func choose(key: String) -> void:
 
 func node(key: String) -> MartialChartNode:
 	return nodes.get(key)
+
+
+## The picture's size (what the scroll around it scrolls over).
+func canvas() -> Vector2:
+	return _canvas
+
+
+func _get_minimum_size() -> Vector2:
+	return _canvas
+
+
+func _set_canvas(value: Vector2) -> void:
+	_canvas = value
+	update_minimum_size()
 
 
 ## Where an entry's glyph is now, in this control's frame.
@@ -229,6 +249,8 @@ func _process(delta: float) -> void:
 				item.position = item.position.lerp(goal, k)
 				_moving = true
 		_relink()
+		if not _moving:
+			_reveal_focus()
 	var alive: Array[Dictionary] = []
 	for effect: Dictionary in _effects:
 		effect.t += delta
@@ -321,6 +343,7 @@ func _place(slide: bool) -> void:
 			nodes[key].position = _target[key]
 	_moving = slide
 	_relink()
+	wire_focus()
 
 
 ## Sets a button up for its place (folded or not) and where it goes so its glyph lands on `glyph`.
@@ -329,6 +352,9 @@ func _put(key: String, glyph: Vector2, flip: bool, folded: bool = false, width: 
 	if button.style != style or button.flip != flip or button.folded != folded or button.size.x <= 1.0 or (style == Style.SCROLL and button.size.x != width) or button.shown_label != button.label_text():
 		button.folded = folded
 		button.setup(button.entry, style, flip, width)
+	# A folded bead is no D-pad stop (one beside another sent the focus back and forth): its
+	# skill, chosen, opens it. A click on it still chooses it.
+	button.focus_mode = Control.FOCUS_NONE if folded else Control.FOCUS_ALL
 	_target[key] = glyph - button.glyph_center()
 
 
@@ -357,7 +383,7 @@ func _place_scroll() -> void:
 	var rows: int = 0
 	for column: MartialChart.Column in chart.columns:
 		rows = maxi(rows, column.entries.size())
-	custom_minimum_size = Vector2(PAD * 2 + chart.columns.size() * COLUMN_WIDTH, TOP + rows * ROW_HEIGHT + PAD)
+	_set_canvas(Vector2(PAD * 2 + chart.columns.size() * COLUMN_WIDTH, TOP + rows * ROW_HEIGHT + PAD))
 
 
 ## Where on the seated figure each use's meridian leaves (relative to its centre; x on the right).
@@ -401,6 +427,23 @@ func _folded_rows(column: MartialChart.Column) -> int:
 	return rows
 
 
+## A column as 经脉 and 梅枝 lay it out: each skill with its own functions right under it (基本内功's
+## 运功 under 基本内功, not after 封山心法's): ↓ from a skill reaches what choosing it opened.
+func _outline(column: MartialChart.Column) -> Array[MartialChart.Entry]:
+	var out: Array[MartialChart.Entry] = []
+	for item: MartialChart.Entry in column.entries:
+		if _is_function(item):
+			continue
+		out.append(item)
+		for function: MartialChart.Entry in column.entries:
+			if _is_function(function) and function.parent == item.key:
+				out.append(function)
+	for item: MartialChart.Entry in column.entries:
+		if not out.has(item):
+			out.append(item)
+	return out
+
+
 ## The rows a column takes now: its skills, and the open skill's functions under it.
 func _rows_now(column: MartialChart.Column) -> int:
 	var rows: int = 0
@@ -438,7 +481,7 @@ func _place_meridian() -> void:
 			var point: Vector2 = _body_point(column.use_id)
 			_anchors[column.use_id] = _figure_center + Vector2(point.x * side, point.y)
 			var row: int = 0
-			for item: MartialChart.Entry in column.entries:
+			for item: MartialChart.Entry in _outline(column):
 				var depth: int = mini(_depth[item.key], 2)
 				var x: float = _figure_center.x + side * (FIGURE_HALF + MERIDIAN_OUT + depth * MERIDIAN_INDENT)
 				if _is_function(item) and item.parent != _open:
@@ -447,7 +490,7 @@ func _place_meridian() -> void:
 				row += 1
 			_fold_beads(column, side < 0)
 			y += row * MERIDIAN_ROW + MERIDIAN_GAP
-	custom_minimum_size = Vector2(half * 2, maxf(tall, _figure_center.y * 2) + 10)
+	_set_canvas(Vector2(half * 2, maxf(tall, _figure_center.y * 2) + 10))
 
 
 ## The most functions one skill on `side` has (its fold open adds that many rows).
@@ -510,7 +553,7 @@ func _place_plum() -> void:
 		var blossom: Vector2 = base
 		var buds: int = 0
 		var step: int = 0
-		for item: MartialChart.Entry in column.entries:
+		for item: MartialChart.Entry in _outline(column):
 			if item == root:
 				continue
 			if not _is_function(item):
@@ -526,7 +569,7 @@ func _place_plum() -> void:
 				_put(item.key, at, false)
 				cursor = Vector2(blossom.x, at.y)
 		_fold_beads(column, false)
-	custom_minimum_size = Vector2(width, height)
+	_set_canvas(Vector2(width, height))
 
 
 ## How far from the limb a column's branch reaches (with the open skill's buds when `open_too`).
@@ -547,6 +590,121 @@ func _limb_y(x: float) -> float:
 		if x >= _limb[i].x and x <= _limb[i + 1].x:
 			return lerpf(_limb[i].y, _limb[i + 1].y, (x - _limb[i].x) / (_limb[i + 1].x - _limb[i].x))
 	return _limb[0].y if not _limb.is_empty() else 0.0
+
+
+# --- the D-pad -----------------------------------------------------------------------------------
+
+## Links the entries for the D-pad (DECISIONS「手柄焦点区」) from where they settle: the focus
+## opening a fold slides the picture, and a search from where they stood sent it back and forth.
+## 谱 by column and row (←/→ to the next column's entry on the same row, its last when shorter);
+## 经脉 and 梅枝 to the nearest entry straight that way. Past the edge, focus_exits, else it stops.
+func wire_focus() -> void:
+	if chart == null:
+		return
+	var exits: Dictionary[int, Control] = {}
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		var exit: Callable = focus_exits.get(side, Callable())
+		var to: Control = exit.call() as Control if exit.is_valid() else null
+		exits[side] = to if to != null and FocusNav.can_focus(to) else null
+	var links: Dictionary[String, Dictionary] = _grid_links() if style == Style.SCROLL else _nearest_links()
+	for key: String in nodes:
+		var button: MartialChartNode = nodes[key]
+		var link: Dictionary = links.get(key, {})
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var to := link.get(side, exits[side]) as Control
+			button.set_focus_neighbor(side, button.get_path_to(to if to != null else button))
+
+
+## The slide over: the focused entry in view where it came to rest (the scroll followed it where
+## it was when it took the focus).
+func _reveal_focus() -> void:
+	var scroll := get_parent() as ScrollContainer
+	var focused: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if scroll != null and focused != null and is_ancestor_of(focused):
+		scroll.ensure_control_visible(focused)
+
+
+## 谱: ↑/↓ within a column; ←/→ to the next column's entry on the same row (its last, shorter).
+func _grid_links() -> Dictionary[String, Dictionary]:
+	var columns: Array[PackedStringArray] = []
+	for column: MartialChart.Column in chart.columns:
+		var keys := PackedStringArray()
+		for item: MartialChart.Entry in column.entries:
+			if nodes.has(item.key):
+				keys.append(item.key)
+		if not keys.is_empty():
+			columns.append(keys)
+	var links: Dictionary[String, Dictionary] = {}
+	for index: int in columns.size():
+		var keys: PackedStringArray = columns[index]
+		for row: int in keys.size():
+			var link: Dictionary = {}
+			if row > 0:
+				link[SIDE_TOP] = nodes[keys[row - 1]]
+			if row + 1 < keys.size():
+				link[SIDE_BOTTOM] = nodes[keys[row + 1]]
+			if index > 0:
+				link[SIDE_LEFT] = nodes[columns[index - 1][mini(row, columns[index - 1].size() - 1)]]
+			if index + 1 < columns.size():
+				link[SIDE_RIGHT] = nodes[columns[index + 1][mini(row, columns[index + 1].size() - 1)]]
+			links[keys[row]] = link
+	return links
+
+
+## 经脉 / 梅枝: each entry's nearest one each way, from the settled boxes of those that take focus.
+func _nearest_links() -> Dictionary[String, Dictionary]:
+	var boxes: Dictionary[String, Rect2] = {}
+	for key: String in _target:
+		if nodes[key].focus_mode == Control.FOCUS_ALL:
+			boxes[key] = Rect2(_target[key], nodes[key].size)
+	var links: Dictionary[String, Dictionary] = {}
+	for key: String in boxes:
+		var link: Dictionary = {}
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var best: String = _nearest(key, side, boxes)
+			if not best.is_empty():
+				link[side] = nodes[best]
+		links[key] = link
+	return links
+
+
+## FocusNav.step's rule on settled boxes: of those whose middle lies past the edge that way, one
+## sharing a quarter of the height (←/→) or width (↑/↓) wins by distance (a long label's tip
+## beside the next branch is no way down); else ←/→ take one within 45°, ↑/↓ keep to their
+## meridian or branch.
+func _nearest(key: String, side: Side, boxes: Dictionary[String, Rect2]) -> String:
+	var origin: Rect2 = boxes[key]
+	var across_axis: bool = side == SIDE_LEFT or side == SIDE_RIGHT
+	var toward: float = -1.0 if side == SIDE_LEFT or side == SIDE_TOP else 1.0
+	var best: String = ""
+	var best_score: float = INF
+	var best_in_line: bool = false
+	for other: String in boxes:
+		if other == key:
+			continue
+		var rect: Rect2 = boxes[other]
+		var offset: Vector2 = rect.get_center() - origin.get_center()
+		var along: float = (offset.x if across_axis else offset.y) * toward
+		var aside: float = absf(offset.y if across_axis else offset.x)
+		if along <= (origin.size.x if across_axis else origin.size.y) / 2.0:
+			continue
+		var overlap: float
+		var thinner: float
+		if across_axis:
+			overlap = minf(rect.end.y, origin.end.y) - maxf(rect.position.y, origin.position.y)
+			thinner = minf(rect.size.y, origin.size.y)
+		else:
+			overlap = minf(rect.end.x, origin.end.x) - maxf(rect.position.x, origin.position.x)
+			thinner = minf(rect.size.x, origin.size.x)
+		var in_line: bool = overlap >= thinner / 4.0
+		if not in_line and (not across_axis or aside > along):
+			continue
+		var score: float = along + aside * 0.01 if in_line else along + aside * 2.0
+		if (in_line and not best_in_line) or (in_line == best_in_line and score < best_score):
+			best = other
+			best_score = score
+			best_in_line = in_line
+	return best
 
 
 # --- links ---------------------------------------------------------------------------------------

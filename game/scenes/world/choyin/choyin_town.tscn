@@ -509,6 +509,16 @@ portal_id = &"choyin.n_gate.west"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SunhillPassage"]
 shape = SubResource("Rect_32_160")
 
+[node name="SouthSlopePassage" type="Area2D" parent="."]
+position = Vector2(1696, 144)
+collision_layer = 0
+input_pickable = false
+script = ExtResource("passage")
+portal_id = &"choyin.n_gate.north"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SouthSlopePassage"]
+shape = SubResource("Rect_96_32")
+
 [node name="EastPassage" type="Area2D" parent="."]
 position = Vector2(2464, 1344)
 collision_layer = 0
@@ -980,6 +990,11 @@ spawn_point_id = &"choyin.s_gate.coach_arrival"
 position = Vector2(1440, 304)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.n_gate.road_arrival"
+
+[node name="NGateSlopeArrival" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1696, 224)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.n_gate.slope_arrival"
 
 [node name="EGatePathReturn" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(2400, 1344)

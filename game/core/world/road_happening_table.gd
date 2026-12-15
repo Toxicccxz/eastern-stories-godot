@@ -16,7 +16,7 @@ extends RefCounted
 ## there a "walk-in" is the player walking into one of those streets in a phase of the day that
 ## has had no draw yet (RoadHappenings.street_step); a happening has its own place (`at`, a zone)
 ## and the streets it may be drawn from (`near`), and nothing of it is put up or taken down while
-## its place is on the player's screen.
+## the player is close to its cast.
 
 
 class Happening:
@@ -40,6 +40,8 @@ var map_id: StringName
 var one_in: int = 3
 ## The streets (zones) whose walking into counts as a walk-in; empty: the map's own walk-in does.
 var zones: Array[StringName] = []
+## Minimum distance to a changing cast member in 2D map pixels.
+var clearance: int = 0
 var happenings: Array[Happening] = []
 var legacy_source: String = ""
 
@@ -67,6 +69,10 @@ static func from_record(reader: ContentRecordReader) -> RoadHappeningTable:
 	table.table_id = StringName(reader.required_text("id"))
 	table.map_id = StringName(reader.required_text("map"))
 	table.one_in = reader.required_integer("one_in")
+	if reader.has("clearance"):
+		table.clearance = reader.required_integer("clearance")
+		if table.clearance < 1:
+			reader.fail("clearance", "must be positive")
 	if table.one_in < 1:
 		reader.fail("one_in", "must be at least 1")
 	table.legacy_source = reader.required_text("legacy_source")

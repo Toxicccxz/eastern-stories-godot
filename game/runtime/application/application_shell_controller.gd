@@ -77,6 +77,13 @@ var _ui_scale_choice: int = ApplicationUiScale.DEFAULT
 ## 总音量 (DECISIONS「战斗拍数 C」): the Master bus, 0–100.
 @onready var master_volume_slider: HSlider = %MasterVolumeSlider
 @onready var master_volume_label: Label = %MasterVolumeLabel
+## 音乐 / 音效 (声音底座): the Music and Effects buses, 0–100.
+@onready var music_volume_slider: HSlider = %MusicVolumeSlider
+@onready var music_volume_label: Label = %MusicVolumeLabel
+@onready var effects_volume_slider: HSlider = %EffectsVolumeSlider
+@onready var effects_volume_label: Label = %EffectsVolumeLabel
+@onready var ambience_volume_slider: HSlider = %AmbienceVolumeSlider
+@onready var ambience_volume_label: Label = %AmbienceVolumeLabel
 @onready var settings_status_label: Label = %SettingsStatusLabel
 @onready var settings_apply_button: Button = %SettingsApplyButton
 @onready var settings_cancel_button: Button = %SettingsCancelButton
@@ -118,6 +125,13 @@ var _pending_source: int = -1
 var _load_origin: int = ApplicationShellState.ResultOrigin.PAUSED
 ## 取消 on a question from the list goes back to the list.
 var _back_to_slots: bool = false
+## The row a question is asked about (the answer is given on its slip), and the slot a save
+## picked from the slips is being written to (&"": none is).
+var _asked_row: int = -1
+var _saving_slot: StringName = &""
+## Back out of the slot list or 设置: the plaque or button it was opened from takes the hand
+## again (DECISIONS「存档栏」), not the first one; null: the surface's first.
+var _back_onto: Button = null
 ## Under the question: the save it is about.
 var _result_detail: String = ""
 
@@ -142,6 +156,9 @@ var _settings_bootstrap_result: ApplicationSettingsServiceResult
 var _resolution_screen: int = 0
 var _configured: bool = false
 var _host: OldPineGameRuntimeHost
+## 声音底座: the game's music (MusicDirector), made in _ready.
+var music: MusicDirector
+var ambience: AmbienceDirector
 var _state: ApplicationShellState = ApplicationShellState.new()
 var _slot_inspection: ApplicationSlotInspection
 ## The slot _slot_inspection speaks of: a row picked since and failed does not move 继续 or 恢复.
@@ -378,6 +395,16 @@ func _ready() -> void:
 	# Pad support (owner, DECISIONS「手柄」): last, so it sees every
 	# input event before the touch adapter takes touches.
 	add_child(PadSupport.new())
+	# 声音底座 (DECISIONS「声音底座」): the music, for the whole run.
+	music = MusicDirector.new()
+	music.name = "Music"
+	add_child(music)
+	music.attach(self)
+	# 环境声 (DECISIONS「环境声」): the world's own sounds and the footsteps, for the whole run.
+	ambience = AmbienceDirector.new()
+	ambience.name = "Ambience"
+	add_child(ambience)
+	ambience.attach(self)
 	quit_button.visible = not OS.has_feature("mobile")
 	for back: Button in [setup_cancel_button, settings_cancel_button, recovery_cancel_button]:
 		InputGlyphs.decorate(back, &"ui_cancel")
@@ -409,6 +436,8 @@ func _notification(what: int) -> void:
 		_show_version()
 		if ui_scale_option != null and _settings_service != null:
 			_configure_ui_scale_options()
+		if battle_speed_option != null:
+			_name_fast_battle_speed()
 
 
 ## The build's version, small and faint: the main menu's lower right corner, and under
@@ -495,7 +524,9 @@ func _input(event: InputEvent) -> void:
 	for action: StringName in _transition_held_actions.duplicate():
 		if not event.is_action(action):
 			continue
-		if event.is_echo():
+		# A tilted stick sends fresh motion events even before it returns to neutral.
+		var tilted: bool = event is InputEventJoypadMotion and action in PadSupport.DIRECTIONS and event.is_action_pressed(action)
+		if event.is_echo() or tilted:
 			Input.action_release(action)
 			suppressed_repeat = true
 		else:
@@ -685,7 +716,9 @@ func _game_menu() -> GameMenu:
 ## Session's menu, in the pause panel as before. A fight shows only 系统.
 func _render_pause_surface(mode: int) -> void:
 	var menu: GameMenu = _game_menu()
-	var hosted: bool = mode == ApplicationShellState.Mode.PAUSED and menu != null
+	# The slot list lies over the pause: its rows stay where they are, stepped back.
+	var paused: bool = mode == ApplicationShellState.Mode.PAUSED
+	var hosted: bool = menu != null and (paused or (_slips_up(mode) and _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED and _pause_page != null))
 	var home: Node = menu.system_mount if hosted else _pause_home
 	if _pause_actions.get_parent() != home:
 		# The rows leave the 系统 page as the buttons they were.
@@ -702,10 +735,11 @@ func _render_pause_surface(mode: int) -> void:
 		if not menu.system_page.adopted():
 			menu.system_page.adopt(resume_button, save_button, pause_load_button, pause_settings_button, return_button)
 			_pause_page = weakref(menu.system_page)
-		menu.system_page.fill(_pause_overview())
+		if paused:
+			menu.system_page.fill(_pause_overview())
 	# The 系统 tab names the page; the panel keeps its 暂停 title.
 	(_pause_actions.get_node("Title") as Control).visible = not hosted
-	pause_panel.visible = mode == ApplicationShellState.Mode.PAUSED and not hosted
+	pause_panel.visible = paused and not hosted
 	if menu == null:
 		return
 	if hosted and not menu.in_pause_view():
@@ -998,6 +1032,21 @@ func apply_settings() -> bool:
 		if heard.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
 			settings_status_label.text = "音量已生效，但未能保存。"
 			return false
+	if roundi(music_volume_slider.value) != committed.music_volume():
+		var tuned: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_music_volume(roundi(music_volume_slider.value))
+		if tuned.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
+	if roundi(ambience_volume_slider.value) != committed.ambience_volume():
+		var aired: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_ambience_volume(roundi(ambience_volume_slider.value))
+		if aired.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
+	if roundi(effects_volume_slider.value) != committed.effects_volume():
+		var struck: ApplicationSettingsServiceResult = _settings_service.apply_and_persist_effects_volume(roundi(effects_volume_slider.value))
+		if struck.outcome() == ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE:
+			settings_status_label.text = "音量已生效，但未能保存。"
+			return false
 	if not _settings_service.can_edit_window_mode():
 		# The platform keeps the window; every other setting has applied above.
 		settings_status_label.text = ""
@@ -1044,8 +1093,10 @@ func _return_from_settings(origin: int) -> bool:
 	if origin == ApplicationShellState.SettingsOrigin.PAUSED:
 		if not get_tree().paused:
 			return false
+		_back_onto = pause_settings_button
 		return _set_state(ApplicationShellState.paused())
 	if origin == ApplicationShellState.SettingsOrigin.MAIN_MENU:
+		_back_onto = menu_settings_button
 		return _set_state(ApplicationShellState.main_menu())
 	return false
 
@@ -1116,12 +1167,15 @@ func request_save_from_pause() -> bool:
 	return _save_to(&"")
 
 
-func _save_to(slot_id: StringName) -> bool:
+## `from_slips`: the slot was picked on its slip, where the save is seen being written.
+func _save_to(slot_id: StringName, from_slips: bool = false) -> bool:
 	_last_result = null
 	_result_detail = ""
+	_saving_slot = slot_id if from_slips else &""
 	_set_state(ApplicationShellState.saving())
 	if _host.request_save(slot_id):
 		return true
+	_saving_slot = &""
 	_show_request_failure(
 		ApplicationOperationResult.Operation.SAVE,
 		ApplicationShellState.ResultOrigin.PAUSED,
@@ -1161,18 +1215,44 @@ func _open_slots(purpose: int, origin: int) -> bool:
 			if _slot_rows[index].slot_id in [GameSaveSnapshot.KEEP_SLOT_ID, GameSaveSnapshot.DEATH_SLOT_ID]:
 				_slot_rows.remove_at(index)
 	_previous_autosave_row = -1
+	_asked_row = -1
+	_saving_slot = &""
 	if purpose == SlotPurpose.LOAD:
 		var previous: GameSaveSlotSummary = _host.previous_autosave()
 		if previous.state == GameSaveSlotSummary.State.READY:
 			_previous_autosave_row = _slot_rows.size()
 			_slot_rows.append(previous)
 	var rows: Array[Array] = []
+	var headings: Array[String] = []
 	for index: int in _slot_rows.size():
 		var row: GameSaveSlotSummary = _slot_rows[index]
 		var heading: String = tr("上一份自动存档") if index == _previous_autosave_row else ""
+		headings.append(heading)
 		rows.append([ApplicationSlotText.row(row, heading), _row_enabled(row)])
-	slot_panel.present(tr("存档") if purpose == SlotPurpose.SAVE else tr("读取存档"), rows)
+	slot_panel.present(tr("存档") if purpose == SlotPurpose.SAVE else tr("读取存档"), rows, _slot_rows, headings, purpose == SlotPurpose.SAVE, _pause_paper() if origin == ApplicationShellState.SettingsOrigin.PAUSED else null)
 	return _set_state(ApplicationShellState.slot_list(origin))
+
+
+## The 系统 page's paper while the pause shows on it (DECISIONS「存档栏」: a slot is picked on
+## its slip there); null without the page, or where it is too narrow for its paper.
+func _pause_paper() -> SystemPaper:
+	var menu: GameMenu = _game_menu()
+	if menu == null or not menu.system_page.adopted() or not menu.system_page.paper_shown() or not menu.system_page.paper.is_visible_in_tree():
+		return null
+	return menu.system_page.paper
+
+
+## Whether the slot list is up in `mode`: its rows, a question about one of them, or a save
+## being written to the one picked.
+func _slips_up(mode: int) -> bool:
+	match mode:
+		ApplicationShellState.Mode.SLOT_LIST:
+			return true
+		ApplicationShellState.Mode.RESULT:
+			return _back_to_slots
+		ApplicationShellState.Mode.SAVING:
+			return _saving_slot != &""
+	return false
 
 
 func _row_enabled(row: GameSaveSlotSummary) -> bool:
@@ -1187,6 +1267,10 @@ func _row_enabled(row: GameSaveSlotSummary) -> bool:
 func cancel_slots() -> bool:
 	if not interaction_allowed() or _state.mode() != ApplicationShellState.Mode.SLOT_LIST:
 		return false
+	if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED:
+		_back_onto = save_button if _slot_purpose == SlotPurpose.SAVE else pause_load_button
+	else:
+		_back_onto = load_button
 	_set_state(ApplicationShellState.paused() if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED else ApplicationShellState.main_menu())
 	return true
 
@@ -1200,9 +1284,10 @@ func choose_slot_row(index: int) -> bool:
 		return false
 	_pending_slot = row.slot_id
 	_pending_source = GameSaveRecoverySource.Value.BACKUP if index == _previous_autosave_row else -1
+	_asked_row = index
 	if _slot_purpose == SlotPurpose.SAVE:
 		if row.state == GameSaveSlotSummary.State.EMPTY and not row.recoverable:
-			return _save_to(row.slot_id)
+			return _save_to(row.slot_id, true)
 		return _ask_about_row(ApplicationOperationResult.Operation.SAVE, &"slot.overwrite_other_confirm" if _others_save(row) else &"slot.overwrite_confirm", row)
 	if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED:
 		_load_origin = ApplicationShellState.ResultOrigin.PAUSED
@@ -1238,7 +1323,7 @@ func _others_save(row: GameSaveSlotSummary) -> bool:
 
 func _ask_about_row(operation: int, message_key: StringName, row: GameSaveSlotSummary) -> bool:
 	_last_result = ApplicationOperationResult.new(operation, ApplicationOperationResult.Outcome.CONFIRMATION_REQUIRED, message_key)
-	_result_detail = ApplicationSlotText.row(row, tr("上一份自动存档") if _pending_source >= 0 else "")
+	_result_detail = ApplicationSlotText.row(row, tr("上一份自动存档") if _pending_source >= 0 else "").get_slice("\n", 0)
 	_back_to_slots = true
 	_set_state(ApplicationShellState.result(
 		ApplicationShellState.ResultOrigin.PAUSED if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED else ApplicationShellState.ResultOrigin.MAIN_MENU
@@ -1329,7 +1414,7 @@ func confirm_current_result() -> bool:
 			return _start_end_session()
 		ApplicationOperationResult.Operation.SAVE:
 			_back_to_slots = false
-			return _save_to(_pending_slot)
+			return _save_to(_pending_slot, true)
 		ApplicationOperationResult.Operation.LOAD:
 			return _start_load()
 	return false
@@ -1563,6 +1648,16 @@ func _on_load_completed(result: OldPineRuntimeSaveLoadResult) -> void:
 
 
 func _on_save_completed(result: OldPineRuntimeSaveLoadResult) -> void:
+	var slot_id: StringName = _saving_slot
+	_saving_slot = &""
+	if slot_id != &"" and result.succeeded() and slot_panel.hosted():
+		# Saved on its slip (DECISIONS「存档栏」): 已存 is stamped there and the pause goes on;
+		# no box to press away. A save that failed says so in the box, as ever.
+		var paper: SystemPaper = slot_panel.paper()
+		_last_result = ApplicationProductResultMapper.runtime_result(ApplicationOperationResult.Operation.SAVE, result)
+		_set_state(ApplicationShellState.paused())
+		paper.stamp(slot_id)
+		return
 	_show_runtime_result(
 		ApplicationOperationResult.Operation.SAVE,
 		result,
@@ -1638,7 +1733,13 @@ func _set_state(next: ApplicationShellState) -> bool:
 	# polling state before exposing the next surface or a newly playable Session.
 	input_context_changing.emit()
 	_release_transition_actions()
+	# An arrow held on a slip must not repeat into 覆盖 or move the hand after B.
+	if _slips_up(_state.mode()) or next.mode() == ApplicationShellState.Mode.SLOT_LIST:
+		for direction: StringName in PadSupport.DIRECTIONS:
+			_release_transition_action(direction)
 	_state = next
+	if next.mode() not in [ApplicationShellState.Mode.PAUSED, ApplicationShellState.Mode.MAIN_MENU]:
+		_back_onto = null
 	_sync_application_pause()
 	if is_node_ready():
 		_render_state()
@@ -1651,24 +1752,31 @@ func _render_state(defer_focus: bool = true) -> void:
 	_render_focus_layer()
 	_release_shell_focus()
 	shell_canvas.visible = mode != ApplicationShellState.Mode.PLAYING
-	main_menu_panel.visible = mode == ApplicationShellState.Mode.MAIN_MENU
+	var slips: bool = _slips_up(mode)
+	# The title's menu stays under its slot list, stepped back.
+	main_menu_panel.visible = mode == ApplicationShellState.Mode.MAIN_MENU or (slips and _slot_origin == ApplicationShellState.SettingsOrigin.MAIN_MENU)
 	_render_pause_surface(mode)
 	settings_panel.visible = mode == ApplicationShellState.Mode.SETTINGS
 	if key_page != null and mode != ApplicationShellState.Mode.SETTINGS:
 		key_page.close()
 	recovery_panel.visible = mode == ApplicationShellState.Mode.RECOVERY_CHOICE
-	slot_panel.visible = mode == ApplicationShellState.Mode.SLOT_LIST
+	slot_panel.visible = slips
+	# A question about a slot is answered on its slip; the prompt is asked with afterwards.
+	var asks_on_slip: bool = mode == ApplicationShellState.Mode.RESULT and _back_to_slots
+	slot_panel.ask_on(_asked_row if asks_on_slip else -1, result_prompt)
+	slot_panel.write(_saving_slot if mode == ApplicationShellState.Mode.SAVING else &"")
 	new_game_setup_panel.visible = mode == ApplicationShellState.Mode.NEW_GAME_SETUP
 	var setup_interactive: bool = mode == ApplicationShellState.Mode.NEW_GAME_SETUP and interaction_allowed()
 	player_name_edit.editable = setup_interactive
 	for button: Button in [random_name_button, male_button, female_button, journey_start_button, setup_cancel_button]:
 		button.disabled = not setup_interactive
+	# A save picked on its slip is seen being written there.
 	busy_overlay.visible = mode in [
 		ApplicationShellState.Mode.BOOT,
 		ApplicationShellState.Mode.STARTING_SESSION,
 		ApplicationShellState.Mode.SAVING,
-	]
-	result_overlay.visible = mode == ApplicationShellState.Mode.RESULT
+	] and not (mode == ApplicationShellState.Mode.SAVING and slips)
+	result_overlay.visible = mode == ApplicationShellState.Mode.RESULT and not asks_on_slip
 	var menu_interactive: bool = mode == ApplicationShellState.Mode.MAIN_MENU
 	new_game_button.disabled = not menu_interactive
 	menu_settings_button.disabled = not menu_interactive
@@ -1723,6 +1831,9 @@ func _render_state(defer_focus: bool = true) -> void:
 	tips_reset_button.disabled = not settings_interactive or _settings_service.committed_snapshot().tips_learned().is_empty()
 	day_night_option.disabled = not settings_interactive
 	master_volume_slider.editable = settings_interactive
+	music_volume_slider.editable = settings_interactive
+	effects_volume_slider.editable = settings_interactive
+	ambience_volume_slider.editable = settings_interactive
 	settings_apply_button.visible = window_mode_row.visible or ui_scale_row.visible or language_row.visible or battle_speed_row.visible
 	settings_apply_button.disabled = not settings_interactive
 	settings_cancel_button.disabled = not settings_interactive
@@ -1740,8 +1851,9 @@ func _render_state(defer_focus: bool = true) -> void:
 		and _slot_inspection.has_recovery_source(GameSaveRecoverySource.Value.TEMP)
 	)
 	busy_label.text = _busy_text()
-	if result_overlay.visible:
+	if mode == ApplicationShellState.Mode.RESULT:
 		_render_result()
+		slot_panel.dress_note()
 	_configure_active_focus_cycle(mode)
 	if not interaction_allowed():
 		for control: Control in _all_shell_focus_controls():
@@ -1926,12 +2038,25 @@ func _configure_language_options() -> void:
 	_select_committed_language()
 
 
+## 战斗速度's 快, in the setting's own context: 快 without one is the move tag (CombatMoveTags), a
+## noun in most translations. The list does not translate this row itself, so it is named again
+## when the language changes.
+func _name_fast_battle_speed() -> void:
+	var index: int = battle_speed_option.get_item_index(BattlePace.Speed.FAST)
+	if index < 0:
+		return
+	# TRANSLATORS: the 战斗速度 setting's fastest choice (慢 / 标准 / 快): worded like the other two.
+	battle_speed_option.set_item_text(index, tr("快", "战斗速度"))
+	battle_speed_option.get_popup().set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
+
+
 ## 慢, 标准, 快 (BattlePace.Speed as the ids).
 func _configure_battle_options() -> void:
 	battle_speed_option.clear()
 	battle_speed_option.add_item("慢", BattlePace.Speed.SLOW)
 	battle_speed_option.add_item("标准", BattlePace.Speed.NORMAL)
-	battle_speed_option.add_item("快", BattlePace.Speed.FAST)
+	battle_speed_option.add_item("", BattlePace.Speed.FAST)
+	_name_fast_battle_speed()
 	# 击倒后 (DECISIONS「了结 / 放过」): 直接了结 is ES2.
 	knockout_option.clear()
 	knockout_option.add_item("询问", BattlePace.AfterKnockout.ASK)
@@ -1969,6 +2094,17 @@ func _configure_battle_options() -> void:
 	master_volume_slider.tooltip_text = "游戏里所有声音的音量；拉到 0 就没有声音"
 	if not master_volume_slider.value_changed.is_connected(_show_master_volume):
 		master_volume_slider.value_changed.connect(_show_master_volume)
+	# 音乐 / 音效 (声音底座): under the 总音量.
+	music_volume_slider.tooltip_text = "音乐的音量；拉到 0 就没有音乐，别的声音照旧"
+	effects_volume_slider.tooltip_text = "打斗、成长时刻、脚步这些音效的音量"
+	# 环境 (环境声): the world's own sounds.
+	ambience_volume_slider.tooltip_text = "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
+	if not ambience_volume_slider.value_changed.is_connected(_show_ambience_volume):
+		ambience_volume_slider.value_changed.connect(_show_ambience_volume)
+	if not music_volume_slider.value_changed.is_connected(_show_music_volume):
+		music_volume_slider.value_changed.connect(_show_music_volume)
+	if not effects_volume_slider.value_changed.is_connected(_show_effects_volume):
+		effects_volume_slider.value_changed.connect(_show_effects_volume)
 	_select_committed_battle()
 
 
@@ -1999,12 +2135,36 @@ func _select_committed_battle() -> void:
 		graphics_quality_option.select(quality)
 	master_volume_slider.set_value_no_signal(committed.master_volume())
 	_show_master_volume(committed.master_volume())
+	music_volume_slider.set_value_no_signal(committed.music_volume())
+	_show_music_volume(committed.music_volume())
+	effects_volume_slider.set_value_no_signal(committed.effects_volume())
+	_show_effects_volume(committed.effects_volume())
+	ambience_volume_slider.set_value_no_signal(committed.ambience_volume())
+	_show_ambience_volume(committed.ambience_volume())
 
 
 ## The 总音量's number beside its slider.
 func _show_master_volume(value: float) -> void:
 	# TRANSLATORS: the 总音量 beside its slider, in percent.
 	master_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 音乐's number beside its slider.
+func _show_music_volume(value: float) -> void:
+	# TRANSLATORS: the 音乐 volume beside its slider, in percent.
+	music_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 音效's number beside its slider.
+func _show_effects_volume(value: float) -> void:
+	# TRANSLATORS: the 音效 volume beside its slider, in percent.
+	effects_volume_label.text = tr("%d%%") % roundi(value)
+
+
+## 环境's number beside its slider.
+func _show_ambience_volume(value: float) -> void:
+	# TRANSLATORS: the 环境 volume beside its slider, in percent.
+	ambience_volume_label.text = tr("%d%%") % roundi(value)
 
 
 func _selected_language() -> String:
@@ -2064,6 +2224,9 @@ func _all_shell_focus_controls() -> Array[Control]:
 		tips_reset_button,
 		day_night_option,
 		master_volume_slider,
+		music_volume_slider,
+		ambience_volume_slider,
+		effects_volume_slider,
 		settings_apply_button,
 		settings_cancel_button,
 		backup_recovery_button,
@@ -2106,10 +2269,9 @@ func _configure_active_focus_cycle(mode: int) -> void:
 		ApplicationShellState.Mode.PAUSED:
 			controls = [resume_button, save_button, pause_load_button, pause_settings_button, return_button]
 		ApplicationShellState.Mode.SLOT_LIST:
-			for button: Button in slot_panel.buttons():
-				if not button.disabled:
-					controls.append(button)
-			controls.append(slot_panel.back_button())
+			# The slips lie one under another or two across: the panel knows their neighbours.
+			slot_panel.wire_focus()
+			return
 		ApplicationShellState.Mode.SETTINGS:
 			if window_mode_row.visible:
 				controls.append_array([window_mode_option, resolution_option])
@@ -2118,7 +2280,7 @@ func _configure_active_focus_cycle(mode: int) -> void:
 				controls.append(language_option)
 			if focus_pause_check.visible:
 				controls.append(focus_pause_check)
-			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider])
+			controls.append_array([battle_speed_option, hit_flash_check, knockout_option, battle_opening_option, objective_hints_check, autosave_notice_check, day_night_option, dialogue_auto_check, newcomer_tips_check, master_volume_slider, music_volume_slider, ambience_volume_slider, effects_volume_slider])
 			if settings_apply_button.visible:
 				controls.append(settings_apply_button)
 			controls.append_array([settings_cancel_button, keys_button])
@@ -2148,6 +2310,13 @@ func _configure_active_focus_cycle(mode: int) -> void:
 		control.focus_neighbor_right = control.get_path_to(next)
 		control.focus_previous = control.get_path_to(previous)
 		control.focus_next = control.get_path_to(next)
+	if mode == ApplicationShellState.Mode.RESULT and _back_to_slots:
+		# The two answers may be side by side or stacked. Stop at either end, even
+		# on a narrow note. Tab still cycles between them.
+		confirm_button.focus_neighbor_left = NodePath(".")
+		confirm_button.focus_neighbor_top = NodePath(".")
+		cancel_button.focus_neighbor_right = NodePath(".")
+		cancel_button.focus_neighbor_bottom = NodePath(".")
 
 
 func _release_transition_actions() -> void:
@@ -2162,15 +2331,23 @@ func _release_transition_actions() -> void:
 		&"menu_open",
 		&"system_back",
 	]:
-		if Input.is_action_pressed(action) and not _transition_held_actions.has(action):
-			_transition_held_actions.append(action)
-		Input.action_release(action)
+		_release_transition_action(action)
+
+
+func _release_transition_action(action: StringName) -> void:
+	if Input.is_action_pressed(action) and not _transition_held_actions.has(action):
+		_transition_held_actions.append(action)
+	Input.action_release(action)
 
 
 func _focus_first_menu_button() -> void:
 	if not interaction_allowed():
 		return
-	if _state.mode() == ApplicationShellState.Mode.MAIN_MENU and not new_game_button.disabled:
+	if _state.mode() != ApplicationShellState.Mode.MAIN_MENU:
+		return
+	if _take_back_onto():
+		return
+	if not new_game_button.disabled:
 		new_game_button.grab_focus()
 
 
@@ -2195,8 +2372,18 @@ func _focus_settings_control() -> void:
 func _focus_pause_button() -> void:
 	if not interaction_allowed():
 		return
-	if _state.mode() == ApplicationShellState.Mode.PAUSED:
+	if _state.mode() == ApplicationShellState.Mode.PAUSED and not _take_back_onto():
 		resume_button.grab_focus()
+
+
+## The button a list or 设置 was opened from takes the hand, where it still can (once).
+func _take_back_onto() -> bool:
+	var button: Button = _back_onto
+	_back_onto = null
+	if button == null or not is_instance_valid(button) or button.disabled or not button.is_visible_in_tree() or button.focus_mode == Control.FOCUS_NONE:
+		return false
+	button.grab_focus()
+	return true
 
 
 func _focus_recovery_button() -> void:
@@ -2215,11 +2402,12 @@ func _focus_recovery_button() -> void:
 func _focus_slot_row() -> void:
 	if not interaction_allowed() or _state.mode() != ApplicationShellState.Mode.SLOT_LIST:
 		return
-	for button: Button in slot_panel.buttons():
-		if not button.disabled:
-			button.grab_focus()
-			return
-	slot_panel.back_button().grab_focus()
+	# Back from a question: on the slip it was asked about.
+	var rows: Array[Button] = slot_panel.buttons()
+	if _asked_row >= 0 and _asked_row < rows.size() and not rows[_asked_row].disabled:
+		rows[_asked_row].grab_focus()
+		return
+	slot_panel.first_stop().grab_focus()
 
 
 func _focus_result_button() -> void:

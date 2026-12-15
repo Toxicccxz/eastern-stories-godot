@@ -433,14 +433,17 @@ func _test_auto_verdict(tree: SceneTree, session: WorldSessionController) -> voi
 	var map: WorldMapController = await _sof._beside(tree, session, target)
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
 	target.character_state.vitality = CharacterResourceState.new(50000, 50000, 50000) # TEST-ONLY: he lasts the rounds
+	# TEST-ONLY: he comes on every beat (fight(): random(player's cps x 3) < his cor), so the ring has a
+	# move of his to read whatever composure this world's new game rolled for the player.
+	target.character_state.attributes.courage = 100
 	map.select_npc(target.character_id)
 	_check(map.attack_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "the player attacks a 采石工 (自动)")
 	var ui: BattlePresentationController = _ui(session)
 	await _frames(tree, 2)
 	var compared: int = 0
 	var verdicts: int = 0
-	for _round: int in range(30):
-		if not coordinator.has_active_encounter():
+	for _round: int in range(90):
+		if not coordinator.has_active_encounter() or (compared >= 10 and verdicts >= 3):
 			break
 		coordinator.advance_scheduler(1.0)
 		await _frames(tree, 1)

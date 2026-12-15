@@ -7,7 +7,8 @@ extends RefCounted
 ##    item a condition names at any depth (a step's `done`, an act's `when`, an NPC's
 ##    `ignores_when`...), every item a story file names, a door's `key` and every native quest item
 ##    an NPC takes as a gift: a native item there is no_drop (it cannot be dropped, given to the
-##    wrong one, put away or sold), or it is in REGAINED, which says how the player gets another.
+##    wrong one, put away or sold), or it is in REGAINED, which says how the player gets another,
+##    or in OPTIONAL: a thing no step needs, read only to offer a choice while it is carried.
 ##    ES2's own things (es2:) keep ES2's rules. An item named there that the catalog lacks fails.
 ## 2. What is lost all the same (a thief and a 化尸 take nothing that cannot be dropped since
 ##    DECISIONS「任务物品不被拿走」, quest_items_kept_test; ES2's own things they still take) is
@@ -30,6 +31,13 @@ const CONDITION_KEYS: Array[String] = ["when", "done", "starts", "lapses", "if",
 ## is carried by someone a room reset brings back (checked below).
 const REGAINED: Dictionary[StringName, String] = {
 	&"native:niling/black_crown": "逆灵宫's people wear one (17 kinds of them); any one of them, killed, gives another, and a reset brings them back",
+}
+## Native things a condition reads only to offer one more choice while they are carried: the
+## story asks nobody to carry them, and without them the scene has its other answers. They stay
+## the player's to sell, give or drop.
+const OPTIONAL: Dictionary[StringName, String] = {
+	&"native:city/scholar_purse": "京师·门: return it in the alley or at the south gate, or keep and sell it for forty wen. No story step needs it (city_doors_test)",
+	&"native:oldpine/oilcloth_bundle": "路乙's loot (DECISIONS「老松岭南坡」): kept, sold or handed to a 巡捕 as the player likes; the two who come for it are given it back only while it is carried, and are denied and fought otherwise (road_south_slope_test)",
 }
 ## ES2's own aliases that answer to more than one item: kept as ES2 has them.
 const AMBIGUOUS: Dictionary[String, String] = {
@@ -126,12 +134,16 @@ func _test_protected(catalog: ContentCatalog) -> void:
 			continue
 		native += 1
 		var item: ItemContentDefinition = catalog.item(id)
-		if REGAINED.has(id):
+		if OPTIONAL.has(id):
+			_check(item != null and not item.no_drop and not item.quest_item, "%s (%s): %s" % [id, asked[id], OPTIONAL[id]])
+		elif REGAINED.has(id):
 			_check(item != null and not item.no_drop and _regained(catalog, id), "%s (%s): %s" % [id, asked[id], REGAINED[id]])
 		else:
 			_check(item != null and item.no_drop, "%s (%s) is no_drop" % [id, asked[id]])
 	for id: StringName in REGAINED:
 		_check(asked.has(id), "%s in REGAINED is still asked for" % id)
+	for id: StringName in OPTIONAL:
+		_check(asked.has(id), "%s in OPTIONAL is still read" % id)
 	# Found only by the wider reading: a step's `wearing`, a door's `key`, an act's `item` condition.
 	for id: StringName in [&"native:niling/black_crown", &"native:niling/cell_key", &"native:niling/tribute_ledger"]:
 		_check(asked.has(id), "%s is read as asked for" % id)

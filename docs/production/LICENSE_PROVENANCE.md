@@ -75,7 +75,7 @@ outside `addons/` are two:
 - `game/scenes/world/common/placeholder_terrain.png` (project-made), the flat-colour placeholder atlas of the 2D
   terrain TileSet ([TERRAIN_TILES](../migration/TERRAIN_TILES.md)).
 
-No model or external art/audio pack is tracked; the only audio is the project-made set below.
+No model or external art/audio pack is tracked; the audio is the project-made set and the AI-assisted music below.
 This inventory is not a guarantee about future content.
 
 ## Audio (project-made)
@@ -88,6 +88,67 @@ This inventory is not a guarantee about future content.
   from sines and filtered noise with the Python standard library alone, a fixed seed per file; no
   recording, sample pack or outside material went into them. Rerunning the script reproduces them
   byte for byte. Project-made: no outside licence applies.
+
+## Music (AI-assisted)
+
+- `game/assets/audio/music/snow_town_day.ogg` — 雪亭镇's day theme (DECISIONS「声音底座」), 75.79 s,
+  Ogg Vorbis 48 kHz stereo, looped whole. **Composed and rendered by Muse (muse.ai, an AI
+  assistant)** in the side chat「Eastern Stories 音乐」on 2026-12-12 (version v5 A), from this
+  project's briefs, chosen by the owner after five rounds. By Muse's own account it has no music
+  model: it writes the notes as event lists in scripts and renders them with physical-model and
+  modal synthesis (numpy / scipy / ffmpeg); no sample, soundfont, recording or third-party music
+  service went into it. The melody, harmony and motifs are original; Animal Crossing and Stardew
+  Valley were named as references for mood and instrumentation only. Muse keeps the scripts,
+  stems and a 24-bit master in its workspace (`workspace/music/xueting_day_v5/a/`).
+- `game/assets/audio/music/forest_day.ogg` (山林, 80.0 s) and `title_theme.ogg` (标题, 72.0 s) —
+  composed and rendered the same way by Muse in the same side chat on 2026-12-12, following its
+  「音乐风格定版卡」 (workspace `music/batch1/forest/`, `title/`), chosen by the owner the same day.
+  Ogg Vorbis 48 kHz stereo, looped whole, about -18 LUFS.
+- It is AI-generated content and must be disclosed as such on a store page (Steam's AI content
+  disclosure, which lists sound).
+
+## Ambience and footsteps (CC0 recordings)
+
+The world's own sounds (DECISIONS「环境声」), chosen and downloaded 2026-12-12 with the owner's
+approval of the list. Every source is **CC0 1.0** (public domain dedication, checked on its
+page); nothing needs credit, the authors are named here anyway. From Freesound the files are
+the site's public high-quality previews (Ogg / MP3), not the uploaded originals.
+`build/ambience/kit/process.py` (main checkout, git-ignored) cut each loop from the steadiest
+stretch, crossfaded its tail into its head so it loops without a seam, normalised it to -16
+LUFS (one-shots too) and encoded it as Ogg Vorbis 44.1 kHz. Files:
+`game/assets/audio/ambience/<name>.ogg`.
+
+| file | Freesound | author | title | used for |
+|---|---|---|---|---|
+| `town_crowd.ogg` | [256525](https://freesound.org/people/Evert%20ten%20Ham/sounds/256525/) | Evert ten Ham | Suzhou Shan Tang Old Town Street | 街市的人声 |
+| `inn_murmur.ogg` | [675071](https://freesound.org/people/craigsmith/sounds/675071/) | craigsmith | S11-23 Group of men murmur in indoor space; dice & chips | 客栈、茶馆、赌坊里 |
+| `birds_river.ogg` | [463903](https://freesound.org/people/BurghRecords/sounds/463903/) | BurghRecords | Birds In Spring (Scotland) | 白天的鸟 |
+| `dawn_chorus.ogg` | [466242](https://freesound.org/people/richwise/sounds/466242/) | richwise | Dawn chorus - Hampshire countryside Springtime | 山野的鸟 |
+| `night_village.ogg` | [400353](https://freesound.org/people/savvah/sounds/400353/) | savvah | Village Night Crickets | 街市的夜 |
+| `night_backyard.ogg` | [405304](https://freesound.org/people/kyles/sounds/405304/) | kyles | country village backyard crickets birds owl distant rooster | 市镇、村子的夜 |
+| `night_still.ogg` | [637147](https://freesound.org/people/kyles/sounds/637147/) | kyles | air tone village night very quiet light breeze | 很静的夜 |
+| `night_forest.ogg` | [328293](https://freesound.org/people/felix.blume/sounds/328293/) | felix.blume | Forest at night, crickets, cicadas and insects | 林子、山野的夜 |
+| `frogs.ogg` | [135561](https://freesound.org/people/felix.blume/sounds/135561/) | felix.blume | Toads and frogs are singing at night in the pond | 水边的夜 |
+| `wind_forest.ogg` | [563571](https://freesound.org/people/Cinetony/sounds/563571/) | Cinetony | Wind in forest with creaking tree | 林间、山上的风 |
+| `leaves.ogg` | [523389](https://freesound.org/people/Anya_Media/sounds/523389/) | Anya_Media | Forest, close up of trees rustling in the wind | 树叶 |
+| `wind_howl.ogg` | [573194](https://freesound.org/people/TRP/sounds/573194/) | TRP | Window moans howl winter cold | 高处、草原、洞外的风 |
+| `stream.ogg` | [446019](https://freesound.org/people/BurghRecords/sounds/446019/) | BurghRecords | Gentle Stream Natural Stream Sound | 溪水、湖边 |
+| `river.ogg` | [869104](https://freesound.org/people/bassimat/sounds/869104/) | bassimat | Mountain Stream Flowing Past from the Riverbank, Boscoverde | 河、峡谷 |
+| `waterfall.ogg` | [321886](https://freesound.org/people/nsmusic/sounds/321886/) | nsmusic | Waterfall | 瀑布 |
+| `rain.ogg` | [525046](https://freesound.org/people/speakwithanimals/sounds/525046/) | speakwithanimals | Rain Slowly Passing TREATED LOOP | 室外的雨 |
+| `rain_roof.ogg` | [833924](https://freesound.org/people/bassimat/sounds/833924/) | bassimat | Rain on the House Roof Window #001 | 屋里听雨 |
+| `stove.ogg` | [532191](https://freesound.org/people/mcmikai/sounds/532191/) | mcmikai | Fire in the stove | 厨房的灶火 |
+| `smithy.ogg` | [137836](https://freesound.org/people/thefilmbakery/sounds/137836/) | thefilmbakery | Blacksmith Workshop | 铁匠铺 |
+| `cave_drips.ogg` | [162116](https://freesound.org/people/editor_adp/sounds/162116/) | editor_adp | Water Dripping (Large Echo) | 山洞 |
+| `temple_bell.ogg` | [131348](https://freesound.org/people/nahmandub/sounds/131348/) | nahmandub | Bell at Daitokuji temple, kyoto | 寺院的钟（偶尔） |
+| `horse_cart.ogg` | [538438](https://freesound.org/people/bruno.auzet/sounds/538438/) | bruno.auzet | horse with old cart | 马市（偶尔） |
+| `owl.ogg` | [465697](https://freesound.org/people/Breviceps/sounds/465697/) | Breviceps | Owl Hoot | 夜里的猫头鹰（偶尔） |
+| `hens.ogg` | [346961](https://freesound.org/people/evsecrets/sounds/346961/) | evsecrets | Chickens clucking and rooster | 村子的鸡（偶尔） |
+
+- `game/assets/audio/footsteps/step_<stone|wood|grass|soft>_00N.ogg` — Kenney「Impact Sounds」
+  1.0 (kenney.nl, 2019, **CC0 1.0** per its License.txt): `footstep_concrete` → stone,
+  `footstep_wood` → wood, `footstep_grass` → grass, `footstep_carpet` → soft (earth paths),
+  five each, unchanged but renamed.
 
 ## Fonts
 

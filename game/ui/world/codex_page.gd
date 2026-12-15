@@ -3,9 +3,9 @@ extends VBoxContainer
 
 ## The menu's 百科 page (界面重构 C; 界面重做 2): its sections (CodexContent) along the top,
 ## a section's entries listed on the left and the entry read on the right. A section opens on
-## its first entry; moving through the list (keys, pad, a click) reads the entry under it, and
-## Back / Esc closes the menu as on every tab. Its texts come in the shown language from
-## CodexContent.
+## its first entry (a click, or keys or pad moving onto it); moving through the list reads the
+## entry under it, and Back / Esc closes the menu as on every tab. Its texts come in the shown
+## language from CodexContent.
 
 # TRANSLATORS: the 百科 when a section has nothing in it yet.
 const EMPTY_LINES: Array[String] = [
@@ -56,8 +56,12 @@ func _init() -> void:
 		button.button_group = group
 		button.custom_minimum_size = Vector2(80, 36)
 		button.pressed.connect(show_section.bind(section))
+		button.focus_entered.connect(_on_section_focused.bind(section))
 		sections.add_child(button)
 		section_buttons.append(button)
+	# The D-pad (DECISIONS「手柄焦点区」): walking onto a section shows it, like a 声望 banner;
+	# down goes to the entry read, up stays.
+	FocusZone.mark(sections, {SIDE_BOTTOM: focus_target})
 	var body := HBoxContainer.new()
 	body.name = "Body"
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -70,6 +74,9 @@ func _init() -> void:
 	list_scroll.custom_minimum_size = Vector2(LIST_WIDTH, 0)
 	list_scroll.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	body.add_child(list_scroll)
+	# Up from the list's top goes to the section shown; the other edges stay (the entry read
+	# scrolls with the right stick).
+	FocusZone.mark(list_scroll, {SIDE_TOP: func() -> Control: return section_buttons[_section]})
 	entry_list = VBoxContainer.new()
 	entry_list.name = "Entries"
 	entry_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -145,6 +152,12 @@ func show_section(section: int) -> void:
 	_section = section
 	_open_key = ""
 	fill(_state)
+
+
+## A section the keys or pad move onto is shown (a click shows it too).
+func _on_section_focused(section: int) -> void:
+	if section != _section and _state != null:
+		show_section(section)
 
 
 ## Reads `key` beside the list (a click, or keys or pad moving onto it).

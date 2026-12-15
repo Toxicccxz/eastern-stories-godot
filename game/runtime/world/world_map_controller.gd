@@ -455,21 +455,6 @@ func in_view(point: Vector2) -> bool:
 	return Rect2(camera.get_screen_center_position() - half, half * 2.0).has_point(point)
 
 
-## Any of the zone `zone_id` is on the screen now (its rectangle, tried every 64 px).
-func zone_in_view(zone_id: StringName) -> bool:
-	var zone: WorldPhysicalZoneArea2D = physical_zone(zone_id)
-	if zone == null:
-		return false
-	var rect: Rect2 = zone.global_rect()
-	var columns: int = maxi(1, ceili(rect.size.x / 64.0))
-	var rows: int = maxi(1, ceili(rect.size.y / 64.0))
-	for column: int in columns + 1:
-		for row: int in rows + 1:
-			if in_view(rect.position + Vector2(rect.size.x * column / columns, rect.size.y * row / rows)):
-				return true
-	return false
-
-
 ## The camera's limits for a map drawing `drawn` seen through a view of `view`: the map's
 ## edges, widened evenly on a side where the map is smaller than the view.
 static func camera_limits(drawn: Rect2, view: Vector2) -> Rect2:
@@ -589,6 +574,8 @@ func accept_zone_presence(zone: WorldPhysicalZoneArea2D) -> bool:
 		session.player_leaving_zone(current.zone_id, zone.zone_id)
 	if not _player.set_world_location(location_for_zone(zone.zone_id)):
 		return false
+	if session != null:
+		session.walk_into_street(zone.zone_id)
 	_drop_selection_left_behind()
 	return true
 
@@ -902,6 +889,13 @@ func thaw_world_gameplay(id: StringName) -> bool:
 ## comes with one (全项目审查第四批).
 func player_departed() -> void:
 	npc_life.player_left()
+	reset_knocks()
+
+
+func reset_knocks() -> void:
+	for candidate: WorldService in service_nodes:
+		if candidate is KnockService:
+			(candidate as KnockService).reset_answer()
 
 
 func suspend_for_session_swap() -> bool:

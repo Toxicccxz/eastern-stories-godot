@@ -37,6 +37,7 @@ var chart_scroll: ScrollContainer
 var chart_view: MartialChartView
 ## The chosen entry's card.
 var card: PanelContainer
+var card_scroll: ScrollContainer
 var card_title: Label
 var card_kind: Label
 var card_level: Label
@@ -104,6 +105,12 @@ var _into: Container = self
 var _guide: Array = []
 var _steps: Array[MartialChart.Step] = []
 var _guide_key: String = "-"
+## The card's rows (what the D-pad walks, top to bottom).
+var _card_rows: VBoxContainer
+var _wire_queued: bool = false
+## The card's first control the D-pad reaches: back on it, the card shows its top again.
+var _card_first: Control
+var _viewport: Viewport
 
 # TRANSLATORS: the 武学 page's 神通 buttons' tooltips (daemon/class/bonze/essencemagic/): their costs and what may come of them.
 const CONJURE_HINTS: Dictionary[StringName, String] = {
@@ -184,10 +191,13 @@ func _init() -> void:
 	chart_scroll.name = "ChartScroll"
 	chart_scroll.custom_minimum_size = Vector2(0, 300)
 	chart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	chart_scroll.follow_focus = true
 	tree_rows.add_child(chart_scroll)
 	chart_view = MartialChartView.new()
 	chart_view.entry_chosen.connect(_choose)
 	chart_view.entry_pressed.connect(_on_entry_pressed)
+	# DECISIONS「手柄焦点区」: past the picture's top the looks, past its right the card, under it 研读.
+	chart_view.focus_exits = {SIDE_TOP: _pressed_look, SIDE_RIGHT: _card_entry, SIDE_BOTTOM: _first_study}
 	chart_scroll.add_child(chart_view)
 	card = PanelContainer.new()
 	card.name = "Card"
@@ -195,15 +205,23 @@ func _init() -> void:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = 290
 	body.add_child(card)
-	var card_scroll := ScrollContainer.new()
+	card_scroll = ScrollContainer.new()
 	card_scroll.name = "CardScroll"
 	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.follow_focus = true
+	# The right stick scrolls a card taller than its place.
+	card_scroll.add_to_group(PadSupport.SCROLL_GROUP)
 	card.add_child(card_scroll)
+	# Zones (DECISIONS「手柄焦点区」): ← and ↑ past the card, and B on it, go back to its entry on
+	# the tree; so do ↓ from the looks and ↑ from 研读.
+	FocusZone.mark(card, {SIDE_LEFT: _chosen_node, SIDE_TOP: _chosen_node}, _chosen_node)
+	FocusZone.mark(switch_row, {SIDE_BOTTOM: _chosen_node})
 	var rows := VBoxContainer.new()
 	rows.name = "Rows"
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 6)
 	card_scroll.add_child(rows)
+	_card_rows = rows
 	_into = rows
 	card_kind = _label("Kind")
 	card_kind.add_theme_color_override("font_color", UiPalette.MUTED)
@@ -248,6 +266,7 @@ func _init() -> void:
 	study_row.add_theme_constant_override("h_separation", 8)
 	study_row.add_theme_constant_override("v_separation", 8)
 	add_child(study_row)
+	FocusZone.mark(study_row, {SIDE_TOP: _chosen_node})
 	progress = TrainingProgress.new()
 	rows.add_child(progress)
 	progress.finished.connect(_run_finished)
@@ -348,11 +367,20 @@ func focus_target() -> Control:
 
 ## The targets are filled in (练到 25): a language switch writes them again.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
+	if what == NOTIFICATION_ENTER_TREE:
+		_viewport = get_viewport()
+		if not _viewport.gui_focus_changed.is_connected(_on_focus_changed):
+			_viewport.gui_focus_changed.connect(_on_focus_changed)
+	elif what == NOTIFICATION_EXIT_TREE:
+		if _viewport != null and _viewport.gui_focus_changed.is_connected(_on_focus_changed):
+			_viewport.gui_focus_changed.disconnect(_on_focus_changed)
+		_viewport = null
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
 		_label_exercise_targets()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
 		# Each time the page is opened the tree draws itself out again.
 		chart_view.replay_reveal()
+		_queue_wire()
 
 
 func _label_exercise_targets() -> void:
@@ -429,13 +457,13 @@ func refresh() -> void:
 	rest_button.tooltip_text = _session.rest_hint() if refused.is_empty() else refused
 	feedback.text = "\n".join(ColoredLine.texts(_last_lines if _last_lines != null else arts.last_lines))
 	feedback.visible = not feedback.text.is_empty()
-	var before: Vector2 = chart_view.custom_minimum_size
+	var before: Vector2 = chart_view.canvas()
 	for style: int in look_buttons.size():
 		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
 		look_buttons[style].disabled = running
 	chart_view.set_style(MartialChartPreference.style as MartialChartView.Style)
 	chart_view.show_chart(chart, chosen)
-	if chart_view.custom_minimum_size != before:
+	if chart_view.canvas() != before:
 		_rest_the_scroll.call_deferred()
 	_show_steps()
 	_fill_card()
@@ -606,32 +634,93 @@ func _choose(key: String) -> void:
 	# While a run goes on the card stays (hiding 修炼's rows would stop a 连续打坐 under them).
 	if chart == null or chart.entry(key) == null or progress.running():
 		return
+	var other: bool = key != chosen
 	chosen = key
 	chart_view.choose(key)
 	var item: MartialChartNode = chart_view.node(key)
 	if item != null and chart_scroll.is_inside_tree():
 		chart_scroll.ensure_control_visible(item)
 	_fill_card()
+	if other:
+		_show_card_top()
 
 
-## Pressing an entry (click, the pad's confirm) takes the focus to its card: its first button,
-## 修炼's 打坐, or 指路.
+## Pressing an entry (click, the pad's confirm) takes the focus to its card; a card with nothing
+## to press puts it on the entry: a click on a folded bead took none, and the skill it folded
+## away may have held it (DECISIONS「手柄焦点区」). While a run goes on another entry is not chosen.
 func _on_entry_pressed(key: String) -> void:
 	if key != chosen:
 		_choose(key)
-	var row: HFlowContainer = action_rows.get(key)
+	if key != chosen:
+		return
+	var entry: Control = _card_entry()
+	FocusNav.give(entry if entry != null else _chosen_node())
+
+
+## Where the focus goes into the card (A on its entry, → past the tree): its first button that
+## can be pressed, 修炼's 打坐, 指路, 歇, else the card's first control; null when it has none.
+func _card_entry() -> Control:
+	var row: HFlowContainer = action_rows.get(chosen)
 	if row != null:
 		for child: Node in row.get_children():
 			if child is Button and (child as Button).visible and not (child as Button).disabled:
-				(child as Button).grab_focus()
-				return
+				return child as Button
 	if cultivation.visible and not exercise_button.disabled:
-		exercise_button.grab_focus()
-	elif guide_button.visible and not guide_button.disabled:
-		guide_button.grab_focus()
+		return exercise_button
+	if guide_button.visible and not guide_button.disabled:
+		return guide_button
+	if rest_button.visible and not rest_button.disabled:
+		return rest_button
+	var controls: Array[Control] = []
+	_card_controls(_card_rows, controls)
+	for control: Control in controls:
+		if FocusNav.can_focus(control):
+			return control
+	return null
+
+
+## DECISIONS「手柄焦点区」: the card shows its top again (kind, title, level, lines) when another
+## entry is chosen and when the focus comes back to its first control or to its entry; a
+## focused control further down stays in view.
+func _show_card_top() -> void:
+	if not card_scroll.is_inside_tree():
+		return
+	var reach: float = 0.0
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused != null and _card_rows.is_ancestor_of(focused):
+		var into_rows: Transform2D = _card_rows.get_global_transform().affine_inverse() * focused.get_global_transform()
+		reach = (into_rows * Vector2(0.0, focused.size.y)).y - card_scroll.size.y
+	card_scroll.scroll_vertical = maxi(0, ceili(reach))
+
+
+## Back on the card's first control or the chosen entry: after the card's own scroll followed.
+func _on_focus_changed(control: Control) -> void:
+	if control != null and is_visible_in_tree() and (control == _card_first or control == _chosen_node()):
+		_show_card_top.call_deferred()
+
+
+## The chosen entry on the tree, where the card steps back to (DECISIONS「手柄焦点区」).
+func _chosen_node() -> Control:
+	return chart_view.node(chosen)
+
+
+## The look shown, over the tree.
+func _pressed_look() -> Control:
+	return look_buttons[MartialChartPreference.style] if MartialChartPreference.is_valid(MartialChartPreference.style) else null
+
+
+## The first 研读 button, when there is a book.
+func _first_study() -> Control:
+	if not study_row.visible:
+		return null
+	for child: Node in study_row.get_children():
+		if child is Button and (child as Button).visible:
+			return child as Button
+	return null
 
 
 func _fill_card() -> void:
+	_queue_wire()
 	var item: MartialChart.Entry = chart.entry(chosen) if chart != null else null
 	for key: String in action_rows:
 		action_rows[key].visible = key == chosen
@@ -676,6 +765,49 @@ func _fill_card() -> void:
 	if not _guide.is_empty():
 		# TRANSLATORS: the 武学谱 card: 指路 to {who}, who teaches the chosen skill.
 		guide_button.text = tr("指路：去找{who}").format({"who": tr(_guide[2])})
+
+
+## The D-pad's links once the card has settled (its rows show by entry, by the numbers shown
+## and while a run goes on): a press reads them, so they follow every change.
+func _queue_wire() -> void:
+	if not _wire_queued:
+		_wire_queued = true
+		_wire_focus.call_deferred()
+
+
+## DECISIONS「手柄焦点区」: the card's controls one under another in reading order (a control the
+## card's scroll has hidden is still the next one; the scroll follows), ↑ from the first back to
+## its entry on the tree; the tree's edges lead to the looks, the card and 研读.
+func _wire_focus() -> void:
+	_wire_queued = false
+	if not is_inside_tree() or not is_visible_in_tree():
+		return
+	var controls: Array[Control] = []
+	_card_controls(_card_rows, controls)
+	FocusNav.chain(controls)
+	_card_first = controls[0] if not controls.is_empty() else null
+	var entry: Control = _chosen_node()
+	if not controls.is_empty() and entry != null:
+		controls[0].focus_neighbor_top = controls[0].get_path_to(entry)
+	chart_view.wire_focus()
+
+
+## The card's controls a press can land on, top to bottom: a number box by its text field, a run
+## under way by its 停止; StatCells too (their hints are read where the focus is).
+func _card_controls(node: Node, into: Array[Control]) -> void:
+	for child: Node in node.get_children():
+		var control := child as Control
+		if control == null or not control.visible:
+			continue
+		if control is SpinBox:
+			into.append((control as SpinBox).get_line_edit())
+		elif control == progress:
+			if progress.stop_button.visible:
+				into.append(progress.stop_button)
+		elif control.focus_mode == Control.FOCUS_ALL:
+			into.append(control)
+		else:
+			_card_controls(control, into)
 
 
 func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:

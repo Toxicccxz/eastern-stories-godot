@@ -1,7 +1,7 @@
 {
   "maps": {
     "town": {
-      "note": "乔阴县城: the 福林大街 runs from the 北门 (its stone arch, two stone lions; the yellow road north into the pines, which goes nowhere now, and west to 泓水南岸's foot of the hill) south past the 老姚布庄 and a three-storey tavern to the ring of flagstones round the 树王坟's raised terrace (the huge stump with its hole, the little shrine on its south side, steps down on all four sides); the 西大街 west past shops to the standing stone lion before the closed 西门 (the bookshop south of it), the 东大街 east between houses to the 东城门 and its iron lion; south the market street to the 福林楼 (east) and the 南门广场 with its great well, the willows of 翠柳湖 east of it. West along the 承安街 to the 十字路口: north the 县府衙门's gate (stone lions, the drum; its courts are a map of their own), south the rebuilt 南门 outside the city wall, then east under the 火龙将军庙 (the road runs through it below the statue's terrace) and along the lake shore back up to the square. From the square the zigzag bridge crosses the lake's lilies to the 曼雩台; a path leads east off it into the peach woods, where the 桃林 lies deep in the trees: a clearing whose six paths all lead back into it, the 字条 on the tree in its middle.",
+      "note": "乔阴县城: the 福林大街 runs from the 北门 (its stone arch, two stone lions; the yellow road north into the pines and up 老松岭's south slope (n_gate.c's north exit, commented out in ES2; native, 路乙), and west to 泓水南岸's foot of the hill) south past the 老姚布庄 and a three-storey tavern to the ring of flagstones round the 树王坟's raised terrace (the huge stump with its hole, the little shrine on its south side, steps down on all four sides); the 西大街 west past shops to the standing stone lion before the closed 西门 (the bookshop south of it), the 东大街 east between houses to the 东城门 and its iron lion; south the market street to the 福林楼 (east) and the 南门广场 with its great well, the willows of 翠柳湖 east of it. West along the 承安街 to the 十字路口: north the 县府衙门's gate (stone lions, the drum; its courts are a map of their own), south the rebuilt 南门 outside the city wall, then east under the 火龙将军庙 (the road runs through it below the statue's terrace) and along the lake shore back up to the square. From the square the zigzag bridge crosses the lake's lilies to the 曼雩台; a path leads east off it into the peach woods, where the 桃林 lies deep in the trees: a clearing whose six paths all lead back into it, the 字条 on the tree in its middle.",
       "file": "choyin_town.tscn",
       "draw": {
         "technique": "town",
@@ -9,7 +9,7 @@
         "bounds": [416, 64, 4352, 2880],
         "ground": [
           ["water", 1536, 2112, 2752, 2816, "翠柳湖: lilies, duckweed, red carp"],
-          ["forest", 1344, 64, 1856, 128, "the pines north of the 北门: the road no longer goes through"],
+          ["forest", 1344, 64, 1856, 128, "the pines north of the 北门: the yellow road goes up through them (the passage under the arch; native, 路乙)"],
           ["wall_wood", 1360, 400, 1520, 624, "n_street1.c: 有做生意的, 有做粗活的 — workshops west of the street"],
           ["wall_wood", 1872, 400, 2160, 624, "n_street2.c: 东边有一家三层楼的酒馆"],
           ["wall_wood", 1872, 656, 2160, 880, "the alley's houses (n_street1.c: 往东边是一条小巷子)"],
@@ -396,6 +396,13 @@
           },
           {
             "node": "passage",
+            "name": "SouthSlopePassage",
+            "id": "choyin.n_gate.north",
+            "at": [1696, 144],
+            "shape": "Rect_96_32"
+          },
+          {
+            "node": "passage",
             "name": "EastPassage",
             "id": "choyin.e_gate.east",
             "at": [2464, 1344],
@@ -522,6 +529,11 @@
             "name": "NGateRoadArrival",
             "at": [1440, 304],
             "id": "choyin.n_gate.road_arrival"
+          },
+          {
+            "name": "NGateSlopeArrival",
+            "at": [1696, 224],
+            "id": "choyin.n_gate.slope_arrival"
           },
           {
             "name": "EGatePathReturn",

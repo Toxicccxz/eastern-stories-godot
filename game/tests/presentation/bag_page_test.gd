@@ -181,17 +181,21 @@ func _test_keys(tree: SceneTree, panel: PlayerInventoryPanel) -> void:
 	_check(row.find_valid_focus_neighbor(SIDE_LEFT) == panel.section_buttons[InventorySections.Section.GEAR], "left from a row: the section it is listed under")
 	var chips: Array[Node] = panel.action_rows.find_children("*", "Button", true, false)
 	_check(chips.size() == 2 and row.find_valid_focus_neighbor(SIDE_RIGHT) == chips[0], "right from the row read: its first action")
+	# DECISIONS「手柄焦点区」: the actions on a line go one to the next; the first's left is the row read.
+	_check(chips[0].find_valid_focus_neighbor(SIDE_LEFT) == row and chips[0].find_valid_focus_neighbor(SIDE_RIGHT) == chips[1] and chips[1].find_valid_focus_neighbor(SIDE_LEFT) == chips[0], "along the actions' line; left from the first: the row read")
 	for chip: Button in chips:
-		_check(chip.find_valid_focus_neighbor(SIDE_LEFT) == row, "%s: left is the row read" % chip.name)
 		for side: Side in [SIDE_TOP, SIDE_BOTTOM]:
-			_check(panel.action_rows.is_ancestor_of(chip.find_valid_focus_neighbor(side)), "%s: up and down stay among the actions" % chip.name)
-	_check(panel.cloth.figure.is_ancestor_of((chips[1] as Button).find_valid_focus_neighbor(SIDE_RIGHT)), "right from the last action: the body")
+			_check(chip.find_valid_focus_neighbor(side) == chip, "%s: one line of actions, up and down stay" % chip.name)
 	var figure: BagFigure = panel.cloth.figure
 	var head: BagFigure.Place = figure.places[&"head"]
 	var feet: BagFigure.Place = figure.places[&"feet"]
+	_check((chips[1] as Button).find_valid_focus_neighbor(SIDE_RIGHT) == head, "right from the last action: the body, at its top (the sword is not on)")
 	_check(head.find_valid_focus_neighbor(SIDE_TOP) == head and head.find_valid_focus_neighbor(SIDE_BOTTOM) == figure.places[&"neck"] and head.find_valid_focus_neighbor(SIDE_RIGHT) == figure.places[BagFigure.PRIMARY], "the body's places: down the column, across to the other")
 	_check(feet.find_valid_focus_neighbor(SIDE_BOTTOM) == feet and feet.find_valid_focus_neighbor(SIDE_RIGHT) == feet and feet.find_valid_focus_neighbor(SIDE_LEFT) == figure.places[&"boots"], "and no further than the body's edge")
-	_check(panel.inspect_well.is_ancestor_of(head.find_valid_focus_neighbor(SIDE_LEFT)), "left from the body: the tag")
+	_check(head.find_valid_focus_neighbor(SIDE_LEFT) == chips[0] and figure.places[&"boots"].find_valid_focus_neighbor(SIDE_LEFT) == chips[0], "left from the body: the tag's first action")
+	var gear: Button = panel.section_buttons[InventorySections.Section.GEAR]
+	_check(panel.section_buttons[0].find_valid_focus_neighbor(SIDE_RIGHT) == row and gear.find_valid_focus_neighbor(SIDE_RIGHT) == row, "right from the rail: the row read")
+	_check(panel.purse_button.find_valid_focus_neighbor(SIDE_LEFT) == gear, "left from the 钱袋: the section shown")
 	panel.show_section(InventorySections.Section.ALL)
 	panel.select_item(&"t:sword")
 

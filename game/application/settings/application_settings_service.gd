@@ -238,6 +238,10 @@ func apply_and_persist_ui_scale(percent: int) -> ApplicationSettingsServiceResul
 
 static func _apply_battle(settings: ApplicationSettingsSnapshot) -> void:
 	apply_master_volume(settings.master_volume())
+	AudioBuses.ensure()
+	AudioBuses.set_share(AudioBuses.MUSIC, settings.music_volume())
+	AudioBuses.set_share(AudioBuses.EFFECTS, settings.effects_volume())
+	AudioBuses.set_share(AudioBuses.AMBIENCE, settings.ambience_volume())
 	BattlePace.speed = settings.battle_speed()
 	BattlePace.hit_flash = settings.hit_flash()
 	BattlePace.after_knockout = settings.after_knockout()
@@ -334,12 +338,51 @@ func apply_and_persist_martial_chart_style(style: int) -> ApplicationSettingsSer
 
 ## 总音量 (DECISIONS「战斗拍数 C」): the Master bus at `percent` of full (0: muted).
 static func apply_master_volume(percent: int) -> void:
-	var bus: int = AudioServer.get_bus_index(&"Master")
-	if bus < 0:
-		return
-	var share: float = clampf(float(percent) / 100.0, 0.0, 1.0)
-	AudioServer.set_bus_mute(bus, share <= 0.0)
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(share, 0.001)))
+	AudioBuses.set_share(AudioBuses.MASTER, percent)
+
+
+## 音乐 (声音底座) at once, kept with the other settings.
+func apply_and_persist_music_volume(percent: int) -> ApplicationSettingsServiceResult:
+	if percent < 0 or percent > 100:
+		return _invalid()
+	return _commit(_committed.with_music_volume(percent))
+
+
+## 音效 (声音底座) at once, kept with the other settings.
+func apply_and_persist_effects_volume(percent: int) -> ApplicationSettingsServiceResult:
+	if percent < 0 or percent > 100:
+		return _invalid()
+	return _commit(_committed.with_effects_volume(percent))
+
+
+## 环境 (环境声) at once, kept with the other settings.
+func apply_and_persist_ambience_volume(percent: int) -> ApplicationSettingsServiceResult:
+	if percent < 0 or percent > 100:
+		return _invalid()
+	return _commit(_committed.with_ambience_volume(percent))
+
+func _invalid() -> ApplicationSettingsServiceResult:
+	return ApplicationSettingsServiceResult.new(
+		ApplicationSettingsServiceResult.Outcome.APPLY_FAILURE,
+		ApplicationSettingsResult.Outcome.INVALID_SETTINGS,
+		_committed,
+	)
+
+
+## `next` becomes the committed settings: applied, then written.
+func _commit(next: ApplicationSettingsSnapshot) -> ApplicationSettingsServiceResult:
+	_committed = next
+	_apply_battle(_committed)
+	var repository_result: ApplicationSettingsResult = _repository.write(_committed)
+	return ApplicationSettingsServiceResult.new(
+		(
+			ApplicationSettingsServiceResult.Outcome.SUCCESS
+			if repository_result.succeeded()
+			else ApplicationSettingsServiceResult.Outcome.PERSISTENCE_FAILURE
+		),
+		repository_result.outcome(),
+		_committed,
+	)
 
 
 ## 战斗开场动画 (DECISIONS「战斗演出 B」) at once, kept with the other settings.

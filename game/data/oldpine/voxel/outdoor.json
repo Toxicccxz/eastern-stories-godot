@@ -34,7 +34,8 @@
     {"rect": [1328, 192, 1344, 272], "from": ["forest"], "to": "cliff", "note": "the vine hangs from the rim, no tree there"},
     {"rect": [560, 192, 640, 272], "from": ["wall_wood"], "to": "blocked", "note": "the great pine's trunk is the prop"}
   ],
-  "exit_trails": {"oldpine.npath1.north": 10},
+  "exit_trails": {"oldpine.npath1.north": 10, "oldpine.spath4.south": 10},
+  "entrances": {"oldpine.spath4.south": {"title": "老松岭南坡"}},
   "water": {
     "kinds": {"water": {"colors": ["8fb7ad", "5f8f88", "3d6a68"], "depth": 64, "flow": [0.0, 1.0], "speed": 0.5, "rock_foam": 0.85}},
     "areas": [{"rect": [1100, -120, 1400, 120], "foam": 0.55, "flow": [0.0, 1.0], "speed": 0.8, "note": "churned under the falls"}, {"rect": [1150, 440, 1440, 1216], "flow": [0.0, 1.0], "note": "the stream runs south under the bridge"}]
@@ -145,6 +146,8 @@
     {"kind": "tracks", "points": [[440, 530], [436, 660], [430, 800], [434, 980]], "print": "boot", "color": "5a4532"},
     {"kind": "rough_steps", "at": [452, 800], "size": [80, 64], "count": 4, "colors": ["7a6e58", "857760", "6d6250"], "note": "spath2-3: 北高南低"},
     {"kind": "rough_steps", "at": [450, 930], "size": [76, 56], "count": 3, "colors": ["7a6e58", "857760", "6d6250"]},
+    {"kind": "rough_steps", "at": [452, 1100], "size": [76, 56], "count": 3, "colors": ["7a6e58", "857760", "6d6250"], "note": "spath4.c's south exit (commented out in ES2), open since 路乙: on down to the south slope"},
+    {"kind": "tracks", "points": [[450, 1000], [454, 1110], [450, 1200]], "print": "boot", "color": "5a4532"},
     {"kind": "tree", "at": [900, 188], "species": "tall_pine", "marks": true, "variant": 0, "rotation": 0, "occludes": true},
     {"kind": "tree", "at": [992, 404], "species": "tall_pine", "marks": true, "variant": 0, "rotation": 180, "occludes": true},
     {"kind": "tree", "at": [1020, 204], "species": "tall_pine", "marks": true, "variant": 0, "rotation": 0, "occludes": true},

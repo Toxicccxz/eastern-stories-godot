@@ -10,6 +10,78 @@ const ORDINATION_WARNING: String = "跪下受戒就是剃度出家：{npc}会剃
 ## (DECISIONS「交互窗口」); false: the popup closes and the dialogue box holds them, as
 ## DECISIONS「对话框」 first had it.
 const ON_PAPER: bool = true
+## On paper the answer shows this many lines at most; a longer one scrolls in its place.
+const ANSWER_LINES: int = 4
+
+
+## The 打听 panel. On the popup's paper its answer stands at the paper's foot (page_foot), so
+## the topic asked (the focus) and the answer both stay in view however long the list
+## (DECISIONS「手柄焦点区」); off it, under the topics as before.
+class AskPage extends VBoxContainer:
+	var answer: AnswerScroll
+	var on_paper: bool = false
+
+	func page_foot() -> Control:
+		return answer if on_paper else null
+
+	## Back from the paper's foot (it comes last): its place before 告辞 again.
+	func hosted_in_popup(hosted: bool) -> void:
+		if not hosted and answer != null and answer.get_parent() == self:
+			move_child(answer, maxi(get_child_count() - 2, 0))
+
+
+## The answer in its own scroll: as tall as it is, on paper `lines` lines at most (0: no
+## cap); the right stick scrolls a longer one (PadSupport.SCROLL_GROUP).
+class AnswerScroll extends Container:
+	var scroll: ScrollContainer
+	var box: Control
+	var text: Label
+	var lines: int = 0
+
+	func _init(answer_box: Control, answer_text: Label) -> void:
+		name = "AnswerScroll"
+		box = answer_box
+		text = answer_text
+		scroll = ScrollContainer.new()
+		scroll.name = "Scroll"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.focus_mode = Control.FOCUS_NONE
+		scroll.add_to_group(PadSupport.SCROLL_GROUP)
+		# Its bar as the paper's own (it only scrolls on paper).
+		GameTheme.tint_scroll(scroll, Color(UiPalette.PAPER_SIDE, 0.25), UiPalette.SEPIA)
+		var groove := StyleBoxFlat.new()
+		groove.bg_color = Color(UiPalette.PAPER_SIDE, 0.25)
+		groove.content_margin_left = 3.0
+		groove.content_margin_right = 2.0
+		scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", groove)
+		add_child(scroll)
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(box)
+		box.minimum_size_changed.connect(update_minimum_size)
+
+	func _get_minimum_size() -> Vector2:
+		var tall: float = box.get_combined_minimum_size().y
+		# `lines` lines or fewer show whole, no bar; a longer one is `lines` lines tall: their
+		# spacing and the frames round them (the label's own, the red bar's) counted.
+		if lines > 0 and text.get_line_count() > lines:
+			var frame: float = tall - text.get_combined_minimum_size().y + text.get_theme_stylebox(&"normal").get_minimum_size().y
+			tall = minf(tall, text.get_line_height() * lines + text.get_theme_constant(&"line_spacing") * (lines - 1) + frame)
+		return Vector2(0.0, tall)
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_SORT_CHILDREN:
+			fit_child_in_rect(scroll, Rect2(Vector2.ZERO, size))
+
+
+## What an answer stands in: a red bar at its left (打听's answer, a teacher's reply on 请教).
+static func answer_bar() -> StyleBoxFlat:
+	var bar := StyleBoxFlat.new()
+	bar.draw_center = false
+	bar.border_color = UiPalette.LACQUER
+	bar.border_width_left = 3
+	bar.content_margin_left = 12
+	return bar
+
 
 var _ui: SharedGameplayUI
 var _ask_panel: VBoxContainer
@@ -21,10 +93,11 @@ var _ask_relay: HFlowContainer
 ## The NPC's own commands the player can use beside it now (跪下受戒).
 var _ask_verbs: HFlowContainer
 var _ask_answer: Label
-## The answer's place: a red bar at its left (on paper it is written out under the topics).
+## The answer's place: a red bar at its left (on paper it is written out at the paper's foot).
 var _ask_answer_box: PanelContainer
+var _ask_answer_scroll: AnswerScroll
 ## The topics are on the popup's paper (DECISIONS「交互窗口」): lines in two columns, ink
-## for how each stands, the answer written under them.
+## for how each stands, the answer written at the paper's foot.
 var _on_paper: bool = false
 var _writing: Tween
 
@@ -42,13 +115,13 @@ func _init(ui: SharedGameplayUI) -> void:
 
 
 ## ask.c without a topic: "你可以打听这些事情：" and the list; each topic asks, and
-## the answer shows under the list (and in the log).
+## the answer shows under the list (on the popup's paper at its foot; and in the log).
 func open_ask() -> void:
 	var map := _session.active_map() as WorldMapController
 	if map == null or not _session.portable_inventory_available() or not map.can_ask_selected():
 		return
 	if _ask_panel == null:
-		_ask_panel = VBoxContainer.new()
+		_ask_panel = AskPage.new()
 		_ask_panel.name = "AskPanel"
 		_ask_panel.add_theme_constant_override("separation", 10)
 		_ask_heading = Label.new()
@@ -72,17 +145,16 @@ func open_ask() -> void:
 		_ask_panel.add_child(_ask_verbs)
 		_ask_answer_box = PanelContainer.new()
 		_ask_answer_box.name = "AnswerBox"
-		var bar := StyleBoxFlat.new()
-		bar.draw_center = false
-		bar.border_color = UiPalette.LACQUER
-		bar.border_width_left = 3
-		bar.content_margin_left = 12
-		_ask_answer_box.add_theme_stylebox_override("panel", bar)
-		_ask_panel.add_child(_ask_answer_box)
+		_ask_answer_box.add_theme_stylebox_override("panel", answer_bar())
 		_ask_answer = Label.new()
 		_ask_answer.name = "Answer"
 		_ask_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Written out letter by letter at its whole size (its foot does not grow line by line).
+		_ask_answer.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 		_ask_answer_box.add_child(_ask_answer)
+		_ask_answer_scroll = AnswerScroll.new(_ask_answer_box, _ask_answer)
+		_ask_panel.add_child(_ask_answer_scroll)
+		(_ask_panel as AskPage).answer = _ask_answer_scroll
 		_ask_leave = Button.new()
 		_ask_leave.name = "Leave"
 		# TRANSLATORS: leaves the conversation in the dialogue box.
@@ -100,6 +172,8 @@ func open_ask() -> void:
 	# In the popup the conversation stays on its paper (DECISIONS「交互窗口」); elsewhere it is
 	# the dialogue box's (DECISIONS「对话框」).
 	_on_paper = ON_PAPER and _ui.interaction_open()
+	(_ask_panel as AskPage).on_paper = _on_paper
+	_ask_answer_scroll.lines = ANSWER_LINES if _on_paper else 0
 	# On paper the topics are a list's lines, close under one another (the panel layout would
 	# space a flow's rows by itself otherwise).
 	if _on_paper:
@@ -142,7 +216,7 @@ func open_ask() -> void:
 	_ask_answer.text = ""
 	var boxed: bool = GameContent.catalog().pacing().feel.shows_dialogue_box() and not _on_paper
 	_ask_heading.visible = not boxed and not _on_paper
-	_ask_answer_box.visible = false
+	_show_answer(false)
 	_ask_leave.visible = boxed
 	if boxed:
 		# Out of the popup: the box is the conversation (DECISIONS「对话框」).
@@ -278,10 +352,8 @@ func _ask_now(topic: String) -> void:
 		var lines: Array[String] = map.ask_selected(topic)
 		# On paper the answer alone (ask.c's 你向…打听 is what was just pressed), written out.
 		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
-		_ask_answer_box.visible = not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel
+		_show_answer(not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel)
 		_write_out()
-		if _on_paper and _ask_answer_box.visible:
-			_ui.interaction_panel.reveal(_ask_answer_box)
 		_restyle_topics(map)
 		_refresh_ask_verbs(map)
 		_presentation_layout.refresh_rows()
@@ -340,10 +412,8 @@ func _say_beside(phrase: String) -> void:
 		var waiting: Dictionary[String, float] = map.npc_life.npc_ambience().snapshot()
 		var lines: Array[String] = map.say_beside_selected(phrase)
 		_ask_answer.text = "\n".join(lines.slice(1) if _on_paper and lines.size() > 1 else lines)
-		_ask_answer_box.visible = not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel
+		_show_answer(not _ask_answer.text.is_empty() and _ui.dialogue_box.hosted() != _ask_panel)
 		_write_out()
-		if _on_paper and _ask_answer_box.visible:
-			_ui.interaction_panel.reveal(_ask_answer_box)
 		_answered(map, waiting, lines)
 
 
@@ -377,6 +447,17 @@ func _answered(map: WorldMapController, waiting: Dictionary[String, float], line
 		return
 	for line: String in lines:
 		_presentation_layout.toasts.push(line.replace("\n", " "))
+
+
+## The answer shown or put away. On paper it stands at the paper's foot, from its first line;
+## the page over it grows shorter by it, the line asked (the focus) kept in view.
+func _show_answer(shown: bool) -> void:
+	_ask_answer_box.visible = shown
+	_ask_answer_scroll.visible = shown
+	_ask_answer_scroll.scroll.scroll_vertical = 0
+	var asked: Control = _ask_panel.get_viewport().gui_get_focus_owner() if _ask_panel.is_inside_tree() else null
+	if shown and _on_paper and asked != null and _ask_panel.is_ancestor_of(asked):
+		_ui.interaction_panel.reveal(asked)
 
 
 ## The answer comes letter by letter, as a hand writes it (DECISIONS「交互窗口」).

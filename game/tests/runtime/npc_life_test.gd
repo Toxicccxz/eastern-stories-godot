@@ -287,6 +287,11 @@ func _test_night_list() -> void:
 					if record is Dictionary:
 						records[String(record.get("id", ""))] = record
 		elif not name in ["spawns.json", "appearances.json", "npc_life.json"] and not path.contains("/voxel/"):
+			# 京师·门: the walker's optional daytime rumour is quoted twice in the journal.
+			if path == "res://data/common/journal.json":
+				var rumour := '"npc": "city.npc.walker", "topic": "买官"'
+				_check(text.count(rumour) == 2, "the walker still tells of buying office by day")
+				text = text.replace(rumour, "")
 			other_text += text
 	var keepers: Array[StringName] = []
 	for map: MapDefinition in catalog.maps():

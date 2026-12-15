@@ -1,0 +1,218 @@
+{
+  "indoor": false,
+  "camera_size": 23,
+  "note": "老松岭南坡 (native, 路乙; DECISIONS「老松岭南坡」): 老松林's own colours at the top — tall pines over a floor of brown needles, grey rock at the inner corners of the yellow road's three bends — the 山涧 down the east side to a pool under a man-high ledge; below, the pines thin into flooded terraces between stone bunds, three earth-walled farmhouses under thatch, and at the foot the belt of pines 乔阴's 北门 looks north into (n_gate.c: 一条黄土路往北穿过一片松树林，青郁郁地通往北边的山上), the 土地龛 under its crooked locust. What blocks is the layout's; here the roofs, the water, the fields, the small things and the stage props of the slope's three 路上的事.",
+  "edge": {"minimum_margin": 40, "maximum_margin": 112, "depth": 3.0, "top": "3f3b2b", "bottom": "2f2b22", "strata": ["5a4a36", "66543c", "4e4030"]},
+  "light": {
+    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.0, "note": "under the pines at night the way still shows round the player"}
+  },
+  "cliffs": {
+    "kinds": ["cliff"],
+    "low": 0.9,
+    "high": 4.6,
+    "rise": 220,
+    "step": 0.5,
+    "rough": 0.6,
+    "keep": 360,
+    "trim": ["cliff", "forest"],
+    "grooves": 0.08,
+    "strata": ["64655b", "706f66", "7c7a6f", "878478", "6b6a61", "76746a"],
+    "tops": ["3b5634", "46643c", "527145", "5e7c4e"],
+    "areas": [
+      {"rect": [2080, 320, 2960, 900], "strata": ["4f5652", "5a605b", "646a64", "6e736c", "585e59"], "tops": ["35502f", "3f5b37", "4a663f"], "grooves": 0.14, "note": "the wet rock the falls come over"}
+    ],
+    "lifts": [
+      {"rect": [2200, 360, 2840, 700], "by": 1.6, "note": "the mountain's shoulder above the pool: the 山涧 comes down through it"}
+    ]
+  },
+  "exit_trails": {
+    "oldpine.south_slope.north": {"cells": 8, "kind": "path", "width": 8},
+    "oldpine.south_slope.south": {"cells": 8, "kind": "path", "width": 8},
+    "note": "the yellow road runs on up to 老松岭's slope and down to 乔阴's 北门"
+  },
+  "entrances": {
+    "oldpine.south_slope.north": {"title": "老松岭"},
+    "oldpine.south_slope.south": {"title": "乔阴县城"}
+  },
+  "water": {
+    "kinds": {
+      "water": {"colors": ["8fb7ad", "5f8f88", "3d6a68"], "depth": 40, "sky": 0.2, "flow": [0.1, 1.0], "speed": 0.8, "rock_foam": 0.85, "bank_foam": 0.22, "note": "the 山涧 that falls through 老松岭's gorge (spath2.c: 东边传来流水的声音), quick over stones"},
+      "shallow_water": {"level": 0.06, "colors": ["a9cfc8", "86b5ae", "6a9c96"], "depth": 72, "flow": [0.0, 0.4], "speed": 0.4, "foam": 0.08, "bed": ["5f6a62", "6c766c", "535d56"], "stones": 0.5, "note": "south_pool: 潭水清得见底，不过齐腰深"}
+    },
+    "areas": [
+      {"rect": [2440, 860, 2600, 970], "foam": 0.7, "kinds": ["shallow_water", "water"], "note": "churned white under the falls"},
+      {"rect": [2320, 2320, 2700, 2440], "speed": 0.3, "foam": 0.0, "note": "the channel into the top plot runs slow"}
+    ],
+    "bank": ["4b4a42", "55534a", "403f38"]
+  },
+  "ground": {
+    "forest_floor": {"style": "litter", "colors": ["6b5b3f", "766443", "806c48", "89754e"], "strew": 0.45, "cones": 0.03, "moss": 0.12, "moss_below": -0.15, "note": "as 老松林's: the ground one walks, lighter and warmer than the wood's own floor"},
+    "forest": {"style": "litter", "colors": ["3a372a", "413d2f", "484234"], "strew": 0.3, "cones": 0.02, "moss": 0.25, "moss_below": 0.05},
+    "grass": {"colors": ["57753a", "628140", "6e8d47"]},
+    "path": {"style": "scree", "colors": ["a08460", "ab8e67", "b4986e", "a8885a"], "gravel": 0.3, "stones": 0.03, "pebbles": ["c0a878", "b09868", "8e7850"], "note": "south_pines: 黄土路; the same yellow earth as n_gate.c's 一条黄土路"},
+    "riverbank": {"style": "scree", "colors": ["6f6d63", "7a776b", "858174"], "gravel": 0.8, "stones": 0.1, "wet": true, "wet_chance": 0.24, "pebbles": ["8a877b", "9a968a", "6f6d64", "5f5d56"], "sheen": "5a7a7e", "note": "the pool's shore: stones, wet where the spray reaches"}
+  },
+  "ground_tints": {"bank": "3f5631", "mud": "5e4c36", "chips": ["6f6a58", "7d7762", "8a836c"], "dust": "7a6448", "grit": "8f7a5a"},
+  "flora": {
+    "grass_density": 0.75,
+    "root_ferns": false,
+    "density": {"forest_floor": 0.05, "forest": 0.04, "grass": 0.7, "path": 0.03, "riverbank": 0.1},
+    "flower_threshold": 0.12,
+    "blossom_trees": 0.0,
+    "crown_colors": {"willow": ["3e6a3a", "4e7e44", "62944e", "7eaa5c"], "note": "the stream bank's willows, a shade brighter than the pines, on the way to 乔阴's 柳绿"},
+    "tree_types": ["tall_pine", "tall_pine", "old_pine", "pine", "tall_pine", "old_pine"],
+    "bands": [{"within": 28, "types": []}, {"within": 56, "types": ["shrub", "shrub", "young_pine"]}, {"within": 112, "types": ["young_pine", "stunted_pine", "young_pine"]}, {"within": 176, "types": ["pine", "old_pine", "pine"]}],
+    "south_reach": 2.0,
+    "tree_kinds": ["forest"],
+    "tree_chance": 0.55,
+    "grove_contrast": 0.35,
+    "tree_spacing": 62,
+    "cliff_tufts": 0.25,
+    "cliff_flowers": 0.04,
+    "cliff_trees": 0.03,
+    "cliff_tree_types": ["mountain_pine", "young_pine", "shrub"],
+    "outcrop_colors": ["6b6a60", "77756a", "5e5d55"],
+    "wind": 0.12,
+    "butterflies": 6,
+    "areas": [
+      {"rect": [560, 2344, 2580, 3196], "ground_styles": {"forest": {"style": "paddy", "plots": [13, 8], "water": "7ca8b0", "mud": "4e4a34", "bund": "8a8068", "size": [1.1, 1.6]}}, "tree_types": [], "tree_chance": 0.0, "grass_density": 0.85, "density": {"forest": 0.0, "grass": 0.85}, "bands": [], "ground": ["5c7c3c", "688a42", "74964a"], "note": "south_terraces: 山坡叫人一层一层开成了田 — flooded plots between stone bunds on both sides of the road"},
+      {"rect": [420, 3196, 1200, 3540], "ground_styles": {"forest": {"style": "paddy", "plots": [12, 8], "water": "7ca8b0", "mud": "4e4a34", "bund": "8a8068", "size": [1.2, 1.7]}}, "tree_types": [], "tree_chance": 0.0, "grass_density": 0.85, "density": {"forest": 0.0, "grass": 0.85}, "bands": [], "ground": ["5c7c3c", "688a42", "74964a"], "note": "the lowest plots, west of the road at the slope's foot"},
+      {"rect": [32, 2304, 560, 3840], "tree_types": ["tall_pine", "pine", "broadleaf", "pine", "slender"], "tree_chance": 0.5, "ground": ["4a5e34", "546a3a", "5e7640"], "note": "west of the fields: the wood again, broadleaves among the pines lower down"},
+      {"rect": [2580, 1408, 3072, 3840], "tree_types": ["tall_pine", "pine", "broadleaf", "willow", "shrub"], "tree_chance": 0.45, "ground": ["4a5e34", "546a3a", "5e7640"], "note": "along the stream below the pool: a willow here and there among the pines"},
+      {"rect": [1200, 3196, 2580, 3840], "tree_types": ["pine", "tall_pine", "pine", "broadleaf", "pine"], "tree_chance": 0.6, "tree_spacing": 54, "ground": ["4e6638", "58723e", "627e44"], "note": "n_gate.c: 一条黄土路往北穿过一片松树林，青郁郁地通往北边的山上 — the belt of pines 乔阴's 北门 looks into"},
+      {"rect": [2112, 640, 2960, 1408], "tree_types": ["mountain_pine", "old_pine", "tall_pine", "shrub"], "tree_chance": 0.5, "ground": ["3c4a2e", "465634", "50623a"], "note": "round the pool: damp, moss on everything"}
+    ],
+    "meadows": [
+      {"rect": [1380, 3360, 1860, 3560], "on": ["grass"], "scale": [0.9, 1.3], "density": 0.4, "note": "long grass round the 土地龛"},
+      {"rect": [2230, 1100, 2460, 1230], "on": ["riverbank"], "scale": [0.8, 1.2], "density": 0.3, "note": "grass at the pool's south-west shore"}
+    ]
+  },
+  "ambience": {
+    "birds": [
+      {"at": [1300, 1100], "radius": 260, "count": 3, "height": 9.0, "color": "4a3f36", "note": "in the pines (npath2.c: 从林间传来阵阵鸟叫声)"},
+      {"at": [1500, 2780], "radius": 320, "count": 3, "height": 7.0, "color": "e8e6dc", "note": "egrets over the flooded plots"},
+      {"at": [1560, 2620], "radius": 120, "count": 4, "height": 5.0, "color": "5a4a3a", "note": "sparrows round the farmhouses"}
+    ],
+    "fall": [
+      {"rect": [600, 100, 2000, 1200], "count": 26, "height": 5.5, "colors": ["8a5a36", "a8794a", "7a4f31"], "wind": [0.3, 0.1], "note": "needles off the tall pines"},
+      {"rect": [600, 1200, 2000, 2300], "count": 24, "height": 5.5, "colors": ["8a5a36", "a8794a", "6e5232"], "wind": [0.3, 0.15]}
+    ],
+    "fireflies": [
+      {"rect": [2260, 880, 2700, 1180], "count": 12, "height": 1.0, "note": "the pool at night"},
+      {"rect": [900, 2500, 2400, 3100], "count": 16, "height": 0.9, "note": "over the plots"},
+      {"rect": [1500, 3340, 1800, 3540], "count": 6, "height": 1.0, "note": "the 土地龛"}
+    ]
+  },
+  "buildings": [
+    {"rect": [1392, 2560, 1552, 2656], "portals": [], "note": "south_terraces: 土墙茅顶的农舍 — the first, north-west of the road: rammed earth in bands, a thatch gone grey-green, smoke from its hearth", "construction": "earth", "bands": ["8a7452", "7e6a4a", "967e5a"], "wall": "8a7452", "timber": "4e3e2e", "roof": "8e8450", "roof_tiles": "thatch", "straw": ["8e8450", "7e7648", "9a8e58", "6e6840"], "height": 2.5, "roof_form": "gable", "ridge": "x", "rise": 1.3, "overhang": 0.7, "porch": "none", "goods": "none", "bay": 5, "foundation": 0.2, "chimney": true, "smoke": true, "chimney_at": [0.3, -0.2], "damp": {"height": 0.5}, "stains": 0.25, "cracks": 0.2, "patches": 0.3, "foot_weeds": 0.4, "wall_hangings": [{"kind": "kindling", "wall": "south", "at": 0.25}, {"kind": "straw_cape", "wall": "south", "at": 0.72}]},
+    {"rect": [1488, 2944, 1632, 3040], "portals": [], "note": "the second, east of the road lower down: its thatch newer, a corner patched", "construction": "earth", "bands": ["86704e", "7a6646", "927a56"], "wall": "86704e", "timber": "4e3e2e", "roof": "a09458", "roof_tiles": "thatch", "straw": ["a09458", "8e8450", "ac9e62", "7e7648"], "height": 2.4, "roof_form": "gable", "ridge": "x", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "bay": 5, "foundation": 0.2, "chimney": true, "smoke": true, "chimney_at": [-0.3, -0.2], "damp": {"height": 0.5}, "stains": 0.2, "cracks": 0.15, "patches": 0.35, "foot_weeds": 0.4, "wall_hangings": [{"kind": "winnow", "wall": "south", "at": 0.3}, {"kind": "hat", "wall": "south", "at": 0.7}]},
+    {"rect": [1008, 2976, 1120, 3056], "portals": [], "note": "the store west of the road: lower, its thatch full of holes", "construction": "earth", "bands": ["7a6648", "6e5c40", "86704e"], "wall": "7a6648", "timber": "4e3e2e", "roof": "7e7648", "roof_tiles": "thatch", "straw": ["7e7648", "6e6840", "8e8450", "625c3a"], "holes": 0.12, "height": 2.1, "roof_form": "shed", "ridge": "x", "rise": 0.8, "overhang": 0.6, "porch": "none", "goods": "none", "bay": 5, "foundation": 0.15, "damp": {"height": 0.6}, "stains": 0.3, "cracks": 0.25, "foot_weeds": 0.5}
+  ],
+  "door_looks": {
+    "oldpine.south_slope.thicket": {"kind": "thicket", "height": 1.6, "colors": ["3b5a2c", "476a34", "56793c", "668a45"], "note": "the thicket across the way to the pool, gone once the water's sound (or the 樵夫's word) finds the path (DECISIONS「老松岭南坡」)"}
+  },
+  "props": [
+    {"kind": "far_peak", "at": [1500, -520], "size": [520, 340], "height": 15.0, "note": "老松岭 above: south_foot: 这条黄土路穿过松树林，青郁郁地通到山上去"},
+    {"kind": "far_peak", "at": [600, -460], "size": [420, 300], "height": 12.0},
+    {"kind": "far_peak", "at": [2500, -500], "size": [460, 320], "height": 13.5},
+
+    {"kind": "waterfall", "at": [2516, 888], "size": [52, 32], "top": 2.3, "bottom": 0.0, "ledges": [1.2], "puffs": 7, "speed": 2.6, "note": "south_pool: 从一人多高的石坎上跌下来，成了一道小瀑布"},
+    {"kind": "stone_slabs", "at": [2514, 936], "size": [56, 40], "note": "the flat blue stone the water beats on, hollowed where a man can stand (the falls landmark; 练功的地方)"},
+    {"kind": "bank_stones", "at": [2400, 1000], "points": [[2352, 900], [2340, 980], [2372, 1060], [2440, 1100]], "height": 0.4, "colors": ["5e6a58", "6a7662", "76826c", "525e4e"], "note": "south_pool: 潭边的石头长满了青苔"},
+    {"kind": "bank_stones", "at": [2640, 1000], "points": [[2650, 900], [2672, 990], [2640, 1070]], "height": 0.45, "colors": ["5e6a58", "6a7662", "76826c", "525e4e"]},
+    {"kind": "mossy_rock", "at": [2300, 1080], "size": [40, 32], "tall": 0.7, "note": "moss on everything the spray reaches"},
+    {"kind": "mossy_rock", "at": [2420, 1150], "size": [36, 28], "tall": 0.5},
+    {"kind": "mossy_log", "at": [2250, 1190], "size": [72, 24], "rotation": 30, "thick": 0.4},
+    {"kind": "ferns", "at": [2290, 960], "size": [40, 24], "count": 3},
+    {"kind": "ferns", "at": [2360, 1120], "size": [32, 24], "count": 2},
+    {"kind": "ferns", "at": [2180, 1290], "size": [32, 24], "count": 2},
+    {"kind": "crocks", "at": [2344, 968], "size": [20, 20], "note": "south_pool's 石灶: a chipped jar beside it, pine needles in its bottom"},
+    {"kind": "vines", "at": [2420, 864], "size": [56, 16], "height": 1.6, "length": [0.8, 1.6], "count": 4, "note": "over the ledge beside the falls"},
+    {"kind": "vines", "at": [2610, 864], "size": [56, 16], "height": 1.6, "length": [0.8, 1.6], "count": 4},
+    {"kind": "scratches", "at": [2470, 880], "size": [24, 16], "note": "the falls landmark: 石壁上有几处巴掌大的浅印，一个叠着一个"},
+    {"kind": "reeds", "at": [2590, 1180], "size": [40, 32], "count": 5, "height": 0.8, "colors": ["6a8a4a", "7a9a52", "5c7a40", "86a65a"], "note": "where the pool spills south"},
+    {"kind": "reeds", "at": [2640, 2360], "size": [48, 32], "count": 6, "height": 0.9, "colors": ["6a8a4a", "7a9a52", "5c7a40", "86a65a"]},
+    {"kind": "reeds", "at": [2560, 2640], "size": [48, 32], "count": 5, "height": 0.9, "colors": ["6a8a4a", "7a9a52", "5c7a40", "86a65a"]},
+    {"kind": "reeds", "at": [2660, 3080], "size": [48, 32], "count": 5, "height": 0.9, "colors": ["6a8a4a", "7a9a52", "5c7a40", "86a65a"]},
+
+    {"kind": "tracks", "points": [[1502, 60], [1498, 200], [1440, 380], [1300, 540], [1100, 690], [940, 810]], "print": "boot", "color": "5a4532", "note": "spath1.c: 这条路上足迹很多 — and on down"},
+    {"kind": "tracks", "points": [[890, 930], [960, 1050], [1160, 1150], [1420, 1230], [1660, 1310], [1810, 1390]], "print": "boot", "color": "5a4532"},
+    {"kind": "tracks", "points": [[1850, 1500], [1780, 1610], [1560, 1700], [1300, 1780], [1060, 1850], [910, 1940]], "print": "boot", "color": "5a4532"},
+    {"kind": "tracks", "points": [[1884, 1404], [1996, 1372], [2100, 1334]], "print": "boot", "color": "4a3a2a", "spacing": 0.7, "note": "the water-sound landmark: 灌木丛里有一道被人踩过的痕迹"},
+    {"kind": "rough_steps", "at": [1470, 300], "size": [72, 56], "count": 3, "rotation": -15, "colors": ["7a6e58", "857760", "6d6250"], "note": "south_pines: 黄土路贴着山势一折一折地往下绕 — worn steps where it is steepest"},
+    {"kind": "rough_steps", "at": [900, 880], "size": [72, 56], "count": 3, "rotation": 20, "colors": ["7a6e58", "857760", "6d6250"]},
+    {"kind": "rough_steps", "at": [1846, 1450], "size": [72, 56], "count": 3, "rotation": -15, "colors": ["7a6e58", "857760", "6d6250"]},
+    {"kind": "rough_steps", "at": [868, 2010], "size": [72, 56], "count": 3, "rotation": 20, "colors": ["7a6e58", "857760", "6d6250"]},
+    {"kind": "rough_steps", "at": [1820, 2460], "size": [72, 56], "count": 4, "rotation": -10, "colors": ["8a7a5c", "96865f", "7c6c50"]},
+    {"kind": "sun_flecks", "at": [1470, 240], "size": [200, 160], "count": 10},
+    {"kind": "sun_flecks", "at": [1100, 700], "size": [200, 160], "count": 10},
+    {"kind": "sun_flecks", "at": [820, 860], "size": [220, 180], "count": 12},
+    {"kind": "sun_flecks", "at": [1420, 1220], "size": [200, 140], "count": 10},
+    {"kind": "sun_flecks", "at": [1890, 1400], "size": [200, 160], "count": 10},
+    {"kind": "sun_flecks", "at": [1300, 1780], "size": [200, 140], "count": 10},
+    {"kind": "sun_flecks", "at": [820, 1990], "size": [220, 180], "count": 12},
+    {"kind": "sun_flecks", "at": [1420, 2270], "size": [200, 140], "count": 8},
+    {"kind": "mossy_rock", "at": [1620, 260], "size": [36, 32], "tall": 0.6},
+    {"kind": "mossy_log", "at": [1330, 300], "size": [72, 24], "rotation": 60, "thick": 0.42},
+    {"kind": "stump", "at": [1150, 500], "size": [24, 24], "height": 0.45, "note": "the 樵夫's ten years on this slope: stumps along the road"},
+    {"kind": "stump", "at": [1060, 860], "size": [24, 24], "height": 0.4},
+    {"kind": "mushrooms", "at": [700, 930], "size": [24, 24], "count": 3},
+    {"kind": "ferns", "at": [690, 770], "size": [40, 24], "count": 3},
+    {"kind": "firewood", "at": [716, 838], "size": [28, 16], "layers": 1, "note": "a few lengths left by the stacked wood"},
+    {"kind": "mossy_rock", "at": [1050, 1150], "size": [36, 32], "tall": 0.6},
+    {"kind": "stump", "at": [1250, 1040], "size": [24, 24], "height": 0.45},
+    {"kind": "mossy_log", "at": [1560, 1380], "size": [72, 24], "rotation": 10, "thick": 0.42},
+    {"kind": "ferns", "at": [1980, 1330], "size": [40, 24], "count": 3, "note": "the second bend: damp from the water beyond the trees"},
+    {"kind": "ferns", "at": [2010, 1440], "size": [32, 24], "count": 2},
+    {"kind": "bush", "at": [2030, 1300], "colors": ["3f6a38", "4f7b40", "5f8a48"]},
+    {"kind": "bush", "at": [2050, 1410], "colors": ["3f6a38", "4f7b40", "5f8a48"]},
+    {"kind": "stump", "at": [1720, 1780], "size": [24, 24], "height": 0.45},
+    {"kind": "mossy_rock", "at": [1440, 1800], "size": [36, 32], "tall": 0.7},
+    {"kind": "mossy_log", "at": [1120, 1760], "size": [72, 24], "rotation": -20, "thick": 0.42},
+    {"kind": "mushrooms", "at": [960, 1860], "size": [24, 24], "count": 2},
+    {"kind": "cobweb", "at": [720, 1944], "height": 1.5, "note": "the 荒龛: nobody has swept it in years"},
+    {"kind": "ferns", "at": [680, 1930], "size": [32, 24], "count": 2},
+    {"kind": "tied_cord", "at": [716, 1930], "color": "d8d4c4", "tails": 3, "note": "the 荒龛 landmark: 龛后压着半截朽了的白缨，缨穗烂得只剩几绺 (§3.4; 只进见闻)"},
+    {"kind": "rock_pile", "at": [700, 1924], "size": [24, 16], "count": 3, "colors": ["7a766a", "8a867a", "66625a"], "note": "the stone that holds it down"},
+    {"kind": "mossy_rock", "at": [1010, 2200], "size": [36, 32], "tall": 0.6},
+    {"kind": "stump", "at": [1290, 2380], "size": [24, 24], "height": 0.45},
+    {"kind": "stump", "at": [1560, 2170], "size": [24, 24], "height": 0.4, "note": "felled where the fields were opened"},
+    {"kind": "stump", "at": [1780, 2250], "size": [24, 24], "height": 0.4},
+
+    {"kind": "firewood", "at": [872, 874], "size": [44, 28], "rotation": 35, "layers": 1, "present": {"all": [{"happening": "oldpine.south_slope/toll"}, {"not": {"mark": "樵夫谢过了"}}]}, "note": "路上的事「柴税」: the 樵夫's load spilled across the bend (stage prop, DECISIONS「路上的事」); it lies there after one who walked on, until he is back"},
+    {"kind": "firewood", "at": [906, 852], "size": [28, 16], "rotation": -20, "layers": 1, "present": {"all": [{"happening": "oldpine.south_slope/toll"}, {"not": {"mark": "樵夫谢过了"}}]}},
+    {"kind": "dead_log", "at": [846, 902], "size": [56, 12], "rotation": 70, "colors": ["8a6a45", "7a5c3c", "6a5034"], "present": {"all": [{"happening": "oldpine.south_slope/toll"}, {"not": {"mark": "樵夫谢过了"}}]}, "note": "the carrying pole, snapped"},
+
+    {"kind": "hanging_lantern", "at": [2270, 2546], "height": 0.5, "paper": "ffb858", "flicker": 0.08, "present": {"all": [{"happening": "oldpine.south_slope/lamps"}, {"phase": ["night", "midnight"]}, {"not": {"any": [{"mark": "喝走了埋东西的"}, {"mark": "看着埋完了"}, {"mark": "埋东西的倒了"}, {"mark": "田埂上埋了东西"}]}}]}, "note": "路上的事「夜里田埂上的灯」: the lantern stuck in the bund while the two men dig (stage prop)"},
+    {"kind": "farm_tools", "at": [2316, 2584], "size": [40, 24], "rotation": 25, "present": {"all": [{"happening": "oldpine.south_slope/lamps"}, {"any": [{"mark": "喝走了埋东西的"}, {"all": [{"mark": "埋东西的倒了"}, {"not": {"mark": "看着埋完了"}}]}]}, {"not": {"any": [{"mark": "挖了油布包"}, {"mark": "田埂的坑空了"}]}}]}, "note": "the spade they dropped when shouted at or beaten"},
+
+    {"kind": "paper_money", "at": [1630, 3432], "size": [28, 18], "present": {"happening": "oldpine.south_slope/paper"}, "note": "路上的事「烧纸的老农」: the yellow paper he feeds the fire (stage prop)"},
+    {"kind": "candles", "at": [1660, 3424], "count": 2, "range": 2.5, "present": {"happening": "oldpine.south_slope/paper"}, "note": "and his little fire before the shrine"},
+    {"kind": "rubble", "at": [1652, 3430], "size": [28, 20], "count": 7, "colors": ["2a2826", "3a3835", "504c46", "6a665e"], "present": {"any": [{"happening": "oldpine.south_slope/paper"}, {"mark": "土地龛前的纸灰"}, {"mark": "听了烧纸老农的话"}]}, "note": "the ash of burnt paper before the 土地龛: there after he has been, whoever stopped to hear him"},
+
+    {"kind": "scarecrow", "at": [1180, 2700], "size": [16, 16], "lean": 0.12, "coat": "6a6a52", "note": "in the plots west of the road"},
+    {"kind": "scarecrow", "at": [2080, 2700], "size": [16, 16], "lean": -0.08, "coat": "7a5a48", "hat": "a89458"},
+    {"kind": "scarecrow", "at": [900, 3080], "size": [16, 16], "lean": 0.05, "coat": "5a6a5a"},
+    {"kind": "farm_tools", "at": [1560, 2700], "size": [40, 24], "rotation": -15, "note": "a hoe and a basket left at the first house's door"},
+    {"kind": "farm_tools", "at": [1090, 3070], "size": [40, 24], "rotation": 40},
+    {"kind": "straw_patch", "at": [1680, 3020], "size": [56, 32], "note": "straw trodden round the stack"},
+    {"kind": "straw_patch", "at": [1060, 3070], "size": [48, 28]},
+    {"kind": "crocks", "at": [1410, 2672], "size": [24, 20], "note": "pickle jars by the first house's wall"},
+    {"kind": "crocks", "at": [1500, 3052], "size": [24, 20]},
+    {"kind": "baskets", "at": [1470, 2690], "size": [36, 28], "note": "radish cut for drying (south_terraces: 门口晒着柴和萝卜干)"},
+    {"kind": "trough", "at": [1610, 3060], "size": [36, 16], "note": "the hens' water"},
+    {"kind": "dirt_bank", "at": [1200, 2420], "size": [420, 14], "height": 0.4, "colors": ["7a6a4a", "6e5e42", "86744e"], "top": "6a8a44", "note": "the riser of the top terrace: earth held with field stones"},
+    {"kind": "dirt_bank", "at": [2180, 2470], "size": [380, 14], "height": 0.4, "colors": ["7a6a4a", "6e5e42", "86744e"], "top": "6a8a44"},
+    {"kind": "dirt_bank", "at": [1000, 2760], "size": [360, 14], "height": 0.35, "colors": ["7a6a4a", "6e5e42", "86744e"], "top": "6a8a44"},
+    {"kind": "dirt_bank", "at": [2100, 2980], "size": [320, 14], "height": 0.35, "colors": ["7a6a4a", "6e5e42", "86744e"], "top": "6a8a44"},
+    {"kind": "dirt_bank", "at": [820, 3150], "size": [300, 14], "height": 0.35, "colors": ["7a6a4a", "6e5e42", "86744e"], "top": "6a8a44"},
+    {"kind": "flower_bed", "at": [1600, 3500], "size": [48, 16], "note": "wild flowers at the locust's foot"},
+    {"kind": "prayer_cushion", "at": [1656, 3460], "size": [20, 16], "note": "a straw pad worn flat before the 土地龛"},
+    {"kind": "mossy_rock", "at": [1330, 3560], "size": [32, 24], "tall": 0.5},
+    {"kind": "stump", "at": [1200, 3600], "size": [24, 24], "height": 0.4},
+    {"kind": "tracks", "points": [[1472, 3420], [1472, 3600], [1472, 3780]], "print": "boot", "color": "5a4532", "note": "the road level at the foot, trodden by the fields' people"}
+  ],
+  "actors": {
+    "default": {"coat": "6d5a44"}
+  }
+}

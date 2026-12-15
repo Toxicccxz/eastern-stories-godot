@@ -5,12 +5,21 @@ extends CanvasLayer
 ## and a continuous one per skill it teaches (连续请教, TrainingProgress). The
 ## TeacherService owns the rules; this only presents them and repeats the last lines
 ## the log received. Enabling a skill is on the character panel's 武学 page.
+## In play it is the interaction popup's 请教 page (DECISIONS「交互窗口」): the teacher's reply
+## at the paper's foot, 歇到回满 under the 精 line, the paper's own 返回 for 离开. Opened by itself (the
+## suites call the service) it is the panel it was.
 var _contact: TeacherService
 var _rows: VBoxContainer
 var _title: Label
-var panel: PanelContainer
+var panel: TeacherPage
 var status: Label
+## The teacher's last lines, in a box with a red bar (on paper at its foot, as 打听's answer).
 var feedback: Label
+var _reply: SharedUiAskPanel.AnswerScroll
+## The reply: the page's foot on paper (TeacherPage.page_foot()); under the lines, before 离开,
+## when the panel is by itself.
+var _foot: VBoxContainer
+var _close: Button
 ## The last 拜师, oath or test's lines, right above their buttons (the test's blows read at once).
 var apprentice_feedback: Label
 var apprentice_button: Button
@@ -40,6 +49,10 @@ var progress: TrainingProgress
 var rest_button: Button
 ## The skill of the continuous 请教 last started (its button takes the focus back).
 var _run_skill: StringName = &""
+## The skill last asked for, once or on and on (`_last_ran`): its line has the focus when the
+## page comes back after 歇到回满.
+var _last_skill: StringName = &""
+var _last_ran: bool = false
 ## What 确定 does for the question showing.
 var _on_confirm: Callable = Callable()
 
@@ -85,6 +98,24 @@ const TRAITOR_WARNING: String = "{master}只收没有门派的普通百姓为徒
 const QUOTE_COLOR: Color = Color(0.78, 0.76, 0.66)
 
 
+## The panel's box, and the popup's page (SharedGameplayLayout calls these on it): on the
+## paper its foot stands at the paper's lower edge.
+class TeacherPage extends PanelContainer:
+	var on_paper: bool = false
+	var foot: Control
+	## Called with each move onto the paper and back (TeacherPanel._seat()).
+	var seat: Callable
+
+	func page_foot() -> Control:
+		return foot if on_paper else null
+
+	func hosted_in_popup(hosted: bool) -> void:
+		on_paper = hosted
+		# The teacher's service may be gone with its NPC before the popup closes.
+		if seat.is_valid():
+			seat.call(hosted)
+
+
 func configure(contact: TeacherService) -> void:
 	_contact = contact
 
@@ -92,8 +123,9 @@ func configure(contact: TeacherService) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 12
-	panel = PanelContainer.new()
+	panel = TeacherPage.new()
 	panel.name = "Panel"
+	panel.seat = _seat
 	panel.hide()
 	add_child(panel)
 	# 界面重做 3: the popup's window is its box.
@@ -146,12 +178,27 @@ func _ready() -> void:
 	progress = TrainingProgress.new()
 	_rows.add_child(progress)
 	progress.finished.connect(_run_finished)
-	rest_button = _button("Rest", "", rest)
-	_place_rest(status)
+	_foot = VBoxContainer.new()
+	_foot.name = "Foot"
+	_foot.add_theme_constant_override("separation", 8)
+	_rows.add_child(_foot)
+	panel.foot = _foot
 	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log, and
 	# TeacherService has logged these lines already.
-	feedback = _label("", "LastLines")
-	_button("Close", "离开", close_panel)
+	feedback = Label.new()
+	feedback.name = "LastLines"
+	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var box := PanelContainer.new()
+	box.name = "ReplyBox"
+	box.add_theme_stylebox_override("panel", SharedUiAskPanel.answer_bar())
+	box.add_child(feedback)
+	_reply = SharedUiAskPanel.AnswerScroll.new(box, feedback)
+	_reply.name = "Reply"
+	_foot.add_child(_reply)
+	rest_button = _button("Rest", "", rest)
+	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_place_rest(status)
+	_close = _button("Close", "离开", close_panel)
 	_present()
 
 
@@ -192,6 +239,7 @@ func interact() -> void:
 	_set_confirming(false)
 	_quotes_dirty = true
 	feedback.text = ""
+	_rest_down(null)
 	_place_rest(status)
 	if apprentice_feedback != null:
 		apprentice_feedback.text = ""
@@ -309,6 +357,10 @@ func refresh() -> void:
 	var refused: String = _contact.map.session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _contact.map.session.rest_hint() if refused.is_empty() else refused
+	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
+	_close.visible = not paper and not is_confirming()
+	_reply.visible = not feedback.text.is_empty()
+	_foot.visible = not is_confirming() and _reply.visible
 
 
 ## Shown as the interaction popup's page (its rows do 拜师 and what follows).
@@ -571,6 +623,9 @@ func cancel_apprentice() -> void:
 
 func _learn(skill_id: StringName) -> void:
 	if panel.visible and not progress.running():
+		_last_skill = skill_id
+		_last_ran = false
+		_rest_down(null)
 		_contact.request_learn(skill_id)
 		_show_last()
 
@@ -585,24 +640,36 @@ func _run_learn(skill_id: StringName) -> void:
 	# 自动歇: the popup this page is in holds world time; a rest of the run's own lifts that hold.
 	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
 	_run_skill = skill_id
+	_last_skill = skill_id
+	_last_ran = true
+	_rest_down(null)
 	# TRANSLATORS: a continuous 请教 under way: %s the skill.
 	progress.start(run, tr("连续请教「%s」") % skill, learn_buttons[skill_id].get_parent() as Control)
 	refresh()
 
 
 func _run_finished(_lines: Array[ColoredLine]) -> void:
+	# On paper the run's lines are the reply at the paper's foot: not a second time under its line.
+	if panel.on_paper:
+		progress.hide()
 	_show_last()
 	# Stopped for want of 精: the rest is the next thing to do.
 	var tired: bool = progress.last_stop == TrainingRun.Stop.WASTE_ESSENCE
 	if tired:
-		# Right under the run's stop line, where the eye is.
+		# Right under the run's stop line, where the eye is (on paper under the 精 line, and ↓
+		# from it goes back to the line run).
 		_place_rest(progress)
+		if panel.on_paper:
+			_rest_down(learn_buttons.get(_run_skill))
 	var focus: Button = rest_button if tired and rest_button.visible and not rest_button.disabled else run_buttons.get(_run_skill)
 	if focus == null:
 		return
 	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
 	if focus.is_visible_in_tree():
 		focus.grab_focus()
+		if focus == rest_button and panel.on_paper:
+			# The 精 line over it says why.
+			_show_status.call_deferred()
 	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
 		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
 		line.focus_companion(focus)
@@ -610,8 +677,14 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 
 func _show_last() -> void:
 	feedback.text = ShownText.of("\n".join(_contact.last_lines))
+	_reply.scroll.scroll_vertical = 0
 	_quotes_dirty = true
 	refresh()
+	# On paper the reply grows at the foot and the page over it shortens: the line just asked
+	# (the focus) stays in view, as with 打听's answer.
+	var focused: Control = panel.get_viewport().gui_get_focus_owner() if panel.on_paper and panel.is_inside_tree() else null
+	if focused != null and panel.is_ancestor_of(focused):
+		_contact.map.session.shared_ui().interaction_panel.reveal(focused)
 
 
 func _show_apprentice_last() -> void:
@@ -627,19 +700,73 @@ func show_answer() -> void:
 
 
 ## 歇到回满 goes right after `control`: under the 精 line on opening, under a run's lines when it
-## stopped for want of 精.
+## stopped for want of 精. On paper always under the 精 line: the foot keeps only the reply, so
+## an opened line still fits over it in a small window (960×540).
 func _place_rest(control: Control) -> void:
 	if rest_button.get_parent() != null:
 		rest_button.get_parent().remove_child(rest_button)
-	control.add_sibling(rest_button)
+	(status if panel.on_paper else control).add_sibling(rest_button)
 
 
-## 歇到回满: the page closes, the player rests, and it opens again once 精, 气 and 神 are full.
+## The 精 line in view (on paper, when 歇到回满 under it takes the focus after a run).
+func _show_status() -> void:
+	var node: Node = status.get_parent()
+	while node != null and not node is ScrollContainer:
+		node = node.get_parent()
+	if node != null and status.is_visible_in_tree():
+		(node as ScrollContainer).ensure_control_visible(status)
+
+
+## ↓ from 歇到回满 goes to `line` (the line a run stopped for want of 精 on), or where the page's
+## order takes it (null).
+func _rest_down(line: Control) -> void:
+	rest_button.focus_neighbor_bottom = rest_button.get_path_to(line) if line != null and line.is_inside_tree() else NodePath()
+
+
+## The page goes onto the popup's paper, or comes back from it (TeacherPage.hosted_in_popup()):
+## on paper the reply is four lines at most (a longer one scrolls); back, the reply is under
+## the lines again before 离开.
+func _seat(hosted: bool) -> void:
+	_rest_down(null)
+	_reply.lines = SharedUiAskPanel.ANSWER_LINES if hosted else 0
+	_reply.update_minimum_size()
+	if not hosted and _foot.get_parent() != _rows:
+		_foot.reparent(_rows, false)
+		_rows.move_child(_foot, _close.get_index())
+	_place_rest(status)
+
+
+## 歇到回满: the window closes, the player rests, and the page opens again once 精, 气 and 神 are
+## full (DECISIONS「歇到回满」): on the popup's paper when it was pressed there.
 func rest() -> void:
 	if not panel.visible or progress.running():
 		return
+	var hud: SharedGameplayUI = _contact.map.session.shared_ui()
+	if panel.on_paper:
+		# SharedGameplayUI.rest() closes the popup itself.
+		hud.rest(_reopen_on_paper)
+		return
 	close_panel()
-	_contact.map.session.shared_ui().rest(interact)
+	hud.rest(interact)
+
+
+## After a rest begun on the popup's 请教 page: the popup on the teacher again, that page, the
+## rest's ending line in the reply (owner 2026-12-13), the line last asked for focused (its
+## 连续请教 after a run). Nothing when he is out of reach or something else shows.
+func _reopen_on_paper() -> void:
+	var hud: SharedGameplayUI = _contact.map.session.shared_ui()
+	if not hud.interact_with(_contact.npc.character_id) or not hud.interaction_open() or not hud.interaction_panel.press(_contact.verb()):
+		return
+	feedback.text = ShownText.of(hud.rest_overlay.ended_line) if is_instance_valid(hud.rest_overlay) else ""
+	_reply.scroll.scroll_vertical = 0
+	refresh()
+	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
+	if not panel.visible or line == null or not line.is_visible_in_tree():
+		return
+	if _last_ran:
+		line.focus_companion(run_buttons[_last_skill])
+	else:
+		line.grab_focus()
 
 
 func close_panel() -> void:

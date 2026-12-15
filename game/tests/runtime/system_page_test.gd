@@ -343,7 +343,7 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	_check(page.mark(3).note().ends_with("简体中文") and not page.mark(3).note().contains("跟随系统"), "设置 names the language shown, also while it follows the system: " + page.mark(3).note())
 	_check(overview.others() == 0 and page.paper.slip_count() >= 4, "a new journey: no other character's save; a slip for each slot")
 	# A save of this journey.
-	_check(shell.request_save_slots() and not page.adopted() and PlaqueMark.of(shell.save_button) == null and not save_row.vertical, "the slot list: the rows went home as buttons")
+	_check(shell.request_save_slots() and page.adopted() and PlaqueMark.of(shell.save_button) != null and save_row.vertical and shell.slot_panel.hosted() and page.paper.choosing(), "the slot list: the rows stay the page's plaques under it; a slot is chosen on the paper's slips (slot_slips_test)")
 	_check(shell.choose_slot_row(0), "an empty slot saves at once")
 	await _saved(tree, shell)
 	_check(shell.last_result() != null and shell.last_result().succeeded(), "saved")
@@ -407,7 +407,7 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 func _saved(tree: SceneTree, shell: ApplicationShellController) -> void:
 	for _frame: int in 2000:
 		await tree.process_frame
-		if shell.shell_state().mode() == ApplicationShellState.Mode.RESULT:
+		if shell.shell_state().mode() != ApplicationShellState.Mode.SAVING:
 			return
 
 

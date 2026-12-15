@@ -259,6 +259,7 @@
 		"native.npc.runaway_helper": {"mode": "wander", "radius": 48},
 		"native.npc.road_soldier": "still",
 		"native.npc.road_pedlar": "still",
+		"native.npc.slope_digger": "still",
 		"native.npc.city_tea_host": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
 		"native.npc.city_tea_granny": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
 		"native.npc.city_sundry_keeper": {"mode": "work", "gesture": "count", "radius": 16, "night": "home"},
@@ -278,6 +279,5 @@
 		"native.npc.city_curio_buyer": "still",
 		"native.npc.city_cutpurse": "still",
 		"native.npc.city_scholar": "still"
-
 	}
 }

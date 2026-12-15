@@ -134,7 +134,8 @@
 		{ "id": "choyin.s_street2.east", "from_zone": "choyin.s_street2", "to_zone": "choyin.hotel1", "to_spawn": "choyin.hotel1.s_street2_entry", "legacy_room": "es2:d/choyin/s_street2", "legacy_command": "east" },
 		{ "id": "choyin.hotel1.west", "from_zone": "choyin.hotel1", "to_zone": "choyin.s_street2", "to_spawn": "choyin.s_street2.hotel1_return", "legacy_room": "es2:d/choyin/hotel1", "legacy_command": "west" },
 		{ "id": "choyin.fence.west", "from_zone": "choyin.fence", "to_zone": "choyin.club", "to_spawn": "choyin.club.fence_entry", "legacy_room": "es2:d/choyin/fence", "legacy_command": "west" },
-		{ "id": "choyin.club.east", "from_zone": "choyin.club", "to_zone": "choyin.fence", "to_spawn": "choyin.fence.club_return", "legacy_room": "es2:d/choyin/club", "legacy_command": "east" }
+		{ "id": "choyin.club.east", "from_zone": "choyin.club", "to_zone": "choyin.fence", "to_spawn": "choyin.fence.club_return", "legacy_room": "es2:d/choyin/club", "legacy_command": "east" },
+		{"id": "choyin.n_gate.north", "from_zone": "choyin.n_gate", "to_zone": "oldpine.south_slope.foot", "to_spawn": "oldpine.south_slope.foot.south_entry", "legacy_room": "es2:d/choyin/n_gate", "legacy_command": "north"}
 	],
 	"doors": [
 		{"id": "choyin.court1.gate", "name": "衙门大门", "zones": ["choyin.court1", "choyin.yamen_yard"], "reach": 90, "closable": false, "operable": false, "found_by": "击了鼓", "legacy_room": "es2:d/choyin/court1"},

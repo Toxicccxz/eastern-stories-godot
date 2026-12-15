@@ -664,6 +664,111 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="SoundRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="MusicVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/keeps_width = true
+
+[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "音乐"
+vertical_alignment = 1
+
+[node name="MusicVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 45.0
+
+[node name="MusicVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "45%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="AmbienceVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/keeps_width = true
+
+[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "环境"
+vertical_alignment = 1
+
+[node name="AmbienceVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 80.0
+
+[node name="AmbienceVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "80%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="EffectsVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
+custom_minimum_size = Vector2(288, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/keeps_width = true
+
+[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "音效"
+vertical_alignment = 1
+
+[node name="EffectsVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 80.0
+
+[node name="EffectsVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+metadata/keeps_width = true
+text = "80%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="SettingsStatusLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 32)

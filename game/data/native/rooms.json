@@ -155,6 +155,46 @@
 			"exits": {
 				"north": "native:choyin/south_shore"
 			}
+		},
+		{
+			"id": "native:oldpine/south_pines",
+			"short": "松林坡道",
+			"long": "下坡道到了这里不再是笔直的，黄土路贴着山势一折一折地往下绕，每到拐角，路边的松树干上都有柴刀砍过的旧疤。\n两旁的松树又高又密，针叶落了厚厚的一层，踩上去没有声音。东边林子后面的水声，比坡上听得清楚多了。\n往北上坡是老松岭的空地，往南一直下去，树隙里已经看得见山脚的田。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "es2:d/oldpine/spath4",
+				"south": "native:oldpine/south_terraces",
+				"east": "native:oldpine/south_pool"
+			}
+		},
+		{
+			"id": "native:oldpine/south_pool",
+			"short": "溪上潭",
+			"long": "顺着水声钻出林子，眼前是一个不大的石潭。老松岭山涧里的水流到这里，从一人多高的石坎上跌下来，成了一道小瀑布，水花砸在潭心一块平平的青石上。\n潭水清得见底，不过齐腰深。潭边的石头长满了青苔，有人用石块垒过一个灶，灶灰早就冷了。水从潭的南口漫出去，顺着山势往下，流成一条溪。\n",
+			"outdoors": true,
+			"exits": {
+				"west": "native:oldpine/south_pines"
+			}
+		},
+		{
+			"id": "native:oldpine/south_terraces",
+			"short": "坡田",
+			"long": "松树到这里稀了，山坡叫人一层一层开成了田。田埂是石块垒的，年头久了，缝里长着草；埂上踩出来的小路只容一个人走。\n黄土路从田中间斜着穿过去，路边几间土墙茅顶的农舍，门口晒着柴和萝卜干。东边的溪水引进了最上面一层田，一层一层往下淌。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "native:oldpine/south_pines",
+				"south": "native:oldpine/south_foot"
+			}
+		},
+		{
+			"id": "native:oldpine/south_foot",
+			"short": "北门外",
+			"long": "坡到了底，黄土路平了。路东一棵歪脖子老槐，树下一座半人高的土地龛，龛檐上压着几块瓦，香炉里的灰是新的。\n往南不远就是乔阴县城的北门，石牌楼和两只石狮已经看得清清楚楚。回头往北望，这条黄土路穿过松树林，青郁郁地通到山上去。\n",
+			"outdoors": true,
+			"exits": {
+				"north": "native:oldpine/south_terraces",
+				"south": "es2:d/choyin/n_gate"
+			}
 		}
 	]
 }

@@ -327,12 +327,12 @@ func _test_street_table() -> void:
 	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.x", none), null, "a zone that is no street of the table: no walk-in")
 	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.d", none), null, "a street nothing is near: no walk-in")
 	_eq(state.roads, {}, "and nothing used up")
-	var in_sight: Array[StringName] = [&"s.d"]
-	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.b", in_sight), null, "the only one near has its place in sight: no walk-in")
+	var protected_zones: Array[StringName] = [&"s.d"]
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.b", protected_zones), null, "the only one near has its place in sight: no walk-in")
 	var first: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 2, &"s.b", none)
 	_eq([first != null and first.began == &"bill", int(state.roads.get("t.road#phase", 0))], [true, 3], "walking into a street it is near, its place out of sight: it begins, and the phase is used")
 	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.c", none), null, "the same phase of the day: no second walk-in")
-	_eq(RoadHappenings.street_step(state, table, 7, holds, 3, &"s.c", in_sight), null, "the next phase, its place in sight: it waits")
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 3, &"s.c", protected_zones), null, "the next phase, its place in sight: it waits")
 	_eq(RoadHappenings.street_step(state, table, 7, holds, 3, &"s.d", none), null, "nor on its own street")
 	_eq(int(state.roads.get("t.road#phase", 0)), 3, "a wait uses no phase")
 	var second: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 3, &"s.a", none)
@@ -343,7 +343,8 @@ func _test_street_table() -> void:
 	_eq(RoadHappenings.leave(state, table, holds), &"thief", "settled, it ends as the player leaves the map")
 	var after: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 5, &"s.c", none)
 	_eq([after != null and after.began.is_empty(), state.roads.has("t.road#rest")], [true, false], "the walk-in after it brings nothing")
-	# The same phase number a day later is a new phase only if another came between: the key holds the last one.
+	# Even a fresh phase cannot restart a finished happening.
+	RoadHappenings.phase_changed(state)
 	_eq(RoadHappenings.street_step(state, table, 7, holds, 5, &"s.c", none), null, "everything over: no walk-in is left")
 
 

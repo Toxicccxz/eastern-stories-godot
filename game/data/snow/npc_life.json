@@ -11,6 +11,7 @@
 		"snow.npc.rat": {"mode": "wander", "radius": 80},
 		"snow.npc.farmer": "wander",
 		"snow.npc.woodcutter": "wander",
+		"snow.npc.old_farmer": {"mode": "still", "pose": "sit_ground"},
 		"snow.npc.guard": "post",
 		"snow.npc.keeper": {"mode": "work", "radius": 56, "gesture": "sweep"},
 		"snow.npc.trainee": {"mode": "work", "radius": 48, "gesture": "drill"},

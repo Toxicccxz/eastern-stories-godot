@@ -571,3 +571,12 @@ See the [automated acceptance report](PHASE_SNOW_MARTIAL_PROGRESSION_II_AUTOMATE
 **Reason:** The Pine rooms use random exit targets to create disorientation within a text-room runtime. `pine1`, `pine2`, and `pine4` through `pine7` rebuild those exits during reset, while `pine3` selects them during create; several fixed links provide an authored skeleton: `pine1 west → pine4`, `pine4 north → pine5`, `pine5 north → pine6`, `pine6 west → pine7`, `pine7 southwest → cliffdown`, plus `pine2 east → keep1`. Reproducing mutable exit tables would port the LPC runtime representation instead of its maze intent and would make physical collision/navigation unstable.
 
 **Compatibility impact:** A given playthrough and scene reload use the same Pine geometry instead of source reset/load randomization. The native layout preserves getting-lost pressure through physical loops, similar branches, barriers, and dead ends while guaranteeing reachability and return. Pine navigation consumes no random source. Sources: `reference/es2/mudlib/d/oldpine/pine1.c`, `pine2.c`, `pine3.c`, `pine4.c`, `pine5.c`, `pine6.c`, `pine7.c`, `cliffdown.c`.
+
+## 乔阴 A：The 北门's north stays shut, as ES2
+
+(已被「老松岭南坡」取代，2026-12-10：路乙把老松岭下坡道和乔阴北门之间的路接上了，一张自己的图，从开局就通。)
+
+**Owner, in the A session (three plan claims rested on dead LPC):**
+- **The 北门's north stays shut, as ES2.** n_gate.c's north and oldpine/spath4.c's south are both
+  commented out (the plan said one way); the 1995 map put 乔阴 south of the pines, the later
+  南岸 took the way in.

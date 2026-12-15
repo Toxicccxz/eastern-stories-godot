@@ -677,10 +677,19 @@ func configure_recovery_random_source(value: RecoveryCadenceRandomSource) -> boo
 ## The day's phase turned on the player's own map (DECISIONS「舞台道具」): the spawns and things of the
 ## picture whose conditions read the phase are judged again where the player stands.
 func _phase_turned() -> void:
+	_refresh_streets()
 	_lapse_marks_at(_day.phase())
 	var map: WorldMapController = active_map() as WorldMapController
 	if map != null and map.is_inside_tree() and map.is_map_initialized() and not _transitioning:
 		WorldStoryPresence.stage(self, map, true)
+
+
+func _refresh_streets() -> void:
+	if _player != null and _player.state != null:
+		RoadHappenings.phase_changed(_player.state)
+	var map: WorldMapController = active_map() as WorldMapController
+	if map != null:
+		map.reset_knocks()
 
 
 func player_recovery_cadence() -> PlayerRecoveryCadence:
@@ -928,10 +937,13 @@ func pass_game_time(game_seconds: int) -> bool:
 	# A real second is DAY_MINUTES / day_length_minutes game minutes (DayClock.advance()).
 	var real_seconds: float = float(game_seconds) * float(pacing.day_length_minutes) / float(DayClock.DAY_MINUTES)
 	var before: int = _day.phase_index()
+	var crossed: Array[StringName] = _phases_begun_within(game_seconds)
 	# A stretch that passes the start of a phase lapses the marks of that phase (DECISIONS「打着念」).
-	for phase_id: StringName in _phases_begun_within(game_seconds):
+	for phase_id: StringName in crossed:
 		_lapse_marks_at(_day.phase_by_id(phase_id))
 	_day.set_day_seconds(_day.day_seconds() + game_seconds)
+	if _day.phase_index() == before and not crossed.is_empty():
+		_refresh_streets()
 	if _day.phase_index() != before and _day.phase() != null:
 		day_phase_began.emit(_day.phase())
 		_phase_turned()
@@ -1051,8 +1063,7 @@ func walk_onto_road(map_id: StringName) -> RoadHappenings.Result:
 
 ## The player walks from one street into another on their map (DECISIONS「城里的事」): a town's table
 ## (RoadHappeningTable.by_street()) draws or moves on, once a phase of the day at most
-## (RoadHappenings.street_step), and what it put up or took down is staged at once — its place is
-## never on the player's screen (WorldMapController.zone_in_view()).
+## (RoadHappenings.street_step). Cast and props change together, away from the player.
 func walk_into_street(to_zone_id: StringName) -> RoadHappenings.Result:
 	var map: WorldMapController = active_map() as WorldMapController
 	if map == null or _player == null or _player.state == null or _day == null:
@@ -1062,11 +1073,14 @@ func walk_into_street(to_zone_id: StringName) -> RoadHappenings.Result:
 		return null
 	var source: WorldInteractionRandomSource = world_interaction_random_source()
 	var stream: RandomStreamSnapshot = source.capture_random_state() if source != null and source.has_method(&"capture_random_state") else null
-	var in_sight: Array[StringName] = []
+	var protected_zones: Array[StringName] = []
+	var active: StringName = RoadHappenings.now(_player.state, table.map_id)
 	for each: RoadHappeningTable.Happening in table.happenings:
-		if not in_sight.has(each.at) and map.zone_in_view(each.at):
-			in_sight.append(each.at)
-	var result: RoadHappenings.Result = RoadHappenings.street_step(_player.state, table, 0 if stream == null else stream.seed, quest_condition_test(), _day.phase_index(), to_zone_id, in_sight)
+		if not active.is_empty() and active != each.happening_id:
+			continue
+		if WorldStoryPresence.near_cast(map, table, each, not active.is_empty()):
+			protected_zones.append(each.at)
+	var result: RoadHappenings.Result = RoadHappenings.street_step(_player.state, table, 0 if stream == null else stream.seed, quest_condition_test(), _day.phase_index(), to_zone_id, protected_zones)
 	if result != null and not (result.began.is_empty() and result.ended.is_empty() and result.passed.is_empty()):
 		WorldStoryPresence.stage(self, map, false, true)
 	return result
@@ -1282,7 +1296,6 @@ func npc_spared(npc: NpcRuntimeState) -> void:
 func player_leaving_zone(from_zone_id: StringName, to_zone_id: StringName) -> void:
 	if _room_traps != null:
 		_room_traps.player_leaving(from_zone_id, to_zone_id)
-	walk_into_street(to_zone_id)
 
 
 ## 成长曲线 C (DECISIONS「成长曲线 C」): the player grows up with combat_exp (pacing player_age_by_exp,

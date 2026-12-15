@@ -8,6 +8,7 @@ extends RefCounted
 ## streets have three happenings of their own, drawn by the street: the new bill at the 东二门, the
 ## quarrel over a seal on the 天桥, the cutpurse on the street north of the gaol.
 
+const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const MapPlaces := preload("res://tests/support/map_places.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
@@ -27,7 +28,7 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	TestDay.use() # TEST-ONLY: the day at the game's length, so waiting for night passes real hours of it
 	_test_data()
-	for test: Callable in [_test_day, _test_night, _test_street_draw, _test_bill, _test_seal, _test_thief]:
+	for test: Callable in [_test_day, _test_night, _test_street_draw, _test_bill, _test_seal, _test_thief, _test_keep, _test_late_return, _test_south_gate, _test_route]:
 		var session: WorldSessionController = await _session(tree)
 		await test.call(tree, session)
 		session.free()
@@ -57,7 +58,7 @@ func _test_data() -> void:
 		_check(door != null and (door.keeper_spawn_id.is_empty() == (shop == "smithy")), "%s: a keeper's door (the smithy nobody's)" % shop)
 	_check(catalog.service(&"city.door.drug").knock.serves() and not catalog.service(&"city.door.book").knock.serves(), "the 药铺 sells through its door; the 书铺 does not")
 	_check(catalog.service(&"city.street12.hockshop").kind == &"hockshop" and catalog.service(&"city.street12.hockshop").keeper_spawn_id == &"native.city.street12.pawn_clerk", "the 当铺's counter is the 朝奉's")
-	_check(catalog.vendor(&"native.vendor.city_drug_keeper").goods_keys().size() == 2 and catalog.vendor(&"native.vendor.city_book_keeper").goods_keys().size() == 2, "the 药铺's two drugs, the 书铺's two books")
+	_check(catalog.vendor(&"native.vendor.city_drug_keeper").goods_keys().size() == 2 and catalog.vendor(&"native.vendor.city_book_keeper").goods_keys().size() == 3, "the 药铺's two drugs, the 书铺's three books")
 	var gate: RoomDefinition = catalog.room(&"es2:d/city/westdoor1")
 	_check(gate.long.contains("护国寺") and not gate.long.contains("大相国寺"), "westdoor1.c names the temple 护国寺, as the three streets round it do")
 	var table: RoadHappeningTable = catalog.road_table_for_map(CITY)
@@ -182,9 +183,12 @@ func _test_night(tree: SceneTree, session: WorldSessionController) -> void:
 	var vendor: VendorService = null if door == null else _vendor(map, door.keeper())
 	_check(door != null and door.in_reach() and vendor != null and not vendor.npc_present(), "the 药铺掌柜 is indoors")
 	if door != null and vendor != null:
+		Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 10, &"000-night-drug")
 		door.interact()
 		await _settle(tree)
 		_check(door.last_line.contains("药铺掌柜") and vendor.through == door and vendor.in_reach() and vendor.panel.visible, "he sells through the door: %s" % door.last_line)
+		var purchase: VendorPurchaseResult = vendor.request_purchase("蛇药")
+		_check(purchase.delivered and not _carried(session, &"es2:obj/drug/snake_drug").is_empty(), "bought medicine through the door")
 		ui.dismiss_current_panel()
 		await _settle(tree)
 	# The 当铺.
@@ -206,6 +210,13 @@ func _test_night(tree: SceneTree, session: WorldSessionController) -> void:
 	await _settle(tree)
 	_check(_value(session) == coins - 30 and session.day_phase_id() == &"dawn" and _said(_recent(ui, 6), "牲口先醒了"), "三十文, slept till 微曦 (%s)" % session.day_phase_id())
 	_check(state != null, "awake")
+	session.wait_until_phase([&"midnight"])
+	coins = _value(session)
+	await _use(tree, map, &"city.westdoor2.lodge", &"city.westdoor2", false)
+	_check(await _choose(tree, ui, "「住。」"), "the inn still takes guests at midnight")
+	_close_box(ui)
+	await _settle(tree)
+	_check(_value(session) == coins - 100 and session.day_phase_id() == &"dawn", "one tael for the upstairs room until dawn")
 
 
 ## Walking the streets draws the table: once a phase at most, nothing in sight.
@@ -217,7 +228,6 @@ func _test_street_draw(tree: SceneTree, session: WorldSessionController) -> void
 		_check(false, "in 京师")
 		return
 	_check(not state.roads.has("city.main#rolls") and session.walk_onto_road(CITY) == null, "coming onto the map draws nothing")
-	_check(not map.zone_in_view(&"city.eastdoor2") and map.zone_in_view(&"city.eastdoor1"), "what the player sees: their own street, not one across the city")
 	# Into a street nothing is near: no draw, the phase kept.
 	_check(session.walk_into_street(&"city.street8") == null and not state.roads.has("city.main#phase"), "a street nothing is near: nothing used")
 	# Into one the bill is near, the 东二门 out of sight.
@@ -337,6 +347,118 @@ func _test_thief(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_value(session) == coins - 15 and not _carried(session, &"native:city/brush_ink").is_empty() and state.marks.get("举子谢过了", 0) == 1, "a set of 笔墨 for 十五文")
 	await _use(tree, map, &"city.southdoor.scholar", &"city.southdoor")
 	_check(_said(_recent(ui, 3), "放了榜"), "then small talk")
+
+
+func _round_trip(tree: SceneTree, session: WorldSessionController, note: String) -> void:
+	var snapshot: GameSaveSnapshot = Work.capture(session)
+	_check(snapshot != null, "save " + note)
+	if snapshot == null:
+		return
+	var restored: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(snapshot, tree.root)
+	_check(restored.succeeded(), "restore " + note)
+	if restored.succeeded():
+		var fresh: WorldSessionController = restored.candidate
+		_check(fresh.activate_restore_candidate(), "activate " + note)
+		_check(GameSaveJsonCodec.encode(Work.capture(fresh)).text == GameSaveJsonCodec.encode(snapshot).text, "exact snapshot: " + note)
+		fresh.free()
+
+
+func _intercept(tree: SceneTree, session: WorldSessionController) -> WorldMapController:
+	session.wait_until_phase([&"morning"])
+	session.player_runtime().state.roads[THIEF] = 1
+	session.player_runtime().state.roads["city.main#phase"] = session.day_clock().phase_index() + 1
+	var map: WorldMapController = await _enter(tree, session, &"city.street13", &"city.street13.scholar.1")
+	await _use(tree, map, &"city.street13.alley", &"city.street13", false)
+	_check(await _choose(tree, session.shared_ui(), "「怀里揣的什么"), "stopped in the alley")
+	_close_box(session.shared_ui())
+	await _settle(tree)
+	return map
+
+
+func _test_keep(tree: SceneTree, session: WorldSessionController) -> void:
+	var map: WorldMapController = await _intercept(tree, session)
+	var ui: SharedGameplayUI = session.shared_ui()
+	var state: CharacterState = session.player_runtime().state
+	await _use(tree, map, &"city.street13.scholar", &"city.street13", false)
+	_check(await _choose(tree, ui, "「你认错了。"), "keep offered")
+	_check(ui.is_asking() and not state.marks.has("留下了举子的盘缠"), "nothing taken for good before confirmation")
+	ui.confirm_prompt.confirm_button.pressed.emit()
+	await _settle(tree)
+	_close_box(ui)
+	var purse: StringName = _carried(session, &"native:city/scholar_purse")
+	_check(state.marks.has("留下了举子的盘缠") and not purse.is_empty(), "kept after confirmation")
+	await _round_trip(tree, session, "kept purse")
+	var shop: HockshopService = map.service(&"city.street12.hockshop") as HockshopService
+	_check(map.place_player(&"city.street12", MapPlaces.service_spot(map, shop.service_id())), "at the south street counter")
+	await _settle(tree)
+	var before: int = _value(session)
+	shop.interact()
+	shop.select_item(purse)
+	shop.request_confirmation()
+	shop.confirm_sale()
+	_check(_value(session) == before + 40 and _carried(session, &"native:city/scholar_purse").is_empty(), "the counter paid exactly forty wen")
+	shop.close_panel()
+	await _enter(tree, session, &"snow.square", &"")
+	map = await _enter(tree, session, &"city.southdoor", &"city.southdoor.scholar.1")
+	await _use(tree, map, &"city.southdoor.scholar", &"city.southdoor")
+	_check(RoadHappenings.is_over(state, THIEF) and _said(_recent(ui, 4), "低下头接着摆他的书") and not state.marks.has("还了举子的盘缠"), "he remembers even after the sale")
+	await _round_trip(tree, session, "sold purse at the south gate")
+
+
+func _test_late_return(tree: SceneTree, session: WorldSessionController) -> void:
+	var map: WorldMapController = await _intercept(tree, session)
+	var state: CharacterState = session.player_runtime().state
+	await _enter(tree, session, &"snow.square", &"")
+	_check(RoadHappenings.is_on(state, THIEF), "leaving before deciding does not settle the purse")
+	map = await _enter(tree, session, &"city.eastdoor1", &"city.eastdoor1.guard.1")
+	session.wait_until_phase([&"noon"])
+	session.walk_into_street(&"city.street8")
+	_check(state.marks.has("没管举子的盘缠") and RoadHappenings.is_over(state, THIEF), "the ignored scholar went south")
+	await _use(tree, map, &"city.southdoor.scholar", &"city.southdoor", false)
+	_check(await _choose(tree, session.shared_ui(), "「是你的。拿好。」"), "still returnable beside the stationer")
+	_close_box(session.shared_ui())
+	await _settle(tree)
+	_check(state.marks.has("还了举子的盘缠") and _carried(session, &"native:city/scholar_purse").is_empty(), "returned late, once")
+	await _round_trip(tree, session, "late return")
+
+
+func _test_south_gate(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	state.roads[THIEF] = 1
+	var map: WorldMapController = await _enter(tree, session, &"city.southdoor", &"city.southdoor.scholar.1")
+	_check(session.walk_into_street(&"city.southdoor") == null and not state.marks.has("没管举子的盘缠"), "neither books nor scholar pop up underfoot")
+	_check(map.place_player(&"city.eastdoor1", MapPlaces.zone_centre(map, &"city.eastdoor1")), "away from both places")
+	session.walk_into_street(&"city.eastdoor1")
+	_check(_first(session, &"city.southdoor", &"native.npc.city_scholar") != null and state.marks.has("没管举子的盘缠"), "scholar there without changing maps")
+
+
+func _test_route(tree: SceneTree, session: WorldSessionController) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var map: WorldMapController = await _enter(tree, session, &"city.wumen", &"city.wumen.guard.1")
+	var view: WorldVoxelView = map.get_node("MapView") as WorldVoxelView
+	var original: Vector2i = tree.root.size
+	var baseline: Dictionary = {}
+	for left: bool in [false, true]:
+		tree.root.size = Vector2i(960, 540) if left else Vector2i(1280, 720)
+		view.set_view_side(left, true)
+		state.roads.clear()
+		_check(map.place_player(&"city.wumen", Vector2(1096, 2960)), "west end of 午门")
+		await _settle(tree)
+		_check(await MapPlaces.drive(tree, map, Vector2(1040, 2960)), "walk west into street4")
+		_check(session.player_runtime().world_location().zone_id == &"city.street4", "crossed into street4")
+		_check(state.roads.is_empty(), "the scholar is within the protected distance from either side")
+		# Crossing onto the bridge from the west brings a real draw in both views.
+		_check(map.place_player(&"city.street12", Vector2(1040, 3696)), "west of the bridge")
+		await _settle(tree)
+		_check(await MapPlaces.drive(tree, map, Vector2(1110, 3696)), "east onto the bridge")
+		_check(int(state.roads.get("city.main#rolls", 0)) == 1, "one roll on the clear approach")
+		if not left:
+			baseline = state.roads.duplicate()
+		else:
+			_check(state.roads == baseline, "same route and seed, both views and sizes: %s / %s" % [state.roads, baseline])
+	tree.root.size = original
+	state.roads["city.main#phase"] = session.day_clock().phase_index() + 1
+	_check(session.pass_game_time(DayClock.DAY_SECONDS) and not state.roads.has("city.main#phase"), "tomorrow's same hour has a fresh draw")
 
 
 # ------------------------------------------------------------------------------------------------

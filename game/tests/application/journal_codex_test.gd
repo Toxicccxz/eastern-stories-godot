@@ -174,6 +174,9 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	for i: int in 3:
 		await tree.process_frame
 	_check(codex.open_key() == "help.theme" and tree.root.gui_get_focus_owner() == codex.entry_buttons["help.theme"], "back on the entry read")
+	# Keys or pad coming onto a section show it, as on the 声望 banners (DECISIONS「手柄焦点区」).
+	codex.section_buttons[CodexContent.Section.ITEMS].grab_focus()
+	_check(codex.current_section() == CodexContent.Section.ITEMS and codex.section_buttons[CodexContent.Section.ITEMS].button_pressed, "coming onto a section shows it")
 	codex.section_buttons[CodexContent.Section.ARTS].pressed.emit()
 	var learned: int = codex.entry_buttons.keys().filter(func(key: String) -> bool: return not key.begins_with("moves/")).size()
 	_check(learned == state.skills.raw_skill_ids().size() and codex.entry_buttons.has("moves/race/human"), "武学: the skills learned (%d) and the 见识录 of one's own 拳脚: " % learned + codex.shown_text().left(40))
