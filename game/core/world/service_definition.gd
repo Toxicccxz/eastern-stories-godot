@@ -7,7 +7,8 @@ extends RefCounted
 ## the scene places it with a WorldServicePoint of the same ID. What an NPC offers
 ## (goods, teaching) is on its NPC record and goes with its body (NpcService).
 ## `coach`: a 车马行 stop (native; CoachLines, DECISIONS「车马行」).
-const KINDS: Array[StringName] = [&"bank", &"work", &"hockshop", &"water", &"dance", &"act", &"bounty", &"coach"]
+## `knock`: a shut door that answers (native; KnockDefinition, DECISIONS「叩门」).
+const KINDS: Array[StringName] = [&"bank", &"work", &"hockshop", &"water", &"dance", &"act", &"bounty", &"coach", &"knock"]
 
 var _service_id: StringName
 var _kind: StringName
@@ -19,6 +20,8 @@ var _legacy_source: String
 var _dance: DanceDefinition
 var _act: RoomActDefinition
 var _arrival_spawn_id: StringName
+var _knock: KnockDefinition
+var _keeper_spawn_id: StringName
 
 var service_id: StringName:
 	get:
@@ -55,6 +58,17 @@ var act: RoomActDefinition:
 var arrival_spawn_id: StringName:
 	get:
 		return _arrival_spawn_id
+## The `knock` kind's door (KnockDefinition); null for any other kind.
+var knock: KnockDefinition:
+	get:
+		return _knock
+## Native (京师·门; DECISIONS「临街柜台」): the spawn of the one who keeps it — a street counter's
+## keeper, who goes indoors at night (npc_life `night` "home"). A service with a keeper is there
+## only while they stand out at it; a `knock` the other way round, only while they are indoors
+## (the shut shop's door). "" for a service nobody keeps.
+var keeper_spawn_id: StringName:
+	get:
+		return _keeper_spawn_id
 
 
 func _init(
@@ -92,7 +106,15 @@ static func from_record(reader: ContentRecordReader) -> ServiceDefinition:
 	if act != null:
 		definition._act = RoomActDefinition.from_record(act)
 	definition._arrival_spawn_id = StringName(reader.text("arrival", ""))
+	var knock_record: ContentRecordReader = reader.child("knock")
+	if knock_record != null:
+		definition._knock = KnockDefinition.from_record(knock_record)
+	definition._keeper_spawn_id = StringName(reader.text("keeper", ""))
 	reader.finish()
+	if (definition.kind == &"knock") != (definition._knock != null):
+		reader.fail("knock", "a knock service and only one has its door")
+	if definition._knock != null and definition._knock.serves() and definition._keeper_spawn_id.is_empty():
+		reader.fail("knock", "a door somebody sells through has its keeper")
 	if (definition.kind == &"coach") != not definition._arrival_spawn_id.is_empty():
 		reader.fail("arrival", "a coach stop and only one has its arrival spawn point")
 	if (definition.kind == &"dance") != (definition._dance != null):
@@ -112,4 +134,6 @@ func with_map(map_id: StringName) -> ServiceDefinition:
 	copy._dance = _dance
 	copy._act = _act
 	copy._arrival_spawn_id = _arrival_spawn_id
+	copy._knock = _knock
+	copy._keeper_spawn_id = _keeper_spawn_id
 	return copy

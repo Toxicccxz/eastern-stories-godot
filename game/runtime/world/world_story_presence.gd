@@ -20,7 +20,9 @@ extends RefCounted
 ## for the player's next coming onto the map, as before.
 
 
-static func stage(session: WorldSessionController, map: WorldMapController, phase_turn: bool = false) -> void:
+## `happenings`: a street table's happening began, moved on or ended as the player walked (DECISIONS
+## 「城里的事」): judge only spawns that mention a happening, together with the props.
+static func stage(session: WorldSessionController, map: WorldMapController, phase_turn: bool = false, happenings: bool = false) -> void:
 	var player: WorldPlayerRuntimeState = session.player_runtime() as WorldPlayerRuntimeState
 	if player == null or player.state == null or map == null or not map.is_map_initialized():
 		return
@@ -30,6 +32,8 @@ static func stage(session: WorldSessionController, map: WorldMapController, phas
 	var phase_id: StringName = session.day_phase_id()
 	for spawn: NpcSpawnDefinition in catalog.spawns_for_map(map.map_id()):
 		if not spawn.staged or (phase_turn and not (_comes_round(spawn.present) or _comes_round(spawn.until))):
+			continue
+		if happenings and not (_names_happening(spawn.present) or _names_happening(spawn.until)):
 			continue
 		var on: bool = on_stage(spawn.present, spawn.until, player, held, worn, phase_id)
 		for point_id: StringName in spawn.spawn_point_ids():
@@ -48,6 +52,8 @@ static func stage(session: WorldSessionController, map: WorldMapController, phas
 					map.npcs.leave_for_good(npc)
 	for spawn: ItemSpawnDefinition in catalog.item_spawns_for_map(map.map_id()):
 		if not spawn.staged or (phase_turn and not (_comes_round(spawn.present) or _comes_round(spawn.until))):
+			continue
+		if happenings and not (_names_happening(spawn.present) or _names_happening(spawn.until)):
 			continue
 		var on: bool = on_stage(spawn.present, spawn.until, player, held, worn, phase_id)
 		for point_id: StringName in spawn.spawn_point_ids():
@@ -122,6 +128,31 @@ static func _comes_round(condition: JournalEntryDefinition) -> bool:
 	if condition.when == JournalEntryDefinition.When.PHASE:
 		return true
 	return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _comes_round(part))
+
+
+## Test the authored 2D positions, including the follow-up cast only when a scene advances.
+## Protect the entire change together, so a prop never arrives before its owner.
+static func near_cast(map: WorldMapController, table: RoadHappeningTable, each: RoadHappeningTable.Happening, advancing: bool) -> bool:
+	var key: String = RoadHappeningTable.key_of(table.map_id, each.happening_id)
+	for spawn: NpcSpawnDefinition in GameContent.catalog().spawns_for_map(table.map_id):
+		if not advancing and spawn.zone_id != each.at:
+			continue
+		if not (_names_happening(spawn.present, key) or _names_happening(spawn.until, key)):
+			continue
+		for point: StringName in spawn.spawn_point_ids():
+			var marker: Node2D = map.resolve_spawn_marker(point)
+			if marker != null and map.player_body.global_position.distance_to(marker.global_position) <= table.clearance:
+				return true
+	return false
+
+
+## Whether a condition asks about a road happening anywhere.
+static func _names_happening(condition: JournalEntryDefinition, key: String = "") -> bool:
+	if condition == null:
+		return false
+	if condition.when == JournalEntryDefinition.When.HAPPENING:
+		return key.is_empty() or condition.key == key
+	return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _names_happening(part, key))
 
 
 ## Whether a spawn with these conditions is on the stage for this player.

@@ -18,6 +18,7 @@
 		"common/tips.json",
 		"common/loading_screen.json",
 		"common/title_screen.json",
+		"common/door_answers.json",
 		"story/prologue.json",
 		"story/chapter1.json",
 		"story/chapter2.json",

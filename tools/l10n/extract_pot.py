@@ -81,7 +81,9 @@ TEXT_KEYS = frozenset({
 })
 TEXT_LIST_KEYS = frozenset({"limbs", "name_pick", "killed_by_owner", "killed_by_other", "taken_lines", "faint_lines", "paragraphs", "sky_levels",
                             # The night watch's lines when it catches the player again (NpcWatch); a skill's group order.
-                            "again_lines", "groups"})
+                            "again_lines", "groups",
+                            # What a shut door answers a knock with (DoorAnswerTable, a knock's `own`).
+                            "answers"})
 # Inside lines and messages `action` names a chat function (random_move, drink, perform...), not a label.
 LINE_KEYS = (TEXT_KEYS - {"action"}) | frozenset({
     "open", "close", "push", "hold", "fall", "climb", "climb_observer", "fall_observer",
@@ -537,6 +539,9 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
             for item in value:
                 if isinstance(item, str):
                     catalog.add(item, relative, note=note)
+                elif isinstance(item, dict):
+                    # A door table's answers: each {phases, when, answers: [lines]} (DoorAnswerTable).
+                    _walk_json(item, relative, record_id, catalog, here)
         elif key == "keys" and isinstance(value, list):
             # A line's marked words (NpcLine.keys, 关键信息高亮): each is looked for in the shown line in
             # the shown language, so each is translated as the line's own translation writes it.

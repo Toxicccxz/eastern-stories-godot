@@ -27,6 +27,7 @@ var _hazards: Dictionary[StringName, RoomHazardDefinition] = {}
 var _winds: Dictionary[StringName, WindDefinition] = {}
 var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
 var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
+var _door_answers: Dictionary[StringName, DoorAnswerTable] = {}
 # The NPCs a COMES step calls over (ContentCatalog.called_over()).
 var _called_over: Dictionary[StringName, bool] = {}
 ## 过场演出 B: the map of each spawn point content knows (an NPC's, an item's, a passage's arrival),
@@ -149,6 +150,10 @@ func add_document(document: Variant, origin: String) -> void:
 		var definition: RoadHappeningTable = RoadHappeningTable.from_record(record)
 		if _claim(definition.table_id, record):
 			_road_tables[definition.table_id] = definition
+	for record: ContentRecordReader in reader.children("door_answers"):
+		var definition: DoorAnswerTable = DoorAnswerTable.from_record(record)
+		if _claim(definition.table_id, record):
+			_door_answers[definition.table_id] = definition
 	for record: ContentRecordReader in reader.children("practice_spots"):
 		var definition: PracticeSpotDefinition = PracticeSpotDefinition.from_record(record)
 		if _claim(definition.spot_id, record):
@@ -276,6 +281,7 @@ func build() -> ContentCatalog:
 	_check_hazards()
 	_check_winds()
 	_check_roads()
+	_check_door_answers()
 	_check_exit_rules()
 	_check_combat_data()
 	_check_guides()
@@ -297,6 +303,7 @@ func build() -> ContentCatalog:
 	catalog.set_hazards(_hazards)
 	catalog.set_winds(_winds)
 	catalog.set_roads(_road_tables, _practice_spots)
+	catalog.set_door_answers(_door_answers)
 	catalog.set_called_over(_called_over)
 	catalog.set_exit_rules(_exit_rules)
 	catalog.set_item_spawns(_item_spawns)
@@ -1180,6 +1187,7 @@ func _resolve_services() -> void:
 			var stronger: StringName = definition.act.stronger_npc_id
 			if not stronger.is_empty() and (not _npcs.has(stronger) or not _zones.has(definition.act.stronger_zone_id)):
 				_errors.append("%s.act.stronger: unknown NPC '%s' or zone '%s'" % [origin, stronger, definition.act.stronger_zone_id])
+		_check_keeper(definition, origin, zone.map_id)
 		if definition.dance == null:
 			continue
 		# A dance moves the dancer through a portal leaving the dance floor's room, or acts
@@ -1320,6 +1328,41 @@ func _check_hazards() -> void:
 			_check_act(act, "%s.act" % origin)
 
 
+## A service's keeper (DECISIONS「临街柜台」) is a spawn on its map, and a door's answers
+## (DECISIONS「叩门」) are a table the game has, in day phases it has, on conditions that name what
+## it has; a door somebody sells through has a keeper who sells.
+func _check_keeper(definition: ServiceDefinition, origin: String, map_id: StringName) -> void:
+	var keeper: NpcSpawnDefinition = _spawns.get(definition.keeper_spawn_id)
+	if not definition.keeper_spawn_id.is_empty() and (keeper == null or keeper.map_id != map_id):
+		_errors.append("%s.keeper: no spawn '%s' on %s" % [origin, definition.keeper_spawn_id, map_id])
+	if definition.knock == null:
+		return
+	var answers: Array[DoorAnswerTable.Answer] = definition.knock.own.duplicate()
+	if not _door_answers.has(definition.knock.answers_id):
+		_errors.append("%s.knock.answers: no door answers '%s'" % [origin, definition.knock.answers_id])
+	for answer: DoorAnswerTable.Answer in answers:
+		_check_answer(answer, "%s.knock.own" % origin)
+	if definition.knock.serves() and keeper != null:
+		var npc: NpcDefinition = _npcs.get(keeper.npc_definition_id)
+		if npc == null or npc.dealings().vendor_id.is_empty():
+			_errors.append("%s.knock: its keeper '%s' sells nothing" % [origin, definition.keeper_spawn_id])
+
+
+func _check_answer(answer: DoorAnswerTable.Answer, origin: String) -> void:
+	_check_condition(origin + ".when", answer.when)
+	for phase_id: StringName in answer.phases:
+		if not _day_phases.any(func(phase: DayPhaseDefinition) -> bool: return phase.phase_id == phase_id):
+			_errors.append("%s.phases: no day phase '%s'" % [origin, phase_id])
+
+
+func _check_door_answers() -> void:
+	for table_id: StringName in _door_answers.keys():
+		for answer: DoorAnswerTable.Answer in _door_answers[table_id].answers:
+			_check_answer(answer, "%s.answers" % _origins[table_id])
+			if answer.serves:
+				_errors.append("%s.answers: only a door's own answer sells (its keeper is the door's)" % _origins[table_id])
+
+
 ## A table of road happenings is one map's (one table a map; DECISIONS「路上的事」), its conditions name
 ## what the game has, and a happening never waits on itself; a practice spot stands in a zone, for
 ## skills the game has, in day phases it has (DECISIONS「练功的地方」).
@@ -1333,8 +1376,16 @@ func _check_roads() -> void:
 		elif maps_taken.has(table.map_id):
 			_errors.append("%s.map: %s has a table of road happenings already" % [origin, table.map_id])
 		maps_taken[table.map_id] = true
+		for zone_id: StringName in table.zones:
+			if not _zones.has(zone_id) or _zones[zone_id].map_id != table.map_id:
+				_errors.append("%s.zones: no zone '%s' on %s" % [origin, zone_id, table.map_id])
 		for each: RoadHappeningTable.Happening in table.happenings:
 			var at: String = "%s.happenings.%s" % [origin, each.happening_id]
+			if table.by_street() and (not _zones.has(each.at) or _zones[each.at].map_id != table.map_id):
+				_errors.append("%s.at: no zone '%s' on %s" % [at, each.at, table.map_id])
+			for zone_id: StringName in each.near:
+				if not table.zones.has(zone_id) or zone_id == each.at:
+					_errors.append("%s.near: '%s' is not another of the table's streets" % [at, zone_id])
 			_check_condition(at + ".when", each.when)
 			_check_condition(at + ".over", each.over)
 			var own: String = RoadHappeningTable.key_of(table.map_id, each.happening_id)

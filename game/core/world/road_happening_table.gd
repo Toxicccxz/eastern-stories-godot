@@ -11,6 +11,12 @@ extends RefCounted
 ## mark, a day phase); its `over` what settles it (the marks its acts leave); its `passes` what each
 ## later walk-in leaves behind while nobody settled it (one mark a walk-in, the last ending it), so
 ## what was walked away from looks different the next time and is gone the time after.
+## Native (京师·门; DECISIONS「城里的事」): a town's table is drawn by the street instead (`zones`:
+## the streets that count). The player goes in and out of a town's map at every shop door, so
+## there a "walk-in" is the player walking into one of those streets in a phase of the day that
+## has had no draw yet (RoadHappenings.street_step); a happening has its own place (`at`, a zone)
+## and the streets it may be drawn from (`near`), and nothing of it is put up or taken down while
+## the player is close to its cast.
 
 
 class Happening:
@@ -22,12 +28,20 @@ class Happening:
 	var over: JournalEntryDefinition = null
 	## The marks later walk-ins leave, in order, while it is not over.
 	var passes: Array[String] = []
+	## A street table's: the zone it takes place in.
+	var at: StringName = &""
+	## A street table's: the streets a draw may pick it from; empty: any of the table's.
+	var near: Array[StringName] = []
 
 
 var table_id: StringName
 var map_id: StringName
 ## A walk-in with nothing under way brings a happening one time in this many.
 var one_in: int = 3
+## The streets (zones) whose walking into counts as a walk-in; empty: the map's own walk-in does.
+var zones: Array[StringName] = []
+## Minimum distance to a changing cast member in 2D map pixels.
+var clearance: int = 0
 var happenings: Array[Happening] = []
 var legacy_source: String = ""
 
@@ -44,15 +58,26 @@ func happening(happening_id: StringName) -> Happening:
 	return null
 
 
-## {id, map, one_in, happenings: [{id, when?, over?, passes?}], legacy_source}.
+## Whether it is drawn by the street (a town's), not by the walk onto its map (a road's).
+func by_street() -> bool:
+	return not zones.is_empty()
+
+
+## {id, map, one_in, zones?, happenings: [{id, when?, over?, passes?, at?, near?}], legacy_source}.
 static func from_record(reader: ContentRecordReader) -> RoadHappeningTable:
 	var table := RoadHappeningTable.new()
 	table.table_id = StringName(reader.required_text("id"))
 	table.map_id = StringName(reader.required_text("map"))
 	table.one_in = reader.required_integer("one_in")
+	if reader.has("clearance"):
+		table.clearance = reader.required_integer("clearance")
+		if table.clearance < 1:
+			reader.fail("clearance", "must be positive")
 	if table.one_in < 1:
 		reader.fail("one_in", "must be at least 1")
 	table.legacy_source = reader.required_text("legacy_source")
+	for zone_id: String in reader.text_list("zones"):
+		table.zones.append(StringName(zone_id))
 	var seen: Dictionary[StringName, bool] = {}
 	for record: ContentRecordReader in reader.children("happenings"):
 		var each := Happening.new()
@@ -67,6 +92,13 @@ static func from_record(reader: ContentRecordReader) -> RoadHappeningTable:
 			each.over = JournalEntryDefinition.new()
 			JournalEntryDefinition.read_when(record, each.over, "over")
 		each.passes = record.text_list("passes")
+		each.at = StringName(record.text("at", ""))
+		for zone_id: String in record.text_list("near"):
+			each.near.append(StringName(zone_id))
+		if table.by_street() == each.at.is_empty():
+			record.fail("at", "a happening of a street table, and only one, has its place")
+		if not table.by_street() and not each.near.is_empty():
+			record.fail("near", "only a street table's happening is drawn from streets")
 		# An authoring note; not shown.
 		record.text("note")
 		record.finish()

@@ -23431,8 +23431,8 @@ msgstr "This is a money shop with a long record of not keeping its word. Its own
 msgid "这里是江湖中人人所向往的京师武器店。店铺宽敞，红砖铺地。\n四周的墙壁上挂满了各式的刀剑。东边的武器架上的枪戟的反光令\n你睁不开眼。靠北墙的大柜台一尘不染，几个伙计正在忙碌。\n    靠近店门的地方有一块金字招牌。\n"
 msgstr "This is the Capital Weapon Shop, the dream of everyone in the jianghu. The shop is spacious, with a red brick floor. Blades and swords of every kind hang on the walls all around. The glint of spears and halberds on the rack to the east dazzles your eyes. The big counter against the north wall is spotless, and several clerks are busy at work.\n    Near the shop door hangs a gold-lettered signboard.\n"
 
-msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
-msgstr "You have come to the First West Gate of the Capital. Several official notices are posted on the wall. To the northeast is Great Chancellor Temple, from which the sound of a bell comes now and then. To the west is outside the city, and looking up you can see far mountains rolling one after another. To the east are the Capital's streets.\n"
+#~ msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
+#~ msgstr "You have come to the First West Gate of the Capital. Several official notices are posted on the wall. To the northeast is Great Chancellor Temple, from which the sound of a bell comes now and then. To the west is outside the city, and looking up you can see far mountains rolling one after another. To the east are the Capital's streets.\n"
 
 msgid "这里是京师的大街上。西边是京师的西一门，护国寺的僧人西\n去取经必经此地。福缘好的话还可以看到几个有道高僧路过。\n"
 msgstr "This is a street in the Capital. To the west is the First West Gate of the Capital, the way monks of Huguo Temple must pass going west for scriptures. With good fortune, you may even see a few eminent monks passing by.\n"
@@ -47431,3 +47431,984 @@ msgstr "Written by the game"
 
 msgid "存到这里"
 msgstr "Save here"
+
+msgid "茶炉 · 喝茶"
+msgstr "Tea Stove · Drink Tea"
+
+msgid "凉茶缸 · 喝茶"
+msgstr "Cold Tea Crock · Drink Tea"
+
+msgid "车马大店 · 投宿"
+msgstr "Carriage Inn · Take a Room"
+
+msgid "客栈 · 投宿"
+msgstr "Inn · Take a Room"
+
+msgid "挤不进去的老汉 · 搭话"
+msgstr "Old Man at the Back · Talk"
+
+msgid "旧货摊 · 看看"
+msgstr "Curio Stall · Look"
+
+msgid "喘气的人 · 拦住"
+msgstr "Panting Man · Stop Him"
+
+msgid "举子 · 搭话"
+msgstr "Candidate · Talk"
+
+msgid "当铺 · 交易"
+msgstr "Pawn · Trade"
+
+msgid "你又叩了两下。门里没有人再应。"
+msgstr "You knock twice more. No one answers from behind the door this time."
+
+msgid "你叩了叩门。里面没有动静，这户人家还没起。"
+msgstr "You knock on the door. All is quiet inside. The household isn't up yet."
+
+msgid "你叩了叩门。门里一阵窸窸窣窣，有人含含糊糊地说：天还没亮呢……"
+msgstr "You knock on the door. There's a rustling inside. Someone mumbles, \"It's not even light yet...\""
+
+msgid "你叩了叩门。院里的鸡叫了两声，没有人应。"
+msgstr "You knock on the door. A rooster crows twice in the yard. No one answers."
+
+msgid "你叩了叩门。门缝里飘出一股炒菜的香味，有人应道：吃饭呢，哪位？"
+msgstr "You knock on the door. The smell of vegetables frying slips through a crack. Someone calls, \"We're eating. Who is it?\""
+
+msgid "你叩了叩门。里头碗筷响了一阵，一个男人说：找错门了吧？"
+msgstr "You knock on the door. Bowls and chopsticks clatter for a moment. A man says, \"Wrong house, isn't it?\""
+
+msgid "你叩了叩门。门里有人喊：来了来了——哦，不认得。你找谁？"
+msgstr "You knock on the door. Someone calls, \"Coming, coming—oh, I don't know you. Who are you looking for?\""
+
+msgid "你叩了叩门。半晌，门里有人压着嗓子说：这么晚了，明天再来。"
+msgstr "You knock on the door. After a long while, a low voice says, \"It's late. Come back tomorrow.\""
+
+msgid "你叩了叩门。院里的狗叫了起来，隔壁也有一只跟着叫。没有人应。"
+msgstr "You knock on the door. A dog starts barking in the yard, and another joins in next door. No one answers."
+
+msgid "你叩了叩门。窗纸上的灯影晃了一下，灭了。"
+msgstr "You knock on the door. Lamplight flickers on the paper window and goes out."
+
+msgid "你叩了叩门。门里有人应道：谁啊？——不买东西。"
+msgstr "You knock on the door. Someone answers, \"Who is it? We're not buying anything.\""
+
+msgid "你叩了叩门。里面没有动静，大约是出门去了。"
+msgstr "You knock on the door. All is quiet inside. They've probably gone out."
+
+msgid "你叩了叩门。一个孩子隔着门缝看了你一眼，又跑开了：娘，有生人！"
+msgstr "You knock on the door. A child peers at you through a crack and runs off. \"Mother, there's a stranger!\""
+
+msgid "你叩了叩门。门里一个老妇人说：当家的不在，有事晚上来。"
+msgstr "You knock on the door. An old woman says, \"The master of the house is out. If it's business, come back this evening.\""
+
+msgid "你又叩了两下。里头没有人再应。"
+msgstr "You knock twice more. No one inside answers this time."
+
+msgid "你叩了叩门板。里头有人说：打烊了，明儿请早。"
+msgstr "You knock on the shutters. Someone says, \"Closed for the night. Come early tomorrow.\""
+
+msgid "你叩了叩门板。门里算盘响了两下，停了：上了板了，明天再来吧。"
+msgstr "You knock on the shutters. An abacus clicks twice and falls silent. \"Shutters are up. Come back tomorrow.\""
+
+msgid "你叩了叩门板。没有人应，门缝里透着一点灯光。"
+msgstr "You knock on the shutters. No one answers. A little lamplight shows through a crack."
+
+msgid "你叩了叩门板。一个伙计打着哈欠说：掌柜的睡下了。"
+msgstr "You knock on the shutters. A shopboy yawns and says, \"The master's gone to bed.\""
+
+msgid "你叩了叩门板。里面没有动静。"
+msgstr "You knock on the shutters. All is quiet inside."
+
+msgid "你又叩了两下。寺门还是关着。"
+msgstr "You knock twice more. The temple gates stay shut."
+
+msgid "你叩了叩寺门。门没有开。寺里的晨钟响了，一声一声传得很远。"
+msgstr "You knock on the temple gates. They stay shut. The morning bell sounds in the temple, each stroke carrying far."
+
+msgid "你叩了叩寺门。墙里头传来扫地的声音，一下，一下。没有人来开门。"
+msgstr "You knock on the temple gates. Beyond the wall you hear a broom, stroke after stroke. No one comes to open up."
+
+msgid "你叩了叩寺门。门缝里只看得见佛前一盏长明灯。"
+msgstr "You knock on the temple gates. Through a crack all you can see is the ever-burning lamp before the Buddha."
+
+msgid "你叩了叩寺门。里面静静的，有木鱼声，很慢。"
+msgstr "You knock on the temple gates. All is still inside save for the slow beat of a wooden fish."
+
+msgid "你叩了叩寺门。寺门紧闭，里面传来诵经声。"
+msgstr "You knock on the temple gates. The gates are fast shut. You hear sutras being chanted within."
+
+msgid "你叩了叩寺门。一个小沙弥隔着门说：师父吩咐了，寺里做法事，不见外客。"
+msgstr "You knock on the temple gates. A young novice speaks through the gate. \"Shifu has given orders. We are holding a service and receiving no visitors.\""
+
+msgid "你叩了叩寺门。没有人应，香烟从墙头上飘出来。"
+msgstr "You knock on the temple gates. No one answers. Incense smoke drifts over the wall."
+
+msgid "胡刀"
+msgstr "northern saber"
+
+msgid "这是一把弯如月牙儿的胡刀"
+msgstr "A northern saber curved like a crescent moon."
+
+msgid "宝官把钱推了回来：小店的规矩，一把最多五两。\n"
+msgstr "The Croupier pushes the money back. \"House rules. Five taels a throw at most.\"\n"
+
+msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是护国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
+msgstr "You have come to the First West Gate of the Capital. Several official notices are posted on the wall.\nTo the northeast is Huguo Temple, from which the sound of a bell comes now and then. To the west is outside the city, and looking up you can see far mountains\nrolling one after another. To the east are the Capital's streets.\n"
+
+msgid "旧布告旁边新贴了一张，浆糊还没干：「兵部前令作废。已征匠役，各归本业；沿途关卡，不得留难。」\n围着看的人里有人念了两遍，有人已经往家里跑了。\n"
+msgstr "A fresh notice is pasted beside the old one. The paste is still wet. \"The previous order of the Ministry of War is revoked. All craftsmen called up are to return to their trades. Guards at all checkpoints shall let them pass.\"\nSome in the crowd read it twice. Others are already running home.\n"
+
+msgid "旧布告旁边新贴了一张，浆糊还没干：「兵部令：京师并畿辅各县铁匠、木匠、石匠，限十日内赴营听用，修治官道。匿匠不报者同罪。」\n围着看的人谁也不出声。\n"
+msgstr "A fresh notice is pasted beside the old one. The paste is still wet. \"By order of the Ministry of War, all smiths, carpenters and masons in the Capital and its outlying counties shall report to camp within ten days to repair the highway. Anyone who conceals a craftsman and fails to report him shares his guilt.\"\nNo one in the crowd says a word.\n"
+
+msgid "布告上写著：辑拿要犯----於兰天武。\n旁边一张新些的不知叫谁撕去了一角，剩下的字是：「……铁匠、木匠、石匠，限十日内赴营听用……同罪。」\n"
+msgstr "The notice reads: Wanted, an important criminal—Yulan Tianwu.\nSomeone has torn a corner off a newer notice beside it. What remains reads, \"...smiths, carpenters and masons...shall report to camp within ten days...shares his guilt.\"\n"
+
+msgid "铁匠铺的门上交叉贴着两道封条，盖着兵部的大印：「奉兵部令，匠役入营，炉火封存。」\n门槛上落了一层煤灰，有日子没人扫了。\n"
+msgstr "Two strips of paper cross the smithy door, stamped with the great seal of the Ministry of War. \"By order of the Ministry of War, craftsmen to camp, forge to be sealed.\"\nCoal ash coats the threshold. No one's swept it in days.\n"
+
+msgid "封条叫人撕了一半，剩下的半截在风里拍着门板：「奉兵部令，匠役……」\n炉子还是冷的。\n"
+msgstr "Someone has torn away half the paper. What remains slaps against the shutters in the wind. \"By order of the Ministry of War, craftsmen...\"\nThe forge is still cold.\n"
+
+msgid "茶炉"
+msgstr "Tea Stove"
+
+msgid "两文一碗，小本买卖，概不赊账。"
+msgstr "Two wen a bowl. We're a small concern, no credit."
+
+msgid "收了两文钱，长嘴铜壶一抬，隔着两尺远把茶碗冲了个满，一滴没洒。"
+msgstr " takes your two wen and lifts his long-spouted copper kettle. From two feet away he fills the bowl to the brim without spilling a drop."
+
+msgid "你站在炉边把茶喝了。是茉莉花茶，香得有点冲。\n"
+msgstr "You stand by the stove and drink your tea. It's jasmine, with a scent sharp enough to sting the nose.\n"
+
+msgid "你现在不渴。茶博士冲你点了点头，接着招呼别的客人。\n"
+msgstr "You aren't thirsty just now. The Tea Waiter nods to you and turns to the other guests.\n"
+
+msgid "凉茶缸"
+msgstr "Cold Tea Crock"
+
+msgid "两文一碗。等有了钱再来，缸又跑不了。"
+msgstr "Two wen a bowl. Come back when you've got the money. The crock won't run away."
+
+msgid "收了钱，拿葫芦瓢从缸里舀了一碗，递到你手上。"
+msgstr " takes the money, dips a gourd ladle in the crock and hands you a bowlful."
+
+msgid "你一口气喝干了。凉茶发苦，喝下去心里倒清爽。\n"
+msgstr "You drain it in one go. The cold tea tastes bitter, but it leaves you refreshed.\n"
+
+msgid "你现在不渴。卖茶的婆子拿蒲扇替你扇了两下。\n"
+msgstr "You aren't thirsty just now. The Old Tea Seller waves her palm fan at you twice.\n"
+
+msgid "大通铺三十文，睡到天亮，有热水。"
+msgstr "Thirty wen for a place on the common bed till dawn. There's hot water."
+
+msgid "大店的伙计等着你回话。"
+msgstr "The Carriage Inn Boy waits for your answer."
+
+msgid "「住。」（三十文）"
+msgstr "\"I'll stay.\" (30 wen)"
+
+msgid "三十文，少一文也不行。掌柜的要骂我的。"
+msgstr "Thirty wen, not a wen less. The master would scold me."
+
+msgid "收了钱，领你进了后院，指了指通铺上的一个空位。"
+msgstr " takes your money, leads you into the back yard and points out a vacant spot on the common bed."
+
+msgid "铺上一股汗味和草料味。左边一个赶车的鼾声如雷，右边一个说了半夜梦话。你到底还是睡着了。\n"
+msgstr "The bed smells of sweat and fodder. On your left a carter snores like thunder, and on your right a man talks in his sleep half the night. Somehow you fall asleep.\n"
+
+msgid "天蒙蒙亮，院里的牲口先醒了。你爬起来，身上轻快了不少。\n"
+msgstr "Dawn is breaking. The beasts in the yard stir before anyone else. You get up feeling much lighter.\n"
+
+msgid "「不住。」"
+msgstr "\"No, thanks.\""
+
+msgid "那你慢走。夜里城门可不开。"
+msgstr "Safe travels, then. They won't open the city gates at night."
+
+msgid "天还亮着呢。天黑了再来，铺位给你留着。"
+msgstr "It's still light. Come back after dark. I'll keep a place for you."
+
+msgid "上房一两银子，被褥是今天新晒的。"
+msgstr "One tael of silver for our best room. We aired the bedding in the sun today."
+
+msgid "客栈伙计笑着等你回话。"
+msgstr "The Inn Boy smiles and waits for your answer."
+
+msgid "「住。」（一两银子）"
+msgstr "\"I'll stay.\" (1 tael)"
+
+msgid "客官，一两银子。小店不赊账。"
+msgstr "One tael of silver, sir. We don't give credit."
+
+msgid "收了银子，提着灯把你领上了楼。"
+msgstr " takes your silver and leads you upstairs by lamplight."
+
+msgid "被褥是新晒的，有太阳的味道。窗外听得见城门口换岗的梆子声。你一觉睡到了天亮。\n"
+msgstr "The freshly aired bedding smells of sunshine. Outside the window you hear the clappers at the city gate as the watch changes. You sleep straight through till dawn.\n"
+
+msgid "天亮了。伙计已经把洗脸水放在了门外。\n"
+msgstr "Daylight. The boy's already set water outside the door for you to wash.\n"
+
+msgid "客官慢走，改日再来。"
+msgstr "Safe travels, sir. Come again."
+
+msgid "客官来早了。天黑了再来，房给您留着。"
+msgstr "You're early, sir. Come back after dark. I'll keep the room for you."
+
+msgid "挤不进去的老汉"
+msgstr "Old Man at the Back"
+
+msgid "城墙根下围了一圈人。一个差役刚把一张布告刷上墙，浆糊还在往下淌。\n"
+msgstr "A crowd has gathered at the foot of the city wall. A runner has just put up a notice and paste is still trickling down.\n"
+
+msgid "这位，劳驾。我眼睛花了，字也不认得几个。上头写的什么？是不是又要征人？我儿子是个石匠。"
+msgstr "A moment, please. My eyes are dim and I know precious few characters. What does it say? Are they calling men up again? My son's a mason."
+
+msgid "老汉拉着你的袖子。"
+msgstr "The old man tugs at your sleeve."
+
+msgid "「我念给你听。」"
+msgstr "\"I'll read it to you.\""
+
+msgid "你不识字"
+msgstr "You can't read"
+
+msgid "你挤到墙根底下，把布告从头念了一遍。\n"
+msgstr "You squeeze through to the wall and read the notice aloud from the beginning.\n"
+
+msgid "「兵部令：京师并畿辅各县铁匠、木匠、石匠，限十日内赴营听用，修治官道。匿匠不报者同罪。」\n"
+msgstr "\"By order of the Ministry of War, all smiths, carpenters and masons in the Capital and its outlying counties shall report to camp within ten days to repair the highway. Anyone who conceals a craftsman and fails to report him shares his guilt.\"\n"
+
+msgid "听完半天没有说话，拄着竹棍的手抖了抖。"
+msgstr " listens to the end and says nothing for a long time. His hand trembles on his bamboo stick."
+
+msgid "石匠……还是躲不过。上回征去修路的，到现在一个也没回来。"
+msgstr "Masons... No getting out of it after all. Of the men they took to mend the road last time, not one has come back."
+
+msgid "「兵部前令作废。已征匠役，各归本业；沿途关卡，不得留难。」\n"
+msgstr "\"The previous order of the Ministry of War is revoked. All craftsmen called up are to return to their trades. Guards at all checkpoints shall let them pass.\"\n"
+
+msgid "听完愣了一会儿，眼圈红了。"
+msgstr " stands stunned for a moment when you finish. His eyes redden."
+
+msgid "各归本业……那我儿子能回来了？你再念一遍，再念一遍。"
+msgstr "Return to their trades... Does that mean my boy can come home? Read it again, read it again."
+
+msgid "多谢你。我没什么好谢的，说一件旧事给你听。"
+msgstr "Thank you. I've nothing to give you in thanks. Let me tell you something from long ago."
+
+msgid "我年轻时候在城北一户大人家里侍弄花草。后来那一家出了事，园子就荒了，如今叫废园。"
+msgstr "When I was young I tended the flowers of a great house in the north of the city. Trouble came to the family and the garden went to seed. They call it the Ruined Garden now."
+
+msgid "抄家那天夜里，我亲眼看见有人往后园的草窠里扔了东西。这么些年，没人敢进去找。"
+msgstr "The night the house was seized, I saw someone throw something into the long grass out back. All these years, no one's dared go in and look."
+
+msgid "「你问别人吧。」"
+msgstr "\"Ask someone else.\""
+
+msgid "你抽回袖子走开了。老汉又去拉下一个过路的。\n"
+msgstr "You pull your sleeve free and walk away. The old man tugs at the next passerby.\n"
+
+msgid "废园在护国寺东边，墙塌了半截的就是。草深，仔细蛇。"
+msgstr "The Ruined Garden is east of Huguo Temple, the one with half the wall down. The grass is deep. Mind the snakes."
+
+msgid "旧货摊"
+msgstr "Curio Stall"
+
+msgid "一块蓝布摊子前头围了几个人。一个外地口音的客人攥着一方铜印要走，摆摊的一把扯住了他的袖子。\n"
+msgstr "A few people have gathered around a stall spread on a blue cloth. A customer with an unfamiliar accent is about to leave, clutching a bronze seal, when the stallholder catches him by the sleeve.\n"
+
+msgid "三百文买一方前朝的官印？我越看越不对！退钱！"
+msgstr "Three hundred wen for an official seal of the last dynasty? The longer I look, the less I like it! My money back!"
+
+msgid "买定离手！印是真铜的，字是真刻的，哪一样是假的？"
+msgstr "Sold is sold! Real bronze, real carving. What's false about it?"
+
+msgid "两个人都转过脸来看你。"
+msgstr "Both men turn to look at you."
+
+msgid "「印面刻的是『瑞芝茶庄』，是铺印，不是官印。退钱。」"
+msgstr "\"It says 'Ruizhi Tea House.' A shop seal, not an official seal. Give him his money back.\""
+
+msgid "印面是篆字，你认不全"
+msgstr "You can't read all the characters in seal script"
+
+msgid "你把铜印翻过来。印面上四个篆字：「瑞芝茶庄」。\n"
+msgstr "You turn the bronze seal over. Four characters in seal script read \"Ruizhi Tea House.\"\n"
+
+msgid "的脸色变了几变，从怀里摸出一串钱，摔在蓝布上。"
+msgstr " changes color several times, pulls a string of coins from his coat and flings it down on the blue cloth."
+
+msgid "行，你识字，你厉害。"
+msgstr "Fine, you can read. Aren't you clever."
+
+msgid "多谢这位！要不是你，我这三百文就打了水漂。"
+msgstr "Thank you kindly! Without you I'd have thrown three hundred wen away."
+
+msgid "客人捡起钱，挤出人堆走了。\n"
+msgstr "The customer picks up the money, pushes through the crowd and leaves.\n"
+
+msgid "「『瑞芝茶庄』的铺印。一百文，我要了。」"
+msgstr "\"A shop seal from Ruizhi Tea House. I'll take it for a hundred wen.\""
+
+msgid "你摸了摸钱袋，凑不出一百文。\n"
+msgstr "You feel your purse and can't scrape together a hundred wen.\n"
+
+msgid "你把铜印翻过来，念出了印面上的四个篆字。摆摊的不吭声了。\n"
+msgstr "You turn the bronze seal over and read the four characters in seal script aloud. The stallholder falls silent.\n"
+
+msgid "……一百文就一百文。省得我再跟人磨牙。"
+msgstr "...A hundred it is. Saves me arguing with the next man."
+
+msgid "他把三百文退给了客人，收了你的钱，把铜印往你手里一拍。\n"
+msgstr "He gives the customer his three hundred wen back, takes your money and slaps the bronze seal into your palm.\n"
+
+msgid "「是真铜的，字也是真刻的。买定离手。」"
+msgstr "\"The bronze is real, and so's the carving. Sold is sold.\""
+
+msgid "你们是一伙的！京师的人就这么欺负外乡人？"
+msgstr "You're in this together! Is this how you treat strangers in the Capital?"
+
+msgid "客人把铜印往怀里一揣，头也不回地走了。\n"
+msgstr "The customer tucks the bronze seal into his coat and walks off without looking back.\n"
+
+msgid "还是这位懂规矩。往后来我摊上，不跟你说虚价。"
+msgstr "Now here's someone who knows the rules. Next time you come to my stall, I'll give you a fair price from the start."
+
+msgid "「三百文，这印我替他买了。」"
+msgstr "\"Three hundred wen. I'll buy the seal off him.\""
+
+msgid "你摸了摸钱袋，凑不出三百文。\n"
+msgstr "You feel your purse and can't scrape together three hundred wen.\n"
+
+msgid "你数出三百文放在蓝布上。客人愣了愣，把铜印递给你，拿了钱就走，生怕你反悔。\n"
+msgstr "You count out three hundred wen onto the blue cloth. The customer hesitates, hands you the bronze seal and makes off with the money for fear you'll change your mind.\n"
+
+msgid "这位才是识货的。"
+msgstr "Now there's an eye for quality."
+
+msgid "走开。"
+msgstr "Walk away."
+
+msgid "你从人堆里退了出来。身后两个人还在吵。\n"
+msgstr "You back out of the crowd. The two are still arguing behind you.\n"
+
+msgid "蓝布上摆着铜钱、鼻烟壶、缺了口的瓷碗，还有半块看不出年头的砚台。没有一样你用得上。\n"
+msgstr "On the blue cloth lie copper coins, snuff bottles, chipped porcelain bowls and half an inkstone of uncertain age. Nothing you can use.\n"
+
+msgid "喘气的人"
+msgstr "Panting Man"
+
+msgid "拦住"
+msgstr "Stop Him"
+
+msgid "巷口靠着一个瘦小的汉子，喘得上气不接下气，一只手死死揣在怀里。街那头有人在喊：「我的盘缠！」\n"
+msgstr "A thin little man leans against the wall at the mouth of an alley, gasping for breath, one hand pressed tight inside his coat. Down the street someone cries, \"My travel money!\"\n"
+
+msgid "他看见你，往巷子里缩了缩。"
+msgstr "He sees you and shrinks back into the alley."
+
+msgid "「怀里揣的什么？拿出来。」"
+msgstr "\"What's in your coat? Out with it.\""
+
+msgid "你一步堵住了巷口。他左右看了看，没有路。\n"
+msgstr "You take one step and block the alley. He looks both ways. No way out.\n"
+
+msgid "好汉，好汉！我就是手痒……给你，都给你！"
+msgstr "Mercy, hero! My fingers got itchy... Here, take it all!"
+
+msgid "他把一只青布钱袋往你怀里一塞，从你胳膊底下钻过去，眨眼就没影了。\n"
+msgstr "He thrusts a blue cloth purse into your coat, ducks under your arm and vanishes in a blink.\n"
+
+msgid "装没看见。"
+msgstr "Look the other way."
+
+msgid "你转开了脸。他喘匀了气，贴着墙根溜进了巷子深处。\n"
+msgstr "You turn your head away. He catches his breath and slips along the wall into the depths of the alley.\n"
+
+msgid "举子"
+msgstr "Candidate"
+
+msgid "这位——你手里那只钱袋……青布的，里头有一张路引，写的是我的名字，姓许。是不是？"
+msgstr "Excuse me—that purse in your hand... Blue cloth, a travel pass inside with my name on it. My family name is Xu. Is that right?"
+
+msgid "举子盯着你手里的钱袋。"
+msgstr "The candidate stares at the purse in your hand."
+
+msgid "「是你的。拿好。」"
+msgstr "\"It's yours. Hold on to it.\""
+
+msgid "接过钱袋，手都在抖，打开数了一遍。"
+msgstr " takes the purse with trembling hands, opens it and counts the coins."
+
+msgid "一文不少。这是我一路的盘缠，丢了它，我连考场的门都摸不着。"
+msgstr "Not a wen missing. That is all my travel money. Without it I would never even reach the gates of the examination hall."
+
+msgid "我在南门里笔墨铺边上落脚。改天你一定到那儿找我。"
+msgstr "I have taken lodgings by the brush and ink shop just inside the South Gate. Do come and see me there one day."
+
+msgid "举子把钱袋贴身揣好，朝你深深作了一揖，往南去了。\n"
+msgstr "The candidate tucks the purse close to his skin, bows deeply to you and heads south.\n"
+
+msgid "「你认错了。」"
+msgstr "\"You've got the wrong purse.\""
+
+msgid "把举子的钱袋留下。\n里头是他进京赶考的盘缠，当铺收四十文。\n要留下吗？"
+msgstr "Keep the candidate's purse.\nIt holds his fare to the Capital for the exams. The pawnshop will give you forty wen for it.\nKeep it?"
+
+msgid "你把钱袋往袖子里一收。举子张了张嘴，看了看你，没有再说话。\n"
+msgstr "You slip the purse up your sleeve. The candidate opens his mouth, looks at you and says nothing more.\n"
+
+msgid "他转过身，沿着街一路问下去了。\n"
+msgstr "He turns and walks down the street, asking as he goes.\n"
+
+msgid "跑了……全没了。"
+msgstr "Gone... All gone."
+
+msgid "举子蹲在街边，把脸埋在手里。\n"
+msgstr "The candidate squats by the roadside and buries his face in his hands.\n"
+
+msgid "我的盘缠！一个瘦子，撞了我一下就跑，往这边来了。你看见没有？"
+msgstr "My travel money! A thin man bumped into me and ran this way. Did you see him?"
+
+msgid "他急得原地打转。街边的人都摇头。\n"
+msgstr "He turns in frantic circles. The people along the street all shake their heads.\n"
+
+msgid "考期近了。等放了榜，不管中不中，我请你喝茶。"
+msgstr "The exams are near. Once the results go up, whether I pass or fail, I shall treat you to tea."
+
+msgid "恩公！我正想着怎么找你。"
+msgstr "My savior! I was just wondering how to find you."
+
+msgid "我跟笔墨铺掌柜说好了：你要一副笔墨，一半记在我账上。"
+msgstr "I have spoken to the brush and ink seller. If you want a brush and ink, he will put half the price on my account."
+
+msgid "举子指了指铺子里的笔墨。"
+msgstr "The candidate points to the brushes and ink in the shop."
+
+msgid "笔墨（十五文）"
+msgstr "Brush and ink (15 wen)"
+
+msgid "你摸了摸钱袋，凑不出十五文。\n"
+msgstr "You feel your purse and can't scrape together fifteen wen.\n"
+
+msgid "举子从掌柜手里接过一副笔墨，双手递给你。\n"
+msgstr "The candidate takes a brush and ink from the shopkeeper and offers them to you with both hands.\n"
+
+msgid "「改天吧。」"
+msgstr "\"Another day.\""
+
+msgid "随时来。我在这儿住到放榜。"
+msgstr "Come any time. I am staying here until the results go up."
+
+msgid "举子看了你一眼，低下头接着摆他的书，没有说话。\n"
+msgstr "The candidate glances at you, lowers his head and goes on laying out his books without a word.\n"
+
+msgid "那只钱袋——"
+msgstr "That purse—"
+
+msgid "接过钱袋，半天说不出话。"
+msgstr " takes the purse and for a long time cannot speak."
+
+msgid "你……你替我找回来了？书不卖了，不卖了。"
+msgstr "You... you got it back for me? I need not sell my books. No need now."
+
+msgid "你把钱袋往袖子里一收。举子看了你半天，慢慢蹲下去，接着摆他的书。\n"
+msgstr "You slip the purse up your sleeve. The candidate looks at you for a long time, slowly squats down and goes on laying out his books.\n"
+
+msgid "举子面前铺着一块布，摆着七八本翻旧了的书。\n"
+msgstr "On a cloth spread before the candidate lie seven or eight well-thumbed books.\n"
+
+msgid "盘缠叫人摸走了。卖几本书，换几天饭钱。考完了再说回去的事。"
+msgstr "Someone stole my travel money. A few books will buy me a few days of meals. I shall think about the journey home after the exams."
+
+msgid "护国寺山门"
+msgstr "Huguo Temple Main Gate"
+
+msgid "护国寺侧门"
+msgstr "Huguo Temple Side Gate"
+
+msgid "人家"
+msgstr "House"
+
+msgid "你叩了叩门。门里有人低声说：别敲了，这条街夜里谁也不开门。"
+msgstr "You knock on the door. A low voice says, \"Stop knocking. No one on this street opens up at night.\""
+
+msgid "你叩了叩门。没有人应。西边隐隐传来一声鞭响，门缝里的灯一下子灭了。"
+msgstr "You knock on the door. No one answers. From the west comes the faint crack of a whip, and the sliver of light under the door goes out at once."
+
+msgid "你叩了叩门。巷子里家家的烟囱都冒着烟。门里有人应道：灶上正忙，哪位？"
+msgstr "You knock on the door. Every chimney in the lane is smoking. Someone answers, \"Busy at the stove. Who is it?\""
+
+msgid "你叩了叩门。一股柴火味从门缝里钻出来，里头的人喊：吃了饭再说！"
+msgstr "You knock on the door. The smell of woodsmoke comes through a crack. Someone calls, \"We'll talk after supper!\""
+
+msgid "酱园"
+msgstr "Pickle Shop"
+
+msgid "你叩了叩门板。里头一阵脚步声，药铺掌柜隔着门板问：抓药？等着。"
+msgstr "You knock on the shutters. Footsteps inside. The apothecary asks through the boards, \"Medicine? Wait there.\""
+
+msgid "你叩了叩门板。门板卸下一块，药铺掌柜举着灯看了看你：急症？说，要什么。"
+msgstr "You knock on the shutters. A board comes down. The apothecary holds up a lamp and looks you over. \"Urgent? Tell me what you need.\""
+
+msgid "面铺"
+msgstr "Noodle Shop"
+
+msgid "书铺"
+msgstr "Bookshop"
+
+msgid "饼铺"
+msgstr "Flatbread Shop"
+
+msgid "铁匠铺"
+msgstr "Smithy"
+
+msgid "你叩了叩门。门上的封条撕了一半，炉子还是冷的。隔壁有人探出头来：别敲了，人还没放回来。"
+msgstr "You knock on the door. Half the seal is torn away. The forge is still cold. A head pokes out next door. \"Stop knocking. They haven't let them come back yet.\""
+
+msgid "你叩了叩门。封条底下的门板纹丝不动。隔壁有人探出头来：炉子封了，人在营里。"
+msgstr "You knock on the door. The boards beneath the seal don't budge. A head pokes out next door. \"The forge is sealed. The men are in camp.\""
+
+msgid "茶铺"
+msgstr "Tea Shop"
+
+msgid "笔墨铺"
+msgstr "Brush and Ink Shop"
+
+msgid "茶馆的茶博士，肩上搭一条白手巾，手里一把长嘴铜壶。茶馆里头坐满了等着出城的客人，他把炉子支到了门口，过路的两文钱也能站着喝一碗。\n"
+msgstr "The Tea Waiter has a white towel over his shoulder and a long-spouted copper kettle in his hand. The teahouse is full of people waiting to leave the city, so he's set his stove by the door. For two wen even a passerby can have a bowl standing up.\n"
+
+msgid "茶博士把长嘴铜壶在手里转了个圈，壶嘴点了三点。\n"
+msgstr "The Tea Waiter spins the copper kettle in his hand. The long spout dips three times.\n"
+
+msgid "茶博士朝城门口张望了一眼：今天出城的比进城的多。\n"
+msgstr "The Tea Waiter glances at the city gate. \"More going out than coming in today.\"\n"
+
+msgid "茶博士拿白手巾擦了擦炉边的茶碗。\n"
+msgstr "The Tea Waiter wipes the bowls by the stove with his white towel.\n"
+
+msgid "两文一碗，站着喝。里头的座儿今天满了。"
+msgstr "Two wen a bowl, standing up. Every seat inside is taken today."
+
+msgid "西一门"
+msgstr "First West Gate"
+
+msgid "出了这道门往西就是官道。守城的认令牌不认人，没有官府的通令，谁也出不去。"
+msgstr "West through this gate is the highway. The guards know tokens, not faces. Without a government pass, no one gets out."
+
+msgid "卖茶的婆子"
+msgstr "Old Tea Seller"
+
+msgid "一个五十多岁的婆子，头上包着青布帕子，守着茶铺门口的一口大瓦缸。缸里是放凉了的大叶茶，上头扣着一只葫芦瓢。\n"
+msgstr "A woman in her fifties with a blue kerchief on her head tends a great earthen crock at the tea shop door. Inside is broad-leaf tea left to cool, a gourd ladle turned upside down on top.\n"
+
+msgid "卖茶的婆子拿蒲扇赶了赶缸沿上的苍蝇。\n"
+msgstr "The Old Tea Seller shoos flies off the rim of the crock with her palm fan.\n"
+
+msgid "卖茶的婆子吆喝道：凉茶——两文一碗——\n"
+msgstr "The Old Tea Seller calls, \"Cold tea—two wen a bowl—\"\n"
+
+msgid "卖茶的婆子朝西边望了一眼，叹了口气。\n"
+msgstr "The Old Tea Seller looks west and sighs.\n"
+
+msgid "大叶茶，早上熬的，放凉了才解渴。两文一碗。"
+msgstr "Broad leaves, boiled this morning. Let it cool and it really quenches a thirst. Two wen a bowl."
+
+msgid "往西走，过了铁匠铺就听得见了。夜里那条街谁也不开门。我儿子在里头当差，回家从来不说里头的事。"
+msgstr "Go west. Once you're past the smithy you'll hear it. No one on that street opens up at night. My son works in there. At home he never says a word about it."
+
+msgid "杂货铺掌柜"
+msgstr "General Store Keeper"
+
+msgid "杂货铺的掌柜，矮矮胖胖，腰里系着一条油渍麻花的围裙。北门一开，他就把草鞋、麻绳、蓑衣一样样挂到门口，都是赶路的人用得着的东西。\n"
+msgstr "The keeper of the general store is short and stout, with a grease-stained apron tied around his waist. As soon as the North Gate opens he hangs straw sandals, hemp rope and straw raincoats by the door, one after another, all things a traveler can use.\n"
+
+msgid "杂货铺掌柜把一串草鞋重新挂了挂。\n"
+msgstr "The General Store Keeper straightens a string of straw sandals.\n"
+
+msgid "杂货铺掌柜说道：进城的要鞋，出城的要绳，下雨天都要蓑衣。\n"
+msgstr "The General Store Keeper says, \"In they come for shoes, out they go with rope. When it rains they all want raincoats.\"\n"
+
+msgid "杂货铺掌柜数了数柜上的铜钱，又数了一遍。\n"
+msgstr "The General Store Keeper counts the coppers on the counter, then counts them again.\n"
+
+msgid "买卖"
+msgstr "Trade"
+
+msgid "骑马的、坐轿的看不上我这些东西。我做的是走路的人的买卖，走路的人多。"
+msgstr "Those on horseback or in sedan chairs turn up their noses at my goods. I sell to folk on foot. Plenty of those."
+
+msgid "北门外是驿道，往北通玉螺湖。车马行的车就停在门外头，认准那面旗。"
+msgstr "Outside the North Gate the post road runs north to Jade Conch Lake. The coaches from the Coach Station wait just outside the gate. Look for that flag."
+
+msgid "大店的伙计"
+msgstr "Carriage Inn Boy"
+
+msgid "车马大店的伙计，十八九岁，袖子挽到胳膊肘，身上一股牲口棚的味道。大店住的都是赶车的、贩马的，通铺一排能睡二十个人。\n"
+msgstr "The Carriage Inn Boy is eighteen or nineteen, his sleeves rolled up to his elbows, the smell of the stables about him. Carters and horse dealers lodge here. Twenty can sleep in a row on the common bed.\n"
+
+msgid "大店的伙计提着一桶水往槽里倒。\n"
+msgstr "The Carriage Inn Boy pours a bucket of water into the trough.\n"
+
+msgid "大店的伙计喊道：住店——大通铺三十文，有热水——\n"
+msgstr "The Carriage Inn Boy calls, \"Beds for the night—thirty wen on the common bed, hot water too—\"\n"
+
+msgid "大店的伙计打了个哈欠。\n"
+msgstr "The Carriage Inn Boy yawns.\n"
+
+msgid "住店"
+msgstr "Lodging"
+
+msgid "大通铺，三十文一晚，天黑了来，一觉睡到天亮。夜里别嫌吵，赶车的都打呼噜。"
+msgstr "Common bed, thirty wen a night. Come after dark and sleep till dawn. Don't mind the noise at night. Carters all snore."
+
+msgid "天南地北的都有。昨晚有个从关外来的，说北边今年冷得早。"
+msgstr "They come from all over. Last night a man from beyond the pass said the cold came early up north this year."
+
+msgid "酱园掌柜"
+msgstr "Pickle Seller"
+
+msgid "酱园的掌柜，五十来岁，两只手常年泡在酱缸里，指甲缝都是酱色的。门口一溜大缸，揭开哪一口都是一股咸香。\n"
+msgstr "The Pickle Seller is about fifty. His hands spend all year in the sauce vats and even the edges of his nails are stained brown. A row of great crocks stands by the door. Lift any lid and out comes a rich, salty smell.\n"
+
+msgid "酱园掌柜揭开一口缸，拿长筷子搅了搅，又盖上了。\n"
+msgstr "The Pickle Seller opens a crock, stirs it with long chopsticks and puts the lid back.\n"
+
+msgid "酱园掌柜说道：三伏天晒的酱，过了冬才好吃。\n"
+msgstr "The Pickle Seller says, \"Sauce sunned in the dog days only comes into its own after winter.\"\n"
+
+msgid "酱园掌柜吆喝道：酱瓜——酱肉——\n"
+msgstr "The Pickle Seller calls, \"Pickled melon—cured pork—\"\n"
+
+msgid "祖上三代做酱。宫里采办的也来我这儿打过酱，那是先帝爷的时候了。"
+msgstr "Three generations of my family have made sauce. Even the palace buyers used to come to me for it. That was in the late emperor's day."
+
+msgid "东一门"
+msgstr "First East Gate"
+
+msgid "东一门出去是往东边去的路。这几年出城的少，守城的查得紧。"
+msgstr "The road east starts outside the First East Gate. Few have left the city these past years. The guards keep a close watch."
+
+msgid "药铺掌柜"
+msgstr "Apothecary"
+
+msgid "药铺的掌柜，瘦高个，戴一顶旧毡帽，说话慢条斯理。他的铺子夜里也不摘幌子：半夜有人敲门抓药，他隔着门板也卖。\n"
+msgstr "A tall, thin man in an old felt cap, the apothecary speaks slowly and carefully. He leaves his sign out even at night. Knock for medicine at midnight and he'll sell it through the shutters.\n"
+
+msgid "药铺掌柜拿小秤称了称一包药，添了一点，又称了一遍。\n"
+msgstr "The Apothecary weighs a packet of medicine on a little scale, adds a pinch and weighs it again.\n"
+
+msgid "药铺掌柜说道：是药三分毒，没病别乱吃。\n"
+msgstr "The Apothecary says, \"Every medicine is three parts poison in ten. Don't take it on a whim when you're well.\"\n"
+
+msgid "药铺掌柜把晒着的药材翻了个面。\n"
+msgstr "The Apothecary turns over the herbs drying in the sun.\n"
+
+msgid "金疮药治外伤，蛇药解蛇毒。别的病，我这儿不敢乱开方子。"
+msgstr "Wound Salve for cuts, snake antidote for snakebite. Anything else, I wouldn't dare write a prescription on a guess."
+
+msgid "夜里"
+msgstr "At Night"
+
+msgid "夜里有急症的，敲门就是。我睡得浅。"
+msgstr "If it's urgent at night, just knock. I'm a light sleeper."
+
+msgid "面摊的汉子"
+msgstr "Noodle Seller"
+
+msgid "一个三十出头的汉子，膀大腰圆，在面铺门口支了一口大锅，锅里的汤一天到晚滚着。他下面条不看锅，一把撒下去，筷子一搅就是一碗。\n"
+msgstr "A broad-shouldered, thickset man in his early thirties has set a big pot by the noodle shop door. The broth boils from morning till night. He doesn't look at the pot as he drops in a handful of noodles and stirs with his chopsticks. A bowl's ready.\n"
+
+msgid "面摊的汉子往锅里撒了一把面，拿长筷子搅了搅。\n"
+msgstr "The Noodle Seller scatters a handful of noodles into the pot and stirs with long chopsticks.\n"
+
+msgid "面摊的汉子吆喝道：阳春面——热汤的——\n"
+msgstr "The Noodle Seller calls, \"Plain noodles—in hot broth—\"\n"
+
+msgid "面摊的汉子拿抹布擦了擦桌子。\n"
+msgstr "The Noodle Seller wipes the table with a rag.\n"
+
+msgid "阳春面，十二文。就是清汤、葱花、一勺猪油，别的没有。吃的就是这口汤。"
+msgstr "Plain noodles, twelve wen. Just clear broth, chopped scallions and a spoonful of lard. It's the broth you come for."
+
+msgid "往东走几步就是山门。寺里的师父不吃我的面，汤里有猪油。小沙弥偷偷来过。"
+msgstr "A few steps east and you're at the temple gate. The monks won't eat my noodles. There's lard in the broth. A little novice did slip over once."
+
+msgid "书铺掌柜"
+msgstr "Bookseller"
+
+msgid "书铺的掌柜，穿一件洗得发白的长衫，鼻梁上架着一副水晶镜片。铺子开在相国府斜对面，来买书的多是官宦人家的子弟。\n"
+msgstr "The Bookseller wears a long gown washed almost white and a pair of crystal spectacles perched on his nose. The shop stands diagonally across from the Chancellor's House. Most of his customers are the sons of officials.\n"
+
+msgid "书铺掌柜把摊上的书一本本摆正了。\n"
+msgstr "The Bookseller straightens the books on his stall one by one.\n"
+
+msgid "书铺掌柜拿鸡毛掸子掸了掸书上的灰。\n"
+msgstr "The Bookseller brushes the dust off his books with a feather duster.\n"
+
+msgid "书铺掌柜说道：开卷有益。不买也可以翻翻。\n"
+msgstr "The Bookseller says, \"There's good in opening a book. Leaf through one even if you're not buying.\"\n"
+
+msgid "旧书是收来的，里头有些什么，我也没细看。《说文解字》是给刚开蒙的人预备的。"
+msgstr "I buy the old books secondhand. I haven't looked too closely at what's in them. The character primer is for those just learning to read."
+
+msgid "对面就是。相国不见生客，他府上的人倒常来买书。"
+msgstr "Right across the way. The Chancellor doesn't receive strangers, but his people often come to buy books."
+
+msgid "饼铺的女人"
+msgstr "Flatbread Seller"
+
+msgid "饼铺的女人，三十五六岁，袖口沾着面粉，手脚麻利。她的饼便宜，一个管饱；天桥上卖雪花糕的那位，一块糕顶她十二个饼。\n"
+msgstr "The Flatbread Seller is thirty-five or thirty-six, quick with her hands, flour on her cuffs. Her flatbreads are cheap and one fills you up. The man at Tianqiao charges as much for one snowflake cake as she does for twelve flatbreads.\n"
+
+msgid "饼铺的女人把刚出炉的饼码在笸箩里，盖上一块白布。\n"
+msgstr "The Flatbread Seller stacks fresh flatbreads in a shallow basket and covers them with a white cloth.\n"
+
+msgid "饼铺的女人吆喝道：大饼——刚出炉的——\n"
+msgstr "The Flatbread Seller calls, \"Flatbreads—fresh from the oven—\"\n"
+
+msgid "饼铺的女人在围裙上擦了擦手。\n"
+msgstr "The Flatbread Seller wipes her hands on her apron.\n"
+
+msgid "大饼二十五文，馒头十五文。出门的人带上几个，三天不坏。"
+msgstr "Twenty-five wen for a flatbread, fifteen for a plain bun. Take a few on the road. They'll keep three days."
+
+msgid "往东南走，过了校武场就是。那边热闹，东西也贵。"
+msgstr "Go southeast, just past the Drill Ground. It's lively there, and the goods are dear."
+
+msgid "客栈伙计"
+msgstr "Inn Boy"
+
+msgid "客栈的伙计，二十出头，肩上搭着一条抹布，逢人先笑。客栈挨着西二门，住的都是第二天一早要出城往西去的客人。\n"
+msgstr "The Inn Boy is in his early twenties, a rag over his shoulder, a smile for everyone. The inn is right by the Second West Gate. The guests here all plan to leave the city at first light and head west.\n"
+
+msgid "客栈伙计喊道：客官住店么？上房干净，有热水——\n"
+msgstr "The Inn Boy calls, \"Room for the night, sir? Our best room's clean, hot water too—\"\n"
+
+msgid "客栈伙计拿抹布掸了掸门口的条凳。\n"
+msgstr "The Inn Boy dusts the bench by the door with his rag.\n"
+
+msgid "客栈伙计朝城门口看了看。\n"
+msgstr "The Inn Boy looks toward the city gate.\n"
+
+msgid "上房一两银子一晚，天黑了来，一觉睡到天亮。"
+msgstr "One tael of silver a night for our best room. Come after dark and sleep till dawn."
+
+msgid "西二门"
+msgstr "Second West Gate"
+
+msgid "出了西二门一路往西。这阵子没有通令出不了城，客人一住就是好几天。"
+msgstr "Straight west from the Second West Gate. These days you can't get out without a government pass, so our guests stay for days on end."
+
+msgid "朝奉"
+msgstr "Appraiser"
+
+msgid "当铺的朝奉，瘦脸，眼皮总是耷拉着，看东西的时候才抬一抬。什么东西到了他手里，他都先说一句「不值钱」。\n"
+msgstr "The pawnshop appraiser has a lean face and drooping eyelids that lift a little only when he examines a piece. No matter what comes into his hands, his first words are always \"Worth next to nothing.\"\n"
+
+msgid "朝奉拿起一件东西对着光看了看，摇了摇头。\n"
+msgstr "The Appraiser picks up an object, holds it to the light and shakes his head.\n"
+
+msgid "朝奉拨了两下算盘。\n"
+msgstr "The Appraiser clicks his abacus twice.\n"
+
+msgid "朝奉说道：虫吃鼠咬，光板没毛——写！\n"
+msgstr "The Appraiser says, \"Moth-eaten, rat-gnawed, hide worn bare, not a hair—write it down!\"\n"
+
+msgid "规矩"
+msgstr "Rules"
+
+msgid "当铺的规矩天下都一样，票上写着，你自己看。"
+msgstr "Pawnshop rules are the same the world over. They're on the ticket. Read them yourself."
+
+msgid "笔墨铺掌柜"
+msgstr "Brush and Ink Seller"
+
+msgid "笔墨铺的掌柜，四十来岁，手指头上有洗不掉的墨迹。铺子开在南门里头，赴京赶考的举子进城头一件事，就是到他这儿添一副笔墨。\n"
+msgstr "The Brush and Ink Seller is about forty, with ink stains on his fingers that won't wash off. His shop is just inside the South Gate. When candidates reach the Capital for the exams, their first stop is here for a fresh brush and ink.\n"
+
+msgid "笔墨铺掌柜拿一支新笔在手背上试了试笔锋。\n"
+msgstr "The Brush and Ink Seller tests the tip of a new brush on the back of his hand.\n"
+
+msgid "笔墨铺掌柜说道：笔要软，墨要黑，字要自己写。\n"
+msgstr "The Brush and Ink Seller says, \"The brush should be soft, the ink black, and the writing your own.\"\n"
+
+msgid "笔墨铺掌柜把砚台里的残墨倒了。\n"
+msgstr "The Brush and Ink Seller pours the last of the ink out of his inkstone.\n"
+
+msgid "一副三十文：一支笔、一锭墨，油纸包好的。"
+msgstr "Thirty wen a set. One brush, one ink stick, wrapped in oiled paper."
+
+msgid "这阵子进京的举子多。有钱的住客栈，没钱的在我这儿买了笔墨，就坐在南门根底下写。"
+msgstr "Plenty of candidates coming to the Capital lately. Those with money take rooms at the inn. The rest buy a brush and ink here and sit down to write at the foot of the South Gate."
+
+msgid "贴布告的差役"
+msgstr "Notice Runner"
+
+msgid "一个衙门里的差役，一手提着浆糊桶，一手拿着一把秃刷子，袖口上全是浆糊。\n"
+msgstr "A yamen runner with a paste bucket in one hand and a worn-out brush in the other. His cuffs are stiff with paste.\n"
+
+msgid "贴布告的差役拿刷子把布告的四个角又抹了一遍。\n"
+msgstr "The Notice Runner brushes down the four corners of the notice once more.\n"
+
+msgid "贴布告的差役喊道：看可以，别撕！撕了是要吃板子的。\n"
+msgstr "The Notice Runner calls, \"Read it, but do not tear it! Tear it and you get the rod.\"\n"
+
+msgid "上头叫贴的。写的什么你自己看，我只管贴。"
+msgstr "Orders from above. Read it yourself. My job is to put it up."
+
+msgid "一个驼背的老汉，拄着一根竹棍，踮着脚往人堆里看，什么也看不见。\n"
+msgstr "A stooped old man leaning on a bamboo stick stands on tiptoe to peer over the crowd. He cannot see a thing.\n"
+
+msgid "挤不进去的老汉踮了踮脚。\n"
+msgstr "The Old Man at the Back rises on tiptoe.\n"
+
+msgid "挤不进去的老汉拉住一个过路的：劳驾，上头写的什么？\n"
+msgstr "The Old Man at the Back catches a passerby by the sleeve. \"Excuse me, what does it say?\"\n"
+
+msgid "我不识字。年轻时候东家教过几个，后来都还回去了。"
+msgstr "I can't read. My master taught me a few characters when I was young, but I gave them all back to him long ago."
+
+msgid "看布告的人"
+msgstr "Notice Reader"
+
+msgid "一个凑热闹的闲人，伸长了脖子看墙上的布告。\n"
+msgstr "An idler drawn by the crowd cranes his neck to read the notice on the wall.\n"
+
+msgid "看布告的人念道：……同罪。后头那几个字是什么？\n"
+msgstr "The Notice Reader reads aloud, \"...shares his guilt. What are those last few characters?\"\n"
+
+msgid "看布告的人说道：让一让，让一让，我还没看完呢。\n"
+msgstr "The Notice Reader says, \"Make room, make room. I haven't finished yet.\"\n"
+
+msgid "看布告的人咂了咂嘴。\n"
+msgstr "The Notice Reader smacks his lips.\n"
+
+msgid "刚贴的，浆糊还没干。你自己挤进去看。"
+msgstr "Just put up. The paste is still wet. Squeeze in and see for yourself."
+
+msgid "摆旧货的"
+msgstr "Curio Dealer"
+
+msgid "一个摆旧货摊的，面前一块蓝布，上头摆着铜钱、鼻烟壶、缺了口的瓷碗。他说话的时候眼睛看着你的钱袋。\n"
+msgstr "A dealer in old goods with copper coins, snuff bottles and chipped porcelain bowls spread on a blue cloth before him. His eyes stay on your purse as he speaks.\n"
+
+msgid "摆旧货的把蓝布上的东西挪了挪。\n"
+msgstr "The Curio Dealer shifts the things on the blue cloth around.\n"
+
+msgid "摆旧货的吆喝道：老物件——看看不要钱——\n"
+msgstr "The Curio Dealer calls, \"Old treasures—no charge for looking—\"\n"
+
+msgid "旧货"
+msgstr "Old Goods"
+
+msgid "都是收来的。真的假的，看你的眼力。"
+msgstr "Bought it all secondhand. Real or false, that depends on your eye."
+
+msgid "铜印"
+msgstr "bronze seal"
+
+msgid "别提了。识字的人我惹不起。"
+msgstr "Don't remind me. I can't afford to cross people who can read."
+
+msgid "那天多亏你说了句公道话。往后你来，我不跟你说虚价。"
+msgstr "Good thing you spoke up for fair dealing that day. Next time you come, I'll give you a fair price from the start."
+
+msgid "卖给你了就是你的。听说瑞芝茶庄早年在京师有三间门面，后来怎么没的，我不知道。"
+msgstr "I sold it to you. It's yours. I hear Ruizhi Tea House once had three shops in the Capital. I don't know what became of them."
+
+msgid "什么铜印？"
+msgstr "What bronze seal?"
+
+msgid "买了铜印的客人"
+msgstr "Seal Buyer"
+
+msgid "一个外地口音的客人，脸涨得通红，手里捏着一方铜印，想走又走不脱。\n"
+msgstr "A customer with an unfamiliar accent, his face flushed red, grips a bronze seal. He wants to go but can't get away.\n"
+
+msgid "买了铜印的客人说道：假的！你当我不认得？\n"
+msgstr "The Seal Buyer says, \"A fake! Think I can't tell?\"\n"
+
+msgid "买了铜印的客人把铜印翻来覆去地看。\n"
+msgstr "The Seal Buyer turns the bronze seal over and over, studying it.\n"
+
+msgid "他说是前朝的官印，要了我三百文。我越看越不对。"
+msgstr "He said it was an official seal of the last dynasty and took three hundred wen off me. The longer I look, the less I like it."
+
+msgid "一个瘦小的汉子，靠在巷口的墙上喘气，一只手揣在怀里，眼睛不住地往街上瞟。\n"
+msgstr "A thin little man leans panting against the wall at the mouth of the alley. One hand is inside his coat and his eyes keep darting toward the street.\n"
+
+msgid "喘气的人往巷子深处看了一眼。\n"
+msgstr "The Panting Man glances down the alley.\n"
+
+msgid "喘气的人把怀里的东西又往里揣了揣。\n"
+msgstr "The Panting Man tucks something deeper inside his coat.\n"
+
+msgid "什么钱袋？我跑累了，歇歇脚。"
+msgstr "What purse? I'm worn out from running, just resting my feet."
+
+msgid "一个进京赶考的举子，青布长衫，背着一只书箱，额头上全是汗。\n"
+msgstr "A candidate in a long blue cloth gown has come to the Capital for the exams, a book chest on his back. His forehead is wet with sweat.\n"
+
+msgid "举子抬头看了看天色。\n"
+msgstr "The Candidate looks up at the sky.\n"
+
+msgid "举子翻开一本书，看了两行，又合上了。\n"
+msgstr "The Candidate opens a book, reads a couple of lines and closes it again.\n"
+
+msgid "盘缠"
+msgstr "Travel Money"
+
+msgid "多亏了你。这一路的盘缠都在那只钱袋里。"
+msgstr "Thanks to you, I have it back. All my travel money was in that purse."
+
+msgid "……没什么好说的。"
+msgstr "...There is nothing to say."
+
+msgid "丢了。那人钻进巷子就不见了，街上那么多人，没有一个拦一把的。"
+msgstr "Lost it. That man slipped into the alley and vanished. All those people in the street, and not one tried to stop him."
+
+msgid "我的盘缠！有人看见一个瘦子往这边跑了吗？"
+msgstr "My travel money! Did anyone see a thin man run this way?"
+
+msgid "考试"
+msgstr "Exams"
+
+msgid "今年文武大选，南门的告示上写着。我考的是文的。"
+msgstr "Civil and military examinations this year. It says so on the notice at the South Gate. I am sitting for the civil exams."
+
+msgid "酱瓜"
+msgstr "pickled melon"
+
+msgid "一条酱得发黑的脆瓜，拿荷叶包着，咸里带一点甜。\n"
+msgstr "A crisp melon pickled nearly black in sauce and wrapped in a lotus leaf, salty with a touch of sweetness.\n"
+
+msgid "酱肉"
+msgstr "cured pork"
+
+msgid "一方酱肉，肥瘦相间，切口上泛着一层油光。\n"
+msgstr "A slab of pork cured in sauce, streaked with fat and glistening where it was cut.\n"
+
+msgid "阳春面"
+msgstr "plain noodles"
+
+msgid "一碗清汤面，汤上漂着葱花和一点猪油。面铺连粗瓷碗一起卖。\n"
+msgstr "A bowl of noodles in clear broth, with chopped scallions and a little lard floating on top. The price includes the coarse porcelain bowl.\n"
+
+msgid "一方巴掌大的旧铜印，印钮磨得发亮。印面上四个篆字：「瑞芝茶庄」。\n"
+msgstr "An old bronze seal the size of a palm, its knob worn shiny. Four characters in seal script read \"Ruizhi Tea House.\"\n"
+
+msgid "青布钱袋"
+msgstr "blue cloth purse"
+
+msgid "一只青布钱袋，里头是四十来文散钱，还有一张折起来的路引，写着一个姓许的名字。\n"
+msgstr "A blue cloth purse holding some forty wen in loose change and a folded travel pass bearing the name of someone surnamed Xu.\n"
+
+msgid "只收卖断，按八折。东西拿来我看。"
+msgstr "We buy outright only. Four wen for every five. Bring it over and let me look."
+
+msgid "一支兼毫笔、一锭松烟墨，用油纸包成一副。蘸了墨，能在粉墙上题字。\n"
+msgstr "A mixed-hair brush and a stick of pine-soot ink wrapped together in oiled paper. Dipped in ink, the brush can leave a verse on a whitewashed wall.\n"

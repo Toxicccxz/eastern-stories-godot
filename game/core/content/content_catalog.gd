@@ -29,6 +29,7 @@ var _hazards: Dictionary[StringName, RoomHazardDefinition] = {}
 var _winds: Dictionary[StringName, WindDefinition] = {}
 var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
 var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
+var _door_answers: Dictionary[StringName, DoorAnswerTable] = {}
 var _called_over: Dictionary[StringName, bool] = {}
 var _exit_rules: Dictionary[StringName, ZoneExitRuleDefinition] = {}
 var _pacing: PacingDefinition = PacingDefinition.new()
@@ -484,6 +485,16 @@ func set_winds(p_winds: Dictionary[StringName, WindDefinition]) -> void:
 func set_roads(p_tables: Dictionary[StringName, RoadHappeningTable], p_spots: Dictionary[StringName, PracticeSpotDefinition]) -> void:
 	_road_tables = p_tables.duplicate()
 	_practice_spots = p_spots.duplicate()
+
+
+## Called once by ContentCatalogBuilder after cross-checking.
+func set_door_answers(p_tables: Dictionary[StringName, DoorAnswerTable]) -> void:
+	_door_answers = p_tables.duplicate()
+
+
+## What a kind of house answers to a knock (DECISIONS「叩门」), or null.
+func door_answers(table_id: StringName) -> DoorAnswerTable:
+	return _door_answers.get(table_id)
 
 
 ## The table of road happenings of a map (one at most, DECISIONS「路上的事」), or null.

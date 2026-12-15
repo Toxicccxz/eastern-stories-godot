@@ -103,6 +103,20 @@
       "beard": "chin_three", "waist": "belt", "prop": "none", "accent": "8d6c57",
       "height": "standard", "build": "heavy", "shoes": "dark"
     },
+    "city.npc.trader2": {
+      "note": "商人（trader2.c，京师·门 放在大栅栏）：关外来的，练过血手印，空着两只粗手；深赭厚袍、灰毡帽，络腮短须",
+      "coat": "6a3f2a", "pants": "2f2a26", "skin": "b08462", "hair": "100b0b",
+      "hair_style": "topknot", "headwear": "cloth_cap", "headwear_color": "7d766c",
+      "beard": "full", "waist": "sash", "prop": "none", "accent": "9a7a4c",
+      "height": "tall", "build": "heavy", "shoes": "dark"
+    },
+    "city.npc.trader3": {
+      "note": "商人（trader3.c，京师·门 放在东二门内）：关外来的，腰里一把胡刀；靛青短袍、狐皮帽，瘦长脸",
+      "coat": "34485c", "pants": "2a2622", "skin": "b98f6c", "hair": "120d0c",
+      "hair_style": "topknot", "headwear": "cloth_cap", "headwear_color": "a8794a",
+      "beard": "chin_three", "waist": "belt", "prop": "sword_waist", "prop_color": "5a4a3c",
+      "accent": "c9b28a", "height": "standard", "build": "slim", "shoes": "dark"
+    },
     "city.npc.vendor": {
       "note": "卖艺壮汉：满脸横肉，口水四溅地说着什么；光膀子、短打，旧褂子披在肩上；立绘 Muse 2026-11-06",
       "coat": "d39c70", "pants": "3c4856", "skin": "e3ae7d", "hair": "0c090f",

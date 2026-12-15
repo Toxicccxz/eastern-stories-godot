@@ -22,6 +22,8 @@ func run_all() -> Dictionary[String, Variant]:
 	_test_builder_checks()
 	_test_practice_spot()
 	_test_spot_scales_the_formulas()
+	_test_street_table()
+	_test_door_answers()
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
 
 
@@ -303,6 +305,86 @@ func _test_spot_scales_the_formulas() -> void:
 	var respirate: CultivationResult = CultivationService.respirate(_cultivator(), 60, false, 0, true)
 	_eq(CultivationService.respirate(_cultivator(), 60, false, 0, true, 150).calculated_gain, PracticeSpotDefinition.scaled(respirate.calculated_gain, 150), "respirate at a spot")
 	_eq(meditate.calculated_gain > 1 and respirate.calculated_gain > 1, true, "both give something")
+
+
+## 京师·门 (DECISIONS「城里的事」): a town's table is drawn by the street — a phase of the day one
+## walk-in at most, only what is near the street walked into and out of sight, nothing used up
+## where nothing could begin, and the one under way waits while its place is in sight.
+func _test_street_table() -> void:
+	var table: RoadHappeningTable = _table({"zones": ["s.a", "s.b", "s.c", "s.d"], "happenings": [
+		{"id": "bill", "at": "s.d", "near": ["s.b", "s.c"], "over": {"mark": "read"}, "passes": ["torn"]},
+		{"id": "thief", "at": "s.a", "near": ["s.c"], "over": {"mark": "caught"}}]})
+	_eq([table.by_street(), table.happening(&"bill").at, table.happening(&"bill").near], [true, &"s.d", [&"s.b", &"s.c"]], "a street table reads its streets, places and nears")
+	var errors: Array[String] = []
+	RoadHappeningTable.from_record(ContentRecordReader.new({"id": "t", "map": "m", "one_in": 3, "zones": ["s.a"], "legacy_source": "native", "happenings": [{"id": "a"}]}, "t", errors))
+	_eq(errors.size(), 1, "a street table's happening without a place is refused: %s" % [errors])
+	errors.clear()
+	RoadHappeningTable.from_record(ContentRecordReader.new({"id": "t", "map": "m", "one_in": 3, "legacy_source": "native", "happenings": [{"id": "a", "at": "s.a"}]}, "t", errors))
+	_eq(errors.size(), 1, "a place on a table drawn by the map is refused: %s" % [errors])
+	var state := CharacterState.new()
+	var holds: Callable = _holds_for(state)
+	var none: Array[StringName] = []
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.x", none), null, "a zone that is no street of the table: no walk-in")
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.d", none), null, "a street nothing is near: no walk-in")
+	_eq(state.roads, {}, "and nothing used up")
+	var protected_zones: Array[StringName] = [&"s.d"]
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.b", protected_zones), null, "the only one near has its place in sight: no walk-in")
+	var first: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 2, &"s.b", none)
+	_eq([first != null and first.began == &"bill", int(state.roads.get("t.road#phase", 0))], [true, 3], "walking into a street it is near, its place out of sight: it begins, and the phase is used")
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 2, &"s.c", none), null, "the same phase of the day: no second walk-in")
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 3, &"s.c", protected_zones), null, "the next phase, its place in sight: it waits")
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 3, &"s.d", none), null, "nor on its own street")
+	_eq(int(state.roads.get("t.road#phase", 0)), 3, "a wait uses no phase")
+	var second: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 3, &"s.a", none)
+	_eq([second != null and second.ended == &"bill", second != null and second.passed == "torn", state.marks.has("torn")], [true, true, true], "walked away from: the next phase's walk-in elsewhere leaves its mark and ends it")
+	var third: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 4, &"s.c", none)
+	_eq(third != null and third.began == &"thief", true, "then the other, from a street it is near")
+	state.marks["caught"] = 1
+	_eq(RoadHappenings.leave(state, table, holds), &"thief", "settled, it ends as the player leaves the map")
+	var after: RoadHappenings.Result = RoadHappenings.street_step(state, table, 7, holds, 5, &"s.c", none)
+	_eq([after != null and after.began.is_empty(), state.roads.has("t.road#rest")], [true, false], "the walk-in after it brings nothing")
+	# Even a fresh phase cannot restart a finished happening.
+	RoadHappenings.phase_changed(state)
+	_eq(RoadHappenings.street_step(state, table, 7, holds, 5, &"s.c", none), null, "everything over: no walk-in is left")
+
+
+## 京师·门 (DECISIONS「叩门」): a door answer table — the first answer whose phases and condition
+## hold, one wording a door a phase; a knock's own answers and whether one serves.
+func _test_door_answers() -> void:
+	var errors: Array[String] = []
+	var table: DoorAnswerTable = DoorAnswerTable.from_record(ContentRecordReader.new({"id": "door.t", "legacy_source": "native: test", "again_say": "again", "answers": [
+		{"phases": ["night", "midnight"], "answers": ["n1", "n2", "n3"]},
+		{"when": {"mark": "known"}, "answers": ["friend"]},
+		{"answers": ["d1", "d2"]}]}, "t", errors))
+	_eq([errors, table.table_id, table.answers.size(), table.again_say], [[], &"door.t", 3, "again"], "a table reads")
+	var state := CharacterState.new()
+	var holds: Callable = _holds_for(state)
+	var night: DoorAnswerTable.Answer = DoorAnswerTable.pick(table.answers, &"night", holds)
+	_eq(night != null and night.lines == ["n1", "n2", "n3"], true, "by night, the night's answers")
+	var day: DoorAnswerTable.Answer = DoorAnswerTable.pick(table.answers, &"noon", holds)
+	_eq(day != null and day.lines == ["d1", "d2"], true, "by day, the rest")
+	state.marks["known"] = 1
+	_eq(DoorAnswerTable.pick(table.answers, &"noon", holds).lines, ["friend"], "a condition's answer once it holds, the first that fits")
+	_eq(DoorAnswerTable.line(night, &"door.a", &"night"), DoorAnswerTable.line(night, &"door.a", &"night"), "one wording a door a phase")
+	var said: Dictionary = {}
+	for door: int in 40:
+		said[DoorAnswerTable.line(night, StringName("door.%d" % door), &"night")] = true
+	_eq(said.size(), 3, "and the doors of a street differ")
+	errors.clear()
+	DoorAnswerTable.from_record(ContentRecordReader.new({"id": "door.bad", "legacy_source": "native", "again_say": "again", "answers": [{"answers": []}]}, "t", errors))
+	_eq(errors.is_empty(), false, "an answer with nothing to say is refused")
+	errors.clear()
+	var knock: KnockDefinition = KnockDefinition.from_record(ContentRecordReader.new({"answers": "door.t", "own": [{"phases": ["night"], "serves": true, "answers": ["open"]}]}, "t", errors))
+	_eq([errors, knock.answers_id, knock.own.size(), knock.serves()], [[], &"door.t", 1, true], "a knock: its table, its own answers, whether it serves")
+	errors.clear()
+	var service: ServiceDefinition = ServiceDefinition.from_record(ContentRecordReader.new({"id": "t.door", "kind": "knock", "zone": "t.zone", "name": "门", "reach": 72, "knock": {"answers": "door.t"}, "legacy_source": "native"}, "t", errors))
+	_eq([errors, service != null and service.knock != null], [[], true], "a knock service reads")
+	errors.clear()
+	ServiceDefinition.from_record(ContentRecordReader.new({"id": "t.door2", "kind": "knock", "zone": "t.zone", "name": "门", "reach": 72, "legacy_source": "native"}, "t", errors))
+	_eq(errors.is_empty(), false, "a knock service without its door is refused")
+	errors.clear()
+	ServiceDefinition.from_record(ContentRecordReader.new({"id": "t.door3", "kind": "knock", "zone": "t.zone", "name": "门", "reach": 72, "knock": {"answers": "door.t", "own": [{"serves": true, "answers": ["open"]}]}, "legacy_source": "native"}, "t", errors))
+	_eq(errors.is_empty(), false, "a door somebody sells through needs its keeper")
 
 
 func _cultivator() -> CharacterState:

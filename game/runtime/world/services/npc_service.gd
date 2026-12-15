@@ -10,6 +10,10 @@ extends WorldService
 const REACH: int = 96
 
 var npc: NpcRuntimeState
+## Native (京师·门; DECISIONS「叩门」): the shut door its NPC serves through for now (a 药铺 at
+## night: KnockService). While the player stands at that door the service's page is in reach
+## though the NPC is indoors; it offers no button of its own there (the door's 叩门 opens it).
+var through: WorldService
 
 
 func bind_npc(p_map: WorldMapController, p_npc: NpcRuntimeState) -> void:
@@ -37,10 +41,16 @@ func npc_present() -> bool:
 
 
 func in_reach() -> bool:
+	if through != null and not npc_present():
+		return npc.life_status != CharacterRuntimeLifeStatus.Value.DEAD and through.in_reach()
 	if not npc_present() or not map.can_act(requires_idle()):
 		return false
 	var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
 	return map.player_near([npc.world_location().zone_id], body.global_position, REACH)
+
+
+func context_title() -> String:
+	return super() if npc_present() else ""
 
 
 func anchor() -> Vector2:

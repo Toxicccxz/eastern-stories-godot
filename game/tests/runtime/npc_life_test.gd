@@ -287,7 +287,18 @@ func _test_night_list() -> void:
 					if record is Dictionary:
 						records[String(record.get("id", ""))] = record
 		elif not name in ["spawns.json", "appearances.json", "npc_life.json"] and not path.contains("/voxel/"):
+			# 京师·门: the walker's optional daytime rumour is quoted twice in the journal.
+			if path == "res://data/common/journal.json":
+				var rumour := '"npc": "city.npc.walker", "topic": "买官"'
+				_check(text.count(rumour) == 2, "the walker still tells of buying office by day")
+				text = text.replace(rumour, "")
 			other_text += text
+	var keepers: Array[StringName] = []
+	for map: MapDefinition in catalog.maps():
+		for service: ServiceDefinition in catalog.services_for_map(map.map_id):
+			if service.kind == &"knock" and not service.keeper_spawn_id.is_empty():
+				keepers.append(NpcDefinition.unnamed_id(catalog.spawn(service.keeper_spawn_id).npc_definition_id))
+	_check(keepers.size() >= 10, "the street counters' keepers have doors that answer for them (%d)" % keepers.size())
 	var homers: Array[StringName] = []
 	for definition: NpcDefinition in catalog.npcs():
 		var id: StringName = NpcDefinition.unnamed_id(definition.definition_id)
@@ -296,6 +307,10 @@ func _test_night_list() -> void:
 			continue
 		homers.append(id)
 		var record: Dictionary = records.get(String(id), {})
+		# A street counter's keeper (DECISIONS「临街柜台」): the shop's own door answers for them at night.
+		if keepers.has(id):
+			_check(definition.teaching() == null and definition.attitude != NpcDefinition.Attitude.AGGRESSIVE and definition.attitude != NpcDefinition.Attitude.KILLER, "%s keeps a street counter: no teacher, no foe" % id)
+			continue
 		_check(not record.has("vendor") and definition.teaching() == null, "%s goes home at night: no shop, no teacher" % id)
 		_check(definition.race_id != &"beast" and definition.attitude != NpcDefinition.Attitude.AGGRESSIVE and definition.attitude != NpcDefinition.Attitude.KILLER and not definition.dealings().takes_toll(), "%s goes home at night: no foe, no beast" % id)
 		_check(not other_text.contains("\"%s\"" % id), "%s goes home at night: named in no quest, act, hook, family or bounty" % id)

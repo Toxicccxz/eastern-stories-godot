@@ -364,6 +364,14 @@
 		"native:choyin/old_amulet": { "kind": "necklace", "style": "amulet", "cord": "7a4a32", "charm": "c9b27a", "mark": "7a3a2a" },
 		"native:choyin/sandal_incense": { "kind": "skewer", "fruit": "8a5a3a", "stick": "6a4a30" },
 		"native:cloud/red_tassel": { "kind": "rope", "color": "a8322a", "color2": "7a2420" },
-		"native:cloud/blade_page": { "kind": "paper", "paper": "d8c8a0", "ink": "2a2018" }
+		"native:cloud/blade_page": { "kind": "paper", "paper": "d8c8a0", "ink": "2a2018" },
+		"es2:d/city/npc/obj/hu-blade": {"kind": "saber", "length": 0.86, "width": 0.12, "curve": 0.16, "blade": "d8dee2:gloss", "back": "a0a8ae:gloss", "grip": "3a2a1e", "wrap": "6a4a2a", "guard": "8a6a3a", "pommel": "8a6a3a"},
+		"native:city/pickled_melon": {"kind": "tuber", "skin": "3a2a1a"},
+		"native:city/sauced_pork": {"kind": "meat", "style": "roast", "meat": "6a3420", "crust": "3a2014", "score": "a86a48"},
+		"native:city/plain_noodles": {"kind": "dish", "style": "bowl", "vessel": "c8c0b0", "rim": "5f7691", "food": "e8d8a8", "food2": "f0e6c8", "garnish": "5a8a4a"},
+		"native:city/brush_ink": {"kind": "brush", "shaft": "8a6a4a", "band": "2a2420", "tip": "e8e0d0"},
+		"native:city/bronze_seal": {"kind": "seal", "stone": "8a6a3a:gloss", "knob": "a8823a:gloss", "cord": "5a3a2a"},
+		"native:city/scholar_purse": {"kind": "pouch", "cloth": "3f5a7a", "cord": "2a2420"}
+
 	}
 }

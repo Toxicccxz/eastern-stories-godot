@@ -11,6 +11,7 @@ const SCRIPTS: Dictionary[StringName, Script] = {
 	&"act": preload("res://runtime/world/services/act_service.gd"),
 	&"bounty": preload("res://runtime/world/services/bounty_service.gd"),
 	&"coach": preload("res://runtime/world/services/coach_service.gd"),
+	&"knock": preload("res://runtime/world/services/knock_service.gd"),
 }
 
 

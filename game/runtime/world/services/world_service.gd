@@ -47,9 +47,29 @@ func requires_idle() -> bool:
 func in_reach() -> bool:
 	return (
 		map != null
+		and keeper_allows()
 		and map.can_act(requires_idle())
 		and map.player_near([definition.zone_id], point.global_position, definition.reach)
 	)
+
+
+## The one who keeps it (ServiceDefinition.keeper_spawn_id; DECISIONS「临街柜台」), or null.
+func keeper() -> NpcRuntimeState:
+	if map == null or definition == null or definition.keeper_spawn_id.is_empty():
+		return null
+	var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(definition.keeper_spawn_id)
+	return null if spawn == null or spawn.spawn_point_ids().is_empty() else map.npcs.npc_at_point(spawn.spawn_point_ids()[0])
+
+
+## A kept service is there while its keeper stands out at it; a `knock` while they are indoors
+## (alive and off the map: home for the night). One nobody keeps always is.
+func keeper_allows() -> bool:
+	if definition == null or definition.keeper_spawn_id.is_empty():
+		return true
+	var npc: NpcRuntimeState = keeper()
+	if npc == null or npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD:
+		return false
+	return npc.exists_in_map != (definition.kind == &"knock")
 
 
 func context_title() -> String:

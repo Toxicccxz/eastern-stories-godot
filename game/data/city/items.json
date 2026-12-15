@@ -220,6 +220,18 @@
 			"weight": 100,
 			"value": 0,
 			"quest": true
+		},
+		{
+			"id": "es2:d/city/npc/obj/hu-blade",
+			"legacy_sources": ["d/city/npc/obj/hu-blade.c"],
+			"name": "胡刀",
+			"aliases": ["hu-blade"],
+			"long": "这是一把弯如月牙儿的胡刀",
+			"unit": "把",
+			"material": "steel",
+			"weight": 6500,
+			"value": 2000,
+			"weapon": { "skill": "blade", "damage": 30, "weight_dodge": "equip" }
 		}
 	]
 }

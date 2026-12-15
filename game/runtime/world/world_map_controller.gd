@@ -574,6 +574,8 @@ func accept_zone_presence(zone: WorldPhysicalZoneArea2D) -> bool:
 		session.player_leaving_zone(current.zone_id, zone.zone_id)
 	if not _player.set_world_location(location_for_zone(zone.zone_id)):
 		return false
+	if session != null:
+		session.walk_into_street(zone.zone_id)
 	_drop_selection_left_behind()
 	return true
 
@@ -887,6 +889,13 @@ func thaw_world_gameplay(id: StringName) -> bool:
 ## comes with one (全项目审查第四批).
 func player_departed() -> void:
 	npc_life.player_left()
+	reset_knocks()
+
+
+func reset_knocks() -> void:
+	for candidate: WorldService in service_nodes:
+		if candidate is KnockService:
+			(candidate as KnockService).reset_answer()
 
 
 func suspend_for_session_swap() -> bool:

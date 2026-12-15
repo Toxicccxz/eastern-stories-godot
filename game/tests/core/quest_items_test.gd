@@ -36,6 +36,7 @@ const REGAINED: Dictionary[StringName, String] = {
 ## story asks nobody to carry them, and without them the scene has its other answers. They stay
 ## the player's to sell, give or drop.
 const OPTIONAL: Dictionary[StringName, String] = {
+	&"native:city/scholar_purse": "京师·门: return it in the alley or at the south gate, or keep and sell it for forty wen. No story step needs it (city_doors_test)",
 	&"native:oldpine/oilcloth_bundle": "路乙's loot (DECISIONS「老松岭南坡」): kept, sold or handed to a 巡捕 as the player likes; the two who come for it are given it back only while it is carried, and are denied and fought otherwise (road_south_slope_test)",
 }
 ## ES2's own aliases that answer to more than one item: kept as ES2 has them.
