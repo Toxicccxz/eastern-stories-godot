@@ -254,6 +254,11 @@ image is included. They are AI-generated content
 and must be disclosed as such on a store page (Steam's AI content disclosure). Each batch's date and
 people are recorded in the `note` of each person's card in `game/data/<region>/appearances.json`.
 
+`game/assets/textures/meridian_meditation.png` is the two-cell seated player atlas for the
+martial chart. Generated with OpenAI ImageGen from this project's existing Muse portraits
+(`player.male_full.png` and `player.female_full.png`) for 江山武学卷. It is AI-generated content
+covered by the same store disclosure. Godot draws the meridians and light separately.
+
 ## Voxel maps
 
 `game/presentation/voxel/` builds original coloured box meshes and animations in GDScript;

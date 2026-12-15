@@ -19,28 +19,30 @@ const Style := MartialChartNode.Style
 const REVEAL_SECONDS: float = 0.9
 ## How fast entries slide to their new places (a fold opening), per second.
 const SLIDE_RATE: float = 12.0
-const PAD: float = 16.0
+const PAD: float = 9.0
+const MEDITATION: Texture2D = preload("res://assets/textures/meridian_meditation.png")
 
 # 谱
-const COLUMN_WIDTH: float = 204.0
-const ROW_HEIGHT: float = 46.0
-const INDENT: float = 16.0
-const TOP: float = 46.0
+const COLUMN_WIDTH: float = 180.0
+const ROW_HEIGHT: float = 42.0
+const INDENT: float = 10.0
+const TOP: float = 43.0
 # 经脉
 const FIGURE_HALF: float = 96.0
-const MERIDIAN_OUT: float = 44.0
-const MERIDIAN_ROW: float = 40.0
-const MERIDIAN_GAP: float = 26.0
-const MERIDIAN_INDENT: float = 24.0
+const MERIDIAN_OUT: float = 22.0
+const MERIDIAN_ROW: float = 37.0
+const MERIDIAN_GAP: float = 14.0
+const MERIDIAN_INDENT: float = 15.0
 # 梅枝
-const BRANCH_SPACING: float = 210.0
-const BLOSSOM_STEP := Vector2(40, 50)
-const BUD_ROW: float = 34.0
+const BRANCH_SPACING: float = 165.0
+const BLOSSOM_STEP := Vector2(34, 44)
+const BUD_ROW: float = 31.0
 ## Folded beads: this far apart, starting this far past the label.
 const BEAD_STEP: float = 17.0
 const BEAD_LEAD: float = 10.0
 
 var style: Style = Style.SCROLL
+var female: bool = false
 var chart: MartialChart
 var chosen_key: String = ""
 var nodes: Dictionary[String, MartialChartNode] = {}
@@ -57,7 +59,7 @@ var _target: Dictionary[String, Vector2] = {}
 var _moving: bool = false
 ## The skill whose 绝招 and 运功 are open (经脉, 梅枝).
 var _open: String = ""
-## Column titles (谱): {text, at}.
+## Column titles (谱): {text, at, span}.
 var _titles: Array[Dictionary] = []
 ## 经脉: the figure's centre and each column's side and body point; 梅枝: the limb's points.
 var _figure_center := Vector2.ZERO
@@ -371,26 +373,31 @@ func _label_edge(key: String) -> float:
 
 
 func _place_scroll() -> void:
-	for index: int in chart.columns.size():
-		var column: MartialChart.Column = chart.columns[index]
-		var x: float = PAD + index * COLUMN_WIDTH
-		_titles.append({"text": column.title, "at": Vector2(x, 26)})
+	var x: float = PAD
+	var rows: int = 0
+	for column: MartialChart.Column in chart.columns:
+		# Four common uses fit at 720p. Long translations can grow their own column.
+		var span: float = maxf(COLUMN_WIDTH, _font().get_string_size(tr(column.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 36)
+		for item: MartialChart.Entry in column.entries:
+			var label: String = nodes[item.key].label_text()
+			var text_width: float = _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, MartialChartNode.SLIP_FONT_SIZE).x
+			span = maxf(span, text_width + 46 + mini(_depth[item.key], 2) * INDENT)
+		_titles.append({"text": column.title, "at": Vector2(x, 26), "span": span})
 		for row: int in column.entries.size():
 			var item: MartialChart.Entry = column.entries[row]
 			var depth: int = mini(_depth[item.key], 2)
-			var width: float = COLUMN_WIDTH - 18 - depth * INDENT
+			var width: float = span - 12 - depth * INDENT
 			_put(item.key, Vector2(x + depth * INDENT + 14, TOP + row * ROW_HEIGHT + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
-	var rows: int = 0
-	for column: MartialChart.Column in chart.columns:
+		x += span
 		rows = maxi(rows, column.entries.size())
-	_set_canvas(Vector2(PAD * 2 + chart.columns.size() * COLUMN_WIDTH, TOP + rows * ROW_HEIGHT + PAD))
+	_set_canvas(Vector2(x + PAD, TOP + rows * ROW_HEIGHT + PAD))
 
 
 ## Where on the seated figure each use's meridian leaves (relative to its centre; x on the right).
 static func _body_point(use_id: StringName) -> Vector2:
 	match use_id:
 		SkillUseIds.FORCE:
-			return Vector2(0, 30)
+			return Vector2(0, 33)
 		SkillUseIds.PARRY:
 			return Vector2(26, -30)
 		SkillUseIds.UNARMED:
@@ -398,8 +405,8 @@ static func _body_point(use_id: StringName) -> Vector2:
 		SkillUseIds.DODGE, SkillUseIds.MOVE:
 			return Vector2(66, 62)
 		SkillUseIds.MAGIC, SkillUseIds.SPELLS, SkillUseIds.ARRAY, MartialChart.LORE:
-			return Vector2(0, -80)
-	return Vector2(44, 0)
+			return Vector2(0, -98)
+	return Vector2(50, 5)
 
 
 ## 经脉: the longest uses first, each to the lighter side (by their folded rows: a fold opening
@@ -460,9 +467,18 @@ func _place_meridian() -> void:
 			if _side.get(column.use_id, 1) == side:
 				total += (_rows_now(column) if open_too else _folded_rows(column)) * MERIDIAN_ROW + MERIDIAN_GAP
 		return total
-	var widest: float = 0.0
+	# Reserve only the beads each label actually carries. Opening another
+	# skill must never shift the seated figure, even in a longer translation.
+	var beads: Dictionary[String, int] = {}
+	for item: MartialChart.Entry in chart.entries():
+		if _is_function(item):
+			beads[item.parent] = beads.get(item.parent, 0) + 1
+	var half: float = 360.0
 	for key: String in nodes:
-		widest = maxf(widest, _font().get_string_size(tr(nodes[key].entry.name) + " 000", HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x)
+		var label: String = nodes[key].label_text()
+		var width: float = _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x
+		var glyph: float = FIGURE_HALF + MERIDIAN_OUT + mini(_depth[key], 2) * MERIDIAN_INDENT
+		half = maxf(half, glyph + MartialChartNode.GLYPH_RADIUS + MartialChartNode.LABEL_GAP + 6 + width + beads.get(key, 0) * BEAD_STEP + PAD)
 	# The figure keeps its place as folds open: the height is the tallest a side ever gets.
 	# The figure keeps its place whichever fold opens: each side as tall as its folded rows plus the
 	# most functions any one skill on it has.
@@ -471,8 +487,7 @@ func _place_meridian() -> void:
 		tall = maxf(tall, height_of.call(side, false) + _most_functions(side) * MERIDIAN_ROW + 40)
 	_anchors.clear()
 	var middle: float = tall / 2.0
-	var half: float = FIGURE_HALF + MERIDIAN_OUT + 2 * MERIDIAN_INDENT + MartialChartNode.GLYPH_RADIUS * 2 + MartialChartNode.LABEL_GAP + widest + 3 * BEAD_STEP + PAD
-	_figure_center = Vector2(half, maxf(middle, 200.0))
+	_figure_center = Vector2(half, maxf(middle, 180.0))
 	for side: int in [-1, 1]:
 		var y: float = _figure_center.y - height_of.call(side, true) / 2.0 + MERIDIAN_GAP / 2
 		for column: MartialChart.Column in chart.columns:
@@ -530,14 +545,19 @@ func _place_plum() -> void:
 			up_height = maxf(up_height, reach)
 		else:
 			down_height = maxf(down_height, reach)
-	var limb_y: float = 30 + up_height + 20
+	var limb_y: float = 12 + up_height
 	_branch_x.clear()
-	var x_at: float = 60.0
+	var x_at: float = 30.0
 	for column: MartialChart.Column in chart.columns:
 		_branch_x.append(x_at)
-		x_at += BRANCH_SPACING if column.entries.size() > 1 else BRANCH_SPACING * 0.62
-	var width: float = x_at + 170
-	var height: float = limb_y + down_height + 50
+		var span: float = BRANCH_SPACING if column.entries.size() > 1 else BRANCH_SPACING * 0.62
+		for item: MartialChart.Entry in column.entries:
+			var label: String = nodes[item.key].label_text()
+			var indent: float = BLOSSOM_STEP.x if not item.parent.is_empty() else 0.0
+			span = maxf(span, _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x + indent + 30)
+		x_at += span
+	var width: float = x_at + 38
+	var height: float = limb_y + down_height + 10
 	_limb = PackedVector2Array()
 	for i: int in 25:
 		var x: float = 16 + (width - 32) * i / 24.0
@@ -569,6 +589,9 @@ func _place_plum() -> void:
 				_put(item.key, at, false)
 				cursor = Vector2(blossom.x, at.y)
 		_fold_beads(column, false)
+	# Additional blossoms and the last skill's folded buds can extend beyond the limb.
+	for key: String in _target:
+		width = maxf(width, _label_edge(key) + PAD)
 	_set_canvas(Vector2(width, height))
 
 
@@ -815,113 +838,56 @@ func _font() -> Font:
 
 
 func _font_size() -> int:
-	return get_theme_font_size("font_size", "Label")
+	return MartialChartNode.LABEL_FONT_SIZE
 
 
 func _draw_scroll_back() -> void:
-	for index: int in _titles.size():
-		var title: Dictionary = _titles[index]
+	var brush: bool = MessageGrammar.shows_chinese() and GameTheme.brush_hand
+	var font: Font = GameTheme.brush_font() if brush else _font()
+	var px: int = 31 if brush else 18
+	for title: Dictionary in _titles:
 		var x: float = title.at.x
-		if index > 0:
-			var groove: Color = UiPalette.OUTLINE
-			groove.a = 0.55
-			draw_line(Vector2(x - 8, 8), Vector2(x - 8, size.y - 8), groove, 2.0)
-		var text_value: String = tr(title.text)
-		var width: float = _font().get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size()).x
-		var tab := Rect2(Vector2(x, 6), Vector2(width + 18, 28))
-		draw_rect(tab, UiPalette.LACQUER_SIDE)
-		draw_rect(Rect2(tab.position, Vector2(tab.size.x, 3)), UiPalette.LACQUER)
-		draw_string(_font(), Vector2(x + 9, 27), text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size(), UiPalette.LIGHT_TEXT)
+		var end: float = x + title.span - 18
+		var word: String = tr(title.text)
+		var after: float = x + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12
+		draw_string(font, Vector2(x + 2, 30), word, HORIZONTAL_ALIGNMENT_LEFT, end - x, px, UiPalette.INK)
+		if after < end:
+			draw_line(Vector2(after, 20), Vector2(end, 20), Color("b49261"))
+			draw_rect(Rect2(end - 3, 17, 6, 6), UiPalette.LACQUER)
 
 
-## 经脉: a cultivator sitting in the lotus seat, hands at the 丹田, the 气海 breathing round him.
+## The two square cells have the same pose. Keep the channels still on the body, with
+## the light moving down the centre to the 丹田 and then out along the selected link.
 func _draw_figure() -> void:
 	var c: Vector2 = _figure_center
 	var breath: float = 0.5 + 0.5 * sin(_clock * 1.4)
-	# The 气海: slow rings and a ring of twelve ticks turning.
+	var bronze := Color("ae7735")
 	for i: int in 3:
-		var ring: Color = UiPalette.LANTERN
-		ring.a = 0.045 + 0.03 * breath
-		draw_arc(c + Vector2(0, 10), 84.0 + i * 34 + breath * 5, 0, TAU, 64, ring, 2.0)
-	for i: int in 12:
-		var a: float = TAU * i / 12.0 + _clock * 0.08
-		var tick: Color = UiBlocks.GILT
-		tick.a = 0.22
-		draw_line(c + Vector2(0, 10) + Vector2.from_angle(a) * 150, c + Vector2(0, 10) + Vector2.from_angle(a) * 160, tick, 2.0)
-	var halo: Color = UiPalette.LANTERN
-	halo.a = 0.08 + 0.05 * breath
-	draw_circle(c + Vector2(0, -76), 34, halo)
-	var robe := Color("2a1d16")
-	var robe_dark := Color("1a120d")
-	var rim: Color = UiBlocks.GILT
-	rim.a = 0.7
-	var fold: Color = UiBlocks.GILT
-	fold.a = 0.28
-	# The seat: a low round mat.
-	draw_colored_polygon(_ellipse(c + Vector2(0, 74), Vector2(96, 16), 28), Color("3a2418"))
-	draw_polyline(_ellipse(c + Vector2(0, 74), Vector2(96, 16), 28, true), Color(UiPalette.OUTLINE, 0.9), 2.0)
-	# Crossed legs under the robe.
-	var legs := PackedVector2Array([c + Vector2(-86, 66), c + Vector2(-70, 44), c + Vector2(-30, 36), c + Vector2(0, 42), c + Vector2(30, 36), c + Vector2(70, 44), c + Vector2(86, 66), c + Vector2(40, 78), c + Vector2(-40, 78)])
-	draw_colored_polygon(legs, robe_dark)
-	draw_polyline(_closed(legs), rim, 2.0)
-	draw_line(c + Vector2(-56, 58), c + Vector2(22, 48), fold, 2.0)
-	draw_line(c + Vector2(56, 58), c + Vector2(-8, 50), fold, 2.0)
-	# The robe: shoulders to the lap, wide at the hem.
-	var body := PackedVector2Array([c + Vector2(-34, -52), c + Vector2(34, -52), c + Vector2(46, -36), c + Vector2(50, 40), c + Vector2(-50, 40), c + Vector2(-46, -36)])
-	draw_colored_polygon(body, robe)
-	draw_polyline(_closed(body), rim, 2.0)
-	# The sleeves fall from the shoulders and meet over the lap.
-	for side: int in [-1, 1]:
-		var sleeve := PackedVector2Array([c + Vector2(side * 36, -50), c + Vector2(side * 58, -30), c + Vector2(side * 66, 8), c + Vector2(side * 58, 34), c + Vector2(side * 22, 34), c + Vector2(side * 30, 4), c + Vector2(side * 34, -26)])
-		draw_colored_polygon(sleeve, robe.lightened(0.06))
-		draw_polyline(_closed(sleeve), rim, 2.0)
-		draw_line(c + Vector2(side * 50, -18), c + Vector2(side * 56, 22), fold, 2.0)
-	# Hands in the 丹田 seal.
-	draw_circle(c + Vector2(0, 28), 9, Color("c9a27a"))
-	draw_arc(c + Vector2(0, 28), 9, 0, TAU, 16, Color(UiPalette.OUTLINE, 0.8), 2.0)
-	# The crossed collar and the sash.
-	draw_polyline(PackedVector2Array([c + Vector2(-16, -52), c + Vector2(6, -18)]), rim, 2.0)
-	draw_polyline(PackedVector2Array([c + Vector2(16, -52), c + Vector2(-2, -24)]), rim, 2.0)
-	draw_rect(Rect2(c + Vector2(-34, 4), Vector2(68, 6)), Color("6b1c12"))
-	# Neck, head, topknot and pin.
-	draw_rect(Rect2(c + Vector2(-7, -64), Vector2(14, 14)), Color("b08866"))
-	draw_circle(c + Vector2(0, -78), 17, Color("c9a27a"))
-	draw_arc(c + Vector2(0, -78), 17, 0, TAU, 24, Color(UiPalette.OUTLINE, 0.9), 2.0)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-17, -80), c + Vector2(-14, -92), c + Vector2(0, -97), c + Vector2(14, -92), c + Vector2(17, -80), c + Vector2(8, -88), c + Vector2(-8, -88)]), Color("1d1410"))
-	draw_circle(c + Vector2(0, -100), 7, Color("1d1410"))
-	draw_line(c + Vector2(-12, -101), c + Vector2(12, -99), UiBlocks.GILT, 2.0)
-	# Closed eyes.
-	draw_line(c + Vector2(-9, -77), c + Vector2(-3, -76), Color("3b2416"), 2.0)
-	draw_line(c + Vector2(3, -76), c + Vector2(9, -77), Color("3b2416"), 2.0)
-	# The 任脉 down the middle and the 丹田 glowing with each breath.
-	var vessel: Color = UiPalette.LANTERN
-	vessel.a = 0.3 + 0.2 * breath
-	draw_line(c + Vector2(0, -60), c + Vector2(0, 26), vessel, 2.0)
-	for y: float in [-44.0, -20.0, 4.0]:
-		draw_circle(c + Vector2(0, y), 2.5, vessel)
-	var core: Color = UiPalette.LANTERN
-	core.a = 0.3 + 0.35 * breath
-	draw_circle(c + Vector2(0, 30), 12 + 4 * breath, core)
-	draw_circle(c + Vector2(0, 30), 5, UiPalette.LANTERN)
+		draw_arc(c, 99 + i * 15 + 5 * breath, 0, TAU, 96, Color(bronze, 0.24 - i * 0.055), 1.0)
+	for i: int in 24:
+		var ray := Vector2.from_angle(TAU * i / 24.0 + _clock * 0.055)
+		draw_line(c + ray * (119 if i % 3 == 0 else 124), c + ray * 128, Color(bronze, 0.48), 2)
+	draw_set_transform(c + Vector2(0, 107), 0, Vector2(1, 0.12))
+	draw_circle(Vector2.ZERO, 99, Color("57311338"))
+	draw_set_transform(Vector2.ZERO)
+	var cell: float = MEDITATION.get_height()
+	var source := Rect2(cell if female else 0.0, 0, cell, cell)
+	draw_texture_rect_region(MEDITATION, Rect2(c - Vector2(122, 122), Vector2(244, 244)), source)
+	var core: Vector2 = c + _body_point(SkillUseIds.FORCE)
+	var start: Vector2 = c + Vector2(0, -30)
+	draw_line(start, core, Color(bronze, 0.65), 3)
+	draw_line(start, core, UiPalette.LANTERN, 1)
+	for i: int in 3:
+		var spot: Vector2 = start.lerp(core, fposmod(_clock * 0.42 + i / 3.0, 1.0))
+		draw_circle(spot, 4, Color(UiPalette.GOLD, 0.35))
+		draw_circle(spot, 1.8, UiPalette.LIGHT_TEXT)
+	for i: int in 6:
+		draw_circle(core, 5 + (3 + breath) * i, Color(UiPalette.LANTERN, 0.20 - 0.025 * i))
 	for use_id: StringName in _anchors:
-		var glow: Color = UiPalette.GOLD
-		glow.a = 0.4
-		draw_circle(_anchors[use_id], 6, glow)
-		draw_circle(_anchors[use_id], 3, UiPalette.LANTERN)
-
-
-static func _ellipse(centre: Vector2, radii: Vector2, points: int, closed: bool = false) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i: int in points + (1 if closed else 0):
-		var a: float = TAU * i / points
-		out.append(centre + Vector2(cos(a) * radii.x, sin(a) * radii.y))
-	return out
-
-
-static func _closed(points: PackedVector2Array) -> PackedVector2Array:
-	var out: PackedVector2Array = points.duplicate()
-	out.append(points[0])
-	return out
+		var point: Vector2 = _anchors[use_id]
+		draw_circle(point, 6, Color("8f481d"))
+		draw_circle(point, 4.5, UiPalette.LANTERN)
+		draw_circle(point, 2, Color.WHITE)
 
 
 func _draw_limb() -> void:
@@ -952,7 +918,7 @@ func _draw_link(link: Dictionary) -> void:
 	match style:
 		Style.SCROLL:
 			if link.lit:
-				draw_polyline(shown, UiPalette.OUTLINE, 5.0)
+				draw_polyline(shown, Color("9e7242"), 3.0)
 				draw_polyline(shown, UiBlocks.GILT if link.chosen else UiBlocks.GILT.darkened(0.35), 2.0)
 			else:
 				_dashed_poly(shown, UiPalette.DIM if status == MartialChart.Status.OPEN else UiPalette.DIM.darkened(0.35), 2.0)

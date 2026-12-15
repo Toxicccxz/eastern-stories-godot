@@ -170,6 +170,11 @@ func _test_card(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void:
 	var scroll: ScrollContainer = page.card.get_node("CardScroll")
 	await _press_from(tree, entry, JOY_BUTTON_A)
 	_check(_owner(tree) == page.buttons["practice:sword"], "%s: A on 封山剑法 is 练习·剑法 (on %s)" % [size, _name(_owner(tree))])
+	if size == "1280×720":
+		var sword: Rect2 = page.buttons["practice:sword"].get_global_rect()
+		var parry: Rect2 = page.buttons["practice:parry"].get_global_rect()
+		_check(is_equal_approx(sword.position.y, parry.position.y) and sword.end.x <= parry.position.x, "the two mapped uses have separate columns at 720p")
+		_check(is_equal_approx(page.buttons["disable:sword"].global_position.x, sword.position.x), "停用 stays under its own use")
 	for action: String in ["practice_run:sword", "disable:sword", "practice:parry", "practice_run:parry", "disable:parry"]:
 		await _press(tree, DOWN)
 		_check(_owner(tree) == page.buttons[action] and _shown(_owner(tree), scroll), "%s: the card's ↓ reaches %s, in view (on %s)" % [size, action, _name(_owner(tree))])
@@ -238,7 +243,9 @@ func _test_meridian(tree: SceneTree, ui: SharedGameplayUI, size: String) -> void
 	page.chart_view.node("skill:sword").grab_focus()
 	await _frames(tree, 30)
 	var folded: Array[String] = []
+	var bounds := Rect2(Vector2.ZERO, view.canvas()).grow(1)
 	for key: String in view.nodes:
+		_check(bounds.encloses(view.nodes[key].get_rect()), "%s: 经脉 %s fits the scrollable picture" % [size, key])
 		if view.nodes[key].folded and view.nodes[key].focus_mode != Control.FOCUS_NONE:
 			folded.append(key)
 	_check(folded.is_empty(), "%s: 经脉's folded beads take no focus %s" % [size, folded])
