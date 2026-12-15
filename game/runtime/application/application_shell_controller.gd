@@ -17,7 +17,7 @@ signal interaction_changed
 @onready var main_menu_panel: Control = %MainMenuPanel
 @onready var status_label: Label = %StatusLabel
 @onready var new_game_button: Button = %NewGameButton
-@onready var new_game_setup_panel: Control = %NewGameSetupPanel
+@onready var new_game_setup_panel: NewGameSetup = %NewGameSetupPanel
 @onready var player_name_edit: LineEdit = %PlayerNameEdit
 ## Fills the name (owner, gamepad support: a pad has no keys to type one).
 @onready var random_name_button: Button = %RandomNameButton
@@ -1457,7 +1457,7 @@ func _open_new_game_setup() -> bool:
 	_draft_gender = &""
 	male_button.set_pressed_no_signal(false)
 	female_button.set_pressed_no_signal(false)
-	setup_message.text = "请输入名称（1–24个字符），并选择性别。"
+	new_game_setup_panel.begin()
 	_last_result = null
 	_set_state(ApplicationShellState.new_game_setup())
 	return true
@@ -1477,6 +1477,7 @@ func fill_random_name() -> void:
 		return
 	player_name_edit.text = NewPlayerRandomName.pick(_draft_gender, _name_rng)
 	player_name_edit.caret_column = player_name_edit.text.length()
+	new_game_setup_panel.show_roll()
 
 
 func select_new_game_gender(gender: StringName) -> void:
@@ -1487,16 +1488,17 @@ func select_new_game_gender(gender: StringName) -> void:
 	_draft_gender = gender
 	male_button.set_pressed_no_signal(gender == CharacterState.GENDER_MALE)
 	female_button.set_pressed_no_signal(gender == CharacterState.GENDER_FEMALE)
+	new_game_setup_panel.show_gender(gender)
 
 
 func submit_new_game_setup() -> bool:
 	if not interaction_allowed() or _state.mode() != ApplicationShellState.Mode.NEW_GAME_SETUP:
 		return false
 	if not NamePolicy.is_valid(player_name_edit.text):
-		setup_message.text = "名称限1–24个字符；支持各语言文字及附加符，可在文字间使用半角空格、-、'、’或·，分隔符不能连用；不支持数字、表情或其它符号。"
+		new_game_setup_panel.warn("名称限1–24个字符；支持各语言文字及附加符，可在文字间使用半角空格、-、'、’或·，分隔符不能连用；不支持数字、表情或其它符号。")
 		return false
 	if _draft_gender == &"":
-		setup_message.text = "请选择性别。"
+		new_game_setup_panel.warn("请选择性别。")
 		return false
 	var display_name: String = player_name_edit.text
 	_starting_zone = &""

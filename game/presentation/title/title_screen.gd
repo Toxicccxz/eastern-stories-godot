@@ -144,6 +144,11 @@ func _process(delta: float) -> void:
 
 func _on_state(state: ApplicationShellState) -> void:
 	var mode: int = state.mode()
+	# The moon window keeps the moving landscape, with its own heading and portrait.
+	var lettering: bool = mode != ApplicationShellState.Mode.NEW_GAME_SETUP
+	logo.visible = lettering
+	caption.visible = lettering
+	sand.marker.visible = lettering
 	var starting: bool = mode == ApplicationShellState.Mode.STARTING_SESSION and state.operation() in [
 		ApplicationShellState.Operation.NEW_GAME, ApplicationShellState.Operation.CONTINUE,
 		ApplicationShellState.Operation.LOAD, ApplicationShellState.Operation.RECOVER,

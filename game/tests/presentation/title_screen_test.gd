@@ -220,6 +220,32 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.cancel_settings()
 	await tree.process_frame
 	_check(shell.request_new_game_from_menu() and title.visible, "新游戏's setup too")
+	var setup: NewGameSetup = shell.new_game_setup_panel
+	_check(not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
+	_check(setup._pair.visible and not setup._male.visible and not setup._female.visible, "two portraits before an explicit choice")
+	shell.select_new_game_gender(CharacterState.GENDER_MALE)
+	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
+	shell.select_new_game_gender(CharacterState.GENDER_MALE)
+	shell.fill_random_name()
+	await tree.create_timer(0.65).timeout
+	_check(setup._male.visible and not setup._female.visible and not setup._pair.visible, "quick changes leave only the last choice")
+	_check(setup._signature.text == shell.player_name_edit.text and setup._seal.visible, "the actual roll is signed and sealed")
+	shell.player_name_edit.text = "雪".repeat(25)
+	_check(not shell.submit_new_game_setup(), "overlong names are rejected, not shortened")
+	await tree.process_frame
+	_check(setup._note.visible and not setup._stroke.visible and setup._count.text == "25 / 24", "error replaces the flourish and the full count stays")
+	shell.player_name_edit.text = "雪".repeat(24)
+	await tree.create_timer(0.1).timeout
+	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
+	_check(shell.cancel_new_game_setup() and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
+	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
+	await tree.create_timer(0.65).timeout
+	_check(setup._pair.visible and setup._pair.position == Vector2.ZERO and setup._pair.modulate.a == 1.0 and not setup._stroke.visible and not setup._seal.visible, "reopening restores both faces without the previous name or seal")
+	shell.player_name_edit.insert_text_at_caret("沈")
+	await tree.process_frame
+	shell.player_name_edit.insert_text_at_caret("听雪")
+	await tree.create_timer(0.1).timeout
+	_check(setup._signature.text == "沈听雪" and setup._count.text == "3 / 24", "typing keeps the signature and count in step")
 	shell.player_name_edit.text = "凌雪"
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.submit_new_game_setup(), "a journey starts at once")

@@ -4,7 +4,8 @@ extends Node
 var _presenter: SafeAreaPresenter
 var _dialogs: Array[ResponsivePanelLayout] = []
 ## The settings dialog is wide enough for its label/control pairs in two columns.
-var _widths: Array[float] = [330.0, 460.0, 720.0, 580.0, 560.0, 520.0]
+var _widths: Array[float] = [330.0, 460.0, 720.0, 580.0, 560.0]
+var _setup: NewGameSetup
 var _busy: Label
 ## The voxel animation over the busy note (owner, 2026-11-07: a wait shows it is working).
 var _busy_loader: VoxelLoader
@@ -21,6 +22,7 @@ var _spacing: Array[PackedInt32Array] = []
 
 func _ready() -> void:
 	var shell: Node = get_parent()
+	_setup = shell.get_node("%NewGameSetupPanel") as NewGameSetup
 	# 界面重做: the shell's surfaces wear GameTheme (also those added later, the slot list),
 	# and the focus arrow sits on top of them.
 	var canvas: CanvasLayer = shell.get_node("%ShellCanvas") as CanvasLayer
@@ -42,7 +44,6 @@ func _ready() -> void:
 		"ShellCanvas/MainMenuPanel/Center/Panel", "ShellCanvas/PausePanel/Center/Panel",
 		"ShellCanvas/SettingsPanel/Center/Panel", "ShellCanvas/RecoveryPanel/Center/Panel",
 		"ShellCanvas/ResultOverlay/ResultCenter/Panel",
-		"ShellCanvas/NewGameSetupPanel/Center/Panel",
 	]:
 		var layout: ResponsivePanelLayout = ResponsivePanelLayout.new()
 		add_child(layout)
@@ -100,6 +101,7 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	if metrics == null:
 		return
 	var short: bool = metrics.content_rect().size.y < SHORT_HEIGHT
+	_setup.fit(metrics.safe_rect())
 	for index: int in _dialogs.size():
 		_space(_dialogs[index].content, _spacing[index], short)
 	var menu: ResponsivePanelLayout = _dialogs[0]
