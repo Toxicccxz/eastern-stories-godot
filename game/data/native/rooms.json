@@ -195,6 +195,9 @@
 				"north": "native:oldpine/south_terraces",
 				"south": "es2:d/choyin/n_gate"
 			}
-		}
+		},
+		{"id": "native:city/teahouse", "short": "西一门茶馆", "long": "铜壶嘴上冒着一线白汽。窗下有人夹着帖子说话，几张茶桌一圈圈朝着北边的书案，案上一块枣木，磨得油亮。靠门的炉子上煨着一壶浓茶。\n", "outdoors": false, "exits": {"south": "es2:d/city/westdoor1"}},
+		{"id": "native:city/inn", "short": "西二门客栈", "long": "柜上摊着一本发了毛的店簿，门边堆着关外来的行李。几条腿脚不齐的板凳围着饭桌，西北角一架木梯通往楼上，踩上去便吱呀响。\n", "outdoors": false, "exits": {"south": "es2:d/city/westdoor2", "up": "native:city/guestroom"}},
+		{"id": "native:city/guestroom", "short": "客栈上房", "long": "窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n", "outdoors": false, "exits": {"down": "native:city/inn"}}
 	]
 }

@@ -102,6 +102,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	var said: Array[ColoredLine] = []
 	# What the NPC itself says, for the bubble over its head (DECISIONS「手感」).
 	var spoken: Array[String] = []
+	var pages: Array[String] = []
 	var moved_away: bool = false
 	# A step's own `when` (DECISIONS「步骤条件」) is judged as it is reached: the facts once, their
 	# marks the player's own (what an earlier step marked counts).
@@ -386,6 +387,19 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				if _map.session != null:
 					WorldStoryPresence.stage(_map.session, _map)
 				marked = false
+			ScriptedAct.Kind.READING:
+				if not holds.is_valid():
+					holds = facts(room).holds
+				for text: String in GameContent.catalog().read_series(step.flag, state, holds):
+					pages.append(TranslationServer.translate(text))
+				if _map.session != null:
+					_map.session.record_journal()
+			ScriptedAct.Kind.DISPATCH:
+				if not state.marks.has(step.flag):
+					state.marks[step.flag] = ReadingDefinition.postmark(state)
+			ScriptedAct.Kind.DEED:
+				if _map.session != null:
+					_map.session.deeds().report(step.flag)
 			ScriptedAct.Kind.TITLE:
 				_player.take_title(step.flag)
 			ScriptedAct.Kind.SET_ROOM:
@@ -405,6 +419,17 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	if marked and not moved_away and _map.session != null:
 		WorldStoryPresence.stage_props(_map.session, _map)
 	var hud: SharedGameplayUI = _map.hud()
+	# A long reading needs pages, not a vanishing bubble. A night's story is
+	# read after the handoff, so the new map cannot dismiss it.
+	if hud != null and hears and not pages.is_empty():
+		if hud.inventory_is_open():
+			hud.close_menu()
+		var recorded: Array[ColoredLine] = []
+		for page: String in pages:
+			recorded.append(ColoredLine.new(page))
+		hud.append_read_lines(recorded)
+		if GameContent.catalog().pacing().feel.shows_dialogue_box():
+			hud.dialogue_box.say("" if moved_away or npc == null else TranslationServer.translate(npc_name), pages)
 	if hud != null and hud.inventory_is_open():
 		hud.show_inventory(_map.session.player_inventory_rows())
 	# std/char.c heart_beat(): gone below zero, the player falls where they now are; one

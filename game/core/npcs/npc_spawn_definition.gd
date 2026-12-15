@@ -16,6 +16,9 @@ enum InitialSpawnPolicy {
 	DRAWN,
 }
 
+## An ordinary street resident who spends the night on another map instead of
+## disappearing indoors. Their original spawn and identity stay with them.
+var night_zone: StringName = &""
 var _spawn_id: StringName
 var _npc_definition_id: StringName
 var _map_id: StringName

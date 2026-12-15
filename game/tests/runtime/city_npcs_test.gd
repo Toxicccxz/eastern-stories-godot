@@ -66,12 +66,13 @@ func _test_people() -> void:
 	_check(Array(chen.talk().answer("拜师")) == ["是剑秋推荐的嘛？可有他的信物？\n"], "拜师: 可有他的信物？")
 	var walker: NpcDefinition = catalog.npc(WALKER)
 	_check(walker.skill_roll() != null and walker.skill_roll().bound == 4 and walker.skill_roll().skills.get(&"spicyclaw") == 20 and walker.talk().chat_chance_roll() != null, "行人: random(4) skills and random(20) chat")
-	_check(Array(walker.talk().answer("买官")) == ["全是那个该死的尚书作的孽。\n"], "行人: 买官 (the closure's string)")
+	_check(Array(walker.talk().answer("买官")) == ["全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"], "行人: 买官 (the closure's string)")
 	var chater: NpcDefinition = catalog.npc(CHATER)
 	_check(chater.name_pick().size() == 7 and chater.name_pick().has("桃花仙") and chater.talk().chat_chance == 10, "桃X仙: seven names; chat 10")
 	var entries: Array = chater.talk().chat_entries()
 	_check(entries.size() == 7 and entries.slice(0, 3) == [NpcTalk.GET_ALL, NpcTalk.WEAR_ALL, NpcTalk.WIELD_ALL] and entries.slice(3).all(func(e: Variant) -> bool: return e == NpcTalk.SILENT_EMOTE), "get all, wear all, wield all and four silent drools")
 	_check(catalog.room(&"es2:d/city/bank").no_fight and catalog.npc(&"city.npc.microsof").talk().has_greeting(), "黑你没商量 greets in his no_fight bank")
+	_check(catalog.npc(&"city.npc.shangshu.guard").talk().answer("买官")[0].contains("另一笔账"), "the gate fee remains separate")
 	var waiter: Array[NpcObjectRule] = catalog.npc(&"city.npc.waiter").dealings().object_rules
 	_check(waiter.size() == 3 and waiter[0].drops and waiter[0].value_at_most == 999 and waiter[2].mark_giver == "酒楼", "店小二: below 1000 on the floor, 1000 and more marks/酒楼")
 	for vendor: Array in [[&"city.vendor.waiter", 3], [&"city.vendor.caker", 1], [&"city.vendor.shoer", 3], [&"city.vendor.clother", 3], [&"city.vendor.weaponor", 9], [&"city.vendor.vendor", 1], [&"city.vendor.dumpling_seller", 1]]:

@@ -259,6 +259,11 @@
 			"revision": "SOURCE_ENTRY_CITY_PEOPLE_V1",
 			"spawn_points": 957,
 			"fingerprint": "c17774d041e3336898a9ae06c916c8f26553de9a879e1ab51ab2266a77ffce61"
+		},
+		{
+			"revision": "SOURCE_ENTRY_CITY_TEA_V1",
+			"spawn_points": 960,
+			"fingerprint": "bb90477d42e6931dc940e490f347dc99a0566dc2ecabf91731a1e74ef6decad3"
 		}
 	]
 }

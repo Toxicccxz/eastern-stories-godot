@@ -17,14 +17,17 @@ const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const COVERED: float = 0.11
 ## The marks of age and use a building's data can carry (voxel_facade.gd).
 const AGE: Array[String] = ["damp", "stains", "patches", "cracks", "foot_weeds", "roof_weeds", "soot", "notices"]
-const SCENES: Array[String] = ["city_main", "city_upstairs", "city_cellar", "bank_house", "biaoju_house", "boots_house", "cloth_house", "jiulou_house", "weapon_house", "shangshu"]
+const SCENES: Array[String] = ["city_main", "city_upstairs", "city_cellar", "bank_house", "biaoju_house", "boots_house", "cloth_house", "jiulou_house", "weapon_house", "shangshu", "tea_hall", "inn_hall", "inn_upstairs"]
 const MAPS: Array[StringName] = [&"city.main", &"city.upstairs", &"city.wall_top", &"city.cellar", &"city.bank_house", &"city.biaoju_house", &"city.boots_house",
-	&"city.cloth_house", &"city.house1_house", &"city.jiulou_house", &"city.weapon_house", &"city.shangshu"]
+	&"city.cloth_house", &"city.house1_house", &"city.jiulou_house", &"city.weapon_house", &"city.shangshu", &"city.tea_hall", &"city.inn_hall", &"city.inn_upstairs"]
 ## Maps that are no rooms of a house: no lived-in life expected (the wall top, the cell: 石室不上生活层).
 const NO_ROOMS: Array[StringName] = [&"city.main", &"city.wall_top", &"city.cellar"]
 ## house1.c: 这是一间什麽也没有的空房间 — the one room left bare.
 const BARE: Array[StringName] = [&"city.house1_house", &"city.wall_top", &"city.cellar"]
 const ENTRIES: Dictionary[StringName, Array] = {
+	&"city.tea_hall": [&"city.teahouse", &"city.teahouse.entry"],
+	&"city.inn_hall": [&"city.inn", &"city.inn.entry"],
+	&"city.inn_upstairs": [&"city.guestroom", &"city.guestroom.stairs_arrival"],
 	&"city.main": [&"city.nroad2", &"city.nroad2.village_arrival"],
 	&"city.upstairs": [&"city.jiulou_2", &"city.jiulou_2.stairs_arrival"],
 	&"city.wall_top": [&"city.wall", &"city.wall.climb_arrival"],
@@ -300,7 +303,7 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 	_check(float(temple.get("soot", {}).get("eaves", 0.0)) > 0.0 and temple.has("steps") and temple.has("door_stones"), "street15.c: 寺内香烟缭绕 — the 山门's eaves sooted by the incense, steps and stones")
 	var smithy: Dictionary = _building(layout, [304, 3312, 472, 3504])
 	_check(smithy.get("soot", {}).get("door", false) and smithy.has("door_glow"), "the 铁铺: its door sooted, the forge's light within")
-	var inn: Dictionary = _building(layout, [136, 3312, 296, 3504])
+	var inn: Dictionary = _building(layout, [144, 3312, 304, 3536])
 	_check(inn.get("blade_sign", {}).get("text", "") == "客栈" and inn.has("door_glow") and inn.has("couplets"), "street13.c: 西去的人不时经过这里 — the 客栈's sign, lit within, couplets")
 	var pawnshop: Dictionary = _building(layout, [824, 3312, 992, 3504])
 	_check(pawnshop.get("blade_sign", {}).get("text", "") == "当" and _hung(pawnshop, "notices", "east") >= 1 and float(pawnshop.get("notices", 0.0)) >= 0.3, "the 当铺: its 当 square off the wall, notices pasted up and boarded")

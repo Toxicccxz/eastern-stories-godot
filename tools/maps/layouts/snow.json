@@ -795,6 +795,7 @@
           "Rect_48_48": [48, 48]
         },
         "nodes": [
+          {"node": "service", "name": "RoadInk", "id": "snow.sroad5.ink", "text": "路亭柱子 · 题字", "at": [1328, 464]},
           {"generated": "captions"},
           {"node": "caption", "name": "TownSign", "at": [4930, 2300], "text": "东 · 雪亭镇", "size": 14},
           {"node": "caption", "name": "WaterfogSign", "at": [70, 640], "text": "西 · 水烟阁", "size": 14},
@@ -1511,6 +1512,7 @@
         "shapes": {},
         "stairs": [],
         "nodes": [
+          {"node": "service", "name": "PostLetters", "id": "snow.postoffice.mail", "text": "杜宽 · 取信", "room": "snow.postoffice", "anchor": ["rel", 0.5, 0.25]},
           {
             "generated": "captions"
           }

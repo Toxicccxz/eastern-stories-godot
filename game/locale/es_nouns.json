@@ -1941,5 +1941,17 @@
 	"anciana de los wontones": ["f", "ancianas de los wontones"],
 	"vendedor de castañas": ["m", "vendedores de castañas"],
 	"wontones del mercado nocturno": ["m", "tazones de wontones del mercado nocturno"],
-	"castañas asadas con azúcar": ["f", "bolsas de castañas asadas con azúcar"]
+	"castañas asadas con azúcar": ["f", "bolsas de castañas asadas con azúcar"],
+	"Yao Tianshui": ["m", ""],
+	"Qian Jingshou": ["m", ""],
+	"Shao Xingmu": ["m", ""],
+	"gaceta": ["f", "gacetas"],
+	"cliente de la casa de té": ["m", "clientes de la casa de té"],
+	"pilar del templete": ["m", ""],
+	"pared encalada": ["f", ""],
+	"pilar de Tianqiao": ["m", ""],
+	"tablón de la Gaceta": ["m", ""],
+	"Casa de té de la Primera puerta oeste": ["f", "", "la"],
+	"Posada de la Segunda puerta oeste": ["f", "", "la"],
+	"cuarto de primera": ["m", ""]
 }
