@@ -5,7 +5,7 @@ extends RefCounted
 ## 七娘 asks the one who learned it to pole her out one night (七娘约了湖心); the night they come, the
 ## boat's 船缆 takes them out to 翠柳湖's middle (a map of its own, she there only that night); by the
 ## lamp she drops the year's spoilt knots, begins the old rule and does not finish it, and the choice:
-## 系缆 (the lamp out, dawn, a 红绳结, the move named 「系缆」 in 「解缆」's place) or 解缆 (back to the
+## 系缆 (the lamp outside, dawn, a 红绳结, the move named 「系缆」 in 「解缆」's place) or 解缆 (back to the
 ## south shore that night, her mother's old 络子, the move keeps its name); the pole before an answer
 ## takes them back with nothing chosen. Afterwards: at the well her hands stop over the knot, or the
 ## boat has a new line; whichever 陆得财 sits in 乔阴 says the same line on either side of the 福林大街
@@ -162,14 +162,20 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(ui.is_asking() and _index(ui, "系缆") >= 0 and _index(ui, "解缆") >= 0, "she asks: 系缆 or 解缆")
 	ui.confirm_prompt.choice_buttons[_index(ui, "系缆")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text == "把缆系在木桩上，留在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。", "系缆: confirm without revealing the move or the outcome")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "系好船缆，和七娘在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。", "系缆: confirm without revealing the move or the outcome")
+	_check(not _said(_recent(ui, 30), "我想听自己的"), "七娘 waits for the player's answer")
+	TestFeel.use()
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
-	_close_box(ui)
 	await MapPlaces.until_built(tree, session)
 	await _settle(tree)
+	var pages: Array[String] = TestFeel.read_pages(ui.dialogue_box)
+	TestFeel.restore()
+	_check(_said(pages, "我想听自己的") and _said(pages, "雾里只剩一点灯火") and _said(pages, "这个结，我只打过这一回"), "the boat's return keeps both the night and dawn pages")
 	_check(state.marks.get(STAYED, 0) == 1 and state.marks.get(MOORED, 0) == 1 and not state.marks.has(LEFT), "系缆: stayed")
-	_check(_said(_recent(ui, 30), "风灯灭了") and session.day_clock().phase().phase_id == &"dawn", "the lamp went out; dawn (%s)" % session.day_clock().phase().phase_id)
+	var night: Array[String] = _recent(ui, 30)
+	_check(_said(night, "守了半辈子规矩") and _said(night, "我想听自己的") and _said(night, "掀起篷帘等你"), "七娘 makes a choice of her own and invites the player in")
+	_check(_said(night, "雾里只剩一点灯火") and session.day_clock().phase().phase_id == &"dawn", "the lantern in the mist; dawn (%s)" % session.day_clock().phase().phase_id)
 	_check(_carries(session, KNOT) and not _carries(session, LUOZI), "the 红绳结, not the 络子")
 	_check(catalog.skill(SPICY).performs(&"moor", state) and not catalog.skill(SPICY).performs(&"untie", state), "「系缆」 is theirs in 「解缆」's place")
 	_check(session.active_map_id() == &"choyin.wupeng" and session.player_runtime().world_location().zone_id == BOAT, "poled back to the south shore, on the deck")
@@ -254,6 +260,7 @@ func _test_leave_broken_line(tree: SceneTree, session: WorldSessionController) -
 	await MapPlaces.until_built(tree, session)
 	await _settle(tree)
 	_check(state.marks.get(LEFT, 0) == 1 and not state.marks.has(STAYED) and not state.marks.has(MOORED), "解缆: nothing of the night")
+	_check(not _said(_recent(ui, 30), "我想听自己的") and not _said(_recent(ui, 30), "掀起篷帘等你"), "解缆: no private invitation")
 	_check(_carries(session, LUOZI) and not _carries(session, KNOT), "the 络子, not the 红绳结")
 	_check(catalog.skill(SPICY).performs(&"untie", state) and not catalog.skill(SPICY).performs(&"moor", state), "「解缆」 still theirs, not 「系缆」")
 	_check(session.active_map_id() == &"choyin.wupeng" and [&"night", &"midnight"].has(session.day_clock().phase().phase_id) and _first(session, BOAT, QINIANG) != null, "back on the south shore that night, she on her boat")

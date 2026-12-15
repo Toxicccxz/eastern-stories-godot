@@ -88,6 +88,8 @@ func _standing_in(definition_id: StringName, zone_id: StringName) -> bool:
 ## An NPC that `comes` is the act's NPC from then on (its kill, its flag).
 ## `room_act`: the steps after a choice in a room's act, run with the NPC who spoke before it (still
 ## a room's act: it may take the player to another map).
+## A paged reply stays together through a change of hour or map. It is shown after the handoff,
+## so arriving at the destination cannot dismiss the first part of the story.
 func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zone_id: StringName = &"", room_act: bool = false) -> void:
 	if act == null or _player == null:
 		return
@@ -117,6 +119,10 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 	var stage: WorldMapStaging = _map.staging
 	var staged: bool = hears and stage.directs()
 	var told: WorldMapStaging.Beat = null
+	# Capture each page while its speaker is still here and dressed for this hour. The same
+	# act settles at once, even if a later step changes map, sends the speaker home or waits.
+	var reading: bool = act.paged and hears and not staged and _map.hud() != null and GameContent.catalog().pacing().feel.shows_dialogue_box()
+	var dialogue: Array[Callable] = []
 	# The gift step whose cue its own first page took (-1: none).
 	var gift_told: int = -1
 	# 过场演出 房间动作 (DECISIONS「房间动作当过场」): a room's own scene is read whole in the dialogue
@@ -136,7 +142,11 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 			continue
 		match step.kind:
 			ScriptedAct.Kind.LINE:
-				said.append(step.line.colored(npc_name, respect))
+				var line: ColoredLine = step.line.colored(npc_name, respect)
+				if reading and npc != null:
+					dialogue.append(_map.hud().dialogue_page(npc, line))
+					continue
+				said.append(line)
 				spoken.append(said[-1].text)
 				if staged:
 					told = stage.line(step.cue, npc, room)
@@ -376,7 +386,8 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				# The options wait on the player; the steps after this one follow the one picked
 				# (DECISIONS「台上的选择」). None offered now: passed over.
 				_show(said, hears, npc, spoken)
-				if _choose(step, act.steps.slice(index + 1), npc, draw, room, greeting):
+				_show_dialogue(dialogue)
+				if _choose(step, act.steps.slice(index + 1), npc, draw, room, greeting, act.paged):
 					if marked and _map.session != null:
 						WorldStoryPresence.stage_props(_map.session, _map)
 					return
@@ -428,6 +439,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				about.append(npc)
 			stage.after(step.cue, about, npc, room, told)
 	_show(said, hears, npc, spoken)
+	_show_dialogue(dialogue)
 	if marked and not moved_away and _map.session != null:
 		WorldStoryPresence.stage_props(_map.session, _map)
 	var hud: SharedGameplayUI = _map.hud()
@@ -482,7 +494,7 @@ func _ask_questions(step: ScriptedAct.Step, index: int, truthful: bool, npc: Npc
 ## entry holds (its text after the option's); the one picked is asked first when it says so (取消 asks
 ## the options again), then its steps and `rest` run as an act of their own. Walking away (走开) ends it
 ## with nothing done. Whether anything was offered (none: the act goes on past the step).
-func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName, greeting: bool = true) -> bool:
+func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRuntimeState, draw: Callable, room: StringName, greeting: bool, paged: bool) -> bool:
 	var hud: SharedGameplayUI = _map.hud()
 	# Nobody to ask: the act stops here, as a `questions` step does (nothing is chosen for the player).
 	if hud == null or _player == null:
@@ -504,7 +516,7 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 		offered.append(option)
 	if offered.is_empty():
 		return false
-	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room, greeting)
+	var again: Callable = func() -> void: _choose(step, rest, npc, draw, room, greeting, paged)
 	hud.ask_choices(npc, step.flag, texts, func(chosen: int) -> void:
 		var index: int = clampi(chosen, 0, offered.size() - 1)
 		if greyed.has(index):
@@ -517,6 +529,7 @@ func _choose(step: ScriptedAct.Step, rest: Array[ScriptedAct.Step], npc: NpcRunt
 			# TRANSLATORS: what the player chose ({option}), in 消息.
 			hud.append_log_lines([TranslationServer.translate("你选了：{option}").format({"option": TranslationServer.translate(option.text)})])
 			var next := ScriptedAct.new()
+			next.paged = paged
 			next.steps.append_array(option.steps)
 			next.steps.append_array(rest)
 			if not next.steps.is_empty():
@@ -558,6 +571,12 @@ func move_player(zone_id: StringName, point_id: StringName) -> bool:
 	if _map.session == null:
 		return false
 	return _map.session.handoff_led(zone.map_id, zone.zone_id, zone.combat_location_id, point_id).succeeded()
+
+
+func _show_dialogue(dialogue: Array[Callable]) -> void:
+	for show_page: Callable in dialogue:
+		show_page.call()
+	dialogue.clear()
 
 
 func _show(said: Array[ColoredLine], hears: bool, npc: NpcRuntimeState, spoken: Array[String]) -> void:

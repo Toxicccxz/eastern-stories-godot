@@ -486,6 +486,12 @@ func scene_held() -> bool:
 	return _scene_held
 
 
+## Its marks and gifts are already in the world, its unread pages cannot be saved.
+func reading_act() -> bool:
+	var hud: SharedGameplayUI = shared_ui()
+	return hud != null and hud.dialogue_box != null and hud.dialogue_box.telling(WorldDialogueBox.PAGED_ACT)
+
+
 func _sync_walk_pause() -> void:
 	var map: WorldMapController = active_map() as WorldMapController
 	if map != null and map.player_body != null:
