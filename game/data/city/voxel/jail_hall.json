@@ -1,0 +1,20 @@
+{
+  "indoor": true,
+  "cutaway_rooms": true,
+  "camera_size": 22,
+  "note": "监狱前厅 · 旧铁栅与犯由簿",
+  "palette": {"wood": ["754532", "774330", "6c3929", "814931"], "wall": "5e6059"},
+  "light": {"carried": {"color": "ffd9a0", "range": 6.0, "attenuation": 1.3, "day": 0.0, "night": 0.5}},
+  "props": [
+    {"kind": "window", "at": [-162, -224], "size": [64, 16]},
+    {"kind": "window", "at": [145, -224], "size": [64, 16]},
+    {"kind": "hanging_lantern", "at": [-196, -110], "elevation": -0.4, "paper": "d89045:glow"},
+    {"kind": "hanging_lantern", "at": [-196, 100], "elevation": -0.4, "paper": "d89045:glow"},
+    {"kind": "hanging_lantern", "at": [168, -110], "elevation": -0.4, "paper": "d89045:glow"},
+    {"kind": "hanging_lantern", "at": [168, 100], "elevation": -0.4, "paper": "d89045:glow"},
+    {"kind": "straw_patch", "at": [239, 148], "size": [144, 72]},
+    {"kind": "window", "at": [-368, -8], "size": [64, 16], "rotation": 90}
+  ],
+  "wall_looks": [{"rect": [-440, -278, 428, 271], "style": "plaster", "wall": "5e6059"}],
+  "life": {"city.jail": {"hangings": ["plaques", "banner_cloth"], "ambience": [{"kind": "moths"}]}}
+}

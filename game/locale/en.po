@@ -49237,3 +49237,420 @@ msgstr "Jianghu Record"
 
 msgid "有你的信。"
 msgstr "There’s a letter for you."
+
+msgid "一双白眉垂到眼角，手里捻着一支光板竹签，签上一个字也没有。\n"
+msgstr "White brows droop to the corners of his eyes. He turns a smooth bamboo slip between his fingers, not a word on it.\n"
+
+msgid "一径入迷阵，回头也是路。青石村外，记牢来时的脚印。"
+msgstr "One path leads into the Trigram Maze. The way back is a path too. Outside Bluestone Village, mind the tracks you leave."
+
+msgid "一支签要{fee}文。你摸了摸钱袋，还是先放下了。"
+msgstr "A fortune costs {fee} wen. You feel your purse and put the cup down for now."
+
+msgid "一筒竹签，签尾刻着小小的地名。"
+msgstr "A cup of bamboo slips, each with a place name carved in tiny strokes at one end."
+
+msgid "三年换一遍台板。底下这根梁，还是我当小兵那年抬来的。"
+msgstr "We change the boards every three years. That beam underneath, I helped carry it here the year I joined up."
+
+msgid "三胜、六胜、九胜，各得一号。挂上会换下旧称谓。"
+msgstr "A title at three wins, another at six, one more at nine. Wearing one replaces your present title."
+
+msgid "三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"
+msgstr "A title at three wins, six and nine. Not a wen in it, but there are a few lessons worth putting to paper."
+
+msgid "上香"
+msgstr "Offer Incense"
+
+msgid "乔阴县南门广场，寻那位掌勺的。"
+msgstr "South Gate Square, Tallshade County. Look for the man with the ladle."
+
+msgid "乔阴城外望姑射，砾石路上有断碑。"
+msgstr "Look toward Mount Guye from outside Tallshade. A broken stone tablet stands on Pebble Road."
+
+msgid "乔阴曼雩台。若已进京，到相国府厅里去找。"
+msgstr "Rain Dance Terrace, Tallshade. If he has gone to the Capital, try the hall at the Chancellor's House."
+
+msgid "乔阴有个年轻人，心事比荷包还沉。替他问个明白。"
+msgstr "A young man in Tallshade carries a care heavier than his purse. Ask him what weighs on his mind."
+
+msgid "九帖尽销。你的名牌挂在最高处。"
+msgstr "All nine challenges are settled. Your name hangs at the top."
+
+msgid "九帖登顶"
+msgstr "Champion of Nine Bouts"
+
+msgid "书办呵了一口气，拿袖子擦去名牌上的浮土。\n"
+msgstr "The clerk breathes on a nameplate and wipes the dust off with his sleeve.\n"
+
+msgid "书办验过胜帖，把你的名牌往上挪了一格。"
+msgstr "The clerk checks your proof of victory and moves your name up one place."
+
+msgid "书窗半掩，束脩几何？去问雪亭镇的魏无极。"
+msgstr "A scholar's window stands half shut. What does he charge? Ask Wei Wuji in Snow Pavilion."
+
+msgid "京师有园独无门庭，荒草里走一遭，也算访旧。"
+msgstr "In the Capital a garden stands without a gate. Walk its rank grass and pay the past a visit."
+
+msgid "他一根根扳着脚趾头。还差一回，才好跟你讲下一桩。"
+msgstr "He counts off his toes. One more time and I'll tell you the next one."
+
+msgid "他盘腿坐在铁栅后，露在草席外头的十根脚趾，一根一根地在数数。\n"
+msgstr "He sits cross-legged behind the bars, counting off the ten toes that stick out past his straw mat.\n"
+
+msgid "他自己说，有十回是让人冤枉的。我问他第十一回呢，他笑了。"
+msgstr "He says they got the wrong man ten times. I asked him about the eleventh. He laughed."
+
+msgid "你把木牌放回槽里。\n"
+msgstr "You slip the wooden nameplate back into its groove.\n"
+
+msgid "你把签筒轻轻搁回原处。\n"
+msgstr "You set the cup of fortune sticks gently back in place.\n"
+
+msgid "你拈起一炷断香，借余火点了。烟向北飘过门槛，老槐树上落下几朵小白花。\n"
+msgstr "You pick up a broken stick of incense and light it from the embers. Smoke drifts north over the threshold. A few little white flowers fall from the old scholar tree.\n"
+
+msgid "你挣得了「{title}」。想换称谓时，可在榜前挑选。"
+msgstr "You've earned the title \"{title}\". You can change titles at the board whenever you like."
+
+msgid "你换上了榜上挣来的称号。\n"
+msgstr "You take the title you earned on the board.\n"
+
+msgid "先去淳风武馆书房、内院。若已另立北宗，到绮云镇口找她。"
+msgstr "Try the study and the Inner Court at Pure Wind Hall first. If the North Branch has split off, look for her at the entrance to Cloudweave Town."
+
+msgid "先在榜前领帖，切磋才算数。"
+msgstr "Take a challenge slip from the board first or the bout won't count."
+
+msgid "入淳风武馆，莫只抬头看拳脚，也看看兵器储藏室的盾。"
+msgstr "At Pure Wind Hall, look beyond the flying fists and feet. See the shields in the armory too."
+
+msgid "六帖连捷"
+msgstr "Six Victories Running"
+
+msgid "兵部武选司较技榜。只许切磋，点到为止。"
+msgstr "Sparring Board of the Bureau of Military Selection, Ministry of War. Friendly bouts only, a touch and no more."
+
+msgid "出路"
+msgstr "Way Out"
+
+msgid "刑场空地"
+msgstr "Execution Ground Clearing"
+
+msgid "初登较技榜"
+msgstr "Newly Ranked"
+
+msgid "到老松岭，莫只看树梢。低头细辨树干上的刀痕。"
+msgstr "On Old Pine Ridge, look past the treetops. Lower your eyes to the cuts in the bark."
+
+msgid "南门那个举子，盘缠丢过一回。去笔墨铺门口瞧瞧，他还缺什么。"
+msgstr "That candidate at the South Gate lost his travel money once. Go by the Brush and Ink Shop and see what else he needs."
+
+msgid "古槐的根拱起了两块青砖。大铜炉里香灰积得半尺厚，东边一口钟，一条旧绳子垂到人手可及的地方。往北上三级石阶，是护国寺的大殿。\n"
+msgstr "Roots of an old scholar tree have heaved up two blue bricks. Ash lies half a foot deep in the great bronze censer. To the east, a frayed bell rope hangs within reach. Three stone steps north lead to the main hall of Huguo Temple.\n"
+
+msgid "右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n"
+msgstr "A hard callus marks the middle finger of his right hand. He draws nine thin wooden nameplates from his sleeve and slides them into the grooves in order.\n"
+
+msgid "同道啊。那举子的盘缠，摸起来沉不沉？"
+msgstr "Ah, one of my own! How heavy did that candidate's purse feel in your hand?"
+
+msgid "和老周使的是同一路刀。陈剑秋却敢把步子迈满，直叫人忘了还有退路。"
+msgstr "The same blade work as Old Zhou's. But Chen Jianqiu takes the full stride, and you forget there's room to retreat."
+
+msgid "土场子晒得发白，旗绳一下一下敲着杆子。台板间钻出几茎细草，台下散着几粒瓜子壳。平日里，只有个老卒看场。\n"
+msgstr "The earth is bleached white in the sun. A rope taps against the flagpole, over and over. Grass sprouts between the boards of the platform. A few melon seed shells lie scattered below. Most days an old soldier keeps watch alone.\n"
+
+msgid "安敦让出半边身子，露出一处空隙。剑却恰好从那处出来。"
+msgstr "Andun turned half aside, leaving an opening. Out of that very opening came his sword."
+
+msgid "寺前院"
+msgstr "Temple Forecourt"
+
+msgid "将军案上一方印，问一声印鉴，听他怎么说。"
+msgstr "A seal rests on the general's desk. Ask about the seal and hear what he says."
+
+msgid "少年出拳，总爱先把肩头抬高半寸。几趟下来，我先看见的是那半寸。"
+msgstr "Before every punch the lad would lift his shoulder half an inch. After a few exchanges, that half inch was the first thing I saw."
+
+msgid "帖子在你手中。找本人切磋，胜了回来交帖。"
+msgstr "You have the challenge slip. Find your opponent and spar, then bring the slip back when you've won."
+
+msgid "彩头"
+msgstr "Prize"
+
+msgid "怡红院上听弦索。上得二楼，问李师师如何学艺。"
+msgstr "Strings sound from the upper floor of Red Delight House. Go up and ask Li Shishi how to learn her art."
+
+msgid "惯窃"
+msgstr "Habitual Thief"
+
+msgid "我自己的。问我往哪里去，我还没想好。"
+msgstr "My own. If you ask where I am bound, I have yet to decide."
+
+msgid "护国寺大殿"
+msgstr "Huguo Temple Main Hall"
+
+msgid "挂上「九帖登顶」。"
+msgstr "Wear \"Champion of Nine Bouts\"."
+
+msgid "挂上「六帖连捷」。"
+msgstr "Wear \"Six Victories Running\"."
+
+msgid "挂上「初登较技榜」。"
+msgstr "Wear \"Newly Ranked\"."
+
+msgid "挑一个挣来的称号。"
+msgstr "Choose an earned title."
+
+msgid "振远镖局门前草，春风吹了又生。问问陈剑秋，可还记得陈天星？"
+msgstr "Spring brings fresh grass to the door of Far-Road Escorts. Ask Chen Jianqiu if he still remembers Chen Tianxing."
+
+msgid "揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"
+msgstr "Take a slip, find your opponent where it says and come back when you win. Only the current bout counts. One place at a time."
+
+msgid "改日再来。"
+msgstr "Come back another day."
+
+msgid "放回去。"
+msgstr "Put it back."
+
+msgid "既有武选司的帖子，咱们点到为止。"
+msgstr "With a slip from the Bureau of Military Selection, a touch will do."
+
+msgid "早川直义收刀比拔刀还慢。刀入鞘前，谁也没敢先低头行礼。"
+msgstr "Hayakawa Naoyoshi sheathed his blade even more slowly than he drew it. Until it was home, neither of us dared bow first."
+
+msgid "有事那天，天不亮就有人来占地儿。你瞧今儿，蚂蚁都走得从容。"
+msgstr "On the day, they come before dawn to claim a place. Just look at it today. Even the ants take their time."
+
+msgid "有人摇出一支签，照着走了三年。有人一个字也没看懂，出门便撞见了。"
+msgstr "One man drew a slip and followed it for three years. Another could not read a word and walked straight into his fortune outside the gate."
+
+msgid "木台"
+msgstr "Wooden Platform"
+
+msgid "本轮对手：{npc}"
+msgstr "This round's opponent: {npc}"
+
+msgid "李火狮一声喝，满院都听得见。那记柳家拳倒先于喝声到了。"
+msgstr "You could hear Li Huoshi's shout across the yard. His Liu Family Fist got there first."
+
+msgid "柳绘心说了一句「当心」。话音落时，剑尖已经在原处了。封山剑法的回势也要看。"
+msgstr "\"Watch out,\" said Liu Huixin. By the last word the point was back where it began. In Empty Mountain Sword, watch the return as well."
+
+msgid "榜上木牌随风轻响。\n"
+msgstr "The wooden nameplates on the board click softly in the wind.\n"
+
+msgid "欲知芳绫旧事，先向傍厅寻蓝雨梅。"
+msgstr "To hear Fangling's story, seek Lan Yumei in the Side Hall."
+
+msgid "武选司书办"
+msgstr "Clerk of the Bureau of Military Selection"
+
+msgid "殿里十文一签。若是旧相识的事，师父就替你把签挑了出去。"
+msgstr "Ten wen a slip in the hall. The master sets aside the ones that tell of things you already know."
+
+msgid "求一支签（十文）。"
+msgstr "Draw a fortune (10 wen)."
+
+msgid "求签"
+msgstr "Draw a Fortune"
+
+msgid "犯由簿"
+msgstr "Prison Register"
+
+msgid "犯由簿 · 看一眼"
+msgstr "Prison Register · Glance Inside"
+
+msgid "狱卒把钥匙拢在掌心，铁栅后头立刻没了声响。\n"
+msgstr "The jailer closes his hand around his keys. The noise behind the bars stops at once.\n"
+
+msgid "狱卒按住簿子，摇了摇头。\n"
+msgstr "The jailer plants a hand on the register and shakes his head.\n"
+
+msgid "狱卒欠了欠身，掀开一页。密密麻麻的小字里夹着一张条子：「隘口解回的逃夫，仍归隘口收管。」\n"
+msgstr "The jailer bows slightly and turns a page. Tucked among the cramped lines is a note. \"The runaway laborer returned to the pass remains in the custody of the pass garrison.\"\n"
+
+msgid "玉沉青石，村中长者记得它。当面问一声玉佩。"
+msgstr "Jade lies deep in blue stone. The village elder remembers. Ask him about the jade pendant."
+
+msgid "玉螺湖中有客，见首未必见尾。"
+msgstr "Jade Conch Lake has a guest whose head you may see, but scarcely its tail."
+
+msgid "玉螺湖村采花人，认得一个叫小娟的姑娘。"
+msgstr "The little flower girl in Jade Conch Village knows a girl named Xiaojuan."
+
+msgid "玉螺湖边瓜儿甜。瓜农的眼，比瓜藤伸得远。"
+msgstr "Sweet melons grow by Jade Conch Lake. The grower's eye reaches farther than the vines."
+
+msgid "瓢儿张腕子一翻，颇像在锅里颠菜。手指没动，掌心先换了方向。"
+msgstr "Ladle Zhang turned his wrist as if tossing greens in a wok. His palm had already turned before his fingers stirred."
+
+msgid "番坊铁盾会。会馆若已空了，去码头找。"
+msgstr "Iron Shield Guild, Foreign Quarter. If the hall is empty, try the docks."
+
+msgid "番坊鬼笠馆，进门上板地。"
+msgstr "Ghost Hat Hall in the Foreign Quarter. Step inside onto the wooden floor."
+
+msgid "白签"
+msgstr "Blank Slip"
+
+msgid "监狱前厅"
+msgstr "Prison Entry Hall"
+
+msgid "看一眼"
+msgstr "Glance Inside"
+
+msgid "看名次和去处。"
+msgstr "See ranks and whereabouts."
+
+msgid "看场老卒"
+msgstr "Old Soldier on Watch"
+
+msgid "看雪亭驿的榜，找不到差事就来这儿？这儿的纸也是从那边抄的。"
+msgstr "No work on the board at Snow Pavilion Post Station, so you came here? We copy ours from theirs."
+
+msgid "知客僧把断香一根根扶直，插在铜炉边沿。\n"
+msgstr "The Guest Monk straightens the broken incense sticks one by one and plants them along the rim of the bronze censer.\n"
+
+msgid "福林酒楼里，武官喝到兴头上，且问他城里有何传闻。"
+msgstr "At Fulin Tavern, when the officer warms to his wine, ask what rumors are going about town."
+
+msgid "窗眼高得够不着，灯烟把梁熏黑了。书案上摊着一本犯由簿，旁边贴了官府悬赏。铁栅里一双眼睛打量着来人。\n"
+msgstr "The window is out of reach. Lamp smoke has blackened the rafters. A prison register lies open on the desk beside the wanted notices. A pair of eyes behind iron bars takes the measure of each arrival.\n"
+
+msgid "竹林深处石室凉，柜里一只书匣，铜皮比纸厚。"
+msgstr "Deep in the bamboo grove a stone chamber lies cool. On a shelf, a book box in a bronze skin thicker than paper."
+
+msgid "筒里剩的签，都是你走过的路了。钱收回去吧。"
+msgstr "The slips left in the cup all lead down roads you have traveled. Keep your money."
+
+msgid "签筒"
+msgstr "Fortune Cup"
+
+msgid "签筒 · 求签"
+msgstr "Fortune Cup · Draw a Fortune"
+
+msgid "绮云镇口有人拦路，先问一句买路钱。"
+msgstr "If someone bars your way into Cloudweave Town, ask about the toll first."
+
+msgid "绮云镇镖局。若在押镖，就找随车的老周。"
+msgstr "Escort Agency, Cloudweave Town. If Old Zhou is on escort duty, look for him beside the cart."
+
+msgid "绮云镇镖局，找陈总镖头。"
+msgstr "Escort Agency, Cloudweave Town. Ask for Escort Chief Chen."
+
+msgid "老卒屈指敲敲台板，侧耳听里面有没有虫。\n"
+msgstr "The old soldier raps the boards with his knuckles and cocks an ear for woodworm.\n"
+
+msgid "老周走镖走惯了，脚下总给车辕留着地方。春风快意刀到了他手里，收得格外早。"
+msgstr "Old Zhou's feet always leave room for the shafts of a cart, a habit of the escort trade. In his hands Spring Blade draws back early."
+
+msgid "老和尚"
+msgstr "Old Monk"
+
+msgid "老和尚拿袖口擦了擦手里的白签。\n"
+msgstr "The old monk rubs the blank slip with his cuff.\n"
+
+msgid "老松岭南坡，拨开灌木听水声，石潭边上有字看。"
+msgstr "Part the brush on the south slope of Old Pine Ridge and listen for water. There is writing by the rock pool."
+
+msgid "老松深处石洞寒，白骨身边尚留半卷书。"
+msgstr "A cold cave deep among the old pines. Half a book remains beside a skeleton."
+
+msgid "老衲只认得几个字。庙里的拳脚，就数扫地时那一脚踢得远。"
+msgstr "This old monk knows only a handful of characters. Of all the kicks in this temple, the one that sends the sweepings flying goes farthest."
+
+msgid "胜帖在手。选「领帖或交帖」便可升榜。"
+msgstr "You have proof of victory. Choose \"Take or turn in a slip\" to move up."
+
+msgid "腰带上挂了一串长短不齐的钥匙。他把簿子反扣在案上，手掌还捂着书角。\n"
+msgstr "Keys of all lengths hang in a bunch at his belt. He lays the register facedown, palm still covering one corner.\n"
+
+msgid "茶凉一局未分明。上绮云香茗坊二楼，找弈者下一盘棋。"
+msgstr "The tea grows cold with the game still in the balance. Go upstairs at Sweetleaf Teahouse in Cloudweave and try a game with the Go Player."
+
+msgid "草鞋上全是白土。老卒拿半截枯枝，蹲在木台底下逗一队蚂蚁绕路。\n"
+msgstr "White dust cakes his straw sandals. Crouched by the platform, the old soldier teases a line of ants into a detour with half a dead twig.\n"
+
+msgid "袖口沾着香灰，怀里一把半长不短的线香。他把断的也挑出来，另扎一束。\n"
+msgstr "Incense ash dusts his cuffs. In his arms he holds sticks of all lengths. He picks out even the broken ones and ties them in a bundle of their own.\n"
+
+msgid "较技 · {npc}"
+msgstr "Sparring · {npc}"
+
+msgid "较技榜"
+msgstr "Sparring Board"
+
+msgid "较技榜 · 看榜"
+msgstr "Sparring Board · Read"
+
+msgid "较技榜 · 自上而下"
+msgstr "Sparring Board · Highest First"
+
+msgid "逃夫"
+msgstr "Runaway Laborer"
+
+msgid "那人一笑。要问先生在哪儿教人认字，雪亭镇有个魏无极。先学会认自己的名字，省得画押。"
+msgstr "The man grins. Want someone to teach you your letters? There's Wei Wuji in Snow Pavilion. Learn your own name first, save yourself making a mark."
+
+msgid "那双眼往榜上一瞟。去青石官道讨生活的人，几个不是从这张纸上认的路？"
+msgstr "The eyes flick toward the board. How many who make a living on Bluestone Road first found their way there on that scrap of paper?"
+
+msgid "金漆从佛像膝头剥落了一小片。供案上几枝白花，案前蒲团中间的草茎都跪断了。西侧的功德箱旁，一筒竹签摇得沙沙地响。\n"
+msgstr "A flake of gilt has come off the Buddha's knee. A few white flowers stand on the altar. Knees have broken the straw at the heart of every cushion. Beside the offering box to the west, bamboo slips rustle in a cup.\n"
+
+msgid "铁栅"
+msgstr "Iron Bars"
+
+msgid "铁栅后有人轻轻叫了一声。狱卒一回头，那人已经睡熟了。\n"
+msgstr "Someone calls softly behind the bars. By the time the jailer turns, the man is fast asleep.\n"
+
+msgid "铁栅横在当中。那人笑着往里缩了缩。"
+msgstr "Iron bars stand between you. The man grins and draws back."
+
+msgid "铁栅里伸出两根手指，往东一指。天桥人挤人，过桥先把钱袋挪到前头。"
+msgstr "Two fingers poke through the bars, pointing east. The Tianqiao's always packed. Swing your purse around in front before you cross."
+
+msgid "铜炉"
+msgstr "Bronze Censer"
+
+msgid "铜炉 · 上香"
+msgstr "Bronze Censer · Offer Incense"
+
+msgid "隔栅搭话"
+msgstr "Talk through the Bars"
+
+msgid "雪亭镇上寻先生，问问淳风武馆那位门房的来历。"
+msgstr "Seek the teacher in Snow Pavilion. Ask how the gatekeeper came to Pure Wind Hall."
+
+msgid "雪亭镇，淳风武馆教练场。找一位武馆弟子即可。"
+msgstr "Pure Wind Hall Training Ground, Snow Pavilion. Any hall disciple will do."
+
+msgid "雪亭镇，淳风武馆教练场。持帖报上武选司的名号。"
+msgstr "Pure Wind Hall Training Ground, Snow Pavilion. Show your slip and name the Bureau of Military Selection."
+
+msgid "雪亭驿和这儿抄的是同一块榜。你接走一张，那头也就揭了。"
+msgstr "We copy the same board here and at Snow Pavilion Post Station. Take a notice here and down it comes over there."
+
+msgid "领帖或交帖。"
+msgstr "Take or turn in a slip."
+
+msgid "风送泉声入夜深。去曼雩台，听听风泉之剑的来历。"
+msgstr "Wind carries the sound of a spring deep into the night. Go to Rain Dance Terrace and hear the story of the Windspring Sword."
+
+msgid "香在炉边，自取一炷。香油钱随心，进殿有功德箱。"
+msgstr "Help yourself to a stick by the censer. Give what you like. There is an offering box in the hall."
+
+msgid "香油钱随意，功德箱在北边殿里。\n"
+msgstr "Give what you like. The offering box is in the hall to the north.\n"
+
+msgid "骆云舟折扇轻轻一点，先叫人看错了远近。小步玄剑的小，原来在脚底下。"
+msgstr "One tap of Luo Yunzhou's fan threw off my sense of distance. The small steps in Lesser Mystic Step Sword were right there underfoot."
+
+msgid "黄石隘口拿的人，关在隘口。往这儿递什么饭？"
+msgstr "Anyone caught at Yellow Rock Pass stays at the pass. Why bring food here?"
+
+msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
+msgstr "At Yellow Rock Pass a man commands troops from a tent. Ask him about the pass."

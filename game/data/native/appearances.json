@@ -1,5 +1,11 @@
 {
   "people": {
+    "native.npc.city_greeter": {"note": "知客僧，京师·四地", "coat": "566f78", "pants": "36587a", "skin": "eec39f", "hair": "cbb9a6", "hair_style": "bald", "waist": "none", "prop": "none", "height": "standard", "build": "standard", "shoes": "dark"},
+    "native.npc.city_elder": {"note": "老和尚，京师·四地", "coat": "95623a", "pants": "4d5c62", "skin": "e2b899", "hair": "e2b899", "hair_style": "bald", "headwear": "none", "beard": "chin_three", "waist": "sash", "prop": "staff", "prop_color": "d49f5d", "accent": "75030e", "height": "standard", "build": "slim", "shoes": "dark"},
+    "native.npc.city_gaoler": {"note": "狱卒，京师·四地", "coat": "444042", "pants": "101216", "skin": "cfa178", "hair": "1a191a", "hair_style": "topknot", "headwear": "helmet", "headwear_color": "4f4a45", "beard": "none", "waist": "belt", "prop": "sword_waist", "prop_color": "3a2a22", "accent": "712f2d", "extras": ["armor"], "armor_color": "3a3836", "height": "standard", "build": "standard", "shoes": "dark"},
+    "native.npc.city_pilferer": {"note": "惯窃，京师·四地", "coat": "726555", "pants": "4c463c", "skin": "d8a87c", "hair": "221c1a", "hair_style": "topknot", "headwear": "none", "beard": "none", "waist": "belt", "accent": "b99865", "height": "standard", "build": "slim", "shoes": "dark", "headwear_color": "5a5248"},
+    "native.npc.city_watch": {"note": "看场老卒，京师·四地", "coat": "675744", "pants": "101216", "skin": "cfa178", "hair": "988876", "hair_style": "topknot", "headwear": "cloth_cap", "headwear_color": "4f4a45", "beard": "chin_three", "waist": "belt", "prop": "none", "prop_color": "3a2a22", "accent": "712f2d", "extras": [], "armor_color": "3a3836", "height": "standard", "build": "standard", "shoes": "dark"},
+    "native.npc.city_clerk": {"note": "武选司书办，京师·四地", "coat": "314d58", "pants": "5a5a60", "skin": "e0b890", "hair": "3a3430", "hair_style": "topknot", "headwear": "cloth_cap", "beard": "chin_three", "waist": "belt", "accent": "b99865", "height": "standard", "build": "slim", "shoes": "dark", "headwear_color": "3a3a44"},
     "native.npc.bai_daozhang": {
       "note": "白道长：须眉皆白的老道士，道袍洗得发灰，臂弯里搭一柄拂尘（主线序章）；立绘 Muse 2026-11-05",
       "coat": "aba09f", "pants": "626b78", "skin": "f4c5ab", "hair": "f5ecdd",

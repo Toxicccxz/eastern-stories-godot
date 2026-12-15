@@ -199,7 +199,7 @@ func refresh_live_state() -> void:
 	# will not let the player fight.
 	_ui.spar_button.disabled = (
 		not target_available or not player_available or not selected_target.definition().can_speak()
-		or selected_target.definition().dealings().is_fight_deferred()
+		or not GameContent.catalog().ladder.may_ask(_player.state, selected_target.definition())
 	)
 	# ask.c: the same speakers, who must be here (present()).
 	_ui.ask_button.disabled = not player_available or not selected_npc_askable()

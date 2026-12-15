@@ -49,6 +49,7 @@ var _epilogues: Dictionary[StringName, EpilogueDefinition] = {}
 var _conditions: Dictionary[String, JournalEntryDefinition] = {}
 ## Native (势力线; DECISIONS「势力名册」): the 声望 page's houses, in authored order.
 var _factions: Array[FactionDefinition] = []
+var _ladder := SparLadder.new()
 var _readings: Array[ReadingDefinition] = []
 var _codex_topics: Array[CodexTopicDefinition] = []
 ## 新手提示 (tips.json), in the order authored.
@@ -204,6 +205,8 @@ func add_document(document: Variant, origin: String) -> void:
 		if _epilogues.has(epilogue.epilogue_id):
 			record.fail("id", "duplicate epilogue '%s'" % epilogue.epilogue_id)
 		_epilogues[epilogue.epilogue_id] = epilogue
+	for record: ContentRecordReader in reader.children("spar_ladder"):
+		_ladder.add(record)
 	for record: ContentRecordReader in reader.children("readings"):
 		_readings.append(ReadingDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("codex_topics"):
@@ -321,6 +324,8 @@ func build() -> ContentCatalog:
 	catalog.set_quest_tiers(_quest_tiers)
 	catalog.set_quest_mercy(_quest_mercy)
 	catalog.set_journal(_journal_chains, _codex_topics)
+	_ladder.validate(_npcs, _skills, _errors)
+	catalog.ladder = _ladder
 	catalog.set_readings(_readings)
 	catalog.set_story_quests(_story_quests)
 	catalog.set_epilogues(_epilogues)

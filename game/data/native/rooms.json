@@ -198,6 +198,10 @@
 		},
 		{"id": "native:city/teahouse", "short": "西一门茶馆", "long": "铜壶嘴上冒着一线白汽。窗下有人夹着帖子说话，几张茶桌一圈圈朝着北边的书案，案上一块枣木，磨得油亮。靠门的炉子上煨着一壶浓茶。\n", "outdoors": false, "exits": {"south": "es2:d/city/westdoor1"}},
 		{"id": "native:city/inn", "short": "西二门客栈", "long": "柜上摊着一本发了毛的店簿，门边堆着关外来的行李。几条腿脚不齐的板凳围着饭桌，西北角一架木梯通往楼上，踩上去便吱呀响。\n", "outdoors": false, "exits": {"south": "es2:d/city/westdoor2", "up": "native:city/guestroom"}},
-		{"id": "native:city/guestroom", "short": "客栈上房", "long": "窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n", "outdoors": false, "exits": {"down": "native:city/inn"}}
+		{"id": "native:city/guestroom", "short": "客栈上房", "long": "窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n", "outdoors": false, "exits": {"down": "native:city/inn"}},
+		{"id": "native:city/huguo", "short": "寺前院", "long": "古槐的根拱起了两块青砖。大铜炉里香灰积得半尺厚，东边一口钟，一条旧绳子垂到人手可及的地方。往北上三级石阶，是护国寺的大殿。\n", "outdoors": true, "exits": {"south": "es2:d/city/street15", "east": "es2:d/city/street16", "north": "native:city/dadian"}},
+		{"id": "native:city/dadian", "short": "护国寺大殿", "long": "金漆从佛像膝头剥落了一小片。供案上几枝白花，案前蒲团中间的草茎都跪断了。西侧的功德箱旁，一筒竹签摇得沙沙地响。\n", "outdoors": false, "exits": {"south": "native:city/huguo"}},
+		{"id": "native:city/jail", "short": "监狱前厅", "long": "窗眼高得够不着，灯烟把梁熏黑了。书案上摊着一本犯由簿，旁边贴了官府悬赏。铁栅里一双眼睛打量着来人。\n", "outdoors": false, "exits": {"north": "es2:d/city/street13"}},
+		{"id": "native:city/field", "short": "刑场", "long": "土场子晒得发白，旗绳一下一下敲着杆子。台板间钻出几茎细草，台下散着几粒瓜子壳。平日里，只有个老卒看场。\n", "outdoors": true, "exits": {"north": "es2:d/city/street12"}}
 	]
 }

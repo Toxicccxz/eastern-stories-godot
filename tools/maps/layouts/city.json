@@ -1,7 +1,93 @@
 {
   "maps": {
+    "jail": {
+      "file": "jail_hall.tscn",
+      "note": "监狱前厅 · 旧铁栅与犯由簿",
+      "draw": {
+        "technique": "interior",
+        "building": "shop",
+        "rooms": {"city.jail": {"floor": "floor_wood", "wall": "wall_wood", "size": "hall", "life": {"use": "post", "seed": 379}}},
+        "props": [
+          ["blocked", "city.jail", ["rel", 0.19, 0.34], 3.9, 1.45, {"look": {"kind": "writing_desk"}}],
+          ["blocked", "city.jail", ["rel", 0.08, 0.12], 2.8, 1, {"look": {"kind": "bookcase", "books": 24}}],
+          ["blocked", "city.jail", ["rel", 0.17, 0.84], 2, 1, {"look": {"kind": "chest_stack"}}],
+          ["blocked", "city.jail", ["rel", 0.4, 0.84], 4, 1, {"look": {"kind": "bench"}}],
+          ["blocked", "city.jail", ["rel", 0.8, 0.08], 4, 0.6, {"look": {"kind": "board"}}],
+          ["blocked", "city.jail", ["rel", 0.83, 0.61], 7.5, 0.48, {"look": {"kind": "barred_door", "height": 1.8}}],
+          ["blocked", "city.jail", ["rel", 0.665, 0.72], 0.48, 3, {"look": {"kind": "barred_door", "height": 1.8, "rotation": 90}}],
+          ["blocked", "city.jail", ["rel", 0.937, 0.9], 1, 1, {"look": {"kind": "crocks", "seed": 14}}]
+        ],
+        "placed": {"city.jail.gaoler.1": ["city.jail", ["rel", 0.205, 0.21]], "city.jail.pilferer.1": ["city.jail", ["rel", 0.808, 0.71]]},
+        "doors": {"city.jail.north": "north"},
+        "reach_from": "JailEntry"
+      },
+      "scene": {
+        "style": "map",
+        "root": "JailHouse",
+        "map": "city.jail_hall",
+        "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/city/voxel/jail_hall.json"},
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {"Rect_64_32": [64, 32], "Rect_32_64": [32, 64], "Rect_32_32": [32, 32], "StairsShape": [48, 48], "AltarShape": [128, 96]},
+        "stairs": [],
+        "nodes": [
+          {"generated": "captions"},
+          {"node": "service", "name": "BountyDesk", "id": "city.jail.bounty", "text": "官府悬赏", "room": "city.jail", "anchor": ["rel", 0.8, 0.08]},
+          {"node": "service", "name": "LedgerDesk", "id": "city.jail.ledger", "text": "犯由簿 · 看一眼", "room": "city.jail", "anchor": ["rel", 0.21, 0.34]},
+          {"node": "service", "name": "BarsDesk", "id": "city.jail.bars", "text": "隔栅搭话", "room": "city.jail", "anchor": ["rel", 0.81, 0.61]}
+        ],
+        "zones": [{"generated": "zones"}],
+        "spawn_points": [{"generated": "markers"}],
+        "interactions": []
+      }
+    },
+    "huguo": {
+      "file": "huguo_hall.tscn",
+      "note": "护国寺 · 槐阴下的前院与北殿",
+      "draw": {
+        "technique": "interior",
+        "building": "shop",
+        "rooms": {"city.huguo": {"floor": "floor_yard", "wall": "wall", "size": "yard", "life": {"use": "front_yard", "seed": 374}}, "city.dadian": {"floor": "floor_wood", "wall": "wall_wood", "size": "hall", "life": {"use": "temple", "seed": 377}}},
+        "props": [
+          ["blocked", "city.huguo", ["rel", 0.5, 0.38], 2.4, 2, {"look": {"kind": "incense_burner", "lit": true, "tall": true}}],
+          ["blocked", "city.huguo", ["rel", 0.82, 0.24], 2.5, 2.5, {"look": {"kind": "temple_bell"}}],
+          ["blocked", "city.huguo", ["rel", 0.17, 0.25], 3, 3, {"look": {"kind": "great_tree"}}],
+          ["blocked", "city.huguo", ["rel", 0.21, 0.68], 4, 0.9, {"look": {"kind": "bench"}}],
+          ["blocked", "city.huguo", ["rel", 0.86, 0.84], 1.5, 1.5, {"look": {"kind": "crocks", "seed": 11}}],
+          ["blocked", "city.dadian", ["rel", 0.5, 0.115], 4, 2, {"look": {"kind": "buddha", "halo": true, "gilt": true}}],
+          ["blocked", "city.dadian", ["rel", 0.5, 0.278], 5, 1.4, {"look": {"kind": "altar_table", "flowers": ["fff1ca", "efddbb", "eee7e3"], "fruit": ["b44c28", "db8d2d", "f2ca64"]}}],
+          ["blocked", "city.dadian", ["rel", 0.19, 0.29], 2.6, 1.15, {"look": {"kind": "writing_desk"}}],
+          ["blocked", "city.dadian", ["rel", 0.085, 0.11], 2.5, 1, {"look": {"kind": "bookcase", "books": 9}}],
+          ["blocked", "city.dadian", ["rel", 0.89, 0.24], 1.2, 1.2, {"look": {"kind": "candlestick"}}],
+          ["blocked", "city.dadian", ["rel", 0.2, 0.76], 3, 0.8, {"look": {"kind": "bench"}}],
+          ["blocked", "city.dadian", ["rel", 0.86, 0.72], 3.5, 1, {"look": {"kind": "folding_screen", "panels": 4}}],
+          ["blocked", "city.huguo", ["rel", 0.09, 0.84], 2, 1.5, {"look": {"kind": "crocks", "seed": 55}}],
+          ["blocked", "city.huguo", ["rel", 0.67, 0.8], 3, 0.9, {"look": {"kind": "bench"}}],
+          ["blocked", "city.dadian", ["rel", 0.89, 0.09], 3, 1.25, {"look": {"kind": "bookcase", "books": 13}}]
+        ],
+        "placed": {"city.huguo.greeter.1": ["city.huguo", ["rel", 0.34, 0.52]], "city.dadian.elder.1": ["city.dadian", ["rel", 0.3, 0.295]], "city.dadian.denotation.1": ["city.dadian", ["rel", 0.15, 0.49]]},
+        "doors": {"city.huguo.south": "south", "city.huguo.east": "east"},
+        "reach_from": "HuguoEntry"
+      },
+      "scene": {
+        "style": "map",
+        "root": "HuguoHouse",
+        "map": "city.huguo_hall",
+        "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/city/voxel/huguo_hall.json"},
+        "player_color": "Color(0.831373, 0.741176, 0.380392, 1)",
+        "shapes": {"Rect_64_32": [64, 32], "Rect_32_64": [32, 64], "Rect_32_32": [32, 32], "StairsShape": [48, 48], "AltarShape": [128, 96]},
+        "stairs": [],
+        "nodes": [
+          {"generated": "captions"},
+          {"node": "service", "name": "OfferDesk", "id": "city.huguo.offer", "text": "铜炉 · 上香", "room": "city.huguo", "anchor": ["rel", 0.5, 0.38]},
+          {"node": "service", "name": "StickDesk", "id": "city.dadian.stick", "text": "签筒 · 求签", "room": "city.dadian", "anchor": ["rel", 0.19, 0.29]}
+        ],
+        "zones": [{"generated": "zones"}],
+        "spawn_points": [{"generated": "markers"}],
+        "interactions": []
+      }
+    },
     "main": {
-      "note": "京师 from the north: the 北驿道 comes down from 玉螺湖村 between two small woods to the 北门 in the north wall, its guards on either side inside. 大栅栏 runs south to the 十字路口, where 护国道 crosses from the 西一门 to the 东一门 (旺金钱庄 and the 武器店 north of it, 护国寺 north-west, never written). South of the crossing the axis goes past the 皇家祭坛 (walked round), 神武门 (chained), the walled 紫禁城 (no way in), 午门 between its lions, the 校武场 and the 天桥's market to the south street (西二门 to 东二门) and on past 刑场 and 监狱 (never written) to the 南门. The 西街 (废园, 四喜绸缎庄, 太白酒楼, 相国府's shut gate) and 东街 (振远总局, 尚书府's great compound, 京师 B) run either side of the palace. The five outer gates stand shut: the guards let no one out.",
+      "note": "京师 from the north: the 北驿道 comes down from 玉螺湖村 between two small woods to the 北门 in the north wall, its guards on either side inside. 大栅栏 runs south to the 十字路口, where 护国道 crosses from the 西一门 to the 东一门 (旺金钱庄 and the 武器店 north of it, 护国寺 north-west, never written). South of the crossing the axis goes past the 皇家祭坛 (walked round), 神武门 (chained), the walled 紫禁城 (no way in), 午门 between its lions, the 校武场 and the 天桥's market to the south street (西二门 to 东二门) and on past 刑场 and 监狱后墙 to the 南门. The 西街 (废园, 四喜绸缎庄, 太白酒楼, 相国府's shut gate) and 东街 (振远总局, 尚书府's great compound, 京师 B) run either side of the palace. The five outer gates stand shut: the guards let no one out.",
       "file": "city_main.tscn",
       "draw": {
         "technique": "town",
@@ -16,14 +102,14 @@
           ["wall", 0, 992, 128, 4400, "the west city wall"],
           ["wall", 2464, 992, 2592, 4400, "the east city wall"],
           ["wall", 0, 4256, 2592, 4400, "the south city wall"],
-          ["wall_wood", 352, 1248, 1072, 1520, "护国寺 (the temple was never written)"],
+          ["wall_wood", 352, 1248, 1072, 1520, "护国寺"],
           ["wall_wood", 1072, 2464, 1520, 2832, "紫禁城 (no way in)"],
           ["wall_wood", 1888, 1840, 2464, 3536, "尚书府: roofs and walls between its rooms"],
           ["wall_wood", 128, 2832, 352, 3088, "相国府 (no way in)"],
-          ["blocked", 416, 3904, 672, 4192, "监狱 (never written)"],
-          ["blocked", 768, 3904, 1024, 4192, "刑场 (never written)"]
+          ["blocked", 416, 3904, 672, 4192, "监狱后墙"]
         ],
         "zones": {
+          "city.field": [768, 3856, 1024, 4192, "open", "floor_yard", null],
           "city.nroad2": [1072, 0, 1520, 448, "open", "grass", null],
           "city.nroad1": [1072, 448, 1520, 992, "open", "grass", null],
           "city.northdoor": [1072, 992, 1520, 1248, "open", "street", null],
@@ -60,6 +146,10 @@
         },
         "roads": [["street", 1136, 0, 1456, 992, "the 青石 驿道 north to the village, as wide as the village's end of it"]],
         "props": [
+          ["blocked", 816, 4000, 976, 4080, "刑场的旧木台", {"look": {"kind": "altar_terrace", "height": 0.65, "colors": ["8d6240", "865d40", "755237"], "rail": "553320", "dais": ""}}],
+          ["blocked", 976, 3968, 1008, 4000, "旗杆", {"look": {"kind": "flagpole", "cloth": "993c33", "flutter": true}}],
+          ["blocked", 768, 3920, 800, 3968, {"look": {"kind": "notice_post", "rotation": 90, "text": "官府告示"}}],
+          ["blocked", 1360, 3136, 1440, 3152, "校武场较技榜", {"look": {"kind": "board"}}],
           ["blocked", 64, 1584, 112, 1600, "茶馆门外的报栏", {"look": {"kind": "board"}}],
           ["blocked", 1120, 4224, 1168, 4240, "南门告示旁的报栏", {"look": {"kind": "board"}}],
           ["blocked", 688, 3536, 720, 3568, "京师·门: the 南街 茶铺's crock of cold tea (native)", {"look": {"kind": "water_vat"}}],
@@ -128,6 +218,8 @@
         "reach_from": "Nroad2VillageArrival",
         "markers_in_middle": ["city.jitan", "city.jiaowu", "city.bridge"],
         "placed": {
+          "city.field.watch.1": [822, 3944],
+          "city.jiaowu.clerk.1": [1446, 3194],
           "city.street12.tea_granny.1": [756, 3620],
           "city.street16.sundry_keeper.1": [1094, 1292],
           "city.street16.carters_boy.1": [1490, 1300],
@@ -185,6 +277,9 @@
         },
         "gap_at": [],
         "buildings": [
+          {"name": "护国寺山门", "rect": [800, 1424, 992, 1520], "wall": "wall", "doors": [{"portal": "city.street15.north", "street": "city.street15", "side": "north", "at": 896, "width": 64}]},
+          {"name": "护国寺侧门", "rect": [1008, 1344, 1072, 1440], "wall": "wall", "doors": [{"portal": "city.street16.west", "street": "city.street16", "side": "west", "at": 1392, "width": 64}]},
+          {"name": "监狱", "rect": [464, 3856, 624, 3968], "wall": "wall", "doors": [{"portal": "city.street13.south", "street": "city.street13", "side": "south", "at": 544, "width": 64}]},
           {"name": "客栈", "rect": [144, 3312, 304, 3536], "wall": "wall", "doors": [{"portal": "city.westdoor2.north", "street": "city.westdoor2", "side": "north", "at": 208, "width": 64}]},
           {"name": "茶馆", "rect": [144, 1296, 256, 1520], "wall": "wall", "doors": [{"portal": "city.westdoor1.north", "street": "city.westdoor1", "side": "north", "at": 208, "width": 64}]},
           {
@@ -379,6 +474,7 @@
         },
         "nodes": [
           {"generated": "knocks"},
+          {"node": "service", "name": "ContestBoard", "id": "city.jiaowu.contest", "text": "较技榜 · 看榜", "at": [1400, 3144]},
           {"node": "service", "name": "TeaNews", "id": "city.westdoor1.gazette", "text": "报栏 · 读报", "at": [88, 1592]},
           {"node": "service", "name": "SouthNews", "id": "city.southdoor.gazette", "text": "报栏 · 读报", "at": [1144, 4232]},
           {"node": "service", "name": "BridgeInk", "id": "city.bridge.ink", "text": "天桥柱子 · 题字", "at": [1296, 3680]},
@@ -463,7 +559,7 @@
             "node": "caption",
             "name": "ExecutionLabel",
             "at": [840, 4044],
-            "text": "刑场",
+            "text": "刑场空地",
             "size": 14
           },
           {

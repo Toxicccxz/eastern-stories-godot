@@ -49074,3 +49074,420 @@ msgstr "Trayectoria en el jianghu"
 
 msgid "有你的信。"
 msgstr "Hay una carta para ti."
+
+msgid "一双白眉垂到眼角，手里捻着一支光板竹签，签上一个字也没有。\n"
+msgstr "Las cejas blancas le caen hasta las comisuras de los ojos. Hace girar entre los dedos una varilla de bambú lisa, sin una sola letra.\n"
+
+msgid "一径入迷阵，回头也是路。青石村外，记牢来时的脚印。"
+msgstr "Una senda lleva al Laberinto de los Trigramas. Volver sobre tus pasos también es camino. A las afueras de la Aldea Piedra Azul, grábate bien tus huellas."
+
+msgid "一支签要{fee}文。你摸了摸钱袋，还是先放下了。"
+msgstr "Cada varilla cuesta {fee} wen. Palpas el monedero y decides dejarla para otra ocasión."
+
+msgid "一筒竹签，签尾刻着小小的地名。"
+msgstr "Un cubilete lleno de varillas de bambú. En el extremo de cada una, un nombre de lugar grabado en letra menuda."
+
+msgid "三年换一遍台板。底下这根梁，还是我当小兵那年抬来的。"
+msgstr "Cambiamos las tablas cada tres años. Pero esa viga de abajo la traje al hombro el año que entré en la tropa."
+
+msgid "三胜、六胜、九胜，各得一号。挂上会换下旧称谓。"
+msgstr "A las tres, seis y nueve victorias ganas un título. El que elijas sustituirá al actual."
+
+msgid "三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"
+msgstr "A las tres, seis y nueve victorias te toca un título. Ni un wen, pero en el papel te llevas unas cuantas lecciones."
+
+msgid "上香"
+msgstr "Ofrecer incienso"
+
+msgid "乔阴县南门广场，寻那位掌勺的。"
+msgstr "Plaza de la Puerta Sur del Condado de Sombra Alta. Busca al que lleva el cucharón."
+
+msgid "乔阴城外望姑射，砾石路上有断碑。"
+msgstr "A las afueras de Sombra Alta, mira hacia el Monte Guye. En el camino de grava hay una estela rota."
+
+msgid "乔阴曼雩台。若已进京，到相国府厅里去找。"
+msgstr "Terraza de la Danza de Lluvia, en Sombra Alta. Si ya partió a la Capital, búscalo en el salón de la Residencia del canciller."
+
+msgid "乔阴有个年轻人，心事比荷包还沉。替他问个明白。"
+msgstr "En Sombra Alta hay un joven al que le pesan más las penas que la bolsita. Averigua qué lo aflige."
+
+msgid "九帖尽销。你的名牌挂在最高处。"
+msgstr "El escribano dio por cumplidos los nueve desafíos. Tu tablilla cuelga en lo más alto."
+
+msgid "九帖登顶"
+msgstr "Nueve cartas hasta la cima"
+
+msgid "书办呵了一口气，拿袖子擦去名牌上的浮土。\n"
+msgstr "El escribano sopla sobre la tablilla y le quita el polvo con la manga.\n"
+
+msgid "书办验过胜帖，把你的名牌往上挪了一格。"
+msgstr "El escribano comprueba la carta de victoria y sube tu tablilla un puesto."
+
+msgid "书窗半掩，束脩几何？去问雪亭镇的魏无极。"
+msgstr "La ventana del estudio, entornada. ¿Cuánto cobra el maestro? Pregúntale a Wei Wuji en Pabellón Nevado."
+
+msgid "京师有园独无门庭，荒草里走一遭，也算访旧。"
+msgstr "En la Capital hay un jardín sin portón. Un paseo por la maleza también es una visita al pasado."
+
+msgid "他一根根扳着脚趾头。还差一回，才好跟你讲下一桩。"
+msgstr "Se dobla los dedos de los pies uno a uno. Una vez más y ya podré contarte la siguiente."
+
+msgid "他盘腿坐在铁栅后，露在草席外头的十根脚趾，一根一根地在数数。\n"
+msgstr "Sentado con las piernas cruzadas tras los barrotes, cuenta uno a uno los diez dedos de los pies que asoman por el borde de la estera.\n"
+
+msgid "他自己说，有十回是让人冤枉的。我问他第十一回呢，他笑了。"
+msgstr "Dice que diez veces lo acusaron injustamente. Le pregunté por la undécima y se echó a reír."
+
+msgid "你把木牌放回槽里。\n"
+msgstr "Devuelves la tablilla a su ranura.\n"
+
+msgid "你把签筒轻轻搁回原处。\n"
+msgstr "Dejas el cubilete con cuidado en su sitio.\n"
+
+msgid "你拈起一炷断香，借余火点了。烟向北飘过门槛，老槐树上落下几朵小白花。\n"
+msgstr "Tomas un trozo de incienso y lo enciendes en las brasas. El humo cruza el umbral hacia el norte. De la vieja sófora caen unas florecillas blancas.\n"
+
+msgid "你挣得了「{title}」。想换称谓时，可在榜前挑选。"
+msgstr "Te ganaste el título de \"{title}\". Cuando quieras cambiarlo, puedes elegir otro ante el tablero."
+
+msgid "你换上了榜上挣来的称号。\n"
+msgstr "Ahora llevas el título que ganaste en el tablero.\n"
+
+msgid "先去淳风武馆书房、内院。若已另立北宗，到绮云镇口找她。"
+msgstr "Busca primero en el estudio y el patio interior del Salón del Viento Puro. Si ya fundó la Rama Norte, búscala a la entrada de Tejenubes."
+
+msgid "先在榜前领帖，切磋才算数。"
+msgstr "Para que cuente el combate amistoso, recoge primero la carta en el tablero."
+
+msgid "入淳风武馆，莫只抬头看拳脚，也看看兵器储藏室的盾。"
+msgstr "Al entrar en el Salón del Viento Puro, no mires solo los puños y las patadas. Fíjate también en el escudo del depósito de armas."
+
+msgid "六帖连捷"
+msgstr "Seis cartas, seis triunfos"
+
+msgid "兵部武选司较技榜。只许切磋，点到为止。"
+msgstr "Tablero de desafíos de la Oficina de Selección Militar del Ministerio de Guerra. Solo combates amistosos. Al primer toque, basta."
+
+msgid "出路"
+msgstr "Salida"
+
+msgid "刑场空地"
+msgstr "Explanada del campo de ejecuciones"
+
+msgid "初登较技榜"
+msgstr "Debut en el tablero"
+
+msgid "到老松岭，莫只看树梢。低头细辨树干上的刀痕。"
+msgstr "Al llegar al Cerro de los Pinos Viejos, no mires solo las copas. Baja la vista y distingue las marcas de filo en los troncos."
+
+msgid "南门那个举子，盘缠丢过一回。去笔墨铺门口瞧瞧，他还缺什么。"
+msgstr "El candidato de la Puerta Sur perdió una vez el dinero del viaje. Acércate a la entrada de la tienda de pinceles y tinta a ver qué le falta aún."
+
+msgid "古槐的根拱起了两块青砖。大铜炉里香灰积得半尺厚，东边一口钟，一条旧绳子垂到人手可及的地方。往北上三级石阶，是护国寺的大殿。\n"
+msgstr "Las raíces de una vieja sófora levantan dos ladrillos grises. En el gran incensario de bronce, medio pie de ceniza. Al este, una campana con una vieja cuerda al alcance de la mano. Tres peldaños de piedra al norte llevan al salón principal del Templo Huguo.\n"
+
+msgid "右手中指磨出了一块硬茧。他从袖里取出九枚薄薄的木牌，按序嵌进榜槽。\n"
+msgstr "Tiene un callo duro en el dedo medio de la mano derecha. Saca de la manga nueve tablillas finas y las encaja por orden en las ranuras del tablero.\n"
+
+msgid "同道啊。那举子的盘缠，摸起来沉不沉？"
+msgstr "¡Del mismo oficio! Dime, ¿pesaba mucho el dinero del viaje de aquel candidato?"
+
+msgid "和老周使的是同一路刀。陈剑秋却敢把步子迈满，直叫人忘了还有退路。"
+msgstr "Es el mismo estilo de sable que usa el viejo Zhou. Pero Chen Jianqiu se atreve a dar la zancada entera. Le hace olvidar a uno que aún puede retroceder."
+
+msgid "土场子晒得发白，旗绳一下一下敲着杆子。台板间钻出几茎细草，台下散着几粒瓜子壳。平日里，只有个老卒看场。\n"
+msgstr "El sol blanqueó la tierra del campo. La cuerda de la bandera golpea el asta una y otra vez. Entre las tablas del estrado brotan unas briznas de hierba. Al pie, unas cáscaras de semillas. Por lo común solo vela aquí un viejo soldado.\n"
+
+msgid "安敦让出半边身子，露出一处空隙。剑却恰好从那处出来。"
+msgstr "Andun ladeó el cuerpo y dejó un hueco. Justo por ahí salió la espada."
+
+msgid "寺前院"
+msgstr "Patio de entrada del templo"
+
+msgid "将军案上一方印，问一声印鉴，听他怎么说。"
+msgstr "Hay un sello sobre la mesa del general. Pregúntale por el sello y escucha su respuesta."
+
+msgid "少年出拳，总爱先把肩头抬高半寸。几趟下来，我先看见的是那半寸。"
+msgstr "Antes de lanzar el puño, el muchacho siempre alzaba el hombro medio dedo. Al cabo de unos asaltos, lo primero que vi fue ese medio dedo."
+
+msgid "帖子在你手中。找本人切磋，胜了回来交帖。"
+msgstr "Ya tienes la carta. Busca a tu rival para un combate amistoso. Si ganas, vuelve a entregar la carta."
+
+msgid "彩头"
+msgstr "Premio"
+
+msgid "怡红院上听弦索。上得二楼，问李师师如何学艺。"
+msgstr "Escucha las cuerdas en el piso alto del Deleite Rojo. Sube a preguntarle a Li Shishi cómo aprender un arte."
+
+msgid "惯窃"
+msgstr "Ladrón reincidente"
+
+msgid "我自己的。问我往哪里去，我还没想好。"
+msgstr "Es mía. Me preguntan adónde voy y aún no lo decidí."
+
+msgid "护国寺大殿"
+msgstr "Salón principal del Templo Huguo"
+
+msgid "挂上「九帖登顶」。"
+msgstr "Usar \"Nueve cartas hasta la cima\"."
+
+msgid "挂上「六帖连捷」。"
+msgstr "Usar \"Seis cartas, seis triunfos\"."
+
+msgid "挂上「初登较技榜」。"
+msgstr "Usar \"Debut en el tablero\"."
+
+msgid "挑一个挣来的称号。"
+msgstr "Elegir un título ganado."
+
+msgid "振远镖局门前草，春风吹了又生。问问陈剑秋，可还记得陈天星？"
+msgstr "A la puerta de Escoltas del Largo Camino vuelve a brotar la hierba con el viento de primavera. Pregúntale a Chen Jianqiu si aún recuerda a Chen Tianxing."
+
+msgid "揭帖，照帖子上的地名去找本人，切磋胜了再回来。只认当轮，一次挪一格。"
+msgstr "Toma la carta y busca a tu rival en el lugar que indica. Vuelve cuando ganes el combate amistoso. Solo cuenta el de esta ronda. Subes un puesto cada vez."
+
+msgid "改日再来。"
+msgstr "Volver otro día."
+
+msgid "放回去。"
+msgstr "Dejarlo en su sitio."
+
+msgid "既有武选司的帖子，咱们点到为止。"
+msgstr "Ya que traes carta de la Oficina de Selección Militar, al primer toque nos detenemos."
+
+msgid "早川直义收刀比拔刀还慢。刀入鞘前，谁也没敢先低头行礼。"
+msgstr "Hayakawa Naoyoshi tardó más en envainar que en desenvainar. Hasta que la hoja no entró en la vaina, nadie se atrevió a inclinar la cabeza primero."
+
+msgid "有事那天，天不亮就有人来占地儿。你瞧今儿，蚂蚁都走得从容。"
+msgstr "Cuando hay ejecución, vienen a buscar sitio antes del alba. Mira hoy, hasta las hormigas andan sin prisa."
+
+msgid "有人摇出一支签，照着走了三年。有人一个字也没看懂，出门便撞见了。"
+msgstr "Uno sacó una varilla y pasó tres años siguiendo lo que decía. Otro no entendió una letra y nada más salir se topó con lo anunciado."
+
+msgid "木台"
+msgstr "Estrado de madera"
+
+msgid "本轮对手：{npc}"
+msgstr "Rival de esta ronda: {npc}{:0}"
+
+msgid "李火狮一声喝，满院都听得见。那记柳家拳倒先于喝声到了。"
+msgstr "El grito de Li Huoshi se oyó en todo el patio. Pero el Puño de la familia Liu llegó antes que el grito."
+
+msgid "柳绘心说了一句「当心」。话音落时，剑尖已经在原处了。封山剑法的回势也要看。"
+msgstr "\"¡Cuidado!\", dijo Liu Huixin. Para cuando calló, la punta de la espada ya estaba donde empezó. Con la Espada de la Montaña Vacía también hay que vigilar la vuelta."
+
+msgid "榜上木牌随风轻响。\n"
+msgstr "Las tablillas del tablero repiquetean al viento.\n"
+
+msgid "欲知芳绫旧事，先向傍厅寻蓝雨梅。"
+msgstr "Para conocer la historia de Fangling, ve primero a la sala lateral en busca de Lan Yumei."
+
+msgid "武选司书办"
+msgstr "Escribano de Selección Militar"
+
+msgid "殿里十文一签。若是旧相识的事，师父就替你把签挑了出去。"
+msgstr "En el salón, diez wen por varilla. El maestro aparta las que hablan de cosas que ya conoces."
+
+msgid "求一支签（十文）。"
+msgstr "Sacar una varilla (10 wen)."
+
+msgid "求签"
+msgstr "Sacar una varilla"
+
+msgid "犯由簿"
+msgstr "Registro de delitos"
+
+msgid "犯由簿 · 看一眼"
+msgstr "Registro de delitos · Echar un vistazo"
+
+msgid "狱卒把钥匙拢在掌心，铁栅后头立刻没了声响。\n"
+msgstr "El carcelero aprieta las llaves en el puño. Tras los barrotes se hace el silencio de golpe.\n"
+
+msgid "狱卒按住簿子，摇了摇头。\n"
+msgstr "El carcelero pone la mano sobre el registro y niega con la cabeza.\n"
+
+msgid "狱卒欠了欠身，掀开一页。密密麻麻的小字里夹着一张条子：「隘口解回的逃夫，仍归隘口收管。」\n"
+msgstr "El carcelero hace una reverencia y vuelve una hoja. Entre las líneas apretadas de letra menuda hay una nota: \"El peón fugado, devuelto al desfiladero, queda a cargo de aquella guarnición.\"\n"
+
+msgid "玉沉青石，村中长者记得它。当面问一声玉佩。"
+msgstr "El jade yace en Piedra Azul. El anciano de la aldea lo recuerda. Pregúntale en persona por el colgante de jade."
+
+msgid "玉螺湖中有客，见首未必见尾。"
+msgstr "En el Lago Caracola de Jade hay un huésped. Quien le ve la cabeza no siempre le ve la cola."
+
+msgid "玉螺湖村采花人，认得一个叫小娟的姑娘。"
+msgstr "La niña que recoge flores en la Aldea Caracola de Jade conoce a una muchacha llamada Xiaojuan."
+
+msgid "玉螺湖边瓜儿甜。瓜农的眼，比瓜藤伸得远。"
+msgstr "Dulces son las sandías a orillas del Lago Caracola de Jade. La vista del labrador llega más lejos que las guías de la planta."
+
+msgid "瓢儿张腕子一翻，颇像在锅里颠菜。手指没动，掌心先换了方向。"
+msgstr "Zhang el Cucharón giró la muñeca como si salteara verduras. Los dedos seguían quietos y la palma ya miraba hacia otro lado."
+
+msgid "番坊铁盾会。会馆若已空了，去码头找。"
+msgstr "Hermandad del Escudo de Hierro, en el Barrio Extranjero. Si la sede está vacía, busca en el muelle."
+
+msgid "番坊鬼笠馆，进门上板地。"
+msgstr "Salón del Sombrero Fantasma, en el Barrio Extranjero. Entra y sube al entarimado."
+
+msgid "白签"
+msgstr "Varilla en blanco"
+
+msgid "监狱前厅"
+msgstr "Vestíbulo de la prisión"
+
+msgid "看一眼"
+msgstr "Echar un vistazo"
+
+msgid "看名次和去处。"
+msgstr "Ver puestos y paraderos."
+
+msgid "看场老卒"
+msgstr "Veterano de guardia"
+
+msgid "看雪亭驿的榜，找不到差事就来这儿？这儿的纸也是从那边抄的。"
+msgstr "¿No encontraste trabajo en el tablero de la posta de Pabellón Nevado y vienes aquí? Si estos papeles también los copian de allí."
+
+msgid "知客僧把断香一根根扶直，插在铜炉边沿。\n"
+msgstr "El monje anfitrión endereza los trozos de incienso uno por uno y los clava junto al borde del incensario de bronce.\n"
+
+msgid "福林酒楼里，武官喝到兴头上，且问他城里有何传闻。"
+msgstr "En la Taberna Fulin, cuando el vino alegre al oficial, pregúntale qué rumores corren por la ciudad."
+
+msgid "窗眼高得够不着，灯烟把梁熏黑了。书案上摊着一本犯由簿，旁边贴了官府悬赏。铁栅里一双眼睛打量着来人。\n"
+msgstr "Los ventanucos quedan fuera de alcance. El humo de las lámparas ennegreció las vigas. Sobre el escritorio, el registro de delitos abierto. Al lado, los avisos de recompensa de las autoridades. Tras los barrotes de hierro, un par de ojos estudia a quien entra.\n"
+
+msgid "竹林深处石室凉，柜里一只书匣，铜皮比纸厚。"
+msgstr "Al fondo del bosque de bambú, una fresca cámara de piedra. En el armario, un estuche de libros. Más grueso es el cobre que el papel."
+
+msgid "筒里剩的签，都是你走过的路了。钱收回去吧。"
+msgstr "Las varillas que quedan solo hablan de caminos que ya anduviste. Guarda tu dinero."
+
+msgid "签筒"
+msgstr "Cubilete de la suerte"
+
+msgid "签筒 · 求签"
+msgstr "Cubilete de la suerte · Sacar una varilla"
+
+msgid "绮云镇口有人拦路，先问一句买路钱。"
+msgstr "Alguien corta el paso a la entrada de Tejenubes. Pregunta primero por el peaje."
+
+msgid "绮云镇镖局。若在押镖，就找随车的老周。"
+msgstr "Casa de escoltas de Tejenubes. Si hay una escolta en marcha, busca al viejo Zhou junto al carro."
+
+msgid "绮云镇镖局，找陈总镖头。"
+msgstr "Casa de escoltas de Tejenubes. Busca al jefe de escoltas Chen."
+
+msgid "老卒屈指敲敲台板，侧耳听里面有没有虫。\n"
+msgstr "El veterano golpea las tablas con los nudillos y acerca el oído por si hay carcoma.\n"
+
+msgid "老周走镖走惯了，脚下总给车辕留着地方。春风快意刀到了他手里，收得格外早。"
+msgstr "De tanto escoltar carros, el viejo Zhou siempre dejaba sitio para las varas al dar un paso. En sus manos, el Sable despreocupado de la brisa primaveral se recogía muy pronto."
+
+msgid "老和尚"
+msgstr "Monje anciano"
+
+msgid "老和尚拿袖口擦了擦手里的白签。\n"
+msgstr "El monje anciano frota con la manga la varilla en blanco que lleva en la mano.\n"
+
+msgid "老松岭南坡，拨开灌木听水声，石潭边上有字看。"
+msgstr "En la ladera sur del Cerro de los Pinos Viejos, aparta los arbustos y escucha el agua. Junto a la poza hay algo escrito."
+
+msgid "老松深处石洞寒，白骨身边尚留半卷书。"
+msgstr "Fría es la cueva en lo hondo del pinar. Junto a los huesos blancos queda medio volumen."
+
+msgid "老衲只认得几个字。庙里的拳脚，就数扫地时那一脚踢得远。"
+msgstr "Este viejo monje apenas conoce unas letras. En artes marciales, lo mejor de este templo es la patada que doy al barrer."
+
+msgid "胜帖在手。选「领帖或交帖」便可升榜。"
+msgstr "Tienes la carta de victoria. Elige \"Recoger o entregar una carta\" para subir un puesto."
+
+msgid "腰带上挂了一串长短不齐的钥匙。他把簿子反扣在案上，手掌还捂着书角。\n"
+msgstr "Del cinto le cuelga un manojo de llaves de distintos largos. Pone el registro boca abajo sobre la mesa y aún tapa la esquina con la palma.\n"
+
+msgid "茶凉一局未分明。上绮云香茗坊二楼，找弈者下一盘棋。"
+msgstr "El té se enfría y la partida sigue en el aire. Sube al piso alto de la Casa de té Hoja Dulce en Tejenubes y juega una partida con el jugador de go."
+
+msgid "草鞋上全是白土。老卒拿半截枯枝，蹲在木台底下逗一队蚂蚁绕路。\n"
+msgstr "Tiene las sandalias de paja cubiertas de tierra blanca. En cuclillas al pie del estrado, el veterano se divierte desviando una hilera de hormigas con una ramita seca.\n"
+
+msgid "袖口沾着香灰，怀里一把半长不短的线香。他把断的也挑出来，另扎一束。\n"
+msgstr "Ceniza de incienso en los puños de las mangas. Lleva contra el pecho un haz de varillas de distinto largo. Separa las rotas y las ata en otro haz.\n"
+
+msgid "较技 · {npc}"
+msgstr "Desafío · {npc}{:0}"
+
+msgid "较技榜"
+msgstr "Tablero de desafíos"
+
+msgid "较技榜 · 看榜"
+msgstr "Tablero de desafíos · Leer el tablero"
+
+msgid "较技榜 · 自上而下"
+msgstr "Tablero de desafíos · De mayor a menor"
+
+msgid "逃夫"
+msgstr "Peón fugado"
+
+msgid "那人一笑。要问先生在哪儿教人认字，雪亭镇有个魏无极。先学会认自己的名字，省得画押。"
+msgstr "El hombre sonríe. ¿Buscas a alguien que enseñe a leer? En Pabellón Nevado hay un tal Wei Wuji. Aprende primero a escribir tu nombre y así no tendrás que firmar con una cruz."
+
+msgid "那双眼往榜上一瞟。去青石官道讨生活的人，几个不是从这张纸上认的路？"
+msgstr "Los ojos se desvían hacia el tablero. De los que se ganan la vida en el Camino real de piedra azul, ¿cuántos no aprendieron el camino en esa hoja?"
+
+msgid "金漆从佛像膝头剥落了一小片。供案上几枝白花，案前蒲团中间的草茎都跪断了。西侧的功德箱旁，一筒竹签摇得沙沙地响。\n"
+msgstr "En la rodilla del Buda se desprendió un poco de laca dorada. Sobre el altar, unas flores blancas. Bajo tantas rodillas se han roto las hebras del centro de los cojines de paja. Al oeste, junto a la caja de ofrendas, repiquetean las varillas de bambú en un cubilete.\n"
+
+msgid "铁栅"
+msgstr "Barrotes de hierro"
+
+msgid "铁栅后有人轻轻叫了一声。狱卒一回头，那人已经睡熟了。\n"
+msgstr "Tras los barrotes alguien llama en voz baja. Cuando el carcelero se vuelve, el hombre ya duerme a pierna suelta.\n"
+
+msgid "铁栅横在当中。那人笑着往里缩了缩。"
+msgstr "Los barrotes de hierro se interponen. El hombre sonríe y se retira un poco más al fondo."
+
+msgid "铁栅里伸出两根手指，往东一指。天桥人挤人，过桥先把钱袋挪到前头。"
+msgstr "Dos dedos asoman entre los barrotes y señalan al este. En Tianqiao no cabe un alma. Antes de cruzar el puente, ponte el monedero delante."
+
+msgid "铜炉"
+msgstr "Incensario de bronce"
+
+msgid "铜炉 · 上香"
+msgstr "Incensario de bronce · Ofrecer incienso"
+
+msgid "隔栅搭话"
+msgstr "Hablar entre barrotes"
+
+msgid "雪亭镇上寻先生，问问淳风武馆那位门房的来历。"
+msgstr "Busca al maestro de letras de Pabellón Nevado. Pregúntale por el pasado del portero del Salón del Viento Puro."
+
+msgid "雪亭镇，淳风武馆教练场。找一位武馆弟子即可。"
+msgstr "Campo de entrenamiento del Salón del Viento Puro, en Pabellón Nevado. Basta con encontrar a cualquier discípulo del salón."
+
+msgid "雪亭镇，淳风武馆教练场。持帖报上武选司的名号。"
+msgstr "Campo de entrenamiento del Salón del Viento Puro, en Pabellón Nevado. Presenta la carta en nombre de la Oficina de Selección Militar."
+
+msgid "雪亭驿和这儿抄的是同一块榜。你接走一张，那头也就揭了。"
+msgstr "Aquí y en la posta de Pabellón Nevado copiamos el mismo tablero. Si te llevas un aviso de aquí, allí también lo quitan."
+
+msgid "领帖或交帖。"
+msgstr "Recoger o entregar una carta."
+
+msgid "风送泉声入夜深。去曼雩台，听听风泉之剑的来历。"
+msgstr "En plena noche, el viento trae el rumor de la fuente. Ve a la Terraza de la Danza de Lluvia y escucha la historia de la Espada de la Fuente del Viento."
+
+msgid "香在炉边，自取一炷。香油钱随心，进殿有功德箱。"
+msgstr "El incienso está junto al incensario. Tome una varilla. Dé lo que guste, hay una caja de ofrendas en el salón."
+
+msgid "香油钱随意，功德箱在北边殿里。\n"
+msgstr "Da lo que quieras para el incienso. La caja de ofrendas está en el salón del norte.\n"
+
+msgid "骆云舟折扇轻轻一点，先叫人看错了远近。小步玄剑的小，原来在脚底下。"
+msgstr "Bastó un toque del abanico de Luo Yunzhou para engañarme con la distancia. Lo de \"menor\" en la Espada menor del Paso Místico estaba en la medida del paso."
+
+msgid "黄石隘口拿的人，关在隘口。往这儿递什么饭？"
+msgstr "Al que apresan en el Desfiladero de Piedra Amarilla lo encierran allí. ¿Para qué traes comida aquí?"
+
+msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
+msgstr "En el Desfiladero de Piedra Amarilla, dentro de una tienda, hay un hombre con soldados a su mando. Pregúntale por el paso."

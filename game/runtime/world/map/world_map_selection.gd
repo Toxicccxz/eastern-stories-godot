@@ -173,7 +173,7 @@ func attack_selected() -> CombatSliceInitiationResult:
 ## accepts or refuses (NpcSparConsent). Beasts are not asked (no button).
 func spar_selected() -> CombatSliceInitiationResult:
 	var target: NpcRuntimeState = selected_npc() if _map.gameplay_open() else null
-	if target == null or not target.definition().can_speak() or target.definition().dealings().is_fight_deferred():
+	if target == null or not target.definition().can_speak() or not GameContent.catalog().ladder.may_ask(_player.state, target.definition()):
 		return CombatSliceInitiationResult.new()
 	var catalog: ContentCatalog = GameContent.catalog()
 	var name: String = tr(target.definition().display_name)
@@ -330,13 +330,13 @@ func spar_consent(target: NpcRuntimeState, asked: bool = false) -> NpcSparConsen
 		attitude = NpcContentRecords.attitude_of(String(roll.pick(_world_interaction_random.legacy_random(roll.bound))))
 	return NpcSparConsent.decide(target, NpcSparConsent.Challenger.new(
 		player_state.gender, _player.facts.age, player_state.affiliation.class_id, player_state.family.family_id, player_state.marks,
-	), attitude)
+	), attitude, GameContent.catalog().ladder.invited(player_state, target.definition().definition_id))
 
 
 func selected_spar_risk() -> WorldMapController.SparRisk:
 	var target: NpcRuntimeState = selected_npc() if _map.gameplay_open() else null
 	if (
-		target == null or not target.definition().can_speak() or target.definition().dealings().is_fight_deferred()
+		target == null or not target.definition().can_speak() or not GameContent.catalog().ladder.may_ask(_player.state, target.definition())
 		or GameContent.catalog().zone_forbids_fighting(_player.world_location().zone_id)
 		or not target.world_location().shares_combat_location(_player.world_location())
 		or target.relationship.has_opponent(_player.character_id)

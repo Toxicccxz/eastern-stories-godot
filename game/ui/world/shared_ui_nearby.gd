@@ -583,7 +583,7 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 		offered.append(InteractionOption.new("给予", _after(select, _give), "", false, "" if awake else tr("{npc}昏迷不醒，收不了东西。").format({"npc": name})))
 	# One the story will not let the player fight is never asked to 切磋; its 攻击 row stays and
 	# answers with its own line (fight_deferred; DECISIONS「不能动手的人」).
-	var spar_offered: bool = not definition.dealings().is_fight_deferred()
+	var spar_offered: bool = GameContent.catalog().ladder.may_ask(_player.state, definition)
 	var catalog: ContentCatalog = GameContent.catalog()
 	if spar_offered and definition.can_speak():
 		var spar_refusal: String = ""

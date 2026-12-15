@@ -150,6 +150,12 @@ static func _schools_seen(state: CharacterState, catalog: ContentCatalog) -> Arr
 	if state == null or catalog == null or catalog.pacing().decision_rules().recognise_after <= 0:
 		return result
 	var rules: CombatDecisionRules = catalog.pacing().decision_rules()
+	for rung: SparLadder.Rung in catalog.ladder.rungs:
+		if state.marks.has(rung.victory()):
+			var name: String = _t(catalog.npc(rung.opponents[0]).display_name)
+			var page := Entry.new(rung.victory(), ShownText.of(_t("较技 · {npc}").format({"npc": name})))
+			page.add(_t(rung.line))
+			result.append(page)
 	var schools: Array = []
 	for skill_id: StringName in catalog.skill_ids():
 		var skill: SkillDefinition = catalog.skill(skill_id)

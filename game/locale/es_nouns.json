@@ -1953,5 +1953,20 @@
 	"tablón de la Gaceta": ["m", ""],
 	"Casa de té de la Primera puerta oeste": ["f", "", "la"],
 	"Posada de la Segunda puerta oeste": ["f", "", "la"],
-	"cuarto de primera": ["m", ""]
+	"cuarto de primera": ["m", ""],
+	"explanada del campo de ejecuciones": ["f", ""],
+	"patio de entrada del templo": ["m", ""],
+	"ladrón reincidente": ["m", "ladrones reincidentes"],
+	"salón principal del Templo Huguo": ["m", ""],
+	"estrado de madera": ["m", "estrados de madera"],
+	"escribano de Selección Militar": ["m", "escribanos de Selección Militar"],
+	"registro de delitos": ["m", "registros de delitos"],
+	"vestíbulo de la prisión": ["m", ""],
+	"veterano de guardia": ["m", "veteranos de guardia"],
+	"cubilete de la suerte": ["m", "cubiletes de la suerte"],
+	"monje anciano": ["m", "monjes ancianos"],
+	"tablero de desafíos": ["m", "tableros de desafíos"],
+	"peón fugado": ["m", "peones fugados"],
+	"barrotes de hierro": ["mp", ""],
+	"incensario de bronce": ["m", "incensarios de bronce"]
 }
