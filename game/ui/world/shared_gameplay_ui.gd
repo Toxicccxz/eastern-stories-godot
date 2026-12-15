@@ -339,7 +339,7 @@ func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine) -> Callable:
 	var keys: Array[Array] = [line.keys]
 	speech_bubbles.forget(speaker.character_id)
 	message_log.append_speech([line], true)
-	return dialogue_box.say.bind(name_shown, spoken, &"", speaker, keys, [], portrait)
+	return dialogue_box.say.bind(name_shown, spoken, WorldDialogueBox.PAGED_ACT, speaker, keys, [], portrait)
 
 
 # --- 过场演出 B (DECISIONS「过场动作」): the dialogue box's pages and the map's staging ---

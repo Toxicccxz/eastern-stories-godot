@@ -23,6 +23,8 @@ signal read_out(teller: StringName)
 signal closed_unread
 
 const HOLD: StringName = &"dialogue"
+## An act that has already settled but still has pages to read (DECISIONS「六场夜话」).
+const PAGED_ACT: StringName = &"paged_act"
 const WIDTH_SHARE: float = 0.62
 const MIN_WIDTH: float = 560.0
 const MAX_WIDTH: float = 900.0
@@ -506,8 +508,8 @@ func _process(delta: float) -> void:
 	if session == null or session.combat_encounter_coordinator().has_active_encounter() or session.player_runtime().life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
 		close()
 		return
-	# 系统, the focus pause and a question over the box hold it as it stands.
-	if _held():
+	# The loading cover hides the first line after a handoff until the destination is ready.
+	if session.presentation_held(WorldSessionController.WORLD_BUILD_HOLD) or _held():
 		return
 	if _typing():
 		_typed += delta / maxf(GameContent.catalog().pacing().feel.dialogue_char_seconds(), 0.001)
