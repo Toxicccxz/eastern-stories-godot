@@ -104,6 +104,35 @@ func _test_pause(tree: SceneTree, shell: ApplicationShellController, session: Wo
 		await _frames(tree, 3)
 		_check(shell.last_result() != null and shell.last_result().succeeded() and files.files.has(profile.for_slot(slot).canonical_path()), "%s: A on the empty %s saves there" % [size, slot])
 		_check(not shell.result_overlay.visible and _owner(tree) == shell.resume_button, "%s: saved: no box, the hand on 继续 (on %s)" % [size, _name(_owner(tree))])
+	# Hold ← on slot 1 (the autosave beside it in two columns is disabled).
+	# The repeat would select 覆盖 after the prompt opens, even though it began on 取消.
+	await _press_from(tree, shell.save_button, JOY_BUTTON_A)
+	var target: Button = panel.buttons()[0]
+	target.grab_focus()
+	var held := InputEventJoypadButton.new()
+	held.button_index = JOY_BUTTON_DPAD_LEFT
+	held.pressed = true
+	Input.parse_input_event(held)
+	await _frames(tree, 2)
+	await _press(tree, JOY_BUTTON_A)
+	var safe: bool = true
+	for frame: int in 40:
+		await tree.process_frame
+		safe = safe and _owner(tree) == shell.cancel_button
+	held = held.duplicate()
+	held.pressed = false
+	Input.parse_input_event(held)
+	await _frames(tree, 2)
+	_check(safe and panel.note().visible, "%s: a direction held on the slip never selects 覆盖" % size)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	_check(_owner(tree) == shell.cancel_button, "%s: right stops on 取消" % size)
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(_owner(tree) == shell.confirm_button, "%s: fresh left reaches 覆盖" % size)
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(_owner(tree) == shell.confirm_button, "%s: left stops on 覆盖" % size)
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == target and panel.visible, "%s: B backs out without overwriting" % size)
+	await _press(tree, JOY_BUTTON_B)
 	# 读档: the same slips to read; B back on 读档.
 	await _press_from(tree, shell.pause_load_button, JOY_BUTTON_A)
 	await _frames(tree, 2)

@@ -524,7 +524,9 @@ func _input(event: InputEvent) -> void:
 	for action: StringName in _transition_held_actions.duplicate():
 		if not event.is_action(action):
 			continue
-		if event.is_echo():
+		# A tilted stick sends fresh motion events even before it returns to neutral.
+		var tilted: bool = event is InputEventJoypadMotion and action in PadSupport.DIRECTIONS and event.is_action_pressed(action)
+		if event.is_echo() or tilted:
 			Input.action_release(action)
 			suppressed_repeat = true
 		else:
@@ -1731,6 +1733,10 @@ func _set_state(next: ApplicationShellState) -> bool:
 	# polling state before exposing the next surface or a newly playable Session.
 	input_context_changing.emit()
 	_release_transition_actions()
+	# An arrow held on a slip must not repeat into 覆盖 or move the hand after B.
+	if _slips_up(_state.mode()) or next.mode() == ApplicationShellState.Mode.SLOT_LIST:
+		for direction: StringName in PadSupport.DIRECTIONS:
+			_release_transition_action(direction)
 	_state = next
 	if next.mode() not in [ApplicationShellState.Mode.PAUSED, ApplicationShellState.Mode.MAIN_MENU]:
 		_back_onto = null
@@ -2304,6 +2310,13 @@ func _configure_active_focus_cycle(mode: int) -> void:
 		control.focus_neighbor_right = control.get_path_to(next)
 		control.focus_previous = control.get_path_to(previous)
 		control.focus_next = control.get_path_to(next)
+	if mode == ApplicationShellState.Mode.RESULT and _back_to_slots:
+		# The two answers may be side by side or stacked. Stop at either end, even
+		# on a narrow note. Tab still cycles between them.
+		confirm_button.focus_neighbor_left = NodePath(".")
+		confirm_button.focus_neighbor_top = NodePath(".")
+		cancel_button.focus_neighbor_right = NodePath(".")
+		cancel_button.focus_neighbor_bottom = NodePath(".")
 
 
 func _release_transition_actions() -> void:
@@ -2318,9 +2331,13 @@ func _release_transition_actions() -> void:
 		&"menu_open",
 		&"system_back",
 	]:
-		if Input.is_action_pressed(action) and not _transition_held_actions.has(action):
-			_transition_held_actions.append(action)
-		Input.action_release(action)
+		_release_transition_action(action)
+
+
+func _release_transition_action(action: StringName) -> void:
+	if Input.is_action_pressed(action) and not _transition_held_actions.has(action):
+		_transition_held_actions.append(action)
+	Input.action_release(action)
 
 
 func _focus_first_menu_button() -> void:
