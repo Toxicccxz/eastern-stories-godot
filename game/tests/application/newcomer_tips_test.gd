@@ -817,6 +817,9 @@ func _test_growth(tree: SceneTree) -> void:
 	_check(coach.shown_tip() == &"gained" and light.hole().intersects(ui.menu_button().get_global_rect()), "实战经验 rose: its board, the 菜单 button framed")
 	await _until(tree, func() -> bool: return coach.shown_tip() != &"gained", 260)
 	_check(NewcomerTips.is_learned(&"gained"), "read: learned")
+	# Hold the samples steady while the coach counts its wait. A random heal_up()
+	# can otherwise restore 气 or consume supplies before the board is due.
+	session.set_process(false)
 	state.vitality = CharacterResourceState.new(int(state.vitality.maximum * TipWorld.WORN_SHARE) + 1, state.vitality.maximum, state.vitality.maximum)
 	await _frames(tree, 200)
 	_check(coach.shown_tip() == &"", "气 just over the share: not worn")
@@ -840,6 +843,7 @@ func _test_growth(tree: SceneTree) -> void:
 	await _frames(tree, 3)
 	NewcomerTips.learn(&"supplies")
 	_check(coach.shown_tip() == &"", "drunk: the board away")
+	session.set_process(true)
 	ui.toasts().push(tr("自动存档失败"))
 	await _frames(tree, 90)
 	_check(coach.shown_tip() == &"", "a failed autosave's line: nothing")
