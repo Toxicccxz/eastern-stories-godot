@@ -28,11 +28,12 @@ var _failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	TestDay.use() # TEST-ONLY: the day at the game's length, so waiting for night passes real hours of it
 	_test_data()
-	for test: Callable in [_test_day, _test_night, _test_street_draw, _test_bill, _test_seal, _test_thief, _test_keep, _test_late_return, _test_south_gate, _test_route]:
+	for test: Callable in [_test_day, _test_night, _test_street_draw, _test_bill, _test_seal, _test_thief, _test_keep, _test_late_return, _test_south_gate]:
 		var session: WorldSessionController = await _session(tree)
 		await test.call(tree, session)
 		session.free()
 		await tree.process_frame
+	await _test_route(tree)
 	TestDay.restore()
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
@@ -168,6 +169,13 @@ func _test_night(tree: SceneTree, session: WorldSessionController) -> void:
 	await _settle(tree)
 	for key: String in KEEPERS:
 		_check((_keeper(session, key) == null) == HOMERS.has(key), "%s at night: %s" % [key, "indoors" if HOMERS.has(key) else "still out"])
+	# Every door has a standing spot on the 2D map even with the gate guards in place.
+	for entry: ServiceDefinition in GameContent.catalog().services_for_map(CITY):
+		if entry.kind != &"knock":
+			continue
+		var shut: KnockService = map.service(entry.service_id) as KnockService
+		var spot: Vector2 = MapPlaces.spot(map, entry.zone_id, shut.anchor(), entry.reach)
+		_check(spot.is_finite() and map.place_player(entry.zone_id, spot) and shut.in_reach(), "%s reachable at night" % entry.service_id)
 	# A shop's door.
 	var book: KnockService = map.service(&"city.door.book") as KnockService
 	_check(book != null and map.place_player(&"city.xiangguo_gate", MapPlaces.service_spot(map, &"city.door.book")), "TEST-ONLY: at the 书铺's door")
@@ -432,33 +440,63 @@ func _test_south_gate(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_first(session, &"city.southdoor", &"native.npc.city_scholar") != null and state.marks.has("没管举子的盘缠"), "scholar there without changing maps")
 
 
-func _test_route(tree: SceneTree, session: WorldSessionController) -> void:
-	var state: CharacterState = session.player_runtime().state
-	var map: WorldMapController = await _enter(tree, session, &"city.wumen", &"city.wumen.guard.1")
-	var view: WorldVoxelView = map.get_node("MapView") as WorldVoxelView
+## Replay both crossings from one snapshot, so even the session's item IDs and clock match.
+func _test_route(tree: SceneTree) -> void:
 	var original: Vector2i = tree.root.size
-	var baseline: Dictionary = {}
+	var baseline: Array[String] = []
+	var seed: int = 1
+	while RoadHappenings.draw(seed, CITY, 1, 0, 3) != 0:
+		seed += 1
+	var session: WorldSessionController = await _session(tree, seed)
+	session.wait_until_phase([&"morning"])
+	var first: WorldMapController = await _enter(tree, session, &"city.wumen", &"city.wumen.guard.1")
+	_check(first.place_player(&"city.wumen", Vector2(1096, 2960)), "start at 午门")
+	await _settle(tree)
+	var initial: GameSaveSnapshot = Work.capture(session)
+	session.free()
+	await tree.process_frame
+	_check(initial != null, "starting save at 午门")
+	if initial == null:
+		return
 	for left: bool in [false, true]:
 		tree.root.size = Vector2i(960, 540) if left else Vector2i(1280, 720)
+		var restored: OldPineWorldRestoreResult = OldPineWorldRestoreService.build_candidate(initial, tree.root)
+		_check(restored.succeeded(), "the same save on each side")
+		if not restored.succeeded():
+			break
+		var replay: WorldSessionController = restored.candidate
+		_check(replay.activate_restore_candidate(), "activate route")
+		replay.set_process(false)
+		replay.configure_npc_ambience_random_source(SouthRoad.Still.new())
+		await MapPlaces.until_built(tree, replay)
+		var map: WorldMapController = replay.active_map() as WorldMapController
+		var view: WorldVoxelView = map.get_node("MapView") as WorldVoxelView
 		view.set_view_side(left, true)
-		state.roads.clear()
+		var state: CharacterState = replay.player_runtime().state
 		_check(map.place_player(&"city.wumen", Vector2(1096, 2960)), "west end of 午门")
 		await _settle(tree)
 		_check(await MapPlaces.drive(tree, map, Vector2(1040, 2960)), "walk west into street4")
-		_check(session.player_runtime().world_location().zone_id == &"city.street4", "crossed into street4")
+		_check(replay.player_runtime().world_location().zone_id == &"city.street4", "crossed into street4")
 		_check(state.roads.is_empty(), "the scholar is within the protected distance from either side")
+		await _settle(tree)
+		var west: String = GameSaveJsonCodec.encode(Work.capture(replay)).text
 		# Crossing onto the bridge from the west brings a real draw in both views.
 		_check(map.place_player(&"city.street12", Vector2(1040, 3696)), "west of the bridge")
 		await _settle(tree)
 		_check(await MapPlaces.drive(tree, map, Vector2(1110, 3696)), "east onto the bridge")
 		_check(int(state.roads.get("city.main#rolls", 0)) == 1, "one roll on the clear approach")
+		_check(state.roads.has(BILL), "the seeded draw brings the bill")
+		await _settle(tree)
+		var bridge: String = GameSaveJsonCodec.encode(Work.capture(replay)).text
+		_check(not west.is_empty() and not bridge.is_empty(), "both crossings saved")
 		if not left:
-			baseline = state.roads.duplicate()
+			baseline = [west, bridge]
 		else:
-			_check(state.roads == baseline, "same route and seed, both views and sizes: %s / %s" % [state.roads, baseline])
+			_check(baseline == [west, bridge], "same complete saves in both views and window sizes")
+		_check(replay.pass_game_time(DayClock.DAY_SECONDS) and not state.roads.has("city.main#phase"), "tomorrow's same hour has a fresh draw")
+		replay.free()
+		await tree.process_frame
 	tree.root.size = original
-	state.roads["city.main#phase"] = session.day_clock().phase_index() + 1
-	_check(session.pass_game_time(DayClock.DAY_SECONDS) and not state.roads.has("city.main#phase"), "tomorrow's same hour has a fresh draw")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -590,12 +628,14 @@ func _first(session: WorldSessionController, zone_id: StringName, definition_id:
 	return null
 
 
-func _session(tree: SceneTree) -> WorldSessionController:
+func _session(tree: SceneTree, seed: int = 0) -> WorldSessionController:
 	var session: WorldSessionController = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
 	session.configure_source_entry("京师门", CharacterState.GENDER_MALE)
 	session.deterministic_combat_seed = true
 	session.deterministic_npc_seed = true
 	session.deterministic_world_interaction_seed = true
+	if seed != 0:
+		session.world_interaction_seed = seed
 	tree.root.add_child(session)
 	for frame: int in 4:
 		await tree.process_frame
