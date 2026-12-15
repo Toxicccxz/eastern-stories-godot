@@ -6,6 +6,8 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
+## Named points where a lantern string can be tied, from the actual posts.
+var ties: Dictionary[String, Array] = {}
 
 func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) -> bool:
 	s = shapes
@@ -800,6 +802,30 @@ func _lamp_stand(data: Dictionary) -> void:
 ## gate.c: 门口挂著两串灯笼 — a red post with a string of lanterns down from its bracket
 ## (`count`), the lowest lit at night.
 func _lantern_post(data: Dictionary) -> void:
+	if data.has("tie"):
+		# The arm faces out from the stall so the silk clears the shade.
+		var height: float = float(data["height"])
+		var at: Array = data["at"]
+		ties[String(data["tie"])] = [at[0],at[1],height]
+		s.box(root,Vector3(0,0.19,0),Vector3(0.48,0.38,0.48),"7f6952")
+		s.box(root,Vector3(0,0.43,0),Vector3(0.55,0.11,0.55),"a48c6f")
+		s.box(root,Vector3(0,height/2,0),Vector3(0.147,height,0.147),"7e3525")
+		for y: float in [0.58,0.68,height-0.48,height-0.36,height]:
+			s.box(root,Vector3(0,y,0),Vector3(0.193,0.065,0.193),"da9443")
+		s.box(root,Vector3(0,height+0.08,0),Vector3(0.22,0.16,0.22),"774231")
+		s.box(root,Vector3(-0.22,height-0.42,0),Vector3(0.86,0.095,0.10),"622d22")
+		s.tilted_box(root,Vector3(-0.196,height-0.61,0),Vector3(0.052,0.53,0.08),"b4692e",Vector3(0,0,0.79))
+		var hook := Vector3(-0.54,height-0.45,0)
+		var shade: String = String(data.get("lamp","f75221"))+":glow"
+		const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+		for i: int in int(data.get("count",2)):
+			Market.silk(s,root,ambience,hook-Vector3.UP*i*0.95,shade,1.05)
+		var light := OmniLight3D.new()
+		light.position = hook-Vector3.UP*1.29
+		light.light_color = Color(String(data.get("glow","ffad63")))
+		root.add_child(light)
+		_set_lamp(root,0.4,2.0,4.5,0.04)
+		return
 	s.box(root,Vector3(0,0.1,0),Vector3(0.4,0.2,0.4),"6a6258")
 	s.box(root,Vector3(0,1.6,0),Vector3(0.14,3.2,0.14),"8a2a22")
 	s.box(root,Vector3(0.3,3.15,0),Vector3(0.7,0.1,0.1),"8a2a22")

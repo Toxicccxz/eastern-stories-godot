@@ -430,7 +430,17 @@ func smoke(parent: Node3D, at: Vector3, color: String = "8d877c", count: int = 6
 		puff.material_override = _hazes[color]
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(puff)
-		_puffs.append({"node":puff,"base":at,"phase":float(i)/count,"rise":3.2 if size>=0.2 else 1.4})
+		var entry := {"node":puff,"base":at,"phase":float(i)/count,"rise":3.2 if size>=0.2 else 1.4}
+		_puffs.append(entry)
+		# A frozen view (the atlas) can see a stall before the camera ever
+		# reaches it. Start its steam over the trays, not at the map origin.
+		_pose_puff(entry)
+
+func _pose_puff(puff: Dictionary) -> void:
+	var node: MeshInstance3D = puff["node"]
+	var life: float = fposmod(clock*0.28+float(puff["phase"]),1.0)
+	node.position = puff["base"]+Vector3(sin(life*4.0+float(puff["phase"])*6.0)*0.15+life*0.6,life*float(puff["rise"]),life*0.25)+Vector3(wind_heading.x,0,wind_heading.y)*wind_blow*life*2.4
+	node.scale = Vector3.ONE*(0.5+life*2.2)*(1.0-smoothstep(0.75,1.0,life))
 
 ## A thing that turns about its upright (the 云台's whirlwind and the sword in it): `speed` radians
 ## a second, from where it was put.
@@ -665,10 +675,7 @@ func advance(delta: float) -> void:
 		node.visible = daylight
 		(beam["material"] as StandardMaterial3D).albedo_color.a = float(beam["alpha"])*clampf(1.0-night*2.0,0.0,1.0)
 	for puff: Dictionary in _near["_puffs"]:
-		var node: MeshInstance3D = puff["node"]
-		var life: float = fposmod(clock*0.28+float(puff["phase"]),1.0)
-		node.position = puff["base"]+Vector3(sin(life*4.0+float(puff["phase"])*6.0)*0.15+life*0.6,life*float(puff["rise"]),life*0.25)+Vector3(wind_heading.x,0,wind_heading.y)*wind_blow*life*2.4
-		node.scale = Vector3.ONE*(0.5+life*2.2)*(1.0-smoothstep(0.75,1.0,life))
+		_pose_puff(puff)
 	if lamp_shadows != _flags_still_shadow or _flags.size() != _flags_shadowed:
 		_flags_still_shadow = lamp_shadows
 		_flags_shadowed = _flags.size()

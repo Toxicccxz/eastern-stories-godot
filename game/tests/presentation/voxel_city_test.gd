@@ -145,6 +145,7 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	for building: Dictionary in view.layout["buildings"]:
 		gold += 1 if String(building.get("roof", "")).begins_with("d8a830") else 0
 	_check(gold >= 1 and not palace.is_empty() and String(palace["tower"]["roof"]).begins_with("d8a830"), "紫禁城's gold roofs over its vermilion wall")
+	_check_pan_tiles(view)
 	# Each gate's drawn gateway is the 2D way through: open under the arch, solid in the piers.
 	for gate: Dictionary in gates:
 		var at := Vector2(float(gate["at"][0]), float(gate["at"][1]))
@@ -237,6 +238,7 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(trails.has("city.nroad2.north"), "the 驿道 runs on north past the map's edge")
 	_check_facades(view.layout, _looks(map))
 	_check_facade_view(view)
+	_check_market(view)
 	_check_passing(map, [&"city.nroad2", &"city.nroad1", &"city.northdoor", &"city.street16", &"city.street7"])
 	_check_passing(map, [&"city.westdoor1", &"city.street14", &"city.street15", &"city.street7", &"city.street8", &"city.street9", &"city.eastdoor1"])
 	_check_passing(map, [&"city.westdoor2", &"city.street13", &"city.street12", &"city.bridge", &"city.street11", &"city.street10", &"city.eastdoor2"])
@@ -270,6 +272,41 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		await _frames(tree, 2)
 
 
+## The lit strings hang from the real posts and leave the middle open. A
+## separate painted yard wall used to hide the wares inside each stall.
+func _check_market(view: WorldVoxelView) -> void:
+	var goods: Array[String] = []
+	var posted: bool = false
+	var posts: Dictionary[String, Vector2] = {}
+	var covered: Array[Vector2] = []
+	var spans: int = 0
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] == "compound_wall":
+			covered.append(Vector2(prop["at"][0], prop["at"][1]))
+	for node: Node2D in view.map.get_node("Furnishings").get_children():
+		var look: Dictionary = VoxelMapGeometry.furnishing(node)
+		if look.has("drape"):
+			goods.append(look["goods"])
+		elif look.has("papers"):
+			posted = look["kind"] == "column" and look["papers"].size() >= 4
+		elif look.has("tie"):
+			posts[look["tie"]] = node.global_position
+		else:
+			continue
+		_check(look.get("occludes", false) and node.global_position not in covered, "the player can be seen past the %s with no second wall at its foot" % look["kind"])
+	goods.sort()
+	_check(goods == ["buns", "cakes", "pottery", "toys"] and posted, "bridge.c, caker.c, dumpling_seller.c: papered pillar, hot cakes and buns with the other wares")
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] != "lantern_string" or not prop.has("posts"):
+			continue
+		var a: Array = view.geometry.fixtures.ties[prop["posts"][0]]
+		var b: Array = view.geometry.fixtures.ties[prop["posts"][1]]
+		_check(Vector2(a[0], a[1]) == posts[prop["posts"][0]] and Vector2(b[0], b[1]) == posts[prop["posts"][1]] and (a[0] == b[0] or a[1] == b[1]),
+			"the lights follow the market perimeter between the posts: %s" % [prop["posts"]])
+		spans += 1
+	_check(posts.size() == 4 and spans == 4, "the four edges are hung with lanterns")
+
+
 ## 京师立面细化: each shop's mark in the building data, the 幌杆 of the four shops whose doors look
 ## north in the layout, the 尚书府's iron gate as a door look on both maps, every building old
 ## and lived in, no two of the houses alike.
@@ -282,7 +319,7 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 	_check(String(weapon.get("signboard", {}).get("letters", "")).ends_with(":glow") and _hung(weapon, "weapon_pegs", "south") >= 2 and weapon.get("hanging_flag", {}).get("text", "") == "兵",
 		"weapon.c: 金字招牌 — gilt that flashes, blades pegged either side of the door, the 兵 pennant")
 	var boots: Dictionary = _building(layout, [1552, 3312, 1856, 3536])
-	_check(boots.get("blade_sign", {}).get("text", "") == "鞋" and _hung(boots, "animal_hide", "south") >= 2 and float(boots.get("patches", 0.0)) > 0.2 and float(boots.get("cracks", 0.0)) > 0.0,
+	_check(boots.get("roof_tiles", "") == "pan_tiles" and boots.get("blade_sign", {}).get("text", "") == "鞋" and _hung(boots, "animal_hide", "south") >= 2 and float(boots.get("patches", 0.0)) > 0.2 and float(boots.get("cracks", 0.0)) > 0.0,
 		"boots.c: 百年老店, 皮革的气味 — a 鞋 sign, hides on the wall, the oldest shop in the city")
 	var silk: Dictionary = _building(layout, [384, 2224, 720, 2432])
 	_check(silk.get("blade_sign", {}).get("text", "") == "绸缎" and _hung(silk, "banner_cloth", "east") >= 2 and not silk.has("damp") and not silk.has("patches") and not silk.has("cracks") and not silk.has("notices"),
@@ -361,6 +398,30 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 			alike.append(form)
 		seen[form] = true
 	_check(houses >= 5 and alike.is_empty(), "the %d houses are dressed each its own way: %s" % [houses, alike])
+
+
+## Both slopes must face up for backface culling. A reversed run can leave one half of
+## a complete-looking roof invisible when seen from the other side of the street.
+func _check_pan_tiles(view: WorldVoxelView) -> void:
+	# Include the little tiled porches as well as the main buildings.
+	var expected: int = view.geometry.find_children("PanTiles", "MeshInstance3D", true, false).size()
+	var roofs: int = 0
+	for entry: Dictionary in view.occlusion.surfaces:
+		var piece := entry["node"] as MeshInstance3D
+		if piece == null or piece.name != &"PanTiles":
+			continue
+		roofs += 1
+		var faces: PackedVector3Array = piece.mesh.get_faces()
+		var front: bool = false
+		var back: bool = false
+		var flipped: bool = false
+		for i: int in range(0, faces.size(), 3):
+			var up: float = (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).y
+			flipped = flipped or up < -0.0001
+			front = front or (up > 0.0001 and faces[i].z > 0)
+			back = back or (up > 0.0001 and faces[i].z < 0)
+		_check(front and back and not flipped, "筒瓦 on both slopes face the sky")
+	_check(roofs > 0 and roofs == expected, "every 筒瓦 roof can reveal someone behind it: %d of %d" % [roofs, expected])
 
 
 ## In the built view: the 幌杆 banners stand over the ridges, the boards hung before the porches sit

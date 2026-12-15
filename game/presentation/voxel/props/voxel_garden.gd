@@ -354,9 +354,45 @@ func _stair_flight(w: float, d: float) -> void:
 		s.box(root,Vector3(0,0.07,z+d/count*0.46),Vector3(w,0.03,0.05),String(colors[2]))
 	s.box(root,Vector3(0,0.05,0),Vector3(w*0.36,0.012,d),String(data.get("worn",colors[0])))
 
+## A public post on a carved stone shoe. Pasted bills overlap the earlier
+## ones on every face, with fragments of writing, vermilion seals and torn ends.
+func _billpost(h: float, wood: String, papers: Array) -> void:
+	s.box(root,Vector3(0,0.13,0),Vector3(0.92,0.26,0.92),"776654")
+	s.box(root,Vector3(0,0.36,0),Vector3(0.80,0.21,0.80),"948169")
+	s.box(root,Vector3(0,0.49,0),Vector3(0.89,0.08,0.89),"ac926f")
+	s.box(root,Vector3(0,(h+0.52)/2,0),Vector3(0.62,h-0.52,0.62),wood)
+	for y: float in [0.58,h-0.20]:
+		s.box(root,Vector3(0,y,0),Vector3(0.72,0.083,0.72),"c59045")
+	s.box(root,Vector3(0,h-0.09,0),Vector3(0.84,0.15,0.84),"4a2a20")
+	for i: int in 6:
+		var w: float = 1.10-i*0.149
+		s.box(root,Vector3(0,h+0.084*i,0),Vector3(w,0.101,w),"32485a" if i%2 else "233440")
+	s.box(root,Vector3(0,h+0.54,0),Vector3(0.165,0.23,0.165),"dc9949")
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,12)
+	for face: int in 4:
+		for j: int in 6:
+			var sheet := Node3D.new()
+			var yaw: float = face*PI/2
+			var y: float = lerpf(0.90,h-0.52,j/5.0)
+			var x: float = (0.11 if j%2 else -0.11)+vary.randf_range(-0.029,0.029)
+			sheet.position = Vector3(x,y,0.327+j*0.031).rotated(Vector3.UP,yaw)
+			sheet.rotation = Vector3(0,yaw,vary.randf_range(-0.24,0.24))
+			root.add_child(sheet)
+			s.merge(sheet,root)
+			var colour: String = papers[(j+face*3)%papers.size()]
+			s.box(sheet,Vector3.ZERO,Vector3(0.377,0.46,0.015),colour)
+			s.box(sheet,Vector3(-0.028,-0.239,0.008),Vector3(0.32,0.055,0.014),colour)
+			for k: int in 3:
+				var len: float = vary.randf_range(0.17,0.32)
+				s.box(sheet,Vector3((k-1)*0.086,0.165-len*0.5,0.013),Vector3(0.032,len,0.01),"3d3027")
+			s.box(sheet,Vector3(-0.119,-0.16,0.013),Vector3(0.064,0.055,0.012),"b94029")
+
 ## A column on its stone drum: a pavilion's (`outdoor`: a white drum, a bracket on top) or a
 ## hall's (`column` its lacquer, `band` the gilt ring near its head).
 func _post(height: float, column: String, outdoor: bool) -> void:
+	if data.has("papers"):
+		_billpost(height,column,data["papers"])
+		return
 	var stone: String = String(data.get("base","d6d2c6" if outdoor else "a8a497"))
 	s.box(root,Vector3(0,0.12,0),Vector3(0.56,0.24,0.56),stone)
 	s.box(root,Vector3(0,0.3,0),Vector3(0.44,0.14,0.44),stone)

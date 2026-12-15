@@ -173,20 +173,30 @@ func _check_changes() -> void:
 	_check(look.get("pants") == PersonLooks.card(HOME)["pants"] and look.get("scale") == 1.1 and not look.has(PersonLooks.CHANGES), "the map's figure in the night clothes, the map's entry over them")
 	_check(not PersonLooks.resolve({}, SHEN).has(PersonLooks.CHANGES), "a figure never carries the changes key")
 	# The later 师娘 lines (owner 2026-12-08「要像沈疏雨那次一样」): each woman's night clothes from
-	# the mark that starts her secret (温芦雪's once the trip to the grave is over), at night only.
+	# her own moment (温芦雪 after the trip to the grave, 静 inside the 船屋), at night only.
 	var lines: Dictionary = {
 		"native.npc.wen_luxue": "温家坟去过了", "native.npc.gu_tingyun": "学了回锋",
-		"native.npc.qiniang": "七娘约了湖心", "native.npc.livia": "答应了莉维娅", "native.npc.shizu": "答应了静",
+		"native.npc.qiniang": "七娘约了湖心", "native.npc.livia": "答应了莉维娅", "native.npc.shizu": "船没来",
 	}
 	for id: String in lines:
 		var night: String = id + ".night"
 		var her := CharacterState.new()
 		var hers := WorldPlayerRuntimeState.new(&"player", her)
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "%s: before her mark, her own clothes at night" % id)
+		if id == "native.npc.shizu":
+			her.marks["答应了静"] = 1
+			_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "静 wears her usual clothes on the west jetty")
 		her.marks[String(lines[id])] = 1
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == night and PersonLooks.dressed_id(id, hers, none, none, &"midnight") == night, "%s: after it, her night clothes at night" % id)
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"day") == id and PersonLooks.dressed_id(id, hers, none, none, &"dawn") == id, "%s: by day her own again" % id)
 		_check(PersonPortraits.full(night) != null and PersonPortraits.bust(night, "smile") == PersonPortraits.texture(night, "bust_smile"), "%s: the night clothes have their pictures" % id)
+		if id == "native.npc.shizu":
+			her.marks.erase("船没来")
+			_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "back out on the jetty before she has an answer")
+			for answer: String in ["船屋留下了", "船屋告辞了"]:
+				her.marks[answer] = 1
+				_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == night, "%s: her night clothes on later visits" % answer)
+				her.marks.erase(answer)
 
 
 ## A card with the map's own entry over it; without a card the entry alone (as before cards);
@@ -311,9 +321,59 @@ func _check_figures(tree: SceneTree) -> void:
 	bare_tail.configure({"hair_style": "ponytail"})
 	stage.add_child(bare_tail)
 	_check(bare_tail.drawn.has("ponytail") and bare_tail.drawn.has("ponytail_tie"), "without one, the tie and the tail: %s" % [bare_tail.drawn])
+	_check_detail(stage)
 	await tree.process_frame
 	stage.queue_free()
 	await tree.process_frame
+
+
+## Extra tailoring follows the existing actor. Crossing a boundary cannot reset its
+## gait, change the card or leave another set of geometry on every visit.
+func _check_detail(stage: Node3D) -> void:
+	for id: String in ["player.male", "player.female"]:
+		var card: Dictionary = PersonLooks.card(id)
+		var before: Dictionary = card.duplicate(true)
+		var person := Person.new()
+		person.configure(card)
+		stage.add_child(person)
+		person.set_detail(false)
+		_check(person.costume == null, "%s starts without extra draws" % id)
+		person.walking = true
+		person._process(0.1)
+		var stride: float = person.pace
+		person.set_detail(true)
+		var clothing: Node3D = person.costume
+		_check(clothing.get_parent() == person.torso and clothing.find_children("*", "MultiMeshInstance3D", true, false).size() == 2, "%s: cloth and loose ribbon, one batch each" % id)
+		for detail: MultiMeshInstance3D in clothing.find_children("*", "MultiMeshInstance3D", true, false):
+			_check(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s: only the body casts the silhouette" % id)
+		person.set_detail(false)
+		_check(not clothing.visible, "%s leaves the district" % id)
+		person.set_detail(true)
+		_check(person.costume == clothing and clothing.visible and person.pace == stride and card == before, "%s returns unchanged" % id)
+	var actors: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/city/voxel/main.json")) as Dictionary).actors
+	for id: String in ["city.npc.caker", "city.npc.dumpling_seller"]:
+		var seller := Person.new()
+		seller.configure(PersonLooks.resolve(actors, id))
+		stage.add_child(seller)
+		seller.set_detail(true)
+		seller._process(0.1)
+		var tray: Node3D = seller.costume.tray
+		_check(tray != null and tray.visible and seller.arms[0].rotation.x < -1.0, "%s offers the food in both hands" % id)
+		if tray == null:
+			continue
+		seller.working = false
+		seller._process(0.1)
+		_check(not tray.visible, "%s puts it down to talk" % id)
+		seller.working = true
+		seller.take_guard("")
+		seller._process(0.1)
+		_check(not tray.visible, "%s has free hands in a fight" % id)
+		seller.stand_down()
+		seller._process(0.1)
+		_check(tray.visible, "%s returns to work" % id)
+		seller.limp = 1.0
+		seller._process(0.1)
+		_check(not tray.visible, "%s cannot offer food lying senseless" % id)
 
 
 ## A figure costs little to draw and nothing to stand: a limb's plain colours are one batch

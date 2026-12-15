@@ -517,7 +517,8 @@
 						{ "mark": "安敦在码头见过你" }
 					]
 				},
-{"after": 1, "reaction": true, "npc_in": "fanfang.hall", "when": {"all": [{"any": [{"mark": "崖上留下了"}, {"mark": "崖上告辞了"}]}, {"not": {"phase": ["dawn", "sunrise"]}}]}, "not_mark": "安敦说过鹰的话", "steps": [{"emote": "拨了拨铜灯的灯芯，没有抬头。"}, {"say": "盾娘今年漆的鹰，换了个样子。"}, {"mark": "安敦说过鹰的话"}]},
+{"after": 1, "reaction": true, "npc_in": "fanfang.hall", "when": {"all": [{"mark": "崖上留下了"}, {"not": {"phase": ["dawn", "sunrise"]}}]}, "not_mark": "安敦说过鹰的话", "steps": [{"emote": "拨了拨铜灯的灯芯，没有抬头。"}, {"say": "盾娘今年漆的鹰，换了个样子。"}, {"mark": "安敦说过鹰的话"}]},
+{"after": 1, "reaction": true, "npc_in": "fanfang.hall", "when": {"all": [{"mark": "崖上告辞了"}, {"not": {"phase": ["dawn", "sunrise"]}}]}, "not_mark": "安敦说过鹰的话", "steps": [{"emote": "朝盾坊那边看了一眼。"}, {"say": "她今年还没来领明年的漆。"}, {"mark": "安敦说过鹰的话"}]},
 {"after": 1, "reaction": true, "mark": "借了兵", "not_mark": "安敦提过关北", "steps": [{"say": "关北的事传到海边了：有人借了槐阳王的兵，踏平了兵部的工地。兵部说关北反了——说的是你吧。"}, {"mark": "安敦提过关北"}]},
 {"after": 1, "reaction": true, "mark": "约好了潜入", "not_mark": "安敦提过关北", "steps": [{"say": "关北的工地一夜里少了一半人，兵部到今天没查出是谁。……是你。"}, {"mark": "安敦提过关北"}]}
 ],
@@ -1498,7 +1499,7 @@
 							"asker_marks": [
 								"答应了静"
 							],
-							"say": "台风来的夜里，码头西边的栈桥头。"
+							"say": "入夜后，码头西边的栈桥头。"
 						},
 						{
 							"asker_marks": [

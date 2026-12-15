@@ -13984,9 +13984,7 @@ msgstr ""
 #. snow.rain_house.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.choice
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.choice
-#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.choice
-#. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.choice
-#: ui/world/shared_ui_ask_panel.gd data/snow/world.json data/choyin/world.json data/fanfang/world.json
+#: ui/world/shared_ui_ask_panel.gd data/snow/world.json data/choyin/world.json
 msgid "告辞"
 msgstr ""
 
@@ -18832,17 +18830,17 @@ msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.earned
 #: data/common/families.json
-msgid "我连来的那一刀，落在你身上了；你连来的那几刀，都落在我刀上。七招是写给人看的。"
+msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.not_earned
 #: data/common/families.json
-msgid "三回合，我一刀也没连上——手生了。可你也看见了：连不上，刀就只剩两手。七招是写给人看的。"
+msgid "咱俩都没连上。下一刀换个招，打空了也能连。七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.player_earned
 #: data/common/families.json
-msgid "你也连上了。可连来的那一刀，砍在哪儿了？七招是写给人看的。"
+msgid "你连上了。多出来的那一刀，你可看清我手上怎么动了？七招是写给人看的。"
 msgstr ""
 
 #. family.zhenyuan guides spring-blade lesson.refuse_hurt
@@ -19147,7 +19145,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw teach
 #: data/common/families.json
-msgid "你在我手上讨满三手，血别掉过一半。讨满了，我点头；讨不满，天就亮了，明晚再来。"
+msgid "我给你六回合。讨满三手，我就点头。可你这身血要是只剩一半，讨满了也不算。"
 msgstr ""
 
 #. family.huazi guides spicyclaw teach
@@ -19173,7 +19171,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.earned
 #: data/common/families.json
-msgid "血赔了一半，三手还没讨满——这买卖亏了。天快亮了，明晚再来。"
+msgid "血赔了一半，这买卖亏了。明晚再来。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.not_earned
@@ -19203,7 +19201,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.row_hint
 #: data/common/families.json
-msgid "在{npc}手上讨满三手，血掉不到一半；她专挑重招打你。没讨满，今夜就到这儿，明晚再来，不罚。"
+msgid "在{npc}手上六回合内讨满三手，血不能掉到一半。她偏爱重招，没过明晚再来，不罚。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.goal.refuse_again
@@ -19223,7 +19221,7 @@ msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
 #: data/common/families.json
-msgid "讨来的手要用出去，攥在手里不算数。"
+msgid "讨到手就算你的。可别光顾着数，忘了看我下一招。"
 msgstr ""
 
 #. family.huazi guides spicyclaw lesson.rounds
@@ -32167,9 +32165,19 @@ msgstr ""
 msgid "何守拙守了三十年门。他不先出剑，你就没有空子可等。"
 msgstr ""
 
-#. region.rain_yard/secret objective
+#. region.rain_yard/book objective
 #: data/story/region_rain_yard.json
 msgid "回去再问沈疏雨「雨」。"
+msgstr ""
+
+#. region.rain_yard/book text
+#: data/story/region_rain_yard.json
+msgid "说到封山剑法的尽头，沈疏雨忽然问你，读没读过柳淳风那卷竹书。"
+msgstr ""
+
+#. region.rain_yard/secret objective
+#: data/story/region_rain_yard.json
+msgid "和沈疏雨谈谈「竹书」。"
 msgstr ""
 
 #. region.rain_yard/secret text
@@ -32179,7 +32187,7 @@ msgstr ""
 
 #. region.rain_yard/night objective
 #: data/story/region_rain_yard.json
-msgid "天黑以后，到瓦屋的书案边坐下。留下，她在灯下把「雨」说完；告辞，她明早再教。学到的是同一招。"
+msgid "天黑以后，到瓦屋的书案边坐下。"
 msgstr ""
 
 #. region.rain_yard/night/stay text
@@ -32304,7 +32312,7 @@ msgstr ""
 
 #. region.lake_boat/trial objective
 #: data/story/region_lake_boat.json
-msgid "夜里到翠柳湖南岸的乌篷船上，在七娘手上讨满三手，血别掉过一半。"
+msgid "夜里到翠柳湖南岸的乌篷船上找七娘。六回合内讨满三手，血不能掉到一半。"
 msgstr ""
 
 #. region.lake_boat/trial text
@@ -32424,27 +32432,22 @@ msgstr ""
 
 #. region.typhoon_night summary
 #: data/story/region_typhoon_night.json
-msgid "起风了。静说她有件事，要你到研石边去。"
+msgid "静想托船工捎一封信回倭国。你答应瞒着早川，陪她到码头等船。"
 msgstr ""
 
-#. region.typhoon_night/hear objective
+#. region.typhoon_night/jetty objective
 #: data/story/region_typhoon_night.json
-msgid "到研刀房的研石边，听静把那件事说完。"
+msgid "入夜到番坊码头的西栈桥，陪静等船。"
 msgstr ""
 
-#. region.typhoon_night/hear text
+#. region.typhoon_night/jetty text
 #: data/story/region_typhoon_night.json
-msgid "她手里的刀停在研石上，听了一会儿窗外的风。"
+msgid "海上始终没有灯。静抱起油纸包，领你进了栈桥后的船屋。"
 msgstr ""
 
 #. region.typhoon_night/answer objective
 #: data/story/region_typhoon_night.json
-msgid "台风来的夜里，到番坊码头西边的栈桥头陪静等船。学到的是同一招。"
-msgstr ""
-
-#. region.typhoon_night/answer text
-#: data/story/region_typhoon_night.json
-msgid "她有一封信要捎回倭国，二十年了，年年写一封。这件事，她不让你告诉早川。"
+msgid "夜里从西栈桥进船屋，到风灯下坐一会儿。"
 msgstr ""
 
 #. region.typhoon_night/answer/stay text
@@ -32474,27 +32477,22 @@ msgstr ""
 
 #. region.cliff_night summary
 #: data/story/region_cliff_hut.json
-msgid "海上起风了。莉维娅说她有件事，要你到漆盾的案子前头去。"
+msgid "莉维娅想把丈夫留下的旧盾扔进海里。你答应瞒着安敦，陪她上崖。"
 msgstr ""
 
-#. region.cliff_night/hear objective
+#. region.cliff_night/shields objective
 #: data/story/region_cliff_hut.json
-msgid "到盾坊漆盾的案子前头，听莉维娅把那件事说完。"
+msgid "天黑后从海崖道半腰的小路上崖，去看崖边的十面盾。"
 msgstr ""
 
-#. region.cliff_night/hear text
+#. region.cliff_night/shields text
 #: data/story/region_cliff_hut.json
-msgid "她看了一眼墙角那面裂了的旧盾。"
+msgid "莉维娅把旧盾扔进海里。风一起，十面盾一齐响了一声。"
 msgstr ""
 
 #. region.cliff_night/answer objective
 #: data/story/region_cliff_hut.json
-msgid "天黑以后，从海崖道半腰那条小路上崖，陪莉维娅把那面旧盾扔进海里。学到的是同一招。"
-msgstr ""
-
-#. region.cliff_night/answer text
-#: data/story/region_cliff_hut.json
-msgid "那是她男人的盾，十年前船走时留下的。这件事，她不让你告诉安敦。"
+msgid "入夜后进崖上的石屋，在火盆边坐一会儿。"
 msgstr ""
 
 #. region.cliff_night/answer/stay text
@@ -32529,7 +32527,7 @@ msgstr ""
 
 #. region.lake_night/answer objective
 #: data/story/region_lake_night.json
-msgid "夜里到翠柳湖南岸的乌篷船上，替七娘把船撑到湖心，回答她。学到的是同一招。"
+msgid "夜里到翠柳湖南岸的乌篷船上，从船头解缆，撑到湖心后在风灯边坐下。"
 msgstr ""
 
 #. region.lake_night/answer text
@@ -32579,7 +32577,7 @@ msgstr ""
 
 #. region.taolin_ink/answer objective
 #: data/story/region_taolin_ink.json
-msgid "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。"
+msgid "墨磨好了。到书案前回答顾停云，留下来看她写完，还是明天来取？"
 msgstr ""
 
 #. region.taolin_ink/answer/stay text
@@ -37239,7 +37237,7 @@ msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.say
 #: data/snow/world.json
-msgid "「雨」这一招，我只在夜里说。白天说，老何听得见；老何听见了，他也就知道了。"
+msgid "剑在哪儿都能教。可那卷竹书的事，我不想让老何听见。"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.say
@@ -37285,21 +37283,35 @@ msgstr ""
 #. snow.rain_house.desk act.acts.steps.choose.options.confirm
 #: data/snow/world.json
 msgid ""
-"留下来，听她在灯下把「雨」说完。\n"
-"这一夜之后，有些话只有你们两个人知道；柳淳风不会知道。\n"
-"学到的是同一招，叫「夜雨」。\n"
-"要留下吗？"
+"留下来，听沈疏雨在灯下把「雨」说完吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.choose.options.steps.emote
 #: data/snow/world.json
-msgid "没有再说话，起身把门闩上了。"
+msgid "起身闩上了门，回头看着你。"
+msgstr ""
+
+#. snow.rain_house.desk act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "老何一口一个师娘。这儿只有咱们俩，你叫我什么？"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.choose.options.steps.line
 #: data/snow/world.json
 msgid ""
-"灯芯烧到了头，屋里暗了下去。窗外起了雨，一阵密，一阵疏。\n"
+"你没有答。她笑了笑，把两盏茶挪到了书案的同一边。\n"
+msgstr ""
+
+#. snow.rain_house.desk act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "也好。今晚先别叫。"
+msgstr ""
+
+#. snow.rain_house.desk act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"窗外起了雨，一阵密，一阵疏。两盏茶都凉了。\n"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.choose.options.steps.line
@@ -37341,9 +37353,8 @@ msgstr ""
 #. snow.rain_house.desk act.acts.steps.choose.options.confirm
 #: data/snow/world.json
 msgid ""
-"告辞，明早再来。\n"
-"她会在白天把「雨」教给你，叫「听雨」。\n"
-"要告辞吗？"
+"今夜先告辞，明早再来学剑吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. snow.rain_house.desk act.acts.steps.choose.options.steps.emote
@@ -37447,10 +37458,8 @@ msgstr ""
 #. snow.inn.counter act.acts.steps.choose.options.confirm
 #: data/snow/world.json
 msgid ""
-"两个人住一间。\n"
-"这一夜之后，有些事只有你们两个人知道；陈剑秋不会知道。\n"
-"第八招还是这一招，改叫「孤灯照人眠」：同一招，一样强。\n"
-"要住一间吗？"
+"今夜同住一间，私下唤她一声「芦雪」吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.choice
@@ -37467,6 +37476,22 @@ msgstr ""
 #. snow.inn.counter act.acts.steps.choose.options.steps.emote
 #: data/snow/world.json
 msgid "解下腰间的刀，靠在墙边。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "第六招，头两个字。念给我听听。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
+"「芦雪。」\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "轻轻应了一声。"
 msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.steps.line
@@ -37509,6 +37534,27 @@ msgstr ""
 #. snow.inn.counter act.acts.steps.choose.options.steps.line
 #: data/snow/world.json
 msgid ""
+"她正对着窗子挽头发。你叫了声「师娘」，她的手停了一下。\n"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "昨夜你可没这么叫我。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.emote
+#: data/snow/world.json
+msgid "插好簪子，伸手开了门。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.say
+#: data/snow/world.json
+msgid "下了这层楼，还叫我师娘。"
+msgstr ""
+
+#. snow.inn.counter act.acts.steps.choose.options.steps.line
+#: data/snow/world.json
+msgid ""
 "天亮了。你们下了楼，她走在前头。\n"
 msgstr ""
 
@@ -37520,9 +37566,8 @@ msgstr ""
 #. snow.inn.counter act.acts.steps.choose.options.confirm
 #: data/snow/world.json
 msgid ""
-"她住楼上那一间，你在门外的走廊上替她守一夜。\n"
-"第八招还叫「长亭送人远」；明早在坟前，她把那一页刀谱给你。\n"
-"要在门外守夜吗？"
+"要在温芦雪门外守一夜吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. snow.inn.counter act.acts.steps.choose.options.choice
@@ -43413,6 +43458,32 @@ msgstr ""
 #. cloud.npc.b_header calls.steps.say
 #: data/cloud/npcs.json
 msgid "内人说这一趟多亏你。土地庙那条路不太平，有你跟着，我放心。"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.emote
+#: data/cloud/npcs.json
+msgid "抬手来拍你的肩膀。你顺势轻轻一送，他拍了个空。"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.say
+#: data/cloud/npcs.json
+msgid "咦？这一手，谁教你的？"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.line
+#: data/cloud/npcs.json
+msgid ""
+"你还没开口，后院的算盘先响了一串。温芦雪隔着账房的窗子应道：「我教的。怎么，你有意见？」\n"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.emote
+#: data/cloud/npcs.json
+msgid "朝后院哈哈一笑。"
+msgstr ""
+
+#. cloud.npc.b_header calls.steps.say
+#: data/cloud/npcs.json
+msgid "我哪敢。"
 msgstr ""
 
 #. cloud.npc.b_header apprentice.refuse_say
@@ -55038,23 +55109,41 @@ msgstr ""
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.confirm
 #: data/choyin/world.json
 msgid ""
-"留下来，看她把这一幅写完。\n"
-"这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n"
-"学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n"
-"要留下吗？"
-msgstr ""
-
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.emote
-#: data/choyin/world.json
-msgid "没有松开你的手。"
+"要留下来，握着顾停云的手陪她写完这一幅吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
 #: data/choyin/world.json
 msgid ""
-"灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
+"「停」字的墨迹都快干了，你们还握着同一管笔。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "还不松手？"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你刚要抽手，她却握紧了一点。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "我说的是笔。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你松开笔，回握住她的手。灯芯剪了一回，又剪了一回。窗纸上两个影子始终挨在一处。\n"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
@@ -55104,9 +55193,8 @@ msgstr ""
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.choose.options.confirm
 #: data/choyin/world.json
 msgid ""
-"明天来取。\n"
-"她会把写好的一幅给你，这一笔还叫「回锋」。\n"
-"要告辞吗？"
+"要先告辞，明早再来取吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.emote
@@ -55186,7 +55274,6 @@ msgid "砚里的墨看着已经浓了。你："
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.text
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
 #: data/choyin/world.json
 msgid "接着磨"
 msgstr ""
@@ -55199,13 +55286,40 @@ msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.text
 #: data/choyin/world.json
-msgid "手腕酸了，灯芯也短了一截。你："
+msgid "手腕酸了。墨锭在砚底磕了一下，灯芯的倒影碎了。你："
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "加重力道，尽快磨完"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "伸手按住了墨锭。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "墨里有渣了。明晚再来，手上少使点劲。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
+#: data/choyin/world.json
+msgid ""
+"你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
+#: data/choyin/world.json
+msgid "松开手腕，慢慢磨匀"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
 #: data/choyin/world.json
 msgid ""
-"不知过了多久，砚里的墨亮得照得见灯芯。\n"
+"砚里的墨渐渐匀了。一星灯火映在里头，稳稳的，一点也不晃了。\n"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
@@ -55220,36 +55334,18 @@ msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
 #: data/choyin/world.json
-msgid "停下来歇一歇"
-msgstr ""
-
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.emote
-#: data/choyin/world.json
-msgid "看了一眼你停下来的手。"
-msgstr ""
-
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
-#: data/choyin/world.json
-msgid "磨到一半停了，墨就不匀了。明晚再来。"
-msgstr ""
-
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.line
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.line
-#: data/choyin/world.json
-msgid ""
-"你放下墨锭，出了草堂，在桃林边上歇到天亮。\n"
-msgstr ""
-
-#. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.text
-#. choyin.cottage_room.desk act.acts.steps.choose.options.text
-#: data/choyin/world.json
-msgid "问她好了没有"
+msgid "停下来问她"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.choose.options.steps.say
 #. choyin.cottage_room.desk act.acts.steps.choose.options.steps.say
 #: data/choyin/world.json
 msgid "问了，就是还没好。今晚到这儿吧，明晚再来。"
+msgstr ""
+
+#. choyin.cottage_room.desk act.acts.steps.choose.options.text
+#: data/choyin/world.json
+msgid "问她好了没有"
 msgstr ""
 
 #. choyin.cottage_room.desk act.acts.steps.choose.options.text
@@ -55287,7 +55383,7 @@ msgstr ""
 #. choyin.wupeng_boat.mooring act.acts.steps.line
 #: data/choyin/world.json
 msgid ""
-"缆系在岸边的木桩上，还是七娘的那个结。桩上另缠着半圈红绳。\n"
+"岸边的木桩上缠着半圈红绳。缆头上，你那夜打的那个歪歪扭扭的结还在。\n"
 msgstr ""
 
 #. choyin.wupeng_boat.mooring act.acts.steps.line
@@ -55459,10 +55555,8 @@ msgstr ""
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.confirm
 #: data/choyin/world.json
 msgid ""
-"把船缆系在湖心的木桩上，留下来。\n"
-"这一夜之后的事，只有你们两个人知道；花紫会的人不会知道。\n"
-"学到的还是那一招，改叫「系缆」：同一招，一样强。\n"
-"要留下吗？"
+"系好船缆，和七娘在湖心过夜吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.choice
@@ -55482,10 +55576,25 @@ msgstr ""
 msgid "看了一眼那个结，没有拆，把攥在手心里的那一个放回了布袋。"
 msgstr ""
 
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "我今年三十七了。打了半辈子结，守了半辈子规矩。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.say
+#: data/choyin/world.json
+msgid "今夜，我想听自己的。"
+msgstr ""
+
+#. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.emote
+#: data/choyin/world.json
+msgid "把风灯挂到篷外，掀起篷帘等你。"
+msgstr ""
+
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
 #: data/choyin/world.json
 msgid ""
-"雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
+"你低头进了船篷。帘子落下来，雾里只剩一点灯火，跟着水一晃一晃。\n"
 msgstr ""
 
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
@@ -55512,7 +55621,7 @@ msgstr ""
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.steps.line
 #: data/choyin/world.json
 msgid ""
-"她解下缆，把船撑回了南岸，系好，拎着那只布袋上了岸。\n"
+"她把缆绳从桩头一提，撑船回了南岸。船一系好，她就拎着那只布袋上了岸。\n"
 msgstr ""
 
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.text
@@ -55523,9 +55632,8 @@ msgstr ""
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.confirm
 #: data/choyin/world.json
 msgid ""
-"解开船缆，把船撑回南岸。\n"
-"她会送你一只旧络子，那一招还叫「解缆」。\n"
-"要回去吗？"
+"这就撑船回南岸吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. choyin.huxin_boat.lamp act.acts.steps.choose.options.choice
@@ -73031,6 +73139,16 @@ msgstr ""
 msgid "盾娘今年漆的鹰，换了个样子。"
 msgstr ""
 
+#. native.npc.andun calls.steps.emote
+#: data/fanfang/npcs.json
+msgid "朝盾坊那边看了一眼。"
+msgstr ""
+
+#. native.npc.andun calls.steps.say
+#: data/fanfang/npcs.json
+msgid "她今年还没来领明年的漆。"
+msgstr ""
+
 #. native.npc.andun calls.steps.say
 #: data/fanfang/npcs.json
 msgid "关北的事传到海边了：有人借了槐阳王的兵，踏平了兵部的工地。兵部说关北反了——说的是你吧。"
@@ -74327,7 +74445,7 @@ msgstr ""
 
 #. native.npc.shizu inquiry.信.rules.say
 #: data/fanfang/npcs.json
-msgid "台风来的夜里，码头西边的栈桥头。"
+msgid "入夜后，码头西边的栈桥头。"
 msgstr ""
 
 #. native.npc.shizu inquiry.信.rules.say
@@ -74761,10 +74879,7 @@ msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
-msgid ""
-"答应陪莉维娅上海崖，这件事替她瞒着师父。\n"
-"只有你们两个人知道；安敦不会知道。\n"
-"要答应吗？"
+msgid "陪莉维娅上海崖，替她瞒着安敦。要答应吗？"
 msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.choose.options.steps.emote
@@ -74780,7 +74895,7 @@ msgstr ""
 #. fanfang.shield_workshop.bench act.acts.steps.choose.options.text
 #. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.text
 #: data/fanfang/world.json
-msgid "这件事，不瞒师父"
+msgid "容我想想"
 msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.choose.options.steps.emote
@@ -74790,7 +74905,7 @@ msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.choose.options.steps.say
 #: data/fanfang/world.json
-msgid "那就当我没说。盾，接着漆。"
+msgid "想好了，来盾坊找我。"
 msgstr ""
 
 #. fanfang.shield_workshop.bench act.acts.steps.line
@@ -75159,7 +75274,7 @@ msgstr ""
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.say
 #: data/fanfang/world.json
-msgid "台风来的夜里，我在码头西边的栈桥头。"
+msgid "入夜后，我在码头西边的栈桥头。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.line
@@ -75195,7 +75310,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
-msgid "台风来的那一夜，我去码头等船。夜里风大，浪也大……你陪我去。"
+msgid "我入夜去码头等船。风大，浪也大……你陪我去。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
@@ -75216,10 +75331,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
-msgid ""
-"答应陪静去码头等船，这件事替她瞒着师父。\n"
-"只有你们两个人知道；早川不会知道。\n"
-"要答应吗？"
+msgid "陪静到码头等船，替她瞒着早川。要答应吗？"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.emote
@@ -75234,7 +75346,7 @@ msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.choose.options.steps.say
 #: data/fanfang/world.json
-msgid "那就当我没说。刀，接着磨。"
+msgid "慢慢想。……我这儿还有几把刀要磨。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.line
@@ -75392,7 +75504,7 @@ msgstr ""
 #. fanfang.dock.west_jetty act.acts.steps.line
 #: data/fanfang/world.json
 msgid ""
-"栈桥头空着。她说台风来的夜里，在这里等船。\n"
+"栈桥头空着。她说入夜后，在这里等船。\n"
 msgstr ""
 
 #. fanfang.dock.west_jetty act.acts.steps.line
@@ -75463,10 +75575,8 @@ msgstr ""
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
 msgid ""
-"闩上船屋的门，陪她等风停。\n"
-"这一夜之后的事，只有你们两个人知道；鬼笠馆的人不会知道。\n"
-"学到的还是那一招，改叫「待月」：同一招，一样强。\n"
-"要留下吗？"
+"闩上船屋的门，让静靠着你的肩等风停吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
@@ -75480,16 +75590,26 @@ msgstr ""
 msgid "把信叠好，包回油纸里，没有再打开。"
 msgstr ""
 
-#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
 #: data/fanfang/world.json
-msgid ""
-"后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
+msgid "让我靠一会儿，好么？"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
 #: data/fanfang/world.json
 msgid ""
-"风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
+"你点点头，在她身边坐下。她把头轻轻靠在你肩上。风灯晃了两晃，灭了。\n"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "来这儿二十年，头一回有人陪我等风停。"
+msgstr ""
+
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"风停了好一会儿，她才抬起头来。推开门，天快亮了，云缝里挂着一点淡淡的月亮。\n"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.emote
@@ -75509,7 +75629,7 @@ msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.say
 #: data/fanfang/world.json
-msgid "信不寄了。"
+msgid "这一封，先不寄了。……还有一句，没写进去。"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.line
@@ -75519,16 +75639,16 @@ msgid ""
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.text
+#. fanfang.boathouse_room.lamp act.acts.steps.choose.options.choice
 #: data/fanfang/world.json
-msgid "告辞，送她回馆"
+msgid "冒雨送她回馆"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
 msgid ""
-"不留了，冒雨送她回鬼笠馆。\n"
-"她会把包信的油纸给你，那一招还叫「待潮」。\n"
-"要走吗？"
+"冒雨送静回鬼笠馆吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. fanfang.boathouse_room.lamp act.acts.steps.choose.options.steps.emote
@@ -75705,12 +75825,12 @@ msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.say
 #: data/fanfang/world.json
-msgid "会首不会知道今天的事。会里也不会知道。"
+msgid "明早回去，还得给他们漆鹰。"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.say
 #: data/fanfang/world.json
-msgid "风停之前，我不下去。你要下去，现在还下得去；要留，就把门掩上。"
+msgid "风停之前，我不下去。门外背风处有柴。……你要在屋里陪我，就把门掩上。"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.text
@@ -75721,10 +75841,8 @@ msgstr ""
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
 msgid ""
-"掩上石屋的门，陪她等风停。\n"
-"这一夜之后的事，只有你们两个人知道；铁盾会的人不会知道。\n"
-"学到的还是那一招，改叫「敛翼」：同一招，一样强。\n"
-"要留下吗？"
+"掩上石屋的门，握着莉维娅的手等风停吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.line
@@ -75741,7 +75859,18 @@ msgstr ""
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.line
 #: data/fanfang/world.json
 msgid ""
-"后来炭一块一块地暗下去，火盆灭了。\n"
+"你要去添炭。她摇了摇头，朝你伸出一只手，掌心向上。\n"
+msgstr ""
+
+#. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.say
+#: data/fanfang/world.json
+msgid "今夜这点火，够咱们俩用了。"
+msgstr ""
+
+#. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.line
+#: data/fanfang/world.json
+msgid ""
+"你握住了她的手。火盆灭了好久，她掌心里还暖着。\n"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.line
@@ -75782,16 +75911,16 @@ msgid ""
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.text
+#. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.choice
 #: data/fanfang/world.json
-msgid "告辞，到门外守着火"
+msgid "到门外替她守火"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.confirm
 #: data/fanfang/world.json
 msgid ""
-"不留了，到石屋外头守着火，等天亮。\n"
-"她会给你一片漆着鹰的旧盾片，那一招还叫「展翼」。\n"
-"要出去吗？"
+"到石屋外头替莉维娅守火，等到天亮吗？\n"
+"两种选择都不影响武学强度和门派关系。"
 msgstr ""
 
 #. fanfang.cliff_hut_room.brazier act.acts.steps.choose.options.steps.say
@@ -86475,7 +86604,17 @@ msgstr ""
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr ""
 
-#. native.npc.shen_shuyu inquiry.风雨双侠
+#. native.npc.shen_shuyu inquiry.风雨双侠.rules.lines.say
+#: data/native/npcs.json
+msgid "那时候他出剑，我从来不用看。"
+msgstr ""
+
+#. native.npc.shen_shuyu inquiry.风雨双侠.rules.lines.say
+#: data/native/npcs.json
+msgid "后来，就得看了。"
+msgstr ""
+
+#. native.npc.shen_shuyu inquiry.风雨双侠.rules.say
 #: data/native/npcs.json
 msgid "那是二十年前别人叫的。风是他，雨是我。如今镇上只叫他柳馆主，叫我「镇外那一位」。"
 msgstr ""
@@ -86657,8 +86796,6 @@ msgid "正在檐下晾衣裳，看见你，手停了一下。"
 msgstr ""
 
 #. native.npc.shen_shuyu calls.steps.say
-#. native.npc.wen_luxue calls.steps.say
-#. native.npc.gu_tingyun calls.steps.say
 #: data/native/npcs.json
 msgid "你来了。"
 msgstr ""
@@ -86785,7 +86922,7 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.emote
 #: data/native/npcs.json
-msgid "从墙上取下那把缠着红穗子的刀，掂了掂。"
+msgid "从墙上取下那把刀，掂了掂。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.春风拂人醉.rules.lines.say
@@ -86815,17 +86952,17 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
 #: data/native/npcs.json
-msgid "三回合，你连来的那几刀，为什么总偏？"
+msgid "方才那三回合，倘若再多给你一刀，你先看哪儿？"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.emote
 #: data/native/npcs.json
-msgid "等你答了，摇了摇头。"
+msgid "把刀放回桌上，指了指自己。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
 #: data/native/npcs.json
-msgid "因为你只想着换，没想着他。"
+msgid "先看我。我手上有了动静，你才知道该往哪儿送。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.第八招.rules.lines.say
@@ -86918,6 +87055,11 @@ msgid "去过了。坟上的草，明年再去拔。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.温家坟.rules.say
+#: data/native/npcs.json
+msgid "走吧，出雪亭镇往南，咱们直接去温家坟。"
+msgstr ""
+
+#. native.npc.wen_luxue inquiry.温家坟.rules.say
 #. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
 #: data/native/npcs.json
 msgid "走吧。先到雪亭镇住一宿，明早上坟。"
@@ -86925,7 +87067,7 @@ msgstr ""
 
 #. native.npc.wen_luxue inquiry.温家坟.rules.lines.emote
 #: data/native/npcs.json
-msgid "合上账本，把算盘推到一边，从墙边取了自己的刀。"
+msgid "合上账本，把算盘推到一边，从墙边取了自己的刀，捋直刀柄上那根旧红穗子。"
 msgstr ""
 
 #. native.npc.wen_luxue inquiry.温家坟.rules.lines.say
@@ -87060,7 +87202,7 @@ msgstr ""
 
 #. native.npc.wen_luxue calls.steps.emote
 #: data/native/npcs.json
-msgid "抬头看了你一眼，拨了一下算盘。"
+msgid "正往墙上挂自己的刀，把刀柄上的红穗子捋了一捋。"
 msgstr ""
 
 #. native.npc.wen_luxue calls.steps.say
@@ -87070,7 +87212,17 @@ msgstr ""
 
 #. native.npc.wen_luxue calls.steps.emote
 #: data/native/npcs.json
-msgid "正在算账，看见你，手上的算盘停了一停。"
+msgid "听见你的脚步，手下一顿，多拨了一颗珠子。墙上那把刀，刀柄上空着。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.say
+#: data/native/npcs.json
+msgid "……这一笔，得从头算了。"
+msgstr ""
+
+#. native.npc.wen_luxue calls.steps.say
+#: data/native/npcs.json
+msgid "小时候，我娘在院里一喊第六招「芦雪碎人影」，我隔着窗子就应声。她拿那一招给我起的名儿。"
 msgstr ""
 
 #. native.npc.gu_tingyun name
@@ -87092,6 +87244,11 @@ msgstr ""
 #. native.npc.gu_tingyun accept_fight.say
 #: data/native/npcs.json
 msgid "我不跟人动手。你的步子，我看得见。"
+msgstr ""
+
+#. native.npc.gu_tingyun inquiry.研墨.rules.say
+#: data/native/npcs.json
+msgid "墨磨好了。夜里来书案前，那一笔还等着你收呢。"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.研墨.rules.say
@@ -87293,7 +87450,7 @@ msgstr ""
 
 #. native.npc.gu_tingyun calls.steps.emote
 #: data/native/npcs.json
-msgid "正在案前写字，看见你，笔锋停了一停。"
+msgid "把身旁那张椅子拉了出来，往砚里滴了两滴水。"
 msgstr ""
 
 #. native.npc.gu_tingyun chat_msg
@@ -89933,7 +90090,7 @@ msgstr ""
 #. native:cloud/biaoju_account long
 #: data/native/rooms.json
 msgid ""
-"账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘上缠着一根褪了色的红穗子。\n"
+"账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘下的墙皮磨白了一小块。\n"
 msgstr ""
 
 #. native:cloud/biaoju_wing long

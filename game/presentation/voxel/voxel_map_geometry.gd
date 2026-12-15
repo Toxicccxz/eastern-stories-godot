@@ -260,7 +260,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground.parent = self
 	set_meta("flat",true)
 	if not indoor:
-		wet = VoxelWetGround.new()
+		wet = VoxelWetGround.new(float(layout.get("street_life", {}).get("stone_wear", 0.0)))
 		shapes.ground_material = wet.material
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes
@@ -302,7 +302,12 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	for building: Dictionary in layout.get("buildings", []):
 		_building(map, building)
 		await breathe()
+	# Strings tied to named posts need the furnishings' actual positions first.
+	var strings: Array[Dictionary] = []
 	for prop: Dictionary in layout.get("props", []):
+		if prop["kind"]=="lantern_string" and prop.has("posts"):
+			strings.append(prop)
+			continue
 		_prop(prop)
 		await breathe()
 	var furnishings: Node = map.get_node_or_null("Furnishings")
@@ -312,6 +317,15 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 			life.dress(data)
 			_prop(data)
 			await breathe()
+	for string: Dictionary in strings:
+		var points: Array[Array] = []
+		for tie: String in string["posts"]:
+			points.append(fixtures.ties[tie])
+		var look: Dictionary = string.duplicate()
+		look["at"] = points[0].slice(0,2)
+		look["points"] = points
+		_prop(look)
+		await breathe()
 	life.finish(map,terrain_cells)
 	await breathe()
 	_critters(layout)

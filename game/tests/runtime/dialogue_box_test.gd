@@ -332,6 +332,11 @@ func _check_reading(tree: SceneTree) -> void:
 	box.read_out.connect(on_read)
 	box.say(tr(npc.definition().display_name), pages, &"told", npc)
 	_check(box.line() == pages[0] and is_equal_approx(box.auto_left(), 0.6), "a told line has its reading time: %s" % box.auto_left())
+	_check(not session.reading_act(), "ordinary speech does not block a save as a paged act")
+	session.hold_presentation(WorldSessionController.WORLD_BUILD_HOLD, true)
+	await _frames(tree, 70)
+	_check(box.line() == pages[0] and is_equal_approx(box.auto_left(), 0.6) and box.typing(), "the map cover takes none of the first line's typing or reading time")
+	session.hold_presentation(WorldSessionController.WORLD_BUILD_HOLD, false)
 	var frames: int = await _until_line(tree, box, pages[1], 120)
 	# 5 characters typed 5 ms each, then 0.6 s read: about 38 frames at 60 a second.
 	_check(box.line() == pages[1] and frames >= 34 and frames <= 44, "the next line came by itself after the reading time: %d frames" % frames)

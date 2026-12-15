@@ -2317,17 +2317,17 @@ metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(1144, 3584)
-metadata/look = {"kind": "stall", "goods": "toys", "awning": ["e8c04a", "c8402e"]}
+metadata/look = {"kind": "stall", "goods": "toys", "awning": ["d94a2b", "ffbf39"], "drape": 0.57, "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]
 position = Vector2(1464, 3584)
-metadata/look = {"kind": "stall", "goods": "sweets", "awning": ["f0e0c0", "3a7a5a"]}
+metadata/look = {"kind": "stall", "goods": "cakes", "awning": ["167b73", "ffe2ad"], "drape": 0.51, "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]
 position = Vector2(1144, 3824)
-metadata/look = {"kind": "stall", "goods": "fruit", "awning": ["e8d8b0", "8a3aa0"], "rotation": 180}
+metadata/look = {"kind": "stall", "goods": "buns", "awning": ["395e97", "f0dcaf"], "drape": 0.38, "rotation": 180, "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing25" type="Node2D" parent="Furnishings"]
@@ -2382,32 +2382,32 @@ metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing35" type="Node2D" parent="Furnishings"]
 position = Vector2(1104, 3568)
-metadata/look = {"kind": "lantern_post", "count": 3}
+metadata/look = {"kind": "lantern_post", "tie": "north_west", "height": 4.8, "count": 2, "glow": "ffb969", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing36" type="Node2D" parent="Furnishings"]
 position = Vector2(1488, 3568)
-metadata/look = {"kind": "lantern_post", "count": 3, "rotation": 180}
+metadata/look = {"kind": "lantern_post", "tie": "north_east", "height": 4.8, "count": 2, "glow": "ffb969", "rotation": 180, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing37" type="Node2D" parent="Furnishings"]
 position = Vector2(1104, 3840)
-metadata/look = {"kind": "lantern_post", "count": 3}
+metadata/look = {"kind": "lantern_post", "tie": "south_west", "height": 4.64, "count": 2, "glow": "ffb969", "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing38" type="Node2D" parent="Furnishings"]
 position = Vector2(1488, 3840)
-metadata/look = {"kind": "lantern_post", "count": 3, "rotation": 180}
+metadata/look = {"kind": "lantern_post", "tie": "south_east", "height": 4.64, "count": 2, "glow": "ffb969", "rotation": 180, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing39" type="Node2D" parent="Furnishings"]
 position = Vector2(1296, 3680)
-metadata/look = {"kind": "column", "height": 2.8, "column": "8a4a3a"}
+metadata/look = {"kind": "column", "height": 2.72, "column": "8a3723", "papers": ["dc5b35", "f8d694", "f4dfaf", "2e968c", "ef983f", "ffe3aa", "b53232"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing40" type="Node2D" parent="Furnishings"]
 position = Vector2(1464, 3824)
-metadata/look = {"kind": "stall", "goods": "pottery", "awning": ["d8c8a0", "2a5a8a"], "rotation": 180}
+metadata/look = {"kind": "stall", "goods": "pottery", "awning": ["913b43", "e4b771"], "drape": 0.68, "rotation": 180, "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing41" type="Node2D" parent="Furnishings"]

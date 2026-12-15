@@ -242,20 +242,23 @@ func _skill_entry(skill: SkillDefinition, parent: String, teachers: Dictionary[S
 	return item
 
 
-## Whether the player has the 绝招 `function_id` under another name: 师娘彩蛋's choices give one of a
-## pair that is one move (a perform file extending the other's: 「敛翼」 of 「展翼」, 「待月」 of
-## 「待潮」, DECISIONS「崖上那一夜与敛翼」), so the other name is no 「？？？」 still to come.
-func _held_under_another_name(skill: SkillDefinition, function_id: StringName) -> bool:
+## 师娘彩蛋精修: only the original move counts as a secret. A renamed version extends it
+## (e.g. 「敛翼」 extends 「展翼」) and knowing that version also uncovers the original.
+func _counts_as_secret(skill: SkillDefinition, function_id: StringName) -> bool:
 	var this: PerformFunction = SpecialFunctions.perform(function_id)
 	if this == null:
-		return false
+		return true
 	for other_id: StringName in skill.perform_functions:
-		if other_id == function_id or not skill.performs(other_id, _state):
+		if other_id == function_id:
 			continue
 		var other: PerformFunction = SpecialFunctions.perform(other_id)
-		if other != null and (is_instance_of(other, this.get_script()) or is_instance_of(this, other.get_script())):
-			return true
-	return false
+		if other == null:
+			continue
+		if is_instance_of(this, other.get_script()):
+			return false
+		if is_instance_of(other, this.get_script()) and skill.performs(other_id, _state):
+			return false
+	return true
 
 
 ## What hangs on `skill`: its 绝招, 运功, 神通 and 法术.
@@ -273,7 +276,7 @@ func _functions(skill: SkillDefinition, under: Entry) -> Array[Entry]:
 	for list: Array in lists:
 		for function_id: StringName in list[2]:
 			if list[0] == Kind.PERFORM and not skill.performs(function_id, _state):
-				if not _held_under_another_name(skill, function_id):
+				if _counts_as_secret(skill, function_id):
 					sealed += 1
 				continue
 			var item := Entry.new()

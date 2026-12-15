@@ -1,0 +1,57 @@
+shader_type spatial;
+render_mode unshaded, blend_mul, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+uniform vec2 centre;
+uniform float night;
+uniform float amount;
+uniform float wind_clock;
+#include "wet_ground.gdshaderinc"
+
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+float depth_at(vec2 uv, mat4 inv) {
+	float z = textureLod(depth_texture, uv, 0.0).x;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	z = z * 2.0 - 1.0;
+#endif
+	return inv[2].z * z + inv[3].z;
+}
+
+// Opposite samples cancel on a sloping surface. Only nearby concavities
+// pick up contact shade, not the flat road behind a distant rooftop.
+float shade(vec2 uv, float z, vec2 step_uv, mat4 inv) {
+	vec2 d = vec2(depth_at(uv + step_uv, inv), depth_at(uv - step_uv, inv)) - z;
+	return smoothstep(0.04, 0.42, d.x + d.y) * (1.0 - smoothstep(0.60, 1.8, max(abs(d.x), abs(d.y))));
+}
+
+void fragment() {
+	float z = depth_at(SCREEN_UV, INV_PROJECTION_MATRIX);
+	vec2 xy = (SCREEN_UV * 2.0 - 1.0) * vec2(INV_PROJECTION_MATRIX[0].x, INV_PROJECTION_MATRIX[1].y);
+	vec3 world = (INV_VIEW_MATRIX * vec4(xy, z, 1.0)).xyz;
+	vec2 p = world.xz - centre;
+	vec2 step_uv = vec2(PROJECTION_MATRIX[0].x, PROJECTION_MATRIX[1].y) * 0.5;
+	float contact = 0.0;
+	for (int i = 0; i < 6; i++) {
+		float a = float(i) * 2.4;
+		vec2 offset = vec2(cos(a), sin(a)) * (0.10 + 0.064 * float(i));
+		contact += shade(SCREEN_UV, z, step_uv * offset, INV_PROJECTION_MATRIX);
+	}
+	// Moving shade passes over the roofs and the street at the same rate.
+	vec2 q = p + vec2(0.27, -0.23) * world.y + vec2(-0.065, 0.08) * wind_clock;
+	float wisps = 1.24 * wet_noise(q * 0.172) + 0.54 * wet_noise(q * 0.41) + 0.22 * wet_noise(q);
+	float opening = abs(dot(p, vec2(0.28, 0.97)) + (wisps - 1.0) * 5.0);
+	float cloud = smoothstep(1.7, 9.0, opening);
+	float distance_fade = smoothstep(6.5, 16.8, length(p));
+	float edges = smoothstep(0.27, 0.71, length(SCREEN_UV - 0.5));
+	float shade_share = 1.0 - (1.0 - cloud * 0.88) * (1.0 - distance_fade * 0.87);
+	float mist = 0.73 * shade_share + 0.27 * edges;
+	vec3 light = mix(vec3(1.27, 1.22, 1.16), vec3(0.30, 0.55, 0.84), mist * (1.0 - 0.62 * night));
+	// Sun flecks turn into blue skylight as the leaves pass above a surface.
+	float lace = wet_noise(q * 1.75 + 0.16 * wisps) * 0.62 + wet_noise(q * 4.25) * 0.38;
+	float leaves = smoothstep(0.35, 0.94, wisps - 0.2) * (1.0 - night);
+	light *= 1.0 + (smoothstep(0.32, 0.68, lace) - 0.5) * leaves * 0.49;
+	ALBEDO = mix(vec3(1.0), light * (1.0 - 0.15 * edges) * (1.0 - 0.086 * contact), amount);
+	ALPHA = 1.0;
+}

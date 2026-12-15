@@ -10,7 +10,7 @@ var _performer: Person
 var models: Dictionary[StringName, Node3D] = {}
 
 
-func sync(world: Node3D, map: WorldMapController) -> void:
+func sync(world: Node3D, map: WorldMapController, detail_bounds: Rect2 = Rect2()) -> void:
 	var traffic: WorldMapTraffic = map.traffic
 	if traffic.book == null:
 		return
@@ -36,11 +36,14 @@ func sync(world: Node3D, map: WorldMapController) -> void:
 		var distance: float = foot.stride
 		var step: float = distance - float(model.get_meta("stride", distance))
 		model.set_meta("stride", distance)
-		if step <= 0.0:
-			continue
+		var detailed: bool = detail_bounds.has_point(foot.body.global_position)
 		for index: int in walk.role.bodies:
 			var person: Person = model.get_child(index) as Person
-			person._process(step * 0.009)
+			person.set_detail(detailed)
+			if step > 0.0:
+				person._process(step * 0.009)
+		if step <= 0.0:
+			continue
 		if not walk.role.chair.is_empty() or not walk.role.load_kind.is_empty():
 			var prop: Node3D = model.get_child(walk.role.bodies) as Node3D
 			prop.position.y = absf(sin(distance * 0.0945)) * 0.044

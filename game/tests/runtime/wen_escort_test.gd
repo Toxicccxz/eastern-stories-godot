@@ -8,7 +8,8 @@ extends RefCounted
 ## the waiter has one room left: 留下 (one room: 「孤灯照人眠」 in 「长亭送人远」's place, her old red
 ## tassel) or 告辞 (the corridor outside her door: 「长亭送人远」 kept); at dawn the grave on the
 ## forest path south of 雪亭镇: the page burnt (留下) or given (告辞), and she goes home alone.
-## Afterwards: her greeting in the 账房, 陈剑秋's thanks (土地庙, he thinks), her topics, the
+## Afterwards: her greeting in the 账房, 陈剑秋's thanks (土地庙, he thinks), her answer across
+## the yard when he spots the hand she taught at the inn, her topics, the
 ## 茶博士's and the 趟子手's hearsay, the 绮云 card at the end. The line 温家坟.
 ## TEST-ONLY fixtures, each marked where used: Z2's marks (taught in wen_luxue_test), the player's
 ## family, skills and experience, the clock put into a phase, the ambience source, where the
@@ -37,6 +38,7 @@ const LEFT: String = "客栈告辞了"
 const VISITED: String = "温家坟去过了"
 const AGAIN: String = "温芦雪又见过"
 const THANKED: String = "陈剑秋谢过"
+const ASKED_HAND: String = "陈剑秋问过这一手"
 const TASSEL: StringName = &"native:cloud/red_tassel"
 const PAGE: StringName = &"native:cloud/blade_page"
 
@@ -74,6 +76,22 @@ func _test_data() -> void:
 	var wen: NpcDefinition = catalog.npc(WEN)
 	_check(wen.hooks().follows_every_way and wen.hooks().refuses_coach.contains("{npc}") and wen.hooks().moods.has("going") and wen.hooks().moods.has("home"), "she follows every way, and no 车马行 takes her")
 	_check(_says(catalog.npc(JIANQIU), "多亏你"), "陈剑秋's thanks, in his calls")
+	for call: NpcHooks.Call in catalog.npc(JIANQIU).hooks().calls:
+		if call.act.not_mark != ASKED_HAND:
+			continue
+		var facts := ScriptedAct.Facts.new()
+		facts.npc_zone = &"cloud.biaoju"
+		facts.marks[STAYED] = 1
+		facts.marks[VISITED] = 1
+		facts.marks[THANKED] = 1
+		_check(not call.act.applies_to(&"", &"", facts), "no answer from an empty 账房")
+		facts.standing_in = func(npc: StringName, zone: StringName) -> bool: return npc == WEN and zone == ACCOUNT
+		_check(call.act.applies_to(&"", &"", facts), "she can still answer if he already gave thanks")
+		facts.marks[ASKED_HAND] = 1
+		_check(not call.act.applies_to(&"", &"", facts), "he asks only once")
+		facts.marks.erase(ASKED_HAND)
+		facts.marks.erase(VISITED)
+		_check(not call.act.applies_to(&"", &"", facts), "no question before the grave")
 	var blade: SkillDefinition = catalog.skill(SPRING)
 	_check(blade.perform_functions.has(&"lonelylamp") and blade.perform_when.get(&"lonelylamp").key == LAMP, "「孤灯照人眠」: its mark its condition")
 	var lamp := LonelylampPerform.new()
@@ -104,6 +122,13 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(not wen.definition().talk().confirm_applies("温家坟", state.marks), "not asked again")
 	session.record_journal()
 	_check(state.quests.has("%s#started" % QUEST) and StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"inn", "the line begins: the inn")
+	# She remembers how her mother named her on the road out of town, before the page at the grave.
+	var road: WorldMapController = await _go_with(tree, session, &"cloud.dragonhill.nroad")
+	_check(road != null, "on the road with her: %s" % FollowerWalk.failure)
+	if road == null:
+		return
+	await _beats(tree, session)
+	_check(state.marks.get("温芦雪说了第六招", 0) == 1 and _said(_recent(ui, 16), "芦雪碎人影"), "the sixth move and her name")
 	# To 雪亭镇's inn, she behind; her word at the door.
 	var inn: WorldMapController = await _go_with(tree, session, INN)
 	_check(inn != null and _first(session, INN, WEN) != null, "at 饮风客栈, she came along: %s" % FollowerWalk.failure)
@@ -126,18 +151,19 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(ui.is_asking() and _index(ui, "一间就一间") >= 0 and _index(ui, "我在门外守着") >= 0, "she waits for them to speak: one room, or the corridor")
 	ui.confirm_prompt.choice_buttons[_index(ui, "我在门外守着")].pressed.emit()
 	await _settle(tree)
-	_check(ui.is_asking() and ui.confirm_prompt.message.text.contains("还叫「长亭送人远」"), "告辞 asked first, naming the move kept")
+	_check(ui.is_asking() and ui.confirm_prompt.message.text == "要在温芦雪门外守一夜吗？\n两种选择都不影响武学强度和门派关系。", "guarding her door: no hint of what she will do with the page")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	_close_box(ui)
 	await _settle(tree)
 	_check(state.marks.get(LEFT, 0) == 1 and not state.marks.has(STAYED) and not state.marks.has(LAMP), "告辞: the corridor")
+	_check(not _said(_recent(ui, 28), "头两个字") and not _said(_recent(ui, 28), "还叫我师娘"), "no private name on the watch outside")
 	_check(session.day_clock().phase().phase_id == &"dawn", "till dawn (%s)" % session.day_clock().phase().phase_id)
 	_check(not _carries(session, TASSEL), "no tassel")
 	session.record_journal()
 	_check(state.quests.has("%s/inn/leave" % QUEST) and StoryQuestLog.current_step(state, catalog.story_quest(QUEST)).step_id == &"grave", "next: the grave")
-	# The counter again: nothing more tonight (only 'without her' would answer, and she is here).
 	_check(wen.has_flag(NpcDefinition.FLAG_FOLLOWS_PLAYER), "she still follows")
+	_check(_said(_ask(inn, _first(session, INN, WEN), "温家坟"), "直接去温家坟"), "past the inn, no second night suggested")
 	# South to 老松林, she behind; the grave.
 	var forest: WorldMapController = await _go_with(tree, session, GRAVE_ZONE)
 	_check(forest != null and _first(session, GRAVE_ZONE, WEN) != null, "on 老松林's north path, she came along: %s" % FollowerWalk.failure)
@@ -165,12 +191,13 @@ func _test_leave(tree: SceneTree, session: WorldSessionController) -> void:
 	var bureau: WorldMapController = MapPlaces.enter(session, &"cloud.biaoju", &"cloud.biaoju.eroad2_entry")
 	await _beats(tree, session)
 	_check(state.marks.get(THANKED, 0) == 1 and _said(_recent(ui, 12), "土地庙那条路不太平"), "陈剑秋: 「内人说这一趟多亏你。」")
+	_check(not state.marks.has(ASKED_HAND) and not _said(_recent(ui, 12), "这一手，谁教你的"), "guarding the door: thanks alone")
 	var runner: NpcRuntimeState = _first(session, &"cloud.biaoju", RUNNER)
 	_check(_said(_ask(bureau, runner, "师娘"), "红穗子还在") and CombatInsights.has_heard(state, "hearsay/spring-blade/6"), "the 趟子手 on 「师娘」: the tassel still there (into the 见识录)")
 	# Her greeting in the 账房, and her topics.
 	yard = await _at_wen(tree, session)
 	await _beats(tree, session)
-	_check(state.marks.get(AGAIN, 0) == 1 and _said(_recent(ui, 12), "收好了没有"), "in the 账房: 「那一页，收好了没有。」")
+	_check(state.marks.get(AGAIN, 0) == 1 and _said(_recent(ui, 12), "收好了没有") and _said(_recent(ui, 12), "红穗子捋了一捋"), "in the 账房: the tassel still on her blade, she asks for the page")
 	_check(_topics(yard, wen).has("刀谱") and not _topics(yard, wen).has("红穗子") and not _topics(yard, wen).has("孤灯照人眠"), "「刀谱」 to ask of, not 「红穗子」")
 	_check(_said(_ask(yard, wen, "刀谱"), "你收着"), "「刀谱」: you keep it")
 	_check(_said(_ask(yard, wen, "陈剑秋"), "多跪了一会儿"), "陈剑秋, 告辞: she knelt a while longer at the 土地庙")
@@ -218,23 +245,31 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(inn.place_player(INN, MapPlaces.service_spot(inn, COUNTER)), "TEST-ONLY: at the counter")
 	await _settle(tree)
 	_set_phase(session, &"night") # TEST-ONLY: already dark
+	TestFeel.use()
 	(inn.service(COUNTER) as ActService).interact()
 	await _settle(tree)
-	_close_box(ui)
+	var invitation: Array[String] = TestFeel.read_pages(ui.dialogue_box)
+	_check(_said(invitation, "只剩北边一间房了") and _said(invitation, "看了你一眼"), "the waiter and 温芦雪 each have a page")
 	_check(ui.is_asking() and _index(ui, "一间就一间") >= 0, "at night: the room at once")
 	ui.confirm_prompt.choice_buttons[_index(ui, "一间就一间")].pressed.emit()
 	await _settle(tree)
 	var asked: String = ui.confirm_prompt.message.text if ui.is_asking() else ""
-	_check(asked.contains("「孤灯照人眠」") and asked.contains("陈剑秋不会知道") and asked.contains("一样强"), "留下 asked first: the move's new name, as strong; who will not know")
+	_check(asked == "今夜同住一间，私下唤她一声「芦雪」吗？\n两种选择都不影响武学强度和门派关系。", "confirm the room and the familiar address together")
+	_check(not _said(_recent(ui, 20), "头两个字"), "the private request waits until confirmed")
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
-	_close_box(ui)
+	var pages: Array[String] = TestFeel.read_pages(ui.dialogue_box)
+	TestFeel.restore()
+	_check(_said(pages, "第六招，头两个字") and _said(pages, "还叫我师娘"), "her request and her reply both reach the box")
 	await _settle(tree)
 	_check(state.marks.get(STAYED, 0) == 1 and state.marks.get(LAMP, 0) == 1 and not state.marks.has(LEFT), "留下: 「孤灯照人眠」")
+	var night: Array[String] = _recent(ui, 32)
+	_check(_said(night, "第六招，头两个字") and _said(night, "「芦雪。」") and _said(night, "昨夜你可没这么叫我") and _said(night, "下了这层楼，还叫我师娘"), "her name in private and her title downstairs")
 	_check(_carries(session, TASSEL) and not _carries(session, PAGE), "her tassel")
 	_check(session.day_clock().phase().phase_id == &"dawn", "named at dawn (%s)" % session.day_clock().phase().phase_id)
 	_check(catalog.skill(SPRING).performs(&"lonelylamp", state) and not catalog.skill(SPRING).performs(&"longpavilion", state), "「孤灯照人眠」 is theirs in 「长亭送人远」's place")
 	_check(_said(_ask(inn, _first(session, INN, WEN), "第八招"), "夜里叫它「孤灯照人眠」"), "「第八招」: by night 「孤灯照人眠」")
+	_check(_said(_ask(inn, _first(session, INN, WEN), "温家坟"), "直接去温家坟"), "she resumes the way to the grave either way")
 	var forest: WorldMapController = await _go_with(tree, session, GRAVE_ZONE)
 	_check(forest != null, "on 老松林's north path with her: %s" % FollowerWalk.failure)
 	if forest == null:
@@ -255,12 +290,18 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(_said(_recent(ui, 8), "纸灰"), "the grave afterwards, 留下: the ash washed away")
 	_close_box(ui)
 	var bureau: WorldMapController = MapPlaces.enter(session, &"cloud.biaoju", &"cloud.biaoju.eroad2_entry")
+	TestFeel.use()
 	await _beats(tree, session)
+	var reunion: Array[String] = TestFeel.read_pages(ui.dialogue_box)
+	TestFeel.restore()
+	_check(_said(reunion, "土地庙那条路不太平") and _said(reunion, "我教的") and _said(reunion, "我哪敢"), "his thanks and her reply through the window reach the box")
 	_check(state.marks.get(THANKED, 0) == 1, "陈剑秋 thanks them either way")
+	var exchange: Array[String] = _recent(ui, 20)
+	_check(state.marks.get(ASKED_HAND, 0) == 1 and _said(exchange, "这一手，谁教你的") and _said(exchange, "算盘先响了一串") and _said(exchange, "我教的。怎么，你有意见") and _said(exchange, "我哪敢"), "he recognizes her hand and she answers across the yard")
 	_check(_said(_ask(bureau, _first(session, &"cloud.biaoju", RUNNER), "师娘"), "不该看的不看") and CombatInsights.has_heard(state, "hearsay/spring-blade/7"), "the 趟子手 on 「师娘」: the tassel gone, not to be asked (into the 见识录)")
 	yard = await _at_wen(tree, session)
 	await _beats(tree, session)
-	_check(state.marks.get(AGAIN, 0) == 1 and _said(_recent(ui, 12), "你来了"), "in the 账房: 「你来了。」")
+	_check(state.marks.get(AGAIN, 0) == 1 and _said(_recent(ui, 12), "刀柄上空着") and _said(_recent(ui, 12), "从头算了"), "in the 账房: the hilt bare and one bead too many")
 	_check(_topics(yard, wen).has("红穗子") and _topics(yard, wen).has("孤灯照人眠"), "「红穗子」「孤灯照人眠」 to ask of")
 	_check(_said(_ask(yard, wen, "陈剑秋"), "他什么也不知道"), "陈剑秋, 留下: he knows nothing")
 	_check(_said(_ask(yard, wen, "刀谱"), "烧了"), "「刀谱」: burnt")

@@ -68,7 +68,11 @@ func _test_only_what_is_seen_moves(tree: SceneTree) -> void:
 	var smoke_root := Node3D.new()
 	smoke_root.position = FAR
 	ambience.add_child(smoke_root)
-	ambience.smoke(smoke_root, Vector3.ZERO, "8d877c", 3)
+	var lip := Vector3(0.5, 1.0, 0.25)
+	ambience.smoke(smoke_root, lip, "8d877c", 3)
+	_check((smoke_root.get_child(0) as Node3D).position.is_equal_approx(lip)
+		and (smoke_root.get_child(1) as Node3D).position.y > lip.y,
+		"before the camera arrives the first puff is at the steamer and the next already rising")
 	var free := Node3D.new()
 	var reference: VoxelAmbience = Ambience.new()
 	free.add_child(reference)

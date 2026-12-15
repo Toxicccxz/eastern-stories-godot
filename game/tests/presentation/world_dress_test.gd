@@ -174,7 +174,7 @@ func _test_world(tree: SceneTree) -> void:
 	var prompt: Control = hud.focus_marker.get_node("FocusPrompt") as Control
 	var feet: Vector2 = map.screen_position(hud.focus_marker.focus().at())
 	var prompt_rect := Rect2(prompt.position, prompt.size)
-	var player_rect: Rect2 = hud.focus_marker._player_rect(map)
+	var player_rect: Rect2 = hud.focus_marker.player_rect(map)
 	check(prompt.visible and prompt.theme_type_variation == &"ToastPanel" and prompt_rect.end.y > feet.y and not prompt_rect.grow(-1.0).intersects(player_rect), "the E prompt at his feet (not over his name), clear of the player south of him, on a dark plate: %s, feet %s, player %s" % [prompt_rect, feet, player_rect])
 	hud.speech_bubbles.say(waiter, ["店小二说道：客官里边请。"])
 	var entry: Array = hud.speech_bubbles._bubbles.get(waiter.character_id, [null])

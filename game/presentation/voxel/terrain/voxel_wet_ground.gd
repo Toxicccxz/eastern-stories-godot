@@ -11,10 +11,13 @@ extends RefCounted
 ## Presentation only: it reads the rain and the lights and wets nothing a rule can see.
 
 const GROUND = preload("res://presentation/voxel/shaders/wet_ground.gdshader")
+const STONE = preload("res://presentation/voxel/shaders/worn_stone.gdshader")
+const POOLS = preload("res://presentation/voxel/shaders/paving_pools.gdshader")
 const STREAK = preload("res://presentation/voxel/shaders/wet_streak.gdshader")
 ## The streaks lie a little over the ground's highest stones.
 const LIFT: float = 0.1
 
+var pools: MeshInstance3D
 var material: ShaderMaterial
 var streak_material: ShaderMaterial
 ## How wet the ground is now (0 dry .. 1 soaked).
@@ -31,10 +34,12 @@ var _look: Dictionary = {}
 var _laid_for := Vector3.ZERO
 
 
-func _init() -> void:
+func _init(wear: float = 0.0) -> void:
 	_look = VoxelWeather.part("wet")
 	material = ShaderMaterial.new()
-	material.shader = GROUND
+	material.shader = STONE if wear > 0.0 else GROUND
+	if wear > 0.0:
+		material.set_shader_parameter("stone_wear", minf(wear, 1.0))
 	streak_material = ShaderMaterial.new()
 	streak_material.shader = STREAK
 	for key: String in ["darken", "earth_darken", "gloss", "pool_gloss", "pool_sky", "sheen", "sheen_cap", "sky_cap"]:
@@ -95,7 +100,7 @@ func gather(world: Node3D, lamps: Array[Light3D], carried: Light3D) -> void:
 	streaks = null
 	var lamp_share: float = float(_look.get("lamp", 0.3))
 	for lamp: Light3D in lamps:
-		if lamp == carried or not is_instance_valid(lamp):
+		if lamp == carried or not is_instance_valid(lamp) or not lamp.get_meta("wet_streak", true):
 			continue
 		lights.append({"at": lamp.global_position, "tint": lamp.light_color, "day": float(lamp.get_meta("day_energy", 0.0)) * lamp_share, "night": float(lamp.get_meta("night_energy", 0.0)) * lamp_share})
 	var window_share: float = float(_look.get("window", 1.2))
@@ -148,6 +153,28 @@ func gather(world: Node3D, lamps: Array[Light3D], carried: Light3D) -> void:
 	world.add_child(streaks)
 
 
+## A screen-space reflection over a stretch of stone. Reuse the depth buffer
+## and the paving mask, with no second world pass or duplicate actor models.
+func reflect_street(world: Node3D, street: Rect2) -> void:
+	var patch := PlaneMesh.new()
+	patch.size = street.size / VoxelMapGeometry.UNIT
+	if material.shader == STONE:
+		var centre: Vector2 = street.get_center() / VoxelMapGeometry.UNIT
+		material.set_shader_parameter("stone_rect", Vector4(centre.x, centre.y, patch.size.x * 0.5, patch.size.y * 0.5))
+	var film := ShaderMaterial.new()
+	film.shader = POOLS
+	for key: String in ["paved", "paved_rect"]:
+		film.set_shader_parameter(key, material.get_shader_parameter(key))
+	pools = MeshInstance3D.new()
+	pools.name = "PavingPools"
+	pools.mesh = patch
+	pools.material_override = film
+	pools.position = VoxelMapGeometry.point(street.get_center(), LIFT)
+	pools.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pools.visible = false
+	world.add_child(pools)
+
+
 ## Moves the wetness on: `falling` how much rain falls now (VoxelWeather.amount), INF `delta`
 ## the map shown afresh (the ground as the sky is, no fade). `camera` says which way the
 ## streaks lie; `lighting` how far into night it is and the sky the wet gives back.
@@ -163,6 +190,11 @@ func advance(delta: float, falling: float, camera: Camera3D, lighting: VoxelLigh
 	_both("mirror", 1.0 if mirror else 0.0)
 	if lighting.environment != null:
 		material.set_shader_parameter("sky", lighting.environment.background_color)
+	if pools != null:
+		pools.visible = mirror and amount > 0.01 and GraphicsQuality.level != GraphicsQuality.Value.LOW
+		if pools.visible:
+			(pools.material_override as ShaderMaterial).set_shader_parameter("wet", amount)
+			(pools.material_override as ShaderMaterial).set_shader_parameter("falling", goal)
 	if not is_instance_valid(streaks):
 		return
 	streaks.visible = mirror and amount > 0.0

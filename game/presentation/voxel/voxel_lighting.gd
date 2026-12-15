@@ -117,7 +117,8 @@ var _cloud_noise: FastNoiseLite = FastNoiseLite.new()
 ## light tends to under full cloud by night (without it the region's own clear night: a
 ## rainy night keeps its colour, it does not go grey-black); "window_glow" / "lamp_glow": how
 ## much brighter the windows and the lamps are by night; "bloom": {"intensity", "strength",
-## "threshold", "bloom"}: the lights' halo by night (not where 画质 goes without: `halo`).
+## "threshold", "bloom"}: the lights' halo by night. An area may override it and add "day"
+## for the intensity by day. Both respect the quality setting (`halo`).
 var profile: Dictionary = {}
 ## Whether the lights' halo by night (`bloom`) is drawn at all (画质: GraphicsQuality.night_halo()).
 var halo: bool = true:
@@ -129,6 +130,8 @@ var halo: bool = true:
 var weights: Dictionary[String, float] = {"dawn": 0.0, "day": 1.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}
 var _target: Dictionary[String, float] = weights.duplicate()
 var _area: int = -1
+var _area_mix: float = 1.0
+var _white: float = 1.0
 var carried: OmniLight3D
 var _player: Vector3 = Vector3.ZERO
 ## Fire and candle lights (meta `flicker`: how much their energy wavers).
@@ -154,6 +157,7 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 	environment.background_mode = Environment.BG_COLOR
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_white = environment.tonemap_white
 	sky.environment = environment
 	world.add_child(sky)
 	sun = DirectionalLight3D.new()
@@ -228,6 +232,7 @@ func release() -> void:
 	profile = {}
 	_resolved.clear()
 	_area = -1
+	_area_mix = 1.0
 
 ## Holds one frame: 一直白天 / 一直夜晚, or a test's night. Blends over FRAME_FADE_SECONDS
 ## unless `immediate`.
@@ -333,6 +338,18 @@ func advance(delta: float, player: Vector3) -> void:
 	var changed: bool = false
 	if area != _area:
 		_area = area
+		changed = true
+	# Blend the street light into a square over its outer margin, in map pixels.
+	var blend: float = 1.0
+	if area >= 0:
+		var patch: Dictionary = profile["areas"][area]
+		var fade: float = float(patch.get("fade", 0.0))
+		if fade > 0.0:
+			var r: Array = patch["rect"]
+			var px := Vector2(player.x, player.z) * VoxelMapGeometry.UNIT
+			blend = smoothstep(0.0, fade, minf(minf(px.x-r[0], r[2]-px.x), minf(px.y-r[1], r[3]-px.y)))
+	if not is_equal_approx(_area_mix, blend):
+		_area_mix = blend
 		changed = true
 	if carried != null:
 		carried.position = player+Vector3(0.3,1.9,0.3)
@@ -569,7 +586,12 @@ func _apply() -> void:
 	var angles: Dictionary = _frames("sun_angle",SUN_ANGLES)
 	for name: String in FRAMES:
 		var pair: Array = angles[name]
-		angle += Vector3(float(pair[0]),float(pair[1]),0.0)*shares[name]
+		var frame_angle := Vector3(float(pair[0]),float(pair[1]),0.0)
+		if _area_mix < 1.0:
+			var base: Array = _resolve("sun_angle.-1",profile.get("sun_angle",SUN_ANGLES))[name]
+			frame_angle = Vector3(base[0],base[1],0.0).lerp(frame_angle,_area_mix)
+		angle += frame_angle*shares[name]
+	environment.tonemap_white = lerpf(_white, float(_source("white").get("white", _white)), _area_mix)
 	sun.rotation_degrees = angle
 	_apply_lamps(amount)
 	var window_glow: float = float(profile.get("window_glow",1.0))
@@ -623,19 +645,29 @@ func _apply() -> void:
 		environment.fog_enabled = false
 	occlusion.set_night(amount,window_glow)
 
-## The lights' halo by night (profile `bloom`): none by day, none without the key.
+## A street may catch a little light even by day. Ease its halo in over
+## the same margin as the sun, keeping the region's night-only default.
 func _apply_bloom() -> void:
-	var bloom: Variant = profile.get("bloom")
-	var on: bool = halo and bloom is Dictionary and amount > 0.01
+	var base: Dictionary = profile.get("bloom", {})
+	var patch: Dictionary = profile["areas"][_area].get("bloom", {}) if _area >= 0 else {}
+	var share: float = 0.0 if patch.is_empty() else _area_mix
+	var intensity: float = 0.0 if base.is_empty() else float(base.get("intensity", 0.5)) * amount
+	if share > 0.0:
+		var local := lerpf(float(patch.get("day", 0.0)), float(patch.get("intensity", base.get("intensity", 0.5))), amount)
+		intensity = lerpf(intensity, local, share)
+	var active: bool = not base.is_empty() and amount > 0.01
+	var on: bool = halo and (intensity > 0.01 if share > 0.0 else active)
 	if environment.glow_enabled != on:
 		environment.glow_enabled = on
 	if not on:
 		return
-	var look: Dictionary = bloom
-	environment.glow_intensity = float(look.get("intensity",0.5))*amount
-	environment.glow_strength = float(look.get("strength",1.0))
-	environment.glow_bloom = float(look.get("bloom",0.0))
-	environment.glow_hdr_threshold = float(look.get("threshold",1.0))
+	environment.glow_intensity = intensity
+	var strength := float(base.get("strength", 1.0))
+	var scatter := float(base.get("bloom", 0.0))
+	var threshold := float(base.get("threshold", 1.0))
+	environment.glow_strength = lerpf(strength, float(patch.get("strength", strength)), share)
+	environment.glow_bloom = lerpf(scatter, float(patch.get("bloom", scatter)), share)
+	environment.glow_hdr_threshold = lerpf(threshold, float(patch.get("threshold", threshold)), share)
 
 ## How much of the sun a passing cloud takes at `at` at `seconds` (0 none .. 1 all of the
 ## shadow's reach): one low-frequency field drifting over the map, so the whole screen
@@ -683,10 +715,16 @@ func night_light_share(shares: Dictionary[String, float]) -> Color:
 	return Color.WHITE.lerp(left,night)
 
 func _color(key: String, fallback: Array, shares: Dictionary[String, float]) -> Color:
-	return _blend_color(_frames(key,fallback),shares)
+	var color: Color = _blend_color(_frames(key,fallback),shares)
+	if _area_mix < 1.0:
+		return _blend_color(_resolve(key+".-1",profile.get(key,fallback)),shares).lerp(color,_area_mix)
+	return color
 
 func _amount(key: String, fallback: Array, shares: Dictionary[String, float]) -> float:
-	return _blend_amount(_frames(key,fallback),shares)
+	var energy: float = _blend_amount(_frames(key,fallback),shares)
+	if _area_mix < 1.0:
+		return lerpf(_blend_amount(_resolve(key+".-1",profile.get(key,fallback)),shares),energy,_area_mix)
+	return energy
 
 static func _blend_color(frames: Dictionary, shares: Dictionary[String, float]) -> Color:
 	var result := Color(0,0,0,0)

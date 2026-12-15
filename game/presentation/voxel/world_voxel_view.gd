@@ -3,6 +3,8 @@ extends Node
 
 ## A 3D presentation of an existing physical map. It never moves actors, takes exits,
 ## grants items or changes a rule. Runtime bodies remain the single position authority.
+const DAPPLE = preload("res://presentation/voxel/shaders/street_shade.gdshader")
+const StreetLife = preload("res://presentation/voxel/voxel_street_life.gd")
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
@@ -33,6 +35,9 @@ var _wind_shown: Vector2 = Vector2.ZERO
 ## 风 (DECISIONS「风与落叶」): the air over the map; what grows, hangs, rises and falls moves on it.
 var wind := VoxelWind.new()
 var camera: Camera3D
+var _street_life: StreetLife
+var _shade: MeshInstance3D
+var _detail_bounds := Rect2()
 var _traffic := VoxelTraffic.new()
 var world: Node3D
 var geometry: VoxelMapGeometry
@@ -236,7 +241,7 @@ func _process(delta: float) -> void:
 	_advance_view_rotation(delta)
 	_follow(delta)
 	_sync_actors(delta)
-	_traffic.sync(world, map)
+	_traffic.sync(world, map, _detail_bounds)
 	if map.traffic.book != null:
 		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
 	_sync_states(delta)
@@ -253,6 +258,9 @@ func _process(delta: float) -> void:
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
+	if _street_life != null:
+		_street_life.advance(delta, self, _traffic.models)
+		_shade_street()
 	if geometry.outside != null:
 		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
@@ -395,6 +403,31 @@ func _build() -> void:
 		await geometry.breathe()
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
+	if layout.has("street_life"):
+		var street: Dictionary = layout["street_life"]
+		var district: WorldPhysicalZoneArea2D = map.physical_zone(StringName(street["zone"]))
+		if district != null:
+			# Dress approaching figures well before they enter the frame.
+			_detail_bounds = district.global_rect().grow(float(street.get("approach", 320)))
+			if geometry.wet != null and street.has("pool_margin"):
+				geometry.wet.reflect_street(world, district.global_rect().grow(float(street["pool_margin"])))
+			if street.has("dapple"):
+				_shade = MeshInstance3D.new()
+				var quad := QuadMesh.new()
+				quad.size = Vector2(2, 2)
+				_shade.mesh = quad
+				_shade.extra_cull_margin = 16384.0
+				_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var layer := ShaderMaterial.new()
+				layer.shader = DAPPLE
+				layer.set_shader_parameter("centre", district.global_rect().get_center() / VoxelMapGeometry.UNIT)
+				layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
+				_shade.material_override = layer
+				world.add_child(_shade)
+			_street_life = StreetLife.new()
+			world.add_child(_street_life)
+			_street_life.build(street)
+			occlusion.register(_street_life, true)
 	# The crowns that hide nobody stir in the wind too.
 	occlusion.stir(geometry)
 	# One clock for the grass and the crowns (a world built again starts where the wind is), so the
@@ -470,6 +503,9 @@ func release_world() -> void:
 	_deactivate()
 	actors.clear()
 	_traffic.models.clear()
+	_street_life = null
+	_shade = null
+	_detail_bounds = Rect2()
 	_falls.clear()
 	fall_holds.clear()
 	_lingering.clear()
@@ -951,6 +987,29 @@ func _bodies() -> Array[WorldCharacterBody2D]:
 	return bodies
 
 
+func _shade_street() -> void:
+	if _shade == null:
+		return
+	var here: Vector2 = map.player_body.global_position
+	var edge: Vector2 = (_detail_bounds.size * 0.5 - (here - _detail_bounds.get_center()).abs())
+	var weight: float = smoothstep(0.0, 380.0, minf(edge.x, edge.y))
+	_shade.visible = weight > 0.0 and GraphicsQuality.level != GraphicsQuality.Value.LOW and not staged
+	if _shade.visible:
+		var layer := _shade.material_override as ShaderMaterial
+		layer.set_shader_parameter("amount", weight * float(layout["street_life"]["dapple"]))
+		layer.set_shader_parameter("night", lighting.amount)
+		layer.set_shader_parameter("wind_clock", wind.clock)
+
+
+## The live act behind a target should still be visible while its prompt is up.
+func performance_rect() -> Rect2:
+	if _street_life == null or not _street_life.is_visible_in_tree():
+		return Rect2()
+	var centre: Vector2 = camera.unproject_position(_street_life.act.global_position + Vector3.UP)
+	var span: float = get_viewport().get_visible_rect().size.y / camera.size
+	return Rect2(centre - Vector2(2.6, 1.8) * span, Vector2(4.8, 3.6) * span)
+
+
 func _sync_actors(delta: float) -> void:
 	var hovered: StringName = pick_at(get_viewport().get_mouse_position()) if _context_names else &""
 	var bodies: Array[WorldCharacterBody2D] = [map.player_body]
@@ -996,6 +1055,8 @@ func _sync_actors(delta: float) -> void:
 			# between the walk and idle poses on the intervening frames.
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
+			if _street_life != null:
+				(model as Person).set_detail(_detail_bounds.has_point(at))
 			# One attending to the player puts its work down (WorldMapNpcIdle); one fighting or lying
 			# senseless neither works nor sits.
 			(model as Person).working = not bool(body.get_meta(WorldMapNpcIdle.ATTENDING, false))
@@ -2142,7 +2203,12 @@ func _update_occlusion() -> void:
 		# Follow the body's middle even when it is lying unconscious; animals are lower.
 		var centre: Vector3 = model.to_global(Vector3.UP*(1.0 if model is Person else 0.5))
 		if visible.has_point(camera.unproject_position(centre)):
-			targets.append(Vector4(centre.x, centre.y, centre.z, 1.75))
+			# In dense street scenes clear the figure without cutting away
+			# a neighbouring stall or string of lanterns as well.
+			var reach: float = 1.75
+			if _street_life != null and _detail_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
+				reach = 1.25
+			targets.append(Vector4(centre.x, centre.y, centre.z, reach))
 	# The player's opening reveals an approached door too. An empty threshold must
 	# not punch an independent ghost patch into a roof without a person behind it.
 	occlusion.update(camera, targets)

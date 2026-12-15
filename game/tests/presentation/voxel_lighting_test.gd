@@ -92,6 +92,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	indoor.advance(1.0,Vector3.ZERO)
 	_check(window.visible and window.shadow_enabled and is_equal_approx(window.light_energy,1.2) and is_zero_approx(indoor.amount) and indoor.lamp_shadow_count() == VoxelLighting.LAMP_SHADOWS,"interior windows retain stable authored lighting across a large compound, and cast by day too (indoors the lamps are the light)")
 	interior.free()
+	_check_street_fade(tree)
 	_check_lamp_light_limit(tree)
 	_check_frames(tree)
 	_check_cloud(tree)
@@ -101,6 +102,36 @@ func run_all(tree: SceneTree) -> Dictionary:
 	if DisplayServer.get_name()!="headless":
 		await _check_light_batches(tree)
 	return {"assertions":assertions,"failures":failures}
+
+func _check_street_fade(tree: SceneTree) -> void:
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var light := VoxelLighting.new()
+	light.build(world, VoxelOcclusion.new(), false, {
+		"ambient_energy": [0.4, 0.3], "sun": ["ffffff", "ccccff"],
+		"areas": [{"rect": [32, 0, 320, 320], "fade": 64, "white": 3.0,
+			"bloom": {"day": 0.8, "intensity": 1.2, "threshold": 0.4},
+			"ambient_energy": [0.8, 0.5], "sun": ["ffbb88", "8899ff"]}]
+	})
+	light.set_frame("day", true)
+	var white: float = light.environment.tonemap_white
+	for px: int in [0, 32, 64, 96, 160, 288, 320]:
+		light.advance(0.1, VoxelMapGeometry.point(Vector2(px, 160)))
+		var share: float = 0.5 if px in [64, 288] else (1.0 if px in [96, 160] else 0.0)
+		_check(is_equal_approx(light.environment.ambient_light_energy, 0.4 + share * 0.4)
+			and light.sun.light_color.is_equal_approx(Color.WHITE.lerp(Color("ffbb88"), share))
+			and is_equal_approx(light.environment.tonemap_white, lerpf(white, 3.0, share)),
+			"on either approach the light blends with the street at %d" % px)
+		_check(light.environment.glow_enabled == (share > 0.0)
+			and (share == 0.0 or is_equal_approx(light.environment.glow_intensity, share * 0.8)),
+			"daylight glow fades out with the street at %d" % px)
+	light.advance(0.1, VoxelMapGeometry.point(Vector2(160, 160)))
+	light.set_frame("night", true)
+	_check(is_equal_approx(light.environment.glow_intensity, 1.2) and is_equal_approx(light.environment.glow_hdr_threshold, 0.4), "lantern glow at night")
+	light.halo = false
+	_check(not light.environment.glow_enabled, "a street respects the glow setting")
+	world.free()
+
 
 ## A phone's lamp light limit (DECISIONS「手机画质」): out of doors only the nearest lamps that give
 ## light now light at all; a light changing hands fades out before the next fades in, so never
