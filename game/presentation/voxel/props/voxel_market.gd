@@ -5,6 +5,14 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const WOOD := "713822"
 const GOLD := "efb755"
+## Coarse cross-stitches on the three joined widths of cloth. A pinwheel flower,
+## an ear of wheat, a curling cloud and the returning fret of a glazed bowl.
+const STITCHES := {
+	"toys": ["...##....", ".#.##..#.", ".##..###.", "..#.o.#..", ".###..##.", ".#..##.#.", "....##..."],
+	"cakes": ["....o....", "..#.#.#..", "..#####..", ".#..#..#.", "..#####..", "....#....", "...##...."],
+	"buns": ["...###...", "..#...#..", ".##.o.##.", "#...##..#", "#.......#", ".######..", "......##."],
+	"pottery": ["####.####", "...#.#...", ".#.#.#.#.", ".###o###.", ".#.#.#.#.", "...#.#...", "####.####"],
+}
 var s: Shapes
 var root: Node3D
 var air: VoxelAmbience
@@ -28,7 +36,7 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	root.add_child(display)
 	s.merge(display,root)
 	_trestle(w,d,cloth.darkened(0.24).to_html(false),trim,goods)
-	_canopy(w,d,cloth,trim,float(data["drape"]))
+	_canopy(w,d,cloth,trim,float(data["drape"]),goods)
 	match goods:
 		"toys": _toys(display)
 		"cakes","buns": _food(display,goods=="buns")
@@ -43,6 +51,10 @@ func _trestle(w: float, d: float, apron: String, trim: String, goods: String) ->
 			var foot := Vector3(side*(w/2-0.105),0.42,end*(d/2-0.10))
 			s.box(root,foot,Vector3(0.105,0.84,0.105),WOOD)
 			s.box(root,foot-Vector3.UP*0.36,Vector3(0.14,0.12,0.14),"3d2621")
+			# Worn brass corner straps, peened through the rail and leg.
+			var strap := Vector3(foot.x,0.75,end*(d/2-0.003))
+			s.box(root,strap,Vector3(0.152,0.134,0.026),"995c29")
+			s.box(root,strap+Vector3(0,0.014,end*0.02),Vector3(0.06,0.06,0.025),"eaa652")
 		s.box(root,Vector3(0,0.76,side*(d/2-0.042)),Vector3(w,0.126,0.078),"64351f")
 		# Dyed cotton on both sides, sun-bleached at the fold.
 		s.box(root,Vector3(0,0.545,side*(d/2+0.012)),Vector3(w*0.62,0.60,0.035),apron)
@@ -73,36 +85,62 @@ func _trestle(w: float, d: float, apron: String, trim: String, goods: String) ->
 					_roll(root,low,diameter*0.86,0.08,"ce3928")
 					_roll(root,low+Vector3.UP*0.082,diameter*0.72,0.09,"eaba56")
 	for i: int in 5:
-		s.box(root,Vector3(0,0.84,(i-2)*d/5),Vector3(w,0.105,d/5-0.008),["b76d37","9f552d","be7948"][i%3])
+		var z: float = (i-2)*d/5
+		s.box(root,Vector3(0,0.84,z),Vector3(w,0.105,d/5-0.008),["b76d37","9f552d","be7948"][i%3])
+		# Broken streaks along the grain where the counter has been rubbed bare.
+		var shift: float = 0.21*sin(4.1*i+root.position.x)
+		s.box(root,Vector3(w*shift,0.892,z+d*0.046),Vector3(w*0.48,0.008,0.037),"db9652")
+		s.box(root,Vector3(-w*shift,0.892,z-d*0.025),Vector3(w*0.29,0.007,0.025),"814025")
 
 ## The sag between the battens, cross-folds in the weave and lift at each corner.
 func _cloth(u: float, t: float, w: float, d: float, drop: float) -> Vector3:
-	var fold: float = 0.035*sin(u*PI*4.0)+0.017*sin(u*PI*8.0)
-	var y: float = 2.91+0.15*u*u-0.19*sin(PI*t)+fold-drop*t
+	var phase: float = u*PI*4.0+drop*3.0+0.41*sin(t*PI+u*2.2)
+	var fold: float = 0.035*sin(phase)+0.015*sin(2.0*phase)
+	var y: float = 2.91+0.15*u*u-(0.19+0.04*u)*sin(PI*t)+fold-drop*t
 	return Vector3(u*w,y,d*(t-0.5)-0.27)
 
-func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float) -> void:
+## The folds catch light on their own. A few broken lengths of pale yarn and
+## uneven dye across the warp stay visible when the sun changes direction.
+func _weave(i: int, j: int, motif: Array, dye: Color, yarn: Color) -> Color:
+	var wear: float = 0.055+0.035*sin(i*1.71)+0.035*cos(j*2.3+i*0.46)
+	var colour: Color = dye.lerp(Color("ffe0aa"),maxf(0.0,wear))
+	if i in [1,33] or j in [1,15]:
+		colour = yarn
+	elif i in [0,34] or j in [0,16]:
+		colour = dye.darkened(0.31)
+	elif j in [3,13] and i%3 != 1:
+		colour = dye.lerp(yarn,0.48)
+	elif not motif.is_empty() and i >= 4 and i <= 30 and j >= 5 and j <= 11:
+		var stitch: String = motif[j-5][(i-4)%9]
+		if stitch == "#":
+			colour = dye.lerp(yarn,0.84 if i >= 13 and i <= 21 else 0.48)
+		elif stitch == "o":
+			colour = Color("fff0b4")
+	return colour.darkened(0.11 if i in [2,12,22,32] else 0.05 if j%2 == 0 else 0.0)
+
+func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float, goods: String) -> void:
 	var w: float = width/2+0.55
 	var d: float = depth+0.46
 	var cloth := SurfaceTool.new()
 	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count: int = 24
+	var motif: Array = STITCHES.get(goods,[])
+	var yarn := Color(trim)
+	# One surface, including the stitches. Each width shares its seams with
+	# the next, so no second sheet of cloth can fight it in the depth buffer.
+	var previous := PackedVector3Array()
+	for j: int in 18:
+		var edge := PackedVector3Array()
+		for i: int in 36:
+			edge.append(_cloth(i*2.0/35-1.0,j/17.0,w,d,drop))
+		if j > 0:
+			for i: int in 35:
+				var colour: Color = _weave(i,j-1,motif,tint,yarn)
+				_face(cloth,previous[i],previous[i+1],edge[i+1],colour)
+				_face(cloth,previous[i],edge[i+1],edge[i],colour)
+		previous = edge
+	_finish(cloth,root)
 	var main: String = tint.to_html(false)
 	var tones: Array[String] = [main,tint.lightened(0.13).to_html(false),main,tint.darkened(0.14).to_html(false)]
-	for i: int in count:
-		var u: float = i*2.0/count-1.0
-		var v: float = u+2.0/count
-		for j: int in 7:
-			var t: float = j/7.0
-			var next: float = (j+1)/7.0
-			var colour: String = trim if i in [1,22] or j==6 else tones[i%4]
-			var a: Vector3 = _cloth(u,t,w,d,drop)
-			var b: Vector3 = _cloth(v,t,w,d,drop)
-			var c: Vector3 = _cloth(v,next,w,d,drop)
-			var f: Vector3 = _cloth(u,next,w,d,drop)
-			_face(cloth,a,b,c,colour)
-			_face(cloth,a,c,f,colour)
-	_finish(cloth,root)
 	var post: float = width/2-0.072
 	for side: float in [-1.0,1.0]:
 		for end: float in [-1.0,1.0]:
@@ -111,6 +149,8 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float)
 			var h: float = _cloth(side*post/w,t,w,d,drop).y-0.055
 			var top := Vector3(side*post,h,z)
 			s.box(root,top-Vector3.UP*h*0.5,Vector3(0.075,h,0.075),WOOD)
+			s.box(root,top+Vector3(0,-h*0.44,end*0.037),Vector3(0.036,h*0.40,0.012),"ae6634")
+			s.box(root,top+Vector3(side*0.037,-h*0.37,0),Vector3(0.012,h*0.35,0.028),"4d281b")
 			s.tilted_box(root,top-Vector3(side*0.16,0.26,0),Vector3(0.058,0.43,0.06),"a96932",Vector3(0,0,side*0.74))
 			for j: int in 3:
 				s.box(root,top-Vector3.UP*(0.10+j*0.046),Vector3(0.095,0.033,0.095),"ddaf74")
@@ -135,6 +175,9 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float)
 		s.box(hem,Vector3(0,-h+0.03,0),Vector3(span,0.034,0.055),trim)
 		s.box(hem,Vector3(0,-h-0.025,0),Vector3(span*0.72,0.064,0.04),tones[k%4])
 		s.tilted_box(hem,Vector3(0,-0.10,0.025),Vector3(0.086,0.086,0.018),trim,Vector3(0,0,PI/4))
+		if k in [0,5]:
+			s.box(hem,Vector3(0,-h-0.11,0),Vector3(0.052,0.115,0.052),GOLD)
+			s.box(hem,Vector3(0,-h-0.21,0),Vector3(0.078,0.103,0.074),main)
 		if air != null:
 			air.sway(hem,root.position.z+k*0.57,0.12)
 	var hook := Vector3(-post-0.2,2.84-drop,d/2-0.27)
@@ -156,9 +199,14 @@ static func silk(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, hook: 
 	lantern.set_meta("light_fixture",true)
 	parent.add_child(lantern)
 	shapes.box(lantern,Vector3(0,-0.10,0),Vector3(0.025,0.20,0.025),"3d2621")
+	# The thin belly lets the warm flame through. Keep the dyed folds at both hoops.
+	var dye := shapes.color(paper)
 	for j: int in 5:
 		var r: float = 0.38-0.024*(j-2)*(j-2)
-		shapes.box(lantern,Vector3(0,-0.255-j*0.082,0),Vector3(r,0.081,r),paper)
+		var cover := paper
+		if paper.ends_with(":glow") and j > 0 and j < 4:
+			cover = dye.lerp(Color("fff2a1"),0.85 if j == 2 else 0.49).to_html(false)+":glow"
+		shapes.box(lantern,Vector3(0,-0.255-j*0.082,0),Vector3(r,0.081,r),cover)
 	for side: float in [-1.0,1.0]:
 		shapes.box(lantern,Vector3(0,-0.42+side*0.25,0),Vector3(0.23,0.073,0.23),"64231a")
 		shapes.box(lantern,Vector3(0,-0.42+side*0.21,0),Vector3(0.31,0.028,0.31),GOLD)
@@ -169,11 +217,11 @@ static func silk(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, hook: 
 
 ## The map's local reveal shader culls back faces. The underside is darker, and
 ## its normal reversed, so a low or turned view can still see the fabric.
-func _face(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, tint: String) -> void:
+func _face(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:
 	var normal: Vector3 = (c-a).cross(b-a).normalized()
 	for front: bool in [true,false]:
 		surface.set_normal(normal if front else -normal)
-		surface.set_color((Color(tint) if front else Color(tint).darkened(0.13)).srgb_to_linear())
+		surface.set_color((tint if front else tint.darkened(0.13)).srgb_to_linear())
 		surface.add_vertex(a)
 		surface.add_vertex(b if front else c)
 		surface.add_vertex(c if front else b)
@@ -275,9 +323,9 @@ func _toys(parent: Node3D) -> void:
 	for side: float in [-1.0,1.0]:
 		var tip := Vector3(side*0.74,0.125,-0.13)
 		var corner := Vector3(side*0.36,-0.27,-0.055)
-		_face(cloth,Vector3.ZERO,Vector3.UP*0.44,tip,"f04a25")
-		_face(cloth,Vector3.ZERO,tip,corner,"ffb02b")
-		_face(cloth,Vector3.ZERO,corner,Vector3.DOWN*0.43,"c12a30")
+		_face(cloth,Vector3.ZERO,Vector3.UP*0.44,tip,Color("f04a25"))
+		_face(cloth,Vector3.ZERO,tip,corner,Color("ffb02b"))
+		_face(cloth,Vector3.ZERO,corner,Vector3.DOWN*0.43,Color("c12a30"))
 		s.box(kite,Vector3(side*0.26,0.117,-0.02),Vector3(0.205,0.207,0.074),"fff2a9")
 		s.box(kite,Vector3(side*0.234,0.11,0.029),Vector3(0.105,0.13,0.055),"2e2430")
 		var tail := Node3D.new()

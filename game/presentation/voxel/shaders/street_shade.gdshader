@@ -47,9 +47,11 @@ void fragment() {
 	float edges = smoothstep(0.27, 0.71, length(SCREEN_UV - 0.5));
 	float shade_share = 1.0 - (1.0 - cloud * 0.88) * (1.0 - distance_fade * 0.87);
 	float mist = 0.73 * shade_share + 0.27 * edges;
-	vec3 light = mix(vec3(1.0), vec3(0.21, 0.39, 0.62), mist * (1.0 - 0.59 * night));
-	float grit = wet_noise(p * 17.) * 0.3 + wet_noise(p * 2.67) * 0.43 + wet_noise(p * 0.86) * 0.27;
-	light *= 1.15 - (0.98 - grit) * 0.31 * (1.0 - smoothstep(0.10, 0.23, world.y));
-	ALBEDO = mix(vec3(1.0), light * (1.0 - 0.19 * edges) * (1.0 - 0.064 * contact), amount);
+	vec3 light = mix(vec3(1.27, 1.22, 1.16), vec3(0.30, 0.55, 0.84), mist * (1.0 - 0.62 * night));
+	// Sun flecks turn into blue skylight as the leaves pass above a surface.
+	float lace = wet_noise(q * 1.75 + 0.16 * wisps) * 0.62 + wet_noise(q * 4.25) * 0.38;
+	float leaves = smoothstep(0.35, 0.94, wisps - 0.2) * (1.0 - night);
+	light *= 1.0 + (smoothstep(0.32, 0.68, lace) - 0.5) * leaves * 0.49;
+	ALBEDO = mix(vec3(1.0), light * (1.0 - 0.15 * edges) * (1.0 - 0.086 * contact), amount);
 	ALPHA = 1.0;
 }

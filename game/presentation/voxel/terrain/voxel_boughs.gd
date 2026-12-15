@@ -54,7 +54,7 @@ func build(root: Node3D, species: String, variant: int, palette: Array, breeze: 
 		tips.append(tip)
 	_flush(root, Vector3.ZERO)
 	for i: int in tips.size():
-		_spray(tips[i], FORKS[i].w, (tips[i].y - 4.2) * 0.45)
+		_spray(tips[i], FORKS[i].w, (tips[i].y - 4.2) * 0.45, species == "peach")
 		var fan := _flush(root, tips[i] - Vector3.UP)
 		# Only the masses of leaves cast into each nearby lantern's shadow
 		# atlas. The tiny lit tips need no pass of their own.
@@ -151,7 +151,7 @@ func _roots(size: float) -> void:
 			_piece(site, Vector3(span, 0.014, span * 0.63), _tones[_rng.randi_range(2, 6)], Basis(Vector3.UP, _rand(-PI, PI)))
 
 
-func _spray(p: Vector3, radius: float, tier: float) -> void:
+func _spray(p: Vector3, radius: float, tier: float, flowering: bool) -> void:
 	var spin := _rand(-PI, PI)
 	for j: int in 10:
 		var angle := j * 2.39996 + spin
@@ -170,7 +170,21 @@ func _spray(p: Vector3, radius: float, tier: float) -> void:
 			var bit := pad * _rand(0.32, 0.89)
 			var shade := clampi(roundi(3.2 + tint + high * 2.6 + _rand(-0.88, 0.86)), 0, 7)
 			var turn := Basis.from_euler(Vector3(_rand(-0.3, 0.3), theta, _rand(-0.34, 0.34)))
-			_piece(q, Vector3(1.32, 0.90, 1.14) * bit, _tones[shade], turn)
+			_piece(q, Vector3(1.18, 0.74, 1.04) * bit, _tones[shade], turn)
 			if i % 2 == 0:
 				var tip := q + side * bit * 0.63 + Vector3.UP * bit * 0.51
-				_piece(tip, Vector3(0.58, 0.41, 0.6) * bit, _tones[mini(7, shade + 2)], turn)
+				_tip(tip, bit, shade, turn, flowering)
+
+
+## Flatten the outer sprays into pairs of angled leaflets, or pale peach
+## petals around a darker eye. Keep them in the fan's one moving batch.
+func _tip(at: Vector3, span: float, shade: int, turn: Basis, flowering: bool) -> void:
+	if flowering:
+		_piece(at, Vector3(0.31, 0.22, 0.32) * span, _tones[maxi(1, shade - 2)], turn)
+		for i: int in 4:
+			var petal := turn * Basis(Vector3.UP, i * PI * 0.5) * Basis(Vector3.RIGHT, -0.38)
+			_piece(at + petal.z * span * 0.25, Vector3(0.29, 0.14, 0.32) * span, _tones[mini(7, shade + 1 + i % 2)], petal)
+	else:
+		for side: float in [-1.0, 1.0]:
+			var leaf := turn * Basis(Vector3.UP, side * 0.75) * Basis(Vector3.RIGHT, -0.56 * side)
+			_piece(at + leaf.z * span * 0.24, Vector3(0.32, 0.14, 0.69) * span, _tones[mini(7, shade + 1 + int(side))], leaf)

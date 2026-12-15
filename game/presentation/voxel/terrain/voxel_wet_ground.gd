@@ -11,6 +11,7 @@ extends RefCounted
 ## Presentation only: it reads the rain and the lights and wets nothing a rule can see.
 
 const GROUND = preload("res://presentation/voxel/shaders/wet_ground.gdshader")
+const STONE = preload("res://presentation/voxel/shaders/worn_stone.gdshader")
 const POOLS = preload("res://presentation/voxel/shaders/paving_pools.gdshader")
 const STREAK = preload("res://presentation/voxel/shaders/wet_streak.gdshader")
 ## The streaks lie a little over the ground's highest stones.
@@ -33,10 +34,12 @@ var _look: Dictionary = {}
 var _laid_for := Vector3.ZERO
 
 
-func _init() -> void:
+func _init(wear: float = 0.0) -> void:
 	_look = VoxelWeather.part("wet")
 	material = ShaderMaterial.new()
-	material.shader = GROUND
+	material.shader = STONE if wear > 0.0 else GROUND
+	if wear > 0.0:
+		material.set_shader_parameter("stone_wear", minf(wear, 1.0))
 	streak_material = ShaderMaterial.new()
 	streak_material.shader = STREAK
 	for key: String in ["darken", "earth_darken", "gloss", "pool_gloss", "pool_sky", "sheen", "sheen_cap", "sky_cap"]:
@@ -155,6 +158,9 @@ func gather(world: Node3D, lamps: Array[Light3D], carried: Light3D) -> void:
 func reflect_street(world: Node3D, street: Rect2) -> void:
 	var patch := PlaneMesh.new()
 	patch.size = street.size / VoxelMapGeometry.UNIT
+	if material.shader == STONE:
+		var centre: Vector2 = street.get_center() / VoxelMapGeometry.UNIT
+		material.set_shader_parameter("stone_rect", Vector4(centre.x, centre.y, patch.size.x * 0.5, patch.size.y * 0.5))
 	var film := ShaderMaterial.new()
 	film.shader = POOLS
 	for key: String in ["paved", "paved_rect"]:
@@ -188,6 +194,7 @@ func advance(delta: float, falling: float, camera: Camera3D, lighting: VoxelLigh
 		pools.visible = mirror and amount > 0.01 and GraphicsQuality.level != GraphicsQuality.Value.LOW
 		if pools.visible:
 			(pools.material_override as ShaderMaterial).set_shader_parameter("wet", amount)
+			(pools.material_override as ShaderMaterial).set_shader_parameter("falling", goal)
 	if not is_instance_valid(streaks):
 		return
 	streaks.visible = mirror and amount > 0.0

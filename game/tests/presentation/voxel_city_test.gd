@@ -145,6 +145,7 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	for building: Dictionary in view.layout["buildings"]:
 		gold += 1 if String(building.get("roof", "")).begins_with("d8a830") else 0
 	_check(gold >= 1 and not palace.is_empty() and String(palace["tower"]["roof"]).begins_with("d8a830"), "紫禁城's gold roofs over its vermilion wall")
+	_check_pan_tiles(view)
 	# Each gate's drawn gateway is the 2D way through: open under the arch, solid in the piers.
 	for gate: Dictionary in gates:
 		var at := Vector2(float(gate["at"][0]), float(gate["at"][1]))
@@ -397,6 +398,30 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 			alike.append(form)
 		seen[form] = true
 	_check(houses >= 5 and alike.is_empty(), "the %d houses are dressed each its own way: %s" % [houses, alike])
+
+
+## Both slopes must face up for backface culling. A reversed run can leave one half of
+## a complete-looking roof invisible when seen from the other side of the street.
+func _check_pan_tiles(view: WorldVoxelView) -> void:
+	# Include the little tiled porches as well as the main buildings.
+	var expected: int = view.geometry.find_children("PanTiles", "MeshInstance3D", true, false).size()
+	var roofs: int = 0
+	for entry: Dictionary in view.occlusion.surfaces:
+		var piece := entry["node"] as MeshInstance3D
+		if piece == null or piece.name != &"PanTiles":
+			continue
+		roofs += 1
+		var faces: PackedVector3Array = piece.mesh.get_faces()
+		var front: bool = false
+		var back: bool = false
+		var flipped: bool = false
+		for i: int in range(0, faces.size(), 3):
+			var up: float = (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).y
+			flipped = flipped or up < -0.0001
+			front = front or (up > 0.0001 and faces[i].z > 0)
+			back = back or (up > 0.0001 and faces[i].z < 0)
+		_check(front and back and not flipped, "筒瓦 on both slopes face the sky")
+	_check(roofs > 0 and roofs == expected, "every 筒瓦 roof can reveal someone behind it: %d of %d" % [roofs, expected])
 
 
 ## In the built view: the 幌杆 banners stand over the ridges, the boards hung before the porches sit
