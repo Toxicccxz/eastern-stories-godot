@@ -3,7 +3,7 @@
   "camera_size": 24,
   "note": "京师 (d/city): the 青石 驿道 from 玉螺湖村 between its two small woods to the 北门, old and red (大红颜色), its gold words; the city behind its grey walls, roofs packed close in dark tiles, the streets of worn blue-grey stone; 护国道 from the 西一门 to the 东一门 past the 钱庄 and the 武器店, the ochre walls and green roofs of 护国寺; down the axis the empty altar square, the 紫禁城's vermilion wall and gold roofs between 神武门 in its chains and 午门 between its lions, the trodden yellow of the 校武场, the 天桥's stalls and lanterns; the 西街's 太白酒楼 all gilt, the 东街 pressed between the palace wall and the 尚书府's; the 南街, the 监狱's high wall, the 刑场, the 民宅's smoke, the 南门. Five outer gates shut, each its own.",
   "street_life": {
-    "zone": "city.bridge", "approach": 480, "pool_margin": 200, "dapple": 0.51,
+    "zone": "city.bridge", "approach": 480, "pool_margin": 200, "stone_wear": 0.94, "dapple": 0.57,
     "note": "bridge.c 杂耍的、卖艺的、做小买卖的。纯演出，卖艺壮汉开场时让出鼓点。子夜散场。",
     "ball_act": {
       "at": [1288, 3540], "rotation": 36,
@@ -32,11 +32,12 @@
   "light": {
     "areas": [{
       "rect": [720, 3232, 1872, 4160], "fade": 320, "white": 3.3,
+      "bloom": {"day": 0.92, "intensity": 1.29, "strength": 1.29, "threshold": 0.38, "bloom": 0.068},
       "sun_angle": {"dawn": [-36, -74], "day": [-43, -54], "dusk": [-36, 24], "night": [-43, -55], "midnight": [-52, -62]},
       "ambient": {"dawn": "a1bbdb", "day": "a6c6f0", "dusk": "bf9ec2", "night": "788cdb", "midnight": "687dc4"},
-      "ambient_energy": {"dawn": 0.48, "day": 0.54, "dusk": 0.43, "night": 0.42, "midnight": 0.35},
+      "ambient_energy": {"dawn": 0.56, "day": 0.69, "dusk": 0.49, "night": 0.48, "midnight": 0.37},
       "sun": {"dawn": "ffbf90", "day": "ffddaa", "dusk": "ff9146", "night": "a3bafa", "midnight": "8fa8ed"},
-      "sun_energy": {"dawn": 0.63, "day": 1.22, "dusk": 0.94, "night": 0.33, "midnight": 0.27}
+      "sun_energy": {"dawn": 0.72, "day": 1.42, "dusk": 1.04, "night": 0.36, "midnight": 0.27}
     }],
     "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.45}
   },

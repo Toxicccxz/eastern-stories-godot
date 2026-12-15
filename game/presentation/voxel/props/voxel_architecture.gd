@@ -613,42 +613,101 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 				if ambience != null:
 					ambience.sway(bell,end*1.7+side*0.9+parent.position.x,0.16)
 
-## 筒瓦 on a swept gable. Each run dips toward the eaves then lifts at
-## the corners. The cover tiles and edge of the verge follow that same run.
+## Across a run of 筒瓦, from one pan's bottom over the rounded cover to the next.
+## x is a share of a run's width, y the height above the roof boards.
+const PAN_SECTION: Array[Vector2] = [
+	Vector2(0,0.058), Vector2(0.32,0.083), Vector2(0.395,0.139),
+	Vector2(0.5,0.166), Vector2(0.605,0.139), Vector2(0.68,0.083), Vector2(1,0.058)
+]
+
+## The cross sections meet between runs even on the steeply lifted corners.
+func _pan_edge(at: Vector3, width: float, curl: float) -> PackedVector3Array:
+	var edge := PackedVector3Array()
+	for p: Vector2 in PAN_SECTION:
+		var across: float = p.x-0.5
+		edge.append(at+Vector3(across*width, p.y+across*curl, 0))
+	return edge
+
+func _pan_face(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, upper: Color, lower: Color) -> void:
+	s.set_normal((d-a).cross(b-a).normalized())
+	s.set_color(upper)
+	s.add_vertex(a)
+	s.add_vertex(b)
+	s.set_color(lower)
+	s.add_vertex(c)
+	s.add_vertex(c)
+	s.add_vertex(d)
+	s.set_color(upper)
+	s.add_vertex(a)
+
+## The weathered lower lip of each course stands proud of the next. The
+## protected clay underneath stays dark even on the sunlit face of the roof.
+func _pan_course(s: SurfaceTool, start: PackedVector3Array, end: PackedVector3Array, clay: Color, worn: Color, eave: bool) -> void:
+	var bed: Color = worn.darkened(0.12).srgb_to_linear()
+	var lip: Color = worn.lightened(0.065).srgb_to_linear()
+	var crown: Color = clay.lightened(0.15).srgb_to_linear()
+	var rim: Color = clay.lightened(0.24).srgb_to_linear()
+	var underneath: Color = clay.darkened(0.37).srgb_to_linear()
+	var overlap := Vector3.UP*0.038
+	# On the last course the cut ends reach the timber beneath, including at the swept corners.
+	var drop := Vector3.DOWN*0.25 if eave else Vector3.ZERO
+	for j: int in PAN_SECTION.size()-1:
+		var cap: bool = j==2 or j==3
+		var left: Vector3 = end[j]+overlap
+		var right: Vector3 = end[j+1]+overlap
+		_pan_face(s,start[j],start[j+1],right,left,crown if cap else bed,rim if cap else lip)
+		_pan_face(s,left,right,end[j+1]+drop,end[j]+drop,underneath,underneath)
+
+## Each slope is laid ridge to eave, reversing both local axes on the back
+## for the same face winding. All the tiles share one revealable surface.
 func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, lift: float, tint: Color, glaze: String, data: Dictionary) -> void:
 	var cols: int = ceili(wide/0.38)
 	var width: float = wide/cols
-	var rows: int = maxi(3,ceili(deep/1.36))
+	var rows: int = maxi(3,ceili(deep/1.06))
 	var timber: String = String(data.get("timber","64311f"))
-	var cap: String = tint.lightened(0.085).to_html(false)+glaze
+	var cap: String = tint.lightened(0.15).to_html(false)+glaze
 	var rim: String = tint.darkened(0.28).to_html(false)+glaze
 	var over: float = float(data.get("overhang",0.7))
+	var tiles := SurfaceTool.new()
+	tiles.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: float in [-1.0,1.0]:
 		for i: int in cols:
-			var x: float = -wide/2+(i+0.5)*width
-			var curl: float = lift*pow(absf(x*2/wide),5)
+			var x: float = side*(-wide/2+(i+0.5)*width)
+			var left: float = lift*pow(absf((x*2-side*width)/wide),5)
+			var right: float = lift*pow(absf((x*2+side*width)/wide),5)
+			var curl: float = (left+right)*0.5
 			var start := Vector3(x,h+rise+0.11,0)
+			var edge: PackedVector3Array = _pan_edge(start,side*width,0.0)
 			for k: int in rows:
 				var t: float = float(k+1)/rows
 				var y: float = h+0.11+rise*pow(1.0-t,1.46)+curl*t*t
 				var end := Vector3(x,y,side*deep*t/2)
 				var mid: Vector3 = (start+end)/2
-				var length: float = start.distance_to(end)+0.038
-				var pitch := Vector3(atan((start.y-y)/(end.z-start.z)),0,0)
-				var shade: int = Shapes.place_seed(i,k,int(side))%4
-				shapes.tilted_box(root,mid,Vector3(width+0.016,0.17,length),_tile_color(tint,shade,glaze,root,mid,data),pitch)
-				shapes.tilted_box(root,mid+Vector3(width*0.415,0.10,0),Vector3(0.094,0.11,length),cap,pitch)
+				var lower: PackedVector3Array = _pan_edge(end,side*width,(right-left)*t*t)
+				var shade: int = Shapes.place_seed(i,k,int(side),cols)%4
+				var clay: Color = tint.lightened(shade*0.019)
+				var worn: Color = shapes.color(_tile_color(tint,shade,glaze,root,mid,data))
+				_pan_course(tiles,edge,lower,clay,worn,k==rows-1)
+				edge = lower
 				if i==0 or i==cols-1:
-					shapes.tilted_box(root,mid+Vector3.UP*0.15,Vector3(0.22,0.21,length+0.022),rim,pitch)
+					var length: float = start.distance_to(end)+0.04
+					var pitch := Vector3(atan((start.y-y)/(end.z-start.z)),0,0)
+					shapes.tilted_box(root,mid+Vector3.UP*0.135,Vector3(0.36,0.29,length),rim,pitch)
+					shapes.tilted_box(root,mid+Vector3.UP*0.295,Vector3(0.20,0.07,length),cap,pitch)
 				if data.has("roof_weeds") and facade != null:
-					facade.roof_tile(root,mid,data)
+					facade.roof_tile(root,mid+Vector3.RIGHT*width*0.39,data)
 				start = end
-			# Timber under the drip tiles, with a narrow strip of painted trim.
-			shapes.box(root,start+Vector3(0,-0.22,-0.18*side),Vector3(width+0.018,0.29,0.36),timber)
-			shapes.box(root,start+Vector3(0,-0.27,0.01*side),Vector3(width+0.01,0.038,0.038),"b27b47")
+			# Old exposed timber, faded paint and a row of darker rafter ends.
+			var seed: int = Shapes.place_seed(i,cols,int(side))
+			var wood: String = shapes.color(timber).lightened(0.017*(seed%5)).to_html(false)
+			var seat: float = -0.17-absf(right-left)*0.5
+			shapes.box(root,start+Vector3(0,seat,-0.20*side),Vector3(width+0.018,0.38,0.38),wood)
+			shapes.box(root,start+Vector3(0,-0.23,0.012*side),Vector3(width+0.01,0.042,0.038),"b27b47" if seed%7!=0 else "805439")
+			shapes.box(root,start+Vector3(0,-0.34,-0.16*side),Vector3(0.14,0.14,0.44),timber)
 			if data.get("eave_tiles",false):
-				shapes.box(root,start+Vector3(0,-0.06,0),Vector3(width,0.18,0.20),rim)
-				shapes.box(root,start+Vector3(0,-0.06,0.119*side),Vector3(0.13,0.091,0.048),cap)
+				shapes.box(root,start+Vector3(0,0,0.04*side),Vector3(width,0.18,0.17),rim)
+				shapes.tilted_box(root,start+Vector3(0,0.055,0.108*side),Vector3(0.19,0.19,0.065),cap,Vector3(0,0,PI/4))
+				shapes.box(root,start+Vector3(0,0.055,0.15*side),Vector3(0.092,0.092,0.035),rim)
 		# Fill the gable right up to the bowed roof and fit its ridge to the wall.
 		var gable_x: float = side*(wide-over)/2
 		var reach: float = (deep-over)/2
@@ -660,10 +719,24 @@ func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, 
 			shapes.box(root,Vector3(gable_x,h+top/2,z),Vector3(0.159,top,reach/boards+0.007),String(data.get("gable",timber)))
 		for i: int in cols:
 			var x: float = -wide/2+(i+0.5)*width
-			var rafter: float = 0.1+lift*pow(absf(x*2/wide),5)+rise*pow(over/deep,1.46)
+			# At the wall the eaves have not yet risen to their full height.
+			var inner: float = maxf(0.0,absf(x)*2-width)/wide
+			var rafter: float = 0.1+lift*pow(inner,5)*pow(reach*2/deep,2)+rise*pow(over/deep,1.46)
 			shapes.box(root,Vector3(x,h+rafter/2,side*reach),Vector3(width+0.005,rafter,0.25),timber)
+	var skin := MeshInstance3D.new()
+	skin.name = "PanTiles"
+	tiles.index()
+	skin.mesh = tiles.commit()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	skin.material_override = mat
+	root.add_child(skin)
 	shapes.box(root,Vector3(0,h+rise+0.23,0),Vector3(wide+0.19,0.29,0.34),rim)
-	shapes.box(root,Vector3(0,h+rise+0.39,0),Vector3(wide+0.27,0.086,0.42),cap)
+	shapes.box(root,Vector3(0,h+rise+0.37,0),Vector3(wide+0.27,0.086,0.42),cap)
+	for i: int in cols:
+		var x: float = -wide/2+(i+0.5)*width
+		var ridge: Color = tint.lightened(0.17+0.023*(Shapes.place_seed(i,cols)%5))
+		shapes.box(root,Vector3(x,h+rise+0.446,0),Vector3(width-0.023,0.084,0.28),ridge.to_html(false)+glaze)
 	if data.get("ridge_tips",false) and facade != null:
 		facade.ridge_tips(root,wide,h+rise+0.39,tint,glaze)
 

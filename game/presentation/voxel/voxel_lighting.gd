@@ -117,7 +117,8 @@ var _cloud_noise: FastNoiseLite = FastNoiseLite.new()
 ## light tends to under full cloud by night (without it the region's own clear night: a
 ## rainy night keeps its colour, it does not go grey-black); "window_glow" / "lamp_glow": how
 ## much brighter the windows and the lamps are by night; "bloom": {"intensity", "strength",
-## "threshold", "bloom"}: the lights' halo by night (not where 画质 goes without: `halo`).
+## "threshold", "bloom"}: the lights' halo by night. An area may override it and add "day"
+## for the intensity by day. Both respect the quality setting (`halo`).
 var profile: Dictionary = {}
 ## Whether the lights' halo by night (`bloom`) is drawn at all (画质: GraphicsQuality.night_halo()).
 var halo: bool = true:
@@ -644,19 +645,29 @@ func _apply() -> void:
 		environment.fog_enabled = false
 	occlusion.set_night(amount,window_glow)
 
-## The lights' halo by night (profile `bloom`): none by day, none without the key.
+## A street may catch a little light even by day. Ease its halo in over
+## the same margin as the sun, keeping the region's night-only default.
 func _apply_bloom() -> void:
-	var bloom: Variant = profile.get("bloom")
-	var on: bool = halo and bloom is Dictionary and amount > 0.01
+	var base: Dictionary = profile.get("bloom", {})
+	var patch: Dictionary = profile["areas"][_area].get("bloom", {}) if _area >= 0 else {}
+	var share: float = 0.0 if patch.is_empty() else _area_mix
+	var intensity: float = 0.0 if base.is_empty() else float(base.get("intensity", 0.5)) * amount
+	if share > 0.0:
+		var local := lerpf(float(patch.get("day", 0.0)), float(patch.get("intensity", base.get("intensity", 0.5))), amount)
+		intensity = lerpf(intensity, local, share)
+	var active: bool = not base.is_empty() and amount > 0.01
+	var on: bool = halo and (intensity > 0.01 if share > 0.0 else active)
 	if environment.glow_enabled != on:
 		environment.glow_enabled = on
 	if not on:
 		return
-	var look: Dictionary = bloom
-	environment.glow_intensity = float(look.get("intensity",0.5))*amount
-	environment.glow_strength = float(look.get("strength",1.0))
-	environment.glow_bloom = float(look.get("bloom",0.0))
-	environment.glow_hdr_threshold = float(look.get("threshold",1.0))
+	environment.glow_intensity = intensity
+	var strength := float(base.get("strength", 1.0))
+	var scatter := float(base.get("bloom", 0.0))
+	var threshold := float(base.get("threshold", 1.0))
+	environment.glow_strength = lerpf(strength, float(patch.get("strength", strength)), share)
+	environment.glow_bloom = lerpf(scatter, float(patch.get("bloom", scatter)), share)
+	environment.glow_hdr_threshold = lerpf(threshold, float(patch.get("threshold", threshold)), share)
 
 ## How much of the sun a passing cloud takes at `at` at `seconds` (0 none .. 1 all of the
 ## shadow's reach): one low-frequency field drifting over the map, so the whole screen

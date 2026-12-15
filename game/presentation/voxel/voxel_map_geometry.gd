@@ -260,7 +260,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground.parent = self
 	set_meta("flat",true)
 	if not indoor:
-		wet = VoxelWetGround.new()
+		wet = VoxelWetGround.new(float(layout.get("street_life", {}).get("stone_wear", 0.0)))
 		shapes.ground_material = wet.material
 	ground.root_ferns = flora.get("root_ferns",true)
 	ground.shapes = shapes

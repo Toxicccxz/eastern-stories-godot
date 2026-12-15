@@ -119,7 +119,8 @@ func _check_regions() -> void:
 
 func _check_wet(tree: SceneTree) -> void:
 	var look: Dictionary = VoxelWeather.part("wet")
-	var wet := VoxelWetGround.new()
+	_check(VoxelWetGround.new().material.shader == VoxelWetGround.GROUND, "ordinary paving keeps the plain pass")
+	var wet := VoxelWetGround.new(0.82)
 	_check(is_equal_approx(wet.paved_share("town_ground", "slabs"), 1.0) and is_zero_approx(wet.paved_share("grass", "")) and wet.paved_share("street", "scree") < 0.5 and wet.paved_share("path", "") < 0.5, "paving takes the gloss, grass none, loose scree and a dirt path little")
 	# A map of four cells: two paved, one grass, one scree street.
 	var cells: Dictionary[Vector2i, String] = {Vector2i(8, 8): "town_ground", Vector2i(24, 8): "street", Vector2i(8, 24): "grass", Vector2i(24, 24): "street"}
@@ -174,6 +175,8 @@ func _check_wet(tree: SceneTree) -> void:
 	world.add_child(fill)
 	var lamps: Array[Light3D] = [lamp, fill]
 	wet.reflect_street(world, Rect2(0, 0, 64, 64))
+	_check(wet.material.shader == VoxelWetGround.STONE and is_equal_approx(float(wet.material.get_shader_parameter("stone_wear")), 0.82), "optional polished flags")
+	_check(wet.material.get_shader_parameter("stone_rect") == Vector4(1, 1, 1, 1), "wear and the pool share the same bounds in world units")
 	_check(not wet.pools.visible and wet.pools.position == Vector3(1, VoxelWetGround.LIFT, 1), "no reflection in the dry street")
 	wet.gather(world, lamps, null)
 	_check(wet.lights.size() == 2 and wet.streaks != null and wet.streaks.multimesh.instance_count == 2 and not wet.streaks.visible, "a piece for the lamp and one for the pane, unseen while dry")
@@ -194,6 +197,12 @@ func _check_wet(tree: SceneTree) -> void:
 	wet.advance(0.1, 1.0, camera, lighting)
 	var turned: Vector3 = wet.laid[0].origin
 	_check(turned.x < 3.0 and first.x > 3.0, "from the other side it lies the other way")
+	if wet.pools.visible:
+		var film := wet.pools.material_override as ShaderMaterial
+		_check(is_equal_approx(float(film.get_shader_parameter("falling")), 1.0), "rain disturbs reflections")
+		wet.advance(0.1, 0.0, camera, lighting)
+		_check(wet.pools.visible and wet.amount > 0.9 and is_zero_approx(float(film.get_shader_parameter("falling"))), "calm puddles persist after the rain")
+		wet.advance(INF, 1.0, camera, lighting)
 	wet.mirror = false
 	wet.advance(0.1, 1.0, camera, lighting)
 	_check(not wet.pools.visible and not wet.streaks.visible and is_zero_approx(float(wet.material.get_shader_parameter("mirror"))) and is_equal_approx(wet.amount, 1.0), "画质 without the reflections: wet ground, no pools, no streaks")
