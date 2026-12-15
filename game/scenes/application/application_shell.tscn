@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://runtime/application/application_shell_controller.gd" id="1_shell"]
 [ext_resource type="Script" path="res://presentation/layout/safe_area_presenter.gd" id="2_safe"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/common/confirm_prompt.gd" id="7_prompt"]
 [ext_resource type="Script" path="res://presentation/title/title_screen.gd" id="8_title"]
 [ext_resource type="Script" path="res://ui/common/new_game_setup.gd" id="9_new"]
+[ext_resource type="Script" path="res://ui/common/settings_book.gd" id="10_book"]
 
 [node name="ApplicationShell" type="Node"]
 process_mode = 3
@@ -363,490 +364,299 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.06, 0.04, 0.03, 0.9)
+color = Color(0, 0, 0, 0)
+script = ExtResource("10_book")
 
-[node name="Center" type="Control" parent="ShellCanvas/SettingsPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Stage" type="Control" parent="ShellCanvas/SettingsPanel"]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture_filter = 1
 
-[node name="Panel" type="PanelContainer" parent="ShellCanvas/SettingsPanel/Center"]
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="ShellCanvas/SettingsPanel/Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 32
-
-[node name="VBox" type="VBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
+[node name="Title" type="Label" parent="ShellCanvas/SettingsPanel/Stage"]
+layout_mode = 0
 text = "设置"
 horizontal_alignment = 1
 
-[node name="WindowModeRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
+[node name="KeysButton" type="Button" parent="ShellCanvas/SettingsPanel/Stage"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
+layout_mode = 0
+text = "按键一览"
 
-[node name="WindowModePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="SettingsApplyButton" type="Button" parent="ShellCanvas/SettingsPanel/Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "应用"
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow/WindowModePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="SettingsCancelButton" type="Button" parent="ShellCanvas/SettingsPanel/Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "取消"
+
+[node name="SettingsStatusLabel" type="Label" parent="ShellCanvas/SettingsPanel/Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Display" type="Control" parent="ShellCanvas/SettingsPanel/Stage"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Sound" type="Control" parent="ShellCanvas/SettingsPanel/Stage"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Battle" type="Control" parent="ShellCanvas/SettingsPanel/Stage"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Interface" type="Control" parent="ShellCanvas/SettingsPanel/Stage"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="WindowModeRow" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Mode" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow/Mode"]
+layout_mode = 0
 text = "窗口模式"
-vertical_alignment = 1
 
-[node name="WindowModeOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow/WindowModePair"]
+[node name="WindowModeOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow/Mode"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
 
-[node name="ResolutionPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="Resolution" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow/ResolutionPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow/Resolution"]
+layout_mode = 0
 text = "分辨率"
-vertical_alignment = 1
 
-[node name="ResolutionOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/WindowModeRow/ResolutionPair"]
+[node name="ResolutionOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Display/WindowModeRow/Resolution"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
 
-[node name="UiScaleRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
+[node name="UiScaleRow" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
+layout_mode = 0
+mouse_filter = 2
 
-[node name="UiScalePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow/UiScalePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display/UiScaleRow"]
+layout_mode = 0
 text = "界面缩放"
-vertical_alignment = 1
 
-[node name="UiScaleOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow/UiScalePair"]
+[node name="UiScaleOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Display/UiScaleRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
 
-[node name="GraphicsQualityPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="Graphics" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow/GraphicsQualityPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display/Graphics"]
+layout_mode = 0
 text = "画质"
-vertical_alignment = 1
 
-[node name="GraphicsQualityOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow/GraphicsQualityPair"]
+[node name="GraphicsQualityOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Display/Graphics"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
 
-[node name="UiScaleNote" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/UiScaleRow"]
+[node name="DayNight" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Display"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display/DayNight"]
+layout_mode = 0
+text = "昼夜"
+
+[node name="DayNightOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Display/DayNight"]
 unique_name_in_owner = true
+layout_mode = 0
+
+[node name="UiScaleNote" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Display"]
+unique_name_in_owner = true
+layout_mode = 0
 visible = false
-layout_mode = 2
-theme_type_variation = &"SmallLabel"
 text = "这个分辨率下界面只有一种大小。"
 vertical_alignment = 1
 
-[node name="LanguageRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
+[node name="Master" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Sound"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="LanguagePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/LanguageRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/LanguageRow/LanguagePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
-text = "语言"
-vertical_alignment = 1
-
-[node name="LanguageOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/LanguageRow/LanguagePair"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="FocusPauseCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/LanguageRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "切出窗口时暂停"
-metadata/keeps_width = true
-
-[node name="BattleSpeedRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="BattleSpeedPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/BattleSpeedRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/BattleSpeedRow/BattleSpeedPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
-text = "战斗速度"
-vertical_alignment = 1
-
-[node name="BattleSpeedOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/BattleSpeedRow/BattleSpeedPair"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="HitFlashCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/BattleSpeedRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "受击闪红与震动"
-metadata/keeps_width = true
-
-[node name="KnockoutRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="KnockoutPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/KnockoutRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/KnockoutRow/KnockoutPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
-text = "击倒后"
-vertical_alignment = 1
-
-[node name="KnockoutOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/KnockoutRow/KnockoutPair"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="ObjectiveHintsCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/KnockoutRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "目标提示"
-metadata/keeps_width = true
-
-[node name="DayNightRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="DayNightPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DayNightRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DayNightRow/DayNightPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
-text = "昼夜"
-vertical_alignment = 1
-
-[node name="DayNightOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DayNightRow/DayNightPair"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="AutosaveNoticeCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DayNightRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "自动存档提示"
-metadata/keeps_width = true
-
-[node name="DialogueRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="DialogueAutoCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DialogueRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "对白自动继续"
-metadata/keeps_width = true
-
-[node name="NewcomerTipsCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/DialogueRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(288, 48)
-layout_mode = 2
-text = "新手提示"
-metadata/keeps_width = true
-
-[node name="VolumeRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="VolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow/VolumePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Master"]
+layout_mode = 0
 text = "总音量"
-vertical_alignment = 1
 
-[node name="MasterVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow/VolumePair"]
+[node name="MasterVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Stage/Sound/Master"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+layout_mode = 0
 step = 5.0
 value = 80.0
 
-[node name="MasterVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow/VolumePair"]
+[node name="MasterVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Master"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+layout_mode = 0
 text = "80%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="BattleOpeningPair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="Music" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Sound"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow/BattleOpeningPair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
-text = "战斗开场"
-vertical_alignment = 1
-
-[node name="BattleOpeningOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/VolumeRow/BattleOpeningPair"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="SoundRow" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 12
-
-[node name="MusicVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
-
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Music"]
+layout_mode = 0
 text = "音乐"
-vertical_alignment = 1
 
-[node name="MusicVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
+[node name="MusicVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Stage/Sound/Music"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+layout_mode = 0
 step = 5.0
 value = 45.0
 
-[node name="MusicVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/MusicVolumePair"]
+[node name="MusicVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Music"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+layout_mode = 0
 text = "45%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="AmbienceVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="Ambience" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Sound"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Ambience"]
+layout_mode = 0
 text = "环境"
-vertical_alignment = 1
 
-[node name="AmbienceVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
+[node name="AmbienceVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Stage/Sound/Ambience"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+layout_mode = 0
 step = 5.0
 value = 80.0
 
-[node name="AmbienceVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/AmbienceVolumePair"]
+[node name="AmbienceVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Ambience"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+layout_mode = 0
 text = "80%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="EffectsVolumePair" type="HBoxContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow"]
-custom_minimum_size = Vector2(288, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-metadata/keeps_width = true
+[node name="Effects" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Sound"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Effects"]
+layout_mode = 0
 text = "音效"
-vertical_alignment = 1
 
-[node name="EffectsVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
+[node name="EffectsVolumeSlider" type="HSlider" parent="ShellCanvas/SettingsPanel/Stage/Sound/Effects"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
+layout_mode = 0
 step = 5.0
 value = 80.0
 
-[node name="EffectsVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/SoundRow/EffectsVolumePair"]
+[node name="EffectsVolumeLabel" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Sound/Effects"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-metadata/keeps_width = true
+layout_mode = 0
 text = "80%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SettingsStatusLabel" type="Label" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
+[node name="BattleSpeedRow" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Battle"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-theme_type_variation = &"SmallLabel"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
+layout_mode = 0
+mouse_filter = 2
 
-[node name="Actions" type="HFlowContainer" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Battle/BattleSpeedRow"]
+layout_mode = 0
+text = "战斗速度"
 
-[node name="SettingsApplyButton" type="Button" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions"]
+[node name="BattleSpeedOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Battle/BattleSpeedRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 48)
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "应用"
+layout_mode = 0
 
-[node name="SettingsCancelButton" type="Button" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 48)
-layout_mode = 2
-text = "取消"
+[node name="Opening" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Battle"]
+layout_mode = 0
+mouse_filter = 2
 
-[node name="KeysButton" type="Button" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 48)
-layout_mode = 2
-text = "按键一览"
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Battle/Opening"]
+layout_mode = 0
+text = "战斗开场"
 
-[node name="TipsResetButton" type="Button" parent="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions"]
+[node name="BattleOpeningOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Battle/Opening"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(140, 48)
-layout_mode = 2
+layout_mode = 0
+
+[node name="Knockout" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Battle"]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Battle/Knockout"]
+layout_mode = 0
+text = "击倒后"
+
+[node name="KnockoutOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Battle/Knockout"]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="HitFlashCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Battle"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "受击闪红与震动"
+
+[node name="LanguageRow" type="Control" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="ShellCanvas/SettingsPanel/Stage/Interface/LanguageRow"]
+layout_mode = 0
+text = "语言"
+
+[node name="LanguageOption" type="OptionButton" parent="ShellCanvas/SettingsPanel/Stage/Interface/LanguageRow"]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="FocusPauseCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "切出窗口时暂停"
+
+[node name="DialogueAutoCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "对白自动继续"
+
+[node name="ObjectiveHintsCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "目标提示"
+
+[node name="AutosaveNoticeCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "自动存档提示"
+
+[node name="NewcomerTipsCheck" type="CheckButton" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
+text = "新手提示"
+
+[node name="TipsResetButton" type="Button" parent="ShellCanvas/SettingsPanel/Stage/Interface"]
+unique_name_in_owner = true
+layout_mode = 0
 text = "重新提示"
 
 [node name="RecoveryPanel" type="ColorRect" parent="ShellCanvas"]
@@ -1000,9 +810,9 @@ centered = true
 [connection signal="pressed" from="ShellCanvas/PausePanel/Center/Panel/Margin/VBox/SaveRow/PauseLoadButton" to="." method="_on_load_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/PausePanel/Center/Panel/Margin/VBox/PauseSettingsButton" to="." method="_on_pause_settings_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/PausePanel/Center/Panel/Margin/VBox/ReturnButton" to="." method="_on_return_button_pressed"]
-[connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/SettingsApplyButton" to="." method="_on_settings_apply_button_pressed"]
-[connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/SettingsCancelButton" to="." method="_on_settings_cancel_button_pressed"]
-[connection signal="pressed" from="ShellCanvas/SettingsPanel/Center/Panel/Margin/VBox/Actions/TipsResetButton" to="." method="_on_tips_reset_button_pressed"]
+[connection signal="pressed" from="ShellCanvas/SettingsPanel/Stage/SettingsApplyButton" to="." method="_on_settings_apply_button_pressed"]
+[connection signal="pressed" from="ShellCanvas/SettingsPanel/Stage/SettingsCancelButton" to="." method="_on_settings_cancel_button_pressed"]
+[connection signal="pressed" from="ShellCanvas/SettingsPanel/Stage/Interface/TipsResetButton" to="." method="_on_tips_reset_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/BackupRecoveryButton" to="." method="_on_backup_recovery_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/TempRecoveryButton" to="." method="_on_temp_recovery_button_pressed"]
 [connection signal="pressed" from="ShellCanvas/RecoveryPanel/Center/Panel/Margin/VBox/RecoveryNewGameButton" to="." method="_on_recovery_new_game_button_pressed"]

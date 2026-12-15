@@ -274,7 +274,7 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.new_game_button.grab_focus()
 	await tree.process_frame
 	_check(cursor.focused_button() == null, "the title's menu shows its choice by its stroke, not the arrow")
-	# 设置: each label and its control a pair of one width, so the pairs stand in two columns.
+	# 设置: controls on the right leaf line up, even across chapters.
 	_check(shell.request_settings_from_main_menu(), "设置 opens")
 	for i: int in 4:
 		await tree.process_frame
@@ -286,21 +286,30 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.settings_cancel_button.grab_focus()
 	await tree.process_frame
 	_check(cursor.focused_button() == null, "buttons side by side show only their rim")
-	var firsts: Array[float] = []
-	var seconds: Array[float] = []
-	for row: Control in [shell.ui_scale_row, shell.language_row, shell.battle_speed_row, (shell.get_node("%KnockoutRow") as Control), (shell.get_node("%DayNightRow") as Control)]:
-		var items: Array[Control] = []
-		for child: Node in row.get_children():
-			if child is Control and (child as Control).visible:
-				items.append(child as Control)
-		firsts.append(items[0].global_position.x)
-		var label: Label = items[0].get_child(0) as Label
-		_check(label != null and label.autowrap_mode == TextServer.AUTOWRAP_OFF and label.get_line_count() == 1, "%s: its name on one line" % row.name)
-		if items.size() > 1:
-			seconds.append(items[1].global_position.x)
-	_check(firsts.all(func(x: float) -> bool: return is_equal_approx(x, firsts[0])), "the first column lines up: %s" % [firsts])
-	_check(seconds.size() == 4 and seconds.all(func(x: float) -> bool: return is_equal_approx(x, seconds[0]) and x > firsts[0]), "the second column lines up beside it: %s" % [seconds])
+	var book: SettingsBook = shell.settings_panel
+	var left: float = shell.ui_scale_option.position.x
+	for option: OptionButton in [shell.ui_scale_option, shell.language_option, shell.battle_speed_option, shell.knockout_option, shell.day_night_option]:
+		var label: Label = option.get_parent().get_node("Caption")
+		_check(label.autowrap_mode == TextServer.AUTOWRAP_OFF and label.get_line_count() == 1, "%s: its name on one line" % option.name)
+		_check(is_equal_approx(option.position.x, left) and label.get_rect().end.x < left, "%s: aligned value beside the label" % option.name)
+	_check(book.chapter == 0 and shell.ui_scale_option.is_visible_in_tree() and not shell.master_volume_slider.is_visible_in_tree(), "the book opens to display")
+	var previous: float = shell.music_volume_slider.value
+	book.chapters[1].pressed.emit()
+	shell.music_volume_slider.value = 25
+	_check(shell.master_volume_slider.is_visible_in_tree() and not shell.battle_opening_option.is_visible_in_tree(), "all four sounds have their own page")
+	book.chapters[2].pressed.emit()
+	_check(shell.battle_opening_option.is_visible_in_tree() and shell.hit_flash_check.is_visible_in_tree(), "combat owns its opening and hit flash")
+	book.chapters[3].pressed.emit()
+	_check(shell.newcomer_tips_check.is_visible_in_tree() and shell.language_option.is_visible_in_tree(), "tips and language on the last leaf")
+	shell.keys_button.pressed.emit()
+	_check(shell.key_page.visible and not shell.language_option.is_visible_in_tree(), "the bindings replace the two leaves")
+	shell.key_page.close()
+	_check(book.chapter == 3 and shell.language_option.is_visible_in_tree() and shell.music_volume_slider.value == 25, "return to the same page and draft")
+	book.chapters[1].pressed.emit()
+	_check(shell.music_volume_slider.value == 25, "the edited volume stays through rapid turns")
 	_check(shell.cancel_settings(), "设置 closes")
+	_check(shell.request_settings_from_main_menu() and book.chapter == 0 and shell.music_volume_slider.value == previous, "opening after cancel restores the first page and saved volume")
+	_check(shell.cancel_settings(), "the book closes again")
 	await tree.process_frame
 	# 性别: the choice shows as it is made.
 	_check(shell.request_new_game_from_menu(), "新游戏 opens its setup")

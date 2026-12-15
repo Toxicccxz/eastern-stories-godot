@@ -22,6 +22,16 @@ msgstr "Загрузить игру"
 msgid "恢复存档"
 msgstr "Восстановить сохранение"
 
+msgid "画面"
+msgstr "Экран"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "Звук"
+
+msgid "界面与提示"
+msgstr "Интерфейс и советы"
+
 msgid "设置"
 msgstr "Настройки"
 

@@ -22,6 +22,16 @@ msgstr "記録を読み込む"
 msgid "恢复存档"
 msgstr "記録を復元"
 
+msgid "画面"
+msgstr "画面"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "サウンド"
+
+msgid "界面与提示"
+msgstr "表示とヒント"
+
 msgid "设置"
 msgstr "設定"
 

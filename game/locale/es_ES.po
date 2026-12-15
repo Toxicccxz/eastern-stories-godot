@@ -14662,6 +14662,16 @@ msgstr "Cargar partida"
 msgid "恢复存档"
 msgstr "Recuperar partida"
 
+msgid "画面"
+msgstr "Pantalla"
+
+msgctxt "设置页"
+msgid "声音"
+msgstr "Sonido"
+
+msgid "界面与提示"
+msgstr "Interfaz y ayudas"
+
 msgid "设置"
 msgstr "Ajustes"
 
