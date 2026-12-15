@@ -83,8 +83,33 @@
 					}
 				},
 				{
-					"id": "secret",
+					"id": "book",
 					"objective": "回去再问沈疏雨「雨」。",
+					"done": {
+						"any": [
+							{
+								"mark": "沈疏雨问起竹书"
+							},
+							{
+								"mark": "学了听雨"
+							},
+							{
+								"mark": "学了夜雨"
+							}
+						]
+					},
+					"text": "说到封山剑法的尽头，沈疏雨忽然问你，读没读过柳淳风那卷竹书。",
+					"target": {
+						"map": "snow.rain_compound",
+						"zone": "snow.rain_yard",
+						"npcs": [
+							"native.npc.shen_shuyu"
+						]
+					}
+				},
+				{
+					"id": "secret",
+					"objective": "和沈疏雨谈谈「竹书」。",
 					"done": {
 						"any": [
 							{
@@ -110,7 +135,7 @@
 				{
 					"id": "night",
 					"weight": "small",
-					"objective": "天黑以后，到瓦屋的书案边坐下。留下，她在灯下把「雨」说完；告辞，她明早再教。学到的是同一招。",
+					"objective": "天黑以后，到瓦屋的书案边坐下。",
 					"target": {
 						"map": "snow.rain_compound",
 						"zone": "snow.rain_house"

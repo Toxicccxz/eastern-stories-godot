@@ -69,6 +69,11 @@ func _test_data() -> void:
 	_check(guide.at_zone == BOAT and not guide.refuse_elsewhere.is_empty() and not guide.refuse_again.is_empty() and guide.row == "讨三手", "on her boat only; a line for elsewhere and for tonight again")
 	_check(guide.done_mark.is_empty(), "no done mark: pass and fail say what happened")
 	var state := CharacterState.new()
+	_check(guide.row_hint.contains("六回合") and guide.row_hint.contains("不能掉到一半") and guide.rounds[2].contains("讨到手就算"), "her terms: six rounds, over half the blood remaining, a hand won counts at once")
+	state.vitality = CharacterResourceState.new(100, 200, 200)
+	_check(CombatEncounterCoordinator.lesson_kee_spent(guide, state), "exactly half the blood fails")
+	state.vitality = CharacterResourceState.new(101, 200, 200)
+	_check(not CombatEncounterCoordinator.lesson_kee_spent(guide, state), "one point above half is enough")
 	_check(not guide.offered_to(state), "not offered before she asked")
 	state.marks[ASKED] = 1 # TEST-ONLY
 	_check(guide.offered_to(state), "offered once she asked")
@@ -179,6 +184,13 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	await _moor(tree, boat)
 	_check(not state.marks.has(TAUGHT), "the 船缆 before the trial: nothing taught")
 	await _stand_by(tree, boat, session.player_runtime(), qiniang)
+	# TEST-ONLY: replay the arrival as a disciple who reached the boat before meeting her at the well.
+	state.marks.erase(SEEN)
+	state.marks.erase(ASKED)
+	await _greet(tree, boat, qiniang)
+	_check(not state.marks.has(SEEN) and _said(_ask(boat, qiniang, "结"), "我打络子的") and not state.marks.has(ASKED), "no invitation to the well or to the boat when already aboard")
+	state.marks[SEEN] = 1
+	state.marks[ASKED] = 1
 	_check(boat.select_npc(qiniang.character_id) and boat.selection.selected_guide() == guide, "her trial, on the boat")
 	ui.refresh_exploration()
 	_check(ui.nearby.actions_of(qiniang.short_name()).has("讨三手"), "her row on the boat: 讨三手 (%s)" % [ui.nearby.actions_of(qiniang.short_name())])

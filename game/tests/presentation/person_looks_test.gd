@@ -173,20 +173,30 @@ func _check_changes() -> void:
 	_check(look.get("pants") == PersonLooks.card(HOME)["pants"] and look.get("scale") == 1.1 and not look.has(PersonLooks.CHANGES), "the map's figure in the night clothes, the map's entry over them")
 	_check(not PersonLooks.resolve({}, SHEN).has(PersonLooks.CHANGES), "a figure never carries the changes key")
 	# The later 师娘 lines (owner 2026-12-08「要像沈疏雨那次一样」): each woman's night clothes from
-	# the mark that starts her secret (温芦雪's once the trip to the grave is over), at night only.
+	# her own moment (温芦雪 after the trip to the grave, 静 inside the 船屋), at night only.
 	var lines: Dictionary = {
 		"native.npc.wen_luxue": "温家坟去过了", "native.npc.gu_tingyun": "学了回锋",
-		"native.npc.qiniang": "七娘约了湖心", "native.npc.livia": "答应了莉维娅", "native.npc.shizu": "答应了静",
+		"native.npc.qiniang": "七娘约了湖心", "native.npc.livia": "答应了莉维娅", "native.npc.shizu": "船没来",
 	}
 	for id: String in lines:
 		var night: String = id + ".night"
 		var her := CharacterState.new()
 		var hers := WorldPlayerRuntimeState.new(&"player", her)
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "%s: before her mark, her own clothes at night" % id)
+		if id == "native.npc.shizu":
+			her.marks["答应了静"] = 1
+			_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "静 wears her usual clothes on the west jetty")
 		her.marks[String(lines[id])] = 1
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == night and PersonLooks.dressed_id(id, hers, none, none, &"midnight") == night, "%s: after it, her night clothes at night" % id)
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"day") == id and PersonLooks.dressed_id(id, hers, none, none, &"dawn") == id, "%s: by day her own again" % id)
 		_check(PersonPortraits.full(night) != null and PersonPortraits.bust(night, "smile") == PersonPortraits.texture(night, "bust_smile"), "%s: the night clothes have their pictures" % id)
+		if id == "native.npc.shizu":
+			her.marks.erase("船没来")
+			_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "back out on the jetty before she has an answer")
+			for answer: String in ["船屋留下了", "船屋告辞了"]:
+				her.marks[answer] = 1
+				_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == night, "%s: her night clothes on later visits" % answer)
+				her.marks.erase(answer)
 
 
 ## A card with the map's own entry over it; without a card the entry alone (as before cards);

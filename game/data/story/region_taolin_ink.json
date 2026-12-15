@@ -34,7 +34,7 @@
 				{
 					"id": "answer",
 					"weight": "small",
-					"objective": "墨磨好了。回答顾停云：留下来看她写完，还是明天来取。学到的是同一招。",
+					"objective": "墨磨好了。到书案前回答顾停云，留下来看她写完，还是明天来取？",
 					"target": {
 						"map": "choyin.gu_cottage",
 						"zone": "choyin.cottage_room",

@@ -69,6 +69,10 @@ func _test_data() -> void:
 	state.marks[FEED] = 1 # TEST-ONLY
 	_check(guide.offered_to(state), "offered once she asked")
 	_check(["earned", "not_earned", "player_earned"].all(func(key: String) -> bool: return str(guide.get(key)).ends_with("七招是写给人看的。")), "each verdict ends 「七招是写给人看的。」")
+	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_PLAYER_EARNED).begins_with("你连上了"), "she notices the player's extra hand without declaring a miss")
+	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_GUIDE_EARNED).begins_with("我连上了，你没连上"), "only the guide chained")
+	_check(CombatInsights.verdict_line(guide, CombatInsights.VERDICT_NOTHING_EARNED).begins_with("咱俩都没连上"), "neither chained")
+	_check(guide.not_earned.contains("打空了也能连") and not guide.earned.contains("打实"), "the changed move earns a beat even on a miss")
 	# The line.
 	var quest: StoryQuestDefinition = catalog.story_quest(QUEST)
 	_check(quest != null and quest.line == StoryQuestDefinition.LINE_REGION, "镖局的后院: a 地区 line")
@@ -157,7 +161,8 @@ func _test_line(tree: SceneTree, session: WorldSessionController) -> void:
 	await _settle(tree)
 	# 「第八招」.
 	_check(not catalog.skill(SPRING).performs(&"longpavilion", state), "not taught yet")
-	_check(_said(_ask(yard, wen, "第八招"), "长亭送人远") and state.marks.get(TAUGHT, 0) == 1, "「第八招」: 「长亭送人远」")
+	var lesson: Array[String] = _ask(yard, wen, "第八招")
+	_check(_said(lesson, "你先看哪儿") and _said(lesson, "长亭送人远") and state.marks.get(TAUGHT, 0) == 1, "「第八招」: where to look for the next hand, whatever the three rounds brought")
 	_check(catalog.skill(SPRING).performs(&"longpavilion", state), "now theirs")
 	_check(_said(_ask(yard, wen, "第八招"), "送他什么"), "asked again: what to do with it")
 	session.record_journal()

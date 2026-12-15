@@ -35,25 +35,34 @@ func _empty() -> void:
 	_check(chart.next_steps().is_empty(), "and nothing to do")
 
 
-## 师娘彩蛋 番坊 T3 (DECISIONS「崖上那一夜与敛翼」): 「敛翼」 is 「展翼」 under another name; one who
-## holds either has the move, and the other name is no 「？？？」 still to come.
+## One secret before the lesson, none left after it under either name. 「点」 is independent.
 func _renamed() -> void:
-	for case: Array in [[[], ["spread", "furl"].size(), []], [["学了展翼"], 0, ["spread"]], [["学了展翼", "学了敛翼"], 0, ["furl"]]]:
+	_check_pair(&"fonxansword", &"sword", &"rainpress", &"nightrain", "学了听雨", "学了夜雨")
+	_check_pair(&"spring-blade", &"blade", &"longpavilion", &"lonelylamp", "学了长亭送人远", "学了孤灯照人眠")
+	_check_pair(&"mysterrier", &"dodge", &"backstroke", &"hiddenstroke", "学了回锋", "学了藏锋")
+	_check_pair(&"spicyclaw", &"unarmed", &"untie", &"moor", "学了解缆", "学了系缆")
+	_check_pair(&"shield-sword", &"sword", &"spread", &"furl", "学了展翼", "学了敛翼")
+	_check_pair(&"ghost-hat-sword", &"sword", &"wait_tide", &"wait_moon", "学了待潮", "学了待月")
+
+
+func _check_pair(skill: StringName, use: StringName, original: StringName, renamed: StringName, taught: String, changed: String) -> void:
+	for expected: StringName in [&"", original, renamed]:
 		var state := CharacterState.new()
-		state.skills.set_raw_level(&"sword", 40)
-		state.skills.set_raw_level(&"shield-sword", 40)
-		state.skills.map_skill(&"sword", &"shield-sword")
-		for mark: String in case[0]:
-			state.marks[mark] = 1 # TEST-ONLY
+		state.skills.set_raw_level(use, 40)
+		state.skills.set_raw_level(skill, 40)
+		state.skills.map_skill(use, skill)
+		if skill == &"fonxansword":
+			state.marks["学了点字诀"] = 1 # TEST-ONLY
+		if expected == original or (expected == renamed and skill != &"fonxansword"):
+			state.marks[taught] = 1 # TEST-ONLY
+		if expected == renamed:
+			state.marks[changed] = 1 # TEST-ONLY
 		var chart := MartialChart.of(state, _catalog())
-		var sealed: int = 0
-		var performs: Array[String] = []
-		for item: MartialChart.Entry in chart.children("skill:shield-sword"):
-			if item.status == MartialChart.Status.SEALED:
-				sealed = item.maximum
-			elif item.kind == MartialChart.Kind.PERFORM:
-				performs.append(String(item.id))
-		_check(sealed == case[1] and performs == Array(case[2], TYPE_STRING, "", null), "铁盾剑法 with %s: %s shown, %d sealed (%s, %d)" % [case[0], case[2], case[1], performs, sealed])
+		var hidden: MartialChart.Entry = chart.entry("sealed:%s" % skill)
+		_check((hidden != null and hidden.maximum == 1) if expected.is_empty() else hidden == null, "%s with %s: one secret until learned" % [skill, expected])
+		for move: StringName in [original, renamed]:
+			var shown: bool = chart.entry("perform:%s:%s" % [skill, move]) != null
+			_check(shown == (move == expected), "%s with %s: only show the learned name (%s)" % [skill, expected, move])
 
 
 ## 基本剑法 20, 封山剑法 10 (enabled for sword and parry), 基本内功 5.
@@ -87,7 +96,7 @@ func _sword_student() -> void:
 		elif item.kind == MartialChart.Kind.PERFORM:
 			performs.append(String(item.id))
 	_check(performs == ["counterattack", "swordjab", "fakefault"], "the 绝招 anyone with the skill has: %s" % [performs])
-	_check(sealed != null and sealed.key == "sealed:fonxansword" and sealed.name == MartialChart.SEALED_NAME and sealed.maximum == 3, "the ones that wait on a mark: one entry, how many, never which")
+	_check(sealed != null and sealed.key == "sealed:fonxansword" and sealed.name == MartialChart.SEALED_NAME and sealed.maximum == 2, "点 and 雨: one entry, how many, never which")
 	_check(chart.path_to("perform:fonxansword:swordjab").map(func(e: MartialChart.Entry) -> String: return e.key) == ["skill:sword", "skill:fonxansword", "perform:fonxansword:swordjab"], "the path from the root")
 	_check(chart.effective_level(&"sword") == state.skills.effective_level(&"sword"), "effective level as enable.c counts it")
 	var exerts: Array[MartialChart.Entry] = chart.children("skill:force")
