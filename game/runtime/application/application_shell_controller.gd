@@ -1321,7 +1321,7 @@ func _others_save(row: GameSaveSlotSummary) -> bool:
 
 func _ask_about_row(operation: int, message_key: StringName, row: GameSaveSlotSummary) -> bool:
 	_last_result = ApplicationOperationResult.new(operation, ApplicationOperationResult.Outcome.CONFIRMATION_REQUIRED, message_key)
-	_result_detail = ApplicationSlotText.row(row, tr("上一份自动存档") if _pending_source >= 0 else "")
+	_result_detail = ApplicationSlotText.row(row, tr("上一份自动存档") if _pending_source >= 0 else "").get_slice("\n", 0)
 	_back_to_slots = true
 	_set_state(ApplicationShellState.result(
 		ApplicationShellState.ResultOrigin.PAUSED if _slot_origin == ApplicationShellState.SettingsOrigin.PAUSED else ApplicationShellState.ResultOrigin.MAIN_MENU

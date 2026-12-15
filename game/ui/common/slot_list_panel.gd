@@ -52,6 +52,7 @@ var _prompt_was: Array = []
 var _asked: int = -1
 ## What the stops were last laid to (the paper moves and resizes with the window).
 var _laid: Array[Rect2] = []
+var _wired_columns: int = 0
 
 
 func _init() -> void:
@@ -128,7 +129,7 @@ func present(title: String, rows: Array[Array], slots: Array[GameSaveSlotSummary
 		button.set_meta(TitleMenuFx.NO_ARROW, true)
 		button.pressed.connect(func() -> void: chosen.emit(index))
 		button.focus_entered.connect(_point.bind(index))
-		button.mouse_entered.connect(_hover.bind(index))
+		button.gui_input.connect(_hover.bind(button))
 		add_child(button)
 		_buttons.append(button)
 	move_child(_back, -1)
@@ -193,7 +194,6 @@ func ask_on(index: int, prompt: ConfirmPrompt) -> void:
 		PaperTheme.undress(_note)
 		_prompt.message_min_height = float(_prompt_was[0])
 		_prompt.centered = bool(_prompt_was[1])
-		_prompt.detail.max_lines_visible = -1
 		ResponsivePanelLayout.reparent_content(_prompt, _prompt_home)
 		_prompt_home.move_child(_prompt, _prompt_at)
 		_prompt = null
@@ -211,8 +211,6 @@ func ask_on(index: int, prompt: ConfirmPrompt) -> void:
 	ResponsivePanelLayout.reparent_content(prompt, _note)
 	prompt.message_min_height = 0.0
 	prompt.centered = false
-	# The slip beside the note says the rest: the note keeps the line that names it.
-	prompt.detail.max_lines_visible = 1
 	_laid.clear()
 
 
@@ -224,8 +222,8 @@ func dress_note() -> void:
 
 
 ## The stops' neighbours (DECISIONS「存档栏」, 「手柄焦点区」): the slips as they lie, one
-## under another or two across; up and down within a column, sideways to the slip beside (or,
-## where that one cannot be picked, the one before or after along the rows). Past the slips'
+## under another or two across. Vertical moves prefer the same column in the next usable row.
+## Horizontal moves never cross a row boundary. Past the slips'
 ## edge the hand stops, but for the side 返回 stands on: above them on the page's paper (its
 ## heading's line), under them on a sheet of the panel's own. Tab goes round.
 func wire_focus() -> void:
@@ -235,6 +233,7 @@ func wire_focus() -> void:
 		if not at_place[place].disabled:
 			open.append(place)
 	var columns: int = _paper.across()
+	_wired_columns = columns
 	var back_above: bool = not _paper.slips_only
 	var stops: Array[Control] = []
 	for place: int in open:
@@ -259,34 +258,27 @@ func wire_focus() -> void:
 				up = stops[open.size() - 1]
 		else:
 			var place: int = open[at]
-			var step: int = columns
-			up = _in_column(at_place, place, -step)
-			down = _in_column(at_place, place, step)
+			up = _next_row(at_place, place, -columns)
+			down = _next_row(at_place, place, columns)
 			if up == null:
 				up = _back if back_above else stop
 			if down == null:
 				down = stop if back_above else _back
 			if columns == 2:
-				# Sideways: the slip beside it, else the one before or after along the rows.
-				var beside: int = place + 1 if place % 2 == 0 else place - 1
-				left = stops[at - 1] if at > 0 else stop
-				right = stops[at + 1] if at + 1 < open.size() else stop
-				if open.has(beside):
-					left = at_place[beside]
-					right = at_place[beside]
+				if place % 2 == 1 and open.has(place - 1):
+					left = at_place[place - 1]
+				elif place % 2 == 0 and open.has(place + 1):
+					right = at_place[place + 1]
 		stop.focus_neighbor_top = stop.get_path_to(up)
 		stop.focus_neighbor_bottom = stop.get_path_to(down)
 		stop.focus_neighbor_left = stop.get_path_to(left)
 		stop.focus_neighbor_right = stop.get_path_to(right)
 
 
-## The open slip nearest under 返回 (the paper's right end): the first in the last column,
-## else the first.
+## From 返回, prefer the right-hand slip of the first usable row.
 func _top_open(open: Array[int], columns: int) -> int:
-	for place: int in open:
-		if place % columns == columns - 1:
-			return place
-	return open[0]
+	var first: int = open[0]
+	return first + 1 if columns == 2 and first % 2 == 0 and open.has(first + 1) else first
 
 
 ## The stop keys and a pad start on: the first slip that can be picked, as they lie.
@@ -306,13 +298,19 @@ func _by_place() -> Array[Button]:
 	return at_place
 
 
-## The next open slip above or below `place` in its column (null: none, past its end).
-func _in_column(at_place: Array[Button], place: int, step: int) -> Control:
-	var at: int = place + step
-	while at >= 0 and at < at_place.size():
-		if not at_place[at].disabled:
+## Skip empty rows, including the missing right half of an odd final row.
+func _next_row(at_place: Array[Button], place: int, step: int) -> Control:
+	var column: int = place % absi(step)
+	var row: int = place - column + step
+	while row >= 0 and row < at_place.size():
+		var at: int = row + column
+		if at < at_place.size() and not at_place[at].disabled:
 			return at_place[at]
-		at += step
+		if absi(step) == 2:
+			var other: int = row + 1 - column
+			if other < at_place.size() and not at_place[other].disabled:
+				return at_place[other]
+		row += step
 	return null
 
 
@@ -321,9 +319,11 @@ func _point(index: int) -> void:
 		_paper.point(index)
 
 
-func _hover(index: int) -> void:
-	if index < _buttons.size() and not _buttons[index].disabled:
-		_point(index)
+## Keep the highlighted slip and the one Enter would activate together. A stationary
+## pointer must not steal focus while the sheet slides in or a prompt closes.
+func _hover(event: InputEvent, button: Button) -> void:
+	if event is InputEventMouseMotion and not event.relative.is_zero_approx() and not button.disabled and not button.has_focus():
+		button.grab_focus()
 
 
 ## A save is being written to `slot_id` (&"": none is): seen on its slip.
@@ -373,7 +373,11 @@ func _take_over() -> void:
 	var headings: Array[String] = []
 	var usable: Array[bool] = []
 	var saving: bool = true
+	var writing: StringName = &""
+	var pointed: int = -1
 	if is_instance_valid(_paper):
+		writing = _paper.writing()
+		pointed = _paper.pointed()
 		saving = _paper.purpose() == SystemPaper.Purpose.SAVE
 		for index: int in _paper.slip_count():
 			slots.append(_paper.slip_row(index))
@@ -392,6 +396,9 @@ func _take_over() -> void:
 	_dress_back()
 	_sheet.choose(slots, headings, usable, SystemPaper.Purpose.SAVE if saving else SystemPaper.Purpose.LOAD)
 	_sheet.ask(_asked)
+	_sheet.point(pointed)
+	_sheet.write(writing)
+	_wired_columns = 0
 	_laid.clear()
 
 
@@ -437,6 +444,8 @@ func _lay() -> void:
 	if now == _laid:
 		return
 	_laid = now
+	if not _back.disabled and _wired_columns != _paper.across():
+		wire_focus()
 	for index: int in _buttons.size():
 		var slip: Rect2 = now[index + 1]
 		_buttons[index].position = sheet.position + slip.position
@@ -458,11 +467,11 @@ func _lay_note(sheet: Rect2) -> void:
 	var slip := Rect2(sheet.position + _paper.slip_rect(_asked).position, _paper.slip_rect(_asked).size)
 	var words: Rect2 = _paper.words_rect(_asked)
 	words.position += sheet.position
-	var wide: float = minf(maxf(words.size.x, NOTE_LEAST), size.x - 16.0)
+	var wide: float = minf(minf(maxf(words.size.x, NOTE_LEAST), size.x - 16.0), sheet.size.x - 16.0)
 	if not is_equal_approx(_note.size.x, wide):
 		_note.size = Vector2(wide, _note.size.y)
 	var high: float = maxf(_note.get_combined_minimum_size().y, slip.size.y)
-	var left: float = clampf(slip.end.x - wide, 8.0, maxf(size.x - wide - 8.0, 8.0))
+	var left: float = clampf(slip.end.x - wide, sheet.position.x + 8.0, sheet.end.x - wide - 8.0)
 	# A note higher than its slip grows down; where that would leave the paper it is moved up
 	# by as much as keeps it on.
 	var top: float = maxf(minf(slip.position.y, minf(sheet.end.y, size.y) - 8.0 - high), 8.0)

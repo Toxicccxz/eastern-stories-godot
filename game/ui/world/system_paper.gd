@@ -34,7 +34,7 @@ const BETWEEN_LEAST: float = 2.0
 ## The journey's block from its fullest to its barest: [所在's lines, 眼下's lines (-1: as many
 ## as the face beside it leaves; 0: the row is left out), whether the 存档栏 heading stands].
 ## The first that leaves every slip its least height is the one drawn (a low window, six slips).
-const SHAPES: Array[Array] = [[2, -1, true], [1, 1, true], [1, 0, true], [1, 0, false]]
+const SHAPES: Array[Array] = [[2, -1, true], [1, 1, true], [1, 0, true], [1, 0, false], [0, 0, true]]
 const FACE_SHARE: float = 0.36
 const FACE_MIN: float = 64.0
 const FACE_MAX: float = 192.0
@@ -240,6 +240,9 @@ func asked() -> int:
 func write(slot_id: StringName) -> void:
 	if _writing == slot_id:
 		return
+	if slot_id != &"":
+		_stamped = &""
+		_stamp_clock = INF
 	_writing = slot_id
 	_sweep = 0.0
 	if slot_id != &"" and SystemPage.moving():
@@ -492,6 +495,9 @@ func _row_lines(index: int, y: float, as_shape: Array) -> int:
 func _rule_of(as_shape: Array) -> float:
 	if slips_only:
 		return PAD + float(GameTheme.brush_size(SHEET_HEAD)) + 10.0
+	# A previous autosave can make a seventh row on a very short paper.
+	if int(as_shape[0]) == 0:
+		return 6.0
 	var words: Rect2 = _words()
 	var y: float = words.position.y + float(_name_px()) + 12.0
 	var label: float = _label_wide()
@@ -596,6 +602,15 @@ func slip_lines(index: int) -> PackedStringArray:
 	if row == null:
 		return lines
 	lines.append(slip_title(index))
+	var why: String = refusal(index)
+	if not why.is_empty():
+		if tier() == Tier.ONE or row.state != GameSaveSlotSummary.State.READY:
+			lines[0] += " · " + why
+		else:
+			lines.append(why)
+			if tier() in [Tier.THREE, Tier.FOUR]:
+				lines.append(_joined([_overview.slip_who(row), _overview.when(row)]))
+		return lines
 	if row.state != GameSaveSlotSummary.State.READY:
 		return lines
 	var who: String = _overview.slip_who(row)
@@ -683,7 +698,12 @@ func _fit(text: String, wide: float, lines: int) -> String:
 	var font: Font = _font()
 	var room: float = lines * font.get_height(px) + (lines - 1) * 3.0 + 1.0
 	var result: String = text
-	if font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y > room:
+	if lines == 1:
+		var keep: int = text.length()
+		while keep > 0 and font.get_string_size(result, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > wide:
+			keep -= 1
+			result = text.left(keep) + "…"
+	elif font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide, px).y > room:
 		var keep: int = text.length() - 1
 		while keep > 1 and font.get_multiline_string_size(text.substr(0, keep) + "…", HORIZONTAL_ALIGNMENT_LEFT, wide, px).y > room:
 			keep -= 1
@@ -727,10 +747,24 @@ func _draw() -> void:
 		return
 	var soft: Color = UiPalette.WOOD_SIDE
 	if slips_only:
-		_text(Vector2(PAD + 2.0, PAD - 6.0), sheet_title, UiPalette.INK, GameTheme.brush_size(SHEET_HEAD), _brush)
+		var px: int = GameTheme.brush_size(SHEET_HEAD)
+		while px > _px() and _brush.get_string_size(sheet_title, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > size.x - PAD * 2.0:
+			px -= 1
+		_text(Vector2(PAD + 2.0, PAD - 6.0), sheet_title, UiPalette.INK, px, _brush)
 		draw_rect(Rect2(PAD, rule_y(), size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
 		_draw_slips(soft)
 		return
+	if int(shape()[0]) > 0:
+		_draw_journey()
+	var rule: float = rule_y()
+	if int(shape()[0]) > 0:
+		draw_rect(Rect2(PAD, rule, size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
+	if heading_shown():
+		_text(Vector2(PAD, rule + 8.0), heading_text(), UiPalette.LACQUER)
+	_draw_slips(soft)
+
+
+func _draw_journey() -> void:
 	var face: Rect2 = face_rect()
 	draw_rect(face.grow(3.0), UiPalette.OUTLINE)
 	draw_rect(face, UiPalette.WOOD_SIDE)
@@ -748,11 +782,6 @@ func _draw() -> void:
 			continue
 		_text(Vector2(words.position.x, y), rows[index][0], UiPalette.LACQUER)
 		y += _wrapped(Vector2(words.position.x + label, y), words.size.x - label, rows[index][1], UiPalette.INK, lines) + 6.0
-	var rule: float = rule_y()
-	draw_rect(Rect2(PAD, rule, size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
-	if heading_shown():
-		_text(Vector2(PAD, rule + 8.0), heading_text(), UiPalette.LACQUER)
-	_draw_slips(soft)
 
 
 ## The slips, the one under the hand last: lifted, its shadow lies on its neighbours.
@@ -803,7 +832,7 @@ func _draw_slip(index: int, soft: Color) -> void:
 	var level: Tier = tier()
 	if not ready:
 		_centred(at, lines[0], Color(soft, 0.8 * fade))
-		if lift > 0.5 and _purpose == Purpose.SAVE and level != Tier.ONE:
+		if lift > 0.5 and _purpose == Purpose.SAVE and row.state == GameSaveSlotSummary.State.EMPTY and not row.recoverable and at.size.y >= _line() * 3.0:
 			var here: String = here_text()
 			var wide: float = _font().get_string_size(here, HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
 			_text(Vector2(at.end.x - wide - 10.0, at.end.y - _line() - 2.0), here, Color(UiPalette.LACQUER, came * lift))
@@ -820,11 +849,13 @@ func _draw_slip(index: int, soft: Color) -> void:
 	var ink := Color(UiPalette.INK if mine else UiPalette.INK.lerp(soft, 0.5), fade)
 	if level == Tier.ONE:
 		var y: float = at.position.y + (at.size.y - float(_px())) * 0.5 - 2.0
-		if mine and seals_beside_titles():
+		if _stamped == row.slot_id:
+			right = stamp_rect(index).position.x + at.position.x - slip_rect(index).position.x - 6.0
+		elif mine and seals_beside_titles():
 			_draw_seal(Vector2(right, y - 1.0), fade)
 			right -= _seal_wide() + 6.0
-		x += _text(Vector2(x, y), lines[0], Color(UiPalette.LACQUER, fade)) + 10.0
-		if right - x > 30.0:
+		x += _text(Vector2(x, y), _fit(lines[0], right - x, 1), Color(UiPalette.LACQUER, fade)) + 10.0
+		if lines.size() > 1 and right - x > 30.0:
 			_text(Vector2(x, y), _fit(lines[1], right - x, 1), ink)
 		_draw_marks(index, at, thumb, came)
 		return
@@ -839,11 +870,6 @@ func _draw_slip(index: int, soft: Color) -> void:
 		# The last line (how long played, how long ago) in the softer ink.
 		var last: bool = line == lines.size() - 1 and lines.size() > 2
 		_text(Vector2(x, top + _line() * line), _fit(lines[line], right - x, 1), Color(soft, fade) if last else ink)
-	var why: String = refusal(index)
-	if not why.is_empty() and at.size.y >= _line() * 4.0 + 12.0:
-		var wide: float = _font().get_string_size(why, HORIZONTAL_ALIGNMENT_LEFT, -1, _px()).x
-		if wide < right - x:
-			_text(Vector2(right - wide, at.end.y - _line() - 1.0), why, Color(soft, 0.9 * came))
 	_draw_marks(index, at, thumb, came)
 
 
@@ -864,7 +890,7 @@ func _draw_marks(index: int, at: Rect2, thumb: Rect2, alpha: float) -> void:
 		_draw_stamp(stamp_rect(index).get_center() + (at.position - slip_rect(index).position), stamp_rect(index).size)
 
 
-## Where 已存 lies on slip `index`: over its picture's lower right corner, or in the middle of
+## In one line 已存 replaces 本程. Otherwise it lies on slip `index`: over its picture's lower right corner, or in the middle of
 ## a slip without one; as high as the slip lets it be.
 func stamp_rect(index: int) -> Rect2:
 	var at: Rect2 = slip_rect(index)
@@ -873,12 +899,19 @@ func stamp_rect(index: int) -> Rect2:
 		return Rect2()
 	var px: int = clampi(int(at.size.y * 0.36), 12, STAMP_SIZE)
 	var font_px: int = GameTheme.brush_size(px)
-	var plate := Vector2(_brush.get_string_size(stamp_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + float(px) * 0.6, minf(float(px) + float(px) * 0.46, at.size.y - 4.0))
+	var stamp_wide: float = _brush.get_string_size(stamp_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + float(px) * 0.6
+	var plate := Vector2(minf(stamp_wide, at.size.x * 0.36), minf(float(px) + float(px) * 0.46, at.size.y - 4.0))
 	var centre: Vector2 = at.get_center()
 	if row.state == GameSaveSlotSummary.State.READY:
 		var inset: float = _inset(at)
 		var thumb_wide: float = minf((at.size.y - inset * 2.0) * 1.5, at.size.x * 0.36)
-		centre = Vector2(at.position.x + inset + thumb_wide - plate.x * 0.25, at.end.y - inset - plate.y * 0.5 - 2.0) if tier() != Tier.ONE else Vector2(at.position.x + inset + thumb_wide * 0.5, at.get_center().y)
+		if tier() == Tier.ONE:
+			# Replace the 本程 seal instead of covering the title beside a tiny picture.
+			centre = Vector2(at.end.x - 6.0 - plate.x * 0.5, at.get_center().y)
+		else:
+			plate.x = minf(plate.x, thumb_wide + 4.0)
+			centre = Vector2(at.position.x + inset + thumb_wide - plate.x * 0.5, at.end.y - inset - plate.y * 0.5 - 2.0)
+	centre.x = maxf(centre.x, at.position.x + plate.x * 0.5 + 3.0)
 	return Rect2(centre - plate * 0.5, plate)
 
 
@@ -888,11 +921,14 @@ func _draw_stamp(centre: Vector2, plate: Vector2) -> void:
 	var grow: float = lerpf(2.1, 1.0, 1.0 - pow(1.0 - landed, 3.0))
 	var px: int = GameTheme.brush_size(int(plate.y / 1.46))
 	var text: String = stamp_text()
-	draw_set_transform(centre.round(), -0.14, Vector2(grow, grow))
+	var angle: float = -minf(0.14, 6.0 / plate.x)
+	draw_set_transform(centre.round(), angle, Vector2(grow, grow))
 	var box := Rect2(-plate * 0.5, plate)
 	draw_rect(box, Color(UiPalette.LACQUER, 0.92 * landed))
 	draw_rect(box.grow(-2.0), Color(UiPalette.PAPER, 0.85 * landed), false, 1.0)
 	var wide: float = _brush.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if wide > plate.x - 4.0:
+		draw_set_transform(centre.round(), angle, Vector2(grow * (plate.x - 4.0) / wide, grow))
 	draw_string(_brush, Vector2(-wide * 0.5, (_brush.get_ascent(px) - _brush.get_descent(px)) * 0.5).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(UiPalette.PAPER, landed))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if not is_inf(_stamp_clock):

@@ -19,6 +19,13 @@ const SLOT_1: StringName = &"slot-1"
 const SLOT_2: StringName = &"slot-2"
 const SLOT_3: StringName = &"slot-3"
 
+class SlotFiles extends ShellTests.MemoryFiles:
+	var refuse_writes: bool = false
+
+	func write_bytes(path: String, bytes: PackedByteArray) -> int:
+		return ERR_FILE_CANT_WRITE if refuse_writes else super.write_bytes(path, bytes)
+
+
 var _count: int = 0
 var _failures: Array[String] = []
 
@@ -75,7 +82,7 @@ func _test_sheet(tree: SceneTree) -> void:
 	# To save in: the autosave's slip says why it is not picked.
 	panel.present("存档", _rows(slots, [true, true, true, false]), slots, _no_headings(slots), true)
 	await _frames(tree)
-	_check(paper.heading_text() == "存到哪一格？" and paper.refusal(3) == "游戏自己写" and paper.refusal(0).is_empty() and not paper.slip_lit(3) and paper.slip_lit(1), "to save in: the player's three are lit; the autosave's slip says the game writes it")
+	_check(paper.heading_text() == "存到哪一格？" and paper.slip_lines(3).has("游戏自己写") and paper.refusal(0).is_empty() and not paper.slip_lit(3) and paper.slip_lit(1), "to save in: the player's three are lit; the autosave's slip says the game writes it")
 	# Seven rows on the smallest window (853×480, the interface at 150% on 1280×720).
 	host.size = Vector2(853, 480)
 	var seven: Array[GameSaveSlotSummary] = [_save(SLOT_1, RUN, "凌雪", 180), _empty(SLOT_2), _save(SLOT_3, &"run-there", "沈青梧", 86400), _save(AUTO, RUN, "凌雪", 7500), _save(GameSaveSnapshot.KEEP_SLOT_ID, RUN, "凌雪", 9000), _save(GameSaveSnapshot.DEATH_SLOT_ID, RUN, "凌雪", 9900), _save(AUTO, RUN, "凌雪", 20000)]
@@ -91,6 +98,13 @@ func _test_sheet(tree: SceneTree) -> void:
 	for index: int in paper.slip_count():
 		clear = clear and not back.intersects(buttons_rect(panel, index))
 	_check(clear, "返回 at the sheet's foot, clear of the slips: %s" % [back])
+	var short_paper := SystemPaper.new()
+	host.add_child(short_paper)
+	short_paper.size = Vector2(380, 262)
+	short_paper.fill(_overview())
+	panel.present("读取存档", _rows(seven, [true, false, true, true, true, true, true]), seven, headings, false, short_paper)
+	await _frames(tree)
+	_check(_slips_whole(short_paper) and _stops_on_slips(panel) and not panel.back_button().get_global_rect().intersects(buttons_rect(panel, 3)), "all seven rows fit even on a short system page")
 	panel.hide()
 	await _frames(tree)
 	_check(not paper.choosing() and not paper.is_visible_in_tree(), "put away: the sheet with it")
@@ -130,8 +144,8 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	_check(panel.first_stop() == buttons[0], "the hand starts on slot 1: the autosave's slip is no stop")
 	_check(_next(buttons[0], SIDE_BOTTOM) == buttons[2] and _next(buttons[2], SIDE_TOP) == buttons[0] and _next(buttons[0], SIDE_TOP) == panel.back_button() and _next(buttons[2], SIDE_BOTTOM) == buttons[2], "up and down stay in the column; over its top 返回 (above the slips), under its foot the hand stops")
 	_check(_next(panel.back_button(), SIDE_BOTTOM) == buttons[0] and _next(panel.back_button(), SIDE_TOP) == panel.back_button(), "from 返回 down to the slip under it (slot 1, the right column's top); up it stays")
-	_check(_next(buttons[1], SIDE_RIGHT) == buttons[2] and _next(buttons[2], SIDE_LEFT) == buttons[1] and _next(buttons[0], SIDE_RIGHT) == buttons[1] and _next(buttons[0], SIDE_LEFT) == buttons[0], "sideways: the slip beside it; beside one that is no stop, the next along the rows or none")
-	_check(_next(buttons[1], SIDE_TOP) == panel.back_button(), "over slot 2 lies the autosave, no stop: 返回")
+	_check(_next(buttons[1], SIDE_RIGHT) == buttons[2] and _next(buttons[2], SIDE_LEFT) == buttons[1] and _next(buttons[0], SIDE_RIGHT) == buttons[0] and _next(buttons[0], SIDE_LEFT) == buttons[0], "sideways stays in the row, stopping at an edge or disabled slip")
+	_check(_next(buttons[1], SIDE_TOP) == buttons[0], "over slot 2 lies the autosave: move up to slot 1 instead")
 	# A question about slot 2 (another character's): the prompt comes onto a note over the
 	# slip's words, and goes home as it was.
 	var home := VBoxContainer.new()
@@ -143,14 +157,14 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	prompt.centered = true
 	home.add_child(prompt)
 	panel.ask_on(1, prompt)
-	prompt.ask("这是另一位角色的存档。覆盖它？", "覆盖", "取消", ApplicationSlotText.row(slots[1]), true)
+	prompt.ask("这是另一位角色的存档。覆盖它？", "覆盖", "取消", ApplicationSlotText.row(slots[1]).get_slice("\n", 0), true)
 	panel.dress_note()
 	await _frames(tree, 4)
 	var note: Rect2 = panel.note().get_global_rect()
 	var slip: Rect2 = buttons_rect(panel, 1)
 	_check(prompt.get_parent() == panel.note() and panel.note().visible and panel.asked() == 1 and paper.asked() == 1 and prompt.is_asking(), "the question is asked on the slip")
 	_check(is_equal_approx(note.end.x, slip.end.x) and is_equal_approx(note.position.y, slip.position.y) and note.size.x >= SlotListPanel.NOTE_LEAST and note.size.y >= slip.size.y - 0.5 and Rect2(Vector2.ZERO, host.size).encloses(note), "the note over the slip's words, from its right edge: %s on %s" % [note, slip])
-	_check(prompt.detail.max_lines_visible == 1 and prompt.detail.text.contains("沈青梧") and not prompt.centered and is_zero_approx(prompt.message_min_height), "it keeps the line that names the save; its words from the left")
+	_check(prompt.detail.text.contains("沈青梧") and not prompt.centered and is_zero_approx(prompt.message_min_height), "it keeps the line that names the save; its words from the left")
 	_check(prompt.detail.get_theme_color("font_color") == PaperTheme.ink_for(ConfirmPrompt.DETAIL_COLOR) and prompt.cancel_button.theme_type_variation == &"PaperButton" and prompt.confirm_button.theme_type_variation == &"DangerButton", "in ink on the note; 取消 a wooden plaque, 覆盖 still the dear choice")
 	buttons[0].grab_focus()
 	_check(paper.pointed() != 0 or paper.asked() == 1, "while it is asked the slip stays the asked one")
@@ -169,6 +183,7 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	paper.size = Vector2(420, 364)
 	await _frames(tree)
 	_check(paper.across() == 1 and paper.tier() == SystemPaper.Tier.ONE and _slips_whole(paper) and _stops_on_slips(panel), "1280×720: the slips one under another, a line each, the stops on them")
+	_check(_next(buttons[0], SIDE_BOTTOM) == buttons[1] and _next(buttons[1], SIDE_LEFT) == buttons[1], "resizing rewires the stops to one column")
 	panel.ask_on(2, prompt)
 	prompt.ask("覆盖这一位的存档？", "覆盖", "取消", ApplicationSlotText.row(slots[2]), true)
 	panel.dress_note()
@@ -183,15 +198,17 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	_check(paper.place_of(2) == 3 and absf(note.end.y - (paper.get_global_rect().end.y - 8.0)) < 1.5 and note.position.y < last.position.y and note.end.y >= last.end.y - 8.0, "the last slip's note stays on the paper: %s on %s" % [note, last])
 	panel.ask_on(-1, prompt)
 	panel.ask_on(3, prompt)
-	prompt.ask("读取这份存档？", "读取", "取消", ApplicationSlotText.row(slots[3]), true)
+	prompt.ask("读取这份存档？", "读取", "取消", ApplicationSlotText.row(slots[3]).get_slice("\n", 0), true)
 	panel.dress_note()
 	await _frames(tree, 4)
 	note = panel.note().get_global_rect()
 	_check(paper.place_of(3) == 0 and absf(note.position.y - buttons_rect(panel, 3).position.y) < 1.0 and note.end.y <= paper.get_global_rect().end.y, "the first slip's note has the paper under it: it grows down: %s" % [note])
 	panel.ask_on(-1, prompt)
 	# The paper is put away under the list (the window made narrow): the sheet takes over.
+	buttons[1].grab_focus()
 	paper.hide()
 	await _frames(tree)
+	_check(panel.paper().pointed() == 1 and _next(buttons[2], SIDE_BOTTOM) == panel.back_button(), "sheet takeover keeps the selection and moves 返回 to the foot")
 	_check(not panel.hosted() and panel.paper() != paper and panel.paper().slips_only and panel.paper().choosing() and panel.paper().slip_count() == 4 and panel.paper().slip_row(0) == slots[0] and not paper.choosing() and _stops_on_slips(panel), "the page's paper gone: the same rows on a sheet of the panel's own")
 	_check(panel.paper().slip_mine(0) and not panel.paper().slip_mine(1), "the sheet still tells this journey's saves")
 	_check(paper.stamped() == &"", "a paper put away loses its stamp")
@@ -201,7 +218,7 @@ func _test_on_a_page(tree: SceneTree) -> void:
 	await _frames(tree)
 	panel.hide()
 	await _frames(tree)
-	_check(not paper.choosing() and paper.heading_text() == "存档栏" and paper.slip_rect(0) == paper.slip_rect(0) and paper.slip_row(0).slot_id == AUTO and paper.stamped() == SLOT_3 and not panel.hosted(), "put away: the slips say the slots as they are again; 已存 stays until the paper is")
+	_check(not paper.choosing() and paper.heading_text() == "存档栏" and paper.slip_rect(0).position.y < paper.slip_rect(1).position.y and paper.slip_row(0).slot_id == AUTO and paper.stamped() == SLOT_3 and not panel.hosted(), "put away: the slips say the slots as they are again; 已存 stays until the paper is")
 	host.queue_free()
 	await tree.process_frame
 
@@ -210,7 +227,7 @@ func _test_on_a_page(tree: SceneTree) -> void:
 
 
 func _test_in_the_shell(tree: SceneTree) -> void:
-	var files := ShellTests.MemoryFiles.new()
+	var files := SlotFiles.new()
 	var profile: GameSaveStorageProfile = GameSaveStorageProfile.isolated_test("slot-slips")
 	var shell: ApplicationShellController = SHELL.instantiate()
 	shell.configure_before_start(profile, files, null, ShellTests.MemoryFiles.new(), null, LanguageCatalog.load_from())
@@ -251,7 +268,7 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	# Over one's own save: asked on the slip.
 	_check(shell.request_save_slots() and shell.choose_slot_row(0), "存档 on slot 1 again")
 	await _frames(tree, 2)
-	_check(shell.shell_state().mode() == ApplicationShellState.Mode.RESULT and shell.result_prompt.is_asking() and shell.result_label.text == "覆盖这一位的存档？" and shell.result_prompt.detail.text.contains("凌雪"), "asks, naming what it replaces")
+	_check(shell.shell_state().mode() == ApplicationShellState.Mode.RESULT and shell.result_prompt.is_asking() and shell.result_label.text == "覆盖这一位的存档？" and shell.result_prompt.detail.text.contains("凌雪") and not shell.result_prompt.detail.text.contains("\n"), "asks, naming what it replaces")
 	_check(not shell.result_overlay.visible and panel.visible and shell.result_prompt.get_parent() == panel.note() and panel.note().is_visible_in_tree() and page.paper.asked() == 0 and page.adopted(), "on a note over the slip, not in the box")
 	_check(tree.root.gui_get_focus_owner() == shell.cancel_button, "the question starts on 取消")
 	_check(shell.dismiss_current_result() and shell.shell_state().mode() == ApplicationShellState.Mode.SLOT_LIST, "取消: the slips again")
@@ -260,6 +277,15 @@ func _test_in_the_shell(tree: SceneTree) -> void:
 	_check(shell.choose_slot_row(0) and shell.confirm_current_result() and shell.shell_state().mode() == ApplicationShellState.Mode.SAVING and not shell.busy_overlay.visible and shell.result_prompt.get_parent() == home, "覆盖: written on the slip")
 	await _until(tree, func() -> bool: return shell.shell_state().mode() != ApplicationShellState.Mode.SAVING)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and page.paper.stamped() == SLOT_1 and files.files.has(profile.for_slot(SLOT_1).backup_path()), "saved over it, stamped")
+	# TEST-ONLY: a failed overwrite must leave the last good bytes and no success stamp.
+	var path: String = profile.for_slot(SLOT_1).canonical_path()
+	var original: PackedByteArray = files.files[path].duplicate()
+	files.refuse_writes = true
+	_check(shell.request_save_slots() and shell.choose_slot_row(0) and shell.confirm_current_result(), "attempt an overwrite on unwritable storage")
+	await _until(tree, func() -> bool: return shell.shell_state().mode() != ApplicationShellState.Mode.SAVING)
+	files.refuse_writes = false
+	_check(shell.result_overlay.visible and not panel.visible and not shell.last_result().succeeded() and not shell.result_label.text.is_empty(), "failed save explains the error in the normal result box")
+	_check(page.paper.stamped() == &"" and files.files[path] == original and shell.dismiss_current_result(), "failure leaves the old save intact and no stale stamp")
 	# 读档 from the pause.
 	_check(shell.request_load_slots() and panel.hosted() and page.paper.heading_text() == "读哪一份？" and page.paper.purpose() == SystemPaper.Purpose.LOAD, "读档: the same slips, to read")
 	_check(shell.choose_slot_row(0) and shell.result_prompt.is_asking() and shell.result_label.text.contains("丢失") and shell.result_prompt.get_parent() == panel.note() and not shell.result_overlay.visible, "asks on the slip: what is unsaved is lost")

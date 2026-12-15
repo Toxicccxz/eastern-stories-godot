@@ -86,6 +86,8 @@ func _test_pause(tree: SceneTree, shell: ApplicationShellController, session: Wo
 	if size == "1440×810":
 		_check(panel.hosted() and panel.paper().across() == 2, "%s: the page's slips two across" % size)
 	await _walk(tree, panel, stops, size + " 存档")
+	await _press_from(tree, stops[0], JOY_BUTTON_RIGHT_SHOULDER)
+	_check(_owner(tree) == stops[0] and session.shared_ui().menu.current_tab() == GameMenu.Tab.SYSTEM, "%s: RB does not switch the page under the slips" % size)
 	# B: back on 存档.
 	await _press_from(tree, stops[0], JOY_BUTTON_B)
 	await _frames(tree, 2)
@@ -109,6 +111,12 @@ func _test_pause(tree: SceneTree, shell: ApplicationShellController, session: Wo
 	stops = _stops(panel)
 	_check(stops.has(_owner(tree)) and _owner(tree) != panel.back_button(), "%s: 读档: the hand on a slip (on %s)" % [size, _name(_owner(tree))])
 	await _walk(tree, panel, stops, size + " 读档")
+	await _press_from(tree, panel.buttons()[row], JOY_BUTTON_A)
+	_check(_owner(tree) == shell.cancel_button and panel.asked() == row, "%s: load defaults to 取消" % size)
+	await _press(tree, JOY_BUTTON_START)
+	_check(_owner(tree) == shell.cancel_button and panel.asked() == row and tree.paused, "%s: Start cannot resume through a question" % size)
+	await _press(tree, JOY_BUTTON_B)
+	_check(_owner(tree) == panel.buttons()[row] and shell.shell_state().mode() == ApplicationShellState.Mode.SLOT_LIST and tree.paused, "%s: B only closes the question, returning to the same slip" % size)
 	await _press_from(tree, stops[0], JOY_BUTTON_B)
 	await _frames(tree, 2)
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.PAUSED and _owner(tree) == shell.pause_load_button, "%s: B from the slips to read puts the hand back on 读档 (on %s)" % [size, _name(_owner(tree))])
@@ -162,7 +170,11 @@ func _walk(tree: SceneTree, panel: SlotListPanel, stops: Array[Control], what: S
 			if not stops.has(landed):
 				strays.append("%s %s → %s" % [_name(from), NAMES[button], _name(landed)])
 				continue
-			var rise: float = landed.get_global_rect().get_center().y - from.get_global_rect().get_center().y
+			var delta: Vector2 = landed.get_global_rect().get_center() - from.get_global_rect().get_center()
+			var rise: float = delta.y
+			if button in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] and landed != from:
+				if absf(rise) > 1.0 or (button == JOY_BUTTON_DPAD_LEFT) != (delta.x < 0.0):
+					against.append("%s %s → %s" % [_name(from), NAMES[button], _name(landed)])
 			if (button == JOY_BUTTON_DPAD_DOWN and rise < -1.0) or (button == JOY_BUTTON_DPAD_UP and rise > 1.0):
 				against.append("%s %s → %s" % [_name(from), NAMES[button], _name(landed)])
 			if not seen.has(landed):
