@@ -1,0 +1,288 @@
+class_name NewGameSetup
+extends ColorRect
+
+## 江湖初见. The shell keeps the draft and validates it. The two busts share the moon
+## until a choice is made. Reuse all three views even when the player changes rapidly.
+const Ink := preload("res://ui/common/new_game_ink.gd")
+const MOON := Vector2(636, 57)
+const GOLD := Color("e3bf81")
+const HINT := "请输入名称（1–24个字符），并选择性别。"
+
+@onready var _stage: Control = $Stage
+@onready var _form: Control = $Stage/Form
+@onready var _heading: Label = $Stage/Form/Title
+@onready var _field: LineEdit = %PlayerNameEdit
+@onready var _random: Button = %RandomNameButton
+@onready var _note: Label = %SetupMessage
+@onready var _count: Label = $Stage/Form/Count
+
+var _moon: Control
+var _pair: Control
+var _male: Control
+var _female: Control
+var _shown: Control
+var _leaves: Control
+var _die: Control
+var _clouds: Control
+var _stroke: Control
+var _signature: Label
+var _seal: Control
+var _elapsed: float = 0.0
+var _written: String = ""
+var _form_left: float
+var _arrival: Tween
+var _turn: Tween
+var _toss: Tween
+var _write: Tween
+var _limit: int = NewPlayerNamePolicy.default_rules().maximum_length
+
+
+func _ready() -> void:
+	_form_left = _form.position.x
+	draw.connect(Ink.backdrop.bind(self))
+	resized.connect(queue_redraw)
+	_stage.draw.connect(Ink.rules.bind(_stage))
+	_frame()
+	_style()
+	visibility_changed.connect(_visibility)
+	set_process(false)
+
+
+## The layout presenter can deliver its first sample before this sibling is ready.
+func fit(safe: Rect2) -> void:
+	var stage: Control = $Stage
+	var ratio: float = minf(safe.size.x / stage.size.x, safe.size.y / stage.size.y)
+	stage.scale = Vector2.ONE * ratio
+	stage.position = (safe.get_center() - stage.size * 0.5 * ratio).round()
+
+
+func _visibility() -> void:
+	set_process(is_visible_in_tree())
+	if not is_visible_in_tree():
+		for animation: Tween in [_arrival, _turn, _toss, _write]:
+			if animation != null:
+				animation.kill()
+
+
+func _process(delta: float) -> void:
+	# LineEdit doesn't emit text_changed for programmatic edits or assignments.
+	if _written != _field.text:
+		_name_changed(_field.text)
+	_elapsed += delta
+	_leaves.queue_redraw()
+
+
+func begin() -> void:
+	_language()
+	_elapsed = 0.0
+	_shown = _pair
+	_pair.position = Vector2.ZERO
+	_pair.modulate.a = 1.0
+	_pair.show()
+	_male.hide()
+	_female.hide()
+	_die.rotation = -0.16
+	_name_changed("")
+	_arrival = create_tween().set_parallel()
+	_arrival.tween_property(self, "modulate:a", 1.0, 0.28).from(0.0)
+	_slide(_arrival, _form, -72.0, 0.58, 0.08)
+	_slide(_arrival, _moon, 94.0, 0.72)
+
+
+func show_gender(gender: StringName) -> void:
+	var next: Control = _female if gender == CharacterState.GENDER_FEMALE else _male
+	if next == _shown:
+		return
+	if _turn != null:
+		_turn.kill()
+	for face: Control in [_pair, _male, _female]:
+		face.visible = face == _shown or face == next
+	var direction: float = 1.0 if next == _female else -1.0
+	_turn = create_tween().set_parallel()
+	_turn.tween_property(_shown, "position:x", -84.0 * direction, 0.21)
+	_turn.tween_property(_shown, "modulate:a", 0.0, 0.18)
+	_turn.tween_callback(_shown.hide).set_delay(0.21)
+	_shown = next
+	_slide(_turn, next, 105.0 * direction, 0.39, 0.08)
+	_prompt()
+
+
+func _slide(tween: Tween, item: Control, distance: float, seconds: float, delay: float = 0.0) -> void:
+	var rest: float = MOON.x if item == _moon else (_form_left if item == _form else 0.0)
+	item.position.x = rest + distance
+	item.modulate.a = 0.0
+	tween.tween_property(item, "position:x", rest, seconds).set_delay(delay).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tween.tween_property(item, "modulate:a", 1.0, seconds * 0.7).set_delay(delay)
+
+
+func show_roll() -> void:
+	_name_changed(_field.text)
+	if _toss != null:
+		_toss.kill()
+	_toss = create_tween()
+	_toss.tween_property(_die, "rotation", TAU - 0.16, 0.42).from(-0.16).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+
+
+func warn(message: String) -> void:
+	if _written != _field.text:
+		_name_changed(_field.text)
+	_clouds.hide()
+	_note.text = message
+	_note.add_theme_color_override("font_color", UiPalette.WARNING)
+	_note.add_theme_font_size_override("font_size", 16)
+	_note.size.y = 94
+	_note.show()
+
+
+func _prompt() -> void:
+	_note.text = HINT
+	_note.add_theme_color_override("font_color", GOLD)
+	_note.add_theme_font_size_override("font_size", 18)
+	_note.size.y = 94
+	_clouds.visible = _shown != _pair and _stroke.visible
+	_note.visible = not _clouds.visible
+
+
+func _name_changed(value: String) -> void:
+	_written = value
+	_count.text = "%d / %d" % [value.length(), _limit]
+	var fits: bool = value.length() <= _limit
+	_count.add_theme_color_override("font_color", GOLD if fits else UiPalette.WARNING)
+	var large: bool = fits and not value.is_empty() and _field.get_theme_font("font").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x <= _field.size.x - 26
+	_field.add_theme_font_size_override("font_size", 36 if large else 18)
+	_stroke.visible = fits and not value.is_empty()
+	_prompt()
+	if _write != null:
+		_write.kill()
+	_seal.hide()
+	var append: bool = value.begins_with(_signature.text) and value.length() == _signature.text.length() + 1
+	_signature.text = value if _stroke.visible else ""
+	if not _stroke.visible:
+		return
+	# Names can be in any script regardless of the chosen interface language.
+	var face: Font = GameTheme.brush_font()
+	for ch: String in value:
+		if not face.has_char(ch.unicode_at(0)):
+			face = GameTheme.text_font()
+			break
+	var width: float = _fit_text(_signature, face, 64, 426)
+	_seal.position.x = 310 + width * 0.5
+	_signature.visible_ratio = 1.0 if append else 0.0
+	_write = create_tween()
+	_write.tween_property(_signature, "visible_ratio", 1.0, 0.29)
+	_write.tween_callback(_seal.show)
+	_write.tween_property(_seal, "scale", Vector2.ONE, 0.23).from(Vector2.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_write.parallel().tween_property(_seal, "modulate:a", 1.0, 0.13).from(0.0)
+
+
+func _fit_text(label: Label, font: Font, px: int, room: float) -> float:
+	var words: String = label.text if label == _signature else label.tr(label.text)
+	var width: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if width > room:
+		px = maxi(12, floori(px * room / width))
+		width = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", px)
+	return minf(room, width)
+
+
+func _language() -> void:
+	var chinese: bool = TranslationServer.get_locale().begins_with("zh")
+	_fit_text(_heading, GameTheme.brush_font(), 74 if chinese and GameTheme.brush_hand else 42, _heading.size.x)
+	for button: Button in [%MaleButton, %FemaleButton, %JourneyStartButton, %SetupCancelButton, _random]:
+		button.add_theme_font_size_override("font_size", 24 if chinese else 18)
+
+
+func _layer(parent: Control, at: Vector2, paint: Callable = Callable()) -> Control:
+	var part := Control.new()
+	part.position = at
+	part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(part)
+	if paint.is_valid():
+		part.draw.connect(paint.bind(part))
+	return part
+
+
+func _frame() -> void:
+	_moon = _layer(_stage, MOON, Ink.frame)
+	var window := _layer(_moon, Vector2.ZERO, Ink.mask)
+	window.size = Vector2(580, 580)
+	window.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	_layer(window, Vector2.ZERO, Ink.landscape)
+	_pair = _layer(window, Vector2.ZERO)
+	_male = _layer(window, Vector2.ZERO)
+	_female = _layer(window, Vector2.ZERO)
+	var man: Texture2D = PersonPortraits.bust(PersonPortraits.player_id(CharacterState.GENDER_MALE))
+	var woman: Texture2D = PersonPortraits.bust(PersonPortraits.player_id(CharacterState.GENDER_FEMALE))
+	_portrait(_pair, man, Vector2(-71, 184), 3)
+	_portrait(_pair, woman, Vector2(221, 193), 3)
+	_portrait(_male, man, Vector2(30, 60), 4)
+	_portrait(_female, woman, Vector2(30, 60), 4)
+	_leaves = _layer(_moon, Vector2.ZERO)
+	_leaves.draw.connect(func() -> void: Ink.drift(_leaves, _elapsed))
+	_stroke = _layer(_moon, Vector2(0, 458), Ink.swash)
+	_signature = Label.new()
+	_signature.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_signature.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_signature.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_signature.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_signature.clip_text = true
+	_signature.size = Vector2(580, 108)
+	_signature.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
+	_stroke.add_child(_signature)
+	_seal = _layer(_stroke, Vector2(0, 34), Ink.chop)
+	_seal.pivot_offset = Vector2(20, 20)
+
+
+func _portrait(parent: Control, picture: Texture2D, at: Vector2, factor: int) -> void:
+	var bust := TextureRect.new()
+	bust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bust.texture = picture
+	bust.position = at
+	bust.size = Vector2(PersonPortraits.BUST_SIZE) * factor
+	parent.add_child(bust)
+
+
+func _style() -> void:
+	for label: Label in [$Stage/Form/GenderLabel, $Stage/Form/NameLabel]:
+		label.add_theme_color_override("font_color", GOLD)
+		label.add_theme_font_size_override("font_size", 24)
+	_clouds = _layer(_form, Vector2(0, 436), Ink.clouds)
+	_die = _layer(_random, Vector2(18, 10), Ink.dice)
+	_die.pivot_offset = Vector2(13, 13)
+	for state: String in ["normal", "focus", "read_only"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("101b1ec0")
+		box.border_color = UiPalette.LANTERN if state == "focus" else Color("b59963")
+		box.border_width_bottom = 3
+		box.content_margin_left = 10
+		box.content_margin_right = 10
+		_field.add_theme_stylebox_override(state, box)
+	_field.add_theme_color_override("font_placeholder_color", Color("b6b5a7"))
+	_button(%MaleButton, Color("203639"))
+	_button(%FemaleButton, Color("203639"))
+	_button(_random, Color("33474a"))
+	_button(%SetupCancelButton, Color("202c2d"))
+	%JourneyStartButton.set_meta(TitleMenuFx.NO_ARROW, true)
+
+
+func _button(button: Button, fill: Color) -> void:
+	button.set_meta(TitleMenuFx.NO_ARROW, true)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var down: bool = state.contains("pressed")
+		var box := StyleBoxFlat.new()
+		var tone: Color = UiPalette.LACQUER if down else fill
+		box.bg_color = tone.lightened(0.10) if state.contains("hover") else tone
+		box.border_color = Color("f3cc7a") if down else Color("b49358")
+		box.set_border_width_all(2 if down else 1)
+		box.shadow_size = 0 if down else 2
+		box.shadow_offset = Vector2(0, 2)
+		if button == _random:
+			box.content_margin_left = 40
+		button.add_theme_stylebox_override(state, box)
+	var rim := StyleBoxFlat.new()
+	rim.draw_center = false
+	rim.set_expand_margin_all(4)
+	rim.set_border_width_all(2)
+	rim.border_color = UiPalette.LANTERN
+	button.add_theme_stylebox_override("focus", rim)
