@@ -47,18 +47,6 @@ msgid "新的旅程"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
-msgid "姓名"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "1–24 个字符，可用各语言文字"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
-msgid "随机名字"
-msgstr ""
-
-#: scenes/application/application_shell.tscn
 msgid "性别"
 msgstr ""
 
@@ -587,11 +575,23 @@ msgid "女性"
 msgstr ""
 
 #: scenes/application/application_shell.tscn
-msgid "开始旅程"
+msgid "姓名"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "1–24 个字符，可用各语言文字"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "随机名字"
 msgstr ""
 
 #: scenes/application/application_shell.tscn presentation/battle/battle_action_panel.gd runtime/application/application_shell_controller.gd ui/common/confirm_prompt.gd ui/world/shared_ui_questions.gd
 msgid "取消"
+msgstr ""
+
+#: scenes/application/application_shell.tscn
+msgid "开始旅程"
 msgstr ""
 
 #. the title of the pause the window's lost focus brings.
@@ -10400,10 +10400,6 @@ msgid "上一份自动存档"
 msgstr ""
 
 #: runtime/application/application_shell_controller.gd
-msgid "请输入名称（1–24个字符），并选择性别。"
-msgstr ""
-
-#: runtime/application/application_shell_controller.gd
 msgid "名称限1–24个字符；支持各语言文字及附加符，可在文字间使用半角空格、-、'、’或·，分隔符不能连用；不支持数字、表情或其它符号。"
 msgstr ""
 
@@ -11942,6 +11938,10 @@ msgstr ""
 
 #: ui/common/key_bindings_page.gd
 msgid "十字键"
+msgstr ""
+
+#: ui/common/new_game_setup.gd
+msgid "请输入名称（1–24个字符），并选择性别。"
 msgstr ""
 
 #: ui/common/training_progress.gd
