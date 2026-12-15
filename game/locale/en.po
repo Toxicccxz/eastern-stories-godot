@@ -47416,3 +47416,18 @@ msgstr "The volume of sound effects such as fights, moments of growth and footst
 
 msgid "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
 msgstr "The volume of the world's own sounds: wind, birds and insects, voices, rain"
+
+msgid "存到哪一格？"
+msgstr "Save where?"
+
+msgid "读哪一份？"
+msgstr "Load which?"
+
+msgid "已存"
+msgstr "Saved"
+
+msgid "游戏自己写"
+msgstr "Written by the game"
+
+msgid "存到这里"
+msgstr "Save here"

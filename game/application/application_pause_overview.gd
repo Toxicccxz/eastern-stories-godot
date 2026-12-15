@@ -31,10 +31,10 @@ func _init() -> void:
 	now_unix = int(Time.get_unix_time_from_system())
 
 
-## The slots as read, put in the slips' order (_rank).
+## The slots as read, put in the slips' order (rank()).
 func set_rows(rows: Array[GameSaveSlotSummary]) -> void:
 	_rows = rows.duplicate()
-	_rows.sort_custom(func(a: GameSaveSlotSummary, b: GameSaveSlotSummary) -> bool: return _rank(a.slot_id) < _rank(b.slot_id))
+	_rows.sort_custom(func(a: GameSaveSlotSummary, b: GameSaveSlotSummary) -> bool: return rank(a.slot_id) < rank(b.slot_id))
 
 
 func rows() -> Array[GameSaveSlotSummary]:
@@ -42,7 +42,7 @@ func rows() -> Array[GameSaveSlotSummary]:
 
 
 ## The slips' order: the autosave, the player's three, then the two the game keeps.
-static func _rank(slot_id: StringName) -> int:
+static func rank(slot_id: StringName) -> int:
 	if slot_id == GameSaveSnapshot.AUTO_SLOT_ID:
 		return 0
 	var manual: int = GameSaveSnapshot.MANUAL_SLOT_IDS.find(slot_id)

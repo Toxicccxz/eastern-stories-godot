@@ -486,7 +486,11 @@ func _test_input_focus_cancel_and_bleed(tree: SceneTree) -> void:
 	_send_action(&"ui_cancel")
 	await _wait_frames(tree, 2)
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.MAIN_MENU, "Settings owns ui_cancel and returns to menu")
-	_assert_true(shell.get_viewport().gui_get_focus_owner() == shell.new_game_button, "menu regains deterministic focus")
+	# Back out of 设置: the hand on the button it was opened from (DECISIONS「存档栏」).
+	_assert_true(shell.get_viewport().gui_get_focus_owner() == shell.menu_settings_button, "menu regains deterministic focus: back on 设置")
+	_send_action(&"ui_up")
+	await tree.process_frame
+	_assert_true(shell.get_viewport().gui_get_focus_owner() == shell.new_game_button, "↑ from 设置 is 新游戏: disabled actions skipped")
 	_send_action(&"ui_accept")
 	await _wait_frames(tree, 3)
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.NEW_GAME_SETUP, "ui_accept opens character entry")
@@ -514,6 +518,8 @@ func _test_input_focus_cancel_and_bleed(tree: SceneTree) -> void:
 	await tree.process_frame
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.PAUSED, "Settings cancel precedence returns to Pause")
 	_assert_true(tree.paused, "Settings dismissal input does not resume in same event")
+	await tree.process_frame
+	_assert_true(shell.get_viewport().gui_get_focus_owner() == shell.pause_settings_button, "back from paused Settings: the hand on 设置")
 	_assert_true(shell.request_return_to_main_menu(), "fixture opens highest result modal")
 	_send_action(&"pause_game")
 	await tree.process_frame
@@ -550,6 +556,9 @@ func _test_native_gamepad_navigation(tree: SceneTree) -> void:
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.SETTINGS, "native A activates Settings")
 	await _send_joy(tree, JOY_BUTTON_B)
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.MAIN_MENU, "native B cancels Settings")
+	await tree.process_frame
+	_assert_true(tree.root.gui_get_focus_owner() == shell.menu_settings_button, "native B puts the hand back on 设置")
+	await _send_joy(tree, JOY_BUTTON_DPAD_UP)
 	await _send_joy(tree, JOY_BUTTON_A)
 	_assert_eq(shell.shell_state().mode(), ApplicationShellState.Mode.NEW_GAME_SETUP, "native A opens setup")
 	# A pad has no keys to type a name: it starts on 随机名字, not in the name field

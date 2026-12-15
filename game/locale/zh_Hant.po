@@ -47440,3 +47440,18 @@ msgstr "打鬥、成長時刻、腳步這些音效的音量"
 
 msgid "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
 msgstr "風聲、鳥叫蟲鳴、人聲、雨聲這些環境聲的音量"
+
+msgid "已存"
+msgstr "已存"
+
+msgid "存到哪一格？"
+msgstr "存到哪一格？"
+
+msgid "读哪一份？"
+msgstr "讀哪一份？"
+
+msgid "游戏自己写"
+msgstr "遊戲自己寫"
+
+msgid "存到这里"
+msgstr "存到這裡"

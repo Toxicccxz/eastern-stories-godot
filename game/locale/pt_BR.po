@@ -47339,3 +47339,18 @@ msgstr "O volume dos efeitos sonoros, como as lutas, os momentos de progresso e 
 
 msgid "风声、鸟叫虫鸣、人声、雨声这些环境声的音量"
 msgstr "O volume dos sons do mundo: vento, pássaros e insetos, vozes, chuva"
+
+msgid "存到哪一格？"
+msgstr "Salvar onde?"
+
+msgid "读哪一份？"
+msgstr "Carregar qual?"
+
+msgid "已存"
+msgstr "Salvo"
+
+msgid "游戏自己写"
+msgstr "Gravado pelo jogo"
+
+msgid "存到这里"
+msgstr "Salvar aqui"
