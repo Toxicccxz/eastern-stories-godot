@@ -7,6 +7,7 @@ extends Node3D
 ## everyday person (the colours and parts every figure had before the cards).
 
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
 const HEIGHTS: Dictionary = {
@@ -212,6 +213,8 @@ var look: Dictionary = {}
 ## suites read it.
 var drawn: PackedStringArray = []
 
+var costume: Costume
+var _idle_offset: float = 0.0
 var _s: Shapes
 var _legs_k: float = 1.0
 var _torso_k: float = 1.0
@@ -345,6 +348,21 @@ func _ready() -> void:
 	# draws, a street of forty people a thousand.
 	_s.pool_plain_colours()
 	_s.flush()
+
+
+## Optional fine work in a dressed area. Keep the same body, pose, picking and effects
+## on both sides of its boundary. A return visit only turns the extra batch back on.
+func set_detail(enabled: bool) -> void:
+	if enabled == (costume != null and costume.visible) or headless or not stone.is_empty() or rot > 0.0:
+		return
+	if costume == null:
+		costume = Costume.new()
+		torso.add_child(costume)
+		costume.position.y = _y(1.2)
+		costume.dress(look, coat, Vector3(_wide, _torso_k, _deep), _head_k)
+	costume.visible = enabled
+	# Real people are each the first child of their holder. Stagger even their blinks.
+	_idle_offset = fposmod(get_parent().get_index()*1.73 + float(coat.hash()%211)*0.031, 7.2) if enabled else 0.0
 
 
 ## The head and what is on it: hair, beard, headwear.
@@ -716,6 +734,17 @@ func _process(delta: float) -> void:
 	if not frame.rotation.is_equal_approx(lying):
 		frame.rotation = lying
 		frame.position.y = LIE_LIFT*flat
+	var serving: bool = false
+	if costume != null and costume.visible:
+		costume.flutter(clock, delta, walking, flat)
+		if costume.tray != null:
+			serving = (
+				working and at_ease and not walking and not fighting and stance == 0.0
+				and flat == 0.0 and not sitting and _sit == 0.0 and staged_amount == 0.0
+				and pose == "stand" and gesture.is_empty() and showing.is_empty()
+			)
+			if costume.tray.visible != serving:
+				costume.tray.visible = serving
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
 		_tremble()
@@ -738,16 +767,25 @@ func _process(delta: float) -> void:
 	_place(legs[1], Vector3(POSE_LEGS[pose] if posed else -stride, 0.0, 0.0), leg_y)
 	var act: String = showing if GESTURE_SECONDS.has(showing) else gesture
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
-	if gesturing:
+	if serving:
+		var angle: float = costume.offer(clock + _idle_offset, _torso_k)
+		for arm: Node3D in arms:
+			_turn(arm, Vector3(angle, 0, 0))
+		_turn(torso, _stoop())
+	elif gesturing:
 		# The gesture writes the arms and the lean itself, from this rest.
 		arms[0].rotation = Vector3(-stride*0.75, 0.0, 0.0)
 		arms[1].rotation = Vector3(stride*0.75, 0.0, 0.0)
 		torso.rotation = Vector3.ZERO
 	else:
-		var lift: float = -sin((fmod(clock,7.2)-5.8)/1.4*PI)*0.8 if not walking and pose != LIE and fmod(clock,7.2)>5.8 else stride*0.75
+		var idle: float = fmod(clock + _idle_offset, 7.2)
+		var lift: float = -sin((idle-5.8)/1.4*PI)*0.8 if not walking and pose != LIE and idle>5.8 else stride*0.75
 		_turn(arms[0], Vector3(-stride*0.75, 0.0, 0.0))
 		_turn(arms[1], Vector3(lift, 0.0, 0.0))
-		_turn(torso, Vector3.ZERO if posed or pose == LIE else _stoop())
+		var lean: Vector3 = Vector3.ZERO if posed or pose == LIE else _stoop()
+		if walking and costume != null and costume.visible:
+			lean += Vector3(0.038, 0.15*stride, 0.047*stride)
+		_turn(torso, lean)
 	var rise: float = absf(sin(pace))*0.045 if walking else _breath()
 	if not is_equal_approx(torso.position.y, rise - sink):
 		torso.position.y = rise - sink
@@ -822,7 +860,7 @@ func hand(index: int) -> Vector3:
 ## worn pants (faster and deeper).
 func _breath() -> float:
 	var pant: float = _weary*_worn[2]
-	return snappedf(sin(clock*(2.1 + 3.6*pant))*(0.012 + 0.016*pant), BREATH_STEP)
+	return snappedf(sin((clock + _idle_offset)*(2.1 + 3.6*pant))*(0.012 + 0.016*pant), BREATH_STEP)
 
 
 ## One that shivers trembles from side to side, in steps.
@@ -834,7 +872,7 @@ func _tremble() -> void:
 
 
 func _blink() -> void:
-	var lids: float = 0.12 if fmod(clock,4.3)<0.13 else 1.0
+	var lids: float = 0.12 if fmod(clock + _idle_offset,4.3)<0.13 else 1.0
 	if not is_equal_approx(eyes.scale.y, lids):
 		eyes.scale.y = lids
 

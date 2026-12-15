@@ -6,6 +6,7 @@ extends RefCounted
 ## and low yard fences. Sizes and colours come from the data; whatever stands tall on walkable
 ## ground is a blocked box in the map layout.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -398,6 +399,9 @@ func _legs(w: float, d: float, height: float, wood: String) -> void:
 ## and in baskets beneath. `goods`: greens, fruit, fish, meat, eggs, pottery, sweets, toys, tea,
 ## cloth, straw (sandals and hats), baskets; `awning`: two stripe colours (or [] for none).
 func _stall(w: float, d: float) -> void:
+	if data.has("drape"):
+		Market.new().stall(s,root,ambience,w,d,data)
+		return
 	var wood: String = String(data.get("wood","7a5a3e"))
 	var top: float = 0.82
 	_legs(w,d*0.8,top,wood)
@@ -845,10 +849,16 @@ func _lantern_string() -> void:
 		var length: float = a.distance_to(b)
 		var count: int = maxi(1,floori(length/(spacing*vary.randf_range(0.85,1.2))))
 		var sag: float = float(data.get("sag",0.35))*vary.randf_range(0.75,1.3)
+		var last: Vector3 = a
 		for j: int in count+1:
 			var t: float = clampf(float(j)/count+(vary.randf_range(-0.12,0.12)/count if j>0 and j<count else 0.0),0.0,1.0)
 			var at: Vector3 = a.lerp(b,t)-Vector3(0,sin(t*PI)*sag,0)
-			s.box(root,at,Vector3(0.04,0.04,0.04),"3d3530")
+			if data.has("posts") and j > 0:
+				var wire := Basis.looking_at(at-last).scaled_local(Vector3(0.031,0.031,last.distance_to(at)+0.008))
+				s._instance(root,Transform3D(wire,(last+at)/2),"422c28",s.cube)
+				last = at
+			else:
+				s.box(root,at,Vector3(0.04,0.04,0.04),"3d3530")
 			if not (j>0 and j<count and vary.randf()>=0.1):
 				continue
 			if bells:
@@ -861,6 +871,8 @@ func _lantern_string() -> void:
 				s.box(bell,Vector3(0,-0.14,0),Vector3(0.16,0.03,0.16),Shapes.tinted(metal,vary,0.08))
 				if ambience != null:
 					ambience.sway(bell,at.x+at.z,0.22)
+			elif data.has("posts"):
+				Market.silk(s,root,ambience,at,Shapes.tinted(paper,vary),vary.randf_range(0.74,0.91))
 			else:
 				var hang := Node3D.new()
 				hang.set_meta("light_fixture",true)

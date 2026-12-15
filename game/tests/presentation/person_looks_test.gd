@@ -311,9 +311,59 @@ func _check_figures(tree: SceneTree) -> void:
 	bare_tail.configure({"hair_style": "ponytail"})
 	stage.add_child(bare_tail)
 	_check(bare_tail.drawn.has("ponytail") and bare_tail.drawn.has("ponytail_tie"), "without one, the tie and the tail: %s" % [bare_tail.drawn])
+	_check_detail(stage)
 	await tree.process_frame
 	stage.queue_free()
 	await tree.process_frame
+
+
+## Extra tailoring follows the existing actor. Crossing a boundary cannot reset its
+## gait, change the card or leave another set of geometry on every visit.
+func _check_detail(stage: Node3D) -> void:
+	for id: String in ["player.male", "player.female"]:
+		var card: Dictionary = PersonLooks.card(id)
+		var before: Dictionary = card.duplicate(true)
+		var person := Person.new()
+		person.configure(card)
+		stage.add_child(person)
+		person.set_detail(false)
+		_check(person.costume == null, "%s starts without extra draws" % id)
+		person.walking = true
+		person._process(0.1)
+		var stride: float = person.pace
+		person.set_detail(true)
+		var clothing: Node3D = person.costume
+		_check(clothing.get_parent() == person.torso and clothing.find_children("*", "MultiMeshInstance3D", true, false).size() == 2, "%s: cloth and loose ribbon, one batch each" % id)
+		for detail: MultiMeshInstance3D in clothing.find_children("*", "MultiMeshInstance3D", true, false):
+			_check(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s: only the body casts the silhouette" % id)
+		person.set_detail(false)
+		_check(not clothing.visible, "%s leaves the district" % id)
+		person.set_detail(true)
+		_check(person.costume == clothing and clothing.visible and person.pace == stride and card == before, "%s returns unchanged" % id)
+	var actors: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/city/voxel/main.json")) as Dictionary).actors
+	for id: String in ["city.npc.caker", "city.npc.dumpling_seller"]:
+		var seller := Person.new()
+		seller.configure(PersonLooks.resolve(actors, id))
+		stage.add_child(seller)
+		seller.set_detail(true)
+		seller._process(0.1)
+		var tray: Node3D = seller.costume.tray
+		_check(tray != null and tray.visible and seller.arms[0].rotation.x < -1.0, "%s offers the food in both hands" % id)
+		if tray == null:
+			continue
+		seller.working = false
+		seller._process(0.1)
+		_check(not tray.visible, "%s puts it down to talk" % id)
+		seller.working = true
+		seller.take_guard("")
+		seller._process(0.1)
+		_check(not tray.visible, "%s has free hands in a fight" % id)
+		seller.stand_down()
+		seller._process(0.1)
+		_check(tray.visible, "%s returns to work" % id)
+		seller.limp = 1.0
+		seller._process(0.1)
+		_check(not tray.visible, "%s cannot offer food lying senseless" % id)
 
 
 ## A figure costs little to draw and nothing to stand: a limb's plain colours are one batch

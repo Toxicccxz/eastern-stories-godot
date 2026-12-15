@@ -129,6 +129,8 @@ var halo: bool = true:
 var weights: Dictionary[String, float] = {"dawn": 0.0, "day": 1.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}
 var _target: Dictionary[String, float] = weights.duplicate()
 var _area: int = -1
+var _area_mix: float = 1.0
+var _white: float = 1.0
 var carried: OmniLight3D
 var _player: Vector3 = Vector3.ZERO
 ## Fire and candle lights (meta `flicker`: how much their energy wavers).
@@ -154,6 +156,7 @@ func build(world: Node3D, reveal: VoxelOcclusion, interior: bool, settings: Dict
 	environment.background_mode = Environment.BG_COLOR
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	_white = environment.tonemap_white
 	sky.environment = environment
 	world.add_child(sky)
 	sun = DirectionalLight3D.new()
@@ -228,6 +231,7 @@ func release() -> void:
 	profile = {}
 	_resolved.clear()
 	_area = -1
+	_area_mix = 1.0
 
 ## Holds one frame: 一直白天 / 一直夜晚, or a test's night. Blends over FRAME_FADE_SECONDS
 ## unless `immediate`.
@@ -333,6 +337,18 @@ func advance(delta: float, player: Vector3) -> void:
 	var changed: bool = false
 	if area != _area:
 		_area = area
+		changed = true
+	# Blend the street light into a square over its outer margin, in map pixels.
+	var blend: float = 1.0
+	if area >= 0:
+		var patch: Dictionary = profile["areas"][area]
+		var fade: float = float(patch.get("fade", 0.0))
+		if fade > 0.0:
+			var r: Array = patch["rect"]
+			var px := Vector2(player.x, player.z) * VoxelMapGeometry.UNIT
+			blend = smoothstep(0.0, fade, minf(minf(px.x-r[0], r[2]-px.x), minf(px.y-r[1], r[3]-px.y)))
+	if not is_equal_approx(_area_mix, blend):
+		_area_mix = blend
 		changed = true
 	if carried != null:
 		carried.position = player+Vector3(0.3,1.9,0.3)
@@ -569,7 +585,12 @@ func _apply() -> void:
 	var angles: Dictionary = _frames("sun_angle",SUN_ANGLES)
 	for name: String in FRAMES:
 		var pair: Array = angles[name]
-		angle += Vector3(float(pair[0]),float(pair[1]),0.0)*shares[name]
+		var frame_angle := Vector3(float(pair[0]),float(pair[1]),0.0)
+		if _area_mix < 1.0:
+			var base: Array = _resolve("sun_angle.-1",profile.get("sun_angle",SUN_ANGLES))[name]
+			frame_angle = Vector3(base[0],base[1],0.0).lerp(frame_angle,_area_mix)
+		angle += frame_angle*shares[name]
+	environment.tonemap_white = lerpf(_white, float(_source("white").get("white", _white)), _area_mix)
 	sun.rotation_degrees = angle
 	_apply_lamps(amount)
 	var window_glow: float = float(profile.get("window_glow",1.0))
@@ -683,10 +704,16 @@ func night_light_share(shares: Dictionary[String, float]) -> Color:
 	return Color.WHITE.lerp(left,night)
 
 func _color(key: String, fallback: Array, shares: Dictionary[String, float]) -> Color:
-	return _blend_color(_frames(key,fallback),shares)
+	var color: Color = _blend_color(_frames(key,fallback),shares)
+	if _area_mix < 1.0:
+		return _blend_color(_resolve(key+".-1",profile.get(key,fallback)),shares).lerp(color,_area_mix)
+	return color
 
 func _amount(key: String, fallback: Array, shares: Dictionary[String, float]) -> float:
-	return _blend_amount(_frames(key,fallback),shares)
+	var energy: float = _blend_amount(_frames(key,fallback),shares)
+	if _area_mix < 1.0:
+		return lerpf(_blend_amount(_resolve(key+".-1",profile.get(key,fallback)),shares),energy,_area_mix)
+	return energy
 
 static func _blend_color(frames: Dictionary, shares: Dictionary[String, float]) -> Color:
 	var result := Color(0,0,0,0)

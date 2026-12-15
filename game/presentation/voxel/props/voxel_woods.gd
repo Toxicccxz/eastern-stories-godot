@@ -6,6 +6,7 @@ extends RefCounted
 ## Sizes and colours come from the data; what stands on walkable ground is a blocked box
 ## in the map layout, and the rest stands on rock or hangs in the air.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Boughs = preload("res://presentation/voxel/terrain/voxel_boughs.gd")
 const FALLING = preload("res://presentation/voxel/shaders/falling_water.gdshader")
 var s: Shapes
 var root: Node3D
@@ -556,6 +557,9 @@ func _lone_tree() -> void:
 		return
 	var variant: int = int(data.get("variant",rng.randi_range(0,5)))
 	var species: String = String(data.get("species","tall_pine"))
+	if data.get("layered", false) and data.get("colors", []).size() == 8:
+		Boughs.new().build(root, species, variant, data["colors"], ambience, leaf_fall)
+		return
 	tree_shapes.build(root,s,species,variant,Transform3D.IDENTITY,null,data.get("colors",[]))
 	if leaf_fall != null:
 		leaf_fall.plant(root.position,species,root.scale,tree_shapes.leaf_tones(species,variant,data.get("colors",[])))

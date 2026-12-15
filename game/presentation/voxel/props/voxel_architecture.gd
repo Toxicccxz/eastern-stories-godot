@@ -519,6 +519,9 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if form=="terrace":
 		_terrace(root,wide,deep,height,data)
 		return
+	if form=="gable" and data.get("roof_tiles","")=="pan_tiles":
+		_swept_roof(root,wide,deep,height,rise,curve,tint,glaze,data)
+		return
 	var cols: int = ceili(wide/0.37)
 	var rows: int = ceili(deep/0.37)
 	var spacing_x: float = wide/cols
@@ -609,6 +612,60 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 				shapes.box(bell,Vector3(0,-0.36,0),Vector3(0.16,0.2,0.16),String(data.get("bell","b88a3a")))
 				if ambience != null:
 					ambience.sway(bell,end*1.7+side*0.9+parent.position.x,0.16)
+
+## 筒瓦 on a swept gable. Each run dips toward the eaves then lifts at
+## the corners. The cover tiles and edge of the verge follow that same run.
+func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, lift: float, tint: Color, glaze: String, data: Dictionary) -> void:
+	var cols: int = ceili(wide/0.38)
+	var width: float = wide/cols
+	var rows: int = maxi(3,ceili(deep/1.36))
+	var timber: String = String(data.get("timber","64311f"))
+	var cap: String = tint.lightened(0.085).to_html(false)+glaze
+	var rim: String = tint.darkened(0.28).to_html(false)+glaze
+	var over: float = float(data.get("overhang",0.7))
+	for side: float in [-1.0,1.0]:
+		for i: int in cols:
+			var x: float = -wide/2+(i+0.5)*width
+			var curl: float = lift*pow(absf(x*2/wide),5)
+			var start := Vector3(x,h+rise+0.11,0)
+			for k: int in rows:
+				var t: float = float(k+1)/rows
+				var y: float = h+0.11+rise*pow(1.0-t,1.46)+curl*t*t
+				var end := Vector3(x,y,side*deep*t/2)
+				var mid: Vector3 = (start+end)/2
+				var length: float = start.distance_to(end)+0.038
+				var pitch := Vector3(atan((start.y-y)/(end.z-start.z)),0,0)
+				var shade: int = Shapes.place_seed(i,k,int(side))%4
+				shapes.tilted_box(root,mid,Vector3(width+0.016,0.17,length),_tile_color(tint,shade,glaze,root,mid,data),pitch)
+				shapes.tilted_box(root,mid+Vector3(width*0.415,0.10,0),Vector3(0.094,0.11,length),cap,pitch)
+				if i==0 or i==cols-1:
+					shapes.tilted_box(root,mid+Vector3.UP*0.15,Vector3(0.22,0.21,length+0.022),rim,pitch)
+				if data.has("roof_weeds") and facade != null:
+					facade.roof_tile(root,mid,data)
+				start = end
+			# Timber under the drip tiles, with a narrow strip of painted trim.
+			shapes.box(root,start+Vector3(0,-0.22,-0.18*side),Vector3(width+0.018,0.29,0.36),timber)
+			shapes.box(root,start+Vector3(0,-0.27,0.01*side),Vector3(width+0.01,0.038,0.038),"b27b47")
+			if data.get("eave_tiles",false):
+				shapes.box(root,start+Vector3(0,-0.06,0),Vector3(width,0.18,0.20),rim)
+				shapes.box(root,start+Vector3(0,-0.06,0.119*side),Vector3(0.13,0.091,0.048),cap)
+		# Fill the gable right up to the bowed roof and fit its ridge to the wall.
+		var gable_x: float = side*(wide-over)/2
+		var reach: float = (deep-over)/2
+		var boards: int = ceili(reach/0.17)
+		for i: int in range(-boards,boards):
+			var z: float = (i+0.5)*reach/boards
+			var t: float = absf(z)*2/deep
+			var top: float = 0.11+rise*pow(1.0-t,1.46)+lift*pow(absf(gable_x*2/wide),5)*t*t
+			shapes.box(root,Vector3(gable_x,h+top/2,z),Vector3(0.159,top,reach/boards+0.007),String(data.get("gable",timber)))
+		for i: int in cols:
+			var x: float = -wide/2+(i+0.5)*width
+			var rafter: float = 0.1+lift*pow(absf(x*2/wide),5)+rise*pow(over/deep,1.46)
+			shapes.box(root,Vector3(x,h+rafter/2,side*reach),Vector3(width+0.005,rafter,0.25),timber)
+	shapes.box(root,Vector3(0,h+rise+0.23,0),Vector3(wide+0.19,0.29,0.34),rim)
+	shapes.box(root,Vector3(0,h+rise+0.39,0),Vector3(wide+0.27,0.086,0.42),cap)
+	if data.get("ridge_tips",false) and facade != null:
+		facade.ridge_tips(root,wide,h+rise+0.39,tint,glaze)
 
 ## How far in from the eaves, as a share of the roof's half depth, a 歇山 roof's hip runs
 ## before the gable stands up out of it.
@@ -909,6 +966,8 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 			shapes.box(front,Vector3(-1.65+stripe*0.37,2.67,1.49),Vector3(0.37,0.22,0.05),String(stripes[stripe%2]))
 	elif porch=="tiled":
 		var porch_roof: Dictionary = {"roof":data.get("roof","50626a"),"roof_form":"hip","ridge":"x","rise":0.55,"eave_lift":0.18,"timber":timber}
+		if data.get("roof_tiles","")=="pan_tiles":
+			porch_roof.merge({"roof_form":"gable","roof_tiles":"pan_tiles","eave_lift":0.24},true)
 		# The facade's roof keys reach the porch's little roof too.
 		for key: String in ["eave_tiles","roof_weeds"]:
 			if data.has(key):
