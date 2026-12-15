@@ -183,6 +183,12 @@ func _process(delta: float) -> void:
 	if _bubbles.is_empty():
 		return
 	var map: WorldMapController = _shown_map()
+	var voxel := map.get_node_or_null("MapView") as WorldVoxelView if map != null else null
+	var act: Rect2 = voxel.performance_rect() if voxel != null else Rect2()
+	var occupied: Array[Rect2] = []
+	if act.has_area():
+		occupied.append(act)
+		occupied.append(_ui.focus_marker.prompt_rect())
 	for character_id: StringName in _bubbles.keys():
 		var entry: Array = _bubbles[character_id]
 		entry[1] = float(entry[1]) - delta
@@ -208,15 +214,35 @@ func _process(delta: float) -> void:
 				var drop: float = maxf(DROP * map.screen_scale().y, _ui.focus_marker.drop_under(body) + 4.0)
 				at.y = map.screen_position(body.global_position).y + drop
 			at.x = clampf(at.x, view.position.x, maxf(view.position.x, view.end.x - bubble.size.x))
-			# A bystander's voice should not hide the player watching a show.
-			var voxel := map.get_node_or_null("MapView") as WorldVoxelView
-			if voxel != null and voxel.performance_rect().has_area():
-				var player: Rect2 = _ui.focus_marker.player_rect(map)
-				if player.intersects(Rect2(at, bubble.size)):
-					var above := Vector2(at.x, player.position.y - bubble.size.y - EDGE)
-					if view.encloses(Rect2(above, bubble.size)) and not _ui.card_rect().intersects(Rect2(above, bubble.size)):
-						at = above
+			if act.has_area():
+				at = _clear_show(Rect2(at, bubble.size), view, _ui.card_rect(), _ui.focus_marker.player_rect(map), occupied)
+				occupied.append(Rect2(at, bubble.size))
 			bubble.position = at.round()
+
+
+## Stay over the speaker. Clear the player first, then the act and earlier lines
+## when there is still room below the top of the screen and the status card.
+static func _clear_show(bubble: Rect2, view: Rect2, card: Rect2, player: Rect2, occupied: Array[Rect2]) -> Vector2:
+	var fallback: Vector2 = bubble.position
+	if bubble.intersects(player):
+		bubble.position.y = player.position.y - bubble.size.y - EDGE
+		if not view.encloses(bubble) or card.intersects(bubble):
+			return fallback
+		fallback = bubble.position
+	# Each move puts at least one more obstacle entirely below the line.
+	for i: int in occupied.size() + 1:
+		var top: float = bubble.end.y
+		for other: Rect2 in occupied:
+			if other.has_area() and bubble.intersects(other):
+				top = minf(top, other.position.y - EDGE)
+		if top == bubble.end.y:
+			break
+		bubble.position.y = top - bubble.size.y
+		if bubble.intersects(player):
+			bubble.position.y = player.position.y - bubble.size.y - EDGE
+		if not view.encloses(bubble) or card.intersects(bubble):
+			return fallback
+	return bubble.position
 
 
 func _shown_map() -> WorldMapController:

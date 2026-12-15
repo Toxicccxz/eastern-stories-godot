@@ -198,6 +198,7 @@ func _walk(delta: float, nearby: PackedVector3Array) -> void:
 
 
 func _pinwheel(s: Shapes) -> void:
+	wheel.set_meta("no_shadow", true)
 	var stick := Node3D.new()
 	child.arms[1].add_child(stick)
 	stick.position = Vector3(0,-0.27,0.025)

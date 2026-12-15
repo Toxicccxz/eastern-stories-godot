@@ -56,6 +56,14 @@ func _check_prompt() -> void:
 	var act := Rect2(116, 25, 88, 59)
 	_check(WorldFocusMarker._choose_place(spots, extent, view, avoid, act) == WorldFocusMarker.Place.LEFT, "leave both act and player clear")
 	_check(WorldFocusMarker._choose_place(spots, extent, view, avoid, view) == WorldFocusMarker.Place.SIDE, "protect the player first in a crowd")
+	var line := Rect2(120, 72, 68, 18)
+	var moved: Vector2 = WorldSpeechBubbles._clear_show(line, view, Rect2(), avoid[0], [act])
+	_check(moved.y >= 0 and moved.y + line.size.y < act.position.y, "a passer's bubble clears the juggler and player together")
+	var card := Rect2(0, 0, 190, 22)
+	moved = WorldSpeechBubbles._clear_show(line, view, card, avoid[0], [act])
+	_check(moved.y > card.end.y and moved.y + line.size.y < avoid[0].position.y, "keep the player's opening when the card leaves no room over the act")
+	line.position = Vector2(190, 100)
+	_check(WorldSpeechBubbles._clear_show(line, view, card, avoid[0], [act]) == line.position, "a clear line stays over its speaker")
 
 
 func _reactions(street: Street, map: WorldMapController) -> void:

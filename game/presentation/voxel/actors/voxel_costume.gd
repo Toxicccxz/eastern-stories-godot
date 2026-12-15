@@ -13,6 +13,8 @@ var _lift: float = 0.0
 
 
 func dress(card: Dictionary, coat: String, body: Vector3, head: float) -> void:
+	# The body already casts this silhouette. A held tray keeps its own shadow.
+	set_meta("no_shadow", true)
 	var s := Shapes.new()
 	s.frame = Transform3D(Basis.from_scale(body), Vector3.DOWN*1.2*body.y)
 	_clothes(s, card, Color(coat))

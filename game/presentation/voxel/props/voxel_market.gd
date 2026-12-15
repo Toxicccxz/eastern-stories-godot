@@ -125,6 +125,8 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float)
 	# Short strips of hem, each dipped in dye and tied to the front batten.
 	for k: int in 6:
 		var hem := Node3D.new()
+		# Only cast the canopy, so moving threads do not invalidate lamp shadows.
+		hem.set_meta("no_shadow", true)
 		hem.position = _cloth((k-2.5)/3,1,w,d,drop)
 		root.add_child(hem)
 		var span: float = w/3-0.016
@@ -252,6 +254,7 @@ func _toys(parent: Node3D) -> void:
 	axle.rotation = Vector3(PI/2,0.51,0)
 	parent.add_child(axle)
 	var wheel := Node3D.new()
+	wheel.set_meta("no_shadow", true)
 	axle.add_child(wheel)
 	for i: int in 5:
 		var a: float = TAU*i/5
@@ -279,6 +282,7 @@ func _toys(parent: Node3D) -> void:
 		s.box(kite,Vector3(side*0.234,0.11,0.029),Vector3(0.105,0.13,0.055),"2e2430")
 		var tail := Node3D.new()
 		tail.position = corner
+		tail.set_meta("no_shadow", true)
 		kite.add_child(tail)
 		for j: int in 4:
 			s.tilted_box(tail,Vector3(side*0.053*j,-0.14*j-0.066,0),Vector3(0.068,0.163,0.035),GOLD if j%2 else "cf3f26",Vector3(0,0,0.31*side))

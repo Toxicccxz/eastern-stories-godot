@@ -334,6 +334,8 @@ func _check_detail(stage: Node3D) -> void:
 		person.set_detail(true)
 		var clothing: Node3D = person.costume
 		_check(clothing.get_parent() == person.torso and clothing.find_children("*", "MultiMeshInstance3D", true, false).size() == 2, "%s: cloth and loose ribbon, one batch each" % id)
+		for detail: MultiMeshInstance3D in clothing.find_children("*", "MultiMeshInstance3D", true, false):
+			_check(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s: only the body casts the silhouette" % id)
 		person.set_detail(false)
 		_check(not clothing.visible, "%s leaves the district" % id)
 		person.set_detail(true)
