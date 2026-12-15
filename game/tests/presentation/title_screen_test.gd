@@ -223,6 +223,10 @@ func _test_shell(tree: SceneTree) -> void:
 	var setup: NewGameSetup = shell.new_game_setup_panel
 	_check(not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
 	_check(setup._pair.visible and not setup._male.visible and not setup._female.visible, "two portraits before an explicit choice")
+	var field: LineEdit = shell.player_name_edit
+	var paper := field.get_theme_stylebox("focus") as StyleBoxFlat
+	_check(paper != null and paper.bg_color.get_luminance() > 0.75 and field.get_theme_color("font_color").get_luminance() < 0.25, "the focused name stays dark on light paper")
+	_check(field.get_theme_color("caret_color").get_luminance() < 0.35, "the caret stays visible on paper")
 	shell.select_new_game_gender(CharacterState.GENDER_MALE)
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	shell.select_new_game_gender(CharacterState.GENDER_MALE)
@@ -234,9 +238,11 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(not shell.submit_new_game_setup(), "overlong names are rejected, not shortened")
 	await tree.process_frame
 	_check(setup._note.visible and not setup._stroke.visible and setup._count.text == "25 / 24", "error replaces the flourish and the full count stays")
+	_check(setup._note.get_theme_color("font_color") == UiPalette.INK_WORSE and setup._count.get_theme_color("font_color") == UiPalette.INK_WORSE, "both errors use the warning ink for paper")
 	shell.player_name_edit.text = "雪".repeat(24)
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
+	_check(setup._count.get_theme_color("font_color") != UiPalette.INK_WORSE, "correcting the name clears the count warning")
 	_check(shell.cancel_new_game_setup() and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout
