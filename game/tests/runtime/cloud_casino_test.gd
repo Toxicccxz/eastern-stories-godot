@@ -39,9 +39,11 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _test_data() -> void:
 	var judge: NpcDefinition = GameContent.catalog().npc(&"cloud.npc.judge")
 	var wager: NpcWager = judge.dealings().wager
-	_check(wager != null and wager.lose_below == 8 and wager.out_of == 10 and wager.payout == 2, "judge.c: random(10) < 8 loses, a win pays double")
+	_check(wager != null and wager.lose_below == 6 and wager.out_of == 10 and wager.payout == 2, "the house wins six in ten (judge.c: random(10) < 8; DECISIONS「京师·门」), a win pays double")
 	var rules: Array[NpcObjectRule] = judge.dealings().object_rules
-	_check(rules.size() == 1 and rules[0].effect == NpcObjectRule.EFFECT_WAGER and rules[0].value_at_least == 1 and rules[0].accept, "he takes any money as a bet")
+	_check(rules.size() == 2 and rules[1].effect == NpcObjectRule.EFFECT_WAGER and rules[1].value_at_least == 1 and rules[1].accept, "he takes money as a bet")
+	_check(rules[0].value_at_least == 501 and not rules[0].accept and rules[0].effect.is_empty(), "a stake over five taels is pushed back (DECISIONS「京师·门」; judge.c takes any)")
+	_check(NpcObjectRule.decide(rules, NpcObjectRule.Offer.new(501)) == rules[0] and NpcObjectRule.decide(rules, NpcObjectRule.Offer.new(500)) == rules[1], "five taels is a bet, a coin more is not")
 	_check(NpcObjectRule.decide(rules, NpcObjectRule.Offer.new(0)) == null, "value() 0: accept_object() returns 0")
 	var mei_po: NpcDefinition = GameContent.catalog().npc(&"cloud.npc.mei_po")
 	_check(NpcInquiry.topics(mei_po).has("婚约"), "the 媒婆 answers about 婚约: " + str(NpcInquiry.topics(mei_po)))
@@ -57,7 +59,7 @@ func _test_wager_rules() -> void:
 		if not wager.wins(random):
 			lost.append(draw)
 		_check(random.requested_bounds() == ([10] as Array[int]), "random(10)")
-	_check(lost == ([0, 1, 2, 3, 4, 5, 6, 7] as Array[int]), "0-7 lose, 8 and 9 win: " + str(lost))
+	_check(lost == ([0, 1, 2, 3, 4, 5] as Array[int]), "0-5 lose, 6-9 win: " + str(lost))
 	_check(wager.winnings(100) == 200 and wager.winnings(10000) == 20000 and wager.winnings(1) == 2, "val * 2")
 	_check(wager.winnings(0) == 1, "pay_player: if( amount < 1 ) amount = 1")
 	_check(wager.winnings(CurrencyArithmetic.MAXIMUM) == -1, "an overflow is no payout")
@@ -104,7 +106,7 @@ func _test_bets(tree: SceneTree, session: WorldSessionController) -> void:
 	var respect: String = RankWords.query_respect(player.state.gender, player.facts.age, player.state.affiliation.class_id)
 	var original: WorldInteractionRandomSource = map.world_interaction_random_source()
 
-	var random := ScriptedWorldInteractionRandomSource.new([7]) # TEST-ONLY: random(10) 7 < 8
+	var random := ScriptedWorldInteractionRandomSource.new([5]) # TEST-ONLY: random(10) 5 < 6
 	map.replace_world_interaction_random_source(random)
 	var said: int = session.shared_ui().log_lines().size()
 	var bet: ItemHandlingResult = map.give_to_selected(_carried(session, SILVER), 1)
@@ -113,7 +115,7 @@ func _test_bets(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(lines == (["什么？ 您押小？！好的。", "你拿出一两银子给宝官。", "宝官说道：开！押大的赢啦！这位%s，您下次一定好运！" % respect] as Array[String]), "lost: " + str(lines))
 	_check(Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver - 1, "the tael is gone")
 
-	random = ScriptedWorldInteractionRandomSource.new([8]) # TEST-ONLY
+	random = ScriptedWorldInteractionRandomSource.new([6]) # TEST-ONLY
 	map.replace_world_interaction_random_source(random)
 	said = session.shared_ui().log_lines().size()
 	bet = map.give_to_selected(_carried(session, SILVER), 3)
@@ -129,19 +131,26 @@ func _test_bets(tree: SceneTree, session: WorldSessionController) -> void:
 
 	random = ScriptedWorldInteractionRandomSource.new([9]) # TEST-ONLY
 	map.replace_world_interaction_random_source(random)
+	said = session.shared_ui().log_lines().size()
 	bet = map.give_to_selected(_carried(session, GOLD), 1)
-	_check(bet.done() and _carried(session, GOLD).is_empty() and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 3 + 200, "a tael of gold pays 200 taels of silver")
+	lines = session.shared_ui().log_lines().slice(said)
+	_check(bet.outcome == ItemHandlingResult.Outcome.REFUSED and not _carried(session, GOLD).is_empty() and random.call_count() == 0 and lines.has("宝官把钱推了回来：小店的规矩，一把最多五两。"), "a tael of gold is over the house's five taels: pushed back, no roll: " + str(lines))
+	bet = map.give_to_selected(_carried(session, SILVER), 6)
+	_check(bet.outcome == ItemHandlingResult.Outcome.REFUSED and random.call_count() == 0 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 3, "six taels too")
+	bet = map.give_to_selected(_carried(session, SILVER), 5)
+	_check(bet.done() and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 3 + 5, "five taels pay ten")
 
 	# The whole stack: in ES2 pay_player()'s new silver absorbed the stake still carried
 	# (combined.c) and give.c never destructed it, so a win paid three times (DECISIONS 3D).
-	var whole: int = Finance.amount(money, CurrencyDenomination.Value.SILVER)
+	var whole: int = Finance.amount(money, CurrencyDenomination.Value.COIN)
+	silver = Finance.amount(money, CurrencyDenomination.Value.SILVER)
 	map.replace_world_interaction_random_source(ScriptedWorldInteractionRandomSource.new([9])) # TEST-ONLY
-	bet = map.give_to_selected(_carried(session, SILVER), 0)
-	_check(bet.done() and Finance.amount(money, CurrencyDenomination.Value.SILVER) == whole * 2, "the whole stack of %d taels pays twice its value, not three times" % whole)
+	bet = map.give_to_selected(_carried(session, COIN), 0)
+	_check(bet.done() and whole <= 500 and Finance.amount(money, CurrencyDenomination.Value.SILVER) * 100 + Finance.amount(money, CurrencyDenomination.Value.COIN) == silver * 100 + whole * 2, "the whole stack of %d coins pays twice its value, not three times" % whole)
 	map.replace_world_interaction_random_source(ScriptedWorldInteractionRandomSource.new([0])) # TEST-ONLY
-	bet = map.give_to_selected(_carried(session, SILVER), 0)
-	_check(bet.done() and _carried(session, SILVER).is_empty(), "and lost, it is gone")
-	Finance.add_money(money, CurrencyDenomination.Value.SILVER, 10, &"test.casino.silver.more") # TEST-ONLY
+	bet = map.give_to_selected(_carried(session, COIN), 0)
+	_check(bet.done() and _carried(session, COIN).is_empty(), "and lost, it is gone")
+	Finance.add_money(money, CurrencyDenomination.Value.COIN, 150, &"test.casino.coin.more") # TEST-ONLY
 
 	random = ScriptedWorldInteractionRandomSource.new([9]) # TEST-ONLY
 	map.replace_world_interaction_random_source(random)
@@ -155,30 +164,29 @@ func _test_bets(tree: SceneTree, session: WorldSessionController) -> void:
 
 
 ## Winnings too heavy to carry: the player takes what fits, the rest of each kind lies at
-## their feet (a gold tael's 200 taels with room for 10; 99 coins' 1 tael and 98 coins with
+## their feet (five taels' ten with room for 7; 99 coins' 1 tael and 98 coins with
 ## room for the tael and 67 coins), the two piles apart. They stay through Save/Continue.
 func _test_winnings_at_feet(tree: SceneTree, session: WorldSessionController) -> Array[StringName]:
 	var map: WorldMapController = session.world_map_of(&"cloud.duchang_house")
 	var player: WorldPlayerRuntimeState = session.player_runtime()
 	var money: MoneyInventoryContext = Finance.session_context(session)
-	Finance.add_money(money, CurrencyDenomination.Value.GOLD, 1, &"test.casino.gold2") # TEST-ONLY
-	# TEST-ONLY: room for 10 taels and 5 more once the gold tael (37) is gone.
-	Finance.ballast(money, player.maximum_encumbrance - money.checked_contents_weight() - (10 * 37 + 5 - 37))
+	# TEST-ONLY: room for 7 taels and 5 more once the five-tael stake (5 * 37) is gone.
+	Finance.ballast(money, player.maximum_encumbrance - money.checked_contents_weight() - (7 * 37 + 5 - 5 * 37))
 	var silver: int = Finance.amount(money, CurrencyDenomination.Value.SILVER)
 	var coins: int = Finance.amount(money, CurrencyDenomination.Value.COIN)
 	var floor_before: Array[StringName] = map.floor_item_ids()
 	var original: WorldInteractionRandomSource = map.world_interaction_random_source()
 	map.replace_world_interaction_random_source(ScriptedWorldInteractionRandomSource.new([8, 8])) # TEST-ONLY
 	var said: int = session.shared_ui().log_lines().size()
-	var gold: ItemHandlingResult = map.give_to_selected(_carried(session, GOLD), 1)
+	var gold: ItemHandlingResult = map.give_to_selected(_carried(session, SILVER), 5)
 	var lines: Array[String] = session.shared_ui().log_lines().slice(said)
-	_check(gold.done() and gold.dropped_item_ids.size() == 1 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 10, "200 taels with room for 10: 10 carried")
-	_check(lines.size() == 4 and lines[3] == "一百九十两银子对你而言太重了，掉在你的脚边。", "the player reads what fell: " + str(lines))
+	_check(gold.done() and gold.dropped_item_ids.size() == 1 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver - 5 + 7, "ten taels with room for 7: 7 carried")
+	_check(lines.size() == 4 and lines[3] == "三两银子对你而言太重了，掉在你的脚边。", "the player reads what fell: " + str(lines))
 	said = session.shared_ui().log_lines().size()
 	var coin: ItemHandlingResult = map.give_to_selected(_carried(session, COIN), 99)
 	lines = session.shared_ui().log_lines().slice(said)
 	map.replace_world_interaction_random_source(original)
-	_check(coin.done() and coin.dropped_item_ids.size() == 1 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 11 and Finance.amount(money, CurrencyDenomination.Value.COIN) == coins - 99 + 67,
+	_check(coin.done() and coin.dropped_item_ids.size() == 1 and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver - 5 + 8 and Finance.amount(money, CurrencyDenomination.Value.COIN) == coins - 99 + 67,
 		"99 coins pay 198: the tael and 67 coins carried (room 104)")
 	_check(lines.size() == 4 and lines[3] == "三十一文钱对你而言太重了，掉在你的脚边。", "and 31 coins fell: " + str(lines))
 	var piles: Array[StringName] = []
@@ -189,7 +197,7 @@ func _test_winnings_at_feet(tree: SceneTree, session: WorldSessionController) ->
 		views.append(map.floor_item_view(pile))
 	_check(piles.size() == 2 and not floor_before.has(piles[0]) and not floor_before.has(piles[1]) and not views.has(null), "two piles on the floor")
 	if views.size() == 2 and not views.has(null):
-		_check(session.stack_collection().stack_state(piles[0]).amount == 190 and session.stack_collection().stack_state(piles[1]).amount == 31, "190 taels and 31 coins")
+		_check(session.stack_collection().stack_state(piles[0]).amount == 3 and session.stack_collection().stack_state(piles[1]).amount == 31, "3 taels and 31 coins")
 		for view: WorldFloorItemView in views:
 			_check(view.global_position.distance_to(map.runtime_player_body().global_position) < 100.0, "at the player's feet")
 		_check(views[0].global_position.distance_to(views[1].global_position) > 8.0, "apart")
@@ -198,7 +206,7 @@ func _test_winnings_at_feet(tree: SceneTree, session: WorldSessionController) ->
 	return piles
 
 
-## get.c on the piles: with room for 50 taels the 190 give 50 and 140 stay; then the rest.
+## get.c on the piles: with room for 2 taels the 3 give 2 and 1 stays; then the rest.
 func _test_pick_up(tree: SceneTree, session: WorldSessionController, piles: Array[StringName]) -> void:
 	var map: WorldMapController = session.world_map_of(&"cloud.duchang_house")
 	var player: WorldPlayerRuntimeState = session.player_runtime()
@@ -206,18 +214,18 @@ func _test_pick_up(tree: SceneTree, session: WorldSessionController, piles: Arra
 	if piles.size() != 2:
 		_check(false, "no piles to pick up")
 		return
-	Finance.ballast(money, player.maximum_encumbrance - money.checked_contents_weight() - (50 * 37 + 10)) # TEST-ONLY
+	Finance.ballast(money, player.maximum_encumbrance - money.checked_contents_weight() - (2 * 37 + 10)) # TEST-ONLY
 	var silver: int = Finance.amount(money, CurrencyDenomination.Value.SILVER)
 	_check(map.select_floor_item(piles[0]), "the silver pile selected")
 	var said: int = session.shared_ui().log_lines().size()
 	var outcome: FloorItemPickup.Outcome = map.take_selected_floor_item()
 	var lines: Array[String] = session.shared_ui().log_lines().slice(said)
-	_check(outcome == FloorItemPickup.Outcome.TAKEN_PART and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 50, "too heavy as a whole: the 50 that fit are taken")
-	_check(lines == (["你捡起五十两银子。", "一百四十两银子对你而言太重了。"] as Array[String]), "what was taken and what stays: " + str(lines))
-	_check(map.floor_item_view(piles[0]) != null and session.stack_collection().stack_state(piles[0]).amount == 140, "140 taels still lie there")
+	_check(outcome == FloorItemPickup.Outcome.TAKEN_PART and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 2, "too heavy as a whole: the 2 that fit are taken")
+	_check(lines == (["你捡起二两银子。", "一两银子对你而言太重了。"] as Array[String]), "what was taken and what stays: " + str(lines))
+	_check(map.floor_item_view(piles[0]) != null and session.stack_collection().stack_state(piles[0]).amount == 1, "one tael still lies there")
 	_check(map.take_selected_floor_item() == FloorItemPickup.Outcome.TOO_HEAVY, "with no room left, nothing more")
 	_unballast(money)
-	_check(map.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 190 and map.floor_item_view(piles[0]) == null, "then the rest")
+	_check(map.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN and Finance.amount(money, CurrencyDenomination.Value.SILVER) == silver + 3 and map.floor_item_view(piles[0]) == null, "then the rest")
 	var coins: int = Finance.amount(money, CurrencyDenomination.Value.COIN)
 	_check(map.select_floor_item(piles[1]) and map.take_selected_floor_item() == FloorItemPickup.Outcome.TAKEN and Finance.amount(money, CurrencyDenomination.Value.COIN) == coins + 31, "and the coins")
 	await tree.physics_frame

@@ -258,6 +258,26 @@
 		"native.npc.road_runaway": {"mode": "still", "pose": "sit_ground"},
 		"native.npc.runaway_helper": {"mode": "wander", "radius": 48},
 		"native.npc.road_soldier": "still",
-		"native.npc.road_pedlar": "still"
+		"native.npc.road_pedlar": "still",
+		"native.npc.city_tea_host": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_tea_granny": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_sundry_keeper": {"mode": "work", "gesture": "count", "radius": 16, "night": "home"},
+		"native.npc.city_carters_boy": {"mode": "work", "gesture": "sweep", "radius": 16},
+		"native.npc.city_sauce_keeper": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_drug_keeper": {"mode": "work", "gesture": "count", "radius": 16, "night": "home"},
+		"native.npc.city_noodle_man": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_book_keeper": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_cake_woman": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_inn_boy": {"mode": "work", "gesture": "wipe", "radius": 16},
+		"native.npc.city_pawn_clerk": {"mode": "work", "gesture": "count", "radius": 16, "night": "home"},
+		"native.npc.city_brush_keeper": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_bill_runner": "still",
+		"native.npc.city_bill_oldman": "still",
+		"native.npc.city_onlooker": "still",
+		"native.npc.city_curio_seller": "still",
+		"native.npc.city_curio_buyer": "still",
+		"native.npc.city_cutpurse": "still",
+		"native.npc.city_scholar": "still"
+
 	}
 }

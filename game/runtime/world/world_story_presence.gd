@@ -20,7 +20,12 @@ extends RefCounted
 ## for the player's next coming onto the map, as before.
 
 
-static func stage(session: WorldSessionController, map: WorldMapController, phase_turn: bool = false) -> void:
+## `happenings`: a street table's happening began, moved on or ended as the player walked (DECISIONS
+## 「城里的事」): only the spawns whose conditions name a road happening are judged, where they stand —
+## the rule keeps the happening's place off the player's screen (RoadHappenings.street_step()), and one
+## whose marker is on it all the same (who follows a happening somewhere else) waits for the player's
+## next coming onto the map.
+static func stage(session: WorldSessionController, map: WorldMapController, phase_turn: bool = false, happenings: bool = false) -> void:
 	var player: WorldPlayerRuntimeState = session.player_runtime() as WorldPlayerRuntimeState
 	if player == null or player.state == null or map == null or not map.is_map_initialized():
 		return
@@ -31,11 +36,17 @@ static func stage(session: WorldSessionController, map: WorldMapController, phas
 	for spawn: NpcSpawnDefinition in catalog.spawns_for_map(map.map_id()):
 		if not spawn.staged or (phase_turn and not (_comes_round(spawn.present) or _comes_round(spawn.until))):
 			continue
+		if happenings and not (_names_happening(spawn.present) or _names_happening(spawn.until)):
+			continue
 		var on: bool = on_stage(spawn.present, spawn.until, player, held, worn, phase_id)
 		for point_id: StringName in spawn.spawn_point_ids():
 			var npc: NpcRuntimeState = map.npcs.npc_at_point(point_id)
 			if npc == null or npc.life_status == CharacterRuntimeLifeStatus.Value.DEAD or npc.has_flag(NpcDefinition.FLAG_GONE):
 				continue
+			if happenings and on != npc.exists_in_map:
+				var marker: Node2D = map.resolve_spawn_marker(point_id)
+				if marker != null and map.in_view(marker.global_position):
+					continue
 			if on and not npc.exists_in_map:
 				map.npcs.appear(npc, spawn)
 			elif not on and npc.exists_in_map:
@@ -48,6 +59,8 @@ static func stage(session: WorldSessionController, map: WorldMapController, phas
 					map.npcs.leave_for_good(npc)
 	for spawn: ItemSpawnDefinition in catalog.item_spawns_for_map(map.map_id()):
 		if not spawn.staged or (phase_turn and not (_comes_round(spawn.present) or _comes_round(spawn.until))):
+			continue
+		if happenings and not (_names_happening(spawn.present) or _names_happening(spawn.until)):
 			continue
 		var on: bool = on_stage(spawn.present, spawn.until, player, held, worn, phase_id)
 		for point_id: StringName in spawn.spawn_point_ids():
@@ -122,6 +135,15 @@ static func _comes_round(condition: JournalEntryDefinition) -> bool:
 	if condition.when == JournalEntryDefinition.When.PHASE:
 		return true
 	return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _comes_round(part))
+
+
+## Whether a condition asks about a road happening anywhere.
+static func _names_happening(condition: JournalEntryDefinition) -> bool:
+	if condition == null:
+		return false
+	if condition.when == JournalEntryDefinition.When.HAPPENING:
+		return true
+	return condition.parts.any(func(part: JournalEntryDefinition) -> bool: return _names_happening(part))
 
 
 ## Whether a spawn with these conditions is on the stage for this player.

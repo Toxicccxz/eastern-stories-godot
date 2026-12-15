@@ -24,10 +24,19 @@ extends RefCounted
 ## goes; the next walk-in then brings nothing.
 ## So a happening is on for the walk-in that drew it at least, the walk-in after it never brings a
 ## new one, and nothing else is drawn on a map until its happening is over.
+## A street table (RoadHappeningTable.by_street(); DECISIONS「城里的事」) takes its walk-ins from the
+## streets instead (street_step()): the player walking into one of its `zones` in a phase of the
+## day that has had none yet ("<map>#phase": that phase's number + 1). A draw picks only from the
+## happenings whose `near` holds the street walked into and whose place (`at`) the player cannot
+## see (`in_sight`: the zones on their screen); a street no open happening is near uses up nothing;
+## and while the one under way has its place in sight the step waits (the phase is not used up),
+## so nothing is put up or taken down in front of the player. The phase is kept by its place in the
+## day, so the same phase a day later with no walk-in between counts as had (one draw fewer, once).
 
 const ROLLS: String = "#rolls"
 const OVER: String = "#over"
 const REST: String = "#rest"
+const PHASE: String = "#phase"
 
 
 ## What a walk-in did.
@@ -66,7 +75,7 @@ static func is_over(state: CharacterState, key: String) -> bool:
 
 ## The player walks onto `table`'s map. `holds`: (JournalEntryDefinition) -> whether it holds for
 ## them now (none: nothing does).
-static func walk_in(state: CharacterState, table: RoadHappeningTable, seed: int, holds: Callable) -> Result:
+static func walk_in(state: CharacterState, table: RoadHappeningTable, seed: int, holds: Callable, to_zone_id: StringName = &"", in_sight: Array[StringName] = []) -> Result:
 	var result := Result.new()
 	if state == null or table == null:
 		return result
@@ -97,17 +106,50 @@ static func walk_in(state: CharacterState, table: RoadHappeningTable, seed: int,
 	state.roads[rolls_key] = roll
 	if draw(seed, table.map_id, roll, 0, table.one_in) != 0:
 		return result
-	var open: Array[RoadHappeningTable.Happening] = []
-	for each: RoadHappeningTable.Happening in table.happenings:
-		var key: String = RoadHappeningTable.key_of(table.map_id, each.happening_id)
-		if not is_over(state, key) and (each.when == null or _holds(holds, each.when)) and not _holds(holds, each.over):
-			open.append(each)
+	var open: Array[RoadHappeningTable.Happening] = _open(state, table, holds, to_zone_id, in_sight)
 	if open.is_empty():
 		return result
 	var picked: RoadHappeningTable.Happening = open[draw(seed, table.map_id, roll, 1, open.size())]
 	state.roads[RoadHappeningTable.key_of(table.map_id, picked.happening_id)] = 1
 	result.began = picked.happening_id
 	return result
+
+
+## The happenings a draw on `table` may pick now: never ended, their `when` holding, not settled
+## already; a street table's only those near the street walked into, their place out of sight.
+static func _open(state: CharacterState, table: RoadHappeningTable, holds: Callable, to_zone_id: StringName, in_sight: Array[StringName]) -> Array[RoadHappeningTable.Happening]:
+	var open: Array[RoadHappeningTable.Happening] = []
+	for each: RoadHappeningTable.Happening in table.happenings:
+		var key: String = RoadHappeningTable.key_of(table.map_id, each.happening_id)
+		if is_over(state, key) or not (each.when == null or _holds(holds, each.when)) or _holds(holds, each.over):
+			continue
+		if table.by_street() and ((not each.near.is_empty() and not each.near.has(to_zone_id)) or each.at == to_zone_id or in_sight.has(each.at)):
+			continue
+		open.append(each)
+	return open
+
+
+## The player walks into `to_zone_id` on a street table's map, in the day's `phase_number`-th phase,
+## seeing the zones `in_sight`: the table's walk-in when the street counts and the phase has had
+## none. Null when it was no walk-in (not a street of the table, the phase used, the happening
+## under way in sight, or nothing under way and nothing that could begin from here); else what
+## walk_in() did.
+static func street_step(state: CharacterState, table: RoadHappeningTable, seed: int, holds: Callable, phase_number: int, to_zone_id: StringName, in_sight: Array[StringName]) -> Result:
+	if state == null or table == null or not table.by_street() or not table.zones.has(to_zone_id):
+		return null
+	var phase_key: String = String(table.map_id) + PHASE
+	if int(state.roads.get(phase_key, 0)) == phase_number + 1:
+		return null
+	var on: StringName = now(state, table.map_id)
+	if on.is_empty():
+		if not state.roads.has(String(table.map_id) + REST) and _open(state, table, holds, to_zone_id, in_sight).is_empty():
+			return null
+	else:
+		var under_way: RoadHappeningTable.Happening = table.happening(on)
+		if under_way != null and (under_way.at == to_zone_id or in_sight.has(under_way.at)):
+			return null
+	state.roads[phase_key] = phase_number + 1
+	return walk_in(state, table, seed, holds, to_zone_id, in_sight)
 
 
 ## The player leaves `table`'s map, by any way: the happening under way ends if it is settled (its

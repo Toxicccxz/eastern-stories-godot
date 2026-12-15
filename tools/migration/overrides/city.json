@@ -1,6 +1,10 @@
 {
 	"vendors": ["d/city/npc/waiter.c", "d/city/npc/caker.c", "d/city/npc/dumpling_seller.c", "d/city/npc/vendor.c", "d/city/npc/shoer.c", "d/city/npc/clother.c", "d/city/npc/weaponor.c"],
 	"items": ["d/city/obj/token.c"],
+	"npcs": ["d/city/npc/trader2.c", "d/city/npc/trader3.c"],
+	"source_fixes": {
+		"d/city/westdoor1.c": [{"find": "大相国寺", "replace": "护国寺", "why": "ES2 calls the capital's temple 护国寺 in street14.c, street15.c, street16.c and city.txt and 大相国寺 only here; one name (owner 2026-12-11: 护国寺; DECISIONS「京师·门」)"}]
+	},
 	"set": {
 		"city.shangshu.keting.shangshu": {"until": {"mark": "庾子建下狱"}},
 		"city.shangshu.neizhai.qing_chen": {"until": {"mark": "庾子建下狱"}},
@@ -322,6 +326,13 @@
 				{ "action": "random_move" }
 			]
 		},
+		"city.npc.trader2": {
+			"chat_chance_combat": 15,
+			"chat_msg_combat": [
+				"光天化日，朗朗乾坤，你也想打劫？\n",
+				{ "action": "random_move" }
+			]
+		},
 		"city.npc.vendor": {
 			"inquiry": { "金疮药": { "rules": [ { "vendor_list": true } ] } }
 		},
@@ -569,6 +580,18 @@
 			"set env/wimpy": "NPCs never flee a losing fight yet (wimpy)",
 			"set chat_chance_combat": "in set",
 			"set chat_msg_combat": "in set: random_move walks out of the fight"
+		},
+		"d/city/npc/trader2.c": {
+			"set env/wimpy": "NPCs never flee a losing fight yet (wimpy)",
+			"set chat_chance_combat": "in set",
+			"set chat_msg_combat": "in set: random_move walks out of the fight"
+		},
+		"d/city/npc/trader3.c": {
+			"set env/wimpy": "NPCs never flee a losing fight yet (wimpy)"
+		},
+		"d/city/npc/obj/hu-blade.c": {
+			"set wield_msg": "wield/unwield messages are not shown yet",
+			"set unwield_msg": "wield/unwield messages are not shown yet"
 		},
 		"d/city/boots.c": {
 			"set item_desc": "sign: a look-only landmark in world.json (city.boots.landmark.sign), word for word (its HIY is not shown: landmarks have no colour yet)",

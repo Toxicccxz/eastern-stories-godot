@@ -30654,8 +30654,8 @@ msgstr "Este é um banco que sempre teve fama de não honrar a palavra, embora o
 msgid "这里是江湖中人人所向往的京师武器店。店铺宽敞，红砖铺地。\n四周的墙壁上挂满了各式的刀剑。东边的武器架上的枪戟的反光令\n你睁不开眼。靠北墙的大柜台一尘不染，几个伙计正在忙碌。\n    靠近店门的地方有一块金字招牌。\n"
 msgstr "Esta é a loja de armas da Capital, o sonho de todo mundo no jianghu. A loja é espaçosa, com piso de tijolo vermelho. Nas paredes ao redor pendem sabres e espadas de todos os tipos. O brilho das lanças e alabardas no suporte do leste ofusca seus olhos. O grande balcão junto à parede norte não tem um grão de poeira, e vários atendentes trabalham sem parar. Perto da porta da loja há uma placa de letras douradas."
 
-msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
-msgstr "Você chega ao Primeiro Portão Oeste da Capital. Na muralha há vários avisos oficiais colados. A nordeste fica o Templo Daxiangguo, de onde, de vez em quando, chegam as badaladas de um sino. A oeste é fora da cidade, e, erguendo os olhos, veem-se ao longe as montanhas encadeadas. A leste ficam as ruas da Capital."
+#~ msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
+#~ msgstr "Você chega ao Primeiro Portão Oeste da Capital. Na muralha há vários avisos oficiais colados. A nordeste fica o Templo Daxiangguo, de onde, de vez em quando, chegam as badaladas de um sino. A oeste é fora da cidade, e, erguendo os olhos, veem-se ao longe as montanhas encadeadas. A leste ficam as ruas da Capital."
 
 msgid "这里是京师的大街上。西边是京师的西一门，护国寺的僧人西\n去取经必经此地。福缘好的话还可以看到几个有道高僧路过。\n"
 msgstr "Esta é uma rua da Capital. A oeste fica o Primeiro Portão Oeste, por onde os monges do Templo Huguo passam obrigatoriamente quando vão buscar escrituras no oeste. Com boa sorte, é possível ver passar alguns monges eminentes e virtuosos."

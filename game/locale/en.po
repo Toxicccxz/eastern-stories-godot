@@ -23431,8 +23431,8 @@ msgstr "This is a money shop with a long record of not keeping its word. Its own
 msgid "这里是江湖中人人所向往的京师武器店。店铺宽敞，红砖铺地。\n四周的墙壁上挂满了各式的刀剑。东边的武器架上的枪戟的反光令\n你睁不开眼。靠北墙的大柜台一尘不染，几个伙计正在忙碌。\n    靠近店门的地方有一块金字招牌。\n"
 msgstr "This is the Capital Weapon Shop, the dream of everyone in the jianghu. The shop is spacious, with a red brick floor. Blades and swords of every kind hang on the walls all around. The glint of spears and halberds on the rack to the east dazzles your eyes. The big counter against the north wall is spotless, and several clerks are busy at work.\n    Near the shop door hangs a gold-lettered signboard.\n"
 
-msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
-msgstr "You have come to the First West Gate of the Capital. Several official notices are posted on the wall. To the northeast is Great Chancellor Temple, from which the sound of a bell comes now and then. To the west is outside the city, and looking up you can see far mountains rolling one after another. To the east are the Capital's streets.\n"
+#~ msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
+#~ msgstr "You have come to the First West Gate of the Capital. Several official notices are posted on the wall. To the northeast is Great Chancellor Temple, from which the sound of a bell comes now and then. To the west is outside the city, and looking up you can see far mountains rolling one after another. To the east are the Capital's streets.\n"
 
 msgid "这里是京师的大街上。西边是京师的西一门，护国寺的僧人西\n去取经必经此地。福缘好的话还可以看到几个有道高僧路过。\n"
 msgstr "This is a street in the Capital. To the west is the First West Gate of the Capital, the way monks of Huguo Temple must pass going west for scriptures. With good fortune, you may even see a few eminent monks passing by.\n"

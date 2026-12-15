@@ -40218,8 +40218,8 @@ msgstr "Es un banco que nunca ha tenido fama de cumplir su palabra, aunque su du
 msgid "这里是江湖中人人所向往的京师武器店。店铺宽敞，红砖铺地。\n四周的墙壁上挂满了各式的刀剑。东边的武器架上的枪戟的反光令\n你睁不开眼。靠北墙的大柜台一尘不染，几个伙计正在忙碌。\n    靠近店门的地方有一块金字招牌。\n"
 msgstr "Es la armería de la Capital, a la que aspira toda la gente del jianghu. El local es amplio, con el suelo de ladrillo rojo. En las paredes cuelgan espadas y sables de toda clase. El brillo de las lanzas y alabardas del estante del este te deslumbra. El gran mostrador junto a la pared norte está impecable, y unos dependientes se afanan. Cerca de la puerta hay un letrero de letras doradas."
 
-msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
-msgstr "Llegas a la Primera puerta oeste de la Capital. En la muralla hay pegadas unas proclamas oficiales. Al noreste está el Gran Templo Xiangguo, de donde llegan de vez en cuando unas campanadas. Al oeste quedan las afueras; al alzar la vista se ven a lo lejos montañas que se suceden sin fin. Al este están las calles de la Capital."
+#~ msgid "你来到京师的西一门。城墙上贴着几张官家布告。东\n北方是大相国寺，不时传来几声钟声。西边是城外，抬头可见远处\n连绵的群山。东边就是京师的街道了。\n"
+#~ msgstr "Llegas a la Primera puerta oeste de la Capital. En la muralla hay pegadas unas proclamas oficiales. Al noreste está el Gran Templo Xiangguo, de donde llegan de vez en cuando unas campanadas. Al oeste quedan las afueras; al alzar la vista se ven a lo lejos montañas que se suceden sin fin. Al este están las calles de la Capital."
 
 msgid "这里是京师的大街上。西边是京师的西一门，护国寺的僧人西\n去取经必经此地。福缘好的话还可以看到几个有道高僧路过。\n"
 msgstr "Estás en una calle principal de la Capital. Al oeste queda la Primera puerta oeste, por donde han de pasar los monjes del Templo Huguo cuando van al oeste a buscar escrituras. Con suerte, a veces se ve pasar a algún monje eminente de elevada virtud."

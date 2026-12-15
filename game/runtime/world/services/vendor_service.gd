@@ -83,7 +83,7 @@ func verb() -> String:
 func interact() -> void:
 	if in_reach():
 		_present()
-		open_panel(context_title(), panel)
+		open_panel("%s · %s" % [tr(display_name()), verb()], panel)
 
 
 func _process(_delta: float) -> void:

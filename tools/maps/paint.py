@@ -149,6 +149,7 @@ def paint_map(region: Region, entry: dict, notes: list | None = None) -> str:
         parts = sc.door_parts(door['name'], door['id'], at, extent, shape, look)
         walls, shutters, doors = walls + parts[0], shutters + parts[1], doors + parts[2]
     fragments.update(stairs=stairs, stair_markers=arrivals, door_walls=walls, shutters=shutters, doors=doors)
+    fragments['knocks'] = knocks(entry, style)
 
     nodes = sc.render(scene.get('nodes', []), '', style, fragments)
     zones = sc.render(scene.get('zones', []), 'zone', style, fragments)
@@ -194,6 +195,34 @@ def zones_apart(text: str, map_id: str) -> None:
     for i, (a, (ax0, ay0, ax1, ay1)) in enumerate(rects):
         for b, (bx0, by0, bx1, by1) in rects[i + 1:]:
             assert not (ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1), ('zones overlap', map_id, a, b)
+
+
+KNOCK_STEP = 28
+
+
+def knock_points(entry: dict) -> list:
+    """(service id, [x, y]) for each building of the map's voxel config that carries `knock`: the
+    point a body knocks from, KNOCK_STEP px out of the building's first door. The door is written
+    once, on the building (DECISIONS「叩门」); a door off its building's wall is an error."""
+    path = entry['scene'].get('presentation', {}).get('layout', '')
+    file = REPOSITORY / 'game' / path.removeprefix('res://')
+    if not path.startswith('res://') or not file.is_file():
+        return []
+    points = []
+    for building in json.loads(file.read_text(encoding='utf-8')).get('buildings', []):
+        if 'knock' not in building:
+            continue
+        (x0, y0, x1, y1), (x, y) = building['rect'], building['doors'][0]
+        out = {x0: (-1, 0), x1: (1, 0)}.get(x) if y0 < y < y1 else {y0: (0, -1), y1: (0, 1)}.get(y) if x0 < x < x1 else None
+        assert out, ('a knocked door is on its building\'s wall', building['knock'], building['rect'], building['doors'][0])
+        points.append((building['knock'], [x + out[0] * KNOCK_STEP, y + out[1] * KNOCK_STEP]))
+    return points
+
+
+def knocks(entry: dict, style: str) -> str:
+    """The service points of the layout's {"generated": "knocks"} slot."""
+    return ''.join(sc.build('service', style, name=''.join(part.capitalize() for part in re.split(r'[._]', id)),
+                            id=id, at=at, hidden=True) for id, at in knock_points(entry))
 
 
 def furnishings(draw: dict) -> str:

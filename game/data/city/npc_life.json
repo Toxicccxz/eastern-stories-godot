@@ -16,6 +16,8 @@
 		"city.npc.shangshu.shangshu": "still",
 		"city.npc.shoer": {"mode": "still", "gesture": "count"},
 		"city.npc.trader": {"mode": "wander", "night": "home"},
+		"city.npc.trader2": {"mode": "wander", "night": "home"},
+		"city.npc.trader3": {"mode": "wander", "night": "home"},
 		"city.npc.vendor": {"mode": "still", "gesture": "teach"},
 		"city.npc.waiter": {"mode": "work", "radius": 96, "gesture": "wipe"},
 		"city.npc.walker": "wander",
