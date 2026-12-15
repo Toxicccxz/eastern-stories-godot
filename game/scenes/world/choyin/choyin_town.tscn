@@ -1464,6 +1464,81 @@ position = Vector2(1472, 160)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.n_gate.yamen_po.1"
 
+[node name="SStreet2YuSteward1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1664, 1904)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street2.yu_steward.1"
+
+[node name="SStreet2YuHenchman1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1608, 1976)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street2.yu_henchman.1"
+
+[node name="SStreet2YuHenchman2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1720, 2000)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street2.yu_henchman.2"
+
+[node name="SStreet2YuHenchman3" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1760, 1848)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street2.yu_henchman.3"
+
+[node name="NStreet1LuDecaiHome1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1760, 584)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.n_street1.lu_decai_home.1"
+
+[node name="EntranceSwordSoulSpar1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(2544, 2472)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.entrance.sword_soul_spar.1"
+
+[node name="EntranceLuoJianzhang1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(2584, 2472)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.entrance.luo_jianzhang.1"
+
+[node name="NGateWoodcutter1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1512, 160)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.n_gate.woodcutter.1"
+
+[node name="TreeTombHerbGhoul1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1608, 1184)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.herb_ghoul.1"
+
+[node name="SStreet1PiaoZhang1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1680, 2250)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street1.piao_zhang.1"
+
+[node name="SStreet1Qiniang1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1600, 2320)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.s_street1.qiniang.1"
+
+[node name="TreeTombNightGhoul1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1592, 1400)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.1"
+
+[node name="TreeTombNightGhoul2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1800, 1320)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.2"
+
+[node name="TreeTombNightGhoul3" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1800, 1440)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.tree_tomb.night_ghoul.3"
+
+[node name="DragonTempleHelper1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(928, 2600)
+script = ExtResource("marker")
+spawn_point_id = &"choyin.dragon_temple.helper.1"
+
 [node name="NStreet1Tap1" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(1812, 510)
 script = ExtResource("marker")
@@ -1543,81 +1618,6 @@ spawn_point_id = &"choyin.s_street1.child.1"
 position = Vector2(1472, 1636)
 script = ExtResource("marker")
 spawn_point_id = &"choyin.s_street3.farmer.1"
-
-[node name="SStreet2YuSteward1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1664, 1904)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street2.yu_steward.1"
-
-[node name="SStreet2YuHenchman1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1608, 1976)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street2.yu_henchman.1"
-
-[node name="SStreet2YuHenchman2" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1720, 2000)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street2.yu_henchman.2"
-
-[node name="SStreet2YuHenchman3" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1760, 1848)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street2.yu_henchman.3"
-
-[node name="NStreet1LuDecaiHome1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1760, 584)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.n_street1.lu_decai_home.1"
-
-[node name="EntranceSwordSoulSpar1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(2544, 2472)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.entrance.sword_soul_spar.1"
-
-[node name="EntranceLuoJianzhang1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(2584, 2472)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.entrance.luo_jianzhang.1"
-
-[node name="NGateWoodcutter1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1512, 160)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.n_gate.woodcutter.1"
-
-[node name="TreeTombHerbGhoul1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1608, 1184)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.tree_tomb.herb_ghoul.1"
-
-[node name="SStreet1PiaoZhang1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1680, 2250)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street1.piao_zhang.1"
-
-[node name="SStreet1Qiniang1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1600, 2320)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.s_street1.qiniang.1"
-
-[node name="TreeTombNightGhoul1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1592, 1400)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.tree_tomb.night_ghoul.1"
-
-[node name="TreeTombNightGhoul2" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1800, 1320)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.tree_tomb.night_ghoul.2"
-
-[node name="TreeTombNightGhoul3" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1800, 1440)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.tree_tomb.night_ghoul.3"
-
-[node name="DragonTempleHelper1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(928, 2600)
-script = ExtResource("marker")
-spawn_point_id = &"choyin.dragon_temple.helper.1"
 
 [node name="Characters" type="Node2D" parent="."]
 
