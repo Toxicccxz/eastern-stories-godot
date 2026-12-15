@@ -35,6 +35,7 @@ var _damage_value: int
 var _initial_strength_bonus: int
 var _final_strength_bonus: int
 var _requested_damage: int
+var _point_scored: bool = false
 var _armor: int
 var _defense_iterations: int
 var _defense_factor_at_exit: int
@@ -83,6 +84,9 @@ var initial_strength_bonus: int:
 var final_strength_bonus: int:
 	get:
 		return _final_strength_bonus
+var point_scored: bool:
+	get:
+		return _point_scored
 var requested_damage: int:
 	get:
 		return _requested_damage
@@ -176,6 +180,7 @@ func duplicate_snapshot() -> CombatAttackCalculation:
 	copy._initial_strength_bonus = _initial_strength_bonus
 	copy._final_strength_bonus = _final_strength_bonus
 	copy._requested_damage = _requested_damage
+	copy._point_scored = _point_scored
 	copy._armor = _armor
 	copy._defense_iterations = _defense_iterations
 	copy._defense_factor_at_exit = _defense_factor_at_exit

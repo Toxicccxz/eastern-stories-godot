@@ -190,6 +190,7 @@ static func execute(
 	result._riposte_eligible = (
 		fight_decision.attack_type == CombatAttackType.Value.REGULAR
 		and result._legacy_damage < 1
+		and not post_relationship.winner_selection_reached # A pulled blow already won the bout.
 		and result._victim_guarding_observed
 	)
 	result._reached_stage = CombatSingleAttackExecutionResult.ReachedStage.RIPOSTE_EVALUATION

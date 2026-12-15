@@ -523,11 +523,15 @@ func _read_condition(record: Dictionary, field: String, origin: String) -> Journ
 
 ## "<mark> is read (<where>) and nothing writes it" for each such mark, sorted.
 func unwritten() -> Array[String]:
+	# SparLadder.enter and win write exactly these marks, derived from the authored rungs.
+	var ladder_marks: Array[String] = []
+	for rung: SparLadder.Rung in GameContent.catalog().ladder.rungs:
+		ladder_marks.append_array([rung.invitation(), rung.victory(), rung.ranked()])
 	var problems: Array[String] = []
 	var marks: Array = _readers.keys()
 	marks.sort()
 	for mark: String in marks:
-		if _writers.has(mark) or CODE_MARKS.has(mark) or NEVER_WRITTEN.has(mark) or CODE_PREFIXES.any(func(prefix: String) -> bool: return mark.begins_with(prefix)):
+		if _writers.has(mark) or ladder_marks.has(mark) or CODE_MARKS.has(mark) or NEVER_WRITTEN.has(mark) or CODE_PREFIXES.any(func(prefix: String) -> bool: return mark.begins_with(prefix)):
 			continue
 		var where: PackedStringArray = PackedStringArray()
 		for origin: String in _readers[mark].slice(0, 3):

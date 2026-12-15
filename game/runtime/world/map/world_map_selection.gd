@@ -220,7 +220,7 @@ func spar_selected() -> CombatSliceInitiationResult:
 			lines.append(NpcLine.acting(name, text) if line.emote else tr("{npc}说道：{line}").format({"npc": name, "line": text}))
 	if not started:
 		lines.append(tr("看起来%s并不想跟你较量。") % name)
-	elif not consent.kill and spar_is_armed(target):
+	elif not consent.kill and spar_is_armed(target) and not GameContent.catalog().ladder.invited(player_state, target.definition().definition_id):
 		# combatd.c wounds on `is_killing || weapon`: unlike a bare-handed spar, a
 		# blade draws blood. Native hint; ES2 says nothing here.
 		lines.append(tr("刀剑无眼，持兵刃比试可能真的受伤。"))
@@ -348,6 +348,8 @@ func selected_spar_risk() -> WorldMapController.SparRisk:
 		return WorldMapController.SparRisk.NONE
 	if consent.kill:
 		return WorldMapController.SparRisk.DEADLY
+	if GameContent.catalog().ladder.invited(_player.state, target.definition().definition_id):
+		return WorldMapController.SparRisk.NONE
 	if spar_is_armed(target):
 		return WorldMapController.SparRisk.ARMED
 	return WorldMapController.SparRisk.STRONGER if selected_spar_stronger() else WorldMapController.SparRisk.NONE

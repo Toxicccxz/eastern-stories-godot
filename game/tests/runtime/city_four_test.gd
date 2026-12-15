@@ -42,6 +42,9 @@ func _temple(tree: SceneTree, session: WorldSessionController) -> void:
 	var holds: Callable = session.quest_condition_test()
 	var slips := catalog.available_readings("lots", state, holds)
 	_check(slips.size() == 24, "24 fresh sticks: %d" % slips.size())
+	state.journal["city.garden/visited"] = 1
+	_check(catalog.available_readings("lots", state, holds).size() == slips.size() - 1, "no hint for an already visited garden")
+	state.journal.erase("city.garden/visited")
 	var stick: StringName = &"city.dadian.stick"
 	if cash < 10:
 		await _use(tree, map, stick, &"city.dadian", false)
@@ -192,12 +195,26 @@ func _bouts(tree: SceneTree, session: WorldSessionController) -> void:
 		_check(map.place_player(zone, MapPlaces.spot(map, zone, at + Vector2(0, 48), 75.0)), "next to " + rung.key)
 		await _settle(tree)
 		_check(map.select_npc(npc.character_id) and map.spar_consent(npc).accepted, "accept: " + rung.key)
-		var started: bool = map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED
-		_check(started, "spar starts: " + rung.key)
-		if not started:
-			return
-		exam._run(session)
-		await _settle(tree)
+		var other := npc.character_state
+		for attempt: int in 5:
+			var xp := state.progression.combat_experience
+			var their_xp := other.progression.combat_experience
+			var vigor := state.vitality.effective
+			var theirs := other.vitality.effective
+			_check(map.select_npc(npc.character_id) and map.selected_spar_risk() == WorldMapController.SparRisk.NONE, "a friendly invitation")
+			var started: bool = map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED
+			_check(started, "spar starts: " + rung.key)
+			if not started:
+				return
+			exam._run(session)
+			await _settle(tree)
+			_check(state.progression.combat_experience == xp and other.progression.combat_experience == their_xp, "no experience on either side: " + rung.key)
+			_check(state.vitality.effective == vigor and other.vitality.effective == theirs, "no lasting wounds: " + rung.key)
+			if state.marks.has(rung.victory()):
+				break
+			_check(ladder.invited(state, npc.definition().definition_id), "may try again after losing")
+			exam._heal(state)
+			exam._heal(other)
 		_check(state.marks.has(rung.victory()), "win on the actual map: " + rung.key)
 		if not state.marks.has(rung.victory()):
 			return

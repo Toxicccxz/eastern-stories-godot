@@ -223,7 +223,8 @@ static func build_attack_input(
 		var theirs: CombatRoundModifiers.Fighter = modifiers.read(defender.character_id)
 		attacker_snapshot.harmless = modifiers.harmless or mine.harmless
 		attacker_snapshot.inner_force_percent = modifiers.inner_force_percent
-		attacker_snapshot.spare_life = modifiers.spare_life
+		attacker_snapshot.spare_life = modifiers.spare_life or modifiers.point_spar
+		attacker_snapshot.point_spar = modifiers.point_spar
 		attacker_snapshot.attack_power_percent = mine.attack_percent
 		attacker_snapshot.damage_percent_bonus = mine.damage_percent - theirs.taken_percent
 		attacker_snapshot.beat_blow = mine.beat_blow
@@ -236,6 +237,7 @@ static func build_attack_input(
 
 static func build_progression_facts(
 	binding: CombatSliceCharacterBinding,
+	modifiers: CombatRoundModifiers = null,
 ) -> CombatProgressionFacts:
 	if binding == null or not binding.is_valid():
 		return null
@@ -254,7 +256,9 @@ static func build_progression_facts(
 		binding.content.has_attack_skill_definition(attack_skill_id),
 		GameContent.catalog().pacing().player_exp_gain if binding.is_user else 1,
 	)
-	if binding.is_user:
+	if modifiers != null and modifiers.point_spar:
+		facts.with_progression(0, facts.potential_cap, true)
+	elif binding.is_user:
 		facts.with_progression(
 			WorldProgressionRewards.catch_up_percent(binding.state, binding.location_id),
 			WorldProgressionRewards.potential_cap(binding.state),
@@ -347,8 +351,8 @@ static func build_live_projection(attacker: CombatSliceCharacterBinding, defende
 		CombatCharacterAuthority.new(defender.character_id, defender.state),
 		build_action_selection_input(attacker, chosen_action_id),
 		build_attack_input(attacker, defender, template_action, modifiers),
-		build_progression_facts(attacker),
-		build_progression_facts(defender),
+		build_progression_facts(attacker, modifiers),
+		build_progression_facts(defender, modifiers),
 		build_busy_projection(defender, modifiers),
 		busy_state_of(defender, modifiers),
 		attacker.relationship,
