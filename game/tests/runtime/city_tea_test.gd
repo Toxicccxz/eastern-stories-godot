@@ -20,6 +20,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 
 func _tea(tree: SceneTree, session: WorldSessionController) -> void:
+	session.wait_until_phase([&"morning"])
 	var map: WorldMapController = await _enter(tree, session, HALL, ENTRY)
 	var state: CharacterState = session.player_runtime().state
 	var ui: SharedGameplayUI = session.shared_ui()
@@ -27,6 +28,8 @@ func _tea(tree: SceneTree, session: WorldSessionController) -> void:
 	if map == null:
 		return
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 400, &"000-tea")
+	# feature/finance.c can_afford wants a silver stack even for a five-wen sale.
+	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.SILVER, 1, &"000-tea-silver")
 	var coins: int = _value(session)
 	state.recovery.water = 0
 	await _use(tree, map, &"city.westdoor1.tea", HALL, false)
@@ -46,22 +49,38 @@ func _tea(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(await _choose(tree, ui, "讲讲"), "ask for an anonymous tale")
 	_close_box(ui)
 	_check(state.marks.has("reading/tales/1"), "the storyteller knows the burial")
+	await _buy(tree, session, map, "tea_host", "邸报", 5)
+	var paper: StringName = _carried(session, &"native:city/gazette")
 	map = await _enter(tree, session, &"city.westdoor1", &"city.westdoor1.teahouse_return")
 	await _use(tree, map, &"city.westdoor1.gazette", &"city.westdoor1")
 	_check(state.journal.has("city.press/issue0"), "press recorded as lore")
 	var count: int = state.journal.size()
 	await _use(tree, map, &"city.southdoor.gazette", &"city.southdoor")
 	_check(state.journal.size() == count, "second board, same edition")
-	var paper: StringName = _give(session, &"native:city/gazette")
 	state.marks["中了武状元"] = 1
 	_check(map.act_with_item(paper) and state.journal.has("city.press/issue12"), "the carried copy updates at reading")
 	_close_box(ui)
 	await _use(tree, map, &"city.bridge.ink", &"city.bridge")
 	_check(_said(_recent(ui, 5), "还缺一副笔墨"), "no ink, no writing")
-	_give(session, &"native:city/brush_ink")
+	await _buy(tree, session, map, "brush_keeper", "笔墨", 30)
+	var brush: StringName = _carried(session, &"native:city/brush_ink")
+	var pawn: HockshopService = map.service(&"city.street12.hockshop") as HockshopService
+	_check(not brush.is_empty() and map.place_player(&"city.street12", MapPlaces.service_spot(map, pawn.service_id())), "take the brush to the pawnshop")
+	await _settle(tree)
+	var before: int = _value(session)
+	pawn.interact()
+	pawn.select_item(brush)
+	pawn.request_confirmation()
+	pawn.confirm_sale()
+	pawn.close_panel()
+	_check(_value(session) == before + 24 and _carried(session, &"native:city/brush_ink").is_empty(), "ink can be sold")
+	await _use(tree, map, &"city.bridge.ink", &"city.bridge")
+	_check(not ui.is_asking() and not state.marks.has("题壁/city.bridge"), "no writing after the sale")
+	await _buy(tree, session, map, "brush_keeper", "笔墨", 30)
 	await _use(tree, map, &"city.bridge.ink", &"city.bridge", false)
 	_check(_index(ui, "我来击鼓") < 0 and await _choose(tree, ui, "石上留名"), "only lines the player has earned")
 	_close_box(ui)
+	_check(not _carried(session, &"native:city/brush_ink").is_empty(), "writing keeps the replacement brush")
 	map = await _enter(tree, session, HALL, ENTRY)
 	await _use(tree, map, &"city.teahouse.chat", HALL)
 	_check(_said(_recent(ui, 5), "荒山葬骨难"), "the guest quotes what was written")
@@ -150,13 +169,19 @@ func _readings() -> void:
 	_check(catalog.read_series("press", state, holds)[0].contains("老松岭"), "latest edition after the chapter")
 
 
-func _give(session: WorldSessionController, definition_id: StringName) -> StringName:
-	var context: MoneyInventoryContext = Finance.session_context(session)
-	var content: ItemContentDefinition = GameContent.catalog().item(definition_id)
-	var allocation: SessionItemIdAllocationResult = session.item_id_allocator().allocate(context.inventory)
-	var item := ItemInstance.new(allocation.item_instance_id, definition_id)
-	assert(context.inventory.register_item(item, content.own_weight))
-	assert(context.index.register_snapshot(item))
-	var destination := InventoryTransferDestination.new(context.endpoint(), true, true, 1000000)
-	assert(InventoryTransferService.new().transfer(context.inventory, item.item_instance_id, destination).succeeded)
-	return item.item_instance_id
+func _buy(tree: SceneTree, session: WorldSessionController, map: WorldMapController, key: String, goods: String, price: int) -> void:
+	var keeper: NpcRuntimeState = _keeper(session, key)
+	var vendor: VendorService = _vendor(map, keeper)
+	_check(vendor != null, "vendor for %s" % goods)
+	if vendor == null:
+		return
+	var zone: StringName = keeper.world_location().zone_id
+	var at: Vector2 = map.runtime_body_for_character(keeper.character_id).global_position
+	_check(map.place_player(zone, MapPlaces.spot(map, zone, at + Vector2(0, 46), 72.0)), "at %s" % key)
+	await _settle(tree)
+	var before: int = _value(session)
+	vendor.interact()
+	var result: VendorPurchaseResult = vendor.request_purchase(goods)
+	_check(result.delivered and _value(session) == before - price, "bought %s for %d (%s)" % [goods, price, VendorPurchaseResult.Outcome.keys()[result.outcome]])
+	session.shared_ui().dismiss_current_panel()
+	await _settle(tree)
