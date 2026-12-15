@@ -26,7 +26,7 @@ static func inspect(
 		return Result.block(Result.Outcome.RESTORE_STAGED)
 	if session.combat_encounter_coordinator().has_active_encounter() or not session.world_simulation_gate().is_open():
 		return Result.block(Result.Outcome.ACTIVE_COMBAT_ENCOUNTER)
-	if session.scene_held():
+	if session.scene_held() or session.reading_act():
 		return Result.block(Result.Outcome.SCENE_RUNNING)
 	# 终章 C (DECISIONS「结局讲述」): an ending waiting or being told is not saved halfway: its marks are
 	# written, and a save taken now would never tell it.

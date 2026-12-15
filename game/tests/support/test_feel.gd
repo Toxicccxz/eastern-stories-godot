@@ -44,3 +44,15 @@ static func start_in_one_frame() -> void:
 
 static func restore() -> void:
 	GameContent.catalog().pacing().feel = FeelDefinition.new()
+
+
+## Read the presented pages with use()'s automatic advance off. Leave any hosted choice open.
+static func read_pages(box: WorldDialogueBox) -> Array[String]:
+	var pages: Array[String] = []
+	for page: int in 40:
+		if not box.is_open() or box.hosting():
+			break
+		box.finish_typing()
+		pages.append(box.line())
+		box.advance()
+	return pages

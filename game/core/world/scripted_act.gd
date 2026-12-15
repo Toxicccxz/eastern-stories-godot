@@ -183,6 +183,8 @@ var ask_lines: Array[Array] = []
 ## in the dialogue box, what its steps show shown with them (a room's own command: ActService; an
 ## NPC's call carries the same word for its own flag, NpcHooks.Call.scene).
 var scene: bool = false
+## Read the speakers' lines in the dialogue box, including replies to choices (DECISIONS「六场夜话」).
+var paged: bool = false
 var steps: Array[Step] = []
 
 
@@ -523,7 +525,7 @@ static func resource_of(state: CharacterState, key: String) -> CharacterResource
 
 ## {gender?, not_gender?, not_class?, temp?, not_temp?, mark?, not_mark?, carries?, wears?, present?: id | [id], thirsty?,
 ## at_least?: {force?, max_force?, force_factor?}, room?, not_room?, exists?, present_in?: {npc, zone},
-## kar_above?: [n], kar_draw?, per_below?, npc_in?, ask?, choice?, scene?, steps: [step]}.
+## kar_above?: [n], kar_draw?, per_below?, npc_in?, ask?, choice?, scene?, paged?, steps: [step]}.
 static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 	var act := ScriptedAct.new()
 	act.gender = StringName(reader.text("gender"))
@@ -602,6 +604,7 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 	if not act.ask_lines.is_empty() and act.ask.is_empty():
 		reader.fail("ask_lines", "are lines of the ask: the branch asks")
 	act.scene = reader.boolean("scene", false)
+	act.paged = reader.boolean("paged", false)
 	act.steps = _steps(reader, "steps")
 	reader.finish()
 	if act.steps.is_empty():

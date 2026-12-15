@@ -42058,11 +42058,11 @@ msgstr "Shen Shuyu espera tu respuesta:"
 #~ msgid "留下来，听她在灯下把「雨」说完。\n这一夜之后，有些话只有你们两个人知道；柳淳风不会知道。\n学到的是同一招，叫「夜雨」。\n要留下吗？"
 #~ msgstr "Quedarse y oírla terminar de explicar \"Lluvia\" a la luz de la lámpara.\nDespués de esta noche, algunas cosas solo las sabréis vosotros dos; Liu Chunfeng no las sabrá.\nSe aprende el mismo movimiento, llamado \"Lluvia de noche\".\n¿Te quedas?"
 
-msgid "没有再说话，起身把门闩上了。"
-msgstr " ya no dice nada; se levanta y atranca la puerta."
+#~ msgid "没有再说话，起身把门闩上了。"
+#~ msgstr " ya no dice nada; se levanta y atranca la puerta."
 
-msgid "灯芯烧到了头，屋里暗了下去。窗外起了雨，一阵密，一阵疏。\n"
-msgstr "La mecha se consume hasta el final y la habitación queda a oscuras. Fuera empieza a llover, a ratos tupido, a ratos ralo.\n"
+#~ msgid "灯芯烧到了头，屋里暗了下去。窗外起了雨，一阵密，一阵疏。\n"
+#~ msgstr "La mecha se consume hasta el final y la habitación queda a oscuras. Fuera empieza a llover, a ratos tupido, a ratos ralo.\n"
 
 msgid "天快亮的时候，雨停了。\n"
 msgstr "Poco antes del amanecer, la lluvia para.\n"
@@ -43059,11 +43059,11 @@ msgstr "Quedarte a ver cómo termina"
 #~ msgid "留下来，看她把这一幅写完。\n这一夜之后，有些事只有你们两个人知道；骆云舟不会知道。\n学到的还是这一笔，改叫「藏锋」：同一招，一样强。\n要留下吗？"
 #~ msgstr "Quedarte a ver cómo termina el rollo.\nDespués de esta noche, hay cosas que solo sabréis los dos; Luo Yunzhou nunca lo sabrá.\nAprendes el mismo trazo, que pasa a llamarse \"Punta oculta\": el mismo movimiento, igual de fuerte.\n¿Te quedas?"
 
-msgid "没有松开你的手。"
-msgstr " no te suelta la mano."
+#~ msgid "没有松开你的手。"
+#~ msgstr " no te suelta la mano."
 
-msgid "灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
-msgstr "Despabila la mecha una vez, y otra. En el papel de la ventana, dos sombras muy juntas; después la lámpara se apaga.\n"
+#~ msgid "灯芯剪了一回，又剪了一回。窗纸上两个影子挨得很近；后来灯灭了。\n"
+#~ msgstr "Despabila la mecha una vez, y otra. En el papel de la ventana, dos sombras muy juntas; después la lámpara se apaga.\n"
 
 msgid "桃林里的天光透进窗纸的时候，案上那一幅已经写完了。\n"
 msgstr "Cuando la luz de la arboleda de melocotoneros se filtra por el papel de la ventana, el rollo del escritorio ya está terminado.\n"
@@ -44242,8 +44242,8 @@ msgstr "Enrollas la amarra en el poste y haces un nudo. El nudo no te sale bonit
 msgid "看了一眼那个结，没有拆，把攥在手心里的那一个放回了布袋。"
 msgstr " mira el nudo un momento, no lo deshace y vuelve a meter en la bolsa el que tenía apretado en el puño."
 
-msgid "雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
-msgstr "La niebla se espesa; ya no se distingue ni la proa. Después, el farol de viento se apaga.\n"
+#~ msgid "雾更浓了，连船头都看不清。后来那盏风灯灭了。\n"
+#~ msgstr "La niebla se espesa; ya no se distingue ni la proa. Después, el farol de viento se apaga.\n"
 
 msgid "天亮的时候，雾散了一半，曲桥从水里浮出一道淡淡的影子。\n"
 msgstr "Al amanecer, la niebla se ha disipado a medias, y el puente en zigzag asoma del agua como una sombra tenue.\n"
@@ -45274,11 +45274,11 @@ msgstr "Atrancas la puerta. La hoja tiembla un instante tras la tranca, y el rui
 msgid "把信叠好，包回油纸里，没有再打开。"
 msgstr " dobla la carta, la vuelve a envolver en el papel aceitado y no la abre más."
 
-msgid "后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
-msgstr "Más tarde, una ráfaga entra por una rendija de las tablas; el farol de viento se tambalea dos veces y se apaga.\n"
+#~ msgid "后来一阵风从板缝里灌进来，风灯晃了两晃，灭了。\n"
+#~ msgstr "Más tarde, una ráfaga entra por una rendija de las tablas; el farol de viento se tambalea dos veces y se apaga.\n"
 
-msgid "风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
-msgstr "Cuando el viento se calma, ya casi amanece. Abren la puerta: las nubes se han abierto en una rendija, y en ella cuelga una luna tenue.\n"
+#~ msgid "风停的时候，天快亮了。推开门，云裂开一道缝，缝里挂着一点淡淡的月亮。\n"
+#~ msgstr "Cuando el viento se calma, ya casi amanece. Abren la puerta: las nubes se han abierto en una rendija, y en ella cuelga una luna tenue.\n"
 
 msgid "站在门口看了一会儿那点月亮，从袖子里摸出一块小研石，放在你手心里。"
 msgstr " se queda un momento en la puerta mirando ese poco de luna; luego saca de la manga una pequeña piedra de afilar y te la pone en la palma de la mano."
@@ -45589,8 +45589,8 @@ msgstr "Entornas la puerta. El ruido del viento se aleja un poco y la llama se e
 msgid "把盘在脑后的辫子解下来，蓝布叠好，搁在膝上。"
 msgstr " se suelta la trenza recogida en la nuca, dobla el paño azul y lo deja sobre la rodilla."
 
-msgid "后来炭一块一块地暗下去，火盆灭了。\n"
-msgstr "Más tarde las brasas se van apagando una a una, y el brasero se apaga.\n"
+#~ msgid "后来炭一块一块地暗下去，火盆灭了。\n"
+#~ msgstr "Más tarde las brasas se van apagando una a una, y el brasero se apaga.\n"
 
 msgid "天亮的时候风停了。她不在屋里。你出了门，看见她蹲在崖边第十面盾前头，手边一罐漆。\n"
 msgstr "Al amanecer el viento ha amainado. Ella no está en la choza. Sales y la ves agachada al borde del acantilado frente al décimo escudo, con un bote de pintura a mano.\n"
@@ -49808,14 +49808,14 @@ msgstr "¿Te quedas a oír cómo Shen Shuyu termina de explicarte \"Lluvia\" a l
 msgid "今夜先告辞，明早再来学剑吗？\n两种选择都不影响武学强度和门派关系。"
 msgstr "¿Te despides por esta noche y vuelves mañana temprano a tomar una lección de espada?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
-msgid "要和温芦雪同住一间房吗？\n两种选择都不影响武学强度和门派关系。"
-msgstr "¿Compartes el cuarto con Wen Luxue?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+#~ msgid "要和温芦雪同住一间房吗？\n两种选择都不影响武学强度和门派关系。"
+#~ msgstr "¿Compartes el cuarto con Wen Luxue?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
 msgid "要在温芦雪门外守一夜吗？\n两种选择都不影响武学强度和门派关系。"
 msgstr "¿Haces guardia toda la noche a la puerta del cuarto de Wen Luxue?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
-msgid "要留下来看顾停云写完这一幅吗？\n两种选择都不影响武学强度和门派关系。"
-msgstr "¿Te quedas a ver cómo Gu Tingyun termina de escribir el rollo?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+#~ msgid "要留下来看顾停云写完这一幅吗？\n两种选择都不影响武学强度和门派关系。"
+#~ msgstr "¿Te quedas a ver cómo Gu Tingyun termina de escribir el rollo?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
 msgid "要先告辞，明早再来取吗？\n两种选择都不影响武学强度和门派关系。"
 msgstr "¿Te despides y vuelves mañana temprano por el rollo?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
@@ -49844,8 +49844,8 @@ msgstr "Parar y preguntarle"
 msgid "岸边的木桩上缠着半圈红绳。缆头上，你那夜打的那个歪歪扭扭的结还在。\n"
 msgstr "Una cuerda roja da media vuelta al poste de la orilla. En el cabo de la amarra sigue aquel nudo torcido que hiciste esa noche.\n"
 
-msgid "把缆系在木桩上，留在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。"
-msgstr "¿Atas la amarra al poste y pasas la noche en el centro del lago?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+#~ msgid "把缆系在木桩上，留在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。"
+#~ msgstr "¿Atas la amarra al poste y pasas la noche en el centro del lago?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
 msgid "她把缆绳从桩头一提，撑船回了南岸。船一系好，她就拎着那只布袋上了岸。\n"
 msgstr "Ella levanta la amarra del poste y, con la pértiga, lleva la barca de vuelta a la orilla sur. En cuanto la amarra, toma la bolsa de tela y baja a tierra.\n"
@@ -49886,8 +49886,8 @@ msgstr "Piénsalo con calma. ...Todavía tengo unos sables que afilar."
 msgid "栈桥头空着。她说入夜后，在这里等船。\n"
 msgstr "No hay nadie en la punta del embarcadero. Dijo que al anochecer esperaría aquí el barco.\n"
 
-msgid "闩上船屋的门，陪静等到风停吗？\n两种选择都不影响武学强度和门派关系。"
-msgstr "¿Atrancas la puerta de la casa de las barcas y esperas con Shizu a que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+#~ msgid "闩上船屋的门，陪静等到风停吗？\n两种选择都不影响武学强度和门派关系。"
+#~ msgstr "¿Atrancas la puerta de la casa de las barcas y esperas con Shizu a que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
 msgid "这一封，先不寄了。……还有一句，没写进去。"
 msgstr "Esta carta no la voy a mandar todavía. ...Me faltó escribir una frase."
@@ -49904,8 +49904,8 @@ msgstr "Mañana temprano, cuando vuelva, todavía tengo que pintarles las águil
 msgid "风停之前，我不下去。门外背风处有柴。……你要在屋里陪我，就把门掩上。"
 msgstr "No voy a bajar hasta que pare el viento. Fuera, al abrigo del viento, hay leña. ...Si quieres quedarte aquí conmigo, cierra la puerta."
 
-msgid "掩上石屋的门，陪莉维娅等到风停吗？\n两种选择都不影响武学强度和门派关系。"
-msgstr "¿Cierras la puerta de la choza de piedra y esperas con Livia a que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+#~ msgid "掩上石屋的门，陪莉维娅等到风停吗？\n两种选择都不影响武学强度和门派关系。"
+#~ msgstr "¿Cierras la puerta de la choza de piedra y esperas con Livia a que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
 
 msgid "到门外替她守火"
 msgstr "Salir a velar el fuego por ella"
@@ -49957,3 +49957,117 @@ msgstr " aparta de la mesa la silla que tiene a su lado y echa dos gotas de agua
 
 msgid "账房不大，一张长条账桌占了半间屋子，桌上的账本码得齐齐整整，一把算盘的珠子磨得发亮。窗子开在东墙上，正对着院里的木桩，推开半扇，院里谁在练刀、练得怎样，坐在桌前看得一清二楚。墙上挂着一把刀，刀鞘下的墙皮磨白了一小块。\n"
 msgstr "La contaduría es pequeña. Una larga mesa de cuentas ocupa media habitación, con los libros bien apilados y un ábaco cuyas cuentas brillan de tanto uso. La ventana del muro este da justo a los postes del patio. Con abrirla a medias, desde la mesa se ve con toda claridad quién practica con el sable y qué tal lo hace. En la pared cuelga un sable. Bajo la vaina, el roce ha blanqueado un pedacito de pared.\n"
+
+msgid "起身闩上了门，回头看着你。"
+msgstr " se levanta, atranca la puerta y se vuelve a mirarte."
+
+msgid "老何一口一个师娘。这儿只有咱们俩，你叫我什么？"
+msgstr "El viejo He no se cansa de llamarme 'la esposa del Maestro'. Ahora que estamos a solas, ¿cómo me llamas tú?"
+
+msgid "你没有答。她笑了笑，把两盏茶挪到了书案的同一边。\n"
+msgstr "No respondes. Ella sonríe y pasa las dos tazas de té al mismo lado del escritorio.\n"
+
+msgid "也好。今晚先别叫。"
+msgstr "Mejor así. Esta noche, sin nombres."
+
+msgid "窗外起了雨，一阵密，一阵疏。两盏茶都凉了。\n"
+msgstr "Fuera empieza a llover, a ratos con fuerza, a ratos apenas. El té se enfría en las dos tazas.\n"
+
+msgid "今夜同住一间，私下唤她一声「芦雪」吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "¿Compartes el cuarto con ella esta noche y, a solas, la llamas \"Luxue\"?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+
+msgid "第六招，头两个字。念给我听听。"
+msgstr "El sexto golpe. Los dos primeros caracteres forman mi nombre. Quiero oírte decirlo."
+
+msgid "「芦雪。」\n"
+msgstr "\"Luxue.\"\n"
+
+msgid "轻轻应了一声。"
+msgstr " responde con un leve murmullo."
+
+msgid "她正对着窗子挽头发。你叫了声「师娘」，她的手停了一下。\n"
+msgstr "Se recoge el pelo frente a la ventana. Al oírte decir \"señora\", sus manos se detienen un instante.\n"
+
+msgid "昨夜你可没这么叫我。"
+msgstr "Anoche no me llamabas así."
+
+msgid "插好簪子，伸手开了门。"
+msgstr " se acomoda la horquilla y abre la puerta."
+
+msgid "下了这层楼，还叫我师娘。"
+msgstr "En cuanto bajemos la escalera, vuelve a llamarme 'señora'."
+
+msgid "抬手来拍你的肩膀。你顺势轻轻一送，他拍了个空。"
+msgstr " levanta la mano para darte una palmada en el hombro. Con un toque suave le sigues el impulso y su mano da en el aire."
+
+msgid "咦？这一手，谁教你的？"
+msgstr "¿Eh? ¿Quién te enseñó ese movimiento?"
+
+msgid "你还没开口，后院的算盘先响了一串。温芦雪隔着账房的窗子应道：「我教的。怎么，你有意见？」\n"
+msgstr "Antes de que abras la boca, repiquetea un ábaco en el patio de atrás. Desde la ventana de la contaduría, Wen Luxue responde: \"Yo. ¿Alguna objeción?\"\n"
+
+msgid "朝后院哈哈一笑。"
+msgstr " se vuelve hacia el patio de atrás y suelta una carcajada."
+
+msgid "我哪敢。"
+msgstr "No me atrevería."
+
+msgid "要留下来，握着顾停云的手陪她写完这一幅吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "¿Te quedas de la mano de Gu Tingyun mientras termina el rollo?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+
+msgid "「停」字的墨迹都快干了，你们还握着同一管笔。\n"
+msgstr "La tinta del carácter \"ting\" ya casi está seca y aún sostienen el mismo pincel.\n"
+
+msgid "还不松手？"
+msgstr "¿Todavía no sueltas?"
+
+msgid "你刚要抽手，她却握紧了一点。\n"
+msgstr "Estás por retirar la mano cuando ella te la aprieta un poco más.\n"
+
+msgid "我说的是笔。"
+msgstr "Me refería al pincel."
+
+msgid "你松开笔，回握住她的手。灯芯剪了一回，又剪了一回。窗纸上两个影子始终挨在一处。\n"
+msgstr "Sueltas el pincel y le aprietas la mano a tu vez. La mecha se recorta una vez, y otra. En el papel de la ventana las dos sombras no se separan.\n"
+
+msgid "系好船缆，和七娘在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "¿Atas la amarra y pasas la noche con la Séptima Hermana en el centro del lago?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+
+msgid "我今年三十七了。打了半辈子结，守了半辈子规矩。"
+msgstr "Ya tengo treinta y siete años. Media vida haciendo nudos, media vida obedeciendo reglas."
+
+msgid "今夜，我想听自己的。"
+msgstr "Esta noche quiero hacerme caso a mí misma."
+
+msgid "把风灯挂到篷外，掀起篷帘等你。"
+msgstr " cuelga el farol de viento por fuera del toldo y te espera con la cortina levantada."
+
+msgid "你低头进了船篷。帘子落下来，雾里只剩一点灯火，跟着水一晃一晃。\n"
+msgstr "Agachas la cabeza y entras bajo el toldo. Cae la cortina. En la niebla solo queda un punto de luz que se mece al vaivén del agua.\n"
+
+msgid "闩上船屋的门，让静靠着你的肩等风停吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "¿Atrancas la puerta y dejas que Shizu se apoye en tu hombro hasta que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+
+msgid "让我靠一会儿，好么？"
+msgstr "¿Me dejas apoyarme en ti un rato?"
+
+msgid "你点点头，在她身边坐下。她把头轻轻靠在你肩上。风灯晃了两晃，灭了。\n"
+msgstr "Asientes y te sientas a su lado. Ella apoya suavemente la cabeza en tu hombro. El farol de viento oscila un par de veces y se apaga.\n"
+
+msgid "来这儿二十年，头一回有人陪我等风停。"
+msgstr "Llevo veinte años aquí. Es la primera vez que alguien espera conmigo a que pare el viento."
+
+msgid "风停了好一会儿，她才抬起头来。推开门，天快亮了，云缝里挂着一点淡淡的月亮。\n"
+msgstr "Hace rato que el viento se calmó cuando ella por fin levanta la cabeza. Al abrir la puerta ya casi amanece. Entre las nubes asoma una luna tenue.\n"
+
+msgid "掩上石屋的门，握着莉维娅的手等风停吗？\n两种选择都不影响武学强度和门派关系。"
+msgstr "¿Cierras la puerta de la choza de piedra y tomas la mano de Livia hasta que pare el viento?\nNinguna de las dos opciones afecta el poder de tus técnicas ni tu relación con la escuela."
+
+msgid "你要去添炭。她摇了摇头，朝你伸出一只手，掌心向上。\n"
+msgstr "Vas a echar más carbón. Ella niega con la cabeza y te tiende una mano, con la palma hacia arriba.\n"
+
+msgid "今夜这点火，够咱们俩用了。"
+msgstr "Con este poco de fuego nos alcanza por esta noche."
+
+msgid "你握住了她的手。火盆灭了好久，她掌心里还暖着。\n"
+msgstr "Tomas su mano. Mucho después de apagarse el brasero, la palma de su mano sigue tibia.\n"

@@ -330,6 +330,18 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 				stage_page_left(beat)
 
 
+## A paged act: log the line now, open its page once the act reaches the choice or ends.
+## Keep the speaker's clothes from this moment, even if the clock passes dawn in the meantime.
+func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine) -> Callable:
+	var name_shown: String = tr(speaker.definition().display_name)
+	var portrait: String = PersonPortraits.npc_id(speaker, _session)
+	var spoken: Array[String] = [line.text]
+	var keys: Array[Array] = [line.keys]
+	speech_bubbles.forget(speaker.character_id)
+	message_log.append_speech([line], true)
+	return dialogue_box.say.bind(name_shown, spoken, WorldDialogueBox.PAGED_ACT, speaker, keys, [], portrait)
+
+
 # --- 过场演出 B (DECISIONS「过场动作」): the dialogue box's pages and the map's staging ---
 
 
