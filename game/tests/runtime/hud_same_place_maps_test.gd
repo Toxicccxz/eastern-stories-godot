@@ -13,9 +13,9 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const FACINGS: Array[Vector2] = [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
 ## The pairs on the maps (tools/tests/test_same_place_pairs.py's PINNED).
-const PAIRS: int = 36
+const PAIRS: int = 38
 ## Those a new player finds both in reach: each must give E to the action.
-const CHECKED: int = 29
+const CHECKED: int = 30
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -57,6 +57,12 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		for pair: Array in _pairs(map):
 			pairs += 1
 			var outcome: String = await _stand_by(tree, hud, map, pair[0], pair[1], pair[2])
+			# 京师·门: E knocks on the sealed smithy. The 北门 sign has no competing
+			# action by day because the 杂货铺 keeper is still at the counter.
+			if pair[2] == &"city.door.smithy":
+				_check(outcome == "ok", "the seal yields to knocking: " + outcome)
+			if pair[2] == &"city.door.sundry":
+				_check(outcome.begins_with("action not offered") and not map.service(pair[2]).keeper_allows(), "the 北门 shop is open: " + outcome)
 			if outcome == "ok":
 				checked += 1
 			report.append("%s %s ↔ %s: %s" % [map_id, pair[0], pair[2], outcome])
@@ -64,7 +70,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(pairs == PAIRS, "%d pairs on the maps (pinned %d)" % [pairs, PAIRS])
 	for line: String in report:
 		_check(not line.contains(": WRONG"), line)
-	# The five others: 关北's palace gate (opened from inside, only 叩门 beside the drums), the
+	# Other cases include 关北's palace gate (opened from inside, only 叩门 beside the drums), the
 	# gorge's water (offered with something to fill), the knife marks' thicket (opened by the
 	# marks' own 顺着刀痕走), and two where both are actions (衣柜, 蒸笼: nearest first, Tab).
 	_check(checked == CHECKED, "pairs checked with both in reach: %d of %d (pinned %d)" % [checked, pairs, CHECKED])
