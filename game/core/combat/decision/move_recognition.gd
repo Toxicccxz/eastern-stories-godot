@@ -16,6 +16,16 @@ static func note(state: CharacterState, action_id: StringName) -> int:
 	return state.known_moves[key]
 
 
+## A complete street demonstration gives one observation per move, once per show.
+static func demonstration(state: CharacterState, skill: SkillDefinition, mark: String) -> bool:
+	if state == null or skill == null or skill.action_set() == null or mark.is_empty() or state.marks.has(mark):
+		return false
+	for action: CombatActionDefinition in skill.action_set().actions():
+		note(state, action.action_id)
+	state.marks[mark] = 1
+	return true
+
+
 static func times_seen(state: CharacterState, action_id: StringName) -> int:
 	return 0 if state == null else state.known_moves.get(String(action_id), 0)
 

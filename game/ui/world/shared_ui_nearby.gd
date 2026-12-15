@@ -286,6 +286,9 @@ func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictio
 
 
 func _score(thing: WorldNearbyThing) -> float:
+	# A moving passer never steals the focus of a door or a resident.
+	if thing.kind == WorldNearbyThing.Kind.PASSER:
+		return 10000.0 + thing.distance
 	var map: WorldMapController = _map()
 	var focus: WorldFocus = null if map == null else map.selection.focus_of(thing, "")
 	var body: WorldCharacterBody2D = null if map == null else map.runtime_player_body()
@@ -440,6 +443,13 @@ func options_for(map: WorldMapController, thing: WorldNearbyThing) -> Array[Inte
 	)
 	var actions: SharedUiContextActions = _ui.actions
 	match thing.kind:
+		WorldNearbyThing.Kind.OUTLOOK:
+			if player_available:
+				offered.append(InteractionOption.new("远望", _look_out.bind(map, thing.id)))
+		WorldNearbyThing.Kind.PASSER:
+			if player_available:
+				offered.append(InteractionOption.new("招呼", map.traffic.address.bind(thing.id)))
+				offered.append(InteractionOption.new("动手", map.traffic.address.bind(thing.id, true)))
 		WorldNearbyThing.Kind.NPC:
 			offered = _npc_options(map, thing, player_available)
 		WorldNearbyThing.Kind.CORPSE:
@@ -497,6 +507,10 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 		return offered
 	var definition: NpcDefinition = npc.definition()
 	var name: String = tr(definition.display_name)
+	if map.traffic.offers(npc):
+		if map.traffic.artist == null:
+			offered.append(InteractionOption.new("看卖艺", map.traffic.watch.bind(npc)))
+		offered.append(InteractionOption.new("捧个钱场", map.traffic.tip.bind(npc), tr("赏钱 {cost} 文").format({"cost": map.traffic.book.show.tip})))
 	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var here: bool = map.selection.npc_here(npc) == npc
 	# DECISIONS「打听话题」: offered only when there is something to ask, say or do in it.
@@ -749,6 +763,16 @@ static func _after(select: Callable, action: Callable) -> Callable:
 
 
 ## The session's map now (the HUD binds a new one only on its next _process).
+func _look_out(map: WorldMapController, id: StringName) -> void:
+	var spot: WorldOutlook = WorldOutlook.at_zone(_player.world_location().zone_id)
+	if spot == null or spot.point != id or not map.can_act(false):
+		return
+	var view: WorldVoxelView = map.get_node_or_null("MapView") as WorldVoxelView
+	if view != null:
+		view.look_out(spot.zoom, _ui.dialogue_box)
+	_ui.dialogue_box.say("", [tr(spot.line)])
+
+
 func _map() -> WorldMapController:
 	if _session != null and _session.is_initialized() and _session.active_map_child_count() > 0:
 		return _session.active_map() as WorldMapController

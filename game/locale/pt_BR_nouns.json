@@ -2078,5 +2078,9 @@
 	"porco curado no molho": ["m", "pedaços de porco curado no molho"],
 	"macarrão em caldo claro": ["m", "tigelas de macarrão em caldo claro"],
 	"pincel e tinta": ["m", "conjuntos de pincel e tinta"],
-	"bolsa de pano azul": ["f", "bolsas de pano azul"]
+	"bolsa de pano azul": ["f", "bolsas de pano azul"],
+	"vendedora de wontons": ["f", "vendedoras de wontons"],
+	"vendedor de castanhas": ["m", "vendedores de castanhas"],
+	"wontons da feira noturna": ["m", "tigelas de wontons da feira noturna"],
+	"castanhas assadas com açúcar": ["f", "pacotes de castanhas assadas com açúcar"]
 }

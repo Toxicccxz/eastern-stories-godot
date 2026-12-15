@@ -355,7 +355,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 			ScriptedAct.Kind.PAY:
 				# DECISIONS「路上的事」: the money out of the purse, or what one who has not got it hears
 				# and nothing more of the act.
-				if not _pay(step.value):
+				if not pay(step.value):
 					for line: NpcLine in step.lines:
 						said.append(line.colored(npc_name, respect))
 					break
@@ -599,7 +599,7 @@ func take_from_player(definition_id: StringName) -> void:
 ## directly of that definition; none carried, nothing (the act's branch asked for it).
 ## `amount` 文 out of the player's purse, change made (MoneyPaymentService, as a shop's till);
 ## false when they have not got it, and nothing is taken.
-func _pay(amount: int) -> bool:
+func pay(amount: int) -> bool:
 	if not _map.player_can_afford(amount):
 		return false
 	var context := MoneyInventoryContext.new(

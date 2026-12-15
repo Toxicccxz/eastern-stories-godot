@@ -264,7 +264,24 @@ def write(path: Path, samples: list[float], peak: float = 0.85) -> None:
         out.writeframes(bytes(data))
 
 
+def street_chimes() -> None:
+    """Hour calls on the Effects bus (SharedUiMessageLog), separate from battle."""
+    folder = OUT.parent / "streets"
+    folder.mkdir(parents=True, exist_ok=True)
+    partials = [(137, .75, 1.1), (138, .28, 1.2), (274, .53, .94), (397, .32, .65), (633, .21, .5), (1041, .1, .19)]
+    bell = render(4.6, lambda t: sum(math.sin(2 * math.pi * f * t) * a * _env(t, .008, d)
+                                    for f, a, d in partials))
+    write(folder / "temple_bell.wav", bell)
+    beats = [0.0] * (RATE * 3)
+    for at, strength in [(0, 1), (.62, .64), (1.0, .8), (1.71, 1)]:
+        for i, s in enumerate(drum(random.Random(at))):
+            for delay, gain in [(0, 1), (.13, .16), (.28, .08)]:
+                beats[int((at + delay) * RATE) + i] += s * strength * gain
+    write(folder / "gate_drums.wav", beats)
+
+
 def main() -> None:
+    street_chimes()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, recipe in RECIPES.items():
         samples = recipe(random.Random(name))

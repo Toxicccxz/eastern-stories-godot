@@ -690,6 +690,7 @@ func _refresh_streets() -> void:
 	var map: WorldMapController = active_map() as WorldMapController
 	if map != null:
 		map.reset_knocks()
+		map.traffic.reset_hour()
 
 
 func player_recovery_cadence() -> PlayerRecoveryCadence:

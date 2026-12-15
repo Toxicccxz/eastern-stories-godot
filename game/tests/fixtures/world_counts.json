@@ -837,9 +837,11 @@
 		"native.city.street13.scholar",
 		"native.city.southdoor.scholar",
 		"native.city.street16.trader2",
-		"native.city.street10.trader3"
+		"native.city.street10.trader3",
+		"native.city.bridge.soup",
+		"native.city.bridge.nuts"
 	],
-	"world_npcs": 955,
+	"world_npcs": 957,
 	"resident_maps": 177,
 	"new_game_items": 1383,
 	"snow_outdoor_passages": 18,
@@ -1140,7 +1142,7 @@
 		"village.liu_house": 7,
 		"village.lord_house": 1,
 		"village.melonguard_house": 3,
-		"city.main": 65,
+		"city.main": 67,
 		"city.upstairs": 0,
 		"city.wall_top": 0,
 		"city.cellar": 0,
@@ -1201,7 +1203,7 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 2881,
+	"npc_draws_after_oldpine": 2897,
 	"technical_maps": 10,
 	"technical_items": 77,
 	"technical_npcs": 47,

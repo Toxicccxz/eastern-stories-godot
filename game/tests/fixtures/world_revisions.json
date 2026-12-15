@@ -254,6 +254,11 @@
 			"revision": "SOURCE_ENTRY_CITY_DOORS_V1",
 			"spawn_points": 955,
 			"fingerprint": "22fec72246c5b5b2086b5a1ce40e61044fc69b5312bb46ba4f410f77a8f4fcb5"
+		},
+		{
+			"revision": "SOURCE_ENTRY_CITY_PEOPLE_V1",
+			"spawn_points": 957,
+			"fingerprint": "c17774d041e3336898a9ae06c916c8f26553de9a879e1ab51ab2266a77ffce61"
 		}
 	]
 }

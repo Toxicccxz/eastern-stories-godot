@@ -372,6 +372,8 @@
 		"native:city/brush_ink": {"kind": "brush", "shaft": "8a6a4a", "band": "2a2420", "tip": "e8e0d0"},
 		"native:city/bronze_seal": {"kind": "seal", "stone": "8a6a3a:gloss", "knob": "a8823a:gloss", "cord": "5a3a2a"},
 		"native:city/scholar_purse": {"kind": "pouch", "cloth": "3f5a7a", "cord": "2a2420"}
-
+,
+		"native:city/wontons": {"kind": "dish", "style": "bowl", "vessel": "b4c1d6", "rim": "315363", "food": "d8b273", "food2": "ffebc7", "garnish": "354941"},
+		"native:city/chestnuts": {"kind": "tuber", "skin": "8b4125"}
 	}
 }

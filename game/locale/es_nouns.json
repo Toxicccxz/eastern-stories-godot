@@ -1937,5 +1937,9 @@
 	"cerdo curado en salsa": ["m", "trozos de cerdo curado en salsa"],
 	"fideos en caldo claro": ["mp", ""],
 	"pincel y tinta": ["m", "juegos de pincel y tinta"],
-	"monedero de tela azul": ["m", "monederos de tela azul"]
+	"monedero de tela azul": ["m", "monederos de tela azul"],
+	"anciana de los wontones": ["f", "ancianas de los wontones"],
+	"vendedor de castañas": ["m", "vendedores de castañas"],
+	"wontones del mercado nocturno": ["m", "tazones de wontones del mercado nocturno"],
+	"castañas asadas con azúcar": ["f", "bolsas de castañas asadas con azúcar"]
 }

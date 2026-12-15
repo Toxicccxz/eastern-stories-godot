@@ -4,7 +4,7 @@ extends RefCounted
 ## One thing within the player's reach, as the HUD lists them (owner, 2026-10-11: the
 ## actions show for what is near, one group per thing, nearest first).
 
-enum Kind { NPC, CORPSE, ITEM, LANDMARK, DOOR, SERVICE }
+enum Kind { NPC, CORPSE, ITEM, LANDMARK, DOOR, SERVICE, PASSER, OUTLOOK }
 
 var kind: Kind
 ## The NPC's character id, the corpse's or floor item's instance id, the landmark's,

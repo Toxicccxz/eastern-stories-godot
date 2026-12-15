@@ -334,7 +334,7 @@
 			]
 		},
 		"city.npc.vendor": {
-			"inquiry": { "金疮药": { "rules": [ { "vendor_list": true } ] } }
+			"inquiry": { "六阴剑": ["什么六阴七阴的……我只会几下花架子。"], "金疮药": { "rules": [ { "vendor_list": true } ] } }
 		},
 		"city.npc.caker": {
 			"inquiry": { "大饼": { "rules": [ { "vendor_list": true } ] } }

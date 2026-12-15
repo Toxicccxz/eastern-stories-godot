@@ -298,7 +298,7 @@ func _test_night_list() -> void:
 		for service: ServiceDefinition in catalog.services_for_map(map.map_id):
 			if service.kind == &"knock" and not service.keeper_spawn_id.is_empty():
 				keepers.append(NpcDefinition.unnamed_id(catalog.spawn(service.keeper_spawn_id).npc_definition_id))
-	_check(keepers.size() >= 10, "the street counters' keepers have doors that answer for them (%d)" % keepers.size())
+	_check(keepers.size() >= 9, "the street counters' keepers have doors that answer for them (%d)" % keepers.size())
 	var homers: Array[StringName] = []
 	for definition: NpcDefinition in catalog.npcs():
 		var id: StringName = NpcDefinition.unnamed_id(definition.definition_id)

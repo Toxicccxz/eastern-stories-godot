@@ -66,11 +66,14 @@ func say(speaker: NpcRuntimeState, lines: Array[String], alert: bool = false) ->
 		if not text.is_empty():
 			shown.append(text)
 			emote = emote and not is_speech(line, name)
-	var text: String = "\n".join(shown)
+	show_over(speaker.character_id, "\n".join(shown), emote, alert)
+
+
+func show_over(id: StringName, text: String, emote: bool = false, alert: bool = false) -> void:
 	var seconds: float = GameContent.catalog().pacing().feel.bubble_seconds(text)
 	if seconds <= 0.0 or text.is_empty():
 		return
-	forget(speaker.character_id)
+	forget(id)
 	var bubble: PanelContainer = PanelContainer.new()
 	bubble.name = "Bubble"
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -87,7 +90,7 @@ func say(speaker: NpcRuntimeState, lines: Array[String], alert: bool = false) ->
 	bubble.add_child(label)
 	bubble.visible = false
 	add_child(bubble)
-	_bubbles[speaker.character_id] = [bubble, seconds]
+	_bubbles[id] = [bubble, seconds]
 
 
 ## The bubble over `character_id` now ("" when none).
@@ -184,7 +187,9 @@ func _process(delta: float) -> void:
 		var entry: Array = _bubbles[character_id]
 		entry[1] = float(entry[1]) - delta
 		var bubble: PanelContainer = entry[0]
-		var body: WorldCharacterBody2D = null if map == null else map.npcs.runtime_body_for_character(character_id)
+		var body: Node2D = null if map == null else map.npcs.runtime_body_for_character(character_id)
+		if body == null and map != null:
+			body = map.traffic.body_for(character_id)
 		if float(entry[1]) <= 0.0 or (map != null and body == null):
 			forget(character_id)
 			continue

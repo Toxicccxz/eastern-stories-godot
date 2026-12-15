@@ -775,6 +775,10 @@ func interact() -> void:
 ## Where `thing` is for the ring and the prompt (`title`) over it.
 func focus_of(thing: WorldNearbyThing, title: String) -> WorldFocus:
 	match thing.kind:
+		WorldNearbyThing.Kind.OUTLOOK:
+			return WorldFocus.new(title, thing, _map.resolve_spawn_marker(thing.id))
+		WorldNearbyThing.Kind.PASSER:
+			return WorldFocus.new(title, thing, _map.traffic.body_for(thing.id))
 		WorldNearbyThing.Kind.NPC:
 			return WorldFocus.new(title, thing, _map.npcs.runtime_body_for_character(thing.id))
 		WorldNearbyThing.Kind.CORPSE:
@@ -872,6 +876,12 @@ func nearby() -> Array[WorldNearbyThing]:
 		var gap: float = distance_to_area(_map.landmark_areas[landmark_id], at)
 		if gap <= NEARBY_REACH:
 			found.append(WorldNearbyThing.new(WorldNearbyThing.Kind.LANDMARK, landmark_id, landmark.display_name, gap))
+	var spot: WorldOutlook = WorldOutlook.at_zone(location.zone_id)
+	if spot != null:
+		var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(spot.point)
+		if marker != null and at.distance_to(marker.global_position) <= NEARBY_REACH:
+			found.append(WorldNearbyThing.new(WorldNearbyThing.Kind.OUTLOOK, spot.point, spot.title, at.distance_to(marker.global_position)))
+	_map.traffic.nearby(found)
 	found.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool: return a.distance < b.distance)
 	return found
 

@@ -598,6 +598,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		var thing: WorldNearbyThing = nearby.target()
 		# Someone is telling the player something line by line and only people stand by:
 		# A is 继续 (DECISIONS「响应性」); the row's button always is.
+		if thing != null and thing.kind == WorldNearbyThing.Kind.PASSER:
+			_passer_key(thing)
+			return
 		if (thing == null or thing.kind == WorldNearbyThing.Kind.NPC) and waits.hurry():
 			return
 		interact()
@@ -623,6 +626,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		if side != null and side.is_visible_in_tree():
 			get_viewport().set_input_as_handled()
 			side.toggle()
+
+
+## Tap for the two actions. Holding E / A calls after this passer only, even if
+## someone else walks closer while the button is down.
+func _passer_key(thing: WorldNearbyThing) -> void:
+	var map: WorldMapController = _session.active_map() as WorldMapController
+	var elapsed: float = 0.0
+	while Input.is_action_pressed(&"interact") and elapsed < 0.25:
+		await get_tree().process_frame
+		if not is_inside_tree() or _session == null or _session.active_map() != map or panel_open() or menu.is_presented() or dialogue_box.is_open():
+			return
+		elapsed += get_process_delta_time()
+	if map != null and nearby.find(thing.id) != null and _session.portable_inventory_available():
+		if elapsed >= 0.25:
+			map.traffic.address(thing.id)
+		elif nearby.choose(thing.id):
+			interact()
 
 
 func _dialogue_key(event: InputEvent) -> void:
