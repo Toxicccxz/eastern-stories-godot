@@ -453,6 +453,9 @@ msgstr ""
 #. native.npc.city_cutpurse gender
 #. native.npc.city_scholar gender
 #. native.npc.city_nuts gender
+#. native.npc.city_storyteller gender
+#. native.npc.city_broker gender
+#. native.npc.city_tea_guest gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -1402,7 +1405,7 @@ msgstr ""
 msgid "绳子 · 拉"
 msgstr ""
 
-#: scenes/world/chuenyu/castle.tscn scenes/world/city/jiulou_house.tscn scenes/world/cloud/duchang_house.tscn scenes/world/cloud/jiyuan_house.tscn scenes/world/cloud/tearoom_house.tscn scenes/world/latemoon/latemoon_manor.tscn scenes/world/snow/snow_inn.tscn data/latemoon/voxel/manor.json
+#: scenes/world/chuenyu/castle.tscn scenes/world/city/inn_hall.tscn scenes/world/city/jiulou_house.tscn scenes/world/cloud/duchang_house.tscn scenes/world/cloud/jiyuan_house.tscn scenes/world/cloud/tearoom_house.tscn scenes/world/latemoon/latemoon_manor.tscn scenes/world/snow/snow_inn.tscn data/latemoon/voxel/manor.json
 msgid "楼梯 · 上楼"
 msgstr ""
 
@@ -1469,8 +1472,7 @@ msgstr ""
 msgid "东 · 玉螺湖村"
 msgstr ""
 
-#. city.door.tea_west name
-#: scenes/world/chuenyu/chuenyu_main.tscn data/city/world.json
+#: scenes/world/chuenyu/chuenyu_main.tscn data/city/voxel/main.json
 msgid "茶馆"
 msgstr ""
 
@@ -1527,7 +1529,7 @@ msgstr ""
 msgid "膳房"
 msgstr ""
 
-#: scenes/world/chuenyu/chuenyu_upstairs.tscn scenes/world/city/city_upstairs.tscn scenes/world/cloud/cloud_duchang_upstairs.tscn scenes/world/cloud/cloud_jiyuan_upstairs.tscn scenes/world/cloud/cloud_tearoom_upstairs.tscn scenes/world/latemoon/latemoon_upper.tscn scenes/world/snow/snow_inn_upstairs.tscn scenes/world/waterfog/waterfog_upstairs.tscn data/cloud/voxel/duchang_upstairs.json data/cloud/voxel/jiyuan_upstairs.json data/cloud/voxel/tearoom_upstairs.json data/latemoon/voxel/upper.json data/snow/voxel/inn_upstairs.json data/waterfog/voxel/upstairs.json
+#: scenes/world/chuenyu/chuenyu_upstairs.tscn scenes/world/city/city_upstairs.tscn scenes/world/city/inn_upstairs.tscn scenes/world/cloud/cloud_duchang_upstairs.tscn scenes/world/cloud/cloud_jiyuan_upstairs.tscn scenes/world/cloud/cloud_tearoom_upstairs.tscn scenes/world/latemoon/latemoon_upper.tscn scenes/world/snow/snow_inn_upstairs.tscn scenes/world/waterfog/waterfog_upstairs.tscn data/cloud/voxel/duchang_upstairs.json data/cloud/voxel/jiyuan_upstairs.json data/cloud/voxel/tearoom_upstairs.json data/latemoon/voxel/upper.json data/snow/voxel/inn_upstairs.json data/waterfog/voxel/upstairs.json
 msgid "楼梯 · 下楼"
 msgstr ""
 
@@ -1578,7 +1580,11 @@ msgid "石板 · 下去"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
-msgid "茶炉 · 喝茶"
+msgid "报栏 · 读报"
+msgstr ""
+
+#: scenes/world/city/city_main.tscn
+msgid "天桥柱子 · 题字"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
@@ -1587,10 +1593,6 @@ msgstr ""
 
 #: scenes/world/city/city_main.tscn
 msgid "车马大店 · 投宿"
-msgstr ""
-
-#: scenes/world/city/city_main.tscn
-msgid "客栈 · 投宿"
 msgstr ""
 
 #: scenes/world/city/city_main.tscn
@@ -1656,8 +1658,9 @@ msgstr ""
 msgid "京师东一门"
 msgstr ""
 
+#. city.garden title
 #. es2:d/city/feiyuan short
-#: scenes/world/city/city_main.tscn data/city/rooms.json
+#: scenes/world/city/city_main.tscn data/common/journal.json data/city/rooms.json
 msgid "废园"
 msgstr ""
 
@@ -1812,6 +1815,10 @@ msgstr ""
 msgid "笔墨"
 msgstr ""
 
+#: scenes/world/city/city_upstairs.tscn
+msgid "粉壁 · 题字"
+msgstr ""
+
 #. es2:d/city/jiulou_2 short
 #: scenes/world/city/city_upstairs.tscn data/city/rooms.json
 msgid "太白酒楼二楼"
@@ -1862,6 +1869,20 @@ msgstr ""
 #. es2:d/city/house1 short
 #: scenes/world/city/house1_house.tscn data/city/rooms.json
 msgid "空房间"
+msgstr ""
+
+#. native:city/inn short
+#: scenes/world/city/inn_hall.tscn data/native/rooms.json
+msgid "西二门客栈"
+msgstr ""
+
+#: scenes/world/city/inn_hall.tscn
+msgid "客栈 · 投宿"
+msgstr ""
+
+#. native:city/guestroom short
+#: scenes/world/city/inn_upstairs.tscn data/native/rooms.json
+msgid "客栈上房"
 msgstr ""
 
 #. city.tavern title
@@ -1939,6 +1960,27 @@ msgstr ""
 #. es2:d/city/shangshu/feiwu short
 #: scenes/world/city/shangshu.tscn data/city/rooms.json
 msgid "废屋"
+msgstr ""
+
+#. native:city/teahouse short
+#: scenes/world/city/tea_hall.tscn data/native/rooms.json
+msgid "西一门茶馆"
+msgstr ""
+
+#: scenes/world/city/tea_hall.tscn
+msgid "邵醒木 · 听书"
+msgstr ""
+
+#: scenes/world/city/tea_hall.tscn
+msgid "钱经手 · 捐官"
+msgstr ""
+
+#: scenes/world/city/tea_hall.tscn
+msgid "茶客 · 搭话"
+msgstr ""
+
+#: scenes/world/city/tea_hall.tscn
+msgid "茶炉 · 喝茶"
 msgstr ""
 
 #. es2:d/city/weapon short
@@ -4140,6 +4182,10 @@ msgstr ""
 msgid "药柜"
 msgstr ""
 
+#: scenes/world/snow/snow_highway.tscn
+msgid "路亭柱子 · 题字"
+msgstr ""
+
 #. name
 #. es2:d/snow/sroad3 short
 #. es2:d/snow/sroad4 short
@@ -4386,6 +4432,10 @@ msgstr ""
 
 #: scenes/world/snow/snow_outdoor.tscn
 msgid "西 · 青石官道"
+msgstr ""
+
+#: scenes/world/snow/snow_postoffice_house.tscn
+msgid "杜宽 · 取信"
 msgstr ""
 
 #: scenes/world/snow/snow_rain_compound.tscn
@@ -13679,6 +13729,10 @@ msgstr ""
 msgid "消息记录"
 msgstr ""
 
+#: ui/world/quest_page.gd
+msgid "江湖履历"
+msgstr ""
+
 #. a quest on the 任务 page once done: {title} its name, {region} where it happened.
 #: ui/world/quest_page.gd
 msgid "{title} · {region} · 已完成"
@@ -15433,6 +15487,7 @@ msgstr ""
 #. native:city/zhenyuan_card unit
 #. native:city/he_letter unit
 #. native:choyin/backstroke_copybook unit
+#. native:city/gazette unit
 #: data/common/items.json data/niling/items.json data/fanfang/items.json data/imperial/items.json data/native/items.json
 msgid "张"
 msgstr ""
@@ -18161,6 +18216,8 @@ msgstr ""
 #. city.tavern region
 #. city.shangshu region
 #. city.token region
+#. city.press region
+#. city.garden region
 #. main.chapter9 region
 #. ending cards.title
 #. city name
@@ -25198,7 +25255,8 @@ msgstr ""
 
 #. quests.target
 #. snow.npc.post_officer name
-#: data/common/quests.json data/snow/npcs.json
+#. snow.postoffice.mail name
+#: data/common/quests.json data/snow/npcs.json data/snow/world.json
 msgid "杜宽"
 msgstr ""
 
@@ -26657,6 +26715,306 @@ msgstr ""
 #. oldpine.south_slope.tassel/whose text
 #: data/common/journal.json
 msgid "陈显祖是二十年前老松岭那队白衣武官里走到半路跑掉的那一个。南坡荒龛后面那半截白缨，多半是他下山时摘下来扔掉的——这只是猜的，没有人能作证。"
+msgstr ""
+
+#. city.press title
+#: data/common/journal.json
+msgid "京师邸报"
+msgstr ""
+
+#. city.press/issue0 text
+#: data/common/journal.json
+msgid "京师各门照旧验令放行。近日入城举子渐多，南门内笔墨又贵了一文。"
+msgstr ""
+
+#. city.press/issue1 text
+#: data/common/journal.json
+msgid "老松岭一带商路有警。各铺递报来往脚程，除去在寨门前耽搁的时辰，一概无误。"
+msgstr ""
+
+#. city.press/issue2 text
+#: data/common/journal.json
+msgid "山中有异，传言纷纭。地方官奉令据实勘报。昨日呈文八百字，未见一字说山。"
+msgstr ""
+
+#. city.press/issue3 text
+#: data/common/journal.json
+msgid "兵部行文各地，重查车马过关簿册。凡墨迹未干而年月久远者，另录一册。"
+msgstr ""
+
+#. city.press/issue4 text
+#: data/common/journal.json
+msgid "北地来使报冰雪。京中暑热，诸公围着那封呈文看了半晌。"
+msgstr ""
+
+#. city.press/issue5 text
+#: data/common/journal.json
+msgid "乔阴府堂鼓已响。各衙门重申，堂鼓须置于百姓够得着的地方。"
+msgstr ""
+
+#. city.press/issue6 text
+#: data/common/journal.json
+msgid "关北工地人名册送到，账上口粮与人数不合。户部请再点一回人。"
+msgstr ""
+
+#. city.press/issue7 text
+#: data/common/journal.json
+msgid "番坊争地事传到京中。译官为一个「界」字争了三日，尚未定议。"
+msgstr ""
+
+#. city.press/issue8 text
+#: data/common/journal.json
+msgid "湖上有变，沿岸各村报平安。报文上水痕尚在，字迹可辨。"
+msgstr ""
+
+#. city.press/issue9 text
+#: data/common/journal.json
+msgid "内廷传谕，旧案重勘。昨日抄报的书手今日又被请去，照原样抄回。"
+msgstr ""
+
+#. city.press/issue10 text
+#: data/common/journal.json
+msgid "岚城书信抵京。驿马换了七匹，封皮上的蜡印一个未损。"
+msgstr ""
+
+#. city.press/issue11 text
+#: data/common/journal.json
+msgid "雪亭驿发下赏银。榜上少了一个名字，榜前倒多了十几个看热闹的。"
+msgstr ""
+
+#. city.press/issue12 text
+#: data/common/journal.json
+msgid "武举新魁已定。校武场外卖弓的铺子连夜换了招牌，都说状元用的是他家的弓。"
+msgstr ""
+
+#. city.press/issue13 text
+#: data/common/journal.json
+msgid "本日又添一位老爷。吏部不曾添椅子，西一门茶馆倒添了一张。"
+msgstr ""
+
+#. city.garden/visited text
+#: data/common/journal.json
+msgid "京师废园里只剩几堵残墙，荒草掩了昔日的门庭。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有个过路人，替个无名无姓的掘了座坟。有人问，碑上刻谁？那人拍拍手上的土，说，底下的认得我就好。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有人上了山，带下来一句话。十里路，八家茶棚，十二张嘴问他。那句话呢？到山脚还在肚里。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有个少年，去时只在山门前留下一双脚印。回来多了一双，深一脚，浅一脚。山上人看了，点了两盏灯。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "庄里那三下鞭子，头一下问胆，第二下问心。第三下呢？接鞭的人没倒，倒是看客手里的茶盅碎了。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "乔阴府门前一面鼓，风吹雨打多少年，不响。来了个赶路的，咚！衙门里十几顶帽子一齐跳了一跳。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有个人进了关北的工地，把人往外领。回来路上，左边点一遍，右边点一遍。少下的人，他比谁都记得清。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "番坊里人挤着人，都说这一刀过不去。偏有个外乡人过了。问他快不快，他说，只听见背后有人抽了口气。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有人往湖底去，伸手一拔。岸上一个打鱼的说，那天水上的月亮，碎了两回。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有个布衣把尚书送进了牢。牢头翻遍了旧簿子，犯人一栏里头，从没写过这么大的官。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有人走到岚城，回头看了一眼。看官，从这里到岚城，得穿破几双鞋？那人说，只记得一路上替我补鞋的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "当铺里能赎衣裳，能赎刀。偏有个人，捧回薄薄一张纸，替旁人赎回了往后的年月。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有趟镖，出了门就有人赌它到不了。等那押镖的往总局门槛上一站，街对面卖烧饼的，一口气收了七注钱。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "虹台散了，茶座里还在争谁的功夫第一。有人指指那张空椅子，说，诸位慢争，人家早就上路啦。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "惊堂木一拍，满堂的茶碗都落回了桌上。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "这几段古书都讲完啦。待我翻翻箱底，再寻些旧本子。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "今儿还没得着新鲜事。您替我往江湖上走一遭？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "隔壁铺的客人翻了个身。说来也怪，乔阴福林酒楼里说火龙将军封了侯，桥上那书生翻了半天县志，偏找不着他回来的那一页。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "窗底有人小声说，乔阴那条砾石路上有块断碑。我拿袖子一擦，露出「姑射山」三个字，头顶就有只鹤叫了一声。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "一个脚夫烫着脚说，青石官道那座路亭，天不亮借我歇过脚。等东方发白再看，柱子上那些字，竟和夜里看的两样。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "有人拿指头在床沿上比画，老松岭南坡，灌木后头，水往石潭里跌。那潭边石壁上的手掌印，比我的大出这么一圈。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "对铺的老头叹道，京师那座废园，当年开席，筷子都是银的。我昨儿从残墙边上过，草长得快够着墙头了。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "楼下有人卸车，惊醒了同屋的车把式。他嘟囔道，青石官道那道车辙，迟早要陷进去一辆大车。得捎根杠子。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老邢的信上画了只车轮，底下歪歪扭扭一行字。车早修好啦。如今我过那段路，总要下车填两锹土。"
+msgstr ""
+
+#. notice
+#: data/common/readings.json
+msgid "有你的信。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "纸里包着一根红线。货郎托人写道，狗还在树下转，我学会绕路啦。红线是那天从树上带下来的，给你缝个平安。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "信没落款。上头只写着，家里的麦子割完了。听见门外有脚步声，我娘已经不用把我往柴堆里推了。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "杜宽翻过一摞信，摇摇头。眼下没有你的。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老爷，您慢走。出城的通令还请照例给小的过过目。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老爷，里边请。今儿要看点什么？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "老爷留步。我们老爷这儿，不论银子的分量。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "状元爷！校武场上那一手，弟兄们还在学呢。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "尚书下了狱？咱们走的是吏部的路。价钱还是老价钱。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "那张缉拿皇叔的告示，总算揭下来了。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "又来揭榜？给你数赏钱，算盘珠子都拨亮了。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "振远的朋友，敢问下趟镖几时往关外走？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "盟主驾到！给楼上擦张干净桌子！"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "这位客官，买笔墨用自己的钱吧？"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「山河行尽，尚欠茶钱。」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「客从风雪来，暂借一檐晴。」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「石上留名易，荒山葬骨难。」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「我来击鼓，谁来听？」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「今日过关，记取关外人。」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客拿筷子敲着碗沿，念道：「一纸功名，一碗茶汤。」这是谁写的？倒像个常出门的人。"
+msgstr ""
+
+#. line
+#: data/common/readings.json
+msgid "茶客往旁边挪了挪，让出半条凳子。出门在外，坐得下就一道坐。"
 msgstr ""
 
 #. guide.start title
@@ -36826,6 +37184,7 @@ msgstr ""
 #. city.eastdoor2.bill act.verb
 #. city.street13.scholar act.verb
 #. city.southdoor.scholar act.verb
+#. city.teahouse.chat act.verb
 #: data/snow/world.json data/oldpine/world.json data/city/world.json
 msgid "搭话"
 msgstr ""
@@ -37247,6 +37606,158 @@ msgstr ""
 #: data/snow/world.json
 msgid ""
 "你现在不渴。条凳上坐着歇了一会儿，灶上的大铁壶咕嘟咕嘟地响。\n"
+msgstr ""
+
+#. snow.postoffice.mail act.verb
+#: data/snow/world.json
+msgid "取信"
+msgstr ""
+
+#. snow.sroad5.ink name
+#: data/snow/world.json
+msgid "路亭柱子"
+msgstr ""
+
+#. snow.sroad5.ink act.verb
+#. city.jiulou_2.ink act.verb
+#. city.bridge.ink act.verb
+#. native.npc.city_tea_guest inquiry topic
+#: data/snow/world.json data/city/world.json data/native/npcs.json
+msgid "题字"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"你留下的字还在。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"山河行尽，尚欠茶钱。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"客从风雪来，暂借一檐晴。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"石上留名易，荒山葬骨难。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"我来击鼓，谁来听？\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"今日过关，记取关外人。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"一纸功名，一碗茶汤。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.text
+#: data/snow/world.json
+msgid "在路亭柱子上留一句什么？"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "山河行尽，尚欠茶钱。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.steps.line
+#. city.jiulou_2.ink act.acts.steps.choose.options.steps.line
+#. city.bridge.ink act.acts.steps.choose.options.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"你提笔写下最后一画，等墨迹慢慢干透。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "客从风雪来，暂借一檐晴。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "石上留名易，荒山葬骨难。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "我来击鼓，谁来听？"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "今日过关，记取关外人。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "一纸功名，一碗茶汤。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.text
+#. city.jiulou_2.ink act.acts.steps.choose.options.text
+#. city.bridge.ink act.acts.steps.choose.options.text
+#: data/snow/world.json data/city/world.json
+msgid "收起笔。"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.choose.options.steps.line
+#. city.jiulou_2.ink act.acts.steps.choose.options.steps.line
+#. city.bridge.ink act.acts.steps.choose.options.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"你想了一想，把笔收回去了。\n"
+msgstr ""
+
+#. snow.sroad5.ink act.acts.steps.line
+#. city.jiulou_2.ink act.acts.steps.line
+#. city.bridge.ink act.acts.steps.line
+#: data/snow/world.json data/city/world.json
+msgid ""
+"还缺一副笔墨。京师南门里有家笔墨铺。\n"
 msgstr ""
 
 #. snow.eroad2.rain_gate.shut lines
@@ -40887,8 +41398,7 @@ msgstr ""
 
 #. cloud.npc.tea_waiter name
 #. cloud.npc.tea_waiter rank_info.respect
-#. native.npc.city_tea_host name
-#: data/cloud/npcs.json data/native/npcs.json
+#: data/cloud/npcs.json
 msgid "茶博士"
 msgstr ""
 
@@ -58361,14 +58871,16 @@ msgid ""
 msgstr ""
 
 #. city.npc.walker inquiry topic
-#: data/city/npcs.json
+#. city.npc.shangshu.guard inquiry topic
+#. native.npc.city_broker inquiry topic
+#: data/city/npcs.json data/native/npcs.json
 msgid "买官"
 msgstr ""
 
 #. city.npc.walker inquiry.买官
 #: data/city/npcs.json
 msgid ""
-"全是那个该死的尚书作的孽。\n"
+"全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
 msgstr ""
 
 #. city.npc.trader chat_msg
@@ -58491,6 +59003,11 @@ msgstr ""
 #: data/city/npcs.json
 msgid ""
 "门房嘿嘿地笑了笑，手里比划着一个数字.\n"
+msgstr ""
+
+#. city.npc.shangshu.guard inquiry.买官
+#: data/city/npcs.json
+msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
 msgstr ""
 
 #. city.npc.shangshu.guard accept_object.say
@@ -62319,20 +62836,56 @@ msgstr ""
 msgid "茶炉"
 msgstr ""
 
-#. city.westdoor1.tea act.acts.steps.short.say
+#. city.westdoor1.tea act.acts.steps.choose.text
+#: data/city/world.json
+msgid "姚添水提起了铜壶。"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "大碗茶（两文）"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.short.say
 #: data/city/world.json
 msgid "两文一碗，小本买卖，概不赊账。"
 msgstr ""
 
-#. city.westdoor1.tea act.acts.steps.emote
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.emote
 #: data/city/world.json
 msgid "收了两文钱，长嘴铜壶一抬，隔着两尺远把茶碗冲了个满，一滴没洒。"
 msgstr ""
 
-#. city.westdoor1.tea act.acts.steps.line
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.line
 #: data/city/world.json
 msgid ""
-"你站在炉边把茶喝了。是茉莉花茶，香得有点冲。\n"
+"你把大碗茶喝了。是茉莉花茶，香得有点冲。\n"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "现沏的好茶（十文）"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.short.say
+#: data/city/world.json
+msgid "好茶得十文。要不来碗大碗的？"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.line
+#: data/city/world.json
+msgid ""
+"一撮新芽在盖碗里立起来。头一口微苦，咽下去，舌根慢慢回了甜。\n"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "先坐坐。"
+msgstr ""
+
+#. city.westdoor1.tea act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "您随意。"
 msgstr ""
 
 #. city.westdoor1.tea act.acts.steps.line
@@ -63086,6 +63639,235 @@ msgstr ""
 #. city.door.brush name
 #: data/city/world.json
 msgid "笔墨铺"
+msgstr ""
+
+#. city.teahouse.broker name
+#. native.npc.city_broker name
+#: data/city/world.json data/native/npcs.json
+msgid "钱经手"
+msgstr ""
+
+#. city.teahouse.broker act.verb
+#: data/city/world.json
+msgid "捐官"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.text
+#: data/city/world.json
+msgid "要把「例监生」挂成称谓吗？会换下眼下的称谓。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "仍用原来的。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "帖子收好，改日要挂再来。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「例监生」。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.title
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/city/world.json
+msgid "例监生"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "往后见了您，可得改口啦。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.text
+#: data/city/world.json
+msgid "要把「八品顶戴」挂成称谓吗？会换下眼下的称谓。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「八品顶戴」。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.title
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/city/world.json
+msgid "八品顶戴"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.text
+#: data/city/world.json
+msgid "要把「员外郎衔」挂成称谓吗？会换下眼下的称谓。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.text
+#: data/city/world.json
+msgid "挂上「员外郎衔」。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.title
+#. city.teahouse.broker act.acts.steps.choose.options.steps.choose.options.steps.title
+#: data/city/world.json
+msgid "员外郎衔"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.say
+#: data/city/world.json
+msgid "走的是吏部的路，价钱照旧。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.text
+#: data/city/world.json
+msgid "只捐个虚衔，不领俸，不当差。帖子只递一回。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "例监生（一百两）"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.short.say
+#: data/city/world.json
+msgid "银子不够，帖子可递不上去。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.deed
+#: data/city/world.json
+msgid "在京师捐了个例监生"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "收讫。往后您就是例监生了。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "八品顶戴（三百两）"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.deed
+#: data/city/world.json
+msgid "在京师捐了个八品顶戴"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "收讫。往后您就是八品顶戴了。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "员外郎衔（八百两）"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.deed
+#: data/city/world.json
+msgid "在京师捐了个员外郎衔"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "收讫。往后您就是员外郎衔了。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "不捐。"
+msgstr ""
+
+#. city.teahouse.broker act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "生意不成，茶还是要喝的。"
+msgstr ""
+
+#. city.teahouse.story name
+#. native.npc.city_storyteller name
+#: data/city/world.json data/native/npcs.json
+msgid "邵醒木"
+msgstr ""
+
+#. city.teahouse.story act.verb
+#. native.npc.city_storyteller inquiry topic
+#: data/city/world.json data/native/npcs.json
+msgid "听书"
+msgstr ""
+
+#. city.teahouse.story act.acts.steps.choose.text
+#: data/city/world.json
+msgid "今儿想听哪一段？"
+msgstr ""
+
+#. city.teahouse.story act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "说一段古书。"
+msgstr ""
+
+#. city.teahouse.story act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "讲讲最近江湖上的事。"
+msgstr ""
+
+#. city.teahouse.story act.acts.steps.choose.options.text
+#: data/city/world.json
+msgid "下回再听。"
+msgstr ""
+
+#. city.teahouse.story act.acts.steps.choose.options.steps.say
+#: data/city/world.json
+msgid "下回请早。"
+msgstr ""
+
+#. city.teahouse.chat name
+#. native.npc.city_tea_guest name
+#: data/city/world.json data/native/npcs.json
+msgid "茶客"
+msgstr ""
+
+#. city.westdoor1.gazette name
+#. city.southdoor.gazette name
+#: data/city/world.json
+msgid "报栏"
+msgstr ""
+
+#. city.westdoor1.gazette act.verb
+#. city.southdoor.gazette act.verb
+#. native:city/gazette act.verb
+#: data/city/world.json data/native/items.json
+msgid "读报"
+msgstr ""
+
+#. city.jiulou_2.ink name
+#: data/city/world.json
+msgid "粉壁"
+msgstr ""
+
+#. city.jiulou_2.ink act.acts.steps.choose.text
+#: data/city/world.json
+msgid "在粉壁上留一句什么？"
+msgstr ""
+
+#. city.bridge.ink name
+#: data/city/world.json
+msgid "天桥柱子"
+msgstr ""
+
+#. city.bridge.ink act.acts.steps.choose.text
+#: data/city/world.json
+msgid "在天桥柱子上留一句什么？"
 msgstr ""
 
 #. chuenyu.npc.flower_seller name
@@ -86259,10 +87041,15 @@ msgstr ""
 msgid "什么包？没有包。走你的路。"
 msgstr ""
 
+#. native.npc.city_tea_host name
+#: data/native/npcs.json
+msgid "姚添水"
+msgstr ""
+
 #. native.npc.city_tea_host long
 #: data/native/npcs.json
 msgid ""
-"茶馆的茶博士，肩上搭一条白手巾，手里一把长嘴铜壶。茶馆里头坐满了等着出城的客人，他把炉子支到了门口，过路的两文钱也能站着喝一碗。\n"
+"姚添水是西一门里的茶博士，白手巾搭在肩上。客人还没放下碗，他的长嘴铜壶已经伸了过来。\n"
 msgstr ""
 
 #. native.npc.city_tea_host chat_msg
@@ -86285,7 +87072,7 @@ msgstr ""
 
 #. native.npc.city_tea_host inquiry.茶
 #: data/native/npcs.json
-msgid "两文一碗，站着喝。里头的座儿今天满了。"
+msgid "大碗的两文，现沏的好茶十文。听书不另算钱。"
 msgstr ""
 
 #. native.npc.city_tea_host inquiry topic
@@ -86296,6 +87083,17 @@ msgstr ""
 #. native.npc.city_tea_host inquiry.西一门
 #: data/native/npcs.json
 msgid "出了这道门往西就是官道。守城的认令牌不认人，没有官府的通令，谁也出不去。"
+msgstr ""
+
+#. native.npc.city_tea_host inquiry topic
+#. native:city/gazette name
+#: data/native/npcs.json data/native/items.json
+msgid "邸报"
+msgstr ""
+
+#. native.npc.city_tea_host inquiry.邸报
+#: data/native/npcs.json
+msgid "门口贴着呢。要捎给人看，我这儿有散张。"
 msgstr ""
 
 #. native.npc.city_tea_granny name
@@ -87032,6 +87830,57 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "一双手熏得乌黑。他拿油纸卷了个尖筒，等着盛栗子。\n"
+msgstr ""
+
+#. native.npc.city_storyteller long
+#: data/native/npcs.json
+msgid ""
+"一领蓝布长衫洗得露了白，袖口却是新接的。邵醒木把一方枣木搁在手边，等最后一只茶碗落桌。\n"
+msgstr ""
+
+#. native.npc.city_storyteller chat_msg
+#: data/native/npcs.json
+msgid ""
+"邵醒木把折扇在掌心里掂了两下。\n"
+msgstr ""
+
+#. native.npc.city_storyteller inquiry.听书
+#: data/native/npcs.json
+msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说真名。"
+msgstr ""
+
+#. native.npc.city_broker long
+#: data/native/npcs.json
+msgid ""
+"钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
+msgstr ""
+
+#. native.npc.city_broker chat_msg
+#: data/native/npcs.json
+msgid ""
+"钱经手用袖口擦去帖子边上一滴茶渍。\n"
+msgstr ""
+
+#. native.npc.city_broker inquiry.买官
+#: data/native/npcs.json
+msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
+msgstr ""
+
+#. native.npc.city_tea_guest long
+#: data/native/npcs.json
+msgid ""
+"这位茶客面前只有一碗白水，瓜子皮却堆起了一座小山。说书人一住口，他就接上了。\n"
+msgstr ""
+
+#. native.npc.city_tea_guest chat_msg
+#: data/native/npcs.json
+msgid ""
+"茶客磕开一粒瓜子，往说书台那边凑了凑。\n"
+msgstr ""
+
+#. native.npc.city_tea_guest inquiry.题字
+#: data/native/npcs.json
+msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
 msgstr ""
 
 #. native:snow/letter_to_chen name
@@ -87848,6 +88697,12 @@ msgid ""
 "纸包里透出焦糖香，栗壳已经裂开了缝。\n"
 msgstr ""
 
+#. native:city/gazette long
+#: data/native/items.json
+msgid ""
+"一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
+msgstr ""
+
 #. tiers.after_hint
 #: data/native/bounties.json
 msgid "等乔阴的案子了结以后"
@@ -88012,6 +88867,24 @@ msgstr ""
 msgid ""
 "坡到了底，黄土路平了。路东一棵歪脖子老槐，树下一座半人高的土地龛，龛檐上压着几块瓦，香炉里的灰是新的。\n"
 "往南不远就是乔阴县城的北门，石牌楼和两只石狮已经看得清清楚楚。回头往北望，这条黄土路穿过松树林，青郁郁地通到山上去。\n"
+msgstr ""
+
+#. native:city/teahouse long
+#: data/native/rooms.json
+msgid ""
+"铜壶嘴上冒着一线白汽。窗下有人夹着帖子说话，几张茶桌一圈圈朝着北边的书案，案上一块枣木，磨得油亮。靠门的炉子上煨着一壶浓茶。\n"
+msgstr ""
+
+#. native:city/inn long
+#: data/native/rooms.json
+msgid ""
+"柜上摊着一本发了毛的店簿，门边堆着关外来的行李。几条腿脚不齐的板凳围着饭桌，西北角一架木梯通往楼上，踩上去便吱呀响。\n"
+msgstr ""
+
+#. native:city/guestroom long
+#: data/native/rooms.json
+msgid ""
+"窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n"
 msgstr ""
 
 #: data/common/outlooks.json

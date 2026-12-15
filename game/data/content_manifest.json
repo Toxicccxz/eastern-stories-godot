@@ -12,6 +12,7 @@
 		"common/npcs.json",
 		"common/quests.json",
 		"common/journal.json",
+		"common/readings.json",
 		"common/progression.json",
 		"common/codex.json",
 		"common/opening.json",

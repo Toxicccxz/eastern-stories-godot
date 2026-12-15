@@ -10,7 +10,7 @@ extends BoxContainer
 ## above it. Only what was walked is drawn: a step not reached yet never shows.
 ## What it lists is what the columns listed (任务系统; StoryQuestLog.shown, JournalLog.shown).
 
-enum Kind { QUEST, CHAIN, TASK, LEFT, LOG }
+enum Kind { QUEST, CHAIN, TASK, LEFT, DEEDS, LOG }
 
 # TRANSLATORS: the 任务 page before any quest began or story entry was recorded.
 const NOTHING_YET: String = "你还没有记下什么江湖见闻。"
@@ -20,6 +20,7 @@ const LEFT_BEHIND: String = "留在路上的"
 const LOG_TITLE: String = "消息记录"
 const KEY_TASK: String = "task"
 const KEY_LEFT: String = "left"
+const KEY_DEEDS: String = "deeds"
 const KEY_LOG: String = "log"
 const FOLD_OVER: String = "over"
 const FOLD_CHAINS: String = "chains"
@@ -223,7 +224,7 @@ func _default_key() -> String:
 		return "quest:%s" % tracked.quest_id
 	var first: String = ""
 	for item: Item in _items:
-		if item.kind == Kind.LOG:
+		if item.kind in [Kind.LOG, Kind.DEEDS]:
 			continue
 		if not item.over:
 			return item.key
@@ -246,6 +247,21 @@ func _signed() -> String:
 
 ## The list, the log's row always its last.
 func _fill_items(items: Array[Item]) -> void:
+	if _state != null and not _state.deeds.is_empty():
+		var history := Item.new()
+		history.kind = Kind.DEEDS
+		history.key = KEY_DEEDS
+		history.title = tr("江湖履历")
+		var catalog: ContentCatalog = GameContent.catalog()
+		for deed: DeedLog.Deed in _state.deeds:
+			var zone: ZoneDefinition = catalog.zone(deed.where)
+			var names: Array[String] = []
+			for id: StringName in deed.seen_by:
+				var npc: NpcDefinition = catalog.npc(id)
+				if npc != null and not names.has(tr(npc.display_name)):
+					names.append(tr(npc.display_name))
+			history.lines.append(DeedLog.told_line(deed, "" if zone == null else tr(zone.display_name), names))
+		items.append(history)
 	var log := Item.new()
 	log.kind = Kind.LOG
 	log.key = KEY_LOG
@@ -339,6 +355,10 @@ func _read_out() -> Array[String]:
 		if not part.is_empty():
 			lines.append(tr(StoryQuestDefinition.LINE_TITLES[line]))
 			lines.append_array(part)
+	var history: Item = _item(KEY_DEEDS)
+	if history != null:
+		lines.append(history.title)
+		lines.append_array(history.lines)
 	for at: int in lines.size():
 		lines[at] = ShownText.of(lines[at])
 	return lines
@@ -519,6 +539,8 @@ func _build_index() -> void:
 		match item.kind:
 			Kind.LEFT:
 				left = item
+			Kind.DEEDS:
+				pass
 			Kind.LOG:
 				log = item
 			Kind.CHAIN:
@@ -567,6 +589,8 @@ func _build_index() -> void:
 		if open:
 			for item: Item in chains:
 				_add_row(item)
+	if _item(KEY_DEEDS) != null:
+		_add_row(_item(KEY_DEEDS))
 	if log != null:
 		_add_row(log, _foot)
 	for key: String in _rows:

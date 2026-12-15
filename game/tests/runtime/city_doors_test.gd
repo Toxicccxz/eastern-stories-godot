@@ -14,9 +14,9 @@ const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const Finance := preload("res://tests/runtime/snow_finance_test.gd")
 const CITY: StringName = &"city.main"
 const N: String = "native.npc.city_"
-const SHOPS: Array[String] = ["tea_west", "sundry", "sauce", "drug", "noodle", "book", "cake", "smithy", "tea_south", "pawn", "brush"]
+const SHOPS: Array[String] = ["sundry", "sauce", "drug", "noodle", "book", "cake", "smithy", "tea_south", "pawn", "brush"]
 const KEEPERS: Array[String] = ["tea_host", "tea_granny", "sundry_keeper", "carters_boy", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "inn_boy", "pawn_clerk", "brush_keeper"]
-const HOMERS: Array[String] = ["tea_host", "sundry_keeper", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "pawn_clerk", "brush_keeper"]
+const HOMERS: Array[String] = ["sundry_keeper", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "pawn_clerk", "brush_keeper"]
 const BILL: String = "city.main/bill"
 const SEAL: String = "city.main/seal"
 const THIEF: String = "city.main/thief"
@@ -45,7 +45,7 @@ func _test_data() -> void:
 		if service.kind == &"knock":
 			knocks.append(service)
 			_check(catalog.door_answers(service.knock.answers_id) != null and catalog.zone(service.zone_id).map_id == CITY, "%s has its table" % service.service_id)
-	_check(knocks.size() == 27, "27 doors answer a knock (14 houses, the temple's two, 11 shops): %d" % knocks.size())
+	_check(knocks.size() == 26, "26 doors answer a knock (14 houses, the temple's two, 10 shops): %d" % knocks.size())
 	for table_id: StringName in [&"door.house", &"door.shop", &"door.temple"]:
 		var table: DoorAnswerTable = catalog.door_answers(table_id)
 		_check(table != null and not table.again_say.is_empty() and table.answers.size() >= 2 and table.answers[-1].phases.is_empty() and table.answers[-1].when == null, "%s: an answer for every hour" % table_id)
@@ -59,7 +59,7 @@ func _test_data() -> void:
 		_check(door != null and (door.keeper_spawn_id.is_empty() == (shop in ["smithy", "tea_south"])), "%s: a keeper's door (smithy sealed, tea outside all night)" % shop)
 	_check(catalog.service(&"city.door.drug").knock.serves() and not catalog.service(&"city.door.book").knock.serves(), "the 药铺 sells through its door; the 书铺 does not")
 	_check(catalog.service(&"city.street12.hockshop").kind == &"hockshop" and catalog.service(&"city.street12.hockshop").keeper_spawn_id == &"native.city.street12.pawn_clerk", "the 当铺's counter is the 朝奉's")
-	_check(catalog.vendor(&"native.vendor.city_drug_keeper").goods_keys().size() == 2 and catalog.vendor(&"native.vendor.city_book_keeper").goods_keys().size() == 3, "the 药铺's two drugs, the 书铺's three books")
+	_check(catalog.vendor(&"native.vendor.city_drug_keeper").goods_keys().size() == 2 and catalog.vendor(&"native.vendor.city_book_keeper").goods_keys().size() == 4, "the 药铺's two drugs, the 书铺's three books and 邸报")
 	var gate: RoomDefinition = catalog.room(&"es2:d/city/westdoor1")
 	_check(gate.long.contains("护国寺") and not gate.long.contains("大相国寺"), "westdoor1.c names the temple 护国寺, as the three streets round it do")
 	var table: RoadHappeningTable = catalog.road_table_for_map(CITY)
@@ -83,7 +83,7 @@ func _test_day(tree: SceneTree, session: WorldSessionController) -> void:
 	var state: CharacterState = session.player_runtime().state
 	var ui: SharedGameplayUI = session.shared_ui()
 	session.wait_until_phase([&"morning"])
-	var map: WorldMapController = await _enter(tree, session, &"city.westdoor1", &"city.westdoor1.tea_host.1")
+	var map: WorldMapController = await _enter(tree, session, &"city.westdoor1", &"city.westdoor1.teahouse_return")
 	_check(map != null and session.active_map_id() == CITY and session.day_phase_id() == &"morning", "in 京师 of a morning")
 	if map == null:
 		return
@@ -140,7 +140,11 @@ func _test_day(tree: SceneTree, session: WorldSessionController) -> void:
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 400, &"000-test-city-coins") # TEST-ONLY
 	var coins: int = _value(session)
 	state.recovery.water = 0
-	await _use(tree, map, &"city.westdoor1.tea", &"city.westdoor1")
+	map = await _enter(tree, session, &"city.teahouse", &"city.teahouse.entry")
+	await _use(tree, map, &"city.westdoor1.tea", &"city.teahouse", false)
+	_check(await _choose(tree, ui, "大碗茶"), "choose the two-wen bowl")
+	_close_box(ui)
+	map = await _enter(tree, session, &"city.street12", &"city.street12.pawn_clerk.1")
 	_check(state.recovery.water == 30 and _value(session) == coins - 2 and _said(_recent(ui, 6), "茉莉花茶"), "两文 a bowl at the 西一门")
 	state.recovery.water = 0
 	await _use(tree, map, &"city.street12.tea", &"city.street12")
@@ -220,7 +224,8 @@ func _test_night(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(state != null, "awake")
 	session.wait_until_phase([&"midnight"])
 	coins = _value(session)
-	await _use(tree, map, &"city.westdoor2.lodge", &"city.westdoor2", false)
+	map = await _enter(tree, session, &"city.inn", &"city.inn.entry")
+	await _use(tree, map, &"city.westdoor2.lodge", &"city.inn", false)
 	_check(await _choose(tree, ui, "「住。」"), "the inn still takes guests at midnight")
 	_close_box(ui)
 	await _settle(tree)
@@ -502,7 +507,8 @@ func _test_route(tree: SceneTree) -> void:
 # ------------------------------------------------------------------------------------------------
 
 func _keeper(session: WorldSessionController, key: String) -> NpcRuntimeState:
-	var map: WorldMapController = session.world_map_of(CITY)
+	var inside: Dictionary = {"tea_host": &"city.tea_hall", "inn_boy": &"city.inn_hall"}
+	var map: WorldMapController = session.world_map_of(inside.get(key, CITY))
 	if map == null:
 		return null
 	for npc: NpcRuntimeState in map.resident_npcs():

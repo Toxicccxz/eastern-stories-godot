@@ -85,7 +85,7 @@ var passed_mark: String:
 var npc_id: StringName
 ## not_family: the family (a families.json ID) whose members may pass.
 var family_id: StringName
-## not_family: one who holds this saved mark passes too (empty: only the family).
+## not_family, no_mark: one who holds this saved mark passes too (empty: only the family).
 var unless_mark: String = ""
 var lines: Array[String] = []
 var pass_lines: Array[String] = []
@@ -176,7 +176,7 @@ func refuses(leaver: Leaver, present: bool) -> bool:
 		Condition.ASK:
 			return leaver.gender != unless_gender
 		Condition.NO_MARK:
-			return int(leaver.marks.get(mark, 0)) == 0 and (present_npc_id.is_empty() or present)
+			return int(leaver.marks.get(mark, 0)) == 0 and (unless_mark.is_empty() or int(leaver.marks.get(unless_mark, 0)) == 0) and (present_npc_id.is_empty() or present)
 		Condition.ALWAYS:
 			return true
 		Condition.HELD:
@@ -189,7 +189,7 @@ func refuses(leaver: Leaver, present: bool) -> bool:
 
 ## {id, room, from_zone, to_zone, when, lines: [line], pass_lines?: [line], legacy_source}
 ## and per `when`: weapon_in_hand {present: npc id}, combat_exp_below {value},
-## not_apprentice_of {npc}, not_family {family, unless_mark?}, kar_slip {value}, no_mark {mark, present?}, always, held {present, temp}, tries {temp, value, point}, never (pass_lines only),
+## not_apprentice_of {npc}, not_family {family, unless_mark?}, kar_slip {value}, no_mark {mark, present?, unless_mark?}, always, held {present, temp}, tries {temp, value, point}, never (pass_lines only),
 ## ask {unless_gender, ask, choice, point; no lines}, takes_back {item, temp | items, taken:
 ## [NpcLine record], without: [line]; no lines}.
 static func from_record(reader: ContentRecordReader) -> ZoneExitRuleDefinition:
@@ -228,6 +228,7 @@ static func from_record(reader: ContentRecordReader) -> ZoneExitRuleDefinition:
 			rule.unless_mark = reader.text("unless_mark")
 		Condition.NO_MARK:
 			rule.mark = reader.required_text("mark")
+			rule.unless_mark = reader.text("unless_mark")
 			if reader.is_text("present"):
 				rule.present_npc_ids.append(StringName(reader.text("present")))
 			else:

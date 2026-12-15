@@ -1,6 +1,6 @@
 extends RefCounted
 
-## 京师 (d/city, u/cp): fifty-five rooms on twelve maps — the 北驿道 south of 玉螺湖村's 三叉路口, the
+## 京师 (d/city, u/cp): sixty-one rooms on sixteen maps — the 北驿道 south of 玉螺湖村's 三叉路口, the
 ## city's streets inside its walls, each building and 尚书府 on a map of its own (the remap), the
 ## 太白酒楼's upper floor, the 院墙 and the 地下密室; 第九章 A opened 相国府 (its yard, hall and study) and
 ## put two 禁军 before the 午门 and the 武考's people on the 校武场 (these only from the ninth chapter). The
@@ -18,6 +18,7 @@ const MAPS: Dictionary = {
 	&"city.main": 33, &"city.bank_house": 1, &"city.weapon_house": 1, &"city.biaoju_house": 1, &"city.cloth_house": 1,
 	&"city.jiulou_house": 1, &"city.boots_house": 1, &"city.house1_house": 1, &"city.upstairs": 1, &"city.shangshu": 12,
 	&"city.wall_top": 1, &"city.cellar": 1, &"city.xiangguo": 3,
+	&"city.tea_hall": 1, &"city.inn_hall": 1, &"city.inn_upstairs": 1,
 }
 const GUARD: StringName = &"city.npc.guard"
 const WAITER: StringName = &"city.npc.waiter"
@@ -29,7 +30,8 @@ const PEOPLE: Dictionary = {
 	&"city.street16": {&"native.npc.city_sundry_keeper": 1, &"native.npc.city_carters_boy": 1, &"city.npc.trader2": 1},
 	&"city.bank": {&"city.npc.microsof": 1},
 	&"city.weapon": {&"city.npc.weaponor": 1},
-	&"city.westdoor1": {GUARD: 3, &"native.npc.city_tea_host": 1},
+	&"city.westdoor1": {GUARD: 3},
+	&"city.teahouse": {&"native.npc.city_tea_host": 1, &"native.npc.city_broker": 1, &"native.npc.city_storyteller": 1, &"native.npc.city_tea_guest": 1},
 	&"city.street14": {&"native.npc.city_drug_keeper": 1, &"native.npc.city_noodle_man": 1},
 	&"city.street8": {&"snow.npc.scavenger": 1},
 	&"city.street9": {&"snow.npc.scavenger": 1},
@@ -41,7 +43,8 @@ const PEOPLE: Dictionary = {
 	&"city.xiangguo_gate": {&"native.npc.city_book_keeper": 1},
 	&"city.street4": {&"city.npc.walker": 1, &"city.npc.trader": 1, &"native.npc.city_cake_woman": 1},
 	&"city.boots": {&"city.npc.shoer": 1},
-	&"city.westdoor2": {GUARD: 3, &"native.npc.city_inn_boy": 1},
+	&"city.westdoor2": {GUARD: 3},
+	&"city.inn": {&"native.npc.city_inn_boy": 1},
 	&"city.street12": {&"native.npc.city_tea_granny": 1, &"native.npc.city_pawn_clerk": 1},
 	&"city.street10": {&"city.npc.trader3": 1},
 	&"city.street13": {&"snow.npc.scavenger": 1},
@@ -86,7 +89,7 @@ func _test_data() -> void:
 		if String(zone.zone_id).begins_with("city."):
 			maps[zone.map_id] = maps.get(zone.map_id, 0) + 1
 			_check(zone.room_ids().size() == 1 and catalog.room(zone.room_ids()[0]) != null, "%s: one room" % zone.zone_id)
-	_check(maps == MAPS, "fifty-five rooms on the streets', each building's and 尚书府's own (the remap), the upper floor's, the wall's and the cellar's maps: %s" % maps)
+	_check(maps == MAPS, "sixty-one rooms on the streets', each building's and 尚书府's own (the remap), the upper floor's, the wall's and the cellar's maps: %s" % maps)
 	_check(catalog.region(&"city").display_name == "京师", "the region is 京师")
 	_check(catalog.room(&"es2:d/city/bank").no_fight, "the 旺金钱庄 is no_fight")
 	_check(catalog.landmark(&"city.eastdoor2.landmark.notice").description == "布告上写著：辑拿要犯----於兰天武。\n", "the 东二门's notice: 於兰天武")
@@ -96,6 +99,9 @@ func _test_data() -> void:
 	_check(up.size() == 1 and up[0].mark == "酒楼" and up[0].present_npc_id == WAITER, "the stairs: marks/酒楼 while the 店小二 stands there")
 	var leaver := ZoneExitRuleDefinition.Leaver.new()
 	_check(up[0].refuses(leaver, true) and not up[0].refuses(leaver, false), "without the mark: refused only with the 店小二 there")
+	leaver.marks["捐了官"] = 1
+	_check(not up[0].refuses(leaver, true), "the waiter honours rank without a tip")
+	leaver.marks.clear()
 	leaver.marks["酒楼"] = 1
 	_check(not up[0].refuses(leaver, true), "with the mark: up")
 	for gate: StringName in GATES:

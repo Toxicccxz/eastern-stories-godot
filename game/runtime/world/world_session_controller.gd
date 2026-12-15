@@ -682,6 +682,8 @@ func _phase_turned() -> void:
 	var map: WorldMapController = active_map() as WorldMapController
 	if map != null and map.is_inside_tree() and map.is_map_initialized() and not _transitioning:
 		WorldStoryPresence.stage(self, map, true)
+		var idle: NpcIdleTuning = GameContent.catalog().pacing().npc_idle
+		place_lodgers(map, idle.enabled and idle.night_home and idle.night_phases.has(day_phase_id()), true)
 
 
 func _refresh_streets() -> void:
@@ -2384,6 +2386,40 @@ func bring_npc_onto(npc: NpcRuntimeState, source: WorldMapController, destinatio
 		return false
 	var near: Vector2 = destination.runtime_player_body().global_position
 	return _move_npc(npc, source, destination, location, _clear_spot(destination, zone_id, near))
+
+
+## On entering either end of a night's journey, or when the hour brings someone onto
+## the active map. On a visible departure, the usual street walk takes them to the door.
+func place_lodgers(here: WorldMapController, night: bool, arrivals_only: bool = false) -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	for spawn: NpcSpawnDefinition in catalog.lodgers():
+		var indoors: StringName = catalog.zone(spawn.night_zone).map_id
+		var due: bool = night and WorldMapNpcIdle.goes_home_at_night(spawn, catalog.pacing())
+		var target: StringName = indoors if due else spawn.map_id
+		var from_id: StringName = spawn.map_id if due else indoors
+		if here.map_id() != target and (arrivals_only or here.map_id() != from_id):
+			continue
+		var source: WorldMapController = world_map_of(from_id)
+		if source == null:
+			continue
+		for point: StringName in spawn.spawn_point_ids():
+			var npc: NpcRuntimeState = source.npcs.npc_at_point(point)
+			if npc != null and source.npc_idle.free_to_leave(npc):
+				change_lodging(npc, source, spawn)
+
+
+func change_lodging(npc: NpcRuntimeState, source: WorldMapController, spawn: NpcSpawnDefinition) -> bool:
+	if source.map_id() != spawn.map_id:
+		return send_npc_home(npc, source)
+	var catalog: ContentCatalog = GameContent.catalog()
+	var inn: WorldMapController = world_map_of(catalog.zone(spawn.night_zone).map_id)
+	if inn == null:
+		return false
+	var door: WorldSpawnMarker2D = inn.resolve_spawn_marker(catalog.map(inn.map_id()).entry_spawn_id)
+	var location: WorldLocationState = inn.location_for_zone(spawn.night_zone)
+	if door == null or location == null:
+		return false
+	return _move_npc(npc, source, inn, location, _clear_spot(inn, spawn.night_zone, door.global_position))
 
 
 ## An NPC leaves `source` for `destination` (its record, body and all); when it cannot come

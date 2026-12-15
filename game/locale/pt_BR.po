@@ -30369,8 +30369,8 @@ msgstr "O transeunte suspira: \"O imperador é novo demais, e a corte deixa esse
 msgid "买官"
 msgstr "Compra de cargos"
 
-msgid "全是那个该死的尚书作的孽。\n"
-msgstr "Tudo isso é culpa daquele maldito ministro."
+#~ msgid "全是那个该死的尚书作的孽。\n"
+#~ msgstr "Tudo isso é culpa daquele maldito ministro."
 
 msgid "什么世道，几个臭钱就可以买官作。\n"
 msgstr "Que mundo é este, em que umas moedas fedorentas compram um cargo!"
@@ -47502,8 +47502,8 @@ msgstr "Dois wen a tigela. O negócio é pequeno, não vendemos fiado."
 msgid "收了两文钱，长嘴铜壶一抬，隔着两尺远把茶碗冲了个满，一滴没洒。"
 msgstr " recebe os dois wen, ergue a chaleira de cobre de bico comprido e, a dois pés de distância, enche a tigela até a borda sem derramar uma gota."
 
-msgid "你站在炉边把茶喝了。是茉莉花茶，香得有点冲。\n"
-msgstr "Você toma o chá de pé junto ao fogão. É chá de jasmim, com um perfume até forte demais.\n"
+#~ msgid "你站在炉边把茶喝了。是茉莉花茶，香得有点冲。\n"
+#~ msgstr "Você toma o chá de pé junto ao fogão. É chá de jasmim, com um perfume até forte demais.\n"
 
 msgid "你现在不渴。茶博士冲你点了点头，接着招呼别的客人。\n"
 msgstr "Você não está com sede agora. O moço do chá acena com a cabeça e continua atendendo os outros fregueses.\n"
@@ -47901,8 +47901,8 @@ msgstr "Loja de chá"
 msgid "笔墨铺"
 msgstr "Loja de pincéis e tinta"
 
-msgid "茶馆的茶博士，肩上搭一条白手巾，手里一把长嘴铜壶。茶馆里头坐满了等着出城的客人，他把炉子支到了门口，过路的两文钱也能站着喝一碗。\n"
-msgstr "O moço da casa de chá traz uma toalha branca no ombro e uma chaleira de cobre de bico comprido na mão. Os viajantes que esperam para sair da cidade ocupam todos os lugares lá dentro. Ele armou o fogão à porta e por dois wen até quem está de passagem pode tomar uma tigela de pé.\n"
+#~ msgid "茶馆的茶博士，肩上搭一条白手巾，手里一把长嘴铜壶。茶馆里头坐满了等着出城的客人，他把炉子支到了门口，过路的两文钱也能站着喝一碗。\n"
+#~ msgstr "O moço da casa de chá traz uma toalha branca no ombro e uma chaleira de cobre de bico comprido na mão. Os viajantes que esperam para sair da cidade ocupam todos os lugares lá dentro. Ele armou o fogão à porta e por dois wen até quem está de passagem pode tomar uma tigela de pé.\n"
 
 msgid "茶博士把长嘴铜壶在手里转了个圈，壶嘴点了三点。\n"
 msgstr "O moço do chá gira a chaleira de cobre na mão e faz três acenos com o bico comprido.\n"
@@ -47913,8 +47913,8 @@ msgstr "O moço do chá olha para o portão da cidade: \"Hoje sai mais gente do 
 msgid "茶博士拿白手巾擦了擦炉边的茶碗。\n"
 msgstr "O moço do chá passa a toalha branca nas tigelas junto ao fogão.\n"
 
-msgid "两文一碗，站着喝。里头的座儿今天满了。"
-msgstr "Dois wen a tigela, para tomar de pé. Hoje não sobrou um lugar lá dentro."
+#~ msgid "两文一碗，站着喝。里头的座儿今天满了。"
+#~ msgstr "Dois wen a tigela, para tomar de pé. Hoje não sobrou um lugar lá dentro."
 
 msgid "西一门"
 msgstr "Primeiro Portão Oeste"
@@ -48671,3 +48671,492 @@ msgstr "O sino da manhã do Templo Huguo espanta os pardais dos beirais."
 
 msgid "城楼上暮鼓响了，街边的灯笼一盏盏亮起来。"
 msgstr "Na torre do portão soam os tambores do entardecer. As lanternas da rua se acendem uma a uma."
+
+msgid "京师邸报"
+msgstr "Gazeta da Capital"
+
+msgid "京师各门照旧验令放行。近日入城举子渐多，南门内笔墨又贵了一文。"
+msgstr "Os portões da Capital continuam a exigir o passe de praxe. Chegam cada vez mais candidatos aos exames. Do lado de dentro do Portão Sul, pincel e tinta subiram mais um wen."
+
+msgid "老松岭一带商路有警。各铺递报来往脚程，除去在寨门前耽搁的时辰，一概无误。"
+msgstr "Alerta na rota dos mercadores da Serra dos Pinheiros Velhos. As postas informam que, descontada a espera à porta da fortaleza, ninguém se atrasou."
+
+msgid "山中有异，传言纷纭。地方官奉令据实勘报。昨日呈文八百字，未见一字说山。"
+msgstr "Correm mil versões dos estranhos acontecimentos na montanha. As autoridades locais receberam ordem de apurar os fatos e dar parte. Das oitocentas palavras do relatório de ontem, nem uma sobre a montanha."
+
+msgid "兵部行文各地，重查车马过关簿册。凡墨迹未干而年月久远者，另录一册。"
+msgstr "O Ministério da Guerra manda rever os registros de carroças e cavalos que cruzaram o passo. Os lançamentos de data antiga e tinta fresca vão para um livro à parte."
+
+msgid "北地来使报冰雪。京中暑热，诸公围着那封呈文看了半晌。"
+msgstr "Um emissário do norte anuncia gelo e neve. Com o calor que faz na Capital, os senhores passaram um bom tempo debruçados sobre o relatório."
+
+msgid "乔阴府堂鼓已响。各衙门重申，堂鼓须置于百姓够得着的地方。"
+msgstr "Soou o tambor da prefeitura de Sombra Alta. Lembra-se a todas as repartições que o tambor das petições deve ficar ao alcance do povo."
+
+msgid "关北工地人名册送到，账上口粮与人数不合。户部请再点一回人。"
+msgstr "Chegou a lista dos trabalhadores das obras do Norte do Passo. O número de rações não bate com o de bocas. O Ministério da Fazenda pede que contem as bocas outra vez."
+
+msgid "番坊争地事传到京中。译官为一个「界」字争了三日，尚未定议。"
+msgstr "Chegam à Capital notícias da disputa de terras no Bairro Estrangeiro. Os intérpretes já discutem a palavra \"divisa\" há três dias. Ainda não chegaram a um acordo."
+
+msgid "湖上有变，沿岸各村报平安。报文上水痕尚在，字迹可辨。"
+msgstr "Algo mudou no lago. As aldeias da margem dão notícia de que tudo vai bem. Ainda há manchas de água no papel, mas dá para ler a letra."
+
+msgid "内廷传谕，旧案重勘。昨日抄报的书手今日又被请去，照原样抄回。"
+msgstr "O palácio manda reabrir um processo antigo. Hoje chamaram de novo o escrivão que ontem copiou o aviso, para passar tudo a limpo como estava antes."
+
+msgid "岚城书信抵京。驿马换了七匹，封皮上的蜡印一个未损。"
+msgstr "Chegou à Capital uma carta da Cidade do Vento. Trocaram de cavalo de posta sete vezes. Nem um selo de lacre quebrado."
+
+msgid "雪亭驿发下赏银。榜上少了一个名字，榜前倒多了十几个看热闹的。"
+msgstr "A Posta do Pavilhão da Neve pagou uma recompensa. Um nome a menos no quadro de avisos, uma dúzia de curiosos a mais na frente dele."
+
+msgid "武举新魁已定。校武场外卖弓的铺子连夜换了招牌，都说状元用的是他家的弓。"
+msgstr "Já se sabe quem venceu o exame militar. As lojas de arcos junto ao Pátio de armas trocaram as placas da noite para o dia. Todas juram que quem venceu usou um arco de lá."
+
+msgid "本日又添一位老爷。吏部不曾添椅子，西一门茶馆倒添了一张。"
+msgstr "Hoje temos mais uma excelência. O Ministério das Nomeações não pôs cadeira nova. Já a casa de chá do Primeiro Portão Oeste pôs uma."
+
+msgid "京师废园里只剩几堵残墙，荒草掩了昔日的门庭。"
+msgstr "No Jardim em ruínas da Capital só restavam alguns muros quebrados. O mato cobria a entrada de outrora."
+
+msgid "有个过路人，替个无名无姓的掘了座坟。有人问，碑上刻谁？那人拍拍手上的土，说，底下的认得我就好。"
+msgstr "Um viajante abriu uma cova para um desconhecido. \"Que nome vai gravar na lápide?\", perguntaram. Ele bateu as mãos para tirar a terra. \"Basta que quem está lá embaixo saiba quem eu sou.\""
+
+msgid "有人上了山，带下来一句话。十里路，八家茶棚，十二张嘴问他。那句话呢？到山脚还在肚里。"
+msgstr "Alguém subiu a montanha e desceu com um segredo. Dez li de estrada, oito barracas de chá, doze bocas a perguntar. E o segredo? Chegou ao pé da montanha bem guardado."
+
+msgid "有个少年，去时只在山门前留下一双脚印。回来多了一双，深一脚，浅一脚。山上人看了，点了两盏灯。"
+msgstr "Na ida, um jovem deixou um único rastro de pegadas diante do portão da montanha. Na volta havia outro, um passo fundo, outro leve. O pessoal lá de cima viu e acendeu duas lamparinas."
+
+msgid "庄里那三下鞭子，头一下问胆，第二下问心。第三下呢？接鞭的人没倒，倒是看客手里的茶盅碎了。"
+msgstr "Três chicotadas na propriedade. A primeira põe a coragem à prova, a segunda, o coração. E a terceira? Quem recebeu a chicotada ficou de pé. O que se quebrou foi a xícara na mão de um curioso."
+
+msgid "乔阴府门前一面鼓，风吹雨打多少年，不响。来了个赶路的，咚！衙门里十几顶帽子一齐跳了一跳。"
+msgstr "Anos de chuva e vento, e o tambor à porta da prefeitura de Sombra Alta, mudo. Passou um viajante e bum! Lá dentro uma dúzia de chapéus de mandarim deu um pulo ao mesmo tempo."
+
+msgid "有个人进了关北的工地，把人往外领。回来路上，左边点一遍，右边点一遍。少下的人，他比谁都记得清。"
+msgstr "Alguém entrou nas obras do Norte do Passo e foi tirando gente de lá. Na volta, contou o pessoal da esquerda, depois o da direita. Ninguém se lembrava tão bem de quem faltava."
+
+msgid "番坊里人挤着人，都说这一刀过不去。偏有个外乡人过了。问他快不快，他说，只听见背后有人抽了口气。"
+msgstr "No Bairro Estrangeiro não cabia mais ninguém. Todos diziam que não havia como passar por aquela lâmina. Pois um forasteiro passou. Perguntaram se o golpe tinha sido rápido. \"Só ouvi alguém prender o fôlego atrás de mim.\""
+
+msgid "有人往湖底去，伸手一拔。岸上一个打鱼的说，那天水上的月亮，碎了两回。"
+msgstr "Alguém desceu ao fundo do lago, estendeu a mão e deu um puxão. Um pescador da margem diz que naquele dia a lua na água se partiu duas vezes."
+
+msgid "有个布衣把尚书送进了牢。牢头翻遍了旧簿子，犯人一栏里头，从没写过这么大的官。"
+msgstr "Uma pessoa do povo pôs o ministro na cadeia. O carcereiro folheou os livros antigos. Na coluna dos presos, nunca tinha escrito um cargo tão alto."
+
+msgid "有人走到岚城，回头看了一眼。看官，从这里到岚城，得穿破几双鞋？那人说，只记得一路上替我补鞋的人。"
+msgstr "Um viajante chegou à Cidade do Vento e olhou para trás. Digam, quantos pares de sapatos se gastam daqui até a Cidade do Vento? \"Só me lembro de quem remendou meus sapatos pelo caminho.\""
+
+msgid "当铺里能赎衣裳，能赎刀。偏有个人，捧回薄薄一张纸，替旁人赎回了往后的年月。"
+msgstr "Na casa de penhores dá para resgatar roupas, dá para resgatar um sabre. Pois houve quem voltasse com uma simples folha de papel e resgatasse para outra pessoa todos os anos que ela ainda tinha pela frente."
+
+msgid "有趟镖，出了门就有人赌它到不了。等那押镖的往总局门槛上一站，街对面卖烧饼的，一口气收了七注钱。"
+msgstr "Mal a carga saiu, já tinha gente apostando que não ia chegar. Quando o guarda da escolta pisou na soleira da sede, o padeiro do outro lado da rua recebeu sete apostas de uma vez."
+
+msgid "虹台散了，茶座里还在争谁的功夫第一。有人指指那张空椅子，说，诸位慢争，人家早就上路啦。"
+msgstr "O Terraço do Arco-Íris se esvaziou e na casa de chá ainda discutiam quem tinha o melhor kung fu. Alguém apontou para uma cadeira vazia. \"Discutam à vontade, senhores. Quem venceu já vai longe.\""
+
+msgid "惊堂木一拍，满堂的茶碗都落回了桌上。"
+msgstr "Uma pancada seca do bloco de madeira e todas as tigelas voltam à mesa."
+
+msgid "这几段古书都讲完啦。待我翻翻箱底，再寻些旧本子。"
+msgstr "Essas histórias antigas eu já contei todas! Vou remexer o fundo do baú para ver se acho mais uns livros velhos."
+
+msgid "今儿还没得着新鲜事。您替我往江湖上走一遭？"
+msgstr "Hoje ainda não soube de novidade nenhuma. Que tal dar uma volta pelo jianghu por mim?"
+
+msgid "隔壁铺的客人翻了个身。说来也怪，乔阴福林酒楼里说火龙将军封了侯，桥上那书生翻了半天县志，偏找不着他回来的那一页。"
+msgstr "O hóspede da cama ao lado se vira. \"Que coisa estranha. Na Taverna Fulin, em Sombra Alta, dizem que o General Dragão de Fogo virou marquês. O letrado da ponte passou horas folheando a crônica local e não achou a página em que o general volta para casa.\""
+
+msgid "窗底有人小声说，乔阴那条砾石路上有块断碑。我拿袖子一擦，露出「姑射山」三个字，头顶就有只鹤叫了一声。"
+msgstr "Sob a janela alguém fala baixinho. \"Na estrada de cascalho de Sombra Alta tem uma estela quebrada. Passei a manga nela e apareceram três caracteres, Monte Guye. Bem nessa hora um grou gritou por cima da minha cabeça.\""
+
+msgid "一个脚夫烫着脚说，青石官道那座路亭，天不亮借我歇过脚。等东方发白再看，柱子上那些字，竟和夜里看的两样。"
+msgstr "Um carregador põe os pés na água quente. \"Antes de clarear descansei no pavilhão da estrada oficial de pedra azul. Quando o céu branqueou a leste, olhei de novo. As letras dos pilares já não eram as mesmas da noite.\""
+
+msgid "有人拿指头在床沿上比画，老松岭南坡，灌木后头，水往石潭里跌。那潭边石壁上的手掌印，比我的大出这么一圈。"
+msgstr "Alguém desenha com o dedo na beira da cama. \"Encosta sul dos Pinheiros Velhos, atrás dos arbustos. A água cai num poço de pedra. Ali na beira, as marcas de mãos na rocha são este tanto maiores que a minha.\""
+
+msgid "对铺的老头叹道，京师那座废园，当年开席，筷子都是银的。我昨儿从残墙边上过，草长得快够着墙头了。"
+msgstr "O velho da cama em frente suspira. \"Nos banquetes do Jardim em ruínas da Capital, até os pauzinhos eram de prata. Ontem passei pelos muros quebrados. O mato já chega quase lá em cima.\""
+
+msgid "楼下有人卸车，惊醒了同屋的车把式。他嘟囔道，青石官道那道车辙，迟早要陷进去一辆大车。得捎根杠子。"
+msgstr "O barulho de uma carroça que descarregam lá embaixo acorda o carroceiro do seu quarto. Ele resmunga. \"Qualquer dia desses uma carroça grande atola naquele sulco da estrada oficial de pedra azul. Preciso levar uma alavanca.\""
+
+msgid "老邢的信上画了只车轮，底下歪歪扭扭一行字。车早修好啦。如今我过那段路，总要下车填两锹土。"
+msgstr "Na carta do velho Xing há uma roda desenhada e, embaixo, uma linha de letra torta. \"Faz tempo que consertei a carroça. Agora sempre que passo por lá desço e jogo duas pás de terra no buraco.\""
+
+msgid "纸里包着一根红线。货郎托人写道，狗还在树下转，我学会绕路啦。红线是那天从树上带下来的，给你缝个平安。"
+msgstr "O papel embrulha um fio vermelho. O mascate pediu que escrevessem por ele. \"O cachorro ainda ronda a árvore. Eu já aprendi a dar a volta! Trouxe esse fio vermelho da árvore naquele dia. Dê uns pontos com ele, para dar proteção.\""
+
+msgid "信没落款。上头只写着，家里的麦子割完了。听见门外有脚步声，我娘已经不用把我往柴堆里推了。"
+msgstr "Sem assinatura. Só umas linhas. \"Já terminamos de colher o trigo em casa. Quando ouve passos à porta, minha mãe já não precisa me empurrar para o meio da lenha.\""
+
+msgid "杜宽翻过一摞信，摇摇头。眼下没有你的。"
+msgstr "Du Kuan folheia uma pilha de cartas e balança a cabeça. \"Por enquanto não tem nada para você.\""
+
+msgid "老爷，您慢走。出城的通令还请照例给小的过过目。"
+msgstr "Boa viagem, excelência! Para sair da cidade, faça a gentileza de mostrar o passe como de costume."
+
+msgid "老爷，里边请。今儿要看点什么？"
+msgstr "Entre, excelência. O que deseja ver hoje?"
+
+msgid "老爷留步。我们老爷这儿，不论银子的分量。"
+msgstr "Um momento, excelência. Aqui meu amo não mede ninguém pelo peso da prata."
+
+msgid "状元爷！校武场上那一手，弟兄们还在学呢。"
+msgstr "{jogador:Campeão|Campeã} marcial! Meus companheiros ainda treinam aquele seu golpe do Pátio de armas."
+
+msgid "尚书下了狱？咱们走的是吏部的路。价钱还是老价钱。"
+msgstr "O ministro foi preso? Nós fazemos tudo pelo Ministério das Nomeações. O preço é o de sempre."
+
+msgid "那张缉拿皇叔的告示，总算揭下来了。"
+msgstr "Até que enfim tiraram o aviso que mandava prender o tio imperial."
+
+msgid "又来揭榜？给你数赏钱，算盘珠子都拨亮了。"
+msgstr "Veio buscar outra recompensa? De tanto contar sua prata, já dei brilho às contas do ábaco."
+
+msgid "振远的朋友，敢问下趟镖几时往关外走？"
+msgstr "Das Escoltas do Longo Caminho? Sabe quando sai a próxima carga para o outro lado do passo?"
+
+msgid "盟主驾到！给楼上擦张干净桌子！"
+msgstr "Chegou {jogador:o Líder|a Líder} da Aliança! Limpem uma mesa lá em cima!"
+
+msgid "这位客官，买笔墨用自己的钱吧？"
+msgstr "Para comprar pincel e tinta, vai usar o próprio dinheiro, não vai?"
+
+msgid "茶客拿筷子敲着碗沿，念道：「山河行尽，尚欠茶钱。」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Cruzei montes e rios. Ainda devo o chá.\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客拿筷子敲着碗沿，念道：「客从风雪来，暂借一檐晴。」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Venho da nevasca. Peço um pouco de sol sob este beiral.\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客拿筷子敲着碗沿，念道：「石上留名易，荒山葬骨难。」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Fácil gravar um nome na pedra. Difícil enterrar ossos no monte deserto.\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客拿筷子敲着碗沿，念道：「我来击鼓，谁来听？」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Eu bato o tambor. Quem escuta?\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客拿筷子敲着碗沿，念道：「今日过关，记取关外人。」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Hoje cruzo o passo. Não esqueço quem mora do outro lado.\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客拿筷子敲着碗沿，念道：「一纸功名，一碗茶汤。」这是谁写的？倒像个常出门的人。"
+msgstr "O freguês bate os pauzinhos na borda da tigela e recita: \"Um título no papel, um pouco de chá na tigela.\" Quem será que escreveu? Parece gente acostumada à estrada."
+
+msgid "茶客往旁边挪了挪，让出半条凳子。出门在外，坐得下就一道坐。"
+msgstr "O freguês chega para o lado e te deixa metade do banco. \"Na estrada é assim. Se todo mundo cabe, a gente senta junto.\""
+
+msgid "取信"
+msgstr "Buscar cartas"
+
+msgid "路亭柱子"
+msgstr "Pilar do pavilhão"
+
+msgid "题字"
+msgstr "Deixar um verso"
+
+msgid "你留下的字还在。\n"
+msgstr "Suas palavras ainda estão aí.\n"
+
+msgid "山河行尽，尚欠茶钱。\n"
+msgstr "Cruzei montes e rios. Ainda devo o chá.\n"
+
+msgid "客从风雪来，暂借一檐晴。\n"
+msgstr "Venho da nevasca. Peço um pouco de sol sob este beiral.\n"
+
+msgid "石上留名易，荒山葬骨难。\n"
+msgstr "Fácil gravar um nome na pedra. Difícil enterrar ossos no monte deserto.\n"
+
+msgid "我来击鼓，谁来听？\n"
+msgstr "Eu bato o tambor. Quem escuta?\n"
+
+msgid "今日过关，记取关外人。\n"
+msgstr "Hoje cruzo o passo. Não esqueço quem mora do outro lado.\n"
+
+msgid "一纸功名，一碗茶汤。\n"
+msgstr "Um título no papel, um pouco de chá na tigela.\n"
+
+msgid "在路亭柱子上留一句什么？"
+msgstr "Que verso você deixa no pilar do pavilhão?"
+
+msgid "山河行尽，尚欠茶钱。"
+msgstr "Cruzei montes e rios. Ainda devo o chá."
+
+msgid "你提笔写下最后一画，等墨迹慢慢干透。\n"
+msgstr "Você dá a última pincelada e espera que a tinta seque por completo.\n"
+
+msgid "客从风雪来，暂借一檐晴。"
+msgstr "Venho da nevasca. Peço um pouco de sol sob este beiral."
+
+msgid "石上留名易，荒山葬骨难。"
+msgstr "Fácil gravar um nome na pedra. Difícil enterrar ossos no monte deserto."
+
+msgid "我来击鼓，谁来听？"
+msgstr "Eu bato o tambor. Quem escuta?"
+
+msgid "今日过关，记取关外人。"
+msgstr "Hoje cruzo o passo. Não esqueço quem mora do outro lado."
+
+msgid "一纸功名，一碗茶汤。"
+msgstr "Um título no papel, um pouco de chá na tigela."
+
+msgid "收起笔。"
+msgstr "Guardar o pincel."
+
+msgid "你想了一想，把笔收回去了。\n"
+msgstr "Você pensa um pouco e guarda o pincel.\n"
+
+msgid "还缺一副笔墨。京师南门里有家笔墨铺。\n"
+msgstr "Faltam pincel e tinta. Há uma loja junto ao Portão Sul, do lado de dentro da Capital.\n"
+
+msgid "全是那个该死的尚书作的孽。西一门里茶馆有个钱经手，专替人办这个。\n"
+msgstr "Tudo isso é culpa daquele maldito ministro. Na casa de chá do Primeiro Portão Oeste tem um tal de Qian Jingshou que só cuida disso.\n"
+
+msgid "要捐个前程，去西一门茶馆找钱经手。想进这扇门，是另一笔账。"
+msgstr "Quer comprar um futuro? Procure Qian Jingshou na casa de chá do Primeiro Portão Oeste. Para entrar por esta porta a conta é outra."
+
+msgid "姚添水提起了铜壶。"
+msgstr "Yao Tianshui ergue a chaleira de cobre."
+
+msgid "大碗茶（两文）"
+msgstr "Tigela grande de chá (2 wen)"
+
+msgid "你把大碗茶喝了。是茉莉花茶，香得有点冲。\n"
+msgstr "Você toma a tigela grande de chá. É chá de jasmim, de aroma um tanto forte.\n"
+
+msgid "现沏的好茶（十文）"
+msgstr "Chá fino feito na hora (10 wen)"
+
+msgid "好茶得十文。要不来碗大碗的？"
+msgstr "O chá fino custa dez wen. Prefere a tigela grande?"
+
+msgid "一撮新芽在盖碗里立起来。头一口微苦，咽下去，舌根慢慢回了甜。\n"
+msgstr "Uns brotos novos ficam de pé na tigela com tampa. O primeiro gole é meio amargo. Depois que você engole, aos poucos vem um gosto doce no fundo da língua.\n"
+
+msgid "先坐坐。"
+msgstr "Vou me sentar um pouco."
+
+msgid "您随意。"
+msgstr "Fique à vontade."
+
+msgid "钱经手"
+msgstr "Qian Jingshou"
+
+msgid "捐官"
+msgstr "Comprar um título"
+
+msgid "要把「例监生」挂成称谓吗？会换下眼下的称谓。"
+msgstr "Quer usar o título de \"Estudante imperial por doação\"? Vai substituir o atual."
+
+msgid "仍用原来的。"
+msgstr "Manter o atual."
+
+msgid "帖子收好，改日要挂再来。"
+msgstr "Guarde bem o documento. Se um dia quiser exibir o título, volte."
+
+msgid "挂上「例监生」。"
+msgstr "Usar \"Estudante imperial por doação\"."
+
+msgid "例监生"
+msgstr "Estudante imperial por doação"
+
+msgid "往后见了您，可得改口啦。"
+msgstr "Agora vou ter que mudar a forma de tratamento!"
+
+msgid "要把「八品顶戴」挂成称谓吗？会换下眼下的称谓。"
+msgstr "Quer usar o título de \"Insígnia de oitavo grau\"? Vai substituir o atual."
+
+msgid "挂上「八品顶戴」。"
+msgstr "Usar \"Insígnia de oitavo grau\"."
+
+msgid "八品顶戴"
+msgstr "Insígnia de oitavo grau"
+
+msgid "要把「员外郎衔」挂成称谓吗？会换下眼下的称谓。"
+msgstr "Quer usar o título de \"Oficial de seção\"? Vai substituir o atual."
+
+msgid "挂上「员外郎衔」。"
+msgstr "Usar \"Oficial de seção\"."
+
+msgid "员外郎衔"
+msgstr "Oficial de seção"
+
+msgid "走的是吏部的路，价钱照旧。"
+msgstr "É pelo Ministério das Nomeações. O preço é o mesmo."
+
+msgid "只捐个虚衔，不领俸，不当差。帖子只递一回。"
+msgstr "É só um título honorário. Sem salário nem obrigação de trabalhar. Só se entrega o pedido uma vez."
+
+msgid "例监生（一百两）"
+msgstr "Estudante imperial por doação (100 taéis)"
+
+msgid "银子不够，帖子可递不上去。"
+msgstr "Sem o resto da prata, não posso entregar o pedido."
+
+msgid "在京师捐了个例监生"
+msgstr "Comprou na Capital o título de estudante imperial por doação"
+
+msgid "收讫。往后您就是例监生了。"
+msgstr "Recebido. De hoje em diante leva o título de estudante imperial por doação."
+
+msgid "八品顶戴（三百两）"
+msgstr "Insígnia de oitavo grau (300 taéis)"
+
+msgid "在京师捐了个八品顶戴"
+msgstr "Comprou na Capital o título de insígnia de oitavo grau"
+
+msgid "收讫。往后您就是八品顶戴了。"
+msgstr "Recebido. De hoje em diante leva o título de insígnia de oitavo grau."
+
+msgid "员外郎衔（八百两）"
+msgstr "Oficial de seção (800 taéis)"
+
+msgid "在京师捐了个员外郎衔"
+msgstr "Comprou na Capital o título de oficial de seção"
+
+msgid "收讫。往后您就是员外郎衔了。"
+msgstr "Recebido. De hoje em diante leva o título de oficial de seção."
+
+msgid "不捐。"
+msgstr "Não comprar."
+
+msgid "生意不成，茶还是要喝的。"
+msgstr "Mesmo sem fechar negócio, a gente toma o chá."
+
+msgid "邵醒木"
+msgstr "Shao Xingmu"
+
+msgid "听书"
+msgstr "Ouvir histórias"
+
+msgid "今儿想听哪一段？"
+msgstr "O que quer ouvir hoje?"
+
+msgid "说一段古书。"
+msgstr "Uma história dos livros antigos."
+
+msgid "讲讲最近江湖上的事。"
+msgstr "Conte as últimas do jianghu."
+
+msgid "下回再听。"
+msgstr "Fica para outra hora."
+
+msgid "下回请早。"
+msgstr "Da próxima vez, venha cedo!"
+
+msgid "茶客"
+msgstr "Freguês da casa de chá"
+
+msgid "报栏"
+msgstr "Quadro da Gazeta"
+
+msgid "读报"
+msgstr "Ler a Gazeta"
+
+msgid "粉壁"
+msgstr "Parede caiada"
+
+msgid "在粉壁上留一句什么？"
+msgstr "Que verso você deixa na parede caiada?"
+
+msgid "天桥柱子"
+msgstr "Pilar de Tianqiao"
+
+msgid "在天桥柱子上留一句什么？"
+msgstr "Que verso você deixa no pilar de Tianqiao?"
+
+msgid "姚添水"
+msgstr "Yao Tianshui"
+
+msgid "姚添水是西一门里的茶博士，白手巾搭在肩上。客人还没放下碗，他的长嘴铜壶已经伸了过来。\n"
+msgstr "Yao Tianshui, o moço do chá do Primeiro Portão Oeste, traz uma toalha branca no ombro. O freguês nem pousou a tigela e o bico comprido da chaleira de cobre já está ali.\n"
+
+msgid "大碗的两文，现沏的好茶十文。听书不另算钱。"
+msgstr "Dois wen a tigela grande, dez o chá fino feito na hora. Para ouvir as histórias não se paga mais nada."
+
+msgid "邸报"
+msgstr "Gazeta"
+
+msgid "门口贴着呢。要捎给人看，我这儿有散张。"
+msgstr "Está ali, na entrada. Se quiser levar para alguém ler, tenho exemplares avulsos."
+
+msgid "一领蓝布长衫洗得露了白，袖口却是新接的。邵醒木把一方枣木搁在手边，等最后一只茶碗落桌。\n"
+msgstr "A túnica azul já está esbranquiçada de tanta lavagem, mas os punhos são novos. Shao Xingmu deixa à mão um bloco de madeira de jujubeira e espera que a última tigela de chá encoste na mesa.\n"
+
+msgid "邵醒木把折扇在掌心里掂了两下。\n"
+msgstr "Shao Xingmu pesa duas vezes na palma da mão o leque fechado.\n"
+
+msgid "古书有本子，江湖上的事有嘴就能传。只一条，我不说真名。"
+msgstr "As histórias antigas vêm nos livros. As do jianghu correm de boca em boca. Só tenho uma regra. Nunca digo os nomes verdadeiros."
+
+msgid "钱经手独占着靠窗一角，手边三张空白帖子，按纸的厚薄排开。壶里的茶早凉了。\n"
+msgstr "Qian Jingshou tem só para ele o canto da janela. À mão, três requerimentos em branco, em ordem de espessura do papel. Faz tempo que o chá esfriou.\n"
+
+msgid "钱经手用袖口擦去帖子边上一滴茶渍。\n"
+msgstr "Qian Jingshou seca com a manga uma gota de chá na beira de um requerimento.\n"
+
+msgid "例监生，八品顶戴，员外郎衔。只管好听，不用上衙。"
+msgstr "Estudante imperial por doação, insígnia de oitavo grau, oficial de seção. Soa bonito e nem precisa ir à repartição."
+
+msgid "这位茶客面前只有一碗白水，瓜子皮却堆起了一座小山。说书人一住口，他就接上了。\n"
+msgstr "Diante do freguês só há uma tigela de água, mas as cascas de sementes já formam uma montanha. Mal o contador de histórias se cala, ele toma a palavra.\n"
+
+msgid "茶客磕开一粒瓜子，往说书台那边凑了凑。\n"
+msgstr "O freguês quebra uma semente com os dentes e se aproxima um pouco do estrado do contador de histórias.\n"
+
+msgid "南门里买副笔墨。太白楼上有粉壁，天桥有柱子，青石官道还有座路亭。"
+msgstr "Compre pincel e tinta junto ao Portão Sul. No andar de cima da Taverna Taibai tem uma parede caiada. Em Tianqiao tem pilares. E na estrada oficial de pedra azul tem um pavilhão."
+
+msgid "一张对折的京师邸报，油墨还沾手。拿给抄报人便能换看最新一期。\n"
+msgstr "Um exemplar da Gazeta da Capital dobrado ao meio. A tinta ainda suja os dedos. Leve ao copista para trocar pelo número mais recente.\n"
+
+msgid "西一门茶馆"
+msgstr "Casa de chá do Primeiro Portão Oeste"
+
+msgid "铜壶嘴上冒着一线白汽。窗下有人夹着帖子说话，几张茶桌一圈圈朝着北边的书案，案上一块枣木，磨得油亮。靠门的炉子上煨着一壶浓茶。\n"
+msgstr "Um fio de vapor branco sai do bico da chaleira de cobre. À janela há gente conversando com papéis debaixo do braço. As mesas de chá formam semicírculos diante da escrivaninha ao norte. Sobre ela brilha um bloco de jujubeira polido pelo uso. No fogareiro da entrada esquenta uma chaleira de chá forte.\n"
+
+msgid "西二门客栈"
+msgstr "Estalagem do Segundo Portão Oeste"
+
+msgid "柜上摊着一本发了毛的店簿，门边堆着关外来的行李。几条腿脚不齐的板凳围着饭桌，西北角一架木梯通往楼上，踩上去便吱呀响。\n"
+msgstr "Um livro de hóspedes de bordas gastas está aberto no balcão. Junto à porta se empilha a bagagem vinda do outro lado do passo. Bancos de pernas desiguais cercam a mesa de jantar. No canto noroeste, uma escada de madeira leva ao andar de cima. Range ao primeiro passo.\n"
+
+msgid "客栈上房"
+msgstr "Quarto de primeira"
+
+msgid "窗缝里透进一点风，吹得灯影在旧帐子上晃。床边一只木箱，铜盆架上搭着洗得发白的手巾。楼下车马一动，这里便听得分明。\n"
+msgstr "Entra uma aragem pela fresta da janela e a sombra da lamparina dança nas cortinas velhas da cama. Ao lado, um baú de madeira. No suporte da bacia de cobre há uma toalha desbotada de tanto lavar. Basta uma carroça ou um cavalo se mexer lá embaixo e se ouve tudo daqui.\n"
+
+msgid "报栏 · 读报"
+msgstr "Quadro da Gazeta · Ler a Gazeta"
+
+msgid "天桥柱子 · 题字"
+msgstr "Pilar de Tianqiao · Deixar um verso"
+
+msgid "粉壁 · 题字"
+msgstr "Parede caiada · Deixar um verso"
+
+msgid "邵醒木 · 听书"
+msgstr "Shao Xingmu · Ouvir histórias"
+
+msgid "钱经手 · 捐官"
+msgstr "Qian Jingshou · Comprar um título"
+
+msgid "茶客 · 搭话"
+msgstr "Freguês da casa de chá · Puxar conversa"
+
+msgid "路亭柱子 · 题字"
+msgstr "Pilar do pavilhão · Deixar um verso"
+
+msgid "杜宽 · 取信"
+msgstr "Du Kuan · Buscar cartas"
+
+msgid "江湖履历"
+msgstr "Trajetória no jianghu"
+
+msgid "有你的信。"
+msgstr "Tem uma carta para você."
