@@ -269,6 +269,11 @@
 			"revision": "SOURCE_ENTRY_CITY_FOUR_V1",
 			"spawn_points": 966,
 			"fingerprint": "dad87524efa22480c03e89226fc5012791bc2243b763ec294662205db8d0f8fa"
+		},
+		{
+			"revision": "SOURCE_ENTRY_CHOYIN_MARKET_V1",
+			"spawn_points": 982,
+			"fingerprint": "d60f0d2991a2819f7b4d048e0468011dab6b050cf26e822b62cb53ce00e37681"
 		}
 	]
 }
