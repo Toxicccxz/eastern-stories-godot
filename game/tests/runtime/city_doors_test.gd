@@ -16,7 +16,7 @@ const CITY: StringName = &"city.main"
 const N: String = "native.npc.city_"
 const SHOPS: Array[String] = ["tea_west", "sundry", "sauce", "drug", "noodle", "book", "cake", "smithy", "tea_south", "pawn", "brush"]
 const KEEPERS: Array[String] = ["tea_host", "tea_granny", "sundry_keeper", "carters_boy", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "inn_boy", "pawn_clerk", "brush_keeper"]
-const HOMERS: Array[String] = ["tea_host", "tea_granny", "sundry_keeper", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "pawn_clerk", "brush_keeper"]
+const HOMERS: Array[String] = ["tea_host", "sundry_keeper", "sauce_keeper", "drug_keeper", "noodle_man", "book_keeper", "cake_woman", "pawn_clerk", "brush_keeper"]
 const BILL: String = "city.main/bill"
 const SEAL: String = "city.main/seal"
 const THIEF: String = "city.main/thief"
@@ -56,7 +56,7 @@ func _test_data() -> void:
 		_check(entry != null and entry.night_home == HOMERS.has(key), "%s: home at night %s" % [key, HOMERS.has(key)])
 	for shop: String in SHOPS:
 		var door: ServiceDefinition = catalog.service(StringName("city.door." + shop))
-		_check(door != null and (door.keeper_spawn_id.is_empty() == (shop == "smithy")), "%s: a keeper's door (the smithy nobody's)" % shop)
+		_check(door != null and (door.keeper_spawn_id.is_empty() == (shop in ["smithy", "tea_south"])), "%s: a keeper's door (smithy sealed, tea outside all night)" % shop)
 	_check(catalog.service(&"city.door.drug").knock.serves() and not catalog.service(&"city.door.book").knock.serves(), "the 药铺 sells through its door; the 书铺 does not")
 	_check(catalog.service(&"city.street12.hockshop").kind == &"hockshop" and catalog.service(&"city.street12.hockshop").keeper_spawn_id == &"native.city.street12.pawn_clerk", "the 当铺's counter is the 朝奉's")
 	_check(catalog.vendor(&"native.vendor.city_drug_keeper").goods_keys().size() == 2 and catalog.vendor(&"native.vendor.city_book_keeper").goods_keys().size() == 3, "the 药铺's two drugs, the 书铺's three books")
@@ -204,11 +204,11 @@ func _test_night(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(pawn != null and map.place_player(&"city.street12", MapPlaces.service_spot(map, &"city.street12.hockshop")), "TEST-ONLY: at the 当铺")
 	await _settle(tree)
 	_check(pawn != null and not pawn.in_reach(), "the 朝奉 is indoors: no counter")
-	# Tea is not poured at night.
+	# The night market keeps the tea stand open.
 	var tea: ActService = map.service(&"city.street12.tea") as ActService
 	_check(tea != null and map.place_player(&"city.street12", MapPlaces.service_spot(map, &"city.street12.tea")), "TEST-ONLY: at the crock")
 	await _settle(tree)
-	_check(tea != null and tea.context_title().is_empty(), "nobody at the crock")
+	_check(tea != null and not tea.context_title().is_empty(), "tea still offered through the night")
 	# A bed for the night.
 	Finance.add_money(Finance.session_context(session), CurrencyDenomination.Value.COIN, 200, &"000-test-city-coins") # TEST-ONLY
 	var coins: int = _value(session)

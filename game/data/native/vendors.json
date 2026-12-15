@@ -8,6 +8,8 @@
 		{"id": "native.vendor.city_book_keeper", "legacy_source": "native: 京师·门 (计划 build/plans/京师活起来_计划.md §2, owner 2026-12-11「都照推荐，开工」; DECISIONS「京师·门」) — the 书铺 across from the 相国府: books for the officials' sons", "goods": [{"key": "旧书", "item": "es2:obj/old_book"}, {"key": "说文解字", "item": "es2:u/cloud/obj/literate_book"}, {"key": "「嘉德文选」", "item": "es2:d/choyin/obj/book"}]},
 		{"id": "native.vendor.city_cake_woman", "legacy_source": "native: 京师·门 (计划 build/plans/京师活起来_计划.md §2, owner 2026-12-11「都照推荐，开工」; DECISIONS「京师·门」) — the 饼铺 on the 相国府 street: the cheap cakes (bridge.c's 卖饼大叔 sells the dear 雪花糕)", "goods": [{"key": "大饼", "item": "es2:d/choyin/npc/obj/cake"}, {"key": "馒头", "item": "es2:d/sanyen/obj/maintal"}]},
 		{"id": "native.vendor.city_brush_keeper", "legacy_source": "native: 京师·门 (计划 build/plans/京师活起来_计划.md §2, owner 2026-12-11「都照推荐，开工」; DECISIONS「京师·门」) — the 笔墨铺 inside the 南门 (southdoor.c: 不时走来几个赴京赶考的举子)", "goods": [{"key": "笔墨", "item": "native:city/brush_ink"}, {"key": "旧书", "item": "es2:obj/old_book"}]}
-
+,
+		{"id": "native.vendor.city_soup", "legacy_source": "native: 京师·人 (计划《京师活起来》§3.2，owner 2026-12-15；DECISIONS「京师·人」)，d/city/street11.c 天桥夜市；续写", "goods": [{"key": "夜市馄饨", "item": "native:city/wontons"}]},
+		{"id": "native.vendor.city_nuts", "legacy_source": "native: 京师·人 (计划《京师活起来》§3.2，owner 2026-12-15；DECISIONS「京师·人」)，d/city/street11.c 天桥夜市；续写", "goods": [{"key": "糖炒栗子", "item": "native:city/chestnuts"}]}
 	]
 }

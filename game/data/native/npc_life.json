@@ -261,7 +261,7 @@
 		"native.npc.road_pedlar": "still",
 		"native.npc.slope_digger": "still",
 		"native.npc.city_tea_host": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
-		"native.npc.city_tea_granny": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
+		"native.npc.city_tea_granny": {"mode": "work", "gesture": "wipe", "radius": 16},
 		"native.npc.city_sundry_keeper": {"mode": "work", "gesture": "count", "radius": 16, "night": "home"},
 		"native.npc.city_carters_boy": {"mode": "work", "gesture": "sweep", "radius": 16},
 		"native.npc.city_sauce_keeper": {"mode": "work", "gesture": "wipe", "radius": 16, "night": "home"},
@@ -278,6 +278,8 @@
 		"native.npc.city_curio_seller": "still",
 		"native.npc.city_curio_buyer": "still",
 		"native.npc.city_cutpurse": "still",
-		"native.npc.city_scholar": "still"
+		"native.npc.city_scholar": "still",
+		"native.npc.city_soup": {"mode": "still", "gesture": "wipe"},
+		"native.npc.city_nuts": {"mode": "still", "gesture": "wipe"}
 	}
 }

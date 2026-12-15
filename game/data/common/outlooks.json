@@ -1,0 +1,4 @@
+{"source": "native: 京师·人，登高望远；据 d/city/jiulou_2.c、d/snow/sroad5.c、d/choyin/platform.c、d/canyon/road.c 续写。", "spots": {"city.jiulou_2": {"point": "city.jiulou_2.stairs_arrival", "name": "酒楼回廊", "zoom": 1.18, "line": "回廊下，青瓦一层压着一层。街上人声涌上来，盖过了雅座里的笑语。"},
+  "snow.sroad5": {"point": "snow.sroad5.pavilion", "name": "官道路亭", "zoom": 1.55, "line": "青石官道伸进两行花木之间。风过亭柱，远处的车辙泛着白光。"},
+  "choyin.platform": {"point": "choyin.platform.crane_arrival", "name": "云台", "zoom": 1.45, "line": "云从脚底涌上来，又在眼前散开。方才还看得见的山路，只剩一线青。"},
+  "canyon.road": {"point": "canyon.road.chain_return", "name": "黄石隘口崖顶", "zoom": 1.55, "line": "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"}}}

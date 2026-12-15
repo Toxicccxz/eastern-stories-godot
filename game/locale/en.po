@@ -48412,3 +48412,339 @@ msgstr "We buy outright only. Four wen for every five. Bring it over and let me 
 
 msgid "一支兼毫笔、一锭松烟墨，用油纸包成一副。蘸了墨，能在粉墙上题字。\n"
 msgstr "A mixed-hair brush and a stick of pine-soot ink wrapped together in oiled paper. Dipped in ink, the brush can leave a verse on a whitewashed wall.\n"
+
+msgid "远望"
+msgstr "Look out"
+
+msgid "招呼"
+msgstr "Call out"
+
+msgid "看卖艺"
+msgstr "Watch the show"
+
+msgid "捧个钱场"
+msgstr "Leave a tip"
+
+msgid "赏钱 {cost} 文"
+msgstr "Tip {cost} wen"
+
+msgid "什么六阴七阴的……我只会几下花架子。"
+msgstr "Six Chaos, Seven Chaos... It's just a few fancy tricks."
+
+msgid "你叩了叩门。婆子在外头招手：喝茶到缸边来，昼夜都开着呢！"
+msgstr "You knock. The old woman waves from outside. \"Tea's over by the vat! Day or night!\""
+
+msgid "卖馄饨的婆婆"
+msgstr "Old Wonton Seller"
+
+msgid "围裙上沾着面粉，手里的长勺一刻也没闲着。\n"
+msgstr "Flour dusts her apron. The long ladle in her hand never rests.\n"
+
+msgid "炒栗郎"
+msgstr "Chestnut Roaster"
+
+msgid "一双手熏得乌黑。他拿油纸卷了个尖筒，等着盛栗子。\n"
+msgstr "His hands are black with soot. He rolls waxed paper into a cone, ready for the chestnuts.\n"
+
+msgid "夜市馄饨"
+msgstr "Night Market Wontons"
+
+msgid "薄皮里裹着鲜肉，碗底沉着几片紫菜。\n"
+msgstr "Thin wrappers hold fresh meat. A few flakes of laver have settled at the bottom of the bowl.\n"
+
+msgid "糖炒栗子"
+msgstr "Sugar-roasted Chestnuts"
+
+msgid "纸包里透出焦糖香，栗壳已经裂开了缝。\n"
+msgstr "The paper bag smells of caramel. The shells have split open.\n"
+
+msgid "酒楼回廊"
+msgstr "Tavern Gallery"
+
+msgid "回廊下，青瓦一层压着一层。街上人声涌上来，盖过了雅座里的笑语。"
+msgstr "Blue-grey tiles overlap below the gallery. The voices in the street rise above the laughter in the private booths."
+
+msgid "官道路亭"
+msgstr "Highway Pavilion"
+
+msgid "青石官道伸进两行花木之间。风过亭柱，远处的车辙泛着白光。"
+msgstr "The flagstone road runs between two rows of flowering trees. Wind brushes the pillars. Far off, wheel ruts gleam white."
+
+msgid "云从脚底涌上来，又在眼前散开。方才还看得见的山路，只剩一线青。"
+msgstr "Clouds swell beneath your feet, then part. Only a thread of green remains of the mountain path."
+
+msgid "黄石隘口崖顶"
+msgstr "Cliff above Yellow Rock Pass"
+
+msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
+msgstr "An iron chain drops into a cleft in the rock. To the northeast, the highway bends beyond the barren hills."
+
+msgid "借过。"
+msgstr "Passing through."
+
+msgid "劳驾。"
+msgstr "Excuse me."
+
+msgid "当心脚下。"
+msgstr "Watch your step."
+
+msgid "好热闹！"
+msgstr "What a crowd!"
+
+msgid "又涨价了。"
+msgstr "Prices are up again."
+
+msgid "赶路要紧。"
+msgstr "Best be on my way."
+
+msgid "有劳了。"
+msgstr "Much obliged."
+
+msgid "好久不见。"
+msgstr "It's been ages."
+
+msgid "别挤呀。"
+msgstr "Don't push."
+
+msgid "走这边。"
+msgstr "This way."
+
+msgid "快跟上。"
+msgstr "Keep up!"
+
+msgid "慢些走。"
+msgstr "Take it easy."
+
+msgid "来迟一步。"
+msgstr "Just missed it."
+
+msgid "这就来。"
+msgstr "Coming!"
+
+msgid "前头拐弯。"
+msgstr "Turn up ahead."
+
+msgid "救命啊！"
+msgstr "Help!"
+
+msgid "别打我！"
+msgstr "Don't hit me!"
+
+msgid "快跑！"
+msgstr "Run!"
+
+msgid "住手！街上不许撒野！"
+msgstr "Stop! No brawling in the street!"
+
+msgid "这么晚了，打哪儿来？"
+msgstr "Where have you been at this hour?"
+
+msgid "且看仔细了！"
+msgstr "Watch closely!"
+
+msgid "壮汉收了势，向四面团团一揖。"
+msgstr "The strongman finishes with a bow to all sides."
+
+msgid "你记下了六阴剑的几招起手。"
+msgstr "You commit several openings of the Six-Chaos Sword to memory."
+
+msgid "卖艺壮汉低声对你说道：在下刚路过八舍！"
+msgstr "The street strongman says to you in a low voice, \"I just passed Harvard Yard!\""
+
+msgid "你摸了摸钱袋，凑不出五文钱。"
+msgstr "You feel around in your purse. Not even five wen."
+
+msgid "过路人"
+msgstr "Passerby"
+
+msgid "往西边走，近些。"
+msgstr "West is quicker."
+
+msgid "好香的酥饼！"
+msgstr "Those flaky cakes smell good!"
+
+msgid "今儿得早点回去。"
+msgstr "I'd better get home early."
+
+msgid "赶集人"
+msgstr "Shopper"
+
+msgid "趁热给娘送去。"
+msgstr "I'll take it to Mother while it's hot."
+
+msgid "又忘了买针线。"
+msgstr "Forgot the needle and thread again."
+
+msgid "这布倒是个好颜色。"
+msgstr "What a lovely color."
+
+msgid "赶考举子"
+msgstr "Exam Candidate"
+
+msgid "考期近了。"
+msgstr "The exams are nearly here."
+
+msgid "书箱可别淋湿了。"
+msgstr "Must keep my books dry."
+
+msgid "还缺一支好笔。"
+msgstr "I still need a good brush."
+
+msgid "挑夫"
+msgstr "Porter"
+
+msgid "担子沉，借个道！"
+msgstr "Heavy load! Make way!"
+
+msgid "前头就到城门了。"
+msgstr "City gate up ahead."
+
+msgid "小心扁担！"
+msgstr "Mind the pole!"
+
+msgid "赶车人"
+msgstr "Carter"
+
+msgid "吁，慢些。"
+msgstr "Whoa, easy."
+
+msgid "车行在哪边？"
+msgstr "Which way to the coach yard?"
+
+msgid "让让车！"
+msgstr "Mind the cart!"
+
+msgid "急信！借过！"
+msgstr "Urgent dispatch! Make way!"
+
+msgid "得赶在落锁前。"
+msgstr "Must get there before the gates close."
+
+msgid "还得换匹马。"
+msgstr "I'll need a fresh horse."
+
+msgid "行脚僧"
+msgstr "Wandering Monk"
+
+msgid "合十一礼。"
+msgstr "Bows with palms together."
+
+msgid "镖师"
+msgstr "Escort"
+
+msgid "这一趟走北路。"
+msgstr "North road this time."
+
+msgid "回镖局交差去。"
+msgstr "Back to the agency to report."
+
+msgid "路上太平。"
+msgstr "The roads are quiet."
+
+msgid "托镖客"
+msgstr "Escort Client"
+
+msgid "这箱子可得看紧。"
+msgstr "Keep an eye on this chest."
+
+msgid "镖车还没走吧？"
+msgstr "Has the convoy left yet?"
+
+msgid "烦请指个路。"
+msgstr "Could you point the way?"
+
+msgid "佩新刀的客人"
+msgstr "Customer with a New Saber"
+
+msgid "瞧这刀鞘！"
+msgstr "Look at that scabbard!"
+
+msgid "这钱花得值。"
+msgstr "Worth every wen."
+
+msgid "回去给师兄瞧瞧。"
+msgstr "I'll show my senior brother."
+
+msgid "宫中杂役"
+msgstr "Palace Servant"
+
+msgid "洒扫的时辰到了。"
+msgstr "Time to sweep the courtyard."
+
+msgid "还得跑一趟。"
+msgstr "Another errand to run."
+
+msgid "别挡着道。"
+msgstr "Keep the way clear."
+
+msgid "巡城兵"
+msgstr "City Patrol"
+
+msgid "闲人让路！"
+msgstr "Stand aside!"
+
+msgid "留神门户。"
+msgstr "Mind your doors."
+
+msgid "巡街！"
+msgstr "Patrol coming through!"
+
+msgid "轿夫"
+msgstr "Chair Bearer"
+
+msgid "借光！"
+msgstr "Make way!"
+
+msgid "慢抬，过弯！"
+msgstr "Easy round the corner!"
+
+msgid "前头让一让！"
+msgstr "Clear the way ahead!"
+
+msgid "菜贩"
+msgstr "Greengrocer"
+
+msgid "带露的青菜！"
+msgstr "Greens still wet with dew!"
+
+msgid "挑两把小葱吧！"
+msgstr "Two bunches of scallions?"
+
+msgid "今早才摘的！"
+msgstr "Picked this morning!"
+
+msgid "逛夜市的人"
+msgstr "Night Market Visitor"
+
+msgid "那边的灯真好看。"
+msgstr "Look at those lanterns."
+
+msgid "捎包糖回去。"
+msgstr "I'll take some sweets home."
+
+msgid "还有热汤么？"
+msgstr "Any hot soup left?"
+
+msgid "东二门又围了好些人？"
+msgstr "Another crowd at the Second East Gate?"
+
+msgid "贴了张新布告，识字的正给大伙儿念呢。"
+msgstr "There's a new notice. Someone's reading it aloud."
+
+msgid "又是来考武举的？"
+msgstr "Another military exam candidate?"
+
+msgid "今年的人比去年还多。"
+msgstr "Even more than last year."
+
+msgid "朝奉，收了柜到哪儿去？"
+msgstr "Where to after closing, Pawnbroker?"
+
+msgid "西一门喝茶去。"
+msgstr "Tea by the First West Gate."
+
+msgid "护国寺一声晨钟，惊起檐头的麻雀。"
+msgstr "The morning bell of Huguo Temple scatters sparrows from the eaves."
+
+msgid "城楼上暮鼓响了，街边的灯笼一盏盏亮起来。"
+msgstr "Dusk drums sound from the gate tower. One by one, lanterns light the street."

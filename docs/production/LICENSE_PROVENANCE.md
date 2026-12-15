@@ -270,3 +270,5 @@ voxel land rendered by `tools/maps/atlas/` (DECISIONS「总图」). No external 
 The loading animation (DECISIONS「加载画面」) is drawn in code from `game/data/common/loading_screen.json`
 (voxel cubes, no picture). A picture sheet that replaces it goes in `game/assets/textures/loading/`,
 named in that file, with its source recorded here.
+
+京师晨钟与暮鼓（`game/assets/audio/streets/`）由项目脚本 `tools/audio/synth_battle_sounds.py` 合成，无外部采样。

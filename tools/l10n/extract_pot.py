@@ -679,6 +679,28 @@ def build_catalog(repository: Path = REPOSITORY) -> Catalog:
     for name in manifest["files"]:
         path = root / "data" / name
         extract_content(json.loads(path.read_text(encoding="utf-8")), f"data/{name}", catalog)
+    outlooks = root / "data/common/outlooks.json"
+    if outlooks.exists():
+        for spot in json.loads(outlooks.read_text(encoding="utf-8"))["spots"].values():
+            for key in ("name", "line"):
+                catalog.add(spot[key], "data/common/outlooks.json")
+    for path in sorted((root / "data").glob("*/passersby.json")):
+        source = path.relative_to(root).as_posix()
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for text in [*data["greetings"], *data["cries"], data["warning"]]:
+            catalog.add(text, source)
+        catalog.add(data.get("challenge", ""), source)
+        if "show" in data:
+            for key in ("opening", "finish", "learn", "paid", "short"):
+                catalog.add(data["show"][key], source)
+        for role in data["roles"].values():
+            for text in [role["name"], *role["lines"]]:
+                catalog.add(text, source)
+        for pair in data["exchanges"]:
+            for text in (pair["ask"], pair["answer"]):
+                catalog.add(text, source)
+        for cue in data["chimes"].values():
+            catalog.add(cue["text"], source)
     # Map presentation signs and entrance titles are also translated by the voxel view.
     for path in sorted((root / "data").glob("*/voxel/*.json")):
         config = json.loads(path.read_text(encoding="utf-8"))

@@ -170,6 +170,15 @@ def paint_map(region: Region, entry: dict, notes: list | None = None) -> str:
         text += ('\n[node name="MapView" type="Node" parent="."]\n'
                  'script = ExtResource("map_view")\n'
                  'layout_path = "' + presentation['layout'] + '"\n')
+    # StreetSchedule reads these ground paths from the painted map. They are not NPC spawns.
+    if routes := scene.get('walks'):
+        text += '\n[node name="Walks" type="Node" parent="."]\n'
+        for key, points in routes.items():
+            assert key.isidentifier() and len(points) > 1
+            assert all(len(p) == 2 and all(isinstance(v, int) for v in p) for p in points)
+            assert all(a != b for a, b in zip(points, points[1:]))
+            coords = ', '.join(str(v) for p in points for v in p)
+            text += f'metadata/{key} = PackedVector2Array({coords})\n'
     text += furnishings(entry['draw'])
     text += life.scene_node(life.rooms_of(entry))
     zones_apart(text, scene['map'])

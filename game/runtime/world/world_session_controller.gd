@@ -690,6 +690,11 @@ func _refresh_streets() -> void:
 	var map: WorldMapController = active_map() as WorldMapController
 	if map != null:
 		map.reset_knocks()
+	# A whole day may pass indoors, returning to exactly the same phase.
+	for resident: WorldResidentMapController in _resident_maps.values():
+		var street := resident as WorldMapController
+		if street != null and street.traffic.book != null:
+			street.traffic.reset_hour()
 
 
 func player_recovery_cadence() -> PlayerRecoveryCadence:

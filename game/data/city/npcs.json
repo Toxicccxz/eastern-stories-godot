@@ -437,7 +437,7 @@
 			"attitude": "friendly",
 			"chat_chance": 20,
 			"chat_msg": ["卖艺壮汉吆喝道：出外靠朋友，诸位请捧个钱场！\n", "卖艺壮汉练了一套六阴剑，还象模象样。\n", "卖艺壮汉低声对你说道：在下刚路过八舍！\n"],
-			"inquiry": { "金疮药": { "rules": [{ "vendor_list": true }] } }
+			"inquiry": { "六阴剑": ["什么六阴七阴的……我只会几下花架子。"], "金疮药": { "rules": [{ "vendor_list": true }] } }
 		},
 		{
 			"id": "city.npc.caker",

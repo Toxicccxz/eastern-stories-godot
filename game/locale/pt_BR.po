@@ -48335,3 +48335,339 @@ msgstr "Só compramos em definitivo, por 80% do valor. Traga o que tem para eu v
 
 msgid "一支兼毫笔、一锭松烟墨，用油纸包成一副。蘸了墨，能在粉墙上题字。\n"
 msgstr "Um pincel de pelos mistos e um bastão de tinta de fuligem de pinho, embrulhados juntos em papel oleado. Com o pincel molhado na tinta, dá para escrever numa parede caiada.\n"
+
+msgid "远望"
+msgstr "Olhar ao longe"
+
+msgid "招呼"
+msgstr "Cumprimentar"
+
+msgid "看卖艺"
+msgstr "Ver a apresentação"
+
+msgid "捧个钱场"
+msgstr "Dar uma gorjeta"
+
+msgid "赏钱 {cost} 文"
+msgstr "Dar {cost} wen"
+
+msgid "什么六阴七阴的……我只会几下花架子。"
+msgstr "Seis yin, sete yin... Só sei fazer uns truques."
+
+msgid "你叩了叩门。婆子在外头招手：喝茶到缸边来，昼夜都开着呢！"
+msgstr "Você bate à porta. A velha acena do lado de fora. \"O chá fica junto à talha! Sirvo dia e noite!\""
+
+msgid "卖馄饨的婆婆"
+msgstr "Vendedora de wontons"
+
+msgid "围裙上沾着面粉，手里的长勺一刻也没闲着。\n"
+msgstr "O avental está coberto de farinha. A longa concha em sua mão não para um instante.\n"
+
+msgid "炒栗郎"
+msgstr "Vendedor de castanhas"
+
+msgid "一双手熏得乌黑。他拿油纸卷了个尖筒，等着盛栗子。\n"
+msgstr "As mãos estão pretas de fuligem. Ele enrola papel encerado num cone para servir as castanhas.\n"
+
+msgid "夜市馄饨"
+msgstr "Wontons da feira noturna"
+
+msgid "薄皮里裹着鲜肉，碗底沉着几片紫菜。\n"
+msgstr "Uma massa fininha envolve a carne fresca. No fundo da tigela, algumas lascas de alga.\n"
+
+msgid "糖炒栗子"
+msgstr "Castanhas assadas com açúcar"
+
+msgid "纸包里透出焦糖香，栗壳已经裂开了缝。\n"
+msgstr "O pacote de papel cheira a caramelo. As cascas já se abriram.\n"
+
+msgid "酒楼回廊"
+msgstr "Varanda da taverna"
+
+msgid "回廊下，青瓦一层压着一层。街上人声涌上来，盖过了雅座里的笑语。"
+msgstr "Abaixo da varanda, as telhas cinzentas se sobrepõem. As vozes da rua abafam o riso das salas reservadas."
+
+msgid "官道路亭"
+msgstr "Pavilhão da estrada imperial"
+
+msgid "青石官道伸进两行花木之间。风过亭柱，远处的车辙泛着白光。"
+msgstr "A estrada de pedra segue entre duas fileiras de árvores floridas. O vento roça os pilares. Ao longe brilham os sulcos das rodas."
+
+msgid "云从脚底涌上来，又在眼前散开。方才还看得见的山路，只剩一线青。"
+msgstr "As nuvens sobem aos seus pés e se desfazem. Da trilha da montanha só resta um fio verde."
+
+msgid "黄石隘口崖顶"
+msgstr "Topo do Desfiladeiro da Pedra Amarela"
+
+msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
+msgstr "A corrente de ferro desce por uma fenda na rocha. A nordeste, a estrada imperial faz uma curva no fim dos morros áridos."
+
+msgid "借过。"
+msgstr "Com licença."
+
+msgid "劳驾。"
+msgstr "Por favor."
+
+msgid "当心脚下。"
+msgstr "Cuidado onde pisa."
+
+msgid "好热闹！"
+msgstr "Que movimento!"
+
+msgid "又涨价了。"
+msgstr "O preço subiu de novo."
+
+msgid "赶路要紧。"
+msgstr "Preciso ir logo."
+
+msgid "有劳了。"
+msgstr "Agradeço."
+
+msgid "好久不见。"
+msgstr "Quanto tempo!"
+
+msgid "别挤呀。"
+msgstr "Sem empurrar."
+
+msgid "走这边。"
+msgstr "Por aqui."
+
+msgid "快跟上。"
+msgstr "Venha logo!"
+
+msgid "慢些走。"
+msgstr "Devagar."
+
+msgid "来迟一步。"
+msgstr "Cheguei tarde."
+
+msgid "这就来。"
+msgstr "Já vou!"
+
+msgid "前头拐弯。"
+msgstr "Vire mais adiante."
+
+msgid "救命啊！"
+msgstr "Socorro!"
+
+msgid "别打我！"
+msgstr "Não me bata!"
+
+msgid "快跑！"
+msgstr "Corra!"
+
+msgid "住手！街上不许撒野！"
+msgstr "Pare! Nada de briga na rua!"
+
+msgid "这么晚了，打哪儿来？"
+msgstr "De onde vem a esta hora?"
+
+msgid "且看仔细了！"
+msgstr "Olhem bem!"
+
+msgid "壮汉收了势，向四面团团一揖。"
+msgstr "O forçudo termina a sequência e se curva para todos os lados."
+
+msgid "你记下了六阴剑的几招起手。"
+msgstr "Você memoriza algumas aberturas da Espada dos seis yin."
+
+msgid "卖艺壮汉低声对你说道：在下刚路过八舍！"
+msgstr "O Forçudo de rua diz baixinho a você: \"Acabei de passar pelo bloco oito!\""
+
+msgid "你摸了摸钱袋，凑不出五文钱。"
+msgstr "Você vasculha a bolsa. Não tem nem cinco wen."
+
+msgid "过路人"
+msgstr "Transeunte"
+
+msgid "往西边走，近些。"
+msgstr "Pelo oeste é mais perto."
+
+msgid "好香的酥饼！"
+msgstr "Que cheiro bom de bolinho!"
+
+msgid "今儿得早点回去。"
+msgstr "Hoje preciso voltar cedo."
+
+msgid "赶集人"
+msgstr "Freguesa da feira"
+
+msgid "趁热给娘送去。"
+msgstr "Vou levar para mamãe ainda quente."
+
+msgid "又忘了买针线。"
+msgstr "Esqueci a agulha e a linha de novo."
+
+msgid "这布倒是个好颜色。"
+msgstr "Que cor bonita a desse tecido."
+
+msgid "赶考举子"
+msgstr "Candidato ao exame"
+
+msgid "考期近了。"
+msgstr "O exame está chegando."
+
+msgid "书箱可别淋湿了。"
+msgstr "Não posso molhar os livros."
+
+msgid "还缺一支好笔。"
+msgstr "Ainda falta um bom pincel."
+
+msgid "挑夫"
+msgstr "Carregador"
+
+msgid "担子沉，借个道！"
+msgstr "Abram caminho! Está pesado!"
+
+msgid "前头就到城门了。"
+msgstr "O portão já está à vista."
+
+msgid "小心扁担！"
+msgstr "Cuidado com a vara!"
+
+msgid "赶车人"
+msgstr "Carroceiro"
+
+msgid "吁，慢些。"
+msgstr "Ô, devagar."
+
+msgid "车行在哪边？"
+msgstr "Onde fica a cocheira?"
+
+msgid "让让车！"
+msgstr "Deem passagem à carroça!"
+
+msgid "急信！借过！"
+msgstr "Mensagem urgente! Abram caminho!"
+
+msgid "得赶在落锁前。"
+msgstr "Tenho que chegar antes que fechem os portões."
+
+msgid "还得换匹马。"
+msgstr "Preciso trocar de cavalo."
+
+msgid "行脚僧"
+msgstr "Monge errante"
+
+msgid "合十一礼。"
+msgstr "Junta as palmas e se inclina."
+
+msgid "镖师"
+msgstr "Escolta"
+
+msgid "这一趟走北路。"
+msgstr "Desta vez vamos pelo norte."
+
+msgid "回镖局交差去。"
+msgstr "Vou prestar contas à agência."
+
+msgid "路上太平。"
+msgstr "A estrada está tranquila."
+
+msgid "托镖客"
+msgstr "Cliente da escolta"
+
+msgid "这箱子可得看紧。"
+msgstr "Vigiem bem este baú."
+
+msgid "镖车还没走吧？"
+msgstr "A caravana já saiu?"
+
+msgid "烦请指个路。"
+msgstr "Pode me mostrar o caminho?"
+
+msgid "佩新刀的客人"
+msgstr "Freguês de sabre novo"
+
+msgid "瞧这刀鞘！"
+msgstr "Olhe a bainha!"
+
+msgid "这钱花得值。"
+msgstr "Valeu cada wen."
+
+msgid "回去给师兄瞧瞧。"
+msgstr "Vou mostrar ao meu irmão mais velho da escola."
+
+msgid "宫中杂役"
+msgstr "Serviçal do palácio"
+
+msgid "洒扫的时辰到了。"
+msgstr "Hora de varrer."
+
+msgid "还得跑一趟。"
+msgstr "Mais uma viagem."
+
+msgid "别挡着道。"
+msgstr "Saiam da frente."
+
+msgid "巡城兵"
+msgstr "Guarda da ronda"
+
+msgid "闲人让路！"
+msgstr "Abram caminho!"
+
+msgid "留神门户。"
+msgstr "Vigiem as portas."
+
+msgid "巡街！"
+msgstr "Ronda da cidade!"
+
+msgid "轿夫"
+msgstr "Carregador de liteira"
+
+msgid "借光！"
+msgstr "Licença!"
+
+msgid "慢抬，过弯！"
+msgstr "Devagar na curva!"
+
+msgid "前头让一让！"
+msgstr "Saiam da frente!"
+
+msgid "菜贩"
+msgstr "Verdureiro"
+
+msgid "带露的青菜！"
+msgstr "Verdura com orvalho!"
+
+msgid "挑两把小葱吧！"
+msgstr "Dois maços de cebolinha?"
+
+msgid "今早才摘的！"
+msgstr "Colhi hoje de manhã!"
+
+msgid "逛夜市的人"
+msgstr "Visitante da feira noturna"
+
+msgid "那边的灯真好看。"
+msgstr "Que lindas lanternas!"
+
+msgid "捎包糖回去。"
+msgstr "Vou levar doces para casa."
+
+msgid "还有热汤么？"
+msgstr "Tem sopa quente?"
+
+msgid "东二门又围了好些人？"
+msgstr "Outra multidão no Segundo Portão Leste?"
+
+msgid "贴了张新布告，识字的正给大伙儿念呢。"
+msgstr "Colaram um aviso novo. Estão lendo em voz alta."
+
+msgid "又是来考武举的？"
+msgstr "Outro candidato ao exame militar?"
+
+msgid "今年的人比去年还多。"
+msgstr "Este ano veio mais gente que no ano passado."
+
+msgid "朝奉，收了柜到哪儿去？"
+msgstr "Aonde vai depois de fechar, senhor penhorista?"
+
+msgid "西一门喝茶去。"
+msgstr "Vou tomar chá no Primeiro Portão Oeste."
+
+msgid "护国寺一声晨钟，惊起檐头的麻雀。"
+msgstr "O sino da manhã do Templo Huguo espanta os pardais dos beirais."
+
+msgid "城楼上暮鼓响了，街边的灯笼一盏盏亮起来。"
+msgstr "Na torre do portão soam os tambores do entardecer. As lanternas da rua se acendem uma a uma."

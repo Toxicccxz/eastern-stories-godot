@@ -33,6 +33,7 @@ var _wind_shown: Vector2 = Vector2.ZERO
 ## 风 (DECISIONS「风与落叶」): the air over the map; what grows, hangs, rises and falls moves on it.
 var wind := VoxelWind.new()
 var camera: Camera3D
+var _traffic := VoxelTraffic.new()
 var world: Node3D
 var geometry: VoxelMapGeometry
 var occlusion := VoxelOcclusion.new()
@@ -235,6 +236,9 @@ func _process(delta: float) -> void:
 	_advance_view_rotation(delta)
 	_follow(delta)
 	_sync_actors(delta)
+	_traffic.sync(world, map)
+	if map.traffic.book != null:
+		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
 	_sync_states(delta)
 	_sync_staging(delta)
 	_sync_objects()
@@ -465,6 +469,7 @@ func release_world() -> void:
 		map.session.set_world_building(false)
 	_deactivate()
 	actors.clear()
+	_traffic.models.clear()
 	_falls.clear()
 	fall_holds.clear()
 	_lingering.clear()
@@ -711,7 +716,31 @@ const MIN_SIZE: float = 3.6
 ## 战斗拍数 C: the camera pushes in to `factor` of the layout's size (below 1: nearer) over
 ## `seconds` (0: at once); rest_zoom brings it back. The ground's projection follows in _follow().
 func set_zoom(factor: float, seconds: float = 0.0) -> void:
-	_zoom = clampf(factor,minf(MIN_SIZE/maxf(_camera_base_size,0.001),1.0),1.0)
+	_frame_at(clampf(factor,minf(MIN_SIZE/maxf(_camera_base_size,0.001),1.0),1.0), seconds)
+
+
+## The page holds world time. Either reading it through or leaving early restores the lens.
+var _outlook_box: WorldDialogueBox
+
+
+func look_out(share: float, box: WorldDialogueBox) -> void:
+	if _outlook_box != null:
+		_end_outlook()
+	_outlook_box = box
+	box.read_out.connect(_end_outlook)
+	box.closed_unread.connect(_end_outlook)
+	_frame_at(share, 0.75)
+
+
+func _end_outlook(_teller: StringName = &"") -> void:
+	_outlook_box.read_out.disconnect(_end_outlook)
+	_outlook_box.closed_unread.disconnect(_end_outlook)
+	_outlook_box = null
+	set_zoom(rest_zoom, 0.45)
+
+
+func _frame_at(factor: float, seconds: float) -> void:
+	_zoom = factor
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	if camera == null:

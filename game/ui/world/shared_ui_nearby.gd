@@ -236,8 +236,11 @@ func _pick_target() -> void:
 	if current == null:
 		_target_key = _key(ranked[0])
 		_chosen = false
-	elif not _chosen and ranked[0] != current and (_yielding.has(_key(current)) or _score(ranked[0]) < _score(current) * SWITCH_SHARE):
-		_target_key = _key(ranked[0])
+	elif not _chosen and ranked[0] != current:
+		var best: WorldNearbyThing = ranked[0]
+		var order: int = _priority(best) - _priority(current)
+		if order < 0 or (order == 0 and _score(best) < _score(current) * SWITCH_SHARE):
+			_target_key = _key(best)
 
 
 ## The things E / A can go to, best first: the nearest, a faced one counting nearer; a
@@ -249,7 +252,7 @@ func _ranked() -> Array[WorldNearbyThing]:
 		if not options_for(_map(), thing).is_empty():
 			ranked.append(thing)
 	ranked.sort_custom(func(a: WorldNearbyThing, b: WorldNearbyThing) -> bool:
-		return [a.bribe_only, _yielding.has(_key(a)), _score(a)] < [b.bribe_only, _yielding.has(_key(b)), _score(b)])
+		return [_priority(a), _score(a)] < [_priority(b), _score(b)])
 	return ranked
 
 
@@ -283,6 +286,18 @@ func _yields(map: WorldMapController, things: Array[WorldNearbyThing]) -> Dictio
 		if area != null and places.any(func(at: Vector2) -> bool: return WorldMapSelection.distance_to_area(area, at) <= SAME_PLACE):
 			yielding[_key(look)] = true
 	return yielding
+
+
+## Keep the climb and its own 查看 together ahead of a view from the same spot.
+## A passing figure never steals focus from anything at rest.
+func _priority(thing: WorldNearbyThing) -> int:
+	if thing.bribe_only:
+		return 4
+	if thing.kind == WorldNearbyThing.Kind.PASSER:
+		return 3
+	if thing.kind == WorldNearbyThing.Kind.OUTLOOK:
+		return 2
+	return 1 if _yielding.has(_key(thing)) else 0
 
 
 func _score(thing: WorldNearbyThing) -> float:
@@ -440,6 +455,13 @@ func options_for(map: WorldMapController, thing: WorldNearbyThing) -> Array[Inte
 	)
 	var actions: SharedUiContextActions = _ui.actions
 	match thing.kind:
+		WorldNearbyThing.Kind.OUTLOOK:
+			if player_available:
+				offered.append(InteractionOption.new("远望", _look_out.bind(map, thing.id)))
+		WorldNearbyThing.Kind.PASSER:
+			if player_available:
+				offered.append(InteractionOption.new("招呼", map.traffic.address.bind(thing.id)))
+				offered.append(InteractionOption.new("动手", map.traffic.address.bind(thing.id, true)))
 		WorldNearbyThing.Kind.NPC:
 			offered = _npc_options(map, thing, player_available)
 		WorldNearbyThing.Kind.CORPSE:
@@ -497,6 +519,10 @@ func _npc_options(map: WorldMapController, thing: WorldNearbyThing, player_avail
 		return offered
 	var definition: NpcDefinition = npc.definition()
 	var name: String = tr(definition.display_name)
+	if map.traffic.offers(npc):
+		if map.traffic.artist == null:
+			offered.append(InteractionOption.new("看卖艺", map.traffic.watch.bind(npc)))
+		offered.append(InteractionOption.new("捧个钱场", map.traffic.tip.bind(npc), tr("赏钱 {cost} 文").format({"cost": map.traffic.book.show.tip})))
 	var awake: bool = npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
 	var here: bool = map.selection.npc_here(npc) == npc
 	# DECISIONS「打听话题」: offered only when there is something to ask, say or do in it.
@@ -746,6 +772,16 @@ static func _after(select: Callable, action: Callable) -> Callable:
 	return func() -> void:
 		if select.call():
 			action.call()
+
+
+func _look_out(map: WorldMapController, id: StringName) -> void:
+	var spot: WorldOutlook = WorldOutlook.at_zone(_player.world_location().zone_id)
+	if spot == null or spot.point != id or not map.can_act(false):
+		return
+	var view: WorldVoxelView = map.get_node_or_null("MapView") as WorldVoxelView
+	if view != null:
+		view.look_out(spot.zoom, _ui.dialogue_box)
+	_ui.dialogue_box.say("", [tr(spot.line)])
 
 
 ## The session's map now (the HUD binds a new one only on its next _process).

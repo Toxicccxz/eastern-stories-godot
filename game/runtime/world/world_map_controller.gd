@@ -26,6 +26,7 @@ var combat_lifecycle: WorldMapCombatLifecycle = WorldMapCombatLifecycle.new(self
 var spells: WorldMapSpells = WorldMapSpells.new(self)
 var acts: WorldMapActs = WorldMapActs.new(self)
 var mazes: WorldMapMazes = WorldMapMazes.new(self)
+var traffic := WorldMapTraffic.new(self)
 var patrols: WorldMapPatrols = WorldMapPatrols.new(self)
 var watches: WorldMapWatches = WorldMapWatches.new(self)
 var winds: WorldMapWinds = WorldMapWinds.new(self)
@@ -411,6 +412,7 @@ func complete_activation() -> bool:
 		get_viewport().size_changed.connect(_on_viewport_resized)
 	player_body.placed()
 	clear_passage_contacts()
+	traffic.arrive()
 	if hud() != null:
 		hud().refresh_live_state()
 	return true
@@ -484,6 +486,7 @@ func _on_viewport_resized() -> void:
 
 
 func prepare_for_deactivation() -> void:
+	traffic.leave()
 	if player_body == null:
 		return
 	player_body.player_controlled = false
@@ -1020,6 +1023,7 @@ func _process(delta: float) -> void:
 	# short when a fight takes the screen.
 	if _initialized:
 		staging.advance(delta)
+		traffic.advance(delta)
 	if not _initialized or not gameplay_open():
 		return
 	# The 2D view's camera looks where a scene looks (the voxel view follows view_anchor()).

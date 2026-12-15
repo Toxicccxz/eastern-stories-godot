@@ -256,6 +256,19 @@ func note_day_phase(phase: DayPhaseDefinition) -> void:
 	if zone == null or not WorldMapController.zone_outdoors(zone.zone_id):
 		return
 	_append(_colored([tr(phase.time_msg)]), true)
+	var map: WorldMapController = _ui.session().active_map() as WorldMapController
+	if map == null or map.traffic.book == null:
+		return
+	var cue: Dictionary = map.traffic.book.chimes.get(String(phase.phase_id), {})
+	if not cue.is_empty():
+		_append(_colored([tr(cue.text)]), true)
+		var sound := AudioStreamPlayer.new()
+		sound.stream = load("res://assets/audio/streets/%s.wav" % cue.sound)
+		sound.bus = AudioBuses.EFFECTS
+		sound.volume_db = -9
+		_ui.add_child(sound)
+		sound.finished.connect(sound.queue_free)
+		sound.play()
 
 
 ## Opens a panel that shows its own lines: toasts stay off while it is open.

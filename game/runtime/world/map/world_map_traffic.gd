@@ -1,0 +1,313 @@
+class_name WorldMapTraffic
+extends RefCounted
+
+## Temporary 2D anchors, not character bodies. They cannot block a route, fight,
+## count as witnesses or reach a save. A flight ends at the next street corner.
+class Foot:
+	var body: Node2D
+	var walker: StreetSchedule.Walker
+	var greeted: bool
+	var running: bool
+	var start_zone: WorldPhysicalZoneArea2D
+	var travelled: float
+	var stride: float
+	var turned: float
+	var pass_side: float
+
+
+var book: StreetSchedule
+var feet: Dictionary[StringName, Foot] = {}
+var _map: WorldMapController
+var _seed: int
+var _gone: Dictionary[StringName, bool] = {}
+var _heard: Dictionary[int, bool] = {}
+var _answer: StreetSchedule.Exchange
+var _delay: float
+var _cooldown: float
+var _last_time: float = -1.0
+var _phase: StringName
+var _combat: bool
+var _challenged: bool
+var artist: NpcRuntimeState
+var elapsed: float
+var duration: float
+
+
+func _init(map: WorldMapController) -> void:
+	_map = map
+
+
+func arrive() -> void:
+	var paths: Node = _map.get_node_or_null("Walks")
+	if paths == null:
+		return
+	if book == null:
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s/passersby.json" % _map.region_id()))
+		var points: Dictionary[String, PackedVector2Array] = {}
+		for key: StringName in paths.get_meta_list():
+			points[String(key)] = paths.get_meta(key)
+		book = StreetSchedule.read(data, points)
+	var source: WorldInteractionRandomSource = _map.world_interaction_random_source()
+	var stream: RandomStreamSnapshot = source.capture_random_state() if source != null and source.has_method(&"capture_random_state") else null
+	_seed = stream.seed if stream != null else 0
+	advance(0.0)
+
+
+func leave() -> void:
+	artist = null
+	for id: StringName in feet.keys():
+		_drop(id)
+	_answer = null
+	_cooldown = 0.0
+	_last_time = -1.0
+	_combat = false
+
+
+func _drop(id: StringName) -> void:
+	feet[id].body.queue_free()
+	feet.erase(id)
+
+
+func reset_hour() -> void:
+	_last_time = -1.0
+	_challenged = false
+	_heard.clear()
+	_answer = null
+	_gone.clear()
+
+
+func body_for(id: StringName) -> Node2D:
+	return feet[id].body if feet.has(id) else null
+
+
+func _near(foot: Foot) -> bool:
+	return not foot.running and foot.body.global_position.distance_to(_map.player_body.global_position) <= WorldMapSelection.NEARBY_REACH
+
+
+func nearby(found: Array[WorldNearbyThing]) -> void:
+	for foot: Foot in feet.values():
+		if _near(foot):
+			found.append(WorldNearbyThing.new(WorldNearbyThing.Kind.PASSER, foot.walker.id, foot.walker.role.title, foot.body.global_position.distance_to(_map.player_body.global_position)))
+
+
+func address(id: StringName, threaten: bool = false) -> void:
+	var foot: Foot = feet.get(id)
+	if foot == null or not _near(foot) or not _map.can_act(false) or _map.scene_running():
+		return
+	if not threaten:
+		_speak(foot)
+		return
+	_run(foot)
+	if _map.hud() != null:
+		_map.hud().speech_bubbles.show_over(id, tr(book.cries[absi(hash(id)) % book.cries.size()]), false, true)
+	for npc: NpcRuntimeState in _map.npc_runtimes():
+		if npc.definition_id == book.guard and _present(npc, 280.0):
+			_say(npc, book.warning)
+			break
+
+
+func _speak(foot: Foot) -> void:
+	foot.greeted = true
+	_cooldown = 2.8
+	if _map.hud() != null:
+		_map.hud().speech_bubbles.show_over(foot.walker.id, tr(foot.walker.line), foot.walker.role.emote)
+
+
+func _run(foot: Foot) -> void:
+	foot.running = true
+	foot.start_zone = _map._zone_at(foot.body.global_position)
+	foot.travelled = foot.walker.distance
+
+
+func _present(npc: NpcRuntimeState, reach: float) -> bool:
+	if npc == null or not npc.exists_in_map or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or not _map.player_sees(npc):
+		return false
+	var body: WorldCharacterBody2D = _map.runtime_body_for_character(npc.character_id)
+	return body != null and body.global_position.distance_to(_map.player_body.global_position) <= reach
+
+
+func _say(npc: NpcRuntimeState, text: String) -> void:
+	if _map.hud() != null:
+		_map.hud().speech_bubbles.show_over(npc.character_id, tr(text))
+
+
+func _converse(delta: float) -> void:
+	_cooldown -= delta
+	if _answer != null:
+		_delay -= delta
+		if _delay <= 0.0:
+			var second: NpcRuntimeState = _map.npcs.npc_at_point(_answer.second)
+			if _present(second, 320.0):
+				_say(second, _answer.answer)
+			_answer = null
+		return
+	if _cooldown > 0.0:
+		return
+	if not _challenged and _phase in [&"night", &"midnight"] and not book.challenge.is_empty():
+		for npc: NpcRuntimeState in _map.npc_runtimes():
+			if npc.definition_id == book.guard and _present(npc, 124.0):
+				_say(npc, book.challenge)
+				_challenged = true
+				_cooldown = 3.0
+				return
+	for i: int in book.exchanges.size():
+		var pair: StreetSchedule.Exchange = book.exchanges[i]
+		if _heard.has(i) or not pair.phases.has(_phase):
+			continue
+		var first: NpcRuntimeState = _map.npcs.npc_at_point(pair.first)
+		if _present(first, 205.0) and _present(_map.npcs.npc_at_point(pair.second), 260.0):
+			_say(first, pair.ask)
+			_heard[i] = true
+			_answer = pair
+			_delay = 1.8
+			_cooldown = 5.0
+			return
+	for foot: Foot in feet.values():
+		if not foot.greeted and _near(foot):
+			_speak(foot)
+			return
+
+
+func advance(delta: float) -> void:
+	if book == null or _map.session.active_map() != _map:
+		return
+	if _map.scene_running() or _map.session.scene_held():
+		leave()
+		return
+	var battle: bool = _map.session.combat_encounter_coordinator().has_active_encounter()
+	if battle:
+		artist = null
+		if not _combat:
+			for foot: Foot in feet.values():
+				if not foot.running:
+					_run(foot)
+		_combat = true
+		for id: StringName in feet.keys():
+			_flee(feet[id], delta)
+		return
+	_combat = false
+	if delta > 0.0 and (not _map.gameplay_open() or _map.session.world_time_held() or _map.session.presentation_frozen()):
+		return
+	var phase: StringName = _map.session.day_phase_id()
+	var now: float = _map.session.day_clock().day_minutes() * GameContent.catalog().pacing().day_length_minutes * 60.0 / DayClock.DAY_MINUTES
+	if _phase != phase:
+		_phase = phase
+		reset_hour()
+	if _last_time != now:
+		_refresh(now, delta)
+		_last_time = now
+	if delta > 0.0:
+		if artist == null:
+			_converse(delta)
+		else:
+			_advance_show(delta)
+
+
+func _flee(foot: Foot, delta: float) -> void:
+	var walk: StreetSchedule.Walker = foot.walker
+	foot.travelled += delta * maxf(196.0, walk.route.speed * 2.1)
+	walk.place(foot.travelled)
+	if (not walk.route.loop and foot.travelled >= walk.route.length) or foot.start_zone == null or not foot.start_zone.contains_center(walk.at):
+		_gone[walk.id] = true
+		_drop(walk.id)
+	else:
+		_move(foot, walk)
+
+
+func _refresh(now: float, delta: float) -> void:
+	var at: Vector2 = _map.player_body.global_position
+	var close: Array[StreetSchedule.Walker] = []
+	var seen: Dictionary[StringName, bool] = {}
+	for walk: StreetSchedule.Walker in book.walkers(_phase, now, _seed):
+		if walk.at.distance_squared_to(at) <= book.radius * book.radius:
+			close.append(walk)
+	close.sort_custom(func(a: StreetSchedule.Walker, b: StreetSchedule.Walker) -> bool: return a.at.distance_squared_to(at) < b.at.distance_squared_to(at))
+	var count: int = 0
+	for walk: StreetSchedule.Walker in close:
+		if _gone.has(walk.id) or count + walk.role.bodies > book.limit:
+			continue
+		count += walk.role.bodies
+		seen[walk.id] = true
+		var foot: Foot = feet.get(walk.id)
+		if foot == null:
+			foot = Foot.new()
+			foot.body = Node2D.new()
+			_map.add_child(foot.body)
+			feet[walk.id] = foot
+		if foot.running:
+			_flee(foot, delta)
+		else:
+			_move(foot, walk)
+	for id: StringName in feet.keys():
+		if not seen.has(id):
+			_drop(id)
+
+
+func _move(foot: Foot, walk: StreetSchedule.Walker) -> void:
+	var point: Vector2 = walk.at
+	# Pass on the free side, never push the player.
+	var side: Vector2 = walk.facing.orthogonal()
+	var gap: Vector2 = point - _map.player_body.global_position
+	var across: float = gap.dot(side)
+	var room: float = maxf(0.0, 37.0 - absf(across)) * (1.0 - smoothstep(10, 78, absf(gap.dot(walk.facing))))
+	if room <= 0.0:
+		foot.pass_side = 0.0
+	else:
+		# Keep the same shoulder as the player crosses the centre of the path.
+		if foot.pass_side == 0.0:
+			foot.pass_side = -1.0 if across < 0.0 else 1.0
+		var shifted: Vector2 = point + side * room * foot.pass_side
+		var zone: WorldPhysicalZoneArea2D = _map._zone_at(shifted)
+		if zone != null and MapPlacementValidator.is_valid_character_position(_map, zone.zone_id, shifted):
+			point = shifted
+	var next: float = atan2(walk.facing.x, walk.facing.y)
+	if foot.walker != null:
+		var step: float = foot.body.global_position.distance_to(point)
+		foot.stride += minf(step, 12.0)
+		next = lerp_angle(foot.turned, next, minf(1.0, step / 18.0))
+	foot.turned = next
+	foot.walker = walk
+	foot.body.global_position = point
+
+
+func offers(npc: NpcRuntimeState) -> bool:
+	return book != null and book.show != null and npc.spawn_point_id == book.show.point and _present(npc, WorldMapSelection.NEARBY_REACH)
+
+
+func watch(npc: NpcRuntimeState) -> void:
+	if artist != null or not offers(npc) or not _map.can_act(false):
+		return
+	var skill: SkillDefinition = GameContent.catalog().skill(book.show.skill)
+	if skill == null or skill.action_set() == null:
+		return
+	artist = npc
+	elapsed = 0.0
+	duration = book.show.beat * skill.action_set().actions().size()
+	_say(artist, book.show.opening)
+
+
+func _advance_show(delta: float) -> void:
+	if not _present(artist, 160.0) or not _map.can_act(false):
+		artist = null
+		return
+	elapsed += delta
+	if elapsed < duration:
+		return
+	var show: StreetSchedule.Show = book.show
+	artist = null
+	var first: bool = MoveRecognition.demonstration(_map.player_runtime().state, GameContent.catalog().skill(show.skill), show.mark)
+	if _map.hud() != null:
+		var lines: Array[String] = [tr(show.finish)]
+		if first:
+			lines.append(tr(show.learn))
+		_map.hud().append_log_lines(lines)
+
+
+func tip(npc: NpcRuntimeState) -> void:
+	if not offers(npc) or not _map.can_act(false) or _map.hud() == null:
+		return
+	if not _map.acts.pay(book.show.tip):
+		_map.hud().append_log_lines([tr(book.show.short)])
+		return
+	_map.hud().append_log_lines([tr(book.show.paid)])
+	_map.hud().speech_bubbles.say(npc, [tr(book.show.paid)])

@@ -48439,3 +48439,339 @@ msgstr "只收賣斷，按八折。東西拿來我看。"
 
 msgid "一支兼毫笔、一锭松烟墨，用油纸包成一副。蘸了墨，能在粉墙上题字。\n"
 msgstr "一支兼毫筆、一錠松煙墨，用油紙包成一副。蘸了墨，能在粉牆上題字。\n"
+
+msgid "远望"
+msgstr "遠望"
+
+msgid "招呼"
+msgstr "招呼"
+
+msgid "看卖艺"
+msgstr "看賣藝"
+
+msgid "捧个钱场"
+msgstr "捧個錢場"
+
+msgid "赏钱 {cost} 文"
+msgstr "賞錢 {cost} 文"
+
+msgid "什么六阴七阴的……我只会几下花架子。"
+msgstr "什麼六陰七陰的……我只會幾下花架子。"
+
+msgid "你叩了叩门。婆子在外头招手：喝茶到缸边来，昼夜都开着呢！"
+msgstr "你叩了叩門。婆子在外頭招手：喝茶到缸邊來，晝夜都開著呢！"
+
+msgid "卖馄饨的婆婆"
+msgstr "賣餛飩的婆婆"
+
+msgid "围裙上沾着面粉，手里的长勺一刻也没闲着。\n"
+msgstr "圍裙上沾著麵粉，手裡的長勺一刻也沒閒著。\n"
+
+msgid "炒栗郎"
+msgstr "炒栗郎"
+
+msgid "一双手熏得乌黑。他拿油纸卷了个尖筒，等着盛栗子。\n"
+msgstr "一雙手燻得烏黑。他拿油紙捲了個尖筒，等著盛栗子。\n"
+
+msgid "夜市馄饨"
+msgstr "夜市餛飩"
+
+msgid "薄皮里裹着鲜肉，碗底沉着几片紫菜。\n"
+msgstr "薄皮裡裹著鮮肉，碗底沉著幾片紫菜。\n"
+
+msgid "糖炒栗子"
+msgstr "糖炒栗子"
+
+msgid "纸包里透出焦糖香，栗壳已经裂开了缝。\n"
+msgstr "紙包裡透出焦糖香，栗殼已經裂開了縫。\n"
+
+msgid "酒楼回廊"
+msgstr "酒樓迴廊"
+
+msgid "回廊下，青瓦一层压着一层。街上人声涌上来，盖过了雅座里的笑语。"
+msgstr "迴廊下，青瓦一層壓著一層。街上人聲湧上來，蓋過了雅座裡的笑語。"
+
+msgid "官道路亭"
+msgstr "官道路亭"
+
+msgid "青石官道伸进两行花木之间。风过亭柱，远处的车辙泛着白光。"
+msgstr "青石官道伸進兩行花木之間。風過亭柱，遠處的車轍泛著白光。"
+
+msgid "云从脚底涌上来，又在眼前散开。方才还看得见的山路，只剩一线青。"
+msgstr "雲從腳底湧上來，又在眼前散開。方才還看得見的山路，只剩一線青。"
+
+msgid "黄石隘口崖顶"
+msgstr "黃石隘口崖頂"
+
+msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
+msgstr "鐵索往崖下一垂，沒入石隙。東北方的青石官道，在荒山盡頭轉了個彎。"
+
+msgid "借过。"
+msgstr "借過。"
+
+msgid "劳驾。"
+msgstr "勞駕。"
+
+msgid "当心脚下。"
+msgstr "當心腳下。"
+
+msgid "好热闹！"
+msgstr "好熱鬧！"
+
+msgid "又涨价了。"
+msgstr "又漲價了。"
+
+msgid "赶路要紧。"
+msgstr "趕路要緊。"
+
+msgid "有劳了。"
+msgstr "有勞了。"
+
+msgid "好久不见。"
+msgstr "好久不見。"
+
+msgid "别挤呀。"
+msgstr "別擠呀。"
+
+msgid "走这边。"
+msgstr "走這邊。"
+
+msgid "快跟上。"
+msgstr "快跟上。"
+
+msgid "慢些走。"
+msgstr "慢些走。"
+
+msgid "来迟一步。"
+msgstr "來遲一步。"
+
+msgid "这就来。"
+msgstr "這就來。"
+
+msgid "前头拐弯。"
+msgstr "前頭拐彎。"
+
+msgid "救命啊！"
+msgstr "救命啊！"
+
+msgid "别打我！"
+msgstr "別打我！"
+
+msgid "快跑！"
+msgstr "快跑！"
+
+msgid "住手！街上不许撒野！"
+msgstr "住手！街上不許撒野！"
+
+msgid "这么晚了，打哪儿来？"
+msgstr "這麼晚了，打哪兒來？"
+
+msgid "且看仔细了！"
+msgstr "且看仔細了！"
+
+msgid "壮汉收了势，向四面团团一揖。"
+msgstr "壯漢收了勢，向四面團團一揖。"
+
+msgid "你记下了六阴剑的几招起手。"
+msgstr "你記下了六陰劍的幾招起手。"
+
+msgid "卖艺壮汉低声对你说道：在下刚路过八舍！"
+msgstr "賣藝壯漢低聲對你說道：在下剛路過八舍！"
+
+msgid "你摸了摸钱袋，凑不出五文钱。"
+msgstr "你摸了摸錢袋，湊不出五文錢。"
+
+msgid "过路人"
+msgstr "過路人"
+
+msgid "往西边走，近些。"
+msgstr "往西邊走，近些。"
+
+msgid "好香的酥饼！"
+msgstr "好香的酥餅！"
+
+msgid "今儿得早点回去。"
+msgstr "今兒得早點回去。"
+
+msgid "赶集人"
+msgstr "趕集人"
+
+msgid "趁热给娘送去。"
+msgstr "趁熱給娘送去。"
+
+msgid "又忘了买针线。"
+msgstr "又忘了買針線。"
+
+msgid "这布倒是个好颜色。"
+msgstr "這布倒是個好顏色。"
+
+msgid "赶考举子"
+msgstr "趕考舉子"
+
+msgid "考期近了。"
+msgstr "考期近了。"
+
+msgid "书箱可别淋湿了。"
+msgstr "書箱可別淋溼了。"
+
+msgid "还缺一支好笔。"
+msgstr "還缺一支好筆。"
+
+msgid "挑夫"
+msgstr "挑夫"
+
+msgid "担子沉，借个道！"
+msgstr "擔子沉，借個道！"
+
+msgid "前头就到城门了。"
+msgstr "前頭就到城門了。"
+
+msgid "小心扁担！"
+msgstr "小心扁擔！"
+
+msgid "赶车人"
+msgstr "趕車人"
+
+msgid "吁，慢些。"
+msgstr "籲，慢些。"
+
+msgid "车行在哪边？"
+msgstr "車行在哪邊？"
+
+msgid "让让车！"
+msgstr "讓讓車！"
+
+msgid "急信！借过！"
+msgstr "急信！借過！"
+
+msgid "得赶在落锁前。"
+msgstr "得趕在落鎖前。"
+
+msgid "还得换匹马。"
+msgstr "還得換匹馬。"
+
+msgid "行脚僧"
+msgstr "行腳僧"
+
+msgid "合十一礼。"
+msgstr "合十一禮。"
+
+msgid "镖师"
+msgstr "鏢師"
+
+msgid "这一趟走北路。"
+msgstr "這一趟走北路。"
+
+msgid "回镖局交差去。"
+msgstr "回鏢局交差去。"
+
+msgid "路上太平。"
+msgstr "路上太平。"
+
+msgid "托镖客"
+msgstr "託鏢客"
+
+msgid "这箱子可得看紧。"
+msgstr "這箱子可得看緊。"
+
+msgid "镖车还没走吧？"
+msgstr "鏢車還沒走吧？"
+
+msgid "烦请指个路。"
+msgstr "煩請指個路。"
+
+msgid "佩新刀的客人"
+msgstr "佩新刀的客人"
+
+msgid "瞧这刀鞘！"
+msgstr "瞧這刀鞘！"
+
+msgid "这钱花得值。"
+msgstr "這錢花得值。"
+
+msgid "回去给师兄瞧瞧。"
+msgstr "回去給師兄瞧瞧。"
+
+msgid "宫中杂役"
+msgstr "宮中雜役"
+
+msgid "洒扫的时辰到了。"
+msgstr "灑掃的時辰到了。"
+
+msgid "还得跑一趟。"
+msgstr "還得跑一趟。"
+
+msgid "别挡着道。"
+msgstr "別擋著道。"
+
+msgid "巡城兵"
+msgstr "巡城兵"
+
+msgid "闲人让路！"
+msgstr "閒人讓路！"
+
+msgid "留神门户。"
+msgstr "留神門戶。"
+
+msgid "巡街！"
+msgstr "巡街！"
+
+msgid "轿夫"
+msgstr "轎夫"
+
+msgid "借光！"
+msgstr "借光！"
+
+msgid "慢抬，过弯！"
+msgstr "慢抬，過彎！"
+
+msgid "前头让一让！"
+msgstr "前頭讓一讓！"
+
+msgid "菜贩"
+msgstr "菜販"
+
+msgid "带露的青菜！"
+msgstr "帶露的青菜！"
+
+msgid "挑两把小葱吧！"
+msgstr "挑兩把小蔥吧！"
+
+msgid "今早才摘的！"
+msgstr "今早才摘的！"
+
+msgid "逛夜市的人"
+msgstr "逛夜市的人"
+
+msgid "那边的灯真好看。"
+msgstr "那邊的燈真好看。"
+
+msgid "捎包糖回去。"
+msgstr "捎包糖回去。"
+
+msgid "还有热汤么？"
+msgstr "還有熱湯麼？"
+
+msgid "东二门又围了好些人？"
+msgstr "東二門又圍了好些人？"
+
+msgid "贴了张新布告，识字的正给大伙儿念呢。"
+msgstr "貼了張新布告，識字的正給大夥兒念呢。"
+
+msgid "又是来考武举的？"
+msgstr "又是來考武舉的？"
+
+msgid "今年的人比去年还多。"
+msgstr "今年的人比去年還多。"
+
+msgid "朝奉，收了柜到哪儿去？"
+msgstr "朝奉，收了櫃到哪兒去？"
+
+msgid "西一门喝茶去。"
+msgstr "西一門喝茶去。"
+
+msgid "护国寺一声晨钟，惊起檐头的麻雀。"
+msgstr "護國寺一聲晨鐘，驚起簷頭的麻雀。"
+
+msgid "城楼上暮鼓响了，街边的灯笼一盏盏亮起来。"
+msgstr "城樓上暮鼓響了，街邊的燈籠一盞盞亮起來。"
