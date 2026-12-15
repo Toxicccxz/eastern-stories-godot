@@ -1,0 +1,39 @@
+{
+	"source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写。d/choyin/s_street1–5、s_gate、n_street1–3、w_street2、e_street1，daemon/skill/liuh-ken.c。",
+	"show": {"point": "choyin.s_street1.boxer.1", "skill": "liuh-ken", "weapon": "unarmed", "beat": 0.92, "once_mark": "看过乔阴柳家拳", "tip": 5, "opening": "看好了，脚下这一步！", "finish": "汉子收拳，抱拳谢过四邻。", "learn": "你记下了柳家拳的几招起手。", "paid": "多谢捧场！井边留条道，叫人家好打水。", "short": "你摸了摸钱袋，凑不出五文钱。"},
+	"limit": 16,
+	"radius": 1250,
+	"guard": "choyin.npc.yamen_po",
+	"warning": "住手！街上不许撒野！",
+	"cries": ["救命啊！", "别打我！", "快跑！"],
+	"greetings": ["借过。", "劳驾。", "当心脚下。", "好热闹！", "又涨价了。", "赶路要紧。", "有劳了。", "好久不见。", "别挤呀。", "走这边。", "快跟上。", "慢些走。", "来迟一步。", "这就来。", "前头拐弯。"],
+	"chimes": {},
+	"hours": {
+		"early": ["dawn", "sunrise"],
+		"day": ["dawn", "sunrise", "morning", "noon", "afternoon", "evening"],
+		"busy": ["sunrise", "morning", "noon", "afternoon"],
+		"late": ["evening"],
+		"night": ["night"]
+	},
+	"roles": {
+		"porter": {"name": "挑夫", "card": "native.npc.salt_porter", "lines": ["担子沉，借个道！", "前头就到城门了。", "小心扁担！"], "load": "baskets"},
+		"woman": {"name": "赶集人", "card": "city.npc.walker.female", "lines": ["趁热给娘送去。", "又忘了买针线。", "这布倒是个好颜色。"]},
+		"veg": {"name": "菜贩", "card": "native.npc.salt_porter", "lines": ["带露的青菜！", "挑两把小葱吧！", "今早才摘的！"], "load": "baskets"},
+		"field": {"name": "庄稼人", "card": "native.npc.choyin_farmer", "lines": ["趁早挑去福林街。", "南门外的菜，还带着露呢！"], "load": "baskets"},
+		"guest": {"name": "酒客", "card": "choyin.npc.scholar", "lines": ["福林楼上还有座么？", "汤掌柜认得我。"]},
+		"cloth": {"name": "送布的", "card": "native.npc.choyin_dye", "lines": ["让一让，新染的布！", "得赶在收市前送到老姚家。"]}
+	},
+	"shifts": [
+		{"id": "fields_early", "path": "fields", "speed": 74, "interval": 6, "roles": ["field", "veg"], "hours": "early", "reverse": false},
+		{"id": "north_day", "path": "north", "speed": 74, "interval": 9, "roles": ["porter", "woman"], "hours": "day", "reverse": false},
+		{"id": "fair_day", "path": "fair", "speed": 74, "interval": 5, "roles": ["veg", "woman", "guest", "porter"], "hours": "day", "reverse": false},
+		{"id": "well_busy", "path": "well", "speed": 74, "interval": 5, "roles": ["woman", "guest"], "hours": "busy", "reverse": false},
+		{"id": "fields_busy", "path": "fields", "speed": 74, "interval": 11, "roles": ["field", "woman"], "hours": "busy", "reverse": false},
+		{"id": "loom_busy", "path": "loom", "speed": 74, "interval": 9, "roles": ["cloth", "porter"], "hours": "busy", "reverse": false},
+		{"id": "east_day", "path": "east", "speed": 74, "interval": 22, "roles": ["woman"], "hours": "day", "reverse": false},
+		{"id": "fields_late", "path": "fields", "speed": 74, "interval": 6, "roles": ["woman", "porter"], "hours": "late", "reverse": true},
+		{"id": "north_late", "path": "north", "speed": 74, "interval": 11, "roles": ["porter"], "hours": "late", "reverse": true},
+		{"id": "well_night", "path": "well", "speed": 60, "interval": 16, "roles": ["guest"], "hours": "night", "reverse": true}
+	],
+	"exchanges": [{"first": "choyin.s_street1.dumpling_seller.1", "second": "choyin.s_street1.cucurbit_seller.1", "hours": "busy", "ask": "你那串糖葫芦，又引来一群小的！", "answer": "还不是闻着你那笼包子来的！"}]
+}
