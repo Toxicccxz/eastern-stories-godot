@@ -988,7 +988,7 @@ func _build_menu() -> void:
 	_presentation_layout.messages.show()
 	menu = GameMenu.new()
 	add_child(menu)
-	codex_page = CodexPage.new()
+	codex_page = CodexPage.new(inventory_panel.icons)
 	map_page = MapPage.new()
 	map_page.rows_changed = func() -> void: menu.refresh_rows()
 	standing_page = StandingPage.new()

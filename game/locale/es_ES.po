@@ -49501,3 +49501,6 @@ msgstr "Al que apresan en el Desfiladero de Piedra Amarilla lo encierran allí. 
 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "En el Desfiladero de Piedra Amarilla, dentro de una tienda, hay un hombre con soldados a su mando. Pregúntale por el paso."
+
+msgid "江湖图志"
+msgstr "Códice del Jianghu"

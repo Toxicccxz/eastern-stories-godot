@@ -49664,3 +49664,6 @@ msgstr "Anyone caught at Yellow Rock Pass stays at the pass. Why bring food here
 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "At Yellow Rock Pass a man commands troops from a tent. Ask him about the pass."
+
+msgid "江湖图志"
+msgstr "Jianghu Codex"

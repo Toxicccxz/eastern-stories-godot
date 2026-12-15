@@ -49587,3 +49587,6 @@ msgstr "Quem é preso no Desfiladeiro da Pedra Amarela fica preso lá. Para que 
 
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "No Desfiladeiro da Pedra Amarela, dentro de uma tenda, há um homem que comanda soldados. Pergunte a ele pela passagem."
+
+msgid "江湖图志"
+msgstr "Códice do Jianghu"
