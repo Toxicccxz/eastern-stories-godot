@@ -271,6 +271,8 @@ func _check_midlake(map: WorldMapController) -> void:
 	_check("skiff" in kinds and "far_peak" in kinds and "distant_figures" in kinds and kinds.count("lake_gleam") >= 2, "the boat, the mountains west, the fishermen east, the 白光 under it")
 	_check(view.geometry.ambience._blinks.size() >= 2, "lake.c: 忽的见白光一闪: it comes and goes")
 	_check(view.geometry.water.levels.size() > 10000, "the lake all round: %d cells" % view.geometry.water.levels.size())
+	_check(view.geometry.water._ripples.size() == 1 and not view.geometry.ambience._veils.is_empty(),
+		"the rippling water and low mist continue from the bank out to the skiff")
 	_check(float(view.layout["water"]["kinds"]["water"].get("swell", 1.0)) < 0.04, "周围静得出奇: the water lies still")
 
 
