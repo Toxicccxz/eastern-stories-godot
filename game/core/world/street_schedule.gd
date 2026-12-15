@@ -71,7 +71,7 @@ class Show:
 		skill = StringName(data.skill)
 		weapon = data.weapon
 		beat = float(data.beat)
-		mark = data.mark
+		mark = data.once_mark
 		tip = int(data.tip)
 		opening = data.opening
 		finish = data.finish

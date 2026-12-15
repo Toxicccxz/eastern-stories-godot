@@ -1,6 +1,6 @@
 {
 	"source": "native: 京师·人，2026-12-15。d/city/{nroad1,northdoor,eastdoor1,street14,street8,southdoor,street1,street9,jitan,street7,street11,bridge}.c 的行人；排班、闲话、巡城、钟鼓为续写。",
-	"show": {"point": "city.bridge.vendor.1", "skill": "six-chaos-sword", "weapon": "sword", "beat": 0.76, "mark": "看过天桥六阴剑", "tip": 5, "opening": "且看仔细了！", "finish": "壮汉收了势，向四面团团一揖。", "learn": "你记下了六阴剑的几招起手。", "paid": "卖艺壮汉低声对你说道：在下刚路过八舍！", "short": "你摸了摸钱袋，凑不出五文钱。"},
+	"show": {"point": "city.bridge.vendor.1", "skill": "six-chaos-sword", "weapon": "sword", "beat": 0.76, "once_mark": "看过天桥六阴剑", "tip": 5, "opening": "且看仔细了！", "finish": "壮汉收了势，向四面团团一揖。", "learn": "你记下了六阴剑的几招起手。", "paid": "卖艺壮汉低声对你说道：在下刚路过八舍！", "short": "你摸了摸钱袋，凑不出五文钱。"},
 	"challenge": "这么晚了，打哪儿来？",
 	"limit": 16,
 	"radius": 1500,
