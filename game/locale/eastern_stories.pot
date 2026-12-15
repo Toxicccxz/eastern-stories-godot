@@ -317,6 +317,17 @@ msgstr ""
 #. native.npc.lan_weng_terrace gender
 #. native.npc.yulan_tianwu_wind gender
 #. native.npc.xiao_pichen_home gender
+#. native.npc.choyin_tap gender
+#. native.npc.choyin_smith gender
+#. native.npc.choyin_road gender
+#. native.npc.choyin_dining gender
+#. native.npc.choyin_books gender
+#. native.npc.choyin_rice gender
+#. native.npc.choyin_goods gender
+#. native.npc.choyin_pots gender
+#. native.npc.choyin_dough gender
+#. native.npc.choyin_boxer gender
+#. native.npc.choyin_child gender
 #. native.npc.wooden_dummy.1 gender
 #. native.npc.wooden_dummy.2 gender
 #. native.npc.wooden_dummy.3 gender
@@ -546,6 +557,11 @@ msgstr ""
 #. native.npc.zhong_momo gender
 #. native.npc.lan_child gender
 #. native.npc.lan_sweeper gender
+#. native.npc.choyin_yao gender
+#. native.npc.choyin_dye gender
+#. native.npc.choyin_sewing gender
+#. native.npc.choyin_errands gender
+#. native.npc.choyin_farmer gender
 #. native.npc.cult_killer gender
 #. native.npc.lihong gender
 #. native.npc.lihong_weak gender
@@ -1088,6 +1104,22 @@ msgstr ""
 #. choyin.taolin.new_note act.acts.steps.choose.options.text
 #: scenes/world/choyin/choyin_summit.tscn data/choyin/world.json
 msgid "云"
+msgstr ""
+
+#: scenes/world/choyin/choyin_town.tscn
+msgid "菜摊 · 看看"
+msgstr ""
+
+#: scenes/world/choyin/choyin_town.tscn
+msgid "面人摊 · 看看"
+msgstr ""
+
+#: scenes/world/choyin/choyin_town.tscn
+msgid "面狮子 · 请师傅补腿"
+msgstr ""
+
+#: scenes/world/choyin/choyin_town.tscn
+msgid "山药蛋 · 帮忙拾起"
 msgstr ""
 
 #: scenes/world/choyin/choyin_town.tscn scenes/world/city/city_main.tscn scenes/world/cloud/cloud_outdoor.tscn scenes/world/fanfang/fanfang_bazaar.tscn scenes/world/green/green_village.tscn scenes/world/guanbei/guanbei_market.tscn scenes/world/latemoon/latemoon_manor.tscn scenes/world/sanyen/sanyen_temple.tscn scenes/world/snow/snow_outdoor.tscn scenes/world/temple/temple_grounds.tscn scenes/world/village/village_main.tscn scenes/world/waterfog/waterfog_mountain.tscn
@@ -2319,8 +2351,11 @@ msgstr ""
 #. cloud.npc.seller title
 #. cloud.npc.seller inquiry topic
 #. es2:u/cloud/zaihuoy short
+#. choyin.door.road name
+#. choyin.door.sewing name
+#. choyin.door.errands name
 #. city.door.sundry name
-#: scenes/world/cloud/zaihuoy_house.tscn data/cloud/npcs.json data/cloud/rooms.json data/city/world.json
+#: scenes/world/cloud/zaihuoy_house.tscn data/cloud/npcs.json data/cloud/rooms.json data/choyin/world.json data/city/world.json
 msgid "杂货铺"
 msgstr ""
 
@@ -6402,7 +6437,8 @@ msgid "红酒"
 msgstr ""
 
 #. native:fanfang/copper_kettle liquid.name
-#: core/items/liquid/liquid_state.gd data/fanfang/items.json
+#. native:choyin/clay_flask liquid.name
+#: core/items/liquid/liquid_state.gd data/fanfang/items.json data/native/items.json
 msgid "清水"
 msgstr ""
 
@@ -15208,6 +15244,7 @@ msgstr ""
 #. native:fanfang/katana unit
 #. native:fanfang/rudis unit
 #. native:lancheng/xuanmang unit
+#. native:choyin/clay_flask unit
 #. native:village/soul_impaler unit
 #. native:village/ice_chisel unit
 #: data/common/items.json data/oldpine/items.json data/snow/items.json data/goathill/items.json data/latemoon/items.json data/sanyen/items.json data/choyin/items.json data/canyon/items.json data/village/items.json data/city/items.json data/chuenyu/items.json data/death/items.json data/cloud/items.json data/waterfog/items.json data/green/items.json data/temple/items.json data/niling/items.json data/guanbei/items.json data/fanfang/items.json data/lancheng/items.json data/native/items.json
@@ -15247,6 +15284,7 @@ msgstr ""
 #. es2:obj/drug/snake_drug unit
 #. es2:obj/toy/poison_dust unit
 #. es2:obj/slumber_drug unit
+#. native:choyin/leaf_rice unit
 #. native:snow/musk unit
 #. native:city/chestnuts unit
 #: data/common/items.json data/native/items.json
@@ -26313,7 +26351,8 @@ msgstr ""
 
 #. choyin.yam title
 #. es2:d/choyin/npc/obj/tomatoo name
-#: data/common/journal.json data/choyin/items.json
+#. choyin.s_street3.farmer name
+#: data/common/journal.json data/choyin/items.json data/choyin/world.json
 msgid "山药蛋"
 msgstr ""
 
@@ -38730,8 +38769,10 @@ msgstr ""
 
 #. oldpine.south_slope.lamps act.verb
 #. oldpine.south_slope.load act.verb
+#. choyin.s_street1.child_after act.verb
+#. choyin.s_street3.farmer_after act.verb
 #. city.bridge.quarrel act.verb
-#: data/oldpine/world.json data/city/world.json
+#: data/oldpine/world.json data/choyin/world.json data/city/world.json
 msgid "看看"
 msgstr ""
 
@@ -40114,6 +40155,7 @@ msgstr ""
 #. es2:d/latemoon/obj/food unit
 #. es2:u/cloud/obj/meat/hind unit
 #. native:lancheng/wind_bell unit
+#. native:choyin/dough_lion unit
 #. native:oldpine/stone_box unit
 #. native:choyin/old_luozi unit
 #. native:snow/sewing_kit unit
@@ -54227,6 +54269,133 @@ msgid ""
 "桃树一株挨着一株，阡陌纵横，每条小路看来都差不多。找不到出路的话，就只能在这里等下去了。\n"
 msgstr ""
 
+#. choyin.door.tap name
+#: data/choyin/world.json
+msgid "酒馆"
+msgstr ""
+
+#. choyin.door.smith name
+#. city.door.smithy name
+#: data/choyin/world.json data/city/world.json
+msgid "铁匠铺"
+msgstr ""
+
+#. choyin.door.yao name
+#: data/choyin/world.json data/choyin/voxel/town.json
+msgid "老姚布庄"
+msgstr ""
+
+#. choyin.door.dining name
+#: data/choyin/world.json data/choyin/voxel/town.json
+msgid "酒楼"
+msgstr ""
+
+#. choyin.door.books name
+#: data/choyin/world.json data/choyin/voxel/town.json
+msgid "书肆"
+msgstr ""
+
+#. choyin.door.dye name
+#: data/choyin/world.json data/choyin/voxel/town.json
+msgid "染坊"
+msgstr ""
+
+#. choyin.door.rice name
+#: data/choyin/world.json
+msgid "米铺"
+msgstr ""
+
+#. choyin.door.goods name
+#: data/choyin/world.json data/choyin/voxel/town.json
+msgid "南北货"
+msgstr ""
+
+#. choyin.door.pots name
+#: data/choyin/world.json
+msgid "陶铺"
+msgstr ""
+
+#. choyin.door.h3 name
+#. choyin.door.h7 name
+#. choyin.door.h8 name
+#. choyin.door.h9 name
+#. choyin.door.h10 name
+#. choyin.door.h11 name
+#. choyin.door.h12 name
+#. choyin.door.h13 name
+#. choyin.door.h23 name
+#. choyin.door.h24 name
+#. city.door.h31 name
+#. city.door.h35 name
+#. city.door.h36 name
+#. city.door.h38 name
+#. city.door.h40 name
+#. city.door.h43 name
+#. city.door.h46 name
+#. city.door.h49 name
+#. city.door.h50 name
+#. city.door.h51 name
+#. city.door.h52 name
+#. city.door.h53 name
+#. city.door.h54 name
+#. city.door.h55 name
+#: data/choyin/world.json data/city/world.json
+msgid "人家"
+msgstr ""
+
+#. choyin.s_street1.child name
+#. native:choyin/dough_lion name
+#: data/choyin/world.json data/native/items.json
+msgid "面狮子"
+msgstr ""
+
+#. choyin.s_street1.child act.verb
+#: data/choyin/world.json
+msgid "请师傅补腿"
+msgstr ""
+
+#. choyin.s_street1.child act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"孩子攥着半截面腿，不敢朝摊上看。\n"
+"你替孩子开了口。老人接过狮子，捻了条新腿，又给它添了一对翅膀。\n"
+"孩子悄声说：“西门那只也站着。你去瞧瞧，它可没有翅膀！”\n"
+msgstr ""
+
+#. choyin.s_street1.child_after name
+#: data/choyin/world.json
+msgid "面人摊"
+msgstr ""
+
+#. choyin.s_street1.child_after act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"孩子举着面狮子跑过，新补的那条腿还是白的。\n"
+msgstr ""
+
+#. choyin.s_street3.farmer act.verb
+#: data/choyin/world.json
+msgid "帮忙拾起"
+msgstr ""
+
+#. choyin.s_street3.farmer act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"筐底松了，山药蛋骨碌碌滚了一地。\n"
+"你把摊底下的山药蛋捡到她兜起的围裙里。菜农挑了颗顶圆的塞给你：“拿去，别叫它又跑了！”\n"
+msgstr ""
+
+#. choyin.s_street3.farmer_after name
+#: data/choyin/world.json
+msgid "菜摊"
+msgstr ""
+
+#. choyin.s_street3.farmer_after act.acts.steps.line
+#: data/choyin/world.json
+msgid ""
+"菜摊下只剩个空筐，筐底用新麻绳扎过了。\n"
+msgstr ""
+
 #. choyin.s_street1.well name
 #. choyin.s_street1.drink name
 #: data/choyin/world.json
@@ -63880,24 +64049,6 @@ msgstr ""
 msgid "当铺"
 msgstr ""
 
-#. city.door.h31 name
-#. city.door.h35 name
-#. city.door.h36 name
-#. city.door.h38 name
-#. city.door.h40 name
-#. city.door.h43 name
-#. city.door.h46 name
-#. city.door.h49 name
-#. city.door.h50 name
-#. city.door.h51 name
-#. city.door.h52 name
-#. city.door.h53 name
-#. city.door.h54 name
-#. city.door.h55 name
-#: data/city/world.json
-msgid "人家"
-msgstr ""
-
 #. city.door.h49 knock.own.answers
 #. city.door.h50 knock.own.answers
 #: data/city/world.json
@@ -63959,11 +64110,6 @@ msgstr ""
 #. city.door.cake name
 #: data/city/world.json
 msgid "饼铺"
-msgstr ""
-
-#. city.door.smithy name
-#: data/city/world.json
-msgid "铁匠铺"
 msgstr ""
 
 #. city.door.smithy knock.own.answers
@@ -69018,7 +69164,8 @@ msgid "草原东边？别去。兵部的人圈了一大片地在挖什么，见�
 msgstr ""
 
 #. native.npc.guanbei_smith name
-#: data/guanbei/npcs.json
+#. native.npc.choyin_smith name
+#: data/guanbei/npcs.json data/native/npcs.json
 msgid "铁匠"
 msgstr ""
 
@@ -79515,6 +79662,254 @@ msgid ""
 "狂风刮得你站不住脚，一跤摔在草里！风大不能行。\n"
 msgstr ""
 
+#. native.npc.choyin_tap name
+#: data/native/npcs.json
+msgid "酒馆伙计"
+msgstr ""
+
+#. native.npc.choyin_tap long
+#: data/native/npcs.json
+msgid ""
+"他把酒袋一个个倒悬着，底下铺了一层干灰。\n"
+msgstr ""
+
+#. native.npc.choyin_tap chat_msg
+#: data/native/npcs.json
+msgid ""
+"酒馆伙计说道：漏一滴，灰上就有个坑。\n"
+msgstr ""
+
+#. native.npc.choyin_smith long
+#: data/native/npcs.json
+msgid ""
+"铁匠拿两片薄绸试剪，剪下的碎花落了一鞋面。\n"
+msgstr ""
+
+#. native.npc.choyin_smith chat_msg
+#: data/native/npcs.json
+msgid ""
+"铁匠说道：老姚家的剪子，连根丝也不能挂。\n"
+msgstr ""
+
+#. native.npc.choyin_road name
+#. native.npc.choyin_sewing name
+#. native.npc.choyin_errands name
+#. native.npc.city_sundry_keeper name
+#: data/native/npcs.json
+msgid "杂货铺掌柜"
+msgstr ""
+
+#. native.npc.choyin_road long
+#: data/native/npcs.json
+msgid ""
+"掌柜坐不住，隔一会儿便踮脚望望北门外的天色。\n"
+msgstr ""
+
+#. native.npc.choyin_road chat_msg
+#: data/native/npcs.json
+msgid ""
+"杂货铺掌柜说道：山那头要是落雨，蓑衣就不够卖了。\n"
+msgstr ""
+
+#. native.npc.choyin_yao name
+#: data/native/npcs.json
+msgid "布庄掌柜"
+msgstr ""
+
+#. native.npc.choyin_yao long
+#: data/native/npcs.json
+msgid ""
+"她左腕上缠着一截布头，客人一来就解下来让人摸。\n"
+msgstr ""
+
+#. native.npc.choyin_yao chat_msg
+#: data/native/npcs.json
+msgid ""
+"布庄掌柜说道：摸摸这经纬，过几回水才更软呢。\n"
+msgstr ""
+
+#. native.npc.choyin_dining name
+#: data/native/npcs.json
+msgid "酒楼伙计"
+msgstr ""
+
+#. native.npc.choyin_dining long
+#: data/native/npcs.json
+msgid ""
+"他臂上搭着块白手巾，眼睛却盯着对街。\n"
+msgstr ""
+
+#. native.npc.choyin_dining chat_msg
+#: data/native/npcs.json
+msgid ""
+"酒楼伙计说道：染坊的蓝布一收，就该下第二锅面了。\n"
+msgstr ""
+
+#. native.npc.choyin_books name
+#: data/native/npcs.json
+msgid "书肆主人"
+msgstr ""
+
+#. native.npc.choyin_books long
+#: data/native/npcs.json
+msgid ""
+"老人用镇纸压着一摞书，最上头那本摊在膝上。\n"
+msgstr ""
+
+#. native.npc.choyin_books chat_msg
+#: data/native/npcs.json
+msgid ""
+"书肆主人说道：风一吹就翻页，比我读得快。\n"
+msgstr ""
+
+#. native.npc.choyin_dye name
+#: data/native/npcs.json
+msgid "染坊伙计"
+msgstr ""
+
+#. native.npc.choyin_dye long
+#: data/native/npcs.json
+msgid ""
+"她的指甲染成了深蓝色，手上一把头绳却红得发亮。\n"
+msgstr ""
+
+#. native.npc.choyin_dye chat_msg
+#: data/native/npcs.json
+msgid ""
+"染坊伙计说道：头绳晾干了，别让它挨着湿布！\n"
+msgstr ""
+
+#. native.npc.choyin_sewing long
+#: data/native/npcs.json
+msgid ""
+"她眼神极好，隔着柜台就看见你袖口的线头。\n"
+msgstr ""
+
+#. native.npc.choyin_sewing chat_msg
+#: data/native/npcs.json
+msgid ""
+"杂货铺掌柜说道：出门在外，少根针也叫人为难。\n"
+msgstr ""
+
+#. native.npc.choyin_rice name
+#: data/native/npcs.json
+msgid "米铺伙计"
+msgstr ""
+
+#. native.npc.choyin_rice long
+#: data/native/npcs.json
+msgid ""
+"他刚把木斗刮平，一股荷叶的清香从柜下冒出来。\n"
+msgstr ""
+
+#. native.npc.choyin_rice chat_msg
+#: data/native/npcs.json
+msgid ""
+"米铺伙计说道：湖边来的鲜荷叶，焐一路也不干。\n"
+msgstr ""
+
+#. native.npc.choyin_goods name
+#: data/native/npcs.json
+msgid "南北货掌柜"
+msgstr ""
+
+#. native.npc.choyin_goods long
+#: data/native/npcs.json
+msgid ""
+"掌柜把胡饼立在一排圆滚滚的山药蛋中间。\n"
+msgstr ""
+
+#. native.npc.choyin_goods chat_msg
+#: data/native/npcs.json
+msgid ""
+"南北货掌柜说道：谁说南北货都得走远路？这筐才过南门。\n"
+msgstr ""
+
+#. native.npc.choyin_errands long
+#: data/native/npcs.json
+msgid ""
+"她把糖罐搁得低，正好够小孩子扒着看。\n"
+msgstr ""
+
+#. native.npc.choyin_errands chat_msg
+#: data/native/npcs.json
+msgid ""
+"杂货铺掌柜说道：看归看，别把鼻尖贴上去。\n"
+msgstr ""
+
+#. native.npc.choyin_pots name
+#: data/native/npcs.json
+msgid "陶匠"
+msgstr ""
+
+#. native.npc.choyin_pots long
+#: data/native/npcs.json
+msgid ""
+"陶匠屈起指节，挨个敲过一排陶壶。\n"
+msgstr ""
+
+#. native.npc.choyin_pots chat_msg
+#: data/native/npcs.json
+msgid ""
+"陶匠说道：声音脆的挑走，哑的留下栽葱。\n"
+msgstr ""
+
+#. native.npc.choyin_dough name
+#: data/native/npcs.json
+msgid "捏面人的"
+msgstr ""
+
+#. native.npc.choyin_dough long
+#: data/native/npcs.json
+msgid ""
+"老人用一把小竹片，三两下便挑出一圈狮子鬃毛。\n"
+msgstr ""
+
+#. native.npc.choyin_dough chat_msg
+#: data/native/npcs.json
+msgid ""
+"捏面人的说道：照西门那尊捏的，连额头的记号都有。\n"
+msgstr ""
+
+#. native.npc.choyin_boxer name
+#: data/native/npcs.json
+msgid "卖艺人"
+msgstr ""
+
+#. native.npc.choyin_boxer long
+#: data/native/npcs.json
+msgid ""
+"汉子卷起袖口，赤手站在一块磨白了边的毯子上。\n"
+msgstr ""
+
+#. native.npc.choyin_boxer chat_msg
+#: data/native/npcs.json
+msgid ""
+"卖艺人说道：乔阴柳家的外八套，诸位给掌掌眼！\n"
+msgstr ""
+
+#. native.npc.choyin_child name
+#: data/native/npcs.json
+msgid "抱着面狮子的孩子"
+msgstr ""
+
+#. native.npc.choyin_child long
+#: data/native/npcs.json
+msgid ""
+"孩子捧着面狮子，两眼盯着它的前爪。\n"
+msgstr ""
+
+#. native.npc.choyin_farmer name
+#: data/native/npcs.json
+msgid "菜农"
+msgstr ""
+
+#. native.npc.choyin_farmer long
+#: data/native/npcs.json
+msgid ""
+"她一手扶着歪斜的筐，一手往摊底下够。\n"
+msgstr ""
+
 #. native.npc.wooden_dummy.1 name
 #: data/native/npcs.json
 msgid "木人（初阶）"
@@ -87673,11 +88068,6 @@ msgstr ""
 msgid "往西走，过了铁匠铺就听得见了。夜里那条街谁也不开门。我儿子在里头当差，回家从来不说里头的事。"
 msgstr ""
 
-#. native.npc.city_sundry_keeper name
-#: data/native/npcs.json
-msgid "杂货铺掌柜"
-msgstr ""
-
 #. native.npc.city_sundry_keeper long
 #: data/native/npcs.json
 msgid ""
@@ -88613,6 +89003,34 @@ msgstr ""
 #. native.npc.city_clerk inquiry.彩头
 #: data/native/npcs.json
 msgid "三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"
+msgstr ""
+
+#. native:choyin/leaf_rice name
+#: data/native/items.json
+msgid "荷叶饭"
+msgstr ""
+
+#. native:choyin/leaf_rice long
+#: data/native/items.json
+msgid ""
+"荷叶一揭，饭粒上还印着细细的叶脉。\n"
+msgstr ""
+
+#. native:choyin/clay_flask name
+#: data/native/items.json
+msgid "粗陶水壶"
+msgstr ""
+
+#. native:choyin/clay_flask long
+#: data/native/items.json
+msgid ""
+"壶嘴烧歪了些，倒水倒是一滴也不漏。\n"
+msgstr ""
+
+#. native:choyin/dough_lion long
+#: data/native/items.json
+msgid ""
+"竹签上蹲着一只黄面捏的小狮子，额头戳了个方框。\n"
 msgstr ""
 
 #. native:snow/letter_to_chen name
@@ -89671,80 +90089,192 @@ msgstr ""
 msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "借过。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "劳驾。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "当心脚下。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "好热闹！"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "又涨价了。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "赶路要紧。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "有劳了。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "好久不见。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "别挤呀。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "走这边。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "快跟上。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "慢些走。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "来迟一步。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "这就来。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "前头拐弯。"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "救命啊！"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "别打我！"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "快跑！"
 msgstr ""
 
-#: data/city/passersby.json
+#: data/choyin/passersby.json data/city/passersby.json
 msgid "住手！街上不许撒野！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "看好了，脚下这一步！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "汉子收拳，抱拳谢过四邻。"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "你记下了柳家拳的几招起手。"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "多谢捧场！井边留条道，叫人家好打水。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "你摸了摸钱袋，凑不出五文钱。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "挑夫"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "担子沉，借个道！"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "前头就到城门了。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "小心扁担！"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "赶集人"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "趁热给娘送去。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "又忘了买针线。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "这布倒是个好颜色。"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "菜贩"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "带露的青菜！"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "挑两把小葱吧！"
+msgstr ""
+
+#: data/choyin/passersby.json data/city/passersby.json
+msgid "今早才摘的！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "庄稼人"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "趁早挑去福林街。"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "南门外的菜，还带着露呢！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "酒客"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "福林楼上还有座么？"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "汤掌柜认得我。"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "送布的"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "让一让，新染的布！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "得赶在收市前送到老姚家。"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "你那串糖葫芦，又引来一群小的！"
+msgstr ""
+
+#: data/choyin/passersby.json
+msgid "还不是闻着你那笼包子来的！"
 msgstr ""
 
 #: data/city/passersby.json
@@ -89768,10 +90298,6 @@ msgid "卖艺壮汉低声对你说道：在下刚路过八舍！"
 msgstr ""
 
 #: data/city/passersby.json
-msgid "你摸了摸钱袋，凑不出五文钱。"
-msgstr ""
-
-#: data/city/passersby.json
 msgid "过路人"
 msgstr ""
 
@@ -89788,22 +90314,6 @@ msgid "今儿得早点回去。"
 msgstr ""
 
 #: data/city/passersby.json
-msgid "赶集人"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "趁热给娘送去。"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "又忘了买针线。"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "这布倒是个好颜色。"
-msgstr ""
-
-#: data/city/passersby.json
 msgid "赶考举子"
 msgstr ""
 
@@ -89817,22 +90327,6 @@ msgstr ""
 
 #: data/city/passersby.json
 msgid "还缺一支好笔。"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "挑夫"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "担子沉，借个道！"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "前头就到城门了。"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "小心扁担！"
 msgstr ""
 
 #: data/city/passersby.json
@@ -89968,22 +90462,6 @@ msgid "前头让一让！"
 msgstr ""
 
 #: data/city/passersby.json
-msgid "菜贩"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "带露的青菜！"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "挑两把小葱吧！"
-msgstr ""
-
-#: data/city/passersby.json
-msgid "今早才摘的！"
-msgstr ""
-
-#: data/city/passersby.json
 msgid "逛夜市的人"
 msgstr ""
 
@@ -90064,27 +90542,7 @@ msgid "县衙"
 msgstr ""
 
 #: data/choyin/voxel/town.json
-msgid "老姚布庄"
-msgstr ""
-
-#: data/choyin/voxel/town.json
 msgid "布"
-msgstr ""
-
-#: data/choyin/voxel/town.json
-msgid "酒楼"
-msgstr ""
-
-#: data/choyin/voxel/town.json
-msgid "书肆"
-msgstr ""
-
-#: data/choyin/voxel/town.json
-msgid "染坊"
-msgstr ""
-
-#: data/choyin/voxel/town.json
-msgid "南北货"
 msgstr ""
 
 #: data/choyin/voxel/town.json

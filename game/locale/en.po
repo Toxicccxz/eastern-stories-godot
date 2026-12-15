@@ -49665,6 +49665,240 @@ msgstr "Anyone caught at Yellow Rock Pass stays at the pass. Why bring food here
 msgid "黄石隘口，帐里有个带兵的人。且问他这道关。"
 msgstr "At Yellow Rock Pass a man commands troops from a tent. Ask him about the pass."
 
+msgid "菜摊 · 看看"
+msgstr "Vegetable Stall · Look"
+
+msgid "面人摊 · 看看"
+msgstr "Dough Figurine Stall · Look"
+
+msgid "面狮子 · 请师傅补腿"
+msgstr "Dough Lion · Ask for a new leg"
+
+msgid "山药蛋 · 帮忙拾起"
+msgstr "Yams · Help pick them up"
+
+msgid "酒馆"
+msgstr "Tavern"
+
+msgid "米铺"
+msgstr "Rice Shop"
+
+msgid "陶铺"
+msgstr "Pottery Shop"
+
+msgid "面狮子"
+msgstr "Dough Lion"
+
+msgid "请师傅补腿"
+msgstr "Ask for a new leg"
+
+msgid "孩子攥着半截面腿，不敢朝摊上看。\n你替孩子开了口。老人接过狮子，捻了条新腿，又给它添了一对翅膀。\n孩子悄声说：“西门那只也站着。你去瞧瞧，它可没有翅膀！”\n"
+msgstr "The boy clutches half a leg of dough, too shy to look up at the stall.\nYou ask for him. The old man takes the lion, rolls out a new leg and adds a pair of wings for good measure.\n\"The one at the West Gate stands up too,\" the boy whispers. \"Go look. Bet it hasn't got wings!\"\n"
+
+msgid "面人摊"
+msgstr "Dough Figurine Stall"
+
+msgid "孩子举着面狮子跑过，新补的那条腿还是白的。\n"
+msgstr "The boy runs past holding up his lion. The new leg is still white.\n"
+
+msgid "帮忙拾起"
+msgstr "Help pick them up"
+
+msgid "筐底松了，山药蛋骨碌碌滚了一地。\n你把摊底下的山药蛋捡到她兜起的围裙里。菜农挑了颗顶圆的塞给你：“拿去，别叫它又跑了！”\n"
+msgstr "The basket gives way underneath. Yams roll everywhere.\nYou fish them out from under the stall and drop them into her outstretched apron. She presses the roundest into your hand. \"Here. Don't let it get away again!\"\n"
+
+msgid "菜摊"
+msgstr "Vegetable Stall"
+
+msgid "菜摊下只剩个空筐，筐底用新麻绳扎过了。\n"
+msgstr "Only an empty basket remains beneath the stall, its bottom tied with fresh hemp rope.\n"
+
+msgid "酒馆伙计"
+msgstr "Tavern Hand"
+
+msgid "他把酒袋一个个倒悬着，底下铺了一层干灰。\n"
+msgstr "He hangs the wineskins upside down over a bed of dry ash.\n"
+
+msgid "酒馆伙计说道：漏一滴，灰上就有个坑。\n"
+msgstr "The tavern hand says, \"One drop leaks out and there's a pit in the ash.\"\n"
+
+msgid "铁匠拿两片薄绸试剪，剪下的碎花落了一鞋面。\n"
+msgstr "The smith tests his shears on two layers of fine silk. Flowers of silk speckle his shoes.\n"
+
+msgid "铁匠说道：老姚家的剪子，连根丝也不能挂。\n"
+msgstr "The smith says, \"Old Yao's shears mustn't snag a single thread.\"\n"
+
+msgid "掌柜坐不住，隔一会儿便踮脚望望北门外的天色。\n"
+msgstr "The keeper can't sit still. He keeps rising on tiptoe to peer at the sky beyond the North Gate.\n"
+
+msgid "杂货铺掌柜说道：山那头要是落雨，蓑衣就不够卖了。\n"
+msgstr "The keeper says, \"Rain on the far side of the mountain and I'll be out of straw capes.\"\n"
+
+msgid "布庄掌柜"
+msgstr "Cloth Merchant"
+
+msgid "她左腕上缠着一截布头，客人一来就解下来让人摸。\n"
+msgstr "She unwinds a scrap of cloth from her left wrist for each customer to feel.\n"
+
+msgid "布庄掌柜说道：摸摸这经纬，过几回水才更软呢。\n"
+msgstr "The cloth merchant says, \"Feel that weave. A few washes and it's softer still.\"\n"
+
+msgid "酒楼伙计"
+msgstr "Waiter"
+
+msgid "他臂上搭着块白手巾，眼睛却盯着对街。\n"
+msgstr "He carries a white towel over one arm, his eyes fixed across the street.\n"
+
+msgid "酒楼伙计说道：染坊的蓝布一收，就该下第二锅面了。\n"
+msgstr "The waiter says, \"When they take in the blue cloth, it's time for the second pot of noodles.\"\n"
+
+msgid "书肆主人"
+msgstr "Bookseller"
+
+msgid "老人用镇纸压着一摞书，最上头那本摊在膝上。\n"
+msgstr "A paperweight holds down his stack of books. The top one lies open on his lap.\n"
+
+msgid "书肆主人说道：风一吹就翻页，比我读得快。\n"
+msgstr "The bookseller says, \"There goes the wind turning the page. Reads faster than I do.\"\n"
+
+msgid "染坊伙计"
+msgstr "Dyer's Assistant"
+
+msgid "她的指甲染成了深蓝色，手上一把头绳却红得发亮。\n"
+msgstr "Her nails are stained deep blue. The hair cords in her hand gleam bright red.\n"
+
+msgid "染坊伙计说道：头绳晾干了，别让它挨着湿布！\n"
+msgstr "The dyer's assistant says, \"Those cords are dry. Keep them off the wet cloth!\"\n"
+
+msgid "她眼神极好，隔着柜台就看见你袖口的线头。\n"
+msgstr "She spots a loose thread on your cuff from across the counter.\n"
+
+msgid "杂货铺掌柜说道：出门在外，少根针也叫人为难。\n"
+msgstr "The shopkeeper says, \"On the road, even a missing needle can mean trouble.\"\n"
+
+msgid "米铺伙计"
+msgstr "Rice Shop Hand"
+
+msgid "他刚把木斗刮平，一股荷叶的清香从柜下冒出来。\n"
+msgstr "As he levels the grain in his measure, the scent of lotus leaves drifts up from under the counter.\n"
+
+msgid "米铺伙计说道：湖边来的鲜荷叶，焐一路也不干。\n"
+msgstr "The shop hand says, \"Fresh leaves from the lake. Your rice stays moist all the way home.\"\n"
+
+msgid "南北货掌柜"
+msgstr "Provisions Merchant"
+
+msgid "掌柜把胡饼立在一排圆滚滚的山药蛋中间。\n"
+msgstr "He stands flatbreads on edge among a row of plump yams.\n"
+
+msgid "南北货掌柜说道：谁说南北货都得走远路？这筐才过南门。\n"
+msgstr "The merchant says, \"Who says it all comes from afar? This lot just came through the South Gate.\"\n"
+
+msgid "她把糖罐搁得低，正好够小孩子扒着看。\n"
+msgstr "She keeps the sweet jar just low enough for children to peer in.\n"
+
+msgid "杂货铺掌柜说道：看归看，别把鼻尖贴上去。\n"
+msgstr "The shopkeeper says, \"Look all you like. Keep your nose off the jar.\"\n"
+
+msgid "陶匠"
+msgstr "Potter"
+
+msgid "陶匠屈起指节，挨个敲过一排陶壶。\n"
+msgstr "The potter raps each clay pot in turn with one knuckle.\n"
+
+msgid "陶匠说道：声音脆的挑走，哑的留下栽葱。\n"
+msgstr "The potter says, \"Take one that rings clear. The dull ones are for growing scallions.\"\n"
+
+msgid "捏面人的"
+msgstr "Dough Sculptor"
+
+msgid "老人用一把小竹片，三两下便挑出一圈狮子鬃毛。\n"
+msgstr "A few flicks of the old man's bamboo sliver raise a whole mane on the lion.\n"
+
+msgid "捏面人的说道：照西门那尊捏的，连额头的记号都有。\n"
+msgstr "The sculptor says, \"Just like the one by the West Gate, down to the mark on its brow.\"\n"
+
+msgid "卖艺人"
+msgstr "Street Performer"
+
+msgid "汉子卷起袖口，赤手站在一块磨白了边的毯子上。\n"
+msgstr "Sleeves rolled up, the man stands empty-handed on a rug worn white at the edges.\n"
+
+msgid "卖艺人说道：乔阴柳家的外八套，诸位给掌掌眼！\n"
+msgstr "The performer calls, \"The eight outer forms of Tallshade's Liu family! Tell me what you think!\"\n"
+
+msgid "抱着面狮子的孩子"
+msgstr "Boy with a Dough Lion"
+
+msgid "孩子捧着面狮子，两眼盯着它的前爪。\n"
+msgstr "The boy cradles his lion, staring at its front paw.\n"
+
+msgid "菜农"
+msgstr "Vegetable Farmer"
+
+msgid "她一手扶着歪斜的筐，一手往摊底下够。\n"
+msgstr "She steadies a listing basket with one hand and reaches under the stall with the other.\n"
+
+msgid "荷叶饭"
+msgstr "Lotus Leaf Rice"
+
+msgid "荷叶一揭，饭粒上还印着细细的叶脉。\n"
+msgstr "Peel back the lotus leaf and its fine veins are traced on the rice.\n"
+
+msgid "粗陶水壶"
+msgstr "Earthenware Flask"
+
+msgid "壶嘴烧歪了些，倒水倒是一滴也不漏。\n"
+msgstr "The spout came out of the kiln a little crooked, yet it pours without spilling a drop.\n"
+
+msgid "竹签上蹲着一只黄面捏的小狮子，额头戳了个方框。\n"
+msgstr "A little lion of yellow dough perches on a bamboo stick, a square stamped on its brow.\n"
+
+msgid "看好了，脚下这一步！"
+msgstr "Watch where I put my foot!"
+
+msgid "汉子收拳，抱拳谢过四邻。"
+msgstr "He draws back his fist and salutes the crowd."
+
+msgid "你记下了柳家拳的几招起手。"
+msgstr "You note a few opening moves of the Liu Family Fist."
+
+msgid "多谢捧场！井边留条道，叫人家好打水。"
+msgstr "Much obliged! Leave a path to the well so folk can draw water."
+
+msgid "庄稼人"
+msgstr "Farmer"
+
+msgid "趁早挑去福林街。"
+msgstr "Best get these to Fulin Street early."
+
+msgid "南门外的菜，还带着露呢！"
+msgstr "Greens from beyond the South Gate, still wet with dew!"
+
+msgid "酒客"
+msgstr "Tavern Guest"
+
+msgid "福林楼上还有座么？"
+msgstr "Any seats left upstairs at Fulin?"
+
+msgid "汤掌柜认得我。"
+msgstr "Shopkeeper Tang knows me."
+
+msgid "送布的"
+msgstr "Cloth Carrier"
+
+msgid "让一让，新染的布！"
+msgstr "Make way! Freshly dyed cloth!"
+
+msgid "得赶在收市前送到老姚家。"
+msgstr "Got to reach Old Yao's before the market closes."
+
+msgid "你那串糖葫芦，又引来一群小的！"
+msgstr "Your candied fruit's drawn another pack of children!"
+
+msgid "还不是闻着你那笼包子来的！"
+msgstr "It's your steaming buns they smell!"
+
 msgid "我连上了，你没连上。同一回合里，下一刀换一招，就能多出一刀。七招是写给人看的。"
 msgstr "I got a chain going. You didn't. Switch moves on the next cut in the same round and you'll earn another. The seven moves were written for people to look at."
 
