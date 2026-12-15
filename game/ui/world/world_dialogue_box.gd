@@ -55,7 +55,8 @@ var _player_bust: TextureRect
 ## The NPC the box speaks with now (its bust), null for none.
 var _who: NpcRuntimeState
 ## Pages still to read, the one shown first: [speaker, text, is it said, the NPC saying it, its
-## marked words (ColoredLine.keys), its page of a staged scene (ColoredLine.beat; null: none)].
+## marked words (ColoredLine.keys), its page of a staged scene (ColoredLine.beat; null: none),
+## portrait id when the speaker changed clothes during a paged choice (empty: current clothes)].
 var _pages: Array[Array] = []
 var _hosted: Control
 var _hosted_parent: Node
@@ -216,7 +217,7 @@ func telling(teller: StringName) -> bool:
 ## shows them) of `teller`'s story: a page each, after those still unread. `keys`: each line's
 ## marked words (ColoredLine.keys), line by line; none marked when left out. `beats`: each line's
 ## page of a staged scene (过场演出 B: ColoredLine.beat), told to the HUD as the page shows and goes.
-func say(speaker_name: String, lines: Array[String], teller: StringName = &"", who: NpcRuntimeState = null, keys: Array[Array] = [], beats: Array = []) -> void:
+func say(speaker_name: String, lines: Array[String], teller: StringName = &"", who: NpcRuntimeState = null, keys: Array[Array] = [], beats: Array = [], portrait: String = "") -> void:
 	# Over 打听's topics a page would wait for a 下一句 that is not there.
 	if hosting():
 		answer(lines)
@@ -232,7 +233,7 @@ func say(speaker_name: String, lines: Array[String], teller: StringName = &"", w
 			var marked: Array[String] = []
 			if index < keys.size():
 				marked.assign(keys[index])
-			_pages.append([speaker_name, page, WorldSpeechBubbles.is_speech(text, speaker_name), who, marked, beats[index] if index < beats.size() else null])
+			_pages.append([speaker_name, page, WorldSpeechBubbles.is_speech(text, speaker_name), who, marked, beats[index] if index < beats.size() else null, portrait])
 		elif index < beats.size():
 			# A line with nothing to read has no page: what it shows is gone through at once.
 			_ui.stage_page_left(beats[index])
@@ -438,7 +439,7 @@ func _show_page() -> void:
 	_read_left = GameContent.catalog().pacing().feel.dialogue_read_seconds(_read_length(page[1]), _read_language(page[1]))
 	if page[3] != null:
 		_who = page[3]
-	_show_busts(false, page[2])
+	_show_busts(false, page[2], page[6])
 	_start_typing()
 	_place()
 	# 过场演出 B: what this line's step shows begins with its page.
@@ -448,12 +449,13 @@ func _show_page() -> void:
 ## The busts for the box now: the NPC's (its face by its attitude) and the player's, when the
 ## box speaks with someone who has a picture (with someone who has none, neither shows: not the
 ## player alone). Lit: the player's when `player_lit`, the NPC's when `npc_lit`.
-func _show_busts(player_lit: bool, npc_lit: bool) -> void:
+func _show_busts(player_lit: bool, npc_lit: bool, portrait: String = "") -> void:
 	var npc_picture: Texture2D = null
 	var player_picture: Texture2D = null
 	var session: WorldSessionController = null if _ui == null else _ui.session()
 	if _who != null:
-		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
+		var id: String = PersonPortraits.npc_id(_who, session) if portrait.is_empty() else portrait
+		npc_picture = PersonPortraits.bust(id, PersonPortraits.expression(_who))
 	if npc_picture != null:
 		var player: WorldPlayerRuntimeState = null if session == null or session.active_map() == null else (session.active_map() as WorldMapController).player_runtime()
 		if player != null:
