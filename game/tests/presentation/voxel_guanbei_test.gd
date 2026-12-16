@@ -286,8 +286,15 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 	var felts: Dictionary = {}
 	for look: Dictionary in _looks(map):
 		if look["kind"] == "yurt":
+			_check(look.get("occludes", false), "a walker behind any felt roof can be seen")
 			felts[String(look.get("felt", ""))] = true
 	_check(felts.size() == 5, "no two yurts the same felt: %d" % felts.size())
+	var cover := view.geometry.foliage.sward
+	_check(cover != null and not cover._bare.is_empty(), "worn ground at the felt doors")
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		if node.get_meta("look")["kind"] == "campfire":
+			_check(cover != null and cover._distance(node.global_position, cover._bare) < -48.0, "grass trodden short around the fire")
+	_check(not view.geometry.ambience._falling.is_empty(), "sparks above the coals")
 	var sheep: int = 0
 	var dog: int = 0
 	for critter: Node3D in view.geometry.critters:
@@ -310,8 +317,25 @@ func _check_steppe(tree: SceneTree, map: WorldMapController) -> void:
 	for critter: Node3D in view.geometry.critters:
 		sheep += 1 if String(critter.get("kind")) == "sheep" else 0
 	_check(sheep == 11, "eleven sheep along the road and up the rise: %d" % sheep)
+	_check(view.wind.direction.x < 0 and view.geometry.foliage.sward != null and view.geometry.ambience._flags.size() >= 4, "east wind across the meadow and the 敖包's ribbons")
+	var ewe := view.geometry.critters.front() as VoxelMapGeometry.Critter
+	_check(ewe.observer.is_equal_approx(map.player_body.global_position), "a sheep sees the walker's map position")
+	var here := Vector2(ewe.position.x, ewe.position.z)*ewe.UNIT
+	ewe.observer = here + Vector2.RIGHT*56.0
+	ewe._graze(0.01)
+	_check(ewe._watch > 0.0 and ewe._target == ewe.position, "an approaching walker gives the animal pause")
+	ewe._graze(3.0)
+	ewe._graze(0.01)
+	_check(ewe._watch == 0.0, "standing still does not startle the sheep again")
+	ewe.observer = map.player_body.global_position
+	ewe._graze(0.01)
+	_check(not ewe._noticed, "the animal settles after the walker leaves")
 	var dust: Array = (view.layout.get("ambience", {}) as Dictionary).get("dust", [])
 	_check(dust.size() == 2 and int(dust[0]["count"]) >= 30, "the 工地's dust stands on the eastern horizon")
+	var mote: Dictionary = view.geometry.ambience._motes.front()
+	var before: float = mote["u"]
+	await _frames(tree, 3)
+	_check(view.geometry.ambience.guiding_wind.x < 0 and float(mote["u"]) != before, "the dust drifts west even without a guiding wind")
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.cairn", &"guanbei.steppe_road", &"guanbei.rise", &"guanbei.steppe_road"]), "walk up to the 敖包, down to the rise and back")
 
 

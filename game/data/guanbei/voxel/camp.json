@@ -1,48 +1,61 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 18.6,
+  "detailed_people": true,
+  "sunbreaks": {"rect": [-220, -256, 1950, 1200], "axis": [-0.96, -0.28], "shade": "59454a", "amount": 0.3, "flecks": 0.16},
+  "light": {
+    "ambient": {"dawn": "b8accc", "day": "acbfcb", "dusk": "ae8cac", "night": "678dc0", "midnight": "405986"},
+    "ambient_energy": {"dawn": 0.61, "day": 0.78, "dusk": 0.61, "night": 0.48, "midnight": 0.34},
+    "sun": {"dawn": "ffda97", "day": "ffedc6", "dusk": "ff9954", "night": "a1c4e4", "midnight": "88aada"},
+    "sun_energy": {"dawn": 0.9, "day": 1.04, "dusk": 0.91, "night": 0.38, "midnight": 0.25},
+    "lamp_glow": 1.4,
+    "sky": {"dawn": "dfa980", "day": "8fb6c3", "dusk": "b76c61", "night": "182d52", "midnight": "10223a"}
+  },
   "note": "帐篷营地 (native:guanbei/camp, camp_east; 关北 C): five felt yurts in a loose ring on the grass outside 槐阳城's east wall — white and grey felt girdled with coloured hair rope, door flaps south with the families' stitched patterns, smoke from the crown holes; the fire in the middle where the families sit, dung and firewood stacked by it, felt mats and rugs at the doors, milk pails upturned on a rack, meat on the drying frame, saddles and halters on the ground, the sheep in their willow pen, the hitching rail and the stone trough at the east mouth where the cart road goes out over the steppe. Old and lived in: trodden grass round the fire, dung, a broken saddle, ash.",
-  "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 1.6, "top": "8a9458", "bottom": "7a6a4a", "strata": ["a89868", "9a8a5c", "8a7a50"]},
+  "edge": {"minimum_margin": 98, "maximum_margin": 185, "depth": 1.6, "top": "687340", "bottom": "7a6a4a", "strata": ["a89868", "9a8a5c", "8a7a50"]},
   "exit_trails": {
     "guanbei.camp.west": {"cells": 6, "kind": "town_ground", "width": 8},
     "guanbei.camp_east.east": {"cells": 8, "kind": "path", "width": 8},
     "note": "the 东门 west, the cart road east"
   },
   "ground": {
-    "grass": {"style": "scree", "colors": ["8c9058", "98985c", "7e8a50"], "gravel": 0.08, "stones": 0.01, "pebbles": ["a8a468", "8a8a52"], "note": "steppe turf, grey-green with bare patches"},
-    "path": {"style": "scree", "colors": ["b09860", "bca46a", "a48c58"], "gravel": 0.55, "stones": 0.06, "pebbles": ["d0b87c", "b8a066", "9c8858"], "ruts": true, "note": "the cart road, two ruts in the grass"},
-    "town_ground": {"style": "scree", "colors": ["b8a46e", "c4b078", "ac9864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"], "ruts": true, "note": "trodden yellow earth, churned"},
-    "boundary": {"style": "scree", "colors": ["86905a", "929a5e", "7a8850"], "gravel": 0.06, "stones": 0.01, "pebbles": ["a0a466", "848a50"], "note": "the steppe running off: the same turf, trimmed to the map's edge"}
+    "grass": {"style": "scree", "colors": ["71603b", "877143", "a28951"], "gravel": 0.08, "stones": 0.01, "pebbles": ["a8a468", "8a8a52"], "note": "steppe turf, grey-green with bare patches"},
+    "path": {"style": "scree", "colors": ["a77845", "b38958", "c59d68"], "gravel": 0.29, "stones": 0.026, "pebbles": ["d0b87c", "b8a066", "9c8858"], "clean": true, "note": "the cart road, two ruts in the grass"},
+    "town_ground": {"style": "scree", "colors": ["976b44", "a27449", "ad8656"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"], "note": "trodden yellow earth, churned"},
+    "boundary": {"style": "scree", "colors": ["746f39", "8d8341", "a99459"], "gravel": 0.06, "stones": 0.01, "pebbles": ["a0a466", "848a50"], "note": "the steppe running off: the same turf, trimmed to the map's edge"}
   },
-  "ground_tints": {"bank": "9a8c5e", "mud": "a8966a", "chips": ["d0bc88", "c4b07c", "b4a070"], "dust": "d8c898", "grit": "e0d0a0"},
+  "ground_tints": {"bank": "9a8c5e", "mud": "a8966a", "chips": ["d0bc88", "c4b07c", "b4a070"], "dust": "9e7b4a", "grit": "b49464"},
   "flora": {
-    "grass_density": 0.8,
-    "density": {"grass": 0.75, "path": 0.02, "boundary": 0.6},
-    "flower_threshold": 0.35,
+    "prevailing": [-0.96, -0.28],
+    "grass_colors": ["5f522e", "817b3d", "aba64f", "d6af59"],
+    "flower_colors": ["f4dcc1", "b396c8", "f4b953", "9276be"],
+    "density": {"path": 0.04, "town_ground": 0.03},
     "blossom_trees": 0.0,
-    "tree_types": ["poplar", "dead", "willow", "poplar"],
+    "tree_types": ["poplar", "dead", "scrub", "shrub", "poplar"],
     "tree_kinds": ["boundary"],
-    "tree_chance": 0.08,
-    "tree_spacing": 160,
-    "wind": 0.9,
-    "butterflies": 2,
-    "meadows": [{"rect": [192, 128, 1024, 832], "on": ["grass"], "scale": [1.2, 1.8], "density": 0.5, "tufts": 3, "note": "the camp's grass, grazed short near the pen"}]
+    "tree_chance": 0.045,
+    "tree_spacing": 185,
+    "no_trees": [[144, 104, 1040, 820]],
+    "wind": 0.52,
+    "butterflies": 3,
+    "sward": {"height": 0.81, "ripe": 0.53, "density": 0.64, "flowers": 0.115, "tips": "efc071"}
   },
   "ambience": {
     "birds": [{"at": [608, 480], "radius": 300, "count": 3, "height": 10, "color": "4a4440", "note": "sparrows at the drying frame"}],
-    "dust": [{"rect": [192, 128, 1216, 832], "count": 14, "color": "e0cc98", "wind": [0.5, 0.1], "note": "dust off the steppe"}]
+    "dust": [{"rect": [192, 128, 1216, 832], "count": 14, "color": "feddb4", "wind": [0.25, 0], "follows_wind": true, "note": "dust off the steppe"}]
   },
   "reshape": [],
   "buildings": [
     {"rect": [128, 64, 192, 896], "portals": ["guanbei.camp.west"], "note": "槐阳城's east wall behind the camp, the 东门 through it (the market is guanbei_market)", "construction": "earth", "wall": "b89a66", "timber": "7a4a3a", "roof": "8a4a3a", "height": 3.4, "roof_form": "none", "foundation": 0.0, "bay": 9, "porch": "none", "lanterns": true, "lantern": "ffb858", "goods": "none", "doorway_width": 3.0, "step": "a89a74", "posts": "8a4a3a", "damp": {"height": 0.5, "color": "d8c8a0", "share": 0.7}, "cracks": 0.2, "foot_weeds": 0.15, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]}
   ],
   "critters": [
-    {"kind": "sheep", "rect": [432, 688, 656, 752], "count": 5, "colors": ["e4dccc", "3a302a", "4a403a"], "note": "the flock in its pen"},
-    {"kind": "sheep", "rect": [432, 688, 656, 752], "count": 2, "colors": ["c8bca8", "2a2422", "3a302a"]},
+    {"kind": "sheep", "scale": 1.06, "rect": [432, 688, 656, 752], "count": 5, "colors": ["e4dccc", "3a302a", "4a403a"], "note": "the flock in its pen"},
+    {"kind": "sheep", "scale": 1.06, "rect": [432, 688, 656, 752], "count": 2, "colors": ["c8bca8", "2a2422", "3a302a"]},
     {"kind": "dog", "rect": [640, 400, 880, 560], "count": 1, "colors": ["6a5a48", "3a302a"], "note": "the herdsmen's dog"}
   ],
   "props": [
-    {"kind": "trail", "points": [[208, 480], [400, 470], [620, 490], [840, 480], [1030, 480], [1200, 480]], "color": "a89060", "note": "the cart road's ruts through the camp"},
+    {"kind": "far_ground", "swells": true, "atlas": false, "at": [688, 480], "size": [3840, 3584], "trees": 86, "colors": ["5e746b", "948a58", "b49a65"], "elevation": -1.65},
+    {"kind": "trail", "ruts": true, "points": [[208, 480], [400, 470], [620, 490], [840, 480], [1030, 480], [1200, 480]], "color": "95693c", "note": "the cart road's ruts through the camp"},
     {"kind": "stains", "at": [616, 600], "size": [220, 160], "count": 9, "colors": ["5a5248", "6a6258", "4a4238"], "note": "ash and trodden ground round the fire"},
     {"kind": "stains", "at": [544, 720], "size": [240, 70], "count": 8, "colors": ["8a7a4e", "9a8858"], "note": "the pen's ground"},
     {"kind": "straw_patch", "at": [500, 700], "size": [60, 40]},
@@ -54,16 +67,14 @@
     {"kind": "rope_coil", "at": [1040, 440], "size": [20, 20], "note": "halters at the hitching rail"},
     {"kind": "lost_pack", "at": [448, 376], "note": "a saddle on the grass"},
     {"kind": "bones", "at": [960, 300], "size": [30, 22], "skull": true, "count": 3, "note": "a sheep's skull on a pole by the old yurt"},
-    {"kind": "glow", "at": [616, 600], "color": "ffa060", "day": 0.0, "night": 0.9, "range": 9.0, "height": 1.6, "note": "the fire at night"},
-    {"kind": "glow", "at": [304, 256], "color": "ffc080", "day": 0.0, "night": 0.5, "range": 5.0, "height": 1.4, "note": "lamplight through the felt"},
-    {"kind": "glow", "at": [528, 208], "color": "ffc080", "day": 0.0, "night": 0.5, "range": 5.0, "height": 1.4},
-    {"kind": "glow", "at": [784, 224], "color": "ffc080", "day": 0.0, "night": 0.4, "range": 5.0, "height": 1.4},
-    {"kind": "glow", "at": [336, 688], "color": "ffc080", "day": 0.0, "night": 0.5, "range": 5.0, "height": 1.4},
-    {"kind": "glow", "at": [864, 704], "color": "ffc080", "day": 0.0, "night": 0.4, "range": 5.0, "height": 1.4},
+    {"kind": "glow", "at": [616, 600], "color": "ffa060", "day": 0.48, "night": 2.45, "flicker": 0.44, "range": 8.6, "height": 1.6, "note": "the fire at night"},
+    {"kind": "glow", "at": [304, 317], "color": "ffad47", "day": 0.04, "night": 1.45, "flicker": 0.12, "range": 6.6, "height": 1.28, "note": "lamplight through the felt"},
+    {"kind": "glow", "at": [528, 271], "color": "ffad47", "day": 0.04, "night": 1.45, "flicker": 0.12, "range": 6.6, "height": 1.28},
+    {"kind": "glow", "at": [784, 286], "color": "ffb95c", "day": 0.06, "night": 1.16, "flicker": 0.1, "range": 6.6, "height": 1.28},
+    {"kind": "glow", "at": [336, 754], "color": "ffad47", "day": 0.04, "night": 1.45, "flicker": 0.12, "range": 6.6, "height": 1.28},
+    {"kind": "glow", "at": [864, 763], "color": "ffb95c", "day": 0.06, "night": 1.16, "flicker": 0.1, "range": 6.6, "height": 1.28},
     {"kind": "torch", "at": [1064, 408], "size": [16, 16], "height": 2.0, "note": "a torch on the hitching rail's post"},
-    {"kind": "far_peak", "at": [600, 1240], "size": [640, 260], "height": 11.0, "elevation": -5.0, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's humps far to the south"},
-    {"kind": "far_ground", "at": [1480, 480], "size": [400, 1000], "colors": ["8a9458", "96985c", "7e8a50"], "elevation": -0.4, "note": "the steppe running off east"},
-    {"kind": "far_ground", "at": [700, -300], "size": [1400, 400], "colors": ["8a9458", "96985c", "7e8a50"], "elevation": -0.4, "note": "and north along the wall"}
+    {"kind": "far_peak", "at": [600, 1240], "size": [640, 260], "height": 11.0, "elevation": -5.0, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's humps far to the south"}
   ],
   "actors": {
     "default": {"coat": "8a7a5a"}

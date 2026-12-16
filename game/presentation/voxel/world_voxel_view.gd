@@ -244,6 +244,8 @@ func _process(delta: float) -> void:
 	_advance_view_rotation(delta)
 	_follow(delta)
 	_sync_actors(delta)
+	for animal: VoxelMapGeometry.Critter in geometry.critters:
+		animal.observer = map.player_body.global_position
 	_traffic.sync(world, map, _detail_bounds)
 	if map.traffic.book != null:
 		_traffic.show(actors, map.traffic, map.session.combat_encounter_coordinator().has_active_encounter())
@@ -332,6 +334,8 @@ func _sync_wind(delta: float) -> void:
 	# grass bends to it, the trees shed their leaves into it, what hangs swings and smoke leans.
 	wind.indoor = geometry.indoor
 	wind.advance(delta, _wind_shown, guided and map.winds.gusty(), clampf(float(_sky_level())/4.0, 0.0, 1.0))
+	if not guided and geometry.flora.has("prevailing"):
+		geometry.ambience.guiding_wind = wind.direction*wind.strength
 	occlusion.set_wind(wind.clock, wind.strength, wind.direction)
 	geometry.ambience.wind_blow = wind.strength
 	geometry.ambience.wind_heading = wind.direction
@@ -436,6 +440,11 @@ func _build() -> void:
 	# wave that bends the one bends the other.
 	if geometry.foliage != null:
 		geometry.foliage.clock = wind.clock
+	var heading: Array = geometry.flora.get("prevailing", [])
+	var prevailing: Vector2 = VoxelWind.PREVAILING if heading.is_empty() else Vector2(heading[0], heading[1]).normalized()
+	if prevailing != wind.prevailing:
+		wind.prevailing = prevailing
+		wind.direction = prevailing
 	# A world built again after a release has a new VoxelOcclusion: the 画质's part again.
 	occlusion.plain_when_clear = GraphicsQuality.plain_occluders()
 	if geometry.foliage != null:
@@ -2215,6 +2224,9 @@ func _plant_contacts() -> PackedVector3Array:
 	for id: StringName in actors:
 		if id != map.player_body.character_id and actors[id].visible and actors[id].position.distance_squared_to(player)<400:
 			contacts.append(actors[id].position)
+	if geometry.foliage.sward != null:
+		for animal: Node3D in geometry.critters:
+			contacts.append(animal.position)
 	return contacts
 
 func _update_occlusion() -> void:

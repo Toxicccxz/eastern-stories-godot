@@ -1142,6 +1142,9 @@ func _notice_post(w: float) -> void:
 ## (`roofs`: that many little houses in it, a town far below).
 func _far_ground(w: float, d: float) -> void:
 	var floor_colors: Array = _colors("colors",["3f4a2e","465233","4d5a37"])
+	if data.get("swells", false):
+		_grass_swells(w, d, floor_colors)
+		return
 	s.box(root,Vector3(0,-0.2,0),Vector3(w,0.4,d),String(floor_colors[0]))
 	if data.has("clearing"):
 		var c: Array = data["clearing"]
@@ -1182,3 +1185,110 @@ func _far_ground(w: float, d: float) -> void:
 			continue
 		s.box(root,at+Vector3(0,size*0.9,0),Vector3(size*1.6,size*1.4,size*1.5),_pick(crowns))
 		s.box(root,at+Vector3(0,size*1.8,0),Vector3(size*0.9,size*0.8,size*0.9),_pick(crowns))
+
+
+## The hills beyond a grassland. A single low relief below the playable surface;
+## its outer folds thin out into the drifting mist and the land further below.
+func _grass_swells(w: float, d: float, tones: Array) -> void:
+	var low := Color(String(tones[0])).srgb_to_linear()
+	var grass := Color(String(tones[mini(1, tones.size() - 1)])).srgb_to_linear()
+	var straw := Color(String(tones[mini(2, tones.size() - 1)])).srgb_to_linear()
+	var geometry := root.get_parent() as VoxelMapGeometry
+	var rim := Vector2.ZERO
+	if geometry != null and geometry.landmass != null:
+		var step := VoxelLandmass.PATCH / VoxelMapGeometry.UNIT
+		for patch: Vector2i in geometry.landmass.patches:
+			var center := (Vector2(patch) + Vector2(0.5, 0.5)) * step
+			rim = rim.max((center - Vector2(root.position.x, root.position.z)).abs())
+	if rim == Vector2.ZERO:
+		rim = Vector2(w, d) * 0.16
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(w, d)
+	plane.subdivide_width = mini(ceili(w), 160)
+	plane.subdivide_depth = mini(ceili(d * 1.4), 160)
+	var arrays: Array = plane.get_mesh_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var shades := PackedColorArray()
+	shades.resize(points.size())
+	var tufts := PackedInt32Array()
+	for i: int in points.size():
+		var p := points[i]
+		var warp := sin(p.x * 0.22 + p.z * 0.12) * 1.25 + cos(p.x * 0.61 - p.z * 0.13) * 0.65
+		var wave := p.z - p.x * 0.27 + warp
+		var crest := sin(wave * 0.60 + sin(p.x * 0.31)) * 0.57 + sin(p.x * 0.32 + p.z * 0.17) * 0.33
+		crest += cos(wave * 1.41 + p.x * 0.18) * 0.10
+		var t := clampf(0.51 + crest * 0.60 + sin(wave * 2.8 + p.x * 0.23) * 0.09, 0.0, 1.0)
+		var tint := low.lerp(grass, minf(1.0, t * 2.0)).lerp(straw, maxf(0.0, t * 2.0 - 1.0))
+		var beyond := (Vector2(p.x, p.z).abs() - rim).max(Vector2.ZERO).length()
+		var mist := smoothstep(0.4, 14.0, beyond - crest * 2.7)
+		var edge := maxf(absf(p.x) / w, absf(p.z) / d)
+		tint.a = (0.89 - mist * 0.75) * (1.0 - smoothstep(0.38, 0.5, edge))
+		p.y = minf(-0.72 - root.position.y, snappedf(crest * 0.55 - mist * 0.8, 0.11))
+		points[i] = p
+		shades[i] = tint
+		if tint.a > 0.45 and (absf(p.x) > rim.x - 4.0 or absf(p.z) > rim.y - 4.0):
+			tufts.append(i)
+	# Tilt the normals to catch the raking sun on each side of a fold.
+	var stride := plane.subdivide_width + 2
+	for i: int in range(stride, points.size() - stride):
+		if i % stride == 0 or i % stride == stride - 1:
+			continue
+		var slope := (points[i + 1] - points[i - 1]).cross(points[i + stride] - points[i - stride]).normalized()
+		normals[i] = slope if slope.y > 0.0 else -slope
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = null
+	arrays[Mesh.ARRAY_COLOR] = shades
+	var hills := ArrayMesh.new()
+	hills.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.render_priority = -7 # Above VoxelOutside's mist, under smoke and water.
+	_mesh_node(hills, material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not tufts.is_empty():
+		_hill_brush(points, shades, tufts, low, material)
+
+
+## Wind-combed streaks and broken clumps of scrub take their height from the
+## relief itself. Both share one batch, without shadow passes below the map.
+func _hill_brush(points: PackedVector3Array, shades: PackedColorArray, tufts: PackedInt32Array, low: Color, material: StandardMaterial3D) -> void:
+	var local := Shapes.spot_rng(root.position, 59)
+	var poses: Array[Transform3D] = []
+	var colors := PackedColorArray()
+	for i: int in tufts:
+		if local.randf() > 0.14:
+			continue
+		var wind := Basis(Vector3.UP, local.randf_range(-0.42, -0.1))
+		var blade := Vector3(local.randf_range(0.38, 1.2), 0.055, local.randf_range(0.08, 0.19))
+		poses.append(Transform3D(wind.scaled_local(blade), points[i] + Vector3.UP * 0.025))
+		var hue := shades[i].darkened(0.2) if local.randf() < 0.55 else shades[i].lightened(0.08)
+		colors.append(hue)
+	for j: int in int(data.get("trees", 40)):
+		var i := tufts[local.randi_range(0, tufts.size() - 1)]
+		var size := local.randf_range(0.25, 0.5)
+		for k: int in local.randi_range(3, 6):
+			var side := local.randf_range(-1.0, 1.0)
+			var center := points[i] + Vector3(side, 0.22, local.randf_range(-0.35, 0.35)) * size
+			var crown := Vector3(0.9, 0.95 - absf(side) * 0.58, 0.8) * size
+			poses.append(Transform3D(Basis(Vector3.UP, side * 0.55).scaled_local(crown), center))
+			var leaf := low.darkened(local.randf_range(0.24, 0.56))
+			leaf.a = shades[i].a
+			colors.append(leaf)
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = s.cube
+	batch.instance_count = poses.size()
+	for i: int in poses.size():
+		batch.set_instance_transform(i, poses[i])
+		batch.set_instance_color(i, colors[i])
+	var brush := MultiMeshInstance3D.new()
+	brush.multimesh = batch
+	brush.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var leaves := material.duplicate() as StandardMaterial3D
+	leaves.render_priority = -6
+	brush.material_override = leaves
+	root.add_child(brush)
