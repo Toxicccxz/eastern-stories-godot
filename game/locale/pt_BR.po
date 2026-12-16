@@ -7210,15 +7210,6 @@ msgstr "Tudo escurece diante dos seus olhos, e então você não sabe de mais na
 msgid "你死了。"
 msgstr "Você morreu."
 
-msgid "实战经验 -%d"
-msgstr "Experiência de combate -%d"
-
-msgid "潜能 -%d"
-msgstr "Potencial -%d"
-
-msgid "杀气清零"
-msgstr "Aura assassina zerada"
-
 msgid "%s 学习进度清空"
 msgstr "%s: progresso de aprendizado apagado"
 
@@ -7227,9 +7218,6 @@ msgstr "Perda: %s"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
-msgid "技能：%s"
-msgstr "Habilidades: %s"
 
 msgid "；"
 msgstr ";"
@@ -7240,8 +7228,8 @@ msgstr "Todas as artes especiais ativadas foram desativadas"
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
 msgstr "Sua arma e o que você veste continuam com você; não restou nada no cadáver."
 
-msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "Sua arma e o que você veste continuam com você; o dinheiro e o que estava na mochila ficaram no cadáver: %s"
+msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。"
+msgstr "Sua arma e o que você veste continuam com você; o dinheiro e o que estava na mochila ficaram no cadáver."
 
 msgid "你的尸体和随身物品留在：%s"
 msgstr "Seu cadáver e seus pertences ficaram em: %s"
@@ -50197,3 +50185,12 @@ msgstr "Interrompida"
 msgctxt "journal tab"
 msgid "进行中"
 msgstr "Ativas"
+
+msgid "前往阴间"
+msgstr "Ir ao submundo"
+
+msgid "死"
+msgstr "Morte"
+
+msgid "清零"
+msgstr "Zerada"

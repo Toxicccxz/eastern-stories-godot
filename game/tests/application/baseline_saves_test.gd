@@ -409,6 +409,12 @@ func _death_card_goes_back(tree: SceneTree) -> void:
 	await _die(tree, session)
 	_check(overlay.text().contains("你死了。"), "the card")
 	_check(not _to_autosave(overlay).visible, "no autosave yet: no way back offered")
+	var card := overlay._death
+	_check(card != null and card.proceed.has_focus() and card.proceed.text == "前往阴间", "the single way on has the keys")
+	if card != null:
+		card.proceed.pressed.emit()
+		await _frames(tree, 8)
+		_check(overlay._death == null and session.active_map_id() == &"death.realm", "the boat gives way to 阴间")
 	shell.free()
 	await _frames(tree)
 	shell = await _shell(tree, files, profile)
@@ -425,13 +431,35 @@ func _death_card_goes_back(tree: SceneTree) -> void:
 	await tree.process_frame
 	_check(tree.root.gui_get_focus_owner() != null and tree.root.gui_get_focus_owner().name == &"ToAutosave", "回到上次自动存档 has the keys, not 继续 (DECISIONS「死前存档」)")
 	_check(_to_autosave(overlay).focus_mode != Control.FOCUS_NONE, "the pad can reach it")
-	overlay.return_to_autosave()
+	card = overlay._death
+	if card != null:
+		_check(not card.proceed.get_global_rect().intersects(card.autosave.get_global_rect()), "separate ways on and back")
+		card.proceed.grab_focus()
+		await _frames(tree, 3)
+		_check(card.proceed.has_focus(), "the default does not steal the focus back")
+		# A long loss list must scroll without moving either choice off screen.
+		# Test the 720p UI grid explicitly: headless windows can be much taller.
+		card.size = Vector2(960, 540)
+		var result := session.player_life_flow().death_result
+		result.penalized = true
+		var changes := result.skill_changes
+		for level: int in range(22, 2, -1):
+			changes.append(SkillDeathPenaltyChange.new(&"parry", level, level - 1, false))
+		await _frames(tree, 8)
+		_check(PadSupport.scroll_target(tree) == card.scroll, "the pad finds the long report")
+		PadSupport.scroll(card.scroll, 10000)
+		_check(card.scroll.scroll_vertical > 0, "long list scrolls")
+		_check(card.scroll.get_global_rect().end.y <= card.proceed.get_global_rect().position.y, "choices outside the scroll")
+		_check(overlay.text().contains("基本招架 3→2"), "last skill included")
+		card.autosave.grab_focus()
+	_to_autosave(overlay).pressed.emit()
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.RESULT and shell.result_prompt.is_asking() and shell.result_label.text.contains("回到上次自动存档") and shell.result_prompt.detail.text.contains("雪亭镇"), "asks, saying where: " + shell.result_prompt.detail.text)
 	await _frames(tree)
 	_check(tree.paused and tree.root.gui_get_focus_owner() == shell.cancel_button, "the question holds the keys over the card")
 	_check(shell.dismiss_current_result() and shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING and not tree.paused, "取消: back on the card")
 	await _frames(tree)
 	_check(overlay.text().contains("你死了。") and tree.root.gui_get_focus_owner() != null and tree.root.gui_get_focus_owner().name == &"ToAutosave", "the card has the keys again")
+	_check(overlay._death == card, "cancel returns to the same scene")
 	overlay.return_to_autosave()
 	_check(shell.confirm_current_result(), "读取")
 	await _frames(tree)
