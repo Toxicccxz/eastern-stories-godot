@@ -4,6 +4,8 @@ extends Node3D
 ## Instanced meadow tufts: rooted wind motion and local actor contact with a short
 ## fading trail. Nothing here adds collision, consumes gameplay RNG or enters saves.
 const SHADER = preload("res://presentation/voxel/shaders/meadow.gdshader")
+const Sward = preload("res://presentation/voxel/terrain/voxel_sward.gd")
+var sward: Sward
 const CONTACT_LIMIT: int = 32
 var material: ShaderMaterial
 var roots := PackedVector3Array()
@@ -42,6 +44,7 @@ func finish() -> void:
 	material = ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("gust", gust)
+	material.set_shader_parameter("seed_heads", sward != null)
 	for batch: Array in _batches.values():
 		var kind: int = batch[0]
 		if not _meshes.has(kind):
@@ -62,9 +65,13 @@ func finish() -> void:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = _meshes[kind]
+		multi.use_custom_data = sward != null
 		multi.instance_count = transforms.size()
 		for i: int in transforms.size():
 			multi.set_instance_transform(i, transforms[i])
+			if sward != null:
+				var at: Vector3 = (transforms[i] as Transform3D).origin
+				multi.set_instance_custom_data(i, Color(sward.ripeness(at),float(kind == 0),0.0))
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multi
 		instance.material_override = material
@@ -106,6 +113,10 @@ func advance(delta: float, positions: PackedVector3Array) -> void:
 func _tuft(kind: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if sward != null and kind == 0:
+		sward.blades(surface,greens)
+		surface.index()
+		return surface.commit()
 	for blade: int in 5:
 		var angle: float = blade * TAU / 5.0 + kind * 0.3
 		var direction := Vector3(sin(angle), 0, cos(angle))

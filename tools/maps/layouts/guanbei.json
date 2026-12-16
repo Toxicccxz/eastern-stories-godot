@@ -2666,8 +2666,9 @@
                 {
                   "look": {
                     "kind": "yurt",
+                    "occludes": true,
                     "felt": "e4ded0",
-                    "band": "8a3a2a",
+                    "band": "a33e2e",
                     "door": "c8b890",
                     "pattern": "cloud"
                   }
@@ -2683,8 +2684,9 @@
                 {
                   "look": {
                     "kind": "yurt",
+                    "occludes": true,
                     "felt": "c8c2b4",
-                    "band": "3a4a6a",
+                    "band": "284f77",
                     "door": "a89878",
                     "pattern": "deer"
                   }
@@ -2700,6 +2702,7 @@
                 {
                   "look": {
                     "kind": "yurt",
+                    "occludes": true,
                     "felt": "d8d0c0",
                     "band": "6a5a3a",
                     "door": "8a7a5a",
@@ -2717,6 +2720,7 @@
                 {
                   "look": {
                     "kind": "yurt",
+                    "occludes": true,
                     "felt": "e8e2d4",
                     "band": "a04a2a",
                     "door": "d0c0a0",
@@ -2735,6 +2739,7 @@
                 {
                   "look": {
                     "kind": "yurt",
+                    "occludes": true,
                     "felt": "bcb6a8",
                     "band": "4a3a2a",
                     "door": "8a7a5a",
@@ -2752,6 +2757,7 @@
                 {
                   "look": {
                     "kind": "campfire",
+                    "embers": true,
                     "range": 7.0
                   }
                 }
@@ -3377,6 +3383,8 @@
                 {
                   "look": {
                     "kind": "cairn",
+                    "occludes": true,
+                    "ribbons": ["c24835", "3886a6", "e18062", "5a9bbd", "913b33", "285a82"],
                     "stones": 9,
                     "colors": [
                       "8a8a80",
@@ -3397,6 +3405,9 @@
                 {
                   "look": {
                     "kind": "banner",
+                    "occludes": true,
+                    "forked": true,
+                    "trim": "4980ac",
                     "cloth": "c84a3a",
                     "pole": "6a5a48",
                     "height": 3.0
