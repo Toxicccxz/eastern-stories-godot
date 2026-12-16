@@ -1,6 +1,6 @@
 extends Control
 ## The river at 鬼门关. Keep the text and the live buttons on the UI pixel grid.
-## Only the painting scales with the viewport. No presentation delay holds input.
+## Only the painting scales with the viewport. Keys and pad can act immediately.
 
 const Scene := preload("res://ui/world/death/death_scene.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
@@ -11,6 +11,7 @@ const IVORY := Color("f3ead7")
 const MUTED := Color("a1becb")
 const WARNING := Color("ffa582")
 const BUTTON_HEIGHT := 50.0
+const ACTION_DELAY := 2.38
 
 
 class Report:
@@ -72,13 +73,17 @@ func _ready() -> void:
 	autosave.text = "回到上次自动存档"
 	for button: Button in [proceed, autosave]:
 		_actions.add_child(button)
+		# Do not let a click on the fading map pick a still invisible destination.
+		button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.focus_entered.connect(_focus.bind(button))
 		button.focus_exited.connect(_actions.queue_redraw)
 	resized.connect(_layout)
 	var tween := create_tween().set_parallel()
 	for part: Control in [scroll, _actions]:
 		part.modulate.a = 0
-		tween.tween_property(part, "modulate:a", 1.0, 0.7).set_delay(2.38 if part == _actions else 1.98).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(part, "modulate:a", 1.0, 0.7).set_delay(ACTION_DELAY if part == _actions else 1.98).set_trans(Tween.TRANS_SINE)
+	for button: Button in [proceed, autosave]:
+		tween.tween_callback(button.set_mouse_filter.bind(MOUSE_FILTER_STOP)).set_delay(ACTION_DELAY + 0.22)
 	_sound("res://assets/audio/ambience/wind_howl.ogg", AudioBuses.AMBIENCE, -16, .75)
 	_sound("res://assets/audio/streets/temple_bell.wav", AudioBuses.EFFECTS, -10, .56)
 

@@ -133,8 +133,8 @@ func shore(c: Control) -> void:
 				Color(hue, .6)
 			)
 		for j: int in 7:
-			var root_x := rng.randi_range(15, 153)
-			var top := Vector2(root_x + rng.randf_range(-20, 15), rng.randf_range(397., 470.) + root_x * .28)
+			var root_x := rng.randi_range(10, 81)
+			var top := Vector2(root_x + rng.randf_range(-12, 5), rng.randf_range(414., 489.) + root_x * .28)
 			var radius := rng.randf_range(.72, 1.09)
 			var shade := Color("8e2e26") if j % 2 else Color("b93429")
 			c.draw_polyline(PackedVector2Array([Vector2(root_x, 540), top.lerp(Vector2(root_x - 7, 540), .49), top]), Color("324340"), 2.)
