@@ -93,6 +93,7 @@ func _check_forest(tree: SceneTree, session: WorldSessionController, map: WorldM
 	_check(view.lighting.environment.fog_mode == Environment.FOG_MODE_EXPONENTIAL and is_zero_approx(view.lighting.environment.fog_density), "the forest's fog by day is the map's height haze only, density %.2f" % view.lighting.environment.fog_density)
 	view.lighting._apply()
 	_check(is_zero_approx(view.lighting.environment.fog_density), "applying the light again keeps the density: %.2f" % view.lighting.environment.fog_density)
+	_check_canopy(view)
 	var arrow: Node3D = view.arrows.get(&"oldpine.npath1.north")
 	_check(arrow != null and arrow.get_meta("direction") == Vector2.UP, "the arrow at Snow's road points north out of the forest")
 	_check(view.arrows.has(&"oldpine.keep.gate") and view.arrows.has(&"oldpine.outdoor.keep_yard.east"), "the keep's gate and the hall's door have their arrows")
@@ -129,6 +130,33 @@ func _check_forest(tree: SceneTree, session: WorldSessionController, map: WorldM
 		MapPlaces.release()
 		var moved: Vector2 = map.view_ground.basis_xform(map.player_body.global_position - start)
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right in the clearing from the %s side" % ("left" if left else "right"))
+
+
+func _check_canopy(view: WorldVoxelView) -> void:
+	var shafts := view._canopy
+	_check(shafts != null, "the forest has shafts of light through the crown")
+	if shafts == null:
+		return
+	var quality := GraphicsQuality.level
+	var cloud := view.held_cloud
+	GraphicsQuality.apply(GraphicsQuality.Value.LOW)
+	view._process(0.0)
+	_check(not shafts.visible, "low quality skips both canopy passes")
+	GraphicsQuality.apply(GraphicsQuality.Value.HIGH)
+	shafts.update_light(view.lighting, view.wind, true)
+	_check(not shafts.visible, "the forest light stays out of staged scenes")
+	view.set_cloud(4, true)
+	view._process(0.01)
+	var shade := shafts.material_override as ShaderMaterial
+	var rays := shade.next_pass as ShaderMaterial
+	_check(shafts.visible and rays != null and float(rays.get_shader_parameter("cloud")) > 0.9, "the rays return and dim with the clouds")
+	view.set_frame("night", true)
+	view._process(0.01)
+	_check(is_equal_approx(float(shade.get_shader_parameter("night")), 1.0), "the forest shade follows the moon")
+	view.set_frame("day", true)
+	view.set_cloud(cloud, true)
+	GraphicsQuality.apply(quality)
+	view._process(0.0)
 
 
 ## Up the great pine from the clearing, along its boughs to the top, and down again.
@@ -224,6 +252,7 @@ func _check_behind_falls(tree: SceneTree, session: WorldSessionController) -> vo
 		return
 	var view: WorldVoxelView = _view_of(map)
 	_check("silk_curtain" in _kinds(view) and "waterfall" in _kinds(view), "the silk curtain hangs before the falling water")
+	_check(view._canopy == null, "no forest sun shines inside the passage")
 	_check(view.lighting.carried != null and not view.lighting.carried.shadow_enabled, "a light goes with the player in the rock")
 	_check_map(session, map, "the passage behind the falls")
 	for zone: StringName in [&"oldpine.cave.secret_path", &"oldpine.cave.inner_path", &"oldpine.cave.secret_path", &"oldpine.cave.waterfall_passage"]:
@@ -234,6 +263,11 @@ func _check_behind_falls(tree: SceneTree, session: WorldSessionController) -> vo
 	_check(gorge.map_id() == &"oldpine.gorge" and gorge.projected_view, "out into the pool under the falls")
 	var gorge_view: WorldVoxelView = _view_of(gorge)
 	var water: VoxelWater = gorge_view.geometry.water
+	var moving: Array[String] = []
+	for key: String in water.materials:
+		if float(water.materials[key].get_shader_parameter("rapids")) > 0.0:
+			moving.append(key.get_slice(":", 0))
+	_check("shallow_water" in moving and "water" in moving and "deep_water" not in moving, "the stream breaks into foam but the green pool stays still")
 	var kinds_of_water: Dictionary = {}
 	for look: Dictionary in water.looks.values():
 		kinds_of_water[look["kind"]] = true

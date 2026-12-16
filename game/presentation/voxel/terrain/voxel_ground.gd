@@ -377,6 +377,9 @@ func litter(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dic
 ## A bough of a great tree walked along in the air (layout `ground`, style "bark"): thick
 ## grey-brown wood with ridged bark, sprigs of needles out over its edges.
 func bark(cell: Vector2i, p: Vector3, colors: Array, cells: Dictionary[Vector2i,String], style: Dictionary) -> void:
+	if style.get("bough",false):
+		_bough(cell,p,colors,cells,style)
+		return
 	var thick: float = float(style.get("thickness",0.45))
 	shapes.box(parent,p-Vector3(0,thick/2,0),Vector3(0.5,thick,0.5),String(colors[absi(cell.x*7+cell.y*3)/16%colors.size()]))
 	if rng.randf() < 0.45:
@@ -390,6 +393,75 @@ func bark(cell: Vector2i, p: Vector3, colors: Array, cells: Dictionary[Vector2i,
 		if rng.randf() < float(style.get("sprig_chance",0.35)):
 			var at: Vector3 = p+out*rng.randf_range(0.3,0.5)+Vector3(rng.randf_range(-0.15,0.15),-0.05,rng.randf_range(-0.15,0.15))
 			shapes.box(parent,at,Vector3(rng.randf_range(0.2,0.36),0.14,rng.randf_range(0.2,0.36)),String(sprigs[rng.randi_range(0,sprigs.size()-1)]))
+
+## Read the grain from the walkable branch itself. A neighbour votes for its axis,
+## not its direction (double the angle so opposite ends of the limb agree). Wide
+## forks have more wood underneath, narrow ends taper away from the walking plane.
+func _bough(cell: Vector2i, p: Vector3, colors: Array, cells: Dictionary[Vector2i,String], style: Dictionary) -> void:
+	var grain := Vector2.ZERO
+	var width: int = 0
+	for z: int in range(-3,4):
+		for x: int in range(-3,4):
+			if x*x+z*z>10 or cells.get(cell+Vector2i(x,z)*16,"")!=cells[cell]:
+				continue
+			grain += Vector2(x*x-z*z,2*x*z)
+			width += 1
+	var vary := Shapes.spot_rng(p,51)
+	var mat: bool = cells[cell] in GRASS
+	var yaw: float = -0.5*grain.angle()+vary.randf_range(-0.15,0.15)
+	var along := Vector3(cos(yaw),0,-sin(yaw))
+	var across: Vector3 = along.cross(Vector3.UP)
+	var thick: float = float(style.get("thickness",0.45))*(0.62+width*0.055)
+	var side := String(style.get("side","503324"))
+	var ridge := String(style.get("ridge","39231c"))
+	var sprigs: Array = style.get("sprigs",["254935","466d38","77904b"])
+	var tone: int = clampi(floori((noise.get_noise_2d(cell.x,cell.y)+0.5)*colors.size()),0,colors.size()-1)
+	# A continuous dark core under overlapping, slightly twisted strips of bark.
+	shapes.box(parent,p-Vector3.UP*(thick*0.5+0.04),Vector3(0.5,thick,0.5),side)
+	for i: int in 2:
+		var at: Vector3 = p+across*(i-0.5)*0.23-Vector3.UP*vary.randf_range(0.04,0.08)
+		var shade: int = clampi(tone+vary.randi_range(-1,1),0,colors.size()-1)
+		var size := Vector3(vary.randf_range(0.51,0.82),0.15,vary.randf_range(0.25,0.36))
+		shapes.tilted_box(parent,at,size,String(colors[shade]),Vector3(vary.randf_range(-0.2,0.2),yaw,vary.randf_range(-0.055,0.055)))
+	if not mat and vary.randf()<0.71:
+		var split: Vector3 = p+across*vary.randf_range(-0.16,0.16)
+		var length: float = vary.randf_range(0.23,0.66)
+		shapes.tilted_box(parent,split,Vector3(length,0.076,0.042),ridge,Vector3(0,yaw,0))
+		if vary.randf()<0.12:
+			# The dark heart and raised collar of a lost twig.
+			shapes.tilted_box(parent,split,Vector3(0.26,0.094,0.18),String(colors.back()),Vector3(0,yaw,0))
+			shapes.tilted_box(parent,split,Vector3(0.16,0.11,0.09),ridge,Vector3(0,yaw+0.21,0))
+		else:
+			var turn: float = yaw+vary.randf_range(-0.48,0.48)
+			var kink: Vector3 = split+along*length*0.46+Vector3(cos(turn),0,-sin(turn))*length*0.2
+			shapes.tilted_box(parent,kink,Vector3(length*0.46,0.069,0.023),ridge,Vector3(0,turn,0))
+	# Moss on the wood, flattened sprays on the softer footing out to either side.
+	if vary.randf()<(0.8 if mat else 0.13):
+		var at: Vector3 = p+across*vary.randf_range(-0.2,0.2)+Vector3.UP*0.041
+		for i: int in 3:
+			var tint := String(sprigs[vary.randi_range(0,sprigs.size()-1)])
+			shapes.tilted_box(parent,at+along*(i-1)*0.11,Vector3(0.26-i*0.04,0.068,0.1),tint,Vector3(0,yaw+vary.randf_range(-0.9,0.9),0.15))
+	for shift: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+		var next: Vector2i = cell+shift*16
+		if cells.get(next,"")==cells[cell]:
+			continue
+		if style_at.is_valid() and cells.has(next) and (style_at.call(next,cells[next]) as Dictionary).get("bough",false):
+			continue
+		var out := Vector3(shift.x,0,shift.y)
+		var turn: float = atan2(-out.z,out.x)
+		var edge: Vector3 = p+out*vary.randf_range(0.19,0.28)
+		# Roll the lip down, darkening as the wood curves back under the limb.
+		shapes.tilted_box(parent,edge-Vector3.UP*0.13,Vector3(0.35,0.24,0.53),String(colors[tone]),Vector3(0,turn,-0.52))
+		shapes.tilted_box(parent,edge-Vector3.UP*thick*0.55,Vector3(0.24,thick*0.74,0.51),side,Vector3(0,turn,-0.27))
+		if vary.randf()<float(style.get("sprig_chance",0.35)):
+			turn += vary.randf_range(-0.67,0.67)
+			out = Vector3(cos(turn),0,-sin(turn))
+			var size: float = vary.randf_range(0.36,0.91)
+			var tip: Vector3 = edge+out*size-Vector3.UP*0.08
+			shapes.tilted_box(parent,tip-out*size*0.5-Vector3.UP*size*0.12,Vector3(size*1.1,0.12,0.12),ridge,Vector3(0,turn,0.24))
+			for i: int in 3:
+				var off: Vector3 = out.cross(Vector3.UP)*(i-1)*0.13+out*vary.randf_range(-0.12,0.08)
+				shapes.tilted_box(parent,tip+off,Vector3(0.44,0.17,0.22),String(sprigs[i%sprigs.size()]),Vector3(0,turn-(i-1)*0.44,0.4))
 
 ## 稻田 (layout `ground`, style "paddy"; field.c: 一片绿油油的稻田): a flooded plot, rows of rice
 ## (the meadow's tufts, so they bend in the wind and part round a walker) with the sky in the water

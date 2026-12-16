@@ -15,9 +15,39 @@ func run_all(tree: SceneTree) -> Dictionary:
 	var pond: Dictionary = await _pond(tree)
 	_test_bed(pond)
 	_test_fish(pond)
+	await _test_stream_seam(pond["holder"])
 	(pond["holder"] as Node).queue_free()
 	_test_remains(tree)
 	return {"assertions": assertions, "failures": failures}
+
+
+## Two cells in different chunks share a bank corner. A rock further along
+## the bank touches the eastern cell but must not whiten the shared corner.
+func _test_stream_seam(holder: Node3D) -> void:
+	var cells: Dictionary[Vector2i, String] = {
+		Vector2i(248, 8): "water", Vector2i(264, 8): "water",
+		Vector2i(248, -8): "grass", Vector2i(264, -8): "grass", Vector2i(280, -8): "cliff",
+	}
+	var stream := VoxelWater.new({"kinds": {"water": {"rapids": 1.0, "rock_foam": 0.8, "bank_foam": 0.12}}})
+	stream.collect(cells)
+	var shapes := Shapes.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 19
+	await stream.build(holder, cells, null, shapes, rng)
+	shapes.flush()
+	var found: int = 0
+	for node: Node in stream.root.get_children():
+		if not node is MeshInstance3D or not (node as MeshInstance3D).material_override is ShaderMaterial:
+			continue
+		var surface: Array = (node as MeshInstance3D).mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = surface[Mesh.ARRAY_COLOR]
+		for i: int in vertices.size():
+			if vertices[i].x == 8.0 and vertices[i].z == 0.0:
+				_check(absf(colors[i].a - 0.12) < 0.005, "the shared vertex takes its foam from the grass bank")
+				found += 1
+				break
+	_check(found == 2, "the bank continues across the chunk boundary")
 
 
 ## A pond of 40 × 24 cells of `water` ringed by grass, built as a map would build it.

@@ -88,6 +88,10 @@ func _great_pine() -> void:
 	var height: float = float(data.get("height",9.0))
 	var radius: float = float(data.get("canopy",7.0))
 	var trunk: float = float(data.get("trunk",0.9))
+	if data.get("ancient",false):
+		_ancient_pine(height,radius,trunk)
+		_pine_litter(radius,trunk)
+		return
 	var bark: Array = _colors("bark",["5b4636","6b5341","4a392d","7a604a"])
 	_trunk_column(0.0,height*0.92,trunk,bark)
 	for i: int in 8:
@@ -123,6 +127,9 @@ func _great_pine() -> void:
 				s.box(root,drop+Vector3(rng.randf_range(-0.6,0.6),-0.15-spray*0.12,rng.randf_range(-0.6,0.6)),Vector3(0.12,0.3,0.12),String(data["blossoms"]))
 	_mesh_node(crown.mesh(),tree_shapes.still_material())
 	_aerial_roots(height,radius,trunk,bark)
+	_pine_litter(radius,trunk)
+
+func _pine_litter(radius: float, trunk: float) -> void:
 	# Needles and cones fallen round its foot, roots and all.
 	var fallen: Array = _colors("fallen",["8a5a36","9c6a3e","7a4f31"])
 	for i: int in 26:
@@ -131,6 +138,93 @@ func _great_pine() -> void:
 		s.tilted_box(root,Vector3(cos(a)*r,0.012,sin(a)*r),Vector3(0.2,0.014,0.03) if not data.has("fallen") else Vector3(0.16,0.014,0.11),_pick(fallen),Vector3(0,rng.randf()*TAU,0))
 		if i%5==0 and data.get("cones",true):
 			s.box(root,Vector3(cos(a)*r,0.06,sin(a)*r),Vector3(0.12,0.12,0.18),String(data.get("cone","7a5232")))
+
+## 古松. The trunk bends back on itself between forks. The lower arms reach far out to
+## the sides, the front ones start higher so a climber is visible at the foot.
+func _ancient_pine(height: float, radius: float, trunk: float) -> void:
+	var bark: Array[String] = []
+	bark.assign(_colors("bark",["38251f","5e3826","80472f","a46942"]))
+	var wood: String = bark[1] if bark.size()>1 else bark[0]
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,73)
+	var spine: Array[Vector3] = [
+		Vector3.ZERO,Vector3(-0.24*trunk,height*0.22,0.09*trunk),
+		Vector3(0.34*trunk,height*0.41,-0.21*trunk),Vector3(-0.35*trunk,height*0.59,0.16*trunk),
+		Vector3(0.74*trunk,height*0.78,-0.24*trunk),Vector3(0.17*radius,height*1.03,0.09*radius)]
+	for i: int in spine.size()-1:
+		_pine_limb(spine[i],spine[i+1],trunk*(0.97-0.18*i),bark,vary)
+	# Fluted buttresses flatten into forked roots just above the ground.
+	var moss := String(data.get("moss","687e40"))
+	for i: int in 9:
+		var angle: float = i*TAU/9.0+vary.randf_range(-0.15,0.15)
+		var out := Vector3(cos(angle),0,sin(angle))
+		var side: Vector3 = out.cross(Vector3.UP)
+		var start: Vector3 = spine[1]*vary.randf_range(0.43,0.94)+out*trunk*0.58
+		var bend: Vector3 = out*trunk*1.14+Vector3.UP*0.21
+		var reach: float = float(data.get("roots",1.0))*vary.randf_range(1.1,2.3)
+		var toe: Vector3 = bend+out*reach+side*vary.randf_range(-0.65,0.65)-Vector3.UP*0.21
+		_pine_limb(start,bend,trunk*0.29,bark,vary)
+		_beam(bend,toe,0.21,wood)
+		_beam(bend.lerp(toe,0.54),toe-side*0.52,0.12,bark[0])
+		_beam(bend+Vector3.UP*0.13,bend.lerp(toe,0.44)+Vector3.UP*0.1,0.11,moss)
+		if i%3!=1:
+			_beam(bend+out*0.26,start.lerp(bend,0.38)+out*0.27,0.12,moss)
+
+	# Knot positions relative to the umbrella. Each bough forks into two smaller
+	# clouds at different levels, leaving slits of sky between the fans of needles.
+	var tips: Array[Vector3] = [
+		Vector3(-0.80,0.67,0.06),Vector3(0.81,0.71,-0.13),Vector3(-0.13,0.69,-0.75),
+		Vector3(-0.62,0.79,-0.49),Vector3(0.47,0.79,-0.62),Vector3(-0.35,0.91,0.57),
+		Vector3(0.43,0.93,0.56),Vector3(0.03,0.83,0.43),Vector3(-0.25,0.94,-0.41),
+		Vector3(0.64,0.91,0.14),Vector3(-0.53,0.99,0.06),Vector3(0.29,1.02,-0.33),
+		Vector3(0.17,1.075,0.09)]
+	var greens: Array[String] = []
+	greens.assign(_colors("needles",["102e2b","154439","226247","41804b","73a84b","b1c961"]))
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.28
+	crown.leafy = true
+	# Wind bends by local height: anchor the needles just below the lowest fork.
+	var pivot: Vector3 = Vector3.UP*height*0.55
+	var cone := String(data.get("cone","9a6139"))
+	for i: int in tips.size():
+		var start: Vector3 = spine[2] if i<3 else (spine[3] if i<8 else spine[4])
+		var tip: Vector3 = tips[i]*Vector3(radius,height,radius)
+		var side: Vector3 = tip.cross(Vector3.UP).normalized()
+		var elbow: Vector3 = start.lerp(tip,0.38)+side*vary.randf_range(-0.52,0.52)+Vector3.UP*0.51
+		var fork: Vector3 = elbow.lerp(tip,0.6)-Vector3.UP*0.36
+		_pine_limb(start,elbow,trunk*(0.36-0.012*i),bark,vary)
+		_beam(elbow,fork,0.32,bark[0])
+		_beam(fork,tip,0.17,wood)
+		var spread: float = radius*vary.randf_range(0.235,0.31)
+		var tones: Array[String] = greens.slice(1) if i>=8 and greens.size()>3 else greens
+		crown.ellipsoid(tip-pivot,Vector3(spread,0.74,spread*0.84),tones,i)
+		for sign_side: int in [-1,1]:
+			var twig: Vector3 = tip.lerp(fork,0.3)+side*spread*sign_side*vary.randf_range(0.62,1.03)
+			twig.y += vary.randf_range(-0.42,0.33)
+			_beam(fork,twig,0.13,bark[0])
+			crown.ellipsoid(twig-pivot,Vector3(spread*0.57,0.48,spread*0.54),tones,i*5+sign_side)
+			if data.get("cones",true) and (i+sign_side)%3!=0:
+				_beam(twig,twig-Vector3.UP*0.45,0.05,bark[0])
+				s.tilted_box(root,twig-Vector3.UP*0.52,Vector3(0.17,0.29,0.17),cone,Vector3(0.19,float(i)*1.3,0))
+				s.box(root,twig-Vector3.UP*0.67,Vector3(0.11,0.09,0.11),bark[0])
+	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
+
+## Broken ridges of bark run along the grain, tapering towards each joint. All of
+## the wood is batched with the roots and cones, separate from the swaying needles.
+func _pine_limb(a: Vector3, b: Vector3, r: float, bark: Array[String], vary: RandomNumberGenerator) -> void:
+	var up: Vector3 = a.direction_to(b)
+	var across: Vector3 = up.cross(Vector3.BACK if absf(up.z)<0.95 else Vector3.RIGHT).normalized()
+	var back: Vector3 = across.cross(up)
+	_beam(a-up*r*0.18,b+up*r*0.12,r*1.35,bark[0])
+	var count: int = 11 if r>0.49 else 5
+	for i: int in count:
+		var angle: float = i*TAU/count
+		var out: Vector3 = across*cos(angle)+back*sin(angle)
+		var base: Vector3 = a+out*r*0.79-up*r*0.16
+		var end: Vector3 = b+out*r*0.58+up*r*0.13
+		_beam(base,end,r*0.48,bark[(i%3+1)%bark.size()])
+		if r>0.49:
+			var chip: Vector3 = base.lerp(end,vary.randf_range(0.1,0.55))
+			_beam(chip+out*r*0.24,chip.lerp(end,0.48)+out*r*0.24,r*0.15,bark[(i+2)%bark.size()])
 
 ## A banyan's roots let down from its boughs: thin strands hanging in the air, and the old ones
 ## that reached the ground grown thick as posts, flaring where they enter it.
@@ -184,11 +278,54 @@ func _trunk_column(from: float, to: float, trunk: float, bark: Array) -> void:
 ## The great pine's trunk seen from its own boughs: the column going down out of sight
 ## (into the haze far below) and up past the top bough to the crown.
 func _pine_trunk() -> void:
-	var bark: Array = _colors("bark",["5b4636","6b5341","4a392d","7a604a"])
-	_trunk_column(float(data.get("from",-24.0)),float(data.get("to",3.0)),float(data.get("trunk",0.9)),bark)
+	var foot := float(data.get("from",-24.0))
+	var top := float(data.get("to",3.0))
+	var trunk := float(data.get("trunk",0.9))
+	if not data.get("ancient",false):
+		_trunk_column(foot,top,trunk,_colors("bark",["5b4636","6b5341","4a392d","7a604a"]))
+		return
+	var bark: Array[String] = []
+	bark.assign(_colors("bark",["38241f","573323","78472e","935d3b"]))
+	var shade: Array[String] = bark.slice(0,2)
+	var vary := Shapes.spot_rng(root.position,84)
+	var spine: Array[Vector3] = [Vector3.UP*top]
+	# The leader curls away over the rim. Anchor it to the last walkable
+	# branch, keeping the climber's head free at the very top.
+	var base: Vector3 = _spray_joint() if top > 0.0 else Vector3.UP * foot
+	var count: int = maxi(2,ceili((top-foot)/2.6))
+	for i: int in count:
+		var depth: float = float(i+1)/count
+		var angle: float = i*2.32+0.4
+		var bend := Vector3(cos(angle),0,sin(angle))*trunk*vary.randf_range(0.45,0.69)
+		var joint := spine[0].lerp(base, depth) + bend * (1.0 - depth if top > 0.0 else 1.0)
+		var r: float = trunk*lerpf(0.94,1.32,depth)
+		_pine_limb(joint,spine[i],r,shade if joint.y< -7.0 else bark,vary)
+		spine.append(joint)
+	# The leader above the path already has its crown. Two lower arms curl out
+	# from under the landing, with a glimpse of the next layer of needles.
+	if top>=0.0 or count<3:
+		return
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.27
+	crown.leafy = true
+	var greens: Array[String] = ["0c2927","143f35","1e573e","3c7444","639342"]
+	var pivot: Vector3 = spine[0]-Vector3.UP*trunk*4.4
+	for i: int in 2:
+		var tip: Vector3 = spine[0]+trunk*(Vector3(-3.8,-1.5,0.52) if i==0 else Vector3(3.1,-2.0,-1.17))
+		var elbow: Vector3 = spine[i+1].lerp(tip,0.57)+Vector3.BACK*trunk*0.54
+		_pine_limb(spine[i+1],elbow,0.34*trunk,bark,vary)
+		_pine_limb(elbow,tip,0.19*trunk,bark,vary)
+		var twig: Vector3 = elbow.lerp(tip,0.71)+Vector3(0,-0.26,1.04)*trunk
+		_beam(elbow,twig,0.11*trunk,bark[0])
+		crown.ellipsoid(tip-pivot,Vector3(1.45,0.57,1.14)*trunk,greens,i)
+		crown.ellipsoid(twig-pivot,Vector3(0.84,0.42,0.68)*trunk,greens,i+2)
+	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
 
 ## A dense mass of needles at the end of a bough, cones hanging under it.
 func _needle_pad(w: float, d: float) -> void:
+	if data.get("sprays",false):
+		_needle_sprays(w,d)
+		return
 	var pad := VoxelCellSurface.new()
 	pad.cell_size = 0.3
 	var greens: Array[String] = []
@@ -200,6 +337,63 @@ func _needle_pad(w: float, d: float) -> void:
 	_mesh_node(pad.mesh(),tree_shapes.still_material())
 	for cone: int in int(data.get("cones",4)):
 		s.box(root,Vector3(rng.randf_range(-0.4,0.4)*w,lift-0.45,rng.randf_range(-0.4,0.4)*d),Vector3(0.14,0.24,0.14),String(data.get("cone","7a5232")))
+
+## Reach back underneath the needles to the nearest wood. The branches are the
+## painted walking surface, so moving a bough in the layout also moves the joint.
+func _spray_joint() -> Vector3:
+	var geometry := root.get_parent() as VoxelMapGeometry
+	var joint := Vector3.DOWN*0.41
+	if geometry == null or geometry.ground == null or not geometry.ground.style_at.is_valid():
+		return joint
+	var centre: Vector2 = Vector2(root.position.x,root.position.z)*VoxelMapGeometry.UNIT
+	var reach: float = 4.0*VoxelMapGeometry.UNIT
+	var nearest: float = reach*reach
+	var region := Rect2(centre-Vector2.ONE*reach,Vector2.ONE*reach*2.0)
+	for cell: Vector2i in VoxelMapGeometry.cells_within(region):
+		var distance: float = Vector2(cell).distance_squared_to(centre)
+		if distance>=nearest or not geometry.terrain_cells.has(cell):
+			continue
+		var kind: String = geometry.terrain_cells[cell]
+		if kind in VoxelGround.GRASS or not (geometry.ground.style_at.call(cell,kind) as Dictionary).get("bough",false):
+			continue
+		nearest = distance
+		joint = root.transform.affine_inverse()*VoxelMapGeometry.point(Vector2(cell),-0.32)
+	return joint
+
+func _needle_sprays(w: float, d: float) -> void:
+	var vary := Shapes.spot_rng(root.position,93)
+	var lift: float = float(data.get("height",0.4))
+	var thick: float = float(data.get("thick",0.55))
+	var greens: Array[String] = []
+	greens.assign(_colors("needles",["102e2b","154439","226247","41804b","73a84b","b1c961"]))
+	var joint: Vector3 = _spray_joint()
+	var centre := Vector3(0,lift,0)
+	var fork: Vector3 = joint.lerp(centre,0.69)
+	fork.y = lift-thick*0.7 if lift>1.0 else minf(-0.48,lift-thick*0.65)
+	fork.x += vary.randf_range(-0.18,0.18)
+	_beam(joint,fork,0.19,"543323")
+	_beam(fork,centre,0.13,"70412b")
+	var pad := VoxelCellSurface.new()
+	pad.cell_size = 0.26
+	pad.leafy = true
+	var pivot: Vector3 = centre-Vector3.UP*1.6
+	pad.ellipsoid(centre-pivot,Vector3(w*0.53,thick,d*0.5),greens,vary.randi_range(0,99))
+	var tips: Array[Vector3] = []
+	var angle: float = vary.randf()*TAU
+	for i: int in 4:
+		angle += vary.randf_range(1.18,1.98)
+		var tip := Vector3(cos(angle)*w*0.39,lift+vary.randf_range(-0.24,0.29),sin(angle)*d*0.38)
+		_beam(fork,tip,0.078,"543323")
+		tips.append(tip)
+		pad.ellipsoid(tip-pivot,Vector3(w*0.27,thick*0.74,d*0.25),greens,vary.randi_range(0,99))
+	_mesh_node(pad.mesh(),tree_shapes.material()).position = pivot
+	var cone := String(data.get("cone","a46737"))
+	for i: int in int(data.get("cones",4)):
+		var tip: Vector3 = tips[i%tips.size()]
+		var drop: Vector3 = tip+Vector3(vary.randf_range(-0.18,0.18),-thick*vary.randf_range(0.85,1.35),0.04)
+		_beam(tip,drop,0.043,"543323")
+		s.tilted_box(root,drop,Vector3(0.18,0.27,0.18),cone,Vector3(0.17,angle+i,0.13))
+		s.box(root,drop-Vector3.UP*0.14,Vector3(0.13,0.12,0.13),"70412b")
 
 ## 青苔石: a rock furred with moss over its top, the moss creeping down its shaded side.
 func _mossy_rock(w: float, d: float) -> void:
@@ -326,37 +520,55 @@ func _sun_flecks(w: float, d: float) -> void:
 ## span runs along the box's length; `height` is the deck's top (0 to walk on it, high for
 ## one seen from the gorge below), `arch` how far under the deck the arch springs.
 func _stone_bridge(w: float, d: float) -> void:
-	var stone: Array = _colors("colors",["7c7a70","8a877b","6f6d64","959183"])
+	var ivy: bool = data.get("ivy",false)
+	var stone: Array = _colors("colors",["717977","84908a","707973","89918b","958f7d","676e68"] if ivy else ["7c7a70","8a877b","6f6d64","959183"])
 	var moss: Array = _colors("moss",["4b6a36","58773d","6a8a46","3f5c30"])
 	var top: float = float(data.get("height",0.0))
 	var arch: float = float(data.get("arch",3.0))
 	var span: float = float(data.get("span",w))/2.0
 	var deck: float = 0.34
 	var steps: int = ceili(w/0.5)
+	if ivy:
+		_bridge_flags(w,d,top,deck,stone,moss)
 	for i: int in steps:
 		var x: float = -w/2+0.25+i*0.5
-		for row: int in 3:
-			var z: float = (row-1)*d/3.0
-			s.shard(root,Vector3(x+rng.randf_range(-0.02,0.02),top-deck/2,z),Vector3(0.49,deck,d/3.0-0.02),_pick(stone),rng.randi(),rng.randf_range(-0.03,0.03))
-			if rng.randf()<0.18:
-				s.shard(root,Vector3(x,top+0.005,z+rng.randf_range(-0.1,0.1)),Vector3(rng.randf_range(0.2,0.4),0.02,rng.randf_range(0.15,0.3)),_pick(moss),rng.randi(),rng.randf()*TAU)
+		if not ivy:
+			for row: int in 3:
+				var z: float = (row-1)*d/3.0
+				s.shard(root,Vector3(x+rng.randf_range(-0.02,0.02),top-deck/2,z),Vector3(0.49,deck,d/3.0-0.02),_pick(stone),rng.randi(),rng.randf_range(-0.03,0.03))
+				if rng.randf()<0.18:
+					s.shard(root,Vector3(x,top+0.005,z+rng.randf_range(-0.1,0.1)),Vector3(rng.randf_range(0.2,0.4),0.02,rng.randf_range(0.15,0.3)),_pick(moss),rng.randi(),rng.randf()*TAU)
 		# The arch below: the spandrel down to the curve, voussoirs along it.
 		var t: float = clampf(absf(x)/span,0.0,1.0)
 		var under: float = top-deck-arch*t*t
 		if absf(x) <= span and under < top-deck-0.05:
 			s.box(root,Vector3(x,(under+top-deck)/2.0,0),Vector3(0.5,top-deck-under,d*0.92),_pick(stone))
 		if absf(x) <= span:
-			s.box(root,Vector3(x,under-0.12,0),Vector3(0.48,0.24,d*0.96),String(data.get("voussoir","9a968a")))
-			if rng.randf()<0.3:
+			var voussoir := String(data.get("voussoir","9a968a"))
+			if ivy:
+				# The stones fan out from the keystone, proud of the recessed spandrel.
+				var angle: float = atan(-2.0*arch*x/(span*span))
+				var depth: float = 0.54 if absf(x)<0.25 else 0.38
+				s.tilted_box(root,Vector3(x,under-0.11,0),Vector3(0.485/cos(angle),depth,d+0.08),Shapes.tinted(voussoir,rng),Vector3(0,0,angle))
+			else:
+				s.box(root,Vector3(x,under-0.12,0),Vector3(0.48,0.24,d*0.96),voussoir)
+			if not ivy and rng.randf()<0.3:
 				s.box(root,Vector3(x,under-0.3-rng.randf()*0.4,rng.randf_range(-0.4,0.4)*d),Vector3(0.06,rng.randf_range(0.3,0.8),0.06),_pick(moss))
 		# Parapets: low stone with posts, a stone gone here and there.
 		for side: float in [-1.0,1.0]:
+			var post := Vector3(x,top,side*(d/2+0.1))
 			if data.get("parapet",true) and rng.randf()>0.12:
-				s.shard(root,Vector3(x,top+0.18,side*(d/2+0.1)),Vector3(0.48,0.36,0.2),_pick(stone),rng.randi())
+				var high: float = rng.randf_range(0.21,0.43) if ivy else 0.36
+				s.shard(root,post+Vector3.UP*(high/2),Vector3(0.48,high,0.2),_pick(stone),rng.randi())
 				if rng.randf()<0.25:
-					s.box(root,Vector3(x,top+0.37,side*(d/2+0.1)),Vector3(0.4,0.04,0.22),_pick(moss))
+					s.box(root,post+Vector3.UP*(high+0.01),Vector3(0.4,0.04,0.22),_pick(moss))
 			if i%3==0 and data.get("parapet",true):
-				s.box(root,Vector3(x,top+0.3,side*(d/2+0.1)),Vector3(0.26,0.6,0.26),_pick(stone))
+				s.box(root,post+Vector3.UP*0.3,Vector3(0.26,0.6,0.26),_pick(stone))
+				if ivy:
+					s.shard(root,post+Vector3.UP*0.6,Vector3(0.39,0.13,0.37),_pick(stone),rng.randi())
+					s.shard(root,post+Vector3.UP*0.09,Vector3(0.4,0.2,0.38),_pick(stone),rng.randi())
+					if rng.randf()<0.56:
+						_bridge_ivy(post,side,moss)
 	# Piers where the arch meets the gorge's walls, going down into the dark.
 	var piers: float = float(data.get("piers",0.0))
 	if piers>0.0:
@@ -366,19 +578,86 @@ func _stone_bridge(w: float, d: float) -> void:
 				s.shard(root,Vector3(end*span,y-0.35,rng.randf_range(-0.05,0.05)),Vector3(1.0,0.7,d*1.15),_pick(stone),rng.randi(),rng.randf_range(-0.1,0.1))
 				y -= 0.65
 
+## Wide, staggered flagstones set into a dark mortar bed. The middle course
+## is worn clear by feet. Fragments, moss and fallen needles gather at the rails.
+func _bridge_flags(w: float, d: float, top: float, deck: float, stone: Array, moss: Array) -> void:
+	var vary := Shapes.spot_rng(root.position,493)
+	s.box(root,Vector3(0,top-deck*0.68,0),Vector3(w,deck*0.64,d),"444a3a")
+	var rows: int = maxi(3,ceili(d/0.74))
+	var width: float = d/rows
+	for row: int in rows:
+		var z: float = (row+0.5)*width-d/2
+		var edge: bool = row == 0 or row == rows-1
+		var x: float = -w/2
+		while x < w/2:
+			var length: float = vary.randf_range(0.68,1.28)
+			if w/2-x < length+0.45:
+				length = w/2-x
+			var at := Vector3(x+length/2,top+vary.randf_range(-0.026,0.019),z)
+			var color: String = stone[vary.randi()%stone.size()]
+			s.shard(root,at-Vector3.UP*0.115,Vector3(length,0.23,width),color,vary.randi(),vary.randf_range(-0.045,0.045))
+			x += length
+			if vary.randf()<0.32:
+				var tip := at+Vector3(-length*0.28,0.007,width*0.32)
+				for k: int in 4:
+					var next := tip+Vector3(vary.randf_range(-0.04,0.15),0,-width*0.15)
+					_beam(tip,next,0.022,"42473c")
+					if k==1:
+						_beam(next,next+Vector3(length*0.16,0,0.04),0.016,"505348")
+					tip = next
+			if edge or vary.randf()<0.15:
+				var joint := at+Vector3(length*0.37,0.006,signf(z)*width*0.22)
+				for chip: int in vary.randi_range(2,5):
+					var p := joint+Vector3(vary.randf_range(-0.18,0.08),0,vary.randf_range(-0.12,0.12))
+					var green: bool = vary.randf()<0.68
+					var tint: String = moss[vary.randi()%moss.size()] if green else color
+					var size: float = vary.randf_range(0.11,0.29) if green else vary.randf_range(0.06,0.14)
+					s.shard(root,p,Vector3(size,0.036 if green else 0.09,size*0.76),tint,vary.randi(),vary.randf()*TAU)
+				for needle: int in vary.randi_range(2,6):
+					var p := joint+Vector3(vary.randf_range(-0.31,0.04),0.023,vary.randf_range(-0.21,0.13))
+					s.tilted_box(root,p,Vector3(0.18,0.014,0.021),"9b6a37" if needle%2 else "805535",Vector3(0,vary.randf()*TAU,0))
+
+## Ferns take root in the joints by a post. A few trailing stems hang over
+## the outer face of the bridge, their paired leaves thinning toward the tip.
+func _bridge_ivy(post: Vector3, side: float, moss: Array) -> void:
+	var vary := Shapes.spot_rng(root.position+post,494)
+	var start := post+Vector3(0.12,0.07,-side*0.26)
+	_fern_at(start,vary.randf_range(0.55,0.87))
+	for strand: int in vary.randi_range(2,4):
+		var p := post+Vector3(vary.randf_range(-0.28,0.28),0.16,side*0.15)
+		var bend: float = vary.randf_range(-0.10,0.10)
+		var count: int = vary.randi_range(4,13)
+		for i: int in count:
+			var q := p+Vector3(bend+sin(i*0.88+strand)*0.065,-0.18,side*vary.randf_range(-0.026,0.046))
+			_beam(p,q,0.034,"475532")
+			var lean: float = 1.0 if i%2 else -1.0
+			var size: float = 0.23-0.11*i/count
+			var leaf := q+Vector3(lean*size*0.38,-0.04,side*0.05)
+			s.tilted_box(root,leaf,Vector3(size,0.08,size*0.62),moss[vary.randi()%moss.size()],Vector3(side*0.55,lean*0.3,-lean*0.56))
+			p = q
+
 ## 瀑布: a white sheet (白练) pouring from `top` down to `bottom` (units), facing +z; foam
 ## where it leaves the lip and where it strikes, spray and mist rising at its foot.
 func _waterfall(w: float, d: float) -> void:
 	var top: float = float(data.get("top",8.0))
 	var bottom: float = float(data.get("bottom",0.0))
-	var fall: float = top-bottom
+	var cascade: bool = data.get("cascade",false)
 	var material := ShaderMaterial.new()
-	material.shader = FALLING
+	material.shader = preload("res://presentation/voxel/shaders/cascade.gdshader") if cascade else FALLING
 	material.set_shader_parameter("speed",float(data.get("speed",3.0)))
 	material.set_shader_parameter("water",Color(String(data.get("color","dceaee"))))
 	material.set_shader_parameter("shade",Color(String(data.get("shade","8fb0ba"))))
 	# Seen from behind, on the camera's side of a room, the sheet is thin enough to see through.
 	material.set_shader_parameter("opacity",float(data.get("opacity",0.92)))
+	if cascade:
+		_cascade(w,d,top,bottom,material)
+	else:
+		_waterfall_sheet(w,d,top,bottom,material)
+	if not cascade and ambience != null:
+		ambience.mist(root,Vector3(0,bottom,0.2),maxf(0.8,w*0.6),String(data.get("mist","e8f0f2")),int(data.get("puffs",10)))
+
+func _waterfall_sheet(w: float, d: float, top: float, bottom: float, material: ShaderMaterial) -> void:
+	var fall: float = top-bottom
 	for layer: int in 2:
 		var sheet := QuadMesh.new()
 		sheet.size = Vector2(w*(1.0-layer*0.35),fall)
@@ -400,8 +679,102 @@ func _waterfall(w: float, d: float) -> void:
 	for i: int in 10:
 		var side: float = -1.0 if i%2 else 1.0
 		s.shard(root,Vector3(side*(w/2+rng.randf_range(0.1,0.4)),bottom+rng.randf()*fall,-d*0.35),Vector3(0.5,0.4,0.4),_pick(wet)+":gloss",rng.randi(),rng.randf()*TAU)
-	if ambience != null:
-		ambience.mist(root,Vector3(0,bottom,0.2),maxf(0.8,w*0.6),String(data.get("mist","e8f0f2")),int(data.get("puffs",10)))
+
+## Each shelf catches the sheet and throws it a little further out. Keep the
+## water, spray and wet rock in local space for the view from either side.
+func _cascade(w: float, d: float, top: float, bottom: float, material: ShaderMaterial) -> void:
+	if top <= bottom:
+		return
+	var vary := Shapes.spot_rng(root.position,491)
+	var levels: Array[float] = [top,bottom]
+	for ledge: Variant in data.get("ledges",[]):
+		var y: float = float(ledge)
+		if bottom < y and y < top and not levels.has(y):
+			levels.append(y)
+	levels.sort()
+	levels.reverse()
+	var reach: float = d*0.75/(levels.size()-1)
+	var wet: Array = _colors("rock",["3d4a4c","4a5658","33403f"])
+	var foam: Array = _colors("foam",["eef4f2","dfeae8","f7fbfa"])
+	material.render_priority = 1
+	material.set_shader_parameter("backlight",Color(String(data.get("backlight","000000"))))
+	var count: int = ceili(w/0.27)
+	for i: int in count:
+		var lip := Vector3(w*((i+0.5)/count-0.5),top-0.05,-d*0.56)
+		s.box(root,lip,Vector3(w/count+0.01,0.08,d*0.55),String(data.get("lip","8fb3b0"))+":gloss")
+		s.shard(root,lip+Vector3(0,0.04,d*0.24),Vector3(0.33,vary.randf_range(0.09,0.22),0.26),foam[i%foam.size()],vary.randi())
+	for tier: int in levels.size()-1:
+		var drop: float = levels[tier]-levels[tier+1]
+		var z: float = -d*0.3+tier*reach
+		var flow := material.duplicate() as ShaderMaterial
+		flow.set_shader_parameter("drop",drop)
+		flow.set_shader_parameter("reach",reach)
+		flow.set_shader_parameter("above_pool",levels[tier+1]-bottom)
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(w,drop)
+		sheet.subdivide_width = ceili(w/0.10)
+		sheet.subdivide_depth = ceili(drop/0.22)
+		var instance := _mesh_node(sheet,flow)
+		instance.position = Vector3(0,levels[tier]-drop*0.5,z)
+		instance.extra_cull_margin = reach+0.2
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var at_pool: bool = tier == levels.size()-2
+		var strike := Vector3(0,levels[tier+1],z+reach)
+		for i: int in count:
+			var x: float = (i+vary.randf_range(0.24,0.76))/count-0.5
+			var at := strike+Vector3(w*x,0,vary.randf_range(-0.12,0.08))
+			if absf(x)>0.31:
+				var rock: String = wet[vary.randi()%wet.size()]
+				s.shard(root,at+Vector3(x*0.42,-0.18,-0.31),Vector3(0.8,0.57,0.85),rock+":gloss",vary.randi(),vary.randf()*TAU)
+			# The shelf catches the outer strands. Leave the middle running free.
+			if absf(x)>0.24 or (at_pool and vary.randf()<0.45):
+				var size := Vector3(vary.randf_range(0.17,0.29),vary.randf_range(0.07,0.17),0.24)
+				s.shard(root,at+Vector3.UP*0.09,size,foam[vary.randi()%foam.size()],vary.randi(),vary.randf()*TAU)
+	_cascade_spray(w,d,levels,reach,Color(String(foam[0])))
+
+## One batch for the whole fall, including low drifting mist at the pool.
+func _cascade_spray(w: float, d: float, levels: Array[float], reach: float, foam: Color) -> void:
+	var vary := Shapes.spot_rng(root.position,492)
+	var per_tier: int = ceili(w*25.0)
+	var drops: int = per_tier*(levels.size()-1)
+	var puffs: int = maxi(0,int(data.get("puffs",10))) if ambience != null else 0
+	var multi := MultiMesh.new()
+	multi.mesh = s.cube
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.use_custom_data = true
+	multi.instance_count = drops+puffs
+	for tier: int in range(1,levels.size()):
+		var at_pool: bool = tier == levels.size()-1
+		for i: int in per_tier:
+			var index: int = (tier-1)*per_tier+i
+			var x: float = vary.randf_range(-0.48,0.48)
+			var lift: float = vary.randf()
+			var at := Vector3(w*x,levels[tier]+0.09,-d*0.3+tier*reach)
+			if at_pool and lift<0.58:
+				# Short arcs churn at the waterline. Only the longer ones roll away.
+				at.z += vary.randf_range(0.2,0.7)*smoothstep(0.22,0.42,lift)
+			elif not at_pool and absf(x)<0.23:
+				at.x += signf(x)*w*0.22
+			var yaw: float = vary.randf_range(-1.3,1.3)
+			multi.set_instance_transform(index,Transform3D(Basis(Vector3.UP,yaw),at))
+			multi.set_instance_custom_data(index,Color(vary.randf(),lift,vary.randf(),vary.randf_range(0.2,0.95)))
+	for i: int in puffs:
+		var at := Vector3(w*vary.randf_range(-0.46,0.46),levels[-1]+0.12,d*0.45+vary.randf_range(0.1,0.58))
+		multi.set_instance_transform(drops+i,Transform3D(Basis(Vector3.UP,vary.randf_range(-1.4,1.4)),at))
+		# Zero launch distance marks a wisp of mist rather than a flying drop.
+		multi.set_instance_custom_data(drops+i,Color(vary.randf(),vary.randf(),vary.randf(),0.0))
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://presentation/voxel/shaders/cascade_spray.gdshader")
+	material.render_priority = 2
+	material.set_shader_parameter("foam",foam)
+	material.set_shader_parameter("mist",Color(String(data.get("mist","bddae2"))))
+	material.set_shader_parameter("opacity",float(data.get("opacity",0.92)))
+	var spray := MultiMeshInstance3D.new()
+	spray.multimesh = multi
+	spray.material_override = material
+	spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spray.extra_cull_margin = 1.0
+	root.add_child(spray)
 
 ## 栈道: a broken plank road pinned to a rock face along `points` ([x, y, height] px and
 ## units); `out` [x, z] is the way off the face. Beams driven into the rock carry planks,
@@ -737,6 +1110,8 @@ func _far_ground(w: float, d: float) -> void:
 			s.box(root,at+Vector3(0,0.3,0),Vector3(size.x,0.6,size.y),_pick(_colors("walls",["c8c0ac","b8b09c","d0c8b4"])))
 			s.box(root,at+Vector3(0,0.68,0),Vector3(size.x+0.2,0.2,size.y+0.2),_pick(_colors("roof_colors",["4a4e50","3e4446","565a58"])))
 	var crowns: Array = _colors("crowns",["1f3a2c","2b4b35","264430","345a3b"])
+	var pines: bool = data.get("pines", false)
+	var grove := Shapes.spot_rng(root.position, 49)
 	for i: int in int(data.get("trees",40)):
 		var at := Vector3(rng.randf_range(-0.48,0.48)*w,0,rng.randf_range(-0.48,0.48)*d)
 		if data.has("clearing"):
@@ -744,5 +1119,20 @@ func _far_ground(w: float, d: float) -> void:
 			if absf(at.x-float(c[0]))<float(c[2])*0.5 and absf(at.z-float(c[1]))<float(c[3])*0.5:
 				continue
 		var size: float = rng.randf_range(0.8,1.6)
+		if pines:
+			# Higher stands emerge above the mist in loose groups. Only their
+			# tapering tops can be seen from up here.
+			var rise: float = sin(at.x * 0.38 + cos(at.z * 0.3)) + sin(at.z * 0.61)
+			var h: float = size * (3.65 + rise * 0.65)
+			var lean := Vector3(grove.randf_range(-0.38, 0.38), h, grove.randf_range(-0.38, 0.38))
+			var hue: int = grove.randi_range(0, crowns.size() - 1)
+			for j: int in 6:
+				var t: float = float(j) / 6.0
+				var radius: float = (1.86 - t * 1.51) * size
+				var axis: float = grove.randf_range(0.0, PI)
+				var patch := Vector3(radius, h * (0.49 - 0.24 * t), radius * 0.81)
+				var rot := Vector3(grove.randf_range(-0.14, 0.14), axis, 0.13)
+				s.tilted_box(root, at + lean * (0.22 + t * 0.82), patch, String(crowns[mini(hue + j / 4, crowns.size() - 1)]), rot)
+			continue
 		s.box(root,at+Vector3(0,size*0.9,0),Vector3(size*1.6,size*1.4,size*1.5),_pick(crowns))
 		s.box(root,at+Vector3(0,size*1.8,0),Vector3(size*0.9,size*0.8,size*0.9),_pick(crowns))

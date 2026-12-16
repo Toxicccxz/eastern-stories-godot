@@ -1,20 +1,28 @@
 {
   "indoor": false,
   "camera_size": 22,
+  "detailed_people": true,
+  "canopy_light": {
+    "height": 13.4, "cover": 0.48, "shade": "375c72", "mist": "76becf", "haze": 0.18,
+    "openings": [[1200, 754, 94, 1], [1320, 1040, 59, 0.8], [1180, 1366, 73, 0.9], [1215, 1860, 77, 1], [1190, 2380, 78, 0.84], [1120, 2640, 55, 0.67]]
+  },
   "edge": {
-    "minimum_margin": 24,
-    "maximum_margin": 64,
+    "minimum_margin": 92,
+    "maximum_margin": 150,
     "depth": 3.4,
     "top": "3a3c36",
     "bottom": "24261f",
     "strata": ["5a5c54", "4c4e47", "3e403a"]
   },
   "light": {
-    "sky": {"day": "7f9590", "night": "142f35"},
-    "ambient": {"day": "a7b4ac", "night": "4f8388"},
-    "ambient_energy": {"day": 0.66, "night": 0.46},
-    "sun": {"day": "f3e2bf", "night": "9cc7cd"},
-    "sun_energy": {"day": 0.62, "night": 0.4},
+    "ambient": {"dawn": "93b2b0", "day": "86b4ba", "dusk": "8297a2", "night": "497c96", "midnight": "376485"},
+    "ambient_energy": {"dawn": 0.74, "day": 0.86, "dusk": 0.74, "night": 0.8, "midnight": 0.55},
+    "sun": {"dawn": "ffe0a2", "day": "d8fff4", "dusk": "ffaa69", "night": "76c7fa", "midnight": "67b4ea"},
+    "sun_energy": {"dawn": 1.0, "day": 1.15, "dusk": 1.1, "night": 0.74, "midnight": 0.47},
+    "carried": {"color": "ffcf87", "range": 5.2, "attenuation": 1.2, "day": 0.0, "night": 1.3},
+    "bloom": {"intensity": 0.53, "strength": 0.95, "threshold": 0.82},
+    "sky": {"day": "527771", "night": "142f35"},
+    "fog": {"color": ["426264", "0b1923"], "density": [0.0, 0.0], "height": -2.0, "height_density": 0.12},
     "note": "deep in the gorge: softer sun, the walls in shade"
   },
   "cliffs": {
@@ -26,34 +34,38 @@
     "keep": 150,
     "trim": ["cliff"],
     "grooves": 0.16,
+    "band": 0.38,
+    "moss": {"amount": 0.53, "hang": 3.4, "colors": ["244f3e", "336342", "3f714d", "588450"]},
     "strata": ["5d625d", "676b65", "71746c", "7b7d74", "63675f", "6e7168"],
     "tops": ["3b5634", "46643c", "527145", "5e7c4e"],
     "areas": [{"rect": [864, 560, 1540, 960], "strata": ["4b524f", "565d59", "606762", "6a706a", "525955"], "grooves": 0.22, "note": "wet, dark rock round the falls"}, {"rect": [864, 2300, 1540, 3060], "strata": ["55594f", "5f6358", "696c60", "73766a", "5b5e54"], "tops": ["4a5a30", "566637", "62723e"], "note": "the lake's sheer walls, sour green on top"}],
     "lifts": [{"rect": [864, 540, 1540, 650], "by": 8.0, "note": "the cliff the falls pour from: 数百丈"}, {"rect": [864, 640, 1060, 960], "by": 3.0}, {"rect": [1340, 640, 1540, 960], "by": 2.0}, {"rect": [864, 960, 1090, 2400], "by": 2.5, "note": "the west wall, 又高又陡"}, {"rect": [1440, 1840, 1540, 2040], "by": 4.0, "note": "the climbable stretch of riverbank1"}, {"rect": [864, 2380, 1540, 3060], "by": 4.0, "note": "lake.c: 四周陡峭的山壁近乎直立，抬头只见一个半圆形的天空"}]
   },
   "water": {
-    "kinds": {"shallow_water": {"level": 0.08, "colors": ["a9cfc8", "86b5ae", "6a9c96"], "depth": 96, "flow": [0.0, 0.6], "speed": 0.6, "foam": 0.125, "bed": ["5f6a62", "6c766c", "535d56"], "stones": 0.45, "note": "waterfall.c: 水潭大约深可及胸"}, "water": {"colors": ["8fbab2", "6a9c95", "4f807a"], "depth": 40, "sky": 0.26, "flow": [0.0, 1.0], "speed": 0.9, "rock_foam": 0.9, "bank_foam": 0.22, "note": "几股泉水正从你脚边流过，水花溅得四处飞散"}, "deep_water": {"colors": ["5a7540", "425c32", "2e4426"], "depth": 96, "sky": 0.2, "flow": [0.05, 0.02], "speed": 0.1, "rock_foam": 0.1, "bank_foam": 0.05, "glint": "9aa86a", "note": "riverbank1.c: 这是一个死水潭，潭水已经发绿"}},
-    "areas": [{"rect": [1100, 590, 1300, 760], "foam": 0.75, "kinds": ["shallow_water", "water"], "note": "churned white under the falls"}],
+    "kinds": {"shallow_water": {"level": 0.08, "colors": ["78c7b6", "36959a", "215b70"], "rapids": 0.9, "rock_foam": 0.42, "tint": "92d9cf", "depth": 96, "flow": [0.0, 0.6], "speed": 0.6, "foam": 0.035, "bank_foam": 0.07, "bed": ["5f6a62", "6c766c", "535d56"], "stones": 0.45, "note": "waterfall.c: 水潭大约深可及胸"}, "water": {"colors": ["65b3af", "3a8b90", "205761"], "rapids": 1.1, "depth": 40, "sky": 0.26, "flow": [0.0, 1.0], "speed": 0.9, "rock_foam": 0.42, "bank_foam": 0.07, "note": "几股泉水正从你脚边流过，水花溅得四处飞散"}, "deep_water": {"colors": ["5a7540", "425c32", "2e4426"], "depth": 96, "sky": 0.2, "flow": [0.05, 0.02], "speed": 0.1, "rock_foam": 0.1, "bank_foam": 0.05, "glint": "9aa86a", "note": "riverbank1.c: 这是一个死水潭，潭水已经发绿"}},
     "bank": ["4b4a42", "55534a", "403f38"]
   },
   "ground": {
     "riverbank": {"style": "scree", "colors": ["6f6d63", "7a776b", "858174"], "gravel": 0.8, "stones": 0.1, "wet": true, "wet_chance": 0.2, "pebbles": ["8a877b", "9a968a", "6f6d64", "5f5d56"]},
     "rock": {"style": "scree", "colors": ["7d7a70", "8a877b", "949083"], "gravel": 0.5, "stones": 0.12, "wet": true, "wet_chance": 0.3},
     "grass": {"colors": ["55602f", "5f6a34", "6a743a"]},
-    "boundary": {"style": "scree", "colors": ["4a4c45", "53554c"], "gravel": 0.2}
+    "boundary": {"style": "litter", "colors": ["223736", "254039"], "strew": 0.0, "cones": 0.0, "moss": 0.08}
   },
   "ground_tints": {"bank": "4a5a30", "mud": "5a5544", "chips": ["6f6d64", "7d7a70", "8a877b"], "dust": "6a6658", "grit": "7d7a70"},
   "flora": {
     "grass_density": 0.9,
-    "density": {"riverbank": 0.06, "rock": 0.04, "grass": 1.0},
+    "density": {"boundary": 0.0, "riverbank": 0.06, "rock": 0.04, "grass": 1.0},
     "grass_colors": ["6a6a2a", "8a8433", "b3a442", "d2c25a"],
     "flower_colors": ["d9c84a", "c9b44a", "e8dca0", "b39a3a"],
     "flower_threshold": 0.3,
     "blossom_trees": 0.0,
-    "tree_kinds": [],
-    "cliff_tufts": 0.3,
-    "cliff_flowers": 0.02,
-    "cliff_trees": 0.03,
+    "tree_kinds": ["boundary"],
+    "tree_types": ["old_pine", "mountain_pine", "young_pine"],
+    "tree_chance": 0.47,
+    "tree_spacing": 76,
+    "cliff_tufts": 0.46,
+    "cliff_flowers": 0.085,
+    "cliff_trees": 0.038,
     "cliff_tree_types": ["mountain_pine", "shrub", "young_pine"],
     "outcrop_colors": ["5e605a", "6a6c65", "535550"],
     "wind": 0.06,
@@ -61,16 +73,21 @@
     "meadows": [{"rect": [1150, 2180, 1500, 2960], "on": ["grass"], "scale": [1.2, 1.8], "density": 0.8, "note": "the lake's strange yellow grass"}]
   },
   "ambience": {
+    "dust": [{"rect": [1060, 610, 1400, 1100], "count": 42, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ddfff6", "alpha": 0.82, "day": true, "follows_wind": true}],
     "birds": [{"at": [1260, 1400], "radius": 120, "count": 3, "height": 9, "color": "2a2a2e", "note": "swallows in the gorge"}],
     "fireflies": [{"rect": [1150, 2400, 1460, 2860], "count": 12, "height": 1.0, "color": "cfe87a"}, {"rect": [1210, 1000, 1440, 1300], "count": 6}],
     "fall": [{"rect": [1000, 900, 1460, 2300], "count": 14, "height": 9.0, "colors": ["8a5a36", "a8794a", "6e8a47"], "wind": [0.1, 0.6], "note": "needles falling from the forest far above"}]
   },
   "props": [
-    {"kind": "waterfall", "at": [1200, 628], "size": [96, 32], "top": 16.0, "bottom": 0.0, "ledges": [9.0, 4.5], "puffs": 16, "speed": 3.4, "note": "waterfall.c: 一条白练般的瀑布从数百丈高的悬崖上冲激而下，溅得你全身湿透"},
+    {"kind": "waterfall", "cascade": true, "backlight": "ffb760", "at": [1200, 628], "size": [96, 32], "top": 16.0, "bottom": 0.0, "ledges": [9.0, 4.5], "puffs": 16, "speed": 3.4, "note": "waterfall.c: 一条白练般的瀑布从数百丈高的悬崖上冲激而下，溅得你全身湿透"},
+    {"kind": "ferns", "at": [1040, 832], "size": [48, 96], "count": 7, "scale": 1.15},
+    {"kind": "ferns", "at": [1352, 833], "size": [48, 80], "count": 8, "scale": 1.4},
+    {"kind": "ferns", "at": [1200, 984], "size": [64, 32], "count": 6},
+    {"kind": "ferns", "at": [1158, 1290], "size": [32, 160], "count": 9},
     {"kind": "vines", "at": [1040, 700], "size": [64, 16], "rotation": 90, "height": 7.0, "length": [3.5, 7.0], "count": 6, "note": "the walls round the pool hung with vines (epath2.c)"},
     {"kind": "vines", "at": [1420, 700], "size": [64, 16], "rotation": -90, "height": 7.0, "length": [3.0, 6.0], "count": 5},
     {"kind": "vines", "at": [1250, 1290], "size": [400, 16], "height": 8.6, "length": [1.5, 4.0], "count": 9, "note": "hanging from the bridge overhead"},
-    {"kind": "stone_bridge", "at": [1224, 1312], "size": [528, 48], "height": 9.0, "arch": 2.4, "span": 15.0, "piers": 9.0, "occludes": true, "note": "the same old bridge, seen from the stream far below"},
+    {"kind": "stone_bridge", "ivy": true, "colors": ["788384", "959b94", "747b73", "84938e"], "voussoir": "928e7a", "at": [1224, 1312], "size": [528, 72], "height": 9.0, "arch": 2.4, "span": 15.0, "piers": 9.0, "occludes": true, "note": "the same old bridge, seen from the stream far below"},
     {"kind": "crack", "at": [1468, 1940], "size": [24, 8], "rotation": -90, "from": 0.4, "to": 6.0, "note": "riverbank1: a way up the wall, handholds in a crack"},
     {"kind": "cave_mouth", "at": [1476, 1900], "size": [56, 24], "rotation": -90, "height": 1.6, "on_cliff": true, "perch": "highest", "note": "cliff1: the narrow hollow high on the wall"},
     {"kind": "vines", "at": [1470, 2000], "size": [48, 16], "rotation": -90, "height": 5.5, "length": [2.0, 4.5], "count": 3},
