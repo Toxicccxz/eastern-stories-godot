@@ -6,19 +6,24 @@
     "cloud": 0,
     "note": "no sun, no night and no weather here: one frame (the lamps lit) whatever the clock and the sky"
   },
-  "camera_size": 22,
-  "note": "阴间 (d/death): the fog everywhere, nothing under it to be seen; from the south the long stone 奈何桥 out of the fog, the dead going north in it, the stele 奈何桥 at its head; 鬼门关, a tall black tower over the way, 黑白无常 waiting; 酆都城's black wall and gate, red fires deep inside; 鬼门大道 between two wooden houses with their doors half open (the warm 小店 west, the cold 黑店 east), a few pale lanterns on into the fog, a wall of fog at its end.",
+  "camera_size": 20.5,
+  "player_reveal": 3.65,
+  "palette": {"wall": "1e2630"},
+  "detailed_people": true,
+  "note": "阴间 (d/death) has fog everywhere. The dead walk north from the stele on 奈何桥 to 黑白无常 at the black towers of 鬼门关 and 酆都城. 鬼门大道 runs between the warm 小店 to the west and the cold 黑店 to the east, past a few pale lanterns into a wall of fog. The blue mist, bronze fittings and red spider lilies are scenic additions.",
   "edge": {
     "none": true
   },
   "light": {
-    "sky": ["8a9692", "8a9692"],
-    "ambient": ["9aa6a2", "9aa6a2"],
-    "ambient_energy": [0.5, 0.5],
-    "sun": ["c0c8c4", "c0c8c4"],
-    "sun_energy": [0.2, 0.2],
-    "fog": {"color": ["6e7a76", "6e7a76"], "density": [0.012, 0.012], "height": -0.6, "height_density": 0.5, "note": "the fog: thin on the way, solid below it"},
-    "carried": {"color": "d8e0dc", "range": 5.0, "attenuation": 1.2, "day": 0.35, "night": 0.35},
+    "sky": ["15304a", "15304a"],
+    "ambient": ["a9c6e6", "a9c6e6"],
+    "ambient_energy": [0.63, 0.63],
+    "sun": ["abc9e6", "abc9e6"],
+    "sun_energy": [0.89, 0.89],
+    "fog": {"color": ["244464", "244464"], "depth": [39, 84], "depth_density": 0.25, "height": -1, "height_density": 0.45},
+    "carried": {"color": "fff2ca", "range": 4.8, "attenuation": 1.48, "day": 0.7, "night": 0.7},
+    "sun_angle": [[-45, -52], [-45, -52]],
+    "bloom": {"intensity": 1.0, "strength": 1.15, "threshold": 0.61, "bloom": 0.04},
     "note": "no sun and no night"
   },
   "cliffs": {
@@ -30,19 +35,19 @@
     "rough": 0.6,
     "keep": 96,
     "trim": [],
-    "strata": ["5a625e", "626a66", "6a726e"],
+    "strata": ["253245", "2f3c50", "1c2739"],
     "tops": ["5a625e", "626a66"],
-    "sink": {"kinds": ["chasm"], "depth": 10.0, "floor": ["6a7672", "6e7a76"], "strata": ["626a66", "6a726e", "5e6662", "727a76"], "gloom": 0.2, "note": "bridge.c: 东、西两面都是大雾，连桥底下是不是水都看不到"},
+    "sink": {"open": true, "kinds": ["chasm", "boundary"], "depth": 2.5, "strata": ["2a3244", "344254", "1e2836", "2a3642"], "gloom": 0.2, "note": "bridge.c: 东、西两面都是大雾，连桥底下是不是水都看不到"},
     "note": "nothing but fog round the way"
   },
   "ground": {
-    "path": {"style": "scree", "colors": ["4a4a44", "52524a", "42423e"], "gravel": 0.3, "stones": 0.02, "pebbles": ["5a5a52", "4a4a44"], "wet": true, "wet_chance": 0.2, "sheen": "6a7672", "note": "road2.c: 一条阴森森的路"},
+    "path": {"style": "slabs", "lengths": [1, 2, 3], "depths": [1, 2], "cracks": 0.38, "broken": 0.13, "sunk": 0.05, "tufts": 0, "stones": ["465766", "384351", "374961", "35394b"], "worn": ["718190", "526677"], "bed": "18202d", "joint": 0.07, "mud": "313a48", "crack": "1b222d", "note": "road2.c: 一条阴森森的路"},
     "street": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.16, "broken": 0.06, "sunk": 0.04, "tufts": 0.04, "stones": ["4e4e4a", "56564f", "46463f"], "worn": ["5e5e56"], "bed": "2a2a28", "joint": 0.06, "mud": "3a3a36", "crack": "2e2e2a"},
     "town_ground": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.05, "sunk": 0.03, "tufts": 0.0, "stones": ["3e3e3c", "46464a", "363638", "4a4a4c"], "worn": ["525254"], "bed": "1e1e20", "joint": 0.05, "mud": "2e2e2c", "crack": "262628", "note": "the squares before the black towers"},
     "bridge": {"colors": ["6a6c68", "747672", "5e605c"]},
     "blocked": {"colors": ["5e6662", "666e6a", "565e5a"], "note": "the wall of fog at the road's end, the stele's footing"},
     "chasm": {"colors": ["6a7672", "6e7a76", "667270"]},
-    "boundary": {"colors": ["6a7672", "6e7a76", "667270"], "note": "the fog beyond the way: no grass"}
+    "boundary": {"style": "void"}
   },
   "ground_tints": {
     "bank": "4a524e",
@@ -63,32 +68,50 @@
     "flower_threshold": 1.0
   },
   "ambience": {
-    "dust": [{"rect": [448, 0, 832, 2240], "count": 48, "color": "a8b0ac", "wind": [0.12, -0.08], "height": [0.2, 2.2], "note": "浓浓的雾环绕在你的四周"}],
-    "smoke": [{"at": [592, 30], "height": 0.4, "color": "9aa4a0", "count": 8, "size": 0.5}, {"at": [640, 30], "height": 0.4, "color": "9aa4a0", "count": 8, "size": 0.5}, {"at": [688, 30], "height": 0.4, "color": "9aa4a0", "count": 8, "size": 0.5}]
+    "veils": [
+      {"atlas": false, "rect": [-2200, -2200, 3500, 4400], "height": -0.88, "bank": "0d1627", "color": "507693", "speed": 0.71},
+      {"atlas": false, "rect": [-800, -800, 2100, 3080], "height": 0.48, "color": "b9eaf4", "night": "89becf", "opacity": 0.16, "speed": 0.91},
+      {"atlas": false, "rect": [202, -468, 1078, 244], "height": 0.95, "color": "8bbed8", "night": "446585", "opacity": 1, "dense": true, "speed": 0.48},
+      {"atlas": false, "rect": [203, 1994, 1077, 2756], "height": 1.3, "color": "8bbed8", "night": "527691", "opacity": 1, "dense": true, "speed": 1.2}
+    ],
+    "fireflies": [
+      {"rect": [190, 328, 498, 2200], "count": 37, "color": "83efe9", "height": 0.77},
+      {"rect": [785, 328, 1100, 2200], "count": 36, "color": "83efe9", "height": 0.44}
+    ],
+    "dust": [{"rect": [448, 0, 832, 2240], "count": 48, "color": "a8b0ac", "wind": [0.12, -0.08], "height": [0.2, 2.2], "note": "浓浓的雾环绕在你的四周"}]
   },
   "actors": {
     "default": {"coat": "3a3a40"}
   },
   "buildings": [
-    {"rect": [224, 800, 448, 992], "portals": ["death.road1.west"], "construction": "timber", "wall": "4e4238", "timber": "2a2420", "posts": "3a2e28", "roof": "2a2c2e", "height": 3.2, "roof_form": "gable", "ridge": "x", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "lanterns": false, "bay": 4, "lattice": true, "foundation": 0.3, "doorway": "dark", "doorway_width": 4.0, "worn": 0.4, "worn_colors": ["3a403a", "444a42"], "window_lights": true, "note": "小店 (inn1.c): warm inside, the fire in the corner — only a glow through its windows from the road"},
-    {"rect": [832, 800, 1056, 992], "portals": ["death.road1.east"], "construction": "timber", "wall": "3e3632", "timber": "2a2420", "posts": "3a2e28", "roof": "2a2c2e", "height": 3.2, "roof_form": "gable", "ridge": "x", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "lanterns": false, "bay": 4, "lattice": true, "foundation": 0.3, "doorway": "dark", "doorway_width": 4.0, "worn": 0.4, "worn_colors": ["3a403a", "444a42"], "window_lights": false, "note": "黑店 (inn2.c): cold, the fog drifting in at the half-open door"}
+    {"rect": [224, 800, 448, 992], "portals": ["death.road1.west"], "construction": "timber", "wall": "4e4238", "timber": "2a2420", "posts": "3a2e28", "roof": "563c40", "height": 2.85, "roof_form": "gable", "roof_tiles": "pan_tiles", "eave_lift": 0.52, "ridge": "x", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "lanterns": false, "bay": 4, "lattice": true, "foundation": 0.3, "doorway": "dark", "doorway_width": 4.0, "worn": 0.4, "worn_colors": ["3a403a", "444a42"], "window_lights": true, "note": "小店 (inn1.c): warm inside, the fire in the corner — only a glow through its windows from the road"},
+    {"rect": [832, 800, 1056, 992], "portals": ["death.road1.east"], "construction": "timber", "wall": "3e3632", "timber": "2a2420", "posts": "3a2e28", "roof": "233346", "height": 2.85, "roof_form": "gable", "roof_tiles": "pan_tiles", "eave_lift": 0.52, "ridge": "x", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "lanterns": false, "bay": 4, "lattice": true, "foundation": 0.3, "doorway": "dark", "doorway_width": 4.0, "worn": 0.4, "worn_colors": ["3a403a", "444a42"], "window_lights": false, "note": "黑店 (inn2.c): cold, the fog drifting in at the half-open door"}
   ],
   "props": [
-    {"kind": "overpass", "at": [640, 1888], "size": [192, 704], "colors": ["6a6c68", "747672", "5e605c"], "rail": "6e706c", "finial": "7e807a", "height": 0.8, "timber": "3e403c", "note": "bridge.c: 你现在正站在一条极长的石桥上"},
-    {"kind": "gate_tower", "at": [640, 1280], "size": [384, 32], "height": 7.0, "opening": 128, "arch": 3.4, "colors": ["2a2a2e", "323236", "26262a", "38383c"], "wear": 0.3, "occludes": true, "voussoir": "44444a", "plaque": {"text": "鬼门关", "board": "0e0e10", "letters": "d8d4c8", "frame": "5a5a60", "width": 2.4}, "tower": {"posts": "1e1e22", "wall": "2e2e32", "roof": "1a1a1e", "timber": "16161a", "frieze": "3a2a2a", "height": 3.0, "width": 0.85, "depth": 0.9}, "note": "gate.c: 这里就是著名的阴间入口「鬼门关」，在你面前矗立著一座高大的黑色城楼"},
-    {"kind": "gate_tower", "at": [640, 1024], "size": [384, 32], "height": 6.0, "opening": 128, "arch": 3.0, "colors": ["2a2a2e", "323236", "26262a", "38383c"], "wear": 0.4, "occludes": true, "voussoir": "3a3a40", "plaque": {"text": "酆都城", "board": "1a1a1e", "letters": "9a8a78", "frame": "2a2a2e", "width": 2.4}, "tower": {"posts": "1e1e22", "wall": "2e2e32", "roof": "1a1a1e", "timber": "16161a", "frieze": "3a2a2a", "height": 2.6, "width": 0.85, "depth": 0.9}, "note": "gateway.c: 你现在来到一座黑色城楼之前，城楼上刻著三个大字：酆都城"},
-    {"kind": "city_wall", "at": [288, 1024], "size": [320, 32], "height": 5.0, "colors": ["2a2a2e", "323236", "26262a", "38383c"], "occludes": true, "note": "酆都城's black wall, fading into the fog"},
-    {"kind": "city_wall", "at": [992, 1024], "size": [320, 32], "height": 5.0, "colors": ["2a2a2e", "323236", "26262a", "38383c"], "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [415, 182], "size": [16, 16], "height": 5.8, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 13, "rotation": 118, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [853, 116], "size": [16, 16], "height": 4.8, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 14, "rotation": 232, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [918, 334], "size": [16, 16], "height": 3.8, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 15, "rotation": 35, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [360, 505], "size": [16, 16], "height": 5.1, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 16, "rotation": 56, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [875, 665], "size": [16, 16], "height": 5.8, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 17, "rotation": 8, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [229, 1336], "size": [16, 16], "height": 5, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 18, "rotation": 66, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [1034, 1592], "size": [16, 16], "height": 5.2, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 19, "rotation": 201, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [246, 1896], "size": [16, 16], "height": 4.2, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 20, "rotation": 277, "occludes": true},
+    {"kind": "tree", "species": "bare", "atlas": false, "at": [960, 2240], "size": [16, 16], "height": 3.3, "colors": ["151526", "35415a"], "ties": ["b52b30", "9a3536", "a48d69"], "elevation": -1.33, "variant": 21, "rotation": 190, "occludes": true},
+    {"kind": "overpass", "at": [640, 1888], "size": [192, 704], "colors": ["596572", "656d79", "485462", "596674", "505f69"], "rail": "3e5363", "finial": "93a9ae", "height": 0.72, "timber": "3e403c", "note": "bridge.c: 你现在正站在一条极长的石桥上", "masonry": true, "bronze": "bd8a51", "blossoms": ["92192b", "c51b2e", "ef6b44"]},
+    {"kind": "gate_tower", "at": [640, 1280], "size": [384, 32], "height": 7, "opening": 128, "arch": 3.4, "colors": ["263740", "31404c", "172631", "334756"], "wear": 0.3, "occludes": true, "voussoir": "516971", "plaque": {"text": "鬼门关", "board": "08131b", "letters": "c4ffea", "frame": "aa905f", "width": 3.35}, "tower": {"roof_tiles": "pan_tiles", "height": 2.8, "width": 0.73, "depth": 0.9, "double": true, "rise": 1.47, "eave_lift": 0.96, "posts": "253a48", "wall": "2c4855", "roof": "193641", "timber": "19262e", "frieze": "568883", "floor": "485363", "lattice": "326563:glow", "ridge_ends": "d9ad66"}, "note": "gate.c: 这里就是著名的阴间入口「鬼门关」，在你面前矗立著一座高大的黑色城楼", "inlay": "76d7ce:glow", "floor": "31434a"},
+    {"kind": "gate_tower", "at": [640, 1024], "size": [384, 32], "height": 6, "opening": 128, "arch": 3, "colors": ["312836", "3e3238", "221e2b", "463336"], "wear": 0.4, "occludes": true, "voussoir": "66504a", "plaque": {"text": "酆都城", "board": "140d16", "letters": "ffd093", "frame": "9b6141", "width": 3.35}, "tower": {"roof_tiles": "pan_tiles", "height": 2.45, "width": 0.91, "depth": 0.9, "rise": 1.17, "eave_lift": 0.66, "posts": "52272b", "wall": "47222a", "roof": "282433", "timber": "2c1720", "frieze": "983a2c", "floor": "44303b", "lattice": "9a2d19:glow", "ridge_ends": "ac6a3c"}, "note": "gateway.c: 你现在来到一座黑色城楼之前，城楼上刻著三个大字：酆都城", "inlay": "cf4a2b:glow", "floor": "36242c"},
+    {"kind": "city_wall", "at": [288, 1024], "size": [320, 32], "height": 5, "colors": ["312836", "3e3238", "221e2b", "463336"], "occludes": true, "note": "酆都城's black wall, fading into the fog", "inlay": "8e2e22:glow"},
+    {"kind": "city_wall", "at": [992, 1024], "size": [320, 32], "height": 5, "colors": ["312836", "3e3238", "221e2b", "463336"], "occludes": true, "inlay": "8e2e22:glow"},
     {"kind": "hanging_lantern", "at": [608, 1024], "elevation": -0.95, "paper": "a8402a", "note": "gateway.c: 少许暗红色的火光若隐若现地闪烁著"},
     {"kind": "hanging_lantern", "at": [672, 1024], "elevation": -0.95, "paper": "a8402a"},
-    {"kind": "glow", "at": [640, 1000], "size": [16, 16], "height": 1.6, "color": "b0442c", "range": 5.0, "day": 1.2, "night": 1.2, "flicker": 0.35},
-    {"kind": "shades", "at": [500, 1640], "size": [24, 96], "count": 4, "cloak": "a8b2ae", "ghostly": true, "rotation": 180, "note": "bridge.c: 浓雾中有许多朦胧的人影鱼贯地向北走去"},
-    {"kind": "shades", "at": [780, 1720], "size": [24, 72], "count": 3, "cloak": "a8b2ae", "ghostly": true, "rotation": 180},
-    {"kind": "shades", "at": [492, 1860], "size": [24, 72], "count": 3, "cloak": "a8b2ae", "ghostly": true, "rotation": 180},
-    {"kind": "shades", "at": [788, 1980], "size": [24, 96], "count": 4, "cloak": "a8b2ae", "ghostly": true, "rotation": 180},
-    {"kind": "shades", "at": [500, 2100], "size": [24, 72], "count": 3, "cloak": "a8b2ae", "ghostly": true, "rotation": 180},
-    {"kind": "shades", "at": [776, 2200], "size": [24, 48], "count": 2, "cloak": "a8b2ae", "ghostly": true, "rotation": 180},
-    {"kind": "shades", "at": [420, 1400], "size": [24, 120], "count": 5, "cloak": "a8b2ae", "ghostly": true, "rotation": 180, "note": "gate.c: 许多亡魂正哭哭啼啼地列队前进"},
-    {"kind": "shades", "at": [860, 1440], "size": [24, 96], "count": 4, "cloak": "a8b2ae", "ghostly": true, "rotation": 180}
+    {"kind": "glow", "at": [640, 1000], "size": [16, 16], "height": 1.6, "color": "ff4a24", "range": 6, "day": 3, "night": 3, "flicker": 0.35},
+    {"kind": "glow", "at": [640, 1310], "size": [16, 16], "height": 2.7, "color": "60ecd9", "range": 5.9, "day": 1.75, "night": 1.75, "flicker": 0.12},
+    {"kind": "glow", "at": [630, 1490], "size": [16, 16], "height": 2.4, "color": "8edafa", "range": 4.8, "day": 0.98, "night": 0.98, "flicker": 0.12},
+    {"kind": "glow", "at": [470, 876], "size": [16, 16], "height": 1.4, "color": "ff9844", "range": 4.2, "day": 2.3, "night": 2.3, "flicker": 0.12},
+    {"kind": "glow", "at": [812, 876], "size": [16, 16], "height": 1.3, "color": "779ecb", "range": 3.5, "day": 1.45, "night": 1.45, "flicker": 0.12},
+    {"kind": "shades", "at": [494, 1888], "size": [44, 704], "count": 11, "cloak": "94bfc2", "ghostly": true, "rotation": 180, "pace": 0.73},
+    {"kind": "shades", "at": [786, 1888], "size": [44, 704], "count": 10, "cloak": "abc8d4", "ghostly": true, "rotation": 180, "pace": 0.62},
+    {"kind": "shades", "at": [410, 1416], "size": [36, 240], "count": 5, "cloak": "a8cacc", "ghostly": true, "rotation": 180, "pace": 0.48},
+    {"kind": "shades", "at": [870, 1416], "size": [36, 240], "count": 4, "cloak": "b7bebf", "ghostly": true, "rotation": 180, "pace": 0.56}
   ]
 }

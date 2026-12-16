@@ -92,6 +92,10 @@ func unspent() -> int:
 ## Runs the route's steps in order.
 func run(route: Array) -> void:
 	for step: Dictionary in route:
+		# The route ends at death. This simulation never chooses Continue, so
+		# later handoffs to teachers and bounty sites would all be refused.
+		if deaths > 0:
+			break
 		var label: String = str(step.get("note", ""))
 		if step.has("go"):
 			var go: Dictionary = step["go"]
@@ -279,6 +283,8 @@ func bounties(count: int, walk_seconds: float, max_seconds: float) -> void:
 				BattlePace.after_knockout = BattlePace.AfterKnockout.FINISH
 				_fight()
 				BattlePace.after_knockout = paused
+				if deaths > 0:
+					return
 				_rest()
 				await _settle()
 			_look()
@@ -286,7 +292,7 @@ func bounties(count: int, walk_seconds: float, max_seconds: float) -> void:
 			for npc: NpcRuntimeState in session.world_npcs():
 				if npc.definition().definition_id == posting.tier.npc_id and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE:
 					outlaw = npc
-			if outlaw != null or deaths > 0:
+			if outlaw != null:
 				break
 		if outlaw == null:
 			push_error("sim: no outlaw came out at %s" % posting.place.zone_id)
@@ -300,12 +306,14 @@ func bounties(count: int, walk_seconds: float, max_seconds: float) -> void:
 		BattlePace.after_knockout = BattlePace.AfterKnockout.FINISH
 		_fight()
 		BattlePace.after_knockout = previous
+		if deaths > 0:
+			return
 		bounties_done += 1 if board.taken() == null else 0
 		if board.taken() != null:
 			board.give_up()
 		_rest()
 		_pass(walk_seconds / 2.0)
-		if deaths > 0 or session.player_runtime().life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
+		if session.player_runtime().life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
 			break
 
 

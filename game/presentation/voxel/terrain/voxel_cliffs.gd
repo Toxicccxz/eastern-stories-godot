@@ -144,6 +144,7 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 	material.roughness = float(config.get("roughness",1.0))
 	face_count = 0
 	for chunk: Vector2i in by_chunk:
+		var before := face_count
 		var surface := SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for cell: Vector2i in by_chunk[chunk]:
@@ -216,10 +217,11 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 					else:
 						_quad(surface,a+Vector3.UP*next,b+Vector3.UP*next,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
 					y = next
-		var instance := MeshInstance3D.new()
-		instance.mesh = surface.commit()
-		instance.material_override = material
-		root.add_child(instance)
+		if face_count > before:
+			var instance := MeshInstance3D.new()
+			instance.mesh = surface.commit()
+			instance.material_override = material
+			root.add_child(instance)
 		if breathe.is_valid():
 			await breathe.call()
 	_corners.clear()
@@ -332,10 +334,14 @@ func _pit(surface: SurfaceTool, cell: Vector2i, h: float, shade: float, box: Vec
 	var z0: float = box.y
 	var x1: float = box.z
 	var z1: float = box.w
-	_quad(surface,Vector3(x0,h,z0),Vector3(x1,h,z0),Vector3(x1,h,z1),Vector3(x0,h,z1),Vector3.UP,Color(String(floor_colors[clampi(roundi((shade+0.5)*(floor_colors.size()-1)),0,floor_colors.size()-1)])))
+	if not sink.get("open",false):
+		_quad(surface,Vector3(x0,h,z0),Vector3(x1,h,z0),Vector3(x1,h,z1),Vector3(x0,h,z1),Vector3.UP,Color(String(floor_colors[clampi(roundi((shade+0.5)*(floor_colors.size()-1)),0,floor_colors.size()-1)])))
 	for shift: Vector2i in NEIGHBOURS:
 		var next: Vector2i = cell+shift
 		var outside: bool = not _present.has(next)
+		# A chasm going on into mist has no far lip at the map boundary.
+		if outside and sink.get("open",false):
+			continue
 		var rim: float = 0.0 if outside or not heights.has(next) else heights[next]
 		# A higher neighbour in the rock (a cliff) draws its own face down into the pit.
 		if not outside and (heights.has(next) and rim > 0.0 or rim <= h):

@@ -96,6 +96,7 @@ func _check_realm(tree: SceneTree, map: WorldMapController) -> void:
 	_check("酆都城" in plaques, "gateway.c: 城楼上刻著三个大字：酆都城")
 	_check(shades >= 20, "bridge.c: 浓雾中有许多朦胧的人影; gate.c: 许多亡魂正哭哭啼啼地列队前进: %d" % shades)
 	_check("overpass" in kinds, "bridge.c: 一条极长的石桥")
+	_check_procession(view)
 	var stele: bool = false
 	var lanterns: int = 0
 	for look: Dictionary in _looks(map):
@@ -117,6 +118,29 @@ func _check_realm(tree: SceneTree, map: WorldMapController) -> void:
 	_check(map.place_player(&"death.bridge1", MapPlaces.zone_spot(map, &"death.bridge1")), "TEST-ONLY: far out on the 奈何桥")
 	await _frames(tree, 2)
 	_check(await MapPlaces.drive_through(tree, map, [&"death.bridge", &"death.gate"]), "north over the 奈何桥 to 鬼门关")
+
+
+## The moving robes are scenery outside the rails. Their bounds must cover the
+## full route, or the file disappears while its tail is still on screen.
+func _check_procession(view: WorldVoxelView) -> void:
+	var lanes := 0
+	for node: Node in view.geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		var file := node as MultiMeshInstance3D
+		var material := file.material_override as ShaderMaterial
+		if material == null or material.shader != preload("res://presentation/voxel/shaders/procession.gdshader"):
+			continue
+		lanes += 1
+		var lane: Vector4 = material.get_shader_parameter("lane")
+		_check(lane.y < -0.99 and float(material.get_shader_parameter("pace")) > 0, "bridge.c: the dead go north")
+		_check(file.multimesh.use_custom_data and file.multimesh.custom_aabb.size.z >= lane.z, "the whole procession remains visible")
+	_check(lanes >= 2, "both sides of the crossing have a moving file")
+	var mist: bool = false
+	for node: Node in view.geometry.ambience.get_children():
+		if node is MeshInstance3D:
+			var sheet := (node as MeshInstance3D).material_override as ShaderMaterial
+			if sheet != null and sheet.shader == preload("res://presentation/voxel/shaders/cloud_bank.gdshader"):
+				mist = (node as MeshInstance3D).position.y < 0.0
+	_check(mist, "bridge.c: the chasm is lost in moving fog below the deck")
 
 
 func _check_inn1(map: WorldMapController) -> void:

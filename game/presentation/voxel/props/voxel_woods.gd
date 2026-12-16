@@ -1007,11 +1007,57 @@ func _willow_spray(tip: Vector3, out: Vector3, leaves: PackedColorArray, local: 
 	if ambience != null:
 		ambience.sway(fan, local.randf_range(0.0, TAU), local.randf_range(0.043, 0.072))
 
+## Old trees over a precipice. Jointed branches bend back into the wind,
+## fork into thinner wood and sometimes carry a paper votive on a cord.
+func _bare_limb(base: Vector3, axis: Vector3, length: float, thick: float, generation: int, bark: Array, random: RandomNumberGenerator) -> void:
+	var p := base
+	var direction := axis
+	var next := p
+	for i: int in 3:
+		direction = (direction+Vector3(random.randf_range(-0.35,0.35),random.randf_range(-0.14,0.24),random.randf_range(-0.32,0.32))).normalized()
+		next = p + direction*length/3
+		var width := thick*(1.0-i*0.18)
+		_beam(p-direction*width*0.14,next+direction*width*0.12,width,String(bark[0]))
+		if generation>=2:
+			var ridge := direction.cross(Vector3.FORWARD).normalized()*width*0.43
+			_beam(p+ridge,next+ridge,width*0.23,String(bark[1]))
+		if generation>0:
+			var a := i*2.4+random.randf_range(-0.48,0.48)
+			var fork := (direction*0.55+Vector3(cos(a),random.randf_range(-0.33,0.63),sin(a))).normalized()
+			_bare_limb(next,fork,length*random.randf_range(0.46,0.74),width*0.51,generation-1,bark,random)
+		p = next
+	if generation==1 and data.has("ties") and random.randf()<0.42:
+		var strip := Node3D.new()
+		root.add_child(strip)
+		strip.position = p
+		strip.rotation.y = random.randf_range(-1.3,1.3)
+		var colors: Array = data["ties"]
+		var dye := String(colors[random.randi_range(0,colors.size()-1)])
+		var drop := random.randf_range(0.28,0.75)
+		s.box(strip,Vector3(0,-0.12,0),Vector3(0.016,0.25,0.018),"997956")
+		s.box(strip,Vector3(0,-0.25-drop*0.5,0),Vector3(0.135,drop,0.03),dye)
+		s.box(strip,Vector3(0,-0.27,0),Vector3(0.16,0.048,0.047),"b5915a")
+		if ambience != null:
+			ambience.sway(strip,random.randf_range(0,TAU),0.17)
+
 ## One tree placed by hand (a ring round a clearing, a pine marked by knives): `species`,
 ## `scale`, `variant`; `marks` cuts pale slashes in its bark toward +z (epath1.c's 记号).
 func _lone_tree() -> void:
 	var size: float = float(data.get("scale",1.0))
 	root.scale = Vector3.ONE*size
+	if data.get("species","")=="bare":
+		var local := Shapes.spot_rng(root.position,int(data.get("variant",0)))
+		var bark: Array = _colors("colors",["211f2b","424152"])
+		var lean := Vector3(local.randf_range(-0.37,0.37),1.0,0.1).normalized()
+		for i: int in 6:
+			var out := Vector3(cos(i*2.4),0,sin(i*2.4))
+			var foot := out*local.randf_range(0.36,0.74)
+			var knee := foot+Vector3.UP*local.randf_range(0.56,0.84)
+			_beam(lean*1.05,knee,0.19,String(bark[0]))
+			_beam(knee,foot*1.52,0.135,String(bark[0]))
+			s.shard(root,foot,Vector3(1.03,local.randf_range(1.25,1.9),0.95),String(bark[i%2]),i)
+		_bare_limb(Vector3.ZERO,lean,float(data.get("height",3.6)),0.48,3,bark,local)
+		return
 	if data.get("charred",false):
 		# What a fire left of it (第八章 B, DECISIONS「舞台道具」): the trunk black and split, a few bare
 		# boughs standing out of it, no leaves, ash and fallen sticks at its foot.

@@ -447,6 +447,28 @@ func _paths(floor: Dictionary[Vector2i,bool], start: Vector2i) -> Dictionary[Vec
 				queue.append(next)
 	return from
 
+## Follow the actual board lengths, including the short ends against walls.
+## The seed belongs to this plank so the furnishing and wear streams stay unchanged.
+func plank_grain(p: Vector3, width: float, tone: String, wear: float) -> void:
+	var grain := VoxelMapGeometry.Shapes.spot_rng(p,103)
+	if grain.randf() >= wear:
+		return
+	var wood := Color(tone.get_slice(":",0))
+	var edge := grain.randf_range(-0.13,0.13)
+	var length := width*grain.randf_range(0.26,0.8)
+	var side := 1.0 if grain.randf()<0.5 else -1.0
+	var start := p+Vector3(side*(width-length)*0.49,0.003,edge)
+	geometry.shapes.box(geometry,start,Vector3(length,0.005,0.026),wood.darkened(0.25).to_html(false))
+	if grain.randf() < 0.3:
+		# The grain parts around a dark knot.
+		var knot := start-Vector3(side*length*0.26,0,0)
+		geometry.shapes.box(geometry,knot,Vector3(0.12,0.006,0.072),wood.darkened(0.45).to_html(false))
+		for z: float in [-1.0,1.0]:
+			geometry.shapes.box(geometry,knot+Vector3(0,0,z*0.058),Vector3(0.18,0.005,0.018),wood.lightened(0.08).to_html(false))
+	else:
+		var polish := start+Vector3(0,0,0.061)
+		geometry.shapes.box(geometry,polish,Vector3(length*0.71,0.004,0.022),wood.lightened(0.09).to_html(false))
+
 ## Polished where feet go, dark with dust along the walls and in corners, mud and footprints at
 ## the doors, litter where nobody sweeps.
 func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionary[Vector2i,String], worn: Dictionary[Vector2i,float], doors: Array[Vector2]) -> void:

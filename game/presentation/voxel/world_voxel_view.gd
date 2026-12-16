@@ -2238,6 +2238,8 @@ func _update_occlusion() -> void:
 			# In dense street scenes clear the figure without cutting away
 			# a neighbouring stall or string of lanterns as well.
 			var reach: float = 1.75
+			if actor == actors.get(map.player_body.character_id):
+				reach = float(layout.get("player_reveal",reach))
 			if _street_life != null and _detail_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))

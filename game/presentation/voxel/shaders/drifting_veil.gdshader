@@ -9,6 +9,7 @@ uniform float opacity;
 uniform float morning = 1.0;
 uniform float speed;
 uniform bool dry;
+uniform bool dense;
 uniform vec2 travel;
 uniform float clock;
 uniform vec4 air; // daylight transition to night, dawn, rainfall, wind
@@ -43,4 +44,11 @@ void fragment() {
 	float pressure = dry ? (0.32 + 1.15 * air.w) * (1.0 - air.z) : mix(1.0, morning, air.y);
 	ALBEDO = mix(sunlit, moonlit, air.x);
 	ALPHA = fade * min(0.51, opacity * pressure * smoothstep(0.48, 0.81, billow));
+	if (dense) {
+		// A wall of cloud can swallow an entire end of a path. Break up its
+		// advancing edge, but keep the middle opaque even between gusts.
+		float body = 1.0 - smoothstep(0.17, 0.50, max(edge.x,edge.y) + 0.17*(billow-0.5));
+		ALBEDO *= 0.22 + 0.78*smoothstep(0.28, 0.79, billow);
+		ALPHA = body * opacity;
+	}
 }

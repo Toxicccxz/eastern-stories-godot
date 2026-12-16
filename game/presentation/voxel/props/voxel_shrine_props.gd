@@ -605,6 +605,22 @@ func _candles(at: Vector3, count: int) -> void:
 func _cobweb(w: float) -> void:
 	var silk: String = String(data.get("color","d9d6cc"))
 	var at := Vector3(0,float(data.get("height",2.6)),0)
+	if data.get("fan",false):
+		# A torn fan draped between two walls just under the beam.
+		var last := Vector3.ZERO
+		for i: int in 8:
+			var ray := Vector3((i/7.0-0.5)*w,-w*(0.6-0.05*absf(i-3.5)),0)
+			var tilt := atan2(ray.y,ray.x)
+			s.tilted_box(root,at+ray/2,Vector3(ray.length(),0.014,0.014),silk,Vector3(0,0,tilt))
+			if i>0:
+				for j: int in range(1,5):
+					if j==4 and i in [2,3]:
+						continue
+					var chord := (ray-last)*j/4.0
+					var centre := at+(ray+last)*j/8.0
+					s.tilted_box(root,centre,Vector3(chord.length(),0.012,0.012),silk,Vector3(0,0,atan2(chord.y,chord.x)))
+			last = ray
+		return
 	for strand: int in 5:
 		s.tilted_box(root,at,Vector3(w,0.012,0.012),silk,Vector3(0,(strand-2)*0.35,(strand-2)*0.2))
 	for ring: int in 3:

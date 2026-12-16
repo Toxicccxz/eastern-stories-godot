@@ -345,20 +345,20 @@ layout_path = "res://data/death/voxel/realm.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(520, 1520)
-metadata/look = {"kind": "stele", "colors": ["4a4c4a", "565856", "3e403e"], "height": 2.2, "text": "奈何桥", "letters": "c8c8b8"}
+metadata/look = {"kind": "stele", "colors": ["384854", "607480", "1e2737"], "height": 2.75, "text": "奈何桥", "letters": "ffda94"}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(536, 360)
-metadata/look = {"kind": "lantern_post", "count": 1, "lamp": "d8dccc", "glow": "b8d8c8", "tassel": "6a7a72"}
+metadata/look = {"kind": "lantern_post", "count": 1, "lamp": "c0f6df", "glow": "6bf8e5", "tassel": "9b3331"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(744, 520)
-metadata/look = {"kind": "lantern_post", "count": 1, "lamp": "d8dccc", "glow": "b8d8c8", "tassel": "6a7a72"}
+metadata/look = {"kind": "lantern_post", "count": 1, "lamp": "c0f6df", "glow": "6bf8e5", "tassel": "9b3331"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(536, 680)
-metadata/look = {"kind": "lantern_post", "count": 2, "lamp": "d8dccc", "glow": "b8d8c8", "tassel": "6a7a72"}
+metadata/look = {"kind": "lantern_post", "count": 2, "lamp": "c0f6df", "glow": "6bf8e5", "tassel": "9b3331"}
 metadata/footprint = Vector2(16, 16)

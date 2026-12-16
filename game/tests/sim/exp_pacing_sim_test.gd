@@ -28,6 +28,11 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(sim.rewards.size() >= 8, "the route's 历练: %d" % sim.rewards.size())
 	_check(sim.aborted_fights == 0, "no fight of the route aborts: %d" % sim.aborted_fights)
 	_check(sim.first_special.has(&"liuh-ken") and sim.first_special[&"liuh-ken"] < 10.0 * 60.0, "柳家拳 within ten minutes of New Game")
+	# Exercise the end of the route even on runs where every bounty was won.
+	var steps: int = sim.timeline.size()
+	sim.deaths = 1
+	await sim.run([{"rest_seconds": 2}])
+	_check(sim.timeline.size() == steps, "no more route steps after a fatal fight")
 	await sim.finish()
 	var exercise := ExpPacingSim.new(tree)
 	await exercise.start(0)

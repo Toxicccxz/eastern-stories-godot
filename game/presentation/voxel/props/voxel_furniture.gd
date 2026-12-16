@@ -257,6 +257,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,2.17,0.05),Vector3(w*0.76,1.46,0.025),"ddd3af")
 			for y: float in [1.27,3.03]:
 				s.box(root,Vector3(0,y,0.04),Vector3(w+0.16,0.07,0.09),"71563c")
+			if data.has("ink"):
+				_ink_wash(w,data)
+				return true
 			if data.get("portrait",false):
 				# `robe`, `hat` and a `beard` (an old master's long white one) from the data.
 				s.box(root,Vector3(0,1.93,0.073),Vector3(w*0.40,0.70,0.015),String(data.get("robe","9b607a")))
@@ -742,17 +745,82 @@ func _saw_horse(w: float, d: float) -> void:
 	s.box(root,Vector3(w*0.1,0.92,0.32),Vector3(0.05,0.08,0.18),"6a4c33")
 	s.box(root,Vector3(0,0.012,0.1),Vector3(w*0.6,0.02,d*0.5),"c9ad7c")
 
+## Ink on silk. The same vermilion seal binds together a flowering branch,
+## columns of brush marks and three washes of successively nearer peaks.
+func _ink_wash(w: float, data: Dictionary) -> void:
+	var ink := Color(String(data["ink"]))
+	var stroke := ink.to_html(false)
+	var pale := ink.lerp(Color("ddd3af"),0.52).to_html(false)
+	s.box(root,Vector3(-0.3*w,1.58,0.11),Vector3(0.12,0.14,0.01),"b43428")
+	if data.get("birds",false):
+		for i: int in 8:
+			var branch := Vector3((i-3.5)*w*0.082,1.75+i*0.084+0.06*sin(i*1.9),0.082)
+			s.tilted_box(root,branch,Vector3(w*0.15,0.078-i*0.006,0.016),stroke,Vector3(0,0,0.61))
+			if i%2:
+				s.tilted_box(root,branch+Vector3(-0.065,0.19,0.014),Vector3(0.024,0.48,0.012),stroke,Vector3(0,0,0.32))
+				for j: int in 3:
+					s.box(root,branch+Vector3(-0.09+j*0.043,0.33+0.07*sin(j*2.4),0.023),Vector3(0.08,0.08,0.01),String(data.get("bloom","bc4141")))
+		s.tilted_box(root,Vector3(0,2.19,0.12),Vector3(0.37,0.12,0.02),stroke,Vector3(0,0,0.52))
+		s.box(root,Vector3(0.13,2.31,0.13),Vector3(0.14,0.13,0.01),stroke)
+	elif data.get("calligraphy",false):
+		var vary := Shapes.spot_rng(root.position,52)
+		for col: int in 3:
+			for row: int in (3 if col==0 else 4):
+				var at := Vector3((col-1)*w*0.22,2.68-row*0.31,0.08)
+				for i: int in 4:
+					var pen := at+Vector3(vary.randf_range(-0.072,0.072),vary.randf_range(-0.06,0.06),i*0.008)
+					var tilt := vary.randf_range(-0.55,0.52)+(0.0 if i%2 else PI*0.5)
+					s.tilted_box(root,pen,Vector3(0.03+i*0.008,vary.randf_range(0.08,0.21),0.008),stroke,Vector3(0,0,tilt))
+	else:
+		s.box(root,Vector3(0.19*w,2.61,0.071),Vector3(0.21,0.21,0.012),"b74927")
+		for layer: int in 3:
+			var wash := ink.lerp(Color("ddd3af"),0.56-0.25*layer).to_html(false)
+			var base := 1.53+0.21*(2-layer)
+			for i: int in 26:
+				var ridge := absf(cos(i*0.18+layer*1.3))+0.26*sin(i*0.63)
+				var high := 0.067+(0.51-0.14*layer)*ridge
+				if high<=0.02:
+					continue
+				s.box(root,Vector3((i-12.5)*w*0.028,base+high/2,0.08+0.012*layer),Vector3(w*0.028,high,0.011),wash)
+		for i: int in 3:
+			s.box(root,Vector3(w*(0.24-0.10*i),1.68+i*0.21,0.12),Vector3(w*0.23,0.037,0.01),pale)
+
+## 壁炉: a soot-black fireback, the two jambs corbelled in under the mantel,
+## a stepped throat and flue. The fire and its light still belong to the hearth.
+func _chimney(w: float, d: float, stone: Array) -> void:
+	s.box(root,Vector3(0,0.72,-d*0.4),Vector3(w*0.96,1.44,d*0.2),"322629")
+	s.box(root,Vector3(0,0.055,0),Vector3(w,0.11,d),"494044")
+	for side: float in [-1.0,1.0]:
+		for row: int in 6:
+			var span := 0.15+0.04*maxi(row-3,0)
+			var block := String(stone[(row+int(side)+1)%stone.size()])
+			s.box(root,Vector3(side*w*(0.49-span/2),0.22+row*0.22,d*0.07),Vector3(w*span,0.21,d*0.76),block)
+	s.box(root,Vector3(0,1.51,0),Vector3(w,0.18,d),"967057")
+	s.box(root,Vector3(0,1.65,0),Vector3(w*0.95,0.11,d*0.96),"473435")
+	for row: int in 7:
+		var span := w*maxf(0.45,0.89-0.12*row)
+		var depth := d*maxf(0.45,0.8-0.1*row)
+		var split := 0.34 if row%2 else 0.66
+		var at := Vector3(0,1.81+0.21*row,(depth-d)*0.5)
+		s.box(root,at+Vector3.LEFT*span*(1.0-split)/2,Vector3(span*split-0.01,0.205,depth),String(stone[row%stone.size()]))
+		s.box(root,at+Vector3.RIGHT*span*split/2,Vector3(span*(1.0-split)-0.01,0.205,depth),String(stone[(row+1)%stone.size()]))
+	s.box(root,Vector3(0,3.23,-d*0.275),Vector3(w*0.52,0.12,d*0.55),"463b38")
+
 ## 石炉: a hearth of stacked stones with the fire in it (`fire`: "low" a few embers and a weak
 ## flame, "high" a blaze that lights the room 像白天似的, "none" cold ash and charred sticks), a
 ## pot on it steaming (`pot`), ash and a few sticks by it.
 func _hearth(w: float, d: float, look: Dictionary) -> void:
 	var stone: Array = look.get("colors",["6f6a5e","7c766a","666257","88816f"])
-	var ring: int = maxi(8,roundi((w+d)*3.0))
-	for i: int in ring:
-		var a: float = i*TAU/ring
-		for course: int in 2:
-			s.shard(root,Vector3(cos(a)*w*0.4,0.14+course*0.24,sin(a)*d*0.4),Vector3(0.3,0.26,0.26),String(stone[(i+course)%stone.size()]),i+course,a)
-	s.box(root,Vector3(0,0.05,0),Vector3(w*0.62,0.08,d*0.62),"2e2925")
+	var chimney: bool = look.get("chimney",false)
+	if chimney:
+		_chimney(w,d,stone)
+	else:
+		var ring: int = maxi(8,roundi((w+d)*3.0))
+		for i: int in ring:
+			var a: float = i*TAU/ring
+			for course: int in 2:
+				s.shard(root,Vector3(cos(a)*w*0.4,0.14+course*0.24,sin(a)*d*0.4),Vector3(0.3,0.26,0.26),String(stone[(i+course)%stone.size()]),i+course,a)
+		s.box(root,Vector3(0,0.05,0),Vector3(w*0.62,0.08,d*0.62),"2e2925")
 	var high: bool = String(look.get("fire","low"))=="high"
 	var cold: bool = String(look.get("fire","low"))=="none"
 	for stick: int in 4:
@@ -764,6 +832,9 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 		s.box(root,Vector3(sin(ember*2.3)*w*0.18,0.12,cos(ember*1.7)*d*0.18),Vector3(0.1,0.05,0.1),"e2703a:glow" if ember%2 else "b8452a:glow")
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.16,0)
+	if chimney:
+		flames.scale = Vector3(1.6,2.1 if not high else 1.0,1.0)
+		flames.position.z = d*0.17
 	root.add_child(flames)
 	for tongue: int in 7 if high else 3:
 		var a: float = tongue*1.7
@@ -781,6 +852,13 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 	light.set_meta("day_energy",1.6 if high else 0.35)
 	light.set_meta("night_energy",3.0 if high else 0.9)
 	light.set_meta("flicker",0.16 if high else 0.25)
+	if chimney:
+		# Cast the shadows from just inside the mouth, clear of the masonry.
+		light.position = Vector3(0,0.85,d*0.44)
+		light.light_color = Color("ff9e47")
+		light.omni_range = 13.0
+		light.set_meta("day_energy",3.4)
+		light.set_meta("night_energy",3.4)
 	root.add_child(light)
 	if look.get("pot",false):
 		for leg: int in 3:
@@ -792,7 +870,7 @@ func _hearth(w: float, d: float, look: Dictionary) -> void:
 			ambience.smoke(root,Vector3(0,0.9,0),"d8d4c8",4,0.18)
 	for ash: int in 3:
 		s.box(root,Vector3(w*0.45+ash*0.08,0.015,-d*0.2+ash*0.17),Vector3(0.16,0.02,0.12),"8a857c")
-	if ambience != null and high:
+	if ambience != null and high and not chimney:
 		ambience.smoke(root,Vector3(0,1.4,0),"8d877c",5,0.26)
 
 ## 石床: a platform of dressed stone, a mat of straw on it (`mat` false: bare and dusty).
