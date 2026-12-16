@@ -7588,9 +7588,6 @@ msgstr "В глазах у вас темнеет, и больше вы ниче�
 msgid "你死了。"
 msgstr "Вы умерли."
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%s: прогресс утерян"
 
@@ -7599,7 +7596,6 @@ msgstr "%s: утрачено"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr "; "

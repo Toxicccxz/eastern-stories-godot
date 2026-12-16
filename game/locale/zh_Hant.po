@@ -7520,9 +7520,6 @@ msgstr "你的眼前一黑，接著什麼也不知道了....\n\n{wake}"
 msgid "你死了。"
 msgstr "你死了。"
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%s 學習進度清空"
 
@@ -7531,7 +7528,6 @@ msgstr "%s 失傳"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr "；"

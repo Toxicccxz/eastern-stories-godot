@@ -7210,9 +7210,6 @@ msgstr "Tudo escurece diante dos seus olhos, e então você não sabe de mais na
 msgid "你死了。"
 msgstr "Você morreu."
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%s: progresso de aprendizado apagado"
 
@@ -7221,7 +7218,6 @@ msgstr "Perda: %s"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr ";"

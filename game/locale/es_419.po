@@ -21223,9 +21223,6 @@ msgstr "Todo se oscurece ante tus ojos y ya no sabes nada más...\n\n{wake}"
 msgid "你死了。"
 msgstr "Has muerto."
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%s: progreso de aprendizaje borrado"
 
@@ -21234,7 +21231,6 @@ msgstr "%s: olvidado"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr "; "

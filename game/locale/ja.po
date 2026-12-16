@@ -29018,9 +29018,6 @@ msgstr "目の前が真っ暗になり、そのまま何もわからなくなっ
 msgid "你死了。"
 msgstr "あなたは死んだ。"
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%sの習得度が0に"
 
@@ -29029,7 +29026,6 @@ msgstr "%sは失われた"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr "、"

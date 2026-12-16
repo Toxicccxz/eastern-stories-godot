@@ -33737,9 +33737,6 @@ msgstr "눈앞이 캄캄해지더니 아무것도 알 수 없게 되었다…\n\
 msgid "你死了。"
 msgstr "당신은 죽었다."
 
-
-
-
 msgid "%s 学习进度清空"
 msgstr "%s 학습 진척도 초기화"
 
@@ -33748,7 +33745,6 @@ msgstr "%s 사라짐"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
 
 msgid "；"
 msgstr "; "
