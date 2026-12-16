@@ -35,8 +35,8 @@
     "butterflies": 0
   },
   "light": {
-    "areas": [{"rect": [-688, -480, 128, 128], "sky": ["576577", "282436"], "ambient": ["b8bfdb", "7889be"], "ambient_energy": [0.57, 0.5], "sun": ["fff2df", "87a2cf"], "sun_energy": [0.75, 0.46], "note": "the yard lies open to the sky"}],
-    "sky": ["343340", "181a28"],
+    "areas": [{"rect": [-688, -480, 128, 128], "sky": ["576577", "1c0e1c"], "ambient": ["b8bfdb", "7889be"], "ambient_energy": [0.57, 0.5], "sun": ["fff2df", "87a2cf"], "sun_energy": [0.75, 0.46], "note": "the yard lies open to the sky"}],
+    "sky": ["343340", "1c0e1c"],
     "ambient": ["9fa5ae", "998795"],
     "ambient_energy": [0.6, 0.54],
     "sun": ["ffdbc0", "bea8bc"],
