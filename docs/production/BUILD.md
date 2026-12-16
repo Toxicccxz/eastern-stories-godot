@@ -385,8 +385,9 @@ The workflow contains:
 
 - `Godot Verify` on `ubuntu-24.04`, a summary job that passes only when `Godot Verify (checks)`
   and every `Godot Verify (suites K/N)` shard pass (together they run all of `verify.py`; the
-  suites are split by `tools/ci/suite_seconds.json`, refreshed from a green run with
-  `python tools/ci/refresh_suite_seconds.py --run <id>`);
+  suites are split by `tools/ci/suite_seconds.json`, refreshed from one or more green runs with
+  `python tools/ci/refresh_suite_seconds.py --run <id> [<id> ...]`. Multiple runs give each suite
+  its median time).
 - `Windows Release Build` on `windows-2025`.
 
 CI builds no Android or iOS target since the mobile port was paused (owner 2026-11-04,

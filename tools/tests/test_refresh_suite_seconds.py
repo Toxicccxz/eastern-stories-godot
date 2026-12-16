@@ -7,6 +7,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -35,6 +36,20 @@ class RefreshSuiteSecondsTest(unittest.TestCase):
             {"res://tests/runtime/a_test.gd": 307.4, "res://tests/core/c_test.gd": 6.25},
             refresh.passed_seconds(self.LOG),
         )
+
+    def test_each_suite_uses_its_median_across_the_shards_that_passed_it(self) -> None:
+        one = self.LOG.splitlines()[1]
+        other_job = one.replace("Godot Verify (suites 2/6)", "Godot Verify (checks)").replace("307.4", "1.0")
+        logs = [self.LOG + other_job, one.replace("307.4", "600.0"), one.replace("307.4", "300.0")]
+        with patch.object(refresh, "_gh", side_effect=logs):
+            self.assertEqual(
+                {"res://tests/runtime/a_test.gd": 307.4, "res://tests/core/c_test.gd": 6.25},
+                refresh.measured_seconds(["1", "2", "3"]),
+            )
+
+    def test_a_run_without_measurements_is_rejected(self) -> None:
+        with patch.object(refresh, "_gh", side_effect=[self.LOG, ""]), self.assertRaisesRegex(RuntimeError, "run 2"):
+            refresh.measured_seconds(["1", "2"])
 
     def test_measured_times_replace_old_ones_for_suites_that_exist(self) -> None:
         old = {
