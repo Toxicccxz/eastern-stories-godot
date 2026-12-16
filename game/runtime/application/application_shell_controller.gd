@@ -449,8 +449,8 @@ func _add_version_marks() -> void:
 	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	corner.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	corner.offset_right = -16.0
-	corner.offset_bottom = -10.0
+	corner.offset_right = -28.0
+	corner.offset_bottom = -20.0
 	main_menu_panel.add_child(corner)
 	var under := Label.new()
 	under.name = "VersionMark"
@@ -464,6 +464,10 @@ func _add_version_marks() -> void:
 		mark.focus_mode = Control.FOCUS_NONE
 		# Formatted here: an auto-translated text could not hold the version.
 		mark.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	corner.modulate.a = 1.0
+	corner.add_theme_color_override("font_color", Color("ffefc8"))
+	corner.add_theme_color_override("font_outline_color", Color("172826e0"))
+	corner.add_theme_constant_override("outline_size", 3)
 	_show_version()
 
 

@@ -4,6 +4,7 @@ extends Node
 var _presenter: SafeAreaPresenter
 var _dialogs: Array[ResponsivePanelLayout] = []
 var _widths: Array[float] = [330.0, 460.0, 580.0, 560.0]
+var _status: Label
 var _setup: NewGameSetup
 var _busy: Label
 ## The voxel animation over the busy note (owner, 2026-11-07: a wait shows it is working).
@@ -19,6 +20,7 @@ var _spacing: Array[PackedInt32Array] = []
 
 func _ready() -> void:
 	var shell: Node = get_parent()
+	_status = shell.get_node("%StatusLabel") as Label
 	_setup = shell.get_node("%NewGameSetupPanel") as NewGameSetup
 	# 界面重做: the shell's surfaces wear GameTheme (also those added later, the slot list),
 	# and the focus arrow sits on top of them.
@@ -37,13 +39,11 @@ func _ready() -> void:
 		layout.initialize(shell.get_node(path) as PanelContainer)
 		_dialogs.append(layout)
 		_spacing.append(_authored_spacing(layout.content))
-	# The title's menu column never scrolls (owner, 2026-11-07): it moves up to fit instead
-	# (_menu_column); only a screen too short for it at all scrolls it, with no bar.
-	_dialogs[0].scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# Its lettered rows keep their height on a phone: touch-sized, the column rose over the
-	# title's line (owner, 2026-11-20).
+	# The six rows divide the height between the lettering and the save note.
+	_dialogs[0].content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_dialogs[0].touch_sized = false
 	_dialogs[0].content.minimum_size_changed.connect(_queue_reflow)
+	_status.minimum_size_changed.connect(_queue_reflow)
 	_busy = shell.get_node("ShellCanvas/BusyOverlay/BusyCenter/BusyLabel") as Label
 	_busy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_busy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -90,20 +90,9 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	for index: int in _dialogs.size():
 		_space(_dialogs[index].content, _spacing[index], short)
 	var menu: ResponsivePanelLayout = _dialogs[0]
-	# Drawn smaller, the menu's rows are spaced out so the small letters breathe (owner,
-	# 2026-11-23, of three looks at 1280×720).
-	var shrink: float = _title_menu_scale()
-	var rows: VBoxContainer = _rows(menu.content)
-	if rows != null and shrink < 1.0:
-		rows.add_theme_constant_override("separation", SMALL_MENU_SEPARATION)
-	var needed: float = (menu.content.get_combined_minimum_size().y + menu.panel.get_theme_stylebox("panel").get_minimum_size().y) * shrink
-	var column: Rect2 = _menu_column(metrics, needed, shrink)
-	menu.panel.scale = Vector2.ONE * shrink
-	# Scrolled only when even the highest column cannot hold it.
-	var fits: bool = needed <= column.size.y
-	menu.scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if fits else ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	for index: int in _dialogs.size():
-		_dialogs[index].apply(metrics, column if index == 0 else metrics.content_rect(), true, _widths[index])
+	_fit_title(menu, metrics)
+	for index: int in range(1, _dialogs.size()):
+		_dialogs[index].apply(metrics, metrics.content_rect(), true, _widths[index])
 	# The animation above the middle, the note under it: the note's box loses twice the
 	# drop off its top, so its middle sits that much lower and it stays inside the area.
 	var area: Rect2 = metrics.content_rect()
@@ -114,26 +103,21 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	_busy.size = area.size - Vector2(0.0, 2.0 * lift)
 
 
-## Where the main menu's column starts (a share of the content area's height) when it fits
-## there — lower when the column is drawn smaller (ApplicationUiScale.title_menu_scale), so it
-## keeps its distance from the title — and the highest it may go (just under the logo). The
-## content area keeps its own margin from the bottom.
-const MENU_TOP_SHARE: float = 0.47
-const MENU_TOP_SHARE_SMALL: float = 0.56
-## The room between the title menu's rows when it is drawn smaller.
-const SMALL_MENU_SEPARATION: int = 14
-const MENU_HIGHEST_SHARE: float = 0.30
-
-
-## The main menu on the title (DECISIONS「标题画面」): a column at the lower left, leaving the
-## logo above it and the 沙盘's place to its right, on a phone too (owner, 2026-11-20: kept in the
-## middle there, it sat over the logo). A short screen lifts it towards the logo, so all `needed`
-## of it shows without scrolling.
-static func _menu_column(metrics: SafeAreaMetrics, needed: float = 0.0, shrink: float = 1.0) -> Rect2:
-	var area: Rect2 = metrics.content_rect()
-	var lowest: float = lerpf(MENU_TOP_SHARE_SMALL, MENU_TOP_SHARE, clampf((shrink - 0.5) / 0.5, 0.0, 1.0))
-	var top: float = floorf(clampf(area.size.y - needed, area.size.y * MENU_HIGHEST_SHARE, area.size.y * lowest))
-	return Rect2(area.position + Vector2(area.size.x * 0.06, top), Vector2(minf(340.0, area.size.x * 0.5), area.size.y - top))
+## Keep the same left margin as the lettering on ultrawide displays. The save note
+## wraps independently, so a longer translation never pushes the buttons into the logo.
+func _fit_title(menu: ResponsivePanelLayout, metrics: SafeAreaMetrics) -> void:
+	var safe: Rect2 = metrics.safe_rect()
+	var box := TitleLogo.title_box(safe.size)
+	var scale_by: float = _title_menu_scale()
+	var start := (safe.position + box * Vector2(0.079, 0.38)).round()
+	var size := (box * Vector2(0.36, 0.445) / scale_by).floor()
+	menu.fixed_size = size
+	menu.panel.scale = Vector2.ONE * scale_by
+	menu.scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if menu.content.get_combined_minimum_size().y <= size.y else ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	menu.apply(metrics, Rect2(start, size), false)
+	_status.size = Vector2(floorf(box.x * 0.35), 0)
+	var foot: float = maxf(0.08 * box.y, _status.size.y * 0.5 + 8.0)
+	_status.position = Vector2(safe.position.x + box.x * 0.103, safe.end.y - foot - _status.size.y * 0.5).round()
 
 
 ## The title menu's own scale (ApplicationUiScale.title_menu_scale): 1 on a phone, whose

@@ -172,7 +172,22 @@ func _test_wide_screens(tree: SceneTree) -> void:
 		var menu: Rect2 = panel.get_global_rect()
 		_check(first.position.y * ui >= line_bottoms[screen], "%s: the menu starts under the title's line (%.0f ≥ %.0f px)" % [screen_case[2], first.position.y * ui, line_bottoms[screen]])
 		_check(menu.position.x < view.size.x * 0.15 and menu.end.y <= view.end.y, "%s: a column at the lower left: %s" % [screen_case[2], menu])
+		_check(menu.end.y < shell.status_label.get_global_rect().position.y, "%s: save note clears the menu" % screen_case[2])
 		_check(scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED, "%s: all of it shows, without scrolling" % screen_case[2])
+	# A long label must neither leave its button nor keep the next language's stroke long.
+	var face := shell.new_game_button.get_node("Letters") as Label
+	var original: float = face.size.x
+	var language: String = shell.localization().active_code()
+	var title := shell.get_node("TitleScreen") as TitleScreen
+	for locale: String in ["ru", "es_ES", language]:
+		shell.localization().apply(locale)
+		for i: int in 6:
+			await tree.process_frame
+		_check(shell.localization().active_code() == locale, "title language changed to %s" % locale)
+		for button: Button in title.menu_fx.buttons():
+			var ink := button.get_node("Letters") as Label
+			_check(button.get_global_rect().grow(0.5).encloses(ink.get_global_rect()), "%s: %s fits the target" % [locale, button.name])
+	_check(is_equal_approx(original, face.size.x), "switching back restores the original ink width")
 	presenter.set_capability(GodotSafeAreaCapability.new())
 	shell.queue_free()
 	await tree.process_frame
@@ -195,15 +210,17 @@ func _test_shell(tree: SceneTree) -> void:
 	_check(shell.shell_state().mode() == ApplicationShellState.Mode.MAIN_MENU and title.visible, "the title shows behind the main menu")
 	_check(title.layer < shell.shell_canvas.layer, "under the shell's dialogs")
 	_check(title.menu_fx.buttons().has(shell.new_game_button) and shell.new_game_button.theme_type_variation == &"TitleMenuItem", "the menu's own buttons, dressed")
-	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with voxel letters and a stroke")
+	_check(shell.new_game_button.get_node_or_null("Letters") != null and shell.new_game_button.get_node_or_null("Swash") != null, "with pixel letters and a stroke")
 	var quit_button: Button = shell.get_node("%QuitButton") as Button
 	_check(quit_button != null, "退出游戏 is on the menu")
 	# The first choice's place name waits for the clouds to part (it once rose over them alone),
-	# and the menu for the seal to be stamped.
+	# with a dark title on the unfurled sheet.
 	await tree.create_timer(1.6).timeout
 	_check(title.menu_fx.menu_alpha < 0.01 and title.caption.modulate.a < 0.01, "the place's name waits while the clouds part: name %.2f, menu %.2f" % [title.caption.modulate.a, title.menu_fx.menu_alpha])
 	await tree.create_timer(TitleScreen.MENU_UP_SECONDS - 1.6 + 0.9).timeout
 	_check(title.caption.modulate.a > 0.9 and not title.caption.text.is_empty(), "and rises with the menu: %.2f" % title.caption.modulate.a)
+	_check(title.paper.visible and is_zero_approx(title.logo.lit), "the menu keeps black ink on paper")
+	_check(shell.new_game_button.get_node("Seal").modulate.a > 0.9, "the first option is stamped")
 	# A quick pass over one choice onto the next leaves one stroke (two once stayed out).
 	shell.menu_settings_button.grab_focus()
 	await tree.process_frame
@@ -221,7 +238,7 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.process_frame
 	_check(shell.request_new_game_from_menu() and title.visible, "新游戏's setup too")
 	var setup: NewGameSetup = shell.new_game_setup_panel
-	_check(not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
+	_check(not title.paper.visible and not title.logo.visible and not title.caption.visible and not title.sand.marker.visible, "the title leaves only the landscape behind the moon")
 	_check(setup._pair.visible and not setup._male.visible and not setup._female.visible, "two portraits before an explicit choice")
 	var field: LineEdit = shell.player_name_edit
 	var paper := field.get_theme_stylebox("focus") as StyleBoxFlat
@@ -243,7 +260,7 @@ func _test_shell(tree: SceneTree) -> void:
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == shell.player_name_edit.text and not setup._note.visible, "all 24 characters fit after correction")
 	_check(setup._count.get_theme_color("font_color") != UiPalette.INK_WORSE, "correcting the name clears the count warning")
-	_check(shell.cancel_new_game_setup() and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
+	_check(shell.cancel_new_game_setup() and title.paper.visible and title.logo.visible and title.caption.visible and title.sand.marker.visible, "cancel restores the title")
 	_check(shell.request_new_game_from_menu(), "open again while the seal was arriving")
 	await tree.create_timer(0.65).timeout
 	_check(setup._pair.visible and setup._pair.position == Vector2.ZERO and setup._pair.modulate.a == 1.0 and not setup._stroke.visible and not setup._seal.visible, "reopening restores both faces without the previous name or seal")

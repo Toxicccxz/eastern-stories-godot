@@ -15,14 +15,9 @@ signal entered
 ## Below the shell's dialogs; above them while a journey starts (it covers the busy note).
 const LAYER: int = 99
 const ENTERING_LAYER: int = 101
-## When the title starts being written in the first opening (seconds, at its pace), when the
-## light crosses it (the clouds have mostly parted by then: ink to white, the dusk behind), and
-## when the menu's letters come up: a beat after the seal is stamped. The place's name waits for
-## the menu.
+const PAPER: Shader = preload("res://presentation/title/shaders/title_paper.gdshader")
 const LOGO_FROM_SECONDS: float = 0.9
-const LIGHT_FROM_SECONDS: float = 2.7
-const LIGHT_SECONDS: float = 0.7
-const MENU_UP_SECONDS: float = LOGO_FROM_SECONDS + TitleLogo.STAMP_FROM + TitleLogo.STAMP_SECONDS + 0.1
+const MENU_UP_SECONDS: float = 1.91
 ## How long the white holds before the voxel animation comes onto it.
 const LOADER_AFTER_SECONDS: float = 0.0
 ## `write` once the title is written, its line up and its seal stamped.
@@ -37,6 +32,11 @@ var sky: TitleSky
 var logo: TitleLogo
 var menu_fx: TitleMenuFx
 var caption: Label
+var paper: ColorRect
+var _wash: ShaderMaterial
+var _sign: ColorRect
+var _motes := Control.new()
+var _sparks := PackedVector3Array()
 var whiteout: ColorRect
 ## On the white while a journey is still being set up (the voxel animation every wait shows).
 var loader: VoxelLoader
@@ -69,9 +69,27 @@ func _init() -> void:
 	add_child(_root)
 	sand = TitleSand.new()
 	_root.add_child(sand)
+	sand.focus_point = Vector2(0.68, 0.568)
+	sand.set_cloud_opacity(0.14)
 	sky = TitleSky.new()
 	sky.sun = Vector2(definition.sun_percent[0], definition.sun_percent[1]) / 100.0
 	_root.add_child(sky)
+	paper = ColorRect.new()
+	paper.name = "Paper"
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_wash = ShaderMaterial.new()
+	_wash.shader = PAPER
+	paper.material = _wash
+	_root.add_child(paper)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 37
+	for i: int in 84:
+		_sparks.append(Vector3(rng.randf(), rng.randf(), rng.randf_range(0.5, 1.55)))
+	_motes.name = "Motes"
+	_motes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_motes.draw.connect(_draw_motes)
+	paper.add_child(_motes)
 	logo = TitleLogo.new()
 	logo.at = Vector2(definition.logo_percent[0], definition.logo_percent[1]) / 100.0
 	logo.width_px = definition.logo_width_px
@@ -87,6 +105,17 @@ func _init() -> void:
 	caption.modulate.a = 0.0
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(caption)
+	_sign = ColorRect.new()
+	_sign.show_behind_parent = true
+	_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var brush := ShaderMaterial.new()
+	brush.shader = TitleMenuFx.SWASH
+	brush.set_shader_parameter("reveal", 1.0)
+	brush.set_shader_parameter("seed", 53.0)
+	brush.set_shader_parameter("ink", Color("1b322fdc"))
+	_sign.material = brush
+	caption.add_child(_sign)
+	caption.draw.connect(_draw_pin)
 	whiteout = ColorRect.new()
 	whiteout.name = "Whiteout"
 	whiteout.color = Color(1.0, 0.96, 0.88, 0.0)
@@ -117,6 +146,7 @@ func bind(shell: ApplicationShellController, buttons: Array[Button]) -> void:
 	_shell = shell
 	for button: Button in buttons:
 		menu_fx.decorate(button)
+	menu_fx.fit_letters()
 	_build_logo()
 	shell.state_changed.connect(_on_state)
 
@@ -133,19 +163,56 @@ func _build_logo() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _shell != null and not _entering:
 		_build_logo()
+		caption.reset_size.call_deferred()
 
 
 func _process(delta: float) -> void:
 	_menu_up_in = maxf(0.0, _menu_up_in - delta)
-	if caption.modulate.a > 0.0:
+	if not visible:
+		return
+	_shell.status_label.modulate.a = menu_fx.menu_alpha
+	if not _shell.version_marks.is_empty():
+		_shell.version_marks[0].modulate.a = menu_fx.menu_alpha
+	if paper.visible:
+		_wash.set_shader_parameter("margin", menu_fx.paper_margin)
+		_wash.set_shader_parameter("age", sky.clock)
+		_wash.set_shader_parameter("width_ratio", _root.size.x / maxf(1.0, TitleLogo.title_box(_root.size).x))
+		_motes.queue_redraw()
+	if caption.visible and caption.modulate.a > 0.0:
 		var spot: Vector2 = sand.centre_on_screen()
-		caption.position = (spot + Vector2(-caption.size.x / 2.0, -caption.size.y - 26.0 + sin(sand.clock * 1.6) * 3.0)).round()
+		var offset: float = 52.0 - roundf(2.0 * sin(sand.clock * 1.84))
+		caption.position = (spot - Vector2(caption.size.x * 0.5, offset + caption.size.y * 0.5)).round()
+		_sign.size = Vector2(caption.size.x * 1.23 + 78, 39)
+		_sign.position = Vector2(-33, roundf((caption.size.y - 39.0) * 0.5))
+		caption.queue_redraw()
+
+
+func _draw_motes() -> void:
+	for dot: Vector3 in _sparks:
+		var x: float = dot.x * paper.size.x + sin(dot.x * 960.0 + sky.clock * 0.31) * 14.0
+		var y: float = fposmod(dot.y * paper.size.y - sky.clock * 3.25 * dot.z, maxf(1.0, paper.size.y))
+		var alpha: float = smoothstep(0.12, 0.88, sin(sky.clock * 0.79 + dot.y * 540.0)) * 0.58
+		_motes.draw_circle(Vector2(x, y), dot.z, Color("ffdda1", alpha))
+		_motes.draw_circle(Vector2(x, y), dot.z * 2.4, Color("ffeac1", alpha * 0.17))
+
+
+func _draw_pin() -> void:
+	var point: Vector2 = sand.centre_on_screen() - caption.position
+	var tip: Vector2 = caption.size * 0.5 + Vector2(0, 14)
+	var phase: float = fposmod(sand.clock, 1.6)
+	caption.draw_line(tip, point - Vector2(0, 6), Color("ffebcbd8"), 1.0)
+	caption.draw_circle(tip, 3, Color("cba265"))
+	caption.draw_circle(point, 7, Color("56391baf"))
+	caption.draw_circle(point, 5.7, Color("ffefc8"))
+	caption.draw_circle(point, 4, Color("aa3221"))
+	caption.draw_arc(point, 9 + 6 * phase, 0, TAU, 48, Color("ffefc8", 1.0 - phase / 1.6))
 
 
 func _on_state(state: ApplicationShellState) -> void:
 	var mode: int = state.mode()
 	# The moon window keeps the moving landscape, with its own heading and portrait.
 	var lettering: bool = mode != ApplicationShellState.Mode.NEW_GAME_SETUP
+	paper.visible = lettering
 	logo.visible = lettering
 	caption.visible = lettering
 	sand.marker.visible = lettering
@@ -165,8 +232,7 @@ func _on_state(state: ApplicationShellState) -> void:
 		_hide()
 
 
-## 拨云见日: cloud; the title is written in black ink on it and its seal stamped; the clouds part
-## from the sun and a band of light turns the ink white; the menu comes up (it is usable at once).
+## 云开见镇: the ink stays dark on the paper while the clouds part over the town.
 func _show() -> void:
 	visible = true
 	layer = LAYER
@@ -178,25 +244,29 @@ func _show() -> void:
 		_intro_tween.kill()
 	var t := create_tween().set_parallel()
 	_intro_tween = t
+	t.tween_method(_open_paper, 0.0, 1.0, 1.15 * pace).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(sky, "dawn", 0.9, 1.0 * pace).set_trans(Tween.TRANS_SINE)
-	t.tween_property(sky, "glow", 0.8, 1.2 * pace).set_delay(0.6 * pace)
+	t.tween_property(sky, "glow", 0.44, 1.2 * pace).set_delay(0.6 * pace)
 	t.tween_property(sky, "cover", 0.0, 2.2 * pace).set_delay(0.7 * pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(sky, "open_r", 2.0, 2.8 * pace).set_delay(0.7 * pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	t.tween_property(sky, "push", 0.6, 3.0 * pace).set_delay(0.7 * pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_property(sky, "residual", 1.0, 1.6 * pace).set_delay(2.0 * pace)
+	t.tween_property(sky, "residual", 0.65, 1.6 * pace).set_delay(2.0 * pace)
 	t.tween_property(sky, "dawn", 0.0, 1.6 * pace).set_delay(1.6 * pace)
-	t.tween_property(sky, "rays", 1.8, 1.0 * pace).set_delay(1.1 * pace).set_trans(Tween.TRANS_SINE)
+	t.tween_property(sky, "rays", 0.81, 1.0 * pace).set_delay(1.1 * pace).set_trans(Tween.TRANS_SINE)
 	t.tween_property(sky, "rays", 0.85, 2.0 * pace).set_delay(2.3 * pace)
 	t.tween_property(sand, "zoom", 0.66, 3.4 * pace).set_delay(0.4 * pace).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_property(logo, "write", LOGO_STANDS, TitleLogo.ARRIVAL_SECONDS * LOGO_STANDS * pace).set_delay(LOGO_FROM_SECONDS * pace)
-	t.tween_property(logo, "lit", 1.0, LIGHT_SECONDS * pace).set_delay(LIGHT_FROM_SECONDS * pace)
 	# The menu is usable at once; its letters come up as the clouds part.
 	menu_fx.menu_alpha = 0.0
 	_menu_up_in = MENU_UP_SECONDS * pace
-	t.tween_property(menu_fx, "menu_alpha", 1.0, 0.6).set_delay(MENU_UP_SECONDS * pace)
+	t.tween_property(menu_fx, "menu_alpha", 1.0, 0.96 * pace).set_delay(MENU_UP_SECONDS * pace)
 	var focused: Control = _root.get_viewport().gui_get_focus_owner()
 	if focused is Button and menu_fx.buttons().has(focused):
 		_on_chosen(focused as Button)
+
+
+func _open_paper(amount: float) -> void:
+	_wash.set_shader_parameter("opening", amount)
 
 
 func _hide() -> void:
@@ -228,7 +298,8 @@ func _reset() -> void:
 		_caption_fade.kill()
 	caption.modulate.a = 0.0
 	sand.marker.modulate.a = 0.0
-	menu_fx.modulate.a = 1.0
+	_open_paper(0.0)
+	menu_fx.modulate.a = 0.31
 
 
 ## An option was chosen: the camera pulls back, glides to its place and settles; the place's
@@ -252,6 +323,7 @@ func _on_chosen(button: Button) -> void:
 	dip.tween_property(sand, "zoom", 0.46, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	dip.tween_property(sand, "zoom", choice.zoom_percent / 100.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	caption.text = TitleSand.place_name(place)
+	caption.reset_size()
 	caption.modulate.a = 0.0
 	sand.marker.modulate.a = 0.0
 	if _caption_fade != null:
@@ -292,7 +364,7 @@ func _enter(place: StringName) -> void:
 		_caption_fade.kill()
 	sky.cover = minf(sky.cover, 0.0)
 	logo.write = LOGO_STANDS
-	logo.lit = 1.0
+	_open_paper(1.0)
 	logo.burn = 0.0
 	logo.glint = logo.glint_at(-0.1)
 	var t := create_tween().set_parallel()
@@ -300,6 +372,8 @@ func _enter(place: StringName) -> void:
 	# The sun held down while the smoke plays (its glow would white it out).
 	t.tween_property(sky, "rays", 0.6, 0.5)
 	t.tween_property(sky, "glow", 0.56, 0.5)
+	t.tween_property(logo, "lit", 1.0, 0.6)
+	t.tween_method(_open_paper, 1.0, 0.0, 0.85)
 	t.tween_property(logo, "charge", 1.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(menu_fx, "modulate:a", 0.0, 0.4)
 	t.tween_property(caption, "modulate:a", 0.0, 0.3)

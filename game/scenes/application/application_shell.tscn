@@ -74,10 +74,10 @@ theme_type_variation = &"BarePanel"
 
 [node name="Margin" type="MarginContainer" parent="ShellCanvas/MainMenuPanel/Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
 [node name="VBox" type="VBoxContainer" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin"]
 layout_mode = 2
@@ -85,14 +85,16 @@ theme_override_constants/separation = 0
 
 [node name="NewGameButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 text = "新游戏"
 alignment = 0
 
 [node name="ContinueButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 disabled = true
 text = "继续"
@@ -100,7 +102,8 @@ alignment = 0
 
 [node name="LoadButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 disabled = true
 text = "读取存档"
@@ -108,7 +111,8 @@ alignment = 0
 
 [node name="RecoveryButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 disabled = true
 text = "恢复存档"
@@ -116,23 +120,27 @@ alignment = 0
 
 [node name="MenuSettingsButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 text = "设置"
 alignment = 0
 
 [node name="QuitButton" type="Button" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 40)
+custom_minimum_size = Vector2(0, 34)
+size_flags_vertical = 3
 layout_mode = 2
 text = "退出游戏"
 alignment = 0
 
-[node name="StatusLabel" type="Label" parent="ShellCanvas/MainMenuPanel/Center/Panel/Margin/VBox"]
+[node name="StatusLabel" type="Label" parent="ShellCanvas/MainMenuPanel"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.396, 0.275, 0.157, 1)
+mouse_filter = 2
 text = "正在检查存档……"
 vertical_alignment = 1
 autowrap_mode = 2

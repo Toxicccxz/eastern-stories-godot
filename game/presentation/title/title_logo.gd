@@ -3,9 +3,8 @@ extends Control
 
 ## The title's logo (DECISIONS「标题画面」): the title lettered in ink — 东方故事 brushed, every
 ## character its own size (or EASTERN STORIES in capitals; one language leads at a time) — flat,
-## no relief: black ink written on the clouds, turned paper white by a band of light as the
-## clouds part; a vermilion seal (侠) stamped at its foot; the other language spaced out under it
-## to the lettering's own width; and a dusk down the left of the screen behind it and the menu.
+## no relief: black ink on paper, turning white as the journey begins; a vermilion seal (侠) stamped at its foot; the other language spaced out under it
+## to the lettering's own width; and dusk behind the departing letters.
 ## It is drawn into a see-through view of its own, whose picture TitleSky reads to cut the sun's
 ## shafts between the strokes. TitleScreen tweens:
 ##   write  0 → 1   the ink soaking in, left to right (INK_SECONDS), the line under it coming up,
