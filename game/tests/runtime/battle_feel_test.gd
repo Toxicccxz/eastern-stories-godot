@@ -32,6 +32,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_fight_clock(tree)
 	await _test_lines(tree)
 	await _test_end_hold(tree)
+	_test_departed_falls()
 	await _test_scene_input(tree)
 	await _test_end_skip(tree)
 	_test_card(tree)
@@ -499,6 +500,22 @@ func _beside(tree: SceneTree, zone_id: StringName, point_id: StringName) -> Worl
 			map.runtime_player_body().global_position = marker.global_position + offset
 			return map if _player.set_world_location(map.location_for_zone(zone_id)) else null
 	return null
+
+
+func _test_departed_falls() -> void:
+	_ui._remember_departed_falls([
+		CombatLifecycleAnnouncement.new(&"kept", CombatLifecycleAnnouncement.UNCONSCIOUS),
+		CombatLifecycleAnnouncement.new(&"kept", CombatLifecycleAnnouncement.KEPT),
+		CombatLifecycleAnnouncement.new(&"home", CombatLifecycleAnnouncement.UNCONSCIOUS),
+		CombatLifecycleAnnouncement.new(&"home", CombatLifecycleAnnouncement.REVIVE),
+		CombatLifecycleAnnouncement.new(&"lost", CombatLifecycleAnnouncement.DEAD),
+	])
+	_check(_ui._final_fallen(&"kept") == BattleCardStage.STAMP_UNCONSCIOUS and _ui._final_fallen(&"lost") == BattleCardStage.STAMP_DEAD, "kept down and killed stay distinct after departure")
+	_ui._final_cards = true
+	var hit := BattleNarrationLine.new("hit", 9).with_blow(&"foe", &"home", "", CombatAttackResult.Outcome.HIT, 0)
+	_check(not _ui._fatal(hit) and _ui._final_fallen(&"home").is_empty(), "damage followed by dismissal is not a felling blow")
+	_ui._final_cards = false
+	_ui._departed_falls.clear()
 
 
 func _check(condition: bool, message: String) -> bool:

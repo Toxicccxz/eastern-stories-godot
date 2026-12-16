@@ -104,6 +104,16 @@ func participants() -> Array[BattleParticipantProjection]:
 	return _participants.duplicate()
 
 
+## With no explicit target, a perform can choose a different foe from an ordinary blow.
+func previews_one_of_many() -> bool:
+	if opening_target_id.is_empty() or not current_target_id.is_empty():
+		return false
+	for value: BattleParticipantProjection in _participants:
+		if value.hostile_to_player and value.participant_id != opening_target_id and value.available:
+			return true
+	return false
+
+
 ## The controller keeps this encounter's order across snapshots, so a reinforcement
 ## gets a fresh number and a departure never renumbers the survivors.
 func number_namesakes(groups: Dictionary[String, Array]) -> void:

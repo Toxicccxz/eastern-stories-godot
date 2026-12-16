@@ -9289,6 +9289,12 @@ msgstr "{name}{:0}: otros {count} golpes {results}"
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "El combate no pudo terminar bien y no se reintentará solo."
 
+msgid "普通出招 → %s　·　点名牌指定对手"
+msgstr "Ataque normal → %s · Elige un nombre para fijar rival"
+
+msgid "尚未指定对手，绝招可能打向其他人。"
+msgstr "Sin un objetivo fijo, la técnica especial puede golpear a alguien más."
+
 msgid "目标：%s"
 msgstr "Objetivo: %s"
 

@@ -488,6 +488,8 @@ func present(projection: BattlePresentationProjection) -> void:
 			continue
 		button.disabled = not reason.is_empty()
 		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id)
+		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
+			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
 		if shown and reason.is_empty() and busy > cost:
 			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 手; 玄羽乱舞's 3).

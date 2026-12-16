@@ -188,11 +188,14 @@ func _test_serpents(tree: SceneTree) -> void:
 			_check(plate.title == title and not titles.has(title) and title.ends_with("黑冠巨蟒"), "a unique name on each serpent: " + title)
 			titles.append(title)
 	_check(titles.size() == 5 and _ui._counts[1].text == "5", "all five opponents counted")
+	if _ui.current_projection().current_target_id.is_empty():
+		_check(_ui._target_summary.text.contains("普通出招") and _ui._target_summary.text.contains(titles[0]), "an ordinary blow is previewed, no promise about a perform")
 	var first: StringName = _ui.current_projection().focused_target_id
 	_check(_ui.current_projection().fighter_name(first) == titles[0] and not _ui.target_hints.shown_hints().is_empty(), "the first of five marked before a choice")
 	_ui.step_target(1)
 	_ui.refresh_projection()
 	_check(_ui.current_projection().fighter_name(_ui.current_projection().current_target_id) == titles[1], "next goes straight to the second serpent")
+	_check(not _ui.current_projection().previews_one_of_many(), "an explicit target replaces the preview")
 	_coordinator.note_warnings(["黑冠巨蟒"])
 	_check(_coordinator.opening_warnings(id) == ["看起来黑冠巨蟒（×%d）想杀死你！" % (serpents + 1)], "one more of them turning later counts in")
 	await _finish(tree)

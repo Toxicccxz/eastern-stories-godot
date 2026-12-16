@@ -5213,6 +5213,12 @@ msgstr "{name}又出{count}招 {results}"
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "戰鬥無法正常結束，不會自動重試。"
 
+msgid "普通出招 → %s　·　点名牌指定对手"
+msgstr "普通出招 → %s　·　點名牌指定對手"
+
+msgid "尚未指定对手，绝招可能打向其他人。"
+msgstr "尚未指定對手，絕招可能打向其他人。"
+
 msgid "目标：%s"
 msgstr "目標：%s"
 

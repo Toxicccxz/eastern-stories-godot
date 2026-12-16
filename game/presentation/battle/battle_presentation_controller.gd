@@ -110,6 +110,8 @@ var _held_spar: CombatSparSummary
 var _hold_shield: Control
 ## The cards take the finished fight's last 气 once its last lines are told.
 var _final_cards: bool = false
+## A fighter who no longer has a body may have fallen or simply gone home.
+var _departed_falls: Dictionary[StringName, String] = {}
 ## 战斗决策层 3 (DECISIONS「战斗演出」): whether the fight waited for the player on the last
 ## refresh (the chosen move bounces when it comes back to waiting); the 胜 / 败 stamp over
 ## the cards during the end hold.
@@ -296,6 +298,7 @@ func _end_hold() -> void:
 	_hold_left = 0.0
 	_still_left = -1.0
 	_final_cards = false
+	_departed_falls.clear()
 	_hold_shield.visible = false
 	end_stamp.visible = false
 	move_titles.clear()
@@ -406,6 +409,8 @@ func _settle_final_cards() -> void:
 ## The 倒 / 亡 stamp for one as the finished fight left them (the fight's last blow felled
 ## them after the cards' last refresh): "" standing.
 func _final_fallen(id: StringName) -> String:
+	if _departed_falls.has(id):
+		return tr(_departed_falls[id])
 	var life: int = CharacterRuntimeLifeStatus.Value.ACTIVE
 	if id == _session.player_runtime().character_id:
 		life = _session.player_runtime().life_status
@@ -634,15 +639,22 @@ func _fatal(line: BattleNarrationLine) -> bool:
 		return value.life_status != CombatSliceLifeStatus.Value.ACTIVE or value.threshold == CharacterState.LifeThreshold.DEAD or value.threshold == CharacterState.LifeThreshold.UNCONSCIOUS or value.knockout != null
 	if not _final_cards or _session == null or not _session.is_initialized():
 		return false
-	# One gone from the world as they fell (a summoned thing is gone the moment it dies) fell to
-	# this blow all the same.
-	return not _final_fallen(line.target_id).is_empty() or (line.has_damage and line.damage > 0 and _gone(line.target_id))
+	return not _final_fallen(line.target_id).is_empty()
 
 
-## Whether `id` (not the player) is no longer anywhere in the world (one who fled to another map
-## is: they did not fall).
-func _gone(id: StringName) -> bool:
-	return id != _session.player_runtime().character_id and _session.encounter_vitality(id) == null
+## Spared and story-protected fighters can still be down. Only revival undoes a fall.
+func _remember_departed_falls(events: Array[CombatLifecycleAnnouncement]) -> void:
+	for event: CombatLifecycleAnnouncement in events:
+		var id: StringName = event.victim_id
+		if id == _session.player_runtime().character_id or _session.encounter_vitality(id) != null:
+			continue
+		match event.event:
+			CombatLifecycleAnnouncement.UNCONSCIOUS:
+				_departed_falls[id] = BattleCardStage.STAMP_UNCONSCIOUS
+			CombatLifecycleAnnouncement.DEAD:
+				_departed_falls[id] = BattleCardStage.STAMP_DEAD
+			CombatLifecycleAnnouncement.REVIVE:
+				_departed_falls.erase(id)
 
 
 ## The 胜 / 败 stamp over the cards once the finished fight's last lines are told (the end
@@ -892,7 +904,8 @@ func refresh_projection() -> void:
 		_title.add_theme_color_override("font_color", UiPalette.BONE)
 	# The last order's receipt, and the target, on the title's hover (the gold border shows
 	# the target; the receipt says why an order was not taken).
-	_target_summary.text = tr("目标：%s") % _projection.fighter_name(_projection.focused_target_id)
+	var target_name: String = _projection.fighter_name(_projection.focused_target_id)
+	_target_summary.text = tr("普通出招 → %s　·　点名牌指定对手") % target_name if _projection.previews_one_of_many() else tr("目标：%s") % target_name
 	var hover := PackedStringArray([_target_summary.text])
 	if not _receipt.text.is_empty():
 		hover.append(_receipt.text)
@@ -995,10 +1008,11 @@ func _present_completed_result() -> void:
 	# actually felled, never a helper who simply went home.
 	var completed: CombatCompletedFeedback = coordinator.completed_feedback()
 	var view: WorldVoxelView = _voxel_view()
-	if view != null and completed != null and completed.encounter_id == receipt.encounter_id:
-		for event: CombatLifecycleAnnouncement in completed.announcements_after(0):
-			if event.event in [CombatLifecycleAnnouncement.UNCONSCIOUS, CombatLifecycleAnnouncement.DEAD] and _gone(event.victim_id):
-				view.linger_fallen(event.victim_id)
+	if completed != null and completed.encounter_id == receipt.encounter_id:
+		_remember_departed_falls(completed.announcements_after(0))
+		if view != null:
+			for id: StringName in _departed_falls:
+				view.linger_fallen(id)
 	_queue_lines(_lines_of(entries))
 	if _line_queue.is_empty():
 		_settle_final_cards()

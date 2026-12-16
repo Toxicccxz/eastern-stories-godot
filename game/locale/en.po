@@ -2306,6 +2306,12 @@ msgstr "{name} throws {count} more: {results}"
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "The fight couldn't end properly. It won't be retried on its own."
 
+msgid "普通出招 → %s　·　点名牌指定对手"
+msgstr "Normal move → %s · Pick a nameplate to target"
+
+msgid "尚未指定对手，绝招可能打向其他人。"
+msgstr "With no chosen target, a special may hit someone else."
+
 msgid "目标：%s"
 msgstr "Target: %s"
 
