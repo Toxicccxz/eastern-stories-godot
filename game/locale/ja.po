@@ -29018,14 +29018,8 @@ msgstr "目の前が真っ暗になり、そのまま何もわからなくなっ
 msgid "你死了。"
 msgstr "あなたは死んだ。"
 
-msgid "实战经验 -%d"
-msgstr "実戦経験 -%d"
 
-msgid "潜能 -%d"
-msgstr "潜在力 -%d"
 
-msgid "杀气清零"
-msgstr "殺気が0に"
 
 msgid "%s 学习进度清空"
 msgstr "%sの習得度が0に"
@@ -29036,8 +29030,6 @@ msgstr "%sは失われた"
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
 
-msgid "技能：%s"
-msgstr "技能：%s"
 
 msgid "；"
 msgstr "、"
@@ -29048,8 +29040,8 @@ msgstr "充てていた特殊武功はすべて外れた"
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
 msgstr "武器と身につけていた物はそのまま身についている。亡骸には何も残っていない。"
 
-msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "武器と身につけていた物はそのまま身についている。金と持ち物は亡骸とともに残った：%s"
+msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。"
+msgstr "武器と身につけていた物はそのまま身についている。金と持ち物は亡骸とともに残った。"
 
 msgid "你的尸体和随身物品留在：%s"
 msgstr "亡骸と手持ちの品が残っている場所：%s"
@@ -50185,3 +50177,12 @@ msgstr "中止"
 msgctxt "journal tab"
 msgid "进行中"
 msgstr "進行中"
+
+msgid "前往阴间"
+msgstr "冥界へ進む"
+
+msgid "死"
+msgstr "死"
+
+msgid "清零"
+msgstr "リセット"

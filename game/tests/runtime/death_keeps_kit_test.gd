@@ -74,7 +74,7 @@ func _die_and_walk_back(tree: SceneTree) -> void:
 	var corpse_id: StringName = flow.corpse_item_instance_id
 	var inside: Array[StringName] = session.inventory_state().direct_children(ContainmentEndpoint.new(ContainmentEndpoint.Kind.ITEM, corpse_id))
 	_check(inside.has(silver) and not inside.has(sword), "the silver in the corpse, the sword not: %s" % [inside])
-	var card: String = session.shared_ui().life_overlay._death_text(flow)
+	var card: String = session.shared_ui().life_overlay._death_report(flow).text()
 	_check(card.contains("兵器和身上穿的还在你身上") and card.contains("钱和背包里的东西留在尸体上"), "the card says what stays and what lies: %s" % card)
 	_check(WorldLeftBehind.corpse_guarded(session, corpse_id), "the 道士 stands by the corpse")
 	# Back to life.
