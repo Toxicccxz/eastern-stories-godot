@@ -438,13 +438,17 @@ func _death_card_goes_back(tree: SceneTree) -> void:
 		await _frames(tree, 3)
 		_check(card.proceed.has_focus(), "the default does not steal the focus back")
 		# A long loss list must scroll without moving either choice off screen.
+		# Test the 720p UI grid explicitly: headless windows can be much taller.
+		card.size = Vector2(960, 540)
 		var result := session.player_life_flow().death_result
 		result.penalized = true
 		var changes := result.skill_changes
 		for level: int in range(22, 2, -1):
 			changes.append(SkillDeathPenaltyChange.new(&"parry", level, level - 1, false))
 		await _frames(tree, 8)
-		_check(card.scroll.get_v_scroll_bar().visible and card.scroll.is_in_group(PadSupport.SCROLL_GROUP), "long list scrolls")
+		_check(PadSupport.scroll_target(tree) == card.scroll, "the pad finds the long report")
+		PadSupport.scroll(card.scroll, 10000)
+		_check(card.scroll.scroll_vertical > 0, "long list scrolls")
 		_check(card.scroll.get_global_rect().end.y <= card.proceed.get_global_rect().position.y, "choices outside the scroll")
 		_check(overlay.text().contains("基本招架 3→2"), "last skill included")
 		card.autosave.grab_focus()
