@@ -1150,11 +1150,9 @@ func _build() -> void:
 	BattleMovePlaque.dress_plain(log_button)
 	tools.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
-	# The cards: one row while they fit (4 at most), else the player's side on the left and
-	# the enemies on the right, two big cards a side at most and the rest as chips under them.
+	# Cards hang at the sides. The stage between them is the nameplates' safe area.
 	_card_area = VBoxContainer.new()
 	_card_area.name = "CardArea"
-	nameplates.field = _card_area
 	nameplates.titles = move_titles
 	_card_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_card_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1185,6 +1183,7 @@ func _build() -> void:
 			middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_flanks.add_child(middle)
+			nameplates.field = middle
 		_flanks.add_child(slot)
 	target_hints = InputHintRow.new()
 	target_hints.alignment = FlowContainer.ALIGNMENT_CENTER

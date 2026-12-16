@@ -15,6 +15,8 @@ signal target_requested(participant_id: StringName)
 const FRONT_SIZE: Vector2 = Vector2(142, 34)
 const BACK_SIZE: Vector2 = Vector2(138, 32)
 const MIN_WIDTH: float = 124.0
+## On short screens a dense rank can still show a number, a short name and a seal.
+const COMPACT_WIDTH: float = 94.0
 ## At least this far apart (px), plate from plate.
 const PLATE_GAP: float = 4.0
 ## Under the feet / over the head (units over the figure's feet).
@@ -225,6 +227,15 @@ static func lay_out(boxes: Array[Rect2], backs: Array[bool], limits: Rect2 = Rec
 			if backs[index] == back:
 				row.append(index)
 		row.sort_custom(func(a: int, b: int) -> bool: return laid[a].get_center().x < laid[b].get_center().x)
+		# If the whole rank just misses fitting between the banners, divide that space
+		# evenly. Stacking one more plate here would put it over a fighter's face.
+		if limits.has_area() and row.size() > 1:
+			var slot: float = floorf((limits.size.x + PLATE_GAP) / float(row.size()))
+			if slot >= COMPACT_WIDTH + PLATE_GAP and slot < MIN_WIDTH + PLATE_GAP:
+				for at: int in row.size():
+					laid[row[at]].size.x = slot - PLATE_GAP
+					laid[row[at]].position.x = limits.position.x + slot * at
+				continue
 		for at: int in range(1, row.size()):
 			var before: int = row[at - 1]
 			var gap: float = laid[row[at]].get_center().x - laid[before].get_center().x
