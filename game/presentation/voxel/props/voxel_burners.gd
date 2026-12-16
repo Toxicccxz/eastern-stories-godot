@@ -123,6 +123,72 @@ static func censer(s: Shapes, root: Node3D, air: VoxelAmbience, data: Dictionary
 		_light(body,Vector3.UP*1.33,Color("8d89d2"),5.8,0.52,1.26)
 
 
+## A cast bowl with just the rubbed high points still yellow. The sand has
+## settled around the ends of long-dead sticks. One handle has snapped off.
+static func cold_bowl(s: Shapes, root: Node3D, width: float, patina: String) -> void:
+	var radius := width*0.40
+	var brass := "ae783d"
+	_feet(s,root,radius,0.37,"534032",patina)
+	_body(root,radius,0.77,[
+		[0.30,0],[0.32,0.58,"3e3526"],[0.42,0.85,patina],[0.51,0.94,brass],
+		[0.72,1.0,patina],[0.82,0.89,"675335"],[0.87,0.81,patina],[0.92,0.91,"785439"],
+		[0.99,0.93,patina],[1.0,0.76,"c1955b"],[0.90,0.69,"3d3328"],[0.91,0.01,"a2957a"]])
+	for i: int in 12:
+		var angle := (i+0.5)*TAU/12.0
+		var at := Vector3(sin(angle),0,cos(angle))*radius*0.965
+		s.tilted_box(root,at+Vector3.UP*0.472,Vector3(0.089,0.097,0.052),brass if i%3 else "486256",Vector3(0,angle,PI/4.0))
+	for side: float in [-1.0,1.0]:
+		var height := 0.23 if side<0.0 else 0.079
+		for z: float in [-0.115,0.115]:
+			s.tilted_box(root,Vector3(side*radius*0.87,0.708+height*0.5,z),Vector3(0.066,height,0.059),patina,Vector3(0,0,-0.33*side))
+		if side<0.0:
+			s.box(root,Vector3(-radius*0.96,0.925,0),Vector3(0.083,0.066,0.30),brass)
+	for i: int in 7:
+		var tip := Vector3((i-3)*radius*0.14,0.733,sin(i*1.8)*radius*0.31)
+		var tilt := Vector3(0.2*sin(i),0.0,0.25*(i-3))
+		s.tilted_box(root,tip,Vector3(0.024,0.12+0.071*(i%3),0.024),"50281c",tilt)
+	for i: int in 21:
+		var at := Vector3(0,0.703,radius*0.13*sqrt(i)).rotated(Vector3.UP,i*2.4)
+		s.shard(root,at,Vector3(0.078,0.042,0.074),["c0af87","827563","45372c"][i%3],i)
+
+
+## Fire runs under the tripod. Grey smoke curls out on its lee side while
+## pale steam lifts off the moving surface of the soup.
+static func simmer(s: Shapes, root: Node3D, air: VoxelAmbience, width: float, reach: float) -> void:
+	var radius := width*0.334
+	for i: int in 3:
+		var angle := TAU*i/3.0
+		var leg := Vector3(sin(angle),0.0,cos(angle))*radius
+		s.tilted_box(root,leg+Vector3.UP*0.38,Vector3(0.058,0.78,0.063),"29211c",Vector3(-0.28,angle,0))
+	_body(root,radius,1.0,[
+		[0.54,0],[0.55,0.45,"282321"],[0.66,0.84,"352c26"],[0.79,0.98,"43372f"],
+		[0.84,1.0,"655044"],[0.87,1.04,"393330"],[0.88,0.89,"988068"],
+		[0.827,0.84,"241e1b"],[0.826,0.01,"a65a27"]])
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*radius*1.11,0.835,0),Vector3(radius*0.4,0.059,0.165),"423834")
+	for i: int in 7:
+		var p := Vector3(radius*(0.46+0.11*(i%3)),0.825,0).rotated(Vector3.UP,2.40*i)
+		var bite := Node3D.new()
+		bite.position = p
+		root.add_child(bite)
+		s.shard(bite,Vector3.ZERO,Vector3(0.105,0.07,0.089),["e8c180","ad4d27","9e9b53"][i%3],i)
+		if air != null:
+			air.bob(bite,i*0.83,0.019,0.12)
+	_stream(root,air,Vector3.UP*0.166,Color("ff4921"),0.0,Color("ffd270"))
+	_stream(root,air,Vector3(-0.17,0.46,-0.17),Color("8c7972"),0.54)
+	var vapour := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(width*1.3,1.77)
+	vapour.mesh = sheet
+	vapour.position.y = 0.84+sheet.size.y*0.5
+	var steam := ShaderMaterial.new()
+	steam.shader = preload("res://presentation/voxel/shaders/steam.gdshader")
+	vapour.material_override = steam
+	vapour.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(vapour)
+	_light(root,Vector3(0,0.52,radius*0.88),Color("ff953f"),reach,0.91,2.36)
+
+
 ## Ash scattered over the slabs beyond the lip, two scuffed boot prints through it.
 static func _spill(s: Shapes, root: Node3D) -> void:
 	var rng := Shapes.spot_rng(root.position)

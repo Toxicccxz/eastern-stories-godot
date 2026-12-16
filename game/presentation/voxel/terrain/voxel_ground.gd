@@ -5,6 +5,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const GLACIER = preload("res://presentation/voxel/shaders/glacier.gdshader")
 const PLANKS = preload("res://presentation/voxel/shaders/planks.gdshader")
+var loess := preload("res://presentation/voxel/terrain/voxel_loess.gd").new()
 var shapes: Shapes
 var parent: Node3D
 var foliage: VoxelFoliage
@@ -617,8 +618,8 @@ var _polish: Dictionary[Vector2i,float] = {}
 func plank(cell: Vector2i, colors: Array) -> void:
 	_planks[cell] = colors if not colors.is_empty() else ["79503a","996344","b17e53"]
 
-func polish_plank(cell: Vector2i, amount: float) -> bool:
-	if not _planks.has(cell):
+func polish_floor(cell: Vector2i, amount: float) -> bool:
+	if not _planks.has(cell) and not loess.cells.has(cell):
 		return false
 	for offset: Vector2i in CORNERS:
 		var corner := cell+offset
@@ -627,7 +628,8 @@ func polish_plank(cell: Vector2i, amount: float) -> bool:
 
 ## One material per palette. Lay each continuous run from its west edge so that inserting
 ## furniture over the boards cannot change their lengths, joints or figure.
-func finish_planks() -> void:
+func finish_surfaces(wet: VoxelWetGround) -> void:
+	loess.finish(parent,CORNERS,_polish,wet)
 	var surfaces: Dictionary[Array,Dictionary] = {}
 	for start: Vector2i in _planks:
 		var colors: Array = _planks[start]
@@ -745,7 +747,11 @@ func finish_glacier() -> void:
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
-	shapes.box(parent,p-Vector3(0,0.06,0),Vector3(0.5,0.12,0.5),tint)
+	var depth := 0.06
+	if style.get("loess",false):
+		loess.collect(cell,Color(tint),CORNERS)
+		depth += 0.016 # Hide the plinth under the continuous surface.
+	shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
 	var pebbles: Array = style.get("pebbles",["9a8d72","847a64","b0a283","6f6656"])
 	var density: float = float(style.get("gravel",0.7))
 	for i: int in 3:

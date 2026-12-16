@@ -321,6 +321,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	# Strings tied to named posts need the furnishings' actual positions first.
 	var strings: Array[Dictionary] = []
 	for prop: Dictionary in layout.get("props", []):
+		if prop["kind"]=="dry_stream" and prop.get("silt",false):
+			ground.loess.channel(prop)
 		if prop["kind"]=="lantern_string" and prop.has("posts"):
 			strings.append(prop)
 			continue
@@ -348,7 +350,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		_prop(look)
 		await breathe()
 	life.finish(map,terrain_cells)
-	ground.finish_planks()
+	ground.finish_surfaces(wet)
 	await breathe()
 	_critters(map,layout)
 	_plant_groves()
@@ -1044,7 +1046,7 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 		var height_scale := _verge(Vector2(cell), growth)
 		for i: int in int(tall.get("tufts",2)):
 			if rng.randf() < float(tall.get("density",0.9))*height_scale:
-				foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),0.025,rng.randf_range(-0.22,0.22)),0,rng.randf_range(float(sizes[0]),float(sizes[1]))*height_scale,rng.randf()*TAU)
+				foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),0.025,rng.randf_range(-0.22,0.22)),VoxelFoliage.PLUME if tall.get("plumes",false) else 0,rng.randf_range(float(sizes[0]),float(sizes[1]))*height_scale,rng.randf()*TAU)
 		return
 	if rng.randf() < density:
 		var at: Vector3 = p+Vector3(rng.randf_range(-0.19,0.19),0.025,rng.randf_range(-0.19,0.19))
@@ -1109,7 +1111,7 @@ func _dress_cliffs() -> void:
 			var sizes: Array = tall.get("scale",[1.6,2.4])
 			for i: int in int(tall.get("tufts",2)):
 				if rng.randf() < float(tall.get("density",0.9)):
-					foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),h+0.01,rng.randf_range(-0.22,0.22)),0,rng.randf_range(float(sizes[0]),float(sizes[1])),rng.randf()*TAU)
+					foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),h+0.01,rng.randf_range(-0.22,0.22)),VoxelFoliage.PLUME if tall.get("plumes",false) else 0,rng.randf_range(float(sizes[0]),float(sizes[1])),rng.randf()*TAU)
 		elif foliage != null and rng.randf()<on_top:
 			var kind_index: int = 1+rng.randi_range(0,3) if rng.randf()<float(flora.get("cliff_flowers",0.0)) else 0
 			foliage.plant(p+Vector3(rng.randf_range(-0.2,0.2),h,rng.randf_range(-0.2,0.2)),kind_index,rng.randf_range(0.6,1.3),rng.randf()*TAU)

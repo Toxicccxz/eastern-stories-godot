@@ -309,15 +309,31 @@ func _beam(cloud: Dictionary, shapes: Shapes) -> void:
 	if along.length()<0.1:
 		return
 	var width: float = minf(float(r[2])-float(r[0]),float(r[3])-float(r[1]))/32.0*0.7
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(width,0.08,along.length())
 	var shaft := MeshInstance3D.new()
-	shaft.mesh = mesh
+	var alpha := 0.06
+	if cloud.get("soft",false):
+		# Doorway dust thins at both ends and at the edges of the light.
+		var gradient := Gradient.new()
+		gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+		var wash := GradientTexture2D.new()
+		wash.gradient = gradient
+		wash.fill = GradientTexture2D.FILL_RADIAL
+		wash.fill_from = Vector2(0.5,0.5)
+		wash.fill_to = Vector2(1.0,0.5)
+		haze.albedo_texture = wash
+		alpha = 0.19
+		var veil := PlaneMesh.new()
+		veil.size = Vector2(width*1.4,along.length()*1.25)
+		shaft.mesh = veil
+	else:
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(width,0.08,along.length())
+		shaft.mesh = mesh
 	shaft.material_override = haze
 	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shaft.transform = Transform3D(Basis.looking_at(along.normalized(),Vector3.UP if absf(along.normalized().y)<0.99 else Vector3.RIGHT),(from+to)/2.0)
 	add_child(shaft)
-	_sunbeams.append({"node":shaft,"material":haze,"alpha":0.06})
+	_sunbeams.append({"node":shaft,"material":haze,"alpha":alpha})
 
 ## A rainbow (大会 A; the 虹台's 虹谷: 太阳照着的时候，雾里常挂着一道虹): a faint arch of six seen-through
 ## bands standing in the mist at `at` (px), its feet `span` px apart (east–west, facing the view),

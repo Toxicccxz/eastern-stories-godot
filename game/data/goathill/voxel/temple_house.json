@@ -2,20 +2,26 @@
   "indoor": true,
   "outside": "mist",
   "cutaway_rooms": true,
-  "camera_size": 19,
+  "camera_size": 13.6,
+  "detailed_people": true,
+  "ambience": {
+    "dust": [{"rect": [-238, -56, -32, 54], "day": true, "count": 34, "color": "ffe7a3", "beam": true, "soft": true, "beam_from": [-238, -8], "wind": [0.24, 0.02]}]
+  },
   "palette": {
-    "wall": "7a6248"
+    "wall": "704533",
+    "floor_wear": {"path": "78533e"}
   },
   "light": {
-    "sky": ["4f463b", "15120f"],
-    "ambient": ["c7b69a", "8a8698"],
-    "ambient_energy": [0.5, 0.36]
+    "sky": ["39323b", "131320"],
+    "ambient": ["c0b0aa", "8d95cd"],
+    "ambient_energy": [0.47, 0.47],
+    "carried": {"day": 0.14, "night": 0.44, "range": 4.0, "color": "ffdcad"}
   },
   "surfaces": {
     "goathill.temple1": "path"
   },
   "ground": {
-    "path": {"colors": ["7f6a4d", "8a7454", "947d5b"]},
+    "path": {"style": "scree", "loess": true, "colors": ["624333", "805b43", "966f55"], "gravel": 0.03, "stones": 0.0},
     "wall_wood": {"colors": ["6e604c", "766652"]},
     "boundary": {"colors": ["5c5043", "655849", "54493d"]}
   },
@@ -39,7 +45,7 @@
     {"kind": "rubble", "at": [64, 146], "size": [72, 24], "count": 8},
     {"kind": "rubble", "at": [-196, 140], "size": [48, 28], "count": 6},
     {"kind": "bones", "at": [-60, 120], "size": [36, 28], "skull": false, "count": 4, "ribs": false, "note": "gnawed bones from his meals"},
-    {"kind": "glow", "at": [-226, -8], "color": "e8dcc0", "day": 0.9, "night": 0.05, "range": 4.5, "height": 1.6, "note": "daylight through the door"}
+    {"kind": "glow", "at": [-226, -8], "color": "ffebc7", "day": 1.45, "night": 0.22, "range": 6.2, "height": 1.6, "note": "daylight through the door"}
   ],
   "life": {"goathill.temple1": {"walls": "boards"}},
   "actors": {

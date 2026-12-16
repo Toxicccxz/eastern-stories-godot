@@ -459,6 +459,9 @@ func _niche(w: float, d: float) -> void:
 	var base: float = float(data.get("base",0.9))
 	s.box(root,Vector3(0,base/2,0),Vector3(w,base,d),String(data.get("plinth","8b7656")))
 	s.box(root,Vector3(0,base+0.04,0),Vector3(w+0.08,0.08,d+0.06),wood)
+	if data.get("painted",false):
+		_painted_niche(w,d,base,wood,red)
+		return
 	for x: float in [-w/2+0.06,w/2-0.06]:
 		s.box(root,Vector3(x,base+0.7,d*0.3),Vector3(0.1,1.3,0.1),wood)
 	s.box(root,Vector3(0,base+0.7,-d/2+0.05),Vector3(w,1.4,0.1),"3a2a20")
@@ -473,6 +476,101 @@ func _niche(w: float, d: float) -> void:
 	if data.get("broken",true):
 		s.shard(root,Vector3(w*0.25,0.05,d*0.7),Vector3(0.18,0.1,0.14),"a99b84",1)
 		s.shard(root,Vector3(-w*0.15,0.04,d*0.8),Vector3(0.12,0.08,0.1),"b5ad97",4)
+
+## The remains of a painted clay relief. Most of the gilding survives under
+## the eaves. Below the chipped sill damp has stripped the facing away.
+func _painted_niche(w: float, d: float, base: float, wood: String, red: String) -> void:
+	var roof := String(data.get("roof","435255"))
+	var broken: bool = data.get("broken",true)
+	var back := -d*0.5+0.06
+	var lip := d*0.346
+	var lintel := base+1.78
+	s.box(root,Vector3(0,base+0.87,back),Vector3(w,1.74,0.12),"603525")
+	s.box(root,Vector3(0,base*0.47,d*0.5),Vector3(w*0.91,base*0.68,0.049),"5b4d42")
+	for i: int in 9:
+		var height := base*(0.58-0.14*(i%3))
+		s.box(root,Vector3(w*(i-4)*0.1,base*0.79-height/2,d*0.5+0.03),Vector3(w*0.098,height,0.042),"a85c36" if i%4 else "894431")
+		s.box(root,Vector3(w*(i-4)*0.103,base+0.88,back-0.063),Vector3(w*0.101,1.64,0.035),wood if i%3 else "452b24")
+	# The reverse is exposed on the cutaway side of the room. Old paper
+	# seals survive under the brace where the rain could not reach them.
+	for y: float in [0.32,1.41]:
+		s.box(root,Vector3(0,base+y,back-0.106),Vector3(w,0.117,0.079),"4b3024")
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*w*0.42,base+y,back-0.141),Vector3(0.075,0.078,0.042),"846c48")
+	for i: int in 5:
+		var at := Vector3(w*(0.36-i*0.157),base+1.109+0.095*sin(i*2.1),back-0.097)
+		var turn := Vector3(0,0,0.18*sin(i*3.7))
+		s.tilted_box(root,at,Vector3(0.173,0.462-0.082*(i%3),0.021),"bc955b" if i%2 else "c8ad72",turn)
+		s.tilted_box(root,at-Vector3(0,0,0.015),Vector3(0.05,0.226,0.014),"9a412f",turn)
+		s.tilted_box(root,at+Vector3(0,0.084,-0.021),Vector3(0.113,0.029,0.013),"8e342a",turn)
+	# Fragments of the nimbus, painted on the back wall.
+	for i: int in 26:
+		if broken and i in [3,4,13,18,19]:
+			continue
+		var a := TAU*i/26.0
+		var at := Vector3(0,base+1.12,back+0.076)+Vector3(sin(a),cos(a),0)*0.585
+		s.tilted_box(root,at,Vector3(0.15,0.109,0.032),"b88340" if i%3 else "8d5937",Vector3(0,0,-a))
+		s.tilted_box(root,at+Vector3(0,0,0.024),Vector3(0.125,0.028,0.028),"e0b760",Vector3(0,0,-a))
+	for side: float in [-1.0,1.0]:
+		var post := Vector3((w/2-0.107)*side,base,lip)
+		s.box(root,post+Vector3.UP*0.91,Vector3(0.145,1.72,0.15),wood)
+		for i: int in 7:
+			if broken and (i==2 or (i==3 and side>0)):
+				continue
+			s.box(root,post+Vector3.UP*(0.28+i*0.21),Vector3(0.159,0.213,0.163),red if i%3 else "862d1e")
+		for y: float in [0.125,1.53,1.64]:
+			s.box(root,post+Vector3.UP*y,Vector3(0.23,0.092,0.227),"8f6435" if y<1.6 else "434a40")
+		s.tilted_box(root,post+Vector3(-0.126*side,1.51,0.0),Vector3(0.48,0.108,0.095),wood,Vector3(0,0,-side*0.73))
+		# Ragged silk tied round the bracket. Leave the old man's face open.
+		var silk := Node3D.new()
+		silk.position = post+Vector3(-0.246*side,1.694,0.089)
+		root.add_child(silk)
+		for i: int in 4:
+			var length := 0.27+0.08*(i%3)+(0.34 if side>0.0 else 0.0)
+			s.tilted_box(silk,Vector3(0.053*(i-1.5),-length/2,i%2*0.021),Vector3(0.057,length,0.029),red if i%2 else "b64326",Vector3(0.055,0,-side*0.068))
+		if ambience != null:
+			ambience.sway(silk,side*1.36,0.065)
+	s.box(root,Vector3(0,lintel,-d*0.063),Vector3(w+0.2,0.132,d+0.05),wood)
+	s.box(root,Vector3(0,lintel-0.09,lip),Vector3(w,0.072,0.17),"b47b3c")
+	var tile := (w+0.37)/17.0
+	for i: int in 17:
+		var t := (i-8)/8.0
+		var y := lintel+0.143+0.152*pow(t,4)
+		for side: float in [-1.0,1.0]:
+			if broken and side>0.0 and i in [4,5,15]:
+				continue
+			var slope := d*(0.55 if side>0.0 else 0.71)
+			var at := Vector3((i-8)*tile,y,side*slope*0.43)
+			var tilt := Vector3(side*0.285,0,t*t*t*0.37)
+			s.tilted_box(root,at,Vector3(tile*1.08,0.081,slope),roof if i%3 else "354346",tilt)
+			s.tilted_box(root,at+Vector3(0,0.049,0),Vector3(tile*0.39,0.067,slope+0.03),"667067" if i%4 else "515c56",tilt)
+		s.box(root,Vector3((i-8)*tile,y+0.142,0),Vector3(tile*1.04,0.106,0.14),"3a4141")
+	var statue := Vector3(0,base+0.08,0.037)
+	_earth_god(statue,1.36)
+	_gilding(statue,1.36)
+	if broken:
+		for i: int in 16:
+			var chip := Vector3(0.47+0.056*(i%7),base+0.109,sin(i*1.9)*0.26)
+			s.shard(root,chip,Vector3(0.155,0.112,0.107),["b49369","82624e","a94929","615747"][i%4],i%6,i)
+
+
+func _gilding(at: Vector3, k: float) -> void:
+	s.box(root,at+Vector3(0,1.129,-0.024)*k,Vector3(0.283,0.075,0.286)*k,"393234")
+	s.box(root,at+Vector3(0,0.998,0.0)*k,Vector3(0.366,0.038,0.327)*k,"855638")
+	s.tilted_box(root,at+Vector3(0,1.038,0.163)*k,Vector3(0.071,0.071,0.042)*k,"eeb75e",Vector3(0,0,PI/4))
+	for side: float in [-1.0,1.0]:
+		s.box(root,at+Vector3(side*0.149,0.842,0)*k,Vector3(0.055,0.116,0.069)*k,"bc865d")
+		s.box(root,at+Vector3(side*0.079,0.878,0.144)*k,Vector3(0.081,0.022,0.028)*k,"4b3025")
+		s.tilted_box(root,at+Vector3(side*0.084,0.927,0.155)*k,Vector3(0.119,0.04,0.051)*k,"e3d4b7",Vector3(0,0,side*0.14))
+		s.tilted_box(root,at+Vector3(side*0.087,0.719,0.177)*k,Vector3(0.042,0.242,0.054)*k,"c4b293",Vector3(0,0,side*0.32))
+		s.tilted_box(root,at+Vector3(side*0.146,0.525,0.18)*k,Vector3(0.046,0.331,0.069)*k,"d39342",Vector3(0,0,-side*0.54))
+		s.box(root,at+Vector3(side*0.188,0.053,0.229)*k,Vector3(0.16,0.086,0.097)*k,"473530")
+	s.box(root,at+Vector3(0,0.85,0.165)*k,Vector3(0.057,0.077,0.055)*k,"bd8d63")
+	s.box(root,at+Vector3(0,0.618,0.191)*k,Vector3(0.086,0.269,0.047)*k,"d8c8a5")
+	s.box(root,at+Vector3(0,0.13,0.258)*k,Vector3(0.62,0.028,0.02)*k,"bc8443")
+	s.box(root,at+Vector3(-0.36,0.535,0.162)*k,Vector3(0.115,0.117,0.107)*k,"bc8f6d")
+	s.shard(root,at+Vector3(-0.36,1.056,0.16)*k,Vector3(0.107,0.109,0.098)*k,"ae803e",2)
+
 
 ## 土地公: a seated old man with a white beard, black cap and robe, a staff at his side.
 ## Broken (残破不堪): one arm gone, paint flaking, a crack across him.
@@ -529,6 +627,9 @@ func _altar_table(w: float, d: float) -> void:
 
 ## `tall`: raised on a carved stand (a hall's); `lit`: sticks burning, their smoke rising.
 func _incense_burner(w: float) -> void:
+	if data.get("cast","") == "patina":
+		Burners.cold_bowl(s,root,w,String(data.get("bronze","547364")))
+		return
 	if data.get("cast","") == "iron":
 		Burners.censer(s,root,ambience,data,w)
 		return

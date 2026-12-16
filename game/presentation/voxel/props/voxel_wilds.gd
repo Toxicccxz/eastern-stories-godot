@@ -6,6 +6,7 @@ extends RefCounted
 ## peaks across the valleys. Sizes and colours come from the data;
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
+const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
 const Algae = preload("res://presentation/voxel/props/voxel_algae.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
@@ -284,6 +285,9 @@ func _standing_rock(w: float, d: float) -> void:
 func _crag(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["9a5a3c","a8683f","b77a48","8a4f37","c08a55"])
 	var height: float = float(data.get("height",9.0))
+	if data.get("bedded",false):
+		BeddedRock.new(s,root,rock).crag(w,d,height)
+		return
 	var y: float = 0.0
 	var course: int = 0
 	while y < height:
@@ -563,9 +567,10 @@ func _dry_stream() -> void:
 			var at: Vector3 = a.lerp(b,(k+0.5)/steps)
 			var meander: float = sin((i*steps+k)*0.45)*width*0.18
 			var centre: Vector3 = at+across*meander
-			s.shard(root,centre+Vector3(0,0.01,0),Vector3(width*0.95,0.02,0.4),String(data.get("sand","c3b08a")),rng.randi(),atan2(along.x,along.z))
-			if rng.randf()<0.5:
-				s.shard(root,centre+across*rng.randf_range(-0.3,0.3)*width+Vector3(0,0.022,0),Vector3(rng.randf_range(0.2,0.4),0.012,rng.randf_range(0.18,0.32)),String(data.get("mud","a58e68")),rng.randi(),rng.randf()*TAU)
+			if not data.get("silt",false):
+				s.shard(root,centre+Vector3(0,0.01,0),Vector3(width*0.95,0.02,0.4),String(data.get("sand","c3b08a")),rng.randi(),atan2(along.x,along.z))
+				if rng.randf()<0.5:
+					s.shard(root,centre+across*rng.randf_range(-0.3,0.3)*width+Vector3(0,0.022,0),Vector3(rng.randf_range(0.2,0.4),0.012,rng.randf_range(0.18,0.32)),String(data.get("mud","a58e68")),rng.randi(),rng.randf()*TAU)
 			for c: int in 2:
 				if rng.randf()<0.8:
 					var size: float = rng.randf_range(0.08,0.22)
@@ -576,6 +581,10 @@ func _dry_stream() -> void:
 func _stone_beam(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["8d7c62","9c896b","7b6c56","a59272"])
 	var height: float = float(data.get("height",6.0))
+	if data.get("bedded",false):
+		var ridge := BeddedRock.new(s,root,rock,String(data.get("growth","ad8e42")))
+		ridge.span(w,d,height,float(data.get("thickness",1.3)),ambience,String(data.get("grit","b9a77f")))
+		return
 	var segments: int = ceili(w/0.6)
 	for i: int in segments:
 		var x: float = -w/2+(i+0.5)*w/segments
@@ -653,6 +662,9 @@ func _campfire(w: float, d: float) -> void:
 	else:
 		for log_index: int in 4:
 			s.tilted_box(root,Vector3(0,0.12,0),Vector3(0.1,0.1,w*0.55),"5e4532",Vector3(0.35,log_index*PI/4,0))
+	if data.get("pot",false) and data.get("simmer",false):
+		preload("res://presentation/voxel/props/voxel_burners.gd").simmer(s,root,ambience,minf(w,d),float(data.get("range",6.0)))
+		return
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.12,0)
 	flames.set_meta("light_fixture",true)

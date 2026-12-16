@@ -19,6 +19,7 @@ const LIFT: float = 0.1
 
 var pools: MeshInstance3D
 var material: ShaderMaterial
+var earth: ShaderMaterial
 var streak_material: ShaderMaterial
 ## How wet the ground is now (0 dry .. 1 soaked).
 var amount: float = 0.0
@@ -187,6 +188,8 @@ func advance(delta: float, falling: float, camera: Camera3D, lighting: VoxelLigh
 	else:
 		amount = maxf(goal, amount - delta / maxf(0.01, float(_look.get("dry_seconds", 30.0))))
 	_both("wet", amount)
+	if earth != null:
+		earth.set_shader_parameter("wet", amount)
 	_both("mirror", 1.0 if mirror else 0.0)
 	if lighting.environment != null:
 		material.set_shader_parameter("sky", lighting.environment.background_color)
