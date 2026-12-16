@@ -132,6 +132,10 @@ func _check_pass(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(walkable_rock.is_empty(), "no open cell is raised into rock: %s" % [walkable_rock.slice(0, 4)])
 	_check(view.geometry.wall_looks.size() >= 1 and view.geometry.wall_looks[0].get("smooth", false), "the west wall of 隘口中道 is smooth (canyon4.c)")
 	_check(view.geometry.ambience._birds.size() >= 4 and view.geometry.ambience._puffs.size() >= 3, "hawks and crows overhead, the camp fire smoking")
+	var air := view.geometry.ambience
+	_check(air._flags.size() >= 2, "the gate standards are bound to the wind")
+	_check(not air._veils.is_empty() and air._veils.all(func(sheet: ShaderMaterial) -> bool: return sheet.get_shader_parameter("dry") == true),
+		"the low dust in the pass settles in rain")
 	for row: Array in [[&"canyon.canyon7.south", Vector2.DOWN], [&"canyon.canyon1.chain", Vector2.ZERO]]:
 		if row[1] == Vector2.ZERO:
 			continue

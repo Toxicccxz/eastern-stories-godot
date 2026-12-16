@@ -10,9 +10,16 @@
     "bottom": "3a3f30",
     "strata": ["6e6048", "786a50", "625640"]
   },
+  "sunbreaks": {"rect": [-400, 240, 2784, 2528], "axis": [0.38, 0.92], "shade": "4a95a4", "amount": 0.56, "flecks": 0.58},
   "light": {
+    "note": "湖岸新景，2026-12-15。柳丝筛光、荷塘与浮岚是美术增补，仍能看清渔夫和登船处。",
+    "ambient": {"dawn": "82aec9", "day": "94ccd9", "dusk": "9ca3cf", "night": "619dcd", "midnight": "5285b0"},
+    "ambient_energy": {"dawn": 0.58, "day": 0.68, "dusk": 0.59, "night": 0.46, "midnight": 0.36},
+    "sun": {"dawn": "ffe0b9", "day": "ffedc4", "dusk": "ffb151", "night": "a4ece9", "midnight": "9bc4f3"},
+    "sun_angle": {"dawn": [-26, -68], "day": [-39, -54], "dusk": [-26, 35], "night": [-48, -36], "midnight": [-52, -55]},
+    "sun_energy": {"dawn": 0.74, "day": 1.14, "dusk": 1.28, "night": 0.44, "midnight": 0.29},
     "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.4},
-    "areas": [{"rect": [-320, 1120, 1040, 2000], "fog": {"color": {"dawn": "d8e4e6", "day": "cfe2ea", "dusk": "e8b89a", "night": "16263a", "midnight": "122034"}, "density": {"dawn": 0.0, "day": 0.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}, "depth": [30, 92], "depth_density": {"dawn": 0.62, "day": 0.16, "dusk": 0.26, "night": 0.3, "midnight": 0.34}}, "note": "lake.c: 湖面上丝丝雾气蒸起; thick at dawn, thin by day, the paths clear"}]
+    "areas": [{"rect": [-540, 840, 1408, 2260], "fade": 285, "white": 3.6, "bloom": {"day": 0.85, "intensity": 1.18, "strength": 1.22, "threshold": 0.49, "bloom": 0.075}, "fog": {"color": {"dawn": "d8e4e6", "day": "cfe2ea", "dusk": "e8b89a", "night": "16263a", "midnight": "122034"}, "density": {"dawn": 0.0, "day": 0.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}, "depth": [30, 92], "depth_density": {"dawn": 0.48, "day": 0.13, "dusk": 0.26, "night": 0.3, "midnight": 0.34}}, "note": "lake.c: 湖面上丝丝雾气蒸起; thick at dawn, thin by day, the paths clear"}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -65,10 +72,11 @@
     "dust": "b8a478",
     "grit": "c4b48c"
   },
-  "water": {"life": {"finds": {"kinds": ["snails", "snails", "jar", "sword", "stele", "turtle"], "every": 180, "max": 7}, "note": "玉螺湖: jade snails"}, 
-    "kinds": {"water": {"colors": ["7cb8c8", "4a94ae", "2a6c8c", "1e5678"], "depth": 260, "flow": [0.12, 0.05], "speed": 0.16, "swell": 0.012, "swell_speed": 1.0, "foam": 0.0, "rock_foam": 0.4, "bank_foam": 0.24, "bank": ["6e684e", "5e5844", "7a7458"], "sky": 0.16, "glint": "a8d4e0", "sunset": {"color": "f2a23a", "amount": 0.64}}, "shallow_water": {"colors": ["4e7468", "3e6458", "30544a"], "depth": 40, "clear": false, "level": -0.08, "flow": [0.0, 0.12], "speed": 0.12, "swell": 0.0, "foam": 0.0, "bank_foam": 0.1, "bank": ["6e5e44", "5e5038", "7a6a4e"], "sky": 0.14}}
+  "water": {
+    "kinds": {"water": {"sparkle": 0.92, "colors": ["97e2cb", "4dc6b2", "1a9292", "195f76"], "depth": 224, "flow": [0.22, -0.08], "speed": 0.24, "swell": 0.014, "swell_speed": 0.8, "murk": 1.15, "tint": "a9ead8", "bed": ["78ac87", "7f9b7b", "8fb497", "95a983"], "caustics": 0.56, "foam": 0.0, "rock_foam": 0.4, "bank_foam": 0.24, "bank": ["6e684e", "5e5844", "7a7458"], "sky": 0.20, "glint": "e2fff1", "sunset": {"color": "ffc975", "amount": 0.55}, "life": {"lotus_beds": 0.84, "finds": {"kinds": ["snails", "snails", "jar", "sword", "stele", "turtle"], "every": 180, "max": 7}, "note": "玉螺湖: jade snails", "fish": {"kind": "silver", "max": 21, "per": 42}}}, "shallow_water": {"colors": ["4e7468", "3e6458", "30544a"], "depth": 40, "clear": false, "level": -0.08, "flow": [0.0, 0.12], "speed": 0.12, "swell": 0.0, "foam": 0.0, "bank_foam": 0.1, "bank": ["6e5e44", "5e5038", "7a6a4e"], "sky": 0.14}}
   },
   "flora": {
+    "crown_colors": {"willow_sprays": ["225642", "32734b", "4b9255", "78b35c", "a6ce69", "d1e991"]},
     "grass_density": 0.8,
     "density": {"path": 0.05, "street": 0.14, "riverbank": 0.55, "gravel": 0.05, "rock": 0.08},
     "flower_threshold": 0.12,
@@ -92,10 +100,14 @@
     "meadows": [{"rect": [296, 848, 424, 1152], "on": ["forest"], "scale": [2.6, 3.6], "density": 1.0, "tufts": 3, "note": "road6.c: 茂密的茅草"}, {"rect": [1696, 160, 1984, 620], "on": ["grass"], "scale": [1.0, 1.5], "density": 0.4}, {"rect": [1120, 1108, 1536, 1152], "on": ["grass"], "scale": [1.0, 1.4], "density": 0.3, "note": "road4.c: 几根杂草随风摇摆"}]
   },
   "ambience": {
-    "birds": [{"at": [816, 1864], "radius": 48, "count": 2, "height": 3.1, "size": 0.42, "rise": 0.25, "color": "26262e", "note": "road9.c: 两只小燕子落到柳枝上"}, {"at": [-420, 1080], "radius": 340, "count": 3, "height": 15, "size": 1.8, "rise": 1.4, "color": "3a3026", "note": "valley2.c: 经常见到有大鸟飞过忘情谷的山岭"}, {"at": [400, 1500], "radius": 300, "count": 4, "height": 6.5, "color": "e8e4dc", "note": "egrets over the lake"}, {"at": [2150, 700], "radius": 260, "count": 3, "height": 11, "color": "4a3f36"}],
+    "veils": [
+      {"rect": [-320, 1010, 820, 1810], "height": 0.47, "color": "c9f6e8", "night": "64b7d0", "opacity": 0.23, "speed": 0.40, "morning": 2.4},
+      {"rect": [-240, 1072, 1110, 1936], "height": 1.32, "color": "e0f6e9", "night": "80c4da", "opacity": 0.115, "speed": 0.57, "morning": 2.8}
+    ],
+    "birds": [{"at": [816, 1864], "radius": 48, "count": 2, "height": 3.1, "size": 0.42, "rise": 0.25, "color": "26262e", "note": "road9.c: 两只小燕子落到柳枝上"}, {"at": [-420, 1080], "radius": 340, "count": 3, "height": 15, "size": 1.8, "rise": 1.4, "color": "3a3026", "note": "valley2.c: 经常见到有大鸟飞过忘情谷的山岭"}, {"at": [400, 1500], "radius": 300, "count": 4, "height": 6.5, "color": "e8e4dc", "wader": true, "note": "egrets over the lake"}, {"at": [2150, 700], "radius": 260, "count": 3, "height": 11, "color": "4a3f36"}],
     "dust": [{"rect": [1984, 224, 2304, 840], "count": 14, "color": "d8c49a", "wind": [0.2, 0.7], "height": [0.1, 0.9], "note": "dust on the 黄土大道"}],
     "fall": [{"rect": [776, 1160, 1060, 2060], "count": 22, "height": 4.5, "colors": ["9ab85a", "b4c868", "86a84e"], "wind": [0.5, 0.1], "note": "willow leaves on the path"}, {"rect": [1216, 1776, 1440, 2040], "count": 18, "height": 6.0, "colors": ["e8e4c0", "d8d4a8", "a4b868"], "wind": [0.3, 0.2], "note": "off the great locust"}],
-    "fireflies": [{"rect": [440, 1770, 760, 2200], "count": 18, "height": 0.8}, {"rect": [-300, 1160, 0, 1690], "count": 12, "height": 1.0}]
+    "fireflies": [{"rect": [340, 1100, 920, 1710], "count": 46, "height": 1.1, "color": "daffa1"}, {"rect": [440, 1770, 760, 2200], "count": 18, "height": 0.8}, {"rect": [-300, 1160, 0, 1690], "count": 12, "height": 1.0}]
   },
   "actors": {
     "default": {"coat": "7d7a62"}

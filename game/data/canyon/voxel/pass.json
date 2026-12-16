@@ -15,6 +15,7 @@
     {"rect": [696, 1272, 728, 1448], "style": "rock", "smooth": true, "colors": ["c8a868", "d0b070", "c0a060", "ccac6c"], "note": "canyon4.c: 在西边的山壁似乎过于平滑, 不太自然 — the smooth wall the 兵器库 hides behind"}
   ],
   "cliffs": {
+    "bedding": 1.0,
     "kinds": ["cliff"],
     "low": 0.9,
     "high": 5.8,
@@ -24,12 +25,12 @@
     "keep": 176,
     "trim": ["cliff"],
     "grooves": 0.08,
-    "strata": ["b08a52", "c09a5c", "a07a46", "d0a866", "9a7442", "b8925a"],
-    "tops": ["8a7a46", "9c8a4e", "a89656", "948450"],
+    "strata": ["b2653b", "c7834f", "964733", "dc9857", "985134", "b97848"],
+    "tops": ["c77a46", "d89554", "e8ae68", "bc7546"],
     "south_rise": 1.6,
     "areas": [
-      {"rect": [600, 1728, 1200, 2304], "strata": ["9a7a52", "a8865a", "8a6a46", "b4906a", "7c6242", "a07c50"], "tops": ["7a6a42", "8a7848", "6e6040"], "grooves": 0.14, "note": "canyon6.c, canyon7.c: 高耸的悬崖立在天驼关两侧 — the valley's walls, ruddier and scored"},
-      {"rect": [600, 1216, 704, 1472], "strata": ["c8a868", "d0b070", "c0a060", "ccac6c"], "tops": ["a89656", "b4a05c"], "grooves": 0.0, "note": "the rock behind the smooth wall"},
+      {"rect": [600, 1728, 1200, 2304], "strata": ["984532", "b35d36", "8e4231", "d68246", "75352d", "ab4f34"], "tops": ["bf7239", "e19f53", "ae6636"], "grooves": 0.14, "note": "canyon6.c, canyon7.c: 高耸的悬崖立在天驼关两侧 — the valley's walls, ruddier and scored"},
+      {"rect": [600, 1216, 704, 1472], "strata": ["c8a868", "d0b070", "c0a060", "ccac6c"], "tops": ["a89656", "b4a05c"], "grooves": 0.0, "bedding": 0.0, "note": "the rock behind the smooth wall"},
       {"rect": [1088, 880, 2624, 1800], "strata": ["b89860", "c4a468", "ac8c56", "d0b070", "a08050"], "tops": ["948450", "a09058", "8a7a48"], "grooves": 0.04, "note": "the slopes round the camp, sand-pale"}
     ],
     "lifts": [
@@ -45,7 +46,7 @@
   ],
   "exit_trails": {"canyon.canyon7.south": {"cells": 16, "kind": "path", "width": 12}, "canyon.canyon7.east": {"cells": 6, "kind": "path", "width": 6}, "note": "canyon7.c: 南下通往京师 — the path runs on south to 玉螺湖村; east through the 关门 to 关北 (关北 A)"},
   "ground": {
-    "path": {"style": "scree", "colors": ["c0a060", "cca86a", "b49458"], "gravel": 0.7, "stones": 0.1, "pebbles": ["d8b870", "b89850", "e0c880", "a08848"], "note": "canyon3.c: 黄土、黄石还是平铺于小路上"},
+    "path": {"style": "scree", "colors": ["b88353", "c49260", "bb8659"], "gravel": 0.7, "stones": 0.1, "pebbles": ["e4b077", "af7643", "ebb879", "965b40"], "note": "canyon3.c: 黄土、黄石还是平铺于小路上"},
     "rock": {"style": "scree", "colors": ["a89060", "b09868", "9c8458"], "gravel": 0.5, "stones": 0.03, "pebbles": ["c4a868", "b89858", "8a7a50"], "note": "the camp's trodden yard"},
     "forest_floor": {"style": "scree", "colors": ["c8b070", "d4bc7a", "bca468"], "gravel": 0.6, "stones": 0.22, "pebbles": ["e8e0c8", "f0ead8", "d8c890", "c8b878"], "note": "stone_forest2.c: 黄石斑斑, 挟杂著白色的圆点"},
     "grass": {"colors": ["8a8a4e", "989454", "a6a05a"]},
@@ -66,7 +67,7 @@
     "cliff_flowers": 0.04,
     "cliff_trees": 0.012,
     "cliff_tree_types": ["scrub", "dead", "mountain_pine", "scrub"],
-    "outcrop_colors": ["b08a52", "c09a5c", "9a7442"],
+    "outcrop_colors": ["a06644", "b5754a", "8b5033"],
     "wind": 0.55,
     "butterflies": 1,
     "bands": [{"within": 40, "types": ["scrub"]}],
@@ -79,10 +80,18 @@
       {"rect": [-192, 576, 704, 1024], "on": ["forest", "boundary"], "scale": [2.4, 3.4], "density": 1.0, "tufts": 4, "note": "草高于三四十尺: the fringes either side of the 黄石穿林路"}
     ]
   },
+  "sunbreaks": {"rect": [320, -80, 2820, 2670], "axis": [0.73, -0.68], "shade": "6a577f", "amount": 0.72, "flecks": 0.06, "grit": 0.94},
   "light": {
+    "note": "隘口新景，2026-12-15。赤色层岩、守门风旌与滚动尘带是美术增补，石林的雾和通行条件不变。",
+    "ambient": {"dawn": "90a1cb", "day": "b1aac4", "dusk": "856ca4", "night": "7487cf", "midnight": "5a72b6"},
+    "ambient_energy": {"dawn": 0.56, "day": 0.70, "dusk": 0.67, "night": 0.54, "midnight": 0.41},
+    "sun": {"dawn": "ffbd72", "day": "ffdd98", "dusk": "ffaa60", "night": "aacdff", "midnight": "86a6ef"},
+    "sun_angle": {"dawn": [-28, -55], "day": [-43, -36], "dusk": [-29, 18], "night": [-50, -27], "midnight": [-44, -33]},
+    "sun_energy": {"dawn": 0.92, "day": 1.36, "dusk": 1.24, "night": 0.5, "midnight": 0.36},
     "areas": [
       {"rect": [-160, 640, 192, 960], "sun_energy": [1.25, 0.4], "ambient_energy": [0.52, 0.3], "note": "stone_forest3.c: 一束极大的光注猛然照射到你的身上"},
-      {"rect": [-192, 576, 704, 1024], "fog": {"color": ["d8d4c0", "414a72"], "density": [0.0, 0.0], "depth": [14.0, 60.0], "depth_density": 0.5}, "ambient": ["d8d4c0", "7280dc"], "ambient_energy": [0.5, 0.3], "sun_energy": [0.7, 0.28], "note": "stone_forest1.c: 雾盲盲的景象 — the fog thick in the grass, the path kept clear"}
+      {"rect": [-192, 576, 704, 1024], "fog": {"color": ["d8d4c0", "414a72"], "density": [0.0, 0.0], "depth": [14.0, 60.0], "depth_density": 0.5}, "ambient": ["d8d4c0", "7280dc"], "ambient_energy": [0.5, 0.3], "sun_energy": [0.7, 0.28], "note": "stone_forest1.c: 雾盲盲的景象 — the fog thick in the grass, the path kept clear"},
+      {"rect": [610, 140, 2080, 2530], "fade": 266, "white": 3.7, "bloom": {"day": 0.69, "intensity": 1.25, "strength": 1.28, "threshold": 0.47, "bloom": 0.046}}
     ]
   },
   "buildings": [
@@ -113,12 +122,12 @@
       "porch": "none", "goods": "none"}
   ],
   "props": [
-    {"kind": "bush", "at": [760, 2224], "size": [48, 32], "on_cliff": true, "colors": ["5e8a46", "6e9a4e", "4e7a3e"], "note": "road2.c: 绿色渐渐多了起来 begins here"},
-    {"kind": "bush", "at": [1040, 2200], "size": [48, 32], "on_cliff": true, "colors": ["5e8a46", "6e9a4e", "4e7a3e"]},
-    {"kind": "bush", "at": [752, 2192], "size": [32, 32], "on_cliff": true, "colors": ["6e8a46", "7e9a4e"]},
-    {"kind": "bush", "at": [1056, 2224], "size": [32, 32], "on_cliff": true, "colors": ["6e8a46", "7e9a4e"]},
+    {"kind": "bush", "at": [760, 2224], "size": [48, 32], "on_cliff": true, "occludes": true, "colors": ["5e8a46", "6e9a4e", "4e7a3e"], "note": "road2.c: 绿色渐渐多了起来 begins here"},
+    {"kind": "bush", "at": [1040, 2200], "size": [48, 32], "on_cliff": true, "occludes": true, "colors": ["5e8a46", "6e9a4e", "4e7a3e"]},
+    {"kind": "bush", "at": [752, 2192], "size": [32, 32], "on_cliff": true, "occludes": true, "colors": ["6e8a46", "7e9a4e"]},
+    {"kind": "bush", "at": [1056, 2224], "size": [32, 32], "on_cliff": true, "occludes": true, "colors": ["6e8a46", "7e9a4e"]},
     {"kind": "iron_chain", "at": [1216, 456], "size": [16, 16], "height": 6.6, "face": 0.1, "links": 36, "note": "canyon1.c: 壁上有一长达十七、八丈的铁索"},
-    {"kind": "standing_rock", "at": [990, 466], "size": [32, 30], "height": 2.6, "on_cliff": true, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"], "cap": "9a9452", "note": "the tail: 碎石黄土路, 两侧是高耸入云的荒山"},
+    {"kind": "standing_rock", "at": [990, 466], "size": [32, 30], "height": 2.6, "on_cliff": true, "colors": ["a06039", "b16d42", "8b5234", "cf965b"], "cap": "bd854a", "note": "the tail: 碎石黄土路, 两侧是高耸入云的荒山"},
     {"kind": "rock_pile", "at": [1000, 560], "size": [40, 30], "on_cliff": true, "count": 7, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"]},
     {"kind": "boulder", "at": [1312, 632], "size": [40, 36], "on_cliff": true, "tall": 0.9, "colors": ["c09a5c", "b08a52", "9a7442"], "lichen_color": "8a8a52"},
     {"kind": "bush", "at": [1200, 690], "size": [30, 26], "on_cliff": true, "colors": ["6a6238", "7e7440", "948a4a"]},
@@ -127,7 +136,7 @@
     {"kind": "trail", "points": [[1216, 560], [1150, 620], [1060, 690], [980, 760], [900, 830], [860, 900], [880, 980], [900, 1100], [900, 1200], [900, 1300], [900, 1400], [900, 1500], [900, 1600], [900, 1700]], "color": "b09050", "note": "canyon2.c: 来往这条道路的人必不多 — one worn line down the middle"},
     {"kind": "boulder", "at": [740, 1010], "size": [40, 36], "on_cliff": true, "tall": 0.8, "colors": ["c09a5c", "b08a52", "9a7442"]},
     {"kind": "rock_pile", "at": [732, 1070], "size": [36, 28], "on_cliff": true, "count": 6, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"]},
-    {"kind": "standing_rock", "at": [736, 1130], "size": [30, 28], "height": 2.2, "on_cliff": true, "colors": ["b08a52", "c09a5c", "9a7442", "d0a866"], "cap": "9a9452"},
+    {"kind": "standing_rock", "at": [736, 1130], "size": [30, 28], "height": 2.2, "on_cliff": true, "colors": ["a06039", "b16d42", "8b5234", "cf965b"], "cap": "bd854a"},
     {"kind": "boulder", "at": [740, 1490], "size": [40, 36], "on_cliff": true, "tall": 0.8, "colors": ["c09a5c", "b08a52", "9a7442"]},
     {"kind": "bush", "at": [744, 1560], "size": [30, 26], "on_cliff": true, "colors": ["6a6238", "7e7440", "948a4a"]},
     {"kind": "boulder", "at": [732, 1600], "size": [32, 28], "on_cliff": true, "tall": 0.7, "colors": ["c09a5c", "b08a52", "9a7442"]},
@@ -149,9 +158,9 @@
     {"kind": "crocks", "at": [1660, 1400], "size": [32, 32]},
     {"kind": "bones", "at": [1600, 1400], "size": [40, 30], "skull": false, "count": 5, "ribs": false, "note": "camp2.c: 地上有些食物的残渣"},
     {"kind": "tiger_head", "at": [2336, 1344], "size": [32, 32], "elevation": 5.95, "height": 0.3, "note": "camp8.c: 虎头挂于营顶"},
-    {"kind": "iron_gate", "at": [896, 1728], "size": [224, 32], "raised": 2.8, "height": 5.6, "occludes": true, "iron": ["3a3633", "48423d", "2f2b28", "5a4a3a"], "note": "canyon5.c: 两片诺大的铁门, 现在已经高高的抬起 — the leaf only; its piers are the layout's blocked boxes (gate_pier)"},
-    {"kind": "far_peak", "at": [400, 2000], "size": [260, 220], "height": 12.0, "haze": false, "colors": ["a08c62", "ac976a", "b8a372", "94805a"], "note": "canyon7.c: 形状很象骆驼的双峰 — the two humps, beyond the valley's walls"},
-    {"kind": "far_peak", "at": [1400, 2000], "size": [280, 230], "height": 12.5, "haze": false, "colors": ["a08c62", "ac976a", "b8a372", "94805a"]},
+    {"kind": "iron_gate", "at": [896, 1728], "size": [224, 32], "raised": 2.8, "height": 5.6, "occludes": true, "standards": ["a32725", "f8b85b"], "iron": ["3a3633", "48423d", "2f2b28", "5a4a3a"], "note": "canyon5.c: 两片诺大的铁门, 现在已经高高的抬起 — the leaf only; its piers are the layout's blocked boxes (gate_pier)"},
+    {"kind": "far_peak", "at": [400, 2000], "size": [260, 220], "height": 12.0, "haze": false, "shelves": true, "colors": ["ae6345", "bd7651", "c4825a", "9d5a43"], "note": "canyon7.c: 形状很象骆驼的双峰 — the two humps, beyond the valley's walls"},
+    {"kind": "far_peak", "at": [1400, 2000], "size": [280, 230], "height": 12.5, "haze": false, "shelves": true, "colors": ["ae6345", "bd7651", "c4825a", "9d5a43"]},
     {"kind": "reeds", "at": [448, 664], "size": [512, 140], "count": 30, "height": 3.8, "colors": ["c9b44a", "b39a3a", "d8c86a", "9e8a34"], "note": "stone_forest1.c: 草高于三四十尺 — north of the path"},
     {"kind": "reeds", "at": [448, 976], "size": [512, 96], "count": 24, "height": 3.6, "colors": ["c9b44a", "b39a3a", "d8c86a", "9e8a34"], "note": "and south of it"},
     {"kind": "reeds", "at": [-128, 800], "size": [60, 300], "count": 10, "height": 3.4, "colors": ["c9b44a", "b39a3a", "d8c86a"]},
@@ -161,6 +170,10 @@
     {"kind": "glow", "at": [16, 704], "color": "fff4d0", "day": 1.6, "night": 0.5, "range": 8.0, "height": 2.4, "note": "the mirror's glare"}
   ],
   "ambience": {
+    "veils": [
+      {"rect": [625, 320, 1300, 2290], "height": 0.22, "color": "ffcc77", "night": "93705b", "opacity": 0.38, "speed": 2.2, "dry": true},
+      {"rect": [500, 1180, 1610, 2230], "height": 0.72, "color": "ffc082", "night": "b5784c", "opacity": 0.23, "speed": 3.1, "dry": true}
+    ],
     "birds": [
       {"at": [900, 1000], "radius": 260, "count": 2, "height": 12, "color": "3a3028", "note": "hawks over the pass"},
       {"at": [1800, 1300], "radius": 200, "count": 3, "height": 8, "color": "2a2522", "note": "crows over the camp"}

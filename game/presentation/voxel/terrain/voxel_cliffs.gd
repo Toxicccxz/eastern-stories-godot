@@ -23,6 +23,9 @@ var sink: Dictionary = {}
 ## How deep the landmass's own sides go (its skirt already shows a pit's end down to there).
 var base_depth: float = 0.0
 var _present: Dictionary[Vector2i, bool] = {}
+## Shared corners, including across chunk boundaries. A smooth wall or a
+## sunken edge locks its corners so the two kinds of rock meet without gaps.
+var _corners: Dictionary[Vector2, float] = {}
 
 func _init(settings: Dictionary = {}) -> void:
 	config = settings
@@ -119,7 +122,14 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 	var dark: String = String(config.get("dark","2a2420"))
 	var band: float = float(config.get("band",0.5))
 	var by_chunk: Dictionary[Vector2i, Array] = {}
+	var bedded: bool = float(config.get("bedding",0.0)) > 0.0
+	_corners.clear()
 	for cell: Vector2i in heights:
+		if bedded:
+			var wear: float = clampf(float(_look(cell).get("bedding",0.0)),0.0,1.0) if heights[cell] > 0.0 else 0.0
+			for corner: Vector2 in [Vector2.ZERO,Vector2.RIGHT,Vector2.DOWN,Vector2.ONE]:
+				var p := (Vector2(cell)-Vector2.ONE*8.0)/32.0+corner*0.5
+				_corners[p] = minf(wear,_corners.get(p,1.0))
 		var chunk := Vector2i(floori(float(cell.x)/CHUNK),floori(float(cell.y)/CHUNK))
 		if not by_chunk.has(chunk):
 			by_chunk[chunk] = []
@@ -153,7 +163,14 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 			if h < 0.0:
 				_pit(surface,cell,h,shade,Vector4(x0,z0,x1,z1))
 				continue
-			_quad(surface,Vector3(x0,h,z0),Vector3(x1,h,z0),Vector3(x1,h,z1),Vector3(x0,h,z1),Vector3.UP,top)
+			var weathered: bool = bedded and float(look.get("bedding",0.0)) > 0.0
+			if weathered:
+				var cap := Color(String(strata[posmod(roundi(h/band)-1,strata.size())]))
+				top = top.lerp(cap,0.38)
+				_shelf(surface,_edge(Vector3(x0,h,z0)),_edge(Vector3(x1,h,z0)),
+					_edge(Vector3(x1,h,z1)),_edge(Vector3(x0,h,z1)),top,shade)
+			else:
+				_quad(surface,Vector3(x0,h,z0),Vector3(x1,h,z0),Vector3(x1,h,z1),Vector3(x0,h,z1),Vector3.UP,top)
 			for shift: Vector2i in NEIGHBOURS:
 				var below: float = heights.get(cell+shift,0.0)
 				if below >= h:
@@ -178,7 +195,8 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 				while y < h-0.001:
 					var next: float = minf(h,floorf(y/band+1.001)*band)
 					var course: int = floori(y/band+0.001)
-					var tint: Color = Color(String(strata[posmod(course+roundi(shade*2.0),strata.size())]))
+					var layer: int = course if weathered else course+roundi(shade*2.0)
+					var tint: Color = Color(String(strata[posmod(layer,strata.size())]))
 					if cells_kind(cell) == "chasm":
 						tint = Color(dark)
 					elif gouge:
@@ -188,7 +206,11 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 						var under_top: float = 1.0-clampf((h-next)/moss_hang,0.0,1.0)
 						if patch+under_top*0.45 > 1.15-moss_amount:
 							tint = tint.lerp(Color(String(moss_colors[posmod(course+cell.x/16+cell.y/16,moss_colors.size())])),0.82)
-					_quad(surface,a+Vector3.UP*next,b+Vector3.UP*next,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
+					if weathered:
+						var ledge: bool = y == below and below >= 0.0 and _present.has(cell+shift)
+						_bed(surface,a,b,y,next,course,tint,top,ledge)
+					else:
+						_quad(surface,a+Vector3.UP*next,b+Vector3.UP*next,b+Vector3.UP*y,a+Vector3.UP*y,normal,tint)
 					y = next
 		var instance := MeshInstance3D.new()
 		instance.mesh = surface.commit()
@@ -196,6 +218,98 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 		root.add_child(instance)
 		if breathe.is_valid():
 			await breathe.call()
+	_corners.clear()
+
+
+## Wind flutes the vertical joints. Leave the exact footprint and all of
+## the shelf heights alone so a prop perched on a ledge keeps its footing.
+func _edge(p: Vector3) -> Vector3:
+	var wear: float = _corners[Vector2(p.x,p.z)]
+	var shift := Vector3(noise.get_noise_3d(p.x*51.0,p.y*12.0,p.z*48.0),0,
+		noise.get_noise_3d(p.z*56.0,p.y*16.0+103.0,p.x*45.0))
+	return p+shift*wear*clampf(p.y*0.5,0.0,0.19)
+
+
+## Hairline splits and flakes of the paler crust. Split the shelf itself
+## so the weathering cannot flicker over another face at the same height.
+func _shelf(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, top: Color, shade: float) -> void:
+	var grain: float = noise.get_noise_2d(a.x*72.0,a.z*81.0)
+	if absf(grain) < 0.16:
+		_quad(s,a,b,c,d,Vector3.UP,top)
+		return
+	if grain < 0.0:
+		var start := a
+		a = b
+		b = c
+		c = d
+		d = start
+	var left := a.lerp(b,clampf(0.43+shade*0.64,0.08,0.74))
+	var right := d.lerp(c,clampf(0.52-grain*0.51,0.12,0.81))
+	var pale: bool = shade > 0.05
+	var u := left.lerp(b,0.20 if pale else 0.095)
+	var v := right.lerp(c,0.042 if pale else 0.020)
+	_quad(s,a,left,right,d,Vector3.UP,top.darkened(absf(grain)*0.29))
+	_quad(s,left,u,v,right,Vector3.UP,top.lightened(0.24) if pale else top.darkened(0.31))
+	_quad(s,u,b,c,v,Vector3.UP,top)
+
+
+## Erosion cuts into softer beds but leaves a narrow lip of harder stone.
+## Sample each end separately, so a dipped seam continues around a corner.
+func _seam(p: Vector3, bottom: float, span: float, course: int) -> Vector3:
+	var ripple: float = noise.get_noise_2d(p.x*11.0+course*23.0,p.z*14.0)
+	var level: float = 0.43+0.19*sin(p.x*0.53+p.z*0.78+course)+ripple*0.31
+	var site := _edge(p+Vector3.UP*(bottom+clampf(level,0.14,0.77)*span))
+	var radius: float = _corners[Vector2(p.x,p.z)]*minf(0.088,span*0.18)
+	return site+Vector3(sin(p.z*4.2+bottom),0,cos(p.x*2.8-bottom))*radius
+
+
+func _bed(s: SurfaceTool, a: Vector3, b: Vector3, low: float, high: float, course: int, tint: Color, cap: Color, ledge: bool) -> void:
+	var span: float = high-low
+	var a0 := _edge(a+Vector3.UP*low)
+	var b0 := _edge(b+Vector3.UP*low)
+	var a1 := _edge(a+Vector3.UP*high)
+	var b1 := _edge(b+Vector3.UP*high)
+	var u := _seam(a,low,span,course)
+	var v := _seam(b,low,span,course)
+	var m := (a+b)*0.5
+	var grain: float = noise.get_noise_3d(m.x*45.0,high*46.0,m.z*45.0)
+	var vein: float = noise.get_noise_2d(m.x*13.0+course*61.0,m.z*11.0)
+	# Dark mineral trails run down several beds, crossing the pale veins.
+	var stain: float = noise.get_noise_2d((m.x+m.z)*29.0,high*5.0)
+	var rock := tint.lerp(cap,0.16).darkened(0.045-grain*0.19+smoothstep(0.11,0.40,stain)*0.24)
+	var lip := rock.lightened(0.05+0.58*vein) if vein > 0.0 else rock.darkened(0.09-0.42*vein)
+	var t := u.lerp(a1,0.19)
+	var w := v.lerp(b1,0.19)
+	_facet(s,u,v,b0,a0,rock.darkened(0.076))
+	_facet(s,t,w,v,u,lip)
+	_facet(s,a1,b1,w,t,rock.lerp(cap,0.17))
+	# Thin, tilted chips gather at the foot and in pockets on the upper ledges.
+	if ledge and (low == 0.0 and grain > -0.13 or grain > 0.27):
+		var across := (b-a).normalized()
+		var out := across.cross(Vector3.UP)
+		var size: float = (0.15+0.1*grain)*(1.0 if low == 0.0 else 0.76)
+		var centre := (a0+b0)*0.5+across*grain*0.17+out*size*0.65
+		_chip(s,centre,across*size,out*size,rock)
+		if low == 0.0 and vein > -0.08:
+			_chip(s,centre+out*0.18+across*0.15,across*0.084,out*0.092,cap)
+
+
+func _chip(s: SurfaceTool, at: Vector3, x: Vector3, z: Vector3, tint: Color) -> void:
+	var crown := at+Vector3.UP*x.length()*0.81
+	var a := crown-x-z*0.35
+	var b := crown+x*0.82-z*0.43
+	var c := crown+x*0.57+z*0.72-Vector3.UP*x.length()*0.38
+	var d := crown-x*0.76+z*0.39-Vector3.UP*x.length()*0.28
+	var foot := at+z-Vector3.UP*0.014
+	_facet(s,a,b,c,d,tint.lightened(0.17))
+	_facet(s,d,c,foot+x,foot-x,tint)
+	_facet(s,a,d,foot-x,at-x-z,tint.darkened(0.12))
+	_facet(s,c,b,at+x-z,foot+x,tint.darkened(0.19))
+	_facet(s,b,a,at-x-z,at+x-z,tint.darkened(0.24))
+
+
+func _facet(s: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
+	_quad(s,a,b,c,d,(c-a).cross(b-a).normalized(),tint)
 
 ## A sunken cell: its floor far down, and the walls on every side where the ground (or a
 ## shallower part of the pit) stands higher, darkening with depth. Where the landmass ends

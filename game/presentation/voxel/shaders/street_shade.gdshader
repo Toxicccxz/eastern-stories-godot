@@ -5,6 +5,10 @@ uniform vec2 centre;
 uniform float night;
 uniform float amount;
 uniform float wind_clock;
+uniform vec2 axis = vec2(0.0);
+uniform vec3 shadow_tint : source_color;
+uniform float flecks;
+uniform float grit;
 #include "wet_ground.gdshaderinc"
 
 void vertex() {
@@ -52,6 +56,19 @@ void fragment() {
 	float lace = wet_noise(q * 1.75 + 0.16 * wisps) * 0.62 + wet_noise(q * 4.25) * 0.38;
 	float leaves = smoothstep(0.35, 0.94, wisps - 0.2) * (1.0 - night);
 	light *= 1.0 + (smoothstep(0.32, 0.68, lace) - 0.5) * leaves * 0.49;
+	if (dot(axis, axis) > 0.1) {
+		// Oblique shafts sweep long exposed paths. World-space detail stays put
+		// as the view turns, even while the clouds drift over the grit.
+		float beam = dot(p, axis) * 0.39 + wisps * 3.4;
+		float exposure = smoothstep(-0.6, 0.94, sin(beam) + (lace - 0.5) * flecks * 2.8);
+		float cloud_cover = clamp((1.0 - exposure) * 0.68 + 0.29 * edges, 0.0, 1.0);
+		light = mix(vec3(1.24, 1.20, 1.12), shadow_tint, cloud_cover * (0.69 - night * 0.48));
+		if (grit > 0.0 && abs(world.y) < 0.10) {
+			float sand = wet_noise(p * vec2(6.0, 13.0)) + wet_noise(p * 22.0);
+			float groove = sin(p.x * 7.0 - p.y * 13.0 + 4.5 * wet_noise(p * 1.3));
+			light *= 1.0 + grit * ((sand - 1.0) * 0.39 + groove * 0.08);
+		}
+	}
 	ALBEDO = mix(vec3(1.0), light * (1.0 - 0.15 * edges) * (1.0 - 0.086 * contact), amount);
 	ALPHA = 1.0;
 }

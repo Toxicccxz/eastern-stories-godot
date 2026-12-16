@@ -10,6 +10,8 @@ var clock: float = 0.0
 var _birds: Array[Dictionary] = []
 var _motes: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
+var _veils: Array[ShaderMaterial] = []
+var _travel := Vector2.ZERO
 var _drops: Array[Dictionary] = []
 var _flames: Array[Node3D] = []
 var _flags: Array[Dictionary] = []
@@ -101,11 +103,35 @@ var _flame_entries: Array[Dictionary] = []
 ## and then somewhere over the rect, the land lit white. `smoke`: [{"at": [x, y] px, "height"
 ## units, "color", "count", "size"}]: puffs rising from a spot (a room's stove or lamp when no
 ## prop of its own smokes there). A flock may have a `size` (a bird's scale: small swallows, big
-## birds) and `rise` (units between one bird's height and the next). `fish`: [{"rect", "count",
+## birds), `wader` (folded neck, trailing legs, slow beats) and `rise` (units between birds).
+## `veils`: low to high, so a sheet always draws over the water and the one below it.
+## `fish`: [{"rect", "count",
 ## "height": [low, high], "color", "size"}]: small dark fish swimming back and forth (lakebottom2.c:
 ## 能模糊地看到顶外的小鱼游来游去).
 func configure(data: Dictionary) -> void:
 	add(data)
+	for scatter: Dictionary in data.get("veils", []):
+		var r: Array = scatter["rect"]
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(r[2]-r[0], r[3]-r[1]) / VoxelMapGeometry.UNIT
+		var mist := MeshInstance3D.new()
+		mist.name = "Veil%d" % _veils.size()
+		mist.position = VoxelMapGeometry.point(Vector2(r[0]+r[2], r[1]+r[3])*0.5, float(scatter["height"]))
+		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mist.mesh = plane
+		var sheet := ShaderMaterial.new()
+		# Water tiles sort by their own centres, which change order when turning.
+		sheet.render_priority = 1 + _veils.size()
+		sheet.shader = preload("res://presentation/voxel/shaders/drifting_veil.gdshader")
+		sheet.set_shader_parameter("sunlit", Color(String(scatter["color"])))
+		sheet.set_shader_parameter("moonlit", Color(String(scatter["night"])))
+		sheet.set_shader_parameter("opacity", float(scatter["opacity"]))
+		sheet.set_shader_parameter("speed", float(scatter["speed"]))
+		sheet.set_shader_parameter("dry", bool(scatter.get("dry", false)))
+		sheet.set_shader_parameter("morning", float(scatter.get("morning", 1.0)))
+		mist.material_override = sheet
+		add_child(mist)
+		_veils.append(sheet)
 
 ## More of the same after `configure` (a room's life adds what its use calls for: VoxelLife).
 func add(data: Dictionary) -> void:
@@ -119,13 +145,22 @@ func add(data: Dictionary) -> void:
 			bird.scale = Vector3.ONE*float(flock.get("size",1.0))
 			var color: String = String(flock.get("color","3b332c"))
 			shapes.box(bird,Vector3.ZERO,Vector3(0.16,0.12,0.42),color)
+			var wader: bool = flock.get("wader",false)
+			if wader:
+				shapes.box(bird,Vector3(0,0.05,0.18),Vector3(0.13,0.16,0.13),color)
+				shapes.box(bird,Vector3(0,0.13,0.26),Vector3(0.10,0.09,0.19),color)
+				shapes.box(bird,Vector3(0,0.12,0.43),Vector3(0.036,0.037,0.19),"e3a328")
 			var wings: Array[Node3D] = []
 			for side: float in [-1.0,1.0]:
 				var wing := Node3D.new()
 				bird.add_child(wing)
 				shapes.box(wing,Vector3(side*0.32,0,0),Vector3(0.6,0.04,0.24),color)
+				if wader:
+					shapes.tilted_box(bird,Vector3(side*0.047,-0.033,-0.34),Vector3(0.026,0.03,0.46),"473c35",Vector3(-0.1,-0.06*side,0))
+					for j: int in 3:
+						shapes.box(wing,Vector3(side*(0.55+0.09*j),-0.016*j,-0.08-0.06*j),Vector3(0.108,0.035,0.34-j*0.045),color)
 				wings.append(wing)
-			_birds.append({"node":bird,"wings":wings,"centre":Vector3(float(at[0])/32.0,float(flock.get("height",7.0))+i*float(flock.get("rise",0.6)),float(at[1])/32.0),
+			_birds.append({"node":bird,"wings":wings,"beat":4.6+i*0.15 if wader else 9.0,"centre":Vector3(float(at[0])/32.0,float(flock.get("height",7.0))+i*float(flock.get("rise",0.6)),float(at[1])/32.0),
 				"radius":float(flock.get("radius",160))/32.0*(0.7+0.15*i),"speed":0.35+0.07*i,"phase":index*1.7+i*2.3})
 		index += 1
 	for cloud: Dictionary in data.get("dust",[]):
@@ -478,7 +513,7 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 			var shape := part as GeometryInstance3D
 			if shape.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				continue
-			parts.append([shape,shape.cast_shadow])
+			parts.append([shape,shape.cast_shadow,shape.visible])
 			if shape is Label3D:
 				continue
 			var copy := shape.duplicate(0) as GeometryInstance3D
@@ -493,7 +528,13 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 		flag["parts"] = parts
 	(flag["twin"] as Node3D).visible = still
 	for entry: Array in flag["parts"]:
-		(entry[0] as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if still else entry[1]
+		var part := entry[0] as GeometryInstance3D
+		if entry[1] == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			# Occlusion gives the cloth a separate caster. OFF would turn it
+			# into a second visible surface over the cutaway.
+			part.visible = not still and entry[2]
+		else:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if still else entry[1]
 	return true
 
 ## A drop falling from `height` onto the floor at a (local) point, every few seconds:
@@ -637,8 +678,15 @@ func _fly_pose(fly: Dictionary) -> Transform3D:
 	var glow: float = 0.4+0.6*maxf(0.0,sin(clock*2.7+float(fly["phase"])*3.0))
 	return Transform3D(Basis.from_scale(Vector3.ONE*glow),at)
 
-func advance(delta: float) -> void:
+func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
+	if not _veils.is_empty():
+		# Integrate speed, so that a turn of the wind does not jump the mist.
+		_travel += wind_heading * (0.19 + wind_blow) * delta
+		for sheet: ShaderMaterial in _veils:
+			sheet.set_shader_parameter("travel", _travel)
+			sheet.set_shader_parameter("clock", clock)
+			sheet.set_shader_parameter("air", Vector4(night, dawn, rain, wind_blow))
 	_watch()
 	_refresh_near()
 	for bird: Dictionary in _birds:
@@ -647,7 +695,7 @@ func advance(delta: float) -> void:
 		var radius: float = bird["radius"]
 		node.position = bird["centre"]+Vector3(cos(t)*radius,sin(t*0.7)*0.4,sin(t)*radius)
 		node.rotation.y = -t
-		var flap: float = sin(clock*9.0+float(bird["phase"]))*0.55 if fposmod(t,6.0)<2.2 else 0.12
+		var flap: float = sin(clock*float(bird["beat"])+float(bird["phase"]))*0.55 if fposmod(t,6.0)<2.2 else 0.12
 		(bird["wings"][0] as Node3D).rotation.z = flap
 		(bird["wings"][1] as Node3D).rotation.z = -flap
 	var daylight: bool = night < 0.5
