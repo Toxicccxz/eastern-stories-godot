@@ -6,8 +6,9 @@ extends CanvasLayer
 ## autosave of this character, go back to it (回到上次自动存档; DECISIONS「减轻死亡」). The
 ## return to life (d/death's reincarnate()) is told as a short notice.
 ## Native (前两小时 A/B; DECISIONS「开场卡片」「新手链与当前目标」): the same card shows a
-## text the game puts up (show_card(): the opening's theme story, 拜师) with 继续, world
+## text the game puts up (the opening scroll or a 拜师 notice) with 继续, world
 ## time held under it (hold_world_time) until the player goes on; a death takes its place.
+const OpeningScroll := preload("res://ui/world/opening_scroll.gd")
 const REVIVED_NOTICE_SECONDS: float = 4.0
 ## Each line past the first two of that notice keeps it up this much longer.
 const NOTICE_LINE_SECONDS: float = 1.5
@@ -43,7 +44,8 @@ var _reincarnations_told: int = -1
 ## dim_fade_ms (DECISIONS「响应性」), not at once.
 var _dark_for: float = 0.0
 ## The cards waiting (show_card()), the one shown first.
-var _cards: Array[String] = []
+var _cards: Array[Card] = []
+var _opening: OpeningScroll
 var _card_held: bool = false
 ## The card's panel showed last frame: hidden under the shell's pause and shown again, 继续
 ## takes the focus back (the pause's own focus went with it).
@@ -53,6 +55,15 @@ var _panel_was_shown: bool = false
 var _corpse_guarded: bool = false
 ## The corpse holds something (what the player wields and wears stays on them).
 var _corpse_holds: bool = true
+
+
+class Card:
+	var text: String
+	var opening: OpeningDefinition
+
+	func _init(value: String, story: OpeningDefinition = null) -> void:
+		text = value
+		opening = story
 
 
 func configure(session: WorldSessionController) -> void:
@@ -108,13 +119,15 @@ func _ready() -> void:
 
 
 func text() -> String:
+	if visible and _opening != null:
+		return OpeningDefinition.card_text(_cards[0].opening)
 	return _text.text if visible else ""
 
 
 ## Puts `card_text` up with 继续 once nothing else covers the world; several wait in turn.
 func show_card(card_text: String) -> void:
 	if not card_text.strip_edges().is_empty():
-		_cards.append(card_text)
+		_cards.append(Card.new(card_text))
 
 
 ## A card of the game's own (not a death) is up.
@@ -168,7 +181,7 @@ func _process(delta: float) -> void:
 		_:
 			if _session.opening_card_due():
 				_session.take_opening_card()
-				show_card(OpeningDefinition.card_text(GameContent.catalog().opening()))
+				_cards.append(Card.new("", GameContent.catalog().opening()))
 			if not _cards.is_empty():
 				_show_card(_cards[0])
 				return
@@ -190,10 +203,14 @@ func _show(value: String, can_continue: bool, blocking: bool, width: float = DEA
 	if not can_continue:
 		_to_autosave.visible = false
 	_fit(width)
+	_present(_panel, _continue, can_continue, blocking)
+
+
+func _present(panel: Control, proceed: Button, can_continue: bool, blocking: bool) -> void:
 	# The shell's question over the card stands alone.
-	_panel.visible = _world_has_focus()
-	var reappeared: bool = _panel.visible and not _panel_was_shown
-	_panel_was_shown = _panel.visible
+	panel.visible = _world_has_focus()
+	var reappeared: bool = panel.visible and not _panel_was_shown
+	_panel_was_shown = panel.visible
 	# Keys and pad answer 继续 with Enter / A (owner, gamepad support): the controls under
 	# the dim are out of reach. The shell's question over the card keeps the keys. A card
 	# takes the focus as it comes up, back from the pause, or when nothing has it; not every
@@ -202,18 +219,36 @@ func _show(value: String, can_continue: bool, blocking: bool, width: float = DEA
 	var wanted: bool = blocking or (_card_held and (reappeared or focused == null) and not _menu_open())
 	# On the death card 回到上次自动存档 takes it when it is there (DECISIONS「死前存档」): 继续 is
 	# chosen, not pressed by a reflex.
-	if can_continue and wanted and is_inside_tree() and _world_has_focus() and focused not in [_continue, _to_autosave]:
-		(_to_autosave if _to_autosave.visible else _continue).grab_focus()
+	if can_continue and wanted and is_inside_tree() and _world_has_focus() and focused not in [proceed, _to_autosave]:
+		(_to_autosave if _to_autosave.visible else proceed).grab_focus()
 	_dim.color.a = 0.72 if blocking else 0.0
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP if blocking else Control.MOUSE_FILTER_IGNORE
 
 
 ## The game's own card: wider, with 继续, world time held while it is up.
-func _show_card(value: String) -> void:
+func _show_card(card: Card) -> void:
 	_to_autosave.visible = false
 	# The focus goes to 继续 once, as the card comes up: the pause panel over it keeps its own.
 	var first: bool = not _card_held
-	_show(value, true, first, CARD_WIDTH)
+	if card.opening != null:
+		if first:
+			_panel.hide()
+			_opening = OpeningScroll.new()
+			_dim.add_child(_opening)
+			_opening.fill(card.opening, _continue.text)
+			_opening.proceed.pressed.connect(go_on)
+			# The title still covers the first frames of play. Only the animation waits
+			# for it, so a quick Enter can go on immediately as before.
+			var shell: Node = _shell()
+			var title := shell.get_node_or_null(^"TitleScreen") as TitleScreen if shell != null else null
+			if title != null and title.visible and title.entering():
+				title.visibility_changed.connect(_opening.unfold, CONNECT_ONE_SHOT)
+			else:
+				_opening.unfold()
+		visible = true
+		_present(_opening, _opening.proceed, true, first)
+	else:
+		_show(card.text, true, first, CARD_WIDTH)
 	_dim.color.a = 0.72
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	if first:
@@ -256,6 +291,10 @@ func _text_height(width: float) -> float:
 
 
 func _release_card() -> void:
+	if _opening != null:
+		_opening.hide()
+		_opening.queue_free()
+		_opening = null
 	if _card_held:
 		_card_held = false
 		_session.release_world_time(CARD_HOLD)
