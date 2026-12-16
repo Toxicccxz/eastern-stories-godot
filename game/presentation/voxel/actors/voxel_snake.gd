@@ -5,11 +5,15 @@ extends Node3D
 ## the other figures; banded colours, belly and an optional crest (the serpent's 肉瘤)
 ## from the look.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Dragon = preload("res://presentation/voxel/actors/voxel_dragon.gd")
 var colors: Array = ["2b2a26","3a3833","23221f"]
 var belly: String = "8a7f62"
 var bands: String = ""
 var crest: String = ""
 var rear: bool = false
+var dragon: bool = false
+var fallen: bool = false
+var _dragon: Dragon
 var segments_count: int = 10
 var clock: float = 0.0
 var walking: bool = false
@@ -17,6 +21,13 @@ var _segments: Array[Node3D] = []
 var _tongue: Node3D
 
 func _ready() -> void:
+	if dragon:
+		# Each figure is its actor's first child. Take the phase from the actor instead.
+		clock = float(get_parent().get_index())*2.4
+		_dragon = Dragon.new()
+		_dragon.build(self, colors, belly, bands, crest, fallen)
+		_process(0.0)
+		return
 	clock = float(get_index())*1.37
 	var s := Shapes.new()
 	for i: int in segments_count:
@@ -42,7 +53,27 @@ func _ready() -> void:
 		s.tilted_box(_tongue,Vector3(side*0.015,0,0.06),Vector3(0.015,0.012,0.12),"c43a32",Vector3(0,side*0.25,0))
 	s.flush()
 
+func dragon_head() -> Vector3:
+	return _dragon.head_position() if _dragon != null else global_position
+
+
+## A dragon folds down over its coils. Wake at the same phase of the stroke.
+func set_downed(value: bool) -> void:
+	if _dragon == null or fallen == value:
+		return
+	fallen = value
+	_dragon.pose(clock, walking, 0.0, fallen)
+	set_process(not fallen)
+
+
 func _process(delta: float) -> void:
+	if _dragon != null:
+		# Remains are posed once with delta zero after their clock is seeded.
+		if fallen and delta > 0.0:
+			return
+		clock += delta*(1.7 if walking else 1.0)
+		_dragon.pose(clock, walking, delta, fallen)
+		return
 	clock += delta*(3.0 if walking else 1.0)
 	for i: int in _segments.size():
 		var z: float = 0.2-i*0.17

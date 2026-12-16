@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Surface wear follows the authored ground types; collision remains in the 2D map.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const GLACIER = preload("res://presentation/voxel/shaders/glacier.gdshader")
 var shapes: Shapes
 var parent: Node3D
 var foliage: VoxelFoliage
@@ -605,15 +606,61 @@ func paddy(cell: Vector2i, p: Vector3, style: Dictionary) -> void:
 		if rng.randf() < 0.92:
 			foliage.plant(p+Vector3(-0.125+shoot*0.25+rng.randf_range(-0.02,0.02),-0.02,rng.randf_range(-0.03,0.03)),0,lerpf(float(sizes[0]),float(sizes[1]),age)*rng.randf_range(0.92,1.08),rng.randf()*TAU)
 
+## The ice over the lake's rock. Only cells the terrain actually laid are in
+## the sheet, so its frost follows the shores of pools and the feet of cliffs.
+const CORNERS: Array[Vector2i] = [Vector2i(-8,-8),Vector2i(8,-8),Vector2i(8,8),Vector2i(-8,8)]
+var _ice_corners: Dictionary[Vector2i,int] = {}
+var _sheets: Dictionary[Array,Array] = {}
+
 ## 玄冰 (layout `ground`, style "ice"; lakebottom1.c: 冰的色泽纯正洁白): a floor of ice, polished by
 ## nothing but cold, pale in broad patches, frost in specks and hair cracks running through it.
 func ice(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	if style.get("glacier",false):
+		if not _sheets.has(colors):
+			_sheets[colors] = []
+		_sheets[colors].append(cell)
+		for offset: Vector2i in CORNERS:
+			var corner := cell+offset
+			_ice_corners[corner] = _ice_corners.get(corner,0)+1
+		return
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
 	shapes.box(parent,p-Vector3(0,0.06,0),Vector3(0.5,0.12,0.5),tint+":gloss")
 	if rng.randf() < float(style.get("cracks",0.14)):
 		shapes.tilted_box(parent,p+Vector3(rng.randf_range(-0.1,0.1),0.006,rng.randf_range(-0.1,0.1)),Vector3(rng.randf_range(0.3,0.6),0.004,0.016),String(style.get("crack","a8c8d8")),Vector3(0,rng.randf()*TAU,0))
 	if rng.randf() < float(style.get("frost",0.3)):
 		shapes.box(parent,p+Vector3(rng.randf_range(-0.2,0.2),0.008,rng.randf_range(-0.2,0.2)),Vector3(rng.randf_range(0.06,0.16),0.012,rng.randf_range(0.06,0.14)),String(style.get("frost_color","f4fbff")))
+
+## One opaque surface per palette (deep ice, clear ice, frost). Neighbouring
+## cells share corners, including the weight of the rim. UV is in map metres.
+func finish_glacier() -> void:
+	for colors: Array in _sheets:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_normal(Vector3.UP)
+		var indices: Dictionary[Vector2i,int] = {}
+		for cell: Vector2i in _sheets[colors]:
+			for i: int in [0,1,2,0,2,3]:
+				var corner := cell+CORNERS[i]
+				if not indices.has(corner):
+					indices[corner] = indices.size()
+					var at := _point(corner)
+					surface.set_uv(Vector2(at.x,at.z))
+					surface.set_color(Color.WHITE if _ice_corners[corner]<4 else Color.BLACK)
+					surface.add_vertex(at)
+				surface.add_index(indices[corner])
+		var material := ShaderMaterial.new()
+		material.shader = GLACIER
+		material.set_shader_parameter("deep_ice",Color(String(colors[0])))
+		material.set_shader_parameter("clear_ice",Color(String(colors[colors.size()/2])))
+		material.set_shader_parameter("frost",Color(String(colors[-1])))
+		var sheet := MeshInstance3D.new()
+		sheet.name = "Glacier"
+		sheet.mesh = surface.commit()
+		sheet.material_override = material
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(sheet)
+	_sheets.clear()
+	_ice_corners.clear()
 
 ## Loose ground on a wild map (layout `ground`, style "scree"): a tile in broad tint
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.

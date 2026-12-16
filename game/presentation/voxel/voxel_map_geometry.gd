@@ -3,6 +3,7 @@ extends Node3D
 
 ## Visual geometry only. The authored TileMapLayer remains the collision authority.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Furniture = preload("res://presentation/voxel/props/voxel_furniture.gd")
 const Fixtures = preload("res://presentation/voxel/props/voxel_fixtures.gd")
 const TradeProps = preload("res://presentation/voxel/props/voxel_trade_props.gd")
@@ -323,7 +324,15 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		if prop["kind"]=="lantern_string" and prop.has("posts"):
 			strings.append(prop)
 			continue
-		_prop(prop)
+		# Mark the ice where the interaction actually is. A static atlas
+		# without bound areas needs no close-up engraving.
+		if prop.has("on_landmark"):
+			var area: Area2D = map.landmark_areas.get(StringName(prop["on_landmark"]))
+			if area != null:
+				var local := map.to_local(area.global_position)
+				_prop(prop.merged({"at":[local.x,local.y]},true))
+		else:
+			_prop(prop)
 		await breathe()
 	for data: Dictionary in pieces:
 		life.dress(data)
@@ -620,6 +629,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			(sites[cluster] as Array).append(cell)
 		if foliage != null and not wall and (not indoor or kind in ["grass","forest","forest_floor"]):
 			_dress_ground(cell, p, kind, growth, cells)
+	ground.finish_glacier()
 	_plant_trees(sites)
 	await breathe()
 	# Indoor floors keep their cutaway plinth. Outdoors has only the finite,
@@ -633,6 +643,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		_dress_cliffs()
 		await breathe()
 	await water.build(self,cells,cliffs,shapes,rng,breathe,ambience)
+	if water_config.has("floes") and not water.levels.is_empty():
+		Prisms.new(shapes,water.root,water_config["floes"]).floes(water.levels)
 	await breathe()
 	if foliage != null:
 		for edge_cell: Vector2i in cells:
@@ -1049,6 +1061,8 @@ func _meadow(at: Vector2, kind: String) -> Dictionary:
 ## boulders and the odd stunted tree on the tops. The stones and trees are parented to the
 ## rock so they fade with it; grass tufts stay in the shared foliage (small, they hide nobody).
 func _dress_cliffs() -> void:
+	if cliffs.config.has("icicles"):
+		Prisms.new(shapes,cliffs.root,cliffs.config["icicles"]).fringe(cliffs)
 	var rock: Array = flora.get("outcrop_colors",["8a7b62","9b8a6d","7a6c57"])
 	var on_top: float = float(flora.get("cliff_tufts",0.18))
 	var tree_chance: float = float(flora.get("cliff_trees",0.0))
