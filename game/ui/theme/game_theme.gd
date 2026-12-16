@@ -3,13 +3,13 @@ extends Theme
 
 ## The interface's look (界面重做 / 像素界面, DECISIONS「界面样式」「像素界面」): old, used
 ## materials from UiBlocks in UiPalette's colours — ebony planks in chipped, iron-bound frames,
-## iron buttons with rust and hack marks, bronze gone green, worn red lacquer, torn paper —
+## wooden buttons with brass corners and gold thread, bronze gone green, worn red lacquer, torn paper —
 ## and every text in one pixel face. Controls take a type variation for their role instead of
 ## colours of their own:
 ##   labels   TitleLabel, HeadingLabel, MutedLabel, SmallLabel, WarningLabel, KeyCap
 ##   panels   PanelContainer (an iron-bound ebony panel), WellPanel (a recess), PlatePanel (a
 ##            lacquer name plate), ToastPanel (a small cracked board)
-##   buttons  Button (an iron plate that sinks when pressed), PrimaryButton (worn vermilion
+##   buttons  Button (a wood plaque that sinks when pressed), PrimaryButton (worn vermilion
 ##            lacquer), DangerButton (dark lacquer), ChipButton (bronze), RowButton (a list
 ##            row, a board only when chosen), SlotButton (an iron-banded board), ToggleButton
 ##            (a choice that stays chosen: lacquer while down), TabButton (a page's tab)
@@ -40,6 +40,7 @@ const PIXEL_SIZE: int = 36
 const PIXEL_STEP: int = 3
 const BODY_SIZE: int = 18
 const SMALL_SIZE: int = 18
+const GoldThread := preload("res://ui/theme/gold_thread.gd")
 ## A button's text room: raised (three texels of edge and the shadow under its face) and
 ## pressed (the face two texels lower), the same height so nothing moves but the face.
 const BUTTON_PAD := Vector4(16, 6, 16, 9)
@@ -149,7 +150,7 @@ func _init() -> void:
 	_label(&"KeyCap", UiPalette.INK, BODY_SIZE)
 	set_stylebox("normal", &"KeyCap", _mat(KIND.BONE, UiPalette.BONE_TILE, UiPalette.BONE_TILE_SIDE, 12, 10, 4, 2, 31, Vector4(6, 1, 6, 4), false))
 	_panels()
-	_buttons(&"Button", KIND.IRON, UiPalette.IRON, UiPalette.IRON_SIDE, UiPalette.BONE, 41)
+	_wood_buttons(&"Button")
 	_variation(&"PrimaryButton", &"Button")
 	_buttons(&"PrimaryButton", KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, Color("ffe9c2"), 43)
 	_variation(&"DangerButton", &"Button")
@@ -161,7 +162,7 @@ func _init() -> void:
 	_buttons(&"HudChipButton", KIND.BRONZE, UiPalette.BRONZE, UiPalette.BRONZE_SIDE, UiPalette.BONE, 53, HUD_CHIP_PAD, HUD_CHIP_SUNK_PAD)
 	# A choice that stays chosen (性别): chosen, it is lacquer and stays down.
 	_variation(&"ToggleButton", &"Button")
-	_buttons(&"ToggleButton", KIND.IRON, UiPalette.IRON, UiPalette.IRON_SIDE, UiPalette.BONE, 41)
+	_wood_buttons(&"ToggleButton")
 	var chosen: StyleBox = _plate(KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 1, 2, 43, SUNK_PAD)
 	set_stylebox("pressed", &"ToggleButton", chosen)
 	set_stylebox("hover_pressed", &"ToggleButton", chosen)
@@ -224,6 +225,32 @@ func _panels() -> void:
 	set_stylebox("panel", &"PlatePanel", _mat(KIND.LACQUER, UiPalette.LACQUER, UiPalette.LACQUER_SIDE, 32, 18, 5, 3, 61, Vector4(12, 4, 12, 9), true, 0, true))
 	_variation(&"ToastPanel", &"PanelContainer")
 	set_stylebox("panel", &"ToastPanel", _mat(KIND.WOOD, UiPalette.EBONY.lerp(UiPalette.INK, 0.3), UiPalette.EBONY_SIDE, 64, 20, 5, 2, 67, Vector4(12, 7, 12, 10)))
+
+
+## 金线木牌. Toggle buttons keep their latched lacquer face. The dropdown reserves its
+## arrow space below, without changing the button's hit area or label size.
+func _wood_buttons(kind_name: StringName) -> void:
+	var normal := _wood_plate(UiPalette.BUTTON_WOOD, UiPalette.BUTTON_SIDE, false)
+	var pressed := _wood_plate(UiPalette.BUTTON_SUNK, UiPalette.BUTTON_SIDE, true)
+	set_stylebox("normal", kind_name, normal)
+	set_stylebox("hover", kind_name, normal)
+	set_stylebox("pressed", kind_name, pressed)
+	set_stylebox("hover_pressed", kind_name, pressed)
+	set_stylebox("disabled", kind_name, _wood_plate(UiPalette.BUTTON_WOOD.lerp(UiPalette.INK, 0.55), UiPalette.EBONY_SIDE, false))
+	set_stylebox("focus", kind_name, UiBlocks.rim())
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		set_color(state, kind_name, UiPalette.BUTTON_TEXT if state == "font_color" else UiPalette.BUTTON_LIT)
+	set_color("font_disabled_color", kind_name, UiPalette.MUTED)
+	set_color("font_shadow_color", kind_name, Color(UiPalette.EBONY_SIDE, 0.5))
+	set_constant("shadow_offset_y", kind_name, 1)
+	set_font_size("font_size", kind_name, BODY_SIZE)
+
+
+func _wood_plate(face: Color, side: Color, pressed: bool) -> PixelBox:
+	var spec := UiBlocks.spec(KIND.WOOD, face, side, 80, 20, 5, 1 if pressed else 3, 41)
+	spec.single_plank = true
+	spec.sunk = 2 if pressed else 0
+	return UiBlocks.fill_material(GoldThread.new(), spec, SUNK_PAD if pressed else BUTTON_PAD)
 
 
 func _buttons(kind_name: StringName, kind: int, top: Color, side: Color, text: Color, seed: int, pad: Vector4 = BUTTON_PAD, sunk_pad: Vector4 = SUNK_PAD) -> void:
@@ -487,7 +514,7 @@ func _fields() -> void:
 
 
 func _option_button() -> void:
-	_buttons(&"OptionButton", KIND.IRON, UiPalette.IRON, UiPalette.IRON_SIDE, UiPalette.BONE, 113)
+	_wood_buttons(&"OptionButton")
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var style: StyleBox = get_stylebox(state, &"OptionButton").duplicate() as StyleBox
 		style.content_margin_right = 34
