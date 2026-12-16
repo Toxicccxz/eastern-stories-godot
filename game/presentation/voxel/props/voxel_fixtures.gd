@@ -3,6 +3,8 @@ extends RefCounted
 ## Fittings and decor that block nothing (lamps, windows, rugs, signs, stairs) or that the
 ## street layout places (boards, stone lions, flagpoles). Same materials and batching.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
+const PaperWindow = preload("res://presentation/voxel/props/voxel_paper_window.gd")
 var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
@@ -221,6 +223,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				var z: float = cos(i*4.31)*d*0.43
 				s.tilted_box(root,Vector3(x,0.02+(i%3)*0.007,z),Vector3(0.035,0.014,0.20+(i%4)*0.07),"a49667" if i%2 else "b6aa7a",Vector3(0,i*0.91,0))
 		"rug":
+			if data.has("weave"):
+				Textiles.carpet(s,root,data,w,d)
+				return true
 			var cloth: String = String(data.get("cloth","883f3f"))
 			var border: String = String(data.get("border","bd9d62"))
 			s.box(root,Vector3(0,0.018,0),Vector3(w,0.028,d),cloth)
@@ -261,6 +266,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# `leaf`/`trim`: a door of another make (晚月庄's bronze door, its pale green arch door).
 			# As wide as its doorway (a hall's 128 px one), never narrower than a 64 px one's.
 			var wide: float = maxf(1.8,w-0.2)
+			if data.get("seal",false):
+				_seal(wide)
 			s.box(root,Vector3(0,1.25,0),Vector3(wide,2.5,0.2),String(data.get("leaf","a34736")))
 			s.box(root,Vector3(0,2.58,0),Vector3(wide+0.2,0.12,0.3),"d5b37b")
 			for x: float in [-wide/2+0.11,wide/2-0.11]:
@@ -298,6 +305,10 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,0.35+i*0.15,d*0.4-i*d*0.25),Vector3(0.10,0.7+i*0.3,0.10),String(colors[1]))
 				s.tilted_box(root,Vector3(x,0.95,0),Vector3(0.12,0.12,d*1.04),String(colors[2]),Vector3(0.4,0,0))
 		"window":
+			if data.get("paper_lattice",false) and not data.get("shut",false) and not data.has("open_view"):
+				PaperWindow.draw(s,root,ambience,w)
+				_window_light()
+				return true
 			s.box(root,Vector3(0,2,0),Vector3(w,1.65,0.18),"745438")
 			s.box(root,Vector3(0,2,0.10),Vector3(w-0.18,1.46,0.04),"a4b7af")
 			for x: int in 5:
@@ -324,16 +335,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(leaf*(w/4-0.02),2,0.19),Vector3(w/2-0.06,1.5,0.05),"6e5038")
 				s.box(root,Vector3(0,2,0.23),Vector3(w-0.1,0.08,0.04),"4a3626")
 				return true
-			var light := SpotLight3D.new()
-			light.position = Vector3(0,2.4,0.40)
-			light.rotation_degrees = Vector3(-35,180,0)
-			light.light_color = Color("e1d7ae")
-			light.spot_range = 9.0
-			light.spot_angle = 52
-			light.spot_attenuation = 0.75
-			light.set_meta("day_energy",1.2)
-			light.set_meta("night_energy",0.10)
-			root.add_child(light)
+			_window_light()
 		"stairwell":
 			# A real recess in the floor; entering still uses the authored 2D portal.
 			s.box(root,Vector3(0,-1.30,0),Vector3(w,0.12,d),"302b26")
@@ -375,6 +377,11 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			glow.set_meta("night_energy",1.2)
 			root.add_child(glow)
 		"runner":
+			if data.has("petals"):
+				Textiles.scatter(s,root,ambience,w,d,String(data["petals"]))
+			if data.has("weave"):
+				Textiles.carpet(s,root,data,w,d)
+				return true
 			s.box(root,Vector3(0,0.018,0),Vector3(w,0.028,d),String(data.get("cloth","485f61")))
 			for z: float in [-d*0.44,d*0.44]:
 				s.box(root,Vector3(0,0.036,z),Vector3(w,0.008,0.06),"bca270")
@@ -383,6 +390,17 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# words wrap within the board (`wrap`: true).
 			var y: float = float(data.get("height",1.7))
 			var tall: float = float(data.get("tall",0.9))
+			if data.get("bracket",false):
+				# A projecting board keeps its own support even when the near wall is cut.
+				# The anchor is the wall. Cantilever the sign entirely into the room.
+				root.translate_object_local(Vector3(-w*0.5-0.66,0,0))
+				s.box(root,Vector3(0.08,y+tall*0.5+0.32,0),Vector3(w+0.54,0.14,0.17),"572d22")
+				s.box(root,Vector3(w*0.5+0.1,y*0.5+0.38,0),Vector3(0.15,y+0.76,0.17),"492622")
+				s.tilted_box(root,Vector3(w*0.5-0.26,y+0.43,-0.17),Vector3(1.1,0.095,0.12),"714020",Vector3(0,0,-0.78))
+				for side: float in [-1.0,1.0]:
+					s.box(root,Vector3(side*w*0.34,y+tall*0.5+0.14,0),Vector3(0.046,0.32,0.064),"edb862")
+					s.box(root,Vector3(side*w*0.465,y,0.08),Vector3(0.047,tall-0.1,0.025),"bf8238")
+					s.box(root,Vector3(side*w*0.49,y-tall*0.5-0.21,0),Vector3(0.08,0.39,0.08),"ba2e20")
 			s.box(root,Vector3(0,y,0),Vector3(w,tall,0.12),String(data.get("board","463b2d")))
 			if data.has("frame"):
 				s.box(root,Vector3(0,y,-0.02),Vector3(w+0.14,tall+0.14,0.1),String(data["frame"]))
@@ -620,6 +638,46 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+func _window_light() -> void:
+	var light := SpotLight3D.new()
+	light.position = Vector3(0,2.4,0.40)
+	light.rotation_degrees = Vector3(-35,180,0)
+	light.light_color = Color("e1d7ae")
+	light.spot_range = 9.0
+	light.spot_angle = 52
+	light.spot_attenuation = 0.75
+	light.set_meta("day_energy",1.2)
+	light.set_meta("night_energy",0.10)
+	root.add_child(light)
+
+func _seal(w: float) -> void:
+	# White light spills through the frame around bronze ring pulls.
+	for side: float in [-1.0,1.0]:
+		var x := side*(w*0.5+0.13)
+		s.box(root,Vector3(x,1.43,0),Vector3(0.14,2.86,0.28),"521925")
+		for h: float in [0.24,2.47,2.85]:
+			s.box(root,Vector3(x,h,0),Vector3(0.23,0.095,0.34),"c8954f")
+		var plate := Vector3(0.19*side,1.24,0.15)
+		s.tilted_box(root,plate,Vector3(0.22,0.22,0.07),"c28c41",Vector3(0,0,PI*0.25))
+		for i: int in 10:
+			var angle := TAU*i/10.0
+			var loop := plate+Vector3(sin(angle)*0.098,cos(angle)*0.098-0.09,0.076)
+			s.tilted_box(root,loop,Vector3(0.069,0.035,0.034),"fad17f",Vector3(0,0,-angle))
+	s.box(root,Vector3(0,2.74,0),Vector3(w+0.65,0.16,0.47),"532021")
+	s.box(root,Vector3(0,2.84,0),Vector3(w+0.74,0.051,0.52),"b58544")
+	s.box(root,Vector3(0,0.048,0.16),Vector3(w,0.075,0.16),"f0fff6:glow")
+	var rim := MeshInstance3D.new()
+	var halo := QuadMesh.new()
+	halo.size = Vector2((w+0.06)/0.625,2.62/0.727)
+	rim.mesh = halo
+	rim.position = Vector3(0,1.31,0.192)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://presentation/voxel/shaders/door_halo.gdshader")
+	rim.material_override = mat
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(rim)
+
 
 ## High lattice lights. The paper is thin enough to read as backlit even
 ## when an eave or a row of suspended bells shades the lower wall.

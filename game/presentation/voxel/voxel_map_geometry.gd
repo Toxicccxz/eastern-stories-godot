@@ -348,6 +348,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		_prop(look)
 		await breathe()
 	life.finish(map,terrain_cells)
+	ground.finish_planks()
 	await breathe()
 	_critters(map,layout)
 	_plant_groves()
@@ -559,6 +560,13 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		if style.get("style","")=="void":
 			continue
 		var wood: bool = kind in ["floor_wood", "floor_shop", "blocked"] and indoor
+		if wood and kind == "blocked" and style.is_empty():
+			var floor_style := _ground_style(pos,"floor_wood")
+			if floor_style.get("style","") == "planks":
+				style = floor_style
+		if wood and style.get("style","") == "planks":
+			ground.plank(cell,style.get("colors",[]))
+			continue
 		var road: bool = kind in ["town_ground", "street", "floor_yard", "rock"]
 		var wall: bool = kind in ["wall", "wall_wood", "shutter", "shop_front"]
 		var growth: float = meadow.get_noise_2d(pos.x, pos.y)
@@ -768,6 +776,8 @@ func low_wall(at: Vector2, left: bool = false) -> bool:
 	return false
 
 func _wall_cell(into: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
+	if indoor and height>3.3 and palette.has("beam"):
+		_cornice(into,p,height,horizontal,String(palette["beam"]))
 	if _wall_rects.size() != wall_looks.size():
 		_wall_rects.clear()
 		for look: Dictionary in wall_looks:
@@ -988,6 +998,20 @@ func _brick_cornice(wall: Node3D, p: Vector3, height: float, horizontal: bool, c
 		shapes.box(wall,p+Vector3.UP*(height*0.5),Vector3(0.59,height,0.59),beam)
 		for y: float in [0.26,0.4,height-0.57]:
 			shapes.box(wall,p+Vector3.UP*y,Vector3(0.63,0.055,0.63),stud)
+
+## The beam and its projecting timber brackets belong to the high wall,
+## so that switching sides takes them away with the wall below.
+func _cornice(walls: Node3D, p: Vector3, h: float, horizontal: bool, wood: String) -> void:
+	var beam := p+Vector3.UP*(h-0.06)
+	shapes.box(walls,beam,Vector3(0.50,0.23,0.64) if horizontal else Vector3(0.64,0.23,0.50),wood)
+	shapes.box(walls,beam-Vector3.UP*0.13,Vector3(0.50,0.033,0.58) if horizontal else Vector3(0.58,0.033,0.50),"b57944")
+	var along := p.x if horizontal else p.z
+	if posmod(roundi((along-0.25)*32),128)!=0:
+		return
+	shapes.box(walls,beam-Vector3.UP*0.33,Vector3(0.32,0.52,0.68) if horizontal else Vector3(0.68,0.52,0.32),wood)
+	shapes.box(walls,beam-Vector3.UP*0.22,Vector3(0.98,0.105,0.78) if horizontal else Vector3(0.78,0.105,0.98),"834129")
+	shapes.box(walls,beam-Vector3.UP*0.48,Vector3(0.59,0.094,0.72) if horizontal else Vector3(0.72,0.094,0.59),"b67539")
+
 
 func _interior_wall(walls: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
 	# These reliefs stay within the existing wall thickness and add no obstacle.
