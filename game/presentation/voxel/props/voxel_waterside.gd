@@ -11,6 +11,7 @@ var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
+var water: VoxelWater
 var data: Dictionary
 ## Unpaired bows and posts in the same batch. Positions only, in their
 ## common parent's space. The two props may arrive in either order.
@@ -35,12 +36,72 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"water_steps": _water_steps(w,d)
 		"far_shore": _far_shore(w,d)
 		"koi": _koi(w,d)
+		"lotus_lamp": _lotus_lamp(w)
 		"snail_shells": _snail_shells(w,d)
 		"lake_gleam": _lake_gleam(w,d)
 		"distant_figures": _distant_figures(w,d)
 		_:
 			return false
 	return true
+
+## A folded paper light adrift between the pads. The flame and its reflection
+## ride the same current, with just the cup rocking on top of it.
+func _lotus_lamp(w: float) -> void:
+	var pos := Vector2(root.position.x,root.position.z)*VoxelMapGeometry.UNIT
+	var cell := Vector2i((pos/16.0).floor())*16+Vector2i(8,8)
+	if water == null or not water.levels.has(cell):
+		return
+	var float_root := Node3D.new()
+	root.add_child(float_root)
+	float_root.position.y = water.levels[cell]-root.position.y
+	var cup := Node3D.new()
+	float_root.add_child(cup)
+	var paper: Array = data.get("paper",["b02e3a","ef705c","ffc386"])
+	var phase := pos.x*0.37+pos.y*0.56
+	var size := clampf(w,0.6,1.1)
+	cup.scale = Vector3.ONE*size
+	for i: int in 8:
+		var a := i*TAU/8.0+phase
+		var ray := Vector3(sin(a),0,cos(a))
+		s.tilted_box(cup,ray*0.22+Vector3.UP*0.062,Vector3(0.218,0.052,0.39),"7e4536",Vector3(0,a,0))
+		s.tilted_box(cup,ray*0.295+Vector3.UP*0.19,Vector3(0.204,0.062,0.34),paper[i%2],Vector3(-0.69,a,0))
+		s.tilted_box(cup,ray*0.193+Vector3.UP*0.228,Vector3(0.13,0.068,0.33),paper[2],Vector3(-1.18,a,0))
+	s.box(cup,Vector3.UP*0.105,Vector3(0.29,0.12,0.29),"c17a32")
+	s.window(cup,Vector3.UP*0.27,Vector3(0.16,0.22,0.16))
+	s.box(cup,Vector3.UP*0.432,Vector3(0.07,0.11,0.07),"ffd88a")
+	var wick := OmniLight3D.new()
+	wick.light_color = Color(String(data.get("glow","ff874a")))
+	wick.light_energy = 0.0
+	wick.omni_range = 3.5
+	wick.position = Vector3.UP*0.57
+	wick.set_meta("night_energy",1.52)
+	wick.set_meta("flicker",0.085)
+	cup.add_child(wick)
+	var glow := LampReflection.new()
+	glow.lamp = wick
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE*3.0*size
+	glow.mesh = plane
+	glow.position.y = 0.022
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glow.paint.shader = preload("res://presentation/voxel/shaders/lantern_reflection.gdshader")
+	glow.paint.render_priority = 1
+	glow.paint.set_shader_parameter("hue",wick.light_color)
+	glow.material_override = glow.paint
+	float_root.add_child(glow)
+	if ambience != null:
+		ambience.drift(float_root,phase,0.29,0.0,0.009)
+		ambience.bob(cup,phase,0.028,0.085)
+
+
+class LampReflection extends MeshInstance3D:
+	var lamp: OmniLight3D
+	var paint := ShaderMaterial.new()
+
+	func _process(_delta: float) -> void:
+		visible = lamp.light_energy > 0.02
+		if visible:
+			paint.set_shader_parameter("power",lamp.light_energy)
 
 ## 东边岸上的渔夫似乎冲着你比比划划 (lake.c): small dark figures far along the shore, an arm up,
 ## stirring now and then; `count` of them.

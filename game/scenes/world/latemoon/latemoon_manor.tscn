@@ -1540,22 +1540,22 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(1128, 416)
-metadata/look = {"variant": 0, "scale": 1.1, "kind": "tree", "species": "plum"}
+metadata/look = {"variant": 0, "scale": 0.65, "kind": "tree", "species": "plum", "layered": true, "occludes": true, "colors": ["4e1424", "86203a", "ad1a3f", "d92d53", "ea4967", "f16a78", "ff9d9a", "ffdfbf"], "rotation": 12}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(1528, 416)
-metadata/look = {"variant": 1, "kind": "tree", "species": "plum"}
+metadata/look = {"variant": 1, "kind": "tree", "species": "plum", "layered": true, "occludes": true, "scale": 0.65, "colors": ["4e1424", "86203a", "ad1a3f", "d92d53", "ea4967", "f16a78", "ff9d9a", "ffdfbf"], "rotation": 12}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(1128, 784)
-metadata/look = {"variant": 2, "scale": 1.05, "kind": "tree", "species": "plum"}
+metadata/look = {"variant": 2, "scale": 0.65, "kind": "tree", "species": "plum", "layered": true, "occludes": true, "colors": ["4e1424", "86203a", "ad1a3f", "d92d53", "ea4967", "f16a78", "ff9d9a", "ffdfbf"], "rotation": 180}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]
 position = Vector2(1528, 784)
-metadata/look = {"variant": 3, "kind": "tree", "species": "plum"}
+metadata/look = {"variant": 3, "kind": "tree", "species": "plum", "layered": true, "occludes": true, "scale": 0.65, "colors": ["4e1424", "86203a", "ad1a3f", "d92d53", "ea4967", "f16a78", "ff9d9a", "ffdfbf"], "rotation": 180}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]
@@ -1580,22 +1580,22 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing28" type="Node2D" parent="Furnishings"]
 position = Vector2(1664, 456)
-metadata/look = {"kind": "table_row", "count": 3, "rotation": 90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
+metadata/look = {"kind": "table_row", "peonies": true, "count": 3, "rotation": 90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing29" type="Node2D" parent="Furnishings"]
 position = Vector2(1664, 752)
-metadata/look = {"kind": "table_row", "count": 4, "rotation": 90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
+metadata/look = {"kind": "table_row", "peonies": true, "count": 4, "rotation": 90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
 metadata/footprint = Vector2(32, 160)
 
 [node name="Furnishing30" type="Node2D" parent="Furnishings"]
 position = Vector2(2352, 456)
-metadata/look = {"kind": "table_row", "count": 3, "rotation": -90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
+metadata/look = {"kind": "table_row", "peonies": true, "count": 3, "rotation": -90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
 metadata/footprint = Vector2(32, 144)
 
 [node name="Furnishing31" type="Node2D" parent="Furnishings"]
 position = Vector2(2352, 752)
-metadata/look = {"kind": "table_row", "count": 4, "rotation": -90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
+metadata/look = {"kind": "table_row", "peonies": true, "count": 4, "rotation": -90, "colors": ["5a2e24", "6a3828", "4e2820"], "vase": "eeece4", "flowers": ["e8a0b4", "f2c0cc", "d87090"]}
 metadata/footprint = Vector2(32, 160)
 
 [node name="Furnishing32" type="Node2D" parent="Furnishings"]
@@ -2110,7 +2110,7 @@ metadata/footprint = Vector2(32, 112)
 
 [node name="Furnishing134" type="Node2D" parent="Furnishings"]
 position = Vector2(2488, 416)
-metadata/look = {"kind": "tree", "species": "crabapple", "variant": 1}
+metadata/look = {"kind": "tree", "species": "crabapple", "variant": 1, "layered": true, "occludes": true, "scale": 0.89, "colors": ["552232", "833042", "a43752", "c43f57", "eb5a74", "fa7c88", "ffabae", "ffe2cc"], "rotation": -33}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing135" type="Node2D" parent="Furnishings"]
@@ -2145,7 +2145,7 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing141" type="Node2D" parent="Furnishings"]
 position = Vector2(2752, 792)
-metadata/look = {"kind": "tree", "species": "apricot", "variant": 3, "scale": 0.85}
+metadata/look = {"kind": "tree", "species": "apricot", "variant": 3, "scale": 0.71, "layered": true, "occludes": true, "colors": ["63333d", "9b5550", "c9716a", "eb9284", "faa59a", "ffcbc0", "ffe7dc", "fff1ec"], "rotation": 145}
 metadata/footprint = Vector2(32, 48)
 
 [node name="Furnishing142" type="Node2D" parent="Furnishings"]

@@ -278,6 +278,7 @@ func _process(delta: float) -> void:
 	geometry.ambience.night = lighting.amount
 	geometry.ambience.camera = camera
 	geometry.ambience.lamp_shadows = lighting.lamp_shadow_count() > 0
+	geometry.ambience.observer = map.player_body.global_position
 	geometry.ambience.advance(delta, lighting.weights["dawn"], weather.amount if weather != null else 0.0)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
@@ -411,6 +412,13 @@ func _build() -> void:
 	for entry: Dictionary in geometry.occluders:
 		occlusion.register(entry["node"])
 		await geometry.breathe()
+	# A cutaway opens the view, not a hole in the shade over the seats.
+	# Keep the static shadow copies on the frame, outside the lifted roof.
+	for entry: Dictionary in geometry.cutaway_roofs:
+		var roof: Node3D = entry["node"]
+		for shadow: GeometryInstance3D in roof.find_children("*","GeometryInstance3D",true,false):
+			if shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				shadow.reparent(roof.get_parent(),true)
 	for shutter: Node3D in shutters.values()+opened.values():
 		occlusion.register(shutter, true)
 	if layout.has("street_life"):
@@ -2236,6 +2244,14 @@ func _update_occlusion() -> void:
 	var targets := PackedVector4Array()
 	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
 	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
+	# Open a pavilion as one piece when walking under its eaves. Keep the
+	# columns, seats, lights and any staged parent visible independently.
+	for entry: Dictionary in geometry.cutaway_roofs:
+		var canopy: Node3D = entry["node"]
+		var local := canopy.to_local(player)
+		var half: Vector2 = entry["half"]
+		var margin := 0.0 if canopy.visible else 0.24
+		canopy.visible = absf(local.x)>half.x+margin or absf(local.z)>half.y+margin
 	# Everyone on screen, not only those near the player: an opening that appeared only as a
 	# person came within a few steps popped in under the player's eyes (owner 2026-11-10).
 	var nearby: Array[Node3D] = []
