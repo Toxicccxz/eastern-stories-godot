@@ -298,6 +298,15 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	garden.ambience = ambience
 	household.ambience = ambience
 	life.prepare(self,map,layout)
+	# Read the furnishings before sowing the grass. Dress them at the usual
+	# point below so their own random stream and the terrain's stay unchanged.
+	var furnishings: Node = map.get_node_or_null("Furnishings")
+	var pieces: Array[Dictionary] = []
+	if furnishings != null:
+		for node: Node in furnishings.get_children():
+			pieces.append(furnishing(node as Node2D))
+	if foliage != null and flora.has("sward"):
+		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
 	for building: Dictionary in layout.get("buildings", []):
@@ -311,13 +320,10 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 			continue
 		_prop(prop)
 		await breathe()
-	var furnishings: Node = map.get_node_or_null("Furnishings")
-	if furnishings != null:
-		for node: Node in furnishings.get_children():
-			var data: Dictionary = furnishing(node as Node2D)
-			life.dress(data)
-			_prop(data)
-			await breathe()
+	for data: Dictionary in pieces:
+		life.dress(data)
+		_prop(data)
+		await breathe()
 	for string: Dictionary in strings:
 		var points: Array[Array] = []
 		for tie: String in string["posts"]:
@@ -329,7 +335,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		await breathe()
 	life.finish(map,terrain_cells)
 	await breathe()
-	_critters(layout)
+	_critters(map,layout)
 	_plant_groves()
 	# Split only batches exceeding Mobile's eight local omni lights. Making every
 	# street tile batch smaller needlessly multiplies draw calls away from doorways.
@@ -954,6 +960,9 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 	for shift: Vector2i in [Vector2i(-16,0),Vector2i(16,0),Vector2i(0,-16),Vector2i(0,16)]:
 		if (cells.get(cell+shift, "") in ["grass", "forest_floor", "forest", "boundary"]) != grassy:
 			roadside = true
+	if grassy and foliage.sward != null:
+		foliage.sward.scatter(foliage,cell,p,roadside,kind=="boundary")
+		return
 	var local: Dictionary = _flora_at(Vector2(cell))
 	var density: float = float(local.get("grass_density",0.72)) if grassy else (0.38 if roadside else 0.025)
 	density = float(local.get("density",{}).get(kind,density))
@@ -1157,7 +1166,7 @@ func _leaf_lands(at: Vector3) -> float:
 ## "scale"}]: they wander the open ground within their rect (walkable cells no building or
 ## furnishing stands on), presentation only (VoxelCritter). `penned`: a sty, every cell of the rect
 ## theirs though the 2D map blocks it (the pen is a blocked box: nobody walks in).
-func _critters(layout: Dictionary) -> void:
+func _critters(map: WorldMapController, layout: Dictionary) -> void:
 	var index: int = 0
 	# The terrain relabels a blocked box's cells as the ground around it (`_terrain`), so the
 	# furnishings' own boxes (every authored blocked prop) are kept out here.
@@ -1169,9 +1178,24 @@ func _critters(layout: Dictionary) -> void:
 	for spec: Dictionary in layout.get("critters",[]):
 		var a: Array = spec["rect"]
 		var rect := Rect2(a[0],a[1],a[2]-a[0],a[3]-a[1])
+		var kind: String = String(spec.get("kind","chicken"))
+		# Keep the grazing paths clear of people standing inside the pasture.
+		var people := PackedVector2Array()
+		if kind == "sheep":
+			for npc: NpcRuntimeState in map.npc_runtimes():
+				var body: WorldCharacterBody2D = map.runtime_body_for_character(npc.character_id)
+				if body != null and rect.grow(25.0).has_point(body.global_position):
+					people.append(body.global_position)
 		var open: Array[Vector2] = []
 		for cell: Vector2i in terrain_cells:
 			if not rect.has_point(Vector2(cell)):
+				continue
+			var occupied := false
+			for person: Vector2 in people:
+				if person.distance_squared_to(Vector2(cell)) < 25.0*25.0:
+					occupied = true
+					break
+			if occupied:
 				continue
 			if spec.get("penned",false):
 				open.append(Vector2(cell))
@@ -1187,7 +1211,6 @@ func _critters(layout: Dictionary) -> void:
 				open.append(Vector2(cell))
 		if open.is_empty():
 			continue
-		var kind: String = String(spec.get("kind","chicken"))
 		for i: int in int(spec.get("count",1)):
 			var critter := Critter.new()
 			critter.kind = kind
@@ -1196,6 +1219,8 @@ func _critters(layout: Dictionary) -> void:
 			critter.seed = Shapes.place_seed(int(a[0]),int(a[1]),index*31+i,9)
 			critter.speed = float(spec.get("speed",1.4 if kind=="dog" else 0.6 if kind in ["sheep","pig"] else 0.9))
 			critter.scale = Vector3.ONE*float(spec.get("scale",1.0))
+			if kind == "sheep":
+				critter.neighbours = critters
 			add_child(critter)
 			critters.append(critter)
 		index += 1

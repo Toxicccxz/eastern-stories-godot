@@ -238,12 +238,12 @@ layout_path = "res://data/guanbei/voxel/steppe.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(768, 192)
-metadata/look = {"kind": "cairn", "stones": 9, "colors": ["8a8a80", "9a9a90", "7a7a70", "a8a89c"]}
+metadata/look = {"kind": "cairn", "occludes": true, "ribbons": ["c24835", "3886a6", "e18062", "5a9bbd", "913b33", "285a82"], "stones": 9, "colors": ["8a8a80", "9a9a90", "7a7a70", "a8a89c"]}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(808, 192)
-metadata/look = {"kind": "banner", "cloth": "c84a3a", "pole": "6a5a48", "height": 3.0}
+metadata/look = {"kind": "banner", "occludes": true, "forked": true, "trim": "4980ac", "cloth": "c84a3a", "pole": "6a5a48", "height": 3.0}
 metadata/footprint = Vector2(16, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]

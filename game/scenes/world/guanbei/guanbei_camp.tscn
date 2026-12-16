@@ -304,32 +304,32 @@ layout_path = "res://data/guanbei/voxel/camp.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(304, 256)
-metadata/look = {"kind": "yurt", "felt": "e4ded0", "band": "8a3a2a", "door": "c8b890", "pattern": "cloud"}
+metadata/look = {"kind": "yurt", "occludes": true, "felt": "e4ded0", "band": "a33e2e", "door": "c8b890", "pattern": "cloud"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(528, 208)
-metadata/look = {"kind": "yurt", "felt": "c8c2b4", "band": "3a4a6a", "door": "a89878", "pattern": "deer"}
+metadata/look = {"kind": "yurt", "occludes": true, "felt": "c8c2b4", "band": "284f77", "door": "a89878", "pattern": "deer"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(784, 224)
-metadata/look = {"kind": "yurt", "felt": "d8d0c0", "band": "6a5a3a", "door": "8a7a5a", "patch": "9a8a6a"}
+metadata/look = {"kind": "yurt", "occludes": true, "felt": "d8d0c0", "band": "6a5a3a", "door": "8a7a5a", "patch": "9a8a6a"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(336, 688)
-metadata/look = {"kind": "yurt", "felt": "e8e2d4", "band": "a04a2a", "door": "d0c0a0", "pattern": "cloud", "height": 3.2}
+metadata/look = {"kind": "yurt", "occludes": true, "felt": "e8e2d4", "band": "a04a2a", "door": "d0c0a0", "pattern": "cloud", "height": 3.2}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(864, 704)
-metadata/look = {"kind": "yurt", "felt": "bcb6a8", "band": "4a3a2a", "door": "8a7a5a", "patch": "a09a8a"}
+metadata/look = {"kind": "yurt", "occludes": true, "felt": "bcb6a8", "band": "4a3a2a", "door": "8a7a5a", "patch": "a09a8a"}
 metadata/footprint = Vector2(96, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(616, 600)
-metadata/look = {"kind": "campfire", "range": 7.0}
+metadata/look = {"kind": "campfire", "embers": true, "range": 7.0}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
