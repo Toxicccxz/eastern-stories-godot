@@ -169,7 +169,7 @@ func _draw_pair() -> void:
 	mine.x -= 9.0 * knock
 	his.x -= 3.0 * knock
 	# TRANSLATORS: the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
-	_draw_seal(his, side, _marked, not _marked.is_empty(), tr("守势") if _guarding else "？", 1.0, true, knock)
+	_draw_seal(his, side, _marked, not _marked.is_empty(), tr("守势") if _guarding else tr("？"), 1.0, true, knock)
 	_draw_seal(mine, side, _lit, not _lit.is_empty(), "", maxf(_flip, 0.05), false)
 	if answer > 0 and not _compact:
 		# The red breathing round mine while it beats his.

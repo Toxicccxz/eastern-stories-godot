@@ -368,7 +368,7 @@ static func stamp_word(value: BattleParticipantProjection) -> String:
 	if value.next_move_guard:
 		return TranslationServer.translate("守")
 	if not value.next_move_known:
-		return "？"
+		return TranslationServer.translate("？")
 	return CombatMoveTags.label(value.beat_plan_tags[0])
 
 

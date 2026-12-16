@@ -885,7 +885,7 @@ func _show_sentence() -> void:
 		parts.append(_result)
 	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if target != null and target.hostile_to_player:
-		var tag: String = "？"
+		var tag: String = tr("？")
 		if not _projection.opponent_tag.is_empty():
 			tag = CombatMoveTags.label(_projection.opponent_tag)
 		elif target.next_move_guard:
