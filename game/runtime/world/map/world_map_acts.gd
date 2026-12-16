@@ -144,7 +144,7 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 			ScriptedAct.Kind.LINE:
 				var line: ColoredLine = step.line.colored(npc_name, respect)
 				if reading and npc != null:
-					dialogue.append(_map.hud().dialogue_page(npc, line))
+					dialogue.append(_map.hud().dialogue_page(npc, line, step.outfit, step.expression))
 					continue
 				said.append(line)
 				spoken.append(said[-1].text)
