@@ -171,7 +171,7 @@ func _process(_delta: float) -> void:
 		return
 	# Pick one pixel step for the whole column, including rows that are disabled.
 	var first: Button = _buttons[0]
-	var unit: float = 0.5 if first.size.y < 50.0 or _widest + 70.0 > first.size.x else 1.0
+	var unit: float = 0.5 if first.size.y < 48.0 or _widest + 70.0 > first.size.x else 1.0
 	var right: float = first.global_position.x + (70.0 + _widest) * unit * first.get_global_transform().get_scale().x
 	paper_margin = maxf(0.30, right / maxf(1.0, TitleLogo.title_box(size).x) + 0.09)
 	for i: int in _buttons.size():
