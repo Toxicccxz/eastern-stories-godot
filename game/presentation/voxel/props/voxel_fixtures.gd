@@ -13,6 +13,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	s = shapes
 	root = parent
 	match String(data["kind"]):
+		"wind_screen":
+			_transom(w,data)
 		"curtain":
 			s.box(root,Vector3(0,2.85,0),Vector3(w,0.12,0.12),"77583b")
 			for side: float in [-1,1]:
@@ -240,6 +242,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.lantern(root,Vector3(0,1.5*vary.randf_range(0.9,1.1),0),true,Shapes.tinted(String(data.get("paper","ffb858")),vary,0.05),vary.randf_range(0.94,1.06))
 			_set_lamp(root,0.5,1.1,4.0,float(data.get("flicker",0.0)))
 		"hanging_lantern":
+			if data.has("ribbed"):
+				_paper_lamp(data,false)
+				return true
 			# `height`: how high it hangs (units; a low beam's lanterns under a 2.9 wall), on a
 			# shorter cord than the one high under a hall's roof.
 			var vary: RandomNumberGenerator = Shapes.spot_rng(root.position)
@@ -616,6 +621,40 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			return false
 	return true
 
+## High lattice lights. The paper is thin enough to read as backlit even
+## when an eave or a row of suspended bells shades the lower wall.
+func _transom(w: float, data: Dictionary) -> void:
+	var wood: String = data["frame"]
+	var trim: String = data["trim"]
+	var gilt: String = data["gilt"]
+	var bays: int = int(data["bays"])
+	var step: float = w/bays
+	for i: int in bays+1:
+		var x := step*i-w*0.5
+		s.box(root,Vector3(x,2.04,0.08),Vector3(0.18,4.12,0.22),wood)
+		for y: float in [0.28,2.42,3.85]:
+			s.box(root,Vector3(x,y,0.10),Vector3(0.25,0.12,0.31),gilt)
+		if i==bays:
+			break
+		var mid := x+step*0.5
+		s.box(root,Vector3(mid,3.18,0.075),Vector3(step-0.18,1.08,0.07),String(data["paper"])+":glow")
+		for y: float in [2.63,3.73]:
+			s.box(root,Vector3(mid,y,0.16),Vector3(step-0.09,0.11,0.08),wood)
+		for col: int in 5:
+			s.box(root,Vector3(mid+(col-2)*(step-0.12)/6.0,3.18,0.14),Vector3(0.046,1.04,0.06),wood)
+		for y: float in [2.88,3.48]:
+			s.box(root,Vector3(mid,y,0.18),Vector3(step-0.18,0.045,0.058),wood)
+		s.tilted_box(root,Vector3(mid,3.18,0.23),Vector3(0.48,0.48,0.08),trim,Vector3(0,0,PI/4))
+		s.tilted_box(root,Vector3(mid,3.18,0.29),Vector3(0.23,0.23,0.06),gilt,Vector3(0,0,PI/4))
+	for y: float in [0.48,2.45,3.92]:
+		s.box(root,Vector3(0,y,0.13),Vector3(w,0.23,0.25),trim)
+		s.box(root,Vector3(0,y-0.05,0.273),Vector3(w,0.037,0.044),gilt)
+	if data.get("hook",false):
+		s.box(root,Vector3(0,1.77,0.13),Vector3(0.29,0.47,0.11),wood)
+		s.box(root,Vector3(0,1.73,0.24),Vector3(0.096,0.21,0.14),gilt)
+		s.box(root,Vector3(0,1.63,0.37),Vector3(0.07,0.076,0.28),gilt)
+		s.box(root,Vector3(0,1.71,0.5),Vector3(0.07,0.21,0.07),gilt)
+
 ## Staggered, broken groups of strokes. The dark bevel below each pale gouge
 ## catches the flicker from the lamp. The actual words are read by inspecting it.
 func _carving(w: float, y: float, cut: String, rows: int) -> void:
@@ -849,6 +888,9 @@ func _lamp_stand(data: Dictionary) -> void:
 ## gate.c: 门口挂著两串灯笼 — a red post with a string of lanterns down from its bracket
 ## (`count`), the lowest lit at night.
 func _lantern_post(data: Dictionary) -> void:
+	if data.has("ribbed"):
+		_paper_lamp(data,true)
+		return
 	if data.has("tie"):
 		# The arm faces out from the stall so the silk clears the shade.
 		var height: float = float(data["height"])
@@ -894,6 +936,48 @@ func _lantern_post(data: Dictionary) -> void:
 		_set_lamp(root,0.3,1.0,4.0,0.3)
 	else:
 		_set_lamp(root,0.5,2.0,4.5,0.05)
+
+## A paper shade with dark lacquer hoops. Keep the dyed folds visible after the
+## flame goes out. Both the post and ceiling version swing from the same hook.
+func _paper_lamp(data: Dictionary, post: bool) -> void:
+	var height := float(data.get("height",3.1))
+	var hook := Vector3(0,height,0)
+	if post:
+		s.box(root,Vector3(0,0.21,0),Vector3(0.46,0.42,0.46),"4b4849")
+		s.box(root,Vector3(0,height/2,0),Vector3(0.14,height+0.3,0.14),"46191a")
+		for y: float in [0.49,0.61,height-0.31,height+0.12]:
+			s.box(root,Vector3(0,y,0),Vector3(0.21,0.064,0.21),"96663a")
+		s.box(root,hook+Vector3(0.28,0,0),Vector3(1.05,0.1,0.12),"581d1a")
+		s.tilted_box(root,hook+Vector3(0.22,-0.24,0),Vector3(0.61,0.08,0.08),"986032",Vector3(0,0,0.79))
+		hook.x += 0.67
+	else:
+		s.box(root,hook+Vector3.UP*0.39,Vector3(0.03,0.84,0.03),"5c3829")
+	var lit: bool = data.get("lit",true)
+	var shade := Node3D.new()
+	root.add_child(shade)
+	shade.position = hook
+	shade.scale = Vector3.ONE*float(data["ribbed"])
+	shade.set_meta("light_fixture",true)
+	var dye := Color(String(data.get("paper",data.get("lamp","bc271c"))))
+	s.box(shade,Vector3(0,-0.1,0),Vector3(0.032,0.2,0.032),"6f4530")
+	for j: int in 9:
+		var y := (j-4)/4.0
+		var r := 0.53-0.16*y*y
+		var tint := dye.lerp(Color("ffad52"),0.49*(1.0-absf(y))) if lit else dye.darkened(0.52)
+		s.box(shade,Vector3(0,-0.52+y*0.29,0),Vector3(r,0.069,r),tint.to_html(false)+(":glow" if lit else ""))
+	for y: float in [-0.17,-0.87]:
+		s.box(shade,Vector3(0,y,0),Vector3(0.37,0.063,0.37),"29191a")
+		s.box(shade,Vector3(0,y+0.035,0),Vector3(0.4,0.022,0.4),"d89e55")
+	for j: int in 3:
+		s.box(shade,Vector3((j-1)*0.041,-1.06,0),Vector3(0.029,0.32-j*0.045,0.034),"a73b24")
+	if ambience != null:
+		ambience.sway(shade,root.position.x*0.4+root.position.z*0.83,0.072)
+	if lit:
+		var lamp := OmniLight3D.new()
+		root.add_child(lamp)
+		lamp.position = hook-Vector3.UP*0.94
+		lamp.light_color = Color(String(data.get("glow","ff6533")))
+		_set_lamp(root,1.25,2.25,5.8,0.07)
 
 func _set_lamp(node: Node3D, day: float, night: float, radius: float, flicker: float = 0.0) -> void:
 	for child: Node in node.get_children():

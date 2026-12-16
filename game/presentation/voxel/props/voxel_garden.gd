@@ -9,10 +9,12 @@ extends RefCounted
 ## plastered wall round a compound, a city wall and a city gate with its 城楼. Sizes and colours
 ## from the data.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
+var ties: Dictionary[String, Array] = {}
 var data: Dictionary
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -124,6 +126,9 @@ func _pavilion(w: float, d: float) -> void:
 func _rockery(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	var height: float = float(data.get("height",2.2))
+	if data.get("vines",false):
+		_lake_stones(_frame(0.0 if w>=d else PI/2),maxf(w,d),minf(w,d),height,stone)
+		return
 	var count: int = int(data.get("count",7))
 	for i: int in count:
 		var t: float = float(i)/count
@@ -139,6 +144,53 @@ func _rockery(w: float, d: float) -> void:
 		var trunk := Vector3(w*0.2,height*0.7,0)
 		s.tilted_box(root,trunk,Vector3(0.12,0.9,0.12),"5b4636",Vector3(0,0,0.5))
 		s.box(root,trunk+Vector3(0.4,0.45,0),Vector3(0.9,0.22,0.6),"2f5233")
+
+## 太湖石 (flower2.c). Two leaning piers and a cap leave daylight through
+## the stone. Shorter spurs grow out of the same weathered foot.
+func _lake_stones(frame: Node3D, span: float, depth: float, h: float, stone: Array) -> void:
+	var local := Shapes.spot_rng(root.position)
+	var side := -1.0 if local.randf()<0.5 else 1.0
+	var centre := side*span*0.073
+	var ledge := h*local.randf_range(0.57,0.72)
+	var cap := Vector3(centre,ledge,0)
+	var foot := s.color(String(stone[0])).darkened(0.28).to_html(false)
+	var middle := String(stone[mini(1,stone.size()-1)])
+	var pale := String(stone[mini(2,stone.size()-1)])
+	s.shard(frame,Vector3(0,h*0.08,0),Vector3(span*0.86,h*0.22,depth*0.83),foot,2)
+	s.shard(frame,Vector3(0,h*0.20,0),Vector3(span*0.74,h*0.19,depth*0.66),middle,4)
+	for sign_x: float in [-1.0,1.0]:
+		var x := centre+sign_x*span*0.15
+		var z := depth*local.randf_range(-0.06,0.06)
+		var foot_pos := Vector3(x,ledge*0.52,z)
+		s.shard(frame,foot_pos,Vector3(span*0.19,ledge*0.82,depth*0.49),stone[0],local.randi_range(0,7),0.08*sign_x)
+		s.shard(frame,Vector3(x-sign_x*0.04,ledge*0.86,z),Vector3(span*0.17,ledge*0.36,depth*0.41),pale,3)
+		var shoulder := h*local.randf_range(0.33,0.53)
+		var spur := Vector3(sign_x*span*0.319,shoulder*0.54,-z)
+		s.shard(frame,spur,Vector3(span*0.21,shoulder,depth*0.51),middle,6)
+		s.shard(frame,spur+Vector3(0,shoulder*0.49,0),Vector3(span*0.15,shoulder*0.36,depth*0.37),stone[0],1)
+		for i: int in 4:
+			var base := Vector3(sign_x*(0.08+i*0.079)*span,h*0.158,depth*local.randf_range(0.22,0.33))
+			s.shard(frame,base,Vector3(0.41,0.19,0.35),["627838","879748","495931"][i%3],i)
+	s.shard(frame,cap,Vector3(span*0.53,h*0.219,depth*0.54),pale,5,side*0.09)
+	var peak := Vector3(centre-side*span*0.106,(h+ledge)*0.5,-depth*0.05)
+	s.shard(frame,peak,Vector3(span*0.19,h-ledge,depth*0.38),stone[0],local.randi_range(0,7),side*0.18)
+	# Runners grow across the ledge before hanging down over its lip.
+	for i: int in 4:
+		var x := centre+side*span*(0.038+i*0.049)
+		var z := depth*(0.20+0.036*sin(i*2.1))
+		var top := Vector3(x,ledge+h*0.109,z)
+		s.shard(frame,top,Vector3(0.39,0.117,depth*0.27),["506732","718a41"][i%2],i)
+		s.box(frame,top+Vector3(0,0,depth*0.063),Vector3(0.061,0.05,depth*0.17),"50622b")
+		var length := local.randi_range(4,9)
+		for j: int in length:
+			var tip := top+Vector3(0.048*sin(j+i),-j*0.115,depth*0.13)
+			s.box(frame,tip,Vector3(0.057,0.144,0.05),"50622b")
+			var turn := 1.0 if j%2 else -1.0
+			s.tilted_box(frame,tip+Vector3(turn*0.059,0,0),Vector3(0.19,0.104,0.134),["5d8036","90ab4b","46662b"][(i+j)%3],Vector3(0.1,0.17*i,-turn*0.63))
+			if j==length-1 and i%2==0:
+				for k: int in 4:
+					s.box(frame,tip+Vector3(0,-0.088-k*0.092,0),Vector3.ONE*(0.167-k*0.026),["79528f","9766af","b88dc9","deb9df"][k])
+
 
 ## Lotus pads on the water, a few flowers standing out of them (on water cells).
 func _lotus(w: float, d: float) -> void:
@@ -216,6 +268,9 @@ func _stone_table(w: float) -> void:
 ## 月洞门: a round gateway set in a garden wall, its rim of grey brick; the opening itself is
 ## the 2D doorway (`w` its width), so this stands on the wall's line either side and above.
 func _moon_gate(w: float) -> void:
+	if data.get("trellis",false):
+		Joinery.new(s,root,data).trellis(w)
+		return
 	var rim: Array = _colors("colors",["8a8d82","969888","7c7f76"])
 	var r: float = w*0.5+0.35
 	var centre := Vector3(0,r*0.95,0)
@@ -313,6 +368,9 @@ func _balustrade(w: float, d: float) -> void:
 	# Old stone: by its place a post has lost its cap, a panel its corner.
 	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position)
 	s.box(root,Vector3(0,0.06,0),_along(along_x,length,0.12,depth*0.9),String(data.get("kerb","5c3f2b" if wooden else "b4b0a3")))
+	if data.get("carving","") in ["peacock","vine","plum","cloud"]:
+		Joinery.new(s,_frame(0.0 if along_x else PI/2),data).carve(length,height,depth,colors,vary)
+		return
 	var count: int = maxi(1,roundi(length/0.5))
 	for i: int in count+1:
 		var t: float = -length/2+i*length/count
@@ -1028,6 +1086,12 @@ func _place(along_x: bool, t: float, y: float, across: float) -> Vector3:
 ## tiles rising to a gilt finial (a point over a square plan, a ridge over a long one), the
 ## corners swept up, a second eave below (`double`, 重檐), wind bells at the corners that stir.
 func _pavilion_roof(w: float, d: float) -> void:
+	if data.get("swept",false):
+		if maxf(w,d)>=minf(w,d)*2.0:
+			Joinery.new(s,_frame(0.0 if w>=d else PI/2),data).gallery(maxf(w,d),minf(w,d),ambience)
+		else:
+			Joinery.new(s,root,data).canopy(w,d,ambience)
+		return
 	var tint: String = String(data.get("roof","3c8a8a:gloss"))
 	var timber: String = String(data.get("timber","8e3a2c"))
 	var frieze: String = String(data.get("frieze","2f6a70"))
@@ -1399,6 +1463,15 @@ func _stone_lantern() -> void:
 	for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
 		s.box(root,Vector3(corner.x*0.3,box_y+height*0.19,corner.y*0.3),Vector3(0.08,0.08,0.08),String(stone[2]))
 	s.box(root,Vector3(0,box_y+height*0.3,0),Vector3(0.12,0.14,0.12),String(stone[1]))
+	if data.has("tie"):
+		# A finial carries the line clear of a walker. The string follows the
+		# lantern's actual lean, height and position on its blocked ground.
+		var cap: float = box_y+height*0.3
+		s.box(root,Vector3(0,cap+0.52,0),Vector3(0.072,1.06,0.072),"694635")
+		for offset: float in [0.09,0.21,0.88,1.04]:
+			s.box(root,Vector3(0,cap+offset,0),Vector3(0.14,0.064,0.14),"da9955")
+		var eye: Vector3 = root.transform*Vector3(0,cap+0.98,0)
+		ties[String(data["tie"])] = [eye.x*VoxelMapGeometry.UNIT,eye.z*VoxelMapGeometry.UNIT,eye.y]
 	if data.get("lit",true) and vary.randf()>=0.12:
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,box_y,0)
@@ -1527,6 +1600,9 @@ func _gate_frame(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["7a4a32","8e5a3a","5e3826"])
 	var height: float = float(data.get("height",3.0))
 	var half: float = float(data.get("opening",160))/32.0/2.0
+	if data.get("moon",false):
+		preload("res://presentation/voxel/props/voxel_moon_arch.gd").build(s,root,half,height,data)
+		return
 	var post_x: float = w/2-0.16
 	s.box(root,Vector3(post_x,0.1,0),Vector3(0.46,0.2,0.46),"a8a497")
 	s.box(root,Vector3(post_x,height/2,0),Vector3(0.32,height,0.32),String(wood[0]))

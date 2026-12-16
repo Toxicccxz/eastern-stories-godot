@@ -328,7 +328,7 @@ layout_path = "res://data/niling/voxel/gate.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-192, 288)
-metadata/look = {"kind": "table", "set": "ledger", "wood": "2a2422"}
+metadata/look = {"kind": "table", "stages": [{"until": {"mark": "余孽交了官府"}}, {"present": {"mark": "余孽交了官府"}, "fallen": true}], "set": "ledger", "wood": "2a2422"}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
@@ -338,27 +338,27 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-280, -184)
-metadata/look = {"kind": "incense_burner"}
+metadata/look = {"kind": "incense_burner", "cast": "iron", "occludes": true, "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true, "draught": 1}, {"present": {"mark": "余孽有了去处"}, "until": {"mark": "余孽交了官府"}, "lit": false}, {"present": {"mark": "余孽交了官府"}, "lit": false, "fallen": true}]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-576, -336)
-metadata/look = {"kind": "banner", "height": 4.0, "pole": "1e1a18", "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 4, "pole": "1e1a18", "cloth": "24202b", "trim": "9b3025", "brocade_width": 1.2, "occludes": true, "stages": [{"until": {"mark": "余孽交了官府"}}, {"present": {"mark": "余孽交了官府"}, "fallen": true}]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -336)
-metadata/look = {"kind": "banner", "height": 4.0, "pole": "1e1a18", "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 4, "pole": "1e1a18", "cloth": "24202b", "trim": "9b3025", "brocade_width": 1.2, "occludes": true, "stages": [{"until": {"mark": "余孽交了官府"}}, {"present": {"mark": "余孽交了官府"}, "fallen": true}]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-576, -32)
-metadata/look = {"kind": "banner", "height": 4.0, "pole": "1e1a18", "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 4, "pole": "1e1a18", "cloth": "24202b", "trim": "9b3025", "brocade_width": 1.2, "occludes": true, "stages": [{"until": {"mark": "余孽交了官府"}}, {"present": {"mark": "余孽交了官府"}, "fallen": true}]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -32)
-metadata/look = {"kind": "banner", "height": 4.0, "pole": "1e1a18", "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 4, "pole": "1e1a18", "cloth": "24202b", "trim": "9b3025", "brocade_width": 1.2, "occludes": true, "stages": [{"until": {"mark": "余孽交了官府"}}, {"present": {"mark": "余孽交了官府"}, "fallen": true}]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
@@ -373,12 +373,12 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(232, -360)
-metadata/look = {"kind": "loot_crates"}
+metadata/look = {"kind": "loot_crates", "brand": "羊", "occludes": true}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(568, -360)
-metadata/look = {"kind": "loot_crates", "rotation": 90}
+metadata/look = {"kind": "loot_crates", "brand": "羊", "occludes": true, "rotation": 90}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]

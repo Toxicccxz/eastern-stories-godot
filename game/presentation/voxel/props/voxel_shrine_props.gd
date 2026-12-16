@@ -6,6 +6,7 @@ extends RefCounted
 ## table, an imperial altar's terrace. Faces +z unless rotated; sizes and colours from the
 ## data. What stands on the floor is a blocked box in the map layout.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Burners = preload("res://presentation/voxel/props/voxel_burners.gd")
 var s: Shapes
 var root: Node3D
 var ambience: VoxelAmbience
@@ -402,6 +403,9 @@ func _brick_shrine(w: float, d: float) -> void:
 ## furnace — a bronze tripod with a round belly, a domed lid with a knob, the door open on +z and
 ## the pills reddening inside, flames licking round them, smoke out of the lid.
 func _pill_furnace(w: float, d: float) -> void:
+	if data.get("cast","") == "bronze":
+		Burners.furnace(s,root,ambience,data,minf(w,d))
+		return
 	var bronze: Array = data.get("colors",["5d5440","706549","4a4434","8a7a52"])
 	var tall: float = float(data.get("height",2.6))
 	var r: float = minf(w,d)*0.42
@@ -525,6 +529,9 @@ func _altar_table(w: float, d: float) -> void:
 
 ## `tall`: raised on a carved stand (a hall's); `lit`: sticks burning, their smoke rising.
 func _incense_burner(w: float) -> void:
+	if data.get("cast","") == "iron":
+		Burners.censer(s,root,ambience,data,w)
+		return
 	var bronze: String = String(data.get("bronze","6f5a3e"))
 	var y: float = 0.0
 	if data.get("tall",false):
@@ -554,6 +561,18 @@ func _incense_burner(w: float) -> void:
 
 ## 蒲团: a round straw cushion, worn through on one side.
 func _cushion(w: float) -> void:
+	if data.get("desk",false):
+		# A low reader's desk and a single mat share the furnished bay.
+		for x: float in [-0.38,0.38]:
+			s.box(root,Vector3(x*w,0.22,-0.25),Vector3(0.12,0.44,0.47),"613429")
+		s.box(root,Vector3(0,0.47,-0.25),Vector3(w,0.095,0.55),"9b5732")
+		for i: int in 2:
+			s.tilted_box(root,Vector3((i-0.5)*0.27,0.554,-0.24),Vector3(0.27,0.055,0.34),"e8d699",Vector3(0,0,(0.5-i)*0.22))
+		s.shard(root,Vector3(0.14,0.62,-0.29),Vector3(0.17,0.12,0.15),"f2e8cd",3)
+		s.box(root,Vector3(-0.45,0.56,-0.2),Vector3(0.23,0.09,0.34),"4d796d")
+		s.box(root,Vector3(0,0.073,0.27),Vector3(w*0.45,0.14,0.48),"be9150")
+		s.box(root,Vector3(0,0.151,0.27),Vector3(w*0.36,0.026,0.4),"e0b86c")
+		return
 	for ring: int in 3:
 		var span: float = w*(1.0-ring*0.22)
 		s.box(root,Vector3(0,0.05+ring*0.04,0),Vector3(span,0.08,span*0.92),["8f7a4c","a28b58","b39b65"][ring])
@@ -841,6 +860,10 @@ func _pagoda(w: float, d: float) -> void:
 func _temple_bell(w: float, d: float) -> void:
 	var frame: String = String(data.get("frame","8a3226"))
 	var bronze: Array = data.get("colors",["5a5a3a","6a6844","4a4a32"])
+	if data.has("cast"):
+		const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+		Chimes.foundry(s,root,data,w,d)
+		return
 	var bell: float = minf(w,1.4)
 	for x: float in [-w/2+0.12,w/2-0.12]:
 		s.box(root,Vector3(x,1.35,0),Vector3(0.18,2.7,0.18),frame)
@@ -1071,6 +1094,9 @@ func _sword_stand(w: float, d: float) -> void:
 ## cloth hanging to the floor, the sacred books laid on it in neat stacks, bound in blue and
 ## yellow, a brass lamp and a little incense burner beside them.
 func _scripture_table(w: float, d: float) -> void:
+	if data.has("volume"):
+		_reading_table(w,d)
+		return
 	var cloth: String = String(data.get("cloth","a8302a"))
 	s.box(root,Vector3(0,0.42,0),Vector3(w,0.84,d),String(data.get("wood","4a2c22")))
 	s.box(root,Vector3(0,0.86,0),Vector3(w+0.04,0.04,d+0.04),cloth)
@@ -1092,3 +1118,76 @@ func _scripture_table(w: float, d: float) -> void:
 	s.box(root,Vector3(w/2-0.2,0.94,-d*0.2),Vector3(0.16,0.12,0.16),"7a6040")
 	if ambience != null:
 		ambience.smoke(root,Vector3(w/2-0.2,1.02,-d*0.2),"d8d2c4",3,0.08)
+
+## A single volume, displayed on an ebony reading table with a narrow silk
+## runner. Each state belongs to the furnishing, including the two lamps.
+func _reading_table(w: float, d: float) -> void:
+	var state: String = data["volume"]
+	var wood: String = data.get("wood","1d1919")
+	var gilt := "b48353"
+	var table := Node3D.new()
+	root.add_child(table)
+	var fallen: bool = state=="overturned"
+	if fallen:
+		table.rotation.x = PI
+		table.position.y = 1.02
+	s.box(table,Vector3(0,0.925,0),Vector3(w,0.15,d),wood)
+	s.box(table,Vector3(0,0.815,0),Vector3(w*0.94,0.11,d*0.84),"402a24")
+	s.box(table,Vector3(0,0.871,0),Vector3(w*0.98,0.034,d*0.95),gilt)
+	for side: float in [-1,1]:
+		var x := w*0.406*side
+		s.box(table,Vector3(x,0.126,0),Vector3(0.16,0.09,d*0.83),"47312a")
+		for end: float in [-1,1]:
+			var z := d*0.35*end
+			s.box(table,Vector3(x,0.39,z),Vector3(0.13,0.78,0.14),wood)
+			s.box(table,Vector3(x,0.057,z),Vector3(0.18,0.074,0.18),gilt)
+			s.tilted_box(table,Vector3(x-side*0.143,0.647,z),Vector3(0.126,0.47,0.112),"654335",Vector3(0,0,side*0.83))
+		s.box(table,Vector3(x*1.21,0.988,0),Vector3(0.074,0.076,d),"584035")
+	if fallen:
+		return
+	var cover: String = data.get("cloth","4c2125")
+	s.box(table,Vector3(0,1.014,0),Vector3(w*0.55,0.028,d),cover)
+	s.box(table,Vector3(0,0.754,0.5*d),Vector3(w*0.55,0.541,0.034),cover)
+	for side: float in [-1,1]:
+		var x := w*side*0.252
+		s.box(table,Vector3(x,1.033,0),Vector3(0.039,0.012,d),gilt)
+		s.box(table,Vector3(x,0.757,0.527*d),Vector3(0.039,0.54,0.033),gilt)
+		s.tilted_box(table,Vector3(0.72*x,0.664,0.55*d),Vector3(0.153,0.153,0.026),gilt,Vector3(0,0,PI/4))
+		if state=="open":
+			var stem := Vector3(side*w*0.395,1.02,0)
+			s.box(table,stem,Vector3(0.35,0.072,0.35),gilt)
+			s.box(table,stem+Vector3.UP*0.22,Vector3(0.093,0.4,0.093),"674932")
+			s.box(table,stem+Vector3.UP*0.426,Vector3(0.334,0.068,0.334),gilt)
+			_candles(stem+Vector3.UP*0.466,2 if side>0 else 3)
+	if state=="bare":
+		return
+	var covers: Array = data.get("covers",["161519"])
+	var leather: String = covers[0]
+	var width := w*0.2
+	var depth := d*0.78
+	if state=="closed":
+		s.box(table,Vector3(0,1.103,0),Vector3(width,0.14,depth),leather)
+		s.box(table,Vector3(0,1.109,0),Vector3(width+0.01,0.064,depth+0.014),"b49c75")
+		s.box(table,Vector3(-width*0.439,1.111,0),Vector3(width*0.162,0.166,depth+0.022),"3a2520")
+		s.box(table,Vector3(width*0.248,1.187,0),Vector3(width*0.217,0.031,depth*0.74),gilt)
+		return
+	var rng := Shapes.spot_rng(root.position)
+	for side: float in [-1,1]:
+		var page := Node3D.new()
+		table.add_child(page)
+		page.position.y = 1.064
+		page.rotation.z = side*0.108
+		var leaf := Vector3(width*0.5*side,0,0)
+		s.box(page,leaf,Vector3(width,0.058,depth),leather)
+		s.box(page,leaf+Vector3.UP*0.064,Vector3(width*0.875,0.081,depth*0.864),"dbc69a")
+		for col: int in 5:
+			for line: int in rng.randi_range(3,5):
+				var at := Vector3((col+0.83)*width*side/5.6,0.111,(line-2)*depth*0.149)
+				var ink: String = "ad151e:glow" if rng.randf()<0.16 else "591923"
+				for stroke: int in rng.randi_range(2,4):
+					var mark := at+Vector3(rng.randf_range(-0.033,0.033),stroke*0.003,rng.randf_range(-0.037,0.037))
+					var angle := rng.randf_range(-0.49,0.49)+(PI/2 if stroke%2 else 0.0)
+					s.tilted_box(page,mark,Vector3(width*rng.randf_range(0.036,0.11),0.011,0.019),ink,Vector3(0,angle,0))
+		s.box(page,leaf+Vector3(0.452*width*side,0.042,0),Vector3(0.027,0.053,depth*0.97),"151015")
+		s.box(page,leaf+Vector3(0.0,0.113,-depth*0.376),Vector3(width*0.794,0.01,0.013),"77171b")
+	s.box(table,Vector3(0,1.115,0),Vector3(0.047,0.116,depth+0.12),"961618")

@@ -15,6 +15,13 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	var tone: String = String(data.get("cloth","738a79"))
 	match String(data["kind"]):
 		"table":
+			if data.get("fallen",false):
+				var board := String(data["wood"])
+				s.tilted_box(root,Vector3(0,d*0.46,0.26),Vector3(w,0.17,d),board,Vector3(-1.31,0,0))
+				for x: float in [-w*0.4,w*0.4]:
+					for y: float in [0.17,d*0.75]:
+						s.tilted_box(root,Vector3(x,y,-0.14),Vector3(0.146,0.14,0.8),board,Vector3(0.26,0,0))
+				return true
 			# `wood`: the table's own wood (逆灵宫's black lacquer), its frame and legs darker.
 			var wood: String = String(data.get("wood",""))
 			s.box(root,Vector3(0,0.86,0),Vector3(w,0.18,d),_shade(wood,0.3,"76523a"))
@@ -979,7 +986,36 @@ func _table_row(w: float, d: float, look: Dictionary) -> void:
 			s.box(root,Vector3(x+side*(long/2-0.06),0.74,0),Vector3(0.1,0.04,d*0.82),String(look.get("trim","b8923e")))
 		s.box(root,Vector3(x,0.78,d*0.4),Vector3(long-0.18,0.14,0.03),String(wood[1]))
 		s.box(root,Vector3(x,0.78,d*0.42),Vector3(long*0.4,0.05,0.01),String(look.get("trim","b8923e")))
-		_vase(Vector3(x,0.97,0),String(look.get("vase","eeece4")),look.get("flowers",["e8a0b4","f2c0cc"]))
+		var flowers: Array = look.get("flowers",["e8a0b4","f2c0cc"])
+		var vase := String(look.get("vase","eeece4"))
+		if look.get("peonies",false):
+			for side: float in [-1.0,1.0]:
+				s.tilted_box(root,Vector3(x+side*(long*0.5-0.18),0.65,0),Vector3(0.07,0.44,d*0.5),String(wood[1]),Vector3(0,0,-side*0.72))
+			_peony_vase(Vector3(x,0.97,0),vase,flowers)
+		else:
+			_vase(Vector3(x,0.97,0),vase,flowers)
+
+
+## Carved stand, stepped shoulders of white jade and a loose spray of peonies.
+func _peony_vase(at: Vector3, vase: String, flowers: Array) -> void:
+	var vary := Shapes.spot_rng(root.position+at,54)
+	for band: Array in [[0.04,0.35,"643826"],[0.105,0.23,"c5d0bc"],[0.204,0.31,vase],[0.334,0.36,vase],[0.437,0.29,vase],[0.53,0.145,"d9e2d4"],[0.594,0.205,vase]]:
+		for turn: float in [0.0,PI/4]:
+			s.tilted_box(root,at+Vector3.UP*float(band[0]),Vector3(band[1],0.085 if band[0]<0.2 or band[0]>0.5 else 0.143,band[1]),band[2],Vector3(0,turn,0))
+	var phase := vary.randf()*TAU
+	for i: int in 3:
+		var yaw := phase+i*TAU/3
+		var lean := 0.17 if i==0 else vary.randf_range(0.49,0.73)
+		var stem := Vector3.UP.rotated(Vector3.RIGHT,lean).rotated(Vector3.UP,yaw)*(0.52 if i==0 else 0.41)
+		var tip := at+Vector3.UP*0.6+stem
+		s.tilted_box(root,tip-stem*0.5,Vector3(0.026,stem.length(),0.026),"4c713a",Vector3(lean,yaw,0))
+		for side: float in [-1.0,1.0]:
+			var leaf := Vector3(0,0,0.11).rotated(Vector3.UP,yaw+side)
+			s.tilted_box(root,tip-stem*0.56+leaf,Vector3(0.088,0.033,0.21),"61833d" if side>0 else "365832",Vector3(-0.38,yaw+side,0.3))
+		for petal: int in 5:
+			var a := yaw+petal*TAU/5.0
+			s.tilted_box(root,tip+Vector3(sin(a),0,cos(a))*0.087,Vector3(0.121,0.122,0.135),flowers[petal%flowers.size()],Vector3(-0.48,a,0))
+		s.tilted_box(root,tip+Vector3.UP*0.047,Vector3(0.157,0.15,0.153),flowers[0],Vector3(0.2,yaw,0))
 
 ## Chairs in a row (`count`, facing local +z): lacquered (`colors`), a cushion on each
 ## (`cushion`), a small tea table after every second chair (`tables`).

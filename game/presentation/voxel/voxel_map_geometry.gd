@@ -27,7 +27,9 @@ const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
+var cutaway_roofs: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
+var _cart_tracks: Array[Dictionary] = []
 var indoor: bool = false
 var foliage: VoxelFoliage
 ## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
@@ -221,6 +223,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 				low_walls.append(Rect2(Vector2(room.end.x-32,room.position.y),Vector2(32,room.size.y)))
 				left_low_walls.append(Rect2(room.position,Vector2(32,room.size.y)))
 	for prop: Dictionary in layout.get("props", []):
+		if prop.has("verge") and prop.get("ruts",false):
+			_cart_tracks.append(prop)
 		if prop.get("kind","") in ["stairwell","drop"]:
 			var at: Array = prop["at"]
 			var size: Array = prop["size"]
@@ -296,6 +300,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	waterside.ambience = ambience
 	garden.rng = rng
 	garden.ambience = ambience
+	garden.ties = fixtures.ties
 	household.ambience = ambience
 	life.prepare(self,map,layout)
 	# Read the furnishings before sowing the grass. Dress them at the usual
@@ -494,6 +499,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		await breathe()
 		cliffs.remember(cells)
 	water = VoxelWater.new(water_config)
+	waterside.water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
 		# A stream along the bottom of a gorge, a little above its floor.
@@ -830,6 +836,9 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 					shapes.box(into,at+Vector3(0,y+h/2,0),Vector3(0.235 if horizontal else 0.5,h-0.02,0.5 if horizontal else 0.235),_pick(colors))
 				y += 0.17
 				course += 1
+			if look.has("cornice") and height>1.0:
+				_brick_cornice(into,p,height,horizontal,look["cornice"])
+				return
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"5c5a52")
 			return
 	if look.get("style","rock")=="cloth":
@@ -942,6 +951,32 @@ func _plinth(cells: Dictionary[Vector2i, String]) -> void:
 	for slab: Rect2 in slabs:
 		shapes.box(self,point(slab.get_center())-Vector3(0,0.18,0),Vector3(slab.size.x/UNIT,0.14,slab.size.y/UNIT),"776b51")
 
+## A narrow tiled cap on the high sections alone. The brackets, end tiles
+## and uprights are part of the wall, so they disappear with the near side.
+func _brick_cornice(wall: Node3D, p: Vector3, height: float, horizontal: bool, colors: Array) -> void:
+	var beam := String(colors[0])
+	var tile := String(colors[1])
+	var stud := String(colors[2])
+	var axis := Vector3.RIGHT if horizontal else Vector3.BACK
+	var along := roundi(p.dot(axis)*2)
+	var cap := p+Vector3.UP*height
+	var size := Vector3(0.5,0.15,0.72) if horizontal else Vector3(0.72,0.15,0.5)
+	shapes.box(wall,cap-Vector3.UP*0.16,size,beam)
+	shapes.box(wall,cap,size+Vector3.UP*0.016,tile)
+	shapes.box(wall,cap+Vector3.UP*0.13,Vector3(0.5,0.13,0.22) if horizontal else Vector3(0.22,0.13,0.5),tile)
+	for side: float in [-1,1]:
+		var out := Vector3.BACK*side if horizontal else Vector3.RIGHT*side
+		var edge := cap+out*0.4
+		shapes.tilted_box(wall,edge,size,Color(tile).lightened(0.036*posmod(along,3)).to_html(false),axis*(0.29*side if horizontal else -0.29*side))
+		shapes.box(wall,edge+out*0.33-Vector3.UP*0.095,Vector3(0.12,0.17,0.12),tile)
+		if posmod(along,8)==0:
+			shapes.box(wall,edge-Vector3.UP*0.25,Vector3(0.34,0.13,0.34),stud)
+			shapes.box(wall,edge-Vector3.UP*0.38,Vector3(0.28,0.16,0.28),beam)
+	if posmod(along,8)==0:
+		shapes.box(wall,p+Vector3.UP*(height*0.5),Vector3(0.59,height,0.59),beam)
+		for y: float in [0.26,0.4,height-0.57]:
+			shapes.box(wall,p+Vector3.UP*y,Vector3(0.63,0.055,0.63),stud)
+
 func _interior_wall(walls: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
 	# These reliefs stay within the existing wall thickness and add no obstacle.
 	shapes.box(walls,p+Vector3(0,0.16,0),Vector3(0.54,0.30,0.54),"654b38")
@@ -970,9 +1005,10 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 	if not tall.is_empty():
 		# Long grass (layout flora `meadows`): taller tufts, thick enough to read as a sward.
 		var sizes: Array = tall.get("scale",[1.6,2.4])
+		var height_scale := _verge(Vector2(cell), growth)
 		for i: int in int(tall.get("tufts",2)):
-			if rng.randf() < float(tall.get("density",0.9)):
-				foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),0.025,rng.randf_range(-0.22,0.22)),0,rng.randf_range(float(sizes[0]),float(sizes[1])),rng.randf()*TAU)
+			if rng.randf() < float(tall.get("density",0.9))*height_scale:
+				foliage.plant(p+Vector3(rng.randf_range(-0.22,0.22),0.025,rng.randf_range(-0.22,0.22)),0,rng.randf_range(float(sizes[0]),float(sizes[1]))*height_scale,rng.randf()*TAU)
 		return
 	if rng.randf() < density:
 		var at: Vector3 = p+Vector3(rng.randf_range(-0.19,0.19),0.025,rng.randf_range(-0.19,0.19))
@@ -988,6 +1024,19 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 		# Small petals and moss in irregular clusters, leaving the main walking line clear
 		# (flora `petals`: the region's own, 雪亭镇's blossom by default).
 		shapes.box(self,p+Vector3(rng.randf_range(-0.2,0.2),0.025,rng.randf_range(-0.2,0.2)),Vector3(0.09,0.025,0.07),_pick(local.get("petals",["d3a6ad","c98c9f","9d9f69"])))
+
+## The track and the trampled verge follow the same bends, including forks.
+func _verge(at: Vector2, growth: float) -> float:
+	var scale_factor := 1.0
+	for track: Dictionary in _cart_tracks:
+		var route: Array = track["points"]
+		var width := float(track["verge"])
+		for i: int in route.size()-1:
+			var a := Vector2(route[i][0],route[i][1])
+			var b := Vector2(route[i+1][0],route[i+1][1])
+			var distance := at.distance_to(Geometry2D.get_closest_point_to_segment(at,a,b))
+			scale_factor = minf(scale_factor,smoothstep(width*0.6,width,distance+growth*25.0))
+	return scale_factor
 
 func _meadow(at: Vector2, kind: String) -> Dictionary:
 	for entry: Dictionary in flora.get("meadows",[]):
@@ -1031,6 +1080,13 @@ func _dress_cliffs() -> void:
 			shapes.shard(cliffs.root,p+Vector3(rng.randf_range(-0.1,0.1),h+size*0.3,rng.randf_range(-0.1,0.1)),Vector3(size*1.3,size*0.8,size),_pick(rock),rng.randi(),rng.randf()*TAU)
 		if tree_chance>0.0 and rng.randf()<tree_chance:
 			var choices: Array = flora.get("cliff_tree_types",["shrub"])
+			# A cliff can rise right beside a house. Keep only low growth under wide eaves.
+			var margin := float(flora.get("eave_clearance",0.0))
+			if margin>0.0:
+				for house: Rect2 in footprints:
+					if house.grow(margin).has_point(Vector2(cell)):
+						choices = ["shrub"]
+						break
 			var tree: Node3D = _node(p+Vector3(0,h,0),cliffs.root)
 			var size: float = rng.randf_range(0.6,1.0)
 			tree.scale = Vector3.ONE*size
@@ -1299,6 +1355,14 @@ func _draw_kind(into: Shapes, root: Node3D, data: Dictionary, w: float, d: float
 		or waterside.draw(into,root,data,w,d) or garden.draw(into,root,data,w,d) or household.draw(into,root,data,w,d)
 
 func _prop(data: Dictionary) -> void:
+	# Alternate finishes share the prop's single footprint, reach and cover.
+	# Only their meshes are staged. Keep the 2D furnishing itself in place.
+	if data.has("stages"):
+		var base := data.duplicate()
+		base.erase("stages")
+		for finish: Dictionary in data["stages"]:
+			_prop(base.merged(finish,true))
+		return
 	var a: Array = data.get("at",[0,0])
 	var at: Vector3 = point(Vector2(a[0],a[1]))
 	if data.get("on_cliff",false) and cliffs != null:
@@ -1318,7 +1382,8 @@ func _prop(data: Dictionary) -> void:
 	# A prop that never fades, hides or moves as a whole batches with its neighbours (its
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
-	var occludes: bool = data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
+	var cutaway: bool = data["kind"]=="pavilion_roof" and bool(data.get("cutaway",false))
+	var occludes: bool = cutaway or data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
 	var stub: bool = data["kind"] in WALL_STUB_KINDS
 	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
@@ -1328,7 +1393,15 @@ func _prop(data: Dictionary) -> void:
 		# (the 沙盘's bake, the preview) what waits for a `present` is off, what lasts `until` is on.
 		root.visible = not data.get("staged_off",data.has("present"))
 		staged_props.append({"node":root,"look":data})
-	if _draw_kind(shapes,root,data,w,d):
+	var drawing := root
+	if cutaway:
+		drawing = Node3D.new()
+		root.add_child(drawing)
+		var overhang := float(data.get("overhang",0.0))
+		cutaway_roofs.append({"node":drawing,"half":Vector2(w,d)*0.5+Vector2.ONE*overhang})
+	if _draw_kind(shapes,drawing,data,w,d):
+		if staged and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
+			life.set_table(data,root)
 		if stub:
 			# Its foot alone, shown in its place where its wall is cut away.
 			var low := _node(at)

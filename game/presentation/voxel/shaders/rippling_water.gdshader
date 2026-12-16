@@ -6,6 +6,8 @@ render_mode cull_back, blend_mix, depth_draw_never;
 uniform float sparkle = 1.0;
 uniform float surf = 0.0;
 uniform float night = 0.0;
+// Reflected disc in a still pool. Centre on the water, radius in world units.
+uniform vec3 moon = vec3(0.0);
 uniform bool mirror = false;
 uniform float wind_clock = 0.0;
 uniform float wind_strength = 0.0;
@@ -102,6 +104,19 @@ void fragment() {
 	ALBEDO = albedo;
 	EMISSION = light + flash * sparkle * sheen * mix(1.35, 0.21, night);
 	EMISSION += froth * mix(foam.rgb * 0.13, vec3(0.016, 0.17, 0.24), night);
+	if (moon.z > 0.0 && night > 0.0) {
+		// Resolve wavelets along the current horizon on either camera side.
+		vec2 q = (mat3(VIEW_MATRIX) * vec3(p.x - moon.x, 0.0, p.y - moon.y)).xy / moon.z;
+		float row = floor(q.y * 14.0);
+		float t = wind_clock * 1.34;
+		float bend = (sin(row * 1.9 + t) + sin(row * 0.75 - 1.15 * t)) * 0.06;
+		q.x += bend + (roll - 0.5) * (0.29 + 0.25 * blow);
+		q.y += (chop - 0.5) * 0.12;
+		float d = length(q);
+		float face = (1.0 - smoothstep(0.88, 1.03, d)) * (0.46 + 0.32 * roll + 0.21 * sin(row * 2.7 + t));
+		float trail = exp(-dot(q * q, vec2(1.3, 0.062))) * (0.1 + thin * 0.7);
+		EMISSION += night * night * (vec3(0.92, 0.88, 0.73) * (face + trail) + vec3(0.13, 0.29, 0.42) * exp(-d));
+	}
 	ALPHA = 1.0;
 	ROUGHNESS = 0.23;
 	SPECULAR = 0.52;

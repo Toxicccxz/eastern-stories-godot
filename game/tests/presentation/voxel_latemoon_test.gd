@@ -13,6 +13,7 @@ extends RefCounted
 ## bridges, 沁芳亭 under purple glaze, the thatched 稻香榭 among the apricots; outside the back
 ## gate the path through waist-high grass under the cliff and the bamboo grove. The ways are
 ## wide enough to pass a body standing in them; the 2D maps decide every way through.
+const Waterside := preload("res://presentation/voxel/props/voxel_waterside.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -90,6 +91,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check_garden(map)
 				for way: Array in GARDEN_WAYS:
 					_check_passing(map, way)
+				await _check_pavilion(tree, map)
 			&"latemoon.hills":
 				_check_hills(map)
 				for way: Array in HILLS_WAYS:
@@ -158,7 +160,7 @@ func _check_manor(map: WorldMapController) -> void:
 		"latemoon1.c: 东西两面各设著七张紫檀雕案…一面屏风将宽敞的大厅隔成两半; 屏风两旁的白石嵌云柱")
 	var tables: int = 0
 	for look: Dictionary in _looks(map):
-		tables += int(look.get("count", 0)) if look["kind"] == "table_row" else 0
+		tables += int(look.get("count", 0)) if look["kind"] == "table_row" and look.get("peonies", false) else 0
 	_check(tables == 14, "七张 on each side: %d" % tables)
 	_check(kinds.count("round_table") == 3, "eat1.c: 一张大圆桌; eat2.c: 中央摆了二张大圆桌")
 	_check(kinds.count("lamp_stand") >= 12, "lroad1.c etc.: 纯金铸成的长灯架上挂了一排饰丽的宫灯")
@@ -235,7 +237,7 @@ func _check_garden(map: WorldMapController) -> void:
 	_check(kinds.count("pavilion_post") == 4 and "pavilion_roof" in kinds, "pavilion1.c: 沁芳亭 on its posts")
 	_check("moon_gate" in kinds and kinds.count("rockery") >= 6, "flower2.c: 走进月洞门, 只见迎面一带翠嶂; moon1.c: 园内假山开凿的通道")
 	var path: Dictionary = view.geometry._ground_style(Vector2(560, 1200), "path")
-	_check(path.get("style", "") == "mosaic" and path.get("figures", true), "moon2.c: 以不同颜色的细石砌成各种图案")
+	_check(path.get("style", "") == "mosaic" and path.get("inlay", false), "moon2.c: 以不同颜色的细石砌成各种图案")
 	var thatch: int = 0
 	for building: Dictionary in view.layout.get("buildings", []):
 		thatch += 1 if building.get("roof_tiles", "") == "thatch" else 0
@@ -244,6 +246,31 @@ func _check_garden(map: WorldMapController) -> void:
 	_check(view.geometry.water.levels.size() > 500, "the pond under the bridges")
 	_check(view.geometry.ambience._falling.size() >= 20, "apricot petals, osmanthus flowers drifting")
 	_check(view.lighting.lamps.size() >= 4, "lanterns for the night")
+
+
+func _check_pavilion(tree: SceneTree, map: WorldMapController) -> void:
+	var view := _view_of(map)
+	var lights := 0
+	for node: Node in view.geometry.find_children("*", "MeshInstance3D", true, false):
+		if node is Waterside.LampReflection:
+			lights += 1
+	_check(lights > 0 and lights == _kinds(view).count("lotus_lamp"), "every floating lantern sits over real water")
+	_check(not view.geometry.ambience._koi.is_empty(), "the garden fish have room to swim")
+	var roofs := view.geometry.cutaway_roofs
+	_check(roofs.size() == 1, "沁芳亭 has a separate roof")
+	if roofs.size() != 1:
+		return
+	var roof: Node3D = roofs[0]["node"]
+	var bridge := &"latemoon.park.bridge1"
+	_check(map.place_player(bridge, MapPlaces.zone_spot(map, bridge)), "start at 沁芳桥")
+	_check(await MapPlaces.drive_to_zone(tree, map, &"latemoon.park.pavilion1"), "walk under the eaves")
+	for left: bool in [true, false]:
+		view.set_view_side(left, true)
+		await _frames(tree, 3)
+		_check(not roof.visible and roof.get_parent_node_3d().visible, "roof lifts, seats and posts remain")
+	_check(await MapPlaces.drive_to_zone(tree, map, &"latemoon.park.bridge2"), "continue onto 翠嫣桥")
+	await _frames(tree, 3)
+	_check(roof.visible, "roof returns after leaving the pavilion")
 
 
 func _check_hills(map: WorldMapController) -> void:

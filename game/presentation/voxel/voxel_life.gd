@@ -185,7 +185,9 @@ func finish(map: WorldMapController, cells: Dictionary[Vector2i,String]) -> void
 	if rooms.is_empty():
 		return
 	for table: Dictionary in _tables:
-		_table_items(table)
+		# A staged table carries its own setting on its visible mesh.
+		if table["kind"] != "table" or not (table.has("stages") or table.has("until") or table.has("present")):
+			_table_items(table)
 	var markers: Array[Vector2] = []
 	for node: Node in map.find_children("*","Marker2D",true,false):
 		if node is WorldSpawnMarker2D:
@@ -332,12 +334,15 @@ func _table_items(data: Dictionary) -> void:
 	var node: Node3D = geometry._node(at)
 	node.rotation.y = deg_to_rad(float(data.get("rotation",0)))
 	geometry.shapes.merge(node,geometry._static_chunk(at))
+	set_table(data,node)
+
+func set_table(data: Dictionary, node: Node3D) -> void:
 	var size: Array = data.get("size",[64,32])
 	# A square table draws its own tea, wine or incense (VoxelMapGeometry's furniture).
 	if data["kind"]=="square_table" and data["set"] in ["tea","wine","incense"]:
 		return
 	var top: float = 1.0 if data["kind"]=="table" else 0.945
-	household.table_set(geometry.shapes,node,top,float(size[0])/32.0*0.8,float(size[1])/32.0*0.7,String(data["set"]),hash(a))
+	household.table_set(geometry.shapes,node,top,float(size[0])/32.0*0.8,float(size[1])/32.0*0.7,String(data["set"]),hash(data["at"]))
 
 ## How worn each floor cell is, 0..1: the shortest walks from each way in (a passage, a door,
 ## an open doorway to the next room) to each place people stand (markers, counters' fronts,
@@ -532,6 +537,9 @@ func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 			geometry._prop({"kind":"cobweb","at":[corner.x,corner.y],"size":[44,44],"rotation":yaw,"height":random.randf_range(2.5,2.95)})
 
 func _floor_tone(kind: String) -> String:
+	var tones: Dictionary = geometry.palette.get("floor_wear",{})
+	if tones.has(kind):
+		return String(tones[kind])
 	if geometry.surfaces.values().has(kind) or kind in ["rock","floor_yard","town_ground"]:
 		return "a39f8c"
 	var wood: Array = geometry.palette.get("wood",["9f7953"])

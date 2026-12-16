@@ -261,6 +261,9 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
+		if look.has("moon"):
+			var moon: Array = look["moon"]
+			material.set_shader_parameter("moon",Vector3(moon[0],moon[1],moon[2])/VoxelMapGeometry.UNIT)
 		material.set_shader_parameter("surf",float(look.get("surf",0.0)))
 		material.set_shader_parameter("refraction",0.002)
 		_ripples.append(material)
