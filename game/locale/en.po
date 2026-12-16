@@ -3866,15 +3866,6 @@ msgstr "Everything goes black, and then you know nothing more...\n\n{wake}"
 msgid "你死了。"
 msgstr "You are dead."
 
-msgid "实战经验 -%d"
-msgstr "Combat Experience -%d"
-
-msgid "潜能 -%d"
-msgstr "Potential -%d"
-
-msgid "杀气清零"
-msgstr "Bloodlust cleared"
-
 msgid "%s 学习进度清空"
 msgstr "%s: progress lost"
 
@@ -3884,17 +3875,14 @@ msgstr "%s: lost to you"
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
 
-msgid "技能：%s"
-msgstr "Skill: %s"
-
 msgid "已启用的特殊武功全部取消启用"
 msgstr "All special arts in use have been switched off"
 
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
 msgstr "Your weapon and what you're wearing are still on you; nothing was left on the body."
 
-msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "Your weapon and what you're wearing are still on you; your money and pack stayed on the body: %s"
+msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。"
+msgstr "Your weapon and what you're wearing are still on you; your money and pack stayed on the body."
 
 msgid "你的尸体和随身物品留在：%s"
 msgstr "Your body and belongings were left at: %s"
@@ -50274,3 +50262,12 @@ msgstr "Lapsed"
 msgctxt "journal tab"
 msgid "进行中"
 msgstr "Active"
+
+msgid "前往阴间"
+msgstr "Enter the underworld"
+
+msgid "死"
+msgstr "Death"
+
+msgid "清零"
+msgstr "Cleared"

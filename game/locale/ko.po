@@ -33737,15 +33737,6 @@ msgstr "눈앞이 캄캄해지더니 아무것도 알 수 없게 되었다…\n\
 msgid "你死了。"
 msgstr "당신은 죽었다."
 
-msgid "实战经验 -%d"
-msgstr "실전 경험 -%d"
-
-msgid "潜能 -%d"
-msgstr "잠재력 -%d"
-
-msgid "杀气清零"
-msgstr "살기 초기화"
-
 msgid "%s 学习进度清空"
 msgstr "%s 학습 진척도 초기화"
 
@@ -33754,9 +33745,6 @@ msgstr "%s 사라짐"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
-msgid "技能：%s"
-msgstr "기예: %s"
 
 msgid "；"
 msgstr "; "
@@ -33767,8 +33755,8 @@ msgstr "적용 중이던 특수 무공이 모두 해제되었다."
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
 msgstr "병기와 몸에 걸친 것은 그대로 몸에 있습니다. 시신에는 남은 물건이 없습니다."
 
-msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "병기와 몸에 걸친 것은 그대로 몸에 있습니다. 돈과 가방 속 물건은 시신과 함께 남아 있습니다: %s"
+msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。"
+msgstr "병기와 몸에 걸친 것은 그대로 몸에 있습니다. 돈과 가방 속 물건은 시신과 함께 남아 있습니다."
 
 msgid "你的尸体和随身物品留在：%s"
 msgstr "당신의 시신과 소지품이 남은 곳: %s"
@@ -50197,3 +50185,12 @@ msgstr "중단"
 msgctxt "journal tab"
 msgid "进行中"
 msgstr "진행 중"
+
+msgid "前往阴间"
+msgstr "저승으로 가기"
+
+msgid "死"
+msgstr "죽음"
+
+msgid "清零"
+msgstr "초기화"
