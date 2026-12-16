@@ -382,12 +382,12 @@ metadata/footprint = Vector2(160, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(344, 552)
-metadata/look = {"kind": "stall", "goods": "glass", "awning": ["c8443a", "e8c060"]}
+metadata/look = {"kind": "stall", "goods": "glass", "awning": ["117d88", "ffcb6a"], "drape": 0.26, "occludes": true}
 metadata/footprint = Vector2(112, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(704, 552)
-metadata/look = {"kind": "stall", "goods": "cloth", "awning": ["8a3a2a", "c8a040"]}
+metadata/look = {"kind": "stall", "goods": "cloth", "awning": ["b92543", "ffc660"], "drape": 0.43, "occludes": true}
 metadata/footprint = Vector2(128, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -397,12 +397,12 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(1000, 760)
-metadata/look = {"kind": "stall", "goods": "spice", "awning": ["d8a040", "6a4a8a"]}
+metadata/look = {"kind": "stall", "goods": "spice", "awning": ["6a326d", "f7ad33"], "drape": 0.18, "occludes": true, "rotation": 180}
 metadata/footprint = Vector2(112, 48)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(1360, 552)
-metadata/look = {"kind": "stall", "goods": "copper", "awning": []}
+metadata/look = {"kind": "stall", "goods": "copper", "awning": [], "drape": 0.0, "occludes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]

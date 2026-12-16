@@ -6,13 +6,22 @@ extends RefCounted
 ## with its hills and their smoke. The water itself is VoxelWater; the walkable deck is the
 ## 2D map's own (bridge cells), so these only draw what is there.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const MerchantShip = preload("res://presentation/voxel/props/voxel_merchant_ship.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var data: Dictionary
+## Unpaired bows and posts in the same batch. Positions only, in their
+## common parent's space. The two props may arrive in either order.
+var _bows: Array[PackedVector3Array] = []
+var _posts: Array[Vector3] = []
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
+	if not _bows.is_empty() or not _posts.is_empty():
+		if shapes != s or not is_instance_valid(root) or parent.get_parent() != root.get_parent():
+			_bows.clear()
+			_posts.clear()
 	s = shapes
 	root = parent
 	data = look
@@ -111,6 +120,8 @@ func _jetty(w: float, d: float) -> void:
 	var length: float = d if along_z else w
 	var span: float = w if along_z else d
 	var count: int = ceili(length/0.27)
+	var wear: float = float(data.get("wear",0.0))
+	var grain: RandomNumberGenerator = Shapes.spot_rng(root.position,149) if wear>0.0 else null
 	for i: int in count:
 		var t: float = -length/2+0.135+i*length/count
 		var at := Vector3(0,deck-0.04,t) if along_z else Vector3(t,deck-0.04,0)
@@ -119,7 +130,11 @@ func _jetty(w: float, d: float) -> void:
 			size = Vector3(size.z,size.y,size.x)
 		if rng.randf()<float(data.get("gaps",0.0)):
 			continue
-		s.box(root,at+Vector3(0,rng.randf_range(-0.01,0.01),0),size,_pick(planks))
+		var centre := at+Vector3(0,rng.randf_range(-0.01,0.01),0)
+		var board := _pick(planks)
+		s.box(root,centre,size,board)
+		if wear>0.0:
+			_worn_plank(centre+Vector3.UP*0.04,span,size,along_z,wear,grain,s.color(board))
 	for side: float in [-1.0,1.0]:
 		var rail := Vector3(side*(span/2-0.12),deck-0.14,0) if along_z else Vector3(0,deck-0.14,side*(span/2-0.12))
 		s.box(root,rail,Vector3(0.14,0.14,length) if along_z else Vector3(length,0.14,0.14),"5c4433")
@@ -130,11 +145,20 @@ func _jetty(w: float, d: float) -> void:
 			var at := Vector3(side*(span/2-0.1),(deck+bed)/2,t) if along_z else Vector3(t,(deck+bed)/2,side*(span/2-0.1))
 			s.box(root,at,Vector3(0.2,deck-bed,0.2),"4f3c2c")
 			s.box(root,at+Vector3(0,(bed-deck)/2+0.5,0),Vector3(0.23,0.12,0.23),"3d4a3a")
+			if wear>0.0:
+				var foot := Vector3(at.x,deck-0.18,at.z)
+				s.box(root,foot,Vector3(0.245,0.19,0.245),"485339:gloss")
+				s.box(root,foot+Vector3.UP*0.08,Vector3(0.25,0.048,0.25),"83814b")
 	var far: float = float(data.get("end",1.0))
 	for side: float in [-1.0,1.0]:
 		var post := Vector3(side*(span/2-0.1),deck+0.45,far*(length/2-0.12)) if along_z else Vector3(far*(length/2-0.12),deck+0.45,side*(span/2-0.1))
 		s.box(root,post,Vector3(0.18,0.9,0.18),"5c4433")
 		s.box(root,post+Vector3(0,0.25,0),Vector3(0.22,0.06,0.22),"b09a6c")
+		if wear>0.0:
+			s.box(root,post+Vector3.UP*0.45,Vector3(0.19,0.045,0.19),"91663f")
+			for thread: int in 4:
+				var loop := post+Vector3.UP*(0.19-thread*0.052)
+				s.tilted_box(root,loop,Vector3(0.231,0.045,0.231),"bf8b52" if thread%2 else "9c6539",Vector3(0,0,side*0.076))
 	if data.get("lamp",true):
 		var lamp_at := Vector3(span/2-0.1,deck+1.6,far*(length/2-0.12)) if along_z else Vector3(far*(length/2-0.12),deck+1.6,span/2-0.1)
 		s.box(root,lamp_at-Vector3(0,0.55,0),Vector3(0.1,1.1,0.1),"5c4433")
@@ -145,6 +169,31 @@ func _jetty(w: float, d: float) -> void:
 				light.set_meta("night_energy",2.2)
 				(light as OmniLight3D).omni_range = 5.0
 				light.set_meta("flicker",0.1)
+
+## Foot traffic along the middle, two rows of iron nails over the stringers,
+## brine soaking the cut ends. Keep all marks within the board's own edges.
+func _worn_plank(top: Vector3, span: float, size: Vector3, along_z: bool, wear: float, grain: RandomNumberGenerator, wood: Color) -> void:
+	var axis := Vector3.RIGHT if along_z else Vector3.BACK
+	var across := Vector3.BACK if along_z else Vector3.RIGHT
+	var wide: float = size.dot(axis)
+	var width: float = size.dot(across)
+	for side: float in [-1.0,1.0]:
+		var head := top+axis*(span/2-0.12)*side+across*grain.randf_range(-0.03,0.03)
+		s.box(root,head,Vector3(0.057,0.022,0.057),"483327")
+		if grain.randf()<wear:
+			var wet: float = grain.randf_range(0.08,0.34)
+			var edge := top+axis*(wide-wet)*0.5*side
+			s.box(root,edge,axis*wet+across*width+Vector3.UP*0.01,"60432c:gloss")
+	for mark: int in grain.randi_range(0,3):
+		if grain.randf()>wear:
+			continue
+		var extent: float = grain.randf_range(0.08,0.50)
+		var shift: float = grain.randf_range(-0.5,0.5)*(0.9-extent)
+		var at := top+axis*wide*shift+across*(mark-0.9)*width*0.29
+		var streak := axis*wide*extent+across*width*grain.randf_range(0.11,0.22)
+		var tint: float = grain.randf_range(0.10,0.28)
+		var dye := wood.lerp(Color("edb370"),tint) if grain.randf()<0.52 else wood.darkened(tint)
+		s.box(root,at,streak+Vector3.UP*0.014,dye.to_html(false))
 
 ## A boat on the water along its long axis (+z its bow): a hull of planks with a raised stern,
 ## thwarts and, on a `ferry`, a woven bamboo canopy (船篷) amidships and a long pole; a skiff
@@ -158,10 +207,23 @@ func _boat(w: float, d: float, ferry: bool) -> void:
 		hull.rotation.y = PI/2
 	var length: float = maxf(w,d)
 	var beam: float = minf(w,d)
+	var burnt: bool = data.get("burnt",false)
+	if not burnt and data.has("rig"):
+		var bitts := MerchantShip.new().draw(s,hull,ambience,beam,length,String(data["rig"]))
+		if not bitts.is_empty():
+			_bows.append(root.transform*bitts)
+			_tie_up()
+	else:
+		_river_boat(hull,beam,length,ferry,burnt)
+	if data.get("lamp",true) and not burnt:
+		_stern_lamp(hull,length)
+	if ambience != null:
+		ambience.bob(hull,root.position.x*0.7+root.position.z*0.3,float(data.get("swell",0.07)),float(data.get("roll",0.05)))
+
+func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: bool) -> void:
 	var wood: Array = _colors("colors",["5b4433","6a5039","4f3a2b"])
 	# `burnt` (第八章 B, DECISIONS「舞台道具」): what the fire left of it — the hull charred black,
 	# its middle burnt out to the ribs, no lamp, no net, settled lower in the mud.
-	var burnt: bool = data.get("burnt",false)
 	if burnt:
 		wood = ["1e1a17","2a2422","141210"]
 		hull.position.y -= 0.14
@@ -197,25 +259,25 @@ func _boat(w: float, d: float, ferry: bool) -> void:
 	else:
 		s.box(hull,Vector3(-beam*0.1,0.42,length*0.2),Vector3(beam*0.4,0.1,length*0.25),String(data.get("net","8e8a6c")))
 		s.tilted_box(hull,Vector3(beam*0.2,0.5,-length*0.1),Vector3(0.05,0.05,length*0.7),"8a7044",Vector3(0.1,0,0))
-	if data.get("lamp",true) and not burnt:
-		var stern := Vector3(0,0.55,-length*0.42)
-		s.box(hull,stern+Vector3(0,0.35,0),Vector3(0.06,0.7,0.06),"4f3a2b")
-		var housing := Node3D.new()
-		housing.set_meta("light_fixture",true)
-		housing.position = stern+Vector3(0,0.82,0.12)
-		hull.add_child(housing)
-		s.box(housing,Vector3.ZERO,Vector3(0.24,0.3,0.24),String(data.get("lantern","ffb858")))
-		s.box(housing,Vector3(0,0.18,0),Vector3(0.28,0.05,0.28),"3d3530")
-		var lamp := OmniLight3D.new()
-		lamp.position = housing.position
-		lamp.light_color = Color("ffbd72")
-		lamp.omni_range = float(data.get("reach",4.5))
-		lamp.set_meta("day_energy",0.0)
-		lamp.set_meta("night_energy",float(data.get("night",2.0)))
-		lamp.set_meta("flicker",0.12)
-		hull.add_child(lamp)
-	if ambience != null:
-		ambience.bob(hull,root.position.x*0.7+root.position.z*0.3,float(data.get("swell",0.07)),float(data.get("roll",0.05)))
+
+func _stern_lamp(hull: Node3D, length: float) -> void:
+	var stern := Vector3(0,0.55,-length*0.42)
+	var foot: float = 0.18 if data.has("rig") else stern.y
+	s.box(hull,Vector3(0,(1.25+foot)*0.5,stern.z),Vector3(0.06,1.25-foot,0.06),"4f3a2b")
+	var housing := Node3D.new()
+	housing.set_meta("light_fixture",true)
+	housing.position = stern+Vector3(0,0.82,0.12)
+	hull.add_child(housing)
+	s.box(housing,Vector3.ZERO,Vector3(0.24,0.3,0.24),String(data.get("lantern","ffb858")))
+	s.box(housing,Vector3(0,0.18,0),Vector3(0.28,0.05,0.28),"3d3530")
+	var lamp := OmniLight3D.new()
+	lamp.position = housing.position
+	lamp.light_color = Color("ffbd72")
+	lamp.omni_range = float(data.get("reach",4.5))
+	lamp.set_meta("day_energy",0.0)
+	lamp.set_meta("night_energy",float(data.get("night",2.0)))
+	lamp.set_meta("flicker",0.12)
+	hull.add_child(lamp)
 
 ## 驳岸: dressed stone blocks along a bank, stepped and weed-stained near the water.
 ## `points`: the bank's line in px; `height` of the face above the water (units).
@@ -241,8 +303,41 @@ func _mooring_post() -> void:
 	s.box(root,Vector3(0,0.3,0),Vector3(0.32,0.6,0.32),String(data.get("stone","8a8a7e")))
 	s.box(root,Vector3(0,0.64,0),Vector3(0.38,0.1,0.38),"9a998c")
 	s.box(root,Vector3(0,0.4,0),Vector3(0.36,0.06,0.36),"b09a6c")
-	if data.get("rope",true):
+	if str(data.get("rope",true)) == "ship":
+		_posts.append(root.transform*Vector3(0,0.4,0))
+		_tie_up()
+	elif data.get("rope",true):
 		s.tilted_box(root,Vector3(0,0.3,0.55),Vector3(0.04,0.04,1.0),"b09a6c",Vector3(0.35,0,0))
+
+## A short slack line from the post to the nearer bitt of a rigged
+## merchantman. Never cast a line across a jetty to a ship beyond.
+func _tie_up() -> void:
+	var reach: float = 2.0
+	var post: int = -1
+	var bow: int = -1
+	var end: Vector3
+	for i: int in _posts.size():
+		for j: int in _bows.size():
+			for bitt: Vector3 in _bows[j]:
+				var span: float = _posts[i].distance_to(bitt)
+				if span < reach:
+					reach = span
+					post = i
+					bow = j
+					end = bitt
+	if post < 0:
+		return
+	var local := root.transform.affine_inverse()
+	var start: Vector3 = local*_posts[post]
+	var from := start
+	for k: int in 6:
+		var t: float = (k+1)/6.0
+		var to := start.lerp(local*end,t)-Vector3.UP*0.17*sin(PI*t)
+		var size := Vector3(0.061,0.061,from.distance_to(to)+0.015)
+		s.tilted_box(root,(from+to)/2,size,"c59659",Basis.looking_at(to-from).get_euler())
+		from = to
+	_posts.remove_at(post)
+	_bows.remove_at(bow)
 
 ## 晒网: a fishing net hung to dry on poles, sagging between them, floats along its top.
 func _fishing_net(w: float, d: float) -> void:

@@ -9,7 +9,8 @@ extends RefCounted
 ## false a dark pool), "murk", "tint", "caustics", "bed" (colours), "bed_depth", "bed_slope",
 ## "life" (VoxelWaterLife), "foam", "swell" (wave height, units) and "swell_speed", "sunset":
 ## {"color", "amount"}: how far it goes to that colour at dusk, "sparkle": strength of the
-## wind-broken gleam on still water with bank reflections}, then `areas` overriding by rect.
+## wind-broken gleam with bank reflections, "surf": strength of the breaking rollers on
+## that surface}, then `areas` overriding by rect.
 ## Presentation only: the TileMap's water still decides what can be walked.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SHADER = preload("res://presentation/voxel/shaders/water.gdshader")
@@ -133,7 +134,7 @@ func build(parent: Node3D, cells: Dictionary[Vector2i, String], cliffs: VoxelCli
 		var z0: float = (cell.y-8)/32.0
 		var x1: float = x0+0.5
 		var z1: float = z0+0.5
-		if float(look.get("rapids", 0.0)) > 0.0:
+		if float(look.get("rapids", 0.0)) > 0.0 or float(look.get("surf", 0.0)) > 0.0:
 			_stream_surface(surface, cell, level, look, depth, cells, cliffs)
 		else:
 			var foam: float = float(look.get("foam",0.0))
@@ -223,7 +224,7 @@ func _bank_foam(cell: Vector2i, look: Dictionary, cells: Dictionary[Vector2i, St
 	var rocky: bool = cliffs != null and cliffs.heights.get(cell, 0.0) > 0.0 or cells.get(cell, "") in ["rock", "cliff"]
 	return float(look.get("rock_foam", 0.75)) if rocky else float(look.get("bank_foam", 0.18))
 
-## In a stream the white water hugs the actual bank. Interpolate from
+## In a stream or at sea the white water hugs the actual bank. Interpolate from
 ## shared corners so it thins out across a cell instead of outlining tiles.
 func _stream_surface(surface: SurfaceTool, cell: Vector2i, level: float, look: Dictionary, depth: Dictionary[Vector2i, float], cells: Dictionary[Vector2i, String], cliffs: VoxelCliffs) -> void:
 	var colors: Array = look["colors"]
@@ -239,6 +240,8 @@ func _stream_surface(surface: SurfaceTool, cell: Vector2i, level: float, look: D
 			distance += depth.get(other, 0.0)
 		var t: float = clampf(distance * 0.25 / float(look.get("depth", 48)), 0.0, 1.0) * (colors.size() - 1)
 		var color := Color(String(colors[floori(t)])).lerp(Color(String(colors[ceili(t)])), t - floori(t))
+		if float(look.get("sparkle", 0.0)) > 0.0:
+			surface.set_uv(Vector2(distance * 0.25 / VoxelMapGeometry.UNIT, 0.0))
 		surface.set_color(Color(color.srgb_to_linear(), foam))
 		surface.add_vertex(Vector3(at.x / 32.0, level, at.y / 32.0))
 
@@ -258,6 +261,7 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
+		material.set_shader_parameter("surf",float(look.get("surf",0.0)))
 		material.set_shader_parameter("refraction",0.002)
 		_ripples.append(material)
 	var flow: Array = look.get("flow",[0,0])

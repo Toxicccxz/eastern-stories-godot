@@ -6,8 +6,10 @@ extends Node3D
 ## and dust; props add their own smoke and drips. Presentation only: no collision, no
 ## gameplay random draws, nothing saved.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Gull = preload("res://presentation/voxel/voxel_gull.gd")
 var clock: float = 0.0
 var _birds: Array[Dictionary] = []
+var _gulls: Array[Gull] = []
 var _motes: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
 var _veils: Array[ShaderMaterial] = []
@@ -104,6 +106,8 @@ var _flame_entries: Array[Dictionary] = []
 ## units, "color", "count", "size"}]: puffs rising from a spot (a room's stove or lamp when no
 ## prop of its own smokes there). A flock may have a `size` (a bird's scale: small swallows, big
 ## birds), `wader` (folded neck, trailing legs, slow beats) and `rise` (units between birds).
+## `gulls`: [{"at": centre px, "radii": [x, z] px, "height": cruise altitude, "count": n,
+## "size": scale}]. Leave the southern arc over open sea for the dive.
 ## `veils`: low to high, so a sheet always draws over the water and the one below it.
 ## `fish`: [{"rect", "count",
 ## "height": [low, high], "color", "size"}]: small dark fish swimming back and forth (lakebottom2.c:
@@ -135,6 +139,17 @@ func configure(data: Dictionary) -> void:
 
 ## More of the same after `configure` (a room's life adds what its use calls for: VoxelLife).
 func add(data: Dictionary) -> void:
+	if data.has("gulls"):
+		var feathers := Shapes.new()
+		var group := 0
+		for flock: Dictionary in data["gulls"]:
+			for i: int in int(flock.get("count", 3)):
+				var gull := Gull.new(feathers, flock, i, group)
+				add_child(gull)
+				_gulls.append(gull)
+			group += 1
+		feathers.pool_plain_colours()
+		feathers.flush()
 	var shapes := Shapes.new()
 	var index: int = 0
 	for flock: Dictionary in data.get("birds",[]):
@@ -699,6 +714,12 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		(bird["wings"][0] as Node3D).rotation.z = flap
 		(bird["wings"][1] as Node3D).rotation.z = -flap
 	var daylight: bool = night < 0.5
+	if not _gulls.is_empty():
+		var geometry := get_parent() as VoxelMapGeometry
+		for gull: Gull in _gulls:
+			gull.visible = daylight
+			if daylight and (not _watching or _seen(gull.centre, gull.reach)):
+				gull.advance(clock, wind_blow, geometry.water if geometry != null else null)
 	# Whether the swarm of the thing at hand is in sight (a swarm's things come one after another).
 	var swarm: MultiMesh = null
 	var swarm_seen: bool = true

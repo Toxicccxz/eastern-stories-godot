@@ -73,6 +73,9 @@ func _jitter(amount: float) -> float:
 func _sacks(w: float, d: float) -> void:
 	var cloth: String = String(data.get("cloth","a8946a"))
 	var shades: Array = [cloth,Color(cloth).darkened(0.12).to_html(false),Color(cloth).lightened(0.08).to_html(false)]
+	if data.get("shipment",false):
+		_bales(w,d,shades,String(data.get("grain","e8d595")))
+		return
 	var count: int = maxi(1,floori(w/0.62))
 	for i: int in count:
 		var at := Vector3(-w/2+(i+0.5)*w/count+_jitter(0.05),0,_jitter(d*0.1))
@@ -86,6 +89,38 @@ func _sacks(w: float, d: float) -> void:
 	if rng.randf()<0.5:
 		for grain: int in 6:
 			s.box(root,Vector3(_jitter(w*0.45),0.012,d*0.48+rng.randf()*0.15),Vector3(0.05,0.012,0.04),"d8c48e")
+
+## A tied stack, an upright sack and an opened sample for the clerk.
+## The rolled lip sits just below the heap of salt or pepper.
+func _bales(w: float, d: float, shades: Array, grain: String) -> void:
+	for j: int in 3:
+		var at := Vector3(-w*0.232,0.235+j*0.423,d*(0.05-j*0.056))
+		var size := Vector3(w*(0.41-j*0.018),0.46,d*(0.73-j*0.043))
+		s.shard(root,at,size,String(shades[(j+1)%3]),j)
+		for side: float in [-1.0,1.0]:
+			s.box(root,at+Vector3(0,0,size.z*side*0.266),Vector3(size.x,0.485,0.045),"684126")
+		s.box(root,at,Vector3(0.058,0.504,size.z),"deb377")
+		s.box(root,at+Vector3(0,0.257,0.06),Vector3(0.18,0.053,0.14),"84452b")
+	var width := minf(0.36*w,0.39*d)
+	var tied := Vector3(w*0.221,0,-d*0.219)
+	s.shard(root,tied+Vector3.UP*0.47,Vector3(width,0.94,width),String(shades[1]),1)
+	s.shard(root,tied+Vector3.UP*0.96,Vector3(width*0.72,0.18,width*0.72),String(shades[0]),2)
+	s.box(root,tied+Vector3.UP*1.062,Vector3(0.26,0.102,0.23),"543521")
+	s.shard(root,tied+Vector3.UP*1.15,Vector3(0.37,0.15,0.35),String(shades[2]),3)
+	var lip := Vector3(w*0.221,0.66,d*0.207)
+	s.shard(root,lip-Vector3.UP*0.32,Vector3(width,0.64,width),String(shades[0]),2)
+	for j: int in 10:
+		var angle := TAU*j/10.0
+		var p := lip+Vector3(sin(angle),0,cos(angle))*width*0.41
+		s.tilted_box(root,p,Vector3(width*0.29,0.133,0.104),String(shades[2]),Vector3(0,angle,0.12*sin(j*1.4)))
+	s.shard(root,lip+Vector3.UP*0.019,Vector3(width*0.75,0.116,width*0.75),grain,4)
+	for j: int in 26:
+		var radius := width*sqrt(j/26.0)*0.32
+		var offset := Vector3(radius*sin(j*2.4),0.14-radius*0.27,radius*cos(j*2.4))
+		var tint := Color(grain).darkened(0.1*(j%3)).to_html(false)
+		s.shard(root,lip+offset,Vector3(0.116,0.108,0.106),tint,j%2)
+		if j%2==0:
+			s.box(root,Vector3(w*(0.21+_jitter(0.16)),0.043,d*(0.43+_jitter(0.05))),Vector3(0.048,0.046,0.047),tint)
 
 ## 竹筐: bamboo baskets stacked and one tipped, with what they hold (`sewing`: thread and cloth).
 func _baskets(w: float, d: float) -> void:
