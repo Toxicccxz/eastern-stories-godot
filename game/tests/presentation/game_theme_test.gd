@@ -13,6 +13,7 @@ var failures: Array[String] = []
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_theme()
 	_test_materials()
+	await _test_thread(tree)
 	_test_pixel_scale()
 	_test_scene_sizes()
 	_test_faces()
@@ -55,7 +56,12 @@ func _test_theme() -> void:
 	_check(normal.margins.y < pressed.margins.y and normal.margins.w > pressed.margins.w, "a pressed plate sinks: air above its face, less edge under it")
 	_check(normal.mark_seed == pressed.mark_seed and normal.mark_rects.size() > 0, "a button's marks are the same pressed or not")
 	_check(theme.get_stylebox("focus", &"Button") is PixelBox and theme.get_stylebox("focus", &"LineEdit") is PixelBox, "focus is the lantern rim")
-	_check(_face_near(normal, UiPalette.IRON), "an ordinary button is iron")
+	_check(_face_near(normal, UiPalette.BUTTON_WOOD), "an ordinary button is wood")
+	for kind: StringName in [&"Button", &"ToggleButton", &"OptionButton"]:
+		var plate := theme.get_stylebox("normal", kind) as PixelBox
+		_check(plate is GameTheme.GoldThread and _face_near(plate, UiPalette.BUTTON_WOOD), "%s wears the wood and gold face" % kind)
+		_check(plate.content_margin_left == GameTheme.BUTTON_PAD.x and plate.content_margin_right == (34.0 if kind == &"OptionButton" else GameTheme.BUTTON_PAD.z), "%s keeps space for text, icons and the dropdown arrow" % kind)
+		_check(theme.get_stylebox("disabled", kind) is GameTheme.GoldThread, "%s disabled keeps the same material" % kind)
 	_check(_face_near(theme.get_stylebox("normal", &"PrimaryButton") as PixelBox, UiPalette.LACQUER), "the main choice is vermilion lacquer")
 	_check(_face_near(theme.get_stylebox("normal", &"DangerButton") as PixelBox, UiPalette.DANGER), "a losing one dark lacquer")
 	_check(_face_near(theme.get_stylebox("normal", &"ChipButton") as PixelBox, UiPalette.BRONZE), "a small one bronze")
@@ -80,6 +86,35 @@ func _face_near(style: PixelBox, colour: Color) -> bool:
 		return false
 	var mean: Color = sum / float(count)
 	return absf(mean.r - colour.r) + absf(mean.g - colour.g) + absf(mean.b - colour.b) < 0.18
+
+
+## One shared plate, two independent lights. Interrupting a sweep reverses it in place.
+func _test_thread(tree: SceneTree) -> void:
+	var host := VBoxContainer.new()
+	host.theme = GameTheme.shared()
+	tree.root.add_child(host)
+	var first := Button.new()
+	var second := Button.new()
+	host.add_child(first)
+	host.add_child(second)
+	await tree.process_frame
+	first.grab_focus()
+	GameTheme.GoldThread._light(first)
+	var light: GameTheme.GoldThread.Light = first.get_meta(GameTheme.GoldThread.LIGHT)
+	light.tween.custom_step(0.1)
+	var halfway := light.value
+	_check(halfway > 0.0 and halfway < 1.0, "focus draws the thread out over time")
+	second.grab_focus()
+	var leaving := GameTheme.GoldThread._light(first)
+	GameTheme.GoldThread._light(second)
+	var next: GameTheme.GoldThread.Light = second.get_meta(GameTheme.GoldThread.LIGHT)
+	_check(halfway == leaving and not light.lit and next.lit and next != light, "moving focus reverses the old light without sharing it")
+	next.tween.custom_step(0.3)
+	_check(is_equal_approx(next.value, 1.0), "the new button lights completely")
+	second.disabled = true
+	_check(GameTheme.GoldThread._light(second) == 0.0, "a disabled button cannot glow")
+	host.queue_free()
+	await tree.process_frame
 
 
 ## Old and used, the same every run: chipped silhouettes, iron at a window's corners, marks
