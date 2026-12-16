@@ -24,7 +24,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"bones": _bones(w,d)
 		"dead_log": _dead_log(w,d)
 		"dirt_bank": _dirt_bank(w,d)
-		"cairn": _cairn()
+		"cairn": _cairn(w,d)
 		"bush": _bush(w,d)
 		"trail": _trail()
 		"dry_stream": _dry_stream()
@@ -306,11 +306,109 @@ func _dirt_bank(w: float, d: float) -> void:
 		if rng.randf()<0.5:
 			s.box(root,Vector3(x,h+0.03,0),Vector3(0.42,0.06,d*0.8),String(data.get("top","8c8a52")))
 
-func _cairn() -> void:
+## Small trail markers use one stone per course. A tied cairn is built up in
+## overlapping rings of split stones around a darker core, narrowing to the rods.
+func _cairn(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["9d8c6c","a8987a","8a7b62"])
-	for i: int in int(data.get("stones",5)):
-		var size: float = 0.42-i*0.06
-		s.shard(root,Vector3(sin(i*2.0)*0.03,0.1+i*0.17,0),Vector3(size,0.17,size*0.85),String(rock[i%rock.size()]),i,i*0.7)
+	var count := int(data.get("stones",5))
+	var ribbons: Array = _colors("ribbons",[])
+	if ribbons.is_empty():
+		for i: int in count:
+			var size: float = 0.42-i*0.06
+			s.shard(root,Vector3(sin(i*2.0)*0.03,0.1+i*0.17,0),Vector3(size,0.17,size*0.85),String(rock[i%rock.size()]),i,i*0.7)
+		return
+	var random := Shapes.spot_rng(root.position)
+	var high := 0.0
+	for course: int in count:
+		var t: float = float(course)/maxi(count-1,1)
+		var step: float = lerpf(0.265,0.17,t)*random.randf_range(0.94,1.06)
+		var taper: float = 1.0-0.69*t
+		var centre := Vector3(-0.10*t,high+0.47*step,0.05*sin(4.5*t))
+		s.shard(root,centre,Vector3(w*0.55*taper,step*1.02,d*0.55*taper),Color(String(rock[course%rock.size()])).darkened(0.32).to_html(false),course,course*1.74)
+		var around: int = maxi(3,roundi(9.0*taper))
+		var radius: float = 0.32*taper
+		for j: int in around:
+			var a: float = (j+random.randf_range(-0.09,0.09))*TAU/around+course*2.38
+			var depth: float = radius*minf(w,d)*TAU/around
+			var size := Vector3(w*0.32*taper,step*random.randf_range(1.06,1.21),depth*random.randf_range(1.03,1.16))
+			var at := centre+Vector3(w*cos(a),0,d*sin(a))*radius*random.randf_range(0.95,1.04)
+			var color := String(rock[random.randi_range(0,rock.size()-1)])
+			s.shard(root,at,size,Shapes.tinted(color,random,0.10),random.randi(),-a+random.randf_range(-0.17,0.17))
+			if random.randf() < 0.31:
+				# Patches of pale lichen where the sun catches the ledges.
+				var rim := at+Vector3(cos(a)*size.x*0.43,size.y*0.43,sin(a)*size.x*0.43)
+				s.shard(root,rim,Vector3(size.x*0.22,0.038,depth*0.34),"aba673",j,-a)
+		high += step
+	# A small brass butter lamp on a projecting shelf facing the road.
+	var shelf := Vector3(0.07,high*0.31,d*0.405)
+	s.shard(root,shelf,Vector3(0.57,0.14,0.38),String(rock[0]),3)
+	s.box(root,shelf+Vector3.UP*0.105,Vector3(0.20,0.08,0.20),"85552f")
+	s.box(root,shelf+Vector3.UP*0.185,Vector3(0.29,0.095,0.28),"ce8a39")
+	s.box(root,shelf+Vector3.UP*0.25,Vector3(0.20,0.05,0.18),"ffd685:glow")
+	s.tilted_box(root,shelf+Vector3(-0.024,0.31,0),Vector3(0.06,0.14,0.06),"ffb546:glow",Vector3(0,0,0.29))
+	for i: int in 3:
+		var a: float = i*TAU/3.0+0.38
+		var base := Vector3(-0.1,high-0.26,0)+Vector3(cos(a),0,sin(a))*0.08
+		var span: float = [1.84,2.57,1.45][i]
+		_tied_bough(base,Vector3(cos(a)*0.81,span,sin(a)*0.94),"83583a",ribbons,i)
+
+## Forked, crooked branches. Narrow offshoots and the knots use the same
+## endpoints, keeping each strip pinned even as its free end stirs.
+func _tied_bough(base: Vector3, reach: Vector3, wood: String, ribbons: Array, index: int) -> void:
+	var bend := base+reach*0.57+Vector3(0.08,0,0.12*cos(index*2.7))
+	var tip := base+reach
+	var fork := bend+Vector3(0.39*cos(index*2.3),0.49,0.45*sin(index*2.3+0.9))
+	_bough_piece(root,base,bend,0.11,0.12,wood)
+	_bough_piece(root,bend,tip,0.07,0.08,wood)
+	_bough_piece(root,bend,fork,0.052,0.052,"886044")
+	var twig := tip.lerp(bend,0.24)
+	var end := twig+Vector3(-0.23,0.35,0.19*sin(index*2.3))
+	_bough_piece(root,twig,end,0.046,0.044,"9d7655")
+	_bough_piece(root,end,end+Vector3(0.07,0.12,-0.04),0.033,0.032,"c49b6b")
+	var knots: Array[Vector3] = [bend.lerp(tip,0.88),bend.lerp(fork,0.81),bend.lerp(base,0.12)]
+	for i: int in knots.size():
+		var dye := String(ribbons[(index*3+i)%ribbons.size()])
+		var at := knots[i]
+		s.tilted_box(root,at,Vector3(0.16,0.145,0.16),dye,Vector3(0.03,index*1.28,i*0.22))
+		var length: float = [1.43,0.82,0.61][i]
+		_tied_strip(at,dye,length+0.17*sin(index*4.3+i),index*1.92+i*0.67)
+
+func _bough_piece(parent: Node3D, a: Vector3, b: Vector3, width: float, height: float, hex: String) -> void:
+	var line := b-a
+	var turn := Vector3(-atan2(line.y,Vector2(line.x,line.z).length()),atan2(line.x,line.z),0)
+	s.tilted_box(parent,(a+b)*0.5,Vector3(width,height,line.length()+0.018),hex,turn)
+
+## The cloth folds back and forth, bleaching towards a split tip. Each long
+## strip bends a second time downstream of the knot, lagging the first turn.
+func _tied_strip(at: Vector3, dye: String, length: float, phase: float) -> void:
+	var cloth := Node3D.new()
+	cloth.position = at
+	root.add_child(cloth)
+	if ambience != null:
+		ambience.flutter(cloth,phase)
+	var part := cloth
+	var pivot := Vector3.ZERO
+	var last := Vector3.ZERO
+	var width := 0.185+0.035*sin(phase*2.5)
+	var sag := 0.30+0.17*cos(phase*1.4)
+	for i: int in range(1,9):
+		if i==5 and length>1.0:
+			pivot = last
+			part = Node3D.new()
+			part.position = pivot
+			cloth.add_child(part)
+			if ambience != null:
+				ambience.sway(part,phase-0.9,0.23)
+		var u: float = i/8.0
+		var p := Vector3(-0.89*length*u,-sag*u*u+0.07*u*sin(u*7.5+phase),-0.46*length*u+0.108*u*sin(u*9.0+phase))
+		var color: String = Color(dye).lightened(0.10+0.14*u+0.08*sin(u*12.0+phase)).to_html(false)
+		if i==8:
+			for side: float in [-1.0,1.0]:
+				var edge := Vector3.UP*side*width*0.22
+				_bough_piece(part,last-pivot+edge,p-pivot+edge*1.29+Vector3.LEFT*side*0.046,0.039,width*0.44,color)
+		else:
+			_bough_piece(part,last-pivot,p-pivot,0.045,width*(1.0-0.18*u),color)
+		last = p
 
 ## A bush: its lobes turned and sized by its place, so no two along a path are alike.
 func _bush(w: float, d: float) -> void:
@@ -333,6 +431,9 @@ func _local(at: Array) -> Vector3:
 func _trail() -> void:
 	var points: Array = data.get("points",[])
 	var color: String = String(data.get("color","a99169"))
+	if data.get("ruts",false):
+		_cart_ruts(points,Color(color))
+		return
 	for i: int in points.size()-1:
 		var a: Vector3 = _local(points[i])
 		var b: Vector3 = _local(points[i+1])
@@ -342,6 +443,72 @@ func _trail() -> void:
 			s.shard(root,at,Vector3(0.34,0.015,0.24),color,rng.randi(),atan2(b.x-a.x,b.z-a.z))
 			if rng.randf()<0.35:
 				s.box(root,at+Vector3(rng.randf_range(-0.1,0.1),0.012,rng.randf_range(-0.1,0.1)),Vector3(0.05,0.012,0.06),"6f5f48")
+
+## The axle follows the bends while each wheel cuts through different
+## patches of turf. Narrow interrupted beds and the loose soil pushed out
+## beside them share the ground's wetness and passing cloud shadows.
+func _cart_ruts(points: Array, soil: Color) -> void:
+	var way := PackedVector3Array()
+	for point: Array in points:
+		var at: Vector3 = _local(point)
+		if way.is_empty() or not at.is_equal_approx(way[-1]):
+			way.append(at)
+	if way.size()<2:
+		return
+	var vary: RandomNumberGenerator = Shapes.spot_rng(way[0],47)
+	var ground := SurfaceTool.new()
+	ground.begin(Mesh.PRIMITIVE_TRIANGLES)
+	ground.set_normal(Vector3.UP)
+	var last := PackedVector3Array()
+	var walked: float = 0.0
+	var previous: Vector3 = way[0]
+	for i: int in way.size()-1:
+		var a: Vector3 = way[i]
+		var b: Vector3 = way[i+1]
+		var before: Vector3 = way[maxi(i-1,0)]
+		var after: Vector3 = way[mini(i+2,way.size()-1)]
+		var steps: int = ceili(a.distance_to(b)/0.23)
+		for k: int in range(0 if i==0 else 1,steps+1):
+			var t: float = float(k)/steps
+			var at: Vector3 = a.cubic_interpolate(b,before,after,t)
+			var along: Vector3 = (a.cubic_interpolate(b,before,after,t+0.01)-at).normalized()
+			var across := Vector3(-along.z,0,along.x)
+			walked += previous.distance_to(at)
+			previous = at
+			var axle: Vector3 = at+across*(0.058*sin(walked*1.25)+0.023*sin(walked*3.35))
+			var bed := PackedVector3Array()
+			for side: float in [-1.0,1.0]:
+				var pressure: float = 0.72+0.25*sin(walked*2.1+side*2.7)+vary.randf_range(-0.23,0.23)
+				var mark: Vector3 = axle+across*(side*0.46+vary.randf_range(-0.021,0.021))
+				var width: float = 0.107*pressure
+				var start: int = bed.size()
+				bed.append(mark-across*width*vary.randf_range(1.3,2.4)+Vector3.UP*0.017)
+				bed.append(mark-across*width+Vector3.UP*0.009)
+				bed.append(mark+across*width+Vector3.UP*0.009)
+				bed.append(mark+across*width*vary.randf_range(1.4,2.6)+Vector3.UP*0.018)
+				if not last.is_empty() and pressure>0.32:
+					var groove: Color = soil.darkened(pressure*0.19).srgb_to_linear()
+					for j: int in range(start,start+3):
+						ground.set_color(groove if j==start+1 else soil.lightened(vary.randf_range(0.07,0.18)).srgb_to_linear())
+						for corner: Vector3 in [last[j],bed[j],bed[j+1],last[j],bed[j+1],last[j+1]]:
+							ground.add_vertex(corner)
+			last = bed
+			# A few dark hoof scuffs and angular clods in the churned strip between.
+			if vary.randf()<0.32:
+				var size: float = vary.randf_range(0.055,0.145)
+				var print_at: Vector3 = axle+across*vary.randf_range(-0.26,0.26)+Vector3.UP*0.019
+				var tint: Color = soil.darkened(0.26) if vary.randf()<0.6 else soil.lightened(0.19)
+				s.shard(root,print_at,Vector3(size*0.85,0.023,size*1.18),tint.to_html(false),vary.randi(),atan2(along.x,along.z)+vary.randf_range(-0.5,0.5))
+	var strip := MeshInstance3D.new()
+	strip.mesh = ground.commit()
+	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if s.ground_material != null:
+		strip.material_override = s.ground_material
+	else:
+		var dry := StandardMaterial3D.new()
+		dry.vertex_color_use_as_albedo = true
+		strip.material_override = dry
+	root.add_child(strip)
 
 ## A dry stream bed (乾涸的山涧): pale sand, cracked mud plates and rounded cobbles.
 func _dry_stream() -> void:
@@ -421,13 +588,33 @@ func _cave_mouth(w: float, d: float) -> void:
 	for drip: int in 4:
 		s.box(root,Vector3((drip-1.5)*w*0.18,height*0.8-drip%2*0.15,d*0.3),Vector3(0.06,0.3,0.06),String(data.get("slime","8f8a4a")))
 
+func _coals(w: float, d: float) -> void:
+	for i: int in 19:
+		var a: float = i*2.4
+		var radius: float = sqrt(float(i))*0.06
+		var at := Vector3(cos(a)*w*radius,0.064+0.011*(i%3),sin(a)*d*radius)
+		s.shard(root,at,Vector3(0.17,0.09,0.12),["c53712:glow","4e372c","fa6f23:glow","352420"][i%4],i,a)
+	for i: int in 4:
+		var a: float = PI*0.5*i+0.28
+		var at := Vector3(cos(a)*0.16,0.14+0.058*(i%2),sin(a)*0.16)
+		s.tilted_box(root,at,Vector3(0.15,0.126,w*0.59),"44271d",Vector3(0.12,a,0.14))
+		s.tilted_box(root,at+Vector3.UP*0.061,Vector3(0.039,0.017,w*0.37),"fa5a18:glow",Vector3(0.12,a,0.14))
+	if ambience != null:
+		var at: Array = data["at"]
+		ambience.add({"fall":[{"rect":[at[0]-10,at[1]-8,at[0]+6,at[1]+8],"height":1.72,
+			"wind":[-0.3,-0.06],"count":7,"up":true,"glow":true,"colors":["ffb74b","ff802a","ffda74"]}]})
+
 func _campfire(w: float, d: float) -> void:
+	var embers: bool = data.get("embers",false)
 	for i: int in 9:
 		var a: float = i*TAU/9.0
 		s.shard(root,Vector3(cos(a)*w*0.38,0.08,sin(a)*d*0.38),Vector3(0.2,0.16,0.18),["7d7262","6b6155","8c8170"][i%3],i,a)
 	s.box(root,Vector3(0,0.02,0),Vector3(w*0.6,0.03,d*0.6),"2c2621")
-	for log_index: int in 4:
-		s.tilted_box(root,Vector3(0,0.12,0),Vector3(0.1,0.1,w*0.55),"5e4532",Vector3(0.35,log_index*PI/4,0))
+	if embers:
+		_coals(w,d)
+	else:
+		for log_index: int in 4:
+			s.tilted_box(root,Vector3(0,0.12,0),Vector3(0.1,0.1,w*0.55),"5e4532",Vector3(0.35,log_index*PI/4,0))
 	var flames := Node3D.new()
 	flames.position = Vector3(0,0.12,0)
 	flames.set_meta("light_fixture",true)
@@ -437,7 +624,15 @@ func _campfire(w: float, d: float) -> void:
 		var flame := Node3D.new()
 		flame.position = Vector3(cos(a)*0.08,0,sin(a)*0.08)
 		flames.add_child(flame)
-		s.box(flame,Vector3(0,0.18,0),Vector3(0.12,0.36-tongue*0.04,0.12),"ffb858" if tongue%2 else "ffd88a")
+		if embers:
+			flame.position *= 2.25
+			flame.position.y = 0.07
+			var h: float = 0.8-0.104*tongue
+			s.box(flame,Vector3(0,h*0.23,0),Vector3(0.18,h*0.46,0.18),"ffd88a")
+			s.tilted_box(flame,Vector3(-0.04,h*0.58,0),Vector3(0.13,h*0.34,0.125),"ffb858",Vector3(0,0,0.31))
+			s.tilted_box(flame,Vector3(-0.12,h*0.85,0),Vector3(0.07,h*0.31,0.065),"ff641c:glow",Vector3(0,0,0.45))
+		else:
+			s.box(flame,Vector3(0,0.18,0),Vector3(0.12,0.36-tongue*0.04,0.12),"ffb858" if tongue%2 else "ffd88a")
 		if ambience != null:
 			ambience.flame(flame)
 	var light := OmniLight3D.new()
@@ -460,6 +655,10 @@ func _campfire(w: float, d: float) -> void:
 func _banner() -> void:
 	var height: float = float(data.get("height",3.4))
 	var cloth: String = String(data.get("cloth","8e3b2c"))
+	if data.get("forked",false):
+		s.shard(root,Vector3(0,0.12,0),Vector3(0.45,0.29,0.59),"736a5c",5)
+		_tied_bough(Vector3.ZERO,Vector3(-0.31,height,0.16),String(data.get("pole","5c4635")),[cloth,String(data.get("trim","4685b5"))],3)
+		return
 	# `pole`: its pole's colour (逆灵宫's black poles).
 	s.tilted_box(root,Vector3(0,height/2,0),Vector3(0.12,height,0.12),String(data.get("pole","5c4635")),Vector3(0,0,0.04))
 	s.box(root,Vector3(0,0.15,0),Vector3(0.5,0.3,0.5),"7d7262")
@@ -1471,62 +1670,9 @@ func _mirror(w: float, d: float) -> void:
 
 ## 半圆形的土堆 (road.c): a half-round mound of earth at the path's end, dry tufts on it, stones in
 ## its skirt, the chain's stake and ring driven into its top (`chain`).
-## 毡帐 (关北 C, 剧情总纲 §6 关北卡「帐篷」): a round felt tent on a willow lattice — eight wall
-## panels under a low cone of felt panels, a smoke ring open at the top with its pole crossing,
-## the door flap on the +z side under a short lintel. `felt` the wall and roof, `band` the
-## coloured hair-rope that girdles it, `door` the flap, `pattern` (cloud, deer) stitched on the
-## flap, `patch` an old patch on the roof, `height` the wall's. Blocks (a layout box).
+## 毡帐 with the family embroidery on its south-facing flap.
 func _yurt(w: float, d: float) -> void:
-	var felt: String = String(data.get("felt","e0dac8"))
-	var band: String = String(data.get("band","8a3a2a"))
-	var door: String = String(data.get("door","c8b890"))
-	var radius: float = minf(w,d)*0.5
-	var height: float = float(data.get("height",2.3))
-	var sides: int = 10
-	var panel: float = 2.0*radius*tan(PI/sides)
-	for i: int in sides:
-		var a: float = (i+0.5)*TAU/sides
-		var shade: String = felt if i%2==0 else Color(felt).darkened(0.06).to_html(false)
-		var at := Vector3(sin(a)*radius*0.96,height/2,cos(a)*radius*0.96)
-		s.tilted_box(root,at,Vector3(panel*1.04,height,0.14),shade,Vector3(0,a,0))
-		# the lattice showing through at the foot, and the hair rope round the middle
-		s.tilted_box(root,Vector3(sin(a)*radius*1.0,0.22,cos(a)*radius*1.0),Vector3(panel*1.02,0.16,0.06),"8a7a5a",Vector3(0,a,0))
-		s.tilted_box(root,Vector3(sin(a)*radius*1.0,height*0.62,cos(a)*radius*1.0),Vector3(panel*1.02,0.1,0.06),band,Vector3(0,a,0))
-	# the roof: felt gores from the wall head up to the smoke ring
-	var ring: float = radius*0.22
-	var rise: float = radius*0.7
-	for i: int in sides:
-		var a: float = (i+0.5)*TAU/sides
-		var mid: float = (radius+ring)/2.0
-		var length: float = sqrt(pow(radius-ring,2)+pow(rise,2))
-		var tilt: float = atan2(rise,radius-ring)
-		var shade: String = Color(felt).darkened(0.1 if i%2==0 else 0.16).to_html(false)
-		var gore := Node3D.new()
-		gore.position = Vector3(sin(a)*mid,height+rise/2,cos(a)*mid)
-		gore.rotation.y = a
-		root.add_child(gore)
-		s.tilted_box(gore,Vector3.ZERO,Vector3(panel*1.1*mid/radius+0.1,0.12,length*1.04),shade,Vector3(tilt,0,0))
-	s.box(root,Vector3(0,height+rise-0.02,0),Vector3(ring*2.4,0.14,ring*2.4),"8a7a5a")
-	s.box(root,Vector3(0,height+rise+0.04,0),Vector3(ring*2.0,0.06,0.1),"6a5a48")
-	s.box(root,Vector3(0,height+rise+0.04,0),Vector3(0.1,0.06,ring*2.0),"6a5a48")
-	if data.has("patch"):
-		s.tilted_box(root,Vector3(sin(2.1)*radius*0.6,height+rise*0.45,cos(2.1)*radius*0.6),Vector3(0.7,0.08,0.6),String(data["patch"]),Vector3(atan2(rise,radius-ring),2.1,0))
-	# the door on +z: a lintel, the flap hanging from it, the pattern stitched on
-	s.box(root,Vector3(0,height*0.78,radius*0.98),Vector3(1.0,0.14,0.2),"7a5a3a")
-	s.box(root,Vector3(0,height*0.38,radius*1.02),Vector3(0.84,height*0.72,0.08),door)
-	for side: float in [-1.0,1.0]:
-		s.box(root,Vector3(side*0.46,height*0.38,radius*0.99),Vector3(0.08,height*0.72,0.12),"7a5a3a")
-	match String(data.get("pattern","")):
-		"cloud":
-			for i: int in 3:
-				s.box(root,Vector3(-0.22+i*0.22,height*0.52+(i%2)*0.08,radius*1.07),Vector3(0.16,0.1,0.02),band)
-		"deer":
-			s.box(root,Vector3(0,height*0.5,radius*1.07),Vector3(0.26,0.14,0.02),band)
-			s.box(root,Vector3(0.16,height*0.6,radius*1.07),Vector3(0.08,0.12,0.02),band)
-			for x: float in [-0.08,0.08]:
-				s.box(root,Vector3(x,height*0.4,radius*1.07),Vector3(0.04,0.1,0.02),band)
-	# a felt mat at the door, worn
-	s.box(root,Vector3(0,0.03,radius*1.25),Vector3(1.0,0.05,0.5),Color(door).darkened(0.2).to_html(false))
+	preload("res://presentation/voxel/props/voxel_yurt.gd").new().build(s,root,ambience,minf(w,d)*0.5,data)
 
 ## 土方 (关北 C, 剧情总纲 §3 第六章 ④ 兵部的工地): a pit dug into the ground, read from above — the
 ## dark hole in the middle, the spoil thrown up round it in a broken rim (`depth` sets how high it

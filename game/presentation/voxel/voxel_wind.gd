@@ -21,6 +21,8 @@ var clock: float = 0.0
 var strength: float = 0.0
 ## Where it blows to: a unit vector on the ground (x, z).
 var direction: Vector2 = PREVAILING
+## The prevailing direction on open ground (flora.prevailing). A guiding wind takes precedence.
+var prevailing: Vector2 = PREVAILING
 var indoor: bool = false
 
 ## `guiding`: the map's guiding wind as shown (ZERO: none), `gusty` whether it is in a gust;
@@ -28,7 +30,7 @@ var indoor: bool = false
 func advance(delta: float, guiding: Vector2 = Vector2.ZERO, gusty: bool = false, sky: float = 0.0) -> void:
 	clock += delta
 	var target: float = level_at(clock)+0.3*sky
-	var heading: Vector2 = PREVAILING.rotated(0.45*sin(clock*0.031)+0.15*sin(clock*0.17))
+	var heading: Vector2 = prevailing.rotated(0.45*sin(clock*0.031)+0.15*sin(clock*0.17))
 	if indoor:
 		target = 0.03
 	if guiding.length() > 0.05:
