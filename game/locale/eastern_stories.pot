@@ -13501,6 +13501,11 @@ msgstr ""
 msgid "{item} ×{amount}"
 msgstr ""
 
+#. One character on the Chinese opening scroll's preface seal.
+#: ui/world/opening_scroll.gd
+msgid "序"
+msgstr ""
+
 #. city.npc.weaponor inquiry topic
 #: ui/world/player_inventory_panel.gd data/city/npcs.json
 msgid "武器"
