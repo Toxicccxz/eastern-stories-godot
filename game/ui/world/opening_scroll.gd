@@ -141,7 +141,8 @@ func _paper(c: Control) -> void:
 			var seal := Vector2(_title.get_rect().get_center().x - 16, _title.get_rect().get_center().y + 106)
 			c.draw_rect(Rect2(seal, Vector2(32, 32)), HudArt.RED)
 			c.draw_rect(Rect2(seal + Vector2(2, 2), Vector2(28, 28)), HudArt.LIGHT, false)
-			c.draw_string(GameTheme.text_font(), seal + Vector2(0, 22), "序", HORIZONTAL_ALIGNMENT_CENTER, 32, BODY, HudArt.LIGHT)
+			# TRANSLATORS: One character on the Chinese opening scroll's preface seal.
+			c.draw_string(GameTheme.text_font(), seal + Vector2(0, 22), tr("序"), HORIZONTAL_ALIGNMENT_CENTER, 32, BODY, HudArt.LIGHT)
 
 
 func _roller(c: Control, at: Vector2 = Vector2.ZERO) -> void:
