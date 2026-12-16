@@ -503,6 +503,9 @@ func _compound_wall(w: float, d: float) -> void:
 ## 的脚底走过): a stone deck the size of the box, raised by its `elevation` (set on the prop),
 ## carried on beams, a balustrade along its long sides (`rail`: its colour), the underside dark.
 func _overpass(w: float, d: float) -> void:
+	if data.get("masonry",false):
+		preload("res://presentation/voxel/props/voxel_stone_span.gd").new().draw(s,root,data,w,d)
+		return
 	var stone: Array = _colors("colors",["9a9a90","a8a89e","8a8a80"])
 	var rail: String = String(data.get("rail","a8382a"))
 	var along_x: bool = w>=d
@@ -610,6 +613,9 @@ func _city_wall(w: float, d: float) -> void:
 	var along_x: bool = w>=d
 	var length: float = maxf(w,d)
 	var thick: float = minf(w,d)
+	if data.has("inlay"):
+		_faced_masonry(along_x,length,thick,height,bricks)
+		return
 	var bays: int = maxi(1,roundi(length/0.5))
 	for i: int in bays:
 		var t: float = -length/2+(i+0.5)*length/bays
@@ -626,6 +632,51 @@ func _city_wall(w: float, d: float) -> void:
 		var t: float = -length/2+0.3+i*0.9
 		for face: float in [-1.0,1.0]:
 			s.box(root,_place(along_x,t,height+0.35,face*(thick/2-0.12)),_along(along_x,0.5,0.6,0.24),String(bricks[(i+1)%bricks.size()]))
+
+## Dressed stone laid in running bond, rough-edged inside a narrow margin of mortar.
+## On the gates it wraps both faces of the wall cells under the tower. Stop each
+## course at the curve of the arch. A plain run of wall has a crenellated walk.
+func _faced_masonry(along_x: bool, length: float, depth: float, height: float, bricks: Array, half: float = 0.0, spring: float = 0.0) -> void:
+	var courses := maxi(1,roundi(height/0.41))
+	var step := height/courses
+	var cols := maxi(2,roundi(length/1.12))
+	var width := length/cols
+	if half == 0.0:
+		s.box(root,Vector3.UP*height/2,_along(along_x,length,height,depth),String(bricks[2]))
+	for row: int in courses:
+		var low := row*step
+		var limit := sqrt(maxf(0.0,half*half-pow(maxf(0.0,low-spring),2)))
+		for i: int in cols+row%2:
+			var start := (i-0.5*(row%2))*width-length/2
+			var x := clampf(start,-length/2,length/2)
+			var end := minf(start+width,length/2)
+			if limit > 0.0 and start+width/2 < 0.0:
+				end = minf(end,-limit)
+			elif limit > 0.0:
+				x = maxf(x,limit)
+			if end-x < 0.06:
+				continue
+			var seed: int = Shapes.place_seed(i,row,cols)
+			var proud := depth+0.11+0.018*(seed%5)
+			var at := _place(along_x,(x+end)/2,low+step/2,0)
+			s.box(root,at,_along(along_x,end-x-0.024,step-0.022,proud),String(bricks[(seed/5)%bricks.size()]))
+	var cap: String = String(bricks[1])
+	s.box(root,Vector3.UP*(height-0.19),_along(along_x,length,0.18,depth+0.36),cap)
+	s.box(root,Vector3.UP*(height-0.32),_along(along_x,length,0.085,depth+0.24),String(bricks[2]))
+	if half > 0.0:
+		return
+	var count := maxi(1,roundi(length/1.35))
+	for i: int in count:
+		var t := (i+0.5)*length/count-length/2
+		for face: float in [-1.0,1.0]:
+			var at := _place(along_x,t,height,face*(depth/2-0.12))
+			s.box(root,at+Vector3.UP*0.23,_along(along_x,0.86,0.5,0.27),String(bricks[i%bricks.size()]))
+			s.box(root,at+Vector3.UP*0.5,_along(along_x,0.96,0.12,0.39),cap)
+			if i%3 == 1:
+				# Blind arrow slits, a glimpse of the glow behind them.
+				var slit := _place(along_x,t,height-1.48,face*(depth/2+0.12))
+				s.box(root,slit,_along(along_x,0.4,1.36,0.12),String(bricks[2]))
+				s.box(root,slit+_place(along_x,0,0,face*0.068),_along(along_x,0.052,0.58,0.03),String(data["inlay"]))
 
 ## 城门 (京师's six gates, each its own LPC file): a stretch of city wall `height` units high along
 ## the box's x, its thickness the box's depth, with an arched gateway through the middle
@@ -647,10 +698,18 @@ func _gate_tower(w: float, d: float) -> void:
 	var wear: float = clampf(float(data.get("wear",0.0)),0.0,1.0)
 	var spring: float = maxf(0.6,float(data.get("arch",3.0))-half)
 	var crown: float = spring+half
+	var faced := data.has("inlay")
+	if faced:
+		# The wall cells' copings must stay just inside the stone facing.
+		d += 0.08
+		_faced_masonry(true,w,d,height,bricks,half,spring)
+		_arch_moulding(w,d,height,half,spring)
 	var bays: int = maxi(2,roundi(w/0.5))
 	for i: int in bays:
 		var t: float = -w/2+(i+0.5)*w/bays
 		var shade: String = String(bricks[(i*7)%bricks.size()])
+		if faced:
+			shade = String(bricks[2])
 		var free: float = absf(t)
 		if free < half:
 			# Over the gateway: the wall from the arch's curve up.
@@ -659,6 +718,8 @@ func _gate_tower(w: float, d: float) -> void:
 			s.box(root,Vector3(t,under-0.06,0),Vector3(w/bays+0.01,0.14,d+0.06),String(data.get("voussoir","a8a89c")))
 		else:
 			s.box(root,Vector3(t,height/2,0),Vector3(w/bays+0.01,height,d),shade)
+		if faced:
+			continue
 		for face: float in [-1.0,1.0]:
 			for course: int in floori(height/0.3):
 				var y: float = course*0.3+0.15
@@ -719,17 +780,39 @@ func _gate_tower(w: float, d: float) -> void:
 		var plaque: Dictionary = data["plaque"]
 		var wide: float = minf(half*1.8,float(plaque.get("width",2.8)))
 		var y: float = minf(height-0.5,crown+(height-crown)/2)
+		var face_size := 1.26 if faced else 0.82
 		for face: float in [-1.0,1.0]:
-			s.box(root,Vector3(0,y,face*(d/2+0.05)),Vector3(wide+0.2,0.82,0.08),String(plaque.get("frame","8a6a3a")))
-			s.box(root,Vector3(0,y,face*(d/2+0.09)),Vector3(wide,0.66,0.04),String(plaque.get("board","2b2520")))
-			var title := Label3D.new()
-			title.text = TranslationServer.translate(String(plaque["text"]))
-			title.position = Vector3(0,y,face*(d/2+0.12))
+			var z := face*(d/2+(0.16 if faced else 0.05))
+			s.box(root,Vector3(0,y,z),Vector3(wide+0.2,face_size,0.18 if faced else 0.08),String(plaque.get("frame","8a6a3a")))
+			var front := z+face*(0.1 if faced else 0.04)
+			s.box(root,Vector3(0,y,front),Vector3(wide,face_size-0.16,0.04),String(plaque.get("board","2b2520")))
+			var text := TranslationServer.translate(String(plaque["text"]))
+			var letters := String(plaque.get("letters","e6c66e"))
+			var title: GeometryInstance3D
+			if faced:
+				# Large letters need to give way to a person with the rest of
+				# the gate. A mesh takes the wall's occlusion shader too.
+				var inscription := TextMesh.new()
+				inscription.font = ThemeDB.get_project_theme().get_font(&"font",&"Label3D")
+				inscription.text = text
+				inscription.font_size = 56
+				inscription.depth = 0.016
+				var pixels := inscription.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,inscription.font_size).x
+				inscription.pixel_size = minf(0.016,(wide-0.12)/maxf(1,pixels))
+				var relief := MeshInstance3D.new()
+				relief.mesh = inscription
+				relief.material_override = s.material(letters+":glow")
+				title = relief
+			else:
+				var label := Label3D.new()
+				label.text = text
+				label.font_size = 56
+				label.pixel_size = 0.008
+				label.outline_size = 0
+				label.modulate = Color(letters)
+				title = label
+			title.position = Vector3(0,y,front+face*0.03)
 			title.rotation.y = 0.0 if face > 0 else PI
-			title.pixel_size = 0.008
-			title.font_size = 56
-			title.outline_size = 0
-			title.modulate = Color(String(plaque.get("letters","e6c66e")))
 			root.add_child(title)
 	if data.has("notices"):
 		var notices: Dictionary = data["notices"]
@@ -768,6 +851,68 @@ func _gate_tower(w: float, d: float) -> void:
 			s.box(pole,Vector3(0.55,2.26,0),Vector3(1.0,0.1,0.045),"e6c66e")
 			if ambience != null:
 				ambience.sway(pole,x*0.9,0.05)
+
+## The outer arch is bound in bronze. Paired 铺首 hold rings below their
+## noses, with chips of luminous stone at their eyes and in the keystones.
+func _arch_moulding(w: float, d: float, height: float, half: float, spring: float) -> void:
+	var stone: String = String(data.get("voussoir","626674"))
+	var gilt := s.color(String(data.get("tower",{}).get("ridge_ends","a3764d")))
+	var bronze := gilt.darkened(0.22).to_html(false)
+	var tarnish := gilt.darkened(0.59).to_html(false)
+	var patina := gilt.lerp(s.color(stone),0.69).darkened(0.2).to_html(false)
+	var inlay := String(data["inlay"])
+	var keys := maxi(9,roundi(half*PI/0.8)*2+1)
+	for i: int in keys:
+		var angle := PI*((i+0.5)/keys-0.5)
+		var axis := Vector3(sin(angle),cos(angle),0.0)
+		var turn := Vector3(0,0,-angle)
+		var center := Vector3.UP*spring+axis*(half+0.12)
+		var width := PI*(half+0.12)/keys
+		var age: int = Shapes.place_seed(i,keys)
+		var worn := s.color(stone).darkened(0.086*(age%5)).to_html(false)
+		s.tilted_box(root,center,Vector3(width-0.01,0.45,d+0.36+0.015*(age%5)),worn,turn)
+		s.tilted_box(root,center+axis*0.22,Vector3(width*1.12,0.07,d+0.5),tarnish,turn)
+		if i == keys/2:
+			s.tilted_box(root,center,Vector3(0.27,0.27,d+0.48),bronze,Vector3(0,0,PI/4))
+			s.tilted_box(root,center,Vector3(0.11,0.11,d+0.51),inlay,Vector3(0,0,PI/4))
+	for side: float in [-1.0,1.0]:
+		var leg := Vector3(side*(half+0.13),spring/2,0)
+		s.box(root,leg,Vector3(0.36,spring,d+0.4),stone)
+		s.box(root,leg+Vector3.RIGHT*side*0.18,Vector3(0.08,spring,d+0.48),tarnish)
+		s.box(root,leg+Vector3.UP*spring/2,Vector3(0.54,0.15,d+0.53),bronze)
+		var pier := Vector3.RIGHT*side*(w/2-0.27)
+		for j: int in ceili(height):
+			var tall := height/ceili(height)
+			var tone := s.color(stone).darkened(0.06*((j*3)%5)).to_html(false)
+			s.box(root,pier+Vector3.UP*(j+0.5)*tall,Vector3(0.64,tall+0.002,d+0.36-0.028*(j%3)),tone)
+		for band: float in [0.25,height*0.73,height-0.53]:
+			s.box(root,pier+Vector3.UP*band,Vector3(0.69,0.21,d+0.55),tarnish)
+			s.box(root,pier+Vector3.UP*(band+0.1),Vector3(0.72,0.05,d+0.58),bronze)
+		# Rain-washed seams below the coping, bronze run-off above the plinth.
+		for i: int in 17:
+			var tag := Shapes.place_seed(i,int(side),int(height*10))
+			var drip_x := side*lerpf(half+0.48,w/2-0.68,(tag%101)*0.01)
+			var h := (0.12+0.1*(tag%17))*float(data.get("wear",0.4))*2.1
+			var drip_y := h/2 if i%2 == 0 else height-0.36-h/2
+			if h > 0.0:
+				s.box(root,Vector3(drip_x,drip_y,d/2+0.073),Vector3(0.05+0.02*(tag%9),h,0.032),patina if tag%5 == 0 else "18202a")
+		if w/2-half < 2.5:
+			continue
+		var x := side*(w/2+half)*0.5
+		var y := height*0.54
+		var at := Vector3(x,y,d/2+0.14)
+		s.box(root,at,Vector3(1.64,2.44,0.22),tarnish)
+		s.tilted_box(root,at+Vector3(0,0.23,0.1),Vector3(1.58,1.58,0.16),stone,Vector3(0,0,PI/4))
+		s.box(root,at+Vector3(0,0.16,0.19),Vector3(1.22,1.0,0.21),tarnish)
+		for sign_x: float in [-1.0,1.0]:
+			s.tilted_box(root,at+Vector3(sign_x*0.52,0.88,0.25),Vector3(0.19,0.78,0.18),bronze,Vector3(0,0,-sign_x*0.54))
+			s.tilted_box(root,at+Vector3(sign_x*0.38,0.45,0.33),Vector3(0.87,0.24,0.22),bronze,Vector3(0,0,sign_x*0.42))
+			s.tilted_box(root,at+Vector3(sign_x*0.32,0.19,0.33),Vector3(0.29,0.11,0.11),inlay,Vector3(0,0,sign_x*0.25))
+		s.box(root,at+Vector3(0,-0.08,0.39),Vector3(0.34,0.52,0.17),bronze)
+		for k: int in 8:
+			var a := TAU*k/8.0
+			var link := at+Vector3(sin(a)*0.43,cos(a)*0.43-0.7,0.42)
+			s.tilted_box(root,link,Vector3(0.37,0.1,0.11),bronze if k%3 else patina,Vector3(0,0,-a))
 
 ## The 城楼 on the gate's wall: a raised floor, red columns with lattice and plaster between
 ## them, a railing round them, painted beams and a hipped roof (two eaves with `double`).
@@ -817,18 +962,62 @@ func _gate_house(w: float, d: float, base: float, wear: float) -> void:
 	var roof: String = String(tower.get("roof","4a5560"))
 	var span := Vector2(tw+1.6,td+1.6)
 	var top: float = base+0.26+th
-	if tower.get("double",false):
-		_tiles(Vector3(0,top-0.95,0),span+Vector2(1.0,1.0),0.35,roof,0.8)
 	var rise: float = float(tower.get("rise",1.5))
-	_tiles(Vector3(0,top,0),span,rise,roof)
-	var ridge := Color(roof.get_slice(":",0)).darkened(0.18).to_html(false)
-	var length: float = maxf(0.6,span.x-span.y)+0.4
-	s.box(root,Vector3(0,top+rise+0.32,0),Vector3(length,0.24,0.28),ridge)
-	for end: float in [-1.0,1.0]:
-		s.box(root,Vector3(end*length/2,top+rise+0.52,0),Vector3(0.26,0.44,0.3),String(tower.get("ridge_ends",ridge)))
+	if tower.get("roof_tiles","") == "pan_tiles":
+		_tower_eaves(tower,span,top,rise,roof)
+	else:
+		if tower.get("double",false):
+			_tiles(Vector3(0,top-0.95,0),span+Vector2(1.0,1.0),0.35,roof,0.8)
+		_tiles(Vector3(0,top,0),span,rise,roof)
+		var ridge := Color(roof.get_slice(":",0)).darkened(0.18).to_html(false)
+		var length: float = maxf(0.6,span.x-span.y)+0.4
+		s.box(root,Vector3(0,top+rise+0.32,0),Vector3(length,0.24,0.28),ridge)
+		for end: float in [-1.0,1.0]:
+			s.box(root,Vector3(end*length/2,top+rise+0.52,0),Vector3(0.26,0.44,0.3),String(tower.get("ridge_ends",ridge)))
 	if data.get("lanterns",false):
 		for corner: Vector2 in [Vector2(-1,1),Vector2(1,1),Vector2(-1,-1),Vector2(1,-1)]:
 			s.lantern(root,Vector3(corner.x*(tw/2+0.3),top-0.55,corner.y*(td/2+0.3)),false,String(data.get("lantern","d8452f:glow")))
+
+## The curved pan tiles of the houses, on a gate. The second tier reaches
+## past the upper eaves. The gilt 鸱吻 turn back in at the ends of the ridge.
+func _tower_eaves(tower: Dictionary, span: Vector2, top: float, rise: float, roof: String) -> void:
+	var tiles := VoxelArchitecture.new()
+	tiles.shapes = s
+	tiles.noise = FastNoiseLite.new()
+	tiles.noise.frequency = 0.043
+	var clay := s.color(roof)
+	var lift := float(tower.get("eave_lift",0.7))
+	var bronze := s.color(String(tower.get("ridge_ends","a3764d"))).darkened(0.23).to_html(false)
+	var finish := {"timber":tower.get("timber","462b20"),"overhang":1.6,"eave_tiles":true}
+	finish["worn"] = float(data.get("wear",0.0))
+	finish["worn_colors"] = [clay.lightened(0.14).to_html(false),clay.darkened(0.51).to_html(false),clay.lerp(Color("577162"),0.63).to_html(false)]
+	tiles._swept_roof(root,span.x,span.y,top,rise,lift,clay,"",finish)
+	var outer := span/2
+	var bell_y := top+lift-0.37
+	if tower.get("double",false):
+		finish["overhang"] = 2.8
+		tiles._swept_roof(root,span.x+1.2,span.y+1.2,top-1.33,0.56,lift*0.94,clay,"",finish)
+		outer += Vector2(0.6,0.6)
+		bell_y -= 1.33+lift*0.06
+	for side: float in [-1.0,1.0]:
+		var tip := Vector3(side*span.x/2,top+rise+0.46,0)
+		s.box(root,tip,Vector3(0.53,0.3,0.52),bronze)
+		for i: int in 6:
+			var a := 0.38+i*0.36
+			var p := tip+Vector3(side*(sin(a)-0.4)*0.68,0.66*(1.0-cos(a)),0)
+			s.tilted_box(root,p,Vector3(0.32,0.38-i*0.05,0.32-i*0.04),bronze,Vector3(0,0,a*side))
+		s.box(root,tip+Vector3(-0.23*side,0.22,0),Vector3(0.36,0.23,0.29),bronze)
+		s.box(root,tip+Vector3(0,0.24,0),Vector3(0.11,0.11,0.36),roof)
+		# A wind-bell on the visible corner of the lower eaves.
+		var bell := Node3D.new()
+		bell.position = Vector3(side*(outer.x-0.17),bell_y,outer.y-0.17)
+		root.add_child(bell)
+		s.box(bell,Vector3(0,-0.23,0),Vector3(0.037,0.63,0.037),bronze)
+		s.box(bell,Vector3(0,-0.64,0),Vector3(0.21,0.31,0.21),bronze)
+		s.box(bell,Vector3(0,-0.8,0),Vector3(0.3,0.085,0.3),bronze)
+		s.box(bell,Vector3(0,-1.07,0),Vector3(0.068,0.47,0.068),"863728")
+		if ambience != null:
+			ambience.sway(bell,side+top,0.13)
 
 ## A point `t` along the long axis, `y` up, `across` off its middle.
 func _place(along_x: bool, t: float, y: float, across: float) -> Vector3:

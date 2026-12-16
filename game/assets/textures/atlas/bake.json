@@ -814,50 +814,50 @@
   },
   "death.realm": {
    "anchor": [
-    163.7,
-    107.8
+    113.7,
+    72.8
    ],
    "pins": {
     "door:death.inn1_house": [
-     170.1,
-     85.0
+     120.1,
+     50.0
     ],
     "door:death.inn2_house": [
-     198.4,
-     103.5
+     148.4,
+     68.5
     ],
     "zone:death.bridge": [
-     110.7,
-     142.4
+     60.7,
+     107.4
     ],
     "zone:death.bridge1": [
-     79.6,
-     162.8
+     29.6,
+     127.8
     ],
     "zone:death.gate": [
-     139.0,
-     123.9
+     89.0,
+     88.9
     ],
     "zone:death.gateway": [
-     161.7,
-     109.1
+     111.7,
+     74.1
     ],
     "zone:death.road1": [
-     184.3,
-     94.3
+     134.3,
+     59.3
     ],
     "zone:death.road2": [
-     218.2,
-     72.0
+     168.2,
+     37.0
     ],
     "zone:death.road3": [
-     252.2,
-     49.8
+     202.2,
+     14.8
     ]
    },
    "size": [
-    329,
-    236
+    225,
+    151
    ]
   },
   "fanfang.bazaar": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "98a41a924d613df6006d70b76c2910b57961f97e84ea80250421e295df982b71",
+ "fingerprint": "9ed404afb32be98a84a9b073aaa926d52518a876084d8de3e475dc8914f922f7",
  "frame": [
   -769.1,
   14.6,
@@ -2594,7 +2594,7 @@
   "chuenyu": "42b2252927263e885bc80f8ddabcdd6605fd635f63b7224a289335b66373b17e",
   "city": "60ba3a01c48f1473ce062b27d3e0b6cd9ec140f174b0ebaf7d4e7b1b8b409634",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
-  "death": "1f4729726f26b8311eda3b66d735af3e5830ef0a234f8e3845c3966f25e51a4b",
+  "death": "eb1f31a8c2a1ca96dfbb11581bb40135d4044e21700618905d5409313bdb92e7",
   "fanfang": "c53e6ec9aca3214ffb98f4e85167f490129845e136cfb2990c84891c6dcd0e5d",
   "goathill": "8c427129d57d9c5c5ac0e20ac1dcf0469a95c1ba427fbe29a922450c8ce0c845",
   "green": "221a2e3132d8db486d9e32ca3acd477285ee6eb2b4b94d8940b27e0ea2b1d1a9",

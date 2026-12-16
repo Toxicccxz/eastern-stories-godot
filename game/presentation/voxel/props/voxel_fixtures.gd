@@ -226,6 +226,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3(x,0.036,0),Vector3(0.08,0.008,d-0.12),border)
 			for z: float in [-d/2+0.08,d/2-0.08]:
 				s.box(root,Vector3(0,0.036,z),Vector3(w-0.12,0.008,0.08),border)
+			if data.has("medallion"):
+				_woven_rug(w,d,String(data["medallion"]),border,String(data.get("motif","b7845e")))
+				return true
 			for x: int in floori(w/0.8):
 				for z: int in floori(d/0.8):
 					var motif := Vector3(-w/2+0.48+x*0.8,0.037,-d/2+0.48+z*0.8)
@@ -591,6 +594,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# character to be read from where the view is.
 			var y: float = float(data.get("height",1.5))
 			var cut: String = String(data.get("color","3a2e26"))
+			if data.get("wall_mounted",false):
+				_carving(w,y,cut,int(data.get("rows",4)))
+				return true
 			for line: int in int(data.get("rows",4)):
 				for i: int in ceili(w/0.16):
 					if (i*7+line*5)%6==0:
@@ -609,6 +615,47 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## Staggered, broken groups of strokes. The dark bevel below each pale gouge
+## catches the flicker from the lamp. The actual words are read by inspecting it.
+func _carving(w: float, y: float, cut: String, rows: int) -> void:
+	var vary := Shapes.spot_rng(root.position,82)
+	for row: int in rows:
+		var columns := floori(w / 0.34) - vary.randi_range(0,2)
+		var start := Vector3(-w*0.5+0.19+vary.randf_range(0.0,0.15),y+(rows-1)*0.18-row*0.36,0.0)
+		for col: int in columns:
+			if vary.randf()<0.14:
+				continue
+			var at := start+Vector3(col*0.34,vary.randf_range(-0.045,0.045),0.0)
+			for i: int in vary.randi_range(3,5):
+				var mark := at+Vector3(vary.randf_range(-0.08,0.08),vary.randf_range(-0.07,0.07),0.02+i*0.003)
+				var tilt := Vector3(0,0,vary.randf_range(-0.65,0.55)+(0.0 if i%2 else PI*0.5))
+				var length := vary.randf_range(0.10,0.22)
+				s.tilted_box(root,mark+Vector3(0,-0.016,-0.011),Vector3(0.065,length+0.038,0.012),"291918",tilt)
+				s.tilted_box(root,mark,Vector3(0.036,length,0.01),cut,tilt)
+
+## A stepped lozenge with four hooked corners, bound edges and frayed warp.
+func _woven_rug(w: float, d: float, field: String, border: String, motif: String) -> void:
+	var stitch := minf(w,d)/24.0
+	for i: int in range(-8,9):
+		var half := 8-absi(i)
+		s.box(root,Vector3(0,0.036,i*stitch),Vector3((half*2+1)*stitch,0.007,stitch),field)
+		for side: int in [-1,1]:
+			if side<0 and half==0:
+				continue
+			s.box(root,Vector3(side*half*stitch,0.043,i*stitch),Vector3(stitch,0.007,stitch),border)
+			if half>=3 and (half>3 or side>0):
+				s.box(root,Vector3(side*(half-3)*stitch,0.043,i*stitch),Vector3(stitch,0.007,stitch),motif)
+	s.tilted_box(root,Vector3(0,0.044,0),Vector3(stitch*4,0.007,stitch*4),border,Vector3(0,PI/4,0))
+	for side: float in [-1.0,1.0]:
+		for i: int in floori(d/0.10):
+			var length := 0.09+0.035*sin(4.6*i+side)
+			s.box(root,Vector3(side*(w+length)/2,0.015,-d/2+0.05+i*0.10),Vector3(length,0.012,0.049),border)
+		for z: float in [-1.0,1.0]:
+			var edge := Vector3(side*(w/2-0.35),0.036,z*(d/2-0.35))
+			s.box(root,edge-Vector3(side*0.37,0,0),Vector3(0.87,0.006,0.13),motif)
+			s.box(root,edge-Vector3(0,0,z*0.5),Vector3(0.13,0.006,0.87),motif)
+			s.tilted_box(root,edge-Vector3(0.45*side,0,0.45*z),Vector3(0.31,0.006,0.31),border,Vector3(0,PI/4,0))
 
 ## A window in a wall the view cuts low (lordhouse3.c: 向南...开了两面大窗户): its sill on what is
 ## left of the wall, the shutters thrown back and lying open outside it.

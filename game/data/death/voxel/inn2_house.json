@@ -1,7 +1,10 @@
 {
   "indoor": true,
+  "cutaway_rooms": true,
+  "detailed_people": true,
   "outside": "mist",
-  "camera_size": 16,
+  "camera_size": 16.8,
+  "ground": {"boundary": {"colors": ["313539", "3a3b43", "373a40"]}},
   "hold": {
     "frame": "night",
     "cloud": 0,
@@ -9,27 +12,41 @@
   },
   "note": "inn2.c: 屋里相当冷清, 外面的浓雾还不时地从半开著的门缝飘进来, 地面上散著一些破旧的物品 … 墙上刻著一些潦草的字体, 墙角的一盏灯笼挣扎似地发出一阵阵微弱的光芒.",
   "palette": {
-    "wood": ["5a4a3e", "4e4036", "62524a", "54463c"],
+    "wood": ["776c61", "605957", "7d6f67", "6b5d54", "66605b"],
+    "plank_wear": 0.78,
     "wall": "5a5048"
   },
   "light": {
-    "carried": {"color": "d8e0dc", "range": 4.5, "attenuation": 1.3, "day": 0.3, "night": 0.3},
-    "ambient": ["7a8480", "7a8480"],
-    "ambient_energy": [0.46, 0.46],
-    "sun": ["a8b4b0", "a8b4b0"],
-    "sun_energy": [0.1, 0.1],
+    "sky": ["122237", "122237"],
+    "carried": {"color": "cef5fc", "range": 4.9, "attenuation": 1.35, "day": 0.5, "night": 0.5},
+    "ambient": ["84a9d1", "84a9d1"],
+    "ambient_energy": [0.58, 0.58],
+    "sun": ["7fdde9", "7fdde9"],
+    "sun_angle": {"night": [-34, -68]},
+    "sun_energy": [0.46, 0.46],
+    "bloom": {"intensity": 0.79, "strength": 1.2, "threshold": 0.59, "bloom": 0.03},
     "note": "相当冷清"
   },
   "life": {
-    "death.inn2": {"hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "color": "a8b0ac", "count": 16}]}
+    "death.inn2": {"grime": 0.78, "hangings": [], "hang": 0.0, "ambience": [{"kind": "dust", "color": "a8bfc7", "count": 13}, {"kind": "smoke", "anchor": "lamp", "count": 2}]}
   },
   "ambience": {
-    "dust": [{"rect": [-352, -64, -160, 64], "count": 20, "color": "a8b0ac", "wind": [0.25, 0.0], "height": [0.05, 0.6], "note": "外面的浓雾还不时地从半开著的门缝飘进来"}]
+    "dust": [{"rect": [-352, -64, -160, 64], "count": 13, "color": "add3de", "wind": [0.45, 0.0], "height": [0.05, 0.6], "note": "外面的浓雾还不时地从半开著的门缝飘进来"}],
+    "veils": [
+      {"atlas": false, "rect": [-425, -92, -75, 82], "height": 0.38, "color": "98bad6", "night": "98bad6", "opacity": 0.55, "speed": 1.73},
+      {"atlas": false, "rect": [-420, -65, 109, 160], "height": 0.19, "color": "81b0c5", "night": "81b0c5", "opacity": 0.29, "speed": 0.98},
+      {"atlas": false, "rect": [-250, -200, 282, 128], "height": 0.43, "color": "92cedf", "night": "92cedf", "opacity": 0.085, "speed": 0.67}
+    ]
   },
   "props": [
-    {"kind": "scratches", "at": [302, 40], "size": [96, 16], "rotation": 270, "wall_mounted": true, "rows": 4, "color": "9a8c74", "note": "inn2.c: 墙上(wall)刻著一些潦草的字体"},
-    {"kind": "cobweb", "at": [312, -216], "size": [32, 32]},
-    {"kind": "cobweb", "at": [-328, 216], "size": [32, 32], "rotation": 180},
+    {"kind": "scratches", "at": [304, 34], "size": [120, 16], "rotation": 270, "wall_mounted": true, "rows": 4, "height": 1.86, "color": "f6d39a", "note": "inn2.c: 墙上(wall)刻著一些潦草的字体"},
+    {"kind": "glow", "at": [-289, 8], "height": 1.1, "color": "80d8fb", "range": 7.8, "day": 2.25, "night": 2.25, "note": "Blue light and mist through the half-open door."},
+    {"kind": "glow", "at": [255, 14], "height": 1.85, "color": "c8fcd6", "range": 6.9, "day": 1.58, "night": 1.58, "flicker": 0.29, "note": "The lantern's glimmer picked up in the scratched wood."},
+    {"kind": "rubble", "at": [211, 41], "size": [106, 72], "colors": ["573f33", "ad9276", "6f6059"], "count": 9},
+    {"kind": "rubble", "at": [49, -46], "size": [98, 50], "colors": ["69503f", "876c4a", "9f9387"], "count": 8},
+    {"kind": "rubble", "at": [-161, 82], "size": [68, 60], "colors": ["68524b", "937460", "665748"], "count": 6},
+    {"kind": "cobweb", "at": [290, -194], "size": [44, 44], "rotation": -45, "wall_mounted": true, "fan": true, "height": 3.06, "color": "a6c0c8"},
+    {"kind": "cobweb", "at": [-302, -190], "size": [54, 54], "rotation": 45, "wall_mounted": true, "fan": true, "height": 3.04, "color": "b5c8d6"},
     {"kind": "stains", "at": [60, 120], "size": [128, 96], "colors": ["3e3a34", "46423a", "36322c"], "count": 5}
   ]
 }

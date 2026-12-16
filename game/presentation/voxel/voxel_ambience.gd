@@ -109,6 +109,7 @@ var _flame_entries: Array[Dictionary] = []
 ## `gulls`: [{"at": centre px, "radii": [x, z] px, "height": cruise altitude, "count": n,
 ## "size": scale}]. Leave the southern arc over open sea for the dive.
 ## `veils`: low to high, so a sheet always draws over the water and the one below it.
+## A bank under the playable surface is opaque, with its own shadow and crest colours.
 ## `fish`: [{"rect", "count",
 ## "height": [low, high], "color", "size"}]: small dark fish swimming back and forth (lakebottom2.c:
 ## 能模糊地看到顶外的小鱼游来游去).
@@ -124,6 +125,15 @@ func configure(data: Dictionary) -> void:
 		mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mist.mesh = plane
 		var sheet := ShaderMaterial.new()
+		if scatter.has("bank"):
+			sheet.shader = preload("res://presentation/voxel/shaders/cloud_bank.gdshader")
+			sheet.set_shader_parameter("shade", Color(String(scatter["bank"])))
+			sheet.set_shader_parameter("light", Color(String(scatter["color"])))
+			sheet.set_shader_parameter("speed", float(scatter["speed"]))
+			mist.material_override = sheet
+			add_child(mist)
+			_veils.append(sheet)
+			continue
 		# Water tiles sort by their own centres, which change order when turning.
 		sheet.render_priority = 1 + _veils.size()
 		sheet.shader = preload("res://presentation/voxel/shaders/drifting_veil.gdshader")
@@ -132,6 +142,7 @@ func configure(data: Dictionary) -> void:
 		sheet.set_shader_parameter("opacity", float(scatter["opacity"]))
 		sheet.set_shader_parameter("speed", float(scatter["speed"]))
 		sheet.set_shader_parameter("dry", bool(scatter.get("dry", false)))
+		sheet.set_shader_parameter("dense", bool(scatter.get("dense", false)))
 		sheet.set_shader_parameter("morning", float(scatter.get("morning", 1.0)))
 		mist.material_override = sheet
 		add_child(mist)

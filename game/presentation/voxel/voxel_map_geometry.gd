@@ -587,6 +587,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			# Ground colour changes in broad patches, not independently on every tile.
 			var tint: String = _pick(palette) if indoor or wall else String(palette[clampi(roundi((growth+0.5)*2),0,palette.size()-1)])
 			shapes.box(self,p-Vector3(0,0.06,0),size,tint)
+			if wood and self.palette.has("plank_wear"):
+				life.plank_grain(p,size.x,tint,float(self.palette["plank_wear"]))
 		if wall:
 			var right_low: bool = cuts and low_wall(pos)
 			var left_low: bool = cuts and low_wall(pos,true)

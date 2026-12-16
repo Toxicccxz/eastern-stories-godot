@@ -144,7 +144,7 @@ layout_path = "res://data/death/voxel/inn2_house.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(240, -176)
-metadata/look = {"kind": "lantern_post", "count": 1, "dim": true, "lamp": "d8dccc", "glow": "b8d8c8", "tassel": "6a7a72"}
+metadata/look = {"kind": "lantern_post", "count": 1, "dim": true, "lamp": "c0f6df", "glow": "6bf8e5", "tassel": "9b3331"}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
