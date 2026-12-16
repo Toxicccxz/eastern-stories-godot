@@ -115,6 +115,13 @@ func _test_tops(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
 	await _frames(tree, 2)
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(top.has_focus() and hud.menu.current_tab() == GameMenu.Tab.JOURNAL, "%s: up from the list's first row stays on it (at %s)" % [at, _focused(tree)])
+	await _press(tree, JOY_BUTTON_DPAD_LEFT)
+	_check(page.section_tab(QuestPage.ACTIVE).has_focus(), "%s: left from the list reaches its section" % at)
+	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
+	await _press(tree, JOY_BUTTON_A)
+	_check(page.section_tab(QuestPage.CLOSED).has_focus() and page.chosen() == "quest:%s" % DONE, "%s: the closed section opens its first record" % at)
+	await _press(tree, JOY_BUTTON_DPAD_DOWN)
+	_check(page.row(page.chosen()).has_focus(), "%s: down from the tab reaches its selected record" % at)
 	page = await _open(tree, hud, key)
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
 	var see: Control = _see(page)
@@ -156,7 +163,8 @@ func _test_road(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(see.has_focus(), "%s: up from the last mark: 在地图上看, not the next mark (at %s)" % [at, _focused(tree)])
 	await _press(tree, JOY_BUTTON_DPAD_DOWN)
-	for press: int in marks:
+	_check(_mark(road, shown).has_focus(), "%s: down returns to the step originally shown" % at)
+	for press: int in range(shown + 1):
 		await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	_check(row.has_focus() and page.chosen() == key, "%s: left past the first mark: the row chosen (at %s)" % [at, _focused(tree)])
 

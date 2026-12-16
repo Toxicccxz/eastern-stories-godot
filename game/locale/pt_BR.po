@@ -50178,3 +50178,22 @@ msgstr "Aviso"
 
 msgid "行迹"
 msgstr "Rota"
+
+msgid "行路帖"
+msgstr "Diário"
+
+msgid "已结"
+msgstr "Fim"
+
+msgid "见闻"
+msgstr "Casos"
+
+msgid "足迹"
+msgstr "Passos"
+
+msgid "中止"
+msgstr "Interrompida"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "Ativas"

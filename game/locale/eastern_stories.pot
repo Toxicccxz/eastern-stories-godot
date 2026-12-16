@@ -11773,7 +11773,7 @@ msgstr ""
 msgid "叩门"
 msgstr ""
 
-#: runtime/world/services/quest_service.gd ui/common/key_bindings_page.gd ui/world/game_menu.gd ui/world/inventory_sections.gd
+#: runtime/world/services/quest_service.gd ui/common/key_bindings_page.gd ui/world/game_menu.gd ui/world/inventory_sections.gd ui/world/quest_page.gd
 msgid "任务"
 msgstr ""
 
@@ -13342,7 +13342,6 @@ msgid "眼下没有现成能练的：去找人请教，或去江湖上走走。"
 msgstr ""
 
 #. the 武学谱's 下一步's lead word, before one or two steps.
-#. the 任务 page: the small heading over what to do now.
 #: ui/world/martial_arts_page.gd ui/world/quest_page.gd
 msgid "下一步"
 msgstr ""
@@ -13908,6 +13907,10 @@ msgid "消息记录"
 msgstr ""
 
 #: ui/world/quest_page.gd
+msgid "行路帖"
+msgstr ""
+
+#: ui/world/quest_page.gd
 msgid "江湖履历"
 msgstr ""
 
@@ -13951,24 +13954,41 @@ msgstr ""
 msgid "  · {row}"
 msgstr ""
 
-#. the 任务 page's index: the quests under way.
 #: ui/world/quest_page.gd
 msgid "进行中"
 msgstr ""
 
-#. the 任务 page's index: the folded row of quests that are over; {count} how many.
+#: ui/world/quest_page.gd
+msgctxt "journal tab"
+msgid "进行中"
+msgstr ""
+
 #: ui/world/quest_page.gd
 msgid "已结 {count} 卷"
 msgstr ""
 
-#. the 任务 page's index: the folded row of story chains heard of; {count} how many.
+#: ui/world/quest_page.gd
+msgid "已结"
+msgstr ""
+
 #: ui/world/quest_page.gd
 msgid "见闻 {count} 则"
 msgstr ""
 
-#. the 任务 page: opens the 地图 page on the place the next step leads to.
+#: ui/world/quest_page.gd
+msgid "见闻"
+msgstr ""
+
+#: ui/world/quest_page.gd
+msgid "中止"
+msgstr ""
+
 #: ui/world/quest_page.gd
 msgid "在地图上看"
+msgstr ""
+
+#: ui/world/quest_page.gd
+msgid "足迹"
 msgstr ""
 
 #. asked before 攻击 on the player's own master: killing them is killing one's master (killer_reward(), betrayal's cost). {master} the NPC, {family} the player's family (封山剑派), {score} the player's 综合评价 now, {next} the betrayals counted after it.

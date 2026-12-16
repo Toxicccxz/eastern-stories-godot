@@ -50178,3 +50178,22 @@ msgstr "소식"
 
 msgid "行迹"
 msgstr "행적"
+
+msgid "行路帖"
+msgstr "여행록"
+
+msgid "已结"
+msgstr "종료"
+
+msgid "见闻"
+msgstr "견문"
+
+msgid "足迹"
+msgstr "발자취"
+
+msgid "中止"
+msgstr "중단"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "진행 중"
