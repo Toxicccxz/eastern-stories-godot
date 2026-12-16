@@ -6,10 +6,12 @@ extends RefCounted
 ## a resting turtle, an anchor stone). Layout `water` per kind or area: "life": {"pebbles" (a
 ## cell's chance), "weed" (a cell's chance of a clump), "weed_colors", "lotus" (a bank cell's
 ## chance of a pad), "fish": {"kind": koi | red_koi | carp | minnow | silver, "per" (cells a fish),
-## "max"}, "finds": {"kinds", "every" (cells a find), "max"}}, over the kind's defaults.
+## "max", "startle" (koi flee approaching footfalls within this many units)},
+## "finds": {"kinds", "every" (cells a find), "max"}}, over the kind's defaults.
 ## Presentation only (DECISIONS「清水见底」): its own random stream, nothing saved, nothing in the way
 ## of a walker.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
 const DEFAULTS: Dictionary = {
 	"water": {"pebbles": 0.3, "weed": 0.05, "lotus": 0.0, "fish": {"kind": "carp", "per": 50, "max": 16},
 		"finds": {"kinds": ["jar", "coins", "stele", "sword", "turtle", "snails"], "every": 260, "max": 5}},
@@ -194,6 +196,10 @@ func _school(cells: Array, fish: Dictionary) -> void:
 	if not FISH.has(kind):
 		return
 	var count: int = mini(int(fish.get("max", 8)), int(cells.size()/float(maxi(1, int(fish.get("per", 80))))))
+	var alarm := float(fish.get("startle", 0.0))
+	if kind == "koi" and alarm > 0.0 and count > 0:
+		_koi_pairs(cells, count, alarm)
+		return
 	var shoal: int = int(SHOALS.get(kind, 1))
 	var rounds: int = ceili(count/float(shoal))
 	# Their rounds keep near the bank, where the water is clear enough to see them.
@@ -226,6 +232,68 @@ func _school(cells: Array, fish: Dictionary) -> void:
 				else:
 					(node[0] as Node3D).position = Vector3(centre.x/32.0+rx, swim, centre.y/32.0)
 			break
+
+## Spread pairs along the banks, choosing each home as far as possible from
+## earlier ones. A small isolated pool gets its fish even beside a large lake.
+func _koi_pairs(cells: Array, count: int, alarm: float) -> void:
+	var near: Array = cells.filter(func(cell: Vector2i) -> bool:
+		return depth[cell] >= 32.0 and depth[cell] <= 128.0 and water.levels[cell]-water.beds[cell] >= 0.36)
+	if near.is_empty():
+		return
+	var ring := Koi.ring_mesh()
+	var gap := PackedFloat32Array()
+	gap.resize(near.size())
+	gap.fill(INF)
+	var pick := rng.randi_range(0, near.size()-1)
+	while count > 0 and pick >= 0:
+		var cell: Vector2i = near[pick]
+		var radii := _koi_room(cell)
+		if radii.x > 0.0 and radii.y > 0.0:
+			var centre := Vector3(cell.x/32.0, water.levels[cell], cell.y/32.0)
+			var phase := rng.randf()*TAU
+			for member: int in mini(count, 2):
+				var koi := Koi.new(shapes, water.root, ring, centre, radii, alarm, phase+member*PI)
+				if ambience != null:
+					ambience._koi.append(koi)
+				count -= 1
+		# Distance alone would drive most pairs into tight corners. Favour
+		# an extra tile or two of space to turn, still close to the bank.
+		pick = -1
+		var widest := 0.0
+		for i: int in near.size():
+			var other: Vector2i = near[i]
+			gap[i] = minf(gap[i], (cell-other).length_squared())
+			if gap[i] < 80.0 * 80.0:
+				continue
+			var score := sqrt(gap[i]) + minf(depth[other], 64.0)*1.65
+			if score > widest:
+				widest = score
+				pick = i
+
+
+## Grow a rectangle of actual water cells, first across, then along.
+## Both fish and wake fit inside it with 0.75 units kept at the edges.
+func _koi_room(cell: Vector2i) -> Vector2:
+	var half := Vector2i.ZERO
+	for axis: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var cross := Vector2i(axis.y, axis.x)
+		var wide := half.x
+		for step: int in range(1, 7):
+			var clear := true
+			for side: int in [-1, 1]:
+				for i: int in range(-wide, wide+1):
+					var at := cell + (axis * (step*side) + cross*i) * 16
+					if not water.levels.has(at) or water.levels[at] != water.levels[cell] or water.looks[at] != water.looks[cell]:
+						clear = false
+						break
+					if water.levels[at]-water.beds[at] < 0.16:
+						clear = false
+						break
+			if not clear:
+				break
+			half += axis
+	return Vector2(half)*0.5 - Vector2.ONE*0.5
+
 
 ## Whether a fish's round about `centre` (rx, rz units), at height `swim`, stays over the water's
 ## cells, clear of its banks and above its bed.

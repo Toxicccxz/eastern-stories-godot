@@ -21,6 +21,7 @@ var root_ferns: bool = true
 var style_at: Callable
 var _covered_cells: Dictionary[Vector2i,bool] = {}
 var _covered_rects: int = 0
+var _pebble: ArrayMesh
 const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
 const STONE: Array[String] = ["899794", "98a29d", "a6ada3", "939e9b", "afb4aa"]
@@ -83,6 +84,9 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 	var stones: Array = style.get("stones",["8e8c82","9a978c","84827a","a4a196"])
 	var accents: Array = style.get("accents",["ece6d6","b8452f","3e3c38","5e7a4a"])
 	shapes.box(parent,p-Vector3(0,0.075,0),Vector3(0.51,0.12,0.51),String(style.get("bed","6a6658")))
+	if style.get("inlay",false):
+		_inlay(p,local,panel,size,stones,accents,style)
+		return
 	for sy: int in 2:
 		for sx: int in 2:
 			var f := Vector2(local.x*2+sx+0.5,local.y*2+sy+0.5)-Vector2(size,size)
@@ -122,6 +126,117 @@ func mosaic(cell: Vector2i, style: Dictionary) -> void:
 				continue
 			var at: Vector3 = p+Vector3((sx-0.5)*0.25+rng.randf_range(-0.02,0.02),-0.01+rng.randf_range(-0.01,0.008),(sy-0.5)*0.25+rng.randf_range(-0.02,0.02))
 			shapes.box(parent,at,Vector3(0.21,0.07,0.21),tint)
+
+## A single rounded cap, eight triangles with their outer edges buried in the
+## mortar. No flat face to flicker against a neighbouring stone. The pebble
+## shares the ground's colour pooling, light cuts and wet material.
+func _pebble_mesh() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_normal(Vector3.UP)
+	surface.add_vertex(Vector3(0.025,0.11,-0.03))
+	for i: int in 8:
+		var angle: float = (i+0.5)*TAU/8.0
+		var edge := Vector3(cos(angle),0,sin(angle))
+		surface.set_normal((Vector3.UP+edge*0.42).normalized())
+		surface.add_vertex(edge*(0.53 if i%3 else 0.49)-Vector3.UP*0.12)
+	for i: int in 8:
+		surface.add_index(0)
+		surface.add_index(i+1)
+		surface.add_index((i+1)%8+1)
+	return surface.commit()
+
+## Within a panel the pebbles follow the drawing. Only their setting, size
+## and wear vary at random, so a different planting never moves a motif.
+func _inlay(p: Vector3, local: Vector2i, panel: Vector2i, size: int, stones: Array, accents: Array, style: Dictionary) -> void:
+	if _pebble == null:
+		_pebble = _pebble_mesh()
+	var random := Shapes.spot_rng(p,72)
+	var figure := posmod(panel.x+panel.y*2+floori(panel.y/3.0),6)
+	var figures: bool = style.get("figures",true)
+	var missing: float = style.get("missing",0.02)
+	var pitch := 0.5/3.0
+	for row: int in 3:
+		for col: int in 3:
+			if random.randf() < missing:
+				continue
+			var sample := Vector2(local*3+Vector2i(col,row))+Vector2(0.5,0.5)
+			var point := (sample*(5.0/size)-Vector2(7.5,7.5)).round()
+			if panel.x%2:
+				point.x = -point.x
+			var accent := _medallion(point,figure) if figures else -1
+			var tint: String = accents[accent] if accent>=0 else stones[random.randi_range(0,stones.size()-1)]
+			var centre := p+Vector3(col-1,0,row-1)*pitch
+			centre.x += random.randf_range(-0.012,0.012)
+			centre.z += random.randf_range(-0.012,0.012)
+			var turn := -point.angle() if accent>=0 else random.randf()*PI
+			var span := Vector3(random.randf_range(1.04,1.23),random.randf_range(0.87,1.21),random.randf_range(0.91,1.05))*pitch
+			var basis := Basis(Vector3.UP,turn+random.randf_range(-0.3,0.3)).scaled_local(span)
+			shapes._instance(parent,Transform3D(basis,centre),tint,_pebble)
+
+## A 15-stone drawing. Paired leaves and dark corner studs join neighbouring
+## panels. Return an index in the garden's accent palette or -1 for field stone.
+static func _medallion(point: Vector2, figure: int) -> int:
+	var d := point.abs()
+	var outer := maxf(d.x,d.y)
+	var inner := minf(d.x,d.y)
+	var radius := point.length()
+	if outer==7:
+		return 2 if inner==7 else (3 if inner<2 else -1)
+	if outer==6 and inner==5:
+		return 3
+	match figure:
+		0, 1:
+			# Four-lobed crabapple window, then a plum blossom.
+			var petal := cos(point.angle()*(4.0 if figure==0 else 5.0))
+			if radius<1.5:
+				return 1
+			if radius<3.83+petal:
+				return 1 if petal< -0.2 else 0
+			if radius<4.75+petal:
+				return 2
+			if radius<6.25 and petal< -0.36:
+				return 3
+		2:
+			# 方胜, two interlocking diamonds.
+			var near := absf(d.x-2)+d.y
+			var far := d.x+2+d.y
+			if near==4 or far==4:
+				return 2
+			if near==3 or far==3:
+				return 0
+			if near==0:
+				return 1
+		3:
+			# A lattice window inside a circular frame.
+			if radius>4.5 and radius<6.2:
+				return 2 if radius>5.1 else 0
+			if outer==3 and inner<2 or inner==1 and outer<3:
+				return 2
+			if inner==2 and outer==2:
+				return 1
+			if outer<3:
+				return 3
+		4:
+			# A pierced coin.
+			if outer==1 or radius>=5.2 and radius<6.1:
+				return 2
+			if outer==2 or radius>=4.4 and radius<5.2:
+				return 0
+			if outer>2 and radius<4.4:
+				return 1
+		5:
+			# A carp between two ripples.
+			if point==Vector2(3,-1):
+				return 2
+			var body := Vector2((point.x-1)*0.71,point.y).length()
+			if point.x>=-2 and body<3.35:
+				return 0 if body<2.4 else 1
+			if point.x< -2 and point.x>=-5 and d.y<=-point.x-3:
+				return 1
+			if d.y==4 and d.x<4 or d.y==3 and d.x==4:
+				return 3
+	return -1
 
 ## Flagstones of random running lengths. Layout `ground`: {"style": "paving", "stones": [...],
 ## "worn": [...], "bed": hex, "moss": hex} gives a town its own stone (绮云镇's 青石).

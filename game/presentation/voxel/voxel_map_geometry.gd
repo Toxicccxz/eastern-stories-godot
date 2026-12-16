@@ -27,6 +27,7 @@ const WALL_STUB_KINDS: Array[String] = ["gate_cheek"]
 var shapes := Shapes.new()
 var rng := RandomNumberGenerator.new()
 var occluders: Array[Dictionary] = []
+var cutaway_roofs: Array[Dictionary] = []
 var footprints: Array[Rect2] = []
 var _cart_tracks: Array[Dictionary] = []
 var indoor: bool = false
@@ -498,6 +499,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		await breathe()
 		cliffs.remember(cells)
 	water = VoxelWater.new(water_config)
+	waterside.water = water
 	var beds: Dictionary = {}
 	if cliffs != null and cliffs.sink.has("bed"):
 		# A stream along the bottom of a gorge, a little above its floor.
@@ -1380,7 +1382,8 @@ func _prop(data: Dictionary) -> void:
 	# A prop that never fades, hides or moves as a whole batches with its neighbours (its
 	# swaying, glowing and smoking parts are nodes of their own and stay so).
 	var staged: bool = data.has("present") or data.has("until")
-	var occludes: bool = data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
+	var cutaway: bool = data["kind"]=="pavilion_roof" and bool(data.get("cutaway",false))
+	var occludes: bool = cutaway or data.get("occludes",OVERHEAD_KINDS.has(String(data["kind"])))
 	var stub: bool = data["kind"] in WALL_STUB_KINDS
 	var shown_alone: bool = staged or occludes or stub or data.get("wall_mounted",false) or data.has("portal") or data["kind"] in MOUNTED_KINDS
 	if not shown_alone:
@@ -1390,7 +1393,13 @@ func _prop(data: Dictionary) -> void:
 		# (the 沙盘's bake, the preview) what waits for a `present` is off, what lasts `until` is on.
 		root.visible = not data.get("staged_off",data.has("present"))
 		staged_props.append({"node":root,"look":data})
-	if _draw_kind(shapes,root,data,w,d):
+	var drawing := root
+	if cutaway:
+		drawing = Node3D.new()
+		root.add_child(drawing)
+		var overhang := float(data.get("overhang",0.0))
+		cutaway_roofs.append({"node":drawing,"half":Vector2(w,d)*0.5+Vector2.ONE*overhang})
+	if _draw_kind(shapes,drawing,data,w,d):
 		if staged and data["kind"]=="table" and data.has("set") and not data.get("fallen",false):
 			life.set_table(data,root)
 		if stub:

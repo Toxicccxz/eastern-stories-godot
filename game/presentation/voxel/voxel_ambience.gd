@@ -7,6 +7,7 @@ extends Node3D
 ## gameplay random draws, nothing saved.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Gull = preload("res://presentation/voxel/voxel_gull.gd")
+const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
 var clock: float = 0.0
 var _birds: Array[Dictionary] = []
 var _gulls: Array[Gull] = []
@@ -32,6 +33,9 @@ var _sunbeams: Array[Dictionary] = []
 var _fish: Array[Dictionary] = []
 ## Fish under a water's surface, each on its own round (VoxelWaterLife).
 var _swimmers: Array[Dictionary] = []
+## Where the walker is in the 2D map. No footsteps in a static preview.
+var observer := Vector2.INF
+var _koi: Array[Koi] = []
 var _blinks: Array[Dictionary] = []
 var _spinning: Array[Dictionary] = []
 ## How far into night the view is (0 day .. 1 night), set by the view each frame:
@@ -475,8 +479,8 @@ func bob(node: Node3D, phase: float, height: float = 0.08, roll: float = 0.05) -
 
 ## Mist oscillates about its bed. A positive `submerge` gives a one-way
 ## passage instead, sinking the whole silhouette into cloud on either end.
-func drift(node: Node3D, phase: float, reach: float = 1.2, submerge: float = 0.0) -> void:
-	_drifting.append({"node":node,"phase":phase,"reach":reach,"base":node.position,"submerge":submerge})
+func drift(node: Node3D, phase: float, reach: float = 1.2, submerge: float = 0.0, heave: float = 0.08) -> void:
+	_drifting.append({"node":node,"phase":phase,"reach":reach,"base":node.position,"submerge":submerge,"heave":heave})
 
 ## Grey puffs rising from a fire's (local) point, swelling and thinning as they go.
 ## `size`: a puff's width at the start (a thread of incense smoke is thin).
@@ -828,7 +832,7 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 			var sink: float = smoothstep(0.64,0.96,absf(progress))*float(mist["submerge"])
 			(mist["node"] as Node3D).position = mist["base"]+Vector3(course.x*distance,-sink,course.y*distance)
 			continue
-		(mist["node"] as Node3D).position = mist["base"]+Vector3(sin(t)*float(mist["reach"]),sin(t*0.7)*0.08,sin(t*0.53+1.1)*float(mist["reach"])*0.5)
+		(mist["node"] as Node3D).position = mist["base"]+Vector3(sin(t)*float(mist["reach"]),sin(t*0.7)*float(mist["heave"]),sin(t*0.53+1.1)*float(mist["reach"])*0.5)
 	for storm: Dictionary in _bolts:
 		var cycle: float = clock/float(storm["every"])+float(storm["phase"])
 		var strike: int = floori(cycle)
@@ -854,6 +858,9 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		var heading: float = 1.0 if fposmod(clock*float(fish["rate"])+float(fish["u"]),2.0) < 1.0 else -1.0
 		node.rotation.y = heading*PI/2.0
 		(fish["tail"] as Node3D).rotation.y = sin(clock*8.0+float(fish["phase"]))*0.5
+	for koi: Koi in _koi:
+		if not _watching or _seen(koi.centre, koi.reach):
+			koi.advance(clock, delta, observer / VoxelMapGeometry.UNIT, night)
 	for fish: Dictionary in _swimmers:
 		var centre: Vector3 = fish["centre"]
 		if _watching and not _seen(centre, float(fish["reach"])):
