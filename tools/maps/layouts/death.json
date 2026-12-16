@@ -221,7 +221,10 @@
             "floor": "floor_wood",
             "wall": "wall_wood",
             "size": "large",
-            "life": {"use": "storeroom", "wealth": "poor", "tidy": false, "seed": 82}
+            "life": {
+              "use": "storeroom", "wealth": "poor", "tidy": false, "seed": 82,
+              "keep_clear": [[272, -224, 320, -160]]
+            }
           }
         },
         "props": [

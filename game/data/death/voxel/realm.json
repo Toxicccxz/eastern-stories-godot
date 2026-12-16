@@ -10,8 +10,7 @@
   "player_reveal": 3.65,
   "palette": {"wall": "1e2630"},
   "detailed_people": true,
-  "art_note": "美术增补：墨蓝流雾中以冷铜、赤火分开两重关，桥边生彼岸花。亡魂从雾里鱼贯向北，保持无日夜变化。",
-  "note": "阴间 (d/death): the fog everywhere, nothing under it to be seen; from the south the long stone 奈何桥 out of the fog, the dead going north in it, the stele 奈何桥 at its head; 鬼门关, a tall black tower over the way, 黑白无常 waiting; 酆都城's black wall and gate, red fires deep inside; 鬼门大道 between two wooden houses with their doors half open (the warm 小店 west, the cold 黑店 east), a few pale lanterns on into the fog, a wall of fog at its end.",
+  "note": "阴间 (d/death) has fog everywhere. The dead walk north from the stele on 奈何桥 to 黑白无常 at the black towers of 鬼门关 and 酆都城. 鬼门大道 runs between the warm 小店 to the west and the cold 黑店 to the east, past a few pale lanterns into a wall of fog. The blue mist, bronze fittings and red spider lilies are scenic additions.",
   "edge": {
     "none": true
   },
