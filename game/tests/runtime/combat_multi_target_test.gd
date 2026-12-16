@@ -249,9 +249,13 @@ func _target_ui(tree: SceneTree) -> void:
 	await _settle(tree)
 	_check(_panel(ui, 1) == ui._cards[2] and ui._cards[2]._chrome.current and ui._cards[1]._status.text.contains("已排定目标"), "visibly distinct: B in the right panel, gold; A's card tagged 已排定目标")
 	_check(_panel(ui, 0) == ui._cards[0], "the player's card the left panel")
+	var first := ui.nameplates.plate(a) as BattleNameplates.Plate
+	var second := ui.nameplates.plate(b) as BattleNameplates.Plate
+	_check(first.planned and not first.current and first.tooltip_text.contains("已排定目标") and second.current and not second.planned, "the queued target stays marked separately on the field")
 	_check(session.world_map_of(OldPineWorldDefinitions.OUTDOOR_MAP_ID).selected_interaction_target() == null, "a target key does not leak to world")
 	await _press(tree, KEY_Q)
 	_check(ui.current_projection().current_target_id == a, "Q steps back to A")
+	_check(first.current and not first.planned and not second.current, "returning to the planned fighter leaves only one selection")
 	await _click(tree, ui.log_button)
 	await _press(tree, KEY_BACKSPACE)
 	_check(not ui.log_panel.visible and ui.visible and not tree.paused, "返回 (Backspace) closes the log first")

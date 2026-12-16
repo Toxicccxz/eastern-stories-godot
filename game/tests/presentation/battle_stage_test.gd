@@ -168,6 +168,10 @@ func _plates_apart() -> void:
 	_check(BattleNameplates.lay_out(lone, [false]) == lone, "a lone plate stays")
 	var pair: Array[Rect2] = [Rect2(100, 100, 124, 30), Rect2(400, 100, 124, 30)]
 	_check(BattleNameplates.lay_out(pair, [false, false]) == pair, "two far apart stay")
+	var small := Rect2(10, 90, 820, 195)
+	var crowded: Array[Rect2] = [Rect2(320, 248, 142, 34), Rect2(407, 272, 142, 34), Rect2(480, 78, 138, 32)]
+	var placed: Array[Rect2] = BattleNameplates.lay_out(crowded, [false, false, true], small)
+	_check(small.encloses(placed[0]) and small.encloses(placed[1]) and small.encloses(placed[2]) and not placed[0].intersects(placed[1]), "a short field sends the front plate sideways, clear of both the controls and the player's plate")
 	var stacked: Array[Rect2] = BattleNameplates.lay_out([Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30)], [false, false, false])
 	_check(not stacked[0].intersects(stacked[1]) and not stacked[1].intersects(stacked[2]) and not stacked[0].intersects(stacked[2]), "three on one spot: apart " + str(stacked))
 

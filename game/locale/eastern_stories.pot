@@ -9460,6 +9460,10 @@ msgstr ""
 msgid "三合为限"
 msgstr ""
 
+#: presentation/battle/battle_nameplates.gd presentation/battle/battle_participant_card.gd
+msgid "已排定目标"
+msgstr ""
+
 #. a battle log line ({line}) and the damage behind it, shown grey.
 #: presentation/battle/battle_narration_line.gd
 msgid "{line} [color=#8b959e]（-{damage}）[/color]"
@@ -9525,10 +9529,6 @@ msgstr ""
 #. the battle card of one fighting beside the player (a 天将, a follower).
 #: presentation/battle/battle_participant_card.gd
 msgid "参战"
-msgstr ""
-
-#: presentation/battle/battle_participant_card.gd
-msgid "已排定目标"
 msgstr ""
 
 #. a battle card's tag: busy for %d more beats.

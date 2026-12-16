@@ -176,6 +176,14 @@ func _test_serpents(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title, one line: " + _warning().text)
 	_check(_strip().count(warning) == 1, "the recent strip says it once: " + str(_strip()))
+	var titles: Array[String] = []
+	for value: BattleParticipantProjection in _ui.current_projection().participants():
+		if value.hostile_to_player:
+			var title: String = _ui.current_projection().fighter_name(value.participant_id)
+			var plate := _ui.nameplates.plate(value.participant_id) as BattleNameplates.Plate
+			_check(plate.title == title and not titles.has(title) and title.ends_with("黑冠巨蟒"), "a unique name on each serpent: " + title)
+			titles.append(title)
+	_check(titles.size() == 5 and _ui._counts[1].text == "5", "all five opponents counted")
 	_coordinator.note_warnings(["黑冠巨蟒"])
 	_check(_coordinator.opening_warnings(id) == ["看起来黑冠巨蟒（×%d）想杀死你！" % (serpents + 1)], "one more of them turning later counts in")
 	await _finish(tree)

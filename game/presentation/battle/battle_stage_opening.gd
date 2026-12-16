@@ -57,6 +57,7 @@ var _held: bool = false
 var _scale: float = 1.0
 var _target := Vector3.ZERO
 var _height: float = WorldVoxelView.VIEW_HEIGHT
+var _band: Rect2
 var _zoom: float = 1.0
 var _small: bool = false
 var _near: bool = false
@@ -275,6 +276,9 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 	arena.grow_to(_points())
 	_place()
 	_hold_clear()
+	# A new rank may extend beyond the framing of the initial duel, including in auto.
+	if not running():
+		focus(_band, _near, 0.0 if instant else BattlePace.real_seconds(0.24))
 
 
 ## Where the camera looks, how high over it and how near: on the player and the middle of the
@@ -282,6 +286,8 @@ func seat(fighters: Dictionary[StringName, Vector2], foes: Array[StringName]) ->
 ## width (the camera's zoom at the nearest, back to its crowd_zoom for a crowd), the band's middle
 ## where the fighters' middle shows.
 func _frame(band: Rect2, small: bool, near: bool = false) -> void:
+	_band = band
+	_near = near
 	var camera_data: Dictionary = BattleArena.data().get("camera", {})
 	var degrees: float = float(camera_data.get("small_pitch_degrees" if small else "near_pitch_degrees" if near else "pitch_degrees", 26.0))
 	_height = WorldVoxelView.VIEW_RADIUS * tan(deg_to_rad(degrees))
@@ -317,7 +323,6 @@ func focus(band: Rect2, near: bool, seconds: float) -> void:
 	if view == null or not is_instance_valid(view) or not view.staged or _spots.is_empty() or not _spots.has(_player_id):
 		return
 	_frame(band, _small, near)
-	_near = near
 	view.stage(_target, _height, _zoom, seconds)
 
 

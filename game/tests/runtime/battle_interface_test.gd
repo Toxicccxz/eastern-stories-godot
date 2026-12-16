@@ -307,6 +307,17 @@ func _beats_panel(tree: SceneTree) -> void:
 	check(panel.strip_row.visible and panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 手" and panel.yield_button.visible and not panel.yield_button.disabled, "the strip: 还剩 2 手 and two free slots; 收势 offered while the fight waits")
 	check(panel.chips.earnable() and panel.chips.earn_hint() == "对方打空得 1 手", "封山's dashed slot says how a third is won: " + panel.chips.earn_hint())
 	check(panel.strip_text.text == "他起手：守" and panel.ring.visible and panel.ring.marked() == CombatMoveTags.GUARD and panel.ring.lit().is_empty(), "the sentence names the target's next move, the ring rings it and lights nothing: " + panel.strip_text.text)
+	foe.next_move_guard = true
+	foe.next_move_known = false
+	projection.opponent_tag = &""
+	panel.present(projection)
+	check(panel.strip_text.text == "他起手：守势" and panel.ring._guarding, "the card and the strip both show guarding even before the move is recognised")
+	foe.next_move_guard = false
+	panel.present(projection)
+	check(panel.strip_text.text == "他起手：？" and not panel.ring._guarding, "without the stance the unseen tag stays unknown")
+	foe.next_move_known = true
+	projection.opponent_tag = CombatMoveTags.GUARD
+	panel.present(projection)
 	# Pointing: the ghost over the slots and the sentence; the ring lights the tag's arrows.
 	panel._point(&"es2:test/1")
 	check(panel.chips.preview() == [2, true] and panel.strip_text.text == "空山鸟语占 2 手，出完你这回合没手了，他连出 2 手" and panel.ring.lit() == CombatMoveTags.HEAVY, "a 重 pointed at: two slots ghosted, what it costs, the ring lights 重: " + panel.strip_text.text)

@@ -33,6 +33,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _feel_off_moves_nothing(tree)
 	await _templates(tree)
 	await _signatures(tree)
+	await _contacts(tree)
 	await _camera_and_stance(tree)
 	await _heavy_aftermath(tree)
 	await _limbs(tree)
@@ -227,6 +228,73 @@ func _signatures(tree: SceneTree) -> void:
 	await tree.create_timer(1.6).timeout
 	_show.end()
 	_show.pace = 1.0
+	TestFeel.restore()
+
+
+## Lightweight results beside the struck model, even if two fighters act at the same time.
+func _contacts(tree: SceneTree) -> void:
+	TestFeel.use()
+	var before: bool = BattlePace.hit_flash
+	BattlePace.hit_flash = true
+	var overlay := BattleImpactBurst.new()
+	_root.add_child(overlay)
+	var camera := Camera3D.new()
+	camera.position = Vector3(6, 1, 0)
+	camera.rotation.y = PI * 0.5
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 8.0
+	_root.add_child(camera)
+	_show.begin(_view)
+	_view.camera = camera
+	_show.contact.connect(overlay.contact)
+	var dodge: BattleNarrationLine = _blow(Outcome.DODGE, CombatMoveTags.QUICK, 0)
+	var hit: BattleNarrationLine = _blow(Outcome.HIT, CombatMoveTags.QUICK, 1)
+	var parry: BattleNarrationLine = _blow(Outcome.PARRY, CombatMoveTags.QUICK, 0)
+	_model(YOU).position.z = 0.3
+	var at: Vector2 = camera.unproject_position(_model(YOU).global_position + Vector3.UP)
+	_show.play_line(hit)
+	_show.play_line(parry)
+	check(not overlay.showing(), "the step begins before its result appears")
+	await tree.create_timer(0.16).timeout
+	check(overlay.shown() == [0, 2, false], "both answers survived the second step, neither a heavy burst")
+	if overlay._numbers.size() == 2:
+		var first: Dictionary = overlay._numbers[0]
+		var second: Dictionary = overlay._numbers[1]
+		check(first["text"] == "−10" and second["text"] == overlay.tr(BattleCardStage.FLOAT_PARRY), "damage and parry at the same fighter")
+		check((first["contact"] as Vector2).is_equal_approx(at) and first["flash"], "contact follows the model, not its formation slot")
+		check(not (first["box"] as Rect2).intersects(second["box"]), "consecutive results have room to be read")
+	_show.play_line(dodge)
+	await tree.create_timer(0.15).timeout
+	check(not overlay._numbers.is_empty() and overlay._numbers.back()["text"] == overlay.tr(BattleCardStage.FLOAT_DODGE), "a dodge leaves its own word")
+	await tree.create_timer(0.65).timeout
+	check(not overlay.showing() and not overlay.is_processing(), "all results fade and stop processing")
+	BattlePace.hit_flash = false
+	overlay.contact(hit, at, Vector2.ZERO, 0.0)
+	check(not overlay.showing(), "no feedback when its time is zero")
+	for count: int in 9:
+		overlay.contact(hit, at, Vector2.RIGHT, 0.5)
+	check(overlay._numbers.size() <= BattleImpactBurst.MAX_NUMBERS and not overlay._numbers.is_empty() and not overlay._numbers.back()["flash"], "flashes off keeps bounded, quiet numbers")
+	overlay.clear()
+	_impacts.clear()
+	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.HEAVY, 0))
+	_show.play_line(hit)
+	# Wait through the heavy wind-up and lunge, while the quick answer is still visible.
+	await tree.create_timer(0.52).timeout
+	check(_impacts.size() == 1 and overlay._numbers.size() == 1, "an interrupted heavy then a quick hit: %d burst(s), %d local answer(s)" % [_impacts.size(), overlay._numbers.size()])
+	overlay.clear()
+	_show.play_line(hit)
+	var vanished := Node3D.new()
+	_show._effects.append(vanished)
+	_show._effect_tweens[vanished] = _show._new_tween()
+	_show._effect_tweens[vanished].tween_interval(0.2)
+	vanished.free()
+	_view.camera = null
+	_show.end()
+	check(_show._contact_tweens.is_empty() and not overlay.showing(), "closing cancels the next contact and clears existing numbers")
+	_show.contact.disconnect(overlay.contact)
+	overlay.queue_free()
+	camera.queue_free()
+	BattlePace.hit_flash = before
 	TestFeel.restore()
 
 

@@ -125,6 +125,8 @@ const TEMPLATE_PLAIN: StringName = &"plain"
 ## 战斗观感 B: a blow landed with weight on `line`'s target (`power` by what landed: battle_stage.json
 ## impact.burst.powers; `fatal` a felling blow) — the panel draws its burst over the scene.
 signal impact(line: BattleNarrationLine, power: float, fatal: bool)
+## Ordinary hits, dodges and parries at the moving figure, including fighters off the side panels.
+signal contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds: float)
 var view: WorldVoxelView
 ## The strip's pace over the feel's seconds (1: 手动; the 快 share under 自动).
 var pace: float = 1.0
@@ -179,6 +181,9 @@ var _effects: Array[Node3D] = []
 ## 战斗运功: the waits before one an art reaches flinches (its own tweens: the reel and the lurch
 ## keep theirs).
 var _art_tweens: Array[Tween] = []
+## The next blow can interrupt the same fighter's step before contact in a crowded round.
+## Keep the short waits separate so each result can still be seen.
+var _contact_tweens: Array[Tween] = []
 var _effect_tweens: Dictionary[Node3D, Tween] = {}
 var _earned_shown: bool = false
 var _final_zoomed: bool = false
@@ -235,6 +240,10 @@ func end() -> void:
 		if tween.is_valid():
 			tween.kill()
 	_art_tweens.clear()
+	for tween: Tween in _contact_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_contact_tweens.clear()
 	_falling.clear()
 	_felled.clear()
 	stage = null
@@ -271,10 +280,12 @@ func end() -> void:
 	_knock.clear()
 	_wound_up.clear()
 	_go_home.clear()
-	for effect: Node3D in _effects:
-		var tween: Tween = _effect_tweens.get(effect)
+	# An effect parented to a fighter can disappear before the closing hold ends.
+	# Never query the typed dictionary with an already freed key.
+	for tween: Tween in _effect_tweens.values():
 		if tween != null and tween.is_valid():
 			tween.kill()
+	for effect: Node3D in _effects:
 		if is_instance_valid(effect):
 			effect.queue_free()
 	_effects.clear()
@@ -408,10 +419,7 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 	played.append([line.actor_id, template, line.outcome, stop > 0.0])
 	if played.size() > 64:
 		played.pop_front()
-	_blow_colour = trail_colour(line)
-	if line.in_special:
-		# A special's blow: its light in the school's colour.
-		_blow_colour = Color(_colour_of(line.actor_id, _blow_colour), _blow_colour.a)
+	_blow_colour = blow_colour(line)
 	_blow_target = line.target_id
 	_blow_outcome = line.outcome
 	_blow_fatal = fatal
@@ -572,6 +580,17 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 		model.position = _stand(id)
 		return
 	_answer(id, model, line.outcome, impact, stop, step, back)
+	# A heavy, special or felling hit has its own burst during the stop.
+	var burst: bool = stop > 0.0 and line.outcome == CombatAttackResult.Outcome.HIT
+	if _seconds(feel.impact_burst_seconds) > 0.0 and (burst or is_instance_valid(view.camera)):
+		var arrival: Tween = _new_tween()
+		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
+		_contact_tweens.append(arrival)
+		arrival.tween_interval(impact)
+		if burst:
+			arrival.tween_callback(_burst.bind(line, _blow_fatal, stop))
+		else:
+			arrival.tween_callback(_contact.bind(line, direction))
 	var tween: Tween = _tween(id)
 	if impact > 0.0:
 		tween.tween_interval(impact)
@@ -586,7 +605,6 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 				tween.tween_callback(_motif.bind(id, line.actor_id, direction))
 			if stop > 0.0:
 				tween.tween_callback(_jolt_stage.bind(id, heavy))
-				tween.tween_callback(_burst.bind(line, _blow_fatal, stop))
 			var knocked: Vector3 = _knock.get(id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
 			if knocked.length() > KNOCKBACK_CAP:
 				knocked = knocked.normalized() * KNOCKBACK_CAP
@@ -616,6 +634,17 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 			tween.tween_property(model, "rotation:x", 0.0, back * 0.6)
 			tween.set_parallel(false)
 	tween.tween_callback(_done.bind(id))
+
+
+## Project the actual point of contact. The actor's origin is its place in the formation,
+## which can be a full step away from the figure during an exchange.
+func _contact(line: BattleNarrationLine, direction: Vector3) -> void:
+	var model: Node3D = _model(line.target_id)
+	if model == null or not model.is_inside_tree() or not is_instance_valid(view.camera) or not view.camera.is_inside_tree():
+		return
+	var chest: Vector3 = model.global_position + Vector3.UP * (0.55 if model.has_meta("pounce") else 1.0)
+	var at: Vector2 = view.camera.unproject_position(chest)
+	contact.emit(line, at, view.camera.unproject_position(chest + direction) - at, _seconds(_feel().impact_burst_seconds))
 
 
 ## A special's opening line: the attacker gathers (the crouch and lean) in a gold flash.
@@ -1583,8 +1612,9 @@ func pace_now() -> float:
 
 
 ## The colour of the blow being played (its trail's; a special's in the school's).
-func blow_colour() -> Color:
-	return _blow_colour
+func blow_colour(line: BattleNarrationLine) -> Color:
+	var colour: Color = trail_colour(line)
+	return Color(_colour_of(line.actor_id, colour), colour.a) if line.in_special else colour
 
 
 ## 战斗观感 B: a 重's rush leaves afterimages behind it in the school's 气 colour — three along

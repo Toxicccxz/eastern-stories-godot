@@ -232,7 +232,8 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗拍数 B: the 打法词 after the forecast's word, once the player's 见识录 reads it.
 	if not is_player and not value.style_word.is_empty():
 		role += " · " + tr(value.style_word)
-	_title.text = "%s · %s" % [tr(value.display_name), role]
+	var fighter_name: String = value.fighter_name()
+	_title.text = "%s · %s" % [fighter_name, role]
 	_is_current = value.participant_id == current_id
 	if not _panel_style.is_empty():
 		_chrome.dress(_panel_side, _is_current, _chrome.side_colour)
@@ -338,7 +339,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# the tags' meanings, then the numbers (DECISIONS「数值用到才出现」).
 	var hover := PackedStringArray()
 	if value.targetable:
-		hover.append(tr("选为目标：%s") % tr(value.display_name))
+		hover.append(tr("选为目标：%s") % fighter_name)
 	if not value.strength_line.is_empty():
 		hover.append(value.strength_line)
 	hover.append_array(explained)
@@ -423,7 +424,7 @@ func _present_choice(value: BattleParticipantProjection, knockout: BattleKnockou
 	target_button.visible = knockout == null
 	if knockout == null:
 		return
-	var name: String = tr(value.display_name)
+	var name: String = value.fighter_name()
 	var marks := PackedStringArray()
 	if knockout.quest_target:
 		# TRANSLATORS: on the 了结 button: killing them does the task 朱鸿雪 gave.

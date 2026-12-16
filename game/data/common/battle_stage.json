@@ -26,10 +26,10 @@
 	"formation": {
 		"_comment": "战斗观感 A: where the fighters stand, in voxel units — the player on the left, their side's others behind them, the other side on the right; gap: between the player and the one they face; column: between columns of a side; row: between those of a column (front to back); rows: at most this many to a column; stagger: a column's back row this much further out (its front row as much in), so no one stands hidden behind another.",
 		"gap": 2.4,
-		"column": 1.15,
+		"column": 1.65,
 		"row": 1.5,
 		"rows": 3,
-		"stagger": 0.6
+		"stagger": 0.92
 	},
 	"sides": {
 		"_comment": "战斗演出 E (DECISIONS「战斗演出 E」): the two sides' colours — mine the player's side (铜绿), theirs the other (朱漆): the name plates' edges and names, the side panels' cloth edges; name_*: the names' lighter shade.",
@@ -51,7 +51,7 @@
 	"backdrop": {
 		"_comment": "The map round the fight: no veil within `inner` ring radii of its middle, full `reach` units further out; shade: the share of the panel's own shade (the mode's scrim) kept over the whole screen while the veil is up (the veil dims the map, not the fighters). Each look's backdrop: colour (what the map dims toward), strength (0..1, how far), corners (a share more in the screen's corners).",
 		"inner": 1.15,
-		"reach": 8.0,
+		"reach": 4.8,
 		"shade": 0.0
 	},
 	"looks": {
@@ -61,7 +61,7 @@
 			"ring_glow": "ffe2a8",
 			"rim": "fff2d6a8",
 			"done_sounds": [["gong", 1.0, 0.0], ["clapper", 1.5, -4.0], ["clapper", 1.5, -6.0]],
-			"backdrop": {"colour": "14120f", "strength": 0.3, "corners": 0.25},
+			"backdrop": {"colour": "09191c", "strength": 0.46, "corners": 0.32},
 			"light": {"colour": "ffe8c4", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		},
 		"lesson": {
@@ -69,7 +69,7 @@
 			"ring_glow": "f2c75c",
 			"rim": "fff2d6a8",
 			"done_sounds": [["clapper", 1.0, 0.0]],
-			"backdrop": {"colour": "14120f", "strength": 0.3, "corners": 0.25},
+			"backdrop": {"colour": "141612", "strength": 0.46, "corners": 0.32},
 			"light": {"colour": "ffe8c4", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		},
 		"lethal": {
@@ -77,7 +77,7 @@
 			"ring_glow": "ff6a2a",
 			"rim": "ffd8b8b0",
 			"done_sounds": [["drum", 0.7, 2.0], ["scrape", 1.0, -6.0]],
-			"backdrop": {"colour": "140707", "strength": 0.5, "corners": 0.4},
+			"backdrop": {"colour": "101018", "strength": 0.68, "corners": 0.43},
 			"light": {"colour": "ffb48a", "energy": 0.5, "range": 6.0, "height": 3.2, "forward": 1.2}
 		}
 	},

@@ -32,6 +32,15 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+## A back-rank plate gives way to brush lettering only while that lettering crosses it.
+func covers(box: Rect2) -> bool:
+	for entry: Dictionary in _shown:
+		var label: Label = entry["label"]
+		if is_instance_valid(label) and label.visible and label.modulate.a > 0.25 and box.intersects(label.get_rect()):
+			return true
+	return false
+
+
 ## The names over heads now (tests): [text, actor id] each.
 func shown() -> Array[Array]:
 	var result: Array[Array] = []

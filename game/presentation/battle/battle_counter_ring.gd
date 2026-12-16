@@ -17,7 +17,7 @@ const PAIR_SEAL: float = 38.0
 const COMPACT_PAIR_SEAL: float = 22.0
 const MINI: float = 14.0
 const TITLE_LINE: float = 16.0
-const FAINT := Color(0.85, 0.75, 0.6, 0.28)
+const FAINT := Color(UiPalette.LORE, 0.6)
 const LIT := UiPalette.LANTERN
 const FLIP_SECONDS: float = 0.1
 const LINE_SECONDS: float = 0.18
@@ -111,7 +111,7 @@ func _draw() -> void:
 		# TRANSLATORS: the small title over the battle panel's counter ring.
 		var title: String = tr("克制")
 		var width: float = _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string(_font, Vector2((size.x - width) * 0.5, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.MUTED)
+		draw_string(_font, Vector2((size.x - width) * 0.5, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.LANTERN)
 	_draw_pair()
 
 
@@ -120,28 +120,37 @@ func _word(at: Vector2, word: String, text_size: int, colour: Color) -> void:
 	draw_string(_font, at + Vector2(-width * 0.5, float(text_size) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, colour)
 
 
+## A translated tag can be several letters wide. Keep its full word on the large
+## seals where possible, and use two letters on the small ones (Fast / Feint).
+func _seal_word(centre: Vector2, side: float, word: String, colour: Color) -> void:
+	var px: int = 12 if side < PAIR_SEAL else GameTheme.BODY_SIZE
+	if px > 12 and _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side:
+		px = 12
+	if _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side + 2.0:
+		word = word.left(2)
+	_word(centre, word, px, colour)
+
+
 ## One of the pair's seals: `tag`'s colour and word; `known` false an empty dashed one holding
 ## `unknown`. `struck` (0..1) lights it as it is knocked into.
 func _draw_seal(centre: Vector2, side: float, tag: StringName, known: bool, unknown: String, squeeze: float, ringed: bool, struck: float = 0.0) -> void:
 	var half := Vector2(side * squeeze, side) * 0.5
 	var box := Rect2(centre - half, half * 2.0)
 	if not known:
+		draw_rect(box, BattleBeatChips.FREE_FACE)
 		for edge: Array in [[box.position, Vector2(box.end.x, box.position.y)], [Vector2(box.end.x, box.position.y), box.end], [box.end, Vector2(box.position.x, box.end.y)], [Vector2(box.position.x, box.end.y), box.position]]:
-			draw_dashed_line(edge[0], edge[1], UiPalette.DIM, 1.0, 4.0)
+			draw_dashed_line(edge[0], edge[1], FAINT, 1.0, 4.0)
 		if not unknown.is_empty():
-			var text_size: int = 12 if _compact else GameTheme.text_size(18)
-			if _font.get_string_size(unknown, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > side - 2.0:
-				text_size = 12
-			if _font.get_string_size(unknown, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x <= side + 6.0:
-				_word(centre, unknown, text_size, UiPalette.DIM if not _guarding else UiPalette.MUTED)
+			_seal_word(centre, side, unknown, UiPalette.BONE if _guarding else UiPalette.LORE)
 		return
 	var colour: Color = BattleBeatChips.COLORS[tag]
 	draw_rect(box, colour.lerp(BattleMovePlaque.WHITE_LIGHT, 0.7 * struck))
-	draw_rect(box.grow(-2.0), colour.lightened(0.3), false, 1.0)
+	if box.size.x > 4.0:
+		draw_rect(box.grow(-2.0), colour.lightened(0.3), false, 1.0)
 	if ringed:
 		draw_rect(box.grow(3.0), UiPalette.BONE, false, 2.0)
 	if squeeze > 0.6:
-		_word(centre, CombatMoveTags.label(tag), 12 if _compact else GameTheme.text_size(18), UiPalette.LIGHT_TEXT)
+		_seal_word(centre, side, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT)
 
 
 ## His opening on the left, the move pointed at on the right, the answer between them; the whole
@@ -169,7 +178,7 @@ func _draw_pair() -> void:
 	var from := Vector2(mine_rest.x - side * 0.5 - 5.0, his.y)
 	var to := Vector2(his.x + side * 0.5 + 7.0, his.y)
 	if _marked.is_empty() or _lit.is_empty():
-		draw_dashed_line(from, to, Color(UiPalette.DIM, 0.6), 1.0, 3.0)
+		draw_dashed_line(from, to, FAINT, 1.0, 3.0)
 	elif answer > 0:
 		# The stroke from mine to his, then the stamp on it.
 		var reached: Vector2 = from.lerp(to, _line)
@@ -206,7 +215,7 @@ func _draw_pair() -> void:
 		var colour: Color = BattleBeatChips.COLORS[tag]
 		var centre := Vector2(x + MINI * 0.5 + float(index) * (MINI + gap), y + 20.0)
 		draw_rect(Rect2(centre - Vector2(MINI, MINI) * 0.5, Vector2(MINI, MINI)), colour if about or _lit.is_empty() else colour.darkened(0.5))
-		_word(centre, CombatMoveTags.label(tag), 12, UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.DIM)
+		_seal_word(centre, MINI, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.LORE)
 		if index + 1 < ROW.size():
 			var next: StringName = ROW[index + 1]
 			var lit: bool = answer != 0 and ((tag == _lit and next == _marked) or (tag == _marked and next == _lit))
@@ -218,6 +227,8 @@ func _draw_pair() -> void:
 ## The vermilion seal struck onto the stroke.
 func _stamp(centre: Vector2, word: String, shown: float) -> void:
 	var text_size: int = GameTheme.text_size(18)
+	if _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > PAIR_SIZE.x - 2 * PAIR_SEAL - 24:
+		text_size = 12
 	var wide: float = maxf(20.0, _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x + 6.0)
 	var grown: float = lerpf(1.5, 1.0, ease(shown, 0.35))
 	draw_set_transform(centre, deg_to_rad(-8.0), Vector2(grown, grown))

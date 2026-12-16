@@ -298,7 +298,7 @@ func _fit() -> void:
 func _drawn() -> Rect2:
 	if not built() or size.y <= 0.0:
 		return Rect2()
-	var tall: float = size.y * 1.55
+	var tall: float = minf(size.y * 1.55, size.x * _span.y / _span.x)
 	var wide: float = tall * _span.x / _span.y
 	return Rect2(Vector2((size.x - wide) / 2.0, (size.y - tall) / 2.0), Vector2(wide, tall))
 
