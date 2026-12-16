@@ -20,6 +20,9 @@ var _kinds_by_cell: Dictionary[Vector2i, String] = {}
 ## "rough", "floor", "strata"}): a gorge under a bridge, the drop below a ledge. Their
 ## heights are negative; the walls go down from the ground at their rim.
 var sink: Dictionary = {}
+## Erode only the strata below the lip, tapering back to the surveyed
+## line at the water. All adjacent faces sample the same corner.
+var _erosion: float = 0.0
 ## How deep the landmass's own sides go (its skirt already shows a pit's end down to there).
 var base_depth: float = 0.0
 var _present: Dictionary[Vector2i, bool] = {}
@@ -31,6 +34,7 @@ func _init(settings: Dictionary = {}) -> void:
 	config = settings
 	kinds = settings.get("kinds",["cliff","chasm"])
 	sink = settings.get("sink",{})
+	_erosion = clampf(float(sink.get("erosion", 0.0)), 0.0, 1.0)
 	noise.seed = int(settings.get("seed",5281))
 	noise.frequency = 0.02
 	noise.fractal_octaves = 2
@@ -224,6 +228,12 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 ## Wind flutes the vertical joints. Leave the exact footprint and all of
 ## the shelf heights alone so a prop perched on a ledge keeps its footing.
 func _edge(p: Vector3) -> Vector3:
+	if p.y < 0.0 and _erosion > 0.0:
+		var above: float = p.y + float(sink["depth"]) - float(sink.get("bed_level", 0.25))
+		var cut := _erosion * smoothstep(0.0, 1.3, -p.y) * smoothstep(0.3, 1.2, above)
+		var seam := noise.get_noise_2d((p.x + p.z) * 5.8, p.y * 34.0)
+		var rift := noise.get_noise_2d((p.x - p.z) * 9.0, p.y * 7.0)
+		return p + Vector3(seam + rift, 0.0, rift - seam) * 0.64 * cut
 	var wear: float = _corners[Vector2(p.x,p.z)]
 	var shift := Vector3(noise.get_noise_3d(p.x*51.0,p.y*12.0,p.z*48.0),0,
 		noise.get_noise_3d(p.z*56.0,p.y*16.0+103.0,p.x*45.0))

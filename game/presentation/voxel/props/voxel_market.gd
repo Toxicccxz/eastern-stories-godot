@@ -5,6 +5,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const WOOD := "713822"
 const GOLD := "efb755"
+const WOVEN := ["glass", "spice", "cloth"]
 ## Coarse cross-stitches on the three joined widths of cloth. A pinwheel flower,
 ## an ear of wheat, a curling cloud and the returning fret of a glazed bowl.
 const STITCHES := {
@@ -18,17 +19,23 @@ var root: Node3D
 var air: VoxelAmbience
 var round_mesh := CylinderMesh.new()
 
+func _init() -> void:
+	round_mesh.radial_segments = 8
+	round_mesh.rings = 0
+	round_mesh.height = 1.0
+
 func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d: float, data: Dictionary) -> void:
 	s = shapes
 	root = parent
 	air = ambience
-	round_mesh.radial_segments = 8
-	round_mesh.rings = 0
-	round_mesh.height = 1.0
 	var colours: Array = data["awning"]
+	var goods: String = String(data["goods"])
+	if goods == "copper" and colours.is_empty():
+		_trestle(w,d,"1c4857",GOLD,goods)
+		_coppers(w,d)
+		return
 	var cloth := Color(String(colours[0]))
 	var trim: String = String(colours[1])
-	var goods: String = String(data["goods"])
 	# Stock is laid out in counter widths, even when the trestle is turned.
 	var display := Node3D.new()
 	display.position.y = 0.895
@@ -38,6 +45,9 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 	_trestle(w,d,cloth.darkened(0.24).to_html(false),trim,goods)
 	_canopy(w,d,cloth,trim,float(data["drape"]),goods)
 	match goods:
+		"glass": _glass(w,d,trim)
+		"spice": _spices(w,d)
+		"cloth": _carpets(w,d,cloth,Color(trim))
 		"toys": _toys(display)
 		"cakes","buns": _food(display,goods=="buns")
 		"pottery": _pots(display)
@@ -118,6 +128,45 @@ func _weave(i: int, j: int, motif: Array, dye: Color, yarn: Color) -> Color:
 			colour = Color("fff0b4")
 	return colour.darkened(0.11 if i in [2,12,22,32] else 0.05 if j%2 == 0 else 0.0)
 
+## Three medallions on the carpets. The same border frames a string of
+## faceted beads over the glass and a sun over the turmeric.
+func _kilim(i: int, j: int, dye: Color, gold: Color, goods: String = "cloth") -> Color:
+	var border: int = mini(mini(i,34-i),mini(j,16-j))
+	var x: int = absi((i+8)%10-5)
+	var y: int = absi(j-8)
+	var thread := dye
+	var ink := Color("34273b")
+	if border == 0 or border == 3:
+		thread = dye.lerp(ink,0.52)
+	elif border == 1:
+		thread = gold
+	elif border == 2:
+		thread = ink if (i+j)%2 else dye.lightened(0.37)
+	elif goods == "glass":
+		var facet := absi((i+4)%6-3)
+		if facet+y == 3 or y == 4 and facet == 0:
+			thread = gold
+		elif facet+y < 3:
+			thread = Color("cbedc6") if j < 8 and i%6 < 5 else Color("174278")
+	elif goods == "spice":
+		var dx := absi(i-17)
+		if dx+y < 5 or (dx == y and y <= 3):
+			thread = Color("cf5725") if dx+y <= 2 else gold
+		elif y == 0 or y <= (dx-6)%4:
+			thread = gold.lerp(dye,0.33)
+	elif x+y <= 5:
+		match x+y:
+			0: thread = Color("f0d99d")
+			1: thread = Color("4d9390")
+			2, 5: thread = ink
+			3: thread = gold
+			4: thread = gold.lightened(0.50) if x%2 == 0 else dye
+	elif x >= 4 and y >= 3:
+		thread = gold.lerp(dye,0.32)
+	# Exposed warp close to the batten, dark creases between the cloth widths.
+	var wear := 0.09+0.055*sin(i*1.71+j*0.91)+0.14*pow(j/16.0,3)
+	return thread.lerp(Color("b48655"),wear).darkened(0.14 if i%10 != 2 else 0.26)
+
 func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float, goods: String) -> void:
 	var w: float = width/2+0.55
 	var d: float = depth+0.46
@@ -125,6 +174,7 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float,
 	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var motif: Array = STITCHES.get(goods,[])
 	var yarn := Color(trim)
+	var woven: bool = goods in WOVEN
 	# One surface, including the stitches. Each width shares its seams with
 	# the next, so no second sheet of cloth can fight it in the depth buffer.
 	var previous := PackedVector3Array()
@@ -134,7 +184,7 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float,
 			edge.append(_cloth(i*2.0/35-1.0,j/17.0,w,d,drop))
 		if j > 0:
 			for i: int in 35:
-				var colour: Color = _weave(i,j-1,motif,tint,yarn)
+				var colour: Color = _kilim(i,j-1,tint,yarn,goods) if woven else _weave(i,j-1,motif,tint,yarn)
 				_face(cloth,previous[i],previous[i+1],edge[i+1],colour)
 				_face(cloth,previous[i],edge[i+1],edge[i],colour)
 		previous = edge
@@ -175,6 +225,10 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float,
 		s.box(hem,Vector3(0,-h+0.03,0),Vector3(span,0.034,0.055),trim)
 		s.box(hem,Vector3(0,-h-0.025,0),Vector3(span*0.72,0.064,0.04),tones[k%4])
 		s.tilted_box(hem,Vector3(0,-0.10,0.025),Vector3(0.086,0.086,0.018),trim,Vector3(0,0,PI/4))
+		if woven:
+			for thread: int in 8:
+				var length := 0.075+0.043*sin(PI*(thread+0.5)/8.0)
+				s.box(hem,Vector3(span*(thread-3.5)/8.0,-h-length*0.5,0.022),Vector3(0.034,length,0.04),trim if thread%2 else "ffeb9b")
 		if k in [0,5]:
 			s.box(hem,Vector3(0,-h-0.11,0),Vector3(0.052,0.115,0.052),GOLD)
 			s.box(hem,Vector3(0,-h-0.21,0),Vector3(0.078,0.103,0.074),main)
@@ -234,6 +288,193 @@ func _finish(surface: SurfaceTool, parent: Node3D) -> void:
 	mat.roughness = 0.93
 	piece.material_override = mat
 	parent.add_child(piece)
+
+## A loose rug with a ripple near the free end and an uneven fringe. `across`
+## and `down` span the whole cloth from the corner on the bamboo pole.
+func _rug(at: Vector3, across: Vector3, down: Vector3, dye: Color, gold: Color) -> void:
+	var cloth := SurfaceTool.new()
+	cloth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var previous := PackedVector3Array()
+	var normal: Vector3 = down.cross(across).normalized()
+	for j: int in 18:
+		var edge := PackedVector3Array()
+		for i: int in 36:
+			var fold := (0.014+0.023*j/17.0)*sin(i*0.57+j*0.13)
+			edge.append(at + across*(i/35.0) + down*(j/17.0) + normal*fold)
+		if j > 0:
+			for i: int in 35:
+				var colour := _kilim(i,j-1,dye,gold)
+				_face(cloth,previous[i],previous[i+1],edge[i+1],colour)
+				_face(cloth,previous[i],edge[i+1],edge[i],colour)
+		previous = edge
+	_finish(cloth,root)
+	for i: int in 18:
+		var length := 0.09+0.036*sin(i*3.71)
+		var end: Vector3 = previous[2*i]+down.normalized()*length*0.5
+		s.box(root,end,Vector3(0.03,0.03,0.03)+down.normalized().abs()*length,"ffda88")
+
+func _carpets(w: float, d: float, dye: Color, gold: Color) -> void:
+	var pole := Vector3(0,2.21,-d*0.34)
+	s.box(root,pole,Vector3(w+0.07,0.075,0.085),"d89954")
+	_rug(pole+Vector3(-w*0.44,0.02,0.05),Vector3.RIGHT*w*0.57,Vector3.DOWN*1.15,Color("168388"),gold)
+	_rug(Vector3(-w*0.38,0.902,d*0.5+0.066),Vector3.RIGHT*w*0.76,Vector3.DOWN*0.74,dye,gold)
+	for i: int in 4:
+		var z: float = d*(0.30-i%2*0.186)
+		var centre := Vector3(-w*0.22,1.025+floorf(i/2.0)*0.24,z)
+		var colour: String = ["13536f","d37132","b32b46","22998e"][i]
+		for side: float in [-1.0,1.0]:
+			_disc(centre+Vector3.RIGHT*side*w*0.124,0.268,0.048,GOLD,Vector3(0,0,PI/2))
+		_disc(centre,0.25,w*0.38,colour,Vector3(0,0,PI/2))
+	for i: int in 5:
+		var pos := Vector3(w*0.284,0.947+i*0.102,0.06*sin(i*2.25))
+		s.tilted_box(root,pos,Vector3(w*0.245,0.108,d*0.73),["ac3144","efb83b","35558a","24837f","f7d899"][i],Vector3(0,0.039*i,0))
+
+func _glass(w: float, d: float, trim: String) -> void:
+	var tones: Array[String] = ["20c8c0","f88d22","2a58d7","da2842","9b6dcc"]
+	s.box(root,Vector3(0,0.905,0),Vector3(w*0.88,0.025,d*0.83),"262043")
+	# Necklaces of different lengths sway independently from the counter rail.
+	for loop: int in 3:
+		var cord := Node3D.new()
+		cord.position = Vector3(w*(loop-1)*0.29,2.37,d*0.43)
+		cord.set_meta("no_shadow",true)
+		root.add_child(cord)
+		var drop: float = 0.46+0.14*loop
+		for i: int in 23:
+			var phase: float = i*PI/22
+			var at := Vector3(-cos(phase)*w*0.139,-sin(phase)*drop,0)
+			s.tilted_box(cord,at,Vector3.ONE*(0.106 if i%4 else 0.12),trim if i%4 == 0 else tones[loop*2],Vector3(phase,0,phase))
+			if i%3 == 1:
+				s.box(cord,at+Vector3(0.028,0.04,0.044),Vector3.ONE*0.041,"fffada")
+		if air != null:
+			air.sway(cord,loop*2.47,0.075)
+	s.box(root,Vector3(0,2.37,d*0.43),Vector3(w,0.056,0.062),WOOD)
+	for i: int in 6:
+		var base := Vector3(w*(i-2.5)*0.132,0.92,d*0.22*sin(i*2.4))
+		var h := 0.28+0.16*cos(i*4.07)
+		_roll(root,base+Vector3.UP*h*0.5,0.24,h,tones[i%5])
+		_roll(root,base+Vector3.UP*h,0.27,0.033,trim)
+		_roll(root,base+Vector3.UP*(h+0.018),0.19,0.01,"252047")
+		s.box(root,base+Vector3(0.023,0.6*h,0.121),Vector3(0.044,h*0.52,0.015),"d4fbfc")
+
+func _spices(w: float, d: float) -> void:
+	for i: int in 8:
+		var base := Vector3(w*(i%4-1.5)*0.219,0.9,d*(-0.219 if i<4 else 0.219))
+		var h: float = 0.31+0.10*sin(2.61*i)
+		var size := minf(w*0.20,d*0.4)
+		_basket(root,base,size,h)
+		_roll(root,base+Vector3.UP*h,size*1.02,0.09,"edc988")
+		_heap(base+Vector3.UP*(h+0.05),size,["fead1a","d63322","552432","ed7812"][i*3%4])
+
+func _heap(base: Vector3, size: float, color: String) -> void:
+	for layer: int in 4:
+		var centre := base+Vector3(0.012*layer,0.064*layer,0)
+		_roll(root,centre,size*(0.90-0.20*layer),0.07,color)
+		for seedling: int in 6:
+			var a: float = seedling*TAU/6.0+layer*0.81
+			var offset := Vector3(cos(a),0,sin(a))*size*(0.36-0.094*layer)
+			s.box(root,centre+offset+Vector3.UP*0.046,Vector3.ONE*0.05,Color(color).lightened(0.23).to_html(false))
+
+func _disc(at: Vector3, diameter: float, h: float, colour: String, turn: Vector3) -> void:
+	s._instance(root,Transform3D(Basis.from_euler(turn).scaled_local(Vector3(diameter,h,diameter)),at),colour,round_mesh)
+
+func _coppers(w: float, d: float) -> void:
+	var pole := Vector3(0,2.20,-d*0.39)
+	s.box(root,pole,Vector3(w,0.084,0.081),WOOD)
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*w*0.462,1.55,pole.z),Vector3(0.08,1.4,0.08),WOOD)
+	for i: int in 4:
+		var hook := pole+Vector3(w*(i-1.5)*0.21,-0.1,0)
+		s.box(root,hook,Vector3(0.035,0.24,0.05),GOLD)
+		for j: int in 4:
+			var size: float = 0.59-0.09*(i%2)-0.042*j*j
+			_disc(hook+Vector3(0,-0.32,j*0.024),size,0.032,["78361e","ffba55","ad4d24","f5a53a"][j],Vector3(PI/2,0,0))
+	for i: int in 3:
+		var at := Vector3((i-1)*w*0.275,0.92,0.25+0.11*sin(i*3.82))
+		var h := 0.25+0.061*i
+		_roll(root,at+Vector3.UP*h,0.43,h*2,"b7532a")
+		_roll(root,at+Vector3.UP*h,0.50,h*1.27,"de7d36")
+		_roll(root,at+Vector3.UP*h*1.66,0.46,0.036,GOLD)
+		_roll(root,at+Vector3.UP*h*2.0,0.32,0.085,"f3ab4f")
+		_roll(root,at+Vector3.UP*(h*2.0+0.058),0.09,0.08,"834322")
+		s.tilted_box(root,at+Vector3(-0.28,h*1.45,0),Vector3(0.09,0.34,0.10),"d38942",Vector3(0,0,0.62))
+		s.box(root,at+Vector3(0.22,h,0),Vector3(0.25,0.19,0.083),"693920")
+
+## Shop terraces double as drying yards. Their floor and rail move with
+## the building (and share its cutaway), never with the street props.
+func terrace(shapes: Shapes, parent: Node3D, w: float, d: float, y: float, data: Dictionary) -> void:
+	s = shapes
+	root = parent
+	var stock: String = String(data["roof_stock"])
+	var floor_tint := Color(String(data.get("terrace","d9d6cc")))
+	var random := Shapes.spot_rng(Vector3(w,y,d),81)
+	var rows := ceili(d/0.55)
+	var pitch := (d-0.31)/rows
+	for row: int in rows:
+		var x := -w/2+0.16
+		while x < w/2-0.2:
+			var length := minf(w/2-0.16-x,random.randf_range(0.66,1.62))
+			var tone := floor_tint.darkened(random.randf_range(0.0,0.17))
+			var pos := Vector3(x+length*0.5,y+0.016,-d/2+0.155+(row+0.5)*pitch)
+			s.box(root,pos,Vector3(length,0.03,pitch),tone.to_html(false))
+			x += length
+	# The roof over the smoke hole stays bare except for the old ash courses.
+	if stock == "soot":
+		for i: int in 4:
+			s.box(root,Vector3(0,y+0.122+i*0.17,0),Vector3(2.4-0.31*i,0.18,2.4-0.31*i),"41302c" if i%2 else "2d2927")
+		return
+	if stock == "glass":
+		_rug(Vector3(-w*0.38,y+0.084,-d*0.36),Vector3(w*0.47,0,0.26),Vector3(-0.12,0,d*0.33),Color("293e7d"),Color("efaf52"))
+		_rug(Vector3(-w*0.2,y+0.084,d*0.11),Vector3(w*0.46,0,-0.32),Vector3(0.18,0,d*0.30),Color("236e72"),Color("f8c874"))
+		_rug(Vector3(-w*0.18,y+0.845,d/2+0.098),Vector3.RIGHT*w*0.37,Vector3.DOWN*1.14,Color("ae302f"),Color("ffd36c"))
+		for i: int in 3:
+			var centre := Vector3(w*0.29,y+0.175,-d*0.31+i*0.30)
+			_disc(centre,0.27,w*0.25,["436769","df9352","a53032"][i],Vector3(0,0,PI/2))
+	elif stock == "spice":
+		# A few different-sized rush mats in the sun, and spare baskets nested by the rail.
+		# Relative x and z on the terrace, middle value is diameter.
+		var trays: Array[Vector3] = [
+			Vector3(-0.32,1.74,-0.08),Vector3(-0.166,1.27,-0.25),Vector3(-0.157,1.51,0.023),
+			Vector3(-0.257,0.92,0.21),Vector3(0.12,1.74,0.19),Vector3(0.19,1.07,-0.02)
+		]
+		for i: int in trays.size():
+			var at := Vector3(w*trays[i].x,y+0.034,d*trays[i].z)
+			_basket(root,at,trays[i].y,0.16)
+			_heap(at+Vector3.UP*0.20,trays[i].y*0.94,["a62815","cb7217","702a25","dd4915","e3a31d","bc4219"][i])
+		for i: int in 3:
+			_basket(root,Vector3(w*0.336,y+0.034+i*0.184,d*0.285),1.23-0.08*i,0.18)
+	elif stock == "copper":
+		# Plates cooling on two timber rails. Stack the smaller bowls at one end.
+		for sign_x: float in [-1.0,1.0]:
+			s.box(root,Vector3(-w*0.12,y+0.084,sign_x*0.32),Vector3(w*0.57,0.1,0.21),WOOD)
+		for i: int in 5:
+			var at := Vector3(w*(-0.35+0.121*i),y+0.2,0.094*sin(i*3.9))
+			for j: int in 1+i%3:
+				var centre := at+Vector3(0.04*j,0.127*j,0)
+				var size := 1.09-0.075*j
+				_roll(root,centre,size,0.13,"9d502d")
+				_roll(root,centre+Vector3.UP*0.083,size*0.93,0.056,"d88647")
+				_roll(root,centre+Vector3.UP*0.12,size*0.78,0.032,"87441d" if i%3 else "27716e")
+				_roll(root,centre+Vector3.UP*0.154,size*0.23,0.054,"c48c47")
+	if stock != "glass":
+		var jars := 5 if stock == "spice" else 3
+		for i: int in jars:
+			var offset := Vector3(cos(1.57*i),0,sin(1.57*i))*(0.82 if i < 4 else 0.0)
+			var at := Vector3(w*0.32,y+0.037,-d*0.24)+offset
+			var h := 0.74+0.29*cos(i*4.18)
+			var terracotta: String = ["88482e","bd7749","9a4933","764935"][i%4]
+			_roll(root,at+Vector3.UP*h*0.5,0.52,h,terracotta)
+			_roll(root,at+Vector3.UP*h*0.43,0.64,h*0.59,terracotta)
+			_roll(root,at+Vector3.UP*h,0.54,0.08,"cd894d")
+			_roll(root,at+Vector3.UP*(h+0.044),0.40,0.015,"532b25" if i%3 else "b89059")
+	var side := -1.0 if stock != "glass" else 1.0
+	for i: int in 56:
+		var p := Vector3(w*0.37*side+random.randf_range(-1.1,1.13),y+0.92,d*0.49+random.randf_range(-0.5,0.29))
+		p.y -= 0.43*absf(p.z-d*0.49)+0.18*sin(i*2.32)
+		if i < 12:
+			p = Vector3(side*w*0.416+0.11*sin(i+0.42),y+0.92-0.136*i,d*0.5+0.18)
+		s.tilted_box(root,p,Vector3(0.44,0.32,0.41),["395744","5b7839","819642"][i%3],Vector3(0,1.47*i,0.31))
+		if i%3 == 0:
+			s.box(root,p+Vector3(0,0.18,0.12),Vector3.ONE*0.16,"df3c7a" if i%2 else "aa3071")
 
 func _basket(parent: Node3D, base: Vector3, d: float, h: float) -> void:
 	_roll(parent,base+Vector3.UP*h/2,d,h,"c8843e")

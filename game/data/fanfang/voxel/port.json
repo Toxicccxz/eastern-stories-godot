@@ -1,9 +1,24 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 21,
+  "detailed_people": true,
+  "sunbreaks": {"rect": [-64, 80, 1632, 1200], "axis": [0.84, -0.39], "shade": "4a7493", "amount": 0.4, "flecks": 0.28, "stone_wear": 0.96},
+  "light": {
+    "ambient": {"dawn": "86b5ce", "day": "b3d7ea", "dusk": "a6add9", "night": "6998cc", "midnight": "40618b"},
+    "ambient_energy": {"dawn": 0.68, "day": 0.82, "dusk": 0.6, "night": 0.66, "midnight": 0.42},
+    "sun": {"dawn": "ffce98", "day": "ffe4af", "dusk": "ff9651", "night": "a5dcea", "midnight": "86afdf"},
+    "sun_angle": {"dawn": [-21, -63], "day": [-46, -49], "dusk": [-19, 57], "night": [-40, -55], "midnight": [-48, -60]},
+    "sun_energy": {"dawn": 1.01, "day": 1.54, "dusk": 1.44, "night": 0.55, "midnight": 0.38},
+    "carried": {"color": "ffbf73", "range": 5.8, "attenuation": 1.3, "day": 0.0, "night": 0.78},
+    "white": 1.22,
+    "bloom": {"intensity": 0.81, "strength": 1.1, "threshold": 0.67, "bloom": 0.05},
+    "fog": {"color": {"dawn": "e8dad4", "day": "aad6e1", "dusk": "eea47c", "night": "12334c", "midnight": "0b1d35"}, "height": -7.0, "height_density": 0.0, "depth": [40, 106], "depth_density": {"dawn": 0.53, "day": 0.17, "dusk": 0.32, "night": 0.29, "midnight": 0.31}}
+  },
   "note": "番坊码头、船工棚 (native:fanfang/dock, shed; 番坊 A): the port at the sea cliff's foot — the steps come down at the north-west onto a quay of big worn stones crusted white with salt, crates and bales up from the boats, salt in sacks waiting for the porters, a derrick, the 市舶司's table with its ledger and steelyard under a lantern; two wooden jetties on piles out into a grey-blue sea, three flat-bottomed boats with mat sails rolled tied up beside them (the boats are others': theme:4); west under the cliff the boatmen's thatched lean-to with nets drying, oars, coils of rope and a pot of fish soup on stones; gulls on the posts. Old and used: tar and fish-scale stains, broken crates, a net torn and patched, weed on the piles.",
   "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 2.4, "top": "6a7458", "bottom": "3a3630", "strata": ["4e4842", "5a544c", "443e38"]},
   "cliffs": {
+    "bedding": 0.92,
+    "band": 0.5,
     "kinds": ["cliff"],
     "low": 1.5,
     "high": 7.5,
@@ -12,8 +27,8 @@
     "rough": 0.6,
     "keep": 260,
     "grooves": 0.1,
-    "strata": ["4a4440", "56504a", "3e3a36", "625a52", "48423c", "524c46"],
-    "tops": ["6a7656", "76805e", "5e6a4e", "828a66"],
+    "strata": ["33383e", "454a50", "505253", "58544c", "3f3937", "3c3b41"],
+    "tops": ["71775a", "687552", "4f6756", "80855e"],
     "south_rise": 1.0,
     "moss": {"colors": ["4e5e3e", "5a6a46"], "amount": 0.3, "hang": 1.4},
     "areas": [
@@ -26,7 +41,7 @@
     "note": "the road on east into the bazaar; the steps up to the cliff's foot"
   },
   "ground": {
-    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.05, "tufts": 0.03, "stones": ["8a867a", "96928a", "7e7a70", "a29e94", "8e8a80"], "worn": ["a8a49a:gloss", "b2aea4"], "bed": "4e4a44", "joint": 0.05, "mud": "6a6658", "crack": "4e4a44", "moss": "5a6a4a", "moss_chance": 0.06, "note": "the quay's big worn stones, salt in the joints"},
+    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.02, "tufts": 0.03, "stones": ["847c70", "797876", "8f8879", "9c9386", "7d7771"], "worn": ["9b9386", "a29c89"], "bed": "45413e", "joint": 0.05, "mud": "6a6658", "crack": "4e4a44", "moss": "5a6a4a", "moss_chance": 0.06, "note": "the quay's big worn stones, salt in the joints"},
     "town_ground": {"style": "scree", "colors": ["6e665a", "7a7264", "645c50"], "gravel": 0.4, "stones": 0.04, "pebbles": ["9a9080", "86806e", "aaa290"], "wet": true, "wet_chance": 0.15, "sheen": "5a6a6e", "note": "the shed's beaten ground, fish scales and tar"},
     "path": {"style": "scree", "colors": ["8a8070", "968c7a", "7e7466"], "gravel": 0.5, "stones": 0.05, "pebbles": ["aaa290", "9a9080"]},
     "bridge": {"colors": ["6a5a46", "7a6a52", "5e4e3c"]},
@@ -35,8 +50,8 @@
   "ground_tints": {"bank": "5a5650", "mud": "6a6658", "chips": ["9a968c", "8a867c", "aaa69c"], "dust": "d8dcd8", "grit": "e4e8e4"},
   "water": {
     "kinds": {
-      "deep_water": {"colors": ["6e9aa0", "54848e", "3a6674", "2c5262"], "depth": 200, "flow": [0.06, 0.03], "speed": 0.2, "swell": 0.012, "swell_speed": 1.0, "foam": 0.0, "rock_foam": 0.7, "bank_foam": 0.35, "foam_color": "eef2f0", "bank": ["4e4842", "5a544c", "443e38"], "sky": 0.2, "glint": "6a96a0", "sunset": {"color": "f0904a", "amount": 0.45}},
-      "water": {"colors": ["8aaaa8", "6e9498", "54808a"], "depth": 60, "flow": [0.04, 0.02], "speed": 0.18, "swell": 0.008, "swell_speed": 1.0, "foam": 0.06, "rock_foam": 0.6, "bank_foam": 0.4, "foam_color": "eef2f0", "bank": ["5a544c", "4e4842", "665e54"], "sky": 0.18, "glint": "a8c4c4", "sunset": {"color": "f0904a", "amount": 0.55}}
+      "deep_water": {"colors": ["6ec0ba", "39909d", "24697e", "18486a"], "depth": 248, "flow": [0.29, -0.9], "speed": 0.19, "swell": 0.065, "swell_speed": 1.63, "surf": 0.91, "sparkle": 1.26, "tint": "68d2d6", "murk": 1.23, "rock_foam": 0.9, "bank_foam": 0.5, "foam_color": "d4f6f1", "bank": ["494236", "4f514c", "354244"], "sky": 0.29, "glint": "e2ffff", "sunset": {"color": "ff8b46", "amount": 0.66}},
+      "water": {"level": -0.22, "colors": ["6ec0ba", "39909d", "24697e", "18486a"], "depth": 248, "flow": [0.29, -0.9], "speed": 0.19, "swell": 0.065, "swell_speed": 1.63, "surf": 0.91, "sparkle": 1.26, "tint": "68d2d6", "murk": 1.23, "rock_foam": 0.9, "bank_foam": 0.5, "foam_color": "d4f6f1", "bank": ["494236", "4f514c", "354244"], "sky": 0.29, "glint": "e2ffff", "sunset": {"color": "ff8b46", "amount": 0.66}}
     },
     "open_sea": {"kind": "deep_water", "rects": [[-960, 800, 2400, 1952], [-960, -480, 160, 800]], "note": "the sea runs on south and west under the sky"}
   },
@@ -49,7 +64,7 @@
     "tree_kinds": ["boundary"],
     "tree_chance": 0.2,
     "tree_spacing": 96,
-    "cliff_tufts": 0.2,
+    "cliff_tufts": 0.22,
     "cliff_flowers": 0.05,
     "cliff_trees": 0.04,
     "cliff_tree_types": ["stunted_pine", "shrub"],
@@ -58,9 +73,12 @@
     "butterflies": 0
   },
   "ambience": {
-    "birds": [
-      {"at": [800, 900], "radius": 420, "count": 6, "height": 4, "color": "f0f0ec", "note": "gulls over the jetties and the boats"},
-      {"at": [300, 600], "radius": 200, "count": 2, "height": 3, "color": "e8e8e4"}
+    "veils": [
+      {"atlas": false, "rect": [-220, 575, 1690, 1630], "height": 0.48, "color": "ffe5c0", "night": "7ea9ce", "opacity": 0.045, "speed": 0.5, "morning": 3.1}
+    ],
+    "gulls": [
+      {"atlas": false, "at": [808, 988], "radii": [476, 248], "height": 7.8, "count": 4, "size": 1.3},
+      {"atlas": false, "at": [192, 980], "radii": [166, 126], "height": 3.4, "count": 2, "size": 1.12}
     ],
     "dust": [
       {"rect": [448, 640, 1440, 760], "count": 5, "color": "dde6e6", "wind": [0.2, -0.3], "note": "spray off the quay's edge"}
@@ -69,15 +87,15 @@
   "reshape": [],
   "buildings": [],
   "props": [
-    {"kind": "jetty", "at": [616, 896], "size": [80, 288], "deck": 0.06, "end": 1.0, "note": "the west jetty on its piles"},
-    {"kind": "jetty", "at": [952, 880], "size": [80, 256], "deck": 0.06, "end": 1.0, "note": "the east jetty"},
-    {"kind": "ferry", "at": [516, 930], "size": [80, 240], "note": "a flat-bottomed boat moored at the west jetty, its mat sail rolled (the southern merchants')"},
-    {"kind": "ferry", "at": [720, 960], "size": [80, 230], "rotation": 4},
-    {"kind": "ferry", "at": [1060, 900], "size": [80, 220], "rotation": -6, "note": "and one at the east jetty"},
-    {"kind": "skiff", "at": [1280, 960], "size": [52, 120], "rotation": 30, "lamp": false, "note": "a boatman's own little skiff, the only boat that is"},
-    {"kind": "mooring_post", "at": [568, 1032], "size": [12, 12], "note": "piles the boats are tied to, in the water off the jetties' heads"},
-    {"kind": "mooring_post", "at": [664, 1032], "size": [12, 12]},
-    {"kind": "mooring_post", "at": [1000, 1000], "size": [12, 12]},
+    {"kind": "jetty", "at": [616, 896], "size": [80, 288], "deck": 0.11, "colors": ["76503a", "62432e", "966946", "7d5a41"], "wear": 0.95, "end": 1.0, "note": "the west jetty on its piles"},
+    {"kind": "jetty", "at": [952, 880], "size": [80, 256], "deck": 0.11, "colors": ["76503a", "62432e", "966946", "7d5a41"], "wear": 0.8, "end": 1.0, "note": "the east jetty"},
+    {"kind": "ferry", "at": [516, 930], "rig": "ochre", "occludes": true, "size": [80, 240], "note": "a flat-bottomed boat moored at the west jetty, its mat sail rolled (the southern merchants')"},
+    {"kind": "ferry", "at": [720, 960], "rig": "indigo", "occludes": true, "size": [80, 230], "rotation": 4},
+    {"kind": "ferry", "at": [1060, 900], "rig": "vermilion", "occludes": true, "size": [80, 220], "rotation": -6, "note": "and one at the east jetty"},
+    {"kind": "skiff", "at": [1280, 960], "size": [52, 120], "rotation": 30, "lamp": true, "rig": "fishing", "note": "a boatman's own little skiff, the only boat that is"},
+    {"kind": "mooring_post", "at": [568, 1032], "rope": "ship", "size": [12, 12], "note": "piles the boats are tied to, in the water off the jetties' heads"},
+    {"kind": "mooring_post", "at": [664, 1032], "rope": "ship", "size": [12, 12]},
+    {"kind": "mooring_post", "at": [1000, 1000], "rope": "ship", "size": [12, 12]},
     {"kind": "rope_coil", "at": [400, 720], "size": [22, 22]},
     {"kind": "rope_coil", "at": [880, 728], "size": [20, 20]},
     {"kind": "stains", "at": [320, 640], "size": [160, 120], "count": 8, "colors": ["4e4a40", "5a5448", "3e3a34"], "note": "tar and fish scales under the shed"},
@@ -86,13 +104,16 @@
     {"kind": "trail", "points": [[576, 224], [600, 360], [760, 480], [1000, 520], [1200, 512], [1424, 512]], "color": "7a7468", "note": "the way worn from the steps through the crates to the bazaar road"},
     {"kind": "trail", "points": [[760, 480], [700, 640], [620, 752]], "color": "7a7468", "note": "and down to the west jetty"},
     {"kind": "hanging_lantern", "at": [1200, 376], "paper": "e0b060", "height": 2.4, "note": "a lantern over the tax table"},
-    {"kind": "glow", "at": [1200, 400], "color": "ffb070", "day": 0.0, "night": 0.8, "range": 7.0, "height": 2.2},
+    {"kind": "glow", "at": [1200, 400], "color": "ffb070", "day": 0.0, "night": 2.6, "range": 8.0, "height": 2.2},
     {"kind": "torch", "at": [560, 1048], "size": [16, 16], "height": 1.6, "note": "a torch on a pile at the west jetty's head"},
-    {"kind": "glow", "at": [616, 1020], "color": "ffa860", "day": 0.0, "night": 0.7, "range": 6.0, "height": 1.6},
-    {"kind": "glow", "at": [300, 600], "color": "ffa860", "day": 0.0, "night": 0.6, "range": 5.0, "height": 1.0, "note": "the fire under the soup pot"},
+    {"kind": "glow", "at": [616, 1020], "color": "ffa860", "day": 0.0, "night": 1.45, "range": 6.0, "height": 1.6},
+    {"kind": "glow", "at": [960, 922], "color": "ff934e", "day": 0.0, "night": 1.65, "range": 8.3, "height": 2.4},
+    {"kind": "glow", "at": [706, 710], "color": "ff9855", "day": 0.0, "night": 1.4, "range": 6.6, "height": 2.6},
+    {"kind": "glow", "at": [536, 848], "color": "ff914e", "day": 0.0, "night": 1.6, "range": 7.6, "height": 1.6},
+    {"kind": "glow", "at": [300, 600], "color": "ffa860", "day": 0.0, "night": 2.0, "range": 5.0, "height": 1.0, "note": "the fire under the soup pot"},
     {"kind": "far_peak", "at": [-500, 1800], "size": [400, 240], "height": 4.0, "elevation": -0.3, "colors": ["7a8a90", "86969a", "6e7e86"], "note": "a headland across the bay, in the haze"},
     {"kind": "far_peak", "at": [2200, 2100], "size": [480, 260], "height": 3.4, "elevation": -0.3, "colors": ["8696a0", "92a2aa", "7a8a94"]},
-    {"kind": "far_ground", "at": [1900, 520], "size": [600, 800], "colors": ["7a7a6a", "86867a"], "elevation": 0.0, "clearing": [0, 0, 14, 20], "clearing_color": "8a8270", "roofs": 26, "walls": ["c8c0ac", "b8a890", "d0c4a8"], "roof_colors": ["6a4a3a", "5a4a3e", "7a5a40", "4e4440"], "trees": 4, "note": "the bazaar's roofs east along the road"}
+    {"atlas": false, "kind": "far_ground", "at": [1900, 520], "size": [600, 800], "colors": ["7a7a6a", "86867a"], "elevation": 0.0, "clearing": [0, 0, 14, 20], "clearing_color": "8a8270", "roofs": 26, "walls": ["c8c0ac", "b8a890", "d0c4a8"], "roof_colors": ["6a4a3a", "5a4a3e", "7a5a40", "4e4440"], "trees": 4, "note": "the bazaar's roofs east along the road"}
   ],
   "actors": {
     "default": {"coat": "6a6a5a"}

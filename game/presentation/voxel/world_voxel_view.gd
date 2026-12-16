@@ -427,6 +427,8 @@ func _build() -> void:
 		var light: Dictionary = layout["sunbreaks"]
 		var r: Array = light["rect"]
 		_detail_bounds = Rect2(r[0], r[1], r[2]-r[0], r[3]-r[1])
+		if geometry.wet != null and float(light.get("stone_wear", 0.0)) > 0.0:
+			geometry.wet.reflect_street(world, _detail_bounds)
 		_build_shade(_detail_bounds.get_center(), float(light["amount"]), light)
 	# The crowns that hide nobody stir in the wind too.
 	occlusion.stir(geometry)

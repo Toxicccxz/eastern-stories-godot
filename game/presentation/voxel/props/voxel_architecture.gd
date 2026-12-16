@@ -4,6 +4,7 @@ extends RefCounted
 ## Data-authored massing and construction, independent of the real portal/collision map.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Facade = preload("res://presentation/voxel/props/voxel_facade.gd")
+const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -928,6 +929,8 @@ func _terrace(root: Node3D, wide: float, deep: float, height: float, data: Dicti
 			shapes.box(root,at,Vector3(0.12,0.8,0.12),String(rail[0]))
 		shapes.box(root,(Vector3(0,height+1.0,fixed) if along_x else Vector3(fixed,height+1.0,0)),Vector3(length,0.08,0.12) if along_x else Vector3(0.12,0.08,length),String(rail[1]))
 		shapes.box(root,(Vector3(0,height+0.5,fixed) if along_x else Vector3(fixed,height+0.5,0)),Vector3(length,0.3,0.05) if along_x else Vector3(0.05,0.3,length),String(rail[0]))
+	if data.has("roof_stock"):
+		Market.new().terrace(shapes,root,wide,deep,height+0.22,data)
 	var stones: Array = data.get("rock_colors",["7a877d","8b978c","6a766d"])
 	var rocks: int = int(data.get("rocks",0))
 	for i: int in rocks:

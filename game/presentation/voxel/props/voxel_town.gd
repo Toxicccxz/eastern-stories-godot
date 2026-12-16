@@ -962,6 +962,9 @@ func _fence(w: float, d: float) -> void:
 
 ## Bales, crates and casks waiting on a quay or in a yard, a coil of rope on top.
 func _cargo(w: float, d: float) -> void:
+	if data.get("shipment",false):
+		_packing_cases(w,d)
+		return
 	var wood: Array = _colors("colors",["8a6a45","9a7a52","7a5d3d"])
 	var count: int = maxi(2,floori(w*d/0.6))
 	for i: int in count:
@@ -979,6 +982,37 @@ func _cargo(w: float, d: float) -> void:
 					s.box(root,at+Vector3(0,band,0),Vector3(0.5,0.05,0.5),"3d3d3a")
 	s.box(root,Vector3(0,0.7,0),Vector3(0.4,0.1,0.4),"a08a5c")
 	s.box(root,Vector3(0,0.76,0),Vector3(0.22,0.04,0.22),"6a5a3e")
+
+## Cases off the boat. Staves, iron straps, diagonal paper seals and three
+## rolls of patterned felt waiting on the lids.
+func _packing_cases(w: float, d: float) -> void:
+	var wood: Array = _colors("colors",["aa663b","b77842","9e5934","cd8a50"])
+	for i: int in 3:
+		var at := Vector3((-0.23 if i==0 else 0.23)*w,0.37,0)
+		var size := Vector3(0.42*w,0.68,0.86*d)
+		if i==2:
+			at = Vector3(-0.19*w,1.06,-0.1*d)
+			size = Vector3(0.36*w,0.58,0.55*d)
+		s.box(root,at,size,"4d2c22")
+		for j: int in 5:
+			var slat := at+Vector3(0,0,(j-2)*size.z/5.0)
+			s.box(root,slat,Vector3(size.x+0.032,size.y+0.035,size.z/5.0-0.016),String(wood[(i+j)%wood.size()]))
+		for side: float in [-1.0,1.0]:
+			s.box(root,at+Vector3(side*size.x*0.32,0,0),Vector3(0.082,size.y+0.06,size.z+0.05),"433333")
+			s.box(root,at+Vector3(0,side*size.y*0.38,0),Vector3(size.x+0.07,0.075,size.z+0.02),"71391e")
+		var paper := at+Vector3(0,size.y*0.5+0.025,size.z*0.18)
+		s.tilted_box(root,paper,Vector3(0.17,0.016,0.43),"ffe29e",Vector3(0,0.26,0))
+		s.box(root,paper+Vector3(0.02,0.012,0.09),Vector3(0.1,0.014,0.1),"c93816")
+	for i: int in 3:
+		var roll := Vector3(w*0.235+(i-1)*w*0.116,0.738+w*0.054,0.035*d)
+		var dye: String = ["187582","bf3c30","e2972d"][i]
+		for angle: float in [0.0,PI/4]:
+			s.tilted_box(root,roll,Vector3(w*0.078,w*0.078,d*0.76),dye,Vector3(0,0,angle))
+		for end: float in [-1.0,1.0]:
+			s.box(root,roll+Vector3(0,0,d*end*0.38),Vector3(0.122,0.122,0.028),"462221")
+			s.tilted_box(root,roll+Vector3(0,0,d*end*0.31),Vector3(w*0.081,w*0.081,0.05),"f7cf7c",Vector3(0,0,PI/4))
+		for j: int in 3:
+			s.tilted_box(root,roll+Vector3(0,w*0.055,d*(j-1)*0.17),Vector3(0.1,0.018,0.1),"ffdda0",Vector3(0,PI/4,0))
 
 ## 茶摊: a low table with a tea set, stools round it, a big kettle on a brazier by it.
 func _tea_stall(w: float, d: float) -> void:
@@ -1095,6 +1129,9 @@ func _haystack(w: float, d: float) -> void:
 func _derrick(w: float, d: float) -> void:
 	var height: float = float(data.get("height",4.6))
 	var wood: Array = _colors("colors",["6e5236","7a5c3d","5f4630"])
+	if data.get("shipment",false):
+		_quay_hoist(w,d,height,wood)
+		return
 	var apex := Vector3(0,height,0)
 	for leg: int in 3:
 		var a: float = leg*TAU/3.0+0.5
@@ -1114,3 +1151,53 @@ func _derrick(w: float, d: float) -> void:
 		s.box(root,windlass+Vector3(x,0,0),Vector3(0.08,0.9,0.08),String(wood[1]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.7,0.18,0.18),String(wood[2]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.4,0.26,0.26),"8e7c55")
+
+func _span(into: Node3D, a: Vector3, b: Vector3, thickness: float, color: String) -> void:
+	var line := b-a
+	var turn := Vector3(-atan2(line.y,Vector2(line.x,line.z).length()),atan2(line.x,line.z),0)
+	s.tilted_box(into,(a+b)/2,Vector3(thickness,thickness,line.length()),color,turn)
+
+## A braced pair of timbers. The line runs from the hand drum up over
+## the sheave. Only the loaded end of the tackle moves in the wind.
+func _quay_hoist(w: float, d: float, h: float, wood: Array) -> void:
+	var head := Vector3(0,h,d*0.1)
+	var drum := Vector3(0,0.69,-d*0.26)
+	for side: float in [-1.0,1.0]:
+		var foot := Vector3(side*w*0.37,0,drum.z)
+		var top := head+Vector3(side*w*0.31,0,0)
+		_span(root,foot,top,0.16,String(wood[0]))
+		_span(root,Vector3(foot.x,0,d*0.39),foot.lerp(top,0.65),0.135,String(wood.back()))
+		s.box(root,Vector3(foot.x,0.085,d*0.06),Vector3(0.24,0.17,d*0.84),"533123")
+		for turn: int in 3:
+			s.box(root,foot.lerp(top,0.94+0.016*turn),Vector3(0.2,0.05,0.2),"daa967")
+	s.box(root,head,Vector3(w*0.95,0.19,0.21),"884222")
+	s.box(root,drum,Vector3(w*0.94,0.14,0.14),"532f20")
+	s.box(root,drum+Vector3(w*0.45,0.16,0),Vector3(0.07,0.39,0.086),"c98944")
+	for turn: int in 9:
+		var center := drum+Vector3((turn-4)*w*0.048,0,0)
+		s.tilted_box(root,center,Vector3(w*0.047,0.31,0.31),"ddb06a" if turn%2 else "b98248",Vector3(turn*0.23,0,0))
+	var pulley := head-Vector3.UP*0.23
+	s.box(root,pulley,Vector3(0.18,0.33,0.33),"3e3333")
+	s.box(root,pulley,Vector3(0.25,0.14,0.14),"d89740")
+	_span(root,drum+Vector3(0,0,-0.14),pulley-Vector3.BACK*0.17,0.042,"ca965c")
+	var sling := Node3D.new()
+	sling.position = pulley+Vector3.BACK*0.14
+	root.add_child(sling)
+	var knot := Vector3.DOWN*h*0.45
+	_span(sling,Vector3.ZERO,knot,0.045,"f1c478")
+	var bale := knot+Vector3.DOWN*0.69
+	s.box(sling,bale,Vector3(w*0.49,0.51,d*0.39),"c7602e")
+	s.box(sling,bale,Vector3(w*0.5,0.081,d*0.4),"773323")
+	for x: float in [-w*0.16,w*0.16]:
+		s.box(sling,bale+Vector3.RIGHT*x,Vector3(0.042,0.54,d*0.41),"f3c884")
+		for z: float in [-d*0.19,d*0.19]:
+			_span(sling,knot,bale+Vector3(x,0.26,z),0.035,"f3c884")
+	var flag := Node3D.new()
+	flag.position = head+Vector3(-w*0.3,0.38,0)
+	root.add_child(flag)
+	s.box(root,flag.position,Vector3(0.07,0.78,0.07),"a6602e")
+	for j: int in 7:
+		s.box(flag,Vector3((j+0.5)*w*0.09,0.055-0.012*j,0.045*sin(j)),Vector3(w*0.095,0.43-0.06*j,0.05),"feca53" if j==1 else "cf3022")
+	if ambience != null:
+		ambience.flutter(flag,root.position.z)
+		ambience.sway(sling,root.position.x,0.012)

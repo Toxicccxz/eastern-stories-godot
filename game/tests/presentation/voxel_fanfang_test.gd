@@ -105,21 +105,58 @@ func _check_cliff_road(tree: SceneTree, map: WorldMapController) -> void:
 	var cliffs: VoxelCliffs = view.geometry.cliffs
 	var sunk: int = 0
 	var beyond: int = 0
+	var lip := 0.0
 	for cell: Vector2i in cliffs.heights:
+		if cell.x < 500 and cell.y > 0 and cell.y < 1728:
+			lip = maxf(lip, cliffs.heights[cell])
 		if cliffs.heights[cell] <= -5.0:
 			sunk += 1
 			beyond += 1 if cell.x < 0 else 0
 	_check(sunk > 2000 and beyond > sunk / 2, "the sea lies far below the road and runs on past the map's edge: %d sunk, %d beyond" % [sunk, beyond])
+	_check(lip <= 1.5, "the low stone rim leaves a view of the sea")
 	var seas: int = 0
 	for cell: Vector2i in view.geometry.water.levels:
 		seas += 1 if view.geometry.water.levels[cell] < -4.0 else 0
 	_check(seas == sunk, "the sea fills the drop at its foot: %d of %d" % [seas, sunk])
+	_check_surf(view)
+	_check(view.geometry.landmass.depth > -view.geometry.water.levels.values().min(), "the mist plane under the cliff stays below the sea")
 	_check(view.geometry.landmass.sea.size() > 100, "no slab under the open sea, and no cut-away edge toward it: %d patches" % view.geometry.landmass.sea.size())
 	_check(view.geometry.terrain_cells.get(Vector2i(648, 360), "") == "path", "the road over the headland: %s" % view.geometry.terrain_cells.get(Vector2i(648, 360), ""))
 	for row: Array in [[&"fanfang.cliff_top.north", Vector2.UP], [&"fanfang.cliff_foot.south", Vector2.DOWN]]:
 		var arrow: Node3D = view.arrows.get(row[0])
 		_check(arrow != null and arrow.get_meta("direction") == row[1], "the exit arrow of %s points out of its room" % row[0])
 	_check(await MapPlaces.drive_through(tree, map, [&"fanfang.cliff_path", &"fanfang.cliff_foot"]), "walk down the cliff road to its foot")
+
+
+## The shallows and the outer bay share a tide. A gull touches the actual
+## sea once during the first pass, even where that sea is below a cliff.
+func _check_surf(view: WorldVoxelView) -> void:
+	var water := view.geometry.water
+	var levels := water.levels.values()
+	_check(not levels.is_empty() and is_equal_approx(levels.min(), levels.max()), "a single sea level across every chunk and shoal")
+	for material: ShaderMaterial in water.materials.values():
+		_check(float(material.get_shader_parameter("surf")) > 0.0, "waves break at the water's edge")
+	var air := view.geometry.ambience
+	_check(air._gulls.size() >= 2, "a flock of gulls")
+	if air._gulls.size() < 2:
+		return
+	var gull := air._gulls[0]
+	var other := air._gulls[1]
+	var skim := false
+	for frame in 120:
+		var time := frame * 0.1
+		gull.advance(time, 0.35, water)
+		other.advance(time, 0.35, water)
+		if gull._spray.visible:
+			skim = true
+			# At the first sampled frame the droplets may have already started falling.
+			var sea: float = water.levels[gull._cell]
+			_check(absf(gull._spray.position.y - sea) < 0.05 and absf(gull.body.position.y - sea) < 0.18, "the low bird and spray meet at the waterline")
+			gull.advance(time + 0.7, 0.35, water)
+			_check(not gull._spray.visible, "the splash subsides after the pass")
+			_check(not other._spray.visible, "the next gull has its own rhythm")
+			break
+	_check(skim, "a low pass skims the sea")
 
 
 ## The port: the quay, the jetties and the boats, the derrick and the tax table, the lean-to.
@@ -129,6 +166,10 @@ func _check_port(tree: SceneTree, map: WorldMapController) -> void:
 	for kind: String in ["jetty", "ferry", "skiff", "mooring_post", "lean_to", "fishing_net", "derrick", "cargo", "steelyard", "cauldron", "hanging_lantern", "torch", "far_peak"]:
 		_check(kind in kinds, "the port has its %s" % kind)
 	_check(kinds.count("jetty") == 2 and kinds.count("ferry") == 3, "two jetties, three flat-bottomed boats (theme:4: the boats are others')")
+	_check_surf(view)
+	var shore := view.geometry.waterside
+	_check(shore._bows.is_empty() and shore._posts.is_empty(), "all three merchants are tied up to nearby posts")
+	_check(view.geometry.ambience._floating.size() == 4, "the skiff and all three merchantmen ride the swell")
 	var open: int = 0
 	for cell: Vector2i in view.geometry.water.levels:
 		open += 1 if cell.y > 1152 else 0
@@ -153,6 +194,7 @@ func _check_bazaar(tree: SceneTree, map: WorldMapController) -> void:
 	for look: Dictionary in _looks(map):
 		if look["kind"] == "stall":
 			goods.append(String(look.get("goods", "")))
+			_check(look.has("drape") and look.get("occludes", false), "%s stall can reveal an actor behind the shade" % look["goods"])
 	goods.sort()
 	_check(goods == ["cloth", "copper", "glass", "spice"], "four stalls: carpets, copper, glass, spice: %s" % [goods])
 	_check(kinds.count("great_shield") == 2, "a great shield either side of 铁盾会's gate")
@@ -162,7 +204,7 @@ func _check_bazaar(tree: SceneTree, map: WorldMapController) -> void:
 	var black: bool = false
 	for building: Dictionary in view.layout.get("buildings", []):
 		flat += 1 if building.get("roof_form", "") == "terrace" else 0
-		tiled += 1 if building.get("roof_tiles", "") == "tile" else 0
+		tiled += 1 if building.get("roof_tiles", "") in ["tile", "pan_tiles"] else 0
 		smoking += 1 if building.get("smoke", false) else 0
 		black = black or (String(building.get("note", "")).begins_with("拜火祠") and Color(String(building.get("wall", "ffffff"))).v < 0.25)
 	_check(flat >= 4 and tiled >= 3 and smoking >= 2 and black, "flat-roofed 胡商 houses and tiled ones, the black 拜火祠 and the forge smoking")

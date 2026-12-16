@@ -1,27 +1,46 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 23,
+  "detailed_people": true,
+  "sunbreaks": {"rect": [200, -128, 1072, 1856], "axis": [0.84, -0.39], "shade": "356279", "amount": 0.52, "flecks": 0.28, "stone_wear": 0.96},
+  "light": {
+    "ambient": {"dawn": "86b5ce", "day": "a0c7e0", "dusk": "a6add9", "night": "6998cc", "midnight": "40618b"},
+    "ambient_energy": {"dawn": 0.68, "day": 0.91, "dusk": 0.76, "night": 0.66, "midnight": 0.42},
+    "sun": {"dawn": "ffce98", "day": "fff1cf", "dusk": "ff9651", "night": "a5dcea", "midnight": "86afdf"},
+    "sun_angle": {"dawn": [-21, -63], "day": [-48, 66], "dusk": [-23, 41], "night": [-40, -55], "midnight": [-48, -60]},
+    "sun_energy": {"dawn": 1.01, "day": 1.36, "dusk": 1.44, "night": 0.55, "midnight": 0.38},
+    "carried": {"color": "ffbf73", "range": 5.8, "attenuation": 1.3, "day": 0.0, "night": 0.78},
+    "white": 1.45,
+    "bloom": {"intensity": 0.81, "strength": 1.1, "threshold": 0.67, "bloom": 0.05},
+    "fog": {"color": {"dawn": "e8dad4", "day": "aad6e1", "dusk": "eea47c", "night": "12334c", "midnight": "0b1d35"}, "height": -7.0, "height_density": 0.0, "depth": [40, 106], "depth_density": {"dawn": 0.53, "day": 0.17, "dusk": 0.32, "night": 0.29, "midnight": 0.31}}
+  },
   "note": "海崖口、海崖道、崖脚 (native:fanfang/cliff_top, cliff_path, cliff_foot; 番坊 A): the path from 忘情谷's woods comes out on a bare headland of grey-green turf, and the sea shows at last, far below to the west — grey-blue to the sky's edge, the surf white at the cliffs' foot; a road cut into the dark sea cliff runs south along a low lip of rock, wet and worn to a shine by the salt porters, stone steps cut where it drops; the sea god's niche on the headland with shells and a coin before it, a cairn, gulls wheeling below the road, salt spray blowing up over the lip; at the foot a bench and the steps down, the port's roofs far down to the south-east. Old and used: steps worn hollow, salt crusted on the rock, a porters' resting place.",
-  "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 2.4, "top": "6a7458", "bottom": "3a3630", "strata": ["4e4842", "5a544c", "443e38"]},
+  "edge": {"minimum_margin": 80, "maximum_margin": 160, "depth": 6.4, "top": "6a7458", "bottom": "3a3630", "strata": ["4e4842", "5a544c", "443e38"]},
   "cliffs": {
+    "bedding": 0.92,
+    "band": 0.5,
     "kinds": ["cliff", "chasm"],
-    "low": 0.6,
+    "low": 0.44,
     "high": 6.0,
     "rise": 240,
     "step": 0.5,
     "rough": 0.5,
-    "keep": 220,
+    "keep": 410,
     "trim": ["cliff"],
     "grooves": 0.1,
-    "strata": ["4a4440", "56504a", "3e3a36", "625a52", "48423c", "524c46"],
-    "tops": ["6a7656", "76805e", "5e6a4e", "828a66"],
+    "strata": ["33383e", "454a50", "505253", "58544c", "3f3937", "3c3b41"],
+    "tops": ["71775a", "687552", "4f6756", "80855e"],
     "south_rise": 1.6,
+    "lifts": [
+      {"rect": [224, 0, 536, 1728], "by": -4.95, "note": "keep the seaward lip low, including the fingers of rock furthest from the path"},
+      {"rect": [536, 0, 576, 1728], "by": -2.7}
+    ],
     "moss": {"colors": ["4e5e3e", "5a6a46"], "amount": 0.25, "hang": 1.2},
     "areas": [
-      {"rect": [256, 0, 560, 1728], "high": 1.2, "low": 0.5, "strata": ["5a544e", "66605a", "4e4842", "726a62"], "tops": ["767670", "828278", "6e6e68", "8a8a82"], "note": "the low lip of rock between the road and the drop, crusted with salt"},
+      {"rect": [256, 0, 576, 1728], "strata": ["5a544e", "66605a", "4e4842", "726a62"], "tops": ["67665f", "7e7766", "555650", "898670"], "note": "the low lip of rock between the road and the drop, crusted with salt"},
       {"rect": [448, 0, 1216, 64], "high": 2.0, "note": "the woods' bank behind the headland"}
     ],
-    "sink": {"kinds": ["chasm"], "depth": 6.0, "rough": 0.4, "bed": "deep_water", "bed_level": 0.5, "floor": ["1e2a2e", "24323a"], "strata": ["3e3a36", "4a4440", "56504a", "443e3a", "5e5650", "38342f"], "gloom": 0.35, "note": "the sea cliff: the rock drops away to the surf far below"}
+    "sink": {"kinds": ["chasm"], "depth": 7.0, "rough": 0.0, "erosion": 0.76, "bed": "deep_water", "bed_level": 1.5, "floor": ["1e2a2e", "24323a"], "strata": ["3e3a36", "4a4440", "56504a", "443e3a", "5e5650", "38342f"], "gloom": 0.35, "note": "the sea cliff: the rock drops away to the surf far below"}
   },
   "exit_trails": {
     "fanfang.cliff_top.north": {"cells": 6, "kind": "path", "width": 6},
@@ -29,7 +48,7 @@
     "note": "the path runs on north into 忘情谷's woods, and the steps on south down to the dock"
   },
   "ground": {
-    "path": {"style": "slabs", "lengths": [1, 2], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.05, "tufts": 0.04, "stones": ["5e5c58:gloss", "6a6864", "56544f:gloss", "72706a", "64625d:gloss"], "worn": ["7e7c76:gloss", "8a8882:gloss"], "bed": "3e3c38", "joint": 0.05, "mud": "5a5850", "crack": "3e3c38", "moss": "5a6a4a", "moss_chance": 0.08, "note": "凿出来的台阶让背盐的脚夫踩得发亮: the cut road, wet and worn to a shine"},
+    "path": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.14, "broken": 0.08, "sunk": 0.015, "tufts": 0.04, "stones": ["857d71", "86847b", "636466", "6c7075", "74757b"], "worn": ["7e7c76", "8a8882"], "bed": "3e3c38", "joint": 0.028, "mud": "5a5850", "crack": "3e3c38", "moss": "5a6a4a", "moss_chance": 0.08, "note": "凿出来的台阶让背盐的脚夫踩得发亮: the cut road, wet and worn to a shine"},
     "rock": {"style": "scree", "colors": ["6e6a62", "7a766c", "64605a"], "gravel": 0.5, "stones": 0.06, "pebbles": ["9a968c", "86827a", "aaa69c", "5a5650"], "wet": true, "wet_chance": 0.2, "sheen": "6a7a7e", "note": "the road's verges: grit and salt-crusted stone"},
     "grass": {"colors": ["76845e", "829066", "6a7856"], "note": "the headland's turf, flattened by the wind"},
     "forest": {"colors": ["4a6a44", "547448", "5e7e4e"]},
@@ -38,7 +57,7 @@
   "ground_tints": {"bank": "5a5650", "mud": "6a6658", "chips": ["9a968c", "8a867c", "aaa69c"], "dust": "d8dcd8", "grit": "e4e8e4"},
   "water": {
     "kinds": {
-      "deep_water": {"colors": ["7aa4a8", "54848e", "3a6674", "2c5262"], "depth": 220, "flow": [0.08, 0.02], "speed": 0.22, "swell": 0.012, "swell_speed": 1.1, "foam": 0.0, "rock_foam": 0.85, "bank_foam": 0.5, "foam_color": "f0f4f2", "bank": ["3e3a36", "4a4440", "56504a"], "sky": 0.2, "glint": "6a96a0", "sunset": {"color": "f0904a", "amount": 0.42}}
+      "deep_water": {"colors": ["6ec0ba", "39909d", "24697e", "18486a"], "depth": 248, "flow": [0.91, 0.28], "speed": 0.19, "swell": 0.12, "swell_speed": 1.63, "surf": 1.35, "sparkle": 1.26, "tint": "68d2d6", "murk": 1.23, "rock_foam": 0.9, "bank_foam": 0.5, "foam_color": "d4f6f1", "bank": ["494236", "4f514c", "354244"], "sky": 0.29, "glint": "e2ffff", "sunset": {"color": "ff8b46", "amount": 0.66}}
     },
     "open_sea": {"kind": "chasm", "rects": [[-960, -800, 352, 2528]], "note": "the sea runs on west under the sky, down at the cliff's foot"}
   },
@@ -51,10 +70,10 @@
     "tree_kinds": ["forest", "boundary"],
     "tree_chance": 0.35,
     "tree_spacing": 80,
-    "cliff_tufts": 0.18,
+    "cliff_tufts": 0.22,
     "cliff_flowers": 0.05,
-    "cliff_trees": 0.04,
-    "cliff_tree_types": ["stunted_pine", "shrub"],
+    "cliff_trees": 0.016,
+    "cliff_tree_types": ["scrub", "shrub"],
     "outcrop_colors": ["6e6a62", "7a766c", "5e5a54"],
     "wind": 1.0,
     "butterflies": 0,
@@ -63,16 +82,32 @@
     ]
   },
   "ambience": {
-    "birds": [
-      {"at": [160, 640], "radius": 360, "count": 3, "height": 2, "color": "e4e4e0", "note": "gulls wheeling out over the drop, below the road"},
-      {"at": [200, 1300], "radius": 300, "count": 2, "height": 3, "color": "e4e4e0"}
+    "veils": [
+      {"atlas": false, "rect": [-476, -320, 440, 2180], "height": -3.6, "color": "b3dde4", "night": "609adc", "opacity": 0.22, "speed": 0.68, "morning": 2.8}
+    ],
+    "gulls": [
+      {"atlas": false, "at": [10, 570], "radii": [232, 385], "height": 2.3, "size": 1.45, "count": 3},
+      {"atlas": false, "at": [36, 1310], "radii": [190, 270], "height": 1.8, "size": 1.5, "count": 2}
     ],
     "dust": [
       {"rect": [400, 576, 560, 1664], "count": 8, "color": "dde6e6", "wind": [0.35, -0.1], "note": "salt spray blown up over the lip from the surf"},
       {"rect": [448, 128, 800, 576], "count": 4, "color": "dde6e6", "wind": [0.4, 0.0]}
     ]
   },
-  "reshape": [],
+  "reshape": [
+    {"rect": [320, 96, 352, 304], "from": ["chasm"], "to": "cliff", "note": "dark headlands and coves, only in the drop beyond the walkable cliff"},
+    {"rect": [288, 160, 320, 240], "from": ["chasm"], "to": "cliff"},
+    {"rect": [336, 384, 352, 608], "from": ["chasm"], "to": "cliff"},
+    {"rect": [288, 432, 336, 560], "from": ["chasm"], "to": "cliff"},
+    {"rect": [256, 480, 288, 544], "from": ["chasm"], "to": "cliff"},
+    {"rect": [320, 672, 352, 736], "from": ["chasm"], "to": "cliff"},
+    {"rect": [336, 928, 352, 1184], "from": ["chasm"], "to": "cliff"},
+    {"rect": [304, 976, 336, 1136], "from": ["chasm"], "to": "cliff"},
+    {"rect": [272, 1056, 304, 1120], "from": ["chasm"], "to": "cliff"},
+    {"rect": [320, 1200, 352, 1264], "from": ["chasm"], "to": "cliff"},
+    {"rect": [288, 1376, 352, 1510], "from": ["chasm"], "to": "cliff"},
+    {"rect": [320, 1504, 352, 1616], "from": ["chasm"], "to": "cliff"}
+  ],
   "buildings": [],
   "props": [
     {"kind": "trail", "points": [[688, 96], [680, 224], [640, 384], [600, 544], [568, 704], [552, 864], [568, 1024], [608, 1184], [640, 1344], [640, 1504], [640, 1632]], "color": "8a8880", "note": "the porters' line worn into the road"},
@@ -89,11 +124,16 @@
     {"kind": "stains", "at": [624, 960], "size": [80, 50], "count": 6, "colors": ["b8b4aa", "c0bcb2", "aeaaa0"], "note": "salt spilled where the porters set their bags down"},
     {"kind": "stains", "at": [470, 880], "size": [40, 260], "count": 8, "colors": ["b8bcb8", "c0c4c0"], "note": "salt crust on the lip"},
     {"kind": "rope_coil", "at": [500, 1416], "size": [18, 18], "note": "a porter's carrying rope left on the bench"},
+    {"kind": "far_peak", "at": [246, 432], "size": [103, 137], "height": 2.8, "shelves": true, "elevation": -5.65, "colors": ["444542", "504e4a", "343d41"]},
+    {"kind": "far_peak", "at": [313, 770], "size": [93, 164], "height": 3.8, "shelves": true, "elevation": -5.65, "colors": ["2c383d", "4a4b47", "394348"]},
+    {"kind": "far_peak", "at": [254, 739], "size": [57, 70], "height": 2.2, "shelves": true, "elevation": -5.65, "colors": ["4e514a", "666357", "434542"]},
+    {"kind": "far_peak", "at": [313, 1000], "size": [176, 128], "height": 4.6, "shelves": true, "elevation": -5.65, "colors": ["4f5555", "384442", "615d50"]},
+    {"kind": "far_peak", "at": [291, 1360], "size": [166, 114], "height": 4.6, "shelves": true, "elevation": -5.65, "colors": ["3e4646", "585149", "424444"]},
     {"kind": "far_peak", "at": [-760, 520], "size": [320, 200], "height": 3.6, "elevation": -5.6, "colors": ["7a8a90", "86969a", "6e7e86"], "note": "a rocky islet out to sea, in the haze"},
     {"kind": "far_peak", "at": [-1100, 1320], "size": [420, 260], "height": 4.6, "elevation": -5.6, "colors": ["8696a0", "92a2aa", "7a8a94"], "note": "a far headland down the coast"},
-    {"kind": "far_ground", "at": [760, -360], "size": [1100, 480], "colors": ["4a6a44", "547448", "5e7e4e"], "elevation": 0.0, "trees": 60, "crowns": ["2e4e34", "3a5a3c", "345440", "426446"], "note": "忘情谷's woods behind the headland"},
-    {"kind": "far_ground", "at": [1560, 820], "size": [600, 2000], "colors": ["5e6c4e", "687656", "74805c"], "elevation": 0.0, "trees": 40, "crowns": ["3a5a3c", "426446", "4a6a44"], "note": "the wooded hills inland, east over the cliff"},
-    {"kind": "far_ground", "at": [1120, 2120], "size": [900, 520], "colors": ["7a7a6a", "86867a"], "elevation": -2.0, "clearing": [0, 0, 22, 11], "clearing_color": "8a8270", "roofs": 34, "walls": ["c8c0ac", "b8a890", "d0c4a8"], "roof_colors": ["6a4a3a", "5a4a3e", "7a5a40", "4e4440"], "trees": 6, "note": "番坊's roofs far down to the south-east, below the cliff's foot"}
+    {"atlas": false, "kind": "far_ground", "at": [840, -339], "size": [912, 616], "colors": ["4a6a44", "547448", "5e7e4e"], "elevation": -3.4, "trees": 185, "pines": true, "crowns": ["2e4e34", "3a5a3c", "345440", "426446"], "note": "忘情谷's woods behind the headland"},
+    {"atlas": false, "kind": "far_ground", "at": [1500, 830], "size": [910, 2610], "colors": ["5e6c4e", "687656", "74805c"], "elevation": -4.3, "trees": 230, "pines": true, "crowns": ["3a5a3c", "426446", "4a6a44"], "note": "the wooded hills inland, east over the cliff"},
+    {"atlas": false, "kind": "far_ground", "at": [1120, 2120], "size": [900, 520], "colors": ["7a7a6a", "86867a"], "elevation": -2.0, "clearing": [0, 0, 22, 11], "clearing_color": "8a8270", "roofs": 34, "walls": ["c8c0ac", "b8a890", "d0c4a8"], "roof_colors": ["6a4a3a", "5a4a3e", "7a5a40", "4e4440"], "trees": 6, "note": "番坊's roofs far down to the south-east, below the cliff's foot"}
   ],
   "actors": {
     "default": {"coat": "7a7a6a"}
