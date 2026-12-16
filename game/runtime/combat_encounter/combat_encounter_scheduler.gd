@@ -1238,7 +1238,14 @@ static func _tag_of(set: CombatActionSet, action_id: StringName) -> StringName:
 	return &""
 
 
-## The target an NPC's line reads: its current one, or the first it may take.
+## Before the first opportunity assigns a target, the panel can already show where
+## the player's ordinary blow would go. No target change, event or draw.
+func player_blow_target(bindings: Array[CombatSliceCharacterBinding]) -> StringName:
+	var actor: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
+	return &"" if actor == null else _target_of(actor, bindings)
+
+
+## The current target, or the first one the actor may take.
 func _target_of(actor: CombatSliceCharacterBinding, bindings: Array[CombatSliceCharacterBinding]) -> StringName:
 	var target_id: StringName = _encounter.current_target_for(actor.character_id)
 	if target_id.is_empty() or not _target_is_currently_eligible(actor, target_id, bindings):

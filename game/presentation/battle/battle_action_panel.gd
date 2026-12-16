@@ -665,7 +665,7 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	strip_row.visible = _strip_shown
 	_place_status()
 	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
-	var target: BattleParticipantProjection = projection.participant(projection.current_target_id)
+	var target: BattleParticipantProjection = projection.participant(projection.focused_target_id)
 	# As on the card, a guard stance is visible even when the unused move is unread.
 	ring.mark(projection.opponent_tag, target != null and target.next_move_guard)
 	_show_verdict()
@@ -881,7 +881,7 @@ func _show_sentence() -> void:
 	var parts := PackedStringArray()
 	if not _result.is_empty():
 		parts.append(_result)
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if target != null and target.hostile_to_player:
 		var tag: String = "？"
 		if not _projection.opponent_tag.is_empty():
@@ -991,7 +991,7 @@ func _target_beats_left() -> int:
 	for value: BattleParticipantProjection in _projection.participants():
 		if value.hostile_to_player and value.available:
 			hostile += 1
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if hostile != 1 or target == null or target.beats == null:
 		return -1
 	return target.beats.remaining

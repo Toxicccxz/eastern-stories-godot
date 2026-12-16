@@ -406,7 +406,7 @@ func _fight(tree: SceneTree) -> void:
 	# The banners: voxel cloth on a pole, the target's ends gold; a strike flaps its side's.
 	var mine_banner: BattleVoxelBanner = left.banner()
 	var theirs_banner: BattleVoxelBanner = right.banner()
-	_check(mine_banner.cloth_rows > 0 and mine_banner._mesh.multimesh.instance_count > BattleVoxelBanner.COLUMNS * mine_banner.cloth_rows and theirs_banner.current == (ui.current_projection().current_target_id == trainee_id) and not mine_banner.current, "voxel banners, the target's (when there is one) marked: rows %d bricks %s current %s/%s" % [mine_banner.cloth_rows, mine_banner._mesh.multimesh.instance_count if mine_banner._mesh.multimesh != null else -1, mine_banner.current, theirs_banner.current])
+	_check(mine_banner.cloth_rows > 0 and mine_banner._mesh.multimesh.instance_count > BattleVoxelBanner.COLUMNS * mine_banner.cloth_rows and theirs_banner.current == (ui.current_projection().focused_target_id == trainee_id) and not mine_banner.current, "voxel banners, the target's (when there is one) marked: rows %d bricks %s current %s/%s" % [mine_banner.cloth_rows, mine_banner._mesh.multimesh.instance_count if mine_banner._mesh.multimesh != null else -1, mine_banner.current, theirs_banner.current])
 	_check(is_equal_approx(mine_banner.unfurled(), 1.0) and is_equal_approx(theirs_banner.unfurled(), 1.0), "let down by the time the opening is over")
 	mine_banner.gust_now = 0.0
 	theirs_banner.gust_now = 0.0

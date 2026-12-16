@@ -446,6 +446,9 @@ func _limbs(tree: SceneTree) -> void:
 	check(you._striker == raised and you.swing < 0.0, "a bare-handed 重: the hand that was raised strikes")
 	await tree.create_timer(3.4).timeout
 	# A felling blow: the one felled is let go as it lands.
+	_view.linger_fallen(YOU)
+	_view.linger_fallen(&"departed")
+	check(_view._lingering.has(YOU) and not _view._lingering.has(&"departed"), "one gone without a corpse waits for the blow, no absent figure added")
 	_show.play_line(_blow(Outcome.HIT, CombatMoveTags.QUICK, 0).with_arms(&"sword", "刺伤"), true)
 	check(_view.fall_holds.has(YOU), "the felling blow told: the one felled still stands")
 	await tree.create_timer(1.2).timeout

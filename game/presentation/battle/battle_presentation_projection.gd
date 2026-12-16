@@ -22,6 +22,11 @@ var player_id: StringName:
 	get: return _player_id
 var current_target_id: StringName:
 	get: return _current_target_id
+## Show the ordinary blow's destination even before the encounter has assigned it.
+## A tactical order still uses current_target_id alone.
+var opening_target_id: StringName = &""
+var focused_target_id: StringName:
+	get: return opening_target_id if _current_target_id.is_empty() else _current_target_id
 var queue_status: int:
 	get: return _queue_status
 var _enforce_limit: int

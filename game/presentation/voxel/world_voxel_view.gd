@@ -921,6 +921,13 @@ func hold_fall(id: StringName) -> void:
 	fall_holds[id] = true
 
 
+## A summoned fighter may leave no body or corpse when felled. Keep just its figure
+## for the same fall as a resident's, until the show releases it at contact.
+func linger_fallen(id: StringName) -> void:
+	if fall_holds.has(id) and actors.has(id):
+		_lingering[id] = LINGER_AFTER
+
+
 ## `id` falls now if it has fallen (the blow that felled it is told).
 func release_fall(id: StringName) -> void:
 	fall_holds.erase(id)

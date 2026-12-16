@@ -630,7 +630,7 @@ func _fatal(line: BattleNarrationLine) -> bool:
 		if later.has_blow and later.target_id == line.target_id:
 			return false
 	var value: BattleParticipantProjection = _projection.participant(line.target_id)
-	if value != null and _projection.active:
+	if value != null and _projection.active and not _final_cards:
 		return value.life_status != CombatSliceLifeStatus.Value.ACTIVE or value.threshold == CharacterState.LifeThreshold.DEAD or value.threshold == CharacterState.LifeThreshold.UNCONSCIOUS or value.knockout != null
 	if not _final_cards or _session == null or not _session.is_initialized():
 		return false
@@ -892,7 +892,7 @@ func refresh_projection() -> void:
 		_title.add_theme_color_override("font_color", UiPalette.BONE)
 	# The last order's receipt, and the target, on the title's hover (the gold border shows
 	# the target; the receipt says why an order was not taken).
-	_target_summary.text = tr("目标：%s") % _projection.fighter_name(_projection.current_target_id)
+	_target_summary.text = tr("目标：%s") % _projection.fighter_name(_projection.focused_target_id)
 	var hover := PackedStringArray([_target_summary.text])
 	if not _receipt.text.is_empty():
 		hover.append(_receipt.text)
@@ -991,6 +991,14 @@ func _present_completed_result() -> void:
 	_hold_left = hold
 	_hold_age = 0.0
 	_hold_shield.visible = true
+	# Summoned figures can be removed before the last blow is told. Keep only those
+	# actually felled, never a helper who simply went home.
+	var completed: CombatCompletedFeedback = coordinator.completed_feedback()
+	var view: WorldVoxelView = _voxel_view()
+	if view != null and completed != null and completed.encounter_id == receipt.encounter_id:
+		for event: CombatLifecycleAnnouncement in completed.announcements_after(0):
+			if event.event in [CombatLifecycleAnnouncement.UNCONSCIOUS, CombatLifecycleAnnouncement.DEAD] and _gone(event.victim_id):
+				view.linger_fallen(event.victim_id)
 	_queue_lines(_lines_of(entries))
 	if _line_queue.is_empty():
 		_settle_final_cards()
@@ -1471,7 +1479,7 @@ func _focus_card(members: Array[BattleParticipantCard]) -> BattleParticipantCard
 		if value != null and value.knockout != null and not _passed_held.has(card.participant_id()):
 			return card
 	for card: BattleParticipantCard in members:
-		if card.participant_id() == _projection.current_target_id:
+		if card.participant_id() == _projection.focused_target_id:
 			return card
 	return members[0] if not members.is_empty() else null
 
@@ -1577,7 +1585,7 @@ func _present_participants() -> void:
 	for index: int in values.size():
 		var card: BattleParticipantCard = _cards[index]
 		var value: BattleParticipantProjection = values[index]
-		card.present(value, _projection.player_id, _projection.current_target_id, planned, not told)
+		card.present(value, _projection.player_id, _projection.focused_target_id, planned, not told)
 		if card.fallen_text().is_empty():
 			standing[1 if value.hostile_to_player else 0] += 1
 	for side: int in 2:
@@ -1585,12 +1593,12 @@ func _present_participants() -> void:
 		_counts[side].text = str(standing[side])
 	_forget_passed(values)
 	# Where each card stands (the current target or one held for the choice takes the right panel).
-	var key: String = "%s|%s|%s|%s" % [ids, _projection.current_target_id, _held_ids(values), _passed_held.keys()]
+	var key: String = "%s|%s|%s|%s" % [ids, _projection.focused_target_id, _held_ids(values), _passed_held.keys()]
 	if key != _card_layout_key:
 		_card_layout_key = key
 		_fit_cards()
 	# 战斗演出 E: the name plates on the stage (each with its card's 气 and hover).
-	nameplates.present(values, _cards, _projection.current_target_id, planned, _voxel_view(), opening)
+	nameplates.present(values, _cards, _projection.focused_target_id, planned, _voxel_view(), opening)
 	# 战斗拍数 C: where the figures stand (close or apart), and home again between rounds.
 	var stances: Array = []
 	for value: BattleParticipantProjection in values:
@@ -1779,7 +1787,7 @@ func _present_versus() -> void:
 		if not value.hostile_to_player:
 			continue
 		var entry: Dictionary = {"name": value.display_name, "line": value.strength_line if value.strength >= 0 else "", "bust": _portrait_of(value.participant_id, true), "colour": Color(String(colours.get("theirs", "c8402a")))}
-		if value.participant_id == _projection.current_target_id:
+		if value.participant_id == _projection.focused_target_id:
 			theirs.push_front(entry)
 		else:
 			theirs.append(entry)
@@ -1805,7 +1813,7 @@ func _fighters(map: WorldMapController) -> Array:
 				continue
 			fighters[value.participant_id] = body.global_position
 			if value.hostile_to_player and value.participant_id != _projection.player_id:
-				if value.participant_id == _projection.current_target_id:
+				if value.participant_id == _projection.focused_target_id:
 					foes.push_front(value.participant_id)
 				else:
 					foes.append(value.participant_id)
@@ -2022,7 +2030,7 @@ func _shown_choice_id(ids: Array[StringName]) -> StringName:
 	var shown: BattleParticipantProjection = null if panel == null else _projection.participant(panel.participant_id())
 	if shown != null and shown.knockout != null and ids.has(shown.participant_id):
 		return shown.participant_id
-	return _projection.current_target_id
+	return _projection.focused_target_id
 
 
 ## The next (1) or previous (-1) one after the one shown now.
@@ -2033,7 +2041,8 @@ func step_target(direction: int) -> void:
 	var at: StringName = _shown_choice_id(ids)
 	var index: int = ids.find(at)
 	var next: StringName = ids[0] if index < 0 else ids[posmod(index + direction, ids.size())]
-	if next != at:
+	# A single foe can still be explicitly selected before the first blow.
+	if next != at or next == _projection.opening_target_id:
 		_pick(next)
 
 
