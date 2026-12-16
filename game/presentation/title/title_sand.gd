@@ -7,7 +7,7 @@ extends Control
 ## marker sits on the place the camera settled on.
 
 ## Where the focused place stands on screen, in parts of it (right of the menu).
-const FOCUS := Vector2(0.68, 0.6)
+var focus_point := Vector2(0.68, 0.6)
 
 ## The point of the stage the camera looks at, and its scale.
 var centre: Vector2 = Vector2.ZERO
@@ -123,6 +123,11 @@ static func place_name(map_id: StringName) -> String:
 	return "" if cell == null else cell.name
 
 
+func set_cloud_opacity(opacity: float) -> void:
+	if _clouds != null:
+		_clouds.modulate.a = opacity
+
+
 ## Where the camera's centre shows on screen.
 func centre_on_screen() -> Vector2:
 	return _stage.position + centre * zoom
@@ -132,7 +137,7 @@ func _process(delta: float) -> void:
 	clock += delta
 	var view: Vector2 = size
 	var drift := Vector2(sin(clock * 0.21) * 26.0, cos(clock * 0.17) * 16.0) * drift_on
-	var focus_at: Vector2 = view * FOCUS
+	var focus_at: Vector2 = view * focus_point
 	var whole: Vector2 = stage_size()
 	var look: Vector2 = centre + drift
 	var low: Vector2 = focus_at / zoom

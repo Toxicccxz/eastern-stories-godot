@@ -44,13 +44,6 @@ const SMALL_SIZE: int = 18
 ## pressed (the face two texels lower), the same height so nothing moves but the face.
 const BUTTON_PAD := Vector4(16, 6, 16, 9)
 const SUNK_PAD := Vector4(16, 9, 16, 6)
-## The main menu's rows: the room over the letters (TitleMenuFx sets them there too).
-const TITLE_MENU_PAD_TOP: int = 2
-## The pixel face's line is taller than its letters (48 for 36): the main menu's rows trim this
-## much off its top and foot, so the column sits lower and the line under the title stays clear
-## of it (owner, 2026-11-22: the rows close up rather than the title shrinking).
-const TITLE_MENU_TRIM_TOP: int = 8
-const TITLE_MENU_TRIM_BOTTOM: int = 2
 const HUD_CHIP_PAD := Vector4(10, 3, 10, 6)
 ## The 系统 page's plaques (DECISIONS「系统页」; PlaqueMark draws the picture in the room at the
 ## left and the line under the name): a tall one holds a name and a line, a low one a name.
@@ -460,35 +453,23 @@ static func verdict_plate(verdict: int) -> StringName:
 	return &"VerdictEven"
 
 
-## The title (DECISIONS「标题画面」): its menu buttons are flat with their own text clear
-## (TitleMenuFx draws voxel letters over them), a place's name in the pixel face ringed dark,
-## the menu's panel is bare.
+## The shell owns the buttons. Their ink and seal are drawn by TitleMenuFx.
 func _title(pixel: FontFile) -> void:
 	_variation(&"TitleMenuItem", &"Button")
 	var bare := StyleBoxEmpty.new()
-	bare.content_margin_left = 14
-	bare.content_margin_right = 12
-	# Close rows (owner, 2026-11-07: the menu must fit without scrolling); the letters' side
-	# layers hang into the gap under each row.
-	bare.content_margin_top = TITLE_MENU_PAD_TOP
-	bare.content_margin_bottom = 1
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		set_stylebox(state, &"TitleMenuItem", bare)
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color", "font_shadow_color"]:
 		set_color(state, &"TitleMenuItem", Color(0, 0, 0, 0))
-	# The trimmed line, on the buttons and on the voxel letters over them alike.
-	var trimmed := FontVariation.new()
-	trimmed.base_font = pixel
-	trimmed.spacing_top = -TITLE_MENU_TRIM_TOP
-	trimmed.spacing_bottom = -TITLE_MENU_TRIM_BOTTOM
-	set_font("font", &"TitleMenuItem", trimmed)
-	set_font_size("font_size", &"TitleMenuItem", PIXEL_SIZE)
-	_label(&"TitleMenuLetters", UiPalette.LETTER, PIXEL_SIZE, trimmed)
-	_label(&"TitleCaption", Color("fff3dc"), PIXEL_SIZE, pixel)
-	set_color("font_outline_color", &"TitleCaption", Color(0.08, 0.05, 0.04, 0.85))
-	set_constant("outline_size", &"TitleCaption", 6)
-	set_color("font_shadow_color", &"TitleCaption", Color(0, 0, 0, 0.35))
-	set_constant("shadow_offset_y", &"TitleCaption", PIXEL_STEP)
+	set_font("font", &"TitleMenuItem", text_font())
+	set_font_size("font_size", &"TitleMenuItem", BODY_SIZE)
+	var spaced := FontVariation.new()
+	spaced.base_font = pixel
+	spaced.spacing_glyph = 8
+	spaced.spacing_top = -4
+	spaced.spacing_bottom = -4
+	_label(&"TitleMenuLetters", Color("183936"), PIXEL_SIZE, spaced)
+	_label(&"TitleCaption", Color("ffefc8"), BODY_SIZE, text_font())
 	_variation(&"BarePanel", &"PanelContainer")
 	set_stylebox("panel", &"BarePanel", StyleBoxEmpty.new())
 

@@ -1,8 +1,8 @@
 {
 	"title_screen": {
-		"sun_percent": [66, 7],
-		"logo_percent": [28, 21],
-		"logo_width_px": 560,
+		"sun_percent": [81, 7],
+		"logo_percent": [21, 17],
+		"logo_width_px": 391,
 		"new_game_place": "snow.outdoor",
 		"logos": {
 			"zh_CN": "res://assets/textures/title/logo_zh_CN.png",

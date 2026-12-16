@@ -46,21 +46,28 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil_mat = _material(VEIL)
-	add_child(_rect("Veil", _veil_mat))
+	var veil := _rect("Veil", _veil_mat)
+	veil.modulate = Color(1, 1, 1, 0.39)
+	add_child(veil)
 	_cloud_view = _viewport("CloudView", true)
 	_cloud_mat = _material(CLOUDS)
 	_cloud_view.add_child(_paint(_cloud_mat))
-	add_child(_shown("Clouds", _cloud_view, CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA))
+	var clouds := _shown("Clouds", _cloud_view, CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA)
+	clouds.modulate = Color(0.84, 0.79, 0.74, 0.72)
+	add_child(clouds)
 	_ray_view = _viewport("RayView", false)
 	_ray_mat = _material(RAYS)
 	_ray_mat.set_shader_parameter("cloud_tex", _cloud_view.get_texture())
 	_ray_view.add_child(_paint(_ray_mat))
-	add_child(_shown("Light", _ray_view, CanvasItemMaterial.BLEND_MODE_ADD))
+	var light := _shown("Light", _ray_view, CanvasItemMaterial.BLEND_MODE_ADD)
+	light.modulate = Color(0.38, 0.36, 0.34)
+	add_child(light)
 	_wisp_mat = _material(WISPS)
 	_wisp_mat.set_shader_parameter("grain", 1.4)
 	_wisp_mat.set_shader_parameter("speed", 2.6)
 	_wisp_mat.set_shader_parameter("seed", Vector2(40.0, 13.0))
 	_front = _rect("Wisps", _wisp_mat)
+	_front.modulate.a = 0.19
 
 
 func _ready() -> void:
