@@ -44,7 +44,7 @@ func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(sheet)
 	if air != null:
-		air.fronds.append(mat)
+		air.walker_materials.append(mat)
 
 
 func _strip(surface: SurfaceTool, a: Vector3, b: Vector3, x: Vector3, y: Vector3, low: float, high: float, phase: float) -> void:

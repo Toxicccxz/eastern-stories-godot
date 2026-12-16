@@ -35,7 +35,7 @@ var _fish: Array[Dictionary] = []
 var _swimmers: Array[Dictionary] = []
 ## Where the walker is in the 2D map. No footsteps in a static preview.
 var observer := Vector2.INF
-var fronds: Array[ShaderMaterial] = []
+var walker_materials: Array[ShaderMaterial] = []
 var _koi: Array[Koi] = []
 var _blinks: Array[Dictionary] = []
 var _spinning: Array[Dictionary] = []
@@ -722,8 +722,8 @@ func _fly_pose(fly: Dictionary) -> Transform3D:
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
 	if observer.is_finite():
-		for bed: ShaderMaterial in fronds:
-			bed.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)
+		for material: ShaderMaterial in walker_materials:
+			material.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)
 	if not _veils.is_empty():
 		# Integrate speed, so that a turn of the wind does not jump the mist.
 		_travel += wind_heading * (0.19 + wind_blow) * delta

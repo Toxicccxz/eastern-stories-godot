@@ -3,6 +3,8 @@ extends RefCounted
 ## Furniture: what stands on a blocked box of the map layout (its `look`, read from the
 ## scene's Furnishings nodes). The box is the footprint; these forms only render it.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
+const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -33,6 +35,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,Vector3(x,0.43,z),Vector3(0.15,0.86,0.15),_shade(wood,0.3,"765138"))
 			# Tucked seats remain inside the authored table collision footprint; `askew` (a seed)
 			# leaves them pushed back and turned, as the last sitters left them.
+			var served: bool = data.get("set","") in Tableware.SETTINGS
 			for z: float in [-d*0.34,d*0.34]:
 				var seat := Node3D.new()
 				seat.position = Vector3(0,0,z)
@@ -40,6 +43,13 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					var turn: int = hash(int(data["askew"])+roundi(z*100))
 					seat.position += Vector3(float(turn%9-4)*0.03,0,signf(z)*0.06)
 					seat.rotation.y = float(turn%13-6)*0.035
+				if served:
+					# Keep pushed-back benches between the table legs and inside
+					# the footprint, even with an askew setting.
+					seat.scale.x = 0.91
+					seat.rotation.y = clampf(seat.rotation.y,-0.1,0.1)
+					seat.position.x = clampf(seat.position.x,-w*0.03,w*0.03)
+					seat.position.z = z*0.86
 				root.add_child(seat)
 				if s.merged.has(root):
 					s.merge(seat,s.merged[root])
@@ -57,6 +67,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(w*0.32,1.01,-d*0.3),Vector3(0.24,0.03,0.025),"d3b57b")
 			s.box(root,Vector3(w*0.32,1.01,-d*0.3+0.055),Vector3(0.24,0.03,0.025),"d3b57b")
 		"counter":
+			if data.get("serving","")=="tavern":
+				_serving_bar(w,d)
+				return true
 			s.box(root,Vector3(0,0.6,0),Vector3(w,1.2,d),"825b3b")
 			s.box(root,Vector3(0,1.25,0),Vector3(w+0.12,0.15,d+0.12),"bc8654")
 			for x: int in ceili(w/0.8):
@@ -72,6 +85,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				for bead: int in 7:
 					s.box(root,Vector3(-w*0.23-0.30+bead*0.1,1.47,(row-0.5)*0.12),Vector3(0.06,0.06,0.07),"b29462")
 		"shelf":
+			if data.has("valance"):
+				Textiles.new().valance(s,root,w,d,String(data["valance"]))
 			# `wood`: the shelves' own wood, the back board darker.
 			var wood: String = String(data.get("wood",""))
 			s.box(root,Vector3(0,1.4,-d*0.45),Vector3(w,2.8,0.06),_shade(wood,0.12,"674a36"))
@@ -117,7 +132,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			for x: float in [-w/2+0.08,w/2-0.08]:
 				for z: float in [-d/2+0.08,d/2-0.08]:
 					s.box(root,Vector3(x,0.5,z),Vector3(0.16,1.0 if x<0 else 0.86,0.16),"5c3f2b")
-			if data.has("canopy"):
+			if data.has("drape"):
+				Textiles.new().bed(s,root,w,d,String(data["drape"]))
+			elif data.has("canopy"):
 				# 帐幔: four posts, a frame on top and gauze hung on the sides, open at the front.
 				var gauze: String = String(data["canopy"])
 				for x: float in [-w/2+0.08,w/2-0.08]:
@@ -389,6 +406,28 @@ func _table(w: float, d: float, h: float, wood: String = "") -> void:
 	for x: float in [-w*0.4,w*0.4]:
 		for z: float in [-d*0.38,d*0.08]:
 			s.box(root,Vector3(x,h/2,z),Vector3(0.12,h,0.12),_shade(wood,0.3,"71513a"))
+
+## A wine merchant's bar. Fit whole panels between the end posts and hang
+## a brass pull on each pair of cupboard doors.
+func _serving_bar(w: float, d: float) -> void:
+	s.box(root,Vector3(0,0.59,0),Vector3(w,1.18,d),"55281c")
+	s.box(root,Vector3(0,1.216,0),Vector3(w+0.046,0.105,d+0.063),"7d3923")
+	s.box(root,Vector3(0,1.282,0),Vector3(w+0.12,0.086,d+0.12),"ad6134")
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(0,1.198,d*0.5*side+side*0.038),Vector3(w,0.034,0.026),"d7924d")
+		s.box(root,Vector3(side*(w*0.5-0.07),0.586,0),Vector3(0.132,1.172,d+0.074),"78402b")
+	var count := maxi(1,roundi(w/1.58))
+	var step := (w-0.28)/count
+	for i: int in count:
+		var x := (i-(count-1)*0.5)*step
+		for side: float in [-1.0,1.0]:
+			var mid := x+side*step*0.25
+			s.box(root,Vector3(mid,0.658,d*0.5),Vector3(step*0.47,0.91,0.074),"884327")
+			s.box(root,Vector3(mid,0.658,d*0.5+0.039),Vector3(step*0.37,0.76,0.028),"64311e")
+			s.box(root,Vector3(mid,0.658,d*0.5+0.056),Vector3(step*0.33,0.68,0.028),"a3542e" if i%3 else "974528")
+			s.box(root,Vector3(x+side*step*0.094,0.767,d*0.5+0.08),Vector3(0.098,0.119,0.034),"d69441")
+			s.box(root,Vector3(x+side*step*0.094,0.717,d*0.5+0.103),Vector3(0.046,0.104,0.039),"fad28a")
+	Tableware.new(s,root,ambience).counter(1.325,w,d)
 
 func _stool(at: Vector3, w: float, tone: String, legs: String = "71513a") -> void:
 	s.box(root,at+Vector3(0,0.48,0),Vector3(w,0.13,w),tone)

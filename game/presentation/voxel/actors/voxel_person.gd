@@ -215,6 +215,8 @@ var drawn: PackedStringArray = []
 
 var costume: Costume
 var _idle_offset: float = 0.0
+var _towel: Node3D
+var _welcome: float = 0.0
 var _s: Shapes
 var _legs_k: float = 1.0
 var _torso_k: float = 1.0
@@ -341,6 +343,14 @@ func _ready() -> void:
 	if extras.has("towel_neck"):
 		_box(torso, Vector3(0.12, 1.14, 0.12), Vector3(0.12, 0.08, 0.3), _hex("towel", "ece6d6"))
 		_box(torso, Vector3(0.14, 0.98, 0.21), Vector3(0.1, 0.26, 0.05), _hex("towel", "ece6d6"))
+		if gesture == "wipe" and _word("prop","") == "teapot":
+			_towel = Node3D.new()
+			_towel.name = "HandTowel"
+			arms[1].add_child(_towel)
+			_towel.position = Vector3(0,-0.44*_torso_k,0.053)
+			_held(_towel,Vector3.ZERO,Vector3(0.23,0.075,0.23),_hex("towel","ece6d6"))
+			_held(_towel,Vector3(0.06,0,0.125),Vector3(0.12,0.052,0.084),"99afab")
+			_towel.visible = false
 	for extra: String in EXTRAS:
 		if extras.has(extra):
 			drawn.append(extra)
@@ -745,6 +755,15 @@ func _process(delta: float) -> void:
 			)
 			if costume.tray.visible != serving:
 				costume.tray.visible = serving
+	if _towel != null:
+		# A visitor interrupts the work. Raise the pot in the free hand.
+		var available := (
+			costume != null and costume.visible and at_ease and not walking and not fighting
+			and flat == 0.0 and not sitting and _sit == 0.0 and staged_amount == 0.0 and showing.is_empty()
+		)
+		_towel.visible = available and working
+		var greeting := available and not working
+		_welcome = move_toward(_welcome,1.0 if greeting else 0.0,delta*4.0)
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
 		_tremble()
@@ -780,7 +799,7 @@ func _process(delta: float) -> void:
 	else:
 		var idle: float = fmod(clock + _idle_offset, 7.2)
 		var lift: float = -sin((idle-5.8)/1.4*PI)*0.8 if not walking and pose != LIE and idle>5.8 else stride*0.75
-		_turn(arms[0], Vector3(-stride*0.75, 0.0, 0.0))
+		_turn(arms[0], Vector3(-stride*0.75 - _welcome, 0.0, 0.0))
 		_turn(arms[1], Vector3(lift, 0.0, 0.0))
 		var lean: Vector3 = Vector3.ZERO if posed or pose == LIE else _stoop()
 		if walking and costume != null and costume.visible:
@@ -933,6 +952,12 @@ func _gesture(act: String, t: float) -> void:
 			# A cloth round and round on the table in front.
 			arms[1].rotation.x = -1.1 + sin(t*TAU)*0.15
 			arms[1].rotation.z = cos(t*TAU)*0.3
+			if _towel != null and _towel.visible:
+				# Pause occasionally to mop the brow (d/snow/npc/waiter.c).
+				var beat := fmod(clock+_idle_offset,9.7)
+				var lift := smoothstep(0.0,0.44,beat)*(1.0-smoothstep(1.12,1.60,beat))
+				arms[1].rotation = arms[1].rotation.lerp(Vector3(-2.12,0,-0.84+0.19*sin(beat*13.0)),lift)
+				torso.rotation.x = 0.12*lift
 		"teach":
 			# One hand raised, turning as the words go.
 			arms[1].rotation.x = -1.2 + sin(t*TAU)*0.25

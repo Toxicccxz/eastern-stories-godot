@@ -253,22 +253,22 @@ layout_path = "res://data/snow/voxel/inn_upstairs.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-96, -400)
-metadata/look = {"kind": "bed", "quilt": "8d7552"}
+metadata/look = {"kind": "bed", "quilt": "8d7552", "drape": "c48958", "occludes": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(96, -400)
-metadata/look = {"kind": "bed", "rotation": 180, "quilt": "9a6c56"}
+metadata/look = {"kind": "bed", "rotation": 180, "quilt": "9a6c56", "drape": "ba795d", "occludes": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-464, -48)
-metadata/look = {"kind": "bed", "quilt": "7c8a62"}
+metadata/look = {"kind": "bed", "quilt": "7c8a62", "drape": "7c9874", "occludes": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(464, -48)
-metadata/look = {"kind": "bed", "rotation": 180, "quilt": "6a7b92"}
+metadata/look = {"kind": "bed", "rotation": 180, "quilt": "6a7b92", "drape": "6199a2", "occludes": true}
 metadata/footprint = Vector2(128, 64)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
