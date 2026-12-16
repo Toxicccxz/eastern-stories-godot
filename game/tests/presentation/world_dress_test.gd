@@ -1,9 +1,9 @@
 extends RefCounted
 
-## 界面重做 3 (DECISIONS「界面样式」): the world's surfaces in GameTheme. The status card a
-## slab, the name in voxel letters; the E prompt at his feet, clear of the player and of the
-## name over his head; a said
-## line on paper; the interaction popup its own board (DECISIONS「交互窗口」: the frame bare,
+## 界面重做 3 (DECISIONS「界面样式」): the world's surfaces in GameTheme. 山水行笺 with a portrait,
+## the name in the brush hand and the objective in ink; the E prompt at his feet,
+## clear of the player and of the name over his head; a said line on paper;
+## the interaction popup its own board (DECISIONS「交互窗口」: the frame bare,
 ## he stands in it, his name once on the paper with his whole title under it, the fight
 ## forecast's word on its plate), its actions cloth bookmarks, the open one marked; a page's
 ## heading its bookmark's word; the goods a ledger's lines; a dangerous choice in dark lacquer,
@@ -153,7 +153,10 @@ func _test_world(tree: SceneTree) -> void:
 	var layout: SharedGameplayLayout = hud._presentation_layout
 	var map: WorldMapController = session.active_map() as WorldMapController
 	session.set_process(false) # TEST-ONLY: nobody wanders while the player is placed
-	check(layout.overlay.theme == GameTheme.shared() and layout.bar.theme_type_variation == &"HudCard" and hud.player_name.theme_type_variation == &"HudNameLabel", "the HUD wears the theme: the card a slab, the name in voxel letters")
+	check(layout.overlay.theme == GameTheme.shared() and layout.bar.get_theme_stylebox("panel") is StyleBoxEmpty, "the HUD keeps the game theme under its painted paper")
+	var portrait := PersonPortraits.bust(PersonPortraits.player_id(CharacterState.GENDER_FEMALE))
+	check(portrait != null and layout._portrait == portrait and layout._heading.is_ancestor_of(hud.player_name), "the card carries this player's portrait beside the name")
+	check(hud.player_name.get_theme_font("font") == GameTheme.brush_font() and hud.player_objective.get_theme_color("font_color") == HudArt.PEN, "the name in the brush hand, the objective in ink on paper")
 	var waiter: NpcRuntimeState = null
 	for npc: NpcRuntimeState in map.npc_runtimes():
 		if npc.spawn_point_id == WAITER_POINT:
