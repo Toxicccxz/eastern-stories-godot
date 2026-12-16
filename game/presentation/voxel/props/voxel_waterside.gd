@@ -107,6 +107,9 @@ class LampReflection extends MeshInstance3D:
 ## stirring now and then; `count` of them.
 func _distant_figures(w: float, d: float) -> void:
 	var figures: int = int(data.get("count",3))
+	if data.get("reed_bank",false):
+		_fishers(w,d,figures)
+		return
 	for i: int in figures:
 		var at := Vector3(0,0,-d/2+(i+0.5)*d/figures)
 		var body := Node3D.new()
@@ -121,6 +124,45 @@ func _distant_figures(w: float, d: float) -> void:
 		s.box(arm,Vector3(0,0.3,0),Vector3(0.1,0.6,0.1),"3e4a4e:haze")
 		if ambience != null:
 			ambience.sway(arm,i*2.1,0.5)
+
+## A tongue of shingle reaching from the far shore. A hat and a raised
+## sleeve should still read through the mist from the opposite bank.
+func _fishers(w: float, d: float, count: int) -> void:
+	var random := Shapes.spot_rng(root.position,24)
+	var gravel := ["667d66","65786d","a9996e","698377"]
+	for i: int in 29:
+		var t := i/28.0-0.5
+		var p := Vector3(t*t*w*1.8+random.randf_range(-0.3,0.3),-0.274,t*d*2.0)
+		s.shard(root,p+Vector3.RIGHT*w*0.4,Vector3(w*1.46,0.56,d*0.17),gravel[i%4],i,t*0.32+random.randf_range(-0.26,0.26))
+		for k: int in 3:
+			var pebble := p+Vector3(-random.randf()*0.57*w,0.06,random.randf_range(-0.3,0.3))
+			s.shard(root,pebble,Vector3(0.44,0.28,0.43),gravel[(i+k)%4],k,t)
+		if i%3!=0:
+			var clump := p+Vector3(-w*0.15,0.08,0)
+			for j: int in 8:
+				var h := random.randf_range(0.26,0.88)
+				var color: String = ["788b44","a7a260","486a53"][j%3]
+				s.tilted_box(root,clump+Vector3(0,h/2,0),Vector3(0.052,h,0.087),color,Vector3(0.36-j*0.1,j*1.69,0.24))
+	for i: int in count:
+		var t := (i+0.5)/count-0.5
+		var at := Vector3((0.08+t*t*0.76)*w,0.0,t*d)
+		s.shard(root,at-Vector3.UP*0.12,Vector3(1.1,0.39,1.03),"817d6a",i)
+		var coat: String = ["335559","873f30","54516b"][i%3]
+		for side: float in [-1.0,1.0]:
+			s.box(root,at+Vector3(0,0.27,0.12*side),Vector3(0.16,0.48,0.14),"343d42")
+		s.box(root,at+Vector3(0,0.72,0),Vector3(0.28,0.71,0.43),coat)
+		s.box(root,at+Vector3(0,0.61,0),Vector3(0.3,0.075,0.45),"cca065")
+		s.box(root,at+Vector3(0,1.22,0),Vector3(0.28,0.3,0.29),"bd8d60")
+		for k: int in 3:
+			var size := 0.64-0.19*k
+			s.tilted_box(root,at+Vector3(0,1.4+0.065*k,0),Vector3(size,0.076,size),"d7af65",Vector3(0,0.41,-0.08))
+		var arm := Node3D.new()
+		root.add_child(arm)
+		arm.position = at+Vector3(-0.11,0.96,0.23)
+		s.tilted_box(arm,Vector3(-0.14,0.21,0),Vector3(0.146,0.54,0.135),coat,Vector3(0,0,0.58))
+		s.box(arm,Vector3(-0.31,0.44,0),Vector3(0.117,0.17,0.123),"ddaf7c")
+		if ambience != null:
+			ambience.sway(arm,i*2.1,0.59)
 
 ## 玉螺湖以产的螺蛳洁白如玉而得名 (lakeside.c): a heap of empty shells by the boats, white as jade, a
 ## basket and a drying net end beside it.

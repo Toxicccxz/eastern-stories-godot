@@ -661,12 +661,12 @@
         "roads": [],
         "props": [
           ["water", 80, 384, 336, 544, "the hall's pool"],
-          ["blocked", 176, 80, 240, 144, "ice pillars", {"look": {"kind": "ice_pillar", "height": 4.6}}],
-          ["blocked", 592, 80, 640, 128, {"look": {"kind": "ice_pillar", "height": 3.6}}],
-          ["blocked", 432, 464, 480, 512, {"look": {"kind": "ice_pillar", "height": 3.2}}],
-          ["blocked", 640, 480, 688, 544, {"look": {"kind": "ice_pillar", "height": 4.0}}],
-          ["blocked", 896, 192, 928, 224, "lakebottom1.c: 玄冰", {"look": {"kind": "ice_pillar", "height": 2.6}}],
-          ["blocked", 960, 400, 1024, 432, {"look": {"kind": "ice_pillar", "height": 2.2}}]
+          ["blocked", 176, 80, 240, 144, "ice pillars", {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 4.6}}],
+          ["blocked", 592, 80, 640, 128, {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 3.6}}],
+          ["blocked", 432, 464, 480, 512, {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 3.2}}],
+          ["blocked", 640, 480, 688, 544, {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 4.0}}],
+          ["blocked", 896, 192, 928, 224, "lakebottom1.c: 玄冰", {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 2.6}}],
+          ["blocked", 960, 400, 1024, 432, {"look": {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 2.2}}]
         ],
         "reach_from": "LakebottomDiveArrival",
         "markers_in_middle": [],

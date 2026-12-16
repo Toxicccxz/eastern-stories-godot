@@ -57,9 +57,15 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		snake.bands = String(look.get("bands", ""))
 		snake.crest = String(look.get("crest", ""))
 		snake.scale = Vector3.ONE*size
-		# Belly up, the pale underside to the sky.
-		snake.rotation.z = PI
-		snake.position.y = 0.21*size
+		snake.dragon = bool(look.get("dragon", false))
+		if snake.dragon:
+			snake.fallen = true
+			snake.crest = _rot(snake.crest, rotten)
+			snake.bands = _rot(snake.bands, rotten)
+		else:
+			# Belly up, the pale underside to the sky.
+			snake.rotation.z = PI
+			snake.position.y = 0.21*size
 		body = snake
 	elif kind == "flyer":
 		var flyer := Flyer.new()

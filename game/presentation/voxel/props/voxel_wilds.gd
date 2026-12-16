@@ -5,6 +5,9 @@ extends RefCounted
 ## canyon, cave mouths, dripstone, slime and pools; the cloud sea below a peak and far
 ## peaks across the valleys. Sizes and colours come from the data;
 ## what stands on walkable ground is a blocked box in the map layout.
+const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
+const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
+const Algae = preload("res://presentation/voxel/props/voxel_algae.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 var s: Shapes
 var root: Node3D
@@ -81,6 +84,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"yurt": _yurt(w,d)
 		"dig_pit": _dig_pit(w,d)
 		"ice_pillar": _ice_pillar(w,d)
+		"ice_script": _ice_script(w)
 		"thin_ice": _thin_ice(w,d)
 		"black_ice": _black_ice(w,d)
 		"ice_stair": _ice_stair(w,d)
@@ -100,20 +104,23 @@ const ICE: Array = ["e6f2f8","d4e8f2","f2fafd","c0dcea"]
 ## shards seen through (haze), the figure inside it showing.
 func _ice_pillar(w: float, d: float) -> void:
 	var tall: float = float(data.get("height",3.4))
-	var colors: Array = _colors("colors",ICE)
-	var finish: String = ":haze" if data.get("clear",false) else ":gloss"
-	var y: float = 0.0
-	var course: int = 0
-	while y < tall:
-		var t: float = y/tall
-		var h: float = rng.randf_range(0.5,0.9)
-		var span: float = lerpf(1.0,0.45,t)
-		s.shard(root,Vector3(rng.randf_range(-0.05,0.05),y+h/2,rng.randf_range(-0.05,0.05)),Vector3(w*span,h,d*span),_pick(colors)+finish,course,rng.randf()*TAU)
-		y += h*0.86
-		course += 1
-	for i: int in 5:
-		var a: float = i*TAU/5.0
-		s.shard(root,Vector3(cos(a)*w*0.55,0.06,sin(a)*d*0.55),Vector3(0.3,0.12,0.26),_pick(colors),i,a)
+	if data.get("faceted",false) and not data.get("clear",false):
+		Prisms.new(s,root,data).pillar(w,d)
+	else:
+		var colors: Array = _colors("colors",ICE)
+		var finish: String = ":haze" if data.get("clear",false) else ":gloss"
+		var y: float = 0.0
+		var course: int = 0
+		while y < tall:
+			var t: float = y/tall
+			var h: float = rng.randf_range(0.5,0.9)
+			var span: float = lerpf(1.0,0.45,t)
+			s.shard(root,Vector3(rng.randf_range(-0.05,0.05),y+h/2,rng.randf_range(-0.05,0.05)),Vector3(w*span,h,d*span),_pick(colors)+finish,course,rng.randf()*TAU)
+			y += h*0.86
+			course += 1
+		for i: int in 5:
+			var a: float = i*TAU/5.0
+			s.shard(root,Vector3(cos(a)*w*0.55,0.06,sin(a)*d*0.55),Vector3(0.3,0.12,0.26),_pick(colors),i,a)
 	if data.get("light",false):
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,tall*0.55,0)
@@ -126,6 +133,9 @@ func _ice_pillar(w: float, d: float) -> void:
 ## 入口处又迅速地结了一层薄冰 (lakebottom1.c): the way in frozen over, a thin sheet across the mouth
 ## seen through, cracks of white in it.
 func _thin_ice(w: float, d: float) -> void:
+	if data.get("faceted",false):
+		Prisms.new(s,root,data).curtain(w,d)
+		return
 	var tall: float = float(data.get("height",2.8))
 	s.box(root,Vector3(0,tall/2,0),Vector3(w,tall,0.08),"b8e4f4:haze")
 	for i: int in 6:
@@ -156,6 +166,9 @@ func _black_ice(w: float, d: float) -> void:
 ## little higher and turned, until they go in at the roof: a thing to look at, the way out is
 ## beside it (`count` steps, `rise` each, `radius` units).
 func _ice_stair(w: float, d: float) -> void:
+	if data.get("faceted",false):
+		Prisms.new(s,root,data).stair(w,d)
+		return
 	var steps: int = int(data.get("count",18))
 	var rise: float = float(data.get("rise",0.34))
 	var radius: float = float(data.get("radius",minf(w,d)*0.5))
@@ -172,6 +185,9 @@ func _ice_stair(w: float, d: float) -> void:
 ## bands of ice seen through, curving in as they rise, darker lake behind them; only the far side,
 ## so it hides nobody on the floor (the fish are the map's `ambience`).
 func _ice_dome(w: float, d: float) -> void:
+	if data.get("vaulted",false):
+		Vault.new().draw(s,root,data,w,d)
+		return
 	var tall: float = float(data.get("height",10.0))
 	var colors: Array = _colors("colors",["9fd4ea","b6e2f2","84c4e0"])
 	s.box(root,Vector3(0,tall/2,-d/2),Vector3(w,tall,0.4),String(data.get("lake","12263c")))
@@ -190,10 +206,13 @@ func _ice_dome(w: float, d: float) -> void:
 ## 在玄冰上面长着发光的藻类植物 (lakebottom1.c): low mats of glowing weed on the ice, the cave's own
 ## light; `light` gives a patch a soft lamp of its own (`colors` the weed, `range`).
 func _glow_algae(w: float, d: float) -> void:
-	var colors: Array = _colors("colors",["7ff0d8:glow","a4f8e6:glow","56dcc8:glow"])
-	for i: int in int(data.get("count",9)):
-		var at := Vector3(rng.randf_range(-0.45,0.45)*w,float(data.get("lift",0.03)),rng.randf_range(-0.45,0.45)*d)
-		s.shard(root,at,Vector3(rng.randf_range(0.2,0.5),rng.randf_range(0.03,0.09),rng.randf_range(0.18,0.42)),_pick(colors),i,rng.randf()*TAU)
+	if data.get("fronds",false):
+		Algae.new().draw(root,w,d,data,ambience)
+	else:
+		var colors: Array = _colors("colors",["7ff0d8:glow","a4f8e6:glow","56dcc8:glow"])
+		for i: int in int(data.get("count",9)):
+			var at := Vector3(rng.randf_range(-0.45,0.45)*w,float(data.get("lift",0.03)),rng.randf_range(-0.45,0.45)*d)
+			s.shard(root,at,Vector3(rng.randf_range(0.2,0.5),rng.randf_range(0.03,0.09),rng.randf_range(0.18,0.42)),_pick(colors),i,rng.randf()*TAU)
 	if data.get("light",false):
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,0.9,0)
@@ -202,6 +221,24 @@ func _glow_algae(w: float, d: float) -> void:
 		lamp.set_meta("day_energy",float(data.get("energy",1.0)))
 		lamp.set_meta("night_energy",float(data.get("energy",1.0)))
 		root.add_child(lamp)
+
+## Worn cuts on the lip of the ice. The player reads the inscription by
+## inspecting the existing landmark, including any story-dependent wording.
+func _ice_script(w: float) -> void:
+	var facet := Node3D.new()
+	facet.name = "Incisions"
+	root.add_child(facet)
+	facet.position = Vector3(0,0.074,-0.39)
+	facet.rotation.x = -0.18
+	s.shard(facet,Vector3(0,-0.074,0),Vector3(w+0.43,0.172,0.98),"6093bb",4)
+	for i: int in 4:
+		var x := (i-1.5)*w*0.234
+		for k: int in 5:
+			var a := 1.41-i*0.12 if k==0 else 0.25*(k-3)+i*0.053
+			var cut := Vector3(x+sin(i+k*2.1)*0.044,0.036,k*0.096-0.19 if k>0 else 0.02)
+			var size := Vector3(0.44 if k==0 else 0.21+0.095*sin(i+k),0.016,0.046)
+			s.tilted_box(facet,cut,size,"15335a",Vector3(0,a,0))
+			s.tilted_box(facet,cut+Vector3(0.014,0.01,0.028),size*0.66,"a6ebff:glow",Vector3(0,a,0))
 
 func _colors(key: String, fallback: Array) -> Array:
 	return data.get(key,fallback)
@@ -1282,7 +1319,7 @@ func _whirl(w: float, d: float) -> void:
 ## tower of storeys on its summit (`tower`: ladder2.c 山顶上矗立著一座雄伟的白色楼阁).
 func _far_peak(w: float, d: float) -> void:
 	if data.get("receding",false):
-		preload("res://presentation/voxel/props/voxel_cloudscape.gd").ridge(root,ambience,data,w,d)
+		preload("res://presentation/voxel/props/voxel_cloudscape.gd").ridge(root,ambience if data.get("drift",true) else null,data,w,d)
 		return
 	var haze: String = ":haze" if data.get("haze",false) else ""
 	var slopes: Array = _colors("colors",["9fb1bb","a9bac3","b4c4cc","95a7b2"])

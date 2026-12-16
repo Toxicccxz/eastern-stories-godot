@@ -1,11 +1,11 @@
 {
   "indoor": false,
-  "camera_size": 22,
+  "camera_size": 17.65,
   "note": "lake.c: 这里是玉螺湖的湖心，湖面上丝丝雾气蒸起，周围静得出奇. The boat alone on the water, the mist on it, the far mountains west; east, small on the shore, the fishermen waving. Under the boat now and then 白光一闪.",
   "edge": {
     "none": true
   },
-  "sunbreaks": {"rect": [-960, -800, 1280, 960], "axis": [0.38, 0.92], "shade": "428aa4", "amount": 0.46, "flecks": 0.0},
+  "sunbreaks": {"rect": [-960, -800, 1280, 960], "axis": [0.38, 0.92], "shade": "428aa4", "amount": 0.46, "flecks": 0},
   "light": {
     "note": "美术增补。湖心比岸边深，舟旁的灯映在青碧水中，远处留白雾，水下白光仍由原有两处湖光表现。",
     "ambient": {"dawn": "8fbccc", "day": "9ad5dd", "dusk": "9a9fcd", "night": "659cdc", "midnight": "5379ba"},
@@ -13,35 +13,33 @@
     "sun": {"dawn": "ffe3be", "day": "fff3d4", "dusk": "ffb164", "night": "98dcf7", "midnight": "72bcf0"},
     "sun_angle": {"dawn": [-26, -68], "day": [-39, -54], "dusk": [-26, 35], "night": [-48, -36], "midnight": [-52, -55]},
     "sun_energy": {"dawn": 0.62, "day": 1.04, "dusk": 1.18, "night": 0.48, "midnight": 0.32},
-    "carried": {"color": "ffd9a0", "range": 4.0, "attenuation": 1.2, "day": 0.0, "night": 0.5},
-    "fog": {"color": {"dawn": "d8e4e6", "day": "d0e2ea", "dusk": "e8b89a", "night": "16263a", "midnight": "122034"}, "density": {"dawn": 0.0, "day": 0.0, "dusk": 0.0, "night": 0.0, "midnight": 0.0}, "depth": [26, 74], "depth_density": {"dawn": 0.78, "day": 0.3, "dusk": 0.4, "night": 0.42, "midnight": 0.46}}
-  },
-  "ground": {
-    "floor_wood": {"colors": ["7a5d3d", "8a6a45", "6f5438", "96754d"]}
+    "carried": {"color": "ffd9a0", "range": 4, "attenuation": 1.2, "day": 0, "night": 0.5},
+    "fog": {"color": {"dawn": "d8e4e6", "day": "d0e2ea", "dusk": "e8b89a", "night": "16263a", "midnight": "122034"}, "density": {"dawn": 0, "day": 0, "dusk": 0, "night": 0, "midnight": 0}, "depth": [26, 74], "depth_density": {"dawn": 0.78, "day": 0.3, "dusk": 0.4, "night": 0.42, "midnight": 0.46}}
   },
   "water": {
-    "kinds": {"water": {"sparkle": 0.44, "colors": ["75d3ba", "2fa79c", "157580", "0f4965"], "tint": "9fe5db", "murk": 1.07, "caustics": 0.36, "depth": 260, "flow": [0.12, 0.05], "speed": 0.16, "swell": 0.012, "swell_speed": 1.0, "foam": 0.0, "rock_foam": 0.4, "bank_foam": 0.24, "bank": ["6e684e", "5e5844", "7a7458"], "sky": 0.20, "glint": "c3eef8", "sunset": {"color": "ffbf67", "amount": 0.36}, "life": {"finds": {"kinds": ["snails", "snails", "jar", "sword", "stele", "turtle"], "every": 180, "max": 7}, "note": "玉螺湖: jade snails"}}, "shallow_water": {"colors": ["4e7468", "3e6458", "30544a"], "depth": 40, "clear": false, "level": -0.08, "flow": [0.0, 0.12], "speed": 0.12, "swell": 0.0, "foam": 0.0, "bank_foam": 0.1, "bank": ["6e5e44", "5e5038", "7a6a4e"], "sky": 0.14}}
+    "kinds": {"water": {"sparkle": 0.44, "colors": ["75d3ba", "2fa79c", "157580", "0f4965"], "tint": "9fe5db", "murk": 0.87, "caustics": 0.43, "depth": 272, "flow": [0.12, 0.05], "speed": 0.16, "swell": 0.012, "swell_speed": 1, "foam": 0, "rock_foam": 0.4, "bank_foam": 0.24, "bank": ["6e684e", "5e5844", "7a7458"], "sky": 0.2, "glint": "c3eef8", "sunset": {"color": "ffbf67", "amount": 0.36}, "life": {"finds": {"kinds": ["snails", "snails", "jar", "sword", "stele", "turtle"], "every": 180, "max": 7}, "note": "玉螺湖: jade snails", "weed": 0.005}, "moon": [370, 110, 32]}, "shallow_water": {"colors": ["4e7468", "3e6458", "30544a"], "depth": 40, "clear": false, "level": -0.08, "flow": [0, 0.12], "speed": 0.12, "swell": 0, "foam": 0, "bank_foam": 0.1, "bank": ["6e5e44", "5e5038", "7a6a4e"], "sky": 0.14}}
   },
   "flora": {
-    "grass_density": 0.0,
+    "grass_density": 0,
     "butterflies": 0,
     "wind": 0.2
   },
   "ambience": {
-    "veils": [
-      {"rect": [-930, -780, 1240, 940], "height": 0.24, "color": "a7ece0", "night": "318cbe", "opacity": 0.155, "speed": 0.29, "morning": 2.0},
-      {"rect": [-930, -780, 420, 890], "height": 1.17, "color": "d7f2e3", "night": "5993b7", "opacity": 0.22, "speed": 0.43, "morning": 1.6}
-    ],
+    "veils": [{"rect": [-930, -780, 1240, 940], "height": 0.24, "color": "a7ece0", "night": "318cbe", "opacity": 0.135, "speed": 0.29, "morning": 2}, {"rect": [-930, -780, 420, 890], "height": 1.17, "color": "d7f2e3", "night": "5993b7", "opacity": 0.17, "speed": 0.43, "morning": 1.6}, {"rect": [458, -515, 922, 772], "height": 1.8, "color": "b2e3d6", "night": "416799", "opacity": 0.31, "speed": 0.23, "morning": 1.6}],
     "birds": [{"at": [160, 80], "radius": 420, "count": 2, "height": 7, "wader": true, "color": "e8e4dc"}]
   },
   "props": [
-    {"kind": "skiff", "at": [160, 80], "size": [264, 112], "float": 0.04, "swell": 0.0, "roll": 0.0, "lamp": true, "night": 4.2, "reach": 6.3, "colors": ["5b4433", "6a5039", "4f3a2b"], "note": "关内能经常见到的渔船"},
-    {"kind": "lake_gleam", "at": [160, 200], "size": [160, 96], "every": 5.0, "duty": 0.28, "note": "lake.c: 忽的见白光一闪"},
-    {"kind": "lake_gleam", "at": [40, 64], "size": [96, 80], "every": 7.0, "duty": 0.22},
-    {"kind": "far_peak", "at": [-720, 120], "size": [620, 620], "height": 11, "colors": ["6a8a90", "74949a", "7e9ea2", "648288"], "note": "西面远处是朦胧的群山"},
-    {"kind": "far_peak", "at": [-560, -560], "size": [520, 520], "height": 9, "colors": ["6a8a90", "74949a", "7e9ea2", "648288"]},
-    {"kind": "far_peak", "at": [-640, 760], "size": [520, 520], "height": 9, "colors": ["6a8a90", "74949a", "7e9ea2", "648288"]},
-    {"kind": "far_ground", "at": [960, 80], "size": [320, 1640], "elevation": -0.14, "colors": ["5a7a4a:haze"], "trees": 20, "crowns": ["5a8a5a:haze", "6a9a62:haze", "4e7e52:haze"], "note": "east: the shore"},
-    {"kind": "distant_figures", "at": [770, 80], "size": [48, 220], "count": 3, "note": "东边岸上的渔夫似乎冲着你比比划划"}
-  ]
+    {"kind": "skiff", "at": [160, 80], "size": [264, 112], "float": -0.1, "swell": 0.011, "roll": 0.004, "lamp": true, "night": 4.95, "reach": 6.3, "note": "关内能经常见到的渔船", "rig": "fishing", "lantern": "ff944f"},
+    {"kind": "lake_gleam", "at": [160, 200], "size": [160, 96], "every": 5, "duty": 0.28, "note": "lake.c: 忽的见白光一闪", "level": -0.18},
+    {"kind": "lake_gleam", "at": [40, 64], "size": [96, 80], "every": 7, "duty": 0.22, "level": -0.18},
+    {"kind": "far_peak", "at": [-312, 157], "size": [348, 375], "height": 8.22, "colors": ["114058", "396b77", "69ada6"], "note": "西面远处是朦胧的群山", "haze": true, "receding": true, "drift": false, "elevation": -2.08},
+    {"kind": "far_peak", "at": [-392, -84], "size": [348, 375], "height": 6.42, "colors": ["114058", "396b77", "69ada6"], "haze": true, "receding": true, "drift": false, "elevation": -2.08},
+    {"kind": "far_peak", "at": [-360, 340], "size": [348, 375], "height": 6.42, "colors": ["114058", "396b77", "69ada6"], "haze": true, "receding": true, "drift": false, "elevation": -2.08},
+    {"kind": "far_ground", "at": [680, 80], "size": [320, 1640], "elevation": -0.015, "colors": ["415e4d"], "trees": 23, "crowns": ["235d5a", "285355", "43816c"], "note": "east: the shore", "pines": true},
+    {"kind": "distant_figures", "at": [494, 72], "size": [74, 160], "count": 3, "note": "东边岸上的渔夫似乎冲着你比比划划", "reed_bank": true}
+  ],
+  "detailed_people": true,
+  "surfaces": {
+    "village.lake": "water"
+  }
 }

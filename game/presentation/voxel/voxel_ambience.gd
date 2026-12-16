@@ -35,6 +35,7 @@ var _fish: Array[Dictionary] = []
 var _swimmers: Array[Dictionary] = []
 ## Where the walker is in the 2D map. No footsteps in a static preview.
 var observer := Vector2.INF
+var fronds: Array[ShaderMaterial] = []
 var _koi: Array[Koi] = []
 var _blinks: Array[Dictionary] = []
 var _spinning: Array[Dictionary] = []
@@ -278,6 +279,12 @@ func _school(school: Dictionary, index: int, shapes: Shapes) -> void:
 		tail.position = Vector3(0,0,-0.2)
 		fish.add_child(tail)
 		shapes.box(tail,Vector3(0,0,-0.08),Vector3(0.03,0.16,0.14),color)
+		if school.get("fins",false):
+			fish.scale *= 0.75+0.23*sin(i*5.2)
+			shapes.shard(fish,Vector3(0,0,0.034),Vector3(0.144,0.21,0.33),color,i)
+			shapes.tilted_box(fish,Vector3(0,0.107,-0.018),Vector3(0.03,0.076,0.128),color,Vector3(0.43,0,0))
+			for side: float in [-1.0,1.0]:
+				shapes.tilted_box(tail,Vector3(0,0.062*side,-0.119),Vector3(0.036,0.074,0.15),color,Vector3(0.58*side,0,0))
 		var phase: float = i*4.7+index*2.3
 		_fish.append({"node":fish,"tail":tail,"x0":float(r[0])/32.0,"z0":float(r[1])/32.0,"w":(float(r[2])-float(r[0]))/32.0,"d":(float(r[3])-float(r[1]))/32.0,
 			"u":fposmod(sin(phase)*43758.5,1.0),"v":fposmod(sin(phase*1.7)*24634.6,1.0),"h":float(band[0])+fposmod(sin(phase*2.3)*1531.2,1.0)*(float(band[1])-float(band[0])),
@@ -714,6 +721,9 @@ func _fly_pose(fly: Dictionary) -> Transform3D:
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
+	if observer.is_finite():
+		for bed: ShaderMaterial in fronds:
+			bed.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)
 	if not _veils.is_empty():
 		# Integrate speed, so that a turn of the wind does not jump the mist.
 		_travel += wind_heading * (0.19 + wind_blow) * delta
