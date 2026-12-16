@@ -121,6 +121,9 @@ func _bake(view: WorldVoxelView, map: WorldMapController, path: String, scale: f
 		(entry["node"] as Node3D).visible = false
 	if view.quest_marker != null:
 		view.quest_marker.visible = false
+	# The full-screen forest haze would fill the miniature's transparent margin.
+	if view._canopy != null:
+		view._canopy.visible = false
 	view.lighting.set_frame("day", true)
 	view.process_mode = Node.PROCESS_MODE_DISABLED
 	# A place on the 沙盘 stands on the 沙盘's land: nothing of what lies under a map (DECISIONS「地图外面」).

@@ -3,6 +3,7 @@
 // Presentation only; TIME drives it.
 uniform vec2 flow = vec2(0.0, 0.0);
 uniform float speed = 0.35;
+uniform float rapids = 0.0;
 uniform vec4 glint : source_color = vec4(0.82, 0.9, 0.9, 1.0);
 uniform vec4 foam : source_color = vec4(0.86, 0.92, 0.9, 1.0);
 // How much of the water's colour is in the first unit of it: 0.5 a mountain spring, 2.5 a dark
@@ -32,8 +33,28 @@ void vertex() {
 	VERTEX.y += (sin(dot(world.xz, vec2(0.35, 1.1)) - TIME * swell_speed) * 0.7 + sin(world.x * 2.7 + world.z * 0.9 + TIME * swell_speed * 1.9) * 0.3) * swell;
 }
 
+// Narrow threads of foam gather in eddies, stretched out along the current.
+vec3 river_color(vec3 base, float edge, vec2 drift) {
+	vec2 p = floor(world.xz * 16.0) / 16.0;
+	vec2 along = flow / max(length(flow), 0.01);
+	vec2 q = p - drift;
+	vec2 stream = vec2(dot(q, vec2(along.y, -along.x)), dot(q, along));
+	stream.x += 0.098 * sin(p.y * 2.8 + sin(p.x * 1.9) - TIME * 1.1) + 0.061 * sin(p.x * 3.0 + p.y * 3.4);
+	float curl = sin(stream.x * 7.1 + sin(stream.y * 2.2 + TIME * 0.31) * 1.8);
+	float wave = sin(stream.y * 13.0 + stream.x * 4.0 + 2.8 * curl);
+	float broken = sin(stream.x * 21.3 - stream.y * 5.1 + TIME * 0.74);
+	float streak = smoothstep(0.64, 0.96, 0.58 * curl + 0.28 * wave + 0.24 * broken);
+	float fleck = smoothstep(0.79, 1.0, 0.69 * wave + 0.32 * broken);
+	vec3 water = mix(base, glint.rgb, (0.22 * fleck + 0.35 * streak) * rapids);
+	float churn = smoothstep(0.14, 0.92, 0.46 * wave + 0.34 * curl + 0.26 * broken);
+	return mix(water, foam.rgb, edge * (0.08 + 0.84 * churn));
+}
+
 vec3 water_color(vec3 base, float edge) {
 	vec2 drift = flow * TIME * speed;
+	if (rapids > 0.0) {
+		return river_color(base, edge, drift);
+	}
 	vec2 cell = floor((world.xz - drift) * 4.0) / 4.0;
 	float a = sin(cell.x * 2.3 + cell.y * 1.1 + TIME * 0.9) * 0.5 + 0.5;
 	float b = sin(cell.y * 3.1 - cell.x * 1.7 - TIME * 1.2) * 0.5 + 0.5;

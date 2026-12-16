@@ -6,6 +6,7 @@ extends Node
 const DAPPLE = preload("res://presentation/voxel/shaders/street_shade.gdshader")
 const StreetLife = preload("res://presentation/voxel/voxel_street_life.gd")
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
+const CanopyLight = preload("res://presentation/voxel/voxel_canopy_light.gd")
 const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
@@ -39,6 +40,7 @@ var _street_life: StreetLife
 var _shade: MeshInstance3D
 var _detail_bounds := Rect2()
 var _traffic := VoxelTraffic.new()
+var _canopy: CanopyLight
 var world: Node3D
 var geometry: VoxelMapGeometry
 var occlusion := VoxelOcclusion.new()
@@ -264,6 +266,8 @@ func _process(delta: float) -> void:
 	if geometry.outside != null:
 		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
+	if _canopy != null:
+		_canopy.update_light(lighting, wind, staged)
 	_sync_story(delta)
 	if geometry.foliage != null:
 		geometry.foliage.advance(delta, _plant_contacts())
@@ -442,6 +446,11 @@ func _build() -> void:
 	var indoor: bool = layout.get("indoor",false)
 	lighting.build(world,occlusion,indoor,VoxelLighting.merge_profile(_region_light(indoor),layout.get("light",{})))
 	_sync_light(true)
+	if layout.has("canopy_light"):
+		_canopy = CanopyLight.new()
+		_canopy.build(layout["canopy_light"])
+		world.add_child(_canopy)
+		_canopy.update_light(lighting, wind, staged)
 	if geometry.wet != null:
 		geometry.wet.gather(world,lighting.lamps,lighting.carried)
 	# The figures of everyone here, under the loading screen too: made on the first frame shown,
@@ -505,6 +514,7 @@ func release_world() -> void:
 	_traffic.models.clear()
 	_street_life = null
 	_shade = null
+	_canopy = null
 	_detail_bounds = Rect2()
 	_falls.clear()
 	fall_holds.clear()
@@ -1567,6 +1577,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		if life != null:
 			(model as Person).activity(life.gesture, life.pose)
 		actor.add_child(model)
+		if layout.get("detailed_people", false):
+			(model as Person).set_detail(true)
 		# `mount` (关北 C; owner Q3: the 王府's riders sit a horse in the view only — the 2D rule
 		# knows no mounts): a steppe pony under the figure, the rider up on its back, facing +z.
 		if look.has("mount"):

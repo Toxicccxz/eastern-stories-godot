@@ -1,6 +1,11 @@
 {
   "indoor": false,
   "camera_size": 23,
+  "detailed_people": true,
+  "canopy_light": {
+    "height": 10.5, "cover": 0.63, "shade": "516973", "mist": "5e9e8e", "haze": 0.17,
+    "openings": [[431, 375, 125, 1.04], [640, 265, 70, 0.7], [252, 215, 65, 0.9], [739, 349, 78, 0.9], [1136, 291, 99, 0.86], [1320, 344, 60, 0.85], [-326, -183, 80, 1], [-234, 65, 55, 0.93], [465, 782, 112, 0.9], [1850, 415, 85, 0.8], [1980, -328, 128, 0.86], [1712, 855, 130, 1]]
+  },
   "edge": {
     "minimum_margin": 40,
     "maximum_margin": 104,
@@ -10,7 +15,12 @@
     "strata": ["5a4a36", "66543c", "4e4030"]
   },
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.0, "note": "under the pines at night the way still shows round the player"},
+    "ambient": {"dawn": "829487", "day": "b2d0c2", "dusk": "927a8f", "night": "568fa5", "midnight": "3e637d"},
+    "ambient_energy": {"dawn": 0.7, "day": 0.78, "dusk": 0.64, "night": 0.69, "midnight": 0.45},
+    "sun": {"dawn": "ffb272", "day": "ffe2a2", "dusk": "ff9b50", "night": "97dbe7", "midnight": "8cbbe2"},
+    "sun_energy": {"dawn": 1.48, "day": 1.35, "dusk": 1.45, "night": 0.62, "midnight": 0.5},
+    "bloom": {"intensity": 0.53, "strength": 0.95, "threshold": 0.82},
+    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.5, "note": "under the pines at night the way still shows round the player"},
     "fog": {"color": ["34433f", "0b1214"], "density": [0.0, 0.0], "height": -3.0, "height_density": 0.07}
   },
   "cliffs": {
@@ -37,7 +47,7 @@
   "exit_trails": {"oldpine.npath1.north": 10, "oldpine.spath4.south": 10},
   "entrances": {"oldpine.spath4.south": {"title": "老松岭南坡"}},
   "water": {
-    "kinds": {"water": {"colors": ["8fb7ad", "5f8f88", "3d6a68"], "depth": 64, "flow": [0.0, 1.0], "speed": 0.5, "rock_foam": 0.85}},
+    "kinds": {"water": {"colors": ["8fb7ad", "5f8f88", "3d6a68"], "depth": 64, "flow": [0.0, 1.0], "speed": 0.5, "rapids": 1.0, "rock_foam": 0.63}},
     "areas": [{"rect": [1100, -120, 1400, 120], "foam": 0.55, "flow": [0.0, 1.0], "speed": 0.8, "note": "churned under the falls"}, {"rect": [1150, 440, 1440, 1216], "flow": [0.0, 1.0], "note": "the stream runs south under the bridge"}]
   },
   "ground": {
@@ -77,9 +87,10 @@
     "meadows": [{"rect": [1400, 360, 1600, 540], "on": ["forest_floor", "grass"], "scale": [0.9, 1.4], "density": 0.55, "note": "epath3: grass at the plank road's foot"}]
   },
   "ambience": {
+    "dust": [{"rect": [126, 160, 820, 590], "count": 105, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [850, 224, 1500, 420], "count": 34, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}, {"rect": [-525, -555, 146, 300], "count": 70, "height": [0.25, 6.4], "size": [0.046, 0.04, 0.046], "wind": [0.42, 0.2], "color": "ffea99", "alpha": 0.82, "day": true, "follows_wind": true}],
     "birds": [{"at": [-340, -250], "radius": 170, "count": 4, "height": 8.5, "color": "4a3f36", "note": "npath2: 从林间传来阵阵鸟叫声"}, {"at": [1300, 150], "radius": 220, "count": 2, "height": 14, "color": "3a3029", "note": "over the gorge"}, {"at": [560, 300], "radius": 260, "count": 2, "height": 12, "color": "3d342c"}],
     "fall": [{"rect": [300, 100, 860, 520], "count": 26, "height": 9.0, "colors": ["8a5a36", "a8794a", "6e5232"], "wind": [0.5, 0.2], "note": "needles off the great pine"}, {"rect": [0, 620, 900, 1100], "count": 22, "height": 5.5, "colors": ["8a5a36", "a8794a", "7a4f31"], "wind": [0.3, 0.1]}, {"rect": [-560, -520, 100, 300], "count": 20, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [0.4, 0.3]}, {"rect": [1520, -500, 3300, 700], "count": 34, "height": 5.5, "colors": ["8a5a36", "a8794a"], "wind": [-0.4, 0.1]}],
-    "fireflies": [{"rect": [380, 140, 760, 460], "count": 14, "height": 1.1, "note": "the clearing at night"}, {"rect": [2140, -300, 2260, -170], "count": 6}, {"rect": [1920, 600, 2050, 700], "count": 6}, {"rect": [1600, 800, 1800, 960], "count": 6}, {"rect": [1600, 60, 1760, 220], "count": 6}]
+    "fireflies": [{"rect": [380, 140, 760, 460], "count": 39, "color": "dfff76", "height": 1.1, "note": "the clearing at night"}, {"rect": [2140, -300, 2260, -170], "count": 6}, {"rect": [1920, 600, 2050, 700], "count": 6}, {"rect": [1600, 800, 1800, 960], "count": 6}, {"rect": [1600, 60, 1760, 220], "count": 6}]
   },
   "buildings": [
     {"rect": [3360, 320, 3728, 640], "portals": ["oldpine.outdoor.keep_yard.east"], "note": "聚义厅 behind the row of stakes: a hall of logs under a bark roof", "construction": "timber", "wall": "6b5640", "roof": "4f4436", "timber": "4a3a2c", "height": 3.4, "roof_form": "gable", "ridge": "x", "rise": 1.5, "eave_lift": 0.2, "foundation": 0.25, "porch": "wood", "lanterns": false, "goods": "none", "step": "6e5e48"}
@@ -92,7 +103,7 @@
     "oldpine.pine.thicket": {"kind": "thicket", "height": 1.6, "colors": ["3b5a2c", "476a34", "56793c", "668a45"], "note": "the thicket across the way to keep1, gone once the knife marks find the path (DECISIONS「老松林的林径与藏起来的寨门」)"}
   },
   "props": [
-    {"kind": "great_pine", "at": [600, 232], "height": 9.5, "canopy": 6.8, "trunk": 1.05, "occludes": true, "note": "clearing.c: 一株巨大的松树像平地上撑起一把大伞，针叶茂密得遮去了大半的阳光"},
+    {"kind": "great_pine", "ancient": true, "at": [600, 232], "height": 9.5, "canopy": 6.8, "trunk": 1.05, "occludes": true, "note": "clearing.c: 一株巨大的松树像平地上撑起一把大伞，针叶茂密得遮去了大半的阳光"},
     {"kind": "ferns", "at": [853, 339], "size": [24, 24], "count": 2},
     {"kind": "bush", "at": [868, 404], "colors": ["3f6a38", "4f7b40", "5f8a48"]},
     {"kind": "ferns", "at": [833, 384], "size": [24, 24], "count": 2},
@@ -153,8 +164,8 @@
     {"kind": "tree", "at": [1020, 204], "species": "tall_pine", "marks": true, "variant": 0, "rotation": 0, "occludes": true},
     {"kind": "tree", "at": [1036, 404], "species": "tall_pine", "marks": true, "variant": 4, "rotation": 180, "occludes": true},
     {"kind": "tree", "at": [906, 404], "species": "tall_pine", "marks": true, "variant": 0, "rotation": 180, "occludes": true},
-    {"kind": "stone_bridge", "at": [1240, 312], "size": [272, 144], "height": 0.0, "arch": 3.2, "span": 7.0, "piers": 10.0, "note": "epath2.c: 长满青苔的古桥, 高约百丈的山涧深谷 under it"},
-    {"kind": "waterfall", "at": [1240, -40], "size": [88, 32], "top": 11.0, "bottom": -9.7, "ledges": [5.5, 1.0], "puffs": 14, "note": "epath2.c: 从山壁上犹如一条白练般垂了下来, 数百丈"},
+    {"kind": "stone_bridge", "ivy": true, "colors": ["788384", "959b94", "747b73", "84938e"], "voussoir": "928e7a", "at": [1240, 312], "size": [272, 144], "height": 0.0, "arch": 3.2, "span": 7.0, "piers": 10.0, "note": "epath2.c: 长满青苔的古桥, 高约百丈的山涧深谷 under it"},
+    {"kind": "waterfall", "cascade": true, "backlight": "ffb760", "at": [1240, -40], "size": [88, 32], "top": 11.0, "bottom": -9.7, "ledges": [5.5, 1.0], "puffs": 14, "note": "epath2.c: 从山壁上犹如一条白练般垂了下来, 数百丈"},
     {"kind": "vines", "at": [1336, 232], "size": [40, 16], "height": 0.0, "length": [3.0, 6.5], "count": 5, "swing": 0.07, "note": "the vine by the bridge you can hold (epath2.c)"},
     {"kind": "vines", "at": [1176, 0], "size": [48, 16], "height": 5.0, "length": [4.0, 9.0], "count": 5, "note": "水潭两边的石壁垂下许多的藤蔓"},
     {"kind": "vines", "at": [1306, 0], "size": [48, 16], "height": 5.0, "length": [4.0, 9.0], "count": 5},

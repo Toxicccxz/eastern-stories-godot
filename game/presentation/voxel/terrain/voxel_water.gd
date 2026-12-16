@@ -124,19 +124,19 @@ func build(parent: Node3D, cells: Dictionary[Vector2i, String], cliffs: VoxelCli
 		var colors: Array = look.get("colors",["5d8a86","3f6f70","2c5559"])
 		var t: float = clampf(depth.get(cell,0.0)/float(look.get("depth",48)),0.0,1.0)*(colors.size()-1)
 		var base: Color = Color(String(colors[floori(t)])).lerp(Color(String(colors[mini(ceili(t),colors.size()-1)])),t-floori(t))
-		var foam: float = float(look.get("foam",0.0))
-		for shift: Vector2i in [Vector2i(16,0),Vector2i(-16,0),Vector2i(0,16),Vector2i(0,-16),Vector2i(16,16),Vector2i(-16,16),Vector2i(16,-16),Vector2i(-16,-16)]:
-			var next: Vector2i = cell+shift
-			if levels.has(next):
-				continue
-			var rocky: bool = cliffs != null and cliffs.heights.get(next,0.0)>0.0 or cells.get(next,"") in ["rock","cliff"]
-			foam = maxf(foam,float(look.get("rock_foam",0.75)) if rocky else float(look.get("bank_foam",0.18)))
 		var x0: float = (cell.x-8)/32.0
 		var z0: float = (cell.y-8)/32.0
 		var x1: float = x0+0.5
 		var z1: float = z0+0.5
-		var tint := Color(base.srgb_to_linear(),foam)
-		_quad(surface,Vector3(x0,level,z0),Vector3(x1,level,z0),Vector3(x1,level,z1),Vector3(x0,level,z1),Vector3.UP,tint)
+		if float(look.get("rapids", 0.0)) > 0.0:
+			_stream_surface(surface, cell, level, look, depth, cells, cliffs)
+		else:
+			var foam: float = float(look.get("foam",0.0))
+			for shift: Vector2i in [Vector2i(16,0),Vector2i(-16,0),Vector2i(0,16),Vector2i(0,-16),Vector2i(16,16),Vector2i(-16,16),Vector2i(16,-16),Vector2i(-16,-16)]:
+				if not levels.has(cell+shift):
+					foam = maxf(foam, _bank_foam(cell+shift, look, cells, cliffs))
+			var tint := Color(base.srgb_to_linear(),foam)
+			_quad(surface,Vector3(x0,level,z0),Vector3(x1,level,z0),Vector3(x1,level,z1),Vector3(x0,level,z1),Vector3.UP,tint)
 		var bed: float = beds[cell]
 		var bed_color: Color = _bed_color(cell,look)
 		if not _in_pit(cliffs,cell):
@@ -214,6 +214,29 @@ func _shape_beds(depth: Dictionary[Vector2i, float], cliffs: VoxelCliffs) -> voi
 			bed = cliffs.heights[cell]
 		beds[cell] = bed
 
+func _bank_foam(cell: Vector2i, look: Dictionary, cells: Dictionary[Vector2i, String], cliffs: VoxelCliffs) -> float:
+	var rocky: bool = cliffs != null and cliffs.heights.get(cell, 0.0) > 0.0 or cells.get(cell, "") in ["rock", "cliff"]
+	return float(look.get("rock_foam", 0.75)) if rocky else float(look.get("bank_foam", 0.18))
+
+## In a stream the white water hugs the actual bank. Interpolate from
+## shared corners so it thins out across a cell instead of outlining tiles.
+func _stream_surface(surface: SurfaceTool, cell: Vector2i, level: float, look: Dictionary, depth: Dictionary[Vector2i, float], cells: Dictionary[Vector2i, String], cliffs: VoxelCliffs) -> void:
+	var colors: Array = look["colors"]
+	surface.set_normal(Vector3.UP)
+	for corner: Vector2i in [Vector2i(-8,-8),Vector2i(8,-8),Vector2i(8,8),Vector2i(-8,-8),Vector2i(8,8),Vector2i(-8,8)]:
+		var at: Vector2i = cell + corner
+		var distance := 0.0
+		var foam: float = float(look.get("foam", 0.0))
+		for offset: Vector2i in [Vector2i(-8,-8),Vector2i(8,-8),Vector2i(8,8),Vector2i(-8,8)]:
+			var other := at + offset
+			if not levels.has(other):
+				foam = maxf(foam, _bank_foam(other, look, cells, cliffs))
+			distance += depth.get(other, 0.0)
+		var t: float = clampf(distance * 0.25 / float(look.get("depth", 48)), 0.0, 1.0) * (colors.size() - 1)
+		var color := Color(String(colors[floori(t)])).lerp(Color(String(colors[ceili(t)])), t - floori(t))
+		surface.set_color(Color(color.srgb_to_linear(), foam))
+		surface.add_vertex(Vector3(at.x / 32.0, level, at.y / 32.0))
+
 ## A cell's bed colour: its look's `bed` colours, in patches of paler sand and darker silt.
 func _bed_color(cell: Vector2i, look: Dictionary) -> Color:
 	var bed_colors: Array = look.get("bed",DEFAULT_BED)
@@ -230,6 +253,7 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	var flow: Array = look.get("flow",[0,0])
 	material.set_shader_parameter("flow",Vector2(float(flow[0]),float(flow[1])))
 	material.set_shader_parameter("speed",float(look.get("speed",0.35)))
+	material.set_shader_parameter("rapids",float(look.get("rapids",0.0)))
 	material.set_shader_parameter("glint",Color(String(look.get("glint","cfe3e0"))))
 	material.set_shader_parameter("foam",Color(String(look.get("foam_color","dcebe6"))))
 	# `murk`: how much of its colour is in a unit of the water; a water whose text calls it dark
