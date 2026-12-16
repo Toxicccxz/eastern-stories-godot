@@ -72,17 +72,30 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 	var session: WorldSessionController = shell.runtime_host().current_session()
 	var overlay: PlayerLifeOverlay = session.shared_ui().life_overlay
 	_check(overlay.card_shown(), "the opening card is up")
+	var opening := overlay._opening
+	_check(opening != null and opening.visible, "the story has its own scroll")
+	var body := opening.scroll.get_child(0) as VBoxContainer
+	var story: OpeningDefinition = GameContent.catalog().opening()
+	_check(body.get_child_count() == story.paragraphs.size(), "every paragraph has a line of its own")
+	for i: int in story.paragraphs.size():
+		var label := body.get_child(i) as Label
+		_check(label.text == OpeningDefinition.INDENT + tr(story.paragraphs[i]), "opening paragraph %d" % i)
+		_check(label.get_theme_font("font") == GameTheme.text_font() and label.get_theme_font_size("font_size") == GameTheme.BODY_SIZE, "opening paragraph %d uses the UI pixel face and size" % i)
+	tree.root.content_scale_factor = ApplicationUiScale.pixel_factor(100, Vector2i(1280, 720), Vector2i(1280, 720))
+	await _frames(tree, 4)
+	var bar := opening.scroll.get_v_scroll_bar()
+	_check(bar.max_value <= bar.page, "the full story fits at the 720p pixel step: %s / %s" % [bar.max_value, bar.page])
 	# A small screen (owner 2026-11-22: the card ran off a phone): the card narrows and its text
 	# scrolls, 继续 stays on the screen.
 	tree.root.content_scale_factor = 2.0
 	await _frames(tree, 3)
 	var screen := Rect2(Vector2.ZERO, tree.root.get_visible_rect().size)
-	var card: Rect2 = overlay._panel.get_global_rect()
-	_check(screen.encloses(card) and screen.encloses(overlay._continue.get_global_rect()), "on a small screen the card fits: %s in %s" % [card, screen])
-	_check(overlay._scroll.get_v_scroll_bar().max_value > overlay._scroll.get_v_scroll_bar().page, "its long text scrolls")
+	var card: Rect2 = opening._sheet.get_global_rect()
+	_check(screen.encloses(card) and screen.encloses(opening.proceed.get_global_rect()), "on a small screen the card fits: %s in %s" % [card, screen])
+	_check(opening.scroll.get_v_scroll_bar().max_value > opening.scroll.get_v_scroll_bar().page, "its long text scrolls")
 	tree.root.content_scale_factor = 1.0
 	await _frames(tree, 3)
-	_check(Rect2(Vector2.ZERO, tree.root.get_visible_rect().size).encloses(overlay._panel.get_global_rect()), "and fits the full screen")
+	_check(Rect2(Vector2.ZERO, tree.root.get_visible_rect().size).encloses(opening._sheet.get_global_rect()), "and fits the full screen")
 	var cases: Array[Array] = [
 		["keys, the opening card", false, ""],
 		["pad, a card while playing", true, "柳淳风收下了你。\n\n你成了封山剑派第十四代弟子。"],
@@ -96,8 +109,10 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 			session.shared_ui().show_card(case[2])
 			await _frames(tree, 2)
 		_check(overlay.card_shown(), "%s: the card is up" % label)
+		var proceed: Button = overlay._continue if overlay._opening == null else overlay._opening.proceed
+		_check((overlay._opening != null) == String(case[2]).is_empty(), "%s: only the story uses the scroll" % label)
 		await _frames(tree, 2)
-		_check(tree.root.gui_get_focus_owner() == overlay._continue, "%s: 继续 has the focus as it comes up" % label)
+		_check(tree.root.gui_get_focus_owner() == proceed, "%s: 继续 has the focus as it comes up" % label)
 		if pad:
 			await _joy(tree, JOY_BUTTON_BACK)
 		else:
@@ -109,7 +124,7 @@ func _test_card_after_pause(tree: SceneTree, shell: ApplicationShellController) 
 			await _key(tree, KEY_ESCAPE)
 		await _frames(tree, 2)
 		_check(shell.shell_state().mode() == ApplicationShellState.Mode.PLAYING, "%s: resumed" % label)
-		_check(tree.root.gui_get_focus_owner() == overlay._continue, "%s: 继续 has the focus again: %s" % [label, tree.root.gui_get_focus_owner()])
+		_check(tree.root.gui_get_focus_owner() == proceed, "%s: 继续 has the focus again: %s" % [label, tree.root.gui_get_focus_owner()])
 		if pad:
 			await _joy(tree, JOY_BUTTON_A)
 		elif label.begins_with("E"):
