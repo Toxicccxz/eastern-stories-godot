@@ -60,6 +60,7 @@ func _update_bar(resource: CharacterResourceState, bar: ProgressBar, stat_id: St
 
 func refresh_exploration() -> void:
 	var state: CharacterState = _player.state
+	_presentation_layout.show_portrait(state.gender)
 	_ui.player_name.text = _player.facts.display_name
 	_ui.world_title.text = tr(location_name())
 	update_player_vitals(state)

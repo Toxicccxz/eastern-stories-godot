@@ -50237,3 +50237,21 @@ msgstr "You take her hand. Long after the brazier goes dark, her palm is still w
 
 msgid "江湖图志"
 msgstr "Jianghu Codex"
+
+msgid "境"
+msgstr "L"
+
+msgid "讯"
+msgstr "!"
+
+msgid "记"
+msgstr "J"
+
+msgid "交谈"
+msgstr "Talk"
+
+msgid "消息"
+msgstr "News"
+
+msgid "行迹"
+msgstr "Travel"

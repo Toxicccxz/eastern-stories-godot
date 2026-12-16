@@ -54,7 +54,7 @@ func _test_attack(tree: SceneTree) -> void:
 	said.assign(_hud.log_lines().slice(before))
 	var warning: String = "看起来武馆弟子想杀死你！"
 	_check(said.size() == 2 and said[0].begins_with("你对著武馆弟子喝道：「") and said[0].ends_with("今日不是你死就是我活！」") and said[1] == warning, "kill.c's line, then obj->kill_ob(me): " + str(said))
-	_check(_hud.combat_log.text.ends_with("[color=#%s]%s[/color]" % [SharedGameplayUI.ALERT_COLOR.to_html(false), warning]), "the warning in HIR red in the log")
+	_check(_hud.combat_log.entries[-1].color == ColoredLine.HIR, "the warning in HIR red in the log")
 	_ui.refresh_projection()
 	_check_projection_is_the_queries()
 	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title: " + _warning().text)

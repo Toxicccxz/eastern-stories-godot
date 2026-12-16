@@ -54839,3 +54839,21 @@ msgstr "Вы берёте её за руку. Жаровня давно пога
 
 msgid "江湖图志"
 msgstr "Летопись Цзянху"
+
+msgid "境"
+msgstr "М"
+
+msgid "讯"
+msgstr "!"
+
+msgid "记"
+msgstr "Ж"
+
+msgid "交谈"
+msgstr "Речь"
+
+msgid "消息"
+msgstr "Вести"
+
+msgid "行迹"
+msgstr "Путь"

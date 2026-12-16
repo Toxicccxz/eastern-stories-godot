@@ -50160,3 +50160,21 @@ msgstr "당신은 그녀의 손을 잡는다. 화롯불이 꺼진 지 한참이 
 
 msgid "江湖图志"
 msgstr "강호도지"
+
+msgid "境"
+msgstr "터"
+
+msgid "讯"
+msgstr "소"
+
+msgid "记"
+msgstr "록"
+
+msgid "交谈"
+msgstr "대화"
+
+msgid "消息"
+msgstr "소식"
+
+msgid "行迹"
+msgstr "행적"

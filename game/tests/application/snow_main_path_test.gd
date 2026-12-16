@@ -504,7 +504,10 @@ func _save_and_continue(tree: SceneTree, profile: GameSaveStorageProfile, files:
 	var hud: SharedGameplayUI = _session.shared_ui()
 	hud.open_messages()
 	await _frames(tree, 3)
-	check(hud.combat_log.is_visible_in_tree() and hud.combat_log.size.y >= 300.0 and hud.combat_log.get_parsed_text().contains(hud.log_lines().back()), "消息 shows the log, up to its last line")
+	var rows := hud.combat_log.find_children("Line", "RichTextLabel", true, false)
+	var latest: MessageLedger.Entry = hud.combat_log.entries[-1]
+	var body := latest.line if latest.place.is_empty() else latest.description
+	check(hud.combat_log.is_visible_in_tree() and hud.combat_log.size.y >= 300.0 and not rows.is_empty() and (rows[-1] as RichTextLabel).get_parsed_text() == body, "消息 shows the log, up to its last line")
 	hud.dismiss_current_panel()
 	await _settle(tree)
 	check(_shell.request_pause(), "Pause")

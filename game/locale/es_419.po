@@ -50074,3 +50074,21 @@ msgstr "Tomas su mano. Mucho después de apagarse el brasero, la palma de su man
 
 msgid "江湖图志"
 msgstr "Códice del Jianghu"
+
+msgid "境"
+msgstr "L"
+
+msgid "讯"
+msgstr "!"
+
+msgid "记"
+msgstr "D"
+
+msgid "交谈"
+msgstr "Charla"
+
+msgid "消息"
+msgstr "Aviso"
+
+msgid "行迹"
+msgstr "Ruta"

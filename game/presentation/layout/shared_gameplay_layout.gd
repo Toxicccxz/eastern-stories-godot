@@ -57,6 +57,10 @@ var _return_parent: Node
 ## Where the focus goes back when the frame closes (the 背包 row, the card's button).
 var _return_focus: WeakRef
 var _valid: Callable
+var _heading: PanelContainer
+var _captions: Array[Label] = []
+var _portrait_id: String
+var _portrait: Texture2D
 var _bar_rows: VBoxContainer
 var _bar_scroll: ScrollContainer
 var _bar_area: Rect2
@@ -83,9 +87,8 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	bar = PanelContainer.new()
 	bar.name = "ExplorationHUD"
 	overlay.add_child(bar)
-	# The status card (owner, 2026-10-06: a more modern top left): the name, 精/气/神 as
-	# bars, then what to do next; 界面重做 3: a planked slab, the name in voxel letters.
-	bar.theme_type_variation = &"HudCard"
+	bar.add_theme_stylebox_override("panel", HudArt.margins(1, 1, 1, 9))
+	bar.draw.connect(HudArt.paper.bind(bar))
 	# Small screens scroll the HUD instead of letting it leave the safe area.
 	_bar_scroll = ScrollContainer.new()
 	_bar_scroll.name = "Rows"
@@ -94,20 +97,29 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	bar.add_child(_bar_scroll)
 	_bar_rows = VBoxContainer.new()
 	_bar_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bar_rows.add_theme_constant_override("separation", 6)
+	_bar_rows.add_theme_constant_override("separation", 4)
 	_bar_scroll.add_child(_bar_rows)
 	# The card follows its rows at once (a target's buttons appear): no clipped button.
 	_bar_rows.minimum_size_changed.connect(fit_bar)
+	_heading = PanelContainer.new()
+	_heading.name = "Portrait"
+	_heading.add_theme_stylebox_override("panel", HudArt.margins(80, 6, 10, 5))
+	_heading.custom_minimum_size.y = 77
+	_heading.draw.connect(_draw_heading)
+	_bar_rows.add_child(_heading)
+	var identity := VBoxContainer.new()
+	identity.add_theme_constant_override("separation", 3)
+	_heading.add_child(identity)
 	var header := HBoxContainer.new()
 	header.name = "Header"
 	header.add_theme_constant_override("separation", 8)
-	_bar_rows.add_child(header)
+	identity.add_child(header)
 	ui.player_name = Label.new()
 	ui.player_name.name = "PlayerName"
 	ui.player_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ui.player_name.clip_text = true
 	ui.player_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ui.player_name.theme_type_variation = &"HudNameLabel"
+	ui.player_name.add_theme_color_override("font_color", HudArt.LIGHT)
 	ui.player_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	header.add_child(ui.player_name)
 	var view_side := VoxelViewSideButton.new()
@@ -115,20 +127,20 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	view_side.ui = ui
 	view_side.custom_minimum_size = Vector2(0, HUD_CHIP_HEIGHT)
 	view_side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	view_side.theme_type_variation = &"HudChipButton"
+	HudArt.button(view_side, false)
 	header.add_child(view_side)
 	view_side_button = view_side
 	InputGlyphs.decorate(view_side, &"view_side")
 	menu_button = _button(header, "Menu", "菜单", ui.open_menu)
 	menu_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	menu_button.theme_type_variation = &"HudChipButton"
+	HudArt.button(menu_button, true)
 	# Start / M opens it: the card takes no focus.
 	menu_button.focus_mode = Control.FOCUS_NONE
 	InputGlyphs.decorate(menu_button, &"menu_open")
 	var vitals := HBoxContainer.new()
 	vitals.name = "Vitals"
-	vitals.add_theme_constant_override("separation", 12)
-	_bar_rows.add_child(vitals)
+	vitals.add_theme_constant_override("separation", 8)
+	identity.add_child(vitals)
 	var essence: Array = _stat(vitals, "Essence", "精", ESSENCE_COLOR, 1.0)
 	ui.player_essence = essence[0]
 	ui.player_essence_text = essence[1]
@@ -138,25 +150,22 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	var spirit: Array = _stat(vitals, "Spirit", "神", SPIRIT_COLOR, 1.0)
 	ui.player_spirit = spirit[0]
 	ui.player_spirit_text = spirit[1]
+	refresh_card_type()
 	# The conditions the player has (蛇毒), shown only when there are some.
 	ui.player_vitality_text = _label(_bar_rows, "Resources")
 	ui.player_vitality_text.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
-	ui.player_vitality_text.add_theme_color_override("font_color", CONDITION_COLOR)
 	ui.player_vitality_text.hide()
 	# What to do next (前两小时 A, a guide chain's `next`; off with the 目标提示 setting).
 	ui.player_objective = _label(_bar_rows, "Objective")
 	ui.player_objective.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
-	ui.player_objective.add_theme_color_override("font_color", ACCENT_COLOR)
 	ui.player_objective.hide()
 	# A guide chain's next step while a quest holds the 目标 row (任务系统, owner Q1).
 	ui.player_advice = _label(_bar_rows, "Advice")
 	ui.player_advice.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
-	ui.player_advice.add_theme_color_override("font_color", MUTED_COLOR)
 	ui.player_advice.hide()
 	# Where the wind comes from, on a map with a guiding wind (第十章 A, DECISIONS「风」).
 	ui.player_wind = _label(_bar_rows, "Wind")
 	ui.player_wind.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
-	ui.player_wind.add_theme_color_override("font_color", ACCENT_COLOR)
 	ui.player_wind.mouse_filter = Control.MOUSE_FILTER_STOP
 	# TRANSLATORS: 第十章 A: the HUD wind row's hover (DECISIONS「风」).
 	ui.player_wind.tooltip_text = "草往哪边倒，风就往哪边吹。"
@@ -164,7 +173,6 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	# The hour while the 昼夜 setting holds the light (DECISIONS「一直白天只改画面」).
 	ui.player_time = _label(_bar_rows, "Hour")
 	ui.player_time.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_SMALL_SIZE))
-	ui.player_time.add_theme_color_override("font_color", MUTED_COLOR)
 	ui.player_time.mouse_filter = Control.MOUSE_FILTER_STOP
 	# TRANSLATORS: the HUD hour row's hover while the 昼夜 setting holds day or night.
 	ui.player_time.tooltip_text = "设置里的「昼夜」让画面一直是白天或夜晚，可时辰照常走：街上的人照样按时辰起居。这里是现在真正的时辰。"
@@ -173,7 +181,15 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	waits.name = "Waits"
 	waits.add_theme_constant_override("separation", 6)
 	waits.hide()
-	_bar_rows.add_child(waits)
+	for label: Label in [ui.player_objective, ui.player_advice, ui.player_time, ui.player_wind, ui.player_vitality_text]:
+		label.add_theme_color_override("font_color", HudArt.RED if label == ui.player_vitality_text else HudArt.PEN)
+		label.add_theme_stylebox_override("normal", HudArt.margins(31, 1, 10, 0))
+		label.draw.connect(HudArt.note.bind(label))
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 10)
+	inset.add_theme_constant_override("margin_right", 10)
+	_bar_rows.add_child(inset)
+	inset.add_child(waits)
 	# Where the player is (card.refresh_exploration()), kept off the card.
 	ui.world_title = Label.new()
 	ui.world_title.name = "Location"
@@ -309,13 +325,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	messages = VBoxContainer.new()
 	messages.name = "Messages"
 	holding.add_child(messages)
-	ui.combat_log = RichTextLabel.new()
-	ui.combat_log.custom_minimum_size = Vector2(0, 320)
-	ui.combat_log.scroll_following = true
-	ui.combat_log.add_to_group(PadSupport.SCROLL_GROUP)
-	# Alert lines are coloured (SharedGameplayUI escapes the rest).
-	ui.combat_log.bbcode_enabled = true
-	ui.combat_log.add_theme_color_override("default_color", SharedGameplayUI.PLAIN_LOG_COLOR)
+	ui.combat_log = MessageLedger.new()
 	messages.add_child(ui.combat_log)
 	ui.inventory_panel = load("res://scenes/ui/player_inventory_panel.tscn").instantiate() as PlayerInventoryPanel
 	holding.add_child(ui.inventory_panel)
@@ -333,6 +343,28 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	toasts = MessageToasts.new()
 	overlay.add_child(toasts)
 	_attach()
+	bar.create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT).tween_property(
+		bar, "scale:x", 1.0, 0.45).from(0.72)
+
+
+func refresh_card_type() -> void:
+	ui.player_name.add_theme_font_override("font", GameTheme.brush_font())
+	ui.player_name.add_theme_font_size_override("font_size", GameTheme.brush_size(25))
+	# Keep the actual numbers intact. Longer captions (Essência, Espíritu) yield first.
+	for label: Label in _captions:
+		label.add_theme_font_size_override("font_size", HudArt.Book.fitted(tr(label.text), 60, GameTheme.BODY_SIZE))
+
+
+func show_portrait(gender: String) -> void:
+	var id := PersonPortraits.player_id(gender)
+	if _portrait_id != id:
+		_portrait_id = id
+		_portrait = PersonPortraits.bust(id)
+		_heading.queue_redraw()
+
+
+func _draw_heading() -> void:
+	HudArt.heading(_heading, _portrait)
 
 
 func _enter_tree() -> void:
@@ -367,8 +399,6 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 			_bar_area.size.y = minf(area.size.y, above_pad)
 	bar.position = area.position
 	bar.size = Vector2(minf(CARD_WIDTH_TOUCH if metrics.touch_sized() else CARD_WIDTH, maxf(1, area.size.x - (80 if metrics.touch_sized() else 0))), 0)
-	# Touch rows keep five 64 px buttons on one line at 480 px: the card's narrower sides.
-	bar.theme_type_variation = &"HudCardTouch" if metrics.touch_sized() else &"HudCard"
 	# Touch-sized buttons stay 64 px square so five fit one row on 480 px.
 	var gap: int = 4 if metrics.touch_sized() else 8
 	button_size = Vector2(64, 64) if metrics.touch_sized() else Vector2(80, 38)
@@ -692,7 +722,7 @@ func wait_row(hurry: Callable) -> Array:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
-	text.add_theme_color_override("font_color", CONDITION_COLOR)
+	text.add_theme_color_override("font_color", HudArt.RED)
 	var button: Button = _button(line, "Hurry", "继续", hurry)
 	button.theme_type_variation = &"ChipButton"
 	button.custom_minimum_size = Vector2(64, 30)
@@ -735,6 +765,7 @@ const SPIRIT_COLOR: Color = Color(0.42, 0.64, 0.92)
 
 ## One of 精/气/神: its name and number over a thin bar. Returns [bar, number].
 func _stat(parent: Node, node_name: String, caption: String, color: Color, stretch: float) -> Array:
+	color = color.lightened(0.18)
 	var column := VBoxContainer.new()
 	column.name = node_name
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -747,23 +778,24 @@ func _stat(parent: Node, node_name: String, caption: String, color: Color, stret
 	var name_label := Label.new()
 	name_label.name = "Caption"
 	name_label.text = caption
-	name_label.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
-	name_label.add_theme_color_override("font_color", color.lightened(0.25))
+	_captions.append(name_label)
+	name_label.add_theme_color_override("font_color", color)
 	line.add_child(name_label)
 	var value := Label.new()
 	value.name = "Value"
 	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value.clip_text = true
+	value.clip_text = false
 	value.add_theme_font_size_override("font_size", GameTheme.text_size(HUD_TEXT_SIZE))
-	value.add_theme_color_override("font_color", NAME_COLOR)
+	value.add_theme_color_override("font_color", HudArt.LIGHT)
 	value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	line.add_child(value)
 	var bar_control := ProgressBar.new()
 	bar_control.name = "Bar"
 	bar_control.show_percentage = false
-	bar_control.custom_minimum_size.y = 8
-	GameTheme.dress_bar(bar_control, color)
+	bar_control.custom_minimum_size.y = 7
+	bar_control.add_theme_stylebox_override("background", HudArt.Book.box(Color("0d2424"), Color("987341"), 1))
+	bar_control.add_theme_stylebox_override("fill", HudArt.Book.box(color, Color("202419"), 1))
 	column.add_child(bar_control)
 	return [bar_control, value]
 

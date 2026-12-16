@@ -71,7 +71,7 @@ var _journal_shown: int = -1
 ## The 任务 page is being filled again while it is open (not shown anew: nothing plays).
 var _journal_refilled: bool = false
 var inspection_text: RichTextLabel
-var combat_log: RichTextLabel
+var combat_log: MessageLedger
 var loot_panel: OldPineLootPanel
 var inventory_panel: PlayerInventoryPanel
 ## Asked in the shared frame before an important or deadly choice (ask_first()).
@@ -83,7 +83,7 @@ const MASTER_ATTACK_WARNING: String = "{master}是你的师父。攻击就是生
 var _player: WorldPlayerRuntimeType
 const ALERT_COLOR: Color = Color(1.0, 0.38, 0.38)
 ## Plain log text is a light grey, so ES2's HIW (bright white) stands out from it
-## (owner, modern fixes II); the log, the toasts and the battle log share it.
+## (owner, modern fixes II); toasts and the battle log share it. MessageLedger uses darker inks.
 const PLAIN_LOG_COLOR: Color = Color(0.78, 0.79, 0.76)
 ## How include/ansi.h's bright colours look in the log and in the HUD's toasts.
 const ES2_COLORS: Dictionary[StringName, Color] = {
@@ -529,6 +529,7 @@ func _notification(what: int) -> void:
 		selected_target_label.text = selection.selection_text()
 		# An open 打听 list reads its topics, speaker and prompt again in the new language.
 		ask.relabel()
+		_presentation_layout.refresh_card_type()
 		_presentation_layout.close_frame()
 		# The card shows behind 系统 too, where the language is changed (设置): its lines now.
 		if _player != null:
@@ -998,6 +999,7 @@ func _build_menu() -> void:
 	# The log stands in the page's own recess, shown by its row (消息记录).
 	_presentation_layout.messages.reparent(quest_page.log_well, false)
 	_presentation_layout.messages.show()
+	combat_log.mount(quest_page.log_well)
 	menu = GameMenu.new()
 	add_child(menu)
 	codex_page = CodexPage.new(inventory_panel.icons)

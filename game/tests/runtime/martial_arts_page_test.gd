@@ -143,8 +143,7 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_page.buttons["practice:sword"].pressed.emit()
 	_check(_last().slice(0, 1) == ["你按著所学练了一遍封山剑法。"] and _last().back() == "你的封山剑法进步了！", "practice sword: " + str(_last()))
 	_check(_state.vitality.current == kee - 30 and _state.recovery.inner_force.current == 47, "practice spends 30 kee and 3 force")
-	var yellow: String = "[color=#%s]你的封山剑法进步了！[/color]" % SharedGameplayUI.ES2_COLORS[ColoredLine.HIY].to_html(false)
-	_check(_hud.combat_log.text.ends_with(yellow), "practice.c's line in HIY")
+	_check(_hud.combat_log.entries[-1].color == ColoredLine.HIY, "practice.c's line in HIY")
 	_page.buttons["practice:parry"].pressed.emit()
 	_check(_last().back() == "你的封山剑法进步了！", "practising parry practises 封山剑法 too")
 	# A jacket with armor_prop/dodge 6 (柳淳风's 丝绸马褂): the effective level in HIC.
