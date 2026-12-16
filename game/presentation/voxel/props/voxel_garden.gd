@@ -13,6 +13,7 @@ var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
+var ties: Dictionary[String, Array] = {}
 var data: Dictionary
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
@@ -1399,6 +1400,15 @@ func _stone_lantern() -> void:
 	for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
 		s.box(root,Vector3(corner.x*0.3,box_y+height*0.19,corner.y*0.3),Vector3(0.08,0.08,0.08),String(stone[2]))
 	s.box(root,Vector3(0,box_y+height*0.3,0),Vector3(0.12,0.14,0.12),String(stone[1]))
+	if data.has("tie"):
+		# A finial carries the line clear of a walker. The string follows the
+		# lantern's actual lean, height and position on its blocked ground.
+		var cap: float = box_y+height*0.3
+		s.box(root,Vector3(0,cap+0.52,0),Vector3(0.072,1.06,0.072),"694635")
+		for offset: float in [0.09,0.21,0.88,1.04]:
+			s.box(root,Vector3(0,cap+offset,0),Vector3(0.14,0.064,0.14),"da9955")
+		var eye: Vector3 = root.transform*Vector3(0,cap+0.98,0)
+		ties[String(data["tie"])] = [eye.x*VoxelMapGeometry.UNIT,eye.z*VoxelMapGeometry.UNIT,eye.y]
 	if data.get("lit",true) and vary.randf()>=0.12:
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,box_y,0)
@@ -1527,6 +1537,9 @@ func _gate_frame(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["7a4a32","8e5a3a","5e3826"])
 	var height: float = float(data.get("height",3.0))
 	var half: float = float(data.get("opening",160))/32.0/2.0
+	if data.get("moon",false):
+		preload("res://presentation/voxel/props/voxel_moon_arch.gd").build(s,root,half,height,data)
+		return
 	var post_x: float = w/2-0.16
 	s.box(root,Vector3(post_x,0.1,0),Vector3(0.46,0.2,0.46),"a8a497")
 	s.box(root,Vector3(post_x,height/2,0),Vector3(0.32,height,0.32),String(wood[0]))

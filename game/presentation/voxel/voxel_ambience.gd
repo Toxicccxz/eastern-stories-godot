@@ -132,7 +132,7 @@ func configure(data: Dictionary) -> void:
 			sheet.set_shader_parameter("speed", float(scatter["speed"]))
 			mist.material_override = sheet
 			add_child(mist)
-			_veils.append(sheet)
+			carry(sheet)
 			continue
 		# Water tiles sort by their own centres, which change order when turning.
 		sheet.render_priority = 1 + _veils.size()
@@ -146,7 +146,11 @@ func configure(data: Dictionary) -> void:
 		sheet.set_shader_parameter("morning", float(scatter.get("morning", 1.0)))
 		mist.material_override = sheet
 		add_child(mist)
-		_veils.append(sheet)
+		carry(sheet)
+
+## Give a moving surface the same wind displacement, clock and air as the mist.
+func carry(sheet: ShaderMaterial) -> void:
+	_veils.append(sheet)
 
 ## More of the same after `configure` (a room's life adds what its use calls for: VoxelLife).
 func add(data: Dictionary) -> void:
@@ -469,10 +473,10 @@ func swim(node: Node3D, tail: Node3D, centre: Vector3, radii: Vector2, rate: flo
 func bob(node: Node3D, phase: float, height: float = 0.08, roll: float = 0.05) -> void:
 	_floating.append({"node":node,"phase":phase,"height":height,"roll":roll,"base":node.position,"turn":node.rotation})
 
-## Mist (a cloud sea's billows) that drifts slowly back and forth about where it was put, up
-## to `reach` units, never leaving its bed.
-func drift(node: Node3D, phase: float, reach: float = 1.2) -> void:
-	_drifting.append({"node":node,"phase":phase,"reach":reach,"base":node.position})
+## Mist oscillates about its bed. A positive `submerge` gives a one-way
+## passage instead, sinking the whole silhouette into cloud on either end.
+func drift(node: Node3D, phase: float, reach: float = 1.2, submerge: float = 0.0) -> void:
+	_drifting.append({"node":node,"phase":phase,"reach":reach,"base":node.position,"submerge":submerge})
 
 ## Grey puffs rising from a fire's (local) point, swelling and thinning as they go.
 ## `size`: a puff's width at the start (a thread of incense smoke is thin).
@@ -813,6 +817,17 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		(turning["node"] as Node3D).rotation.y = float(turning["turn"])+clock*float(turning["speed"])
 	for mist: Dictionary in _drifting:
 		var t: float = clock*0.06+float(mist["phase"])
+		if float(mist["submerge"]) > 0.0:
+			# Set the course by the air on arrival. Later gusts should turn
+			# the vapour without swinging the whole mountain chain after it.
+			if not mist.has("course") and wind_heading.length_squared() > 0.01:
+				mist["course"] = wind_heading.normalized()
+			var course: Vector2 = mist.get("course",VoxelWind.PREVAILING)
+			var progress: float = fposmod(t/TAU+0.5,1.0)*2.0-1.0
+			var distance: float = progress*float(mist["reach"])
+			var sink: float = smoothstep(0.64,0.96,absf(progress))*float(mist["submerge"])
+			(mist["node"] as Node3D).position = mist["base"]+Vector3(course.x*distance,-sink,course.y*distance)
+			continue
 		(mist["node"] as Node3D).position = mist["base"]+Vector3(sin(t)*float(mist["reach"]),sin(t*0.7)*0.08,sin(t*0.53+1.1)*float(mist["reach"])*0.5)
 	for storm: Dictionary in _bolts:
 		var cycle: float = clock/float(storm["every"])+float(storm["phase"])

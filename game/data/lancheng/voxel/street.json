@@ -1,48 +1,60 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 20.2,
+  "detailed_people": true,
   "note": "白石街 (native:lancheng/white_gate … street_top; 第十章 B): the town where the wind stops — a white island under a pale sky with the cloud sea below its lip; round-shouldered houses of warm white plaster, slate roofs pale as the cloud, bronze bells under every eave and strings of small bells across the street; worn white slabs in rows, a groove trodden down the middle; moss on the lee of every wall, verdigris streaks under the bells; the 铃匠's open yard with the anvil and a bell half cast, the 萧家 yard shut and swept, its hook bright; the 风铃阁's three-eaved front at the top. No chimney anywhere: 不食人间烟火.",
   "edge": {
-    "minimum_margin": 32,
-    "maximum_margin": 96,
-    "depth": 3.2,
-    "top": "c8c2ae",
-    "bottom": "a8a290",
+    "minimum_margin": 16,
+    "maximum_margin": 60,
+    "depth": 2.6,
+    "top": "92aa91",
+    "bottom": "596a80",
     "strata": [
-      "e2d6bc",
-      "d8ccb0",
-      "eadfca"
+      "9ea9a6",
+      "8b9898",
+      "c6c6b3"
     ]
   },
   "cliffs": {
     "kinds": [
       "cliff"
     ],
-    "low": 0.6,
-    "high": 2.4,
+    "low": 0.26,
+    "high": 1.85,
     "rise": 160,
-    "step": 0.5,
-    "rough": 0.4,
+    "step": 0.29,
+    "rough": 0.32,
     "keep": 128,
     "trim": [
       "cliff"
     ],
-    "grooves": 0.1,
+    "grooves": 0.18,
     "strata": [
-      "e2d6bc",
-      "d8ccb0",
-      "eadfca",
-      "ccbea0",
-      "f0e6d2"
+      "909893",
+      "9ca5a1",
+      "b2b5a4",
+      "ccc3aa",
+      "9ca997"
     ],
     "tops": [
-      "a8b08a",
-      "b4ba94",
-      "9ca480"
+      "acbba1",
+      "a1b193",
+      "d3c8ae",
+      "a2b3a9"
     ],
-    "south_rise": 0.6,
+    "south_rise": 0.28,
     "areas": [],
-    "lifts": []
+    "lifts": [
+      {
+        "rect": [
+          530,
+          1570,
+          750,
+          1790
+        ],
+        "by": -2
+      }
+    ]
   },
   "exit_trails": {
     "lancheng.street_top.north": {
@@ -57,7 +69,7 @@
       "style": "slabs",
       "lengths": [
         2,
-        3
+        4
       ],
       "depths": [
         1,
@@ -65,52 +77,52 @@
       ],
       "cracks": 0.14,
       "broken": 0.06,
-      "sunk": 0.04,
-      "tufts": 0.08,
+      "sunk": 0.019,
+      "tufts": 0.07,
       "stones": [
-        "e8e0cc",
-        "f0e8d6",
-        "ddd4be",
-        "e4dac4"
+        "b1bdb8",
+        "c6c5b8",
+        "c2beb0",
+        "cbcdba"
       ],
       "worn": [
-        "f4eee0",
-        "ece4d0"
+        "e7ddcc",
+        "d4c2a7"
       ],
-      "bed": "a8a088",
-      "joint": 0.05,
-      "mud": "b8b098",
-      "crack": "9a927c",
+      "bed": "818780",
+      "joint": 0.026,
+      "mud": "969880",
+      "crack": "8a8170",
       "note": "white slabs in rows, worn smooth, moss in the joints on the lee side"
     },
     "street": {
       "style": "slabs",
       "lengths": [
         2,
-        3
+        4
       ],
       "depths": [
         1,
-        1
+        2
       ],
       "cracks": 0.1,
       "broken": 0.04,
-      "sunk": 0.06,
-      "tufts": 0.04,
+      "sunk": 0.019,
+      "tufts": 0.031,
       "stones": [
-        "f0e8d6",
-        "e8e0cc",
-        "f6f0e2",
-        "e0d8c2"
+        "e2d6c4",
+        "d9cdb1",
+        "e5dbc0",
+        "e6ddca"
       ],
       "worn": [
-        "faf6ec",
-        "f2ecdc"
+        "e7ddcc",
+        "d4c2a7"
       ],
-      "bed": "a8a088",
-      "joint": 0.045,
-      "mud": "b8b098",
-      "crack": "9a927c",
+      "bed": "818780",
+      "joint": 0.026,
+      "mud": "969880",
+      "crack": "8a8170",
       "note": "the street's middle, a shallow groove walked into it"
     },
     "floor_yard": {
@@ -128,6 +140,14 @@
         "8aa08a"
       ],
       "note": "the yards swept to the stone; in the bellsmith's, green copper filings in the corners"
+    },
+    "boundary": {
+      "colors": [
+        "889882",
+        "879681",
+        "9aa28d",
+        "87a08d"
+      ]
     }
   },
   "ground_tints": {
@@ -145,8 +165,9 @@
     "grass_density": 0.35,
     "density": {
       "town_ground": 0.05,
-      "street": 0.0,
-      "floor_yard": 0.08
+      "street": 0,
+      "floor_yard": 0.08,
+      "boundary": 0.16
     },
     "flower_threshold": 0.35,
     "blossom_trees": 0.15,
@@ -156,11 +177,12 @@
       "pine"
     ],
     "tree_kinds": [],
-    "tree_chance": 0.0,
+    "tree_chance": 0,
     "tree_spacing": 120,
-    "cliff_tufts": 0.16,
-    "cliff_flowers": 0.08,
-    "cliff_trees": 0.04,
+    "cliff_tufts": 0.17,
+    "cliff_flowers": 0.11,
+    "cliff_trees": 0.019,
+    "eave_clearance": 62,
     "cliff_tree_types": [
       "pine",
       "plum"
@@ -170,8 +192,12 @@
       "d8ccb0",
       "eadfca"
     ],
-    "wind": 0.35,
-    "butterflies": 0
+    "wind": 0.47,
+    "butterflies": 0,
+    "prevailing": [
+      -0.92,
+      0.39
+    ]
   },
   "ambience": {
     "birds": [
@@ -182,7 +208,7 @@
         ],
         "radius": 420,
         "count": 3,
-        "height": 9,
+        "height": 5,
         "size": 0.7,
         "color": "f0f0f0",
         "note": "white birds riding the wind round the island"
@@ -191,29 +217,65 @@
     "dust": [
       {
         "rect": [
-          0,
-          1500,
-          1280,
-          1696
+          360,
+          410,
+          955,
+          1568
         ],
-        "count": 26,
-        "color": "f4f2ec",
+        "count": 45,
         "size": [
-          1.6,
-          0.2,
-          0.8
+          0.047,
+          0.028,
+          0.07
         ],
-        "alpha": 0.16,
+        "color": "fff7d8",
         "height": [
-          0.0,
-          1.0
+          0.28,
+          3.7
         ],
+        "follows_wind": true,
         "wind": [
-          0.08,
-          -0.04
+          0.26,
+          0.1
+        ]
+      }
+    ],
+    "fall": [
+      {
+        "rect": [
+          351,
+          370,
+          949,
+          1428
         ],
-        "day": true,
-        "note": "the cloud lapping at the island's south lip below the gate"
+        "colors": [
+          "ffc4c6",
+          "eeafb5",
+          "f7d5c2"
+        ],
+        "height": 4.2,
+        "count": 82,
+        "wind": [
+          -0.08,
+          0.15
+        ]
+      }
+    ],
+    "gulls": [
+      {
+        "at": [
+          574,
+          1190
+        ],
+        "radii": [
+          640,
+          578
+        ],
+        "count": 2,
+        "crane": true,
+        "height": 5.6,
+        "size": 1.04,
+        "note": "美术增补：丹顶鹤绕过门外的石崖。"
       }
     ]
   },
@@ -229,16 +291,16 @@
       "portals": [],
       "note": "a white house west of the gate square",
       "construction": "plaster",
-      "wall": "ece2cc",
-      "timber": "8a6a50",
-      "posts": "8a6a50",
-      "roof": "b8bcc0",
-      "roof_tiles": "slate",
+      "wall": "e0d6c1",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "59868b",
+      "roof_tiles": "swept_slate",
       "height": 2.8,
       "roof_form": "hip",
       "ridge": "x",
       "rise": 1.2,
-      "overhang": 0.6,
+      "overhang": 1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -251,15 +313,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "6a8a6a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -280,16 +342,16 @@
       "portals": [],
       "note": "and east of it",
       "construction": "plaster",
-      "wall": "efe6d2",
-      "timber": "7a5e48",
-      "posts": "8a6a50",
-      "roof": "c4c4bc",
-      "roof_tiles": "slate",
+      "wall": "d6d7c9",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "638e92",
+      "roof_tiles": "swept_slate",
       "height": 3.2,
       "roof_form": "gable",
       "ridge": "x",
       "rise": 1.4,
-      "overhang": 0.6,
+      "overhang": 1.1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -302,15 +364,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "7a9a7a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -331,16 +393,16 @@
       "portals": [],
       "note": "a low one where the street bends",
       "construction": "plaster",
-      "wall": "e6dcc4",
-      "timber": "946e52",
-      "posts": "8a6a50",
-      "roof": "aeb4b8",
-      "roof_tiles": "slate",
+      "wall": "e8d6b6",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "557e87",
+      "roof_tiles": "swept_slate",
       "height": 2.6,
       "roof_form": "hip",
       "ridge": "x",
       "rise": 1.1,
-      "overhang": 0.6,
+      "overhang": 1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -353,15 +415,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "5a7a5a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -382,16 +444,16 @@
       "portals": [],
       "note": "a house in the first bend, a 歇山 roof",
       "construction": "plaster",
-      "wall": "f2ead8",
-      "timber": "8a6a50",
-      "posts": "8a6a50",
-      "roof": "c8c0b4",
-      "roof_tiles": "slate",
+      "wall": "e0d6c1",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "75a29b",
+      "roof_tiles": "swept_slate",
       "height": 3.4,
       "roof_form": "xieshan",
       "ridge": "x",
       "rise": 1.5,
-      "overhang": 0.6,
+      "overhang": 1.1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -404,15 +466,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "6a8a6a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -433,16 +495,16 @@
       "portals": [],
       "note": "a house with a loom in its window (lived-in, smokeless)",
       "construction": "plaster",
-      "wall": "e8dcc0",
-      "timber": "7a5e48",
-      "posts": "8a6a50",
-      "roof": "b4b8b0",
-      "roof_tiles": "slate",
-      "height": 3.0,
+      "wall": "d6d7c9",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "507680",
+      "roof_tiles": "swept_slate",
+      "height": 3,
       "roof_form": "gable",
       "ridge": "x",
       "rise": 1.3,
-      "overhang": 0.6,
+      "overhang": 1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -455,15 +517,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "7a9a7a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -484,16 +546,16 @@
       "portals": [],
       "note": "a house above the bellsmith's lane",
       "construction": "plaster",
-      "wall": "ede4cf",
-      "timber": "946e52",
-      "posts": "8a6a50",
-      "roof": "bcc0c4",
-      "roof_tiles": "slate",
+      "wall": "e8d6b6",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "688e95",
+      "roof_tiles": "swept_slate",
       "height": 2.9,
       "roof_form": "hip",
       "ridge": "x",
       "rise": 1.2,
-      "overhang": 0.6,
+      "overhang": 1.1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -506,15 +568,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "5a7a5a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -535,16 +597,16 @@
       "portals": [],
       "note": "a house by the 萧家 lane",
       "construction": "plaster",
-      "wall": "e2d8c0",
-      "timber": "8a6a50",
-      "posts": "8a6a50",
-      "roof": "c0bcb0",
-      "roof_tiles": "slate",
+      "wall": "e0d6c1",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "4e7b86",
+      "roof_tiles": "swept_slate",
       "height": 3.1,
       "roof_form": "gable",
       "ridge": "x",
       "rise": 1.4,
-      "overhang": 0.6,
+      "overhang": 1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -557,15 +619,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "6a8a6a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.35,
-        "color": "a8b098",
-        "share": 0.4
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.1,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -589,13 +651,13 @@
       "wall": "ece2cc",
       "timber": "7a5e48",
       "posts": "8a6a50",
-      "roof": "b8bcc0",
-      "roof_tiles": "slate",
+      "roof": "568079",
+      "roof_tiles": "swept_slate",
       "height": 2.6,
       "roof_form": "shed",
       "ridge": "x",
       "rise": 0.8,
-      "overhang": 0.6,
+      "overhang": 1.1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -637,16 +699,16 @@
       "portals": [],
       "note": "the 萧家 house, its door shut twenty years",
       "construction": "plaster",
-      "wall": "efe6d2",
-      "timber": "946e52",
-      "posts": "8a6a50",
-      "roof": "c4c4bc",
-      "roof_tiles": "slate",
+      "wall": "e8d6b6",
+      "timber": "784339",
+      "posts": "884533",
+      "roof": "587482",
+      "roof_tiles": "swept_slate",
       "height": 3.2,
       "roof_form": "gable",
       "ridge": "x",
       "rise": 1.4,
-      "overhang": 0.6,
+      "overhang": 1,
       "eave_lift": 0.35,
       "foundation": 0.4,
       "plinth": [
@@ -659,15 +721,15 @@
       "doorway": "shut",
       "goods": "none",
       "bells": true,
-      "bell": "5a7a5a",
+      "bell": "dfaa5a",
       "worn": 0.15,
       "damp": {
-        "height": 0.5,
-        "color": "98a888",
-        "share": 0.6
+        "height": 0.64,
+        "color": "6e9381",
+        "share": 0.45
       },
       "cracks": 0.2,
-      "foot_weeds": 0.15,
+      "foot_weeds": 0.25,
       "weed_colors": [
         "8a9c78",
         "9cae86",
@@ -676,7 +738,15 @@
       "windows": {
         "style": "lattice",
         "share": 0.4
-      }
+      },
+      "doors": [
+        [
+          1120,
+          640
+        ]
+      ],
+      "height_marks": "尘",
+      "doorway_width": 2
     },
     {
       "rect": [
@@ -690,16 +760,16 @@
       ],
       "note": "the 风铃阁 (street_top: 一座三层的木阁，檐角一层一层翘上去，每一层的檐下都挂满了铃): timber over a white plinth, three eaves, bells under every one, the old board 风铃阁",
       "construction": "timber",
-      "wall": "a8805a",
-      "timber": "6a4a34",
-      "posts": "7a3a2a",
-      "roof": "8a8c88",
-      "roof_tiles": "slate",
-      "height": 6.2,
+      "wall": "a15337",
+      "timber": "632922",
+      "posts": "842c21",
+      "roof": "376778",
+      "roof_tiles": "swept_slate",
+      "height": 6.9,
       "roof_form": "xieshan",
       "ridge": "x",
-      "rise": 2.2,
-      "overhang": 1.0,
+      "rise": 1.8,
+      "overhang": 1.5,
       "eave_lift": 0.7,
       "foundation": 0.8,
       "plinth": [
@@ -718,16 +788,23 @@
       "eave_tiles": true,
       "ridge_tips": true,
       "corner_beasts": "6a8a6a",
-      "skirt": 3.2,
-      "skirt_depth": 1.0,
+      "skirt": 3.15,
+      "skirt_depth": 1.16,
       "worn": 0.2,
       "signboard": {
         "text": "风铃阁",
-        "width": 2.2,
-        "letters": "e8dcb0",
+        "width": 2.88,
+        "letters": "e8dcb0:glow",
         "frame": "6a8a6a",
-        "board": "3a3028"
-      }
+        "board": "243439",
+        "mount": "porch",
+        "y": 2.29,
+        "height": 0.84,
+        "pixel_size": 0.0115
+      },
+      "skirts": [
+        5
+      ]
     }
   ],
   "props": [
@@ -737,21 +814,32 @@
         640,
         1656
       ],
-      "height": 3.4,
+      "height": 4.35,
       "opening": 128,
-      "note": "the 白石门: an arch of one white stone between its piers (门洞是圆的)"
+      "note": "the 白石门: an arch of one white stone between its piers (门洞是圆的)",
+      "moon": true,
+      "occludes": true,
+      "colors": [
+        "ece2c9",
+        "acbea8",
+        "86a49f"
+      ],
+      "frieze": "8b9e88"
     },
     {
       "kind": "cloud_sea",
       "at": [
         640,
-        1760
+        880
       ],
       "size": [
-        1280,
-        120
+        5120,
+        5888
       ],
-      "note": "the cloud below the island's south lip"
+      "note": "美术增补：云海托住漂移的城，低处群山从云隙间掠过。",
+      "undercast": true,
+      "atlas": false,
+      "elevation": -3.6
     },
     {
       "kind": "far_peak",
@@ -760,12 +848,15 @@
         1740
       ],
       "size": [
-        160,
-        60
+        270,
+        220
       ],
-      "height": 3.0,
+      "height": 3,
       "haze": true,
-      "note": "the mountains far below — where the town stopped today"
+      "note": "the mountains far below — where the town stopped today",
+      "receding": true,
+      "atlas": false,
+      "elevation": -4.35
     },
     {
       "kind": "far_peak",
@@ -774,11 +865,14 @@
         1730
       ],
       "size": [
-        200,
-        60
+        270,
+        220
       ],
       "height": 3.6,
-      "haze": true
+      "haze": true,
+      "receding": true,
+      "atlas": false,
+      "elevation": -4.35
     },
     {
       "kind": "lantern_string",
@@ -795,9 +889,13 @@
         ]
       ],
       "bells": true,
-      "spacing": 0.5,
+      "spacing": 0.54,
       "sag": 0.4,
-      "note": "bells strung across the gate square"
+      "note": "bells strung across the gate square",
+      "chimes": "mixed",
+      "cord": "ae4b33",
+      "metal": "c4934e",
+      "occludes": true
     },
     {
       "kind": "lantern_string",
@@ -805,7 +903,7 @@
         [
           400,
           1200,
-          3.0
+          3
         ],
         [
           656,
@@ -814,26 +912,34 @@
         ]
       ],
       "bells": true,
-      "spacing": 0.5,
-      "sag": 0.35
+      "spacing": 0.54,
+      "sag": 0.35,
+      "chimes": "mixed",
+      "cord": "ae4b33",
+      "metal": "c4934e",
+      "occludes": true
     },
     {
       "kind": "lantern_string",
       "points": [
         [
-          480,
-          700,
-          3.0
+          454,
+          773,
+          3.3
         ],
         [
-          752,
-          920,
-          3.2
+          756,
+          876,
+          3.1
         ]
       ],
       "bells": true,
-      "spacing": 0.5,
-      "sag": 0.45
+      "spacing": 0.54,
+      "sag": 0.45,
+      "chimes": "mixed",
+      "cord": "ae4b33",
+      "metal": "c4934e",
+      "occludes": true
     },
     {
       "kind": "lantern_string",
@@ -841,7 +947,7 @@
         [
           880,
           616,
-          3.0
+          3
         ],
         [
           1040,
@@ -850,49 +956,55 @@
         ]
       ],
       "bells": true,
-      "spacing": 0.45,
+      "spacing": 0.54,
       "sag": 0.3,
-      "note": "the 萧家 lane"
+      "note": "the 萧家 lane",
+      "chimes": "mixed",
+      "cord": "ae4b33",
+      "metal": "c4934e",
+      "occludes": true
     },
     {
       "kind": "lantern_string",
       "points": [
         [
-          480,
-          200,
-          4.0
+          495,
+          244,
+          3.08
         ],
         [
-          800,
-          200,
-          4.0
+          780,
+          244,
+          3.08
         ]
       ],
-      "paper": "f0e0a8:glow",
-      "spacing": 1.1,
+      "paper": "ffcc7d:glow",
+      "spacing": 1.6,
       "sag": 0.3,
       "night": 1.2,
-      "note": "风灯: pale lamps under the 风铃阁's eave, the street's only lights at night"
+      "note": "风灯: pale lamps under the 风铃阁's eave, the street's only lights at night",
+      "silk": true
     },
     {
       "kind": "lantern_string",
       "points": [
         [
-          448,
-          1500,
-          2.6
+          430,
+          1480,
+          2.83
         ],
         [
-          832,
-          1500,
-          2.6
+          854,
+          1480,
+          3.1
         ]
       ],
-      "paper": "f0e0a8:glow",
-      "spacing": 1.4,
+      "paper": "ffcc7d:glow",
+      "spacing": 1.6,
       "sag": 0.25,
-      "night": 1.0,
-      "note": "and over the gate square"
+      "night": 1,
+      "note": "and over the gate square",
+      "silk": true
     },
     {
       "kind": "stains",
@@ -962,6 +1074,65 @@
         "faf6ec"
       ],
       "note": "the groove worn down the street's middle"
+    },
+    {
+      "kind": "far_peak",
+      "at": [
+        60,
+        470
+      ],
+      "size": [
+        310,
+        246
+      ],
+      "height": 3.6,
+      "receding": true,
+      "atlas": false,
+      "elevation": -4.35
+    },
+    {
+      "kind": "far_peak",
+      "at": [
+        1300,
+        1040
+      ],
+      "size": [
+        310,
+        246
+      ],
+      "height": 3.6,
+      "receding": true,
+      "atlas": false,
+      "elevation": -4.35
+    },
+    {
+      "kind": "far_peak",
+      "at": [
+        780,
+        -195
+      ],
+      "size": [
+        310,
+        246
+      ],
+      "height": 3.6,
+      "receding": true,
+      "atlas": false,
+      "elevation": -4.35
+    },
+    {
+      "kind": "cloud_sea",
+      "at": [
+        640,
+        1680
+      ],
+      "size": [
+        1420,
+        460
+      ],
+      "vapour": true,
+      "atlas": false,
+      "elevation": -0.4
     }
   ],
   "actors": {
@@ -969,5 +1140,70 @@
       "coat": "f0ece2",
       "note": "岚城人: white, sleeves lifting in the wind"
     }
+  },
+  "light": {
+    "sky": {
+      "dawn": "dfaabc",
+      "day": "87bcca",
+      "dusk": "cb819f",
+      "night": "272858",
+      "midnight": "101732"
+    },
+    "ambient": {
+      "dawn": "98a8cd",
+      "day": "8faaca",
+      "dusk": "a382b5",
+      "night": "6075ad",
+      "midnight": "4e5990"
+    },
+    "ambient_energy": {
+      "dawn": 0.54,
+      "day": 0.78,
+      "dusk": 0.52,
+      "night": 0.45,
+      "midnight": 0.37
+    },
+    "sun": {
+      "dawn": "ffd5ae",
+      "day": "ffedcc",
+      "dusk": "ffab76",
+      "night": "abbfff",
+      "midnight": "8d99dc"
+    },
+    "sun_energy": {
+      "dawn": 0.72,
+      "day": 0.81,
+      "dusk": 0.81,
+      "night": 0.45,
+      "midnight": 0.3
+    },
+    "window_glow": 1.42,
+    "lamp_glow": 1.3,
+    "bloom": {
+      "intensity": 0.39,
+      "strength": 0.68,
+      "threshold": 1.06,
+      "bloom": 0.03
+    }
+  },
+  "sunbreaks": {
+    "rect": [
+      -220,
+      -270,
+      1750,
+      2250
+    ],
+    "axis": [
+      -0.92,
+      0.39
+    ],
+    "shade": "525384",
+    "amount": 0.16,
+    "flecks": 0.09
+  },
+  "wall_height": 2.4,
+  "palette": {
+    "wall": "ddd4bf",
+    "timber": "684330"
   }
 }

@@ -1553,6 +1553,7 @@
                 {
                   "look": {
                     "kind": "temple_bell",
+                    "cast": "rough",
                     "frame": "8a7a5a",
                     "colors": [
                       "6a8a6a",
@@ -1832,6 +1833,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -1861,6 +1863,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -1891,6 +1894,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -1920,6 +1924,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -1950,6 +1955,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -1982,6 +1988,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2015,6 +2022,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2044,6 +2052,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2074,6 +2083,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2106,6 +2116,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2139,6 +2150,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2168,6 +2180,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2198,6 +2211,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2230,6 +2244,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2263,6 +2278,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2295,6 +2311,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2328,6 +2345,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2360,6 +2378,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2393,6 +2412,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "5a4a3a",
                 "colors": [
                   "4a4a3a",
@@ -2425,6 +2445,7 @@
             {
               "look": {
                 "kind": "temple_bell",
+                "cast": "finished",
                 "frame": "8a3226",
                 "colors": [
                   "d8b860",
@@ -2457,7 +2478,8 @@
             "岚翁's cushion and low table",
             {
               "look": {
-                "kind": "prayer_cushion"
+                "kind": "prayer_cushion",
+                "desk": true
               }
             }
           ],
@@ -2474,7 +2496,8 @@
             "an old shelf of books, wind-dried",
             {
               "look": {
-                "kind": "shelf"
+                "kind": "bookcase",
+                "wood": "54342a"
               }
             }
           ]
@@ -2822,6 +2845,7 @@
                 {
                   "look": {
                     "kind": "whirl",
+                    "traces": true,
                     "until": {
                       "all": [
                         {
@@ -2863,6 +2887,7 @@
                 {
                   "look": {
                     "kind": "whirl",
+                    "traces": true,
                     "calm": true,
                     "present": {
                       "all": [
@@ -2898,7 +2923,9 @@
                 "a stone lantern",
                 {
                   "look": {
-                    "kind": "stone_lantern"
+                    "kind": "stone_lantern",
+                    "height": 2.15,
+                    "tie": "deck_west"
                   }
                 }
               ],
@@ -2910,7 +2937,9 @@
                 736,
                 {
                   "look": {
-                    "kind": "stone_lantern"
+                    "kind": "stone_lantern",
+                    "height": 2.15,
+                    "tie": "deck_east"
                   }
                 }
               ],
@@ -2923,7 +2952,9 @@
                 "the stair's head, a stone post either side",
                 {
                   "look": {
-                    "kind": "stone_lantern"
+                    "kind": "stone_lantern",
+                    "height": 2.15,
+                    "tie": "stair_west"
                   }
                 }
               ],
@@ -2935,7 +2966,9 @@
                 992,
                 {
                   "look": {
-                    "kind": "stone_lantern"
+                    "kind": "stone_lantern",
+                    "height": 2.15,
+                    "tie": "stair_east"
                   }
                 }
               ]

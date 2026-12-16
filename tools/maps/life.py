@@ -34,7 +34,7 @@ COUNTERS = {'counter', 'shop_counter'}
 # Voxel config props that stand in a doorway (no piece within reach of them) or hang on a wall
 # (nothing tall leant in front of them); flat floor things (rugs, runners, straw) a piece may cover.
 DOORWAYS = {'closed_door', 'red_door', 'curtain', 'silk_curtain'}
-FLAT = {'rug', 'runner', 'straw_patch', 'stains', 'stairwell', 'drop', 'light_shaft', 'sun_flecks'}
+FLAT = {'rug', 'runner', 'straw_patch', 'stains', 'stairwell', 'drop', 'light_shaft', 'sun_flecks', 'cloud_sea'}
 # Clear round what the player walks to or through (px beyond its box).
 CLEAR = 40
 
