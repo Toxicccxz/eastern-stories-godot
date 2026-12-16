@@ -1139,6 +1139,9 @@ func _brazier(w: float) -> void:
 ## they lie, the faint shimmer of water through it (`shimmer`: 好似水波的微光), and `peaks`
 ## ([[x, z, height, radius], ...] units from its middle) of far rock standing out of it.
 func _cloud_sea(w: float, d: float) -> void:
+	if data.get("undercast",false) or data.get("vapour",false):
+		preload("res://presentation/voxel/props/voxel_cloudscape.gd").clouds(root,ambience,data,w,d)
+		return
 	var mist: Array = _colors("colors",["e6ecef","d6dfe4","f2f5f6"])
 	var drifting := Node3D.new()
 	root.add_child(drifting)
@@ -1179,17 +1182,23 @@ func _cloud_sea(w: float, d: float) -> void:
 ## sword has its hand, only the ring the wind wore into the stone and the cord's frayed end lying on it.
 func _whirl(w: float, d: float) -> void:
 	var radius: float = minf(w,d)*0.5
-	var worn: String = String(data.get("worn","f6f2e6"))
-	for i: int in 14:
-		var a: float = i*TAU/14.0
-		s.tilted_box(root,Vector3(cos(a)*radius*0.9,0.015,sin(a)*radius*0.9),Vector3(radius*0.46,0.03,0.16),worn,Vector3(0,-a,0))
-	if data.get("calm",false):
+	var still: bool = data.get("calm",false)
+	var turning: Node3D = root if still else Node3D.new()
+	if not still:
+		root.add_child(turning)
+	if data.get("traces",false):
+		const Vortex = preload("res://presentation/voxel/props/voxel_vortex.gd")
+		Vortex.new().build(root,turning,ambience,radius,data)
+	else:
+		var worn: String = String(data.get("worn","f6f2e6"))
+		for i: int in 14:
+			var a: float = i*TAU/14.0
+			s.tilted_box(root,Vector3(cos(a)*radius*0.9,0.015,sin(a)*radius*0.9),Vector3(radius*0.46,0.03,0.16),worn,Vector3(0,-a,0))
+	if still:
 		s.tilted_box(root,Vector3(radius*0.3,0.04,-radius*0.2),Vector3(0.42,0.03,0.05),String(data.get("wrap","e8a888")),Vector3(0,0.6,0))
 		return
 	var mist: Array = _colors("colors",["eef2f4","e2e8ec","f8fafa"])
-	var turning := Node3D.new()
-	root.add_child(turning)
-	var rings: int = int(data.get("rings",11))
+	var rings: int = 0 if data.get("traces",false) else int(data.get("rings",11))
 	for ring: int in rings:
 		var r: float = radius*(0.45+ring*0.09)
 		var y: float = 0.25+ring*0.42
@@ -1222,6 +1231,9 @@ func _whirl(w: float, d: float) -> void:
 ## (`platform`: 虹台), a tall pillar in the terrace's middle (`pillar`: its height), or a white
 ## tower of storeys on its summit (`tower`: ladder2.c 山顶上矗立著一座雄伟的白色楼阁).
 func _far_peak(w: float, d: float) -> void:
+	if data.get("receding",false):
+		preload("res://presentation/voxel/props/voxel_cloudscape.gd").ridge(root,ambience,data,w,d)
+		return
 	var haze: String = ":haze" if data.get("haze",false) else ""
 	var slopes: Array = _colors("colors",["9fb1bb","a9bac3","b4c4cc","95a7b2"])
 	var height: float = float(data.get("height",9.0))

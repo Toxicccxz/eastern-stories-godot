@@ -13,6 +13,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	s = shapes
 	root = parent
 	match String(data["kind"]):
+		"wind_screen":
+			_transom(w,data)
 		"curtain":
 			s.box(root,Vector3(0,2.85,0),Vector3(w,0.12,0.12),"77583b")
 			for side: float in [-1,1]:
@@ -615,6 +617,40 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## High lattice lights. The paper is thin enough to read as backlit even
+## when an eave or a row of suspended bells shades the lower wall.
+func _transom(w: float, data: Dictionary) -> void:
+	var wood: String = data["frame"]
+	var trim: String = data["trim"]
+	var gilt: String = data["gilt"]
+	var bays: int = int(data["bays"])
+	var step: float = w/bays
+	for i: int in bays+1:
+		var x := step*i-w*0.5
+		s.box(root,Vector3(x,2.04,0.08),Vector3(0.18,4.12,0.22),wood)
+		for y: float in [0.28,2.42,3.85]:
+			s.box(root,Vector3(x,y,0.10),Vector3(0.25,0.12,0.31),gilt)
+		if i==bays:
+			break
+		var mid := x+step*0.5
+		s.box(root,Vector3(mid,3.18,0.075),Vector3(step-0.18,1.08,0.07),String(data["paper"])+":glow")
+		for y: float in [2.63,3.73]:
+			s.box(root,Vector3(mid,y,0.16),Vector3(step-0.09,0.11,0.08),wood)
+		for col: int in 5:
+			s.box(root,Vector3(mid+(col-2)*(step-0.12)/6.0,3.18,0.14),Vector3(0.046,1.04,0.06),wood)
+		for y: float in [2.88,3.48]:
+			s.box(root,Vector3(mid,y,0.18),Vector3(step-0.18,0.045,0.058),wood)
+		s.tilted_box(root,Vector3(mid,3.18,0.23),Vector3(0.48,0.48,0.08),trim,Vector3(0,0,PI/4))
+		s.tilted_box(root,Vector3(mid,3.18,0.29),Vector3(0.23,0.23,0.06),gilt,Vector3(0,0,PI/4))
+	for y: float in [0.48,2.45,3.92]:
+		s.box(root,Vector3(0,y,0.13),Vector3(w,0.23,0.25),trim)
+		s.box(root,Vector3(0,y-0.05,0.273),Vector3(w,0.037,0.044),gilt)
+	if data.get("hook",false):
+		s.box(root,Vector3(0,1.77,0.13),Vector3(0.29,0.47,0.11),wood)
+		s.box(root,Vector3(0,1.73,0.24),Vector3(0.096,0.21,0.14),gilt)
+		s.box(root,Vector3(0,1.63,0.37),Vector3(0.07,0.076,0.28),gilt)
+		s.box(root,Vector3(0,1.71,0.5),Vector3(0.07,0.21,0.07),gilt)
 
 ## Staggered, broken groups of strokes. The dark bevel below each pale gouge
 ## catches the flicker from the lamp. The actual words are read by inspecting it.

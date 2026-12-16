@@ -554,6 +554,18 @@ func _incense_burner(w: float) -> void:
 
 ## 蒲团: a round straw cushion, worn through on one side.
 func _cushion(w: float) -> void:
+	if data.get("desk",false):
+		# A low reader's desk and a single mat share the furnished bay.
+		for x: float in [-0.38,0.38]:
+			s.box(root,Vector3(x*w,0.22,-0.25),Vector3(0.12,0.44,0.47),"613429")
+		s.box(root,Vector3(0,0.47,-0.25),Vector3(w,0.095,0.55),"9b5732")
+		for i: int in 2:
+			s.tilted_box(root,Vector3((i-0.5)*0.27,0.554,-0.24),Vector3(0.27,0.055,0.34),"e8d699",Vector3(0,0,(0.5-i)*0.22))
+		s.shard(root,Vector3(0.14,0.62,-0.29),Vector3(0.17,0.12,0.15),"f2e8cd",3)
+		s.box(root,Vector3(-0.45,0.56,-0.2),Vector3(0.23,0.09,0.34),"4d796d")
+		s.box(root,Vector3(0,0.073,0.27),Vector3(w*0.45,0.14,0.48),"be9150")
+		s.box(root,Vector3(0,0.151,0.27),Vector3(w*0.36,0.026,0.4),"e0b86c")
+		return
 	for ring: int in 3:
 		var span: float = w*(1.0-ring*0.22)
 		s.box(root,Vector3(0,0.05+ring*0.04,0),Vector3(span,0.08,span*0.92),["8f7a4c","a28b58","b39b65"][ring])
@@ -841,6 +853,10 @@ func _pagoda(w: float, d: float) -> void:
 func _temple_bell(w: float, d: float) -> void:
 	var frame: String = String(data.get("frame","8a3226"))
 	var bronze: Array = data.get("colors",["5a5a3a","6a6844","4a4a32"])
+	if data.has("cast"):
+		const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+		Chimes.foundry(s,root,data,w,d)
+		return
 	var bell: float = minf(w,1.4)
 	for x: float in [-w/2+0.12,w/2-0.12]:
 		s.box(root,Vector3(x,1.35,0),Vector3(0.18,2.7,0.18),frame)

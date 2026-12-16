@@ -820,11 +820,14 @@ func _lantern_string() -> void:
 	var paper: String = String(data.get("paper","d8452f:glow"))
 	# Hung by hand, not by rule: by the string's place each span sags its own amount, the
 	# lanterns are not evenly spaced, one or two are missing, their paper not quite one red.
-	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position)
 	var spacing: float = float(data.get("spacing",0.9))
 	# `bells`: wind bells instead of lanterns (`metal` their bronze), and no lamp.
 	var bells: bool = data.get("bells",false)
 	var metal: String = String(data.get("metal","6a8a6a"))
+	var chimes: String = String(data.get("chimes","")) if bells else ""
+	var silk: bool = data.has("posts") or data.get("silk",false)
+	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position if chimes.is_empty() else root.position+ends[0])
+	var pins := PackedVector3Array()
 	for i: int in ends.size()-1:
 		var a: Vector3 = ends[i]
 		var b: Vector3 = ends[i+1]
@@ -832,15 +835,26 @@ func _lantern_string() -> void:
 		var count: int = maxi(1,floori(length/(spacing*vary.randf_range(0.85,1.2))))
 		var sag: float = float(data.get("sag",0.35))*vary.randf_range(0.75,1.3)
 		var last: Vector3 = a
+		if chimes=="bronze":
+			# A slender beam supports the row. Its cord hangs below on ties.
+			var beam := Basis.looking_at(b-a).scaled_local(Vector3(0.11,0.13,length))
+			s._instance(root,Transform3D(beam,(a+b)*0.5+Vector3.UP*0.062),"623a27",s.cube)
 		for j: int in count+1:
 			var t: float = clampf(float(j)/count+(vary.randf_range(-0.12,0.12)/count if j>0 and j<count else 0.0),0.0,1.0)
 			var at: Vector3 = a.lerp(b,t)-Vector3(0,sin(t*PI)*sag,0)
-			if data.has("posts") and j > 0:
+			if (silk or not chimes.is_empty()) and j>0:
 				var wire := Basis.looking_at(at-last).scaled_local(Vector3(0.031,0.031,last.distance_to(at)+0.008))
-				s._instance(root,Transform3D(wire,(last+at)/2),"422c28",s.cube)
+				s._instance(root,Transform3D(wire,(last+at)/2),"422c28" if chimes.is_empty() else "9f4633",s.cube)
 				last = at
-			else:
+			elif chimes.is_empty():
 				s.box(root,at,Vector3(0.04,0.04,0.04),"3d3530")
+			if not chimes.is_empty():
+				if j>0 and j<count:
+					pins.append(at)
+					if chimes=="bronze" and j%7==3:
+						var drop: float = sin(t*PI)*sag
+						s.box(root,at+Vector3.UP*drop*0.5,Vector3(0.042,drop+0.05,0.042),"ba8444")
+				continue
 			if not (j>0 and j<count and vary.randf()>=0.1):
 				continue
 			if bells:
@@ -853,7 +867,7 @@ func _lantern_string() -> void:
 				s.box(bell,Vector3(0,-0.14,0),Vector3(0.16,0.03,0.16),Shapes.tinted(metal,vary,0.08))
 				if ambience != null:
 					ambience.sway(bell,at.x+at.z,0.22)
-			elif data.has("posts"):
+			elif silk:
 				Market.silk(s,root,ambience,at,Shapes.tinted(paper,vary),vary.randf_range(0.74,0.91))
 			else:
 				var hang := Node3D.new()
@@ -876,6 +890,9 @@ func _lantern_string() -> void:
 		lamp.set_meta("night_energy",float(data.get("night",1.6)))
 		lamp.set_meta("flicker",0.08)
 		root.add_child(lamp)
+	if not pins.is_empty():
+		const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+		Chimes.hang(root,ambience,pins,chimes,1.0,String(data.get("metal","60857b")),String(data.get("cord","c7543a")))
 
 ## 条凳: a long bench of one plank on splayed legs; `cups` leaves a teacup or two on it.
 func _bench(w: float, d: float) -> void:
