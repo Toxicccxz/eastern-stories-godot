@@ -3,6 +3,7 @@ extends Node3D
 
 ## Visual geometry only. The authored TileMapLayer remains the collision authority.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Furniture = preload("res://presentation/voxel/props/voxel_furniture.gd")
 const Fixtures = preload("res://presentation/voxel/props/voxel_fixtures.gd")
 const TradeProps = preload("res://presentation/voxel/props/voxel_trade_props.gd")
@@ -323,7 +324,15 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		if prop["kind"]=="lantern_string" and prop.has("posts"):
 			strings.append(prop)
 			continue
-		_prop(prop)
+		# Mark the ice where the interaction actually is. A static atlas
+		# without bound areas needs no close-up engraving.
+		if prop.has("on_landmark"):
+			var area: Area2D = map.landmark_areas.get(StringName(prop["on_landmark"]))
+			if area != null:
+				var local := map.to_local(area.global_position)
+				_prop(prop.merged({"at":[local.x,local.y]},true))
+		else:
+			_prop(prop)
 		await breathe()
 	for data: Dictionary in pieces:
 		life.dress(data)
@@ -339,6 +348,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		_prop(look)
 		await breathe()
 	life.finish(map,terrain_cells)
+	ground.finish_planks()
 	await breathe()
 	_critters(map,layout)
 	_plant_groves()
@@ -550,6 +560,13 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		if style.get("style","")=="void":
 			continue
 		var wood: bool = kind in ["floor_wood", "floor_shop", "blocked"] and indoor
+		if wood and kind == "blocked" and style.is_empty():
+			var floor_style := _ground_style(pos,"floor_wood")
+			if floor_style.get("style","") == "planks":
+				style = floor_style
+		if wood and style.get("style","") == "planks":
+			ground.plank(cell,style.get("colors",[]))
+			continue
 		var road: bool = kind in ["town_ground", "street", "floor_yard", "rock"]
 		var wall: bool = kind in ["wall", "wall_wood", "shutter", "shop_front"]
 		var growth: float = meadow.get_noise_2d(pos.x, pos.y)
@@ -620,6 +637,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			(sites[cluster] as Array).append(cell)
 		if foliage != null and not wall and (not indoor or kind in ["grass","forest","forest_floor"]):
 			_dress_ground(cell, p, kind, growth, cells)
+	ground.finish_glacier()
 	_plant_trees(sites)
 	await breathe()
 	# Indoor floors keep their cutaway plinth. Outdoors has only the finite,
@@ -633,6 +651,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		_dress_cliffs()
 		await breathe()
 	await water.build(self,cells,cliffs,shapes,rng,breathe,ambience)
+	if water_config.has("floes") and not water.levels.is_empty():
+		Prisms.new(shapes,water.root,water_config["floes"]).floes(water.levels)
 	await breathe()
 	if foliage != null:
 		for edge_cell: Vector2i in cells:
@@ -756,6 +776,8 @@ func low_wall(at: Vector2, left: bool = false) -> bool:
 	return false
 
 func _wall_cell(into: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
+	if indoor and height>3.3 and palette.has("beam"):
+		_cornice(into,p,height,horizontal,String(palette["beam"]))
 	if _wall_rects.size() != wall_looks.size():
 		_wall_rects.clear()
 		for look: Dictionary in wall_looks:
@@ -977,6 +999,20 @@ func _brick_cornice(wall: Node3D, p: Vector3, height: float, horizontal: bool, c
 		for y: float in [0.26,0.4,height-0.57]:
 			shapes.box(wall,p+Vector3.UP*y,Vector3(0.63,0.055,0.63),stud)
 
+## The beam and its projecting timber brackets belong to the high wall,
+## so that switching sides takes them away with the wall below.
+func _cornice(walls: Node3D, p: Vector3, h: float, horizontal: bool, wood: String) -> void:
+	var beam := p+Vector3.UP*(h-0.06)
+	shapes.box(walls,beam,Vector3(0.50,0.23,0.64) if horizontal else Vector3(0.64,0.23,0.50),wood)
+	shapes.box(walls,beam-Vector3.UP*0.13,Vector3(0.50,0.033,0.58) if horizontal else Vector3(0.58,0.033,0.50),"b57944")
+	var along := p.x if horizontal else p.z
+	if posmod(roundi((along-0.25)*32),128)!=0:
+		return
+	shapes.box(walls,beam-Vector3.UP*0.33,Vector3(0.32,0.52,0.68) if horizontal else Vector3(0.68,0.52,0.32),wood)
+	shapes.box(walls,beam-Vector3.UP*0.22,Vector3(0.98,0.105,0.78) if horizontal else Vector3(0.78,0.105,0.98),"834129")
+	shapes.box(walls,beam-Vector3.UP*0.48,Vector3(0.59,0.094,0.72) if horizontal else Vector3(0.72,0.094,0.59),"b67539")
+
+
 func _interior_wall(walls: Node3D, p: Vector3, height: float, horizontal: bool) -> void:
 	# These reliefs stay within the existing wall thickness and add no obstacle.
 	shapes.box(walls,p+Vector3(0,0.16,0),Vector3(0.54,0.30,0.54),"654b38")
@@ -1049,6 +1085,8 @@ func _meadow(at: Vector2, kind: String) -> Dictionary:
 ## boulders and the odd stunted tree on the tops. The stones and trees are parented to the
 ## rock so they fade with it; grass tufts stay in the shared foliage (small, they hide nobody).
 func _dress_cliffs() -> void:
+	if cliffs.config.has("icicles"):
+		Prisms.new(shapes,cliffs.root,cliffs.config["icicles"]).fringe(cliffs)
 	var rock: Array = flora.get("outcrop_colors",["8a7b62","9b8a6d","7a6c57"])
 	var on_top: float = float(flora.get("cliff_tufts",0.18))
 	var tree_chance: float = float(flora.get("cliff_trees",0.0))

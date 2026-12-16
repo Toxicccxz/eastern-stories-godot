@@ -258,42 +258,42 @@ layout_path = "res://data/snow/voxel/inn.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -280)
-metadata/look = {"kind": "shelf"}
+metadata/look = {"kind": "shelf", "wood": "562d20", "valance": "a72e23"}
 metadata/footprint = Vector2(384, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -200)
-metadata/look = {"kind": "counter"}
+metadata/look = {"kind": "counter", "serving": "tavern"}
 metadata/footprint = Vector2(320, 16)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-304, -64)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "tea_tray", "wood": "854d32", "askew": 123}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, -64)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "dumplings", "wood": "965637", "askew": 24}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-304, 128)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "wine_jar", "wood": "713e2c", "askew": 302}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, 128)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "satchel", "wood": "975236", "askew": 91}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(176, 176)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "chicken", "wood": "854831", "askew": 62}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 176)
-metadata/look = {"kind": "table"}
+metadata/look = {"kind": "table", "set": "cleared", "wood": "744633", "askew": 555}
 metadata/footprint = Vector2(64, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]

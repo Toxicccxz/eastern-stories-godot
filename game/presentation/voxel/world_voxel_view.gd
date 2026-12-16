@@ -1141,6 +1141,8 @@ func _sync_actors(delta: float) -> void:
 			if model is Person:
 				(model as Person).limp = fall_turn(fall,felled)
 				model.rotation.z = 0.0
+			elif model is Snake and model.dragon:
+				model.set_downed(fall>=0.5)
 			else:
 				model.rotation.z = PI/2*fall_turn(fall,felled)
 			# One killed (its body is hidden) keeps its figure while its fall waits, while it
@@ -1202,6 +1204,8 @@ func _sync_actors(delta: float) -> void:
 					_falls[id] = fall
 					if model is Person:
 						(model as Person).limp = fall_turn(fall,true)
+					elif model is Snake and model.dragon:
+						model.set_downed(fall>=0.5)
 					elif model != null:
 						model.rotation.z = PI/2*fall_turn(fall,true)
 					continue
@@ -1570,6 +1574,7 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.bands = String(look.get("bands",""))
 		model.crest = String(look.get("crest",""))
 		model.rear = look.get("rear",false)
+		model.dragon = bool(look.get("dragon",false))
 		actor.add_child(model)
 	elif body_kind=="flyer":
 		model = Flyer.new()
@@ -1648,6 +1653,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 	if body_kind != "statue":
 		_looks[body.character_id] = look
 	var label_height: float = (0.55*size+0.35 if crawler else 0.4+0.9*size) if low else 2.2+float(look.get("plinth",0.5) if body_kind=="statue" else 0.0)
+	if body_kind=="snake" and model.dragon:
+		label_height = 0.98*size+0.35
 	if body_kind=="flyer":
 		label_height = float(look.get("hover",1.1))*size+0.5
 	labels[body.character_id] = _label(actor,"",label_height,int(look.get("name_font_size",36)))
@@ -2304,6 +2311,16 @@ func pick_at(at: Vector2) -> StringName:
 		var head: Vector2 = camera.unproject_position(actor.position+Vector3.UP*float(actor.get_meta("pick_height",1.85)))
 		var width: float = float(actor.get_meta("pick_width",20.0))
 		var bounds := Rect2(head-Vector2(width,8),Vector2(width*2,feet.y-head.y+16))
+		# The muzzle projects outside the body when its neck turns.
+		var model := actor.get_child(0) as Snake if actor.get_child_count() > 0 else null
+		if model != null and model.dragon:
+			var snout := model.dragon_head()
+			var face := camera.unproject_position(snout)
+			var radius := face.distance_to(camera.unproject_position(snout+camera.global_basis.x*model.scale.x*0.30))
+			var distance := at.distance_to(face)
+			if distance < radius and distance < nearest:
+				nearest = distance
+				picked = id
 		if bounds.has_point(at) and at.distance_to(head)<nearest:
 			nearest = at.distance_to(head)
 			picked = id

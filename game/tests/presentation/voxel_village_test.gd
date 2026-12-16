@@ -10,6 +10,7 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
 const TradeProps := preload("res://presentation/voxel/props/voxel_trade_props.gd")
+const Snake := preload("res://presentation/voxel/actors/voxel_snake.gd")
 ## How much of a house's floor its furniture covers at least (美术规划 §2: 地面边缘要满): 青石村 and
 ## 绮云镇's rooms stand at 11–25%, 饮风客栈二楼 at about 15%.
 const COVERED: float = 0.11
@@ -271,6 +272,8 @@ func _check_midlake(map: WorldMapController) -> void:
 	_check("skiff" in kinds and "far_peak" in kinds and "distant_figures" in kinds and kinds.count("lake_gleam") >= 2, "the boat, the mountains west, the fishermen east, the 白光 under it")
 	_check(view.geometry.ambience._blinks.size() >= 2, "lake.c: 忽的见白光一闪: it comes and goes")
 	_check(view.geometry.water.levels.size() > 10000, "the lake all round: %d cells" % view.geometry.water.levels.size())
+	var under := Vector2i(MapPlaces.zone_spot(map, &"village.lake"))
+	_check(view.geometry.water.levels.has(under), "the boat's deck replaces the tiles, water remains underneath")
 	_check(view.geometry.water._ripples.size() == 1 and not view.geometry.ambience._veils.is_empty(),
 		"the rippling water and low mist continue from the bank out to the skiff")
 	_check(float(view.layout["water"]["kinds"]["water"].get("swell", 1.0)) < 0.04, "周围静得出奇: the water lies still")
@@ -285,13 +288,37 @@ func _check_icecave(tree: SceneTree, map: WorldMapController) -> void:
 		_check(kind in kinds, "the cave has its %s" % kind)
 	_check(view.layout["ground"]["cave_floor"]["style"] == "ice" and float(view.layout["cliffs"]["roughness"]) < 0.5, "lakebottom1.c: 全都是冰, floor and walls")
 	_check(view.geometry.ambience._fish.size() >= 8, "lakebottom2.c: 顶外的小鱼游来游去")
+	for part: String in ["Glacier","FrozenFilm","DeepWater","Vault","SpiralIce","BrokenIce","LuminousFronds","Incisions"]:
+		_check(view.geometry.find_child(part,true,false) != null, "built the ice cave's %s" % part)
 	_check(view.geometry.find_children("*", "OmniLight3D", true, false).size() >= 4, "lakebottom1.c: 发光的藻类植物 are the cave's light")
 	_check(float(view.layout.get("flora", {}).get("cliff_foot_tufts", 1.0)) == 0.0, "no grass on the ice")
 	var hall: Rect2 = MapPlaces.zone_rect(map, &"village.lakebottom2")
 	_check(hall.size.x >= 640 and hall.size.y >= 480, "lakebottom2.c: 突然变得非常宽阔: %s" % hall.size)
 	_check(map.npc_runtimes().filter(func(npc: NpcRuntimeState) -> bool: return npc.exists_in_map).size() == 6, "six white dragons (the finale's 商玦 and his four off the stage)")
 	_check(await MapPlaces.drive_to_zone(tree, map, &"village.lakebottom2"), "walk from the frozen way in into the hall")
+	await _check_guardians(tree, view)
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"village.lakebottom2", Vector2(176, 288), 48.0)), "across it to the ice stair")
+
+
+func _check_guardians(tree: SceneTree, view: WorldVoxelView) -> void:
+	var dragons: Dictionary[StringName, Snake] = {}
+	for id: StringName in view.actors:
+		var figure := view.actors[id].get_child(0) as Snake
+		if figure != null and figure.dragon:
+			dragons[id] = figure
+	_check(dragons.size() == 6, "all six guardians have the white dragon rig")
+	for left: bool in [true, false]:
+		view.set_view_side(left, true)
+		await _frames(tree, 3)
+		for id: StringName in dragons:
+			var face := view.camera.unproject_position(dragons[id].dragon_head())
+			_check(view.pick_at(face) == id, "pick the moving head on either side: %s" % id)
+	for figure: Snake in dragons.values():
+		var awake := figure.dragon_head()
+		figure.set_downed(true)
+		_check(not figure.is_processing() and figure.dragon_head().y < awake.y, "a downed dragon lies still over its coils")
+		figure.set_downed(false)
+		_check(figure.is_processing() and figure.dragon_head().is_equal_approx(awake), "the dragon rises at the same phase")
 
 
 ## 冰下封坛 (第八章 A): the same ice as the cave, the black 封坛 with the head and the hilt in the

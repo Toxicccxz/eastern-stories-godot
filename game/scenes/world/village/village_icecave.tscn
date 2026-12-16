@@ -291,30 +291,30 @@ layout_path = "res://data/village/voxel/icecave.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(208, 112)
-metadata/look = {"kind": "ice_pillar", "height": 4.6}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 4.6}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(616, 104)
-metadata/look = {"kind": "ice_pillar", "height": 3.6}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 3.6}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(456, 488)
-metadata/look = {"kind": "ice_pillar", "height": 3.2}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 3.2}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(664, 512)
-metadata/look = {"kind": "ice_pillar", "height": 4.0}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 4.0}
 metadata/footprint = Vector2(48, 64)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(912, 208)
-metadata/look = {"kind": "ice_pillar", "height": 2.6}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 2.6}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(992, 416)
-metadata/look = {"kind": "ice_pillar", "height": 2.2}
+metadata/look = {"kind": "ice_pillar", "faceted": true, "occludes": true, "height": 2.2}
 metadata/footprint = Vector2(64, 32)

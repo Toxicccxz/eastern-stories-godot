@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Surface wear follows the authored ground types; collision remains in the 2D map.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const GLACIER = preload("res://presentation/voxel/shaders/glacier.gdshader")
+const PLANKS = preload("res://presentation/voxel/shaders/planks.gdshader")
 var shapes: Shapes
 var parent: Node3D
 var foliage: VoxelFoliage
@@ -605,15 +607,139 @@ func paddy(cell: Vector2i, p: Vector3, style: Dictionary) -> void:
 		if rng.randf() < 0.92:
 			foliage.plant(p+Vector3(-0.125+shoot*0.25+rng.randf_range(-0.02,0.02),-0.02,rng.randf_range(-0.03,0.03)),0,lerpf(float(sizes[0]),float(sizes[1]),age)*rng.randf_range(0.92,1.08),rng.randf()*TAU)
 
+## Corners of a floor cell in winding order, in 2D map pixels.
+const CORNERS: Array[Vector2i] = [Vector2i(-8,-8),Vector2i(8,-8),Vector2i(8,8),Vector2i(-8,8)]
+var _planks: Dictionary[Vector2i,Array] = {}
+var _polish: Dictionary[Vector2i,float] = {}
+
+## Ground style "planks". Collect only the cells left after cutting the floor openings.
+## VoxelLife then tells us where the walk from doors to tables has worn the grain smooth.
+func plank(cell: Vector2i, colors: Array) -> void:
+	_planks[cell] = colors if not colors.is_empty() else ["79503a","996344","b17e53"]
+
+func polish_plank(cell: Vector2i, amount: float) -> bool:
+	if not _planks.has(cell):
+		return false
+	for offset: Vector2i in CORNERS:
+		var corner := cell+offset
+		_polish[corner] = maxf(_polish.get(corner,0.0),amount)
+	return true
+
+## One material per palette. Lay each continuous run from its west edge so that inserting
+## furniture over the boards cannot change their lengths, joints or figure.
+func finish_planks() -> void:
+	var surfaces: Dictionary[Array,Dictionary] = {}
+	for start: Vector2i in _planks:
+		var colors: Array = _planks[start]
+		if _planks.get(start-Vector2i(16,0)) == colors:
+			continue
+		if not surfaces.has(colors):
+			surfaces[colors] = {}
+		var count := 1
+		while _planks.get(start+Vector2i(count*16,0)) == colors:
+			count += 1
+		# The cut edge visible under the threshold, down to the plinth.
+		shapes.box(parent,_point(start)+Vector3((count-1)*0.25,-0.066,0),Vector3(count*0.5,0.1,0.5),String(colors[0]))
+		_lay_boards(surfaces[colors],start,count)
+	for colors: Array in surfaces:
+		var material := ShaderMaterial.new()
+		material.shader = PLANKS
+		material.set_shader_parameter("dark_wood",Color(String(colors[0])))
+		material.set_shader_parameter("timber",Color(String(colors[colors.size()/2])))
+		material.set_shader_parameter("worn_wood",Color(String(colors[-1])))
+		for surface: SurfaceTool in surfaces[colors].values():
+			var floorboards := MeshInstance3D.new()
+			floorboards.name = "Planks"
+			surface.index()
+			floorboards.mesh = surface.commit()
+			floorboards.material_override = material
+			floorboards.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			parent.add_child(floorboards,true)
+	_planks.clear()
+	_polish.clear()
+
+func _lay_boards(chunks: Dictionary, start: Vector2i, count: int) -> void:
+	var vary := Shapes.spot_rng(_point(start),109)
+	var x := 0
+	while x < count:
+		var span := vary.randi_range(2 if x==0 else 5,10)
+		if count-x < span+3:
+			span = count-x
+		var board := Vector2(span*0.5,vary.randi_range(1,1023))
+		var origin := start+Vector2i(16*x-8,-8)
+		for i: int in span:
+			var cell := start+Vector2i(16*(x+i),0)
+			# Mobile budgets eight local lights per instance. Split every eight metres,
+			# but keep the same board coordinates and seed across an instance boundary.
+			var chunk := Vector2i(floori(cell.x/256.0),floori(cell.y/256.0))
+			if not chunks.has(chunk):
+				var part := SurfaceTool.new()
+				part.begin(Mesh.PRIMITIVE_TRIANGLES)
+				part.set_normal(Vector3.UP)
+				chunks[chunk] = part
+			var surface: SurfaceTool = chunks[chunk]
+			surface.set_uv2(board)
+			for j: int in [0,1,2,0,2,3]:
+				var corner := cell+CORNERS[j]
+				surface.set_uv(Vector2(corner-origin)/32.0)
+				surface.set_color(Color(_polish.get(corner,0.0),0,0))
+				surface.add_vertex(_point(corner))
+		x += span
+
+## The ice over the lake's rock. Only cells the terrain actually laid are in
+## the sheet, so its frost follows the shores of pools and the feet of cliffs.
+var _ice_corners: Dictionary[Vector2i,int] = {}
+var _sheets: Dictionary[Array,Array] = {}
+
 ## 玄冰 (layout `ground`, style "ice"; lakebottom1.c: 冰的色泽纯正洁白): a floor of ice, polished by
 ## nothing but cold, pale in broad patches, frost in specks and hair cracks running through it.
 func ice(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+	if style.get("glacier",false):
+		if not _sheets.has(colors):
+			_sheets[colors] = []
+		_sheets[colors].append(cell)
+		for offset: Vector2i in CORNERS:
+			var corner := cell+offset
+			_ice_corners[corner] = _ice_corners.get(corner,0)+1
+		return
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
 	shapes.box(parent,p-Vector3(0,0.06,0),Vector3(0.5,0.12,0.5),tint+":gloss")
 	if rng.randf() < float(style.get("cracks",0.14)):
 		shapes.tilted_box(parent,p+Vector3(rng.randf_range(-0.1,0.1),0.006,rng.randf_range(-0.1,0.1)),Vector3(rng.randf_range(0.3,0.6),0.004,0.016),String(style.get("crack","a8c8d8")),Vector3(0,rng.randf()*TAU,0))
 	if rng.randf() < float(style.get("frost",0.3)):
 		shapes.box(parent,p+Vector3(rng.randf_range(-0.2,0.2),0.008,rng.randf_range(-0.2,0.2)),Vector3(rng.randf_range(0.06,0.16),0.012,rng.randf_range(0.06,0.14)),String(style.get("frost_color","f4fbff")))
+
+## One opaque surface per palette (deep ice, clear ice, frost). Neighbouring
+## cells share corners, including the weight of the rim. UV is in map metres.
+func finish_glacier() -> void:
+	for colors: Array in _sheets:
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_normal(Vector3.UP)
+		var indices: Dictionary[Vector2i,int] = {}
+		for cell: Vector2i in _sheets[colors]:
+			for i: int in [0,1,2,0,2,3]:
+				var corner := cell+CORNERS[i]
+				if not indices.has(corner):
+					indices[corner] = indices.size()
+					var at := _point(corner)
+					surface.set_uv(Vector2(at.x,at.z))
+					surface.set_color(Color.WHITE if _ice_corners[corner]<4 else Color.BLACK)
+					surface.add_vertex(at)
+				surface.add_index(indices[corner])
+		var material := ShaderMaterial.new()
+		material.shader = GLACIER
+		material.set_shader_parameter("deep_ice",Color(String(colors[0])))
+		material.set_shader_parameter("clear_ice",Color(String(colors[colors.size()/2])))
+		material.set_shader_parameter("frost",Color(String(colors[-1])))
+		var sheet := MeshInstance3D.new()
+		sheet.name = "Glacier"
+		sheet.mesh = surface.commit()
+		sheet.material_override = material
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(sheet)
+	_sheets.clear()
+	_ice_corners.clear()
 
 ## Loose ground on a wild map (layout `ground`, style "scree"): a tile in broad tint
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.

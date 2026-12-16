@@ -27,11 +27,31 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree,4)
 	var at: Vector2 = view.camera.unproject_position(view.actors[waiter.character_id].position+Vector3.UP)
 	_check(view.pick_at(at)==waiter.character_id,"left projection still picks the original waiter")
+	_check(view.actors[waiter.character_id].find_child("HandTowel",true,false)!=null,"the working hand carries the towel")
+	_check(view.geometry.find_children("Tableware","Node3D",true,false).size()==7,"the six meals and the counter follow the seven furnishings")
+	var planks := view.geometry.find_children("Planks*","MeshInstance3D",true,false)
+	var worn := false
+	for patch: MeshInstance3D in planks:
+		var box := patch.mesh.get_aabb()
+		_check(box.size.x<=8.01 and box.size.z<=8.01,"a board batch stays local to its lights")
+		for color: Color in patch.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]:
+			if color.r>0.0:
+				worn = true
+				break
+	_check(worn,"travel through the inn polishes the planks underfoot")
+	var petals := view.geometry.find_child("Windfall",true,false) as MeshInstance3D
+	var wind := petals.material_override as ShaderMaterial if petals!=null else null
+	_check(wind!=null and Vector2(wind.get_shader_parameter("walker")).is_equal_approx(inn.player_body.global_position/VoxelMapGeometry.UNIT),"petals follow the walker in map space after a camera turn")
 	# The inn's life (room_life.json inn_hall): every table has something left on it, its walls
 	# something hung on them.
 	var tables: Array[Dictionary] = view.geometry.life._tables
 	_check(view.geometry.life.rooms.has(&"snow.inn.main_floor") and tables.size()==6 and tables.all(func(t: Dictionary) -> bool: return t.has("set")),"the inn's six tables are each left with a meal, wine or tea")
 	_check(view.geometry.mounted_props.size()>6,"the inn's walls have things hung on them: %d" % view.geometry.mounted_props.size())
+	var landing := MapPlaces.enter(session,&"snow.inn_2f",&"snow.inn_2f.stairs_arrival")
+	await _frames(tree,4)
+	var upper := landing.get_node("MapView") as WorldVoxelView
+	_check(upper.geometry.find_children("BedDrapes","MeshInstance3D",true,false).size()==4,"four canopies follow the upstairs beds")
+	_check(upper.geometry.ambience.walker_materials.is_empty(),"the corridor has no petals from downstairs")
 	var furnishings := Existing.new()
 	for zone_id: StringName in [&"snow.bank",&"snow.smithy",&"snow.herbshop",&"snow.postoffice",&"snow.workplace",&"snow.hockshop",&"snow.school2",&"snow.temple",&"snow.school",&"snow.secret_storage"]:
 		var def: MapDefinition = GameContent.catalog().map(MapPlaces.map_of(zone_id))

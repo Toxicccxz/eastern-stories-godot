@@ -7520,15 +7520,6 @@ msgstr "你的眼前一黑，接著什麼也不知道了....\n\n{wake}"
 msgid "你死了。"
 msgstr "你死了。"
 
-msgid "实战经验 -%d"
-msgstr "實戰經驗 -%d"
-
-msgid "潜能 -%d"
-msgstr "潛能 -%d"
-
-msgid "杀气清零"
-msgstr "殺氣清零"
-
 msgid "%s 学习进度清空"
 msgstr "%s 學習進度清空"
 
@@ -7537,9 +7528,6 @@ msgstr "%s 失傳"
 
 msgid "{skill} {before}→{after}"
 msgstr "{skill} {before}→{after}"
-
-msgid "技能：%s"
-msgstr "技能：%s"
 
 msgid "；"
 msgstr "；"
@@ -7550,8 +7538,8 @@ msgstr "已啟用的特殊武功全部取消啟用"
 msgid "兵器和身上穿的还在你身上；尸体上没有留下东西。"
 msgstr "兵器和身上穿的還在你身上；屍體上沒有留下東西。"
 
-msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s"
-msgstr "兵器和身上穿的還在你身上；錢和背包裡的東西留在屍體上：%s"
+msgid "兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。"
+msgstr "兵器和身上穿的還在你身上；錢和背包裡的東西留在屍體上。"
 
 msgid "你的尸体和随身物品留在：%s"
 msgstr "你的屍體和隨身物品留在：%s"
@@ -50301,3 +50289,12 @@ msgstr "中止"
 msgctxt "journal tab"
 msgid "进行中"
 msgstr "進行中"
+
+msgid "前往阴间"
+msgstr "前往陰間"
+
+msgid "死"
+msgstr "死"
+
+msgid "清零"
+msgstr "清零"

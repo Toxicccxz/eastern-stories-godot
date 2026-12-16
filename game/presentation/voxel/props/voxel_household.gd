@@ -5,6 +5,7 @@ extends RefCounted
 ## what is left on a table and small litter on the floor. Wall things stand on the wall's face
 ## with +z into the room; `seed` varies a piece without changing where it stands.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
 var s: Shapes
 var root: Node3D
 var data: Dictionary
@@ -785,6 +786,9 @@ func _banner_cloth() -> void:
 ## What is left on a table top `top` high, `w` x `d` (a meal half eaten, wine, a ledger...). Its
 ## own `variant` decides where things lie; the table drawn first, these above it.
 func table_set(shapes: Shapes, parent: Node3D, top: float, w: float, d: float, contents: String, variant: int) -> void:
+	if contents in Tableware.SETTINGS:
+		Tableware.new(shapes,parent,ambience).setting(top,w,d,contents)
+		return
 	s = shapes
 	root = parent
 	rng.seed = hash(variant)

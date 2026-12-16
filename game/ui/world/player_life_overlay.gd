@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Native (前两小时 A/B; DECISIONS「开场卡片」「新手链与当前目标」): the same card shows a
 ## text the game puts up (the opening scroll or a 拜师 notice) with 继续, world
 ## time held under it (hold_world_time) until the player goes on; a death takes its place.
+const DeathCard := preload("res://ui/world/death/death_card.gd")
 const OpeningScroll := preload("res://ui/world/opening_scroll.gd")
 const REVIVED_NOTICE_SECONDS: float = 4.0
 ## Each line past the first two of that notice keeps it up this much longer.
@@ -18,9 +19,9 @@ const SKILL_NAMES: Dictionary[StringName, String] = {
 	&"dodge": "基本轻功", &"force": "基本内功", &"liuh-ken": "柳家拳",
 }
 const CARD_HOLD: StringName = &"card"
-## A card's text is wider than the death card's lines.
+## A story card's text is wider than a short notice.
 const CARD_WIDTH: float = 700.0
-const DEATH_WIDTH: float = 300.0
+const NOTICE_WIDTH: float = 300.0
 ## Room the card leaves round it on the screen (owner 2026-11-22: the opening card ran off a
 ## phone's screen): it narrows to the screen, and a text taller than what is left scrolls.
 const SCREEN_MARGIN: float = 24.0
@@ -35,7 +36,7 @@ var _scroll: ScrollContainer
 ## What the scroll was last fitted to (_fit runs every frame; the text is measured on change).
 var _fitted: Array = []
 var _continue: Button
-var _to_autosave: Button
+var _death: DeathCard
 var _last_phase: PlayerLifeFlow.Phase = PlayerLifeFlow.Phase.NONE
 var _notice: String = ""
 var _notice_remaining: float = 0.0
@@ -99,7 +100,7 @@ func _ready() -> void:
 	_text.name = "LifeText"
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_text.custom_minimum_size = Vector2(DEATH_WIDTH, 0)
+	_text.custom_minimum_size = Vector2(NOTICE_WIDTH, 0)
 	_scroll.add_child(_text)
 	_continue = Button.new()
 	_continue.name = "Continue"
@@ -108,17 +109,12 @@ func _ready() -> void:
 	_continue.custom_minimum_size = Vector2(0, 44)
 	_continue.pressed.connect(go_on)
 	rows.add_child(_continue)
-	_to_autosave = Button.new()
-	_to_autosave.name = "ToAutosave"
-	_to_autosave.text = "回到上次自动存档"
-	_to_autosave.custom_minimum_size = Vector2(0, 44)
-	_to_autosave.pressed.connect(return_to_autosave)
-	_to_autosave.visible = false
-	rows.add_child(_to_autosave)
 	visible = false
 
 
 func text() -> String:
+	if visible and _death != null:
+		return _death.summary
 	if visible and _opening != null:
 		return OpeningDefinition.card_text(_cards[0].opening)
 	return _text.text if visible else ""
@@ -161,6 +157,10 @@ func _process(delta: float) -> void:
 	# ends with the player's ACTIVE status) and it comes back once the player is up.
 	if flow.phase != PlayerLifeFlow.Phase.NONE:
 		_release_card()
+	if _death != null and flow.phase != PlayerLifeFlow.Phase.DEATH_SEQUENCE:
+		_death.hide()
+		_death.queue_free()
+		_death = null
 	match flow.phase:
 		PlayerLifeFlow.Phase.UNCONSCIOUS:
 			var fighting: bool = _session.combat_encounter_coordinator() != null and _session.combat_encounter_coordinator().has_active_encounter()
@@ -174,10 +174,19 @@ func _process(delta: float) -> void:
 				_show(tr("你的眼前一黑，接著什麽也不知道了....\n\n{wake}").format({"wake": wake}), false, true)
 		PlayerLifeFlow.Phase.DEATH_SEQUENCE:
 			if not death_card_up:
-				_to_autosave.visible = _shell_autosave() != null
+				_panel.hide()
+				_death = DeathCard.new()
+				_dim.add_child(_death)
+				_death.autosave.visible = _shell_autosave() != null
+				_death.proceed.pressed.connect(go_on)
+				_death.autosave.pressed.connect(return_to_autosave)
 				_corpse_guarded = WorldLeftBehind.corpse_guarded(_session, flow.corpse_item_instance_id)
 				_corpse_holds = WorldLeftBehind.corpses(_session).any(func(place: WorldLeftBehind.Place) -> bool: return place.id == flow.corpse_item_instance_id)
-			_show(_death_text(flow), true, true)
+			visible = true
+			_death.fill(_death_report(flow))
+			_present(_death, _death.proceed, true, true, _death.autosave)
+			if _death.visible:
+				_dim.color.a = 0.0
 		_:
 			if _session.opening_card_due():
 				_session.take_opening_card()
@@ -194,19 +203,17 @@ func _process(delta: float) -> void:
 
 ## A blocking screen dims the world and takes its clicks; the short notice
 ## after coming back does neither.
-func _show(value: String, can_continue: bool, blocking: bool, width: float = DEATH_WIDTH) -> void:
+func _show(value: String, can_continue: bool, blocking: bool, width: float = NOTICE_WIDTH) -> void:
 	visible = true
 	if _text.text != value:
 		_text.text = value
 		_scroll.scroll_vertical = 0
 	_continue.visible = can_continue
-	if not can_continue:
-		_to_autosave.visible = false
 	_fit(width)
 	_present(_panel, _continue, can_continue, blocking)
 
 
-func _present(panel: Control, proceed: Button, can_continue: bool, blocking: bool) -> void:
+func _present(panel: Control, proceed: Button, can_continue: bool, blocking: bool, back: Button = null) -> void:
 	# The shell's question over the card stands alone.
 	panel.visible = _world_has_focus()
 	var reappeared: bool = panel.visible and not _panel_was_shown
@@ -219,15 +226,14 @@ func _present(panel: Control, proceed: Button, can_continue: bool, blocking: boo
 	var wanted: bool = blocking or (_card_held and (reappeared or focused == null) and not _menu_open())
 	# On the death card 回到上次自动存档 takes it when it is there (DECISIONS「死前存档」): 继续 is
 	# chosen, not pressed by a reflex.
-	if can_continue and wanted and is_inside_tree() and _world_has_focus() and focused not in [proceed, _to_autosave]:
-		(_to_autosave if _to_autosave.visible else proceed).grab_focus()
+	if can_continue and wanted and is_inside_tree() and _world_has_focus() and focused != proceed and (back == null or focused != back):
+		(back if back != null and back.visible else proceed).grab_focus()
 	_dim.color.a = 0.72 if blocking else 0.0
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP if blocking else Control.MOUSE_FILTER_IGNORE
 
 
 ## The game's own card: wider, with 继续, world time held while it is up.
 func _show_card(card: Card) -> void:
-	_to_autosave.visible = false
 	# The focus goes to 继续 once, as the card comes up: the pause panel over it keeps its own.
 	var first: bool = not _card_held
 	if card.opening != null:
@@ -262,7 +268,7 @@ func _show_card(card: Card) -> void:
 ## as the text, or as the screen leaves above the buttons.
 func _fit(width: float) -> void:
 	var screen: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
-	var key: Array = [_text.text, width, screen, _continue.visible, _to_autosave.visible]
+	var key: Array = [_text.text, width, screen, _continue.visible]
 	if key == _fitted:
 		return
 	_fitted = key
@@ -271,10 +277,7 @@ func _fit(width: float) -> void:
 	var shown: float = floorf(clampf(screen.x - SCREEN_MARGIN * 2.0 - sides.x, 160.0, width))
 	_text.custom_minimum_size.x = shown
 	_panel.custom_minimum_size.x = 0.0
-	var below: float = 0.0
-	for button: Button in [_continue, _to_autosave]:
-		if button.visible:
-			below += button.get_combined_minimum_size().y + 12.0
+	var below: float = _continue.get_combined_minimum_size().y + 12.0 if _continue.visible else 0.0
 	var room: float = maxf(screen.y - SCREEN_MARGIN * 2.0 - sides.y - below, 80.0)
 	_scroll.custom_minimum_size = Vector2(shown, minf(_text_height(shown), room))
 
@@ -307,57 +310,51 @@ func is_blocking() -> bool:
 	return visible and _dim.mouse_filter == Control.MOUSE_FILTER_STOP
 
 
-func _death_text(flow: PlayerLifeFlow) -> String:
-	var lines: Array[String] = [tr("你死了。")]
+func _death_report(flow: PlayerLifeFlow) -> DeathCard.Report:
+	var report := DeathCard.Report.new()
 	var result: PlayerDeathResult = flow.death_result
 	if result != null and result.penalized:
-		var losses: Array[String] = []
 		if result.combat_experience_lost > 0:
-			losses.append(tr("实战经验 -%d") % result.combat_experience_lost)
+			report.stats[tr("实战经验")] = "-%d" % result.combat_experience_lost
 		if result.potential_lost > 0:
-			losses.append(tr("潜能 -%d") % result.potential_lost)
+			report.stats[tr("潜能")] = "-%d" % result.potential_lost
 		if result.bellicosity_lost > 0:
-			losses.append(tr("杀气清零"))
-		if not losses.is_empty():
-			lines.append(" · ".join(losses))
-		var skills: Array[String] = []
+			report.stats[tr("杀气")] = tr("清零")
 		for change: SkillDeathPenaltyChange in result.skill_changes:
 			var skill_name: String = tr(SKILL_NAMES[change.skill_id]) if SKILL_NAMES.has(change.skill_id) else String(change.skill_id)
 			if change.progress_cleared:
-				skills.append(tr("%s 学习进度清空") % skill_name)
+				report.skills.append(tr("%s 学习进度清空") % skill_name)
 			elif change.level_after < 0:
-				skills.append(tr("%s 失传") % skill_name)
+				report.skills.append(tr("%s 失传") % skill_name)
 			else:
-				skills.append(tr("{skill} {before}→{after}").format({"skill": skill_name, "before": change.level_before, "after": change.level_after}))
-		if not skills.is_empty():
-			# TRANSLATORS: the skills death changed, joined by the list separator below.
-			lines.append(tr("技能：%s") % tr("；").join(skills))
+				report.skills.append(tr("{skill} {before}→{after}").format({"skill": skill_name, "before": change.level_before, "after": change.level_after}))
 		if result.enabled_skills_cleared > 0:
-			lines.append(tr("已启用的特殊武功全部取消启用"))
+			report.disabled = tr("已启用的特殊武功全部取消启用")
 	if not flow.corpse_place.is_empty():
 		var corpse: StringName = flow.corpse_item_instance_id
 		if corpse.is_empty() or _session.inventory_state().is_registered(corpse):
 			var keeps: bool = GameContent.catalog().pacing().death_keeps_equipped
 			if keeps and not _corpse_holds:
 				# TRANSLATORS: the death card (DECISIONS「死后留在身上」): the wielded weapon and worn things stay on the player, nothing else was carried.
-				lines.append(tr("兵器和身上穿的还在你身上；尸体上没有留下东西。"))
+				report.belongings = tr("兵器和身上穿的还在你身上；尸体上没有留下东西。")
 			elif keeps:
-				# TRANSLATORS: the death card (DECISIONS「死后留在身上」): the wielded weapon and worn things stay on the player; money and the bag lie with the corpse at %s.
-				lines.append(tr("兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上：%s") % flow.corpse_place)
+				# TRANSLATORS: the death card (DECISIONS「死后留在身上」): the wielded weapon and worn things stay on the player; money and the bag lie with the corpse at the place named above.
+				report.belongings = tr("兵器和身上穿的还在你身上；钱和背包里的东西留在尸体上。")
+				report.place = flow.corpse_place
 			else:
-				lines.append(tr("你的尸体和随身物品留在：%s") % flow.corpse_place)
+				report.belongings = tr("你的尸体和随身物品留在：%s") % flow.corpse_place
 			if _corpse_guarded and _corpse_holds:
 				# TRANSLATORS: the death card: someone who attacks on sight stands where the corpse lies (DECISIONS「死前存档」).
-				lines.append(tr("尸体旁还守着见人就打的对手，回去取东西要先过他这一关。"))
+				report.warning = tr("尸体旁还守着见人就打的对手，回去取东西要先过他这一关。")
 			if _session.corpse_waits(corpse):
-				lines.append(tr("尸体不会腐烂，等你回去取。"))
+				report.waits = tr("尸体不会腐烂，等你回去取。")
 		elif _session.corpse_scattered(corpse):
 			# The bones scattered (obj/corpse.c decay(3)): what it held lies there.
-			lines.append(tr("你的尸体已经化成骨灰，随身物品散落在：%s") % flow.corpse_place)
+			report.belongings = tr("你的尸体已经化成骨灰，随身物品散落在：%s") % flow.corpse_place
 		else:
 			# The corpse is gone (化尸粉); the dead do not see how.
-			lines.append(tr("你的尸体已经不在了。"))
-	return "\n".join(lines).strip_edges()
+			report.belongings = tr("你的尸体已经不在了。")
+	return report
 
 
 ## Back at the temple: where each corpse with things in it lies and who waits apart, read from the
