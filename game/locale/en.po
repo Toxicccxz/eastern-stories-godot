@@ -50234,3 +50234,6 @@ msgstr "This little fire is enough for the two of us tonight."
 
 msgid "你握住了她的手。火盆灭了好久，她掌心里还暖着。\n"
 msgstr "You take her hand. Long after the brazier goes dark, her palm is still warm.\n"
+
+msgid "江湖图志"
+msgstr "Jianghu Codex"

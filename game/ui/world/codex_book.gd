@@ -1,0 +1,113 @@
+extends Control
+## 江湖图志. The stationary binding sits behind the two independent scrolling columns.
+const Ink := preload("res://ui/common/new_game_ink.gd")
+const Art := preload("res://ui/common/settings_book_art.gd")
+const DARK := Color("30231a")
+const FADE := Color("7c572f")
+const GOLD := Color("d2af6c")
+const RED := Color("9f3221")
+const GREEN := Color("264945")
+const PAPER := Color("f8eac9")
+const RIM := Color("b0884f")
+
+var split: int = 281
+var section: String = ""
+var index: String = ""
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _draw() -> void:
+	if size.x < split + 90 or size.y < 145:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 886
+	Ink.grad(self, Rect2(Vector2.ZERO, size), Color("203235"), Color("375752"), true)
+	for y: int in range(0, 89, 18):
+		for x: int in range(y % 36, int(size.x), 36):
+			for radius: int in [6, 12, 17]:
+				draw_arc(Vector2(x, y), radius, -PI, 0, 14, Color("e0c48019"))
+	draw_rect(Rect2(Vector2.ZERO, size).grow(-4), GOLD, false)
+	var leaf := Rect2(9, 62, size.x - 18, size.y - 72)
+	for n: int in [5, 3, 1]:
+		var edge := Rect2(leaf.position + Vector2(0, n), leaf.size)
+		draw_rect(edge.grow(1), Color("674926"))
+		draw_rect(edge, Color("d3b884"))
+	Ink.grad(self, leaf, Color("efdbb3"), Color("fff5d8"), true)
+	Ink.grad(self, Rect2(9, 62, split - 9, leaf.size.y), Color("f4e3bf"), Color("dcc297"))
+	for i: int in 5000:
+		var spot := leaf.position + leaf.size * Vector2(rng.randf(), rng.randf())
+		draw_rect(Rect2(spot, Vector2(rng.randi_range(1, 4), rng.randi_range(1, 2))), Color("8d4e1511") if i % 2 else Color("ffffff2f"))
+	for side: int in [-1, 1]:
+		Ink.grad(self, Rect2(split, 62, 40 * side, leaf.size.y), Color("5f301a6b"), Color("5f301a00"))
+	draw_rect(Rect2(split - 2, 62, 4, leaf.size.y), Color("6a3f23"))
+	for y: int in range(92, int(size.y) - 17, 59):
+		for x: int in [-9, 9]:
+			draw_circle(Vector2(split + x, y), 4, DARK)
+		draw_rect(Rect2(split - 10, y - 2, 20, 5), Color("9f7646"))
+		draw_rect(Rect2(split - 10, y - 2, 20, 3), Color("fff2c8"))
+	_rim(Rect2(18, 71, split - 36, leaf.size.y - 18))
+	_rim(Rect2(split + 19, 71, size.x - split - 37, leaf.size.y - 18))
+	Art.line(self, 28, 114, split - 57, RIM)
+	draw_set_transform(Vector2(29, 14), 0, Vector2.ONE * 0.79)
+	Ink.chop(self)
+	draw_set_transform(Vector2.ZERO)
+	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), 39, PAPER)
+	var width: float = GameTheme.text_font().get_string_size(index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	_heading(section, Rect2(32, 72, split - width - 72, 40), 27, GREEN)
+	draw_string(GameTheme.text_font(), Vector2(split - 35 - width, 99), index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, FADE)
+
+
+func _heading(value: String, rect: Rect2, px: int, color: Color) -> void:
+	var font: Font = GameTheme.brush_font()
+	var height: int = px if GameTheme.brush_hand else 22
+	while height > 12 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x > rect.size.x:
+		height -= 1
+	var baseline: float = rect.get_center().y + (font.get_ascent(height) - font.get_descent(height)) / 2
+	draw_string(font, Vector2(rect.position.x, roundf(baseline)), value, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, height, color)
+
+
+func _rim(rect: Rect2) -> void:
+	draw_rect(rect, RIM, false)
+	for x: int in [-1, 1]:
+		for y: int in [-1, 1]:
+			var direction := Vector2(x, y)
+			var corner := rect.get_center() + (rect.size * 0.5 - Vector2(7, 7)) * direction
+			draw_rect(Rect2(corner - Vector2(7, 7), Vector2(14, 14)), RIM, false)
+			Ink.diamond(self, corner, 4, RIM)
+
+
+static func button(item: Button, tab: bool) -> void:
+	item.set_meta(TitleMenuFx.NO_ARROW, true)
+	var ink: Color = PAPER if tab else DARK
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var pressed: bool = state.ends_with("pressed")
+		var fill: Color = RED if pressed else Color.TRANSPARENT
+		if state.begins_with("hover"):
+			fill = RED.lightened(0.1) if pressed else Color("cd93404d")
+		var style := Art.box(fill, GOLD if pressed else Color("ae7c4360"), 1, 9)
+		if not pressed:
+			style.set_border_width_all(0)
+			style.border_width_bottom = 1
+		item.add_theme_stylebox_override(state, style)
+		item.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", PAPER if pressed else ink)
+	item.add_theme_stylebox_override("focus", Art.box(Color.TRANSPARENT, Color("ffcb6d") if tab else Color("6d3816"), 2))
+	item.add_theme_constant_override("h_separation", 10)
+	item.add_theme_constant_override("icon_max_width", 40)
+	item.add_theme_font_size_override("font_size", 18)
+	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+static func bar(scroll: ScrollContainer) -> void:
+	var vertical := scroll.get_v_scroll_bar()
+	vertical.add_theme_stylebox_override("scroll", Art.box(Color("94653025"), Color.TRANSPARENT, 0, 3))
+	for style: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		vertical.add_theme_stylebox_override(style, Art.box(RED, FADE, 1, 3))
+
+
+static func rule(c: Control) -> void:
+	Art.line(c, 3, 4, c.size.x - 7, RIM)
+	c.draw_rect(Rect2(0, 3, 78, 3), RED)
+	Ink.diamond(c, Vector2(80, 4), 5, RED)

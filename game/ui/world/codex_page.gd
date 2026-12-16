@@ -1,5 +1,5 @@
 class_name CodexPage
-extends VBoxContainer
+extends Control
 
 ## The menu's 百科 page (界面重构 C; 界面重做 2): its sections (CodexContent) along the top,
 ## a section's entries listed on the left and the entry read on the right. A section opens on
@@ -15,8 +15,19 @@ const EMPTY_LINES: Array[String] = [
 	"你还没有遇见过任何门派的人。",
 	"你还没有遇见过任何人。",
 ]
-## The list column's width; the entry read takes the rest.
-const LIST_WIDTH: float = 232.0
+const Book := preload("res://ui/world/codex_book.gd")
+const Illustration := preload("res://ui/world/codex_illustration.gd")
+const Art := preload("res://ui/common/settings_book_art.gd")
+
+var illustration := Illustration.new()
+var _book := Book.new()
+var _sections := HBoxContainer.new()
+var _rank := Label.new()
+var _icons: ItemIcons
+var _turn: Tween
+var _left: float
+var _opening: Tween
+var _seal := Control.new()
 
 var section_buttons: Array[Button] = []
 var entry_list: VBoxContainer
@@ -37,43 +48,43 @@ var _state: CharacterState
 var _entry_group := ButtonGroup.new()
 
 
-func _init() -> void:
+func _init(icons: ItemIcons = null) -> void:
+	_icons = icons
+	if icons != null:
+		icons.icon_ready.connect(_on_icon_ready)
 	name = "CodexPage"
 	# The page takes the window's height: the list and the entry scroll on their own.
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 10)
-	var sections := HBoxContainer.new()
-	sections.name = "Sections"
-	sections.add_theme_constant_override("separation", 6)
-	add_child(sections)
+	clip_contents = true
+	custom_minimum_size.y = 224
+	add_child(_book)
+	add_child(illustration)
+	_sections.name = "Sections"
+	_sections.add_theme_constant_override("separation", 5)
+	add_child(_sections)
 	var group := ButtonGroup.new()
 	for section: int in CodexContent.SECTION_TITLES.size():
 		var button := Button.new()
 		button.name = "Section%d" % section
 		button.text = CodexContent.SECTION_TITLES[section]
-		button.theme_type_variation = &"ToggleButton"
+		Book.button(button, true)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.toggle_mode = true
 		button.button_group = group
-		button.custom_minimum_size = Vector2(80, 36)
+		button.custom_minimum_size = Vector2(0, 42)
 		button.pressed.connect(show_section.bind(section))
 		button.focus_entered.connect(_on_section_focused.bind(section))
-		sections.add_child(button)
+		_sections.add_child(button)
 		section_buttons.append(button)
 	# The D-pad (DECISIONS「手柄焦点区」): walking onto a section shows it, like a 声望 banner;
 	# down goes to the entry read, up stays.
-	FocusZone.mark(sections, {SIDE_BOTTOM: focus_target})
-	var body := HBoxContainer.new()
-	body.name = "Body"
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 12)
-	add_child(body)
+	FocusZone.mark(_sections, {SIDE_BOTTOM: focus_target})
 	list_scroll = ScrollContainer.new()
 	list_scroll.name = "ListScroll"
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list_scroll.follow_focus = true
-	list_scroll.custom_minimum_size = Vector2(LIST_WIDTH, 0)
-	list_scroll.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	body.add_child(list_scroll)
+	add_child(list_scroll)
+	Book.bar(list_scroll)
 	# Up from the list's top goes to the section shown; the other edges stay (the entry read
 	# scrolls with the right stick).
 	FocusZone.mark(list_scroll, {SIDE_TOP: func() -> Control: return section_buttons[_section]})
@@ -82,16 +93,12 @@ func _init() -> void:
 	entry_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	entry_list.add_theme_constant_override("separation", 2)
 	list_scroll.add_child(entry_list)
-	var well := PanelContainer.new()
-	well.name = "Reading"
-	well.theme_type_variation = &"WellPanel"
-	well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(well)
 	article_scroll = ScrollContainer.new()
 	article_scroll.name = "ArticleScroll"
 	article_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	article_scroll.add_to_group(PadSupport.SCROLL_GROUP)
-	well.add_child(article_scroll)
+	add_child(article_scroll)
+	Book.bar(article_scroll)
 	var reading := VBoxContainer.new()
 	reading.name = "ReadingRows"
 	reading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -99,23 +106,110 @@ func _init() -> void:
 	empty_label = Label.new()
 	empty_label.name = "Empty"
 	empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	empty_label.theme_type_variation = &"MutedLabel"
+	empty_label.add_theme_color_override("font_color", Book.FADE)
 	reading.add_child(empty_label)
 	article = VBoxContainer.new()
 	article.name = "Article"
 	article.add_theme_constant_override("separation", 8)
 	reading.add_child(article)
+	_rank.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_rank.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rank.add_theme_color_override("font_color", Book.FADE)
+	article.add_child(_rank)
 	article_title = Label.new()
 	article_title.name = "Title"
+	article_title.add_theme_font_size_override("font_size", 50)
 	article_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	article_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	article_title.theme_type_variation = &"HeadingLabel"
+	article_title.add_theme_color_override("font_color", Book.DARK)
 	article.add_child(article_title)
+	_seal.mouse_filter = MOUSE_FILTER_IGNORE
+	_seal.size = Vector2(36, 36)
+	_seal.pivot_offset = _seal.size * 0.5
+	_seal.draw.connect(_stamp)
+	article_title.add_child(_seal)
+	article_title.resized.connect(_place_seal)
+	var rule := Control.new()
+	rule.mouse_filter = MOUSE_FILTER_IGNORE
+	rule.custom_minimum_size.y = 11
+	rule.draw.connect(Book.rule.bind(rule))
+	article.add_child(rule)
 	article_body = VBoxContainer.new()
 	article_body.name = "Body"
-	article_body.add_theme_constant_override("separation", 8)
+	article_body.add_theme_constant_override("separation", 12)
 	article.add_child(article_body)
 	article.hide()
+	resized.connect(_layout_book)
+	visibility_changed.connect(_open_book)
+
+
+func _open_book() -> void:
+	if not is_visible_in_tree():
+		return
+	if _opening:
+		_opening.kill()
+	_opening = create_tween().set_parallel().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	_opening.tween_property(self, "scale", Vector2.ONE, 0.48).from(Vector2(0.76, 1))
+	_opening.tween_property(self, "modulate:a", 1.0, 0.25).from(0.0)
+
+
+func _layout_book() -> void:
+	if size.x < 320 or size.y < 145:
+		return
+	var split := clampi(roundi(size.x * 0.25), 204, 281)
+	_book.split = split
+	_book.size = size
+	_book.queue_redraw()
+	var width := minf(785, size.x - split - 32)
+	Art.place(_sections, Rect2(split + (size.x - split - width) / 2, 10, width, 42))
+	for tab: Button in section_buttons:
+		var font: Font = GameTheme.brush_font()
+		var px: int = 25 if GameTheme.brush_hand else 18
+		while px > 13 and font.get_string_size(tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width / 5 - 24:
+			px -= 1
+		tab.add_theme_font_override("font", font)
+		tab.add_theme_font_size_override("font_size", px)
+		tab.tooltip_text = tab.text
+	Art.place(list_scroll, Rect2(25, 123, split - 51, size.y - 150))
+	Art.place(illustration, Rect2(split + 21, 73, size.x - split - 41, size.y - 94))
+	var inset: int = 32 if size.x >= 920 else 14
+	var reserved: float = illustration.fit()
+	_left = illustration.position.x + inset
+	Art.place(article_scroll, Rect2(illustration.position + Vector2(inset, 21), illustration.size - Vector2(2 * inset + reserved, 40)))
+	_fit_title()
+	_reveal.call_deferred()
+
+
+func _reveal() -> void:
+	var selected: Button = entry_buttons.get(_open_key)
+	if selected != null and selected.is_visible_in_tree():
+		list_scroll.ensure_control_visible(selected)
+		if _group_headings.has(_open_key) and list_scroll.size.y >= selected.size.y + _group_headings[_open_key].size.y + 2:
+			list_scroll.ensure_control_visible(_group_headings[_open_key])
+
+
+func _fit_title() -> void:
+	var large: bool = article_title.text.length() < 9 and GameTheme.brush_hand and size.y > 360
+	var normal: int = 23 if article_title.text.length() > 28 else 32
+	article_title.add_theme_font_size_override("font_size", 50 if large else normal)
+	_place_seal()
+
+
+func _place_seal() -> void:
+	var font: Font = article_title.get_theme_font("font")
+	var px: int = article_title.get_theme_font_size("font_size")
+	var width: float = font.get_string_size(article_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	_seal.visible = width + 52 < article_title.size.x and article_title.size.y >= 36
+	_seal.position = Vector2(width + 12, (article_title.size.y - 36) / 2).round()
+	_seal.queue_redraw()
+
+
+func _stamp() -> void:
+	_seal.draw_set_transform(Vector2(0, 1), -0.067)
+	_seal.draw_rect(Rect2(0, 0, 36, 36), Book.RED)
+	_seal.draw_rect(Rect2(3, 3, 30, 30), Book.PAPER, false)
+	var glyph: String = ["志", "武", "物", "宗", "传"][_section] # NO_TRANSLATE: engraved chapter seals
+	_seal.draw_string(preload(GameTheme.BRUSH_FONT_PATH), Vector2(1, 27), glyph, HORIZONTAL_ALIGNMENT_CENTER, 34, 26, Book.PAPER)
 
 
 ## Fills the page for `state` (the menu shows the tab): the section and entry read stay; a
@@ -129,6 +223,8 @@ func fill(state: CharacterState) -> void:
 		_open_key = "" if _entries.is_empty() else _entries[0].key
 	_rebuild_list()
 	_show_article(_entry(_open_key))
+	# GameMenu restyles the controls immediately after fill, then sorts the page.
+	_layout_book.call_deferred()
 
 
 ## Where keys and pad start: the entry read, else the section shown.
@@ -175,14 +271,14 @@ func open_entry(key: String) -> void:
 		FocusNav.give(button)
 	if _group_headings.has(key):
 		# A group's first entry keeps its heading in view (follow_focus would scroll it off).
-		list_scroll.ensure_control_visible.call_deferred(_group_headings[key])
+		_reveal.call_deferred()
 
 
 ## Everything the page shows now (tests).
 func shown_text() -> String:
 	if _open_key.is_empty():
 		return empty_label.text
-	var lines: Array[String] = [article_title.text]
+	var lines: Array[String] = [_rank.text + article_title.text]
 	for label: Node in article_body.get_children():
 		lines.append((label as Label).text)
 	return "\n".join(lines)
@@ -210,20 +306,26 @@ func _rebuild_list() -> void:
 			heading.name = "Group%d" % entry_list.get_child_count()
 			heading.text = entry.group
 			heading.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			heading.theme_type_variation = &"MutedLabel"
+			heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			heading.add_theme_color_override("font_color", Book.FADE)
+			heading.custom_minimum_size.y = 31
 			entry_list.add_child(heading)
 			_group_headings[entry.key] = heading
 		group = entry.group
 		var button := Button.new()
 		button.name = "Entry%d" % entry_buttons.size()
-		button.text = entry.title
-		button.theme_type_variation = &"RowButton"
+		Book.button(button, false)
+		button.text = _name_of(entry)
+		button.tooltip_text = ShownText.of(entry.title)
+		if _section == CodexContent.Section.PEOPLE:
+			button.icon = PersonPortraits.bust(_portrait_id(entry))
+		elif _section == CodexContent.Section.ITEMS and _icons != null:
+			button.icon = _icons.icon(entry.key)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.toggle_mode = true
 		button.button_group = _entry_group
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.custom_minimum_size = Vector2(0, 36)
+		button.custom_minimum_size = Vector2(0, 48 if _section in [CodexContent.Section.PEOPLE, CodexContent.Section.ITEMS] else 38)
 		button.set_pressed_no_signal(entry.key == _open_key)
 		button.pressed.connect(open_entry.bind(entry.key))
 		button.focus_entered.connect(open_entry.bind(entry.key))
@@ -233,7 +335,33 @@ func _rebuild_list() -> void:
 	list_scroll.visible = not entry_buttons.is_empty()
 
 
+func _on_icon_ready(id: StringName, texture: Texture2D) -> void:
+	if _section == CodexContent.Section.ITEMS and entry_buttons.has(String(id)):
+		entry_buttons[String(id)].icon = texture
+
+
+func _portrait_id(entry: CodexContent.Entry) -> String:
+	return PersonLooks.shown_id(String(NpcDefinition.unnamed_id(entry.key)))
+
+
+## The directory uses names. The full translated title remains on the leaf and tooltip.
+func _name_of(entry: CodexContent.Entry) -> String:
+	if _section == CodexContent.Section.PEOPLE:
+		var person: NpcDefinition = GameContent.catalog().npc(entry.key)
+		return ShownText.of(tr(person.display_name))
+	return ShownText.of(entry.title)
+
+
 func _show_article(entry: CodexContent.Entry) -> void:
+	_book.section = tr(CodexContent.SECTION_TITLES[_section])
+	_book.index = "%02d / %02d" % [_entries.find(entry) + 1, _entries.size()]
+	var texture: Texture2D = PersonPortraits.full(_portrait_id(entry)) if entry != null and _section == CodexContent.Section.PEOPLE else null
+	var item: StringName = entry.key if entry != null and _section == CodexContent.Section.ITEMS else &""
+	illustration.illustrate(texture, item)
+	if _turn:
+		_turn.kill()
+	article_scroll.modulate.a = 1.0
+	_layout_book()
 	empty_label.visible = entry == null
 	article.visible = entry != null
 	article_scroll.scroll_vertical = 0
@@ -243,18 +371,47 @@ func _show_article(entry: CodexContent.Entry) -> void:
 	if entry == null:
 		article_title.text = ""
 		return
-	article_title.text = entry.title
+	# Some languages put the nickname after the name. Preserve that word order.
+	var full: String = ShownText.of(entry.title)
+	var short_name: String = _name_of(entry)
+	var start: int = full.rfind(short_name) if not short_name.is_empty() else -1
+	_rank.text = full.left(start) if start > 0 else ""
+	article_title.text = full.substr(_rank.text.length())
+	_rank.visible = not _rank.text.is_empty()
+	article_title.add_theme_font_override("font", GameTheme.brush_font())
+	_fit_title()
 	for paragraph: CodexContent.Paragraph in entry.paragraphs:
 		var label := Label.new()
 		label.text = ShownText.of(paragraph.text)
+		# Reflow the old fixed-column Chinese NPC descriptions to the actual column.
+		if _section == CodexContent.Section.PEOPLE and TranslationServer.get_locale().begins_with("zh"):
+			label.text = label.text.replace("\n", "")
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		match paragraph.kind:
-			CodexContent.Paragraph.Kind.HEADING:
-				label.add_theme_color_override("font_color", UiPalette.GOLD)
-			CodexContent.Paragraph.Kind.NOTE:
-				label.theme_type_variation = &"MutedLabel"
+		var head: bool = paragraph.kind == CodexContent.Paragraph.Kind.HEADING
+		var note: bool = paragraph.kind == CodexContent.Paragraph.Kind.NOTE
+		label.add_theme_color_override("font_color", Book.RED if head else (Book.FADE if note else Book.DARK))
+		label.add_theme_constant_override("line_spacing", 6)
+		if head:
+			label.add_theme_font_override("font", GameTheme.brush_font())
+			label.add_theme_font_size_override("font_size", 26)
+		elif note:
+			label.add_theme_stylebox_override("normal", Art.box(Color("ac672215"), Color.TRANSPARENT, 1, 8))
+		elif _section != CodexContent.Section.LORE:
+			label.add_theme_font_size_override("font_size", 20)
 		article_body.add_child(label)
+	if is_visible_in_tree():
+		illustration.slide()
+		_turn = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_turn.tween_property(article_scroll, "modulate:a", 1.0, 0.25).from(0.1)
+		_turn.tween_method(_shift_text, 28.0, 0.0, 0.36)
+		_turn.tween_property(_seal, "scale", Vector2.ONE, 0.17).from(Vector2.ONE * 1.6).set_delay(0.18)
+		_turn.tween_property(_seal, "modulate:a", 1.0, 0.14).from(0.0).set_delay(0.18)
+
+
+## Opening can start before the menu has its final size. Animate only the offset.
+func _shift_text(offset: float) -> void:
+	article_scroll.position.x = _left + offset
 
 
 func _entry(key: String) -> CodexContent.Entry:

@@ -12672,6 +12672,10 @@ msgstr ""
 msgid "办成「{name}」"
 msgstr ""
 
+#: ui/world/codex_book.gd
+msgid "江湖图志"
+msgstr ""
+
 #: ui/world/codex_page.gd
 msgid "你还没有学会任何武学。"
 msgstr ""
