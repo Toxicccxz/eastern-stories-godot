@@ -50166,3 +50166,22 @@ msgstr "通知"
 
 msgid "行迹"
 msgstr "足跡"
+
+msgid "行路帖"
+msgstr "旅日記"
+
+msgid "已结"
+msgstr "完了"
+
+msgid "见闻"
+msgstr "見聞"
+
+msgid "足迹"
+msgstr "足跡"
+
+msgid "中止"
+msgstr "中止"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "進行中"

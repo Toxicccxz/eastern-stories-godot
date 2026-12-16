@@ -61,7 +61,7 @@ var character_sheet: CharacterSheet
 var arts_page: MartialArtsPage
 ## 背包: the inventory panel itself (its sections, list and item read).
 var inventory_page: Control
-## 任务: the quests, the story chains, 朱鸿雪's task and the message log (任务系统;「任务页」).
+## 任务: the quests, the story chains, 朱鸿雪's task and the message log (任务系统;「山水行路册」).
 var quest_page: QuestPage
 var standing_page: StandingPage
 var codex_page: CodexPage

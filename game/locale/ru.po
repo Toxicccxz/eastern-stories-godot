@@ -54857,3 +54857,22 @@ msgstr "Вести"
 
 msgid "行迹"
 msgstr "Путь"
+
+msgid "行路帖"
+msgstr "Дневник"
+
+msgid "已结"
+msgstr "Итог"
+
+msgid "见闻"
+msgstr "Слухи"
+
+msgid "足迹"
+msgstr "Следы"
+
+msgid "中止"
+msgstr "Прервано"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "В пути"
