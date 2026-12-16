@@ -239,9 +239,11 @@ func _show_card(card: Card) -> void:
 			_opening.proceed.pressed.connect(go_on)
 			# The title still covers the first frames of play. Only the animation waits
 			# for it, so a quick Enter can go on immediately as before.
+			# Use only CanvasLayer here. Loading the title script from the session
+			# cycles back into the session scene on a cold Continue (S5B).
 			var shell: Node = _shell()
-			var title := shell.get_node_or_null(^"TitleScreen") as TitleScreen if shell != null else null
-			if title != null and title.visible and title.entering():
+			var title := shell.get_node_or_null(^"TitleScreen") as CanvasLayer if shell != null else null
+			if title != null and title.visible:
 				title.visibility_changed.connect(_opening.unfold, CONNECT_ONE_SHOT)
 			else:
 				_opening.unfold()
