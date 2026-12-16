@@ -1,13 +1,8 @@
 extends RefCounted
 
-## 任务页「行路帖」(DECISIONS「任务页」): the index (what is under way with its own next step, what
-## is over and the stories heard of each folded into one row, the log's row last), the chosen
-## thing on the right (what to do next and where, the road walked with a mark for each step
-## recorded and none for a step not reached), what the page reads out whatever is chosen, where
-## the keys land, and the page whole on the owner's screen and on a narrow one. TEST-ONLY
-## fixtures, marked where used.
+## 任务页「山水行路册」. The three sections, persistent log entry, selected sheet,
+## map link, scrolling copy and the recorded steps along the foot of the page.
 
-## The page's size in the menu on a 2560×1440 screen (1280×720 logical) and on a narrow one.
 const OWNER_PAGE := Vector2(1164, 544)
 const NARROW_PAGE := Vector2(836, 544)
 const SMALL_PAGE := Vector2(844, 364)
@@ -85,7 +80,7 @@ func _test_nothing(page: QuestPage) -> void:
 	page.fill(CharacterState.new(), "", "")
 	_check(page.chosen().is_empty() and page.shown_text() == QuestPage.NOTHING_YET and page.detail.get_node_or_null("Nothing") != null, "nothing recorded: the page says so on the right")
 	_check(page.row(QuestPage.KEY_LOG) != null and page.index.get_child_count() == 0 and page.focus_target() == page.row(QuestPage.KEY_LOG), "the list is empty, the log's row stands under it, and the keys start on it")
-	_check(page.fold(QuestPage.FOLD_OVER) == null and page.fold(QuestPage.FOLD_CHAINS) == null, "nothing to fold")
+	_check(page.section_tab(QuestPage.CLOSED) == null and page.section_tab(QuestPage.STORIES) == null, "nothing to fold")
 
 
 func _test_under_way(tree: SceneTree, page: QuestPage, state: CharacterState) -> void:
@@ -97,11 +92,11 @@ func _test_under_way(tree: SceneTree, page: QuestPage, state: CharacterState) ->
 	var key: String = "quest:%s" % UNDER_WAY
 	_check(step != null and page.chosen() == key and page.focus_target() == page.row(key), "the quest the 目标 row follows is the one chosen: " + page.chosen())
 	var row := page.row(key) as QuestPage.IndexRow
-	_check(row != null and row.button_pressed and not row.single() and row.item.next == step.objective and row.custom_minimum_size.y == QuestPage.ROW_ACTIVE, "its row carries its own next step")
+	_check(row != null and row.button_pressed and row.item.next == step.objective and row.custom_minimum_size.y == QuestPage.ROW_HEIGHT, "its row carries its own next step")
 	_check(row.tooltip_text.contains(chapter.title) and row.tooltip_text.contains("下一步：" + step.objective), "and its hint the whole of both: " + row.tooltip_text)
 	var begun := page.row("quest:%s" % JUST_BEGUN) as QuestPage.IndexRow
-	_check(begun != null and not begun.button_pressed and page.index.get_child(0) is Label and (page.index.get_child(0) as Label).text == "进行中", "what is under way stands under 进行中, the other quest with it")
-	_check(page.row("quest:%s" % DONE) == null and page.fold(QuestPage.FOLD_OVER) != null and (page.fold(QuestPage.FOLD_OVER) as QuestPage.FoldRow).words == "已结 1 卷", "what is over is one folded row")
+	_check(begun != null and not begun.button_pressed and (page.section_tab(QuestPage.ACTIVE) as QuestPage.SectionTab).open and page.section_tab(QuestPage.ACTIVE).tooltip_text == "进行中", "what is under way stands under 进行中, the other quest with it")
+	_check(page.row("quest:%s" % DONE) == null and page.section_tab(QuestPage.CLOSED) != null and (page.section_tab(QuestPage.CLOSED) as QuestPage.SectionTab).words == "已结 1 卷", "what is over is one section tab")
 	_check(page.row(QuestPage.KEY_LOG).get_parent() != page.index and page.row(QuestPage.KEY_LOG).get_parent().get_parent() == page.index.get_parent().get_parent(), "the log's row under the list, outside what scrolls")
 	var title: Label = page.detail.get_node_or_null("Head/Title") as Label
 	var next: Control = page.detail.get_node_or_null("Next")
@@ -126,21 +121,21 @@ func _test_over(tree: SceneTree, page: QuestPage, state: CharacterState) -> void
 	page.choose(key)
 	await tree.process_frame
 	var row := page.row(key) as QuestPage.IndexRow
-	_check(page.chosen() == key and row != null and row.button_pressed and row.single() and row.custom_minimum_size.y == QuestPage.ROW_OVER, "choosing what is over unfolds its row, one line")
-	_check((page.fold(QuestPage.FOLD_OVER) as QuestPage.FoldRow).open and page.detail.get_node_or_null("Head/EndSeal") != null and page.detail.get_node_or_null("Next") == null, "its seal in the head, nothing to do next")
+	_check(page.chosen() == key and row != null and row.button_pressed and row.custom_minimum_size.y == QuestPage.ROW_HEIGHT, "choosing what is over opens its section, one line")
+	_check((page.section_tab(QuestPage.CLOSED) as QuestPage.SectionTab).open and page.detail.get_node_or_null("Head/EndSeal") != null and page.detail.get_node_or_null("Next") == null, "its seal in the head, nothing to do next")
 	var road := page.road as QuestPage.RoadLine
 	var prologue: StoryQuestDefinition = GameContent.catalog().story_quest(DONE)
 	_check(road != null and road.ended == 1 and not road.current and road.entries == prologue.steps.size() and road.marks() == prologue.steps.size(), "its road: a mark for each step, closed")
 	var shown: Node = road.get_node("Mark%d" % (road.marks() - 1))
 	_check(road.chosen == road.marks() - 1 and row.get_node(row.focus_neighbor_right) == shown and (shown as Control).get_node((shown as Control).focus_neighbor_top) == shown, "right from its row: the mark of its last step, the one the road shows (not its first); nothing above it")
-	# Folding it away again: what is chosen falls back to what is under way.
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	# Switching back selects the first active row.
+	page.section_tab(QuestPage.ACTIVE).pressed.emit()
 	await tree.process_frame
-	_check(page.row(key) == null and not (page.fold(QuestPage.FOLD_OVER) as QuestPage.FoldRow).open and page.chosen() != key and page.row(page.chosen()) != null and not (page.row(page.chosen()) as QuestPage.IndexRow).item.over, "folded again: something under way is chosen: " + page.chosen())
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	_check(page.row(key) == null and not (page.section_tab(QuestPage.CLOSED) as QuestPage.SectionTab).open and page.chosen() != key and page.row(page.chosen()) != null and not (page.row(page.chosen()) as QuestPage.IndexRow).item.over, "back on the active tab: something under way is chosen: " + page.chosen())
+	page.section_tab(QuestPage.CLOSED).pressed.emit()
 	await tree.process_frame
-	_check(page.row(key) != null and page.chosen() != key, "unfolded by its row: listed, not chosen")
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	_check(page.row(key) != null and page.chosen() == key, "the first completed entry opens with its tab")
+	page.section_tab(QuestPage.ACTIVE).pressed.emit()
 	await tree.process_frame
 
 
@@ -152,7 +147,7 @@ func _test_road(tree: SceneTree, page: QuestPage, state: CharacterState) -> void
 	var road := page.road as QuestPage.RoadLine
 	_check(road != null and road.entries == 2 and road.current and road.ended == 0 and road.marks() == 3, "two steps walked and the one to do now: three marks")
 	var marks: Array[Node] = road.find_children("Mark*", "", false, false)
-	var sentence: Label = road.find_child("Text", true, false) as Label
+	var sentence: Label = road.box.find_child("Text", true, false) as Label
 	_check(marks.size() == 3 and sentence != null and road.chosen == 1 and sentence.text == ShownText.of(_recorded(chapter, 1)), "the sentence over the road is the step walked last")
 	(marks[0] as Control).grab_focus()
 	await tree.process_frame
@@ -191,7 +186,7 @@ func _test_rows_of_their_own(page: QuestPage, state: CharacterState) -> void:
 	page.fill(state, "", "你现在的任务是杀『宝官』。\n你还有三分去完成它。", Callable(), left)
 	var task := page.row(QuestPage.KEY_TASK) as QuestPage.IndexRow
 	var behind := page.row(QuestPage.KEY_LEFT) as QuestPage.IndexRow
-	_check(task != null and not task.single() and task.item.next == "你现在的任务是杀『宝官』。" and page.task_lines().ends_with("你还有三分去完成它。"), "朱鸿雪's task: a row of its own, its first line under its name")
+	_check(task != null and task.item.next == "你现在的任务是杀『宝官』。" and page.task_lines().ends_with("你还有三分去完成它。"), "朱鸿雪's task: a row of its own, its first line in its hint")
 	_check(behind != null and behind.item.next == left[0], "what was left on the road: a row of its own")
 	var text: String = page.shown_text()
 	_check(text.begins_with("留在路上的\n你的尸体在雪亭镇广场。\n主线\n") and text.contains("差事\n你现在的任务是杀『宝官』。\n你还有三分去完成它。"), "read out: what was left first, the task under 差事")
@@ -222,17 +217,16 @@ func _test_focus(tree: SceneTree, page: QuestPage, state: CharacterState) -> voi
 	await tree.process_frame
 	_check(page.chosen() == key and page.row(key).button_pressed and not page.row(other).button_pressed, "a click chooses")
 	# The fold row keeps the keys when it opens.
-	page.fold(QuestPage.FOLD_OVER).grab_focus()
+	page.section_tab(QuestPage.CLOSED).grab_focus()
 	await tree.process_frame
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	page.section_tab(QuestPage.CLOSED).pressed.emit()
 	await tree.process_frame
 	await tree.process_frame
-	_check(page.fold(QuestPage.FOLD_OVER).has_focus() and page.row("quest:%s" % DONE) != null and page.chosen() == key, "the folded row opened by the keys keeps them")
+	_check(page.section_tab(QuestPage.CLOSED).has_focus() and page.row("quest:%s" % DONE) != null and page.chosen() == "quest:%s" % DONE, "the section tab keeps focus and opens its first entry")
 	page.row("quest:%s" % DONE).grab_focus()
 	await tree.process_frame
 	_check(page.chosen() == "quest:%s" % DONE, "and the keys go on down into what it held")
 	page.choose(key)
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
 	await tree.process_frame
 	page.get_viewport().gui_release_focus()
 
@@ -253,18 +247,29 @@ func _test_layout(tree: SceneTree, host: Control, page: QuestPage, state: Charac
 		_check(road != null and road.size.y >= QuestPage.RoadLine.LEAST and road.get_global_rect().end.y <= host.get_global_rect().end.y + 0.5, "the road's picture fills what is left, inside the page: %s" % road.size)
 		var box: Control = road.box
 		var mark: Control = road.find_child("Mark0", false, false) as Control
-		_check(box != null and mark != null and box.get_rect().end.y <= mark.position.y, "the sentence's box clear of the road's marks: box to %s, marks from %s" % [box.get_rect().end.y, mark.position.y])
+		_check(box != null and mark != null and box.get_global_rect().end.y <= mark.global_position.y, "the sentence's box clear of the road's marks: box to %s, marks from %s" % [box.get_rect().end.y, mark.position.y])
 	# A small window (1280×720: the page 844×364): the chosen thing scrolls inside its own
 	# recess, the page asks for no more than it has and the index stays whole beside it.
 	host.size = SMALL_PAGE
 	await tree.process_frame
 	await tree.process_frame
+	var origin := page.road.global_position
+	var long_entry := Label.new()
+	long_entry.text = "行路".repeat(500)
+	long_entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.detail.add_child(long_entry)
+	await tree.process_frame
+	await tree.process_frame
 	var small: Vector2 = page.get_combined_minimum_size()
-	var scroll := page.get_node("DetailWell/DetailScroll") as ScrollContainer
-	_check(small.x <= SMALL_PAGE.x and small.y <= SMALL_PAGE.y and scroll != null and scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page and scroll.is_in_group(PadSupport.SCROLL_GROUP), "a small window: the page asks for %s, the right scrolls inside itself" % small)
+	var scroll := page.find_child("DetailScroll", true, false) as ScrollContainer
+	_check(small.x <= SMALL_PAGE.x and small.y <= SMALL_PAGE.y and scroll != null and scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page and scroll.get_global_rect().end.y <= page.road.global_position.y and scroll.is_in_group(PadSupport.SCROLL_GROUP), "a small window: the page asks for %s, the right scrolls inside itself" % small)
 	_check((page.get_node("IndexWell") as Control).get_global_rect().end.y <= host.get_global_rect().end.y + 0.5 and page.row(QuestPage.KEY_LOG).get_global_rect().end.y <= host.get_global_rect().end.y + 0.5, "the index and the log's row stay in sight")
+	scroll.scroll_vertical = 140
+	await tree.process_frame
+	_check(scroll.scroll_vertical == 140 and page.road.global_position == origin, "the road stays put while the long page scrolls")
+	long_entry.queue_free()
 	var from: Button = page.row("quest:%s" % UNDER_WAY)
-	var first: Control = FocusNav.first_focusable(page.detail)
+	var first: Control = page.detail.find_child("SeeOnMap", true, false) as Control
 	_check(first != null and from.focus_neighbor_right == from.get_path_to(first), "right from the index: the chosen thing's first stop, in sight or not: %s" % from.focus_neighbor_right)
 	host.size = OWNER_PAGE
 
@@ -289,14 +294,14 @@ func _test_click(tree: SceneTree, page: QuestPage) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	_check(page.chosen() == other and page.row(other).button_pressed and not page.row(key).button_pressed, "the button up: that row is chosen by the one click: " + page.chosen())
-	# A fold opening or shutting leaves the right side as it stands.
+	# Switching sections changes both leaves together.
 	page.choose(key)
 	await tree.process_frame
 	road = page.road
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	page.section_tab(QuestPage.CLOSED).pressed.emit()
 	await tree.process_frame
-	_check(page.road == road and is_instance_valid(road), "a fold opened: the road on the right is not drawn again")
-	page.fold(QuestPage.FOLD_OVER).pressed.emit()
+	_check(page.road != road and page.road.ended == 1 and page.row(key) == null, "the closed tab shows its own road and hides active rows")
+	page.section_tab(QuestPage.ACTIVE).pressed.emit()
 	await tree.process_frame
 	page.get_viewport().gui_release_focus()
 
@@ -323,15 +328,13 @@ func _test_ended(tree: SceneTree, page: QuestPage, state: CharacterState) -> voi
 	_write(ended, StoryQuestLog.key_done(begun))
 	page.fill(ended, "", "")
 	await tree.process_frame
-	_check(page.chosen() == "quest:%s" % UNDER_WAY and page.row(key) == null and not (page.fold(QuestPage.FOLD_OVER) as QuestPage.FoldRow).open, "the quest chosen ended: the page is on what is under way, the ended one folded away: " + page.chosen())
+	_check(page.chosen() == "quest:%s" % UNDER_WAY and page.row(key) == null and not (page.section_tab(QuestPage.CLOSED) as QuestPage.SectionTab).open, "the quest chosen ended: the page is on what is under way, the ended one folded away: " + page.chosen())
 	# One that was over when chosen stays chosen.
 	page.choose(key)
 	page.fill(ended, "", "你现在的任务是杀『宝官』。")
 	_check(page.chosen() == key, "what was over when chosen stays")
 	page.fill(state, "", "")
 	page.choose("quest:%s" % UNDER_WAY)
-	if (page.fold(QuestPage.FOLD_OVER) as QuestPage.FoldRow).open:
-		page.fold(QuestPage.FOLD_OVER).pressed.emit()
 	await tree.process_frame
 
 
@@ -366,7 +369,7 @@ func _test_long(tree: SceneTree, host: Control) -> void:
 	head.queue_sort()
 	await tree.process_frame
 	await tree.process_frame
-	_check(head.title.get_line_count() == 1 and tag.position.x > head.title.get_rect().end.x and tag.position.x < 160.0 and tag.position.y < head.title.get_rect().end.y, "a short one on one line, the place right after it: title %s, tag at %s" % [head.title.size, tag.position])
+	_check(head.title.get_line_count() == 1 and tag.position.x > head.title.get_rect().end.x and is_equal_approx(tag.get_rect().end.x, head.size.x) and tag.position.y < head.title.get_rect().end.y, "a short one on one line, the place aligned right: title %s, tag at %s" % [head.title.size, tag.position])
 	column.free()
 	var road := QuestPage.RoadLine.new()
 	road.entries = 14

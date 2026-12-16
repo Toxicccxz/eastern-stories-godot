@@ -50282,3 +50282,22 @@ msgstr "消息"
 
 msgid "行迹"
 msgstr "行跡"
+
+msgid "行路帖"
+msgstr "行路帖"
+
+msgid "已结"
+msgstr "已結"
+
+msgid "见闻"
+msgstr "見聞"
+
+msgid "足迹"
+msgstr "足跡"
+
+msgid "中止"
+msgstr "中止"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "進行中"

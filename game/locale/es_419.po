@@ -50092,3 +50092,22 @@ msgstr "Aviso"
 
 msgid "行迹"
 msgstr "Ruta"
+
+msgid "行路帖"
+msgstr "Diario"
+
+msgid "已结"
+msgstr "Fin"
+
+msgid "见闻"
+msgstr "Relatos"
+
+msgid "足迹"
+msgstr "Pasos"
+
+msgid "中止"
+msgstr "Interrumpida"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "Activas"

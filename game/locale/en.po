@@ -50255,3 +50255,22 @@ msgstr "News"
 
 msgid "行迹"
 msgstr "Travel"
+
+msgid "行路帖"
+msgstr "Journal"
+
+msgid "已结"
+msgstr "Done"
+
+msgid "见闻"
+msgstr "Tales"
+
+msgid "足迹"
+msgstr "Trail"
+
+msgid "中止"
+msgstr "Lapsed"
+
+msgctxt "journal tab"
+msgid "进行中"
+msgstr "Active"
