@@ -9,6 +9,7 @@ const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
 const Imperial := preload("res://tests/presentation/voxel_imperial_test.gd")
+const Chimes := preload("res://presentation/voxel/props/voxel_chimes.gd")
 const SCENES: Array[String] = ["lancheng/lancheng_wilds", "canyon/canyon_bamboo", "lancheng/lancheng_street", "lancheng/lancheng_pavilion", "lancheng/lancheng_terrace"]
 var assertions: int = 0
 var failures: Array[String] = []
@@ -84,17 +85,37 @@ func run_all(tree: SceneTree) -> Dictionary:
 		assertions += shared.assertions
 		failures.append_array(shared.failures)
 		var kinds: Array[String] = shared._kinds(view)
+		var air: VoxelAmbience = view.geometry.ambience
+		var travel: Vector2 = air._travel
+		await _frames(tree, 3)
+		_check(not air._veils.is_empty() and not air._travel.is_equal_approx(travel), "%s moves above the clouds" % place)
+		var count := 0
+		for node: Node in view.geometry.find_children("*", "MultiMeshInstance3D", true, false):
+			if node is Chimes.Strand:
+				count += (node as Chimes.Strand).multimesh.instance_count
+		_check(count > 0, "bells on the cords in %s" % place)
 		if town.map_id() == &"lancheng.street":
 			_check(view.layout.get("buildings", []).size() == 10 and "gate_frame" in kinds and kinds.count("lantern_string") >= 6 and "anvil" in kinds and "well" in kinds, "the 白石街: ten buildings (the 风铃阁's front among them), the 白石门's arch, bells strung across, the anvil, the 萧家 well: %s" % [kinds])
 			var smoke: Array = view.layout.get("buildings", []).filter(func(building: Dictionary) -> bool: return building.get("chimney", false) or building.get("smoke", false))
 			_check(smoke.is_empty(), "不食人间烟火: no chimney, no smoke on any roof")
 		elif town.map_id() == &"lancheng.terrace":
-			_check(kinds.count("whirl") == 2 and kinds.count("cloud_sea") == 4 and kinds.count("far_peak") >= 3 and kinds.count("stone_lantern") == 4, "the 云台: the whirl with 旋芒 and its calm ring (one staged off), cloud on every side, far peaks, the lanterns: %s" % [kinds])
+			_check(kinds.count("whirl") == 2 and kinds.count("cloud_sea") == 5 and kinds.count("far_peak") >= 3 and kinds.count("stone_lantern") == 4, "the 云台: the whirl with 旋芒 and its calm ring (one staged off), cloud below and on every side, far peaks, the lanterns: %s" % [kinds])
+			_check(air._drifting.size() >= 3 and air._gulls.size() == 3, "receding peaks and three cranes")
+			for prop: Dictionary in view.layout["props"]:
+				if prop["kind"] == "lantern_string":
+					var posts: Array = prop.get("posts", [])
+					_check(posts.size() == 2 and view.geometry.fixtures.ties.has(posts[0]) and view.geometry.fixtures.ties.has(posts[1]), "both ends tied to the actual lanterns")
 			var spinning: Array = view.geometry.ambience.get("_spinning")
 			_check(spinning.size() == 2, "the whirl and the sword in it turn: %d" % spinning.size())
 		else:
 			var rooms: Dictionary = town.get_node("RoomLife").get_meta("rooms", {}) if town.has_node("RoomLife") else {}
 			_check(not rooms.is_empty(), "the 风铃阁 says what its rooms are used for")
+			_check(count > 120 and "bookcase" in kinds, "a canopy of chimes and the quiet room's books")
+			var lit_or_dark := 0
+			for entry_state: Dictionary in view.geometry.staged_props:
+				if entry_state["look"]["kind"] == "temple_bell" and entry_state["node"].visible:
+					lit_or_dark += 1
+			_check(lit_or_dark == 10, "one visible bell per trust mark")
 			_check(kinds.count("temple_bell") == 20 and kinds.count("lantern_string") == 4, "the 十铃架 (each bell dark and bright) and the strings of small bells: %s" % [kinds])
 	session.free()
 	await _frames(tree, 2)

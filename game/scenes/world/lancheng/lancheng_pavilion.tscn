@@ -280,112 +280,112 @@ layout_path = "res://data/lancheng/voxel/pavilion.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-560, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "放过了刘安禄"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "放过了刘安禄"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-560, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "放过了刘安禄"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "放过了刘安禄"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-496, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "安葬无名人"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "安葬无名人"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(-496, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "安葬无名人"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "安葬无名人"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-432, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "替南危水保密"}, {"mark": "卫沧澜出了尚书府"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "替南危水保密"}, {"mark": "卫沧澜出了尚书府"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(-432, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "替南危水保密"}, {"mark": "卫沧澜出了尚书府"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "替南危水保密"}, {"mark": "卫沧澜出了尚书府"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-384, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "霍铮回了寨"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "霍铮回了寨"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-384, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "霍铮回了寨"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "霍铮回了寨"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(-320, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "宝衣给了安妮儿"}, {"cond": "latemoon.robe_home"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "宝衣给了安妮儿"}, {"cond": "latemoon.robe_home"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(-320, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "宝衣给了安妮儿"}, {"cond": "latemoon.robe_home"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "宝衣给了安妮儿"}, {"cond": "latemoon.robe_home"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(-256, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "陈显祖作了证"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "陈显祖作了证"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(-256, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "陈显祖作了证"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "陈显祖作了证"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(-192, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "关北的骑兵欠你一阵"}, {"mark": "王府干净"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "关北的骑兵欠你一阵"}, {"mark": "王府干净"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(-192, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "关北的骑兵欠你一阵"}, {"mark": "王府干净"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "关北的骑兵欠你一阵"}, {"mark": "王府干净"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "火前说了真话"}, {"mark": "大秦人留下了"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "火前说了真话"}, {"mark": "大秦人留下了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(-144, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "火前说了真话"}, {"mark": "大秦人留下了"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "火前说了真话"}, {"mark": "大秦人留下了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(-80, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "查清了封物"}, {"mark": "村口的鬼卒退了"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "查清了封物"}, {"mark": "村口的鬼卒退了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing18" type="Node2D" parent="Furnishings"]
 position = Vector2(-80, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "查清了封物"}, {"mark": "村口的鬼卒退了"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "查清了封物"}, {"mark": "村口的鬼卒退了"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -160)
-metadata/look = {"kind": "temple_bell", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "冯策随你下湖"}, {"mark": "皇叔入朝"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "5a4a3a", "colors": ["4a4a3a", "3e3e32", "55553e"], "until": {"any": [{"mark": "冯策随你下湖"}, {"mark": "皇叔入朝"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(-16, -160)
-metadata/look = {"kind": "temple_bell", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "冯策随你下湖"}, {"mark": "皇叔入朝"}]}}
+metadata/look = {"kind": "temple_bell", "cast": "finished", "frame": "8a3226", "colors": ["d8b860", "e8c870", "c8a850"], "present": {"any": [{"mark": "冯策随你下湖"}, {"mark": "皇叔入朝"}]}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(328, -80)
-metadata/look = {"kind": "prayer_cushion"}
+metadata/look = {"kind": "prayer_cushion", "desk": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(472, -144)
-metadata/look = {"kind": "shelf"}
+metadata/look = {"kind": "bookcase", "wood": "54342a"}
 metadata/footprint = Vector2(80, 32)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]

@@ -296,6 +296,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	waterside.ambience = ambience
 	garden.rng = rng
 	garden.ambience = ambience
+	garden.ties = fixtures.ties
 	household.ambience = ambience
 	life.prepare(self,map,layout)
 	# Read the furnishings before sowing the grass. Dress them at the usual
@@ -1031,6 +1032,13 @@ func _dress_cliffs() -> void:
 			shapes.shard(cliffs.root,p+Vector3(rng.randf_range(-0.1,0.1),h+size*0.3,rng.randf_range(-0.1,0.1)),Vector3(size*1.3,size*0.8,size),_pick(rock),rng.randi(),rng.randf()*TAU)
 		if tree_chance>0.0 and rng.randf()<tree_chance:
 			var choices: Array = flora.get("cliff_tree_types",["shrub"])
+			# A cliff can rise right beside a house. Keep only low growth under wide eaves.
+			var margin := float(flora.get("eave_clearance",0.0))
+			if margin>0.0:
+				for house: Rect2 in footprints:
+					if house.grow(margin).has_point(Vector2(cell)):
+						choices = ["shrub"]
+						break
 			var tree: Node3D = _node(p+Vector3(0,h,0),cliffs.root)
 			var size: float = rng.randf_range(0.6,1.0)
 			tree.scale = Vector3.ONE*size
