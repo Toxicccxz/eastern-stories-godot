@@ -35,6 +35,7 @@ var _failures: Array[String] = []
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
+	_test_landmark_looks()
 	var session: WorldSessionController = Work.create_session(tree)
 	await tree.process_frame
 	session.set_process(false)
@@ -83,6 +84,27 @@ func _test_data() -> void:
 		_check(npc.dealings().ignores_when != null and npc.dealings().ignores_when.when == JournalEntryDefinition.When.ALL and npc.dealings().ignores_when.parts[0].when == JournalEntryDefinition.When.WEARING and npc.dealings().ignores_when.parts[0].key == String(CROWN), "%s takes one in the 黑冠 for its own (卧底 C: niling.crown_holds, till found out or turned)" % definition_id)
 		_check(npc.attacks_on_sight({}, CharacterState.new(), true) and not npc.attacks_on_sight({}, CharacterState.new(), true, true), "%s attacks a stranger on sight, not one it ignores" % definition_id)
 	_check(not catalog.npc(&"native.npc.niling_winch_taoist").attacks_on_sight({}, CharacterState.new(), true), "the 绞盘道士 attacks nobody")
+
+
+## A closer look agrees with the room after each outcome, including when the
+## player bears both the general mark and one of the two more specific ones.
+func _test_landmark_looks() -> void:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var outcomes: Array[String] = ["余孽交了官府", "招安了余孽", "虹台定了北麓"]
+	var clues: Dictionary[StringName, Array] = {
+		&"niling.yard.landmark.banners": ["被扯下来", "没有人收", "黑幡垂地。"],
+		&"niling.yard.landmark.burner": ["翻倒了", "炉是冷的", "炉是冷的"],
+		&"niling.front.landmark.scripture": ["经书不见了", "经书合上了", "案上空了"],
+		&"niling.alchemy.landmark.furnace": ["炉火熄了", "炉火熄了", "炉火熄了"],
+	}
+	for id: StringName in clues:
+		var landmark: WorldLandmarkDefinition = catalog.landmark(id)
+		_check(landmark.description_for({}) == landmark.description, "%s before the settlement" % id)
+		var zone: ZoneDefinition = catalog.zone(landmark.zone_id)
+		for i: int in outcomes.size():
+			var marks: Dictionary[String, int] = {"余孽有了去处": 1, outcomes[i]: 1}
+			var text: String = landmark.description_for(marks)
+			_check(text.contains(clues[id][i]) and zone.description_for(marks).contains(text.strip_edges()), "%s after %s agrees with its room" % [id, outcomes[i]])
 
 
 ## In at the rope's top, north along the goods road through the gate into the yard and the 货栈,

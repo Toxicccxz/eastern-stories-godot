@@ -241,17 +241,17 @@ layout_path = "res://data/niling/voxel/slope.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1072)
-metadata/look = {"kind": "winch", "rotation": 90}
+metadata/look = {"kind": "winch", "rope_to": "hoist", "rotation": 90}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(424, 1064)
-metadata/look = {"kind": "loot_crates", "rotation": 90}
+metadata/look = {"kind": "loot_crates", "brand": "羊", "occludes": true, "rotation": 90}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(424, 1136)
-metadata/look = {"kind": "loot_crates"}
+metadata/look = {"kind": "loot_crates", "brand": "羊", "occludes": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -261,20 +261,20 @@ metadata/footprint = Vector2(16, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(456, 360)
-metadata/look = {"kind": "banner", "height": 4.4, "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 3.45, "cloth": "24202b", "trim": "9b3025", "brocade_width": 0.92, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(584, 360)
-metadata/look = {"kind": "banner", "height": 4.4, "cloth": "141212", "trim": "7a1a1a"}
+metadata/look = {"kind": "banner", "height": 3.45, "cloth": "24202b", "trim": "9b3025", "brocade_width": 0.92, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(456, 376)
-metadata/look = {"kind": "lantern_post", "lamp": "8a1e1a"}
+metadata/look = {"kind": "lantern_post", "lamp": "bf2113", "ribbed": 1.23, "height": 3.23, "rotation": 0, "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(568, 376)
-metadata/look = {"kind": "lantern_post", "lamp": "8a1e1a"}
+metadata/look = {"kind": "lantern_post", "lamp": "bf2113", "ribbed": 1.23, "height": 3.23, "rotation": 180, "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]}
 metadata/footprint = Vector2(16, 16)

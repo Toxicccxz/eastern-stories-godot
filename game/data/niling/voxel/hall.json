@@ -1,73 +1,103 @@
 {
   "indoor": true,
   "cutaway_rooms": true,
-  "camera_size": 24,
+  "camera_size": 16.8,
   "note": "前殿、丹房、账房 (native:niling/front, alchemy, counting; 逆灵宫 B): the hall with no idol — the long black table and the 逆灵天书 open on it, the iron burner, five 道士 on their cushions facing it, the 木鱼 by the one who leads, red lanterns lit by day, the shut north door to the 后殿 (C); the 丹房 west of it, soot-black, the three-legged 丹炉 burning blue in the middle, jar racks round the walls, the stone stair down in the south-west corner; the 账房 north of it, the 管事's great desk, ink everywhere. Old and used: wax on the table, ash before the burner, the cushions worn through, soot up the walls of the 丹房, ink on the 账房's floor.",
-  "palette": {"wood": ["1e1a18", "2a2422", "161414"], "wall": "1c1a1a"},
+  "palette": {
+    "wood": ["48322a", "3a2828", "4a3533"],
+    "wall": "353140",
+    "floor_wear": {"town_ground": "53424a", "street": "494552", "floor_yard": "473b3d"}
+  },
   "wall_height": 3.8,
   "wall_looks": [
-    {"rect": [-144, -112, 672, 432], "style": "brick", "colors": ["1c1a1a", "262322", "141212", "2e2a28", "222020"], "seam": "3a3634", "note": "the 前殿 (native:niling/front): black brick, taller than the rest"},
-    {"rect": [-688, -112, -144, 432], "style": "brick", "colors": ["181616", "222020", "121010", "2a2624", "1e1c1a"], "seam": "2e2a28", "note": "the 丹房: the same brick, sooted darker"},
-    {"rect": [-640, -448, -192, -112], "style": "brick", "colors": ["201e1c", "2a2624", "181616", "322e2a", "262220"], "seam": "3a3634", "note": "the 账房"}
+    {"rect": [-144, -112, 672, 432], "style": "brick", "colors": ["3a3742", "3e3a3a", "45404b", "51454b", "423d43"], "note": "the 前殿 (native:niling/front): black brick, taller than the rest", "mortar": "231e27", "cornice": ["512721", "324050", "a07542"]},
+    {"rect": [-688, -112, -144, 432], "style": "brick", "colors": ["35333a", "3d383c", "44383b", "504649", "36333b"], "note": "the 丹房: the same brick, sooted darker", "mortar": "231e27", "cornice": ["512721", "324050", "a07542"]},
+    {"rect": [-640, -448, -192, -112], "style": "brick", "colors": ["3a3742", "3e3a3a", "45404b", "51454b", "423d43"], "note": "the 账房", "mortar": "231e27", "cornice": ["512721", "324050", "a07542"]}
   ],
   "door_looks": {
     "niling.front.door": {"kind": "closed_door", "note": "殿门 from inside (gate.json draws it from the yard)"},
     "niling.altar.door": {"kind": "closed_door", "color": "161414", "trim": "3a1a1a", "note": "北门 to the 后殿 (rear.json draws it from inside)"}
   },
   "ground": {
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.12, "broken": 0.06, "sunk": 0.04, "tufts": 0.0, "stones": ["1e1c1c", "262424", "2e2a2a", "222020"], "worn": ["36322e", "3e3a34", "2e2a28"], "bed": "121010", "joint": 0.05, "mud": "3a3430", "crack": "0e0c0c", "note": "the hall's black brick floor, worn grey where the 道士 kneel and walk"},
-    "town_ground": {"style": "scree", "colors": ["302c2a", "3a3634", "282624"], "gravel": 0.3, "stones": 0.02, "pebbles": ["4a4640", "3e3a36"], "note": "the 丹房's and the 账房's trodden floors, sooted"},
+    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["4a3a3c", "47393c", "44343b", "423238"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c", "note": "the hall's black brick floor, worn grey where the 道士 kneel and walk"},
+    "town_ground": {"style": "scree", "colors": ["574245", "50414a", "514544"], "gravel": 0.13, "stones": 0.02, "pebbles": ["4a4640", "3e3a36"], "note": "the 丹房's and the 账房's trodden floors, sooted"},
     "boundary": {"style": "scree", "colors": ["565248", "625e54", "4e4a42"], "gravel": 0.5, "stones": 0.06, "pebbles": ["6e6a60", "7a766c", "5e5a50"]}
   },
-  "flora": {"grass_density": 0.0, "density": {"floor_yard": 0.0, "town_ground": 0.0, "boundary": 0.2}, "grass_colors": ["766c46", "8c8254"], "flower_threshold": 1.0, "tree_kinds": [], "wind": 0.0, "butterflies": 0},
+  "flora": {
+    "grass_density": 0,
+    "density": {"floor_yard": 0, "town_ground": 0, "boundary": 0.2},
+    "grass_colors": ["766c46", "8c8254"],
+    "flower_threshold": 1,
+    "tree_kinds": [],
+    "wind": 0,
+    "butterflies": 0
+  },
   "life": {
     "niling.front": {"walls": "brick"},
     "niling.alchemy": {"walls": "brick"},
     "niling.counting": {"walls": "brick"}
   },
   "props": [
-    {"kind": "prayer_cushion", "at": [384, 112], "size": [30, 30], "note": "the five cushions the 道士 kneel on (the markers' spots), the leader's in front"},
-    {"kind": "prayer_cushion", "at": [249, 198], "size": [28, 28]},
-    {"kind": "prayer_cushion", "at": [339, 198], "size": [28, 28]},
-    {"kind": "prayer_cushion", "at": [429, 198], "size": [28, 28]},
-    {"kind": "prayer_cushion", "at": [520, 198], "size": [28, 28]},
-    {"kind": "candlestick", "at": [330, -40], "size": [12, 12], "note": "candles either end of the scripture table"},
-    {"kind": "candlestick", "at": [438, -40], "size": [12, 12]},
+    {
+      "kind": "prayer_cushion",
+      "at": [384, 112],
+      "size": [30, 30],
+      "note": "the five cushions the 道士 kneel on (the markers' spots), the leader's in front",
+      "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "招安了余孽"}, "at": [125, 340]}, {"present": {"mark": "余孽交了官府"}, "at": [363, 99], "rotation": -41, "worn": true}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}}]
+    },
+    {"kind": "prayer_cushion", "at": [249, 198], "size": [28, 28], "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "招安了余孽"}, "at": [209, 340]}, {"present": {"mark": "余孽交了官府"}, "at": [275, 198], "rotation": -17, "worn": true}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}}]},
+    {"kind": "prayer_cushion", "at": [339, 198], "size": [28, 28], "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "招安了余孽"}, "at": [293, 340]}, {"present": {"mark": "余孽交了官府"}, "at": [308, 211], "rotation": 7, "worn": true}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}}]},
+    {"kind": "prayer_cushion", "at": [429, 198], "size": [28, 28], "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "招安了余孽"}, "at": [377, 340]}, {"present": {"mark": "余孽交了官府"}, "at": [465, 224], "rotation": 31, "worn": true}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}}]},
+    {"kind": "prayer_cushion", "at": [520, 198], "size": [28, 28], "stages": [{"until": {"mark": "余孽有了去处"}}, {"present": {"mark": "招安了余孽"}, "at": [461, 340]}, {"present": {"mark": "余孽交了官府"}, "at": [479, 237], "rotation": 55, "worn": true}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}}]},
     {"kind": "stains", "at": [384, -40], "size": [240, 40], "count": 6, "colors": ["2a2622", "3a3028", "1e1a18"], "note": "wax and soot on the table's end"},
-    {"kind": "glow", "at": [384, 24], "color": "6a5a8a", "day": 0.3, "night": 0.9, "range": 6.0, "height": 1.6, "note": "the burner's blue-violet glow (it burns the same black grounds as the yard's)"},
     {"kind": "stains", "at": [384, 24], "size": [160, 120], "count": 8, "colors": ["0e0c0c", "1a1818", "262222"], "note": "ash before the burner"},
     {"kind": "stains", "at": [384, 200], "size": [360, 90], "count": 8, "colors": ["36322e", "3e3a34"], "note": "the brick worn grey under the cushions"},
     {"kind": "trail", "points": [[256, 340], [300, 280], [360, 230]], "color": "3e3a34", "note": "the way trodden from the door to the cushions"},
     {"kind": "trail", "points": [[264, 160], [264, 40], [264, -60]], "color": "3e3a34", "note": "and straight on to the 北门"},
     {"kind": "trail", "points": [[-120, 160], [-20, 170], [100, 200]], "color": "3e3a34", "note": "and in from the 丹房"},
-    {"kind": "hanging_lantern", "at": [-100, -60], "paper": "8a1e1a", "height": 3.0, "note": "red lanterns at the hall's four corners, lit by day"},
-    {"kind": "hanging_lantern", "at": [628, -60], "paper": "8a1e1a", "height": 3.0},
-    {"kind": "hanging_lantern", "at": [-100, 380], "paper": "8a1e1a", "height": 3.0},
-    {"kind": "hanging_lantern", "at": [628, 380], "paper": "8a1e1a", "height": 3.0},
-    {"kind": "hanging_lantern", "at": [184, 396], "paper": "8a1e1a", "height": 2.8, "note": "and either side of the 殿门"},
-    {"kind": "hanging_lantern", "at": [344, 396], "paper": "8a1e1a", "height": 2.8},
-    {"kind": "banner", "at": [-120, 20], "height": 3.4, "cloth": "141212", "trim": "7a1a1a", "note": "黑幡 inside too, at the corners of the hall"},
-    {"kind": "banner", "at": [648, 20], "height": 3.4, "cloth": "141212", "trim": "7a1a1a"},
+    {"kind": "hanging_lantern", "at": [-100, -60], "paper": "bc2319", "height": 3.27, "note": "red lanterns at the hall's four corners, lit by day", "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [628, -60], "paper": "bc2319", "height": 3.27, "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [-100, 380], "paper": "bc2319", "height": 3.27, "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [628, 380], "paper": "bc2319", "height": 3.27, "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [184, 396], "paper": "bc2319", "height": 3.07, "note": "and either side of the 殿门", "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [344, 396], "paper": "bc2319", "height": 3.07, "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "banner", "at": [-120, 20], "height": 3.4, "cloth": "23202a", "trim": "9b3025", "note": "黑幡 inside too, at the corners of the hall", "brocade_width": 1, "occludes": true},
+    {"kind": "banner", "at": [648, 20], "height": 3.4, "cloth": "23202a", "trim": "9b3025", "brocade_width": 1, "occludes": true},
     {"kind": "paper_charms", "at": [340, -108], "size": [40, 40], "height": 1.4, "note": "charms pasted either side of the 北门"},
     {"kind": "paper_charms", "at": [188, -108], "size": [40, 40], "height": 1.4},
     {"kind": "cobweb", "at": [-130, -98], "size": [40, 8], "rotation": 45, "height": 3.2},
     {"kind": "cobweb", "at": [660, 420], "size": [40, 8], "rotation": -45, "height": 3.2},
-    {"kind": "glow", "at": [-416, 160], "color": "5a7ab0", "day": 0.55, "night": 0.95, "range": 7.0, "height": 1.8, "note": "the 丹炉's blue flame (native:niling/alchemy: 炉口里的火苗是青的)"},
     {"kind": "stains", "at": [-416, 160], "size": [260, 220], "count": 10, "colors": ["0e0c0c", "161414", "1e1a18"], "note": "soot round the furnace"},
     {"kind": "stains", "at": [-416, 40], "size": [300, 60], "count": 5, "colors": ["2a2a22", "3a3a2a"], "note": "spilt dregs and ground herbs by the racks"},
-    {"kind": "hanging_lantern", "at": [-600, -40], "paper": "d8b070", "height": 2.6, "note": "an oil lantern in the 丹房"},
-    {"kind": "hanging_lantern", "at": [-230, 380], "paper": "d8b070", "height": 2.6},
+    {"kind": "hanging_lantern", "at": [-600, -40], "paper": "d38435", "height": 2.87, "note": "an oil lantern in the 丹房", "ribbed": 1.16, "glow": "ffac65"},
+    {"kind": "hanging_lantern", "at": [-230, 380], "paper": "d38435", "height": 2.87, "ribbed": 1.16, "glow": "ffac65"},
     {"kind": "wine_jars", "at": [-660, 380], "size": [32, 32], "count": 3, "tipped": 1, "note": "empty jars by the stair"},
     {"kind": "paper_charms", "at": [-440, -108], "size": [40, 40], "height": 1.3, "note": "a charm over the 账房's door"},
-    {"kind": "cobweb", "at": [-672, -98], "size": [40, 8], "rotation": 45, "height": 3.0},
-    {"kind": "candlestick", "at": [-384, -320], "size": [12, 12], "elevation": 1.25, "height": 0.4, "note": "the candle on the 管事's desk"},
-    {"kind": "hanging_lantern", "at": [-416, -200], "paper": "d8b070", "height": 2.6, "note": "the 账房's lantern over the desk"},
+    {"kind": "cobweb", "at": [-672, -98], "size": [40, 8], "rotation": 45, "height": 3},
+    {"kind": "hanging_lantern", "at": [-416, -200], "paper": "d38435", "height": 2.87, "note": "the 账房's lantern over the desk", "ribbed": 1.16, "glow": "ffac65"},
     {"kind": "stains", "at": [-416, -260], "size": [220, 100], "count": 6, "colors": ["0e0c0c", "161414", "1e1c1a"], "note": "ink on the floor before the desk"},
     {"kind": "paper_slip", "at": [-500, -200], "size": [16, 20], "rotation": 20, "note": "dropped sheets of the ledger's working"},
     {"kind": "paper_slip", "at": [-330, -180], "size": [16, 20], "rotation": -35},
-    {"kind": "cobweb", "at": [-620, -430], "size": [36, 8], "rotation": 45, "height": 2.9}
+    {"kind": "cobweb", "at": [-620, -430], "size": [36, 8], "rotation": 45, "height": 2.9},
+    {"kind": "glow", "at": [-540, 201], "height": 2.1, "color": "4075b2", "day": 0.44, "night": 0.48, "range": 5.8, "flicker": 0.03},
+    {"kind": "glow", "at": [211, 187], "height": 3.2, "color": "f07345", "day": 0.61, "night": 0.74, "range": 6.4, "flicker": 0.03},
+    {"kind": "glow", "at": [-516, -295], "height": 2.12, "color": "ffb769", "day": 0.86, "night": 1.26, "range": 5.2, "flicker": 0.03},
+    {"kind": "glow", "at": [465, -8], "height": 2.42, "color": "ffa967", "day": 1.05, "night": 1.22, "range": 5.5},
+    {"kind": "ledger_hook", "at": [-495, -431], "size": [31, 6], "wall_mounted": true, "note": "worn beads on the counting room wall"}
   ],
-  "actors": {
-    "default": {"coat": "1a1818", "hat": true}
+  "actors": {"default": {"coat": "1a1818", "hat": true}},
+  "detailed_people": true,
+  "light": {
+    "sky": ["282635", "1b1624"],
+    "ambient": ["b7b4be", "948ec0"],
+    "ambient_energy": [0.79, 0.59],
+    "sun": ["ffdbc0", "bea8bc"],
+    "sun_energy": [0.55, 0.22],
+    "lamp_glow": 1.28,
+    "areas": [{"rect": [-688, -112, -144, 432], "ambient": ["99afbe", "728fa6"], "ambient_energy": [0.65, 0.55], "sun_energy": [0.26, 0.2]}]
+  },
+  "outside": "mist",
+  "ambience": {
+    "dust": [{"rect": [-548, -82, 530, 379], "count": 40, "color": "c99a78", "wind": [-0.51, 0.08]}]
   }
 }

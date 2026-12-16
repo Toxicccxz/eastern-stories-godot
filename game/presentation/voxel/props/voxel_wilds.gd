@@ -11,6 +11,7 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var data: Dictionary
+var _eyes: Dictionary[String, Vector3] = {}
 
 func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) -> bool:
 	s = shapes
@@ -653,6 +654,9 @@ func _campfire(w: float, d: float) -> void:
 
 ## 破旗: a tattered flag on a pole, its strips stirring in the wind.
 func _banner() -> void:
+	if data.has("brocade_width"):
+		preload("res://presentation/voxel/props/voxel_brocade.gd").hang(s,root,ambience,data)
+		return
 	var height: float = float(data.get("height",3.4))
 	var cloth: String = String(data.get("cloth","8e3b2c"))
 	if data.get("forked",false):
@@ -739,6 +743,19 @@ func _wine_jars(w: float, d: float) -> void:
 ## 抢来的货箱: crates and bundles taken off the road, one split open.
 func _loot_crates(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["8a6a45","9a7a52","7a5d3d"])
+	if data.has("brand"):
+		var rows := 2 if d>1.6 else 1
+		var wide := 2 if w>1.6 else 1
+		for i: int in wide:
+			for j: int in rows:
+				var x := ((i+0.5)/wide-0.5)*w
+				var z := ((j+0.5)/rows-0.5)*d
+				var at := Vector3(x,0,z)
+				var span := Vector2(w/wide-0.09,d/rows-0.08)
+				_bale(at,span,wood,(j>0 or i>0) and i+j==1)
+				if i==0 and j==0:
+					_bale(at+Vector3.UP*0.82,span*0.93,wood,false)
+		return
 	s.box(root,Vector3(-w*0.22,0.32,-d*0.1),Vector3(0.7,0.64,0.6),String(wood[0]))
 	s.box(root,Vector3(-w*0.22,0.86,-d*0.1),Vector3(0.55,0.44,0.5),String(wood[1]))
 	for band: float in [-0.2,0.2]:
@@ -752,6 +769,39 @@ func _loot_crates(w: float, d: float) -> void:
 	s.tilted_box(root,Vector3(w*0.25+0.2,0.06,d*0.1+0.5),Vector3(0.6,0.04,0.3),"3d6a8c",Vector3(0,0.6,0))
 	s.box(root,Vector3(w*0.05,0.18,d*0.35),Vector3(0.5,0.36,0.4),"a8915f")
 	s.box(root,Vector3(w*0.05,0.38,d*0.35),Vector3(0.08,0.06,0.42),"6a5038")
+
+## Split boards, blackened iron straps and a burnt-in tally. The same
+## consignment can be found again at the other end of the road.
+func _bale(at: Vector3, span: Vector2, wood: Array, open: bool) -> void:
+	var x := span.x
+	var z := span.y
+	for i: int in 4:
+		s.box(root,at+Vector3(0,0.1+0.2*i,0),Vector3(x,0.19,z),String(wood[i%wood.size()]))
+	for side: float in [-1.0,1.0]:
+		var band := at+Vector3(x*0.36*side,0.41,0)
+		s.box(root,band,Vector3(0.068,0.82,z+0.034),"4b382e")
+		for y: float in [-0.29,0.3]:
+			s.box(root,band+Vector3(0,y,z/2+0.02),Vector3(0.05,0.057,0.03),"dba466")
+	var stamp := Label3D.new()
+	stamp.text = TranslationServer.translate(String(data["brand"]))
+	stamp.font_size = 56
+	stamp.outline_size = 0
+	stamp.modulate = Color("421b10")
+	stamp.pixel_size = 0.008
+	stamp.position = at+Vector3(0,0.4,z/2+0.018)
+	root.add_child(stamp)
+	if open:
+		s.box(root,at+Vector3.UP*0.8,Vector3(x*0.92,0.012,z*0.92),"362920")
+		for i: int in 4:
+			var p := at+Vector3((i-1.5)*x*0.21,0.87+0.05*(i%2),0)
+			s.box(root,p,Vector3(x*0.2,0.16,z*0.88),["3b6c75","bd482d","d18b39","823045"][i])
+			s.box(root,p,Vector3(x*0.2+0.006,0.17,0.057),"d6ad66")
+		s.tilted_box(root,at+Vector3(0,1.13,-z*0.42),Vector3(x,0.06,z*0.61),String(wood[1]),Vector3(1.26,0,0))
+	else:
+		var seal := stamp.duplicate() as Label3D
+		seal.position = at+Vector3.UP*0.816
+		seal.rotation = Vector3(-PI/2,0,0.12)
+		root.add_child(seal)
 
 func _bedroll(_w: float, _d: float) -> void:
 	_bedroll_at(Vector3.ZERO)
@@ -1595,12 +1645,28 @@ func _winch(w: float, d: float) -> void:
 		s.tilted_box(drum,Vector3(w/2-0.55,cos(a)*0.6,sin(a)*0.6),Vector3(0.1,1.3,0.1),String(wood[0]),Vector3(a,0,0))
 	# A pawl so the gate hangs where it is; the chain off the drum up toward the gate.
 	s.box(root,Vector3(-w/2+0.25,1.75,0.3),Vector3(0.12,0.5,0.12),iron)
+	if data.has("rope_to"):
+		var target: Vector3 = root.transform.affine_inverse()*_eyes[String(data["rope_to"])]
+		var start := Vector3(0,1.72,0)
+		for i: int in 15:
+			var a: float = i*TAU/15
+			s.tilted_box(root,Vector3(0,1.3+cos(a)*0.47,sin(a)*0.47),Vector3(w*0.31,0.13,0.22),"a87742" if i%2 else "ca9857",Vector3(a,0,0))
+		_rope(start,target)
+		return
 	var to: Array = data.get("chain_to",[-0.3,-4.0])
 	var climb: float = float(data.get("chain_rise",3.6))
 	for link: int in 22:
 		var t: float = float(link)/22.0
 		s.box(root,Vector3(float(to[0])*t,1.8+climb*t,float(to[1])*t),Vector3(0.06,0.12,0.05) if link%2 else Vector3(0.05,0.08,0.08),"4a4642")
 	s.box(root,Vector3(0,0.015,d/2+0.2),Vector3(w*0.8,0.03,0.3),"5a4a3a")
+
+func _rope(start: Vector3, end: Vector3) -> void:
+	var steps := ceili(start.distance_to(end)/0.09)
+	var step := (end-start)/maxi(1,steps)
+	var basis := Basis.looking_at(step,Vector3.RIGHT).scaled_local(Vector3(0.095,0.095,step.length()+0.008))
+	for i: int in steps:
+		s._instance(root,Transform3D(basis,start+step*(i+0.5)),"c6955c" if i%3 else "956538",s.cube)
+
 
 ## 铁索 (road.c, canyon1.c: 一长条铁索缘山壁而下, 十七、八丈): the long iron chain on the rock
 ## face, from a stake and ring at its top (`height` units above the prop's footing) down to
@@ -1613,6 +1679,11 @@ func _iron_chain(_w: float, _d: float) -> void:
 	var links: int = int(data.get("links",maxi(8,ceili((top+drop)/0.22))))
 	s.tilted_box(root,Vector3(0,top+0.25,face-0.1),Vector3(0.12,0.5,0.12),"4a4642",Vector3(0.3,0,0))
 	s.box(root,Vector3(0,top+0.45,face),Vector3(0.26,0.08,0.26),"3a3633")
+	if data.has("eye"):
+		var pin := Vector3(0,top+0.42,face)
+		_eyes[String(data["eye"])] = root.transform*pin
+		_rope(pin,Vector3(0,-drop,face+0.12))
+		return
 	for i: int in links:
 		var t: float = float(i)/links
 		var y: float = top-(top+drop)*t

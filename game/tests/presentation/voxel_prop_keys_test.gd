@@ -133,6 +133,8 @@ func _stray_keys(look: Dictionary, common: Array, where: String) -> Array[String
 		return ["%s: unknown kind \"%s\"" % [where, kind]]
 	var own: Array = kinds[kind]["keys"]
 	var out: Array[String] = []
+	for finish: Dictionary in look.get("stages", []):
+		out.append_array(_stray_keys(finish.merged({"kind":kind},true),common,where))
 	for key: String in look:
 		if not key in common and not key in own:
 			out.append("%s: %s.%s" % [where, kind, key])

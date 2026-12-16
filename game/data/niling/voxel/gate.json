@@ -2,38 +2,46 @@
   "indoor": true,
   "courtyard": true,
   "cutaway_rooms": true,
-  "camera_size": 22,
+  "camera_size": 17.5,
   "note": "黑砖山门、前院、货栈 (native:niling/gatehouse, yard, store; 逆灵宫 A): the gate tower in black brick, two red lanterns lit by day, the 门房's table and his ledger; the yard paved in black brick that gives no sound, the iron burner in its middle burning black grounds with a bitter smoke, black banners on poles at the four corners, the stone steps either side of the hall door on the north (殿门, a WorldDoor into niling_hall); the low 货栈 east of the yard, crates branded 羊, some open on silk and salt meat, the sealed ones with charms in the corner. Old and used: ash round the burner, rope ends, the brick worn to grey where the carts come in.",
-  "palette": {"wood": ["2a2422", "342c28", "1e1a18"], "wall": "1c1a1a"},
+  "palette": {
+    "wood": ["48322a", "3a2828", "4a3533"],
+    "wall": "353140",
+    "floor_wear": {"town_ground": "635243", "street": "494552", "floor_yard": "474552"}
+  },
   "wall_height": 3.4,
   "wall_looks": [
-    {"rect": [-512, 128, -64, 464], "style": "brick", "colors": ["1c1a1a", "262322", "141212", "2e2a28", "222020"], "seam": "3a3634", "note": "the gate tower (native:niling/gatehouse): black brick"},
-    {"rect": [-688, -480, 128, 128], "style": "brick", "colors": ["1c1a1a", "262322", "141212", "2e2a28", "222020"], "seam": "3a3634", "note": "the yard's compound wall"},
-    {"rect": [128, -480, 672, 128], "style": "brick", "colors": ["201e1c", "2a2624", "181616", "322e2a", "262220"], "seam": "3a3634", "note": "the 货栈's wing"}
+    {"rect": [-512, 128, -64, 464], "style": "brick", "colors": ["3a3742", "3e3a3a", "45404b", "51454b", "423d43"], "note": "the gate tower (native:niling/gatehouse): black brick", "mortar": "231e27", "cornice": ["572928", "324050", "a07542"]},
+    {"rect": [-688, -480, 128, 128], "style": "brick", "colors": ["35333a", "3d383c", "44383b", "504649", "36333b"], "note": "the yard's compound wall", "mortar": "231e27", "cornice": ["572928", "324050", "a07542"]},
+    {"rect": [128, -480, 672, 128], "style": "brick", "colors": ["3a3742", "3e3a3a", "45404b", "51454b", "423d43"], "note": "the 货栈's wing", "mortar": "231e27", "cornice": ["572928", "324050", "a07542"]}
   ],
   "surfaces": {"niling.yard": "street"},
   "door_looks": {
     "niling.front.door": {"kind": "closed_door", "note": "殿门: the hall's leaf, seen from the yard (hall.json draws the same from inside)"}
   },
   "ground": {
-    "town_ground": {"style": "scree", "colors": ["3e3a36", "48443e", "363230"], "gravel": 0.3, "stones": 0.02, "pebbles": ["5a564e", "4e4a44"], "note": "the gate tower's and the 货栈's trodden floors, black dust"},
-    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.05, "tufts": 0.0, "stones": ["1e1c1c", "262424", "2e2a2a", "222020"], "worn": ["36322e", "3e3a34", "2e2a28"], "bed": "121010", "joint": 0.05, "mud": "3a3430", "crack": "0e0c0c", "note": "黑砖铺地, worn grey along the way from the gate to the hall and to the 货栈"},
-    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.05, "tufts": 0.0, "stones": ["1e1c1c", "262424", "2e2a2a", "222020"], "worn": ["36322e", "3e3a34", "2e2a28"], "bed": "121010", "joint": 0.05, "mud": "3a3430", "crack": "0e0c0c"},
+    "town_ground": {"style": "scree", "colors": ["68554c", "634b46", "604843"], "gravel": 0.13, "stones": 0.02, "pebbles": ["5a564e", "4e4a44"], "note": "the gate tower's and the 货栈's trodden floors, black dust"},
+    "floor_yard": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c", "note": "黑砖铺地, worn grey along the way from the gate to the hall and to the 货栈"},
+    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.06, "sunk": 0.005, "tufts": 0, "stones": ["504f57", "474653", "565458", "46434a"], "worn": ["686063", "565058", "595055"], "bed": "25232c", "joint": 0.024, "mud": "544748", "crack": "24232c"},
     "boundary": {"style": "scree", "colors": ["565248", "625e54", "4e4a42"], "gravel": 0.5, "stones": 0.06, "pebbles": ["6e6a60", "7a766c", "5e5a50"]}
   },
   "flora": {
     "grass_density": 0.05,
-    "density": {"floor_yard": 0.01, "town_ground": 0.0, "boundary": 0.25},
+    "density": {"floor_yard": 0.01, "town_ground": 0, "boundary": 0.25},
     "grass_colors": ["766c46", "8c8254", "a49a62", "b8ae74"],
-    "flower_threshold": 1.0,
+    "flower_threshold": 1,
     "tree_kinds": [],
     "wind": 0.3,
     "butterflies": 0
   },
   "light": {
-    "areas": [
-      {"rect": [-688, -480, 128, 128], "sky": ["98a4b4", "1c0e1c"], "ambient": ["b8c0cc", "865593"], "ambient_energy": [0.46, 0.26], "sun": ["e8ecf4", "c489ae"], "sun_energy": [0.75, 0.24], "note": "the yard lies open to the sky"}
-    ]
+    "areas": [{"rect": [-688, -480, 128, 128], "sky": ["576577", "282436"], "ambient": ["b8bfdb", "7889be"], "ambient_energy": [0.57, 0.5], "sun": ["fff2df", "87a2cf"], "sun_energy": [0.75, 0.46], "note": "the yard lies open to the sky"}],
+    "sky": ["343340", "181a28"],
+    "ambient": ["9fa5ae", "998795"],
+    "ambient_energy": [0.6, 0.54],
+    "sun": ["ffdbc0", "bea8bc"],
+    "sun_energy": [0.47, 0.24],
+    "lamp_glow": 1.28
   },
   "life": {
     "niling.gatehouse": {"walls": "brick"},
@@ -41,29 +49,35 @@
     "niling.store": {"walls": "brick"}
   },
   "props": [
-    {"kind": "hanging_lantern", "at": [-352, 440], "paper": "8a1e1a", "height": 2.6, "note": "the two red lanterns of the gate (native:niling/gatehouse: 两侧各挑着一盏暗红的灯笼，白天也点着)"},
-    {"kind": "hanging_lantern", "at": [-224, 440], "paper": "8a1e1a", "height": 2.6},
-    {"kind": "hanging_lantern", "at": [-288, 160], "paper": "8a1e1a", "height": 2.8, "note": "one more over the way into the yard"},
-    {"kind": "candlestick", "at": [-200, 296], "size": [12, 12], "note": "the candle on the 门房's table"},
+    {"kind": "hanging_lantern", "at": [-352, 440], "paper": "bc2319", "height": 2.87, "note": "the two red lanterns of the gate (native:niling/gatehouse: 两侧各挑着一盏暗红的灯笼，白天也点着)", "ribbed": 1.28, "glow": "ff683e", "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]},
+    {"kind": "hanging_lantern", "at": [-224, 440], "paper": "bc2319", "height": 2.87, "ribbed": 1.28, "glow": "ff683e", "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]},
+    {"kind": "hanging_lantern", "at": [-288, 160], "paper": "bc2319", "height": 3.07, "note": "one more over the way into the yard", "ribbed": 1.28, "glow": "ff683e", "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]},
+    {"kind": "candlestick", "at": [-200, 296], "size": [12, 12], "note": "the candle on the 门房's table", "until": {"mark": "余孽交了官府"}},
     {"kind": "stains", "at": [-288, 296], "size": [300, 200], "count": 8, "colors": ["2a2826", "34302e", "1e1c1a"], "note": "the gate's floor, trodden black"},
     {"kind": "straw_patch", "at": [-460, 180], "size": [64, 48], "note": "the 门房's bedding in the corner"},
     {"kind": "bedroll", "at": [-460, 176], "blanket": "2a2622"},
     {"kind": "cobweb", "at": [-488, 148], "size": [40, 8], "rotation": 45, "height": 2.8},
-    {"kind": "glow", "at": [-280, -176], "color": "6a5a8a", "day": 0.25, "night": 0.9, "range": 6.0, "height": 1.6, "note": "the burner's faint blue-violet glow (it burns no incense)"},
     {"kind": "stains", "at": [-280, -176], "size": [200, 160], "count": 10, "colors": ["0e0c0c", "1a1818", "262222"], "note": "ash and black grounds round the burner"},
     {"kind": "stains", "at": [-280, 60], "size": [240, 100], "count": 6, "colors": ["3a3430", "46403a"], "note": "the brick worn grey from the gate to the burner"},
     {"kind": "trail", "points": [[-288, 120], [-284, 40], [-280, -60]], "color": "3e3a34", "note": "the way trodden from the gate"},
     {"kind": "trail", "points": [[-180, -176], [-40, -176], [128, -176]], "color": "3e3a34", "note": "and east to the 货栈"},
-    {"kind": "hanging_lantern", "at": [-500, -440], "paper": "8a1e1a", "height": 2.8, "note": "lanterns on the yard's north wall, either side of the hall's steps"},
-    {"kind": "hanging_lantern", "at": [-60, -440], "paper": "8a1e1a", "height": 2.8},
+    {"kind": "hanging_lantern", "at": [-500, -440], "paper": "bc2319", "height": 3.07, "note": "lanterns on the yard's north wall, either side of the hall's steps", "ribbed": 1.28, "glow": "ff683e"},
+    {"kind": "hanging_lantern", "at": [-60, -440], "paper": "bc2319", "height": 3.07, "ribbed": 1.28, "glow": "ff683e"},
     {"kind": "wine_jars", "at": [100, 100], "size": [32, 32], "count": 2, "tipped": 0, "note": "jars by the 货栈's door"},
-    {"kind": "hanging_lantern", "at": [400, -176], "paper": "d8b070", "height": 2.6, "note": "an oil lantern in the 货栈"},
+    {"kind": "hanging_lantern", "at": [400, -176], "paper": "d38435", "height": 2.87, "note": "an oil lantern in the 货栈", "ribbed": 1.16, "glow": "ffac65"},
     {"kind": "straw_patch", "at": [600, -100], "size": [96, 64], "note": "straw from the packing"},
     {"kind": "stains", "at": [400, -300], "size": [300, 160], "count": 7, "colors": ["2a2826", "34302e", "5a1a1a"], "note": "a dark stain under the sealed boxes"},
     {"kind": "paper_charms", "at": [604, -144], "size": [40, 40], "height": 0.9, "note": "the charms in 朱砂 on the sealed boxes (native:niling/store)"},
-    {"kind": "cobweb", "at": [648, -456], "size": [40, 8], "rotation": -45, "height": 2.8}
+    {"kind": "cobweb", "at": [648, -456], "size": [40, 8], "rotation": -45, "height": 2.8},
+    {"kind": "glow", "at": [-118, 277], "height": 2.2, "color": "ef9051", "day": 0.8, "night": 1.04, "range": 4.8, "flicker": 0.03},
+    {"kind": "glow", "at": [274, -327], "height": 2.3, "color": "ffaf76", "day": 1.04, "night": 1.4, "range": 6, "flicker": 0.03},
+    {"kind": "glow", "at": [457, -104], "height": 3.1, "color": "ec873c", "day": 0.93, "night": 1.23, "range": 6}
   ],
-  "actors": {
-    "default": {"coat": "1a1818", "hat": true}
+  "actors": {"default": {"coat": "1a1818", "hat": true}},
+  "detailed_people": true,
+  "outside": "mist",
+  "ambience": {
+    "dust": [{"rect": [-550, -422, -80, 90], "count": 64, "color": "ad9786", "wind": [-0.51, 0.08]}],
+    "veils": [{"rect": [-670, -432, 92, 98], "color": "89909c", "night": "9087a4", "height": 0.15, "speed": 1.2, "dry": true, "opacity": 0.19, "atlas": false}]
   }
 }
