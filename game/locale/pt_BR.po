@@ -50160,3 +50160,21 @@ msgstr "Você segura a mão dela. Muito depois de o braseiro se apagar, a palma 
 
 msgid "江湖图志"
 msgstr "Códice do Jianghu"
+
+msgid "境"
+msgstr "L"
+
+msgid "讯"
+msgstr "!"
+
+msgid "记"
+msgstr "D"
+
+msgid "交谈"
+msgstr "Papo"
+
+msgid "消息"
+msgstr "Aviso"
+
+msgid "行迹"
+msgstr "Rota"

@@ -12147,7 +12147,7 @@ msgid "声音"
 msgstr ""
 
 #. guide.combat title
-#: ui/common/settings_book.gd data/common/codex.json
+#: ui/common/settings_book.gd ui/world/shared_ui_message_log.gd data/common/codex.json
 msgid "战斗"
 msgstr ""
 
@@ -13475,6 +13475,14 @@ msgstr ""
 msgid "{level} 级"
 msgstr ""
 
+#: ui/world/message_ledger.gd
+msgid "记"
+msgstr ""
+
+#: ui/world/message_toasts.gd
+msgid "讯"
+msgstr ""
+
 #. at the foot of a corpse's or a container's page: takes everything on it, one thing after another, until one will not come (too heavy).
 #: ui/world/oldpine_loot_panel.gd
 msgid "全部拿走"
@@ -14261,9 +14269,21 @@ msgstr ""
 msgid "这是女人的衣衫，你一个大男人也想穿，羞也不羞？"
 msgstr ""
 
+#: ui/world/shared_ui_message_log.gd
+msgid "交谈"
+msgstr ""
+
+#: ui/world/shared_ui_message_log.gd
+msgid "消息"
+msgstr ""
+
 #. a room's title and its description, as the log shows them on arrival.
 #: ui/world/shared_ui_message_log.gd
 msgid "【{title}】{description}"
+msgstr ""
+
+#: ui/world/shared_ui_message_log.gd
+msgid "行迹"
 msgstr ""
 
 #. natured.c's line on the sky after an outdoor room's text; {sky} is day_phases.json desc_msg, then one of its sky_levels.
@@ -14738,6 +14758,10 @@ msgstr ""
 #. under the animation while a map's world is being built.
 #: ui/world/world_loading_screen.gd
 msgid "载入中"
+msgstr ""
+
+#: ui/world/world_view_overlay.gd
+msgid "境"
 msgstr ""
 
 #. the banner on arriving on another map: {region} the region (绮云镇), {place} where the player stands (卧龙岗).

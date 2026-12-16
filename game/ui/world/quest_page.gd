@@ -638,6 +638,8 @@ func _add_row(item: Item, into: Node = index) -> void:
 	var row := IndexRow.new()
 	row.name = "Row"
 	row.item = item
+	if item.kind == Kind.LOG:
+		HudArt.button(row, true)
 	row.tag = Color(UiPalette.BONE, 0.5) if item.kind == Kind.LOG else LINE_COLOURS.get(item.line, UiPalette.WARNING)
 	row.button_group = _group
 	row.custom_minimum_size.y = ROW_OVER if row.single() else ROW_ACTIVE

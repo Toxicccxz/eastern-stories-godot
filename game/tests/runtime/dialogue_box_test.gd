@@ -295,7 +295,7 @@ func _check_scene(tree: SceneTree) -> void:
 			# 打听's answers on the way here: lit for where the quest sent the player next.
 			for span: Vector2i in log_spans[index]:
 				asked.append(_cut(log[index], span))
-	_check(log.size() == log_spans.size() and lit_in_log == 2 and hud.combat_log.text.contains("[u]老松寨[/u]"), "消息 lights the scene's same two lines: %d" % lit_in_log)
+	_check(log.size() == log_spans.size() and lit_in_log == 2 and hud.combat_log.entries.any(func(entry: MessageLedger.Entry) -> bool: return MessageLedger.marked_text(entry).contains("[u]老松寨[/u]")), "消息 lights the scene's same two lines: %d" % lit_in_log)
 	_check(asked.has("广场"), "打听's answers lit the next step's place by themselves: %s" % [asked])
 	_check(is_equal_approx(tail_bars, 1.0), "the bars stayed while the last line was read: %s" % tail_bars)
 	for _i: int in 90:

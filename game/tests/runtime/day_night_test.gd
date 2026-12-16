@@ -77,7 +77,7 @@ func _world(tree: SceneTree) -> void:
 	await tree.create_timer(1.2).timeout
 	await _frames(tree, 2)
 	_check(clock.phase().phase_id == &"noon", "正午 came while the player was in the inn: %d" % clock.day_seconds())
-	_check(not hud.combat_log.text.contains("已经是正午了"), "and said nothing indoors")
+	_check(not "\n".join(hud.log_lines()).contains("已经是正午了"), "and said nothing indoors")
 	# Outdoors (the square): the room's text ends with the phase's line, in the log and on the look.
 	var square := MapPlaces.enter(session, &"snow.square", &"snow.square.inn_entry") as WorldMapController
 	_check(square != null and square.map_id() == &"snow.outdoor", "out onto the square")
@@ -85,20 +85,20 @@ func _world(tree: SceneTree) -> void:
 	hud.describe_again()
 	await _frames(tree, 2)
 	var noon: DayPhaseDefinition = clock.phase()
-	_check(hud.combat_log.text.contains(noon.desc_msg + "。" + lines[3] + "。"), "the square's text ends with 现在是正午时分…厚厚的云层堆积在天边。: %s" % hud.combat_log.text.right(80))
+	_check("\n".join(hud.log_lines()).contains(noon.desc_msg + "。" + lines[3] + "。"), "the square's text ends with 现在是正午时分…厚厚的云层堆积在天边。: %s" % "\n".join(hud.log_lines()).right(80))
 	_check(hud.message_log.sky_line(hud.card.current_zone()) == noon.desc_msg + "。" + lines[3] + "。", "the look's two lines too")
 	# The cloud turns: the text follows, nothing is said of it, the view greys toward it.
 	var view := square.get_node("MapView") as WorldVoxelView
 	_check(view != null and is_equal_approx(view.lighting.cloud, VoxelLighting.CLOUD_AMOUNTS[3]), "the view shows the cloud it came out under: %s" % view.lighting.cloud)
-	var said: int = hud.combat_log.text.length()
+	var said: int = "\n".join(hud.log_lines()).length()
 	sky.set_state(4, 0)
 	await _frames(tree, 4)
 	_check(sky.level() == 3 and hud.message_log.sky_line(hud.card.current_zone()).ends_with(lines[3] + "。"), "the change due from 乌云密布 goes down, and the look says so: %d" % sky.level())
 	sky.set_state(4, 200)
 	hud.describe_again()
 	await _frames(tree, 2)
-	_check(hud.combat_log.text.ends_with(lines[4] + "。") and hud.combat_log.text.length() > said, "乌云密布 in the room's text")
-	_check(not hud.combat_log.text.substr(said).contains("乌云密布。\n") and hud.toasts().latest_text() != lines[4] + "。", "the change itself said nothing (ES2 says nothing)")
+	_check("\n".join(hud.log_lines()).ends_with(lines[4] + "。") and "\n".join(hud.log_lines()).length() > said, "乌云密布 in the room's text")
+	_check(not "\n".join(hud.log_lines()).substr(said).contains("乌云密布。\n") and hud.toasts().latest_text() != lines[4] + "。", "the change itself said nothing (ES2 says nothing)")
 	await tree.create_timer(0.5).timeout
 	await _frames(tree, 2)
 	_check(view.lighting.cloud > VoxelLighting.CLOUD_AMOUNTS[3] and view.lighting.cloud < 1.0, "the view greys toward it over twenty seconds: %s" % view.lighting.cloud)
@@ -113,11 +113,11 @@ func _world(tree: SceneTree) -> void:
 	await tree.create_timer(1.2).timeout
 	await _frames(tree, 2)
 	_check(clock.phase().phase_id == &"afternoon", "下午 came on the square: %d" % clock.day_seconds())
-	_check(hud.combat_log.text.count("太阳开始从西方的天空中慢慢西沉。") == 1, "its line once: %d" % hud.combat_log.text.count("太阳开始从西方的天空中慢慢西沉。"))
+	_check("\n".join(hud.log_lines()).count("太阳开始从西方的天空中慢慢西沉。") == 1, "its line once: %d" % "\n".join(hud.log_lines()).count("太阳开始从西方的天空中慢慢西沉。"))
 	_check(hud.toasts().latest_text() == "太阳开始从西方的天空中慢慢西沉。", "and as a toast: %s" % hud.toasts().latest_text())
 	await tree.create_timer(0.6).timeout
 	await _frames(tree, 2)
-	_check(hud.combat_log.text.count("太阳开始从西方的天空中慢慢西沉。") == 1, "still once")
+	_check("\n".join(hud.log_lines()).count("太阳开始从西方的天空中慢慢西沉。") == 1, "still once")
 	# The voxel view follows the clock: afternoon is day; held frames are the suites' alone.
 	_check(view != null and view.held_frame.is_empty() and view.lighting.weights["day"] > 0.99, "the view lights the afternoon as day")
 	clock.set_day_seconds(990 * 60)

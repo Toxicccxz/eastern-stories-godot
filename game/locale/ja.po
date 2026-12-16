@@ -50148,3 +50148,21 @@ msgstr "あなたは彼女の手を握った。火鉢の火が消えてずいぶ
 
 msgid "江湖图志"
 msgstr "江湖図誌"
+
+msgid "境"
+msgstr "境"
+
+msgid "讯"
+msgstr "報"
+
+msgid "记"
+msgstr "記"
+
+msgid "交谈"
+msgstr "会話"
+
+msgid "消息"
+msgstr "通知"
+
+msgid "行迹"
+msgstr "足跡"

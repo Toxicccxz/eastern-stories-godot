@@ -247,7 +247,7 @@ func _test_powerfade_in_the_bank(tree: SceneTree) -> void:
 	_session.configure_npc_ambience_random_source(Still.new())
 	var shown: String = _hud.log_lines().back()
 	_check(shown == "安惜迩微一凝神，运起天邪神功，放慢呼吸，开始收敛自己的杀气 ....", "the log: " + shown)
-	_check(_hud.combat_log.text.ends_with("[color=#%s]%s[/color]" % [SharedGameplayUI.ES2_COLORS[ColoredLine.HIC].to_html(false), shown]), "in HIC")
+	_check(_hud.combat_log.entries[-1].color == ColoredLine.HIC, "in HIC")
 	_check(state.attributes.bellicosity == 25 and state.recovery.inner_force.current == force - 100 and state.spirit.current == sen - 100, "bellicosity 25, 100 force and 100 sen spent")
 
 

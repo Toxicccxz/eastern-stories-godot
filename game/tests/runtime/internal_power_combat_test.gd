@@ -67,8 +67,9 @@ func _test_page() -> void:
 	page.buttons["exert:heal"].pressed.emit()
 	_check(_last() == ["你全身放松，坐下来开始运功疗伤。"], "heal.c's line " + str(_last()))
 	_check(_state.vitality.effective == 73 and _state.recovery.inner_force.current == 50 and _state.attributes.force_factor == 0, "eff_kee + 13, 50 force, force_factor 0")
-	var white: String = "[color=#%s]你全身放松" % SharedGameplayUI.ES2_COLORS[ColoredLine.HIW].to_html(false)
-	_check(_hud.combat_log.text.contains(white), "in HIW in the log")
+	var white := _hud.combat_log.entries.any(func(entry: MessageLedger.Entry) -> bool:
+		return entry.color == ColoredLine.HIW and entry.line.begins_with("你全身放松"))
+	_check(white, "in HIW in the log")
 	page.buttons["exert:recover"].pressed.emit()
 	_check(_last()[0] == "你深深吸了几口气，脸色看起来好多了。" and _state.vitality.current == 73 and _state.recovery.inner_force.current == 30, "recover.c: kee back to eff_kee for 20 force")
 	page.buttons["exert:recover"].pressed.emit()

@@ -50264,3 +50264,21 @@ msgstr "你握住了她的手。火盆滅了好久，她掌心裡還暖著。\n"
 
 msgid "江湖图志"
 msgstr "江湖圖誌"
+
+msgid "境"
+msgstr "境"
+
+msgid "讯"
+msgstr "訊"
+
+msgid "记"
+msgstr "記"
+
+msgid "交谈"
+msgstr "交談"
+
+msgid "消息"
+msgstr "消息"
+
+msgid "行迹"
+msgstr "行跡"

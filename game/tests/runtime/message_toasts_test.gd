@@ -150,6 +150,33 @@ func _test_hud(tree: SceneTree) -> void:
 		_check(map != null and player.set_world_location(map.location_for_zone(zone_id)), "fixture: the player in %s (on %s)" % [zone_id, MapPlaces.map_of(zone_id)])
 		hud.describe_arrival()
 		_check(hud.log_lines().back() != before and hud.log_lines().back().begins_with("【老松寨】"), "%s is described" % zone_id)
+	var ledger := hud.combat_log
+	_check(ledger.entries[-1].place == "老松寨" and ledger.entries[-1].tag == "行迹", "the log carries the room title separately")
+	hud.append_log_lines(["【短句】[b]原文[/b]"], true)
+	hud.open_messages()
+	for frame: int in 6:
+		await tree.process_frame
+	var labels := ledger.find_children("Line", "RichTextLabel", true, false)
+	_check(labels.size() == hud.log_lines().size() and not labels.is_empty(), "one typeset entry per record")
+	var warning := hud.log_lines().find("【短句】[b]原文[/b]")
+	_check(warning >= 0 and warning < labels.size(), "the warning is still in the ledger")
+	if warning >= 0 and warning < labels.size():
+		var body := labels[warning] as RichTextLabel
+		_check(body.get_parsed_text() == "【短句】[b]原文[/b]" and body.get_theme_color("default_color") == MessageLedger.COLORS[ColoredLine.HIR], "literal punctuation and warning ink on paper: %s / %s" % [body.get_parsed_text(), body.get_theme_color("default_color")])
+	var scroll := ledger.get_v_scroll_bar()
+	_check(scroll.max_value > scroll.page and scroll.value + scroll.page >= scroll.max_value - 1, "opens at the latest entry")
+	ledger.scroll_vertical = 12
+	hud.append_log_lines(["后来的一句"])
+	for frame: int in 3:
+		await tree.process_frame
+	_check(ledger.scroll_vertical == 12, "new messages do not move a reader looking back")
+	hud.menu.close()
+	_check(ledger.find_children("Line", "RichTextLabel", true, false).is_empty(), "closed ledger releases its rows")
+	for i: int in SharedGameplayUI.MAX_LOG_LINES + 1:
+		hud.append_log_lines(["line %d" % i], i == 1)
+	_check(ledger.entries.size() == SharedGameplayUI.MAX_LOG_LINES and ledger.entries[0].line == "line 1" and ledger.entries[0].color == ColoredLine.HIR, "the 60-entry limit drops old text and styling together")
+	hud.message_log.clear()
+	_check(ledger.entries.is_empty(), "clear empties all records")
 	session.free()
 	await tree.process_frame
 

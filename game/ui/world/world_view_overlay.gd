@@ -63,13 +63,12 @@ func _ready() -> void:
 	_loading_screen = WorldLoadingScreen.new()
 	_loading_screen.name = "LoadingScreen"
 	add_child(_loading_screen)
-	# 界面重做 3: the banner and a room's text on dark plates (GameTheme's BannerPanel), the
-	# place's name in the brush hand as on the title.
 	_banner = PanelContainer.new()
 	_banner.theme = GameTheme.shared()
 	_banner.name = "MapBanner"
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.theme_type_variation = &"BannerPanel"
+	_banner.add_theme_stylebox_override("panel", HudArt.margins(28, 6, 28, 8))
+	_banner.draw.connect(HudArt.banner.bind(_banner))
 	_banner.modulate.a = 0.0
 	add_child(_banner)
 	_banner_text = Label.new()
@@ -81,7 +80,8 @@ func _ready() -> void:
 	_room.name = "RoomText"
 	_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_room.theme = GameTheme.shared()
-	_room.theme_type_variation = &"BannerPanel"
+	_room.add_theme_stylebox_override("panel", HudArt.margins(13, 10, 13, 11))
+	_room.draw.connect(_draw_room)
 	_room.modulate.a = 0.0
 	add_child(_room)
 	var room_rows: VBoxContainer = VBoxContainer.new()
@@ -89,12 +89,18 @@ func _ready() -> void:
 	_room.add_child(room_rows)
 	_room_title = Label.new()
 	_room_title.name = "RoomTitle"
-	_room_title.theme_type_variation = &"HeadingLabel"
+	_room_title.add_theme_color_override("font_color", HudArt.RED)
+	_room_title.add_theme_stylebox_override("normal", HudArt.margins(31, 0, 0, 0))
+	_room_title.clip_text = true
+	_room_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_room_title.custom_minimum_size.y = 28
+	_room_type()
 	# Already in the shown language (the log's line holds the same).
 	_room_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	room_rows.add_child(_room_title)
 	_room_text = Label.new()
 	_room_text.name = "RoomDescription"
+	_room_text.add_theme_color_override("font_color", HudArt.PEN)
 	_room_text.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	_room_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_room_text.max_lines_visible = ROOM_TEXT_LINES
@@ -138,6 +144,7 @@ func show_room(title: String, description: String, seconds: float) -> void:
 		_room_waiting = _room_showing
 		return
 	_room_title.text = ShownText.of(title)
+	_room.queue_redraw()
 	_room_text.text = ShownText.of(description)
 	_kill(_room_tween)
 	_place_room()
@@ -148,6 +155,22 @@ func show_room(title: String, description: String, seconds: float) -> void:
 	_room_tween.tween_property(_room, "modulate:a", 0.0, fade)
 
 
+func _room_type() -> void:
+	_room_title.add_theme_font_override("font", GameTheme.brush_font())
+	_room_title.add_theme_font_size_override("font_size", GameTheme.brush_size(26))
+	_room.queue_redraw()
+
+
+func _draw_room() -> void:
+	HudArt.paper(_room)
+	var font := _room_title.get_theme_font("font")
+	var wide := font.get_string_size(_room_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _room_title.get_theme_font_size("font_size")).x
+	var hills := minf(139, _room.size.x - wide - 65)
+	HudArt.hills(_room, Rect2(_room.size.x - hills - 5, 5, hills, 33))
+	HudArt.seal(_room, Vector2(13, 11), tr("境"), 23)
+	HudArt.Book.line(_room, 12, 39, _room.size.x - 24, HudArt.FADE)
+
+
 ## The language changed (Settings, mid-game): a room panel still showing reads its room again
 ## in the new language and runs out its time as before.
 func _notification(what: int) -> void:
@@ -156,6 +179,7 @@ func _notification(what: int) -> void:
 	var hud: SharedGameplayUI = _session.shared_ui()
 	if hud == null or hud.message_log == null:
 		return
+	_room_type()
 	var texts: PackedStringArray = hud.message_log.described_room_texts()
 	if texts.size() == 2 and _room.modulate.a > 0.0:
 		_room_title.text = texts[0]

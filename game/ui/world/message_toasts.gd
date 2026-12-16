@@ -29,8 +29,6 @@ const LINGER_MAX: float = 14.0
 const LINGER_PER_CHARACTER: float = 0.08
 const PLAIN_TEXT: Color = SharedGameplayUI.PLAIN_LOG_COLOR
 const ACCENT: Color = UiPalette.GOLD
-const STRIPE_WIDTH: float = 3.0
-const STRIPE_GAP: int = 9
 
 
 ## One message: its text and colour (`colored`: an ES2 colour, not the plain text one).
@@ -45,8 +43,7 @@ class Toast:
 	extends RefCounted
 	var panel: PanelContainer
 	var label: Label
-	## The message's colour down the board's left.
-	var stripe: ColorRect
+	var row: HBoxContainer
 	var entry: Entry
 	var y: float = 0.0
 	var alpha: float = 0.0
@@ -81,21 +78,14 @@ func _init() -> void:
 		toast.panel = PanelContainer.new()
 		toast.panel.name = "Toast%d" % index
 		toast.panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# 像素界面: a small cracked board (GameTheme's ToastPanel), the message's colour a
-		# stripe down its left.
 		toast.panel.theme = GameTheme.shared()
-		toast.panel.theme_type_variation = &"ToastPanel"
+		toast.panel.add_theme_stylebox_override("panel", HudArt.margins(41, 7, 15, 8))
+		toast.panel.draw.connect(_draw_toast.bind(toast))
 		var row := HBoxContainer.new()
+		toast.row = row
 		row.name = "Row"
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", STRIPE_GAP)
 		toast.panel.add_child(row)
-		toast.stripe = ColorRect.new()
-		toast.stripe.name = "Stripe"
-		toast.stripe.custom_minimum_size.x = STRIPE_WIDTH
-		toast.stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		toast.stripe.color = ACCENT
-		row.add_child(toast.stripe)
 		toast.label = Label.new()
 		toast.label.name = "Text"
 		toast.label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -216,6 +206,18 @@ func _oldest_standing() -> Toast:
 	return null
 
 
+func _draw_toast(toast: Toast) -> void:
+	var c := toast.panel
+	var h := c.size.y
+	var area := Rect2(Vector2.ZERO, c.size)
+	HudArt.Ink.grad(c, area, Color("162e2efc"), Color("223b37ef"))
+	c.draw_rect(area.grow(-1), Color("c2965d"), false)
+	var colored := toast.entry != null and toast.entry.colored
+	c.draw_rect(Rect2(3, 3, 28, h - 6), HudArt.RED if colored else Color("937039"))
+	c.draw_string(GameTheme.brush_font(), Vector2(2, h / 2 + 8), tr("讯"), HORIZONTAL_ALIGNMENT_CENTER, 30, 21, HudArt.LIGHT)
+	HudArt.Ink.diamond(c, Vector2(c.size.x - 9, h / 2), 4, toast.entry.color if colored else ACCENT)
+
+
 func _show(entry: Entry) -> void:
 	var toast: Toast = _free_toast()
 	if toast == null:
@@ -223,12 +225,8 @@ func _show(entry: Entry) -> void:
 	toast.entry = entry
 	toast.label.text = entry.text
 	_fit_label(toast)
-	if entry.colored:
-		toast.label.add_theme_color_override("font_color", entry.color)
-		toast.stripe.color = entry.color
-	else:
-		toast.label.add_theme_color_override("font_color", PLAIN_TEXT)
-		toast.stripe.color = ACCENT
+	toast.label.add_theme_color_override("font_color", entry.color if entry.colored else PLAIN_TEXT)
+	toast.panel.queue_redraw()
 	toast.age = 0.0
 	toast.linger = clampf(LINGER_MIN + entry.text.length() * LINGER_PER_CHARACTER, LINGER_MIN, LINGER_MAX)
 	toast.leaving = false
@@ -266,7 +264,7 @@ func _free_toast() -> Toast:
 ## The label wraps at the toast's width at once, not a frame later.
 func _fit_label(toast: Toast) -> void:
 	var style: StyleBox = toast.panel.get_theme_stylebox("panel")
-	toast.label.size = Vector2(maxf(1.0, _width - style.content_margin_left - style.content_margin_right - STRIPE_WIDTH - STRIPE_GAP), 0.0)
+	toast.label.size = Vector2(maxf(1.0, _width - style.content_margin_left - style.content_margin_right), 0.0)
 
 
 func _height(toast: Toast) -> float:
@@ -296,6 +294,8 @@ func _layout(delta: float, snap: bool) -> void:
 		# Always inside the area: the top of the stack is as far as a toast goes.
 		toast.panel.position = Vector2(0.0, clampf(toast.y, 0.0, maxf(0.0, size.y - height)))
 		toast.panel.modulate.a = toast.alpha
+		toast.row.pivot_offset = Vector2(0, 14)
+		toast.row.scale.y = lerpf(0.54, 1.0, 1.0 - pow(1.0 - minf(toast.age / 0.31, 1.0), 3.0))
 		if toast.leaving and toast.alpha < 0.02:
 			done.append(toast)
 	for toast: Toast in done:
