@@ -624,7 +624,10 @@ func _post() -> void:
 	s.box(root,Vector3(0,0.12,0),Vector3(0.5,0.24,0.5),"8a7e68")
 	s.box(root,Vector3(0,height/2,0),Vector3(0.3,height,0.3),wood)
 	for crack: int in 2:
-		s.box(root,Vector3(0.155,0.8+crack*0.9,0),Vector3(0.01,0.5,0.06),"3d2c20")
+		var bottom: float = 0.55+crack*0.9
+		var length: float = minf(0.5,height-bottom)
+		if length > 0.0:
+			s.box(root,Vector3(0.155,bottom+length/2,0),Vector3(0.01,length,0.06),"3d2c20")
 
 ## 金纸亭 (temple0.c: 庙外的小空地边有一个简陋的金纸亭): a little stove of bricks to burn paper money
 ## in, a tiled cap on posts over it, its mouth black with soot, ash and charred scraps spilt out
