@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import random
 import sys
@@ -203,7 +204,16 @@ class GameplaySuiteTests(unittest.TestCase):
         # The new suite has no record: it is still assigned, as default_seconds.
         suites = discovered + ["res://tests/runtime/not_measured_yet_test.gd"]
         ordered = verify.suite_order(suites, times)
-        for count in (1, 3, 6, 7, 10):
+        # CI passes the job count as N. A gap or duplicate in the matrix would lose suites.
+        workflow = (REPOSITORY / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        job = workflow.split("  verify-suites:", 1)[1].split("    steps:", 1)[0]
+        matrix = job.split("      matrix:", 1)[1]
+        axis, values = matrix.strip().split(":", 1)
+        self.assertEqual("shard", axis)
+        indices = json.loads(values)
+        self.assertTrue(indices)
+        self.assertEqual(list(range(1, len(indices) + 1)), indices)
+        for count in (1, 3, 6, 7, 10, len(indices)):
             with self.subTest(count):
                 shards = [verify.shard_suites(ordered, times, (index, count)) for index in range(1, count + 1)]
                 self.assertEqual(sorted(suites), sorted(suite for shard in shards for suite in shard))

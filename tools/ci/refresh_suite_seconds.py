@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Refreshes tools/ci/suite_seconds.json from a CI run's shard logs.
+"""Refreshes tools/ci/suite_seconds.json from CI shard logs.
 
 verify.py splits the gameplay suites into CI shards by these times and starts the slowest
-first; when they drift (a suite grew, the shards end minutes apart), refresh them from a green
-run of the current suites:
+first. When shards finish minutes apart, refresh from recent green runs of the current suites:
 
-    python tools/ci/refresh_suite_seconds.py --run <run id> [--note "<what the run was>"]
+    python tools/ci/refresh_suite_seconds.py --run <id> [<id> ...] [--note "<what the runs were>"]
 
-Reads each `Godot Verify (suites K/N)` job's log through the GitHub CLI (`gh`) and takes the
-`[n/N] PASS <suite>  <k> assertions, <s> s` lines. A suite the run did not pass keeps its old
-time; a suite that no longer exists is dropped.
+Takes each suite's median PASS time across runs so one slow runner has less influence.
+A suite missing from all runs keeps its old time. A deleted suite is dropped.
 """
 
 from __future__ import annotations
@@ -20,6 +18,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from statistics import median
 
 
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -31,6 +30,20 @@ PASS_LINE = re.compile(r"\[\d+/\d+\] PASS (res://\S+_test\.gd)\s+\d+ assertions,
 def passed_seconds(log: str) -> dict[str, float]:
     """Each suite a shard log passed, with its seconds."""
     return {match.group(1): float(match.group(2)) for match in PASS_LINE.finditer(log)}
+
+
+def measured_seconds(run_ids: list[str]) -> dict[str, float]:
+    """Read each run once. The first tab-separated field of gh run view --log is the job name."""
+    samples: dict[str, list[float]] = {}
+    for run_id in run_ids:
+        log = _gh("run", "view", run_id, "--log")
+        lines = (line for line in log.splitlines() if SHARD_JOB.fullmatch(line.partition("\t")[0]))
+        times = passed_seconds("\n".join(lines))
+        if not times:
+            raise RuntimeError(f"run {run_id} has no passed gameplay suites in shard logs")
+        for suite, seconds in times.items():
+            samples.setdefault(suite, []).append(seconds)
+    return {suite: median(seconds) for suite, seconds in samples.items()}
 
 
 def refreshed(old: dict, measured: dict[str, float], existing: list[str], source: str) -> dict:
@@ -50,27 +63,24 @@ def _gh(*arguments: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--run", required=True, help="the CI run's id (gh run list --workflow ci.yml)")
+    parser.add_argument("--run", required=True, nargs="+", help="green CI run IDs (gh run list --workflow ci.yml)")
     parser.add_argument("--note", default="", help="what the run was, for the file's source line (PR, date)")
     args = parser.parse_args(argv)
 
     sys.path.insert(0, str(REPOSITORY / "tools/ci"))
     from verify import discover_suites  # noqa: E402
 
-    jobs = json.loads(_gh("run", "view", args.run, "--json", "jobs"))["jobs"]
-    shards = [job for job in jobs if SHARD_JOB.match(job["name"])]
-    if not shards:
-        print(f"run {args.run} has no suite shard jobs", file=sys.stderr)
+    try:
+        measured = measured_seconds(args.run)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
         return 1
-    measured: dict[str, float] = {}
-    for job in shards:
-        # `gh api .../jobs/<id>/logs` refuses these logs (escape sequences); `run view --log` does not.
-        measured.update(passed_seconds(_gh("run", "view", args.run, "--log", "--job", str(job["databaseId"]))))
     existing = discover_suites(REPOSITORY / "game")
     old = json.loads(SUITE_TIMES.read_text(encoding="utf-8"))
     note = f" ({args.note})" if args.note else ""
+    runs = "CI run " if len(args.run) == 1 else "median across CI runs "
     source = (
-        f"The [n/N] PASS lines in the shard logs of CI run {args.run}{note}, ubuntu-24.04, one suite per "
+        f"Shard PASS times, {runs}{', '.join(args.run)}{note}, ubuntu-24.04, one suite per "
         "CPU, --fixed-fps 60 (tools/ci/refresh_suite_seconds.py)"
     )
     data = refreshed(old, measured, existing, source)
@@ -78,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     missing = [suite for suite in existing if suite not in measured]
     total = sum(data["suites"].values())
     print(
-        f"{len(measured)} suites measured over {len(shards)} shards, {total / 60:.0f} suite-minutes; "
+        f"{len(measured)} suites measured over {len(args.run)} run(s), {total / 60:.0f} suite-minutes; "
         f"{len(missing)} kept their old time" + (": " + ", ".join(missing[:10]) if missing else "")
     )
     return 0
