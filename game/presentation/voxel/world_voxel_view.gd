@@ -473,6 +473,9 @@ func _build() -> void:
 		occlusion.prepare(camera)
 	_built = true
 	_building = false
+	# Also judge visual variants carried by one permanent furnishing on initial entry.
+	if not geometry.staged_props.is_empty():
+		restage()
 	if covered:
 		map.session.set_world_building(false)
 

@@ -15,6 +15,13 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 	var tone: String = String(data.get("cloth","738a79"))
 	match String(data["kind"]):
 		"table":
+			if data.get("fallen",false):
+				var board := String(data["wood"])
+				s.tilted_box(root,Vector3(0,d*0.46,0.26),Vector3(w,0.17,d),board,Vector3(-1.31,0,0))
+				for x: float in [-w*0.4,w*0.4]:
+					for y: float in [0.17,d*0.75]:
+						s.tilted_box(root,Vector3(x,y,-0.14),Vector3(0.146,0.14,0.8),board,Vector3(0.26,0,0))
+				return true
 			# `wood`: the table's own wood (逆灵宫's black lacquer), its frame and legs darker.
 			var wood: String = String(data.get("wood",""))
 			s.box(root,Vector3(0,0.86,0),Vector3(w,0.18,d),_shade(wood,0.3,"76523a"))

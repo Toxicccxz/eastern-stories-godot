@@ -68855,6 +68855,24 @@ msgid ""
 "黑布的幡从一丈多高的杆子上垂到地，布面上用暗红的颜色写满了字，笔画横着走、竖着走，像是经文又像是符咒。风一过，字就一闪一闪地动，盯久了眼睛发酸。\n"
 msgstr ""
 
+#. niling.yard.landmark.banners looks.long
+#: data/niling/world.json
+msgid ""
+"四面的黑幡被扯下来，堆在墙角。\n"
+msgstr ""
+
+#. niling.yard.landmark.banners looks.long
+#: data/niling/world.json
+msgid ""
+"四面黑幡垂地，没有人收。\n"
+msgstr ""
+
+#. niling.yard.landmark.banners looks.long
+#: data/niling/world.json
+msgid ""
+"四面黑幡垂地。\n"
+msgstr ""
+
 #. niling.yard.landmark.burner name
 #: data/niling/world.json
 msgid "香炉"
@@ -68864,6 +68882,18 @@ msgstr ""
 #: data/niling/world.json
 msgid ""
 "一只齐腰高的黑铁香炉，炉口里烧着的不是香，是一把把黑色的碎末，冒着极淡的青烟，味道苦得呛人。炉身上铸着一圈无头的人形，手拉着手。\n"
+msgstr ""
+
+#. niling.yard.landmark.burner looks.long
+#: data/niling/world.json
+msgid ""
+"院当中那只黑铁香炉翻倒了，炉灰洒了一地，上头踩着乱七八糟的靴印。\n"
+msgstr ""
+
+#. niling.yard.landmark.burner looks.long
+#: data/niling/world.json
+msgid ""
+"院当中一只黑铁香炉，炉是冷的。\n"
 msgstr ""
 
 #. niling.front.landmark.scripture name
@@ -68877,10 +68907,34 @@ msgid ""
 "乌黑的长案上摊着一卷黑皮的经书，字是暗红的，横着走竖着走，和黑幡上的一样。你盯着看了一会儿，字像是在动，赶紧移开了眼。案角摆着一只木鱼，鱼身上的漆被敲掉了一块。\n"
 msgstr ""
 
+#. niling.front.landmark.scripture looks.long
+#: data/niling/world.json
+msgid ""
+"正中那张乌黑的长案被掀翻了，案上的黑皮经书不见了。\n"
+msgstr ""
+
+#. niling.front.landmark.scripture looks.long
+#: data/niling/world.json
+msgid ""
+"正中一张乌黑的长案，案上那卷黑皮经书合上了。\n"
+msgstr ""
+
+#. niling.front.landmark.scripture looks.long
+#: data/niling/world.json
+msgid ""
+"正中一张乌黑的长案，案上空了。\n"
+msgstr ""
+
 #. niling.alchemy.landmark.furnace long
 #: data/niling/world.json
 msgid ""
 "一座三足铜丹炉，炉身熏得乌黑。炉口的火苗是青色的，没有一点热气。炉边的托盘上摆着几颗乌黑的丹丸，闻着是一股说不出的腥甜。你不想知道它们是什么炼的。\n"
+msgstr ""
+
+#. niling.alchemy.landmark.furnace looks.long
+#: data/niling/world.json
+msgid ""
+"正中一座三足的铜丹炉，炉火熄了，炉膛里只剩一层青灰。\n"
 msgstr ""
 
 #. niling.alchemy.landmark.jars name

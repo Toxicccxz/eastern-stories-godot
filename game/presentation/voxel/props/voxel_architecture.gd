@@ -44,6 +44,9 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	if data.get("gatehouse",false) and data.get("construction","brick")=="brick" and not entrances.is_empty():
+		_gatehouse(w,d,data,entrances)
+		return
 	if data.has("platform"):
 		# The hall stands on its 台基: everything after this is built on top, in from its edges.
 		var base: Dictionary = data["platform"]
@@ -118,6 +121,35 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			_entrance(body,door,w,d,data)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
+
+## The first portal locates the tall central bay. The rest of the same
+## footprint is given over to the low flanking wings and their service doors.
+func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3]) -> void:
+	const Gatehouse = preload("res://presentation/voxel/props/voxel_gatehouse.gd")
+	var masonry := Gatehouse.new(shapes,_body,data)
+	var height := float(data.get("height",5.8))
+	var low := float(data.get("enclosure_height",3.1))
+	var eave := low+1.26
+	var center := Vector3.RIGHT*entrances[0].x
+	var width := minf(1.43*height,w-2*absf(center.x))
+	var opening := height*0.55
+	masonry.block(center,Vector2(width,d),eave,entrances,true,opening)
+	var frame := _node(center+Vector3.BACK*d/2,_body)
+	frame.scale.y = opening*0.96/2.4
+	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")},true)
+	var secondary := data.duplicate()
+	secondary.merge({"ridge":"x","rise":0.86,"eave_lift":0.21,"roof_form":"gable","overhang":0.45,"ridge_tips":false},true)
+	for side: float in [-1.0,1.0]:
+		var wing := (w-width)*0.5-side*center.x
+		if wing<0.1:
+			continue
+		var at := center+Vector3.RIGHT*side*(width+wing)*0.5
+		masonry.block(at,Vector2(wing,d),low,entrances,false,low*0.64)
+		_roof(_body,at,wing,d,low,secondary)
+	masonry.gallery(center,width,d,eave,height)
+	secondary.merge({"roof_form":"hip","eave_lift":0.43,"overhang":0.84},true)
+	_roof(_body,center,width,d,eave,secondary)
+	_roof(_body,center,width-0.58,d-0.58,height,data)
 
 ## Whether an entrance (from the building's middle) is in an east or west wall.
 func _x_face(door: Vector3, w: float, d: float) -> bool:
@@ -1142,13 +1174,13 @@ func _height_at(door: Vector3, w: float, d: float, data: Dictionary) -> float:
 
 ## The open leaves of a gateway, folded back against its posts: vermilion with rows of
 ## gilt studs (`gate`: "red"), black lacquer ("black"), or a colour of its own.
-func _gate_leaves(front: Node3D, data: Dictionary) -> void:
+func _gate_leaves(front: Node3D, data: Dictionary, inward: bool = false) -> void:
 	var leaf: String = {"red":"9c3a2c","black":"2d2a28"}.get(String(data["gate"]),String(data["gate"]))
 	var half: float = float(data.get("doorway_width",2.3))/2.0
 	var span: float = half-0.19
 	for side: float in [-1.0,1.0]:
 		var hinge: Node3D = _node(Vector3(side*(half-0.2),0,-0.1),front)
-		hinge.rotation.y = side*1.25
+		hinge.rotation.y = side*(-1.34 if inward else 1.25)
 		shapes.box(hinge,Vector3(-side*span/2,1.2,0),Vector3(span,2.36,0.1),leaf)
 		for row: int in 5:
 			for col: int in maxi(3,roundi(span/0.32)):

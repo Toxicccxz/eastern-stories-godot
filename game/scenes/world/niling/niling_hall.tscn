@@ -438,52 +438,52 @@ layout_path = "res://data/niling/voxel/hall.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(376, -40)
-metadata/look = {"kind": "scripture_table", "cover": true, "light": 96, "wood": "1a1614", "cloth": "3a1414", "covers": ["141212", "2a1a1a", "161414", "3a1a1a"]}
+metadata/look = {"kind": "scripture_table", "cover": true, "light": 96, "wood": "331e20", "cloth": "561620", "covers": ["141212", "2a1a1a", "161414", "3a1a1a"], "stages": [{"until": {"mark": "余孽有了去处"}, "volume": "open"}, {"present": {"mark": "余孽交了官府"}, "volume": "overturned"}, {"present": {"mark": "招安了余孽"}, "volume": "closed"}, {"present": {"mark": "余孽有了去处"}, "until": {"any": [{"mark": "余孽交了官府"}, {"mark": "招安了余孽"}]}, "volume": "bare"}]}
 metadata/footprint = Vector2(144, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(376, 24)
-metadata/look = {"kind": "incense_burner", "cover": true}
+metadata/look = {"kind": "incense_burner", "cover": true, "cast": "iron", "occludes": true, "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true, "draught": 0.35}, {"present": {"mark": "余孽有了去处"}, "lit": false}]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-64, 64)
-metadata/look = {"kind": "shelf", "rotation": 90, "wood": "1e1a18"}
+metadata/look = {"kind": "bookcase", "occludes": true, "rotation": 90, "wood": "1e1a18"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 64)
-metadata/look = {"kind": "shelf", "rotation": 90, "wood": "1e1a18"}
+metadata/look = {"kind": "bookcase", "occludes": true, "rotation": -90, "wood": "1e1a18"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(-64, 256)
-metadata/look = {"kind": "shelf", "rotation": 90, "wood": "1e1a18"}
+metadata/look = {"kind": "bookcase", "occludes": true, "rotation": 90, "wood": "1e1a18"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 256)
-metadata/look = {"kind": "shelf", "rotation": 90, "wood": "1e1a18"}
+metadata/look = {"kind": "bookcase", "occludes": true, "rotation": -90, "wood": "1e1a18"}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-416, 160)
-metadata/look = {"kind": "pill_furnace", "height": 2.8, "colors": ["2a2622", "3a342c", "1e1a18", "5a5040"], "flame": "4a78c8", "flame_tip": "a8c8f0"}
+metadata/look = {"kind": "pill_furnace", "height": 2.8, "colors": ["5d4f40", "937450", "282329", "d5a364"], "flame": "3a88ca", "flame_tip": "94f2f6", "cast": "bronze", "occludes": true, "stages": [{"until": {"mark": "余孽有了去处"}, "lit": true}, {"present": {"mark": "余孽有了去处"}, "lit": false}]}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(-624, 64)
-metadata/look = {"kind": "herb_cabinet", "rotation": 90}
+metadata/look = {"kind": "herb_cabinet", "jars": true, "occludes": true, "rotation": 90}
 metadata/footprint = Vector2(32, 96)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, 0)
-metadata/look = {"kind": "herb_cabinet", "rotation": 90}
+metadata/look = {"kind": "herb_cabinet", "jars": true, "occludes": true, "rotation": -90}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, 304)
-metadata/look = {"kind": "herb_cabinet", "rotation": 90}
+metadata/look = {"kind": "herb_cabinet", "jars": true, "occludes": true, "rotation": -90}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]

@@ -3,6 +3,7 @@ extends RefCounted
 ## Furnishings for shops, workshops and public halls. Positions and blocking boxes
 ## come from Furnishings; these reusable forms contain no region or gameplay logic.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -72,6 +73,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,0.66,d/2+0.035),Vector3(0.22,0.28,0.07),"c1a158")
 			s.box(root,Vector3(0,0.64,d/2+0.073),Vector3(0.04,0.09,0.012),"4d4435")
 		"herb_cabinet":
+			if data.get("jars",false):
+				_jar_rack(w,d)
+				return true
 			s.box(root,Vector3(0,1.65,0),Vector3(w,3.3,d),"573d32")
 			var cols: int = maxi(3,floori(w/0.34))
 			for y: int in 12:
@@ -260,6 +264,73 @@ func _book_stall(w: float, d: float, data: Dictionary) -> void:
 	s.box(root,Vector3(w/2-0.1,top+0.14,d*0.16),Vector3(0.16,0.22,0.16),"6b4a35")
 	for roll: int in 4:
 		s.tilted_box(root,Vector3(w/2-0.1+(roll%2-0.5)*0.06,top+0.36,d*0.16+(roll/2-0.5)*0.06),Vector3(0.03,0.42,0.03),["d8ccb0","c8b890"][roll%2],Vector3((roll-1.5)*0.05,0,(roll%2-0.5)*0.1))
+
+## Open ebony racks, several courses of pots in one batch of turned clay.
+## The two columns of ink read as place and date. The landmark gives the words.
+func _jar_rack(w: float, d: float) -> void:
+	var vary := Shapes.spot_rng(root.position,80)
+	var lathe := Chimes.Turning.new()
+	var tone := "422d28"
+	var brass := "aa7842"
+	for side: float in [-1,1]:
+		for edge: float in [-1,1]:
+			var at := Vector3(side*(w*0.5-0.07),0,edge*(d*0.5-0.11))
+			s.box(root,at+Vector3.UP*1.13,Vector3(0.112,2.26,0.115),tone)
+			for h: float in [0.14,1.60,2.21]:
+				s.box(root,at+Vector3.UP*h,Vector3(0.132,0.062,0.142),brass)
+	var usable := w-0.31
+	for row: int in 3:
+		# The upper shelves step back, so the lower pots show below them.
+		var y := 0.22+row*0.78
+		var setback := d*row*0.053
+		s.box(root,Vector3(0,y,-setback*0.5),Vector3(w,0.094,d*0.9-setback),"51332b")
+		s.box(root,Vector3(0,y-0.05,d*0.45-setback),Vector3(w-0.24,0.049,0.035),"916043")
+		s.box(root,Vector3(0,y+0.21,-d*0.4),Vector3(w-0.14,0.083,0.08),tone)
+		# Larger pots stand low. A few gaps open up towards the top.
+		var count := maxi(1,floori(usable/(0.48-row*0.054)))
+		var pitch := usable/count
+		var gap := vary.randi_range(0,count-1)
+		for col: int in count:
+			if row>0 and col==gap and count>3:
+				continue
+			var r := minf(d*0.30,pitch*vary.randf_range(0.35,0.46))
+			var h := vary.randf_range(0.48,0.59)-row*0.045
+			var front := d*vary.randf_range(0.33,0.42)-setback
+			var at := Vector3((col+0.5)*pitch-usable*0.5,y+0.047,front-r)
+			_sealed_jar(lathe,at,r,h,vary)
+	var pots := MeshInstance3D.new()
+	pots.mesh = lathe.mesh()
+	var glaze := StandardMaterial3D.new()
+	glaze.vertex_color_use_as_albedo = true
+	glaze.roughness = 0.35
+	pots.material_override = glaze
+	root.add_child(pots)
+
+
+func _sealed_jar(lathe: Chimes.Turning, at: Vector3, r: float, h: float, vary: RandomNumberGenerator) -> void:
+	var body := Color(["75958b","687e68","b37146","c7b68a","6d7e9b"][vary.randi_range(0,4)])
+	var cover := Color(["a23a2c","904633","9c753e","5e3e34"][vary.randi_range(0,3)])
+	lathe.course(at,0.69*r,r,h*0.22,body.darkened(0.11))
+	lathe.course(at+Vector3.UP*h*0.22,r,r,h*0.43,body)
+	lathe.course(at+Vector3.UP*h*0.65,r,0.56*r,h*0.15,body.lightened(0.09))
+	lathe.course(at+Vector3.UP*h*0.80,0.78*r,0.6*r,h*0.09,cover)
+	lathe.course(at+Vector3.UP*h*0.89,0.63*r,0.63*r,h*0.05,Color("deb879"))
+	lathe.course(at+Vector3.UP*h*0.94,0.7*r,0.6*r,h*0.06,cover)
+	lathe.course(at+Vector3.UP*h,0.6*r,0,0.008,cover)
+	# The two loose ends of a cord, tied off at the shoulder.
+	var knot := at+Vector3(0.43*r,h*0.91,0.46*r)
+	for tail: int in 2:
+		var end := at+Vector3((0.72+tail*0.28)*r,h*(0.64-tail*0.16),0.86*r)
+		var thread := Basis.looking_at(end-knot).scaled_local(Vector3(0.021,0.021,knot.distance_to(end)))
+		s._instance(root,Transform3D(thread,(knot+end)*0.5),"d9ae69",s.cube)
+	var slip := at+Vector3(-0.04*r,h*0.45,r)
+	s.box(root,slip,Vector3(r*0.76,h*0.44,0.013),"eed6a3")
+	for line: float in [-1,1]:
+		for stroke: int in 3:
+			var ink := slip+Vector3(line*r*0.14,h*(0.14-stroke*0.109),0.01)
+			s.box(root,ink,Vector3(vary.randf_range(0.015,0.043),h*0.065,0.012),"402a1c")
+	s.box(root,slip+Vector3(0.11*r,-h*0.157,0.012),Vector3(0.044,0.044,0.014),"bd3828")
+
 
 func _book(at: Vector3, tone: String) -> void:
 	s.box(root,at,Vector3(0.65,0.10,0.42),tone)
