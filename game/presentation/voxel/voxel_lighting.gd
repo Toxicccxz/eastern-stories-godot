@@ -638,6 +638,10 @@ func _apply() -> void:
 				environment.fog_density = float(depth_density)
 		else:
 			environment.fog_density = _blend_amount(_resolve("fog.density.%d" % _area,fog.get("density",[0.0,0.0])),shares)
+		# A local bank of mist on an otherwise clear map should not pop in
+		# at full density on crossing the edge of the light's fade margin.
+		if _area_mix < 1.0 and not profile.has("fog"):
+			environment.fog_density *= _area_mix
 		environment.fog_height = float(fog.get("height",-1.0))
 		environment.fog_height_density = float(fog.get("height_density",0.4))
 		environment.fog_sky_affect = 0.0

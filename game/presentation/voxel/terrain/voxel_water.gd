@@ -8,10 +8,12 @@ extends RefCounted
 ## deep), "depth" (px to the deepest colour), "flow" [x, z], "speed", "clear" (true a spring,
 ## false a dark pool), "murk", "tint", "caustics", "bed" (colours), "bed_depth", "bed_slope",
 ## "life" (VoxelWaterLife), "foam", "swell" (wave height, units) and "swell_speed", "sunset":
-## {"color", "amount"}: how far it goes to that colour at dusk}, then `areas` overriding by rect.
+## {"color", "amount"}: how far it goes to that colour at dusk, "sparkle": strength of the
+## wind-broken gleam on still water with bank reflections}, then `areas` overriding by rect.
 ## Presentation only: the TileMap's water still decides what can be walked.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SHADER = preload("res://presentation/voxel/shaders/water.gdshader")
+const RIPPLES = preload("res://presentation/voxel/shaders/rippling_water.gdshader")
 const WaterLife = preload("res://presentation/voxel/terrain/voxel_water_life.gd")
 const KINDS: Array[String] = ["water","deep_water","shallow_water"]
 const CHUNK: int = 256
@@ -36,6 +38,7 @@ var base_depth: float = 2.2
 var levels: Dictionary[Vector2i, float] = {}
 var looks: Dictionary[Vector2i, Dictionary] = {}
 var materials: Dictionary[String, ShaderMaterial] = {}
+var _ripples: Array[ShaderMaterial] = []
 ## Material key -> how far its water goes to its `sunset` colour at full dusk (those that do).
 var sunsets: Dictionary[String, float] = {}
 var _dusk: float = -1.0
@@ -121,6 +124,8 @@ func build(parent: Node3D, cells: Dictionary[Vector2i, String], cliffs: VoxelCli
 			grounds[chunk].begin(Mesh.PRIMITIVE_TRIANGLES)
 		var ground: SurfaceTool = grounds[chunk]
 		var surface: SurfaceTool = surfaces[surface_key]
+		if float(look.get("sparkle",0.0)) > 0.0:
+			surface.set_uv(Vector2(depth.get(cell,0.0)/32.0,0.0))
 		var colors: Array = look.get("colors",["5d8a86","3f6f70","2c5559"])
 		var t: float = clampf(depth.get(cell,0.0)/float(look.get("depth",48)),0.0,1.0)*(colors.size()-1)
 		var base: Color = Color(String(colors[floori(t)])).lerp(Color(String(colors[mini(ceili(t),colors.size()-1)])),t-floori(t))
@@ -249,7 +254,12 @@ func _in_pit(cliffs: VoxelCliffs, cell: Vector2i) -> bool:
 
 func _material(look: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = SHADER
+	var sparkle: float = float(look.get("sparkle",0.0))
+	material.shader = RIPPLES if sparkle > 0.0 else SHADER
+	if sparkle > 0.0:
+		material.set_shader_parameter("sparkle",sparkle)
+		material.set_shader_parameter("refraction",0.002)
+		_ripples.append(material)
 	var flow: Array = look.get("flow",[0,0])
 	material.set_shader_parameter("flow",Vector2(float(flow[0]),float(flow[1])))
 	material.set_shader_parameter("speed",float(look.get("speed",0.35)))
@@ -269,6 +279,15 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	material.set_shader_parameter("swell",float(look.get("swell",0.0)))
 	material.set_shader_parameter("swell_speed",float(look.get("swell_speed",1.6)))
 	return material
+
+## The same gust darkens the face of the lake and bends the willows.
+func set_breeze(wind: VoxelWind, night: float) -> void:
+	for material: ShaderMaterial in _ripples:
+		material.set_shader_parameter("wind_clock",wind.clock)
+		material.set_shader_parameter("wind_dir",wind.direction)
+		material.set_shader_parameter("wind_strength",wind.strength)
+		material.set_shader_parameter("night",night)
+		material.set_shader_parameter("mirror",GraphicsQuality.level != GraphicsQuality.Value.LOW and GraphicsQuality.wet_reflections())
 
 ## The hour's light on the water: `weight`, how much of the frame now is dusk.
 func set_dusk(weight: float) -> void:

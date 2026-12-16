@@ -158,6 +158,10 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	ui.menu.show_tab(GameMenu.Tab.CODEX)
 	var codex: CodexPage = ui.codex_page
 	_check(codex.is_visible_in_tree() and codex.current_section() == CodexContent.Section.LORE and codex.entry_buttons.size() == GameContent.catalog().codex_topics().size() and codex.entry_list.get_node_or_null("Group0") != null, "百科 opens on 江湖常识: %d" % codex.entry_buttons.size())
+	for frame: int in 33:
+		await tree.process_frame
+	var reading: Rect2 = codex.article_scroll.get_global_rect()
+	_check(reading.position.x > codex.list_scroll.get_global_rect().end.x and reading.end.x <= codex.get_global_rect().end.x, "opening lands on the right page after layout: %s" % reading)
 	# 界面重做 2: the list on the left, the entry read on the right; a section opens on its first.
 	var first: String = codex.entries()[0].key
 	_check(codex.open_key() == first and codex.entry_buttons[first].button_pressed and codex.article.visible and codex.shown_text().begins_with(codex.entries()[0].title), "its first entry is read at once: " + codex.shown_text().left(40))
@@ -214,6 +218,20 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	state.seen_npcs[String(fonxan.head_id)] = state.seen_npcs.size() + 1
 	codex.fill(state)
 	_check(codex.shown_text().contains("为首的是%s，在%s。" % [head.short_name(), fonxan.seat]), "and the head with their seat once met: " + codex.shown_text().left(120))
+	codex.show_section(CodexContent.Section.PEOPLE)
+	codex.open_entry(String(fonxan.head_id))
+	_check(codex.article_title.text == head.display_name and codex.shown_text().begins_with(head.short_name()), "人物 keeps the whole rank above the name")
+	_check(codex.illustration.portrait.texture != null and codex.entry_buttons[String(fonxan.head_id)].icon != null, "met head has a portrait and a directory bust")
+	var languages := LocalizationService.new(LanguageCatalog.load_from())
+	for code: String in ["es_ES", "pt_BR"]:
+		languages.apply(code)
+		codex.fill(state)
+		_check(codex.entry_buttons[String(fonxan.head_id)].text == TranslationServer.translate(head.display_name) and not codex.shown_text().contains("{:") and not codex.entry_buttons[String(fonxan.head_id)].tooltip_text.contains("{:"), code + " shows the name in the directory and resolves the title's article")
+	languages.release()
+	codex.show_section(CodexContent.Section.ITEMS)
+	_check(codex.illustration.portrait.texture == null, "leaving 人物 clears the portrait")
+	codex.fill(null)
+	_check(codex.empty_label.visible and not codex.list_scroll.visible and codex.focus_target() == codex.section_buttons[CodexContent.Section.ITEMS], "empty chapter leaves its tab reachable")
 	ui.menu.close()
 	session.queue_free()
 	await tree.process_frame

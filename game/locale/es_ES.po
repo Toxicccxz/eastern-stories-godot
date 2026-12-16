@@ -50071,3 +50071,6 @@ msgstr "Con este poco de fuego nos alcanza por esta noche."
 
 msgid "你握住了她的手。火盆灭了好久，她掌心里还暖着。\n"
 msgstr "Tomas su mano. Mucho después de apagarse el brasero, la palma de su mano sigue tibia.\n"
+
+msgid "江湖图志"
+msgstr "Códice del Jianghu"

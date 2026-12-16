@@ -13,11 +13,13 @@ const FAR := Vector3(300.0, 0.0, 0.0)
 
 
 func run_all(tree: SceneTree) -> Dictionary:
+	_test_veil_wind()
 	_test_only_what_is_seen_moves(tree)
 	_test_slow_sway_written_by_steps(tree)
 	_test_swarms_keep_in_their_box()
 	_test_swarm_out_of_sight_is_left(tree)
 	_test_flag_shadow_still_under_lamps(tree)
+	_test_flag_on_occluder(tree)
 	return {"assertions": assertions, "failures": failures}
 
 
@@ -33,6 +35,9 @@ func _stage(tree: SceneTree) -> Dictionary:
 	var ambience: VoxelAmbience = Ambience.new()
 	world.add_child(ambience)
 	var camera := Camera3D.new()
+	# The test cuts between two positions in one frame. Do not interpolate
+	# the test camera from the previous physics tick after a walk suite.
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 24.0
 	world.add_child(camera)
@@ -129,6 +134,23 @@ func _test_slow_sway_written_by_steps(tree: SceneTree) -> void:
 	(stage["viewport"] as Node).free()
 
 
+func _test_veil_wind() -> void:
+	var air := VoxelAmbience.new()
+	air.configure({"veils": [{"rect": [0, 0, 96, 64], "height": 0.5, "color": "fcecb8",
+		"night": "456080", "opacity": 0.3, "speed": 1.0, "dry": true}]})
+	var sheet := air._veils[0]
+	air.wind_heading = Vector2.RIGHT
+	air.advance(1.0)
+	var start: Vector2 = sheet.get_shader_parameter("travel")
+	air.wind_heading = Vector2.DOWN
+	air.advance(0.5, 0.25, 0.7)
+	var end: Vector2 = sheet.get_shader_parameter("travel")
+	var weather: Vector4 = sheet.get_shader_parameter("air")
+	_check(start.x > 0.0 and end.x == start.x and end.y > start.y, "a wind turn adds to the dust's travel without resetting its previous drift")
+	_check(is_equal_approx(weather.y, 0.25) and is_equal_approx(weather.z, 0.7), "the shade tracks dawn and rain")
+	air.free()
+
+
 ## However long they drift, a swarm's things stay inside its MultiMesh's own box, which is set.
 func _test_swarms_keep_in_their_box() -> void:
 	var ambience: VoxelAmbience = Ambience.new()
@@ -211,6 +233,28 @@ func _test_flag_shadow_still_under_lamps(tree: SceneTree) -> void:
 	ambience.lamp_shadows = false
 	ambience.advance(0.1)
 	_check(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and twin != null and not twin.visible, "lamp shadows gone: the cloth casts again, the copy hidden")
+	(stage["viewport"] as Node).free()
+
+
+func _test_flag_on_occluder(tree: SceneTree) -> void:
+	var stage: Dictionary = _stage(tree)
+	var air: VoxelAmbience = stage["ambience"]
+	var pole := Node3D.new()
+	air.add_child(pole)
+	var cloth := Node3D.new()
+	pole.add_child(cloth)
+	var shapes := preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+	shapes.box(cloth, Vector3.ZERO, Vector3(1.0, 0.5, 0.04), "b8432f")
+	shapes.flush()
+	air.flutter(cloth, 0.0)
+	VoxelOcclusion.new().register(pole)
+	var face := cloth.get_child(0) as GeometryInstance3D
+	var caster := cloth.get_child(1) as GeometryInstance3D
+	for lamps: bool in [true, false, true]:
+		air.lamp_shadows = lamps
+		air.advance(0.1)
+		_check(face.visible and caster.visible != lamps and caster.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,
+			"the moving shadow never becomes a second solid flag over the cutaway")
 	(stage["viewport"] as Node).free()
 
 

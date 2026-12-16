@@ -38,6 +38,7 @@ var wind := VoxelWind.new()
 var camera: Camera3D
 var _street_life: StreetLife
 var _shade: MeshInstance3D
+var _shade_amount: float = 0.0
 var _detail_bounds := Rect2()
 var _traffic := VoxelTraffic.new()
 var _canopy: CanopyLight
@@ -260,9 +261,10 @@ func _process(delta: float) -> void:
 	lighting.advance(delta,VoxelMapGeometry.point(map.player_body.global_position))
 	geometry.water.set_dusk(lighting.weights["dusk"])
 	_sync_wind(delta)
+	geometry.water.set_breeze(wind, lighting.amount)
 	if _street_life != null:
 		_street_life.advance(delta, self, _traffic.models)
-		_shade_street()
+	_shade_street()
 	if geometry.outside != null:
 		geometry.outside.advance(delta,_target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target,camera,lighting.environment.background_color,wind.direction,wind.strength)
 	_sync_weather(delta)
@@ -274,7 +276,7 @@ func _process(delta: float) -> void:
 	geometry.ambience.night = lighting.amount
 	geometry.ambience.camera = camera
 	geometry.ambience.lamp_shadows = lighting.lamp_shadow_count() > 0
-	geometry.ambience.advance(delta)
+	geometry.ambience.advance(delta, lighting.weights["dawn"], weather.amount if weather != null else 0.0)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's
 ## splits, how many lamps cast, the lights' halo by night, the wet ground's pools and streaks.
@@ -416,22 +418,16 @@ func _build() -> void:
 			if geometry.wet != null and street.has("pool_margin"):
 				geometry.wet.reflect_street(world, district.global_rect().grow(float(street["pool_margin"])))
 			if street.has("dapple"):
-				_shade = MeshInstance3D.new()
-				var quad := QuadMesh.new()
-				quad.size = Vector2(2, 2)
-				_shade.mesh = quad
-				_shade.extra_cull_margin = 16384.0
-				_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				var layer := ShaderMaterial.new()
-				layer.shader = DAPPLE
-				layer.set_shader_parameter("centre", district.global_rect().get_center() / VoxelMapGeometry.UNIT)
-				layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
-				_shade.material_override = layer
-				world.add_child(_shade)
+				_build_shade(district.global_rect().get_center(), float(street["dapple"]))
 			_street_life = StreetLife.new()
 			world.add_child(_street_life)
 			_street_life.build(street)
 			occlusion.register(_street_life, true)
+	elif layout.has("sunbreaks"):
+		var light: Dictionary = layout["sunbreaks"]
+		var r: Array = light["rect"]
+		_detail_bounds = Rect2(r[0], r[1], r[2]-r[0], r[3]-r[1])
+		_build_shade(_detail_bounds.get_center(), float(light["amount"]), light)
 	# The crowns that hide nobody stir in the wind too.
 	occlusion.stir(geometry)
 	# One clock for the grass and the crowns (a world built again starts where the wind is), so the
@@ -997,6 +993,28 @@ func _bodies() -> Array[WorldCharacterBody2D]:
 	return bodies
 
 
+func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> void:
+	_shade_amount = amount
+	_shade = MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	_shade.mesh = quad
+	_shade.extra_cull_margin = 16384.0
+	_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var layer := ShaderMaterial.new()
+	layer.shader = DAPPLE
+	layer.set_shader_parameter("centre", centre / VoxelMapGeometry.UNIT)
+	layer.render_priority = VoxelBackdrop.OVER_BACKDROP - 3
+	_shade.material_override = layer
+	world.add_child(_shade)
+	if not light.is_empty():
+		var axis: Array = light["axis"]
+		layer.set_shader_parameter("axis", Vector2(axis[0], axis[1]).normalized())
+		layer.set_shader_parameter("shadow_tint", Color(String(light["shade"])))
+		layer.set_shader_parameter("grit", float(light.get("grit", 0.0)))
+		layer.set_shader_parameter("flecks", float(light.get("flecks", 0.0)))
+
+
 func _shade_street() -> void:
 	if _shade == null:
 		return
@@ -1006,7 +1024,7 @@ func _shade_street() -> void:
 	_shade.visible = weight > 0.0 and GraphicsQuality.level != GraphicsQuality.Value.LOW and not staged
 	if _shade.visible:
 		var layer := _shade.material_override as ShaderMaterial
-		layer.set_shader_parameter("amount", weight * float(layout["street_life"]["dapple"]))
+		layer.set_shader_parameter("amount", weight * _shade_amount)
 		layer.set_shader_parameter("night", lighting.amount)
 		layer.set_shader_parameter("wind_clock", wind.clock)
 
@@ -1065,7 +1083,7 @@ func _sync_actors(delta: float) -> void:
 			# between the walk and idle poses on the intervening frames.
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
 		if model is Person:
-			if _street_life != null:
+			if _detail_bounds.has_area():
 				(model as Person).set_detail(_detail_bounds.has_point(at))
 			# One attending to the player puts its work down (WorldMapNpcIdle); one fighting or lying
 			# senseless neither works nor sits.

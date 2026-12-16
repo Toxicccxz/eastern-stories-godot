@@ -110,6 +110,7 @@ func _check_street_fade(tree: SceneTree) -> void:
 	light.build(world, VoxelOcclusion.new(), false, {
 		"ambient_energy": [0.4, 0.3], "sun": ["ffffff", "ccccff"],
 		"areas": [{"rect": [32, 0, 320, 320], "fade": 64, "white": 3.0,
+			"fog": {"depth": [30, 92], "depth_density": 0.48},
 			"bloom": {"day": 0.8, "intensity": 1.2, "threshold": 0.4},
 			"ambient_energy": [0.8, 0.5], "sun": ["ffbb88", "8899ff"]}]
 	})
@@ -125,6 +126,8 @@ func _check_street_fade(tree: SceneTree) -> void:
 		_check(light.environment.glow_enabled == (share > 0.0)
 			and (share == 0.0 or is_equal_approx(light.environment.glow_intensity, share * 0.8)),
 			"daylight glow fades out with the street at %d" % px)
+		var density: float = light.environment.fog_density if light.environment.fog_enabled else 0.0
+		_check(is_equal_approx(density, 0.48 * share), "the mist fades into clear air on both approaches at %d" % px)
 	light.advance(0.1, VoxelMapGeometry.point(Vector2(160, 160)))
 	light.set_frame("night", true)
 	_check(is_equal_approx(light.environment.glow_intensity, 1.2) and is_equal_approx(light.environment.glow_hdr_threshold, 0.4), "lantern glow at night")

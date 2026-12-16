@@ -909,6 +909,104 @@ func _paper_slip() -> void:
 	if ambience != null:
 		ambience.flutter(slip,root.position.x*0.3)
 
+## The willow walks (road7–9.c). A map's willow_sprays palette dresses its
+## planted trees. Leave the distant, batched grove willows to VoxelTree.
+func _weeping_willow(variant: int) -> void:
+	root.set_meta("species", "willow")
+	var local := Shapes.spot_rng(root.position, variant)
+	var tones: Array[String] = []
+	tones.assign(tree_shapes.palettes["willow_sprays"])
+	var leaves := PackedColorArray()
+	for hex: String in tones:
+		leaves.append(Color(hex).srgb_to_linear())
+	var bark: Array = tree_shapes.barks.get("willow", VoxelTree.BARKS["willow"])
+	var turn := local.randf_range(0.0, TAU)
+	var lean := Vector3(cos(turn), 0.0, sin(turn))
+	var rise := local.randf_range(0.90, 1.18)
+	var crook := Vector3.UP * (1.06 * rise) - lean * 0.14
+	var fork := Vector3.UP * (2.16 * rise) + lean * 0.21
+	_beam(Vector3.DOWN * 0.12, crook + Vector3.UP * 0.14, 0.38, bark[0])
+	_beam(crook, fork + Vector3.UP * 0.18, 0.30, bark[1])
+	for k: int in 5:
+		var angle := k * TAU / 5.0 + turn
+		var foot := Vector3(cos(angle), 0, sin(angle)) * 0.34
+		_beam(foot, crook * 0.61, 0.135, bark[k % bark.size()])
+	# Broken bark at the bend. The damp buttresses carry a little moss.
+	for k: int in 8:
+		var angle := k * PI * 0.25 + turn
+		var ridge := Vector3(cos(angle), 0, sin(angle))
+		var top := 0.46 + 0.26 * sin(k * 2.7 + turn)
+		_beam(ridge * 0.25, crook * top + ridge * 0.18, 0.062, tones[0] if k % 3 == 0 else bark[k % bark.size()])
+		_beam(crook + ridge * 0.17, crook.lerp(fork, top) + ridge * 0.15, 0.047, bark[(k + 1) % bark.size()])
+	var crown := VoxelCellSurface.new()
+	crown.leafy = true
+	crown.cell_size = 0.204
+	var sunlit: Array[String] = tones.slice(1)
+	crown.ellipsoid(fork + Vector3.UP * 1.08, Vector3(0.72, 0.56, 0.66), sunlit, variant)
+	for i: int in 6:
+		var a := turn + i * 2.40 + local.randf_range(-0.24, 0.24)
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var bend := fork + out * 0.47 + Vector3.UP * (0.19 + i * 0.09)
+		var tip := fork + out * local.randf_range(0.81, 1.19) + Vector3.UP * (0.57 + i * 0.13)
+		_beam(fork, bend + out * 0.05, 0.154, bark[0])
+		_beam(bend, tip, 0.088, bark[1])
+		crown.ellipsoid(tip, Vector3(0.72, 0.49, 0.70), sunlit if i >= 3 else tones, variant + i)
+		_willow_spray(tip, out, leaves, local)
+	_mesh_node(crown.mesh(), tree_shapes.still_material())
+	if leaf_fall != null:
+		leaf_fall.plant(root.position, "willow", root.scale, crown.tones())
+
+## One pendulous fan per fork. Crooked stems with alternating narrow leaves
+## are a single coloured batch, swinging from the point where they join
+## the crown. Only the leafy crown and the wood need cast shadows.
+func _willow_spray(tip: Vector3, out: Vector3, leaves: PackedColorArray, local: RandomNumberGenerator) -> void:
+	var poses: Array[Transform3D] = []
+	var shades := PackedColorArray()
+	var across := out.cross(Vector3.UP)
+	var reach := local.randf_range(0.72, 1.0)
+	for i: int in 7:
+		var side := (i - 3) * 0.156
+		var drop := (tip.y - 0.51) * reach * local.randf_range(0.55, 1.0)
+		var bow := local.randf_range(0.24, 0.59)
+		var phase := local.randf_range(0.0, TAU)
+		var previous := across * side * 0.38
+		var steps := ceili(drop / 0.21)
+		for j: int in steps:
+			var t := float(j + 1) / steps
+			var wave := sin(t * 5.7 + phase)
+			var at := across * (side * (0.38 + 0.91 * sqrt(t)) + wave * 0.062)
+			at += out * (bow * sin(2.3 * t) + 0.16 * sqrt(t)) + Vector3.DOWN * drop * t
+			var along := previous.direction_to(at)
+			var left := along.cross(out).normalized()
+			var frame := Basis(left, along, left.cross(along))
+			var length := previous.distance_to(at)
+			var width := lerpf(0.052, 0.024, t)
+			poses.append(Transform3D(frame.scaled_local(Vector3(width, length + 0.018, width)), (at + previous) * 0.5))
+			shades.append(leaves[i % 2])
+			var tilt := (0.42 + wave * 0.21) * (1.0 if j % 2 else -1.0)
+			var leaf := frame * Basis(Vector3.UP, phase + t * 1.2) * Basis(Vector3.BACK, tilt)
+			var size := local.randf_range(0.24, 0.38) * (1.0 - t * 0.36)
+			poses.append(Transform3D(leaf.scaled_local(Vector3(size * 0.29, size, 0.055)), at + leaf.y * size * 0.27))
+			var shade := clampf(0.36 + wave * 0.18 + 0.7 * (bow - 0.3) + t * 0.12, 0.0, 1.0)
+			shades.append(leaves[roundi(shade * (leaves.size() - 1))])
+			previous = at
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = s.cube
+	batch.instance_count = poses.size()
+	for k: int in poses.size():
+		batch.set_instance_transform(k, poses[k])
+		batch.set_instance_color(k, shades[k])
+	var fan := MultiMeshInstance3D.new()
+	fan.position = tip
+	fan.multimesh = batch
+	fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fan.material_override = tree_shapes.still_material()
+	root.add_child(fan)
+	if ambience != null:
+		ambience.sway(fan, local.randf_range(0.0, TAU), local.randf_range(0.043, 0.072))
+
 ## One tree placed by hand (a ring round a clearing, a pine marked by knives): `species`,
 ## `scale`, `variant`; `marks` cuts pale slashes in its bark toward +z (epath1.c's 记号).
 func _lone_tree() -> void:
@@ -932,6 +1030,9 @@ func _lone_tree() -> void:
 	var species: String = String(data.get("species","tall_pine"))
 	if data.get("layered", false) and data.get("colors", []).size() == 8:
 		Boughs.new().build(root, species, variant, data["colors"], ambience, leaf_fall)
+		return
+	if species == "willow" and tree_shapes.palettes.get("willow_sprays", []).size() >= 2:
+		_weeping_willow(variant)
 		return
 	tree_shapes.build(root,s,species,variant,Transform3D.IDENTITY,null,data.get("colors",[]))
 	if leaf_fall != null:
