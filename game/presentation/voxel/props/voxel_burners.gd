@@ -123,6 +123,98 @@ static func censer(s: Shapes, root: Node3D, air: VoxelAmbience, data: Dictionary
 		_light(body,Vector3.UP*1.33,Color("8d89d2"),5.8,0.52,1.26)
 
 
+## The open 方鼎 is cast in steps. The recesses keep their verdigris while
+## hands have polished the lip, the masks and the beasts on the two handles.
+static func open_bowl(s: Shapes, root: Node3D, air: VoxelAmbience, data: Dictionary, width: float) -> void:
+	var colors: Array = data.get("colors",["31564e","be8546","312c29"])
+	var patina := String(colors[0])
+	var brass := String(colors[1])
+	var dark := String(colors[2])
+	var saved := s.frame
+	var frame := saved.scaled_local(Vector3(width*0.5,1.0,width*0.5))
+	if data.get("trigrams",false):
+		_inlaid_stones(s,root,frame)
+	s.frame = frame
+	s.box(root,Vector3(0,0.072,0),Vector3(1.96,0.144,1.96),String(data.get("base","97948b")))
+	s.box(root,Vector3(0,0.17,0),Vector3(1.78,0.06,1.78),"625b53")
+	s.box(root,Vector3(0,0.229,0),Vector3(1.86,0.065,1.86),"bdb6a4")
+	for x: float in [-0.47,0.47]:
+		for z: float in [-0.47,0.47]:
+			var foot := Vector3(x,0,z)
+			s.box(root,foot+Vector3.UP*0.314,Vector3(0.25,0.115,0.25),dark)
+			s.box(root,foot+Vector3.UP*0.464,Vector3(0.145,0.23,0.145),patina)
+			s.box(root,foot+Vector3.UP*0.545,Vector3(0.207,0.071,0.207),brass)
+			for toe: int in range(-1,2):
+				s.box(root,foot+Vector3(0.073*toe,0.3,signf(z)*0.13),Vector3(0.057,0.08,0.074),brass)
+	# A clipped corner on each course gives a blocky, swelling belly.
+	for row: Array in [
+			[0.599,0.606,0.095,dark],[0.693,0.685,0.104,patina],[0.765,0.744,0.055,brass],
+			[0.934,0.731,0.302,patina],[1.087,0.747,0.047,brass],[1.158,0.688,0.129,dark],
+			[1.243,0.753,0.065,patina],[1.299,0.762,0.063,brass+":gloss"],[1.336,0.673,0.044,dark]]:
+		var y: float = row[0]
+		var r: float = row[1]
+		s.box(root,Vector3(0,y,0),Vector3(2*r-0.28,row[2],2*r),row[3])
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*(r-0.07),y,0),Vector3(0.14,row[2],2*r-0.28),row[3])
+	for face: int in 4:
+		s.frame = frame*Transform3D(Basis(Vector3.UP,face*PI/2),Vector3.ZERO)
+		s.box(root,Vector3(0,0.923,0.739),Vector3(0.091,0.245,0.095),brass)
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*0.19,0.999,0.742),Vector3(0.258,0.061,0.057),brass)
+			s.box(root,Vector3(side*0.161,0.909,0.74),Vector3(0.119,0.099,0.071),dark)
+			s.box(root,Vector3(side*0.152,0.925,0.777),Vector3(0.062,0.058,0.023),"f2c772")
+			s.box(root,Vector3(side*0.31,0.9,0.749),Vector3(0.066,0.174,0.068),brass)
+			s.box(root,Vector3(side*0.435,0.835,0.741),Vector3(0.194,0.049,0.061),brass)
+			s.box(root,Vector3(side*0.517,0.921,0.741),Vector3(0.06,0.161,0.057),brass)
+	s.frame = frame
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*0.813,1.062,0),Vector3(0.24,0.137,0.159),brass)
+		s.box(root,Vector3(side*0.919,1.262,0),Vector3(0.111,0.426,0.136),patina)
+		s.box(root,Vector3(side*0.855,1.496,0),Vector3(0.241,0.17,0.239),brass)
+		s.box(root,Vector3(side*0.711,1.457,0),Vector3(0.112,0.096,0.17),patina)
+		for z: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*0.903,1.628,z*0.077),Vector3(0.082,0.159,0.07),dark)
+			s.box(root,Vector3(side*0.8,1.534,z*0.117),Vector3(0.073,0.061,0.04),dark)
+	s.box(root,Vector3(0,1.353,0),Vector3(1.10,0.034,1.10),"988576")
+	var rng := Shapes.spot_rng(root.position,68)
+	for i: int in 46:
+		var at := Vector3(rng.randf_range(-0.48,0.48),1.377,rng.randf_range(-0.48,0.48))
+		s.box(root,at,Vector3(0.095,rng.randf_range(0.03,0.082),0.081),["55413c","cebaa1","a49381","752e26","ff6523:glow"][i%5])
+	for i: int in 7:
+		var top: float = [1.96,2.04,1.89,1.48,1.53,1.57,1.46][i]
+		var at := Vector3((i-1)*0.207,0,0) if i<3 else Vector3((i-4.5)*0.21,0,0.236)
+		s.box(root,at+Vector3.UP*((1.35+top)*0.5),Vector3(0.055,top-1.35,0.055),"ac3923" if i<3 else dark)
+		if i<3:
+			s.box(root,at+Vector3.UP*(top+0.025),Vector3(0.063,0.058,0.063),"ff6421:glow")
+			s.box(root,at+Vector3.UP*(top+0.073),Vector3(0.052,0.054,0.052),"e6d4bc")
+	s.frame = saved
+	if air != null:
+		var smoke := String(data.get("smoke","e1dfd6"))
+		_stream(root,air,Vector3.UP*2.02,Color(smoke),0.52)
+		air.smoke(root,Vector3.UP*2.1,smoke,5,0.084)
+
+
+## An octagonal surround inlaid flush with the paving. Later Heaven order clockwise
+## from north, each bit a solid (1) or broken (0) line, innermost first.
+static func _inlaid_stones(s: Shapes, root: Node3D, frame: Transform3D) -> void:
+	const SIGNS := [2,4,1,6,5,0,3,7]
+	for i: int in 8:
+		s.frame = frame.rotated_local(Vector3.UP,-i*TAU/8.0)
+		var slate: String = ["71776d","767a72","6b7572","737c7a","797b72"][i%5]
+		for row: int in 4:
+			var radius := 1.40+row*0.20
+			s.box(root,Vector3(0,0.047,-radius),Vector3((radius-0.1)*0.827,0.094,0.198),slate)
+		for edge: float in [1.355,2.05]:
+			s.box(root,Vector3(0,0.098,-edge),Vector3(0.8*edge,0.016,0.054),"c7ac70")
+		for line: int in 3:
+			var p := Vector3(0,0.1,-1.52-0.173*line)
+			if SIGNS[i] & (1<<line):
+				s.box(root,p,Vector3(0.74,0.019,0.104),"ddd5be")
+			else:
+				for side: float in [-1.0,1.0]:
+					s.box(root,p+Vector3.RIGHT*side*0.22,Vector3(0.30,0.019,0.104),"ddd5be")
+
+
 ## A cast bowl with just the rubbed high points still yellow. The sand has
 ## settled around the ends of long-dead sticks. One handle has snapped off.
 static func cold_bowl(s: Shapes, root: Node3D, width: float, patina: String) -> void:
