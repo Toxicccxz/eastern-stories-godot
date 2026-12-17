@@ -425,8 +425,9 @@ func _test_drift_session(tree: SceneTree, session: WorldSessionController) -> vo
 	_check(hud.log_lines()[-1] == "你的灵力不够！" and page.is_visible_in_tree(), "70 atman: 你的灵力不够！, no question")
 	player.state.recovery.atman = CharacterInternalResourceState.new(300, 300)
 	page.buttons["conjure:drift_sense"].pressed.emit()
-	_check(hud._presentation_layout._content == hud.drift_panel and hud.drift_panel.question.text == "你要移动到哪一个人身边？", "the question opens")
-	_check(hud.drift_panel.shown_names() == magic.drift_names() and hud.drift_panel.shown_names().has("玄智和尚"), "with the names met: %s" % [hud.drift_panel.shown_names()])
+	_check(page.drift_panel.is_visible_in_tree() and not page.chart_scroll.is_visible_in_tree() and not hud.panel_open() and page.drift_panel.question.text == "你要移动到哪一个人身边？", "the question opens")
+	_check(page.drift_panel.shown_names() == magic.drift_names().slice(0, 12) and magic.drift_names().has("玄智和尚"), "with the names met: %s" % [page.drift_panel.shown_names()])
+	_test_roster(page, magic)
 	# Someone met on another map: the first name standing elsewhere.
 	var away: NpcRuntimeState = null
 	for name: String in magic.drift_names():
@@ -438,7 +439,15 @@ func _test_drift_session(tree: SceneTree, session: WorldSessionController) -> vo
 	if away == null:
 		return
 	var before: int = hud.log_lines().size()
-	hud.drift_panel.chosen.emit(away.definition().display_name)
+	var roster := page.drift_panel
+	var destination: String = away.definition().display_name
+	while not roster.shown_names().has(destination) and not roster.next.disabled:
+		roster.next.pressed.emit()
+	var target := roster.shown_names().find(destination)
+	_check(target >= 0, "the destination can be reached by turning the pages")
+	if target < 0:
+		return
+	(roster._grid.get_child(target) as Button).pressed.emit()
 	await tree.physics_frame
 	var there: WorldMapController = session.active_map() as WorldMapController
 	_check(session.active_map_id() == away.world_location().map_id and player.world_location().zone_id == away.world_location().zone_id, "游识: in %s's room on %s" % [away.definition().display_name, away.world_location().map_id])
@@ -447,7 +456,7 @@ func _test_drift_session(tree: SceneTree, session: WorldSessionController) -> vo
 	_check(MapPlacementValidator.is_valid_character_position(there, player.world_location().zone_id, there.runtime_player_body().global_position), "on open ground")
 	var log: Array[String] = hud.log_lines().slice(before)
 	_check(log.size() >= 2 and log[0] == DRIFT_LINE and log[1].begins_with("【"), "its line, then the room: %s" % [log])
-	_check(player.state.recovery.atman.current == 225 and hud._presentation_layout._content != hud.drift_panel, "75 atman; the question closed")
+	_check(player.state.recovery.atman.current == 225 and not page.drift_panel.visible and not hud.menu.is_presented(), "75 atman; the question closed")
 	# Back to the temple's 玄智 (another map again), then to the 跛僧人 on the same map (he
 	# walked into the hall), then to the 小沙弥 (the 后殿: its own map since the remap).
 	while player.busy.is_busy():
@@ -469,28 +478,57 @@ func _test_drift_session(tree: SceneTree, session: WorldSessionController) -> vo
 	var atman: int = player.state.recovery.atman.current
 	hud.open_martial_arts()
 	hud.martial_arts_page().buttons["conjure:drift_sense"].pressed.emit()
-	hud.drift_panel.chosen.emit("小沙弥")
-	_check(hud._presentation_layout._content == hud.drift_panel and hud.log_lines()[-1] == "你无法感受到这个人的灵力 ...." and hud.drift_panel.last_lines.text == "你无法感受到这个人的灵力 ...." and player.state.recovery.atman.current == atman, "gone: 无法感受到, asked again, nothing spent")
+	page.drift_panel.chosen.emit("小沙弥")
+	_check(page.drift_panel.is_visible_in_tree() and hud.log_lines()[-1] == "你无法感受到这个人的灵力 ...." and page.drift_panel.last_lines.text == "你无法感受到这个人的灵力 ...." and player.state.recovery.atman.current == atman, "gone: 无法感受到, asked again, nothing spent")
 	little.set_exists_in_map(true)
 	# Lying unconscious: find_living() skips one whose commands unconcious() disabled.
 	little.set_life_status(CharacterRuntimeLifeStatus.Value.UNCONSCIOUS) # TEST-ONLY
-	hud.drift_panel.chosen.emit("小沙弥")
+	page.drift_panel.chosen.emit("小沙弥")
 	_check(hud.log_lines()[-1] == "你无法感受到这个人的灵力 ...." and player.state.recovery.atman.current == atman, "lying unconscious: not sensed, nothing spent")
 	little.set_life_status(CharacterRuntimeLifeStatus.Value.ACTIVE)
 	# 中止施法: its line, back on the 武学 page.
-	hud.drift_panel.cancel_button.pressed.emit()
-	_check(hud.log_lines()[-1] == "中止施法。" and hud.martial_arts_page().is_visible_in_tree(), "中止施法: back on the page")
+	page.drift_panel.cancel_button.pressed.emit()
+	_check(hud.log_lines()[-1] == "中止施法。" and page.chart_scroll.is_visible_in_tree() and not page.drift_panel.visible, "中止施法: back on the page")
 	# 29 gin: asked first once the name is found; 取消 goes back to the question.
 	player.state.essence = CharacterResourceState.new(29, 200, 200)
 	hud.martial_arts_page().buttons["conjure:drift_sense"].pressed.emit()
-	hud.drift_panel.chosen.emit("玄智和尚")
+	page.drift_panel.chosen.emit("玄智和尚")
 	_check(hud.is_asking() and hud.confirm_prompt.message.text.contains("30 点精"), "29 gin: asked first: %s" % hud.confirm_prompt.message.text)
 	hud.confirm_prompt.cancel_button.pressed.emit()
-	_check(hud._presentation_layout._content == hud.drift_panel and player.state.recovery.atman.current == atman, "取消: back to the question, nothing spent")
+	_check(page.drift_panel.is_visible_in_tree() and player.state.recovery.atman.current == atman, "取消: back to the question, nothing spent")
 	player.state.essence = CharacterResourceState.new(200, 200, 200)
-	hud.dismiss_current_panel()
+	var back := InputEventAction.new()
+	back.action = &"ui_cancel"
+	back.pressed = true
+	hud._unhandled_input(back)
+	_check(page.chart_scroll.is_visible_in_tree(), "back returns to the chart")
+	hud.close_menu()
 	await tree.physics_frame
 	await tree.physics_frame
+
+
+## TEST-ONLY: enough names to leave a single entry on the last page. Use the
+## actual buttons, then restore the roster.
+func _test_roster(page: MartialArtsPage, magic: PlayerEssenceMagic) -> void:
+	var book := page.drift_panel
+	var names: Array[String] = []
+	for index: int in 25:
+		names.append("相识%d" % index)
+	page.show_drift(names, [])
+	_check(book.previous.disabled and not book.next.disabled and book.shown_names() == names.slice(0, 12), "first twelve, in order")
+	book.next.pressed.emit()
+	_check(not book.previous.disabled and not book.next.disabled and book.shown_names() == names.slice(12, 24), "second twelve")
+	book.next.pressed.emit()
+	_check(not book.previous.disabled and book.next.disabled and book.shown_names() == names.slice(24), "one remaining")
+	book.previous.pressed.emit()
+	_check(book.shown_names() == names.slice(12, 24), "turn back")
+	page.show_drift(names, [ColoredLine.new("你无法感受到这个人的灵力 ....")])
+	_check(book.shown_names() == names.slice(12, 24) and book.last_lines.visible and not page.card_summary.visible, "a retry keeps this page and shows why")
+	page.show_drift([], [])
+	_check(book.empty_note.is_visible_in_tree() and not book.next.is_visible_in_tree() and page.focus_target() == book.cancel_button, "empty roster leaves a way back")
+	page.end_drift()
+	page.buttons["conjure:drift_sense"].pressed.emit()
+	_check(book.shown_names() == magic.drift_names().slice(0, 12) and not book.last_lines.visible, "a fresh cast starts at the beginning")
 
 
 ## 心识 on the HUD: the 小沙弥 lying unconscious, selected: always asked first (the odds from

@@ -50307,3 +50307,12 @@ msgstr "Livia is a Daqin woman of thirty-nine with a high-bridged nose and gray-
 
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Livia has undone her braid, and her chestnut hair falls to her waist. She reclines on a deep red cloak, golden gauze draped from her shoulder and fastened at her arm with a little copper clasp. She lifts her cup to her lips and pauses. Fingers long used to the hammer trace the rim with a gentle touch.\n"
+
+msgid "相识录"
+msgstr "Acquaintances"
+
+msgid "上一页"
+msgstr "Previous"
+
+msgid "下一页"
+msgstr "Next"

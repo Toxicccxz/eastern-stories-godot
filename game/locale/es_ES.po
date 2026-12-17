@@ -50144,3 +50144,12 @@ msgstr "Livia, de Daqin, tiene treinta y nueve años, nariz alta y ojos gris azu
 
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Livia se ha deshecho la trenza. El cabello castaño le llega a la cintura. Está recostada sobre una capa de un rojo profundo. Una gasa dorada le cae del hombro, sujeta al brazo con un pequeño broche de cobre. Se lleva la copa a los labios y se detiene. Los dedos, tan hechos al mango del martillo, acarician el borde de la copa.\n"
+
+msgid "相识录"
+msgstr "Conocidos"
+
+msgid "上一页"
+msgstr "Anterior"
+
+msgid "下一页"
+msgstr "Siguiente"
