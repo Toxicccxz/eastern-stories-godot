@@ -486,7 +486,7 @@ func _floor(room: Dictionary, floor: Dictionary[Vector2i,bool], cells: Dictionar
 		var wood: bool = cells[cell] in ["floor_wood","floor_shop"]
 		var base := Color(_floor_tone(cells[cell]))
 		var wear: float = worn.get(cell,0.0)
-		if wear>0.2 and not geometry.ground.polish_plank(cell,wear):
+		if wear>0.2 and not geometry.ground.polish_floor(cell,wear):
 			# Feet polish a path paler and smoother; greasy in its middle where the traffic is.
 			var tone: Color = base.lightened(0.10*wear) if wood else base.lightened(0.07*wear)
 			if wear>0.8 and grime>0.4:

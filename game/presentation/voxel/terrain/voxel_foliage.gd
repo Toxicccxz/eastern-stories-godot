@@ -5,6 +5,7 @@ extends Node3D
 ## fading trail. Nothing here adds collision, consumes gameplay RNG or enters saves.
 const SHADER = preload("res://presentation/voxel/shaders/meadow.gdshader")
 const Sward = preload("res://presentation/voxel/terrain/voxel_sward.gd")
+const PLUME: int = 6
 var sward: Sward
 const CONTACT_LIMIT: int = 32
 var material: ShaderMaterial
@@ -16,6 +17,7 @@ var clock: float = 0.0
 var _last: Dictionary[int, Vector3] = {}
 var _batches: Dictionary[Vector3i, Array] = {}
 var _meshes: Dictionary[int, ArrayMesh] = {}
+var _plumes: bool = false
 var butterflies: Array[Node3D] = []
 var _butterfly_homes := PackedVector3Array()
 var _near: Vector3 = Vector3.INF
@@ -30,6 +32,11 @@ var butterfly_count: int = 8
 var density: float = 1.0
 
 func plant(at: Vector3, kind: int, size: float, angle: float) -> void:
+	if kind == PLUME:
+		_plumes = true
+		# A hollow catches more water. Neighbouring tufts grow taller
+		# together without taking a draw from the scatter sequence.
+		size *= 0.86 + 0.11*sin(at.x*1.42 + at.z*0.95) + 0.08*sin(at.z*2.78 - at.x*0.76)
 	var key := Vector3i(floori(at.x / 8.0), floori(at.z / 8.0), kind)
 	var batch: Variant = _batches.get(key)
 	if batch == null:
@@ -44,7 +51,8 @@ func finish() -> void:
 	material = ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("gust", gust)
-	material.set_shader_parameter("seed_heads", sward != null)
+	var seed_heads := sward != null or _plumes
+	material.set_shader_parameter("seed_heads", seed_heads)
 	for batch: Array in _batches.values():
 		var kind: int = batch[0]
 		if not _meshes.has(kind):
@@ -65,19 +73,28 @@ func finish() -> void:
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
 		multi.mesh = _meshes[kind]
-		multi.use_custom_data = sward != null
+		multi.use_custom_data = seed_heads
 		multi.instance_count = transforms.size()
 		for i: int in transforms.size():
 			multi.set_instance_transform(i, transforms[i])
-			if sward != null:
+			if seed_heads:
 				var at: Vector3 = (transforms[i] as Transform3D).origin
-				multi.set_instance_custom_data(i, Color(sward.ripeness(at),float(kind == 0),0.0))
+				var grain := Color.BLACK
+				if kind == PLUME:
+					# Broad bands of gold with darker stems between them.
+					var ripe := 0.47 + 0.30*sin(at.z*1.14 + at.x*0.96) + 0.15*sin(at.x*3.1)
+					grain = Color(ripe,1.0,0.0)
+				elif sward != null:
+					grain = Color(sward.ripeness(at),float(kind == 0),0.0)
+				multi.set_instance_custom_data(i, grain)
 		var instance := MultiMeshInstance3D.new()
+		if kind == PLUME:
+			instance.name = "Plumes"
 		instance.multimesh = multi
 		instance.material_override = material
 		instance.extra_cull_margin = 1.0
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(instance)
+		add_child(instance,kind == PLUME)
 	_batches.clear()
 	_make_butterflies()
 
@@ -113,6 +130,10 @@ func advance(delta: float, positions: PackedVector3Array) -> void:
 func _tuft(kind: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if kind == PLUME:
+		Sward.plumes(surface,greens)
+		surface.index()
+		return surface.commit()
 	if sward != null and kind == 0:
 		sward.blades(surface,greens)
 		surface.index()

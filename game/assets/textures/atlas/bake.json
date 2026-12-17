@@ -1007,65 +1007,65 @@
   "goathill.mountain": {
    "anchor": [
     171.0,
-    70.7
+    69.7
    ],
    "pins": {
     "door:goathill.caverns": [
      283.7,
-     59.6
+     58.6
     ],
     "door:goathill.temple_house": [
      131.7,
-     81.4
+     80.4
     ],
     "door:snow.outdoor": [
      44.7,
-     103.2
+     102.2
     ],
     "zone:goathill.canyon1": [
      222.2,
-     58.2
+     57.2
     ],
     "zone:goathill.canyon2": [
      244.8,
-     43.4
+     42.4
     ],
     "zone:goathill.canyon3": [
      273.8,
-     52.2
+     51.2
     ],
     "zone:goathill.mroad1": [
      56.7,
-     95.3
+     94.3
     ],
     "zone:goathill.mroad2": [
      82.9,
-     77.2
+     76.2
     ],
     "zone:goathill.mroad3": [
      122.5,
-     72.6
+     71.6
     ],
     "zone:goathill.mroad4": [
      147.3,
-     62.9
+     61.9
     ],
     "zone:goathill.mroad5": [
      169.9,
-     76.8
+     75.8
     ],
     "zone:goathill.mroad6": [
      201.7,
-     74.5
+     73.5
     ],
     "zone:goathill.slope1": [
      188.3,
-     93.4
+     92.4
     ]
    },
    "size": [
     324,
-    140
+    139
    ]
   },
   "green.maze": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "c1463ee6446bbd80f91659a06f99195fc2cd22aac7aed0ba34c6e5c43e345cd2",
+ "fingerprint": "8cad81114a8afc9f867463570561edc4cc650852170125a90430287ca55c64db",
  "frame": [
   -769.1,
   14.6,
@@ -2596,7 +2596,7 @@
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
   "death": "e890bb9ccc0f14ff2c7e771f194cde642fd723958656a8bb80f7904cee6f680a",
   "fanfang": "c53e6ec9aca3214ffb98f4e85167f490129845e136cfb2990c84891c6dcd0e5d",
-  "goathill": "8c427129d57d9c5c5ac0e20ac1dcf0469a95c1ba427fbe29a922450c8ce0c845",
+  "goathill": "6023bc2dfa7e947edda91e2d49b550919ed711b9d96db1350db7f4c7aef2c7d5",
   "green": "221a2e3132d8db486d9e32ca3acd477285ee6eb2b4b94d8940b27e0ea2b1d1a9",
   "guanbei": "3859d1f1fa6930ec28d2ab8b1b3cffd715e719f2def1deb2f8cbb97cb0a2fd80",
   "imperial": "0f29911ac33495493ea7282786dd4a8fe25371bde978e5f1b272b8606f8956b1",
