@@ -36,6 +36,7 @@ var _swimmers: Array[Dictionary] = []
 ## Where the walker is in the 2D map. No footsteps in a static preview.
 var observer := Vector2.INF
 var walker_materials: Array[ShaderMaterial] = []
+var liquid_surfaces: Array[ShaderMaterial] = []
 var _koi: Array[Koi] = []
 var _blinks: Array[Dictionary] = []
 var _spinning: Array[Dictionary] = []
@@ -740,6 +741,21 @@ func _fly_pose(fly: Dictionary) -> Transform3D:
 	var at := Vector3(float(fly["x0"])+fposmod(float(fly["u"])+sin(t)*0.08+sin(t*2.3)*0.03,1.0)*float(fly["w"]),float(fly["h"])+sin(t*3.1)*0.35,float(fly["z0"])+fposmod(float(fly["v"])+cos(t*0.8)*0.08,1.0)*float(fly["d"]))
 	var glow: float = 0.4+0.6*maxf(0.0,sin(clock*2.7+float(fly["phase"])*3.0))
 	return Transform3D(Basis.from_scale(Vector3.ONE*glow),at)
+
+## Wet highlights follow the same moving lamp as the ground. At low
+## quality the facets still catch light without tracing a reflected ray.
+func light_liquids(lamp: OmniLight3D) -> void:
+	if liquid_surfaces.is_empty():
+		return
+	var light := Color.BLACK
+	if lamp != null and lamp.visible:
+		light = lamp.light_color.srgb_to_linear()*lamp.light_energy
+	var mirror := GraphicsQuality.level != GraphicsQuality.Value.LOW and GraphicsQuality.wet_reflections()
+	for surface: ShaderMaterial in liquid_surfaces:
+		surface.set_shader_parameter("lamp",Vector3(light.r,light.g,light.b))
+		surface.set_shader_parameter("mirror",mirror)
+		surface.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)
+
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta

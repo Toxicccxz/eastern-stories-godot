@@ -956,7 +956,7 @@ func _pool(w: float, d: float) -> void:
 		pool.position.y = 0.026
 		root.add_child(pool)
 		if ambience != null:
-			ambience.walker_materials.append(skin)
+			ambience.liquid_surfaces.append(skin)
 			if data.get("drip",true):
 				ambience.drip(root,pool.position,float(data.get("height",2.6)),"",skin)
 		return

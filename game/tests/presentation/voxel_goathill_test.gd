@@ -217,6 +217,7 @@ func _check_drip(tree: SceneTree, map: WorldMapController, view: WorldVoxelView)
 			continue
 		var drop: MeshInstance3D = entry["drop"]
 		var water: ShaderMaterial = entry["pool"]
+		_check(water in view.geometry.ambience.liquid_surfaces, "the pool takes reflections from the same scene as the residue")
 		for i: int in ceili(float(entry["period"])*60.0)+3:
 			var falling := drop.visible
 			await tree.process_frame
@@ -304,6 +305,11 @@ func _check_slime(tree: SceneTree, map: WorldMapController, view: WorldVoxelView
 		_check(actual.distance_to(centre) < 16.0, "walk onto the slime at %s via %s, reached %s" % [centre,spot,actual])
 		var foot := map.player_body.global_position/VoxelMapGeometry.UNIT
 		_check(Vector2(film.get_shader_parameter("walker")).is_equal_approx(foot), "the slime yields under the walker's actual feet")
+		var light := Vector3(film.get_shader_parameter("lamp"))
+		_check(light.x > light.z and light.z > 0.0, "the moving lamp gives the wet surface a warm highlight")
+		view.geometry.ambience.light_liquids(null)
+		_check(Vector3(film.get_shader_parameter("lamp")).is_zero_approx(), "removing the lamp leaves no baked-in warm light")
+		view.geometry.ambience.light_liquids(view.lighting.carried)
 		return
 	_check(false, "a patch of viscous slime lies in the entrance chamber")
 

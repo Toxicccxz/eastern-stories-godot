@@ -107,8 +107,8 @@
     {"kind": "stalagmites", "at": [612, 60], "size": [40, 36], "on_cliff": true, "count": 4, "height": 1.98, "occludes": true, "note": "cavern2", "karst": true, "colors": ["153446", "327577", "98e2cd"]},
     {"kind": "stalagmites", "at": [480, 50], "size": [28, 28], "on_cliff": true, "count": 2, "height": 1.49, "karst": true, "occludes": true, "colors": ["153446", "327577", "98e2cd"]},
     {"kind": "overhang", "at": [560, 44], "size": [128, 44], "on_cliff": true, "perch": "highest", "height": 0, "count": 8, "occludes": true, "karst": true, "colors": ["153446", "327577", "98e2cd"]},
-    {"kind": "slime", "at": [520, 190], "size": [66, 55], "color": "525841", "lobes": 5, "trails": 4, "strands": true, "note": "脚边黏黏的", "viscous": true},
-    {"kind": "slime", "at": [600, 200], "size": [50, 44], "color": "525841", "lobes": 3, "viscous": true},
+    {"kind": "slime", "at": [520, 190], "size": [66, 55], "color": "4d654d", "lobes": 5, "trails": 4, "strands": true, "note": "脚边黏黏的", "viscous": true},
+    {"kind": "slime", "at": [600, 200], "size": [50, 44], "color": "4d654d", "lobes": 3, "viscous": true},
     {"kind": "pool", "at": [700, 170], "size": [104, 62], "ripples": true, "height": 3, "note": "the dripping to the east", "color": "284955", "rim": "39393c"},
     {"kind": "drip", "at": [660, 130], "height": 3.2},
 
@@ -125,9 +125,9 @@
     {"kind": "stalagmites", "at": [658, 750], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.74, "note": "cavern4: the dead end", "karst": true, "occludes": true, "colors": ["432735", "976232", "eabd68"]},
     {"kind": "stalagmites", "at": [480, 752], "size": [32, 32], "on_cliff": true, "count": 3, "height": 1.49, "karst": true, "occludes": true, "colors": ["432735", "976232", "eabd68"]},
     {"kind": "overhang", "at": [640, 700], "size": [104, 50], "on_cliff": true, "perch": "highest", "height": 0, "count": 5, "karst": true, "occludes": true, "colors": ["432735", "976232", "eabd68"], "rotation": -90},
-    {"kind": "slime", "at": [509, 634], "size": [72, 61], "color": "705028", "lobes": 5, "trails": 3, "note": "一滩滩暗黄色的黏稠物", "viscous": true},
-    {"kind": "slime", "at": [560, 720], "size": [61, 50], "color": "705028", "lobes": 4, "trails": 2, "viscous": true},
-    {"kind": "slime", "at": [460, 700], "size": [50, 41], "color": "705028", "lobes": 3, "viscous": true},
+    {"kind": "slime", "at": [509, 634], "size": [72, 61], "color": "895d25", "lobes": 5, "trails": 3, "note": "一滩滩暗黄色的黏稠物", "viscous": true},
+    {"kind": "slime", "at": [560, 720], "size": [61, 50], "color": "895d25", "lobes": 4, "trails": 2, "viscous": true},
+    {"kind": "slime", "at": [460, 700], "size": [50, 41], "color": "895d25", "lobes": 3, "viscous": true},
     {"kind": "glow", "at": [470, 600], "color": "d9cba6", "day": 0.5, "night": 0.15, "range": 4.0, "height": 2.2, "note": "几道微光 from the north-east"}
   ],
   "actors": {

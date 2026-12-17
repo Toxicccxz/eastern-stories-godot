@@ -1,8 +1,14 @@
 shader_type spatial;
-render_mode diffuse_burley, specular_schlick_ggx;
+render_mode diffuse_burley, specular_schlick_ggx, depth_draw_always;
+
+uniform sampler2D under_colour : hint_screen_texture, filter_linear, repeat_disable;
+uniform sampler2D under_depth : hint_depth_texture, filter_nearest, repeat_disable;
+#include "planar_reflection.gdshaderinc"
 
 #include "cloud_noise.gdshaderinc"
 
+uniform bool mirror = false;
+uniform vec3 lamp = vec3(0.0);
 uniform vec3 water : source_color;
 uniform vec3 lip : source_color;
 uniform vec2 walker = vec2(9999.0);
@@ -36,6 +42,17 @@ void fragment() {
 	float streak = step(0.84,grit)*step(0.37,rock);
 	vec3 bed = mix(water*(0.44+0.33*rock+0.26*grit),lip*(0.73+0.66*grit),shelf);
 	ALBEDO = bed + vec3(0.09,0.15,0.16)*(streak*0.24+wave*(0.29+0.61*grit)+0.25*stir)*(1.0-shelf);
-	ROUGHNESS = mix(0.38,0.79,shelf);
+	// Break the reflection at the impact, stopping at the stony lip.
+	vec2 tilt = vec2(rock-0.5,grit-0.5)*(0.28+wave+abs(stir));
+	if (mirror && shelf < 1.0) {
+		vec2 uv = SCREEN_UV + tilt*9.0/VIEWPORT_SIZE;
+		vec4 scene = planar_reflection(uv,VERTEX.z,VIEW_MATRIX,INV_VIEW_MATRIX,PROJECTION_MATRIX,INV_PROJECTION_MATRIX,16,1.0);
+		float film = scene.a*(1.0-shelf)*0.42;
+		EMISSION = scene.rgb*film;
+		ALBEDO *= 1.0-film*0.7;
+	}
+	EMISSION += lamp*(0.05*streak+0.10*wave)*grit*(1.0-shelf)*(1.0-smoothstep(0.0,3.4,step_dist));
+	NORMAL = normalize(NORMAL + vec3(tilt*0.25,0.0));
+	ROUGHNESS = mix(0.28,0.79,shelf);
 	SPECULAR = 0.22;
 }

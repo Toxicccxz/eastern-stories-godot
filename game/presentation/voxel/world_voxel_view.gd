@@ -279,6 +279,7 @@ func _process(delta: float) -> void:
 	geometry.ambience.camera = camera
 	geometry.ambience.lamp_shadows = lighting.lamp_shadow_count() > 0
 	geometry.ambience.observer = map.player_body.global_position
+	geometry.ambience.light_liquids(lighting.carried)
 	geometry.ambience.advance(delta, lighting.weights["dawn"], weather.amount if weather != null else 0.0)
 
 ## 画质 (DECISIONS「画质」): what this view holds of it — the viewport's MSAA, the sun shadow's

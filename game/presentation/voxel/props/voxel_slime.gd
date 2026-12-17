@@ -41,7 +41,12 @@ func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience
 			_cells[Vector2i(x-signi(x)*j,z)] = 1
 
 	_skin.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var along_x := Vector2i.DOWN if across else Vector2i.RIGHT
+	var along_z := Vector2i.RIGHT if across else Vector2i.DOWN
 	for cell: Vector2i in _cells:
+		# Only the free edge bends light. Consecutive blocks share a film.
+		_skin.set_color(Color(0.0 if _cells.has(cell-along_x) else 1.0,0.0 if _cells.has(cell+along_x) else 1.0,
+			0.0 if _cells.has(cell-along_z) else 1.0,0.0 if _cells.has(cell+along_z) else 1.0))
 		var centre := Vector2(cell.y,cell.x) if across else Vector2(cell)
 		_block(centre*STEP,_cells[cell],rng.randf())
 	var material := ShaderMaterial.new()
@@ -54,13 +59,13 @@ func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(patch)
 	if air != null:
-		air.walker_materials.append(material)
+		air.liquid_surfaces.append(material)
 
 
 func _block(at: Vector2, level: int, fleck: float) -> void:
 	_skin.set_uv(at)
 	_skin.set_uv2(Vector2(level/3.0,fleck))
-	var h := 0.007+level*0.010
+	var h := 0.012+level*0.006
 	var r := STEP*0.25 if level == 1 and fleck < 0.24 else STEP*0.5
 	var a := Vector3(at.x-r,h,at.y-r)
 	var b := Vector3(at.x+r,h,at.y-r)
