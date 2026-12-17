@@ -93,6 +93,23 @@ mouse_filter = 2
 text = "车马行 · 靠近坐车"
 horizontal_alignment = 1
 
+[node name="InneryardWell" type="Marker2D" parent="."]
+position = Vector2(608, 1296)
+script = ExtResource("service")
+service_id = &"temple.inneryard.well"
+
+[node name="Visual" type="Polygon2D" parent="InneryardWell"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="InneryardWell"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "水井 · 探井"
+horizontal_alignment = 1
+
 [node name="Road2Label" type="Label" parent="Terrain"]
 offset_left = 568
 offset_top = 404

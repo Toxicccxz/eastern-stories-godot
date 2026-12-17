@@ -261,6 +261,14 @@ func _check_pavilion(tree: SceneTree, map: WorldMapController) -> void:
 	if roofs.size() != 1:
 		return
 	var roof: Node3D = roofs[0]["node"]
+	var glaze := false
+	for entry: Dictionary in view.occlusion.surfaces:
+		var part := entry["node"] as MultiMeshInstance3D
+		if part != null and roof.is_ancestor_of(part) and part.multimesh.use_colors:
+			var roughness: Variant = entry["reveal"].get_shader_parameter("surface_roughness")
+			if roughness is float and is_equal_approx(roughness,0.32):
+				glaze = true
+	_check(glaze, "the liftable purple pyramid retains its glaze after batching and reveal")
 	var bridge := &"latemoon.park.bridge1"
 	_check(map.place_player(bridge, MapPlaces.zone_spot(map, bridge)), "start at 沁芳桥")
 	_check(await MapPlaces.drive_to_zone(tree, map, &"latemoon.park.pavilion1"), "walk under the eaves")

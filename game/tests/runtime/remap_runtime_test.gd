@@ -61,6 +61,12 @@ func _test_who_leaves_home() -> void:
 	_check(OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"village.npc.meloner"), &"village.melonguard", &"village.melonfarm"), "the 瓜农 may be in the 瓜地 (called over)")
 	_check(not OldPineWorldRestoreComposition._wandered_to(catalog.npc(&"snow.npc.waiter"), &"snow.inn.main_floor", &"snow.square"), "the waiter never leaves the inn")
 
+	var guardian: NpcDefinition = catalog.npc(&"native.npc.rong_suzhen")
+	_check(OldPineWorldRestoreComposition._wandered_to(guardian, &"temple.temple2", &"temple.inneryard"), "the well calls the guardian from across the corridor")
+	_check(not OldPineWorldRestoreComposition._wandered_to(guardian, &"temple.temple2", &"temple.corridor5"), "a well visit is not permission to wander through the adjacent door")
+	_check(not OldPineWorldRestoreComposition._wandered_to(guardian, &"temple.temple2", &"temple.square"), "the well does not authorize the whole map")
+	_check(not OldPineWorldRestoreComposition._wandered_to(guardian, &"temple.temple1", &"temple.inneryard"), "the well does not call from any other hall")
+
 
 func _test_revision() -> void:
 	_check(WorldContentRevision.CURRENT_PUBLIC == WorldContentRevision.Value.values().back(), "the newest world revision is current (world_revision_test binds it to the content Continue checks)")

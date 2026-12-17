@@ -509,6 +509,13 @@ func _cart(w: float, d: float) -> void:
 				s.shard(root,at+Vector3(0,0.2,0),Vector3(0.5,0.34,0.62),_pick(_colors("stones",["8a8c80","7d8074","969688","74786d"])),i,0.1*i)
 				if i%2==0:
 					s.shard(root,at+Vector3(0.05,0.52,0.05),Vector3(0.4,0.28,0.44),_pick(_colors("stones",["8a8c80","7d8074","969688"])),i+3,0.3)
+	if cargo=="stone":
+		# Bind the split stones down to the bed with two turns of hemp.
+		for z: float in [-0.22*d,0.22*d]:
+			for side: float in [-1.0,1.0]:
+				_span(root,Vector3(side*w*0.33,bed_y,z),Vector3(side*w*0.21,bed_y+0.75,z),0.045,"cc9c55")
+			s.box(root,Vector3(0,bed_y+0.75,z),Vector3(w*0.46,0.045,0.048),"d6b275")
+			s.box(root,Vector3(-w*0.31,bed_y+0.2,z),Vector3(0.09,0.12,0.13),"a77940")
 	if cargo in ["crates","sacks"] and data.get("covered",false):
 		s.box(root,Vector3(0,bed_y+0.55,0),Vector3(w*0.66,0.08,d*0.86),String(data.get("tarp","6f6a52")))
 	if data.has("flag"):
@@ -971,6 +978,16 @@ func _well(w: float) -> void:
 	s.box(root,Vector3(0,1.55,0),Vector3(0.3,0.22,0.22),"8a7044")
 	s.box(root,Vector3(0,1.1,0),Vector3(0.02,0.8,0.02),"b09a6c")
 	s.box(root,Vector3(w*0.3,0.82,w*0.25),Vector3(0.26,0.26,0.26),"7a5a3e")
+	if data.has("lantern"):
+		# The well is the last lit stop for carts heading out after dark.
+		var post := Vector3(-w*0.42,1.55,0)
+		s.box(root,post+Vector3.UP*0.36,Vector3(0.125,0.84,0.125),"765136")
+		s.box(root,post+Vector3(0,0.74,0.22),Vector3(0.13,0.12,0.69),"583a2b")
+		s.box(root,post+Vector3(0,0.58,0.46),Vector3(0.035,0.26,0.035),"342c28")
+		s.lantern(root,post+Vector3(0,0.27,0.46),false,data["lantern"],0.8)
+		for turn: int in 6:
+			s.box(root,Vector3(0.056*(turn-2.5),1.55,0),Vector3(0.043,0.245,0.245),"c8a368")
+		s.box(root,Vector3(0,0.691,0),Vector3(w*0.46,0.019,w*0.46),"3b7270:gloss")
 	if data.get("cups",false):
 		# s_street1.c: 井旁用绳索绑著几只杯子供人取水喝 — cups on cords from the crossbar.
 		for i: int in 3:
@@ -1138,15 +1155,20 @@ func _stone_blocks(w: float, d: float) -> void:
 	var moss: String = String(data.get("moss","5d7446"))
 	var rows: int = int(data.get("rows",2))
 	var block := Vector3(0.62,0.4,0.46)
+	var dressed := bool(data.get("dressed",false))
 	var cols: int = maxi(1,floori(w/(block.x+0.04)))
 	var deep: int = maxi(1,floori(d/(block.z+0.04)))
 	for row: int in rows:
 		for z: int in deep:
 			for x: int in cols-(row%2 if cols > 1 else 0):
-				if row > 0 and rng.randf() < 0.18:
+				if row > 0 and (not dressed or row==rows-1) and rng.randf() < 0.18:
 					continue
 				var at := Vector3(-w/2+(x+0.5+(row%2)*0.5)*w/cols,0.2+row*0.41,-d/2+(z+0.5)*d/deep)+Vector3(rng.randf_range(-0.04,0.04),0,rng.randf_range(-0.04,0.04))
 				var size := Vector3(block.x*rng.randf_range(0.85,1.05),block.y*rng.randf_range(0.9,1.05),block.z*rng.randf_range(0.85,1.05))
+				if dressed:
+					# Cut stone is laid on flush beds. Gaps only in the top course.
+					at.y = (row+0.5)*block.y
+					size.y = block.y
 				var hex: String = _pick(stones)
 				s.tilted_box(root,at,size,hex,Vector3(0,rng.randf_range(-0.07,0.07),0))
 				# A chipped arris, a darker weathered face toward the weather.
@@ -1191,15 +1213,39 @@ func _derrick(w: float, d: float) -> void:
 		s._instance(root,Transform3D(Basis(side,up,side.cross(up)).scaled_local(Vector3(0.14,along.length(),0.14)),(apex+foot)/2.0),String(wood[leg%wood.size()]),s.cube)
 	s.box(root,apex+Vector3(0,0.05,0),Vector3(0.3,0.24,0.3),"5a4a36")
 	s.box(root,apex-Vector3(0,0.25,0),Vector3(0.22,0.22,0.08),"3e3a35")
-	var drop: float = height*0.55
-	s.box(root,apex-Vector3(0,0.3+drop/2,0),Vector3(0.04,drop,0.04),"8e7c55")
-	s.box(root,apex-Vector3(0,0.35+drop,0),Vector3(0.12,0.12,0.06),"3e3a35")
-	s.shard(root,apex-Vector3(0,0.65+drop,0),Vector3(0.6,0.36,0.44),"8b8d80",3,0.2)
 	var windlass := Vector3(w*0.3,0.45,-d*0.2)
+	if data.has("sling"):
+		_stone_sling(apex,windlass,data["sling"])
+	else:
+		var drop: float = height*0.55
+		s.box(root,apex-Vector3(0,0.3+drop/2,0),Vector3(0.04,drop,0.04),"8e7c55")
+		s.box(root,apex-Vector3(0,0.35+drop,0),Vector3(0.12,0.12,0.06),"3e3a35")
+		s.shard(root,apex-Vector3(0,0.65+drop,0),Vector3(0.6,0.36,0.44),"8b8d80",3,0.2)
 	for x: float in [-0.3,0.3]:
 		s.box(root,windlass+Vector3(x,0,0),Vector3(0.08,0.9,0.08),String(wood[1]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.7,0.18,0.18),String(wood[2]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.4,0.26,0.26),"8e7c55")
+
+func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
+	var pulley := apex-Vector3.UP*0.26
+	_span(root,windlass+Vector3.UP*0.36,pulley,0.046,"c49052")
+	for i: int in 3:
+		s.box(root,apex-Vector3.UP*(0.08*i),Vector3(0.38,0.055,0.38),"d6ad68")
+	var tackle := Node3D.new()
+	tackle.name = "StoneSling"
+	tackle.position = pulley
+	root.add_child(tackle)
+	var knot := Vector3.DOWN*apex.y*0.49
+	var load_at := knot+Vector3.DOWN*0.69
+	_span(tackle,Vector3.ZERO,knot,0.052,"d3a764")
+	s.box(tackle,knot,Vector3(0.16,0.22,0.13),"423936")
+	s.box(tackle,load_at,Vector3(0.77,0.39,0.53),stone)
+	for x: float in [-0.24,0.24]:
+		s.box(tackle,load_at+Vector3.RIGHT*x,Vector3(0.06,0.43,0.58),"8a572f")
+		for z: float in [-0.27,0.27]:
+			_span(tackle,knot,load_at+Vector3(x,0.21,z),0.043,"dfb66f")
+	if ambience!=null:
+		ambience.sway(tackle,root.position.z,0.016)
 
 func _span(into: Node3D, a: Vector3, b: Vector3, thickness: float, color: String) -> void:
 	var line := b-a

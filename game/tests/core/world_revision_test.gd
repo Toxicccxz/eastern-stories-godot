@@ -13,7 +13,8 @@ extends RefCounted
 ##   absent; an ordinary spawn's, indoors for the night: WorldMapNpcIdle.may_be_indoors());
 ## - every NPC definition: its name (a corpse's), race (body weight), age and gender (fixed or drawn), the
 ##   names it may draw, whether it follows every way, may leave home (a saved one on another map), its chant's stages,
-##   whether it is summoned / conjured / raised, and the kinds and counts of what it carries;
+##   the room commands' exact cross-zone calls, whether it is summoned / conjured / raised,
+##   and the kinds and counts of what it carries;
 ## - every zone's map and combat location, every map's region; every floor item spawn point's item
 ##   and zone; every note maze's number of notes; every armour's type (a corpse's worn things);
 ## - every item fact NativeItemStateValidator checks a saved thing against: whether it stacks, a
@@ -89,6 +90,8 @@ static func content_lines() -> PackedStringArray:
 			lines.append("spawn|%s|%s|%s|%s|%s|absent:%s|indoors:%s" % [point_id, spawn.spawn_id, spawn.npc_definition_id, spawn.map_id, spawn.zone_id, spawn.starts_absent, WorldMapNpcIdle.may_be_indoors(spawn, spawn.map_id)])
 	for npc: NpcDefinition in catalog.npcs():
 		lines.append(npc_line(npc, catalog))
+		for route: Array in catalog.call_routes(npc.definition_id):
+			lines.append("visit|%s|%s|%s" % [npc.definition_id, route[0], route[1]])
 	for map: MapDefinition in catalog.maps():
 		lines.append("map|%s|%s" % [map.map_id, map.region_id])
 		for landmark: WorldLandmarkDefinition in catalog.landmarks_for_map(map.map_id):

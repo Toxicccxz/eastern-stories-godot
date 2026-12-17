@@ -93,7 +93,7 @@
     "fireflies": [{"rect": [380, 140, 760, 460], "count": 39, "color": "dfff76", "height": 1.1, "note": "the clearing at night"}, {"rect": [2140, -300, 2260, -170], "count": 6}, {"rect": [1920, 600, 2050, 700], "count": 6}, {"rect": [1600, 800, 1800, 960], "count": 6}, {"rect": [1600, 60, 1760, 220], "count": 6}]
   },
   "buildings": [
-    {"rect": [3360, 320, 3728, 640], "portals": ["oldpine.outdoor.keep_yard.east"], "note": "聚义厅 behind the row of stakes: a hall of logs under a bark roof", "construction": "timber", "wall": "6b5640", "roof": "4f4436", "timber": "4a3a2c", "height": 3.4, "roof_form": "gable", "ridge": "x", "rise": 1.5, "eave_lift": 0.2, "foundation": 0.25, "porch": "wood", "lanterns": false, "goods": "none", "step": "6e5e48"}
+    {"rect": [3360, 320, 3728, 640], "portals": ["oldpine.outdoor.keep_yard.east"], "note": "聚义厅 behind the row of stakes: a hall of logs under a bark roof", "construction": "timber", "wall": "6b5640", "roof": "4f4436", "timber": "4a3a2c", "height": 3.4, "roof_tiles": "bark", "worn": 0.22, "worn_colors": ["66543a", "756247", "44392e"], "stepped_tiles": true, "roof_form": "gable", "ridge": "x", "rise": 1.76, "eave_lift": 0.03, "foundation": 0.25, "porch": "wood", "lanterns": false, "goods": "none", "step": "6e5e48"}
   ],
   "wall_looks": [
     {"rect": [2944, 288, 3760, 672], "style": "palisade", "colors": ["5e4a36", "6a543d", "54412f", "725b42"], "tips": "8a7254", "rope": "8e7c55", "note": "老松寨: 围绕著你的墙都是木头搭成的"}

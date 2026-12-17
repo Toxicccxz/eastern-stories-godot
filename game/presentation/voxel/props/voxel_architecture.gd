@@ -139,6 +139,7 @@ func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3])
 	frame.scale.y = opening*0.96/2.4
 	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")},true)
 	var secondary := data.duplicate()
+	secondary.erase("corner_beasts")
 	secondary.merge({"ridge":"x","rise":0.86,"eave_lift":0.21,"roof_form":"gable","overhang":0.45,"ridge_tips":false},true)
 	for side: float in [-1.0,1.0]:
 		var wing := (w-width)*0.5-side*center.x
@@ -577,9 +578,17 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 		return
 	if data.get("stepped_tiles",false):
 		var roof := SteppedRoof.new(shapes,root,facade,data)
-		roof.build(Vector2(wide,deep),height)
+		roof.build(Vector2(wide,deep),height,ambience)
 		if roof.ridge_length>0.0:
-			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data)
+			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data,roof.ridge_z)
+		# The long files of beasts on court roofs follow the actual steps.
+		if data.has("ridge_beasts") and roof.material!="swept_slate":
+			var info := _beast_spec(data["ridge_beasts"])
+			var count := mini(roof.shoulder_tiles.size(),maxi(1,int(info.get("count",3))-1))
+			for i: int in count:
+				var p := roof.shoulder_tiles[floori((i+0.5)*roof.shoulder_tiles.size()/count)]
+				for corner: Vector3 in [Vector3(1,1,1),Vector3(-1,1,1),Vector3(1,1,-1),Vector3(-1,1,-1)]:
+					_beast(root,p*corner,info.get("color","3e3f3a"),atan2(corner.x,corner.z))
 		return
 	if data.get("roof_tiles","")=="swept_slate":
 		Slate.new(shapes,root,data).build(Vector2(wide,deep),height,ambience)
@@ -839,11 +848,11 @@ func _tile_color(tint: Color, shade: int, glaze: String, root: Node3D, at: Vecto
 	return tint.lightened(shade*0.025).to_html(false)+glaze
 
 ## 鸱吻 at the ridge ends, and a file of 脊兽 along the cap between them.
-func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary) -> void:
+func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary, ridge_z: float = 0.0) -> void:
 	if data.has("ridge_ends"):
 		var clay := String(data["ridge_ends"])
 		for end: float in [-1.0,1.0]:
-			var end_at := Vector3(end*ridge_length/2,top+curve-0.12,0)
+			var end_at := Vector3(end*ridge_length/2,top+curve-0.12,ridge_z)
 			shapes.box(root,end_at+Vector3(0,0.3,0),Vector3(0.3,0.6,0.32),clay)
 			shapes.box(root,end_at+Vector3(-end*0.16,0.68,0),Vector3(0.24,0.26,0.26),clay)
 			shapes.box(root,end_at+Vector3(-end*0.3,0.86,0),Vector3(0.12,0.2,0.14),clay)
@@ -857,7 +866,7 @@ func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: floa
 			var x: float = end*(ridge_length/2-0.6-i*0.38)
 			if absf(x) < 0.3:
 				break
-			_beast(root,Vector3(x,top+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,0),color,end*PI/2)
+			_beast(root,Vector3(x,top+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,ridge_z),color,end*PI/2)
 
 func _beast_spec(spec: Variant) -> Dictionary:
 	return spec if spec is Dictionary else {"count":int(spec)}
@@ -1019,6 +1028,8 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 	var glaze: String = "" if not roof_color.contains(":") else ":"+roof_color.get_slice(":",1)
 	var timber: String = data.get("timber","79533d")
 	var depth: float = float(data.get("skirt_depth",0.85))
+	if data.get("stepped_tiles",false) and glaze==":gloss":
+		glaze = Shapes.GLAZED_CLAY
 	if data.get("roof_tiles","")=="swept_slate":
 		Slate.new(shapes,body,data).build(Vector2(w,d)+Vector2.ONE*depth*2,at,ambience,true)
 		return

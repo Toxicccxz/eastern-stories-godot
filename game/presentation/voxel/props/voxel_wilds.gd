@@ -765,11 +765,49 @@ func _lean_to(w: float, d: float) -> void:
 	for x: float in [-w/2+0.1,w/2-0.1]:
 		s.box(root,Vector3(x,height/2,-d/2+0.1),Vector3(0.12,height,0.12),"6a5038")
 		s.box(root,Vector3(x,0.3,d/2-0.1),Vector3(0.1,0.6,0.1),"6a5038")
-	var slope: float = atan2(height-0.6,d)
-	for row: int in 6:
-		s.tilted_box(root,Vector3(0,height-0.1-(height-0.6)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
+	var straw := _colors("straw",[])
+	if not straw.is_empty():
+		_thatch(w+0.3,d,height,straw)
+	else:
+		var slope: float = atan2(height-0.6,d)
+		for row: int in 6:
+			s.tilted_box(root,Vector3(0,height-0.1-(height-0.6)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
 	s.box(root,Vector3(0,0.04,0),Vector3(w*0.85,0.06,d*0.8),"a8955f")
 	_bedroll_at(Vector3(-w*0.2,0,0))
+
+## Bundles stagger by half a sheaf. Each lip reaches the next course,
+## with a few loose reeds hanging beyond the cut ends.
+func _thatch(w: float, d: float, height: float, straw: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var rows := maxi(5,roundi(d/0.39))
+	var cols := maxi(3,roundi(w/0.35))
+	var run := d/rows
+	var drop := (height-0.6)/(rows-1)
+	for row: int in rows:
+		var y := height-row*drop
+		var z := (row+0.5)*run-d/2
+		var stagger := row%2
+		for i: int in cols+stagger:
+			var left := maxf(0.0,i-stagger*0.5)*w/cols
+			var right := minf(cols,i+1-stagger*0.5)*w/cols
+			var x := (left+right-w)/2
+			var lap := vary.randf_range(0.025,0.11)
+			var top := y+vary.randf_range(0.09,0.16)
+			var thick := top-y+(drop if row<rows-1 else 0.12)
+			var tint := String(straw[vary.randi_range(0,straw.size()-1)])
+			s.box(root,Vector3(x,top-thick/2,z+lap/2),Vector3(right-left,thick,run+lap),tint)
+			if row==rows-1 or vary.randf()<0.4:
+				var tip := Vector3(x+(right-left)*vary.randf_range(-0.26,0.26),top-0.06,z+run*0.38+lap)
+				s.box(root,tip,Vector3(0.075,0.14,run*0.7),String(straw[vary.randi_range(0,straw.size()-1)]))
+		# Lash the battens closer together on a deep roof exposed to the wind.
+		if row==1 or (row==rows-2 and rows>5):
+			s.box(root,Vector3(0,y+0.17,z),Vector3(w+0.08,0.13,0.13),"67462f")
+			var bays := ceili(w/2.2)
+			for i: int in bays+1:
+				var knot := Vector3((float(i)/bays-0.5)*(w-0.46),y+0.17,z)
+				for side: float in [-1.0,1.0]:
+					s.box(root,knot+Vector3(side*0.043,0,0),Vector3(0.055,0.17,0.18),"d4ae71")
+				s.box(root,knot+Vector3(0,0.02,0.1),Vector3(0.097,0.095,0.10),"a37c4e")
 
 func _wine_jars(w: float, d: float) -> void:
 	var clay: Array = _colors("colors",["6b4a35","7b5a3e","5b3f2f"])
@@ -1527,34 +1565,113 @@ func _flames(w: float, d: float) -> void:
 	if ambience != null:
 		ambience.smoke(root,Vector3(0,tall,0),"4a3a32",5,0.4)
 
-## 采石场的石壁 (field1.c: 经过多年的采挖已经看不出原来的模样): a face cut back in benches, each
-## bench's riser dressed flat and paler than the weathered rock, rows of wedge holes where the
-## next block will be split off, a block half split and left, chips heaped at the foot. It
-## stands against the cliff (`on_cliff`), its benches `steps` high, the cut face toward +z.
+## 采石场的石壁 (field1.c): broad cuts follow the beds of the rock. Cut back
+## the top of the face first so each ledge still supports the one above it.
+## The working edge faces +z. The benches stay on the blocked rock.
 func _quarry_face(w: float, d: float) -> void:
-	var fresh: Array = _colors("colors",["a3a493","adad9b","9a9b8b","b6b4a2"])
-	var steps: int = int(data.get("steps",3))
-	var rise: float = float(data.get("rise",0.9))
+	var fresh: Array = _colors("colors",["919e94","a3aaa1","879181","b4b7a8"])
+	var steps := maxi(1,int(data.get("steps",3)))
+	var rise := float(data.get("rise",0.9))
+	var ledge := d/steps
+	var cuts := maxi(3,roundi(w/1.65))
+	var local := Shapes.spot_rng(root.position)
 	for step: int in steps:
-		var depth: float = d*(1.0-float(step)/steps)
-		var z: float = -d/2+depth/2
-		var y: float = step*rise
-		# The riser: courses of squared stone, joints showing, some blocks already gone.
-		for x: int in maxi(2,roundi(w/0.7)):
-			var px: float = -w/2+(x+0.5)*w/maxi(2,roundi(w/0.7))
-			if rng.randf() < 0.12:
+		var left := -w/2
+		for cut: int in cuts:
+			var right := w/2 if cut==cuts-1 else ((cut+1+local.randf_range(-0.23,0.23))/cuts-0.5)*w
+			var width := right-left
+			var x := (left+right)*0.5
+			left = right
+			# Blocks already lifted out of the crown. In the middle of
+			# the face the stone is pale from the pick, green-grey at the ends.
+			if step==steps-1 and steps>1 and (cut==0 or cut==cuts-2 or cut==2):
 				continue
-			s.box(root,Vector3(px,y+rise/2,z+rng.randf_range(-0.04,0.04)),Vector3(w/maxi(2,roundi(w/0.7))-0.05,rise-0.04,depth),_pick(fresh))
-		# Wedge holes along the bench's edge.
-		for hole: int in maxi(3,floori(w/0.3)):
-			s.box(root,Vector3(-w/2+0.15+hole*0.3,y+rise-0.02,-d/2+depth-0.18),Vector3(0.06,0.05,0.06),"4e4b43")
-		# Chisel marks scored down the riser.
-		for mark: int in maxi(2,floori(w/0.5)):
-			s.tilted_box(root,Vector3(-w/2+0.25+mark*0.5,y+rise*0.5,-d/2+depth+0.01),Vector3(0.025,rise*0.7,0.02),"7c7b6e",Vector3(0,0,rng.randf_range(-0.25,0.25)))
-	# A block split half off and left where it fell.
-	s.tilted_box(root,Vector3(w*0.25,0.28,d/2+0.2),Vector3(0.9,0.5,0.6),_pick(fresh),Vector3(0,0.3,0.12))
-	for chip: int in 14:
-		s.shard(root,Vector3(rng.randf_range(-0.45,0.45)*w,0.06,d/2+rng.randf_range(0.0,0.45)),Vector3(0.16,0.1,0.13),_pick(fresh),chip,rng.randf()*TAU)
+			var old := cut==0 or cut==cuts-1
+			var stone := Color(String(fresh[local.randi_range(0,fresh.size()-1)]))
+			if old:
+				stone = stone.lerp(Color("4b5a45"),0.55)
+			# Keep the unworked ends high. The next cut starts inside
+			# this one, so the uneven lips still meet underneath.
+			var h := rise*(1.0+local.randf_range(0.0,0.55 if old or step==steps-1 else 0.19))
+			var loose := step==0 and cut==cuts-2
+			var depth := d-(step+(0.97 if loose else local.randf_range(0.13,0.65)))*ledge
+			var z := depth-d/2
+			var at := Vector3(x,step*rise+h,z)
+			s.box(root,at-Vector3(0,h/2,depth/2),Vector3(width,h,depth),stone.to_html(false))
+			# A darker joint and the flake above it, picked away in steps.
+			var joint := at-Vector3.UP*h*local.randf_range(0.64,0.87)
+			var flake := local.randf_range(0.26,0.73)
+			s.box(root,joint,Vector3(width,rise*0.083,0.035),stone.darkened(0.2).to_html(false))
+			s.box(root,joint+Vector3(width*(flake-1)*0.5,rise*0.09,0),Vector3(width*flake,rise*0.09,0.063),stone.lightened(0.19).to_html(false))
+			if old:
+				for i: int in 3:
+					var moss := at+Vector3(width*(i-1)*0.24,0,local.randf_range(0.0,0.028))
+					var length := h*local.randf_range(0.12,0.61)
+					s.box(root,moss-Vector3.UP*length/2,Vector3(width*0.22,length,0.065),"52633e")
+					s.box(root,moss-Vector3.BACK*ledge*0.09,Vector3(width*0.22,local.randf_range(0.06,0.17),ledge*0.29),"788546")
+			elif loose:
+				# A slab has tipped forward out of its bed.
+				var slab := Vector3(x,h*0.34,z+ledge*0.45)
+				s.tilted_box(root,slab,Vector3(width*0.76,h*0.7,ledge*0.68),"a9b3a8",Vector3(0.17,0.04,-0.09))
+			elif (step==0 and cut==1) or (step==steps-1 and cut==cuts-3):
+				_split_line(at,width,h,ledge)
+			elif local.randf()<0.75:
+				# Paired pick strokes trail off down a newly dressed face.
+				var strokes := local.randi_range(3,6)
+				var start := local.randf_range(-0.43,-0.08)
+				for i: int in strokes:
+					var p := at+Vector3(width*(start+i*0.1),-h*local.randf_range(0.23,0.45),0)
+					var mark := h*local.randf_range(0.10,0.36)
+					s.box(root,p,Vector3(0.048,mark,0.046),stone.darkened(0.22).to_html(false))
+					s.box(root,p+Vector3(0.025,-mark/2,0),Vector3(0.081,0.047,0.056),stone.lightened(0.28).to_html(false))
+			if step==steps-1 and cut==1 and cuts>=5:
+				_quarry_plumb(at,d)
+			if step==0:
+				# Chips pile up against the foot of each cut, leaving the yard clear.
+				for i: int in 4:
+					var chip := Vector3(x+local.randf_range(-0.45,0.45)*width,0.05,d/2+local.randf_range(-0.06,0.08))
+					s.tilted_box(root,chip,Vector3(local.randf_range(0.08,0.23),0.09,0.13),stone.to_html(false),Vector3(0,local.randf()*TAU,0.24))
+
+## 铁楔: a thin split joins the sockets. Iron wedges are driven in
+## progressively deeper, with the struck metal bright across their heads.
+func _split_line(at: Vector3, width: float, rise: float, ledge: float) -> void:
+	var origin := at-Vector3.BACK*ledge*0.18
+	s.box(root,origin,Vector3(width*0.94,0.021,0.042),"514c3e")
+	var holes := maxi(2,roundi(width/0.31))
+	for i: int in holes:
+		var hit := origin+Vector3.RIGHT*width*((i+0.5)/holes-0.5)
+		s.box(root,hit,Vector3(0.15,0.034,0.12),"413b33")
+		if i<holes-1:
+			var height := 0.075+0.17*i/holes
+			s.box(root,hit+Vector3.UP*height/2,Vector3(0.082,height,0.085),"623f29")
+			s.box(root,hit+Vector3.UP*height,Vector3(0.113,0.064,0.114),"343337")
+			s.box(root,hit+Vector3.UP*(height+0.035),Vector3(0.092,0.019,0.095),"a69e85")
+		else:
+			s.box(root,hit+Vector3.BACK*ledge*0.09,Vector3(0.047,0.025,ledge*0.18),"524c3c")
+			for j: int in 4:
+				var crack := hit+Vector3(-j*0.055,-rise*(j+0.5)*0.15,ledge*0.18)
+				s.box(root,crack,Vector3(0.076,0.15*rise,0.035),"534f47")
+
+## A mason's plumb line pinned over the cut to check the vertical.
+func _quarry_plumb(at: Vector3, d: float) -> void:
+	var reach := d/2-at.z+0.17
+	s.box(root,at+Vector3(0,0.066,reach*0.5-0.10),Vector3(0.14,0.132,reach+0.24),"795134")
+	s.box(root,at+Vector3(0,0.13,-0.11),Vector3(0.34,0.24,0.16),"4a4840")
+	var line := Node3D.new()
+	line.name = "PlumbLine"
+	line.position = at+Vector3(0,0.066,reach-0.06)
+	root.add_child(line)
+	var length := at.y*0.74
+	s.box(line,Vector3.DOWN*length/2,Vector3(0.034,length,0.034),"e6bf7b")
+	for i: int in 3:
+		s.box(root,line.position+Vector3.BACK*(i-1)*0.047,Vector3(0.165,0.155,0.032),"ca9556")
+	var end := Vector3.DOWN*length
+	s.box(line,end+Vector3.UP*0.11,Vector3(0.086,0.16,0.081),"b44528")
+	for i: int in 3:
+		var width := 0.19-i*0.055
+		s.box(line,end+Vector3.DOWN*i*0.084,Vector3(width,0.084,width),"453d34" if i!=1 else "af854e")
+	if ambience!=null:
+		ambience.sway(line,at.x,0.021)
 
 ## 八卦古阵 (entrance.c: 洞口上方似乎刻着一副图): the eight trigrams carved round a 太极 in a
 ## disc cut into the rock face, the paint long faded (`height` of its centre, `radius`).

@@ -16,6 +16,8 @@ const ASTRAL: StringName = &"astral_vision"
 const CAST_LINE: String = "你微一凝神，闭著眼睛念了几句咒语，施展「阴阳眼」法术。"
 const ENDED: String = "你的阴阳眼法术失效了。"
 const RUNNING: String = "你已经施展过阴阳眼的法术了。"
+const LEARNED: String = "学了收眼诀"
+const CLOSED: String = "你默运收眼诀，眼前的阴影渐渐散去。"
 
 var _count: int = 0
 var _failures: Array[String] = []
@@ -25,6 +27,7 @@ var _requests: int = 0
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_data()
 	_test_spell()
+	_test_close_eyes()
 	var session: WorldSessionController = Work.create_session(tree)
 	await tree.process_frame
 	session.set_process(false)
@@ -46,6 +49,13 @@ func _test_data() -> void:
 	_check(cloth.study != null and cloth.study.skill_id == &"spells" and cloth.study.max_skill == 40, "the 布条 teaches 基本咒文 to 40")
 	var ghost: NpcDefinition = catalog.npc(GHOST)
 	_check(ghost.is_ghost(), "孤魂野鬼 is a ghost")
+	_check(catalog.skill(&"necromancy").cast_end_marks.get(ASTRAL) == LEARNED, "茅山道术: who can end the spell early")
+	var errors: Array[String] = []
+	SkillDefinition.from_record(ContentRecordReader.new({
+		"id": "other", "name": "test", "type": "knowledge", "kind": "specialized", "legacy_source": "test",
+		"enable": ["spells"], "cast": ["invocation"], "cast_end_marks": {"invocation": LEARNED, "astral_vision": LEARNED},
+	}, "skill", errors))
+	_check(errors.size() == 2, "reject both a spell without a timer and one this skill does not cast: %s" % [errors])
 
 
 ## astral_vision.c cast(): its checks, costs and the timed apply; remove_effect()'s line.
@@ -88,6 +98,30 @@ func _test_spell() -> void:
 	_check(SpecialFunctions.cast(ASTRAL).cast(SpecialContext.new(bare, [], func(_bound: int) -> int: return 0, GameContent.catalog())) and none.sees_ghosts() and none.timed_applies.advance(1) == [ASTRAL], "query_skill 0: on, then off at once")
 
 
+## 莫回头: 收眼诀 lets the caster end their own timer, also after Continue, without
+## spending again. The original expiry must not fire after the caster closes their eyes.
+func _test_close_eyes() -> void:
+	var state := CharacterState.new()
+	_mao_shan(state)
+	state.marks[LEARNED] = 1
+	state.recovery.mana.current = 30
+	state.spirit = CharacterResourceState.new(6, 100, 100)
+	var me := SpecialSide.new(&"player", state, ActionBusyState.new(), CombatRelationshipState.new(&"player"))
+	me.is_user = true
+	var context := SpecialContext.new(me, [], func(_bound: int) -> int: return 0, GameContent.catalog())
+	_check(CastService.cast(context, ASTRAL, false) and state.sees_ghosts(), "learned: opens as before")
+	_check(state.recovery.mana.current == 0 and state.spirit.current == 1, "opening still costs 30 mana and 5 sen")
+	_check(state.timed_applies.restore(state.timed_applies.entries()), "restore the running spell")
+	_check(not CastService.cast(context, ASTRAL, true) and state.sees_ghosts(), "no_magic still rules")
+	me.relationship.add_opponent(&"other")
+	context = SpecialContext.new(me, [], func(_bound: int) -> int: return 0, GameContent.catalog())
+	_check(CastService.cast(context, ASTRAL, false) and not state.sees_ghosts(), "close the eyes even without mana")
+	_check(context.report().lines().size() == 1 and context.report().lines()[0].template == CLOSED, "the active close has its own line")
+	_check(state.recovery.mana.current == 0 and state.spirit.current == 1 and not me.busy.is_busy(), "closing costs no mana, sen or extra busy in combat")
+	_check(not state.timed_applies.has(ASTRAL) and state.timed_applies.advance(60000).is_empty(), "nothing left to expire later")
+	_check(not CastService.cast(context, ASTRAL, false) and not state.sees_ghosts(), "reopening still requires mana")
+
+
 ## A 茅山 player at 乔阴's north gate: the 孤魂野鬼 unseen; 阴阳眼 from the 武学 page (asked
 ## first when its 5 sen would knock them out); seen, picked and killed; the 布条 falls, is taken
 ## and studied; world time ends the spell with its line and the ghosts are unseen again.
@@ -117,6 +151,13 @@ func _test_ghost_hunt(tree: SceneTree, session: WorldSessionController) -> void:
 	session._process(0.0)
 	_check(body.visible and body.input_pickable and map.select_npc(ghost.character_id), "the 孤魂野鬼 drawn and picked")
 	_check(not arts.cast_self(ASTRAL) and hud.log_lines()[-1] == RUNNING, "again: " + RUNNING)
+	player.state.marks[LEARNED] = 1 # TEST-ONLY: 容素真 taught the closing verse
+	hud.cast_self(ASTRAL)
+	session._process(0.0)
+	_check(hud.log_lines().has(CLOSED) and not body.visible and map.selection.selected_npc() == null, "收眼诀 from 武学 hides and clears a selected ghost")
+	hud.cast_self(ASTRAL)
+	session._process(0.0)
+	_check(body.visible and map.select_npc(ghost.character_id), "the next cast opens the eyes afresh")
 	# The fight: the player strong enough, the ghost one blow from death.
 	_full(player)
 	# A free spot within the 孤魂野鬼's reach (MapPlaces.spot gives Vector2.INF when none is: a body put there turns NaN).

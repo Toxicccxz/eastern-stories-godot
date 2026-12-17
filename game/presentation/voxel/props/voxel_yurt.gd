@@ -3,13 +3,12 @@ extends RefCounted
 ## A willow frame dressed with felt. The wall, roof, belts and flap share
 ## a single vertex-coloured mesh and the same cutaway as the door timbers.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
-# Two narrow strips along the edges of each of eight gores for hair rope
-# and its cast shadow. Start half a gore off the south-facing door.
+# The eight gores start half a gore off the south-facing door.
 const CUTS := [0.0,0.047,0.25,0.50,0.75,0.953]
 const PANELS := 8
 const SIENNA := Color("8a4c30")
 const THREAD := Color("f3c467")
-enum Cloth { PLAIN, WALL, BELT, ROOF, PATCH }
+enum Cloth { PLAIN, WALL, BELT }
 var skin := SurfaceTool.new()
 var edge := PackedVector3Array()
 var radius: float
@@ -41,22 +40,14 @@ func build(s: Shapes, root: Node3D, air: VoxelAmbience, r: float, data: Dictiona
 	_ring(0.91,spring*0.87,dye,Cloth.BELT)
 	_ring(0.91,spring*0.90,dye.darkened(0.28))
 	_ring(0.93,spring*0.97,felt.darkened(0.23))
-	_ring(0.984,spring,dye.darkened(0.17))
-	# Rolled edge, bowed rafters and a smoke-blackened crown.
-	_ring(0.985,spring+rise*0.08,felt.darkened(0.19))
-	_ring(0.94,spring+rise*0.20,felt,Cloth.ROOF)
-	_ring(0.84,spring+rise*0.37,felt.darkened(0.04),Cloth.ROOF)
-	_ring(0.695,spring+rise*0.55,felt,Cloth.PATCH)
-	_ring(0.53,spring+rise*0.72,felt,Cloth.PATCH)
-	_ring(0.35,spring+rise*0.89,felt.darkened(0.10),Cloth.ROOF)
-	_ring(0.29,spring+rise*0.93,felt.lerp(SIENNA,0.29))
-	_ring(0.27,spring+rise,dye)
-	_ring(0.205,spring+rise,SIENNA.lightened(0.20))
-	_ring(0.205,spring+rise-0.12,Color("40221c"))
+	_ring(0.94,spring,dye.darkened(0.17))
+	_roof(felt,rise)
 	_crown(s,root,air,spring+rise)
 	_ties(s,root)
 	_flap(s,root,Color(String(data.get("door","c8b890"))),String(data.get("pattern","")))
 	var cloth := MeshInstance3D.new()
+	cloth.name = "YurtFelt"
+	skin.index()
 	cloth.mesh = skin.commit()
 	var fabric := StandardMaterial3D.new()
 	fabric.vertex_color_use_as_albedo = true
@@ -77,7 +68,6 @@ func _ring(reach: float, y: float, tint: Color, style: Cloth = Cloth.PLAIN) -> v
 			var sag: float = minf(y,0.02)*reach*(0.7*wrinkle+sin(3.0*angle+phase))
 			rim.append(Vector3(sin(angle)*span,y-sag,cos(angle)*span))
 	if not edge.is_empty():
-		var patched: int = (1 if phase<PI else 0)*CUTS.size()
 		for i: int in rim.size():
 			var next: int = (i+1)%rim.size()
 			var section: int = i%CUTS.size()
@@ -89,15 +79,69 @@ func _ring(reach: float, y: float, tint: Color, style: Cloth = Cloth.PLAIN) -> v
 					color = color.darkened(0.12)
 			elif style == Cloth.BELT:
 				color = THREAD if section==1 or section==4 else dye
-			elif style == Cloth.ROOF or style == Cloth.PATCH:
-				if section==0:
-					color = dye.lerp(SIENNA,0.36)
-				elif section==5:
-					color = tint.darkened(0.32)
-				elif style==Cloth.PATCH and mend.a>0.0 and i-section==patched:
-					color = mend.darkened(0.05 if section==1 else 0.21)
 			_panel(edge[i],rim[i],rim[next],edge[next],color)
 	edge = rim
+
+
+## Felt wrapped over the rafters in ten low steps. The three innermost
+## cells of the radius are left open for the smoking crown and its bars.
+func _roof(felt: Color, rise: float) -> void:
+	const HALF := 14
+	var pitch := radius/HALF
+	var heights: Dictionary[Vector2i,float] = {}
+	var colours: Dictionary[Vector2i,Color] = {}
+	var patched := 1 if phase<PI else 0
+	for z: int in range(-HALF,HALF):
+		for x: int in range(-HALF,HALF):
+			var p := Vector2(x+0.5,z+0.5)
+			var r := p.length()
+			if r>HALF or r<3.0:
+				continue
+			var gore := atan2(p.x,p.y)*PANELS/TAU+0.5
+			var panel := floori(gore)
+			# Distance to the nearest horsehair binding, in cells. The
+			# binding sits proud of the felt and casts its own shadow.
+			var seam := minf(gore-panel,1.0-(gore-panel))*r*TAU/PANELS
+			var t := (HALF+0.5-r)/(HALF-3.5)
+			var level := clampi(roundi(10.0*pow(t,0.8)),1,9)
+			var h := spring+rise*level*0.1
+			var tone := felt.darkened(0.044+0.032*sin(panel*2.6+phase)+0.016*sin(r*2.8+phase))
+			if r<4.0:
+				h = spring+rise
+				tone = dye.lerp(SIENNA,0.36)
+			elif seam<0.55:
+				h += 0.025
+				tone = dye.lerp(SIENNA,0.36).lerp(felt,0.18)
+			elif mend.a>0.0 and panel==patched and r>=7.0 and r<11.0:
+				h += 0.016
+				tone = mend.lightened(0.24) if (r<8.0 or r>=10.0) and (x+z)%2==0 else mend
+			elif r<5.6:
+				tone = tone.lerp(SIENNA,0.23)
+			elif r>13.0:
+				tone = tone.darkened(0.14)
+			heights[Vector2i(x,z)] = h
+			colours[Vector2i(x,z)] = tone
+	# Emit only exposed faces. Adjacent columns share their edge exactly,
+	# including the dark inside lip of the smoke hole.
+	const SIDES := [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT]
+	for cell: Vector2i in heights:
+		var h := heights[cell]
+		var a := Vector3(cell.x*pitch,h,cell.y*pitch)
+		var c := Vector3((cell.x+1)*pitch,h,(cell.y+1)*pitch)
+		var corners: Array[Vector3] = [a,Vector3(c.x,h,a.z),c,Vector3(a.x,h,c.z)]
+		var colour := colours[cell]
+		_panel(a,corners[1],c,corners[3],colour)
+		for i: int in 4:
+			var adjacent: Vector2i = cell+SIDES[i]
+			var bottom: float = heights.get(adjacent,spring-0.04)
+			if bottom>=h:
+				continue
+			var left := corners[(i+1)%4]
+			var right := corners[i]
+			var edge_colour := colour.darkened(0.10)
+			if not heights.has(adjacent):
+				edge_colour = Color("40221c") if h>spring+rise*0.5 else dye.darkened(0.16)
+			_panel(left,right,Vector3(right.x,bottom,right.z),Vector3(left.x,bottom,left.z),edge_colour)
 
 
 func _panel(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:

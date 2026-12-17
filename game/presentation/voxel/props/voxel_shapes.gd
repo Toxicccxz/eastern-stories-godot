@@ -6,6 +6,9 @@ var materials: Dictionary = {}
 ## One small number per parent, colour and mesh: the parts of a batch's key.
 var _slots: Dictionary = {}
 var cube := BoxMesh.new()
+## Roof glaze has a softer highlight than polished metal. Both the plain and
+## cut-away shaders read its roughness, including on a pooled roof.
+const GLAZED_CLAY := ":glazed_clay"
 var stones: Dictionary[int, ArrayMesh] = {}
 var _pooled: StandardMaterial3D
 ## The material of the ground's pooled boxes (a parent with meta `flat`) in place of the plain
@@ -542,12 +545,14 @@ func pool_plain_colours() -> void:
 	for key: Vector4i in batches:
 		var entry: Dictionary = batches[key]
 		var hex: String = entry["color"]
-		if not _plain(hex):
+		var glazed := hex.ends_with(GLAZED_CLAY)
+		if not glazed and not _plain(hex):
 			pooled[key] = entry
 			continue
-		var place := Vector4i(key.x,-1,key.z,key.w)
+		var place := Vector4i(key.x,-2 if glazed else -1,key.z,key.w)
 		if not pooled.has(place):
-			pooled[place] = {"parent":entry["parent"],"color":"","mesh":entry["mesh"],"transforms":[],"colors":PackedColorArray()}
+			var tint := "ffffff"+GLAZED_CLAY if glazed else ""
+			pooled[place] = {"parent":entry["parent"],"color":tint,"mesh":entry["mesh"],"transforms":[],"colors":PackedColorArray()}
 		var into: Dictionary = pooled[place]
 		var transforms: Array = entry["transforms"]
 		(into["transforms"] as Array).append_array(transforms)
@@ -623,7 +628,10 @@ func _add_batch(entry: Dictionary, transforms: Array, colors: PackedColorArray) 
 		multi.set_instance_color(i,colors[i])
 	var instance := MultiMeshInstance3D.new()
 	instance.multimesh = multi
-	instance.material_override = material(entry["color"]) if colors.is_empty() else (ground_material if ground_material != null and parent.get_meta("flat",false) else _plain_material())
+	if colors.is_empty() or String(entry["color"]).ends_with(GLAZED_CLAY):
+		instance.material_override = material(entry["color"])
+	else:
+		instance.material_override = ground_material if ground_material != null and parent.get_meta("flat",false) else _plain_material()
 	# The ground's own boxes and stones lie flat: their shadows would fall on nothing, yet they
 	# would fill every shadow map pass (meta `flat` on the parent they are drawn into).
 	if entry["color"] in ["ffd88a","ffb858"] or String(entry["color"]).ends_with(":glow") or String(entry["color"]).ends_with(":haze") or String(entry["color"]).ends_with(":mist") or parent.get_meta("light_fixture",false) or parent.get_meta("flat",false) or parent.get_meta("no_shadow",false):
@@ -663,6 +671,10 @@ func material(hex: String) -> StandardMaterial3D:
 		if hex.ends_with(":gloss"):
 			mat.roughness = 0.08
 			mat.metallic = 0.3
+		if hex.ends_with(GLAZED_CLAY):
+			mat.vertex_color_use_as_albedo = true
+			mat.roughness = 0.32
+			mat.set_meta("glazed",true)
 		if hex.ends_with(":haze"):
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

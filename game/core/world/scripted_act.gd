@@ -171,6 +171,8 @@ var npc_in: StringName = &""
 var not_came_from: Array[StringName] = []
 ## is_ghost(): -1 either, 0 a living player only, 1 a ghost only.
 var ghost_state: int = -1
+## Whether the player can see ghosts (including a living caster with astral vision).
+var ghost_sight: int = -1
 var ask: String = ""
 var choice: String = ""
 ## Native (大会 B; DECISIONS「台上的选择」): the `ask` is put only while the player lacks every one of these
@@ -216,6 +218,7 @@ class Facts:
 	var per: int = 0
 	## is_ghost() of the player (`ghost`).
 	var ghost: bool = false
+	var sees_ghosts: bool = false
 	## Where the acting NPC stands (`npc_in`); "" without one.
 	var npc_zone: StringName = &""
 	## The zone the player walked in from (`not_came_from`); "" from another map or when nothing is known.
@@ -446,6 +449,7 @@ func applies_to(player_gender: StringName, class_id: StringName, facts: Facts = 
 		and (npc_in.is_empty() or known.npc_zone == npc_in)
 		and not not_came_from.has(known.came_from_zone)
 		and (ghost_state < 0 or known.ghost == (ghost_state == 1))
+		and (ghost_sight < 0 or known.sees_ghosts == (ghost_sight == 1))
 		# Last: the rolls draw, and only for a branch otherwise for the player.
 		and (kar_above.is_empty() or known.kar_rolls(kar_above))
 		and (kar_draw_at_least <= 0 or known.kar_draw(kar_draw_plus, kar_draw_at_least))
@@ -590,6 +594,8 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 		act.not_came_from.append(StringName(zone))
 	if reader.has("ghost"):
 		act.ghost_state = 1 if reader.boolean("ghost", false) else 0
+	if reader.has("sees_ghosts"):
+		act.ghost_sight = 1 if reader.boolean("sees_ghosts", false) else 0
 	act.ask = reader.text("ask")
 	act.choice = reader.text("choice")
 	if act.ask.is_empty() != act.choice.is_empty():

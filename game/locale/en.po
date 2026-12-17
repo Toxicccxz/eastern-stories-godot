@@ -2780,9 +2780,6 @@ msgstr "Summon a heavenly general to help ({mana} Arcane Power, may fail)"
 msgid "召来一名天将或阴鬼卒相助（{mana} 法力、{sen} 神，可能失败）"
 msgstr "Summon a heavenly general or ghost soldier to help ({mana} Arcane Power, {sen} Spirit, may fail)"
 
-msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）"
-msgstr "See ghosts for as many seconds as your effective Incantation level ({mana} Arcane Power, {sen} Spirit)"
-
 msgid "吸取对方的精"
 msgstr "Drain their Essence"
 
@@ -3544,9 +3541,6 @@ msgstr "Use \"Void Sense\": sink into stillness, with a chance to turn Mystic Po
 
 msgid "施展「游识神通」：去到一个你见过的人身边，可以跨地图（75 灵力、30 精）。对方的灵力越强，越难感应得到。"
 msgstr "Use \"Drifting Sense\": go to the side of someone you've met, even on another map (75 Mystic Power, 30 Essence). The stronger their Mystic Power, the harder they are to sense."
-
-msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
-msgstr "Use \"Ghost Sight\": see ghosts for as many seconds as your effective Incantation level (30 Arcane Power, 5 Spirit)."
 
 #~ msgid "技能"
 #~ msgstr "Skills"
@@ -50452,6 +50446,459 @@ msgstr "Next"
 msgid "慎"
 msgstr "!"
 
+msgid "祖师剑 · 叩剑"
+msgstr "Founder's Sword · Tap Sword"
+
+msgid "水井 · 探井"
+msgstr "Well · Look In"
+
+msgid "你默运收眼诀，眼前的阴影渐渐散去。"
+msgstr "You silently recite the words of Closing the Sight, and the shadows before your eyes slowly fade."
+
+msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神"
+msgstr "See ghosts for as many seconds as your effective Incantation level ({mana} Arcane Power, {sen} Spirit). Once you've learned \"Closing the Sight,\" cast again to end the spell at no cost in Arcane Power or Spirit"
+
+msgid "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。"
+msgstr "Cast \"Ghost Sight\" to see ghosts for as many seconds as your effective Incantation level (30 Arcane Power, 5 Spirit). Once you've learned \"Closing the Sight,\" cast again to end the spell at no cost in Arcane Power or Spirit."
+
+msgid "两夜，两只眼，往后看得见什么，自己作主。"
+msgstr "Two nights, two eyes—from now on you decide what you see."
+
+msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
+msgstr "You can still hear the bell? Good. Your Martial Aunt's bell lost its clapper years ago."
+
+msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery."
+
+msgid "你师叔教了你几夜？"
+msgstr "How many nights did your Martial Aunt spend teaching you?"
+
+msgid "听你答了个「三」字，慢慢抬起头。"
+msgstr " slowly raises his head when you answer, \"Three.\""
+
+msgid "奇怪。"
+msgstr "Strange."
+
+msgid "金色的那只眼睛在你脸上停了片刻。你忙道：「弟子资质愚钝……」"
+msgstr "'s golden eye rests on your face for a moment. You hasten to say, \"I am a slow learner, Shifu...\""
+
+msgid "这门法子是贫道同她一起创的。"
+msgstr "She and this poor Daoist devised this method together."
+
+msgid "将手里的符纸慢慢折好。"
+msgstr " slowly folds the charm paper in his hand."
+
+msgid "只有两夜。"
+msgstr "Just two nights."
+
+msgid "听你答了个「两」字，点点头。"
+msgstr " nods when you answer, \"Two.\""
+
+msgid "当年我收了眼，还回头看了一回。你比为师沉得住气。"
+msgstr "I looked back once in my day, even after I had closed my sight. You have more composure than your Shifu."
+
+msgid "你师叔还在等你。她不打发你回来，我不问。"
+msgstr "Your Martial Aunt is still waiting for you. Until she sends you back, I shall ask no questions."
+
+msgid "收得了眼，还得认得人。回天井西北的井边去。"
+msgstr "You can close your sight, but you still have to recognize the living. Go back to the well in the northwest corner of the Courtyard."
+
+msgid "后殿那把剑，夜里才有回声。若已叩过，去天井西北的井边。"
+msgstr "The sword in the Rear Hall echoes only at night. If you have tapped it already, go to the well in the northwest corner of the Courtyard."
+
+msgid "师妹在后殿。问她「莫回头」。"
+msgstr "My Junior Sister is in the Rear Hall. Ask her about \"Do Not Look Back.\""
+
+msgid "能看见了？那就该学学怎么不看了。"
+msgstr "You can see now? Then it is time you learned how not to look."
+
+msgid "去后殿找你容师叔，问她「莫回头」。她若问我当年回过几次头……"
+msgstr "Go to the Rear Hall and ask your Martial Aunt Rong about \"Do Not Look Back.\" If she asks how many times I looked back in those days..."
+
+msgid "轻咳了一声。"
+msgstr " gives a little cough."
+
+msgid "你只说不知道。"
+msgstr "Just say you do not know."
+
+msgid "阴阳眼能见鬼。活人心里藏了什么，贫道就瞧不见了。"
+msgstr "Ghost Sight lets you see ghosts. What the living hide in their hearts is beyond the sight of this poor Daoist."
+
+msgid "莫回头"
+msgstr "Do Not Look Back"
+
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。林忌让你去后殿找他师妹，学一门收眼的功夫。"
+msgstr "When you go out at night to gather souls, do not look back, even if your dearest kin call from behind you. Lin Ji sent you to his Junior Sister in the Rear Hall to learn how to close your sight."
+
+msgid "到灵心观后殿，向容素真打听「莫回头」。"
+msgstr "Go to the Rear Hall of Clear Heart Abbey and ask Rong Suzhen about \"Do Not Look Back.\""
+
+msgid "林忌只肯教你开眼，收眼的法子要问他师妹。"
+msgstr "Lin Ji would only teach you to open your sight. To learn how to close it, you must ask his Junior Sister."
+
+msgid "入夜叩后殿的祖师剑。白天叩剑可以等到入夜。"
+msgstr "Tap the Founder's Sword in the Rear Hall at nightfall. If you tap it by day, you can wait there until nightfall."
+
+msgid "容师叔说，死人最会学活人的声音。"
+msgstr "Martial Aunt Rong said no one can mimic the voices of the living like the dead."
+
+msgid "从后殿往南到天井西北角。夜里到水井旁，启用茅山道术，施展「阴阳眼」后探井。"
+msgstr "Go south from the Rear Hall to the northwest corner of the Courtyard. At night, stand by the well, apply Mount Mao Sorcery, cast \"Ghost Sight,\" and look into the well."
+
+msgid "红门一开，回廊上多了一双脚步。"
+msgstr "When the red door opened, another set of footsteps joined yours in the Cloister."
+
+msgid "第二夜再到后殿叩剑。这一回，师叔不陪你走了。"
+msgstr "Return to the Rear Hall on the second night and tap the sword again. This time your Martial Aunt won't walk with you."
+
+msgid "三声唤你都没回头。井里却有个你，回回都应了。"
+msgstr "Three times you heard someone call you, and never once did you look back. Yet another you in the well answered every time."
+
+msgid "独自走到天井西北的水井旁，入夜开阴阳眼，再探井。"
+msgstr "Walk alone to the well in the northwest corner of the Courtyard. After dark, cast Ghost Sight and look into the well again."
+
+msgid "容素真教你认出水里哪一双眼睛是自己的。"
+msgstr "Rong Suzhen taught you to tell which pair of eyes in the water was yours."
+
+msgid "阴阳眼开着时，再施一次便能收眼。收眼后趁夜探井，看看谁还在。"
+msgstr "While Ghost Sight is active, cast it again to close your sight. Then look into the well while it's still dark and see who's left."
+
+msgid "学会「收眼诀」。再施阴阳眼可提前收术，不另耗法力和神。"
+msgstr "You learned \"Closing the Sight.\" Cast Ghost Sight again to end the spell early without spending any more Arcane Power or Spirit."
+
+msgid "夜里再探一次井，答容素真的话。"
+msgstr "Look into the well once more at night and answer Rong Suzhen."
+
+#~ msgid "鬼影都散了，井里还映着她。"
+#~ msgstr "The ghosts had faded, yet the well still held her reflection."
+
+msgid "若应了师叔的邀约，入夜到天井探井。白天可在井边等到夜里。"
+msgstr "If you accepted your Martial Aunt's invitation, look into the well in the Courtyard after dark. By day, you can wait at the well until nightfall."
+
+msgid "你回了头。她要你下一夜直接来井边。"
+msgstr "You looked back. She asked you to come straight to the well the next night."
+
+msgid "回灵心观大殿，向林忌再问「阴阳眼」。"
+msgstr "Return to Clear Heart Main Hall and ask Lin Ji about \"Ghost Sight\" again."
+
+msgid "你垂目叫了声师叔。林忌却说，当年他自己回过一次头。"
+msgstr "You lowered your eyes and called her Martial Aunt. Lin Ji confessed that he himself had looked back once."
+
+msgid "走过灵心观的两夜，学会收眼诀，向容素真守礼作别"
+msgstr "Spent two nights at Clear Heart Abbey, learned Closing the Sight, and took formal leave of Rong Suzhen"
+
+msgid "林忌折好符纸。这门法子是他和师妹同创的，只有两夜。"
+msgstr "Lin Ji folded the charm paper. He and his Junior Sister had devised the method together, and it took just two nights."
+
+msgid "学会收眼诀，在灵心观井边听见了第三夜的铃"
+msgstr "Learned Closing the Sight and heard the bell on the third night by the well at Clear Heart Abbey"
+
+msgid "祖师剑"
+msgstr "Founder's Sword"
+
+msgid "叩剑"
+msgstr "Tap Sword"
+
+msgid "剑下落着一缕白丝，像是拂尘上掉下来的。\n"
+msgstr "A wisp of white silk lies beneath the sword, as if fallen from a horsetail whisk.\n"
+
+msgid "林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"
+msgstr "Lin Ji is waiting for your report in the Main Hall. Ask him about \"Ghost Sight\" again.\n"
+
+msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery.\n"
+
+msgid "「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"
+msgstr "\"Do not tap the sword. Your Shifu will hear it ring.\" She asked you to come straight to the well at nightfall.\n"
+
+msgid "祖师剑映着你自己的眼睛。夜里收了阴阳眼，再去天井探井。\n"
+msgstr "Your own eyes look back at you from the Founder's Sword. After dark, end Ghost Sight and look into the well in the Courtyard.\n"
+
+msgid "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"
+msgstr "At night, go to the well in the northwest corner of the Courtyard. Apply Mount Mao Sorcery, cast \"Ghost Sight,\" and look into the well.\n"
+
+msgid "剑上只映出你一张脸。\n"
+msgstr "The sword reflects only your face.\n"
+
+msgid "今晚你自己走。到了井边再开眼，瞧清水里哪双眼睛是你的。"
+msgstr "Tonight you walk alone. Wait until you reach the well to open your sight, and look closely to see which eyes in the water are yours."
+
+msgid "要在后殿等到入夜吗？"
+msgstr "Wait in the Rear Hall until nightfall?"
+
+msgid "等到入夜"
+msgstr "Wait for Night"
+
+msgid "指节才叩了一下剑鞘，门外便应了两下。\n"
+msgstr "Your knuckle taps the scabbard once. Two taps answer from beyond the door.\n"
+
+msgid "我随你走。过了这道红门，谁叫你都别应，也别回头。"
+msgstr "I will walk with you. Once through this red door, no matter who calls you, do not answer and do not look back."
+
+msgid "往南到天井，西北角有口井。到井边再开阴阳眼，俯身探井。"
+msgstr "Go south to the Courtyard, where there is a well in the northwest corner. Wait until you are there to cast Ghost Sight, then lean over and look in."
+
+msgid "她在你身后系紧了铃绳。出门时，你听见了第三个人的脚步。\n"
+msgstr "Behind you she knots the bell cord tight. As you step through the door, you hear a third person's footsteps.\n"
+
+msgid "师叔在此守剑。先向她问明白「莫回头」的规矩。\n"
+msgstr "Your Martial Aunt guards the sword here. First ask her about the rule, \"Do Not Look Back.\"\n"
+
+msgid "张天师像下横着一柄旧剑，左右两列牌位，一尘不染。\n"
+msgstr "An old sword lies beneath the portrait of Celestial Master Zhang, flanked by two spotless rows of memorial tablets.\n"
+
+msgid "探井"
+msgstr "Look In"
+
+msgid "井水很静。你走开两步，身后才响了一声铃。\n"
+msgstr "The water in the well is very still. Only when you're two steps away does a bell chime once behind you.\n"
+
+msgid "水面上一张脸，一双眼睛。你向它点了点头。\n"
+msgstr "One face on the water, one pair of eyes. You give it a nod.\n"
+
+msgid "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎着铃，像是刚从水面上走过来。\n"
+msgstr "No charm paper on the rim of the well, no sword to stand guard over you. Barefoot, bell in hand, she looks as if she's just walked across the water.\n"
+
+msgid "你问：「师叔，今夜练什么？」\n"
+msgstr "You ask, \"Martial Aunt, what shall we practice tonight?\"\n"
+
+msgid "你倒是勤勉。"
+msgstr "How diligent you are."
+
+msgid "她将铜铃举到耳畔，轻轻摇了一下。没有声音。\n"
+msgstr "She lifts the bronze bell to her ear and gives it one gentle shake. Not a sound.\n"
+
+msgid "你师父当年学这一课，只用了两夜。"
+msgstr "Your Shifu needed only two nights for this lesson."
+
+msgid "「那弟子……」\n"
+msgstr "\"Then I...\"\n"
+
+msgid "第三夜，是我自己添的。"
+msgstr "I added the third night myself."
+
+msgid "她把红绳绕过你的指节。你们两个人的手一同垂下去，水里的那双手却迟迟没有松开。\n"
+msgstr "She winds the red cord around your knuckles. You both lower your hands at once, but in the water they linger in each other's grasp.\n"
+
+msgid "天亮了，他若问你学了几夜，照实说。"
+msgstr "Come daybreak, if he asks how many nights you spent learning, tell him the truth."
+
+msgid "天色泛白。她已走远，铃声却第一次响了，就在你掌心里。回大殿再问林忌「阴阳眼」。\n"
+msgstr "The sky pales. She's far away by now, yet for the first time the bell rings, right in the palm of your hand. Return to the Main Hall and ask Lin Ji about \"Ghost Sight\" again.\n"
+
+msgid "要在井边等到入夜吗？"
+msgstr "Wait by the well until nightfall?"
+
+msgid "怎么，还不敢回头？"
+msgstr "What, still afraid to look back?"
+
+msgid "「师叔说过，身后有人唤我，不可回头。」\n"
+msgstr "\"You told me, Martial Aunt, never to look back if someone called from behind me.\"\n"
+
+msgid "阴阳眼已经收了。"
+msgstr "Your Ghost Sight is closed now."
+
+msgid "「弟子知道。」\n"
+msgstr "\"I know.\"\n"
+
+msgid "那你现在怕的，又是什么？"
+msgstr "Then what is it you fear now?"
+
+msgid "你明知身后是谁。这一回，你怎么答？"
+msgstr "You know full well who's behind you. How will you answer this time?"
+
+msgid "垂目行礼，称一声师叔"
+msgstr "Lower your eyes, bow, and call her Martial Aunt"
+
+msgid "你朝水里的倒影规规矩矩行了一礼。她替你整了整衣领。\n"
+msgstr "You give the reflection in the water a proper bow. She straightens your collar.\n"
+
+msgid "好师侄。回去告诉你师父，两夜，刚刚好。"
+msgstr "Well done, Martial Nephew. Go back and tell your Shifu two nights were just right."
+
+msgid "晨雾散尽，井沿上多了一道拂尘扫过的痕迹。\n"
+msgstr "The morning mist lifts, revealing a fresh sweep of a horsetail whisk across the rim of the well.\n"
+
+msgid "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
+msgstr "You've already learned Closing the Sight. This answer will change how you and your Martial Aunt treat each other from now on. Are you sure?"
+
+msgid "转过身去，看着她的眼睛"
+msgstr "Turn around and look into her eyes"
+
+msgid "你转过身。那一点淡金近得让你看清，里面也有一个你。\n"
+msgstr "You turn around. That glint of pale gold is so close you can see another you in it, too.\n"
+
+msgid "你师父当年回头时，看的可不是我的眼睛。"
+msgstr "When your Shifu turned around all those years ago, it was not my eyes he was looking at."
+
+msgid "你要问他看了什么，她已把铃贴上你的唇。\n"
+msgstr "Before you can ask what he saw, she presses the bell to your lips.\n"
+
+msgid "下一夜，到井边来。别叩剑。"
+msgstr "Come to the well tomorrow night. Do not tap the sword."
+
+msgid "你收了眼。水底那些仰着的脸都不见了，偏偏还有一个人。\n"
+msgstr "You close your sight. All those upturned faces at the bottom of the well are gone, yet one person remains.\n"
+
+msgid "她俯在井沿上，乌发落进水里。你没回头，水面上却清清楚楚多了一圈涟漪。\n"
+msgstr "She leans over the rim, her black hair dipping into the water. You haven't looked back, but there's no mistaking the new ring of ripples on the surface.\n"
+
+msgid "再往井里看一眼。"
+msgstr "Look into the well once more."
+
+msgid "眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"
+msgstr "Your sight is still open. Cast \"Ghost Sight\" again to end the spell, then look into the well while it's still dark.\n"
+
+msgid "满井都是眼睛。你眨了眨眼，只有一双跟着合上。\n"
+msgstr "The well is full of eyes. You blink, and only one pair closes with yours.\n"
+
+msgid "认准这一双。念到开眼诀的末字，收住气，倒转来念。"
+msgstr "Remember that pair. When you reach the last word of the incantation that opens your sight, hold your breath and recite it backward."
+
+msgid "这就叫「收眼诀」。眼还开着时，再施一次阴阳眼，就能收回来，不费法力和神。"
+msgstr "That is \"Closing the Sight.\" While your sight is open, cast Ghost Sight again to close it, at no cost in Arcane Power or Spirit."
+
+msgid "等鬼影都散了，你再探一次井。"
+msgstr "Once the ghosts have all faded, look into the well again."
+
+msgid "下一夜，先回后殿叩祖师剑。\n"
+msgstr "The next night, go back to the Rear Hall and tap the Founder's Sword first.\n"
+
+msgid "刚走出红门，身后响起林忌的声音：「徒儿，回来，剑还没入鞘。」"
+msgstr "Just past the red door you hear Lin Ji behind you. \"My disciple, come back. The sword is still out of its scabbard.\""
+
+msgid "回头行礼"
+msgstr "Turn back and bow"
+
+msgid "那剑分明在鞘里。你一回头，井水便黑了。定定神，重新探井。\n"
+msgstr "The sword was plainly in its scabbard. The moment you look back, the water turns black. Steady yourself and look into the well again.\n"
+
+msgid "照旧往前走"
+msgstr "Keep walking"
+
+msgid "廊柱后传来熟悉的扫帚声。玄和喘着气喊：「师兄，等我一等！」"
+msgstr "From behind a pillar in the Cloister comes the familiar swish of a broom. Xuanhe calls out, breathless, \"Senior Brother, wait for me!\""
+
+msgid "不应声，数着自己的脚步"
+msgstr "Keep silent and count your own steps"
+
+msgid "井里倒映出一只红绳铜铃。师叔在你耳边说：「成了。回头瞧瞧我。」"
+msgstr "The well reflects a bronze bell on a red cord. Your Martial Aunt says in your ear, \"You did it. Turn around and look at me.\""
+
+msgid "向师叔回礼"
+msgstr "Return your Martial Aunt's bow"
+
+msgid "你刚转过脸，冰凉的井水已沾上鼻尖。耳边传来一声轻叹。再探井试试。\n"
+msgstr "You barely turn your head before icy well water touches the tip of your nose. A soft sigh sounds in your ear. Look into the well and try again.\n"
+
+msgid "只看井水，不回头"
+msgstr "Keep your eyes on the water without looking back"
+
+msgid "水里那个你却回过三次头。这一回，正仰着脸朝你笑。\n"
+msgstr "But the other you in the water looked back three times. Now he tilts his face up and smiles at you.\n"
+
+msgid "他应了三声，你一声也没应。头一夜，算你过了。"
+msgstr "He answered all three calls and you answered none. You have passed the first night's trial."
+
+msgid "明晚再叩剑。回廊那一程，你自己走。"
+msgstr "Tap the sword again tomorrow night. You will walk the length of the Cloister alone."
+
+msgid "鸡声一响，水里那张脸才肯闭上眼睛。\n"
+msgstr "Only when the rooster crows does the face in the water finally close its eyes.\n"
+
+msgid "答他一声"
+msgstr "Answer him"
+
+msgid "井底也有人答了一声。那声音和你一模一样。沉住气，再探一次井。\n"
+msgstr "Someone at the bottom of the well answers too. The voice is exactly like yours. Keep calm and look into the well again.\n"
+
+msgid "后殿的祖师剑还没响。入夜先去叩剑。\n"
+msgstr "The Founder's Sword in the Rear Hall hasn't rung yet. Tap it first after nightfall.\n"
+
+msgid "青苔沿着井壁一直爬到水面。\n"
+msgstr "Green moss creeps down the wall of the well all the way to the water.\n"
+
+msgid "容素真"
+msgstr "Rong Suzhen"
+
+msgid "玉微真人"
+msgstr "Sage Yuwei"
+
+msgid "容素真青黑道袍上只压了几道金线云纹，玉冠下，鬓边一绺发已白。她比林忌长四岁，入门却晚。左眼一点淡金，望过来时，手中的拂尘恰好停了。\n"
+msgstr "Only a few clouds worked in gold thread adorn Rong Suzhen's blue-black Daoist robe, and beneath her jade crown a lock of hair at her temple has turned white. She is four years older than Lin Ji, though she entered the school after him. A glint of pale gold in her left eye—as she looks your way, the horsetail whisk in her hand falls still.\n"
+
+msgid "茅山派第五代门人"
+msgstr "Mount Mao School, Generation 5 disciple"
+
+msgid "祖师剑前，收了手再说话。"
+msgstr "Put your hands down before the Founder's Sword. Then we can talk."
+
+msgid "我入门那年，师兄才到我肩头。论年纪，他得管我叫姐姐。论入门，我得管他叫师兄。"
+msgstr "The year I entered the school, my Senior Brother barely came up to my shoulder. By age, he ought to call me Elder Sister. By the order in which we joined, I must call him Senior Brother."
+
+msgid "那夜你问我，井底那双眼睛是谁的。你怎么就没数数，井边站了几个人？"
+msgstr "That night you asked whose eyes you saw at the bottom of the well. Why did you never count how many people stood at the rim?"
+
+msgid "好师侄。往后再听见那一声，也只管叫我师叔。"
+msgstr "Good Martial Nephew. Even if you hear that sound again, just call me Martial Aunt."
+
+msgid "入夜直接到井边来。别叩剑，剑响了，你师父听得见。"
+msgstr "Come straight to the well at nightfall. Do not tap the sword—your Shifu will hear it ring."
+
+msgid "我问你的话，还没答呢。夜里再探一次井。"
+msgstr "You still owe me an answer. Look into the well again at night."
+
+msgid "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"
+msgstr "While your sight is open, cast Ghost Sight again to close it. Once you have closed it, look into the well again at night."
+
+msgid "这回一个人去。天井西北，开了阴阳眼，再探井。"
+msgstr "Go alone this time. In the northwest corner of the Courtyard, cast Ghost Sight and look into the well again."
+
+msgid "今晚我不陪你走。入夜叩过祖师剑，自己去天井西北那口井。"
+msgstr "I will not walk with you tonight. Tap the Founder's Sword after dark, then go alone to the well in the northwest corner of the Courtyard."
+
+msgid "出了红门往南，天井西北有口井。到井边再开阴阳眼，探井时别回头。"
+msgstr "Head south through the red door to the well in the northwest corner of the Courtyard. Wait until you are there to cast Ghost Sight, and do not look back as you peer into the well."
+
+msgid "天黑了，来叩我身后这把祖师剑。"
+msgstr "When it grows dark, come and tap the Founder's Sword behind me."
+
+msgid "把拂尘反过来，拿柄在你肩后轻轻一点。"
+msgstr " turns her horsetail whisk around and taps the back of your shoulder lightly with the handle."
+
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。"
+msgstr "When you go out at night to gather souls, do not look back, even if your dearest kin call from behind you."
+
+msgid "死人最会学活人的声音。入夜到这儿叩剑，我陪你走一遭。"
+msgstr "No one can mimic the voices of the living like the dead. Come here at nightfall and tap the sword. I will walk with you."
+
+msgid "先问你师父「阴阳眼」。"
+msgstr "Ask your Shifu about \"Ghost Sight\" first."
+
+msgid "开眼见鬼，收眼见人。两样都能由你，才算学会了。"
+msgstr "Open your sight and you see ghosts. Close it and you see the living. You have mastered it only when the choice is yours."
+
+msgid "林忌叫你来，没教你问「莫回头」？"
+msgstr "Lin Ji sent you here and did not tell you to ask about \"Do Not Look Back\"?"
+
+msgid "去灵心观大殿，问林忌「阴阳眼」。"
+msgstr "Go to Clear Heart Main Hall and ask Lin Ji about \"Ghost Sight.\""
+
+msgid "她把小铜铃拎到耳边，偏着头，眼尾的笑纹里落了一线月光。月白素绢只在腰侧打了个结。她赤足朝你走来，发梢却朝风来的方向飘。\n"
+msgstr "She lifts the little bronze bell to her ear and tilts her head, a sliver of moonlight catching in the laughter lines at the corners of her eyes. Her moon-white silk is held by a single knot at her hip. She walks barefoot toward you, the ends of her hair streaming into the wind.\n"
+
+msgid "容素真一手撑着井沿，倾身向下看去。素绢在颈后结了两道细带，几缕乌发垂到水面。她没回头，井底却有一双金色的眼睛正望着你。\n"
+msgstr "With one hand on the rim of the well, Rong Suzhen leans over to look down. Two thin silk ties are knotted at the nape of her neck, and a few strands of black hair brush the water. She hasn't turned around, yet a pair of golden eyes looks up at you from the bottom of the well.\n"
+
+msgid "你垂目行了礼。师叔替你整好衣领，放你回去了。"
+msgstr "You lowered your eyes and bowed. Your Martial Aunt straightened your collar and sent you on your way."
+
+msgid "容素真说，第三夜是她自己添的。"
+msgstr "Rong Suzhen told you she had added the third night herself."
+
+msgid "「师叔，井底那双眼睛……是谁的？」\n"
+msgstr "\"Martial Aunt, those eyes at the bottom of the well... whose are they?\"\n"
+
 msgid "香炉 · 上香"
 msgstr "Incense Burner · Offer Incense"
 
@@ -50568,9 +51015,6 @@ msgstr "Let us call that withdrawal \"Lingering Cloud.\" Once you step through t
 
 msgid "日头还在。要在后殿等到入夜，再来上香吗？"
 msgstr "The sun is still up. Wait in the Rear Hall until nightfall, then come back to offer incense?"
-
-msgid "等到入夜"
-msgstr "Wait for Night"
 
 msgid "你把那炷香插进左首的炉里。玄照背向你跪在蒲团上，一卷经翻到末页。\n"
 msgstr "You plant the stick of incense in the burner on the left. Xuanzhao kneels on a prayer cushion with her back to you, a sutra open at the last page.\n"

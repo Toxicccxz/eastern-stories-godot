@@ -65,6 +65,8 @@ var perform_functions: Array[StringName] = []
 var perform_when: Dictionary[StringName, JournalEntryDefinition] = {}
 var perform_numbers: Dictionary[StringName, Dictionary] = {}
 var cast_functions: Array[StringName] = []
+## Native (茅山《莫回头》): the mark that lets a caster end a timed spell by casting it again.
+var cast_end_marks: Dictionary[StringName, String] = {}
 ## The 符 its scribe_spell_file() reaches (SpecialFunctions.SCRIBES ids).
 var scribe_functions: Array[StringName] = []
 ## The 神通 its conjure_magic_file() reaches (SpecialFunctions.CONJURES ids).
@@ -278,6 +280,13 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 		if not SpecialFunctions.CASTS.has(StringName(function_id)):
 			reader.fail("cast", "no spell %s (expected %s)" % [function_id, ", ".join(SpecialFunctions.CASTS)])
 		definition.cast_functions.append(StringName(function_id))
+	var end_marks: Dictionary[String, String] = reader.text_map("cast_end_marks")
+	for function_id: String in end_marks:
+		var spell: CastFunction = SpecialFunctions.cast(StringName(function_id))
+		if spell == null or spell.effect_id.is_empty() or not definition.cast_functions.has(spell.id):
+			reader.fail("cast_end_marks", "%s must be a timed spell of this skill" % function_id)
+			continue
+		definition.cast_end_marks[spell.id] = end_marks[function_id]
 	for function_id: String in reader.text_list("scribe"):
 		if not SpecialFunctions.SCRIBES.has(StringName(function_id)):
 			reader.fail("scribe", "no scribe file %s (expected %s)" % [function_id, ", ".join(SpecialFunctions.SCRIBES)])

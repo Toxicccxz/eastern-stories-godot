@@ -44,6 +44,12 @@ func build(span: Vector2, h: float, air: VoxelAmbience, pent: bool = false) -> v
 		"hip","pent": hip = run
 		"xieshan": hip = run*0.42
 		"shed": run *= 2.0
+	if pent and look.get("stepped_tiles",false):
+		const Stepped = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+		Stepped.new(s,root,null,look).build(span,h,air,true)
+		for face: Vector3 in [Vector3.BACK,Vector3.FORWARD,Vector3.RIGHT,Vector3.LEFT]:
+			_gallery(face,half.x if face.x==0 else half.y)
+		return
 	skin.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for out: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
 		if (out.x != 0 and hip == 0) or (out.z < 0 and style == "shed"):

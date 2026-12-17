@@ -106,11 +106,12 @@
   "buildings": [
     {"rect": [736, 1424, 880, 1552], "portals": ["goathill.mroad3.east"], "note": "the little 土地庙 in the crack: a timber front (its only earth wall is the east one, inside the rock), an old grey roof, no lamp, its door 黑漆漆",
       "construction": "timber", "wall": "8c634a", "roof": "3d5556", "timber": "973a28",
-      "height": 2.75, "roof_form": "hip", "rise": 1.24, "eave_lift": 0.44, "eave_tiles": true, "ridge_tips": true, "roof_tiles": "swept_slate", "roof_weeds": 0.13, "worn": 0.28, "foundation": 0.3,
+      "height": 2.75, "stepped_tiles": true, "roof_form": "hip", "rise": 1.1, "eave_lift": 0.28, "eave_tiles": true, "ridge_tips": true, "roof_tiles": "swept_slate", "roof_weeds": 0.19, "worn": 0.34, "foundation": 0.3,
       "porch": "none", "lanterns": false, "goods": "none", "doorway": "dark", "step": "8e8068"},
     {"rect": [1184, 1216, 1248, 1296], "portals": [], "doors": [[1184, 1256]], "note": "the stone hut by the rock wall (冈哨; no room in the source)",
       "construction": "rubble", "wall": "8a7c64", "stones": ["7e705a", "8f8066", "6f6350", "9d8d70"], "roof": "6a6656", "timber": "5c4a38",
-      "height": 2.3, "roof_form": "shed", "ridge": "z", "rise": 0.6, "foundation": 0.2,
+      "height": 2.3, "stepped_tiles": true, "roof_form": "shed", "ridge": "z", "rise": 0.6, "foundation": 0.2,
+      "roof_tiles": "slate", "worn": 0.36, "worn_colors": ["797665", "4b4e47", "8c8162"],
       "porch": "none", "lanterns": false, "goods": "none", "doorway": "shut"}
   ],
   "props": [

@@ -95,6 +95,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 				count += (node as Chimes.Strand).multimesh.instance_count
 		_check(count > 0, "bells on the cords in %s" % place)
 		if town.map_id() == &"lancheng.street":
+			_check(count>150 and view.geometry.find_children("SweptSlate*", "MeshInstance3D", true, false).is_empty(), "the street and both gallery courses carry working chimes on solid eaves: %d" % count)
 			_check(view.layout.get("buildings", []).size() == 10 and "gate_frame" in kinds and kinds.count("lantern_string") >= 6 and "anvil" in kinds and "well" in kinds, "the 白石街: ten buildings (the 风铃阁's front among them), the 白石门's arch, bells strung across, the anvil, the 萧家 well: %s" % [kinds])
 			var smoke: Array = view.layout.get("buildings", []).filter(func(building: Dictionary) -> bool: return building.get("chimney", false) or building.get("smoke", false))
 			_check(smoke.is_empty(), "不食人间烟火: no chimney, no smoke on any roof")
