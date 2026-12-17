@@ -77,7 +77,7 @@ tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 0, 0, 0, 1, 0, 
 tile_set = ExtResource("terrain_tiles")
 
 [node name="PavilionWind" type="Marker2D" parent="."]
-position = Vector2(288, 208)
+position = Vector2(304, 240)
 script = ExtResource("service")
 service_id = &"waterfog.swordtomb.wind"
 
