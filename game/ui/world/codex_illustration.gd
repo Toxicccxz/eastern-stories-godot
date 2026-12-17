@@ -9,6 +9,7 @@ var portrait := TextureRect.new()
 var model: ItemModelView
 var _item: StringName
 var _vignette: Control
+var _landscape: Control
 var _picture: Control
 var _veil: Control
 var _petals: Control
@@ -22,7 +23,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_vignette = Art.layer(self, Rect2(0, 0, 252, 80))
 	_vignette.clip_contents = true
-	Art.layer(_vignette, Rect2(0, -5, 389, 201), Art.landscape).scale = Vector2(0.66, 0.44)
+	# Crop the foothills to the header, keeping the sun round and the pagoda in view.
+	_landscape = Art.layer(_vignette, Rect2(0, -10, 389, 201), Art.landscape)
+	_landscape.scale = Vector2.ONE * (_vignette.size.x / _landscape.size.x)
 	Art.layer(_vignette, Rect2(0, 0, 252, 80), _mist)
 	_picture = Art.layer(self, Rect2(0, 0, 304, 450))
 	_picture.add_child(portrait)

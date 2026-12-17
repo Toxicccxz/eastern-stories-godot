@@ -125,6 +125,7 @@ func _init() -> void:
 	add_child(_detail_well)
 	_leaf.name = "Leaf"
 	_leaf.draw.connect(Book.hills.bind(_leaf))
+	_leaf.resized.connect(_fit_quest)
 	_leaf.add_theme_constant_override("separation", 0)
 	_detail_well.add_child(_leaf)
 	# The chosen thing scrolls inside its own recess (a long checklist in a small window): the
@@ -724,6 +725,7 @@ func _show(item: Item) -> void:
 			_label(detail, tr(item.view.quest.summary), Book.TEA).name = "Summary"
 			if item.view.current != null:
 				_next_block(detail, item)
+				_fit_quest()
 			_checklist(detail, item.view)
 			_road(detail, item)
 		Kind.CHAIN:
@@ -735,6 +737,20 @@ func _show(item: Item) -> void:
 		_:
 			for line: String in item.lines:
 				_label(detail, line, Book.DARK).name = "Line"
+
+
+## With little height above the road, put the objective and its map link before
+## the summary. Reorder the same controls so resizing preserves focus and scroll.
+func _fit_quest() -> void:
+	var next := detail.get_node_or_null("Next") as NextBlock
+	if next == null:
+		return
+	var compact := _leaf.size.y < 400
+	var head := detail.get_node("Head") as HeadRow
+	var small := 32 if GameTheme.brush_hand else GameTheme.BODY_SIZE
+	head.title.add_theme_font_size_override("font_size", small if compact else GameTheme.brush_size(39))
+	head.update_minimum_size()
+	detail.move_child(next, 1 if compact else 2)
 
 
 func _head(parent: Node, item: Item) -> void:
@@ -920,39 +936,46 @@ class BookButton:
 
 class IndexRow:
 	extends BookButton
+	## Keep the caption within the solid ink, clear of the frayed ends.
+	const INK_LEFT := 10
+	const INK_RIGHT := 22
+	const ICON_SPACE := 32
 	var item: Item
-	var wash := ColorRect.new()
 
 	func _init() -> void:
 		super()
 		toggle_mode = true
-		var ink := ShaderMaterial.new()
-		ink.shader = TitleMenuFx.SWASH
-		ink.set_shader_parameter("ink", Color("f8e5b8"))
-		ink.set_shader_parameter("seed", 14.2)
-		ink.set_shader_parameter("reveal", 1.0)
-		wash.material = ink
-		wash.mouse_filter = MOUSE_FILTER_IGNORE
-		wash.show_behind_parent = true
-		add_child(wash)
-		wash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 	func _draw() -> void:
-		wash.visible = button_pressed
+		if button_pressed:
+			Book.stroke(self, Color("f8e5b8"), 3)
 		super()
 		var tint := Book.JADE if button_pressed else Book.PALE
 		var pt := Vector2(24, size.y * 0.5)
 		var accent := Book.CIN if button_pressed else Book.GOLD
 		if item.kind == Kind.LOG:
-			for i: int in 2:
-				draw_rect(Rect2(33 + 5 * i, pt.y - 6 - 4 * i, 19, 15), accent, false, 1)
-				draw_rect(Rect2(42, pt.y - 6 + 4 * i, 11, 1), accent)
-			Book.words(self, item.title, Rect2(60, 0, size.x - 78, size.y), tint)
+			var caption := log_caption()
+			var spare := size.x - INK_LEFT - INK_RIGHT - caption.get_size().x
+			var x := INK_LEFT + spare * 0.5
+			if spare >= ICON_SPACE:
+				x = roundf(x - ICON_SPACE * 0.5)
+				for i: int in 2:
+					draw_rect(Rect2(x + 5 * i, pt.y - 6 - 4 * i, 19, 15), accent, false, 1)
+					draw_rect(Rect2(x + 9, pt.y - 6 + 4 * i, 11, 1), accent)
+				x += ICON_SPACE
+			caption.draw(get_canvas_item(), Vector2(x, (size.y - caption.get_size().y) * 0.5).round(), tint)
 			return
 		Ink.diamond(self, pt, 6, accent)
 		Ink.diamond(self, pt, 3, Book.PALE if button_pressed else Book.JADE)
 		var title := item.title.get_slice(" · ", 1) if " · " in item.title else item.title
-		Book.words(self, title, Rect2(40, 0, size.x - 62, size.y), tint, 0, HORIZONTAL_ALIGNMENT_LEFT)
+		Book.words(self, title, Rect2(40, 0, size.x - 40 - INK_RIGHT, size.y), tint, 0, HORIZONTAL_ALIGNMENT_LEFT)
+
+	## The log is a command. Give up its icon before reducing the type.
+	func log_caption() -> TextLine:
+		var room := size.x - INK_LEFT - INK_RIGHT
+		var text := TextLine.new()
+		text.add_string(item.title, GameTheme.text_font(), HudArt.Book.fitted(item.title, room, GameTheme.BODY_SIZE))
+		return text
 
 
 class SectionTab:
