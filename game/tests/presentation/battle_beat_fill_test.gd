@@ -16,8 +16,33 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_phases()
 	await _fill(tree)
 	await _hold(tree)
+	_translated_hints(tree)
 	await _flow_deck(tree)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _translated_hints(tree: SceneTree) -> void:
+	var chips := BattleBeatChips.new()
+	tree.root.add_child(chips)
+	var language := LocalizationService.new()
+	for locale: String in ["zh_CN", "en", "ru"]:
+		language.apply(locale)
+		for compact: bool in [true, false]:
+			chips.set_compact(compact)
+			chips.set_earnable(false)
+			var before := chips.slot_rect(1)
+			var width := chips.custom_minimum_size.x
+			for key: StringName in CombatSchoolSkeleton.EARN_HINTS:
+				var hint := String(TranslationServer.translate(CombatSchoolSkeleton.EARN_HINTS[key]))
+				chips.set_earnable(true, hint)
+				if locale != "zh_CN":
+					check(" ".join(chips._hint_lines) == hint, "word boundary: " + hint)
+				for line: String in chips._hint_lines:
+					var ink := chips._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+					check(ink + 8 <= chips._hint_width, "dashed slot fits " + line)
+				check(chips.slot_rect(1) == before and chips.custom_minimum_size.x == width + chips._gap() + chips._hint_width, "only the hint grows: " + hint)
+	language.release()
+	chips.free()
 
 
 ## pacing.json: 0.95 s (owner, 2026-12-04: the high throw) — the plaque is thrown up over the

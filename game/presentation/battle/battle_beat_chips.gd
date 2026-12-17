@@ -69,6 +69,8 @@ var _remaining: int = 0
 ## The dashed slot after the others and the words under it ("" none).
 var _earnable: bool = false
 var _earn_hint: String = ""
+var _hint_lines: PackedStringArray
+var _hint_width: float = 0.0
 var _cursor: bool = false
 ## The ghost: how many slots, in what colour, whether the beats pay for it (0: none).
 var _preview_cost: int = 0
@@ -231,6 +233,7 @@ func set_earnable(on: bool, hint: String = "") -> void:
 		return
 	_earnable = on
 	_earn_hint = hint
+	_hint_lines = hint_lines(hint) if on else PackedStringArray()
 	_fit()
 	queue_redraw()
 
@@ -292,8 +295,14 @@ func _drawn_count() -> int:
 
 func _fit() -> void:
 	var chip: Vector2 = _chip()
-	var count: int = maxi(2, _slots.size()) + (1 if _earnable else 0)
+	var count: int = _drawn_count()
 	var width: float = PAD.x * 2 + count * chip.x + maxf(0, count - 1) * _gap()
+	# Only the dashed hint may grow. The real beats stay put for the flying plaque.
+	_hint_width = chip.x
+	if _earnable and _font != null:
+		for line: String in _hint_lines:
+			_hint_width = maxf(_hint_width, ceilf(_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x) + 8.0)
+		width += _hint_width - chip.x
 	custom_minimum_size = Vector2(width, chip.y + PAD.y * 2 + 2)
 
 
@@ -360,7 +369,7 @@ func _slot_at(index: int, top: float) -> Vector2:
 func _draw() -> void:
 	var chip: Vector2 = _chip()
 	var count: int = _drawn_count()
-	var groove := Rect2(Vector2(0, 2), Vector2(PAD.x * 2 + count * chip.x + maxf(0, count - 1) * _gap(), chip.y + PAD.y * 2))
+	var groove := Rect2(Vector2(0, 2), custom_minimum_size - Vector2(0, 2))
 	draw_rect(groove, GROOVE)
 	var size_px: int = 12 if _compact else GameTheme.text_size(18)
 	# The free and given-up slots one by one; a spending's run as one long slot (a press's hold too).
@@ -379,14 +388,13 @@ func _draw() -> void:
 		_draw_slot(Rect2(_slot_at(index, groove.position.y), chip), shown[index], index, size_px)
 	var dashed_at: int = _slots.size()
 	if _earnable:
-		var rect := Rect2(_slot_at(dashed_at, groove.position.y), chip)
+		var rect := Rect2(_slot_at(dashed_at, groove.position.y), Vector2(_hint_width, chip.y))
 		_draw_dashed(rect, Color(GOLD, 0.55))
 		if not _earn_hint.is_empty() and _font != null:
 			# How it is won, inside the slot in two short lines (对方打空 / 得 1 拍).
-			var lines: PackedStringArray = hint_lines(_earn_hint)
-			var first_y: float = rect.get_center().y - (lines.size() - 1) * 7.0 + 4.0
-			for n: int in lines.size():
-				_draw_centered(lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, SOURCE_TEXT)
+			var first_y: float = rect.get_center().y - (_hint_lines.size() - 1) * 7.0 + 4.0
+			for n: int in _hint_lines.size():
+				_draw_centered(_hint_lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, SOURCE_TEXT, _hint_width - 8.0)
 	if _cursor:
 		var next: int = _first_free()
 		if next < _slots.size():
@@ -400,6 +408,8 @@ func _draw() -> void:
 		var rect := Rect2(_slot_at(start, groove.position.y), Vector2(reach * chip.x + (reach - 1) * _gap(), chip.y))
 		if start >= count:
 			return
+		if _earnable and start + reach == count:
+			rect.size.x += _hint_width - chip.x
 		draw_rect(rect, Color(SHORT, 0.35))
 		_frame(rect, SHORT.lightened(0.28), 2.0)
 
@@ -486,12 +496,17 @@ func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int, count: i
 		draw_string(_font, Vector2(rect.end.x - width - 5, rect.position.y + 13), word, HORIZONTAL_ALIGNMENT_LEFT, width, 12, Color(SOURCE_TEXT, alpha))
 
 
-## The dashed slot's words in two lines: before and from its last 得 (对方打空 / 得 1 手), else
-## halved.
+## Prefer the gain (对方打空 / 得 1 拍), then the word break nearest the middle.
 static func hint_lines(hint: String) -> PackedStringArray:
 	var at: int = hint.rfind(TranslationServer.translate("得"))
 	if at <= 0:
-		at = hint.length() / 2
+		var middle: int = hint.length() / 2
+		var distance: int = hint.length()
+		at = middle
+		for i: int in range(1, hint.length()):
+			if (hint[i] == " " or hint[i - 1] == "，") and absi(i - middle) < distance:
+				at = i
+				distance = absi(i - middle)
 	return PackedStringArray([hint.left(at).strip_edges(), hint.substr(at).strip_edges()])
 
 
