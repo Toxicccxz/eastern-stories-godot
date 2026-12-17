@@ -50371,3 +50371,6 @@ msgstr "Anterior"
 
 msgid "下一页"
 msgstr "Próxima"
+
+msgid "慎"
+msgstr "!"

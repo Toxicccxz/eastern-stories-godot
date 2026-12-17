@@ -50448,3 +50448,6 @@ msgstr "Previous"
 
 msgid "下一页"
 msgstr "Next"
+
+msgid "慎"
+msgstr "!"

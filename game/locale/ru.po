@@ -55050,3 +55050,6 @@ msgstr "Назад"
 
 msgid "下一页"
 msgstr "Далее"
+
+msgid "慎"
+msgstr "!"
