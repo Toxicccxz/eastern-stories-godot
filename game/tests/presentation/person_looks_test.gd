@@ -13,6 +13,12 @@ const WORDS: Dictionary = {
 }
 const OTHER_KEYS: Array[String] = ["note", "height", "build", "extras", "pouch", "collar", "hat", "headless", "scale", "name_alpha"]
 const KINDS: Array[String] = ["full", "bust", "bust_smile", "bust_angry"]
+const NIGHT_MARKS: Dictionary[String, String] = {
+	"native.npc.shen_shuyu": "答应了沈疏雨", "native.npc.wen_luxue": "温家坟去过了",
+	"native.npc.gu_tingyun": "学了回锋", "native.npc.qiniang": "七娘约了湖心",
+	"native.npc.livia": "答应了莉维娅", "native.npc.shizu": "船没来",
+}
+
 var assertions: int = 0
 var failures: Array[String] = []
 
@@ -76,6 +82,8 @@ func _check_cards() -> void:
 				elif key == "fur":
 					# An animal's coat (WorldVoxelView): body, head, legs.
 					_check(card[key] is Array and (card[key] as Array).size() == 3 and (card[key] as Array).all(func(c: Variant) -> bool: return String(c).is_valid_html_color() and String(c).length() == 6), "%s's fur is three colours: %s" % [id, card[key]])
+				elif key == PersonLooks.DESCRIPTION:
+					_check(card[key] is String and not String(card[key]).strip_edges().is_empty(), "%s's outfit has inspection text" % id)
 				elif key == PersonLooks.CHANGES:
 					# Other clothes for a while: each a condition and a card of its own to wear.
 					_check(card[key] is Array and not (card[key] as Array).is_empty(), "%s's changes are a list" % id)
@@ -170,15 +178,13 @@ func _check_changes() -> void:
 	_check(PersonLooks.dressed_in(null, SHEN) == SHEN, "outside a session: her own")
 	_check(PersonPortraits.full(HOME) != null and PersonPortraits.bust(HOME, "smile") == PersonPortraits.texture(HOME, "bust_smile"), "the night clothes have their pictures, the smile too")
 	var look: Dictionary = PersonLooks.resolve({SHEN: {"scale": 1.1}}, SHEN, PersonLooks.card(HOME))
-	_check(look.get("pants") == PersonLooks.card(HOME)["pants"] and look.get("scale") == 1.1 and not look.has(PersonLooks.CHANGES), "the map's figure in the night clothes, the map's entry over them")
+	_check(look.get("pants") == PersonLooks.card(HOME)["pants"] and look.get("scale") == 1.1 and not look.has(PersonLooks.CHANGES) and not look.has(PersonLooks.DESCRIPTION), "the map's figure in the night clothes, the map's entry over them")
 	_check(not PersonLooks.resolve({}, SHEN).has(PersonLooks.CHANGES), "a figure never carries the changes key")
 	# The later 师娘 lines (owner 2026-12-08「要像沈疏雨那次一样」): each woman's night clothes from
 	# her own moment (温芦雪 after the trip to the grave, 静 inside the 船屋), at night only.
-	var lines: Dictionary = {
-		"native.npc.wen_luxue": "温家坟去过了", "native.npc.gu_tingyun": "学了回锋",
-		"native.npc.qiniang": "七娘约了湖心", "native.npc.livia": "答应了莉维娅", "native.npc.shizu": "船没来",
-	}
-	for id: String in lines:
+	for id: String in NIGHT_MARKS:
+		if id == SHEN:
+			continue
 		var night: String = id + ".night"
 		var her := CharacterState.new()
 		var hers := WorldPlayerRuntimeState.new(&"player", her)
@@ -186,7 +192,7 @@ func _check_changes() -> void:
 		if id == "native.npc.shizu":
 			her.marks["答应了静"] = 1
 			_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == id, "静 wears her usual clothes on the west jetty")
-		her.marks[String(lines[id])] = 1
+		her.marks[NIGHT_MARKS[id]] = 1
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"night") == night and PersonLooks.dressed_id(id, hers, none, none, &"midnight") == night, "%s: after it, her night clothes at night" % id)
 		_check(PersonLooks.dressed_id(id, hers, none, none, &"day") == id and PersonLooks.dressed_id(id, hers, none, none, &"dawn") == id, "%s: by day her own again" % id)
 		_check(PersonPortraits.full(night) != null and PersonPortraits.bust(night, "smile") == PersonPortraits.texture(night, "bust_smile"), "%s: the night clothes have their pictures" % id)
@@ -552,8 +558,35 @@ func _check_in_the_inn(tree: SceneTree) -> void:
 	var herbalist: NpcDefinition = TestContent.npc(&"snow.npc.herbalist")
 	hud.selection.show_inspection(herbalist)
 	_check(herbalist.description.strip_edges().count("\n") >= 2 and hud.inspection_text.text.get_slice_count("\n") == 2, "杨掌柜's description reads as one paragraph: %s" % hud.inspection_text.text)
+	_check_inspections(session, hud)
 	session.free()
 	await _frames(tree, 2)
+
+
+## The same clock and story flags that choose a portrait must also choose 查看's words.
+func _check_inspections(session: WorldSessionController, hud: SharedGameplayUI) -> void:
+	var state: CharacterState = session.player_runtime().state
+	var clock: DayClock = session.day_clock()
+	var night: Array[StringName] = [&"midnight"]
+	clock.set_day_seconds(clock.day_seconds() + clock.seconds_until_phase(night) + 60)
+	for id: String in NIGHT_MARKS:
+		var definition: NpcDefinition = TestContent.npc(StringName(id))
+		var usual: String = definition.description
+		var mark: String = NIGHT_MARKS[id]
+		hud.selection.show_inspection(definition)
+		_check(hud.inspection_text.text.ends_with(usual.strip_edges()), "%s: still in ordinary clothes without her mark" % id)
+		state.marks[mark] = 1
+		var look: String = PersonLooks.dressed_in(session, id)
+		var private_text: String = PersonLooks.card(look).get(PersonLooks.DESCRIPTION, "")
+		hud.selection.show_inspection(definition)
+		_check(look != id and not private_text.is_empty() and private_text != usual and hud.inspection_text.text.ends_with(private_text.strip_edges()), "%s: 查看 describes the outfit shown" % id)
+		_check(definition.description == usual, "%s: her codex description stays unchanged" % id)
+	var day: Array[StringName] = [&"morning"]
+	clock.set_day_seconds(clock.day_seconds() + clock.seconds_until_phase(day) + 60)
+	for id: String in NIGHT_MARKS:
+		var definition: NpcDefinition = TestContent.npc(StringName(id))
+		hud.selection.show_inspection(definition)
+		_check(hud.inspection_text.text.ends_with(definition.description.strip_edges()), "%s: morning restores her usual description" % id)
 
 
 ## On a 2560×1440 screen (two screen pixels a canvas unit): 查看's picture keeps its size after a

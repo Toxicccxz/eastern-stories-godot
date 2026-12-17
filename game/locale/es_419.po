@@ -41797,8 +41797,8 @@ msgstr "La puerta de ramas está atrancada por dentro. (Se puede llamar junto a 
 msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
-msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu pasa apenas de los cuarenta; viste blusa y falda verde azulado bajo un sobretodo de gasa blanco luna (la tela no es nueva, pero le queda perfecta) y lleva el pelo recogido con una horquilla de ébano. Cuando está de pie tiene los hombros sueltos, como si en cualquier momento pudiera ceder medio paso hacia cualquier lado. La gente del pueblo solo sabe que en las afueras vive \"la esposa del Maestro, la de la Rama Norte\"; pocos la han visto sacar la espada.\n"
+#~ msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
+#~ msgstr "Shen Shuyu pasa apenas de los cuarenta; viste blusa y falda verde azulado bajo un sobretodo de gasa blanco luna (la tela no es nueva, pero le queda perfecta) y lleva el pelo recogido con una horquilla de ébano. Cuando está de pie tiene los hombros sueltos, como si en cualquier momento pudiera ceder medio paso hacia cualquier lado. La gente del pueblo solo sabe que en las afueras vive \"la esposa del Maestro, la de la Rama Norte\"; pocos la han visto sacar la espada.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu niega con la cabeza: \"Mi espada no es para medirla con la tuya.\""
@@ -42645,8 +42645,8 @@ msgstr "Wen Luxue"
 msgid "振远镖局内掌柜"
 msgstr "Administradora de las Escoltas del Largo Camino"
 
-msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
-msgstr "Wen Luxue anda por los treinta y tantos; viste una sencilla chaqueta de algodón azul con un puño doblado y siempre tiene un ábaco a mano. La gente de la agencia la llama la señora, y los jefes de escoltas se enderezan cuando le entregan las cuentas. No levanta la vista mientras lleva los libros, pero si alguien en el patio tira un tajo desviado, lo oye a través de la ventana.\n"
+#~ msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
+#~ msgstr "Wen Luxue anda por los treinta y tantos; viste una sencilla chaqueta de algodón azul con un puño doblado y siempre tiene un ábaco a mano. La gente de la agencia la llama la señora, y los jefes de escoltas se enderezan cuando le entregan las cuentas. No levanta la vista mientras lleva los libros, pero si alguien en el patio tira un tajo desviado, lo oye a través de la ventana.\n"
 
 msgid "内掌柜"
 msgstr "Administradora"
@@ -42840,8 +42840,8 @@ msgstr "Gu Tingyun"
 msgid "步玄派师姐"
 msgstr "Hermana mayor del Paso Místico"
 
-msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
-msgstr "Gu Tingyun anda por los cuarenta; viste ropa de algodón azul desteñida de tanto lavarla, lleva el cabello recogido con una horquilla de madera y tiene una mancha de tinta en el puño. Cuando está de pie, sus pies no se mueven en absoluto, como un trazo de escritura regular bien asentado. En la Escuela del Paso Místico todos la llaman hermana mayor; en estos diez años en que Luo Yunzhou anda vagando, ella ha cargado con la mayor parte de los asuntos de la escuela.\n"
+#~ msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+#~ msgstr "Gu Tingyun anda por los cuarenta; viste ropa de algodón azul desteñida de tanto lavarla, lleva el cabello recogido con una horquilla de madera y tiene una mancha de tinta en el puño. Cuando está de pie, sus pies no se mueven en absoluto, como un trazo de escritura regular bien asentado. En la Escuela del Paso Místico todos la llaman hermana mayor; en estos diez años en que Luo Yunzhou anda vagando, ella ha cargado con la mayor parte de los asuntos de la escuela.\n"
 
 msgid "我不跟人动手。你的步子，我看得见。"
 msgstr "Yo no peleo con nadie. Tus pasos los veo."
@@ -43993,8 +43993,8 @@ msgstr "Séptima Hermana"
 msgid "打络子的"
 msgstr "Tejedora de nudos"
 
-msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
-msgstr "La Séptima Hermana tiene treinta y siete o treinta y ocho años; así la llaman todos en Sombra Alta. Su nombre verdadero es Ruan Ling, y pocos lo recuerdan. Lleva un vestido de algodón añil medio gastado, las mangas arremangadas hasta el codo y unas cuantas hebras de seda roja y verde enrolladas en los dedos. Cuando teje nudos, sus manos no paran, pero sus ojos siempre están mirando a la gente. Los nudos que atan las tazas a la cuerda del pozo de la Plaza de la Puerta Sur también los hizo ella. La gente de la Hermandad de los Mendigos, al verla, la llama con todo respeto \"la Señora de la Cabeza de Dragón\".\n"
+#~ msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
+#~ msgstr "La Séptima Hermana tiene treinta y siete o treinta y ocho años; así la llaman todos en Sombra Alta. Su nombre verdadero es Ruan Ling, y pocos lo recuerdan. Lleva un vestido de algodón añil medio gastado, las mangas arremangadas hasta el codo y unas cuantas hebras de seda roja y verde enrolladas en los dedos. Cuando teje nudos, sus manos no paran, pero sus ojos siempre están mirando a la gente. Los nudos que atan las tazas a la cuerda del pozo de la Plaza de la Puerta Sur también los hizo ella. La gente de la Hermandad de los Mendigos, al verla, la llama con todo respeto \"la Señora de la Cabeza de Dragón\".\n"
 
 msgid "我不跟人比划。要讨，夜里到船上来。"
 msgstr "Yo no me pongo a pelear con nadie. Si quieres cobrar, ven a la barca en la noche."
@@ -44641,8 +44641,8 @@ msgstr "Shizu"
 msgid "鬼笠馆研师"
 msgstr "Pulidora de sables del Salón del Sombrero Fantasma"
 
-msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
-msgstr "Una japonesa de unos cuarenta años, con el pelo negro recogido en la nuca sin un cabello fuera de lugar y las mangas atadas a la espalda con un cordón fino. Está arrodillada ante la piedra de afilar, con las dos manos sobre un sable, y lo empuja una y otra vez, muy despacio, mientras el agua deja sobre la piedra una pasta fina. En el salón la llaman \"Okugata\"; la gente de las Llanuras Centrales la llama la señora. Todos los sables de los estantes que han salido de la vaina los afiló ella.\n"
+#~ msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+#~ msgstr "Una japonesa de unos cuarenta años, con el pelo negro recogido en la nuca sin un cabello fuera de lugar y las mangas atadas a la espalda con un cordón fino. Está arrodillada ante la piedra de afilar, con las dos manos sobre un sable, y lo empuja una y otra vez, muy despacio, mientras el agua deja sobre la piedra una pasta fina. En el salón la llaman \"Okugata\"; la gente de las Llanuras Centrales la llama la señora. Todos los sables de los estantes que han salido de la vaina los afiló ella.\n"
 
 msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
 msgstr "Shizu. En el salón me dicen Okugata; los de las Llanuras Centrales, señora. Con Shizu basta.\n"
@@ -44881,8 +44881,8 @@ msgstr "Livia"
 msgid "铁盾会盾匠"
 msgstr "Escudera de la Hermandad del Escudo de Hierro"
 
-msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
-msgstr "Una mujer de Daqin de unos treinta y ocho o treinta y nueve años, con el pelo castaño trenzado en una sola trenza gruesa enrollada en la nuca y envuelta en un viejo paño azul. Ojos gris azulados y nariz alta, como los hombres de la hermandad. Lleva atado a la cintura un delantal de cuero salpicado de laca, roja, amarilla y negra, seca capa sobre capa. Entre los dedos tiene laca que no sale con agua, y la base del pulgar derecho está encallecida de tanto martillo. En la hermandad la llaman \"la Escudera\".\n"
+#~ msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
+#~ msgstr "Una mujer de Daqin de unos treinta y ocho o treinta y nueve años, con el pelo castaño trenzado en una sola trenza gruesa enrollada en la nuca y envuelta en un viejo paño azul. Ojos gris azulados y nariz alta, como los hombres de la hermandad. Lleva atado a la cintura un delantal de cuero salpicado de laca, roja, amarilla y negra, seca capa sobre capa. Entre los dedos tiene laca que no sale con agua, y la base del pulgar derecho está encallecida de tanto martillo. En la hermandad la llaman \"la Escudera\".\n"
 
 msgid "我不跟人比划。要喂招，问我「喂招」。"
 msgstr "Yo no peleo con la gente. Si quieres entrenar, pregúntame por 'Dar golpes'."
@@ -50108,3 +50108,39 @@ msgstr "Muerte"
 
 msgid "清零"
 msgstr "A cero"
+
+msgid "沈疏雨四十出头，乌木簪绾着发髻，耳边垂一粒明珠。月白褙子底下，青碧的衣襟收进深青腰封，黛蓝裙裾刚好遮住鞋面。她站得松，往哪边让半步都成。镇上人只知她是北宗的师娘，少有人见过她出剑。\n"
+msgstr "Shen Shuyu apenas pasa de los cuarenta. Una horquilla de ébano le sujeta el moño y una perla le cuelga de la oreja. Bajo el sobretodo blanco luna, una faja verde oscuro ciñe la blusa color jade. La falda azul tinta apenas cubre los zapatos. Está de pie, suelta de hombros, lista para ceder medio paso en cualquier dirección. En el pueblo solo la conocen como la esposa del Maestro de la Rama Norte. Pocos la han visto sacar la espada.\n"
+
+msgid "沈疏雨鬓边簪了朵淡粉的花，长发从一肩泻下来。藕色轻罗斜斜拢在身前，薄纱从臂弯一直垂到脚边。听见脚步，她的木梳停在半途，耳边那粒明珠在发丝间晃了晃。\n"
+msgstr "Shen Shuyu lleva una flor de un rosa pálido en la sien y el cabello largo le cae sobre un hombro. Una seda fina de color malva se le cruza sobre el pecho. De la curva del brazo le cuelga una gasa hasta los pies. Al oír pasos, el peine de madera se detiene a medio camino y la perla de su pendiente se mece entre los cabellos.\n"
+
+msgid "温芦雪三十六岁，银簪挽髻，眼尾下有颗小痣。蓝布衫的袖口挽起一道，赭红腰带一束，算盘就挟在腰边。镖头们来交账，个个站得笔直。她低头拨着算珠，院里谁练刀走了样，隔着窗子也听得出来。\n"
+msgstr "Wen Luxue tiene treinta y seis años, una horquilla de plata en el moño y un lunar bajo el rabillo del ojo. Lleva la chaqueta azul con una vuelta en cada puño, una faja rojo ocre y el ábaco contra la cadera. Los jefes de escolta se cuadran al rendirle cuentas. Sin alzar la vista, mueve las cuentas del ábaco y oye por la ventana cada tajo mal dado en el patio.\n"
+
+msgid "温芦雪散了发，屈起一膝，手肘闲闲搁在上头。颈下一根细红绳，系着斜过身前的一幅烟纱，纱上几笔墨兰。她一只手按着合起的账簿，眼梢朝你一扫。账簿都合上了，怎么还像欠了她一笔？\n"
+msgstr "Wen Luxue se ha soltado el pelo y descansa el codo en una rodilla alzada. Un fino cordón rojo al cuello sujeta la gasa color humo que le cruza el pecho, con unas orquídeas a trazos de tinta. Con una mano sobre el libro de cuentas cerrado, te mira de reojo. Si ya cerró las cuentas, ¿por qué sientes que aún le debes algo?\n"
+
+msgid "顾停云四十上下，木簪挽着发髻，鬓边已有一缕银丝。青布长衣洗得发白，袖口几点陈墨。她提着笔，脚下稳得像一笔落定的楷书。步玄派上下都叫她师姐。骆云舟在外这十年，门里一多半的事是她担着。\n"
+msgstr "Gu Tingyun ronda los cuarenta. Una horquilla de madera le sujeta el moño y ya asoma una hebra de plata en la sien. La túnica azul está desteñida de tanto lavarla. En el puño, viejas motas de tinta. Pincel en mano, se planta firme como un trazo de escritura regular. En la Escuela del Paso Místico todos la llaman hermana mayor. En los diez años que lleva fuera Luo Yunzhou, ella ha cargado con la mayor parte del peso de la escuela.\n"
+
+msgid "顾停云才沐过浴，赤足站着，一手举巾拭发。本白的薄麻浴袍还沾着水汽，衣襟交叠，腰侧松松挽了个结。一绺湿发贴在颈边，发梢上悬着一滴水。她抬眼看你，那滴水才落下来。\n"
+msgstr "Gu Tingyun acaba de bañarse. De pie, descalza, se seca el pelo con una toalla. La bata de lino fino, de un blanco crudo, aún está húmeda. La lleva cruzada, con un nudo flojo a un lado de la cintura. De un mechón pegado al cuello pende una gota de agua. La gota no cae hasta que ella alza los ojos y te mira.\n"
+
+msgid "七娘三十七八岁，本名阮菱，乔阴已没几个人记得。她拿竹簪挽着髻，靛蓝布衫挽到肘弯，旧腰带上打满了络子。红绿丝线在指间穿来绕去，她的眼睛却一直看着人。南门广场井绳上拴杯子的结也是她打的。花紫会的人见了她，规规矩矩叫声「龙头娘子」。\n"
+msgstr "La Séptima Hermana tiene treinta y siete o treinta y ocho años. En Sombra Alta pocos recuerdan que se llama Ruan Ling. Lleva una horquilla de bambú en el moño, la blusa añil remangada hasta los codos y la vieja faja llena de nudos de adorno. Hilos de seda roja y verde van y vienen entre sus dedos sin que aparte los ojos de quien tiene delante. También hizo los nudos que sujetan las tazas a la cuerda del pozo de la Plaza de la Puerta Sur. Los de la Hermandad de los Mendigos la llaman con todo respeto \"Señora de la Cabeza de Dragón\".\n"
+
+msgid "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
+msgstr "La Séptima Hermana está sentada descalza en la proa. La falda de gasa añil le resbala por la rodilla alzada. A cada aliento, las escamas de la carpa dorada bordada en la seda roja brillan y se apagan. Te mira sonriendo mientras se enreda un cordón rojo en el dedo. Nadie hace nudos tan rápido como ella. Esta noche ya le dio tres vueltas y aún no ha hecho ni uno.\n"
+
+msgid "静是个四十来岁的倭国女人，黑发挽得一丝不乱。深紫长衣，素带束腰，一根细绳绕过背后，扎起两袖。她把磨好的刀用白布裹了，双手平平托着。馆里人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr "Shizu es una japonesa de unos cuarenta años. Lleva el pelo negro recogido, sin un cabello fuera de lugar. Una faja lisa ciñe la túnica morado oscuro y un cordón fino le recoge las mangas por la espalda. Sobre las palmas abiertas descansa el sable que acaba de afilar, envuelto en un paño blanco. En el salón la llaman \"Okugata\" y en las Llanuras Centrales, la señora. Todos los sables del estante que han salido de la vaina los afiló ella.\n"
+
+msgid "静跪坐着，浅色夏衣上疏疏落落几朵靛花，深紫的带子在腰后结成了蝶。衣领低低垂在背后，露出颈下一截晒不到日头的白。她手里的团扇忽然停了，隔着肩头回望过来，发髻上那根簪子也跟着一偏。\n"
+msgstr "Shizu está sentada sobre los talones. Unas cuantas flores de color añil salpican su traje claro de verano. La faja morado oscuro forma una mariposa a la espalda. Por detrás, el cuello de la túnica cae bajo y deja al descubierto una franja blanca de piel donde nunca da el sol. De pronto se detiene el abanico redondo. Shizu mira por encima del hombro y la horquilla del moño se inclina con ella.\n"
+
+msgid "莉维娅是个三十九岁的大秦女人，高鼻梁，灰蓝眼睛，栗色粗辫用旧蓝布扎在脑后。她一臂夹着面没上漆的圆木盾，另一手提着小锤。皮围裙上红黄黑三色的漆点，干了一层又一层。指缝里的漆洗不净，虎口的茧是常年使锤磨出来的。会里人叫她「盾娘」。\n"
+msgstr "Livia, de Daqin, tiene treinta y nueve años, nariz alta y ojos gris azulados. Un paño azul gastado le sujeta la gruesa trenza castaña en la nuca. Bajo un brazo lleva un escudo redondo de madera sin lacar y en la otra mano un martillo pequeño. El delantal de cuero está salpicado de laca roja, amarilla y negra, seca capa sobre capa. Ni el agua le quita la laca de entre los dedos. El callo entre el pulgar y el índice es de tantos años de martillo. En la hermandad la llaman \"la Escudera\".\n"
+
+msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
+msgstr "Livia se ha deshecho la trenza. El cabello castaño le llega a la cintura. Está recostada sobre una capa de un rojo profundo. Una gasa dorada le cae del hombro, sujeta al brazo con un pequeño broche de cobre. Se lleva la copa a los labios y se detiene. Los dedos, tan hechos al mango del martillo, acarician el borde de la copa.\n"

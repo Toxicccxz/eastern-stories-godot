@@ -41932,8 +41932,8 @@ msgstr "The brushwood gate is barred from inside. (You can knock at the gate.)"
 msgid "沈疏雨"
 msgstr "Shen Shuyu"
 
-msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
-msgstr "Shen Shuyu is a little past forty, in a blue-green dress under a moon-white gauze overcoat; the cloth is not new, but it fits her perfectly, and her hair is pinned up with a single ebony hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the North Branch Master's wife\" lives outside town; few have ever seen her draw her sword.\n"
+#~ msgid "沈疏雨四十出头，一身青碧的衣裙，外头罩着月白的纱褙子，料子不新、却极合身；头发用一根乌木簪绾着。她站着的时候两肩是松的，像是随时可以往任何一边让开半步。镇上的人只知道镇外住着一位「北宗的师娘」，没有几个人见过她出剑。\n"
+#~ msgstr "Shen Shuyu is a little past forty, in a blue-green dress under a moon-white gauze overcoat; the cloth is not new, but it fits her perfectly, and her hair is pinned up with a single ebony hairpin. When she stands her shoulders are loose, as if she could give way half a step to either side at any moment. The townsfolk know only that \"the North Branch Master's wife\" lives outside town; few have ever seen her draw her sword.\n"
 
 msgid "沈疏雨摇了摇头：我的剑不是拿来和你比的。"
 msgstr "Shen Shuyu shakes her head. \"My sword isn't here to be measured against yours.\""
@@ -42808,8 +42808,8 @@ msgstr "Wen Luxue"
 msgid "振远镖局内掌柜"
 msgstr "Steward of the Far-Road Escorts"
 
-msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
-msgstr "Wen Luxue is in her thirties, in a plain blue cotton jacket with one cuff turned back, an abacus always at her elbow. The agency's people call her the chief's wife, and the escort chiefs stand up straight when they hand in their accounts. She never looks up while she works the books, but if anyone in the yard cuts wide, she can hear it through the window.\n"
+#~ msgid "温芦雪三十来岁，穿一件素净的蓝布衫，袖口挽起一道，手边总放着一把算盘。镖局的人叫她师娘，镖头们交账的时候都站得直直的。她算账的时候不抬头，可院里谁练刀练偏了，她隔着窗子都听得出来。\n"
+#~ msgstr "Wen Luxue is in her thirties, in a plain blue cotton jacket with one cuff turned back, an abacus always at her elbow. The agency's people call her the chief's wife, and the escort chiefs stand up straight when they hand in their accounts. She never looks up while she works the books, but if anyone in the yard cuts wide, she can hear it through the window.\n"
 
 msgid "内掌柜"
 msgstr "Steward"
@@ -43003,8 +43003,8 @@ msgstr "Gu Tingyun"
 msgid "步玄派师姐"
 msgstr "Senior Sister of the Mystic Step School"
 
-msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
-msgstr "Gu Tingyun is about forty, in blue cotton washed nearly white, her hair pinned up with a wooden hairpin, a spot of ink on her cuff. When she stands, her feet do not move at all, like a stroke of regular script set firmly down. Everyone in the Mystic Step School calls her Senior Sister; for the ten years Luo Yunzhou has been off wandering, she has carried most of the school's affairs.\n"
+#~ msgid "顾停云四十上下，一身洗得发白的青布衣裳，头发用一根木簪挽着，袖口沾着一点墨。她站着的时候脚下一动不动，像一笔落定了的楷书。步玄派的人说起她都叫师姐；这十年骆云舟在外游荡，门里的事一多半是她在担着。\n"
+#~ msgstr "Gu Tingyun is about forty, in blue cotton washed nearly white, her hair pinned up with a wooden hairpin, a spot of ink on her cuff. When she stands, her feet do not move at all, like a stroke of regular script set firmly down. Everyone in the Mystic Step School calls her Senior Sister; for the ten years Luo Yunzhou has been off wandering, she has carried most of the school's affairs.\n"
 
 msgid "我不跟人动手。你的步子，我看得见。"
 msgstr "I don't fight anyone. Your steps—I can see them."
@@ -44156,8 +44156,8 @@ msgstr "Seventh Sister"
 msgid "打络子的"
 msgstr "Knot-Tier"
 
-msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
-msgstr "Seventh Sister is thirty-seven or -eight; that's what everyone in Tallshade calls her. Her real name is Ruan Ling, and few remember it. She wears a half-worn indigo cotton dress with the sleeves rolled to the elbow, a few strands of red and green silk wound around her fingers. Her hands never stop when she ties knots, but her eyes are always on people. The knots that tie the cups to the well rope on South Gate Square are hers too. When the Beggars' Guild see her, they call her \"Dragon Head's Lady,\" properly and politely.\n"
+#~ msgid "七娘三十七八岁，乔阴人都这么叫她；她本名阮菱，没几个人记得。一身半旧的靛蓝布衣，袖口挽到肘弯，手指上缠着几股红绿丝线，打结的时候手底下不停，眼睛却总在看人。南门广场井绳上拴杯子的那几个结，也是她打的。花紫会的人见了她，规规矩矩叫一声「龙头娘子」。\n"
+#~ msgstr "Seventh Sister is thirty-seven or -eight; that's what everyone in Tallshade calls her. Her real name is Ruan Ling, and few remember it. She wears a half-worn indigo cotton dress with the sleeves rolled to the elbow, a few strands of red and green silk wound around her fingers. Her hands never stop when she ties knots, but her eyes are always on people. The knots that tie the cups to the well rope on South Gate Square are hers too. When the Beggars' Guild see her, they call her \"Dragon Head's Lady,\" properly and politely.\n"
 
 msgid "我不跟人比划。要讨，夜里到船上来。"
 msgstr "I don't spar with people. If you want to beg, come to the boat at night."
@@ -44804,8 +44804,8 @@ msgstr "Shizu"
 msgid "鬼笠馆研师"
 msgstr "Blade Polisher of Ghost Hat Hall"
 
-msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
-msgstr "A woman from across the sea of about forty, her black hair pinned up without a strand out of place, her sleeves tied back with a thin cord. She kneels before the whetstone with both hands on a blade, pushing it, stroke after stroke, very slowly, the water drawing a thin slurry across the stone. The Hall calls her \"Okugata\"; the people of the Central Plains call her the Master's wife. Every blade on the racks that has been drawn, she has honed.\n"
+#~ msgid "一个四十来岁的倭国女人，黑发在脑后挽得一丝不乱，袖子用一根细绳束到背后。她跪坐在研石前，两手按着一把刀，一下一下地推，推得很慢，水在石面上推出一道细细的浆。馆里的人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+#~ msgstr "A woman from across the sea of about forty, her black hair pinned up without a strand out of place, her sleeves tied back with a thin cord. She kneels before the whetstone with both hands on a blade, pushing it, stroke after stroke, very slowly, the water drawing a thin slurry across the stone. The Hall calls her \"Okugata\"; the people of the Central Plains call her the Master's wife. Every blade on the racks that has been drawn, she has honed.\n"
 
 msgid "静。馆里的人叫我奥方，中原人叫我师娘。叫静就行。\n"
 msgstr "Shizu. The Hall calls me Okugata, the Central Plains folk call me the Master's wife. Shizu will do.\n"
@@ -45044,8 +45044,8 @@ msgstr "Livia"
 msgid "铁盾会盾匠"
 msgstr "Iron Shield Guild Shieldsmith"
 
-msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
-msgstr "A Daqin woman of thirty-eight or nine, her chestnut hair braided into one thick plait coiled at the back of her head and wrapped in an old blue cloth. Gray-blue eyes and a high-bridged nose, like the guild's men. A leather apron is tied round her waist, spattered all over with lacquer—red, yellow, black, dried coat on coat. Lacquer that won't wash out is caught between her fingers, and the web of her right hand is callused from the hammer. The guild calls her \"the Shield Maid.\"\n"
+#~ msgid "一个三十八九岁的大秦女人，栗色的头发编成一根粗辫子盘在脑后，拿一块旧蓝布包着。灰蓝的眼睛，鼻梁也高，跟会里的男人一样。腰上系一条皮围裙，围裙上全是漆点子，红的、黄的、黑的，干了一层又一层。手指缝里嵌着洗不掉的漆，右手虎口一层老茧，是拿锤子拿出来的。会里的人叫她「盾娘」。\n"
+#~ msgstr "A Daqin woman of thirty-eight or nine, her chestnut hair braided into one thick plait coiled at the back of her head and wrapped in an old blue cloth. Gray-blue eyes and a high-bridged nose, like the guild's men. A leather apron is tied round her waist, spattered all over with lacquer—red, yellow, black, dried coat on coat. Lacquer that won't wash out is caught between her fingers, and the web of her right hand is callused from the hammer. The guild calls her \"the Shield Maid.\"\n"
 
 msgid "我不跟人比划。要喂招，问我「喂招」。"
 msgstr "I don't fight people. If you want to spar, ask me about \"Feeding Moves.\""
@@ -50271,3 +50271,39 @@ msgstr "Death"
 
 msgid "清零"
 msgstr "Cleared"
+
+msgid "沈疏雨四十出头，乌木簪绾着发髻，耳边垂一粒明珠。月白褙子底下，青碧的衣襟收进深青腰封，黛蓝裙裾刚好遮住鞋面。她站得松，往哪边让半步都成。镇上人只知她是北宗的师娘，少有人见过她出剑。\n"
+msgstr "Shen Shuyu is a little past forty, an ebony pin in her hair, a single pearl hanging from her ear. Beneath a moon-white coat, her blue-green lapels tuck into a deep teal sash, her dark blue skirt just covering the tops of her shoes. She stands at ease, ready to give half a step in any direction. To the townsfolk she's the North Branch Master's wife, and few have seen her draw her sword.\n"
+
+msgid "沈疏雨鬓边簪了朵淡粉的花，长发从一肩泻下来。藕色轻罗斜斜拢在身前，薄纱从臂弯一直垂到脚边。听见脚步，她的木梳停在半途，耳边那粒明珠在发丝间晃了晃。\n"
+msgstr "A pale pink flower nestles at Shen Shuyu's temple, her long hair spilling over one shoulder. Pale mauve silk crosses her breast, fine gauze falling from the crook of her arm to her feet. At the sound of footsteps her wooden comb stops midstroke, and the pearl at her ear sways among the strands.\n"
+
+msgid "温芦雪三十六岁，银簪挽髻，眼尾下有颗小痣。蓝布衫的袖口挽起一道，赭红腰带一束，算盘就挟在腰边。镖头们来交账，个个站得笔直。她低头拨着算珠，院里谁练刀走了样，隔着窗子也听得出来。\n"
+msgstr "Wen Luxue is thirty-six, her hair caught up with a silver pin, a tiny mole just below the outer corner of one eye. The cuffs of her blue jacket are turned back once, a russet sash drawn tight, an abacus tucked against her hip. The escort chiefs stand ramrod straight when they bring her their accounts. Head bent over the clicking beads, she can hear through the window if anyone in the yard cuts wide.\n"
+
+msgid "温芦雪散了发，屈起一膝，手肘闲闲搁在上头。颈下一根细红绳，系着斜过身前的一幅烟纱，纱上几笔墨兰。她一只手按着合起的账簿，眼梢朝你一扫。账簿都合上了，怎么还像欠了她一笔？\n"
+msgstr "Wen Luxue has let her hair down and rests her elbow idly on one raised knee. A fine red cord at her throat holds a length of smoky gauze slantwise across her breast, an orchid sketched on it in a few strokes of ink. One hand on the closed ledger, she glances at you from the corner of her eye. The book's shut, so why do you still feel you owe her something?\n"
+
+msgid "顾停云四十上下，木簪挽着发髻，鬓边已有一缕银丝。青布长衣洗得发白，袖口几点陈墨。她提着笔，脚下稳得像一笔落定的楷书。步玄派上下都叫她师姐。骆云舟在外这十年，门里一多半的事是她担着。\n"
+msgstr "Gu Tingyun is about forty, her hair swept up with a wooden pin, a streak of silver at her temple. Her long blue robe is washed nearly white, the cuffs flecked with old ink. She stands brush in hand, her feet planted as firmly as a stroke of regular script on paper. Everyone in the Mystic Step School calls her Senior Sister. In the ten years Luo Yunzhou has been away, most of the school's affairs have fallen to her.\n"
+
+msgid "顾停云才沐过浴，赤足站着，一手举巾拭发。本白的薄麻浴袍还沾着水汽，衣襟交叠，腰侧松松挽了个结。一绺湿发贴在颈边，发梢上悬着一滴水。她抬眼看你，那滴水才落下来。\n"
+msgstr "Fresh from her bath, Gu Tingyun stands barefoot, drying her hair with a cloth. Her thin robe of unbleached linen is still damp, the fronts crossed and tied in a loose knot at her side. A wet lock clings to her neck, a single drop poised at the tip. Only when she looks up at you does it fall.\n"
+
+msgid "七娘三十七八岁，本名阮菱，乔阴已没几个人记得。她拿竹簪挽着髻，靛蓝布衫挽到肘弯，旧腰带上打满了络子。红绿丝线在指间穿来绕去，她的眼睛却一直看着人。南门广场井绳上拴杯子的结也是她打的。花紫会的人见了她，规规矩矩叫声「龙头娘子」。\n"
+msgstr "Seventh Sister is thirty-seven or thirty-eight, and few in Tallshade still remember her real name, Ruan Ling. A bamboo pin holds up her hair, her indigo sleeves are rolled to the elbows, and fancy knots cover her old sash. Red and green silk threads weave between her fingers, yet her eyes never leave you. She tied the knots that fasten the cups to the well rope in South Gate Square, too. When the Beggars' Guild see her, they respectfully address her as \"Dragon Head's Lady.\"\n"
+
+msgid "七娘赤脚坐在船头，一膝支起，靛蓝的纱裙从膝头滑下来。红绡上绣的金鲤，随着她一呼一吸，鳞光时隐时现。她把一根红绳绕上手指，笑吟吟地望着你。平日里打结最快的那双手，今晚绕了三圈，还没打上一个结。\n"
+msgstr "Seventh Sister sits barefoot in the bow, her indigo gauze skirt slipping down from one raised knee. With each breath, the scales of the golden carp embroidered on her red silk catch the light and fade. She winds a red cord around her finger, smiling at you. No one ties a knot faster, yet tonight she's made three turns and hasn't tied a single knot.\n"
+
+msgid "静是个四十来岁的倭国女人，黑发挽得一丝不乱。深紫长衣，素带束腰，一根细绳绕过背后，扎起两袖。她把磨好的刀用白布裹了，双手平平托着。馆里人叫她「奥方」，中原人叫她师娘。架上那些出过鞘的刀，都是她磨的。\n"
+msgstr "Shizu is a woman of forty or so from across the sea, her black hair pinned up without a strand out of place. A plain sash gathers her deep purple robe, and a thin cord across her back ties up both sleeves. She has wrapped the blade she honed in white cloth and holds it level in both hands. Those at the Hall call her \"Okugata,\" and those from the Central Plains call her the Master's wife. Every blade on the racks that's been drawn has felt her whetstone.\n"
+
+msgid "静跪坐着，浅色夏衣上疏疏落落几朵靛花，深紫的带子在腰后结成了蝶。衣领低低垂在背后，露出颈下一截晒不到日头的白。她手里的团扇忽然停了，隔着肩头回望过来，发髻上那根簪子也跟着一偏。\n"
+msgstr "Shizu sits back on her heels, indigo blossoms scattered over her pale summer robe, her deep purple sash tied in a butterfly bow behind her. The collar dips low at the back, baring a strip of skin below her nape where the sun never reaches. The round fan in her hand goes still, and as she glances back over her shoulder, the pin in her hair tilts with her.\n"
+
+msgid "莉维娅是个三十九岁的大秦女人，高鼻梁，灰蓝眼睛，栗色粗辫用旧蓝布扎在脑后。她一臂夹着面没上漆的圆木盾，另一手提着小锤。皮围裙上红黄黑三色的漆点，干了一层又一层。指缝里的漆洗不净，虎口的茧是常年使锤磨出来的。会里人叫她「盾娘」。\n"
+msgstr "Livia is a Daqin woman of thirty-nine with a high-bridged nose and gray-blue eyes, her thick chestnut braid bound up in an old blue cloth. She carries a round wooden shield, still bare of lacquer, under one arm and a small hammer in her other hand. Flecks of red, yellow and black lacquer have dried in layers on her leather apron. The lacquer between her fingers won't wash out, and years of wielding a hammer have left a callus between thumb and forefinger. The guild calls her the Shield Maid.\n"
+
+msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
+msgstr "Livia has undone her braid, and her chestnut hair falls to her waist. She reclines on a deep red cloak, golden gauze draped from her shoulder and fastened at her arm with a little copper clasp. She lifts her cup to her lips and pauses. Fingers long used to the hammer trace the rim with a gentle touch.\n"

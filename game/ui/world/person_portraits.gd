@@ -52,9 +52,15 @@ static func player_id(gender: String) -> String:
 static func npc_id(npc: NpcRuntimeState, session: WorldSessionController = null, outfit: String = "") -> String:
 	if npc == null:
 		return ""
-	var shown: String = PersonLooks.shown_id(String(NpcDefinition.unnamed_id(npc.definition().definition_id)))
+	var gender: StringName = npc.character_state.gender if npc.character_state != null else &""
+	return for_definition(npc.definition(), session, gender, outfit)
+
+
+## The same appearance key supplies the portrait and the description alongside it.
+static func for_definition(definition: NpcDefinition, session: WorldSessionController, gender: StringName, outfit: String = "") -> String:
+	var shown: String = PersonLooks.shown_id(String(NpcDefinition.unnamed_id(definition.definition_id)))
 	var id: String = PersonLooks.dressed_in(session, shown) if outfit.is_empty() else shown + "." + outfit
-	var sexed: String = PersonLooks.with_sex(id, String(npc.character_state.gender) if npc.character_state != null else "")
+	var sexed: String = PersonLooks.with_sex(id, String(gender))
 	return sexed if sexed != id and full(sexed) != null else id
 
 
