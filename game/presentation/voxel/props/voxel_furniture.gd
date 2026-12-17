@@ -354,7 +354,12 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"long_bed": _long_bed(w,d,data)
 		"kang": _kang(w,d,data)
 		"grand_chair": _grand_chair(w,d,data)
-		"saw_horse": _saw_horse(w,d)
+		"saw_horse":
+			var saddles: Array = data.get("saddles",[])
+			if saddles.is_empty():
+				_saw_horse(w,d)
+			else:
+				_saddle_board(w,d,saddles,String(data.get("leather","743920")))
 		"hearth": _hearth(w,d,data)
 		"stone_bed": _stone_bed(w,d,data)
 		"stone_seat": _stone_seat(w,d,data)
@@ -790,6 +795,65 @@ func _saw_horse(w: float, d: float) -> void:
 	s.box(root,Vector3(w*0.1,0.92,0),Vector3(0.02,0.28,0.5),"9aa0a0")
 	s.box(root,Vector3(w*0.1,0.92,0.32),Vector3(0.05,0.08,0.18),"6a4c33")
 	s.box(root,Vector3(0,0.012,0.1),Vector3(w*0.6,0.02,d*0.5),"c9ad7c")
+
+## 马鞍: a removed door on trestles, one saddle per blanket colour. Keep each
+## blanket's fringes and both stirrups within its share of the blocked box.
+func _saddle_board(w: float, d: float, blankets: Array, leather: String) -> void:
+	for x: float in [-w*0.37,w*0.37]:
+		for side: float in [-1.0,1.0]:
+			s.tilted_box(root,Vector3(x,0.4,side*d*0.23),Vector3(0.11,0.85,0.12),"60412b",Vector3(-side*0.29,0,0))
+		s.box(root,Vector3(x,0.36,0),Vector3(0.081,0.1,d*0.57),"956236")
+	for plank: int in 3:
+		s.box(root,Vector3(0,0.83,(plank-1)*d*0.18),Vector3(w*0.995,0.095,d*0.177),"986234" if plank%2 else "ab7643")
+	var saved := s.frame
+	var spacing := w/blankets.size()
+	for i: int in blankets.size():
+		var at := Vector3((i+0.5)*spacing-w/2,0.875,0)
+		s.frame = saved*Transform3D(Basis.from_scale(Vector3(minf(1.32,spacing),1,d)),at)
+		_show_saddle(String(blankets[i]),leather)
+	s.frame = saved
+
+
+func _show_saddle(felt: String, leather: String) -> void:
+	const BRASS := "e5ab4b:gloss"
+	var seat := _shade(leather,-0.14,"")
+	s.box(root,Vector3(0,0.05,0),Vector3(0.9,0.1,0.64),felt)
+	s.box(root,Vector3(0,0.14,0),Vector3(0.73,0.105,0.43),leather)
+	s.box(root,Vector3(0,0.21,0),Vector3(0.48,0.062,0.346),seat)
+	for x: float in [-0.39,0.39]:
+		s.box(root,Vector3(x,0.104,0),Vector3(0.04,0.024,0.685),"ffd274")
+	for side: float in [-1.0,1.0]:
+		# High pommel, lower cantle, both capped in brass.
+		var height := 0.48 if side<0.0 else 0.385
+		var lift := (height-0.17)/3.0
+		for step: int in 3:
+			var end := Vector3(side*(0.266+step*0.029),0.17+lift*(step+0.5),0)
+			s.box(root,end,Vector3(0.104,lift,0.45-step*0.08),leather if step%2 else seat)
+		s.box(root,Vector3(side*0.324,height,0),Vector3(0.12,0.044,0.255),BRASS)
+		# The felt falls over both edges. Leave the gold diamonds clear of the leathers.
+		s.box(root,Vector3(0,-0.115,side*0.316),Vector3(0.9,0.41,0.076),felt)
+		s.box(root,Vector3(0,-0.273,side*0.316),Vector3(0.92,0.04,0.093),"ffd274")
+		for x: float in [-0.39,0.39]:
+			s.box(root,Vector3(x,-0.076,side*0.316),Vector3(0.04,0.365,0.093),"ffd274")
+			var knot := Vector3(x*0.573,-0.105,side*0.357)
+			s.tilted_box(root,knot,Vector3(0.129,0.129,0.023),"ffd274",Vector3(0,0,PI/4))
+			s.box(root,knot+Vector3.BACK*side*0.017,Vector3(0.062,0.062,0.025),leather)
+		for i: int in 6:
+			s.box(root,Vector3(-0.375+0.15*i,-0.36,side*0.315),Vector3(0.055,0.11,0.056),"be8546" if i%2 else felt)
+		var gear := Vector3(-0.04,0,side*0.397)
+		s.box(root,gear+Vector3(0,0.105,-side*0.11),Vector3(0.085,0.056,0.28),"3c2118")
+		s.box(root,gear-Vector3.UP*0.126,Vector3(0.085,0.49,0.061),"3c2118")
+		s.box(root,gear-Vector3.UP*0.091,Vector3(0.108,0.074,0.083),BRASS)
+		for edge: float in [-1.0,1.0]:
+			s.tilted_box(root,gear+Vector3(edge*0.065,-0.449,0),Vector3(0.044,0.207,0.052),BRASS,Vector3(0,0,edge*0.5))
+		s.box(root,gear-Vector3.UP*0.545,Vector3(0.265,0.05,0.119),BRASS)
+	# Reins loop over the pommel and hang loose beneath the board.
+	s.box(root,Vector3(-0.325,0.425,0),Vector3(0.064,0.041,0.422),"472519")
+	for side: float in [-1.0,1.0]:
+		s.tilted_box(root,Vector3(-0.325,0.26,side*0.303),Vector3(0.048,0.414,0.045),"472519",Vector3(-side*0.537,0,0))
+		s.box(root,Vector3(-0.325,-0.17,side*0.411),Vector3(0.048,0.514,0.045),"472519")
+		s.box(root,Vector3(-0.325,-0.231,side*0.411),Vector3(0.06,0.065,0.064),BRASS)
+	s.box(root,Vector3(-0.325,-0.43,0),Vector3(0.048,0.044,0.856),"472519")
 
 ## Ink on silk. The same vermilion seal binds together a flowering branch,
 ## columns of brush marks and three washes of successively nearer peaks.

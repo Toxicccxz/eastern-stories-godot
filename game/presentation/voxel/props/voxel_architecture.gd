@@ -124,6 +124,8 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			_arch(body,door,w,d,data)
 		else:
 			_entrance(body,door,w,d,data)
+	if data.has("frieze"):
+		_painted_beam(body,w,d,data)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
 
@@ -385,7 +387,7 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 						var span: float = 0.18+float((h/(300*(chip+1)))%100)/100.0*0.26
 						shapes.box(body,Vector3(at.x,y,at.z)+out*0.13,Vector3(span,0.12+chip*0.07,0.025) if along_x else Vector3(0.025,0.12+chip*0.07,span),String(under[(h/13+chip)%under.size()]))
 			if wears:
-				var windowed: bool = i%bay in [2,3] and height>2.4 and not beside
+				var windowed: bool = i%bay in [2,3] and height>2.4 and not beside and not data.has("frieze")
 				facade.panel(body,at,out,along_x,height,foundation,minf(2.05,height-0.9) if windowed else -1.0,data,body==_body)
 				if construction=="plaster" and data.get("roof_tiles","")=="swept_slate" and data.has("damp") and (i==0 or i==ceili(length/0.5)-1):
 					_moss(body,at,out,foundation,data)
@@ -396,7 +398,7 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 				shapes.box(body,Vector3(at.x,0.11,at.z)+out*0.2,Vector3(0.5,0.22,0.5),"d6d2c6")
 			elif i%bay==0:
 				shapes.box(body,at+out*0.08,Vector3(0.18,height+0.08,0.31) if along_x else Vector3(0.31,height+0.08,0.18),timber)
-			elif i%bay in [2,3] and height>2.4 and not beside:
+			elif i%bay in [2,3] and height>2.4 and not beside and not data.has("frieze"):
 				var window_y: float = minf(2.05,height-0.9)
 				var window_at := Vector3(at.x,window_y,at.z)+out*0.18
 				shapes.box(body,window_at,Vector3(0.47,0.94,0.10) if along_x else Vector3(0.10,0.94,0.47),timber)
@@ -1091,6 +1093,47 @@ func _arch(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary) ->
 		shapes.box(front,Vector3(at.x,at.y,0),Vector3(0.24,0.24,0.32),rim)
 	shapes.box(front,Vector3(0,0.03,0),Vector3(1.8,0.06,0.5),String(data.get("step","b7b091")))
 
+## Mineral paint on a broad gate beam. Face the horses toward the doors;
+## alternate them with the outstretched wings of a steppe eagle.
+func _painted_beam(body: Node3D, w: float, d: float, data: Dictionary) -> void:
+	const HORSE := ["         ##  ","        #### ","       ### ##"," #  ######   ","  #######    "," ## ####     ","   ##  ##    ","  #  #   #   "]
+	const EAGLE := ["#           #","###       ###"," #### # #### ","  #########  ","   #######   ","     ###     ","     # #     ","    ## ##    "]
+	const SCROLL := ["   ###      ","  #   ##    "," #  #  #    "," #   #  #   ","  ###   #   ","         #  ","         ## ","##      ####"]
+	var ornate: bool = data["frieze"]=="steppe"
+	var count := maxi(2,roundi(w/3.0)*2)
+	var pitch := w/count
+	var h := float(data["height"])-0.57
+	var paint := Shapes.spot_rng(body.position,52)
+	for side: float in [-1.0,1.0]:
+		var z := side*(d*0.5+0.29)
+		var base := Vector3(0,h,z)
+		shapes.box(body,base,Vector3(w+0.27,0.76,0.29),"5b271c")
+		for signum: float in [-1.0,1.0]:
+			shapes.box(body,base+Vector3(0,0.355*signum,side*0.082),Vector3(w+0.24,0.082,0.28),"b24224")
+			shapes.box(body,base+Vector3(0,0.307*signum,side*0.173),Vector3(w+0.21,0.043,0.098),"dda04c")
+		for i: int in count:
+			var u := (i+0.5)*pitch-w*0.5
+			var at := base+Vector3(u,0,side*0.15)
+			var motif: Array = SCROLL
+			if ornate:
+				motif = HORSE if mini(i,count-1-i)%2==0 else EAGLE
+			shapes.box(body,at,Vector3(pitch-0.05,0.55,0.09),Shapes.tinted("185457" if ornate else "245473",paint))
+			for row: int in motif.size():
+				var marks: String = motif[row]
+				for col: int in marks.length():
+					if marks[col]==" ":
+						continue
+					var x := (col+0.5-marks.length()*0.5)*0.078
+					var ink := "edb558" if ornate else "7fccc1"
+					var dab := at+Vector3(x if u<0 else -x,(3.5-row)*0.062,side*0.053)
+					shapes.box(body,dab,Vector3(0.078,0.062,0.036),Shapes.tinted(ink,paint,0.09))
+			if i>0:
+				var bracket := at-Vector3.RIGHT*pitch*0.5
+				shapes.box(body,bracket,Vector3(0.16,0.81,0.24),"923020")
+				for j: int in 3:
+					shapes.box(body,bracket+Vector3(0,0.11+0.106*j,side*(0.12+0.078*j)),Vector3(0.24+0.12*j,0.11,0.22),["2b5555","d48d35","a33d22"][j])
+
+
 func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary) -> void:
 	var front: Node3D = _node(door,body)
 	var x_face: bool = absf(door.x)>w/2-1.7
@@ -1298,7 +1341,7 @@ func _signboard(front: Node3D, sign_data: Variant, porch: String = "") -> void:
 ## {"text", "cloth", "trim", "letters", "side"}), stirring in the wind.
 func _hanging_flag(front: Node3D, flag_data: Dictionary) -> void:
 	var side: float = float(flag_data.get("side",1.0))
-	var pole: Node3D = _node(Vector3(side*1.45,3.35,0.1),front)
+	var pole: Node3D = _node(Vector3(side*1.45,float(flag_data.get("height",3.35)),0.1),front)
 	shapes.tilted_box(pole,Vector3(side*0.55,0.18,0.35),Vector3(0.08,0.08,1.6),"5b4433",Vector3(0.22,side*0.6,0))
 	var cloth: Node3D = _node(Vector3(side*0.95,0.1,0.75),pole,true)
 	var reach := float(flag_data.get("reach",0.0))

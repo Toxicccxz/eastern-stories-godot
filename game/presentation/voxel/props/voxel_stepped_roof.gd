@@ -41,7 +41,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	clay = shapes.color(tint)
 	glaze = Shapes.GLAZED_CLAY if tint.ends_with(":gloss") else ""
 	material = data.get("roof_tiles","")
-	glazed_pans = material=="double_glaze" or material=="glazed_pan"
+	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan"]
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -79,6 +79,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var boards := material=="bark"
 	var plates := material=="slate"
 	var straw := material=="thatch"
+	var iron := material=="iron_sheet"
+	var felt := material=="felt"
 	var split := plates and data.has("slates")
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
@@ -128,7 +130,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			var level := snappedf(slope*profile+curl*tip,STEP)
 			var p := Vector3(x,h+level+0.17,z)
 			var mark := Shapes.place_seed(i,j,seed)
-			var color := rim if straw or split else _tile(mark,p)
+			var color := rim if straw or split or iron or felt else _tile(mark,p)
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
 			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
@@ -146,6 +148,16 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					_flag(centre,stone,mark,bundles,Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing,shoulder)
 					if shoulder and course>0 and x>0.0 and z<0.0:
 						shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
+			elif iron:
+				# Stagger laps by a third of a plate on the next course up.
+				var start := row%3
+				if i==0 or i%3==start:
+					var count := mini(cols-i,start if i==0 and start>0 else 3)
+					var at := p+Vector3.RIGHT*(count-1)*dx*0.5
+					_sheet(at,Vector2(count*dx,dz),facing,mark)
+			elif felt:
+				var below := snappedf(slope*_profile(minf(1.0,edge+1.0/(run-1))),STEP)
+				_felt(p,Vector2(dx,dz),i,row,facing,mark,level-below)
 			elif not tiled:
 				_lap(p,Vector2(dx,dz),mark,i,j,color,boards)
 			elif verge or shoulder:
@@ -215,6 +227,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,crown+Vector3.UP*tier*0.17,Vector3(side,0.18,side),cap if tier==1 else rim)
 	if pent or pyramid:
 		return
+	if shed and data.get("roof_stock","")=="pelts":
+		_drying_frames(span,h)
 	if form=="fire_gable":
 		for sign_x: float in [-1.0,1.0]:
 			_fire_gable(Vector3(sign_x*(span.x-cover)*0.5,h,0),span.y,data.get("wall","c8b999"))
@@ -242,10 +256,138 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
 		_ridge_vent(seat-0.17,span.x*0.57)
-	if glazed_pans and data.has("ridge_ends"):
+	if material=="eagle_pan":
+		_ridge_eagle()
+	elif glazed_pans and data.has("ridge_ends"):
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+## Flat black iron sheets over a dark bed. The fold and the rivets catch
+## light on their downhill edge, with rust spreading from the odd head.
+func _sheet(p: Vector3, size: Vector2, side: float, mark: int) -> void:
+	var colour := _tile(mark,p)
+	var seam := String(data.get("iron","2e2927"))
+	var lip := p+Vector3(0,0.072,side*(size.y*0.5+0.031))
+	shapes.box(root,p+Vector3.UP*0.033,Vector3(size.x-0.015,0.075,size.y+0.05),colour)
+	shapes.box(root,lip,Vector3(size.x-0.026,0.039,0.054),seam)
+	shapes.box(root,p+Vector3(-size.x*0.5,0.082,0),Vector3(0.063,0.052,size.y+0.039),seam)
+	var pin := lip+Vector3(0.12-size.x*0.5,0.013,-side*0.126)
+	if mark%5==1:
+		shapes.box(root,pin+Vector3.RIGHT*0.054,Vector3(0.234,0.024,0.14),palette[mark%palette.size()])
+	shapes.box(root,pin,Vector3(0.071,0.053,0.084),cap)
+	if size.x>0.65 and mark%3==0:
+		shapes.box(root,lip+Vector3(size.x*0.18,0.008,side*0.025),Vector3(size.x*0.44,0.028,0.021),cap)
+
+
+## Wool sewn in long panels. Hide straps cross the barrel vault and
+## buckle above a woven border, with uneven tassels along the hem.
+func _felt(p: Vector3, size: Vector2, col: int, row: int, side: float, mark: int, drop: float) -> void:
+	var dye := "af4930" if mark%11==0 else "982f22"
+	var stripe := col%5
+	var wool := clay.lightened(0.026*((col/5+mark%2)%4)).to_html(false)
+	var cloth := dye if row==0 or row==2 and absi(stripe-2)==1 else wool
+	var at := p+Vector3.UP*0.049
+	shapes.box(root,at,Vector3(size.x,0.102,size.y+0.017),cloth)
+	if row==1:
+		shapes.box(root,at+Vector3.UP*0.064,Vector3(size.x,0.034,size.y*0.54),dye if stripe==2 else cap)
+	# Small repairs between the straps, sewn from old felt. Keep the
+	# patches on different panels on either side of the ridge.
+	if row==4 and stripe==2 and (col/5)%5==(1 if side<0 else 3):
+		var patch := at+Vector3.UP*0.064
+		shapes.box(root,patch,Vector3(size.x*1.7,0.036,size.y*0.94),clay.darkened(0.19).to_html(false))
+		for stitch: int in [-1,0,1]:
+			var thread := patch+Vector3(stitch*size.x*0.48,0.021,side*size.y*0.41)
+			shapes.box(root,thread,Vector3(0.056,0.031,0.109),cap)
+	if stripe==0:
+		var tie := at+Vector3.UP*0.088
+		shapes.box(root,tie,Vector3(0.127,0.094,size.y+0.069),timber)
+		if drop>0.0:
+			var turn := tie+Vector3(0,-drop*0.5,side*size.y*0.5)
+			shapes.box(root,turn,Vector3(0.123,drop,0.062),timber)
+		if row==1:
+			shapes.box(root,tie+Vector3.UP*0.039,Vector3(0.225,0.06,0.2),"c2893e")
+			shapes.box(root,tie+Vector3.UP*0.074,Vector3(0.105,0.023,0.093),timber)
+	if row==0:
+		var hem := at+Vector3.BACK*side*(size.y*0.5+0.077)
+		shapes.box(root,hem-Vector3.UP*0.097,Vector3(size.x,0.28,0.17),dye)
+		shapes.box(root,hem+Vector3(0,-0.117,side*0.088),Vector3(size.x,0.065,0.024),cap)
+		for j: int in 3:
+			var fringe := 0.105+0.04*((mark>>(j*3))%5)
+			var knot := hem+Vector3((j-1)*size.x/3,-0.228-fringe*0.5,side*0.071)
+			shapes.box(root,knot,Vector3(0.076,fringe,0.094),wool if j==1 else dye)
+
+
+## Four legs sunk through the shingles support each stretcher. The
+## fleece is pulled to the bars at its neck, flanks and four feet.
+func _drying_frames(span: Vector2, h: float) -> void:
+	var count := maxi(1,floori(span.x/3.1))
+	var step := span.x/count
+	var high := rise+0.46
+	for i: int in count:
+		var frame := minf(2.64,minf(step,span.y)*0.75)*(1.0-0.09*(i%3))
+		var offset := (0.14 if i%2 else -0.08)*span.y
+		var top := Vector3(step*(i+0.5)-span.x*0.5,h+high,offset)
+		var fleece := Color(["edcf97","985733","f2e6c5"][i%3])
+		var fur := fleece.to_html(false)
+		var edge := fleece.darkened(0.26).to_html(false)
+		var unit := frame/16
+		for end: float in [-1.0,1.0]:
+			var bar := top+Vector3.BACK*end*0.5*frame
+			shapes.box(root,bar,Vector3(frame*0.81+0.24,0.14,0.138),timber)
+			shapes.box(root,top+Vector3.RIGHT*end*0.405*frame,Vector3(0.105,0.133,frame+0.32),timber)
+			for side: float in [-1.0,1.0]:
+				var post := bar+Vector3.RIGHT*side*frame*0.405
+				shapes.box(root,post-Vector3.UP*high*0.5,Vector3(0.113,high,0.113),timber)
+				shapes.box(root,post,Vector3(0.16,0.173,0.105),"bc8b50")
+				shapes.box(root,bar+Vector3.RIGHT*side*4.5*unit,Vector3(0.069,0.106,unit*2.5),"c7955a")
+			for z: int in [-3,0,3]:
+				var lace := top+Vector3(end*5*unit,0,z*unit)
+				shapes.box(root,lace,Vector3(unit*3.6,0.054,0.064),"c7955a")
+			for x: int in [-4,4]:
+				var foot := top+Vector3(x*unit,0,end*6*unit)
+				shapes.box(root,foot,Vector3(2.2*unit,0.125,2.4*unit),fur)
+		shapes.box(root,top,Vector3(4*unit,0.11,14*unit),edge)
+		shapes.box(root,top+Vector3.BACK*7*unit,Vector3(0.081,0.086,unit*2.3),"c7955a")
+		for j: int in 12:
+			var width := float([10,9,8,8,9,10,10,9,8,7,9,10][j])*unit
+			var strip := top+Vector3.BACK*(j-5.5)*unit
+			shapes.box(root,strip,Vector3(width,0.14,unit),edge)
+			shapes.box(root,strip+Vector3.UP*0.066,Vector3(width-unit,0.054,unit),fur)
+			if (j+i)%3!=0:
+				shapes.box(root,strip+Vector3(0,0.103,0),Vector3(unit*(2+j%3),0.036,unit),fleece.lightened(0.22).to_html(false))
+
+
+## Hammered copper eagle anchored astride a glazed ridge. Each wing
+## sweeps up in three tiers, with daylight between the longest flight feathers.
+func _ridge_eagle() -> void:
+	var gilt := shapes.color(data.get("bell","cb9142"))
+	var bronze := gilt.darkened(0.39).to_html(false)
+	var gold := gilt.to_html(false)
+	var shine := gilt.lightened(0.41).to_html(false)
+	var seat := Vector3(0,ridge_top,ridge_z)
+	shapes.box(root,seat,Vector3(1.12,0.21,0.61),rim)
+	shapes.box(root,seat+Vector3.UP*0.14,Vector3(0.94,0.096,0.51),gold)
+	shapes.box(root,seat+Vector3.UP*0.57,Vector3(0.43,0.71,0.46),bronze)
+	shapes.box(root,seat+Vector3(0,0.59,0.144),Vector3(0.36,0.49,0.31),gold)
+	shapes.box(root,seat+Vector3(0,1.005,0.118),Vector3(0.376,0.32,0.42),shine)
+	shapes.box(root,seat+Vector3(0,0.95,0.413),Vector3(0.19,0.135,0.207),gold)
+	shapes.box(root,seat+Vector3(0,0.848,0.494),Vector3(0.125,0.115,0.088),bronze)
+	for side: float in [-1.0,1.0]:
+		shapes.box(root,seat+Vector3(0.19*side,1.034,0.219),Vector3(0.029,0.072,0.079),rim)
+		for j: int in 3:
+			var foot := seat+Vector3((0.177+j*0.071)*side,0.247,0.137)
+			shapes.box(root,foot,Vector3(0.06,0.16-j*0.025,0.27),gold)
+		for i: int in 7:
+			var pin := seat+Vector3(side*(0.292+i*0.198),0.851+i*0.098,0)
+			var length := 0.47 if i<3 else 0.68-0.107*(i-3)
+			shapes.box(root,pin-Vector3.UP*length*0.5,Vector3(0.161,length,0.18),bronze)
+			shapes.box(root,pin,Vector3(0.224,0.164,0.25),gold)
+			shapes.box(root,pin+Vector3.UP*0.087,Vector3(0.197,0.032,0.15),shine)
+			for front: float in [-1.0,1.0]:
+				var barb := pin+Vector3(0,-length*0.47,0.096*front)
+				shapes.box(root,barb,Vector3(0.083,length*0.74,0.064),gold)
 
 
 ## Iron saddles grip the ridge. The terminal plates carry a small gilt
@@ -527,5 +669,19 @@ func _ridge_vent(h: float, span: float) -> void:
 			var centre := seat+Vector3(0,1.26-0.135*course,(course+0.5)*0.32*side)
 			shapes.box(root,centre,Vector3(span+0.56,0.16,0.32),rim)
 			for j: int in count:
-				shapes.box(root,centre+Vector3((j+0.5-count*0.5)*pitch,0.11,0),Vector3(pitch*0.90,0.08,0.32),cap)
+				var at := centre+Vector3((j+0.5-count*0.5)*pitch,0.11,0)
+				var tone := cap
+				if material=="iron_sheet":
+					# Soot is thickest above the central louvres. Two iron
+					# straps hold the hood down across all three courses.
+					var mark := Shapes.place_seed(j,course,int(side))
+					var soot := 0.37*(1.0-absf(at.x)/span*1.8)
+					tone = shapes.color(_tile(mark,at)).darkened(soot).to_html(false)
+					if mini(j,count-1-j)==count/5:
+						var steel := String(data.get("iron","2e2927"))
+						shapes.box(root,at+Vector3.UP*0.019,Vector3(0.17,0.164,0.352),steel)
+						shapes.box(root,at+Vector3.UP*0.12,Vector3(0.093,0.059,0.098),cap)
+						if course==0 and side>0:
+							shapes.box(root,seat+Vector3(at.x,1.45,0),Vector3(0.17,0.234,0.31),steel)
+				shapes.box(root,at,Vector3(pitch*0.90,0.08,0.32),tone)
 	shapes.box(root,seat+Vector3.UP*1.44,Vector3(span+0.68,0.18,0.25),rim)

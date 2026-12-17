@@ -3087,7 +3087,7 @@ msgstr ""
 #. native.npc.palace_steward title
 #. native.npc.palace_soldier title
 #. native.npc.huaiyang_rider title
-#: scenes/world/guanbei/guanbei_town.tscn data/guanbei/npcs.json
+#: scenes/world/guanbei/guanbei_town.tscn data/guanbei/npcs.json data/guanbei/voxel/town.json
 msgid "槐阳王府"
 msgstr ""
 
@@ -93179,7 +93179,15 @@ msgid "皮货"
 msgstr ""
 
 #: data/guanbei/voxel/town.json
+msgid "皮"
+msgstr ""
+
+#: data/guanbei/voxel/town.json
 msgid "马具"
+msgstr ""
+
+#: data/guanbei/voxel/town.json
+msgid "鞍"
 msgstr ""
 
 #: data/guanbei/voxel/worksite.json

@@ -4,6 +4,8 @@ extends RefCounted
 ## come from Furnishings; these reusable forms contain no region or gameplay logic.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
+var irons: Array[HotIron] = []
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -122,6 +124,11 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				s.box(root,Vector3((i-2)*w*0.105,0.68+(i%2)*0.07,d*0.12),Vector3(w*0.105,0.2+(i%2)*0.14,d*0.32),"ffb858")
 			_lamp(Vector3(0,1.0,d*0.39),"ff984c",1.4,2.2,8)
 		"anvil":
+			if data.get("horseshoe",false):
+				var iron := HotIron.new()
+				iron.build(s,root)
+				irons.append(iron)
+				return true
 			s.box(root,Vector3(0,0.37,0),Vector3(w*0.72,0.74,d*0.75),"64503a")
 			s.box(root,Vector3(0,0.84,0),Vector3(w*0.64,0.20,d*0.65),"424b4c")
 			s.box(root,Vector3(0,1.05,0),Vector3(w*0.36,0.32,d*0.45),"667274")

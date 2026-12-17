@@ -342,12 +342,12 @@ metadata/footprint = Vector2(32, 16)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(840, 1320)
-metadata/look = {"kind": "camel"}
+metadata/look = {"kind": "camel", "coat": "db9f59", "wool": "814022", "cloth": "ac3422", "load": true, "kneeling": true, "livestock": {"halter": "2f8589"}}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(840, 1400)
-metadata/look = {"kind": "camel", "rotation": 180}
+metadata/look = {"kind": "camel", "rotation": 180, "coat": "a95e33", "wool": "562e22", "cloth": "246978", "load": true, "kneeling": true, "livestock": {"halter": "d89032"}}
 metadata/footprint = Vector2(80, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
@@ -372,17 +372,17 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(528, 1376)
-metadata/look = {"kind": "cart", "cargo": "sacks"}
+metadata/look = {"kind": "cart", "cargo": "sacks", "colors": ["75402b", "995732", "512d22"], "tarp": "a43725", "trim": "eeaf4d", "packer": {"coat": "21676b", "pants": "4a3130", "skin": "b96f43", "accent": "e2a443", "hair_style": "short", "waist": "sash", "beard": "full", "headwear": "headscarf", "headwear_color": "e9b954", "extras": ["bracers"]}}
 metadata/footprint = Vector2(64, 96)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(624, 224)
-metadata/look = {"kind": "stone_blocks", "colors": ["8a8278", "9a9288", "7a7268"]}
+metadata/look = {"kind": "stone_blocks", "colors": ["8a8278", "9a9288", "7a7268"], "drum": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(768, 224)
-metadata/look = {"kind": "stone_blocks", "colors": ["8a8278", "9a9288", "7a7268"]}
+metadata/look = {"kind": "stone_blocks", "colors": ["8a8278", "9a9288", "7a7268"], "drum": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
@@ -397,7 +397,7 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 1008)
-metadata/look = {"kind": "whetstone"}
+metadata/look = {"kind": "anvil", "horseshoe": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
@@ -407,15 +407,15 @@ metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(832, 968)
-metadata/look = {"kind": "saw_horse", "rotation": 90}
+metadata/look = {"kind": "saw_horse", "rotation": 90, "saddles": ["ad2823"], "leather": "773521"}
 metadata/footprint = Vector2(32, 48)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 592)
-metadata/look = {"kind": "drying_rack", "rotation": 90}
+metadata/look = {"kind": "drying_rack", "rotation": 90, "pelts": ["f9e2b5", "a35f39"], "wood": "703e24"}
 metadata/footprint = Vector2(32, 64)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(832, 1024)
-metadata/look = {"kind": "sacks", "rotation": 90}
+metadata/look = {"kind": "saw_horse", "rotation": 90, "saddles": ["147a81", "cc5931"], "leather": "572923"}
 metadata/footprint = Vector2(32, 64)
