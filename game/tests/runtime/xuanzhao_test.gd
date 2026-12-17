@@ -228,7 +228,7 @@ func _walk(tree: SceneTree, session: WorldSessionController, stay: bool) -> void
 		_check(not ui.is_asking() and state.marks.has(GIVEN) == stay and _beads(session) == int(stay), "%s, night visit %d: one bead only for the one who stayed" % [option, visit + 1])
 		_set_phase(session, &"dawn")
 	if stay:
-		_check(_ask(map, nun).contains("字朝里戴"), "she remembers the gift")
+		_check(_ask(map, nun).contains("字得藏好"), "she remembers the gift")
 		await _round_trip(tree, session, "with the jade bead")
 
 
