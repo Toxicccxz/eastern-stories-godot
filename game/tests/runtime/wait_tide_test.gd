@@ -23,9 +23,9 @@ const MOON: StringName = &"wait_moon"
 const MOON_ACTION: StringName = &"perform.wait_moon"
 const MOON_KEY: StringName = &"perform/wait_moon"
 const MOON_MARK: String = "学了待月"
-const CAME: String = "潮落了空，$N按着的那一手到了"
+const CAME: String = "潮落了空，$N按着的那一拍到了"
 const STRUCK: String = "挨了这一下"
-const CAPPED: String = "已多过一手"
+const CAPPED: String = "已多过一拍"
 const XU: StringName = CombatSchoolSkeleton.EARN_HELD_BEAT
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -67,7 +67,7 @@ func _test_data() -> void:
 	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])), "鬼笠刀法 lists it; her mark its condition")
 	_check(skill.perform_number(PERFORM, "force") == 10 and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "10 force, one hand")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.begins_with("使出「待潮」：") and tip.contains("按刀") and tip.contains("这一回合就到") and tip.contains("每回合最多多一手") and tip.contains("用 10 点内力"), "its button says what it does and costs: %s" % tip)
+	_check(tip.begins_with("使出「待潮」：") and tip.contains("按刀") and tip.contains("这一回合就到") and tip.contains("每回合最多多一拍") and tip.contains("用 10 点内力"), "its button says what it does and costs: %s" % tip)
 	var line: String = (perform as WaitTidePerform)._guard_line()
 	_check(line.contains("等潮") and (perform as WaitTidePerform)._short_line().contains("「待潮」"), "its own lines")
 	# Out of a fight the file refuses, nothing spent.
@@ -99,7 +99,7 @@ func _test_missed_blow_brings_it_now() -> void:
 	_run_round(f)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(not _any_landed(f, ENEMY), "the enemy's moves missed")
-	_check(beats.earned == ([XU] as Array[StringName]) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, CAME) and _logged(f, "抢得一手（蓄）"), "a move that missed brought the held hand this round (蓄): %s" % [beats.earned])
+	_check(beats.earned == ([XU] as Array[StringName]) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, CAME) and _logged(f, "抢得一拍（蓄）"), "a move that missed brought the held hand this round (蓄): %s" % [beats.earned])
 	_check(f.scheduler.held_hand_round(PLAYER) == round and not f.scheduler._tide.has(PLAYER), "the hand came in that round; the 守 is down") # TEST-ONLY
 	_run_round(f)
 	_check(f.scheduler.round_beats_of(PLAYER).earned.is_empty() and f.scheduler.earned_count(PLAYER) == 1, "the round after: no second hand for it: %s" % [f.scheduler.round_beats_of(PLAYER).earned])
@@ -274,7 +274,7 @@ func _test_moon() -> void:
 	_check(f.bindings[0].state.recovery.inner_force.current == force - 10, "「待潮」's 10 force spent (%d → %d)" % [force, f.bindings[0].state.recovery.inner_force.current])
 	_check(f.scheduler.hold_reason(f.bindings) == "已按刀", "the round's 按刀, as 「待潮」's")
 	_run_round(f)
-	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一手（蓄）"), "a move that missed brought the held hand this round, as 「待潮」's: %d" % f.scheduler.earned_count(PLAYER))
+	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一拍（蓄）"), "a move that missed brought the held hand this round, as 「待潮」's: %d" % f.scheduler.earned_count(PLAYER))
 
 
 func _run_round(f: Fixtures.SchedulerFixture) -> void:

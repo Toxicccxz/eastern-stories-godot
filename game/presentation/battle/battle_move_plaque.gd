@@ -4,9 +4,9 @@ extends Button
 ## 战斗观感 C (DECISIONS「战斗观感 C」): a move's button on the fight's panel, drawn by itself as
 ## a plaque of dark wood with its corners cut — its place, its size and what pressing it does
 ## are the panel's and never change:
-## - its tag is a square seal in its corner;
+## - the tag colours its face, with a small mark in its corner;
 ## - pointed at (hovered or focused): it rises a little, its edge turns gold with a glint running
-##   round it once, the seal grows, ink of the tag's colour washes in behind the name and a brush
+##   round it once, the mark brightens, ink of the tag's colour washes in behind the name and a brush
 ##   line is drawn under it;
 ## - pressed: it sinks, a white light crosses it and ink is thrown from it; while its plaque flies
 ##   to the strip (BattleBeatFill) it is the hollow the plaque left, the plaque set back as the
@@ -15,21 +15,18 @@ extends Button
 ##   target's opening (a cold 怕 when the opening beats it).
 ## Presentation only: a verdict is shown for the one button pointed at, never for the others.
 
-const WOOD := Color("3d2b1f")
-const WOOD_GRAIN := Color("2a1c13")
-const WOOD_FOOT := Color("1c120c")
-const WOOD_LIGHT := Color("6a4f36")
-const WOOD_SHORT := Color("2d2824")
-const HOLLOW := Color("150e0a")
-const LACQUER := Color("6e2519")
-const EDGE := Color("9a7840")
-const EDGE_LIT := Color("e8b34b")
+const WOOD := UiPalette.BUTTON_SIDE
+const WOOD_FOOT := UiPalette.EBONY_SIDE
+const WOOD_SHORT := UiPalette.EBONY
+const HOLLOW := UiPalette.OUTLINE
+const LACQUER := UiPalette.LACQUER
+const EDGE := UiPalette.BUTTON_BRASS
+const EDGE_LIT := UiPalette.LANTERN
 const EDGE_COLD := Color("7f8a93")
 const VERMILION := Color("d43a1f")
 const FEAR := Color("6f8496")
 const WHITE_LIGHT := Color("fff4dc")
-const CUT: float = 6.0
-const SEAL: float = 15.0
+const CUT: float = 5.0
 const SEAL_LIT: float = 18.0
 const STAMP: float = 22.0
 const RISE: float = 2.0
@@ -42,6 +39,7 @@ const INK_DOTS: int = 9
 
 var tag: StringName = CombatMoveTags.NONE
 var tag_colour: Color = UiPalette.MUTED
+var number: int = 0
 ## The price cannot be paid or the school locks it (the panel says why in its sub line).
 var short: bool = false:
 	set(value):
@@ -58,6 +56,13 @@ var chosen: bool = false:
 			queue_redraw()
 ## 1 its tag beats the target's opening, -1 the opening beats it, 0 neither (or not pointed at).
 var verdict: int = 0
+## Mouse and keyboard can point at different buttons. Only one preview gets the gold edge.
+var another_pointed: bool = false:
+	set(value):
+		if another_pointed != value:
+			another_pointed = value
+			if has_focus() or is_hovered():
+				_wake()
 var _pointed: bool = false
 var _hover: float = 0.0
 var _glint: float = 1.0
@@ -77,8 +82,8 @@ var _font: Font
 
 
 ## Dressed for a move of `p_tag` (its colour `colour`); `lines` holds its name and its sub line,
-## `ridge` the theme look's bar of the tag's colour (the seal stands for it). `grain` varies the
-## wood.
+## `ridge` the theme look's bar of the tag's colour (the mark stands for it). `grain` varies the
+## spray of ink when the move is pressed.
 func dress(p_tag: StringName, colour: Color, lines: Control, ridge: Control, grain: int) -> void:
 	tag = p_tag
 	tag_colour = colour
@@ -143,12 +148,9 @@ static func _board(body: Color, edge: Color, width: int) -> StyleBoxFlat:
 	board.border_color = edge
 	board.set_border_width_all(width)
 	# A radius of one step is a cut corner.
-	board.set_corner_radius_all(5)
+	board.set_corner_radius_all(6)
 	board.corner_detail = 1
 	board.anti_aliasing = false
-	board.shadow_color = Color(WOOD_FOOT, 0.9)
-	board.shadow_size = 1
-	board.shadow_offset = Vector2(0, 2)
 	board.content_margin_left = 8.0
 	board.content_margin_right = 8.0
 	board.content_margin_top = 4.0
@@ -156,19 +158,20 @@ static func _board(body: Color, edge: Color, width: int) -> StyleBoxFlat:
 	return board
 
 
-## The lines' room beside the seal (after the panel has fitted the button: compact or not).
+## The lines' room beside the corner mark (after the panel has fitted the button: compact or not).
 func fit() -> void:
 	if _lines == null:
 		return
 	compact = custom_minimum_size.y < 50.0
-	_lines.offset_left = (9.0 if compact else SEAL) + 6.0
+	_lines.offset_left = 4.0 if compact else 6.0
 	queue_redraw()
 
 
 ## Pointed at (hovered or focused), with what its tag does to the target's opening.
 func point(p_verdict: int) -> void:
-	if not _pointed or verdict != p_verdict:
-		_stamp = 0.0 if p_verdict != 0 else 1.0
+	if _pointed and verdict == p_verdict:
+		return
+	_stamp = 0.0 if p_verdict != 0 else 1.0
 	if not _pointed:
 		_glint = 0.0
 	_pointed = true
@@ -220,7 +223,7 @@ func _wake() -> void:
 
 
 func _lit() -> bool:
-	return _pointed or is_hovered() or has_focus()
+	return not another_pointed and (_pointed or is_hovered() or has_focus())
 
 
 func _process(delta: float) -> void:
@@ -278,7 +281,7 @@ static func _closed(points: PackedVector2Array) -> PackedVector2Array:
 func _edge_colour() -> Color:
 	if verdict < 0:
 		return EDGE_COLD
-	var lit: Color = EDGE.lerp(EDGE_LIT, _hover)
+	var lit: Color = EDGE.lerp(tag_colour, 0.18).lerp(EDGE_LIT, _hover)
 	return lit.darkened(0.35) if short and _hover <= 0.0 else lit
 
 
@@ -304,32 +307,15 @@ func _draw() -> void:
 	# What it stands over: darker the higher it has risen.
 	if _hover > 0.0 and not short:
 		draw_colored_polygon(cut_box(Rect2(box.position + Vector2(1, 3), box.size), cut, cut), Color(0, 0, 0, 0.45 * _hover))
-	draw_colored_polygon(shape, body)
-	# Its foot in shadow: a thick board, not a flat tile.
-	draw_colored_polygon(PackedVector2Array([Vector2(box.position.x + 1.0, box.end.y - cut - 3.0), Vector2(box.end.x - 1.0, box.end.y - cut - 3.0), Vector2(box.end.x - 1.0, box.end.y - cut), Vector2(box.end.x - cut, box.end.y - 1.0), Vector2(box.position.x + cut, box.end.y - 1.0), Vector2(box.position.x + 1.0, box.end.y - cut)]), WOOD_FOOT.lerp(body, 0.35))
-	# Ink of the tag's colour washing in from the seal while it is pointed at.
-	if _hover > 0.0 and not short and away <= 0.0:
-		var reach: float = box.size.x * (0.35 + 0.65 * _hover)
-		var ink := Color(tag_colour, 0.42 * _hover)
-		draw_polygon(
-			PackedVector2Array([Vector2(box.position.x + 1.0, box.position.y + cut), Vector2(box.position.x + reach, box.position.y + 2.0), Vector2(box.position.x + reach, box.end.y - 4.0), Vector2(box.position.x + 1.0, box.end.y - cut)]),
-			PackedColorArray([ink, Color(ink, 0.0), Color(ink, 0.0), ink]))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _grain
-	for grain: int in 2:
-		var y: float = roundf(box.position.y + box.size.y * (0.34 + 0.36 * float(grain))) + float(rng.randi_range(-2, 2))
-		var from: float = box.position.x + cut + float(rng.randi_range(2, 14))
-		var to: float = box.end.x - cut - float(rng.randi_range(2, 18))
-		var gap: float = from + (to - from) * rng.randf_range(0.3, 0.7)
-		draw_line(Vector2(from, y), Vector2(gap - 3.0, y), WOOD_GRAIN.lerp(body, 0.3), 1.0)
-		draw_line(Vector2(gap + 3.0, y + 1.0), Vector2(to, y + 1.0), WOOD_GRAIN.lerp(body, 0.3), 1.0)
-	if away > 0.0:
-		# The hollow the plaque left: its top edge in shadow.
-		draw_rect(Rect2(box.position + Vector2(cut, 1), Vector2(box.size.x - cut * 2.0, 5.0)), Color(0, 0, 0, 0.6 * away))
-	else:
-		draw_line(Vector2(box.position.x + cut, box.position.y + 1.5), Vector2(box.end.x - cut, box.position.y + 1.5), WOOD_LIGHT.lerp(body, 0.5 if short else 0.0), 1.0)
-	var edge: Color = _edge_colour().lerp(WOOD_GRAIN, 0.7 * away)
-	if short and has_focus():
+	# Dark polished wood, the grain catching warm light when lifted.
+	var wash: float = 0.0 if short or chosen or button_pressed else (0.35 + 0.55 * _hover) * (1.0 - away)
+	var light: Color = body.lerp(UiPalette.PLANK, wash)
+	var middle: Color = body.lerp(UiPalette.WOOD, wash * 0.48)
+	var foot: Color = body.lerp(WOOD_FOOT, 0.35)
+	draw_polygon(shape, PackedColorArray([light, middle, middle, foot, foot, body, body, light]))
+	_draw_grain(box, away)
+	var edge: Color = _edge_colour().lerp(WOOD_FOOT, 0.7 * away)
+	if short and has_focus() and not another_pointed:
 		for index: int in shape.size():
 			draw_dashed_line(shape[index], shape[(index + 1) % shape.size()], EDGE_LIT, 1.0, 4.0)
 	else:
@@ -339,7 +325,7 @@ func _draw() -> void:
 		draw_polyline(_closed(cut_box(box.grow(-3.0), maxf(cut - 2.0, 1.0), maxf(cut - 2.0, 1.0))), Color(VERMILION, minf(1.0, _stamp * 2.0) * breath), 1.0)
 	if _glint < 1.0 and not short:
 		_draw_glint(shape)
-	_draw_corner_seal(box, away)
+	_draw_number(box, away)
 
 
 ## A glint running once round the edge as it is pointed at.
@@ -361,26 +347,28 @@ func _draw_glint(shape: PackedVector2Array) -> void:
 		walked += length
 
 
-## The tag's seal in the corner: larger, with a breath of its colour round it, while pointed at.
-func _draw_corner_seal(plaque: Rect2, away: float) -> void:
-	var colour: Color = tag_colour if not tag.is_empty() else tag_colour.darkened(0.3)
-	if short:
-		colour = colour.lerp(Color(0.35, 0.33, 0.31), 0.6)
-	colour = Color(colour, 1.0 - 0.8 * away)
-	var at: Vector2 = plaque.position + Vector2(3, 3)
-	if compact:
-		draw_rect(Rect2(at, Vector2(7, 7)), colour)
+func _draw_grain(box: Rect2, away: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _grain
+	for n: int in 18:
+		var y: float = box.position.y + floorf(rng.randf_range(3, box.size.y - 3))
+		var x: float = rng.randf_range(box.position.x + CUT, box.end.x - CUT * 2)
+		var reach: float = minf(box.end.x - CUT, x + rng.randf_range(5.0, box.size.x * 0.6))
+		draw_line(Vector2(x, y), Vector2(reach, y), Color(UiPalette.PLANK if n % 2 else HOLLOW, 0.16 * (1.0 - away)))
+	draw_line(box.position + Vector2(CUT, 2), Vector2(box.end.x - CUT, box.position.y + 2), Color(EDGE_LIT, (0.2 + 0.28 * _hover) * (1.0 - away)))
+
+
+## The little number is next to the cost, leaving the full width for long move names.
+func _draw_number(box: Rect2, away: float) -> void:
+	if number <= 0 or _font == null or box.size.x < 60:
 		return
-	var side: float = lerpf(SEAL, SEAL_LIT, _hover)
-	var box := Rect2(at, Vector2(side, side))
-	if _hover > 0.0:
-		draw_rect(box.grow(3.0), Color(colour, 0.25 * _hover * colour.a))
-	draw_rect(box, colour)
-	draw_rect(box, Color(colour.lightened(0.3), colour.a), false, 1.0)
-	var glyph: String = CombatMoveTags.label(tag)
-	var wide: float = _font.get_string_size(glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	if wide <= side:
-		draw_string(_font, box.get_center() + Vector2(-wide * 0.5, 4.5), glyph, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.LIGHT_TEXT, colour.a))
+	var alpha: float = (0.5 if short else 1.0) * (1.0 - away)
+	var centre := Vector2(box.position.x + (10 if compact else 13), box.end.y - (9 if compact else 12))
+	var tile := Rect2(centre - Vector2(6, 7), Vector2(12, 14))
+	draw_rect(tile, Color(HOLLOW, 0.72 * alpha))
+	draw_rect(tile, Color(EDGE, 0.66 * alpha), false, 1.0)
+	var wide: float = _font.get_string_size(str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(_font, centre + Vector2(-wide * 0.5, 4), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.BUTTON_GOLD, alpha))
 
 
 ## Over its lines: the brush line under the name, the light as it is pressed.
@@ -434,7 +422,7 @@ func _stamp_square(box: Rect2) -> void:
 	var word: String = tr("克") if verdict > 0 else tr("怕")
 	var word_wide: float = _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.text_size(18)).x
 	var wide: float = maxf(STAMP, word_wide + 6.0)
-	var centre := Vector2(box.size.x - wide * 0.5 + 8.0, STAMP * 0.5 - 10.0 if verdict > 0 else box.size.y - STAMP * 0.5 + 7.0)
+	var centre := Vector2(box.size.x - wide * 0.5 + 4.0, STAMP * 0.5 - 10.0 if verdict > 0 else box.size.y - STAMP * 0.5 + 1.0)
 	var grown: float = lerpf(1.45, 1.0, ease(_stamp, 0.35))
 	var colour: Color = VERMILION if verdict > 0 else FEAR
 	var shown: float = minf(1.0, _stamp * 3.0)

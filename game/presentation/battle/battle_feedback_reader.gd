@@ -270,7 +270,7 @@ static func _target(event: CombatEncounterEvent, projection: BattlePresentationP
 	var lines: Array[BattleNarrationLine] = []
 	if event.actor_id == projection.player_id and not event.current_target_id.is_empty() and not event.previous_target_id.is_empty():
 		lines.append(BattleNarrationLine.new(
-			TranslationServer.translate("你把目标转向%s。") % TranslationServer.translate(projection.display_name(event.current_target_id))
+			TranslationServer.translate("你把目标转向%s。") % projection.fighter_name(event.current_target_id)
 		))
 	return lines
 

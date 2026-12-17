@@ -32,8 +32,7 @@ const FLIPS: int = 3
 const STAMP_FROM: float = 1.7
 const STAMP_SHARE: float = 0.07
 const INK_DOTS: int = 14
-const WOOD := Color("b07a44")
-const WOOD_SIDE := Color("6a4324")
+const WOOD_SIDE := UiPalette.EBONY_SIDE
 const TEXT := Color("f5e6c8")
 const FREE_LINE := Color(0.95, 0.85, 0.65, 0.35)
 
@@ -52,10 +51,10 @@ func _ready() -> void:
 ## The plaque leaves `from` (the pressed button) and is stamped onto `to` (its slot or slots),
 ## both in this control's space, in `colour` with `glyph`, the move's name `title` on it, over
 ## `seconds`. False (and nothing shown) for no time.
-func play(from: Rect2, to: Rect2, colour: Color, glyph: String, seconds: float, title: String = "") -> bool:
+func play(from: Rect2, to: Rect2, colour: Color, glyph: String, seconds: float, title: String = "", count: int = 1) -> bool:
 	if seconds <= 0.0 or to.size == Vector2.ZERO:
 		return false
-	_plays.append({"from": from, "to": to, "colour": colour, "glyph": glyph, "title": title, "t": 0.0, "seconds": seconds, "landed": false, "seed": hash(title) + _plays.size()})
+	_plays.append({"from": from, "to": to, "count": count, "colour": colour, "glyph": glyph, "title": title, "t": 0.0, "seconds": seconds, "landed": false, "seed": hash(title) + _plays.size()})
 	set_process(true)
 	queue_redraw()
 	return true
@@ -159,10 +158,22 @@ func _draw() -> void:
 
 
 ## The slot as it was (free): the strip already holds the move underneath.
-func _draw_free(to: Rect2) -> void:
-	draw_rect(Rect2(to.position + Vector2(0, 2), to.size), WOOD_SIDE)
-	draw_rect(to, WOOD)
-	draw_rect(Rect2(to.position + Vector2(3, 3), to.size - Vector2(6, 6)), FREE_LINE, false, 1.0)
+func _draw_free(to: Rect2, colour: Color) -> void:
+	var cut: float = minf(7.0, to.size.y * 0.15)
+	draw_colored_polygon(BattleMovePlaque.cut_box(to, cut, cut), WOOD_SIDE.lerp(colour, 0.32))
+	var border: PackedVector2Array = BattleMovePlaque.cut_box(to.grow(-3), cut - 1, cut - 1)
+	border.append(border[0])
+	draw_polyline(border, FREE_LINE)
+
+
+## A fleck of gold with a narrow white core. The arm along the stroke is the longer one.
+func _spark(at: Vector2, axis: Vector2, radius: float, alpha: float) -> void:
+	var along: Vector2 = axis * radius
+	var across: Vector2 = axis.orthogonal() * radius * 0.48
+	var tip: Color = Color(UiPalette.BUTTON_GOLD, 0.85 * alpha)
+	draw_line(at - along, at + along, tip, 1.5)
+	draw_line(at - across, at + across, tip, 1.5)
+	draw_circle(at, minf(radius * 0.25, 2.0), Color(BattleMovePlaque.WHITE_LIGHT, alpha))
 
 
 func _draw_flight(entry: Dictionary) -> void:
@@ -170,10 +181,24 @@ func _draw_flight(entry: Dictionary) -> void:
 	var from: Rect2 = entry["from"]
 	var to: Rect2 = entry["to"]
 	var colour: Color = entry["colour"]
-	_draw_free(to)
+	_draw_free(to, colour)
 	# The slot calls for it: a rim that closes in as the plaque nears.
 	var near: float = flight(t)
-	draw_rect(to.grow(8.0 * (1.0 - near)), Color(colour.lightened(0.4), 0.25 + 0.5 * near), false, 2.0)
+	var inset: float = 8.0 * (1.0 - near)
+	var rim: PackedVector2Array = BattleMovePlaque.cut_box(to.grow(inset), 8, 8)
+	rim.append(rim[0])
+	draw_polyline(rim, Color(colour.lightened(0.4), 0.25 + 0.5 * near), 2.0)
+	# Two flecks chase the corners of the receiving slot. A two-beat move leaves
+	# two lozenges in the well until the whole plaque lands across them.
+	var count: int = int(entry["count"])
+	for i: int in count:
+		var centre := Vector2(to.position.x + to.size.x * (i + 0.5) / count, to.get_center().y)
+		var r: float = 5.0 + 3.0 * near
+		draw_colored_polygon(PackedVector2Array([centre + Vector2.UP * r, centre + Vector2.RIGHT * r, centre + Vector2.DOWN * r, centre + Vector2.LEFT * r]), UiPalette.BUTTON_GOLD)
+	for i: int in [0, 4]:
+		var progress: float = 4.0 * t / TRAVEL
+		var corner: int = i + floori(progress)
+		_spark(rim[corner].lerp(rim[corner + 1], fmod(progress, 1.0)), Vector2.RIGHT, 7.0, 1.0)
 	# The brush stroke it leaves from the button: thick behind the plaque, thinning to nothing.
 	if t > LIFT:
 		var steps: int = 14
@@ -182,13 +207,18 @@ func _draw_flight(entry: Dictionary) -> void:
 			var back: float = maxf(LIFT, t - (t - LIFT) * 0.75 * float(n) / float(steps))
 			var at: Vector2 = plaque_at(from, to, back).get_center()
 			var thin: float = 1.0 - float(n) / float(steps + 1)
-			draw_line(last, at, Color(colour.darkened(0.1), 0.85 * thin), maxf(2.0, to.size.y * 0.7 * thin))
+			draw_line(last, at, Color(colour.lightened(0.12), 0.85 * thin), maxf(2.0, to.size.y * 0.7 * thin))
 			draw_line(last, at, Color(BattleMovePlaque.WHITE_LIGHT, 0.55 * thin), maxf(1.0, 3.0 * thin))
+			# Splintering brush hairs at the sides of the main arc.
+			var splay: float = sin(PI * thin) * to.size.y * 0.68
+			var side: Vector2 = (at - last).normalized().orthogonal() * splay
+			draw_line(last + side, at + side, Color(UiPalette.BUTTON_GOLD, 0.78 * thin), 2.0)
+			draw_line(last - side * 0.65, at - side * 0.65, Color(colour.lightened(0.48), 0.8 * thin), 1.5)
 			last = at
 		# Ink shaken off the stroke.
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(entry["seed"])
-		for n: int in 12:
+		for n: int in 24:
 			var born: float = rng.randf_range(LIFT, TRAVEL)
 			var drift := Vector2(rng.randf_range(-18.0, 18.0), rng.randf_range(6.0, 30.0))
 			var side: float = rng.randf_range(3.0, 6.0)
@@ -196,7 +226,10 @@ func _draw_flight(entry: Dictionary) -> void:
 				continue
 			var age: float = clampf((t - born) / 0.22, 0.0, 1.0)
 			var dot: Vector2 = plaque_at(from, to, born).get_center() + drift * age
-			draw_rect(Rect2(dot - Vector2(side, side) * 0.5, Vector2(side, side)), Color(colour.lightened(0.25), 0.8 * (1.0 - age)))
+			if n % 3 == 0:
+				_spark(dot, drift.normalized(), side * 1.5, 1.0 - age)
+			else:
+				draw_rect(Rect2(dot - Vector2(side, side) * 0.5, Vector2(side, side)), Color(colour.lightened(0.25), 0.8 * (1.0 - age)))
 	for n: int in range(AFTERIMAGES, 0, -1):
 		var behind: float = maxf(0.0, t - 0.035 * n)
 		_draw_plaque(plaque_at(from, to, behind), tilt_at(from, to, behind), turn_at(behind), colour, 0.16 * (AFTERIMAGES + 1 - n), turned_over(behind), sin(flight(behind) * PI), "", "")
@@ -268,7 +301,7 @@ func _draw_stamp(entry: Dictionary) -> void:
 	var centre: Vector2 = to.get_center()
 	# The groove gives under the blow.
 	var sunk := Vector2(0, 3.0 * left * left)
-	_draw_free(to)
+	_draw_free(to, colour)
 	# Ink thrown outward from under it.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(entry["seed"])
@@ -282,7 +315,10 @@ func _draw_stamp(entry: Dictionary) -> void:
 		var ink: Color = colour.lightened(0.15) if n % 3 > 0 else BattleMovePlaque.WHITE_LIGHT
 		# A streak from under the slot to the drop at its end.
 		draw_line(near.lerp(dot, 0.45), dot, Color(ink, 0.7 * left), 2.0)
-		draw_rect(Rect2(dot - Vector2(side, side) * 0.5, Vector2(side, side)), Color(ink, left))
+		if n % 3 == 0:
+			_spark(dot, way, 2.4 * side, left)
+		else:
+			draw_rect(Rect2(dot - Vector2(side, side) * 0.5, Vector2(side, side)), Color(ink, left))
 	# The ring of light it throws.
 	if left > 0.0:
 		var ring: Rect2 = to.grow(4.0 + 22.0 * out)
@@ -293,9 +329,12 @@ func _draw_stamp(entry: Dictionary) -> void:
 	# The slot itself, struck in.
 	draw_set_transform(centre + sunk, 0.0, Vector2(grown, grown))
 	var local := Rect2(-to.size * 0.5, to.size)
-	draw_rect(Rect2(local.position + Vector2(0, 2), local.size), WOOD_SIDE)
-	draw_rect(local, colour.lerp(BattleMovePlaque.WHITE_LIGHT, 0.75 * left * left))
-	draw_rect(local.grow(-2.0), Color(TEXT, 0.35 + 0.4 * left), false, 1.0)
+	var bevel: float = minf(7.0, local.size.y * 0.15)
+	draw_colored_polygon(BattleMovePlaque.cut_box(Rect2(local.position + Vector2(0, 2), local.size), bevel, bevel), WOOD_SIDE)
+	draw_colored_polygon(BattleMovePlaque.cut_box(local, bevel, bevel), colour.lerp(BattleMovePlaque.WHITE_LIGHT, 0.75 * left * left))
+	var contour: PackedVector2Array = BattleMovePlaque.cut_box(local.grow(-2.0), bevel, bevel)
+	contour.append(contour[0])
+	draw_polyline(contour, Color(TEXT, 0.35 + 0.4 * left), 1.0)
 	# The move's name while the strike lasts, then the tag's character.
 	var name_alpha: float = clampf(left * 2.2, 0.0, 1.0)
 	var named: bool = name_alpha > 0.0 and _draw_title(local, entry["title"], name_alpha)

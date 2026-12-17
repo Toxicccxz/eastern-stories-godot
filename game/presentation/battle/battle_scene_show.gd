@@ -125,6 +125,8 @@ const TEMPLATE_PLAIN: StringName = &"plain"
 ## 战斗观感 B: a blow landed with weight on `line`'s target (`power` by what landed: battle_stage.json
 ## impact.burst.powers; `fatal` a felling blow) — the panel draws its burst over the scene.
 signal impact(line: BattleNarrationLine, power: float, fatal: bool)
+## Ordinary hits, dodges and parries at the moving figure, including fighters off the side panels.
+signal contact(line: BattleNarrationLine, at: Vector2, direction: Vector2, seconds: float)
 var view: WorldVoxelView
 ## The strip's pace over the feel's seconds (1: 手动; the 快 share under 自动).
 var pace: float = 1.0
@@ -142,13 +144,15 @@ var _guards: Dictionary[StringName, String] = {}
 ## 战斗绝招: each fighter's school (the skill; &"" none), and whether the camera is pushed in for
 ## a special now.
 var _schools: Dictionary[StringName, StringName] = {}
+## Each new special opens a fresh chance for one close-up, on its first hit.
+var _special_hits: Dictionary[StringName, bool] = {}
 var _pushed: bool = false
 ## 战斗观感 B: whether the camera is punched in for a blow now (both are the view's nudge: a share
 ## on top of wherever the fight's frame holds it).
-var _punched: bool = false
+var _punch_power: float = 0.0
 var _punch_tween: Tween
 var _rush_tweens: Array[Tween] = []
-## 战斗观感 B: a felling blow slows the show for a moment — the pace every tween of it runs at now,
+## A special or a felling blow slows this show for a moment — the pace every tween of it runs at now,
 ## the tweens made (those still running), and the one tween that keeps real time to end it.
 var _slow: float = 1.0
 var _made: Array[Tween] = []
@@ -179,6 +183,9 @@ var _effects: Array[Node3D] = []
 ## 战斗运功: the waits before one an art reaches flinches (its own tweens: the reel and the lurch
 ## keep theirs).
 var _art_tweens: Array[Tween] = []
+## The next blow can interrupt the same fighter's step before contact in a crowded round.
+## Keep the short waits separate so each result can still be seen.
+var _contact_tweens: Array[Tween] = []
 var _effect_tweens: Dictionary[Node3D, Tween] = {}
 var _earned_shown: bool = false
 var _final_zoomed: bool = false
@@ -235,10 +242,15 @@ func end() -> void:
 		if tween.is_valid():
 			tween.kill()
 	_art_tweens.clear()
+	for tween: Tween in _contact_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_contact_tweens.clear()
 	_falling.clear()
 	_felled.clear()
 	stage = null
 	_schools.clear()
+	_special_hits.clear()
 	if _push_tween != null and _push_tween.is_valid():
 		_push_tween.kill()
 	_pushed = false
@@ -253,11 +265,9 @@ func end() -> void:
 		view.shake(0.0, 0.0)
 	if _punch_tween != null and _punch_tween.is_valid():
 		_punch_tween.kill()
-	_punched = false
-	# A staged camera's nudge goes back with it (WorldVoxelView.unstage()).
-	if view != null and is_instance_valid(view) and not view.staged:
-		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds))
+	_punch_power = 0.0
 	if view != null and is_instance_valid(view):
+		view.nudge(1.0, _seconds(_feel().battle_zoom_seconds))
 		view.release_falls()
 	for id: StringName in _rest.keys():
 		var model: Node3D = _model(id)
@@ -271,10 +281,12 @@ func end() -> void:
 	_knock.clear()
 	_wound_up.clear()
 	_go_home.clear()
-	for effect: Node3D in _effects:
-		var tween: Tween = _effect_tweens.get(effect)
+	# An effect parented to a fighter can disappear before the closing hold ends.
+	# Never query the typed dictionary with an already freed key.
+	for tween: Tween in _effect_tweens.values():
 		if tween != null and tween.is_valid():
 			tween.kill()
+	for effect: Node3D in _effects:
 		if is_instance_valid(effect):
 			effect.queue_free()
 	_effects.clear()
@@ -378,6 +390,8 @@ func _gather(id: StringName, model: Node3D, seconds: float) -> void:
 func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 	if view == null:
 		return
+	if line.is_special:
+		_special_hits.erase(line.actor_id)
 	if line.cue == BattleNarrationLine.CUE_EARNED:
 		_earned(line.actor_id)
 		return
@@ -402,16 +416,14 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 	var direction: Vector3 = _direction(me, you)
 	var template: StringName = template_of(line.tag)
 	var landed: bool = line.outcome == CombatAttackResult.Outcome.HIT
+	fatal = fatal and landed
 	var stop: float = _seconds(_feel().hit_stop_seconds) if landed and (template == TEMPLATE_HEAVY or line.in_special or fatal) else 0.0
 	if template == TEMPLATE_HEAVY:
 		stop *= HEAVY_STOP
 	played.append([line.actor_id, template, line.outcome, stop > 0.0])
 	if played.size() > 64:
 		played.pop_front()
-	_blow_colour = trail_colour(line)
-	if line.in_special:
-		# A special's blow: its light in the school's colour.
-		_blow_colour = Color(_colour_of(line.actor_id, _blow_colour), _blow_colour.a)
+	_blow_colour = blow_colour(line)
 	_blow_target = line.target_id
 	_blow_outcome = line.outcome
 	_blow_fatal = fatal
@@ -419,6 +431,9 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 	# before left it: a beast still coming back leaps from its place all the same).
 	var stand: Vector3 = me.global_position - me.position + _stand(line.actor_id)
 	var apart: float = 0.0 if you == null else Vector2(you.global_position.x - stand.x, you.global_position.z - stand.z).length()
+	if apart > 0.01:
+		# A second strike may start before the previous lunge has come home.
+		direction = Vector3(you.global_position.x - stand.x, 0.0, you.global_position.z - stand.z) / apart
 	var impact: float = _attack(line.actor_id, me, direction, template, stop, line.in_special, motion_of(line.weapon_skill, template), apart)
 	if you != null and not line.target_id.is_empty():
 		_defend(line.target_id, you, direction, line, impact, stop)
@@ -436,11 +451,9 @@ func play_line(line: BattleNarrationLine, fatal: bool = false) -> void:
 		if landing > 0.0 and _seconds(_feel().scene_dust_seconds) > 0.0:
 			fall.tween_interval(landing)
 			fall.tween_callback(_dust_of.bind(line.target_id, 2.0))
-	if fatal and not _final_zoomed:
+	if fatal and not _final_zoomed and not view.staged:
 		_final_zoomed = true
-		# A staged camera is the frame's: the felling blow's punch-in holds it near instead (_burst()).
-		if not view.staged:
-			_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
+		_zoom(minf(ZOOM_FINAL, view.zoom() - FINAL_PUSH))
 
 
 ## The template a move's tag plays.
@@ -466,6 +479,21 @@ static func motion_of(weapon_skill: StringName, template: StringName) -> String:
 	return motion
 
 
+## Stop at arm's length instead of swinging at empty air. Never rush across the whole
+## formation or through an opponent already in close. A throw keeps its small step.
+static func _advance(template: StringName, motion: String, apart: float, special: bool) -> float:
+	var step: float = STEP_SPECIAL if special else STEP_PLAIN
+	if template == TEMPLATE_QUICK:
+		step = STEP_QUICK
+	elif template == TEMPLATE_HEAVY:
+		step = STEP_HEAVY
+	if motion == "thrown" or apart <= 0.0:
+		return step
+	var data: Dictionary = _impact("advance")
+	var gap: float = float(data.get("special" if special else String(template), 1.0))
+	return clampf(apart - gap, 0.0, float(data.get("reach", step)))
+
+
 ## The attacker's step by `template`; returns when its blow lands (seconds from now). 战斗肢体:
 ## its arm swings by `motion` with the step; a beast leaps.
 func _attack(id: StringName, model: Node3D, direction: Vector3, template: StringName, stop: float, special: bool, motion: String = "fist", apart: float = 0.0) -> float:
@@ -485,6 +513,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 	var tween: Tween = _tween(id)
 	var impact: float = 0.0
 	var pounce: float = float(model.get_meta("pounce", 0.0))
+	var reach: float = _advance(template, motion, apart, special)
 	# Where a beast's leap comes down (INF: no leap).
 	var landing := Vector3.INF
 	var wound: bool = _wound_up.get(id, false)
@@ -497,7 +526,7 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 				_leap(tween, model, landing, step, pounce * 0.6)
 				impact = step
 			else:
-				tween.tween_property(model, "position", home + direction * STEP_QUICK, step * QUICK_LUNGE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+				tween.tween_property(model, "position", home + direction * reach, step * QUICK_LUNGE).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
 				impact = step * QUICK_LUNGE
 		TEMPLATE_HEAVY:
 			if not wound and windup_seconds > 0.0:
@@ -515,35 +544,38 @@ func _attack(id: StringName, model: Node3D, direction: Vector3, template: String
 				_leap(tween, model, landing, step * 1.3, pounce * HEAVY_POUNCE)
 			else:
 				_rush_ghosts(id, model, lead_in, step * 1.3)
-				_together(tween).tween_property(model, "position", home + direction * STEP_HEAVY, step * 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+				_together(tween).tween_property(model, "position", home + direction * reach, step * 1.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 				tween.tween_property(model, "scale:y", 1.0, step * 1.3)
 				tween.tween_property(model, "rotation:x", LEAN, step * 1.3)
 			tween.set_parallel(false)
 			impact += step * 1.3
 		TEMPLATE_FEINT:
+			reach = STEP_FEINT * 0.5
 			_ghost(model)
 			tween.tween_property(model, "position", home + direction * STEP_FEINT * 0.5, step * 0.6).set_trans(Tween.TRANS_LINEAR)
 			tween.tween_property(model, "position", home + direction * STEP_FEINT * 0.5 + side * FEINT_SIDE, step * 0.5).set_ease(Tween.EASE_OUT)
 			impact = step * 0.6
 		TEMPLATE_GUARD:
+			reach = 0.0
 			_together(tween).tween_property(model, "scale:y", SINK, step).set_ease(Tween.EASE_OUT)
 			tween.tween_property(model, "rotation:x", -LEAN * 0.4, step).set_ease(Tween.EASE_OUT)
 			tween.set_parallel(false)
 			tween.tween_interval(step)
 			impact = step
 		_:
-			var reach: float = STEP_SPECIAL if special else STEP_PLAIN
 			if pounce > 0.0:
-				landing = home + direction * _beast_reach(reach, apart)
+				landing = home + direction * _beast_reach(STEP_SPECIAL if special else STEP_PLAIN, apart)
 				_leap(tween, model, landing, step, pounce)
 			else:
+				if special:
+					_rush_ghosts(id, model, lead_in, step)
 				tween.tween_property(model, "position", home + direction * reach, step).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 			impact = step
 	_wound_up.erase(id)
 	_swing(id, model, motion, template, wound, lead_in, impact - lead_in, stop, back)
 	if stop > 0.0:
 		# The hit-stop: held at the lunge's end, a 2 px shake across it.
-		var struck: Vector3 = landing if landing.is_finite() else home + direction * (STEP_HEAVY if template == TEMPLATE_HEAVY else STEP_PLAIN)
+		var struck: Vector3 = landing if landing.is_finite() else home + direction * reach
 		for shake: int in 2:
 			tween.tween_property(model, "position", struck + side * SHAKE, stop * 0.25)
 			tween.tween_property(model, "position", struck - side * SHAKE, stop * 0.25)
@@ -572,6 +604,22 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 		model.position = _stand(id)
 		return
 	_answer(id, model, line.outcome, impact, stop, step, back)
+	# A heavy, special or felling hit has its own burst during the stop.
+	var burst: bool = stop > 0.0 and line.outcome == CombatAttackResult.Outcome.HIT
+	if _seconds(feel.impact_burst_seconds) > 0.0 and (burst or is_instance_valid(view.camera)):
+		var arrival: Tween = _new_tween()
+		_contact_tweens = _contact_tweens.filter(func(waiting: Tween) -> bool: return waiting.is_valid())
+		_contact_tweens.append(arrival)
+		arrival.tween_interval(impact)
+		if burst:
+			var first: bool = line.in_special and not _special_hits.has(line.actor_id)
+			if first:
+				_special_hits[line.actor_id] = true
+			if _blow_fatal or first:
+				_approach(line, _blow_fatal, impact)
+			arrival.tween_callback(_burst.bind(line, _blow_fatal, stop, first))
+		else:
+			arrival.tween_callback(_contact.bind(line, direction))
 	var tween: Tween = _tween(id)
 	if impact > 0.0:
 		tween.tween_interval(impact)
@@ -586,7 +634,6 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 				tween.tween_callback(_motif.bind(id, line.actor_id, direction))
 			if stop > 0.0:
 				tween.tween_callback(_jolt_stage.bind(id, heavy))
-				tween.tween_callback(_burst.bind(line, _blow_fatal, stop))
 			var knocked: Vector3 = _knock.get(id, Vector3.ZERO) + direction * KNOCKBACK.get(line.ring, KNOCKBACK[0]) * (HEAVY_KNOCK if heavy else 1.0)
 			if knocked.length() > KNOCKBACK_CAP:
 				knocked = knocked.normalized() * KNOCKBACK_CAP
@@ -616,6 +663,27 @@ func _defend(id: StringName, model: Node3D, direction: Vector3, line: BattleNarr
 			tween.tween_property(model, "rotation:x", 0.0, back * 0.6)
 			tween.set_parallel(false)
 	tween.tween_callback(_done.bind(id))
+
+
+## Track the moving chest, not the actor's place in the formation, for both the camera
+## and the ink. A beast's centre is much lower than a person's.
+func contact_point(id: StringName) -> Vector3:
+	var model: Node3D = _model(id)
+	if model != null and model.is_inside_tree():
+		return model.global_position + Vector3.UP * (0.55 if model.has_meta("pounce") else 1.0)
+	if is_instance_valid(view) and view.actors.has(id):
+		var actor: Node3D = view.actors[id]
+		if is_instance_valid(actor) and actor.is_inside_tree():
+			return actor.global_position + Vector3.UP
+	return Vector3.INF
+
+
+func _contact(line: BattleNarrationLine, direction: Vector3) -> void:
+	var chest: Vector3 = contact_point(line.target_id)
+	if not chest.is_finite() or not is_instance_valid(view.camera) or not view.camera.is_inside_tree():
+		return
+	var at: Vector2 = view.camera.unproject_position(chest)
+	contact.emit(line, at, view.camera.unproject_position(chest + direction) - at, _seconds(_feel().impact_burst_seconds))
 
 
 ## A special's opening line: the attacker gathers (the crouch and lean) in a gold flash.
@@ -923,7 +991,7 @@ func _done(id: StringName) -> void:
 ## Whether a blow is still playing in the scene: a figure in its swing or its answer, the camera
 ## in for a blow or a special (战斗观感 B: the panel stays out of the way until it is over).
 func blows_playing() -> bool:
-	if _punched or _pushed:
+	if punched() or _pushed:
 		return true
 	for tween: Tween in _tweens.values():
 		if tween != null and tween.is_valid() and tween.is_running():
@@ -1148,11 +1216,17 @@ func special_gather(actor_id: StringName, seconds: float) -> void:
 		return
 	var colour: Color = _colour_of(actor_id, school_colour(&"default"))
 	_charge(model, seconds, colour)
+	if BattlePace.hit_flash:
+		var turn: Tween = _new_tween().set_parallel(true)
+		var breath: Node3D = BattleSchoolMotifs.gather(model, turn, colour, seconds)
+		_effects.append(breath)
+		_effect_tweens[breath] = turn
+		turn.chain().tween_callback(_drop_effect.bind(breath))
 	_flare_stage()
 	_light("SpecialLight", model.get_parent(), model.position + Vector3.UP * 1.3, colour, _special("light", {}), seconds * 1.4)
 	# A short moment (seen before, or under 自动) has no push: in and out so fast reads as a jerk.
 	if seconds >= _seconds(_feel().special_title_seconds) * float(_special("push_from", 0.5)):
-		_push(seconds)
+		_push(seconds, contact_point(actor_id))
 
 
 ## A light of `colour` under `parent` at `at` for `seconds`, up and down again (`data`: its
@@ -1186,15 +1260,18 @@ func _light_step(t: float, light: Variant, energy: float) -> void:
 
 ## The camera a little nearer for `seconds`, then back where it stood (not once the fight's
 ## last blow has drawn it in, nor while a push is under way).
-func _push(seconds: float) -> void:
+func _push(seconds: float, pivot: Vector3) -> void:
 	var share: float = float(_special("push", 0.94))
 	var ease: float = _seconds(_feel().battle_zoom_seconds)
 	if view == null or not is_instance_valid(view) or _final_zoomed or _pushed or ease <= 0.0 or share >= 1.0 or share <= 0.0:
 		return
-	_unpunch()
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	_punch_power = 0.0
 	_pushed = true
-	view.nudge(share, minf(ease, seconds * 0.4))
-	_push_tween = _new_tween()
+	view.nudge(share, minf(ease, seconds * 0.5), pivot)
+	# Use the same real seconds as the cut-in, even if the previous blow is still slowing.
+	_push_tween = create_tween()
 	_push_tween.tween_interval(seconds)
 	_push_tween.tween_callback(_push_back)
 
@@ -1507,7 +1584,7 @@ func _jolt_stage(id: StringName, heavy: bool) -> void:
 
 ## 战斗观感 B: the moment a blow lands with weight — the camera punches in and the map round the
 ## fight goes darker for the freeze and a little after, and the panel is told to draw its burst.
-func _burst(line: BattleNarrationLine, fatal: bool, stop: float) -> void:
+func _burst(line: BattleNarrationLine, fatal: bool, stop: float, first: bool) -> void:
 	var seconds: float = _seconds(_feel().impact_burst_seconds)
 	if seconds <= 0.0:
 		return
@@ -1517,8 +1594,13 @@ func _burst(line: BattleNarrationLine, fatal: bool, stop: float) -> void:
 	var base: BattleArena = _stage()
 	if base != null:
 		base.pulse(float(data.get("dark", 0.3)) * power, stop + seconds * 0.2, seconds * 0.7, float(data.get("close", 0.0)) * minf(power, 1.0))
-	# The felling blow's stays in until the fight's end gives the camera back.
-	_punch(lerpf(1.0, float(data.get("zoom", 0.85)), minf(power, 1.5)), stop + seconds * 0.25, -1.0 if fatal else seconds * 0.6)
+	# In a crowd a felling blow can be the first of many. Give back the frame after
+	# the slow motion so the player can see (and select) everyone still standing.
+	var focus: Dictionary = _impact("focus")
+	var slowing: Dictionary = data.get("slow", {}) if fatal else focus
+	var stretch: float = seconds * float(slowing.get("seconds", 0.0)) if fatal or first else 0.0
+	if not line.in_special or first or fatal:
+		_punch(_impact_zoom(line, fatal), stop + maxf(seconds * 0.25, stretch * 0.75), seconds * 0.6, contact_point(line.target_id), power)
 	# The ground thrown out round the one struck, a white light where it landed, the camera shaken
 	# the way the blow went (not with the setting's 闪光 off).
 	_shock(line.target_id, power, seconds * float(data.get("shock", {}).get("seconds", 0.7)))
@@ -1531,9 +1613,10 @@ func _burst(line: BattleNarrationLine, fatal: bool, stop: float) -> void:
 	if power > 1.0 and BattlePace.hit_flash and view != null and is_instance_valid(view) and view.camera != null and striker != null and struck != null:
 		var way: Vector3 = _direction(striker, struck)
 		view.shake(float(data.get("shake", 0.08)) * (power - 1.0), stop + seconds * 0.3, Vector2(way.dot(view.camera.basis.x), way.dot(view.camera.basis.y)))
-	if fatal:
-		var slowing: Dictionary = data.get("slow", {})
-		slow(float(slowing.get("pace", 1.0)), stop, seconds * float(slowing.get("seconds", 0.0)))
+	# A many-hit special gets one slow beat, even when the next blow lands in its
+	# freeze. Only the actual fall may supersede the shorter pause.
+	if fatal or (first and (_slow_tween == null or not _slow_tween.is_valid())):
+		slow(float(slowing.get("pace", 1.0)), stop, stretch)
 	impact.emit(line, power, fatal)
 
 
@@ -1583,8 +1666,9 @@ func pace_now() -> float:
 
 
 ## The colour of the blow being played (its trail's; a special's in the school's).
-func blow_colour() -> Color:
-	return _blow_colour
+func blow_colour(line: BattleNarrationLine) -> Color:
+	var colour: Color = trail_colour(line)
+	return Color(_colour_of(line.actor_id, colour), colour.a) if line.in_special else colour
 
 
 ## 战斗观感 B: a 重's rush leaves afterimages behind it in the school's 气 colour — three along
@@ -1690,37 +1774,44 @@ static func shock_on(shock: Dictionary, ground: String) -> Dictionary:
 	return merged
 
 
-## The camera in to `share` of its size at once, held `hold`, eased back over `back` (below 0: it
-## stays in). Not over a special's push (that holds the camera already).
-func _punch(share: float, hold: float, back: float) -> void:
-	if view == null or not is_instance_valid(view) or _pushed or share >= 1.0 or share <= 0.0:
+static func _impact_zoom(line: BattleNarrationLine, fatal: bool) -> float:
+	var normal: float = float(_impact("burst").get("zoom", 0.85))
+	if not fatal and not line.in_special:
+		return normal
+	return float(_impact("focus").get("fatal" if fatal else "special", normal))
+
+
+## Start moving during the lunge so the main camera move finishes before the impact
+## ink is placed. Nothing more to do for later strikes in the same rush.
+func _approach(line: BattleNarrationLine, fatal: bool, travel: float) -> void:
+	if travel <= 0.0 or punched() or _pushed or _feel().battle_zoom_seconds <= 0.0:
+		return
+	var share: float = lerpf(1.0, _impact_zoom(line, fatal), float(_impact("focus").get("approach", 0.7)))
+	view.nudge(share, travel, contact_point(line.target_id))
+
+
+## Hold one framing through a rapid combination. A heavier blow may take over;
+## a lesser blow elsewhere in the crowd cannot drag the camera away.
+func _punch(share: float, hold: float, back: float, pivot: Vector3, power: float) -> void:
+	if not is_instance_valid(view) or _feel().battle_zoom_seconds <= 0.0 or _pushed or share >= 1.0 or share <= 0.0 or power <= _punch_power:
 		return
 	if _punch_tween != null and _punch_tween.is_valid():
 		_punch_tween.kill()
-	_punched = true
-	view.nudge(share, 0.05)
-	if back < 0.0:
-		return
-	_punch_tween = _new_tween()
-	_punch_tween.tween_interval(0.05 + hold)
+	_punch_power = power
+	var snap: float = _seconds(_feel().hit_stop_seconds) * 0.5
+	view.nudge(share, snap, pivot)
+	# Camera, hit-stop and the timer ending slow motion all use real seconds.
+	_punch_tween = create_tween()
+	_punch_tween.tween_interval(snap + hold)
 	_punch_tween.tween_callback(func() -> void:
-		_punched = false
+		_punch_power = 0.0
 		if view != null and is_instance_valid(view) and not _pushed:
 			view.nudge(1.0, back))
 
 
-## A blow's punch-in given up at once (the camera is wanted for a longer move).
-func _unpunch() -> void:
-	if _punch_tween != null and _punch_tween.is_valid():
-		_punch_tween.kill()
-	if _punched and view != null and is_instance_valid(view):
-		view.nudge(1.0)
-	_punched = false
-
-
 ## Whether the camera is punched in for a blow now (tests).
 func punched() -> bool:
-	return _punched
+	return _punch_power > 0.0
 
 
 ## The ring lit in its look's glow (a special's opening, a felling blow).

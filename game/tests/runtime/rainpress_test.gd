@@ -76,7 +76,7 @@ func _test_forced_wins_a_hand() -> void:
 	var mine: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(f.bindings[1].state.vitality.current == kee_before, "the scripted draws: the thrust did not land")
 	_check(mine.spent.has(KEY) and mine.earned == ([CombatSchoolSkeleton.EARN_OPPONENT_MISSED] as Array[StringName]), "one move paid, one won: spent %s earned %s" % [mine.spent, mine.earned])
-	_check(_notes(round, "抢得一手") == 1, "the log says so, once")
+	_check(_notes(round, "抢得一拍") == 1, "the log says so, once")
 	_check(f.scheduler.exposed(ENEMY) and f.scheduler.waiting_for_player(f.bindings), "the enemy stands open while the round waits on the next move of the player: exposed %s" % f.scheduler.exposed(ENEMY))
 	_check(f.bindings[0].state.recovery.inner_force.current == 80, "20 force spent (%d)" % f.bindings[0].state.recovery.inner_force.current)
 	_check(not f.scheduler.exposed(PLAYER), "and its striker does not stand open (露空 is a 重's)")
@@ -114,7 +114,7 @@ func _test_landed_is_only_the_blow() -> void:
 	var round: CombatSchedulerAdvanceResult = _advance(f)
 	var mine: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(f.bindings[1].state.vitality.current < kee_before, "the top draws: the thrust landed")
-	_check(mine.spent.has(KEY) and mine.earned.is_empty() and _notes(round, "抢得一手") == 0 and not f.scheduler.exposed(ENEMY), "one move paid, none won, nobody open: spent %s earned %s" % [mine.spent, mine.earned])
+	_check(mine.spent.has(KEY) and mine.earned.is_empty() and _notes(round, "抢得一拍") == 0 and not f.scheduler.exposed(ENEMY), "one move paid, none won, nobody open: spent %s earned %s" % [mine.spent, mine.earned])
 
 
 ## One hand a round, however it was won; untaught or short of force: refused, nothing spent.
@@ -125,7 +125,7 @@ func _test_cap_and_refusals() -> void:
 	_order(capped)
 	capped.scheduler.open_round()
 	var none: CombatSchedulerAdvanceResult = _advance(capped)
-	_check(capped.scheduler.round_beats_of(PLAYER).spent.has(KEY) and capped.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(none, "抢得一手") == 0, "earned_beat_cap 0: forced, and no hand")
+	_check(capped.scheduler.round_beats_of(PLAYER).spent.has(KEY) and capped.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(none, "抢得一拍") == 0, "earned_beat_cap 0: forced, and no hand")
 	var short: Fixtures.SchedulerFixture = _fixture(_zeros())
 	_npc_beats[ENEMY] = 2
 	short.bindings[0].state.recovery.inner_force.current = 19 # TEST-ONLY

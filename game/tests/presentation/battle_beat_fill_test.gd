@@ -16,6 +16,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_phases()
 	await _fill(tree)
 	await _hold(tree)
+	await _flow_deck(tree)
 	return {"assertions": assertions, "failures": failures}
 
 
@@ -124,6 +125,49 @@ func _hold(tree: SceneTree) -> void:
 	check(chips.pending_count() == 0 and not chips.is_processing() and not chips.frozen(), "a hold the record never shows goes after %s s" % BattleBeatChips.PENDING_SECONDS)
 	check(chips.slot_rect(1).position.x > chips.slot_rect(0).end.x and chips.slot_rect(0, 2).end.x == chips.slot_rect(1).end.x, "slot rects: one after another, a run of two as wide as both")
 	chips.queue_free()
+	await tree.process_frame
+
+
+## Keyboard order is the order of the actual plaques. Two accepted inputs can be
+## closer together than the first high arc, especially when playing at high speed.
+func _flow_deck(tree: SceneTree) -> void:
+	var panel := BattleActionPanel.new()
+	tree.root.add_child(panel)
+	var projection := BattlePresentationProjection.new(&"exchange")
+	projection.turns_offered = true
+	projection.manual = true
+	projection.waiting = true
+	projection.beat_rules = GameContent.catalog().pacing().beat_rules()
+	projection.player_beats = CombatRoundBeats.new(&"p", 2)
+	projection.moves = [
+		CombatActionDefinition.new(&"guard", 0, 0, &"刺伤", &"b", "", "", &"", CombatMoveTags.GUARD, "柳暗花明"),
+		CombatActionDefinition.new(&"quick", 0, 0, &"刺伤", &"a", "", "", &"", CombatMoveTags.QUICK, "峰回路转"),
+	]
+	projection.locked_moves[&"guard"] = "够不着"
+	var chosen: Array[StringName] = []
+	panel.move_requested.connect(func(id: StringName) -> void: chosen.append(id))
+	panel.present(projection)
+	panel.set_flow("开战")
+	check(panel.flow_button.visible and panel.flow_button.text == "开战" and not panel.flow_button.disabled, "the ready seal is available")
+	check(not panel.press_number(0) and not panel.press_number(2) and not panel.press_number(3), "out-of-range keys and a locked move are ignored")
+	check(panel.press_number(1) and chosen == [&"quick"], "the first key is the leftmost visible plaque, not source order")
+	TestFeel.use()
+	check(panel.fill_beat(&"quick"), "the first plaque takes its beat")
+	panel.beat_fill.advance(0.1)
+	projection.player_beats.spend(CombatMoveTags.QUICK, 1)
+	projection.locked_moves.clear()
+	panel.present(projection)
+	check(panel.press_number(2) and chosen == [&"quick", &"guard"] and panel.fill_beat(&"guard"), "the next accepted move also takes flight")
+	check(panel.chips._shown_slots() == ([CombatMoveTags.QUICK, CombatMoveTags.GUARD] as Array[StringName]), "each carries the right move into the right beat")
+	panel.beat_fill.advance(1.0)
+	TestFeel.restore()
+	projection.waiting = false
+	panel.present(projection)
+	panel.set_flow("接管", false)
+	check(not panel.press_number(1) and panel.flow_button.disabled, "while takeover is pending no extra orders go through")
+	panel.set_flow("")
+	check(not panel.flow_button.visible, "no seal where the mode is unavailable")
+	panel.free()
 	await tree.process_frame
 
 

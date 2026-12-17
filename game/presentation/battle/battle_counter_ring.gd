@@ -17,8 +17,8 @@ const PAIR_SEAL: float = 38.0
 const COMPACT_PAIR_SEAL: float = 22.0
 const MINI: float = 14.0
 const TITLE_LINE: float = 16.0
-const FAINT := Color(0.85, 0.75, 0.6, 0.28)
-const LIT := UiPalette.LANTERN
+const FAINT := Color(UiPalette.INK_SOFT, 0.68)
+const LIT := UiPalette.INK_WORSE
 const FLIP_SECONDS: float = 0.1
 const LINE_SECONDS: float = 0.18
 ## The ring in one row (快 at both ends).
@@ -32,6 +32,8 @@ var _font: Font
 var _flip: float = 1.0
 var _line: float = 1.0
 var _time: float = 0.0
+var _title: String = ""
+var _description: Label
 
 
 func _ready() -> void:
@@ -39,6 +41,19 @@ func _ready() -> void:
 	_font = GameTheme.pixel_font()
 	# TRANSLATORS: hover of the battle panel's counter ring.
 	tooltip_text = "克制：快克重、重克守、守克虚、虚克快。左边是他起手的那一类，右边是你指着的这一招；中间盖「克」是你克他，写「怕」是他克你。"
+	_description = Label.new()
+	_description.name = "MoveLine"
+	_description.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_description.add_theme_font_size_override("font_size", 12)
+	_description.add_theme_color_override("font_color", UiPalette.UMBER)
+	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_description.clip_text = true
+	_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_description)
+	_description.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_description.offset_top = PAIR_SIZE.y + TITLE_LINE + 4
+	resized.connect(_fit_description)
 	set_process(false)
 	_fit()
 
@@ -47,6 +62,20 @@ func set_compact(on: bool) -> void:
 	_compact = on
 	_fit()
 	queue_redraw()
+
+
+## In the wider layout there is room for the technique's own line below the diagram.
+func preview(title: String, description: String) -> void:
+	if _title != title:
+		_title = title
+		queue_redraw()
+	_description.text = description.get_slice("\n", 0)
+
+
+func _fit_description() -> void:
+	var room: int = floori((size.y - _description.offset_top) / 17.0)
+	_description.visible = not _compact and room > 0
+	_description.max_lines_visible = maxi(1, room)
 
 
 ## The tag of the move pointed at (&"" none).
@@ -92,6 +121,7 @@ static func verdict_of(mine: StringName, his: StringName) -> int:
 
 func _fit() -> void:
 	custom_minimum_size = COMPACT_PAIR_SIZE if _compact else PAIR_SIZE + Vector2(0, TITLE_LINE)
+	_fit_description()
 
 
 func _process(delta: float) -> void:
@@ -109,9 +139,9 @@ func _draw() -> void:
 		return
 	if not _compact:
 		# TRANSLATORS: the small title over the battle panel's counter ring.
-		var title: String = tr("克制")
-		var width: float = _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string(_font, Vector2((size.x - width) * 0.5, 12), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiPalette.MUTED)
+		var title: String = tr("克制") if _title.is_empty() else _title
+		var px: int = 18 if _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= size.x else 12
+		draw_string(_font, Vector2(0, 14), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, UiPalette.INK)
 	_draw_pair()
 
 
@@ -120,28 +150,37 @@ func _word(at: Vector2, word: String, text_size: int, colour: Color) -> void:
 	draw_string(_font, at + Vector2(-width * 0.5, float(text_size) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, colour)
 
 
+## A translated tag can be several letters wide. Keep its full word on the large
+## seals where possible, and use two letters on the small ones (Fast / Feint).
+func _seal_word(centre: Vector2, side: float, word: String, colour: Color) -> void:
+	var px: int = 12 if side < PAIR_SEAL else GameTheme.BODY_SIZE
+	if px > 12 and _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side:
+		px = 12
+	if _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side + 2.0:
+		word = word.left(2)
+	_word(centre, word, px, colour)
+
+
 ## One of the pair's seals: `tag`'s colour and word; `known` false an empty dashed one holding
 ## `unknown`. `struck` (0..1) lights it as it is knocked into.
 func _draw_seal(centre: Vector2, side: float, tag: StringName, known: bool, unknown: String, squeeze: float, ringed: bool, struck: float = 0.0) -> void:
 	var half := Vector2(side * squeeze, side) * 0.5
 	var box := Rect2(centre - half, half * 2.0)
 	if not known:
+		draw_rect(box, UiPalette.PAPER_WASH)
 		for edge: Array in [[box.position, Vector2(box.end.x, box.position.y)], [Vector2(box.end.x, box.position.y), box.end], [box.end, Vector2(box.position.x, box.end.y)], [Vector2(box.position.x, box.end.y), box.position]]:
-			draw_dashed_line(edge[0], edge[1], UiPalette.DIM, 1.0, 4.0)
-		if not unknown.is_empty():
-			var text_size: int = 12 if _compact else GameTheme.text_size(18)
-			if _font.get_string_size(unknown, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > side - 2.0:
-				text_size = 12
-			if _font.get_string_size(unknown, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x <= side + 6.0:
-				_word(centre, unknown, text_size, UiPalette.DIM if not _guarding else UiPalette.MUTED)
+			draw_dashed_line(edge[0], edge[1], FAINT, 1.0, 4.0)
+		if squeeze > 0.6:
+			_seal_word(centre, side, unknown, UiPalette.INK_SOFT if ringed else UiPalette.INK_WORSE)
 		return
 	var colour: Color = BattleBeatChips.COLORS[tag]
 	draw_rect(box, colour.lerp(BattleMovePlaque.WHITE_LIGHT, 0.7 * struck))
-	draw_rect(box.grow(-2.0), colour.lightened(0.3), false, 1.0)
+	if box.size.x > 4.0:
+		draw_rect(box.grow(-2.0), colour.lightened(0.3), false, 1.0)
 	if ringed:
-		draw_rect(box.grow(3.0), UiPalette.BONE, false, 2.0)
+		draw_rect(box.grow(3.0), UiPalette.INK_SOFT, false, 2.0)
 	if squeeze > 0.6:
-		_word(centre, CombatMoveTags.label(tag), 12 if _compact else GameTheme.text_size(18), UiPalette.LIGHT_TEXT)
+		_seal_word(centre, side, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT)
 
 
 ## His opening on the left, the move pointed at on the right, the answer between them; the whole
@@ -160,8 +199,8 @@ func _draw_pair() -> void:
 	mine.x -= 9.0 * knock
 	his.x -= 3.0 * knock
 	# TRANSLATORS: the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
-	_draw_seal(his, side, _marked, not _marked.is_empty(), tr("守势") if _guarding else "？", 1.0, true, knock)
-	_draw_seal(mine, side, _lit, not _lit.is_empty(), "", maxf(_flip, 0.05), false)
+	_draw_seal(his, side, _marked, not _marked.is_empty(), tr("守势") if _guarding else tr("？"), 1.0, true, knock)
+	_draw_seal(mine, side, _lit, not _lit.is_empty(), tr("出招"), maxf(_flip, 0.05), false)
 	if answer > 0 and not _compact:
 		# The red breathing round mine while it beats his.
 		var breath: float = 0.5 + 0.5 * sin(_time * TAU / BattleMovePlaque.BREATH_SECONDS)
@@ -169,7 +208,7 @@ func _draw_pair() -> void:
 	var from := Vector2(mine_rest.x - side * 0.5 - 5.0, his.y)
 	var to := Vector2(his.x + side * 0.5 + 7.0, his.y)
 	if _marked.is_empty() or _lit.is_empty():
-		draw_dashed_line(from, to, Color(UiPalette.DIM, 0.6), 1.0, 3.0)
+		draw_dashed_line(from, to, FAINT, 1.0, 3.0)
 	elif answer > 0:
 		# The stroke from mine to his, then the stamp on it.
 		var reached: Vector2 = from.lerp(to, _line)
@@ -184,17 +223,17 @@ func _draw_pair() -> void:
 		if _line >= 1.0:
 			draw_colored_polygon(PackedVector2Array([from + Vector2(5, 0), from + Vector2(-3, -5), from + Vector2(-3, 5)]), BattleMovePlaque.FEAR)
 		if not _compact:
-			_word((from + to) * 0.5 + Vector2(0, -10), tr("怕"), 12, BattleMovePlaque.FEAR.lightened(0.3))
+			_word((from + to) * 0.5 + Vector2(0, -10), tr("怕"), 12, UiPalette.INDIGO)
 	else:
 		draw_line(from, to, UiPalette.DIM, 2.0)
 		if not _compact:
-			_word((from + to) * 0.5 + Vector2(0, -10), CombatMoveTags.label(CombatMoveTags.NONE), 12, UiPalette.MUTED)
+			_word((from + to) * 0.5 + Vector2(0, -10), CombatMoveTags.label(CombatMoveTags.NONE), 12, UiPalette.INK_SOFT)
 	if _compact:
 		return
 	# TRANSLATORS: under the counter ring's left seal: the target (whose opening it shows).
-	_word(Vector2(offset + 6.0 + side * 0.5, top + side + 13.0), tr("他"), 12, UiPalette.MUTED)
+	_word(Vector2(offset + 6.0 + side * 0.5, top + side + 13.0), tr("他"), 12, UiPalette.INK_SOFT)
 	# TRANSLATORS: under the counter ring's right seal: the player (whose pointed move it shows).
-	_word(Vector2(offset + box.x - 6.0 - side * 0.5, top + side + 13.0), tr("你"), 12, UiPalette.MUTED)
+	_word(Vector2(offset + box.x - 6.0 - side * 0.5, top + side + 13.0), tr("你"), 12, UiPalette.INK_SOFT)
 	# The whole ring, small: each beats the one on its right.
 	var gap: float = 10.0
 	var wide: float = MINI * float(ROW.size()) + gap * float(ROW.size() - 1)
@@ -206,7 +245,7 @@ func _draw_pair() -> void:
 		var colour: Color = BattleBeatChips.COLORS[tag]
 		var centre := Vector2(x + MINI * 0.5 + float(index) * (MINI + gap), y + 20.0)
 		draw_rect(Rect2(centre - Vector2(MINI, MINI) * 0.5, Vector2(MINI, MINI)), colour if about or _lit.is_empty() else colour.darkened(0.5))
-		_word(centre, CombatMoveTags.label(tag), 12, UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.DIM)
+		_seal_word(centre, MINI, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.LORE)
 		if index + 1 < ROW.size():
 			var next: StringName = ROW[index + 1]
 			var lit: bool = answer != 0 and ((tag == _lit and next == _marked) or (tag == _marked and next == _lit))
@@ -218,6 +257,8 @@ func _draw_pair() -> void:
 ## The vermilion seal struck onto the stroke.
 func _stamp(centre: Vector2, word: String, shown: float) -> void:
 	var text_size: int = GameTheme.text_size(18)
+	if _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x > PAIR_SIZE.x - 2 * PAIR_SEAL - 24:
+		text_size = 12
 	var wide: float = maxf(20.0, _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x + 6.0)
 	var grown: float = lerpf(1.5, 1.0, ease(shown, 0.35))
 	draw_set_transform(centre, deg_to_rad(-8.0), Vector2(grown, grown))

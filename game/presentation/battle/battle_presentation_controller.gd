@@ -69,7 +69,9 @@ var _shown_participants: Array[StringName] = []
 var _title: Label
 ## The mode's word in blocks over the Label (owner 2026-11-09); the Label keeps the text.
 var _voxel_title: BattleModeTitle
-var _rule: ColorRect
+var _counts: Array[Label] = []
+## Homonyms keep their numbers until the fight ends, including when one leaves or rejoins.
+var _namesakes: Dictionary[String, Array] = {}
 var _motto: Label
 var _shade: ColorRect
 var _shown_mode: int = -1
@@ -79,6 +81,7 @@ var _warning: Label
 ## and how long it stays so without a new line.
 var _strip: PanelContainer
 var _strip_slot: Control
+var _target_summary: Label
 var _strip_open: bool = false
 var _strip_left: float = 0.0
 ## The feel (DECISIONS「手感」): a round's lines are told one after another
@@ -107,6 +110,8 @@ var _held_spar: CombatSparSummary
 var _hold_shield: Control
 ## The cards take the finished fight's last 气 once its last lines are told.
 var _final_cards: bool = false
+## A fighter who no longer has a body may have fallen or simply gone home.
+var _departed_falls: Dictionary[StringName, String] = {}
 ## 战斗决策层 3 (DECISIONS「战斗演出」): whether the fight waited for the player on the last
 ## refresh (the chosen move bounces when it comes back to waiting); the 胜 / 败 stamp over
 ## the cards during the end hold.
@@ -152,7 +157,8 @@ var _special_bannered: BattleNarrationLine
 static var specials_seen: Dictionary[String, int] = {}
 var _opening_pending: bool = false
 var _head: VBoxContainer
-var _strip_row: HBoxContainer
+var _strip_row: VBoxContainer
+var _header: HBoxContainer
 var _shade_tween: Tween
 var _last_beat: Array = []
 var _paused_for: BattleNarrationLine = null
@@ -171,6 +177,12 @@ var _receipt: Label
 var _yielded_hud: CanvasLayer
 var _saved_focus: WeakRef
 var action_panel: BattleActionPanel
+var flow_bar: BattleFlowBar
+var _flow := CombatBattleFlow.new()
+var _mode_button: Button
+var _speed_button: Button
+var _speed_before: int = -1
+var _speed_set: int = -1
 var log_panel: BattleLogPanel
 var log_button: Button
 ## The gap between the panel's rows. On a short desktop screen (below
@@ -214,6 +226,7 @@ func _attach_metrics() -> void:
 
 
 func _exit_tree() -> void:
+	_restore_speed()
 	if is_instance_valid(_safe) and _safe.metrics_changed.is_connected(_apply_metrics):
 		_safe.metrics_changed.disconnect(_apply_metrics)
 	_restore_world_hud()
@@ -227,6 +240,7 @@ func _process(delta: float) -> void:
 	_tell_lines(delta)
 	_arm_choice(delta)
 	_give_way(_wants_way())
+	_follow_flow()
 	# The veil dims the map round the fight; the panel's own shade keeps its share.
 	_shade.modulate.a = opening.shade_share()
 	if visible:
@@ -292,6 +306,7 @@ func _end_hold() -> void:
 	_hold_left = 0.0
 	_still_left = -1.0
 	_final_cards = false
+	_departed_falls.clear()
 	_hold_shield.visible = false
 	end_stamp.visible = false
 	move_titles.clear()
@@ -402,6 +417,8 @@ func _settle_final_cards() -> void:
 ## The 倒 / 亡 stamp for one as the finished fight left them (the fight's last blow felled
 ## them after the cards' last refresh): "" standing.
 func _final_fallen(id: StringName) -> String:
+	if _departed_falls.has(id):
+		return tr(_departed_falls[id])
 	var life: int = CharacterRuntimeLifeStatus.Value.ACTIVE
 	if id == _session.player_runtime().character_id:
 		life = _session.player_runtime().life_status
@@ -450,6 +467,7 @@ func _show_line(line: BattleNarrationLine) -> void:
 		sounds.play(BattleSounds.CLAPPER)
 	if line.has_blow:
 		_last_beat = [line.actor_id, line.beat_index]
+		nameplates.strike(line.actor_id)
 	# 战斗演出 C (DECISIONS「战斗演出 C」): the move's name over the attacker's head — only for the
 	# player's own blows, those at them, a felling blow and a special's opening; the card shows
 	# it only when the figure is not in a scene. Others' blows sound thinner.
@@ -546,19 +564,25 @@ func _striking_special(line: BattleNarrationLine) -> bool:
 ## felling blow's name down a paper strip on the side of the one who struck it.
 func _show_impact(line: BattleNarrationLine, power: float, fatal: bool) -> void:
 	var view: WorldVoxelView = _voxel_view()
-	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.impact_burst_seconds)
+	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.impact_burst_seconds) * _pace_share()
 	if view == null or not is_instance_valid(view) or view.camera == null or not view.actors.has(line.target_id) or seconds <= 0.0:
 		return
 	var data: Dictionary = BattleArena.data().get("impact", {}).get("burst", {})
-	var at: Vector2 = view.camera.unproject_position((view.actors[line.target_id] as Node3D).global_position + Vector3.UP * 1.0)
+	var target: Vector3 = scene_show.contact_point(line.target_id)
+	if not target.is_finite():
+		return
+	var at: Vector2 = view.camera.unproject_position(target)
+	impact_burst.stage_band = _stage_band()
 	var direction := Vector2.RIGHT
 	if view.actors.has(line.actor_id):
-		direction = at - view.camera.unproject_position((view.actors[line.actor_id] as Node3D).global_position + Vector3.UP * 1.0)
+		var striker: Vector3 = scene_show.contact_point(line.actor_id)
+		if striker.is_finite():
+			direction = at - view.camera.unproject_position(striker)
 	var lethal: bool = BattleArena.look_for(_projection.mode) == "lethal"
 	var blood: Array = BattleArena.data().get("impact", {}).get("blood", {}).get("colours", [])
 	var accent: Color = Color(String(blood[0])) if lethal and not blood.is_empty() else BattleImpactBurst.INK
 	var place_seed: int = hash(line.text)
-	var glow: Color = Color(scene_show.blow_colour(), 1.0)
+	var glow: Color = Color(scene_show.blow_colour(line), 1.0)
 	impact_burst.burst(at, direction, power, seconds, accent, BattlePace.hit_flash, place_seed, data, glow)
 	# The scene a painting for the freeze; black and white but for the red after a felling blow
 	# (a second pass over the whole screen: not on a phone's 低, GraphicsQuality.stage_lights).
@@ -611,7 +635,7 @@ func _open_special(line: BattleNarrationLine, moment: float) -> void:
 
 ## 自动's share of the feel's seconds (the 快 pace); 1 under 手动.
 func _pace_share() -> float:
-	if _projection.turns_offered and not _projection.manual:
+	if _projection.turns_offered and (not _projection.manual or _flow.running):
 		return float(BattlePace.percent(BattlePace.Speed.FAST)) / 100.0
 	return 1.0
 
@@ -625,19 +649,26 @@ func _fatal(line: BattleNarrationLine) -> bool:
 		if later.has_blow and later.target_id == line.target_id:
 			return false
 	var value: BattleParticipantProjection = _projection.participant(line.target_id)
-	if value != null and _projection.active:
+	if value != null and _projection.active and not _final_cards:
 		return value.life_status != CombatSliceLifeStatus.Value.ACTIVE or value.threshold == CharacterState.LifeThreshold.DEAD or value.threshold == CharacterState.LifeThreshold.UNCONSCIOUS or value.knockout != null
 	if not _final_cards or _session == null or not _session.is_initialized():
 		return false
-	# One gone from the world as they fell (a summoned thing is gone the moment it dies) fell to
-	# this blow all the same.
-	return not _final_fallen(line.target_id).is_empty() or (line.has_damage and line.damage > 0 and _gone(line.target_id))
+	return not _final_fallen(line.target_id).is_empty()
 
 
-## Whether `id` (not the player) is no longer anywhere in the world (one who fled to another map
-## is: they did not fall).
-func _gone(id: StringName) -> bool:
-	return id != _session.player_runtime().character_id and _session.encounter_vitality(id) == null
+## Spared and story-protected fighters can still be down. Only revival undoes a fall.
+func _remember_departed_falls(events: Array[CombatLifecycleAnnouncement]) -> void:
+	for event: CombatLifecycleAnnouncement in events:
+		var id: StringName = event.victim_id
+		if id == _session.player_runtime().character_id or _session.encounter_vitality(id) != null:
+			continue
+		match event.event:
+			CombatLifecycleAnnouncement.UNCONSCIOUS:
+				_departed_falls[id] = BattleCardStage.STAMP_UNCONSCIOUS
+			CombatLifecycleAnnouncement.DEAD:
+				_departed_falls[id] = BattleCardStage.STAMP_DEAD
+			CombatLifecycleAnnouncement.REVIVE:
+				_departed_falls.erase(id)
 
 
 ## The 胜 / 败 stamp over the cards once the finished fight's last lines are told (the end
@@ -791,12 +822,22 @@ func feedback_reader() -> BattleFeedbackReader:
 
 func refresh_projection() -> void:
 	_present_completed_result()
-	_projection = BattleProjectionBuilder.build(_session, _strengths)
+	_projection = BattleProjectionBuilder.build(_session, _strengths, _flow)
 	var changed: bool = _displayed_id != _projection.encounter_id
 	if changed:
+		_restore_speed()
+		if not _projection.active:
+			_flow.clear()
+			flow_bar.modulate.a = 0.0
+			action_panel.set_flow("")
+			nameplates.threads(&"", &"", &"", false)
+		else:
+			flow_bar.modulate.a = 1.0
 		_strengths.clear()
+		_namesakes.clear()
 	if _projection.active and _read_strengths():
 		_projection = BattleProjectionBuilder.build(_session, _strengths)
+	_projection.number_namesakes(_namesakes)
 	if changed:
 		_displayed_id = _projection.encounter_id
 		log_panel.close_log()
@@ -872,9 +913,10 @@ func refresh_projection() -> void:
 		return
 	# The opening's warnings, and those of anyone who turns on the player later (roar.c).
 	var warnings: Array[String] = _session.combat_encounter_coordinator().opening_warnings(_projection.encounter_id)
-	var warning_text: String = "\n".join(PackedStringArray(warnings))
+	var warning_text: String = "  ".join(PackedStringArray(warnings))
 	if warning_text != _warning.text:
 		_warning.text = warning_text
+		_warning.tooltip_text = "\n".join(PackedStringArray(warnings))
 		_warning.visible = not warnings.is_empty()
 	_show_mode(_projection.mode)
 	if _projection.completion_outcome >= 0:
@@ -884,7 +926,9 @@ func refresh_projection() -> void:
 		_title.add_theme_color_override("font_color", UiPalette.BONE)
 	# The last order's receipt, and the target, on the title's hover (the gold border shows
 	# the target; the receipt says why an order was not taken).
-	var hover := PackedStringArray([tr("目标：%s") % tr(_projection.display_name(_projection.current_target_id))])
+	var target_name: String = _projection.fighter_name(_projection.focused_target_id)
+	_target_summary.text = tr("普通出招 → %s　·　点名牌指定对手") % target_name if _projection.previews_one_of_many() else tr("目标：%s") % target_name
+	var hover := PackedStringArray([_target_summary.text])
 	if not _receipt.text.is_empty():
 		hover.append(_receipt.text)
 	_title.tooltip_text = "\n".join(hover)
@@ -901,6 +945,7 @@ func refresh_projection() -> void:
 	others.erase(_shown_choice_id(others))
 	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
 	action_panel.present(_projection)
+	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.
 	var waiting: bool = _projection.waiting and _projection.manual
 	if waiting and not _was_waiting and not changed:
@@ -982,6 +1027,15 @@ func _present_completed_result() -> void:
 	_hold_left = hold
 	_hold_age = 0.0
 	_hold_shield.visible = true
+	# Summoned figures can be removed before the last blow is told. Keep only those
+	# actually felled, never a helper who simply went home.
+	var completed: CombatCompletedFeedback = coordinator.completed_feedback()
+	var view: WorldVoxelView = _voxel_view()
+	if completed != null and completed.encounter_id == receipt.encounter_id:
+		_remember_departed_falls(completed.announcements_after(0))
+		if view != null:
+			for id: StringName in _departed_falls:
+				view.linger_fallen(id)
 	_queue_lines(_lines_of(entries))
 	if _line_queue.is_empty():
 		_settle_final_cards()
@@ -1028,17 +1082,35 @@ func _build() -> void:
 	add_child(special_banner)
 	impact_burst = BattleImpactBurst.new()
 	add_child(impact_burst)
-	# 战斗演出 A (DECISIONS「战斗演出 A」): the mode at the top in the middle — the brush word,
-	# a short rule in the mode's colour, the line under it — then kill_ob()'s warning; the
-	# corner's 厮杀 / 目标 lines are gone (the gold border shows the target).
+	# One band, even with a crowd: mode and numbers, warnings and narration, log and controls.
+	_header = HBoxContainer.new()
+	_header.name = "BattleHeader"
+	_header.add_theme_constant_override("separation", 18)
+	_header.draw.connect(_draw_header)
+	_header.resized.connect(_header.queue_redraw)
+	_content.add_child(_header)
 	var head := VBoxContainer.new()
 	head.name = "ModeHead"
-	head.add_theme_constant_override("separation", 2)
+	head.add_theme_constant_override("separation", 0)
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_content.add_child(head)
+	_header.add_child(head)
 	_head = head
+	var score := HBoxContainer.new()
+	score.add_theme_constant_override("separation", 2)
+	head.add_child(score)
+	var sides: Dictionary = BattleArena.data().get("sides", {})
+	for key: String in ["name_mine", "name_theirs"]:
+		var count := Label.new()
+		count.custom_minimum_size.x = 32.0
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.add_theme_font_size_override("font_size", GameTheme.text_size(24))
+		count.add_theme_color_override("font_color", Color(String(sides[key])))
+		score.add_child(count)
+		_counts.append(count)
 	_title = Label.new()
 	_title.name = "ModeTitle"
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1046,45 +1118,56 @@ func _build() -> void:
 	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(TITLE_SIZE))
 	_title.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.9))
 	_title.mouse_filter = Control.MOUSE_FILTER_PASS
-	head.add_child(_title)
+	score.add_child(_title)
+	score.move_child(_title, 1)
 	_voxel_title = BattleModeTitle.new()
 	_title.add_child(_voxel_title)
-	_rule = ColorRect.new()
-	_rule.name = "ModeRule"
-	_rule.custom_minimum_size = RULE_SIZE
-	_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(_rule)
 	_motto = Label.new()
 	_motto.name = "ModeMotto"
+	_motto.mouse_filter = Control.MOUSE_FILTER_PASS
+	_motto.clip_text = true
+	_motto.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_motto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_motto.add_theme_color_override("font_color", UiPalette.MUTED)
 	_motto.add_theme_font_size_override("font_size", GameTheme.text_size(14))
 	head.add_child(_motto)
-	# The panel covers the log the warning was printed to, and the first round's
-	# lines would push it out of the recent strip: it stays here instead.
+	_strip_row = VBoxContainer.new()
+	_strip_row.name = "StripRow"
+	_strip_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_strip_row.add_theme_constant_override("separation", 3)
+	_strip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_header.add_child(_strip_row)
+	_header.move_child(_strip_row, 0)
+	# A reinforcement must not push the fighters down. The full list stays in the hover and log.
 	_warning = Label.new()
 	_warning.name = "KillWarning"
 	_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_warning.add_theme_color_override("font_color", SharedGameplayUI.ALERT_COLOR)
+	_warning.clip_text = true
+	_warning.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_warning.mouse_filter = Control.MOUSE_FILTER_PASS
+	_warning.add_theme_color_override("font_color", Color("ffa084"))
 	_warning.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	_warning.visible = false
-	head.add_child(_warning)
+	_strip_row.add_child(_warning)
 	# The recent strip under the head (owner: the bottom lines took room): one line, the
 	# newest; a click opens it to three, over the cards, and it closes by itself. The 战斗记录
 	# chip at its end. The strip itself floats (built after the content, placed over its slot).
-	var strip_row := HBoxContainer.new()
-	strip_row.name = "StripRow"
-	strip_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	strip_row.add_theme_constant_override("separation", 8)
-	_content.add_child(strip_row)
-	_strip_row = strip_row
 	_strip_slot = Control.new()
 	_strip_slot.name = "StripSlot"
 	_strip_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_strip_slot.custom_minimum_size = Vector2(STRIP_WIDTH, STRIP_ROW_HEIGHT)
-	strip_row.add_child(_strip_slot)
+	_strip_slot.custom_minimum_size.y = STRIP_ROW_HEIGHT
+	_strip_row.add_child(_strip_slot)
+	var tools := VBoxContainer.new()
+	tools.name = "BattleTools"
+	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	_header.add_child(tools)
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 5)
+	controls.alignment = BoxContainer.ALIGNMENT_END
+	tools.add_child(controls)
+	_mode_button = _tool_button("FlowMode", controls, _toggle_flow)
+	_speed_button = _tool_button("FlowSpeed", controls, _cycle_speed)
 	log_button = Button.new()
 	log_button.name = "CombatLogButton"
 	log_button.text = "战斗记录"
@@ -1094,12 +1177,14 @@ func _build() -> void:
 	# Y opens it; the D-pad never walks out of the panel onto it (DECISIONS「手柄焦点区」).
 	log_button.focus_mode = Control.FOCUS_CLICK
 	log_button.pressed.connect(_open_log)
-	strip_row.add_child(log_button)
+	log_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	BattleMovePlaque.dress_plain(log_button)
+	controls.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
-	# The cards: one row while they fit (4 at most), else the player's side on the left and
-	# the enemies on the right, two big cards a side at most and the rest as chips under them.
+	# Cards hang at the sides. The stage between them is the nameplates' safe area.
 	_card_area = VBoxContainer.new()
 	_card_area.name = "CardArea"
+	nameplates.titles = move_titles
 	_card_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_card_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card_area.resized.connect(_fit_cards)
@@ -1129,9 +1214,17 @@ func _build() -> void:
 			middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_flanks.add_child(middle)
+			nameplates.field = middle
 		_flanks.add_child(slot)
 	target_hints = InputHintRow.new()
-	_content.add_child(target_hints)
+	target_hints.alignment = FlowContainer.ALIGNMENT_END
+	tools.add_child(target_hints)
+	flow_bar = BattleFlowBar.new()
+	flow_bar.name = "FlowBar"
+	flow_bar.target_requested.connect(_pick)
+	flow_bar.strategy_requested.connect(_prefer)
+	_content.add_child(flow_bar)
+	flow_bar.hide()
 	action_panel = BattleActionPanel.new()
 	action_panel.name = "QuickActions"
 	action_panel.catalog = action_catalog
@@ -1142,6 +1235,7 @@ func _build() -> void:
 	action_panel.move_requested.connect(_choose_move)
 	action_panel.stance_requested.connect(_set_stance)
 	action_panel.manual_toggled.connect(_set_manual)
+	action_panel.flow_requested.connect(_flow_pressed)
 	action_panel.yield_requested.connect(_yield_round)
 	action_panel.hold_requested.connect(_hold_blade)
 	_content.add_child(action_panel)
@@ -1167,6 +1261,14 @@ func _build() -> void:
 	_recent.add_theme_constant_override("separation", 0)
 	_recent.mouse_filter = Control.MOUSE_FILTER_PASS
 	_strip.add_child(_recent)
+	_target_summary = Label.new()
+	_target_summary.visible = false
+	_target_summary.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_summary.clip_text = true
+	_target_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_target_summary.add_theme_color_override("font_color", UiPalette.LANTERN)
+	_strip.add_child(_target_summary)
 	for index: int in BattleFeedbackReader.RECENT_LINES:
 		# One row per line, written as the battle log writes it (BattleNarrationLine
 		# rich_text()): the damage small and grey right after the words (owner, modern
@@ -1202,6 +1304,7 @@ func _build() -> void:
 	add_child(end_stamp)
 	scene_show = BattleSceneShow.new()
 	scene_show.impact.connect(_show_impact)
+	scene_show.contact.connect(impact_burst.contact)
 	scene_show.name = "SceneShow"
 	add_child(scene_show)
 	opening = BattleStageOpening.new()
@@ -1228,6 +1331,27 @@ func _build() -> void:
 	add_child(_hold_shield)
 
 
+## The bar casts a little ink over busy scenery. Keep the ground clear below its brass rule.
+func _draw_header() -> void:
+	var width: float = _header.size.x
+	var foot: float = _header.size.y + 3.0
+	var ink := Color("21170ff2")
+	var fade := Color(ink, 0.0)
+	_header.draw_rect(Rect2(-64, -64, width + 128, foot + 64), ink)
+	_header.draw_polygon(PackedVector2Array([
+		Vector2(-64, foot), Vector2(width + 64, foot), Vector2(width + 64, foot + 30), Vector2(-64, foot + 30)
+	]), PackedColorArray([ink, ink, fade, fade]))
+	for side: int in 2:
+		var x: float = width if side else 0.0
+		var step: float = -1.0 if side else 1.0
+		var accent: Color = _counts[side].get_theme_color("font_color")
+		var run: float = _head.custom_minimum_size.x
+		_header.draw_line(Vector2(x, foot), Vector2(x + step * run, foot), accent, 2.0)
+		var tip := Vector2(x + step * (run + 8), foot)
+		_header.draw_colored_polygon(PackedVector2Array([tip + Vector2(-5, 0), tip + Vector2(0, -3), tip + Vector2(5, 0), tip + Vector2(0, 3)]), UiPalette.GOLD)
+		_header.draw_line(tip + Vector2(step * 8, 0), Vector2(width / 2, foot), Color(UiPalette.GOLD, 0.55))
+
+
 func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	if metrics == null:
 		return
@@ -1242,7 +1366,9 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if compact else TITLE_SIZE))
 	# The short screen drops the line under the title (the word and its colour say the mode).
 	_motto.visible = not _motto.text.is_empty() and not compact
-	_strip_slot.custom_minimum_size.x = minf(STRIP_WIDTH, metrics.content_rect().size.x - 200.0)
+	_head.custom_minimum_size.x = 168.0 if compact else 204.0
+	_mode_button.custom_minimum_size.x = 84 if compact else 112
+	_speed_button.custom_minimum_size.x = 56 if compact else 76
 	_room_width = metrics.content_rect().size.x
 	_content.position = metrics.content_rect().position
 	_content.size = metrics.content_rect().size
@@ -1264,13 +1390,11 @@ func _refit_content() -> void:
 ## The gap in the hidden row of cards (its cards are never shown there since 战斗演出 E).
 const CARD_GAP: int = 16
 ## The head: the mode's word (brush), the rule under it.
-const TITLE_SIZE: int = 56
-const SHORT_TITLE_SIZE: int = 40
+const TITLE_SIZE: int = 42
+const SHORT_TITLE_SIZE: int = 32
 ## 胜 / 败 (界面重做 4).
 const STAMP_SIZE: int = 120
-const RULE_SIZE: Vector2 = Vector2(120, 3)
-## The recent strip: its width at most, its row's height, how long it stays open untouched.
-const STRIP_WIDTH: float = 760.0
+## The recent strip: its row's height, how long it stays open untouched.
 const STRIP_ROW_HEIGHT: float = 28.0
 const STRIP_OPEN_SECONDS: float = 5.0
 
@@ -1407,7 +1531,7 @@ func _focus_card(members: Array[BattleParticipantCard]) -> BattleParticipantCard
 		if value != null and value.knockout != null and not _passed_held.has(card.participant_id()):
 			return card
 	for card: BattleParticipantCard in members:
-		if card.participant_id() == _projection.current_target_id:
+		if card.participant_id() == _projection.focused_target_id:
 			return card
 	return members[0] if not members.is_empty() else null
 
@@ -1507,22 +1631,26 @@ func _present_participants() -> void:
 			_cards.append(card)
 	# A blow's 气 shows once its line is told (DECISIONS「手感」).
 	var told: bool = _line_queue.is_empty()
+	var queued: CombatQueuedAction = _projection.queued_action()
+	var planned: StringName = &"" if queued == null else queued.resolved_target_id
+	var standing: Array[int] = [0, 0]
 	for index: int in values.size():
-		var queued: CombatQueuedAction = _projection.queued_action()
-		_cards[index].present(values[index], _projection.player_id, _projection.current_target_id, &"" if queued == null else queued.resolved_target_id, not told)
+		var card: BattleParticipantCard = _cards[index]
+		var value: BattleParticipantProjection = values[index]
+		card.present(value, _projection.player_id, _projection.focused_target_id, planned, not told)
+		if card.fallen_text().is_empty():
+			standing[1 if value.hostile_to_player else 0] += 1
+	for side: int in 2:
+		_counts[side].visible = values.size() > 2
+		_counts[side].text = str(standing[side])
 	_forget_passed(values)
 	# Where each card stands (the current target or one held for the choice takes the right panel).
-	var key: String = "%s|%s|%s|%s" % [ids, _projection.current_target_id, _held_ids(values), _passed_held.keys()]
+	var key: String = "%s|%s|%s|%s" % [ids, _projection.focused_target_id, _held_ids(values), _passed_held.keys()]
 	if key != _card_layout_key:
 		_card_layout_key = key
 		_fit_cards()
 	# 战斗演出 E: the name plates on the stage (each with its card's 气 and hover).
-	var plates: Array = []
-	for index: int in values.size():
-		var value: BattleParticipantProjection = values[index]
-		# One waiting on 了结 / 放过 can be picked too: their panel comes back (DECISIONS「战斗演出 E」).
-		plates.append([value.participant_id, tr(value.display_name), value.hostile_to_player, value.participant_id == _projection.current_target_id, value.targetable or value.knockout != null, _cards[index].fallen_text(), _cards[index]])
-	nameplates.present(plates, _voxel_view(), opening)
+	nameplates.present(values, _cards, _projection.focused_target_id, planned, _voxel_view(), opening)
 	# 战斗拍数 C: where the figures stand (close or apart), and home again between rounds.
 	var stances: Array = []
 	for value: BattleParticipantProjection in values:
@@ -1588,6 +1716,10 @@ func _strip_input(event: InputEvent) -> void:
 func _present_recent(lines: Array[BattleNarrationLine]) -> void:
 	# Closed, the strip shows the newest line alone (the rows keep their lines).
 	var newest: int = mini(lines.size(), _recent.get_child_count()) - 1
+	# When the latest line is already pinned above, use this space to identify the target.
+	# Expanding the strip still shows the unabridged history in order.
+	_target_summary.visible = not _strip_open and newest >= 0 and _warning.visible and _warning.tooltip_text.split("\n").has(lines[newest].text)
+	_recent.visible = not _target_summary.visible
 	for index: int in _recent.get_child_count():
 		var row: Control = _recent.get_child(index)
 		row.visible = _strip_open or index == maxi(newest, 0)
@@ -1655,8 +1787,8 @@ func _show_mode(mode: int) -> void:
 	var built: bool = _projection.completion_outcome < 0 and _voxel_title.present(_title.text, mode)
 	_title.add_theme_color_override("font_color", Color(look.title_color, 0.0) if built else look.title_color)
 	_title.add_theme_constant_override("outline_size", 6 if look.outlined and not built else 0)
-	_rule.color = look.accent
 	_motto.text = tr(look.motto)
+	_motto.tooltip_text = _motto.text
 	_motto.visible = not look.motto.is_empty() and not _compact
 	if _shade_tween != null and _shade_tween.is_valid():
 		_shade_tween.kill()
@@ -1672,8 +1804,8 @@ func _show_mode(mode: int) -> void:
 ## the title from above, then the strip and the cards (down), the hints and the panel (up).
 func _slide_parts() -> Array:
 	return [
-		[_head, Vector2(0, -30), 0.0], [_strip_row, Vector2(0, -24), 0.12], [_strip, Vector2.ZERO, 0.12],
-		[_card_area, Vector2(0, -24), CARD_AREA_SLIDE_DELAY], [target_hints, Vector2(0, 40), 0.3], [action_panel, Vector2(0, 40), 0.3],
+		[_header, Vector2(0, -30), 0.0], [_head, Vector2.ZERO, 0.0], [_strip, Vector2.ZERO, 0.12],
+		[_card_area, Vector2(0, -24), CARD_AREA_SLIDE_DELAY], [flow_bar, Vector2(0, 36), 0.3], [action_panel, Vector2(0, 40), 0.3],
 	]
 
 
@@ -1707,7 +1839,7 @@ func _present_versus() -> void:
 		if not value.hostile_to_player:
 			continue
 		var entry: Dictionary = {"name": value.display_name, "line": value.strength_line if value.strength >= 0 else "", "bust": _portrait_of(value.participant_id, true), "colour": Color(String(colours.get("theirs", "c8402a")))}
-		if value.participant_id == _projection.current_target_id:
+		if value.participant_id == _projection.focused_target_id:
 			theirs.push_front(entry)
 		else:
 			theirs.append(entry)
@@ -1733,7 +1865,7 @@ func _fighters(map: WorldMapController) -> Array:
 				continue
 			fighters[value.participant_id] = body.global_position
 			if value.hostile_to_player and value.participant_id != _projection.player_id:
-				if value.participant_id == _projection.current_target_id:
+				if value.participant_id == _projection.focused_target_id:
 					foes.push_front(value.participant_id)
 				else:
 					foes.append(value.participant_id)
@@ -1747,7 +1879,7 @@ func _stage_band() -> Rect2:
 	if screen.y <= 0.0 or screen.x <= 0.0:
 		return DEFAULT_BAND
 	var top: float = _card_area.get_global_rect().position.y
-	var bottom: float = target_hints.get_global_rect().position.y if target_hints.visible else action_panel.get_global_rect().position.y
+	var bottom: float = _deck_top()
 	var left: float = 0.0
 	var right: float = screen.x
 	if _flank_slots.size() == 2:
@@ -1775,7 +1907,7 @@ func _wants_way() -> bool:
 		return false
 	if _holding():
 		return true
-	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking():
+	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking() or _flow.running:
 		return false
 	# (The fight may ask for the next move while the last blow is still in its swing.)
 	return not _projection.waiting or not _line_queue.is_empty() or scene_show.blows_playing()
@@ -1822,7 +1954,7 @@ func awaits_move() -> bool:
 		return false
 	if _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling():
 		return false
-	return not action_panel.is_asking() and not log_panel.visible and not _awaiting_choice()
+	return not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not log_panel.visible and not _awaiting_choice()
 
 
 ## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
@@ -1845,7 +1977,7 @@ func _show_band() -> Rect2:
 	var screen: Vector2 = get_viewport_rect().size
 	if screen.y <= 0.0:
 		return band
-	var bottom: float = clampf(action_panel.get_global_rect().position.y / screen.y, band.end.y, 0.96)
+	var bottom: float = clampf(_deck_top() / screen.y, band.end.y, 0.96)
 	var top: float = minf(band.position.y, SHOW_BAND_TOP)
 	return Rect2(band.position.x, top, band.size.x, bottom - top)
 
@@ -1855,6 +1987,7 @@ func _set_faded(share: float) -> void:
 		return
 	_faded = share
 	_head.modulate.a = 1.0 - share
+	_warning.modulate.a = 1.0 - share
 	target_hints.modulate.a = 1.0 - share
 
 
@@ -1927,6 +2060,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_target(-1)
 	elif event.is_action_pressed(&"battle_target_next"):
 		step_target(1)
+	elif event is InputEventKey and not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not (get_viewport().gui_get_focus_owner() is LineEdit):
+		var key := event as InputEventKey
+		if key.is_command_or_control_pressed() or key.alt_pressed or key.shift_pressed:
+			return
+		if key.keycode < KEY_1 or key.keycode > KEY_8 or not action_panel.press_number(key.keycode - KEY_1 + 1):
+			return
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -1949,7 +2088,7 @@ func _shown_choice_id(ids: Array[StringName]) -> StringName:
 	var shown: BattleParticipantProjection = null if panel == null else _projection.participant(panel.participant_id())
 	if shown != null and shown.knockout != null and ids.has(shown.participant_id):
 		return shown.participant_id
-	return _projection.current_target_id
+	return _projection.focused_target_id
 
 
 ## The next (1) or previous (-1) one after the one shown now.
@@ -1960,7 +2099,8 @@ func step_target(direction: int) -> void:
 	var at: StringName = _shown_choice_id(ids)
 	var index: int = ids.find(at)
 	var next: StringName = ids[0] if index < 0 else ids[posmod(index + direction, ids.size())]
-	if next != at:
+	# A single foe can still be explicitly selected before the first blow.
+	if next != at or next == _projection.opening_target_id:
 		_pick(next)
 
 
@@ -2098,6 +2238,8 @@ func _submit_action(id: StringName) -> void:
 			target = _projection.current_target_id # Declared displayed intent, not validity/retargeting.
 	intent_submitting.emit()
 	var result: CombatTacticalResult = _intent.submit(id, target)
+	if result.accepted():
+		_flow.ordered()
 	_receipt.text = tr("下令：%s") % BattleFeedbackReader.reason(result.code)
 	_tell_tactical_refusal(result)
 	intent_received.emit(result)
@@ -2148,7 +2290,7 @@ func _withdraw_choice() -> void:
 
 ## 战斗决策层 1B: the move for this round (the round runs on it). 战斗拍数 C: the clap of the
 ## beat as it is pressed.
-func _choose_move(action_id: StringName) -> void:
+func _choose_move(action_id: StringName, automatic: bool = false) -> void:
 	# As an order (_submit_action): nothing is chosen behind the open log.
 	if not _projection.active or _session == null or not _session.is_initialized() or log_panel.visible:
 		return
@@ -2159,10 +2301,14 @@ func _choose_move(action_id: StringName) -> void:
 		_tell_choice()
 		return
 	if _session.combat_encounter_coordinator().choose_attack(action_id):
+		_flow.ordered(automatic)
 		sounds.play(BattleSounds.CLAPPER)
 		# 飞牌盖印 (战斗观感 C): the move's plaque flies from its button into the strip and is stamped onto its slot.
-		action_panel.fill_beat(action_id)
+		if not automatic:
+			action_panel.fill_beat(action_id)
 		refresh_projection()
+	elif automatic:
+		_flow.request_takeover()
 
 
 ## Whether the fight waits on the player's 了结 / 放过 with no one else to strike (nobody the
@@ -2279,6 +2425,7 @@ func _yield_round() -> void:
 	if not _projection.active or _session == null or not _session.is_initialized():
 		return
 	if _session.combat_encounter_coordinator().yield_round():
+		_flow.ordered()
 		refresh_projection()
 
 
@@ -2291,7 +2438,97 @@ func _hold_blade() -> void:
 		_tell_choice()
 		return
 	if _session.combat_encounter_coordinator().hold_blade():
+		_flow.ordered()
 		refresh_projection()
+
+
+func _tool_button(tag: String, parent: Control, handler: Callable) -> Button:
+	var button := Button.new()
+	button.name = tag
+	button.theme_type_variation = &"ChipButton"
+	button.focus_mode = Control.FOCUS_CLICK
+	button.clip_text = true
+	button.custom_minimum_size.y = STRIP_ROW_HEIGHT
+	button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
+	BattleMovePlaque.dress_plain(button)
+	button.pressed.connect(handler)
+	parent.add_child(button)
+	return button
+
+
+func _deck_top() -> float:
+	return (flow_bar if flow_bar.visible else action_panel).get_global_rect().position.y
+
+
+func _present_flow() -> void:
+	_mode_button.visible = _flow.available
+	_mode_button.text = tr("逐拍手动") if _flow.manual else tr("关键时停")
+	_mode_button.tooltip_text = tr("逐拍手动") if not _flow.manual else tr("关键时停")
+	_speed_button.text = [tr("慢速"), tr("常速"), tr("快速")][BattlePace.speed]
+	_speed_button.tooltip_text = tr("战斗速度")
+	flow_bar.present(_projection, _flow, _portrait_of, _room_width, _compact)
+	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.visible and not _flow.running and _projection.waiting)
+	var label: String = ""
+	if flow_bar.visible and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
+		if _flow.manual and not _flow.takeover:
+			label = tr("连战")
+		elif _flow.running or _flow.takeover:
+			label = tr("接管")
+		else:
+			label = tr("继续") if _flow.started else tr("开战")
+	action_panel.set_flow(label, not _flow.takeover and (_flow.running or _flow.waiting))
+	if _projection.turns_offered and not _compact and _projection.completion_outcome < 0:
+		_motto.visible = true
+		_motto.text = tr("第 %d 回合") % _projection.round_number
+
+
+func _toggle_flow() -> void:
+	if _flow.available and not log_panel.visible and not action_panel.is_asking():
+		_flow.set_manual(not _flow.manual)
+		_present_flow()
+
+
+func _prefer(strategy: int) -> void:
+	if _flow.available and not log_panel.visible:
+		_flow.strategy = strategy
+		_present_flow()
+
+
+func _flow_pressed() -> void:
+	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
+		return
+	if _flow.running:
+		_flow.request_takeover()
+	else:
+		_flow.set_manual(false)
+		_flow.resume()
+	_present_flow()
+
+
+## Wait for the same playable window as a human, including the opening, log and
+## knockout question. Only the encounter can accept an order or advance its clock.
+func _follow_flow() -> void:
+	if not _flow.running or not _flow.waiting or not awaits_move() or get_tree().paused:
+		return
+	var move: StringName = _flow.next_move(_session.combat_encounter_coordinator())
+	if not move.is_empty():
+		_choose_move(move, true)
+
+
+func _cycle_speed() -> void:
+	if not _projection.active or log_panel.visible:
+		return
+	if _speed_before < 0 or BattlePace.speed != _speed_set:
+		_speed_before = BattlePace.speed
+	_speed_set = (BattlePace.speed + 1) % BattlePace.Speed.size()
+	BattlePace.speed = _speed_set
+
+
+func _restore_speed() -> void:
+	if _speed_before >= 0 and BattlePace.speed == _speed_set:
+		BattlePace.speed = _speed_before
+	_speed_before = -1
+	_speed_set = -1
 
 
 func _set_manual(on: bool) -> void:

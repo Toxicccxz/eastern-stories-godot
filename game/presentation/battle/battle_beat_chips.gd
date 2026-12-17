@@ -2,7 +2,7 @@ class_name BattleBeatChips
 extends Control
 
 ## 战斗拍数 B (DECISIONS「战斗拍数」), 战斗界面第二轮 (DECISIONS「战斗界面 · 节拍条」): the player's
-## beats this round (手, as the player reads them) as wooden slots lying in one groove above
+## beats this round (拍) as wooden slots lying in one groove above
 ## the moves, in exchange order from the left — a timeline, not a meter. A beat spent takes
 ## the colour and the one character of what it went on (the move's tag, a perform, an order);
 ## a move that cost two lies over its two slots as one long slot; one given up by 收势 or paid
@@ -27,11 +27,9 @@ const GAP: float = 10.0
 const COMPACT_GAP: float = 6.0
 const PAD := Vector2(8, 5)
 const SLIDE_PX: float = 24.0
-const GROOVE := Color(0.10, 0.07, 0.05, 0.85)
-const GROOVE_EDGE := Color(0.32, 0.22, 0.14)
-const WOOD := Color("b07a44")
-const WOOD_SIDE := Color("6a4324")
-const FREE_LINE := Color(0.95, 0.85, 0.65, 0.35)
+const GROOVE := UiPalette.EBONY_SIDE
+const FREE_FACE := Color("112723")
+const FREE_LINE := UiPalette.PATINA
 const INK := Color("1d1612")
 const STRUCK := Color("5e5852")
 const GOLD := UiPalette.LANTERN
@@ -39,8 +37,8 @@ const SOURCE_TEXT := Color("f2d27a")
 const SHORT := Color("c0392b")
 ## What a spent beat is painted: the four tags, 平, a perform, an order, busy / wait.
 const COLORS: Dictionary[StringName, Color] = {
-	CombatMoveTags.QUICK: Color("4f8fb8"), CombatMoveTags.HEAVY: Color("a3301f"),
-	CombatMoveTags.FEINT: Color("4f8f78"), CombatMoveTags.GUARD: Color("6f7a80"),
+	CombatMoveTags.QUICK: Color("177968"), CombatMoveTags.HEAVY: UiPalette.LACQUER,
+	CombatMoveTags.FEINT: Color("865992"), CombatMoveTags.GUARD: Color("436d94"),
 	CombatBeatRules.COST_PLAIN: Color("c9b48a"), CombatBeatRules.COST_STANCE: Color("7a6034"),
 	CombatBeatRules.COST_EXERT: Color("7a6034"), CombatBeatRules.COST_ITEM: Color("7a6034"),
 	CombatBeatRules.COST_FLEE: Color("7a6034"), CombatBeatRules.COST_CAST: Color("7a6034"),
@@ -364,7 +362,6 @@ func _draw() -> void:
 	var count: int = _drawn_count()
 	var groove := Rect2(Vector2(0, 2), Vector2(PAD.x * 2 + count * chip.x + maxf(0, count - 1) * _gap(), chip.y + PAD.y * 2))
 	draw_rect(groove, GROOVE)
-	draw_rect(groove, GROOVE_EDGE, false, 1.0)
 	var size_px: int = 12 if _compact else GameTheme.text_size(18)
 	# The free and given-up slots one by one; a spending's run as one long slot (a press's hold too).
 	var shown: Array[StringName] = _shown_slots()
@@ -373,7 +370,7 @@ func _draw() -> void:
 		var key: StringName = shown[span.x]
 		var at: Vector2 = _slot_at(span.x, groove.position.y)
 		var width: float = span.y * chip.x + (span.y - 1) * _gap()
-		_draw_slot(Rect2(at, Vector2(width, chip.y)), key, span.x, size_px)
+		_draw_slot(Rect2(at, Vector2(width, chip.y)), key, span.x, size_px, span.y)
 		for n: int in span.y:
 			covered[span.x + n] = true
 	for index: int in shown.size():
@@ -383,62 +380,110 @@ func _draw() -> void:
 	var dashed_at: int = _slots.size()
 	if _earnable:
 		var rect := Rect2(_slot_at(dashed_at, groove.position.y), chip)
-		_draw_dashed(rect, Color(GOLD, 0.8))
-		if not _compact and not _earn_hint.is_empty() and _font != null:
-			# How it is won, inside the slot in two short lines (对方打空 / 得 1 手).
+		_draw_dashed(rect, Color(GOLD, 0.55))
+		if not _earn_hint.is_empty() and _font != null:
+			# How it is won, inside the slot in two short lines (对方打空 / 得 1 拍).
 			var lines: PackedStringArray = hint_lines(_earn_hint)
 			var first_y: float = rect.get_center().y - (lines.size() - 1) * 7.0 + 4.0
 			for n: int in lines.size():
-				_draw_centered(lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, Color(SOURCE_TEXT, 0.9))
+				_draw_centered(lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, SOURCE_TEXT)
 	if _cursor:
 		var next: int = _first_free()
 		if next < _slots.size():
 			var rect := Rect2(_slot_at(next, groove.position.y), chip)
-			draw_rect(rect.grow(1), GOLD, false, 2.0)
+			_frame(rect.grow(1), GOLD, 2.0)
 			var tip := Vector2(rect.get_center().x, rect.position.y + 1)
 			draw_colored_polygon(PackedVector2Array([tip + Vector2(-6, -7), tip + Vector2(6, -7), tip]), GOLD)
-	if _preview_cost > 0:
+	if _preview_cost > 0 and not _preview_ok:
 		var start: int = _first_free()
 		var reach: int = clampi(_preview_cost, 1, maxi(1, count - start))
 		var rect := Rect2(_slot_at(start, groove.position.y), Vector2(reach * chip.x + (reach - 1) * _gap(), chip.y))
-		var fill: Color = Color(_preview_color, 0.5) if _preview_ok else Color(SHORT, 0.55)
-		draw_rect(rect, fill)
-		draw_rect(rect, Color(fill, 0.95), false, 2.0)
+		if start >= count:
+			return
+		draw_rect(rect, Color(SHORT, 0.35))
+		_frame(rect, SHORT.lightened(0.28), 2.0)
+
+
+func _frame(rect: Rect2, colour: Color, thickness: float) -> void:
+	var cut: float = 4.0 if _compact else 7.0
+	var rim: PackedVector2Array = BattleMovePlaque.cut_box(rect, cut, cut)
+	rim.append(rim[0])
+	draw_polyline(rim, colour, thickness)
+
+
+## A free beat always names its position. When pointed, colour only what the move
+## will use. A bonus beat carries the school mark in place of the number.
+func _draw_open(rect: Rect2, index: int, alpha: float, won: bool, source: String) -> void:
+	var first: int = _first_free()
+	var using: bool = _preview_ok and _preview_cost > 0 and index < first + _preview_cost
+	var lit: bool = using or (_cursor and index == first and _preview_cost == 0)
+	var ink: Color = UiPalette.BUTTON_SIDE if lit else UiPalette.LORE.lightened(0.22)
+	var edge: Color = UiPalette.BUTTON_GOLD if lit or won else FREE_LINE
+	var face: Color = UiPalette.BUTTON_GOLD if lit else FREE_FACE
+	var cut: float = 4.0 if _compact else 7.0
+	var shadow: Color = face.darkened(0.3)
+	draw_polygon(BattleMovePlaque.cut_box(rect, cut, cut), PackedColorArray([
+		Color(face, alpha), Color(face, alpha), Color(face, alpha), Color(shadow, alpha),
+		Color(shadow, alpha), Color(shadow, alpha), Color(shadow, alpha), Color(face, alpha),
+	]))
+	_frame(rect, Color(edge, alpha), 1.0)
+	if _font == null:
+		return
+	var r: float = 8.0 if _compact else 14.0
+	var at := Vector2(rect.position.x + r + (4 if _compact else 7), rect.get_center().y)
+	var seal: Color = (_preview_color if using else UiPalette.BUTTON_SIDE) if lit else FREE_LINE.darkened(0.55)
+	draw_circle(at, r, Color(seal, alpha))
+	draw_arc(at, r, 0, TAU, 24, Color(edge, alpha))
+	var mark: String = source if not source.is_empty() else str(index + 1)
+	var px: int = 12 if _compact else 18
+	_draw_centered(mark, at + Vector2.DOWN * float(px) * 0.35, px, Color(UiPalette.BUTTON_LIT, alpha), 2.0 * r)
+	# TRANSLATORS: one beat slot: committed on preview, saved for later, or free.
+	var label: String = tr("将用") if using else (tr("保留") if _preview_cost > 0 and _preview_ok else tr("可用"))
+	var room: float = rect.end.x - at.x - r - 3.0
+	if _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		px = 12
+	_draw_centered(label, Vector2(at.x + r + room * 0.5, at.y + float(px) * 0.35), px, Color(ink, alpha), room)
 
 
 ## One slot (or a run of them, `rect` as wide): free, spent, given up, won.
-func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int) -> void:
+func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int, count: int = 1) -> void:
 	var alpha: float = 1.0
-	var won: bool = index >= _base
+	var won: bool = index + count > _base
+	var word: String = ""
+	if won:
+		var source: StringName = _earned[maxi(index - _base, 0)] if not _earned.is_empty() else &""
+		word = CombatSchoolSkeleton.EARN_LABELS.get(source, "")
+		if not word.is_empty():
+			word = TranslationServer.translate(word)
 	if won and index >= _sliding_from and _slide < 1.0:
 		rect.position.x += (1.0 - _slide) * SLIDE_PX
 		alpha = _slide
+	if key == FREE:
+		_draw_open(rect, index, alpha, won, word)
+		return
 	var struck: bool = STRUCK_KEYS.has(key)
-	var face: Color = WOOD
+	var face: Color = FREE_FACE
 	var glyph: String = ""
 	if struck:
 		face = STRUCK
 	elif key != FREE:
 		face = _color_of(key)
 		glyph = _glyph_of(key)
-	draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size), Color(WOOD_SIDE, alpha))
-	draw_rect(rect, Color(face, alpha))
-	if key == FREE:
-		draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size - Vector2(6, 6)), Color(FREE_LINE, alpha), false, 1.0)
+	var cut: float = 4.0 if _compact else 7.0
+	draw_colored_polygon(BattleMovePlaque.cut_box(rect, cut, cut), Color(face, alpha))
+	if not struck:
+		_frame(rect, Color(face.lightened(0.38), alpha), 1.0)
+		draw_line(rect.position + Vector2(cut, rect.size.y - 2), rect.end - Vector2(cut, 2), Color(INK, 0.35 * alpha), 2.0)
 	if won:
-		draw_rect(rect, Color(GOLD, alpha), false, 2.0)
+		_frame(rect, Color(GOLD, alpha), 2.0)
 	if struck:
 		draw_line(rect.position + Vector2(4, rect.size.y - 4), rect.position + Vector2(rect.size.x - 4, 4), Color(INK, alpha), 2.0)
 	if not glyph.is_empty() and _font != null:
 		_draw_centered(glyph, Vector2(rect.get_center().x, rect.get_center().y + size_px * 0.35), size_px, Color(UiPalette.BONE, alpha))
-	if won and not _compact and _font != null:
+	if won and not word.is_empty() and _font != null:
 		# Where it came from, small in the slot's top corner (隙 / 压 / 连 / 讨 / 挡 / 蓄).
-		var source: StringName = _earned[index - _base] if index - _base < _earned.size() else &""
-		var word: String = CombatSchoolSkeleton.EARN_LABELS.get(source, "")
-		if not word.is_empty():
-			word = TranslationServer.translate(word)
-			var width: float = _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			draw_string(_font, Vector2(rect.end.x - width - 4, rect.position.y + 13), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(SOURCE_TEXT, alpha))
+		var width: float = minf(rect.size.x * 0.35, _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
+		draw_string(_font, Vector2(rect.end.x - width - 5, rect.position.y + 13), word, HORIZONTAL_ALIGNMENT_LEFT, width, 12, Color(SOURCE_TEXT, alpha))
 
 
 ## The dashed slot's words in two lines: before and from its last 得 (对方打空 / 得 1 手), else
@@ -463,9 +508,9 @@ func _draw_dashed(rect: Rect2, color: Color) -> void:
 			step += dash * 2.0
 
 
-func _draw_centered(text: String, baseline_centre: Vector2, size_px: int, color: Color) -> void:
-	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-	draw_string(_font, Vector2(baseline_centre.x - width * 0.5, baseline_centre.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, color)
+func _draw_centered(text: String, baseline_centre: Vector2, size_px: int, color: Color, limit: float = -1.0) -> void:
+	var width: float = limit if limit > 0 else _chip().x - 4.0
+	draw_string(_font, Vector2(baseline_centre.x - width * 0.5, baseline_centre.y), text, HORIZONTAL_ALIGNMENT_CENTER, width, size_px, color)
 
 
 ## A spent key's colour and its one character (the fill carries them).

@@ -168,6 +168,22 @@ func _plates_apart() -> void:
 	_check(BattleNameplates.lay_out(lone, [false]) == lone, "a lone plate stays")
 	var pair: Array[Rect2] = [Rect2(100, 100, 124, 30), Rect2(400, 100, 124, 30)]
 	_check(BattleNameplates.lay_out(pair, [false, false]) == pair, "two far apart stay")
+	var small := Rect2(10, 90, 820, 195)
+	var crowded: Array[Rect2] = [Rect2(320, 248, 142, 34), Rect2(407, 272, 142, 34), Rect2(480, 78, 138, 32)]
+	var placed: Array[Rect2] = BattleNameplates.lay_out(crowded, [false, false, true], small)
+	_check(small.encloses(placed[0]) and small.encloses(placed[1]) and small.encloses(placed[2]) and not placed[0].intersects(placed[1]), "a short field sends the front plate sideways, clear of both the controls and the player's plate")
+	var stage := Rect2(194, 86, 466, 205)
+	var ranks: Array[Rect2] = []
+	var behind: Array[bool] = []
+	for back: bool in [false, true]:
+		for x: int in [275, 396, 472, 605]:
+			ranks.append(Rect2(x - 62, 111 if back else 260, 124, 32))
+			behind.append(back)
+	var tight: Array[Rect2] = BattleNameplates.lay_out(ranks, behind, stage)
+	for i: int in tight.size():
+		var row_y: float = minf(ranks[i].position.y, stage.end.y - ranks[i].size.y)
+		var clear: bool = i % 4 == 0 or tight[i - 1].end.x < tight[i].position.x
+		_check(stage.encloses(tight[i]) and tight[i].size.x >= BattleNameplates.COMPACT_WIDTH and tight[i].position.y == row_y and clear, "3 against 5 on a short screen: off the banners, faces and other plates: %s" % tight[i])
 	var stacked: Array[Rect2] = BattleNameplates.lay_out([Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30), Rect2(100, 100, 124, 30)], [false, false, false])
 	_check(not stacked[0].intersects(stacked[1]) and not stacked[1].intersects(stacked[2]) and not stacked[0].intersects(stacked[2]), "three on one spot: apart " + str(stacked))
 
@@ -402,7 +418,7 @@ func _fight(tree: SceneTree) -> void:
 	# The banners: voxel cloth on a pole, the target's ends gold; a strike flaps its side's.
 	var mine_banner: BattleVoxelBanner = left.banner()
 	var theirs_banner: BattleVoxelBanner = right.banner()
-	_check(mine_banner.cloth_rows > 0 and mine_banner._mesh.multimesh.instance_count > BattleVoxelBanner.COLUMNS * mine_banner.cloth_rows and theirs_banner.current == (ui.current_projection().current_target_id == trainee_id) and not mine_banner.current, "voxel banners, the target's (when there is one) marked: rows %d bricks %s current %s/%s" % [mine_banner.cloth_rows, mine_banner._mesh.multimesh.instance_count if mine_banner._mesh.multimesh != null else -1, mine_banner.current, theirs_banner.current])
+	_check(mine_banner.cloth_rows > 0 and mine_banner._mesh.multimesh.instance_count > BattleVoxelBanner.COLUMNS * mine_banner.cloth_rows and theirs_banner.current == (ui.current_projection().focused_target_id == trainee_id) and not mine_banner.current, "voxel banners, the target's (when there is one) marked: rows %d bricks %s current %s/%s" % [mine_banner.cloth_rows, mine_banner._mesh.multimesh.instance_count if mine_banner._mesh.multimesh != null else -1, mine_banner.current, theirs_banner.current])
 	_check(is_equal_approx(mine_banner.unfurled(), 1.0) and is_equal_approx(theirs_banner.unfurled(), 1.0), "let down by the time the opening is over")
 	mine_banner.gust_now = 0.0
 	theirs_banner.gust_now = 0.0
