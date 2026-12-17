@@ -3,10 +3,12 @@ extends CastFunction
 
 ## daemon/class/taoist/necromancy/astral_vision.c (茅山道术's 阴阳眼), in a fight or out of
 ## one, on the caster whoever is named: refused while query_temp("apply/astral_vision")
-## is set; else 30 mana off and 5 sen of damage, its line, apply/astral_vision for
+## is set (except for a learned early release, DECISIONS「莫回头」). Otherwise 30 mana
+## off and 5 sen of damage, its line, apply/astral_vision for
 ## query_skill("spells") seconds (the call_out(): CharacterTimedApplies) and, in a fight,
 ## the caster busy 3. remove_effect() tells the caster alone. std/char.c visible() lets
 ## whoever has it see ghosts (CharacterState.sees_ghosts()).
+## Native (茅山《莫回头》): a caster taught 收眼诀 can end the running spell instead.
 const MANA_COST: int = 30
 const SEN_COST: int = 5
 const BUSY: int = 3
@@ -23,6 +25,11 @@ func _init() -> void:
 func cast(context: SpecialContext) -> bool:
 	var me: SpecialSide = context.me
 	if me.state.timed_applies.value(CharacterState.ASTRAL_VISION) > 0:
+		var school: SkillDefinition = context.catalog.skill(me.state.skills.mapped_skill(CastService.SPELLS)) if context.catalog != null else null
+		var mark: String = school.cast_end_marks.get(id, "") if school != null else ""
+		if not mark.is_empty() and int(me.state.marks.get(mark, 0)) != 0 and me.state.timed_applies.stop(effect_id):
+			context.write("你默运收眼诀，眼前的阴影渐渐散去。")
+			return true
 		return context.refuse("你已经施展过阴阳眼的法术了。")
 	var mana: CharacterInternalResourceState = me.state.recovery.mana
 	if mana.current < MANA_COST:
@@ -39,8 +46,8 @@ func cast(context: SpecialContext) -> bool:
 
 
 func self_sen_cost(state: CharacterState) -> int:
-	var refused: bool = state.timed_applies.value(CharacterState.ASTRAL_VISION) > 0 or state.recovery.mana.current < MANA_COST
-	return 0 if refused else SEN_COST
+	var running: bool = state.timed_applies.value(CharacterState.ASTRAL_VISION) > 0
+	return 0 if running or state.recovery.mana.current < MANA_COST else SEN_COST
 
 
 func remove_effect(context: SpecialContext, _entry: CharacterTimedApplies.Entry) -> void:

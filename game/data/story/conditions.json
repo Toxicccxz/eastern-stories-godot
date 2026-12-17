@@ -1,6 +1,13 @@
 {
 	"conditions": [
 		{
+			"id": "maoshan.bell",
+			"sources": [
+				"native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。"
+			],
+			"when": {"all": [{"cond": "shiniang.grown"}, {"family": "family.maoshan"}, {"skill_at_least": {"skill": "necromancy", "level": 30}}]}
+		},
+		{
 			"id": "finale.helpers",
 			"sources": [
 				"native: 终章 A (计划 build/plans/终章_计划.md §4 表二; DECISIONS「终章 A」): 帮手三拨以上才「能灭它」——七拨里来了几拨. 势力线第一批 (计划 build/plans/势力线第一批_计划.md §2 第 1 条; DECISIONS「具名条件」) gives the list this one home: the 点将 checklist, the 等到天黑 act and the 封坛's 钉下去 all name it.",

@@ -6910,8 +6910,8 @@ msgstr "Usar \"Sentido do vazio\": você mergulha na quietude e, com sorte, conv
 msgid "施展「游识神通」：去到一个你见过的人身边，可以跨地图（75 灵力、30 精）。对方的灵力越强，越难感应得到。"
 msgstr "Usar \"Sentido errante\": você vai até alguém que já conheceu, mesmo em outro mapa (75 de Energia espiritual, 30 de Essência). Quanto mais forte a Energia espiritual da pessoa, mais difícil senti-la."
 
-msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
-msgstr "Usar \"Visão espectral\": você vê fantasmas por tantos segundos quanto o seu nível efetivo de Encantamentos (30 de Poder arcano, 5 de Espírito)."
+#~ msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
+#~ msgstr "Usar \"Visão espectral\": você vê fantasmas por tantos segundos quanto o seu nível efetivo de Encantamentos (30 de Poder arcano, 5 de Espírito)."
 
 #~ msgid "技能"
 #~ msgstr "Habilidades"
@@ -8868,8 +8868,8 @@ msgstr "Invoque um general celestial para ajudar ({mana} de Poder arcano, pode f
 msgid "召来一名天将或阴鬼卒相助（{mana} 法力、{sen} 神，可能失败）"
 msgstr "Invoque um general celestial ou um soldado fantasma para ajudar ({mana} de Poder arcano, {sen} de Espírito, pode falhar)"
 
-msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）"
-msgstr "Veja os fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos ({mana} de Poder arcano, {sen} de Espírito)."
+#~ msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）"
+#~ msgstr "Veja os fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos ({mana} de Poder arcano, {sen} de Espírito)."
 
 msgid "吸取对方的精"
 msgstr "Absorva a Essência do oponente"
@@ -50374,3 +50374,456 @@ msgstr "Próxima"
 
 msgid "慎"
 msgstr "!"
+
+msgid "祖师剑 · 叩剑"
+msgstr "Espada do fundador · Bater na espada"
+
+msgid "水井 · 探井"
+msgstr "Poço d'água · Olhar o fundo"
+
+msgid "你默运收眼诀，眼前的阴影渐渐散去。"
+msgstr "Você recita em silêncio o Selo da visão. As sombras se dissipam aos poucos."
+
+msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神"
+msgstr "Você vê fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos básicos ({mana} de Poder arcano, {sen} de Espírito). Com o Selo da visão, repita o feitiço para encerrar o efeito sem custo"
+
+msgid "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。"
+msgstr "Com a \"Visão espectral\", você vê fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos (30 de Poder arcano, 5 de Espírito). Depois de aprender o Selo da visão, lance o feitiço de novo para encerrar o efeito sem gastar Poder arcano nem Espírito."
+
+msgid "两夜，两只眼，往后看得见什么，自己作主。"
+msgstr "Duas noites, dois olhos. Daqui em diante, você escolhe o que vê."
+
+msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
+msgstr "Ainda ouve o sino? Que bom. O sino da sua tia de escola perdeu o badalo há anos."
+
+msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+msgstr "Volte a perguntar por esta lição quando fizer parte da Escola do Monte Mao, tiver 12.000 de Experiência de combate e alcançar o nível 30 de Feitiçaria do Monte Mao."
+
+msgid "你师叔教了你几夜？"
+msgstr "Quantas noites você estudou com sua tia de escola?"
+
+msgid "听你答了个「三」字，慢慢抬起头。"
+msgstr " ergue a cabeça devagar ao ouvir você dizer \"três\"."
+
+msgid "奇怪。"
+msgstr "Que estranho."
+
+msgid "金色的那只眼睛在你脸上停了片刻。你忙道：「弟子资质愚钝……」"
+msgstr " te olha por um instante com o olho dourado. Você se apressa a dizer: \"Shifu, demoro a aprender...\""
+
+msgid "这门法子是贫道同她一起创的。"
+msgstr "Esse método, ela e eu criamos juntos."
+
+msgid "将手里的符纸慢慢折好。"
+msgstr " dobra devagar o talismã de papel que tem na mão."
+
+msgid "只有两夜。"
+msgstr "São só duas noites."
+
+msgid "听你答了个「两」字，点点头。"
+msgstr " faz que sim com a cabeça ao ouvir você dizer \"duas\"."
+
+msgid "当年我收了眼，还回头看了一回。你比为师沉得住气。"
+msgstr "Quando selei a visão, olhei para trás uma vez. Você tem mais sangue-frio que seu Shifu."
+
+msgid "你师叔还在等你。她不打发你回来，我不问。"
+msgstr "Sua tia de escola ainda espera por você. Enquanto ela não te mandar de volta, não vou perguntar nada."
+
+msgid "收得了眼，还得认得人。回天井西北的井边去。"
+msgstr "Você já sabe selar a visão. Falta reconhecer os vivos. Volte ao poço no canto noroeste do pátio."
+
+msgid "后殿那把剑，夜里才有回声。若已叩过，去天井西北的井边。"
+msgstr "A espada do salão dos fundos só dá eco à noite. Se já bateu nela, vá ao poço no canto noroeste do pátio."
+
+msgid "师妹在后殿。问她「莫回头」。"
+msgstr "Minha irmã mais nova de escola está no salão dos fundos. Pergunte a ela sobre 'Não olhe para trás'."
+
+msgid "能看见了？那就该学学怎么不看了。"
+msgstr "Já consegue ver? Então está na hora de aprender a não ver."
+
+msgid "去后殿找你容师叔，问她「莫回头」。她若问我当年回过几次头……"
+msgstr "Procure sua tia Rong no salão dos fundos e pergunte a ela sobre 'Não olhe para trás'. Se ela perguntar quantas vezes olhei para trás no meu tempo..."
+
+msgid "轻咳了一声。"
+msgstr " tosse de leve."
+
+msgid "你只说不知道。"
+msgstr "Diga só que não sabe."
+
+msgid "阴阳眼能见鬼。活人心里藏了什么，贫道就瞧不见了。"
+msgstr "A Visão espectral me deixa ver fantasmas. O que os vivos escondem no coração escapa aos olhos deste humilde taoísta."
+
+msgid "莫回头"
+msgstr "Não olhe para trás"
+
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。林忌让你去后殿找他师妹，学一门收眼的功夫。"
+msgstr "Quando sair à noite para recolher almas, não olhe para trás, mesmo que ouça a voz de quem mais ama. Lin Ji te mandou ao salão dos fundos para aprender com a irmã mais nova de escola a selar a visão."
+
+msgid "到灵心观后殿，向容素真打听「莫回头」。"
+msgstr "Perguntar a Rong Suzhen sobre \"Não olhe para trás\" no salão dos fundos do Mosteiro do Coração Claro."
+
+msgid "林忌只肯教你开眼，收眼的法子要问他师妹。"
+msgstr "Lin Ji só quis te ensinar a abrir os olhos. Para selar a visão, seria preciso falar com a irmã mais nova de escola dele."
+
+msgid "入夜叩后殿的祖师剑。白天叩剑可以等到入夜。"
+msgstr "Bater na espada do fundador no salão dos fundos à noite. De dia, bater nela permite esperar ali até o anoitecer."
+
+msgid "容师叔说，死人最会学活人的声音。"
+msgstr "A tia Rong disse que ninguém imita a voz dos vivos como os mortos."
+
+msgid "从后殿往南到天井西北角。夜里到水井旁，启用茅山道术，施展「阴阳眼」后探井。"
+msgstr "Sair do salão dos fundos rumo ao sul até o poço no canto noroeste do pátio. À noite, ativar Feitiçaria do Monte Mao, lançar \"Visão espectral\" junto ao poço e olhar o fundo."
+
+msgid "红门一开，回廊上多了一双脚步。"
+msgstr "A porta vermelha se abriu e mais um par de passos ecoou no claustro."
+
+msgid "第二夜再到后殿叩剑。这一回，师叔不陪你走了。"
+msgstr "Voltar ao salão dos fundos na segunda noite e bater na espada. Desta vez sua tia não vai te acompanhar."
+
+msgid "三声唤你都没回头。井里却有个你，回回都应了。"
+msgstr "Você ouviu três chamados e não olhou para trás. Mas no poço havia outro você que atendeu aos três."
+
+msgid "独自走到天井西北的水井旁，入夜开阴阳眼，再探井。"
+msgstr "Ir sem companhia ao poço no canto noroeste do pátio. À noite, lançar \"Visão espectral\" e olhar o fundo."
+
+msgid "容素真教你认出水里哪一双眼睛是自己的。"
+msgstr "Rong Suzhen te ensinou a reconhecer seus próprios olhos entre os que viu na água."
+
+msgid "阴阳眼开着时，再施一次便能收眼。收眼后趁夜探井，看看谁还在。"
+msgstr "Lançar \"Visão espectral\" de novo enquanto estiver ativa para selar a visão. Olhar o fundo do poço antes do amanhecer e ver quem ainda está lá."
+
+msgid "学会「收眼诀」。再施阴阳眼可提前收术，不另耗法力和神。"
+msgstr "Você aprendeu o Selo da visão. Lançar \"Visão espectral\" de novo permite encerrar o efeito sem gastar mais Poder arcano nem Espírito."
+
+msgid "夜里再探一次井，答容素真的话。"
+msgstr "Olhar de novo o fundo do poço à noite e responder a Rong Suzhen."
+
+#~ msgid "鬼影都散了，井里还映着她。"
+#~ msgstr "Os fantasmas sumiram. O poço ainda refletia a imagem dela."
+
+msgid "若应了师叔的邀约，入夜到天井探井。白天可在井边等到夜里。"
+msgstr "Se aceitou o convite da sua tia, olhar o fundo do poço do pátio à noite. De dia, você pode esperar junto ao poço até o anoitecer."
+
+msgid "你回了头。她要你下一夜直接来井边。"
+msgstr "Você olhou para trás. Ela pediu que na noite seguinte você fosse direto ao poço."
+
+msgid "回灵心观大殿，向林忌再问「阴阳眼」。"
+msgstr "Voltar ao salão principal do Mosteiro do Coração Claro e perguntar outra vez a Lin Ji sobre \"Visão espectral\"."
+
+msgid "你垂目叫了声师叔。林忌却说，当年他自己回过一次头。"
+msgstr "Você baixou os olhos e a chamou de \"tia\". Lin Ji confessou que, no tempo dele, olhou para trás uma vez."
+
+msgid "走过灵心观的两夜，学会收眼诀，向容素真守礼作别"
+msgstr "Você passou duas noites no Mosteiro do Coração Claro, aprendeu o Selo da visão e se despediu de Rong Suzhen com o devido respeito"
+
+msgid "林忌折好符纸。这门法子是他和师妹同创的，只有两夜。"
+msgstr "Lin Ji dobrou o talismã. O método que ele e a irmã mais nova de escola criaram só levava duas noites."
+
+msgid "学会收眼诀，在灵心观井边听见了第三夜的铃"
+msgstr "Você aprendeu o Selo da visão e ouviu o sino na terceira noite junto ao poço do Mosteiro do Coração Claro"
+
+msgid "祖师剑"
+msgstr "Espada do fundador"
+
+msgid "叩剑"
+msgstr "Bater na espada"
+
+msgid "剑下落着一缕白丝，像是拂尘上掉下来的。\n"
+msgstr "Debaixo da espada há um fio branco. Parece ter se soltado de um espanador de crina.\n"
+
+msgid "林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"
+msgstr "Lin Ji espera sua resposta no salão principal. Pergunte de novo a ele sobre \"Visão espectral\".\n"
+
+msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+msgstr "Volte a perguntar por esta lição quando fizer parte da Escola do Monte Mao, tiver 12.000 de Experiência de combate e alcançar o nível 30 de Feitiçaria do Monte Mao.\n"
+
+msgid "「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"
+msgstr "\"Não bata na espada. Seu Shifu vai ouvir.\" Ela pediu que você fosse direto ao poço ao anoitecer.\n"
+
+msgid "祖师剑映着你自己的眼睛。夜里收了阴阳眼，再去天井探井。\n"
+msgstr "A espada do fundador reflete seus olhos. À noite, sele a Visão espectral e olhe o fundo do poço do pátio.\n"
+
+msgid "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"
+msgstr "À noite, vá ao poço no canto noroeste do pátio. Ative Feitiçaria do Monte Mao, lance \"Visão espectral\" e olhe o fundo.\n"
+
+msgid "剑上只映出你一张脸。\n"
+msgstr "A espada só reflete o seu rosto.\n"
+
+msgid "今晚你自己走。到了井边再开眼，瞧清水里哪双眼睛是你的。"
+msgstr "Hoje à noite você vai sem mim. Só abra os olhos quando chegar ao poço. Veja bem quais são os seus na água."
+
+msgid "要在后殿等到入夜吗？"
+msgstr "Quer esperar no salão dos fundos até anoitecer?"
+
+msgid "等到入夜"
+msgstr "Esperar anoitecer"
+
+msgid "指节才叩了一下剑鞘，门外便应了两下。\n"
+msgstr "Mal você bate com os nós dos dedos na bainha, duas batidas respondem do outro lado da porta.\n"
+
+msgid "我随你走。过了这道红门，谁叫你都别应，也别回头。"
+msgstr "Vou com você. Depois que passar por essa porta vermelha, não responda a quem chamar, nem olhe para trás."
+
+msgid "往南到天井，西北角有口井。到井边再开阴阳眼，俯身探井。"
+msgstr "Siga para o sul até o pátio. Há um poço no canto noroeste. Só use a Visão espectral quando chegar à beira do poço. Depois se incline e olhe o fundo."
+
+msgid "她在你身后系紧了铃绳。出门时，你听见了第三个人的脚步。\n"
+msgstr "Atrás de você, ela aperta o nó do cordão do sino. Ao sair, você ouve os passos de uma terceira pessoa.\n"
+
+msgid "师叔在此守剑。先向她问明白「莫回头」的规矩。\n"
+msgstr "Sua tia de escola guarda a espada aqui. Pergunte antes a ela o que diz a regra de \"Não olhe para trás\".\n"
+
+msgid "张天师像下横着一柄旧剑，左右两列牌位，一尘不染。\n"
+msgstr "Sob o retrato do Mestre Celestial Zhang repousa uma espada antiga. De cada lado, uma fileira de tabuletas sem um grão de poeira.\n"
+
+msgid "探井"
+msgstr "Olhar o fundo"
+
+msgid "井水很静。你走开两步，身后才响了一声铃。\n"
+msgstr "A água do poço está parada. Só depois que você se afasta dois passos um sino toca atrás de você.\n"
+
+msgid "水面上一张脸，一双眼睛。你向它点了点头。\n"
+msgstr "Na superfície, um rosto, dois olhos. Você faz um leve aceno com a cabeça.\n"
+
+msgid "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎着铃，像是刚从水面上走过来。\n"
+msgstr "Na borda do poço não há talismãs de papel nem espada que te proteja. Ela vem descalça, de sino na mão, como se tivesse acabado de andar sobre a água.\n"
+
+msgid "你问：「师叔，今夜练什么？」\n"
+msgstr "Você pergunta: \"Tia, o que vamos treinar esta noite?\"\n"
+
+msgid "你倒是勤勉。"
+msgstr "Que dedicação."
+
+msgid "她将铜铃举到耳畔，轻轻摇了一下。没有声音。\n"
+msgstr "Ela leva o sino de bronze ao ouvido e o sacode de leve. Nem um som.\n"
+
+msgid "你师父当年学这一课，只用了两夜。"
+msgstr "Seu Shifu só precisou de duas noites para aprender esta lição."
+
+msgid "「那弟子……」\n"
+msgstr "\"Então eu...\"\n"
+
+msgid "第三夜，是我自己添的。"
+msgstr "A terceira noite fui eu que acrescentei."
+
+msgid "她把红绳绕过你的指节。你们两个人的手一同垂下去，水里的那双手却迟迟没有松开。\n"
+msgstr "Ela enrola o cordão vermelho nos seus dedos. As duas mãos descem juntas. As mãos na água demoram a se soltar.\n"
+
+msgid "天亮了，他若问你学了几夜，照实说。"
+msgstr "Quando amanhecer, se ele perguntar quantas noites você estudou comigo, diga a verdade."
+
+msgid "天色泛白。她已走远，铃声却第一次响了，就在你掌心里。回大殿再问林忌「阴阳眼」。\n"
+msgstr "O céu clareia. Ela já vai longe quando o sino toca pela primeira vez, bem na palma da sua mão. Volte ao salão principal e pergunte outra vez a Lin Ji sobre \"Visão espectral\".\n"
+
+msgid "要在井边等到入夜吗？"
+msgstr "Quer esperar junto ao poço até anoitecer?"
+
+msgid "怎么，还不敢回头？"
+msgstr "O que foi? Ainda não tem coragem de olhar para trás?"
+
+msgid "「师叔说过，身后有人唤我，不可回头。」\n"
+msgstr "\"A senhora me disse que, se alguém me chamasse por trás, eu não devia olhar para trás.\"\n"
+
+msgid "阴阳眼已经收了。"
+msgstr "Você já selou a Visão espectral."
+
+msgid "「弟子知道。」\n"
+msgstr "\"Eu sei.\"\n"
+
+msgid "那你现在怕的，又是什么？"
+msgstr "Então do que tem medo agora?"
+
+msgid "你明知身后是谁。这一回，你怎么答？"
+msgstr "Você sabe muito bem quem está atrás de você. O que responde desta vez?"
+
+msgid "垂目行礼，称一声师叔"
+msgstr "Baixar os olhos, fazer uma reverência e chamá-la de \"tia\""
+
+msgid "你朝水里的倒影规规矩矩行了一礼。她替你整了整衣领。\n"
+msgstr "Você faz uma reverência impecável diante do reflexo dela na água. Ela ajeita a gola da sua túnica.\n"
+
+msgid "好师侄。回去告诉你师父，两夜，刚刚好。"
+msgstr "Bom sobrinho. Volte e diga ao seu Shifu que foram duas noites, nem mais, nem menos."
+
+msgid "晨雾散尽，井沿上多了一道拂尘扫过的痕迹。\n"
+msgstr "A névoa da manhã se dissipa. Na borda do poço ficou a marca das crinas de um espanador.\n"
+
+msgid "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
+msgstr "Você já aprendeu o Selo da visão. Sua resposta vai mudar a relação entre você e sua tia. Pensou bem?"
+
+msgid "转过身去，看着她的眼睛"
+msgstr "Se virar e olhar nos olhos dela"
+
+msgid "你转过身。那一点淡金近得让你看清，里面也有一个你。\n"
+msgstr "Você se vira. O brilho dourado está tão perto que dá para ver outro você ali dentro.\n"
+
+msgid "你师父当年回头时，看的可不是我的眼睛。"
+msgstr "Quando seu Shifu se virou, não foi para os meus olhos que ele olhou."
+
+msgid "你要问他看了什么，她已把铃贴上你的唇。\n"
+msgstr "Você vai perguntar o que ele viu, mas ela já encostou o sino nos seus lábios.\n"
+
+msgid "下一夜，到井边来。别叩剑。"
+msgstr "Venha ao poço na próxima noite. Não bata na espada."
+
+msgid "你收了眼。水底那些仰着的脸都不见了，偏偏还有一个人。\n"
+msgstr "Você sela a visão. Todos os rostos que olhavam para cima somem do fundo do poço, mas ainda resta alguém.\n"
+
+msgid "她俯在井沿上，乌发落进水里。你没回头，水面上却清清楚楚多了一圈涟漪。\n"
+msgstr "Ela se debruça sobre a borda do poço. O cabelo negro toca a água. Você não olha para trás, mas vê outro círculo se abrir na superfície.\n"
+
+msgid "再往井里看一眼。"
+msgstr "Olhe mais uma vez o fundo do poço."
+
+msgid "眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"
+msgstr "Seus olhos ainda estão abertos. Lance \"Visão espectral\" de novo para encerrar o efeito. Olhe o fundo do poço antes do amanhecer.\n"
+
+msgid "满井都是眼睛。你眨了眨眼，只有一双跟着合上。\n"
+msgstr "O poço está cheio de olhos. Você pisca. Só dois se fecham ao mesmo tempo.\n"
+
+msgid "认准这一双。念到开眼诀的末字，收住气，倒转来念。"
+msgstr "Guarde bem esses dois. Ao chegar à última sílaba do feitiço que abre os olhos, prenda o fôlego e recite tudo de trás para a frente."
+
+msgid "这就叫「收眼诀」。眼还开着时，再施一次阴阳眼，就能收回来，不费法力和神。"
+msgstr "Esse é o 'Selo da visão'. Enquanto os olhos estiverem abertos, basta lançar Visão espectral de novo para selar a visão. Não gasta Poder arcano nem Espírito."
+
+msgid "等鬼影都散了，你再探一次井。"
+msgstr "Quando os fantasmas sumirem, olhe de novo o fundo do poço."
+
+msgid "下一夜，先回后殿叩祖师剑。\n"
+msgstr "Na próxima noite, volte primeiro ao salão dos fundos e bata na espada do fundador.\n"
+
+msgid "刚走出红门，身后响起林忌的声音：「徒儿，回来，剑还没入鞘。」"
+msgstr "Assim que você passa pela porta vermelha, ouve atrás de si a voz de Lin Ji: \"Volte, discípulo! A espada ainda está fora da bainha.\""
+
+msgid "回头行礼"
+msgstr "Se virar e saudar"
+
+msgid "那剑分明在鞘里。你一回头，井水便黑了。定定神，重新探井。\n"
+msgstr "A espada estava na bainha, você viu. Assim que você se vira, a água fica preta. Mantenha a calma e olhe o fundo do poço outra vez.\n"
+
+msgid "照旧往前走"
+msgstr "Continuar andando como antes"
+
+msgid "廊柱后传来熟悉的扫帚声。玄和喘着气喊：「师兄，等我一等！」"
+msgstr "Atrás de uma coluna do claustro, o som familiar da vassoura. Xuanhe grita sem fôlego: \"Irmão mais velho, espere por mim!\""
+
+msgid "不应声，数着自己的脚步"
+msgstr "Contar seus passos sem responder"
+
+msgid "井里倒映出一只红绳铜铃。师叔在你耳边说：「成了。回头瞧瞧我。」"
+msgstr "O poço reflete um sino de bronze com um cordão vermelho. Sua tia sussurra ao seu ouvido: \"Pronto. Se vire e olhe para mim.\""
+
+msgid "向师叔回礼"
+msgstr "Retribuir a saudação da sua tia"
+
+msgid "你刚转过脸，冰凉的井水已沾上鼻尖。耳边传来一声轻叹。再探井试试。\n"
+msgstr "Mal você vira o rosto e a água gelada do poço já molha a ponta do seu nariz. Você ouve um leve suspiro ao pé do ouvido. Olhe o fundo do poço de novo.\n"
+
+msgid "只看井水，不回头"
+msgstr "Olhar só a água, sem se virar"
+
+msgid "水里那个你却回过三次头。这一回，正仰着脸朝你笑。\n"
+msgstr "O outro você, o da água, olhou para trás as três vezes. Agora levanta o rosto e sorri para você.\n"
+
+msgid "他应了三声，你一声也没应。头一夜，算你过了。"
+msgstr "Ele respondeu três vezes. Você, nenhuma. Passou na prova da primeira noite."
+
+msgid "明晚再叩剑。回廊那一程，你自己走。"
+msgstr "Amanhã à noite, bata de novo na espada. Pelo claustro você vai sem mim."
+
+msgid "鸡声一响，水里那张脸才肯闭上眼睛。\n"
+msgstr "Só quando o galo canta é que o rosto na água se digna a fechar os olhos.\n"
+
+msgid "答他一声"
+msgstr "Responder a ele"
+
+msgid "井底也有人答了一声。那声音和你一模一样。沉住气，再探一次井。\n"
+msgstr "Alguém no fundo do poço também responde. A voz é idêntica à sua. Mantenha a calma e olhe de novo o fundo do poço.\n"
+
+msgid "后殿的祖师剑还没响。入夜先去叩剑。\n"
+msgstr "A espada do fundador ainda não soou no salão dos fundos. Ao anoitecer, vá primeiro bater nela.\n"
+
+msgid "青苔沿着井壁一直爬到水面。\n"
+msgstr "O musgo cobre as paredes do poço até a água.\n"
+
+msgid "容素真"
+msgstr "Rong Suzhen"
+
+msgid "玉微真人"
+msgstr "Sábia Yuwei"
+
+msgid "容素真青黑道袍上只压了几道金线云纹，玉冠下，鬓边一绺发已白。她比林忌长四岁，入门却晚。左眼一点淡金，望过来时，手中的拂尘恰好停了。\n"
+msgstr "Só algumas nuvens bordadas em fio de ouro enfeitam a túnica azul-escura de Rong Suzhen. Sob a coroa de jade, uma mecha branca na têmpora. Ela é quatro anos mais velha que Lin Ji, mas entrou na escola depois dele. Um brilho de ouro pálido no olho esquerdo. No instante em que ela te olha, o espanador de crina para na mão dela.\n"
+
+msgid "茅山派第五代门人"
+msgstr "Discípula da 5.ª geração da Escola do Monte Mao"
+
+msgid "祖师剑前，收了手再说话。"
+msgstr "Diante da espada do fundador, baixe as mãos antes de falar."
+
+msgid "我入门那年，师兄才到我肩头。论年纪，他得管我叫姐姐。论入门，我得管他叫师兄。"
+msgstr "Quando entrei na escola, meu irmão mais velho mal me chegava ao ombro. Pela idade, ele tem que me chamar de irmã mais velha. Pelo tempo na escola, cabe a mim chamá-lo de irmão mais velho."
+
+msgid "那夜你问我，井底那双眼睛是谁的。你怎么就没数数，井边站了几个人？"
+msgstr "Naquela noite você me perguntou de quem eram os olhos no fundo do poço. Não pensou em contar quantas pessoas estavam na beira?"
+
+msgid "好师侄。往后再听见那一声，也只管叫我师叔。"
+msgstr "Bom sobrinho. Se ouvir aquela voz de novo, continue me chamando de tia."
+
+msgid "入夜直接到井边来。别叩剑，剑响了，你师父听得见。"
+msgstr "Venha direto ao poço ao anoitecer. Não bata na espada. Seu Shifu vai ouvir."
+
+msgid "我问你的话，还没答呢。夜里再探一次井。"
+msgstr "Você ainda não me respondeu. À noite, olhe de novo o fundo do poço."
+
+msgid "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"
+msgstr "Com os olhos abertos, lance Visão espectral de novo para selar a visão. Depois olhe de novo o fundo do poço à noite."
+
+msgid "这回一个人去。天井西北，开了阴阳眼，再探井。"
+msgstr "Desta vez você vai sem mim. No canto noroeste do pátio, use Visão espectral e olhe o fundo do poço."
+
+msgid "今晚我不陪你走。入夜叩过祖师剑，自己去天井西北那口井。"
+msgstr "Hoje à noite não vou com você. Quando escurecer, bata na espada do fundador e vá sem companhia ao poço no canto noroeste do pátio."
+
+msgid "出了红门往南，天井西北有口井。到井边再开阴阳眼，探井时别回头。"
+msgstr "Passe pela porta vermelha e siga para o sul. Há um poço no canto noroeste do pátio. Só use Visão espectral ao chegar à beira do poço. Ao olhar o fundo, não olhe para trás."
+
+msgid "天黑了，来叩我身后这把祖师剑。"
+msgstr "Quando escurecer, venha bater na espada do fundador que está atrás de mim."
+
+msgid "把拂尘反过来，拿柄在你肩后轻轻一点。"
+msgstr " vira o espanador de crina e, por trás, te dá um toque leve no ombro com o cabo."
+
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。"
+msgstr "Quando sair à noite para recolher almas, mesmo que ouça atrás de você a voz de quem mais ama, não olhe para trás."
+
+msgid "死人最会学活人的声音。入夜到这儿叩剑，我陪你走一遭。"
+msgstr "Ninguém imita a voz dos vivos como os mortos. Venha bater na espada ao anoitecer. Vou com você."
+
+msgid "先问你师父「阴阳眼」。"
+msgstr "Pergunte primeiro ao seu Shifu sobre 'Visão espectral'."
+
+msgid "开眼见鬼，收眼见人。两样都能由你，才算学会了。"
+msgstr "De olhos abertos, você vê fantasmas. Quando sela a visão, vê gente. Só aprende de verdade quando sabe escolher."
+
+msgid "林忌叫你来，没教你问「莫回头」？"
+msgstr "Lin Ji te mandou aqui e não te disse para perguntar sobre 'Não olhe para trás'?"
+
+msgid "去灵心观大殿，问林忌「阴阳眼」。"
+msgstr "Vá ao salão principal do Mosteiro do Coração Claro e pergunte a Lin Ji sobre 'Visão espectral'."
+
+msgid "她把小铜铃拎到耳边，偏着头，眼尾的笑纹里落了一线月光。月白素绢只在腰侧打了个结。她赤足朝你走来，发梢却朝风来的方向飘。\n"
+msgstr "Ela leva o pequeno sino de bronze ao ouvido e inclina a cabeça. Um fio de luar pousa nas ruguinhas que o sorriso desenha no canto dos olhos. Um único nó na lateral da cintura prende a seda branca. Ela caminha descalça até você. As pontas do cabelo flutuam contra o vento.\n"
+
+msgid "容素真一手撑着井沿，倾身向下看去。素绢在颈后结了两道细带，几缕乌发垂到水面。她没回头，井底却有一双金色的眼睛正望着你。\n"
+msgstr "Rong Suzhen apoia uma das mãos na borda do poço e se inclina para olhar o fundo. Duas fitas finas prendem a seda na nuca. Mechas pretas roçam a água. Ela não se virou, mas do fundo do poço dois olhos dourados te encaram.\n"
+
+msgid "你垂目行了礼。师叔替你整好衣领，放你回去了。"
+msgstr "Você baixou os olhos e fez uma reverência. Sua tia de escola ajeitou a gola da sua túnica e deixou você ir."
+
+msgid "容素真说，第三夜是她自己添的。"
+msgstr "Rong Suzhen disse que a terceira noite foi ideia dela."
+
+msgid "「师叔，井底那双眼睛……是谁的？」\n"
+msgstr "\"Tia, aqueles olhos no fundo do poço… de quem são?\"\n"

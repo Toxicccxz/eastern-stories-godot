@@ -869,9 +869,10 @@
 		"native.choyin.s_street1.dough",
 		"native.choyin.s_street1.boxer",
 		"native.choyin.s_street1.child",
-		"native.choyin.s_street3.farmer"
+		"native.choyin.s_street3.farmer",
+		"native.temple.rong_suzhen"
 	],
-	"world_npcs": 982,
+	"world_npcs": 983,
 	"resident_maps": 182,
 	"new_game_items": 1384,
 	"snow_outdoor_passages": 18,
@@ -1127,7 +1128,7 @@
 		"temple.grounds": 7,
 		"temple.library": 2,
 		"temple.temple1_house": 4,
-		"temple.temple2_house": 0,
+		"temple.temple2_house": 1,
 		"temple.trainroom_house": 2,
 		"temple.restroom1_house": 1,
 		"temple.restroom2_house": 0,
@@ -1243,7 +1244,7 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 3097,
+	"npc_draws_after_oldpine": 3098,
 	"technical_maps": 10,
 	"technical_items": 77,
 	"technical_npcs": 47,

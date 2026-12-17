@@ -44,6 +44,7 @@ func facts(room_zone_id: StringName = &"") -> ScriptedAct.Facts:
 		known.came_from_zone = _map.npc_life.came_from_zone_id
 	known.kar = _player.state.attributes.karma
 	known.ghost = _player.state.ghost
+	known.sees_ghosts = _player.state.sees_ghosts()
 	known.per = _player.state.attributes.personality
 	if _map.session != null:
 		known.phase_id = _map.session.day_phase_id()

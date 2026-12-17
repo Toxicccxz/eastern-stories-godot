@@ -125,7 +125,7 @@ const CONJURE_HINTS: Dictionary[StringName, String] = {
 }
 # TRANSLATORS: the 武学 page's 法术 buttons' tooltips (daemon/class/taoist/necromancy/): their costs and what they do.
 const SPELL_HINTS: Dictionary[StringName, String] = {
-	&"astral_vision": "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。",
+	&"astral_vision": "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。",
 }
 # TRANSLATORS: the 武学谱 card: what kind of entry is chosen.
 const KIND_NAMES: Dictionary[int, String] = {

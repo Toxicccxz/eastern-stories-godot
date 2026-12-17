@@ -384,6 +384,13 @@
             "text": "车马行 · 靠近坐车"
           },
           {
+            "node": "service",
+            "name": "InneryardWell",
+            "id": "temple.inneryard.well",
+            "at": [608, 1296],
+            "text": "水井 · 探井"
+          },
+          {
             "generated": "captions"
           },
           {
@@ -619,7 +626,9 @@
           ["blocked", "temple.temple2", ["n", 5, 0], 3.4, 1.6, {"look": {"kind": "spirit_tablets", "count": 5}}],
           ["blocked", "temple.temple2", ["n", 0, 2.4], 1.2, 1.2, "incense before the founder", {"look": {"kind": "incense_burner", "tall": true, "lit": true}}]
         ],
-        "placed": {},
+        "placed": {
+          "temple.temple2.rong_suzhen.1": ["temple.temple2", ["c", 3, -2.4]]
+        },
         "doors": {
           "temple.temple2.south": "south"
         },
@@ -642,6 +651,14 @@
         "nodes": [
           {
             "generated": "captions"
+          },
+          {
+            "node": "service",
+            "name": "Temple2Sword",
+            "id": "temple.temple2.sword",
+            "text": "祖师剑 · 叩剑",
+            "room": "temple.temple2",
+            "anchor": ["n", 0, 0.4]
           }
         ],
         "zones": [

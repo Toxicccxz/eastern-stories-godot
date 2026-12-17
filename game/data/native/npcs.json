@@ -1,5 +1,57 @@
 {
 	"npcs": [
+		{
+			"id": "native.npc.rong_suzhen",
+			"legacy_source": "native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。",
+			"name": "容素真",
+			"aliases": ["rong suzhen", "rong", "suzhen", "玉微真人", "容师叔"],
+			"nickname": "玉微真人",
+			"gender": "女性",
+			"age": 51,
+			"class": "taoist",
+			"long": "容素真青黑道袍上只压了几道金线云纹，玉冠下，鬓边一绺发已白。她比林忌长四岁，入门却晚。左眼一点淡金，望过来时，手中的拂尘恰好停了。\n",
+			"title": "茅山派第五代门人",
+			"attributes": {"str": 24, "int": 30, "cor": 24, "cps": 30, "spi": 30, "con": 26, "per": 26},
+			"resources": {"force": 1100, "max_force": 1100, "mana": 1800, "max_mana": 1800, "atman": 1200, "max_atman": 1200},
+			"combat_exp": 900000,
+			"force_factor": 18,
+			"skills": {"spells": 95, "taoism": 100, "necromancy": 95, "force": 80, "gouyee": 70, "dodge": 65, "parry": 60, "unarmed": 60, "literate": 80},
+			"skill_map": {"spells": "necromancy", "force": "gouyee"},
+			"attitude": "peaceful",
+			"always_kept": true,
+			"fight_deferred": "祖师剑前，收了手再说话。",
+			"inquiry": {
+				"林忌": ["我入门那年，师兄才到我肩头。论年纪，他得管我叫姐姐。论入门，我得管他叫师兄。"],
+				"莫回头": {
+					"listed_marks": ["林忌指点收眼"],
+					"rules": [
+						{"asker_when": {"all": [{"mark": "林忌指点收眼"}, {"not": {"cond": "maoshan.bell"}}]}, "say": "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"},
+						{"asker_marks": ["听了第三夜的铃"], "say": "那夜你问我，井底那双眼睛是谁的。你怎么就没数数，井边站了几个人？"},
+						{"asker_marks": ["在井边叫了师叔"], "say": "好师侄。往后再听见那一声，也只管叫我师叔。"},
+						{"asker_marks": ["在井边回了头"], "say": "入夜直接到井边来。别叩剑，剑响了，你师父听得见。"},
+						{"asker_marks": ["与容素真同照井"], "say": "我问你的话，还没答呢。夜里再探一次井。"},
+						{"asker_marks": ["学了收眼诀"], "say": "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"},
+						{"asker_marks": ["独走回廊"], "say": "这回一个人去。天井西北，开了阴阳眼，再探井。"},
+						{"asker_marks": ["过了三声唤"], "say": "今晚我不陪你走。入夜叩过祖师剑，自己去天井西北那口井。"},
+						{"asker_marks": ["叩了祖师剑"], "say": "出了红门往南，天井西北有口井。到井边再开阴阳眼，探井时别回头。"},
+						{"asker_marks": ["容素真约了头一夜"], "say": "天黑了，来叩我身后这把祖师剑。"},
+						{
+							"asker_marks": ["林忌指点收眼"],
+							"mark_asker": "容素真约了头一夜",
+							"lines": [{"emote": "把拂尘反过来，拿柄在你肩后轻轻一点。"}, {"say": "夜行收魂，身后纵有至亲呼唤，也莫回头。"}, {"say": "死人最会学活人的声音。入夜到这儿叩剑，我陪你走一遭。"}]
+						},
+						{"say": "先问你师父「阴阳眼」。"}
+					]
+				},
+				"阴阳眼": {
+					"rules": [
+						{"asker_marks": ["学了收眼诀"], "say": "开眼见鬼，收眼见人。两样都能由你，才算学会了。"},
+						{"asker_marks": ["林忌指点收眼"], "say": "林忌叫你来，没教你问「莫回头」？"},
+						{"say": "去灵心观大殿，问林忌「阴阳眼」。"}
+					]
+				}
+			}
+		},
 		{"id": "native.npc.choyin_tap", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "酒馆伙计", "aliases": ["tap"], "gender": "男性", "age": 26, "long": "他把酒袋一个个倒悬着，底下铺了一层干灰。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["酒馆伙计说道：漏一滴，灰上就有个坑。\n"], "vendor": "native.vendor.choyin_tap"},
 		{"id": "native.npc.choyin_smith", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "铁匠", "aliases": ["smith"], "gender": "男性", "age": 43, "long": "铁匠拿两片薄绸试剪，剪下的碎花落了一鞋面。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["铁匠说道：老姚家的剪子，连根丝也不能挂。\n"], "vendor": "native.vendor.choyin_smith"},
 		{"id": "native.npc.choyin_road", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "杂货铺掌柜", "aliases": ["road"], "gender": "男性", "age": 50, "long": "掌柜坐不住，隔一会儿便踮脚望望北门外的天色。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["杂货铺掌柜说道：山那头要是落雨，蓑衣就不够卖了。\n"], "vendor": "native.vendor.choyin_road"},
