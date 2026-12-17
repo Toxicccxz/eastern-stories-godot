@@ -15,12 +15,12 @@ extends Button
 ##   target's opening (a cold 怕 when the opening beats it).
 ## Presentation only: a verdict is shown for the one button pointed at, never for the others.
 
-const WOOD := Color("1a292d")
-const WOOD_FOOT := Color("081013")
-const WOOD_SHORT := Color("192125")
-const HOLLOW := Color("060f12")
-const LACQUER := Color("873224")
-const EDGE := Color("5b766f")
+const WOOD := UiPalette.BUTTON_SIDE
+const WOOD_FOOT := UiPalette.EBONY_SIDE
+const WOOD_SHORT := UiPalette.EBONY
+const HOLLOW := UiPalette.OUTLINE
+const LACQUER := UiPalette.LACQUER
+const EDGE := UiPalette.BUTTON_BRASS
 const EDGE_LIT := UiPalette.LANTERN
 const EDGE_COLD := Color("7f8a93")
 const VERMILION := Color("d43a1f")
@@ -39,6 +39,7 @@ const INK_DOTS: int = 9
 
 var tag: StringName = CombatMoveTags.NONE
 var tag_colour: Color = UiPalette.MUTED
+var number: int = 0
 ## The price cannot be paid or the school locks it (the panel says why in its sub line).
 var short: bool = false:
 	set(value):
@@ -147,7 +148,7 @@ static func _board(body: Color, edge: Color, width: int) -> StyleBoxFlat:
 	board.border_color = edge
 	board.set_border_width_all(width)
 	# A radius of one step is a cut corner.
-	board.set_corner_radius_all(3)
+	board.set_corner_radius_all(6)
 	board.corner_detail = 1
 	board.anti_aliasing = false
 	board.content_margin_left = 8.0
@@ -162,7 +163,7 @@ func fit() -> void:
 	if _lines == null:
 		return
 	compact = custom_minimum_size.y < 50.0
-	_lines.offset_left = 8.0 if compact else 13.0
+	_lines.offset_left = 4.0 if compact else 6.0
 	queue_redraw()
 
 
@@ -280,7 +281,7 @@ static func _closed(points: PackedVector2Array) -> PackedVector2Array:
 func _edge_colour() -> Color:
 	if verdict < 0:
 		return EDGE_COLD
-	var lit: Color = tag_colour.lerp(WOOD, 0.25).lerp(EDGE_LIT, _hover)
+	var lit: Color = EDGE.lerp(tag_colour, 0.18).lerp(EDGE_LIT, _hover)
 	return lit.darkened(0.35) if short and _hover <= 0.0 else lit
 
 
@@ -306,13 +307,13 @@ func _draw() -> void:
 	# What it stands over: darker the higher it has risen.
 	if _hover > 0.0 and not short:
 		draw_colored_polygon(cut_box(Rect2(box.position + Vector2(1, 3), box.size), cut, cut), Color(0, 0, 0, 0.45 * _hover))
-	# A wash from the upper-left cut to the shadow at the foot. More of the tag's
-	# colour comes through as the plaque rises. The chosen move keeps its lacquer.
-	var wash: float = 0.0 if short or chosen or button_pressed else (0.42 + 0.32 * _hover) * (1.0 - away)
-	var light: Color = body.lerp(tag_colour, wash)
-	var middle: Color = body.lerp(tag_colour, wash * 0.34)
+	# Dark polished wood, the grain catching warm light when lifted.
+	var wash: float = 0.0 if short or chosen or button_pressed else (0.35 + 0.55 * _hover) * (1.0 - away)
+	var light: Color = body.lerp(UiPalette.PLANK, wash)
+	var middle: Color = body.lerp(UiPalette.WOOD, wash * 0.48)
 	var foot: Color = body.lerp(WOOD_FOOT, 0.35)
 	draw_polygon(shape, PackedColorArray([light, middle, middle, foot, foot, body, body, light]))
+	_draw_grain(box, away)
 	var edge: Color = _edge_colour().lerp(WOOD_FOOT, 0.7 * away)
 	if short and has_focus() and not another_pointed:
 		for index: int in shape.size():
@@ -324,7 +325,7 @@ func _draw() -> void:
 		draw_polyline(_closed(cut_box(box.grow(-3.0), maxf(cut - 2.0, 1.0), maxf(cut - 2.0, 1.0))), Color(VERMILION, minf(1.0, _stamp * 2.0) * breath), 1.0)
 	if _glint < 1.0 and not short:
 		_draw_glint(shape)
-	_draw_corner_mark(box, away)
+	_draw_number(box, away)
 
 
 ## A glint running once round the edge as it is pointed at.
@@ -346,12 +347,28 @@ func _draw_glint(shape: PackedVector2Array) -> void:
 		walked += length
 
 
-## The word already stands beside the cost. Carry the tag round the cut with a short stroke.
-func _draw_corner_mark(plaque: Rect2, away: float) -> void:
-	var at := plaque.position + Vector2(2, 2)
-	var reach: float = 6.0 if compact else 10.0
-	var colour: Color = tag_colour.lightened(0.24).lerp(EDGE_LIT, _hover)
-	draw_line(at + Vector2(0, reach), at + Vector2(reach, 0), Color(colour, (0.35 if short else 1.0) * (1.0 - away)), 3.0)
+func _draw_grain(box: Rect2, away: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _grain
+	for n: int in 18:
+		var y: float = box.position.y + floorf(rng.randf_range(3, box.size.y - 3))
+		var x: float = rng.randf_range(box.position.x + CUT, box.end.x - CUT * 2)
+		var reach: float = minf(box.end.x - CUT, x + rng.randf_range(5.0, box.size.x * 0.6))
+		draw_line(Vector2(x, y), Vector2(reach, y), Color(UiPalette.PLANK if n % 2 else HOLLOW, 0.16 * (1.0 - away)))
+	draw_line(box.position + Vector2(CUT, 2), Vector2(box.end.x - CUT, box.position.y + 2), Color(EDGE_LIT, (0.2 + 0.28 * _hover) * (1.0 - away)))
+
+
+## The little number is next to the cost, leaving the full width for long move names.
+func _draw_number(box: Rect2, away: float) -> void:
+	if number <= 0 or _font == null or box.size.x < 60:
+		return
+	var alpha: float = (0.5 if short else 1.0) * (1.0 - away)
+	var centre := Vector2(box.position.x + (10 if compact else 13), box.end.y - (9 if compact else 12))
+	var tile := Rect2(centre - Vector2(6, 7), Vector2(12, 14))
+	draw_rect(tile, Color(HOLLOW, 0.72 * alpha))
+	draw_rect(tile, Color(EDGE, 0.66 * alpha), false, 1.0)
+	var wide: float = _font.get_string_size(str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(_font, centre + Vector2(-wide * 0.5, 4), str(number), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(UiPalette.BUTTON_GOLD, alpha))
 
 
 ## Over its lines: the brush line under the name, the light as it is pressed.

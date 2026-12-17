@@ -53,8 +53,8 @@ const EARN_LABELS: Dictionary[StringName, String] = {EARN_OPPONENT_MISSED: "隙"
 ## panel's dashed slot (DECISIONS「战斗界面 · 节拍条」).
 ## TRANSLATORS: under the battle panel's dashed slot: how the player's school wins one more move this round (隙 / 压 / 连 / 讨 / 挡); 蓄: holding the blade one move now brings one more move next round.
 const EARN_HINTS: Dictionary[StringName, String] = {
-	EARN_OPPONENT_MISSED: "对方打空得 1 手", EARN_OWN_HIT_WHILE_CLOSE: "近身打中得 1 手", EARN_CHAIN_CHANGED_MOVE: "换招连打得 1 手",
-	EARN_OPPONENT_LANDED: "挨打讨回 1 手", EARN_OWN_GUARD_MET: "举盾挡下得 1 手", EARN_HELD_BEAT: "按刀一手，下回合多 1 手",
+	EARN_OPPONENT_MISSED: "对方打空得 1 拍", EARN_OWN_HIT_WHILE_CLOSE: "近身打中得 1 拍", EARN_CHAIN_CHANGED_MOVE: "换招连打得 1 拍",
+	EARN_OPPONENT_LANDED: "挨打讨回 1 拍", EARN_OWN_GUARD_MET: "举盾挡下得 1 拍", EARN_HELD_BEAT: "按刀一拍，下回合多 1 拍",
 }
 ## TRANSLATORS: why a locked move cannot be chosen now: 够不着 the fighter is not close enough.
 const LOCK_REASONS: Dictionary[StringName, String] = {STATE_CLOSE: "够不着"}

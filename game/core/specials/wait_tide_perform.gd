@@ -63,4 +63,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes. 按刀 is 鬼笠馆's way of winning an extra move (手): hold one move back this round, get one more next round.
-	return TranslationServer.translate("当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	return TranslationServer.translate("当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})

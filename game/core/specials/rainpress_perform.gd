@@ -94,4 +94,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「听雨」 or 「夜雨」 (the same move): {force} the internal power one thrust takes.
-	return TranslationServer.translate("用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一手；打中了就只是这一剑").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	return TranslationServer.translate("用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一拍；打中了就只是这一剑").format({"force": skill.perform_number(NUMBERS, FORCE)})

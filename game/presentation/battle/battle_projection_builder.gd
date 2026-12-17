@@ -4,7 +4,7 @@ extends RefCounted
 ## Sole read adapter. UI descendants receive values, never Session/Core references.
 ## `strengths`: character id -> BattleStrength, the 战前预判 the panel read once for each
 ## enemy when the fight began (DECISIONS「战斗界面」); left out, no card shows one.
-static func build(session: WorldSessionController, strengths: Dictionary[StringName, BattleStrength] = {}) -> BattlePresentationProjection:
+static func build(session: WorldSessionController, strengths: Dictionary[StringName, BattleStrength] = {}, flow: CombatBattleFlow = null) -> BattlePresentationProjection:
 	if session == null or not session.is_initialized():
 		return BattlePresentationProjection.new()
 	var coordinator: CombatEncounterCoordinator = session.combat_encounter_coordinator()
@@ -18,6 +18,8 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 	# This runs every frame of a fight: the bindings and the player's moves are derived once
 	# for everything below (CombatEncounterRead), the rules and the catalog fetched once.
 	var read: CombatEncounterRead = coordinator.read()
+	if flow != null:
+		flow.update(coordinator, read)
 	var bindings: Array[CombatSliceCharacterBinding] = read.bindings()
 	var catalog: ContentCatalog = GameContent.catalog()
 	var decisions: CombatDecisionRules = catalog.pacing().decision_rules()
@@ -101,6 +103,8 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 	# 战斗决策层 1B: the player's turn, moves and stance (only in the player's own fight).
 	if tactical != null:
 		var rules: CombatDecisionRules = coordinator.decision_rules()
+		projection.round_number = scheduler.rounds_completed() + 1
+		projection.beat_order = scheduler.beat_order()
 		projection.moves = read.player_moves()
 		projection.chosen_action_id = coordinator.player_choice()
 		projection.waiting = coordinator.waiting_for_player(read)

@@ -177,6 +177,12 @@ var _receipt: Label
 var _yielded_hud: CanvasLayer
 var _saved_focus: WeakRef
 var action_panel: BattleActionPanel
+var flow_bar: BattleFlowBar
+var _flow := CombatBattleFlow.new()
+var _mode_button: Button
+var _speed_button: Button
+var _speed_before: int = -1
+var _speed_set: int = -1
 var log_panel: BattleLogPanel
 var log_button: Button
 ## The gap between the panel's rows. On a short desktop screen (below
@@ -220,6 +226,7 @@ func _attach_metrics() -> void:
 
 
 func _exit_tree() -> void:
+	_restore_speed()
 	if is_instance_valid(_safe) and _safe.metrics_changed.is_connected(_apply_metrics):
 		_safe.metrics_changed.disconnect(_apply_metrics)
 	_restore_world_hud()
@@ -233,6 +240,7 @@ func _process(delta: float) -> void:
 	_tell_lines(delta)
 	_arm_choice(delta)
 	_give_way(_wants_way())
+	_follow_flow()
 	# The veil dims the map round the fight; the panel's own shade keeps its share.
 	_shade.modulate.a = opening.shade_share()
 	if visible:
@@ -556,14 +564,20 @@ func _striking_special(line: BattleNarrationLine) -> bool:
 ## felling blow's name down a paper strip on the side of the one who struck it.
 func _show_impact(line: BattleNarrationLine, power: float, fatal: bool) -> void:
 	var view: WorldVoxelView = _voxel_view()
-	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.impact_burst_seconds)
+	var seconds: float = BattlePace.real_seconds(GameContent.catalog().pacing().feel.impact_burst_seconds) * _pace_share()
 	if view == null or not is_instance_valid(view) or view.camera == null or not view.actors.has(line.target_id) or seconds <= 0.0:
 		return
 	var data: Dictionary = BattleArena.data().get("impact", {}).get("burst", {})
-	var at: Vector2 = view.camera.unproject_position((view.actors[line.target_id] as Node3D).global_position + Vector3.UP * 1.0)
+	var target: Vector3 = scene_show.contact_point(line.target_id)
+	if not target.is_finite():
+		return
+	var at: Vector2 = view.camera.unproject_position(target)
+	impact_burst.stage_band = _stage_band()
 	var direction := Vector2.RIGHT
 	if view.actors.has(line.actor_id):
-		direction = at - view.camera.unproject_position((view.actors[line.actor_id] as Node3D).global_position + Vector3.UP * 1.0)
+		var striker: Vector3 = scene_show.contact_point(line.actor_id)
+		if striker.is_finite():
+			direction = at - view.camera.unproject_position(striker)
 	var lethal: bool = BattleArena.look_for(_projection.mode) == "lethal"
 	var blood: Array = BattleArena.data().get("impact", {}).get("blood", {}).get("colours", [])
 	var accent: Color = Color(String(blood[0])) if lethal and not blood.is_empty() else BattleImpactBurst.INK
@@ -621,7 +635,7 @@ func _open_special(line: BattleNarrationLine, moment: float) -> void:
 
 ## 自动's share of the feel's seconds (the 快 pace); 1 under 手动.
 func _pace_share() -> float:
-	if _projection.turns_offered and not _projection.manual:
+	if _projection.turns_offered and (not _projection.manual or _flow.running):
 		return float(BattlePace.percent(BattlePace.Speed.FAST)) / 100.0
 	return 1.0
 
@@ -808,9 +822,17 @@ func feedback_reader() -> BattleFeedbackReader:
 
 func refresh_projection() -> void:
 	_present_completed_result()
-	_projection = BattleProjectionBuilder.build(_session, _strengths)
+	_projection = BattleProjectionBuilder.build(_session, _strengths, _flow)
 	var changed: bool = _displayed_id != _projection.encounter_id
 	if changed:
+		_restore_speed()
+		if not _projection.active:
+			_flow.clear()
+			flow_bar.modulate.a = 0.0
+			action_panel.set_flow("")
+			nameplates.threads(&"", &"", &"", false)
+		else:
+			flow_bar.modulate.a = 1.0
 		_strengths.clear()
 		_namesakes.clear()
 	if _projection.active and _read_strengths():
@@ -923,6 +945,7 @@ func refresh_projection() -> void:
 	others.erase(_shown_choice_id(others))
 	target_hints.set_hints([[[&"battle_target_previous", &"battle_target_next"], tr("换目标")]] if not others.is_empty() else [])
 	action_panel.present(_projection)
+	_present_flow()
 	# DECISIONS「战斗演出」: back to waiting for the player: the chosen move bounces.
 	var waiting: bool = _projection.waiting and _projection.manual
 	if waiting and not _was_waiting and not changed:
@@ -1114,6 +1137,7 @@ func _build() -> void:
 	_strip_row.add_theme_constant_override("separation", 3)
 	_strip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header.add_child(_strip_row)
+	_header.move_child(_strip_row, 0)
 	# A reinforcement must not push the fighters down. The full list stays in the hover and log.
 	_warning = Label.new()
 	_warning.name = "KillWarning"
@@ -1135,8 +1159,15 @@ func _build() -> void:
 	_strip_row.add_child(_strip_slot)
 	var tools := VBoxContainer.new()
 	tools.name = "BattleTools"
+	tools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	_header.add_child(tools)
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 5)
+	controls.alignment = BoxContainer.ALIGNMENT_END
+	tools.add_child(controls)
+	_mode_button = _tool_button("FlowMode", controls, _toggle_flow)
+	_speed_button = _tool_button("FlowSpeed", controls, _cycle_speed)
 	log_button = Button.new()
 	log_button.name = "CombatLogButton"
 	log_button.text = "战斗记录"
@@ -1148,7 +1179,7 @@ func _build() -> void:
 	log_button.pressed.connect(_open_log)
 	log_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	BattleMovePlaque.dress_plain(log_button)
-	tools.add_child(log_button)
+	controls.add_child(log_button)
 	InputGlyphs.decorate(log_button, &"battle_log")
 	# Cards hang at the sides. The stage between them is the nameplates' safe area.
 	_card_area = VBoxContainer.new()
@@ -1186,8 +1217,14 @@ func _build() -> void:
 			nameplates.field = middle
 		_flanks.add_child(slot)
 	target_hints = InputHintRow.new()
-	target_hints.alignment = FlowContainer.ALIGNMENT_CENTER
+	target_hints.alignment = FlowContainer.ALIGNMENT_END
 	tools.add_child(target_hints)
+	flow_bar = BattleFlowBar.new()
+	flow_bar.name = "FlowBar"
+	flow_bar.target_requested.connect(_pick)
+	flow_bar.strategy_requested.connect(_prefer)
+	_content.add_child(flow_bar)
+	flow_bar.hide()
 	action_panel = BattleActionPanel.new()
 	action_panel.name = "QuickActions"
 	action_panel.catalog = action_catalog
@@ -1198,6 +1235,7 @@ func _build() -> void:
 	action_panel.move_requested.connect(_choose_move)
 	action_panel.stance_requested.connect(_set_stance)
 	action_panel.manual_toggled.connect(_set_manual)
+	action_panel.flow_requested.connect(_flow_pressed)
 	action_panel.yield_requested.connect(_yield_round)
 	action_panel.hold_requested.connect(_hold_blade)
 	_content.add_child(action_panel)
@@ -1297,7 +1335,7 @@ func _build() -> void:
 func _draw_header() -> void:
 	var width: float = _header.size.x
 	var foot: float = _header.size.y + 3.0
-	var ink := Color("0a1519ed")
+	var ink := Color("21170ff2")
 	var fade := Color(ink, 0.0)
 	_header.draw_rect(Rect2(-64, -64, width + 128, foot + 64), ink)
 	_header.draw_polygon(PackedVector2Array([
@@ -1329,7 +1367,8 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	# The short screen drops the line under the title (the word and its colour say the mode).
 	_motto.visible = not _motto.text.is_empty() and not compact
 	_head.custom_minimum_size.x = 168.0 if compact else 204.0
-	log_button.get_parent().custom_minimum_size.x = _head.custom_minimum_size.x
+	_mode_button.custom_minimum_size.x = 84 if compact else 112
+	_speed_button.custom_minimum_size.x = 56 if compact else 76
 	_room_width = metrics.content_rect().size.x
 	_content.position = metrics.content_rect().position
 	_content.size = metrics.content_rect().size
@@ -1766,7 +1805,7 @@ func _show_mode(mode: int) -> void:
 func _slide_parts() -> Array:
 	return [
 		[_header, Vector2(0, -30), 0.0], [_head, Vector2.ZERO, 0.0], [_strip, Vector2.ZERO, 0.12],
-		[_card_area, Vector2(0, -24), CARD_AREA_SLIDE_DELAY], [action_panel, Vector2(0, 40), 0.3],
+		[_card_area, Vector2(0, -24), CARD_AREA_SLIDE_DELAY], [flow_bar, Vector2(0, 36), 0.3], [action_panel, Vector2(0, 40), 0.3],
 	]
 
 
@@ -1840,7 +1879,7 @@ func _stage_band() -> Rect2:
 	if screen.y <= 0.0 or screen.x <= 0.0:
 		return DEFAULT_BAND
 	var top: float = _card_area.get_global_rect().position.y
-	var bottom: float = action_panel.get_global_rect().position.y
+	var bottom: float = _deck_top()
 	var left: float = 0.0
 	var right: float = screen.x
 	if _flank_slots.size() == 2:
@@ -1868,7 +1907,7 @@ func _wants_way() -> bool:
 		return false
 	if _holding():
 		return true
-	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking():
+	if not _projection.active or not _projection.turns_offered or not _projection.manual or action_panel.is_asking() or _flow.running:
 		return false
 	# (The fight may ask for the next move while the last blow is still in its swing.)
 	return not _projection.waiting or not _line_queue.is_empty() or scene_show.blows_playing()
@@ -1915,7 +1954,7 @@ func awaits_move() -> bool:
 		return false
 	if _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling():
 		return false
-	return not action_panel.is_asking() and not log_panel.visible and not _awaiting_choice()
+	return not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not log_panel.visible and not _awaiting_choice()
 
 
 ## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
@@ -1938,7 +1977,7 @@ func _show_band() -> Rect2:
 	var screen: Vector2 = get_viewport_rect().size
 	if screen.y <= 0.0:
 		return band
-	var bottom: float = clampf(action_panel.get_global_rect().position.y / screen.y, band.end.y, 0.96)
+	var bottom: float = clampf(_deck_top() / screen.y, band.end.y, 0.96)
 	var top: float = minf(band.position.y, SHOW_BAND_TOP)
 	return Rect2(band.position.x, top, band.size.x, bottom - top)
 
@@ -2021,6 +2060,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_target(-1)
 	elif event.is_action_pressed(&"battle_target_next"):
 		step_target(1)
+	elif event is InputEventKey and not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not (get_viewport().gui_get_focus_owner() is LineEdit):
+		var key := event as InputEventKey
+		if key.is_command_or_control_pressed() or key.alt_pressed or key.shift_pressed:
+			return
+		if key.keycode < KEY_1 or key.keycode > KEY_8 or not action_panel.press_number(key.keycode - KEY_1 + 1):
+			return
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -2193,6 +2238,8 @@ func _submit_action(id: StringName) -> void:
 			target = _projection.current_target_id # Declared displayed intent, not validity/retargeting.
 	intent_submitting.emit()
 	var result: CombatTacticalResult = _intent.submit(id, target)
+	if result.accepted():
+		_flow.ordered()
 	_receipt.text = tr("下令：%s") % BattleFeedbackReader.reason(result.code)
 	_tell_tactical_refusal(result)
 	intent_received.emit(result)
@@ -2243,7 +2290,7 @@ func _withdraw_choice() -> void:
 
 ## 战斗决策层 1B: the move for this round (the round runs on it). 战斗拍数 C: the clap of the
 ## beat as it is pressed.
-func _choose_move(action_id: StringName) -> void:
+func _choose_move(action_id: StringName, automatic: bool = false) -> void:
 	# As an order (_submit_action): nothing is chosen behind the open log.
 	if not _projection.active or _session == null or not _session.is_initialized() or log_panel.visible:
 		return
@@ -2254,10 +2301,14 @@ func _choose_move(action_id: StringName) -> void:
 		_tell_choice()
 		return
 	if _session.combat_encounter_coordinator().choose_attack(action_id):
+		_flow.ordered(automatic)
 		sounds.play(BattleSounds.CLAPPER)
 		# 飞牌盖印 (战斗观感 C): the move's plaque flies from its button into the strip and is stamped onto its slot.
-		action_panel.fill_beat(action_id)
+		if not automatic:
+			action_panel.fill_beat(action_id)
 		refresh_projection()
+	elif automatic:
+		_flow.request_takeover()
 
 
 ## Whether the fight waits on the player's 了结 / 放过 with no one else to strike (nobody the
@@ -2374,6 +2425,7 @@ func _yield_round() -> void:
 	if not _projection.active or _session == null or not _session.is_initialized():
 		return
 	if _session.combat_encounter_coordinator().yield_round():
+		_flow.ordered()
 		refresh_projection()
 
 
@@ -2386,7 +2438,97 @@ func _hold_blade() -> void:
 		_tell_choice()
 		return
 	if _session.combat_encounter_coordinator().hold_blade():
+		_flow.ordered()
 		refresh_projection()
+
+
+func _tool_button(tag: String, parent: Control, handler: Callable) -> Button:
+	var button := Button.new()
+	button.name = tag
+	button.theme_type_variation = &"ChipButton"
+	button.focus_mode = Control.FOCUS_CLICK
+	button.clip_text = true
+	button.custom_minimum_size.y = STRIP_ROW_HEIGHT
+	button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
+	BattleMovePlaque.dress_plain(button)
+	button.pressed.connect(handler)
+	parent.add_child(button)
+	return button
+
+
+func _deck_top() -> float:
+	return (flow_bar if flow_bar.visible else action_panel).get_global_rect().position.y
+
+
+func _present_flow() -> void:
+	_mode_button.visible = _flow.available
+	_mode_button.text = tr("逐拍手动") if _flow.manual else tr("关键时停")
+	_mode_button.tooltip_text = tr("逐拍手动") if not _flow.manual else tr("关键时停")
+	_speed_button.text = [tr("慢速"), tr("常速"), tr("快速")][BattlePace.speed]
+	_speed_button.tooltip_text = tr("战斗速度")
+	flow_bar.present(_projection, _flow, _portrait_of, _room_width, _compact)
+	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.visible and not _flow.running and _projection.waiting)
+	var label: String = ""
+	if flow_bar.visible and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
+		if _flow.manual and not _flow.takeover:
+			label = tr("连战")
+		elif _flow.running or _flow.takeover:
+			label = tr("接管")
+		else:
+			label = tr("继续") if _flow.started else tr("开战")
+	action_panel.set_flow(label, not _flow.takeover and (_flow.running or _flow.waiting))
+	if _projection.turns_offered and not _compact and _projection.completion_outcome < 0:
+		_motto.visible = true
+		_motto.text = tr("第 %d 回合") % _projection.round_number
+
+
+func _toggle_flow() -> void:
+	if _flow.available and not log_panel.visible and not action_panel.is_asking():
+		_flow.set_manual(not _flow.manual)
+		_present_flow()
+
+
+func _prefer(strategy: int) -> void:
+	if _flow.available and not log_panel.visible:
+		_flow.strategy = strategy
+		_present_flow()
+
+
+func _flow_pressed() -> void:
+	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
+		return
+	if _flow.running:
+		_flow.request_takeover()
+	else:
+		_flow.set_manual(false)
+		_flow.resume()
+	_present_flow()
+
+
+## Wait for the same playable window as a human, including the opening, log and
+## knockout question. Only the encounter can accept an order or advance its clock.
+func _follow_flow() -> void:
+	if not _flow.running or not _flow.waiting or not awaits_move() or get_tree().paused:
+		return
+	var move: StringName = _flow.next_move(_session.combat_encounter_coordinator())
+	if not move.is_empty():
+		_choose_move(move, true)
+
+
+func _cycle_speed() -> void:
+	if not _projection.active or log_panel.visible:
+		return
+	if _speed_before < 0 or BattlePace.speed != _speed_set:
+		_speed_before = BattlePace.speed
+	_speed_set = (BattlePace.speed + 1) % BattlePace.Speed.size()
+	BattlePace.speed = _speed_set
+
+
+func _restore_speed() -> void:
+	if _speed_before >= 0 and BattlePace.speed == _speed_set:
+		BattlePace.speed = _speed_before
+	_speed_before = -1
+	_speed_set = -1
 
 
 func _set_manual(on: bool) -> void:

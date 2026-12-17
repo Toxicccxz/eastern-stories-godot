@@ -15,6 +15,41 @@ extends RefCounted
 const KINDS: Array[String] = ["ring", "pillars", "petals", "shards", "wave", "slips"]
 
 
+## Three tapered strokes of 气 rise round the striker like the folds of a sleeve, then
+## close in to the chest. The far side passes behind the figure, so it stays legible.
+static func gather(model: Node3D, tween: Tween, colour: Color, seconds: float) -> MeshInstance3D:
+	var breath := MeshInstance3D.new()
+	breath.name = "Gathering"
+	breath.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ribbon := ImmediateMesh.new()
+	var silk := StandardMaterial3D.new()
+	silk.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	silk.cull_mode = BaseMaterial3D.CULL_DISABLED
+	silk.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	silk.vertex_color_use_as_albedo = true
+	silk.render_priority = VoxelBackdrop.OVER_BACKDROP
+	for band: int in 3:
+		ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, silk)
+		for edge: int in 25:
+			var t: float = float(edge) / 24.0
+			var angle: float = TAU * (t * 0.63 + float(band) / 3.0)
+			var out := Vector3(cos(angle), 0.0, sin(angle))
+			var tip: Vector3 = out * (1.08 - t * 0.45) + Vector3.UP * (0.06 + t * 0.78 + band * 0.15)
+			var width: float = sin(PI * t) * (0.095 if band == 0 else 0.055)
+			ribbon.surface_set_color(Color(colour, 0.12))
+			ribbon.surface_add_vertex(tip + (out - Vector3.UP) * width)
+			ribbon.surface_set_color(Color(colour.lerp(Color.WHITE, t * 0.65), 0.93))
+			ribbon.surface_add_vertex(tip)
+		ribbon.surface_end()
+	breath.mesh = ribbon
+	model.add_child(breath)
+	tween.tween_property(breath, "rotation:y", TAU * 1.2, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(breath, "scale", Vector3.ONE * 0.28, seconds * 0.42).set_delay(seconds * 0.58).set_ease(Tween.EASE_IN)
+	tween.tween_property(breath, "position:y", 0.77, seconds).set_ease(Tween.EASE_IN)
+	tween.tween_property(silk, "albedo_color:a", 0.0, seconds * 0.2).set_delay(seconds * 0.8)
+	return breath
+
+
 ## The motif `kind` in `colour` built under `parent` at `at` (the parent's space: the feet of the
 ## one struck), the blow going `toward`, and its `seconds` of motion laid on `tween` (a parallel
 ## one; the caller ends it and frees the node). `rng`: the show's own stream.

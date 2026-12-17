@@ -275,7 +275,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗拍数 B: an enemy's beats left in the round running.
 	if value.hostile_to_player and value.round_running and value.beats != null and value.beats.remaining > 0 and not dead and not unconscious:
 		# TRANSLATORS: an enemy's card: the beats it still has this round.
-		states.append(tr("剩 %d 手") % value.beats.remaining)
+		states.append(tr("剩 %d 拍") % value.beats.remaining)
 	# At most TAGS_SHOWN on the card (纪要 §九: three layers at most); the rest fold.
 	var folded := PackedStringArray()
 	if states.size() > TAGS_SHOWN:
@@ -294,7 +294,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		# TRANSLATORS: an enemy's card: it will hold its blade on its next move (鬼笠刀法's 按刀: no blow; one more move next round).
 		intents.append(tr("起手：按刀"))
 		# TRANSLATORS: hover of 起手：按刀.
-		explained.append(tr("按刀：这一手不出刀，下一回合多出一手。"))
+		explained.append(tr("按刀：这一拍不出刀，下一回合多出一拍。"))
 	elif value.next_move_guard:
 		# TRANSLATORS: an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
 		intents.append(tr("起手：守势"))

@@ -65,4 +65,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「展翼」: {force} the internal power it takes. 挡 is 铁盾剑法's way of winning a hand by a blow met on the raised shield; 重 / 守 two of the four kinds of move.
-	return TranslationServer.translate("只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	return TranslationServer.translate("只能当「挡」来的那一拍出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣拍。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})

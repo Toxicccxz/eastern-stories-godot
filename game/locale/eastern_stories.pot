@@ -18,7 +18,7 @@ msgstr ""
 
 #. the focus pause's only button.
 #. native (终章 C): under a card of the ending told over the 沙盘: go on.
-#: scenes/application/application_shell.tscn presentation/layout/shared_gameplay_layout.gd ui/common/focus_pause_layer.gd ui/world/epilogue_overlay.gd ui/world/player_life_overlay.gd ui/world/spar_summary_panel.gd
+#: scenes/application/application_shell.tscn presentation/battle/battle_presentation_controller.gd presentation/layout/shared_gameplay_layout.gd ui/common/focus_pause_layer.gd ui/world/epilogue_overlay.gd ui/world/player_life_overlay.gd ui/world/spar_summary_panel.gd
 msgid "继续"
 msgstr ""
 
@@ -696,7 +696,7 @@ msgstr ""
 msgid "音效"
 msgstr ""
 
-#: scenes/application/application_shell.tscn
+#: scenes/application/application_shell.tscn presentation/battle/battle_presentation_controller.gd
 msgid "战斗速度"
 msgstr ""
 
@@ -5943,27 +5943,27 @@ msgid "蓄"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "对方打空得 1 手"
+msgid "对方打空得 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "近身打中得 1 手"
+msgid "近身打中得 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "换招连打得 1 手"
+msgid "换招连打得 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "挨打讨回 1 手"
+msgid "挨打讨回 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "举盾挡下得 1 手"
+msgid "举盾挡下得 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
-msgid "按刀一手，下回合多 1 手"
+msgid "按刀一拍，下回合多 1 拍"
 msgstr ""
 
 #: core/combat/decision/combat_school_skeleton.gd
@@ -7809,7 +7809,7 @@ msgstr ""
 
 #. hover of 使出「长亭送人远」: {force} the internal power it takes. 连 is 春风快意刀's way of winning a hand by changing the move; 快 / 重 / 虚 / 守 the four kinds of move.
 #: core/specials/longpavilion_perform.gd
-msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgid "只能当「连」来的那一拍出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
 msgstr ""
 
 #: core/specials/moor_perform.gd
@@ -7899,7 +7899,7 @@ msgstr ""
 
 #. hover of 使出「听雨」 or 「夜雨」 (the same move): {force} the internal power one thrust takes.
 #: core/specials/rainpress_perform.gd
-msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一手；打中了就只是这一剑"
+msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一拍；打中了就只是这一剑"
 msgstr ""
 
 #: core/specials/saveme_spell.gd
@@ -7988,7 +7988,7 @@ msgstr ""
 
 #. hover of 使出「展翼」: {force} the internal power it takes. 挡 is 铁盾剑法's way of winning a hand by a blow met on the raised shield; 重 / 守 two of the four kinds of move.
 #: core/specials/spread_perform.gd
-msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
+msgid "只能当「挡」来的那一拍出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣拍。用 {force} 点内力"
 msgstr ""
 
 #: core/specials/surrender_command.gd
@@ -8038,7 +8038,7 @@ msgstr ""
 
 #. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (手): from a blow that lands on you.
 #: core/specials/untie_perform.gd
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
 msgstr ""
 
 #. doc/skill/essencemagic: 空识 (void sense), as a button.
@@ -8100,7 +8100,7 @@ msgstr ""
 
 #. hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes. 按刀 is 鬼笠馆's way of winning an extra move (手): hold one move back this round, get one more next round.
 #: core/specials/wait_tide_perform.gd
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
 msgstr ""
 
 #. one glyph of a number written in Chinese characters (十, 百, 万...).
@@ -8724,6 +8724,11 @@ msgstr ""
 msgid "$N攻击$n的$l"
 msgstr ""
 
+#. the fighter's physical stance. Changing it costs beats.
+#: presentation/battle/battle_action_panel.gd
+msgid "姿态"
+msgstr ""
+
 #. the battle panel's one button for every 运功 (exert) the player can do; it opens a list.
 #. an NPC's exert function announced on its card when it has no name of its own.
 #. guide.force paragraphs
@@ -8744,7 +8749,7 @@ msgstr ""
 
 #. hover of 收势.
 #: presentation/battle/battle_action_panel.gd
-msgid "放弃这一回合剩下的手，让对手出招；赢来的手照样归你。"
+msgid "放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。"
 msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
@@ -8765,9 +8770,9 @@ msgstr ""
 msgid "尚未指定对手，绝招可能打向其他人。"
 msgstr ""
 
-#. hover of a perform that leaves the player busy longer than it costs ({busy} moves, 手; 玄羽乱舞's 3).
+#. hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 3).
 #: presentation/battle/battle_action_panel.gd
-msgid "出手后自己要忙 {busy} 手。"
+msgid "出手后自己要忙 {busy} 拍。"
 msgstr ""
 
 #. hover of the battle panel's 运功 button.
@@ -8781,17 +8786,16 @@ msgstr ""
 
 #. hover of 按刀 (鬼笠刀法's 蓄).
 #: presentation/battle/battle_action_panel.gd
-msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgid "这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。"
 msgstr ""
 
-#. the small corner of an order button: its price in moves (手) this round.
 #: presentation/battle/battle_action_panel.gd
-msgid "%d手"
+msgid "%d拍"
 msgstr ""
 
-#. an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (手).
+#. an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (拍).
 #: presentation/battle/battle_action_panel.gd
-msgid "{action} · {cost} 手"
+msgid "{action} · {cost} 拍"
 msgstr ""
 
 #. the battle panel's status while the fight's clock waits for the player's order.
@@ -8803,34 +8807,34 @@ msgstr ""
 msgid "排定：%s"
 msgstr ""
 
-#. the battle strip's first words: how many moves (手) the player has left this round; 没手了 none.
+#. the battle strip's first words: how many moves (拍) the player has left this round; 没拍了 none.
 #: presentation/battle/battle_action_panel.gd
-msgid "还剩 %d 手"
+msgid "还剩 %d 拍"
 msgstr ""
 
-#. the battle strip's first words: how many moves (手) the player has left this round; 没手了 none.
+#. the battle strip's first words: how many moves (拍) the player has left this round; 没拍了 none.
 #: presentation/battle/battle_action_panel.gd
-msgid "没手了"
-msgstr ""
-
-#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
-#: presentation/battle/battle_action_panel.gd
-msgid "多一手（{word}）"
+msgid "没拍了"
 msgstr ""
 
 #. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
 #: presentation/battle/battle_action_panel.gd
-msgid "多一手"
+msgid "多一拍（{word}）"
+msgstr ""
+
+#. the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
+#: presentation/battle/battle_action_panel.gd
+msgid "多一拍"
 msgstr ""
 
 #. the battle strip after a beat the player lost to being busy.
 #: presentation/battle/battle_action_panel.gd
-msgid "这一手你在忙"
+msgid "这一拍你在忙"
 msgstr ""
 
 #. the battle strip after a beat the player let pass.
 #: presentation/battle/battle_action_panel.gd
-msgid "这一手你停了"
+msgid "这一拍你停了"
 msgstr ""
 
 #. the battle strip after a beat that was no move ({action}: a perform's name, 功, 势).
@@ -8875,9 +8879,9 @@ msgstr ""
 msgid "守势"
 msgstr ""
 
-#. the battle strip: the target has no move (手) left this round while the player still has {left}.
+#. the battle strip: the target has no move (拍) left this round while the player still has {left}.
 #: presentation/battle/battle_action_panel.gd
-msgid "他没手了，你还有 {left} 手"
+msgid "他没拍了，你还有 {left} 拍"
 msgstr ""
 
 #. the battle strip: the target's next move's tag as the player reads it (？ not known).
@@ -8885,14 +8889,14 @@ msgstr ""
 msgid "他起手：%s"
 msgstr ""
 
-#. the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (手) in all.
+#. the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (拍) in all.
 #: presentation/battle/battle_action_panel.gd
-msgid "；出手后自己要忙 {busy} 手"
+msgid "；出手后自己要忙 {busy} 拍"
 msgstr ""
 
-#. the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (手) by it: 连 the word for that.
+#. the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (拍) by it: 连 the word for that.
 #: presentation/battle/battle_action_panel.gd
-msgid "；换了招，多得 1 手（连）"
+msgid "；换了招，多得 1 拍（连）"
 msgstr ""
 
 #. the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
@@ -8902,22 +8906,22 @@ msgstr ""
 
 #. the battle strip, pointing at a move the moves left cannot pay: {name}, its price, what is left.
 #: presentation/battle/battle_action_panel.gd
-msgid "不够：{name}要 {cost} 手，你还剩 {left} 手"
+msgid "不够：{name}要 {cost} 拍，你还剩 {left} 拍"
 msgstr ""
 
-#. the battle strip, pointing at a move: {name} takes {cost} moves (手), {after} left after it.
+#. the battle strip, pointing at a move: {name} takes {cost} moves (拍), {after} left after it.
 #: presentation/battle/battle_action_panel.gd
-msgid "{name}占 {cost} 手，出完还剩 {after} 手"
+msgid "{name}占 {cost} 拍，出完还剩 {after} 拍"
 msgstr ""
 
 #. the battle strip, pointing at a move that takes the player's last moves while the target still has {theirs} this round.
 #: presentation/battle/battle_action_panel.gd
-msgid "{name}占 {cost} 手，出完你这回合没手了，他连出 {theirs} 手"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍"
 msgstr ""
 
 #. the battle strip, pointing at a move that takes the player's last moves this round.
 #: presentation/battle/battle_action_panel.gd
-msgid "{name}占 {cost} 手，出完你这回合没手了"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了"
 msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
@@ -8939,7 +8943,7 @@ msgstr ""
 msgid "{action}！"
 msgstr ""
 
-#: presentation/battle/battle_action_panel.gd presentation/battle/battle_participant_card.gd
+#: presentation/battle/battle_action_panel.gd presentation/battle/battle_flow_bar.gd presentation/battle/battle_participant_card.gd
 msgid "对手"
 msgstr ""
 
@@ -8958,7 +8962,7 @@ msgstr ""
 
 #. the battle panel's switch between the player's turns and ES2's auto-fight: the text names what pressing it does.
 #: presentation/battle/battle_action_panel.gd
-msgid "改为自动"
+msgid "全自动"
 msgstr ""
 
 #. the battle panel's switch between the player's turns and ES2's auto-fight: the text names what pressing it does.
@@ -8967,16 +8971,16 @@ msgid "改为手动"
 msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
-msgid "现在：每一手等你出招；按下后战斗自己打，手自动补满、演出加快。"
+msgid "全自动会自行出招，遇到危机也不停。"
 msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
-msgid "现在：战斗自己打；按下后每一手等你出招。"
+msgid "切回手动，在下一拍选招。"
 msgstr ""
 
-#. a move button's sub line: {tag} the move's tag, {cost} its price in moves (手) this round.
+#. a move button's sub line: {tag} the move's tag, {cost} its price in moves (拍) this round.
 #: presentation/battle/battle_action_panel.gd
-msgid "{tag} · {cost} 手"
+msgid "{tag} · {cost} 拍"
 msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
@@ -9122,6 +9126,21 @@ msgstr ""
 msgid "按"
 msgstr ""
 
+#. one beat slot: committed on preview, saved for later, or free.
+#: presentation/battle/battle_beat_chips.gd
+msgid "将用"
+msgstr ""
+
+#. one beat slot: committed on preview, saved for later, or free.
+#: presentation/battle/battle_beat_chips.gd
+msgid "保留"
+msgstr ""
+
+#. one beat slot: committed on preview, saved for later, or free.
+#: presentation/battle/battle_beat_chips.gd
+msgid "可用"
+msgstr ""
+
 #: presentation/battle/battle_beat_chips.gd
 msgid "得"
 msgstr ""
@@ -9206,6 +9225,11 @@ msgstr ""
 #. the small title over the battle panel's counter ring.
 #: presentation/battle/battle_counter_ring.gd
 msgid "克制"
+msgstr ""
+
+#. guide.combat paragraphs
+#: presentation/battle/battle_counter_ring.gd data/common/codex.json
+msgid "出招"
 msgstr ""
 
 #: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
@@ -9425,6 +9449,135 @@ msgstr ""
 msgid "%s无法执行。"
 msgstr ""
 
+#: presentation/battle/battle_flow_bar.gd
+msgid "锁定"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "抢攻"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "稳守"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "游斗"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "有破绽就打重招，遇重招先用快招。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "优先守招应敌，见破绽再追打。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "看清起手就克制，平时偏用快、虚。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "仅影响自动选招，切换不耗拍。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "交锋"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "随时接管，在下一拍选招。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd presentation/battle/battle_presentation_controller.gd
+msgid "接管"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "等这一招落定。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "候招"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "点招出手，或继续交锋。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "起势"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "点「开战」连续过招，也可直接点招。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "危机"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "重招"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "蓄势"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "得拍"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "赢得一拍，趁势出招。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "危急"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "精、气或神告急。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "破绽"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "%s 露出破绽。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "换敌"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "选下一位对手。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "追招"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "有招可接，趁现在。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd
+msgid "没有可用的普通招式。"
+msgstr ""
+
+#: presentation/battle/battle_flow_bar.gd presentation/battle/battle_presentation_controller.gd
+msgid "逐拍手动"
+msgstr ""
+
+#. an enemy's card: the beats it still has this round.
+#: presentation/battle/battle_flow_bar.gd presentation/battle/battle_participant_card.gd
+msgid "剩 %d 拍"
+msgstr ""
+
 #: presentation/battle/battle_log_panel.gd presentation/battle/battle_presentation_controller.gd
 msgid "战斗记录"
 msgstr ""
@@ -9504,7 +9657,7 @@ msgid "{who} · {move} → {whom} · 没伤到"
 msgstr ""
 
 #: presentation/battle/battle_narrator.gd
-msgid "$N抢得一手"
+msgid "$N抢得一拍"
 msgstr ""
 
 #: presentation/battle/battle_narrator.gd
@@ -9556,11 +9709,6 @@ msgstr ""
 msgid "无法行动"
 msgstr ""
 
-#. an enemy's card: the beats it still has this round.
-#: presentation/battle/battle_participant_card.gd
-msgid "剩 %d 手"
-msgstr ""
-
 #. a battle card's tags line when more tags than fit: {count} more in the hover.
 #: presentation/battle/battle_participant_card.gd
 msgid "…+%d"
@@ -9578,7 +9726,7 @@ msgstr ""
 
 #. hover of 起手：按刀.
 #: presentation/battle/battle_participant_card.gd
-msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgid "按刀：这一拍不出刀，下一回合多出一拍。"
 msgstr ""
 
 #. an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
@@ -9818,6 +9966,34 @@ msgstr ""
 #. the battle's line strip, when the player picks a move while one who fell waits on their choice (the buttons are on the right side's banner).
 #: presentation/battle/battle_presentation_controller.gd
 msgid "对手倒下了，先在右边的旗上选「了结」或「放过」。"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "关键时停"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "慢速"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "常速"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "快速"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "连战"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "开战"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "第 %d 回合"
 msgstr ""
 
 #: presentation/battle/battle_presentation_controller.gd
@@ -10794,7 +10970,7 @@ msgstr ""
 
 #. a battle button greyed: the move can only be the hand the player's school wins this round ({earn}: its name, 连 for 春风快意刀), which is not what is left now.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "等「{earn}」来的那一手"
+msgid "等「{earn}」来的那一拍"
 msgstr ""
 
 #. a battle button greyed because the player gave the round's beats up (收势).
@@ -10804,7 +10980,7 @@ msgstr ""
 
 #. a battle button greyed because the move or action costs more beats than the player has left this round.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "手不够"
+msgid "拍不够"
 msgstr ""
 
 #. an NPC's read beat changed on what it saw: $N its name.
@@ -10824,7 +11000,7 @@ msgstr ""
 
 #. the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N手按刀柄，这一手按着不出。"
+msgid "$N手按刀柄，这一拍按着不出。"
 msgstr ""
 
 #. an enemy struck twice in a row while the player's heavy (重) move took their last move (手) this round: $N the enemy.
@@ -10834,7 +11010,7 @@ msgstr ""
 
 #. a 重 move landed and threw its victim off balance: $N the one hit, who loses their next beat (手).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N被震得失衡，丢了一手！"
+msgid "$N被震得失衡，丢了一拍！"
 msgstr ""
 
 #. a 重 move was dodged or parried and left its striker open: $N the striker; the next blow at them finds them easier to hit.
@@ -10854,17 +11030,17 @@ msgstr ""
 
 #. 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "潮落了空，$N按着的那一手到了。"
+msgid "潮落了空，$N按着的那一拍到了。"
 msgstr ""
 
 #. 「待潮」 (a 鬼笠馆 move) met a blow that missed, but its user already won a move this round (one a round at most): $N the one who used it; the move they held comes next round.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgid "潮落了空，可$N这一回合已多过一拍，按着的那一拍留到下一回合。"
 msgstr ""
 
 #. 「待潮」 (a 鬼笠馆 move) met a blow that landed: $N the one who used it; the move they held comes next round, as a plain hold's.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgid "$N挨了这一下，按着的那一拍留到下一回合。"
 msgstr ""
 
 #. the round ended with the player still in 「解缆」's guard and no move came at them: $N the player.
@@ -10874,7 +11050,7 @@ msgstr ""
 
 #. a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N抢得一手（{label}）！"
+msgid "$N抢得一拍（{label}）！"
 msgstr ""
 
 #: runtime/combat_encounter/combat_kill_warning.gd
@@ -27843,11 +28019,6 @@ msgstr ""
 #. guide.combat paragraphs
 #: data/common/codex.json
 msgid "动手之前会先问你一句，写明对方比你强还是弱：稳赢、占优、五五开、吃亏、必败。"
-msgstr ""
-
-#. guide.combat paragraphs
-#: data/common/codex.json
-msgid "出招"
 msgstr ""
 
 #. guide.combat paragraphs

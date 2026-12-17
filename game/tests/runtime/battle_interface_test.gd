@@ -302,10 +302,10 @@ func _beats_panel(tree: SceneTree) -> void:
 	var lead: Button = panel.move_buttons[&"es2:test/0"]
 	check(lead.get_node_or_null(lead.focus_neighbor_right) == panel.move_buttons[&"es2:test/2"] and panel.move_buttons[&"es2:test/2"].get_node_or_null(panel.move_buttons[&"es2:test/2"].focus_neighbor_right) == panel.move_buttons[&"es2:test/1"] and panel.stance_buttons[CombatStance.Value.ATTACK].get_node_or_null(panel.stance_buttons[CombatStance.Value.ATTACK].focus_neighbor_right) == lead, "the keys walk the columns as laid out, the stances enter at the head")
 	check(panel._move_ridges[&"es2:test/0"].color == BattleBeatChips.COLORS[CombatMoveTags.QUICK] and panel._move_ridges[&"es2:test/4"].color == BattleBeatChips.COLORS[CombatMoveTags.FEINT], "each column its tag's colour")
-	check(panel.move_sub(&"es2:test/0") == "快 · 1 手" and panel.move_sub(&"es2:test/6") == "守 · 1 手" and panel.move_sub(&"es2:test/1") == "重 · 2 手" and panel.move_sub(&"es2:test/4") == "虚 · 1 手", "the sub lines say the tag and its price, never 克他这招 against the target's 守: %s | %s | %s" % [panel.move_sub(&"es2:test/4"), panel.move_sub(&"es2:test/6"), panel.move_sub(&"es2:test/1")])
-	check(BattleActionPanel.sub_line(CombatMoveTags.QUICK, 1, true) == "快 · 1 手" and BattleActionPanel.sub_line(CombatMoveTags.QUICK, 1, false) == "快", "sub_line: the price with the beats, the tag alone without")
-	check(panel.strip_row.visible and panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 手" and panel.yield_button.visible and not panel.yield_button.disabled, "the strip: 还剩 2 手 and two free slots; 收势 offered while the fight waits")
-	check(panel.chips.earnable() and panel.chips.earn_hint() == "对方打空得 1 手", "封山's dashed slot says how a third is won: " + panel.chips.earn_hint())
+	check(panel.move_sub(&"es2:test/0") == "快 · 1 拍" and panel.move_sub(&"es2:test/6") == "守 · 1 拍" and panel.move_sub(&"es2:test/1") == "重 · 2 拍" and panel.move_sub(&"es2:test/4") == "虚 · 1 拍", "the sub lines say the tag and its price, never 克他这招 against the target's 守: %s | %s | %s" % [panel.move_sub(&"es2:test/4"), panel.move_sub(&"es2:test/6"), panel.move_sub(&"es2:test/1")])
+	check(BattleActionPanel.sub_line(CombatMoveTags.QUICK, 1, true) == "快 · 1 拍" and BattleActionPanel.sub_line(CombatMoveTags.QUICK, 1, false) == "快", "sub_line: the price with the beats, the tag alone without")
+	check(panel.strip_row.visible and panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 拍" and panel.yield_button.visible and not panel.yield_button.disabled, "the strip: 还剩 2 拍 and two free slots; 收势 offered while the fight waits")
+	check(panel.chips.earnable() and panel.chips.earn_hint() == "对方打空得 1 拍", "封山's dashed slot says how a third is won: " + panel.chips.earn_hint())
 	check(panel.strip_text.text == "他起手：守" and panel.ring.visible and panel.ring.marked() == CombatMoveTags.GUARD and panel.ring.lit().is_empty(), "the sentence names the target's next move, the ring rings it and lights nothing: " + panel.strip_text.text)
 	foe.next_move_guard = true
 	foe.next_move_known = false
@@ -320,7 +320,7 @@ func _beats_panel(tree: SceneTree) -> void:
 	panel.present(projection)
 	# Pointing: the ghost over the slots and the sentence; the ring lights the tag's arrows.
 	panel._point(&"es2:test/1")
-	check(panel.chips.preview() == [2, true] and panel.strip_text.text == "空山鸟语占 2 手，出完你这回合没手了，他连出 2 手" and panel.ring.lit() == CombatMoveTags.HEAVY, "a 重 pointed at: two slots ghosted, what it costs, the ring lights 重: " + panel.strip_text.text)
+	check(panel.chips.preview() == [2, true] and panel.strip_text.text == "空山鸟语占 2 拍，出完你这回合没拍了，他连出 2 拍" and panel.ring.lit() == CombatMoveTags.HEAVY, "a 重 pointed at: two slots ghosted, what it costs, the ring lights 重: " + panel.strip_text.text)
 	# 战斗观感 C: the button pointed at says what its tag does to his opening (重 beats 守), and only it.
 	var heavy_plaque := panel.move_buttons[&"es2:test/1"] as BattleMovePlaque
 	var quick_plaque := panel.move_buttons[&"es2:test/0"] as BattleMovePlaque
@@ -333,7 +333,7 @@ func _beats_panel(tree: SceneTree) -> void:
 	panel._unpoint(&"es2:test/4")
 	check(BattleCounterRing.verdict_of(CombatMoveTags.QUICK, CombatMoveTags.GUARD) == 0 and BattleCounterRing.verdict_of(CombatMoveTags.QUICK, &"") == 0 and BattleCounterRing.verdict_of(&"", CombatMoveTags.GUARD) == 0, "neither beats the other, or one is not known: no verdict")
 	panel._point(&"es2:test/4")
-	check(panel.strip_text.text == "金光泻地占 1 手，出完还剩 1 手", "a 1-手 move: " + panel.strip_text.text)
+	check(panel.strip_text.text == "金光泻地占 1 拍，出完还剩 1 拍", "a 1-手 move: " + panel.strip_text.text)
 	panel._unpoint(&"es2:test/4")
 	panel.focus_quietly(panel.move_buttons[&"es2:test/1"])
 	check(panel.strip_text.text == "他起手：守" and panel.chips.preview() == [0, true], "the battle's own focus on a move points at nothing: " + panel.strip_text.text)
@@ -351,73 +351,73 @@ func _beats_panel(tree: SceneTree) -> void:
 	check(heavy_plaque.gone() == 1.0, "the plaque is away from its button: %s" % heavy_plaque.gone())
 	heavy_plaque._process(1.0)
 	check(heavy_plaque.gone() == 0.0, "and back once the stamp has settled")
-	check(panel._left_word.text == "还剩 2 手", "while it fills the count waits: " + panel._left_word.text)
+	check(panel._left_word.text == "还剩 2 拍", "while it fills the count waits: " + panel._left_word.text)
 	# The 重 resolves the next frame and closes the round: the strip waits for the fill.
 	projection.player_beats = CombatRoundBeats.new(&"p", 2)
 	projection.last_round_beats = CombatRoundBeats.new(&"p", 2)
 	projection.last_round_beats.spend(CombatMoveTags.HEAVY, 2)
 	panel.present(projection)
-	check(panel.chips.pending_count() == 2 and panel.chips._shown_slots() == ([CombatMoveTags.HEAVY, CombatMoveTags.HEAVY] as Array[StringName]) and panel._left_word.text == "还剩 2 手", "the round closed under the fill: the two slots still filling, the count still 2: " + panel._left_word.text)
+	check(panel.chips.pending_count() == 2 and panel.chips._shown_slots() == ([CombatMoveTags.HEAVY, CombatMoveTags.HEAVY] as Array[StringName]) and panel._left_word.text == "还剩 2 拍", "the round closed under the fill: the two slots still filling, the count still 2: " + panel._left_word.text)
 	panel.beat_fill.advance(1.0)
-	check(not panel.beat_fill.playing() and panel.chips.pending_count() == 0 and panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 手", "full: the new round shows, fresh slots: " + panel._left_word.text)
+	check(not panel.beat_fill.playing() and panel.chips.pending_count() == 0 and panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 拍", "full: the new round shows, fresh slots: " + panel._left_word.text)
 	# A beat the record has not caught up with when the fill is full: held, the count less it.
 	check(panel.fill_beat(&"es2:test/0") and panel.chips.pending_count() == 1, "a 快 taken: one slot held")
 	panel.beat_fill.advance(1.0)
-	check(panel.chips.pending_count() == 1 and panel._left_word.text == "还剩 1 手", "full before the record: still held, the count less it: " + panel._left_word.text)
+	check(panel.chips.pending_count() == 1 and panel._left_word.text == "还剩 1 拍", "full before the record: still held, the count less it: " + panel._left_word.text)
 	projection.player_beats.spend(CombatMoveTags.QUICK, 1)
 	projection.round_running = true
 	projection.waiting = false
 	panel.present(projection)
-	check(panel.chips.pending_count() == 0 and panel.chips.slots() == ([CombatMoveTags.QUICK, &""] as Array[StringName]) and panel._left_word.text == "还剩 1 手", "the record has it: the record's slot: " + panel._left_word.text)
+	check(panel.chips.pending_count() == 0 and panel.chips.slots() == ([CombatMoveTags.QUICK, &""] as Array[StringName]) and panel._left_word.text == "还剩 1 拍", "the record has it: the record's slot: " + panel._left_word.text)
 	TestFeel.restore()
 	projection.player_beats = CombatRoundBeats.new(&"p", 2)
 	projection.last_round_beats = null
 	projection.round_running = false
 	projection.waiting = true
 	panel.present(projection)
-	check(panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 手", "a new round: fresh slots")
+	check(panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel._left_word.text == "还剩 2 拍", "a new round: fresh slots")
 	# The orders: the perform with its price, the exerts in one 运功 menu, 逃跑 and 投降 small at the end.
 	var row: Array[String] = []
 	for child: Node in panel._actions.get_children():
 		row.append((child as Button).text)
 	check(row == ["封字诀", "运功", "逃跑", "投降"], "the order row: the perform by its own word, 运功, then 逃跑 and 投降: %s" % str(row))
-	check(panel.exert_items() == ([recover, refresh] as Array[StringName]) and not panel.exert_menu.disabled and panel.exert_menu.get_popup().is_item_disabled(1) and panel.exert_menu.get_popup().get_item_text(0) == "运功恢复气 · 1 手", "both exerts in the menu, the one that cannot run greyed: %s" % panel.exert_menu.get_popup().get_item_text(0))
+	check(panel.exert_items() == ([recover, refresh] as Array[StringName]) and not panel.exert_menu.disabled and panel.exert_menu.get_popup().is_item_disabled(1) and panel.exert_menu.get_popup().get_item_text(0) == "运功恢复气 · 1 拍", "both exerts in the menu, the one that cannot run greyed: %s" % panel.exert_menu.get_popup().get_item_text(0))
 	var counter: Label = panel.action_buttons[&"perform.counterattack"].get_node("Cost") as Label
 	var surrender: Label = panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].get_node("Cost") as Label
-	check(counter.text == "2手" and surrender.text.is_empty() and panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].theme_type_variation == &"ChipButton" and panel.first_action_button() == panel.action_buttons[&"perform.counterattack"], "an order's price in its corner; 投降 costs nothing and reads small; the first action is the row's first (the perform), not 逃跑")
+	check(counter.text == "2拍" and surrender.text.is_empty() and panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID].theme_type_variation == &"ChipButton" and panel.first_action_button() == panel.action_buttons[&"perform.counterattack"], "an order's price in its corner; 投降 costs nothing and reads small; the first action is the row's first (the perform), not 逃跑")
 	var chosen: Array[StringName] = []
 	panel.action_requested.connect(func(id: StringName) -> void: chosen.append(id))
 	panel._exert_chosen(0)
 	panel._exert_chosen(1)
 	check(chosen == ([recover] as Array[StringName]), "a 运功 item asks for its exert; a greyed one does nothing: %s" % str(chosen))
-	check(BattleActionPanel.own_busy_of(&"perform.hasten") == 3 and BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3) == "「玄羽乱舞」占 1 手，出完你这回合没手了；出手后自己要忙 3 手", "玄羽乱舞 is priced 1, its busy 3 takes what is left, and it says so: " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3))
-	check(BattleActionPanel.result_line(CombatEncounterScheduler.SPENT_BUSY, CombatMoveTags.GUARD) == "这一手你在忙", "a beat lost to busy reads as such")
-	check(BattleActionPanel.pointed_line("「封」字诀", 2, 2, -1, 1) == "「封」字诀占 2 手，出完你这回合没手了", "a busy within the price is not mentioned")
+	check(BattleActionPanel.own_busy_of(&"perform.hasten") == 3 and BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3) == "「玄羽乱舞」占 1 拍，出完你这回合没拍了；出手后自己要忙 3 拍", "玄羽乱舞 is priced 1, its busy 3 takes what is left, and it says so: " + BattleActionPanel.pointed_line("「玄羽乱舞」", 1, 2, -1, 3))
+	check(BattleActionPanel.result_line(CombatEncounterScheduler.SPENT_BUSY, CombatMoveTags.GUARD) == "这一拍你在忙", "a beat lost to busy reads as such")
+	check(BattleActionPanel.pointed_line("「封」字诀", 2, 2, -1, 1) == "「封」字诀占 2 拍，出完你这回合没拍了", "a busy within the price is not mentioned")
 	check(panel._queue.text == "等你出招", "the last row: 等你出招 alone: " + panel._queue.text)
 	check(panel.get_combined_minimum_size().y <= 240.0 and panel.get_combined_minimum_size().x <= 1256.0, "eight moves, the orders and the ring fit 1280×720's panel: %s" % panel.get_combined_minimum_size())
-	# Mid-round: a 虚 spent against his 守 (被克 on the ring), one beat left, the 重 moves 手不够
+	# Mid-round: a 虚 spent against his 守 (被克 on the ring), one beat left, the 重 moves 拍不够
 	# and a 荒山-style lock 够不着: dimmed in place, the row's order the same.
 	projection.round_running = true
 	projection.player_beats.spend(CombatMoveTags.FEINT, 1, CombatMoveTags.GUARD, -1) # The resolver's record: his 守 countered it.
 	projection.opponent_tag = CombatMoveTags.FEINT
-	projection.unaffordable_moves = {&"es2:test/1": "手不够", &"es2:test/3": "手不够"}
+	projection.unaffordable_moves = {&"es2:test/1": "拍不够", &"es2:test/3": "拍不够"}
 	projection.locked_moves = {&"es2:test/2": "够不着"}
 	panel.present(projection)
 	check(panel.move_order() == order, "the order never changes")
 	var heavy: Button = panel.move_buttons[&"es2:test/1"]
 	var locked: Button = panel.move_buttons[&"es2:test/2"]
-	check(heavy.disabled and panel.move_sub(&"es2:test/1") == "手不够" and heavy.tooltip_text == "手不够" and locked.disabled and panel.move_sub(&"es2:test/2") == "够不着" and not panel.move_buttons[&"es2:test/0"].disabled, "the 重 dimmed 手不够, the locked one 够不着, the 快 bright")
-	check(panel.chips.slots() == ([CombatMoveTags.FEINT, &""] as Array[StringName]) and panel._left_word.text == "还剩 1 手", "the first slot took the 虚's colour, one left")
+	check(heavy.disabled and panel.move_sub(&"es2:test/1") == "拍不够" and heavy.tooltip_text == "拍不够" and locked.disabled and panel.move_sub(&"es2:test/2") == "够不着" and not panel.move_buttons[&"es2:test/0"].disabled, "the 重 dimmed 拍不够, the locked one 够不着, the 快 bright")
+	check(panel.chips.slots() == ([CombatMoveTags.FEINT, &""] as Array[StringName]) and panel._left_word.text == "还剩 1 拍", "the first slot took the 虚's colour, one left")
 	check(panel.strip_text.text == "你出虚，对上他的守 · 被克　他起手：虚", "the beat's result as the resolver recorded it, then his next: " + panel.strip_text.text)
 	# 战斗拍数 E: his beats spent and one left to the player — the sentence says so.
 	foe.beats.spend(CombatMoveTags.QUICK, 1)
 	foe.beats.spend(CombatMoveTags.QUICK, 1)
 	panel.present(projection)
-	check(panel.strip_text.text == "你出虚，对上他的守 · 被克　他没手了，你还有 1 手　他起手：虚", "he has no move left this round, the player one: " + panel.strip_text.text)
+	check(panel.strip_text.text == "你出虚，对上他的守 · 被克　他没拍了，你还有 1 拍　他起手：虚", "he has no move left this round, the player one: " + panel.strip_text.text)
 	foe.beats = CombatRoundBeats.new(&"n", 2)
 	panel.present(projection)
 	panel._point(&"es2:test/1")
-	check(panel.chips.preview() == [2, false] and panel.strip_text.text == "不够：空山鸟语要 2 手，你还剩 1 手", "a 重 with one left: the ghost red, the sentence says why: " + panel.strip_text.text)
+	check(panel.chips.preview() == [2, false] and panel.strip_text.text == "不够：空山鸟语要 2 拍，你还剩 1 拍", "a 重 with one left: the ghost red, the sentence says why: " + panel.strip_text.text)
 	panel._unpoint(&"es2:test/1")
 	check(panel.first_move_button() == panel.move_buttons[&"es2:test/0"], "the focus lands on the first move the player may press")
 	# A 守 against his 虚 and a beat won: a third slot, gold-edged, from 隙; no dashed slot then.
@@ -426,18 +426,18 @@ func _beats_panel(tree: SceneTree) -> void:
 	projection.opponent_tag = CombatMoveTags.QUICK
 	panel.present(projection)
 	check(panel.chips.slots() == ([CombatMoveTags.FEINT, CombatMoveTags.GUARD, &""] as Array[StringName]) and panel.chips._earned == ([CombatSchoolSkeleton.EARN_OPPONENT_MISSED] as Array[StringName]) and not panel.chips.sliding() and not panel.chips.earnable(), "the won slot joins the groove (the feel off: no slide), the dashed one goes")
-	check(panel.strip_text.text == "你出守，对上他的虚 · 克！ · 多一手（隙）　他起手：快", "克 and the beat won: " + panel.strip_text.text)
+	check(panel.strip_text.text == "你出守，对上他的虚 · 克！ · 多一拍（隙）　他起手：快", "克 and the beat won: " + panel.strip_text.text)
 	projection.player_beats.yield_rest()
 	projection.waiting = false
 	panel.present(projection)
-	check(panel.chips.slots() == ([CombatMoveTags.FEINT, CombatMoveTags.GUARD, BattleBeatChips.YIELDED] as Array[StringName]) and panel.yield_button.disabled and panel._left_word.text == "没手了", "收势: the slot left struck through; nothing to give up while the round plays")
+	check(panel.chips.slots() == ([CombatMoveTags.FEINT, CombatMoveTags.GUARD, BattleBeatChips.YIELDED] as Array[StringName]) and panel.yield_button.disabled and panel._left_word.text == "没拍了", "收势: the slot left struck through; nothing to give up while the round plays")
 	# Between rounds: fresh slots, the dashed one back.
 	projection.round_running = false
 	projection.waiting = true
 	projection.last_round_beats = projection.player_beats
 	projection.player_beats = CombatRoundBeats.new(&"p", 2)
 	panel.present(projection)
-	check(panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel.chips.earnable() and panel._left_word.text == "还剩 2 手", "a new round: fresh slots, the dashed one back")
+	check(panel.chips.slots() == ([&"", &""] as Array[StringName]) and panel.chips.earnable() and panel._left_word.text == "还剩 2 拍", "a new round: fresh slots, the dashed one back")
 	# The keys' hover: a dimmed move walked to tells why (FocusTip).
 	projection.round_running = true
 	projection.player_beats.spend(CombatMoveTags.QUICK, 1)
@@ -458,7 +458,7 @@ func _beats_panel(tree: SceneTree) -> void:
 	Input.parse_input_event(key)
 	await tree.process_frame
 	tip._process(FocusTip.DELAY_SECONDS)
-	check(tree.root.gui_get_focus_owner() == heavy and tip.panel.visible and tip._text.text == "手不够", "right from the last 快 lands on the dimmed 重 and the keys' hover says 手不够: '%s'" % tip._text.text)
+	check(tree.root.gui_get_focus_owner() == heavy and tip.panel.visible and tip._text.text == "拍不够", "right from the last 快 lands on the dimmed 重 and the keys' hover says 拍不够: '%s'" % tip._text.text)
 	support.free()
 	panel.free()
 
@@ -489,9 +489,9 @@ func _chain_strip(tree: SceneTree) -> void:
 	for move: CombatActionDefinition in moves:
 		projection.move_costs[move.action_id] = rules.cost_of_tag(move.tag)
 	panel.present(projection)
-	check(panel.chips.earnable() and panel.chips.earn_hint() == "换招连打得 1 手", "春风快意刀's dashed slot: " + panel.chips.earn_hint())
+	check(panel.chips.earnable() and panel.chips.earn_hint() == "换招连打得 1 拍", "春风快意刀's dashed slot: " + panel.chips.earn_hint())
 	panel._point(&"es2:chain/0")
-	check(panel.strip_text.text == "远山伴人痴占 1 手，出完还剩 1 手", "the round's first beat: nothing to link from: " + panel.strip_text.text)
+	check(panel.strip_text.text == "远山伴人痴占 1 拍，出完还剩 1 拍", "the round's first beat: nothing to link from: " + panel.strip_text.text)
 	panel._unpoint(&"es2:chain/0")
 	# One beat played (远山伴人痴), one left.
 	projection.round_running = true
@@ -499,13 +499,13 @@ func _chain_strip(tree: SceneTree) -> void:
 	projection.player_chain_last = &"es2:chain/0"
 	panel.present(projection)
 	panel._point(&"es2:chain/2")
-	check(panel.strip_text.text == "飞花逐人香占 1 手，出完还剩 1 手；换了招，多得 1 手（连）", "another move links: what is left counts the hand it wins: " + panel.strip_text.text)
+	check(panel.strip_text.text == "飞花逐人香占 1 拍，出完还剩 1 拍；换了招，多得 1 拍（连）", "another move links: what is left counts the hand it wins: " + panel.strip_text.text)
 	panel._unpoint(&"es2:chain/2")
 	panel._point(&"es2:chain/0")
-	check(panel.strip_text.text == "远山伴人痴占 1 手，出完你这回合没手了，他连出 2 手；同一招，连不上", "the same move again links nothing: " + panel.strip_text.text)
+	check(panel.strip_text.text == "远山伴人痴占 1 拍，出完你这回合没拍了，他连出 2 拍；同一招，连不上", "the same move again links nothing: " + panel.strip_text.text)
 	panel._unpoint(&"es2:chain/0")
 	panel._point(&"es2:chain/1")
-	check(panel.strip_text.text == "不够：春风拂人醉要 2 手，你还剩 1 手", "a move the hand left cannot pay says only that (the hand it would win comes after it is paid): " + panel.strip_text.text)
+	check(panel.strip_text.text == "不够：春风拂人醉要 2 拍，你还剩 1 拍", "a move the hand left cannot pay says only that (the hand it would win comes after it is paid): " + panel.strip_text.text)
 	panel._unpoint(&"es2:chain/1")
 	# The 连 won: the cap reached, nothing more to say.
 	projection.player_beats.earn(CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE, rules.earned_beat_cap)
@@ -566,7 +566,7 @@ func _stamps_and_style_word(tree: SceneTree) -> void:
 	dog.round_running = true
 	dog.beats = CombatRoundBeats.new(&"n", 2)
 	card.present(dog, &"p", &"n")
-	check(card._title.text == "柳绘心 · 吃亏 · 候隙" and card.status_text() == "剩 2 手", "the 打法词 after the word; the beats left while the round runs: %s | %s" % [card._title.text, card.status_text()])
+	check(card._title.text == "柳绘心 · 吃亏 · 候隙" and card.status_text() == "剩 2 拍", "the 打法词 after the word; the beats left while the round runs: %s | %s" % [card._title.text, card.status_text()])
 	dog.beats.spend(CombatMoveTags.HEAVY, 2)
 	card.present(dog, &"p", &"n")
 	check(card.status_text().is_empty(), "none left: nothing said")
@@ -617,9 +617,9 @@ func _hold_plaque(tree: SceneTree) -> void:
 	panel.present(projection)
 	var hold: Button = panel.hold_button
 	var cost: Label = hold.get_node("Cost") as Label
-	check(hold.visible and not hold.disabled and hold.text == "按刀" and cost.text == "1手" and hold.tooltip_text.contains("下一回合开始时多一手") and hold.get_parent() == panel.yield_button.get_parent() and hold.get_index() == panel.yield_button.get_index() - 1, "按刀 stands before 收势, 1 手 in its corner, saying what it does: %s" % hold.tooltip_text)
+	check(hold.visible and not hold.disabled and hold.text == "按刀" and cost.text == "1拍" and hold.tooltip_text.contains("下一回合开始时多一拍") and hold.get_parent() == panel.yield_button.get_parent() and hold.get_index() == panel.yield_button.get_index() - 1, "按刀 stands before 收势, 1 拍 in its corner, saying what it does: %s" % hold.tooltip_text)
 	check(hold.get_theme_stylebox(&"normal") is StyleBoxFlat and (hold.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color == BattleMovePlaque.WOOD, "a plaque of the panel's wood")
-	check(panel.chips.earnable() and panel.chips.earn_hint() == "按刀一手，下回合多 1 手", "the dashed slot says how 蓄's hand comes: " + panel.chips.earn_hint())
+	check(panel.chips.earnable() and panel.chips.earn_hint() == "按刀一拍，下回合多 1 拍", "the dashed slot says how 蓄's hand comes: " + panel.chips.earn_hint())
 	var pressed: Array[int] = [0]
 	panel.hold_requested.connect(func() -> void: pressed[0] += 1)
 	hold.pressed.emit()
@@ -647,7 +647,7 @@ func _hold_plaque(tree: SceneTree) -> void:
 	ronin.beat_plan_tags = [CombatBeatRules.COST_HOLD, CombatMoveTags.QUICK]
 	ronin.beat_plan_confirmed = 1
 	card.present(ronin, &"p", &"n")
-	check(card.stamps.first_text() == "按" and card.stamps.read_count() == 1 and card._intent.text == "起手：按刀" and card.target_button.tooltip_text.contains("下一回合多出一手"), "the seal 按, then one ？; 起手：按刀 with what it means: %s | %s" % [card.stamps.first_text(), card._intent.text])
+	check(card.stamps.first_text() == "按" and card.stamps.read_count() == 1 and card._intent.text == "起手：按刀" and card.target_button.tooltip_text.contains("下一回合多出一拍"), "the seal 按, then one ？; 起手：按刀 with what it means: %s | %s" % [card.stamps.first_text(), card._intent.text])
 	card.free()
 
 

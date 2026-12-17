@@ -1,0 +1,264 @@
+class_name CombatBattleFlow
+extends RefCounted
+
+## 关键时停 leaves the scheduler in its normal player-turn mode. One call to
+## next_move offers at most one ordinary order, submitted through choose_attack by
+## the controller. An unanswered question can never advance the fight by itself.
+var available: bool = false
+var manual: bool = false
+var strategy: int = CombatStance.Value.GUARD
+var started: bool = false
+var running: bool = false
+var waiting: bool = false
+var takeover: bool = false
+var reason: StringName
+var actor_id: StringName
+var victim_id: StringName
+
+var _fight: CombatEncounter
+var _checked: bool = false
+var _before_draw: bool = false
+var _target: StringName
+var _low: int = 0
+var _earned_round: int = -1
+var _seen: Dictionary[StringName, CombatNpcBeatPlan.Entry] = {}
+var _announced: Dictionary[StringName, String] = {}
+var _open: Array[StringName] = []
+
+
+## The modes and strategy follow the player across encounters, the orders never do.
+func clear() -> void:
+	available = false
+	_fight = null
+	started = false
+	waiting = false
+	_checked = false
+	_before_draw = false
+	_target = &""
+	_low = 0
+	_earned_round = -1
+	_seen.clear()
+	_announced.clear()
+	_open.clear()
+	_stop(&"")
+
+
+func _stop(why: StringName, actor: StringName = &"") -> void:
+	reason = why
+	actor_id = actor
+	victim_id = &""
+	running = false
+	takeover = false
+
+
+func set_manual(on: bool) -> void:
+	manual = on
+	if manual:
+		request_takeover()
+
+
+func request_takeover() -> void:
+	if running:
+		if waiting:
+			_stop(&"takeover")
+		else:
+			takeover = true
+
+
+func resume() -> void:
+	if not available or manual or reason in [&"school", &"blocked"]:
+		return
+	_stop(&"")
+	started = true
+	running = true
+
+
+## Only after an accepted order. Tapping a move by hand gives one order, even in
+## 关键时停. The player can choose to continue from the next hand.
+func ordered(automatic: bool = false) -> void:
+	if not available:
+		return
+	started = true
+	waiting = false
+	_checked = false
+	if not automatic:
+		_stop(&"")
+
+
+## Reads the same legal wait as the battle panel. A lesson (including the guide
+## who asks the player to wait) and the independent full-auto switch bypass this.
+func update(coordinator: CombatEncounterCoordinator, read: CombatEncounterRead = null) -> CombatBattleFlow:
+	var fight: CombatEncounter = coordinator.active_encounter()
+	var scheduler: CombatEncounterScheduler = coordinator.active_scheduler()
+	if read == null:
+		read = coordinator.read()
+	if (fight == null or fight.phase != CombatEncounterLifecycle.Value.ACTIVE or fight.mode == CombatEncounterMode.Value.LESSON
+		or scheduler == null or scheduler.beat_rules().round_beats <= 1 or not scheduler.can_direct_player(read.bindings())):
+		if _fight != null:
+			clear()
+		return self
+	if fight != _fight:
+		clear()
+		_fight = fight
+		available = true
+	waiting = coordinator.waiting_for_player(read)
+	if not waiting:
+		_checked = false
+	# A first projection can precede the scheduler's opening draws by one frame.
+	elif not _checked or (_before_draw and scheduler.beat_plan(_target) != null):
+		_checked = true
+		_inspect(scheduler, read)
+		_before_draw = not started and scheduler.beat_plan(_target) == null
+	return self
+
+
+## The three resources used in char.c's wimpy check. Each crossing is new, even
+## when one of the other two is already below the line.
+static func _low_resources(state: CharacterState, percent: int) -> int:
+	if percent <= 0:
+		return 0
+	var mask: int = 0
+	for value: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
+		mask <<= 1
+		if value.maximum > 0 and value.current * 100 <= value.maximum * percent:
+			mask |= 1
+	return mask
+
+
+## A move that the player sees as ？ or 守势 cannot signal a heavy or guide a counter.
+static func _known_tag(scheduler: CombatEncounterScheduler, read: CombatEncounterRead, id: StringName) -> StringName:
+	if id.is_empty() or scheduler.next_move_guards(id):
+		return &""
+	var move: CombatActionDefinition = read.next_move(id)
+	var player: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(read.bindings(), scheduler.player_id())
+	if move == null or not MoveRecognition.recognised(player.state, move, scheduler.decisions(), GameContent.catalog()):
+		return &""
+	return move.tag
+
+
+## 展翼 and other learned, ready performs with on_earned_hand are grey until
+## only the won beats remain. Leave those beats for their owner, even under 抢攻.
+static func _has_earned_perform(scheduler: CombatEncounterScheduler, state: CharacterState) -> bool:
+	for id: StringName in PerformService.offered(state, GameContent.catalog()):
+		var perform: PerformFunction = SpecialFunctions.perform(id)
+		if perform == null or not perform.on_earned_hand:
+			continue
+		if scheduler.player_tactics().cooldown_left(CombatPerformTacticalPolicy.action_id_for(id)) == 0:
+			return true
+	return false
+
+
+## A single stop covers all simultaneous dangers. Remember the announced special
+## and the actual public plan entry, so a fighter whose next move is still waiting
+## cannot freeze the next hand again. Never retarget the player's blow here.
+func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) -> void:
+	var me: StringName = scheduler.player_id()
+	var old: StringName = _target
+	_target = scheduler.player_blow_target(read.bindings())
+	var changed: bool = not old.is_empty() and old != _target and not scheduler.can_target(me, old, read.bindings())
+	var player: CombatSliceCharacterBinding = CombatSliceProjectionBuilder.find_binding(read.bindings(), me)
+	var low: int = _low_resources(player.state, scheduler.decisions().flow_alert_percent)
+	var danger: bool = (low & ~_low) != 0
+	_low = low
+	var beats: CombatRoundBeats = read.beats_now(me)
+	var earned: bool = not beats.earned.is_empty() and _earned_round != scheduler.rounds_completed()
+	if earned and beats.remaining > beats.earned.size() and _has_earned_perform(scheduler, player.state):
+		earned = false
+	if earned:
+		_earned_round = scheduler.rounds_completed()
+	var special: StringName
+	var heavy: StringName
+	var exposed: StringName
+	for fighter: CombatSliceCharacterBinding in read.bindings():
+		var id: StringName = fighter.character_id
+		if id == me or not scheduler.can_target(me, id, read.bindings()):
+			continue
+		if scheduler.exposed(id):
+			if id not in _open:
+				_open.append(id)
+				if exposed.is_empty() or id == _target:
+					exposed = id
+		else:
+			_open.erase(id)
+		var charge: String = scheduler.pending_special_label(id)
+		if not charge.is_empty() and charge != _announced.get(id, ""):
+			special = id
+		_announced[id] = charge
+		var plan: CombatNpcBeatPlan = scheduler.beat_plan(id)
+		var entry: CombatNpcBeatPlan.Entry = null if plan == null else plan.first()
+		if entry == null or fighter.busy.is_busy() or entry == _seen.get(id):
+			continue
+		if not scheduler.planned_perform_label(id).is_empty():
+			special = id
+		elif _known_tag(scheduler, read, id) == CombatMoveTags.HEAVY:
+			if heavy.is_empty() or id == _target:
+				heavy = id
+		else:
+			continue
+		_seen[id] = entry
+
+	if not scheduler.busy_opening(read.bindings()).is_empty():
+		_stop(&"school")
+	elif not special.is_empty():
+		# A telegraph names the caster, not a victim. An NPC may target itself,
+		# everyone, or draw an enemy only when the special actually runs.
+		_stop(&"special", special)
+	elif not heavy.is_empty():
+		_stop(&"heavy", heavy)
+		victim_id = _fight.current_target_for(heavy)
+	elif danger:
+		_stop(&"low")
+	elif earned:
+		_stop(&"earned")
+	elif changed:
+		_stop(&"target")
+	elif not exposed.is_empty():
+		_stop(&"exposed", exposed)
+	elif takeover:
+		_stop(&"takeover")
+	elif not running and reason.is_empty():
+		_stop(&"choose" if started else &"opening")
+
+
+## Revalidate the decision just before the order, including a target changed since
+## the last stop. Keep all special actions, throwing weapons and 收势 in player hands.
+func next_move(coordinator: CombatEncounterCoordinator) -> StringName:
+	var read: CombatEncounterRead = coordinator.read()
+	update(coordinator, read)
+	if not running or not waiting:
+		return &""
+	var scheduler: CombatEncounterScheduler = coordinator.active_scheduler()
+	var me: StringName = scheduler.player_id()
+	_target = scheduler.player_blow_target(read.bindings())
+	var tactic := CombatFlowTactic.new()
+	tactic.strategy = strategy
+	var own: CombatSchoolSkeleton = read.skeleton(me)
+	if own != null:
+		tactic.earn = own.earn
+		tactic.close = scheduler.skeleton_close(me)
+		tactic.last_move = read.chain_last_move(me)
+	var beats: CombatRoundBeats = read.beats_now(me)
+	tactic.turn = scheduler.rounds_completed() + beats.beats_taken()
+	tactic.guarded = CombatMoveTags.GUARD in beats.spent
+	if scheduler.can_target(me, _target, read.bindings()):
+		tactic.opponent_tag = _known_tag(scheduler, read, _target)
+		tactic.charging = not scheduler.pending_special_label(_target).is_empty()
+		tactic.exposed = scheduler.exposed(_target)
+	var locked: Dictionary[StringName, String] = read.locked_moves()
+	var costly: Dictionary[StringName, String] = read.unaffordable_moves()
+	# Before the earned stop a two-beat move must not swallow the last, earned beat.
+	var reserve: int = beats.earned.size() if _earned_round != scheduler.rounds_completed() else 0
+	var moves: Array[CombatActionDefinition] = []
+	for move: CombatActionDefinition in read.player_moves():
+		if reserve > 0 and read.move_cost(move) > beats.remaining - reserve:
+			continue
+		if not locked.has(move.action_id) and not costly.has(move.action_id):
+			moves.append(move)
+	var choice: StringName = tactic.pick(moves)
+	if choice.is_empty():
+		if reserve > 0:
+			_earned_round = scheduler.rounds_completed()
+			_stop(&"earned")
+		else:
+			_stop(&"blocked")
+	return choice

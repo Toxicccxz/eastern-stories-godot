@@ -9156,7 +9156,7 @@ msgstr "{who}{:0} · {move} → {whom}{:0} · aparou"
 msgid "{who} · {move} → {whom} · 没伤到"
 msgstr "{who}{:0} · {move} → {whom}{:0} · sem dano"
 
-msgid "$N抢得一手"
+msgid "$N抢得一拍"
 msgstr "$N{:o} ganha um turno extra"
 
 msgid "$N被震得失衡"
@@ -9195,7 +9195,7 @@ msgstr "Acorda em cerca de {n} s"
 msgid "无法行动"
 msgstr "Não pode agir"
 
-msgid "剩 %d 手"
+msgid "剩 %d 拍"
 msgstr "Turnos: %d"
 
 msgid "…+%d"
@@ -9813,7 +9813,7 @@ msgstr "Você grita para {npc}{:o}: \"{rude}! Hoje um de nós morre!\""
 msgid "已收势"
 msgstr "Em espera"
 
-msgid "手不够"
+msgid "拍不够"
 msgstr "Sem turnos"
 
 msgid "$N临阵变招！"
@@ -9828,13 +9828,13 @@ msgstr "$N{:o} diz: \"{line}\""
 msgid "$N趁你收招，连出两手！"
 msgstr "$N{:o} aproveita que você recolhe o golpe e ataca duas vezes!"
 
-msgid "$N被震得失衡，丢了一手！"
+msgid "$N被震得失衡，丢了一拍！"
 msgstr "$N{:o} perde o equilíbrio com o abalo e deixa passar um turno!"
 
 msgid "$N一招落空，露出了破绽！"
 msgstr "$N{:o} erra o golpe e deixa uma brecha!"
 
-msgid "$N抢得一手（{label}）！"
+msgid "$N抢得一拍（{label}）！"
 msgstr "$N{:o} ganha um turno ({label})!"
 
 msgid "看起来%s想杀死你！"
@@ -13764,13 +13764,13 @@ msgstr "Esmagamento"
 msgid "连"
 msgstr "Cadeia"
 
-msgid "对方打空得 1 手"
+msgid "对方打空得 1 拍"
 msgstr "+1 turno quando o oponente erra"
 
-msgid "近身打中得 1 手"
+msgid "近身打中得 1 拍"
 msgstr "+1 turno por golpe de perto"
 
-msgid "换招连打得 1 手"
+msgid "换招连打得 1 拍"
 msgstr "+1 turno por trocar de golpe em sequência"
 
 msgid "够不着"
@@ -15309,7 +15309,7 @@ msgstr "Canalizar"
 msgid "收势"
 msgstr "Passar"
 
-msgid "放弃这一回合剩下的手，让对手出招；赢来的手照样归你。"
+msgid "放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。"
 msgstr "Abre mão dos turnos que restam nesta rodada e deixa o oponente agir. Os turnos já ganhos continuam seus."
 
 msgid "取消已排定的操作"
@@ -15318,7 +15318,7 @@ msgstr "Cancelar a ação programada"
 msgid "现在没有可用的操作。"
 msgstr "Nenhuma ação disponível agora."
 
-msgid "出手后自己要忙 {busy} 手。"
+msgid "出手后自己要忙 {busy} 拍。"
 msgstr "Após agir, turnos ocupados: {busy}."
 
 msgid "运功：选一项内功的用法。"
@@ -15327,10 +15327,10 @@ msgstr "Canalizar: escolha como usar um neigong."
 msgid "{action} · 目标：{target}"
 msgstr "{action} · alvo: {target}{:0}"
 
-msgid "%d手"
+msgid "%d拍"
 msgstr "×%d"
 
-msgid "{action} · {cost} 手"
+msgid "{action} · {cost} 拍"
 msgstr "{action} · ×{cost}"
 
 msgid "等你出招"
@@ -15339,22 +15339,22 @@ msgstr "Sua vez"
 msgid "排定：%s"
 msgstr "Programado: %s"
 
-msgid "还剩 %d 手"
+msgid "还剩 %d 拍"
 msgstr "Turnos restantes: %d"
 
-msgid "没手了"
+msgid "没拍了"
 msgstr "Sem turnos"
 
-msgid "多一手（{word}）"
+msgid "多一拍（{word}）"
 msgstr "Turno extra ({word})"
 
-msgid "多一手"
+msgid "多一拍"
 msgstr "Turno extra"
 
-msgid "这一手你在忙"
+msgid "这一拍你在忙"
 msgstr "Turno ocupado"
 
-msgid "这一手你停了"
+msgid "这一拍你停了"
 msgstr "Você deixou este turno passar"
 
 msgid "你出了{action}"
@@ -15378,25 +15378,25 @@ msgstr "Você: {mine} contra {theirs} · {verdict}"
 msgid "？"
 msgstr "?"
 
-msgid "他没手了，你还有 {left} 手"
+msgid "他没拍了，你还有 {left} 拍"
 msgstr "O oponente ficou sem turnos; você ainda tem {left}"
 
 msgid "他起手：%s"
 msgstr "O oponente abre com: %s"
 
-msgid "；出手后自己要忙 {busy} 手"
+msgid "；出手后自己要忙 {busy} 拍"
 msgstr "; depois, turnos ocupados: {busy}"
 
-msgid "不够：{name}要 {cost} 手，你还剩 {left} 手"
+msgid "不够：{name}要 {cost} 拍，你还剩 {left} 拍"
 msgstr "Não basta: {name} custa {cost} e restam {left}"
 
-msgid "{name}占 {cost} 手，出完还剩 {after} 手"
+msgid "{name}占 {cost} 拍，出完还剩 {after} 拍"
 msgstr "{name} usa {cost}; restam {after}"
 
-msgid "{name}占 {cost} 手，出完你这回合没手了，他连出 {theirs} 手"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍"
 msgstr "{name} usa {cost}: depois você fica sem turnos e o oponente encadeia {theirs}"
 
-msgid "{name}占 {cost} 手，出完你这回合没手了"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了"
 msgstr "{name} usa {cost}: depois você fica sem turnos"
 
 msgid "忙"
@@ -15411,19 +15411,10 @@ msgstr "Golpe especial"
 msgid "加力 +%d"
 msgstr "Força extra +%d"
 
-msgid "改为自动"
-msgstr "Ir para automático"
-
 msgid "改为手动"
 msgstr "Ir para manual"
 
-msgid "现在：每一手等你出招；按下后战斗自己打，手自动补满、演出加快。"
-msgstr "Agora: cada turno espera sua jogada. Ao apertar, a luta se joga sozinha: os turnos se completam sozinhos e a ação fica mais rápida."
-
-msgid "现在：战斗自己打；按下后每一手等你出招。"
-msgstr "Agora: a luta se joga sozinha. Ao apertar, você escolhe cada turno."
-
-msgid "{tag} · {cost} 手"
+msgid "{tag} · {cost} 拍"
 msgstr "{tag} · ×{cost}"
 
 msgid "等你空下来"
@@ -41260,7 +41251,7 @@ msgstr "$N{:o} muda a postura da espada e usa \"Ouvir a chuva\": a ponta cai sob
 msgid "$n这一下接得仓促，身前露出了空子。"
 msgstr "$n{:o} responde às pressas e deixa uma brecha {n:na sua guarda|na guarda dele|na guarda dela}."
 
-msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一手；打中了就只是这一剑"
+msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一拍；打中了就只是这一剑"
 msgstr "Gaste {force} de Força interior em uma estocada que o oponente precisa responder: se ele esquivar ou aparar, abre uma brecha (seu próximo golpe fica mais difícil de esquivar ou aparar) e você ganha um turno extra nesta rodada; se acertar, é só essa estocada"
 
 msgid "新的告示还没贴出来，过些时候再来看看吧。"
@@ -42548,7 +42539,7 @@ msgstr "Segure {ui_cancel} para pular este passo"
 msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr "As palavras acesas em amarelo-lanterna são as pistas que importam: aonde ir, quem procurar, o que levar. Pressione {interact} para continuar."
 
-msgid "；换了招，多得 1 手（连）"
+msgid "；换了招，多得 1 拍（连）"
 msgstr "; outro golpe: +1 turno (Cadeia)"
 
 msgid "；同一招，连不上"
@@ -42635,10 +42626,10 @@ msgstr "Sua Força interior não basta para usar \"Despedida no Pavilhão Longo\
 msgid "$N刀锋一顿，使出「长亭送人远」，这一刀不追不赶，正送到$n身前露着的那一处！"
 msgstr "{N:Seu sabre para|O sabre de $N{:o} para} por um instante e, com \"Despedida no Pavilhão Longo\", sem perseguir nem se apressar, o talho vai direto à brecha que {n:você deixou|$n{:o} deixou} aberta!"
 
-msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgid "只能当「连」来的那一拍出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
 msgstr "Só no turno que a Cadeia ganha: este talho pega sozinho o tipo que vence o golpe do oponente (Rápido, Pesado, Finta, Guarda); usa {force} de Força interior"
 
-msgid "等「{earn}」来的那一手"
+msgid "等「{earn}」来的那一拍"
 msgstr "Espere o turno que a \"{earn}\" ganha"
 
 msgid "喂招"
@@ -43705,7 +43696,7 @@ msgstr "Uma página amarelada de um manual de sabre, com um canto chamuscado. Tr
 msgid "讨"
 msgstr "Esmola"
 
-msgid "挨打讨回 1 手"
+msgid "挨打讨回 1 拍"
 msgstr "+1 turno quando te acertam"
 
 msgid "黏"
@@ -43938,7 +43929,7 @@ msgstr "Sua Força interior não basta para usar \"Soltar as amarras\"."
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr "$N{:o} afrouxa as duas mãos e recua o corpo, como um barco que solta as amarras e deixa a água empurrá-lo meio chi — à espera do golpe que vem do outro lado."
 
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
 msgstr "Fica em guarda: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada); se o oponente não tiver mais turno nesta rodada, a guarda é desperdiçada; usa {force} de Força interior"
 
 msgid "两边收了手。"
@@ -44427,7 +44418,7 @@ msgstr "Um nó de cordão velho: as cores da seda desbotaram quase até o branco
 msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
 msgstr "O meio do Lago dos Salgueiros Verdes. A névoa rasteja sobre a água e tudo ao redor é um branco só; não se vê a Ponte em zigue-zague nem a margem. O barco de toldo está parado junto a um poste de madeira solitário, que sai torto da água — ninguém sabe quem o fincou, nem em que ano. Sob o toldo arde uma lanterna de vento, e a luz só alcança o trecho de amarra da proa.\n"
 
-msgid "举盾挡下得 1 手"
+msgid "举盾挡下得 1 拍"
 msgstr "+1 turno quando atacam seu escudo erguido"
 
 msgid "锋"
@@ -44523,13 +44514,13 @@ msgstr "Andun. Fala devagar, mas o que ele diz, todo mundo escuta.\n"
 msgid "蓄"
 msgstr "Espera"
 
-msgid "按刀一手，下回合多 1 手"
+msgid "按刀一拍，下回合多 1 拍"
 msgstr "+1 turno na rodada seguinte se segurar um agora"
 
 msgid "按刀"
 msgstr "Mão no cabo"
 
-msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgid "这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。"
 msgstr "Neste turno você deixa a mão no cabo e não golpeia nada; no começo da rodada seguinte, ganha mais um turno. Vale só essa rodada e não se acumula."
 
 msgid "按"
@@ -44538,13 +44529,13 @@ msgstr "Mão"
 msgid "起手：按刀"
 msgstr "Abre: Mão no cabo"
 
-msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgid "按刀：这一拍不出刀，下一回合多出一拍。"
 msgstr "Mão no cabo: neste turno não golpeia; na rodada seguinte, um turno a mais."
 
 msgid "已按刀"
 msgstr "Já está com a mão no cabo"
 
-msgid "$N手按刀柄，这一手按着不出。"
+msgid "$N手按刀柄，这一拍按着不出。"
 msgstr "$N{:o} pousa a mão no cabo e segura este turno."
 
 msgid "出鞘"
@@ -44646,16 +44637,16 @@ msgstr "Sua Força interior não basta para usar \"Esperar a maré\"."
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr "$N{:o} não tira o sabre da bainha: o polegar firme na boca da bainha, o corpo afunda, como um barco ancorado no porto à espera da maré — só esperando o golpe do outro lado."
 
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
 msgstr "Conta como \"Mão no cabo\", e enquanto segura você fica em guarda: se o próximo golpe do oponente errar, o turno ganho esperando chega já nesta rodada; se acertar, espera a rodada seguinte, como sempre (no máximo um turno extra por rodada, mão no cabo uma vez por rodada); usa {force} de Força interior"
 
-msgid "潮落了空，$N按着的那一手到了。"
+msgid "潮落了空，$N按着的那一拍到了。"
 msgstr "A maré quebra no vazio: chega o turno que $N{:o} segurava."
 
-msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgid "潮落了空，可$N这一回合已多过一拍，按着的那一拍留到下一回合。"
 msgstr "A maré quebra no vazio, mas $N{:o} já ganhou um turno extra nesta rodada; o turno que segurava fica para a rodada seguinte."
 
-msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgid "$N挨了这一下，按着的那一拍留到下一回合。"
 msgstr "$N{:o} recebe o golpe; o turno que segurava fica para a rodada seguinte."
 
 msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
@@ -44889,7 +44880,7 @@ msgstr "Sua Força interior não basta para usar \"Asas abertas\"."
 msgid "$N盾不放下，盾沿往外一展，像鹰张开了翅膀——「展翼」！剑从盾底下直出，奔$n而去！"
 msgstr "$N{:o} mantém o escudo erguido e abre a borda para fora, como uma águia que estende as asas — \"Asas abertas\"! A espada sai reta por baixo do escudo, {n:direto contra você|direto contra $n{:o}}!"
 
-msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
+msgid "只能当「挡」来的那一拍出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣拍。用 {force} 点内力"
 msgstr "Só no turno que a Defesa ganha: o escudo continua erguido e a espada sai por baixo; o golpe causa dano como um Pesado, e os golpes te pegam como se você estivesse em Guarda; no anel conta como Guarda, então um Pesado ainda vence. Não ganha turnos extras; usa {force} de Força interior"
 
 msgid "我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。"
@@ -50236,3 +50227,138 @@ msgstr "Lívia é de Daqin e tem trinta e nove anos, nariz alto e olhos cinza-az
 
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Lívia desfez a trança. O cabelo castanho cai até a cintura. Ela se recosta numa capa de um vermelho profundo. A gaze dourada desce do ombro, presa ao braço por um pequeno fecho de cobre. Ela leva a taça aos lábios e para. Os dedos, tão acostumados ao cabo do martelo, acariciam de leve a borda da taça.\n"
+
+msgid "将用"
+msgstr "Uso"
+
+msgid "保留"
+msgstr "Livre"
+
+msgid "可用"
+msgstr "Pronto"
+
+msgid "锁定"
+msgstr "Mirar"
+
+msgid "抢攻"
+msgstr "Atacar"
+
+msgid "稳守"
+msgstr "Guarda"
+
+msgid "游斗"
+msgstr "Variar"
+
+msgid "有破绽就打重招，遇重招先用快招。"
+msgstr "Golpe pesado nas brechas, rápido contra um golpe pesado."
+
+msgid "优先守招应敌，见破绽再追打。"
+msgstr "Defenda e ataque ao ver uma brecha."
+
+msgid "看清起手就克制，平时偏用快、虚。"
+msgstr "Reaja às técnicas reconhecidas. Prefira golpes rápidos e fintas."
+
+msgid "仅影响自动选招，切换不耗拍。"
+msgstr "Só afeta a escolha automática. Mudar não gasta tempos."
+
+msgid "交锋"
+msgstr "Luta"
+
+msgid "随时接管，在下一拍选招。"
+msgstr "Assuma para escolher o próximo golpe."
+
+msgid "接管"
+msgstr "Assumir"
+
+msgid "等这一招落定。"
+msgstr "Aguarde o fim do golpe."
+
+msgid "候招"
+msgstr "Vez"
+
+msgid "点招出手，或继续交锋。"
+msgstr "Escolha um golpe ou continue."
+
+msgid "起势"
+msgstr "Início"
+
+msgid "点「开战」连续过招，也可直接点招。"
+msgstr "Use Lutar ou escolha um golpe."
+
+msgid "危机"
+msgstr "Perigo"
+
+msgid "重招"
+msgstr "Pesado"
+
+msgid "蓄势"
+msgstr "Preparando"
+
+msgid "得拍"
+msgstr "Tempo"
+
+msgid "赢得一拍，趁势出招。"
+msgstr "Ganhou um tempo. Aproveite."
+
+msgid "危急"
+msgstr "Risco"
+
+msgid "精、气或神告急。"
+msgstr "Uma das três reservas vitais está baixa."
+
+msgid "破绽"
+msgstr "Brecha"
+
+msgid "%s 露出破绽。"
+msgstr "%s deixou uma brecha."
+
+msgid "换敌"
+msgstr "Troca"
+
+msgid "选下一位对手。"
+msgstr "Escolha outro rival."
+
+msgid "追招"
+msgstr "Seguir"
+
+msgid "有招可接，趁现在。"
+msgstr "Pode emendar outro golpe."
+
+msgid "没有可用的普通招式。"
+msgstr "Não há golpes comuns disponíveis."
+
+msgid "逐拍手动"
+msgstr "Manual"
+
+msgid "关键时停"
+msgstr "Pausas"
+
+msgid "慢速"
+msgstr "Lento"
+
+msgid "常速"
+msgstr "Normal"
+
+msgid "快速"
+msgstr "Rápido"
+
+msgid "连战"
+msgstr "Auto"
+
+msgid "开战"
+msgstr "Lutar"
+
+msgid "第 %d 回合"
+msgstr "Rodada %d"
+
+msgid "全自动"
+msgstr "Automático"
+
+msgid "全自动会自行出招，遇到危机也不停。"
+msgstr "O combate automático continua mesmo em perigo."
+
+msgid "切回手动，在下一拍选招。"
+msgstr "Volte ao modo manual no próximo tempo."
+
+msgid "姿态"
+msgstr "Postura"

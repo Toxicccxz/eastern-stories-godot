@@ -10,6 +10,7 @@ uniform float mourn : hint_range(0.0, 1.0) = 0.0;
 uniform float bands = 4.0;
 uniform vec4 line : source_color = vec4(0.965, 0.925, 0.84, 1.0);
 uniform float line_width = 1.5;
+uniform vec2 contact = vec2(0.5, 0.5);
 
 float light_of(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
@@ -38,7 +39,12 @@ void fragment() {
 		vec3 flat_colour = here * (stepped / max(light, 0.001));
 		float grey = light_of(flat_colour);
 		flat_colour = clamp(mix(vec3(grey), flat_colour, 1.25), 0.0, 1.0);
-		shown = mix(here, mix(flat_colour, line.rgb, edge * line.a), paint);
+		// Reserve the bright brush lines for the impact. A dense forest of bright
+		// edges behind the fighters can otherwise swallow the blade and its trail.
+		vec2 offset = (SCREEN_UV - contact) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+		float away = smoothstep(0.10, 0.42, length(offset));
+		vec3 washed = mix(flat_colour, line.rgb, edge * line.a * (1.0 - 0.87 * away));
+		shown = mix(here, washed * (1.0 - 0.27 * away), paint);
 	}
 	if (mourn > 0.001) {
 		float grey = light_of(shown);

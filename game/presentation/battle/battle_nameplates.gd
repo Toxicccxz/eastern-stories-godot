@@ -43,6 +43,46 @@ var field: Control
 var titles: BattleMoveTitles
 var _target: StringName = &""
 var _snap: float = 0.0
+var _from: StringName
+var _threat: StringName
+var _victim: StringName
+var _travel: float = 0.0
+
+
+## The gold line points to the ordinary blow's preview. The red one only follows a
+## known threat's current target. A change of target never changes its destination.
+func threads(player: StringName, threat: StringName, victim: StringName, waiting: bool) -> void:
+	_from = player if waiting else &""
+	_threat = threat if waiting else &""
+	_victim = victim if waiting else &""
+
+
+func _thread(source: StringName, destination: StringName, colour: Color, bow: float) -> void:
+	var start: Plate = _plates.get(source)
+	var finish: Plate = _plates.get(destination)
+	if start == null or finish == null or not start.visible or not finish.visible or start == finish:
+		return
+	var a: Vector2 = start.ground - Vector2(0, 7)
+	var b: Vector2 = finish.ground - Vector2(0, 7)
+	var span: float = a.distance_to(b)
+	if span < 65:
+		return
+	var normal: Vector2 = (b - a).normalized().orthogonal()
+	var mid: Vector2 = a.lerp(b, 0.5) + normal * bow * minf(78, span * 0.19)
+	var path := PackedVector2Array()
+	var gap: float = minf(0.28, 26.0 / span)
+	for i: int in 33:
+		var t: float = lerpf(gap, 1.0 - gap, i / 32.0)
+		path.append(a.lerp(mid, t).lerp(mid.lerp(b, t), t))
+	draw_polyline(path, Color(SHADOW, 0.65), 3.0, true)
+	draw_polyline(path, Color(colour, 0.75), 1.5, true)
+	for i: int in 8:
+		var k: float = (i + _travel) * 4.0
+		var dot: Vector2 = path[int(k)].lerp(path[int(k) + 1], fmod(k, 1.0))
+		draw_circle(dot, 1.6, colour)
+	var tip: Vector2 = path[-1]
+	var dir: Vector2 = (tip - path[-2]).normalized()
+	draw_colored_polygon(PackedVector2Array([tip + dir * 4, tip - dir * 6 + dir.orthogonal() * 4, tip - dir * 6 - dir.orthogonal() * 4]), colour)
 
 
 func _ready() -> void:
@@ -128,6 +168,7 @@ func shown() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	_travel = fmod(_travel + delta * 1.75, 1.0) if BattlePace.hit_flash else 0.0
 	_snap = maxf(0.0, _snap - delta)
 	for who: Plate in _plates.values():
 		who.glint = maxf(0.0, who.glint - delta * 3.0)
@@ -184,6 +225,9 @@ func _place() -> void:
 ## Broken rings at the feet tie a displaced plate back to the right fighter. A change of
 ## target draws the gold ring in once. Only the actual selection keeps the two gold points.
 func _draw() -> void:
+	if not _from.is_empty():
+		_thread(_from, _target, LOCK, -0.55)
+		_thread(_threat, _victim, Color("ff603c"), -1.0)
 	for plate: Plate in _plates.values():
 		if not plate.visible or not is_instance_valid(plate.card):
 			continue

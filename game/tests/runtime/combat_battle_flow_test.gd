@@ -1,0 +1,240 @@
+extends RefCounted
+
+## The same scripted exchanges as the school and scheduler suites. No presentation timer
+## or real-time frame advances any part of the battle in these tests.
+const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
+const Beats := preload("res://tests/runtime/combat_beats_test.gd")
+const Stroke := preload("res://tests/runtime/backstroke_test.gd")
+const Spread := preload("res://tests/runtime/spread_test.gd")
+const PLAYER: StringName = Fixtures.ACTOR_ID
+const ENEMY: StringName = Fixtures.TARGET_ID
+const THIRD: StringName = Fixtures.THIRD_ID
+
+
+## Supply the fixture's bindings in place of a live session.
+class Fight:
+	extends CombatEncounterCoordinator
+
+	var bindings: Array[CombatSliceCharacterBinding]
+
+	func use(f: Fixtures.SchedulerFixture) -> Fight:
+		_active_encounter = f.encounter
+		_active_scheduler = f.scheduler
+		bindings = f.bindings
+		return self
+
+	func read() -> CombatEncounterRead:
+		return CombatEncounterRead.new(_active_scheduler, bindings)
+
+
+var _assertions: int = 0
+var _failures: Array[String] = []
+var _beats := Beats.new()
+
+
+func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
+	var turns: bool = BattlePace.manual_turns
+	var stance: int = BattlePace.stance
+	_modes()
+	_dangers()
+	_schools()
+	_earned_perform()
+	_strategies()
+	BattlePace.manual_turns = turns
+	BattlePace.stance = stance
+	return {"assertions": _assertions, "failures": _failures.duplicate()}
+
+
+func _modes() -> void:
+	var f: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern(), true)
+	var fight := Fight.new().use(f)
+	var flow := CombatBattleFlow.new().update(fight)
+	_check(flow.available and flow.waiting and not flow.started and not flow.running and flow.reason == &"opening", "a fresh fight awaits 开战 or one manual move")
+	_check(flow.next_move(fight).is_empty() and f.scheduler.player_choice().is_empty(), "the panel's refresh cannot start the fight")
+	var order: Array[StringName] = f.scheduler.beat_order()
+	_check(order == ([PLAYER, ENEMY, THIRD] as Array[StringName]), "exchange order for three participants")
+	order.clear()
+	_check(f.scheduler.beat_order().size() == 3, "the strip does not own the order")
+	flow.resume()
+	var first: StringName = flow.next_move(fight)
+	_check(not first.is_empty() and flow.next_move(fight) == first and f.random.call_count() == 0 and f.scheduler.player_choice().is_empty(), "a suggestion draws nothing and commits no order")
+	_check(f.scheduler.choose_attack(first, f.bindings), "the offered move is legal")
+	flow.ordered(true)
+	flow.request_takeover()
+	_check(flow.takeover and not flow.waiting and flow.next_move(fight).is_empty(), "接管 queues no second order")
+	_beats._advance(f)
+	flow.update(fight)
+	_check(flow.waiting and not flow.running and not flow.takeover and flow.reason == &"takeover", "next legal hand pauses exactly once (%s)" % flow.reason)
+	flow.set_manual(true)
+	flow.resume()
+	_check(not flow.running and flow.next_move(fight).is_empty(), "逐拍手动 cannot trigger an automatic order")
+	flow.set_manual(false)
+	flow.resume()
+	flow.ordered()
+	_check(not flow.running, "a manual tap gives one order only")
+	flow.resume()
+	BattlePace.manual_turns = false
+	flow.update(fight)
+	_check(not flow.available and not flow.running, "the existing independent automatic clock has no second pilot")
+	BattlePace.manual_turns = true
+	flow.update(fight)
+	flow.resume()
+	var next: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern())
+	flow.update(fight.use(next))
+	_check(flow.available and not flow.started and not flow.running, "even a same-ID new fight never inherits an automatic order")
+	next.encounter._trigger._requested_mode = CombatEncounterMode.Value.LESSON # TEST-ONLY
+	_check(not flow.update(fight).available, "no automatic move in a lesson, including lessons of waiting")
+	f = _beats._fixture(Beats._modern())
+	flow.update(fight.use(f))
+	flow.resume()
+	f.bindings[0].busy.start_busy(2)
+	_check(flow.update(fight).running and not flow.waiting and flow.next_move(fight).is_empty(), "a busy hand retains the mode without placing an order")
+	f.bindings[0].set_life_status(CombatSliceLifeStatus.Value.UNCONSCIOUS)
+	_check(not flow.update(fight).available and not flow.running, "no orders survive a knockout")
+	f.bindings[0].set_life_status(CombatSliceLifeStatus.Value.ACTIVE)
+	f.bindings[0].relationship.remove_opponent(ENEMY)
+	_check(not flow.update(fight).available, "a spectator has no controls even in a fight with player tactics")
+	f = _beats._fixture(Beats._modern())
+	flow.update(fight.use(f))
+	flow.resume()
+	flow.clear()
+	_check(not flow.available and not flow.started and not flow.running and not flow.waiting, "no stale order on closing the fight")
+
+
+func _dangers() -> void:
+	var f: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern(), true)
+	var fight := Fight.new().use(f)
+	f.encounter.set_current_target(THIRD, PLAYER)
+	f.scheduler._pending_labels[THIRD] = "蓄势" # TEST-ONLY: the other enemy announced a special
+	var flow := CombatBattleFlow.new().update(fight)
+	_check(flow.reason == &"special" and flow.actor_id == THIRD and flow.victim_id.is_empty(), "an off-focus special does not promise its caster's ordinary target")
+	_check(f.encounter.current_target_for(PLAYER) == ENEMY, "no automatic retargeting")
+	flow.resume()
+	flow.ordered(true)
+	_check(flow.update(fight).running, "the very same announced threat does not pause again")
+	f.scheduler._pending_labels.clear()
+	f.scheduler._exposed[ENEMY] = 30 # TEST-ONLY: a heavy whiffed
+	flow.ordered(true)
+	_check(flow.update(fight).reason == &"exposed" and flow.actor_id == ENEMY, "an exposed target offers the next hand")
+	f.bindings[1].set_combat_available(false)
+	flow.resume()
+	flow.ordered(true)
+	_check(flow.update(fight).reason == &"target", "a lost target offers a change before the next blow")
+	var rules: CombatDecisionRules = GameContent.catalog().pacing().decision_rules()
+	_check(rules.flow_alert_percent == 30 and rules.duplicate_snapshot().flow_alert_percent == 30 and CombatDecisionRules.classic().flow_alert_percent == 0, "low-resource warning is explicit pacing")
+	for percent: int in [-1, 101]:
+		var errors: Array[String] = []
+		var invalid := ContentRecordReader.new({"flow_alert_percent": percent}, "pacing", errors)
+		_check(not CombatDecisionRules.from_record(invalid).is_valid() and not errors.is_empty(), "reject a warning outside 0–100")
+	f.scheduler.decisions().flow_alert_percent = rules.flow_alert_percent
+	f.bindings[0].state.spirit.current = 0
+	flow.resume()
+	flow.ordered(true)
+	_check(flow.update(fight).reason == &"low", "low 神 warns as well as low 气")
+	flow.resume()
+	flow.ordered(true)
+	_check(flow.update(fight).running, "no second warning without a new crossing")
+	f.bindings[0].state.essence.current = 0
+	flow.ordered(true)
+	_check(flow.update(fight).reason == &"low", "another resource can still raise a new warning")
+
+	# TEST-ONLY: a school heavy the player has never seen.
+	f = _beats._fixture(Beats._modern())
+	Beats._learn(f.bindings[1], Beats.SPRING)
+	var plan := CombatNpcBeatPlan.new(ENEMY)
+	plan.append(CombatNpcBeatPlan.Entry.new(Beats.SPRING_HEAVY, CombatMoveTags.HEAVY, 2))
+	f.scheduler._plans[ENEMY] = plan
+	f.encounter.set_current_target(ENEMY, PLAYER)
+	flow.update(fight.use(f))
+	_check(flow.reason == &"opening", "a ？ does not reveal a heavy (%s)" % flow.reason)
+	for _index: int in f.scheduler.decisions().recognise_after:
+		MoveRecognition.note(f.bindings[0].state, Beats.SPRING_HEAVY)
+	flow.resume()
+	flow.ordered(true)
+	_check(flow.update(fight).reason == &"heavy" and flow.actor_id == ENEMY and flow.victim_id == PLAYER, "the recognised ordinary heavy still points at its target")
+
+
+func _schools() -> void:
+	var f: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern())
+	Beats._learn(f.bindings[0], Beats.SPRING)
+	var fight := Fight.new().use(f)
+	var flow := CombatBattleFlow.new().update(fight)
+	flow.strategy = CombatStance.Value.ATTACK
+	flow.resume()
+	var first: StringName = flow.next_move(fight)
+	_check(f.scheduler.choose_attack(first, f.bindings), "春风 has a legal first beat")
+	flow.ordered(true)
+	_beats._advance(f)
+	var second: StringName = flow.next_move(fight)
+	_check(not second.is_empty() and first != second and f.scheduler.choose_attack(second, f.bindings), "春风 changes its move, within the remaining beat")
+	flow.ordered(true)
+	_beats._advance(f, 0.0)
+	_check(flow.update(fight).reason == &"earned" and not flow.running and f.scheduler.round_beats_of(PLAYER).remaining == 1, "the scheduler awarded 连 and the player owns it")
+	f = _beats._fixture(Beats._modern())
+	Beats._learn(f.bindings[0], Beats.LIUH)
+	flow.update(fight.use(f))
+	flow.resume()
+	_check(fight.read().locked_moves().has(Beats.HEAVY_FIST) and flow.next_move(fight) == Beats.QUICK_FIST, "柳家拳 closes with a quick move while the heavy is locked")
+	f = _beats._fixture(Beats._modern())
+	Beats._learn(f.bindings[0], Beats.SHIELD)
+	flow.update(fight.use(f))
+	flow.resume()
+	_check(f.scheduler._player_move_tag(f.bindings[0], flow.next_move(fight)) == CombatMoveTags.GUARD, "铁盾 uses its guard even under 抢攻")
+	var stroke := Stroke.new()
+	f = stroke._fixture(Stroke._zeros())
+	f.bindings[0].busy.start_busy(2) # TEST-ONLY: 「玄羽乱舞」 left a busy
+	f.bindings[0].busy.left_by = &"hasten"
+	flow.update(fight.use(f))
+	flow.resume()
+	_check(flow.reason == &"school" and not flow.running and flow.next_move(fight).is_empty(), "回锋 / 收势 is always the player's decision")
+
+
+## 挡 can arrive after the very first 守. The second ordinary beat still stands
+## before the hand on which 展翼 can be ordered.
+func _earned_perform() -> void:
+	var spread := Spread.new()
+	var f: Fixtures.SchedulerFixture = spread._fixture(Spread._zeros())
+	spread._npc_beats[ENEMY] = 2
+	spread._advance(f)
+	var fight := Fight.new().use(f)
+	var flow := CombatBattleFlow.new().update(fight)
+	flow.strategy = CombatStance.Value.ATTACK
+	flow.resume()
+	_check(f.scheduler.choose_attack(flow.next_move(fight), f.bindings), "铁盾 opens under 抢攻")
+	flow.ordered(true)
+	spread._advance(f)
+	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
+	_check(beats.remaining == 2 and beats.earned.size() == 1 and not f.scheduler.unaffordable_action_reason(Spread.KEY, f.bindings).is_empty(), "挡 won, 展翼 still grey")
+	# TEST-ONLY: the same position without a ready perform still stops as soon as 挡 is won.
+	f.bindings[0].state.marks.erase(Spread.MARK)
+	_check(CombatBattleFlow.new().update(fight).reason == &"earned", "untaught 展翼 does not postpone the earned stop")
+	f.bindings[0].state.marks[Spread.MARK] = 1
+	f.scheduler.player_tactics()._cooldowns[Spread.ACTION] = 1
+	_check(CombatBattleFlow.new().update(fight).reason == &"earned", "cooling 展翼 does not postpone the earned stop")
+	f.scheduler.player_tactics()._cooldowns.erase(Spread.ACTION)
+	var move: StringName = flow.next_move(fight)
+	_check(flow.running and not move.is_empty() and f.scheduler._player_move_tag(f.bindings[0], move) != CombatMoveTags.HEAVY, "no early stop, even 抢攻 reserves the won beat")
+	_check(f.scheduler.choose_attack(move, f.bindings), "one ordinary beat before the earned hand")
+	flow.ordered(true)
+	spread._advance(f, 0.0)
+	_check(flow.next_move(fight).is_empty() and flow.reason == &"earned" and not flow.running, "the automatic orders stop on the actual earned hand")
+	_check(beats.remaining == 1 and f.scheduler.unaffordable_action_reason(Spread.KEY, f.bindings).is_empty() and spread._order(f), "展翼 can be ordered at the stop")
+
+
+func _strategies() -> void:
+	var tactic := CombatFlowTactic.new()
+	var moves: Array[CombatActionDefinition] = GameContent.catalog().skill(Beats.LIUH).action_set().actions()
+	_check(tactic.pick(moves) == Beats.GUARD_FIST, "稳守 opens with a guard")
+	tactic.strategy = CombatStance.Value.ATTACK
+	_check(tactic.pick(moves) == Beats.HEAVY_FIST, "抢攻 prefers the heavy")
+	tactic.strategy = CombatStance.Value.EVADE
+	tactic.opponent_tag = CombatMoveTags.QUICK
+	_check(tactic.pick(moves) == Beats.FEINT_FIST, "游斗 counters a known quick")
+	var thrown: Array[CombatActionDefinition] = [CombatActionDefinition.new(&"throw", 0, 0, &"", &"", "", "", CombatPostActionIds.THROW_WEAPON)]
+	_check(tactic.pick(thrown).is_empty(), "do not consume the player's throwing weapons")
+
+
+func _check(ok: bool, label: String) -> void:
+	_assertions += 1
+	if not ok:
+		_failures.append(label)
