@@ -50439,3 +50439,12 @@ msgstr "Return to manual control on the next beat."
 
 msgid "姿态"
 msgstr "Stance"
+
+msgid "相识录"
+msgstr "Acquaintances"
+
+msgid "上一页"
+msgstr "Previous"
+
+msgid "下一页"
+msgstr "Next"

@@ -50466,3 +50466,12 @@ msgstr "切回手動，在下一拍選招。"
 
 msgid "姿态"
 msgstr "姿態"
+
+msgid "相识录"
+msgstr "相識錄"
+
+msgid "上一页"
+msgstr "上一頁"
+
+msgid "下一页"
+msgstr "下一頁"

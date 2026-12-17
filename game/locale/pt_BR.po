@@ -50362,3 +50362,12 @@ msgstr "Volte ao modo manual no próximo tempo."
 
 msgid "姿态"
 msgstr "Postura"
+
+msgid "相识录"
+msgstr "Conhecidos"
+
+msgid "上一页"
+msgstr "Anterior"
+
+msgid "下一页"
+msgstr "Próxima"

@@ -50350,3 +50350,12 @@ msgstr "次の拍から手動で技を選ぶ。"
 
 msgid "姿态"
 msgstr "構え"
+
+msgid "相识录"
+msgstr "顔見知り"
+
+msgid "上一页"
+msgstr "前の頁"
+
+msgid "下一页"
+msgstr "次の頁"

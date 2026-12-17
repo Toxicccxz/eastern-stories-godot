@@ -50276,3 +50276,12 @@ msgstr "Vuelve al modo manual en el próximo pulso."
 
 msgid "姿态"
 msgstr "Postura"
+
+msgid "相识录"
+msgstr "Conocidos"
+
+msgid "上一页"
+msgstr "Anterior"
+
+msgid "下一页"
+msgstr "Siguiente"

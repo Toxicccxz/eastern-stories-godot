@@ -12908,9 +12908,21 @@ msgstr ""
 msgid "死"
 msgstr ""
 
+#: ui/world/drift_sense_panel.gd
+msgid "相识录"
+msgstr ""
+
 #. 游识神通's question when the player has met nobody it could go to yet.
 #: ui/world/drift_sense_panel.gd
 msgid "你还没有见过什么人。"
+msgstr ""
+
+#: ui/world/drift_sense_panel.gd
+msgid "上一页"
+msgstr ""
+
+#: ui/world/drift_sense_panel.gd
+msgid "下一页"
 msgstr ""
 
 #. drift_sense.c: an empty answer to its question stops the conjuring (中止施法。).
