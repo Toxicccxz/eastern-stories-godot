@@ -1,0 +1,55 @@
+{
+	"quests": [
+		{
+			"id": "region.fourth_whip",
+			"line": "region",
+			"title": "第四鞭",
+			"region": "晚月庄",
+			"sources": [
+				"native: 晚月庄《第四鞭》（2026-12-17，续写）。d/latemoon/room/npc/elon.c 开山祖师的三鞭，eastroom.c 临窗的梅花式红漆小几与茶盏，daemon/skill/snowwhip.c 寒雪鞭法。第四章守衣人的三鞭之后，东厢以绢代鞭，教收梢的回劲。"
+			],
+			"summary": "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。",
+			"starts": {"mark": "瑷伦约了第四鞭"},
+			"lapses": {
+				"when": {"any": [
+					{"mark": "叫来了瑷伦"},
+					{"mark": "瑷伦留在了冰里"},
+					{"mark": "晚月庄的线断了"},
+					{"all": [{"not": {"family": "family.latemoon"}}, {"not": {"mark": "晚月庄护法"}}]}
+				]},
+				"mark": "错过了第四鞭",
+				"text": "东厢的茶凉了。你和瑷伦没能上完这一课。"
+			},
+			"reward": {"milestone": true},
+			"steps": [
+				{
+					"id": "silk",
+					"objective": "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。",
+					"target": {"map": "latemoon.manor", "zone": "latemoon.room.eastroom", "npcs": ["latemoon.npc.room.elon"]},
+					"done": {"mark": "接住了蓝绢"},
+					"text": "你松开两指，蓝绢在指间滑过半寸。鞭梢兜回来，恰巧套住她的手腕。"
+				},
+				{
+					"id": "answer",
+					"objective": "趁夜回到梅花几边，再斟一盏茶，答瑷伦最后一问。",
+					"target": {"map": "latemoon.manor", "zone": "latemoon.room.eastroom", "npcs": ["latemoon.npc.room.elon"]},
+					"weight": "small",
+					"options": [
+						{
+							"id": "release",
+							"done": {"mark": "学了收雪"},
+							"text": "你放开蓝绢。天亮时，瑷伦把鞭柄交到你手里，自己接了一回第四鞭。",
+							"reward": {"deed": "在东厢以绢代鞭，学会寒雪鞭法「收雪」"}
+						},
+						{
+							"id": "tie",
+							"done": {"mark": "学了牵丝"},
+							"text": "瑷伦留你到天明。往后再去东厢，她总把左边的结留给你。",
+							"reward": {"deed": "替瑷伦系过一次发，学会寒雪鞭法「牵丝」"}
+						}
+					]
+				}
+			]
+		}
+	]
+}

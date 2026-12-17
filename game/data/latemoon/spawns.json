@@ -162,7 +162,8 @@
 			"zone": "latemoon.room.eastroom",
 			"points": ["latemoon.room.eastroom.servant.1"],
 			"legacy_room": "d/latemoon/room/eastroom.c",
-			"legacy_quantity": 1
+			"legacy_quantity": 1,
+			"until": { "all": [{ "phase": ["night", "midnight"] }, { "cond": "latemoon.ribbon" }] }
 		},
 		{
 			"id": "latemoon.manor.eastroom.elon",

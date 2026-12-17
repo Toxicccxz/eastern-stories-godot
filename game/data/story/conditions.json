@@ -1,5 +1,32 @@
 {
 	"conditions": [
+		{
+			"id": "latemoon.fourth_whip",
+			"sources": ["native: 晚月庄《第四鞭》· elon.c 的三鞭与第四章守衣人的一问，护法可从无名老妇的 whip_book.c 读到寒雪鞭法二十级。"],
+			"when": {"all": [
+				{"cond": "shiniang.grown"},
+				{"mark": "接下了瑷伦三鞭"},
+				{"mark": "宝衣一章"},
+				{"cond": "latemoon.robe_home"},
+				{"not": {"mark": "晚月庄的线断了"}},
+				{"not": {"mark": "叫来了瑷伦"}},
+				{"not": {"mark": "瑷伦留在了冰里"}},
+				{"any": [
+					{"all": [{"family": "family.latemoon"}, {"skill_at_least": {"skill": "snowwhip", "level": 40}}]},
+					{"all": [{"not": {"family": "family.latemoon"}}, {"mark": "晚月庄护法"}, {"skill_at_least": {"skill": "snowwhip", "level": 20}}]}
+				]}
+			]}
+		},
+		{
+			"id": "latemoon.ribbon",
+			"sources": ["native: 晚月庄《第四鞭》· 东厢夜课与其后的私约。"],
+			"when": {"all": [
+				{"cond": "latemoon.fourth_whip"},
+				{"mark": "瑷伦约了第四鞭"},
+				{"not": {"mark": "学了收雪"}},
+				{"not": {"mark": "错过了第四鞭"}}
+			]}
+		},
 		{"id": "sanyen.xuanzhao_welcome", "sources": ["native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。"], "when": {"all": [{"cond": "shiniang.grown"}, {"family": "family.sanyen"}, {"skill_at_least": {"skill": "cloudstaff", "level": 40}}]}},
 		{
 			"id": "maoshan.bell",
