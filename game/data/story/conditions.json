@@ -13,7 +13,7 @@
 				{"not": {"mark": "瑷伦留在了冰里"}},
 				{"any": [
 					{"all": [{"family": "family.latemoon"}, {"skill_at_least": {"skill": "snowwhip", "level": 40}}]},
-					{"all": [{"mark": "晚月庄护法"}, {"skill_at_least": {"skill": "snowwhip", "level": 20}}]}
+					{"all": [{"not": {"family": "family.latemoon"}}, {"mark": "晚月庄护法"}, {"skill_at_least": {"skill": "snowwhip", "level": 20}}]}
 				]}
 			]}
 		},

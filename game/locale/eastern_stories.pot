@@ -49857,11 +49857,6 @@ msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
 #: data/latemoon/npcs.json
-msgid "那一夜已经过去了。"
-msgstr ""
-
-#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
-#: data/latemoon/npcs.json
 msgid "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这里便够了。"
 msgstr ""
 
@@ -49878,6 +49873,11 @@ msgstr ""
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
 #: data/latemoon/npcs.json
 msgid "牵丝要留半寸。记住了？"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
+#: data/latemoon/npcs.json
+msgid "那一夜已经过去了。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
@@ -49917,12 +49917,12 @@ msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
 #: data/latemoon/npcs.json
-msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
+msgid "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
 #: data/latemoon/npcs.json
-msgid "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"
+msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say

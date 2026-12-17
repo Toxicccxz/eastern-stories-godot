@@ -95,7 +95,9 @@ func _disciple() -> bool:
 	_check(not _state.marks.has(INVITED), "one experience short of grown")
 	_state.progression.combat_experience = 12000
 	_state.skills.set_raw_level(&"snowwhip", 39)
-	_ask()
+	_state.marks["晚月庄护法"] = 1 # TEST-ONLY: a Protector who subsequently joined the school.
+	_check(_ask().contains("四十级"), "a current disciple needs forty even with the old Protector mark")
+	_state.marks.erase("晚月庄护法")
 	_check(not _state.marks.has(INVITED) and not StoryQuestLog.is_started(_state, _quest), "one level short of the disciple threshold")
 	_state.skills.set_raw_level(&"snowwhip", 40)
 	_ask()
@@ -104,6 +106,10 @@ func _disciple() -> bool:
 
 func _guardian() -> void:
 	_check(_ask().contains("宝衣") and not _state.marks.has(INVITED), "the robe is still away")
+	for ending: String in ["宝衣留在了身上", "宝衣给了安妮儿", "宝衣烧了"]:
+		_state.marks[ending] = 1
+		_check(_ask().contains("已经过去了") and not _state.marks.has(INVITED), "no hint to return an unavailable robe: " + ending)
+		_state.marks.erase(ending)
 	StoryFixtures.latemoon_robe_settled(_session)
 	_state.skills.set_raw_level(&"snowwhip", 19)
 	_ask()
