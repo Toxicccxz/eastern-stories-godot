@@ -10,6 +10,7 @@ extends RefCounted
 ## from the data.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Joinery = preload("res://presentation/voxel/props/voxel_garden_joinery.gd")
+const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -101,6 +102,15 @@ func _pavilion(w: float, d: float) -> void:
 	var tint := Color(String(data.get("roof","3f4a52")))
 	var top: float = 0.3+height
 	s.box(frame,Vector3(0,top,0),Vector3(w-0.3,0.18,d-0.3),timber)
+	if data.get("swept",false):
+		# A small pavilion uses the same bracketed canopy as an open gate.
+		var roof := Node3D.new()
+		frame.add_child(roof)
+		roof.position.y = top
+		var cover := {"roof":tint.to_html(false)+":gloss","timber":posts,"frieze":"185857",
+			"rise":0.94,"overhang":0.34,"finial":data.get("finial","c9a24a")}
+		Joinery.new(s,roof,cover).canopy(w,d,ambience)
+		return
 	var rows: int = ceili((d+0.8)/0.37)
 	var cols: int = ceili((w+0.8)/0.37)
 	for z: int in rows:
@@ -1728,6 +1738,9 @@ func _herb_bed(w: float, d: float) -> void:
 	var leaves: Array = data.get("leaves",["4e7a3a","5e8a44","6e9a4e"])
 	var herb: String = String(data.get("herb","leafy"))
 	s.box(root,Vector3(0,0.1,0),Vector3(w-0.1,0.2,d-0.1),String(data.get("earth","4a3628")))
+	if data.has("edging") or data.has("picker"):
+		_raised_herbs(w, d, herb, leaves)
+		return
 	for z: float in [-1.0,1.0]:
 		s.box(root,Vector3(0,0.12,z*(d/2-0.05)),Vector3(w,0.24,0.08),"7a5e40")
 	for x: float in [-1.0,1.0]:
@@ -1756,6 +1769,139 @@ func _herb_bed(w: float, d: float) -> void:
 	s.box(root,Vector3(-w/2+0.2,0.68,d/2-0.02),Vector3(0.16,0.2,0.02),"e8dcc0")
 	for weed: int in 2:
 		s.tilted_box(root,Vector3(rng.randf_range(-w,w)*0.4,0.02,d/2+0.12),Vector3(0.2,0.03,0.05),"7a8a4a",Vector3(0,rng.randf()*TAU,0))
+
+## A planted border with weathered boards. A worker and the basket share one
+## unplanted end of the bed, leaving the paths between plots entirely clear.
+func _raised_herbs(w: float, d: float, herb: String, leaves: Array) -> void:
+	var rail := String(data.get("edging", "996741"))
+	for side: int in [-1, 1]:
+		var z := side * (d/2 - 0.06)
+		s.box(root, Vector3(0, 0.145, z), Vector3(w - 0.12, 0.23, 0.1), rail)
+		s.box(root, Vector3(side * (w/2 - 0.055), 0.14, 0), Vector3(0.1, 0.25, d - 0.04), "724229")
+		for i: int in [-1, 0, 1]:
+			var stake := Vector3(i * (w/2 - 0.18), 0, z)
+			s.box(root, stake + Vector3.UP * 0.17, Vector3(0.12, 0.34, 0.12), "633a23")
+			s.box(root, stake + Vector3.UP * 0.331, Vector3(0.11, 0.044, 0.11), "cb9058")
+	var tending := data.has("picker") and w >= 2.6 and d >= 1.8
+	var foot := Vector3(w/2 - 1.23, 0.14, -d/2 + 0.57)
+	var rows := maxi(1, floori((d - 0.23) / 0.54))
+	var cols := maxi(1, floori((w - 0.23) / 0.51))
+	for row: int in rows:
+		var z := ((row + 0.5) / rows - 0.5) * (d - 0.22)
+		s.box(root, Vector3(0, 0.207, z), Vector3(w - 0.26, 0.045, 0.32), _pick(["563221", "694126"]))
+		for col: int in cols:
+			var x := ((col + 0.5) / cols - 0.5) * (w - 0.22)
+			if tending and x > foot.x - 0.49 and z < foot.z + 0.55:
+				continue
+			var at := Vector3(x + rng.randf_range(-0.06, 0.06), 0.214, z + rng.randf_range(-0.09, 0.09))
+			_medicinal_plant(at, herb, leaves)
+	# A painted swatch and a few dark strokes on a sun-bleached stake.
+	var tag := Vector3(-w/2 + 0.29, 0.86, d/2 - 0.12)
+	s.box(root, tag + Vector3.DOWN * 0.33, Vector3(0.07, 0.78, 0.06), "734125")
+	s.box(root, tag, Vector3(0.29, 0.39, 0.086), "dcad68")
+	s.box(root, tag + Vector3.UP * 0.139, Vector3(0.3, 0.063, 0.097),
+		"cf381e" if herb == "berry" else ("f4ead7" if herb == "umbel" else "618436"))
+	for i: int in 3:
+		s.box(root, tag + Vector3(0, 0.042 - i * 0.073, 0.045), Vector3(0.16 - 0.05 * (i % 2), 0.033, 0.02), "663c22")
+	if tending:
+		# Keep a crown under the pinching hand regardless of the spacing of the rows.
+		_medicinal_plant(Vector3(foot.x, 0.214, foot.z + 0.73), herb, leaves)
+		_herb_picker(foot)
+
+
+func _medicinal_plant(at: Vector3, herb: String, leaves: Array) -> void:
+	var h := rng.randf_range(0.18, 0.35)
+	var fork := 1 if h > 0.27 else -1
+	s.box(root, at + Vector3.UP * h * 0.43, Vector3(0.34, h, 0.36), _pick(leaves))
+	for side: int in [-1, 1]:
+		s.box(root, at + Vector3(0.18 * side, h * 0.77, 0.095 * side),
+			Vector3(0.22, 0.1, 0.18), _pick(leaves))
+	match herb:
+		"umbel":
+			var top := h + rng.randf_range(0.16, 0.51)
+			s.box(root, at + Vector3.UP * top/2, Vector3(0.047, top, 0.051), "879043")
+			var head := at + Vector3.UP * top
+			# Small green buds among the open umbels. Some stalks fork.
+			var spread := 0.55 + smoothstep(0.46, 0.76, top) * 0.68
+			s.box(root, head, Vector3(0.26, 0.07, 0.22) * spread, "ccc976")
+			var petals := _pick(data.get("flowers", ["fff5d8", "efe5b5"]))
+			for side: int in [-1, 1]:
+				var tip := Vector3(0.097 * side, 0.05, -0.057 * side * fork)
+				s.box(root, head + tip * spread, Vector3(0.16, 0.079, 0.18) * spread, petals)
+			s.box(root, head + Vector3.UP * (0.10 * spread), Vector3(0.145, 0.074, 0.15), "fff9ec" if spread > 0.75 else "d6de8a")
+			if top > 0.68:
+				s.box(root, head + Vector3(0.1 * fork, -0.18, 0), Vector3(0.22, 0.052, 0.065), "93a246")
+				s.box(root, head + Vector3(0.20 * fork, -0.126, 0), Vector3(0.17, 0.081, 0.16), petals)
+		"berry":
+			var crown := at + Vector3.UP * (h + rng.randf_range(0.12, 0.36))
+			s.box(root, at.lerp(crown, 0.5), Vector3(0.084, crown.y - at.y, 0.074), "845332")
+			s.box(root, crown, Vector3(0.44, 0.16, 0.32), _pick(leaves))
+			s.box(root, crown + Vector3(-fork * 0.11, 0.091, -0.059), Vector3(h, 0.12, 0.27), "96a735")
+			for i: int in 3:
+				var x := (0.066 + 0.10 * i if i < 2 else -0.158) * fork
+				var fruit := crown + Vector3(x, rng.randf_range(-0.15, -0.04), 0.154 if i < 2 else -0.13)
+				s.box(root, fruit, Vector3(0.092, 0.157, 0.092), _pick(["e53021", "ff5c24", "c42013"]))
+		_:
+			s.box(root, at + Vector3.UP * h, Vector3(h, 0.096, 0.42), "88ad36")
+			s.box(root, at + Vector3(0.062 * fork, h + 0.064, 0.059), Vector3(0.39 - h * 0.36, 0.10, 0.17), "adbf49")
+
+
+func _herb_picker(foot: Vector3) -> void:
+	var worker := HerbPicker.new()
+	worker.name = "HerbPicker"
+	worker.air = ambience
+	worker.position = foot
+	worker.centre = root.transform * (foot + Vector3.UP)
+	worker.delay = Shapes.spot_rng(root.position, 65).randf_range(0.1, 4.9)
+	worker.configure(data["picker"])
+	root.add_child(worker)
+	var basket := Node3D.new()
+	basket.name = "HerbBasket"
+	basket.position = foot + HerbPicker.BASKET
+	root.add_child(basket)
+	for i: int in 6:
+		var span := 0.43 + i * 0.034
+		s.box(basket, Vector3.UP * (i * 0.055 + 0.03), Vector3(span, 0.056, span * 0.87),
+			"cb8339" if i % 2 else "8c4e21")
+	for side: int in [-1, 1]:
+		s.box(basket, Vector3(0, 0.298, side * 0.25), Vector3(0.63, 0.074, 0.067), "f0bb63")
+		s.box(basket, Vector3(0.292 * side, 0.33, 0), Vector3(0.056, 0.19, 0.21), "de9c52")
+	for i: int in 6:
+		s.box(basket, Vector3((i % 3 - 1) * 0.15, 0.35 + 0.035 * (i % 2), -0.09 if i < 3 else 0.09),
+			Vector3(0.16, 0.093, 0.21), _pick(["68932d", "95b339", "466032"]))
+
+
+class HerbPicker extends Town.Bystander:
+	const BASKET := Vector3(0.66, 0.064, -0.046)
+	var sprig := Node3D.new()
+
+	func _prop() -> void:
+		sprig.name = "FreshSprig"
+		sprig.hide()
+		add_child(sprig)
+		_held(sprig, Vector3(0, 0.083, 0), Vector3(0.061, 0.34, 0.06), "97ab43")
+		for side: int in [-1, 1]:
+			_held(sprig, Vector3(side * 0.094, 0.14, side * 0.044), Vector3(0.173, 0.113, 0.15), "729621")
+		_held(sprig, Vector3.UP * 0.239, Vector3(0.127, 0.127, 0.21), "ccdb55")
+
+	func _work() -> void:
+		# Pinch the tip, lift it for a look, then turn at the waist and let
+		# it fall into the basket. The feet stay on the bare strip of earth.
+		var t := fposmod(clock + 0.48 * sin(clock * 0.71), 6.7)
+		var pick := smoothstep(0.0, 1.19, t) - smoothstep(1.58, 2.54, t)
+		var lift := smoothstep(0.29, 1.17, t) - smoothstep(3.12, 4.04, t)
+		var turn := smoothstep(2.92, 3.98, t) - smoothstep(4.72, 5.99, t)
+		var dip := smoothstep(3.52, 4.23, t) - smoothstep(4.48, 5.33, t)
+		var hip := Vector3.UP * _y(0.57)
+		torso.rotation = Vector3(0.13 + 1.06 * pick + 0.73 * dip, -0.51 * pick + 1.05 * turn, 0.0)
+		torso.position = hip - torso.basis * hip + Vector3.UP * _breath()
+		arms[0].rotation = Vector3(-0.28 - 0.56 * pick, 0, -0.28 * pick + 0.36 * turn)
+		arms[1].rotation = Vector3(-0.18 - 1.32 * lift - 0.99 * dip, 0, -0.49 * lift * (1.0 - pick))
+		sprig.visible = t >= 1.34 and t < 4.63
+		var grip := torso.transform * arms[1].transform * Vector3(0, -0.39 * _torso_k, 0.052)
+		var drop := smoothstep(4.18, 4.63, t)
+		sprig.position = grip.lerp(BASKET + Vector3.UP * 0.29, drop)
+		sprig.rotation.z = -0.35 * lift - 1.51 * drop
 
 ## 怪石: one tall stone stood alone (forehall.c's 灰绿色的怪石), leaning and pinched in the
 ## middle, pocked with dark holes, moss in its hollows; `height` units.

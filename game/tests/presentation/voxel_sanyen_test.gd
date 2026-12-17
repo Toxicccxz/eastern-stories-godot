@@ -14,6 +14,10 @@ extends RefCounted
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
+const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
+const Garden = preload("res://presentation/voxel/props/voxel_garden.gd")
+const Trade = preload("res://presentation/voxel/props/voxel_trade_props.gd")
+const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const SCENES: Array[String] = ["sunhill_mountain", "sanyen_temple", "hall_house", "back_temple_house", "heal_room_house",
 	"kitchen_house", "tunnels"]
 const MAPS: Array[StringName] = [&"sunhill.mountain", &"sanyen.grounds", &"sanyen.hall_house", &"sanyen.back_temple_house",
@@ -142,7 +146,9 @@ func _check_grounds(map: WorldMapController) -> void:
 	for look: Dictionary in looks:
 		match String(look["kind"]):
 			"tree": species[look.get("species", "")] = int(species.get(look.get("species", ""), 0)) + 1
-			"pagoda": pagodas.append(String(look.get("text", "")))
+			"pagoda":
+				pagodas.append(String(look.get("text", "")))
+				_check(look.get("reliquary", false) and look.get("tiers") == 7 and look.get("occludes", false), "both seven-storey relic towers reveal people behind them")
 			"herb_bed": herbs[look.get("herb", "")] = true
 			"camellia_bed": peonies += 1 if look.get("peony", false) else 0
 	_check(int(species.get("poplar", 0)) >= 8, "front_yard.c: 空地四周种了一排白杨树")
@@ -170,9 +176,76 @@ func _check_grounds(map: WorldMapController) -> void:
 		if "sanyen.road1.north" in building.get("portals", []):
 			hall = building
 	_check(hall.has("corner_beasts") and hall.get("bells", false), "road1.c: 屋檐的四个角落雕就著四只金龙, 屋檐下还各挂著一串金风铃")
+	var finishes: Dictionary = {}
+	for building: Dictionary in view.layout["buildings"]:
+		if building.get("stepped_tiles", false):
+			finishes[building.get("roof_tiles", "")] = true
+	_check(hall.get("roof_tiles") == "dragon_pan" and finishes.size() == 4, "four different stepped roofs, gilt dragons on the great hall")
+	var strings := 0
+	for node: Node in view.geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		if node is Chimes.Strand and (node as Chimes.Strand).multimesh.instance_count == 12:
+			strings += 1
+	_check(strings == 1, "three moving bells at each of the hall's four corners")
+	_check_yard_work(view)
 	var golden: Dictionary = view.layout.get("door_looks", {}).get("sanyen.road1.door", {})
 	_check(golden.get("leaf", "") == "c9a24a", "temple.c: 两扇敞开的金门")
 	_check(view.lighting.lamps.size() >= 4, "lanterns for the night")
+
+
+func _check_yard_work(view: WorldVoxelView) -> void:
+	var lifter := view.geometry.find_child("StoneLifter", true, false) as Trade.StoneLifter
+	var picker := view.geometry.find_child("HerbPicker", true, false) as Garden.HerbPicker
+	_check(lifter != null and picker != null, "a strongman in the front yard and a novice among the herbs")
+	if lifter != null and picker != null:
+		var air := picker.air
+		var night := air.night
+		air.night = 0.0
+		lifter._process(0)
+		picker._process(0)
+		_check(picker.visible and lifter.visible, "both at work by day")
+		lifter.clock = 0.0
+		lifter._work()
+		var rest := lifter.weight.position
+		lifter.clock = 1.75
+		lifter._work()
+		_check(lifter.weight.position.y > rest.y + 0.5, "the stone comes up in both hands")
+		picker.clock = 1.2
+		picker._work()
+		_check(picker.sprig.visible, "a fresh sprig leaves the bed")
+		picker.clock = 4.3
+		picker._work()
+		var delta := picker.sprig.position - Garden.HerbPicker.BASKET
+		_check(Vector2(delta.x, delta.z).length() < 0.1, "the sprig falls into the basket")
+		air.night = 1.0
+		lifter._process(0)
+		picker._process(0)
+		_check(not lifter.visible and not picker.visible and lifter.weight.position.is_equal_approx(rest), "at night the stone rests on the ground")
+		air.night = night
+		lifter._process(0)
+		picker._process(0)
+	var sweeper := Person.new()
+	sweeper.configure(PersonLooks.resolve(view.layout["actors"], "sanyen.npc.work_bonze"))
+	sweeper.activity("sweep", "stand")
+	view.add_child(sweeper)
+	var leaves := sweeper.find_child("SweptLeaves", true, false) as Node3D
+	_check(leaves != null and not leaves.visible, "the broom starts without flying leaves")
+	if leaves != null:
+		sweeper.working = true
+		sweeper.clock = 0.2
+		sweeper._process(0)
+		sweeper._process(0.4)
+		_check(leaves.visible, "the leading edge of the brush catches the leaves")
+		sweeper.working = false
+		sweeper._process(0.1)
+		_check(not leaves.visible, "a break interrupts the sweep")
+		sweeper._process(1.5)
+		_check(not leaves.visible, "no further sweep during a conversation")
+		sweeper.working = true
+		sweeper.clock = 0.2
+		sweeper._process(0)
+		sweeper._process(0.4)
+		_check(leaves.visible and is_zero_approx((leaves.get_child(0) as Node3D).position.x), "a new stroke starts back at the brush")
+	sweeper.free()
 
 
 func _check_hall(map: WorldMapController) -> void:
