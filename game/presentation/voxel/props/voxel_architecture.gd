@@ -6,6 +6,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Facade = preload("res://presentation/voxel/props/voxel_facade.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
+const SteppedRoof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -574,6 +575,12 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if form=="terrace":
 		_terrace(root,wide,deep,height,data)
 		return
+	if data.get("stepped_tiles",false):
+		var roof := SteppedRoof.new(shapes,root,facade,data)
+		roof.build(Vector2(wide,deep),height)
+		if roof.ridge_length>0.0:
+			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data)
+		return
 	if data.get("roof_tiles","")=="swept_slate":
 		Slate.new(shapes,root,data).build(Vector2(wide,deep),height,ambience)
 		return
@@ -636,15 +643,9 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 				shapes.box(root,Vector3(x,height+rise+0.24+up,0),Vector3(0.43,0.24,0.29),tint.darkened(0.10).to_html(false)+glaze)
 			if data.get("ridge_tips",false) and not data.has("ridge_ends") and facade != null:
 				facade.ridge_tips(root,ridge_length,height+rise+0.24+curve,tint,glaze)
-			# 鸱吻: the curled beasts at the ridge's ends (`ridge_ends`: their colour).
-			if data.has("ridge_ends"):
-				for end: float in [-1.0,1.0]:
-					var end_at := Vector3(end*ridge_length/2,height+rise+0.24+curve,0)
-					shapes.box(root,end_at+Vector3(0,0.3,0),Vector3(0.3,0.6,0.32),String(data["ridge_ends"]))
-					shapes.box(root,end_at+Vector3(-end*0.16,0.68,0),Vector3(0.24,0.26,0.26),String(data["ridge_ends"]))
-					shapes.box(root,end_at+Vector3(-end*0.3,0.86,0),Vector3(0.12,0.2,0.14),String(data["ridge_ends"]))
+			_ridge_ornaments(root,ridge_length,height+rise+0.36,curve,data)
 			if data.has("ridge_beasts"):
-				_ridge_beasts(root,wide,deep,height,rise,curve,ridge_length,form,data["ridge_beasts"])
+				_hip_beasts(root,wide,deep,height,rise,curve,ridge_length,form,data["ridge_beasts"])
 	for side: float in [-1.0,1.0]:
 		var eave_y: float = height+curve
 		if form=="shed" and side>0:
@@ -837,11 +838,18 @@ func _tile_color(tint: Color, shade: int, glaze: String, root: Node3D, at: Vecto
 			return String(colors[(h/1000)%colors.size()])+glaze
 	return tint.lightened(shade*0.025).to_html(false)+glaze
 
-## 脊兽 (`ridge_beasts`: a count, or {"count", "color"}): a file of little beasts along the
-## ridge inside its ends and down each hip of a hip or 歇山 roof, for a temple, a yamen, a great
-## tavern or a rich man's house.
-func _ridge_beasts(root: Node3D, wide: float, deep: float, height: float, rise: float, curve: float, ridge_length: float, form: String, spec: Variant) -> void:
-	var info: Dictionary = spec if spec is Dictionary else {"count":int(spec)}
+## 鸱吻 at the ridge ends, and a file of 脊兽 along the cap between them.
+func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary) -> void:
+	if data.has("ridge_ends"):
+		var clay := String(data["ridge_ends"])
+		for end: float in [-1.0,1.0]:
+			var end_at := Vector3(end*ridge_length/2,top+curve-0.12,0)
+			shapes.box(root,end_at+Vector3(0,0.3,0),Vector3(0.3,0.6,0.32),clay)
+			shapes.box(root,end_at+Vector3(-end*0.16,0.68,0),Vector3(0.24,0.26,0.26),clay)
+			shapes.box(root,end_at+Vector3(-end*0.3,0.86,0),Vector3(0.12,0.2,0.14),clay)
+	if not data.has("ridge_beasts"):
+		return
+	var info := _beast_spec(data["ridge_beasts"])
 	var count: int = int(info.get("count",3))
 	var color: String = String(info.get("color","3e3f3a"))
 	for end: float in [-1.0,1.0]:
@@ -849,7 +857,15 @@ func _ridge_beasts(root: Node3D, wide: float, deep: float, height: float, rise: 
 			var x: float = end*(ridge_length/2-0.6-i*0.38)
 			if absf(x) < 0.3:
 				break
-			_beast(root,Vector3(x,height+rise+0.36+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,0),color,end*PI/2)
+			_beast(root,Vector3(x,top+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,0),color,end*PI/2)
+
+func _beast_spec(spec: Variant) -> Dictionary:
+	return spec if spec is Dictionary else {"count":int(spec)}
+
+func _hip_beasts(root: Node3D, wide: float, deep: float, height: float, rise: float, curve: float, ridge_length: float, form: String, spec: Variant) -> void:
+	var info := _beast_spec(spec)
+	var count := int(info.get("count",3))
+	var color := String(info.get("color","3e3f3a"))
 	if form in ["hip","xieshan"]:
 		# Down the four hips, from under the ridge's ends (a 歇山's 山花 feet) to the swept corners.
 		var band: float = XIESHAN_BAND*deep/2 if form=="xieshan" else 0.0
@@ -1109,7 +1125,7 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 		elif data.get("roof_tiles","")=="swept_slate":
 			porch_roof["roof_tiles"] = "swept_slate"
 		# The facade's roof keys reach the porch's little roof too.
-		for key: String in ["eave_tiles","roof_weeds"]:
+		for key: String in ["eave_tiles","roof_weeds","stepped_tiles"]:
 			if data.has(key):
 				porch_roof[key] = data[key]
 		_roof(front,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)

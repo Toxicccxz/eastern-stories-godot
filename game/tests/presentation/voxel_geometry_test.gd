@@ -235,13 +235,48 @@ func run_all(_tree: SceneTree) -> Dictionary:
 			colours[entry["color"]] = true
 			for transform: Transform3D in entry["transforms"]:
 				top = maxf(top,transform.origin.y)
+		var curved_roofs := site.find_children("PanTiles*","MeshInstance3D",true,false).size()
 		site.queue_free()
-		return [count,colours,architecture.facade.placed,architecture.facade.unknown,top]
+		return [count,colours,architecture.facade.placed,architecture.facade.unknown,top,curved_roofs]
 	var built: Callable = func(data: Dictionary) -> Array: return built_at.call(data,Vector3(0,0,2.5))
 	var plain: Array = built.call(house)
 	var twice: Array = built.call(house)
 	if plain[0] != 697 or twice[0] != plain[0]:
 		failures.append("a house written without the facade keys draws its %d forms as before" % plain[0])
+	# The same footprint and tile colour give different silhouettes even at a distance.
+	var pan := house.merged({"stepped_tiles":true,"roof_tiles":"pan_tiles","porch":"none"},true)
+	var ridge: Array = built.call(pan)
+	var porch: Array = built.call(pan.merged({"porch":"tiled","worn":0.3,"worn_colors":[]},true))
+	if porch[0]<=ridge[0] or porch[5]!=0:
+		failures.append("a tiled entrance must inherit the solid courses of the main roof")
+	var roll: Array = built.call(pan.merged({"roof_form":"juanpeng"},true))
+	var steps: Array = built.call(pan.merged({"roof_form":"fire_gable","overhang":0.19},true))
+	var vent: Array = built.call(pan.merged({"roof_form":"vented_gable"},true))
+	if roll[4] >= ridge[4] or steps[4] <= ridge[4] or vent[4] <= steps[4]:
+		failures.append("卷棚 has no ridge cap, the fire wall clears the ridge, the smoke hood stands taller still")
+	var temple := house.merged({"stepped_tiles":true,"roof_tiles":"swept_slate","roof_form":"xieshan","porch":"none"},true)
+	var bare_roof: Array = built.call(temple)
+	var ornamented_roof: Array = built.call(temple.merged({"ridge_ends":"876d46","ridge_beasts":{"count":3,"color":"85714c"}}))
+	if ornamented_roof[0] != bare_roof[0]+18 or not ornamented_roof[1].has("876d46") or not ornamented_roof[1].has("85714c"):
+		failures.append("a stepped temple roof keeps both curled finials and six small ridge beasts")
+	# Check just the roof. A door or a hanging flag elsewhere can quite properly tilt.
+	for style: String in ["gable","juanpeng","fire_gable","vented_gable","hip","xieshan","shed"]:
+		var builder := VoxelArchitecture.new()
+		builder.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+		var roof_site := Node3D.new()
+		stage.add_child(roof_site)
+		var spec: Dictionary = temple if style in ["hip","xieshan","shed"] else pan
+		builder._roof(roof_site,Vector3.ZERO,6.0,5.0,3.2,spec.merged({"roof_form":style},true))
+		var square_tiles := roof_site.find_children("*","MeshInstance3D",true,false).is_empty()
+		var levels: Dictionary = {}
+		for batch: Dictionary in builder.shapes.batches.values():
+			for pose: Transform3D in batch["transforms"]:
+				square_tiles = square_tiles and pose.basis.is_equal_approx(Basis.from_scale(pose.basis.get_scale()))
+				if is_equal_approx(pose.origin.y-pose.basis.y.y/2,3.2):
+					levels[roundi(pose.basis.y.y*100)] = true
+		if not square_tiles or levels.size()<4:
+			failures.append("%s: solid, axis-aligned courses must step up from the eaves" % style)
+		roof_site.free()
 	var worn: Array = built.call(house.merged({"worn":0.3,"worn_colors":["8e9088","7a8a6a"]}))
 	if worn[0] != plain[0] or not worn[1].has("8e9088") or not worn[1].has("7a8a6a"):
 		failures.append("`worn` recolours a share of the tiles pale and mossy without adding forms")
@@ -329,4 +364,4 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":23,"failures":failures}
+	return {"assertions":33,"failures":failures}
