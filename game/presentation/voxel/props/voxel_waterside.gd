@@ -352,9 +352,12 @@ func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: b
 	elif ferry:
 		var canopy: Array = _colors("canopy",["6e5a3a","7d6a45","5f4f34"])
 		var span: float = length*0.36
-		for i: int in 7:
-			var a: float = -PI/2+i*PI/6
-			s.box(hull,Vector3(sin(a)*beam*0.42,0.55+cos(a)*0.75,0),Vector3(0.22,0.1,span),String(canopy[i%canopy.size()]))
+		if data.get("bent_bamboo",false):
+			_woven_canopy(hull,beam,span,canopy)
+		else:
+			for i: int in 7:
+				var a: float = -PI/2+i*PI/6
+				s.box(hull,Vector3(sin(a)*beam*0.42,0.55+cos(a)*0.75,0),Vector3(0.22,0.1,span),String(canopy[i%canopy.size()]))
 		for z: float in [-span/2,span/2]:
 			s.box(hull,Vector3(0,0.9,z),Vector3(beam*0.82,0.06,0.06),"4f3a2b")
 		s.tilted_box(hull,Vector3(beam*0.3,1.4,-length*0.32),Vector3(0.06,3.2,0.06),"8a7044",Vector3(-0.35,0,0.2))
@@ -362,6 +365,27 @@ func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: b
 	else:
 		s.box(hull,Vector3(-beam*0.1,0.42,length*0.2),Vector3(beam*0.4,0.1,length*0.25),String(data.get("net","8e8a6c")))
 		s.tilted_box(hull,Vector3(beam*0.2,0.5,-length*0.1),Vector3(0.05,0.05,length*0.7),"8a7044",Vector3(0.1,0,0))
+
+## 黄篾船篷. Each course covers the full step down to the next slat.
+func _woven_canopy(hull: Node3D, beam: float, span: float, cane: Array) -> void:
+	var pitch: float = beam*0.84/15
+	var rise: Array[float] = [0.48,0.93,1.12,1.22,1.32,1.42,1.42,1.42,1.42]
+	for column: int in range(-7,8):
+		var i: int = 7-absi(column)
+		var x: float = column*pitch
+		var bottom: float = rise[i]
+		var top: float = rise[i+1]
+		var p := Vector3(x,(top+bottom)*0.5,0)
+		var depth: float = top-bottom+0.085
+		s.box(hull,p,Vector3(pitch,depth,span),String(cane[i%cane.size()]))
+		for z: float in [-span*0.49,0.0,span*0.49]:
+			s.box(hull,p+Vector3(0,0,z),Vector3(pitch,depth+0.083,0.095),"513725")
+			if i%3 == 1:
+				s.box(hull,Vector3(x,top+0.089,z),Vector3(pitch*0.65,0.036,0.13),"d4af68")
+		if i >= 3:
+			var hem: float = 0.98+0.055*(i%3)
+			s.box(hull,Vector3(x,(hem+top)*0.5,-span*0.44),Vector3(pitch,top-hem,0.065),"294859")
+			s.box(hull,Vector3(x,hem,-span*0.44),Vector3(pitch,0.04,0.076),"b9bc99")
 
 func _stern_lamp(hull: Node3D, length: float) -> void:
 	var stern := Vector3(0,0.55,-length*0.42)

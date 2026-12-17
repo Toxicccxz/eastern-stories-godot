@@ -9,6 +9,7 @@ const WOVEN := ["glass", "spice", "cloth"]
 ## Coarse cross-stitches on the three joined widths of cloth. A pinwheel flower,
 ## an ear of wheat, a curling cloud and the returning fret of a glazed bowl.
 const STITCHES := {
+	"tea": [".....###.", ".##..##..", "..##.#...", "...#o....", ".#######.", "..#####..", "...###..."],
 	"toys": ["...##....", ".#.##..#.", ".##..###.", "..#.o.#..", ".###..##.", ".#..##.#.", "....##..."],
 	"cakes": ["....o....", "..#.#.#..", "..#####..", ".#..#..#.", "..#####..", "....#....", "...##...."],
 	"buns": ["...###...", "..#...#..", ".##.o.##.", "#...##..#", "#.......#", ".######..", "......##."],
@@ -49,6 +50,7 @@ func stall(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, w: float, d:
 		"spice": _spices(w,d)
 		"cloth": _carpets(w,d,cloth,Color(trim))
 		"toys": _toys(display)
+		"tea": _tea(display)
 		"cakes","buns": _food(display,goods=="buns")
 		"pottery": _pots(display)
 
@@ -484,6 +486,36 @@ func _basket(parent: Node3D, base: Vector3, d: float, h: float) -> void:
 	for i: int in 3:
 		_roll(parent,base+Vector3.UP*(0.02+(h-0.04)*0.5*i),d+0.025,0.033,"874627" if i==1 else "efbd6c")
 	_roll(parent,base+Vector3.UP*h,d*0.88,0.018,"69391f")
+
+## A single sprig over the tasting cups on the canopy. Three grades of
+## leaf for sale behind the kettle, kept warm on a clay brazier.
+func _tea(parent: Node3D) -> void:
+	for i: int in 3:
+		var tray := Vector3(-0.48+0.47*i,0,-0.225)
+		_basket(parent,tray,0.44,0.245)
+		var leaf: String = ["9fab4b","487343","86411f"][i]
+		for j: int in 3:
+			var width: float = 0.316-0.072*j
+			s.box(parent,tray+Vector3(0,0.24+j*0.054,0),Vector3(width,0.059,width),leaf)
+	var fire := Vector3(-0.43,0,0.22)
+	s.box(parent,fire+Vector3.UP*0.136,Vector3(0.4,0.272,0.36),"a24527")
+	s.box(parent,fire+Vector3(0,0.12,0.181),Vector3(0.18,0.075,0.015),"ff7a23:glow")
+	s.box(parent,fire+Vector3.UP*0.282,Vector3(0.35,0.046,0.32),"ec8428:glow")
+	s.box(parent,fire+Vector3.UP*0.419,Vector3(0.4,0.24,0.35),"383431")
+	s.box(parent,fire+Vector3.UP*0.566,Vector3(0.31,0.066,0.27),"534239")
+	for hand: float in [-1.0,1.0]:
+		s.box(parent,fire+Vector3(hand*0.15,0.632,0),Vector3(0.041,0.24,0.055),WOOD)
+	s.box(parent,fire+Vector3.UP*0.74,Vector3(0.33,0.055,0.061),GOLD)
+	s.box(parent,fire+Vector3(0.228,0.478,0),Vector3(0.113,0.089,0.1),"383431")
+	s.box(parent,fire+Vector3(0.303,0.542,0),Vector3(0.086,0.089,0.088),"534239")
+	if air != null:
+		var lip: Vector3 = parent.global_transform*(fire+Vector3(0.303,0.59,0))
+		air.smoke(air,air.to_local(lip),"fff1da",5,0.138)
+	for i: int in 3:
+		var cup := Vector3(0.03+0.232*i,0,0.255)
+		s.box(parent,cup+Vector3.UP*0.074,Vector3(0.165,0.148,0.165),"94c6bc")
+		s.box(parent,cup+Vector3.UP*0.15,Vector3(0.194,0.044,0.194),"e3f0ca")
+		s.box(parent,cup+Vector3.UP*0.171,Vector3(0.137,0.012,0.137),"a95e18")
 
 func _food(parent: Node3D, buns: bool) -> void:
 	for tray: int in 2:

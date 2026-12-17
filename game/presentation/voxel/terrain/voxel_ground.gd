@@ -309,6 +309,15 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 	for at: Vector2i in stretch:
 		order.append(Vector2i(at.y,at.x))
 	order.sort()
+	# Reserve the narrow drip course before the larger flags span its cells.
+	if style.get("drain",[]).size()>=4:
+		for at: Vector2i in stretch:
+			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+				var step := side*16
+				if stretch.has(at+step) and covered(at+step*2):
+					_channel_cover(at,side,style["drain"])
+					painted[at] = true
+					break
 	for key: Vector2i in order:
 		var start := Vector2i(key.y,key.x)
 		if not painted.has(start):
@@ -338,6 +347,9 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 		tint = String(worn_stones[rng.randi_range(0,worn_stones.size()-1)])
 	var joint: float = float(style.get("joint",0.04))+rng.randf_range(0.0,0.035)
 	var stone := Vector3(across*0.5-joint,0.09,deep*0.5-joint)
+	if style.get("hewn",false):
+		_hewn_flag(p,stone,tint,style)
+		return
 	var mud: String = String(style.get("mud","81775f"))
 	if worn>0.43 and rng.randf()>=0.20 or rng.randf()<float(style.get("sunk",0.025)):
 		# A flag lifted or sunk: mud on the bed where a puddle can lie, grass at its edge.
@@ -369,6 +381,58 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	if foliage != null and rng.randf()<float(style.get("tufts",0.10)):
 		# Grass in a joint, at a corner where feet seldom go.
 		foliage.plant(p+Vector3(-stone.x*0.5,0.03,stone.z*0.5),0,rng.randf_range(0.19,0.36),rng.randf()*TAU)
+
+## Stone covers at the drip line. A dark slit under the worn lips opens out
+## into a grate every few stones. Derive the run from the walls at either side.
+func _channel_cover(cell: Vector2i, side: Vector2i, colors: Array) -> void:
+	var p := _point(cell)
+	var across := Vector3(absf(side.x),0,absf(side.y))
+	var along := Vector3(across.z,0,across.x)
+	var mark := Shapes.place_seed(cell.x,cell.y)
+	shapes.box(parent,p-Vector3.UP*0.069,Vector3(0.5,0.12,0.5),colors[0])
+	for sign_x: float in [-1.0,1.0]:
+		var lip := p+across*0.15*sign_x
+		shapes.box(parent,lip,along*0.47+across*0.19+Vector3.UP*0.068,colors[1+mark%2])
+	if floori(p.dot(along)*2)%6==0:
+		for i: int in range(-1,2):
+			shapes.box(parent,p+along*i*0.15,across*0.13+along*0.062+Vector3.UP*0.046,colors[2])
+	elif mark%4==0:
+		shapes.box(parent,p+across*0.044,across*0.048+along*0.21+Vector3.UP*0.035,colors[3])
+
+
+## Narrow, square-cut paving. Chip the corner back in steps and expose the
+## bed at an old break. No sloped or rounded pieces in the walking surface.
+func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> void:
+	var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+	var long_x := size.x>=size.z
+	var axis := Vector3.RIGHT if long_x else Vector3.BACK
+	var cross_axis := Vector3.BACK if long_x else Vector3.RIGHT
+	var length := size.dot(axis)
+	var width := size.dot(cross_axis)
+	var face := p+Vector3.UP*(0.032+0.006*(mark%4))
+	var centre := face-Vector3.UP*size.y*0.5
+	var end := axis if mark&8 else -axis
+	var side := cross_axis if mark&16 else -cross_axis
+	if mark%100<float(style.get("broken",0.14))*100:
+		var split := length*(0.33+0.07*((mark/100)%5))
+		shapes.box(parent,centre-end*(length-split)*0.5,size-axis*(length-split+0.016),tint)
+		shapes.box(parent,centre+end*split*0.5-Vector3.UP*0.016,size-axis*(split+0.016),Color(tint).darkened(0.1).to_html(false))
+	elif mark%3==0:
+		var chip := 0.0625*(1+(mark/32)%3)
+		shapes.box(parent,centre-end*chip*0.5,size-axis*chip,tint)
+		var toe := centre+end*(length-chip)*0.5
+		shapes.box(parent,toe-side*0.0625,axis*chip+cross_axis*(width-0.125)+Vector3.UP*size.y,tint)
+		shapes.box(parent,toe+side*(width-0.125)*0.5-Vector3.UP*0.025,axis*chip+cross_axis*0.125+Vector3.UP*size.y,String(style.get("bed","6f6c5e")))
+	else:
+		shapes.box(parent,centre,size,tint)
+		if mark%5<2:
+			# A pale arris left by the mason's chisel.
+			shapes.box(parent,face+side*(width*0.5-0.024),axis*length*0.56+cross_axis*0.042+Vector3.UP*0.008,Color(tint).lightened(0.11).to_html(false))
+	if style.has("moss") and mark%997<float(style.get("moss_chance",0.1))*997:
+		var joint := face-side*width*0.5-Vector3.UP*0.01
+		shapes.box(parent,joint,axis*length*0.43+cross_axis*0.054+Vector3.UP*0.032,style["moss"])
+		if foliage != null and mark%3==0:
+			foliage.plant(joint,0,0.24,float(mark%13)*0.5)
 
 func _free(start: Vector2i, across: int, deep: int, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool]) -> bool:
 	for y: int in deep:

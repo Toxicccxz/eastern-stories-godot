@@ -81,7 +81,7 @@ func _mesh_node(mesh: Mesh, material: Material) -> MeshInstance3D:
 ## 巨松: the great pine in the clearing, 像平地上撑起一把大伞 — a trunk wide as a hut, roots
 ## gripping the ground, and limbs holding a broad, dark umbrella of needles over it all.
 ## `height` to the canopy, `canopy` its radius (units), `roots` how far its roots spread (a
-## factor); `great_tree` is the same form in other colours (a crossroad's old 槐). A banyan
+## factor); a `great_tree` can also grow as an old 槐 (`species: locust`). A banyan
 ## (`aerial_roots`: how many) lets roots down from its limbs, the longest grown into pillars
 ## that hold its boughs up (像一座凉亭); `fallen`: what lies round its foot (leaves, not
 ## needles), `cones` false for none. The roots grown into pillars are layout pieces of their own
@@ -96,6 +96,10 @@ func _great_pine() -> void:
 		return
 	if int(data.get("aerial_roots",0)) > 0:
 		_banyan(height,radius,trunk)
+		_pine_litter(radius,trunk)
+		return
+	if data.get("species","")=="locust":
+		_old_locust(height,radius,trunk)
 		_pine_litter(radius,trunk)
 		return
 	var bark: Array = _colors("bark",["5b4636","6b5341","4a392d","7a604a"])
@@ -143,6 +147,106 @@ func _pine_litter(radius: float, trunk: float) -> void:
 		s.tilted_box(root,Vector3(cos(a)*r,0.012,sin(a)*r),Vector3(0.2,0.014,0.03) if not data.has("fallen") else Vector3(0.16,0.014,0.11),_pick(fallen),Vector3(0,rng.randf()*TAU,0))
 		if i%5==0 and data.get("cones",true):
 			s.box(root,Vector3(cos(a)*r,0.06,sin(a)*r),Vector3(0.12,0.12,0.18),String(data.get("cone","7a5232")))
+
+## 古槐 (cross.c). A squat bole, one fork cut short under the eaves and the
+## other reaching over the notice. The eight roots, six forks and nine sprays
+## use the same draws as the plain great tree so later scenery stays put.
+func _old_locust(height: float, radius: float, trunk: float) -> void:
+	var bark: Array = _colors("bark",["534133","684e35","3c3027","836746"])
+	var moss := String(data.get("moss","687e40"))
+	var wood := VoxelCellSurface.new()
+	wood.cell_size = 0.14
+	var crook := Vector3(trunk*0.23,height*0.26,-trunk*0.12)
+	var fork := Vector3(-trunk*0.31,height*0.48,trunk*0.19)
+	var leader := fork+Vector3(-radius*0.07,height*0.22,-radius*0.08)
+	_locust_limb(wood,Vector3.ZERO,crook,trunk,bark[0])
+	_locust_limb(wood,crook,fork,trunk*0.93,bark[-1])
+	_locust_limb(wood,fork,leader,trunk*0.71,bark[0])
+	for i: int in 8:
+		var a := i*TAU/8.0+0.2
+		var out := Vector3(cos(a),0,sin(a))
+		var reach := rng.randf_range(1.6,2.6)*float(data.get("roots",1.0))
+		var heel := out*trunk+Vector3.UP*0.14
+		var start := crook*(0.8+0.21*(i%3))+out*trunk*0.65
+		_locust_limb(wood,start,heel,trunk*0.33,_pick(bark))
+		_locust_limb(wood,heel,heel+out*reach-Vector3.UP*0.19,0.12,bark[0])
+		if i%3!=1:
+			_locust_limb(wood,heel+out*0.14,start.lerp(heel,0.68)+out*0.18,0.09,moss)
+
+	var canopy := VoxelCellSurface.new()
+	canopy.cell_size = 0.26
+	canopy.leafy = true
+	var greens: Array[String] = []
+	greens.assign(_colors("needles",["224936","376b46","528947","75a04b","a3bb61"]))
+	var sunlit: Array[String] = greens.slice(1) if greens.size()>3 else greens
+	var pivot := Vector3.UP*height*0.62
+	var span := Vector3(radius,height,radius)
+	var tips: Array[Vector3] = [
+		Vector3(-0.69,0.85,0.12),Vector3(-0.32,0.85,0.58),Vector3(0.17,0.88,0.5),
+		Vector3(-0.53,1.0,-0.38),Vector3(-0.05,1.06,-0.42),Vector3(-0.18,1.15,0.12)]
+	for i: int in tips.size():
+		var base := fork if i<3 else leader
+		var tip := tips[i]*span
+		var elbow := base.lerp(tip,0.63)+Vector3(0.08*(i%3),-0.44,0.21)
+		_locust_limb(wood,base,elbow,trunk*0.48,_pick(bark))
+		_locust_limb(wood,elbow,tip,trunk*0.27,bark[0])
+		canopy.ellipsoid(tip-pivot,Vector3(radius*0.32,1.12,radius*0.31),sunlit if i>=3 else greens,i)
+
+	# The lower ends spill out over the lane. A few higher, upright tufts
+	# break the silhouette. The small cream flowers share the leaves' wind.
+	var blooms := VoxelCellSurface.new()
+	blooms.cell_size = 0.092
+	var petals := Color(String(data.get("blossoms","fff0ba")))
+	for i: int in 9:
+		var parent := tips[i%tips.size()]*span
+		var tone := _pick(bark)
+		var out := Vector3(parent.x,0,parent.z).normalized()
+		var side := out.cross(Vector3.UP)
+		var offset := out*(0.68+rng.randf_range(-0.33,0.33))+side*rng.randf_range(-0.36,0.36)
+		var tip := parent+offset+side*(0.72 if i<6 else -0.91)
+		tip.y += -0.41 if i<3 else (0.15 if i<6 else 0.42)
+		_locust_limb(wood,parent,tip,0.13,tone)
+		canopy.ellipsoid(tip-pivot,Vector3(0.93,0.7,0.9),greens,i+9)
+		if data.has("blossoms"):
+			for spray: int in 3:
+				var reach := rng.randf_range(0.34,0.79)
+				var drift := rng.randf_range(-0.11,0.11)+0.28*(spray-1)
+				if spray>i%3:
+					continue
+				var bud := tip-pivot+out*reach+side*drift
+				if (spray+i)%3==1:
+					bud.y += 0.53
+				_locust_limb(blooms,tip-pivot,bud,0.08,greens[0])
+				_locust_spray(blooms,bud,petals,i+spray)
+	_mesh_node(wood.mesh(),tree_shapes.still_material()).name = "LocustWood"
+	var leaves := _mesh_node(canopy.mesh(),tree_shapes.material())
+	leaves.name = "LocustCrown"
+	leaves.position = pivot
+	if not blooms.cells.is_empty():
+		var flowers := _mesh_node(blooms.mesh(),tree_shapes.material())
+		flowers.name = "LocustFlowers"
+		flowers.position = pivot
+		flowers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Joined, tapered runs of solid voxels. All the branches share one surface.
+func _locust_limb(wood: VoxelCellSurface, a: Vector3, b: Vector3, thick: float, tone: String) -> void:
+	var tint := Color(tone)
+	var bark: Array[String] = [tint.darkened(0.23).to_html(false),tone,tint.lightened(0.09).to_html(false)]
+	var count := maxi(1,ceili(a.distance_to(b)/wood.cell_size))
+	for i: int in count+1:
+		var t := float(i)/count
+		var r := maxf(wood.cell_size*1.05,thick*(1.0-0.27*t))
+		wood.ellipsoid(a.lerp(b,t),Vector3.ONE*r,bark,i)
+
+func _locust_spray(blooms: VoxelCellSurface, bud: Vector3, petals: Color, seed_value: int) -> void:
+	var cell := Vector3i((bud/blooms.cell_size).round())
+	var count := 5+seed_value%5
+	for i: int in count:
+		blooms.cells[cell] = petals.darkened(0.22 if i<2 else 0.06)
+		if i<count-1:
+			var side := Vector3i.RIGHT if i%2 else Vector3i.BACK
+			blooms.cells[cell+side*(1 if i%4<2 else -1)] = petals
+		cell += Vector3i.DOWN
 
 ## 古松. The trunk bends back on itself between forks. The lower arms reach far out to
 ## the sides, the front ones start higher so a climber is visible at the foot.

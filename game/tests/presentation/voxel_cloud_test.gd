@@ -93,13 +93,38 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(kind in kinds, "the town has its %s" % kind)
 	var signs: Array[String] = []
 	var two_storeys: int = 0
+	var forms: Dictionary = {}
 	for building: Dictionary in view.layout.get("buildings", []):
+		_check(building.get("stepped_tiles", false), "the roof over %s is laid in voxel courses" % [building["rect"]])
+		forms[building["roof_form"]] = true
 		if building.has("signboard"):
 			signs.append(String((building["signboard"] as Dictionary).get("text", "")))
 		two_storeys += 1 if building.has("skirt") else 0
 	for text: String in ["香茗坊", "振远镖局", "赌", "怡红院", "张府", "红娘庄", "斋院", "药店", "棺材铺", "布庄", "兵器屋", "杂货", "书局"]:
 		_check(text in signs, "a shop front shows its board: %s" % text)
 	_check(two_storeys >= 2, "香茗坊 and 怡红院 stand two storeys over the street (nwroad1.c, nroad2.c)")
+	_check(forms.size() >= 7, "tea houses, shops, homes and landing sheds have distinct silhouettes")
+	var street: Dictionary = view.geometry._ground_style(Vector2(1832, 2776), "street")
+	var bank: Dictionary = view.geometry._ground_style(Vector2(1800, 3080), "riverbank")
+	_check(street.get("hewn", false) and street.has("drain") and bank.get("hewn", false)
+		and street["lengths"] != bank["lengths"], "cut 青石 with eaves drains gives way to longer quay stones")
+	_check(view.geometry._ground_style(Vector2(1000, 216), "path").get("packed", false)
+		and view.geometry._ground_style(Vector2(3256, 2392), "path").get("packed", false), "packed earth on the ridge and between tea hedges")
+	_check(view.geometry.find_child("LocustCrown", true, false) != null, "the 古槐 spreads over the crossroad")
+	var racks: int = 0
+	var canopy: bool = false
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] in ["gateway", "flagpole"]:
+			_check(prop.get("occludes", false), "the player stays visible through the %s" % prop["kind"])
+		if prop["kind"] == "drying_rack" and prop.get("trays", false):
+			racks += 1
+		if prop["kind"] == "ferry":
+			canopy = prop.get("bent_bamboo", false)
+	_check(racks >= 4 and canopy, "tea drying on stacked trays and a covered ferry at 泓水")
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		var look: Dictionary = VoxelMapGeometry.furnishing(node)
+		if look["kind"] in ["pole_banner", "stall"]:
+			_check(look.get("occludes", false), "a banner or awning at %s reveals the player" % node.position)
 	_check_facades(view.layout)
 	_check_facade_view(view)
 	# 美术规划 §1: 灰青 roofs, none near black; 古槐, willows and bamboo, the blossom is 雪亭镇's.
