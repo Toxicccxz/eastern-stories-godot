@@ -50417,9 +50417,6 @@ msgstr "Todo ano, o Convento da Compaixão Serena manda uma caixa de incenso ao 
 msgid "一炷香"
 msgstr "Uma vareta de incenso"
 
-msgid "玄智的师姐玄照回山守灯，单给你留了一炷香。"
-msgstr "Xuanzhao, irmã mais velha de escola de Xuanzhi, voltou à montanha para velar pela lamparina. Guardou uma vareta de incenso só para você."
-
 msgid "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。"
 msgstr "Ir à noite ao Salão dos fundos do Templo da Bruma, oferecer incenso no incensário à esquerda do Buda da Medicina e ouvir Xuanzhao testar o bastão."
 
@@ -50429,14 +50426,8 @@ msgstr "Sua tia mais velha de escola disse que, mesmo quando erra, você insiste
 msgid "夜里再到香炉旁，把杖还给玄照，答她最后一问。"
 msgstr "Voltar à noite ao incensário, devolver o bastão a Xuanzhao e responder à última pergunta dela."
 
-msgid "你在廊下守灯，风起灯未灭。她把这一杖叫作「息云」。"
-msgstr "Você velou pela lamparina na varanda. O vento se levantou e a chama não se apagou. Ela chamou o golpe de \"Nuvem que repousa\"."
-
 msgid "在药师佛前听出一环不响，学会了「息云」"
 msgstr "Diante do Buda da Medicina, ouviu o silêncio de uma argola e aprendeu \"Nuvem que repousa\""
-
-msgid "你唤了她的名字，陪她守完了这炷香。她叫这一杖「留云」。"
-msgstr "Você a chamou pelo nome e ficou com ela até o incenso se consumir. Ela chamou o golpe de \"Nuvem que fica\"."
 
 msgid "同玄照守完一炷香，学会了「留云」"
 msgstr "Ficou com Xuanzhao até a vareta de incenso se consumir e aprendeu \"Nuvem que fica\""
@@ -50464,9 +50455,6 @@ msgstr "A cinza do incenso está prestes a cair. Ela ainda espera."
 
 msgid "合掌辞过师伯，在廊下守灯"
 msgstr "Juntar as mãos, despedir-se da tia e velar pela lamparina na varanda"
-
-msgid "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。"
-msgstr "Esta vareta só se acende uma vez. As duas técnicas de bastão têm o mesmo efeito. O que muda é o que ela vai dizer quando vocês se encontrarem de novo."
 
 msgid "你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n"
 msgstr "Você junta as mãos e a chama de \"tia\". Ela te entrega a lamparina que tem na mão e te protege por um instante do vento que entra pela porta.\n"
@@ -50549,9 +50537,6 @@ msgstr "O nono tinido vibra na palma da sua mão. A chama se inclina.\n"
 msgid "握得越死，手上越颤。再上一炷香。下一回，留意我换气的地方。"
 msgstr "Quanto mais você aperta, mais sua mão treme. Ofereça outra vareta de incenso. Da próxima vez, repare em que momento eu tomo fôlego."
 
-msgid "炉边只剩一炷香。玄照用杖尖拦住你的手，示意你先问过她「一炷香」。\n"
-msgstr "Só resta uma vareta junto ao incensário. Xuanzhao detém sua mão com a ponta do bastão e faz sinal para você perguntar primeiro a ela sobre \"Uma vareta de incenso\".\n"
-
 msgid "药师佛前，炉中一线清烟。\n"
 msgstr "Diante do Buda da Medicina, um fio de fumaça sobe do incensário.\n"
 
@@ -50600,11 +50585,245 @@ msgstr "O incenso é por quem já se foi. {jogador:Benfeitor|Benfeitora}, se tiv
 msgid "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"
 msgstr "Olhe a ponta do bastão. Se as nove argolas soam juntas, quem o empunha tem algo a dizer. Se uma só se cala, tome cuidado."
 
-msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，只有那颗青玉珠停在她指间。\n"
-msgstr "Sem a coroa, Xuanzhao se aproxima descalça, com um pano de seda lisa caindo de um ombro em diagonal. É alta e esguia, de costas eretas e ombros soltos. À luz da lamparina, veem-se no pescoço as linhas finas que os anos deixaram. As contas de sândalo no pulso balançam a cada passo. Só a conta de jade verde fica imóvel entre seus dedos.\n"
-
 msgid "玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
 msgstr "De costas para a porta do salão, Xuanzhao está ajoelhada na almofada de meditação. Segura com as duas mãos um sutra de capa azul. A seda fina escorrega um pouco do ombro, mas ela não se importa. A cada verso que termina de recitar, as contas de sândalo do pulso batem de leve uma na outra.\n"
 
 msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
 msgstr "Vou guardar o incenso para você. Discípulos do Templo da Bruma podem retomar a lição com 12.000 pontos de experiência de combate e nível 40 em Bastão das nuvens que fluem."
+
+msgid "守灯"
+msgstr "Velar pela lamparina"
+
+msgid "我替你师伯挡过七回风，回回都误了自己的灯。你比为师强。"
+msgstr "Sete vezes protegi sua tia do vento. Nas sete, deixei minha lamparina se apagar. Nisso você me supera."
+
+msgid "你师伯从小到大，没在佛前说过一句妄语。往后问话，我也得挑地方了。"
+msgstr "Desde menina, sua tia nunca disse uma mentira diante do Buda. Daqui em diante, vou ter que escolher bem onde faço minhas perguntas."
+
+msgid "后殿那扇门，风再大也得留着。去左首的香炉旁，替你师伯守一回。"
+msgstr "Por mais forte que sopre o vento, a porta do Salão dos fundos tem que ficar aberta. Vá até o incensário da esquerda. Agora é sua vez de velar pela lamparina da sua tia."
+
+msgid "七回。她那盏在风口，我起身替她挡风，自己这一盏便灭了。"
+msgstr "Sete vezes. A dela ficava bem na corrente de ar. Cada vez que eu me levantava para aparar o vento, a minha se apagava."
+
+msgid "将菩提禅杖横在膝头，六只铜环一齐滑到一边。"
+msgstr "pousa o cajado de bodhi atravessado sobre os joelhos. As seis argolas de cobre deslizam juntas para um lado."
+
+msgid "你想问我，何不关门？"
+msgstr "Quer saber por que não fechei a porta?"
+
+msgid "夜里同你师伯独处一室，门得开着。这话是她当年亲口教我的。"
+msgstr "À noite, quando fico a sós com sua tia num aposento, a porta tem que ficar aberta. Foi ela mesma que me ensinou isso naquele tempo."
+
+msgid "去吧。后殿左首的香炉旁，替她守一回。"
+msgstr "Vá. Desta vez, vele pela lamparina dela junto ao incensário da esquerda, no Salão dos fundos."
+
+msgid "一盏灯，九只环。玄照师太要你先问明白，师父当年是怎么守灯的。"
+msgstr "Uma lamparina, nove argolas. A irmã Xuanzhao quer que primeiro você descubra como seu Shifu velava pela lamparina naquele tempo."
+
+msgid "到山烟寺大雄宝殿，向玄智打听「守灯」。"
+msgstr "Ir ao Salão de Mahavira do Templo da Bruma e perguntar a Xuanzhi sobre \"Velar pela lamparina\"."
+
+msgid "玄照不急着教杖，先问你师父当年灭了几回灯。"
+msgstr "Xuanzhao não tinha pressa de te ensinar a usar o bastão. Primeiro perguntou quantas vezes a lamparina do seu Shifu tinha se apagado."
+
+msgid "回后殿，在药师佛左侧的香炉上香，替玄照守灯。"
+msgstr "Voltar ao Salão dos fundos, oferecer incenso no incensário à esquerda do Buda da Medicina e velar pela lamparina de Xuanzhao."
+
+msgid "玄智替师姐挡了七回风。师姐教过他，夜里两人守灯，门得开着。"
+msgstr "Sete vezes Xuanzhi protegeu do vento sua irmã mais velha de escola. Ela tinha ensinado a ele que, quando duas pessoas velavam pela lamparina à noite, a porta devia ficar aberta."
+
+msgid "向后殿的玄照师太打听「一炷香」。"
+msgstr "Perguntar à irmã Xuanzhao, no Salão dos fundos, sobre \"Uma vareta de incenso\"."
+
+msgid "你退到廊下替她挡风，守住了灯，也留着门。"
+msgstr "Você recuou até a varanda para protegê-la do vento. Manteve a lamparina acesa e a porta aberta."
+
+msgid "你在廊下守灯，学会「息云」。清晨玄智来接师姐，才知道那七回，她都记得。"
+msgstr "Você velou pela lamparina na varanda e aprendeu \"Nuvem que repousa\". Ao amanhecer, Xuanzhi veio buscar a irmã mais velha. Só então soube que ela se lembrava das sete vezes."
+
+msgid "你学会「留云」。晨钟前，玄照当着玄智的面认下了那一声。她约你入夜再到左炉。"
+msgstr "Você aprendeu \"Nuvem que fica\". Antes da primeira badalada da manhã, Xuanzhao admitiu diante de Xuanzhi que foi ela quem pediu que você a chamasse pelo nome. Pediu que você voltasse ao anoitecer ao incensário da esquerda."
+
+msgid "殿门敞着。两只蒲团，一只在门内，一只在门外。\n"
+msgstr "A porta do salão está escancarada. Duas almofadas de meditação, uma do lado de dentro e outra do lado de fora.\n"
+
+msgid "这一回，门开着。你还敢像那夜一样叫我么？"
+msgstr "Desta vez a porta está aberta. Ainda tem coragem de me chamar como naquela noite?"
+
+msgid "你隔着门槛，轻轻唤了一声玄照。\n"
+msgstr "Do outro lado da soleira, você sussurra o nome dela. \"Xuanzhao.\"\n"
+
+msgid "在。"
+msgstr "Estou aqui."
+
+msgid "她应得太快。你这才知道，那夜师父在廊下听见的，究竟是什么。\n"
+msgstr "Ela responde depressa demais. Só então você entende o que seu Shifu ouviu naquela noite na varanda.\n"
+
+msgid "她拆下腕上那粒青玉珠，连一截旧丝绦搁在你手心。丝结底下，藏着一个小小的「照」字。\n"
+msgstr "Ela solta do pulso a conta de jade verde e a põe na palma da sua mão com um pedaço de um velho cordão de seda. Sob o nó se esconde um minúsculo caractere, \"Zhao\".\n"
+
+msgid "往后若有人问起，只说是师伯赐的。"
+msgstr "Se alguém perguntar, diga só que foi um presente da sua tia."
+
+msgid "玄照约你入夜再来。要在左炉旁等到入夜吗？"
+msgstr "Xuanzhao pediu que você voltasse ao anoitecer. Quer esperar a noite cair junto ao incensário da esquerda?"
+
+msgid "这一守便到天明。两条路所传杖法同效，往后相见，说的话却不同。要这样选吗？"
+msgstr "A vigília vai até o amanhecer. As duas técnicas de bastão têm o mesmo efeito. O que muda é o que ela vai dizer quando vocês se encontrarem de novo. Confirmar a escolha?"
+
+msgid "风从门缝灌进来。你正要去廊下，她越过你的肩，亲手落了门闩。\n"
+msgstr "O vento entra pela fresta da porta. Você está prestes a sair para a varanda quando ela estende o braço por cima do seu ombro e passa o ferrolho.\n"
+
+msgid "那年我教你师父的规矩，你也听过了。"
+msgstr "Você já conhece a regra que ensinei ao seu Shifu naquele ano."
+
+msgid "你点了点头。她望着你，手还搭在门闩上。良久，才转过身来。\n"
+msgstr "Você faz que sim com a cabeça. Ela te olha, a mão ainda no ferrolho. Só depois de um longo tempo se vira para você.\n"
+
+msgid "天色微明。第一遍钟还没响，廊下先响了六声铜环。\n"
+msgstr "Mal começa a clarear. Antes da primeira badalada, soam na varanda seis argolas de cobre.\n"
+
+msgid "师姐？我来接你上早课。"
+msgstr "Irmã mais velha? Vim te buscar para as preces da manhã."
+
+msgid "殿门开着。玄智跨过门槛，又退回来，看你手里那盏灯。\n"
+msgstr "A porta do salão está aberta. Xuanzhi cruza a soleira, recua um passo e olha a lamparina que você tem na mão.\n"
+
+msgid "站了一夜风口？"
+msgstr "Ficou de pé a noite toda na corrente de ar?"
+
+msgid "他护住了我的灯，自己那一盏也没灭。"
+msgstr "{jogador:Ele|Ela} protegeu a minha lamparina sem deixar a sua se apagar."
+
+msgid "玄智拢起袖子，替你挡住廊下最后一阵风。\n"
+msgstr "Xuanzhi junta as mangas e te protege da última rajada de vento que atravessa a varanda.\n"
+
+msgid "这一收，为师也得向你讨教。"
+msgstr "Até seu Shifu vai ter que pedir que você ensine a recolher o bastão assim."
+
+msgid "师弟。那七回，我都知道。"
+msgstr "Irmão mais novo. Eu sabia. Das sete vezes."
+
+msgid "玄智低头剪了剪灯花。两个人都没再说话。\n"
+msgstr "Xuanzhi baixa a cabeça e apara a flor de cinza do pavio. Nenhum dos dois diz mais nada.\n"
+
+msgid "你惊醒时，她已披好袈裟。你掌心还攥着半串檀珠，另一半绕在她腕上。\n"
+msgstr "Você acorda de sobressalto. Ela já vestiu o manto budista. Você ainda aperta na mão metade do rosário de sândalo. A outra metade dá a volta no pulso dela.\n"
+
+msgid "别动。珠子会响。"
+msgstr "Não se mexa. As contas vão fazer barulho."
+
+msgid "她用另一只手抽开门闩。玄智就站在门外。\n"
+msgstr "Com a outra mão, ela puxa o ferrolho. Xuanzhi está de pé do outro lado da porta.\n"
+
+msgid "师姐，当年你教我，夜里两个人守灯，门得开着。"
+msgstr "Irmã mais velha, foi você que me ensinou que, quando duas pessoas velam pela lamparina à noite, a porta tem que ficar aberta."
+
+msgid "他没有进来，只看着你。\n"
+msgstr "Ele não entra. Só olha para você.\n"
+
+msgid "昨夜我在廊下，叫了三声师姐。里头没人应。"
+msgstr "Ontem à noite, na varanda, chamei três vezes. 'Irmã mais velha!' Ninguém respondeu lá de dentro."
+
+msgid "后来你只叫了一声，她便答了。徒儿，你叫的是什么？"
+msgstr "Depois você chamou uma vez só e ela respondeu. Diga, {jogador:meu discípulo|minha discípula}, como foi que você a chamou?"
+
+msgid "你才要开口，掌心那半串檀珠忽然收紧。\n"
+msgstr "Você mal abre a boca e a metade do rosário de sândalo que tem na mão se estica de repente.\n"
+
+msgid "玄照。"
+msgstr "Xuanzhao."
+
+msgid "……我问的是他。"
+msgstr "...Perguntei {jogador:a ele|a ela}."
+
+msgid "名字是我让他叫的。门，也是我闩的。"
+msgstr "Fui eu que pedi que me chamasse pelo nome. E fui eu que passei o ferrolho."
+
+msgid "她抬眼望着玄智，声音仍和平日讲经时一样。\n"
+msgstr "Ela ergue os olhos para Xuanzhi. A voz é a mesma de quando explica os sutras.\n"
+
+msgid "师弟，你若要问戒，问我。"
+msgstr "Irmão mais novo, se quer cobrar de alguém o respeito aos preceitos, cobre de mim."
+
+msgid "第一遍钟响过。玄智背过身，将那扇门推到了底。\n"
+msgstr "Soa a primeira badalada. Xuanzhi dá as costas e empurra a porta até deixá-la toda aberta.\n"
+
+msgid "为师在廊下等。"
+msgstr "Vou esperar na varanda."
+
+msgid "先把你师伯的手放开。"
+msgstr "Primeiro, solte a mão da sua tia."
+
+msgid "你松了手。那串珠子却迟了一息，才从你指缝间滑走。\n"
+msgstr "Você solta a mão. Só um suspiro depois o rosário escorrega por entre seus dedos.\n"
+
+msgid "入夜再到左炉来一趟。今夜不必带杖。"
+msgstr "Volte ao incensário da esquerda ao anoitecer. Esta noite não precisa trazer o bastão."
+
+msgid "玄智提着灯往大殿去了。廊上留着两双沾了晨露的脚印。\n"
+msgstr "Xuanzhi segue para o salão principal, de lamparina na mão. Na varanda ficam dois pares de pegadas úmidas de orvalho.\n"
+
+msgid "大雄宝殿里不见玄智。等他回殿，再来还杖。\n"
+msgstr "Xuanzhi não está no Salão de Mahavira. Espere que ele volte ao salão antes de vir devolver o bastão.\n"
+
+msgid "进来吧。你若还想学，来问我「一炷香」。"
+msgstr "Entre. Se ainda quiser aprender, venha me perguntar sobre 'Uma vareta de incenso'."
+
+msgid "左炉旁点着一盏小灯。玄照俯身翻经，穿堂风一过，灯焰便贴向书页。\n"
+msgstr "Uma pequena lamparina arde junto ao incensário da esquerda. Xuanzhao se inclina para virar uma página do sutra. Uma corrente de ar leva a chama quase até o papel.\n"
+
+msgid "替我守一会儿。"
+msgstr "Vele pela lamparina um instante por mim."
+
+msgid "风越吹越紧。"
+msgstr "O vento sopra cada vez mais forte."
+
+msgid "合上殿门，拦住穿堂风"
+msgstr "Fechar a porta do salão para cortar a corrente de ar"
+
+msgid "你的手刚碰到门扇，锡杖已抵在门槛上。\n"
+msgstr "Sua mão mal toca a porta e o bastão da monja já está firme contra a soleira.\n"
+
+msgid "灯是护住了。你师父没告诉你，这扇门为什么得开着？"
+msgstr "A lamparina ficou a salvo, sim. Seu Shifu não te disse por que esta porta tem que ficar aberta?"
+
+msgid "退到廊下，背对她替灯挡风"
+msgstr "Recuar até a varanda e, de costas para ela, proteger a lamparina do vento"
+
+msgid "你一直站到那卷经翻完。身后经声早停了，她却没有叫你回头。\n"
+msgstr "Você fica de pé até ela virar a última página do sutra. Faz tempo que a voz atrás de você se calou, mas ela ainda não pediu que você se virasse.\n"
+
+msgid "你师父当年也站在这儿。"
+msgstr "Seu Shifu também ficou de pé aqui naquele tempo."
+
+msgid "到大雄宝殿问你师父「守灯」。他若肯说，你再回来。"
+msgstr "Vá ao Salão de Mahavira e pergunte ao seu Shifu sobre 'Velar pela lamparina'. Se ele quiser contar, volte."
+
+msgid "风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"
+msgstr "As nove argolas tilintam de leve ao vento. Xuanzhao olha para suas mãos. Que tal se aproximar e perguntar a ela sobre \"Bastão das nuvens que fluem\"?\n"
+
+msgid "那颗珠子，字朝里戴。你师父的眼力好得很。"
+msgstr "Use a conta com o caractere virado para dentro. Seu Shifu tem a vista muito boa."
+
+msgid "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"
+msgstr "Vá até o incensário à esquerda do Buda. Quero ver se você consegue manter uma lamparina acesa por mim."
+
+msgid "风从哪儿来，你已知道了。还有什么要问的？"
+msgstr "Já sabe de onde vem o vento. O que mais quer perguntar?"
+
+msgid "将锡杖往身旁一立，隔着杖身看你。"
+msgstr "firma o bastão em pé ao lado do corpo e te olha por trás dele."
+
+msgid "先师考我们两个，一人一盏灯，守到天亮。你师父那一盏，灭过几回？"
+msgstr "Nosso falecido Shifu nos pôs à prova. Cada um devia velar por uma lamparina até o amanhecer. Quantas vezes a do seu Shifu se apagou?"
+
+msgid "青玉数珠"
+msgstr "Conta de rosário de jade verde"
+
+msgid "一粒青玉珠，系着一截旧丝绦。玄照腕上那串檀珠里，只有这一粒是玉的。拨开丝结，内侧藏着一个小小的「照」字。\n"
+msgstr "Uma conta de jade verde presa a um pedaço de um velho cordão de seda. Entre as contas de sândalo que Xuanzhao trazia no pulso, só esta era de jade. Ao afastar o nó, você descobre na face interna um minúsculo caractere, \"Zhao\".\n"
+
+msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
+msgstr "Sem a coroa, Xuanzhao se aproxima descalça, com um pano de seda lisa caindo de um ombro em diagonal. É alta e esguia, de costas eretas e ombros soltos. À luz da lamparina, veem-se no pescoço as linhas finas que os anos deixaram. As contas de sândalo no pulso balançam a cada passo, mas o polegar dela se detém por um longo tempo sobre o nó de seda.\n"

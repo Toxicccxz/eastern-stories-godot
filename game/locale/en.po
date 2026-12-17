@@ -50494,9 +50494,6 @@ msgstr "Every year, Still Mercy Convent sends a box of incense to Mountain Mist 
 msgid "一炷香"
 msgstr "One Stick of Incense"
 
-msgid "玄智的师姐玄照回山守灯，单给你留了一炷香。"
-msgstr "Xuanzhi's Senior Sister Xuanzhao has returned to the mountain to tend the lamp and set aside one stick of incense just for you."
-
 msgid "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。"
 msgstr "At nightfall, go to the Rear Hall at Mountain Mist Temple, offer incense in the burner to the left of the Medicine Buddha, and listen as Xuanzhao tests her staff."
 
@@ -50506,14 +50503,8 @@ msgstr "Your Martial Aunt says you keep reaching even after a blow misses. Nine 
 msgid "夜里再到香炉旁，把杖还给玄照，答她最后一问。"
 msgstr "At night, return to the incense burner, give Xuanzhao back her staff, and answer her last question."
 
-msgid "你在廊下守灯，风起灯未灭。她把这一杖叫作「息云」。"
-msgstr "You tended the lamp in the gallery, and when the wind rose, the flame held. She called the move \"Resting Cloud.\""
-
 msgid "在药师佛前听出一环不响，学会了「息云」"
 msgstr "Heard the silence of one ring before the Medicine Buddha and learned \"Resting Cloud\""
-
-msgid "你唤了她的名字，陪她守完了这炷香。她叫这一杖「留云」。"
-msgstr "You called her by name and stayed with her until the incense burned down. She called the move \"Lingering Cloud.\""
 
 msgid "同玄照守完一炷香，学会了「留云」"
 msgstr "Kept vigil with Xuanzhao for the length of one stick of incense and learned \"Lingering Cloud\""
@@ -50541,9 +50532,6 @@ msgstr "The ash is about to fall. She is still waiting."
 
 msgid "合掌辞过师伯，在廊下守灯"
 msgstr "Bow with palms together to your Martial Aunt and tend the lamp in the gallery"
-
-msgid "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。"
-msgstr "This stick of incense burns only once. Either choice gives you the same effect in combat, but the words you share when you meet again will change."
 
 msgid "你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n"
 msgstr "You press your palms together and say, \"Martial Aunt.\" She puts the lamp in your hands and shields you from the wind outside the door.\n"
@@ -50626,9 +50614,6 @@ msgstr "You feel the ninth chime in your palm, and the flame leans to one side.\
 msgid "握得越死，手上越颤。再上一炷香。下一回，留意我换气的地方。"
 msgstr "The tighter your grip, the more your hand trembles. Offer another stick of incense. This time, mind where I draw breath."
 
-msgid "炉边只剩一炷香。玄照用杖尖拦住你的手，示意你先问过她「一炷香」。\n"
-msgstr "Just one stick of incense remains beside the burner. Xuanzhao checks your hand with the tip of her staff and motions for you to ask her about \"One Stick of Incense\" first.\n"
-
 msgid "药师佛前，炉中一线清烟。\n"
 msgstr "A single thread of smoke rises from the burner before the Medicine Buddha.\n"
 
@@ -50677,11 +50662,245 @@ msgstr "The incense is for old friends who have passed away. If you have someone
 msgid "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"
 msgstr "Watch the head of the staff—when all nine rings chime at once, the wielder has something to say. If one stays silent, beware."
 
-msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，只有那颗青玉珠停在她指间。\n"
-msgstr "Xuanzhao has taken off her crown and walks barefoot toward you, plain silk draped over one shoulder. She is tall and slender, her shoulders at ease, the fine lines of age along her neck visible in the lamplight. The sandalwood beads at her wrist swing with each step, only the green jade bead held still between her fingers.\n"
-
 msgid "玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
 msgstr "Xuanzhao kneels on a prayer cushion with her back to the hall doors, a blue-bound sutra in both hands. The thin silk slips half an inch down her shoulder, and she pays it no mind. At the end of each line she chants, the sandalwood beads at her wrist click softly.\n"
 
 msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
 msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple with 12,000 Combat Experience and level 40 in Cloudflow Staff can pick up the lesson here."
+
+msgid "守灯"
+msgstr "Tending the Lamp"
+
+msgid "我替你师伯挡过七回风，回回都误了自己的灯。你比为师强。"
+msgstr "Seven times I shielded your Martial Aunt from the wind, and seven times I let my own lamp go out. You did better than your Shifu."
+
+msgid "你师伯从小到大，没在佛前说过一句妄语。往后问话，我也得挑地方了。"
+msgstr "Since she was a child, your Martial Aunt has never spoken a single falsehood before the Buddha. From now on I shall have to mind where I ask my questions."
+
+msgid "后殿那扇门，风再大也得留着。去左首的香炉旁，替你师伯守一回。"
+msgstr "However hard the wind blows, the door of the Rear Hall must stay open. Go to the incense burner on the left and take a turn tending the lamp for your Martial Aunt."
+
+msgid "七回。她那盏在风口，我起身替她挡风，自己这一盏便灭了。"
+msgstr "Seven times. Her lamp was in the draft, and whenever I rose to shield her from the wind, mine went out."
+
+msgid "将菩提禅杖横在膝头，六只铜环一齐滑到一边。"
+msgstr " lays his bodhi staff across his knees, and all six copper rings slide to one side."
+
+msgid "你想问我，何不关门？"
+msgstr "You want to ask why I did not shut the door?"
+
+msgid "夜里同你师伯独处一室，门得开着。这话是她当年亲口教我的。"
+msgstr "When I am alone in a room with your Martial Aunt at night, the door must stay open. She taught me that herself all those years ago."
+
+msgid "去吧。后殿左首的香炉旁，替她守一回。"
+msgstr "Go on. Take a turn tending her lamp by the incense burner on the left in the Rear Hall."
+
+msgid "一盏灯，九只环。玄照师太要你先问明白，师父当年是怎么守灯的。"
+msgstr "One lamp, nine rings. Sister Xuanzhao wants you to find out how your Shifu tended his lamp all those years ago."
+
+msgid "到山烟寺大雄宝殿，向玄智打听「守灯」。"
+msgstr "Go to the Mahavira Hall at Mountain Mist Temple and ask Xuanzhi about \"Tending the Lamp.\""
+
+msgid "玄照不急着教杖，先问你师父当年灭了几回灯。"
+msgstr "In no hurry to teach you the staff, Xuanzhao first asked how many times your Shifu's lamp had gone out."
+
+msgid "回后殿，在药师佛左侧的香炉上香，替玄照守灯。"
+msgstr "Return to the Rear Hall, offer incense in the burner to the left of the Medicine Buddha, and tend the lamp for Xuanzhao."
+
+msgid "玄智替师姐挡了七回风。师姐教过他，夜里两人守灯，门得开着。"
+msgstr "Seven times Xuanzhi shielded his Senior Sister from the wind. She had taught him that when two people tend the lamps at night, the door must stay open."
+
+msgid "向后殿的玄照师太打听「一炷香」。"
+msgstr "Ask Sister Xuanzhao in the Rear Hall about \"One Stick of Incense.\""
+
+msgid "你退到廊下替她挡风，守住了灯，也留着门。"
+msgstr "You stepped back into the gallery to shield her from the wind, keeping the lamp lit and the door open."
+
+msgid "你在廊下守灯，学会「息云」。清晨玄智来接师姐，才知道那七回，她都记得。"
+msgstr "You tended the lamp in the gallery and learned \"Resting Cloud.\" Only when Xuanzhi came for his Senior Sister at dawn did he learn that she remembered all seven times."
+
+msgid "你学会「留云」。晨钟前，玄照当着玄智的面认下了那一声。她约你入夜再到左炉。"
+msgstr "You learned \"Lingering Cloud.\" Before the morning bell, Xuanzhao herself told Xuanzhi what you had called her. She asked you to come back to the burner on the left at nightfall."
+
+msgid "殿门敞着。两只蒲团，一只在门内，一只在门外。\n"
+msgstr "The hall door stands wide open. Two prayer cushions, one inside the door and one outside.\n"
+
+msgid "这一回，门开着。你还敢像那夜一样叫我么？"
+msgstr "This time the door is open. Do you still dare call me what you called me that night?"
+
+msgid "你隔着门槛，轻轻唤了一声玄照。\n"
+msgstr "Across the threshold you call softly, \"Xuanzhao.\"\n"
+
+msgid "在。"
+msgstr "I am here."
+
+msgid "她应得太快。你这才知道，那夜师父在廊下听见的，究竟是什么。\n"
+msgstr "She answers too quickly. Only now do you know just what your Shifu heard in the gallery that night.\n"
+
+msgid "她拆下腕上那粒青玉珠，连一截旧丝绦搁在你手心。丝结底下，藏着一个小小的「照」字。\n"
+msgstr "She unties the green jade bead from her wrist and lays it in your palm with a length of old silk cord. Beneath the knot lies a tiny character, \"Zhao.\"\n"
+
+msgid "往后若有人问起，只说是师伯赐的。"
+msgstr "If anyone ever asks, just say your Martial Aunt gave it to you."
+
+msgid "玄照约你入夜再来。要在左炉旁等到入夜吗？"
+msgstr "Xuanzhao asked you to come back at nightfall. Wait by the burner on the left until then?"
+
+msgid "这一守便到天明。两条路所传杖法同效，往后相见，说的话却不同。要这样选吗？"
+msgstr "This vigil will last until dawn. Both staff moves have the same effect, but your choice changes what you say to each other when you meet again. Choose this path?"
+
+msgid "风从门缝灌进来。你正要去廊下，她越过你的肩，亲手落了门闩。\n"
+msgstr "Wind rushes in through a crack in the door. Just as you start for the gallery, she reaches over your shoulder and drops the bar into place herself.\n"
+
+msgid "那年我教你师父的规矩，你也听过了。"
+msgstr "So you too have heard the rule I taught your Shifu that year."
+
+msgid "你点了点头。她望着你，手还搭在门闩上。良久，才转过身来。\n"
+msgstr "You nod. She looks at you, her hand still resting on the bar. A long while passes before she turns around.\n"
+
+msgid "天色微明。第一遍钟还没响，廊下先响了六声铜环。\n"
+msgstr "The sky is growing light. Before the bell tolls even once, copper rings chime six times in the gallery.\n"
+
+msgid "师姐？我来接你上早课。"
+msgstr "Senior Sister? I have come to take you to morning prayers."
+
+msgid "殿门开着。玄智跨过门槛，又退回来，看你手里那盏灯。\n"
+msgstr "The hall door is open. Xuanzhi steps across the threshold, then steps back to look at the lamp in your hands.\n"
+
+msgid "站了一夜风口？"
+msgstr "You stood in that draft all night?"
+
+msgid "他护住了我的灯，自己那一盏也没灭。"
+msgstr "He kept my lamp lit, and his own never went out."
+
+msgid "玄智拢起袖子，替你挡住廊下最后一阵风。\n"
+msgstr "Xuanzhi gathers up his sleeves to shield you from the last gust in the gallery.\n"
+
+msgid "这一收，为师也得向你讨教。"
+msgstr "Even I, your Shifu, must ask you how you draw the staff back like that."
+
+msgid "师弟。那七回，我都知道。"
+msgstr "Junior Brother. I knew, all seven times."
+
+msgid "玄智低头剪了剪灯花。两个人都没再说话。\n"
+msgstr "Xuanzhi bends his head and trims the flower of ash from the wick. Neither of them says another word.\n"
+
+msgid "你惊醒时，她已披好袈裟。你掌心还攥着半串檀珠，另一半绕在她腕上。\n"
+msgstr "When you start awake, she has already put on her robes. You still clutch half the string of sandalwood beads, the other half wound round her wrist.\n"
+
+msgid "别动。珠子会响。"
+msgstr "Do not move. The beads will click."
+
+msgid "她用另一只手抽开门闩。玄智就站在门外。\n"
+msgstr "With her other hand she draws back the bar. Xuanzhi is standing just outside the door.\n"
+
+msgid "师姐，当年你教我，夜里两个人守灯，门得开着。"
+msgstr "Senior Sister, you taught me long ago that when two people tend the lamps at night, the door must stay open."
+
+msgid "他没有进来，只看着你。\n"
+msgstr "He stays outside, looking at you.\n"
+
+msgid "昨夜我在廊下，叫了三声师姐。里头没人应。"
+msgstr "Last night in the gallery I called out \"Senior Sister\" three times. No one inside answered."
+
+msgid "后来你只叫了一声，她便答了。徒儿，你叫的是什么？"
+msgstr "Later you called just once, and she answered. My disciple, what did you call her?"
+
+msgid "你才要开口，掌心那半串檀珠忽然收紧。\n"
+msgstr "Just as you are about to speak, the string of sandalwood beads in your palm pulls taut.\n"
+
+msgid "玄照。"
+msgstr "Xuanzhao."
+
+msgid "……我问的是他。"
+msgstr "...I was asking him."
+
+msgid "名字是我让他叫的。门，也是我闩的。"
+msgstr "I was the one who told him to call me by name. I was the one who barred the door, too."
+
+msgid "她抬眼望着玄智，声音仍和平日讲经时一样。\n"
+msgstr "She raises her eyes to Xuanzhi, her voice just as it is when she expounds the sutras.\n"
+
+msgid "师弟，你若要问戒，问我。"
+msgstr "Junior Brother, if you have questions about the precepts, put them to me."
+
+msgid "第一遍钟响过。玄智背过身，将那扇门推到了底。\n"
+msgstr "The first toll of the bell dies away. Xuanzhi turns his back and pushes the door all the way open.\n"
+
+msgid "为师在廊下等。"
+msgstr "I will wait in the gallery."
+
+msgid "先把你师伯的手放开。"
+msgstr "First, let go of your Martial Aunt's hand."
+
+msgid "你松了手。那串珠子却迟了一息，才从你指缝间滑走。\n"
+msgstr "You let go. A breath passes before the beads slip through your fingers.\n"
+
+msgid "入夜再到左炉来一趟。今夜不必带杖。"
+msgstr "Come back to the burner on the left at nightfall. No need to bring the staff tonight."
+
+msgid "玄智提着灯往大殿去了。廊上留着两双沾了晨露的脚印。\n"
+msgstr "Xuanzhi carries the lamp off toward the main hall. Two sets of footprints wet with morning dew remain in the gallery.\n"
+
+msgid "大雄宝殿里不见玄智。等他回殿，再来还杖。\n"
+msgstr "Xuanzhi is away from the Mahavira Hall. Come back to return the staff once he's there again.\n"
+
+msgid "进来吧。你若还想学，来问我「一炷香」。"
+msgstr "Come in. If you still wish to learn, ask me about \"One Stick of Incense.\""
+
+msgid "左炉旁点着一盏小灯。玄照俯身翻经，穿堂风一过，灯焰便贴向书页。\n"
+msgstr "A small lamp burns beside the incense burner on the left. Xuanzhao bends over a sutra and turns a page, and a draft through the hall blows the flame flat against the paper.\n"
+
+msgid "替我守一会儿。"
+msgstr "Tend it for me a while."
+
+msgid "风越吹越紧。"
+msgstr "The wind blows harder by the moment."
+
+msgid "合上殿门，拦住穿堂风"
+msgstr "Shut the hall door to keep out the draft"
+
+msgid "你的手刚碰到门扇，锡杖已抵在门槛上。\n"
+msgstr "Your hand has barely touched the door when her staff comes down against the threshold.\n"
+
+msgid "灯是护住了。你师父没告诉你，这扇门为什么得开着？"
+msgstr "You have saved the lamp. Did your Shifu not tell you why this door must stay open?"
+
+msgid "退到廊下，背对她替灯挡风"
+msgstr "Step back into the gallery and turn your back to her to shield the lamp"
+
+msgid "你一直站到那卷经翻完。身后经声早停了，她却没有叫你回头。\n"
+msgstr "You stand there until she turns the last page of the sutra. The chanting behind you stopped long ago, but she still hasn't asked you to turn around.\n"
+
+msgid "你师父当年也站在这儿。"
+msgstr "Your Shifu stood here too, all those years ago."
+
+msgid "到大雄宝殿问你师父「守灯」。他若肯说，你再回来。"
+msgstr "Go to the Mahavira Hall and ask your Shifu about \"Tending the Lamp.\" If he is willing to tell you, come back."
+
+msgid "风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"
+msgstr "Nine rings chime softly in the wind. Xuanzhao is watching your hands—why not go over and ask her about \"Cloudflow Staff\"?\n"
+
+msgid "那颗珠子，字朝里戴。你师父的眼力好得很。"
+msgstr "Wear that bead with the writing turned inward. Your Shifu has very sharp eyes."
+
+msgid "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"
+msgstr "Go to the incense burner to the left of the Buddha. I want to see if you can keep a lamp lit for me."
+
+msgid "风从哪儿来，你已知道了。还有什么要问的？"
+msgstr "You know which way the wind blows now. What else do you wish to ask?"
+
+msgid "将锡杖往身旁一立，隔着杖身看你。"
+msgstr " plants her staff upright beside her and looks at you past the shaft."
+
+msgid "先师考我们两个，一人一盏灯，守到天亮。你师父那一盏，灭过几回？"
+msgstr "Our late Shifu set us both a test—one lamp apiece, to keep alight until dawn. How many times did your Shifu's go out?"
+
+msgid "青玉数珠"
+msgstr "green jade prayer bead"
+
+msgid "一粒青玉珠，系着一截旧丝绦。玄照腕上那串檀珠里，只有这一粒是玉的。拨开丝结，内侧藏着一个小小的「照」字。\n"
+msgstr "A green jade bead on a length of old silk cord. This was the only jade bead among the sandalwood ones on Xuanzhao's wrist. Loosen the knot and you find the tiny character \"Zhao\" hidden inside.\n"
+
+msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
+msgstr "Xuanzhao has taken off her crown and walks barefoot toward you, plain silk draped over one shoulder. She is tall and slender, her shoulders at ease, the fine lines of age along her neck visible in the lamplight. The sandalwood beads at her wrist swing with each step, but her thumb lingers on the silk knot.\n"

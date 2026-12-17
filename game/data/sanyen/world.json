@@ -83,7 +83,42 @@
 				"verb": "上香",
 				"acts": [
 					{"mark": "学了息云", "steps": [{"line": "灯花结了又落。你松指收杖，九环俱寂。\n"}]},
+					{
+						"paged": true,
+						"mark": "学了留云",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [
+							{"by": "native.npc.xuanzhao"},
+							{"line": "殿门敞着。两只蒲团，一只在门内，一只在门外。\n"},
+							{"say": "这一回，门开着。你还敢像那夜一样叫我么？"},
+							{"line": "你隔着门槛，轻轻唤了一声玄照。\n"},
+							{"say": "在。"},
+							{"line": "她应得太快。你这才知道，那夜师父在廊下听见的，究竟是什么。\n"},
+							{"line": "她拆下腕上那粒青玉珠，连一截旧丝绦搁在你手心。丝结底下，藏着一个小小的「照」字。\n"},
+							{"say": "往后若有人问起，只说是师伯赐的。"},
+							{"give": "native:sanyen/jade_bead"},
+							{"mark": "玄照赠了青玉数珠"}
+						],
+						"phase": ["night", "midnight"],
+						"not_mark": "玄照赠了青玉数珠"
+					},
+					{
+						"paged": true,
+						"mark": "学了留云",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [{"until_phase": ["night", "midnight"]}],
+						"not_mark": "玄照赠了青玉数珠",
+						"ask": "玄照约你入夜再来。要在左炉旁等到入夜吗？",
+						"choice": "等到入夜"
+					},
 					{"mark": "学了留云", "steps": [{"line": "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"}]},
+					{
+						"present": "native.npc.xuanzhao",
+						"when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
+						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"}]
+					},
 					{
 						"paged": true,
 						"mark": "第九环没响",
@@ -101,7 +136,7 @@
 									"options": [
 										{
 											"text": "合掌辞过师伯，在廊下守灯",
-											"confirm": "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。",
+											"confirm": "这一守便到天明。两条路所传杖法同效，往后相见，说的话却不同。要这样选吗？",
 											"choice": "合掌辞过师伯，在廊下守灯",
 											"steps": [
 												{"line": "你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n", "outfit": "night"},
@@ -113,10 +148,14 @@
 										},
 										{
 											"text": "轻唤玄照，留下陪她守完这炷香",
-											"confirm": "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。",
+											"confirm": "这一守便到天明。两条路所传杖法同效，往后相见，说的话却不同。要这样选吗？",
 											"choice": "轻唤玄照，留下陪她守完这炷香",
 											"steps": [
+												{"line": "风从门缝灌进来。你正要去廊下，她越过你的肩，亲手落了门闩。\n", "outfit": "night"},
+												{"say": "那年我教你师父的规矩，你也听过了。", "outfit": "night"},
+												{"line": "你点了点头。她望着你，手还搭在门闩上。良久，才转过身来。\n", "outfit": "night"},
 												{"line": "你叫了她的名字。她手里的念珠，头一回拨过了两颗。\n", "outfit": "night"},
+												{"say": "在。", "outfit": "night"},
 												{"say": "轻些。你师父隔着一座大殿，也听得出我的杖声。", "outfit": "night"},
 												{"line": "她没有笑，只将你掌心翻过来，把自己的手覆上去。两个人的呼吸，一长一短，渐渐合在一处。\n", "outfit": "night"},
 												{"line": "最后一截香灰落了。她仍握着你的手，窗纸上只映着一盏灯。\n", "outfit": "night"},
@@ -126,9 +165,60 @@
 										}
 									]
 								}
-							}
+							},
+							{"until_phase": ["dawn"]},
+							{"by": "native.npc.xuanzhao"},
+							{"line": "天色微明。第一遍钟还没响，廊下先响了六声铜环。\n"},
+							{"comes": "common.npc.bonze.master", "from": "sanyen.temple"},
+							{"by": "common.npc.bonze.master"},
+							{"say": "师姐？我来接你上早课。"},
+							{"line": "殿门开着。玄智跨过门槛，又退回来，看你手里那盏灯。\n", "when": {"mark": "学了息云"}},
+							{"say": "站了一夜风口？", "when": {"mark": "学了息云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了息云"}},
+							{"say": "他护住了我的灯，自己那一盏也没灭。", "when": {"mark": "学了息云"}},
+							{"by": "common.npc.bonze.master", "when": {"mark": "学了息云"}},
+							{"line": "玄智拢起袖子，替你挡住廊下最后一阵风。\n", "when": {"mark": "学了息云"}},
+							{"say": "这一收，为师也得向你讨教。", "when": {"mark": "学了息云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了息云"}},
+							{"say": "师弟。那七回，我都知道。", "when": {"mark": "学了息云"}},
+							{"line": "玄智低头剪了剪灯花。两个人都没再说话。\n", "when": {"mark": "学了息云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了留云"}},
+							{"line": "你惊醒时，她已披好袈裟。你掌心还攥着半串檀珠，另一半绕在她腕上。\n", "when": {"mark": "学了留云"}},
+							{"say": "别动。珠子会响。", "when": {"mark": "学了留云"}},
+							{"line": "她用另一只手抽开门闩。玄智就站在门外。\n", "when": {"mark": "学了留云"}},
+							{"by": "common.npc.bonze.master", "when": {"mark": "学了留云"}},
+							{"say": "师姐，当年你教我，夜里两个人守灯，门得开着。", "when": {"mark": "学了留云"}},
+							{"line": "他没有进来，只看着你。\n", "when": {"mark": "学了留云"}},
+							{"say": "昨夜我在廊下，叫了三声师姐。里头没人应。", "when": {"mark": "学了留云"}},
+							{"say": "后来你只叫了一声，她便答了。徒儿，你叫的是什么？", "when": {"mark": "学了留云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了留云"}},
+							{"line": "你才要开口，掌心那半串檀珠忽然收紧。\n", "when": {"mark": "学了留云"}},
+							{"say": "玄照。", "when": {"mark": "学了留云"}},
+							{"by": "common.npc.bonze.master", "when": {"mark": "学了留云"}},
+							{"say": "……我问的是他。", "when": {"mark": "学了留云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了留云"}},
+							{"say": "名字是我让他叫的。门，也是我闩的。", "when": {"mark": "学了留云"}},
+							{"line": "她抬眼望着玄智，声音仍和平日讲经时一样。\n", "when": {"mark": "学了留云"}},
+							{"say": "师弟，你若要问戒，问我。", "when": {"mark": "学了留云"}},
+							{"by": "common.npc.bonze.master", "when": {"mark": "学了留云"}},
+							{"line": "第一遍钟响过。玄智背过身，将那扇门推到了底。\n", "when": {"mark": "学了留云"}},
+							{"say": "为师在廊下等。", "when": {"mark": "学了留云"}},
+							{"say": "先把你师伯的手放开。", "when": {"mark": "学了留云"}},
+							{"home": "common.npc.bonze.master"},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了留云"}},
+							{"line": "你松了手。那串珠子却迟了一息，才从你指缝间滑走。\n", "when": {"mark": "学了留云"}},
+							{"say": "入夜再到左炉来一趟。今夜不必带杖。", "when": {"mark": "学了留云"}},
+							{"by": "native.npc.xuanzhao", "when": {"mark": "学了息云"}},
+							{"line": "玄智提着灯往大殿去了。廊上留着两双沾了晨露的脚印。\n", "when": {"mark": "学了息云"}}
 						],
-						"phase": ["night", "midnight"]
+						"phase": ["night", "midnight"],
+						"present_in": {"npc": "common.npc.bonze.master", "zone": "sanyen.temple"}
+					},
+					{
+						"mark": "第九环没响",
+						"phase": ["night", "midnight"],
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [{"line": "大雄宝殿里不见玄智。等他回殿，再来还杖。\n"}]
 					},
 					{
 						"paged": true,
@@ -186,15 +276,45 @@
 						"choice": "等到入夜"
 					},
 					{
+						"mark": "替玄照挡了风",
 						"when": {"cond": "sanyen.xuanzhao_welcome"},
 						"present": "native.npc.xuanzhao",
-						"steps": [{"line": "炉边只剩一炷香。玄照用杖尖拦住你的手，示意你先问过她「一炷香」。\n"}]
+						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "进来吧。你若还想学，来问我「一炷香」。"}]
 					},
 					{
-						"mark": "玄照留了一炷香",
+						"paged": true,
+						"mark": "玄智说了七盏灯",
 						"present": "native.npc.xuanzhao",
-						"when": {"not": {"cond": "sanyen.xuanzhao_welcome"}},
-						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"}]
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [
+							{"by": "native.npc.xuanzhao"},
+							{"line": "左炉旁点着一盏小灯。玄照俯身翻经，穿堂风一过，灯焰便贴向书页。\n"},
+							{"say": "替我守一会儿。"},
+							{
+								"choose": {
+									"text": "风越吹越紧。",
+									"options": [
+										{"text": "合上殿门，拦住穿堂风", "steps": [{"line": "你的手刚碰到门扇，锡杖已抵在门槛上。\n"}, {"say": "灯是护住了。你师父没告诉你，这扇门为什么得开着？"}]},
+										{
+											"text": "退到廊下，背对她替灯挡风",
+											"steps": [{"line": "你一直站到那卷经翻完。身后经声早停了，她却没有叫你回头。\n"}, {"say": "你师父当年也站在这儿。"}, {"say": "进来吧。你若还想学，来问我「一炷香」。"}, {"mark": "替玄照挡了风"}]
+										}
+									]
+								}
+							}
+						],
+						"not_mark": "替玄照挡了风"
+					},
+					{
+						"mark": "玄照让你问守灯",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"present": "native.npc.xuanzhao",
+						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "到大雄宝殿问你师父「守灯」。他若肯说，你再回来。"}]
+					},
+					{
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"present": "native.npc.xuanzhao",
+						"steps": [{"line": "风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"}]
 					},
 					{"steps": [{"line": "药师佛前，炉中一线清烟。\n"}]}
 				]
