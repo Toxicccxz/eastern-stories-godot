@@ -331,10 +331,11 @@ func npc_says(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array
 
 
 ## A paged act: log the line now, open its page once the act reaches the choice or ends.
-## Keep the speaker's clothes from this moment, even if the clock passes dawn in the meantime.
-func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine) -> Callable:
+## Capture the face for this page now, even if the clock passes dawn before it shows.
+func dialogue_page(speaker: NpcRuntimeState, line: ColoredLine, outfit: String, expression: String) -> Callable:
 	var name_shown: String = tr(speaker.definition().display_name)
-	var portrait: String = PersonPortraits.npc_id(speaker, _session)
+	var id: String = PersonPortraits.npc_id(speaker, _session, outfit)
+	var portrait: Texture2D = PersonPortraits.bust(id, PersonPortraits.expression(speaker) if expression.is_empty() else expression)
 	var spoken: Array[String] = [line.text]
 	var keys: Array[Array] = [line.keys]
 	speech_bubbles.forget(speaker.character_id)

@@ -58,7 +58,7 @@ var _player_bust: TextureRect
 var _who: NpcRuntimeState
 ## Pages still to read, the one shown first: [speaker, text, is it said, the NPC saying it, its
 ## marked words (ColoredLine.keys), its page of a staged scene (ColoredLine.beat; null: none),
-## portrait id when the speaker changed clothes during a paged choice (empty: current clothes)].
+## the portrait captured for a paged line (null: the usual face in the current clothes)].
 var _pages: Array[Array] = []
 var _hosted: Control
 var _hosted_parent: Node
@@ -219,7 +219,7 @@ func telling(teller: StringName) -> bool:
 ## shows them) of `teller`'s story: a page each, after those still unread. `keys`: each line's
 ## marked words (ColoredLine.keys), line by line; none marked when left out. `beats`: each line's
 ## page of a staged scene (过场演出 B: ColoredLine.beat), told to the HUD as the page shows and goes.
-func say(speaker_name: String, lines: Array[String], teller: StringName = &"", who: NpcRuntimeState = null, keys: Array[Array] = [], beats: Array = [], portrait: String = "") -> void:
+func say(speaker_name: String, lines: Array[String], teller: StringName = &"", who: NpcRuntimeState = null, keys: Array[Array] = [], beats: Array = [], portrait: Texture2D = null) -> void:
 	# Over 打听's topics a page would wait for a 下一句 that is not there.
 	if hosting():
 		answer(lines)
@@ -386,13 +386,21 @@ func _next_page() -> void:
 	# 过场演出 B: what this line's step showed is at its end (nobody stops half-way), and what
 	# waited for the line to be read begins.
 	_ui.stage_page_left(_pages[0][5])
-	_pages.pop_front()
+	var previous: Array = _pages.pop_front()
 	if _pages.is_empty():
 		var teller: StringName = _teller
 		_shut()
 		read_out.emit(teller)
+		if teller == PAGED_ACT:
+			keep_question_portrait(previous[3], previous[6])
 	else:
 		_show_page()
+
+
+## Choices following a line, or reopened by cancelling their confirmation, keep the speaker's face.
+func keep_question_portrait(speaker: NpcRuntimeState, portrait: Texture2D) -> void:
+	if hosting() and _who == speaker and portrait != null:
+		_show_busts(true, false, portrait)
 
 
 ## Whether the box hosted something (打听, a question) when it was last closed by close(): no told
@@ -451,13 +459,12 @@ func _show_page() -> void:
 ## The busts for the box now: the NPC's (its face by its attitude) and the player's, when the
 ## box speaks with someone who has a picture (with someone who has none, neither shows: not the
 ## player alone). Lit: the player's when `player_lit`, the NPC's when `npc_lit`.
-func _show_busts(player_lit: bool, npc_lit: bool, portrait: String = "") -> void:
-	var npc_picture: Texture2D = null
+func _show_busts(player_lit: bool, npc_lit: bool, portrait: Texture2D = null) -> void:
+	var npc_picture: Texture2D = portrait
 	var player_picture: Texture2D = null
 	var session: WorldSessionController = null if _ui == null else _ui.session()
-	if _who != null:
-		var id: String = PersonPortraits.npc_id(_who, session) if portrait.is_empty() else portrait
-		npc_picture = PersonPortraits.bust(id, PersonPortraits.expression(_who))
+	if npc_picture == null and _who != null:
+		npc_picture = PersonPortraits.bust(PersonPortraits.npc_id(_who, session), PersonPortraits.expression(_who))
 	if npc_picture != null:
 		var player: WorldPlayerRuntimeState = null if session == null or session.active_map() == null else (session.active_map() as WorldMapController).player_runtime()
 		if player != null:

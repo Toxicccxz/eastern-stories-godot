@@ -338,7 +338,7 @@ class Option:
 		return ""
 
 	## {text, when?, locked?: [{when, text}], confirm?, choice?, steps?}.
-	static func from_record(reader: ContentRecordReader) -> Option:
+	static func from_record(reader: ContentRecordReader, paged: bool) -> Option:
 		var option := Option.new()
 		option.text = reader.required_text("text")
 		if reader.has("when"):
@@ -353,7 +353,7 @@ class Option:
 		option.choice = reader.text("choice")
 		if option.confirm.is_empty() != option.choice.is_empty():
 			reader.fail("choice", "confirm and choice come together")
-		option.steps = ScriptedAct._steps(reader, "steps")
+		option.steps = ScriptedAct._steps(reader, "steps", paged)
 		reader.finish()
 		return option
 
@@ -362,6 +362,9 @@ class Step:
 	extends RefCounted
 	var kind: Kind
 	var line: NpcLine
+	## A paged line's portrait only. Empty: the speaker's current clothes and usual expression.
+	var outfit: String = ""
+	var expression: String = ""
 	## damage: by resource name; hurt: the base by resource name, with `randoms`; npc_wound: the percent.
 	var amounts: Dictionary[String, int] = {}
 	var randoms: Dictionary[String, int] = {}
@@ -605,7 +608,7 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 		reader.fail("ask_lines", "are lines of the ask: the branch asks")
 	act.scene = reader.boolean("scene", false)
 	act.paged = reader.boolean("paged", false)
-	act.steps = _steps(reader, "steps")
+	act.steps = _steps(reader, "steps", act.paged)
 	reader.finish()
 	if act.steps.is_empty():
 		reader.fail("steps", "an act does something")
@@ -613,10 +616,10 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 
 
 ## The steps under `key`; a `questions` step only last among them.
-static func _steps(reader: ContentRecordReader, key: String) -> Array[Step]:
+static func _steps(reader: ContentRecordReader, key: String, paged: bool = false) -> Array[Step]:
 	var steps: Array[Step] = []
 	for record: ContentRecordReader in reader.children(key):
-		var step: Step = _step(record)
+		var step: Step = _step(record, paged)
 		record.finish()
 		if step != null:
 			if not steps.is_empty() and steps[-1].kind == Kind.QUESTIONS:
@@ -635,7 +638,7 @@ static func of_line(line: NpcLine) -> ScriptedAct:
 	return act
 
 
-static func _step(reader: ContentRecordReader) -> Step:
+static func _step(reader: ContentRecordReader, paged: bool) -> Step:
 	var step := Step.new()
 	# A line is one step whichever of say, emote, line or whisper it is (NpcLine checks).
 	var kinds: Array[String] = []
@@ -658,6 +661,14 @@ static func _step(reader: ContentRecordReader) -> Step:
 			step.line = NpcLine.from_record(reader, true)
 			if step.line == null:
 				return null
+			if paged and reader.has("outfit"):
+				step.outfit = reader.required_text("outfit")
+				if not step.outfit.is_valid_ascii_identifier():
+					reader.fail("outfit", "expected a portrait variant of the speaker")
+			if paged and reader.has("expression"):
+				step.expression = reader.required_text("expression")
+				if step.expression not in ["plain", "smile", "angry"]:
+					reader.fail("expression", "expected plain, smile or angry")
 		"damage":
 			step.kind = Kind.DAMAGE
 			var amounts: ContentRecordReader = reader.child("damage")
@@ -850,7 +861,7 @@ static func _step(reader: ContentRecordReader) -> Step:
 				return null
 			step.flag = chosen.required_text("text")
 			for record: ContentRecordReader in chosen.children("options"):
-				step.options.append(Option.from_record(record))
+				step.options.append(Option.from_record(record, paged))
 			if step.options.is_empty():
 				chosen.fail("options", "offers at least one option")
 			chosen.finish()

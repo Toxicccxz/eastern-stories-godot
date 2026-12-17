@@ -16,6 +16,8 @@ const SAME_AS: String = "same_as"
 const PLAYER_PREFIX: String = "player"
 ## A card's other looks for a while (dressed_id()).
 const CHANGES: String = "changes"
+## An outfit may carry its own 查看 text. The NPC definition keeps the usual description.
+const DESCRIPTION: String = "long"
 
 static var _regions: Dictionary = {}
 
@@ -93,6 +95,7 @@ static func resolve(actors: Dictionary, definition_id: String, person: Dictionar
 		return own if not own.is_empty() else actors.get("default", {})
 	var look: Dictionary = found.duplicate()
 	look.erase(CHANGES)
+	look.erase(DESCRIPTION)
 	look.merge(own, true)
 	return look
 

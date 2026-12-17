@@ -684,6 +684,12 @@ def build_catalog(repository: Path = REPOSITORY) -> Catalog:
         for spot in json.loads(outlooks.read_text(encoding="utf-8"))["spots"].values():
             for key in ("name", "line"):
                 catalog.add(spot[key], "data/common/outlooks.json")
+    # PersonLooks: only an outfit's inspection text is shown. Its art notes are private.
+    for path in sorted((root / "data").glob("*/appearances.json")):
+        source = path.relative_to(root).as_posix()
+        for key, card in json.loads(path.read_text(encoding="utf-8"))["people"].items():
+            if "long" in card:
+                catalog.add(card["long"], source, note=f"{key} long")
     for path in sorted((root / "data").glob("*/passersby.json")):
         source = path.relative_to(root).as_posix()
         data = json.loads(path.read_text(encoding="utf-8"))

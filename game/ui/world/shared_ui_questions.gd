@@ -116,12 +116,26 @@ func on_prompt_chosen(index: int) -> void:
 	var action: Callable = _chosen_action
 	_chosen_action = Callable()
 	_cancelled_action = Callable()
+	var speaker: NpcRuntimeState = null
+	var portrait: Texture2D = null
 	if _ui.dialogue_box.hosted() == _ui.confirm_prompt:
+		speaker = _ui.dialogue_box.who()
+		portrait = _ui.dialogue_box.bust_texture(false)
 		_ui.dialogue_box.close()
 	elif _presentation_layout._content == _ui.confirm_prompt:
 		_presentation_layout.close_panel()
 	if action.is_valid():
 		action.call(index)
+	# Only this choice's confirmation needs the face if 取消 returns to the question.
+	if portrait != null and _presentation_layout._content == _ui.confirm_prompt and _cancelled_action.is_valid():
+		_cancelled_action = _ask_again.bind(_cancelled_action, speaker, portrait)
+
+
+func _ask_again(back: Callable, speaker: NpcRuntimeState, portrait: Texture2D) -> void:
+	if back.is_valid():
+		back.call()
+		if _ui.dialogue_box.hosted() == _ui.confirm_prompt:
+			_ui.dialogue_box.keep_question_portrait(speaker, portrait)
 
 
 func on_prompt_confirmed() -> void:
