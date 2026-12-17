@@ -1143,6 +1143,9 @@ func _sync_actors(delta: float) -> void:
 				model.rotation.z = 0.0
 			elif model is Snake and model.dragon:
 				model.set_downed(fall>=0.5)
+			elif model is Crawler and model.leech:
+				model.proximity = 1.0-smoothstep(32.0,112.0,at.distance_to(map.player_body.global_position))
+				model.set_downed(fall>=0.5)
 			else:
 				model.rotation.z = PI/2*fall_turn(fall,felled)
 			# One killed (its body is hidden) keeps its figure while its fall waits, while it
@@ -1205,6 +1208,8 @@ func _sync_actors(delta: float) -> void:
 					if model is Person:
 						(model as Person).limp = fall_turn(fall,true)
 					elif model is Snake and model.dragon:
+						model.set_downed(fall>=0.5)
+					elif model is Crawler and model.leech:
 						model.set_downed(fall>=0.5)
 					elif model != null:
 						model.rotation.z = PI/2*fall_turn(fall,true)
@@ -1565,6 +1570,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.scale = Vector3.ONE*size
 		model.colors = look.get("colors",model.colors)
 		model.spots = String(look.get("spots",model.spots))
+		model.leech = bool(look.get("leech",false))
+		model.girth = float(look.get("girth",1.0))
 		actor.add_child(model)
 	elif body_kind=="snake":
 		model = Snake.new()
@@ -2311,8 +2318,14 @@ func pick_at(at: Vector2) -> StringName:
 		var head: Vector2 = camera.unproject_position(actor.position+Vector3.UP*float(actor.get_meta("pick_height",1.85)))
 		var width: float = float(actor.get_meta("pick_width",20.0))
 		var bounds := Rect2(head-Vector2(width,8),Vector2(width*2,feet.y-head.y+16))
+		var figure := actor.get_child(0) if actor.get_child_count() > 0 else null
+		if figure is Crawler and figure.leech:
+			var distance := (figure as Crawler).pick_distance(camera,at)
+			if distance < nearest:
+				nearest = distance
+				picked = id
 		# The muzzle projects outside the body when its neck turns.
-		var model := actor.get_child(0) as Snake if actor.get_child_count() > 0 else null
+		var model := figure as Snake
 		if model != null and model.dragon:
 			var snout := model.dragon_head()
 			var face := camera.unproject_position(snout)

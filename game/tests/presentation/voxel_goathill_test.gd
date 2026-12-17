@@ -103,7 +103,7 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(await MapPlaces.drive_to_zone(tree, map, &"goathill.mroad5"), "back along the narrow road")
 	var button := session.shared_ui().find_child("ViewSide", true, false) as VoxelViewSideButton
 	for left: bool in [true, false]:
-		_click(tree, button)
+		_click(tree, button.get_global_rect().get_center())
 		await tree.create_timer(WorldVoxelView.VIEW_ROTATION_SECONDS + 0.05).timeout
 		var start: Vector2 = map.player_body.global_position
 		Input.action_press("move_right")
@@ -186,17 +186,116 @@ func _check_caverns(tree: SceneTree, session: WorldSessionController, mountain: 
 	_check(view.lighting.carried != null and view.geometry.cliffs != null, "a light goes with the player among the cave walls")
 	_check(view.lighting.carried != null and not view.lighting.carried.shadow_enabled, "the carried light casts no moving shadow")
 	_check_access_and_saves(session, map, view)
-	var leeches: int = 0
-	for npc: NpcRuntimeState in map.npc_runtimes():
-		var actor: Node3D = view.actors.get(npc.character_id)
-		if actor != null and actor.get_child(0) is Crawler:
-			leeches += 1
-	_check(leeches == 13, "the thirteen rock leeches crawl as leeches: %d" % leeches)
-	for zone: StringName in [&"goathill.cavern2", &"goathill.cavern3", &"goathill.cavern2", &"goathill.cavern1", &"goathill.cavern4", &"goathill.cavern1"]:
+	var shelf := view.geometry.find_child("KarstShelf", true, false) as MeshInstance3D
+	_check(shelf != null and shelf.mesh != null and shelf.mesh.get_surface_count() > 0 and shelf.get_parent_node_3d() in view.occlusion.roots,
+		"the overhanging limestone joins the local reveal around the walker")
+	if shelf != null:
+		var surface := shelf.material_override as ShaderMaterial
+		_check(surface != null and float(surface.get_shader_parameter("surface_roughness"))<0.6,
+			"the wet rock keeps its glints when the local reveal replaces its material")
+	await _check_slime(tree, map, view)
+	await _check_leeches(tree, map, view)
+	_check(await MapPlaces.drive_to_zone(tree, map, &"goathill.cavern2"), "into the chamber with the dripping sound")
+	await _check_drip(tree, map, view)
+	for zone: StringName in [&"goathill.cavern3", &"goathill.cavern2", &"goathill.cavern1", &"goathill.cavern4", &"goathill.cavern1"]:
 		_check(await MapPlaces.drive_to_zone(tree, map, zone), "walk the caves into " + String(zone))
 	_check(await MapPlaces.take_passage(tree, map, &"goathill.cavern1.west"), "out to the canyon again")
 	await _frames(tree, 4)
 	_check(session.active_map() == mountain and mountain.projected_view, "the mountain view comes back")
+
+
+func _check_drip(tree: SceneTree, map: WorldMapController, view: WorldVoxelView) -> void:
+	var pool := view.geometry.find_child("SeepPool", true, false) as MeshInstance3D
+	_check(pool != null and pool.mesh != null, "the dripping passage has a pool")
+	if pool == null:
+		return
+	var centre := Vector2(pool.global_position.x, pool.global_position.z)*VoxelMapGeometry.UNIT
+	var spot := MapPlaces.spot(map, &"goathill.cavern2", centre, 32.0)
+	_check(await MapPlaces.drive(tree, map, spot), "walk to the sound of the water")
+	for entry: Dictionary in view.geometry.ambience._drops:
+		if entry.get("pool") != pool.material_override:
+			continue
+		var drop: MeshInstance3D = entry["drop"]
+		var water: ShaderMaterial = entry["pool"]
+		for i: int in ceili(float(entry["period"])*60.0)+3:
+			var falling := drop.visible
+			await tree.process_frame
+			if falling and not drop.visible:
+				_check(drop.global_position.distance_to(pool.global_position)<0.01
+					and float(water.get_shader_parameter("impact"))<0.05, "the ripple begins at the drop's landing")
+				return
+	_check(false, "a drop reaches the pool in a full cycle")
+
+
+func _check_leeches(tree: SceneTree, map: WorldMapController, view: WorldVoxelView) -> void:
+	var leeches: Dictionary[StringName, Crawler] = {}
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		var actor: Node3D = view.actors.get(npc.character_id)
+		if npc.exists_in_map and actor != null and actor.get_child_count() > 0:
+			var figure := actor.get_child(0) as Crawler
+			if figure != null and figure.leech and not figure._segments.is_empty():
+				leeches[npc.character_id] = figure
+	_check(leeches.size() == 13, "the thirteen cave residents have rock leech bodies: %d" % leeches.size())
+	var target := map.runtime_body_for_spawn_point(&"goathill.cavern1.worm.1")
+	var other := map.runtime_body_for_spawn_point(&"goathill.cavern1.worm.2")
+	if target == null or other == null or not leeches.has(target.character_id) or not leeches.has(other.character_id):
+		_check(false, "both leeches by the entrance have living figures")
+		return
+	# Compare the heads in their own space, independent of the NPCs' places and facing.
+	var first := leeches[target.character_id]
+	var second := leeches[other.character_id]
+	var head := first._segments[0].position
+	var neighbour := second._segments[0].position
+	await _frames(tree, 10)
+	var stroke := first._segments[0].position - head
+	var beside := second._segments[0].position - neighbour
+	_check(not stroke.is_zero_approx() and not beside.is_zero_approx() and not stroke.is_equal_approx(beside),
+		"the two leeches at the entrance writhe out of step")
+	var approach := target.global_position.move_toward(MapPlaces.zone_centre(map, &"goathill.cavern1"), 40.0)
+	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"goathill.cavern1", approach, 24.0)), "walk up to a rock leech")
+	await _frames(tree, 24)
+	_check(first.proximity > second.proximity and first._segments[0].position.y > head.y,
+		"the nearer leech lifts its head as the walker approaches")
+	var middle := first._segments[first._segments.size()/2]
+	var at := view.camera.unproject_position(middle.global_position)
+	_check(view.pick_at(at) == target.character_id and view.labels[target.character_id].visible, "the moving body is named and pickable")
+	for left: bool in [true, false]:
+		view.set_view_side(left, true)
+		for end: Node3D in [first._sucker,first._segments.back()]:
+			var tip := view.camera.unproject_position(end.global_position)
+			_check(first.pick_distance(view.camera,tip)<0.01 and view.pick_at(tip)==target.character_id, "pick the head and tail from either side")
+	var raised := first._sucker.position.y
+	first.set_downed(true)
+	var resting := first._sucker.transform
+	first._process(0.2)
+	_check(resting.origin.y < raised and is_equal_approx(first._segments[0].position.y,Crawler.RINGS[0]*0.35)
+		and first._sucker.transform == resting, "a downed leech lowers its head and stays still")
+	first.set_downed(false)
+	_click(tree, at)
+	_check(map.hud().interaction_open() and map.selected_character_id() == target.character_id, "clicking the leech opens its inspection")
+	if map.hud().interaction_open():
+		map.hud().dismiss_current_panel()
+
+
+func _check_slime(tree: SceneTree, map: WorldMapController, view: WorldVoxelView) -> void:
+	var entrance := MapPlaces.zone_rect(map, &"goathill.cavern1")
+	for patch: MeshInstance3D in view.geometry.find_children("ViscousSlime", "MeshInstance3D", true, false):
+		var centre := Vector2(patch.global_position.x, patch.global_position.z)*VoxelMapGeometry.UNIT
+		if not entrance.has_point(centre):
+			continue
+		var film := patch.material_override as ShaderMaterial
+		_check(patch.mesh != null and patch.mesh.get_surface_count() > 0 and film != null, "the entrance slime has a visible skin")
+		if film == null:
+			return
+		var spot := MapPlaces.spot(map, &"goathill.cavern1", centre, 12.0)
+		await MapPlaces.drive(tree, map, spot)
+		await _frames(tree, 2)
+		var actual := map.player_body.global_position
+		_check(actual.distance_to(centre) < 16.0, "walk onto the slime at %s via %s, reached %s" % [centre,spot,actual])
+		var foot := map.player_body.global_position/VoxelMapGeometry.UNIT
+		_check(Vector2(film.get_shader_parameter("walker")).is_equal_approx(foot), "the slime yields under the walker's actual feet")
+		return
+	_check(false, "a patch of viscous slime lies in the entrance chamber")
 
 
 func _check_temple(tree: SceneTree, session: WorldSessionController) -> void:
@@ -266,9 +365,9 @@ func _check_access_and_saves(session: WorldSessionController, map: WorldMapContr
 	session.set_process(true)
 
 
-func _click(tree: SceneTree, button: Button) -> void:
+func _click(tree: SceneTree, at: Vector2) -> void:
 	var click := InputEventMouseButton.new()
-	click.position = button.get_global_rect().get_center()
+	click.position = at
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	tree.root.push_input(click, true)

@@ -596,7 +596,7 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 
 ## A drop falling from `height` onto the floor at a (local) point, every few seconds:
 ## water by default, or grit (`color`) trickling from loose rock.
-func drip(parent: Node3D, at: Vector3, height: float, color: String = "") -> void:
+func drip(parent: Node3D, at: Vector3, height: float, color: String = "", pool: ShaderMaterial = null) -> void:
 	if not _liquids.has(color):
 		var liquid := StandardMaterial3D.new()
 		liquid.albedo_color = Color("9fc3cc") if color.is_empty() else Color(color)
@@ -614,6 +614,12 @@ func drip(parent: Node3D, at: Vector3, height: float, color: String = "") -> voi
 	drop.mesh = mesh
 	drop.material_override = material
 	parent.add_child(drop)
+	if pool != null:
+		var phase := fposmod(parent.position.x*0.37+parent.position.z*0.71,1.0)
+		var flight := sqrt(2.0*maxf(0.01,height)/9.8)
+		_drops.append({"drop":drop,"pool":pool,"at":at,"height":height,"phase":phase,
+			"flight":flight,"period":flight+1.52+phase*1.05})
+		return
 	var ring := MeshInstance3D.new()
 	var flat := BoxMesh.new()
 	flat.size = Vector3(0.3,0.01,0.3)
@@ -915,6 +921,14 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		node.rotation = turn
 	for entry: Dictionary in _near["_drops"]:
 		var drop: MeshInstance3D = entry["drop"]
+		if entry.has("pool"):
+			var flight: float = entry["flight"]
+			var period: float = entry["period"]
+			var age := fposmod(clock+float(entry["phase"])*period,period)
+			drop.visible = age<flight
+			drop.position = entry["at"]+Vector3.UP*maxf(0.0,float(entry["height"])-4.9*age*age)
+			(entry["pool"] as ShaderMaterial).set_shader_parameter("impact",fposmod(age-flight,period))
+			continue
 		var ring: MeshInstance3D = entry["ring"]
 		var cycle: float = fposmod(clock/2.6+float(entry["phase"]),1.0)
 		var fall: float = clampf(cycle/0.35,0.0,1.0)
