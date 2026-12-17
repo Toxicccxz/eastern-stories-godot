@@ -588,8 +588,11 @@ func _cart(w: float, d: float) -> void:
 			s.tilted_box(wheel,Vector3(0,sin(a)*0.2,cos(a)*0.2),Vector3(0.04,0.4,0.04),"6a4c33",Vector3(-a,0,0))
 		s.box(wheel,Vector3.ZERO,Vector3(0.14,0.14,0.14),"3d3530")
 	var cargo: String = String(data.get("cargo","sacks"))
+	var packing := cargo == "sacks" and data.has("packer")
 	for i: int in 4:
 		var at := Vector3((i%2-0.5)*w*0.3,bed_y+0.05,(floori(i/2.0)-0.5)*d*0.42)
+		if packing and i < 2:
+			at.z = -d * 0.31 # Leave the packer a foothold between the sacks.
 		match cargo:
 			"sacks": s.shard(root,at+Vector3(0,0.24,0),Vector3(0.5,0.42,0.6),_pick(["b09a69","bdaa7b","a78f5d"]),i)
 			"crates":
@@ -612,7 +615,9 @@ func _cart(w: float, d: float) -> void:
 				_span(root,Vector3(side*w*0.33,bed_y,z),Vector3(side*w*0.21,bed_y+0.75,z),0.045,"cc9c55")
 			s.box(root,Vector3(0,bed_y+0.75,z),Vector3(w*0.46,0.045,0.048),"d6b275")
 			s.box(root,Vector3(-w*0.31,bed_y+0.2,z),Vector3(0.09,0.12,0.13),"a77940")
-	if cargo in ["crates","sacks"] and data.get("covered",false):
+	if packing:
+		_pack_cart(w, d, bed_y + 0.05)
+	elif cargo in ["crates","sacks"] and data.get("covered",false):
 		s.box(root,Vector3(0,bed_y+0.55,0),Vector3(w*0.66,0.08,d*0.86),String(data.get("tarp","6f6a52")))
 	if data.has("flag"):
 		var staff := Node3D.new()
@@ -635,6 +640,71 @@ func _cart(w: float, d: float) -> void:
 		cloth.add_child(title)
 		if ambience != null:
 			ambience.flutter(cloth,root.position.x)
+
+## A folded rug behind the trader, a striped cover being lashed over the front pair of sacks.
+func _pack_cart(w: float, d: float, floor_y: float) -> void:
+	var wool := String(data.get("tarp", "a43725"))
+	var trim := String(data.get("trim", "eeaf4d"))
+	var rug := Vector3(0, floor_y + 0.49, -d * 0.31)
+	for layer: int in 3:
+		s.box(root, rug + Vector3.UP * (0.073 * layer), Vector3(w * 0.57, 0.074, d * 0.14),
+			trim if layer == 1 else "275956")
+	for side: int in [-1, 1]:
+		s.box(root, rug + Vector3(side * w * 0.16, -0.14, 0), Vector3(0.055, 0.68, d * 0.15), "874b30")
+	var top := Vector3(0, floor_y + 0.48, d * 0.21)
+	s.box(root, top, Vector3(w * 0.59, 0.079, d * 0.24), wool)
+	s.box(root, top + Vector3(0, -0.155, d * 0.12), Vector3(w * 0.59, 0.38, 0.06), wool)
+	for band: int in 3:
+		var dye := "234749" if band == 1 else trim
+		s.box(root, top + Vector3(0, 0.041, d * (0.04 + band * 0.025)), Vector3(w * 0.59, 0.022, d * 0.021), dye)
+		s.box(root, top + Vector3(0, -0.08 - 0.068 * band, d * 0.12 + 0.031), Vector3(w * 0.59, 0.02, 0.02), dye)
+	for fringe: int in 9:
+		s.box(root, top + Vector3(w * 0.062 * (fringe - 4), -0.36, d * 0.12),
+			Vector3(0.061, 0.085 + 0.049 * (fringe % 2), 0.05), trim)
+	var knot := top + Vector3(0, 0.062, -d * 0.05)
+	s.box(root, knot, Vector3(w * 0.59, 0.052, 0.059), "dbac68")
+	s.box(root, knot, Vector3(0.141, 0.104, 0.109), "f6d489")
+	for side: int in [-1, 1]:
+		_span(root, knot + Vector3.RIGHT * (side * w * 0.29),
+			Vector3(side * w * 0.35, floor_y, knot.z), 0.055, "c09154")
+	var packer := CartPacker.new()
+	packer.name = "CartPacker"
+	packer.configure(data["packer"])
+	packer.air = ambience
+	packer.centre = root.position + Vector3.UP * (floor_y + 1.0)
+	packer.delay = Shapes.spot_rng(root.position).randf_range(0.1, 3.8)
+	packer.position = Vector3(0, floor_y, -d * 0.046)
+	packer.knot = knot - packer.position
+	root.add_child(packer)
+
+
+class CartPacker extends Bystander:
+	var knot: Vector3
+	var cords: Array[Node3D] = []
+
+	func _prop() -> void:
+		for i: int in 2:
+			var cord := Node3D.new()
+			add_child(cord)
+			_held(cord, Vector3.ZERO, Vector3(0.05, 0.05, 1), "f5ce80")
+			cords.append(cord)
+
+	func _work() -> void:
+		# Reach down, cinch twice and glance up the street with the ends still in hand.
+		var t := fposmod(clock + 0.58 * sin(0.83 * clock), 7.2)
+		var bend := smoothstep(0.0, 1.32, t) - smoothstep(3.15, 4.55, t)
+		var tug := smoothstep(1.5, 1.93, t) - smoothstep(2.07, 2.79, t) \
+			+ smoothstep(2.86, 3.22, t) - smoothstep(3.42, 4.32, t)
+		var glance := smoothstep(4.51, 5.38, t) - smoothstep(6.15, 7.16, t)
+		torso.rotation = Vector3(0.12 + 0.82 * bend - 0.47 * tug, 0.77 * glance, 0.07 * tug)
+		var hip := Vector3.UP * 0.59
+		torso.position = hip - torso.basis * hip + Vector3.UP * _breath()
+		for i: int in 2:
+			arms[i].rotation = Vector3(-0.67 - 0.64 * bend - 0.39 * tug, 0, (1 - 2 * i) * (0.71 * bend - 1.02 * tug))
+			var line := to_local(hand(i)) - knot
+			var axis := Basis.looking_at(line, Vector3.RIGHT).scaled_local(Vector3(1, 1, line.length()))
+			cords[i].transform = Transform3D(axis, knot + line * 0.5)
+
 
 ## 车马行的车 (native; DECISIONS「车马行」): a two-wheeled cart under an arched oilcloth hood, a
 ## curtain hung at its back, a horse in its shafts at +z along the box's long axis, a pennant
@@ -843,10 +913,60 @@ func _tea_basket() -> void:
 	s.box(root,Vector3(0,0.5,0),Vector3(0.32,0.08,0.32),"6f9a4e")
 	s.tilted_box(root,Vector3(0,0.6,0.2),Vector3(0.3,0.04,0.04),"8a7044",Vector3(0.6,0,0))
 
-## 晾晒架: round bamboo trays of tea (or herbs) drying on a tiered rack.
+## 羊皮: each colour is a fleece pegged up to air, hanging by the two front legs.
+func _pelt_rack(w: float, d: float, wood: String, pelts: Array) -> void:
+	const RAIL := 1.86
+	for x: float in [-w*0.45,w*0.45]:
+		s.box(root,Vector3(x,1,0),Vector3(0.11,2,0.12),wood)
+		s.box(root,Vector3(x,0.075,0),Vector3(0.158,0.15,d*0.88),wood)
+		for side: float in [-1.0,1.0]:
+			s.tilted_box(root,Vector3(x,0.33,side*d*0.15),Vector3(0.07,0.62,0.07),"955935",Vector3(-side*0.48,0,0))
+		for y: float in [RAIL-0.12,RAIL+0.09]:
+			s.box(root,Vector3(x,y,0),Vector3(0.14,0.045,0.144),"c89551")
+	s.box(root,Vector3(0,RAIL,0.078),Vector3(w,0.094,0.122),"965933")
+	var stride := w*0.8/pelts.size()
+	for i: int in pelts.size():
+		var skin := Node3D.new()
+		skin.name = "Fleece%d" % i
+		skin.position = Vector3((i+0.5-pelts.size()*0.5)*stride,RAIL,0.078)
+		skin.scale = Vector3(stride,1.0-i%2*0.12,1.0)
+		root.add_child(skin)
+		_sheepskin(skin,String(pelts[i]))
+		if ambience != null:
+			ambience.sway(skin,root.position.z+i*1.72,0.055 if i%2 else 0.037)
+
+
+func _sheepskin(skin: Node3D, wool: String) -> void:
+	var shade := Color(wool).darkened(0.19).to_html(false)
+	var tip := Color(wool).lightened(0.15).to_html(false)
+	for side: float in [-1.0,1.0]:
+		var x := side*0.367
+		s.box(skin,Vector3(x,0,0),Vector3(0.055,0.142,0.164),"e7b66c")
+		s.box(skin,Vector3(x,-0.156,0.062),Vector3(0.046,0.25,0.046),"cb8d46")
+		s.box(skin,Vector3(x,-0.26,0.064),Vector3(0.14,0.085,0.13),"61371f")
+		s.tilted_box(skin,Vector3(side*0.32,-0.406,0.039),Vector3(0.165,0.316,0.115),wool,Vector3(0,0,-side*0.39))
+		s.tilted_box(skin,Vector3(side*0.323,-1.41,0.036),Vector3(0.154,0.375,0.107),shade,Vector3(0,0,side*0.31))
+	# Broad shoulders, a pinch at the waist and two ragged hind shanks.
+	var widths: Array[float] = [0.34,0.61,0.838,0.756,0.68,0.735,0.8,0.581,0.218]
+	for row: int in widths.size():
+		var p := Vector3(0,-0.362-row*0.123,0.04)
+		s.box(skin,p,Vector3(widths[row],0.127,0.1),shade)
+		s.box(skin,p+Vector3.BACK*0.058,Vector3(widths[row]*0.86,0.13,0.06),wool)
+		for side: float in [-1.0,1.0]:
+			var tuft := p+Vector3(side*widths[row]*0.422,-0.036,0.081+row%2*0.012)
+			s.box(skin,tuft,Vector3(0.13,0.136,0.093),tip if row%3==int(side>0) else wool)
+	for i: int in 7:
+		var x := 0.087 if i%2 else -0.051
+		s.box(skin,Vector3(x,-0.51-i*0.123,0.128),Vector3(0.142,0.154,0.06),tip if i%3==0 else wool)
+
+## 晾晒架: a furrier's rack or round bamboo trays of tea (or herbs) on tiers.
 func _drying_rack(w: float, d: float) -> void:
 	var tiers: int = int(data.get("tiers",3))
 	var wood: String = String(data.get("wood","8a7044"))
+	var pelts: Array = data.get("pelts",[])
+	if not pelts.is_empty():
+		_pelt_rack(w,d,wood,pelts)
+		return
 	var trays := bool(data.get("trays",false))
 	var height := tiers*0.46+0.18 if trays else 0.5+tiers*0.48
 	for x: float in [-w/2+0.06,w/2-0.06]:
@@ -1397,8 +1517,35 @@ func _cloth_roof(w: float, d: float) -> void:
 ## 石料: blocks cut at the quarry, stacked in courses that do not quite line up (切割整齐 means
 ## squared, not new: arrises chipped, some weathered and mossed from lying long), a few set
 ## aside on edge, chips and dust round the foot (`rows` high, `colors`, `moss`).
+## A pair of 抱鼓石. Step the round face in narrow courses and pick out
+## the raised whorl, the two rings of studs and a hand-polished top.
+func _drum_stone(span: float, stones: Array) -> void:
+	var dark := String(stones[2])
+	var rim := Color(String(stones[1])).lightened(0.31).to_html(false)
+	s.box(root,Vector3(0,0.105,0),Vector3(span,0.21,span),dark)
+	s.box(root,Vector3(0,0.24,0),Vector3(span*0.87,0.08,span*0.92),rim)
+	s.box(root,Vector3(0,0.39,0),Vector3(span*0.78,0.24,span*0.74),stones[0])
+	var step := span/11.0
+	for j: int in range(-5,6):
+		var radius := floorf(sqrt(29.0-j*j))
+		var at := Vector3(0,0.91+j*step,0)
+		s.box(root,at,Vector3(0.66*span,step,(radius*2+1)*step),stones[1] if j<4 else rim+":gloss")
+		for side: float in [-1.0,1.0]:
+			var face := at+Vector3(side*span*0.342,0,0)
+			s.box(root,face,Vector3(0.09,step,(radius*2+1)*step),dark)
+			if absi(j)<5:
+				s.box(root,face+Vector3(side*0.05,0,0),Vector3(0.05,step,(radius*2-1)*step),stones[1])
+			for z: int in range(-4,5):
+				var r2 := z*z+j*j
+				if r2 in [0,4,5,16,17,20]:
+					s.box(root,face+Vector3(0.085*side,0,z*step),Vector3(0.05,step,step),rim if r2>6 or r2==0 else stones[0])
+
+
 func _stone_blocks(w: float, d: float) -> void:
 	var stones: Array = _colors("colors",["8b8d80","96978a","7f8276","a19f90","888a7c"])
+	if data.get("drum",false):
+		_drum_stone(minf(w,d),stones)
+		return
 	var moss: String = String(data.get("moss","5d7446"))
 	var rows: int = int(data.get("rows",2))
 	var block := Vector3(0.62,0.4,0.46)

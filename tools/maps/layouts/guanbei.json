@@ -569,7 +569,15 @@
             "a caravan's camels kneeling in the yard",
             {
               "look": {
-                "kind": "camel"
+                "kind": "camel",
+                "coat": "db9f59",
+                "wool": "814022",
+                "cloth": "ac3422",
+                "load": true,
+                "kneeling": true,
+                "livestock": {
+                  "halter": "2f8589"
+                }
               }
             }
           ],
@@ -582,7 +590,15 @@
             {
               "look": {
                 "kind": "camel",
-                "rotation": 180
+                "rotation": 180,
+                "coat": "a95e33",
+                "wool": "562e22",
+                "cloth": "246978",
+                "load": true,
+                "kneeling": true,
+                "livestock": {
+                  "halter": "d89032"
+                }
               }
             }
           ],
@@ -652,7 +668,28 @@
             {
               "look": {
                 "kind": "cart",
-                "cargo": "sacks"
+                "cargo": "sacks",
+                "colors": [
+                  "75402b",
+                  "995732",
+                  "512d22"
+                ],
+                "tarp": "a43725",
+                "trim": "eeaf4d",
+                "packer": {
+                  "coat": "21676b",
+                  "pants": "4a3130",
+                  "skin": "b96f43",
+                  "accent": "e2a443",
+                  "hair_style": "short",
+                  "waist": "sash",
+                  "beard": "full",
+                  "headwear": "headscarf",
+                  "headwear_color": "e9b954",
+                  "extras": [
+                    "bracers"
+                  ]
+                }
               }
             }
           ],
@@ -670,7 +707,8 @@
                   "8a8278",
                   "9a9288",
                   "7a7268"
-                ]
+                ],
+                "drum": true
               }
             }
           ],
@@ -687,7 +725,8 @@
                   "8a8278",
                   "9a9288",
                   "7a7268"
-                ]
+                ],
+                "drum": true
               }
             }
           ],
@@ -725,7 +764,8 @@
             "the smith's anvil before his door",
             {
               "look": {
-                "kind": "whetstone"
+                "kind": "anvil",
+                "horseshoe": true
               }
             }
           ],
@@ -752,7 +792,11 @@
             {
               "look": {
                 "kind": "saw_horse",
-                "rotation": 90
+                "rotation": 90,
+                "saddles": [
+                  "ad2823"
+                ],
+                "leather": "773521"
               }
             }
           ],
@@ -766,7 +810,12 @@
             {
               "look": {
                 "kind": "drying_rack",
-                "rotation": 90
+                "rotation": 90,
+                "pelts": [
+                  "f9e2b5",
+                  "a35f39"
+                ],
+                "wood": "703e24"
               }
             }
           ],
@@ -779,8 +828,13 @@
             "the saddler's saddles on a trestle",
             {
               "look": {
-                "kind": "sacks",
-                "rotation": 90
+                "kind": "saw_horse",
+                "rotation": 90,
+                "saddles": [
+                  "147a81",
+                  "cc5931"
+                ],
+                "leather": "572923"
               }
             }
           ]

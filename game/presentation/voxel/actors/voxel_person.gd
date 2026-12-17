@@ -219,6 +219,11 @@ var _towel: Node3D
 var _dipper: Dipper
 var _basket: Node3D
 var _sprig: Node3D
+
+const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
+var irons: Array[HotIron] = []
+var _sledge: Node3D
+var _downswing := false
 var _welcome: float = 0.0
 var _s: Shapes
 var _legs_k: float = 1.0
@@ -563,6 +568,14 @@ func _draw_prop(prop: String) -> void:
 			_tilted(torso, centre, Vector3(0.32, 0.4, 0.06), _hex("prop_color", "8a5a32"), Vector3(0, 0, -0.5))
 			_tilted(torso, centre + Vector3(sin(0.5), cos(0.5), 0)*0.38, Vector3(0.05, 0.36, 0.05), wood, Vector3(0, 0, -0.5))
 		"hammer":
+			if not irons.is_empty():
+				_sledge = Node3D.new()
+				hand.add_child(_sledge)
+				_sledge.position = grip
+				_held(_sledge, Vector3(0, -0.4, 0), Vector3(0.066, 1.31, 0.066), wood)
+				_held(_sledge, Vector3(0, -1.04, 0), Vector3(0.16, 0.18, 0.36), "343240")
+				_held(_sledge, Vector3(0, -1.04, -0.18), Vector3(0.16, 0.16, 0.056), "bcb0a0")
+				return
 			# Carried at the side, the head hanging below the hand.
 			_held(hand, grip + Vector3(0, -0.14, 0.04), Vector3(0.05, 0.34, 0.05), wood)
 			_held(hand, grip + Vector3(0, -0.32, 0.04), Vector3(0.1, 0.1, 0.22), _hex("prop_color", "4a4a50"))
@@ -771,6 +784,11 @@ func _process(delta: float) -> void:
 	if not stone.is_empty():
 		return
 	clock += delta
+	if _sledge != null:
+		_sledge.rotation.x = -1.17
+		_sledge.position.y = -0.45 * _torso_k
+		if not working or not at_ease or walking or fighting:
+			_downswing = false
 	pace += delta * (10.5 if walking else 1.0)
 	_weary = move_toward(_weary, weary, delta*1.5)
 	# The frame's pose first, then only what differs from the one shown is written: a part
@@ -1027,6 +1045,37 @@ static func _place(part: Node3D, angles: Vector3, y: float) -> void:
 		part.position.y = y
 
 
+## Work only within the reach of the long hammer. A customer interrupts
+## the stroke. No hit is owed afterwards, even partway through a cycle.
+func _forge(t: float) -> void:
+	for iron: HotIron in irons:
+		if not is_instance_valid(iron) or not iron.is_visible_in_tree():
+			continue
+		var target := to_local(iron.global_position)
+		if target.z < 0.65 or absf(target.x) > 0.92 or target.z > 2.0:
+			continue
+		var progress := smoothstep(0.51, 0.68, t) - smoothstep(0.72, 1.0, t)
+		torso.rotation.x = 0.045 + 0.12 * progress
+		# The bottom face, not the middle of the head, meets the iron.
+		# Choke up on the handle a little if the smith steps closer.
+		var aim := torso.to_local(iron.global_position + Vector3.UP * 0.19) - arms[0].position
+		_sledge.position.y = clampf(1.04 - aim.length(), -0.65, -0.18)
+		var yaw := atan2(aim.x, aim.z)
+		var pitch := -acos(clampf(-aim.normalized().y, -1.0, 1.0))
+		arms[0].rotation = Vector3(pitch - 1.18 * (1.0 - progress), yaw, 0)
+		arms[1].rotation.x = -0.92 - 0.32 * progress
+		_sledge.rotation.x = 0.0
+		if t < 0.6:
+			_downswing = true
+		elif t >= 0.67 and _downswing:
+			_downswing = false
+			var face := _sledge.to_global(Vector3(0, -1.04, -0.21))
+			if t < 0.82 and face.distance_to(iron.global_position) < 0.165:
+				iron.strike()
+		return
+	_downswing = false
+
+
 ## One moment `t` (0..1) of the gesture's round: arms (0 holds the tool) and the lean of the body.
 ## Arms turn forward and up with a negative x.
 func _gesture(act: String, t: float) -> void:
@@ -1042,6 +1091,19 @@ func _gesture(act: String, t: float) -> void:
 			arms[1].rotation.x = swing*0.9
 			torso.rotation.x = 0.14 if t >= 0.6 else 0.03
 		"hammer":
+			if _sledge != null:
+				# Two quick blows, a slower one, then a pause to inspect the shoe.
+				var cycle := fmod(clock + _idle_offset, 3.85)
+				if cycle < 0.87:
+					_forge(cycle / 0.87)
+				elif cycle < 1.6:
+					_forge((cycle - 0.87) / 0.73)
+				elif cycle < 2.8:
+					_forge((cycle - 1.6) / 1.2)
+				else:
+					_downswing = false
+					arms[0].rotation.x = -0.19
+				return
 			# One arm up and down on the anvil, the other steadying the work.
 			var strike: float = lerpf(-2.0, -0.5, smoothstep(0.55, 0.7, t)) if t < 0.7 else lerpf(-0.5, -2.0, smoothstep(0.7, 1.0, t))
 			arms[0].rotation.x = strike
@@ -1136,6 +1198,8 @@ func strike_edge() -> Array:
 		return [_weapon, Vector3(0, 0, float(along[0])), Vector3(0, 0, float(along[1]))]
 	var held: String = _word("prop", "none")
 	if armed.is_empty() and OWN_EDGE.has(held) and arms.size() == 2:
+		if _sledge != null:
+			return [_sledge, Vector3(0, -0.78, 0), Vector3(0, -1.13, 0)]
 		var grip := Vector3(0, -0.45*_torso_k, 0.04)
 		return [arms[_lead], grip + (OWN_EDGE[held][0] as Vector3), grip + (OWN_EDGE[held][1] as Vector3)]
 	return []
