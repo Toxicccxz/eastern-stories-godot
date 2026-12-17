@@ -26,7 +26,7 @@ const HAIR_STYLES: Array[String] = ["topknot", "ponytail", "double_bun", "long",
 const HEADWEAR: Array[String] = ["none", "straw_hat", "cloth_cap", "headscarf", "crown", "official_cap", "helmet"]
 const BEARDS: Array[String] = ["none", "moustache", "chin_three", "full", "long"]
 const WAISTS: Array[String] = ["belt", "sash", "apron", "none"]
-const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "pick", "broom", "rod", "barrow"]
+const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "pick", "broom", "rod", "barrow"]
 ## The tool a gesture (NpcLifeBook.GESTURES, DECISIONS「街上的人会动」) puts in a hand that holds
 ## nothing by its look.
 const GESTURE_TOOLS: Dictionary[String, String] = {
@@ -34,7 +34,7 @@ const GESTURE_TOOLS: Dictionary[String, String] = {
 }
 ## What the look carries in its hand (the rest hang at the waist or ride on the back, leaving the
 ## hand free for a gesture's tool).
-const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "pick", "broom", "rod", "barrow"]
+const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "pick", "broom", "rod", "barrow"]
 ## Seconds one round of a gesture takes.
 const GESTURE_SECONDS: Dictionary[String, float] = {
 	"hoe": 1.9, "pick": 1.7, "chop": 1.4, "hammer": 1.0, "sweep": 1.6, "fish": 5.0, "drill": 1.3,
@@ -216,6 +216,7 @@ var drawn: PackedStringArray = []
 var costume: Costume
 var _idle_offset: float = 0.0
 var _towel: Node3D
+var _dipper: Dipper
 var _welcome: float = 0.0
 var _s: Shapes
 var _legs_k: float = 1.0
@@ -576,6 +577,20 @@ func _draw_prop(prop: String) -> void:
 			# A woodcutter's axe at the side, the blade below the hand, its edge forward.
 			_held(hand, grip + Vector3(0, -0.16, 0.04), Vector3(0.05, 0.4, 0.05), wood)
 			_held(hand, grip + Vector3(0, -0.32, 0.13), Vector3(0.04, 0.15, 0.16), _hex("prop_color", "8a8f94"))
+		"dipper":
+			_dipper = Dipper.new()
+			hand.add_child(_dipper)
+			_dipper.position = grip
+			# A bamboo handle lashed to a hollow half-gourd.
+			var shell := _hex("prop_color", "d79643")
+			_held(_dipper, Vector3(0, 0, 0.09), Vector3(0.046, 0.053, 0.39), "c19150")
+			_held(_dipper, Vector3(0, 0, 0.17), Vector3(0.058, 0.064, 0.052), "833823")
+			_held(_dipper, Vector3(0, -0.071, 0.367), Vector3(0.207, 0.063, 0.236), "9b5826")
+			_held(_dipper, Vector3(0, -0.011, 0.368), Vector3(0.266, 0.092, 0.306), shell)
+			_held(_dipper, Vector3(0, 0.041, 0.369), Vector3(0.288, 0.037, 0.327), "f2c577")
+			_held(_dipper, Vector3(0, 0.058, 0.37), Vector3(0.226, 0.016, 0.272), "83bac4")
+			frame.add_child(_dipper.drops)
+			_dipper.drops.material_override = _s.material("8ec6d5:glow")
 		"hoe", "pick", "broom":
 			# A long-handled tool hanging from the hand to the ground: its head forward (锄头, 镐)
 			# or a brush of twigs across (扫帚).
@@ -764,6 +779,10 @@ func _process(delta: float) -> void:
 		_towel.visible = available and working
 		var greeting := available and not working
 		_welcome = move_toward(_welcome,1.0 if greeting else 0.0,delta*4.0)
+	if _dipper != null:
+		_dipper.advance(delta, gesture == "hoe" and working and at_ease and not walking and not fighting
+			and stance == 0.0 and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0
+			and staged_amount == 0.0 and showing.is_empty())
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
 		_tremble()
@@ -810,8 +829,60 @@ func _process(delta: float) -> void:
 		torso.position.y = rise - sink
 	_tremble()
 	_blink()
-	if gesturing:
+	if _dipper != null and _dipper.elapsed > 0.0:
+		_dipper.water(torso, arms)
+	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## A gardener with a dipper tends the plants at each stop. Travel and attention
+## interrupt the pour, so the next stop always starts with an upright bowl.
+class Dipper extends Node3D:
+	var drops := MultiMeshInstance3D.new()
+	var elapsed := 0.0
+
+	func _init() -> void:
+		drops.name = "WaterDrops"
+		drops.visible = false
+		drops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		var bead := BoxMesh.new()
+		bead.size = Vector3(0.05, 0.074, 0.05)
+		batch.mesh = bead
+		batch.instance_count = 5
+		drops.multimesh = batch
+
+	func advance(delta: float, tending: bool) -> void:
+		if tending:
+			elapsed += delta
+		elif elapsed > 0.0:
+			elapsed = 0.0
+			rotation.x = 0.0
+			drops.visible = false
+
+	func water(body: Node3D, hands: Array[Node3D]) -> void:
+		var t := fmod(elapsed, 2.86)
+		var lean := smoothstep(0.0, 0.81, t) * (1.0 - smoothstep(1.68, 2.43, t))
+		var tip := smoothstep(0.62, 0.94, t) * (1.0 - smoothstep(1.57, 1.89, t))
+		# Swing the bowl across the body to pour beside the water source.
+		body.rotation = Vector3(0.22, 0.84 + 0.16 * sin(elapsed * 2.2), 0) * lean
+		hands[0].rotation = Vector3(-1.16, 0.74, 0) * lean
+		hands[1].rotation = Vector3(-0.43, 0, 0.2) * lean
+		# Counter the forearm's lift, then tip the bowl over the roots.
+		rotation.x = 0.94 * lean + 0.49 * tip
+		var lip := body.transform * hands[0].transform * transform * Vector3(0, 0.059, 0.537)
+		var count := 0
+		for i: int in 12:
+			var age := (t - 0.87 - i * 0.066) / 0.31
+			if age < 0.0 or age >= 1.0:
+				continue
+			var at := lip + body.basis.z * (0.159 * age) + body.basis.x * (0.063 * sin(i * 4.1) * age)
+			at.y = lerpf(lip.y, 0.052, age * age)
+			drops.multimesh.set_instance_transform(count, Transform3D(Basis.IDENTITY, at))
+			count += 1
+		drops.multimesh.visible_instance_count = count
+		drops.visible = count > 0
 
 
 ## Where a plain-figure point of the head is on this body, in the torso's space (what is bound

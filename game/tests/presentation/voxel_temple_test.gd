@@ -177,14 +177,26 @@ func _check_grounds(map: WorldMapController) -> void:
 	_check(kinds.count("pavilion_post") >= 12 and kinds.count("pavilion_roof") >= 3, "the walkways (回廊) round the courtyard: vermilion columns under their eaves")
 	_check(kinds.count("compound_wall") >= 10 and "gateway" in kinds, "the old wall round 灵心观 and its 山门 from inside")
 	var dragons: int = 0
+	var ribbons := 0
 	for node: Node in map.get_node("Furnishings").get_children():
 		var look: Dictionary = node.get_meta("look")
+		if look["kind"]=="censer":
+			_check(look.get("open_bowl",false) and look.get("trigrams",false), "incense burns inside the octagonal stone surround")
+		if look.get("species")=="mountain_pine" and look.get("layered",false) and not look.get("ties",[]).is_empty():
+			ribbons += 1
 		dragons += 1 if look["kind"] == "column" and look.has("dragon") else 0
+	_check(ribbons==3, "votive strips on the three existing pines")
+	_check_watering(view)
 	_check(dragons == 2, "square.c: 狮子的两侧立著两根雕著龙纹的石柱")
 	var arches: bool = false
 	var library: bool = false
 	var locked: bool = false
 	for building: Dictionary in view.layout.get("buildings", []):
+		var doors_to: Array = building.get("portals",[])
+		if "temple.square.north" in doors_to:
+			_check(building.get("roof_tiles")=="double_glaze" and building.get("stepped_tiles",false), "two courses of eaves over the main hall")
+		if "temple.road2.enter" in doors_to:
+			_check(building.get("roof_tiles")=="glazed_pan" and building.has("skirt"), "the library keeps a second wooden storey and its own tiled crown")
 		arches = arches or (building.get("arches", []) as Array).size() == 2 and "temple.square.north" in building.get("portals", [])
 		var sign: Dictionary = building.get("signboard", {})
 		library = library or sign.get("text", "") == "藏经楼" and String(sign.get("board", "")).begins_with("2f6a8a") and building.has("skirt") and building.get("doorway", "") == "shut"
@@ -371,6 +383,33 @@ func _kinds(view: WorldVoxelView) -> Array[String]:
 		for node: Node in furnishings.get_children():
 			result.append(String((node.get_meta("look") as Dictionary)["kind"]))
 	return result
+
+
+## Use the map's own gardener look. Moving or attending to a visitor cuts the pour short,
+## and the gardener must tip the bowl again before there is another stream.
+func _check_watering(view: WorldVoxelView) -> void:
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
+	var gardener := Person.new()
+	gardener.configure(view.layout["actors"]["temple.npc.little_taoist2"])
+	gardener.activity("hoe","stand")
+	view.add_child(gardener)
+	var beads := gardener.get_node_or_null("Frame/WaterDrops") as MultiMeshInstance3D
+	_check(beads!=null, "玄和 has a water dipper")
+	if beads!=null:
+		gardener._process(1.2)
+		_check(beads.visible and beads.multimesh.visible_instance_count in [4,5], "individual drops leave the tipped bowl")
+		gardener.working = false
+		gardener._process(0.016)
+		_check(not beads.visible, "the stream stops when work stops")
+		gardener.working = true
+		gardener._process(0.2)
+		_check(not beads.visible, "no water until the next tip")
+		gardener._process(1.0)
+		_check(beads.visible, "the next pour starts")
+		gardener.walking = true
+		gardener._process(0.016)
+		_check(not beads.visible, "no watering while walking")
+	gardener.free()
 
 
 func _frames(tree: SceneTree, count: int) -> void:

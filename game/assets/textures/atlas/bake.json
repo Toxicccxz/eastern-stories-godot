@@ -2218,86 +2218,86 @@
   },
   "temple.grounds": {
    "anchor": [
-    149.0,
-    109.2
+    152.0,
+    111.2
    ],
    "pins": {
     "door:temple.book_room1_house": [
-     233.4,
-     52.6
+     236.4,
+     54.6
     ],
     "door:temple.mountain": [
-     40.1,
-     175.6
+     43.1,
+     177.6
     ],
     "door:temple.restroom1_house": [
-     183.9,
-     133.2
+     186.9,
+     135.2
     ],
     "door:temple.restroom2_house": [
-     209.4,
-     116.5
+     212.4,
+     118.5
     ],
     "door:temple.temple1_house": [
-     77.9,
-     119.3
+     80.9,
+     121.3
     ],
     "door:temple.temple2_house": [
-     176.9,
-     85.9
+     179.9,
+     87.9
     ],
     "door:temple.trainroom_house": [
-     145.8,
-     65.6
+     148.8,
+     67.6
     ],
     "zone:temple.corridor1": [
-     133.7,
-     155.9
+     136.7,
+     157.9
     ],
     "zone:temple.corridor2": [
-     70.1,
-     114.2
+     73.1,
+     116.2
     ],
     "zone:temple.corridor3": [
-     200.9,
-     111.9
+     203.9,
+     113.9
     ],
     "zone:temple.corridor4": [
-     137.3,
-     70.2
+     140.3,
+     72.2
     ],
     "zone:temple.corridor5": [
-     169.1,
-     91.0
+     172.1,
+     93.0
     ],
     "zone:temple.corridor6": [
-     105.5,
-     91.0
+     108.5,
+     93.0
     ],
     "zone:temple.corridor7": [
-     169.1,
-     132.7
+     172.1,
+     134.7
     ],
     "zone:temple.inneryard": [
-     137.3,
-     111.9
+     140.3,
+     113.9
     ],
     "zone:temple.road1": [
-     225.7,
-     95.7
+     228.7,
+     97.7
     ],
     "zone:temple.road2": [
-     231.3,
-     64.2
+     234.3,
+     66.2
     ],
     "zone:temple.square": [
-     59.5,
-     162.8
+     62.5,
+     164.8
     ]
    },
    "size": [
-    292,
-    213
+    298,
+    215
    ]
   },
   "temple.mountain": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "808c5326425e919c017ee1a43f14d7610ce6f9512c6327ce6adbf942473288fc",
+ "fingerprint": "67a1e662357dd4bbe6f856f4842ad01034197774b9ebcfdb307014b5c7a0e0ec",
  "frame": [
   -769.1,
   14.6,
@@ -2606,7 +2606,7 @@
   "oldpine": "8fe979f08184c4112fa92842cde8ef7dd6a9033097614b75ac9c3ebf1f5d5f5d",
   "sanyen": "eea0cf4c10faca8b99c7a46392be9460b53157dca7c334697277a7a5f6adb473",
   "snow": "bd29fedb17f2b5b9945699f6136cd5cc4fd6dbf4a6807468b1bfb53261e3f72e",
-  "temple": "d1751c3f4d2647722a10a98cef766ae52eab064e4bc3b4b45dd31ce61f3d8643",
+  "temple": "88f73fb7bd414b1a00599762a180eadf9315572abfce38738c566e9fb666336d",
   "village": "28acfa30ea7bcef568f367c44334aaf4722785fdad6dd7d26a1e993446afe7d4",
   "waterfog": "25aff5987fead7776e8b1e7c22dc0c2fa23fbf68baab56e8e845c35a514ab892"
  },

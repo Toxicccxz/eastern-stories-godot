@@ -556,6 +556,36 @@ func _compound_wall(w: float, d: float) -> void:
 		for side: float in [-1.0,1.0]:
 			s.box(root,_place(along_x,t,height+0.08,side*thick*0.42),_along(along_x,0.38,0.12,thick*0.62),tint.lightened(((i*5)%3)*0.035).to_html(false))
 	s.box(root,_place(along_x,0,height+0.22,0),_along(along_x,length+0.36,0.14,0.18),tint.darkened(0.12).to_html(false))
+	if data.has("ivy"):
+		_wall_ivy(along_x,length,thick,height,vary,data["ivy"])
+
+## Small patches spread along the coping and trail down either side.
+func _wall_ivy(along_x: bool, length: float, thick: float, h: float, vary: RandomNumberGenerator, leaves: Array) -> void:
+	if leaves.is_empty() or length<2.0:
+		return
+	var clumps := ceili(length/6.8)
+	for k: int in clumps:
+		var centre := length*((k+vary.randf_range(0.24,0.76))/clumps-0.5)
+		var span := minf(length*0.18,vary.randf_range(0.54,1.14))
+		for i: int in range(-4,5):
+			var fraction := i/4.0
+			var t := centre+fraction*span
+			var side := 1.0 if i%2 else -1.0
+			var reach := (1.0-0.69*absf(fraction))*vary.randf_range(0.61,1.0)
+			var lean := vary.randf_range(-0.48,0.48)
+			var p := _place(along_x,t,h+0.29,0.09*side)
+			s.box(root,p,_along(along_x,0.35,0.18,0.44),leaves[vary.randi()%leaves.size()])
+			var count := ceili(h*reach/0.155)
+			for j: int in count:
+				var y := h+0.19-j*0.155
+				var u := t+lean*j/count+0.052*sin(j*1.35+i)
+				var front := side*(thick*0.51+0.06+maxf(y-h+0.13,0.0)*0.4)
+				s.box(root,_place(along_x,u,y,front),_along(along_x,0.12,0.18,0.056),"46532b")
+				var leaf := vary.randf_range(0.18,0.33)*(1.0-0.39*j/count)
+				var angle := -0.43 if j%2 else 0.43
+				var at := _place(along_x,u+angle*leaf,y,front+side*0.069)
+				var turn := Vector3(0.45*side,angle,angle) if along_x else Vector3(angle,angle,-0.45*side)
+				s.tilted_box(root,at,_along(along_x,leaf,leaf*0.88,0.11),leaves[vary.randi()%leaves.size()],turn)
 
 ## 横跨道路的高台 (dragon_temple.c: 火龙将军的神像立在横跨道路的一个高台上, 往来的行人都从火龙将军
 ## 的脚底走过): a stone deck the size of the box, raised by its `elevation` (set on the prop),
@@ -1234,6 +1264,10 @@ func _stele(w: float, d: float) -> void:
 ## stepped up to a knob and pierced for the smoke, the embers glowing inside, incense smoke
 ## curling up from it.
 func _censer(w: float) -> void:
+	if data.get("open_bowl",false):
+		const Burners = preload("res://presentation/voxel/props/voxel_burners.gd")
+		Burners.open_bowl(s,root,ambience,data,w)
+		return
 	var bronze: Array = _colors("colors",["5d5440","706549","4a4434"])
 	s.box(root,Vector3(0,0.12,0),Vector3(w*0.98,0.24,w*0.98),String(data.get("base","a8a598")))
 	for leg: int in 3:

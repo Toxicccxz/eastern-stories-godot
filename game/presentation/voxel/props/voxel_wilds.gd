@@ -473,6 +473,9 @@ func _local(at: Array) -> Vector3:
 ## A trodden goat path: worn dirt and hoof-scuffed grit along `points` (pixels).
 func _trail() -> void:
 	var points: Array = data.get("points",[])
+	if data.has("stepping_stones"):
+		_stepping_stones(points,data["stepping_stones"])
+		return
 	var color: String = String(data.get("color","a99169"))
 	if data.get("ruts",false):
 		_cart_ruts(points,Color(color))
@@ -486,6 +489,36 @@ func _trail() -> void:
 			s.shard(root,at,Vector3(0.34,0.015,0.24),color,rng.randi(),atan2(b.x-a.x,b.z-a.z))
 			if rng.randf()<0.35:
 				s.box(root,at+Vector3(rng.randf_range(-0.1,0.1),0.012,rng.randf_range(-0.1,0.1)),Vector3(0.05,0.012,0.06),"6f5f48")
+
+## Low garden flags with chipped shoulders. Sample the whole walk at a steady
+## stride so no two stones pile up at a bend.
+func _stepping_stones(points: Array, stones: Array) -> void:
+	if points.size()<2 or stones.is_empty():
+		return
+	var path := Curve3D.new()
+	for point: Array in points:
+		path.add_point(_local(point))
+	var length := path.get_baked_length()
+	var vary := Shapes.spot_rng(path.get_point_position(0),71)
+	var count := floori(length/0.87)
+	for i: int in count:
+		var d := (i+0.5)*length/count
+		var axis := (path.sample_baked(d+0.35)-path.sample_baked(d-0.35)).normalized()
+		var at := path.sample_baked(d)+axis.cross(Vector3.UP)*(0.087 if i%2 else -0.087)
+		var turn := atan2(axis.x,axis.z)+vary.randf_range(-0.11,0.11)
+		var frame := s.frame
+		s.frame = frame*Transform3D(Basis(Vector3.UP,turn),at)
+		var half := vary.randf_range(0.46,0.63)
+		var depth := vary.randf_range(0.59,0.77)
+		var tint: String = stones[vary.randi()%stones.size()]
+		var y := vary.randf_range(0.025,0.056)
+		s.box(root,Vector3(0,y,0),Vector3(half*2.0-0.22,0.10,depth),tint)
+		for side: float in [-1.0,1.0]:
+			var edge := Vector3(side*(half-0.055),y-0.012,vary.randf_range(-0.047,0.047))
+			s.box(root,edge,Vector3(0.11,0.11,depth-vary.randf_range(0.11,0.29)),tint)
+			if vary.randf()<0.53:
+				s.box(root,edge+Vector3(0,0.064,0),Vector3(0.08,0.02,0.22),"68863c")
+		s.frame = frame
 
 ## The axle follows the bends while each wheel cuts through different
 ## patches of turf. Narrow interrupted beds and the loose soil pushed out
