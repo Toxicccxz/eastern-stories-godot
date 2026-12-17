@@ -975,33 +975,33 @@
   "goathill.caverns": {
    "anchor": [
     80.2,
-    52.2
+    54.2
    ],
    "pins": {
     "door:goathill.mountain": [
      29.1,
-     23.6
+     25.6
     ],
     "zone:goathill.cavern1": [
      43.2,
-     33.8
+     35.8
     ],
     "zone:goathill.cavern2": [
      97.0,
-     41.2
+     43.2
     ],
     "zone:goathill.cavern3": [
      128.1,
-     65.3
+     67.3
     ],
     "zone:goathill.cavern4": [
      52.4,
-     68.5
+     70.5
     ]
    },
    "size": [
     171,
-    104
+    106
    ]
   },
   "goathill.mountain": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "8cad81114a8afc9f867463570561edc4cc650852170125a90430287ca55c64db",
+ "fingerprint": "1dcd05d7a63978be103518c6c428e484d1dc48b4bf6913d2014af25330c10da0",
  "frame": [
   -769.1,
   14.6,
@@ -2595,8 +2595,8 @@
   "city": "60ba3a01c48f1473ce062b27d3e0b6cd9ec140f174b0ebaf7d4e7b1b8b409634",
   "cloud": "73e116e4ff8b81b7febf5a0159fa898959de1ce7c8bc7aebbcf6fa9a2f367404",
   "death": "e890bb9ccc0f14ff2c7e771f194cde642fd723958656a8bb80f7904cee6f680a",
-  "fanfang": "c53e6ec9aca3214ffb98f4e85167f490129845e136cfb2990c84891c6dcd0e5d",
-  "goathill": "6023bc2dfa7e947edda91e2d49b550919ed711b9d96db1350db7f4c7aef2c7d5",
+  "fanfang": "57e321f4d5a2d52e94092ed68a8eb0859c4cafb761bfd5d0f668c0148fb1c58b",
+  "goathill": "58aedf2d8d53830995ba70f0617bb63653e8d7577b7a593ba8e1cdc529d66648",
   "green": "221a2e3132d8db486d9e32ca3acd477285ee6eb2b4b94d8940b27e0ea2b1d1a9",
   "guanbei": "3859d1f1fa6930ec28d2ab8b1b3cffd715e719f2def1deb2f8cbb97cb0a2fd80",
   "imperial": "0f29911ac33495493ea7282786dd4a8fe25371bde978e5f1b272b8606f8956b1",

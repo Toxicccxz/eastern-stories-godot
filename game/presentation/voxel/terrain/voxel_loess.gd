@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Fine earth under the loose stones. Share soil tint, worn trails and silt
+## A continuous surface under loose stones. Share ground tint, worn trails and silt
 ## at corners, including across the small meshes used for Mobile's light limit.
 const SOIL = preload("res://presentation/voxel/shaders/loess.gdshader")
 var cells: Dictionary[Vector2i,bool] = {}
@@ -31,7 +31,7 @@ func channel(data: Dictionary) -> void:
 				if distance<radius:
 					_wash[corner] = maxf(_wash.get(corner,0.0),1.0-distance/radius)
 
-func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2i,float], wet: VoxelWetGround) -> void:
+func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2i,float], wet: VoxelWetGround, shader: Shader = SOIL) -> void:
 	if cells.is_empty():
 		return
 	var chunks: Dictionary[Vector2i,SurfaceTool] = {}
@@ -51,14 +51,14 @@ func finish(parent: Node3D, corners: Array[Vector2i], polish: Dictionary[Vector2
 			mesh.set_uv(Vector2(polish.get(p,0.0),_wash.get(p,0.0)))
 			mesh.add_vertex(Vector3(p.x/32.0,0,p.y/32.0))
 	var material := ShaderMaterial.new()
-	material.shader = SOIL
+	material.shader = shader
 	if wet != null:
-		wet.earth = material
+		wet.earth.append(material)
 		material.set_shader_parameter("earth_darken",wet.material.get_shader_parameter("earth_darken"))
 	for chunk: SurfaceTool in chunks.values():
 		chunk.index()
 		var soil := MeshInstance3D.new()
-		soil.name = "Loess"
+		soil.name = "Loess" if shader == SOIL else "Limestone"
 		soil.mesh = chunk.commit()
 		soil.material_override = material
 		soil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

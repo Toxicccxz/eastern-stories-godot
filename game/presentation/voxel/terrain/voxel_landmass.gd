@@ -192,6 +192,8 @@ func _wear(surface: Quads, a: Vector3, b: Vector3, normal: Vector3, tangent: Vec
 		var height: float = clampf(-0.75-_roll(key,21.0+i)*maxf(depth-1.0,0.0),-depth+size.y*0.5+0.05,_level(a,2)-size.y*0.5-0.03)
 		along = clampf(along,size.x*0.5+0.03,0.97-size.x*0.5)
 		var stone: Color = Color("8f8b80").lerp(Color("6f6a60"),_roll(key,24.0+i))
+		if colors.has("inclusions"):
+			stone = Color(String(colors["inclusions"])).lerp(earth,_roll(key,24.0+i))
 		var centre: Vector3 = a.lerp(b,along)+Vector3.UP*height
 		var out: Vector3 = normal*0.07
 		var left: Vector3 = tangent*size.x*0.5

@@ -1057,7 +1057,7 @@ func _dress_ground(cell: Vector2i, p: Vector3, kind: String, growth: float, cell
 		foliage.plant(at, kind_index, rng.randf_range(0.65,1.25) if grassy else rng.randf_range(0.23,0.48),rng.randf()*TAU)
 	if roadside and rng.randf()<0.42:
 		var at: Vector3 = p+Vector3(rng.randf_range(-0.24,0.24),0.015,rng.randf_range(-0.24,0.24))
-		shapes.box(self,at,Vector3(rng.randf_range(0.08,0.25),0.04,rng.randf_range(0.07,0.18)),_pick(["8b9672","7d8961","aaae8e"]))
+		shapes.box(self,at,Vector3(rng.randf_range(0.08,0.25),0.04,rng.randf_range(0.07,0.18)),_pick(local.get("verge_chips",["8b9672","7d8961","aaae8e"])))
 	if not grassy and growth>0.18 and rng.randf()<0.10:
 		# Small petals and moss in irregular clusters, leaving the main walking line clear
 		# (flora `petals`: the region's own, 雪亭镇's blossom by default).

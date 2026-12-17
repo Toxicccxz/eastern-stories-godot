@@ -48,6 +48,9 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		var crawler := Crawler.new()
 		crawler.colors = _rotted(look.get("colors", crawler.colors), rotten)
 		crawler.spots = String(look.get("spots", crawler.spots))
+		crawler.leech = bool(look.get("leech", false))
+		crawler.girth = float(look.get("girth", 1.0))
+		crawler.fallen = true
 		crawler.scale = Vector3(size, size*0.75, size)
 		body = crawler
 	elif kind == "snake":
