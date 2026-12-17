@@ -664,28 +664,56 @@ func _bough(cell: Vector2i, p: Vector3, colors: Array, cells: Dictionary[Vector2
 ## (the meadow's tufts, so they bend in the wind and part round a walker) with the sky in the water
 ## between them, earth bunds (田埂) wandering round each plot. `plots`: [cells across, cells down],
 ## `row`: cells between rows, `water`, `mud`, `bund`, `size`: [low, high] of a tuft.
+## `harvest` gives the crop drooping ears and the exposed banks crumbling clods.
 func paddy(cell: Vector2i, p: Vector3, style: Dictionary) -> void:
 	var plots: Array = style.get("plots",[14,10])
 	var across: float = float(plots[0])*16.0
 	var down: float = float(plots[1])*16.0
 	var wander := Vector2(noise.get_noise_2d(float(cell.y)*1.3,31.0),noise.get_noise_2d(float(cell.x)*1.3,77.0))*36.0
 	var bund: bool = fposmod(cell.x+wander.x,across) < 16.0 or fposmod(cell.y+wander.y,down) < 16.0
+	var harvest := bool(style.get("harvest",false))
 	shapes.box(parent,p-Vector3(0,0.09,0),Vector3(0.5,0.12,0.5),String(style.get("mud","4e4a34")))
 	if bund:
-		shapes.shard(parent,p+Vector3(0,0.03,0),Vector3(0.54,0.14,0.54),String(style.get("bund","7a6a46")),rng.randi(),rng.randf_range(-0.08,0.08))
+		var earth := String(style.get("bund","7a6a46"))
+		if harvest:
+			_rice_bank(p,earth)
+		else:
+			shapes.shard(parent,p+Vector3(0,0.03,0),Vector3(0.54,0.14,0.54),earth,rng.randi(),rng.randf_range(-0.08,0.08))
 		if foliage != null and rng.randf() < 0.35:
 			foliage.plant(p+Vector3(rng.randf_range(-0.16,0.16),0.09,rng.randf_range(-0.16,0.16)),0,rng.randf_range(0.4,0.7),rng.randf()*TAU)
 		return
-	shapes.box(parent,p-Vector3(0,0.03,0),Vector3(0.5,0.02,0.5),String(style.get("water","6f9a9c"))+":gloss")
-	var row: int = int(style.get("row",2))
-	if foliage == null or posmod(floori(cell.y/16.0),row) != 0:
+	var water := String(style.get("water","6f9a9c"))
+	shapes.box(parent,p-Vector3(0,0.03,0),Vector3(0.5,0.02,0.5),water+":gloss")
+	var in_row := posmod(floori(cell.y/16.0),int(style.get("row",2))) == 0
+	if harvest and not in_row:
+		# Narrow strips of reflected sky in the open water between rows.
+		var mark := Shapes.place_seed(cell.x,cell.y)
+		if mark%5 == 0:
+			var gleam := Color(water).lightened(0.34).to_html(false)+":gloss"
+			var at := p+Vector3(-0.0625,-0.016,0.0625*((mark>>4)%5-2))
+			shapes.box(parent,at,Vector3(0.1875,0.012,0.0625),gleam)
+			if mark&4:
+				shapes.box(parent,at+Vector3(0.15625,0,0.0625),Vector3(0.125,0.012,0.0625),gleam)
+	if foliage == null or not in_row:
 		return
 	var sizes: Array = style.get("size",[0.85,1.25])
 	# A plot's rice is of an age: the tufts of one plot grow alike.
 	var age: float = float(posmod(floori((cell.x+wander.x)/across)*7+floori((cell.y+wander.y)/down)*3,5))/4.0
 	for shoot: int in 2:
 		if rng.randf() < 0.92:
-			foliage.plant(p+Vector3(-0.125+shoot*0.25+rng.randf_range(-0.02,0.02),-0.02,rng.randf_range(-0.03,0.03)),0,lerpf(float(sizes[0]),float(sizes[1]),age)*rng.randf_range(0.92,1.08),rng.randf()*TAU)
+			var root := p+Vector3(-0.125+shoot*0.25+rng.randf_range(-0.02,0.02),-0.02,rng.randf_range(-0.03,0.03))
+			var height := lerpf(float(sizes[0]),float(sizes[1]),age)*rng.randf_range(0.92,1.08)
+			foliage.plant(root,VoxelFoliage.RICE if harvest else 0,height,rng.randf()*TAU)
+
+func _rice_bank(p: Vector3, earth: String) -> void:
+	var vary := Shapes.spot_rng(p,101)
+	for x: float in [-0.125,0.125]:
+		for z: float in [-0.125,0.125]:
+			var top := 0.068+vary.randi_range(0,4)*0.014
+			var at := p+Vector3(x,top,z)
+			shapes.box(parent,at-Vector3.UP*0.083,Vector3(0.25,0.166,0.25),Shapes.tinted(earth,vary,0.06))
+			if vary.randf()<0.12:
+				shapes.box(parent,at,Vector3(0.125,0.064,0.094),Shapes.tinted("a79c75",vary))
 
 ## Corners of a floor cell in winding order, in 2D map pixels.
 const CORNERS: Array[Vector2i] = [Vector2i(-8,-8),Vector2i(8,-8),Vector2i(8,8),Vector2i(-8,8)]

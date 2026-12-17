@@ -101,6 +101,9 @@ func _check_main(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	var sink: Dictionary = view.layout["cliffs"]["sink"]
 	_check(float(sink["depth"]) >= 12.0 and "chasm" in (sink["kinds"] as Array), "rope_bridge.c: 脚下的万丈深渊")
 	_check(String(view.geometry._ground_style(Vector2(2000, 2100), "forest").get("style", "")) == "paddy", "sunnyroad.c: 你的两侧是茂盛的稻田")
+	_check("bridge" in sink.kinds and not view.layout.ground.has("bridge"), "the suspended planks span the chasm without a second deck")
+	_check_harvest(view)
+	_check_flowers(view)
 	# The seam with 玉螺湖村 as wide as the village's spur west (its passage 160 tall).
 	var tall: float = 0.0
 	for node: Node in map.find_children("*", "Area2D", true, false):
@@ -278,6 +281,47 @@ func _kinds(view: WorldVoxelView) -> Array[String]:
 	for look: Dictionary in _looks(view.map):
 		result.append(String(look["kind"]))
 	return result
+
+
+## The harvest lives in the rendered world. No extra NPCs or targets are needed.
+func _check_harvest(view: WorldVoxelView) -> void:
+	var grain := view.geometry.find_child("Rice*", true, false) as MultiMeshInstance3D
+	_check(grain != null and grain.multimesh.instance_count > 0, "sunnyroad.c: flooded plots carry wind-blown heads of rice")
+	var hands := view.geometry.find_children("Reaper", "Node3D", true, false)
+	_check(hands.size() >= 2, "sunnyroad.c: 许多乡民在田里辛苦的忙碌着")
+	var air := view.geometry.ambience
+	var saved := air.night
+	for hand: Node in hands:
+		air.night = 1.0
+		hand.call("_process", 0.0)
+		_check(not (hand as Node3D).visible, "the field hands leave after dark")
+		air.night = 0.0
+		hand.call("_process", 0.0)
+		_check((hand as Node3D).visible, "work resumes in daylight")
+	air.night = saved
+	_check(view.geometry.find_child("Wayfarer", true, false) != null, "croad2.c: a traveller breaks the journey for tea")
+
+
+func _check_flowers(view: WorldVoxelView) -> void:
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
+	var seller := Person.new()
+	seller.configure(view.layout["actors"]["chuenyu.npc.flower_seller"])
+	view.add_child(seller)
+	var basket := seller.find_child("FlowerBasket", true, false) as Node3D
+	_check(basket != null, "the seller has a basket")
+	if basket != null:
+		seller._process(0.4)
+		var rest := seller.arms[0].rotation.x
+		seller.working = false
+		seller._process(0.42)
+		_check(basket.visible and seller.arms[0].rotation.x < rest - 1.0, "the seller raises a bloom for a customer")
+		seller.walking = true
+		seller._process(0.45)
+		_check(basket.visible and seller.arms[0].rotation.x > rest - 0.5, "the flowers travel with the seller")
+		seller.fighting = true
+		seller._process(0.2)
+		_check(not basket.visible, "hands are free in combat")
+	seller.free()
 
 
 func _frames(tree: SceneTree, count: int) -> void:

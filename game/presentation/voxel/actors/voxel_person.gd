@@ -26,7 +26,7 @@ const HAIR_STYLES: Array[String] = ["topknot", "ponytail", "double_bun", "long",
 const HEADWEAR: Array[String] = ["none", "straw_hat", "cloth_cap", "headscarf", "crown", "official_cap", "helmet"]
 const BEARDS: Array[String] = ["none", "moustache", "chin_three", "full", "long"]
 const WAISTS: Array[String] = ["belt", "sash", "apron", "none"]
-const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "pick", "broom", "rod", "barrow"]
+const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## The tool a gesture (NpcLifeBook.GESTURES, DECISIONS「街上的人会动」) puts in a hand that holds
 ## nothing by its look.
 const GESTURE_TOOLS: Dictionary[String, String] = {
@@ -34,7 +34,7 @@ const GESTURE_TOOLS: Dictionary[String, String] = {
 }
 ## What the look carries in its hand (the rest hang at the waist or ride on the back, leaving the
 ## hand free for a gesture's tool).
-const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "pick", "broom", "rod", "barrow"]
+const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## Seconds one round of a gesture takes.
 const GESTURE_SECONDS: Dictionary[String, float] = {
 	"hoe": 1.9, "pick": 1.7, "chop": 1.4, "hammer": 1.0, "sweep": 1.6, "fish": 5.0, "drill": 1.3,
@@ -217,6 +217,8 @@ var costume: Costume
 var _idle_offset: float = 0.0
 var _towel: Node3D
 var _dipper: Dipper
+var _basket: Node3D
+var _sprig: Node3D
 var _welcome: float = 0.0
 var _s: Shapes
 var _legs_k: float = 1.0
@@ -577,6 +579,18 @@ func _draw_prop(prop: String) -> void:
 			# A woodcutter's axe at the side, the blade below the hand, its edge forward.
 			_held(hand, grip + Vector3(0, -0.16, 0.04), Vector3(0.05, 0.4, 0.05), wood)
 			_held(hand, grip + Vector3(0, -0.32, 0.13), Vector3(0.04, 0.15, 0.16), _hex("prop_color", "8a8f94"))
+		"flower_basket":
+			_basket = Node3D.new()
+			_basket.name = "FlowerBasket"
+			arms[1].add_child(_basket)
+			_basket.position = grip + Vector3(0.085, 0.015, 0.03)
+			_flower_basket(_basket)
+			_sprig = Node3D.new()
+			hand.add_child(_sprig)
+			_sprig.position = grip
+			_held(_sprig, Vector3(0, 0.068, 0), Vector3(0.03, 0.32, 0.03), "457237")
+			_held_tilted(_sprig, Vector3(-0.055, 0.085, 0), Vector3(0.13, 0.041, 0.06), "79a542", Vector3(0, 0, -0.46))
+			_bloom(_sprig, Vector3(0, 0.231, 0), "bc72eb")
 		"dipper":
 			_dipper = Dipper.new()
 			hand.add_child(_dipper)
@@ -671,6 +685,25 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, hex: String, head: bool = 
 
 func _tilted(parent: Node3D, at: Vector3, size: Vector3, hex: String, angles: Vector3) -> void:
 	_s.tilted_box(parent, _at(at), _size(at, size, false), _tone(hex), angles)
+
+
+func _bloom(parent: Node3D, at: Vector3, petals: String) -> void:
+	_held(parent, at, Vector3(0.18, 0.097, 0.084), petals)
+	_held(parent, at, Vector3(0.095, 0.12, 0.159), petals)
+	_held(parent, at + Vector3(0, 0.048, 0.033), Vector3(0.061, 0.05, 0.1), "ffcf48")
+
+
+func _flower_basket(basket: Node3D) -> void:
+	for side: int in [-1, 1]:
+		_held(basket, Vector3(0, -0.098, side * 0.154), Vector3(0.04, 0.24, 0.039), "b16e33")
+	_held(basket, Vector3.ZERO, Vector3(0.044, 0.043, 0.34), "f2ba6b")
+	for i: int in 5:
+		_held(basket, Vector3(0, -0.38 + 0.044 * i, 0), Vector3(0.33 + i * 0.039, 0.049, 0.29 + i * 0.031),
+			"a46229" if i % 2 else "dea958")
+	for i: int in 5:
+		var at := Vector3(cos(i * TAU / 5.0) * 0.167, -0.117 - 0.032 * (i % 2), sin(i * TAU / 5.0) * 0.137)
+		_held(basket, at + Vector3.DOWN * 0.058, Vector3(0.19, 0.071, 0.14), "5f823b")
+		_bloom(basket, at, ["9446c6", "f65e56", "ffcc59", "767bf7", "ffecd0"][i])
 
 
 ## A box of something held, in the arm's own space (the grip is already where the hand is).
@@ -779,6 +812,12 @@ func _process(delta: float) -> void:
 		_towel.visible = available and working
 		var greeting := available and not working
 		_welcome = move_toward(_welcome,1.0 if greeting else 0.0,delta*4.0)
+	if _basket != null:
+		var free := at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
+			and staged_amount == 0.0 and pose == "stand" and showing.is_empty() and gesture.is_empty()
+		_basket.visible = free
+		_sprig.visible = free
+		_welcome = move_toward(_welcome, 1.0 if free and not walking and not working else 0.0, delta * 2.6)
 	if _dipper != null:
 		_dipper.advance(delta, gesture == "hoe" and working and at_ease and not walking and not fighting
 			and stance == 0.0 and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0
@@ -810,6 +849,14 @@ func _process(delta: float) -> void:
 		for arm: Node3D in arms:
 			_turn(arm, Vector3(angle, 0, 0))
 		_turn(torso, _stoop())
+	elif _basket != null and _basket.visible:
+		# Keep the handle upright. Offer a bloom when a passer-by has our attention.
+		var offer := smoothstep(0.0, 1.0, _welcome)
+		_turn(arms[0], Vector3(-0.52 - offer * 1.28 - stride * 0.44, 0.25, 0.09))
+		_turn(arms[1], Vector3(-0.72 + stride * 0.19, 0, 0.17))
+		_basket.rotation.x = -arms[1].rotation.x
+		_sprig.rotation.x = -arms[0].rotation.x + 0.32
+		_turn(torso, Vector3(offer * 0.12, -offer * 0.25, 0))
 	elif gesturing:
 		# The gesture writes the arms and the lean itself, from this rest.
 		arms[0].rotation = Vector3(-stride*0.75, 0.0, 0.0)

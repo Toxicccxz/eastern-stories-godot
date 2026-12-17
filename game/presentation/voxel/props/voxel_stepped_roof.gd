@@ -45,6 +45,8 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
+	if material=="iron_pan":
+		cap = shapes.color(data.get("iron","3c5353")).lightened(0.14).to_html(false)+glaze
 	rise = data.get("rise",1.5)
 	lift = data.get("eave_lift",0.10)
 	worn = data.get("worn",0.0)
@@ -154,12 +156,23 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
 				if glazed_pans and course>0 and course%3==1:
 					shapes.box(root,p+Vector3.UP*0.22,Vector3(dx*0.51,0.055,dz*0.51),data.get("bell","be9150"))
+				if material=="iron_pan" and course%3==1:
+					# Strap down the caps where the ridge turns into the wind.
+					shapes.box(root,p+Vector3.UP*0.185,Vector3(dx*0.78,0.11,dz*0.81),data.get("iron","3c5353"))
+					shapes.box(root,p+Vector3.UP*0.255,Vector3(0.11,0.062,0.11),data.get("bell","be9150"))
 				if course==0 and data.has("corner_beasts") and not pent:
 					_corner(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
 				elif shoulder and course==0:
 					var toe := p+Vector3(signf(x)*0.13,0.24,signf(z)*0.13)
 					shapes.box(root,toe,Vector3(0.29,0.20,0.29),rim)
 					shapes.box(root,toe+Vector3.UP*0.14,Vector3(0.21,0.12,0.21),cap)
+			elif material=="iron_pan":
+				# A broad, dark return on one side of each raised seam.
+				var along := Vector3.BACK if flank else Vector3.RIGHT
+				var length := Vector3.RIGHT*(dx-0.013) if flank else Vector3.BACK*(dz-0.013)
+				var welt := p+Vector3.UP*0.037
+				shapes.box(root,welt,length+along*0.17+Vector3.UP*0.086,rim)
+				shapes.box(root,welt+along*0.026+Vector3.UP*0.046,length+along*0.093+Vector3.UP*0.069,color if mark%7<2 else cover_tile)
 			elif glazed_pans:
 				# A short convex cap over each pan seam, projecting just
 				# beyond the lap. Keep chips in the runs of reflected sky.
@@ -231,6 +244,37 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_vent(seat-0.17,span.x*0.57)
 	if glazed_pans and data.has("ridge_ends"):
 		_ridge_castings()
+	elif material=="iron_pan" and ridge_length>1.5:
+		_iron_saddles()
+
+
+## Iron saddles grip the ridge. The terminal plates carry a small gilt
+## pine on each cheek and sweep up into a pair of wind-split branches.
+func _iron_saddles() -> void:
+	var plate := String(data.get("iron","3c5353"))
+	var gilt := String(data.get("bell","be9150"))
+	var crest := Vector3(0,ridge_top,ridge_z)
+	var bays := maxi(1,roundi(ridge_length/1.6))
+	for i: int in range(1,bays):
+		var strap := crest+Vector3.RIGHT*(float(i)/bays-0.5)*ridge_length
+		shapes.box(root,strap-Vector3.UP*0.12,Vector3(0.16,0.35,0.48),plate)
+		shapes.box(root,strap+Vector3.UP*0.073,Vector3(0.08,0.065,0.17),gilt)
+	for end: float in [-1.0,1.0]:
+		var out := Vector3.RIGHT*end
+		var foot := crest+out*(ridge_length/2-0.15)
+		shapes.box(root,foot-Vector3.UP*0.11,Vector3(0.82,0.37,0.55),rim)
+		shapes.box(root,foot+Vector3.UP*0.30,Vector3(0.59,0.56,0.43),plate)
+		shapes.box(root,foot+Vector3.UP*0.56,Vector3(0.73,0.12,0.49),cap)
+		for side: float in [-1.0,1.0]:
+			var cheek := foot+Vector3(0,0.14,0.222*side)
+			shapes.box(root,cheek+Vector3.UP*0.15,Vector3(0.067,0.37,0.04),gilt)
+			for i: int in 3:
+				shapes.box(root,cheek+Vector3.UP*(0.067+i*0.12),Vector3(0.43-0.125*i,0.07,0.049),gilt)
+		for i: int in 4:
+			var branch := foot+out*(0.13+i*0.106)+Vector3.UP*(0.68+0.154*i)
+			shapes.box(root,branch,Vector3(0.38-i*0.071,0.18,0.33-i*0.05),plate if i<3 else gilt)
+			if i<2:
+				shapes.box(root,branch-out*0.38,Vector3(0.18,0.19,0.20),cap)
 
 
 func _profile(t: float) -> float:

@@ -50,7 +50,7 @@
           ["rock", 2048, 1728, 2112, 1760, "boulders at the foot"],
           ["rock", 1920, 560, 2016, 592, "the 千斤巨石 closing the 夹道"],
           ["blocked", 1552, 2304, 1584, 2368, "croad2.c: 路边有一个茶馆，是供行人歇息的地方 — a bench by its door", {"look": {"kind": "bench", "rotation": 90, "cups": true}}],
-          ["blocked", 1552, 2400, 1616, 2464, {"look": {"kind": "tea_stall"}}]
+          ["blocked", 1552, 2400, 1616, 2464, {"look": {"kind": "tea_stall", "wood": "89512b", "traveller": {"coat": "b44324", "pants": "363344", "skin": "d38d5a", "accent": "287475", "headwear": "headscarf", "headwear_color": "38566b", "hair_style": "short", "beard": "full", "extras": ["towel_neck"], "towel": "e7d6ae"}}}]
         ],
         "reach_from": "Croad1VillageArrival",
         "markers_in_middle": ["chuenyu.sunnyroad", "chuenyu.base_b_m", "chuenyu.foot_b_mtn", "chuenyu.west_castle", "chuenyu.east_castle", "chuenyu.rope_bridge"],
