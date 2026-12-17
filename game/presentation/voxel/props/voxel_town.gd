@@ -48,6 +48,7 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"horse": _horse(w,d)
 		"camel": _camel(w,d)
 		"scarecrow": _scarecrow()
+		"reaper": _reaper()
 		"shades": Shades.new().build(s,root,data,w,d)
 		"farm_tools": _farm_tools(w,d)
 		"pigsty": _pigsty(w,d)
@@ -99,6 +100,90 @@ func _pole_eaves(w: float, d: float) -> void:
 			s.tilted_box(root,Vector3(-w/2+0.25+i*0.5,y+rng.randf_range(-0.03,0.03),side*(d/2-deep/2)),Vector3(0.52,0.14,deep),_pick(straw),Vector3(side*0.16,0,0))
 	s.box(root,Vector3(0,y+0.1,0),Vector3(w,0.07,0.07),"8e8e4c")
 	s.box(root,Vector3(0,y+0.1,0),Vector3(0.07,0.07,d),"8e8e4c")
+
+## A field hand working in a flooded plot, beyond the walkable bank.
+func _reaper() -> void:
+	var worker := Reaper.new()
+	worker.name = "Reaper"
+	worker.air = ambience
+	worker.centre = root.position + Vector3.UP
+	var local := Shapes.spot_rng(root.position, 37)
+	worker.delay = local.randf_range(0.0, 6.2)
+	worker.rate = local.randf_range(0.82, 1.13)
+	worker.configure({"coat": data["coat"], "headwear": "straw_hat", "skin": "bb774b",
+		"pants": "403839", "accent": "d89c4c", "extras": ["towel_neck"], "waist": "sash"})
+	root.add_child(worker)
+
+
+## The view owns the clock. Keep background work out of the NPC roster and
+## save, and leave the field or the roadside table empty after dark.
+class Bystander extends "res://presentation/voxel/actors/voxel_person.gd":
+	var air: VoxelAmbience
+	var centre: Vector3
+	var delay: float
+	var last := -1.0
+
+	func _ready() -> void:
+		super._ready()
+		set_detail(true)
+		_process(0.0)
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(air):
+			return
+		# Dusk reaches each worker at a slightly different point in the shift.
+		visible = air.night < 0.58 + 0.04 * delay
+		if not is_visible_in_tree() or (air.camera != null and not air._seen(centre, 1.7)):
+			return
+		var now := floorf(air.clock * 30.0) / 30.0
+		if last == now:
+			return
+		last = now
+		clock = now + delay
+		_blink()
+		_work()
+
+	func _work() -> void:
+		pass
+
+
+class Reaper extends Bystander:
+	var rate: float
+	var stalks := Node3D.new()
+
+	func _prop() -> void:
+		# A short sickle in one fist and the cut ears in the other.
+		var grip := Vector3(0, -0.4, 0.04)
+		_held(arms[0], grip + Vector3(0, 0, 0.11), Vector3(0.056, 0.057, 0.47), "914f29")
+		for i: int in 5:
+			_held(arms[0], grip + Vector3(i * 0.074, 0, 0.33 - 0.008 * i * i),
+				Vector3(0.087, 0.04, 0.094 - 0.011 * i), "c4d2d2:gloss")
+		arms[1].add_child(stalks)
+		stalks.position = grip
+		for i: int in range(-2, 3):
+			var y := 0.39 + 0.052 * (i & 1)
+			_held_tilted(stalks, Vector3(0.02 * i, 0.1, 0), Vector3(0.048, 0.64, 0.052),
+				"b3a737", Vector3(0, 0, -i * 0.098))
+			_held(stalks, Vector3(0.06 * i, y, 0), Vector3(0.08, 0.16, 0.084),
+				"f4c34d" if i & 1 else "d39023")
+
+	func _work() -> void:
+		# Bend at the waist with feet planted. Close the blade through the rice,
+		# turn and lay the handful down, then straighten for a breath.
+		var t := fposmod(clock * rate + 0.39 * sin(clock * 0.73), 6.3)
+		var bend := smoothstep(0.0, 1.3, t) - smoothstep(2.0, 3.16, t)
+		var cut := smoothstep(1.18, 1.68, t) - smoothstep(1.72, 2.26, t)
+		var sweep := smoothstep(2.45, 3.68, t) - smoothstep(4.27, 5.38, t)
+		var dip := smoothstep(3.2, 3.86, t) - smoothstep(4.08, 4.74, t)
+		var pitch := 0.09 + bend * 0.97 + dip * 0.52
+		torso.rotation = Vector3(pitch, 0.98 * sweep - 0.26 * bend + 0.26 * cut, 0.0)
+		var hip := Vector3.UP * 0.59
+		torso.position = hip - torso.basis * hip + Vector3.UP * _breath()
+		arms[0].rotation = Vector3(-0.28 - 0.96 * bend, 0.0, 0.64 * cut - 0.32 * bend)
+		arms[1].rotation = Vector3(-0.3 - 0.92 * bend - 0.7 * sweep, 0.0, 0.48 * sweep - 0.37 * bend)
+		stalks.visible = t > 1.63 and t < 3.94
+		stalks.rotation.x = -arms[1].rotation.x - pitch + dip * 1.3
+
 
 ## 斗笠草人: a straw man on a pole among the rice, a farmer's old hat and coat on him.
 func _scarecrow() -> void:
@@ -1217,6 +1302,50 @@ func _tea_stall(w: float, d: float) -> void:
 	s.box(root,brazier+Vector3(0,0.58,0),Vector3(0.3,0.26,0.3),"3a3632")
 	if ambience != null:
 		ambience.smoke(root,brazier+Vector3(0,0.8,0),"e8e6df",4,0.14)
+	if data.has("traveller"):
+		var guest := Traveller.new()
+		guest.name = "Wayfarer"
+		guest.configure(data["traveller"])
+		guest.air = ambience
+		guest.centre = root.position + Vector3.UP
+		guest.delay = Shapes.spot_rng(root.position).randf_range(6.6, 9.2)
+		guest.position = Vector3(-w * 0.42, 0, d * 0.42)
+		guest.rotation.y = 3.0 * PI / 4.0
+		root.add_child(guest)
+		# The pack rests on the other stool. A blanket is tied across it.
+		var pack := Vector3(-w * 0.42, 0.33, -d * 0.42)
+		s.box(root, pack + Vector3.UP * 0.21, Vector3(0.46, 0.42, 0.35), "955734")
+		s.box(root, pack + Vector3.UP * 0.49, Vector3(0.58, 0.17, 0.2), "508280")
+		for side: int in [-1, 1]:
+			s.box(root, pack + Vector3(side * 0.153, 0.29, 0), Vector3(0.046, 0.59, 0.36), "d1a35c")
+		for side: int in [-1, 1]:
+			s.box(root, brazier + Vector3(0, 0.762, side * 0.132), Vector3(0.038, 0.22, 0.034), "97603a")
+		s.box(root, brazier + Vector3(0, 0.87, 0), Vector3(0.045, 0.053, 0.297), "cc8e56")
+		s.box(root, brazier + Vector3.UP * 0.73, Vector3(0.24, 0.047, 0.24), "775038")
+		s.tilted_box(root, brazier + Vector3(-0.21, 0.652, 0), Vector3(0.19, 0.081, 0.077), "544334", Vector3(0, 0, -0.56))
+
+
+class Traveller extends Bystander:
+	var bowl := Node3D.new()
+
+	func _prop() -> void:
+		arms[0].add_child(bowl)
+		bowl.position = Vector3(0.041, -0.4, 0.066)
+		_held(bowl, Vector3.UP * 0.052, Vector3(0.156, 0.077, 0.156), "63848a")
+		_held(bowl, Vector3.UP * 0.106, Vector3(0.21, 0.054, 0.21), "efe6c7")
+		_held(bowl, Vector3.UP * 0.137, Vector3(0.165, 0.012, 0.165), "b05719")
+
+	func _work() -> void:
+		var t := fposmod(clock + 0.67 * sin(clock * 0.54), 7.5)
+		var sip := smoothstep(0.0, 1.34, t) - smoothstep(2.51, 3.53, t)
+		var tip := smoothstep(1.39, 1.9, t) - smoothstep(2.21, 2.52, t)
+		for leg: Node3D in legs:
+			leg.rotation.x = -0.99
+		torso.position.y = -0.225 + _breath()
+		torso.rotation = Vector3(0.09 - tip * 0.08, (1.0 - sip) * sin(clock * 0.89) * 0.38, 0)
+		arms[1].rotation = Vector3(-0.85, 0.0, -0.18)
+		arms[0].rotation = Vector3(-1.24 - 0.73 * sip, 0.29 + 0.48 * sip, 0)
+		bowl.basis = arms[0].basis.inverse() * Basis(Vector3.RIGHT, -0.59 * tip)
 
 ## Someone up a tree (路甲's 货郎, treed by the 疯狗): astride a low limb that reaches out of the trunk
 ## behind them (-z, `limb` long: the crown hides whatever sits at the fork), leaning forward with

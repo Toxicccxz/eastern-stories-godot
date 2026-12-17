@@ -591,6 +591,9 @@ func _wall_ivy(along_x: bool, length: float, thick: float, h: float, vary: Rando
 ## 的脚底走过): a stone deck the size of the box, raised by its `elevation` (set on the prop),
 ## carried on beams, a balustrade along its long sides (`rail`: its colour), the underside dark.
 func _overpass(w: float, d: float) -> void:
+	if data.get("suspension",false):
+		_suspension_bridge(_frame(0.0 if w>=d else -PI/2),maxf(w,d),minf(w,d))
+		return
 	if data.get("masonry",false):
 		preload("res://presentation/voxel/props/voxel_stone_span.gd").new().draw(s,root,data,w,d)
 		return
@@ -616,6 +619,144 @@ func _overpass(w: float, d: float) -> void:
 		_balustrade(w if along_x else 0.3,d if along_x else 0.3) if along_x else _balustrade(0.3,d)
 	root = deck
 	data = own
+
+
+## 铁索桥 (rope_bridge.c). The four anchor posts stay planted on the lips of
+## the gorge. Only the span hung from the pins yields to the wind. Keep its
+## movement small at the player's feet and the open seams over void ground.
+func _suspension_bridge(bank: Node3D, length: float, width: float) -> void:
+	var timber := String(data.get("timber","422c22"))
+	var iron := String(data.get("rail","3b424a"))
+	var cap := String(data.get("finial","8d9391"))
+	var height := float(data.get("height",1.38))
+	var half := length*0.5
+	var rim := width*0.5
+	var span := Node3D.new()
+	span.position.y = height
+	bank.add_child(span)
+	if ambience != null:
+		ambience.sway(span,root.position.x*0.59,0.009)
+	var deck := Node3D.new()
+	deck.position.y = -height
+	span.add_child(deck)
+	var boards := _colors("colors",["58463b","705745","624e41","7b634d"])
+	var wear := Shapes.spot_rng(root.position,15)
+	var count := maxi(3,roundi(length/0.44))
+	var pitch := length/count
+	for i: int in count:
+		var x := (i+0.5)*pitch-half
+		var top := wear.randf_range(0.005,0.031)
+		var plank := pitch-wear.randf_range(0.031,0.066)
+		var shade := String(boards[wear.randi_range(0,boards.size()-1)])
+		s.box(deck,Vector3(x,top-0.092,0),Vector3(plank,0.184,width-0.51),shade)
+		# Long splits follow the grain. Some board ends have lost one corner.
+		for side: float in [-1.0,1.0]:
+			var end := wear.randf_range(0.24,0.42)
+			var bite := wear.randf_range(0.1,0.23) if wear.randf()<0.36 else 0.0
+			for edge: float in [-1.0,1.0]:
+				var tip := end-(bite if edge<0 else 0.0)
+				var at := Vector3(x+edge*plank*0.25,top-0.092,side*(rim-0.255+tip*0.5))
+				s.box(deck,at,Vector3(plank*0.5,0.184,tip),shade)
+			var nail := Vector3(x,top,side*(rim-0.39))
+			s.box(deck,nail,Vector3(0.116,0.023,0.116),iron)
+			s.box(deck,nail+Vector3.UP*0.015,Vector3(0.064,0.034,0.068),cap)
+			var streak := Vector3(x+plank*wear.randf_range(-0.37,0.37),top,side*wear.randf_range(0.22,0.7)*rim)
+			s.box(deck,streak,Vector3(0.032,0.012,rim*wear.randf_range(0.18,0.53)),timber if wear.randf()<0.6 else "988368")
+			if bite>0.0:
+				# A split reaching the nail and a patch of weathered end grain.
+				s.box(deck,Vector3(x,top,side*(rim-0.32)),Vector3(0.022,0.009,0.48),timber)
+				s.box(deck,Vector3(x+plank*0.23,top,side*(rim-0.136)),Vector3(plank*0.4,0.015,0.23),"897663")
+	var drop := height*0.47
+	for side: float in [-1.0,1.0]:
+		s.box(deck,Vector3(0,-0.235,side*(rim-0.39)),Vector3(length,0.18,0.24),timber)
+		var z := side*(rim+0.17)
+		_bridge_chain(deck,half,z,height,drop,iron,cap)
+		for end: float in [-1.0,1.0]:
+			var post := Vector3(end*half,0,z)
+			s.box(bank,post-Vector3.UP*0.13,Vector3(0.66,0.62,0.61),"595956")
+			s.box(bank,post+Vector3.UP*(height*0.5),Vector3(0.38,height+0.75,0.38),timber)
+			for y: float in [0.28,height-0.22,height+0.13]:
+				s.box(bank,post+Vector3.UP*y,Vector3(0.428,0.107,0.429),iron)
+				s.box(bank,post+Vector3(0,y,side*0.22),Vector3(0.07,0.065,0.056),cap)
+			s.box(bank,post+Vector3.UP*(height+0.38),Vector3(0.47,0.13,0.47),iron)
+			s.box(bank,post+Vector3.UP*(height+0.465),Vector3(0.32,0.058,0.32),cap)
+			if side!=end and data.has("streamer"):
+				_bridge_streamer(bank,post+Vector3.UP*(height+0.27),String(data["streamer"]),end)
+			if side==end and data.has("lantern"):
+				_bridge_lamp(bank,post+Vector3.UP*(height+0.46),end,iron,String(data["lantern"]))
+	# Iron straps loop around the projecting ends of the transverse timbers.
+	for bay: float in [-0.75,-0.25,0.25,0.75]:
+		var x := bay*(half-0.25)
+		s.box(deck,Vector3(x,-0.4,0),Vector3(0.265,0.235,width+1.21),timber)
+		var y := height-drop*(1.0-x*x/(half*half))
+		for side: float in [-1.0,1.0]:
+			var z := side*(rim+0.17)
+			s.box(deck,Vector3(x,(y-0.35)*0.5,z),Vector3(0.079,y+0.35,0.077),iron)
+			s.box(deck,Vector3(x,y,z),Vector3(0.11,0.24,0.215),iron)
+			s.box(deck,Vector3(x,-0.403,z),Vector3(0.31,0.29,0.132),iron)
+			s.box(deck,Vector3(x,-0.371,z+side*0.33),Vector3(0.29,0.315,0.12),cap)
+
+
+## Alternate links stand up and lie flat. Their long bars follow the slope
+## between successive pins on the dipping handrail.
+func _bridge_chain(deck: Node3D, half: float, z: float, height: float, drop: float, iron: String, cap: String) -> void:
+	var links := maxi(4,roundi(half/0.18))
+	var a := Vector3(-half,height,z)
+	for i: int in links:
+		var t := 2.0*(i+1)/links-1.0
+		var b := Vector3(half*t,height-drop*(1.0-t*t),z)
+		var centre := (a+b)*0.5
+		var turn := Vector3(0,0,atan2(b.y-a.y,b.x-a.x))
+		var axis := Vector3.UP.rotated(Vector3.BACK,turn.z) if i%2 else Vector3.BACK
+		var crossbar := Vector3(0.066,0.227,0.066) if i%2 else Vector3(0.066,0.066,0.227)
+		for signum: float in [-1.0,1.0]:
+			var color := cap if signum>0 and i%2 else iron
+			s.tilted_box(deck,centre+axis*0.083*signum,Vector3(a.distance_to(b)+0.13,0.065,0.065),color,turn)
+			s.tilted_box(deck,centre+(b-a).normalized()*signum*(0.034+a.distance_to(b)*0.5),crossbar,iron,turn)
+		a = b
+
+
+## A caged lamp under a stepped rain hood. The arm points back over the
+## bank, clear of the walkway and the glint marking a climb down the chain.
+func _bridge_lamp(bank: Node3D, pin: Vector3, side: float, iron: String, flame: String) -> void:
+	var cage := Node3D.new()
+	cage.set_meta("light_fixture",true)
+	cage.position = pin+Vector3(0.71*side,-0.475,0)
+	bank.add_child(cage)
+	s.box(cage,Vector3(-0.34*side,0.49,0),Vector3(0.94,0.093,0.11),iron)
+	s.box(cage,Vector3(0,0.388,0),Vector3(0.083,0.158,0.088),"966130")
+	s.box(cage,Vector3(0,0.32,0),Vector3(0.292,0.092,0.292),iron)
+	s.box(cage,Vector3(0,0.25,0),Vector3(0.492,0.074,0.492),"574333")
+	s.box(cage,Vector3(0,0.204,0),Vector3(0.504,0.025,0.504),"bc8949")
+	s.box(cage,Vector3(0,-0.24,0),Vector3(0.408,0.09,0.408),iron)
+	s.box(cage,Vector3(0,-0.168,0),Vector3(0.363,0.055,0.363),"a8783b")
+	s.box(cage,Vector3.ZERO,Vector3(0.267,0.362,0.267),flame+":glow")
+	for x: float in [-0.15,0.15]:
+		for z: float in [-0.15,0.15]:
+			s.box(cage,Vector3(x,0,z),Vector3(0.046,0.44,0.046),"bc8949")
+	var lamp := OmniLight3D.new()
+	lamp.light_color = s.color(flame).lerp(Color("ffcb81"),0.47)
+	lamp.omni_range = 5.25
+	lamp.set_meta("day_energy",0.12)
+	lamp.set_meta("night_energy",1.89)
+	lamp.set_meta("flicker",0.076)
+	cage.add_child(lamp)
+
+
+func _bridge_streamer(bank: Node3D, pin: Vector3, dye: String, side: float) -> void:
+	s.box(bank,pin,Vector3(0.415,0.112,0.412),dye)
+	var tail := Node3D.new()
+	tail.position = pin+Vector3(0.19,0,-side*0.15)
+	bank.add_child(tail)
+	if ambience != null:
+		ambience.flutter(tail,side*0.76+root.position.z)
+	var count := 7 if side>0 else 5
+	for i: int in count:
+		var at := Vector3(i*0.148,-0.042*i+0.056*sin(i*1.3),0.074*sin(i*1.5))
+		s.box(tail,at,Vector3(0.166,0.13,0.136),dye)
+		if i==count-1:
+			s.box(tail,at+Vector3(0.14,0.04,0.023),Vector3(0.17,0.051,0.072),dye)
+
 
 ## A flight of stairs climbing along the box's long axis from its -x end (on the ground) to its
 ## +x end at `rise` units up (rotate the box to turn it), stone treads with worn nosings.

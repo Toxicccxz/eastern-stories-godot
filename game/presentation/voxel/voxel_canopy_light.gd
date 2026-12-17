@@ -18,8 +18,14 @@ func build(settings: Dictionary) -> void:
 	_rays.shader = preload("res://presentation/voxel/shaders/canopy_rays.gdshader")
 	_shade.render_priority = VoxelBackdrop.OVER_BACKDROP - 5
 	_rays.render_priority = _shade.render_priority + 1
-	_shade.next_pass = _rays
-	material_override = _shade
+	# In a clearing already shaded by sunbreaks, add only the shafts.
+	if settings.has("cover"):
+		_shade.set_shader_parameter("shade", Color(String(settings["shade"])))
+		_shade.set_shader_parameter("cover", float(settings["cover"]))
+		_shade.next_pass = _rays
+		material_override = _shade
+	else:
+		material_override = _rays
 	var openings := PackedVector4Array()
 	for gap: Array in settings["openings"]:
 		openings.append(Vector4(gap[0], gap[1], gap[2], 0.0) / VoxelMapGeometry.UNIT + Vector4(0, 0, 0, gap[3]))
@@ -30,8 +36,6 @@ func build(settings: Dictionary) -> void:
 		layer.set_shader_parameter("count", count)
 		layer.set_shader_parameter("openings", openings)
 		layer.set_shader_parameter("height", float(settings.get("height", 10.0)))
-	_shade.set_shader_parameter("shade", Color(String(settings["shade"])))
-	_shade.set_shader_parameter("cover", float(settings["cover"]))
 	_rays.set_shader_parameter("mist", Color(String(settings["mist"])))
 	_rays.set_shader_parameter("haze", float(settings["haze"]))
 

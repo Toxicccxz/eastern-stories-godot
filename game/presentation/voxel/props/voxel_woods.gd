@@ -1017,6 +1017,9 @@ func _vines(w: float) -> void:
 	var leaves: Array = _colors("colors",["3e6a37","4f7d40","5f8f48","2f5530"])
 	var top: float = float(data.get("height",3.0))
 	var lengths: Array = data.get("length",[2.0,4.0])
+	if data.has("runner"):
+		_wall_ivy(w,top,lengths,leaves)
+		return
 	for i: int in int(data.get("count",5)):
 		var vine := Node3D.new()
 		vine.position = Vector3(-w/2+(i+0.5)*w/float(data.get("count",5))+rng.randf_range(-0.1,0.1),top,rng.randf_range(-0.05,0.05))
@@ -1032,6 +1035,66 @@ func _vines(w: float) -> void:
 			leaf += 1
 		if ambience != null:
 			ambience.sway(vine,i*1.3,float(data.get("swing",0.06)))
+
+
+## A woody runner gripping masonry. Root the whole patch over the coping.
+## The oldest stem reaches the foot in the centre. Shorter shoots spread
+## along the joints, with daylight between the fans of leaves.
+func _wall_ivy(w: float, top: float, lengths: Array, leaves: Array) -> void:
+	var vary := Shapes.spot_rng(root.position,532)
+	var count := int(data.get("count",5))
+	var bark := String(data.get("stem","68432d"))
+	var dry := s.color(bark).lightened(0.18).to_html(false)
+	var thick := float(data["runner"])
+	for i: int in count:
+		var main := i==0
+		var reach := float(lengths[1]) if main else vary.randf_range(lengths[0],lengths[1])
+		var x := 0.0 if main else ((i-vary.randf_range(0.11,0.89))/(count-1)-0.5)*w
+		var step := vary.randf_range(-0.17,0.17)
+		var width := thick if main else vary.randf_range(0.035,0.071)
+		var p := Vector3(x,top+0.04,vary.randf_range(0.0,0.046))
+		_beam(p+Vector3(step,0.0,-0.39),p,width,bark)
+		_ivy_spray(p,leaves,vary,1.12)
+		var joints := maxi(2,roundi(reach/vary.randf_range(0.28,0.41)))
+		var bare := not main and vary.randf()<0.19
+		var bud := vary.randf_range(0.28,0.79)
+		for j: int in joints:
+			var t := float(j+1)/joints
+			step = step*0.62+vary.randf_range(-0.14,0.14)
+			var next_x := clampf(p.x+step,x-0.44,x+0.44)
+			if main:
+				next_x *= 1.0-t*t*t
+			var q := Vector3(next_x,top-reach*t,vary.randf_range(-0.04,0.034))
+			var girth := width*(1.0-t*(0.28 if main else 0.55))
+			_beam(p,q,girth,bark)
+			var side := -1.0 if vary.randi()%2 else 1.0
+			if main and thick>0.14:
+				# A thinner strand winds round the exposed climbing stem.
+				var angle := float(j)*1.45
+				_beam(p+Vector3(cos(angle),0,sin(angle))*width*0.43,q+Vector3(cos(angle+1.45),0,sin(angle+1.45))*width*0.43,width*0.33,dry)
+			if t<0.91 and vary.randf()<0.18:
+				var fork := q+Vector3(side*vary.randf_range(0.15,0.35),-0.11,0.04)
+				_beam(q,fork,0.047,dry)
+				_beam(fork,fork+Vector3(side*0.093,-0.21,0.02),0.027,bark)
+				if not bare:
+					_ivy_spray(fork,leaves,vary,0.74)
+			if not bare and (t<0.26 or absf(t-bud)<0.14 or vary.randf()<0.21):
+				var size := (1.0-0.53*t)*vary.randf_range(0.78,1.36)
+				_ivy_spray(q,leaves,vary,size)
+			p = q
+
+
+## The lit edge catches on the youngest leaves, above the darker old pair.
+func _ivy_spray(p: Vector3, leaves: Array, vary: RandomNumberGenerator, size: float) -> void:
+	var side := -1.0 if vary.randi()%2 else 1.0
+	var centre := p+Vector3(side*0.105,-0.03,0.047)*size
+	var last := leaves.size()-1
+	var tone := vary.randi_range(0,maxi(0,last-2))
+	s.box(root,centre,Vector3(0.34,0.21,0.17)*size,leaves[tone])
+	s.box(root,centre+Vector3(side*0.12,-0.10,0.045)*size,Vector3(0.19,0.17,0.14)*size,leaves[mini(tone+1,last)])
+	s.box(root,centre+Vector3(-side*0.047,0.092,0.079)*size,Vector3(0.18,0.10,0.12)*size,leaves[mini(tone+2,last)])
+	if vary.randf()<0.48:
+		s.box(root,centre+Vector3(-side*0.20,-0.09,0.015)*size,Vector3(0.18,0.15,0.17)*size,leaves[tone])
 
 ## Strange reeds round a pool (lake.c's 黄色叶子的怪草): clumps of tall, pale-yellow blades.
 func _reeds(w: float, d: float) -> void:

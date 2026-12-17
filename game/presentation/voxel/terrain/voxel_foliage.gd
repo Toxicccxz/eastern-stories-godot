@@ -6,6 +6,7 @@ extends Node3D
 const SHADER = preload("res://presentation/voxel/shaders/meadow.gdshader")
 const Sward = preload("res://presentation/voxel/terrain/voxel_sward.gd")
 const PLUME: int = 6
+const RICE: int = 7
 var sward: Sward
 const CONTACT_LIMIT: int = 32
 var material: ShaderMaterial
@@ -17,7 +18,7 @@ var clock: float = 0.0
 var _last: Dictionary[int, Vector3] = {}
 var _batches: Dictionary[Vector3i, Array] = {}
 var _meshes: Dictionary[int, ArrayMesh] = {}
-var _plumes: bool = false
+var _has_heads: bool = false
 var butterflies: Array[Node3D] = []
 var _butterfly_homes := PackedVector3Array()
 var _near: Vector3 = Vector3.INF
@@ -32,8 +33,9 @@ var butterfly_count: int = 8
 var density: float = 1.0
 
 func plant(at: Vector3, kind: int, size: float, angle: float) -> void:
+	if kind == PLUME or kind == RICE:
+		_has_heads = true
 	if kind == PLUME:
-		_plumes = true
 		# A hollow catches more water. Neighbouring tufts grow taller
 		# together without taking a draw from the scatter sequence.
 		size *= 0.86 + 0.11*sin(at.x*1.42 + at.z*0.95) + 0.08*sin(at.z*2.78 - at.x*0.76)
@@ -51,7 +53,7 @@ func finish() -> void:
 	material = ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("gust", gust)
-	var seed_heads := sward != null or _plumes
+	var seed_heads := sward != null or _has_heads
 	material.set_shader_parameter("seed_heads", seed_heads)
 	for batch: Array in _batches.values():
 		var kind: int = batch[0]
@@ -80,21 +82,23 @@ func finish() -> void:
 			if seed_heads:
 				var at: Vector3 = (transforms[i] as Transform3D).origin
 				var grain := Color.BLACK
-				if kind == PLUME:
+				if kind == PLUME or kind == RICE:
 					# Broad bands of gold with darker stems between them.
 					var ripe := 0.47 + 0.30*sin(at.z*1.14 + at.x*0.96) + 0.15*sin(at.x*3.1)
-					grain = Color(ripe,1.0,0.0)
+					grain = Color(ripe*0.35 if kind == RICE else ripe,1.0,0.0)
 				elif sward != null:
 					grain = Color(sward.ripeness(at),float(kind == 0),0.0)
 				multi.set_instance_custom_data(i, grain)
 		var instance := MultiMeshInstance3D.new()
 		if kind == PLUME:
 			instance.name = "Plumes"
+		elif kind == RICE:
+			instance.name = "Rice"
 		instance.multimesh = multi
 		instance.material_override = material
 		instance.extra_cull_margin = 1.0
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(instance,kind == PLUME)
+		add_child(instance,kind == PLUME or kind == RICE)
 	_batches.clear()
 	_make_butterflies()
 
@@ -130,6 +134,10 @@ func advance(delta: float, positions: PackedVector3Array) -> void:
 func _tuft(kind: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if kind == RICE:
+		_rice(surface)
+		surface.index()
+		return surface.commit()
 	if kind == PLUME:
 		Sward.plumes(surface,greens)
 		surface.index()
@@ -163,6 +171,21 @@ func _tuft(kind: int) -> ArrayMesh:
 			_box(surface, at + Vector3.UP * (height + 0.035), Vector3(0.095, 0.055, 0.095), Color("c99542"))
 	surface.index()
 	return surface.commit()
+
+## Drooping grain in two staggered ears. The stems and kernels share the
+## root of their leaves, so the meadow wind bends a whole hill of rice.
+static func _rice(surface: SurfaceTool) -> void:
+	var leaves := ["47702d","68982f","8ab441","abc34b"]
+	for i: int in 5:
+		var angle := i*TAU/5.0
+		_blade(surface,Vector3(sin(angle),0,cos(angle)),0.37+(i%3)*0.084,leaves,i%2)
+	for side: float in [-1.0,1.0]:
+		var h := 0.615+side*0.057
+		var head := Vector3(side*0.052,h,side*0.035)
+		_box(surface,head-Vector3.UP*h*0.5,Vector3(0.037,h,0.037),Color("9db440"))
+		_box(surface,head+Vector3(side*0.042,0.017,0),Vector3(0.125,0.048,0.047),Color("e6c650"))
+		_box(surface,head+Vector3(side*0.117,-0.03,0),Vector3(0.067,0.092,0.057),Color("f1ce57"))
+		_box(surface,head+Vector3(side*0.147,-0.103,0),Vector3(0.046,0.069,0.048),Color("cd9a31"))
 
 static func _blade(surface: SurfaceTool, direction: Vector3, height: float, greens: Array, blade: int) -> void:
 	# A continuous tapered prism: no segment caps, intersecting steps or coplanar tops.
