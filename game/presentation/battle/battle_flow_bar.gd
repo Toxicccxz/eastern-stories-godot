@@ -39,30 +39,43 @@ func _ready() -> void:
 	_reason.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	_reason.add_theme_color_override("font_color", UiPalette.BONE)
 	add_child(_reason)
-	_lock = _chip(tr("锁定"))
+	_lock = _chip()
 	_lock.pressed.connect(func() -> void: target_requested.emit(_lock_id))
 	_order = HBoxContainer.new()
 	_order.add_theme_constant_override("separation", 3)
 	_order.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_child(_order)
-	var labels: Array[String] = [tr("抢攻"), tr("稳守"), tr("游斗")]
-	var notes: Array[String] = [tr("有破绽就打重招，遇重招先用快招。"), tr("优先守招应敌，见破绽再追打。"), tr("看清起手就克制，平时偏用快、虚。")]
-	for i: int in labels.size():
-		var button: Button = _chip(labels[i])
-		button.tooltip_text = notes[i] + "\n" + tr("仅影响自动选招，切换不耗拍。")
+	for i: int in CombatStance.Value.size():
+		var button: Button = _chip()
 		button.toggle_mode = true
+		button.clip_text = true
 		button.pressed.connect(_select.bind(i))
 		_strategies.append(button)
+	_words()
 	resized.connect(queue_redraw)
+
+
+func _notification(what: int) -> void:
+	# The panel is built with the world, often long before the first fight.
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_words()
+
+
+func _words() -> void:
+	_lock.text = tr("锁定")
+	var labels: Array[String] = [tr("抢攻"), tr("稳守"), tr("游斗")]
+	var notes: Array[String] = [tr("有破绽就打重招，遇重招先用快招。"), tr("优先守招应敌，见破绽再追打。"), tr("看清起手就克制，平时偏用快、虚。")]
+	for i: int in _strategies.size():
+		_strategies[i].text = labels[i]
+		_strategies[i].tooltip_text = notes[i] + "\n" + tr("仅影响自动选招，切换不耗拍。")
 
 
 func _select(index: int) -> void:
 	strategy_requested.emit(index)
 
 
-func _chip(words: String) -> Button:
+func _chip() -> Button:
 	var button := Button.new()
-	button.text = words
 	button.theme_type_variation = &"ChipButton"
 	button.focus_mode = Control.FOCUS_CLICK
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -148,7 +161,6 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 		var button: Button = _strategies[i]
 		button.set_pressed_no_signal(flow.strategy == i)
 		button.visible = not flow.manual
-		button.clip_text = true
 		button.custom_minimum_size.x = 56 if _narrow else 76
 	_roster(p, portrait, width)
 

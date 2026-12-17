@@ -167,7 +167,7 @@ func _ready() -> void:
 	_rows.add_child(stance_column)
 	var posture := Label.new()
 	# TRANSLATORS: the fighter's physical stance. Changing it costs beats.
-	posture.text = tr("姿态")
+	posture.text = "姿态"
 	posture.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	posture.add_theme_font_size_override("font_size", SMALL_SIZE)
 	posture.add_theme_color_override("font_color", UiPalette.BUTTON_GOLD)
