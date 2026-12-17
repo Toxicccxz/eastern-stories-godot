@@ -101,6 +101,8 @@ func _disciple() -> bool:
 	_check(not _state.marks.has(INVITED) and not StoryQuestLog.is_started(_state, _quest), "one level short of the disciple threshold")
 	_state.skills.set_raw_level(&"snowwhip", 40)
 	_ask()
+	var change := StoryQuestLog.family_change(_state, &"family.huazi", GameContent.catalog().story_quests(), _session.quest_condition_test())
+	_check(change.ends.has(_quest), "leaving the school warns about the unfinished lesson even after the faction story")
 	return _check(_state.marks.has(INVITED) and _step(&"silk") and _looks(DAY, true), "disciple at the exact threshold, still daylight")
 
 
@@ -114,6 +116,9 @@ func _guardian() -> void:
 	_state.skills.set_raw_level(&"snowwhip", 19)
 	_ask()
 	_check(not _state.marks.has(INVITED), "one level short of the guardian threshold")
+	_state.marks["令牌还了神教"] = 1
+	_check(_ask().contains("不肯拿鞭谱") and not _state.marks.has(INVITED), "no book errand after returning the token to the Order")
+	_state.marks.erase("令牌还了神教")
 	_check(_session.wait_until_phase([&"night"]) and _looks(DAY, true), "no private visit before the invitation")
 	_state.skills.set_raw_level(&"snowwhip", 20)
 	_ask()

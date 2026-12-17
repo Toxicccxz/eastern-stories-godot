@@ -51550,3 +51550,6 @@ msgstr "De cabelos soltos, Ailun pisa descalça no tapete escarlate. Uma seda fi
 
 msgid "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
 msgstr "Ela dá dois passos. O cabelo negro balança, revelando um delicado nó de seda na nuca. A fita azul se estica entre vocês. Ela vira o rosto com um sorriso no canto dos olhos e espera que você faça o primeiro movimento.\n"
+
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr "A placa voltou para a Ordem. A velha não vai mais dar o manual em troca dela. Se chegar ao nível 20 de Chicote da neve fria por outro caminho, venha me ver quando atingir a maioridade."

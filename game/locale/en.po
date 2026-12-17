@@ -51621,3 +51621,6 @@ msgstr "Hair loose, Ailun steps barefoot onto the scarlet rug. Pale silk crosses
 
 msgid "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
 msgstr "Two steps, and her dark hair swings clear of her back, revealing a fine silk knot at the nape of her neck. The blue ribbon draws taut between you. She glances back, a smile in the corners of her eyes, waiting for you to move first.\n"
+
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr "The token went back to the Order. The old woman won't trade her manual now. If you find another way to reach level 20 in Cold Snow Whip, come see me when you're of age."

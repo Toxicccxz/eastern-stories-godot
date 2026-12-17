@@ -51464,3 +51464,6 @@ msgstr "Ailun cruza descalza la alfombra escarlata, con el pelo suelto. Lleva un
 
 msgid "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
 msgstr "Da dos pasos y el pelo negro se aparta de su espalda, dejando a la vista un fino nudo de seda en la nuca. La cinta azul se tensa entre los dos. Vuelve el rostro, con una sonrisa apenas insinuada en los ojos, y espera a que hagas el primer movimiento.\n"
+
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr "La placa volvió a la Orden. La anciana ya no querrá cambiar su manual por ella. Si llegas al nivel 20 de Látigo de nieve fría por otro camino, ven a verme cuando seas mayor de edad."

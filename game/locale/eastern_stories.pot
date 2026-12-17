@@ -49922,6 +49922,11 @@ msgstr ""
 
 #. latemoon.npc.room.elon inquiry.第四鞭.rules.say
 #: data/latemoon/npcs.json
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.第四鞭.rules.say
+#: data/latemoon/npcs.json
 msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
 msgstr ""
 
