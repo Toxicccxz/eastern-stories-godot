@@ -79,6 +79,9 @@ func _check_marks(layout: Dictionary) -> void:
 	var door: Dictionary = layout.get("door_looks", {}).get("snow.hockshop.door", {})
 	_check(not pawn.has("signboard") and String(door.get("text", "")) == "当", "mstreet3.c: 并没有任何招牌, 只有一扇门上面写著一个大大的「当」字")
 	_check(String(pawn.get("porch", "")) == "none", "no porch roof over the pawnshop's door: the camera sees its 当")
+	# The shops facing each other should read differently even from behind, without their signs.
+	_check(smithy["masses"][0]["roof_form"] == "vented_gable" and mill["masses"][0]["ridge"] != smithy["masses"][0]["ridge"], "the low smoke hood and the crosswise grain roofs mark opposite trades")
+	_check(herbs.get("roof_form") == "juanpeng" and pawn.get("roof_form") == "fire_gable", "the unbroken roll opposite the stepped fire walls")
 	var school: Dictionary = _building(layout, "snow.school1.east")
 	_check(school.get("signboard", {}).get("text", "") == "淳风武馆" and layout.get("door_looks", {}).has("snow.school.gate"), "school1.c: 红漆大门, the 武馆's board where it is seen")
 	var temple: Dictionary = _building(layout, "snow.square.east")

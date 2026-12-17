@@ -242,6 +242,19 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	var twice: Array = built.call(house)
 	if plain[0] != 697 or twice[0] != plain[0]:
 		failures.append("a house written without the facade keys draws its %d forms as before" % plain[0])
+	# The same footprint and tile colour give different silhouettes even at a distance.
+	var pan := house.merged({"roof_tiles":"pan_tiles","porch":"none"},true)
+	var ridge: Array = built.call(pan)
+	var roll: Array = built.call(pan.merged({"roof_form":"juanpeng"},true))
+	var steps: Array = built.call(pan.merged({"roof_form":"fire_gable","overhang":0.19},true))
+	var vent: Array = built.call(pan.merged({"roof_form":"vented_gable"},true))
+	if roll[4] >= ridge[4] or steps[4] <= ridge[4] or vent[4] <= steps[4]:
+		failures.append("卷棚 has no ridge cap, the fire wall clears the ridge, the smoke hood stands taller still")
+	var temple := house.merged({"roof_tiles":"swept_slate","roof_form":"xieshan","porch":"none"},true)
+	var bare_roof: Array = built.call(temple)
+	var ornamented_roof: Array = built.call(temple.merged({"ridge_ends":"876d46","ridge_beasts":{"count":3,"color":"85714c"}}))
+	if ornamented_roof[0] != bare_roof[0]+18 or not ornamented_roof[1].has("876d46") or not ornamented_roof[1].has("85714c"):
+		failures.append("a swept temple roof keeps both curled finials and six small ridge beasts")
 	var worn: Array = built.call(house.merged({"worn":0.3,"worn_colors":["8e9088","7a8a6a"]}))
 	if worn[0] != plain[0] or not worn[1].has("8e9088") or not worn[1].has("7a8a6a"):
 		failures.append("`worn` recolours a share of the tiles pale and mossy without adding forms")
@@ -329,4 +342,4 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":23,"failures":failures}
+	return {"assertions":25,"failures":failures}
