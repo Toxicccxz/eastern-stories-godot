@@ -47,12 +47,14 @@ static func restore() -> void:
 
 
 ## Read the presented pages with use()'s automatic advance off. Leave any hosted choice open.
-static func read_pages(box: WorldDialogueBox) -> Array[String]:
+## `faces` records the NPC portrait the player saw with each line.
+static func read_pages(box: WorldDialogueBox, faces: Dictionary[String, Texture2D] = {}) -> Array[String]:
 	var pages: Array[String] = []
 	for page: int in 40:
 		if not box.is_open() or box.hosting():
 			break
 		box.finish_typing()
 		pages.append(box.line())
+		faces[box.line()] = box.bust_texture(false)
 		box.advance()
 	return pages

@@ -33,7 +33,7 @@ static func full(id: String) -> Texture2D:
 
 ## The bust with `expression` ("smile", "angry"), else the plain one.
 static func bust(id: String, expression: String = "") -> Texture2D:
-	if not expression.is_empty():
+	if not expression.is_empty() and expression != "plain":
 		var face: Texture2D = texture(id, "%s_%s" % [BUST, expression])
 		if face != null:
 			return face
@@ -48,11 +48,19 @@ static func player_id(gender: String) -> String:
 ## The id an NPC's pictures go by: its definition's, without a spawn's number; for a role whose
 ## gender is drawn (旅客, traveller.c) `<id>.male` / `<id>.female` when those pictures exist.
 ## In a `session`, the pictures of the card the person is wearing now (PersonLooks.dressed_in()).
-static func npc_id(npc: NpcRuntimeState, session: WorldSessionController = null) -> String:
+## A paged line may name an outfit of its own, such as "night" inside a room in a story.
+static func npc_id(npc: NpcRuntimeState, session: WorldSessionController = null, outfit: String = "") -> String:
 	if npc == null:
 		return ""
-	var id: String = PersonLooks.dressed_in(session, PersonLooks.shown_id(String(NpcDefinition.unnamed_id(npc.definition().definition_id))))
-	var sexed: String = PersonLooks.with_sex(id, String(npc.character_state.gender) if npc.character_state != null else "")
+	var gender: StringName = npc.character_state.gender if npc.character_state != null else &""
+	return for_definition(npc.definition(), session, gender, outfit)
+
+
+## The same appearance key supplies the portrait and the description alongside it.
+static func for_definition(definition: NpcDefinition, session: WorldSessionController, gender: StringName, outfit: String = "") -> String:
+	var shown: String = PersonLooks.shown_id(String(NpcDefinition.unnamed_id(definition.definition_id)))
+	var id: String = PersonLooks.dressed_in(session, shown) if outfit.is_empty() else shown + "." + outfit
+	var sexed: String = PersonLooks.with_sex(id, String(gender))
 	return sexed if sexed != id and full(sexed) != null else id
 
 

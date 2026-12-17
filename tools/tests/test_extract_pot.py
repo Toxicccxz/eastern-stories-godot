@@ -295,11 +295,16 @@ class ContentTest(unittest.TestCase):
 
 
 class RenderTest(unittest.TestCase):
-    def test_voxel_signs_and_entrances_reach_translators(self) -> None:
+    def test_voxel_signs_entrances_and_outfit_descriptions_reach_translators(self) -> None:
         catalog = extract_pot.build_catalog(REPOSITORY)
         for message in ["非请莫入", "楼梯 · 下楼"]:
             entry = next(e for e in catalog.entries() if e.msgid == message)
             self.assertTrue(any("/voxel/" in source for source in entry.sources))
+        source = "data/native/appearances.json"
+        cards = json.loads((REPOSITORY / "game" / source).read_text(encoding="utf-8"))["people"]
+        descriptions = {card["long"] for card in cards.values() if "long" in card}
+        self.assertTrue(descriptions)
+        self.assertEqual(descriptions, {e.msgid for e in catalog.entries() if source in e.sources})
 
     def test_multiline_and_context(self) -> None:
         catalog = extract_pot.Catalog()

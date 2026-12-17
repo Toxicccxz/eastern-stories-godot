@@ -157,20 +157,32 @@ func _test_stay(tree: SceneTree, session: WorldSessionController) -> void:
 		return
 	_check(_said(_recent(ui, 20), "哪一夜，是我定的"), "「今夜就是那一夜」")
 	_check(_first(session, LAKE, QINIANG) != null, "she is out there with them")
-	await _use(tree, lake, LAMP, LAKE)
+	TestFeel.use()
+	await _use(tree, lake, LAMP, LAKE, false)
+	var faces: Dictionary[String, Texture2D] = {}
+	TestFeel.read_pages(ui.dialogue_box, faces)
+	var serious: Texture2D = PersonPortraits.bust(String(QINIANG) + ".night")
+	var smile: Texture2D = PersonPortraits.texture(String(QINIANG) + ".night", "bust_smile")
+	_check(serious != null and faces.get("花紫会有条老规矩：打结的人不嫁人。嫁了谁……") == serious and ui.dialogue_box.bust_texture(false) == serious, "her face grows serious and stays so while she waits for the answer")
 	_check(_said(_recent(ui, 30), "打结的人不嫁人。嫁了谁……") and _said(_recent(ui, 30), "她没有说下去"), "the old rule begun, not finished")
 	_check(ui.is_asking() and _index(ui, "系缆") >= 0 and _index(ui, "解缆") >= 0, "she asks: 系缆 or 解缆")
 	ui.confirm_prompt.choice_buttons[_index(ui, "系缆")].pressed.emit()
 	await _settle(tree)
 	_check(ui.is_asking() and ui.confirm_prompt.message.text == "系好船缆，和七娘在湖心过夜吗？\n两种选择都不影响武学强度和门派关系。", "系缆: confirm without revealing the move or the outcome")
 	_check(not _said(_recent(ui, 30), "我想听自己的"), "七娘 waits for the player's answer")
-	TestFeel.use()
+	ui.confirm_prompt.cancel_button.pressed.emit()
+	await _settle(tree)
+	_check(ui.dialogue_box.hosted() == ui.confirm_prompt and ui.dialogue_box.bust_texture(false) == serious and not state.marks.has(STAYED), "cancelling the confirmation returns to the same serious face, still undecided")
+	ui.confirm_prompt.choice_buttons[_index(ui, "系缆")].pressed.emit()
+	await _settle(tree)
 	ui.confirm_prompt.confirm_button.pressed.emit()
 	await _settle(tree)
 	await MapPlaces.until_built(tree, session)
 	await _settle(tree)
-	var pages: Array[String] = TestFeel.read_pages(ui.dialogue_box)
+	var pages: Array[String] = TestFeel.read_pages(ui.dialogue_box, faces)
 	TestFeel.restore()
+	_check(faces.get("今夜，我想听自己的。") == serious and smile != null and faces.get("七娘把风灯挂到篷外，掀起篷帘等你。") == smile, "the smile comes when she lifts the curtain, after she has made up her mind")
+	_check(faces.get("这个结，我只打过这一回。") == PersonPortraits.bust(String(QINIANG), "smile"), "her usual clothes at dawn")
 	_check(_said(pages, "我想听自己的") and _said(pages, "雾里只剩一点灯火") and _said(pages, "这个结，我只打过这一回"), "the boat's return keeps both the night and dawn pages")
 	_check(state.marks.get(STAYED, 0) == 1 and state.marks.get(MOORED, 0) == 1 and not state.marks.has(LEFT), "系缆: stayed")
 	var night: Array[String] = _recent(ui, 30)
@@ -351,14 +363,15 @@ func _out(tree: SceneTree, session: WorldSessionController) -> WorldMapControlle
 
 
 ## An act used (TEST-ONLY: the player set at it), its lines read.
-func _use(tree: SceneTree, map: WorldMapController, service_id: StringName, zone_id: StringName) -> void:
+func _use(tree: SceneTree, map: WorldMapController, service_id: StringName, zone_id: StringName, close_box: bool = true) -> void:
 	var act: ActService = null if map == null else map.service(service_id) as ActService
 	_check(act != null and map.place_player(zone_id, MapPlaces.service_spot(map, service_id)), "TEST-ONLY: at %s" % service_id)
 	await _settle(tree)
 	if act != null:
 		act.interact()
 	await _settle(tree)
-	_close_box(map.hud())
+	if close_box:
+		_close_box(map.hud())
 
 
 ## Her (or his) call as an arrival in their place starts it (TEST-ONLY), its beat let run.

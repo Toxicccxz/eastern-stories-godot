@@ -122,10 +122,12 @@ func show_inspection(definition: NpcDefinition, relation: String = "", gender: S
 	if definition == null:
 		_ui.inspection_text.text = ""
 		return
+	var portrait_id: String = PersonPortraits.for_definition(definition, _session, gender)
+	var description: String = PersonLooks.card(portrait_id).get(PersonLooks.DESCRIPTION, definition.description)
 	# ES2's long text keeps the MUD's hard line breaks; the column wraps it itself.
 	_ui.inspection_text.text = "%s\n%s" % [
 		definition.short_name(title),
-		SharedUiMessageLog.room_prose(tr(definition.description)),
+		SharedUiMessageLog.room_prose(tr(description)),
 	]
 	if not relation.is_empty():
 		# TRANSLATORS: look.c: {pronoun} is 他/她/它, {relation} what the NPC is to the player (师父, 同门师兄 …).
