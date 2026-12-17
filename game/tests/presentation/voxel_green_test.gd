@@ -176,6 +176,11 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 		and (view.geometry._ground_style(Vector2(1440, 1300), "town_ground").get("lengths", [0, 0]) as Array)[1] >= 4,
 		"field0.c: 地上铺著切割整齐的大石块 — great blocks, old and worn")
 	_check(view.geometry._ground_style(Vector2(1900, 1100), "path").get("colors", [""])[0] == "b09a68", "field1.c: 这是一片黄土空地")
+	_check(view.geometry._ground_style(Vector2(800, 1400), "path").get("packed", false)
+		and view.geometry._ground_style(Vector2(1900, 1100), "path").get("packed", false)
+		and view.geometry._ground_style(Vector2(1240, 1760), "town_ground").get("packed", false)
+		and view.geometry._ground_style(Vector2(1864, 1608), "town_ground").get("packed", false)
+		and view.geometry.find_child("Loess*", true, false) == null, "the gravel lane, quarry and yards keep their block faces in the street view")
 	var ambience: VoxelAmbience = view.geometry.ambience
 	_check(ambience._falling.size() >= 20, "leaves drift down from the banyan")
 	_check(ambience._motes.size() >= 20, "stone dust blows off the quarry")

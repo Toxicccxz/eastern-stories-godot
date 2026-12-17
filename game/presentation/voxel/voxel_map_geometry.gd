@@ -610,7 +610,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			p.x += (boards-1)*0.25
 			size.z = 0.47
 		if style.get("style","")=="scree":
-			ground.scree(cell,p,palette,growth,style)
+			ground.scree(cell,p,palette,growth,style,cells)
 		elif style.get("style","")=="litter":
 			ground.litter(cell,p,palette,growth,style)
 		elif style.get("style","")=="bark":

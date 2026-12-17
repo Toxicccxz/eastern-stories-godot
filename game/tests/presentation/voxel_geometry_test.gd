@@ -104,6 +104,28 @@ func run_all(_tree: SceneTree) -> Dictionary:
 						seam_ok = seam_ok and (done.x<56)==pass_road
 	if not seam_ok:
 		failures.append("slabs and other paving stop at the line between their styles")
+	# Switching from loose gravel to packed dirt must not move any later scenery.
+	var soil_levels: Dictionary = {}
+	var gravel_state: int = 0
+	for packed: bool in [false,true]:
+		ground.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+		ground.rng.seed = 7
+		for cell: Vector2i in square:
+			if not ground.covered(cell):
+				ground.scree(cell,ground._point(cell),["765433","9c8348","bd9864"],0.0,{"packed":packed},square)
+		if not packed:
+			gravel_state = ground.rng.state
+	if ground.rng.state!=gravel_state:
+		failures.append("packed and loose road surfaces must leave the same scenery random stream")
+	var all_boxes := true
+	for entry: Dictionary in ground.shapes.batches.values():
+		all_boxes = all_boxes and entry["mesh"]==ground.shapes.cube
+		for pose: Transform3D in entry["transforms"]:
+			all_boxes = all_boxes and pose.basis==Basis.from_scale(pose.basis.get_scale())
+			if is_equal_approx(pose.basis.y.y,0.12):
+				soil_levels[roundi((pose.origin.y+pose.basis.y.y/2)*1000)] = true
+	if not all_boxes or soil_levels.size()<2:
+		failures.append("the dirt road and its chips use square faces with a stepped surface")
 	ground.parent.free()
 	# Seams between road surfaces wander within two cells either side; a one-cell rut keeps its line.
 	var geometry := VoxelMapGeometry.new()
@@ -373,4 +395,4 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":33,"failures":failures}
+	return {"assertions":35,"failures":failures}

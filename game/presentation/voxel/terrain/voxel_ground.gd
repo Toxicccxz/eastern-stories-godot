@@ -747,29 +747,90 @@ func finish_glacier() -> void:
 
 ## Loose ground on a wild map (layout `ground`, style "scree"): a tile in broad tint
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
-func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
+func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary, cells: Dictionary[Vector2i,String]) -> void:
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
 	if style.has("wheel_rut"):
 		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
 		return
-	var depth := 0.06
-	if style.get("loess",false) or style.get("limestone",false):
-		var sheet := limestone if style.get("limestone",false) else loess
-		sheet.collect(cell,Color(tint),CORNERS)
-		depth += 0.016 # Hide the plinth under the continuous surface.
-	shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
+	var packed := bool(style.get("packed",false))
+	var shoulder := 0.0
+	if packed:
+		shoulder = _shoulder(cell,cells)
+		_packed_earth(cell,colors,shoulder)
+	else:
+		var depth := 0.06
+		if style.get("loess",false) or style.get("limestone",false):
+			var sheet := limestone if style.get("limestone",false) else loess
+			sheet.collect(cell,Color(tint),CORNERS)
+			depth += 0.016 # Hide the plinth under the continuous surface.
+		shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
 	var pebbles: Array = style.get("pebbles",["9a8d72","847a64","b0a283","6f6656"])
 	var density: float = float(style.get("gravel",0.7))
 	for i: int in 3:
 		if rng.randf()<density*(0.6 if i else 1.0):
 			var at: Vector3 = p+Vector3(rng.randf_range(-0.22,0.22),0.02,rng.randf_range(-0.22,0.22))
 			var size: float = rng.randf_range(0.05,0.13)
-			shapes.shard(parent,at,Vector3(size*rng.randf_range(0.8,1.5),size*0.6,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),rng.randi(),rng.randf()*TAU)
+			_scree_stone(at,Vector3(size*rng.randf_range(0.8,1.5),size*0.6,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),packed,shoulder)
 	if rng.randf()<float(style.get("stones",0.05)):
 		var size: float = rng.randf_range(0.18,0.34)
-		shapes.shard(parent,p+Vector3(rng.randf_range(-0.12,0.12),size*0.18,rng.randf_range(-0.12,0.12)),Vector3(size*1.3,size*0.7,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),rng.randi(),rng.randf()*TAU)
+		_scree_stone(p+Vector3(rng.randf_range(-0.12,0.12),size*0.18,rng.randf_range(-0.12,0.12)),Vector3(size*1.3,size*0.7,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),packed,shoulder)
 	if style.get("wet",false) and rng.randf()<float(style.get("wet_chance",0.12)):
 		shapes.shard(parent,p+Vector3(rng.randf_range(-0.15,0.15),0.008,rng.randf_range(-0.15,0.15)),Vector3(rng.randf_range(0.18,0.4),0.012,rng.randf_range(0.14,0.3)),String(style.get("sheen","4c5a5c"))+":gloss",rng.randi(),rng.randf()*TAU)
+
+
+## Traffic packs the middle flat. Loose soil banks up against the actual
+## building footprints and verges, including the inside of a bend.
+func _shoulder(cell: Vector2i, cells: Dictionary[Vector2i,String]) -> float:
+	for distance: int in range(1,7):
+		for side: Vector2i in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+			var near := cell+side*distance*16
+			if cells.get(near,"")!=cells[cell] or covered(near):
+				return (7-distance)/6.0
+	return 0.0
+
+
+## Four adjoining clods per ground cell. Sample across the cell boundaries
+## so the tread reads as connected patches, with no joints between them.
+func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
+	for x: int in [-4,4]:
+		for y: int in [-4,4]:
+			var at := cell+Vector2i(x,y)
+			var mark := Shapes.place_seed(at.x,at.y)
+			var bank := noise.get_noise_2d(at.x,at.y)
+			var grit := noise.get_noise_2d(at.x*3.5,at.y*3.5)
+			var value := 0.71+0.32*bank+0.26*grit-0.52*shoulder
+			var index := clampi(roundi(value*(colors.size()-1)),0,colors.size()-1)
+			var top := 0.015*roundi(1.6*shoulder+grit*1.35+0.2)
+			var p := _point(at)
+			shapes.box(parent,p+Vector3.UP*(top-0.06),Vector3(0.25,0.12,0.25),colors[index])
+			if mark%8==0:
+				var face := Vector3(1 if mark&8 else -1,0,1 if mark&16 else -1)
+				var fleck := clampi(index+(1 if mark&32 else -1),0,colors.size()-1)
+				shapes.box(parent,p+face*0.0625+Vector3.UP*top,Vector3(0.125,0.025,0.125),colors[fleck])
+
+
+func _scree_stone(at: Vector3, size: Vector3, tint: String, packed: bool, shoulder: float) -> void:
+	# Use the same draws on all surfaces so dressing a road cannot move the trees.
+	var mark := rng.randi()
+	var yaw := rng.randf()*TAU
+	if not packed:
+		shapes.shard(parent,at,size,tint,mark,yaw)
+		return
+	# Half-buried chips gather at the edges. Keep the well-trodden lane clear.
+	if mark%100 > 27+71*shoulder:
+		return
+	var chip := size.snapped(Vector3(0.0625,0.03125,0.0625))
+	chip.y = clampf(chip.y,0.0625,0.125)
+	at = at.snapped(Vector3(0.0625,0.0,0.0625))
+	at.y = 0.026*shoulder
+	shapes.box(parent,at,chip,tint)
+	if mark%4==0 or chip.x>0.2:
+		var dir := Vector3.RIGHT if mark&16 else Vector3.BACK
+		if mark&32:
+			dir = -dir
+		var beside := at+dir*(chip.dot(dir.abs())*0.5+0.065)
+		shapes.box(parent,beside,Vector3(0.125,0.075,0.125),tint)
+		shapes.box(parent,beside+Vector3(dir.z,0,dir.x)*0.125,Vector3(0.0625,0.055,0.0625),tint)
 
 
 ## The groove follows the transport lane's own cells. Stone shoulders

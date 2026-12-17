@@ -42,7 +42,7 @@
   "ground": {
     "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.04, "tufts": 0.16, "stones": ["687a77", "7b8e89", "617471", "8d9d91", "74837c", "899189"], "worn": ["536762", "617772", "788780"], "bed": "4f5248", "joint": 0.045, "mud": "7a6e55", "crack": "626659", "moss": "5f7448", "moss_chance": 0.14, "note": "path5/6.c: 平整的石板路 — the village's own grey-green stone, worn, moss in the joints"},
     "town_ground": {"style": "slabs", "lengths": [3, 5], "depths": [2, 3], "cracks": 0.12, "broken": 0.08, "sunk": 0.03, "tufts": 0.12, "stones": ["8b9686", "9ea895", "768a80", "a6ad97", "869885"], "worn": ["8a8e80", "9a9c8f"], "bed": "52554a", "joint": 0.05, "mud": "7d725a", "crack": "66695c", "moss": "5f7448", "moss_chance": 0.1, "note": "field0.c: 地上铺著切割整齐的大石块 — great blocks in rows, laid long ago"},
-    "path": {"style": "scree", "loess": true, "clean": true, "colors": ["896f56", "a58560", "b79771"], "gravel": 0.37, "stones": 0.05, "note": "path2-4, path8: 碎石和黄土"},
+    "path": {"style": "scree", "packed": true, "clean": true, "colors": ["66543f", "806349", "927352", "a58461", "b3936d", "c0a37d"], "pebbles": ["9b8c70", "ac9c81", "7c7966", "6c624f"], "gravel": 0.37, "stones": 0.05, "note": "path2-4, path8: 碎石和黄土"},
     "grass": {"colors": ["56703e", "607a44", "6a834a"]},
     "forest": {"style": "litter", "colors": ["3e4430", "474c35", "50553a"], "strew": 0.3, "cones": 0.0, "moss": 0.3, "moss_below": 0.05}
   },
@@ -69,9 +69,9 @@
     "areas": [
       {"rect": [80, 1904, 1696, 2064], "tree_types": ["shrub", "shrub", "scrub"], "tree_chance": 0.65, "bands": [{"within": 24, "types": []}, {"within": 200, "types": ["shrub", "scrub", "shrub"]}], "note": "path5/6.c: 南边看去是一片矮树丛"},
       {"rect": [512, 80, 1184, 720], "tree_types": ["slender", "shrub", "scrub", "broadleaf"], "tree_chance": 0.5, "grass_density": 0.95, "note": "path0/1.c: 路的四周长满了杂草和小树之类的"},
-      {"rect": [992, 1664, 1664, 1984], "ground_styles": {"town_ground": {"style": "scree", "loess": true, "colors": ["7a6e58", "857860", "6e6450"], "gravel": 0.5, "stones": 0.06}}, "note": "station0: the work station's yard, packed earth and stone chips"},
-      {"rect": [1664, 1376, 2112, 1888], "ground_styles": {"town_ground": {"style": "scree", "loess": true, "colors": ["7d705a", "887a62", "72664f"], "gravel": 0.45, "stones": 0.06}}, "note": "station1"},
-      {"rect": [1664, 928, 2112, 1376], "ground_styles": {"path": {"style": "scree", "loess": true, "colors": ["b09a68", "b59563", "c9ab7a"], "pebbles": ["c2b698", "8b9385", "afa899"], "gravel": 0.3, "stones": 0.05}}, "note": "field1.c: 这是一片黄土空地"},
+      {"rect": [992, 1664, 1664, 1984], "ground_styles": {"town_ground": {"style": "scree", "packed": true, "colors": ["675541", "726048", "806e54", "8c7b60", "99866a"], "gravel": 0.5, "stones": 0.06}}, "note": "station0: the work station's yard, packed earth and stone chips"},
+      {"rect": [1664, 1376, 2112, 1888], "ground_styles": {"town_ground": {"style": "scree", "packed": true, "colors": ["68533e", "786049", "856f56", "947d5e", "a0896a"], "gravel": 0.45, "stones": 0.06}}, "note": "station1"},
+      {"rect": [1664, 928, 2112, 1376], "ground_styles": {"path": {"style": "scree", "packed": true, "colors": ["b09a68", "ad905f", "b49662", "bfa06e", "caa977", "d5b480"], "pebbles": ["c2b698", "8b9385", "afa899"], "gravel": 0.3, "stones": 0.05}}, "note": "field1.c: 这是一片黄土空地"},
       {"rect": [40, 1680, 1032, 1825], "ground_styles": {"path": {"style": "scree", "colors": ["5e5546", "675f4e", "52544a"], "wheel_rut": {"axis": "x", "stone": "788783", "wet": "465d58"}}}, "note": "the ruts: dark, wet grooves worn in the slabs"}
     ],
     "meadows": [{"rect": [672, 80, 992, 720], "on": ["grass"], "scale": [1.2, 2.0], "density": 0.7, "note": "path1.c: 两旁杂草丛生"}]
