@@ -1968,5 +1968,8 @@
 	"tablero de desafíos": ["m", "tableros de desafíos"],
 	"peón fugado": ["m", "peones fugados"],
 	"barrotes de hierro": ["mp", ""],
-	"incensario de bronce": ["m", "incensarios de bronce"]
+	"incensario de bronce": ["m", "incensarios de bronce"],
+	"hermana Xuanzhao": ["f", ""],
+	"Xuanzhao": ["f", ""],
+	"abadesa del Convento de la Compasión Serena": ["f", ""]
 }

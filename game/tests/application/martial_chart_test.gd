@@ -43,6 +43,7 @@ func _renamed() -> void:
 	_check_pair(&"spicyclaw", &"unarmed", &"untie", &"moor", "学了解缆", "学了系缆")
 	_check_pair(&"shield-sword", &"sword", &"spread", &"furl", "学了展翼", "学了敛翼")
 	_check_pair(&"ghost-hat-sword", &"sword", &"wait_tide", &"wait_moon", "学了待潮", "学了待月")
+	_check_pair(&"cloudstaff", &"staff", &"rest_cloud", &"linger_cloud", "学了息云", "学了留云")
 
 
 func _check_pair(skill: StringName, use: StringName, original: StringName, renamed: StringName, taught: String, changed: String) -> void:

@@ -1,5 +1,6 @@
 {
 	"conditions": [
+		{"id": "sanyen.xuanzhao_welcome", "sources": ["native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。"], "when": {"all": [{"cond": "shiniang.grown"}, {"family": "family.sanyen"}, {"skill_at_least": {"skill": "cloudstaff", "level": 40}}]}},
 		{
 			"id": "finale.helpers",
 			"sources": [

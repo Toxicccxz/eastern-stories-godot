@@ -72,6 +72,134 @@
 		{ "id": "sanyen.kitchen.landmark.steampot", "zone": "sanyen.kitchen", "name": "蒸笼", "action": "拿馒头", "policy": "take", "limit": 5, "guard": "sanyen.npc.cook_bonze", "items": {"reward": "es2:d/sanyen/obj/maintal"}, "messages": {"take": "你从蒸笼里拿出一粒热乎乎的馒头。", "empty": "突然房间里好像传来梦忆柔的声音说拿太多小心吃到噎著哦!!", "guarded": "烧饭僧说:阿弥陀佛 !! 施主偷东西是不好的行为哦!!!"}, "long": "一个竹藤编成的蒸笼, 阵阵的香味使你想打开来瞧一瞧。\n", "legacy_source": "d/sanyen/kitchen.c" }
 	],
 	"services": [
+		{
+			"id": "sanyen.back_temple.incense",
+			"kind": "act",
+			"zone": "sanyen.back_temple",
+			"name": "香炉",
+			"reach": 120,
+			"legacy_source": "native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。",
+			"act": {
+				"verb": "上香",
+				"acts": [
+					{"mark": "学了息云", "steps": [{"line": "灯花结了又落。你松指收杖，九环俱寂。\n"}]},
+					{"mark": "学了留云", "steps": [{"line": "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"}]},
+					{
+						"paged": true,
+						"mark": "第九环没响",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [
+							{"by": "native.npc.xuanzhao"},
+							{"line": "你把锡杖靠在香炉旁。她抬手拦住你。念珠滑过手背，凉凉的一颗玉珠停在你腕上。\n", "outfit": "night"},
+							{"say": "明早见了玄智，你说，杖是师伯教的。", "outfit": "night"},
+							{"line": "廊上有人唤了一声「师伯」。她等那串脚步声过去，才松开手。\n", "outfit": "night"},
+							{"say": "可这一声，我今晚不想再听。你若留下，唤我一声玄照。", "outfit": "night"},
+							{
+								"choose": {
+									"text": "香灰将落，她还在等。",
+									"options": [
+										{
+											"text": "合掌辞过师伯，在廊下守灯",
+											"confirm": "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。",
+											"choice": "合掌辞过师伯，在廊下守灯",
+											"steps": [
+												{"line": "你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n", "outfit": "night"},
+												{"say": "站在风口，才知道手稳不稳。", "outfit": "night"},
+												{"line": "你在廊下走完一遍流云杖。风过三回，灯芯上结出一朵灯花。\n", "outfit": "night"},
+												{"say": "这一收，叫「息云」。下回见你师父，替我问问他，那盏灯可还在。", "outfit": "night"},
+												{"mark": "学了息云"}
+											]
+										},
+										{
+											"text": "轻唤玄照，留下陪她守完这炷香",
+											"confirm": "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。",
+											"choice": "轻唤玄照，留下陪她守完这炷香",
+											"steps": [
+												{"line": "你叫了她的名字。她手里的念珠，头一回拨过了两颗。\n", "outfit": "night"},
+												{"say": "轻些。你师父隔着一座大殿，也听得出我的杖声。", "outfit": "night"},
+												{"line": "她没有笑，只将你掌心翻过来，把自己的手覆上去。两个人的呼吸，一长一短，渐渐合在一处。\n", "outfit": "night"},
+												{"line": "最后一截香灰落了。她仍握着你的手，窗纸上只映着一盏灯。\n", "outfit": "night"},
+												{"say": "这一收，便叫「留云」。出了这道门，记得还叫我师伯。", "outfit": "night"},
+												{"mark": "学了留云"}
+											]
+										}
+									]
+								}
+							}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"paged": true,
+						"mark": "第九环没响",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [{"until_phase": ["night", "midnight"]}],
+						"ask": "日头还在。要在后殿等到入夜，再来上香吗？",
+						"choice": "等到入夜"
+					},
+					{
+						"paged": true,
+						"mark": "玄照留了一炷香",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [
+							{"by": "native.npc.xuanzhao"},
+							{"line": "你把那炷香插进左首的炉里。玄照背向你跪在蒲团上，一卷经翻到末页。\n", "outfit": "prayer"},
+							{"line": "她每诵一句，指间就过一颗珠。念到末一句，珠子停了。\n", "outfit": "prayer"},
+							{"say": "我同你师父学杖那年，师父让我们各守一夜灯。他的灯灭了七次。", "outfit": "prayer"},
+							{"say": "我那盏，一回也没灭。他至今以为我没出过杖。", "outfit": "prayer"},
+							{"line": "经卷合上。她抄起身边的锡杖，往你肩头一点。你一偏身，杖尖便落了空。\n", "outfit": "prayer"},
+							{"line": "八声轻响。最后一只铜环将落未落，杖头已经递到你掌中。\n", "outfit": "prayer"},
+							{
+								"choose": {
+									"text": "这一杖落空了，你怎么收？",
+									"options": [
+										{
+											"text": "松指沉肘，让杖跟着呼气落下",
+											"steps": [
+												{"line": "一只手从你肘下托过，顺着你吐出的那口气，慢慢沉下去。第九只环贴着杖头，竟没响。\n", "outfit": "night"},
+												{"say": "这一口气，打中了，便给人。打空了，或让人架住了，就收回自己身上。", "outfit": "night"},
+												{"line": "她已起身，赤足站在你身侧。灯焰直直的，香灰断了半寸。\n", "outfit": "night"},
+												{"say": "香还剩半炷。把杖搁在炉边，我有句话问你。", "outfit": "night"},
+												{"mark": "第九环没响"}
+											]
+										},
+										{
+											"text": "攥紧杖尾，硬把铜环压住",
+											"steps": [{"line": "第九响落在你掌心里，灯火一歪。\n", "outfit": "prayer"}, {"say": "握得越死，手上越颤。再上一炷香。下一回，留意我换气的地方。", "outfit": "prayer"}]
+										}
+									]
+								}
+							}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"paged": true,
+						"mark": "玄照留了一炷香",
+						"present": "native.npc.xuanzhao",
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"steps": [{"until_phase": ["night", "midnight"]}],
+						"ask": "日头还在。要在后殿等到入夜，再来上香吗？",
+						"choice": "等到入夜"
+					},
+					{
+						"when": {"cond": "sanyen.xuanzhao_welcome"},
+						"present": "native.npc.xuanzhao",
+						"steps": [{"line": "炉边只剩一炷香。玄照用杖尖拦住你的手，示意你先问过她「一炷香」。\n"}]
+					},
+					{
+						"mark": "玄照留了一炷香",
+						"present": "native.npc.xuanzhao",
+						"when": {"not": {"cond": "sanyen.xuanzhao_welcome"}},
+						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"}]
+					},
+					{"steps": [{"line": "药师佛前，炉中一线清烟。\n"}]}
+				]
+			}
+		},
 		{ "id": "sanyen.front_yard.coach", "kind": "coach", "zone": "sanyen.front_yard", "name": "车马行", "reach": 96, "arrival": "sanyen.front_yard.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" },
 		{ "id": "sanyen.drug_field.herbs", "kind": "act", "zone": "sanyen.drug_field", "name": "药圃", "reach": 96, "legacy_source": "d/sanyen/drug_field.c; native: 势力线第三批 山烟寺 A (剧情总纲 §4 第 4 条「山烟寺」, §3 第五章 (树洞里的鬼影是鬼卒); 计划 势力线第三批_计划.md §6 山烟寺 A, §2「谁能走」「互斥」, §8 第 7 行, §10 第 8 条, §12 Q1 Q5, owner 2026-11-17「都照推荐」; DECISIONS「山烟寺 A」) (附子, the first of 玄智's three herbs)", "act": {"verb": "采", "acts": [{"mark": "采了附子", "steps": [{"line": "附子已经挖了一块。药圃里别的，都是些寻常的药材。\n"}]}, {"mark": "玄智开了方子", "steps": [{"line": "你照方丈说的，到东边那一畦拨开叶子，挖出一块乌黑的块根——附子。\n"}, {"give": "native:sanyen/fuzi"}, {"mark": "采了附子"}]}, {"steps": [{"line": "药圃一块一块的，哪边种当归，哪边种枸杞，绝不会混在一起。只是看来看去都只是些寻常的药材，没有方子，你也不知道该采哪一味。\n"}]}]} },
 		{ "id": "sanyen.kitchen.steampot", "kind": "act", "zone": "sanyen.kitchen", "name": "蒸笼", "reach": 120, "legacy_source": "d/sanyen/kitchen.c", "act": {"verb": "打开", "acts": [{"present": "sanyen.npc.cook_bonze", "steps": [{"line": "烧饭僧说:阿弥陀佛 !! 施主请勿动手动脚, 妨碍贫僧煮饭。\n"}]}, {"steps": [{"line": "你打开蒸笼的盖子, 一股热气冒向你的脸上。\n你仔细一看, 只见蒸笼里排著一粒粒又白又Ｑ的大馒头。\n"}]}]} }

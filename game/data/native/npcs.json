@@ -1,5 +1,59 @@
 {
 	"npcs": [
+		{
+			"id": "native.npc.xuanzhao",
+			"legacy_source": "native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。",
+			"name": "玄照师太",
+			"aliases": ["xuan zhao", "xuanzhao", "玄照", "师太"],
+			"title": "静慈庵住持",
+			"gender": "女性",
+			"age": 78,
+			"class": "bonze",
+			"long": "玄照师太头戴五佛冠，朱金袈裟从肩头斜斜覆下。眉尾有几根银丝，眼角的细纹里不见笑意。她今年七十八，握杖的手还稳得很。殿门透进一阵风，九只铜环一声也没响。\n",
+			"attributes": {"str": 24, "cor": 24, "int": 30, "spi": 30, "cps": 30, "per": 24, "con": 28, "kar": 22},
+			"resources": {"max_force": 1500, "force": 1500},
+			"combat_exp": 1000000,
+			"force_factor": 5,
+			"skills": {
+				"staff": 100,
+				"force": 100,
+				"unarmed": 80,
+				"dodge": 60,
+				"parry": 100,
+				"chanting": 100,
+				"literate": 80,
+				"buddhism": 100,
+				"lotusforce": 100,
+				"cloudstaff": 120
+			},
+			"skill_map": {"parry": "cloudstaff", "staff": "cloudstaff", "force": "lotusforce"},
+			"attitude": "peaceful",
+			"always_kept": true,
+			"accept_fight": [{"say": "佛前不动手。", "accept": false}],
+			"inquiry": {
+				"玄智": ["玄智是我师弟。他守着山烟寺，我住静慈庵。每逢先师忌辰，我回来替他守几夜灯。"],
+				"一炷香": {
+					"rules": [
+						{"asker_marks": ["学了息云"], "say": "你师父来过，问是谁把灯芯上的花剪了。我说，是个手稳的好徒弟。"},
+						{"asker_marks": ["学了留云"], "say": "你唤我什么，我没听清。人前，别再说了。"},
+						{
+							"asker_when": {"all": [{"mark": "玄照留了一炷香"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
+							"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+						},
+						{"asker_marks": ["第九环没响"], "say": "还剩半炷。入夜，把杖放回佛前左边的香炉旁。"},
+						{"asker_marks": ["玄照留了一炷香"], "say": "入夜来后殿，到佛前左边的香炉上香。只带你自己来。"},
+						{
+							"asker_when": {"cond": "sanyen.xuanzhao_welcome"},
+							"mark_asker": "玄照留了一炷香",
+							"lines": [{"emote": "在你腕上轻轻一搭。九环齐响。"}, {"say": "这一杖要是落了空，你还想追。玄智只教了你怎么放，没教你怎么收么？"}, {"say": "今夜后殿，药师佛前左首的炉子，我给你留一炷香。别惊动你师父。"}]
+						},
+						{"asker_when": {"all": [{"family": "family.sanyen"}, {"cond": "shiniang.grown"}]}, "say": "把流云杖的四招各练熟些，练到四十级，再来问我。"},
+						{"say": "香是替故人上的。施主若有故人，也请上一炷。"}
+					]
+				},
+				"流云杖法": ["你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"]
+			}
+		},
 		{"id": "native.npc.choyin_tap", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "酒馆伙计", "aliases": ["tap"], "gender": "男性", "age": 26, "long": "他把酒袋一个个倒悬着，底下铺了一层干灰。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["酒馆伙计说道：漏一滴，灰上就有个坑。\n"], "vendor": "native.vendor.choyin_tap"},
 		{"id": "native.npc.choyin_smith", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "铁匠", "aliases": ["smith"], "gender": "男性", "age": 43, "long": "铁匠拿两片薄绸试剪，剪下的碎花落了一鞋面。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["铁匠说道：老姚家的剪子，连根丝也不能挂。\n"], "vendor": "native.vendor.choyin_smith"},
 		{"id": "native.npc.choyin_road", "legacy_source": "native: 乔阴市集（京师活起来 §6，乔阴市集_计划.md，owner 2026-12-15「全部照建议做」）续写", "name": "杂货铺掌柜", "aliases": ["road"], "gender": "男性", "age": 50, "long": "掌柜坐不住，隔一会儿便踮脚望望北门外的天色。\n", "combat_exp": 80, "attitude": "friendly", "always_kept": true, "chat_chance": 4, "chat_msg": ["杂货铺掌柜说道：山那头要是落雨，蓑衣就不够卖了。\n"], "vendor": "native.vendor.choyin_road"},

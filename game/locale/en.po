@@ -50448,3 +50448,240 @@ msgstr "Previous"
 
 msgid "下一页"
 msgstr "Next"
+
+msgid "香炉 · 上香"
+msgstr "Incense Burner · Offer Incense"
+
+msgid "「留云」"
+msgstr "\"Lingering Cloud\""
+
+msgid "「留云」只能对战斗中的对手使用。"
+msgstr "\"Lingering Cloud\" only works on someone you're fighting."
+
+msgid "你的内力不够，使不出「留云」。"
+msgstr "You don't have enough Inner Force to use \"Lingering Cloud.\""
+
+msgid "$N使一招「留云」，杖头在半空略停一停，斜斜拂向$n的手腕。"
+msgstr "$N {N:use|uses} \"Lingering Cloud,\" the head of the staff pausing in midair before sweeping down at an angle toward $n's wrist."
+
+msgid "$N把杖收回臂弯，一口气绵绵不绝。"
+msgstr "$N {N:draw|draws} the staff back into the crook of {N:his} arm in one long, unbroken breath."
+
+msgid "「息云」"
+msgstr "\"Resting Cloud\""
+
+msgid "「息云」只能对战斗中的对手使用。"
+msgstr "\"Resting Cloud\" only works on someone you're fighting."
+
+msgid "你的内力不够，使不出「息云」。"
+msgstr "You don't have enough Inner Force to use \"Resting Cloud.\""
+
+msgid "$N使一招「息云」，杖头贴地掠过，挑向$n的手腕。"
+msgstr "$N {N:use|uses} \"Resting Cloud,\" the head of the staff skimming the ground before flicking up at $n's wrist."
+
+msgid "$N顺势收杖，杖尾轻轻一点地，气息便匀了。"
+msgstr "$N {N:draw|draws} the staff back in the same motion, and with a light tap of the butt on the ground, {N:his} breathing steadies."
+
+msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。"
+msgstr "Spend {force} Inner Force on one staff strike. If your opponent dodges or parries, drawing back the staff restores up to {kee} Qi without healing wounds."
+
+msgid "山烟寺后殿廊下，风吹了一夜，灯没灭。玄智方丈后来也学会了那一收。"
+msgstr "The wind blew all night along the gallery of the Rear Hall at Mountain Mist Temple, and the lamp stayed lit. In time, Abbot Xuanzhi too learned to draw the staff back that way."
+
+msgid "静慈庵每年送一匣香来山烟寺。匣底另搁着一炷，没写给谁。"
+msgstr "Every year, Still Mercy Convent sends a box of incense to Mountain Mist Temple. At the bottom lies one extra stick, with no name on it."
+
+msgid "一炷香"
+msgstr "One Stick of Incense"
+
+msgid "玄智的师姐玄照回山守灯，单给你留了一炷香。"
+msgstr "Xuanzhi's Senior Sister Xuanzhao has returned to the mountain to tend the lamp and set aside one stick of incense just for you."
+
+msgid "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。"
+msgstr "At nightfall, go to the Rear Hall at Mountain Mist Temple, offer incense in the burner to the left of the Medicine Buddha, and listen as Xuanzhao tests her staff."
+
+msgid "师伯说你落空还要追。她的锡杖上挂着九只铜环。"
+msgstr "Your Martial Aunt says you keep reaching even after a blow misses. Nine copper rings hang from her staff."
+
+msgid "夜里再到香炉旁，把杖还给玄照，答她最后一问。"
+msgstr "At night, return to the incense burner, give Xuanzhao back her staff, and answer her last question."
+
+msgid "你在廊下守灯，风起灯未灭。她把这一杖叫作「息云」。"
+msgstr "You tended the lamp in the gallery, and when the wind rose, the flame held. She called the move \"Resting Cloud.\""
+
+msgid "在药师佛前听出一环不响，学会了「息云」"
+msgstr "Heard the silence of one ring before the Medicine Buddha and learned \"Resting Cloud\""
+
+msgid "你唤了她的名字，陪她守完了这炷香。她叫这一杖「留云」。"
+msgstr "You called her by name and stayed with her until the incense burned down. She called the move \"Lingering Cloud.\""
+
+msgid "同玄照守完一炷香，学会了「留云」"
+msgstr "Kept vigil with Xuanzhao for the length of one stick of incense and learned \"Lingering Cloud\""
+
+msgid "灯花结了又落。你松指收杖，九环俱寂。\n"
+msgstr "A flower of ash forms on the wick and falls. You loosen your fingers and draw back the staff, all nine rings silent.\n"
+
+msgid "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"
+msgstr "Two prayer cushions sit close together beside the burner. Behind you, prayer beads click softly twice.\n"
+
+msgid "你把锡杖靠在香炉旁。她抬手拦住你。念珠滑过手背，凉凉的一颗玉珠停在你腕上。\n"
+msgstr "You lean the staff beside the incense burner. She puts out a hand to stop you. The beads slip over the back of her hand, and one cool bead of jade comes to rest on your wrist.\n"
+
+msgid "明早见了玄智，你说，杖是师伯教的。"
+msgstr "When you see Xuanzhi tomorrow morning, tell him it was your Martial Aunt who taught you the staff."
+
+msgid "廊上有人唤了一声「师伯」。她等那串脚步声过去，才松开手。\n"
+msgstr "Someone in the gallery calls out, \"Martial Aunt!\" Only when the footsteps have passed does she let go.\n"
+
+msgid "可这一声，我今晚不想再听。你若留下，唤我一声玄照。"
+msgstr "But I do not want to hear that again tonight. If you stay, call me Xuanzhao."
+
+msgid "香灰将落，她还在等。"
+msgstr "The ash is about to fall. She is still waiting."
+
+msgid "合掌辞过师伯，在廊下守灯"
+msgstr "Bow with palms together to your Martial Aunt and tend the lamp in the gallery"
+
+msgid "这炷香只烧一回。两条路所传杖法同效，往后相见，说的话却不同。"
+msgstr "This stick of incense burns only once. Either choice gives you the same effect in combat, but the words you share when you meet again will change."
+
+msgid "你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n"
+msgstr "You press your palms together and say, \"Martial Aunt.\" She puts the lamp in your hands and shields you from the wind outside the door.\n"
+
+msgid "站在风口，才知道手稳不稳。"
+msgstr "Only in the teeth of the wind do you learn how steady your hand is."
+
+msgid "你在廊下走完一遍流云杖。风过三回，灯芯上结出一朵灯花。\n"
+msgstr "You go through the Cloudflow Staff form once in the gallery. Three gusts pass, and a flower of ash blooms on the wick.\n"
+
+msgid "这一收，叫「息云」。下回见你师父，替我问问他，那盏灯可还在。"
+msgstr "I call that withdrawal \"Resting Cloud.\" Next time you see your Shifu, ask him for me if he still has that lamp."
+
+msgid "轻唤玄照，留下陪她守完这炷香"
+msgstr "Whisper \"Xuanzhao\" and stay with her until the incense burns down"
+
+msgid "你叫了她的名字。她手里的念珠，头一回拨过了两颗。\n"
+msgstr "You call her by name. For the first time, two beads slip through her fingers at once.\n"
+
+msgid "轻些。你师父隔着一座大殿，也听得出我的杖声。"
+msgstr "Softer. Your Shifu would know the sound of my staff even from the far side of the great hall."
+
+msgid "她没有笑，只将你掌心翻过来，把自己的手覆上去。两个人的呼吸，一长一短，渐渐合在一处。\n"
+msgstr "She doesn't smile, only turns your hand palm up and lays hers over it. Your breaths, one long and one short, slowly fall into step.\n"
+
+msgid "最后一截香灰落了。她仍握着你的手，窗纸上只映着一盏灯。\n"
+msgstr "The last length of ash falls. She still holds your hand, and only one lamp shines through the paper window.\n"
+
+msgid "这一收，便叫「留云」。出了这道门，记得还叫我师伯。"
+msgstr "Let us call that withdrawal \"Lingering Cloud.\" Once you step through that door, remember to call me Martial Aunt again."
+
+msgid "日头还在。要在后殿等到入夜，再来上香吗？"
+msgstr "The sun is still up. Wait in the Rear Hall until nightfall, then come back to offer incense?"
+
+msgid "等到入夜"
+msgstr "Wait for Night"
+
+msgid "你把那炷香插进左首的炉里。玄照背向你跪在蒲团上，一卷经翻到末页。\n"
+msgstr "You plant the stick of incense in the burner on the left. Xuanzhao kneels on a prayer cushion with her back to you, a sutra open at the last page.\n"
+
+msgid "她每诵一句，指间就过一颗珠。念到末一句，珠子停了。\n"
+msgstr "With each line she chants, one bead slips through her fingers. At the last line, the beads stop.\n"
+
+msgid "我同你师父学杖那年，师父让我们各守一夜灯。他的灯灭了七次。"
+msgstr "The year your Shifu and I learned the staff, our own Shifu had us each tend a lamp for one night. His went out seven times."
+
+msgid "我那盏，一回也没灭。他至今以为我没出过杖。"
+msgstr "Mine never went out once. To this day he thinks I never struck a blow."
+
+msgid "经卷合上。她抄起身边的锡杖，往你肩头一点。你一偏身，杖尖便落了空。\n"
+msgstr "The sutra closes. She snatches up the staff at her side and darts its tip at your shoulder. You twist aside, and the tip finds only air.\n"
+
+msgid "八声轻响。最后一只铜环将落未落，杖头已经递到你掌中。\n"
+msgstr "Eight soft chimes. Before the last copper ring can fall, she has already set the head of the staff in your palm.\n"
+
+msgid "这一杖落空了，你怎么收？"
+msgstr "That blow missed. How do you draw the staff back?"
+
+msgid "松指沉肘，让杖跟着呼气落下"
+msgstr "Loosen your fingers, sink your elbow, and let the staff fall as you breathe out"
+
+msgid "一只手从你肘下托过，顺着你吐出的那口气，慢慢沉下去。第九只环贴着杖头，竟没响。\n"
+msgstr "A hand cups your elbow from below and sinks slowly with your breath as you let it out. The ninth ring settles against the head of the staff without a sound.\n"
+
+msgid "这一口气，打中了，便给人。打空了，或让人架住了，就收回自己身上。"
+msgstr "When your blow lands, give that breath to your opponent. If you miss or they parry, draw it back into yourself."
+
+msgid "她已起身，赤足站在你身侧。灯焰直直的，香灰断了半寸。\n"
+msgstr "She has risen and stands barefoot beside you. The flame stands straight, and half an inch of ash breaks off the incense.\n"
+
+msgid "香还剩半炷。把杖搁在炉边，我有句话问你。"
+msgstr "Half a stick left. Set the staff beside the burner—I have something to ask you."
+
+msgid "攥紧杖尾，硬把铜环压住"
+msgstr "Grip the butt of the staff tight and force the rings still"
+
+msgid "第九响落在你掌心里，灯火一歪。\n"
+msgstr "You feel the ninth chime in your palm, and the flame leans to one side.\n"
+
+msgid "握得越死，手上越颤。再上一炷香。下一回，留意我换气的地方。"
+msgstr "The tighter your grip, the more your hand trembles. Offer another stick of incense. This time, mind where I draw breath."
+
+msgid "炉边只剩一炷香。玄照用杖尖拦住你的手，示意你先问过她「一炷香」。\n"
+msgstr "Just one stick of incense remains beside the burner. Xuanzhao checks your hand with the tip of her staff and motions for you to ask her about \"One Stick of Incense\" first.\n"
+
+msgid "药师佛前，炉中一线清烟。\n"
+msgstr "A single thread of smoke rises from the burner before the Medicine Buddha.\n"
+
+msgid "玄照师太"
+msgstr "Sister Xuanzhao"
+
+msgid "静慈庵住持"
+msgstr "Abbess of Still Mercy Convent"
+
+msgid "玄照师太头戴五佛冠，朱金袈裟从肩头斜斜覆下。眉尾有几根银丝，眼角的细纹里不见笑意。她今年七十八，握杖的手还稳得很。殿门透进一阵风，九只铜环一声也没响。\n"
+msgstr "Sister Xuanzhao wears the crown of the Five Buddhas, a vermilion and gold robe draped slantwise from one shoulder. A few silver hairs glint at the ends of her brows, and there is no hint of a smile in the fine lines at the corners of her eyes. At seventy-eight, her hand is still steady on the staff. A gust slips in through the hall doors, and not one of the nine copper rings makes a sound.\n"
+
+msgid "佛前不动手。"
+msgstr "No fighting before the Buddha."
+
+msgid "玄智是我师弟。他守着山烟寺，我住静慈庵。每逢先师忌辰，我回来替他守几夜灯。"
+msgstr "Xuanzhi is my Junior Brother. He looks after Mountain Mist Temple, and I live at Still Mercy Convent. Each year on the anniversary of our Shifu's death, I come back to take his place at the lamp for a few nights."
+
+msgid "你师父来过，问是谁把灯芯上的花剪了。我说，是个手稳的好徒弟。"
+msgstr "Your Shifu came by and asked who had trimmed the flower of ash from the wick. A good disciple with a steady hand, I told him."
+
+msgid "你唤我什么，我没听清。人前，别再说了。"
+msgstr "I did not quite catch what you called me. Do not say it again in front of others."
+
+msgid "还剩半炷。入夜，把杖放回佛前左边的香炉旁。"
+msgstr "Half a stick left. At nightfall, put the staff back beside the incense burner to the left of the Buddha."
+
+msgid "入夜来后殿，到佛前左边的香炉上香。只带你自己来。"
+msgstr "Come to the Rear Hall at nightfall and offer incense in the burner to the left of the Buddha. Come alone."
+
+msgid "在你腕上轻轻一搭。九环齐响。"
+msgstr " touches your wrist lightly. All nine rings chime at once."
+
+msgid "这一杖要是落了空，你还想追。玄智只教了你怎么放，没教你怎么收么？"
+msgstr "Even if that blow missed, you would keep reaching. Did Xuanzhi teach you how to strike but never how to draw back?"
+
+msgid "今夜后殿，药师佛前左首的炉子，我给你留一炷香。别惊动你师父。"
+msgstr "Tonight in the Rear Hall, by the burner to the left of the Medicine Buddha, I will leave you a stick of incense. Do not disturb your Shifu."
+
+msgid "把流云杖的四招各练熟些，练到四十级，再来问我。"
+msgstr "Practice all four moves of Cloudflow Staff until you reach level 40, then ask me again."
+
+msgid "香是替故人上的。施主若有故人，也请上一炷。"
+msgstr "The incense is for old friends who have passed away. If you have someone to remember, Benefactor, offer a stick as well."
+
+msgid "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"
+msgstr "Watch the head of the staff—when all nine rings chime at once, the wielder has something to say. If one stays silent, beware."
+
+msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，只有那颗青玉珠停在她指间。\n"
+msgstr "Xuanzhao has taken off her crown and walks barefoot toward you, plain silk draped over one shoulder. She is tall and slender, her shoulders at ease, the fine lines of age along her neck visible in the lamplight. The sandalwood beads at her wrist swing with each step, only the green jade bead held still between her fingers.\n"
+
+msgid "玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
+msgstr "Xuanzhao kneels on a prayer cushion with her back to the hall doors, a blue-bound sutra in both hands. The thin silk slips half an inch down her shoulder, and she pays it no mind. At the end of each line she chants, the sandalwood beads at her wrist click softly.\n"
+
+msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple with 12,000 Combat Experience and level 40 in Cloudflow Staff can pick up the lesson here."

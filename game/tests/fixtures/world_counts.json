@@ -869,9 +869,10 @@
 		"native.choyin.s_street1.dough",
 		"native.choyin.s_street1.boxer",
 		"native.choyin.s_street1.child",
-		"native.choyin.s_street3.farmer"
+		"native.choyin.s_street3.farmer",
+		"native.sanyen.xuanzhao"
 	],
-	"world_npcs": 982,
+	"world_npcs": 983,
 	"resident_maps": 182,
 	"new_game_items": 1384,
 	"snow_outdoor_passages": 18,
@@ -1140,7 +1141,7 @@
 		"sunhill.mountain": 2,
 		"sanyen.grounds": 6,
 		"sanyen.hall_house": 2,
-		"sanyen.back_temple_house": 1,
+		"sanyen.back_temple_house": 2,
 		"sanyen.heal_room_house": 5,
 		"sanyen.kitchen_house": 1,
 		"sanyen.tunnels": 0,

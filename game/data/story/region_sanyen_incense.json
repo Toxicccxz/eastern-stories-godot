@@ -1,0 +1,71 @@
+{
+	"quests": [
+		{
+			"id": "region.sanyen_incense",
+			"title": "一炷香",
+			"line": "region",
+			"region": "山烟寺",
+			"sources": [
+				"native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。"
+			],
+			"summary": "玄智的师姐玄照回山守灯，单给你留了一炷香。",
+			"starts": {
+				"mark": "玄照留了一炷香"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "listen",
+					"objective": "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。",
+					"text": "师伯说你落空还要追。她的锡杖上挂着九只铜环。",
+					"done": {
+						"mark": "第九环没响"
+					},
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					}
+				},
+				{
+					"id": "answer",
+					"objective": "夜里再到香炉旁，把杖还给玄照，答她最后一问。",
+					"weight": "small",
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					},
+					"options": [
+						{
+							"id": "leave",
+							"done": {
+								"mark": "学了息云"
+							},
+							"text": "你在廊下守灯，风起灯未灭。她把这一杖叫作「息云」。",
+							"reward": {
+								"deed": "在药师佛前听出一环不响，学会了「息云」"
+							}
+						},
+						{
+							"id": "stay",
+							"done": {
+								"mark": "学了留云"
+							},
+							"text": "你唤了她的名字，陪她守完了这炷香。她叫这一杖「留云」。",
+							"reward": {
+								"deed": "同玄照守完一炷香，学会了「留云」"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

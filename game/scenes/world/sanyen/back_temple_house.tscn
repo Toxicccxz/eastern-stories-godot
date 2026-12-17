@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://runtime/world/world_landmark_area_2d.gd" id="landmark"]
 [ext_resource type="Script" path="res://runtime/world/world_passage_area_2d.gd" id="passage"]
 [ext_resource type="Script" path="res://runtime/world/world_physical_zone_area_2d.gd" id="zone"]
+[ext_resource type="Script" path="res://runtime/world/world_service_point.gd" id="service"]
 [ext_resource type="TileSet" path="res://scenes/world/common/placeholder_terrain_tileset.tres" id="terrain_tiles"]
 
 [sub_resource type="RectangleShape2D" id="Rect_96_32"]
@@ -58,6 +59,23 @@ offset_bottom = 237
 mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "后殿"
+
+[node name="BackTempleIncense" type="Marker2D" parent="."]
+position = Vector2(-158, -38)
+script = ExtResource("service")
+service_id = &"sanyen.back_temple.incense"
+
+[node name="Visual" type="Polygon2D" parent="BackTempleIncense"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="BackTempleIncense"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "香炉 · 上香"
+horizontal_alignment = 1
 
 [node name="BackTempleDoor0Shutter" type="ColorRect" parent="Terrain"]
 offset_left = -48
@@ -122,6 +140,11 @@ spawn_point_id = &"sanyen.back_temple.corridor_entry"
 position = Vector2(-360, -216)
 script = ExtResource("marker")
 spawn_point_id = &"sanyen.back_temple.little_bonze.1"
+
+[node name="BackTempleXuanzhao1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-143, 86)
+script = ExtResource("marker")
+spawn_point_id = &"sanyen.back_temple.xuanzhao.1"
 
 [node name="Characters" type="Node2D" parent="."]
 
