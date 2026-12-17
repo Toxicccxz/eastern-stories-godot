@@ -9,6 +9,8 @@ uniform vec2 axis = vec2(0.0);
 uniform vec3 shadow_tint : source_color;
 uniform float flecks;
 uniform float grit;
+uniform int clearing_count = 0;
+uniform vec4 clearings[4];
 #include "wet_ground.gdshaderinc"
 
 void vertex() {
@@ -63,6 +65,23 @@ void fragment() {
 		float exposure = smoothstep(-0.6, 0.94, sin(beam) + (lace - 0.5) * flecks * 2.8);
 		float cloud_cover = clamp((1.0 - exposure) * 0.68 + 0.29 * edges, 0.0, 1.0);
 		light = mix(vec3(1.24, 1.20, 1.12), shadow_tint, cloud_cover * (0.69 - night * 0.48));
+		if (clearing_count > 0) {
+			// Keep a warmer centre where the lanes open up. Leaves, moving
+			// across the same world-space patch, break up its edge.
+			float radius = 128.0;
+			for (int i = 0; i < clearing_count; i++) {
+				vec4 yard = clearings[i];
+				vec2 d = world.xz - yard.xy + vec2(-0.25, 0.13) * world.y;
+				radius = min(radius, length(d / (yard.zw + vec2(1.1))));
+			}
+			float sky = 1.0 - smoothstep(0.45, 1.70, radius + 0.45 * (wisps - 1.0));
+			float shaft = mix(0.6 * exposure, mix(exposure, 1.0, 0.75), sky);
+			float cover = smoothstep(2.6, 6.0, world.y);
+			float shade = clamp(1.05 - shaft + 0.55 * cover + 0.31 * edges, 0.0, 1.0);
+			vec3 day = mix(vec3(1.49, 1.33, 1.12), shadow_tint, shade);
+			day *= 1.0 + (smoothstep(0.28, 0.73, lace) - 0.5) * 0.54 * leaves;
+			light = mix(day, mix(vec3(1.14, 1.08, 1.02), vec3(0.66, 0.78, 0.99), shade), night);
+		}
 		if (grit > 0.0 && abs(world.y) < 0.10) {
 			float sand = wet_noise(p * vec2(6.0, 13.0)) + wet_noise(p * 22.0);
 			float groove = sin(p.x * 7.0 - p.y * 13.0 + 4.5 * wet_noise(p * 1.3));

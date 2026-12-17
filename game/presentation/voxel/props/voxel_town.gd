@@ -687,49 +687,150 @@ func _carry_pole() -> void:
 			s.tilted_box(root,Vector3(rope,0.62,z),Vector3(0.02,0.36,0.02),"b09a6c",Vector3(0,0,-rope*1.5))
 	s.tilted_box(root,Vector3(0.05,0.62,0),Vector3(0.07,0.06,1.7),"8a6a45",Vector3(0,0.15,0.05))
 
-## 茶垄: a row of clipped tea bushes along the box's long side, new leaves pale on their tops.
+## 茶垄 (eroad4.c): a picked strip exposes the dark old leaves below the new flush.
+## Keep the two foliage colours and three shoots on the original scenery stream.
 func _tea_bushes(w: float, d: float) -> void:
-	var leaves: Array = _colors("colors",["2f5233","3b6338","4a7540"])
-	var tips: Array = _colors("tips",["7fa354","93b860","a6c46b"])
+	var leaves: Array = _colors("colors",["174739","256443","43864a"])
+	var tips: Array = _colors("tips",["98cc45","bcde5b","e0e87d"])
 	var height: float = float(data.get("height",0.8))
-	var along_x: bool = w>=d
-	var length: float = w if along_x else d
-	var span: float = minf(w,d)
+	var length := maxf(w,d)
+	var along := Vector3.RIGHT if w>=d else Vector3.BACK
+	var across := Vector3(along.z,0,along.x)
+	var span := maxf(minf(w,d)*1.15,1.06)
 	var count: int = maxi(1,floori(length/0.55))
+	var pitch := length/count
+	var vary := Shapes.spot_rng(root.position)
+	var picked := vary.randi_range(-3,count-1)
 	for i: int in count:
-		var t: float = -length/2+(i+0.5)*length/count
-		var at := Vector3(t,0,0) if along_x else Vector3(0,0,t)
-		var h: float = height*rng.randf_range(0.85,1.1)
-		var bulge: float = maxf(span*1.15,0.7)
-		s.box(root,at+Vector3(0,h*0.4,0),Vector3(0.62 if along_x else bulge,h*0.8,bulge if along_x else 0.62),_pick(leaves))
-		s.box(root,at+Vector3(0,h*0.86,0),Vector3(0.5 if along_x else bulge*0.85,h*0.16,bulge*0.85 if along_x else 0.5),_pick(leaves))
+		var at := along*((i+0.5)*pitch-length*0.5)
+		var cut := i>=picked and i<picked+3
+		var h := height*rng.randf_range(0.92,1.14)*(0.82 if cut else 1.0)
+		var lower := _pick(leaves)
+		var upper := _pick(leaves)
+		var flush := Color(String(tips[0]))
+		var crown := Color(upper).lerp(flush,0.2 if cut else 0.64).to_html(false)
+		s.box(root,at+Vector3.UP*h*0.2,Vector3(0.12,h*0.4,0.12),"543e2b")
+		s.box(root,at+Vector3.UP*h*0.5,along*pitch+across*span*0.62+Vector3.UP*h*0.52,lower)
+		s.box(root,at+Vector3.UP*h*0.84,along*pitch*0.97+across*span*0.66+Vector3.UP*h*0.36,crown)
+		# The sides spill over in short, staggered steps between the woody stems.
+		for side: float in [-1.0,1.0]:
+			for half: float in [-1.0,1.0]:
+				var cheek := at+along*pitch*half*0.25+across*side*span*0.34
+				var tall := h*vary.randf_range(0.29,0.5)
+				var green := String(leaves[vary.randi_range(0,leaves.size()-1)])
+				var width := span*vary.randf_range(0.31,0.4)
+				s.box(root,cheek+Vector3.UP*(h*0.32+tall/2),along*pitch*0.5+across*width+Vector3.UP*tall,green)
+				var edge := cheek+Vector3.UP*(h*0.41+tall)
+				var young := Color(green).lerp(flush,vary.randf_range(0.24,0.51)).to_html(false)
+				s.box(root,edge,along*pitch*0.48+across*width*0.71+Vector3.UP*h*0.18,young)
 		for tip: int in 3:
-			s.box(root,at+Vector3(rng.randf_range(-0.22,0.22),h*0.95,rng.randf_range(-0.22,0.22)*bulge),Vector3(0.1,0.06,0.1),_pick(tips))
+			var bud := at+along*pitch*rng.randf_range(-0.29,0.29)
+			bud += across*span*((tip-1)*0.22+rng.randf_range(-0.06,0.06))+Vector3.UP*h*1.02
+			var fresh := _pick(tips)
+			if cut and tip>0:
+				continue
+			var leaf := across if tip%2==0 else along
+			s.box(root,bud,Vector3(0.18,vary.randf_range(0.1,0.16),0.18)+leaf*0.13,fresh)
+			if not cut and vary.randf()<0.58:
+				s.box(root,bud+leaf*0.08+Vector3.UP*0.1,Vector3(0.095,0.13,0.095),tips[-1])
 
 ## 茶篓: a deep picker's basket with fresh leaves heaped in it.
 func _tea_basket() -> void:
+	if data.has("leaves"):
+		var vary := Shapes.spot_rng(root.position)
+		var tea := String(data["leaves"])
+		# Tapered wicker, a woven lip and a loop that reaches both sides of the rim.
+		s.box(root,Vector3(0,0.11,0),Vector3(0.34,0.22,0.34),"936336")
+		s.box(root,Vector3(0,0.33,0),Vector3(0.42,0.24,0.42),"bd9352")
+		for y: float in [0.22,0.32,0.44]:
+			s.box(root,Vector3(0,y,0),Vector3(0.45,0.04,0.45),"795331")
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*0.206,0.51,0),Vector3(0.046,0.3,0.055),"d5ae6d")
+		s.box(root,Vector3(0,0.66,0),Vector3(0.45,0.05,0.055),"ac8148")
+		s.box(root,Vector3(0,0.46,0),Vector3(0.36,0.045,0.36),tea)
+		for i: int in vary.randi_range(3,7):
+			var at := Vector3(vary.randf_range(-0.12,0.12),0.49,vary.randf_range(-0.14,0.14))
+			s.box(root,at,Vector3(0.13,0.07,0.075),Shapes.tinted(tea,vary,0.14))
+		return
 	s.box(root,Vector3(0,0.24,0),Vector3(0.38,0.46,0.38),"a68a55")
 	for band: float in [0.12,0.36]:
 		s.box(root,Vector3(0,band,0),Vector3(0.41,0.04,0.41),"8a7044")
-	s.box(root,Vector3(0,0.5,0),Vector3(0.32,0.08,0.32),String(data.get("leaves","6f9a4e")))
+	s.box(root,Vector3(0,0.5,0),Vector3(0.32,0.08,0.32),"6f9a4e")
 	s.tilted_box(root,Vector3(0,0.6,0.2),Vector3(0.3,0.04,0.04),"8a7044",Vector3(0.6,0,0))
 
 ## 晾晒架: round bamboo trays of tea (or herbs) drying on a tiered rack.
 func _drying_rack(w: float, d: float) -> void:
 	var tiers: int = int(data.get("tiers",3))
 	var wood: String = String(data.get("wood","8a7044"))
+	var trays := bool(data.get("trays",false))
+	var height := tiers*0.46+0.18 if trays else 0.5+tiers*0.48
 	for x: float in [-w/2+0.06,w/2-0.06]:
 		for z: float in [-d/2+0.06,d/2-0.06]:
-			s.box(root,Vector3(x,0.25+tiers*0.24,z),Vector3(0.07,0.5+tiers*0.48,0.07),wood)
+			s.box(root,Vector3(x,height/2,z),Vector3(0.07,height,0.07),wood)
 	var leaves: Array = _colors("colors",["5c6b38","6f7c42","8a8a4c","7a6a3a"])
+	var vary := Shapes.spot_rng(root.position)
 	for tier: int in tiers:
 		var y: float = 0.45+tier*0.46
 		for x: float in [-w/2+0.07,w/2-0.07]:
 			s.box(root,Vector3(x,y-0.04,0),Vector3(0.05,0.05,d),wood)
+		if trays:
+			# Twin bamboo rails lashed to the uprights under each shelf.
+			for side: float in [-1.0,1.0]:
+				s.box(root,Vector3(0,y-0.07,side*d*0.29),Vector3(w,0.075,0.07),wood)
+				for x: float in [-w/2+0.06,w/2-0.06]:
+					s.box(root,Vector3(x,y-0.045,side*(d/2-0.06)),Vector3(0.095,0.1,0.095),"c4a16a")
+			var count := maxi(1,floori(w/0.8))
+			for i: int in count:
+				var at := Vector3((i+0.5)*w/count-w/2,y,0)
+				var tea := String(leaves[(tier+i)%leaves.size()])
+				_tea_tray(at,minf(w/count,d)*0.93,tea,vary)
+			continue
 		for i: int in maxi(1,floori(w/0.7)):
 			var at := Vector3(-w/2+0.35+i*0.7,y,0)
 			s.box(root,at,Vector3(0.62,0.05,minf(0.62,d*0.9)),"b39a5c")
 			s.box(root,at+Vector3(0,0.035,0),Vector3(0.5,0.03,minf(0.5,d*0.8)),String(leaves[(tier+i)%leaves.size()]))
+	if trays:
+		# A spare sieve hangs from one end of the front rail, clear of the top trays.
+		var diameter := minf(w*0.47,height*0.79)
+		var rail := height-0.26
+		var x := w*0.24 if tiers%2==0 else -w*0.24
+		var hook := Vector3(x,rail,d/2-0.05)
+		s.box(root,Vector3(0,rail,hook.z),Vector3(w,0.065,0.065),wood)
+		s.box(root,hook,Vector3(0.09,0.17,0.12),"654122")
+		_hanging_sieve(hook+Vector3(0,-diameter/2,0.04),diameter)
+
+func _hanging_sieve(at: Vector3, diameter: float) -> void:
+	var unit := diameter/7.0
+	for row: int in range(-3,4):
+		var width := unit*(7-2*maxi(0,absi(row)-1))
+		var p := at+Vector3.UP*row*unit
+		s.box(root,p,Vector3(width,unit,0.085),"f1c678")
+		if absi(row)<3:
+			var cane := "bc813b" if row%2==0 else "d49f51"
+			s.box(root,p+Vector3.BACK*0.045,Vector3(width-unit*1.6,unit,0.025),cane)
+	for side: float in [-1.0,1.0]:
+		s.box(root,at+Vector3(side*unit,0,0.063),Vector3(0.035,unit*5,0.018),"eac070")
+
+## Round winnowing tray, stepped bamboo rim, drying leaves in uneven swathes.
+func _tea_tray(at: Vector3, diameter: float, tea: String, vary: RandomNumberGenerator) -> void:
+	var unit := diameter/7.0
+	var rim := unit*0.6
+	var filled := vary.randi_range(4,5)
+	for row: int in range(-3,4):
+		var width := unit*(7-2*maxi(0,absi(row)-1))
+		var p := at+Vector3.BACK*row*unit
+		s.box(root,p,Vector3(width,0.07,unit),"a7753e")
+		if absi(row)==3:
+			s.box(root,p+Vector3.UP*0.06,Vector3(width,0.06,unit),"e1be71")
+			continue
+		for side: float in [-1.0,1.0]:
+			s.box(root,p+Vector3(side*(width-rim)*0.5,0.06,0),Vector3(rim,0.06,unit),"e1be71")
+		if row+2<filled:
+			s.box(root,p+Vector3.UP*0.055,Vector3(width-rim*2,0.05,unit),Shapes.tinted(tea,vary,0.1))
+			var clump := Vector3(vary.randf_range(-0.14,0.14),0.1,0)
+			s.box(root,p+clump,Vector3(unit*1.8,0.055,unit*0.94),Shapes.tinted(tea,vary,0.19))
+		else:
+			s.box(root,p+Vector3.UP*0.036,Vector3(width-rim*2,0.016,unit*0.55),"d7ad68")
 
 ## 镇口门楼: a timber gateway over the road, its plaque on the beam (`text`), a little tiled
 ## roof on top. Its posts stand at the ends of its width, on blocked boxes of the layout.

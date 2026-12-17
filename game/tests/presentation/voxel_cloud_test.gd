@@ -93,13 +93,48 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(kind in kinds, "the town has its %s" % kind)
 	var signs: Array[String] = []
 	var two_storeys: int = 0
+	var forms: Dictionary = {}
 	for building: Dictionary in view.layout.get("buildings", []):
+		_check(building.get("stepped_tiles", false), "the roof over %s is laid in voxel courses" % [building["rect"]])
+		forms[building["roof_form"]] = true
 		if building.has("signboard"):
 			signs.append(String((building["signboard"] as Dictionary).get("text", "")))
 		two_storeys += 1 if building.has("skirt") else 0
 	for text: String in ["香茗坊", "振远镖局", "赌", "怡红院", "张府", "红娘庄", "斋院", "药店", "棺材铺", "布庄", "兵器屋", "杂货", "书局"]:
 		_check(text in signs, "a shop front shows its board: %s" % text)
 	_check(two_storeys >= 2, "香茗坊 and 怡红院 stand two storeys over the street (nwroad1.c, nroad2.c)")
+	_check(forms.size() >= 7, "tea houses, shops, homes and landing sheds have distinct silhouettes")
+	var street: Dictionary = view.geometry._ground_style(Vector2(1832, 2776), "street")
+	var bank: Dictionary = view.geometry._ground_style(Vector2(1800, 3080), "riverbank")
+	var cross: Dictionary = view.geometry._ground_style(Vector2(1768, 2440), "street")
+	_check(street.get("hewn", false) and street.has("drain") and cross.get("hewn", false)
+		and street["lengths"][0] == 1 and street["lengths"][1] > street["depths"][1]
+		and cross["depths"][0] == 1 and cross["depths"][1] > cross["lengths"][1],
+		"short and long 青石 laid across the two streets, street %s, crossing %s" % [street, cross])
+	_check(bank.get("style", "") == "scree" and bank.get("packed", false), "the 青石道 opens onto a gravel strand at 泓水")
+	var ridge: Dictionary = view.geometry._ground_style(Vector2(1000, 216), "path")
+	var tea_path: Dictionary = view.geometry._ground_style(Vector2(3256, 2392), "path")
+	_check(ridge.get("packed", false) and tea_path.get("packed", false) and ridge.has("verge") and tea_path.has("verge")
+		and ridge["colors"] != tea_path["colors"], "separate banks of turf and earth on the ridge and between tea hedges")
+	_check(view.geometry.find_child("LocustCrown", true, false) != null, "the 古槐 spreads over the crossroad")
+	_check(view.geometry.wet.pools != null and view.geometry.drifts != null, "rain and loose petals settle on the street")
+	var shade := view._shade.material_override as ShaderMaterial
+	_check(shade.get_shader_parameter("clearing_count") == 4, "sun breaks through over the market, crossroad and tea field")
+	_check_stalls(view)
+	var racks: int = 0
+	var canopy: bool = false
+	for prop: Dictionary in view.layout["props"]:
+		if prop["kind"] in ["gateway", "flagpole"]:
+			_check(prop.get("occludes", false), "the player stays visible through the %s" % prop["kind"])
+		if prop["kind"] == "drying_rack" and prop.get("trays", false):
+			racks += 1
+		if prop["kind"] == "ferry":
+			canopy = prop.get("bent_bamboo", false)
+	_check(racks >= 4 and canopy, "tea drying on stacked trays and a covered ferry at 泓水")
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		var look: Dictionary = VoxelMapGeometry.furnishing(node)
+		if look["kind"] in ["pole_banner", "stall"]:
+			_check(look.get("occludes", false), "a banner or awning at %s reveals the player" % node.position)
 	_check_facades(view.layout)
 	_check_facade_view(view)
 	# 美术规划 §1: 灰青 roofs, none near black; 古槐, willows and bamboo, the blossom is 雪亭镇's.
@@ -148,6 +183,26 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right at the crossroad from the %s side" % ("left" if left else "right"))
 	_check(map.place_player(&"cloud.dragonhill.nroad", Vector2(1040, 160)), "back up on the 黄土路")
 	await _frames(tree, 2)
+
+
+func _check_stalls(view: WorldVoxelView) -> void:
+	const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+	var pouring := false
+	var fanning := false
+	for child: Node in view.geometry.find_children("StallKeeper", "Node3D", true, false):
+		var keeper := child as Market.Keeper
+		keeper._work(0.0)
+		var initial := keeper.utensil.transform
+		keeper._work(1.5)
+		if keeper.stream != null:
+			var end := keeper.stream.position - keeper.stream.basis.z * 0.5
+			pouring = keeper.stream.visible and end.is_equal_approx(keeper.cup)
+			keeper._work(4.0)
+			pouring = pouring and not keeper.stream.visible
+		else:
+			keeper._work(2.8)
+			fanning = not keeper.utensil.transform.is_equal_approx(initial)
+	_check(pouring and fanning, "tea runs into the tasting cup and stops, while the cake seller fans the tray")
 
 
 ## 绮云镇立面细化 (voxel_facade.gd): every shop known at a glance by a mark of its own, from its

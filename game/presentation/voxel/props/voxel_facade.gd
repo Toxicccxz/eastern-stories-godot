@@ -476,7 +476,7 @@ func hangings(body: Node3D, w: float, d: float, data: Dictionary, entrances: Arr
 			continue
 		var panels: int = ceili(length/0.5)
 		var want: int = clampi(roundi((float(item.get("at",0.5))*length-0.25)/0.5),0,panels-1)
-		var leaning: bool = String(item["kind"]) in ["broom","kindling"]
+		var leaning: bool = String(item["kind"]) in ["broom","kindling","climbing_rose"]
 		# A wide thing (a board of notices, the dyed cloth) covers `span` panels about its middle:
 		# every one of them must be free, off the posts and (when roomy) off the windows. The
 		# household's default width (1.0) is a nominal one for narrow things (a string, a broom):
@@ -549,6 +549,8 @@ func _own(node: Node3D, item: Dictionary) -> bool:
 		"hat":
 			for tier: int in 3:
 				shapes.box(node,Vector3(0,2.0+tier*0.08,0.04),Vector3(0.62-tier*0.2,0.09,0.06),["c4ad72","b39a62","a88f5a"][tier])
+		"climbing_rose":
+			_climbing_rose(node,item)
 		"dyed_cloth":
 			# 染布: long cloths fresh from the dye vat hung from a rail on brackets high on the
 			# wall, their lower ends still dark and wet.
@@ -609,3 +611,57 @@ func _own(node: Node3D, item: Dictionary) -> bool:
 		_:
 			return false
 	return true
+
+
+## 木香爬檐. Woody stems follow a wall post, then spread along a bracket
+## over the lane. The permanent part of the vine stays on the wall.
+func _climbing_rose(node: Node3D, item: Dictionary) -> void:
+	var hue: Array = item.get("leaves",["1c3925","325329","49772a","6d962e","9ebc45","c5da63"])
+	var buds: Array = item.get("bloom",["ecaa28","ffd45b","fff1a0","fff5cf"])
+	var top := float(item.get("top",3.55))
+	var span := float(item.get("spread",3.6))
+	var vary := Shapes.spot_rng(node.global_position)
+	var layers := ceili(top/0.23)
+	var gap := top/layers
+	for i: int in layers:
+		var t := float(i)/layers
+		var z := 0.13+0.68*t*t*t
+		var x := sin(t*7.0)*0.11
+		shapes.box(node,Vector3(x,gap*(i+0.5),z),Vector3(0.14,gap+0.008,0.24),"5d4026")
+		if i%3!=0:
+			shapes.box(node,Vector3(x+0.08,gap*(i+0.53),z+0.1),Vector3(0.065,gap*1.06,0.11),"896139")
+		if i%3==1:
+			for j: int in 4:
+				var sprig := Vector3(x+vary.randf_range(-0.26,0.26),gap*(i+0.5)+vary.randf_range(-0.16,0.13),z+0.12)
+				shapes.box(node,sprig,Vector3(0.25,0.14,0.23),hue[vary.randi_range(1,3)])
+	shapes.box(node,Vector3(0,top-0.1,0.93),Vector3(0.19,0.2,1.9),"603820")
+	shapes.tilted_box(node,Vector3(0,top-0.54,0.68),Vector3(0.13,0.13,1.62),"815335",Vector3(-0.68,0,0))
+	shapes.box(node,Vector3(0,top,1.6),Vector3(span*0.84,0.15,0.14),"523722")
+	# A heavier clump against the wall. Lower trailing sprays at both tips.
+	for spray: int in 13:
+		var x := (spray%7-3)*span*0.14
+		var z := (1.68 if spray<7 else 1.01)+vary.randf_range(-0.22,0.26)
+		var y := top+0.36-absf(x)*0.21+vary.randf_range(-0.12,0.27)
+		var centre := Vector3(x,y,z)
+		for j: int in 19:
+			var local := Vector3(vary.randf_range(-0.43,0.43),vary.randf_range(-0.42,0.42),vary.randf_range(-0.51,0.51))
+			var size := vary.randf_range(0.23,0.58)
+			var grade := clampi(roundi(2.4+local.y*4.4+local.z+vary.randf_range(-1.1,1.1)),0,hue.size()-1)
+			shapes.box(node,centre+local,Vector3(size,0.66*size,size),hue[grade])
+		for j: int in 3:
+			var tip := centre+Vector3(vary.randf_range(-0.42,0.42),vary.randf_range(0.0,0.36),vary.randf_range(0.29,0.63))
+			if j==0:
+				tip += Vector3(0,0.28,-0.45)
+			for cluster: int in vary.randi_range(2,6):
+				var bud := tip+Vector3(vary.randf_range(-0.18,0.18),vary.randf_range(-0.13,0.19),vary.randf_range(-0.15,0.15))
+				var width := vary.randf_range(0.09,0.19)
+				shapes.box(node,bud,Vector3(width,0.13,width),buds[vary.randi_range(1,buds.size()-1)])
+				shapes.box(node,bud+Vector3(0,0.067,0.043),Vector3(0.075,0.059,0.074),buds[0])
+		if spray<7 and spray%3!=1:
+			var end := centre+Vector3(0.0,-0.2,0.39)
+			for j: int in vary.randi_range(3,8):
+				end += Vector3(vary.randf_range(-0.09,0.09),-0.14,0.03)
+				shapes.box(node,end,Vector3(0.085,0.18,0.087),hue[2])
+				shapes.box(node,end+Vector3(0.07 if j%2 else -0.07,0,0.08),Vector3(0.19,0.104,0.19),hue[vary.randi_range(2,4)])
+				if j%2==1:
+					shapes.box(node,end+Vector3(0.11,-0.08,0.13),Vector3(0.13,0.17,0.139),buds[vary.randi_range(1,buds.size()-1)])
