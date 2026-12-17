@@ -90,6 +90,7 @@ var _fight_seconds: int = 0
 var _fights: int = 0
 var _dead_since: Dictionary[StringName, int] = {}
 var _away_since: Dictionary[StringName, int] = {}
+var _lodger_reset_ms: Dictionary[StringName, int] = {}
 var _respawns: int = 0
 var _homecomings: int = 0
 var _knockouts: int = 0
@@ -414,12 +415,28 @@ func _track_resets() -> void:
 			# A constable on its beat is at its post (reset leaves it: WorldMapPatrols.keeps_out()).
 			var patrol: NpcPatrol = npc.definition().dealings().patrol
 			var on_beat: bool = patrol != null and patrol.route.has(npc.world_location().zone_id)
-			var away: bool = not dead and not on_beat and npc.world_location().zone_id != catalog.spawn(npc.spawn_id).zone_id
-			if away and not _away_since.has(point):
+			var spawn: NpcSpawnDefinition = catalog.spawn(npc.spawn_id)
+			var away: bool = not dead and not on_beat and npc.world_location().zone_id != spawn.zone_id
+			var lodging_reset: bool = not spawn.night_zone.is_empty() and _reset_left_guest_asleep(npc, spawn)
+			if away and (not _away_since.has(point) or lodging_reset):
 				_away_since[point] = _now
 			elif not away and _away_since.has(point):
 				_away_since.erase(point)
 				_homecomings += 1
+
+
+## bring_npc_home leaves a guest at their assigned inn during a night reset. Allow
+## another period only when the street clock actually rolls over. Restarting the
+## timer every night would hide a guest who missed a daytime reset.
+func _reset_left_guest_asleep(npc: NpcRuntimeState, spawn: NpcSpawnDefinition) -> bool:
+	var point: StringName = npc.spawn_point_id
+	var remaining: int = _session.room_resets().remaining_ms(spawn.legacy_source_room_path)
+	var previous: int = _lodger_reset_ms.get(point, remaining)
+	_lodger_reset_ms[point] = remaining
+	if remaining <= previous or npc.world_location().zone_id != spawn.night_zone:
+		return false
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	return WorldMapNpcIdle.goes_home_at_night(spawn, pacing) and pacing.npc_idle.night_phases.has(_session.day_phase_id())
 
 
 ## Dead NPCs come back and wanderers go home within a reset period (counted from
@@ -463,6 +480,7 @@ func _restore(snapshot: GameSaveSnapshot, swap: bool, room: StringName) -> bool:
 		return true
 	_session = fresh
 	_schedules_since = _now
+	_lodger_reset_ms.clear()
 	# Transient walks and beats start afresh with the new world.
 	_walking.clear()
 	await _tree.process_frame
