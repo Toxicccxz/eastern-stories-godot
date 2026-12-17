@@ -17,6 +17,7 @@ func run_all() -> Dictionary:
 	_test_powerfade()
 	_test_powerfade_faint()
 	_test_roar()
+	_test_focused_roar()
 	_test_roar_refusals()
 	_test_weak_practice()
 	_test_berserk_rolls()
@@ -97,6 +98,27 @@ func _other(id: StringName, composure: int, max_force: int, force: int, living: 
 
 func _texts(result: ExertResult) -> Array[String]:
 	return ColoredLine.texts(result.lines)
+
+
+func _test_focused_roar() -> void:
+	var user := _fighter()
+	var id: StringName = &"focused_roar"
+	var target := _other(&"target", 10, 100, 1)
+	var bystander := _other(&"bystander", 1, 0, 0)
+	var room: Array[SpecialSide] = [target, bystander]
+	var busy := ActionBusyState.new()
+	var use := func() -> ExertResult:
+		return ExertService.exert(user, id, _catalog(), _level(user), true, busy, _random([0, 119]),
+			SkillImprovementEffectRegistry.new(), &"player", room, func() -> SpecialSide: return target)
+	_check(not ExertService.offered(user, _catalog(), true).has(id) and not use.call().succeeded(), "hidden and refused before the lesson")
+	user.marks["学了束啸"] = 1
+	_check(ExertService.offered(user, _catalog(), true).has(id) and not ExertService.offered(user, _catalog()).has(id), "only in combat")
+	_check(not _exert(user, id).succeeded() and not _exert(user, id, true).succeeded(), "no use outside a fight or without a target")
+	_check(user.recovery.inner_force.current == 500 and not busy.is_busy(), "no cost on refusal")
+	var result: ExertResult = use.call()
+	_check(result.succeeded() and result.killers.is_empty() and busy.is_busy(), "no escalation")
+	_check(target.state.spirit.current == 250 and target.state.spirit.effective == 300 and bystander.state.spirit.current == 300, "one enemy loses sen, no wound or collateral damage")
+	_check(user.recovery.inner_force.current == 350 and user.vitality.current == 190, "same cost as roar")
 
 
 func _test_offered() -> void:

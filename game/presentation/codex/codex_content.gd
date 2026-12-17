@@ -127,7 +127,7 @@ static func _arts(state: CharacterState, catalog: ContentCatalog) -> Array[Entry
 			entry.add(_t("可以激发为：{uses}").format({"uses": _t("、").join(uses)}))
 		var functions: Array[String] = []
 		for function_id: StringName in skill.exert_functions:
-			if ExertFunctions.LABELS.has(function_id):
+			if skill.exerts(function_id, state) and ExertFunctions.LABELS.has(function_id):
 				functions.append(_t(ExertFunctions.LABELS[function_id]))
 		if not functions.is_empty():
 			entry.add(_t("运功：{functions}").format({"functions": _t("、").join(functions)}))

@@ -1,0 +1,41 @@
+{
+	"quests": [
+		{
+			"id": "region.sword_echo",
+			"line": "region",
+			"title": "孤亭剑泣",
+			"region": "水烟阁",
+			"sources": [
+				"native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。"
+			],
+			"summary": "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。",
+			"starts": {"mark": "裴令仪约了听风"},
+			"lapses": {"when": {"not": {"family": "family.celestial"}}, "mark": "错过了孤亭剑泣", "text": "离了天邪派，验功簿上便勾去了你的名字。"},
+			"reward": {"milestone": true},
+			"steps": [
+				{
+					"id": "wind",
+					"objective": "入夜到葬剑亭，在石碑东侧的亭栏听风。白天可在栏边等到入夜。",
+					"target": {"map": "waterfog.mountain", "zone": "waterfog.swordtomb", "npcs": ["native.npc.pei_lingyi"]},
+					"done": {"mark": "听清孤亭剑泣"},
+					"text": "一声啸越过两名巡山武士，只落进了裴令仪耳里。"
+				},
+				{
+					"id": "whisper",
+					"objective": "再等一夜，在葬剑亭的亭栏试啸。",
+					"target": {"map": "waterfog.mountain", "zone": "waterfog.swordtomb", "npcs": ["native.npc.pei_lingyi"]},
+					"done": {"mark": "试过亭中私语"},
+					"text": "她准你说一句平日不敢说的话。明日正厅，有人要来听你复令。"
+				},
+				{
+					"id": "seal",
+					"objective": "白天到水烟阁正厅西侧，在裴令仪身旁翻开验功簿，当着潘军禅的面复令。",
+					"target": {"map": "waterfog.pavilion", "zone": "waterfog.guildhall", "npcs": ["native.npc.pei_lingyi"]},
+					"done": {"mark": "学了束啸"},
+					"text": "你当众复了四个字。那多出来的一句话，只有你们两个人知道。",
+					"reward": {"deed": "在水烟阁当堂复令，学会天邪神功「束啸」"}
+				}
+			]
+		}
+	]
+}

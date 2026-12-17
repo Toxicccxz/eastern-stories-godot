@@ -54,6 +54,7 @@ var improved_color: StringName = ColoredLine.PLAIN
 var improved_every: int = 0
 ## The exert functions its exert_function_file() reaches (ExertFunctions ids).
 var exert_functions: Array[StringName] = []
+var exert_marks: Dictionary[String, String] = {}
 ## The perform actions and spells its perform_action_file() and cast_spell_file()
 ## reach (SpecialFunctions ids).
 var perform_functions: Array[StringName] = []
@@ -271,6 +272,10 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 		if not ExertFunctions.has(StringName(function_id)):
 			reader.fail("exert", "no exert function %s (expected %s)" % [function_id, ", ".join(ExertFunctions.ORDER)])
 		definition.exert_functions.append(StringName(function_id))
+	definition.exert_marks = reader.text_map("exert_marks")
+	for function_id: String in definition.exert_marks:
+		if not definition.exert_functions.has(StringName(function_id)) or definition.exert_marks[function_id].is_empty():
+			reader.fail("exert_marks", "%s must name an exert of this skill and a required mark" % function_id)
 	for function_id: String in reader.text_list("perform"):
 		if not SpecialFunctions.PERFORMS.has(StringName(function_id)):
 			reader.fail("perform", "no perform action %s (expected %s)" % [function_id, ", ".join(SpecialFunctions.PERFORMS)])
@@ -323,6 +328,12 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 func perform_number(function_id: StringName, key: String) -> int:
 	var numbers: Dictionary = perform_numbers.get(function_id, {})
 	return int(numbers.get(key, 0))
+
+
+## Some native exert techniques are taught separately from their force skill.
+func exerts(function_id: StringName, state: CharacterState) -> bool:
+	var mark: String = exert_marks.get(String(function_id), "")
+	return exert_functions.has(function_id) and (mark.is_empty() or (state != null and state.marks.has(mark)))
 
 
 ## Whether perform.c reaches `function_id` through this skill for `state`: the skill has the

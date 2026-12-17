@@ -97,7 +97,9 @@ static func is_staged_look(look: Dictionary) -> bool:
 
 ## Whether a staged look is on the stage for this player now (its `present` holding, its `until` not).
 static func look_on_stage(look: Dictionary, player: WorldPlayerRuntimeState, held: Dictionary[StringName, bool], worn: Dictionary[StringName, bool] = {}, phase_id: StringName = &"") -> bool:
-	return on_stage(_look_when(look, "present"), _look_when(look, "until"), player, held, worn, phase_id)
+	var location: WorldLocationState = player.world_location()
+	return on_stage(_look_when(look, "present"), _look_when(look, "until"), player, held, worn,
+		phase_id, location.zone_id if location != null else &"")
 
 
 ## The parsed conditions of looks, by their JSON: a look is read once however many times it is judged.
@@ -156,7 +158,7 @@ static func _names_happening(condition: JournalEntryDefinition, key: String = ""
 
 
 ## Whether a spawn with these conditions is on the stage for this player.
-static func on_stage(present: JournalEntryDefinition, until: JournalEntryDefinition, player: WorldPlayerRuntimeState, held: Dictionary[StringName, bool], worn: Dictionary[StringName, bool] = {}, phase_id: StringName = &"") -> bool:
-	if present != null and not JournalLog.holds(present, player.state, player.temp_marks, held, &"", worn, phase_id):
+static func on_stage(present: JournalEntryDefinition, until: JournalEntryDefinition, player: WorldPlayerRuntimeState, held: Dictionary[StringName, bool], worn: Dictionary[StringName, bool] = {}, phase_id: StringName = &"", zone_id: StringName = &"") -> bool:
+	if present != null and not JournalLog.holds(present, player.state, player.temp_marks, held, zone_id, worn, phase_id):
 		return false
-	return until == null or not JournalLog.holds(until, player.state, player.temp_marks, held, &"", worn, phase_id)
+	return until == null or not JournalLog.holds(until, player.state, player.temp_marks, held, zone_id, worn, phase_id)

@@ -1,6 +1,65 @@
 {
 	"npcs": [
 		{
+			"id": "native.npc.pei_lingyi",
+			"legacy_source": "native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。",
+			"name": "裴令仪",
+			"aliases": ["pei lingyi", "pei", "lingyi", "裴师叔"],
+			"gender": "女性",
+			"age": 54,
+			"title": "天邪派第十五代弟子",
+			"long": "裴令仪掌了二十余年刑堂，交了执法使的印，如今只替门里考校弟子。暗绛袍，乌金带，鬓边已有几缕银丝。她托着一方验功用的朱印，抬眼时，正厅里便静了。\n",
+			"attributes": {"str": 29, "int": 29, "cor": 28, "cps": 32, "spi": 27, "con": 29, "per": 26},
+			"resources": {"force": 1800, "max_force": 1800},
+			"combat_exp": 1100000,
+			"force_factor": 20,
+			"skills": {"force": 110, "celestial": 110, "dodge": 85, "parry": 90, "unarmed": 100, "literate": 80},
+			"skill_map": {"force": "celestial"},
+			"attitude": "peaceful",
+			"always_kept": true,
+			"fight_deferred": "在刑堂动手？先把门规背一遍。",
+			"greeting": {
+				"rules": [
+					{
+						"mark": "与裴令仪有约",
+						"not_mark": "正厅听见了私语",
+						"when": {"all": [{"cond": "celestial.echo"}, {"zone": "waterfog.guildhall"}]},
+						"steps": [{"line": "裴令仪正低头批阅卷宗。一句话却清清楚楚落在你耳边：「这么多日不来，我还当你忘了怎么运气。」\n"}, {"mark": "正厅听见了私语"}]
+					},
+					{
+						"when": {"all": [{"cond": "celestial.echo"}, {"zone": "waterfog.guildhall"}, {"not": {"mark": "裴令仪约了听风"}}]},
+						"not_mark": "裴令仪提过剑泣",
+						"steps": [{"say": "守过山门了？过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"}, {"mark": "裴令仪提过剑泣"}]
+					}
+				]
+			},
+			"class": "fighter",
+			"inquiry": {
+				"潘军禅": ["军禅头一回练啸，把刑堂的瓦震落了三片。你瞧他如今，走路还往檐上看。"],
+				"孤亭剑泣": {
+					"listed_marks": ["值守回了话"],
+					"rules": [
+						{"asker_marks": ["错过了孤亭剑泣"], "say": "你既已离门，这一课就到这里。"},
+						{"asker_when": {"not": {"cond": "celestial.echo"}}, "say": "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"},
+						{"asker_marks": ["与裴令仪有约"], "say": "入夜，老地方。"},
+						{"asker_marks": ["学了束啸"], "say": "束啸伤神，不伤旁人。你若在人群里对敌，记得这点分寸。"},
+						{"asker_marks": ["试过亭中私语"], "say": "趁天亮，到我身边翻开验功簿。军禅要亲耳听你复令。"},
+						{"asker_marks": ["听清孤亭剑泣"], "say": "第二夜了。还在葬剑亭，莫叫巡山的听见。"},
+						{"asker_marks": ["裴令仪约了听风"], "say": "入夜去葬剑亭。碑东的亭栏边，听风。"},
+						{
+							"asker_when": {"cond": "celestial.echo"},
+							"mark_asker": "裴令仪约了听风",
+							"lines": [
+								{"emote": "用朱印压住一页旧案。上面写着「假传门令，私授啸诀」。"},
+								{"say": "伤得了十个人，算什么本事。十个人站在你面前，你只伤得了其中一个，才算入门。"},
+								{"say": "入夜去葬剑亭，碑东的亭栏边等我。只准你一个人来。"}
+							]
+						}
+					]
+				}
+			}
+		},
+		{
 			"id": "native.npc.xuanzhao",
 			"legacy_source": "native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。",
 			"name": "玄照师太",
