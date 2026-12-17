@@ -4054,7 +4054,10 @@
                 {
                   "look": {
                     "kind": "fence",
-                    "rotation": 90
+                    "rotation": 90,
+                    "style": "palisade",
+                    "height": 1.66,
+                    "occludes": true
                   }
                 }
               ],
@@ -4068,7 +4071,10 @@
                 {
                   "look": {
                     "kind": "fence",
-                    "rotation": 90
+                    "rotation": 90,
+                    "style": "palisade",
+                    "height": 1.66,
+                    "occludes": true
                   }
                 }
               ],
@@ -4082,8 +4088,15 @@
                 {
                   "look": {
                     "kind": "post",
-                    "height": 2.4,
-                    "wood": "6a5a48"
+                    "height": 3.72,
+                    "wood": "603821",
+                    "brace": true,
+                    "occludes": true,
+                    "watch_lamp": {
+                      "height": 2.73,
+                      "side": -1,
+                      "dye": "962716"
+                    }
                   }
                 }
               ],
@@ -4097,8 +4110,15 @@
                 {
                   "look": {
                     "kind": "post",
-                    "height": 2.4,
-                    "wood": "6a5a48"
+                    "height": 3.72,
+                    "wood": "603821",
+                    "brace": true,
+                    "occludes": true,
+                    "watch_lamp": {
+                      "height": 2.73,
+                      "side": -1,
+                      "dye": "962716"
+                    }
                   }
                 }
               ],
@@ -4111,7 +4131,9 @@
                 "吕隼's table with the ledgers",
                 {
                   "look": {
-                    "kind": "bench"
+                    "kind": "bench",
+                    "wood": "75412a",
+                    "ledger": true
                   }
                 }
               ],
@@ -4124,7 +4146,10 @@
                 "the shackle posts before the sheds",
                 {
                   "look": {
-                    "kind": "shackle_post"
+                    "kind": "shackle_post",
+                    "wood": "63402c",
+                    "iron": "363a44",
+                    "ration": true
                   }
                 }
               ],
@@ -4137,7 +4162,10 @@
                 "",
                 {
                   "look": {
-                    "kind": "shackle_post"
+                    "kind": "shackle_post",
+                    "wood": "63402c",
+                    "iron": "363a44",
+                    "ration": true
                   }
                 }
               ],
@@ -4150,7 +4178,10 @@
                 "",
                 {
                   "look": {
-                    "kind": "shackle_post"
+                    "kind": "shackle_post",
+                    "wood": "63402c",
+                    "iron": "363a44",
+                    "ration": true
                   }
                 }
               ],
@@ -4163,7 +4194,10 @@
                 "",
                 {
                   "look": {
-                    "kind": "shackle_post"
+                    "kind": "shackle_post",
+                    "wood": "63402c",
+                    "iron": "363a44",
+                    "ration": true
                   }
                 }
               ],
@@ -4177,7 +4211,10 @@
                 {
                   "look": {
                     "kind": "campfire",
-                    "range": 6.0
+                    "range": 6.0,
+                    "pot": true,
+                    "simmer": true,
+                    "embers": true
                   }
                 }
               ],
@@ -4191,7 +4228,13 @@
                 {
                   "look": {
                     "kind": "dig_pit",
-                    "depth": 1.4
+                    "depth": 1.4,
+                    "strata": [
+                      "bc8551",
+                      "8e5736",
+                      "d5c29f",
+                      "938370"
+                    ]
                   }
                 }
               ],
@@ -4205,7 +4248,13 @@
                 {
                   "look": {
                     "kind": "dig_pit",
-                    "depth": 1.8
+                    "depth": 1.8,
+                    "strata": [
+                      "bc8551",
+                      "8e5736",
+                      "d5c29f",
+                      "938370"
+                    ]
                   }
                 }
               ],
@@ -4218,7 +4267,33 @@
                 "the windlass over the deep pit",
                 {
                   "look": {
-                    "kind": "derrick"
+                    "kind": "derrick",
+                    "height": 3.35,
+                    "occludes": true,
+                    "haul": true,
+                    "stages": [
+                      {
+                        "until": {
+                          "mark": "踏平了工地"
+                        },
+                        "winder": {
+                          "coat": "83643c",
+                          "pants": "494145",
+                          "skin": "b17856",
+                          "headwear": "headscarf",
+                          "accent": "baa174",
+                          "extras": [
+                            "towel_neck"
+                          ]
+                        }
+                      },
+                      {
+                        "present": {
+                          "mark": "踏平了工地"
+                        }
+                      }
+                    ],
+                    "rotation": 90
                   }
                 }
               ],
@@ -4232,12 +4307,14 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.6,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
-                    ]
+                    "height": 2.25,
+                    "strata": [
+                      "bc8551",
+                      "8e5736",
+                      "d5c29f",
+                      "938370"
+                    ],
+                    "occludes": true
                   }
                 }
               ],
@@ -4250,7 +4327,13 @@
                 "baskets and poles dropped at the pit's edge",
                 {
                   "look": {
-                    "kind": "baskets"
+                    "kind": "baskets",
+                    "strata": [
+                      "b88650",
+                      "916135",
+                      "bcb29b",
+                      "776e61"
+                    ]
                   }
                 }
               ],

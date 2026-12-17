@@ -476,6 +476,8 @@ func _check_worksite(tree: SceneTree, session: WorldSessionController, map: Worl
 		cloth += 1 if building.get("construction", "") == "cloth" else 0
 		thatch += 1 if building.get("roof_tiles", "") == "thatch" else 0
 	_check(cloth == 3 and thatch == 2, "three canvas tents, two thatched sheds")
+	_check("muster_roll" in kinds, "the register is at the inspection point")
+	_check_yard_work(view,map)
 	var mended: int = 0
 	for building: Dictionary in view.layout.get("buildings", []):
 		mended += 1 if building.get("roof_tiles", "") == "thatch" and float(building.get("patches", 0.0)) > 0.2 and float(building.get("cracks", 0.0)) > 0.0 else 0
@@ -496,6 +498,67 @@ func _check_worksite(tree: SceneTree, session: WorldSessionController, map: Worl
 	await _frames(tree, 2)
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.tents", &"guanbei.sheds", &"guanbei.diggings"]), "walk through the gate past the tents and the sheds into the diggings")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"guanbei.sheds.shackles")), "and back to the posts")
+	var marks := session.player_runtime().state.marks
+	var old_mark: Variant = marks.get("踏平了工地")
+	marks["踏平了工地"] = 1
+	WorldStoryPresence.stage_props(session,map)
+	var empty := 0
+	for row: Dictionary in view.geometry.staged_props:
+		var rig := row["node"] as Node3D
+		if row["look"]["kind"]=="derrick" and rig.is_visible_in_tree():
+			_check(rig.find_child("SoilWinder",true,false)==null,"nobody works the shaft after the raid")
+			empty += 1
+	_check(empty==1,"only the empty rig remains after the raid")
+	if old_mark==null:
+		marks.erase("踏平了工地")
+	else:
+		marks["踏平了工地"] = old_mark
+	WorldStoryPresence.stage_props(session,map)
+
+
+func _check_yard_work(view: WorldVoxelView, map: WorldMapController) -> void:
+	var profiles: Array[String] = []
+	for building: Dictionary in view.layout["buildings"]:
+		var profile := "%s/%s" % [building["roof_tiles"],building["roof_form"]]
+		if profile not in profiles:
+			profiles.append(profile)
+	_check(profiles.size()==5, "different cuts of cloth or thatch distinguish all five shelters")
+	var mouths := 0
+	for node: Node in map.get_node("Furnishings").get_children():
+		var look: Dictionary = node.get_meta("look")
+		if look.kind in ["dig_pit","derrick"] and view.geometry.ground_kind((node as Node2D).global_position).is_empty():
+			mouths += 1
+	_check(mouths==3, "two ladder pits and the shaft cut through the ground at the blocked furnishings")
+	const Town := preload("res://presentation/voxel/props/voxel_town.gd")
+	var worker := view.geometry.find_child("SoilWinder",true,false) as Town.SoilWinder
+	_check(worker!=null,"a hand at the crank before the raid")
+	if worker!=null:
+		var rig := worker.rig
+		rig.pose(0.0,0.0)
+		var low: float = rig.basket.global_position.y
+		var grip: Vector3 = rig.pose(4.3,0.0)
+		_check(grip.is_finite() and rig.basket.global_position.y > low+1.5 and rig.payload.visible, "the crank raises a full basket")
+		rig.pose(5.52,0.0)
+		_check(not rig.payload.visible and rig.dust.visible, "soil tips out before the basket descends")
+		var air := view.geometry.ambience
+		var old := air.night
+		air.night = 1.0
+		worker.call("_process",0.0)
+		_check(not worker.visible,"the windlass is unattended after sunset")
+		air.night = old
+		worker.call("_process",0.0)
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
+	var men := 0
+	for npc: NpcRuntimeState in map.npc_runtimes():
+		if not String(npc.spawn_point_id).begins_with("guanbei.sheds.corvee."):
+			continue
+		var actor: Node3D = view.actors.get(npc.character_id)
+		if actor==null or actor.get_child_count()==0:
+			continue
+		var man := actor.get_child(0) as Person
+		if man!=null and "cangue" in man.drawn and "prop:pick" not in man.drawn:
+			men += 1
+	_check(men==8, "the eight men by the posts wear their wooden collars and put down their picks")
 
 
 ## The 古冢口: the pit and its windlass, the stone door with its piers, the covered cart.

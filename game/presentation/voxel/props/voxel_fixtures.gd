@@ -388,6 +388,16 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0,0.018,0),Vector3(w,0.028,d),String(data.get("cloth","485f61")))
 			for z: float in [-d*0.44,d*0.44]:
 				s.box(root,Vector3(0,0.036,z),Vector3(w,0.008,0.06),"bca270")
+		"muster_roll":
+			# A nailed register on a low, sloping post brace, readable from either side.
+			var saved := s.frame
+			s.box(root,Vector3(0,0.14,-0.27),Vector3(0.6,0.28,0.16),"5b3926")
+			s.frame = saved*Transform3D(Basis(Vector3.RIGHT,-1.28),Vector3(0,0.22,0))
+			s.box(root,Vector3.ZERO,Vector3(0.78,0.96,0.112),"825333")
+			_posted_sheet(Vector3(0,0,0.07),0.025,"edd8ac",6,true)
+			for side: int in [-1,1]:
+				s.box(root,Vector3(side*0.24,0.32,0.09),Vector3(0.053,0.056,0.032),"3a2d29")
+			s.frame = saved
 		"sign":
 			# A board with its words (`board`, `letters`, `height` above the floor, `tall`); long
 			# words wrap within the board (`wrap`: true).
@@ -593,6 +603,8 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			s.box(root,Vector3(0.36,0.05,0.98),Vector3(0.62,0.08,0.22),"9a8a66")
 			s.box(root,Vector3(0.36,0.1,0.84),Vector3(0.18,0.02,0.18),"2a2422")
 			s.box(root,Vector3(0.1,0.1,0.72),Vector3(0.06,0.06,0.06),iron)
+			if data.get("ration",false):
+				_leftovers()
 		"hanging_rope":
 			# center.c: 这根绳子顺着墙垂下来 — thick hemp from a ring high on the wall down to a loose
 			# coil at its foot, the strands twisting.
@@ -720,6 +732,21 @@ func _posted_sheet(at: Vector3, turn: float, paper: String, columns: int, stampe
 		s.box(root,Vector3(0,0.252,0.016),Vector3(0.36,0.058,0.014),"613a2a")
 		s.box(root,Vector3(-0.16,-0.238,0.016),Vector3(0.138,0.136,0.014),"b13728")
 	s.frame = saved
+
+## Coarse terracotta, with a spoon across the uneaten millet.
+func _leftovers() -> void:
+	var vary := Shapes.spot_rng(root.position,65)
+	var spot := Vector3(vary.randf_range(-0.68,-0.34),0.055,vary.randf_range(0.46,1.15))
+	s.box(root,spot,Vector3(0.23,0.12,0.23),"6e3b26")
+	for side: int in [-1,1]:
+		s.box(root,spot+Vector3(side*0.14,0.095,0),Vector3(0.046,0.094,0.31),"b7683a")
+		s.box(root,spot+Vector3(0,0.095,side*0.14),Vector3(0.24,0.094,0.046),"b7683a")
+	s.box(root,spot+Vector3.UP*0.067,Vector3(0.236,0.051,0.238),"d3ae69:gloss")
+	s.tilted_box(root,spot+Vector3(0.084,0.144,-0.04),Vector3(0.29,0.037,0.05),"502918",Vector3(0,0.56,0.25))
+	for i: int in 8:
+		var p := Vector3(vary.randf_range(-0.31,0.18),0.033,vary.randf_range(-0.15,0.23))
+		s.box(root,p,Vector3(0.06,0.016,0.044),"612b20")
+
 
 func _window_light() -> void:
 	var light := SpotLight3D.new()

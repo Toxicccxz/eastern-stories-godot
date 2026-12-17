@@ -178,6 +178,38 @@ static func corral(s: Shapes, root: Node3D, air: VoxelAmbience, length: float, d
 					s.box(root,col+Vector3(0,-0.665,0),Vector3(0.043,vary.randf_range(0.095,0.21),0.032),"edb568")
 
 
+## Split stakes tied in bunches, with a heavier timber at each binding.
+static func palisade(s: Shapes, root: Node3D, length: float, h: float) -> void:
+	var vary := Shapes.spot_rng(root.position,73)
+	var count := maxi(2,roundi(length/0.32))
+	var pitch := length/count
+	var timber := ["70452a","583722","593821","805538","815134","633b29"]
+	for i: int in count:
+		var x := (i+0.5)*pitch-length*0.5
+		var stake := i%5==0 or i==count-1
+		var height := h*(1.15 if stake else vary.randf_range(0.68,1.06))
+		var width := pitch*(0.94 if stake else vary.randf_range(0.66,0.87))
+		var foot := Vector3(x,0,vary.randf_range(-0.035,0.035))
+		var wood: String = timber[vary.randi()%timber.size()]
+		s.box(root,foot+Vector3.UP*(height*0.5),Vector3(width,height,0.24),wood)
+		# Split tips and the light, freshly exposed wood under the bark.
+		var level := height
+		for k: int in 3:
+			var deep := 0.07+0.018*k
+			var factor := 0.81-0.24*k
+			s.box(root,foot+Vector3.UP*(level+deep*0.5),Vector3(width*factor,deep,0.24*factor),"b38554" if k else "976641")
+			level += deep
+		for side: int in [-1,1]:
+			s.box(root,foot+Vector3(width*0.2,height*0.61,side*0.121),Vector3(0.032,height*0.49,0.012),"422b20")
+			if stake:
+				for y: float in [h*0.22,h*0.62]:
+					for turn: int in 3:
+						s.box(root,Vector3(x+0.07*(turn-1),y,side*0.18),Vector3(0.053,0.21,0.264),"c1965d" if turn%2 else "986739")
+	for y: float in [h*0.22,h*0.62]:
+		for side: int in [-1,1]:
+			s.box(root,Vector3(0,y,side*0.22),Vector3(length,0.128,0.123),BEAM)
+
+
 ## Oil lamp in a leather cage hung from the same post as the halters.
 static func watch_lamp(s: Shapes, parent: Node3D, base: Vector3, look: Dictionary) -> void:
 	var top := float(look.get("height",2.85))

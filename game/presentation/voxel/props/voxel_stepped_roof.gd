@@ -247,10 +247,10 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	if form=="fire_gable":
 		ridge_length -= cover+0.24
 	var seat := h+snappedf(rise,STEP)+0.17
+	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
 	if boards or straw:
 		_tie_ridge(seat,span.x)
 		return
-	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
 	shapes.box(root,Vector3(0,seat+0.09,ridge_z),Vector3(ridge_length,0.20,0.43),rim)
 	ridge_top = seat+0.32
 	var caps := maxi(1,roundi(ridge_length/0.48))
@@ -627,11 +627,27 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 				shapes.box(root,at,Vector3(size.x*0.17,drop,0.086),tone)
 				if k%2==0:
 					shapes.box(root,at+Vector3(0,-drop*0.3,side*0.046),Vector3(0.022,drop*0.83,0.036),"f4c566")
+	if data.get("construction","")=="open_shed" and (row>0 or not data.get("ballast",false)):
+		# Uneven cut ends overhang each lap. Some strands break short
+		# before the lashings, others fold over the riser into the shade.
+		for k: int in 4:
+			var fibre := (mark>>(4*k))%16
+			if fibre<5 and row>0:
+				continue
+			var x := (k-1.5)*size.x*0.247
+			var reach := size.y*0.52+0.013*fibre
+			var shade := hue.lightened(0.076*(fibre%4))
+			var at := centre+Vector3(x,0.081+0.011*(fibre%3),side*(reach-0.06)*0.5)
+			shapes.box(root,at,Vector3(size.x*0.20,0.056,reach+0.12),shade.to_html(false))
+			if fibre>9 or row==0:
+				var drop := 0.12+0.035*(fibre%6) if row==0 else 0.075+0.027*(fibre%4)
+				var tail := at+Vector3(0,-drop*0.5,side*reach*0.5)
+				shapes.box(root,tail,Vector3(size.x*0.19,drop,0.095),shade.darkened(0.105).to_html(false))
 	if binding:
 		shapes.box(root,p+Vector3.UP*0.16,Vector3(size.x,0.10,0.12),timber)
 		if col%4==1:
 			shapes.box(root,p+Vector3.UP*0.16,Vector3(0.095,0.16,0.17),"c59856")
-	elif mark%3!=0:
+	elif mark%3!=0 and data.get("construction","")!="open_shed":
 		var straw_at := centre+Vector3(((mark/4)%3-1)*0.095,0.076,0.05*side)
 		shapes.box(root,straw_at,Vector3(0.055,0.018,size.y*0.87),hue.lightened(0.22).to_html(false))
 
@@ -655,10 +671,10 @@ func _lap(p: Vector3, size: Vector2, mark: int, i: int, j: int, color: String, b
 
 
 func _tie_ridge(seat: float, span: float) -> void:
-	shapes.box(root,Vector3.UP*(seat+0.18),Vector3(span+0.36,0.26,0.32),timber)
+	shapes.box(root,Vector3(0,seat+0.18,ridge_z),Vector3(span+0.36,0.26,0.32),timber)
 	var ties := maxi(2,ceili(span/1.42))
 	for i: int in ties:
-		var p := Vector3(((i+0.5)/ties-0.5)*span,seat+0.18,0)
+		var p := Vector3(((i+0.5)/ties-0.5)*span,seat+0.18,ridge_z)
 		shapes.box(root,p,Vector3(0.13,0.30,0.37),"95714a")
 		shapes.box(root,p+Vector3.UP*0.13,Vector3(0.20,0.12,0.12),"c19d63")
 

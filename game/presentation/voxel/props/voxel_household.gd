@@ -125,6 +125,9 @@ func _bales(w: float, d: float, shades: Array, grain: String) -> void:
 
 ## 竹筐: bamboo baskets stacked and one tipped, with what they hold (`sewing`: thread and cloth).
 func _baskets(w: float, d: float) -> void:
+	if data.has("strata"):
+		preload("res://presentation/voxel/props/voxel_excavation.gd").new(s, root).dropped(data["strata"])
+		return
 	var cane: Array = ["a68a55","b39a62","98804e"]
 	var size: float = minf(w,d)*0.62
 	s.box(root,Vector3(-w*0.12,size*0.42,0),Vector3(size,size*0.84,size),_pick(cane))

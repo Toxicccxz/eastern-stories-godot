@@ -7,6 +7,7 @@ const Facade = preload("res://presentation/voxel/props/voxel_facade.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
 const SteppedRoof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+const Shelter = preload("res://presentation/voxel/props/voxel_shelter.gd")
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -45,6 +46,12 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	# A fly and tied flaps share the same poles, with a single south-facing opening.
+	if data.get("stepped_tiles",false) and data.get("roof_tiles","")=="cloth" and not entrances.is_empty():
+		Shelter.new(shapes,body,data).tent(w,d,height,entrances[0])
+		if data.has("hanging_flag"):
+			_hanging_flag(_node(entrances[0],body),data["hanging_flag"])
+		return
 	if data.has("rampart"):
 		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
 		Stockyard.rampart(shapes,body,w,d,height,data)
@@ -72,11 +79,17 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	for mass: Dictionary in masses:
 		var bounds: Array = mass["bounds"]
 		facade.covered.append(Rect2(Vector2((bounds[0]-0.5)*w,(bounds[1]-0.5)*d),Vector2((bounds[2]-bounds[0])*w,(bounds[3]-bounds[1])*d)))
+	# Leave the front of the bunks open to the sky. A full-depth
+	# lean-to would hide a person standing right in front of the beds.
+	var apron := 0.0
+	if data.get("construction","")=="open_shed":
+		apron = minf(d*0.44,1.94)
+		Shelter.new(shapes,body,data).bays(w,d,height,apron)
 	_walls(body,w,d,enclosure,data,entrances)
 	if ruined:
 		pass
 	elif masses.is_empty() and String(data.get("roof_form","gable"))!="none":
-		_roof(body,Vector3.ZERO,w,d,height,data)
+		_roof(body,Vector3.BACK*(apron*0.5),w,d-apron,height,data)
 	else:
 		for mass: Dictionary in masses:
 			var bounds: Array = mass["bounds"]
@@ -272,6 +285,8 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 	var ruined: bool = data.get("ruined",false)
 	var wears: bool = facade != null and Facade.wears(data)
 	for side: int in 4:
+		if construction=="open_shed" and side!=1:
+			continue
 		var along_x: bool = side<2
 		var length: float = w if along_x else d
 		var fixed: float = (d if along_x else w)/2*(1 if side%2 else -1)
@@ -340,7 +355,7 @@ func _walls(body: Node3D, w: float, d: float, height: float, data: Dictionary, e
 				var base_at := Vector3(at.x,0.10+course*0.21,at.z)+out*0.06
 				var plinth: Array = data.get("plinth",["848572","92907b","777d6c"])
 				shapes.shard(body,base_at,Vector3(0.53,0.21,0.37) if along_x else Vector3(0.37,0.21,0.53),String(plinth[(i+course)%plinth.size()]),i+course,0.02*sin(i))
-			if construction=="timber":
+			if construction in ["timber","open_shed"]:
 				# `boards`: the weatherboards' colours.
 				var boards: Array = data.get("boards",["96744e","896747","a17c53"])
 				for board: int in ceili(height/0.21):
