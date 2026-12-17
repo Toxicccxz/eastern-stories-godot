@@ -3,7 +3,7 @@ extends RefCounted
 ## A trellised garden gate, carved waterside rails and the painted timber
 ## under a pointed pavilion roof. The same shapes and reveal as their hosts.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
-const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
+const Stepped = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
 const Arch = preload("res://presentation/voxel/props/voxel_moon_arch.gd")
 
@@ -89,7 +89,7 @@ func trellis(w: float) -> void:
 						s.box(root,bud,Vector3.ONE*(0.19-j*0.02),["ba4763","ee8c94","f8bcab"][j%3])
 	s.box(root,Vector3(0,crown+0.05,0),Vector3(post*2+0.22,0.18,1.48),beam)
 	var finish := {"roof":cap,"timber":beam,"rise":0.32,"eave_lift":0.22,"ridge_tips":true,"eave_tiles":true}
-	Slate.new(s,root,finish).build(Vector2(post*2+0.98,2.02),crown+0.28,null)
+	Stepped.new(s,root,null,finish).build(Vector2(post*2+0.98,2.02),crown+0.28)
 
 
 ## Long roofs run along local x, with a raised ridge between the hips.
@@ -101,8 +101,7 @@ func gallery(w: float, d: float, air: VoxelAmbience) -> void:
 		"roof_form":"hip","eave_lift":0.37,"ridge_tips":true,"eave_tiles":true,"bells":false,
 		"corner_beasts":String(data.get("finial","c6955c")),"worn":0.13,"worn_colors":["45585b","718780"],
 	},true)
-	var roof := Slate.new(s,root,finish)
-	roof.build(span,0.24,air)
+	Stepped.new(s,root,null,finish).build(span,0.24)
 	var pendants := PackedVector3Array()
 	s.box(root,Vector3.ZERO,Vector3(w,0.19,d),timber)
 	for side: float in [-1.0,1.0]:
@@ -114,7 +113,7 @@ func gallery(w: float, d: float, air: VoxelAmbience) -> void:
 			var x := ((i+0.5)/bays-0.5)*w
 			s.tilted_box(root,Vector3(x,-0.15,z+side*0.06),Vector3(0.095,0.095,0.04),"d9b877",Vector3(0,0,PI/4))
 		for end: float in [-1.0,1.0]:
-			pendants.append(roof._point(Vector3.BACK*side,0.0,end)-Vector3.UP*0.21)
+			pendants.append(Vector3(end*span.x/2,0.24+snappedf(finish["eave_lift"],Stepped.STEP)-0.18,side*span.y/2))
 	if data.get("bells",true):
 		Chimes.hang(root,air,pendants,"bronze",1.24,String(data.get("bell","b7884d")))
 
@@ -148,16 +147,12 @@ func canopy(w: float, d: float, air: VoxelAmbience) -> void:
 	var tile := String(data.get("roof","663e87:gloss"))
 	var colour := s.color(tile)
 	var finish := {
-		"timber":timber,"roof":tile,"roof_form":"hip","rise":rise,"eave_lift":lift,"eave_tiles":true,
-		"corner_beasts":gold,"worn":0.16,"worn_colors":[colour.darkened(0.32).to_html(false),colour.lightened(0.21).to_html(false)],
+		"timber":timber,"roof":tile,"roof_form":"pyramid","rise":rise,"eave_lift":lift,"eave_tiles":true,
+		"worn":0.16,"worn_colors":[colour.darkened(0.32).to_html(false),colour.lightened(0.21).to_html(false)],
 	}
-	var roof := Slate.new(s,root,finish)
-	roof.build(Vector2.ONE*span,h,air)
-	if tile.ends_with(":gloss"):
-		var surface := root.get_node("SweptSlate") as MeshInstance3D
-		var glaze := surface.material_override as StandardMaterial3D
-		glaze.roughness = 0.32
-		glaze.set_meta("glazed",true)
+	var tiles := Stepped.new(s,root,null,finish)
+	tiles.build(Vector2.ONE*span,h)
+	var corner_tile := tile.get_slice(":",0)+tiles.glaze
 	var pendants := PackedVector3Array()
 	for out: Vector3 in [Vector3.BACK,Vector3.RIGHT,Vector3.FORWARD,Vector3.LEFT]:
 		var along := out.rotated(Vector3.UP,PI/2)
@@ -187,21 +182,19 @@ func canopy(w: float, d: float, air: VoxelAmbience) -> void:
 				_rod(leaf,leaf+along*side*0.25+Vector3.UP*0.082,0.06,0.048,"7db590")
 			s.tilted_box(root,flower,Vector3(0.17,0.17,0.08),"f6d79b",Vector3(0,atan2(out.x,out.z),PI/4))
 			s.box(root,flower+out*0.054,Vector3.ONE*0.082,"ce452a")
-		var corner := roof._point(out,0,1.0)
+		var corner := (out+along)*span*0.5+Vector3.UP*(h+snappedf(lift,Stepped.STEP))
 		var diagonal := (out+along)*0.707107
 		_rod(b,corner-Vector3.UP*0.23,0.16,0.21,timber)
-		var last := corner+Vector3.UP*0.09
-		for i: int in 5:
-			var u := (i+1)*0.2
-			var tip := corner+diagonal*(0.58*sin(u*1.52))+Vector3.UP*(0.09+0.72*u*u)
-			_rod(last,tip,0.22-0.12*u,0.23-0.14*u,colour.darkened(0.22).to_html(false))
-			_rod(last+Vector3.UP*0.118,tip+Vector3.UP*0.118,0.077,0.044,gold)
-			last = tip
+		for i: int in 4:
+			var tip := corner+diagonal*(0.14*i)+Vector3.UP*(0.31+0.15*i)
+			var width := 0.27-i*0.033
+			s.box(root,tip,Vector3(width,0.21,width),corner_tile)
+			s.box(root,tip+Vector3.UP*0.11,Vector3(width+0.015,0.047,width+0.015),gold)
 		pendants.append(corner-Vector3.UP*0.18)
 	if data.get("bells",true):
 		Chimes.hang(root,air,pendants,"bronze",1.52,String(data.get("bell","b7884d")))
 	# Gilt lotus collar and jewel on the hip joints.
-	var top := Vector3.UP*(h+rise)
+	var top := Vector3.UP*(h+snappedf(rise,Stepped.STEP)+0.33)
 	for i: int in 8:
 		var a := TAU*i/8.0
 		var leaf := Vector3(sin(a),0,cos(a))*0.24

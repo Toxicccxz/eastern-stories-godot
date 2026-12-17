@@ -122,7 +122,7 @@
             ["blocked", 544, 720, 560, 736, "mooring posts at the quay's edge", {"look": {"kind": "post", "height": 0.8, "wood": "4a3a2c"}}],
             ["blocked", 1008, 720, 1024, 736, {"look": {"kind": "post", "height": 0.8, "wood": "4a3a2c"}}],
             ["blocked", 1232, 720, 1248, 736, {"look": {"kind": "post", "height": 0.8, "wood": "4a3a2c"}}],
-            ["blocked", 192, 400, 432, 496, "the boatmen's thatched lean-to against the cliff, oars, nets and gear piled under it (native:fanfang/shed: 几根木柱撑着一面草顶)", {"look": {"kind": "lean_to"}}],
+            ["blocked", 192, 400, 432, 496, "the boatmen's thatched lean-to against the cliff, oars, nets and gear piled under it (native:fanfang/shed: 几根木柱撑着一面草顶)", {"look": {"kind": "lean_to", "straw": ["bf9a58", "cba968", "ba9051", "ad844a", "d9b875"]}}],
             ["blocked", 288, 592, 336, 640, "fish soup in a pot over stones", {"look": {"kind": "cauldron"}}],
             ["blocked", 192, 656, 256, 704, "nets heaped to be mended", {"look": {"kind": "fishing_net"}}],
             ["blocked", 192, 576, 256, 624, "a net torn and patched, spread on the ground (a tall piece: blocks, review fix P)", {"look": {"kind": "fishing_net", "size": [60, 40]}}]
