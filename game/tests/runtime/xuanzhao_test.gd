@@ -203,6 +203,14 @@ func _walk(tree: SceneTree, session: WorldSessionController, stay: bool) -> void
 		ui.confirm_prompt.cancel_button.pressed.emit()
 		await _settle(tree)
 	_check(not ui.is_asking() and not state.marks.has(GIVEN) and _beads(session) == 0, "no second choice or gift at dawn")
+	if stay:
+		state.progression.combat_experience = 11999
+		_check(_ask(map, nun).contains("一万二"), "an unfinished second visit still explains the gate")
+		ui.message_log.clear()
+		altar.interact()
+		await _settle(tree)
+		_check("".join(ui.message_log.log_lines()).contains("一万二") and _beads(session) == 0, "the burner explains it too")
+		state.progression.combat_experience = 12000
 	await _round_trip(tree, session, option)
 	for visit: int in 2:
 		_check(MapPlaces.enter(session, HALL, &"sanyen.temple.corridor_entry") == hall, "return to the main hall")

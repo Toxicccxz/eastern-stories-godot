@@ -113,7 +113,7 @@
 						"ask": "玄照约你入夜再来。要在左炉旁等到入夜吗？",
 						"choice": "等到入夜"
 					},
-					{"mark": "学了留云", "steps": [{"line": "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"}]},
+					{"mark": "玄照赠了青玉数珠", "steps": [{"line": "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"}]},
 					{
 						"present": "native.npc.xuanzhao",
 						"when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},

@@ -41,7 +41,6 @@
 							"asker_when": {"cond": "sanyen.xuanzhao_welcome"},
 							"lines": [{"say": "你唤我什么，我没听清。人前，别再说了。"}, {"say": "入夜再到左炉来一趟。今夜不必带杖。"}]
 						},
-						{"asker_marks": ["学了留云"], "say": "你唤我什么，我没听清。人前，别再说了。"},
 						{
 							"asker_when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
 							"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"

@@ -80828,7 +80828,6 @@ msgid "你师父来过，问是谁把灯芯上的花剪了。我说，是个手�
 msgstr ""
 
 #. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
-#. native.npc.xuanzhao inquiry.一炷香.rules.say
 #: data/native/npcs.json
 msgid "你唤我什么，我没听清。人前，别再说了。"
 msgstr ""

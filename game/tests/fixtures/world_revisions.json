@@ -279,6 +279,11 @@
 			"revision": "SOURCE_ENTRY_XUANZHAO_V1",
 			"spawn_points": 983,
 			"fingerprint": "2bead9a3348445db6349a946575b979c52993f5f2bec8771158bb6a608bb3f29"
+		},
+		{
+			"revision": "SOURCE_ENTRY_XUANZHAO_V2",
+			"spawn_points": 983,
+			"fingerprint": "16d4e077d1e5d44e99141ae09c0735a7cdb1cf5a99744f10626f6ff182cb941d"
 		}
 	]
 }
