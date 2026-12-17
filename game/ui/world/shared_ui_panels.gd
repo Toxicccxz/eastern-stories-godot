@@ -34,8 +34,9 @@ func open_look() -> void:
 	var zone: ZoneDefinition = _ui.card.current_zone()
 	if zone == null or not _session.portable_inventory_available():
 		return
-	_presentation_layout.room.text = SharedUiMessageLog.room_prose(tr(_ui.card.room_description(zone))) + _ui.message_log.sky_line(zone)
-	_presentation_layout.open_panel(tr(zone.display_name), _presentation_layout.room)
+	var place := tr(zone.display_name)
+	_presentation_layout.room.fill(place, SharedUiMessageLog.room_prose(tr(_ui.card.room_description(zone))), _ui.message_log.sky_line(zone))
+	_presentation_layout.open_panel(place, _presentation_layout.room)
 
 
 func open_business(title: String, form: Control, validate: Callable) -> void:

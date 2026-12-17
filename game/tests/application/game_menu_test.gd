@@ -129,7 +129,7 @@ func _test_tabs_and_keys(tree: SceneTree) -> void:
 	_check(not menu.is_presented(), "Back with only the menu open closes it")
 	await _key(tree, KEY_L)
 	_check(layout.frame.visible and layout._content == layout.room, "L is 观察")
-	ui.dismiss_current_panel()
+	await _test_room_note(tree, ui)
 
 	# World time stands still while the menu is open (owner, 2026-10-15); the player's
 	# actions still work and their own busy wears down.
@@ -309,6 +309,45 @@ func _test_pages_dressed(tree: SceneTree) -> void:
 	_check(not menu.is_presented() and is_equal_approx(layout.bar.modulate.a, 1.0) and is_equal_approx(layout.toasts.modulate.a, 1.0), "closed: the card and toasts come back")
 	session.queue_free()
 	await tree.process_frame
+
+
+## Observe is a note beside the HUD. The paper stays put as the reader scrolls.
+func _test_room_note(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var layout := ui._presentation_layout
+	var note := layout.room
+	var zone := ui.card.current_zone()
+	var original := layout._panel_metrics
+	var view := Rect2(0, 0, 960, 540)
+	layout._reflow(SafeAreaMetrics.new(view, view, false, false, 1.3333))
+	await _frames(tree, 5)
+	_check(note.title.text == zone.display_name and note.prose.text.contains(SharedUiMessageLog.room_prose(ui.card.room_description(zone))), "观察 uses the current place and its authored lines")
+	_check(not layout._heading_row.visible and note.close_button.has_focus(), "the note has its own close button and no shared heading")
+	_check(layout.frame.position.y == 16 and layout.frame.get_rect().end.x == 944 and not layout.frame.get_rect().intersects(layout.bar.get_rect()), "720p: top right, clear of the status card")
+	# TEST-ONLY: a long translation, with outdoor sky at the very end.
+	note.fill("三叉路口", "路旁有树。".repeat(180), "天色渐晚。")
+	layout._apply_frame_width()
+	await _frames(tree, 5)
+	var button := note.close_button.get_global_rect()
+	_check(view.encloses(button) and note.prose.text.ends_with("天色渐晚。") and PadSupport.scroll_target(tree) == note.scroll, "the long description takes the right stick")
+	PadSupport.scroll(note.scroll, 10000)
+	await _frames(tree, 2)
+	_check(note.scroll.scroll_vertical > 0 and button == note.close_button.get_global_rect(), "the close button stays put while reading")
+	var narrow := Rect2(0, 0, 480, 320)
+	layout._reflow(SafeAreaMetrics.new(narrow, narrow))
+	await _frames(tree, 4)
+	_check(narrow.encloses(layout.frame.get_rect()) and layout.frame.get_global_rect().encloses(note.close_button.get_global_rect()) and note.close_button.size.y >= 64, "compact screen: paper and touch-sized close stay inside")
+	layout._reflow(original)
+	note.close_button.pressed.emit()
+	await _frames(tree, 20)
+	_check(not ui.panel_open(), "the close button folds the note away")
+	ui.open_look()
+	await _frames(tree, 3)
+	_check(note.scroll.scroll_vertical == 0, "reopening starts at the top")
+	layout._frame_layout.dismiss_requested.emit()
+	ui.ask_first("确定吗？", "确定", func() -> void: pass)
+	await _frames(tree, 20)
+	_check(ui.is_asking() and layout.frame.visible and layout._heading_row.visible and layout._content == ui.confirm_prompt, "a pending fold cannot close a replacement question")
+	ui.confirm_prompt.cancel_button.pressed.emit()
 
 
 func _key(tree: SceneTree, keycode: Key) -> void:

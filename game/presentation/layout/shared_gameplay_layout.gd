@@ -41,13 +41,12 @@ var mount: VBoxContainer
 var holding: Control
 var details: VBoxContainer
 ## The current zone's authored ES2 description, opened by Look.
-var room: Label
+var room: RoomNote
 ## The message log (消息), shown on the menu's 任务 page. Its own box keeps the log's
 ## height: a RichTextLabel alone shows nothing once its minimum size is zeroed.
 var messages: VBoxContainer
 var close_button: Button
-## The frame's own heading (its title, 关闭) and the rule under it: hidden while the frame
-## shows the interaction popup, which has its own (DECISIONS「交互窗口」).
+## The interaction popup and the observation note have their own headings.
 var _heading_row: HBoxContainer
 var _heading_rule: ColorRect
 var _frame_layout: ResponsivePanelLayout
@@ -252,6 +251,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	barrier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	barrier.mouse_filter = Control.MOUSE_FILTER_STOP
 	barrier.hide()
+	barrier.draw.connect(_shade_note)
 	overlay.add_child(barrier)
 	frame = PanelContainer.new()
 	frame.name = "SharedPanel"
@@ -310,7 +310,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	add_child(_frame_layout)
 	_frame_layout.initialize(frame)
 	_frame_layout.blocks_touch_gameplay = true
-	_frame_layout.dismiss_requested.connect(ui.dismiss_current_panel)
+	_frame_layout.dismiss_requested.connect(_dismiss_requested)
 	frame.add_child(ExplorationPresentationBlocker.new())
 	_frame_home = overlay
 	details = VBoxContainer.new()
@@ -321,7 +321,9 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	ui.inspection_text = RichTextLabel.new()
 	ui.inspection_text.custom_minimum_size = Vector2(0, 180)
 	details.add_child(ui.inspection_text)
-	room = _label(holding, "RoomDescription")
+	room = RoomNote.new()
+	holding.add_child(room)
+	room.closed.connect(close_panel)
 	messages = VBoxContainer.new()
 	messages.name = "Messages"
 	holding.add_child(messages)
@@ -430,7 +432,10 @@ func _apply_frame_width() -> void:
 	if _panel_metrics != null:
 		var area: Vector2 = _panel_area.size
 		_frame_layout.fixed_size = Vector2.ZERO if _host == null else Vector2(maxf(area.x * HOST_SHARE.x, HOST_MIN.x), maxf(area.y * HOST_SHARE.y, HOST_MIN.y))
-		_frame_layout.apply(_panel_metrics, _panel_area, true, FRAME_WIDTH)
+		if _frame_content == room:
+			_frame_layout.apply(_panel_metrics, room.bounds(_panel_area, bar.get_rect(), _panel_metrics.touch_sized()))
+		else:
+			_frame_layout.apply(_panel_metrics, _panel_area, true, FRAME_WIDTH)
 
 
 ## Shrinks the HUD to its content, but never past the safe content area.
@@ -516,19 +521,34 @@ func open_panel(title: String, content: Control, valid: Callable = Callable()) -
 	if _host != null:
 		_host.show_look(true)
 		_apply_frame_width()
+	elif content == room:
+		_apply_frame_width()
+		room.unfold()
 	ui.panel_opened()
 	ui.quarantine_movement()
 	_frame_layout.restyle_dynamic_content()
 	focus_content()
 
 
-## The interaction popup is its own window (a ledger, or a slip of paper): the frame round it
-## draws nothing and has no heading; anything else has the menu's window, titled.
+## The interaction popup and the observation note supply their own paper and heading.
 func _dress_frame() -> void:
-	var hosted: bool = _host != null
-	frame.theme_type_variation = &"BarePanel" if hosted else &"MenuWindow"
-	_heading_row.visible = not hosted
-	_heading_rule.visible = not hosted
+	var bare: bool = _host != null or _frame_content == room
+	frame.theme_type_variation = &"BarePanel" if bare else &"MenuWindow"
+	_heading_row.visible = not bare
+	_heading_rule.visible = not bare
+	barrier.queue_redraw()
+
+
+func _shade_note() -> void:
+	if _frame_content == room:
+		barrier.draw_rect(Rect2(Vector2.ZERO, barrier.size), Color("1a1009", 0.14))
+
+
+func _dismiss_requested() -> void:
+	if _frame_content == room:
+		room.fold()
+	else:
+		ui.dismiss_current_panel()
 
 
 ## `content` becomes the popup's page (its right column), replacing the page before.
@@ -643,6 +663,8 @@ func close_frame(restore: bool = true) -> void:
 	var content: Control = _content
 	var destination: Node = _return_parent
 	var hosted: bool = _host != null
+	if content == room:
+		room.stop()
 	_content = null
 	_frame_content = null
 	_host = null
@@ -658,7 +680,7 @@ func close_frame(restore: bool = true) -> void:
 		if is_instance_valid(destination):
 			content.reparent(destination, false)
 	_dress_frame()
-	if hosted:
+	if hosted or content == room:
 		_apply_frame_width()
 	ui.quarantine_movement()
 	if restore and not FocusNav.give(back):
