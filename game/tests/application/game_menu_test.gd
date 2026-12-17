@@ -346,7 +346,9 @@ func _test_room_note(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	layout._frame_layout.dismiss_requested.emit()
 	ui.ask_first("确定吗？", "确定", func() -> void: pass)
 	await _frames(tree, 20)
-	_check(ui.is_asking() and layout.frame.visible and layout._heading_row.visible and layout._content == ui.confirm_prompt, "a pending fold cannot close a replacement question")
+	var slip := ui.confirm_prompt as QuestionSlip
+	_check(ui.is_asking() and layout.frame.visible and layout._content == slip, "a pending fold cannot close a replacement question")
+	_check(not layout._heading_row.visible and slip._title.is_visible_in_tree() and slip.cancel_button.has_focus(), "the question keeps its own heading and safe focus")
 	ui.confirm_prompt.cancel_button.pressed.emit()
 
 
