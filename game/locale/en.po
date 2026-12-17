@@ -2147,7 +2147,7 @@ msgstr "Exert"
 msgid "收势"
 msgstr "Hold"
 
-msgid "放弃这一回合剩下的手，让对手出招；赢来的手照样归你。"
+msgid "放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。"
 msgstr "Give up the rest of your beats this round and let your opponent act. Beats you've earned still count for you."
 
 msgid "取消已排定的操作"
@@ -2156,7 +2156,7 @@ msgstr "Cancel the queued action"
 msgid "现在没有可用的操作。"
 msgstr "No actions available right now."
 
-msgid "出手后自己要忙 {busy} 手。"
+msgid "出手后自己要忙 {busy} 拍。"
 msgstr "Busy for {busy} after this."
 
 msgid "运功：选一项内功的用法。"
@@ -2165,10 +2165,10 @@ msgstr "Exert: choose how to use a neigong."
 msgid "{action} · 目标：{target}"
 msgstr "{action} · target: {target}"
 
-msgid "%d手"
+msgid "%d拍"
 msgstr "×%d"
 
-msgid "{action} · {cost} 手"
+msgid "{action} · {cost} 拍"
 msgstr "{action} · ×{cost}"
 
 msgid "等你出招"
@@ -2177,22 +2177,22 @@ msgstr "Your move"
 msgid "排定：%s"
 msgstr "Queued: %s"
 
-msgid "还剩 %d 手"
+msgid "还剩 %d 拍"
 msgstr "Beats left: %d"
 
-msgid "没手了"
+msgid "没拍了"
 msgstr "Out of beats"
 
-msgid "多一手（{word}）"
+msgid "多一拍（{word}）"
 msgstr "Extra beat ({word})"
 
-msgid "多一手"
+msgid "多一拍"
 msgstr "Extra beat"
 
-msgid "这一手你在忙"
+msgid "这一拍你在忙"
 msgstr "You're busy this beat"
 
-msgid "这一手你停了"
+msgid "这一拍你停了"
 msgstr "You're stopped this beat"
 
 msgid "你出了{action}"
@@ -2219,25 +2219,25 @@ msgstr "?"
 msgid "守势"
 msgstr "On guard"
 
-msgid "他没手了，你还有 {left} 手"
+msgid "他没拍了，你还有 {left} 拍"
 msgstr "Opponent's out of beats—you have {left} left"
 
 msgid "他起手：%s"
 msgstr "Opponent opens with: %s"
 
-msgid "；出手后自己要忙 {busy} 手"
+msgid "；出手后自己要忙 {busy} 拍"
 msgstr "; then busy for {busy}"
 
-msgid "不够：{name}要 {cost} 手，你还剩 {left} 手"
+msgid "不够：{name}要 {cost} 拍，你还剩 {left} 拍"
 msgstr "Not enough: {name} needs {cost}, you have {left}"
 
-msgid "{name}占 {cost} 手，出完还剩 {after} 手"
+msgid "{name}占 {cost} 拍，出完还剩 {after} 拍"
 msgstr "{name} takes {cost}, leaving {after}"
 
-msgid "{name}占 {cost} 手，出完你这回合没手了，他连出 {theirs} 手"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍"
 msgstr "{name} takes {cost}—you're out after it, and they get {theirs} in a row"
 
-msgid "{name}占 {cost} 手，出完你这回合没手了"
+msgid "{name}占 {cost} 拍，出完你这回合没拍了"
 msgstr "{name} takes {cost}—you're out after it"
 
 msgid "忙"
@@ -2249,19 +2249,10 @@ msgstr "Stopped"
 msgid "加力 +%d"
 msgstr "Extra Force +%d"
 
-msgid "改为自动"
-msgstr "Switch to Auto"
-
 msgid "改为手动"
 msgstr "Switch to Manual"
 
-msgid "现在：每一手等你出招；按下后战斗自己打，手自动补满、演出加快。"
-msgstr "Now: every beat waits for your move. Press to let the fight play itself—beats refill on their own and the show speeds up."
-
-msgid "现在：战斗自己打；按下后每一手等你出招。"
-msgstr "Now: the fight plays itself. Press to choose every beat yourself."
-
-msgid "{tag} · {cost} 手"
+msgid "{tag} · {cost} 拍"
 msgstr "{tag} · ×{cost}"
 
 msgid "等你空下来"
@@ -2305,6 +2296,12 @@ msgstr "{name} throws {count} more: {results}"
 
 msgid "战斗无法正常结束，不会自动重试。"
 msgstr "The fight couldn't end properly. It won't be retried on its own."
+
+msgid "普通出招 → %s　·　点名牌指定对手"
+msgstr "Normal move → %s · Pick a nameplate to target"
+
+msgid "尚未指定对手，绝招可能打向其他人。"
+msgstr "With no chosen target, a special may hit someone else."
 
 msgid "目标：%s"
 msgstr "Target: %s"
@@ -2978,7 +2975,7 @@ msgstr "Wakes in about {n} s"
 msgid "无法行动"
 msgstr "Can't act"
 
-msgid "剩 %d 手"
+msgid "剩 %d 拍"
 msgstr "Beats left: %d"
 
 msgid "…+%d"
@@ -6806,7 +6803,7 @@ msgstr "{line} [color=#8b959e](-{damage})[/color]"
 msgid "{line}（-{damage}）"
 msgstr "{line} (-{damage})"
 
-msgid "$N抢得一手"
+msgid "$N抢得一拍"
 msgstr "$N {N:seize|seizes} an extra beat"
 
 msgid "$N被震得失衡"
@@ -7235,13 +7232,13 @@ msgstr "You rest for {time}."
 msgid "连"
 msgstr "Chain"
 
-msgid "对方打空得 1 手"
+msgid "对方打空得 1 拍"
 msgstr "+1 beat when they miss"
 
-msgid "近身打中得 1 手"
+msgid "近身打中得 1 拍"
 msgstr "+1 beat on a close hit"
 
-msgid "换招连打得 1 手"
+msgid "换招连打得 1 拍"
 msgstr "+1 beat for chaining moves"
 
 msgid "够不着"
@@ -8282,7 +8279,7 @@ msgstr "Cooling down ({rounds} rounds left)"
 msgid "已收势"
 msgstr "Holding"
 
-msgid "手不够"
+msgid "拍不够"
 msgstr "Out of beats"
 
 msgid "$N临阵变招！"
@@ -8297,13 +8294,13 @@ msgstr "$N {N:say|says}, \"{line}\""
 msgid "$N趁你收招，连出两手！"
 msgstr "$N {N:catch|catches} you pulling back and {N:strike|strikes} twice!"
 
-msgid "$N被震得失衡，丢了一手！"
+msgid "$N被震得失衡，丢了一拍！"
 msgstr "$N {N:are|is} knocked off balance and {N:lose|loses} a beat!"
 
 msgid "$N一招落空，露出了破绽！"
 msgstr "$N's move misses and leaves an opening!"
 
-msgid "$N抢得一手（{label}）！"
+msgid "$N抢得一拍（{label}）！"
 msgstr "$N {N:seize|seizes} a beat ({label})!"
 
 msgid "看起来%s想杀死你！"
@@ -41872,7 +41869,7 @@ msgstr "$N {N:shift|shifts} {N:his} sword into \"Listening to Rain,\" the tip fa
 msgid "$n这一下接得仓促，身前露出了空子。"
 msgstr "$n {n:answer|answers} in a hurry and {n:leave|leaves} an opening in {n:his} guard."
 
-msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一手；打中了就只是这一剑"
+msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一拍；打中了就只是这一剑"
 msgstr "Spend {force} Inner Force on a thrust the opponent must answer: if they dodge or parry it they leave an opening (your next move is harder to dodge or parry) and you get an extra beat this round; if it hits, it is just the one thrust"
 
 msgid "镇外的小院"
@@ -42619,7 +42616,7 @@ msgstr "Hold {ui_cancel} to skip this step"
 msgid "灯火黄的词是要紧的线索：去哪里、找谁、带什么。按 {interact} 继续。"
 msgstr "Words lit in lantern yellow are the leads that matter: where to go, whom to find, what to bring. Press {interact} to go on."
 
-msgid "；换了招，多得 1 手（连）"
+msgid "；换了招，多得 1 拍（连）"
 msgstr "; a new move: +1 beat (Chain)"
 
 msgid "；同一招，连不上"
@@ -42706,10 +42703,10 @@ msgstr "Your Inner Force isn't enough to use \"Farewell at the Long Pavilion.\""
 msgid "$N刀锋一顿，使出「长亭送人远」，这一刀不追不赶，正送到$n身前露着的那一处！"
 msgstr "$N's blade checks for an instant—then, in \"Farewell at the Long Pavilion,\" it neither chases nor hurries, but goes straight to the place $n left open!"
 
-msgid "只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
+msgid "只能当「连」来的那一拍出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力"
 msgstr "Only on the beat Chain wins you: this cut takes whichever kind beats your opponent's move (Fast, Heavy, Feint, Guard); uses {force} Inner Force"
 
-msgid "等「{earn}」来的那一手"
+msgid "等「{earn}」来的那一拍"
 msgstr "Wait for the beat {earn} wins"
 
 msgid "喂招"
@@ -43776,7 +43773,7 @@ msgstr "A yellowed page of a blade manual, one corner scorched black. On it is t
 msgid "讨"
 msgstr "Alms"
 
-msgid "挨打讨回 1 手"
+msgid "挨打讨回 1 拍"
 msgstr "+1 beat when you're hit"
 
 msgid "黏"
@@ -44009,7 +44006,7 @@ msgstr "Your Inner Force isn't enough to use \"Slipping the Mooring.\""
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr "$N {N:let|lets} both hands go slack and {N:lean|leans} back, like a boat slipped from its mooring, letting the water push it half a foot off—waiting for the blow across the way to come."
 
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力"
+msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
 msgstr "Take a guard: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round); if your opponent has no beat left this round, the guard is wasted. Uses {force} Inner Force"
 
 msgid "两边收了手。"
@@ -44498,7 +44495,7 @@ msgstr "An old cord knot. The silk has faded almost white, but the knots sit one
 msgid "翠柳湖的湖心。雾贴着水面漫过来，四下里白茫茫一片，看不见曲桥，也看不见岸。乌篷船泊在一根孤零零的木桩旁边，木桩从水里斜斜地探出来，不知是哪一年谁打下的。船篷底下点着一盏风灯，灯光只照得到船头那一截缆绳。\n"
 msgstr "The middle of Green Willow Lake. Fog creeps over the water, white on every side; you can't see the Zigzag Bridge, or the shore. The awning boat is moored beside a lone wooden post that leans out of the water—no one knows who drove it in, or in what year. A storm lantern burns under the canopy; its light reaches only the stretch of rope at the bow.\n"
 
-msgid "举盾挡下得 1 手"
+msgid "举盾挡下得 1 拍"
 msgstr "+1 beat when they strike at your shield"
 
 msgid "锋"
@@ -44594,13 +44591,13 @@ msgstr "Andun. He talks slow, but what he says, we all listen to.\n"
 msgid "蓄"
 msgstr "Bide"
 
-msgid "按刀一手，下回合多 1 手"
+msgid "按刀一拍，下回合多 1 拍"
 msgstr "Hold a beat now: +1 beat next round"
 
 msgid "按刀"
 msgstr "Hand on Hilt"
 
-msgid "这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。"
+msgid "这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。"
 msgstr "Keep your hand on the hilt this beat and strike nothing; you get one more beat at the start of next round. It lasts that one round only and doesn't stack."
 
 msgid "按"
@@ -44609,13 +44606,13 @@ msgstr "hilt"
 msgid "起手：按刀"
 msgstr "Opens: Hand on Hilt"
 
-msgid "按刀：这一手不出刀，下一回合多出一手。"
+msgid "按刀：这一拍不出刀，下一回合多出一拍。"
 msgstr "Hand on Hilt: no blow this beat; one more beat next round."
 
 msgid "已按刀"
 msgstr "Hand already on hilt"
 
-msgid "$N手按刀柄，这一手按着不出。"
+msgid "$N手按刀柄，这一拍按着不出。"
 msgstr "$N {N:rest|rests} a hand on the hilt and {N:hold|holds} this beat back."
 
 msgid "出鞘"
@@ -44717,16 +44714,16 @@ msgstr "Your Inner Force isn't enough to use \"Awaiting the Tide.\""
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low like a boat moored in harbor awaiting the tide—waiting only for the blow from across."
 
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一手这一回合就到；打中了，照旧等下一回合（每回合最多多一手，一回合只按一次）。用 {force} 点内力"
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
 msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held beat arrives this very round; if it lands, it waits for next round as usual (at most one extra beat a round, one hold a round). Uses {force} Inner Force"
 
-msgid "潮落了空，$N按着的那一手到了。"
+msgid "潮落了空，$N按着的那一拍到了。"
 msgstr "The tide breaks on nothing—the beat $N held back arrives."
 
-msgid "潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"
+msgid "潮落了空，可$N这一回合已多过一拍，按着的那一拍留到下一回合。"
 msgstr "The tide breaks on nothing, but $N already {N:have|has} an extra beat this round; the held beat waits for next round."
 
-msgid "$N挨了这一下，按着的那一手留到下一回合。"
+msgid "$N挨了这一下，按着的那一拍留到下一回合。"
 msgstr "$N {N:take|takes} the blow; the held beat waits for next round."
 
 msgid "馆主教你们一刀定生死。我只教你一件事：谁先出手谁输。"
@@ -44960,7 +44957,7 @@ msgstr "Your Inner Force isn't enough to use \"Spread Wings.\""
 msgid "$N盾不放下，盾沿往外一展，像鹰张开了翅膀——「展翼」！剑从盾底下直出，奔$n而去！"
 msgstr "$N {N:keep|keeps} the shield up and {N:spread|spreads} its rim outward, like an eagle opening its wings—\"Spread Wings\"! The sword drives straight out from under the shield at $n!"
 
-msgid "只能当「挡」来的那一手出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣手。用 {force} 点内力"
+msgid "只能当「挡」来的那一拍出：盾不放下，剑从盾下出——这一剑照重招算伤害，你自己照守招算难被打中；克制环里它算守，重招照样克它。不多挣拍。用 {force} 点内力"
 msgstr "Only on the beat Block wins you: the shield stays up and the sword comes from under it—the blow deals damage as a Heavy, while you are hit as if on a Guard; on the counter ring it counts as Guard, so a Heavy still beats it. Wins no extra beat. Uses {force} Inner Force"
 
 msgid "我只出重的：盾撞、盾下一剑，一下一下砸你的盾。重招克守，你举着盾，就得挨。"
@@ -50307,6 +50304,141 @@ msgstr "Livia is a Daqin woman of thirty-nine with a high-bridged nose and gray-
 
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Livia has undone her braid, and her chestnut hair falls to her waist. She reclines on a deep red cloak, golden gauze draped from her shoulder and fastened at her arm with a little copper clasp. She lifts her cup to her lips and pauses. Fingers long used to the hammer trace the rim with a gentle touch.\n"
+
+msgid "将用"
+msgstr "Cost"
+
+msgid "保留"
+msgstr "Held"
+
+msgid "可用"
+msgstr "Free"
+
+msgid "锁定"
+msgstr "Lock"
+
+msgid "抢攻"
+msgstr "Press"
+
+msgid "稳守"
+msgstr "Guard"
+
+msgid "游斗"
+msgstr "Adapt"
+
+msgid "有破绽就打重招，遇重招先用快招。"
+msgstr "Hit openings hard. Beat heavy moves with speed."
+
+msgid "优先守招应敌，见破绽再追打。"
+msgstr "Guard first, then press an opening."
+
+msgid "看清起手就克制，平时偏用快、虚。"
+msgstr "Counter a known move. Favor speed and feints otherwise."
+
+msgid "仅影响自动选招，切换不耗拍。"
+msgstr "Only guides automatic moves. Switching costs no beats."
+
+msgid "交锋"
+msgstr "Clash"
+
+msgid "随时接管，在下一拍选招。"
+msgstr "Take over to choose your next move."
+
+msgid "接管"
+msgstr "Take over"
+
+msgid "等这一招落定。"
+msgstr "Wait for this move to land."
+
+msgid "候招"
+msgstr "Ready"
+
+msgid "点招出手，或继续交锋。"
+msgstr "Choose a move or resume the fight."
+
+msgid "起势"
+msgstr "Start"
+
+msgid "点「开战」连续过招，也可直接点招。"
+msgstr "Press Fight to trade blows or choose a move."
+
+msgid "危机"
+msgstr "Danger"
+
+msgid "重招"
+msgstr "Heavy"
+
+msgid "蓄势"
+msgstr "Winding up"
+
+msgid "得拍"
+msgstr "+Beat"
+
+msgid "赢得一拍，趁势出招。"
+msgstr "One extra beat. Press the advantage."
+
+msgid "危急"
+msgstr "Urgent"
+
+msgid "精、气或神告急。"
+msgstr "One of your three vital reserves is low."
+
+msgid "破绽"
+msgstr "Gap"
+
+msgid "%s 露出破绽。"
+msgstr "%s left an opening."
+
+msgid "换敌"
+msgstr "Switch"
+
+msgid "选下一位对手。"
+msgstr "Choose your next foe."
+
+msgid "追招"
+msgstr "Follow"
+
+msgid "有招可接，趁现在。"
+msgstr "A follow-up is ready."
+
+msgid "没有可用的普通招式。"
+msgstr "No ordinary move is available."
+
+msgid "逐拍手动"
+msgstr "By beat"
+
+msgid "关键时停"
+msgstr "Key pauses"
+
+msgid "慢速"
+msgstr "Slow"
+
+msgid "常速"
+msgstr "Normal"
+
+msgid "快速"
+msgstr "Fast"
+
+msgid "连战"
+msgstr "Auto"
+
+msgid "开战"
+msgstr "Fight"
+
+msgid "第 %d 回合"
+msgstr "Round %d"
+
+msgid "全自动"
+msgstr "Full auto"
+
+msgid "全自动会自行出招，遇到危机也不停。"
+msgstr "Full auto keeps fighting even in danger."
+
+msgid "切回手动，在下一拍选招。"
+msgstr "Return to manual control on the next beat."
+
+msgid "姿态"
+msgstr "Stance"
 
 msgid "相识录"
 msgstr "Acquaintances"

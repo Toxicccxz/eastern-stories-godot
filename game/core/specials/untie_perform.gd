@@ -63,4 +63,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (手): from a blow that lands on you.
-	return TranslationServer.translate("摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一手（每回合最多多一手）；对方这一回合没手了，就白摆。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	return TranslationServer.translate("摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})

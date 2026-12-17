@@ -217,7 +217,7 @@ func _test_one_beat_is_es2() -> void:
 	var round: CombatSchedulerAdvanceResult = _round(f)
 	_check(_beat_actors(round) == ([PLAYER, ENEMY] as Array[StringName]), "one beat each, in participant order: %s" % str(_beat_actors(round)))
 	_check(f.scheduler.round_beats_of(PLAYER).base == 1 and f.scheduler.round_beats_of(PLAYER).spent == ([CombatMoveTags.HEAVY] as Array[StringName]) and f.scheduler.round_beats_of(ENEMY).earned.is_empty(), "the heavy cost the one beat; the enemy (封山) won nothing of the miss")
-	_check(_notes(round, "抢得一手") == 0 and _notes(round, "变招") == 0, "no beat notes")
+	_check(_notes(round, "抢得一拍") == 0 and _notes(round, "变招") == 0, "no beat notes")
 
 
 ## Exchange order: the player's first beat, the enemy's first, then the rest by turns; or
@@ -318,7 +318,7 @@ func _test_opening_earns_once() -> void:
 	_check(missed == 2, "the enemy's two moves missed on the zero draws (%d)" % missed)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(beats.earned == ([CombatSchoolSkeleton.EARN_OPPONENT_MISSED] as Array[StringName]) and _ordinary_of(round, PLAYER).size() == 3, "the player won one beat (隙) and took three; the second miss won nothing (cap 1)")
-	_check(_notes(round, "抢得一手（隙）") == 1, "the log says so once")
+	_check(_notes(round, "抢得一拍（隙）") == 1, "the log says so once")
 	var actors: Array[StringName] = _beat_actors(round)
 	_check(actors == ([PLAYER, ENEMY, PLAYER, ENEMY, PLAYER] as Array[StringName]), "the won beat comes after the exchange: %s" % str(actors))
 	var none: Fixtures.SchedulerFixture = _fixture(_modern(true, 0))
@@ -326,7 +326,7 @@ func _test_opening_earns_once() -> void:
 	_advance(none, 1.0)
 	none.scheduler.choose_attack(_move_with(none, CombatMoveTags.QUICK).action_id, none.bindings)
 	var capped: CombatSchedulerAdvanceResult = _round(none)
-	_check(_ordinary_of(capped, PLAYER).size() == 2 and _notes(capped, "抢得一手") == 0, "earned_beat_cap 0: nothing won")
+	_check(_ordinary_of(capped, PLAYER).size() == 2 and _notes(capped, "抢得一拍") == 0, "earned_beat_cap 0: nothing won")
 
 
 ## A 封山 NPC: the player's 重 misses, so it wins a beat (隙) and, the line's `when` holding,
@@ -341,7 +341,7 @@ func _test_fonxan_line() -> void:
 	var round: CombatSchedulerAdvanceResult = _round(f)
 	var mine: Array[CombatSchedulerEvent] = _ordinary_of(round, PLAYER)
 	_check(mine.size() == 1 and mine[0].resolution.forward_result.ordinary_attack_result.base_result.outcome != CombatAttackResult.Outcome.HIT, "the player's 重 missed")
-	_check(_notes(round, "抢得一手（隙）") == 1 and f.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OPPONENT_MISSED] as Array[StringName]), "the enemy won a beat of the miss (隙)")
+	_check(_notes(round, "抢得一拍（隙）") == 1 and f.scheduler.round_beats_of(ENEMY).earned == ([CombatSchoolSkeleton.EARN_OPPONENT_MISSED] as Array[StringName]), "the enemy won a beat of the miss (隙)")
 	var special: CombatSchedulerEvent = null
 	for event: CombatSchedulerEvent in round.events():
 		if event.actor_id == ENEMY and event.kind == CombatSchedulerEvent.Kind.NPC_CHAT and event.chat != null and event.chat.special_label() == "「封」字诀":
@@ -449,11 +449,11 @@ func _test_spring_chain() -> void:
 	f.scheduler.choose_attack(SPRING_QUICK_TOO, f.bindings)
 	var second: CombatSchedulerAdvanceResult = _advance(f, 0.0)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
-	_check(beats.earned == ([CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE] as Array[StringName]) and beats.remaining == 1 and _notes(second, "抢得一手（连）") == 1, "a changed move: one more beat (连), and the log says so: %s" % str(beats.earned))
+	_check(beats.earned == ([CombatSchoolSkeleton.EARN_CHAIN_CHANGED_MOVE] as Array[StringName]) and beats.remaining == 1 and _notes(second, "抢得一拍（连）") == 1, "a changed move: one more beat (连), and the log says so: %s" % str(beats.earned))
 	_check(f.scheduler.waiting_for_player(f.bindings) and f.scheduler.chain_last_move(PLAYER) == SPRING_QUICK_TOO, "the round waits for the won beat; the last move is 柳叶随人笑")
 	f.scheduler.choose_attack(SPRING_FEINT, f.bindings)
 	var third: CombatSchedulerAdvanceResult = _advance(f, 0.0)
-	_check(f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(third, "抢得一手") == 0 and not f.scheduler.round_running(), "a third change wins nothing more (cap 1); the round is done")
+	_check(f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(third, "抢得一拍") == 0 and not f.scheduler.round_running(), "a third change wins nothing more (cap 1); the round is done")
 	_check(f.scheduler.chain_last_move(PLAYER).is_empty(), "between rounds again: no last move")
 	# The same move twice: the chain breaks, two beats only.
 	var broken: Fixtures.SchedulerFixture = _fixture(_modern())
@@ -464,7 +464,7 @@ func _test_spring_chain() -> void:
 	_advance(broken, 1.0)
 	broken.scheduler.choose_attack(SPRING_QUICK, broken.bindings)
 	var same: CombatSchedulerAdvanceResult = _advance(broken, 0.0)
-	_check(broken.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(same, "抢得一手") == 0 and not broken.scheduler.round_running(), "the same move twice: nothing won, the round done after two")
+	_check(broken.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(same, "抢得一拍") == 0 and not broken.scheduler.round_running(), "the same move twice: nothing won, the round done after two")
 	# An NPC of the school: its second beat never the move of its first, while another is left.
 	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
 	_learn(npc.bindings[1], SPRING)
@@ -511,7 +511,7 @@ func _test_spicy_tao() -> void:
 	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OPPONENT_LANDED and skeleton.label() == "讨" and skeleton.style_word == "讨打" and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "油流麻香手's skeleton: 讨 by a blow taken, 讨打, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_STRUCK and skeleton.npc_do == SPICY_FOLLOW and skeleton.npc_else_pool == ([SPICY_ASH, SPICY_THIEF] as Array[StringName]) and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 随棍上身 once struck, else 撮灰手 / 梁上君子")
 	_check(skeleton.earns_on_opponent_attack(true) and not skeleton.earns_on_opponent_attack(false) and not skeleton.earns_on_own_attack(true, true, true) and not skeleton.earns_on_own_attack(false, false, false), "讨: an enemy's move that landed, and only that")
-	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OPPONENT_LANDED, "") == "挨打讨回 1 手", "the dashed slot's hint")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OPPONENT_LANDED, "") == "挨打讨回 1 拍", "the dashed slot's hint")
 	var fonxan: CombatSchoolSkeleton = GameContent.catalog().skill(FONXAN).skeleton
 	_check(fonxan.earns_on_opponent_attack(false) and not fonxan.earns_on_opponent_attack(true) and not fonxan.line_spent_by_own_beat(), "隙 stays the other way round")
 	# The state.
@@ -542,7 +542,7 @@ func _test_spicy_tao() -> void:
 			landed += 1
 	_check(landed == 2, "the enemy's two moves landed on the top draws (%d)" % landed)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
-	_check(beats.earned == ([CombatSchoolSkeleton.EARN_OPPONENT_LANDED] as Array[StringName]) and _ordinary_of(round, PLAYER).size() == 3 and _notes(round, "抢得一手（讨）") == 1, "the player won one beat (讨) of the blows taken and took three: %s" % str(beats.earned))
+	_check(beats.earned == ([CombatSchoolSkeleton.EARN_OPPONENT_LANDED] as Array[StringName]) and _ordinary_of(round, PLAYER).size() == 3 and _notes(round, "抢得一拍（讨）") == 1, "the player won one beat (讨) of the blows taken and took three: %s" % str(beats.earned))
 	# Nothing lands on the zero draws: nothing begged back, two beats.
 	var missed: Fixtures.SchedulerFixture = _fixture(_modern())
 	_learn(missed.bindings[0], SPICY)
@@ -550,7 +550,7 @@ func _test_spicy_tao() -> void:
 	_advance(missed, 1.0)
 	missed.scheduler.choose_attack(_move_with(missed, CombatMoveTags.QUICK).action_id, missed.bindings)
 	var dry: CombatSchedulerAdvanceResult = _round(missed)
-	_check(missed.scheduler.round_beats_of(PLAYER).earned.is_empty() and _ordinary_of(dry, PLAYER).size() == 2 and _notes(dry, "抢得一手") == 0, "the enemy's moves missed: nothing won, two beats")
+	_check(missed.scheduler.round_beats_of(PLAYER).earned.is_empty() and _ordinary_of(dry, PLAYER).size() == 2 and _notes(dry, "抢得一拍") == 0, "the enemy's moves missed: nothing won, two beats")
 	# An NPC of the school, not struck: two beats from 撮灰手 / 梁上君子.
 	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
 	_learn(npc.bindings[1], SPICY)
@@ -646,7 +646,7 @@ func _test_shield_dang() -> void:
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
 	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_OWN_GUARD_MET and skeleton.label() == "挡" and skeleton.style_word == "立盾" and skeleton.style_line.begins_with("盾举在前") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "铁盾剑法's skeleton: 挡 by a blow met on a 守, 立盾, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_LAST_GUARDED and skeleton.npc_do == under and skeleton.npc_else_pool == pool and skeleton.npc_else_cooldown.is_empty() and skeleton.line_spent_by_own_beat(), "the line: 盾下一剑 once a blow was met on the shield, else 盾墙 / 回盾 / 侧刺 / 短锋")
-	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "举盾挡下得 1 手" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "挡", "the dashed slot's hint and the beat's word")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "举盾挡下得 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_OWN_GUARD_MET, "") == "挡", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["墙", "锋", "撞"] as Array[String]), "铁盾剑法's groups: 墙 / 锋 / 撞: %s" % [skill.groups])
 	var grouped: Dictionary[String, Array] = {}
 	for move: CombatActionDefinition in skill.action_set().actions():
@@ -688,12 +688,12 @@ func _test_shield_dang() -> void:
 		var theirs: Array[CombatSchedulerEvent] = _ordinary_of(first, ENEMY)
 		var outcome: int = -1 if theirs.is_empty() else _base_outcome(theirs[0])
 		_check(not theirs.is_empty() and (outcome == CombatAttackResult.Outcome.HIT) == lethal, "%s: the enemy's first move came at the raised shield (%d)" % ["top draws" if lethal else "zero draws", outcome])
-		_check(f.scheduler.round_beats_of(PLAYER).earned == ([CombatSchoolSkeleton.EARN_OWN_GUARD_MET] as Array[StringName]) and _notes(first, "抢得一手（挡）") == 1, "%s: the player won one hand (挡): %s" % ["landed" if lethal else "missed", f.scheduler.round_beats_of(PLAYER).earned])
+		_check(f.scheduler.round_beats_of(PLAYER).earned == ([CombatSchoolSkeleton.EARN_OWN_GUARD_MET] as Array[StringName]) and _notes(first, "抢得一拍（挡）") == 1, "%s: the player won one hand (挡): %s" % ["landed" if lethal else "missed", f.scheduler.round_beats_of(PLAYER).earned])
 		_check(f.scheduler._skeleton_state(PLAYER).guarded, "and stands guarded until its next beat")
 		# Cap 1: the shield raised again, the enemy's second move at it wins nothing more.
 		f.scheduler.choose_attack(back, f.bindings)
 		var second: CombatSchedulerAdvanceResult = _advance(f, 1.0)
-		_check(_ordinary_of(second, ENEMY).size() == 1 and f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(second, "抢得一手") == 0, "%s: the second blow at the shield wins nothing more (cap 1)" % ("landed" if lethal else "missed"))
+		_check(_ordinary_of(second, ENEMY).size() == 1 and f.scheduler.round_beats_of(PLAYER).earned.size() == 1 and _notes(second, "抢得一拍") == 0, "%s: the second blow at the shield wins nothing more (cap 1)" % ("landed" if lethal else "missed"))
 		var rest: CombatSchedulerAdvanceResult = _round(f)
 		_check(_ordinary_of(first, PLAYER).size() + _ordinary_of(second, PLAYER).size() + _ordinary_of(rest, PLAYER).size() == 3, "and the player took three moves")
 	# No shield raised (侧刺): the enemy's move at it wins nothing.
@@ -703,7 +703,7 @@ func _test_shield_dang() -> void:
 	_advance(plain, 1.0)
 	plain.scheduler.choose_attack(side, plain.bindings)
 	var bare: CombatSchedulerAdvanceResult = _advance(plain, 1.0)
-	_check(_ordinary_of(bare, ENEMY).size() == 1 and plain.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(bare, "抢得一手") == 0 and not plain.scheduler._skeleton_state(PLAYER).guarded, "no shield raised (侧刺): the enemy's move wins the player nothing")
+	_check(_ordinary_of(bare, ENEMY).size() == 1 and plain.scheduler.round_beats_of(PLAYER).earned.is_empty() and _notes(bare, "抢得一拍") == 0 and not plain.scheduler._skeleton_state(PLAYER).guarded, "no shield raised (侧刺): the enemy's move wins the player nothing")
 	# An NPC of the school, its shield never met: two beats from 墙 and 锋.
 	var npc: Fixtures.SchedulerFixture = _fixture(_modern())
 	_learn(npc.bindings[1], SHIELD)
@@ -774,7 +774,7 @@ func _test_ghost_hat_xu() -> void:
 	var skeleton: CombatSchoolSkeleton = skill.skeleton
 	_check(skeleton != null and skeleton.earn == CombatSchoolSkeleton.EARN_HELD_BEAT and skeleton.holds() and skeleton.label() == "蓄" and skeleton.style_word == "按刀" and skeleton.style_line.begins_with("刀不急着出") and not skeleton.style_line.contains("拍") and not skeleton.tracks_close and skeleton.locks.is_empty() and skeleton.interrupts_tag.is_empty(), "鬼笠刀法's skeleton: 蓄 by a held blade, 按刀, no state, no lock")
 	_check(skeleton.npc_when == CombatSchoolSkeleton.WHEN_OWN_HELD and skeleton.npc_do == one_cut and skeleton.npc_else_pool == ([draw, step] as Array[StringName]) and skeleton.line_spent_by_own_beat() and skeleton.line_reads_next_round(), "the line: 一刀 the round after a hold, else 拔刀 / 退步; read for the next round")
-	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "按刀一手，下回合多 1 手" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "蓄", "the dashed slot's hint and the beat's word")
+	_check(CombatSchoolSkeleton.EARN_HINTS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "按刀一拍，下回合多 1 拍" and CombatSchoolSkeleton.EARN_LABELS.get(CombatSchoolSkeleton.EARN_HELD_BEAT, "") == "蓄", "the dashed slot's hint and the beat's word")
 	_check(skill.groups == (["出鞘", "斩", "收"] as Array[String]), "鬼笠刀法's groups: 出鞘 / 斩 / 收: %s" % [skill.groups])
 	var grouped: Dictionary[String, Array] = {}
 	for move: CombatActionDefinition in skill.action_set().actions():
@@ -823,7 +823,7 @@ func _test_ghost_hat_xu() -> void:
 	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
 	var next: CombatSchedulerAdvanceResult = _advance(f, 1.0)
 	mine = f.scheduler.round_beats_of(PLAYER)
-	_check(mine.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]) and mine.base == 2 and _notes(next, "抢得一手（蓄）") == 1, "the next round begins with the hand (蓄): %s" % [mine.earned])
+	_check(mine.earned == ([CombatSchoolSkeleton.EARN_HELD_BEAT] as Array[StringName]) and mine.base == 2 and _notes(next, "抢得一拍（蓄）") == 1, "the next round begins with the hand (蓄): %s" % [mine.earned])
 	# Hold again in it: the hand of this hold comes next round, still one (cap 1).
 	f.scheduler.hold_blade(f.bindings)
 	_advance(f, 1.0)
@@ -951,8 +951,8 @@ func _test_point_one_resolve_one() -> void:
 	_check(mine.remaining == 1 and mine.spent == ([CombatMoveTags.QUICK] as Array[StringName]) and mine == f.scheduler.round_beats_of(PLAYER), "one beat left, the 快 spent: the round running's beats")
 	_check(f.scheduler.beats_now(ENEMY, f.bindings).remaining == 1, "the enemy has its second beat still")
 	var heavy: CombatActionDefinition = _move_with(f, CombatMoveTags.HEAVY)
-	_check(f.scheduler.unaffordable_move_reason(heavy.action_id, f.bindings) == "手不够" and f.scheduler.unaffordable_moves(f.bindings).has(heavy.action_id) and not f.scheduler.choose_attack(heavy.action_id, f.bindings), "a 重 (2) with one beat left: 拍不够, refused")
-	_check(f.scheduler.unaffordable_action_reason(&"perform/qa", f.bindings) == "手不够" and f.scheduler.unaffordable_action_reason(CombatBeatRules.COST_EXERT, f.bindings).is_empty() and f.scheduler.unaffordable_action_reason(&"", f.bindings).is_empty(), "an order of 2 is 拍不够 too; one of 1 is not; one of nothing never")
+	_check(f.scheduler.unaffordable_move_reason(heavy.action_id, f.bindings) == "拍不够" and f.scheduler.unaffordable_moves(f.bindings).has(heavy.action_id) and not f.scheduler.choose_attack(heavy.action_id, f.bindings), "a 重 (2) with one beat left: 拍不够, refused")
+	_check(f.scheduler.unaffordable_action_reason(&"perform/qa", f.bindings) == "拍不够" and f.scheduler.unaffordable_action_reason(CombatBeatRules.COST_EXERT, f.bindings).is_empty() and f.scheduler.unaffordable_action_reason(&"", f.bindings).is_empty(), "an order of 2 is 拍不够 too; one of 1 is not; one of nothing never")
 	var held: CombatSchedulerAdvanceResult = _advance(f, 1.0)
 	_check(held.outcome == CombatSchedulerAdvanceResult.Outcome.WAITING_FOR_PLAYER and held.events().is_empty() and f.scheduler.logical_cycle == cycle + 1, "time does not move while it waits")
 	var feint: CombatActionDefinition = _move_with(f, CombatMoveTags.QUICK)
@@ -1010,7 +1010,7 @@ func _test_yield() -> void:
 	_advance(sword, 1.0)
 	sword.scheduler.yield_round(sword.bindings)
 	var baited: CombatSchedulerAdvanceResult = _advance(sword, 1.0)
-	_check(baited.outcome == CombatSchedulerAdvanceResult.Outcome.WAITING_FOR_PLAYER and sword.scheduler.round_running() and _notes(baited, "抢得一手（隙）") == 1, "the enemy's miss won 隙 after 收势: the won beat waits for the order")
+	_check(baited.outcome == CombatSchedulerAdvanceResult.Outcome.WAITING_FOR_PLAYER and sword.scheduler.round_running() and _notes(baited, "抢得一拍（隙）") == 1, "the enemy's miss won 隙 after 收势: the won beat waits for the order")
 	var won: CombatRoundBeats = sword.scheduler.beats_now(PLAYER, sword.bindings)
 	_check(won.yielded == 2 and won.earned.size() == 1 and won.remaining == 1, "two given up, one won, one to spend")
 	sword.scheduler.choose_attack(_move_with(sword, CombatMoveTags.QUICK).action_id, sword.bindings)
@@ -1028,7 +1028,7 @@ func _test_orders_cost_beats() -> void:
 	f.scheduler.note_stance_change(f.bindings)
 	var preview: CombatRoundBeats = f.scheduler.beats_now(PLAYER, f.bindings)
 	_check(preview.spent == ([CombatBeatRules.COST_STANCE] as Array[StringName]) and preview.remaining == 1, "a stance changed between rounds: one beat of the round to come")
-	_check(f.scheduler.unaffordable_move_reason(_move_with(f, CombatMoveTags.HEAVY).action_id, f.bindings) == "手不够", "so a 重 cannot be ordered")
+	_check(f.scheduler.unaffordable_move_reason(_move_with(f, CombatMoveTags.HEAVY).action_id, f.bindings) == "拍不够", "so a 重 cannot be ordered")
 	f.scheduler.choose_attack(_move_with(f, CombatMoveTags.QUICK).action_id, f.bindings)
 	var round: CombatSchedulerAdvanceResult = _advance(f, 1.0)
 	_check(round.outcome == CombatSchedulerAdvanceResult.Outcome.ADVANCED and _ordinary_of(round, PLAYER).size() == 1 and f.scheduler.round_beats_of(PLAYER).spent == ([CombatBeatRules.COST_STANCE, CombatMoveTags.QUICK] as Array[StringName]), "the round: the stance's beat, the 快, done")
@@ -1132,7 +1132,7 @@ func _test_one_read() -> void:
 	_check(_read_matches(f, "apart") and CombatEncounterRead.new(f.scheduler, f.bindings).locked_moves().get(HEAVY_FIST, "") == "够不着", "one read, a lock in force: 荒山虎吟 够不着, as move by move")
 	f.scheduler.note_stance_change(f.bindings)
 	var short: Dictionary[StringName, String] = CombatEncounterRead.new(f.scheduler, f.bindings).unaffordable_moves()
-	_check(_read_matches(f, "a beat spent") and short.get(HEAVY_FIST, "") == "手不够" and not short.has(QUICK_FIST), "one read, a beat spent on the stance: the 重 手不够, the 快 not: %s" % str(short))
+	_check(_read_matches(f, "a beat spent") and short.get(HEAVY_FIST, "") == "拍不够" and not short.has(QUICK_FIST), "one read, a beat spent on the stance: the 重 拍不够, the 快 not: %s" % str(short))
 	f.scheduler.choose_attack(QUICK_FIST, f.bindings)
 	_advance(f, 1.0)
 	_check(_read_matches(f, "mid-round"), "one read with the round running")

@@ -5,6 +5,8 @@ extends RefCounted
 ## record without them is ES2's auto-fight.
 ## - player_turns: the fight's clock waits for the player's order each round (the
 ##   BattlePace 自动 switch lets it roll as ES2); false (ES2): every beat on the clock.
+## - flow_alert_percent: stop continuous orders as 精, 气 or 神 falls to this share of its
+##   maximum, as char.c's wimpy reads the three (the player decides whether to flee). 0: off.
 ## - npc_telegraph: an NPC's next ordinary move is drawn one beat early and its tag shown
 ##   (「起手」); a special it draws (perform / cast / exert) is announced one round before it
 ##   runs and can be interrupted. false (ES2): drawn and run on the beat.
@@ -28,6 +30,7 @@ extends RefCounted
 ##   moves are known. 0 (ES2): every tag is known.
 
 var player_turns: bool = false
+var flow_alert_percent: int = 0
 var npc_telegraph: bool = false
 var stance_percent: int = 0
 var stance_enforce_percent: int = 0
@@ -63,7 +66,8 @@ static func classic() -> CombatDecisionRules:
 
 
 func is_valid() -> bool:
-	return (stance_percent >= 0 and stance_enforce_percent >= 0 and stance_enforce_percent <= 100 and perform_cooldown_rounds >= 0 and npc_special_cooldown_rounds >= 0 and recognise_after >= 0
+	return (flow_alert_percent >= 0 and flow_alert_percent <= 100
+		and stance_percent >= 0 and stance_enforce_percent >= 0 and stance_enforce_percent <= 100 and perform_cooldown_rounds >= 0 and npc_special_cooldown_rounds >= 0 and recognise_after >= 0
 		and guard_parry_percent >= 0 and guard_enforce_percent >= 0 and guard_enforce_percent <= 100 and guard_taken_percent >= 0 and guard_taken_percent <= 100
 		and evade_dodge_percent >= 0 and evade_enforce_percent >= 0 and evade_enforce_percent <= 100)
 
@@ -93,6 +97,7 @@ func uses_styles() -> bool:
 
 func duplicate_snapshot() -> CombatDecisionRules:
 	var copy := CombatDecisionRules.new(player_turns, npc_telegraph, stance_percent, stance_enforce_percent, perform_cooldown_rounds, npc_special_cooldown_rounds, recognise_after)
+	copy.flow_alert_percent = flow_alert_percent
 	copy.guard_damage_percent = guard_damage_percent
 	copy.guard_parry_percent = guard_parry_percent
 	copy.guard_enforce_percent = guard_enforce_percent
@@ -110,6 +115,7 @@ static func from_record(reader: ContentRecordReader) -> CombatDecisionRules:
 		reader.integer("perform_cooldown_rounds", 0), reader.integer("npc_special_cooldown_rounds", 0),
 		reader.integer("recognise_after", 0),
 	)
+	rules.flow_alert_percent = reader.integer("flow_alert_percent", 0)
 	if reader.is_object("guard_stance"):
 		var guard: ContentRecordReader = reader.child("guard_stance")
 		rules.guard_damage_percent = guard.integer("damage_percent", rules.guard_damage_percent)
@@ -123,6 +129,8 @@ static func from_record(reader: ContentRecordReader) -> CombatDecisionRules:
 		rules.evade_dodge_percent = evade.integer("dodge_percent", rules.evade_dodge_percent)
 		rules.evade_enforce_percent = evade.integer("enforce_percent", 0)
 		evade.finish()
-	if not rules.is_valid():
+	if rules.flow_alert_percent < 0 or rules.flow_alert_percent > 100:
+		reader.fail("flow_alert_percent", "the low-resource warning must be between 0 and 100 percent")
+	elif not rules.is_valid():
 		reader.fail("stance_percent", "the decision knobs must not be negative (stance_enforce_percent, the guard's and evade's enforce_percent and the guard's taken_percent up to 100)")
 	return rules

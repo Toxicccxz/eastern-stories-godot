@@ -65,6 +65,7 @@ var _zoom_tween: Tween
 ## a blow's punch-in — its own share, so whoever frames the fight may move the camera meanwhile).
 var _zoom_shown: float = 1.0
 var _nudge: float = 1.0
+var _nudge_offset := Vector3.ZERO
 var _nudge_tween: Tween
 ## 战斗观感 B: a blow's shake — the camera thrown `_shake_amount` units along `_shake_way` (the
 ## screen's right and up) and swinging back to rest over `_shake_seconds`.
@@ -568,6 +569,7 @@ func release_world() -> void:
 		_stage_tween.kill()
 	staged = false
 	_stage_blend = 0.0
+	nudge(1.0)
 	_view_height = VIEW_HEIGHT
 	release_placed()
 	remove_child(world)
@@ -727,6 +729,7 @@ func _follow(delta: float) -> void:
 	_last_player = at
 	_offset.y = _view_height
 	var looked: Vector3 = _target.lerp(_stage_target,_stage_blend) if _stage_blend > 0.0 else _target
+	looked += _nudge_offset
 	camera.position = looked+_offset
 	camera.look_at(looked,Vector3.UP)
 	if _shake_amount > 0.0:
@@ -823,14 +826,22 @@ func _show_zoom(shown: float) -> void:
 
 ## 战斗观感 B: the camera in to `share` of whatever size it is given (1: no nudge) over `seconds`
 ## (0: at once) — a blow's punch-in, a special's push; set_zoom() and stage() go on under it.
-func nudge(share: float, seconds: float = 0.0) -> void:
+## In an orthographic view, shifting the camera the same fraction of the way to the pivot
+## keeps that point in place on screen as the picture grows. In particular the fighter at
+## the far side of a crowded formation stays visible. The opening still owns the frame.
+func nudge(share: float, seconds: float = 0.0, pivot: Vector3 = Vector3.INF) -> void:
 	if _nudge_tween != null and _nudge_tween.is_valid():
 		_nudge_tween.kill()
 	var to: float = clampf(share,0.3,1.0)
-	if seconds <= 0.0 or camera == null:
+	var shift := Vector3.ZERO
+	if staged and pivot.is_finite():
+		shift = (pivot - _stage_target) * (1.0 - to)
+	if seconds <= 0.0 or camera == null or not is_inside_tree():
+		_nudge_offset = shift
 		_show_nudge(to)
 		return
-	_nudge_tween = create_tween()
+	_nudge_tween = create_tween().set_parallel(true)
+	_nudge_tween.tween_property(self, "_nudge_offset", shift, seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	_nudge_tween.tween_method(_show_nudge,_nudge,to,seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 
 func _show_nudge(share: float) -> void:
@@ -931,6 +942,13 @@ func unplace(id: StringName) -> void:
 ## 战斗肢体: `id`'s figure stands whatever befalls it, until release_fall() (the fight's show).
 func hold_fall(id: StringName) -> void:
 	fall_holds[id] = true
+
+
+## A summoned fighter may leave no body or corpse when felled. Keep just its figure
+## for the same fall as a resident's, until the show releases it at contact.
+func linger_fallen(id: StringName) -> void:
+	if fall_holds.has(id) and actors.has(id):
+		_lingering[id] = LINGER_AFTER
 
 
 ## `id` falls now if it has fallen (the blow that felled it is told).

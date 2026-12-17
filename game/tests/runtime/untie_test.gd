@@ -61,7 +61,7 @@ func _test_data() -> void:
 	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])), "油流麻香手 lists it; her mark its condition")
 	_check(skill.perform_number(PERFORM, "force") == 15 and catalog.pacing().beat_rules().cost_of_action(KEY) == 1, "15 force, one hand")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("打中、架住、闪开都算") and tip.contains("每回合最多多一手") and tip.contains("白摆") and tip.contains("用 15 点内力"), "its button says what it does and costs: %s" % tip)
+	_check(tip.contains("打中、架住、闪开都算") and tip.contains("每回合最多多一拍") and tip.contains("白摆") and tip.contains("用 15 点内力"), "its button says what it does and costs: %s" % tip)
 	# Out of a fight the file refuses, nothing spent.
 	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
 	var force: int = f.bindings[0].state.recovery.inner_force.current
@@ -83,7 +83,7 @@ func _test_missed_blow_earns() -> void:
 	_run_round(f)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(not _any_landed(f, ENEMY), "the enemy's moves missed")
-	_check(f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一手（讨）"), "a move that missed still won the hand (讨): %d %s" % [f.scheduler.earned_count(PLAYER), beats.earned])
+	_check(f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一拍（讨）"), "a move that missed still won the hand (讨): %d %s" % [f.scheduler.earned_count(PLAYER), beats.earned])
 	_check(not f.scheduler._untied.has(PLAYER) and not _logged(f, WASTED), "the 守 met its move: gone, not wasted") # TEST-ONLY
 
 
@@ -183,7 +183,7 @@ func _test_moor() -> void:
 	_advance(f, 0.0)
 	_check(f.bindings[0].state.recovery.inner_force.current == force - 15, "「解缆」's 15 force spent (%d → %d)" % [force, f.bindings[0].state.recovery.inner_force.current])
 	_run_round(f)
-	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一手（讨）"), "a move that missed won the hand, as 「解缆」's: %d" % f.scheduler.earned_count(PLAYER))
+	_check(not _any_landed(f, ENEMY) and f.scheduler.earned_count(PLAYER) == 1 and _logged(f, "抢得一拍（讨）"), "a move that missed won the hand, as 「解缆」's: %d" % f.scheduler.earned_count(PLAYER))
 
 
 func _run_round(f: Fixtures.SchedulerFixture) -> void:

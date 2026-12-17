@@ -232,7 +232,8 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗拍数 B: the 打法词 after the forecast's word, once the player's 见识录 reads it.
 	if not is_player and not value.style_word.is_empty():
 		role += " · " + tr(value.style_word)
-	_title.text = "%s · %s" % [tr(value.display_name), role]
+	var fighter_name: String = value.fighter_name()
+	_title.text = "%s · %s" % [fighter_name, role]
 	_is_current = value.participant_id == current_id
 	if not _panel_style.is_empty():
 		_chrome.dress(_panel_side, _is_current, _chrome.side_colour)
@@ -274,7 +275,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗拍数 B: an enemy's beats left in the round running.
 	if value.hostile_to_player and value.round_running and value.beats != null and value.beats.remaining > 0 and not dead and not unconscious:
 		# TRANSLATORS: an enemy's card: the beats it still has this round.
-		states.append(tr("剩 %d 手") % value.beats.remaining)
+		states.append(tr("剩 %d 拍") % value.beats.remaining)
 	# At most TAGS_SHOWN on the card (纪要 §九: three layers at most); the rest fold.
 	var folded := PackedStringArray()
 	if states.size() > TAGS_SHOWN:
@@ -293,7 +294,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 		# TRANSLATORS: an enemy's card: it will hold its blade on its next move (鬼笠刀法's 按刀: no blow; one more move next round).
 		intents.append(tr("起手：按刀"))
 		# TRANSLATORS: hover of 起手：按刀.
-		explained.append(tr("按刀：这一手不出刀，下一回合多出一手。"))
+		explained.append(tr("按刀：这一拍不出刀，下一回合多出一拍。"))
 	elif value.next_move_guard:
 		# TRANSLATORS: an enemy's card: it will guard on its next beat (combatd.c fight()'s courage gate) instead of a move.
 		intents.append(tr("起手：守势"))
@@ -338,7 +339,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# the tags' meanings, then the numbers (DECISIONS「数值用到才出现」).
 	var hover := PackedStringArray()
 	if value.targetable:
-		hover.append(tr("选为目标：%s") % tr(value.display_name))
+		hover.append(tr("选为目标：%s") % fighter_name)
 	if not value.strength_line.is_empty():
 		hover.append(value.strength_line)
 	hover.append_array(explained)
@@ -367,7 +368,7 @@ static func stamp_word(value: BattleParticipantProjection) -> String:
 	if value.next_move_guard:
 		return TranslationServer.translate("守")
 	if not value.next_move_known:
-		return "？"
+		return TranslationServer.translate("？")
 	return CombatMoveTags.label(value.beat_plan_tags[0])
 
 
@@ -423,7 +424,7 @@ func _present_choice(value: BattleParticipantProjection, knockout: BattleKnockou
 	target_button.visible = knockout == null
 	if knockout == null:
 		return
-	var name: String = tr(value.display_name)
+	var name: String = value.fighter_name()
 	var marks := PackedStringArray()
 	if knockout.quest_target:
 		# TRANSLATORS: on the 了结 button: killing them does the task 朱鸿雪 gave.

@@ -67,7 +67,7 @@ func _test_data() -> void:
 	state.marks[MARK] = 1 # TEST-ONLY
 	_check(skill.performs(PERFORM, state), "taught: theirs")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("「挡」来的那一手") and tip.contains("用 15 点内力") and tip.contains("重招照样克它"), "its button says when it can be played, that a 重 still beats it, and what it costs: %s" % tip)
+	_check(tip.contains("「挡」来的那一拍") and tip.contains("用 15 点内力") and tip.contains("重招照样克它"), "its button says when it can be played, that a 重 still beats it, and what it costs: %s" % tip)
 
 
 ## A 重 counted as a 守: its damage leans as a 重 and its counter is a 守's (beats 虚 only); its aim
@@ -100,7 +100,7 @@ func _test_only_the_earned_hand() -> void:
 	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
 	_npc_beats[ENEMY] = 2
 	_advance(f)
-	_check(f.scheduler.unaffordable_action_reason(KEY, f.bindings) == "等「挡」来的那一手", "the round's first hand: greyed, 「%s」" % f.scheduler.unaffordable_action_reason(KEY, f.bindings))
+	_check(f.scheduler.unaffordable_action_reason(KEY, f.bindings) == "等「挡」来的那一拍", "the round's first hand: greyed, 「%s」" % f.scheduler.unaffordable_action_reason(KEY, f.bindings))
 	_earned(f, false)
 	var beats: CombatRoundBeats = f.scheduler.round_beats_of(PLAYER)
 	_check(beats.earned.size() == 1 and beats.remaining == 1 and f.scheduler.waiting_for_player(f.bindings), "the shield met a blow: 挡 won a hand, the round waits on it (%s, %d left)" % [beats.earned, beats.remaining])

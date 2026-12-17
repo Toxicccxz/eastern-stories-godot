@@ -160,7 +160,7 @@ func _test_roar(tree: SceneTree) -> void:
 	# Those of one name share a line (DECISIONS「同名杀意合一行」).
 	var warned: String = "
 ".join(PackedStringArray(CombatKillWarning.lines(struck_names)))
-	_check(_ui._warning.text == warned, "a warning for those who turned on the player (one line a name, its count), none for who withstood: " + _ui._warning.text)
+	_check(_ui._warning.tooltip_text == warned and _ui._warning.text == warned.replace("\n", "  "), "each warning pinned inline and kept in full in the hover: " + _ui._warning.text)
 	_check(_player.relationship.has_opponent(first.character_id) and not _player.relationship.has_lethal_target(here[1].character_id), "the player only fights back")
 	_check(_log().contains("你深深地吸一口气，开始发出有如猛虎般的啸声！") and _log().contains("看起来武馆弟子（×"), "roar's line and kill_ob()'s warnings in the battle log")
 	_check(_ui._warning.visible and _ui._warning.text.begins_with("看起来武馆弟子（×"), "and pinned: " + _ui._warning.text)

@@ -63,7 +63,7 @@ func _test_data() -> void:
 	state.marks[MARK] = 1 # TEST-ONLY
 	_check(blade.performs(PERFORM, state), "taught: theirs")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("「连」来的那一手") and tip.contains("用 15 点内力"), "its button says when it can be played and what it costs: %s" % tip)
+	_check(tip.contains("「连」来的那一拍") and tip.contains("用 15 点内力"), "its button says when it can be played and what it costs: %s" % tip)
 
 
 ## The kind that beats what the target shows: its next planned move, else its last; nothing for
@@ -121,7 +121,7 @@ func _test_only_the_earned_hand() -> void:
 	_npc_beats[ENEMY] = 2
 	_advance(f)
 	var reason: String = f.scheduler.unaffordable_action_reason(KEY, f.bindings)
-	_check(reason == "等「连」来的那一手", "the round's first hand: greyed, 「%s」" % reason)
+	_check(reason == "等「连」来的那一拍", "the round's first hand: greyed, 「%s」" % reason)
 	_check(f.scheduler.choose_attack(Beats.SPRING_QUICK, f.bindings) and _advance(f, 1.0).outcome == CombatSchedulerAdvanceResult.Outcome.WAITING_FOR_PLAYER, "a first move, then the wait")
 	_check(not f.scheduler.unaffordable_action_reason(KEY, f.bindings).is_empty(), "the second hand, nothing won yet: still greyed")
 	f.scheduler.choose_attack(Beats.SPRING_QUICK_TOO, f.bindings)

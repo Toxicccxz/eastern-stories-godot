@@ -57,6 +57,10 @@ func _test_attack(tree: SceneTree) -> void:
 	_check(_hud.combat_log.entries[-1].color == ColoredLine.HIR, "the warning in HIR red in the log")
 	_ui.refresh_projection()
 	_check_projection_is_the_queries()
+	var shown: BattlePresentationProjection = _ui.current_projection()
+	var trainee: StringName = MapPlaces.npc_at(_session, &"snow.school2.trainee.2").character_id
+	_check(shown.current_target_id.is_empty() and _coordinator.active_encounter().current_target_for(shown.player_id).is_empty(), "no target committed by showing the first blow")
+	_check(shown.focused_target_id == trainee and _ui._target_summary.text == "目标：武馆弟子" and _ui.target_hints.shown_hints().is_empty(), "one foe already marked, no switching hint")
 	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title: " + _warning().text)
 	_check(_log().begins_with("\n".join(PackedStringArray(said))), "the battle log opens with both: " + _log().left(120))
 	_check(_strip() == said and _strip_red(1) and not _strip_red(0), "the recent strip shows them, the warning in red: " + str(_strip()))
@@ -176,6 +180,22 @@ func _test_serpents(tree: SceneTree) -> void:
 	_ui.refresh_projection()
 	_check(_warning().is_visible_in_tree() and _warning().text == warning, "pinned under the title, one line: " + _warning().text)
 	_check(_strip().count(warning) == 1, "the recent strip says it once: " + str(_strip()))
+	var titles: Array[String] = []
+	for value: BattleParticipantProjection in _ui.current_projection().participants():
+		if value.hostile_to_player:
+			var title: String = _ui.current_projection().fighter_name(value.participant_id)
+			var plate := _ui.nameplates.plate(value.participant_id) as BattleNameplates.Plate
+			_check(plate.title == title and not titles.has(title) and title.ends_with("黑冠巨蟒"), "a unique name on each serpent: " + title)
+			titles.append(title)
+	_check(titles.size() == 5 and _ui._counts[1].text == "5", "all five opponents counted")
+	if _ui.current_projection().current_target_id.is_empty():
+		_check(_ui._target_summary.text.contains("普通出招") and _ui._target_summary.text.contains(titles[0]), "an ordinary blow is previewed, no promise about a perform")
+	var first: StringName = _ui.current_projection().focused_target_id
+	_check(_ui.current_projection().fighter_name(first) == titles[0] and not _ui.target_hints.shown_hints().is_empty(), "the first of five marked before a choice")
+	_ui.step_target(1)
+	_ui.refresh_projection()
+	_check(_ui.current_projection().fighter_name(_ui.current_projection().current_target_id) == titles[1], "next goes straight to the second serpent")
+	_check(not _ui.current_projection().previews_one_of_many(), "an explicit target replaces the preview")
 	_coordinator.note_warnings(["黑冠巨蟒"])
 	_check(_coordinator.opening_warnings(id) == ["看起来黑冠巨蟒（×%d）想杀死你！" % (serpents + 1)], "one more of them turning later counts in")
 	await _finish(tree)

@@ -3,15 +3,15 @@ extends PanelContainer
 
 ## 战斗界面第二轮 (DECISIONS「战斗界面 · 节拍条」; 战斗拍数 B before it): the fight's panel.
 ## - The stances in a column on the left (changed seldom).
-## - On top, the strip: 「还剩 N 手」, the beats as slots in one groove (BattleBeatChips) and
+## - On top, the strip: 「还剩 N 拍」, the beats as slots in one groove (BattleBeatChips) and
 ##   one sentence — what the target's next move is (他起手：守), what the last beat came to
-##   (你出虚，他起手守 · 克), or, pointing at a move, what it would take (占 2 手，出完还剩 0 手;
+##   (你出虚，他起手守 · 克), or, pointing at a move, what it would take (占 2 拍，出完还剩 0 拍;
 ##   red when the beats cannot pay). While the school can still win a beat a dashed slot says
-##   how. The beats read 手 to the player; 拍 stays the rule's word.
+##   how. The beats read 拍 throughout the panel.
 ## - The moves in columns by their tag (快 / 重 / 虚 / 守, then 平), each column under its tag's
-##   word and colour; each button the move's name over 「标签 · N 手」, never a verdict on the
+##   word and colour; each button the move's name over 「标签 · N 拍」, never a verdict on the
 ##   target's move (the ring is a map, not advice); a move the school locks or the beats
-##   cannot pay is dimmed with why (够不着, 手不够). The buttons never reorder.
+##   cannot pay is dimmed with why (够不着, 拍不够). The buttons never reorder.
 ## - The orders: the performs and the other actions as buttons with their price small in the
 ##   corner, every 运功 in one menu, 逃跑 and 投降 small at the end, then 按刀 (a 蓄 school only,
 ##   师娘彩蛋 番坊 G1) and 收势.
@@ -33,6 +33,8 @@ signal manual_toggled(on: bool)
 signal yield_requested
 ## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀, the next beat held for a hand next round.
 signal hold_requested
+## Automatic exchange and takeover use a separate control. The controller owns the clock.
+signal flow_requested
 
 var catalog: BattleActionPresentationCatalog = BattleActionPresentationCatalog.new()
 ## The order buttons (by action ID) in the row's order, the 运功 menu among them; the suites
@@ -68,6 +70,9 @@ var _column_tags: Array[StringName] = []
 var stance_column: VBoxContainer
 var stance_buttons: Dictionary[int, Button] = {}
 var manual_button: Button
+var flow_button: Button
+var _slip: BoxContainer
+var _flow_label: String = ""
 var yield_button: Button
 ## 师娘彩蛋 番坊 G1: 按刀 — a plaque of the panel's wood before 收势, shown only to a 蓄 school.
 var hold_button: Button
@@ -127,24 +132,26 @@ var _strip_shown: bool = false
 
 ## 像素界面: the move button (two lines of the pixel face), an order's (48 high); on a short
 ## screen lower and narrower.
-const MOVE_SIZE := Vector2(117, 56)
-const COMPACT_MOVE_SIZE := Vector2(84, 42)
+const MOVE_SIZE := Vector2(96, 52)
+const COMPACT_MOVE_SIZE := Vector2(78, 40)
 const ACTION_SIZE := Vector2(64, 48)
 const COMPACT_ACTION_HEIGHT: float = 36.0
 const COMPACT_STANCE_HEIGHT: float = 28.0
 const COMPACT_STANCE_WIDTH: float = 44.0
 const STANCE_SIZE := Vector2(64, 40)
-const COLUMN_GAP: int = 14
-const COMPACT_COLUMN_GAP: int = 8
+const COLUMN_GAP: int = 9
+const COMPACT_COLUMN_GAP: int = 6
 const RIDGE_WIDTH: float = 4.0
 const SMALL_SIZE: int = 12
-const SUB_COLOR := Color("b8a689")
+const SUB_COLOR := UiPalette.LORE
 const SHORT_COLOR := Color("ff9f86")
 ## The columns' order: the ring's four, then 平.
 const COLUMNS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT, CombatMoveTags.GUARD, CombatMoveTags.NONE]
 
 
 func _ready() -> void:
+	# Use the shell's worn ebony, with the original insets for the stage and focus walk.
+	add_theme_stylebox_override("panel", GameTheme.shared().get_stylebox("panel", &"PanelContainer"))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	add_child(column)
@@ -158,6 +165,13 @@ func _ready() -> void:
 	stance_column.alignment = BoxContainer.ALIGNMENT_END
 	stance_column.visible = false
 	_rows.add_child(stance_column)
+	var posture := Label.new()
+	# TRANSLATORS: the fighter's physical stance. Changing it costs beats.
+	posture.text = "姿态"
+	posture.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	posture.add_theme_font_size_override("font_size", SMALL_SIZE)
+	posture.add_theme_color_override("font_color", UiPalette.BUTTON_GOLD)
+	stance_column.add_child(posture)
 	for value: int in [CombatStance.Value.ATTACK, CombatStance.Value.GUARD, CombatStance.Value.EVADE]:
 		var button := Button.new()
 		button.name = "Stance%s" % CombatStance.STORAGE[value].capitalize()
@@ -169,6 +183,7 @@ func _ready() -> void:
 		button.theme_type_variation = &"ToggleButton"
 		button.custom_minimum_size = STANCE_SIZE
 		button.pressed.connect(_stance_pressed.bind(value))
+		_add_cost_label(button)
 		BattleMovePlaque.dress_plain(button)
 		stance_column.add_child(button)
 		stance_buttons[value] = button
@@ -202,6 +217,8 @@ func _ready() -> void:
 	strip_text.custom_minimum_size.y = _left_word.custom_minimum_size.y
 	strip_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	strip_text.clip_text = true
+	strip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	strip_text.max_lines_visible = 2
 	strip_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	strip_text.add_theme_font_size_override("font_size", GameTheme.text_size(18))
 	strip_row.add_child(strip_text)
@@ -209,12 +226,13 @@ func _ready() -> void:
 	moves_scroll.name = "MoveRow"
 	moves_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	moves_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	moves_scroll.custom_minimum_size.y = MOVE_SIZE.y + SMALL_SIZE + 6
+	moves_scroll.custom_minimum_size.y = MOVE_SIZE.y + 22
 	moves_scroll.follow_focus = true
 	moves_scroll.visible = false
 	decision_area.add_child(moves_scroll)
 	_moves = HBoxContainer.new()
 	_moves.name = "Moves"
+	_moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_moves.add_theme_constant_override("separation", COLUMN_GAP)
 	moves_scroll.add_child(_moves)
 	# DECISIONS「手柄焦点区」: the D-pad stays in the panel (never out to the cards or the log);
@@ -230,6 +248,8 @@ func _ready() -> void:
 	decision_area.add_child(orders_scroll)
 	var orders := HBoxContainer.new()
 	orders.name = "Orders"
+	# Let the clipped status label use the space between the orders and the switch.
+	orders.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	orders.add_theme_constant_override("separation", 8)
 	orders_scroll.add_child(orders)
 	_orders = orders
@@ -264,7 +284,7 @@ func _ready() -> void:
 	# TRANSLATORS: the battle panel's button that gives up the moves left this round (the enemies act, the next round waits for you).
 	yield_button.text = "收势"
 	# TRANSLATORS: hover of 收势.
-	yield_button.tooltip_text = "放弃这一回合剩下的手，让对手出招；赢来的手照样归你。"
+	yield_button.tooltip_text = "放弃这一回合剩下的拍，让对手出招；赢来的拍照样归你。"
 	yield_button.theme_type_variation = &"ChipButton"
 	yield_button.custom_minimum_size = ACTION_SIZE
 	yield_button.visible = false
@@ -279,6 +299,8 @@ func _ready() -> void:
 	_queue.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_queue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_queue.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_queue.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_queue.add_theme_color_override("font_color", UiPalette.LORE)
 	_queue.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	status_row.add_child(_queue)
 	_cancel = Button.new()
@@ -314,13 +336,9 @@ func _ready() -> void:
 	manual_button.custom_minimum_size = Vector2(96, 36)
 	manual_button.visible = false
 	manual_button.pressed.connect(_manual_pressed)
-	BattleMovePlaque.dress_plain(manual_button)
+	BattleMovePlaque.dress_plain(manual_button, UiPalette.PATINA)
 	status_row.add_child(manual_button)
-	ring = BattleCounterRing.new()
-	ring.name = "CounterRing"
-	ring.size_flags_vertical = Control.SIZE_SHRINK_END
-	ring.visible = false
-	_rows.add_child(ring)
+	_build_slip()
 	_empty = Label.new()
 	_empty.text = "现在没有可用的操作。"
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -336,10 +354,104 @@ func _ready() -> void:
 	# 节拍填格: over the whole panel, after everything else (the rows dim while the round plays).
 	beat_fill = BattleBeatFill.new()
 	beat_fill.name = "BeatFill"
+	beat_fill.z_index = 4
 	beat_fill.finished.connect(_fill_finished)
 	# The stamp's knock as the plaque strikes its slot.
 	beat_fill.landed.connect(func() -> void: BattleSounds.cue(BattleSounds.SEAL, STAMP_PITCH, STAMP_DB))
 	add_child(beat_fill)
+
+
+## The matchup and the main seal share a leaf of the game's worn paper. On a narrow
+## screen stack them. Neither can disappear off the scrollable orders or dim with them.
+func _build_slip() -> void:
+	var sheet := PanelContainer.new()
+	sheet.name = "Tactics"
+	var paper := UiBlocks.spec(UiBlocks.Kind.PAPER, UiPalette.PAPER, UiPalette.PAPER_SIDE, 80, 58, 7, 2, 71)
+	sheet.add_theme_stylebox_override("panel", UiBlocks.material(paper, Vector4(8, 6, 8, 9)))
+	sheet.visible = false
+	_rows.add_child(sheet)
+	_slip = BoxContainer.new()
+	_slip.alignment = BoxContainer.ALIGNMENT_CENTER
+	_slip.add_theme_constant_override("separation", 4)
+	sheet.add_child(_slip)
+	ring = BattleCounterRing.new()
+	ring.name = "CounterRing"
+	ring.visible = false
+	_slip.add_child(ring)
+	flow_button = Button.new()
+	flow_button.name = "Exchange"
+	flow_button.theme_type_variation = &"PrimaryButton"
+	flow_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	flow_button.clip_text = true
+	flow_button.visible = false
+	flow_button.pressed.connect(func() -> void: flow_requested.emit())
+	flow_button.draw.connect(_gild_seal)
+	_slip.add_child(flow_button)
+	resized.connect(_fit_slip)
+	_fit_slip()
+
+
+func _fit_slip() -> void:
+	_slip.vertical = _compact or size.x < 1200.0
+	ring.set_compact(_compact)
+	flow_button.custom_minimum_size = Vector2(86, 48) if _compact else (Vector2(128, 54) if _slip.vertical else Vector2(100, 88))
+	_fit_flow_text()
+
+
+func _fit_flow_text() -> void:
+	var font: Font = GameTheme.brush_font()
+	var px: int = GameTheme.brush_size(26 if _compact else 33)
+	var room: float = flow_button.custom_minimum_size.x - 32.0
+	if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+		font = GameTheme.pixel_font()
+		px = 18 if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= room else 12
+	flow_button.add_theme_font_override("font", font)
+	flow_button.add_theme_font_size_override("font_size", px)
+	flow_button.add_theme_color_override("font_color", UiPalette.BUTTON_LIT)
+	flow_button.add_theme_color_override("font_outline_color", UiPalette.LACQUER_SIDE)
+	flow_button.add_theme_constant_override("outline_size", 2)
+
+
+func _gild_seal() -> void:
+	var box := Rect2(Vector2(6, 5), flow_button.size - Vector2(12, 14))
+	var gold := Color(UiPalette.BUTTON_GOLD, 0.45 if flow_button.disabled else 0.95)
+	var rim: PackedVector2Array = BattleMovePlaque.cut_box(box, 5, 5)
+	rim.append(rim[0])
+	flow_button.draw_polyline(rim, gold, 1.0)
+	var inner: PackedVector2Array = BattleMovePlaque.cut_box(box.grow(-3), 4, 4)
+	inner.append(inner[0])
+	flow_button.draw_polyline(inner, Color(gold, gold.a * 0.65), 1.0)
+	for y: float in [box.position.y, box.end.y]:
+		var at := Vector2(box.get_center().x, y)
+		flow_button.draw_colored_polygon(PackedVector2Array([at + Vector2.LEFT * 7, at + Vector2.UP * 3, at + Vector2.RIGHT * 7, at + Vector2.DOWN * 3]), gold)
+
+
+func set_flow(label: String, enabled: bool = true) -> void:
+	var was_shown: bool = flow_button.visible
+	if label != _flow_label:
+		_flow_label = label
+		flow_button.text = label
+		flow_button.tooltip_text = label
+		_fit_flow_text()
+	flow_button.disabled = not enabled
+	flow_button.visible = not label.is_empty() and not is_asking()
+	(_slip.get_parent() as Control).visible = ring.visible or flow_button.visible
+	if was_shown != flow_button.visible:
+		_wire_focus()
+
+
+## The number shown on a plaque follows its place, including disabled moves.
+func press_number(index: int) -> bool:
+	if index < 1 or index > 8 or is_asking() or not _moves.is_visible_in_tree():
+		return false
+	var order: Array[StringName] = move_order()
+	if index > order.size():
+		return false
+	var button: Button = move_buttons[order[index - 1]]
+	if button.disabled:
+		return false
+	button.pressed.emit()
+	return true
 
 
 func _notification(what: int) -> void:
@@ -356,16 +468,17 @@ func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
+	stance_column.visible = not on and _projection != null and _projection.stances_offered and not is_asking()
 	var move_size: Vector2 = COMPACT_MOVE_SIZE if on else MOVE_SIZE
 	var action_height: float = COMPACT_ACTION_HEIGHT if on else ACTION_SIZE.y
-	(_moves.get_parent() as Control).custom_minimum_size.y = move_size.y + SMALL_SIZE + (2 if on else 6)
+	(_moves.get_parent() as Control).custom_minimum_size.y = move_size.y + (16 if on else 22)
 	(_orders.get_parent() as Control).custom_minimum_size.y = action_height
 	# The rows' scrollbars take 8 units each: closed up they scroll without one (the wheel,
 	# the focus).
 	for scroll: ScrollContainer in [_moves.get_parent() as ScrollContainer, _orders.get_parent() as ScrollContainer]:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER if on else ScrollContainer.SCROLL_MODE_AUTO
 	chips.set_compact(on)
-	ring.set_compact(on)
+	_fit_slip()
 	var strip_height: float = (BattleBeatChips.COMPACT_CHIP.y if on else BattleBeatChips.CHIP.y) + BattleBeatChips.PAD.y * 2
 	_left_word.custom_minimum_size.y = strip_height
 	strip_text.custom_minimum_size.y = strip_height
@@ -388,7 +501,8 @@ func set_compact(on: bool) -> void:
 		_fit_move_button(move_buttons[id])
 	_moves.add_theme_constant_override("separation", COMPACT_COLUMN_GAP if on else COLUMN_GAP)
 	for column: Node in _moves.get_children():
-		(column.get_node("Buttons") as BoxContainer).add_theme_constant_override("separation", 6 if on else 8)
+		(column.get_node("Buttons") as BoxContainer).add_theme_constant_override("separation", 3 if on else 5)
+		(column.get_node("Head") as Control).custom_minimum_size.y = 14.0 if on else 20.0
 	for child: Node in _actions.get_children():
 		if child is Button:
 			(child as Button).custom_minimum_size.y = action_height
@@ -423,14 +537,12 @@ func _fit_order_button(button: Button) -> void:
 		button.remove_theme_font_size_override("font_size")
 
 
-## A move button's size and lines for the layout now: closed up narrower, the sub line small.
+## A move button's size and lines for the layout now: closed up narrower.
 func _fit_move_button(button: Button) -> void:
 	button.custom_minimum_size = COMPACT_MOVE_SIZE if _compact else MOVE_SIZE
 	var lines: Control = button.get_node("Lines") as Control
 	lines.offset_left = RIDGE_WIDTH + (3 if _compact else 6)
 	lines.offset_right = -2 if _compact else -6
-	var sub: Label = lines.get_node("Sub") as Label
-	sub.add_theme_font_size_override("font_size", SMALL_SIZE if _compact else GameTheme.text_size(18))
 	if button is BattleMovePlaque:
 		(button as BattleMovePlaque).fit()
 
@@ -473,10 +585,12 @@ func present(projection: BattlePresentationProjection) -> void:
 			continue
 		button.disabled = not reason.is_empty()
 		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id)
+		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
+			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
 		if shown and reason.is_empty() and busy > cost:
-			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 手; 玄羽乱舞's 3).
-			var after: String = tr("出手后自己要忙 {busy} 手。").format({"busy": busy})
+			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 3).
+			var after: String = tr("出手后自己要忙 {busy} 拍。").format({"busy": busy})
 			button.tooltip_text = after if button.tooltip_text.is_empty() else button.tooltip_text + "\n" + after
 		_set_cost(button, cost if shown else 0)
 	if not _exert_ids.is_empty():
@@ -495,20 +609,20 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
-		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": tr(projection.display_name(queued.resolved_target_id))})
+		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": projection.fighter_name(queued.resolved_target_id)})
 	_cancel.visible = queued != null
 	_wire_focus()
 
 
 ## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): 按刀 for a 蓄 school — its price in the corner,
-## greyed with why while it cannot be pressed (已按刀, 手不够, busy), else what it does.
+## greyed with why while it cannot be pressed (已按刀, 拍不够, busy), else what it does.
 func _present_hold(projection: BattlePresentationProjection, shown: bool) -> void:
 	hold_button.visible = shown and projection.turns_offered and projection.hold_offered and not is_asking()
 	if not hold_button.visible:
 		return
 	hold_button.disabled = not (projection.waiting and projection.manual) or not projection.hold_reason.is_empty()
 	# TRANSLATORS: hover of 按刀 (鬼笠刀法's 蓄).
-	hold_button.tooltip_text = projection.hold_reason if not projection.hold_reason.is_empty() else tr("这一手按着刀不出，什么也不打；下一回合开始时多一手。只算一回合，不往后攒。")
+	hold_button.tooltip_text = projection.hold_reason if not projection.hold_reason.is_empty() else tr("这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。")
 	_set_cost(hold_button, projection.hold_cost)
 
 
@@ -573,29 +687,35 @@ func _add_cost_label(button: Button) -> void:
 	cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cost.add_theme_font_size_override("font_size", SMALL_SIZE)
 	cost.add_theme_color_override("font_color", SUB_COLOR)
-	cost.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cost.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	cost.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	cost.position = Vector2(-4, -2)
 	button.add_child(cost)
+	cost.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	cost.offset_top = -17
+	cost.offset_bottom = -2
+	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cost.clip_text = true
 
 
-## An order button's corner: its price in 手 (0: none).
+## An order button's second line: its price in 拍 (0: none).
 func _set_cost(button: Button, cost: int) -> void:
 	var label: Label = button.get_node("Cost") as Label
-	# TRANSLATORS: the small corner of an order button: its price in moves (手) this round.
-	label.text = tr("%d手") % cost if cost > 0 else ""
-	label.reset_size()
-	label.position = Vector2(-label.size.x - 4, -label.size.y - 2)
+	# TRANSLATORS: an order button's small print, in beats (拍) this round.
+	var priced: bool = cost > 0
+	if priced != (not label.text.is_empty()):
+		# The price sits below the name. Raise the button's own text by half a line.
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var box: StyleBox = button.get_theme_stylebox(state)
+			box.content_margin_top = 1.0 if priced else 4.0
+			box.content_margin_bottom = 14.0 if priced else 5.0
+	label.text = tr("%d拍") % cost if priced else ""
 
 
-## 运功恢复气 · 1 手 → the menu's item: the exert without 运功, with its price.
+## 运功恢复气 · 1 拍 → the menu's item: the exert without 运功, with its price.
 func _exert_item_text(id: StringName, cost: int) -> String:
 	var label: String = catalog.label_for(id)
 	if cost <= 0:
 		return label
-	# TRANSLATORS: an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (手).
-	return tr("{action} · {cost} 手").format({"action": label, "cost": cost})
+	# TRANSLATORS: an item of the battle panel's 运功 list: {action} the exert, {cost} its price in moves (拍).
+	return tr("{action} · {cost} 拍").format({"action": label, "cost": cost})
 
 
 ## An order button's words: a perform's own name without its quotes (封字诀, 玄羽乱舞: the
@@ -642,7 +762,7 @@ func _status_text(projection: BattlePresentationProjection) -> String:
 	return " · ".join(parts)
 
 
-## The strip: how many 手 are left, the slots (with the dashed one and the cursor), the
+## The strip: how many 拍 are left, the slots (with the dashed one and the cursor), the
 ## sentence; the ring beside it rings the target's next move.
 func _present_strip(projection: BattlePresentationProjection, shown: bool) -> void:
 	var offered: bool = shown and projection.turns_offered
@@ -650,11 +770,15 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	strip_row.visible = _strip_shown
 	_place_status()
 	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
-	var target: BattleParticipantProjection = projection.participant(projection.current_target_id)
-	ring.mark(projection.opponent_tag, target != null and target.next_move_known and target.next_move_guard)
+	set_flow(_flow_label, not flow_button.disabled)
+	var target: BattleParticipantProjection = projection.participant(projection.focused_target_id)
+	# As on the card, a guard stance is visible even when the unused move is unread.
+	ring.mark(projection.opponent_tag, target != null and target.next_move_guard)
+	_refresh_preview()
 	_show_verdict()
 	_note_result(projection)
 	if not offered:
+		ring.preview("", "")
 		return
 	var beats: CombatRoundBeats = projection.player_beats
 	if not beat_fill.playing():
@@ -669,14 +793,14 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	_show_sentence()
 
 
-## The strip's first words: how many 手 are left — less a press the record does not show yet,
+## The strip's first words: how many 拍 are left — less a press the record does not show yet,
 ## once its fill has filled.
 func _show_left() -> void:
 	_fit_left_word()
 	var beats: CombatRoundBeats = null if _projection == null else _projection.player_beats
 	var left: int = _left_before if _filling else (0 if beats == null else maxi(0, beats.remaining - chips.pending_count()))
-	# TRANSLATORS: the battle strip's first words: how many moves (手) the player has left this round; 没手了 none.
-	_left_word.text = tr("还剩 %d 手") % left if left > 0 else tr("没手了")
+	# TRANSLATORS: the battle strip's first words: how many moves (拍) the player has left this round; 没拍了 none.
+	_left_word.text = tr("还剩 %d 拍") % left if left > 0 else tr("没拍了")
 
 
 ## The count keeps one width (its longest words): the slots never shift as it changes.
@@ -689,7 +813,7 @@ func _fit_left_word() -> void:
 		return
 	_left_px = px
 	var width: float = 0.0
-	for words: String in [tr("还剩 %d 手") % 9, tr("没手了")]:
+	for words: String in [tr("还剩 %d 拍") % 9, tr("没拍了")]:
 		width = maxf(width, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 	_left_word.custom_minimum_size.x = ceilf(width)
 
@@ -706,6 +830,10 @@ func fill_beat(action_id: StringName) -> bool:
 	var key: StringName = _move_tags.get(action_id, CombatMoveTags.NONE)
 	if key == CombatMoveTags.NONE:
 		key = CombatBeatRules.COST_PLAIN
+	# Two legal presses may be closer together than a plaque's flight. Let the
+	# previous plaque finish above its own slot and read the actual round for the next.
+	if beat_fill.playing():
+		chips.release()
 	var before: int = 0 if _projection.player_beats == null else maxi(0, _projection.player_beats.remaining - chips.pending_count())
 	var run: Array[int] = chips.hold(key, _projection.move_costs.get(action_id, 1))
 	if run.is_empty():
@@ -713,8 +841,13 @@ func fill_beat(action_id: StringName) -> bool:
 	_left_before = before
 	var to_local: Transform2D = beat_fill.get_global_transform().affine_inverse()
 	var from: Rect2 = to_local * button.get_global_rect()
+	# A numbered shortcut can reach a move beyond the scroll edge. Start the arc
+	# at that edge instead of outside the window.
+	var rail: Rect2 = to_local * moves_rect()
+	if rail.size.x >= from.size.x:
+		from.position.x = clampf(from.position.x, rail.position.x, rail.end.x - from.size.x)
 	var to: Rect2 = to_local * (chips.get_global_transform() * chips.slot_rect(run[0], run[1]))
-	_filling = beat_fill.play(from, to, BattleBeatChips.color_of(key), BattleBeatChips.glyph_of(key), seconds, move_title(action_id))
+	_filling = beat_fill.play(from, to, BattleBeatChips.color_of(key), BattleBeatChips.glyph_of(key), seconds, move_title(action_id), run[1])
 	if not _filling:
 		chips.release()
 	elif button is BattleMovePlaque:
@@ -741,7 +874,7 @@ func move_row() -> Control:
 	return _moves
 
 
-## 新手提示 B: 「还剩 N 手」 and the slots beside it, or nothing when the fight has no strip.
+## 新手提示 B: 「还剩 N 拍」 and the slots beside it, or nothing when the fight has no strip.
 func hands_rect() -> Rect2:
 	if not strip_row.is_visible_in_tree():
 		return Rect2()
@@ -800,11 +933,11 @@ func _note_result(projection: BattlePresentationProjection) -> void:
 	_seen_round = projection.last_round_beats
 
 
-## 「多一手（隙）」: a beat the player's school won (`source`: CombatSchoolSkeleton EARN_*).
+## 「多一拍（隙）」: a beat the player's school won (`source`: CombatSchoolSkeleton EARN_*).
 static func _won_line(source: StringName) -> String:
 	var word: String = TranslationServer.translate(CombatSchoolSkeleton.EARN_LABELS.get(source, ""))
 	# TRANSLATORS: the battle strip: the player's school won one more move this round ({word}: 隙 / 压 / 连 / 讨 / 挡 / 蓄).
-	return TranslationServer.translate("多一手（{word}）").format({"word": word}) if not word.is_empty() else TranslationServer.translate("多一手")
+	return TranslationServer.translate("多一拍（{word}）").format({"word": word}) if not word.is_empty() else TranslationServer.translate("多一拍")
 
 
 ## The line for the beat `index` of `beats`: what it went on, and what its blow met on the ring
@@ -824,10 +957,10 @@ static func beat_line(beats: CombatRoundBeats, index: int) -> String:
 static func result_line(key: StringName, before: StringName, ring: int = 0, read: bool = true) -> String:
 	if key == CombatEncounterScheduler.SPENT_BUSY:
 		# TRANSLATORS: the battle strip after a beat the player lost to being busy.
-		return TranslationServer.translate("这一手你在忙")
+		return TranslationServer.translate("这一拍你在忙")
 	if key == CombatEncounterScheduler.SPENT_WAIT:
 		# TRANSLATORS: the battle strip after a beat the player let pass.
-		return TranslationServer.translate("这一手你停了")
+		return TranslationServer.translate("这一拍你停了")
 	if not CombatMoveTags.ALL.has(key):
 		var word: String = spent_word(key)
 		# TRANSLATORS: the battle strip after a beat that was no move ({action}: a perform's name, 功, 势).
@@ -855,6 +988,13 @@ static func result_line(key: StringName, before: StringName, ring: int = 0, read
 func _show_sentence() -> void:
 	if _projection == null:
 		return
+	var plaque: Button = move_buttons.get(_pointed)
+	if plaque != null and _pointing():
+		ring.preview(move_title(_pointed), plaque.tooltip_text)
+	elif action_buttons.has(_pointed) and _pointing():
+		ring.preview(short_label(_pointed), action_buttons[_pointed].tooltip_text)
+	else:
+		ring.preview("", chips.earn_hint() if _projection.beats_shown() else "")
 	strip_text.remove_theme_color_override("font_color")
 	var pointed: String = _pointed_line()
 	if not pointed.is_empty():
@@ -865,25 +1005,25 @@ func _show_sentence() -> void:
 	var parts := PackedStringArray()
 	if not _result.is_empty():
 		parts.append(_result)
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if target != null and target.hostile_to_player:
-		var tag: String = "？"
+		var tag: String = tr("？")
 		if not _projection.opponent_tag.is_empty():
 			tag = CombatMoveTags.label(_projection.opponent_tag)
-		elif target.next_move_known and target.next_move_guard:
+		elif target.next_move_guard:
 			# TRANSLATORS: the battle strip: the target holds 守势 (the guard stance) instead of a move, as its card's seal says.
 			tag = tr("守势")
 		# 战斗拍数 E: the target has spent its beats and the player still has some.
 		var left: int = 0 if _projection.player_beats == null else _projection.player_beats.remaining
 		if _projection.waiting and left > 0 and _target_beats_left() == 0:
-			# TRANSLATORS: the battle strip: the target has no move (手) left this round while the player still has {left}.
-			parts.append(TranslationServer.translate("他没手了，你还有 {left} 手").format({"left": left}))
+			# TRANSLATORS: the battle strip: the target has no move (拍) left this round while the player still has {left}.
+			parts.append(TranslationServer.translate("他没拍了，你还有 {left} 拍").format({"left": left}))
 		# TRANSLATORS: the battle strip: the target's next move's tag as the player reads it (？ not known).
 		parts.append(tr("他起手：%s") % tag)
 	strip_text.text = "　".join(parts)
 
 
-## What the move or action pointed at would take: 「空山鸟语占 2 手，出完还剩 0 手」, or why
+## What the move or action pointed at would take: 「空山鸟语占 2 拍，出完还剩 0 拍」, or why
 ## the beats cannot pay (red); "" when nothing is pointed at.
 func _pointed_line() -> String:
 	if not _pointing():
@@ -931,7 +1071,7 @@ static func own_busy_of(id: StringName) -> int:
 	return 0 if perform == null else perform.own_busy
 
 
-## The sentence for a move or action `name` costing `cost` with `left` 手 left, the target
+## The sentence for a move or action `name` costing `cost` with `left` 拍 left, the target
 ## holding `theirs` this round (-1 unknown); a perform that leaves the performer `busy` longer
 ## than it costs says so after. `links` (_pointed_links()): 1 the move changes the last one
 ## and wins 连 — what is left after it counts the hand it wins, and the sentence says so; -1
@@ -940,11 +1080,11 @@ static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: 
 	var affordable: bool = cost <= left
 	var line: String = _pointed_cost(name, cost, left + (1 if links > 0 and affordable else 0), theirs, busy)
 	if busy > cost and affordable:
-		# TRANSLATORS: the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (手) in all.
-		line += TranslationServer.translate("；出手后自己要忙 {busy} 手").format({"busy": busy})
+		# TRANSLATORS: the battle strip, after what a perform costs: it leaves the player busy for {busy} moves (拍) in all.
+		line += TranslationServer.translate("；出手后自己要忙 {busy} 拍").format({"busy": busy})
 	if links > 0 and affordable:
-		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (手) by it: 连 the word for that.
-		line += TranslationServer.translate("；换了招，多得 1 手（连）")
+		# TRANSLATORS: the battle strip, after what a move costs: it changes the player's last move, so their school (春风快意刀) wins one more move (拍) by it: 连 the word for that.
+		line += TranslationServer.translate("；换了招，多得 1 拍（连）")
 	elif links < 0 and affordable:
 		# TRANSLATORS: the battle strip, after what a move costs: it is the same move as the player's last, so their school's chain (连) wins nothing.
 		line += TranslationServer.translate("；同一招，连不上")
@@ -956,16 +1096,16 @@ static func pointed_line(name: String, cost: int, left: int, theirs: int, busy: 
 static func _pointed_cost(name: String, cost: int, left: int, theirs: int, busy: int) -> String:
 	if cost > left:
 		# TRANSLATORS: the battle strip, pointing at a move the moves left cannot pay: {name}, its price, what is left.
-		return TranslationServer.translate("不够：{name}要 {cost} 手，你还剩 {left} 手").format({"name": name, "cost": cost, "left": left})
+		return TranslationServer.translate("不够：{name}要 {cost} 拍，你还剩 {left} 拍").format({"name": name, "cost": cost, "left": left})
 	var after: int = maxi(0, left - maxi(cost, busy))
 	if after > 0:
-		# TRANSLATORS: the battle strip, pointing at a move: {name} takes {cost} moves (手), {after} left after it.
-		return TranslationServer.translate("{name}占 {cost} 手，出完还剩 {after} 手").format({"name": name, "cost": cost, "after": after})
+		# TRANSLATORS: the battle strip, pointing at a move: {name} takes {cost} moves (拍), {after} left after it.
+		return TranslationServer.translate("{name}占 {cost} 拍，出完还剩 {after} 拍").format({"name": name, "cost": cost, "after": after})
 	if theirs >= 2:
 		# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves while the target still has {theirs} this round.
-		return TranslationServer.translate("{name}占 {cost} 手，出完你这回合没手了，他连出 {theirs} 手").format({"name": name, "cost": cost, "theirs": theirs})
+		return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了，他连出 {theirs} 拍").format({"name": name, "cost": cost, "theirs": theirs})
 	# TRANSLATORS: the battle strip, pointing at a move that takes the player's last moves this round.
-	return TranslationServer.translate("{name}占 {cost} 手，出完你这回合没手了").format({"name": name, "cost": cost})
+	return TranslationServer.translate("{name}占 {cost} 拍，出完你这回合没拍了").format({"name": name, "cost": cost})
 
 
 ## The beats the target still holds this round, -1 when more than one enemy stands (the
@@ -975,7 +1115,7 @@ func _target_beats_left() -> int:
 	for value: BattleParticipantProjection in _projection.participants():
 		if value.hostile_to_player and value.available:
 			hostile += 1
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if hostile != 1 or target == null or target.beats == null:
 		return -1
 	return target.beats.remaining
@@ -985,7 +1125,17 @@ func _point(id: StringName) -> void:
 	if _quiet_focus:
 		return
 	_pointed = id
+	_refresh_preview()
+	_show_verdict()
+	_show_sentence()
+
+
+## The pointer can stay still across an automatic exchange or a change of stance.
+## Reprice the same move when a new opportunity opens.
+func _refresh_preview() -> void:
 	chips.clear_preview()
+	var id: StringName = _pointed
+	ring.light(_move_tags.get(id, &"") if _pointing() else &"")
 	if _pointing():
 		var cost: int = _pointed_cost_now()
 		var key: StringName = BattleBeatChips.FREE
@@ -1001,9 +1151,6 @@ func _point(id: StringName) -> void:
 		var ok: bool = cost <= left
 		# What it takes this round: its price, or the busy it leaves when longer (within what is left).
 		chips.set_preview(mini(maxi(cost, own_busy_of(id)), left) if ok else cost, key, ok)
-	ring.light(_move_tags.get(id, &""))
-	_show_verdict()
-	_show_sentence()
 
 
 func _unpoint(id: StringName) -> void:
@@ -1028,6 +1175,7 @@ func _show_verdict() -> void:
 		var plaque := move_buttons[id] as BattleMovePlaque
 		if plaque == null:
 			continue
+		plaque.another_pointed = not _pointed.is_empty() and _pointed != id
 		if id == _pointed and _pointing():
 			plaque.point(BattleCounterRing.verdict_of(_move_tags.get(id, CombatMoveTags.NONE), ring.marked()))
 		elif plaque.pointed():
@@ -1174,6 +1322,8 @@ func _orders_line() -> Array[Control]:
 			line.append(button)
 	if not _status_up_top():
 		line.append_array(_status_line())
+	if flow_button.visible:
+		line.append(flow_button)
 	return line
 
 
@@ -1297,6 +1447,7 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 	_moves.get_parent().visible = offered and not is_asking()
 	if ids != _shown_move_ids:
 		_shown_move_ids = ids
+		_moves.size_flags_horizontal = Control.SIZE_EXPAND_FILL if ids.size() >= 5 else Control.SIZE_SHRINK_BEGIN
 		_pointed = &""
 		chips.clear_preview()
 		ring.light(&"")
@@ -1323,7 +1474,7 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 		var chosen: bool = id == projection.chosen_action_id
 		button.set_pressed_no_signal(chosen)
 		# 战斗拍数 A / B: a move the player's school locks now (够不着) or the beats cannot pay
-		# (手不够) is dimmed with why; the buttons never reorder.
+		# (拍不够) is dimmed with why; the buttons never reorder.
 		var reason: String = projection.locked_moves.get(id, "")
 		if reason.is_empty():
 			reason = projection.unaffordable_moves.get(id, "")
@@ -1338,15 +1489,17 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 	decision_area.modulate = Color(PLAYING_DIM, PLAYING_DIM, PLAYING_DIM) if dim else Color.WHITE
 	var stances_shown: bool = projection.stances_offered and not is_asking()
 	stance_column.visible = stances_shown and not _compact
+	var price: int = projection.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE) if projection.beats_shown() else 0
 	for value: int in stance_buttons:
 		stance_buttons[value].visible = stances_shown
 		stance_buttons[value].set_pressed_no_signal(value == projection.stance)
+		_set_cost(stance_buttons[value], price if value != projection.stance else 0)
 	if projection.stances_offered:
 		enforce_row.visible = false
 	manual_button.visible = projection.turns_offered
 	# TRANSLATORS: the battle panel's switch between the player's turns and ES2's auto-fight: the text names what pressing it does.
-	manual_button.text = tr("改为自动") if projection.manual else tr("改为手动")
-	manual_button.tooltip_text = tr("现在：每一手等你出招；按下后战斗自己打，手自动补满、演出加快。") if projection.manual else tr("现在：战斗自己打；按下后每一手等你出招。")
+	manual_button.text = tr("全自动") if projection.manual else tr("改为手动")
+	manual_button.tooltip_text = tr("全自动会自行出招，遇到危机也不停。") if projection.manual else tr("切回手动，在下一拍选招。")
 
 
 ## One column: the tag's colour and word over its moves in the set's own order.
@@ -1354,38 +1507,60 @@ func _column(tag: StringName, moves: Array[CombatActionDefinition]) -> VBoxConta
 	var column := VBoxContainer.new()
 	column.name = "Column%s" % (String(tag).capitalize() if not tag.is_empty() else "Plain")
 	column.add_theme_constant_override("separation", 2)
-	var head := HBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = float(moves.size())
+	var head := Control.new()
 	head.name = "Head"
-	head.add_theme_constant_override("separation", 4)
+	head.custom_minimum_size.y = 14.0 if _compact else 20.0
+	head.tooltip_text = CombatMoveTags.description(tag)
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(head)
 	var color: Color = BattleBeatChips.COLORS.get(tag if not tag.is_empty() else CombatBeatRules.COST_PLAIN)
-	var swatch := ColorRect.new()
-	swatch.custom_minimum_size = Vector2(8, 8)
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = color
-	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(swatch)
-	var word := Label.new()
-	word.name = "Word"
-	word.text = CombatMoveTags.label(tag)
-	word.tooltip_text = CombatMoveTags.description(tag)
-	word.mouse_filter = Control.MOUSE_FILTER_PASS
-	word.add_theme_font_size_override("font_size", SMALL_SIZE)
-	word.add_theme_color_override("font_color", color.lightened(0.35))
-	head.add_child(word)
+	head.draw.connect(_paint_header.bind(head, tag, color, moves[0].action_id))
 	var buttons := HBoxContainer.new()
 	buttons.name = "Buttons"
-	buttons.add_theme_constant_override("separation", 6 if _compact else 8)
+	buttons.add_theme_constant_override("separation", 3 if _compact else 5)
 	column.add_child(buttons)
 	for move: CombatActionDefinition in moves:
 		buttons.add_child(_move_button(move, color))
 	return column
 
 
+## A streak of the school's ink over each family of moves. Each gold lozenge marks
+## one beat at the current price, echoed by the slots above.
+func _paint_header(head: Control, tag: StringName, colour: Color, id: StringName) -> void:
+	var w: float = head.size.x
+	var h: float = head.size.y
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(tag)
+	for row: int in int(h):
+		var fade: float = 1.0 - absf(row / h - 0.5)
+		var length: float = rng.randf_range(0.02, 0.11)
+		var tilt: float = h - row
+		head.draw_line(Vector2(length * w + tilt * 0.5, row), Vector2(w - length * w - row * 0.3, row), Color(colour, rng.randf_range(0.45, 0.88) * fade))
+	var text: String = CombatMoveTags.label(tag)
+	var font: Font = GameTheme.brush_font()
+	var px: int = GameTheme.brush_size(16 if _compact else 23)
+	var cost: int = _projection.move_costs.get(id, 1) if _projection != null and _projection.beats_shown() else 0
+	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	if wide + cost * 10 > w - 10 or (_compact and not GameTheme.brush_hand):
+		font = GameTheme.pixel_font()
+		px = SMALL_SIZE
+		wide = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var at := Vector2((w - wide - 10 * cost) * 0.5, (h + px * 0.66) * 0.5)
+	head.draw_string(font, at + Vector2(1, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK)
+	head.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.BUTTON_LIT)
+	for n: int in cost:
+		var p := Vector2(at.x + wide + 9 + n * 9, h * 0.5)
+		head.draw_colored_polygon(PackedVector2Array([p + Vector2.UP * 3.5, p + Vector2.RIGHT * 3.5, p + Vector2.DOWN * 3.5, p + Vector2.LEFT * 3.5]), UiPalette.BUTTON_GOLD)
+
+
 ## One move button: the ridge in its tag's colour, the name over the sub line.
 func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	var button := BattleMovePlaque.new()
 	button.name = "Move%d" % move_buttons.size()
+	button.number = move_buttons.size() + 1 if move_buttons.size() < 8 else 0
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.toggle_mode = true
 	# 界面重做 4: the move chosen for the beat is lacquer.
 	button.theme_type_variation = &"ToggleButton"
@@ -1413,6 +1588,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	var title: Label = marquee.label
 	title.text = BattleNarrator.shown_move_name(move)
 	title.add_theme_font_size_override("font_size", GameTheme.text_size(18))
+	title.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
 	lines.add_child(marquee)
 	button.mouse_entered.connect(func() -> void: marquee.active = true)
 	button.mouse_exited.connect(func() -> void: marquee.active = button.has_focus())
@@ -1424,9 +1600,12 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.clip_text = true
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sub.add_theme_font_size_override("font_size", GameTheme.text_size(18))
-	sub.add_theme_color_override("font_color", SUB_COLOR)
-	lines.add_child(sub)
+	sub.add_theme_font_size_override("font_size", SMALL_SIZE)
+	var price := MarginContainer.new()
+	price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	price.add_theme_constant_override("margin_left", 13 if button.number > 0 else 0)
+	price.add_child(sub)
+	lines.add_child(price)
 	var ridge := ColorRect.new()
 	ridge.name = "Ridge"
 	ridge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1437,7 +1616,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	ridge.offset_top = 4
 	ridge.offset_bottom = -7
 	button.add_child(ridge)
-	# 战斗观感 C: the button draws itself, a plaque with its tag's seal.
+	# 战斗观感 C: the button draws itself, a plaque in its tag's colour.
 	button.dress(move.tag if CombatMoveTags.ALL.has(move.tag) else CombatMoveTags.NONE, ridge_color, lines, ridge, hash(String(move.action_id)))
 	_fit_move_button(button)
 	move_buttons[move.action_id] = button
@@ -1461,19 +1640,19 @@ func _show_lines(id: StringName, move: CombatActionDefinition, projection: Battl
 		(move_buttons[id] as BattleMovePlaque).short = not reason.is_empty()
 	if not reason.is_empty():
 		sub.text = reason
-		sub.add_theme_color_override("font_color", UiPalette.DIM)
+		sub.add_theme_color_override("font_color", SHORT_COLOR)
 		return
-	sub.add_theme_color_override("font_color", SUB_COLOR)
+	sub.add_theme_color_override("font_color", ridge.color.lightened(0.55) if ridge != null else SUB_COLOR)
 	sub.text = sub_line(move.tag, projection.move_costs.get(id, 1), projection.beats_shown())
 
 
-## 「快 · 1 手」; without the beats the tag alone.
+## 「快 · 1 拍」; without the beats the tag alone.
 static func sub_line(tag: StringName, cost: int, beats_shown: bool) -> String:
 	var label: String = CombatMoveTags.label(tag)
 	if not beats_shown:
 		return label
-	# TRANSLATORS: a move button's sub line: {tag} the move's tag, {cost} its price in moves (手) this round.
-	return TranslationServer.translate("{tag} · {cost} 手").format({"tag": label, "cost": cost})
+	# TRANSLATORS: a move button's sub line: {tag} the move's tag, {cost} its price in moves (拍) this round.
+	return TranslationServer.translate("{tag} · {cost} 拍").format({"tag": label, "cost": cost})
 
 
 ## The move's lines as shown (tests).
@@ -1562,6 +1741,7 @@ func _action_pressed(id: StringName) -> void:
 	_moves.get_parent().hide()
 	_strip_shown = false
 	strip_row.hide()
+	set_flow(_flow_label, not flow_button.disabled)
 	_place_status()
 	prompt.show()
 	prompt.ask(question[0], question[1], "取消", "", true)
@@ -1586,6 +1766,7 @@ func _on_prompt_answered(yes: bool) -> void:
 	_moves.get_parent().visible = not _shown_move_ids.is_empty()
 	_strip_shown = _projection != null and _projection.beats_shown() and _projection.turns_offered
 	strip_row.visible = _strip_shown
+	set_flow(_flow_label, not flow_button.disabled)
 	_place_status()
 	if yes and not id.is_empty():
 		action_requested.emit(id)

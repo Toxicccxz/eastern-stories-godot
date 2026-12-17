@@ -71,7 +71,7 @@ func _draw() -> void:
 		y += SIZE + GAP
 		var hollow := Rect2(Vector2(x, y), Vector2(SIZE, SIZE))
 		_dashed(hollow, HOLLOW)
-		_word(hollow, "？")
+		_word(hollow, tr("？"))
 
 
 func _word(seal: Rect2, text: String) -> void:

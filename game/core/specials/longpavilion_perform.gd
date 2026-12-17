@@ -64,4 +64,4 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: hover of 使出「长亭送人远」: {force} the internal power it takes. 连 is 春风快意刀's way of winning a hand by changing the move; 快 / 重 / 虚 / 守 the four kinds of move.
-	return TranslationServer.translate("只能当「连」来的那一手出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	return TranslationServer.translate("只能当「连」来的那一拍出：这一刀自动取克住对方这一招的那一种（快、重、虚、守），用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})

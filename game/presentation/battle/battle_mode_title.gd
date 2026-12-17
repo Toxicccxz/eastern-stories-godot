@@ -27,7 +27,7 @@ const DROP_HEIGHT: float = 7.0
 const LOOKS: Dictionary[int, Array] = {
 	CombatEncounterMode.Value.SPAR: [Color("efe2c0"), Color("a8d0b8"), Color("2c5a4a")],
 	CombatEncounterMode.Value.LESSON: [Color("f2cf72"), Color("fff0b8"), Color("6a4a14")],
-	CombatEncounterMode.Value.LETHAL: [Color("e04a2c"), Color("ffa040"), Color("6a1a12")],
+	CombatEncounterMode.Value.LETHAL: [Color("fff0cf"), Color("ffc96a"), Color("962819")],
 	CombatEncounterMode.Value.SCRIPTED: [Color("f1e4c6"), Color("e9b84c"), Color("6b1c12")],
 }
 
@@ -298,7 +298,7 @@ func _fit() -> void:
 func _drawn() -> Rect2:
 	if not built() or size.y <= 0.0:
 		return Rect2()
-	var tall: float = size.y * 1.55
+	var tall: float = minf(size.y * 1.55, size.x * _span.y / _span.x)
 	var wide: float = tall * _span.x / _span.y
 	return Rect2(Vector2((size.x - wide) / 2.0, (size.y - tall) / 2.0), Vector2(wide, tall))
 
@@ -314,7 +314,7 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	clock += delta
-	_board.rotation_degrees = Vector3(17.0 + sin(clock * 0.6) * 1.5, -11.0 + sin(clock * 0.45) * 4.0, sin(clock * 0.5) * 0.6)
+	_board.rotation_degrees = Vector3(6.0 + sin(clock * 0.6) * 1.5, -5.0 + sin(clock * 0.45) * 3.0, sin(clock * 0.5) * 0.6)
 	if _drop < 1.0:
 		_drop = minf(1.0, _drop + delta / DROP_SECONDS)
 		_place_letters()

@@ -403,14 +403,20 @@ func waiting_for_player(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	return _player_can_act(bindings)
 
 
+## The player can direct continuous orders while waiting out a busy. A spectator
+## (e.g. their servant's fight), a fallen player or a fight held for 了结 cannot.
+func can_direct_player(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+	return manual() and _player_can_act(bindings, true)
+
+
 ## Whether the player could act on a beat now: in the fight, conscious, not busy, with
 ## someone to fight.
-func _player_can_act(bindings: Array[CombatSliceCharacterBinding]) -> bool:
+func _player_can_act(bindings: Array[CombatSliceCharacterBinding], allow_busy: bool = false) -> bool:
 	var actor: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
 	if (
 		actor == null or not actor.exists_in_encounter or not actor.combat_available
 		or actor.life_status != CombatSliceLifeStatus.Value.ACTIVE
-		or (actor.busy.is_busy() and _opening_of(actor).is_empty())
+		or (not allow_busy and actor.busy.is_busy() and _opening_of(actor).is_empty())
 		or not actor.relationship.is_fighting()
 	):
 		return false
@@ -463,7 +469,7 @@ func player_moves(bindings: Array[CombatSliceCharacterBinding]) -> Array[CombatA
 
 ## The player chose `action_id` for their next beat: it is taken without a draw, and the
 ## round runs (or resumes, 战斗拍数 B: one order is one beat). False when it is not one of
-## their moves now, their school locks it, or it costs more beats than they have (手不够).
+## their moves now, their school locks it, or it costs more beats than they have (拍不够).
 func choose_attack(action_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> bool:
 	if not locked_move_reason(action_id, bindings).is_empty() or not unaffordable_move_reason(action_id, bindings).is_empty():
 		return false
@@ -518,7 +524,7 @@ func hold_offered(bindings: Array[CombatSliceCharacterBinding]) -> bool:
 
 
 ## 师娘彩蛋 番坊 G1: why the player cannot hold their blade (按刀) on their next beat now — busy,
-## 手不够 / 已收势, or held already this round (已按刀: one hold brings one hand) — "" when they can.
+## 拍不够 / 已收势, or held already this round (已按刀: one hold brings one hand) — "" when they can.
 func hold_reason(bindings: Array[CombatSliceCharacterBinding]) -> String:
 	if not hold_offered(bindings):
 		return ""
@@ -624,7 +630,7 @@ func beats_now(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding
 	return preview
 
 
-## 战斗拍数 B: why the player cannot afford `action_id` on their next beat (手不够), "" when
+## 战斗拍数 B: why the player cannot afford `action_id` on their next beat (拍不够), "" when
 ## they can (or the round is ES2's one beat, where every move costs it).
 func unaffordable_move_reason(action_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> String:
 	if _one_beat() or _player_id.is_empty():
@@ -703,7 +709,7 @@ func _not_earned_hand(key: StringName, bindings: Array[CombatSliceCharacterBindi
 	var own: CombatSchoolSkeleton = _skeleton_of(_find_binding(bindings, _player_id))
 	var earn: String = "" if own == null else own.earn_label
 	# TRANSLATORS: a battle button greyed: the move can only be the hand the player's school wins this round ({earn}: its name, 连 for 春风快意刀), which is not what is left now.
-	return TranslationServer.translate("等「{earn}」来的那一手").format({"earn": TranslationServer.translate(earn)})
+	return TranslationServer.translate("等「{earn}」来的那一拍").format({"earn": TranslationServer.translate(earn)})
 
 
 func _unaffordable(cost: int, bindings: Array[CombatSliceCharacterBinding]) -> String:
@@ -718,7 +724,7 @@ func _short_of(beats: CombatRoundBeats, cost: int) -> String:
 		# TRANSLATORS: a battle button greyed because the player gave the round's beats up (收势).
 		return TranslationServer.translate("已收势")
 	# TRANSLATORS: a battle button greyed because the move or action costs more beats than the player has left this round.
-	return TranslationServer.translate("手不够")
+	return TranslationServer.translate("拍不够")
 
 
 ## 战斗拍数 B: the player's order outside the moves — a perform, exert, item or flight run
@@ -1238,7 +1244,14 @@ static func _tag_of(set: CombatActionSet, action_id: StringName) -> StringName:
 	return &""
 
 
-## The target an NPC's line reads: its current one, or the first it may take.
+## Before the first opportunity assigns a target, the panel can already show where
+## the player's ordinary blow would go. No target change, event or draw.
+func player_blow_target(bindings: Array[CombatSliceCharacterBinding]) -> StringName:
+	var actor: CombatSliceCharacterBinding = _find_binding(bindings, _player_id)
+	return &"" if actor == null else _target_of(actor, bindings)
+
+
+## The current target, or the first one the actor may take.
 func _target_of(actor: CombatSliceCharacterBinding, bindings: Array[CombatSliceCharacterBinding]) -> StringName:
 	var target_id: StringName = _encounter.current_target_for(actor.character_id)
 	if target_id.is_empty() or not _target_is_currently_eligible(actor, target_id, bindings):
@@ -1389,6 +1402,11 @@ func _note_interrupts(blows: Array, feint: bool) -> void:
 
 func player_tactics() -> CombatTacticalRuntime:
 	return _tactical
+
+
+## The fighter issuing orders. This may be neither the initiator nor the first participant.
+func player_id() -> StringName:
+	return _player_id
 
 
 ## NPCs' npc.c chat() in the fight, configured once before the first advance.
@@ -1777,6 +1795,11 @@ func _begin_round(bindings: Array[CombatSliceCharacterBinding]) -> void:
 	_yield_pending = false
 
 
+## The order for the strip. Recruits arriving mid-round enter the next round's order.
+func beat_order() -> Array[StringName]:
+	return _round_order.duplicate() if _round_running else _beat_order()
+
+
 ## The fighters' order for the round: combatd.c's participant order; interleaved, the
 ## player first.
 func _beat_order() -> Array[StringName]:
@@ -2031,7 +2054,7 @@ func _hold_beat(
 		_player_choice = &""
 		_player_choice_tag = &""
 	# TRANSLATORS: the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.
-	var event: CombatSchedulerEvent = _note_event(actor.character_id, TranslationServer.translate("$N手按刀柄，这一手按着不出。"), ColoredLine.HIC)
+	var event: CombatSchedulerEvent = _note_event(actor.character_id, TranslationServer.translate("$N手按刀柄，这一拍按着不出。"), ColoredLine.HIC)
 	_emit(event)
 	if boundary != null and not _inspect(boundary, bindings, event):
 		return false
@@ -2254,7 +2277,7 @@ func _note_heavy(attacker_id: StringName, victim_id: StringName, move: CombatAct
 			victim.busy.start_busy(_beat_rules.stagger_beats)
 			_staggered[victim_id] = true
 			# TRANSLATORS: a 重 move landed and threw its victim off balance: $N the one hit, who loses their next beat (手).
-			_emit(_note_event(victim_id, TranslationServer.translate("$N被震得失衡，丢了一手！"), ColoredLine.HIR))
+			_emit(_note_event(victim_id, TranslationServer.translate("$N被震得失衡，丢了一拍！"), ColoredLine.HIR))
 	elif outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY] and _beat_rules.exposed_percent > 0:
 		var attacker: CombatSliceCharacterBinding = _find_binding(bindings, attacker_id)
 		if attacker != null and attacker.life_status == CombatSliceLifeStatus.Value.ACTIVE:
@@ -2321,13 +2344,13 @@ func _tide_met(target_id: StringName, landed: bool, bindings: Array[CombatSliceC
 				_tide_came[target_id] = _rounds_completed
 				_held_hand_at[target_id] = _rounds_completed
 				# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
-				_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一手到了。"), ColoredLine.HIC))
+				_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一拍到了。"), ColoredLine.HIC))
 			return
 		# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed, but its user already won a move this round (one a round at most): $N the one who used it; the move they held comes next round.
-		_emit(_note_event(target_id, TranslationServer.translate("潮落了空，可$N这一回合已多过一手，按着的那一手留到下一回合。"), ColoredLine.HIC))
+		_emit(_note_event(target_id, TranslationServer.translate("潮落了空，可$N这一回合已多过一拍，按着的那一拍留到下一回合。"), ColoredLine.HIC))
 		return
 	# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that landed: $N the one who used it; the move they held comes next round, as a plain hold's.
-	_emit(_note_event(target_id, TranslationServer.translate("$N挨了这一下，按着的那一手留到下一回合。"), ColoredLine.HIR))
+	_emit(_note_event(target_id, TranslationServer.translate("$N挨了这一下，按着的那一拍留到下一回合。"), ColoredLine.HIR))
 
 
 ## 师娘彩蛋 番坊 G2: a round ran out with one still in 「待潮」 (no blow came at them): the hold
@@ -2375,7 +2398,7 @@ func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, b
 		return false
 	_earned_counts[actor.character_id] = _earned_counts.get(actor.character_id, 0) + 1
 	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
-	var line: String = TranslationServer.translate("$N抢得一手（{label}）！").format({"label": skeleton.label()})
+	var line: String = TranslationServer.translate("$N抢得一拍（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
 	return true
 
