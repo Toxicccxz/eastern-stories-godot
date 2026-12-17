@@ -8983,13 +8983,13 @@ msgstr ""
 msgid "你出{mine}，对上他的{theirs} · {verdict}"
 msgstr ""
 
-#. the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
+#. in the target's seal: the guard stance instead of a move.
 #: presentation/battle/battle_action_panel.gd presentation/battle/battle_beat_stamps.gd presentation/battle/battle_counter_ring.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/map/world_map_watches.gd ui/world/map_page.gd
 msgid "？"
 msgstr ""
 
 #. the battle strip: the target holds 守势 (the guard stance) instead of a move, as its card's seal says.
-#. the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
+#. in the target's seal: the guard stance instead of a move.
 #. guarded name
 #: presentation/battle/battle_action_panel.gd presentation/battle/battle_counter_ring.gd data/common/combat_styles.json
 msgid "守势"

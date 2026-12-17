@@ -1437,8 +1437,8 @@ func _fit_cards() -> void:
 		_panel_shown[side] = card.participant_id()
 		var key: String = "mine" if side == 0 else "theirs"
 		var picture: Texture2D = _portrait_of(card.participant_id(), side == 1)
-		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "4f8f78"))), Color(String(sides.get("name_" + key, "9fdcc4"))))
 		card.custom_minimum_size = Vector2(width, 0)
+		card.set_panel(style, side, picture, _portrait_size(width) if picture != null else Vector2.ZERO, Color(String(sides.get(key, "4f8f78"))), Color(String(sides.get("name_" + key, "9fdcc4"))))
 		if fresh and not _opening_pending and not opening.running():
 			card.unfurl(BattlePace.real_seconds(PANEL_UNFURL_SECONDS))
 	for slot: Control in _flank_slots:
@@ -2447,7 +2447,7 @@ func _tool_button(tag: String, parent: Control, handler: Callable) -> Button:
 	button.name = tag
 	button.theme_type_variation = &"ChipButton"
 	button.focus_mode = Control.FOCUS_CLICK
-	button.clip_text = true
+	# The compact sizes are floors. Let the button reserve the translated word and both rims.
 	button.custom_minimum_size.y = STRIP_ROW_HEIGHT
 	button.add_theme_font_size_override("font_size", GameTheme.text_size(14))
 	BattleMovePlaque.dress_plain(button)
