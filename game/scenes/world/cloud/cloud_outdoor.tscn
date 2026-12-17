@@ -1099,7 +1099,7 @@ metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(984, 1064)
-metadata/look = {"kind": "pole_banner", "text": "封山剑派北宗", "cloth": "f1e6d2", "letters": "b54562", "trim": "b54562", "height": 7.2, "length": 4.5, "present": {"mark": "跟了本宗"}}
+metadata/look = {"kind": "pole_banner", "occludes": true, "text": "封山剑派北宗", "cloth": "f1e6d2", "letters": "b54562", "trim": "b54562", "height": 7.2, "length": 4.5, "present": {"mark": "跟了本宗"}}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
