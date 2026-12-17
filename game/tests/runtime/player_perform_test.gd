@@ -73,7 +73,7 @@ func _test_content() -> void:
 	_check(labels == [
 		"「封」字诀", "「逐」字诀", "「缺」字诀", "「点」字诀", "「听雨」", "「夜雨」", "「玄羽乱舞」",
 		"「长亭送人远」", "「回锋」", "「藏锋」", "「孤灯照人眠」", "「解缆」", "「系缆」",
-		"「展翼」", "「待潮」", "「待月」", "「敛翼」", "「息云」", "「留云」",
+		"「展翼」", "「待潮」", "「待月」", "「敛翼」", "「息云」", "「留云」", "「收雪」", "「牵丝」",
 	], "registered perform names in battle order: " + str(labels))
 	# ES2 only describes 「点」字诀 (no file); the game wrote one, taught in 封山's line (DECISIONS「点字诀」).
 	_check(SpecialFunctions.perform(&"powerfocus") is PowerfocusPerform and not SpecialFunctions.perform(&"powerfocus").number_keys.is_empty(), "「点」字诀 (powerfocus) is the game's own file, its numbers in skills.json")

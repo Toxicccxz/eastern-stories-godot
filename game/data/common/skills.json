@@ -1245,6 +1245,16 @@
 				"whip"
 			],
 			"legacy_source": "daemon/skill/snowwhip.c",
+			"perform": ["gather_snow", "draw_silk"],
+			"perform_rules": {
+				"gather_snow": {
+					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }] },
+					"numbers": { "force": 15, "open_percent": 20 }
+				},
+				"draw_silk": {
+					"when": { "mark": "学了牵丝" }
+				}
+			},
 			"practice": {
 				"kee": 30,
 				"force": 5,
