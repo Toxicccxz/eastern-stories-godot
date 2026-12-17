@@ -333,7 +333,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	holding.add_child(ui.inventory_panel)
 	ui.loot_panel = load("res://scenes/ui/oldpine_loot_panel.tscn").instantiate() as OldPineLootPanel
 	holding.add_child(ui.loot_panel)
-	ui.confirm_prompt = ConfirmPrompt.new()
+	ui.confirm_prompt = QuestionSlip.new()
 	holding.add_child(ui.confirm_prompt)
 	ui.steal_panel = StealPanel.new()
 	holding.add_child(ui.steal_panel)
@@ -432,7 +432,9 @@ func _apply_frame_width() -> void:
 	if _panel_metrics != null:
 		var area: Vector2 = _panel_area.size
 		_frame_layout.fixed_size = Vector2.ZERO if _host == null else Vector2(maxf(area.x * HOST_SHARE.x, HOST_MIN.x), maxf(area.y * HOST_SHARE.y, HOST_MIN.y))
-		if _frame_content == room:
+		if _frame_content is QuestionSlip:
+			_frame_layout.apply(_panel_metrics, _panel_area, true, (_frame_content as QuestionSlip).fit(_panel_area))
+		elif _frame_content == room:
 			_frame_layout.apply(_panel_metrics, room.bounds(_panel_area, bar.get_rect(), _panel_metrics.touch_sized()))
 		else:
 			_frame_layout.apply(_panel_metrics, _panel_area, true, FRAME_WIDTH)
@@ -515,6 +517,10 @@ func open_panel(title: String, content: Control, valid: Callable = Callable()) -
 	set_badge("", -1)
 	set_title(title)
 	close_button.text = "关闭"
+	if content is QuestionSlip:
+		(content as QuestionSlip).unfold(frame, title)
+		_frame_layout.scroll.scroll_vertical = 0
+		_apply_frame_width()
 	frame.show()
 	barrier.show()
 	_dress_frame()
@@ -530,9 +536,9 @@ func open_panel(title: String, content: Control, valid: Callable = Callable()) -
 	focus_content()
 
 
-## The interaction popup and the observation note supply their own paper and heading.
+## The popup, observation note and standalone questions supply their own paper and heading.
 func _dress_frame() -> void:
-	var bare: bool = _host != null or _frame_content == room
+	var bare: bool = _host != null or _frame_content == room or _frame_content is QuestionSlip
 	frame.theme_type_variation = &"BarePanel" if bare else &"MenuWindow"
 	_heading_row.visible = not bare
 	_heading_rule.visible = not bare
@@ -540,7 +546,9 @@ func _dress_frame() -> void:
 
 
 func _shade_note() -> void:
-	if _frame_content == room:
+	if _frame_content is QuestionSlip:
+		barrier.draw_rect(Rect2(Vector2.ZERO, barrier.size), Color("190f09", 0.49))
+	elif _frame_content == room:
 		barrier.draw_rect(Rect2(Vector2.ZERO, barrier.size), Color("1a1009", 0.14))
 
 
@@ -671,6 +679,8 @@ func close_frame(restore: bool = true) -> void:
 	_return_parent = null
 	_valid = Callable()
 	frame.hide()
+	if content is QuestionSlip:
+		(content as QuestionSlip).stop()
 	barrier.hide()
 	set_badge("", -1)
 	close_button.text = "关闭"
@@ -680,7 +690,7 @@ func close_frame(restore: bool = true) -> void:
 		if is_instance_valid(destination):
 			content.reparent(destination, false)
 	_dress_frame()
-	if hosted or content == room:
+	if hosted or content == room or content is QuestionSlip:
 		_apply_frame_width()
 	ui.quarantine_movement()
 	if restore and not FocusNav.give(back):

@@ -50371,3 +50371,6 @@ msgstr "이전"
 
 msgid "下一页"
 msgstr "다음"
+
+msgid "慎"
+msgstr "慎"
