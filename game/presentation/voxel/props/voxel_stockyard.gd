@@ -36,9 +36,19 @@ static func rampart(s: Shapes, root: Node3D, w: float, d: float, h: float, data:
 			s.box(root,part-Vector3.UP*wear*0.5,Vector3(run,rise-wear,depth),shade.to_html(false))
 			if j==lifts-1:
 				s.box(root,part+Vector3.UP*(rise*0.5-wear+0.035),Vector3(run,0.07,depth+0.035),shade.lightened(0.12).to_html(false))
+				if data.has("weed_colors") and vary.randf()<0.74:
+					var grass: Array = data["weed_colors"]
+					var tuft := part+Vector3(run*vary.randf_range(-0.28,0.28),rise*0.5-wear+0.057,depth*vary.randf_range(-0.36,0.36))
+					for sprig: int in 9:
+						var length_y := vary.randf_range(0.11,0.47)
+						var leaf := tuft+Vector3(vary.randf_range(-0.25,0.25),0.4*length_y,vary.randf_range(-0.15,0.15))
+						s.tilted_box(root,leaf,Vector3(0.05,length_y,0.065),grass[vary.randi_range(0,grass.size()-1)],Vector3(0,0,vary.randf_range(-0.71,0.71)))
 			for side: float in [-1.0,1.0]:
 				var face := part+Vector3.BACK*side*depth*0.5
 				if j==0:
+					if data.has("damp"):
+						var sand := Color(String(data["damp"]["color"]))
+						s.box(root,face,Vector3(run,rise*0.89,0.023),clay.lerp(sand,0.49).to_html(false))
 					var blocks := maxi(1,roundi(run/0.5))
 					var pitch := run/blocks
 					for i: int in blocks:
@@ -50,6 +60,10 @@ static func rampart(s: Shapes, root: Node3D, w: float, d: float, h: float, data:
 						s.box(root,at,Vector3(run*vary.randf_range(0.04,0.28),0.051,0.038),shade.darkened(vary.randf_range(-0.12,0.21)).to_html(false))
 					if j%3==1:
 						s.box(root,face-Vector3.UP*0.064,Vector3(0.106,0.078,0.032),"603929")
+					if data.has("cracks") and vary.randf() < float(data["cracks"]):
+						for step: int in 4:
+							var at := face+Vector3(0.037*(step%3),rise*(step-1.5)*0.25,0)
+							s.box(root,at,Vector3(0.05,rise*0.26,0.046),shade.darkened(0.44).to_html(false))
 			x += run
 	var count := maxi(1,roundi(length/3.1))
 	for i: int in count:

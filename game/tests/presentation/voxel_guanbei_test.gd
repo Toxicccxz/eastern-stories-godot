@@ -128,20 +128,24 @@ func _check_gorge(tree: SceneTree, map: WorldMapController) -> void:
 func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
-	for kind: String in ["camel", "notice_post", "cart", "haystack", "stone_blocks", "banner", "animal_hide", "drying_rack", "whetstone", "firewood", "far_peak"]:
+	for kind: String in ["camel", "notice_post", "cart", "haystack", "stone_blocks", "banner", "animal_hide", "drying_rack", "anvil", "firewood", "far_peak"]:
 		_check(kind in kinds, "the city has its %s" % kind)
 	_check(kinds.count("camel") == 2 and kinds.count("banner") >= 4, "two camels kneeling in the yard, banners on the gate and the 王府")
 	var earth: int = 0
-	var thatch: int = 0
+	var roofs: Dictionary[String, String] = {}
 	var palace_door: bool = false
 	var signs: Array[String] = []
 	for building: Dictionary in view.layout.get("buildings", []):
 		earth += 1 if building.get("construction", "") == "earth" else 0
-		thatch += 1 if building.get("roof_tiles", "") == "thatch" else 0
 		palace_door = palace_door or "guanbei.palace_front.north" in building.get("portals", [])
 		if building.has("signboard"):
-			signs.append(String(building["signboard"]["text"]))
-	_check(earth >= 7 and thatch == 3 and palace_door and signs == ["铁", "皮货", "马具"], "walls and tower of rammed earth, three thatched shopfronts with their signs, the 王府's gate with its way in (关北 B): %d %d %s" % [earth, thatch, signs])
+			var sign_text := String(building["signboard"]["text"])
+			signs.append(sign_text)
+			if building.get("stepped_tiles", false):
+				roofs[sign_text] = String(building.get("roof_tiles", ""))
+	_check(earth >= 7 and palace_door and signs == ["铁", "皮货", "马具", "槐阳王府"], "earth walls, three shop signs and the palace gate: %s" % [signs])
+	_check(roofs == {"铁":"iron_sheet", "皮货":"bark", "马具":"felt", "槐阳王府":"glazed_pan"}, "distinct stepped roofs for the three trades and the palace")
+	_check_caravan(view, map)
 	_check(view.geometry.cliffs == null, "no cliffs in the town")
 	# The street 320 wide (two bodies abreast with room to spare) from the gate yard to the 王府.
 	var narrow: Array[String] = []
@@ -199,6 +203,58 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right on the street from the %s side" % ("left" if left else "right"))
 		_check(map.place_player(&"guanbei.street", start), "back on the street")
 		await _frames(tree, 2)
+
+
+func _check_caravan(view: WorldVoxelView, map: WorldMapController) -> void:
+	var drums := 0
+	var saddles := 0
+	for look: Dictionary in _looks(map):
+		drums += 1 if look.kind == "stone_blocks" and look.get("drum", false) else 0
+		saddles += (look.get("saddles", []) as Array).size()
+	_check(drums == 2 and saddles == 3, "stone drums guard the door, three saddles line the street")
+	_check(view.geometry.find_children("Fleece*", "Node3D", true, false).size() == 2, "a pair of pelts on the rack")
+	var packer := view.geometry.find_child("CartPacker", true, false) as Node3D
+	_check(packer != null, "a trader working in the cart")
+	if packer != null:
+		var air := view.geometry.ambience
+		var saved := air.night
+		air.night = 1.0
+		packer.call("_process", 0.0)
+		_check(not packer.visible, "the trader has finished for the night")
+		air.night = saved
+		packer.call("_process", 0.0)
+	var irons := view.geometry.trade_props.irons
+	_check(irons.size() == 1, "the smith's anvil carries the hot shoe")
+	if irons.is_empty():
+		return
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
+	var worker := Person.new()
+	worker.configure({"prop":"hammer"})
+	worker.activity("hammer", "stand")
+	worker.irons = irons
+	view.geometry.add_child(worker)
+	var shoe := irons[0]
+	worker.global_position = shoe.global_position + Vector3(0.32,-1.04,-1.6)
+	shoe._process(1.0)
+	worker._forge(0.5)
+	worker._forge(0.68)
+	_check(shoe.is_processing(), "a downstroke on the shoe scatters scale")
+	shoe._process(1.0)
+	worker._forge(0.5)
+	worker.working = false
+	worker._process(0.03)
+	worker.working = true
+	worker._forge(0.68)
+	_check(not shoe.is_processing(), "turning to greet the player cancels a pending blow")
+	worker.position.z -= 3.0
+	worker._forge(0.5)
+	worker._forge(0.68)
+	_check(not shoe.is_processing(), "a hammer out of reach cannot strike")
+	worker.take_guard("hammer")
+	worker._process(0.1)
+	var edge := worker.strike_edge()
+	_check(edge.size() == 3 and edge[0] == worker._sledge and (edge[2] as Vector3).y < -1.0, "combat trails follow the actual sledge head")
+	worker.free()
 
 
 ## The 马市: the pen's rails and ponies, the tethered pair, the camel pen, the 酒肆's wine flag.

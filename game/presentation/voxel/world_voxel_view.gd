@@ -1666,6 +1666,8 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		var life: NpcLifeBook.Entry = null if npc_life == null else NpcLifeBook.entry(NpcDefinition.unnamed_id(npc_life.definition().definition_id))
 		if life != null:
 			(model as Person).activity(life.gesture, life.pose)
+			if life.gesture == "hammer":
+				(model as Person).irons = geometry.trade_props.irons
 		actor.add_child(model)
 		if layout.get("detailed_people", false):
 			(model as Person).set_detail(true)
