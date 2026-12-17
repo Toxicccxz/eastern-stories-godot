@@ -246,7 +246,7 @@ func _canopy(width: float, depth: float, tint: Color, trim: String, drop: float,
 	root.add_child(lamp)
 
 ## Paper over ribs, brass hoops and a tassel. Sway about the hook, not the middle.
-static func silk(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, hook: Vector3, paper: String, size: float) -> void:
+static func silk(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, hook: Vector3, paper: String, size: float, lined: bool = false) -> void:
 	var lantern := Node3D.new()
 	lantern.position = hook
 	lantern.scale = Vector3.ONE*size
@@ -258,7 +258,10 @@ static func silk(shapes: Shapes, parent: Node3D, ambience: VoxelAmbience, hook: 
 	for j: int in 5:
 		var r: float = 0.38-0.024*(j-2)*(j-2)
 		var cover := paper
-		if paper.ends_with(":glow") and j > 0 and j < 4:
+		if lined and j > 0 and j < 4:
+			# Dyed hoops, one translucent band using the street lamps' shared amber.
+			cover = "ffb858" if j == 2 else dye.lerp(Color("ff922e"),0.65).to_html(false)
+		elif paper.ends_with(":glow") and j > 0 and j < 4:
 			cover = dye.lerp(Color("fff2a1"),0.85 if j == 2 else 0.49).to_html(false)+":glow"
 		shapes.box(lantern,Vector3(0,-0.255-j*0.082,0),Vector3(r,0.081,r),cover)
 	for side: float in [-1.0,1.0]:

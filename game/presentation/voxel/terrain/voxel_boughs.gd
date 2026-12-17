@@ -54,7 +54,7 @@ func build(root: Node3D, species: String, variant: int, palette: Array, breeze: 
 		tips.append(tip)
 	_flush(root, Vector3.ZERO)
 	for i: int in tips.size():
-		_spray(tips[i], FORKS[i].w, (tips[i].y - 4.2) * 0.45, species in ["peach", "apricot", "plum", "crabapple"])
+		_spray(tips[i], FORKS[i].w, (tips[i].y - 4.2) * 0.45, species in ["blossom", "peach", "apricot", "plum", "crabapple"])
 		var fan := _flush(root, tips[i] - Vector3.UP)
 		# Only the masses of leaves cast into each nearby lantern's shadow
 		# atlas. The tiny lit tips need no pass of their own.

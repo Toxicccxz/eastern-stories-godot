@@ -15,6 +15,7 @@ const Waterside = preload("res://presentation/voxel/props/voxel_waterside.gd")
 const Garden = preload("res://presentation/voxel/props/voxel_garden.gd")
 const Household = preload("res://presentation/voxel/props/voxel_household.gd")
 const Critter = preload("res://presentation/voxel/actors/voxel_critter.gd")
+const PetalDrift = preload("res://presentation/voxel/terrain/voxel_petal_drift.gd")
 const UNIT: float = 32.0
 ## Kinds hung overhead, between the camera and whoever walks beneath (a lantern over a shop's
 ## counter covered the head of the player standing there to trade, owner 2026-11-11): they open
@@ -35,6 +36,7 @@ var indoor: bool = false
 var foliage: VoxelFoliage
 ## 落叶 (DECISIONS「风与落叶」): the leaves the wind takes from the map's trees; null where nothing grows.
 var leaf_fall: VoxelLeafFall
+var drifts: PetalDrift
 var meadow := FastNoiseLite.new()
 var flora: Dictionary = {}
 ## flora `zones`: zone id -> overrides (grown by `margin` px) where a place shades into the
@@ -258,6 +260,10 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		add_child(foliage)
 		leaf_fall = VoxelLeafFall.new()
 		add_child(leaf_fall)
+		if flora.has("petal_drifts"):
+			drifts = PetalDrift.new()
+			drifts.scatter(flora["petal_drifts"])
+			add_child(drifts)
 	for building: Dictionary in layout.get("buildings", []):
 		var a: Array = building["rect"]
 		footprints.append(Rect2(Vector2(a[0],a[1]), Vector2(a[2]-a[0],a[3]-a[1])))

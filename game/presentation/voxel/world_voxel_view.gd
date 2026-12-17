@@ -352,6 +352,9 @@ func _sync_wind(delta: float) -> void:
 			geometry.foliage.material.set_shader_parameter("gust_dir", wind.direction)
 	if geometry.leaf_fall != null and GameContent.catalog().pacing().feel.world_fx_seconds > 0.0:
 		geometry.leaf_fall.advance(delta, wind, _target)
+		if geometry.drifts != null:
+			var foot := VoxelMapGeometry.point(map.player_body.global_position)
+			geometry.drifts.advance(delta, foot, wind, geometry.wet.amount if geometry.wet != null else 0.0)
 
 ## The frame the view holds the light at (a held one, else the layout's `hold`), "" when it
 ## follows the hour; the sounds go with the picture.
