@@ -400,39 +400,50 @@ func _channel_cover(cell: Vector2i, side: Vector2i, colors: Array) -> void:
 		shapes.box(parent,p+across*0.044,across*0.048+along*0.21+Vector3.UP*0.035,colors[3])
 
 
-## Narrow, square-cut paving. Chip the corner back in steps and expose the
-## bed at an old break. No sloped or rounded pieces in the walking surface.
+## Stepped stone ends reveal the joint bed. Vary the two ends independently
+## and let each course settle without rotating any of the blocks.
 func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> void:
 	var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
-	var long_x := size.x>=size.z
-	var axis := Vector3.RIGHT if long_x else Vector3.BACK
-	var cross_axis := Vector3.BACK if long_x else Vector3.RIGHT
+	var axis := Vector3.RIGHT if size.x>=size.z else Vector3.BACK
+	var across := Vector3.BACK if size.x>=size.z else Vector3.RIGHT
 	var length := size.dot(axis)
-	var width := size.dot(cross_axis)
-	var face := p+Vector3.UP*(0.032+0.006*(mark%4))
-	var centre := face-Vector3.UP*size.y*0.5
-	var end := axis if mark&8 else -axis
-	var side := cross_axis if mark&16 else -cross_axis
-	if mark%100<float(style.get("broken",0.14))*100:
-		var split := length*(0.33+0.07*((mark/100)%5))
-		shapes.box(parent,centre-end*(length-split)*0.5,size-axis*(length-split+0.016),tint)
-		shapes.box(parent,centre+end*split*0.5-Vector3.UP*0.016,size-axis*(split+0.016),Color(tint).darkened(0.1).to_html(false))
-	elif mark%3==0:
-		var chip := 0.0625*(1+(mark/32)%3)
-		shapes.box(parent,centre-end*chip*0.5,size-axis*chip,tint)
-		var toe := centre+end*(length-chip)*0.5
-		shapes.box(parent,toe-side*0.0625,axis*chip+cross_axis*(width-0.125)+Vector3.UP*size.y,tint)
-		shapes.box(parent,toe+side*(width-0.125)*0.5-Vector3.UP*0.025,axis*chip+cross_axis*0.125+Vector3.UP*size.y,String(style.get("bed","6f6c5e")))
-	else:
-		shapes.box(parent,centre,size,tint)
-		if mark%5<2:
-			# A pale arris left by the mason's chisel.
-			shapes.box(parent,face+side*(width*0.5-0.024),axis*length*0.56+cross_axis*0.042+Vector3.UP*0.008,Color(tint).lightened(0.11).to_html(false))
+	var width := size.dot(across)
+	var top := 0.021+0.012*(mark%6)
+	var face := p+Vector3.UP*top+axis*((mark>>7)%3-1)*0.012
+	var pitch := minf(width*0.108,0.0625)
+	var left := pitch*(1+((mark>>6)%3))
+	var right := pitch*(1+((mark>>9)%3))
+	var centre := face-Vector3.UP*size.y*0.5+axis*((left-right)*0.5)
+	shapes.box(parent,centre,size-axis*(left+right),tint)
+	for end: int in 2:
+		var sign_x := 2*end-1
+		var bits := mark>>(11+end*9)
+		var cut := left if end==0 else right
+		var near := pitch*(bits%3)
+		var far := pitch*((bits>>3)%3)
+		var lip := minf(pitch,cut)
+		var edge := face+axis*sign_x*(length*0.5-cut)-Vector3.UP*size.y*0.5
+		if cut>lip:
+			var at := edge+axis*sign_x*(cut-lip)*0.5+across*(near-far)*0.5
+			shapes.box(parent,at,axis*(cut-lip)+across*(width-near-far)+Vector3.UP*size.y,tint)
+		near += pitch*((bits>>6)%2)
+		far += pitch
+		var toe := edge+axis*sign_x*(cut-lip*0.5)+across*(near-far)*0.5
+		var worn := 0.009+0.01*((bits>>7)%3)
+		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,Color(tint).darkened(0.085).to_html(false))
+	var side := across if mark&32 else -across
+	if mark%100<float(style.get("broken",0.11))*100:
+		# A short, turned fissure from one edge.
+		var start := face+side*width*0.5+axis*(left-right)*0.5
+		var crack := String(style.get("crack","5e6968"))
+		shapes.box(parent,start-side*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
+		shapes.box(parent,start-side*(pitch*2+0.012)+axis*pitch*0.5,axis*(pitch+0.024)+across*0.024+Vector3.UP*0.009,crack)
+		shapes.box(parent,start-side*(pitch*3+0.024)+axis*pitch,axis*0.024+across*2*pitch+Vector3.UP*0.009,crack)
 	if style.has("moss") and mark%997<float(style.get("moss_chance",0.1))*997:
-		var joint := face-side*width*0.5-Vector3.UP*0.01
-		shapes.box(parent,joint,axis*length*0.43+cross_axis*0.054+Vector3.UP*0.032,style["moss"])
-		if foliage != null and mark%3==0:
-			foliage.plant(joint,0,0.24,float(mark%13)*0.5)
+		var joint := face-side*width*0.5-Vector3.UP*0.032
+		shapes.box(parent,joint,axis*length*0.31+across*0.044+Vector3.UP*0.052,style["moss"])
+		if foliage != null and mark%3!=0:
+			foliage.plant(joint,0,0.2+0.03*(mark%6),float(mark%13)*0.5)
 
 func _free(start: Vector2i, across: int, deep: int, stretch: Dictionary[Vector2i,bool], painted: Dictionary[Vector2i,bool]) -> bool:
 	for y: int in deep:
@@ -821,6 +832,8 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 	if packed:
 		shoulder = _shoulder(cell,cells)
 		_packed_earth(cell,colors,shoulder)
+		if shoulder==1.0 and not style.get("verge",[]).is_empty():
+			_turf_edge(cell,cells,style["verge"],colors)
 	else:
 		var depth := 0.06
 		if style.get("loess",false) or style.get("limestone",false):
@@ -871,6 +884,32 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 				var face := Vector3(1 if mark&8 else -1,0,1 if mark&16 else -1)
 				var fleck := clampi(index+(1 if mark&32 else -1),0,colors.size()-1)
 				shapes.box(parent,p+face*0.0625+Vector3.UP*top,Vector3(0.125,0.025,0.125),colors[fleck])
+
+
+## Broken turf beside packed soil. Follow the real grass boundary, never
+## extend over a doorway or take draws from the map's scatter sequence.
+func _turf_edge(cell: Vector2i, cells: Dictionary[Vector2i,String], turf: Array, earth: Array) -> void:
+	for side: Vector2i in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+		var neighbor := cell+side*16
+		if cells.get(neighbor,"") not in GRASS or covered(neighbor):
+			continue
+		var outward := Vector3(side.x,0,side.y)
+		var along := Vector3(-side.y,0,side.x)
+		var rim := _point(cell)+outward*0.25
+		for i: int in 4:
+			var p := rim+along*((i-1.5)*0.125)
+			var mark := Shapes.place_seed(roundi(p.x*32),roundi(p.z*32))
+			var growth := noise.get_noise_2d(p.x*64,p.z*64)
+			var reach := clampi(roundi(growth*5)+mark%3-1,-4,4)
+			var offset := 0.0625*reach
+			var width := 0.125+absf(offset)
+			var tint: String = turf[(mark>>6)%turf.size()] if reach<=0 else earth[(mark>>6)%mini(2,earth.size())]
+			var at := p+outward*(offset*0.5)
+			# Crossed corners of a bend cannot share a coplanar top.
+			var lift := 0.023+0.009*absi(side.x)+0.003*(mark%3)
+			shapes.box(parent,at+Vector3.UP*lift,outward.abs()*width+along.abs()*0.125+Vector3.UP*0.066,tint)
+			if foliage!=null and mark%6==1:
+				foliage.plant(p+outward*(offset+0.0625),0,0.22+0.045*((mark>>7)%6),float(mark%13)*0.5)
 
 
 func _scree_stone(at: Vector3, size: Vector3, tint: String, packed: bool, shoulder: float) -> void:

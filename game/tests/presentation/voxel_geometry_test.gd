@@ -110,15 +110,20 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	var courses: Dictionary[Vector2i,bool] = {}
 	ground.slabs(Vector2i(40,40),square,courses,{"hewn":true,"drain":["2e4547","516362","677776","798941"]})
 	var hewn_boxes := true
+	var flag_heights: Dictionary = {}
 	var drip_cells: Array[Vector2i] = []
 	for entry: Dictionary in ground.shapes.batches.values():
 		hewn_boxes = hewn_boxes and entry["mesh"]==ground.shapes.cube
 		for pose: Transform3D in entry["transforms"]:
 			hewn_boxes = hewn_boxes and pose.basis==Basis.from_scale(pose.basis.get_scale())
+			if is_equal_approx(pose.basis.y.y,0.09):
+				flag_heights[roundi(pose.origin.y*1000)] = true
 			if entry["color"]=="2e4547":
 				drip_cells.append(Vector2i(roundi(pose.origin.x*32),roundi(pose.origin.z*32)))
 	if courses!=painted or not hewn_boxes or drip_cells.size()!=2 or not drip_cells.has(Vector2i(40,56)) or not drip_cells.has(Vector2i(72,24)):
 		failures.append("hewn flags and recessed drains fill the same floor in axis-aligned blocks: %s" % [drip_cells])
+	if flag_heights.size()<3:
+		failures.append("cut flagstones settle at different heights with worn ends below their faces")
 	# Switching from loose gravel to packed dirt must not move any later scenery.
 	var soil_levels: Dictionary = {}
 	var gravel_state: int = 0
@@ -141,6 +146,26 @@ func run_all(_tree: SceneTree) -> Dictionary:
 				soil_levels[roundi((pose.origin.y+pose.basis.y.y/2)*1000)] = true
 	if not all_boxes or soil_levels.size()<2:
 		failures.append("the dirt road and its chips use square faces with a stepped surface")
+	# A grass verge on one side, a blocked plot on the other. Adding the
+	# verge must neither cover that plot nor change later scenery.
+	var lane: Dictionary[Vector2i,String] = {Vector2i(40,56):"grass",Vector2i(56,56):"path",Vector2i(72,56):"grass"}
+	var road_cell := Vector2i(56,56)
+	var road_rng: int = 0
+	for verge: Array in [[],["5b7635"]]:
+		ground.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+		ground.rng.seed = 21
+		ground.scree(road_cell,ground._point(road_cell),["765433","9c8348"],0.0,{"packed":true,"verge":verge,"gravel":0.0,"stones":0.0},lane)
+		if verge.is_empty():
+			road_rng = ground.rng.state
+	var fringe: int = 0
+	var west_only := true
+	for entry: Dictionary in ground.shapes.batches.values():
+		for pose: Transform3D in entry["transforms"]:
+			if is_equal_approx(pose.basis.y.y,0.066):
+				fringe += 1
+				west_only = west_only and pose.origin.x<ground._point(road_cell).x and pose.basis==Basis.from_scale(pose.basis.get_scale())
+	if fringe==0 or not west_only or road_rng!=ground.rng.state:
+		failures.append("turf steps into the road only along open grass and preserves scenery draws")
 	ground.parent.free()
 	# Seams between road surfaces wander within two cells either side; a one-cell rut keeps its line.
 	var geometry := VoxelMapGeometry.new()
@@ -410,4 +435,4 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":36,"failures":failures}
+	return {"assertions":38,"failures":failures}

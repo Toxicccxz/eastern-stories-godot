@@ -106,10 +106,16 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(forms.size() >= 7, "tea houses, shops, homes and landing sheds have distinct silhouettes")
 	var street: Dictionary = view.geometry._ground_style(Vector2(1832, 2776), "street")
 	var bank: Dictionary = view.geometry._ground_style(Vector2(1800, 3080), "riverbank")
-	_check(street.get("hewn", false) and street.has("drain") and bank.get("hewn", false)
-		and street["lengths"] != bank["lengths"], "cut 青石 with eaves drains gives way to longer quay stones")
-	_check(view.geometry._ground_style(Vector2(1000, 216), "path").get("packed", false)
-		and view.geometry._ground_style(Vector2(3256, 2392), "path").get("packed", false), "packed earth on the ridge and between tea hedges")
+	var cross: Dictionary = view.geometry._ground_style(Vector2(1768, 2440), "street")
+	_check(street.get("hewn", false) and street.has("drain") and cross.get("hewn", false)
+		and street["lengths"][0] == 1 and street["lengths"][1] > street["depths"][1]
+		and cross["depths"][0] == 1 and cross["depths"][1] > cross["lengths"][1],
+		"short and long 青石 laid across the two streets, street %s, crossing %s" % [street, cross])
+	_check(bank.get("style", "") == "scree" and bank.get("packed", false), "the 青石道 opens onto a gravel strand at 泓水")
+	var ridge: Dictionary = view.geometry._ground_style(Vector2(1000, 216), "path")
+	var tea_path: Dictionary = view.geometry._ground_style(Vector2(3256, 2392), "path")
+	_check(ridge.get("packed", false) and tea_path.get("packed", false) and ridge.has("verge") and tea_path.has("verge")
+		and ridge["colors"] != tea_path["colors"], "separate banks of turf and earth on the ridge and between tea hedges")
 	_check(view.geometry.find_child("LocustCrown", true, false) != null, "the 古槐 spreads over the crossroad")
 	var racks: int = 0
 	var canopy: bool = false
