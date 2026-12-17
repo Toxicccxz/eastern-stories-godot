@@ -312,6 +312,12 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 	for at: Vector2i in stretch:
 		order.append(Vector2i(at.y,at.x))
 	order.sort()
+	if style.has("waterside_rail"):
+		# Only the banks over water get rails. Both approaches stay clear.
+		for at: Vector2i in stretch:
+			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+				if cells.get(at + side * 16, "") == "water":
+					_water_rail(at, side, cells, style["waterside_rail"])
 	# Reserve the narrow drip course before the larger flags span its cells.
 	if style.get("drain",[]).size()>=4:
 		for at: Vector2i in stretch:
@@ -325,6 +331,24 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 		var start := Vector2i(key.y,key.x)
 		if not painted.has(start):
 			_flag(start,stretch,painted,style)
+
+## Stone curbs and a cap rail on the water side of the last flag. A
+## post at each end, with intermediate posts clear of the end posts.
+func _water_rail(at: Vector2i, side: Vector2i, cells: Dictionary[Vector2i,String], stone: String) -> void:
+	var along := Vector2i(absi(side.y), absi(side.x))
+	var p := _point(at) + Vector3(side.x, 0, side.y) * 0.34
+	var run := Vector3(along.x, 0, along.y)
+	var base := Color(stone)
+	var cap := base.lightened(0.18).to_html(false)
+	shapes.box(parent, p - Vector3.UP * 0.12, Vector3(0.22, 0.47, 0.22) + run * 0.28, stone)
+	shapes.box(parent, p + Vector3.UP * 0.36, Vector3(0.12, 0.09, 0.12) + run * 0.38, cap)
+	var water := at + side * 16
+	var end: bool = cells.get(water + along * 16, "") != "water" or cells.get(water - along * 16, "") != "water"
+	var inside: bool = cells.get(water + along * 32, "") == "water" and cells.get(water - along * 32, "") == "water"
+	if end or (inside and (at.x * along.x + at.y * along.y) % 48 == 8):
+		shapes.box(parent, p + Vector3.UP * 0.26, Vector3(0.18, 0.56, 0.18), stone)
+		shapes.box(parent, p + Vector3.UP * 0.55, Vector3(0.25, 0.08, 0.25), cap)
+		shapes.box(parent, p + Vector3.UP * 0.64, Vector3(0.14, 0.12, 0.14), stone)
 
 ## One flag of an old pavement from `start` (its north-west cell), as long and deep as the cells
 ## left free allow.

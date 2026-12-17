@@ -217,6 +217,7 @@ var costume: Costume
 var _idle_offset: float = 0.0
 var _towel: Node3D
 var _dipper: Dipper
+var _broom: TwigBroom
 var _basket: Node3D
 var _sprig: Node3D
 
@@ -619,6 +620,13 @@ func _draw_prop(prop: String) -> void:
 			frame.add_child(_dipper.drops)
 			_dipper.drops.material_override = _s.material("8ec6d5:glow")
 		"hoe", "pick", "broom":
+			var leaves: Array = look.get("sweep_leaves", [])
+			if prop == "broom" and not leaves.is_empty():
+				_broom = TwigBroom.new()
+				hand.add_child(_broom)
+				_broom.position = grip
+				_broom.bind_twigs(_s, frame, leaves, wood, _hex("prop_color", "bd893a"))
+				return
 			# A long-handled tool hanging from the hand to the ground: its head forward (锄头, 镐)
 			# or a brush of twigs across (扫帚).
 			var reach: float = 0.95*_legs_k
@@ -784,6 +792,8 @@ func _process(delta: float) -> void:
 	if not stone.is_empty():
 		return
 	clock += delta
+	if _broom != null:
+		_broom.advance(delta, working and not walking and at_ease and not fighting and limp <= 0.0 and not sitting)
 	if _sledge != null:
 		_sledge.rotation.x = -1.17
 		_sledge.position.y = -0.45 * _torso_k
@@ -898,6 +908,70 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## A lazy side stroke, then a quick return above the ground. Loose leaves
+## hop off the leading edge and settle separately. Only the working pose
+## can start a stroke, so greeting a visitor never stirs a fresh handful.
+class TwigBroom extends Node3D:
+	var scatter := Node3D.new()
+	var elapsed := 0.0
+	var caught := false
+
+	func bind_twigs(s: Shapes, body: Node3D, colors: Array, handle: String, straw: String) -> void:
+		s.box(self, Vector3(0, -0.16, 0), Vector3(0.054, 1.03, 0.054), handle)
+		for i: int in range(-3, 4):
+			s.tilted_box(self, Vector3(i * 0.049, -0.78, 0), Vector3(0.061, 0.35, 0.088),
+				straw if i % 2 else "b58240", Vector3(0, 0, i * 0.099))
+		for y: float in [-0.625, -0.7]:
+			s.box(self, Vector3(0, y, 0), Vector3(0.29, 0.043, 0.105), "703c25")
+		scatter.name = "SweptLeaves"
+		body.add_child(scatter)
+		scatter.hide()
+		for i: int in 8:
+			var leaf := Node3D.new()
+			scatter.add_child(leaf)
+			s.box(leaf, Vector3.ZERO, Vector3(0.108, 0.024, 0.071), colors[i % colors.size()])
+
+	func advance(delta: float, active: bool) -> void:
+		if not active:
+			caught = false
+			rotation = Vector3(-0.84, 0, 0)
+			scatter.hide()
+			return
+		if not scatter.visible:
+			return
+		elapsed += delta
+		if elapsed >= 1.12:
+			scatter.hide()
+			return
+		for i: int in scatter.get_child_count():
+			var leaf := scatter.get_child(i) as Node3D
+			var t := clampf((elapsed - 0.017 * i) / (0.34 + 0.07 * (i % 4)), 0, 1)
+			var loft := 4.0 * t * (1.0 - t)
+			leaf.position = Vector3(-t * (0.26 + 0.08 * i), 0.044 + loft * (0.14 + i * 0.023), sin(i * 4.0) * (0.16 + 0.26 * t))
+			leaf.rotation = Vector3(loft * 1.38, i + t * 3.0, loft)
+			leaf.scale = Vector3.ONE * (1.0 - smoothstep(0.72, 1.12, elapsed))
+
+	func sweep(body: Node3D, hand: Node3D, t: float) -> void:
+		# Set the pitch from the current hand height. The brush skims
+		# the floor through the stroke, lifting clear on the way back.
+		var grip := body.transform * hand.transform * position
+		var pull := smoothstep(0.18, 0.56, t)
+		var lift := smoothstep(0.54, 0.69, t) - smoothstep(0.91, 1.0, t)
+		var drop := clampf((grip.y - 0.045 - 0.18 * lift) / 0.95, 0.0, 1.0)
+		var yaw := 0.59 - 1.15 * pull + 1.15 * smoothstep(0.68, 0.99, t)
+		var angle := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -acos(drop))
+		basis = (body.basis * hand.basis).inverse() * angle
+		if t < 0.31:
+			caught = true
+		elif caught and t < 0.49:
+			caught = false
+			scatter.position = grip + angle * Vector3(0, -0.95, 0)
+			scatter.position.y = 0.0
+			elapsed = 0.0
+			scatter.show()
+			advance(0.0, true)
 
 
 ## A gardener with a dipper tends the plants at each stop. Travel and attention
@@ -1109,6 +1183,13 @@ func _gesture(act: String, t: float) -> void:
 			arms[0].rotation.x = strike
 			arms[1].rotation.x = -0.75
 		"sweep":
+			if _broom != null:
+				var turn := smoothstep(0.18, 0.56, t) - smoothstep(0.68, 0.99, t)
+				torso.rotation = Vector3(0.06 + turn * 0.054, 0.14 - turn * 0.36, 0)
+				arms[0].rotation = Vector3(-0.64, 0, 0.42 - turn * 0.71)
+				arms[1].rotation = Vector3(-0.32, 0, -0.11)
+				_broom.sweep(torso, arms[0], t)
+				return
 			# Both hands low on the broom, swept side to side.
 			var side: float = sin(t*TAU)*0.35
 			arms[0].rotation.x = -0.45

@@ -1,90 +1,117 @@
 {
   "indoor": false,
-  "camera_size": 23,
+  "camera_size": 17.7,
   "note": "Inside the 山门 (front_yard.c, door.c, road1/2.c, drug_field.c, temple.c from outside, inner_yard.c, corridor.c, corridor1.c, tower.c): the training ground ringed with white poplars, the pile of bricks on its north side; the gate hall under gilt tiles, its jade plaque, the great door shut and the side doors open; the flagstone road between peonies to the golden 大雄宝殿 (four gilt dragons on its corners, gold bells under its eaves); the small stone path east to the herb garden laid out bed by bed; the garden west of the hall with its brook, little bridge, rockery and pavilion, 流云轩 north of it; the laurel walk to the 后殿; the walkway along the painted walls to the 香积厨; the two pagodas of the 塔林. Rich (修整得金碧辉煌) but old and used: the paving worn, the gilt dulled, the walls stained.",
-  "edge": {"minimum_margin": 32, "maximum_margin": 72, "depth": 3.0, "top": "4e6a3c", "bottom": "3a4034", "strata": ["6d7466", "777e6f", "636a5d"]},
+  "edge": {"minimum_margin": 86, "maximum_margin": 159, "depth": 2.9, "top": "405843", "bottom": "1a3433", "strata": ["516852", "51625f", "535949"]},
   "light": {
-    "carried": {"color": "ffd9a0", "range": 5.5, "attenuation": 1.2, "day": 0.0, "night": 0.6}
+    "ambient": {"dawn": "aab8d8", "day": "a5c3eb", "dusk": "a599c4", "night": "759bde", "midnight": "5279c1"},
+    "ambient_energy": {"dawn": 0.65, "day": 0.96, "dusk": 0.75, "night": 0.74, "midnight": 0.45},
+    "sun": {"dawn": "ffe7b7", "day": "ffe3af", "dusk": "ffa45e", "night": "a8d5ff", "midnight": "91beff"},
+    "sun_energy": {"dawn": 0.98, "day": 1.52, "dusk": 1.03, "night": 0.53, "midnight": 0.27},
+    "sun_angle": {"dawn": [-27, -63], "day": [-48, -37], "dusk": [-26, 45], "night": [-44, -60], "midnight": [-52, -39]},
+    "sky": {"dawn": "a0b8b0", "day": "8eb7bb", "dusk": "bd837a", "night": "253e51", "midnight": "10192e"},
+    "bloom": {"day": 0.8, "intensity": 1.24, "strength": 1.17, "threshold": 0.5, "bloom": 0.04},
+    "white": 3.34,
+    "lamp_glow": 1.33,
+    "window_glow": 1.25,
+    "carried": {"color": "ffd28b", "range": 5.5, "attenuation": 1.2, "day": 0.0, "night": 0.78},
+    "areas": [{"rect": [1280, 859, 1732, 1300], "fade": 220, "ambient": {"day": "b1d0ee", "dusk": "a2a0c2"}, "ambient_energy": {"day": 1.11, "dusk": 0.88}, "sun": {"day": "ffecb3"}, "sun_angle": {"day": [-58, -27]}}]
   },
   "ground": {
-    "street": {"style": "slabs", "lengths": [1, 3], "depths": [1, 2], "cracks": 0.1, "broken": 0.05, "sunk": 0.03, "tufts": 0.08, "stones": ["8a9490", "949d98", "7f8a86", "9aa29c", "86908a"], "worn": ["a8aea8", "a0a6a0"], "bed": "4a5048", "joint": 0.05, "mud": "7a7460", "crack": "646c66", "moss": "5d7a45", "moss_chance": 0.12, "note": "road1.c: 一条铺著青石板的大道"},
-    "path": {"style": "slabs", "lengths": [1, 2], "depths": [1, 1], "cracks": 0.12, "broken": 0.06, "sunk": 0.04, "tufts": 0.16, "stones": ["849088", "8e9a90", "7a8680", "96a098"], "worn": ["a0a8a0", "9aa29a"], "bed": "3e4a3a", "joint": 0.05, "mud": "6a6a52", "crack": "5a6662", "moss": "4f6e3a", "moss_chance": 0.25, "note": "road2.c: 一条青石板铺造的小径"},
-    "floor_yard": {"style": "scree", "colors": ["a89070", "b09878", "9c8668"], "gravel": 0.45, "stones": 0.05, "note": "front_yard.c: 寺前的空地, beaten hard by the monks' training"},
-    "floor_wood": {"style": "slabs", "lengths": [1, 1], "depths": [1, 1], "cracks": 0.08, "broken": 0.04, "sunk": 0.0, "tufts": 0.02, "stones": ["8e8a82", "98948a", "84807a", "a09c92"], "worn": ["a8a498", "aeaa9e"], "bed": "5a5a54", "joint": 0.05, "mud": "8a8270", "crack": "6a6a62", "moss": "5d7a45", "moss_chance": 0.05, "note": "corridor.c, corridor1.c: the walks of square tiles, worn pale"},
-    "grass": {"colors": ["4e6e3a", "58783f", "628246"]},
-    "boundary": {"colors": ["4a6838", "52703c", "5a7840"]}
+    "street": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.066, "broken": 0.03, "sunk": 0.003, "tufts": 0.015, "stones": ["879d9a", "748587", "718188", "6a7c81", "859395", "798e8c"], "worn": ["9faead", "a6b1ab"], "bed": "354646", "joint": 0.037, "mud": "736c58", "crack": "444d52", "moss": "516639", "moss_chance": 0.048, "note": "road1.c: 一条铺著青石板的大道"},
+    "path": {"style": "slabs", "lengths": [1, 3], "depths": [1, 1], "cracks": 0.066, "broken": 0.03, "sunk": 0.003, "tufts": 0.046, "stones": ["85978c", "7c8b84", "868c84", "7e8a81", "6a7773", "97a098"], "worn": ["abb1a2", "9fae9e"], "bed": "354646", "joint": 0.037, "mud": "736c58", "crack": "444d52", "moss": "516639", "moss_chance": 0.12, "note": "road2.c: 一条青石板铺造的小径"},
+    "floor_yard": {"style": "scree", "colors": ["7d5232", "90633f", "9e7049", "ac7955", "b98559", "c69065", "d0a479", "d5b38a"], "gravel": 0.19, "stones": 0.013, "note": "front_yard.c: 寺前的空地, beaten hard by the monks' training", "packed": true, "pebbles": ["b18a59", "daaf85", "956a43", "845930"]},
+    "floor_wood": {"style": "slabs", "lengths": [1, 2], "depths": [1, 1], "cracks": 0.066, "broken": 0.03, "sunk": 0.003, "tufts": 0.015, "stones": ["595855", "777473", "616060", "6c6a69", "736c68"], "worn": ["857a76", "918980"], "bed": "354646", "joint": 0.025, "mud": "736c58", "crack": "444d52", "moss": "516639", "moss_chance": 0.048, "note": "corridor.c, corridor1.c: the walks of square tiles, worn pale"},
+    "grass": {"colors": ["557533", "668638", "608237", "4c763d", "70923c"]},
+    "boundary": {"colors": ["4a6838", "52703c", "5a7840"]},
+    "bridge": {"style": "slabs", "lengths": [2, 4], "depths": [1, 1], "cracks": 0.066, "broken": 0.03, "sunk": 0.003, "tufts": 0.0, "stones": ["9e998e", "c9c3b0", "9e9c89"], "worn": ["abb1a2", "9fae9e"], "bed": "354646", "joint": 0.037, "mud": "736c58", "crack": "444d52", "moss": "516639", "moss_chance": 0.025, "note": "inner_yard.c: 石桥", "waterside_rail": "a49774"}
   },
-  "ground_tints": {
-    "bank": "4a6a38",
-    "mud": "8a7a5a",
-    "chips": ["b8b4a8", "c8c4b8", "a8a498"],
-    "dust": "c4b894",
-    "grit": "c0b8a0"
-  },
+  "ground_tints": {"bank": "4a6a38", "mud": "8a7a5a", "chips": ["8a927c", "a29d80", "aab29a"], "dust": "bdb487", "grit": "998979"},
   "wall_looks": [
-    {"rect": [928, 1696, 1232, 1920], "style": "boards", "colors": ["b8895a", "c49866", "aa7c50", "bc9060"], "grime": 0.2, "note": "door.c: the gate hall, all of 桧木 (temple.c: 这整座山烟寺都是由上好的桧木搭建而成)"}
+    {"rect": [928, 1696, 1232, 1920], "style": "boards", "colors": ["973925", "79281d", "912b1b", "852615"], "grime": 0.28, "note": "door.c: the gate hall, all of 桧木 (temple.c: 这整座山烟寺都是由上好的桧木搭建而成)"}
   ],
-  "water": {"life": {"fish": {"kind": "minnow"}, "pebbles": 0.7, "finds": {"kinds": ["coins", "turtle"], "every": 60, "max": 2}, "note": "a temple's little pool: coins thrown in, a turtle let go there"}, 
-    "kinds": {"water": {"colors": ["6f9a88", "557e70", "3f6458"], "depth": 48, "flow": [1.0, 0.0], "speed": 0.35, "swell": 0.0, "bank": ["9a988a", "8a887c", "a8a698"], "note": "inner_yard.c: 小桥流水 — clear water over pebbles"}}
+  "water": {
+    "life": {"fish": {"kind": "minnow"}, "pebbles": 0.7, "finds": {"kinds": ["coins", "turtle"], "every": 60, "max": 2}, "note": "a temple's little pool: coins thrown in, a turtle let go there"},
+    "kinds": {"water": {"colors": ["419b86", "21746f", "185561"], "depth": 59, "flow": [1.0, 0.0], "speed": 0.46, "swell": 0.023, "bank": ["9a988a", "8a887c", "a8a698"], "note": "inner_yard.c: 小桥流水 — clear water over pebbles"}}
   },
   "flora": {
-    "grass_density": 0.7,
-    "density": {"street": 0.02, "path": 0.08, "floor_yard": 0.03, "floor_wood": 0.0, "boundary": 0.4},
-    "flower_threshold": 0.12,
+    "grass_density": 0.49,
+    "density": {"street": 0.008, "path": 0.023, "floor_yard": 0.013, "floor_wood": 0.003, "boundary": 0.5, "bridge": 0.0, "grass": 0.149},
+    "flower_threshold": 0.22,
     "blossom_trees": 0.0,
-    "tree_types": ["poplar", "pine", "poplar", "broadleaf"],
+    "tree_types": ["tall_pine", "poplar", "broadleaf", "pine"],
+    "crown_colors": {"osmanthus": ["1d4036", "2f5940", "456f42", "718c45"]},
     "tree_kinds": ["forest", "boundary"],
-    "tree_chance": 0.6,
-    "tree_spacing": 56,
-    "wind": 0.14,
-    "butterflies": 6
+    "tree_chance": 0.37,
+    "tree_spacing": 94,
+    "wind": 0.61,
+    "butterflies": 9,
+    "flower_colors": ["f6edc6", "ebd994", "c14a51", "fde9df", "ccc5f1"],
+    "prevailing": [-0.87, 0.31],
+    "no_trees": [[1148, 1177, 1287, 1374], [740, 1184, 892, 1359], [1241, 118, 1571, 388], [1172, 77, 1704, 573], [773, 900, 1232, 1313], [881, 1820, 1295, 2016], [868, 2257, 1262, 2487], [284, 622, 788, 992], [388, 1093, 625, 1385], [1206, 1127, 1688, 1402], [720, 1790, 1023, 1890], [582, 1904, 807, 2288], [363, 370, 804, 631], [1200, 1883, 1510, 2056], [955, 1677, 1273, 1878], [650, 840, 843, 1167], [378, 1090, 700, 1463], [616, 1003, 763, 1336], [1181, 478, 1344, 1027], [1436, 344, 1650, 685], [245, 300, 540, 673], [1262, 1910, 1564, 2182], [251, 1280, 779, 1623], [500, 1195, 861, 1453]],
+    "areas": [{"rect": [252, 902, 761, 1311], "grass_density": 0.26, "tree_types": ["shrub"], "tree_spacing": 95}, {"rect": [735, 378, 1197, 845], "tree_types": ["pine", "osmanthus"], "density": {"floor_wood": 0.0, "boundary": 0.4}}, {"rect": [1160, 83, 1664, 514], "tree_types": ["pine", "tall_pine"], "tree_spacing": 114}, {"rect": [1250, 930, 1680, 1296], "grass_density": 0.117, "density": {"grass": 0.1, "path": 0.02, "boundary": 0.37}}],
+    "petals": ["8c963d", "dfb742", "a58e38", "c84b38"],
+    "petal_drifts": {"colors": ["bf243e", "eb5862", "ff949e", "fff2d4", "fa7a86"], "runs": [[953, 1579, 965, 1379, 34, 43], [1197, 1414, 1180, 1353, 22, 20], [1245, 1637, 1592, 1639, 37, 50], [1248, 1367, 1377, 1369, 35, 25], [1512, 1365, 1590, 1370, 26, 18], [949, 1345, 1173, 1350, 66, 25]]},
+    "bands": [{"within": 46, "types": ["shrub"]}, {"within": 89, "types": ["shrub", "slender", "shrub"]}]
   },
   "buildings": [
-    {"rect": [768, 928, 1200, 1312], "portals": ["sanyen.road1.north", "sanyen.corridor.south", "sanyen.inner_yard.east"], "note": "road1.c: 北方就是大雄宝殿, 一座上覆金瓦的雄伟建筑, 屋檐的四个角落雕就著四只栩栩如的金龙, 屋檐下还各挂著一串金风铃", "construction": "timber", "wall": "c49866", "timber": "8a5a34", "posts": "a8382a", "roof_form": "hip", "ridge": "x", "eave_lift": 0.6, "foundation": 0.7, "plinth": ["d8d4c8", "e4e0d5", "cbc7bb"], "lattice": true, "goods": "none", "lanterns": false, "ridge_ends": "c9a24a", "roof": "a8802a:gloss", "height": 4.6, "rise": 2.2, "overhang": 1.2, "porch": "tiled", "gate": "red", "bay": 5, "bells": true, "bell": "d8b04a", "corner_beasts": "d8b04a:gloss", "skirt": 2.6, "skirt_depth": 1.0, "signboard": {"text": "大雄宝殿", "width": 2.4, "letters": "e8c25a", "frame": "c9a24a", "board": "2a2a3a"}},
-    {"rect": [800, 192, 1232, 464], "portals": ["sanyen.tower.west", "sanyen.corridor.north"], "note": "back_temple.c: 一间宽大的后殿", "construction": "timber", "wall": "c49866", "timber": "8a5a34", "posts": "a8382a", "roof_form": "hip", "ridge": "x", "eave_lift": 0.6, "foundation": 0.7, "plinth": ["d8d4c8", "e4e0d5", "cbc7bb"], "lattice": true, "goods": "none", "lanterns": false, "ridge_ends": "c9a24a", "roof": "5e5a52", "height": 3.8, "rise": 1.8, "overhang": 1.0, "porch": "tiled", "gate": "red", "bay": 4, "bells": true, "bell": "b88a3a", "signboard": {"text": "药师殿", "width": 1.8, "letters": "e8c25a", "frame": "c9a24a", "board": "2a2a3a"}},
-    {"rect": [336, 640, 736, 928], "portals": ["sanyen.inner_yard.north"], "note": "heal_room.c: 流云轩, 玄智方丈为人看病的地方 (inner_yard.c: 北边有间雅房)", "construction": "timber", "wall": "d0b088", "timber": "7a5034", "posts": "8a5a34", "roof": "5a5a52", "height": 3.2, "roof_form": "gable", "rise": 1.3, "overhang": 0.7, "porch": "wood", "goods": "herbs", "lanterns": false, "bay": 4, "lattice": true, "signboard": {"text": "流云轩", "width": 1.6, "letters": "e8d8a8", "frame": "6a4a30", "board": "4a2c20"}},
-    {"rect": [112, 336, 384, 576], "portals": ["sanyen.corridor1.west"], "note": "kitchen.c: 香积厨, 一间相当大的房屋 (corridor1.c), smoke from the stoves", "construction": "timber", "wall": "c8a880", "timber": "6a4a32", "roof": "5a5850", "height": 3.2, "roof_form": "gable", "rise": 1.2, "overhang": 0.7, "porch": "none", "goods": "none", "lanterns": false, "bay": 3, "chimney_at": [0.3, 0.2], "signboard": {"text": "香积厨", "width": 1.4, "letters": "e8d8a8", "frame": "6a4a30", "board": "4a2c20"}}
+    {"rect": [768, 928, 1200, 1312], "portals": ["sanyen.road1.north", "sanyen.corridor.south", "sanyen.inner_yard.east"], "note": "road1.c: 北方就是大雄宝殿, 一座上覆金瓦的雄伟建筑, 屋檐的四个角落雕就著四只栩栩如的金龙, 屋檐下还各挂著一串金风铃", "construction": "timber", "wall": "ae5532", "timber": "682617", "posts": "981d13", "roof_form": "xieshan", "ridge": "x", "eave_lift": 0.63, "foundation": 0.7, "plinth": ["d8d4c8", "e4e0d5", "cbc7bb"], "lattice": true, "goods": "none", "lanterns": true, "ridge_ends": "ac6b22", "roof": "b57921:gloss", "height": 4.6, "rise": 2.45, "overhang": 2.1, "porch": "tiled", "gate": "red", "bay": 5, "bells": true, "bell": "e2ae49", "corner_beasts": "efb447:gloss", "skirt": 2.6, "skirt_depth": 1.0, "signboard": {"text": "大雄宝殿", "width": 2.66, "letters": "ffe4a7", "frame": "bb8846", "board": "142733", "height": 0.64, "mount": "porch"}, "stepped_tiles": true, "worn": 0.14, "patches": 0.09, "stains": 0.16, "cracks": 0.05, "damp": {"height": 0.32, "share": 0.44}, "lantern": "ffa149", "roof_weeds": 0.015, "roof_tiles": "dragon_pan", "eave_tiles": true, "worn_colors": ["cf9937", "965622", "856240", "947536"], "steps": {"count": 3, "color": "b9b5a2"}},
+    {"rect": [800, 192, 1232, 464], "portals": ["sanyen.tower.west", "sanyen.corridor.north"], "note": "back_temple.c: 一间宽大的后殿", "construction": "timber", "wall": "a65d36", "timber": "5d271f", "posts": "87201a", "roof_form": "hip", "ridge": "x", "eave_lift": 0.37, "foundation": 0.7, "plinth": ["d8d4c8", "e4e0d5", "cbc7bb"], "lattice": true, "goods": "none", "lanterns": true, "ridge_ends": "c9a24a", "roof": "24565c:gloss", "height": 3.9, "rise": 1.65, "overhang": 1.35, "porch": "tiled", "gate": "red", "bay": 4, "bells": true, "bell": "b88a3a", "signboard": {"text": "药师殿", "width": 1.8, "letters": "ffe4a7", "frame": "bb8846", "board": "2a2a3a", "height": 0.64, "mount": "porch"}, "stepped_tiles": true, "worn": 0.16, "patches": 0.09, "stains": 0.16, "cracks": 0.05, "damp": {"height": 0.32, "share": 0.44}, "lantern": "ffa149", "roof_weeds": 0.042, "roof_tiles": "glazed_pan", "eave_tiles": true, "ridge_tips": true, "worn_colors": ["527977", "316a6b", "365659", "766144"]},
+    {"rect": [336, 640, 736, 928], "portals": ["sanyen.inner_yard.north"], "note": "heal_room.c: 流云轩, 玄智方丈为人看病的地方 (inner_yard.c: 北边有间雅房)", "construction": "timber", "wall": "b68f60", "timber": "553027", "posts": "663a2c", "roof": "435159", "height": 3.2, "roof_form": "gable", "rise": 1.32, "overhang": 1.1, "porch": "wood", "goods": "herbs", "lanterns": true, "bay": 4, "lattice": true, "signboard": {"text": "流云轩", "width": 1.6, "letters": "ffe4a7", "frame": "bb8846", "board": "4a2c20", "height": 0.64, "mount": "porch"}, "stepped_tiles": true, "worn": 0.16, "patches": 0.09, "stains": 0.16, "cracks": 0.05, "damp": {"height": 0.32, "share": 0.44}, "lantern": "ffa149", "roof_weeds": 0.09, "roof_tiles": "slate", "worn_colors": ["5b6664", "786f5e", "465442"], "masses": [{"bounds": [0, 0, 0.67, 1], "rise": 1.42}, {"bounds": [0.67, 0, 1, 1], "height": 2.86, "rise": 0.92, "ridge": "z"}]},
+    {"rect": [112, 336, 384, 576], "portals": ["sanyen.corridor1.west"], "note": "kitchen.c: 香积厨, 一间相当大的房屋 (corridor1.c), smoke from the stoves", "construction": "timber", "wall": "c69b68", "timber": "6a4a32", "roof": "774324", "height": 3.2, "roof_form": "shed", "rise": 1.53, "overhang": 1.12, "porch": "none", "goods": "none", "lanterns": true, "bay": 3, "chimney_at": [0.18, -0.115], "signboard": {"text": "香积厨", "width": 1.4, "letters": "ffe4a7", "frame": "bb8846", "board": "4a2c20", "height": 0.64}, "stepped_tiles": true, "worn": 0.16, "patches": 0.09, "stains": 0.16, "cracks": 0.05, "damp": {"height": 0.32, "share": 0.44}, "lantern": "ffa149", "roof_weeds": 0.042, "roof_tiles": "bark", "worn_colors": ["825933", "5d392d", "775241"], "chimney": true, "smoke": true}
   ],
   "props": [
-    {"kind": "pavilion_roof", "at": [1080, 1808], "size": [336, 256], "elevation": 3.24, "occludes": true, "roof": "a8802a:gloss", "timber": "8a5a34", "frieze": "2f6a5a", "rise": 1.1, "overhang": 0.6, "bells": true, "finial": "c9a24a", "note": "door.c: 上方覆著镶金的瓦片"},
-    {"kind": "sign", "at": [1088, 1932], "size": [112, 16], "text": "山烟寺", "wall_mounted": true, "board": "2f8a62:gloss", "frame": "c9a24a", "letters": "e8c25a", "height": 2.3, "tall": 0.56, "note": "door.c: 瓦片的下方挂著一方翡翠匾额, 上面写著『山烟寺』三个烫金大字"},
-    {"kind": "hanging_lantern", "at": [968, 1940], "elevation": -0.8, "paper": "d8452f:glow"},
-    {"kind": "hanging_lantern", "at": [1208, 1940], "elevation": -0.8, "paper": "d8452f:glow"},
-    {"kind": "trail", "points": [[1000, 1930], [1000, 1700]], "color": "b8ac8e", "note": "the side doors worn by the feet"},
-    {"kind": "trail", "points": [[1176, 1930], [1176, 1700]], "color": "b8ac8e"},
-    {"kind": "compound_wall", "at": [848, 2312], "size": [320, 16], "height": 3.0, "occludes": true, "wall": "e0d2b0"},
-    {"kind": "compound_wall", "at": [1296, 2312], "size": [320, 16], "height": 3.0, "occludes": true, "wall": "e0d2b0"},
-    {"kind": "compound_wall", "at": [680, 2112], "size": [16, 400], "height": 3.0, "wall": "e0d2b0", "windows": 1},
-    {"kind": "compound_wall", "at": [1464, 2112], "size": [16, 400], "height": 3.0, "wall": "e0d2b0", "windows": 1},
-    {"kind": "gateway", "at": [1072, 2312], "size": [128, 16], "timber": "8a5a34", "posts": "a8382a", "roof": "c9a24a", "board": "1e3a2c", "letters": "e8c25a", "text": "山烟寺", "lantern": "d8452f:glow", "height": 4.0, "occludes": true, "note": "the 山门 from inside"},
-    {"kind": "stains", "at": [1072, 2120], "size": [520, 260], "count": 14, "colors": ["9c8668", "8e7a5e", "a89070"], "note": "front_yard.c: 平日僧人们就在这里练武强身 — the ground scuffed bare"},
+    {"kind": "pavilion_roof", "at": [1080, 1786], "size": [292, 241], "elevation": 3.57, "occludes": true, "roof": "365348:gloss", "timber": "802916", "frieze": "115752", "rise": 1.72, "overhang": 0.61, "bells": true, "finial": "f8ba50", "note": "door.c: 上方覆著镶金的瓦片", "swept": true, "bell": "efb64b", "gilt": "d4a047"},
+    {"kind": "sign", "at": [1084, 1944], "size": [94, 16], "text": "山烟寺", "wall_mounted": true, "board": "2f8a62:gloss", "frame": "c9a24a", "letters": "e8c25a", "height": 2.62, "tall": 0.68, "note": "door.c: 瓦片的下方挂著一方翡翠匾额, 上面写著『山烟寺』三个烫金大字", "pixel_size": 0.0135, "hanger": 1.36},
+    {"kind": "hanging_lantern", "at": [968, 1940], "elevation": -0.37, "paper": "ff6c33:glow"},
+    {"kind": "hanging_lantern", "at": [1208, 1940], "elevation": -0.37, "paper": "ff6c33:glow"},
+    {"kind": "trail", "points": [[1000, 1930], [1000, 1700]], "color": "84918b", "note": "the side doors worn by the feet"},
+    {"kind": "trail", "points": [[1176, 1930], [1176, 1700]], "color": "84918b"},
+    {"kind": "compound_wall", "at": [848, 2312], "size": [320, 16], "height": 3.0, "occludes": true, "wall": "d4ae70"},
+    {"kind": "compound_wall", "at": [1296, 2312], "size": [320, 16], "height": 3.0, "occludes": true, "wall": "d4ae70"},
+    {"kind": "compound_wall", "at": [680, 2112], "size": [16, 400], "height": 3.0, "wall": "d4ae70", "windows": 1},
+    {"kind": "compound_wall", "at": [1464, 2112], "size": [16, 400], "height": 3.0, "wall": "d4ae70", "windows": 1},
+    {"kind": "gateway", "at": [1072, 2312], "size": [128, 16], "timber": "622819", "posts": "932011", "roof": "294a48", "board": "1e3a2c", "letters": "e8c25a", "text": "山烟寺", "lantern": "fa6237:glow", "height": 4.0, "occludes": true, "note": "the 山门 from inside"},
+    {"kind": "stains", "at": [1072, 2120], "size": [520, 260], "count": 9, "colors": ["9c6331", "956b3c", "b4804b"], "note": "front_yard.c: 平日僧人们就在这里练武强身 — the ground scuffed bare"},
     {"kind": "sacks", "at": [770, 2040], "size": [32, 32], "note": "a sack of sand for the fists"},
-    {"kind": "stone_lantern", "at": [944, 1632], "size": [24, 24], "note": "stone lanterns at the ends of the peony beds"},
-    {"kind": "stone_lantern", "at": [1216, 1632], "size": [24, 24]},
-    {"kind": "trail", "points": [[1080, 1690], [1080, 1340]], "color": "b0b6b0", "note": "the road worn smooth to the golden doors"},
+    {"kind": "stone_lantern", "at": [944, 1632], "size": [24, 24], "note": "stone lanterns at the ends of the peony beds", "lit": true, "range": 3.3},
+    {"kind": "stone_lantern", "at": [1216, 1632], "size": [24, 24], "lit": true, "range": 3.3},
+    {"kind": "trail", "points": [[1080, 1690], [1080, 1340]], "color": "84918b", "note": "the road worn smooth to the golden doors"},
     {"kind": "baskets", "at": [1272, 1290], "size": [32, 32], "note": "baskets of cut herbs"},
     {"kind": "tea_basket", "at": [1672, 1180], "size": [24, 24]},
     {"kind": "lotus", "at": [380, 1192], "size": [80, 60]},
     {"kind": "lotus", "at": [570, 1200], "size": [60, 48]},
     {"kind": "ferns", "at": [440, 1060], "size": [32, 24], "count": 3},
-    {"kind": "compound_wall", "at": [592, 456], "size": [416, 16], "height": 3.2, "wall": "d8ccb0", "note": "corridor1.c: 两旁分别是流云轩及后殿的外墙"},
-    {"kind": "mural", "at": [592, 470], "size": [400, 16], "wall_mounted": true, "figures": 5, "robes": ["f2efe6", "e8e4dc", "6a8a7a", "d8c8a0"], "seed": 3, "note": "corridor1.c: 墙上画著大慈大悲观世音菩萨救苦救难的事迹"},
-    {"kind": "hanging_lantern", "at": [600, 540], "elevation": -0.6},
+    {"kind": "compound_wall", "at": [592, 456], "size": [416, 16], "height": 3.2, "wall": "c6aa83", "note": "corridor1.c: 两旁分别是流云轩及后殿的外墙"},
+    {"kind": "mural", "at": [592, 470], "size": [400, 16], "wall_mounted": true, "figures": 5, "robes": ["f5ddae", "b83e24", "247269", "8cabb6", "d7a84e"], "seed": 3, "note": "corridor1.c: 墙上画著大慈大悲观世音菩萨救苦救难的事迹"},
+    {"kind": "hanging_lantern", "at": [600, 540], "elevation": -0.6, "paper": "ff6c33:glow"},
     {"kind": "candles", "at": [1344, 300], "size": [24, 16], "count": 3},
     {"kind": "candles", "at": [1504, 300], "size": [24, 16], "count": 3},
     {"kind": "baskets", "at": [1580, 420], "size": [24, 24], "note": "the sweeping monk's basket of leaves"},
-    {"kind": "stains", "at": [1424, 400], "size": [240, 80], "count": 6, "colors": ["8a8a5a", "9a9a62"], "note": "leaves swept into heaps"}
+    {"kind": "stains", "at": [1424, 400], "size": [240, 80], "count": 9, "colors": ["9c6331", "956b3c", "b4804b"], "note": "leaves swept into heaps"},
+    {"kind": "stone_lantern", "at": [944, 1380], "size": [16, 16], "lit": true, "range": 3.3},
+    {"kind": "stone_lantern", "at": [1216, 1380], "size": [16, 16], "lit": true, "range": 3.3},
+    {"kind": "ferns", "at": [413, 1176], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [540, 1155], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [603, 1224], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [349, 1136], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [686, 1266], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [311, 1048], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [839, 673], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [1391, 268], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [423, 1282], "size": [31, 22], "count": 4},
+    {"kind": "ferns", "at": [1437, 1271], "size": [25, 19], "count": 2},
+    {"kind": "baskets", "at": [1632, 1168], "size": [27, 29]},
+    {"kind": "ferns", "at": [1300, 1052], "size": [25, 17], "count": 3}
   ],
   "ambience": {
     "birds": [{"at": [1080, 1500], "radius": 220, "count": 3, "height": 6.0, "color": "3a3029", "note": "sparrows over the road"}, {"at": [1424, 260], "radius": 160, "count": 3, "height": 10.0, "color": "2a2a30", "note": "swifts round the pagodas"}],
-    "fall": [{"rect": [688, 1920, 1456, 2304], "count": 18, "height": 5.0, "colors": ["b8c48a", "d8d0a0", "9aa86a"], "wind": [0.4, 0.1], "note": "poplar leaves over the yard"}, {"rect": [848, 464, 1152, 928], "count": 10, "height": 3.0, "colors": ["e8c84a", "f2dc7a"], "wind": [0.2, 0.1], "note": "laurel flowers on the walk"}]
+    "fall": [{"rect": [688, 1920, 1456, 2304], "count": 18, "height": 5.0, "colors": ["b8c48a", "d8d0a0", "9aa86a"], "wind": [0.4, 0.1], "note": "poplar leaves over the yard"}, {"rect": [848, 464, 1152, 928], "count": 10, "height": 3.0, "colors": ["e8c84a", "f2dc7a"], "wind": [0.2, 0.1], "note": "laurel flowers on the walk"}, {"rect": [937, 1346, 1208, 1635], "height": 1.17, "count": 15, "wind": [0.45, -0.23], "colors": ["f96580", "ffbac3", "c83951"]}, {"rect": [1265, 184, 1602, 455], "height": 6.0, "count": 19, "wind": [0.2, 0.3], "colors": ["efc243", "ab6332", "9a7825"]}, {"rect": [304, 955, 698, 1253], "count": 9, "height": 3.0, "wind": [0.14, 0.34], "colors": ["fe8594", "f65264", "ffbec5"]}],
+    "fireflies": [{"rect": [308, 947, 732, 1302], "height": 0.79, "count": 25, "color": "d4ff82"}, {"rect": [1236, 973, 1652, 1296], "height": 0.87, "count": 17, "color": "ffdb7c"}],
+    "dust": [{"rect": [817, 1950, 1365, 2286], "count": 18, "color": "efc373", "wind": [0.28, -0.52]}, {"rect": [894, 536, 1162, 920], "count": 21, "color": "ffd578", "wind": [0.3, 0.14]}, {"rect": [1360, 1038, 1694, 1220], "count": 20, "color": "ffdf8b", "wind": [-0.11, 0.12]}]
   },
-  "actors": {
-    "default": {"coat": "8a7a5a"}
-  },
-  "door_looks": {
-    "sanyen.road1.door": {"kind": "red_door", "leaf": "c9a24a", "trim": "e8c25a", "note": "road1.c / temple.c: 两扇敞开的金门, 价值不菲"}
-  },
+  "actors": {"default": {"coat": "8a7a5a"}, "sanyen.npc.work_bonze": {"sweep_leaves": ["df9e34", "ac6233", "b9a63c", "ffc35b", "b84d28"]}},
+  "door_looks": {"sanyen.road1.door": {"kind": "red_door", "leaf": "c9a24a", "trim": "e8c25a", "note": "road1.c / temple.c: 两扇敞开的金门, 价值不菲"}},
   "entrances": {
     "sanyen.front_yard.south": {"title": "山门"},
     "sanyen.road1.north": {"title": "大雄宝殿"},
@@ -94,5 +121,15 @@
     "sanyen.corridor1.west": {"title": "香积厨"},
     "sanyen.corridor.north": {"title": "后殿"},
     "sanyen.tower.west": {"title": "后殿"}
+  },
+  "detailed_people": true,
+  "player_reveal": 2.24,
+  "npc_reveal": 1.36,
+  "sunbreaks": {"rect": [-200, -220, 2090, 2880], "axis": [-0.78, 0.54], "shade": "44547d", "amount": 0.65, "flecks": 0.59, "stone_wear": 0.81},
+  "canopy_light": {
+    "height": 11,
+    "mist": "b8dcbe",
+    "haze": 0.096,
+    "openings": [[860, 1980, 104, 0.84], [1025, 2165, 105, 0.88], [951, 1513, 112, 0.89], [1211, 1405, 91, 0.76], [1410, 1160, 134, 0.69], [478, 1119, 135, 1.02], [875, 756, 94, 1.15], [1323, 304, 121, 0.84]]
   }
 }

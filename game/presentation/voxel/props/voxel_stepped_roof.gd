@@ -41,7 +41,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	clay = shapes.color(tint)
 	glaze = Shapes.GLAZED_CLAY if tint.ends_with(":gloss") else ""
 	material = data.get("roof_tiles","")
-	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan"]
+	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan"]
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -81,6 +81,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var straw := material=="thatch"
 	var iron := material=="iron_sheet"
 	var felt := material=="felt"
+	var dragon_toe := Vector3.ZERO
 	var split := plates and data.has("slates")
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
@@ -173,7 +174,10 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 					shapes.box(root,p+Vector3.UP*0.185,Vector3(dx*0.78,0.11,dz*0.81),data.get("iron","3c5353"))
 					shapes.box(root,p+Vector3.UP*0.255,Vector3(0.11,0.062,0.11),data.get("bell","be9150"))
 				if course==0 and data.has("corner_beasts") and not pent:
-					_corner(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
+					if material=="dragon_pan" and shoulder:
+						dragon_toe = Vector3(absf(x),p.y+0.21,absf(z))
+					else:
+						_corner(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
 				elif shoulder and course==0:
 					var toe := p+Vector3(signf(x)*0.13,0.24,signf(z)*0.13)
 					shapes.box(root,toe,Vector3(0.29,0.20,0.29),rim)
@@ -218,8 +222,13 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				shapes.box(root,face,Vector3(0.09,level,dz),wall)
 				if j%3==0:
 					shapes.box(root,face+Vector3.RIGHT*signf(x)*0.055,Vector3(0.09,level,0.11),shapes.color(wall).darkened(0.32).to_html(false))
+	if dragon_toe!=Vector3.ZERO:
+		for side: float in [-1.0,1.0]:
+			for face: float in [-1.0,1.0]:
+				_dragon(dragon_toe,Vector3(side,1,face))
 	if not pendants.is_empty():
-		Chimes.hang(root,air,pendants,"bronze" if pent or glazed_pans or data.has("skirt") else "mixed",0.95,String(data.get("bell","669282")))
+		var size := 1.34 if material=="dragon_pan" else 0.95
+		Chimes.hang(root,air,pendants,"bronze" if pent or glazed_pans or data.has("skirt") else "mixed",size,String(data.get("bell","669282")))
 	if pyramid and split:
 		var crown := Vector3.UP*(h+snappedf(rise,STEP)+0.31)
 		for tier: int in 3:
@@ -256,6 +265,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
 		_ridge_vent(seat-0.17,span.x*0.57)
+	if material=="dragon_pan" and ridge_length>1.65:
+		_lotus()
 	if material=="eagle_pan":
 		_ridge_eagle()
 	elif glazed_pans and data.has("ridge_ends"):
@@ -357,6 +368,80 @@ func _drying_frames(span: Vector2, h: float) -> void:
 			shapes.box(root,strip+Vector3.UP*0.066,Vector3(width-unit,0.054,unit),fur)
 			if (j+i)%3!=0:
 				shapes.box(root,strip+Vector3(0,0.103,0),Vector3(unit*(2+j%3),0.036,unit),fleece.lightened(0.22).to_html(false))
+
+
+## The serpent follows the actual hip caps. The neck turns out along
+## the eave so the mouth, antlers and whiskers read in either view.
+func _dragon(toe: Vector3, mirror: Vector3) -> void:
+	var gilt := shapes.color(data["corner_beasts"])
+	var gold := gilt.to_html(false)+glaze
+	var light := gilt.lightened(0.54).to_html(false)+glaze
+	var copper := gilt.lerp(Color("963811"),0.56).to_html(false)
+	var shade := gilt.lerp(Color("421619"),0.8).to_html(false)
+	var out := Vector3.RIGHT*mirror.x
+	var neck := toe*mirror
+	var last := neck+Vector3.UP*0.14
+	for i: int in mini(4,shoulder_tiles.size()):
+		var rise_y := 0.29 if i==0 or i==3 else 0.11
+		var scale := shoulder_tiles[i]*mirror+Vector3.UP*rise_y
+		var width := 0.44-0.061*i
+		var middle := (last+scale)*0.5
+		# A dark belly runs under overlapping gilt scales.
+		var link := Vector3(width,absf(last.y-scale.y)+0.24,width)
+		shapes.box(root,middle,link,shade)
+		shapes.box(root,middle+Vector3.UP*0.11,link-Vector3.UP*0.05,copper)
+		shapes.box(root,scale,Vector3(width,0.37,width),gold)
+		shapes.box(root,scale+Vector3.UP*0.22,Vector3(width*0.43,0.15,width*0.43),light)
+		last = scale
+	shapes.box(root,neck+Vector3.UP*0.31,Vector3(0.46,0.66,0.45),copper)
+	for plate: int in 3:
+		var chin := neck+out*(0.17+0.03*plate)+Vector3.UP*(0.17+0.135*plate)
+		shapes.box(root,chin,Vector3(0.18,0.108,0.32),gold)
+	var brow := neck+out*0.14+Vector3.UP*0.82
+	shapes.box(root,brow,Vector3(0.54,0.49,0.51),gold)
+	shapes.box(root,brow+out*0.39,Vector3(0.55,0.18,0.37),gold)
+	shapes.box(root,brow+out*0.65+Vector3.UP*0.055,Vector3(0.16,0.20,0.42),light)
+	shapes.box(root,brow+out*0.31-Vector3.UP*0.17,Vector3(0.21,0.18,0.30),shade)
+	shapes.box(root,brow+out*0.35-Vector3.UP*0.29,Vector3(0.54,0.11,0.31),copper)
+	for flank: float in [-1.0,1.0]:
+		var cheek := Vector3.BACK*flank
+		var eye := brow+out*0.162+cheek*0.256+Vector3.UP*0.081
+		shapes.box(root,eye,Vector3(0.139,0.138,0.054),"371411")
+		shapes.box(root,eye+out*0.03+cheek*0.03+Vector3.UP*0.02,Vector3(0.042,0.042,0.016),"fff4be")
+		shapes.box(root,eye-out*0.065+Vector3.UP*0.112,Vector3(0.29,0.086,0.109),light)
+		shapes.box(root,brow+out*0.661+cheek*0.119+Vector3.UP*0.156,Vector3(0.085,0.023,0.08),shade)
+		shapes.box(root,brow+out*0.556+cheek*0.135-Vector3.UP*0.143,Vector3(0.07,0.135,0.075),light)
+		# Forked horns and the three locks of a swept mane.
+		var horn := brow-out*0.105+cheek*0.164
+		shapes.box(root,horn+Vector3.UP*0.331,Vector3(0.127,0.207,0.125),copper)
+		shapes.box(root,horn-out*0.162+Vector3.UP*0.448,Vector3(0.434,0.104,0.123),gold)
+		for tine: int in 2:
+			var tip := horn-out*(0.123+0.245*tine)+Vector3.UP*(0.531+0.068*tine)
+			shapes.box(root,tip,Vector3(0.086,0.153+0.15*tine,0.092),light)
+		for tuft: int in 3:
+			var hair := brow+cheek*0.206-out*(0.20+tuft*0.062)+Vector3.UP*(0.156-0.174*tuft)
+			shapes.box(root,hair,Vector3(0.48,0.18,0.163),copper)
+			shapes.box(root,hair-out*0.24+Vector3.UP*0.051,Vector3(0.165,0.114,0.125),gold)
+		var wisp := brow+out*0.487+cheek*0.304
+		shapes.box(root,wisp,Vector3(0.062,0.068,0.281),gold)
+		shapes.box(root,wisp-out*0.156+cheek*0.128,Vector3(0.35,0.067,0.071),light)
+		shapes.box(root,wisp-out*0.31+cheek*0.128+Vector3.UP*0.059,Vector3(0.067,0.162,0.069),gold)
+
+
+## A lotus bud on a stepped seat at the centre of the high ridge.
+func _lotus() -> void:
+	var base := Vector3(0,ridge_top,ridge_z)
+	var metal := String(data.get("bell","d8ad47"))
+	shapes.box(root,base,Vector3(1.13,0.20,0.63),rim)
+	shapes.box(root,base+Vector3.UP*0.14,Vector3(0.93,0.13,0.56),metal)
+	shapes.box(root,base+Vector3.UP*0.316,Vector3(0.54,0.25,0.49),rim)
+	for side: Vector3 in [Vector3.RIGHT,Vector3.BACK,Vector3.LEFT,Vector3.FORWARD]:
+		var petal := base+Vector3.UP*0.45+side*0.238
+		shapes.box(root,petal,Vector3(0.31,0.20,0.31),cap)
+		shapes.box(root,petal+side*0.144+Vector3.UP*0.15,Vector3(0.183,0.15,0.183),metal)
+	shapes.box(root,base+Vector3.UP*0.72,Vector3(0.397,0.42,0.397),"418780"+glaze)
+	shapes.box(root,base+Vector3.UP*0.969,Vector3(0.29,0.142,0.29),metal)
+	shapes.box(root,base+Vector3.UP*1.134,Vector3(0.132,0.212,0.132),cap)
 
 
 ## Hammered copper eagle anchored astride a glazed ridge. Each wing
@@ -581,6 +666,15 @@ func _tie_ridge(seat: float, span: float) -> void:
 ## Hook the bells onto the last solid course, even where the corners lift.
 func _pendant(p: Vector3, out: Vector3, size: Vector2, index: int, pent: bool, h: float, shoulder: bool) -> void:
 	if glazed_pans:
+		if material=="dragon_pan" and shoulder and not pent:
+			# A short crossbar under each jaw, three bells on individual cords.
+			var rail := p+out*size.y*0.42-Vector3.UP*0.392
+			shapes.box(root,rail,Vector3(1.03,0.104,0.14),timber)
+			for hook: int in range(-1,2):
+				var at := rail+Vector3.RIGHT*hook*0.435
+				shapes.box(root,at,Vector3(0.088,0.154,0.155),data.get("bell","d8ad47"))
+				pendants.append(at-Vector3.UP*0.057)
+			return
 		if not shoulder and (not pent or index%6!=3):
 			return
 	else:
