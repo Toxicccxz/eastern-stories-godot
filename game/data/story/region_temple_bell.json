@@ -1,0 +1,179 @@
+{
+	"quests": [
+		{
+			"id": "region.temple_bell",
+			"line": "region",
+			"title": "莫回头",
+			"region": "茅山",
+			"sources": [
+				"native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。"
+			],
+			"summary": "夜行收魂，身后纵有至亲呼唤，也莫回头。林忌让你去后殿找他师妹，学一门收眼的功夫。",
+			"starts": {
+				"mark": "林忌指点收眼"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "aunt",
+					"objective": "到灵心观后殿，向容素真打听「莫回头」。",
+					"text": "林忌只肯教你开眼，收眼的法子要问他师妹。",
+					"target": {
+						"map": "temple.temple2_house",
+						"zone": "temple.temple2",
+						"npcs": [
+							"native.npc.rong_suzhen"
+						]
+					},
+					"done": {
+						"mark": "容素真约了头一夜"
+					}
+				},
+				{
+					"id": "sword",
+					"objective": "入夜叩后殿的祖师剑。白天叩剑可以等到入夜。",
+					"text": "容师叔说，死人最会学活人的声音。",
+					"target": {
+						"map": "temple.temple2_house",
+						"zone": "temple.temple2",
+						"npcs": [
+							"native.npc.rong_suzhen"
+						]
+					},
+					"done": {
+						"mark": "叩了祖师剑"
+					}
+				},
+				{
+					"id": "voices",
+					"objective": "从后殿往南到天井西北角。夜里到水井旁，启用茅山道术，施展「阴阳眼」后探井。",
+					"text": "红门一开，回廊上多了一双脚步。",
+					"target": {
+						"map": "temple.grounds",
+						"zone": "temple.inneryard"
+					},
+					"done": {
+						"mark": "过了三声唤"
+					}
+				},
+				{
+					"id": "alone",
+					"objective": "第二夜再到后殿叩剑。这一回，师叔不陪你走了。",
+					"text": "三声唤你都没回头。井里却有个你，回回都应了。",
+					"target": {
+						"map": "temple.temple2_house",
+						"zone": "temple.temple2",
+						"npcs": [
+							"native.npc.rong_suzhen"
+						]
+					},
+					"done": {
+						"mark": "独走回廊"
+					}
+				},
+				{
+					"id": "spell",
+					"objective": "独自走到天井西北的水井旁，入夜开阴阳眼，再探井。",
+					"text": "容素真教你认出水里哪一双眼睛是自己的。",
+					"target": {
+						"map": "temple.grounds",
+						"zone": "temple.inneryard"
+					},
+					"done": {
+						"mark": "学了收眼诀"
+					}
+				},
+				{
+					"id": "clear",
+					"objective": "阴阳眼开着时，再施一次便能收眼。收眼后趁夜探井，看看谁还在。",
+					"text": "学会「收眼诀」。再施阴阳眼可提前收术，不另耗法力和神。",
+					"target": {
+						"map": "temple.grounds",
+						"zone": "temple.inneryard"
+					},
+					"done": {
+						"mark": "与容素真同照井"
+					}
+				},
+				{
+					"id": "answer",
+					"objective": "夜里再探一次井，答容素真的话。",
+					"target": {
+						"map": "temple.grounds",
+						"zone": "temple.inneryard"
+					},
+					"weight": "small",
+					"options": [
+						{
+							"id": "bow",
+							"done": {
+								"mark": "在井边叫了师叔"
+							},
+							"text": "你垂目行了礼。师叔替你整好衣领，放你回去了。"
+						},
+						{
+							"id": "look",
+							"done": {
+								"mark": "在井边回了头"
+							},
+							"text": "你回了头。她要你下一夜直接来井边。"
+						}
+					]
+				},
+				{
+					"id": "promise",
+					"objective": "若应了师叔的邀约，入夜到天井探井。白天可在井边等到夜里。",
+					"text": "容素真说，第三夜是她自己添的。",
+					"target": {
+						"map": "temple.grounds",
+						"zone": "temple.inneryard"
+					},
+					"done": {
+						"mark": "听了第三夜的铃"
+					},
+					"only_after": "look"
+				},
+				{
+					"id": "report",
+					"target": {
+						"map": "temple.temple1_house",
+						"zone": "temple.temple1",
+						"npcs": [
+							"common.npc.taoist.taolord"
+						]
+					},
+					"objective": "回灵心观大殿，向林忌再问「阴阳眼」。",
+					"only_after": "bow",
+					"done": {
+						"mark": "林忌问过几夜"
+					},
+					"text": "你垂目叫了声师叔。林忌却说，当年他自己回过一次头。",
+					"reward": {
+						"deed": "走过灵心观的两夜，学会收眼诀，向容素真守礼作别"
+					}
+				},
+				{
+					"id": "report_third",
+					"target": {
+						"map": "temple.temple1_house",
+						"zone": "temple.temple1",
+						"npcs": [
+							"common.npc.taoist.taolord"
+						]
+					},
+					"objective": "回灵心观大殿，向林忌再问「阴阳眼」。",
+					"only_after": "look",
+					"done": {
+						"mark": "林忌问过几夜"
+					},
+					"text": "林忌折好符纸。这门法子是他和师妹同创的，只有两夜。",
+					"reward": {
+						"deed": "学会收眼诀，在灵心观井边听见了第三夜的铃"
+					}
+				}
+			]
+		}
+	]
+}

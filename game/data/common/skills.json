@@ -518,6 +518,7 @@
 				"animate",
 				"astral_vision"
 			],
+			"cast_end_marks": {"astral_vision": "学了收眼诀"},
 			"scribe": [
 				"haunt"
 			]

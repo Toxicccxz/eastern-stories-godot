@@ -30,7 +30,7 @@ var _winds: Dictionary[StringName, WindDefinition] = {}
 var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
 var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
 var _door_answers: Dictionary[StringName, DoorAnswerTable] = {}
-var _called_over: Dictionary[StringName, bool] = {}
+var _called_over: Dictionary[StringName, Array] = {}
 var _exit_rules: Dictionary[StringName, ZoneExitRuleDefinition] = {}
 var _pacing: PacingDefinition = PacingDefinition.new()
 var _progression: ProgressionRules
@@ -585,13 +585,18 @@ func wind_for_map(map_id: StringName) -> WindDefinition:
 	return null
 
 
-func set_called_over(p_called_over: Dictionary[StringName, bool]) -> void:
-	_called_over = p_called_over.duplicate()
+func set_called_over(p_called_over: Dictionary[StringName, Array]) -> void:
+	_called_over = p_called_over.duplicate(true)
 
 
 ## Whether some act's COMES step calls an NPC of `npc_id` over from its room (the 瓜农).
 func called_over(npc_id: StringName) -> bool:
 	return _called_over.has(npc_id)
+
+
+## [from_zone, to_zone] pairs named by COMES. Only a room command fixes a destination.
+func call_routes(npc_id: StringName) -> Array:
+	return _called_over[npc_id].duplicate(true) if _called_over.has(npc_id) else []
 
 
 func hazards() -> Array[RoomHazardDefinition]:
