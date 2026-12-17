@@ -833,7 +833,9 @@
             }
           ]
         ],
-        "placed": {},
+        "placed": {
+          "sanyen.back_temple.xuanzhao.1": ["sanyen.back_temple", ["rel", 0.32, 0.68]]
+        },
         "doors": {
           "sanyen.back_temple.east": "east",
           "sanyen.back_temple.south": "south"
@@ -854,6 +856,14 @@
         "nodes": [
           {
             "generated": "captions"
+          },
+          {
+            "node": "service",
+            "name": "BackTempleIncense",
+            "id": "sanyen.back_temple.incense",
+            "text": "香炉 · 上香",
+            "room": "sanyen.back_temple",
+            "anchor": ["rel", 0.3, 0.42]
           }
         ],
         "zones": [
