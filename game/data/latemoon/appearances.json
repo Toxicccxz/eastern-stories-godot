@@ -90,10 +90,28 @@
       "height": "standard", "build": "standard", "shoes": "dark"
     },
     "latemoon.npc.room.elon": {
-      "note": "瑷伦：晚月庄开山祖师，看上去三十七岁，几百年没变的一张脸；宝蓝缎衫、鹿皮小靴，鞭子挂在腰上、手搭在鞭柄上；立绘 Muse 2026-11-07",
-      "coat": "0058aa", "pants": "043908", "skin": "e7b395", "hair": "000000",
-      "hair_style": "topknot", "beard": "none", "waist": "belt", "prop": "none", "accent": "0069c5",
-      "height": "standard", "build": "standard", "shoes": "dark"
+      "note": "晚月庄开山祖师瑷伦，宝蓝缎衫、鹿皮小靴、弯月簪。OpenAI ImageGen《递鞭》2026-12-17。",
+      "coat": "184e9b", "pants": "132747", "skin": "e7b395", "hair": "191625",
+      "hair_style": "topknot", "beard": "none", "waist": "belt", "prop": "none", "accent": "c7a05e",
+      "height": "standard", "build": "standard", "shoes": "dark",
+      "changes": [
+        {"present": {"all": [{"cond": "latemoon.ribbon"}, {"phase": ["night", "midnight"]}, {"mark": "接住了蓝绢"}, {"not": {"mark": "学了牵丝"}}]}, "to": "latemoon.npc.room.elon.turn"},
+        {"present": {"all": [{"cond": "latemoon.ribbon"}, {"phase": ["night", "midnight"]}]}, "to": "latemoon.npc.room.elon.night"}
+      ]
+    },
+    "latemoon.npc.room.elon.night": {
+      "note": "瑷伦，东厢夜课。OpenAI ImageGen《引绢》2026-12-17。",
+      "coat": "d6c9d3", "pants": "b4adc7", "skin": "e7b395", "hair": "191625",
+      "hair_style": "long", "beard": "none", "waist": "sash", "prop": "none", "accent": "24478a",
+      "height": "standard", "build": "standard",
+      "long": "瑷伦散了发，赤足踩过猩红的毯子。月白的薄绢斜系在腰间，肩头还留着一道压了许多年的鞭痕。她拈着束发的蓝绢，另一头垂到你手边。\n"
+    },
+    "latemoon.npc.room.elon.turn": {
+      "note": "瑷伦，绢带两头。OpenAI ImageGen《回眸》2026-12-17。",
+      "coat": "d6c9d3", "pants": "b4adc7", "skin": "e7b395", "hair": "191625",
+      "hair_style": "long", "beard": "none", "waist": "sash", "prop": "none", "accent": "24478a",
+      "height": "standard", "build": "standard",
+      "long": "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
     },
     "latemoon.npc.room.annihi": {
       "note": "安妮儿：东方神教教主，三十七岁，住在西厢等「配得上宝衣的人」；碧玉红裎带（绣彩霞江水纹）、鹿皮小靴、腰悬长剑（原文没写长相，续写）；立绘 Muse 2026-11-07",

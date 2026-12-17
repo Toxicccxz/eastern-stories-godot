@@ -93,6 +93,8 @@
 			"perform/furl": 1,
 			"perform/rest_cloud": 1,
 			"perform/linger_cloud": 1,
+			"perform/gather_snow": 1,
+			"perform/draw_silk": 1,
 			"perform/hiddenstroke": 1,
 			"perform/swordjab": 2,
 			"stance": 1,

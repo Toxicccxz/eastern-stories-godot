@@ -607,6 +607,23 @@ mouse_filter = 2
 text = "茶壶 · 装水"
 horizontal_alignment = 1
 
+[node name="PlumTable" type="Marker2D" parent="."]
+position = Vector2(2328, 3016)
+script = ExtResource("service")
+service_id = &"latemoon.room.eastroom.tea"
+
+[node name="Visual" type="Polygon2D" parent="PlumTable"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="PlumTable"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "梅花几 · 斟茶"
+horizontal_alignment = 1
+
 [node name="Pool" type="Marker2D" parent="."]
 position = Vector2(2568, 3608)
 script = ExtResource("service")

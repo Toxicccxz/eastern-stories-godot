@@ -28,6 +28,7 @@
 			}
 		},
 		"latemoon.manor.eastroom.elon": {"until": {"mark": "瑷伦留在了冰里"}},
+		"latemoon.manor.eastroom.servant": {"until": {"all": [{"phase": ["night", "midnight"]}, {"cond": "latemoon.ribbon"}]}},
 		"latemoon.manor.bathroom.fireangel": {
 			"until": {
 				"all": [
@@ -352,8 +353,35 @@
 				"success": "瑷伦露出慈祥的面容：看来我没看错人。",
 				"title": "晚月庄第一代弟子"
 			},
-			"long": "她看上去三十七岁。庄里最老的仆妇说，她小时候见到的瑷伦也是这张脸。鞭子挂在腰上，手搭在鞭柄上，像搭在一个老朋友的肩上。\n",
+			"long": "瑷伦穿一身宝蓝缎衫，鹿皮靴尖压着毯边。她把鞭柄递给你，眼尾几道细纹舒展开来。庄里最老的仆妇说，她小时候见祖师笑，也是这几道纹。\n",
 			"inquiry": {
+				"第四鞭": {
+					"listed_marks": ["接下了瑷伦三鞭", "宝衣一章"],
+					"rules": [
+						{"asker_marks": ["叫来了瑷伦"], "say": "鞭子收了。湖边还有人在等你我。"},
+						{"asker_marks": ["错过了第四鞭"], "say": "那一夜已经过去了。"},
+						{"asker_marks": ["学了收雪"], "say": "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这里便够了。"},
+						{"asker_when": {"all": [{"mark": "学了牵丝"}, {"cond": "latemoon.ribbon"}]}, "lines": [{"emote": "把鬓边那枚结侧过来给你看。"}, {"say": "今早她们说，祖师的头发又梳歪了。你瞧，往哪边歪的？"}]},
+						{"asker_marks": ["学了牵丝"], "say": "牵丝要留半寸。记住了？"},
+						{"asker_when": {"not": {"cond": "latemoon.robe_home"}}, "say": "我的手还空着。等宝衣回了东厢，再说第四鞭。"},
+						{"asker_when": {"cond": "latemoon.ribbon"}, "say": "入夜，到窗下那张梅花几边来。替我斟一盏茶。"},
+						{
+							"asker_when": {"cond": "latemoon.fourth_whip"},
+							"mark_asker": "瑷伦约了第四鞭",
+							"restage": true,
+							"lines": [
+								{"emote": "把鞭柄递了过来。你一接，鞭梢便绕过手背，在你脉门上轻轻一点。"},
+								{"say": "那天你接了三鞭。第四鞭落在哪里，可还记得？"},
+								{"emote": "见你低头看手，点了点头。"},
+								{"say": "鞭梢回来的时候，你以为已经打完了。"},
+								{"say": "今夜我叫她们早些歇。你一个人来，替我斟茶。东厢窗下，梅花几。"}
+							]
+						},
+						{"asker_marks": ["晚月庄护法"], "say": "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"},
+						{"asker_when": {"family": "family.latemoon"}, "say": "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"},
+						{"say": "东厢这一课，只教本庄弟子和护法。护法的事，去大厅问蓝止萍。"}
+					]
+				},
 				"湖底": {
 					"confirm": "叫瑷伦随你下湖？她穿着宝衣跟你去玉螺湖，等事情了结。",
 					"confirm_marks": [
@@ -379,6 +407,7 @@
 								"岚城一章"
 							],
 							"mark_asker": "叫来了瑷伦",
+							"restage": true,
 							"lines": [
 								{
 									"emote": "站起来，把宝衣的带子系紧。"
@@ -394,6 +423,7 @@
 								"岚城一章"
 							],
 							"mark_asker": "叫来了瑷伦",
+							"restage": true,
 							"lines": [
 								{
 									"emote": "站起来，把宝衣的带子系紧。"
