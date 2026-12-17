@@ -24,6 +24,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _translated_hints(tree: SceneTree) -> void:
 	var chips := BattleBeatChips.new()
 	tree.root.add_child(chips)
+	chips.present(CombatRoundBeats.new(&"p", 2), GameContent.catalog().pacing().beat_rules(), 0.0)
 	var language := LocalizationService.new()
 	for locale: String in ["zh_CN", "en", "ru"]:
 		language.apply(locale)
@@ -41,6 +42,8 @@ func _translated_hints(tree: SceneTree) -> void:
 					var ink := chips._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 					check(ink + 8 <= chips._hint_width, "dashed slot fits " + line)
 				check(chips.slot_rect(1) == before and chips.custom_minimum_size.x == width + chips._gap() + chips._hint_width, "only the hint grows: " + hint)
+			chips.set_earnable(false)
+			check(chips.custom_minimum_size.x == width and chips.slot_rect(1) == before, "the two beats remain when the hint leaves")
 	language.release()
 	chips.free()
 

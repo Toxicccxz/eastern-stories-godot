@@ -8585,7 +8585,7 @@ msgid "{head}：{changes}。"
 msgstr ""
 
 #. joins the changes of a continuous run's summary (精 -96，潜能 -12).
-#: core/training/training_lines.gd
+#: core/training/training_lines.gd presentation/battle/battle_beat_chips.gd
 msgid "，"
 msgstr ""
 
