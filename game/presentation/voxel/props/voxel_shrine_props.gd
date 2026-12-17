@@ -755,6 +755,9 @@ func _rubble(w: float, d: float) -> void:
 		s.shard(root,Vector3(cos(a)*r*w*0.45,size*0.3,sin(a)*r*d*0.45),Vector3(size*1.3,size*0.6,size),String(colors[i%colors.size()]),i,a)
 
 func _post() -> void:
+	if data.has("watch_lamp"):
+		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
+		Stockyard.watch_lamp(s,root,Vector3.ZERO,data["watch_lamp"])
 	var wood: String = String(data.get("wood","6b4b33"))
 	var height: float = float(data.get("height",3.1))
 	s.box(root,Vector3(0,0.12,0),Vector3(0.5,0.24,0.5),"8a7e68")
