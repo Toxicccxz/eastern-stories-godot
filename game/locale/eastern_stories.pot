@@ -80433,7 +80433,7 @@ msgid ""
 "玄照师太头戴五佛冠，朱金袈裟从肩头斜斜覆下。眉尾有几根银丝，眼角的细纹里不见笑意。她今年七十八，握杖的手还稳得很。殿门透进一阵风，九只铜环一声也没响。\n"
 msgstr ""
 
-#. native.npc.xuanzhao accept_fight.say
+#. native.npc.xuanzhao fight_deferred
 #: data/native/npcs.json
 msgid "佛前不动手。"
 msgstr ""

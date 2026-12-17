@@ -51,6 +51,10 @@ func _walk(tree: SceneTree, session: WorldSessionController, stay: bool) -> void
 	state.skills.set_raw_level(&"cloudstaff", 40)
 	_ask(map, nun)
 	_check(not state.marks.has(INVITED) and PersonPortraits.npc_id(nun, session) == DAY, "even a trained outsider sees the public face")
+	if not stay:
+		_check(map.select_npc(nun.character_id), "can select the guardian of the lamp")
+		map.attack_selected()
+		_check(ui.message_log.log_lines().has("佛前不动手。") and not session.combat_encounter_coordinator().has_active_encounter(), "no fight before the Buddha")
 	state.family = FamilyState.new(&"family.sanyen", 27)
 	state.apprenticeship.master_teacher_id = &"common.npc.bonze.master"
 	state.apprenticeship.legacy_master_name = "玄智和尚"

@@ -29,7 +29,7 @@
 			"skill_map": {"parry": "cloudstaff", "staff": "cloudstaff", "force": "lotusforce"},
 			"attitude": "peaceful",
 			"always_kept": true,
-			"accept_fight": [{"say": "佛前不动手。", "accept": false}],
+			"fight_deferred": "佛前不动手。",
 			"inquiry": {
 				"玄智": ["玄智是我师弟。他守着山烟寺，我住静慈庵。每逢先师忌辰，我回来替他守几夜灯。"],
 				"一炷香": {
