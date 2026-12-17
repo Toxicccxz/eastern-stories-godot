@@ -32,6 +32,8 @@ func capture(
 	):
 		return Result.failure(Result.Outcome.INVALID_SESSION, "session")
 
+	# 快结算: a save holds the world as it stands after the time already rested.
+	session.settle_debts(true)
 	var player: WorldPlayerRuntimeState = session.player_runtime()
 	if player.body_facts == null:
 		return Result.failure(

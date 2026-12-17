@@ -88,6 +88,7 @@ func _run() -> void:
 	TestDay.turn_off()
 	TestDeath.turn_off()
 	TestAging.turn_off()
+	TestSettle.turn_off()
 	var assertions: int = 0
 	var failures: Array[String] = []
 	var script_errors := ScriptErrors.new()

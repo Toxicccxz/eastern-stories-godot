@@ -42,6 +42,10 @@ enum Stop {
 	CANCELLED,
 	## MAX_STEPS taken without a rest (a guard: every run ends on its own well before).
 	LIMIT,
+	## 快结算: the skill reached the level aimed at (target_level).
+	TARGET,
+	## 快结算: the potential set aside for the run (budget) is spent.
+	BUDGET,
 }
 
 const MAX_STEPS: int = 999
@@ -118,6 +122,15 @@ var required: int = 0
 ## Native (前两小时 A; DECISIONS「新手链与当前目标」): a cultivation run goes on past a raised
 ## maximum until the maximum reaches this (练到 N 再停); 0 stops at the first raise, as before.
 var target_maximum: int = 0
+## Native (练功 一; DECISIONS「快结算」): the run goes on over levels and raised maxima to its goal;
+## what its steps said alike (a level's line, a maximum's) is kept once. False: it stops at each, as
+## ES2's player would look up.
+var through: bool = false
+## 请教's goal: the level to stop at (0: none), and the most potential to spend (-1: no such cap).
+var target_level: int = 0
+var budget: int = -1
+## The player ate and drank where they rested (DECISIONS「师门管茶饭」).
+var fed: bool = false
 ## The stop (WASTE_ESSENCE, or a REFUSED step's) is for 精, 气 or 神 short: a rest mends it.
 var mendable: bool = false
 ## 自动歇 is on for this run (the stop lines leave out the 歇到回满 hint).
@@ -152,7 +165,9 @@ func took_step(state: CharacterState, lines: Array[ColoredLine] = []) -> void:
 	steps += 1
 	_stretch += 1
 	after = Snapshot.of(state, skill_id)
-	kept.append_array(lines)
+	for line: ColoredLine in lines:
+		if not through or not kept.any(func(said: ColoredLine) -> bool: return said.text == line.text):
+			kept.append(line)
 	if stop == Stop.NONE and _stretch >= MAX_STEPS:
 		stop = Stop.LIMIT
 
@@ -168,6 +183,23 @@ func refused(lines: Array[ColoredLine], for_rest: bool = false) -> void:
 func end(why: Stop) -> void:
 	if stop == Stop.NONE:
 		stop = why
+
+
+## The potential the run's own steps spent.
+func spent() -> int:
+	return before.potential - after.potential + drift.potential
+
+
+## A lesson's `outcome` (after_learn()) seen with the run's goal: a run that goes through levels
+## stops at its level or with its potential spent, not at each level.
+func towards_goal(outcome: Stop) -> Stop:
+	if outcome != Stop.NONE and outcome != Stop.LEVEL_UP:
+		return outcome
+	if target_level > 0 and after.level >= target_level:
+		return Stop.TARGET
+	if budget >= 0 and spent() >= budget:
+		return Stop.BUDGET
+	return Stop.NONE if through else outcome
 
 
 ## The run stopped for 精, 气 or 神 short: a rest would let it go on.

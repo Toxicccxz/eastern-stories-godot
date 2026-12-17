@@ -45,6 +45,8 @@ var quote_labels: Dictionary[StringName, Label] = {}
 var _quotes_dirty: bool = true
 ## The continuous 请教 under way, shown under its skill's row.
 var progress: TrainingProgress
+## 快结算: the slip before a run (how far, how much potential), asked in the page's place.
+var slip: TrainingSlip
 ## 歇到回满 (DECISIONS「歇到回满」): while 精, 气 or 神 is below full; the page opens again after.
 var rest_button: Button
 ## The skill of the continuous 请教 last started (its button takes the focus back).
@@ -175,6 +177,10 @@ func _ready() -> void:
 		learn_buttons[skill_id] = line
 		run_buttons[skill_id] = _button("LearnRun_" + String(skill_id), "", _run_learn.bind(skill_id), row)
 		line.companions = [run_buttons[skill_id]]
+	slip = TrainingSlip.new()
+	_rows.add_child(slip)
+	slip.chosen.connect(_slip_chosen)
+	slip.cancelled.connect(_slip_cancelled)
 	progress = TrainingProgress.new()
 	_rows.add_child(progress)
 	progress.finished.connect(_run_finished)
@@ -579,7 +585,7 @@ func _ask(text: String, choice: String, cancel: String, action: Callable) -> voi
 
 
 func is_confirming() -> bool:
-	return confirm_box != null and confirm_box.is_asking() and confirm_box.visible
+	return (confirm_box != null and confirm_box.is_asking() and confirm_box.visible) or (slip != null and slip.visible)
 
 
 func _confirmed() -> void:
@@ -602,12 +608,15 @@ func _keep_family() -> void:
 
 ## While asking, only the title and the question show.
 func _set_confirming(on: bool) -> void:
-	if confirm_box == null:
-		return
+	_put_aside(on, confirm_box)
+
+
+## `asking` (the question, the slip) has the page: the rest of it but the title aside, or back.
+func _put_aside(on: bool, asking: Control) -> void:
 	for child: Node in _rows.get_children():
-		if child == confirm_box:
-			if not on:
-				confirm_box.hide()
+		if child == confirm_box or child == slip:
+			if not on or child != asking:
+				(child as Control).hide()
 		elif child == progress:
 			progress.visible = not on and progress.running()
 		elif child != _title and child is CanvasItem:
@@ -630,13 +639,50 @@ func _learn(skill_id: StringName) -> void:
 		_show_last()
 
 
-## 连续请教: learn again and again until something stops it (TrainingRun).
+## 连续请教: learn again and again until something stops it (TrainingRun). With 快结算 (pacing
+## training_settle) the slip asks first how far and how much; with nothing to choose (no potential,
+## nothing more to learn here) the run says so itself, as before.
 func _run_learn(skill_id: StringName) -> void:
 	if not panel.visible or progress.running():
 		return
+	var quote: LearnQuote = _contact.quote(skill_id)
+	var state: CharacterState = _contact.map.session.player_runtime().state
+	var potential: int = state.progression.potential - state.progression.potential_spent
+	if not GameContent.catalog().pacing().training_settle or quote == null or not TrainingSlip.has_choice(quote.level, quote.ceiling, potential):
+		_begin_run(skill_id)
+		return
+	_run_skill = skill_id
+	_last_skill = skill_id
+	_last_ran = true
+	_put_aside(true, slip)
+	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+	slip.ask(tr(skill.display_name), quote.level, quote.ceiling, potential, LearnLines.quote_line(quote, _contact.display_name(), skill), func(target: int, budget: int) -> LearnEstimate:
+		var cost: int = LearnService.base_essence_cost(_contact.npc.character_state.attributes.intelligence, state.attributes.intelligence)
+		return LearnEstimate.of(state, skill_id, cost, target, budget, GameContent.catalog().pacing()))
+	refresh()
+
+
+func _slip_chosen(target: int, budget: int, watched: bool) -> void:
+	_put_aside(false, slip)
+	if panel.visible:
+		_begin_run(_run_skill, target, budget, watched)
+
+
+func _slip_cancelled() -> void:
+	_put_aside(false, slip)
+	_focus_run_button()
+
+
+## The run itself: to level `target` (0: none named) with at most `budget` potential (-1: all);
+## `watched` (跟着练一会儿): step by step as before, to the next level.
+func _begin_run(skill_id: StringName, target: int = 0, budget: int = -1, watched: bool = false) -> void:
 	feedback.text = ""
 	var skill: String = tr(GameContent.catalog().skill(skill_id).display_name)
 	var run: PlayerTrainingRun = PlayerTrainingRun.learn(_contact.map.session, _contact, skill_id)
+	run.training.target_level = target
+	run.training.budget = budget
+	if watched:
+		run.settles = false
 	# 自动歇: the popup this page is in holds world time; a rest of the run's own lifts that hold.
 	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
 	_run_skill = skill_id
@@ -661,15 +707,23 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 		_place_rest(progress)
 		if panel.on_paper:
 			_rest_down(learn_buttons.get(_run_skill))
-	var focus: Button = rest_button if tired and rest_button.visible and not rest_button.disabled else run_buttons.get(_run_skill)
+	if tired and rest_button.is_visible_in_tree() and not rest_button.disabled:
+		rest_button.grab_focus()
+		if panel.on_paper:
+			# The 精 line over it says why.
+			_show_status.call_deferred()
+		return
+	_focus_run_button()
+
+
+## The focus back on the 连续请教 last pressed.
+func _focus_run_button() -> void:
+	var focus: Button = run_buttons.get(_run_skill)
 	if focus == null:
 		return
 	var line: LedgerRow = learn_buttons.get(_run_skill) as LedgerRow
 	if focus.is_visible_in_tree():
 		focus.grab_focus()
-		if focus == rest_button and panel.on_paper:
-			# The 精 line over it says why.
-			_show_status.call_deferred()
 	elif line != null and focus.get_parent() == line and line.is_visible_in_tree():
 		# On paper 连续请教 shows only while its line is open: the line opens and hands it on.
 		line.focus_companion(focus)

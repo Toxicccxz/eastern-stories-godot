@@ -1,0 +1,464 @@
+extends RefCounted
+
+## 快结算 and 师门管茶饭 (练功 一; DECISIONS「快结算」「师门管茶饭」): a 请教 / 打坐 run that settles
+## comes to what the same run rested beat by beat in the world comes to (the same seed, no room
+## reset between), crosses levels and raised maxima to its goal, spends no more than its budget,
+## stops where the run would (thirst, the teacher gone), and leaves the world caught up: the
+## teacher where he stood, the rooms due reset once, a save taken midway holding all of it. Where
+## something could come at the player it rests in the world as before.
+## TEST-ONLY fixtures, marked where used: 精, water, potential and skill levels set directly.
+const Work := preload("res://tests/runtime/snow_work_income_test.gd")
+const SCHOOL: StringName = &"snow.school_compound.schoolhall.master"
+## One hand-driven frame of the session that is one 2 s beat of a resting world (40 times).
+const BEAT_FRAME: float = 0.05
+
+var _count: int = 0
+var _failures: Array[String] = []
+var _session: WorldSessionController
+var _player: WorldPlayerRuntimeState
+var _state: CharacterState
+var _hud: SharedGameplayUI
+var _school: TeacherService
+
+
+func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
+	_test_knobs()
+	TestDay.use()
+	TestSettle.use(true, false)
+	var watched: Dictionary = await _same_run(tree, false)
+	var settled: Dictionary = await _same_run(tree, true)
+	# The clock is kept to the millisecond and told in seconds.
+	_check(absi(int(watched["day"]) - int(settled["day"])) <= 1, "the clock with it: %d, %d" % [watched["day"], settled["day"]])
+	watched.erase("day")
+	_check(watched["steps"] > 100 and watched["rests"] > 5, "a run worth comparing: %s" % [watched])
+	for key: String in watched:
+		_check(watched[key] == settled[key], "the same %s: %s beat by beat, %s settled" % [key, watched[key], settled[key]])
+	TestSettle.use()
+	await _enter_school(tree)
+	_test_budget()
+	_test_target()
+	_test_estimate()
+	_test_board()
+	_test_thirst_midway()
+	_test_teacher_gone()
+	_test_not_quiet()
+	_test_world_caught_up()
+	_test_saved_midway()
+	_test_exercise()
+	_test_watched()
+	await _test_slip(tree)
+	await _test_show(tree)
+	await _leave(tree)
+	TestSettle.restore()
+	TestDay.restore()
+	return {"assertions": _count, "failures": _failures}
+
+
+func _test_knobs() -> void:
+	_check(TestSettle.production_settle and TestSettle.production_board, "pacing.json: runs settle, the school feeds")
+	_check(is_equal_approx(TestFeel.production.training_settled_seconds, 2.0) and is_equal_approx(TestFeel.production.training_settled_short_seconds, 1.0), "shown two seconds, a short run one")
+	var errors: Array[String] = []
+	var left_out: PacingDefinition = PacingDefinition.from_record(ContentRecordReader.new({"combat_round_ms": 1000}, "pacing", errors))
+	_check(errors.is_empty() and not left_out.training_settle and not left_out.school_board, "left out: ES2")
+	var broken: Array[String] = []
+	PacingDefinition.from_record(ContentRecordReader.new({"combat_round_ms": 1000, "training_settle": true}, "p", broken))
+	_check(broken.size() == 1 and broken[0].contains("training_settle"), "settling needs 自动歇: %s" % [broken])
+	var copy: PacingDefinition = left_out.copy().with_school(true, true).copy()
+	_check(copy.training_settle and copy.school_board, "a copy keeps both")
+
+
+## 请教 from 15 with 150 potential, in a session of its own: settled, or the same run resting in the
+## world. What the player is afterwards.
+func _same_run(tree: SceneTree, settles: bool) -> Dictionary:
+	await _enter_school(tree)
+	_session._room_resets = null # TEST-ONLY: a room's reset draws from the stream a lesson draws from
+	_ready_for(&"sword", 15, 150)
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.settles = settles
+	run.training.through = true
+	var frames: int = 0
+	while run.step():
+		_check_once(not (settles and run.resting()), "settled: never left resting in the world")
+		while run.resting() and frames < 20000:
+			_session._process(BEAT_FRAME)
+			frames += 1
+	var result: Dictionary = {
+		"steps": run.training.steps, "rests": run.training.rests, "minutes": run.training.rest_minutes, "stop": run.training.stop,
+		"level": _state.skills.raw_level(&"sword"), "progress": _state.skills.learned_progress(&"sword"),
+		"potential": _state.progression.potential_spent, "exp": _state.progression.combat_experience,
+		"essence": _state.essence.current, "vitality": _state.vitality.current, "spirit": _state.spirit.current,
+		"force": _state.recovery.inner_force.current, "food": _state.recovery.food, "water": _state.recovery.water,
+		"day": _session.day_clock().day_seconds(), "draws": _lesson_stream(),
+	}
+	await _leave(tree)
+	return result
+
+
+func _test_budget() -> void:
+	for budget: int in [1, 2, 7]:
+		_ready_for(&"sword", 15, 40)
+		var run: PlayerTrainingRun = _run(0, budget)
+		_check(_state.progression.potential_spent == budget and run.training.stop == TrainingRun.Stop.BUDGET, "a budget of %d spends just that: %d" % [budget, _state.progression.potential_spent])
+		_check(run.lines[-1].text == "说好的 %d 点潜能花完了，收手。还留着 %d 点。" % [budget, 40 - budget], "and says so: %s" % [ColoredLine.texts(run.lines)])
+	_ready_for(&"sword", 15, 5)
+	var all: PlayerTrainingRun = _run(0, 5)
+	_check(_state.progression.potential_spent == 5 and all.training.stop == TrainingRun.Stop.BUDGET, "a budget of all there is")
+	_ready_for(&"sword", 15, 5)
+	var short: PlayerTrainingRun = _run(0, 50)
+	_check(_state.progression.potential_spent == 5 and short.lines[-1].text == "你的潜能已经发挥到极限了，没有办法再成长了。", "less than the budget: learn.c's own line: %s" % [ColoredLine.texts(short.lines)])
+	# The last point of the budget is the one that brings the level aimed at.
+	_ready_for(&"sword", 15, 40)
+	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: any lesson brings 16
+	var level: PlayerTrainingRun = _run(16, 1)
+	_check(_state.skills.raw_level(&"sword") == 16 and _state.progression.potential_spent == 1 and level.training.stop == TrainingRun.Stop.TARGET, "the level with the last point")
+
+
+func _test_target() -> void:
+	_ready_for(&"sword", 10, 1000)
+	var run: PlayerTrainingRun = _run(14, 900)
+	var texts: Array[String] = ColoredLine.texts(run.lines)
+	_check(_state.skills.raw_level(&"sword") == 14 and run.training.stop == TrainingRun.Stop.TARGET, "over levels to the one aimed at: %d" % _state.skills.raw_level(&"sword"))
+	_check(texts[0].contains("基本剑法 10→14 级") and texts[0].contains("茶饭都在师门"), "one summary: %s" % [texts])
+	_check(texts.count("你的「基本剑法」进步了！") == 1 and texts.size() == 3, "a level's line once, not four times: %s" % [texts])
+	_check(texts[-1] == "「基本剑法」到 14 级了，收手。还留着 %d 点潜能。" % (1000 - _state.progression.potential_spent), "what is left is told: %s" % [texts])
+
+
+## The slip's average against twelve runs, and nothing drawn for it.
+func _test_estimate() -> void:
+	_ready_for(&"sword", 15, 4000)
+	var draws: int = _lesson_stream()
+	var likely: LearnEstimate = _estimate(20, 4000)
+	_school.quote(&"sword")
+	_check(_lesson_stream() == draws, "looking draws nothing")
+	_check(likely.level == 20 and likely.lessons > 0 and likely.minutes > 0, "to 20 with plenty: %d lessons, %d minutes" % [likely.lessons, likely.minutes])
+	var lessons: int = 0
+	var minutes: int = 0
+	for round: int in 12:
+		_ready_for(&"sword", 15, 4000)
+		var run: PlayerTrainingRun = _run(20, 4000)
+		lessons += run.training.steps
+		minutes += run.training.rest_minutes
+	_check(absf(lessons / 12.0 - likely.lessons) < likely.lessons * 0.1, "about as many lessons as told: %.1f, told %d" % [lessons / 12.0, likely.lessons])
+	_check(absf(minutes / 12.0 - likely.minutes) < likely.minutes * 0.3, "about as long as told: %.0f minutes, told %d" % [minutes / 12.0, likely.minutes])
+	_ready_for(&"sword", 15, 4000)
+	var few: LearnEstimate = _estimate(20, 3)
+	_check(few.lessons == 3 and few.level == 15, "three points bring no level: %d, %d" % [few.lessons, few.level])
+
+
+## 师门管茶饭: by one's master nothing is eaten or drunk, not even with none left; the knob off, ES2's.
+func _test_board() -> void:
+	_check(_session.school_feeds(), "by 柳淳风, his apprentice eats at the school")
+	_ready_for(&"sword", 15, 60)
+	_state.recovery.water = 0 # TEST-ONLY
+	_state.recovery.food = 0
+	var run: PlayerTrainingRun = _run(0, -1)
+	_check(_state.progression.potential_spent == 60 and run.training.rests > 0 and _state.recovery.water == 0 and _state.recovery.food == 0, "with nothing to drink it goes on, and nothing is filled")
+	var family: StringName = _state.family.family_id
+	var master: StringName = _state.apprenticeship.master_teacher_id
+	_state.family.family_id = &"" # TEST-ONLY: a stranger
+	_state.apprenticeship.master_teacher_id = &""
+	_check(not _session.school_feeds(), "a stranger is not fed")
+	_state.family.family_id = family
+	_state.apprenticeship.master_teacher_id = master
+	TestSettle.use(true, false)
+	_check(not _session.school_feeds(), "the knob off: ES2's hunger and thirst")
+	TestSettle.use()
+
+
+func _test_thirst_midway() -> void:
+	TestSettle.use(true, false)
+	_ready_for(&"sword", 15, 600)
+	_state.recovery.water = 6 # TEST-ONLY: some rests' worth
+	var run: PlayerTrainingRun = _run(0, -1)
+	var spent: int = _state.progression.potential_spent
+	_check(_state.recovery.water == 0 and spent > 5 and spent < 600 and run.training.steps == spent, "thirst stops it midway, what was learned stays: %d" % spent)
+	_check(run.lines[-1].text.contains("口干舌燥"), "and says why: %s" % [ColoredLine.texts(run.lines)])
+	_check(not _session.resting(), "on one's feet")
+	TestSettle.use()
+
+
+func _test_teacher_gone() -> void:
+	_ready_for(&"sword", 15, 600)
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	while run.training.steps < 30 and run.step():
+		pass
+	var body: Node2D = (_session.active_map() as WorldMapController).runtime_player_body()
+	var stood: Vector2 = body.global_position
+	body.global_position += Vector2(4000, 0) # TEST-ONLY: out of his reach
+	_check(not run.step() and run.training.stop in [TrainingRun.Stop.INTERRUPTED, TrainingRun.Stop.REFUSED], "the teacher gone: it stops: %d" % run.training.stop)
+	body.global_position = stood
+	run.finish()
+	_check(_state.progression.potential_spent == 30, "the thirty lessons stay: %d" % _state.progression.potential_spent)
+
+
+## Someone here hunting the player, a timed errand: the rest passes in the world, or not at all.
+func _test_not_quiet() -> void:
+	_check(_session.settled_rest().quiet(), "the hall is quiet")
+	var map: WorldMapController = _session.active_map() as WorldMapController
+	var other: NpcRuntimeState = null
+	for npc: NpcRuntimeState in map.npcs.residents:
+		if npc.exists_in_map and npc != _school.npc and not map.npc_life.player_shares_zone(npc):
+			other = npc
+			break
+	other.set_flag(NpcDefinition.FLAG_HUNTS_PLAYER, true) # TEST-ONLY
+	_check(not _session.settled_rest().quiet(), "someone on this map hunts the player: not quiet")
+	_ready_for(&"sword", 15, 60)
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	while run.step() and not run.resting():
+		pass
+	_check(run.resting() and _session.resting_for_training(), "so the rest goes by in the world")
+	run.cancel()
+	run.finish()
+	other.set_flag(NpcDefinition.FLAG_HUNTS_PLAYER, false)
+	var temper: int = _state.attributes.bellicosity
+	_state.attributes.bellicosity = 4000 # TEST-ONLY
+	_check(not _session.settled_rest().quiet(), "nor with the player's own temper out of hand")
+	_state.attributes.bellicosity = temper
+	_check(_session.settled_rest().quiet(), "quiet again")
+
+
+func _test_world_caught_up() -> void:
+	_ready_for(&"sword", 15, 400)
+	_session.settle_debts(true)
+	var map: WorldMapController = _session.active_map() as WorldMapController
+	var body: WorldCharacterBody2D = map.npcs.runtime_body_for_character(_school.npc.character_id)
+	var stood: Vector2 = body.global_position
+	var zone: StringName = _school.npc.world_location().zone_id
+	var mine: Vector2 = map.runtime_player_body().global_position
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	while run.step():
+		pass
+	var settled: WorldSettledRest = _session.settled_rest()
+	_check(settled.owed > 1000.0 and settled.rooms_due() == 0, "the world is owed the time first: %.0f s" % settled.owed)
+	run.finish()
+	_check(settled.owed == 0.0 and settled.rooms_due() > 0, "then it has gone by, the rooms due waiting: %d" % settled.rooms_due())
+	var due: int = settled.rooms_due()
+	_check(due <= WorldRoomResets.resetting_rooms().size(), "each room once")
+	var frames: int = 0
+	while settled.rooms_due() > 0 and frames < 2000:
+		_session._process(0.016)
+		frames += 1
+	_check(settled.rooms_due() == 0, "reset a few a frame: %d rooms in %d frames" % [due, frames])
+	_check(_school.npc.world_location().zone_id == zone and body.global_position == stood and _school.can_teach(), "the teacher stands where he stood")
+	_check(map.runtime_player_body().global_position == mine, "and so does the player")
+
+
+func _test_saved_midway() -> void:
+	_ready_for(&"sword", 15, 400)
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	for step: int in 200:
+		run.step()
+	_check(_session.settled_rest().owed > 0.0 and not run.training.stopped(), "midway, time owed")
+	var snapshot: GameSaveSnapshot = Work.capture(_session)
+	_check(snapshot != null and _session.settled_rest().owed == 0.0 and _session.settled_rest().rooms_due() == 0, "a save holds the world caught up")
+	_check(run.step(), "and the run goes on")
+	run.cancel()
+	run.finish()
+
+
+## 打坐 to a maximum named, then with none named to the bottleneck.
+func _test_exercise() -> void:
+	_state.skills.set_raw_level(&"force", 5) # TEST-ONLY
+	_state.skills.set_raw_level(&"fonxanforce", 1)
+	_state.skills.map_skill(&"force", &"fonxanforce")
+	_state.recovery.inner_force.maximum = 30
+	_state.recovery.inner_force.current = 0
+	_ready_for(&"sword", 15, 0)
+	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	run.training.target_maximum = 35
+	while run.step():
+		pass
+	_check(_state.recovery.inner_force.maximum == 35 and run.training.stop == TrainingRun.Stop.MAXIMUM_UP, "to the maximum named: %d" % _state.recovery.inner_force.maximum)
+	var lines: Array[String] = ColoredLine.texts(run.finish())
+	_check(lines.count("你的内力增强了！") == 1, "its line once: %s" % [lines])
+	var on := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	while on.step():
+		pass
+	on.finish()
+	var cap: int = CultivationService.exercise_cap(_state, _session.martial_arts().apply_modifier(&"force"))
+	_check(_state.recovery.inner_force.maximum == cap and on.training.stop in [TrainingRun.Stop.BOTTLENECK, TrainingRun.Stop.NO_GAIN], "with none named to the bottleneck %d: %d, stop %d" % [cap, _state.recovery.inner_force.maximum, on.training.stop])
+
+
+## 跟着练: the same run watched stops at a level and rests in the world.
+func _test_watched() -> void:
+	_ready_for(&"sword", 15, 400)
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.settles = false
+	while run.step() and not run.resting():
+		pass
+	_check(run.resting(), "it rests in the world")
+	run.cancel()
+	run.finish()
+	_ready_for(&"sword", 15, 400)
+	_state.skills.set_learned_progress(&"sword", 256) # TEST-ONLY: the next lesson brings 16
+	var level := PlayerTrainingRun.learn(_session, _school, &"sword")
+	level.settles = false
+	_check(not level.step() and level.training.stop == TrainingRun.Stop.LEVEL_UP, "a level ends it")
+	level.finish()
+
+
+## The slip on the page: B goes back with nothing spent; 练 runs to what was chosen.
+func _test_slip(tree: SceneTree) -> void:
+	_ready_for(&"sword", 12, 300)
+	_school.interact()
+	await tree.process_frame
+	var panel: TeacherPanel = _school.ui
+	panel.run_buttons[&"sword"].pressed.emit()
+	await tree.process_frame
+	var slip: TrainingSlip = panel.slip
+	_check(slip.is_visible_in_tree() and not panel.progress.running() and _state.progression.potential_spent == 0, "asked first, nothing spent")
+	_check(not panel.learn_buttons[&"sword"].is_visible_in_tree() and slip.go_button.has_focus(), "the slip has the page")
+	_check(int(slip.target.value) == 15 and int(slip.budget.value) == 300, "offered: the next fives' level, all the potential at most: %d, %d" % [int(slip.target.value), int(slip.budget.value)])
+	_check(slip.heading.text == "「基本剑法」12 级，可用潜能 300 点" and slip.estimate_text.text.begins_with("多半到 15 级，大约花 "), "said: %s / %s" % [slip.heading.text, slip.estimate_text.text])
+	slip.budget.value = 2
+	_check(slip.budget_text.text == "最多花 2 点潜能，至少留 298 点" and slip.estimate_text.text.begins_with("多半到 12 级，大约花 2 点潜能"), "told anew: %s / %s" % [slip.budget_text.text, slip.estimate_text.text])
+	slip.cancel()
+	await tree.process_frame
+	_check(not slip.visible and panel.learn_buttons[&"sword"].is_visible_in_tree() and panel.run_buttons[&"sword"].has_focus() and _state.progression.potential_spent == 0, "算了: back on the page, nothing spent")
+	panel.run_buttons[&"sword"].pressed.emit()
+	slip.target.value = 14
+	slip.go_button.pressed.emit()
+	_check(not panel.progress.running() and _state.skills.raw_level(&"sword") == 14, "练: done at once with no show asked for")
+	var translation: Translation = PseudoLocale.translation()
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.add_translation(translation)
+	TranslationServer.set_locale(PseudoLocale.CODE)
+	# A change of language closes the windows.
+	_school.interact()
+	await tree.process_frame
+	panel.run_buttons[&"sword"].pressed.emit()
+	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text, slip.bound_text]:
+		_check(PseudoLocale.untranslated(label.text).is_empty(), "the slip is translated: %s" % label.text)
+	slip.go_button.pressed.emit()
+	for line: String in ColoredLine.texts(_school.last_colored):
+		_check(PseudoLocale.untranslated(line).is_empty(), "the run's lines are translated: %s" % line)
+	TranslationServer.set_locale(locale)
+	TranslationServer.remove_translation(translation)
+	panel.close_panel()
+	await tree.process_frame
+
+
+## The show: the steps are done in a few frames, the lines come after about the feel's time, once;
+## 跳过 cuts it short and changes nothing.
+func _test_show(tree: SceneTree) -> void:
+	TestFeel.use()
+	_ready_for(&"sword", 12, 300)
+	_school.interact()
+	await tree.process_frame
+	var panel: TeacherPanel = _school.ui
+	panel.run_buttons[&"sword"].pressed.emit()
+	panel.slip.target.value = 14
+	panel.slip.go_button.pressed.emit()
+	var moments: GrowthMoments = _hud.growth_moments
+	var shown: float = 0.0
+	var held: bool = false
+	while panel.progress.running() and shown < 10.0:
+		await tree.process_frame
+		shown += panel.get_process_delta_time() if panel.get_process_delta_time() > 0.0 else 1.0 / 60.0
+		held = held or moments.held
+	_check(_state.skills.raw_level(&"sword") == 14 and shown > 1.5 and shown < 3.0, "shown about two seconds: %.2f" % shown)
+	_check(held and not moments.held, "the gains waited for their moment")
+	_ready_for(&"sword", 12, 300)
+	panel.run_buttons[&"sword"].pressed.emit()
+	panel.slip.go_button.pressed.emit()
+	var frames: int = 0
+	while panel.progress._done_at < 0.0 and frames < 600:
+		await tree.process_frame
+		frames += 1
+	var spent: int = _state.progression.potential_spent
+	panel.progress.stop()
+	_check(not panel.progress.running() and panel.progress.last_stop == TrainingRun.Stop.TARGET and _state.progression.potential_spent == spent and _state.skills.raw_level(&"sword") == 15, "跳过: the run's own end, at once")
+	panel.close_panel()
+	await tree.process_frame
+	TestFeel.restore()
+
+
+func _run(target: int, budget: int) -> PlayerTrainingRun:
+	var run := PlayerTrainingRun.learn(_session, _school, &"sword")
+	run.training.target_level = target
+	run.training.budget = budget
+	while run.step():
+		_check_once(not run.resting(), "never left resting in the world here")
+		if run.resting():
+			run.cancel()
+	run.finish()
+	return run
+
+
+func _estimate(target: int, budget: int) -> LearnEstimate:
+	var cost: int = LearnService.base_essence_cost(_school.npc.character_state.attributes.intelligence, _state.attributes.intelligence)
+	return LearnEstimate.of(_state, &"sword", cost, target, budget, GameContent.catalog().pacing())
+
+
+## The stream a lesson draws from, where it stands.
+func _lesson_stream() -> int:
+	return _session.world_interaction_random_source().capture_random_state().state
+
+
+func _ready_for(skill_id: StringName, level: int, potential: int) -> void:
+	_state.skills.set_raw_level(skill_id, level) # TEST-ONLY, all of it
+	_state.skills.set_learned_progress(skill_id, 0)
+	for resource: CharacterResourceState in [_state.essence, _state.vitality, _state.spirit]:
+		resource.effective = resource.maximum
+		resource.current = resource.maximum
+	var teacher: CharacterState = _school.npc.character_state
+	teacher.spirit.current = teacher.spirit.maximum
+	_state.progression.potential = potential
+	_state.progression.potential_spent = 0
+	_state.progression.combat_experience = 4000
+	_state.recovery.water = 400
+	_state.recovery.food = 400
+
+
+func _enter_school(tree: SceneTree) -> void:
+	# As Work.create_session(), the rests' heart beats seeded too.
+	_session = (load("res://scenes/world/oldpine/oldpine_world_session.tscn") as PackedScene).instantiate()
+	_session.configure_source_entry("雪工", CharacterState.GENDER_FEMALE)
+	_session.deterministic_combat_seed = true
+	_session.deterministic_npc_seed = true
+	_session.deterministic_world_interaction_seed = true
+	_session.configure_recovery_random_source(GodotRecoveryCadenceRandomSource.new(7, true))
+	tree.root.add_child(_session)
+	await tree.process_frame
+	for _step: int in range(400):
+		MapRoute.press_toward(_session.active_map().runtime_player_body(), Vector2.RIGHT)
+		await tree.physics_frame
+		if _session.active_map_id() == &"snow.outdoor":
+			break
+	MapPlaces.release()
+	await tree.physics_frame
+	_session.set_process(false)
+	_player = _session.player_runtime()
+	_state = _player.state
+	_hud = _session.shared_ui()
+	var map: WorldMapController = MapPlaces.enter(_session, &"snow.schoolhall", &"snow.schoolhall.master.1")
+	var marker: WorldSpawnMarker2D = map.resolve_spawn_marker(&"snow.schoolhall.master.1")
+	for offset: Vector2 in [Vector2(0, 48), Vector2(48, 0), Vector2(-48, 0), Vector2(0, -48), Vector2(40, 40), Vector2(-40, 40)]:
+		if MapPlacementValidator.is_valid_character_position(map, &"snow.schoolhall", marker.global_position + offset):
+			map.runtime_player_body().global_position = marker.global_position + offset
+			_player.set_world_location(map.location_for_zone(&"snow.schoolhall"))
+			break
+	await tree.physics_frame
+	await tree.process_frame
+	await tree.process_frame
+	_school = map.service(SCHOOL) as TeacherService
+	_school.request_apprentice()
+	_hud.life_overlay.go_on()
+
+
+func _leave(tree: SceneTree) -> void:
+	_session.free()
+	await tree.process_frame
+
+
+## Counted once however often it is asked.
+func _check_once(ok: bool, label: String) -> void:
+	if not ok and not _failures.has("training settle: " + label):
+		_failures.append("training settle: " + label)
+
+
+func _check(ok: bool, label: String) -> bool:
+	_count += 1
+	if not ok:
+		_failures.append("training settle: " + label)
+	return ok

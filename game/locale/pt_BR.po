@@ -15220,13 +15220,13 @@ msgid "你修行 {count} 次"
 msgstr "Você cultiva (×{count})"
 
 msgid "（其间歇了 {rests} 回，共{time}）"
-msgstr "(descansos no caminho: {rests}; {time} no total)"
+msgstr " (descansos no caminho: {rests}; {time} no total)"
 
 msgid "{head}：{changes}。"
 msgstr "{head}: {changes}."
 
 msgid "，"
-msgstr ","
+msgstr ", "
 
 msgid "{skill} {from}→{to} 级"
 msgstr "{skill} nível {from}→{to}"
@@ -38770,8 +38770,8 @@ msgstr "Ferimentos e descanso"
 msgid "不打架的时候，精气神会自己慢慢回来：先回当前，当前回满了，伤才慢慢好。战斗中不回。回复要时间走：菜单和交互窗口开着时时间停住，什么都不回。"
 msgstr "Quando você não está lutando, Essência, Qi e Espírito voltam sozinhos, devagar: primeiro o valor atual e, quando ele está cheio, os ferimentos vão sarando. Na luta, nada se recupera. A recuperação precisa de tempo passando: com o menu ou a janela de interação abertos, o tempo para e nada se recupera."
 
-msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来。"
-msgstr "Descanse quando quiser: \"Descansar até recuperar\", nas páginas Aprender e Artes marciais, senta você enquanto o tempo corre (bem mais rápido), e você se levanta quando Essência, Qi e Espírito estão cheios; se faltarem forças no meio de um treino em série, você também descansa assim por conta própria antes de continuar. O mundo não espera por você: se alguém vier procurar confusão enquanto você descansa, você se assusta e se levanta, e a luta começa como de costume; e, com sede e sem água, descansar também não recupera nada."
+#~ msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来。"
+#~ msgstr "Descanse quando quiser: \"Descansar até recuperar\", nas páginas Aprender e Artes marciais, senta você enquanto o tempo corre (bem mais rápido), e você se levanta quando Essência, Qi e Espírito estão cheios; se faltarem forças no meio de um treino em série, você também descansa assim por conta própria antes de continuar. O mundo não espera por você: se alguém vier procurar confusão enquanto você descansa, você se assusta e se levanta, e a luta começa como de costume; e, com sede e sem água, descansar também não recupera nada."
 
 msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能疗伤。"
 msgstr "Para ir mais rápido: a pomada para feridas, aplicada, cura os ferimentos; quem aprendeu neigong pode canalizar a Força interior para recuperar Essência, Qi e Espírito, e alguns neigong também curam ferimentos; tudo gasta Força interior. Na luta, não dá para se curar."
@@ -38854,8 +38854,8 @@ msgstr "Lutar, cumprir encargos e concluir um trecho da sua jornada dão Experi�
 msgid "打中比自己强的对手时，偶尔也能长一点功夫。"
 msgstr "Acertar um oponente mais forte que você pode, de vez em quando, aumentar um pouco a sua habilidade."
 
-msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练，练到潜能用完、功夫长了一级或做不下去的一步才停，并告诉你为什么。"
-msgstr "Aprender, Praticar, Meditar, Contemplar e Cultivar podem ser feitos \"em série\": quando faltam Essência, Qi ou Espírito, você descansa por conta própria e continua quando enchem, e só para quando o Potencial acaba, a arte sobe um nível ou chega um passo que não dá para dar, e então dizem a você por quê."
+#~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练，练到潜能用完、功夫长了一级或做不下去的一步才停，并告诉你为什么。"
+#~ msgstr "Aprender, Praticar, Meditar, Contemplar e Cultivar podem ser feitos \"em série\": quando faltam Essência, Qi ou Espírito, você descansa por conta própria e continua quando enchem, e só para quando o Potencial acaba, a arte sobe um nível ou chega um passo que não dá para dar, e então dizem a você por quê."
 
 msgid "拜师与门派"
 msgstr "Shifus e escolas"
@@ -46347,8 +46347,8 @@ msgstr "A vovó é dura de ouvido. Mas quando eu falo das coisas da montanha, el
 msgid "拜师是件大事：同时只能有一位师父。这一页写着他的收徒条件和这一拜的后果，看完再决定。按 {interact} 继续。"
 msgstr "Seguir um Shifu é um passo sério: só dá para ter um de cada vez. Esta página mostra os requisitos e o que esta escolha traz consigo. Leia antes de decidir. Pressione {interact} para continuar."
 
-msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
-msgstr "Cada lição gasta Essência e um ponto de Potencial, e a primeira lição de uma arte nova gasta o dobro de Essência. \"Aprender sem parar\" segue lição após lição, descansa por conta própria quando falta Essência e para ao subir um nível, ao acabar o Potencial ou quando não dá para aprender mais."
+#~ msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+#~ msgstr "Cada lição gasta Essência e um ponto de Potencial, e a primeira lição de uma arte nova gasta o dobro de Essência. \"Aprender sem parar\" segue lição após lição, descansa por conta própria quando falta Essência e para ao subir um nível, ao acabar o Potencial ou quando não dá para aprender mais."
 
 msgid "「切磋」点到为止，先实实在在打中一下的算赢，谁也不记仇；「攻击」是死斗，打到一方送命为止。"
 msgstr "\"Treino\" para no toque: vence quem primeiro acerta o outro com um golpe firme, e ninguém guarda rancor. \"Atacar\" é luta até a morte, até um dos lados morrer."
@@ -46362,8 +46362,8 @@ msgstr "\"Próximo passo\" diz o que mais vale aprender ou praticar agora. Cliqu
 msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
 msgstr "Uma arte ativada se pratica aqui: \"Praticar\" gasta Qi e nenhum Potencial, e vai no máximo até o nível da arte básica que ela tem por baixo. \"Praticar em série\" para ao subir de nível."
 
-msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
-msgstr "Meditar refina o Qi em Força interior. Se continuar meditando além do limite, o limite sobe; até onde pode subir depende do Neigong básico. Na caixa \"Sem limite\" dá para fixar um número, e \"Meditar em série\" para ao chegar nele."
+#~ msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+#~ msgstr "Meditar refina o Qi em Força interior. Se continuar meditando além do limite, o limite sobe; até onde pode subir depende do Neigong básico. Na caixa \"Sem limite\" dá para fixar um número, e \"Meditar em série\" para ao chegar nele."
 
 msgid "实战经验涨了：它决定武功能学多高。潜能是向人请教的花销，打架、办差事都会得。两样都写在菜单的角色页。"
 msgstr "Sua Experiência de combate subiu: é ela que decide até que nível você pode aprender as artes. O Potencial é o que as lições custam; lutas e encargos rendem Potencial. Os dois estão na página Personagem do menu."
@@ -51280,3 +51280,60 @@ msgstr "Uma conta de jade verde presa a um pedaço de um velho cordão de seda. 
 
 msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
 msgstr "Sem a coroa, Xuanzhao se aproxima descalça, com um pano de seda lisa caindo de um ombro em diagonal. É alta e esguia, de costas eretas e ombros soltos. À luz da lamparina, veem-se no pescoço as linhas finas que os anos deixaram. As contas de sândalo no pulso balançam a cada passo, mas o polegar dela se detém por um longo tempo sobre o nó de seda.\n"
+
+msgid "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
+msgstr " (descansos no caminho: {rests}; {time} no total; a escola deu a comida)"
+
+msgid "「{skill}」到 {level} 级了，收手。还留着 {left} 点潜能。"
+msgstr "{skill}: você chegou ao nível {level} e para por aí. Potencial restante: {left}."
+
+msgid "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
+msgstr "Você gastou o que tinha separado (Potencial: {count}) e para por aí. Potencial restante: {left}."
+
+msgid "跳过"
+msgstr "Pular"
+
+msgid "练"
+msgstr "Treinar"
+
+msgid "跟着练一会儿"
+msgstr "Acompanhar o treino um pouco"
+
+msgid "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
+msgstr "Veja lição por lição. Para a cada nível, e você pode sair quando quiser. O gasto e as regras são os mesmos; não há nenhum ganho extra."
+
+msgid "「{skill}」{level} 级，可用潜能 {potential} 点"
+msgstr "{skill}, nível {level}. Potencial disponível: {potential}"
+
+msgid "练到 {level} 级"
+msgstr "Até o nível {level}"
+
+msgid "最多花 {budget} 点潜能，至少留 {left} 点"
+msgstr "Potencial: gastar até {budget}, guardar ao menos {left}"
+
+msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
+msgstr "Provável: nível {level}, com cerca de {count} de Potencial e {time}, descansos incluídos."
+
+msgid "多半到 {level} 级，大约花 {count} 点潜能。"
+msgstr "Provável: nível {level}, com cerca de {count} de Potencial."
+
+msgid "跟着练"
+msgstr "Acompanhar o treino"
+
+msgid "一遍一遍看着练，想停随时停。花费和规则都一样，没有额外好处。"
+msgstr "Veja passo a passo e pare quando quiser. O gasto e as regras são os mesmos; não há nenhum ganho extra."
+
+msgid "到瓶颈"
+msgstr "Até o teto"
+
+msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
+msgstr "Descanse quando quiser: \"Descansar até recuperar\", nas páginas Aprender e Artes marciais, senta você enquanto o tempo corre (bem mais rápido), e você se levanta quando Essência, Qi e Espírito estão cheios; se faltarem forças no meio de um treino em série, você também descansa assim por conta própria antes de continuar. O mundo não espera por você: se alguém vier procurar confusão enquanto você descansa, você se assusta e se levanta, e a luta começa como de costume; e, com sede e sem água, descansar também não recupera nada. Se você descansar ao lado do seu próprio mestre, a escola dá a comida, e a sua comida e a sua água não são gastas."
+
+msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
+msgstr "Aprender, Praticar, Meditar, Contemplar e Cultivar podem ser feitos \"em série\": quando faltam Essência, Qi ou Espírito, você descansa por conta própria e continua quando enchem. Para Aprender, primeiro você escolhe até que nível ir e quanto Potencial gastar no máximo; para Meditar, Contemplar e Cultivar, primeiro escolhe até onde ir. Se tudo estiver tranquilo, o treino é feito de uma só vez; para ver passo a passo, escolha \"Acompanhar o treino\". Praticar para quando a arte sobe um nível. Sempre que você para, dizem a você por quê."
+
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
+msgstr "Cada lição gasta Essência e um ponto de Potencial, e a primeira lição de uma arte nova gasta o dobro de Essência. Com \"Aprender sem parar\", primeiro você escolhe até que nível ir e quanto Potencial gastar no máximo, e depois treina de uma só vez, descansando por conta própria quando falta Essência."
+
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
+msgstr "Meditar refina o Qi em Força interior. Se continuar meditando além do limite, o limite sobe; até onde pode subir depende do Neigong básico. Na caixa ao lado dá para fixar um número, e \"Meditar em série\" para ao chegar nele; \"Até o teto\" continua até não dar mais para subir."

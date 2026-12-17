@@ -11,6 +11,7 @@ var _scale: float = 1.0
 var _limit_seconds: float = 0.0
 var _world_seconds: float = 0.0
 var _currents: Vector3i = Vector3i.ZERO
+var _fed: bool = false
 
 
 func active() -> bool:
@@ -22,13 +23,19 @@ func world_scale() -> float:
 	return _scale if _active else 1.0
 
 
+## The player eats and drinks where they rest (DECISIONS「师门管茶饭」).
+func fed() -> bool:
+	return _active and _fed
+
+
 ## World seconds the rest has lasted.
 func world_seconds() -> float:
 	return _world_seconds
 
 
-func begin(state: CharacterState, world_scale: int, limit_seconds: int) -> void:
+func begin(state: CharacterState, world_scale: int, limit_seconds: int, fed: bool = false) -> void:
 	_active = true
+	_fed = fed
 	_scale = maxf(1.0, float(world_scale))
 	_limit_seconds = float(limit_seconds)
 	_world_seconds = 0.0
@@ -46,7 +53,7 @@ func judge(state: CharacterState, world_seconds: float) -> RestRules.Outcome:
 	_currents = RestRules.currents(state)
 	if RestRules.rested(state):
 		return RestRules.Outcome.RESTED
-	if not RestRules.can_recover(state):
+	if not RestRules.can_recover(state, _fed):
 		return RestRules.Outcome.THIRSTY
 	if _world_seconds >= _limit_seconds:
 		return RestRules.Outcome.LIMIT
