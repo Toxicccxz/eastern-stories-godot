@@ -1,5 +1,6 @@
 {
 	"people": {
+		"native.npc.xuanzhao": {"mode": "still"},
 		"native.npc.rong_suzhen": {"mode": "still"},
 		"native.npc.choyin_tap": {"mode": "work", "radius": 12, "gesture": "wipe", "night": "home"},
 		"native.npc.choyin_smith": {"mode": "work", "radius": 12, "gesture": "count", "night": "home"},

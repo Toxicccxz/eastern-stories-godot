@@ -269,6 +269,13 @@ sheet supplies both the raised bell (`.night`) and the well (`.well`). Each full
 dialogue bust were sampled directly from the same source pose at native size with hard alpha
 edges. The same AI disclosure applies.
 
+The six portraits for `native.npc.xuanzhao` (ceremonial robes, `.night` walking and `.prayer`
+kneeling with an open sutra) were generated with OpenAI ImageGen on 2026-12-16 and 2026-12-17
+from the owner's character brief and the project's successive drafts. The daytime bust comes
+from the ceremonial portrait sheet and the full figure from the revised drawing. Both night
+busts use their respective full figures. All six were sampled at native size with hard alpha
+edges. The same AI disclosure applies.
+
 `game/assets/textures/meridian_meditation.png` is the two-cell seated player atlas for the
 martial chart. Generated with OpenAI ImageGen from this project's existing Muse portraits
 (`player.male_full.png` and `player.female_full.png`) for 江山武学卷. It is AI-generated content

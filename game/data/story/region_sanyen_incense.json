@@ -1,0 +1,116 @@
+{
+	"quests": [
+		{
+			"id": "region.sanyen_incense",
+			"title": "一炷香",
+			"line": "region",
+			"region": "山烟寺",
+			"sources": [
+				"native: 山烟寺《一炷香》（2026-12-17，续写）· daemon/class/bonze/master.c 玄智、daemon/skill/cloudstaff.c 流云杖法、d/sanyen/back_temple.c 药师佛前。静慈庵住持玄照是玄智的师姐，代传收杖回息之法。 续写守灯与晨课，玄智从大雄宝殿（d/sanyen/temple.c）来，菩提禅杖只挂六环（daemon/class/bonze/buddha_staff.c）。"
+			],
+			"summary": "一盏灯，九只环。玄照师太要你先问明白，师父当年是怎么守灯的。",
+			"starts": {
+				"mark": "玄照让你问守灯"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "lamp",
+					"objective": "到山烟寺大雄宝殿，向玄智打听「守灯」。",
+					"text": "玄照不急着教杖，先问你师父当年灭了几回灯。",
+					"done": {
+						"mark": "玄智说了七盏灯"
+					},
+					"target": {
+						"map": "sanyen.hall_house",
+						"zone": "sanyen.temple",
+						"npcs": [
+							"common.npc.bonze.master"
+						]
+					}
+				},
+				{
+					"id": "wind",
+					"objective": "回后殿，在药师佛左侧的香炉上香，替玄照守灯。",
+					"text": "玄智替师姐挡了七回风。师姐教过他，夜里两人守灯，门得开着。",
+					"done": {
+						"mark": "替玄照挡了风"
+					},
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					}
+				},
+				{
+					"id": "invite",
+					"objective": "向后殿的玄照师太打听「一炷香」。",
+					"text": "你退到廊下替她挡风，守住了灯，也留着门。",
+					"done": {
+						"mark": "玄照留了一炷香"
+					},
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					}
+				},
+				{
+					"id": "listen",
+					"objective": "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。",
+					"text": "师伯说你落空还要追。她的锡杖上挂着九只铜环。",
+					"done": {
+						"mark": "第九环没响"
+					},
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					}
+				},
+				{
+					"id": "answer",
+					"objective": "夜里再到香炉旁，把杖还给玄照，答她最后一问。",
+					"weight": "small",
+					"target": {
+						"map": "sanyen.back_temple_house",
+						"zone": "sanyen.back_temple",
+						"npcs": [
+							"native.npc.xuanzhao"
+						]
+					},
+					"options": [
+						{
+							"id": "leave",
+							"done": {
+								"mark": "学了息云"
+							},
+							"text": "你在廊下守灯，学会「息云」。清晨玄智来接师姐，才知道那七回，她都记得。",
+							"reward": {
+								"deed": "在药师佛前听出一环不响，学会了「息云」"
+							}
+						},
+						{
+							"id": "stay",
+							"done": {
+								"mark": "学了留云"
+							},
+							"text": "你学会「留云」。晨钟前，玄照当着玄智的面认下了那一声。她约你入夜再到左炉。",
+							"reward": {
+								"deed": "同玄照守完一炷香，学会了「留云」"
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

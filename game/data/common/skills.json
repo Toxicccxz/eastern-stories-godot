@@ -1012,6 +1012,16 @@
 				"parry"
 			],
 			"legacy_source": "daemon/skill/cloudstaff.c",
+			"perform": ["rest_cloud", "linger_cloud"],
+			"perform_rules": {
+				"rest_cloud": {
+					"when": { "all": [{ "mark": "学了息云" }, { "not": { "mark": "学了留云" } }] },
+					"numbers": { "force": 15, "kee": 20 }
+				},
+				"linger_cloud": {
+					"when": { "mark": "学了留云" }
+				}
+			},
 			"practice": {
 				"weapon": "staff",
 				"weapon_fail": "你必须先找一根木杖或者是类似的武器，才能练杖法。",
