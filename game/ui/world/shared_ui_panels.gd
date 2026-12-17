@@ -102,8 +102,7 @@ func open_drift_sense() -> void:
 
 func _show_drift_question(lines: Array[ColoredLine] = []) -> void:
 	var magic: PlayerEssenceMagic = _session.essence_magic()
-	_ui.drift_panel.show_names(magic.drift_names(), lines)
-	_presentation_layout.open_panel(tr(DriftSenseConjure.LABEL), _ui.drift_panel, magic.available)
+	_ui.arts_page.show_drift(magic.drift_names(), lines)
 
 
 ## A name answered: asked first when the 30 gin would knock the player out.
@@ -116,15 +115,12 @@ func drift_choose(npc_name: String) -> void:
 
 
 ## select_target(): over, the question closes; nobody of that name now, it asks again.
-## The menu closes first: the player goes elsewhere.
 func _drift_to(npc_name: String) -> void:
 	var magic: PlayerEssenceMagic = _session.essence_magic()
-	_ui.close_menu()
 	if magic.drift_to(npc_name):
-		if _presentation_layout._content == _ui.drift_panel:
-			_presentation_layout.close_panel()
-		return
-	_show_drift_question(magic.last_lines)
+		_ui.close_menu()
+	else:
+		_show_drift_question(magic.last_lines)
 
 
 func close_panel_of(panel: Control) -> void:
@@ -135,13 +131,16 @@ func close_panel_of(panel: Control) -> void:
 ## 中止施法 (an empty answer): its line, and back to the 武学 page.
 func drift_cancel() -> void:
 	_ui.message_log.append_log_lines([tr(DriftSenseConjure.CANCELLED)])
-	open_martial_arts()
+	_ui.arts_page.end_drift()
 
 
 ## Back on the shared frame closes its panel; with only the menu open, the menu.
 func dismiss_current_panel() -> void:
 	if not _presentation_layout.frame.visible and _ui.menu.is_presented():
-		_ui.menu.close()
+		if _ui.arts_page.drift_panel.visible:
+			drift_cancel()
+		else:
+			_ui.menu.close()
 		return
 	# A question in the interaction popup: Back is its 取消, one step back to where it was
 	# asked (给予's page after an equipped gift's question).
