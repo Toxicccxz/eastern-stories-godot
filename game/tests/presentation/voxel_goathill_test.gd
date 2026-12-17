@@ -53,6 +53,12 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(map.projected_view and view.camera.current, "the mountain road uses its voxel view")
 	_check(view.geometry.unknown_kinds.is_empty(), "every mountain prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 	_check_access_and_saves(session, map, view)
+	_check_loess(view, "mountain road")
+	var plumes := view.geometry.find_child("Plumes*", true, false) as MultiMeshInstance3D
+	_check(plumes != null and plumes.multimesh != null and plumes.multimesh.mesh != null and plumes.multimesh.instance_count > 0,
+		"the long grass on the mountain has instanced seed heads")
+	var crag := view.geometry.find_child("SplitCrag", true, false) as MeshInstance3D
+	_check(crag != null and crag.mesh != null and crag.get_parent_node_3d() in view.occlusion.roots, "飞火崖 stands over the canyon and can reveal the walker")
 	var cliffs: VoxelCliffs = view.geometry.cliffs
 	_check(cliffs != null and cliffs.heights.size() > 500 and cliffs.face_count > 1000, "the cliffs stand as raised rock")
 	var occluding: bool = false
@@ -87,6 +93,8 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(arrow != null and (arrow.visible or quest_way) and heights[0] != heights[1] and heights[1] != heights[2], "the arrow by the near exit shows and bobs: %s, quest way %s" % [heights, quest_way])
 	var road: Array[StringName] = [&"goathill.mroad2", &"goathill.mroad3", &"goathill.mroad4", &"goathill.mroad5", &"goathill.slope1", &"goathill.mroad6", &"goathill.canyon1", &"goathill.canyon2", &"goathill.canyon3"]
 	for zone: StringName in road:
+		if zone == &"goathill.canyon1":
+			await _check_span(tree, map, view)
 		_check(await MapPlaces.drive_to_zone(tree, map, zone), "walk the road into " + String(zone))
 	# The look-out's things block where the layout says, and leave room to walk round the fire.
 	var grid: WorldNpcWalker.Grid = MapRoute.grid(map, [])
@@ -105,6 +113,66 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right on the mountain from the %s side" % ("left" if left else "right"))
 		_check(map.place_player(&"goathill.mroad5", start), "back to the road")
 		await _frames(tree, 2)
+
+
+func _check_loess(view: WorldVoxelView, place: String) -> void:
+	var patch := view.geometry.find_child("Loess*", true, false) as MeshInstance3D
+	_check(patch != null and patch.mesh != null and patch.mesh.get_surface_count() > 0, "weathered ground on the " + place)
+	var wet := view.geometry.wet
+	if wet != null and patch != null:
+		var material := patch.material_override as ShaderMaterial
+		for rain: float in [1.0, 0.0]:
+			wet.advance(INF, rain, null, view.lighting)
+			_check(material != null and is_equal_approx(float(material.get_shader_parameter("wet")), rain),
+				"the earth soaks and dries with the rest of the ground")
+
+
+func _check_span(tree: SceneTree, map: WorldMapController, view: WorldVoxelView) -> void:
+	var span := view.geometry.find_child("StoneSpan", true, false) as MeshInstance3D
+	_check(span != null and span.mesh != null, "the stone beam spans the canyon mouth")
+	if span == null or span.mesh == null:
+		return
+	# Follow the actual beam to the open ground beneath it, on the way up the road.
+	var centre := Vector2(span.global_position.x, span.global_position.z) * VoxelMapGeometry.UNIT
+	var under := MapPlaces.spot(map, &"goathill.canyon1", centre, VoxelMapGeometry.UNIT)
+	_check(await MapPlaces.drive(tree, map, under), "walk under the stone beam")
+	var bounds := span.global_transform * span.mesh.get_aabb()
+	var faces := span.mesh.get_faces()
+	for left: bool in [true, false]:
+		view.set_view_side(left, true)
+		var side := "left" if left else "right"
+		# Standing directly underneath need not hide the player. Project the near
+		# shoulder of the beam back to chest height along the orthographic sightline.
+		var toward := view.camera.global_basis.z
+		var sample := bounds.get_center()
+		sample.y = bounds.end.y - bounds.size.y * 0.25
+		sample.x += signf(toward.x) * bounds.size.x * 0.30
+		var aim := sample - toward * ((sample.y - 1.0) / toward.y)
+		var target := Vector2(aim.x, aim.z) * VoxelMapGeometry.UNIT
+		_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"goathill.canyon1", target, VoxelMapGeometry.UNIT)),
+			"walk behind the beam from the " + side)
+		await _frames(tree, 2)
+		# Check the solid triangles from the actual stop, not just the bounding
+		# box, which also encloses the air under the span.
+		var chest := VoxelMapGeometry.point(map.player_body.global_position, 1.0)
+		var origin := span.to_local(chest)
+		var ray := span.global_basis.inverse() * view.camera.global_basis.z
+		var blocked := false
+		for i: int in range(0, faces.size(), 3):
+			if Geometry3D.ray_intersects_triangle(origin, ray, faces[i], faces[i+1], faces[i+2]) != null:
+				blocked = true
+				break
+		_check(blocked, "the beam crosses the walker's sightline from the %s at %s" % [side, map.player_body.global_position])
+		var actor: Node3D = view.actors.get(map.player_body.character_id)
+		var revealed := false
+		for point: Vector4 in view.occlusion.subjects:
+			if point.w > 0.0 and Vector3(point.x, point.y, point.z).distance_to(chest) < 0.1:
+				revealed = true
+		_check(actor != null and actor.is_visible_in_tree() and revealed, "the walker has a local opening under the span from the " + side)
+		var material := span.material_override as ShaderMaterial
+		_check(view.left_view == left and span.is_visible_in_tree() and material in view.occlusion.materials.values()
+			and Vector3(material.get_shader_parameter("toward_eye")).is_equal_approx(view.camera.global_basis.z),
+			"the beam stays up and its reveal follows the camera from the " + side)
 
 
 func _check_caverns(tree: SceneTree, session: WorldSessionController, mountain: WorldMapController) -> void:
@@ -141,9 +209,18 @@ func _check_temple(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(map.map_id() == &"goathill.temple_house" and map.projected_view, "the temple is a voxel interior")
 	_check(view.geometry.unknown_kinds.is_empty(), "every temple prop kind is drawn: %s" % [view.geometry.unknown_kinds])
 	_check_access_and_saves(session, map, view)
+	_check_loess(view, "temple floor")
 	var kinds: Array[String] = []
-	for node: Node in map.get_node("Furnishings").get_children():
-		kinds.append(String((node.get_meta("look") as Dictionary)["kind"]))
+	for node: Node2D in map.get_node("Furnishings").get_children():
+		var look: Dictionary = node.get_meta("look")
+		kinds.append(String(look["kind"]))
+		if look["kind"] == "shrine_niche":
+			var silk := false
+			for hanging: Dictionary in view.geometry.ambience._swaying:
+				var niche := (hanging["node"] as Node3D).get_parent_node_3d()
+				if niche in view.occlusion.roots and niche.position.is_equal_approx(VoxelMapGeometry.point(node.global_position)):
+					silk = true
+			_check(silk, "the painted shrine carries swaying silk at its blocked footprint")
 	for kind: String in ["shrine_niche", "altar_table", "incense_burner"]:
 		_check(kind in kinds, "the temple has its %s" % kind)
 	var hwang: WorldCharacterBody2D = map.runtime_body_for_spawn_point(&"goathill.temple1.bandit_hwang.1")

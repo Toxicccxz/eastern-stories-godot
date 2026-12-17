@@ -102,6 +102,42 @@ func blades(surface: SurfaceTool, greens: Array) -> void:
 			var grain := head + Vector3.UP*0.145 + out*0.084
 			_strip(surface,head,grain,span*0.70,span*0.31,normal,tone.lerp(_tips,0.51),_tips)
 
+## A tussock on the bank of a track. Drooping leaves below a pair of
+## feathered heads, each tied to the same root as the blades it rises from.
+## Reuse the meadow's contact trail, light and wind with a single mesh.
+static func plumes(surface: SurfaceTool, greens: Array) -> void:
+	var shade := Color(String(greens[0])).srgb_to_linear()
+	var straw := Color(String(greens[3])).srgb_to_linear()
+	var silk := straw.lerp(Color("fff3cb").srgb_to_linear(),0.83)
+	for i: int in 9:
+		var out := Vector3(sin(i*2.39996),0,cos(i*2.39996))
+		var lean := 0.19 + (i%4)*0.037
+		var high := 0.46 - (i%4)*0.064
+		var foot := out*(0.02 + (i%3)*0.036)
+		var knee := foot + out*lean*0.28 + Vector3.UP*high*0.68
+		var fold := foot + out*lean*0.72 + Vector3.UP*high
+		var tip := foot + out*lean + Vector3.UP*(high - 0.038*(i%3))
+		var edge := out.cross(Vector3.UP)*(0.021 + (i%3)*0.005)
+		var normal := (Vector3.UP + out*0.58).normalized()
+		var mid := Color(String(greens[1+i%2])).srgb_to_linear()
+		var sun := mid.lerp(straw,0.62)
+		_strip(surface,foot,knee,edge*0.7,edge,normal,shade,mid)
+		_strip(surface,knee,fold,edge,edge*0.6,normal,mid,sun)
+		_strip(surface,fold,tip,edge*0.6,edge*0.05,Vector3.UP,sun,straw)
+	for i: int in 2:
+		var out := Vector3.RIGHT if i==0 else Vector3(-0.62,0,0.785)
+		var edge := out.cross(Vector3.UP)
+		var base := out*0.046
+		var head := base + out*0.048 + Vector3.UP*(0.49-i*0.081)
+		var crest := head + out*0.049 + Vector3.UP*0.103
+		var tip := crest + out*0.089 + Vector3.UP*0.079
+		# Crossed ribbons retain a stem and a light-catching rim from either side.
+		for axis: Vector3 in [edge,(out-Vector3.UP*0.6).normalized()]:
+			_strip(surface,base,head,axis*0.012,axis*0.009,Vector3.UP,shade,straw)
+			_strip(surface,head,crest,axis*0.012,axis*0.032,Vector3.UP,straw,silk)
+			_strip(surface,crest,tip,axis*0.032,axis*0.002,Vector3.UP,silk,silk)
+
+
 static func _strip(mesh: SurfaceTool, a: Vector3, b: Vector3, low: Vector3, high: Vector3, normal: Vector3, foot: Color, tip: Color) -> void:
 	mesh.set_normal(normal)
 	var points := [a-low,a+low,b+high,b-high]
