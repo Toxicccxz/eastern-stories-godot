@@ -781,7 +781,9 @@ func _gateway(w: float, d: float) -> void:
 				s.box(root,Vector3(x,height-0.1,z/2),Vector3(0.12,0.12,absf(z)),timber)
 			s.box(root,Vector3(0,height-0.22,z),Vector3(w-0.5,0.2,0.1),String(data.get("frieze","2f6a70")))
 			s.box(root,Vector3(0,height-0.4,z),Vector3(w-0.5,0.08,0.08),bud.darkened(0.1).to_html(false))
-	if data.get("lanterns",not stone):
+	if data.get("brackets",false):
+		_brackets(w,height,timber,faded,tint)
+	elif data.get("lanterns",not stone):
 		for x: float in [-w/2+0.2,w/2-0.2]:
 			s.lantern(root,Vector3(x,height-1.4,0.35),false,String(data.get("lantern","d8452f:glow")))
 	if stone:
@@ -789,6 +791,54 @@ func _gateway(w: float, d: float) -> void:
 		for x: float in [-w/2+0.2,w/2-0.2]:
 			s.box(root,Vector3(x,height-0.6,0),Vector3(0.44,0.16,0.44),String(data.get("carving","a8a89e")))
 			s.shard(root,Vector3(x+0.2,0.06,0.3),Vector3(0.5,0.1,0.4),"56713f",3)
+
+## Bracket sets supporting the long eaves of a wooden arch. Two faces,
+## since the arch is seen both entering and leaving town.
+func _brackets(w: float, h: float, timber: String, faded: String, roof: Color) -> void:
+	var lacquer := String(data.get("frieze","37554e"))
+	var gold := String(data.get("bud","b58443"))
+	for side: float in [-1.0,1.0]:
+		var foot := side*(w*0.5-0.2)
+		for tier: int in 3:
+			var span := 0.57-tier*0.08
+			s.box(root,Vector3(foot,0.56+tier*0.115,0),Vector3(span,0.112,span),["736859","98846c","62584e"][tier])
+		for level: float in [1.1,h-1.28]:
+			s.box(root,Vector3(foot,level,0),Vector3(0.37,0.12,0.37),"41312c")
+			s.box(root,Vector3(foot,level+0.07,0),Vector3(0.35,0.032,0.35),gold)
+		for tier: int in 3:
+			var y := h-0.99+tier*0.31
+			var wide := 0.51+tier*0.49
+			s.box(root,Vector3(foot-side*0.08,y,0),Vector3(wide,0.15,0.6+tier*0.1),timber)
+			for edge: float in [-1.0,1.0]:
+				var x := foot-side*0.08+edge*(wide*0.5-0.1)
+				s.box(root,Vector3(x,y+0.14,0),Vector3(0.22,0.15,0.82+tier*0.31),lacquer)
+				for face: float in [-1.0,1.0]:
+					s.box(root,Vector3(x,y+0.14,face*(0.42+tier*0.155)),Vector3(0.14,0.092,0.025),gold)
+		var hook := Vector3(foot-side*1.08,h-0.54,0.0)
+		s.box(root,hook+Vector3.UP*0.19,Vector3(0.26,0.38,0.5),faded)
+		if data.get("lanterns",true):
+			Market.silk(s,root,ambience,hook,String(data.get("lantern","b8391e")),1.45 if side>0 else 1.24,true)
+			var lamp := OmniLight3D.new()
+			lamp.position = hook-Vector3.UP*0.74
+			lamp.light_color = Color("ff9c47")
+			lamp.omni_range = 7.2
+			lamp.set_meta("day_energy",0.15)
+			lamp.set_meta("night_energy",3.8)
+			lamp.set_meta("flicker",0.1)
+			root.add_child(lamp)
+		# Broken courses leave the ends of the rafters exposed.
+		for i: int in 7:
+			var x := foot+side*(i-3)*0.27
+			var y := h+0.74+pow(float(i)/6.0,3)*0.61
+			s.box(root,Vector3(x,y,0),Vector3(0.32,0.26,0.38),roof.darkened(0.19).to_html(false))
+			if i>3:
+				s.box(root,Vector3(x,y-0.21,0),Vector3(0.3,0.2,0.52),roof.to_html(false))
+	for i: int in floori(w/0.4):
+		var x := (i+0.5)*0.4-w*0.5
+		var y := h-0.06+pow(absf(x)/(w*0.5+0.7),5)*0.3
+		s.box(root,Vector3(x,y,0),Vector3(0.135,0.14,1.94),timber)
+		for face: float in [-1.0,1.0]:
+			s.box(root,Vector3(x,y,face*0.98),Vector3(0.1,0.1,0.04),faded if i%4 else gold)
 
 ## 界碑: a stone stood by the road where the town's land begins, its name cut in it.
 func _boundary_stone(w: float, d: float) -> void:
@@ -868,7 +918,7 @@ func _lantern_string() -> void:
 				if ambience != null:
 					ambience.sway(bell,at.x+at.z,0.22)
 			elif silk:
-				Market.silk(s,root,ambience,at,Shapes.tinted(paper,vary),vary.randf_range(0.74,0.91))
+				Market.silk(s,root,ambience,at,Shapes.tinted(paper,vary),vary.randf_range(0.74,0.91),data.get("lined",false))
 			else:
 				var hang := Node3D.new()
 				hang.set_meta("light_fixture",true)

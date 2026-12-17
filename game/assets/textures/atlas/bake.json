@@ -2019,129 +2019,129 @@
   "snow.outdoor": {
    "anchor": [
     303.4,
-    194.5
+    192.5
    ],
    "pins": {
     "door:cloud.outdoor": [
      164.6,
-     259.6
+     257.6
     ],
     "door:goathill.mountain": [
      482.8,
-     51.2
+     49.2
     ],
     "door:green.village": [
      496.9,
-     82.7
+     80.7
     ],
     "door:oldpine.outdoor": [
      272.1,
-     361.5
+     359.5
     ],
     "door:snow.academy": [
      126.4,
-     230.9
+     228.9
     ],
     "door:snow.bank_house": [
      287.6,
-     164.2
+     162.2
     ],
     "door:snow.herbshop_house": [
      372.5,
-     108.7
+     106.7
     ],
     "door:snow.highway": [
      82.6,
-     187.4
+     185.4
     ],
     "door:snow.hockshop_house": [
      395.1,
-     123.5
+     121.5
     ],
     "door:snow.inn": [
      211.2,
-     179.0
+     177.0
     ],
     "door:snow.postoffice_house": [
      414.9,
-     80.9
+     78.9
     ],
     "door:snow.rain_compound": [
      283.4,
-     285.6
+     283.6
     ],
     "door:snow.school_compound": [
      335.7,
-     195.7
+     193.7
     ],
     "door:snow.smithy_house": [
      330.0,
-     136.4
+     134.4
     ],
     "door:snow.temple_house": [
      276.3,
-     236.5
+     234.5
     ],
     "door:snow.workplace_house": [
      352.7,
-     151.3
+     149.3
     ],
     "door:temple.mountain": [
      362.6,
-     302.2
+     300.2
     ],
     "zone:snow.crossroad": [
      465.8,
-     62.3
+     60.3
     ],
     "zone:snow.eroad1": [
      231.8,
-     270.3
+     268.3
     ],
     "zone:snow.eroad2": [
      284.8,
-     301.3
+     299.3
     ],
     "zone:snow.eroad3": [
      317.3,
-     331.9
+     329.9
     ],
     "zone:snow.mstreet1": [
      298.9,
-     171.6
+     169.6
     ],
     "zone:snow.mstreet2": [
      341.4,
-     143.9
+     141.9
     ],
     "zone:snow.mstreet3": [
      383.8,
-     116.1
+     114.1
     ],
     "zone:snow.mstreet4": [
      426.2,
-     88.3
+     86.3
     ],
     "zone:snow.school1": [
      325.8,
-     189.2
+     187.2
     ],
     "zone:snow.square": [
      249.4,
-     204.1
+     202.1
     ],
     "zone:snow.sroad1": [
      192.2,
-     241.6
+     239.6
     ],
     "zone:snow.sroad2": [
      122.9,
-     213.8
+     211.8
     ]
    },
    "size": [
     561,
-    391
+    389
    ]
   },
   "sunhill.mountain": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "1dcd05d7a63978be103518c6c428e484d1dc48b4bf6913d2014af25330c10da0",
+ "fingerprint": "7751093c79e426c9629cb421186174c95c1f98921860c6b84622a1fcedf35121",
  "frame": [
   -769.1,
   14.6,
@@ -2605,7 +2605,7 @@
   "niling": "3612d59658087bcbd527c29cd799415730eb28cbbff25cdb6410c1cf07a6f2c5",
   "oldpine": "21f231bbf354ebf72df479dbb9d1eb749db10531f62bb46fb9947a01d27a208a",
   "sanyen": "06d21eacb78a73cb1931a082398f975e2d6a748424d10e7ccaea5591a86f4a87",
-  "snow": "a8cfff8e24a91642dd0c6eff77cb1fb8ffe0aac3c69aa5638db89946148ffdce",
+  "snow": "1cf01b8450554811f311fd8ac798d347a0f5f6a889564100f0dfea65cc0dbcfc",
   "temple": "8332f762abef4ce435796e6c4d2f369f8642779cfe351077214022a7a0eed38e",
   "village": "87d14f7d5c71371fe466b11bf3a7fa5dd863ee371eeba0541aa07361480dbc7f",
   "waterfog": "25aff5987fead7776e8b1e7c22dc0c2fa23fbf68baab56e8e845c35a514ab892"

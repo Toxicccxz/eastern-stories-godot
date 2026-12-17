@@ -1107,7 +1107,7 @@ metadata/footprint = Vector2(48, 160)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(0, -72)
-metadata/look = {"kind": "board"}
+metadata/look = {"kind": "board", "worn": true, "occludes": true}
 metadata/footprint = Vector2(96, 48)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
@@ -1157,17 +1157,17 @@ metadata/footprint = Vector2(16, 80)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(224, -672)
-metadata/look = {"kind": "stone_lion", "rotation": -90}
+metadata/look = {"kind": "stone_lion", "rotation": -90, "standing": true, "colors": ["605b50", "9c9986", "ccc0a0", "807665"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(224, -448)
-metadata/look = {"kind": "stone_lion", "rotation": -90}
+metadata/look = {"kind": "stone_lion", "rotation": -90, "standing": true, "colors": ["605b50", "9c9986", "ccc0a0", "807665"], "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(392, -696)
-metadata/look = {"kind": "flagpole", "text": "淳风武馆"}
+metadata/look = {"kind": "flagpole", "text": "淳风武馆", "cloth": "b12720", "flutter": true, "occludes": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]

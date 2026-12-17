@@ -14,6 +14,7 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	_check_crowns()
 	_check_surfaces()
 	_check_leaf_fall()
+	_check_drifts()
 	VoxelWind.forced = ""
 	return {"assertions": assertions, "failures": failures}
 
@@ -220,6 +221,29 @@ func _check_leaf_fall() -> void:
 	bare.advance(1.0, calm, Vector3.ZERO)
 	check(bare.shown() == 0, "a map without trees sheds nothing")
 	bare.free()
+
+
+func _check_drifts() -> void:
+	var lifted: Array[int] = []
+	var wind := VoxelWind.new()
+	for wet: float in [0.0, 1.0]:
+		var petals := VoxelMapGeometry.PetalDrift.new()
+		petals.scatter({"colors": ["ffc1c2"], "runs": [[330, 0, 334, 0, 2, 16]]})
+		var start := petals._rest.duplicate()
+		for x: float in [18.0, 10.0, 10.0]:
+			petals.advance(0.1, Vector3.RIGHT * x, wind, wet)
+		check(petals._flying.is_empty(), "arriving or standing still never disturbs the petals")
+		petals.advance(0.1, Vector3.RIGHT * 10.25, wind, wet)
+		lifted.append(petals._flying.size())
+		petals.advance(1.0, Vector3.RIGHT * 10.25, wind, wet)
+		var settled := petals._flying.is_empty()
+		var displaced := false
+		for i: int in start.size():
+			settled = settled and petals._rest[i].origin.x >= 10.0 and is_equal_approx(petals._rest[i].origin.y, start[i].origin.y)
+			displaced = displaced or petals._rest[i].origin.x > start[i].origin.x
+		check(settled and displaced, "a step sends petals forward, then back to ground level")
+		petals.free()
+	check(lifted[0] > lifted[1], "wet petals cling to the stone")
 
 
 func check(condition: bool, message: String) -> void:

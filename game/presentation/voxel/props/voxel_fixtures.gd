@@ -290,6 +290,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			light.omni_range = 3.5
 			root.add_child(light)
 		"board":
+			if data.get("worn",false):
+				_worn_board(w,d)
+				return true
 			for x: float in [-0.85,0.85]:
 				s.box(root,Vector3(x,1,0),Vector3(0.15,2,0.15),"826a48")
 			s.box(root,Vector3(0,1.45,0),Vector3(1.8,0.9,0.16),"a38b60")
@@ -638,6 +641,73 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		_:
 			return false
 	return true
+
+## An old notice frame on trestles. The lintel has split along the grain and
+## someone has bound the loose end back to the post with straw rope.
+func _worn_board(w: float, d: float) -> void:
+	root.scale = Vector3.ONE*minf(w/3.0,d/1.5)
+	for side: float in [-1.0,1.0]:
+		var x := side*1.12
+		s.box(root,Vector3(x,0.09,0),Vector3(0.32,0.18,1.42),"574236")
+		s.box(root,Vector3(x,1.1,0),Vector3(0.23,1.98,0.24),"78533e")
+		s.box(root,Vector3(x-side*0.05,0.59,0.122),Vector3(0.04,0.5,0.016),"4a322a")
+		for end: float in [-1.0,1.0]:
+			s.tilted_box(root,Vector3(x,0.45,0.33*end),Vector3(0.135,0.84,0.14),"906c4c",Vector3(-end*0.68,0,0))
+			s.box(root,Vector3(x,0.155,0.59*end),Vector3(0.345,0.08,0.09),"413c38")
+		s.box(root,Vector3(x,0.78,0.16),Vector3(0.09,0.11,0.19),"b08557")
+		s.box(root,Vector3(x,2.06,0),Vector3(0.13,0.16,0.15),"b08557")
+	s.box(root,Vector3(0,0.78,0),Vector3(2.66,0.15,0.33),"674532")
+	for i: int in 4:
+		s.box(root,Vector3(0,0.97+0.24*i,0),Vector3(2.08,0.227,0.13),["75533d","8b6549","7f614c","966f4e"][i])
+	s.box(root,Vector3(0,1.89,0),Vector3(2.94,0.15,0.33),"674532")
+	s.box(root,Vector3(-0.04,2.005,0),Vector3(2.81,0.085,0.32),"936d4f")
+	s.box(root,Vector3(-1.09,1.955,0.165),Vector3(0.76,0.032,0.016),"3f2f28")
+	for i: int in 3:
+		s.box(root,Vector3(-1.24+i*0.105,1.93,0),Vector3(0.075,0.28,0.39),"be985e" if i!=1 else "96703e")
+	s.tilted_box(root,Vector3(-1.14,1.93,0.204),Vector3(0.35,0.055,0.05),"d6b779",Vector3(0,0,0.45))
+	s.box(root,Vector3(1.12,1.91,0.18),Vector3(0.105,0.1,0.08),"af8057")
+	# Old sheets still show around the edges of the newer ones.
+	s.tilted_box(root,Vector3(-0.43,1.26,0.077),Vector3(0.62,0.7,0.025),"be9365",Vector3(0,0,-0.25))
+	s.tilted_box(root,Vector3(0.45,1.44,0.077),Vector3(0.63,0.55,0.025),"bb6344",Vector3(0,0,0.11))
+	_posted_sheet(Vector3(-0.65,1.34,0.1),0.13,"e2c593",3)
+	_posted_sheet(Vector3(0.65,1.26,0.1),-0.09,"dbc394",2)
+	_posted_sheet(Vector3(-0.04,1.27,0.135),0.0,"ffedc2",4,true)
+	# The lower edge has come unglued. Fold it away from the wood so a
+	# gust can lift it without pushing it back through the planks.
+	var flap := Node3D.new()
+	flap.position = Vector3(0.05,0.97,0.15)
+	root.add_child(flap)
+	s.tilted_box(flap,Vector3(0,-0.123,0.103),Vector3(0.42,0.32,0.025),"ffedc2",Vector3(-0.7,0,0))
+	if ambience != null:
+		ambience.sway(flap,root.position.x+root.position.z,0.15)
+	# A reading light on the patched end, out over the papers.
+	const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+	s.box(root,Vector3(-1.12,2.38,0),Vector3(0.13,0.64,0.13),"6a4331")
+	s.box(root,Vector3(-1.12,2.63,0.27),Vector3(0.12,0.105,0.88),"895335")
+	s.tilted_box(root,Vector3(-1.12,2.45,0.15),Vector3(0.06,0.43,0.07),"9f754d",Vector3(0.81,0,0))
+	Market.silk(s,root,ambience,Vector3(-1.12,2.6,0.58),"b8391e",1.08,true)
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(-1.05,2.02,0.9)
+	lamp.light_color = Color("ffac50")
+	lamp.omni_range = 6.1
+	lamp.set_meta("day_energy",0.18)
+	lamp.set_meta("night_energy",3.9)
+	lamp.set_meta("flicker",0.12)
+	root.add_child(lamp)
+
+func _posted_sheet(at: Vector3, turn: float, paper: String, columns: int, stamped: bool = false) -> void:
+	var saved := s.frame
+	s.frame = saved*Transform3D(Basis(Vector3.BACK,turn),at)
+	if not stamped:
+		s.frame = s.frame.scaled_local(Vector3(0.84,0.85,1.0))
+	s.box(root,Vector3.ZERO,Vector3(0.61,0.74,0.022),paper)
+	for i: int in columns:
+		var length := 0.24+0.065*i
+		s.box(root,Vector3((i+0.5)*0.52/columns-0.26,0.14-length*0.5,0.016),Vector3(0.055,length,0.014),"796347")
+	if stamped:
+		s.box(root,Vector3(0,0.252,0.016),Vector3(0.36,0.058,0.014),"613a2a")
+		s.box(root,Vector3(-0.16,-0.238,0.016),Vector3(0.138,0.136,0.014),"b13728")
+	s.frame = saved
 
 func _window_light() -> void:
 	var light := SpotLight3D.new()

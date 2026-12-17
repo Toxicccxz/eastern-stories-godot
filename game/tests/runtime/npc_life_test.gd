@@ -482,9 +482,13 @@ func _test_dusk_cut_short(tree: SceneTree, session: WorldSessionController, map:
 	var body: WorldCharacterBody2D = map.runtime_body_for_character(watched.character_id)
 	var on_way := func() -> bool:
 		return bool(idle._leaving.get(watched.character_id, false)) and walker.is_walking(watched.character_id)
-	var looking_on: Vector2 = MapPlaces.spot(map, &"snow.square", spot + Vector2(0, 120), 80.0)
+	# The traveller has had a day to stroll. Watch the person, clear of
+	# the distance at which they stop to attend to the player.
+	var reach := float(tuned.stop_reach_px)
+	var looking_on := MapPlaces.spot(map, &"snow.square", body.global_position + Vector2.DOWN * (reach + 64.0), 48.0)
 	map.player_body.global_position = looking_on # TEST-ONLY: the spot in sight
 	await tree.physics_frame
+	_check(map.in_view(body.global_position) and body.global_position.distance_to(looking_on) > reach, "watch the traveller leave without holding them in conversation range")
 	tuned.night_phases = [session.day_phase_id()] # TEST-ONLY: dusk now, without a time skip
 	for step: int in 240:
 		session.advance_npc_heartbeat(0.25)
