@@ -40,6 +40,7 @@
     "flower_threshold": 0.22,
     "blossom_trees": 0.0,
     "tree_types": ["tall_pine", "poplar", "broadleaf", "pine"],
+    "crown_colors": {"osmanthus": ["1d4036", "2f5940", "456f42", "718c45"]},
     "tree_kinds": ["forest", "boundary"],
     "tree_chance": 0.37,
     "tree_spacing": 94,
