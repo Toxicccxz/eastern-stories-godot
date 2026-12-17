@@ -101,7 +101,7 @@ func fit(area: Rect2) -> float:
 	var span := width - side * 2
 	var font := message.get_theme_font("font")
 	var line := font.get_string_size(message.text.get_slice("\n", 0), HORIZONTAL_ALIGNMENT_LEFT, -1, message.get_theme_font_size("font_size")).x
-	var inset := floori(span / 8) if line > span and line < span * 1.3 else 0
+	var inset := floori(span / 10) if line > span and line < span * 1.3 else 0
 	message.add_theme_stylebox_override("normal", HudArt.margins(inset, 0, inset, 0))
 	return width
 
@@ -141,10 +141,12 @@ func stop() -> void:
 
 func _make_theme() -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		var hot := state not in ["normal", "disabled", "hover"]
+		var hot := state not in ["normal", "disabled"]
 		var edge := Color("d7984d") if hot else Color("bc945967")
-		var paper := Color("e8c786") if state == "hover" else Color("d4b5765b")
-		var box := Art.box(RED if hot else paper, edge, 1, 8)
+		var fill := RED.lightened(0.16) if state == "hover" else RED
+		var box := Art.box(fill if hot else Color("d4b5765b"), edge, 1, 8)
+		if state == "focus":
+			box.border_color = HudArt.GOLD
 		box.border_width_bottom = 2
 		box.content_margin_top = 6
 		box.content_margin_bottom = 6

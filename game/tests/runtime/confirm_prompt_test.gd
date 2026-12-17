@@ -92,6 +92,7 @@ func _test_slip(tree: SceneTree, hud: SharedGameplayUI) -> void:
 	var buttons := prompt.choice_buttons
 	_check(not prompt._seal.visible and buttons[0].disabled and buttons[1].has_focus(), "first available answer focused without a danger seal")
 	_check(buttons[1].size.y > buttons[0].size.y and buttons[2].position.y >= buttons[1].get_rect().end.y, "a long answer wraps above the next one")
+	_check(buttons[1].get_theme_color("font_hover_color") == buttons[1].get_theme_color("font_focus_color"), "the selected answer stays light under the mouse")
 	buttons[1].pressed.emit()
 	_check(answers == [1] and not hud.is_asking(), "the original index, exactly once")
 	_check(buttons[1].get_parent() == prompt._actions and buttons[1].theme == null and buttons[1].autowrap_mode == TextServer.AUTOWRAP_OFF and not prompt.centered, "a dialogue can borrow the plain buttons again")
