@@ -16178,8 +16178,8 @@ msgstr "She looks mature, with a touch of the girl still in her. Her flowing lon
 msgid "晚月庄开山祖师"
 msgstr "Founder of Latemoon Manor"
 
-msgid "她看上去三十七岁。庄里最老的仆妇说，她小时候见到的瑷伦也是这张脸。鞭子挂在腰上，手搭在鞭柄上，像搭在一个老朋友的肩上。\n"
-msgstr "She looks 37. The oldest servant woman in the manor says that the Ailun she saw as a child had this same face. The whip hangs at her waist and her hand rests on its handle, like a hand on an old friend's shoulder.\n"
+#~ msgid "她看上去三十七岁。庄里最老的仆妇说，她小时候见到的瑷伦也是这张脸。鞭子挂在腰上，手搭在鞭柄上，像搭在一个老朋友的肩上。\n"
+#~ msgstr "She looks 37. The oldest servant woman in the manor says that the Ailun she saw as a child had this same face. The whip hangs at her waist and her hand rests on its handle, like a hand on an old friend's shoulder.\n"
 
 msgid "叫瑷伦随你下湖？她穿着宝衣跟你去玉螺湖，等事情了结。"
 msgstr "Ask Ailun to go down the lake with you? She will wear the robe and go with you to Jade Conch Lake, until this is settled."
@@ -51351,6 +51351,279 @@ msgstr "A green jade bead on a length of old silk cord. This was the only jade b
 
 msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
 msgstr "Xuanzhao has taken off her crown and walks barefoot toward you, plain silk draped over one shoulder. She is tall and slender, her shoulders at ease, the fine lines of age along her neck visible in the lamplight. The sandalwood beads at her wrist swing with each step, but her thumb lingers on the silk knot.\n"
+
+msgid "梅花几 · 斟茶"
+msgstr "Plum Blossom Table · Pour Tea"
+
+msgid "「牵丝」"
+msgstr "\"Drawing Silk\""
+
+msgid "「牵丝」只能对战斗中的对手使用。"
+msgstr "You can only use \"Drawing Silk\" against an opponent in combat."
+
+msgid "你的内力不够，使不出「牵丝」。"
+msgstr "You lack the Inner Force for \"Drawing Silk.\""
+
+msgid "$N使一招「牵丝」，鞭子在指间一滑，轻轻荡向$n。"
+msgstr "$N {N:use|uses} \"Drawing Silk,\" letting the whip slip through {N:his} fingers in a gentle arc toward $n."
+
+msgid "$N指尖一勾，鞭梢如游丝般绕回。$n跟着一偏身，露出了空子。"
+msgstr "With a crook of the finger, $N {N:bring|brings} the tip curling back like a strand of silk. $n {n:lean|leans} with it, leaving an opening."
+
+msgid "「收雪」"
+msgstr "\"Gathering Snow\""
+
+msgid "「收雪」只能对战斗中的对手使用。"
+msgstr "You can only use \"Gathering Snow\" against an opponent in combat."
+
+msgid "你的内力不够，使不出「收雪」。"
+msgstr "You lack the Inner Force for \"Gathering Snow.\""
+
+msgid "$N使一招「收雪」，腕底留了半分劲，鞭梢斜斜扫向$n。"
+msgstr "$N {N:use|uses} \"Gathering Snow,\" holding a little in reserve as the lash sweeps diagonally at $n."
+
+msgid "$N一收腕，鞭梢贴地折回。$n脚下让了半步，门户一空。"
+msgstr "$N {N:snap|snaps} the whip back low over the ground. $n {n:give|gives} half a step, leaving an opening."
+
+msgid "耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。"
+msgstr "Spend {force} Inner Force to strike once. If your opponent dodges or parries, the returning lash leaves an opening, reducing Dodge and Parry by {percent}% against the next blow."
+
+msgid "第四鞭"
+msgstr "The Fourth Lash"
+
+msgid "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。"
+msgstr "You could swear there were only three lashes. Why does Ailun ask where the fourth fell?"
+
+msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
+msgstr "The tea in the East Wing has gone cold. Your lesson with Ailun went unfinished."
+
+msgid "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。"
+msgstr "At night, pour tea at the Plum Blossom Table by the window in Latemoon Manor's East Wing. By day you can wait there for nightfall."
+
+msgid "你松开两指，蓝绢在指间滑过半寸。鞭梢兜回来，恰巧套住她的手腕。"
+msgstr "You ease two fingers apart and let half an inch of blue silk slip through. The tip whips back and loops neatly around her wrist."
+
+msgid "趁夜回到梅花几边，再斟一盏茶，答瑷伦最后一问。"
+msgstr "Return to the Plum Blossom Table at night. Pour another cup and answer Ailun's last question."
+
+msgid "你放开蓝绢。天亮时，瑷伦把鞭柄交到你手里，自己接了一回第四鞭。"
+msgstr "You let go of the silk. At dawn Ailun put the handle in your hand and took the fourth lash herself."
+
+msgid "在东厢以绢代鞭，学会寒雪鞭法「收雪」"
+msgstr "Practiced with silk in place of a whip in the East Wing and learned \"Gathering Snow\" of the Cold Snow Whip"
+
+msgid "瑷伦留你到天明。往后再去东厢，她总把左边的结留给你。"
+msgstr "Ailun asked you to stay till dawn. Whenever you visit the East Wing now, she leaves the knot on the left for you."
+
+msgid "替瑷伦系过一次发，学会寒雪鞭法「牵丝」"
+msgstr "Tied Ailun's hair and learned \"Drawing Silk\" of the Cold Snow Whip"
+
+msgid "瑷伦穿一身宝蓝缎衫，鹿皮靴尖压着毯边。她把鞭柄递给你，眼尾几道细纹舒展开来。庄里最老的仆妇说，她小时候见祖师笑，也是这几道纹。\n"
+msgstr "Ailun wears sapphire satin, the toe of one deerskin boot pinning the edge of the rug. Fine lines fan out beside her eyes as she offers you the whip. The oldest servant here remembers those very lines when the Founder smiled at her as a child.\n"
+
+msgid "鞭子收了。湖边还有人在等你我。"
+msgstr "The whip's put away. They're waiting for us by the lake."
+
+msgid "那一夜已经过去了。"
+msgstr "That night has come and gone."
+
+msgid "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这里便够了。"
+msgstr "When you let go, the moon in the cup didn't so much as tremble. That's all there is to Gathering Snow."
+
+msgid "把鬓边那枚结侧过来给你看。"
+msgstr "tilts her head to show you the knot at her temple."
+
+msgid "今早她们说，祖师的头发又梳歪了。你瞧，往哪边歪的？"
+msgstr "This morning I heard them saying the Founder's hair was crooked again. Can you tell which way it leans?"
+
+msgid "牵丝要留半寸。记住了？"
+msgstr "Half an inch of slack for Drawing Silk. Remember?"
+
+msgid "我的手还空着。等宝衣回了东厢，再说第四鞭。"
+msgstr "My hands are still empty. We'll speak of the fourth lash when the robe is back in the East Wing."
+
+msgid "入夜，到窗下那张梅花几边来。替我斟一盏茶。"
+msgstr "Come to the Plum Blossom Table by the window tonight. Pour me a cup of tea."
+
+msgid "把鞭柄递了过来。你一接，鞭梢便绕过手背，在你脉门上轻轻一点。"
+msgstr "holds out the whip. As you take the handle, the tip coils over the back of your hand and taps the pulse in your wrist."
+
+msgid "那天你接了三鞭。第四鞭落在哪里，可还记得？"
+msgstr "You took three lashes that day. Do you remember where the fourth landed?"
+
+msgid "见你低头看手，点了点头。"
+msgstr "nods as you look down at your hand."
+
+msgid "鞭梢回来的时候，你以为已经打完了。"
+msgstr "You thought it was over by the time the tip came back."
+
+msgid "今夜我叫她们早些歇。你一个人来，替我斟茶。东厢窗下，梅花几。"
+msgstr "I'll send them to bed early tonight. Come alone and pour me tea. The Plum Blossom Table by the East Wing window."
+
+msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
+msgstr "A Protector takes no master here. The old woman in the Inner Study has part of a whip manual. Come of age and study Cold Snow Whip to level 20, and I'll teach you how to draw the lash back."
+
+msgid "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"
+msgstr "Come back for this lash when you're of age and your Cold Snow Whip is at level 40."
+
+msgid "东厢这一课，只教本庄弟子和护法。护法的事，去大厅问蓝止萍。"
+msgstr "Only disciples and Protectors of the manor get this lesson. Ask Lan Zhiping in the main hall about becoming a Protector."
+
+msgid "梅花几"
+msgstr "Plum Blossom Table"
+
+msgid "斟茶"
+msgstr "Pour Tea"
+
+msgid "茶还没斟，瑷伦先将梳子倒转来，递给你。\n"
+msgstr "Before you can pour the tea, Ailun turns the comb around and offers you the handle.\n"
+
+msgid "当心。今夜这一头，可没人替你收。"
+msgstr "Careful. Tonight you're on your own with this end."
+
+msgid "他闪也好，架也好。趁他以为这一鞭完了，借回劲带开他的手。下一鞭就有了空子。"
+msgstr "Let him dodge or parry. Just when he thinks the stroke is over, use the return to draw his hand aside. There's your opening for the next lash."
+
+msgid "她背着你走出两步。绢带轻轻一紧，她便停了。\n"
+msgstr "She takes two steps away from you. At the faintest tug on the ribbon she stops.\n"
+
+msgid "我头一回教这招，窗外那株老梅还没你高。"
+msgstr "When I first taught this move, the old plum tree outside was shorter than you."
+
+msgid "每个人到这儿都要松手，跪下来，谢祖师授艺。"
+msgstr "This is where they all let go, kneel and thank the Founder for the lesson."
+
+msgid "你正要松手，她却隔着绢带，极轻地牵了你一下。\n"
+msgstr "You're about to let go when you feel the gentlest of tugs through the ribbon.\n"
+
+msgid "今夜，能不能劳你替我把头发系回去？"
+msgstr "Tonight, would you be so kind as to tie my hair back up?"
+
+msgid "她回过头来。那半寸蓝绢还在你指间。"
+msgstr "She looks back. That half inch of blue silk still lies between your fingers."
+
+msgid "松开绢带，请祖师接我一鞭"
+msgstr "Let go and ask the Founder to take a lash from you"
+
+msgid "在窗前试鞭到天明。两种选择所学招式同效，日后相见的情分不同。确定吗？"
+msgstr "Practice by the window until dawn? Both choices teach equally powerful moves, but she'll remember how you parted."
+
+msgid "松开绢带"
+msgstr "Let go of the ribbon"
+
+msgid "你放下绢带，却没下跪。你拱了拱手，指向几上的空盏。\n"
+msgstr "You put the silk down and stay on your feet. You salute her and point to the empty cup on the table.\n"
+
+msgid "好大的胆子。教我端着茶，接你的鞭？"
+msgstr "Such nerve. You'd have me take your lash with a cup of tea in my hand?"
+
+msgid "她端起茶盏，与你换了个位置。月亮渐渐偏西，毯上洒了大半壶茶。\n"
+msgstr "She picks up the cup and trades places with you. By the time the moon sinks west, most of a pot of tea has soaked into the rug.\n"
+
+msgid "替她系发，问她喜欢把结打在哪边"
+msgstr "Tie her hair and ask which side she likes the knot on"
+
+msgid "留下陪瑷伦到天明。两种选择所学招式同效，日后相见的情分不同。确定吗？"
+msgstr "Stay with Ailun till dawn? Both choices teach equally powerful moves, but she'll remember how you parted."
+
+msgid "替她系发"
+msgstr "Tie her hair"
+
+msgid "我自己梳，总在右边。"
+msgstr "Always on the right when I do it myself."
+
+msgid "你替她拢起长发。结刚打好，她伸手一抽，满捧乌发又散在了你手里。\n"
+msgstr "You gather her long hair. No sooner have you tied the knot than she tugs it loose, spilling black hair into your hands again.\n"
+
+msgid "太紧。留半寸。"
+msgstr "Too tight. Leave half an inch."
+
+msgid "第二回，你留了半寸。她却握着你的手不让抽走。隔着窗纸，巡夜的弟子齐声向祖师问安。\n"
+msgstr "The second time you leave half an inch. She catches your hand before you can draw it away. Beyond the paper window the night patrol calls out in unison, wishing the Founder good night.\n"
+
+msgid "都安歇吧。"
+msgstr "Go and rest, all of you."
+
+msgid "脚步远了。她靠过来，把额头抵在你肩上，低低说了一句。\n"
+msgstr "The footsteps fade. She leans in, rests her forehead on your shoulder and murmurs a few words.\n"
+
+msgid "我喜欢左边。照镜子，一眼就看得出是旁人替我梳的。"
+msgstr "I like it on the left. One look in the mirror and I can tell someone did it for me."
+
+msgid "晨光照进东厢。瑷伦又穿了宝蓝缎衫，把鞭柄往你手里一送。\n"
+msgstr "Morning light fills the East Wing. Back in sapphire satin, Ailun slips the whip handle into your hand.\n"
+
+msgid "你反腕一收，鞭梢贴着盏沿卷去。她的袖口叫你牵出半寸，茶水一滴也没洒。\n"
+msgstr "A turn of your wrist brings the tip curling along the rim. Her cuff moves half an inch. Not a drop spills.\n"
+
+msgid "好！你这一下，便叫「收雪」。"
+msgstr "Good! We'll call that \"Gathering Snow.\""
+
+msgid "门外有人捧着梳洗的水，叫了两声祖师。你要松手，鞭梢却被她握住了。\n"
+msgstr "Someone outside with the wash water calls twice for the Founder. You would let go, but her hand closes around the tip of the whip.\n"
+
+msgid "搁在门外。今儿有人替我梳过了。"
+msgstr "Leave it outside. Someone's already done my hair today."
+
+msgid "这一手叫「牵丝」。往后你若来，左边这个结，我便留着。"
+msgstr "This one's called \"Drawing Silk.\" When you come again, I'll leave that knot on the left for you."
+
+msgid "窗下只摆了一盏茶。瑷伦赤足走过毯子，抽下束发的蓝绢，把一头递给你。\n"
+msgstr "Only one cup stands by the window. Ailun walks barefoot across the rug, pulls the blue silk from her hair and offers you one end.\n"
+
+msgid "看盏里的月亮。你若把它碰碎了，便得重新斟。"
+msgstr "Watch the moon in the cup. Break it and you'll have to pour again."
+
+msgid "她指间一抖。蓝绢从盏上掠过，绷直，忽又松了半寸。你腕上微微一麻。\n"
+msgstr "Her fingers flick. The silk skims the cup, pulls taut, then gives half an inch. Your wrist tingles.\n"
+
+msgid "绢梢折了回来，正往茶里落。你怎么接？"
+msgstr "The tip doubles back and starts to fall into the tea. How do you catch it?"
+
+msgid "攥紧绢带，往回一扯"
+msgstr "Grip the ribbon and yank it back"
+
+msgid "你急着抢，连我的手也撞上了茶盏。再斟。"
+msgstr "So eager to snatch it back you knocked my hand against the cup. Pour again."
+
+msgid "翻掌托住绢梢"
+msgstr "Turn your palm up to catch the tip"
+
+msgid "你光顾着梢，腕子先沉了。瞧，月亮碎了。"
+msgstr "All eyes on the tip, and down went your wrist. Look, you've broken the moon."
+
+msgid "松开两指，让它滑过半寸"
+msgstr "Ease two fingers apart and let half an inch slip by"
+
+msgid "绢梢贴水一转，轻轻绕住她的手腕。盏底一轮月，圆得好好的。\n"
+msgstr "The tip curls just above the tea and loops around her wrist. A perfect moon shines in the cup.\n"
+
+msgid "这一回，接住的是我了。再斟一盏。"
+msgstr "This time it's me you've caught. Pour another cup."
+
+msgid "在东厢等到入夜，再替瑷伦斟茶？"
+msgstr "Wait here in the East Wing until nightfall to pour Ailun's tea?"
+
+msgid "走廊上的宫灯亮了。东厢静下来，只听见水在壶里轻响。\n"
+msgstr "The lanterns in the gallery come alight. The East Wing falls silent save for the soft murmur of water in the kettle.\n"
+
+msgid "一盏茶斟得满满的。你收住手，水面平得像镜子。\n"
+msgstr "You fill the cup to the brim. When your hand comes to rest, the surface is smooth as glass.\n"
+
+msgid "茶要等授鞭的人来了，一道喝。\n"
+msgstr "Wait for your teacher before you share the tea.\n"
+
+msgid "红漆几上摆着两只茶盏。靠窗那只，盏沿有一道极细的鞭痕。\n"
+msgstr "Two cups sit on the red lacquer table. The one by the window bears a hairline whip mark on its rim.\n"
+
+msgid "瑷伦散了发，赤足踩过猩红的毯子。月白的薄绢斜系在腰间，肩头还留着一道压了许多年的鞭痕。她拈着束发的蓝绢，另一头垂到你手边。\n"
+msgstr "Hair loose, Ailun steps barefoot onto the scarlet rug. Pale silk crosses her waist on the bias. An old lash mark still shows on her shoulder. She holds the blue ribbon from her hair, the other end dangling by your hand.\n"
+
+msgid "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
+msgstr "Two steps, and her dark hair swings clear of her back, revealing a fine silk knot at the nape of her neck. The blue ribbon draws taut between you. She glances back, a smile in the corners of her eyes, waiting for you to move first.\n"
+
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr "The token went back to the Order. The old woman won't trade her manual now. If you find another way to reach level 20 in Cold Snow Whip, come see me when you're of age."
 
 msgid "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
 msgstr " (rests along the way: {rests}; {time} in all; your school provided the meals)"

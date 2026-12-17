@@ -5,6 +5,7 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Chimes = preload("res://presentation/voxel/props/voxel_chimes.gd")
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
+const Town = preload("res://presentation/voxel/props/voxel_town.gd")
 var irons: Array[HotIron] = []
 var s: Shapes
 var root: Node3D
@@ -233,7 +234,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"cauldron": _cauldron(w,data)
 		"training_post": _training_post(data)
 		"shield_rack": _shield_rack(w,d,data)
-		"stone_weights": _stone_weights()
+		"stone_weights": _stone_weights(data, w, d)
 		"stone_goods": _stone_goods(w,d,data)
 		"book_stall": _book_stall(w,d,data)
 		_:
@@ -670,14 +671,72 @@ func _training_post(data: Dictionary) -> void:
 		s.tilted_box(root,arm,Vector3(0.08,0.08,0.4),"8a6a45",Vector3(-0.2,0,0))
 	s.tilted_box(root,Vector3(0,0.55,0.3),Vector3(0.09,0.09,0.42),"8a6a45",Vector3(0.6,0,0))
 
-## 石锁: a pair of stone padlock weights for strength training, left on the floor.
-func _stone_weights() -> void:
+## 石锁: the small pair sits to one side when someone practises with a two-handed lock.
+func _stone_weights(data: Dictionary, w: float, d: float) -> void:
+	var training := data.has("lifter") and w >= 1.5 and d >= 1.0
 	for i: int in 2:
 		var at := Vector3(-0.2+i*0.42,0,0.05*i)
+		if training:
+			at = Vector3(0.55, 0, -0.26 + 0.49 * i)
 		s.box(root,at+Vector3(0,0.14,0),Vector3(0.32,0.26,0.2),["8a8a7e","9a998c"][i])
 		s.box(root,at+Vector3(0,0.33,0),Vector3(0.2,0.08,0.06),"7c7b70")
 		for side: float in [-0.1,0.1]:
 			s.box(root,at+Vector3(side,0.31,0),Vector3(0.05,0.12,0.06),"7c7b70")
+	if not training:
+		return
+	var lifter := StoneLifter.new()
+	lifter.name = "StoneLifter"
+	lifter.configure(data["lifter"])
+	lifter.air = ambience
+	lifter.position = Vector3(-0.15, 0, -0.30)
+	lifter.centre = root.transform * (lifter.position + Vector3.UP)
+	lifter.delay = Shapes.spot_rng(root.position, 58).randf_range(0.1, 4.2)
+	# Keep the hollow stone lock in the yard after the trainee leaves.
+	var weight := Node3D.new()
+	weight.name = "TrainingLock"
+	weight.position = lifter.position + StoneLifter.REST
+	root.add_child(weight)
+	s.box(weight, Vector3(0, -0.44, 0), Vector3(0.78, 0.245, 0.29), "6c7178")
+	s.box(weight, Vector3(0, -0.298, 0), Vector3(0.71, 0.06, 0.24), "a6aa9e")
+	s.box(weight, Vector3(0, -0.435, 0.15), Vector3(0.158, 0.158, 0.026), "934429")
+	for side: int in [-1, 1]:
+		s.box(weight, Vector3(0.322 * side, -0.145, 0), Vector3(0.087, 0.31, 0.12), "81847c")
+		s.box(weight, Vector3(0.19 * side, 0, 0), Vector3(0.183, 0.104, 0.1), "9d7240")
+	s.box(weight, Vector3.ZERO, Vector3(0.725, 0.086, 0.094), "aba794")
+	lifter.weight = weight
+	root.add_child(lifter)
+
+
+class StoneLifter extends Town.Bystander:
+	# The position of the handle with the lock on the ground, relative to the feet.
+	const REST := Vector3(0, 0.566, 0.357)
+	var weight: Node3D
+
+	func _process(delta: float) -> void:
+		super._process(delta)
+		if not visible:
+			weight.position = position + REST
+
+	func _work() -> void:
+		# Two pulls, a longer hold on the second, then release and catch breath.
+		var t := fposmod(clock + 0.34 * sin(clock * 0.8), 8.1)
+		var grip := smoothstep(0.0, 0.93, t) - smoothstep(5.94, 6.82, t)
+		var lift := smoothstep(1.2, 2.05, t) - smoothstep(2.37, 3.24, t) \
+			+ smoothstep(3.56, 4.3, t) - smoothstep(4.96, 5.75, t)
+		var angle := 0.3 + 0.4 * grip - 0.34 * lift
+		var hip := _y(0.57)
+		var height := hip * cos(angle)
+		torso.rotation.x = 0.08 + 0.40 * grip - 0.44 * lift
+		torso.position = Vector3.UP * (height + _breath() * (1.0 - grip)) - torso.basis.y * hip
+		for i: int in 2:
+			var side := 2 * i - 1
+			# Pivot about the ankles so the shoes keep their wide stance.
+			legs[i].rotation.z = side * angle
+			legs[i].position = Vector3(side * (0.36 - (hip - 0.14) * sin(angle)), height, 0)
+			arms[i].rotation = Vector3(-0.18 - 0.5 * grip - 1.11 * lift, 0, -side * 0.42 * grip)
+		# Symmetric grips. Follow the height and depth of the fists, keeping the bar level.
+		var fist := torso.transform * arms[0].transform * Vector3(0, -0.406 * _torso_k, 0.03)
+		weight.position = position + (Vector3(0, maxf(REST.y, fist.y), fist.z) if lift > 0 else REST)
 
 ## 石匠的成品及半成品 (house1.c: 石桌、石椅、墓碑等): a round stone table on its drum, a stool or two,
 ## a tombstone dressed and lettered, another only roughed out, the mason's chips round them

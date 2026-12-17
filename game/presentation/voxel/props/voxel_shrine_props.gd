@@ -911,6 +911,9 @@ func _pagoda(w: float, d: float) -> void:
 	var span: float = minf(w,d)
 	var wall := Color(String(tones[0]).get_slice(":",0))
 	var variant: int = int(data.get("variant",0))
+	if data.get("reliquary",false):
+		_reliquary(span,height,tiers,tones,variant)
+		return
 	s.box(root,Vector3(0,0.2,0),Vector3(span,0.4,span),"9a978a")
 	s.box(root,Vector3(0,0.46,0),Vector3(span*0.9,0.12,span*0.9),"8a877c")
 	var story: float = (height-1.6)/(tiers+0.5)
@@ -944,21 +947,126 @@ func _pagoda(w: float, d: float) -> void:
 				s.box(root,corner,Vector3(0.14,0.12,0.14),String(tones[1]))
 				s.box(root,corner+Vector3(0,-0.16,0),Vector3(0.08,0.14,0.08),"8a6a32")
 		y = eave_y+0.36
-	if data.has("text"):
-		var plate := Label3D.new()
-		plate.text = TranslationServer.translate(String(data["text"]))
-		plate.position = Vector3(0,0.52+story*1.5*0.86,span*0.35+0.05)
-		plate.pixel_size = 0.006
-		plate.font_size = 40
-		plate.outline_size = 0
-		plate.modulate = Color("3a2a1e")
-		s.box(root,plate.position-Vector3(0,0,0.03),Vector3(span*0.32,0.3,0.03),"d8d2c0")
-		root.add_child(plate)
+	_pagoda_name(Vector3(0,0.52+story*1.5*0.86,span*0.35+0.05),span*0.32)
 	# The spire: a lotus, a stack of gilt rings, a pearl.
 	s.box(root,Vector3(0,y+0.1,0),Vector3(0.5,0.2,0.5),String(tones[1]))
 	for ring: int in 6:
 		s.box(root,Vector3(0,y+0.3+ring*0.16,0),Vector3(0.32-ring*0.03,0.1,0.32-ring*0.03),String(tones[2]))
 	s.box(root,Vector3(0,y+1.3,0),Vector3(0.16,0.2,0.16),String(tones[2])+":glow")
+
+
+func _pagoda_name(at: Vector3, width: float) -> void:
+	if data.has("text"):
+		var plate := Label3D.new()
+		plate.text = TranslationServer.translate(String(data["text"]))
+		plate.position = at
+		plate.pixel_size = 0.006
+		plate.font_size = 40
+		plate.outline_size = 0
+		plate.modulate = Color("3a2a1e")
+		s.box(root,plate.position-Vector3(0,0,0.03),Vector3(width,0.3,0.03),"d8d2c0")
+		root.add_child(plate)
+
+
+## Close-up reliquary towers. Measure to the tip of the jewel, with a
+## taller first storey to clear the door and the stone inscription.
+func _reliquary(span: float, height: float, tiers: int, tones: Array, variant: int) -> void:
+	var brick := s.color(String(tones[0]))
+	var clay := s.color(String(tones[1]))
+	var gilt := String(tones[2]).get_slice(":",0)
+	var timber := "61291e" if variant == 0 else "422d25"
+	# Carved petals in the recessed waist of the stone plinth.
+	s.box(root,Vector3.UP*0.10,Vector3(span,0.20,span),"837966")
+	s.box(root,Vector3.UP*0.25,Vector3(span*0.96,0.10,span*0.96),"c3ac83")
+	s.box(root,Vector3.UP*0.41,Vector3(span*0.84,0.22,span*0.84),"897056")
+	s.box(root,Vector3.UP*0.60,Vector3(span*0.95,0.16,span*0.95),"d4bb91")
+	for face: Vector3 in [Vector3.BACK,Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD]:
+		var along := face.cross(Vector3.UP)
+		for petal: int in range(-3,4):
+			var stone := face*span*0.43 + along*span*petal*0.12
+			s.box(root,stone+Vector3.UP*0.43,Vector3(span*0.078,0.18,span*0.078),"bfa27b" if petal%3 else "ae9674")
+	var unit := maxf(0.62,(height-2.24)/(tiers+0.76))
+	var y := 0.68
+	for tier: int in tiers:
+		var t := float(tier)/maxi(tiers-1,1)
+		var tall := unit*(1.76 if tier == 0 else 1.0)
+		var width := span*lerpf(0.80,0.42 if variant == 0 else 0.49,t)
+		var reach := width+span*lerpf(0.20,0.14,t)
+		var lintel := y+tall-0.27
+		var wall := brick.darkened(0.05*((tier*2+variant)%3)).to_html(false)
+		s.box(root,Vector3.UP*((lintel+y)*0.5),Vector3(width,lintel-y,width),wall)
+		s.box(root,Vector3.UP*(y+0.05),Vector3(width+0.09,0.10,width+0.09),"986346" if variant else "b58a5f")
+		s.box(root,Vector3.UP*(lintel-0.055),Vector3(width+0.24,0.11,width+0.24),timber)
+		for face: Vector3 in [Vector3.BACK,Vector3.LEFT,Vector3.RIGHT,Vector3.FORWARD]:
+			var along := face.cross(Vector3.UP)
+			var foot := face*(width*0.5)+Vector3.UP*y
+			var bay := width*0.25
+			var opening := lintel-y-0.22
+			var entrance := tier == 0 and face == Vector3.BACK
+			if entrance:
+				bay = width*0.36
+				opening -= 0.24
+				s.box(root,Vector3(0,lintel-0.16,(width+reach)*0.25),Vector3(span*0.37,0.34,(reach-width)*0.5),timber)
+				_pagoda_name(Vector3(0,lintel-0.16,reach*0.5+0.042),span*0.34)
+			var arch := foot+Vector3.UP*(0.08+opening*0.5)
+			s.box(root,arch,along.abs()*bay+Vector3.UP*opening+face.abs()*0.05,"331f1b")
+			s.box(root,arch+Vector3.UP*opening*0.50,along.abs()*bay*0.64+Vector3.UP*0.14+face.abs()*0.06,timber)
+			if entrance:
+				for side: float in [-1.0,1.0]:
+					var leaf := arch+along*bay*0.225*side+face*0.035
+					s.box(root,leaf,Vector3(bay*0.42,opening*0.92,0.04),"87301e")
+					s.box(root,leaf-along*0.09*side+face*0.04,Vector3(0.066,0.09,0.04),gilt)
+			elif (tier+variant+int(absf(face.x)))%3 == 1:
+				s.window(root,arch+face*0.034,along.abs()*bay*0.66+Vector3.UP*opening*0.86+face.abs()*0.03)
+				s.box(root,arch+face*0.053,along.abs()*0.036+Vector3.UP*opening+face.abs()*0.025,timber)
+			else:
+				s.box(root,arch+face*0.034,along.abs()*bay*0.67+Vector3.UP*opening*0.84+face.abs()*0.03,"70412a")
+			# Alternating exposed brick ends in the worn render.
+			if (tier+int(face.z)+variant)%2 == 0:
+				s.box(root,foot+along*width*0.29+Vector3.UP*0.18,along.abs()*width*0.16+Vector3.UP*0.096+face.abs()*0.033,"a36443")
+		for x: float in [-1.0,1.0]:
+			for z: float in [-1.0,1.0]:
+				var corner := Vector3(x,0,z)
+				s.box(root,corner*(width*0.5-0.032)+Vector3.UP*((y+lintel)*0.5),Vector3(0.145,lintel-y,0.145),timber)
+				s.box(root,corner*width*0.5+Vector3.UP*(lintel-0.13),Vector3(0.22,0.16,0.22),"aa5a34")
+		_reliquary_eave(lintel,reach,clay,gilt,variant)
+		y += tall
+	# Copper parasols on a lotus throat. The wider crown has fewer, more widely spaced rings.
+	for step: int in 4:
+		var breadth := span*(0.46 if variant else 0.39)*(1.0-0.18*step)
+		s.box(root,Vector3.UP*(y+0.045+step*0.09),Vector3(breadth,0.09,breadth),clay.to_html(false)+Shapes.GLAZED_CLAY)
+	s.box(root,Vector3.UP*(y+0.87),Vector3(0.104,1.02,0.104),"825829")
+	var rings := 4 if variant else 6
+	for ring: int in rings:
+		var breadth := 0.55-0.34*ring/rings
+		s.box(root,Vector3.UP*(y+0.42+ring*0.84/rings),Vector3(breadth,0.088,breadth),gilt+":gloss")
+	s.box(root,Vector3.UP*(y+1.32),Vector3(0.30,0.14,0.30),gilt)
+	s.box(root,Vector3.UP*(y+1.47),Vector3(0.17,0.18,0.17),"ffdf8f:glow")
+
+
+func _reliquary_eave(y: float, width: float, clay: Color, gilt: String, variant: int) -> void:
+	# Each course leaves a strip of the last one in view. The top face picks
+	# up the sky while the tile ends and the bell stay in the shadow below.
+	var glaze := clay.to_html(false)+Shapes.GLAZED_CLAY
+	var rim := clay.lightened(0.14).to_html(false)+Shapes.GLAZED_CLAY
+	s.box(root,Vector3.UP*(y+0.045),Vector3(width,0.09,width),clay.darkened(0.36).to_html(false))
+	s.box(root,Vector3.UP*(y+0.13),Vector3(width-0.19,0.08,width-0.19),glaze)
+	s.box(root,Vector3.UP*(y+0.22),Vector3(width-0.40,0.10,width-0.40),glaze)
+	for axis: Vector3 in [Vector3.BACK,Vector3.RIGHT]:
+		var across := axis.cross(Vector3.UP)
+		for i: int in range(-2,3):
+			var tile := across*width*0.15*i+Vector3.UP*(y+0.094)
+			for side: float in [-1.0,1.0]:
+				s.box(root,tile+axis*side*(width*0.5-0.05),Vector3(0.128,0.058,0.128),rim)
+	for x: float in [-1.0,1.0]:
+		for z: float in [-1.0,1.0]:
+			var ray := Vector3(x,0,z)
+			var edge := ray*(width*0.5)+Vector3.UP*y
+			s.box(root,edge-ray*0.10+Vector3.UP*0.17,Vector3(0.25,0.17,0.25),rim)
+			s.box(root,edge+Vector3.UP*0.26,Vector3(0.14,0.12,0.14),gilt if variant else glaze)
+			s.box(root,edge-ray*0.05-Vector3.UP*0.07,Vector3(0.048,0.14,0.048),"754322")
+			s.box(root,edge-ray*0.05-Vector3.UP*0.18,Vector3(0.126,0.12,0.126),gilt)
+			s.box(root,edge-ray*0.05-Vector3.UP*0.26,Vector3(0.042,0.06,0.042),"ca7428")
 
 ## 铜钟: a great bronze bell hung from a beam on a red frame, the striking log on its ropes.
 func _temple_bell(w: float, d: float) -> void:

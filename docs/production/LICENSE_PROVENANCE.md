@@ -262,6 +262,12 @@ earlier Muse drawings for clothing and props. Each sheet was split into a full-l
 and two expressions, reduced to the native pixel sizes and palette, and given hard alpha edges.
 The same AI disclosure applies.
 
+The six portraits for `latemoon.npc.room.elon` were generated with OpenAI ImageGen on
+2026-12-17 using the owner's brief and the project's earlier portrait drafts. They show the
+founder offering her whip by day, holding a blue ribbon (`.night`) and looking back (`.turn`).
+Each pose supplies its full figure and a mirrored, left-facing dialogue bust, sampled at
+native size with hard alpha edges. The same AI disclosure applies.
+
 The six portraits for `native.npc.rong_suzhen` come from two OpenAI ImageGen sheets made on
 2026-12-17 for this project, based on the owner's character brief, existing game portraits and
 successive drafts. The daytime figure uses the original ceremonial outfit. The third night

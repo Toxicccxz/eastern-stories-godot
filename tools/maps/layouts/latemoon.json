@@ -510,6 +510,13 @@
           },
           {
             "node": "service",
+            "name": "PlumTable",
+            "id": "latemoon.room.eastroom.tea",
+            "at": [2328, 3016],
+            "text": "梅花几 · 斟茶"
+          },
+          {
+            "node": "service",
             "name": "Pool",
             "id": "latemoon.room.bathroom.pool",
             "at": [2568, 3608],

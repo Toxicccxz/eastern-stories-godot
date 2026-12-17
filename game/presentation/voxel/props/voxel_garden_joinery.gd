@@ -151,6 +151,8 @@ func canopy(w: float, d: float, air: VoxelAmbience) -> void:
 		"worn":0.16,"worn_colors":[colour.darkened(0.32).to_html(false),colour.lightened(0.21).to_html(false)],
 	}
 	var tiles := Stepped.new(s,root,null,finish)
+	if data.has("gilt"):
+		tiles.cap = String(data["gilt"]) + tiles.glaze
 	tiles.build(Vector2.ONE*span,h)
 	var corner_tile := tile.get_slice(":",0)+tiles.glaze
 	var pendants := PackedVector3Array()

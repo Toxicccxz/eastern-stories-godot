@@ -393,6 +393,18 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 			# words wrap within the board (`wrap`: true).
 			var y: float = float(data.get("height",1.7))
 			var tall: float = float(data.get("tall",0.9))
+			if data.has("hanger"):
+				# A painted beam and two gilt straps suspend a plaque below the eaves.
+				var depth := float(data["hanger"])
+				var lip := y+tall/2
+				var bronze := String(data.get("frame","c89548"))
+				s.box(root,Vector3(0,lip+0.13,-depth*0.5),Vector3(w+0.38,0.15,depth+0.12),"63301d")
+				for side: float in [-1.0,1.0]:
+					var x := side*w*0.398
+					s.box(root,Vector3(x,lip+0.11,-0.04),Vector3(0.11,0.34,0.24),bronze)
+					s.box(root,Vector3(x,lip+0.164,0.09),Vector3(0.063,0.063,0.05),"fff0ad")
+					for i: int in 3:
+						s.box(root,Vector3(side*(w/2+0.045),lip-0.14-0.14*i,0),Vector3(0.17-i*0.04,0.14,0.08),bronze)
 			if data.get("bracket",false):
 				# A projecting board keeps its own support even when the near wall is cut.
 				# The anchor is the wall. Cantilever the sign entirely into the room.

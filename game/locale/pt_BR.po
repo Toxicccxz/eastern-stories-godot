@@ -37321,8 +37321,8 @@ msgstr "Ela parece madura, mas com um toque de ingenuidade. Os longos cabelos so
 msgid "晚月庄开山祖师"
 msgstr "Fundadora do Solar da Lua Tardia"
 
-msgid "她看上去三十七岁。庄里最老的仆妇说，她小时候见到的瑷伦也是这张脸。鞭子挂在腰上，手搭在鞭柄上，像搭在一个老朋友的肩上。\n"
-msgstr "Ela aparenta trinta e sete anos. A criada mais velha do Solar diz que a Ailun que viu na infância tinha este mesmo rosto. O chicote pende da cintura e a mão repousa no cabo, como no ombro de uma velha amiga.\n"
+#~ msgid "她看上去三十七岁。庄里最老的仆妇说，她小时候见到的瑷伦也是这张脸。鞭子挂在腰上，手搭在鞭柄上，像搭在一个老朋友的肩上。\n"
+#~ msgstr "Ela aparenta trinta e sete anos. A criada mais velha do Solar diz que a Ailun que viu na infância tinha este mesmo rosto. O chicote pende da cintura e a mão repousa no cabo, como no ombro de uma velha amiga.\n"
 
 msgid "叫瑷伦随你下湖？她穿着宝衣跟你去玉螺湖，等事情了结。"
 msgstr "Pedir a Ailun que desça ao lago com você? Ela irá com você ao Lago Búzio de Jade, vestindo a túnica, até que tudo se resolva."
@@ -51280,6 +51280,279 @@ msgstr "Uma conta de jade verde presa a um pedaço de um velho cordão de seda. 
 
 msgid "玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
 msgstr "Sem a coroa, Xuanzhao se aproxima descalça, com um pano de seda lisa caindo de um ombro em diagonal. É alta e esguia, de costas eretas e ombros soltos. À luz da lamparina, veem-se no pescoço as linhas finas que os anos deixaram. As contas de sândalo no pulso balançam a cada passo, mas o polegar dela se detém por um longo tempo sobre o nó de seda.\n"
+
+msgid "梅花几 · 斟茶"
+msgstr "Mesa de ameixeira · Servir chá"
+
+msgid "「牵丝」"
+msgstr "\"Fio de seda\""
+
+msgid "「牵丝」只能对战斗中的对手使用。"
+msgstr "Só dá para usar \"Fio de seda\" contra um adversário em combate."
+
+msgid "你的内力不够，使不出「牵丝」。"
+msgstr "Sua Força interior não basta para usar \"Fio de seda\"."
+
+msgid "$N使一招「牵丝」，鞭子在指间一滑，轻轻荡向$n。"
+msgstr "$N{:o} usa \"Fio de seda\". O chicote desliza entre os dedos e descreve um arco suave na direção {n:de você|de $n{:o}}."
+
+msgid "$N指尖一勾，鞭梢如游丝般绕回。$n跟着一偏身，露出了空子。"
+msgstr "Com um gesto dos dedos, $N{:o} faz a ponta voltar como um fio de seda. $n{:o} pende para o lado e deixa uma brecha."
+
+msgid "「收雪」"
+msgstr "\"Recolher a neve\""
+
+msgid "「收雪」只能对战斗中的对手使用。"
+msgstr "Só dá para usar \"Recolher a neve\" contra um adversário em combate."
+
+msgid "你的内力不够，使不出「收雪」。"
+msgstr "Sua Força interior não basta para usar \"Recolher a neve\"."
+
+msgid "$N使一招「收雪」，腕底留了半分劲，鞭梢斜斜扫向$n。"
+msgstr "$N{:o} usa \"Recolher a neve\". Com um pouco de força ainda no pulso, lança a ponta na diagonal contra {n:você|$n{:o}}."
+
+msgid "$N一收腕，鞭梢贴地折回。$n脚下让了半步，门户一空。"
+msgstr "$N{:o} gira o pulso e a ponta volta rente ao chão. $n{:o} cede meio passo e deixa uma brecha."
+
+msgid "耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。"
+msgstr "Gasta {force} de Força interior para dar uma chicotada. Se o alvo se esquivar ou aparar, a volta do chicote abre uma brecha e reduz em {percent}% a Esquiva e o Aparar contra o próximo golpe."
+
+msgid "第四鞭"
+msgstr "A quarta chicotada"
+
+msgid "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。"
+msgstr "Você só levou três chicotadas. Mas Ailun quer saber onde acertou a quarta."
+
+msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
+msgstr "O chá esfriou na Ala leste. A aula com Ailun ficou pela metade."
+
+msgid "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。"
+msgstr "À noite, vá à Ala leste do Solar da Lua Tardia e sirva chá na Mesa de ameixeira junto à janela. De dia, pode esperar ali até anoitecer."
+
+msgid "你松开两指，蓝绢在指间滑过半寸。鞭梢兜回来，恰巧套住她的手腕。"
+msgstr "Você afrouxa dois dedos e deixa a seda azul deslizar meio dedo. A ponta dá a volta e enlaça o pulso dela."
+
+msgid "趁夜回到梅花几边，再斟一盏茶，答瑷伦最后一问。"
+msgstr "Volte à Mesa de ameixeira à noite. Sirva mais uma xícara e responda à última pergunta de Ailun."
+
+msgid "你放开蓝绢。天亮时，瑷伦把鞭柄交到你手里，自己接了一回第四鞭。"
+msgstr "Você soltou a seda azul. Ao amanhecer, Ailun lhe passou o cabo e recebeu a quarta chicotada."
+
+msgid "在东厢以绢代鞭，学会寒雪鞭法「收雪」"
+msgstr "Usou uma fita no lugar do chicote na Ala leste e aprendeu \"Recolher a neve\" do Chicote da neve fria"
+
+msgid "瑷伦留你到天明。往后再去东厢，她总把左边的结留给你。"
+msgstr "Ailun pediu que ficasse até o amanhecer. Agora, quando você visita a Ala leste, ela deixa o nó da esquerda por sua conta."
+
+msgid "替瑷伦系过一次发，学会寒雪鞭法「牵丝」"
+msgstr "Prendeu o cabelo de Ailun e aprendeu \"Fio de seda\" do Chicote da neve fria"
+
+msgid "瑷伦穿一身宝蓝缎衫，鹿皮靴尖压着毯边。她把鞭柄递给你，眼尾几道细纹舒展开来。庄里最老的仆妇说，她小时候见祖师笑，也是这几道纹。\n"
+msgstr "Ailun veste cetim azul-safira. A ponta da bota de couro de cervo prende a borda do tapete. Ao lhe estender o cabo do chicote, ela abre um sorriso que vinca os cantos dos olhos. A criada mais velha do solar lembra dessas mesmas rugas no sorriso da fundadora quando ainda era criança.\n"
+
+msgid "鞭子收了。湖边还有人在等你我。"
+msgstr "Guardei o chicote. Estão à nossa espera junto ao lago."
+
+msgid "那一夜已经过去了。"
+msgstr "Aquela noite já passou."
+
+msgid "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这里便够了。"
+msgstr "Quando você soltou a fita, a lua na xícara nem tremeu. É só isso que \"Recolher a neve\" exige."
+
+msgid "把鬓边那枚结侧过来给你看。"
+msgstr "vira o rosto para lhe mostrar o nó junto à têmpora."
+
+msgid "今早她们说，祖师的头发又梳歪了。你瞧，往哪边歪的？"
+msgstr "Hoje cedo, ouvi dizer que a fundadora estava de novo com o cabelo torto. Olhe bem. Para que lado?"
+
+msgid "牵丝要留半寸。记住了？"
+msgstr "Em \"Fio de seda\", deixe meio dedo de folga. Lembra?"
+
+msgid "我的手还空着。等宝衣回了东厢，再说第四鞭。"
+msgstr "Minhas mãos ainda estão vazias. Quando a túnica voltar à Ala leste, falaremos da quarta chicotada."
+
+msgid "入夜，到窗下那张梅花几边来。替我斟一盏茶。"
+msgstr "Hoje à noite, venha até a Mesa de ameixeira junto à janela. Sirva uma xícara de chá para mim."
+
+msgid "把鞭柄递了过来。你一接，鞭梢便绕过手背，在你脉门上轻轻一点。"
+msgstr "lhe oferece o cabo do chicote. Assim que você o segura, a ponta contorna o dorso da sua mão e toca de leve a pulsação no seu pulso."
+
+msgid "那天你接了三鞭。第四鞭落在哪里，可还记得？"
+msgstr "Naquele dia você aguentou três chicotadas. Ainda lembra onde acertou a quarta?"
+
+msgid "见你低头看手，点了点头。"
+msgstr "assente quando você baixa os olhos para a mão."
+
+msgid "鞭梢回来的时候，你以为已经打完了。"
+msgstr "Quando a ponta voltou, você já achava que tinha acabado."
+
+msgid "今夜我叫她们早些歇。你一个人来，替我斟茶。东厢窗下，梅花几。"
+msgstr "Vou mandar todas se deitarem cedo hoje. Venha sem companhia me servir chá. Na Mesa de ameixeira, junto à janela da Ala leste."
+
+msgid "护法不入师门。内书房那位老人家有半本鞭谱，你若能读到寒雪鞭法二十级，成年后我便教你收劲。"
+msgstr "Quem protege o solar não entra para a escola. A velha do Escritório interno tem parte de um manual. Quando atingir a maioridade e chegar ao nível 20 de Chicote da neve fria, vou ensinar a aproveitar a volta do golpe."
+
+msgid "等你成年，寒雪鞭法练到四十级，再来接这一鞭。"
+msgstr "Quando atingir a maioridade e o nível 40 de Chicote da neve fria, volte para receber esta chicotada."
+
+msgid "东厢这一课，只教本庄弟子和护法。护法的事，去大厅问蓝止萍。"
+msgstr "Na Ala leste, só dou esta aula a discípulas e guardiões do solar. Pergunte a Lan Zhiping no salão principal como se tornar guardião."
+
+msgid "梅花几"
+msgstr "Mesa de ameixeira"
+
+msgid "斟茶"
+msgstr "Servir chá"
+
+msgid "茶还没斟，瑷伦先将梳子倒转来，递给你。\n"
+msgstr "Antes mesmo que você sirva o chá, Ailun vira o pente e lhe oferece o cabo.\n"
+
+msgid "当心。今夜这一头，可没人替你收。"
+msgstr "Cuidado. Hoje à noite, ninguém vai segurar essa ponta por você."
+
+msgid "他闪也好，架也好。趁他以为这一鞭完了，借回劲带开他的手。下一鞭就有了空子。"
+msgstr "Deixe que ele se esquive ou apare. Quando achar que o golpe acabou, use a volta do chicote para desviar a mão dele. Aí está a brecha para o próximo golpe."
+
+msgid "她背着你走出两步。绢带轻轻一紧，她便停了。\n"
+msgstr "Ela se vira e dá dois passos. Ao sentir a fita esticar um pouquinho, para.\n"
+
+msgid "我头一回教这招，窗外那株老梅还没你高。"
+msgstr "Quando ensinei esse golpe pela primeira vez, a velha ameixeira lá fora nem chegava à sua altura."
+
+msgid "每个人到这儿都要松手，跪下来，谢祖师授艺。"
+msgstr "É aqui que todos soltam a fita, se ajoelham e agradecem à fundadora pela lição."
+
+msgid "你正要松手，她却隔着绢带，极轻地牵了你一下。\n"
+msgstr "Quando você está prestes a soltá-la, sente um puxão bem de leve na fita.\n"
+
+msgid "今夜，能不能劳你替我把头发系回去？"
+msgstr "Só hoje, você poderia prender meu cabelo de novo para mim?"
+
+msgid "她回过头来。那半寸蓝绢还在你指间。"
+msgstr "Ela olha para trás. Ainda resta aquele meio dedo de seda azul entre seus dedos."
+
+msgid "松开绢带，请祖师接我一鞭"
+msgstr "Soltar a fita e pedir que a fundadora receba um golpe seu"
+
+msgid "在窗前试鞭到天明。两种选择所学招式同效，日后相见的情分不同。确定吗？"
+msgstr "Treinar à janela até o amanhecer? Os dois golpes têm o mesmo efeito, mas a escolha muda a relação de vocês."
+
+msgid "松开绢带"
+msgstr "Soltar a fita"
+
+msgid "你放下绢带，却没下跪。你拱了拱手，指向几上的空盏。\n"
+msgstr "Você larga a fita e continua de pé. Junta as mãos numa saudação e aponta para a xícara vazia na mesa.\n"
+
+msgid "好大的胆子。教我端着茶，接你的鞭？"
+msgstr "Que ousadia. Quer que eu receba seu golpe com uma xícara de chá na mão?"
+
+msgid "她端起茶盏，与你换了个位置。月亮渐渐偏西，毯上洒了大半壶茶。\n"
+msgstr "Ela pega a xícara e troca de lugar com você. Quando a lua se inclina para o oeste, mais da metade do chá do bule já encharcou o tapete.\n"
+
+msgid "替她系发，问她喜欢把结打在哪边"
+msgstr "Prender o cabelo dela e perguntar de que lado prefere o nó"
+
+msgid "留下陪瑷伦到天明。两种选择所学招式同效，日后相见的情分不同。确定吗？"
+msgstr "Ficar com Ailun até o amanhecer? Os dois golpes têm o mesmo efeito, mas a escolha muda a relação de vocês."
+
+msgid "替她系发"
+msgstr "Prender o cabelo dela"
+
+msgid "我自己梳，总在右边。"
+msgstr "Quando eu mesma prendo, o nó fica sempre à direita."
+
+msgid "你替她拢起长发。结刚打好，她伸手一抽，满捧乌发又散在了你手里。\n"
+msgstr "Você junta o cabelo comprido dela. Mal dá o nó, ela puxa a fita e os fios negros se espalham de novo nas suas mãos.\n"
+
+msgid "太紧。留半寸。"
+msgstr "Apertou demais. Deixe meio dedo de folga."
+
+msgid "第二回，你留了半寸。她却握着你的手不让抽走。隔着窗纸，巡夜的弟子齐声向祖师问安。\n"
+msgstr "Na segunda vez, você deixa meio dedo de folga. Ela segura a sua mão antes que você possa tirá-la. Do outro lado da janela de papel, as discípulas da ronda desejam boa noite à fundadora em coro.\n"
+
+msgid "都安歇吧。"
+msgstr "Vão descansar, meninas."
+
+msgid "脚步远了。她靠过来，把额头抵在你肩上，低低说了一句。\n"
+msgstr "Os passos se afastam. Ela se inclina, apoia a testa no seu ombro e murmura.\n"
+
+msgid "我喜欢左边。照镜子，一眼就看得出是旁人替我梳的。"
+msgstr "Prefiro do lado esquerdo. Basta olhar no espelho para saber que alguém penteou meu cabelo para mim."
+
+msgid "晨光照进东厢。瑷伦又穿了宝蓝缎衫，把鞭柄往你手里一送。\n"
+msgstr "A luz da manhã entra na Ala leste. De novo em cetim azul-safira, Ailun põe o cabo do chicote na sua mão.\n"
+
+msgid "你反腕一收，鞭梢贴着盏沿卷去。她的袖口叫你牵出半寸，茶水一滴也没洒。\n"
+msgstr "Você vira o pulso e a ponta se enrola rente à borda da xícara. A manga dela cede meio dedo. Nem uma gota de chá cai.\n"
+
+msgid "好！你这一下，便叫「收雪」。"
+msgstr "Muito bem! Esse golpe vai se chamar \"Recolher a neve\"."
+
+msgid "门外有人捧着梳洗的水，叫了两声祖师。你要松手，鞭梢却被她握住了。\n"
+msgstr "Alguém traz água para a toalete e chama duas vezes pela fundadora. Você vai soltar o cabo, mas ela segura a ponta do chicote.\n"
+
+msgid "搁在门外。今儿有人替我梳过了。"
+msgstr "Deixe aí fora. Hoje já pentearam meu cabelo."
+
+msgid "这一手叫「牵丝」。往后你若来，左边这个结，我便留着。"
+msgstr "Esse golpe se chama \"Fio de seda\". Da próxima vez que vier, deixo o nó da esquerda por sua conta."
+
+msgid "窗下只摆了一盏茶。瑷伦赤足走过毯子，抽下束发的蓝绢，把一头递给你。\n"
+msgstr "Há uma única xícara junto à janela. Ailun atravessa o tapete descalça, tira a fita de seda azul do cabelo e lhe oferece uma ponta.\n"
+
+msgid "看盏里的月亮。你若把它碰碎了，便得重新斟。"
+msgstr "Olhe a lua na xícara. Se quebrá-la, vai ter que servir o chá de novo."
+
+msgid "她指间一抖。蓝绢从盏上掠过，绷直，忽又松了半寸。你腕上微微一麻。\n"
+msgstr "Ela sacode os dedos. A seda azul roça a xícara, estica e de repente afrouxa meio dedo. Você sente um formigamento no pulso.\n"
+
+msgid "绢梢折了回来，正往茶里落。你怎么接？"
+msgstr "A ponta volta e começa a cair no chá. Como você a segura?"
+
+msgid "攥紧绢带，往回一扯"
+msgstr "Apertar a fita e puxar de volta"
+
+msgid "你急着抢，连我的手也撞上了茶盏。再斟。"
+msgstr "Tanta pressa de puxar que até a minha mão bateu na xícara. Sirva de novo."
+
+msgid "翻掌托住绢梢"
+msgstr "Virar a palma para cima e amparar a ponta"
+
+msgid "你光顾着梢，腕子先沉了。瞧，月亮碎了。"
+msgstr "Você só prestou atenção na ponta e deixou o pulso cair. Veja, a lua se partiu."
+
+msgid "松开两指，让它滑过半寸"
+msgstr "Afrouxar dois dedos e deixar a fita deslizar meio dedo"
+
+msgid "绢梢贴水一转，轻轻绕住她的手腕。盏底一轮月，圆得好好的。\n"
+msgstr "A ponta gira rente ao chá e envolve de leve o pulso dela. No fundo da xícara, a lua segue redonda e inteira.\n"
+
+msgid "这一回，接住的是我了。再斟一盏。"
+msgstr "Desta vez, você me pegou. Sirva mais uma xícara."
+
+msgid "在东厢等到入夜，再替瑷伦斟茶？"
+msgstr "Esperar anoitecer na Ala leste para servir chá a Ailun?"
+
+msgid "走廊上的宫灯亮了。东厢静下来，只听见水在壶里轻响。\n"
+msgstr "As lanternas da galeria se acendem. A Ala leste fica em silêncio. Só se ouve o murmúrio da água na chaleira.\n"
+
+msgid "一盏茶斟得满满的。你收住手，水面平得像镜子。\n"
+msgstr "Você enche a xícara até a borda. Quando a mão para, a superfície fica lisa como um espelho.\n"
+
+msgid "茶要等授鞭的人来了，一道喝。\n"
+msgstr "Espere a mestra do chicote chegar para tomarem o chá juntos.\n"
+
+msgid "红漆几上摆着两只茶盏。靠窗那只，盏沿有一道极细的鞭痕。\n"
+msgstr "Duas xícaras repousam na mesa de laca vermelha. Na borda da que fica junto à janela há uma marca finíssima de chicote.\n"
+
+msgid "瑷伦散了发，赤足踩过猩红的毯子。月白的薄绢斜系在腰间，肩头还留着一道压了许多年的鞭痕。她拈着束发的蓝绢，另一头垂到你手边。\n"
+msgstr "De cabelos soltos, Ailun pisa descalça no tapete escarlate. Uma seda fina, cor de luar, cruza a cintura. No ombro ainda há uma velha cicatriz de chicote. Ela segura a fita azul que prendia os cabelos. A outra ponta pende junto à sua mão.\n"
+
+msgid "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
+msgstr "Ela dá dois passos. O cabelo negro balança, revelando um delicado nó de seda na nuca. A fita azul se estica entre vocês. Ela vira o rosto com um sorriso no canto dos olhos e espera que você faça o primeiro movimento.\n"
+
+msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
+msgstr "A placa voltou para a Ordem. A velha não vai mais dar o manual em troca dela. Se chegar ao nível 20 de Chicote da neve fria por outro caminho, venha me ver quando atingir a maioridade."
 
 msgid "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
 msgstr " (descansos no caminho: {rests}; {time} no total; a escola deu a comida)"
