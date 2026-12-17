@@ -439,6 +439,9 @@ func _mossy_log(w: float, d: float) -> void:
 
 func _mushrooms(w: float, d: float) -> void:
 	var caps: Array = _colors("colors",["b8432f","c9563a","d8c49c"])
+	if data.get("caps",false):
+		preload("res://presentation/voxel/props/voxel_mushrooms.gd").new().draw(s,root,caps,int(data.get("count",5)),w,d)
+		return
 	for i: int in int(data.get("count",5)):
 		var at := Vector3(rng.randf_range(-0.4,0.4)*w,0,rng.randf_range(-0.4,0.4)*d)
 		var tall: float = rng.randf_range(0.08,0.2)

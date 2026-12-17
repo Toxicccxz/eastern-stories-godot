@@ -7,6 +7,7 @@ extends RefCounted
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
+const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
 const Algae = preload("res://presentation/voxel/props/voxel_algae.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
@@ -889,6 +890,9 @@ func _fallen_body() -> void:
 ## Dripstone rising from a cave floor, wet and pale at the tips.
 func _stalagmites(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["6f6a5f","7f796b","918a79","a8a08c"])
+	if data.get("karst",false):
+		Karst.new(s,root,stone).cluster(w,d,float(data.get("height",1.6)),int(data.get("count",5)))
+		return
 	for i: int in int(data.get("count",5)):
 		var a: float = rng.randf()*TAU
 		var r: float = sqrt(rng.randf())
@@ -904,6 +908,10 @@ func _stalagmites(w: float, d: float) -> void:
 func _overhang(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["5c574d","6a6458","787163"])
 	var height: float = float(data.get("height",2.4))
+	if data.get("karst",false):
+		var water: VoxelAmbience = ambience if data.get("drips",true) else null
+		Karst.new(s,root,stone).shelf(w,d,height,int(data.get("count",6)),water)
+		return
 	s.shard(root,Vector3(0,height,0),Vector3(w,0.4,d),String(stone[0]),rng.randi())
 	for i: int in int(data.get("count",6)):
 		var at := Vector3(rng.randf_range(-0.42,0.42)*w,height-0.2,rng.randf_range(-0.42,0.42)*d)
@@ -917,6 +925,9 @@ func _overhang(w: float, d: float) -> void:
 
 ## Slime the leeches leave: glossy puddles and trailing smears (cavern4's 暗黄色的黏稠物).
 func _slime(w: float, d: float) -> void:
+	if data.get("viscous",false):
+		preload("res://presentation/voxel/props/voxel_slime.gd").new().draw(root,w,d,data,ambience)
+		return
 	var color: String = String(data.get("color","9a8a3c"))+":gloss"
 	for lobe: int in int(data.get("lobes",4)):
 		var at := Vector3(rng.randf_range(-0.35,0.35)*w,0.012+lobe*0.002,rng.randf_range(-0.35,0.35)*d)
@@ -930,6 +941,25 @@ func _slime(w: float, d: float) -> void:
 			s.box(root,Vector3(rng.randf_range(-0.3,0.3)*w,0.12,rng.randf_range(-0.3,0.3)*d),Vector3(0.025,0.22,0.025),color)
 
 func _pool(w: float, d: float) -> void:
+	if data.get("ripples",false):
+		var skin := ShaderMaterial.new()
+		skin.shader = preload("res://presentation/voxel/shaders/seep_pool.gdshader")
+		skin.set_shader_parameter("water",Color(String(data.get("color","2f4246"))))
+		skin.set_shader_parameter("lip",Color(String(data.get("rim","4b4a42"))))
+		var pool := MeshInstance3D.new()
+		pool.name = "SeepPool"
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(w,d)
+		pool.mesh = plane
+		pool.material_override = skin
+		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pool.position.y = 0.026
+		root.add_child(pool)
+		if ambience != null:
+			ambience.liquid_surfaces.append(skin)
+			if data.get("drip",true):
+				ambience.drip(root,pool.position,float(data.get("height",2.6)),"",skin)
+		return
 	var water: String = String(data.get("color","2f4246"))+":gloss"
 	s.shard(root,Vector3(0,0.008,0),Vector3(w*1.05,0.02,d*1.05),String(data.get("rim","4b4a42")),rng.randi())
 	s.shard(root,Vector3(0,0.02,0),Vector3(w*0.9,0.02,d*0.9),water,rng.randi())
@@ -956,15 +986,33 @@ func _light_shaft(w: float, d: float) -> void:
 		haze.set_meta("haze",data["haze"])
 	var height: float = float(data.get("height",2.6))
 	# A few thin slanting rays, falling inward (+z) from above the opening.
-	for beam: int in int(data.get("rays",4)):
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.12+beam%2*0.1,0.12+beam%2*0.1,height*1.5)
+	var soft: bool = data.get("soft",false)
+	var rays: int = int(data.get("rays",4))
+	if soft:
+		var halo := GradientTexture2D.new()
+		halo.gradient = Gradient.new()
+		halo.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0)])
+		halo.fill = GradientTexture2D.FILL_RADIAL
+		halo.fill_from = Vector2(0.5,0.5)
+		halo.fill_to = Vector2(1.0,0.5)
+		haze.albedo_texture = halo
+	for beam: int in rays:
 		var shaft := MeshInstance3D.new()
-		shaft.mesh = mesh
 		shaft.material_override = haze
 		shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		shaft.position = Vector3((beam-1.5)*w*0.18,height*0.5,0.2*beam)
-		shaft.rotation = Vector3(float(data.get("slant",0.75)),0,0)
+		if soft:
+			var reach := d*(1.62+0.41*sin(beam*3.74))
+			var ray := PlaneMesh.new()
+			ray.size = Vector2(w*(0.26+0.23*cos(beam*1.71)),Vector2(reach,height).length()*1.13)
+			shaft.mesh = ray
+			shaft.position = Vector3((beam-(rays-1)*0.5)*w*0.18,height*0.5,reach*0.5)
+			shaft.rotation.x = atan2(height,reach)
+		else:
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.12+beam%2*0.1,0.12+beam%2*0.1,height*1.5)
+			shaft.mesh = mesh
+			shaft.position = Vector3((beam-1.5)*w*0.18,height*0.5,0.2*beam)
+			shaft.rotation = Vector3(float(data.get("slant",0.75)),0,0)
 		root.add_child(shaft)
 	if data.get("floor_patch",true):
 		s.shard(root,Vector3(0,0.006,d*0.2),Vector3(w,0.01,d*0.8),String(data.get("floor","a6987a")),rng.randi())

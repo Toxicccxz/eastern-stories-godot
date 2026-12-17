@@ -6,6 +6,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const GLACIER = preload("res://presentation/voxel/shaders/glacier.gdshader")
 const PLANKS = preload("res://presentation/voxel/shaders/planks.gdshader")
 var loess := preload("res://presentation/voxel/terrain/voxel_loess.gd").new()
+var limestone := preload("res://presentation/voxel/terrain/voxel_loess.gd").new()
 var shapes: Shapes
 var parent: Node3D
 var foliage: VoxelFoliage
@@ -619,7 +620,7 @@ func plank(cell: Vector2i, colors: Array) -> void:
 	_planks[cell] = colors if not colors.is_empty() else ["79503a","996344","b17e53"]
 
 func polish_floor(cell: Vector2i, amount: float) -> bool:
-	if not _planks.has(cell) and not loess.cells.has(cell):
+	if not _planks.has(cell) and not loess.cells.has(cell) and not limestone.cells.has(cell):
 		return false
 	for offset: Vector2i in CORNERS:
 		var corner := cell+offset
@@ -630,6 +631,7 @@ func polish_floor(cell: Vector2i, amount: float) -> bool:
 ## furniture over the boards cannot change their lengths, joints or figure.
 func finish_surfaces(wet: VoxelWetGround) -> void:
 	loess.finish(parent,CORNERS,_polish,wet)
+	limestone.finish(parent,CORNERS,_polish,wet,preload("res://presentation/voxel/shaders/limestone.gdshader"))
 	var surfaces: Dictionary[Array,Dictionary] = {}
 	for start: Vector2i in _planks:
 		var colors: Array = _planks[start]
@@ -748,8 +750,9 @@ func finish_glacier() -> void:
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
 	var depth := 0.06
-	if style.get("loess",false):
-		loess.collect(cell,Color(tint),CORNERS)
+	if style.get("loess",false) or style.get("limestone",false):
+		var sheet := limestone if style.get("limestone",false) else loess
+		sheet.collect(cell,Color(tint),CORNERS)
 		depth += 0.016 # Hide the plinth under the continuous surface.
 	shapes.box(parent,p-Vector3(0,depth,0),Vector3(0.5,0.12,0.5),tint)
 	var pebbles: Array = style.get("pebbles",["9a8d72","847a64","b0a283","6f6656"])

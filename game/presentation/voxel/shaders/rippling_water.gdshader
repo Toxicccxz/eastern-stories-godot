@@ -107,15 +107,17 @@ void fragment() {
 	if (moon.z > 0.0 && night > 0.0) {
 		// Resolve wavelets along the current horizon on either camera side.
 		vec2 q = (mat3(VIEW_MATRIX) * vec3(p.x - moon.x, 0.0, p.y - moon.y)).xy / moon.z;
-		float row = floor(q.y * 14.0);
-		float t = wind_clock * 1.34;
-		float bend = (sin(row * 1.9 + t) + sin(row * 0.75 - 1.15 * t)) * 0.06;
-		q.x += bend + (roll - 0.5) * (0.29 + 0.25 * blow);
-		q.y += (chop - 0.5) * 0.12;
-		float d = length(q);
-		float face = (1.0 - smoothstep(0.88, 1.03, d)) * (0.46 + 0.32 * roll + 0.21 * sin(row * 2.7 + t));
-		float trail = exp(-dot(q * q, vec2(1.3, 0.062))) * (0.1 + thin * 0.7);
-		EMISSION += night * night * (vec3(0.92, 0.88, 0.73) * (face + trail) + vec3(0.13, 0.29, 0.42) * exp(-d));
+		// Leave dark water between short, offset reflections on the crests.
+		float row = floor(q.y * 10.0);
+		float phase = scatter(vec2(row, 2.0)) * 6.283;
+		float t = wind_clock * 1.27;
+		q.x += 0.21 * sin(phase + t) + (roll - 0.5) * (0.52 + 0.31 * blow);
+		q.y += (chop - 0.5) * 0.19;
+		float shard = scatter(vec2(floor(q.x * 2.8 + phase), row));
+		float crest = smoothstep(0.31, 0.71, roll * 0.43 + shard * 0.47 + 0.21 * sin(phase - t));
+		float face = (1.0 - smoothstep(0.56, 1.14, length(q))) * (0.04 + 0.94 * crest);
+		float trail = exp(-dot(q * q, vec2(1.4, 0.085))) * (0.05 + thin * 0.63) * (0.4 + crest);
+		EMISSION += night * night * (vec3(0.85, 0.85, 0.74) * (face + trail) + vec3(0.07, 0.17, 0.28) * exp(-length(q)));
 	}
 	ALPHA = 1.0;
 	ROUGHNESS = 0.23;

@@ -142,6 +142,8 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 	material.vertex_color_use_as_albedo = true
 	# `roughness` (玄冰: lakebottom1.c): below 1.0 the walls shine.
 	material.roughness = float(config.get("roughness",1.0))
+	if config.get("fluted",false):
+		material.set_meta("glazed",true)
 	face_count = 0
 	for chunk: Vector2i in by_chunk:
 		var before := face_count
@@ -196,6 +198,8 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 					a = Vector3(x1,0,z0)
 					b = Vector3(x0,0,z0)
 				var gouge: bool = grooves > 0.0 and absi(cell.x*7+cell.y*13+shift.x*3+shift.y)%97 < int(grooves*97)
+				# Even a single course has to meet its taller neighbour on the same edge.
+				var fluted: bool = weathered and look.get("fluted",false) and below >= 0.0
 				var y: float = below
 				while y < h-0.001:
 					var next: float = minf(h,floorf(y/band+1.001)*band)
@@ -211,7 +215,9 @@ func build(parent: Node3D, breathe: Callable = Callable()) -> void:
 						var under_top: float = 1.0-clampf((h-next)/moss_hang,0.0,1.0)
 						if patch+under_top*0.45 > 1.15-moss_amount:
 							tint = tint.lerp(Color(String(moss_colors[posmod(course+cell.x/16+cell.y/16,moss_colors.size())])),0.82)
-					if weathered:
+					if fluted:
+						_flute(surface,a,b,y,next,below,h,tint,top,gouge)
+					elif weathered:
 						var ledge: bool = y == below and below >= 0.0 and _present.has(cell+shift)
 						_bed(surface,a,b,y,next,course,tint,top,ledge)
 					else:
@@ -305,6 +311,33 @@ func _bed(s: SurfaceTool, a: Vector3, b: Vector3, low: float, high: float, cours
 		if low == 0.0 and vein > -0.08:
 			_chip(s,centre+out*0.18+across*0.15,across*0.084,out*0.092,cap)
 
+
+## A runnel crosses the beds. Erode the middle of the face while keeping
+## both corner lines and the first and last edges shared with the shelves.
+func _flute(s: SurfaceTool, a: Vector3, b: Vector3, low: float, high: float, start: float, end: float, tint: Color, cap: Color, hollow: bool) -> void:
+	var lip := (b-a).normalized().cross(Vector3.UP)
+	var grain := noise.get_noise_2d((a.x+a.z)*86.0,(b.x-b.z)*39.0)
+	var streak := noise.get_noise_2d(a.x*51.0,a.z*47.0)
+	var rows: Array[Vector3] = []
+	for y: float in [high,low]:
+		var left := _edge(a+Vector3.UP*y)
+		var right := _edge(b+Vector3.UP*y)
+		var inset := smoothstep(0.0,0.46,minf(y-start,end-y))
+		var curl := sin(2.5*y+grain*18.0)
+		var centre := 0.48+0.18*curl+grain*0.12
+		var depth := (-0.175 if hollow else 0.12+streak*0.13)*inset
+		rows.append(left)
+		rows.append(left.lerp(right,centre*0.62)+lip*depth*0.35)
+		rows.append(left.lerp(right,centre)+lip*depth)
+		rows.append(left.lerp(right,0.23+centre*0.77)+lip*depth*0.78)
+		rows.append(right)
+	var rock := tint.lerp(cap,0.32).darkened(0.05-grain*0.36)
+	var fleck := noise.get_noise_2d((a.x+a.z)*49.0,high*23.0)
+	var pale := rock.lightened(0.08+smoothstep(0.05,0.34,streak+fleck*0.4)*0.23)
+	var tones: Array[Color] = [rock, rock.darkened(0.42) if hollow else pale,
+		rock.darkened(0.65 if hollow else 0.13),rock.lerp(pale,0.4)]
+	for i: int in 4:
+		_facet(s,rows[i],rows[i+1],rows[i+6],rows[i+5],tones[i])
 
 func _chip(s: SurfaceTool, at: Vector3, x: Vector3, z: Vector3, tint: Color) -> void:
 	var crown := at+Vector3.UP*x.length()*0.81

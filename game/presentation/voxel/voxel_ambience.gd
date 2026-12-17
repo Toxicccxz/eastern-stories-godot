@@ -36,6 +36,7 @@ var _swimmers: Array[Dictionary] = []
 ## Where the walker is in the 2D map. No footsteps in a static preview.
 var observer := Vector2.INF
 var walker_materials: Array[ShaderMaterial] = []
+var liquid_surfaces: Array[ShaderMaterial] = []
 var _koi: Array[Koi] = []
 var _blinks: Array[Dictionary] = []
 var _spinning: Array[Dictionary] = []
@@ -596,7 +597,7 @@ func _shadow_flag(flag: Dictionary, still: bool) -> bool:
 
 ## A drop falling from `height` onto the floor at a (local) point, every few seconds:
 ## water by default, or grit (`color`) trickling from loose rock.
-func drip(parent: Node3D, at: Vector3, height: float, color: String = "") -> void:
+func drip(parent: Node3D, at: Vector3, height: float, color: String = "", pool: ShaderMaterial = null) -> void:
 	if not _liquids.has(color):
 		var liquid := StandardMaterial3D.new()
 		liquid.albedo_color = Color("9fc3cc") if color.is_empty() else Color(color)
@@ -614,6 +615,12 @@ func drip(parent: Node3D, at: Vector3, height: float, color: String = "") -> voi
 	drop.mesh = mesh
 	drop.material_override = material
 	parent.add_child(drop)
+	if pool != null:
+		var phase := fposmod(parent.position.x*0.37+parent.position.z*0.71,1.0)
+		var flight := sqrt(2.0*maxf(0.01,height)/9.8)
+		_drops.append({"drop":drop,"pool":pool,"at":at,"height":height,"phase":phase,
+			"flight":flight,"period":flight+1.52+phase*1.05})
+		return
 	var ring := MeshInstance3D.new()
 	var flat := BoxMesh.new()
 	flat.size = Vector3(0.3,0.01,0.3)
@@ -734,6 +741,21 @@ func _fly_pose(fly: Dictionary) -> Transform3D:
 	var at := Vector3(float(fly["x0"])+fposmod(float(fly["u"])+sin(t)*0.08+sin(t*2.3)*0.03,1.0)*float(fly["w"]),float(fly["h"])+sin(t*3.1)*0.35,float(fly["z0"])+fposmod(float(fly["v"])+cos(t*0.8)*0.08,1.0)*float(fly["d"]))
 	var glow: float = 0.4+0.6*maxf(0.0,sin(clock*2.7+float(fly["phase"])*3.0))
 	return Transform3D(Basis.from_scale(Vector3.ONE*glow),at)
+
+## Wet highlights follow the same moving lamp as the ground. At low
+## quality the facets still catch light without tracing a reflected ray.
+func light_liquids(lamp: OmniLight3D) -> void:
+	if liquid_surfaces.is_empty():
+		return
+	var light := Color.BLACK
+	if lamp != null and lamp.visible:
+		light = lamp.light_color.srgb_to_linear()*lamp.light_energy
+	var mirror := GraphicsQuality.level != GraphicsQuality.Value.LOW and GraphicsQuality.wet_reflections()
+	for surface: ShaderMaterial in liquid_surfaces:
+		surface.set_shader_parameter("lamp",Vector3(light.r,light.g,light.b))
+		surface.set_shader_parameter("mirror",mirror)
+		surface.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)
+
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
@@ -915,6 +937,14 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 		node.rotation = turn
 	for entry: Dictionary in _near["_drops"]:
 		var drop: MeshInstance3D = entry["drop"]
+		if entry.has("pool"):
+			var flight: float = entry["flight"]
+			var period: float = entry["period"]
+			var age := fposmod(clock+float(entry["phase"])*period,period)
+			drop.visible = age<flight
+			drop.position = entry["at"]+Vector3.UP*maxf(0.0,float(entry["height"])-4.9*age*age)
+			(entry["pool"] as ShaderMaterial).set_shader_parameter("impact",fposmod(age-flight,period))
+			continue
 		var ring: MeshInstance3D = entry["ring"]
 		var cycle: float = fposmod(clock/2.6+float(entry["phase"]),1.0)
 		var fall: float = clampf(cycle/0.35,0.0,1.0)
