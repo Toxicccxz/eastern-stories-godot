@@ -27,11 +27,9 @@ const GAP: float = 10.0
 const COMPACT_GAP: float = 6.0
 const PAD := Vector2(8, 5)
 const SLIDE_PX: float = 24.0
-const GROOVE := Color(0.10, 0.07, 0.05, 0.85)
-const GROOVE_EDGE := Color(0.32, 0.22, 0.14)
-const WOOD := Color("b07a44")
-const WOOD_SIDE := Color("6a4324")
-const FREE_LINE := Color(0.95, 0.85, 0.65, 0.35)
+const GROOVE := Color("102328")
+const FREE_FACE := Color("061014")
+const FREE_LINE := Color("52756f")
 const INK := Color("1d1612")
 const STRUCK := Color("5e5852")
 const GOLD := UiPalette.LANTERN
@@ -364,7 +362,6 @@ func _draw() -> void:
 	var count: int = _drawn_count()
 	var groove := Rect2(Vector2(0, 2), Vector2(PAD.x * 2 + count * chip.x + maxf(0, count - 1) * _gap(), chip.y + PAD.y * 2))
 	draw_rect(groove, GROOVE)
-	draw_rect(groove, GROOVE_EDGE, false, 1.0)
 	var size_px: int = 12 if _compact else GameTheme.text_size(18)
 	# The free and given-up slots one by one; a spending's run as one long slot (a press's hold too).
 	var shown: Array[StringName] = _shown_slots()
@@ -383,13 +380,13 @@ func _draw() -> void:
 	var dashed_at: int = _slots.size()
 	if _earnable:
 		var rect := Rect2(_slot_at(dashed_at, groove.position.y), chip)
-		_draw_dashed(rect, Color(GOLD, 0.8))
+		_draw_dashed(rect, Color(GOLD, 0.55))
 		if not _compact and not _earn_hint.is_empty() and _font != null:
 			# How it is won, inside the slot in two short lines (对方打空 / 得 1 手).
 			var lines: PackedStringArray = hint_lines(_earn_hint)
 			var first_y: float = rect.get_center().y - (lines.size() - 1) * 7.0 + 4.0
 			for n: int in lines.size():
-				_draw_centered(lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, Color(SOURCE_TEXT, 0.9))
+				_draw_centered(lines[n], Vector2(rect.get_center().x, first_y + n * 14.0), 12, SOURCE_TEXT)
 	if _cursor:
 		var next: int = _first_free()
 		if next < _slots.size():
@@ -401,9 +398,9 @@ func _draw() -> void:
 		var start: int = _first_free()
 		var reach: int = clampi(_preview_cost, 1, maxi(1, count - start))
 		var rect := Rect2(_slot_at(start, groove.position.y), Vector2(reach * chip.x + (reach - 1) * _gap(), chip.y))
-		var fill: Color = Color(_preview_color, 0.5) if _preview_ok else Color(SHORT, 0.55)
-		draw_rect(rect, fill)
-		draw_rect(rect, Color(fill, 0.95), false, 2.0)
+		var ink: Color = _preview_color if _preview_ok else SHORT
+		draw_rect(rect, Color(ink, 0.35))
+		draw_rect(rect, ink.lightened(0.28), false, 2.0)
 
 
 ## One slot (or a run of them, `rect` as wide): free, spent, given up, won.
@@ -414,17 +411,24 @@ func _draw_slot(rect: Rect2, key: StringName, index: int, size_px: int) -> void:
 		rect.position.x += (1.0 - _slide) * SLIDE_PX
 		alpha = _slide
 	var struck: bool = STRUCK_KEYS.has(key)
-	var face: Color = WOOD
+	var face: Color = FREE_FACE
 	var glyph: String = ""
 	if struck:
 		face = STRUCK
 	elif key != FREE:
 		face = _color_of(key)
 		glyph = _glyph_of(key)
-	draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size), Color(WOOD_SIDE, alpha))
 	draw_rect(rect, Color(face, alpha))
 	if key == FREE:
-		draw_rect(Rect2(rect.position + Vector2(3, 3), rect.size - Vector2(6, 6)), Color(FREE_LINE, alpha), false, 1.0)
+		# Empty slots are recesses. An outline in the middle turns solid only on spending.
+		var edge := Color(FREE_LINE, alpha)
+		draw_rect(rect, edge, false, 1.0)
+		var at: Vector2 = rect.get_center()
+		var r: float = 4.0 if _compact else 6.0
+		draw_polyline(PackedVector2Array([at + Vector2.UP * r, at + Vector2.RIGHT * r, at + Vector2.DOWN * r, at + Vector2.LEFT * r, at + Vector2.UP * r]), edge, 1.0)
+	elif not struck:
+		draw_rect(rect, Color(face.lightened(0.38), alpha), false, 1.0)
+		draw_rect(Rect2(rect.position + Vector2(0, rect.size.y - 3), Vector2(rect.size.x, 3)), Color(INK, 0.35 * alpha))
 	if won:
 		draw_rect(rect, Color(GOLD, alpha), false, 2.0)
 	if struck:

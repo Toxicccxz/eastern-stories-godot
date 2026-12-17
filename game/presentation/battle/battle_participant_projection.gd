@@ -8,6 +8,7 @@ var participant_id: StringName:
 var _display_name: String
 var display_name: String:
 	get: return _display_name
+var roster_number: int = 0
 var _side_id: StringName
 var side_id: StringName:
 	get: return _side_id
@@ -104,6 +105,12 @@ var show_atman: bool = false
 var show_enforce: bool = false
 var strength: int = -1
 var strength_line: String = ""
+
+
+## The translated name for selection and orders. The narration keeps ES2's wording.
+func fighter_name() -> String:
+	var title: String = tr(display_name)
+	return "%d %s" % [roster_number, title] if roster_number > 0 else title
 
 
 func _init(

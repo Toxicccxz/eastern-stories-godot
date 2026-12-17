@@ -128,7 +128,11 @@ static func build(session: WorldSessionController, strengths: Dictionary[StringN
 		if projection.hold_offered:
 			projection.hold_reason = read.hold_reason()
 			projection.hold_cost = projection.beat_rules.cost_of_action(CombatBeatRules.COST_HOLD) if projection.beat_rules != null else 1
-		var target: BattleParticipantProjection = projection.participant(current)
+		if current.is_empty() and held.is_empty() and projection.queued_action() == null:
+			var first: BattleParticipantProjection = projection.participant(scheduler.player_blow_target(bindings))
+			if first != null and first.targetable:
+				projection.opening_target_id = first.participant_id
+		var target: BattleParticipantProjection = projection.participant(projection.focused_target_id)
 		if target != null and target.next_move_known and not target.next_move_guard:
 			projection.opponent_tag = target.next_move_tag
 	return projection

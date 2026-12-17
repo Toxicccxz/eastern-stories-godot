@@ -8761,6 +8761,10 @@ msgstr ""
 msgid "现在没有可用的操作。"
 msgstr ""
 
+#: presentation/battle/battle_action_panel.gd
+msgid "尚未指定对手，绝招可能打向其他人。"
+msgstr ""
+
 #. hover of a perform that leaves the player busy longer than it costs ({busy} moves, 手; 玄羽乱舞's 3).
 #: presentation/battle/battle_action_panel.gd
 msgid "出手后自己要忙 {busy} 手。"
@@ -9460,6 +9464,10 @@ msgstr ""
 msgid "三合为限"
 msgstr ""
 
+#: presentation/battle/battle_nameplates.gd presentation/battle/battle_participant_card.gd
+msgid "已排定目标"
+msgstr ""
+
 #. a battle log line ({line}) and the damage behind it, shown grey.
 #: presentation/battle/battle_narration_line.gd
 msgid "{line} [color=#8b959e]（-{damage}）[/color]"
@@ -9525,10 +9533,6 @@ msgstr ""
 #. the battle card of one fighting beside the player (a 天将, a follower).
 #: presentation/battle/battle_participant_card.gd
 msgid "参战"
-msgstr ""
-
-#: presentation/battle/battle_participant_card.gd
-msgid "已排定目标"
 msgstr ""
 
 #. a battle card's tag: busy for %d more beats.
@@ -9748,6 +9752,10 @@ msgstr ""
 
 #: presentation/battle/battle_presentation_controller.gd
 msgid "战斗无法正常结束，不会自动重试。"
+msgstr ""
+
+#: presentation/battle/battle_presentation_controller.gd
+msgid "普通出招 → %s　·　点名牌指定对手"
 msgstr ""
 
 #: presentation/battle/battle_presentation_controller.gd

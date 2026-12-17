@@ -138,13 +138,26 @@ const COLUMN_GAP: int = 14
 const COMPACT_COLUMN_GAP: int = 8
 const RIDGE_WIDTH: float = 4.0
 const SMALL_SIZE: int = 12
-const SUB_COLOR := Color("b8a689")
+const SUB_COLOR := UiPalette.LORE
 const SHORT_COLOR := Color("ff9f86")
 ## The columns' order: the ring's four, then 平.
 const COLUMNS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, CombatMoveTags.FEINT, CombatMoveTags.GUARD, CombatMoveTags.NONE]
 
 
 func _ready() -> void:
+	# A dark lacquer ground keeps the writing clear of both the map and the wood grain.
+	# Same insets as the window, so the stage, the focus walk and the flight keep their room.
+	var ground := StyleBoxFlat.new()
+	ground.bg_color = Color("0b1519f7")
+	ground.border_color = Color(UiPalette.GOLD, 0.44)
+	ground.set_border_width_all(1)
+	ground.set_corner_radius_all(7)
+	ground.corner_detail = 1
+	ground.anti_aliasing = false
+	var window: StyleBox = get_theme_stylebox("panel")
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		ground.set_content_margin(side, window.get_content_margin(side))
+	add_theme_stylebox_override("panel", ground)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	add_child(column)
@@ -230,6 +243,8 @@ func _ready() -> void:
 	decision_area.add_child(orders_scroll)
 	var orders := HBoxContainer.new()
 	orders.name = "Orders"
+	# Let the clipped status label use the space between the orders and the switch.
+	orders.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	orders.add_theme_constant_override("separation", 8)
 	orders_scroll.add_child(orders)
 	_orders = orders
@@ -279,6 +294,8 @@ func _ready() -> void:
 	_queue.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_queue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_queue.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_queue.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_queue.add_theme_color_override("font_color", UiPalette.LORE)
 	_queue.add_theme_font_size_override("font_size", GameTheme.text_size(16))
 	status_row.add_child(_queue)
 	_cancel = Button.new()
@@ -314,7 +331,7 @@ func _ready() -> void:
 	manual_button.custom_minimum_size = Vector2(96, 36)
 	manual_button.visible = false
 	manual_button.pressed.connect(_manual_pressed)
-	BattleMovePlaque.dress_plain(manual_button)
+	BattleMovePlaque.dress_plain(manual_button, UiPalette.PATINA)
 	status_row.add_child(manual_button)
 	ring = BattleCounterRing.new()
 	ring.name = "CounterRing"
@@ -423,14 +440,12 @@ func _fit_order_button(button: Button) -> void:
 		button.remove_theme_font_size_override("font_size")
 
 
-## A move button's size and lines for the layout now: closed up narrower, the sub line small.
+## A move button's size and lines for the layout now: closed up narrower.
 func _fit_move_button(button: Button) -> void:
 	button.custom_minimum_size = COMPACT_MOVE_SIZE if _compact else MOVE_SIZE
 	var lines: Control = button.get_node("Lines") as Control
 	lines.offset_left = RIDGE_WIDTH + (3 if _compact else 6)
 	lines.offset_right = -2 if _compact else -6
-	var sub: Label = lines.get_node("Sub") as Label
-	sub.add_theme_font_size_override("font_size", SMALL_SIZE if _compact else GameTheme.text_size(18))
 	if button is BattleMovePlaque:
 		(button as BattleMovePlaque).fit()
 
@@ -473,6 +488,8 @@ func present(projection: BattlePresentationProjection) -> void:
 			continue
 		button.disabled = not reason.is_empty()
 		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id)
+		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
+			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
 		if shown and reason.is_empty() and busy > cost:
 			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 手; 玄羽乱舞's 3).
@@ -495,7 +512,7 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
-		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": tr(projection.display_name(queued.resolved_target_id))})
+		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": projection.fighter_name(queued.resolved_target_id)})
 	_cancel.visible = queued != null
 	_wire_focus()
 
@@ -650,8 +667,9 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	strip_row.visible = _strip_shown
 	_place_status()
 	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
-	var target: BattleParticipantProjection = projection.participant(projection.current_target_id)
-	ring.mark(projection.opponent_tag, target != null and target.next_move_known and target.next_move_guard)
+	var target: BattleParticipantProjection = projection.participant(projection.focused_target_id)
+	# As on the card, a guard stance is visible even when the unused move is unread.
+	ring.mark(projection.opponent_tag, target != null and target.next_move_guard)
 	_show_verdict()
 	_note_result(projection)
 	if not offered:
@@ -865,12 +883,12 @@ func _show_sentence() -> void:
 	var parts := PackedStringArray()
 	if not _result.is_empty():
 		parts.append(_result)
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if target != null and target.hostile_to_player:
-		var tag: String = "？"
+		var tag: String = tr("？")
 		if not _projection.opponent_tag.is_empty():
 			tag = CombatMoveTags.label(_projection.opponent_tag)
-		elif target.next_move_known and target.next_move_guard:
+		elif target.next_move_guard:
 			# TRANSLATORS: the battle strip: the target holds 守势 (the guard stance) instead of a move, as its card's seal says.
 			tag = tr("守势")
 		# 战斗拍数 E: the target has spent its beats and the player still has some.
@@ -975,7 +993,7 @@ func _target_beats_left() -> int:
 	for value: BattleParticipantProjection in _projection.participants():
 		if value.hostile_to_player and value.available:
 			hostile += 1
-	var target: BattleParticipantProjection = _projection.participant(_projection.current_target_id)
+	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
 	if hostile != 1 or target == null or target.beats == null:
 		return -1
 	return target.beats.remaining
@@ -1028,6 +1046,7 @@ func _show_verdict() -> void:
 		var plaque := move_buttons[id] as BattleMovePlaque
 		if plaque == null:
 			continue
+		plaque.another_pointed = not _pointed.is_empty() and _pointed != id
 		if id == _pointed and _pointing():
 			plaque.point(BattleCounterRing.verdict_of(_move_tags.get(id, CombatMoveTags.NONE), ring.marked()))
 		elif plaque.pointed():
@@ -1359,20 +1378,22 @@ func _column(tag: StringName, moves: Array[CombatActionDefinition]) -> VBoxConta
 	head.add_theme_constant_override("separation", 4)
 	column.add_child(head)
 	var color: Color = BattleBeatChips.COLORS.get(tag if not tag.is_empty() else CombatBeatRules.COST_PLAIN)
-	var swatch := ColorRect.new()
-	swatch.custom_minimum_size = Vector2(8, 8)
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = color
-	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	head.add_child(swatch)
 	var word := Label.new()
 	word.name = "Word"
 	word.text = CombatMoveTags.label(tag)
 	word.tooltip_text = CombatMoveTags.description(tag)
 	word.mouse_filter = Control.MOUSE_FILTER_PASS
 	word.add_theme_font_size_override("font_size", SMALL_SIZE)
-	word.add_theme_color_override("font_color", color.lightened(0.35))
+	word.add_theme_color_override("font_color", color.lightened(0.52))
 	head.add_child(word)
+	# A hairline in the tag's colour spans just the moves it groups.
+	var rule := ColorRect.new()
+	rule.custom_minimum_size.y = 1
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rule.color = Color(color.lightened(0.18), 0.65)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(rule)
 	var buttons := HBoxContainer.new()
 	buttons.name = "Buttons"
 	buttons.add_theme_constant_override("separation", 6 if _compact else 8)
@@ -1413,6 +1434,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	var title: Label = marquee.label
 	title.text = BattleNarrator.shown_move_name(move)
 	title.add_theme_font_size_override("font_size", GameTheme.text_size(18))
+	title.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
 	lines.add_child(marquee)
 	button.mouse_entered.connect(func() -> void: marquee.active = true)
 	button.mouse_exited.connect(func() -> void: marquee.active = button.has_focus())
@@ -1424,8 +1446,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.clip_text = true
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	sub.add_theme_font_size_override("font_size", GameTheme.text_size(18))
-	sub.add_theme_color_override("font_color", SUB_COLOR)
+	sub.add_theme_font_size_override("font_size", SMALL_SIZE)
 	lines.add_child(sub)
 	var ridge := ColorRect.new()
 	ridge.name = "Ridge"
@@ -1437,7 +1458,7 @@ func _move_button(move: CombatActionDefinition, ridge_color: Color) -> Button:
 	ridge.offset_top = 4
 	ridge.offset_bottom = -7
 	button.add_child(ridge)
-	# 战斗观感 C: the button draws itself, a plaque with its tag's seal.
+	# 战斗观感 C: the button draws itself, a plaque in its tag's colour.
 	button.dress(move.tag if CombatMoveTags.ALL.has(move.tag) else CombatMoveTags.NONE, ridge_color, lines, ridge, hash(String(move.action_id)))
 	_fit_move_button(button)
 	move_buttons[move.action_id] = button
@@ -1461,9 +1482,9 @@ func _show_lines(id: StringName, move: CombatActionDefinition, projection: Battl
 		(move_buttons[id] as BattleMovePlaque).short = not reason.is_empty()
 	if not reason.is_empty():
 		sub.text = reason
-		sub.add_theme_color_override("font_color", UiPalette.DIM)
+		sub.add_theme_color_override("font_color", SHORT_COLOR)
 		return
-	sub.add_theme_color_override("font_color", SUB_COLOR)
+	sub.add_theme_color_override("font_color", ridge.color.lightened(0.55) if ridge != null else SUB_COLOR)
 	sub.text = sub_line(move.tag, projection.move_costs.get(id, 1), projection.beats_shown())
 
 

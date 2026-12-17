@@ -22,6 +22,11 @@ var player_id: StringName:
 	get: return _player_id
 var current_target_id: StringName:
 	get: return _current_target_id
+## Show the ordinary blow's destination even before the encounter has assigned it.
+## A tactical order still uses current_target_id alone.
+var opening_target_id: StringName = &""
+var focused_target_id: StringName:
+	get: return opening_target_id if _current_target_id.is_empty() else _current_target_id
 var queue_status: int:
 	get: return _queue_status
 var _enforce_limit: int
@@ -97,6 +102,35 @@ func _init(
 
 func participants() -> Array[BattleParticipantProjection]:
 	return _participants.duplicate()
+
+
+## With no explicit target, a perform can choose a different foe from an ordinary blow.
+func previews_one_of_many() -> bool:
+	if opening_target_id.is_empty() or not current_target_id.is_empty():
+		return false
+	for value: BattleParticipantProjection in _participants:
+		if value.hostile_to_player and value.participant_id != opening_target_id and value.available:
+			return true
+	return false
+
+
+## The controller keeps this encounter's order across snapshots, so a reinforcement
+## gets a fresh number and a departure never renumbers the survivors.
+func number_namesakes(groups: Dictionary[String, Array]) -> void:
+	for value: BattleParticipantProjection in _participants:
+		var title: String = tr(value.display_name)
+		if not groups.has(title):
+			groups[title] = []
+		if not groups[title].has(value.participant_id):
+			groups[title].append(value.participant_id)
+	for value: BattleParticipantProjection in _participants:
+		var group: Array = groups[tr(value.display_name)]
+		value.roster_number = group.find(value.participant_id) + 1 if group.size() > 1 else 0
+
+
+func fighter_name(id: StringName) -> String:
+	var value: BattleParticipantProjection = participant(id)
+	return tr("无") if value == null else value.fighter_name()
 
 
 func actions() -> Array[CombatTacticalActionInfo]:
