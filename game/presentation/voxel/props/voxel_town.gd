@@ -8,6 +8,9 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Shades = preload("res://presentation/voxel/props/voxel_shades.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
+const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
+var hitching_posts: Array[Vector3] = []
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -261,6 +264,9 @@ func _tethered_horse(w: float, d: float) -> void:
 ## `blaze`, `saddle` as the tethered one's, `grazing` (head down to the grass).
 func _horse(w: float, d: float) -> void:
 	var coat: String = String(data.get("coat",_pick(_colors("colors",["5a3a2a","6a4632","4a4a4e","2a2422","7a4a2a"]))))
+	if data.has("livestock"):
+		Livestock.new().build(s,root,data.merged({"coat":coat}),ambience,hitching_posts)
+		return
 	var mane: String = String(data.get("mane","2a2420"))
 	var long: float = maxf(w,d)
 	var along_x: bool = w > d
@@ -318,6 +324,9 @@ func _horse_tail(horse: Node3D, body_h: float, long: float, mane: String) -> voi
 ## under it, chewing; `coat` (dun), `wool` (the darker shag on humps and neck), `load` (bales
 ## roped between the humps).
 func _camel(w: float, d: float) -> void:
+	if data.has("livestock") and data.get("kneeling",true):
+		Livestock.new().build(s,root,data,ambience,hitching_posts)
+		return
 	var coat: String = String(data.get("coat","a88a5e"))
 	var wool: String = String(data.get("wool","7a5e3e"))
 	var long: float = maxf(w,d)
@@ -475,6 +484,8 @@ func _wares(goods: String, w: float, d: float, y: float) -> void:
 ## A hand cart: a bed on two spoked wheels, its shafts resting on the ground, loaded with
 ## `cargo` (sacks, crates, jars, firewood, none). `flag`: an escort's banner on a staff (镖旗).
 func _cart(w: float, d: float) -> void:
+	if data.has("watch_lamp"):
+		Stockyard.watch_lamp(s,root,Vector3(w*0.31,0.72,-d*0.27),data["watch_lamp"])
 	var wood: Array = _colors("colors",["7a5a3e","8a6a45","6a4c33"])
 	var bed_y: float = 0.72
 	s.box(root,Vector3(0,bed_y,0),Vector3(w*0.62,0.1,d*0.92),String(wood[0]))
@@ -723,6 +734,9 @@ func _drying_rack(w: float, d: float) -> void:
 ## 镇口门楼: a timber gateway over the road, its plaque on the beam (`text`), a little tiled
 ## roof on top. Its posts stand at the ends of its width, on blocked boxes of the layout.
 func _gateway(w: float, d: float) -> void:
+	if data.has("lintel"):
+		Stockyard.lintel(s,root,ambience,maxf(w,d),data)
+		return
 	# `stone`: a 石牌楼 (n_gate.c: 一座高大的石牌楼上面刻著「北门」两个大字) — grey stone posts and
 	# lintels, a stone cap instead of tiles, the words cut in a panel, no lanterns.
 	var stone: bool = data.get("stone",false)
@@ -999,6 +1013,9 @@ func _well(w: float) -> void:
 ## "wattle", "bamboo"), along the box's long side.
 func _fence(w: float, d: float) -> void:
 	var style: String = String(data.get("style","wattle"))
+	if style=="corral":
+		Stockyard.corral(s,root,ambience,w,data)
+		return
 	var along_x: bool = w>=d
 	var length: float = maxf(w,d)
 	var height: float = float(data.get("height",0.9))

@@ -1072,7 +1072,7 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 368, 672, 416, 800, "the 马市's cart for hire against its west wall, below the lane in and above the camel pen, out of every way across the yard (native, 车马行)", {"look": {"kind": "coach", "rotation": 180, "hood": "a8784a", "coat": "4a4a4e", "curtain": "6a4a8a"}}],
+          ["blocked", 368, 672, 416, 800, "the 马市's cart for hire against its west wall, below the lane in and above the camel pen, out of every way across the yard (native, 车马行)", {"look": {"kind": "coach", "rotation": 180, "hood": "1c5359", "coat": "523637", "curtain": "ab371f", "pennant": "bc4222", "driver": true, "driver_coat": "26646b", "hat": "553330", "occludes": true}}],
           [
             "blocked",
             784,
@@ -1082,7 +1082,17 @@
             "the horse pen's north rail",
             {
               "look": {
-                "kind": "fence"
+                "kind": "fence",
+                "style": "corral",
+                "height": 1.2,
+                "lashing": "a9361a",
+                "tack": "be3a21",
+                "watch_lamp": {
+                  "bay": 2,
+                  "side": 1,
+                  "height": 2.76,
+                  "reach": 6.4
+                }
               }
             }
           ],
@@ -1095,7 +1105,16 @@
             "its south rail",
             {
               "look": {
-                "kind": "fence"
+                "kind": "fence",
+                "style": "corral",
+                "height": 1.08,
+                "lashing": "275661",
+                "watch_lamp": {
+                  "bay": 4,
+                  "side": 1,
+                  "height": 2.4,
+                  "dye": "255956"
+                }
               }
             }
           ],
@@ -1109,7 +1128,11 @@
             {
               "look": {
                 "kind": "fence",
-                "rotation": 90
+                "rotation": 90,
+                "style": "corral",
+                "height": 1.2,
+                "lashing": "1f6663",
+                "tack": "275b61"
               }
             }
           ],
@@ -1123,7 +1146,11 @@
             {
               "look": {
                 "kind": "fence",
-                "rotation": 90
+                "rotation": 90,
+                "style": "corral",
+                "height": 1.2,
+                "lashing": "a13822",
+                "marker": "b53d24"
               }
             }
           ],
@@ -1137,11 +1164,12 @@
             {
               "look": {
                 "kind": "horse",
-                "colors": [
-                  "5a3a2a",
-                  "6a4632",
-                  "2a2422"
-                ]
+                "coat": "c3602c",
+                "mane": "4b271e",
+                "grazing": true,
+                "livestock": {
+                  "socks": 2
+                }
               }
             }
           ],
@@ -1154,12 +1182,13 @@
             {
               "look": {
                 "kind": "horse",
-                "colors": [
-                  "4a4a4e",
-                  "5a5a5e",
-                  "2a2422"
-                ],
-                "rotation": 160
+                "rotation": 160,
+                "coat": "c9bba5",
+                "mane": "f4dfbb",
+                "blaze": false,
+                "livestock": {
+                  "spots": "8a7462"
+                }
               }
             }
           ],
@@ -1172,12 +1201,12 @@
             {
               "look": {
                 "kind": "horse",
-                "colors": [
-                  "2a2422",
-                  "3a3430",
-                  "1a1816"
-                ],
-                "rotation": 20
+                "rotation": 20,
+                "coat": "483638",
+                "mane": "1e1b26",
+                "livestock": {
+                  "socks": 1
+                }
               }
             }
           ],
@@ -1191,12 +1220,16 @@
             {
               "look": {
                 "kind": "horse",
-                "colors": [
-                  "7a4a2a",
-                  "8a5a36",
-                  "2a2422"
-                ],
-                "rotation": 90
+                "rotation": 90,
+                "coat": "99502b",
+                "mane": "261e23",
+                "saddle": true,
+                "cloth": "186f79",
+                "livestock": {
+                  "halter": "cc4323",
+                  "lead": true,
+                  "socks": 3
+                }
               }
             }
           ],
@@ -1209,12 +1242,17 @@
             {
               "look": {
                 "kind": "horse",
-                "colors": [
-                  "a89a86",
-                  "b8aa96",
-                  "4a4440"
-                ],
-                "rotation": 90
+                "rotation": 90,
+                "coat": "e6d8b9",
+                "mane": "4a342d",
+                "blaze": false,
+                "saddle": true,
+                "cloth": "a12c23",
+                "livestock": {
+                  "halter": "2a6265",
+                  "lead": true,
+                  "spots": "885032"
+                }
               }
             }
           ],
@@ -1229,7 +1267,12 @@
               "look": {
                 "kind": "post",
                 "height": 1.2,
-                "wood": "5a4a3a"
+                "wood": "5a4a3a",
+                "watch_lamp": {
+                  "height": 3.02,
+                  "reach": 6.55,
+                  "dye": "1d5554"
+                }
               }
             }
           ],
@@ -1242,7 +1285,17 @@
             "the camel pen's rail",
             {
               "look": {
-                "kind": "fence"
+                "kind": "fence",
+                "style": "corral",
+                "height": 0.78,
+                "lashing": "22615c",
+                "tack": "92351c",
+                "watch_lamp": {
+                  "bay": 4,
+                  "side": -1,
+                  "height": 2.6,
+                  "dye": "963227"
+                }
               }
             }
           ],
@@ -1255,7 +1308,15 @@
             "two camels kneeling, chewing",
             {
               "look": {
-                "kind": "camel"
+                "kind": "camel",
+                "coat": "d59a54",
+                "wool": "885229",
+                "cloth": "803939",
+                "load": true,
+                "kneeling": true,
+                "livestock": {
+                  "halter": "287572"
+                }
               }
             }
           ],
@@ -1268,7 +1329,13 @@
             {
               "look": {
                 "kind": "camel",
-                "rotation": 180
+                "rotation": 180,
+                "coat": "b47842",
+                "wool": "573622",
+                "kneeling": true,
+                "livestock": {
+                  "halter": "c74422"
+                }
               }
             }
           ],
@@ -1308,7 +1375,14 @@
             {
               "look": {
                 "kind": "haystack",
-                "tiers": 5
+                "tiers": 5,
+                "fork": true,
+                "colors": [
+                  "d89f3f",
+                  "b67221",
+                  "efb951",
+                  "955522"
+                ]
               }
             }
           ],
@@ -1322,7 +1396,17 @@
             {
               "look": {
                 "kind": "cart",
-                "cargo": "none"
+                "cargo": "jars",
+                "colors": [
+                  "8e5127",
+                  "d19352",
+                  "512824"
+                ],
+                "watch_lamp": {
+                  "height": 2.86,
+                  "side": -1,
+                  "reach": 5.75
+                }
               }
             }
           ],
