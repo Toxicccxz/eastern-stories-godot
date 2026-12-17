@@ -50360,6 +50360,9 @@ msgstr "前の頁"
 msgid "下一页"
 msgstr "次の頁"
 
+msgid "慎"
+msgstr "慎"
+
 msgid "香炉 · 上香"
 msgstr "香炉 · 香を供える"
 

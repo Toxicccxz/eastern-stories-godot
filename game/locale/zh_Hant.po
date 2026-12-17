@@ -50476,6 +50476,9 @@ msgstr "上一頁"
 msgid "下一页"
 msgstr "下一頁"
 
+msgid "慎"
+msgstr "慎"
+
 msgid "香炉 · 上香"
 msgstr "香爐 · 上香"
 

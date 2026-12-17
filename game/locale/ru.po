@@ -55051,6 +55051,9 @@ msgstr "Назад"
 msgid "下一页"
 msgstr "Далее"
 
+msgid "慎"
+msgstr "!"
+
 msgid "香炉 · 上香"
 msgstr "Курильница · Возжечь благовония"
 

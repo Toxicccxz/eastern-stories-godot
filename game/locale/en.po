@@ -50449,6 +50449,9 @@ msgstr "Previous"
 msgid "下一页"
 msgstr "Next"
 
+msgid "慎"
+msgstr "!"
+
 msgid "香炉 · 上香"
 msgstr "Incense Burner · Offer Incense"
 

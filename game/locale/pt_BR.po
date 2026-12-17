@@ -50372,6 +50372,9 @@ msgstr "Anterior"
 msgid "下一页"
 msgstr "Próxima"
 
+msgid "慎"
+msgstr "!"
+
 msgid "香炉 · 上香"
 msgstr "Incensário · Oferecer incenso"
 
