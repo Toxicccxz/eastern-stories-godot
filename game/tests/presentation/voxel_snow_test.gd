@@ -86,6 +86,8 @@ func _check_marks(layout: Dictionary) -> void:
 	_check(school.get("signboard", {}).get("text", "") == "淳风武馆" and layout.get("door_looks", {}).has("snow.school.gate"), "school1.c: 红漆大门, the 武馆's board where it is seen")
 	var temple: Dictionary = _building(layout, "snow.square.east")
 	_check(temple.get("soot", {}).get("door", false) and temple.has("roof_weeds"), "temple.c: 十分老旧, 被香火薰成乌黑")
+	for front: Dictionary in [inn,bank,smithy,herbs,post,mill,pawn,school,temple]:
+		_check(front.get("stepped_tiles",false), "solid tile courses along the street: %s" % front.get("note",""))
 	# Old and lived in (美术规划 §2 item 7): two or more marks of age on every building but the
 	# swept bank, which keeps one (the damp at its foot).
 	var young: Array[String] = []

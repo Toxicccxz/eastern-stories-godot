@@ -6,6 +6,7 @@ const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Facade = preload("res://presentation/voxel/props/voxel_facade.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
+const SteppedRoof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -574,14 +575,16 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if form=="terrace":
 		_terrace(root,wide,deep,height,data)
 		return
-	if data.get("roof_tiles","")=="swept_slate":
-		var slate := Slate.new(shapes,root,data)
-		slate.build(Vector2(wide,deep),height,ambience)
-		# A swept roof has a level cap. Only the corners lift.
-		if form!="shed" and slate.half.x>slate.hip:
-			_ridge_ornaments(root,2.0*(slate.half.x-slate.hip),height+rise+0.28,0.0,data)
+	if data.get("stepped_tiles",false):
+		var roof := SteppedRoof.new(shapes,root,facade,data)
+		roof.build(Vector2(wide,deep),height)
+		if roof.ridge_length>0.0:
+			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data)
 		return
-	if form in ["gable","juanpeng","fire_gable","vented_gable"] and data.get("roof_tiles","")=="pan_tiles":
+	if data.get("roof_tiles","")=="swept_slate":
+		Slate.new(shapes,root,data).build(Vector2(wide,deep),height,ambience)
+		return
+	if form=="gable" and data.get("roof_tiles","")=="pan_tiles":
 		_swept_roof(root,wide,deep,height,rise,curve,tint,glaze,data)
 		return
 	var cols: int = ceili(wide/0.37)
@@ -714,20 +717,12 @@ func _pan_course(s: SurfaceTool, start: PackedVector3Array, end: PackedVector3Ar
 		_pan_face(s,start[j],start[j+1],right,left,crown if cap else bed,rim if cap else lip)
 		_pan_face(s,left,right,end[j+1]+drop,end[j]+drop,underneath,underneath)
 
-## The two runs of a 卷棚 meet without a ridge cap. Keep the tangent flat
-## at their meeting point, including on the boards closing the ends.
-func _pan_profile(t: float, rolled: bool) -> float:
-	return 1.0-smoothstep(0.0,1.0,t) if rolled else pow(1.0-t,1.46)
-
-
 ## Each slope is laid ridge to eave, reversing both local axes on the back
 ## for the same face winding. All the tiles share one revealable surface.
 func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, lift: float, tint: Color, glaze: String, data: Dictionary) -> void:
-	var form := String(data.get("roof_form","gable"))
-	var rolled := form=="juanpeng"
 	var cols: int = ceili(wide/0.38)
 	var width: float = wide/cols
-	var rows: int = maxi(7 if rolled else 3,ceili(deep/1.06))
+	var rows: int = maxi(3,ceili(deep/1.06))
 	var timber: String = String(data.get("timber","64311f"))
 	var cap: String = tint.lightened(0.15).to_html(false)+glaze
 	var rim: String = tint.darkened(0.28).to_html(false)+glaze
@@ -744,7 +739,7 @@ func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, 
 			var edge: PackedVector3Array = _pan_edge(start,side*width,0.0)
 			for k: int in rows:
 				var t: float = float(k+1)/rows
-				var y: float = h+0.11+rise*_pan_profile(t,rolled)+curl*t*t
+				var y: float = h+0.11+rise*pow(1.0-t,1.46)+curl*t*t
 				var end := Vector3(x,y,side*deep*t/2)
 				var mid: Vector3 = (start+end)/2
 				var lower: PackedVector3Array = _pan_edge(end,side*width,(right-left)*t*t)
@@ -753,7 +748,7 @@ func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, 
 				var worn: Color = shapes.color(_tile_color(tint,shade,glaze,root,mid,data))
 				_pan_course(tiles,edge,lower,clay,worn,k==rows-1)
 				edge = lower
-				if form!="fire_gable" and (i==0 or i==cols-1):
+				if i==0 or i==cols-1:
 					var length: float = start.distance_to(end)+0.04
 					var pitch := Vector3(atan((start.y-y)/(end.z-start.z)),0,0)
 					shapes.tilted_box(root,mid+Vector3.UP*0.135,Vector3(0.36,0.29,length),rim,pitch)
@@ -775,20 +770,17 @@ func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, 
 		# Fill the gable right up to the bowed roof and fit its ridge to the wall.
 		var gable_x: float = side*(wide-over)/2
 		var reach: float = (deep-over)/2
-		if form=="fire_gable":
-			_fire_gable(root,Vector3(gable_x,h,0),deep,rise,String(data.get("wall","c8b999")),rim,cap)
-		else:
-			var boards: int = ceili(reach/0.17)
-			for i: int in range(-boards,boards):
-				var z: float = (i+0.5)*reach/boards
-				var t: float = absf(z)*2/deep
-				var top: float = 0.11+rise*_pan_profile(t,rolled)+lift*pow(absf(gable_x*2/wide),5)*t*t
-				shapes.box(root,Vector3(gable_x,h+top/2,z),Vector3(0.159,top,reach/boards+0.007),String(data.get("gable",timber)))
+		var boards: int = ceili(reach/0.17)
+		for i: int in range(-boards,boards):
+			var z: float = (i+0.5)*reach/boards
+			var t: float = absf(z)*2/deep
+			var top: float = 0.11+rise*pow(1.0-t,1.46)+lift*pow(absf(gable_x*2/wide),5)*t*t
+			shapes.box(root,Vector3(gable_x,h+top/2,z),Vector3(0.159,top,reach/boards+0.007),String(data.get("gable",timber)))
 		for i: int in cols:
 			var x: float = -wide/2+(i+0.5)*width
 			# At the wall the eaves have not yet risen to their full height.
 			var inner: float = maxf(0.0,absf(x)*2-width)/wide
-			var rafter: float = 0.1+lift*pow(inner,5)*pow(reach*2/deep,2)+rise*_pan_profile(1.0-over/deep,rolled)
+			var rafter: float = 0.1+lift*pow(inner,5)*pow(reach*2/deep,2)+rise*pow(over/deep,1.46)
 			shapes.box(root,Vector3(x,h+rafter/2,side*reach),Vector3(width+0.005,rafter,0.25),timber)
 	var skin := MeshInstance3D.new()
 	skin.name = "PanTiles"
@@ -798,70 +790,14 @@ func _swept_roof(root: Node3D, wide: float, deep: float, h: float, rise: float, 
 	mat.vertex_color_use_as_albedo = true
 	skin.material_override = mat
 	root.add_child(skin)
-	if rolled:
-		return
-	# Stop the ridge inside the plaster instead of piercing the outer wall.
-	var span := wide-over if form=="fire_gable" else wide+0.19
-	shapes.box(root,Vector3(0,h+rise+0.23,0),Vector3(span,0.29,0.34),rim)
-	shapes.box(root,Vector3(0,h+rise+0.37,0),Vector3(span+0.08,0.086,0.42),cap)
+	shapes.box(root,Vector3(0,h+rise+0.23,0),Vector3(wide+0.19,0.29,0.34),rim)
+	shapes.box(root,Vector3(0,h+rise+0.37,0),Vector3(wide+0.27,0.086,0.42),cap)
 	for i: int in cols:
 		var x: float = -wide/2+(i+0.5)*width
 		var ridge: Color = tint.lightened(0.17+0.023*(Shapes.place_seed(i,cols)%5))
 		shapes.box(root,Vector3(x,h+rise+0.446,0),Vector3(width-0.023,0.084,0.28),ridge.to_html(false)+glaze)
 	if data.get("ridge_tips",false) and facade != null:
 		facade.ridge_tips(root,wide,h+rise+0.39,tint,glaze)
-	if form=="vented_gable":
-		_ridge_vent(root,h+rise,wide*0.57,timber,rim,cap)
-
-
-## Stepped plaster fire walls. Each shoulder starts high enough to clear
-## the tiles at its uphill edge and wears its own courses of coping.
-func _fire_gable(root: Node3D, at: Vector3, deep: float, rise: float, plaster: String, rim: String, cap: String) -> void:
-	var step := deep/5.0
-	for i: int in range(-2,3):
-		var t := maxf(0.0,(absi(i)-0.5)*0.4)
-		var high := rise*_pan_profile(t,false)+0.68
-		var base := at+Vector3.BACK*i*step
-		shapes.box(root,base+Vector3.UP*high*0.5,Vector3(0.32,high,step+0.005),plaster)
-		var top := base+Vector3.UP*high
-		shapes.box(root,top-Vector3.UP*0.12,Vector3(0.37,0.072,step),rim)
-		shapes.box(root,top,Vector3(0.52,0.14,step+0.13),rim)
-		var count := ceili(step/0.31)
-		for j: int in count:
-			var seat := top+Vector3(0,0.11,((j+0.5)/count-0.5)*step)
-			shapes.box(root,seat,Vector3(0.55,0.10,step/count-0.012),cap)
-		if i==0:
-			# Three narrow brick vents under the highest coping.
-			var vent := top+Vector3(signf(at.x)*0.16,-0.69,0)
-			for slot: int in range(-1,2):
-				shapes.box(root,vent+Vector3.BACK*slot*0.23,Vector3(0.045,0.37,0.105),rim)
-			shapes.box(root,vent+Vector3.DOWN*0.22,Vector3(0.18,0.09,0.85),cap)
-		else:
-			var end := top+Vector3.BACK*signi(i)*(step/2+0.05)
-			shapes.box(root,end+Vector3.UP*0.13,Vector3(0.34,0.30,0.21),rim)
-			shapes.box(root,end+Vector3.UP*0.30,Vector3(0.42,0.09,0.26),cap)
-
-
-## A short, raised smoke hood over the ridge, with soot behind the louvres
-## and a broad drip edge on either side.
-func _ridge_vent(root: Node3D, h: float, span: float, timber: String, rim: String, cap: String) -> void:
-	var bays := maxi(2,roundi(span/0.88))
-	var seat := Vector3.UP*h
-	shapes.box(root,seat+Vector3.UP*0.42,Vector3(span,1.0,0.94),"251f1b")
-	var count := ceili((span+0.56)/0.34)
-	var pitch := (span+0.56)/count
-	for side: float in [-1.0,1.0]:
-		for i: int in bays+1:
-			var x := span*(float(i)/bays-0.5)
-			shapes.box(root,seat+Vector3(x,0.48,side*0.53),Vector3(0.13,1.14,0.15),timber)
-		for j: int in 3:
-			shapes.tilted_box(root,seat+Vector3(0,0.35+0.21*j,0.51*side),Vector3(span,0.07,0.24),timber,Vector3(0.38*side,0,0))
-		var slope := Vector3(0.39*side,0,0)
-		var centre := seat+Vector3(0,1.09,0.45*side)
-		shapes.tilted_box(root,centre,Vector3(span+0.56,0.14,1.01),rim,slope)
-		for j: int in count:
-			shapes.tilted_box(root,centre+Vector3((j+0.5-count*0.5)*pitch,0.10,0),Vector3(pitch*0.82,0.09,1.04),cap,slope)
-	shapes.box(root,seat+Vector3.UP*1.44,Vector3(span+0.68,0.18,0.25),rim)
 
 ## How far in from the eaves, as a share of the roof's half depth, a 歇山 roof's hip runs
 ## before the gable stands up out of it.
@@ -1189,7 +1125,7 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 		elif data.get("roof_tiles","")=="swept_slate":
 			porch_roof["roof_tiles"] = "swept_slate"
 		# The facade's roof keys reach the porch's little roof too.
-		for key: String in ["eave_tiles","roof_weeds"]:
+		for key: String in ["eave_tiles","roof_weeds","stepped_tiles"]:
 			if data.has(key):
 				porch_roof[key] = data[key]
 		_roof(front,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)
