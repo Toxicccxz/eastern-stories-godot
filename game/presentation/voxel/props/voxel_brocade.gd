@@ -6,6 +6,13 @@ extends RefCounted
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const ROWS := 40
 const COLS := 15
+## A dark three-legged bird within a red sun on a pale field.
+const SUNBIRD: Array[String] = [
+	"....ooo....", "..ooooooo..", ".ooo###ooo.", ".oooo##ooo.",
+	"#oooo#oooo#", "##oo###oo##", "###########", "o#########o",
+	"oo#######oo", "oooo###oooo", "ooo#o#o#ooo", "oo#oo#oo#oo",
+	".##oo##o##.", ".oooo#oooo.", "..ooooooo..", "....ooo...."
+]
 ## Traces of three worn seals, deliberately not legible.
 const STITCHES: Array[String] = [
 	"...###...", "..#...#..", ".#.###.#.", "#.#...#.#", "#.##..#.#",
@@ -54,6 +61,9 @@ static func hang(s: Shapes, root: Node3D, wind: VoxelAmbience, look: Dictionary)
 	silk.centre = root.position
 	silk.local_wind = root.basis.transposed()
 	silk.length = h-0.50
+	silk.sunbird = bool(look.get("sunbird",false))
+	if silk.sunbird:
+		silk.length = minf(w*1.74,silk.length)
 	silk.phase = vary.randf()*TAU
 	silk._weave(w,Color(cloth),Color(trim),vary)
 	root.add_child(silk)
@@ -69,6 +79,7 @@ static func hang(s: Shapes, root: Node3D, wind: VoxelAmbience, look: Dictionary)
 
 
 class Weave extends MultiMeshInstance3D:
+	var sunbird := false
 	var air: VoxelAmbience
 	var centre: Vector3
 	var local_wind: Basis
@@ -84,6 +95,8 @@ class Weave extends MultiMeshInstance3D:
 		var dx := w/COLS
 		var dy := length/ROWS
 		var body := silk.lerp(Color("394155"),0.39)
+		if sunbird:
+			body = silk
 		var gold := Color("c18a4e")
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -102,7 +115,13 @@ class Weave extends MultiMeshInstance3D:
 				var edge := mini(col,COLS-1-col)
 				var tone := body
 				var sigil := row>=4 and row<4+STITCHES.size() and edge>=3 and STITCHES[row-4][col-3]=="#"
-				if sigil and vary.randf()>0.075:
+				if sunbird and row>=5 and row<29 and edge>=2:
+					var stitch := SUNBIRD[floori((row-5)/1.5)][col-2]
+					if stitch=="#":
+						tone = Color("241e25")
+					elif stitch=="o":
+						tone = braid
+				elif not sunbird and sigil and vary.randf()>0.075:
 					tone = braid.lerp(Color("bf412e"),0.22)
 					gilt[cells.size()] = tone
 				elif row in [1,32] or edge==0:

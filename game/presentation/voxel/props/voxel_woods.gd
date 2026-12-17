@@ -1475,6 +1475,8 @@ func _far_ground(w: float, d: float) -> void:
 		_felt_camp(w, d, floor_colors)
 		return
 	if data.get("swells", false):
+		if not data.get("shelves",[]).is_empty():
+			_turf_shelves(data["shelves"])
 		_grass_swells(w, d, floor_colors)
 		return
 	s.box(root,Vector3(0,-0.2,0),Vector3(w,0.4,d),String(floor_colors[0]))
@@ -1646,6 +1648,43 @@ func _grass_swells(w: float, d: float, tones: Array) -> void:
 	_mesh_node(hills, material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not tufts.is_empty():
 		_hill_brush(points, shades, tufts, low, material)
+
+
+## Short ledges below the cut bank. Follow the generated landmass, including
+## its exit trails, without extending the walkable area onto the distant hills.
+func _turf_shelves(tones: Array) -> void:
+	var terrain := root.get_parent() as VoxelMapGeometry
+	if terrain==null or terrain.landmass==null:
+		return
+	var seen := terrain.landmass.patches.duplicate()
+	var rim: Array[Vector2i] = seen.keys()
+	var unit := VoxelLandmass.PATCH/VoxelMapGeometry.UNIT
+	var depth := terrain.landmass.depth
+	for row: int in 4:
+		var layer: Array[Vector2i] = []
+		for patch: Vector2i in rim:
+			for dir: Vector2i in VoxelLandmass.DIRECTIONS:
+				var cell := patch+dir
+				if seen.has(cell):
+					continue
+				seen[cell] = true
+				layer.append(cell)
+				var mark := Shapes.place_seed(cell.x,cell.y)
+				var fall := 0.24+0.42*row+0.082*(mark%6)
+				var top := Vector3(cell.x+0.5,0,cell.y+0.5)*unit-root.position-Vector3.UP*fall
+				var h := maxf(0.16,depth-fall+0.34)
+				s.box(root,top-Vector3.UP*h*0.5,Vector3(unit,h,unit),tones[(mark>>5)%tones.size()])
+				if mark%3==0:
+					continue
+				for i: int in 3:
+					var spot := top+Vector3((mark>>i)%6-2.5,0.52,i-1)*0.13
+					s.box(root,spot,Vector3(0.26,0.14+i*0.072,0.15),tones[(mark+i)%tones.size()])
+				if mark%7==1:
+					for i: int in 5:
+						var angle := i*1.256
+						var twig := Vector3(cos(angle)*0.13,0.15+0.08*(i%3),sin(angle)*0.15)
+						s.tilted_box(root,top+twig,Vector3(0.05,twig.y*2.2,0.075),"9b823c",Vector3(0,angle,-0.48))
+		rim = layer
 
 
 ## Wind-combed streaks and broken clumps of scrub take their height from the

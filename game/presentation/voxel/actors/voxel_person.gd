@@ -218,6 +218,10 @@ var _idle_offset: float = 0.0
 var _towel: Node3D
 var _dipper: Dipper
 var _broom: TwigBroom
+var _burden: float = 0.0
+var _ledger: Node3D
+var _page: Node3D
+var _lap_sword: Node3D
 var _basket: Node3D
 var _sprig: Node3D
 
@@ -245,10 +249,11 @@ func configure(data: Dictionary) -> void:
 ## The person's work and pose (NpcLifeBook's entry), before it is added: a gesture's tool goes in
 ## a hand the look leaves empty.
 func activity(work: String, how: String) -> void:
-	gesture = work
+	# A digger back in the stocks has put the pick down.
+	gesture = "" if work == "pick" and look.has("cangue") else work
 	pose = how if POSE_LEGS.has(how) or how == LIE else "stand"
-	if GESTURE_TOOLS.has(work) and not IN_HAND.has(_word("prop", "none")):
-		_tool = GESTURE_TOOLS[work]
+	if GESTURE_TOOLS.has(gesture) and not IN_HAND.has(_word("prop", "none")):
+		_tool = GESTURE_TOOLS[gesture]
 
 
 func _ready() -> void:
@@ -349,6 +354,8 @@ func _ready() -> void:
 		_box(torso, Vector3(0, 0.8, 0.19), Vector3(0.48, 0.04, 0.04), Color(plate).darkened(0.25).to_html(false))
 	_prop()
 	_pose()
+	if look.has("cangue"):
+		_cangue(_hex("cangue", "936038"))
 	if extras.has("towel_neck"):
 		_box(torso, Vector3(0.12, 1.14, 0.12), Vector3(0.12, 0.08, 0.3), _hex("towel", "ece6d6"))
 		_box(torso, Vector3(0.14, 0.98, 0.21), Vector3(0.1, 0.26, 0.05), _hex("towel", "ece6d6"))
@@ -506,7 +513,17 @@ func _draw_prop(prop: String) -> void:
 	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
 	match prop:
 		"sword_waist":
-			_at_hip(0.3, 0.82, 0.06, metal, wood, tassel)
+			if pose == "sit" and look.get("doze", false):
+				_lap_sword = Node3D.new()
+				_lap_sword.name = "LapSword"
+				frame.add_child(_lap_sword)
+				_lap_sword.position = Vector3(0, _y(0.76), 0.38 * _legs_k)
+				_held(_lap_sword, Vector3(0.13, 0, 0), Vector3(0.98, 0.094, 0.084), _hex("prop_color", "2b222a"))
+				_held(_lap_sword, Vector3(-0.37, 0, 0), Vector3(0.05, 0.16, 0.13), metal)
+				_held(_lap_sword, Vector3(-0.52, 0, 0), Vector3(0.25, 0.074, 0.074), wood)
+				_held(_lap_sword, Vector3(0.62, 0, 0), Vector3(0.065, 0.1, 0.09), metal)
+			else:
+				_at_hip(0.3, 0.82, 0.06, metal, wood, tassel)
 		"blade_waist":
 			# A broad, shorter sheath at the left hip (腰刀).
 			_at_hip(0.3, 0.7, 0.11, metal, wood, "")
@@ -563,7 +580,10 @@ func _draw_prop(prop: String) -> void:
 			_box(torso, Vector3(-0.32, 0.6, 0.04), Vector3(0.12, 0.14, 0.12), _hex("prop_color", "c89a4a"))
 			_box(torso, Vector3(-0.32, 0.72, 0.04), Vector3(0.08, 0.09, 0.08), _hex("prop_color", "c89a4a"))
 		"book":
-			_held(hand, grip + Vector3(0, 0.0, 0.08), Vector3(0.05, 0.2, 0.15), _hex("prop_color", "4a5a7a"))
+			if look.get("turn_pages", false):
+				_open_ledger(hand, grip)
+			else:
+				_held(hand, grip + Vector3(0, 0.0, 0.08), Vector3(0.05, 0.2, 0.15), _hex("prop_color", "4a5a7a"))
 		"lute":
 			var centre := Vector3(0.02, 0.98, -0.25)
 			_tilted(torso, centre, Vector3(0.32, 0.4, 0.06), _hex("prop_color", "8a5a32"), Vector3(0, 0, -0.5))
@@ -668,6 +688,57 @@ func _draw_prop(prop: String) -> void:
 			_box(torso, Vector3(0.18, 0.98, 1.3), Vector3(0.03, 0.9, 0.03), wood)
 			_box(torso, Vector3(0.18, 1.3, 1.46), Vector3(0.02, 0.24, 0.3), cloth)
 			_box(torso, Vector3(0.18, 1.18, 1.46), Vector3(0.025, 0.03, 0.31), _hex("accent", "e2c25c"))
+
+
+func _cangue(wood: String) -> void:
+	# The planks sit on the shoulders. Keep their centre clear of the face.
+	drawn.append("cangue")
+	var rank := get_parent().get_index() + get_index()
+	_burden = (-1.0 if rank % 2 else 1.0) * (0.65 + 0.05 * ((rank * 3) % 8))
+	wood = Color(wood).darkened((rank % 3) * 0.115).to_html(false)
+	var dark := Color(wood).darkened(0.29).to_html(false)
+	var light := Color(wood).lightened(0.19).to_html(false)
+	for side: float in [-1.0, 1.0]:
+		_box(torso, Vector3(side * 0.418, 1.177, 0.016), Vector3(0.32, 0.084, 0.854), wood)
+		_box(torso, Vector3(0, 1.177, 0.016 + side * 0.353), Vector3(0.516, 0.084, 0.148), dark)
+		_box(torso, Vector3(side * 0.48, 1.223, 0.016), Vector3(0.075, 0.024, 0.85), "403934")
+		_box(torso, Vector3(side * 0.275, 1.222, 0.33), Vector3(0.385, 0.018, 0.058), light)
+		for z: float in [-0.29, 0.33]:
+			_box(torso, Vector3(side * 0.48, 1.243, z), Vector3(0.05, 0.033, 0.052), "a39984")
+		_box(torso, Vector3(side * 0.076, 1.135, 0.46), Vector3(0.035, 0.19, 0.044), "514940")
+	_box(torso, Vector3(0, 1.056, 0.46), Vector3(0.163, 0.036, 0.044), "958574")
+	_box(torso, Vector3(0, 1.188, 0.422), Vector3(0.216, 0.086, 0.13), "5d5850")
+	for arm: Node3D in arms:
+		arm.position.y -= 0.083 * _torso_k
+	_held(arms[0 if _burden > 0 else 1], Vector3(0, -0.21, 0.131), Vector3(0.101, 0.078, 0.025), dark)
+
+
+func _open_ledger(hand_node: Node3D, grip: Vector3) -> void:
+	_ledger = Node3D.new()
+	hand_node.add_child(_ledger)
+	_ledger.position = grip + Vector3(0.29, 0, 0.055)
+	_ledger.rotation.x = 0.92
+	_held(_ledger, Vector3.ZERO, Vector3(0.765, 0.08, 0.48), "543729")
+	_held(_ledger, Vector3(0, 0.057, 0), Vector3(0.724, 0.065, 0.436), _hex("prop_color", "c3ab85"))
+	_page = Node3D.new()
+	_page.name = "TurningPage"
+	_ledger.add_child(_page)
+	_page.position.y = 0.104
+	_held(_page, Vector3(0.169, 0, 0), Vector3(0.338, 0.012, 0.409), "e7d7ab")
+	# Short columns of names, a red seal, the darkened corner under the thumb.
+	for i: int in 4:
+		var x := 0.059 + 0.072 * i
+		_held(_page, Vector3(x, 0, -0.048), Vector3(0.018, 0.02, 0.18 + 0.024 * (i % 3)), "6c4931")
+		for side: float in [-1.0, 1.0]:
+			_held(_ledger, Vector3(side * x, 0.091, -0.12), Vector3(0.021, 0.005, 0.066), "553828")
+			_held(_ledger, Vector3(side * x, 0.091, 0.001), Vector3(0.024, 0.005, 0.128 - 0.035 * (i % 3)), "755136")
+	_held(_ledger, Vector3(0.235, 0.091, 0.133), Vector3(0.09, 0.005, 0.077), "af3121")
+	_held(_ledger, Vector3(-0.317, 0.075, 0.197), Vector3(0.102, 0.042, 0.055), "825a3c")
+	_held(_page, Vector3(0.243, 0, 0.143), Vector3(0.068, 0.023, 0.058), "b13e25")
+	# A small abacus tucked through the belt.
+	_box(torso, Vector3(0.13, 0.724, 0.225), Vector3(0.32, 0.217, 0.055), "452a20")
+	for i: int in 5:
+		_box(torso, Vector3(0.011 + 0.059 * i, 0.682 + (i % 3) * 0.024, 0.262), Vector3(0.039, 0.098, 0.036), "c18b45")
 
 
 ## A pose (POSE_LEGS): the legs reach forward from the hips and the body sinks until the feet
@@ -814,6 +885,16 @@ func _process(delta: float) -> void:
 	if _weapon != null and _weapon.visible != (_guard > 0.5 and limp < 0.5):
 		_weapon.visible = not _weapon.visible
 	var stance: float = 0.0 if walking or posed else _guard
+	if _ledger != null or _lap_sword != null:
+		var resting := at_ease and not fighting and _guard == 0.0 and limp == 0.0 and not sitting and _sit == 0.0 \
+			and staged_amount == 0.0 and showing.is_empty()
+		if _ledger != null:
+			_ledger.visible = resting
+			if not resting or not working or walking:
+				_page.rotation.z = 0
+				_page.hide()
+		if _lap_sword != null:
+			_lap_sword.visible = resting and posed
 	# One that lies at rest (LIE) is laid down as one fallen is, while it is up and about.
 	var flat: float = maxf(limp, 1.0 if pose == LIE and not walking and at_ease else 0.0)
 	var lying := Vector3(-PI/2.0*flat, 0.0, 0.0)
@@ -872,7 +953,16 @@ func _process(delta: float) -> void:
 	_place(legs[1], Vector3(POSE_LEGS[pose] if posed else -stride, 0.0, 0.0), leg_y)
 	var act: String = showing if GESTURE_SECONDS.has(showing) else gesture
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
-	if serving:
+	if _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
+		_ease_shoulders()
+	elif _lap_sword != null and _lap_sword.visible and act.is_empty():
+		_doze()
+	elif _ledger != null and _ledger.visible and not gesturing:
+		# Pause with the book still in the crook of the arm.
+		_turn(torso, _stoop())
+		_turn(arms[0], Vector3(-1.05, 0, 0))
+		_turn(arms[1], Vector3(stride * 0.75, 0, 0))
+	elif serving:
 		var angle: float = costume.offer(clock + _idle_offset, _torso_k)
 		for arm: Node3D in arms:
 			_turn(arm, Vector3(angle, 0, 0))
@@ -908,6 +998,27 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## First a hand finds the plank, then the bearer shifts the weight to the other shoulder.
+func _ease_shoulders() -> void:
+	var cycle := fmod(clock + _idle_offset, 5.2 + 3.4 * absf(_burden))
+	var brace := smoothstep(0.0, 0.84, cycle) - smoothstep(2.4, 3.62, cycle) if working else 0.0
+	var shift := smoothstep(0.64, 1.31, cycle) - smoothstep(1.89, 2.96, cycle) if working else 0.0
+	var lean := (0.12 + 0.15 * absf(_burden) - 0.14 * shift) if working else 0.05
+	_turn(torso, Vector3(lean, shift * _burden * 0.29, _burden * (0.064 - 0.185 * shift)))
+	var side := 0 if _burden > 0 else 1
+	_turn(arms[side], Vector3(-0.21 - brace * 1.08, 0.0, -0.062 * _burden))
+	_turn(arms[1 - side], Vector3(-0.22 - 0.36 * shift, 0.0, 0.12 * _burden))
+
+
+func _doze() -> void:
+	var cycle := fmod(clock + _idle_offset, 5.78 + 0.25 * _idle_offset)
+	var nod := smoothstep(0.28, 3.88, cycle) - smoothstep(3.98, 4.32, cycle) if working else 0.0
+	_turn(torso, Vector3(0.05 + 0.255 * nod, 0, 0.043 * nod))
+	_lap_sword.position = Vector3(0, _y(0.76 - 0.086 * nod) - _sink, 0.37 * _legs_k + 0.067 * nod)
+	for arm: Node3D in arms:
+		_turn(arm, Vector3(-0.91 + 0.34 * nod, 0, 0))
 
 
 ## A lazy side stroke, then a quick return above the ground. Loose leaves
@@ -1102,6 +1213,8 @@ func _tremble() -> void:
 
 func _blink() -> void:
 	var lids: float = 0.12 if fmod(clock + _idle_offset,4.3)<0.13 else 1.0
+	if _lap_sword != null and _lap_sword.visible and torso.rotation.x > 0.15:
+		lids = 0.12
 	if not is_equal_approx(eyes.scale.y, lids):
 		eyes.scale.y = lids
 
@@ -1224,6 +1337,17 @@ func _gesture(act: String, t: float) -> void:
 			arms[1].rotation.x = -1.2 + sin(t*TAU)*0.25
 			arms[1].rotation.z = sin(t*TAU*2.0)*0.15
 		"count":
+			if _ledger != null and _ledger.visible:
+				# Follow a column with a finger. Lift the corner and turn from the spine.
+				var cycle := fmod(clock + _idle_offset, 5.47)
+				var lift := smoothstep(2.76, 3.09, cycle) - smoothstep(3.51, 4.12, cycle)
+				var turn := smoothstep(3.08, 3.76, cycle)
+				torso.rotation.x = 0.185 - 0.16 * smoothstep(3.77, 4.21, cycle) + 0.16 * smoothstep(4.93, 5.47, cycle)
+				arms[0].rotation.x = -1.22 - 0.12 * lift
+				arms[1].rotation = Vector3(-1.42 - lift * 0.41, -0.33 - lift * 0.52 + sin(t * TAU) * 0.078, 0)
+				_page.rotation.z = PI * turn
+				_page.visible = turn > 0.0 and turn < 1.0
+				return
 			# Both hands before the chest, the fingers at the beads.
 			arms[0].rotation.x = -0.9 + sin(t*TAU)*0.06
 			arms[1].rotation.x = -0.9 - sin(t*TAU)*0.06
