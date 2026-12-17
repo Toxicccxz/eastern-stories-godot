@@ -8,39 +8,34 @@ uniform vec3 lip : source_color;
 uniform vec2 walker = vec2(9999.0);
 // Seconds since the same drop seen falling overhead hit this pool.
 uniform float impact = 5.0;
-varying vec2 place;
+varying vec2 half_size;
 varying vec2 local;
 
 void vertex() {
-	place = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz;
+	// Match the grid of the wet stones, including the broken banks.
+	half_size = abs(VERTEX.xz);
 	local = VERTEX.xz;
 }
 
 void fragment() {
-	vec2 p = (UV-0.5)*2.0;
-	float grit = fold(place*16.5);
-	float rock = fold(place*4.5);
-	float r = length(p) + 0.28*(rock-0.5) + 0.09*(grit-0.5);
-	if (r > 0.85) {
+	vec2 cell = floor(local*8.0+0.5)*0.125;
+	vec2 world = (MODEL_MATRIX * vec4(cell.x,0.0,cell.y,1.0)).xz;
+	vec2 bank = cell / max(half_size,vec2(0.001));
+	float rock = fold(world*2.1);
+	float grit = speck(world*8.0).x;
+	float r = length(bank) + 0.51*(rock-0.5) + 0.17*(grit-0.5);
+	if (r > 0.84) {
 		discard;
 	}
-	// Arcs of reflected light. The front advances at the same speed in
-	// every direction, regardless of the outline and width of the pool.
-	float radius = length(local);
+	float shelf = smoothstep(0.55,0.81,r);
+	float radius = length(cell);
 	float arrival = 0.89*impact-radius;
-	float train = smoothstep(-0.05,0.01,arrival)*(1.0-smoothstep(0.0,0.53,arrival));
-	float wave = train*sin(arrival*34.0)*(1.0-smoothstep(0.22,1.42,impact));
-	float splash = (1.0-smoothstep(0.0,0.13,impact))*(1.0-smoothstep(0.01,0.15,radius));
-	float step_dist = distance(walker,place);
-	float displacement = (1.0-smoothstep(0.16,0.57,step_dist))*sin(32.0*step_dist-TIME*7.5);
-	float current = fold(place*vec2(5.0,15.0) + 0.16*TIME + rock + 0.3*wave);
-	float reflected = smoothstep(0.72,0.98,current);
-	float crescent = max(0.0,wave) * (0.3+0.7*grit) + 0.25*max(0.0,displacement);
-	float shelf = smoothstep(0.67,0.82,r);
-	vec3 pool = water * (0.36 + rock*0.39 + 0.33*grit + 0.26*wave);
-	vec3 sky = vec3(0.22,0.7,0.78);
-	ALBEDO = mix(pool + sky*reflected*0.26,lip*(0.5+0.8*grit),shelf);
-	EMISSION = sky*(0.025+0.53*crescent+splash+0.12*reflected)*(1.0-shelf);
-	ROUGHNESS = mix(0.22,0.83,shelf);
-	SPECULAR = 0.39;
+	float wave = (1.0-smoothstep(0.02,0.11,abs(arrival)))*(1.0-smoothstep(0.26,1.4,impact));
+	float step_dist = distance(walker,world);
+	float stir = (1.0-smoothstep(0.13,0.53,step_dist))*sin(23.0*step_dist-TIME*6.0);
+	float streak = step(0.84,grit)*step(0.37,rock);
+	vec3 bed = mix(water*(0.44+0.33*rock+0.26*grit),lip*(0.73+0.66*grit),shelf);
+	ALBEDO = bed + vec3(0.09,0.15,0.16)*(streak*0.24+wave*(0.29+0.61*grit)+0.25*stir)*(1.0-shelf);
+	ROUGHNESS = mix(0.38,0.79,shelf);
+	SPECULAR = 0.22;
 }

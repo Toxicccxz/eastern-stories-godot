@@ -284,9 +284,19 @@ func _check_slime(tree: SceneTree, map: WorldMapController, view: WorldVoxelView
 		if not entrance.has_point(centre):
 			continue
 		var film := patch.material_override as ShaderMaterial
-		_check(patch.mesh != null and patch.mesh.get_surface_count() > 0 and film != null, "the entrance slime has a visible skin")
-		if film == null:
+		if film == null or patch.mesh == null or patch.mesh.get_surface_count() == 0:
+			_check(false, "the entrance slime has visible blocks")
 			return
+		var normals: PackedVector3Array = patch.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+		var tops := 0
+		var sides := 0
+		for normal: Vector3 in normals:
+			if normal.y > 0.999:
+				tops += 1
+			elif maxf(absf(normal.x),absf(normal.z)) > 0.999:
+				sides += 1
+		_check(tops > 0 and sides > 0 and tops+sides == normals.size(),
+			"the residue has flat tops and upright voxel edges, even at the thin ends")
 		var spot := MapPlaces.spot(map, &"goathill.cavern1", centre, 12.0)
 		await MapPlaces.drive(tree, map, spot)
 		await _frames(tree, 2)

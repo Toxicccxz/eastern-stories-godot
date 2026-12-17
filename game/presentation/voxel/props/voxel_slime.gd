@@ -1,54 +1,49 @@
 extends RefCounted
 
-## One skin for the whole patch, including the threads pulled away from it.
-## UV.x runs from the middle to the lip, UV.y marks the raised part of a thread.
+## Short, broken runs between the stones. Each square has its own flat top
+## and sides so it can sink under a foot without pulling its neighbours.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SKIN := preload("res://presentation/voxel/shaders/viscous.gdshader")
-const SIDES := 64
-const PROFILE: Array[Vector2] = [
-	Vector2(0.29,0.054), Vector2(0.56,0.048), Vector2(0.76,0.037),
-	Vector2(0.86,0.051), Vector2(0.94,0.032), Vector2(1.0,-0.003),
-]
+const STEP := 0.125
 var _skin := SurfaceTool.new()
 var _vertices := 0
+var _cells: Dictionary[Vector2i, int] = {}
 
 
 func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience) -> void:
 	var rng := Shapes.spot_rng(root.position,83)
-	var radius := Vector2(w,d)*0.5
-	var start := rng.randf()*TAU
-	var lobes := int(data.get("lobes",4))
-	var outline: Array[Vector2] = []
-	for i: int in SIDES:
-		var a := TAU*i/SIDES
-		var curl := a + 0.19*sin(a*3.0+start)
-		var reach := 0.91 + 0.09*cos(lobes*curl-start) + 0.11*sin(a*2.0-start)
-		reach += 0.036*cos(11.0*a+start) + rng.randf_range(-0.012,0.012)
-		outline.append(Vector2.from_angle(a)*radius*reach)
+	var span := Vector2(w,d)/(2.0*STEP)
+	var across := rng.randf() < 0.5
+	if across:
+		span = Vector2(span.y,span.x)
+	var slope := rng.randf_range(-0.58,0.58)
+	# Overlap short dragged streaks. Leave dry rock visible
+	# between them, with a few isolated bits along the direction of travel.
+	for i: int in int(data.get("lobes",4)):
+		var z := 0 if i == 0 else roundi(rng.randf_range(-0.65,0.65)*span.y)
+		var x := 0 if i == 0 else roundi(rng.randf_range(-0.40,0.40)*span.x)
+		var length := maxi(2,roundi(span.x*rng.randf_range(0.34,0.74)))
+		var width := maxi(1,roundi(span.y*rng.randf_range(0.14,0.32)))
+		for j: int in range(-length,length+1):
+			var offset := roundi((x+j)*slope)
+			var edge := width - floori(absf(float(j)/length)*width)
+			for k: int in range(-edge,edge+1):
+				if absi(k) == edge and j != 0 and rng.randf() < 0.33:
+					continue
+				var cell := Vector2i(x+j,z+k+offset)
+				var level := 1 if absi(k) == edge else rng.randi_range(2,3)
+				_cells[cell] = maxi(level,_cells.get(cell,0))
+	for i: int in int(data.get("trails",3)):
+		var x := roundi(span.x*rng.randf_range(0.68,1.08)) * (-1 if i%2 else 1)
+		var z := roundi(x*slope + span.y*rng.randf_range(-0.55,0.55))
+		var count := rng.randi_range(2,4) if data.get("strands",false) else rng.randi_range(1,2)
+		for j: int in count:
+			_cells[Vector2i(x-signi(x)*j,z)] = 1
 
 	_skin.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_point(Vector2.ZERO,0.06,0.0)
-	for ring: int in PROFILE.size():
-		var profile := PROFILE[ring]
-		var base := _vertices
-		for i: int in SIDES:
-			var at := outline[i]*profile.x
-			var swell := sin(5.0*at.x+start)*sin(8.0*at.y-start)
-			_point(at,profile.y*(1.0+0.24*swell),profile.x)
-		for i: int in SIDES:
-			var left := base+i
-			var right := base+(i+1)%SIDES
-			_triangle(0 if ring==0 else left-SIDES,left,right)
-			if ring>0:
-				_triangle(left-SIDES,right,right-SIDES)
-	var trails := int(data.get("trails",3))
-	for i: int in trails:
-		var slot := floori((i+rng.randf_range(0.1,0.9))*SIDES/trails)
-		var at := outline[slot]
-		var end := at.normalized()*maxf(at.length()+0.22,radius.length()*rng.randf_range(0.87,1.04))
-		var lift := rng.randf_range(0.09,0.17) if data.get("strands",false) and i%2==0 else 0.0
-		_thread(at*0.78,end,rng.randf_range(-0.15,0.15),lift)
-	_skin.generate_normals()
+	for cell: Vector2i in _cells:
+		var centre := Vector2(cell.y,cell.x) if across else Vector2(cell)
+		_block(centre*STEP,_cells[cell],rng.randf())
 	var material := ShaderMaterial.new()
 	material.shader = SKIN
 	material.set_shader_parameter("tint",Color(String(data.get("color","9a8a3c"))))
@@ -62,33 +57,30 @@ func draw(root: Node3D, w: float, d: float, data: Dictionary, air: VoxelAmbience
 		air.walker_materials.append(material)
 
 
-## Narrow where the foot drew it out, pooling again at the broken end.
-func _thread(a: Vector2, b: Vector2, bend: float, lift: float) -> void:
-	var side := Vector2(-a.y,a.x).normalized()
-	for i: int in 13:
-		var t := i/12.0
-		var arc := sin(t*PI)
-		var at := a.lerp(b,t) + side*bend*arc
-		var bead := smoothstep(0.68,0.91,t)*(1.0-smoothstep(0.91,1.0,t))
-		var r: float = 0.014 + 0.094*pow(1.0-t,3.0) + 0.041*bead
-		var base := _vertices
-		for j: int in 5:
-			var x := j*0.5-1.0
-			var h := lift*arc*arc + (1.0-x*x)*minf(0.043,r*0.9)
-			_point(at+side*x*r,h,absf(x),arc if lift>0.0 else 0.0)
-			if i>0 and j>0:
-				var k := base+j
-				_triangle(k-6,k-1,k)
-				_triangle(k-6,k,k-5)
+func _block(at: Vector2, level: int, fleck: float) -> void:
+	_skin.set_uv(at)
+	_skin.set_uv2(Vector2(level/3.0,fleck))
+	var h := 0.007+level*0.010
+	var r := STEP*0.25 if level == 1 and fleck < 0.24 else STEP*0.5
+	var a := Vector3(at.x-r,h,at.y-r)
+	var b := Vector3(at.x+r,h,at.y-r)
+	var c := Vector3(at.x+r,h,at.y+r)
+	var d := Vector3(at.x-r,h,at.y+r)
+	_face(a,b,c,d)
+	var drop := Vector3.DOWN*h
+	_face(b,a,a+drop,b+drop)
+	_face(c,b,b+drop,c+drop)
+	_face(d,c,c+drop,d+drop)
+	_face(a,d,d+drop,a+drop)
 
 
-func _point(at: Vector2, height: float, edge: float, strand: float = 0.0) -> void:
-	_skin.set_uv(Vector2(edge,strand))
-	_skin.add_vertex(Vector3(at.x,height,at.y))
-	_vertices += 1
-
-
-func _triangle(a: int, b: int, c: int) -> void:
-	_skin.add_index(a)
-	_skin.add_index(b)
-	_skin.add_index(c)
+func _face(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	_skin.set_normal((c-a).cross(b-a).normalized())
+	var start := _vertices
+	_vertices += 4
+	_skin.add_vertex(a)
+	_skin.add_vertex(b)
+	_skin.add_vertex(c)
+	_skin.add_vertex(d)
+	for index: int in [0,1,2,0,2,3]:
+		_skin.add_index(start+index)

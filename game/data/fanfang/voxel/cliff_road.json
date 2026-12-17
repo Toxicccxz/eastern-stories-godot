@@ -54,7 +54,7 @@
     "forest": {"colors": ["4a6a44", "547448", "5e7e4e"]},
     "boundary": {"colors": ["5e6c4e", "687656", "74805c"]}
   },
-  "ground_tints": {"bank": "5a5650", "mud": "6a6658", "chips": ["9a968c", "8a867c", "aaa69c"], "dust": "d8dcd8", "grit": "e4e8e4"},
+  "ground_tints": {"bank": "5a5650", "mud": "6a6658", "chips": ["9a968c", "8a867c", "aaa69c"], "dust": "918e85", "grit": "c2beb0"},
   "water": {
     "kinds": {
       "deep_water": {"colors": ["6ec0ba", "39909d", "24697e", "18486a"], "depth": 248, "flow": [0.91, 0.28], "speed": 0.19, "swell": 0.12, "swell_speed": 1.63, "surf": 1.35, "sparkle": 1.26, "tint": "68d2d6", "murk": 1.23, "rock_foam": 0.9, "bank_foam": 0.5, "foam_color": "d4f6f1", "bank": ["494236", "4f514c", "354244"], "sky": 0.29, "glint": "e2ffff", "sunset": {"color": "ff8b46", "amount": 0.66}}
