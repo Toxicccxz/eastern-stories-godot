@@ -764,7 +764,7 @@ msgstr ""
 msgid "空无一物"
 msgstr ""
 
-#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/interaction_panel.gd ui/world/shared_ui_nearby.gd
+#: scenes/ui/oldpine_loot_panel.tscn presentation/battle/battle_log_panel.gd presentation/layout/shared_gameplay_layout.gd ui/world/game_menu.gd ui/world/hockshop_panel.gd ui/world/interaction_panel.gd ui/world/room_note.gd ui/world/shared_ui_nearby.gd
 msgid "关闭"
 msgstr ""
 
@@ -14000,6 +14000,10 @@ msgstr ""
 msgid "足迹"
 msgstr ""
 
+#: ui/world/room_note.gd ui/world/world_view_overlay.gd
+msgid "境"
+msgstr ""
+
 #. asked before 攻击 on the player's own master: killing them is killing one's master (killer_reward(), betrayal's cost). {master} the NPC, {family} the player's family (封山剑派), {score} the player's 综合评价 now, {next} the betrayals counted after it.
 #: ui/world/shared_gameplay_ui.gd
 msgid ""
@@ -14797,10 +14801,6 @@ msgstr ""
 #. under the animation while a map's world is being built.
 #: ui/world/world_loading_screen.gd
 msgid "载入中"
-msgstr ""
-
-#: ui/world/world_view_overlay.gd
-msgid "境"
 msgstr ""
 
 #. the banner on arriving on another map: {region} the region (绮云镇), {place} where the player stands (卧龙岗).
