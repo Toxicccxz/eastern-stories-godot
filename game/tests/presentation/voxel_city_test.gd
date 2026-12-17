@@ -12,6 +12,7 @@ extends RefCounted
 ## every way through: each is walked past the furniture.
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
+const Shapes := preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 ## How much of a house's floor its furniture covers at least (美术规划 §2: 地面边缘要满).
 const COVERED: float = 0.11
@@ -59,16 +60,21 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _frames(tree, 4)
 	for map_id: StringName in MAPS:
 		var entry: Array = ENTRIES[map_id]
+		Shapes.keep_flushed = map_id == &"city.main"
 		var map := MapPlaces.enter(session, entry[0], entry[1]) # TEST-ONLY: each map as it is drawn
 		await _frames(tree, 4)
+		Shapes.keep_flushed = false
 		_check(map != null and map.projected_view, "%s in its voxel view" % map_id)
 		if map == null:
+			Shapes.flushed.clear()
 			continue
 		for npc: NpcRuntimeState in map.npc_runtimes(): # TEST-ONLY: nobody on these maps starts a fight
 			npc.character_state.attributes.bellicosity = 0
 		await _check_map(tree, session, map, String(map_id))
 		match map_id:
-			&"city.main": await _check_main(tree, session, map)
+			&"city.main":
+				await _check_main(tree, session, map)
+				Shapes.flushed.clear()
 			&"city.bank_house": _check_bank(map)
 			&"city.weapon_house": _check_weapon(map)
 			&"city.cloth_house": _check_cloth(map)
@@ -403,25 +409,40 @@ func _check_facades(layout: Dictionary, looks: Array[Dictionary]) -> void:
 ## Both slopes must face up for backface culling. A reversed run can leave one half of
 ## a complete-looking roof invisible when seen from the other side of the street.
 func _check_pan_tiles(view: WorldVoxelView) -> void:
-	# Include the little tiled porches as well as the main buildings.
-	var expected: int = view.geometry.find_children("PanTiles", "MeshInstance3D", true, false).size()
-	var roofs: int = 0
+	# The main slopes and porch tilework now share the facade's reveal batches.
+	_check(view.geometry.find_children("PanTiles*", "MeshInstance3D", true, false).is_empty(), "no curved skin over a stepped roof")
+	var revealed: Dictionary = {}
 	for entry: Dictionary in view.occlusion.surfaces:
-		var piece := entry["node"] as MeshInstance3D
-		if piece == null or piece.name != &"PanTiles":
+		var batch := entry["node"] as MultiMeshInstance3D
+		if batch != null:
+			revealed[batch.get_parent_node_3d()] = true
+	for house: Dictionary in view.layout["buildings"]:
+		if house.get("roof_tiles", "") != "pan_tiles":
 			continue
-		roofs += 1
-		var faces: PackedVector3Array = piece.mesh.get_faces()
-		var front: bool = false
-		var back: bool = false
-		var flipped: bool = false
-		for i: int in range(0, faces.size(), 3):
-			var up: float = (faces[i+2]-faces[i]).cross(faces[i+1]-faces[i]).y
-			flipped = flipped or up < -0.0001
-			front = front or (up > 0.0001 and faces[i].z > 0)
-			back = back or (up > 0.0001 and faces[i].z < 0)
-		_check(front and back and not flipped, "筒瓦 on both slopes face the sky")
-	_check(roofs > 0 and roofs == expected, "every 筒瓦 roof can reveal someone behind it: %d of %d" % [roofs, expected])
+		var rect: Array = house["rect"]
+		var centre := VoxelMapGeometry.point(Vector2(rect[0]+rect[2], rect[1]+rect[3])*0.5)
+		var base := float(house["height"])
+		var half_rise := float(house["rise"])*0.5
+		var sides := Vector2.ZERO
+		var porch: bool = house.get("porch", "") != "tiled"
+		# Headless MultiMesh does not keep a readable copy of its transforms.
+		for entry: Dictionary in Shapes.flushed:
+			var body := entry["parent"] as Node3D
+			if not revealed.has(body) or not body.position.is_equal_approx(centre):
+				continue
+			for pose: Transform3D in entry["transforms"]:
+				var p := pose.origin
+				var across := p.x if house.get("ridge","x")=="z" else p.z
+				var depth := pose.basis.y.y
+				if absf(p.y-depth*0.5-base)<0.01 and absf(across)>0.1:
+					var side := 0 if across<0.0 else 1
+					sides[side] = maxf(sides[side],depth)
+				if p.y>2.8 and absf(p.z)>(rect[3]-rect[1])/(2*VoxelMapGeometry.UNIT)+0.6 and pose.basis.y.y>0.15:
+					porch = true
+		var correct := minf(sides.x,sides.y)>half_rise
+		if house.get("roof_form","")=="shed":
+			correct = minf(sides.x,sides.y)>0.0 and absf(sides.x-sides.y)>half_rise
+		_check(house.get("stepped_tiles", false) and correct and porch, "roof courses and porch can reveal a walker at %s (depths %s, porch %s)" % [rect,sides,porch])
 
 
 ## In the built view: the 幌杆 banners stand over the ridges, the boards hung before the porches sit

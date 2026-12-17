@@ -289,6 +289,7 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 			_check(look.get("occludes", false), "a walker behind any felt roof can be seen")
 			felts[String(look.get("felt", ""))] = true
 	_check(felts.size() == 5, "no two yurts the same felt: %d" % felts.size())
+	_check_felt_roofs(view)
 	var cover := view.geometry.foliage.sward
 	_check(cover != null and not cover._bare.is_empty(), "worn ground at the felt doors")
 	for node: Node2D in map.get_node("Furnishings").get_children():
@@ -304,6 +305,36 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 	_check(view.geometry.terrain_cells.get(Vector2i(616, 488), "") == "path" and view.geometry.terrain_cells.get(Vector2i(440, 440), "") == "grass", "the cart road through the grass: %s %s" % [view.geometry.terrain_cells.get(Vector2i(616, 488), ""), view.geometry.terrain_cells.get(Vector2i(440, 440), "")])
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.camp_east", &"guanbei.camp"]), "walk to the east mouth and back")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.service_spot(map, &"guanbei.camp.fire")), "and up to the fire")
+
+
+## The felt shares the revealing surface of the wall. Check the upper
+## dome only: the door flap can still fold and the lower wall can bow.
+func _check_felt_roofs(view: WorldVoxelView) -> void:
+	var count := 0
+	for entry: Dictionary in view.occlusion.surfaces:
+		var cloth := entry["node"] as MeshInstance3D
+		if cloth == null or cloth.name != &"YurtFelt":
+			continue
+		count += 1
+		var bounds := cloth.mesh.get_aabb()
+		var faces := cloth.mesh.get_faces()
+		var levels: Dictionary = {}
+		var stepped := true
+		var open := true
+		for i: int in range(0, faces.size(), 3):
+			var a := faces[i]
+			var b := faces[i+1]
+			var c := faces[i+2]
+			if minf(a.y, minf(b.y, c.y)) < bounds.end.y - bounds.size.x * 0.25:
+				continue
+			var normal := (c-a).cross(b-a).normalized()
+			if normal.y > 0.999:
+				levels[roundi(a.y*100)] = true
+			else:
+				stepped = stepped and maxf(absf(normal.x), absf(normal.z)) > 0.999
+			open = open and Geometry3D.ray_intersects_triangle(Vector3.UP*(bounds.end.y+1.0), Vector3.DOWN, a, b, c) == null
+		_check(stepped and levels.size() >= 6 and open, "felt steps around an open smoke hole")
+	_check(count == 5, "all five felt roofs can reveal the walker behind them")
 
 
 ## The steppe: grass to the sky, the 敖包 with its branches, sheep, the 工地's dust east.

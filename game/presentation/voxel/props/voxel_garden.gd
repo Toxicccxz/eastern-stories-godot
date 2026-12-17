@@ -1023,6 +1023,17 @@ func _gate_house(w: float, d: float, base: float, wear: float) -> void:
 	var rise: float = float(tower.get("rise",1.5))
 	if tower.get("roof_tiles","") == "pan_tiles":
 		_tower_eaves(tower,span,top,rise,roof)
+	elif tower.has("roof_form"):
+		# Solid walls between the tiers. Only the skirt projects below the gallery.
+		const Stepped = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+		var finish := tower.merged({"ridge":"x","overhang":1.6,"stepped_tiles":true,"eave_tiles":true},true)
+		if tower.get("double",false):
+			var lower := span+Vector2.ONE
+			finish["skirt_depth"] = (lower.x-tw)*0.5
+			Stepped.new(s,root,null,finish).build(lower,top-1.08,null,true)
+		var tiler := VoxelArchitecture.new()
+		tiler.shapes = s
+		tiler._roof(root,Vector3.ZERO,tw,td,top,finish)
 	else:
 		if tower.get("double",false):
 			_tiles(Vector3(0,top-0.95,0),span+Vector2(1.0,1.0),0.35,roof,0.8)
@@ -1039,26 +1050,24 @@ func _gate_house(w: float, d: float, base: float, wear: float) -> void:
 ## The curved pan tiles of the houses, on a gate. The second tier reaches
 ## past the upper eaves. The gilt 鸱吻 turn back in at the ends of the ridge.
 func _tower_eaves(tower: Dictionary, span: Vector2, top: float, rise: float, roof: String) -> void:
-	var tiles := VoxelArchitecture.new()
-	tiles.shapes = s
-	tiles.noise = FastNoiseLite.new()
-	tiles.noise.frequency = 0.043
+	const Stepped = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 	var clay := s.color(roof)
 	var lift := float(tower.get("eave_lift",0.7))
 	var bronze := s.color(String(tower.get("ridge_ends","a3764d"))).darkened(0.23).to_html(false)
-	var finish := {"timber":tower.get("timber","462b20"),"overhang":1.6,"eave_tiles":true}
+	var finish := {"timber":tower.get("timber","462b20"),"roof":roof,"rise":rise,"eave_lift":lift,"eave_tiles":true}
 	finish["worn"] = float(data.get("wear",0.0))
 	finish["worn_colors"] = [clay.lightened(0.14).to_html(false),clay.darkened(0.51).to_html(false),clay.lerp(Color("577162"),0.63).to_html(false)]
-	tiles._swept_roof(root,span.x,span.y,top,rise,lift,clay,"",finish)
+	var tiles := Stepped.new(s,root,null,finish)
+	tiles.build(span,top)
 	var outer := span/2
 	var bell_y := top+lift-0.37
 	if tower.get("double",false):
-		finish["overhang"] = 2.8
-		tiles._swept_roof(root,span.x+1.2,span.y+1.2,top-1.33,0.56,lift*0.94,clay,"",finish)
+		var lower := finish.merged({"rise":0.56,"eave_lift":lift*0.94},true)
+		Stepped.new(s,root,null,lower).build(span+Vector2.ONE*1.2,top-1.33)
 		outer += Vector2(0.6,0.6)
 		bell_y -= 1.33+lift*0.06
 	for side: float in [-1.0,1.0]:
-		var tip := Vector3(side*span.x/2,top+rise+0.46,0)
+		var tip := Vector3(side*span.x/2,tiles.ridge_top,0)
 		s.box(root,tip,Vector3(0.53,0.3,0.52),bronze)
 		for i: int in 6:
 			var a := 0.38+i*0.36

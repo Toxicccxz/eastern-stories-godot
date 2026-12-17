@@ -139,6 +139,7 @@ func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3])
 	frame.scale.y = opening*0.96/2.4
 	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")},true)
 	var secondary := data.duplicate()
+	secondary.erase("corner_beasts")
 	secondary.merge({"ridge":"x","rise":0.86,"eave_lift":0.21,"roof_form":"gable","overhang":0.45,"ridge_tips":false},true)
 	for side: float in [-1.0,1.0]:
 		var wing := (w-width)*0.5-side*center.x
@@ -577,9 +578,17 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 		return
 	if data.get("stepped_tiles",false):
 		var roof := SteppedRoof.new(shapes,root,facade,data)
-		roof.build(Vector2(wide,deep),height)
+		roof.build(Vector2(wide,deep),height,ambience)
 		if roof.ridge_length>0.0:
 			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data)
+		# The long files of beasts on court roofs follow the actual steps.
+		if data.has("ridge_beasts") and roof.material!="swept_slate":
+			var info := _beast_spec(data["ridge_beasts"])
+			var count := mini(roof.shoulder_tiles.size(),maxi(1,int(info.get("count",3))-1))
+			for i: int in count:
+				var p := roof.shoulder_tiles[floori((i+0.5)*roof.shoulder_tiles.size()/count)]
+				for corner: Vector3 in [Vector3(1,1,1),Vector3(-1,1,1),Vector3(1,1,-1),Vector3(-1,1,-1)]:
+					_beast(root,p*corner,info.get("color","3e3f3a"),atan2(corner.x,corner.z))
 		return
 	if data.get("roof_tiles","")=="swept_slate":
 		Slate.new(shapes,root,data).build(Vector2(wide,deep),height,ambience)
@@ -1019,6 +1028,8 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 	var glaze: String = "" if not roof_color.contains(":") else ":"+roof_color.get_slice(":",1)
 	var timber: String = data.get("timber","79533d")
 	var depth: float = float(data.get("skirt_depth",0.85))
+	if data.get("stepped_tiles",false) and glaze==":gloss":
+		glaze = Shapes.GLAZED_CLAY
 	if data.get("roof_tiles","")=="swept_slate":
 		Slate.new(shapes,body,data).build(Vector2(w,d)+Vector2.ONE*depth*2,at,ambience,true)
 		return

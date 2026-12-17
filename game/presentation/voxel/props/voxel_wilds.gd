@@ -765,11 +765,49 @@ func _lean_to(w: float, d: float) -> void:
 	for x: float in [-w/2+0.1,w/2-0.1]:
 		s.box(root,Vector3(x,height/2,-d/2+0.1),Vector3(0.12,height,0.12),"6a5038")
 		s.box(root,Vector3(x,0.3,d/2-0.1),Vector3(0.1,0.6,0.1),"6a5038")
-	var slope: float = atan2(height-0.6,d)
-	for row: int in 6:
-		s.tilted_box(root,Vector3(0,height-0.1-(height-0.6)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
+	var straw := _colors("straw",[])
+	if not straw.is_empty():
+		_thatch(w+0.3,d,height,straw)
+	else:
+		var slope: float = atan2(height-0.6,d)
+		for row: int in 6:
+			s.tilted_box(root,Vector3(0,height-0.1-(height-0.6)*(row+0.5)/6.0,-d/2+(row+0.5)*d/6.0),Vector3(w+0.3,0.12,d/6.0+0.08),["b39b5e","a68e55","c0a86a"][row%3],Vector3(slope,0,0))
 	s.box(root,Vector3(0,0.04,0),Vector3(w*0.85,0.06,d*0.8),"a8955f")
 	_bedroll_at(Vector3(-w*0.2,0,0))
+
+## Bundles stagger by half a sheaf. Each lip reaches the next course,
+## with a few loose reeds hanging beyond the cut ends.
+func _thatch(w: float, d: float, height: float, straw: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var rows := maxi(5,roundi(d/0.39))
+	var cols := maxi(3,roundi(w/0.35))
+	var run := d/rows
+	var drop := (height-0.6)/(rows-1)
+	for row: int in rows:
+		var y := height-row*drop
+		var z := (row+0.5)*run-d/2
+		var stagger := row%2
+		for i: int in cols+stagger:
+			var left := maxf(0.0,i-stagger*0.5)*w/cols
+			var right := minf(cols,i+1-stagger*0.5)*w/cols
+			var x := (left+right-w)/2
+			var lap := vary.randf_range(0.025,0.11)
+			var top := y+vary.randf_range(0.09,0.16)
+			var thick := top-y+(drop if row<rows-1 else 0.12)
+			var tint := String(straw[vary.randi_range(0,straw.size()-1)])
+			s.box(root,Vector3(x,top-thick/2,z+lap/2),Vector3(right-left,thick,run+lap),tint)
+			if row==rows-1 or vary.randf()<0.4:
+				var tip := Vector3(x+(right-left)*vary.randf_range(-0.26,0.26),top-0.06,z+run*0.38+lap)
+				s.box(root,tip,Vector3(0.075,0.14,run*0.7),String(straw[vary.randi_range(0,straw.size()-1)]))
+		# Lash the battens closer together on a deep roof exposed to the wind.
+		if row==1 or (row==rows-2 and rows>5):
+			s.box(root,Vector3(0,y+0.17,z),Vector3(w+0.08,0.13,0.13),"67462f")
+			var bays := ceili(w/2.2)
+			for i: int in bays+1:
+				var knot := Vector3((float(i)/bays-0.5)*(w-0.46),y+0.17,z)
+				for side: float in [-1.0,1.0]:
+					s.box(root,knot+Vector3(side*0.043,0,0),Vector3(0.055,0.17,0.18),"d4ae71")
+				s.box(root,knot+Vector3(0,0.02,0.1),Vector3(0.097,0.095,0.10),"a37c4e")
 
 func _wine_jars(w: float, d: float) -> void:
 	var clay: Array = _colors("colors",["6b4a35","7b5a3e","5b3f2f"])

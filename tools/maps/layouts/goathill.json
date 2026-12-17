@@ -142,7 +142,7 @@
             "fills": [
               ["blocked", 1072, 1232, 1104, 1264, "their fire, a pot over it, open ground to its east", {"look": {"kind": "campfire", "pot": true}}],
               ["blocked", 1104, 1296, 1136, 1328, "crates and cloth taken off the road", {"look": {"kind": "loot_crates"}}],
-              ["blocked", 1088, 1136, 1136, 1184, "a straw lean-to against the wind", {"look": {"kind": "lean_to"}}]
+              ["blocked", 1088, 1136, 1136, 1184, "a straw lean-to against the wind", {"look": {"kind": "lean_to", "straw": ["907144", "79613e", "736341", "a88955", "675536"]}}]
             ]
           }
         ],

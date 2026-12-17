@@ -458,5 +458,5 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(1112, 1160)
-metadata/look = {"kind": "lean_to"}
+metadata/look = {"kind": "lean_to", "straw": ["907144", "79613e", "736341", "a88955", "675536"]}
 metadata/footprint = Vector2(48, 48)
