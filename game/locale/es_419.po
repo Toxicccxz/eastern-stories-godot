@@ -50287,4 +50287,4 @@ msgid "下一页"
 msgstr "Siguiente"
 
 msgid "慎"
-msgstr "!"
+msgstr "¡!"
