@@ -255,6 +255,29 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 	shapes.box(root,centre,Vector3(size.x,0.146,size.y+0.085),hue.to_html(false))
 	var fringe := centre+Vector3(0,-0.065,side*size.y*0.5)
 	shapes.box(root,fringe,Vector3(size.x*0.82,0.15 if row>0 else 0.27,0.115),hue.darkened(0.17).to_html(false))
+	if data.get("ballast",false):
+		# Short logs across the slope hold the thatch against the wind.
+		# The gaps follow the timber ends, independent of the bundle joints.
+		if col%5==1 or col%5==2 and mark%7==3:
+			var x := -0.09 if col%5==1 else -size.x*0.5
+			var at := centre+Vector3(x,0.14,0)
+			var wood := "78432a" if col%5==1 else "955e34"
+			shapes.box(root,at,Vector3(0.13,0.14,size.y+0.11),wood)
+			shapes.box(root,at+Vector3(0,0.064,0),Vector3(0.056,0.043,size.y+0.08),"b87941")
+			if binding or row==1:
+				shapes.box(root,at,Vector3(0.166,0.202,0.08),"dfa960")
+		if mark%7==0 and row>0:
+			var rock := centre+Vector3(0,0.122,0)
+			shapes.box(root,rock,Vector3(0.30,0.124,0.23),"785744")
+			shapes.box(root,rock+Vector3(0.02,0.064,0),Vector3(0.206,0.061,0.148),"9b8265")
+		if row==0:
+			for k: int in 5:
+				var drop := 0.10+0.05*((mark>>(3*k))%6)
+				var at := fringe+Vector3((k-2)*size.x*0.189,-drop*0.5,side*0.089)
+				var tone: String = hue.to_html(false) if straw.is_empty() else straw[(mark+k)%straw.size()]
+				shapes.box(root,at,Vector3(size.x*0.17,drop,0.086),tone)
+				if k%2==0:
+					shapes.box(root,at+Vector3(0,-drop*0.3,side*0.046),Vector3(0.022,drop*0.83,0.036),"f4c566")
 	if binding:
 		shapes.box(root,p+Vector3.UP*0.16,Vector3(size.x,0.10,0.12),timber)
 		if col%4==1:

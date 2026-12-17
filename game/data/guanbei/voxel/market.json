@@ -1,53 +1,114 @@
 {
   "indoor": false,
-  "camera_size": 23,
+  "camera_size": 17.6,
   "note": "马市 (native:guanbei/market; 关北 A): the open yard east of the street — the horse pen with its rails and a dozen steppe ponies, two tethered at the post just sold, the camel pen on the south side, the trader's steelyard on its frame, sacks of fodder, hay, dung and straw everywhere; 卢卡 on his cloth by the pen's south-east corner; the 塞外酒肆's low mud front on the north with its wine flag, the market's earth wall east with the 东门 in it (the camp beyond: 关北 C) and south. Old and used: churned ground, dung, straw blown into the corners, a broken rail.",
-  "edge": {"minimum_margin": 32, "maximum_margin": 64, "depth": 1.6, "top": "b8a470", "bottom": "9a8858", "strata": ["c4b07a", "b8a470", "ac9866"]},
-  "exit_trails": {"guanbei.market.west": {"cells": 6, "kind": "town_ground", "width": 8}, "note": "the lane west to the street; the 东门 east onto the camp's grass", "guanbei.market.east": {"cells": 6, "kind": "town_ground", "width": 8}},
-  "ground": {
-    "town_ground": {"style": "scree", "colors": ["b09a66", "bca670", "a4905e"], "gravel": 0.4, "stones": 0.03, "pebbles": ["ccb87e", "b4a068", "988454"], "ruts": true, "note": "the market's ground, churned, dung and straw in it"},
-    "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
+  "detailed_people": true,
+  "player_reveal": 1.43,
+  "sunbreaks": {"rect": [-124, -124, 1552, 1472], "axis": [-0.85, 0.51], "shade": "344572", "amount": 0.79, "flecks": 0.66},
+  "edge": {
+    "minimum_margin": 32,
+    "maximum_margin": 64,
+    "depth": 1.6,
+    "top": "af7647",
+    "bottom": "74422c",
+    "strata": ["b28053", "8e5b3b", "a06b46"]
   },
-  "ground_tints": {"bank": "9a8c5e", "mud": "a8966a", "chips": ["d0bc88", "c4b07c", "b4a070"], "dust": "d8c898", "grit": "e0d0a0"},
-  "flora": {"grass_density": 0.25, "density": {"town_ground": 0.05, "boundary": 0.35}, "flower_threshold": 0.6, "blossom_trees": 0.0, "tree_types": ["poplar", "scrub"], "tree_kinds": ["boundary"], "tree_chance": 0.2, "tree_spacing": 96, "wind": 0.7, "butterflies": 0},
-  "ambience": {
-    "birds": [{"at": [736, 500], "radius": 260, "count": 4, "height": 8, "color": "4a4440", "note": "sparrows after the spilled grain"}],
-    "dust": [{"rect": [352, 320, 1120, 896], "count": 22, "color": "d8c898", "wind": [0.4, -0.5]}]
+  "light": {
+    "ambient": {"dawn": "b29cb2", "day": "98b7e0", "dusk": "7f98ca", "night": "6084cd", "midnight": "4362a3"},
+    "ambient_energy": {"dawn": 0.64, "day": 0.82, "dusk": 0.72, "night": 0.56, "midnight": 0.43},
+    "sun": {"dawn": "ffd398", "day": "ffdfad", "dusk": "ffb66f", "night": "86aeff", "midnight": "7b94f2"},
+    "sun_energy": {"dawn": 0.98, "day": 1.51, "dusk": 1.02, "night": 0.49, "midnight": 0.29},
+    "lamp_glow": 1.4,
+    "sky": {"dawn": "dfa980", "day": "8fb6c3", "dusk": "a48188", "night": "182d52", "midnight": "10223a"},
+    "sun_angle": {"dawn": [-24, -77], "day": [-42, -39], "dusk": [-24, 47], "night": [-44, -61], "midnight": [-52, -65]},
+    "bloom": {"day": 0.83, "intensity": 1.24, "strength": 1.2, "threshold": 0.49, "bloom": 0.06}
   },
   "reshape": [],
-  "buildings": [
-    {"rect": [480, 128, 800, 320], "portals": ["guanbei.market.north"], "note": "塞外酒肆 (native:guanbei/market: 一间土坯房子门口挑着一面酒旗): low mud walls, a grass-and-mud roof, the wine flag", "construction": "earth", "wall": "b49866", "timber": "6a5a48", "posts": "6a5a48", "roof": "9a8a62", "roof_tiles": "thatch", "roof_form": "gable", "ridge": "x", "rise": 1.0, "overhang": 0.6, "eave_lift": 0.0, "height": 2.9, "foundation": 0.1, "bay": 6, "porch": "none", "lanterns": true, "lantern": "ffb858", "goods": "none", "doorway_width": 2.2, "step": "a89a74", "chimney": true, "chimney_at": [0.3, 0.1], "smoke": true, "smoke_color": "8a8278", "hanging_flag": {"text": "酒", "cloth": "d8d0b8", "trim": "8a4a3a", "letters": "2a2422", "side": -1.0}, "door_glow": {"color": "ffb060", "day": 0.35, "night": 2.0, "embers": false}, "soot": {"door": true, "eaves": 0.25, "color": "3a3632"}, "damp": {"height": 0.45, "color": "d8c8a0", "share": 0.7}, "patches": 0.2, "patch_colors": ["c4a878", "b89a68"], "cracks": 0.1, "foot_weeds": 0.1, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"], "windows": {"style": "shutters", "share": 0.5}, "wall_hangings": [{"kind": "straw_cape", "wall": "south", "at": 0.12}, {"kind": "hat", "wall": "south", "at": 0.88}]},
-    {"rect": [352, 896, 1168, 944], "portals": [], "note": "and its south wall", "construction": "earth", "wall": "b89a66", "height": 3.2, "roof_form": "none", "foundation": 0.0, "bay": 7, "porch": "none", "goods": "none", "damp": {"height": 0.5, "color": "d8c8a0", "share": 0.7}, "cracks": 0.2, "foot_weeds": 0.15, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]},
-    {"rect": [1120, 304, 1168, 576], "portals": [], "note": "the market's east wall, north of the 东门", "construction": "earth", "wall": "b89a66", "height": 3.2, "roof_form": "none", "foundation": 0.0, "bay": 7, "porch": "none", "goods": "none", "damp": {"height": 0.5, "color": "d8c8a0", "share": 0.7}, "cracks": 0.2, "foot_weeds": 0.15, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]},
-    {"rect": [1120, 672, 1168, 912], "portals": [], "note": "and south of it", "construction": "earth", "wall": "b89a66", "height": 3.2, "roof_form": "none", "foundation": 0.0, "bay": 7, "porch": "none", "goods": "none", "damp": {"height": 0.5, "color": "d8c8a0", "share": 0.7}, "cracks": 0.2, "foot_weeds": 0.15, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]}
-  ],
-  "props": [
-    {"kind": "stains", "at": [904, 624], "size": [200, 240], "count": 12, "colors": ["8a7a4e", "9a8858", "7a6a44"], "note": "the pen's ground, dung and mud"},
-    {"kind": "straw_patch", "at": [860, 530], "size": [80, 50]},
-    {"kind": "straw_patch", "at": [1000, 700], "size": [60, 50]},
-    {"kind": "stains", "at": [620, 620], "size": [160, 200], "count": 6, "colors": ["8a7a4e", "9a8858"], "note": "under the tethered horses"},
-    {"kind": "trail", "points": [[384, 608], [520, 600], [640, 560], [660, 420], [640, 360]], "color": "a08a58", "note": "the way trodden from the lane to the 酒肆's door"},
-    {"kind": "trail", "points": [[384, 608], [560, 740], [740, 800], [900, 820]], "color": "a08a58", "note": "and round the pen's south side to 卢卡's corner"},
-    {"kind": "straw_patch", "at": [500, 860], "size": [120, 40], "note": "the camel pen's bedding"},
-    {"kind": "stains", "at": [500, 850], "size": [200, 80], "count": 5, "colors": ["8a7a4e", "9a8858"]},
-    {"kind": "wine_jars", "at": [408, 368], "size": [32, 32], "count": 2, "tipped": 0, "note": "water jars on the trough's box"},
-    {"kind": "rope_coil", "at": [1060, 500], "size": [20, 20], "note": "halters and ropes on the ground"},
-    {"kind": "bedroll", "at": [1010, 850], "blanket": "6a4a3a", "note": "卢卡's blanket by the corner, his pack on it (native:guanbei/market: 面前铺一块布)"},
-    {"kind": "lost_pack", "at": [1040, 860]},
-    {"kind": "stakes", "at": [660, 760], "size": [40, 20], "note": "a broken rail propped on stakes"},
-    {"kind": "hanging_lantern", "at": [600, 324], "paper": "e0b060", "height": 2.6, "note": "lanterns either side of the 酒肆's door"},
-    {"kind": "hanging_lantern", "at": [680, 324], "paper": "e0b060", "height": 2.6},
-    {"kind": "glow", "at": [640, 340], "color": "ffb070", "day": 0.0, "night": 0.8, "range": 8.0, "height": 2.4, "note": "the 酒肆's door at night"},
-    {"kind": "torch", "at": [1144, 480], "size": [16, 16], "height": 2.0, "note": "a torch on the east wall"},
-    {"kind": "torch", "at": [1144, 760], "size": [16, 16], "height": 2.0},
-    {"kind": "far_peak", "at": [700, 1300], "size": [500, 240], "height": 10.0, "elevation": -5.0, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's humps far south over the wall"},
-    {"kind": "gateway", "at": [1144, 624], "size": [48, 96], "height": 3.6, "note": "the 东门: a plain earth gateway in the wall, its leaves open onto the grass"},
-    {"kind": "trail", "points": [[900, 820], [1000, 700], [1080, 640], [1144, 624]], "color": "a08a58", "note": "the way worn from the pen's corner to the 东门"},
-    {"kind": "hanging_lantern", "at": [1144, 560], "paper": "e0b060", "height": 2.8, "note": "a lantern over the 东门"},
-    {"kind": "glow", "at": [1144, 624], "color": "ffb070", "day": 0.0, "night": 0.6, "range": 7.0, "height": 2.6},
-    {"kind": "far_ground", "at": [1420, 600], "size": [420, 900], "colors": ["8a9458", "96985c", "7e8a50"], "elevation": -0.4, "note": "the steppe beyond the east wall, the camp's grass"}
+  "exit_trails": {"guanbei.market.west": {"cells": 6, "kind": "town_ground", "width": 8}, "note": "the lane west to the street; the 东门 east onto the camp's grass", "guanbei.market.east": {"cells": 6, "kind": "town_ground", "width": 8}},
+  "ground": {
+    "town_ground": {"style": "scree", "colors": ["886043", "976e49", "a6734d", "ae845b", "b78c63", "bf946b", "c9a274", "dbb48c"], "gravel": 0.32, "stones": 0.018, "pebbles": ["d8ad7b", "b68a65", "90614a", "80604a"], "paddock": {"chaff": ["be833e", "e2b75b", "f0d18a"], "hoofprints": [[[368, 599], [458, 613], [537, 592], [566, 562]], [[470, 637], [544, 702], [697, 782], [804, 795]], [[1070, 519], [1062, 605], [1096, 630], [1144, 625]], [[701, 641], [706, 550], [764, 461], [876, 440]]]}},
+    "boundary": {"style": "scree", "colors": ["a2784b", "82604a", "b08a58", "a98156"], "gravel": 0.34, "stones": 0.027, "pebbles": ["d4bc84", "c0a870", "9c8858"], "packed": true}
+  },
+  "ground_tints": {"bank": "9a8c5e", "mud": "a8966a", "chips": ["d0bc88", "c4b07c", "b4a070"], "dust": "d8c898", "grit": "e0d0a0"},
+  "flora": {
+    "grass_density": 0.35,
+    "density": {"town_ground": 0.05, "boundary": 0.68},
+    "flower_threshold": 0.6,
+    "blossom_trees": 0,
+    "tree_types": ["scrub"],
+    "tree_kinds": ["boundary"],
+    "tree_chance": 0.1,
+    "tree_spacing": 96,
+    "wind": 0.85,
+    "butterflies": 0,
+    "petal_drifts": {"colors": ["cb6c1e", "f2bc3f", "ee992e", "fcda68", "8e7133", "db8623"], "runs": [[358, 401, 408, 559, 40, 15], [862, 346, 977, 368, 44, 21], [902, 376, 861, 440, 24, 9]]}
+  },
+  "ambience": {
+    "birds": [{"at": [736, 500], "radius": 260, "count": 4, "height": 8, "color": "4a4440", "note": "sparrows after the spilled grain"}],
+    "dust": [{"rect": [372, 332, 1096, 886], "count": 106, "color": "ffe4a2", "size": [0.057, 0.064, 0.058], "wind": [1.52, -0.34], "height": [0.2, 3.68], "alpha": 0.66, "follows_wind": true}],
+    "fall": [{"rect": [348, 294, 498, 564], "height": 5, "count": 18, "colors": ["d68818", "ffe064", "eab029"], "wind": [0.6, 0.18]}, {"rect": [784, 291, 982, 473], "height": 6.1, "count": 15, "colors": ["bdc045", "efb83d", "ddb834"], "wind": [0.8, 0.24]}]
+  },
+  "critters": [
+    {"kind": "dog", "rect": [471, 495, 567, 703], "count": 1, "colors": ["be702e", "3c2d24"], "scale": 0.82, "speed": 1.1, "note": "A drover’s dog at the lane mouth."},
+    {"kind": "chicken", "rect": [830, 357, 952, 454], "count": 3, "scale": 0.72, "speed": 0.75, "colors": ["f9dca3", "a16c35", "c73c22"], "note": "Pecking at the spilled grain behind the hay."}
   ],
   "actors": {
     "default": {"coat": "8a7a5a"}
-  }
+  },
+  "buildings": [
+    {"rect": [480, 128, 800, 320], "portals": ["guanbei.market.north"], "note": "塞外酒肆 (native:guanbei/market: 一间土坯房子门口挑着一面酒旗): low mud walls, a grass-and-mud roof, the wine flag", "construction": "earth", "wall": "d29659", "timber": "4e291b", "posts": "672e1d", "roof": "a37641", "roof_tiles": "thatch", "roof_form": "gable", "ridge": "x", "rise": 1.02, "overhang": 1.38, "eave_lift": 0, "height": 2.9, "foundation": 0.1, "bay": 6, "porch": "cloth", "lanterns": false, "lantern": "ffb858", "goods": "none", "doorway_width": 2.2, "step": "a89a74", "chimney": true, "chimney_at": [0.33, 0.055], "smoke": true, "smoke_color": "c8ad8a", "hanging_flag": {"text": "酒", "cloth": "ac291a", "trim": "f5ae46", "letters": "fff3b2", "side": -1, "scale": 1.47, "reach": 1.03}, "door_glow": {"color": "ff8e37", "day": 1.04, "night": 2.7, "embers": true}, "soot": {"door": true, "eaves": 0.25, "color": "3a3632"}, "damp": {"height": 0.45, "color": "d8c8a0", "share": 0.7}, "patches": 0.2, "patch_colors": ["c07e44", "e3a966", "e8b478"], "cracks": 0.1, "foot_weeds": 0.1, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"], "windows": {"style": "shutters", "share": 0.5}, "wall_hangings": [{"kind": "straw_cape", "wall": "south", "at": 0.12}, {"kind": "hat", "wall": "south", "at": 0.88}], "stepped_tiles": true, "straw": ["a76328", "b87536", "c58544", "c89347", "a3652e", "cf974f"], "worn": 0.24, "roof_weeds": 0.13, "awning": ["155054", "217473", "e4a038"], "ballast": true},
+    {"rect": [352, 896, 1168, 944], "portals": [], "note": "and its south wall", "construction": "earth", "wall": "9f613c", "height": 0.85, "roof_form": "none", "foundation": 0, "rampart": {"stone": ["8c6b56", "655149", "956f51", "715141", "a48664"]}},
+    {"rect": [1120, 304, 1168, 576], "portals": [], "note": "the market's east wall, north of the 东门", "construction": "earth", "wall": "bb7948", "height": 2.68, "roof_form": "none", "foundation": 0, "rampart": {"stone": ["8c6b56", "655149", "956f51", "715141", "a48664"]}},
+    {"rect": [1120, 672, 1168, 912], "portals": [], "note": "and south of it", "construction": "earth", "wall": "bb7948", "height": 2.68, "roof_form": "none", "foundation": 0, "rampart": {"stone": ["8c6b56", "655149", "956f51", "715141", "a48664"]}}
+  ],
+  "props": [
+    {"kind": "stains", "at": [904, 624], "size": [200, 240], "count": 12, "colors": ["6d4932", "866138", "74573c"], "note": "the pen's ground, dung and mud"},
+    {"kind": "straw_patch", "at": [860, 530], "size": [80, 50], "elevation": 0.04},
+    {"kind": "straw_patch", "at": [1000, 700], "size": [60, 50], "elevation": 0.04},
+    {"kind": "stains", "at": [620, 620], "size": [160, 200], "count": 6, "colors": ["6d4932", "866138", "74573c"], "note": "under the tethered horses"},
+    {"kind": "straw_patch", "at": [500, 860], "size": [120, 40], "note": "the camel pen's bedding", "elevation": 0.04},
+    {"kind": "stains", "at": [500, 850], "size": [200, 80], "count": 5, "colors": ["6d4932", "866138", "74573c"]},
+    {"kind": "wine_jars", "at": [408, 368], "size": [32, 32], "count": 2, "tipped": 0, "note": "water jars on the trough's box"},
+    {"kind": "rope_coil", "at": [1060, 500], "size": [20, 20], "note": "halters and ropes on the ground"},
+    {"kind": "bedroll", "at": [1010, 850], "blanket": "6a4a3a", "note": "卢卡's blanket by the corner, his pack on it (native:guanbei/market: 面前铺一块布)", "until": {"mark": "关北一章"}},
+    {"kind": "lost_pack", "at": [1040, 860], "until": {"mark": "关北一章"}},
+    {"kind": "stakes", "at": [660, 760], "size": [40, 20], "note": "a broken rail propped on stakes"},
+    {"kind": "hanging_lantern", "at": [591, 359], "paper": "f45714", "height": 2.74, "note": "lanterns either side of the 酒肆's door", "ribbed": 0.88, "flicker": 0.1},
+    {"kind": "hanging_lantern", "at": [689, 359], "paper": "f45714", "height": 2.74, "ribbed": 0.88, "flicker": 0.1},
+    {"kind": "glow", "at": [640, 340], "color": "ffb070", "day": 0, "night": 0.68, "range": 6.3, "height": 2.4, "note": "the 酒肆's door at night"},
+    {"kind": "far_peak", "at": [700, 1300], "size": [500, 240], "height": 10, "elevation": -5, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's humps far south over the wall"},
+    {"kind": "gateway", "at": [1144, 624], "size": [112, 48], "height": 3.38, "note": "the 东门: a plain earth gateway in the wall, its leaves open onto the grass", "rotation": 90, "timber": "612e19", "lintel": "ae2514", "occludes": true},
+    {"kind": "hanging_lantern", "at": [1110, 560], "paper": "f45714", "height": 3.12, "note": "a lantern over the 东门", "ribbed": 1.25, "flicker": 0.1},
+    {"kind": "glow", "at": [1144, 624], "color": "ffb070", "day": 0, "night": 3.2, "range": 7, "height": 2.6},
+    {"kind": "far_ground", "at": [1420, 600], "size": [500, 1088], "colors": ["4c6238", "869041", "ceaf55"], "elevation": -0.4, "note": "the steppe beyond the east wall, the camp's grass", "atlas": false, "clearing": [-5.1, 0.74, 5.8, 1.55], "clearing_color": "af864c", "yurts": [{"offset": [-2.05, -5.3], "radius": 2.28, "felt": "ebe6d6", "band": "a73a28", "door": "934533", "pattern": "cloud"}, {"offset": [2.35, 0.2], "radius": 1.76, "felt": "a6aea8", "band": "3d6172", "door": "933923", "patch": "b0a388", "height": 1.96, "pattern": "deer"}, {"offset": [-1.28, 6.3], "radius": 2.08, "felt": "e4ddc9", "band": "265e71", "door": "d9ab60", "height": 2.42}]},
+    {"kind": "far_ground", "swells": true, "atlas": false, "at": [768, 600], "size": [4096, 3584], "trees": 27, "colors": ["4e574c", "918357", "be9756"], "elevation": -1.7},
+    {"kind": "tree", "at": [316, 520], "species": "poplar", "variant": 5, "scale": 0.73, "layered": true, "colors": ["4a351f", "714b2e", "542f19", "8c571b", "b97a15", "de961d", "ffbf37", "ffe775"], "occludes": true},
+    {"kind": "tree", "at": [357, 296], "species": "poplar", "variant": 14, "scale": 0.76, "layered": true, "colors": ["42281b", "5c3526", "2d3a24", "374c22", "626d24", "99a22f", "c7c72d", "e4e862"], "occludes": true},
+    {"kind": "tree", "at": [450, 288], "species": "poplar", "variant": 4, "scale": 0.66, "layered": true, "colors": ["4a351f", "714b2e", "542f19", "8c571b", "b97a15", "de961d", "ffbf37", "ffe775"], "occludes": true},
+    {"kind": "tree", "at": [920, 280], "species": "poplar", "variant": 9, "scale": 0.9, "layered": true, "colors": ["44301b", "775727", "503914", "835a18", "a86d16", "cb8c1b", "dca83a", "f4ce63"], "occludes": true},
+    {"kind": "tree", "at": [1080, 280], "species": "poplar", "variant": 18, "scale": 0.72, "layered": true, "colors": ["43261d", "453222", "433d23", "4b5422", "676f1b", "919c25", "bec42d", "e7e354"], "occludes": true},
+    {"kind": "firewood", "at": [490, 344], "size": [56, 25], "layers": 3},
+    {"kind": "wine_jars", "at": [762, 345], "count": 4, "size": [67, 34]},
+    {"kind": "rug", "at": [988, 835], "rotation": -7, "size": [74, 35], "cloth": "154959", "border": "ddb758", "motif": "c86732", "medallion": "b93119", "elevation": 0.045, "until": {"mark": "关北一章"}},
+    {"kind": "rope_coil", "at": [655, 660], "size": [24, 21]},
+    {"kind": "brazier", "at": [1144, 731], "size": [26, 26], "elevation": 2.69, "range": 5.3, "day": 0.53, "night": 1.96},
+    {"kind": "brazier", "at": [1144, 516], "size": [26, 26], "elevation": 2.69, "range": 5.3, "day": 0.53, "night": 1.96},
+    {"kind": "lantern_string", "at": [456, 303], "points": [[456, 303, 3.38], [553, 345, 3.39]], "spacing": 0.68, "sag": 0.34, "bells": true, "silk": true, "metal": "c28d48", "cord": "a13827"},
+    {"kind": "lantern_string", "at": [728, 331], "points": [[728, 331, 3.16], [924, 290, 4.65]], "spacing": 1.09, "sag": 0.6, "bells": true, "silk": true, "metal": "ba752b", "cord": "b4361c"},
+    {"kind": "bush", "at": [400, 395], "size": [45, 27], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [452, 343], "size": [59, 44], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [836, 332], "size": [80, 34], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [1086, 509], "size": [36, 34], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [1060, 863], "size": [56, 48], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [936, 880], "size": [62, 36], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [740, 884], "size": [72, 24], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [369, 525], "size": [40, 54], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [830, 277], "size": [48, 48], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [420, 890], "size": [62, 29], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "bush", "at": [1156, 824], "size": [24, 31], "colors": ["505425", "6d7b30", "95a93d", "beaf42"]},
+    {"kind": "wine_jars", "at": [527, 343], "size": [40, 25], "count": 3, "tipped": 1},
+    {"kind": "straw_patch", "at": [635, 577], "size": [46, 29], "elevation": 0.05},
+    {"kind": "straw_patch", "at": [887, 689], "size": [110, 52], "elevation": 0.05},
+    {"kind": "straw_patch", "at": [957, 455], "size": [86, 43], "elevation": 0.05}
+  ]
 }

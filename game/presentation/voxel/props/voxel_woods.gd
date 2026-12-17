@@ -1240,6 +1240,9 @@ func _notice_post(w: float) -> void:
 ## (`roofs`: that many little houses in it, a town far below).
 func _far_ground(w: float, d: float) -> void:
 	var floor_colors: Array = _colors("colors",["3f4a2e","465233","4d5a37"])
+	if data.has("yurts"):
+		_felt_camp(w, d, floor_colors)
+		return
 	if data.get("swells", false):
 		_grass_swells(w, d, floor_colors)
 		return
@@ -1283,6 +1286,70 @@ func _far_ground(w: float, d: float) -> void:
 			continue
 		s.box(root,at+Vector3(0,size*0.9,0),Vector3(size*1.6,size*1.4,size*1.5),_pick(crowns))
 		s.box(root,at+Vector3(0,size*1.8,0),Vector3(size*0.9,size*0.8,size*0.9),_pick(crowns))
+
+
+## A glimpse of tents beyond the walkable land. Their offsets, like the
+## clearing, are local to this patch. Use the same felt, roof seams,
+## south-facing flaps and smoking crowns as the full-size yurts.
+func _felt_camp(w: float, d: float, tones: Array) -> void:
+	var circles := PackedVector3Array()
+	for look: Dictionary in data["yurts"]:
+		var offset: Array = look["offset"]
+		var radius := float(look["radius"])
+		var tent := Node3D.new()
+		tent.position = Vector3(offset[0], 0, offset[1])
+		root.add_child(tent)
+		s.merge(tent, root)
+		preload("res://presentation/voxel/props/voxel_yurt.gd").new().build(s, tent, ambience, radius, look)
+		circles.append(Vector3(offset[0], radius, offset[1]))
+
+	var local := Shapes.spot_rng(root.position, 71)
+	var geometry := root.get_parent() as VoxelMapGeometry
+	var clearing: Array = data.get("clearing", [])
+	var earth := Color(String(data.get("clearing_color", "b69760")))
+	var low := Color(String(tones[0]))
+	var sage := Color(String(tones[mini(1, tones.size() - 1)]))
+	var gold := Color(String(tones[mini(2, tones.size() - 1)]))
+	# Stagger short banks of turf across the wind. Flatten the ground under
+	# each tent and leave a broken line of trampled grass at the clearing.
+	const PITCH := 0.375
+	for row: int in ceili(d / PITCH):
+		var z := (row + 0.5) * PITCH - d * 0.5
+		var x := -w * 0.5
+		while x < w * 0.5:
+			var run := minf(PITCH * local.randi_range(1, 4), w * 0.5 - x)
+			var u := x + run * 0.5
+			x += run
+			# Exposed corners crumble and step down like the actual landmass.
+			var margin := Vector2(w, d) * 0.5 - Vector2(u, z).abs()
+			var rim := minf(margin.x, margin.y) - 0.66 * maxf(0.0, 3.7 - margin.x - margin.y)
+			rim += 0.59 * sin(1.74 * z + u * 0.84) + 0.23 * cos(3.6 * u - z * 0.88)
+			if rim < -0.1:
+				continue
+			var bank := 1.0 - smoothstep(0.0, 1.45, rim)
+			var edge := INF
+			for circle: Vector3 in circles:
+				edge = minf(edge, Vector2(u - circle.x, z - circle.z).length() - circle.y)
+			if not clearing.is_empty():
+				var dx := (u - float(clearing[0])) / (0.5 * float(clearing[2]))
+				var dz := (z - float(clearing[1]) + 0.31 * sin(u * 1.5)) / (0.5 * float(clearing[3]))
+				edge = minf(edge, Vector2(dx, dz).length() - 0.88)
+			var swell := sin(z * 1.51 - u * 0.7 + cos(u * 0.86 + z * 0.32))
+			var ripple := 0.61 * swell + 0.39 * sin(0.75 * u + z * 0.68)
+			var rise := snappedf((0.10 + 0.20 * ripple) * smoothstep(0.8, 2.6, edge) - bank * 0.33, 0.075)
+			var weight := snappedf(clampf(0.43 + 0.41 * ripple + local.randf_range(-0.12, 0.12), 0, 1), 0.125)
+			var tint := low.lerp(sage, minf(1.0, weight * 2)).lerp(gold, maxf(0.0, weight * 2 - 1))
+			if edge < local.randf_range(-0.34, 0.38):
+				tint = earth.darkened(0.035 * local.randi_range(0, 4))
+			if rim < 2.9:
+				var depth := 1.6 + 0.29 * local.randi_range(0, 3)
+				var soil := earth.darkened(0.45 + 0.065 * local.randi_range(0, 3))
+				s.box(root, Vector3(u, -0.49 - depth * 0.5, z), Vector3(run, depth, PITCH), soil.to_html(false))
+			s.box(root, Vector3(u, (rise - 0.5) * 0.5, z), Vector3(run, rise + 0.5, PITCH), tint.to_html(false))
+			if edge > 0.22 and geometry != null and geometry.foliage != null and local.randf() < 0.52 + 0.28 * swell:
+				var tuft := Vector3(u, rise, z + local.randf_range(-0.13, 0.13))
+				var kind := VoxelFoliage.PLUME if ripple > 0.04 else 0
+				geometry.foliage.plant(root.transform * tuft, kind, local.randf_range(0.58, 1.18), local.randf() * TAU)
 
 
 ## The hills beyond a grassland. A single low relief below the playable surface;
