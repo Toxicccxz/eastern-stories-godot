@@ -760,6 +760,18 @@ func _post() -> void:
 		Stockyard.watch_lamp(s,root,Vector3.ZERO,data["watch_lamp"])
 	var wood: String = String(data.get("wood","6b4b33"))
 	var height: float = float(data.get("height",3.1))
+	if data.get("brace",false):
+		for side: int in [-1,1]:
+			s.tilted_box(root,Vector3(side*0.37,0.73,0),Vector3(0.13,1.58,0.19),wood,Vector3(0,0,side*0.39))
+			s.box(root,Vector3(side*0.63,0.13,0),Vector3(0.22,0.22,0.32),"534536")
+		for y: float in [0.31,1.43,2.56,height-0.22]:
+			s.box(root,Vector3.UP*y,Vector3(0.34,0.18,0.34),"312d2d")
+			for x: float in [-0.18,0.18]:
+				s.box(root,Vector3(x,y,0),Vector3(0.04,0.066,0.066),"af8157")
+		for i: int in 4:
+			s.box(root,Vector3.UP*(1.12+i*0.059),Vector3(0.36,0.047,0.36),"b59058" if i%2 else "826032")
+		s.box(root,Vector3.UP*height,Vector3(0.39,0.1,0.39),"433735")
+		s.box(root,Vector3.UP*(height+0.08),Vector3(0.26,0.065,0.26),"79614a")
 	s.box(root,Vector3(0,0.12,0),Vector3(0.5,0.24,0.5),"8a7e68")
 	s.box(root,Vector3(0,height/2,0),Vector3(0.3,height,0.3),wood)
 	for crack: int in 2:

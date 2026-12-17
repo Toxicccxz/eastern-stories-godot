@@ -96,6 +96,8 @@ var _wall_rects: Array[Rect2] = []
 var wall_height: float = 3.2
 var surfaces: Dictionary = {}
 var floor_openings: Array[Rect2] = []
+## Unlike stairs, an excavated furnishing also cuts the slab under the surface.
+var _excavated: Dictionary[Vector2i, bool] = {}
 ## Prop kinds no props file draws (layout looks and voxel configs); tests require none.
 var unknown_kinds: Array[String] = []
 var furniture := Furniture.new()
@@ -282,6 +284,9 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground.footprints = footprints
 	ground.weather = layout.get("weather",[])
 	ground.tints = layout.get("ground_tints",{})
+	for trail: Dictionary in _cart_tracks:
+		if trail.has("axle"):
+			ground.press_wheels(trail.get("points",[]),float(trail["axle"]))
 	ground.style_at = func(cell: Vector2i, kind: String) -> Dictionary: return _ground_style(Vector2(cell),kind)
 	for kind: String in ground_styles:
 		if ground_styles[kind].get("style","")=="scree":
@@ -320,6 +325,13 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		for node: Node in furnishings.get_children():
 			var piece := furnishing(node as Node2D)
 			pieces.append(piece)
+			if (piece["kind"] == "dig_pit" and piece.has("strata")) or (piece["kind"] == "derrick" and piece.get("haul", false)):
+				var extent: Vector2 = node.get_meta("footprint")
+				# Keep one cell beneath the broken rim. The shaft lines the cut.
+				var mouth := Rect2((node as Node2D).global_position - extent / 2, extent).grow(-16.0)
+				for cell: Vector2i in cells_within(mouth):
+					_excavated[cell] = true
+				lowest = minf(lowest, -float(piece.get("depth", 1.5)))
 			# A banyan can precede its supporting roots in the draw order.
 			if piece.get("kind") == "pillar_root":
 				woods.pillar_tops.append(point((node as Node2D).global_position, float(piece.get("height",6.0))))
@@ -340,8 +352,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		if prop["kind"]=="lantern_string" and prop.has("posts"):
 			strings.append(prop)
 			continue
-		# Mark the ice where the interaction actually is. A static atlas
-		# without bound areas needs no close-up engraving.
+		# Pin close-up details to the interaction. The atlas has no bound areas.
 		if prop.has("on_landmark"):
 			var area: Area2D = map.landmark_areas.get(StringName(prop["on_landmark"]))
 			if area != null:
@@ -524,6 +535,8 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		cliffs.shape(cells)
 		await breathe()
 		cliffs.remember(cells)
+	for cell: Vector2i in _excavated:
+		cells.erase(cell)
 	water = VoxelWater.new(water_config)
 	waterside.water = water
 	var beds: Dictionary = {}
@@ -542,6 +555,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		for cell: Vector2i in water.levels:
 			holes[cell] = true
 		water.base_depth = landmass.depth
+		holes.merge(_excavated)
 		landmass.make_base(self,holes)
 		await breathe()
 	# DECISIONS「地图外面」: what lies past the map's edge. A map with no landmass (a room) stands

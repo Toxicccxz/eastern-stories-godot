@@ -93731,6 +93731,10 @@ msgid "鞍"
 msgstr ""
 
 #: data/guanbei/voxel/worksite.json
+msgid "兵部 · 修官道 · 闲人免进"
+msgstr ""
+
+#: data/guanbei/voxel/worksite.json
 msgid "部"
 msgstr ""
 

@@ -28,6 +28,7 @@ var _covered_rects: int = 0
 var _pebble: ArrayMesh
 var _hoof_paths: Array = []
 var _trodden: Dictionary[Vector2i,float] = {}
+var _wheel_marks: Dictionary[Vector2i,int] = {}
 var _hoof_depth: Dictionary[Vector2i,PackedByteArray] = {}
 const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
@@ -924,6 +925,32 @@ func _shoulder(cell: Vector2i, cells: Dictionary[Vector2i,String]) -> float:
 	return 0.0
 
 
+## Trace the pair of wheels on the same 8-pixel grid as the clods. A
+## cut takes priority over earth pushed up by the neighbouring wheel.
+func press_wheels(points: Array, gauge: float) -> void:
+	var path := Curve2D.new()
+	for point: Array in points:
+		path.add_point(Vector2(point[0],point[1]))
+	if path.point_count < 2:
+		return
+	var length := path.get_baked_length()
+	for i: int in range(0,ceili(length),4):
+		var centre := path.sample_baked(i)
+		var normal := (path.sample_baked(minf(i+4,length))-centre).normalized().orthogonal()
+		var drift := sin(i*0.032)*2.8 + cos(i*0.013)*5.0
+		for side: int in [-1,1]:
+			var tread := centre+normal*(drift+side*gauge*0.5)
+			var pressure := sin(i*0.019+side*2.3)+sin(i*0.078)*0.5
+			var cell := Vector2i((tread/8.0).floor())*8+Vector2i(4,4)
+			for offset: Vector2i in [Vector2i.ZERO,Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
+				var at := cell+offset*8
+				var distance := Vector2(at).distance_to(tread)
+				if distance<4.4+pressure:
+					_wheel_marks[at] = -2 if pressure>0.3 else -1
+				elif distance<9.0 and pressure>0.1 and not _wheel_marks.has(at):
+					_wheel_marks[at] = 1
+
+
 ## Four adjoining clods per ground cell. Sample across the cell boundaries
 ## so the tread reads as connected patches, with no joints between them.
 func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
@@ -936,6 +963,10 @@ func _packed_earth(cell: Vector2i, colors: Array, shoulder: float) -> void:
 			var value := 0.71+0.32*bank+0.26*grit-0.52*shoulder
 			var index := clampi(roundi(value*(colors.size()-1)),0,colors.size()-1)
 			var top := 0.015*roundi(1.6*shoulder+grit*1.35+0.2)
+			var tread: int = _wheel_marks.get(at,0)
+			if tread!=0:
+				index = clampi(index+tread,0,colors.size()-1)
+				top += 0.014*tread
 			var p := _point(at)
 			shapes.box(parent,p+Vector3.UP*(top-0.06),Vector3(0.25,0.12,0.25),colors[index])
 			if mark%8==0:
