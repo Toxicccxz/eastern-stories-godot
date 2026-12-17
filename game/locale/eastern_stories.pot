@@ -80819,7 +80819,7 @@ msgstr ""
 
 #. native.npc.xuanzhao inquiry.一炷香.rules.say
 #: data/native/npcs.json
-msgid "那颗珠子，字朝里戴。你师父的眼力好得很。"
+msgid "那颗珠子，字得藏好。你师父的眼力好得很。"
 msgstr ""
 
 #. native.npc.xuanzhao inquiry.一炷香.rules.say

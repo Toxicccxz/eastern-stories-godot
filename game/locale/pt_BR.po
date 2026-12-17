@@ -50807,8 +50807,8 @@ msgstr "Vá ao Salão de Mahavira e pergunte ao seu Shifu sobre 'Velar pela lamp
 msgid "风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"
 msgstr "As nove argolas tilintam de leve ao vento. Xuanzhao olha para suas mãos. Que tal se aproximar e perguntar a ela sobre \"Bastão das nuvens que fluem\"?\n"
 
-msgid "那颗珠子，字朝里戴。你师父的眼力好得很。"
-msgstr "Use a conta com o caractere virado para dentro. Seu Shifu tem a vista muito boa."
+msgid "那颗珠子，字得藏好。你师父的眼力好得很。"
+msgstr "Esconda bem o caractere da conta. Seu Shifu tem a vista muito boa."
 
 msgid "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"
 msgstr "Vá até o incensário à esquerda do Buda. Quero ver se você consegue manter uma lamparina acesa por mim."

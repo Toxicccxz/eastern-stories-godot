@@ -50884,8 +50884,8 @@ msgstr "Go to the Mahavira Hall and ask your Shifu about \"Tending the Lamp.\" I
 msgid "风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"
 msgstr "Nine rings chime softly in the wind. Xuanzhao is watching your hands—why not go over and ask her about \"Cloudflow Staff\"?\n"
 
-msgid "那颗珠子，字朝里戴。你师父的眼力好得很。"
-msgstr "Wear that bead with the writing turned inward. Your Shifu has very sharp eyes."
+msgid "那颗珠子，字得藏好。你师父的眼力好得很。"
+msgstr "Keep the writing on that bead hidden. Your Shifu has very sharp eyes."
 
 msgid "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"
 msgstr "Go to the incense burner to the left of the Buddha. I want to see if you can keep a lamp lit for me."
