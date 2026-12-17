@@ -274,6 +274,26 @@
 			"revision": "SOURCE_ENTRY_CHOYIN_MARKET_V1",
 			"spawn_points": 982,
 			"fingerprint": "d60f0d2991a2819f7b4d048e0468011dab6b050cf26e822b62cb53ce00e37681"
+		},
+		{
+			"revision": "SOURCE_ENTRY_TEMPLE_BELL_V1",
+			"spawn_points": 983,
+			"fingerprint": "d2c0bd8cdc8a4f992e072d96e1cf2fd544a1bbfaf50a1d083fff275b50a02cc6"
+		},
+		{
+			"revision": "SOURCE_ENTRY_XUANZHAO_V1",
+			"spawn_points": 983,
+			"fingerprint": "2bead9a3348445db6349a946575b979c52993f5f2bec8771158bb6a608bb3f29"
+		},
+		{
+			"revision": "SOURCE_ENTRY_XUANZHAO_V2",
+			"spawn_points": 983,
+			"fingerprint": "16d4e077d1e5d44e99141ae09c0735a7cdb1cf5a99744f10626f6ff182cb941d"
+		},
+		{
+			"revision": "SOURCE_ENTRY_XUANZHAO_V3",
+			"spawn_points": 984,
+			"fingerprint": "ea3e047b32427be66d4cc6db0dc84acf131fce061f419612e2cb1292560a9c47"
 		}
 	]
 }

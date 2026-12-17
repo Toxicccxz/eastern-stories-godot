@@ -555,6 +555,7 @@
 	"espada de jade púrpura": ["f", "espadas de jade púrpura"],
 	"espada de madeira": ["f", "espadas de madeira"],
 	"Espada do escudo de ferro": ["f", "", "a"],
+	"espada do fundador": ["f", ""],
 	"Espada do Mestre Celestial": ["f", "", "a"],
 	"Espada dos seis yin": ["f", "", "a"],
 	"espada fina": ["f", "espadas finas"],
@@ -1428,6 +1429,7 @@
 	"rochedo": ["m", "rochedos"],
 	"ronin": ["m", "ronins"],
 	"Ronin do Salão do Chapéu Fantasma": ["mp", "", "os"],
+	"Rong Suzhen": ["f", ""],
 	"rosa amarela": ["f", "rosas amarelas"],
 	"rosa vermelha": ["f", "rosas vermelhas"],
 	"rua": ["f", ""],
@@ -2109,5 +2111,9 @@
 	"quadro de desafios": ["m", "quadros de desafios"],
 	"peão fugido": ["m", "peões fugidos"],
 	"grades de ferro": ["fp", ""],
-	"incensário de bronze": ["m", "incensários de bronze"]
+	"incensário de bronze": ["m", "incensários de bronze"],
+	"irmã Xuanzhao": ["f", ""],
+	"Xuanzhao": ["f", ""],
+	"abadessa do Convento da Compaixão Serena": ["f", ""],
+	"conta de rosário de jade verde": ["f", "contas de rosário de jade verde"]
 }

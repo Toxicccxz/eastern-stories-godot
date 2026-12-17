@@ -208,15 +208,51 @@ func _check_market(tree: SceneTree, map: WorldMapController) -> void:
 	for kind: String in ["horse", "camel", "fence", "steelyard", "haystack", "cart", "sacks", "straw_patch", "bedroll"]:
 		_check(kind in kinds, "the market has its %s" % kind)
 	_check(kinds.count("horse") == 5 and kinds.count("camel") == 2 and kinds.count("fence") == 5, "five ponies (three in the pen, two tethered), two camels, five rails")
+	_check_livestock(view)
+	var ground := view.geometry.ground
+	_check(not ground._hoof_depth.is_empty() and ground._trodden.size()>ground._hoof_depth.size(), "indented hoof pairs are local to wider worn trails")
+	_check(view.geometry.find_children("YurtFelt", "MeshInstance3D", true, false).size()==3, "three felt roofs beyond the 东门")
 	var flagged: bool = false
 	for building: Dictionary in view.layout.get("buildings", []):
 		flagged = flagged or (building.get("hanging_flag", {}) as Dictionary).get("text", "") == "酒"
 	_check(flagged, "the 酒肆's wine flag over its door (native:guanbei/market: 挑着一面酒旗)")
 	var inn: Dictionary = _building(view.layout, [480, 128, 800, 320])
+	_check(inn.get("stepped_tiles", false) and inn.get("ballast", false) and inn.get("roof_tiles")=="thatch", "pressed straw and timber on the 酒肆")
 	_check(inn.has("door_glow") and inn.get("soot", {}).get("door", false) and _hung(inn, "straw_cape", "south") == 1 and _hung(inn, "hat", "south") == 1 and float(inn.get("patches", 0.0)) > 0.0,
 		"关北立面: the hearth's light within the 酒肆, its lintel sooted, a straw cape and a hat by the door, the mud wall mended")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"guanbei.market", Vector2(980, 790), 56.0)), "walk round the pen's south side to 卢卡's corner")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"guanbei.market", Vector2(640, 440), 48.0)), "and up to the 酒肆's door")
+
+
+func _check_livestock(view: WorldVoxelView) -> void:
+	const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
+	var horses := view.geometry.find_children("SteppePony", "Node3D", true, false)
+	var camels := view.geometry.find_children("PackCamel", "Node3D", true, false)
+	_check(horses.size()==5 and camels.size()==2, "the animals are built on the existing furnishings")
+	var tied := 0
+	var posts := view.geometry.town.hitching_posts
+	for node: Node in horses:
+		var horse := node as Livestock
+		# Compare the same instant with the visitor on either flank.
+		var left := horse._place * Vector3.LEFT
+		var right := horse._place * Vector3.RIGHT
+		horse.pose(2.0, Vector2(left.x,left.z)*VoxelMapGeometry.UNIT)
+		var turn := horse.neck.rotation.y
+		horse.pose(2.0, Vector2(right.x,right.z)*VoxelMapGeometry.UNIT)
+		_check(turn<0 and horse.neck.rotation.y>0, "the pony turns towards the visitor")
+		if not horse._rope.is_empty():
+			tied += 1
+			var strand: Transform3D = horse._rope.back().transform
+			var end := horse._place * (strand.origin - strand.basis.z*0.5)
+			_check(posts.size()==1 and end.distance_to(posts[0])<0.01, "the moving halter ends at the actual post")
+	_check(tied==2, "only the two sold ponies wear leads")
+	for node: Node in camels:
+		var camel := node as Livestock
+		var bite := 0.0
+		for beat: int in 24:
+			camel.pose(beat*0.25, Vector2.INF)
+			bite = maxf(bite,camel.jaw.rotation.x)
+		_check(bite>0.1, "a resting camel chews its cud")
 
 
 ## The 酒肆: the sunk hearth and its pot, the counter, benches, skins on the mud walls, lived in.

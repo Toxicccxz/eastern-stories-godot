@@ -26,6 +26,9 @@ var style_at: Callable
 var _covered_cells: Dictionary[Vector2i,bool] = {}
 var _covered_rects: int = 0
 var _pebble: ArrayMesh
+var _hoof_paths: Array = []
+var _trodden: Dictionary[Vector2i,float] = {}
+var _hoof_depth: Dictionary[Vector2i,PackedByteArray] = {}
 const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
 const STONE: Array[String] = ["899794", "98a29d", "a6ada3", "939e9b", "afb4aa"]
@@ -827,13 +830,16 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 	if style.has("wheel_rut"):
 		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
 		return
-	var packed := bool(style.get("packed",false))
+	var packed := bool(style.get("packed",false)) or style.has("paddock")
 	var shoulder := 0.0
 	if packed:
 		shoulder = _shoulder(cell,cells)
-		_packed_earth(cell,colors,shoulder)
-		if shoulder==1.0 and not style.get("verge",[]).is_empty():
-			_turf_edge(cell,cells,style["verge"],colors)
+		if style.has("paddock"):
+			_paddock(cell,colors,shoulder,style["paddock"])
+		else:
+			_packed_earth(cell,colors,shoulder)
+			if shoulder==1.0 and not style.get("verge",[]).is_empty():
+				_turf_edge(cell,cells,style["verge"],colors)
 	else:
 		var depth := 0.06
 		if style.get("loess",false) or style.get("limestone",false):
@@ -910,6 +916,98 @@ func _turf_edge(cell: Vector2i, cells: Dictionary[Vector2i,String], turf: Array,
 			shapes.box(parent,at+Vector3.UP*lift,outward.abs()*width+along.abs()*0.125+Vector3.UP*0.066,tint)
 			if foliage!=null and mark%6==1:
 				foliage.plant(p+outward*(offset+0.0625),0,0.22+0.045*((mark>>7)%6),float(mark%13)*0.5)
+
+
+## A dusty yard. Hooves clear a lighter strip through the earth. The straw
+## settles in little windrows along its flanks and against the walls.
+func _paddock(cell: Vector2i, colors: Array, shoulder: float, yard: Dictionary) -> void:
+	var paths: Array = yard.get("hoofprints",[])
+	if not is_same(paths,_hoof_paths):
+		_hoof_paths = paths
+		_trodden.clear()
+		_hoof_depth.clear()
+		for path: Array in paths:
+			_hoof_trail(path)
+	var chaff: Array = yard.get("chaff",[])
+	for x: int in [-4,4]:
+		for y: int in [-4,4]:
+			var at := cell+Vector2i(x,y)
+			var patch := noise.get_noise_2d(at.x,at.y)
+			var grit := noise.get_noise_2d(at.x*4.5,at.y*4.5)
+			var tread: float = _trodden.get(at,0.0)
+			var value := 0.57+0.37*patch+0.17*grit-0.26*shoulder+0.18*tread
+			var tone := clampi(roundi(value*(colors.size()-1)),0,colors.size()-1)
+			var top := 0.012*roundi(1.4*shoulder+grit*(1.0-tread))
+			if _hoof_depth.has(at):
+				_hoof_cut(at,colors,tone,top,_hoof_depth[at])
+				continue
+			var p := _point(at)+Vector3.UP*top
+			shapes.box(parent,p-Vector3.UP*0.06,Vector3(0.25,0.12,0.25),colors[tone])
+			var mark := Shapes.place_seed(at.x,at.y)
+			if mark%9==0:
+				var edge := Vector3(0.0625 if mark&16 else -0.0625,0,0.0625 if mark&32 else -0.0625)
+				var tint := clampi(tone+(1 if mark&64 else -1),0,colors.size()-1)
+				shapes.box(parent,p+edge,Vector3(0.125,0.023,0.125),colors[tint])
+			if not chaff.is_empty() and tread<0.5 and mark%1000<12+37*shoulder+33*grit:
+				var vary := Shapes.spot_rng(p,23)
+				var yaw := vary.randf_range(-1.2,0.35)
+				for i: int in vary.randi_range(2,5):
+					var straw := p+Vector3(vary.randf_range(-0.12,0.12),0.009+i*0.003,vary.randf_range(-0.12,0.12))
+					var size := Vector3(vary.randf_range(0.11,0.33),0.023,0.032)
+					shapes.tilted_box(parent,straw,size,chaff[vary.randi_range(0,chaff.size()-1)],Vector3(0,yaw+vary.randf_range(-0.6,0.6),0))
+
+
+## Each run is a polyline in map pixels. Carry the stride and the alternating
+## foot through the bends. Only clods touched by a hoof need a finer grid.
+func _hoof_trail(points: Array) -> void:
+	var stride := 7.0
+	var side := 1.0
+	for i: int in points.size()-1:
+		var a := Vector2(points[i][0],points[i][1])
+		var b := Vector2(points[i+1][0],points[i+1][1])
+		var along := a.direction_to(b)
+		var length := a.distance_to(b)
+		while stride<length:
+			var step := a+along*stride
+			var mark := Shapes.place_seed(roundi(step.x),roundi(step.y))
+			var centre := step+along.orthogonal()*side*(3.0+mark%3)
+			_stamp_hoof(centre,along.rotated((mark%11-5)*0.04),mark%7!=0)
+			stride += 15+(mark>>4)%6
+			side = -side
+		stride -= length
+
+
+func _stamp_hoof(centre: Vector2, toe: Vector2, deep: bool) -> void:
+	var origin := Vector2i((centre/8.0).floor())*8+Vector2i(4,4)
+	for y: int in range(-4,5):
+		for x: int in range(-4,5):
+			var at := origin+Vector2i(x,y)*8
+			var delta := Vector2(at)-centre
+			var distance := delta.length()
+			if distance>=32.0:
+				continue
+			_trodden[at] = maxf(_trodden.get(at,0.0),1.0-distance/32.0)
+			if distance>10.0 or not deep:
+				continue
+			var depths := PackedByteArray()
+			depths.resize(16)
+			for j: int in 16:
+				var offset := delta+Vector2(j%4*2-3,(j>>2)*2-3)
+				var forward := offset.dot(toe)
+				var radius := offset.length()
+				if forward>=-2.6 and radius<4.1:
+					# The open heel and the softer centre take less of the weight.
+					depths[j] = 1 if radius<2.2 or forward<0.0 and absf(offset.cross(toe))<1.6 else 2
+			if depths.has(2):
+				_hoof_depth[at] = depths
+
+
+func _hoof_cut(at: Vector2i, colors: Array, tone: int, top: float, depths: PackedByteArray) -> void:
+	for j: int in 16:
+		var centre := at+Vector2i(j%4*2-3,(j>>2)*2-3)
+		var height := top-depths[j]*0.012
+		var tint := maxi(0,tone-depths[j]*2)
+		shapes.box(parent,_point(centre)+Vector3.UP*(height-0.06),Vector3(0.0625,0.12,0.0625),colors[tint])
 
 
 func _scree_stone(at: Vector3, size: Vector3, tint: String, packed: bool, shoulder: float) -> void:

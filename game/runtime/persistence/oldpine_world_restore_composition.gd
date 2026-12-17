@@ -696,12 +696,17 @@ static func _player_location_is_current(value: Values.WorldLocationSnapshot, rev
 ## into it from home or next door.
 static func _wandered_to(definition: NpcDefinition, home_zone_id: StringName, zone_id: StringName) -> bool:
 	var catalog: ContentCatalog = GameContent.catalog()
+	# A room's scripted visit may cross several zones. This grants only that
+	# NPC's exact route, never the rest of the destination map.
+	var routes: Array = catalog.call_routes(definition.definition_id)
+	if routes.has([home_zone_id, zone_id]):
+		return true
 	var talks: Array[NpcTalk] = [definition.talk()]
 	if definition.hooks() != null:
 		for mood: NpcMood in definition.hooks().moods.values():
 			if mood.talk != null:
 				talks.append(mood.talk)
-	var leaves: bool = catalog.called_over(definition.definition_id)
+	var leaves: bool = routes.has([home_zone_id, &""])
 	for talk: NpcTalk in talks:
 		leaves = leaves or talk.chat_entries().has(NpcTalk.RANDOM_MOVE) or talk.combat_chat_entries().has(NpcTalk.RANDOM_MOVE)
 	if not leaves:

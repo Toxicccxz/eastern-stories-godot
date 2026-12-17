@@ -369,6 +369,7 @@
 		"native:choyin/sandal_incense": { "kind": "skewer", "fruit": "8a5a3a", "stick": "6a4a30" },
 		"native:cloud/red_tassel": { "kind": "rope", "color": "a8322a", "color2": "7a2420" },
 		"native:cloud/blade_page": { "kind": "paper", "paper": "d8c8a0", "ink": "2a2018" },
+		"native:sanyen/jade_bead": { "kind": "jade", "jade": "68b399:gloss", "cord": "9e6048", "carving": "3d796b" },
 		"es2:d/city/npc/obj/hu-blade": {"kind": "saber", "length": 0.86, "width": 0.12, "curve": 0.16, "blade": "d8dee2:gloss", "back": "a0a8ae:gloss", "grip": "3a2a1e", "wrap": "6a4a2a", "guard": "8a6a3a", "pommel": "8a6a3a"},
 		"native:city/pickled_melon": {"kind": "tuber", "skin": "3a2a1a"},
 		"native:city/sauced_pork": {"kind": "meat", "style": "roast", "meat": "6a3420", "crust": "3a2014", "score": "a86a48"},

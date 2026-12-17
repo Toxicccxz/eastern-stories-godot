@@ -79,7 +79,10 @@ func _test_data() -> void:
 	for id: StringName in ON_DUTY + ON_DUTY_TOO:
 		expected[id] = 1
 	expected[&"native.npc.maoshan_gardener"] = 3 # 茅山 B: the 花匠 at the door of the 大殿, upstairs before and after the 北麓
-	_check(spawns == expected, "fifteen kinds, the six guards each a spawn of their own: %s" % spawns)
+	expected[&"native.npc.rong_suzhen"] = 1
+	_check(spawns == expected, "fifteen ES2 kinds, the gardeners and 容素真: %s" % spawns)
+	var guardian: NpcSpawnDefinition = catalog.spawn(&"native.temple.rong_suzhen")
+	_check(guardian != null and guardian.zone_id == &"temple.temple2" and guardian.npc_definition_id == &"native.npc.rong_suzhen", "the one 容素真 starts at the sword in the rear hall")
 	for id: StringName in ON_DUTY:
 		var spawn: NpcSpawnDefinition = catalog.spawn(StringName("temple.grounds.road2." + String(id).get_slice(".", 2)))
 		_check(spawn.drawn and spawn.draw_group == &"temple.road2.guard_taoist" and spawn.legacy_source_room_path == "d/temple/road2.c", "%s: drawn with its two others" % id)

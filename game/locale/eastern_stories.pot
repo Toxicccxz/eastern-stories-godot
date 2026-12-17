@@ -557,6 +557,8 @@ msgstr ""
 #. native.npc.zhong_momo gender
 #. native.npc.lan_child gender
 #. native.npc.lan_sweeper gender
+#. native.npc.xuanzhao gender
+#. native.npc.rong_suzhen gender
 #. native.npc.choyin_yao gender
 #. native.npc.choyin_dye gender
 #. native.npc.choyin_sewing gender
@@ -4096,6 +4098,10 @@ msgstr ""
 msgid "大松树上"
 msgstr ""
 
+#: scenes/world/sanyen/back_temple_house.tscn
+msgid "香炉 · 上香"
+msgstr ""
+
 #. es2:d/sanyen/temple short
 #: scenes/world/sanyen/hall_house.tscn data/sanyen/rooms.json data/sanyen/voxel/grounds.json
 msgid "大雄宝殿"
@@ -4227,13 +4233,14 @@ msgstr ""
 #. common.npc.bonze.master family.name
 #. sanyen place
 #. sanyen name
+#. region.sanyen_incense region
 #. faction.sanyen title
 #. snow.npc.herbalist inquiry topic
 #. cloud.npc.monk inquiry topic
 #. cloud.npc.monk_guard inquiry topic
 #. fanfang.npc.lama_master inquiry topic
 #. native.npc.indian_monk inquiry topic
-#: scenes/world/sanyen/sunhill_mountain.tscn data/common/atlas.json data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_sanyen.json data/snow/npcs.json data/cloud/npcs.json data/sanyen/world.json data/fanfang/npcs.json data/latemoon/voxel/hills.json data/sanyen/voxel/grounds.json data/sanyen/voxel/mountain.json
+#: scenes/world/sanyen/sunhill_mountain.tscn data/common/atlas.json data/common/families.json data/common/npcs.json data/story/factions.json data/story/region_sanyen_incense.json data/story/faction_sanyen.json data/snow/npcs.json data/cloud/npcs.json data/sanyen/world.json data/fanfang/npcs.json data/latemoon/voxel/hills.json data/sanyen/voxel/grounds.json data/sanyen/voxel/mountain.json
 msgid "山烟寺"
 msgstr ""
 
@@ -4625,6 +4632,14 @@ msgstr ""
 #. es2:d/temple/temple1 short
 #: scenes/world/temple/temple1_house.tscn data/temple/rooms.json
 msgid "灵心观大殿"
+msgstr ""
+
+#: scenes/world/temple/temple2_house.tscn
+msgid "祖师剑 · 叩剑"
+msgstr ""
+
+#: scenes/world/temple/temple_grounds.tscn
+msgid "水井 · 探井"
 msgstr ""
 
 #. es2:d/temple/road1 short
@@ -5057,12 +5072,13 @@ msgstr ""
 
 #. name
 #. ending cards.title
+#. region.temple_bell region
 #. faction.maoshan region
 #. goathill.npc.bandit_hwang inquiry topic
 #. temple name
 #. city.npc.shangshu.qing_chen inquiry topic
 #. native.npc.huo_zheng inquiry topic
-#: scenes/world/waterfog/waterfog_terrace.tscn data/common/atlas.json data/story/epilogue.json data/story/faction_maoshan.json data/goathill/npcs.json data/temple/world.json data/city/npcs.json data/niling/npcs.json
+#: scenes/world/waterfog/waterfog_terrace.tscn data/common/atlas.json data/story/epilogue.json data/story/region_temple_bell.json data/story/faction_maoshan.json data/goathill/npcs.json data/temple/world.json data/city/npcs.json data/niling/npcs.json
 msgid "茅山"
 msgstr ""
 
@@ -7411,8 +7427,14 @@ msgstr ""
 msgid "$N对著地上的$n喃喃地念了几句咒语，$n抽搐了几下竟站了起来！"
 msgstr ""
 
-#: core/specials/astral_vision_spell.gd
+#. common.npc.taoist.taolord inquiry topic
+#. native.npc.rong_suzhen inquiry topic
+#: core/specials/astral_vision_spell.gd data/common/npcs.json data/native/npcs.json
 msgid "阴阳眼"
+msgstr ""
+
+#: core/specials/astral_vision_spell.gd
+msgid "你默运收眼诀，眼前的阴影渐渐散去。"
 msgstr ""
 
 #: core/specials/astral_vision_spell.gd
@@ -7436,7 +7458,7 @@ msgstr ""
 msgid "「回锋」"
 msgstr ""
 
-#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/spread_perform.gd core/specials/untie_perform.gd core/specials/wait_tide_perform.gd
+#: core/specials/backstroke_perform.gd core/specials/longpavilion_perform.gd core/specials/perform_service.gd core/specials/powerfocus_perform.gd core/specials/rainpress_perform.gd core/specials/rest_cloud_perform.gd core/specials/spread_perform.gd core/specials/untie_perform.gd core/specials/wait_tide_perform.gd
 msgid "你所使用的外功中没有这种功能。"
 msgstr ""
 
@@ -7775,6 +7797,26 @@ msgstr ""
 msgid "但是什麽也没有发生。"
 msgstr ""
 
+#: core/specials/linger_cloud_perform.gd
+msgid "「留云」"
+msgstr ""
+
+#: core/specials/linger_cloud_perform.gd
+msgid "「留云」只能对战斗中的对手使用。"
+msgstr ""
+
+#: core/specials/linger_cloud_perform.gd
+msgid "你的内力不够，使不出「留云」。"
+msgstr ""
+
+#: core/specials/linger_cloud_perform.gd
+msgid "$N使一招「留云」，杖头在半空略停一停，斜斜拂向$n的手腕。"
+msgstr ""
+
+#: core/specials/linger_cloud_perform.gd
+msgid "$N把杖收回臂弯，一口气绵绵不绝。"
+msgstr ""
+
 #: core/specials/lonelylamp_perform.gd
 msgid "「孤灯照人眠」"
 msgstr ""
@@ -7900,6 +7942,31 @@ msgstr ""
 #. hover of 使出「听雨」 or 「夜雨」 (the same move): {force} the internal power one thrust takes.
 #: core/specials/rainpress_perform.gd
 msgid "用 {force} 点内力出一剑逼对方接招：对方闪开或架住，就露出空子（下一招更难躲开、架住），你这回合多一拍；打中了就只是这一剑"
+msgstr ""
+
+#: core/specials/rest_cloud_perform.gd
+msgid "「息云」"
+msgstr ""
+
+#: core/specials/rest_cloud_perform.gd
+msgid "「息云」只能对战斗中的对手使用。"
+msgstr ""
+
+#: core/specials/rest_cloud_perform.gd
+msgid "你的内力不够，使不出「息云」。"
+msgstr ""
+
+#: core/specials/rest_cloud_perform.gd
+msgid "$N使一招「息云」，杖头贴地掠过，挑向$n的手腕。"
+msgstr ""
+
+#: core/specials/rest_cloud_perform.gd
+msgid "$N顺势收杖，杖尾轻轻一点地，气息便匀了。"
+msgstr ""
+
+#. {force} is the cost of one blow, {kee} the most vitality it can restore.
+#: core/specials/rest_cloud_perform.gd
+msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。"
 msgstr ""
 
 #: core/specials/saveme_spell.gd
@@ -9070,7 +9137,7 @@ msgstr ""
 
 #. hover of 施法「阴阳眼」 (astral_vision.c): ghosts can be seen for as many seconds as the player's effective 基本咒文; {mana} mana and {sen} sen.
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）"
+msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神"
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
@@ -13470,7 +13537,7 @@ msgid "施展「游识神通」：去到一个你见过的人身边，可以跨�
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
-msgid "施展「阴阳眼」：看得见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。"
+msgid "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
@@ -17003,7 +17070,8 @@ msgid "$N使出一招「游龙穿云」，$w一挺撞向$n$l！"
 msgstr ""
 
 #. cloudstaff name
-#: data/common/skills.json
+#. native.npc.xuanzhao inquiry topic
+#: data/common/skills.json data/native/npcs.json
 msgid "流云杖法"
 msgstr ""
 
@@ -22377,6 +22445,7 @@ msgstr ""
 
 #. common.npc.taoist.taolord name
 #. city.npc.shangshu.gardener inquiry topic
+#. native.npc.rong_suzhen inquiry topic
 #. native.npc.lin_ji_lake name
 #. native.npc.assembly_lin_ji name
 #. native.npc.maoshan_gardener inquiry topic
@@ -22401,6 +22470,112 @@ msgstr ""
 #. common.npc.taoist.taolord family.title
 #: data/common/npcs.json
 msgid "天师"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "两夜，两只眼，往后看得见什么，自己作主。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/common/npcs.json data/native/npcs.json
+msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "你师叔教了你几夜？"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.emote
+#: data/common/npcs.json
+msgid "听你答了个「三」字，慢慢抬起头。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "奇怪。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.emote
+#: data/common/npcs.json
+msgid "金色的那只眼睛在你脸上停了片刻。你忙道：「弟子资质愚钝……」"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "这门法子是贫道同她一起创的。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.emote
+#: data/common/npcs.json
+msgid "将手里的符纸慢慢折好。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "只有两夜。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.emote
+#: data/common/npcs.json
+msgid "听你答了个「两」字，点点头。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "当年我收了眼，还回头看了一回。你比为师沉得住气。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "你师叔还在等你。她不打发你回来，我不问。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "收得了眼，还得认得人。回天井西北的井边去。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "后殿那把剑，夜里才有回声。若已叩过，去天井西北的井边。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "师妹在后殿。问她「莫回头」。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "能看见了？那就该学学怎么不看了。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "去后殿找你容师叔，问她「莫回头」。她若问我当年回过几次头……"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.emote
+#: data/common/npcs.json
+msgid "轻咳了一声。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
+#: data/common/npcs.json
+msgid "你只说不知道。"
+msgstr ""
+
+#. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
+#: data/common/npcs.json
+msgid "阴阳眼能见鬼。活人心里藏了什么，贫道就瞧不见了。"
 msgstr ""
 
 #. common.npc.taoist.taolord inquiry topic
@@ -24261,6 +24436,59 @@ msgstr ""
 #. common.npc.bonze.master accept_fight.say
 #: data/common/npcs.json
 msgid "施主既然身负绝艺，老衲佩服便是，也不必较量了。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry topic
+#: data/common/npcs.json
+msgid "守灯"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.say
+#: data/common/npcs.json
+msgid "我替你师伯挡过七回风，回回都误了自己的灯。你比为师强。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.say
+#: data/common/npcs.json
+msgid "你师伯从小到大，没在佛前说过一句妄语。往后问话，我也得挑地方了。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.say
+#. sanyen.back_temple.incense act.acts.steps.say
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#: data/common/npcs.json data/sanyen/world.json data/native/npcs.json
+msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.say
+#: data/common/npcs.json
+msgid "后殿那扇门，风再大也得留着。去左首的香炉旁，替你师伯守一回。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.say
+#: data/common/npcs.json
+msgid "七回。她那盏在风口，我起身替她挡风，自己这一盏便灭了。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.emote
+#: data/common/npcs.json
+msgid "将菩提禅杖横在膝头，六只铜环一齐滑到一边。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.say
+#: data/common/npcs.json
+msgid "你想问我，何不关门？"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.say
+#: data/common/npcs.json
+msgid "夜里同你师伯独处一室，门得开着。这话是她当年亲口教我的。"
+msgstr ""
+
+#. common.npc.bonze.master inquiry.守灯.rules.lines.say
+#: data/common/npcs.json
+msgid "去吧。后殿左首的香炉旁，替她守一回。"
 msgstr ""
 
 #. common.npc.bonze.master inquiry topic
@@ -30616,6 +30844,16 @@ msgstr ""
 
 #. ending cards.lines.text
 #: data/story/epilogue.json
+msgid "山烟寺后殿廊下，风吹了一夜，灯没灭。玄智方丈后来也学会了那一收。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
+msgid "静慈庵每年送一匣香来山烟寺。匣底另搁着一炷，没写给谁。"
+msgstr ""
+
+#. ending cards.lines.text
+#: data/story/epilogue.json
 msgid "日照山的流云轩里，多了一个独眼的头陀。被鬼卒抓伤的人抬上山来，他一掌按下去，寒气冒成一缕白烟。"
 msgstr ""
 
@@ -32711,6 +32949,128 @@ msgstr ""
 msgid "台风夜里送静回了鬼笠馆，收下一张油纸"
 msgstr ""
 
+#. region.temple_bell title
+#. native.npc.rong_suzhen inquiry topic
+#: data/story/region_temple_bell.json data/native/npcs.json
+msgid "莫回头"
+msgstr ""
+
+#. region.temple_bell summary
+#: data/story/region_temple_bell.json
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。林忌让你去后殿找他师妹，学一门收眼的功夫。"
+msgstr ""
+
+#. region.temple_bell/aunt objective
+#: data/story/region_temple_bell.json
+msgid "到灵心观后殿，向容素真打听「莫回头」。"
+msgstr ""
+
+#. region.temple_bell/aunt text
+#: data/story/region_temple_bell.json
+msgid "林忌只肯教你开眼，收眼的法子要问他师妹。"
+msgstr ""
+
+#. region.temple_bell/sword objective
+#: data/story/region_temple_bell.json
+msgid "入夜叩后殿的祖师剑。白天叩剑可以等到入夜。"
+msgstr ""
+
+#. region.temple_bell/sword text
+#: data/story/region_temple_bell.json
+msgid "容师叔说，死人最会学活人的声音。"
+msgstr ""
+
+#. region.temple_bell/voices objective
+#: data/story/region_temple_bell.json
+msgid "从后殿往南到天井西北角。夜里到水井旁，启用茅山道术，施展「阴阳眼」后探井。"
+msgstr ""
+
+#. region.temple_bell/voices text
+#: data/story/region_temple_bell.json
+msgid "红门一开，回廊上多了一双脚步。"
+msgstr ""
+
+#. region.temple_bell/alone objective
+#: data/story/region_temple_bell.json
+msgid "第二夜再到后殿叩剑。这一回，师叔不陪你走了。"
+msgstr ""
+
+#. region.temple_bell/alone text
+#: data/story/region_temple_bell.json
+msgid "三声唤你都没回头。井里却有个你，回回都应了。"
+msgstr ""
+
+#. region.temple_bell/spell objective
+#: data/story/region_temple_bell.json
+msgid "独自走到天井西北的水井旁，入夜开阴阳眼，再探井。"
+msgstr ""
+
+#. region.temple_bell/spell text
+#: data/story/region_temple_bell.json
+msgid "容素真教你认出水里哪一双眼睛是自己的。"
+msgstr ""
+
+#. region.temple_bell/clear objective
+#: data/story/region_temple_bell.json
+msgid "阴阳眼开着时，再施一次便能收眼。收眼后趁夜探井，看看谁还在。"
+msgstr ""
+
+#. region.temple_bell/clear text
+#: data/story/region_temple_bell.json
+msgid "学会「收眼诀」。再施阴阳眼可提前收术，不另耗法力和神。"
+msgstr ""
+
+#. region.temple_bell/answer objective
+#: data/story/region_temple_bell.json
+msgid "夜里再探一次井，答容素真的话。"
+msgstr ""
+
+#. region.temple_bell/answer/bow text
+#: data/story/region_temple_bell.json
+msgid "你垂目行了礼。师叔替你整好衣领，放你回去了。"
+msgstr ""
+
+#. region.temple_bell/answer/look text
+#: data/story/region_temple_bell.json
+msgid "你回了头。她要你下一夜直接来井边。"
+msgstr ""
+
+#. region.temple_bell/promise objective
+#: data/story/region_temple_bell.json
+msgid "若应了师叔的邀约，入夜到天井探井。白天可在井边等到夜里。"
+msgstr ""
+
+#. region.temple_bell/promise text
+#: data/story/region_temple_bell.json
+msgid "容素真说，第三夜是她自己添的。"
+msgstr ""
+
+#. region.temple_bell/report objective
+#. region.temple_bell/report_third objective
+#: data/story/region_temple_bell.json
+msgid "回灵心观大殿，向林忌再问「阴阳眼」。"
+msgstr ""
+
+#. region.temple_bell/report text
+#: data/story/region_temple_bell.json
+msgid "你垂目叫了声师叔。林忌却说，当年他自己回过一次头。"
+msgstr ""
+
+#. region.temple_bell/report reward.deed
+#: data/story/region_temple_bell.json
+msgid "走过灵心观的两夜，学会收眼诀，向容素真守礼作别"
+msgstr ""
+
+#. region.temple_bell/report_third text
+#: data/story/region_temple_bell.json
+msgid "林忌折好符纸。这门法子是他和师妹同创的，只有两夜。"
+msgstr ""
+
+#. region.temple_bell/report_third reward.deed
+#: data/story/region_temple_bell.json
+msgid "学会收眼诀，在灵心观井边听见了第三夜的铃"
+msgstr ""
+
 #. region.cliff_night title
 #: data/story/region_cliff_hut.json
 msgid "崖上那一夜"
@@ -32839,6 +33199,82 @@ msgstr ""
 #. region.taolin_ink/answer/leave reward.deed
 #: data/story/region_taolin_ink.json
 msgid "在顾停云的草堂里研了一夜的墨，取回一幅「回锋」"
+msgstr ""
+
+#. region.sanyen_incense title
+#. native.npc.xuanzhao inquiry topic
+#: data/story/region_sanyen_incense.json data/native/npcs.json
+msgid "一炷香"
+msgstr ""
+
+#. region.sanyen_incense summary
+#: data/story/region_sanyen_incense.json
+msgid "一盏灯，九只环。玄照师太要你先问明白，师父当年是怎么守灯的。"
+msgstr ""
+
+#. region.sanyen_incense/lamp objective
+#: data/story/region_sanyen_incense.json
+msgid "到山烟寺大雄宝殿，向玄智打听「守灯」。"
+msgstr ""
+
+#. region.sanyen_incense/lamp text
+#: data/story/region_sanyen_incense.json
+msgid "玄照不急着教杖，先问你师父当年灭了几回灯。"
+msgstr ""
+
+#. region.sanyen_incense/wind objective
+#: data/story/region_sanyen_incense.json
+msgid "回后殿，在药师佛左侧的香炉上香，替玄照守灯。"
+msgstr ""
+
+#. region.sanyen_incense/wind text
+#: data/story/region_sanyen_incense.json
+msgid "玄智替师姐挡了七回风。师姐教过他，夜里两人守灯，门得开着。"
+msgstr ""
+
+#. region.sanyen_incense/invite objective
+#: data/story/region_sanyen_incense.json
+msgid "向后殿的玄照师太打听「一炷香」。"
+msgstr ""
+
+#. region.sanyen_incense/invite text
+#: data/story/region_sanyen_incense.json
+msgid "你退到廊下替她挡风，守住了灯，也留着门。"
+msgstr ""
+
+#. region.sanyen_incense/listen objective
+#: data/story/region_sanyen_incense.json
+msgid "入夜到山烟寺后殿，在药师佛左侧的香炉上香，听玄照试杖。"
+msgstr ""
+
+#. region.sanyen_incense/listen text
+#: data/story/region_sanyen_incense.json
+msgid "师伯说你落空还要追。她的锡杖上挂着九只铜环。"
+msgstr ""
+
+#. region.sanyen_incense/answer objective
+#: data/story/region_sanyen_incense.json
+msgid "夜里再到香炉旁，把杖还给玄照，答她最后一问。"
+msgstr ""
+
+#. region.sanyen_incense/answer/leave text
+#: data/story/region_sanyen_incense.json
+msgid "你在廊下守灯，学会「息云」。清晨玄智来接师姐，才知道那七回，她都记得。"
+msgstr ""
+
+#. region.sanyen_incense/answer/leave reward.deed
+#: data/story/region_sanyen_incense.json
+msgid "在药师佛前听出一环不响，学会了「息云」"
+msgstr ""
+
+#. region.sanyen_incense/answer/stay text
+#: data/story/region_sanyen_incense.json
+msgid "你学会「留云」。晨钟前，玄照当着玄智的面认下了那一声。她约你入夜再到左炉。"
+msgstr ""
+
+#. region.sanyen_incense/answer/stay reward.deed
+#: data/story/region_sanyen_incense.json
+msgid "同玄照守完一炷香，学会了「留云」"
 msgstr ""
 
 #. region.biaoju_escort title
@@ -40685,7 +41121,8 @@ msgstr ""
 #. es2:d/latemoon/park/npc/obj/guihua combined.base_unit
 #. es2:d/choyin/obj/tablet unit
 #. es2:d/choyin/obj/tablet combined.base_unit
-#: data/latemoon/items.json data/choyin/items.json
+#. native:sanyen/jade_bead unit
+#: data/latemoon/items.json data/choyin/items.json data/native/items.json
 msgid "粒"
 msgstr ""
 
@@ -47896,6 +48333,436 @@ msgid ""
 "的下方摆著一张覆著红布的桌子, 桌上整齐地放著茅山的镇教秘籍。\n"
 msgstr ""
 
+#. temple.temple2.sword name
+#: data/temple/world.json
+msgid "祖师剑"
+msgstr ""
+
+#. temple.temple2.sword act.verb
+#: data/temple/world.json
+msgid "叩剑"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"剑下落着一缕白丝，像是拂尘上掉下来的。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"祖师剑映着你自己的眼睛。夜里收了阴阳眼，再去天井探井。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"剑上只映出你一张脸。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.say
+#: data/temple/world.json
+msgid "今晚你自己走。到了井边再开眼，瞧清水里哪双眼睛是你的。"
+msgstr ""
+
+#. temple.temple2.sword act.acts.ask
+#: data/temple/world.json
+msgid "要在后殿等到入夜吗？"
+msgstr ""
+
+#. temple.temple2.sword act.acts.choice
+#. temple.inneryard.well act.acts.choice
+#. sanyen.back_temple.incense act.acts.choice
+#: data/temple/world.json data/sanyen/world.json
+msgid "等到入夜"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"指节才叩了一下剑鞘，门外便应了两下。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.say
+#: data/temple/world.json
+msgid "我随你走。过了这道红门，谁叫你都别应，也别回头。"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.say
+#: data/temple/world.json
+msgid "往南到天井，西北角有口井。到井边再开阴阳眼，俯身探井。"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"她在你身后系紧了铃绳。出门时，你听见了第三个人的脚步。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"师叔在此守剑。先向她问明白「莫回头」的规矩。\n"
+msgstr ""
+
+#. temple.temple2.sword act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"张天师像下横着一柄旧剑，左右两列牌位，一尘不染。\n"
+msgstr ""
+
+#. temple.inneryard.well name
+#. canyon.camp2.well name
+#: data/temple/world.json data/canyon/world.json
+msgid "水井"
+msgstr ""
+
+#. temple.inneryard.well act.verb
+#: data/temple/world.json
+msgid "探井"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"井水很静。你走开两步，身后才响了一声铃。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"水面上一张脸，一双眼睛。你向它点了点头。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎着铃，像是刚从水面上走过来。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"你问：「师叔，今夜练什么？」\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "你倒是勤勉。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"她将铜铃举到耳畔，轻轻摇了一下。没有声音。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "你师父当年学这一课，只用了两夜。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"「那弟子……」\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "第三夜，是我自己添的。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"她把红绳绕过你的指节。你们两个人的手一同垂下去，水里的那双手却迟迟没有松开。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"「师叔，井底那双眼睛……是谁的？」\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "天亮了，他若问你学了几夜，照实说。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"天色泛白。她已走远，铃声却第一次响了，就在你掌心里。回大殿再问林忌「阴阳眼」。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.ask
+#: data/temple/world.json
+msgid "要在井边等到入夜吗？"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "怎么，还不敢回头？"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"「师叔说过，身后有人唤我，不可回头。」\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "阴阳眼已经收了。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"「弟子知道。」\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "那你现在怕的，又是什么？"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.text
+#: data/temple/world.json
+msgid "你明知身后是谁。这一回，你怎么答？"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.text
+#. temple.inneryard.well act.acts.steps.choose.options.choice
+#: data/temple/world.json
+msgid "垂目行礼，称一声师叔"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"你朝水里的倒影规规矩矩行了一礼。她替你整了整衣领。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.say
+#: data/temple/world.json
+msgid "好师侄。回去告诉你师父，两夜，刚刚好。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"晨雾散尽，井沿上多了一道拂尘扫过的痕迹。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.confirm
+#: data/temple/world.json
+msgid "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.text
+#. temple.inneryard.well act.acts.steps.choose.options.choice
+#: data/temple/world.json
+msgid "转过身去，看着她的眼睛"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"你转过身。那一点淡金近得让你看清，里面也有一个你。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.say
+#: data/temple/world.json
+msgid "你师父当年回头时，看的可不是我的眼睛。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"你要问他看了什么，她已把铃贴上你的唇。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.say
+#: data/temple/world.json
+msgid "下一夜，到井边来。别叩剑。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"你收了眼。水底那些仰着的脸都不见了，偏偏还有一个人。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"她俯在井沿上，乌发落进水里。你没回头，水面上却清清楚楚多了一圈涟漪。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "再往井里看一眼。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"满井都是眼睛。你眨了眨眼，只有一双跟着合上。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "认准这一双。念到开眼诀的末字，收住气，倒转来念。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "这就叫「收眼诀」。眼还开着时，再施一次阴阳眼，就能收回来，不费法力和神。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.say
+#: data/temple/world.json
+msgid "等鬼影都散了，你再探一次井。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"下一夜，先回后殿叩祖师剑。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.text
+#: data/temple/world.json
+msgid "刚走出红门，身后响起林忌的声音：「徒儿，回来，剑还没入鞘。」"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.text
+#: data/temple/world.json
+msgid "回头行礼"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"那剑分明在鞘里。你一回头，井水便黑了。定定神，重新探井。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.text
+#: data/temple/world.json
+msgid "照旧往前走"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.text
+#: data/temple/world.json
+msgid "廊柱后传来熟悉的扫帚声。玄和喘着气喊：「师兄，等我一等！」"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.text
+#: data/temple/world.json
+msgid "不应声，数着自己的脚步"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.text
+#: data/temple/world.json
+msgid "井里倒映出一只红绳铜铃。师叔在你耳边说：「成了。回头瞧瞧我。」"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.text
+#: data/temple/world.json
+msgid "向师叔回礼"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"你刚转过脸，冰凉的井水已沾上鼻尖。耳边传来一声轻叹。再探井试试。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.text
+#: data/temple/world.json
+msgid "只看井水，不回头"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"水里那个你却回过三次头。这一回，正仰着脸朝你笑。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/temple/world.json
+msgid "他应了三声，你一声也没应。头一夜，算你过了。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.say
+#: data/temple/world.json
+msgid "明晚再叩剑。回廊那一程，你自己走。"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"鸡声一响，水里那张脸才肯闭上眼睛。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.text
+#: data/temple/world.json
+msgid "答他一声"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.choose.options.steps.choose.options.steps.line
+#: data/temple/world.json
+msgid ""
+"井底也有人答了一声。那声音和你一模一样。沉住气，再探一次井。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"后殿的祖师剑还没响。入夜先去叩剑。\n"
+msgstr ""
+
+#. temple.inneryard.well act.acts.steps.line
+#: data/temple/world.json
+msgid ""
+"青苔沿着井壁一直爬到水面。\n"
+msgstr ""
+
 #. temple.square.door name
 #. temple.corridor5.door name
 #: data/temple/world.json
@@ -51666,6 +52533,507 @@ msgstr ""
 #: data/sanyen/world.json
 msgid ""
 "一个竹藤编成的蒸笼, 阵阵的香味使你想打开来瞧一瞧。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense name
+#. niling.yard.landmark.burner name
+#: data/sanyen/world.json data/niling/world.json
+msgid "香炉"
+msgstr ""
+
+#. sanyen.back_temple.incense act.verb
+#. city.huguo.offer act.verb
+#. native.npc.city_greeter inquiry topic
+#: data/sanyen/world.json data/city/world.json data/native/npcs.json
+msgid "上香"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"灯花结了又落。你松指收杖，九环俱寂。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"殿门敞着。两只蒲团，一只在门内，一只在门外。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "这一回，门开着。你还敢像那夜一样叫我么？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你隔着门槛，轻轻唤了一声玄照。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "在。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她应得太快。你这才知道，那夜师父在廊下听见的，究竟是什么。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她拆下腕上那粒青玉珠，连一截旧丝绦搁在你手心。丝结底下，藏着一个小小的「照」字。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "往后若有人问起，只说是师伯赐的。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.ask
+#: data/sanyen/world.json
+msgid "玄照约你入夜再来。要在左炉旁等到入夜吗？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你把锡杖靠在香炉旁。她抬手拦住你。念珠滑过手背，凉凉的一颗玉珠停在你腕上。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "明早见了玄智，你说，杖是师伯教的。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"廊上有人唤了一声「师伯」。她等那串脚步声过去，才松开手。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "可这一声，我今晚不想再听。你若留下，唤我一声玄照。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.text
+#: data/sanyen/world.json
+msgid "香灰将落，她还在等。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#. sanyen.back_temple.incense act.acts.steps.choose.options.choice
+#: data/sanyen/world.json
+msgid "合掌辞过师伯，在廊下守灯"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.confirm
+#: data/sanyen/world.json
+msgid "这一守便到天明。两条路所传杖法同效，往后相见，说的话却不同。要这样选吗？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你合掌叫了一声师伯。她将手里的灯交给你，替你挡了挡门外的风。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "站在风口，才知道手稳不稳。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你在廊下走完一遍流云杖。风过三回，灯芯上结出一朵灯花。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "这一收，叫「息云」。下回见你师父，替我问问他，那盏灯可还在。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#. sanyen.back_temple.incense act.acts.steps.choose.options.choice
+#: data/sanyen/world.json
+msgid "轻唤玄照，留下陪她守完这炷香"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"风从门缝灌进来。你正要去廊下，她越过你的肩，亲手落了门闩。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "那年我教你师父的规矩，你也听过了。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你点了点头。她望着你，手还搭在门闩上。良久，才转过身来。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你叫了她的名字。她手里的念珠，头一回拨过了两颗。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "轻些。你师父隔着一座大殿，也听得出我的杖声。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她没有笑，只将你掌心翻过来，把自己的手覆上去。两个人的呼吸，一长一短，渐渐合在一处。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"最后一截香灰落了。她仍握着你的手，窗纸上只映着一盏灯。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "这一收，便叫「留云」。出了这道门，记得还叫我师伯。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"天色微明。第一遍钟还没响，廊下先响了六声铜环。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "师姐？我来接你上早课。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"殿门开着。玄智跨过门槛，又退回来，看你手里那盏灯。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "站了一夜风口？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "他护住了我的灯，自己那一盏也没灭。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"玄智拢起袖子，替你挡住廊下最后一阵风。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "这一收，为师也得向你讨教。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "师弟。那七回，我都知道。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"玄智低头剪了剪灯花。两个人都没再说话。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你惊醒时，她已披好袈裟。你掌心还攥着半串檀珠，另一半绕在她腕上。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "别动。珠子会响。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她用另一只手抽开门闩。玄智就站在门外。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "师姐，当年你教我，夜里两个人守灯，门得开着。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"他没有进来，只看着你。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "昨夜我在廊下，叫了三声师姐。里头没人应。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "后来你只叫了一声，她便答了。徒儿，你叫的是什么？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你才要开口，掌心那半串檀珠忽然收紧。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "玄照。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "……我问的是他。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "名字是我让他叫的。门，也是我闩的。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她抬眼望着玄智，声音仍和平日讲经时一样。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "师弟，你若要问戒，问我。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"第一遍钟响过。玄智背过身，将那扇门推到了底。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "为师在廊下等。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "先把你师伯的手放开。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你松了手。那串珠子却迟了一息，才从你指缝间滑走。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
+#: data/sanyen/world.json data/native/npcs.json
+msgid "入夜再到左炉来一趟。今夜不必带杖。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"玄智提着灯往大殿去了。廊上留着两双沾了晨露的脚印。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"大雄宝殿里不见玄智。等他回殿，再来还杖。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.ask
+#: data/sanyen/world.json
+msgid "日头还在。要在后殿等到入夜，再来上香吗？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你把那炷香插进左首的炉里。玄照背向你跪在蒲团上，一卷经翻到末页。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她每诵一句，指间就过一颗珠。念到末一句，珠子停了。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "我同你师父学杖那年，师父让我们各守一夜灯。他的灯灭了七次。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "我那盏，一回也没灭。他至今以为我没出过杖。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"经卷合上。她抄起身边的锡杖，往你肩头一点。你一偏身，杖尖便落了空。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"八声轻响。最后一只铜环将落未落，杖头已经递到你掌中。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.text
+#: data/sanyen/world.json
+msgid "这一杖落空了，你怎么收？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#: data/sanyen/world.json
+msgid "松指沉肘，让杖跟着呼气落下"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"一只手从你肘下托过，顺着你吐出的那口气，慢慢沉下去。第九只环贴着杖头，竟没响。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "这一口气，打中了，便给人。打空了，或让人架住了，就收回自己身上。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"她已起身，赤足站在你身侧。灯焰直直的，香灰断了半寸。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "香还剩半炷。把杖搁在炉边，我有句话问你。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#: data/sanyen/world.json
+msgid "攥紧杖尾，硬把铜环压住"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"第九响落在你掌心里，灯火一歪。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "握得越死，手上越颤。再上一炷香。下一回，留意我换气的地方。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "进来吧。你若还想学，来问我「一炷香」。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"左炉旁点着一盏小灯。玄照俯身翻经，穿堂风一过，灯焰便贴向书页。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#: data/sanyen/world.json
+msgid "替我守一会儿。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.text
+#: data/sanyen/world.json
+msgid "风越吹越紧。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#: data/sanyen/world.json
+msgid "合上殿门，拦住穿堂风"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你的手刚碰到门扇，锡杖已抵在门槛上。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "灯是护住了。你师父没告诉你，这扇门为什么得开着？"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.text
+#: data/sanyen/world.json
+msgid "退到廊下，背对她替灯挡风"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.line
+#: data/sanyen/world.json
+msgid ""
+"你一直站到那卷经翻完。身后经声早停了，她却没有叫你回头。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.choose.options.steps.say
+#: data/sanyen/world.json
+msgid "你师父当年也站在这儿。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.say
+#: data/sanyen/world.json data/native/npcs.json
+msgid "到大雄宝殿问你师父「守灯」。他若肯说，你再回来。"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"风里九环轻响。玄照正看着你的手，何不上前问她「流云杖法」？\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.line
+#: data/sanyen/world.json
+msgid ""
+"药师佛前，炉中一线清烟。\n"
 msgstr ""
 
 #. sanyen.drug_field.herbs act.verb
@@ -57175,11 +58543,6 @@ msgstr ""
 #: data/canyon/world.json
 msgid ""
 "～～～～～～～～～～～～～～～～～～～～\n"
-msgstr ""
-
-#. canyon.camp2.well name
-#: data/canyon/world.json
-msgid "水井"
 msgstr ""
 
 #. canyon.bamboo3.stone act.verb
@@ -64731,12 +66094,6 @@ msgstr ""
 msgid "铜炉"
 msgstr ""
 
-#. city.huguo.offer act.verb
-#. native.npc.city_greeter inquiry topic
-#: data/city/world.json data/native/npcs.json
-msgid "上香"
-msgstr ""
-
 #. city.huguo.offer act.acts.steps.line
 #: data/city/world.json
 msgid ""
@@ -69063,11 +70420,6 @@ msgstr ""
 #: data/niling/world.json
 msgid ""
 "四面黑幡垂地。\n"
-msgstr ""
-
-#. niling.yard.landmark.burner name
-#: data/niling/world.json
-msgid "香炉"
 msgstr ""
 
 #. niling.yard.landmark.burner long
@@ -80096,6 +81448,228 @@ msgid ""
 "狂风刮得你站不住脚，一跤摔在草里！风大不能行。\n"
 msgstr ""
 
+#. native.npc.xuanzhao name
+#: data/native/npcs.json
+msgid "玄照师太"
+msgstr ""
+
+#. native.npc.xuanzhao title
+#: data/native/npcs.json
+msgid "静慈庵住持"
+msgstr ""
+
+#. native.npc.xuanzhao long
+#: data/native/npcs.json
+msgid ""
+"玄照师太头戴五佛冠，朱金袈裟从肩头斜斜覆下。眉尾有几根银丝，眼角的细纹里不见笑意。她今年七十八，握杖的手还稳得很。殿门透进一阵风，九只铜环一声也没响。\n"
+msgstr ""
+
+#. native.npc.xuanzhao fight_deferred
+#: data/native/npcs.json
+msgid "佛前不动手。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry topic
+#. native.npc.toutuo_hall inquiry topic
+#. native.npc.toutuo_liuyun inquiry topic
+#. native.npc.liaochen_sanyen inquiry topic
+#: data/native/npcs.json
+msgid "玄智"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.玄智
+#: data/native/npcs.json
+msgid "玄智是我师弟。他守着山烟寺，我住静慈庵。每逢先师忌辰，我回来替他守几夜灯。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#: data/native/npcs.json
+msgid "那颗珠子，字得藏好。你师父的眼力好得很。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#: data/native/npcs.json
+msgid "你师父来过，问是谁把灯芯上的花剪了。我说，是个手稳的好徒弟。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
+#: data/native/npcs.json
+msgid "你唤我什么，我没听清。人前，别再说了。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#: data/native/npcs.json
+msgid "还剩半炷。入夜，把杖放回佛前左边的香炉旁。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#: data/native/npcs.json
+msgid "入夜来后殿，到佛前左边的香炉上香。只带你自己来。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.emote
+#: data/native/npcs.json
+msgid "在你腕上轻轻一搭。九环齐响。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
+#: data/native/npcs.json
+msgid "这一杖要是落了空，你还想追。玄智只教了你怎么放，没教你怎么收么？"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.lines.say
+#: data/native/npcs.json
+msgid "今夜后殿，药师佛前左首的炉子，我给你留一炷香。别惊动你师父。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#: data/native/npcs.json
+msgid "去佛前左首的香炉旁。我要看看，你能不能替我守住一盏灯。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#: data/native/npcs.json
+msgid "香是替故人上的。施主若有故人，也请上一炷。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.say
+#: data/native/npcs.json
+msgid "你看杖头，九环一齐响，那是使杖的人有话要说。若有一环不响，你便得当心。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#: data/native/npcs.json
+msgid "风从哪儿来，你已知道了。还有什么要问的？"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.emote
+#: data/native/npcs.json
+msgid "将锡杖往身旁一立，隔着杖身看你。"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.流云杖法.rules.lines.say
+#: data/native/npcs.json
+msgid "先师考我们两个，一人一盏灯，守到天亮。你师父那一盏，灭过几回？"
+msgstr ""
+
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#: data/native/npcs.json
+msgid "把流云杖的四招各练熟些，练到四十级，再来问我。"
+msgstr ""
+
+#. native.npc.rong_suzhen name
+#: data/native/npcs.json
+msgid "容素真"
+msgstr ""
+
+#. native.npc.rong_suzhen nickname
+#: data/native/npcs.json
+msgid "玉微真人"
+msgstr ""
+
+#. native.npc.rong_suzhen long
+#: data/native/npcs.json
+msgid ""
+"容素真青黑道袍上只压了几道金线云纹，玉冠下，鬓边一绺发已白。她比林忌长四岁，入门却晚。左眼一点淡金，望过来时，手中的拂尘恰好停了。\n"
+msgstr ""
+
+#. native.npc.rong_suzhen title
+#: data/native/npcs.json
+msgid "茅山派第五代门人"
+msgstr ""
+
+#. native.npc.rong_suzhen fight_deferred
+#: data/native/npcs.json
+msgid "祖师剑前，收了手再说话。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.林忌
+#: data/native/npcs.json
+msgid "我入门那年，师兄才到我肩头。论年纪，他得管我叫姐姐。论入门，我得管他叫师兄。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "那夜你问我，井底那双眼睛是谁的。你怎么就没数数，井边站了几个人？"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "好师侄。往后再听见那一声，也只管叫我师叔。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "入夜直接到井边来。别叩剑，剑响了，你师父听得见。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "我问你的话，还没答呢。夜里再探一次井。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "这回一个人去。天井西北，开了阴阳眼，再探井。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "今晚我不陪你走。入夜叩过祖师剑，自己去天井西北那口井。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "出了红门往南，天井西北有口井。到井边再开阴阳眼，探井时别回头。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "天黑了，来叩我身后这把祖师剑。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.lines.emote
+#: data/native/npcs.json
+msgid "把拂尘反过来，拿柄在你肩后轻轻一点。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.lines.say
+#: data/native/npcs.json
+msgid "夜行收魂，身后纵有至亲呼唤，也莫回头。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.lines.say
+#: data/native/npcs.json
+msgid "死人最会学活人的声音。入夜到这儿叩剑，我陪你走一遭。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.莫回头.rules.say
+#: data/native/npcs.json
+msgid "先问你师父「阴阳眼」。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.阴阳眼.rules.say
+#: data/native/npcs.json
+msgid "开眼见鬼，收眼见人。两样都能由你，才算学会了。"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.阴阳眼.rules.say
+#: data/native/npcs.json
+msgid "林忌叫你来，没教你问「莫回头」？"
+msgstr ""
+
+#. native.npc.rong_suzhen inquiry.阴阳眼.rules.say
+#: data/native/npcs.json
+msgid "去灵心观大殿，问林忌「阴阳眼」。"
+msgstr ""
+
 #. native.npc.choyin_tap name
 #: data/native/npcs.json
 msgid "酒馆伙计"
@@ -86430,13 +88004,6 @@ msgstr ""
 msgid "放在佛前了。收不收，问玄智。"
 msgstr ""
 
-#. native.npc.toutuo_hall inquiry topic
-#. native.npc.toutuo_liuyun inquiry topic
-#. native.npc.liaochen_sanyen inquiry topic
-#: data/native/npcs.json
-msgid "玄智"
-msgstr ""
-
 #. native.npc.toutuo_hall inquiry.玄智
 #: data/native/npcs.json
 msgid "他守了三十年寺规。今天让他自己说。"
@@ -90132,6 +91699,17 @@ msgid ""
 "一页发黄的刀谱，边角被火燎黑了一块。上面是春风快意刀的第八招，题着五个字：长亭送人远。底下一行小字：温氏女传，不传外姓。\n"
 msgstr ""
 
+#. native:sanyen/jade_bead name
+#: data/native/items.json
+msgid "青玉数珠"
+msgstr ""
+
+#. native:sanyen/jade_bead long
+#: data/native/items.json
+msgid ""
+"一粒青玉珠，系着一截旧丝绦。玄照腕上那串檀珠里，只有这一粒是玉的。拨开丝结，内侧藏着一个小小的「照」字。\n"
+msgstr ""
+
 #. native:choyin/sandal_incense name
 #: data/native/items.json
 msgid "檀香"
@@ -90521,6 +92099,30 @@ msgstr ""
 
 #: data/common/outlooks.json
 msgid "铁索往崖下一垂，没入石隙。东北方的青石官道，在荒山尽头转了个弯。"
+msgstr ""
+
+#. native.npc.xuanzhao.night long
+#: data/native/appearances.json
+msgid ""
+"玄照卸了冠，肩上斜披一幅素绢，赤足朝你走来。她身形修长，肩背舒展，灯下看得见颈边细细的年纹。腕间檀珠随步子一荡，她的拇指却在丝结上停了许久。\n"
+msgstr ""
+
+#. native.npc.xuanzhao.prayer long
+#: data/native/appearances.json
+msgid ""
+"玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
+msgstr ""
+
+#. native.npc.rong_suzhen.night long
+#: data/native/appearances.json
+msgid ""
+"她把小铜铃拎到耳边，偏着头，眼尾的笑纹里落了一线月光。月白素绢只在腰侧打了个结。她赤足朝你走来，发梢却朝风来的方向飘。\n"
+msgstr ""
+
+#. native.npc.rong_suzhen.well long
+#: data/native/appearances.json
+msgid ""
+"容素真一手撑着井沿，倾身向下看去。素绢在颈后结了两道细带，几缕乌发垂到水面。她没回头，井底却有一双金色的眼睛正望着你。\n"
 msgstr ""
 
 #. native.npc.livia.night long

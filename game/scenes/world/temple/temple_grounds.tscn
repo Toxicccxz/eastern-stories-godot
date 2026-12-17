@@ -93,6 +93,23 @@ mouse_filter = 2
 text = "车马行 · 靠近坐车"
 horizontal_alignment = 1
 
+[node name="InneryardWell" type="Marker2D" parent="."]
+position = Vector2(608, 1296)
+script = ExtResource("service")
+service_id = &"temple.inneryard.well"
+
+[node name="Visual" type="Polygon2D" parent="InneryardWell"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="InneryardWell"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "水井 · 探井"
+horizontal_alignment = 1
+
 [node name="Road2Label" type="Label" parent="Terrain"]
 offset_left = 568
 offset_top = 404
@@ -654,7 +671,7 @@ metadata/footprint = Vector2(16, 608)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1296)
-metadata/look = {"kind": "well"}
+metadata/look = {"kind": "well", "cups": true, "lantern": "eb8628:glow"}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
@@ -754,67 +771,67 @@ metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]
 position = Vector2(984, 1288)
-metadata/look = {"kind": "tree", "species": "broadleaf", "scale": 1.15, "variant": 3}
+metadata/look = {"kind": "tree", "species": "broadleaf", "layered": true, "colors": ["294730", "37613c", "4b7433", "678a3d", "789c36", "95aa41", "b5c558", "dfd783"], "scale": 0.79, "variant": 3}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing25" type="Node2D" parent="Furnishings"]
 position = Vector2(680, 2192)
-metadata/look = {"kind": "stone_lion"}
+metadata/look = {"kind": "stone_lion", "colors": ["a69f93", "867f74", "c7bfaa", "6d736b"]}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing26" type="Node2D" parent="Furnishings"]
 position = Vector2(920, 2192)
-metadata/look = {"kind": "stone_lion", "mirror": true}
+metadata/look = {"kind": "stone_lion", "colors": ["a69f93", "867f74", "c7bfaa", "6d736b"], "mirror": true}
 metadata/footprint = Vector2(48, 32)
 
 [node name="Furnishing27" type="Node2D" parent="Furnishings"]
 position = Vector2(592, 2192)
-metadata/look = {"kind": "column", "height": 3.6, "column": "e2ded3", "base": "c8c4b8", "band": "c9a24a", "dragon": ["cfcabd", "b8b4a8", "dedad0"]}
+metadata/look = {"kind": "column", "height": 3.6, "column": "cdc6b2", "base": "8c8878", "band": "c39541", "dragon": ["647976", "566660", "899b8c"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing28" type="Node2D" parent="Furnishings"]
 position = Vector2(1008, 2192)
-metadata/look = {"kind": "column", "height": 3.6, "column": "e2ded3", "base": "c8c4b8", "band": "c9a24a", "dragon": ["cfcabd", "b8b4a8", "dedad0"]}
+metadata/look = {"kind": "column", "height": 3.6, "column": "cdc6b2", "base": "8c8878", "band": "c39541", "dragon": ["647976", "566660", "899b8c"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing29" type="Node2D" parent="Furnishings"]
 position = Vector2(800, 2368)
-metadata/look = {"kind": "censer"}
+metadata/look = {"kind": "censer", "open_bowl": true, "trigrams": true, "colors": ["31564e", "be8546", "312c29"], "base": "777772"}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing30" type="Node2D" parent="Furnishings"]
 position = Vector2(656, 2448)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing31" type="Node2D" parent="Furnishings"]
 position = Vector2(944, 2448)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing32" type="Node2D" parent="Furnishings"]
 position = Vector2(656, 2256)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing33" type="Node2D" parent="Furnishings"]
 position = Vector2(944, 2256)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing34" type="Node2D" parent="Furnishings"]
 position = Vector2(512, 2544)
-metadata/look = {"kind": "tree", "species": "mountain_pine", "scale": 1.1, "variant": 2}
+metadata/look = {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 1.08, "variant": 2}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing35" type="Node2D" parent="Furnishings"]
 position = Vector2(1088, 2544)
-metadata/look = {"kind": "tree", "species": "mountain_pine", "scale": 1.0, "variant": 5}
+metadata/look = {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 0.96, "variant": 5}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing36" type="Node2D" parent="Furnishings"]
 position = Vector2(1088, 2160)
-metadata/look = {"kind": "tree", "species": "pine", "scale": 0.95, "variant": 1}
+metadata/look = {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 1.03, "variant": 4}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing37" type="Node2D" parent="Furnishings"]

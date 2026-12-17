@@ -45,6 +45,10 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	if data.has("rampart"):
+		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
+		Stockyard.rampart(shapes,body,w,d,height,data)
+		return
 	if data.get("gatehouse",false) and data.get("construction","brick")=="brick" and not entrances.is_empty():
 		_gatehouse(w,d,data,entrances)
 		return
@@ -1122,13 +1126,26 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 		shapes.tilted_box(front,Vector3(-gap*0.375,1.1,0.25),Vector3(gap*0.375,2.1,0.08),String(data.get("leaf","6b5038")),Vector3(0,-0.9,0))
 	var porch: String = data.get("porch","tiled")
 	if porch=="cloth":
-		# `awning`: the cloth's two stripe colours (pale, dark).
+		# Two stripes, with an optional third yarn for the woven edge.
 		var stripes: Array = data.get("awning",[])
 		if stripes.size() < 2:
 			stripes = ["c8bc94","7c8c64"]
 		for stripe: int in 10:
 			shapes.tilted_box(front,Vector3(-1.65+stripe*0.37,2.90,0.68),Vector3(0.375,0.07,1.65),String(stripes[stripe%2]),Vector3(0.13,0,0))
 			shapes.box(front,Vector3(-1.65+stripe*0.37,2.67,1.49),Vector3(0.37,0.22,0.05),String(stripes[stripe%2]))
+		if stripes.size()>2:
+			for k: int in 50:
+				var x := (k-24.5)*0.074
+				var edge := absf(k%5-2.0)
+				var dip := 0.035*(2.0-edge)
+				shapes.box(front,Vector3(x,2.55-dip,1.49),Vector3(0.075,0.094+dip*2.0,0.047),stripes[(k/5)%2])
+				shapes.box(front,Vector3(x,2.72-dip,1.521),Vector3(0.078,0.065,0.018),stripes[2])
+				shapes.box(front,Vector3(x,2.51-dip*2.0,1.49),Vector3(0.076,0.043,0.059),stripes[2])
+				if k%5==2:
+					shapes.box(front,Vector3(x,2.27,1.49),Vector3(0.057,0.209,0.059),"992419")
+					shapes.box(front,Vector3(x,2.32,1.49),Vector3(0.075,0.057,0.075),stripes[2])
+			for z: float in [0.18,1.23,1.34]:
+				shapes.tilted_box(front,Vector3(0,2.94-(z-0.68)*0.13,z),Vector3(3.69,0.023,0.058),stripes[2],Vector3(0.13,0,0))
 	elif porch=="tiled":
 		var porch_roof: Dictionary = {"roof":data.get("roof","50626a"),"roof_form":"hip","ridge":"x","rise":0.55,"eave_lift":0.18,"timber":timber}
 		if data.get("roof_tiles","")=="pan_tiles":
@@ -1284,6 +1301,11 @@ func _hanging_flag(front: Node3D, flag_data: Dictionary) -> void:
 	var pole: Node3D = _node(Vector3(side*1.45,3.35,0.1),front)
 	shapes.tilted_box(pole,Vector3(side*0.55,0.18,0.35),Vector3(0.08,0.08,1.6),"5b4433",Vector3(0.22,side*0.6,0))
 	var cloth: Node3D = _node(Vector3(side*0.95,0.1,0.75),pole,true)
+	var reach := float(flag_data.get("reach",0.0))
+	cloth.position.z += reach
+	cloth.scale *= float(flag_data.get("scale",1.0))
+	if reach>0.0:
+		shapes.box(pole,Vector3(side*0.95,0.15,0.75+reach*0.5),Vector3(0.09,0.10,reach+0.10),"593520")
 	if flag_data.get("gourd",false):
 		# 药葫芦: a physician's gourd hung from the pole on a red cord instead of a pennant.
 		shapes.box(cloth,Vector3(0,-0.16,0),Vector3(0.03,0.32,0.03),"b8412f")

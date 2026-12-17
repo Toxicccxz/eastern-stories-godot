@@ -222,7 +222,7 @@
           ["forest", 1216, 416, 1264, 464],
           ["blocked", 896, 416, 944, 464, "road2.c: 门旁立著一个石碑 — 非茅山弟子不得进入 (look: slab)", {"look": {"kind": "stele", "height": 1.9, "colors": ["d6d3c9", "e2dfd6", "b8b4a8"]}}],
           ["blocked", 544, 400, 560, 1008, "the compound's wall west of the path, on between the training hall and the rear hall", {"look": {"kind": "compound_wall", "height": 3.0}}],
-          ["blocked", 576, 1264, 640, 1328, "inneryard.c: 在西北角落里有著一口水井", {"look": {"kind": "well"}}],
+          ["blocked", 576, 1264, 640, 1328, "inneryard.c: 在西北角落里有著一口水井", {"look": {"kind": "well", "cups": true, "lantern": "eb8628:glow"}}],
           ["blocked", 544, 1232, 560, 1248, "the walkways' vermilion columns round the courtyard, its roofs on them (voxel config)", {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
           ["blocked", 1040, 1232, 1056, 1248, {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
           ["blocked", 544, 1328, 560, 1344, {"look": {"kind": "pavilion_post", "column": "a8382a", "band": "c9a24a", "bracket": "6e2a20", "height": 2.7}}],
@@ -242,19 +242,19 @@
           ["blocked", 576, 1680, 784, 1712, "inneryard.c: 种植著一些花草树木 — camellias red and white along the wall to the hall", {"look": {"kind": "camellia_bed", "flower": "c8382a"}}],
           ["blocked", 816, 1680, 1024, 1712, {"look": {"kind": "camellia_bed", "flower": "f2efe6"}}],
           ["blocked", 704, 1616, 736, 1648, "a young tree", {"look": {"kind": "tree", "species": "slender", "scale": 0.85, "variant": 1}}],
-          ["blocked", 960, 1264, 1008, 1312, "an old broad tree in the north-east corner, shading the walk", {"look": {"kind": "tree", "species": "broadleaf", "scale": 1.15, "variant": 3}}],
-          ["blocked", 656, 2176, 704, 2208, "square.c: 一对雄伟的石狮子站在庙门的两侧", {"look": {"kind": "stone_lion"}}],
-          ["blocked", 896, 2176, 944, 2208, {"look": {"kind": "stone_lion", "mirror": true}}],
-          ["blocked", 576, 2176, 608, 2208, "square.c: 狮子的两侧立著两根雕著龙纹的石柱", {"look": {"kind": "column", "height": 3.6, "column": "e2ded3", "base": "c8c4b8", "band": "c9a24a", "dragon": ["cfcabd", "b8b4a8", "dedad0"]}}],
-          ["blocked", 992, 2176, 1024, 2208, {"look": {"kind": "column", "height": 3.6, "column": "e2ded3", "base": "c8c4b8", "band": "c9a24a", "dragon": ["cfcabd", "b8b4a8", "dedad0"]}}],
-          ["blocked", 768, 2336, 832, 2400, "square.c: 广场的中央还有一个大香炉, 香炉里正冒著袅袅的香烟", {"look": {"kind": "censer"}}],
-          ["blocked", 640, 2432, 672, 2464, "stone lanterns along the way from the gate", {"look": {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}}],
-          ["blocked", 928, 2432, 960, 2464, {"look": {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}}],
-          ["blocked", 640, 2240, 672, 2272, {"look": {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}}],
-          ["blocked", 928, 2240, 960, 2272, {"look": {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}}],
-          ["blocked", 496, 2528, 528, 2560, "old pines in the square's corners", {"look": {"kind": "tree", "species": "mountain_pine", "scale": 1.1, "variant": 2}}],
-          ["blocked", 1072, 2528, 1104, 2560, {"look": {"kind": "tree", "species": "mountain_pine", "scale": 1.0, "variant": 5}}],
-          ["blocked", 1072, 2144, 1104, 2176, {"look": {"kind": "tree", "species": "pine", "scale": 0.95, "variant": 1}}],
+          ["blocked", 960, 1264, 1008, 1312, "an old broad tree in the north-east corner, shading the walk", {"look": {"kind": "tree", "species": "broadleaf", "layered": true, "colors": ["294730", "37613c", "4b7433", "678a3d", "789c36", "95aa41", "b5c558", "dfd783"], "scale": 0.79, "variant": 3}}],
+          ["blocked", 656, 2176, 704, 2208, "square.c: 一对雄伟的石狮子站在庙门的两侧", {"look": {"kind": "stone_lion", "colors": ["a69f93", "867f74", "c7bfaa", "6d736b"]}}],
+          ["blocked", 896, 2176, 944, 2208, {"look": {"kind": "stone_lion", "colors": ["a69f93", "867f74", "c7bfaa", "6d736b"], "mirror": true}}],
+          ["blocked", 576, 2176, 608, 2208, "square.c: 狮子的两侧立著两根雕著龙纹的石柱", {"look": {"kind": "column", "height": 3.6, "column": "cdc6b2", "base": "8c8878", "band": "c39541", "dragon": ["647976", "566660", "899b8c"]}}],
+          ["blocked", 992, 2176, 1024, 2208, {"look": {"kind": "column", "height": 3.6, "column": "cdc6b2", "base": "8c8878", "band": "c39541", "dragon": ["647976", "566660", "899b8c"]}}],
+          ["blocked", 768, 2336, 832, 2400, "square.c: 广场的中央还有一个大香炉, 香炉里正冒著袅袅的香烟", {"look": {"kind": "censer", "open_bowl": true, "trigrams": true, "colors": ["31564e", "be8546", "312c29"], "base": "777772"}}],
+          ["blocked", 640, 2432, 672, 2464, "stone lanterns along the way from the gate", {"look": {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}}],
+          ["blocked", 928, 2432, 960, 2464, {"look": {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}}],
+          ["blocked", 640, 2240, 672, 2272, {"look": {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}}],
+          ["blocked", 928, 2240, 960, 2272, {"look": {"kind": "stone_lantern", "colors": ["948f81", "777a73", "c4b99e"], "range": 3.7}}],
+          ["blocked", 496, 2528, 528, 2560, "old pines in the square's corners", {"look": {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 1.08, "variant": 2}}],
+          ["blocked", 1072, 2528, 1104, 2560, {"look": {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 0.96, "variant": 5}}],
+          ["blocked", 1072, 2144, 1104, 2176, {"look": {"kind": "tree", "species": "mountain_pine", "layered": true, "ties": ["c32613", "ed9f28", "a31813"], "scale": 1.03, "variant": 4}}],
           ["blocked", 672, 1008, 704, 1040, "corridor5.c: 南边就是天井, 你也许可以走过去赏赏花 — flower stands along the rear hall's wall (a tall piece: blocks, review fix P)", {"look": {"kind": "flower_stand", "size": [32, 32], "flower": "c8382a"}}],
           ["blocked", 896, 1008, 928, 1040, "blocks: nobody walks through it", {"look": {"kind": "flower_stand", "size": [32, 32], "flower": "f2efe6"}}]
         ],
@@ -382,6 +382,13 @@
             "id": "temple.square.coach",
             "at": [608, 2380],
             "text": "车马行 · 靠近坐车"
+          },
+          {
+            "node": "service",
+            "name": "InneryardWell",
+            "id": "temple.inneryard.well",
+            "at": [608, 1296],
+            "text": "水井 · 探井"
           },
           {
             "generated": "captions"
@@ -619,7 +626,9 @@
           ["blocked", "temple.temple2", ["n", 5, 0], 3.4, 1.6, {"look": {"kind": "spirit_tablets", "count": 5}}],
           ["blocked", "temple.temple2", ["n", 0, 2.4], 1.2, 1.2, "incense before the founder", {"look": {"kind": "incense_burner", "tall": true, "lit": true}}]
         ],
-        "placed": {},
+        "placed": {
+          "temple.temple2.rong_suzhen.1": ["temple.temple2", ["c", 3, -2.4]]
+        },
         "doors": {
           "temple.temple2.south": "south"
         },
@@ -642,6 +651,14 @@
         "nodes": [
           {
             "generated": "captions"
+          },
+          {
+            "node": "service",
+            "name": "Temple2Sword",
+            "id": "temple.temple2.sword",
+            "text": "祖师剑 · 叩剑",
+            "room": "temple.temple2",
+            "anchor": ["n", 0, 0.4]
           }
         ],
         "zones": [

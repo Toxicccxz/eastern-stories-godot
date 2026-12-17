@@ -64,6 +64,286 @@
 		{ "id": "temple.book_room1.out", "from_zone": "temple.book_room1", "to_zone": "temple.road2", "to_spawn": "temple.road2.book_room1_return", "legacy_room": "es2:d/temple/book_room1", "legacy_command": "out" }
 	],
 	"services": [
+		{
+			"id": "temple.temple2.sword",
+			"kind": "act",
+			"zone": "temple.temple2",
+			"name": "祖师剑",
+			"reach": 120,
+			"legacy_source": "native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。",
+			"act": {
+				"verb": "叩剑",
+				"acts": [
+					{"mark": "林忌问过几夜", "steps": [{"line": "剑下落着一缕白丝，像是拂尘上掉下来的。\n"}]},
+					{"mark": "林忌指点收眼", "when": {"any": [{"mark": "在井边叫了师叔"}, {"mark": "听了第三夜的铃"}]}, "steps": [{"line": "林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"}]},
+					{"mark": "林忌指点收眼", "when": {"not": {"cond": "maoshan.bell"}}, "steps": [{"line": "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"}]},
+					{"mark": "在井边回了头", "steps": [{"line": "「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"}]},
+					{"mark": "学了收眼诀", "steps": [{"line": "祖师剑映着你自己的眼睛。夜里收了阴阳眼，再去天井探井。\n"}]},
+					{"mark": "独走回廊", "steps": [{"line": "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"}]},
+					{
+						"mark": "过了三声唤",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"present": "native.npc.rong_suzhen",
+						"steps": [{"by": "native.npc.rong_suzhen"}, {"line": "剑上只映出你一张脸。\n"}, {"say": "今晚你自己走。到了井边再开眼，瞧清水里哪双眼睛是你的。"}, {"mark": "独走回廊"}]
+					},
+					{
+						"mark": "过了三声唤",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在后殿等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}]
+					},
+					{"mark": "叩了祖师剑", "steps": [{"line": "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"}]},
+					{
+						"mark": "容素真约了头一夜",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"present": "native.npc.rong_suzhen",
+						"steps": [
+							{"by": "native.npc.rong_suzhen"},
+							{"line": "指节才叩了一下剑鞘，门外便应了两下。\n"},
+							{"say": "我随你走。过了这道红门，谁叫你都别应，也别回头。"},
+							{"say": "往南到天井，西北角有口井。到井边再开阴阳眼，俯身探井。"},
+							{"line": "她在你身后系紧了铃绳。出门时，你听见了第三个人的脚步。\n"},
+							{"mark": "叩了祖师剑"}
+						]
+					},
+					{
+						"mark": "容素真约了头一夜",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在后殿等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}]
+					},
+					{"mark": "林忌指点收眼", "steps": [{"line": "师叔在此守剑。先向她问明白「莫回头」的规矩。\n"}]},
+					{"steps": [{"line": "张天师像下横着一柄旧剑，左右两列牌位，一尘不染。\n"}]}
+				]
+			}
+		},
+		{
+			"id": "temple.inneryard.well",
+			"kind": "act",
+			"zone": "temple.inneryard",
+			"name": "水井",
+			"reach": 96,
+			"legacy_source": "native: 茅山《莫回头》（2026-12-17，续写）· daemon/class/taoist/taolord.c 林忌、daemon/class/taoist/necromancy/astral_vision.c 阴阳眼、d/temple/temple2.c 祖师剑、corridor5.c 红漆木门、inneryard.c 西北水井。",
+			"act": {
+				"verb": "探井",
+				"acts": [
+					{"mark": "听了第三夜的铃", "steps": [{"line": "井水很静。你走开两步，身后才响了一声铃。\n"}]},
+					{"mark": "在井边叫了师叔", "steps": [{"line": "水面上一张脸，一双眼睛。你向它点了点头。\n"}]},
+					{"mark": "林忌指点收眼", "when": {"not": {"cond": "maoshan.bell"}}, "steps": [{"line": "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"}]},
+					{
+						"mark": "在井边回了头",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"comes": "native.npc.rong_suzhen", "from": "temple.temple2"},
+							{"by": "native.npc.rong_suzhen"},
+							{"line": "井沿上没有符纸，也没有替你压阵的剑。她赤着脚，拎着铃，像是刚从水面上走过来。\n", "outfit": "night"},
+							{"line": "你问：「师叔，今夜练什么？」\n", "outfit": "night"},
+							{"say": "你倒是勤勉。", "outfit": "night"},
+							{"line": "她将铜铃举到耳畔，轻轻摇了一下。没有声音。\n", "outfit": "night"},
+							{"say": "你师父当年学这一课，只用了两夜。", "outfit": "night"},
+							{"line": "「那弟子……」\n", "outfit": "night"},
+							{"say": "第三夜，是我自己添的。", "outfit": "night"},
+							{"line": "她把红绳绕过你的指节。你们两个人的手一同垂下去，水里的那双手却迟迟没有松开。\n", "outfit": "well"},
+							{"line": "「师叔，井底那双眼睛……是谁的？」\n", "outfit": "well"},
+							{"say": "天亮了，他若问你学了几夜，照实说。", "outfit": "night"},
+							{"line": "天色泛白。她已走远，铃声却第一次响了，就在你掌心里。回大殿再问林忌「阴阳眼」。\n"},
+							{"mark": "听了第三夜的铃"},
+							{"home": "native.npc.rong_suzhen"},
+							{"until_phase": ["dawn"]}
+						]
+					},
+					{
+						"mark": "在井边回了头",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在井边等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}, {"comes": "native.npc.rong_suzhen", "from": "temple.temple2"}]
+					},
+					{
+						"mark": "与容素真同照井",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"sees_ghosts": false,
+						"steps": [
+							{"comes": "native.npc.rong_suzhen", "from": "temple.temple2"},
+							{"by": "native.npc.rong_suzhen"},
+							{"say": "怎么，还不敢回头？", "outfit": "well"},
+							{"line": "「师叔说过，身后有人唤我，不可回头。」\n", "outfit": "well"},
+							{"say": "阴阳眼已经收了。", "outfit": "well"},
+							{"line": "「弟子知道。」\n", "outfit": "well"},
+							{"say": "那你现在怕的，又是什么？", "outfit": "well"},
+							{
+								"choose": {
+									"text": "你明知身后是谁。这一回，你怎么答？",
+									"options": [
+										{
+											"text": "垂目行礼，称一声师叔",
+											"steps": [{"line": "你朝水里的倒影规规矩矩行了一礼。她替你整了整衣领。\n", "outfit": "well"}, {"say": "好师侄。回去告诉你师父，两夜，刚刚好。", "outfit": "well"}, {"line": "晨雾散尽，井沿上多了一道拂尘扫过的痕迹。\n"}, {"mark": "在井边叫了师叔"}],
+											"choice": "垂目行礼，称一声师叔",
+											"confirm": "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
+										},
+										{
+											"text": "转过身去，看着她的眼睛",
+											"steps": [
+												{"line": "你转过身。那一点淡金近得让你看清，里面也有一个你。\n", "outfit": "night"},
+												{"say": "你师父当年回头时，看的可不是我的眼睛。", "outfit": "night"},
+												{"line": "你要问他看了什么，她已把铃贴上你的唇。\n", "outfit": "night"},
+												{"say": "下一夜，到井边来。别叩剑。", "outfit": "night"},
+												{"mark": "在井边回了头"}
+											],
+											"choice": "转过身去，看着她的眼睛",
+											"confirm": "收眼诀已经学会。这一答会改变往后你与师叔的往来。想好了吗？"
+										}
+									]
+								}
+							},
+							{"home": "native.npc.rong_suzhen"},
+							{"until_phase": ["dawn"]}
+						]
+					},
+					{
+						"mark": "学了收眼诀",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"sees_ghosts": false,
+						"steps": [
+							{"comes": "native.npc.rong_suzhen", "from": "temple.temple2"},
+							{"by": "native.npc.rong_suzhen"},
+							{"mark": "与容素真同照井"},
+							{"line": "你收了眼。水底那些仰着的脸都不见了，偏偏还有一个人。\n", "outfit": "well"},
+							{"line": "她俯在井沿上，乌发落进水里。你没回头，水面上却清清楚楚多了一圈涟漪。\n", "outfit": "well"},
+							{"say": "再往井里看一眼。", "outfit": "well"}
+						]
+					},
+					{"mark": "学了收眼诀", "phase": ["night", "midnight"], "sees_ghosts": true, "steps": [{"line": "眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"}]},
+					{
+						"mark": "学了收眼诀",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在井边等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}]
+					},
+					{
+						"mark": "独走回廊",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"sees_ghosts": true,
+						"present_in": {"npc": "native.npc.rong_suzhen", "zone": "temple.temple2"},
+						"steps": [
+							{"comes": "native.npc.rong_suzhen", "from": "temple.temple2"},
+							{"by": "native.npc.rong_suzhen"},
+							{"line": "满井都是眼睛。你眨了眨眼，只有一双跟着合上。\n"},
+							{"say": "认准这一双。念到开眼诀的末字，收住气，倒转来念。"},
+							{"mark": "学了收眼诀"},
+							{"say": "这就叫「收眼诀」。眼还开着时，再施一次阴阳眼，就能收回来，不费法力和神。"},
+							{"say": "等鬼影都散了，你再探一次井。"},
+							{"home": "native.npc.rong_suzhen"}
+						]
+					},
+					{"mark": "独走回廊", "phase": ["night", "midnight"], "steps": [{"line": "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"}]},
+					{
+						"mark": "独走回廊",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在井边等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}]
+					},
+					{"mark": "过了三声唤", "steps": [{"line": "下一夜，先回后殿叩祖师剑。\n"}]},
+					{
+						"mark": "叩了祖师剑",
+						"when": {"cond": "maoshan.bell"},
+						"phase": ["night", "midnight"],
+						"ghost": false,
+						"paged": true,
+						"sees_ghosts": true,
+						"present_in": {"npc": "native.npc.rong_suzhen", "zone": "temple.temple2"},
+						"steps": [
+							{
+								"choose": {
+									"text": "刚走出红门，身后响起林忌的声音：「徒儿，回来，剑还没入鞘。」",
+									"options": [
+										{"text": "回头行礼", "steps": [{"line": "那剑分明在鞘里。你一回头，井水便黑了。定定神，重新探井。\n"}]},
+										{
+											"text": "照旧往前走",
+											"steps": [
+												{
+													"choose": {
+														"text": "廊柱后传来熟悉的扫帚声。玄和喘着气喊：「师兄，等我一等！」",
+														"options": [
+															{
+																"text": "不应声，数着自己的脚步",
+																"steps": [
+																	{
+																		"choose": {
+																			"text": "井里倒映出一只红绳铜铃。师叔在你耳边说：「成了。回头瞧瞧我。」",
+																			"options": [
+																				{"text": "向师叔回礼", "steps": [{"line": "你刚转过脸，冰凉的井水已沾上鼻尖。耳边传来一声轻叹。再探井试试。\n"}]},
+																				{
+																					"text": "只看井水，不回头",
+																					"steps": [
+																						{"comes": "native.npc.rong_suzhen", "from": "temple.temple2"},
+																						{"by": "native.npc.rong_suzhen"},
+																						{"line": "水里那个你却回过三次头。这一回，正仰着脸朝你笑。\n"},
+																						{"say": "他应了三声，你一声也没应。头一夜，算你过了。"},
+																						{"say": "明晚再叩剑。回廊那一程，你自己走。"},
+																						{"line": "鸡声一响，水里那张脸才肯闭上眼睛。\n"},
+																						{"mark": "过了三声唤"},
+																						{"home": "native.npc.rong_suzhen"},
+																						{"until_phase": ["dawn"]}
+																					]
+																				}
+																			]
+																		}
+																	}
+																]
+															},
+															{"text": "答他一声", "steps": [{"line": "井底也有人答了一声。那声音和你一模一样。沉住气，再探一次井。\n"}]}
+														]
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						]
+					},
+					{"mark": "叩了祖师剑", "phase": ["night", "midnight"], "steps": [{"line": "夜里到天井西北角的水井边。启用茅山道术，施展「阴阳眼」，再探井。\n"}]},
+					{
+						"mark": "叩了祖师剑",
+						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"ghost": false,
+						"ask": "要在井边等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}]
+					},
+					{"mark": "容素真约了头一夜", "steps": [{"line": "后殿的祖师剑还没响。入夜先去叩剑。\n"}]},
+					{"steps": [{"line": "青苔沿着井壁一直爬到水面。\n"}]}
+				]
+			}
+		},
 		{ "id": "temple.square.coach", "kind": "coach", "zone": "temple.square", "name": "车马行", "reach": 96, "arrival": "temple.square.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" }
 	],
 	"doors": [

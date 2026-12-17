@@ -1242,6 +1242,67 @@ func _bare_limb(base: Vector3, axis: Vector3, length: float, thick: float, gener
 		if ambience != null:
 			ambience.sway(strip,random.randf_range(0,TAU),0.17)
 
+## Thin shelves of needles on an old mountain pine. The low boughs reach
+## sideways and the leader bends back over the trunk, leaving gaps of sky.
+func _cloud_pine(variant: int) -> void:
+	var vary := Shapes.spot_rng(root.position,variant)
+	var bark: Array[String] = ["37251f","613b29","805736","452c24"]
+	var greens: Array[String] = ["173937","22553f","3a7745","669640","9fbc50","d9d980"]
+	if not data.get("colors",[]).is_empty():
+		greens.assign(data["colors"])
+	var ribbons: Array = data.get("ties",[])
+	var turn := Basis(Vector3.UP,variant*PI+sin(variant*1.7)*0.56)
+	var spine: Array[Vector3] = [
+		Vector3.ZERO,Vector3(0.19,0.96,0.07),Vector3(-0.11,1.83,-0.08),Vector3(0.64,2.54,0.02),
+		Vector3(0.21,3.13,0.13),Vector3(0.74,3.72,-0.17),Vector3(0.39,4.38,0.06)]
+	for i: int in range(1,spine.size()):
+		spine[i] = turn*spine[i]
+		_pine_limb(spine[i-1],spine[i],0.266-0.03*i,bark,vary)
+	for i: int in 6:
+		var angle := i*TAU/6+variant
+		var toe := Vector3(cos(angle),0,sin(angle))*vary.randf_range(0.42,0.69)
+		_beam(spine[1]*0.59,toe*0.64+Vector3.UP*0.11,0.155,bark[i%4])
+		_beam(toe*0.49+Vector3.UP*0.158,toe+Vector3.UP*0.032,0.104,bark[0])
+		s.box(root,toe*0.65+Vector3.UP*0.165,Vector3(0.148,0.092,0.17),greens[mini(2,greens.size()-1)])
+	var tips: Array[Vector3] = [
+		Vector3(-1.56,2.66,0.24),Vector3(1.82,2.78,-0.12),
+		Vector3(0.73,3.25,1.06),Vector3(-0.58,3.42,-1.05),
+		Vector3(1.47,3.81,-0.59),Vector3(-0.64,3.94,0.42)]
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.17
+	crown.leafy = true
+	var pivot := Vector3.UP*2.1
+	for i: int in tips.size():
+		var start: Vector3 = spine[2+i/2]
+		var tip: Vector3 = turn*tips[i]+Vector3.UP*vary.randf_range(-0.14,0.14)
+		var side := (tip-start).cross(Vector3.UP).normalized()
+		var elbow := start.lerp(tip,0.48)+side*vary.randf_range(-0.36,0.36)+Vector3.UP*0.21
+		var wrist := elbow.lerp(tip,0.69)-Vector3.UP*0.19
+		_pine_limb(start,elbow,0.116-i*0.008,bark,vary)
+		_beam(elbow,wrist,0.112,bark[1])
+		_beam(wrist,tip,0.08,bark[0])
+		var tones: Array[String] = greens.slice(1) if i>=3 and greens.size()>3 else greens
+		crown.ellipsoid(tip-pivot,Vector3(0.82,0.264,0.61),tones,variant+i)
+		for sign_side: float in [-1.0,1.0]:
+			var fan := wrist.lerp(tip,0.45)+side*sign_side*vary.randf_range(0.48,0.77)+Vector3.UP*vary.randf_range(-0.11,0.19)
+			_beam(wrist,fan,0.065,bark[0])
+			crown.ellipsoid(fan-pivot,Vector3(0.512,0.195,0.417),tones,variant+i*7)
+		if i<4 and not ribbons.is_empty():
+			var knot := elbow.lerp(wrist,vary.randf_range(0.12,0.76))
+			var silk := Node3D.new()
+			silk.position = knot
+			root.add_child(silk)
+			var length := vary.randf_range(0.46,0.71)+0.115*i
+			var dye := String(ribbons[posmod(i+variant,ribbons.size())])
+			s.box(root,knot,Vector3(0.182,0.175,0.181),dye)
+			s.box(root,knot-Vector3.UP*0.091,Vector3(0.138,0.042,0.099),"ebb64b")
+			s.tilted_box(silk,Vector3(0.045,-length*0.5,0),Vector3(0.112,length,0.043),dye,Vector3(0,0,0.13))
+			s.tilted_box(silk,Vector3(-0.083,-length*0.32,0.042),Vector3(0.078,length*0.64,0.044),dye,Vector3(0,0,-0.35))
+			if ambience != null:
+				ambience.sway(silk,vary.randf_range(0,TAU),0.18)
+	crown.ellipsoid(spine[-1]-pivot,Vector3(1.076,0.39,0.855),greens.slice(maxi(0,greens.size()-4)),variant)
+	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
+
 ## One tree placed by hand (a ring round a clearing, a pine marked by knives): `species`,
 ## `scale`, `variant`; `marks` cuts pale slashes in its bark toward +z (epath1.c's 记号).
 func _lone_tree() -> void:
@@ -1276,6 +1337,9 @@ func _lone_tree() -> void:
 		return
 	var variant: int = int(data.get("variant",rng.randi_range(0,5)))
 	var species: String = String(data.get("species","tall_pine"))
+	if species=="mountain_pine" and data.get("layered",false):
+		_cloud_pine(variant)
+		return
 	if data.get("layered", false) and data.get("colors", []).size() == 8:
 		Boughs.new().build(root, species, variant, data["colors"], ambience, leaf_fall)
 		return
@@ -1344,6 +1408,9 @@ func _notice_post(w: float) -> void:
 ## (`roofs`: that many little houses in it, a town far below).
 func _far_ground(w: float, d: float) -> void:
 	var floor_colors: Array = _colors("colors",["3f4a2e","465233","4d5a37"])
+	if data.has("yurts"):
+		_felt_camp(w, d, floor_colors)
+		return
 	if data.get("swells", false):
 		_grass_swells(w, d, floor_colors)
 		return
@@ -1387,6 +1454,70 @@ func _far_ground(w: float, d: float) -> void:
 			continue
 		s.box(root,at+Vector3(0,size*0.9,0),Vector3(size*1.6,size*1.4,size*1.5),_pick(crowns))
 		s.box(root,at+Vector3(0,size*1.8,0),Vector3(size*0.9,size*0.8,size*0.9),_pick(crowns))
+
+
+## A glimpse of tents beyond the walkable land. Their offsets, like the
+## clearing, are local to this patch. Use the same felt, roof seams,
+## south-facing flaps and smoking crowns as the full-size yurts.
+func _felt_camp(w: float, d: float, tones: Array) -> void:
+	var circles := PackedVector3Array()
+	for look: Dictionary in data["yurts"]:
+		var offset: Array = look["offset"]
+		var radius := float(look["radius"])
+		var tent := Node3D.new()
+		tent.position = Vector3(offset[0], 0, offset[1])
+		root.add_child(tent)
+		s.merge(tent, root)
+		preload("res://presentation/voxel/props/voxel_yurt.gd").new().build(s, tent, ambience, radius, look)
+		circles.append(Vector3(offset[0], radius, offset[1]))
+
+	var local := Shapes.spot_rng(root.position, 71)
+	var geometry := root.get_parent() as VoxelMapGeometry
+	var clearing: Array = data.get("clearing", [])
+	var earth := Color(String(data.get("clearing_color", "b69760")))
+	var low := Color(String(tones[0]))
+	var sage := Color(String(tones[mini(1, tones.size() - 1)]))
+	var gold := Color(String(tones[mini(2, tones.size() - 1)]))
+	# Stagger short banks of turf across the wind. Flatten the ground under
+	# each tent and leave a broken line of trampled grass at the clearing.
+	const PITCH := 0.375
+	for row: int in ceili(d / PITCH):
+		var z := (row + 0.5) * PITCH - d * 0.5
+		var x := -w * 0.5
+		while x < w * 0.5:
+			var run := minf(PITCH * local.randi_range(1, 4), w * 0.5 - x)
+			var u := x + run * 0.5
+			x += run
+			# Exposed corners crumble and step down like the actual landmass.
+			var margin := Vector2(w, d) * 0.5 - Vector2(u, z).abs()
+			var rim := minf(margin.x, margin.y) - 0.66 * maxf(0.0, 3.7 - margin.x - margin.y)
+			rim += 0.59 * sin(1.74 * z + u * 0.84) + 0.23 * cos(3.6 * u - z * 0.88)
+			if rim < -0.1:
+				continue
+			var bank := 1.0 - smoothstep(0.0, 1.45, rim)
+			var edge := INF
+			for circle: Vector3 in circles:
+				edge = minf(edge, Vector2(u - circle.x, z - circle.z).length() - circle.y)
+			if not clearing.is_empty():
+				var dx := (u - float(clearing[0])) / (0.5 * float(clearing[2]))
+				var dz := (z - float(clearing[1]) + 0.31 * sin(u * 1.5)) / (0.5 * float(clearing[3]))
+				edge = minf(edge, Vector2(dx, dz).length() - 0.88)
+			var swell := sin(z * 1.51 - u * 0.7 + cos(u * 0.86 + z * 0.32))
+			var ripple := 0.61 * swell + 0.39 * sin(0.75 * u + z * 0.68)
+			var rise := snappedf((0.10 + 0.20 * ripple) * smoothstep(0.8, 2.6, edge) - bank * 0.33, 0.075)
+			var weight := snappedf(clampf(0.43 + 0.41 * ripple + local.randf_range(-0.12, 0.12), 0, 1), 0.125)
+			var tint := low.lerp(sage, minf(1.0, weight * 2)).lerp(gold, maxf(0.0, weight * 2 - 1))
+			if edge < local.randf_range(-0.34, 0.38):
+				tint = earth.darkened(0.035 * local.randi_range(0, 4))
+			if rim < 2.9:
+				var depth := 1.6 + 0.29 * local.randi_range(0, 3)
+				var soil := earth.darkened(0.45 + 0.065 * local.randi_range(0, 3))
+				s.box(root, Vector3(u, -0.49 - depth * 0.5, z), Vector3(run, depth, PITCH), soil.to_html(false))
+			s.box(root, Vector3(u, (rise - 0.5) * 0.5, z), Vector3(run, rise + 0.5, PITCH), tint.to_html(false))
+			if edge > 0.22 and geometry != null and geometry.foliage != null and local.randf() < 0.52 + 0.28 * swell:
+				var tuft := Vector3(u, rise, z + local.randf_range(-0.13, 0.13))
+				var kind := VoxelFoliage.PLUME if ripple > 0.04 else 0
+				geometry.foliage.plant(root.transform * tuft, kind, local.randf_range(0.58, 1.18), local.randf() * TAU)
 
 
 ## The hills beyond a grassland. A single low relief below the playable surface;

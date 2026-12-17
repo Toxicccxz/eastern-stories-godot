@@ -29,7 +29,7 @@ var _road_tables: Dictionary[StringName, RoadHappeningTable] = {}
 var _practice_spots: Dictionary[StringName, PracticeSpotDefinition] = {}
 var _door_answers: Dictionary[StringName, DoorAnswerTable] = {}
 # The NPCs a COMES step calls over (ContentCatalog.called_over()).
-var _called_over: Dictionary[StringName, bool] = {}
+var _called_over: Dictionary[StringName, Array] = {}
 ## 过场演出 B: the map of each spawn point content knows (an NPC's, an item's, a passage's arrival),
 ## built on first use (_stage_points()).
 var _stage_point_maps: Dictionary[StringName, StringName] = {}
@@ -1004,7 +1004,7 @@ func _resolve_npc_dealings() -> void:
 				_errors.append("%s.die_carries: '%s' records no master" % [origin, hooks.die_item_id])
 		if hooks != null:
 			for index: int in hooks.calls.size():
-				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition, &"", true)
+				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition, null, true)
 				if hooks.calls[index].act.moves_player():
 					_errors.append("%s.calls[%d]: a call_out moves nobody" % [origin, index])
 		var talk: NpcTalk = definition.talk()
@@ -1198,7 +1198,7 @@ func _resolve_services() -> void:
 		_services[service_id] = definition.with_map(zone.map_id)
 		if definition.act != null:
 			for act: ScriptedAct in definition.act.acts:
-				_check_act(act, "%s.act" % origin, false, true, null, zone.map_id)
+				_check_act(act, "%s.act" % origin, false, true, null, zone)
 			var stronger: StringName = definition.act.stronger_npc_id
 			if not stronger.is_empty() and (not _npcs.has(stronger) or not _zones.has(definition.act.stronger_zone_id)):
 				_errors.append("%s.act.stronger: unknown NPC '%s' or zone '%s'" % [origin, stronger, definition.act.stronger_zone_id])
@@ -1547,9 +1547,10 @@ func _check_exit_rules() -> void:
 ## greeting (`by_npc`) closes doors, attacks or gains force; a move to another map ends an
 ## act, so it is its last step. A mood it puts on is one of the NPC's (`npc`), the item an NPC
 ## wields an item and the NPC that leaves with it an NPC. (Spawn points are the scene's: the
-## map checks them.) `room_map`: the map of a room's own command (&"": the act is no room's), which
+## map checks them.) `room`: the zone of a room's own command (null: the act is no room's), which
 ## alone besides an NPC's call (`call`) may be told as a scene (`scene`; DECISIONS「房间动作当过场」).
-func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: bool = false, npc: NpcDefinition = null, room_map: StringName = &"", call: bool = false) -> void:
+func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: bool = false, npc: NpcDefinition = null, room: ZoneDefinition = null, call: bool = false) -> void:
+	var room_map: StringName = room.map_id if room != null else &""
 	_check_told(act, origin, call, room_map)
 	for entry: Array in act.ask_lines:
 		if entry[1] != null:
@@ -1606,7 +1607,13 @@ func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: b
 			npc = _npcs.get(step.npc_id, npc)
 		if step.kind == ScriptedAct.Kind.COMES:
 			acting = true
-			_called_over[step.npc_id] = true
+			if not _called_over.has(step.npc_id):
+				_called_over[step.npc_id] = []
+			# A room can call someone across more than the adjoining portal. Preserve
+			# the authored origin and destination, including calls inside choices.
+			var route: Array[StringName] = [step.zone_id, room.zone_id if room != null else &""]
+			if not _called_over[step.npc_id].has(route):
+				_called_over[step.npc_id].append(route)
 			if not _npcs.has(step.npc_id) or not _zones.has(step.zone_id):
 				_errors.append("%s.comes: unknown NPC '%s' or zone '%s'" % [origin, step.npc_id, step.zone_id])
 		if step.kind == ScriptedAct.Kind.REINCARNATE and index != act.steps.size() - 1:
@@ -1658,7 +1665,7 @@ func _check_act(act: ScriptedAct, origin: String, by_npc: bool = false, drawn: b
 						_check_condition(at + ".locked", locked[0])
 					var picked := ScriptedAct.new()
 					picked.steps = option.steps
-					_check_act(picked, at, acting, drawn, npc, room_map)
+					_check_act(picked, at, acting, drawn, npc, room)
 
 
 ## The steps a room's own scene does not take (told_problems()): the ones that wait on the player
