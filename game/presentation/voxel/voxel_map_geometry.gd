@@ -314,9 +314,14 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	# point below so their own random stream and the terrain's stay unchanged.
 	var furnishings: Node = map.get_node_or_null("Furnishings")
 	var pieces: Array[Dictionary] = []
+	woods.pillar_tops.clear()
 	if furnishings != null:
 		for node: Node in furnishings.get_children():
-			pieces.append(furnishing(node as Node2D))
+			var piece := furnishing(node as Node2D)
+			pieces.append(piece)
+			# A banyan can precede its supporting roots in the draw order.
+			if piece.get("kind") == "pillar_root":
+				woods.pillar_tops.append(point((node as Node2D).global_position, float(piece.get("height",6.0))))
 	if foliage != null and flora.has("sward"):
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
@@ -605,7 +610,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 			p.x += (boards-1)*0.25
 			size.z = 0.47
 		if style.get("style","")=="scree":
-			ground.scree(cell,p,palette,growth,style)
+			ground.scree(cell,p,palette,growth,style,cells)
 		elif style.get("style","")=="litter":
 			ground.litter(cell,p,palette,growth,style)
 		elif style.get("style","")=="bark":

@@ -25,6 +25,7 @@ var worn: float
 var palette: Array
 var ridge_top := 0.0
 var ridge_length := 0.0
+var ridge_z := 0.0
 var pendants := PackedVector3Array()
 var shoulder_tiles := PackedVector3Array()
 
@@ -55,8 +56,13 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 	var pyramid := form=="pyramid"
 	var boards := material=="bark"
 	var plates := material=="slate"
+	var straw := material=="thatch"
+	var split := plates and data.has("slates")
+	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
 	var rows := maxi(3,roundi(span.y*0.5/COURSE))
 	var depth := rows*2
+	# Long slope towards local -Z (west for a north-south ridge).
+	var peak := depth-maxi(2,roundi(depth*0.34)) if form=="saltbox" else rows
 	var hip := 0
 	if pent:
 		# A belt under the upper storey. Stop at the wall, leaving the centre open.
@@ -74,13 +80,15 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 	var seed := Shapes.place_seed(roundi(root.global_position.x*8),roundi(h*8),roundi(root.global_position.z*8))
 	var cover_tile := clay.lightened(0.20 if material=="swept_slate" else 0.225).to_html(false)+glaze
 	var reach := hip if pent else rows
-	var tiled := not boards and not plates
+	var tiled := not boards and not plates and not straw
 	var trim: bool = data.get("eave_tiles",false)
 	var wall: String = data.get("gable",timber)
 	var cover := float(data.get("overhang",0.7))
 	for j: int in depth:
 		var z := (j+0.5)*dz-span.y/2
-		var row := depth-1-j if shed else mini(j,depth-1-j)
+		var row := depth-1-j if shed or j>=peak else j
+		var run := depth if shed else (peak if j<peak else depth-peak)
+		var facing := 1.0 if shed or j>=peak else -1.0
 		for i: int in cols:
 			var x := (i+0.5)*dx-span.x/2
 			var side := mini(i,cols-1-i)
@@ -90,18 +98,31 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 			var course := side if flank else row
 			if pent and course>=hip:
 				continue
-			var edge := 1.0-float(course)/(depth-1 if shed else reach-1)
+			var edge := 1.0-float(course)/(hip-1 if pent else run-1)
 			var tip := pow(maxf(0.0,1.0-float(maxi(side,row))/reach),3.0)
-			var level := snappedf(rise*_profile(edge)+lift*tip,STEP)
+			var profile := 1.0-edge if straw or split else _profile(edge)
+			var level := snappedf(rise*profile+lift*tip,STEP)
 			var p := Vector3(x,h+level+0.17,z)
 			var mark := Shapes.place_seed(i,j,seed)
-			var color := _tile(mark,p)
+			var color := rim if straw or split else _tile(mark,p)
 			# The exposed riser belongs to the upper tile. Close the wall
 			# behind it up to the boards, including the high end of a shed.
 			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			var shoulder := side==row and side<hip
 			var verge := side==hip and row>=hip and hip<rows and form!="fire_gable" and not pent
-			if not tiled:
+			if straw:
+				_bundle(p,Vector2(dx,dz),mark,bundles,facing,row,run,i)
+			elif split:
+				# Break joints by half a slab each course. Never bridge two levels at a hip.
+				var start := side<hip or (i-hip+j)%2==0 or i==hip
+				if start:
+					var pair := side>=hip and (i-hip+j)%2==0 and i+1<cols-hip
+					var stone := Vector2(dx*2 if pair else dx,dz)
+					var centre := p+Vector3.RIGHT*dx*0.5 if pair else p
+					_flag(centre,stone,mark,bundles,Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing,shoulder)
+					if shoulder and course>0 and x>0.0 and z<0.0:
+						shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
+			elif not tiled:
 				_lap(p,Vector2(dx,dz),mark,i,j,color,boards)
 			elif verge or shoulder:
 				shapes.box(root,p+Vector3.UP*0.058,Vector3(dx,0.12,dz),rim)
@@ -131,6 +152,12 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 				if shoulder:
 					out = Vector3.RIGHT*signf(x)
 					_eave(p+out*dx*0.5,out,dz,trim)
+			if shed and j==0 and (split or straw):
+				# Close the high side of a lean-to with boards and braced posts.
+				var board := Vector3(x,h+level*0.5,z-dz*0.5)
+				shapes.box(root,board,Vector3(dx-0.012,level+0.03,0.065),wall)
+				if i%4==0 or i==cols-1:
+					shapes.box(root,board+Vector3.FORWARD*0.05,Vector3(0.13,level+0.14,0.13),timber)
 			if verge and level>0.0:
 				var face := Vector3(x+signf(x)*dx*0.49,h+level/2,z)
 				shapes.box(root,face,Vector3(0.09,level,dz),wall)
@@ -138,6 +165,11 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 					shapes.box(root,face+Vector3.RIGHT*signf(x)*0.055,Vector3(0.09,level,0.11),shapes.color(wall).darkened(0.32).to_html(false))
 	if not pendants.is_empty():
 		Chimes.hang(root,air,pendants,"bronze" if pent or data.has("skirt") else "mixed",0.95,String(data.get("bell","669282")))
+	if pyramid and split:
+		var crown := Vector3.UP*(h+snappedf(rise,STEP)+0.31)
+		for tier: int in 3:
+			var side := 1.02-0.28*tier
+			shapes.box(root,crown+Vector3.UP*tier*0.17,Vector3(side,0.18,side),cap if tier==1 else rim)
 	if pent or pyramid:
 		return
 	if form=="fire_gable":
@@ -149,19 +181,20 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 	if form=="fire_gable":
 		ridge_length -= cover+0.24
 	var seat := h+snappedf(rise,STEP)+0.17
-	if boards:
+	if boards or straw:
 		_tie_ridge(seat,span.x)
 		return
-	shapes.box(root,Vector3(0,seat+0.09,0),Vector3(ridge_length,0.20,0.43),rim)
+	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
+	shapes.box(root,Vector3(0,seat+0.09,ridge_z),Vector3(ridge_length,0.20,0.43),rim)
 	ridge_top = seat+0.32
 	var caps := maxi(1,roundi(ridge_length/0.48))
 	var width := ridge_length/caps
 	for i: int in caps:
 		var x := (i+0.5)*width-ridge_length/2
-		shapes.box(root,Vector3(x,ridge_top-0.07,0),Vector3(width-0.016,0.14,0.32),cap)
+		shapes.box(root,Vector3(x,ridge_top-0.07,ridge_z),Vector3(width-0.016,0.14,0.52 if split else 0.32),cap)
 	if data.get("ridge_tips",false) and not data.has("ridge_ends"):
 		for side: float in [-1.0,1.0]:
-			var tip := Vector3(side*ridge_length/2,ridge_top,0)
+			var tip := Vector3(side*ridge_length/2,ridge_top,ridge_z)
 			shapes.box(root,tip,Vector3(0.38,0.32,0.36),rim)
 			shapes.box(root,tip+Vector3(side*0.15,0.21,0),Vector3(0.26,0.18,0.27),cap)
 	if form=="vented_gable":
@@ -170,6 +203,65 @@ func build(span: Vector2, h: float, air: VoxelAmbience = null, pent: bool = fals
 
 func _profile(t: float) -> float:
 	return 1.0-smoothstep(0.0,1.0,t) if form=="juanpeng" else pow(1.0-t,1.46)
+
+
+## Split stone. A thin light arris on the downhill edge, lichen in damp
+## patches on the uphill lap. Only the exposed face takes the stone colour.
+func _flag(p: Vector3, size: Vector2, mark: int, stones: Array, out: Vector3, shoulder: bool) -> void:
+	var tint := shapes.color(stones[mark%stones.size()]) if not stones.is_empty() else clay
+	var along := Vector3(out.z,0,-out.x)
+	var offset := out*(0.014+0.017*(mark%5))
+	var at := p+offset+Vector3.UP*(0.032+0.005*((mark/7)%5))
+	var extent := Vector3(size.x-0.015,0.112,size.y-0.015)+out.abs()*0.087
+	shapes.box(root,at,extent,tint.to_html(false))
+	var width := extent.dot(along.abs())
+	if shoulder:
+		shapes.box(root,at+Vector3.UP*0.11,Vector3(size.x,0.13,size.y),cap)
+	elif mark%5<3:
+		var lip := at+out*(extent.dot(out.abs())*0.5)+Vector3.UP*0.022
+		shapes.box(root,lip,along.abs()*width*0.72+Vector3.UP*0.046+out.abs()*0.021,tint.lightened(0.19).to_html(false))
+	# Weigh down the odd loose slab or splint a split with two offcuts.
+	if not shoulder and width>0.6 and mark%19==0:
+		shapes.box(root,at+Vector3.UP*0.105,Vector3(0.30,0.13,0.21),rim)
+		shapes.box(root,at+Vector3(0.06,0.175,0),Vector3(0.18,0.05,0.16),cap)
+	elif form=="saltbox" and width>0.6 and mark%11==0:
+		for sign_x: float in [-1.0,1.0]:
+			shapes.box(root,at+Vector3(0.12*sign_x,0.081,0),Vector3(0.19,0.06,size.y+0.03),"ae8455")
+	if shoulder or facade==null or facade.noise==null:
+		return
+	var world := root.global_transform*p
+	var damp := facade.noise.get_noise_2d(world.x*17.0,world.z*17.0)
+	if damp+0.26*float((mark/5)%13)/13.0>0.61-float(data.get("mossy",0.18)):
+		var moss := shapes.color(data.get("moss","657a3c"))
+		var tuft := at+along*(mark%5-2)*width*0.095-out*0.063+Vector3.UP*0.07
+		var pad := along.abs()*width*(0.23+0.11*(mark%4))+out.abs()*0.17+Vector3.UP*0.05
+		shapes.box(root,tuft,pad,moss.darkened(0.065*(mark%5)).to_html(false))
+		if mark%3!=0:
+			shapes.box(root,tuft+along*width*0.11+out*0.085,Vector3(0.11,0.077,0.12),moss.lightened(0.10).to_html(false))
+		if mark%8==0:
+			shapes.box(root,tuft+along*0.07+Vector3.UP*0.1,Vector3(0.05,0.2,0.05),"8c9b4a")
+
+
+## Straw in overlapping sheaves, with a binding pole partway up each face.
+## A worn patch exposes the supporting lath instead of a floating straw end.
+func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, row: int, run: int, col: int) -> void:
+	var hue := shapes.color(straw[mark%straw.size()]) if not straw.is_empty() else clay
+	var binding := row==run/2
+	if not binding and row>0 and row<run-1 and mark%997<float(data.get("holes",0.0))*997:
+		shapes.box(root,p,Vector3(size.x,0.04,size.y),"2b2119")
+		shapes.box(root,p+Vector3.UP*0.05,Vector3(0.08,0.08,size.y),timber)
+		return
+	var centre := p+Vector3(0,0.046,side*(0.042+0.015*(mark%4)))
+	shapes.box(root,centre,Vector3(size.x,0.146,size.y+0.085),hue.to_html(false))
+	var fringe := centre+Vector3(0,-0.065,side*size.y*0.5)
+	shapes.box(root,fringe,Vector3(size.x*0.82,0.15 if row>0 else 0.27,0.115),hue.darkened(0.17).to_html(false))
+	if binding:
+		shapes.box(root,p+Vector3.UP*0.16,Vector3(size.x,0.10,0.12),timber)
+		if col%4==1:
+			shapes.box(root,p+Vector3.UP*0.16,Vector3(0.095,0.16,0.17),"c59856")
+	elif mark%3!=0:
+		var straw_at := centre+Vector3(((mark/4)%3-1)*0.095,0.076,0.05*side)
+		shapes.box(root,straw_at,Vector3(0.055,0.018,size.y*0.87),hue.lightened(0.22).to_html(false))
 
 
 ## Overlap the lower row, staggering the joints of bark shingles and split stone.

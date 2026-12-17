@@ -134,16 +134,28 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 	_check(int(banyan.get("aerial_roots", 0)) >= 10 and banyan.get("occludes", false) and pillars >= 4,
 		"the great banyan in the square, its roots grown into posts like a pavilion's, each on its own blocked cell (field0.c)")
 	_check(stone_carts == 2, "station0.c: 空地上停著几辆载满石料的车")
+	var crown := view.geometry.find_child("BanyanCrown", true, false) as MeshInstance3D
+	_check(crown != null and view.geometry.woods.pillar_tops.size() == pillars,
+		"the crown is supported by the actual posts, irrespective of furnishing order")
+	_check(crown != null and view.occlusion.surfaces.any(func(surface: Dictionary) -> bool: return surface["node"] == crown),
+		"a person walking beneath the banyan is visible through its leaves")
 	var stone_houses: int = 0
 	var slate: int = 0
 	var sign_worn: bool = false
+	var profiles: Dictionary = {}
 	for building: Dictionary in view.layout.get("buildings", []):
+		if building.get("stepped_tiles", false):
+			profiles[building["roof_form"]] = true
 		stone_houses += 1 if building.get("construction", "") == "rubble" else 0
 		slate += 1 if building.get("roof_tiles", "") == "slate" else 0
 		var sign: Dictionary = building.get("signboard", {})
 		sign_worn = sign_worn or sign.get("worn", false) and float(sign.get("tilt", 0.0)) != 0.0 and String(sign.get("text", "")) == "沈记商行"
 	_check(stone_houses >= 4 and slate >= 5, "stone houses (path5.c: 石屋) under stone-slab roofs")
 	_check(sign_worn, "path4.c: 一片快要散掉似的木牌悬挂在门口, 上面的字迹已经不是很清楚了")
+	_check(profiles.size() >= 6, "stone and straw roofs differ in silhouette as well as colour")
+	_check(view.geometry.find_child("StoneSling", true, false) != null and view.geometry.find_child("PlumbLine", true, false) != null,
+		"the stone hangs from the tackle beside the mason's plumb line")
+	_check(view.geometry.cliffs.heights.get(Vector2i(2152, 1160), 0.0) == 0.0, "the cliff does not bury the innermost quarry bench")
 	var quarry: Dictionary = view.geometry.cliffs._look(Vector2i(2168, 1160))
 	_check(float(quarry.get("grooves", 0.0)) > 0.15 and view.geometry.cliffs.heights.get(Vector2i(2200, 1160), 0.0) > 5.0,
 		"the quarry's tall face, cut and scored (field1.c: 高耸的石璧经过多年的采挖已经看不出原来的模样)")
@@ -158,10 +170,17 @@ func _check_village(tree: SceneTree, session: WorldSessionController, map: World
 	var ruts: Dictionary = view.geometry._ground_style(Vector2(400, 1720), "path")
 	var road: Dictionary = view.geometry._ground_style(Vector2(400, 1640), "street")
 	_check(road.get("style", "") == "slabs" and ruts.get("colors", [""])[0] == "5e5546", "path5/6.c: 平整的石板路, 两道很深的车轮")
+	_check(ruts.has("wheel_rut") and not view.geometry._ground_style(Vector2(800, 1400), "path").has("wheel_rut"),
+		"only the cart tracks are grooved, not the gravel street")
 	_check(view.geometry._ground_style(Vector2(1440, 1300), "town_ground").get("style", "") == "slabs"
 		and (view.geometry._ground_style(Vector2(1440, 1300), "town_ground").get("lengths", [0, 0]) as Array)[1] >= 4,
 		"field0.c: 地上铺著切割整齐的大石块 — great blocks, old and worn")
 	_check(view.geometry._ground_style(Vector2(1900, 1100), "path").get("colors", [""])[0] == "b09a68", "field1.c: 这是一片黄土空地")
+	_check(view.geometry._ground_style(Vector2(800, 1400), "path").get("packed", false)
+		and view.geometry._ground_style(Vector2(1900, 1100), "path").get("packed", false)
+		and view.geometry._ground_style(Vector2(1240, 1760), "town_ground").get("packed", false)
+		and view.geometry._ground_style(Vector2(1864, 1608), "town_ground").get("packed", false)
+		and view.geometry.find_child("Loess*", true, false) == null, "the gravel lane, quarry and yards keep their block faces in the street view")
 	var ambience: VoxelAmbience = view.geometry.ambience
 	_check(ambience._falling.size() >= 20, "leaves drift down from the banyan")
 	_check(ambience._motes.size() >= 20, "stone dust blows off the quarry")

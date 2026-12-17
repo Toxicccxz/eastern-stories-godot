@@ -104,6 +104,28 @@ func run_all(_tree: SceneTree) -> Dictionary:
 						seam_ok = seam_ok and (done.x<56)==pass_road
 	if not seam_ok:
 		failures.append("slabs and other paving stop at the line between their styles")
+	# Switching from loose gravel to packed dirt must not move any later scenery.
+	var soil_levels: Dictionary = {}
+	var gravel_state: int = 0
+	for packed: bool in [false,true]:
+		ground.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
+		ground.rng.seed = 7
+		for cell: Vector2i in square:
+			if not ground.covered(cell):
+				ground.scree(cell,ground._point(cell),["765433","9c8348","bd9864"],0.0,{"packed":packed},square)
+		if not packed:
+			gravel_state = ground.rng.state
+	if ground.rng.state!=gravel_state:
+		failures.append("packed and loose road surfaces must leave the same scenery random stream")
+	var all_boxes := true
+	for entry: Dictionary in ground.shapes.batches.values():
+		all_boxes = all_boxes and entry["mesh"]==ground.shapes.cube
+		for pose: Transform3D in entry["transforms"]:
+			all_boxes = all_boxes and pose.basis==Basis.from_scale(pose.basis.get_scale())
+			if is_equal_approx(pose.basis.y.y,0.12):
+				soil_levels[roundi((pose.origin.y+pose.basis.y.y/2)*1000)] = true
+	if not all_boxes or soil_levels.size()<2:
+		failures.append("the dirt road and its chips use square faces with a stepped surface")
 	ground.parent.free()
 	# Seams between road surfaces wander within two cells either side; a one-cell rut keeps its line.
 	var geometry := VoxelMapGeometry.new()
@@ -260,22 +282,31 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	if ornamented_roof[0] != bare_roof[0]+18 or not ornamented_roof[1].has("876d46") or not ornamented_roof[1].has("85714c"):
 		failures.append("a stepped temple roof keeps both curled finials and six small ridge beasts")
 	# Check just the roof. A door or a hanging flag elsewhere can quite properly tilt.
-	for style: String in ["gable","juanpeng","fire_gable","vented_gable","hip","xieshan","shed"]:
+	for style: String in ["gable","juanpeng","fire_gable","vented_gable","hip","xieshan","shed","saltbox","pyramid","thatch"]:
 		var builder := VoxelArchitecture.new()
 		builder.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
 		var roof_site := Node3D.new()
 		stage.add_child(roof_site)
 		var spec: Dictionary = temple if style in ["hip","xieshan","shed"] else pan
-		builder._roof(roof_site,Vector3.ZERO,6.0,5.0,3.2,spec.merged({"roof_form":style},true))
+		if style in ["saltbox","pyramid"]:
+			spec = pan.merged({"roof_tiles":"slate","slates":["617e75","798879"]},true)
+		elif style=="thatch":
+			spec = pan.merged({"roof_tiles":"thatch","straw":["b28042"],"holes":0.2},true)
+		builder._roof(roof_site,Vector3.ZERO,6.0,5.0,3.2,spec.merged({"roof_form":"gable" if style=="thatch" else style},true))
 		var square_tiles := roof_site.find_children("*","MeshInstance3D",true,false).is_empty()
 		var levels: Dictionary = {}
+		var highest := Vector3.ZERO
 		for batch: Dictionary in builder.shapes.batches.values():
 			for pose: Transform3D in batch["transforms"]:
+				if pose.origin.y>highest.y:
+					highest = pose.origin
 				square_tiles = square_tiles and pose.basis.is_equal_approx(Basis.from_scale(pose.basis.get_scale()))
 				if is_equal_approx(pose.origin.y-pose.basis.y.y/2,3.2):
 					levels[roundi(pose.basis.y.y*100)] = true
 		if not square_tiles or levels.size()<4:
 			failures.append("%s: solid, axis-aligned courses must step up from the eaves" % style)
+		if style=="saltbox" and highest.z<=0.5:
+			failures.append("the ridge of the asymmetric roof must leave a longer slope in front")
 		roof_site.free()
 	var worn: Array = built.call(house.merged({"worn":0.3,"worn_colors":["8e9088","7a8a6a"]}))
 	if worn[0] != plain[0] or not worn[1].has("8e9088") or not worn[1].has("7a8a6a"):
@@ -364,4 +395,4 @@ func run_all(_tree: SceneTree) -> Dictionary:
 		failures.append("a pole banner rises to %.1f units with its name on both faces" % pole_top)
 	pole.queue_free()
 	stage.queue_free()
-	return {"assertions":33,"failures":failures}
+	return {"assertions":35,"failures":failures}
