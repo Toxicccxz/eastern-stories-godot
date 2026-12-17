@@ -1,6 +1,15 @@
 {
   "indoor": false,
-  "camera_size": 23,
+  "camera_size": 17.8,
+  "sunbreaks": {"rect": [-240, -160, 2440, 2304], "axis": [0.8, -0.6], "shade": "3b535c", "amount": 0.23, "flecks": 0.12, "stone_wear": 0.56},
+  "light": {
+    "ambient": {"dawn": "85a29b", "day": "bdd1d1", "dusk": "a38a95", "night": "6597aa", "midnight": "557594"},
+    "ambient_energy": {"dawn": 0.66, "day": 0.65, "dusk": 0.64, "night": 0.67, "midnight": 0.49},
+    "sun": {"dawn": "ffbf70", "day": "ffe4b8", "dusk": "ff954c", "night": "99dce2", "midnight": "93b6da"},
+    "sun_energy": {"dawn": 1.5, "day": 1.39, "dusk": 1.46, "night": 0.64, "midnight": 0.45},
+    "carried": {"color": "ffd395", "range": 5.4, "attenuation": 1.34, "day": 0.0, "night": 1.27},
+    "bloom": {"intensity": 0.42, "strength": 0.91, "threshold": 0.87}
+  },
   "note": "青石村 (README: 三面环山, 产石材. 因山壁上覆满青苔而得名): grey-green stone everywhere — the slab road with its ruts, the square of great blocks, houses of dry-laid stone under stone-slab roofs, the cut cliff of the quarry — moss on every face and in every joint, earth-brown yards and wood, the hills close round on three sides. Colours 青灰, 苔绿, 土褐; nothing of 雪亭镇's blossom, 水烟阁's maples or 绮云镇's grey-blue tiles.",
   "edge": {"minimum_margin": 48, "maximum_margin": 112, "depth": 2.6, "top": "4a5a3c", "bottom": "3a3f34", "strata": ["5e6156", "686b5f", "55584e"]},
   "cliffs": {
@@ -9,27 +18,31 @@
     "high": 5.6,
     "rise": 150,
     "step": 0.5,
-    "rough": 0.55,
+    "bedding": 0.64, "rough": 0.82,
     "keep": 220,
     "trim": ["cliff"],
     "south_rise": 2.2,
     "grooves": 0.05,
-    "strata": ["6a6e62", "757a6c", "7f8476", "8a8e80", "70756a"],
+    "strata": ["4e5b58", "68746d", "818c7f", "919b85", "5b6867"],
     "tops": ["4a6238", "566e40", "627a48"],
-    "moss": {"colors": ["4d6a3c", "5d7a45", "3f5a33", "6a8650"], "amount": 0.46, "hang": 1.8, "note": "README: 山壁上覆满青苔"},
+    "moss": {"colors": ["416332", "5b813a", "334d30", "799749"], "amount": 0.59, "hang": 2.15, "note": "README: 山壁上覆满青苔"},
     "areas": [
-      {"rect": [2112, 880, 2224, 1440], "strata": ["9a9b8c", "a5a596", "8e8f81", "b0ae9e", "969687"], "tops": ["5a6a44", "667650"], "grooves": 0.22, "moss": {"colors": ["5d7a45"], "amount": 0.12, "hang": 1.0}, "note": "the quarry: fresh-cut pale stone, chisel-scored, little moss yet"}
+      {"rect": [2112, 880, 2224, 1440], "strata": ["9a9b8c", "a5a596", "8e8f81", "b0ae9e", "969687"], "tops": ["5a6a44", "667650"], "bedding": 0.25, "grooves": 0.29, "moss": {"colors": ["5d7a45"], "amount": 0.12, "hang": 1.0}, "note": "the quarry: fresh-cut pale stone, chisel-scored, little moss yet"}
     ],
-    "lifts": [{"rect": [2144, 860, 2224, 1460], "by": 3.0, "note": "field1.c: 高耸的石璧"}, {"rect": [1184, 480, 2224, 600], "by": 1.5, "note": "the hills behind the village"}]
+    "lifts": [
+      {"rect": [2144, 860, 2224, 1460], "by": 3.0, "note": "field1.c: 高耸的石璧"},
+      {"rect": [2192, 976, 2224, 1328], "by": 1.65, "note": "the uncut back ledge rises above the three open benches"},
+      {"rect": [1184, 480, 2224, 600], "by": 1.5, "note": "the hills behind the village"}
+    ]
   },
   "reshape": [
-    {"rect": [2112, 976, 2160, 1328], "from": ["cliff"], "to": "blocked", "note": "the quarry's cut benches stand here (the prop), the high face behind them"}
+    {"rect": [2112, 976, 2160, 1328], "from": ["cliff"], "to": "path", "note": "the quarry's cut benches stand here (the prop), the high face behind them"}
   ],
   "exit_trails": {"green.path6.west": {"cells": 10, "kind": "street", "width": 18}, "green.path0.north": {"cells": 6, "kind": "path", "width": 3}, "note": "the slab road runs on west, down to 山坳; the faint path north to the cave"},
   "ground": {
-    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.04, "tufts": 0.16, "stones": ["8a9087", "959a8f", "7f857b", "9da295", "878c80", "a1a497"], "worn": ["7f8579", "878c80", "8e9286"], "bed": "4f5248", "joint": 0.045, "mud": "7a6e55", "crack": "626659", "moss": "5f7448", "moss_chance": 0.14, "note": "path5/6.c: 平整的石板路 — the village's own grey-green stone, worn, moss in the joints"},
-    "town_ground": {"style": "slabs", "lengths": [3, 5], "depths": [2, 3], "cracks": 0.12, "broken": 0.08, "sunk": 0.03, "tufts": 0.12, "stones": ["969a8c", "a2a597", "8c9083", "aaab9c", "92968a"], "worn": ["8a8e80", "9a9c8f"], "bed": "52554a", "joint": 0.05, "mud": "7d725a", "crack": "66695c", "moss": "5f7448", "moss_chance": 0.1, "note": "field0.c: 地上铺著切割整齐的大石块 — great blocks in rows, laid long ago"},
-    "path": {"style": "scree", "colors": ["9a8862", "a6936a", "8e7d5a"], "gravel": 0.55, "stones": 0.05, "note": "path2-4, path8: 碎石和黄土"},
+    "street": {"style": "slabs", "lengths": [2, 3], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.04, "tufts": 0.16, "stones": ["687a77", "7b8e89", "617471", "8d9d91", "74837c", "899189"], "worn": ["536762", "617772", "788780"], "bed": "4f5248", "joint": 0.045, "mud": "7a6e55", "crack": "626659", "moss": "5f7448", "moss_chance": 0.14, "note": "path5/6.c: 平整的石板路 — the village's own grey-green stone, worn, moss in the joints"},
+    "town_ground": {"style": "slabs", "lengths": [3, 5], "depths": [2, 3], "cracks": 0.12, "broken": 0.08, "sunk": 0.03, "tufts": 0.12, "stones": ["8b9686", "9ea895", "768a80", "a6ad97", "869885"], "worn": ["8a8e80", "9a9c8f"], "bed": "52554a", "joint": 0.05, "mud": "7d725a", "crack": "66695c", "moss": "5f7448", "moss_chance": 0.1, "note": "field0.c: 地上铺著切割整齐的大石块 — great blocks in rows, laid long ago"},
+    "path": {"style": "scree", "loess": true, "clean": true, "colors": ["896f56", "a58560", "b79771"], "gravel": 0.37, "stones": 0.05, "note": "path2-4, path8: 碎石和黄土"},
     "grass": {"colors": ["56703e", "607a44", "6a834a"]},
     "forest": {"style": "litter", "colors": ["3e4430", "474c35", "50553a"], "strew": 0.3, "cones": 0.0, "moss": 0.3, "moss_below": 0.05}
   },
@@ -46,35 +59,35 @@
     "tree_spacing": 64,
     "bands": [{"within": 28, "types": []}, {"within": 64, "types": ["shrub", "scrub"]}, {"within": 120, "types": ["slender", "shrub", "broadleaf"]}],
     "south_reach": 2.0,
-    "cliff_tufts": 0.3,
+    "cliff_tufts": 0.51,
     "cliff_flowers": 0.05,
-    "cliff_trees": 0.04,
+    "cliff_trees": 0.08,
     "cliff_tree_types": ["mountain_pine", "shrub", "scrub"],
     "outcrop_colors": ["6a6e62", "757a6c", "5f6358"],
-    "wind": 0.1,
-    "butterflies": 6,
+    "wind": 0.24,
+    "butterflies": 9,
     "areas": [
       {"rect": [80, 1904, 1696, 2064], "tree_types": ["shrub", "shrub", "scrub"], "tree_chance": 0.65, "bands": [{"within": 24, "types": []}, {"within": 200, "types": ["shrub", "scrub", "shrub"]}], "note": "path5/6.c: 南边看去是一片矮树丛"},
       {"rect": [512, 80, 1184, 720], "tree_types": ["slender", "shrub", "scrub", "broadleaf"], "tree_chance": 0.5, "grass_density": 0.95, "note": "path0/1.c: 路的四周长满了杂草和小树之类的"},
-      {"rect": [992, 1664, 1664, 1984], "ground_styles": {"town_ground": {"style": "scree", "colors": ["7a6e58", "857860", "6e6450"], "gravel": 0.5, "stones": 0.06}}, "note": "station0: the work station's yard, packed earth and stone chips"},
-      {"rect": [1664, 1376, 2112, 1888], "ground_styles": {"town_ground": {"style": "scree", "colors": ["7d705a", "887a62", "72664f"], "gravel": 0.45, "stones": 0.06}}, "note": "station1"},
-      {"rect": [1664, 928, 2112, 1376], "ground_styles": {"path": {"style": "scree", "colors": ["b09a68", "bba572", "a48f60"], "gravel": 0.3, "stones": 0.05}}, "note": "field1.c: 这是一片黄土空地"},
-      {"rect": [80, 1700, 992, 1800], "ground_styles": {"path": {"colors": ["5e5546", "665c4b", "574f42"], "clean": true}}, "note": "the ruts: dark, wet grooves worn in the slabs"}
+      {"rect": [992, 1664, 1664, 1984], "ground_styles": {"town_ground": {"style": "scree", "loess": true, "colors": ["7a6e58", "857860", "6e6450"], "gravel": 0.5, "stones": 0.06}}, "note": "station0: the work station's yard, packed earth and stone chips"},
+      {"rect": [1664, 1376, 2112, 1888], "ground_styles": {"town_ground": {"style": "scree", "loess": true, "colors": ["7d705a", "887a62", "72664f"], "gravel": 0.45, "stones": 0.06}}, "note": "station1"},
+      {"rect": [1664, 928, 2112, 1376], "ground_styles": {"path": {"style": "scree", "loess": true, "colors": ["b09a68", "b59563", "c9ab7a"], "pebbles": ["c2b698", "8b9385", "afa899"], "gravel": 0.3, "stones": 0.05}}, "note": "field1.c: 这是一片黄土空地"},
+      {"rect": [40, 1680, 1032, 1825], "ground_styles": {"path": {"style": "scree", "colors": ["5e5546", "675f4e", "52544a"], "wheel_rut": {"axis": "x", "stone": "788783", "wet": "465d58"}}}, "note": "the ruts: dark, wet grooves worn in the slabs"}
     ],
     "meadows": [{"rect": [672, 80, 992, 720], "on": ["grass"], "scale": [1.2, 2.0], "density": 0.7, "note": "path1.c: 两旁杂草丛生"}]
   },
   "buildings": [
-    {"rect": [992, 1248, 1184, 1552], "portals": ["green.path4.east"], "note": "沈记商行 (path4.c): 一栋木造建筑, 看来相当的破旧, 一片快要散掉似的木牌悬挂在门口", "construction": "timber", "wall": "8a7e66", "timber": "5a4834", "plinth": ["737769", "7e8173", "686c60"], "height": 3.0, "roof_form": "gable", "ridge": "z", "rise": 1.1, "eave_lift": 0.08, "roof": "6a7064", "roof_tiles": "slate", "slates": ["666c60", "71766a", "5d6358", "7a7e70"], "mossy": 0.32, "porch": "wood", "goods": "baskets", "lantern": "e8a858", "signboard": {"text": "沈记商行", "worn": true, "tilt": 9, "board": "8a8170", "letters": "3a342c", "width": 1.6}},
-    {"rect": [432, 992, 672, 1280], "portals": ["green.path3.west"], "note": "民宅 (path3.c): a house of dry-laid stone, its stove smoking", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d", "858679"], "wall": "7a7d70", "timber": "5e4a36", "height": 2.6, "roof_form": "gable", "ridge": "z", "rise": 1.0, "roof": "62685c", "roof_tiles": "slate", "slates": ["5f665a", "6a7064", "575d52", "737868"], "mossy": 0.4, "chimney": true, "smoke": true, "porch": "wood", "goods": "none", "lanterns": false},
-    {"rect": [1024, 752, 1184, 992], "portals": ["green.path8.north"], "note": "工匠的家: a mason's stone house", "construction": "rubble", "stones": ["7a7d70", "858679", "6d7166", "8e8f80"], "wall": "858679", "timber": "5a4834", "height": 2.5, "roof_form": "gable", "ridge": "x", "rise": 0.9, "roof": "6a7064", "roof_tiles": "slate", "slates": ["666c60", "71766a", "5d6358"], "mossy": 0.25, "porch": "none", "goods": "tools", "lanterns": false},
-    {"rect": [1296, 640, 1552, 928], "portals": ["green.field0.north"], "note": "民宅 (house2.c): 屋顶隐约还可以看到一些破洞 — a poor wooden house, its thatch holed", "construction": "timber", "wall": "8a7a5e", "timber": "5a4632", "plinth": ["6d7166", "7a7d70"], "height": 2.6, "roof_form": "gable", "ridge": "x", "rise": 1.2, "eave_lift": 0.0, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["8a7a4c", "9a8858", "7a6c44", "a49260"], "holes": 0.16, "moss": "5a6a40", "porch": "none", "goods": "none", "lanterns": false},
-    {"rect": [1728, 640, 1984, 928], "portals": ["green.field1.north"], "note": "民宅 (house3.c): its owner long gone — moss thick on the slates, the door dark", "construction": "rubble", "stones": ["686c62", "74776b", "5e6359", "7f8174"], "wall": "74776b", "timber": "4e4234", "height": 2.6, "roof_form": "gable", "ridge": "x", "rise": 1.0, "roof": "5e6458", "roof_tiles": "slate", "slates": ["5a6054", "646a5e", "52584c", "6c7064"], "mossy": 0.7, "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark"},
-    {"rect": [1296, 1376, 1552, 1632], "portals": ["green.field0.south"], "note": "村长的家 (field0.c: 正南边那栋木屋最为特别): dark red-brown timber, a hipped stone roof with beasts on its ridge, lattice windows, smoke from the great stove", "construction": "timber", "wall": "7a5a40", "timber": "4e3424", "plinth": ["7a7d70", "858679", "6d7166"], "foundation": 0.7, "height": 3.4, "roof_form": "hip", "rise": 1.5, "eave_lift": 0.28, "roof": "5e6458", "roof_tiles": "slate", "slates": ["5a6054", "666c60", "52584c", "707468"], "mossy": 0.22, "ridge_ends": "5a5e52", "lattice": true, "chimney": true, "smoke": true, "chimney_at": [0.0, 0.1], "porch": "wood", "goods": "none", "lantern": "f0b060"},
-    {"rect": [432, 752, 672, 928], "portals": ["green.path2.west"], "note": "土地庙 (path2.c: 西边有一间小小的土地庙): a little stone shrine, dark within", "construction": "rubble", "stones": ["5f665a", "6b7064", "566050", "747a6c"], "wall": "6b7064", "timber": "5a3a2a", "height": 2.4, "roof_form": "hip", "rise": 0.9, "eave_lift": 0.22, "roof": "5a6054", "roof_tiles": "slate", "slates": ["566050", "60665a", "4e564a"], "mossy": 0.5, "ridge_ends": "5a5e52", "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark"},
-    {"rect": [1504, 1840, 1632, 1952], "portals": [], "doors": [[1504, 1896]], "note": "station0.c: 一栋小小的木屋立在东边 (path5.c calls it a 石屋): stone below, boards above", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d"], "wall": "7a6a50", "timber": "5a4632", "foundation": 1.0, "height": 2.3, "roof_form": "shed", "ridge": "z", "rise": 0.8, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["8a7a4c", "9a8858", "7a6c44"], "porch": "none", "goods": "tools", "lanterns": false, "doorway": "shut"},
-    {"rect": [1824, 1792, 1984, 1888], "portals": [], "doors": [[1904, 1792]], "note": "station1.c: 靠南的山边有一间马房", "construction": "timber", "wall": "7a6a50", "timber": "54422e", "height": 2.4, "roof_form": "shed", "ridge": "x", "rise": 0.7, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["8a7a4c", "9a8858", "a49260", "7a6c44"], "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark"},
-    {"rect": [2000, 1424, 2112, 1544], "portals": [], "doors": [[2000, 1484]], "note": "station1.c: 几间矮小的房舍延著山壁建造 — the tool store", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d"], "wall": "7a7d70", "timber": "5a4632", "height": 2.2, "roof_form": "shed", "ridge": "z", "rise": 0.6, "roof": "62685c", "roof_tiles": "slate", "slates": ["5f665a", "6a7064", "575d52"], "mossy": 0.45, "porch": "none", "goods": "tools", "lanterns": false, "doorway": "shut"},
-    {"rect": [2000, 1544, 2112, 1664], "portals": [], "doors": [[2000, 1604]], "construction": "timber", "wall": "7a6a50", "timber": "54422e", "height": 2.1, "roof_form": "shed", "ridge": "z", "rise": 0.6, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["8a7a4c", "9a8858", "7a6c44"], "porch": "none", "goods": "sacks", "lanterns": false, "doorway": "dark"}
+    {"rect": [992, 1248, 1184, 1552], "portals": ["green.path4.east"], "note": "沈记商行 (path4.c): 一栋木造建筑, 看来相当的破旧, 一片快要散掉似的木牌悬挂在门口", "construction": "timber", "wall": "8a7e66", "timber": "5a4834", "plinth": ["737769", "7e8173", "686c60"], "height": 3.38, "roof_form": "saltbox", "ridge": "z", "rise": 1.56, "eave_lift": 0.08, "roof": "494039", "roof_tiles": "slate", "slates": ["5b554a", "695e4d", "786a55", "826d50", "49514a"], "mossy": 0.13, "porch": "cloth", "goods": "baskets", "lantern": "db6a32", "signboard": {"text": "沈记商行", "worn": true, "tilt": 9, "board": "8a8170", "letters": "3a342c", "width": 1.6}, "stepped_tiles": true, "overhang": 1.16, "moss": "69673b", "awning": ["d1ad70", "904c30"], "patches": 0.16, "notices": 0.16, "stains": 0.3, "foot_weeds": 0.26, "wall_hangings": [{"kind": "winnow", "at": 0.25, "y": 1.6}, {"kind": "broom", "at": 0.7}, {"kind": "straw_cape", "wall": "east", "at": 0.45, "y": 1.9}], "windows": {"style": "propped", "share": 0.55}, "door_glow": {"night": 2.1, "day": 0.4, "embers": false}},
+    {"rect": [432, 992, 672, 1280], "portals": ["green.path3.west"], "note": "民宅 (path3.c): a house of dry-laid stone, its stove smoking", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d", "858679"], "wall": "7a7d70", "timber": "5e4a36", "height": 2.6, "roof_form": "gable", "ridge": "z", "rise": 1.55, "roof": "414953", "roof_tiles": "slate", "slates": ["546068", "53636a", "58605d", "666e6f", "737970"], "mossy": 0.21, "chimney": true, "smoke": true, "porch": "wood", "goods": "none", "lanterns": false, "stepped_tiles": true, "moss": "627245", "overhang": 0.82, "wall_hangings": [{"kind": "kindling", "at": 0.26}, {"kind": "hat", "at": 0.76, "y": 1.82}], "door_glow": {"color": "ff963d", "day": 0.28, "night": 2.1, "embers": false}, "damp": {"share": 0.6, "height": 0.45}, "chimney_at": [-0.09, 0.23], "foot_weeds": 0.22, "stains": 0.2, "windows": {"style": "propped", "share": 0.43}},
+    {"rect": [1024, 752, 1184, 992], "portals": ["green.path8.north"], "note": "工匠的家: a mason's stone house", "construction": "rubble", "stones": ["7a7d70", "858679", "6d7166", "8e8f80"], "wall": "8d9282", "timber": "4e4036", "height": 2.5, "roof_form": "fire_gable", "ridge": "z", "rise": 1.15, "roof": "525e60", "roof_tiles": "slate", "slates": ["788882", "91a098", "617679", "758781"], "mossy": 0.09, "porch": "none", "goods": "tools", "lanterns": false, "stepped_tiles": true, "overhang": 0.48, "window_lights": true, "door_stones": {"kind": "square", "color": "9da097"}, "wall_hangings": [{"kind": "tool_hooks", "wall": "west", "at": 0.54, "y": 1.77}, {"kind": "broom", "at": 0.16}], "foot_weeds": 0.15},
+    {"rect": [1296, 640, 1552, 928], "portals": ["green.field0.north"], "note": "民宅 (house2.c): 屋顶隐约还可以看到一些破洞 — a poor wooden house, its thatch holed", "construction": "timber", "wall": "8a7a5e", "timber": "5a4632", "plinth": ["6d7166", "7a7d70"], "height": 2.6, "roof_form": "gable", "ridge": "x", "rise": 1.72, "eave_lift": 0, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["a8773d", "b78043", "bf9954", "ae8747", "b18c56"], "holes": 0.2, "moss": "5a6a40", "porch": "none", "goods": "none", "lanterns": false, "stepped_tiles": true, "overhang": 1.04, "stains": 0.27, "soot": {"eaves": 0.4, "door": true}, "foot_weeds": 0.33, "wall_hangings": [{"kind": "kindling", "at": 0.14}, {"kind": "winnow", "at": 0.85, "y": 1.6}, {"kind": "straw_cape", "wall": "west", "at": 0.58, "y": 1.85}]},
+    {"rect": [1728, 640, 1984, 928], "portals": ["green.field1.north"], "note": "民宅 (house3.c): its owner long gone — moss thick on the slates, the door dark", "construction": "rubble", "stones": ["686c62", "74776b", "5e6359", "7f8174"], "wall": "74776b", "timber": "4e4234", "height": 2.38, "roof_form": "shed", "ridge": "z", "rise": 1.65, "roof": "354139", "roof_tiles": "slate", "slates": ["40514c", "54634e", "626449", "48574a", "626d59"], "mossy": 0.63, "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark", "stepped_tiles": true, "moss": "617039", "damp": {"height": 0.8, "share": 0.8, "color": "434f40"}, "patches": 0.09, "foot_weeds": 0.58, "stains": 0.47, "cracks": 0.28, "window_lights": false},
+    {"rect": [1296, 1376, 1552, 1632], "portals": ["green.field0.south"], "note": "村长的家 (field0.c: 正南边那栋木屋最为特别): dark red-brown timber, a hipped stone roof with beasts on its ridge, lattice windows, smoke from the great stove", "construction": "timber", "wall": "874535", "timber": "573022", "plinth": ["7a7d70", "858679", "6d7166"], "foundation": 0.7, "height": 3.87, "roof_form": "xieshan", "rise": 2.06, "eave_lift": 0.18, "roof": "3f4d51", "roof_tiles": "slate", "slates": ["53696b", "476061", "465556", "657678", "596761"], "mossy": 0.16, "ridge_ends": "79857e", "lattice": true, "chimney": true, "smoke": true, "chimney_at": [-0.18, 0.13], "porch": "wood", "goods": "none", "lantern": "f0b060", "stepped_tiles": true, "overhang": 1.2, "gable": "874634", "ridge_beasts": {"count": 2, "color": "424b49"}, "damp": {"height": 0.33, "share": 0.52}, "door_stones": {"kind": "drum"}, "wall_hangings": [{"kind": "new_year_print", "at": 0.2, "y": 1.66}, {"kind": "kindling", "wall": "east", "at": 0.46}, {"kind": "winnow", "wall": "west", "at": 0.31, "y": 1.7}], "stains": 0.16, "foot_weeds": 0.23},
+    {"rect": [432, 752, 672, 928], "portals": ["green.path2.west"], "note": "土地庙 (path2.c: 西边有一间小小的土地庙): a little stone shrine, dark within", "construction": "rubble", "stones": ["5f665a", "6b7064", "566050", "747a6c"], "wall": "6b7064", "timber": "812f23", "height": 2.38, "roof_form": "pyramid", "rise": 1.95, "eave_lift": 0.29, "roof": "3a494c", "roof_tiles": "slate", "slates": ["434f53", "4e605e", "60685f", "46585b"], "mossy": 0.45, "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark", "stepped_tiles": true, "overhang": 1.14, "moss": "6c813e", "foot_weeds": 0.29, "damp": {"height": 0.44}, "stains": 0.31, "door_glow": {"color": "ff691e", "day": 0.09, "night": 0.78, "range": 2.7, "embers": false}, "bay": 32},
+    {"rect": [1504, 1840, 1632, 1952], "portals": [], "doors": [[1504, 1896]], "note": "station0.c: 一栋小小的木屋立在东边 (path5.c calls it a 石屋): stone below, boards above", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d"], "wall": "7a6a50", "timber": "5a4632", "foundation": 1, "height": 2.3, "roof_form": "shed", "ridge": "z", "rise": 1.07, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["a37946", "91623d", "af8e56"], "porch": "none", "goods": "tools", "lanterns": false, "doorway": "shut", "stepped_tiles": true, "overhang": 0.68, "wall_hangings": [{"kind": "hat", "y": 1.57}], "foot_weeds": 0.17},
+    {"rect": [1824, 1792, 1984, 1888], "portals": [], "doors": [[1904, 1792]], "note": "station1.c: 靠南的山边有一间马房", "construction": "timber", "wall": "7a6a50", "timber": "54422e", "height": 2.4, "roof_form": "gable", "ridge": "x", "rise": 1.15, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["d5a849", "c69243", "c9995a", "b98e50"], "porch": "none", "goods": "none", "lanterns": false, "doorway": "dark", "stepped_tiles": true, "overhang": 1.11, "wall_hangings": [{"kind": "straw_cape", "wall": "west", "at": 0.5, "y": 1.62}], "foot_weeds": 0.21},
+    {"rect": [2000, 1424, 2112, 1544], "portals": [], "doors": [[2000, 1484]], "note": "station1.c: 几间矮小的房舍延著山壁建造 — the tool store", "construction": "rubble", "stones": ["6d7166", "7a7d70", "62675d"], "wall": "7a7d70", "timber": "5a4632", "height": 2.62, "roof_form": "shed", "ridge": "z", "rise": 1.26, "roof": "5e6865", "roof_tiles": "slate", "slates": ["657174", "888b81", "727e75", "8a9082"], "mossy": 0.13, "porch": "none", "goods": "tools", "lanterns": true, "doorway": "shut", "stepped_tiles": true, "overhang": 0.52, "door_paper": {"kind": "fu", "faded": 0.71}, "lantern": "ffc278", "stains": 0.29},
+    {"rect": [2000, 1544, 2112, 1664], "portals": [], "doors": [[2000, 1604]], "construction": "timber", "wall": "7a6a50", "timber": "54422e", "height": 2.1, "roof_form": "shed", "ridge": "x", "rise": 0.91, "roof": "8a7a50", "roof_tiles": "thatch", "straw": ["8f7241", "a37f47", "9c784c"], "porch": "none", "goods": "sacks", "lanterns": false, "doorway": "dark", "stepped_tiles": true, "overhang": 0.46, "foot_weeds": 0.22}
   ],
   "critters": [
     {"kind": "chicken", "rect": [1232, 960, 1400, 1360], "count": 2, "colors": ["e8dcc8", "c8b89a", "c83a2a"], "note": "【美术提案】hens scratching about the square (owner: small animals only in the village and inn yards)"},
@@ -99,17 +112,15 @@
     {"kind": "tracks", "points": [[180, 1752], [500, 1748], [860, 1752], [1080, 1780], [1300, 1830]], "print": "boot", "color": "5e5040"},
     {"kind": "stains", "at": [1288, 1850], "size": [64, 48], "count": 4, "colors": ["4e5a50", "56625a"], "note": "water slopped at the well"}
   ],
-  "weather": [
-    {"at": [360, 1720], "radius": [70, 10], "water": true},
-    {"at": [760, 1784], "radius": [56, 10], "water": true},
-    {"at": [1300, 1720], "radius": [48, 30], "water": false},
-    {"at": [1880, 1180], "radius": [60, 40], "water": false}
-  ],
   "ambience": {
+    "veils": [
+      {"rect": [484, 0, 1176, 846], "height": 0.62, "color": "ccddbf", "night": "6ea29f", "opacity": 0.16, "speed": 0.38, "morning": 2.2},
+      {"rect": [1640, 924, 2144, 1416], "height": 0.41, "color": "ecd8ad", "night": "787863", "opacity": 0.19, "speed": 1.45, "dry": true}
+    ],
     "birds": [{"at": [1440, 1100], "radius": 200, "count": 3, "height": 8.0, "color": "4a4036", "note": "sparrows round the banyan"}, {"at": [2000, 900], "radius": 280, "count": 1, "height": 13.0, "color": "3a3029", "note": "a hawk over the quarry"}],
-    "dust": [{"rect": [1700, 950, 2100, 1350], "count": 26, "color": "c8c4b0", "wind": [-0.6, 0.2], "note": "stone dust off the quarry"}],
-    "fall": [{"rect": [1280, 940, 1600, 1260], "count": 24, "height": 6.0, "colors": ["6f7a3e", "8a8a48", "a58d4e"], "wind": [0.3, 0.2], "note": "leaves off the banyan"}],
-    "fireflies": [{"rect": [200, 1920, 1500, 2040], "count": 14, "height": 0.9, "note": "the shrubs south of the road at night"}, {"rect": [560, 200, 1100, 700], "count": 10, "height": 0.9}]
+    "dust": [{"rect": [1700, 950, 2100, 1350], "count": 55, "color": "f9efd3", "size": [0.045, 0.045, 0.045], "height": [0.24, 2.55], "follows_wind": true, "day": true, "wind": [-0.6, 0.2], "note": "stone dust off the quarry"}],
+    "fall": [{"rect": [1280, 940, 1600, 1260], "count": 34, "height": 6.0, "colors": ["6e8938", "b8a848", "daa74e"], "wind": [0.3, 0.2], "note": "leaves off the banyan"}],
+    "fireflies": [{"rect": [200, 1920, 1500, 2040], "count": 14, "height": 0.9, "note": "the shrubs south of the road at night"}, {"rect": [560, 200, 1100, 700], "count": 18, "height": 0.9}, {"rect": [1220, 976, 1616, 1360], "count": 12, "height": 1.5}]
   },
   "actors": {
     "default": {"coat": "b3a98c"}

@@ -13,6 +13,8 @@ var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var tree_shapes: VoxelTree
+## Tops of the pillar roots grounded by the layout, in map space.
+var pillar_tops := PackedVector3Array()
 ## 落叶: where a tree placed by hand sheds its leaves too; null where nothing grows.
 var leaf_fall: VoxelLeafFall
 var data: Dictionary
@@ -92,6 +94,10 @@ func _great_pine() -> void:
 		_ancient_pine(height,radius,trunk)
 		_pine_litter(radius,trunk)
 		return
+	if int(data.get("aerial_roots",0)) > 0:
+		_banyan(height,radius,trunk)
+		_pine_litter(radius,trunk)
+		return
 	var bark: Array = _colors("bark",["5b4636","6b5341","4a392d","7a604a"])
 	_trunk_column(0.0,height*0.92,trunk,bark)
 	for i: int in 8:
@@ -126,7 +132,6 @@ func _great_pine() -> void:
 			for spray: int in 3:
 				s.box(root,drop+Vector3(rng.randf_range(-0.6,0.6),-0.15-spray*0.12,rng.randf_range(-0.6,0.6)),Vector3(0.12,0.3,0.12),String(data["blossoms"]))
 	_mesh_node(crown.mesh(),tree_shapes.still_material())
-	_aerial_roots(height,radius,trunk,bark)
 	_pine_litter(radius,trunk)
 
 func _pine_litter(radius: float, trunk: float) -> void:
@@ -226,24 +231,114 @@ func _pine_limb(a: Vector3, b: Vector3, r: float, bark: Array[String], vary: Ran
 			var chip: Vector3 = base.lerp(end,vary.randf_range(0.1,0.55))
 			_beam(chip+out*r*0.24,chip.lerp(end,0.48)+out*r*0.24,r*0.15,bark[(i+2)%bark.size()])
 
-## A banyan's roots let down from its boughs: thin strands hanging in the air, and the old ones
-## that reached the ground grown thick as posts, flaring where they enter it.
-func _aerial_roots(height: float, radius: float, trunk: float, bark: Array) -> void:
-	var count: int = int(data.get("aerial_roots",0))
-	var strand: String = String(data.get("strands","7d6a4c"))
-	for i: int in count:
-		var a: float = i*2.39996+0.4
-		var r: float = lerpf(trunk+1.0,radius*0.78,fposmod(i*0.618,1.0))
-		var top := Vector3(cos(a)*r,height-0.4-0.3*(i%3),sin(a)*r)
-		# A hanging strand, swinging a little; it stops well above a walker's head.
-		var hang: float = rng.randf_range(1.2,height-3.4)
+## The banyan spreads like a pavilion. Keep the great tree's eight buttresses,
+## six high forks and nine outer arms on the same random stream. All the finer
+## detail varies locally so it cannot shift the stonework further down the road.
+func _banyan(height: float, radius: float, trunk: float) -> void:
+	var vary := Shapes.spot_rng(root.position,47)
+	var bark: Array[String] = []
+	bark.assign(_colors("bark",["493729","74523a","8a684a","a17b57"]))
+	var moss := String(data.get("moss","56713f"))
+	var low := Vector3(-trunk*0.16,height*0.23,trunk*0.09)
+	var fork := Vector3(trunk*0.23,height*0.48,-trunk*0.17)
+	var leader := Vector3(-trunk*0.41,height*0.78,trunk*0.23)
+	_pine_limb(Vector3.ZERO,low,trunk*0.84,bark,vary)
+	_pine_limb(low,fork,trunk*0.72,bark,vary)
+	_pine_limb(fork,leader,trunk*0.53,bark,vary)
+	for i: int in 8:
+		var a := i*TAU/8.0+vary.randf_range(-0.17,0.17)
+		var out := Vector3(cos(a),0,sin(a))
+		var reach := rng.randf_range(1.6,2.6)*float(data.get("roots",1.0))
+		var heel := out*trunk+Vector3.UP*0.14
+		var start := low.lerp(fork,vary.randf_range(0.04,0.62))+out*trunk*0.46
+		_beam(start,heel,0.28,_pick(bark))
+		_beam(start.lerp(heel,0.57)+out*0.15,heel+out*0.08,0.1,moss)
+		# Only shallow toes reach past the blocked trunk onto the paving.
+		_beam(heel,heel+out*reach*0.6-Vector3.UP*0.13,0.12,bark[0])
+
+	var greens: Array[String] = []
+	greens.assign(_colors("needles",["17392d","25543c","397549","609448","94b44d"]))
+	var sunlit: Array[String] = greens.slice(1) if greens.size()>4 else greens
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.31
+	crown.leafy = true
+	var pivot := Vector3.UP*height*0.72
+	var peak := leader+Vector3(0.12*radius,height*0.39,-0.06*radius)
+	_pine_limb(leader,peak,trunk*0.3,bark,vary)
+	crown.ellipsoid(peak-pivot,Vector3(radius*0.31,0.96,radius*0.28),sunlit,0)
+	for i: int in 6:
+		var a := i*TAU/6.0+vary.randf_range(0.15,0.66)
+		var out := Vector3(cos(a),0,sin(a))
+		var tip := out*radius*vary.randf_range(0.32,0.49)+Vector3.UP*height*vary.randf_range(0.97,1.16)
+		var bend := leader.lerp(tip,0.57)-Vector3.UP*0.48
+		_pine_limb(leader,bend,trunk*0.24,bark,vary)
+		_beam(bend,tip,0.19,_pick(bark))
+		var span := radius*vary.randf_range(0.24,0.33)
+		crown.ellipsoid(tip-pivot,Vector3(span,0.88,span*0.9),sunlit if i%3 else greens,i+1)
+
+	# The outer ends turn up to meet the leaves. The long, nearly horizontal
+	# arms between fork and tip carry both young roots and the old columns.
+	var arms := PackedVector3Array()
+	for i: int in 9:
+		var a := i*TAU/9.0+vary.randf_range(-0.12,0.14)
+		var out := Vector3(cos(a),0,sin(a))
+		var side := out.cross(Vector3.UP)
+		var tip := out*radius*0.73+Vector3(rng.randf_range(-0.4,0.4),height*vary.randf_range(0.91,1.02),rng.randf_range(-0.4,0.4))
+		var start := fork.lerp(leader,vary.randf_range(0.0,0.54))
+		var joint := start.lerp(tip,0.47)+side*vary.randf_range(-0.74,0.74)+Vector3.UP*0.45
+		var knee := joint.lerp(tip,0.68)-Vector3.UP*0.33
+		_pine_limb(start,joint,trunk*0.29,bark,vary)
+		_pine_limb(joint,knee,trunk*0.18,bark,vary)
+		_beam(knee,tip,0.18,bark[0])
+		arms.append(joint)
+		arms.append(knee)
+		var twig := tip+side*(1.02 if i%2 else -1.13)-Vector3.UP*vary.randf_range(0.16,0.69)
+		_beam(knee,twig,0.12,bark[0])
+		var span := radius*vary.randf_range(0.2,0.265)
+		crown.ellipsoid(tip-pivot,Vector3(span,0.77,span*0.92),greens,i+7)
+		crown.ellipsoid(twig-pivot,Vector3(span*0.52,0.52,span*0.59),greens,i+16)
+	var leaves := _mesh_node(crown.mesh(),tree_shapes.material())
+	leaves.position = pivot
+	leaves.name = "BanyanCrown"
+	_aerial_roots(arms,radius,bark)
+
+func _aerial_roots(arms: PackedVector3Array, radius: float, bark: Array[String]) -> void:
+	# Join each grounded pillar to the nearest limb in the actual canopy.
+	# No copy of their footprints, and no assumption about furnishing order.
+	var local := root.transform.affine_inverse()
+	for point: Vector3 in pillar_tops:
+		var post := local*point
+		if Vector2(post.x,post.z).length()>radius:
+			continue
+		var join := arms[0]
+		for i: int in range(0,arms.size(),2):
+			var candidate := Geometry3D.get_closest_point_to_segment(post,arms[i],arms[i+1])
+			if candidate.distance_squared_to(post)<join.distance_squared_to(post):
+				join = candidate
+		_beam(post,join,0.24,bark[0])
+		_beam(post-Vector3.UP*0.75,join,0.13,bark[-1])
+	# Young roots hang in small groups. Even the longest tassel stays above
+	# the heads of the people crossing the square.
+	var strand := String(data.get("strands","7d6a4c"))
+	for i: int in int(data["aerial_roots"]):
+		# Advance five arms (two endpoints apiece) so neighbours sway out of phase.
+		var arm := (i*10)%arms.size()
+		var top := arms[arm].lerp(arms[arm+1],fposmod(0.46+i*0.618,1.0))
+		var hang := rng.randf_range(0.38,1.0)*maxf(0.0,top.y-2.55)
+		if hang<0.1:
+			continue
 		var node := Node3D.new()
 		node.position = top
 		root.add_child(node)
-		s._instance(node,Transform3D(Basis.from_scale(Vector3(0.06,hang,0.06)),Vector3(0,-hang/2.0,0)),strand,s.cube)
-		s.box(node,Vector3(0.05,-hang*0.6,0),Vector3(0.05,hang*0.5,0.05),strand)
+		var count := 2+i%3
+		for j: int in count:
+			var length := hang*(1.0-fposmod(j*0.37,0.64))
+			var width := 0.067 if j==0 else 0.04
+			var a := i+j*TAU/count
+			var at := Vector3(0.09*cos(a),-length*0.5,0.09*sin(a))
+			s.box(node,at,Vector3(width,length,width),strand)
 		if ambience != null:
-			ambience.sway(node,a*3.1,0.05)
+			ambience.sway(node,i*2.4,0.034)
 
 ## A banyan's root grown into a pillar (field0.c's banyan, 像一座凉亭): a column from the ground up
 ## to its bough (`height`), its foot spread into the ground, its top splayed where it joins the

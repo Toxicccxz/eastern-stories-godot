@@ -580,7 +580,7 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 		var roof := SteppedRoof.new(shapes,root,facade,data)
 		roof.build(Vector2(wide,deep),height,ambience)
 		if roof.ridge_length>0.0:
-			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data)
+			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data,roof.ridge_z)
 		# The long files of beasts on court roofs follow the actual steps.
 		if data.has("ridge_beasts") and roof.material!="swept_slate":
 			var info := _beast_spec(data["ridge_beasts"])
@@ -848,11 +848,11 @@ func _tile_color(tint: Color, shade: int, glaze: String, root: Node3D, at: Vecto
 	return tint.lightened(shade*0.025).to_html(false)+glaze
 
 ## 鸱吻 at the ridge ends, and a file of 脊兽 along the cap between them.
-func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary) -> void:
+func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: float, data: Dictionary, ridge_z: float = 0.0) -> void:
 	if data.has("ridge_ends"):
 		var clay := String(data["ridge_ends"])
 		for end: float in [-1.0,1.0]:
-			var end_at := Vector3(end*ridge_length/2,top+curve-0.12,0)
+			var end_at := Vector3(end*ridge_length/2,top+curve-0.12,ridge_z)
 			shapes.box(root,end_at+Vector3(0,0.3,0),Vector3(0.3,0.6,0.32),clay)
 			shapes.box(root,end_at+Vector3(-end*0.16,0.68,0),Vector3(0.24,0.26,0.26),clay)
 			shapes.box(root,end_at+Vector3(-end*0.3,0.86,0),Vector3(0.12,0.2,0.14),clay)
@@ -866,7 +866,7 @@ func _ridge_ornaments(root: Node3D, ridge_length: float, top: float, curve: floa
 			var x: float = end*(ridge_length/2-0.6-i*0.38)
 			if absf(x) < 0.3:
 				break
-			_beast(root,Vector3(x,top+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,0),color,end*PI/2)
+			_beast(root,Vector3(x,top+pow(absf(x)/maxf(0.2,ridge_length/2),6)*curve,ridge_z),color,end*PI/2)
 
 func _beast_spec(spec: Variant) -> Dictionary:
 	return spec if spec is Dictionary else {"count":int(spec)}

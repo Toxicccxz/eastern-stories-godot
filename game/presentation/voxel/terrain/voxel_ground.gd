@@ -749,6 +749,9 @@ func finish_glacier() -> void:
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary) -> void:
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
+	if style.has("wheel_rut"):
+		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
+		return
 	var depth := 0.06
 	if style.get("loess",false) or style.get("limestone",false):
 		var sheet := limestone if style.get("limestone",false) else loess
@@ -767,3 +770,23 @@ func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dict
 		shapes.shard(parent,p+Vector3(rng.randf_range(-0.12,0.12),size*0.18,rng.randf_range(-0.12,0.12)),Vector3(size*1.3,size*0.7,size),String(pebbles[rng.randi_range(0,pebbles.size()-1)]),rng.randi(),rng.randf()*TAU)
 	if style.get("wet",false) and rng.randf()<float(style.get("wet_chance",0.12)):
 		shapes.shard(parent,p+Vector3(rng.randf_range(-0.15,0.15),0.008,rng.randf_range(-0.15,0.15)),Vector3(rng.randf_range(0.18,0.4),0.012,rng.randf_range(0.14,0.3)),String(style.get("sheen","4c5a5c"))+":gloss",rng.randi(),rng.randf()*TAU)
+
+
+## The groove follows the transport lane's own cells. Stone shoulders
+## break away on either side, leaving a dark, polished tread between them.
+func _wheel_rut(cell: Vector2i, p: Vector3, soil: Color, rut: Dictionary) -> void:
+	var axis := Vector3.RIGHT if rut.get("axis","x")=="x" else Vector3.BACK
+	var across := Vector3(axis.z,0,axis.x)
+	var mark := Shapes.place_seed(cell.x,0,cell.y)
+	var rock := Color(String(rut.get("stone","7e877f")))
+	shapes.box(parent,p-Vector3.UP*0.078,Vector3(0.5,0.12,0.5),soil.darkened(0.15).to_html(false))
+	for side: int in 2:
+		var width := 0.077+0.019*((mark/(1+side*8))%5)
+		var centre := p+across*(0.25-width/2)*(-1 if side==0 else 1)
+		var size := axis*0.492+across*width+Vector3.UP*0.082
+		shapes.box(parent,centre-Vector3.UP*0.036,size,rock.darkened(0.05*((mark+side)%4)).to_html(false))
+	if mark%5!=0:
+		var wet := String(rut.get("wet","526865"))
+		shapes.box(parent,p-Vector3.UP*0.012,axis*0.49+across*0.16+Vector3.UP*0.014,wet+":gloss")
+	if mark%3==1:
+		shapes.box(parent,p+across*0.112,Vector3(0.072,0.046,0.062),rock.lightened(0.15).to_html(false))

@@ -260,22 +260,31 @@ func run_all(_tree: SceneTree) -> Dictionary:
 	if ornamented_roof[0] != bare_roof[0]+18 or not ornamented_roof[1].has("876d46") or not ornamented_roof[1].has("85714c"):
 		failures.append("a stepped temple roof keeps both curled finials and six small ridge beasts")
 	# Check just the roof. A door or a hanging flag elsewhere can quite properly tilt.
-	for style: String in ["gable","juanpeng","fire_gable","vented_gable","hip","xieshan","shed"]:
+	for style: String in ["gable","juanpeng","fire_gable","vented_gable","hip","xieshan","shed","saltbox","pyramid","thatch"]:
 		var builder := VoxelArchitecture.new()
 		builder.shapes = preload("res://presentation/voxel/props/voxel_shapes.gd").new()
 		var roof_site := Node3D.new()
 		stage.add_child(roof_site)
 		var spec: Dictionary = temple if style in ["hip","xieshan","shed"] else pan
-		builder._roof(roof_site,Vector3.ZERO,6.0,5.0,3.2,spec.merged({"roof_form":style},true))
+		if style in ["saltbox","pyramid"]:
+			spec = pan.merged({"roof_tiles":"slate","slates":["617e75","798879"]},true)
+		elif style=="thatch":
+			spec = pan.merged({"roof_tiles":"thatch","straw":["b28042"],"holes":0.2},true)
+		builder._roof(roof_site,Vector3.ZERO,6.0,5.0,3.2,spec.merged({"roof_form":"gable" if style=="thatch" else style},true))
 		var square_tiles := roof_site.find_children("*","MeshInstance3D",true,false).is_empty()
 		var levels: Dictionary = {}
+		var highest := Vector3.ZERO
 		for batch: Dictionary in builder.shapes.batches.values():
 			for pose: Transform3D in batch["transforms"]:
+				if pose.origin.y>highest.y:
+					highest = pose.origin
 				square_tiles = square_tiles and pose.basis.is_equal_approx(Basis.from_scale(pose.basis.get_scale()))
 				if is_equal_approx(pose.origin.y-pose.basis.y.y/2,3.2):
 					levels[roundi(pose.basis.y.y*100)] = true
 		if not square_tiles or levels.size()<4:
 			failures.append("%s: solid, axis-aligned courses must step up from the eaves" % style)
+		if style=="saltbox" and highest.z<=0.5:
+			failures.append("the ridge of the asymmetric roof must leave a longer slope in front")
 		roof_site.free()
 	var worn: Array = built.call(house.merged({"worn":0.3,"worn_colors":["8e9088","7a8a6a"]}))
 	if worn[0] != plain[0] or not worn[1].has("8e9088") or not worn[1].has("7a8a6a"):
