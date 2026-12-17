@@ -71,6 +71,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		for way: Array in GROUNDS_WAYS:
 			_check_passing(grounds, way)
 		_check(await MapPlaces.drive_through(tree, grounds, [&"sanyen.door", &"sanyen.road1"]), "through a side door of the gate hall onto the road")
+		await _approach_sweeper(tree, grounds)
 	for map_id: StringName in ENTRIES:
 		var entry: Array = ENTRIES[map_id]
 		var map := MapPlaces.enter(session, entry[0], entry[1]) # TEST-ONLY: each room's map as it is drawn
@@ -133,6 +134,20 @@ func _check_mountain(map: WorldMapController) -> void:
 	_check(view.geometry._ground_style(Vector2(1120, 1728), "street").get("moss_chance", 0.0) >= 0.4, "sroad1.c: 一条铺著生满青苔大石的山路")
 	_check(view.geometry._ground_style(Vector2(1760, 1300), "path").has("colors"), "road1-4.c: 崎岖的黄土小径")
 	_check(view.lighting.lamps.size() >= 3, "moonlight and the boat's lamp for the night")
+
+
+## The automatic first free spot was behind a pagoda. The path to it entered
+## the hall again. Start at the real exit, never at the monk's own marker.
+func _approach_sweeper(tree: SceneTree, map: WorldMapController) -> void:
+	var door := map.resolve_spawn_marker(&"sanyen.tower.back_temple_return")
+	var monk := map.runtime_body_for_spawn_point(&"sanyen.tower.work_bonze.1")
+	if door == null or monk == null or not map.place_player(&"sanyen.tower", door.global_position):
+		_check(false, "enter 塔林 from the back hall")
+		return
+	var near := monk.global_position.move_toward(door.global_position, WorldMapSelection.NEARBY_REACH * 0.65)
+	var arrived := await MapPlaces.drive(tree, map, near)
+	_check(arrived and map.player_body.global_position.distance_to(monk.global_position) <= WorldMapSelection.NEARBY_REACH,
+		"walk from 后殿 to the sweeping monk without re-entering the passage")
 
 
 func _check_grounds(map: WorldMapController) -> void:

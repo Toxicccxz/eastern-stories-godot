@@ -500,7 +500,7 @@ script = ExtResource("marker")
 spawn_point_id = &"sanyen.inner_yard.cripple.1"
 
 [node name="TowerWorkBonze1" type="Marker2D" parent="SpawnPoints"]
-position = Vector2(1264, 192)
+position = Vector2(1528, 400)
 script = ExtResource("marker")
 spawn_point_id = &"sanyen.tower.work_bonze.1"
 

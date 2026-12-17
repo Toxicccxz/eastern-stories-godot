@@ -338,6 +338,7 @@
         "reach_from": ["GateArrival", "Corridor1KitchenReturn", "CorridorBackTempleReturn", "CorridorTempleReturn", "InnerYardHealRoomReturn", "InnerYardTempleReturn", "Road1TempleReturn", "TowerBackTempleReturn"],
         "markers_in_middle": ["sanyen.front_yard", "sanyen.inner_yard", "sanyen.drug_field", "sanyen.tower", "sanyen.road2"],
         "placed": {
+          "sanyen.tower.work_bonze.1": [1528, 400],
           "sanyen.road1.monk.1": [992, 1480],
           "sanyen.road2.bonze.1": [1520, 1584],
           "sanyen.front_yard.monk_guard.1": [896, 2096],
