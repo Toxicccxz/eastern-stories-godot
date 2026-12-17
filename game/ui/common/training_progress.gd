@@ -70,6 +70,8 @@ var _done_at: float = -1.0
 var _until: float = 0.0
 var _count_from: int = 0
 var _hour_from: float = 0.0
+## The minutes rested before that hour: those of a rest taken in the world have been seen.
+var _minutes_from: int = 0
 var _told: bool = false
 var _view: WorldVoxelView
 
@@ -130,6 +132,7 @@ func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	_count_from = 0
 	_told = false
 	_hour_from = run.session().day_clock().day_minutes()
+	_minutes_from = 0
 	_hold_moments(_settling)
 	if not _settling and (run.settles or run.step_seconds() <= 0.0):
 		_burst()
@@ -174,6 +177,7 @@ func _process(delta: float) -> void:
 		if show_stage != null:
 			show_stage.rest(true)
 		_show()
+		_hour_from = -1.0
 		_waited = INF
 		return
 	if show_stage != null:
@@ -205,6 +209,9 @@ func _process(delta: float) -> void:
 ## 快结算: this frame's share of the steps, and the show over them.
 func _settle(delta: float) -> void:
 	_shown_for += delta
+	if _hour_from < 0.0:
+		_hour_from = _run.session().day_clock().day_minutes()
+		_minutes_from = _run.training.rest_minutes
 	if _done_at < 0.0:
 		var goes_on: bool = _run.step_for(SLICE_USEC if _shown_for < LONG_AFTER else LONG_SLICE_USEC)
 		var abrupt: bool = _run.training.stop in [TrainingRun.Stop.CANCELLED, TrainingRun.Stop.INTERRUPTED]
@@ -241,7 +248,7 @@ func _rolled() -> float:
 ## The hour the sky shows: from the one the run began at on to the one it ended at, going round
 ## once where it took days.
 func _shown_hour() -> float:
-	var took: float = float(_run.training.rest_minutes)
+	var took: float = float(_run.training.rest_minutes - _minutes_from)
 	return fposmod(_hour_from + (took if took <= DAY else DAY + fmod(took, DAY)) * _rolled(), DAY)
 
 
@@ -307,7 +314,7 @@ func _end() -> void:
 	if _staged and is_visible_in_tree() and not abrupt and not shown:
 		# The stage holds: a gain's moment plays on the figure before the window is back.
 		var hold: Dictionary = GrowthFx.training().get("hold", {})
-		var gained: bool = last_stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP]
+		var gained: bool = last_stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP] or run.training.after.level > run.training.before.level
 		_leave_left = float(hold.get("moment", 1.0)) * GameContent.catalog().pacing().feel.growth_moment_seconds if gained else float(hold.get("plain", 0.2))
 		# A run of a few steps is over in a blink: the figure is given the time for a stroke.
 		_leave_left = maxf(_leave_left, float(GrowthFx.training().get("min_seconds", 0.0)) - _staged_for)

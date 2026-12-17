@@ -415,11 +415,12 @@ func wanders(npc: NpcRuntimeState) -> bool:
 	return _wanders(npc)
 
 
-## Something here is under way that comes to the player in world time: a call or a greeting due, a
-## thing being made, a test or a scene being told, a theft (theirs or an NPC's), someone walking out.
+## Something here is under way that comes to the player in world time: a call due, a thing being
+## made, a test or a scene being told, a theft (theirs or an NPC's), someone walking out. Not a
+## greeting still to be given (approach_greetings): it waits for the player to come near.
 func awaits_player() -> bool:
 	return (
-		not scene_npc_id.is_empty() or act_scene or not approach_greetings.is_empty() or not makings.is_empty()
+		not scene_npc_id.is_empty() or act_scene or not makings.is_empty()
 		or not trials.is_empty() or not pending_steals.is_empty() or _map.thefts.is_stealing()
 		or (ambience != null and ambience.has_calls())
 	)

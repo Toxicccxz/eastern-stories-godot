@@ -77,6 +77,17 @@ func meet(npc: NpcRuntimeState) -> void:
 		_catch(npc, patrol.arrest)
 
 
+## `npc` would take the player in, meeting them: a constable on his beat, the player caught
+## stealing and not let off.
+func wants_player(npc: NpcRuntimeState) -> bool:
+	var patrol: NpcPatrol = npc.definition().dealings().patrol
+	return (
+		patrol != null and patrol.arrest != null and npc.exists_in_map and CrimeRecord.thief(_player.state) > 0
+		and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+		and not (patrol.arrest.spares != null and _spared(patrol.arrest.spares))
+	)
+
+
 func _spared(condition: JournalEntryDefinition) -> bool:
 	var location: WorldLocationState = _player.world_location()
 	return JournalLog.holds(condition, _player.state, _player.temp_marks, session.player_held_item_ids(), &"" if location == null else location.zone_id, session.player_worn_item_ids(), session.day_phase_id())

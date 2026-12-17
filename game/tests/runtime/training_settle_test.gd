@@ -48,6 +48,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_watched()
 	await _test_slip(tree)
 	await _test_show(tree)
+	_test_own_resets()
+	await _test_elsewhere(tree)
 	await _leave(tree)
 	TestSettle.restore()
 	TestDay.restore()
@@ -85,7 +87,7 @@ func _same_run(tree: SceneTree, settles: bool) -> Dictionary:
 	var result: Dictionary = {
 		"steps": run.training.steps, "rests": run.training.rests, "minutes": run.training.rest_minutes, "stop": run.training.stop,
 		"level": _state.skills.raw_level(&"sword"), "progress": _state.skills.learned_progress(&"sword"),
-		"potential": _state.progression.potential_spent, "exp": _state.progression.combat_experience,
+		"potential": _state.progression.potential_spent, "potential had": _state.progression.potential, "exp": _state.progression.combat_experience,
 		"essence": _state.essence.current, "vitality": _state.vitality.current, "spirit": _state.spirit.current,
 		"force": _state.recovery.inner_force.current, "food": _state.recovery.food, "water": _state.recovery.water,
 		"day": _session.day_clock().day_seconds(), "draws": _lesson_stream(),
@@ -214,6 +216,9 @@ func _test_not_quiet() -> void:
 	_state.attributes.bellicosity = 4000 # TEST-ONLY
 	_check(not _session.settled_rest().quiet(), "nor with the player's own temper out of hand")
 	_state.attributes.bellicosity = temper
+	map.npc_life.approach_greetings[other.character_id] = false # TEST-ONLY
+	_check(_session.settled_rest().quiet(), "a greeting waiting for the player to come near is nothing to wait for")
+	map.npc_life.approach_greetings.erase(other.character_id)
 	_check(_session.settled_rest().quiet(), "quiet again")
 
 
@@ -252,8 +257,69 @@ func _test_saved_midway() -> void:
 	var snapshot: GameSaveSnapshot = Work.capture(_session)
 	_check(snapshot != null and _session.settled_rest().owed == 0.0 and _session.settled_rest().rooms_due() == 0, "a save holds the world caught up")
 	_check(run.step(), "and the run goes on")
+	for step: int in 200:
+		run.step()
+	_check(_session.settled_rest().owed > 0.0, "owed again")
+	_session.get_tree().paused = true
+	var paused: GameSaveSnapshot = Work.capture(_session)
+	_session.get_tree().paused = false
+	_check(paused != null and _session.settled_rest().owed == 0.0 and _session.settled_rest().rooms_due() == 0, "the player's own save, the game paused, too: %d rooms left" % _session.settled_rest().rooms_due())
 	run.cancel()
 	run.finish()
+
+
+## obj/user.c reset() goes on during the rests, each at its own time: a point of potential while
+## fewer than 100 are unspent.
+func _test_own_resets() -> void:
+	_state.recovery.inner_force.maximum = 30 # TEST-ONLY
+	_state.recovery.inner_force.current = 0
+	_state.skills.set_raw_level(&"force", 20)
+	_state.skills.set_raw_level(&"fonxanforce", 8)
+	_state.skills.map_skill(&"force", &"fonxanforce")
+	_ready_for(&"sword", 15, 0)
+	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	while run.step():
+		pass
+	run.finish()
+	var seconds: float = run.training.rest_world_seconds
+	var got: int = _state.progression.potential
+	_check(seconds > 7200.0 and got >= int(seconds / 1800.0) and got <= int(seconds / 900.0) + 1, "%d resets of the player's own in %.0f s" % [got, seconds])
+
+
+## Places that are quiet by day, or to one the law does not want, and not otherwise.
+func _test_elsewhere(tree: SceneTree) -> void:
+	var settled: WorldSettledRest = _session.settled_rest()
+	_state.progression.potential = 0
+	# The night's people come during a run: from there on it rests in the world.
+	_state.marks["拔了穿灵"] = 1 # TEST-ONLY
+	_session.wait_until_phase([&"noon"])
+	var village: WorldMapController = MapPlaces.enter(_session, &"village.road1", GameContent.catalog().map(&"village.main").entry_spawn_id)
+	await tree.process_frame
+	_check(village != null and settled.quiet(), "the village by day is quiet")
+	_ready_for(&"sword", 15, 0)
+	_state.recovery.inner_force.maximum = 30
+	_state.recovery.inner_force.current = 0
+	var run := PlayerTrainingRun.cultivate(_session, TrainingRun.Kind.EXERCISE, 30)
+	while run.step() and not run.resting():
+		_state.recovery.water = 400 # TEST-ONLY: the thirst is another test's
+		_state.recovery.food = 400
+	_check(run.training.rests > 0 and run.resting() and _session.day_phase_id() == &"night" and settled.owed == 0.0, "at nightfall the dead are about: the run rests in the world (%s)" % _session.day_phase_id())
+	run.cancel()
+	run.finish()
+	_state.marks.erase("拔了穿灵")
+	# The constables and the night watch.
+	_session.wait_until_phase([&"noon"])
+	var town: WorldMapController = MapPlaces.enter(_session, &"choyin.n_gate", GameContent.catalog().map(&"choyin.town").entry_spawn_id)
+	await tree.process_frame
+	_check(town != null and settled.quiet(), "乔阴 by day is quiet")
+	CrimeRecord.add_thief(_state, 1) # TEST-ONLY
+	_check(not settled.quiet(), "not to one the constables want")
+	CrimeRecord.add_thief(_state, -1)
+	var garden: WorldMapController = MapPlaces.enter(_session, &"imperial.garden", &"imperial.garden.lanes_arrival")
+	await tree.process_frame
+	_check(garden != null and settled.quiet(), "the palace garden by day")
+	_session.wait_until_phase([&"night"])
+	_check(not settled.quiet(), "not while the night watch walks it")
 
 
 ## 打坐 to a maximum named, then with none named to the bottleneck.

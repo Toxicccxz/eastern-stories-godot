@@ -12,7 +12,8 @@ extends RefCounted
 
 ## World seconds gone by that the player's own map has not seen.
 var owed: float = 0.0
-## A phase of the day began among them: told once, the last one's.
+## A phase of the day began among them: told once, the last one's. (Who comes and goes with it did
+## so at its hour: quiet() is asked again then.)
 var phase_turned: bool = false
 ## Who stays where they stand as the time goes by: the run's teacher (&"" none).
 var keeps: StringName = &""
@@ -27,8 +28,9 @@ func _init(session: WorldSessionController) -> void:
 
 ## Nothing here could come at the player or wants world time of its own to go by before them:
 ## no hazard, nobody's call still to come (a theft, a master's answer, a thing being made, a
-## scene), nobody who attacks on sight or may boil over on this map or able to walk onto it,
-## none of the player's own raised or following them, the player's own temper in hand.
+## scene), nobody who attacks on sight or may boil over on this map or able to walk onto it, no
+## night watch kept, no constable about who wants them, none of the player's own raised or
+## following them, the player's own temper in hand.
 func quiet() -> bool:
 	var map: WorldMapController = _session.active_map() as WorldMapController
 	var player: WorldPlayerRuntimeState = _session.player_runtime()
@@ -43,13 +45,15 @@ func quiet() -> bool:
 	var hazard: RoomHazardDefinition = catalog.hazard_in(player.world_location().zone_id)
 	if hazard != null and (not hazard.native or catalog.pacing().native_hazards):
 		return false
-	if map.npc_life.awaits_player() or map.hostilities.stirred():
+	if map.npc_life.awaits_player() or map.hostilities.stirred() or map.watches.keeping():
 		return false
 	for npc: NpcRuntimeState in map.npcs.residents:
-		if npc.exists_in_map and (map.hostilities.may_attack(npc) or npc.definition().raising() != null or not map.npcs.summoner_of(npc.character_id).is_empty()):
+		if npc.exists_in_map and (map.hostilities.may_attack(npc) or map.patrols.wants_player(npc) or npc.definition().raising() != null or not map.npcs.summoner_of(npc.character_id).is_empty()):
 			return false
 	for neighbour: WorldMapController in _session.neighbouring_maps(map.map_id()):
 		for npc: NpcRuntimeState in neighbour.npcs.residents:
+			if neighbour.patrols.wants_player(npc):
+				return false
 			if neighbour.npc_life.wanders(npc) and neighbour.hostilities.may_attack(npc) and _may_come(npc, map):
 				return false
 	return true

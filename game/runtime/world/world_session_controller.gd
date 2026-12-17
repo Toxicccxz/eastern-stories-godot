@@ -594,7 +594,7 @@ func rest_fed() -> bool:
 ## 快结算 (DECISIONS「快结算」): the rest under way is run to its end at once, where the place is
 ## quiet (WorldSettledRest.quiet()): the player's beats one by one, the clock with them; the world
 ## around is owed the time (settle_debts()). `keeps`: who stays where they stand as it goes by (the
-## run's teacher). False: not quiet, the rest goes on in the world.
+## run's teacher). False: not quiet (any more), the rest goes on in the world.
 func settle_rest(keeps: StringName = &"") -> bool:
 	if not resting_for_training() or not _settled.quiet():
 		return false
@@ -607,12 +607,15 @@ func settle_rest(keeps: StringName = &"") -> bool:
 		advance_quest_time(beat)
 		_away.advance(beat)
 		var began: DayPhaseDefinition = _day.advance(beat, pacing.day_length_minutes)
-		if began != null:
-			# The player's own marks lapse at their hour; the streets' change waits (pay()).
-			_lapse_marks_at(began)
-			_settled.phase_turned = true
 		_settled.owed += beat
+		_advance_player_resets(beat)
+		if began != null:
+			# Marks lapse, people come and go at their hour: someone may be about now.
+			_phase_turned()
+			_settled.phase_turned = true
 		_judge_rest(_rest_interruption(), beat)
+		if began != null and _rest.active() and not _settled.quiet():
+			return false
 	return true
 
 
@@ -620,7 +623,8 @@ func settle_rest(keeps: StringName = &"") -> bool:
 ## or is saved. `whole`: the rooms' resets too, all of them (a save); otherwise a few a frame.
 func settle_debts(whole: bool = false) -> void:
 	_settled.pay()
-	if whole and npc_world_time_allowed():
+	# The player saves with the game paused: what came due is done all the same.
+	if whole and _initialized and not _restore_candidate_staged and not _transitioning and (_combat_encounter_coordinator == null or not _combat_encounter_coordinator.has_active_encounter()):
 		_settled.drain(-1)
 
 
@@ -635,16 +639,12 @@ func settled_time_passed(seconds: float, phase_turned: bool, keeps: StringName) 
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
 	if phase_turned and _day.phase() != null:
 		day_phase_began.emit(_day.phase())
-		_phase_turned()
 	if pacing.sky_weather:
 		_sky.advance(seconds, pacing.day_length_minutes, sky_random_source())
 	if _hidden_passages != null:
 		_hidden_passages.advance(seconds)
 	if _room_resets != null:
 		_settled.add_rooms(_room_resets.advance(seconds))
-	if _player_resets != null and _player != null:
-		for _due: String in _player_resets.advance(seconds):
-			PlayerObjectReset.apply(_player.state)
 	_catch_up_own_map(seconds, keeps)
 
 
@@ -1333,8 +1333,14 @@ func advance_room_resets(delta: float) -> void:
 	if _room_resets != null and npc_world_time_allowed():
 		for room: String in _room_resets.advance(delta):
 			reset_room(room)
-	if _player_resets != null and npc_world_time_allowed() and _player != null:
-		for _due: String in _player_resets.advance(delta):
+	if npc_world_time_allowed():
+		_advance_player_resets(delta)
+
+
+## obj/user.c reset() of the player's own, each at its own time.
+func _advance_player_resets(seconds: float) -> void:
+	if _player_resets != null and _player != null:
+		for _due: String in _player_resets.advance(seconds):
 			PlayerObjectReset.apply(_player.state)
 
 
