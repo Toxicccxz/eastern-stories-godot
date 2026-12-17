@@ -50359,3 +50359,6 @@ msgstr "前の頁"
 
 msgid "下一页"
 msgstr "次の頁"
+
+msgid "慎"
+msgstr "慎"

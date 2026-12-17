@@ -14184,6 +14184,11 @@ msgstr ""
 msgid "足迹"
 msgstr ""
 
+#. one character on a red seal marking a dangerous choice.
+#: ui/world/question_slip.gd
+msgid "慎"
+msgstr ""
+
 #: ui/world/room_note.gd ui/world/world_view_overlay.gd
 msgid "境"
 msgstr ""
