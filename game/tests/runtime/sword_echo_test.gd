@@ -107,27 +107,30 @@ func _play() -> void:
 	var decoded := GameSaveJsonCodec.decode(encoded.text)
 	if not _check(encoded.succeeded() and decoded.succeeded(), "decode lesson"):
 		return
-	await _finish(false)
-	var restored := OldPineWorldRestoreService.build_candidate(decoded.snapshot, _tree.root)
-	if not _check(restored.succeeded(), "restore " + restored.path):
-		return
-	_session.free()
-	_session = restored.candidate
-	if not _check(_session.activate_restore_candidate(), "Continue at the railing"):
-		return
-	_bind_player()
-	await _settle()
-	var again := Work.capture(_session)
-	_check(again != null and GameSaveJsonCodec.encode(again).text == encoded.text, "exact round trip")
-	await _finish(true)
+	await _finish("弟子只想", "弟子谨遵")
+	for named: bool in [false, true]:
+		var restored := OldPineWorldRestoreService.build_candidate(decoded.snapshot, _tree.root)
+		if not _check(restored.succeeded(), "restore " + restored.path):
+			return
+		_session.free()
+		_session = restored.candidate
+		if not _check(_session.activate_restore_candidate(), "Continue at the railing"):
+			return
+		_bind_player()
+		await _settle()
+		var again := Work.capture(_session)
+		_check(again != null and GameSaveJsonCodec.encode(again).text == encoded.text, "exact round trip")
+		await _finish("令仪" if named else "师叔今晚", "令仪" if named else "来。")
 
 
-func _finish(private_reply: bool) -> void:
+func _finish(whisper: String, reply: String) -> void:
+	var named: bool = whisper == "令仪"
+	var private_reply: bool = reply != "弟子谨遵"
 	_check(_look(TOMB, ECHO), "second night full figure")
 	await _use(WIND)
-	if not await _choose("令仪" if private_reply else "弟子只想"):
+	if not await _choose(whisper):
 		return
-	_check(_has("亭中唤了令仪") == private_reply and _session.day_phase_id() == &"dawn", "second night")
+	_check(_has("亭中唤了令仪") == named and _session.day_phase_id() == &"dawn", "second night")
 	_step(&"seal")
 	if not await _enter(false):
 		return
@@ -139,12 +142,12 @@ func _finish(private_reply: bool) -> void:
 	for button: Button in _ui.confirm_prompt.choice_buttons:
 		if button.visible:
 			count += 1
-	_check(count == (3 if private_reply else 2), "only a prior first name allows the intimate reply")
+	_check(count == (3 if named else 2), "only a prior first name allows the intimate reply")
 	_ui.confirm_prompt.cancel_button.pressed.emit()
 	await _settle()
 	_check(not _has(LEARN), "no skill on cancellation")
 	await _use(BOOK)
-	if not await _choose("令仪" if private_reply else "弟子谨遵"):
+	if not await _choose(reply):
 		return
 	_ui.confirm_prompt.confirm_button.pressed.emit()
 	await _read()
@@ -153,8 +156,12 @@ func _finish(private_reply: bool) -> void:
 	_check(_has("与裴令仪有约") == private_reply, "only private answer permits a return")
 	_check(ExertService.offered(_state, GameContent.catalog(), true).has(&"focused_roar"), "earned combat action")
 	if await _enter(true):
-		if private_reply and not await _wait():
-			return
+		if private_reply:
+			if not await _wait():
+				return
+		else:
+			_session.wait_until_phase([&"night"])
+			await _settle()
 		var faces: Dictionary[String, Texture2D] = {}
 		await _use(WIND, faces)
 		_check(faces.values().has(PersonPortraits.bust(NIGHT)) == private_reply, "only the private route has another visit")
