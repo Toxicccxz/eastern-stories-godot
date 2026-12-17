@@ -100,9 +100,39 @@ func _test_real_spar(tree: SceneTree) -> void:
 	await tree.process_frame
 	await tree.process_frame
 	_check(not panel.shown() and not session.world_time_held(), "B / Esc closes it and the world goes on")
+	await _test_reports(tree, panel, session)
 	SparSummaryPanel.shown_in_play = false
 	session.free()
 	await tree.process_frame
+
+
+func _test_reports(tree: SceneTree, panel: SparSummaryPanel, session: WorldSessionController) -> void:
+	var long_bout := CombatSparSummary.new()
+	long_bout.outcome = CombatSparSummary.Outcome.WON
+	long_bout.combat_experience_gained = 28
+	long_bout.potential_gained = 6
+	long_bout.opponent_ids.append(TRAINEE)
+	for level: int in range(10, 32):
+		long_bout.skills.append(CombatSparSummary.SkillGain.new(&"dodge", level, level + 1))
+	panel._dim.size = Vector2(960, 540)
+	panel.present(long_bout)
+	for frame: int in 8:
+		await tree.process_frame
+	_check(panel.gains.get_child_count() == 24 and panel.opponent_line.text.contains("武馆弟子"), "opponent and all the gains appear")
+	_check(PadSupport.scroll_target(tree) == panel.scroll, "right stick reaches the report")
+	PadSupport.scroll(panel.scroll, 10000)
+	_check(panel.scroll.scroll_vertical > 0, "a long report scrolls")
+	_check(panel.scroll.get_global_rect().end.y <= panel.continue_button.get_global_rect().position.y, "the button stays below the scroll")
+	_check(panel._dim.get_global_rect().encloses(panel.continue_button.get_global_rect()), "continue stays inside the window")
+	var even := CombatSparSummary.new()
+	panel.present(even)
+	for frame: int in 6:
+		await tree.process_frame
+	_check(panel.summary() == even and panel.title.text == "切磋 · 平手", "a new result can replace the old one mid-unroll")
+	_check(panel.scroll.scroll_vertical == 0 and panel.gains.get_child_count() == 1, "the new report starts at the top without stale gains")
+	_check(session.world_time_held() and panel.continue_button.has_focus(), "still modal with continue focused")
+	panel.continue_button.pressed.emit()
+	_check(not panel.shown() and not session.world_time_held(), "continue releases the hold during the animation")
 
 
 func _check(condition: bool, message: String) -> void:

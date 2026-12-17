@@ -9,8 +9,11 @@ extends CanvasLayer
 ## Over the life overlay's cards (20), under the menu (60) and the growth moments (63).
 const LAYER: int = 22
 const HOLD: StringName = &"spar_summary"
-const WIDTH: float = 420.0
-const SCREEN_MARGIN: float = 24.0
+const ScrollArt := preload("res://ui/world/spar_scroll.gd")
+const Art := preload("res://ui/common/settings_book_art.gd")
+const Book := preload("res://ui/world/quest_book_art.gd")
+const HEADER := 75.0
+const FOOTER := 98.0
 
 ## The suites turn it off (run_suite.gd): a spar in a suite goes on without the card; its own
 ## suite turns it on.
@@ -21,8 +24,10 @@ var opponent_line: Label
 var blow_line: Label
 var gains: VBoxContainer
 var continue_button: Button
+var scroll: ScrollContainer
 var _dim: ColorRect
-var _panel: PanelContainer
+var _panel: ScrollArt
+var _rows: VBoxContainer
 var _session: WorldSessionController
 var _summary: CombatSparSummary
 
@@ -41,55 +46,116 @@ func _ready() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.theme = GameTheme.shared()
 	add_child(_dim)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_dim.add_child(center)
-	_panel = PanelContainer.new()
+	_panel = ScrollArt.new()
+	_dim.add_child(_panel)
 	_panel.name = "Card"
-	_panel.theme_type_variation = &"MenuWindow"
-	center.add_child(_panel)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 10)
-	_panel.add_child(rows)
 	title = Label.new()
 	title.name = "Title"
-	title.theme_type_variation = &"TitleLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	rows.add_child(title)
-	opponent_line = _line(rows, &"MutedLabel")
-	opponent_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	blow_line = _line(rows, &"")
-	blow_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var well := PanelContainer.new()
-	well.theme_type_variation = &"WellPanel"
-	rows.add_child(well)
+	_panel.page.add_child(title)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_to_group(PadSupport.SCROLL_GROUP)
+	_panel.page.add_child(scroll)
+	_rows = VBoxContainer.new()
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows.add_theme_constant_override("separation", 0)
+	scroll.add_child(_rows)
+	opponent_line = _line(_rows, Book.TEA)
+	blow_line = _line(_rows, ScrollArt.PEN)
+	var rule := Control.new()
+	rule.custom_minimum_size.y = 24
+	_rows.add_child(rule)
+	rule.draw.connect(_rule.bind(rule))
+	rule.resized.connect(rule.queue_redraw)
 	gains = VBoxContainer.new()
 	gains.name = "Gains"
-	gains.add_theme_constant_override("separation", 4)
-	well.add_child(gains)
+	gains.add_theme_constant_override("separation", 0)
+	_rows.add_child(gains)
 	continue_button = Button.new()
 	continue_button.name = "Continue"
 	continue_button.text = "继续"
-	continue_button.theme_type_variation = &"PrimaryButton"
-	continue_button.custom_minimum_size = Vector2(160, 44)
+	continue_button.custom_minimum_size = Vector2(168, 44)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	continue_button.pressed.connect(close)
 	InputGlyphs.decorate(continue_button, &"ui_accept")
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		continue_button.set_focus_neighbor(side, NodePath("."))
-	rows.add_child(continue_button)
+	_panel.page.add_child(continue_button)
+	_dim.resized.connect(_fit)
+	_rows.minimum_size_changed.connect(_fit)
+	continue_button.minimum_size_changed.connect(_fit)
 	visible = false
 
 
-func _line(parent: Node, variation: StringName) -> Label:
+func _line(parent: Node, ink: Color) -> Label:
 	var label := Label.new()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	if not variation.is_empty():
-		label.theme_type_variation = variation
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.custom_minimum_size.y = 29
+	label.add_theme_color_override("font_color", ink)
 	parent.add_child(label)
 	return label
+
+
+func _rule(line: Control) -> void:
+	var width := minf(378, line.size.x - 16)
+	if width > 0:
+		Book.rule(line, roundf((line.size.x - width) * 0.5), 10, width, Color("b08448b3"))
+
+
+## A short Chinese entry can be set across a dotted line. Longer entries and
+## other languages keep the whole localized sentence and wrap in its own order.
+func _gain(value: String) -> void:
+	var parts := value.split(" ", true, 1)
+	var font := GameTheme.text_font()
+	if not MessageGrammar.shows_chinese() or parts.size() != 2 or font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x > 275:
+		_line(gains, ScrollArt.PEN if parts.size() > 1 else Book.TEA).text = value
+		return
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_theme_constant_override("separation", 0)
+	gains.add_child(row)
+	var label := _line(row, ScrollArt.PEN)
+	label.text = parts[0]
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var leader := Control.new()
+	leader.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(leader)
+	leader.draw.connect(_dots.bind(leader))
+	leader.resized.connect(leader.queue_redraw)
+	var gain := _line(row, ScrollArt.RED if value.contains("→") else ScrollArt.MOSS)
+	gain.text = parts[1]
+	gain.autowrap_mode = TextServer.AUTOWRAP_OFF
+	row.custom_minimum_size.x = 294
+	row.draw.connect(_bullet.bind(row))
+
+
+func _bullet(row: Control) -> void:
+	Book.Ink.diamond(row, Vector2(-12, 14), 3, Book.BRASS)
+
+
+func _dots(leader: Control) -> void:
+	for x: int in range(10, int(leader.size.x) - 10, 5):
+		leader.draw_rect(Rect2(x, 16, 2, 1), Color("a3794888"))
+
+
+func _fit() -> void:
+	if not visible or _summary == null:
+		return
+	var screen := _dim.size
+	var w := minf(ScrollArt.WIDTH, screen.x - 40)
+	var h := minf(screen.y - 40, HEADER + FOOTER + _rows.get_combined_minimum_size().y)
+	Art.place(_panel, Rect2(((screen - Vector2(w, h)) * 0.5).round(), Vector2(w, h)))
+	_panel.heading(title, _summary.outcome)
+	Art.place(scroll, Rect2(20, HEADER, w - 40, maxf(1, h - HEADER - FOOTER)))
+	var button := continue_button.get_combined_minimum_size()
+	if button.x > 168:
+		button.x += 20
+	Art.place(continue_button, Rect2(roundf((w - button.x) * 0.5), h - 72, button.x, button.y))
 
 
 ## Puts `summary` up (the last spar's: one that comes while another shows takes its place).
@@ -99,23 +165,32 @@ func present(summary: CombatSparSummary) -> void:
 	if summary == null or not shown_in_play or _session == null or (coordinator != null and coordinator.has_active_encounter()):
 		return
 	_summary = summary
-	title.text = title_text(summary.outcome)
-	title.add_theme_color_override("font_color", _title_colour(summary.outcome))
-	opponent_line.text = ShownText.of(_opponent_text(summary))
-	blow_line.text = _blow_text(summary.outcome)
+	visible = true
+	_refresh()
+	scroll.scroll_vertical = 0
+	_panel.unroll(_dim, title, scroll, continue_button)
+	_session.hold_world_time(HOLD)
+	continue_button.grab_focus.call_deferred()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and _summary != null:
+		_refresh.call_deferred()
+
+
+func _refresh() -> void:
+	if _summary == null:
+		return
+	title.text = title_text(_summary.outcome)
+	title.accessibility_name = title.text
+	opponent_line.text = ShownText.of(_opponent_text(_summary))
+	blow_line.text = _blow_text(_summary.outcome)
 	for child: Node in gains.get_children():
 		gains.remove_child(child)
 		child.queue_free()
-	for line: String in gain_lines(summary):
-		var label := _line(gains, &"")
-		label.text = ShownText.of(line)
-	var screen: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280, 720)
-	var width: float = minf(WIDTH, screen.x - SCREEN_MARGIN * 2.0 - 40.0)
-	for label: Label in [opponent_line, blow_line]:
-		label.custom_minimum_size.x = width
-	visible = true
-	_session.hold_world_time(HOLD)
-	continue_button.grab_focus.call_deferred()
+	for line: String in gain_lines(_summary):
+		_gain(ShownText.of(line))
+	_fit()
 
 
 func shown() -> bool:
@@ -129,6 +204,7 @@ func summary() -> CombatSparSummary:
 func close() -> void:
 	if not visible:
 		return
+	_panel.stop()
 	visible = false
 	_summary = null
 	if continue_button.has_focus():
@@ -168,15 +244,6 @@ static func title_text(outcome: int) -> String:
 		CombatSparSummary.Outcome.LOST:
 			return TranslationServer.translate("切磋 · 负")
 	return TranslationServer.translate("切磋 · 平手")
-
-
-static func _title_colour(outcome: int) -> Color:
-	match outcome:
-		CombatSparSummary.Outcome.WON:
-			return UiPalette.GOLD
-		CombatSparSummary.Outcome.LOST:
-			return UiPalette.WARNING
-	return UiPalette.BONE
 
 
 func _opponent_text(summary: CombatSparSummary) -> String:
