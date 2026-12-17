@@ -50740,4 +50740,4 @@ msgid "容素真说，第三夜是她自己添的。"
 msgstr "Rong Suzhen te dijo que la tercera noche había sido idea suya."
 
 msgid "「师叔，井底那双眼睛……是谁的？」\n"
-msgstr "\"Tía, esos ojos en el fondo del pozo… ¿de quién son?\"\n"
+msgstr "\"Tía, esos ojos en el fondo del pozo... ¿de quién son?\"\n"

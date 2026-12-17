@@ -50897,4 +50897,4 @@ msgid "容素真说，第三夜是她自己添的。"
 msgstr "Rong Suzhen told you she had added the third night herself."
 
 msgid "「师叔，井底那双眼睛……是谁的？」\n"
-msgstr "\"Martial Aunt, those eyes at the bottom of the well… whose are they?\"\n"
+msgstr "\"Martial Aunt, those eyes at the bottom of the well... whose are they?\"\n"
