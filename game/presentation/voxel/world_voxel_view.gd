@@ -1057,6 +1057,22 @@ func _build_shade(centre: Vector2, amount: float, light: Dictionary = {}) -> voi
 		layer.set_shader_parameter("shadow_tint", Color(String(light["shade"])))
 		layer.set_shader_parameter("grit", float(light.get("grit", 0.0)))
 		layer.set_shader_parameter("flecks", float(light.get("flecks", 0.0)))
+		# Pools of light follow the open parts of a street as the map changes.
+		var clearings := PackedVector4Array()
+		for zone_id: String in light.get("clearings", []):
+			var zone := map.physical_zone(StringName(zone_id))
+			if zone == null:
+				continue
+			var bounds := zone.global_rect()
+			var at := bounds.get_center() / VoxelMapGeometry.UNIT
+			var span := bounds.size * 0.5 / VoxelMapGeometry.UNIT
+			clearings.append(Vector4(at.x, at.y, span.x, span.y))
+			if clearings.size() == 4:
+				break
+		if not clearings.is_empty():
+			layer.set_shader_parameter("clearing_count", clearings.size())
+			clearings.resize(4)
+			layer.set_shader_parameter("clearings", clearings)
 
 
 func _shade_street() -> void:
@@ -2304,9 +2320,9 @@ func _update_occlusion() -> void:
 		if visible.has_point(camera.unproject_position(centre)):
 			# In dense street scenes clear the figure without cutting away
 			# a neighbouring stall or string of lanterns as well.
-			var reach: float = 1.75
+			var reach := float(layout.get("npc_reveal",1.75))
 			if actor == actors.get(map.player_body.character_id):
-				reach = float(layout.get("player_reveal",reach))
+				reach = float(layout.get("player_reveal",1.75))
 			if _street_life != null and _detail_bounds.has_point(Vector2(centre.x, centre.z) * VoxelMapGeometry.UNIT):
 				reach = 1.25
 			targets.append(Vector4(centre.x, centre.y, centre.z, reach))

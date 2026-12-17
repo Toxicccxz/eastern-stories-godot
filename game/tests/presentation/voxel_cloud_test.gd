@@ -117,6 +117,10 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(ridge.get("packed", false) and tea_path.get("packed", false) and ridge.has("verge") and tea_path.has("verge")
 		and ridge["colors"] != tea_path["colors"], "separate banks of turf and earth on the ridge and between tea hedges")
 	_check(view.geometry.find_child("LocustCrown", true, false) != null, "the 古槐 spreads over the crossroad")
+	_check(view.geometry.wet.pools != null and view.geometry.drifts != null, "rain and loose petals settle on the street")
+	var shade := view._shade.material_override as ShaderMaterial
+	_check(shade.get_shader_parameter("clearing_count") == 4, "sun breaks through over the market, crossroad and tea field")
+	_check_stalls(view)
 	var racks: int = 0
 	var canopy: bool = false
 	for prop: Dictionary in view.layout["props"]:
@@ -179,6 +183,26 @@ func _check_town(tree: SceneTree, session: WorldSessionController, map: WorldMap
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right at the crossroad from the %s side" % ("left" if left else "right"))
 	_check(map.place_player(&"cloud.dragonhill.nroad", Vector2(1040, 160)), "back up on the 黄土路")
 	await _frames(tree, 2)
+
+
+func _check_stalls(view: WorldVoxelView) -> void:
+	const Market = preload("res://presentation/voxel/props/voxel_market.gd")
+	var pouring := false
+	var fanning := false
+	for child: Node in view.geometry.find_children("StallKeeper", "Node3D", true, false):
+		var keeper := child as Market.Keeper
+		keeper._work(0.0)
+		var initial := keeper.utensil.transform
+		keeper._work(1.5)
+		if keeper.stream != null:
+			var end := keeper.stream.position - keeper.stream.basis.z * 0.5
+			pouring = keeper.stream.visible and end.is_equal_approx(keeper.cup)
+			keeper._work(4.0)
+			pouring = pouring and not keeper.stream.visible
+		else:
+			keeper._work(2.8)
+			fanning = not keeper.utensil.transform.is_equal_approx(initial)
+	_check(pouring and fanning, "tea runs into the tasting cup and stops, while the cake seller fans the tray")
 
 
 ## 绮云镇立面细化 (voxel_facade.gd): every shop known at a glance by a mark of its own, from its

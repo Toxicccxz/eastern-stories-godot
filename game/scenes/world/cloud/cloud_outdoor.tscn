@@ -1109,12 +1109,12 @@ metadata/footprint = Vector2(48, 64)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(952, 1536)
-metadata/look = {"kind": "stall", "occludes": true, "goods": "tea", "rotation": 90, "awning": ["1d6857", "ffe49a"], "drape": 0.51}
+metadata/look = {"kind": "stall", "occludes": true, "goods": "tea", "keeper": {"coat": "33746d", "vest_color": "2e4052", "waist": "sash", "accent": "dc9835", "hair_style": "short", "headwear": "cloth_cap", "headwear_color": "392e35", "beard": "moustache", "skin": "db9764", "extras": ["towel_neck"]}, "rotation": 90, "awning": ["1d6857", "ffe49a"], "drape": 0.51}
 metadata/footprint = Vector2(48, 64)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(1224, 1600)
-metadata/look = {"kind": "stall", "occludes": true, "goods": "cakes", "awning": ["b84335", "efc391"], "drape": 0.65}
+metadata/look = {"kind": "stall", "occludes": true, "goods": "cakes", "keeper": {"coat": "ce5632", "waist": "apron", "accent": "e7af52", "hair_style": "double_bun", "hair_tie": "cd4023", "skin": "f2b47c", "collar_color": "f4d59f"}, "awning": ["b84335", "efc391"], "drape": 0.65}
 metadata/footprint = Vector2(80, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
