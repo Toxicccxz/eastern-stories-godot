@@ -49,6 +49,8 @@ var card_bar: ProgressBar
 var card_lines: RichTextLabel
 var card_summary: Label
 var card_actions: VBoxContainer
+var drift_panel := DriftSensePanel.new()
+var _tree_rows := VBoxContainer.new()
 var guide_button: Button
 ## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行.
 var cultivation: VBoxContainer
@@ -165,14 +167,14 @@ func _init() -> void:
 	tree_well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tree_well.size_flags_stretch_ratio = 2.04
 	body.add_child(tree_well)
-	var tree_rows := VBoxContainer.new()
-	tree_rows.name = "TreeRows"
-	tree_rows.add_theme_constant_override("separation", 23)
-	tree_well.add_child(tree_rows)
+	_tree_rows.name = "TreeRows"
+	_tree_rows.add_theme_constant_override("separation", 23)
+	tree_well.add_child(_tree_rows)
+	tree_well.add_child(drift_panel)
 	var switch_row := HBoxContainer.new()
 	switch_row.name = "Looks"
 	switch_row.add_theme_constant_override("separation", 4)
-	tree_rows.add_child(switch_row)
+	_tree_rows.add_child(switch_row)
 	_looks_title.name = "LooksTitle"
 	_looks_title.text = LOOKS_TITLE
 	_looks_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -195,7 +197,7 @@ func _init() -> void:
 	chart_scroll.custom_minimum_size = Vector2(0, 300)
 	chart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chart_scroll.follow_focus = true
-	tree_rows.add_child(chart_scroll)
+	_tree_rows.add_child(chart_scroll)
 	chart_view = MartialChartView.new()
 	chart_view.entry_chosen.connect(_choose)
 	chart_view.entry_pressed.connect(_on_entry_pressed)
@@ -250,6 +252,7 @@ func _init() -> void:
 	card_actions = VBoxContainer.new()
 	card_actions.name = "Actions"
 	rows.add_child(card_actions)
+	drift_panel.bind_card(rows)
 	guide_button = _button(rows, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	guide_button.pressed.connect(_point_the_way)
@@ -386,6 +389,8 @@ func configure(session: WorldSessionController) -> void:
 
 ## The menu's keys and pad start on the chosen entry of the tree.
 func focus_target() -> Control:
+	if drift_panel.visible:
+		return drift_panel.focus_target()
 	var item: MartialChartNode = chart_view.node(chosen) if chart_view != null else null
 	return item if item != null and item.is_visible_in_tree() else FocusNav.first_focusable(self)
 
@@ -403,6 +408,9 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
 		_label_exercise_targets()
 		_headings()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and not is_visible_in_tree():
+		if drift_panel.visible:
+			end_drift()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
 		_scroll.unroll()
 		# Each time the page is opened the tree draws itself out again.
@@ -419,6 +427,8 @@ func _label_exercise_targets() -> void:
 
 ## Fills the page from the current state, in the shown language.
 func refresh() -> void:
+	if drift_panel.visible:
+		return
 	if _session == null or not _session.is_initialized() or _session.player_runtime() == null:
 		return
 	var arts: PlayerMartialArts = _session.martial_arts()
@@ -652,6 +662,8 @@ func _show_steps() -> void:
 
 
 func _on_step_clicked(meta: Variant) -> void:
+	if drift_panel.visible:
+		return
 	var index: int = int(str(meta))
 	if index >= 0 and index < _steps.size() and chart.entry(_steps[index].key) != null:
 		_choose(_steps[index].key)
@@ -735,6 +747,8 @@ func _on_focus_changed(control: Control) -> void:
 
 ## The chosen entry on the tree, where the card steps back to (DECISIONS「手柄焦点区」).
 func _chosen_node() -> Control:
+	if drift_panel.visible:
+		return drift_panel.focus_target()
 	return chart_view.node(chosen)
 
 
@@ -1193,9 +1207,44 @@ func _conjure(function_id: StringName) -> void:
 		PlayerEssenceMagic.DRIFT_SENSE:
 			_session.shared_ui().open_drift_sense()
 	_last_lines = magic.last_lines
-	if is_visible_in_tree():
+	if is_visible_in_tree() and not drift_panel.visible:
 		refresh()
 		_refocus("conjure:%s" % function_id)
+
+
+## Keep the same scroll and spell card while the player picks a destination.
+func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
+	_fill_card()
+	drift_panel.custom_minimum_size.y = _tree_rows.get_combined_minimum_size().y
+	# Longer translations wrap both 下一步 and the spell over several lines.
+	# Keep the page controls, cancel and the last answer above the fold.
+	if not drift_panel.visible and not MessageGrammar.shows_chinese():
+		steps_box.hide()
+		_card_rows.move_child(card_lines, drift_panel.last_lines.get_index())
+	_tree_rows.hide()
+	card_actions.hide()
+	guide_button.hide()
+	rest_button.hide()
+	study_title.hide()
+	study_row.hide()
+	feedback.hide()
+	drift_panel.show_names(names, lines)
+	if drift_panel.last_lines.visible:
+		card_summary.hide()
+	card_scroll.scroll_vertical = 0
+
+
+func end_drift() -> void:
+	drift_panel.finish()
+	steps_box.show()
+	_card_rows.move_child(card_lines, card_bar.get_index() + 1)
+	_tree_rows.show()
+	card_actions.show()
+	study_title.visible = study_row.get_child_count() > 0
+	study_row.visible = study_title.visible
+	if is_visible_in_tree():
+		refresh()
+		_refocus("conjure:drift_sense")
 
 
 ## 修炼's rows are on the 内力上限 card: pressing one brings that card up (a key the card did not show).

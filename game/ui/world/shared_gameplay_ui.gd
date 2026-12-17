@@ -48,7 +48,6 @@ var lifeheal_button: Button
 ## player's magic reaches it.
 var heart_sense_button: Button
 ## 游识神通's question (DriftSensePanel), opened from the 武学 page.
-var drift_panel: DriftSensePanel
 ## steal <item> from the selected NPC (cmds/std/steal.c): its list (StealPanel).
 var steal_button: Button
 var steal_panel: StealPanel
@@ -226,8 +225,6 @@ func _ready() -> void:
 	bribe_button.tooltip_text = SharedUiContextActions.BRIBE_HINT
 	bribe_panel.bribed.connect(actions.bribe)
 	bribe_panel.cancelled.connect(panels.close_panel_of.bind(bribe_panel))
-	drift_panel.chosen.connect(panels.drift_choose)
-	drift_panel.cancelled.connect(panels.drift_cancel)
 	loot_panel.take_requested.connect(actions.take_context)
 	loot_panel.take_all_requested.connect(actions.take_all_context)
 	inventory_panel.wield_requested.connect(items.wield_item)
@@ -559,7 +556,12 @@ func configure(player: WorldPlayerRuntimeType) -> bool:
 ## right stick pressed) turns the voxel view to its other side. The open menu and the popup
 ## take their own keys.
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or menu.is_presented() or event.is_echo():
+	if not visible or event.is_echo():
+		return
+	if menu.is_presented():
+		if arts_page.drift_panel.is_visible_in_tree() and not _presentation_layout.frame.visible and event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			panels.drift_cancel()
 		return
 	# A line of the dialogue box went by itself a moment ago (DECISIONS「过场读法」): the press
 	# that comes now was meant for it, and takes nothing else on either (the next line, an
@@ -985,6 +987,8 @@ func _build_menu() -> void:
 	character_sheet = CharacterSheet.new()
 	character_sheet.icons = inventory_panel.icons if inventory_panel != null else null
 	arts_page = MartialArtsPage.new()
+	arts_page.drift_panel.chosen.connect(panels.drift_choose)
+	arts_page.drift_panel.cancelled.connect(panels.drift_cancel)
 	arts_page.name = "MartialArtsPage"
 	# 界面重做 2: the 背包 takes the window's height; its list and item read scroll on their
 	# own. The panel is the page, so the menu asks it where keys and pad start; its cloth is
@@ -1050,7 +1054,7 @@ func focus_paused() -> bool:
 
 ## The menu's own questions, shown over it rather than in its place.
 func is_menu_dialog(content: Control) -> bool:
-	return content == confirm_prompt or content == drift_panel
+	return content == confirm_prompt
 
 
 ## The menu opened: the frame's panel closes, its questions now show over the menu. Over

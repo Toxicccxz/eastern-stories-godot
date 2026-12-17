@@ -50230,3 +50230,12 @@ msgstr "Lívia é de Daqin e tem trinta e nove anos, nariz alto e olhos cinza-az
 
 msgid "莉维娅解开了辫子，栗色长发一直垂到腰际。她斜倚在深红的披风上，金色薄纱从肩头垂下，在臂上扣着一枚小小的铜扣。她把杯子举到唇边，又停住了。握惯了锤子的手指，轻轻摩挲着杯沿。\n"
 msgstr "Lívia desfez a trança. O cabelo castanho cai até a cintura. Ela se recosta numa capa de um vermelho profundo. A gaze dourada desce do ombro, presa ao braço por um pequeno fecho de cobre. Ela leva a taça aos lábios e para. Os dedos, tão acostumados ao cabo do martelo, acariciam de leve a borda da taça.\n"
+
+msgid "相识录"
+msgstr "Conhecidos"
+
+msgid "上一页"
+msgstr "Anterior"
+
+msgid "下一页"
+msgstr "Próxima"

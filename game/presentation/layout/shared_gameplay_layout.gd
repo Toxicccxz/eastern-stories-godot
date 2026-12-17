@@ -333,8 +333,6 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	holding.add_child(ui.loot_panel)
 	ui.confirm_prompt = ConfirmPrompt.new()
 	holding.add_child(ui.confirm_prompt)
-	ui.drift_panel = DriftSensePanel.new()
-	holding.add_child(ui.drift_panel)
 	ui.steal_panel = StealPanel.new()
 	holding.add_child(ui.steal_panel)
 	ui.bribe_panel = BribePanel.new()
