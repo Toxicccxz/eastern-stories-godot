@@ -443,6 +443,22 @@ func _check_combat_data() -> void:
 				_errors.append("skills: '%s' conjures '%s', which carries something" % [skill.skill_id, npc_id])
 
 
+## 练功 四 (FamilyQuestion): the master teaches the skill the question hangs on, the one who
+## answers can be sparred with, and the school it echoes in wins its beat by an enemy's miss
+## (the answer is about a blow that missed).
+func _check_question(origin: String, question: FamilyQuestion) -> void:
+	if question == null:
+		return
+	var asker: NpcDefinition = _npcs.get(question.asker_id)
+	if asker == null or asker.teaching() == null or asker.teaching().apprentice == null or not _npc_has_skill(asker, question.skill_id):
+		_errors.append("%s.question: asker '%s' does not teach '%s'" % [origin, question.asker_id, question.skill_id])
+	if not _npcs.has(question.answerer_id):
+		_errors.append("%s.question: unknown answerer '%s'" % [origin, question.answerer_id])
+	var school: SkillDefinition = _skills.get(question.echo_skill_id)
+	if school == null or school.skeleton == null or school.skeleton.earn != CombatSchoolSkeleton.EARN_OPPONENT_MISSED:
+		_errors.append("%s.question: echo_skill '%s' is no school that wins its beat by an enemy's miss" % [origin, question.echo_skill_id])
+
+
 ## 战斗拍数 D (FamilyDefinition): a school's guide is an NPC that speaks and has the school;
 ## its master takes apprentices; the hearsay hangs on NPCs that speak, on topics they do not
 ## answer with fixed lines (those would come first), and is put before their own rules.
@@ -451,6 +467,7 @@ func _check_guides() -> void:
 		var origin: String = _origins.get(family.family_id, String(family.family_id))
 		if not family.head_id.is_empty() and not _npcs.has(family.head_id):
 			_errors.append("%s.head: unknown NPC '%s'" % [origin, family.head_id])
+		_check_question(origin, family.question)
 		for guide: FamilyDefinition.SchoolGuide in family.guides:
 			var skill: SkillDefinition = _skills.get(guide.skill_id)
 			if skill == null:

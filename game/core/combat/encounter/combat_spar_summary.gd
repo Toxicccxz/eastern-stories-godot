@@ -31,6 +31,9 @@ var rounds: int = 0
 var combat_experience_gained: int = 0
 var potential_gained: int = 0
 var skills: Array[SkillGain] = []
+## 练功 四 (DECISIONS「入门的一问」): how many blows of each opponent at the player did not land in
+## it (dodged or parried), as the fight counted them; one it has no count for is not in it.
+var missed: Dictionary[StringName, int] = {}
 
 
 ## The player's numbers a spar may move, as they stand (taken as it starts).
@@ -91,6 +94,11 @@ static func _skill_ids(state: CharacterState) -> Array[StringName]:
 		if not ids.has(skill_id):
 			ids.append(skill_id)
 	return ids
+
+
+## A blow of `opponent_id` at the player missed in it, by the record (none kept: false).
+func opponent_missed(opponent_id: StringName) -> bool:
+	return missed.get(opponent_id, 0) > 0
 
 
 func gained_anything() -> bool:

@@ -133,6 +133,8 @@ var move_titles: BattleMoveTitles
 ## head). How many times each special's name was seen this run of the game (not saved): the
 ## first few open in full.
 var special_banner: BattleSpecialBanner
+## 练功 四 (DECISIONS「入门的一问」): a line that comes back to the player, floated over the fight.
+var echo: BattleEcho
 ## 战斗观感 B (DECISIONS「战斗观感 B」): the burst of a blow that lands with weight, over the scene.
 var impact_burst: BattleImpactBurst
 ## 战斗观感 B: a special's owner cut in across the screen as it opens.
@@ -310,6 +312,7 @@ func _end_hold() -> void:
 	_hold_shield.visible = false
 	end_stamp.visible = false
 	move_titles.clear()
+	echo.clear()
 	special_banner.clear()
 	impact_burst.clear()
 	cut_in.clear()
@@ -455,6 +458,10 @@ func _show_line(line: BattleNarrationLine) -> void:
 		return
 	if line.cue == BattleNarrationLine.CUE_STAGGER or line.cue == BattleNarrationLine.CUE_EXPOSED:
 		_show_heavy_aftermath(line)
+		return
+	if line.cue == BattleNarrationLine.CUE_ECHO:
+		# 练功 四 (DECISIONS「入门的一问」): it floats over the fight; nothing waits for it.
+		echo.present(_voxel_view(), line.actor_id, line.text)
 		return
 	if not line.has_blow and not line.is_special:
 		# 战斗运功: an exert or a spell told as a plain line still shows in the scene.
@@ -895,6 +902,7 @@ func refresh_projection() -> void:
 			hide()
 			_restore_world_hud()
 			move_titles.clear()
+			echo.clear()
 			special_banner.clear()
 			impact_burst.clear()
 			cut_in.clear()
@@ -1068,6 +1076,10 @@ func _build() -> void:
 	move_titles.name = "MoveTitles"
 	move_titles.stage_band = _stage_band
 	add_child(move_titles)
+	echo = BattleEcho.new()
+	echo.name = "Echo"
+	echo.stage_band = _stage_band
+	add_child(echo)
 	cut_in = BattleCutIn.new()
 	cut_in.name = "CutIn"
 	cut_in.z_index = 1

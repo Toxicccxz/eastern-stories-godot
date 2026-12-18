@@ -12,6 +12,20 @@
 					{"skill": "liuh-ken", "lines": ["拳打实了，人跟上去了没有？柳家拳不怕贴，就怕打完了还站在原地。", "一拳比一拳沉，这回对了。贴上去就别松，松了就得从头来。"]}
 				]
 			},
+			"question": {
+				"source": "native: 练功 四 入门的一问 (owner, 2026-12-17; plan 练功_计划 §6.1; DECISIONS「入门的一问」), written for the game; the master and the disciple are ES2's",
+				"asker": "common.npc.swordsman.master",
+				"skill": "sword",
+				"ask": "去院里找你师兄过一手。顺便替我问他，拳头打空，什么时候最难收回去？",
+				"asked_mark": "柳淳风问了那一问",
+				"answerer": "snow.npc.trainee",
+				"answer_missed": "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一剑，我只能挨着。",
+				"answer": "师父又问这个。头回我答「打空的时候」，他让我打了一下午木桩。是胳膊伸直了，人还在往前走。今天没碰上，往后你会碰上。",
+				"answered_mark": "师兄答了那一问",
+				"echo_skill": "fonxansword",
+				"echo": "胳膊伸直了，人还在往前走",
+				"echoed_mark": "那一问应了"
+			},
 			"intro": "封山剑派是当今武林中最大的一支剑派。相传三位剑术名家在封山灵狐顶相互印证所学，创出封山剑法；招式不难学，难在剑意，讲究不抢先，等对手露出空子。七十年前一代掌门把乔阴柳家的家传拳法融进剑意，创出柳家拳，补上了剑派近身的短处。雪亭镇的淳风武馆是这一派的门户，镇上的后生多在那里学拳。",
 			"head": "common.npc.swordsman.master",
 			"seat": "雪亭镇的淳风武馆",

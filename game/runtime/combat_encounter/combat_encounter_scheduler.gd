@@ -137,6 +137,15 @@ var _lesson_guide_struck: bool = false
 var _lesson_struck_first: bool = false
 var _lesson_answered: bool = false
 var _earned_counts: Dictionary[StringName, int] = {}
+## 练功 四 (DECISIONS「入门的一问」): the blows each fighter struck that did not land (dodged or
+## parried: what 隙 is won by), attacker -> {victim: how many}. A record, nothing reads it to decide.
+var _missed_blows: Dictionary[StringName, Dictionary] = {}
+## 练功 四: a line that comes back to `_echo_for` the first time the school `_echo_school` wins
+## them a beat in this fight ("" none): told once, after the beat's own line (VisionLine.CUE_ECHO).
+var _echo_for: StringName = &""
+var _echo_school: StringName = &""
+var _echo_line: String = ""
+var _echo_told: bool = false
 ## 师娘彩蛋 番坊 T2: the blows each fighter landed (drawing kee) with a hand its school won this
 ## fight — the move or perform paid with that hand (it is what is left of the round).
 var _earned_landed: Dictionary[StringName, int] = {}
@@ -325,6 +334,26 @@ func held_hand_round(actor_id: StringName) -> int:
 ## The beats `actor_id` won by its school this fight.
 func earned_count(actor_id: StringName) -> int:
 	return _earned_counts.get(actor_id, 0)
+
+
+## 练功 四 (DECISIONS「入门的一问」): the blows of `attacker_id` at `victim_id` that did not land in
+## this fight (dodged or parried), ripostes too.
+func missed_count(attacker_id: StringName, victim_id: StringName) -> int:
+	return int(_missed_blows.get(attacker_id, {}).get(victim_id, 0))
+
+
+## 练功 四: `line` comes back to `actor_id` the first time the school `school_id` wins them a beat
+## in this fight (the coordinator knows what they heard; the fight only tells it, once).
+func set_echo(actor_id: StringName, school_id: StringName, line: String) -> void:
+	_echo_for = actor_id
+	_echo_school = school_id
+	_echo_line = line
+	_echo_told = false
+
+
+## 练功 四: the echo was told.
+func echo_told() -> bool:
+	return _echo_told
 
 
 ## 师娘彩蛋 番坊 T2 (DECISIONS「盾娘与展翼」): the blows `actor_id` landed with a hand its school won
@@ -2223,6 +2252,9 @@ func _note_blow(attacker_id: StringName, victim_id: StringName, move: CombatActi
 	var state: CombatSkeletonState = _skeleton_state(attacker_id)
 	var was_close: bool = state.close
 	var changed: bool = state.note_attack(move.action_id, move.tag, landed, mine != null and mine.tracks_close, own_beat)
+	if not landed:
+		var missed: Dictionary = _missed_blows.get_or_add(attacker_id, {})
+		missed[victim_id] = int(missed.get(victim_id, 0)) + 1
 	_round_tags[attacker_id] = move.tag
 	_round_moves[attacker_id] = move
 	if mine != null:
@@ -2407,15 +2439,24 @@ func _earn(actor: CombatSliceCharacterBinding, skeleton: CombatSchoolSkeleton, b
 	# TRANSLATORS: a fighter won an extra beat this round: $N its name, {label} how (隙 / 压 / 连 / 讨 / 挡 / 蓄).
 	var line: String = TranslationServer.translate("$N抢得一拍（{label}）！").format({"label": skeleton.label()})
 	_emit(_note_event(actor.character_id, line, ColoredLine.HIY))
+	if actor.character_id == _echo_for and skeleton.skill_id == _echo_school and not _echo_told and not _echo_line.is_empty():
+		_echo_told = true
+		var heard := VisionLine.new(_echo_line, actor.character_id)
+		heard.cue = VisionLine.CUE_ECHO
+		_emit(_line_event(actor.character_id, heard))
 	return true
 
 
 ## A note of the round (a beat won, a changed move) as an NPC_CHAT event with one line.
 func _note_event(actor_id: StringName, line: String, color: StringName) -> CombatSchedulerEvent:
+	return _line_event(actor_id, VisionLine.new(line, actor_id, &"", color))
+
+
+func _line_event(actor_id: StringName, line: VisionLine) -> CombatSchedulerEvent:
 	return CombatSchedulerEvent.new(
 		_next_event_sequence, _logical_cycle, logical_time_seconds, CombatSchedulerEvent.Kind.NPC_CHAT,
 		CombatSchedulerEvent.SkipReason.NONE, actor_id, &"", null, _progression_order.take(),
-		CombatNpcChatResult.new([VisionLine.new(line, actor_id, &"", color)]),
+		CombatNpcChatResult.new([line]),
 	)
 
 

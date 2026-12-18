@@ -351,8 +351,11 @@ static func seen(vision_lines: Array[VisionLine], cast: BattlePresentationProjec
 		if not line.actor_name.is_empty():
 			text = text.replace("$N", _t(line.actor_name))
 		var told := BattleNarrationLine.new(vision(text, line.actor_id, line.target_id, cast), -1, line.color)
+		# 练功 四: a line come back to its actor, as written (nobody says it).
+		if line.cue == VisionLine.CUE_ECHO:
+			told.with_cue(BattleNarrationLine.CUE_ECHO, line.actor_id)
 		# 战斗拍数 C: the scheduler's note of a beat won (「$N抢得一拍（隙）！」) cues the show.
-		if line.template.begins_with("$N抢得一拍"):
+		elif line.template.begins_with("$N抢得一拍"):
 			told.with_cue(BattleNarrationLine.CUE_EARNED)
 		# 战斗拍数 E: its notes of 失衡 and 露空 cue the show too.
 		elif line.template.begins_with("$N被震得失衡"):

@@ -279,6 +279,11 @@ static func run(training: TrainingRun, skill: SkillDefinition, teacher: String =
 	return out
 
 
+## What a master (`teacher`, as authored) says with what is told (`line`, as authored).
+static func master_says(teacher: String, line: String) -> ColoredLine:
+	return ColoredLine.new(_t(PLAN_SAID).format({"npc": _t(teacher), "line": _t(line)}))
+
+
 ## Why a run stopped: the refusing command's own lines or a native one, then a rest's line.
 static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: SkillDefinition, amount: int) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
@@ -341,7 +346,7 @@ static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: Ski
 static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: String, said: String, catalog: ContentCatalog) -> Array[ColoredLine]:
 	var out: Array[ColoredLine] = []
 	if not said.is_empty():
-		out.append(ColoredLine.new(_t(PLAN_SAID).format({"npc": _t(teacher), "line": _t(said)})))
+		out.append(master_says(teacher, said))
 	if result.steps > 0:
 		var changes: PackedStringArray = []
 		for row: TrainingPlan.Row in result.rows:
@@ -492,7 +497,7 @@ const RUN_PRACTICE_TARGET: String = "「{skill}」到 {level} 级了，收手。
 const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
 # TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
-# TRANSLATORS: native (修炼帖): what a master says of a run just made along one of his roads: {npc} the master, {line} his words.
+# TRANSLATORS: native (修炼帖, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.
 const PLAN_SAID: String = "{npc}说道：{line}"
 # TRANSLATORS: the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …). The changes follow after a colon.
 const PLAN_HEAD: String = "照「{path}」练了一趟"

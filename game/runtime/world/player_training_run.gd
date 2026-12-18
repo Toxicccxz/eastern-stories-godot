@@ -260,6 +260,11 @@ func finish() -> Array[ColoredLine]:
 	training.end(TrainingRun.Stop.CANCELLED)
 	_finished = true
 	lines = _told()
+	# 练功 四 (DECISIONS「入门的一问」): the master's word a lesson of the run called for comes last.
+	if _teacher != null and is_instance_valid(_teacher):
+		var word: ColoredLine = _teacher.take_word()
+		if word != null:
+			lines.append(word)
 	_session.martial_arts().last_lines = lines
 	_session.settle_debts()
 	if _teacher != null and is_instance_valid(_teacher):

@@ -16,6 +16,12 @@ var status_ratio: int = -1
 ## $N's name as authored, when the actor may be gone before the line is read (a summoned
 ## NPC that came and left in the fight's last beat); "" names it from the fight.
 var actor_name: String = ""
+## What the line is besides its words, for the one that shows it ("" a line as any): CUE_ECHO a
+## line nobody says — something heard before that comes back to `actor_id` (练功 四, DECISIONS
+## 「入门的一问」), shown as their own thought, with no name before it.
+var cue: StringName = &""
+
+const CUE_ECHO: StringName = &"echo"
 
 
 func _init(
