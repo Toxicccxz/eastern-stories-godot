@@ -263,6 +263,10 @@ and two expressions, reduced to the native pixel sizes and palette, and given ha
 The same AI disclosure applies.
 
 OpenAI ImageGen produced the three approved Xie Zhaowei poses on 2026-12-17.
+OpenAI ImageGen produced the approved Jilian artwork on 2026-12-18. The six
+native-size portraits for `native.npc.jilian` use the second day and bell
+designs and the revised third night design. The same AI disclosure applies.
+
 The six native-size full and dialogue portraits for `native.npc.xie_zhaowei` use
 the original day and stream (.night) designs and the third array (.array) design.
 The same AI disclosure applies.

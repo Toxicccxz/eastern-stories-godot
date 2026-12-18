@@ -263,6 +263,18 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
 	_check(worker.busy.busy_value == held - 1 and player.state.recovery.mana.current == 800, "same foe, one less turn than 困")
+	# A self-directed 神通 in the same encounter uses 灵力 even with 遁 enabled.
+	player.state.skills.set_raw_level(&"magic", 50)
+	player.state.skills.set_raw_level(&"essencemagic", 45)
+	player.state.skills.map_skill(&"magic", &"essencemagic")
+	player.state.marks["学了寂识止念"] = 1
+	player.state.recovery.atman.maximum = 100
+	player.state.recovery.atman.current = 100
+	_submit(session, &"conjure.silent_sense")
+	coordinator.advance_scheduler(0.0)
+	_refresh(session)
+	_check(player.state.recovery.atman.current == 50 and player.relationship.restraint_guard_rounds == 2, "止念 through the battle panel")
+	_check(player.state.recovery.mana.current == 800, "no spell mana charged for a 神通")
 	# TEST-ONLY: the next spar needs this worker free to turn on the summoned soldier.
 	while worker.busy.is_busy():
 		worker.busy.advance()

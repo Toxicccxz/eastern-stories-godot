@@ -309,6 +309,11 @@
 			"revision": "SOURCE_ENTRY_DUZUO_V1",
 			"spawn_points": 986,
 			"fingerprint": "5ce6ec6cc985e633aefb9c6cb76a6c377debd4de8ae65cc92f19a4e998f76bab"
+		},
+		{
+			"revision": "SOURCE_ENTRY_SUMING_V1",
+			"spawn_points": 987,
+			"fingerprint": "68853fbb1dc50e0bb47521fa6d727a00221d629a2414da6c388ae0952e968dc7"
 		}
 	]
 }

@@ -188,6 +188,7 @@
 		"cast/animate": {"kind": "chant", "colour": "9fd07a", "pose": "cast"},
 		"cast/astral_vision": {"kind": "chant", "colour": "9ab8ff", "pose": "gather"},
 		"cast/dun": {"kind": "sink", "colour": "f4ecc8", "pose": "cast", "on_target": true, "needs": "aim"},
+		"conjure/silent_sense": {"kind": "crown", "colour": "f2ba69", "pose": "gather"},
 		"cast/afterimage": {"kind": "sink", "colour": "92d2ce", "pose": "cast", "on_target": true, "needs": "aim"},
 		"cast/dun_self": {"kind": "vanish", "colour": "d2d2de", "pose": "cast", "seconds": 2.4, "needs": "took"}
 	},
