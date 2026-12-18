@@ -59,6 +59,10 @@ var figure: BagFigure
 
 ## The page is too low for the rail's patches at two lines each: they are written on one.
 var rail_short: bool = false
+## The menu's short canvas (DECISIONS「小屏菜单排法」): no body, whatever room the list and the
+## rail happen to leave (their widths go with the language and the counts: at that size the
+## body would come and go with them).
+var bare: bool = false
 
 ## The rail's height with its patches at two lines.
 var _rail_long: float = 0.0
@@ -130,6 +134,13 @@ func _get_minimum_size() -> Vector2:
 	return Vector2(0.0, LEAST_HIGH)
 
 
+func set_bare(on: bool) -> void:
+	if on == bare:
+		return
+	bare = on
+	queue_sort()
+
+
 func _arrange() -> void:
 	if rail == null:
 		return
@@ -157,7 +168,7 @@ func _arrange() -> void:
 	# The body where there is room for it beside a tag of its least width.
 	var from: float = _list_rect.end.x + GAP
 	var figure_wide: float = clampf(floorf(wide * FIGURE_SHARE), FIGURE_LEAST, FIGURE_MOST)
-	var with_figure: bool = right - figure_wide - GAP - from >= TAG_LEAST and bottom - top >= figure.least_high()
+	var with_figure: bool = not bare and right - figure_wide - GAP - from >= TAG_LEAST and bottom - top >= figure.least_high()
 	figure.visible = with_figure
 	# Without the body, its 负重 stands at the end of the 钱袋's row.
 	burden_note.visible = not with_figure and not burden_note.text.is_empty()

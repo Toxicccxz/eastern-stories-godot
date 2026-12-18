@@ -67,7 +67,7 @@ func apply(preference: String) -> bool:
 	_loaded = translation
 	if _loaded != null:
 		TranslationServer.add_translation(_loaded)
-	TranslationServer.set_locale(language.code)
+	_set_locale(language.code)
 	_apply_font(language.font_names)
 	_apply_face(language.face_path)
 	GameTheme.brush_hand = language.brush
@@ -84,10 +84,22 @@ func release() -> void:
 		TranslationServer.remove_translation(_loaded)
 	_loaded = null
 	_active = null
-	TranslationServer.set_locale(_locale_before)
+	_set_locale(_locale_before)
 	_apply_font(PackedStringArray())
 	_apply_face("")
 	GameTheme.brush_hand = true
+
+
+## The engine tells the tree about a language only when the locale's name changes. Where the
+## name stays and only the loaded translation changes (an English system: the source text
+## and English both run under `en`), the tree is told by hand, or what is on screen keeps
+## the language it had.
+static func _set_locale(code: String) -> void:
+	var before: String = TranslationServer.get_locale()
+	TranslationServer.set_locale(code)
+	var loop: MainLoop = Engine.get_main_loop()
+	if TranslationServer.get_locale() == before and loop != null:
+		loop.notification(MainLoop.NOTIFICATION_TRANSLATION_CHANGED)
 
 
 static func _apply_font(font_names: PackedStringArray) -> void:

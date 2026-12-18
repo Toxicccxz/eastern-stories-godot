@@ -51839,3 +51839,6 @@ msgstr "Afianzar la magia"
 
 msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
 msgstr "Un arte místico budista muy prodigioso, transmitido hace seiscientos años por el eminente monje Maestro Kongzheng. El poder se divide en ocho conciencias, cada una movida por un potencial oculto de la persona, y hoy se conservan tres: la conciencia del corazón despierta a quien yace inconsciente y al borde de la muerte; la conciencia errante te lleva en un pensamiento junto a alguien que has visto; y la conciencia vacía convierte el Poder místico en Potencial. Debe ir de la mano de un Dharma profundo; si el Dharma no basta, no se puede aprender. En el Templo Ritola del Barrio Extranjero también se enseña a aquietar la mente mediante la conciencia del silencio."
+
+msgid "详情"
+msgstr "Detalles"

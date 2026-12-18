@@ -87,6 +87,7 @@ func _test_menu(tree: SceneTree) -> void:
 		ui.open_inventory()
 		await _frames(tree, 6)
 		_pages.append(panel.size)
+		_check(panel.cloth.figure.visible == is_equal_approx(scale, 1.0), "%s: the body shows on the tall canvas only (%s)" % [at, panel.cloth.figure.visible])
 		var page: Control = menu.pages[GameMenu.Tab.INVENTORY]
 		var row: Control = panel.focus_target()
 		_check(menu.is_presented() and row != null and row.has_focus() and row.get_parent() == panel.row_container, "%s: the 背包 opens on the row read (at %s)" % [at, _focused(tree)])
@@ -126,6 +127,8 @@ func _test_page(tree: SceneTree, page_size: Vector2, with_body: bool) -> void:
 	var panel: PlayerInventoryPanel = PanelScene.instantiate()
 	frame.add_child(panel)
 	panel.size = page_size
+	# As the menu tells it on its short canvas (DECISIONS「小屏菜单排法」).
+	panel.set_compact(not with_body)
 	_hat_worn = true
 	panel.show_inventory(_rows())
 	await _frames(tree, 4)

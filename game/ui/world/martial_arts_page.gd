@@ -29,6 +29,13 @@ const LOOKS_TITLE: String = "武学谱"
 const LOOK_NAMES: Array[String] = ["谱", "经脉", "梅枝"]
 
 const Scroll := preload("res://ui/world/martial_scroll.gd")
+## A look's button and the tree's least height: beside the card, and on a short canvas.
+const LOOK_SIZE := Vector2(78, 40)
+const COMPACT_LOOK_SIZE := Vector2(64, 32)
+const CHART_HEIGHT: float = 300.0
+## On the sheet, what an entry is takes this much to what can be done's 1 (two buttons wide).
+const INFO_SHARE: float = 1.5
+const COMPACT_CHART_HEIGHT: float = 120.0
 var _scroll := Scroll.new()
 var _looks_title := Label.new()
 
@@ -51,6 +58,25 @@ var card_summary: Label
 var card_actions: VBoxContainer
 var drift_panel := DriftSensePanel.new()
 var _tree_rows := VBoxContainer.new()
+## DECISIONS「小屏菜单排法」: on a short canvas the page shows one thing at a time. The tree takes
+## the whole width with a line about the chosen entry under it (`brief`); 详情, or a press on
+## the chosen entry, lays that entry's card over all of it (the sheet) in two columns: what it
+## is (`_card_info`) and what can be done (`_card_acts`).
+var brief: HBoxContainer
+var brief_name: Label
+var brief_level: Label
+var detail_button: Button
+var back_button: Button
+var _compact: bool = false
+var _sheet: bool = false
+var _tree_well: PanelContainer
+## 下一步's row; on a short canvas the looks' buttons stand at its end (no 武学谱 heading).
+var _top_row: HBoxContainer
+var _looks_row: HBoxContainer
+var _looks_rule: Control
+var _brief_rule: Control
+var _card_info: VBoxContainer
+var _card_acts: VBoxContainer
 var guide_button: Button
 ## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行.
 var cultivation: VBoxContainer
@@ -121,7 +147,7 @@ var _guide: Array = []
 var _steps: Array[MartialChart.Step] = []
 var _guide_key: String = "-"
 ## The card's rows (what the D-pad walks, top to bottom).
-var _card_rows: VBoxContainer
+var _card_rows: BoxContainer
 var _wire_queued: bool = false
 ## The card's first control the D-pad reaches: back on it, the card shows its top again.
 var _card_first: Control
@@ -153,9 +179,14 @@ func _init() -> void:
 	# The tree takes the height the menu has.
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 8)
+	_top_row = HBoxContainer.new()
+	_top_row.name = "Top"
+	_top_row.add_theme_constant_override("separation", 10)
+	add_child(_top_row)
 	steps_box = PanelContainer.new()
 	steps_box.name = "Steps"
-	add_child(steps_box)
+	steps_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_top_row.add_child(steps_box)
 	steps_text = RichTextLabel.new()
 	steps_text.name = "StepsText"
 	steps_text.add_theme_color_override("default_color", UiPalette.LIGHT_TEXT)
@@ -176,6 +207,7 @@ func _init() -> void:
 	tree_well.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tree_well.size_flags_stretch_ratio = 2.04
 	body.add_child(tree_well)
+	_tree_well = tree_well
 	_tree_rows.name = "TreeRows"
 	_tree_rows.add_theme_constant_override("separation", 0)
 	tree_well.add_child(_tree_rows)
@@ -184,6 +216,7 @@ func _init() -> void:
 	switch_row.name = "Looks"
 	switch_row.add_theme_constant_override("separation", 4)
 	_tree_rows.add_child(switch_row)
+	_looks_row = switch_row
 	_looks_title.name = "LooksTitle"
 	_looks_title.text = LOOKS_TITLE
 	_looks_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -196,15 +229,20 @@ func _init() -> void:
 		look.toggle_mode = true
 		look.button_group = looks
 		look.set_meta(TitleMenuFx.NO_ARROW, true)
-		look.custom_minimum_size = Vector2(78, 40)
+		look.custom_minimum_size = LOOK_SIZE
+		# _lay_out() sizes it.
+		look.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 		Scroll.button(look)
 		look.pressed.connect(_switch_look.bind(style))
 		switch_row.add_child(look)
 		look_buttons.append(look)
-	_tree_rows.add_child(Scroll.divider(23))
+	_looks_rule = Scroll.divider(23)
+	_looks_rule.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+	_tree_rows.add_child(_looks_rule)
 	chart_scroll = ScrollContainer.new()
 	chart_scroll.name = "ChartScroll"
-	chart_scroll.custom_minimum_size = Vector2(0, 300)
+	chart_scroll.custom_minimum_size = Vector2(0, CHART_HEIGHT)
+	chart_scroll.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 	chart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chart_scroll.follow_focus = true
 	_tree_rows.add_child(chart_scroll)
@@ -212,8 +250,32 @@ func _init() -> void:
 	chart_view.entry_chosen.connect(_choose)
 	chart_view.entry_pressed.connect(_on_entry_pressed)
 	# DECISIONS「手柄焦点区」: past the picture's top the looks, past its right the card, under it 研读.
-	chart_view.focus_exits = {SIDE_TOP: _pressed_look, SIDE_RIGHT: _card_entry, SIDE_BOTTOM: _first_study}
+	chart_view.focus_exits = {SIDE_TOP: _pressed_look, SIDE_RIGHT: _tree_right, SIDE_BOTTOM: _tree_under}
 	chart_scroll.add_child(chart_view)
+	_brief_rule = Scroll.divider(9)
+	_tree_rows.add_child(_brief_rule)
+	brief = HBoxContainer.new()
+	brief.name = "Brief"
+	brief.add_theme_constant_override("separation", 12)
+	_tree_rows.add_child(brief)
+	brief_name = Label.new()
+	brief_name.name = "BriefName"
+	brief_name.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	Scroll.lettering(brief_name, Scroll.PEN, GameTheme.BODY_SIZE)
+	brief.add_child(brief_name)
+	brief_level = Label.new()
+	brief_level.name = "BriefLevel"
+	brief_level.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	brief_level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	brief_level.clip_text = true
+	brief_level.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	Scroll.lettering(brief_level, Color("873a1f"), GameTheme.BODY_SIZE)
+	brief.add_child(brief_level)
+	# TRANSLATORS: the 武学 page on a small screen: under the tree, beside the chosen entry's name and level; opens that entry's card (what it is, 练习, 打坐 …) over the tree.
+	detail_button = _button(brief, "Detail", "详情", UiPalette.LACQUER)
+	detail_button.custom_minimum_size = Vector2(80, 32)
+	detail_button.pressed.connect(open_sheet)
+	FocusZone.mark(brief, {SIDE_TOP: _chosen_node, SIDE_BOTTOM: _first_study})
 	card = PanelContainer.new()
 	card.name = "Card"
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -228,17 +290,33 @@ func _init() -> void:
 	card.add_child(card_scroll)
 	# Zones (DECISIONS「手柄焦点区」): ← and ↑ past the card, and B on it, go back to its entry on
 	# the tree; so do ↓ from the looks and ↑ from 研读.
-	FocusZone.mark(card, {SIDE_LEFT: _chosen_node, SIDE_TOP: _chosen_node}, _chosen_node)
-	FocusZone.mark(switch_row, {SIDE_BOTTOM: _chosen_node})
-	var rows := VBoxContainer.new()
+	FocusZone.mark(card, {SIDE_LEFT: _card_out, SIDE_TOP: _card_out}, _card_back)
+	FocusZone.mark(switch_row, {SIDE_BOTTOM: _under_looks})
+	# One column beside the tree; two side by side as the sheet (_lay_out()).
+	var rows := BoxContainer.new()
 	rows.name = "Rows"
+	rows.vertical = true
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 5)
 	card_scroll.add_child(rows)
 	_card_rows = rows
-	_into = rows
+	_card_info = _card_column("Info", INFO_SHARE)
+	_card_acts = _card_column("Acts", 1.0)
+	var head := HBoxContainer.new()
+	head.name = "Head"
+	head.add_theme_constant_override("separation", 8)
+	_card_info.add_child(head)
+	back_button = _button(head, "Back", "返回")
+	back_button.custom_minimum_size = Vector2(80, 32)
+	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back_button.pressed.connect(step_back)
+	InputGlyphs.decorate(back_button, &"ui_cancel")
+	back_button.hide()
+	_into = head
 	card_kind = _label("Kind")
+	card_kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Scroll.kind_label(card_kind)
+	_into = _card_info
 	card_title = _label("Title")
 	_headings()
 	card_level = _label("Level")
@@ -249,7 +327,7 @@ func _init() -> void:
 	card_bar.custom_minimum_size = Vector2(0, 7)
 	card_bar.add_theme_stylebox_override("background", Scroll.Paper.box(Color("cbb183"), Color("b99866")))
 	card_bar.add_theme_stylebox_override("fill", Scroll.Paper.box(UiPalette.LACQUER, UiPalette.LACQUER, 0))
-	rows.add_child(card_bar)
+	_card_info.add_child(card_bar)
 	card_lines = RichTextLabel.new()
 	card_lines.name = "Lines"
 	card_lines.add_theme_color_override("default_color", Scroll.PEN)
@@ -258,12 +336,13 @@ func _init() -> void:
 	card_lines.fit_content = true
 	card_lines.scroll_active = false
 	card_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rows.add_child(card_lines)
+	_card_info.add_child(card_lines)
+	_into = _card_acts
 	card_actions = VBoxContainer.new()
 	card_actions.name = "Actions"
-	rows.add_child(card_actions)
+	_card_acts.add_child(card_actions)
 	slip = TrainingSlip.new()
-	rows.add_child(slip)
+	_card_acts.add_child(slip)
 	slip.chosen.connect(_slip_chosen)
 	slip.cancelled.connect(_slip_cancelled)
 	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text]:
@@ -271,18 +350,18 @@ func _init() -> void:
 	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT, 16)
 	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
 		Scroll.button(button)
-	drift_panel.bind_card(rows)
-	guide_button = _button(rows, "Guide", "")
+	drift_panel.bind_card(_card_acts)
+	guide_button = _button(_card_acts, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	guide_button.pressed.connect(_point_the_way)
-	_build_cultivation(rows)
-	_into = rows
+	_build_cultivation(_card_acts)
+	_into = _card_acts
 	card_summary = _label("Summary")
 	Scroll.lettering(card_summary, UiPalette.INK_SOFT, 16)
 	# Not "Feedback": SharedGameplayUI copies a panel's Feedback label into the log,
 	# and these lines are there already.
 	feedback = _label("LastLines")
-	rest_button = _button(rows, "Rest", RestLines.BUTTON)
+	rest_button = _button(_card_acts, "Rest", RestLines.BUTTON)
 	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rest_button.pressed.connect(_rest)
 	_into = self
@@ -294,9 +373,9 @@ func _init() -> void:
 	study_row.add_theme_constant_override("h_separation", 8)
 	study_row.add_theme_constant_override("v_separation", 8)
 	add_child(study_row)
-	FocusZone.mark(study_row, {SIDE_TOP: _chosen_node})
+	FocusZone.mark(study_row, {SIDE_TOP: _over_study})
 	progress = TrainingProgress.new()
-	rows.add_child(progress)
+	_card_acts.add_child(progress)
 	progress.finished.connect(_run_finished)
 	Scroll.lettering(progress.status)
 	Scroll.button(progress.stop_button)
@@ -304,6 +383,18 @@ func _init() -> void:
 		Scroll.scroll_bar(bar)
 	add_child(_scroll)
 	_scroll.bind_panels(body, tree_well, card, steps_box)
+	_lay_out()
+
+
+## One of the card's two columns.
+func _card_column(node_name: String, share: float) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.name = node_name
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.size_flags_stretch_ratio = share
+	column.add_theme_constant_override("separation", 5)
+	_card_rows.add_child(column)
+	return column
 
 
 func _headings() -> void:
@@ -458,6 +549,8 @@ func _notification(what: int) -> void:
 		if drift_panel.visible:
 			end_drift()
 		slip.cancel()
+		# The page opens on the tree again.
+		close_sheet()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
 		_scroll.unroll()
 		# Each time the page is opened the tree draws itself out again.
@@ -732,6 +825,9 @@ func _on_step_clicked(meta: Variant) -> void:
 		return
 	var index: int = int(str(meta))
 	if index >= 0 and index < _steps.size() and chart.entry(_steps[index].key) != null:
+		# The step is shown on the tree: a sheet over it goes first.
+		if not close_sheet():
+			return
 		_choose(_steps[index].key)
 		var item: MartialChartNode = chart_view.node(_steps[index].key)
 		if item != null:
@@ -767,8 +863,160 @@ func _on_entry_pressed(key: String) -> void:
 		_choose(key)
 	if key != chosen:
 		return
+	if _compact and not drift_panel.visible:
+		# The click that chose it shows its line under the tree (and has the focus, as a folded
+		# bead takes none); the next one, or A, its sheet.
+		if chart_view.press_chose:
+			FocusNav.give(_chosen_node())
+		else:
+			open_sheet()
+		return
 	var entry: Control = _card_entry()
 	FocusNav.give(entry if entry != null else _chosen_node())
+
+
+# --- 小屏: the tree, or the chosen entry's sheet -------------------------------------------------
+
+## The menu's canvas is short (GameMenu._reflow()): one thing at a time.
+func set_compact(on: bool) -> void:
+	if on == _compact:
+		return
+	_compact = on
+	if not on:
+		_sheet = false
+	_lay_out()
+
+
+func compact() -> bool:
+	return _compact
+
+
+## Whether the chosen entry's card lies over the tree.
+func sheet_open() -> bool:
+	return _compact and _sheet and not drift_panel.visible
+
+
+## 详情, a press on the chosen entry: its card over the tree, the focus on what can be done there.
+func open_sheet() -> void:
+	if not _compact or drift_panel.visible or chart == null or chart.entry(chosen) == null:
+		return
+	_sheet = true
+	_lay_out()
+	card_scroll.scroll_vertical = 0
+	if is_visible_in_tree():
+		_scroll.turn_card(card_scroll)
+	var entry: Control = _card_entry()
+	FocusNav.give(entry if entry != null else back_button)
+
+
+## Back to the tree (返回, B). Not while a run goes on: its 停止 is on the sheet.
+func close_sheet() -> bool:
+	if not _sheet:
+		return true
+	if progress.running():
+		return false
+	slip.cancel()
+	_sheet = false
+	_lay_out()
+	return true
+
+
+## 返回, Esc, B: the tree again, on the entry the sheet was about.
+func step_back() -> void:
+	if close_sheet():
+		FocusNav.give(_chosen_node())
+
+
+## What shows where: beside each other (a tall canvas, and while 游识 asks where to), or one at
+## a time.
+func _lay_out() -> void:
+	var sheet: bool = sheet_open()
+	var both: bool = not _compact or drift_panel.visible
+	_tree_well.visible = both or not sheet
+	card.visible = both or sheet
+	_card_rows.vertical = not sheet
+	_card_rows.add_theme_constant_override("separation", 18 if sheet else 5)
+	back_button.visible = sheet
+	brief.visible = _compact and not drift_panel.visible
+	_brief_rule.visible = brief.visible
+	# The looks: over the tree under its heading, or at the end of 下一步's row.
+	var looks_home: Container = _top_row if _compact else _tree_rows
+	if _looks_row.get_parent() != looks_home:
+		_looks_row.get_parent().remove_child(_looks_row)
+		looks_home.add_child(_looks_row)
+		if looks_home == _tree_rows:
+			looks_home.move_child(_looks_row, 0)
+	_looks_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER if _compact else Control.SIZE_FILL
+	_looks_row.visible = not (_compact and drift_panel.visible)
+	_looks_title.visible = not _compact
+	_looks_rule.visible = not _compact
+	chart_scroll.custom_minimum_size.y = COMPACT_CHART_HEIGHT if _compact else CHART_HEIGHT
+	chart_view.set_dense(_compact)
+	# The paper's own margin over and under the tree.
+	var paper: StyleBox = _tree_well.get_theme_stylebox("panel")
+	paper.content_margin_top = 8 if _compact else 14
+	paper.content_margin_bottom = 8 if _compact else 14
+	_brief_rule.custom_minimum_size.y = 7
+	var sheet_paper: StyleBox = card.get_theme_stylebox("panel")
+	sheet_paper.content_margin_top = 8 if _compact else 16
+	sheet_paper.content_margin_bottom = 8 if _compact else 16
+	for look: Button in look_buttons:
+		look.custom_minimum_size = COMPACT_LOOK_SIZE if _compact else LOOK_SIZE
+	# On the sheet what the skill is reads in one column, under its lines.
+	var home: Container = _card_info if sheet else _card_acts
+	if card_summary != null and card_summary.get_parent() != home:
+		card_summary.get_parent().remove_child(card_summary)
+		home.add_child(card_summary)
+		if home == _card_acts:
+			home.move_child(card_summary, feedback.get_index())
+	_queue_wire()
+
+
+## ← and ↑ past the card: its entry on the tree. From the sheet the tree is under it: stay.
+func _card_out() -> Control:
+	return null if sheet_open() else _chosen_node()
+
+
+## ↓ from the looks: the chosen entry, or the sheet over it.
+func _under_looks() -> Control:
+	if not sheet_open():
+		return _chosen_node()
+	var entry: Control = _card_entry()
+	return entry if entry != null else back_button
+
+
+## B on the card: back to its entry; the sheet closes first.
+func _card_back() -> Control:
+	if sheet_open() and not close_sheet():
+		return null
+	return _chosen_node()
+
+
+## → past the tree: the card beside it; on a short canvas 详情 under it.
+func _tree_right() -> Control:
+	return detail_button if _compact and not drift_panel.visible else _card_entry()
+
+
+## ↑ from 研读: the chosen entry; on a short canvas what is right over it (详情, or the sheet).
+func _over_study() -> Control:
+	if not _compact or drift_panel.visible:
+		return _chosen_node()
+	return _under_looks() if sheet_open() else detail_button
+
+
+## ↓ past the tree: 详情 on a short canvas, else 研读.
+func _tree_under() -> Control:
+	return detail_button if _compact and not drift_panel.visible else _first_study()
+
+
+## The spell's lines: under the level bar; in a long language, while 游识 asks, under its last
+## answer so that stays above the fold.
+func _place_lines(under_answer: bool) -> void:
+	var home: Container = _card_acts if under_answer else _card_info
+	if card_lines.get_parent() != home:
+		card_lines.get_parent().remove_child(card_lines)
+		home.add_child(card_lines)
+	home.move_child(card_lines, drift_panel.last_lines.get_index() + 1 if under_answer else card_bar.get_index() + 1)
 
 
 ## Where the focus goes into the card (A on its entry, → past the tree): its first button that
@@ -841,7 +1089,10 @@ func _fill_card() -> void:
 	for key: String in action_rows:
 		action_rows[key].visible = key == chosen
 	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
+	detail_button.disabled = item == null
 	if item == null:
+		brief_name.text = ""
+		brief_level.text = ""
 		card_title.text = ""
 		card_kind.text = ""
 		card_level.visible = false
@@ -865,12 +1116,16 @@ func _fill_card() -> void:
 		card_level.text = tr("{level} 级 · {rank} · 这一级 {percent}%").format({"level": item.level, "rank": tr(ranks[item.rank_index()]), "percent": percent})
 		card_bar.max_value = maxi(1, item.needed)
 		card_bar.value = mini(item.progress, item.needed)
+	brief_name.text = card_title.text
+	brief_level.text = card_level.text if leveled else card_kind.text
 	card_lines.text = "\n".join(_card_lines(item, catalog))
 	# A 绝招 or 运功 is told of in its skill's entry (封山剑法's 「封」「点」「逐」「缺」).
 	var described: SkillDefinition = skill if skill != null else (catalog.skill(item.skill_id) if item.kind != MartialChart.Kind.CAP else null)
 	var summary: String = described.summary if described != null else ""
 	card_summary.text = tr(summary) if not summary.is_empty() else ""
 	card_summary.visible = not summary.is_empty()
+	# On the sheet an entry with nothing written about it (修炼) leaves the room to its rows.
+	_card_info.size_flags_stretch_ratio = INFO_SHARE if not card_lines.text.is_empty() or card_summary.visible else 0.6
 	# 指路 walks the spawns and the roads: only when the card shows another entry, or the player moved.
 	var location: WorldLocationState = _session.player_runtime().world_location()
 	var guide_key: String = "%s|%s|%s|%s" % [chosen, ",".join(item.teachers), location.map_id if location != null else "", location.zone_id if location != null else ""]
@@ -902,7 +1157,8 @@ func _wire_focus() -> void:
 	_card_controls(_card_rows, controls)
 	FocusNav.chain(controls)
 	_card_first = controls[0] if not controls.is_empty() else null
-	var entry: Control = _chosen_node()
+	# ↑ from the card's first control: its entry on the tree; from the sheet, the looks over it.
+	var entry: Control = _pressed_look() if sheet_open() else _chosen_node()
 	if not controls.is_empty() and entry != null:
 		controls[0].focus_neighbor_top = controls[0].get_path_to(entry)
 	chart_view.wire_focus()
@@ -1286,7 +1542,7 @@ func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
 	# Keep the page controls, cancel and the last answer above the fold.
 	if not drift_panel.visible and not MessageGrammar.shows_chinese():
 		steps_box.hide()
-		_card_rows.move_child(card_lines, drift_panel.last_lines.get_index())
+		_place_lines(true)
 	_tree_rows.hide()
 	card_actions.hide()
 	guide_button.hide()
@@ -1295,6 +1551,7 @@ func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
 	study_row.hide()
 	feedback.hide()
 	drift_panel.show_names(names, lines)
+	_lay_out()
 	if drift_panel.last_lines.visible:
 		card_summary.hide()
 	card_scroll.scroll_vertical = 0
@@ -1302,8 +1559,9 @@ func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
 
 func end_drift() -> void:
 	drift_panel.finish()
+	_lay_out()
 	steps_box.show()
-	_card_rows.move_child(card_lines, card_bar.get_index() + 1)
+	_place_lines(false)
 	_tree_rows.show()
 	card_actions.show()
 	study_title.visible = study_row.get_child_count() > 0

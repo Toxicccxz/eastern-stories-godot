@@ -25,6 +25,9 @@ const MEDITATION: Texture2D = preload("res://assets/textures/meridian_meditation
 # 谱
 const COLUMN_WIDTH: float = 180.0
 const ROW_HEIGHT: float = 42.0
+## 谱's rows on a short canvas (DECISIONS「小屏菜单排法」): the slips nearly touch, more of them show.
+const DENSE_ROW_HEIGHT: float = 38.0
+const DENSE_TOP: float = 37.0
 const INDENT: float = 10.0
 const TOP: float = 43.0
 # 经脉
@@ -42,6 +45,13 @@ const BEAD_STEP: float = 17.0
 const BEAD_LEAD: float = 10.0
 
 var style: Style = Style.SCROLL
+## While entry_pressed goes out: this press is the one that chose the entry (a click on another
+## entry, which took the focus on the way down), not a press on the entry already chosen.
+var press_chose: bool = false
+## The entry the pointer's press took the focus to, until its release.
+var _pointed: String = ""
+var row_height: float = ROW_HEIGHT
+var top: float = TOP
 var female: bool = false
 var chart: MartialChart
 var chosen_key: String = ""
@@ -82,6 +92,17 @@ func _init() -> void:
 	name = "Chart"
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_rng.seed = 7
+
+
+## 谱's rows closer together (a short canvas).
+func set_dense(on: bool) -> void:
+	var wanted: float = DENSE_ROW_HEIGHT if on else ROW_HEIGHT
+	if is_equal_approx(wanted, row_height):
+		return
+	row_height = wanted
+	top = DENSE_TOP if on else TOP
+	if chart != null and not nodes.is_empty():
+		_place(false)
 
 
 func set_style(value: Style) -> void:
@@ -311,6 +332,7 @@ func _rebuild() -> void:
 			add_child(button)
 			button.focus_entered.connect(_on_focus.bind(item.key))
 			button.pressed.connect(_on_pressed.bind(item.key))
+			button.button_up.connect(set_deferred.bind(&"_pointed", ""))
 			nodes[item.key] = button
 			button.entry = item
 	if style == Style.MERIDIAN:
@@ -319,14 +341,19 @@ func _rebuild() -> void:
 
 
 func _on_focus(key: String) -> void:
+	# The pointer's press takes the focus before it counts as a press (on its release).
+	_pointed = key if key != chosen_key and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else ""
 	if key != chosen_key:
 		entry_chosen.emit(key)
 
 
 func _on_pressed(key: String) -> void:
+	press_chose = key != chosen_key or key == _pointed
+	_pointed = ""
 	if key != chosen_key:
 		entry_chosen.emit(key)
 	entry_pressed.emit(key)
+	press_chose = false
 
 
 ## Where everything goes for the open skill; `slide`: the buttons move there over a moment.
@@ -382,15 +409,15 @@ func _place_scroll() -> void:
 			var label: String = nodes[item.key].label_text()
 			var text_width: float = _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, MartialChartNode.SLIP_FONT_SIZE).x
 			span = maxf(span, text_width + 46 + mini(_depth[item.key], 2) * INDENT)
-		_titles.append({"text": column.title, "at": Vector2(x, 26), "span": span})
+		_titles.append({"text": column.title, "at": Vector2(x, 26 - (TOP - top)), "span": span})
 		for row: int in column.entries.size():
 			var item: MartialChart.Entry = column.entries[row]
 			var depth: int = mini(_depth[item.key], 2)
 			var width: float = span - 12 - depth * INDENT
-			_put(item.key, Vector2(x + depth * INDENT + 14, TOP + row * ROW_HEIGHT + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
+			_put(item.key, Vector2(x + depth * INDENT + 14, top + row * row_height + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
 		x += span
 		rows = maxi(rows, column.entries.size())
-	_set_canvas(Vector2(x + PAD, TOP + rows * ROW_HEIGHT + PAD))
+	_set_canvas(Vector2(x + PAD, top + rows * row_height + PAD))
 
 
 ## Where on the seated figure each use's meridian leaves (relative to its centre; x on the right).
