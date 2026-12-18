@@ -270,10 +270,17 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	player.state.marks["学了寂识止念"] = 1
 	player.state.recovery.atman.maximum = 100
 	player.state.recovery.atman.current = 100
+	# 师娘线修补二 甲: an answer to a hold. Not held, the fight refuses it; held, it takes the busy off.
 	_submit(session, &"conjure.silent_sense")
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
-	_check(player.state.recovery.atman.current == 50 and player.relationship.restraint_guard_rounds == 2, "止念 through the battle panel")
+	_check(player.state.recovery.atman.current == 100 and not player.relationship.restraint_answered, "止念 not held: nothing spent")
+	player.busy.start_busy(2) # TEST-ONLY: held, as an enemy's 封 leaves them
+	player.busy.left_by = ActionBusyState.BY_FOE # TEST-ONLY
+	_submit(session, &"conjure.silent_sense")
+	coordinator.advance_scheduler(0.0)
+	_refresh(session)
+	_check(player.state.recovery.atman.current == 50 and player.relationship.restraint_answered and not player.busy.is_busy(), "止念 through the battle panel: 50 灵力, the hold off")
 	_check(player.state.recovery.mana.current == 800, "no spell mana charged for a 神通")
 	# TEST-ONLY: the next spar needs this worker free to turn on the summoned soldier.
 	while worker.busy.is_busy():

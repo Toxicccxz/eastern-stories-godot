@@ -59,6 +59,13 @@ func unavailable_reason(_state: CharacterState) -> String:
 	return ""
 
 
+## 师娘线修补二 甲: what bars the action where `_actor_id` stands (a no_magic room for a 神通), in
+## the player's words; "" when nothing does. The fight waits on a busy only for an answer that is
+## not barred.
+func barred_for(_actor_id: StringName) -> String:
+	return ""
+
+
 ## A CURRENT_HOSTILE action that may run with no current target (the player picked
 ## none yet): it then goes without one and chooses for itself.
 func accepts_no_target() -> bool:

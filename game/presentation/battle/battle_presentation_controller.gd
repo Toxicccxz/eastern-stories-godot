@@ -2511,7 +2511,7 @@ func _present_flow() -> void:
 	action_panel.flow_changed()
 	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.shown and not _flow.running and _projection.waiting)
 	var label: String = ""
-	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
+	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"held"]:
 		if _flow.manual and not _flow.takeover:
 			label = tr("连战")
 		elif _flow.running or _flow.takeover:
@@ -2552,9 +2552,31 @@ func _flow_pressed() -> void:
 func _follow_flow() -> void:
 	if not _flow.running or not _flow.waiting or not awaits_move() or get_tree().paused:
 		return
+	# 师娘线修补二 甲: in the busy the player's own perform left, 连战 gives its answer (「回锋」).
+	var answer: StringName = _flow.next_answer(_session.combat_encounter_coordinator())
+	if not answer.is_empty():
+		_answer_busy(answer)
+		return
 	var move: StringName = _flow.next_move(_session.combat_encounter_coordinator())
 	if not move.is_empty():
 		_choose_move(move, true)
+
+
+## 师娘线修补二 甲: 连战's one order besides a move — the answer to the player's own busy. Refused
+## (no inner force for it), 连战 stops there for the player.
+func _answer_busy(id: StringName) -> void:
+	if _intent == null:
+		_flow.refused()
+		return
+	intent_submitting.emit()
+	var result: CombatTacticalResult = _intent.submit(id, &"")
+	if result.accepted():
+		_flow.ordered(true)
+	else:
+		_flow.refused()
+	_receipt.text = tr("下令：%s") % BattleFeedbackReader.reason(result.code)
+	_tell_tactical_refusal(result)
+	intent_received.emit(result)
 
 
 func _cycle_speed() -> void:

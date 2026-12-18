@@ -5,6 +5,7 @@ extends RefCounted
 const Fixtures := preload("res://tests/runtime/combat_encounter_scheduler_test.gd")
 const Beats := preload("res://tests/runtime/combat_beats_test.gd")
 const Stroke := preload("res://tests/runtime/backstroke_test.gd")
+const Held := preload("res://tests/runtime/held_answer_test.gd")
 const Spread := preload("res://tests/runtime/spread_test.gd")
 const PLAYER: StringName = Fixtures.ACTOR_ID
 const ENEMY: StringName = Fixtures.TARGET_ID
@@ -185,8 +186,38 @@ func _schools() -> void:
 	f.bindings[0].busy.start_busy(2) # TEST-ONLY: 「玄羽乱舞」 left a busy
 	f.bindings[0].busy.left_by = &"hasten"
 	flow.update(fight.use(f))
+	_check(flow.reason == &"school" and not flow.running and flow.next_move(fight).is_empty() and flow.next_answer(fight).is_empty(), "stopped at 回锋's opening: nothing is ordered for the player")
+	# 师娘线修补二 甲: 继续 there, and 连战 gives 「回锋」 (never a move); given once with the busy still
+	# open (the fight refused it), it stops for the player.
 	flow.resume()
-	_check(flow.reason == &"school" and not flow.running and flow.next_move(fight).is_empty(), "回锋 / 收势 is always the player's decision")
+	_check(flow.running and flow.next_move(fight).is_empty() and flow.next_answer(fight) == Stroke.ACTION, "继续: 连战 gives 回锋, no move")
+	_check(flow.next_answer(fight).is_empty() and flow.reason == &"school" and not flow.running, "refused (the busy still open): the player's to settle")
+	flow.resume()
+	_check(flow.running and flow.next_answer(fight) == Stroke.ACTION, "继续 again: it is tried once more (and the fight says why again)")
+	flow.refused()
+	_check(flow.reason == &"school" and not flow.running, "refused before the fight took it: stopped again")
+	# Danger still stops 连战 in that busy; 继续 then gives the answer.
+	flow.resume()
+	flow.ordered(true) # TEST-ONLY: a new wait, as after a blow
+	f.scheduler.decisions().flow_alert_percent = 30 # TEST-ONLY: the game's line
+	var kee: CharacterResourceState = f.bindings[0].state.vitality
+	var whole: int = kee.current
+	kee.current = maxi(1, kee.effective / 10) # TEST-ONLY: badly hurt
+	_check(flow.update(fight).reason == &"low" and not flow.running, "badly hurt in the busy: 连战 stops (危急), reason %s" % flow.reason)
+	flow.resume()
+	_check(flow.next_answer(fight) == Stroke.ACTION, "继续: the answer all the same")
+	kee.current = whole # TEST-ONLY
+	# A busy an enemy left, 「寂识·止念」 to answer it: 连战 stops and cannot be resumed past it.
+	var held := Held.new()
+	f = held._fixture()
+	f.bindings[0].busy.start_busy(1) # TEST-ONLY: thrown off balance
+	f.bindings[0].busy.left_by = ActionBusyState.BY_FOE # TEST-ONLY
+	flow.update(fight.use(f))
+	_check(flow.reason == &"held" and not flow.running, "held, an answer known: 连战 stops (受制)")
+	flow.resume()
+	_check(flow.reason == &"held" and not flow.running and flow.next_answer(fight).is_empty() and flow.next_move(fight).is_empty(), "the answer is the player's to give or pass up: no 继续 past it")
+	f.bindings[0].state.marks.erase(Held.MARK) # TEST-ONLY
+	_check(CombatBattleFlow.new().update(fight).reason != &"held", "no answer known: no such stop")
 
 
 ## 挡 can arrive after the very first 守. The second ordinary beat still stands

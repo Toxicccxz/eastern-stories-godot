@@ -320,6 +320,13 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 				stamp = tr("追招")
 				note = tr("有招可接，趁现在。")
 				about = true
+			&"held":
+				alarm = true
+				# TRANSLATORS: the 连战 bar's stamp when the player is held by an enemy (off balance, sealed, trapped) and has a move that answers it.
+				stamp = tr("受制")
+				# TRANSLATORS: the 连战 bar's note under 受制: the player may answer the hold with the one move that is lit (寂识·止念, once a fight) or let it pass with 收势.
+				note = tr("被制住了：出手解开，或收势硬挨。")
+				about = true
 			&"blocked":
 				note = tr("没有可用的普通招式。")
 				about = true
