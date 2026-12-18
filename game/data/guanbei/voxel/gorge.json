@@ -1,27 +1,53 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 18.85,
+  "detailed_people": true,
+  "player_reveal": 1.42,
   "note": "关外山道、风沙道、关北界碑 (native:guanbei/gate_road, dust_road, boundary; 关北 A): the military road out of the valley's east gate — the gate's stone back with 严廷殷's yellow flag over it, pale low cliffs that fall away northward, cart ruts deep in the gravel, dust blowing low over the ground, the grass beginning in tufts and then as steppe, the boundary stone 关北封国界 by the road, and 槐阳城's rammed-earth wall across the north with the gate tower over the way in. Old and used: ruts, a broken cart by the gate, a cairn of travellers' stones, bones of a pack animal in the dust.",
-  "edge": {"minimum_margin": 32, "maximum_margin": 96, "depth": 2.4, "top": "a89a74", "bottom": "8a7c5a", "strata": ["c0b088", "b4a47c", "a8986e"]},
+  "light": {
+    "ambient": {"dawn": "c79888", "day": "b1c4e0", "dusk": "b7a5c5", "night": "7c99c0", "midnight": "44578e"},
+    "ambient_energy": {"dawn": 0.73, "day": 0.92, "dusk": 0.85, "night": 0.79, "midnight": 0.52},
+    "sun": {"dawn": "ffcb7c", "day": "fff1cc", "dusk": "ffaf6d", "night": "9ecaff", "midnight": "889ee4"},
+    "sun_energy": {"dawn": 1.38, "day": 1.51, "dusk": 1.23, "night": 0.71, "midnight": 0.47},
+    "sun_angle": {"dawn": [-21, -78], "day": [-49, -51], "dusk": [-25, 57], "night": [-46, -50], "midnight": [-61, -42]},
+    "sky": {"dawn": "fab372", "day": "9dcae0", "dusk": "d17750", "night": "20365c", "midnight": "121937"},
+    "fog": {
+      "color": {"dawn": "f4ba88", "day": "bacacc", "dusk": "ea996b", "night": "2b4168", "midnight": "1c2341"},
+      "depth": [42, 80],
+      "depth_density": {"dawn": 0.42, "day": 0.28, "dusk": 0.46, "night": 0.48, "midnight": 0.5}
+    },
+    "white": 2.42,
+    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
+    "lamp_glow": 1.38,
+    "carried": {"color": "ffb75f", "range": 5.4, "attenuation": 1.2, "day": 0, "night": 1.26},
+    "areas": [
+      {"rect": [0, 1145, 1112, 1820], "fade": 272, "ambient": {"dawn": "b39ea6", "day": "b3c0d4", "dusk": "b1a1bd", "night": "7387b8", "midnight": "36376c"}, "sun": {"dawn": "ffb75a", "day": "ffecbf", "dusk": "ffa45f", "night": "879ef2", "midnight": "7b91e4"}, "sun_energy": {"dawn": 1.13, "day": 1.32, "dusk": 1.13, "night": 0.74, "midnight": 0.37}}
+    ]
+  },
+  "sunbreaks": {"rect": [-100, 0, 1250, 1750], "axis": [0.29, 0.95], "shade": "384273", "amount": 0.7, "flecks": 0.26},
+  "edge": {"minimum_margin": 44, "maximum_margin": 57, "depth": 3.12, "top": "81573a", "bottom": "513932", "strata": ["764129", "9b5a35", "b38455"]},
   "cliffs": {
     "kinds": ["cliff"],
     "low": 0.8,
-    "high": 4.6,
+    "high": 4.58,
     "rise": 200,
-    "step": 0.5,
-    "rough": 0.45,
-    "keep": 160,
+    "step": 0.32,
+    "rough": 0.55,
+    "keep": 235,
     "trim": ["cliff"],
-    "grooves": 0.08,
-    "strata": ["c8b482", "d4c08c", "bca878", "dccc98", "b09c6c", "c4b080"],
-    "tops": ["a89c6a", "b4a874", "9c9060", "a8a070"],
-    "south_rise": 1.4,
+    "grooves": 0.11,
+    "strata": ["d09f6a", "ba8757", "b67d4e", "bf925e", "ac6445", "77523f"],
+    "tops": ["b7884c", "a8703f", "d29a59"],
+    "south_rise": 1.53,
     "areas": [
-      {"rect": [128, 1152, 1056, 1664], "high": 5.2, "strata": ["b8a070", "c4ac7a", "ac9466", "d0b886", "a08a5e", "b89e70"], "tops": ["948658", "a09462", "888050"], "grooves": 0.12, "note": "the gorge behind the gate: the camel's east hump, higher and ruddier (canyon7.c: 两边是悬崖)"},
-      {"rect": [128, 576, 1056, 1152], "high": 2.6, "note": "the cliffs fall back along the dust road"},
-      {"rect": [128, 128, 1056, 576], "high": 1.2, "strata": ["b4a878", "c0b484", "a89c6e"], "tops": ["8a9458", "9a9c5c", "7c8a4e"], "grooves": 0.02, "note": "low banks at the steppe's edge, grass on top"}
+      {"rect": [-320, 1120, 1480, 2176], "high": 5.28, "low": 0.62, "strata": ["966246", "ad7657", "b28762", "a37453", "b8996f", "ceaf82", "d6bb85"], "tops": ["af8963", "bf935c", "cfa369"], "grooves": 0.19, "note": "the gorge behind the gate: the camel's east hump, higher and ruddier (canyon7.c: 两边是悬崖)"},
+      {"rect": [-320, 576, 1480, 1120], "high": 2.63, "low": 0.22, "strata": ["966242", "b48251", "99633b", "b29663", "c2985c"], "tops": ["997d4c", "c19458", "ac8844"], "note": "the cliffs fall back along the dust road"},
+      {"rect": [-320, -320, 1480, 576], "high": 0.69, "low": 0.02, "strata": ["675637", "906644", "967d55", "a08e56", "797939"], "tops": ["62733a", "59652c", "808634"], "note": "low banks at the steppe's edge, grass on top"}
     ],
-    "lifts": [{"rect": [128, 1536, 1056, 1664], "by": 2.0, "note": "the rock the gate is set in"}]
+    "lifts": [{"rect": [190, 1552, 892, 1696], "by": 0.46}],
+    "bedding": 0.61,
+    "band": 0.68,
+    "grade_blend": 199
   },
   "exit_trails": {
     "guanbei.boundary.north": {"cells": 8, "kind": "path", "width": 8},
@@ -29,70 +55,326 @@
     "note": "the road runs on through the city gate, and back through the 关门"
   },
   "ground": {
-    "path": {"style": "scree", "colors": ["c4ac74", "d0b87c", "b89e68"], "gravel": 0.65, "stones": 0.08, "pebbles": ["dcc488", "b8a066", "e4d094", "a48c58"], "ruts": true, "note": "the military road, gravel rutted by the 兵部's carts"},
-    "rock": {"style": "scree", "colors": ["b8a46e", "c4b078", "ac9864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"], "note": "dust and loose stone off the road (风沙道)"},
-    "grass": {"style": "scree", "colors": ["8c9058", "98985c", "7e8a50"], "gravel": 0.08, "stones": 0.01, "pebbles": ["a8a468", "8a8a52"], "note": "the steppe's edge: grey-green turf with bare patches"},
-    "boundary": {"style": "scree", "colors": ["b4a46e", "c0b078", "a89864"], "gravel": 0.5, "stones": 0.05, "pebbles": ["d4bc84", "c0a870", "9c8858"]}
+    "path": {
+      "style": "scree",
+      "colors": ["926236", "a06e42", "aa7644", "b18049", "bd8d50", "c19757", "caa062", "d8aa6e", "d6b375"],
+      "packed": true,
+      "gravel": 0.124,
+      "stones": 0.009,
+      "pebbles": ["d7b474", "ab815b", "9a643d", "cd9a67"],
+      "verge": ["8d7d36", "998644", "7c783a"],
+      "clean": true
+    },
+    "rock": {
+      "style": "scree",
+      "colors": ["795331", "865f34", "90683d", "996f42", "ab8047", "b88848", "be9453", "c49b58"],
+      "packed": true,
+      "gravel": 0.24,
+      "stones": 0.039,
+      "pebbles": ["c8a66c", "7b5b41", "9d7045", "d1ad72"],
+      "verge": ["78693e", "9a873c", "a67843"]
+    },
+    "grass": {
+      "style": "scree",
+      "colors": ["526935", "657a40", "818a43", "939248", "a19e51"],
+      "packed": true,
+      "gravel": 0.073,
+      "stones": 0.013,
+      "pebbles": ["757e45", "a9995d", "775c39"]
+    },
+    "boundary": {"style": "scree", "colors": ["795637", "89653d", "a4854e", "bf9f62"], "gravel": 0.12, "stones": 0.02, "pebbles": ["795535", "b69359"]}
   },
-  "ground_tints": {"bank": "9a8c5e", "mud": "a8966a", "chips": ["d0bc88", "c4b07c", "b4a070"], "dust": "d8c898", "grit": "e0d0a0"},
+  "ground_tints": {"bank": "8e633f", "mud": "86502e", "chips": ["ac7144", "8b5f41", "c3965d"], "dust": "ce9a6a", "grit": "d6b075"},
   "flora": {
-    "grass_density": 0.6,
-    "density": {"rock": 0.1, "path": 0.02, "grass": 0.95, "boundary": 0.2},
+    "grass_density": 0.55,
+    "density": {"rock": 0.1, "path": 0.006, "grass": 0.84, "boundary": 0.095},
     "flower_threshold": 0.3,
-    "blossom_trees": 0.0,
-    "tree_types": ["scrub", "dead", "shrub", "scrub"],
-    "tree_kinds": ["forest"],
-    "tree_chance": 0.25,
-    "tree_spacing": 88,
-    "cliff_tufts": 0.14,
-    "cliff_flowers": 0.02,
-    "cliff_trees": 0.01,
-    "cliff_tree_types": ["scrub", "dead"],
-    "outcrop_colors": ["b8a46e", "c4b078", "ac9864"],
-    "wind": 0.9,
+    "blossom_trees": 0,
+    "tree_types": ["scrub", "shrub", "dead"],
+    "tree_kinds": ["boundary"],
+    "tree_chance": 0.023,
+    "tree_spacing": 135,
+    "cliff_tufts": 0.086,
+    "cliff_flowers": 0.009,
+    "cliff_trees": 0.008,
+    "cliff_tree_types": ["scrub", "dead", "shrub"],
+    "outcrop_colors": ["996344", "bc8356", "ab784a"],
+    "wind": 0.92,
     "butterflies": 0,
     "areas": [
-      {"rect": [128, 128, 1056, 576], "tree_types": ["poplar", "willow", "scrub"], "tree_chance": 0.3, "grass_density": 0.95, "note": "the steppe's edge: gold poplars and squat willows by the stone"}
+      {"rect": [181, 448, 889, 697], "ground_styles": {"grass": {"style": "scree", "colors": ["6a652c", "7a742f", "8e7f36", "9d873b", "ad9148", "b49854"], "packed": true, "gravel": 0.12, "stones": 0.006, "pebbles": ["7a7434", "956d37", "a79260"]}, "rock": {"style": "scree", "colors": ["73612b", "846129", "92733b", "9b7b3b", "a98945", "b59454"], "packed": true, "gravel": 0.14, "stones": 0.039, "pebbles": ["c8a66c", "7b5b41", "9d7045", "d1ad72"], "verge": ["78693e", "9a873c", "a67843"]}, "path": {"style": "scree", "colors": ["826039", "936638", "996d3d", "aa7841", "ac844e", "b58e51", "c19554", "d2a557", "d4ac6a"], "packed": true, "gravel": 0.124, "stones": 0.009, "pebbles": ["d7b474", "ab815b", "9a643d", "cd9a67"], "verge": ["8d7d36", "998644", "7c783a"], "clean": true}}, "note": "Broken straw eases the change from windblown earth to grey-green grass."},
+      {"rect": [0, 1100, 1184, 1800], "density": {"rock": 0.047, "path": 0, "boundary": 0.044}, "ground_styles": {"path": {"style": "scree", "colors": ["795940", "88684c", "907158", "9b7b5d", "ac896a", "b59169", "bf9b75", "c6a47d", "d2b08d"], "packed": true, "gravel": 0.4, "stones": 0.027, "pebbles": ["c6af89", "ac9278", "735943", "a28561", "ba9b75"], "verge": ["8d7d36", "998644", "7c783a"], "clean": true}, "rock": {"style": "scree", "colors": ["825333", "886545", "96724c", "a27a50", "ab8057", "b78e63", "c09965", "c5a167"], "packed": true, "gravel": 0.49, "stones": 0.071, "pebbles": ["ddbe94", "916f58", "796456", "aa8967", "bea681"], "verge": ["8d7d36", "998644", "7c783a"], "clean": true}}, "note": "碎石军道"},
+      {"rect": [0, -80, 1180, 573], "tree_types": ["poplar", "scrub", "poplar", "shrub"], "tree_chance": 0.24, "grass_density": 0.88, "density": {"rock": 0.38, "path": 0.018, "grass": 1, "boundary": 0.68}, "ground_styles": {"boundary": {"style": "scree", "colors": ["526935", "657a40", "818a43", "939248", "a19e51"], "packed": false, "gravel": 0.073, "stones": 0.013, "pebbles": ["757e45", "a9995d", "775c39"]}, "path": {"style": "scree", "colors": ["826038", "886338", "966d3d", "9f7c44", "ad894d", "b89959", "c4a85e", "cfa965"], "packed": true, "gravel": 0.124, "stones": 0.009, "pebbles": ["d7b474", "ab815b", "9a643d", "cd9a67"], "verge": ["687e3e", "8a8a32", "848649"], "clean": true}}, "note": "The first stripe of grey-green pasture outside the city."}
     ],
-    "meadows": [
-      {"rect": [256, 576, 800, 1152], "on": ["rock"], "scale": [1.0, 1.6], "density": 0.3, "tufts": 2, "note": "枯黄的草 in tufts along the dust road"},
-      {"rect": [288, 128, 768, 576], "on": ["grass"], "scale": [1.4, 2.0], "density": 0.7, "tufts": 3, "note": "the grass beginning in earnest"}
-    ]
+    "meadows": [{"rect": [229, 530, 841, 1148], "on": ["rock"], "plumes": true, "scale": [0.86, 1.51], "density": 0.28, "tufts": 2}],
+    "prevailing": [0.21, 0.98],
+    "grass_colors": ["4b522b", "868430", "b19536", "e0b450"],
+    "flower_colors": ["ffa72c", "ebb957", "ce7041", "faf1b5"],
+    "no_trees": [[306, 1455, 750, 1796], [240, -100, 810, 331]],
+    "sward": {"height": 1.06, "ripe": 0.19, "density": 0.77, "flowers": 0.14, "tips": "e7ce78"}
   },
   "ambience": {
     "birds": [{"at": [528, 400], "radius": 300, "count": 2, "height": 14, "color": "3a3028", "note": "a hawk over the steppe"}],
-    "dust": [{"rect": [256, 576, 800, 1152], "count": 36, "color": "e0cc98", "wind": [0.3, 1.0], "note": "风沙道: sand running low over the ground, from the north"}, {"rect": [320, 1152, 736, 1600], "count": 12, "color": "d8c490", "wind": [0.2, 0.8]}]
+    "veils": [
+      {"atlas": false, "rect": [214, 726, 824, 1188], "color": "edc181", "night": "9e9088", "speed": 1.12, "dry": true, "height": 0.38, "opacity": 0.33},
+      {"atlas": false, "rect": [278, 514, 775, 846], "color": "dcb558", "night": "908074", "speed": 0.8, "dry": true, "height": 0.65, "opacity": 0.25}
+    ],
+    "dust": [
+      {"rect": [294, 581, 777, 1192], "count": 99, "color": "e6b557", "wind": [0.08, 0.4], "height": [0.18, 0.58], "follows_wind": true, "size": [0.035, 0.029, 0.073]},
+      {"rect": [304, 1192, 743, 1560], "count": 27, "color": "edbe77", "wind": [0.14, 0.62], "height": [0.4, 2.8], "follows_wind": true, "size": [0.046, 0.029, 0.032]}
+    ],
+    "fall": [{"rect": [212, 124, 877, 565], "count": 44, "height": 3.15, "colors": ["ebae21", "cf6b1b", "dbc344"], "wind": [0.18, 0.78]}],
+    "tumbleweeds": [{"from": [405, 584], "to": [705, 1074], "radius": 0.355}, {"from": [441, 492], "to": [731, 928], "radius": 0.237}]
   },
-  "reshape": [],
   "buildings": [
-    {"rect": [336, 1600, 720, 1664], "portals": ["guanbei.gate_road.south"], "note": "the 关门's back: a stone gate in the valley's east wall (canyon_pass.tscn's building, seen from outside), the way through it back to canyon7; 严廷殷's yellow flag on the tower", "construction": "brick", "wall": "9a8a62", "brick": ["a09060", "ac9c6a", "948456", "b4a474"], "mortar": "7a6e50", "timber": "5a4a3a", "roof": "6a5a48", "height": 4.4, "roof_form": "hip", "ridge": "x", "rise": 0.9, "overhang": 0.4, "eave_lift": 0.1, "foundation": 0.2, "bay": 5, "porch": "none", "lanterns": false, "goods": "none", "doorway_width": 3.0, "step": "a89a74", "posts": "6a6058", "hanging_flag": {"text": "严", "cloth": "c8a040", "trim": "8a6a20", "letters": "2a2422", "side": 1.0}, "damp": {"height": 0.3, "share": 0.5}, "cracks": 0.15, "foot_weeds": 0.2, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]},
-    {"rect": [128, 64, 1056, 128], "portals": ["guanbei.boundary.north"], "note": "槐阳城's south wall seen from the steppe: rammed earth, the gate tower over the way in (the city is guanbei_town)", "construction": "earth", "wall": "b89a66", "timber": "7a4a3a", "roof": "8a4a3a", "height": 3.6, "roof_form": "hip", "ridge": "x", "rise": 0.8, "overhang": 0.5, "eave_lift": 0.15, "foundation": 0.0, "bay": 7, "porch": "none", "lanterns": true, "lantern": "ffb858", "goods": "none", "doorway_width": 3.0, "step": "a89a74", "posts": "8a4a3a", "masses": [{"bounds": [0.0, 0.0, 0.38, 1.0], "height": 3.6, "roof_form": "none"}, {"bounds": [0.38, 0.0, 0.62, 1.0], "height": 5.0, "roof_form": "hip", "roof": "8a4a3a", "rise": 1.0}, {"bounds": [0.62, 0.0, 1.0, 1.0], "height": 3.6, "roof_form": "none"}], "eave_tiles": true, "ridge_tips": true, "roof_weeds": 0.05, "damp": {"height": 0.5, "color": "d8c8a0", "share": 0.7}, "cracks": 0.2, "foot_weeds": 0.15, "weed_colors": ["b8a860", "a89850", "c8b870", "988848"]}
+    {
+      "rect": [336, 1600, 720, 1664],
+      "portals": ["guanbei.gate_road.south"],
+      "note": "the 关门's back: a stone gate in the valley's east wall (canyon_pass.tscn's building, seen from outside), the way through it back to canyon7; 严廷殷's yellow flag on the tower",
+      "construction": "brick",
+      "stepped_tiles": true,
+      "doorway_width": 3.15,
+      "ridge": "x",
+      "watchtower": "portcullis",
+      "hanging_flag": {"text": "严", "cloth": "dfaf3b", "trim": "933b23", "letters": "362616", "side": 1, "height": 4.95, "scale": 1.28},
+      "height": 3.49,
+      "enclosure_height": 2.43,
+      "wall": "645853",
+      "brick": ["675e58", "7b7066", "827969", "5c554f", "90816d"],
+      "mortar": "463e3c",
+      "timber": "53382a",
+      "posts": "76442d",
+      "step": "ae987a",
+      "roof": "4a4856",
+      "roof_form": "shed",
+      "roof_tiles": "slate",
+      "slates": ["515164", "696888", "7f7e87", "454e61", "52586a"],
+      "overhang": 0.42,
+      "rise": 0.56,
+      "eave_lift": 0
+    },
+    {
+      "rect": [128, 64, 1056, 128],
+      "portals": ["guanbei.boundary.north"],
+      "note": "槐阳城's south wall seen from the steppe: rammed earth, the gate tower over the way in (the city is guanbei_town)",
+      "construction": "earth",
+      "stepped_tiles": true,
+      "doorway_width": 3.15,
+      "ridge": "x",
+      "watchtower": "gallery",
+      "height": 4.28,
+      "enclosure_height": 2.52,
+      "wall": "b77346",
+      "timber": "733021",
+      "posts": "8a3622",
+      "step": "a89a74",
+      "roof": "904536",
+      "roof_form": "hip",
+      "roof_tiles": "slate",
+      "slates": ["a95131", "b86139", "923820", "90432f", "794136"],
+      "overhang": 0.93,
+      "rise": 1.02,
+      "eave_lift": 0.16,
+      "frieze": "scroll",
+      "rampart": {"stone": ["9f836b", "645248", "96765a", "734e3b", "baa387"]},
+      "lanterns": true,
+      "lantern": "ffb858",
+      "weed_colors": ["828847", "a89140", "8e7a29", "cdaf56"],
+      "cracks": 0.19,
+      "ridge_tips": true,
+      "bell": "5c9693",
+      "bells": true,
+      "mossy": 0.04,
+      "moss": "9d7441"
+    }
   ],
   "props": [
-    {"kind": "trail", "points": [[528, 1584], [540, 1460], [520, 1320], [500, 1180], [520, 1020], [560, 880], [540, 740], [512, 610], [520, 480], [528, 340], [528, 210], [528, 144]], "color": "a89060", "note": "the 兵部's cart ruts the whole way"},
-    {"kind": "stains", "at": [528, 1500], "size": [200, 120], "count": 7, "colors": ["a89060", "b49c6a", "9a8458"], "note": "the ground churned inside the gate"},
+    {
+      "kind": "trail",
+      "points": [[528, 1584], [540, 1460], [520, 1320], [500, 1180], [520, 1020], [560, 880], [540, 740], [512, 610], [520, 480], [528, 340], [528, 210], [528, 144]],
+      "note": "the 兵部's cart ruts the whole way",
+      "ruts": true,
+      "axle": 44,
+      "verge": 58
+    },
     {"kind": "cart_wheel", "at": [372, 1480], "size": [22, 22], "rotation": 40, "note": "the broken cart's other wheel"},
     {"kind": "bones", "at": [680, 1380], "size": [40, 30], "skull": true, "count": 4, "note": "a pack animal that did not make it out of the gorge"},
-    {"kind": "standing_rock", "at": [330, 1230], "size": [40, 34], "height": 2.4, "colors": ["b8a070", "c4ac7a", "ac9466", "d0b886"], "cap": "948658", "note": "the east hump's foot"},
+    {
+      "kind": "standing_rock",
+      "at": [330, 1230],
+      "size": [40, 34],
+      "height": 2.4,
+      "colors": ["b8a070", "c4ac7a", "ac9466", "d0b886"],
+      "cap": "948658",
+      "note": "the east hump's foot"
+    },
     {"kind": "boulder", "at": [736, 1300], "size": [36, 30], "tall": 0.8, "colors": ["b8a070", "c4ac7a", "ac9466"], "lichen_color": "8a8a4a"},
     {"kind": "rock_pile", "at": [300, 1080], "size": [30, 26], "count": 5, "colors": ["b8a46e", "c4b078", "ac9864", "d4bc84"]},
     {"kind": "boulder", "at": [770, 1000], "size": [30, 26], "tall": 0.6, "colors": ["b8a46e", "c4b078", "ac9864"]},
     {"kind": "dead_log", "at": [262, 700], "size": [56, 18], "rotation": 15, "note": "a dead poplar trunk the wind brought down"},
     {"kind": "bush", "at": [790, 620], "size": [30, 24], "colors": ["7a7444", "8c864c", "9e9856"]},
     {"kind": "bush", "at": [284, 640], "size": [26, 22], "colors": ["7a7444", "8c864c", "9e9856"]},
-    {"kind": "cairn", "at": [328, 768], "size": [16, 16], "stones": 7, "colors": ["b8a46e", "c4b078", "ac9864"], "note": "the travellers' cairn (the layout's blocked box)"},
-    {"kind": "stains", "at": [672, 330], "size": [60, 40], "count": 5, "colors": ["8a8c84", "9a9c93", "74766f"], "note": "stones left at the boundary stone's foot (native:guanbei/boundary: 碑脚堆着过路人放的石子)"},
     {"kind": "paper_slip", "at": [700, 360], "size": [14, 18], "rotation": 30, "note": "a prayer slip blown off the cairn"},
-            {"kind": "glow", "at": [528, 1560], "color": "ffb070", "day": 0.0, "night": 0.6, "range": 7.0, "height": 2.6, "note": "a torch burning in the gate's back at night"},
-    {"kind": "torch", "at": [456, 1612], "size": [16, 16], "height": 2.0, "note": "torches either side of the gate's back, on its wall"},
-    {"kind": "torch", "at": [600, 1612], "size": [16, 16], "height": 2.0},
-    {"kind": "glow", "at": [528, 120], "color": "ffc080", "day": 0.0, "night": 0.7, "range": 9.0, "height": 3.4, "note": "the city gate's lanterns at night"},
-    {"kind": "far_peak", "at": [-120, 1700], "size": [320, 240], "height": 14.0, "elevation": -6.0, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "天驼关's camel humps behind the gate, south-west"},
-    {"kind": "far_peak", "at": [1180, 1740], "size": [340, 260], "height": 15.0, "elevation": -6.0, "colors": ["a89060", "b89c6c", "9a8458", "8a7850"], "note": "and south-east"},
-    {"kind": "far_ground", "at": [-300, 400], "size": [360, 900], "colors": ["8a9458", "96985c", "7e8a50"], "elevation": -0.4, "note": "the steppe running off west, flat to the sky"},
-    {"kind": "far_ground", "at": [1380, 400], "size": [360, 900], "colors": ["8a9458", "96985c", "7e8a50"], "elevation": -0.4, "note": "and east"}
+    {
+      "kind": "glow",
+      "at": [528, 1560],
+      "color": "ff9a44",
+      "day": 0.43,
+      "night": 1.38,
+      "range": 6.3,
+      "height": 2.6,
+      "note": "a torch burning in the gate's back at night"
+    },
+    {"kind": "torch", "at": [456, 1612], "size": [16, 16], "height": 2.5, "note": "torches either side of the gate's back, on its wall"},
+    {"kind": "torch", "at": [600, 1612], "size": [16, 16], "height": 2.5},
+    {
+      "kind": "glow",
+      "at": [528, 120],
+      "color": "ff9a44",
+      "day": 0,
+      "night": 1.38,
+      "range": 6.3,
+      "height": 3.4,
+      "note": "the city gate's lanterns at night"
+    },
+    {
+      "kind": "far_peak",
+      "at": [-120, 1700],
+      "size": [320, 240],
+      "height": 14,
+      "elevation": -6,
+      "colors": ["794531", "a05c34", "bf865c", "e7ba6b"],
+      "note": "天驼关's camel humps behind the gate, south-west",
+      "atlas": false,
+      "receding": true
+    },
+    {
+      "kind": "far_peak",
+      "at": [1180, 1740],
+      "size": [340, 260],
+      "height": 15,
+      "elevation": -6,
+      "colors": ["794531", "a05c34", "bf865c", "e7ba6b"],
+      "note": "and south-east",
+      "atlas": false,
+      "receding": true
+    },
+    {
+      "kind": "banner",
+      "at": [389, 96],
+      "height": 6.4,
+      "cloth": "235064",
+      "trim": "eabc60",
+      "forked": true,
+      "brocade_width": 0.86,
+      "note": "The blue and gold of the banner above 槐阳城."
+    },
+    {
+      "kind": "far_ground",
+      "swells": true,
+      "atlas": false,
+      "at": [528, 866],
+      "size": [4112, 4272],
+      "trees": 0,
+      "colors": ["607672", "768849", "b3a165"],
+      "elevation": -1
+    },
+    {"kind": "glow", "at": [530, 1692], "height": 4.8, "range": 5.6, "day": 0.46, "night": 1.22, "color": "b2ceff"},
+    {"kind": "glow", "at": [434, 1539], "day": 0.93, "night": 1.27, "color": "ffad62", "height": 2.73, "range": 4.68},
+    {
+      "kind": "tree",
+      "at": [240, 312],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 14,
+      "scale": 0.74,
+      "layered": true,
+      "colors": ["402a21", "67482e", "474121", "686c1c", "878e1f", "b3ad21", "d9d638", "ece777"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [288, 177],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 5,
+      "scale": 0.77,
+      "layered": true,
+      "colors": ["4a351f", "714b2e", "542f19", "8c571b", "b97a15", "de961d", "ffbf37", "ffe775"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [212, 230],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 7,
+      "scale": 0.64,
+      "layered": true,
+      "colors": ["462719", "724831", "682a14", "993e0f", "bd6319", "dc7f13", "fbab2c", "fdc444"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [844, 226],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 9,
+      "scale": 0.77,
+      "layered": true,
+      "colors": ["462719", "724831", "682a14", "993e0f", "bd6319", "dc7f13", "fbab2c", "fdc444"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [831, 362],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 4,
+      "scale": 0.51,
+      "layered": true,
+      "colors": ["4a351f", "714b2e", "542f19", "8c571b", "b97a15", "de961d", "ffbf37", "ffe775"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [815, 504],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 12,
+      "scale": 0.59,
+      "layered": true,
+      "colors": ["402a21", "67482e", "474121", "686c1c", "878e1f", "b3ad21", "d9d638", "ece777"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "tree",
+      "at": [291, 549],
+      "size": [16, 16],
+      "species": "poplar",
+      "variant": 5,
+      "scale": 0.57,
+      "layered": true,
+      "colors": ["4a351f", "714b2e", "542f19", "8c571b", "b97a15", "de961d", "ffbf37", "ffe775"],
+      "occludes": true,
+      "on_cliff": true
+    },
+    {
+      "kind": "glow",
+      "at": [526, 280],
+      "range": 7.9,
+      "day": 0,
+      "night": 0.46,
+      "color": "ffd28b",
+      "height": 3.1,
+      "note": "Lantern light on the road below the gallery."
+    }
   ],
-  "actors": {
-    "default": {"coat": "8a7a5a"}
-  }
+  "actors": {"default": {"coat": "8a7a5a"}}
 }

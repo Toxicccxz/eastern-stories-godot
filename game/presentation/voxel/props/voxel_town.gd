@@ -570,6 +570,9 @@ func _wares(goods: String, w: float, d: float, y: float) -> void:
 ## A hand cart: a bed on two spoked wheels, its shafts resting on the ground, loaded with
 ## `cargo` (sacks, crates, jars, firewood, none). `flag`: an escort's banner on a staff (镖旗).
 func _cart(w: float, d: float) -> void:
+	if data.get("broken", false):
+		_broken_cart(w, d)
+		return
 	if data.has("watch_lamp"):
 		Stockyard.watch_lamp(s,root,Vector3(w*0.31,0.72,-d*0.27),data["watch_lamp"])
 	var wood: Array = _colors("colors",["7a5a3e","8a6a45","6a4c33"])
@@ -650,6 +653,66 @@ func _cart(w: float, d: float) -> void:
 		cloth.add_child(title)
 		if ambience != null:
 			ambience.flutter(cloth,root.position.x)
+
+## One wheel still on the axle. Tip the whole bed towards the bare pin in
+## the dirt. Keep the loose end of the lashing on the ground beside it.
+func _broken_cart(w: float, d: float) -> void:
+	var wood := _colors("colors", ["95603b", "75432c", "532f24"])
+	var iron := "3e3330"
+	var cord := "dfae64"
+	var before := s.frame
+	var scale_by := minf(maxf(w, d) / 1.5, minf(w, d))
+	var turn := Basis(Vector3.UP, 0.0 if w >= d else PI / 2.0)
+	var floor_frame := before * Transform3D(turn.scaled(Vector3.ONE * scale_by), Vector3.ZERO)
+	var bed := Transform3D(Basis.from_euler(Vector3(-0.42, 0, 0.26)), Vector3(0.07, 0.27, 0))
+	s.frame = floor_frame * bed
+	s.box(root, Vector3.ZERO, Vector3(0.115, 0.115, 0.98), wood[2])
+	s.box(root, Vector3(0, 0, -0.48), Vector3(0.14, 0.14, 0.068), iron)
+	var hub := Vector3(0, 0, 0.43)
+	for i: int in 12:
+		var angle := i * TAU / 12.0
+		var radial := Vector3(cos(angle), sin(angle), 0)
+		var rim := hub + radial * 0.432
+		s.tilted_box(root, rim, Vector3(0.091, 0.24, 0.094), wood[1], Vector3(0, 0, angle))
+		s.tilted_box(root, rim + radial * 0.042, Vector3(0.03, 0.255, 0.105), iron, Vector3(0, 0, angle))
+		if i % 3 != 2:
+			_span(root, hub, rim, 0.043, wood[0])
+	s.box(root, hub, Vector3(0.19, 0.19, 0.16), iron)
+	s.box(root, hub + Vector3.BACK * 0.092, Vector3(0.1, 0.1, 0.046), cord)
+	# Uneven ends where the shafts snapped. The rear rail lost a stave.
+	for side: int in [-1, 1]:
+		var tip := -0.82 if side < 0 else -0.56
+		var z := side * 0.219
+		_span(root, Vector3(tip, 0.095, z), Vector3(0.54, 0.095, z), 0.096, wood[2])
+		s.box(root, Vector3(tip - 0.04, 0.079, z), Vector3(0.099, 0.048, 0.066), "c38a4c")
+		s.box(root, Vector3(0.47, 0.36, z), Vector3(0.075, 0.61, 0.085), wood[2])
+	for plank: int in 6:
+		var length := 0.54 if plank == 4 else 0.89 - (plank % 3) * 0.046
+		s.box(root, Vector3(0.53 - length * 0.5, 0.18, (plank - 2.5) * 0.11),
+			Vector3(length, 0.08, 0.105), wood[plank % 2])
+	s.box(root, Vector3(0.53, 0.55, 0), Vector3(0.072, 0.1, 0.69), wood[0])
+	# A torn cover still caught over the rear rail under one turn of rope.
+	var cloth := String(data.get("tarp", "af3926"))
+	s.box(root, Vector3(0.47, 0.633, 0), Vector3(0.27, 0.088, 0.415), cloth)
+	s.box(root, Vector3(0.36, 0.42, 0), Vector3(0.056, 0.411, 0.412), cloth)
+	s.box(root, Vector3(0.445, 0.676, 0), Vector3(0.074, 0.039, 0.413), "d96637")
+	for i: int in 5:
+		var drop := 0.19 + (i * 2 % 5) * 0.042
+		s.box(root, Vector3(0.601, 0.658 - drop * 0.5, (i - 2) * 0.083), Vector3(0.058, drop, 0.083), cloth)
+	s.box(root, Vector3(0.63, 0.531, 0), Vector3(0.025, 0.031, 0.411), "e1a039")
+	var knot := Vector3(0.13, 0.26, -0.34)
+	s.box(root, knot, Vector3(0.085, 0.08, 0.075), cord)
+	_span(root, knot, Vector3(0.36, 0.68, -0.108), 0.042, cord)
+	_span(root, Vector3(0.36, 0.68, -0.108), Vector3(0.61, 0.68, -0.108), 0.042, cord)
+	_span(root, Vector3(0.61, 0.68, -0.108), Vector3(0.65, 0.39, -0.108), 0.042, cord)
+	s.frame = floor_frame
+	var end := bed * knot
+	for point: Vector3 in [Vector3(0.04, 0.055, -0.54), Vector3(-0.19, 0.05, -0.57),
+			Vector3(-0.38, 0.04, -0.4), Vector3(-0.53, 0.05, -0.46)]:
+		_span(root, end, point, 0.041, cord)
+		end = point
+	s.tilted_box(root, Vector3(-0.54, 0.069, 0.055), Vector3(0.39, 0.072, 0.11), wood[0], Vector3(0, 0.47, 0))
+	s.frame = before
 
 ## A folded rug behind the trader, a striped cover being lashed over the front pair of sacks.
 func _pack_cart(w: float, d: float, floor_y: float) -> void:

@@ -122,6 +122,62 @@ func _check_gorge(tree: SceneTree, map: WorldMapController) -> void:
 		_check(arrow != null and arrow.get_meta("direction") == row[1], "the exit arrow of %s points out of its room" % row[0])
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.dust_road", &"guanbei.boundary"]), "walk from the gate up to the stone")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"guanbei.boundary", Vector2(600, 320), 48.0)), "and up to the stone itself")
+	_check(kinds.count("cairn") == 1 and "cart" in kinds, "one trail marker and the broken vehicle on their original footprints")
+	_check(view.geometry.find_child("RaisedGrille", true, false) != null and view.geometry.find_child("GateGallery", true, false) != null, "the valley grille and painted city gallery frame separate exits")
+	var high := 0.0
+	var bank := 0.0
+	for cell: Vector2i in cliffs.heights:
+		if cell.y > 1320:
+			high = maxf(high, cliffs.height(cell))
+		elif cell.y < 384:
+			bank = maxf(bank, cliffs.height(cell))
+	_check(high > 3.5 and bank > 0.0 and bank < 1.5, "the built rock actually recedes at the steppe")
+	_check_burrows(map, view)
+
+
+func _check_burrows(map: WorldMapController, view: WorldVoxelView) -> void:
+	const Burrows := preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
+	var pair := view.geometry.find_child("GroundSquirrels", true, false) as Burrows
+	_check(pair != null and pair.squirrels.size() == 2, "two foragers by the cairn")
+	if pair == null or pair.squirrels.size() != 2:
+		return
+	var air := pair.air
+	var observer := air.observer
+	var camera := air.camera
+	var clock := air.clock
+	var night := air.night
+	air.camera = null
+	air.night = 0.0
+	air.observer = Vector2.INF
+	pair._process(0.0)
+	air.clock += 12.0
+	pair._process(0.0)
+	var first := pair.squirrels[0]
+	var second := pair.squirrels[1]
+	var site := air.to_local(pair.to_global(first.feeding))
+	air.observer = MapPlaces.spot(map, &"guanbei.dust_road", Vector2(site.x, site.z)*VoxelMapGeometry.UNIT, 48.0)
+	_check(air.observer.is_finite() and first.visible and second.visible, "the verge is approachable")
+	pair._process(0.0)
+	air.clock += 0.22
+	pair._process(0.0)
+	_check(first.running and not second.running, "the nearer one bolts first")
+	air.clock += 2.0
+	pair._process(0.0)
+	_check(first.hidden and second.hidden, "both have reached their burrows")
+	air.observer = Vector2.INF
+	pair._process(0.0)
+	air.clock += 12.0
+	pair._process(0.0)
+	_check(first.position.is_equal_approx(first.feeding) and second.position.is_equal_approx(second.feeding), "quiet road, back to feeding")
+	air.night = 1.0
+	pair._process(0.0)
+	air.clock += 2.0
+	pair._process(0.0)
+	_check(first.hidden and second.hidden, "underground at night even with a clear road")
+	air.observer = observer
+	air.night = night
+	air.camera = camera
+	air.clock = clock
 
 
 ## The city: earth walls and the gate tower, the yard, the shopfronts, the 王府's shut gate.
