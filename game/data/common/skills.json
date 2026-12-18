@@ -1596,7 +1596,8 @@
 						]
 					},
 					"numbers": {
-						"force": 15
+						"force": 15,
+						"soften": 40
 					}
 				},
 				"moor": {

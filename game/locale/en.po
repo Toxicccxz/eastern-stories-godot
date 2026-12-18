@@ -53317,8 +53317,8 @@ msgstr "$N {N:lower|lowers} a hand as if hearing a distant bell, and {N:grow|gro
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
 msgstr "Only when an enemy restrains you (knocked off balance by a heavy move, sealed or trapped): spend {cost} Mystic Power and that busy is {beats} beats shorter; one shorter than {beats} beats ends at once. Costs no beat, once a fight. Does not shorten the busy your own moves leave"
 
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
+#~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+#~ msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
 
 msgid "受制"
 msgstr "Restrained"
@@ -53352,3 +53352,6 @@ msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabl
 
 msgid "逆灵宫 · 收管"
 msgstr "Black Palace · Taken In and Held"
+
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"

@@ -52017,8 +52017,8 @@ msgstr "Ya lo usaste en este combate"
 msgid "灵力不够"
 msgstr "Poder místico insuficiente"
 
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Toma una guardia sin gastar turno: en esta ronda, el siguiente golpe del rival, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda). Solo puedes tomarla si al rival aún le queda algún movimiento en esta ronda; si después lo dejas sin equilibrio por tu cuenta, ese golpe no llega; usa {force} de Fuerza interior"
+#~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+#~ msgstr "Toma una guardia sin gastar turno: en esta ronda, el siguiente golpe del rival, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda). Solo puedes tomarla si al rival aún le queda algún movimiento en esta ronda; si después lo dejas sin equilibrio por tu cuenta, ese golpe no llega; usa {force} de Fuerza interior"
 
 msgid "受制"
 msgstr "Te retienen"
@@ -52046,3 +52046,6 @@ msgstr "Con ese tirón recuperas primero un respiro, venga él o no. Después, s
 
 msgid "逆灵宫 · 收管"
 msgstr "Palacio Negro · custodia"
+
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Toma una guardia sin gastar turno: en esta ronda, el siguiente golpe del rival te hace un {soften}% menos de daño y, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda). Solo puedes tomarla si al rival aún le queda algún movimiento en esta ronda; si después lo dejas sin equilibrio por tu cuenta, ese golpe no llega; usa {force} de Fuerza interior"
