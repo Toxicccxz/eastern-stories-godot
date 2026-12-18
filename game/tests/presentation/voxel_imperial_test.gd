@@ -107,6 +107,13 @@ func _check_bridge_court(view: WorldVoxelView) -> void:
 	air.clock = nest.launch+0.05
 	nest._process(0.0)
 	_check(nest.skimming and nest.pool!=null, "first flight finds the water by the bridge")
+	if nest.pool!=null:
+		var reach := nest.reach
+		nest.reach = 4.6
+		for t: float in [0.46,0.54]:
+			var crossing := nest.to_global(nest._path(t))
+			_check(crossing.y>1.18, "a wide turn clears the stone rail on both sides of the dip")
+		nest.reach = reach
 	air.clock = nest.launch+nest.duration*0.51
 	nest._process(0.0)
 	_check(nest.pool!=null and nest.pool.last_touch==air.clock and not nest.skimming, "the passing wing stirs the water once")

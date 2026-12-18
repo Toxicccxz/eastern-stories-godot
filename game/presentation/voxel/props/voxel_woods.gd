@@ -1659,6 +1659,13 @@ func _turf_shelves(tones: Array) -> void:
 	var garden := terrain.landmass==null
 	var grove: Array = data.get("grove",[])
 	var planted: Array[Vector3] = []
+	# Leave a crown's width on either side of the gate. Foliage fades for
+	# the player, but the exit arrow needs to be visible on approach too.
+	var clearings: Array[Rect2] = []
+	if garden and not grove.is_empty():
+		for area: Node in terrain.areas:
+			if area is WorldPassageArea2D:
+				clearings.append((area as WorldPassageArea2D).global_rect().grow(6.5*VoxelMapGeometry.UNIT))
 	var bed := root
 	if garden:
 		bed = Node3D.new()
@@ -1689,6 +1696,10 @@ func _turf_shelves(tones: Array) -> void:
 				if garden and not grove.is_empty() and row==2 and dir.x!=0 and mark%5<2:
 					var spot := top+root.position
 					var spaced := true
+					for clearing: Rect2 in clearings:
+						if clearing.has_point(Vector2(spot.x,spot.z)*VoxelMapGeometry.UNIT):
+							spaced = false
+							break
 					for other: Vector3 in planted:
 						if other.distance_squared_to(spot)<22.0:
 							spaced = false

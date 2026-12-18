@@ -84,8 +84,11 @@ func _path(t: float) -> Vector3:
 	p.y = lerpf(PERCH.y,target.y,depth*smoothstep(0.65,3.6,p.z))
 	p.y += 0.46*sin(TAU*t)*depth
 	if target.z>12.0:
-		# Clear the wall, bank over the rail and touch down at the turn.
-		p.y += 3.18*sin(PI*depth)+1.35*smoothstep(0.0,0.22,absf(2*t-1))*depth
+		# A wide turn reaches the railing sooner. Dip only inside the span
+		# of open water, leaving space for the wing on the low side.
+		var offset := Vector2(p.x-target.x,p.z-target.z).length()
+		var bank := minf(pool.span.x,pool.span.y)*0.39
+		p.y += 3.18*sin(PI*depth)+1.35*smoothstep(0.0,bank,offset)*depth
 	return p
 
 
