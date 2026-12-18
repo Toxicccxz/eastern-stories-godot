@@ -259,7 +259,10 @@ func _test_perform() -> void:
 	fights.enemy = &"npc"
 	context.attack_source = fights
 	var progress: int = me.state.skills.learned_progress(&"mysterrier")
+	# hasten.c's own busy (TEST-ONLY: Es2Pacing; the game's is shorter, DECISIONS「玄羽乱舞的忙」).
+	var es2_busy: PacingDefinition = Es2Pacing.use_es2_perform_busy()
 	_check(PerformService.perform(context, &"hasten"), "perform dodge.hasten runs")
+	Es2Pacing.restore(es2_busy)
 	_check(context.lines[0].template == "$N使出步玄七诀第一式「玄羽乱舞」，身法陡然加快！" and context.lines[0].color == ColoredLine.HIY, "its HIY line")
 	_check(me.state.recovery.inner_force.current == 170 - 10 * 3 and me.state.vitality.current == 200 - 10 * 3 and me.busy.busy_value == 3, "query_skill(\"mysterrier\") 40 / 2 = 20: three rounds of 10 kee and 10 force; busy 3 (%d)" % me.state.recovery.inner_force.current)
 	_check(me.state.skills.learned_progress(&"mysterrier") == progress + 1, "random(120) 0 < query_skill(mysterrier): practised (weak mode)")
@@ -482,9 +485,10 @@ func _test_hasten(tree: SceneTree, session: WorldSessionController) -> void:
 	ui.refresh_projection()
 	var text: String = ui.log_panel._text.get_parsed_text()
 	_check(text.contains("你使出步玄七诀第一式「玄羽乱舞」，身法陡然加快！") and text.contains("你迅捷无伦地在书生身旁绕了一圈 ..."), "its lines in the battle log")
-	# 战斗拍数 C (DECISIONS「战斗拍数 C」): hasten.c's busy 3 counts the beat the perform cost
-	# (perform/hasten: 1): 2 left, three beats lost in all.
-	_check(state.recovery.inner_force.current == 300 - 30 and player.busy.busy_value == 2, "three rounds (query_skill 20 / 20 + 2): 30 force; busy 3 less the beat paid: 2 (%d, busy %d)" % [state.recovery.inner_force.current, player.busy.busy_value])
+	# 战斗拍数 C (DECISIONS「战斗拍数 C」): the perform's busy counts the beat the perform cost
+	# (perform/hasten: 1). The game's busy 2 (DECISIONS「玄羽乱舞的忙」; hasten.c's 3): 1 left, two
+	# beats lost in all.
+	_check(state.recovery.inner_force.current == 300 - 30 and player.busy.busy_value == 1, "three rounds (query_skill 20 / 20 + 2): 30 force; busy 2 less the beat paid: 1 (%d, busy %d)" % [state.recovery.inner_force.current, player.busy.busy_value])
 	_check(CombatEncounterCoordinator.take_aborted_total() == 0, "nothing aborted: " + coordinator.last_abort_detail())
 	# The 剑灵's chant on the 曼雩台 waits while the fight lasts (the map's time stands still).
 	var soul: NpcRuntimeState = _first(map, SOUL)

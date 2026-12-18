@@ -23,6 +23,10 @@ extends RefCounted
 ##   0 (ES2): none.
 ## - exposed_percent: a 重 dodged or parried leaves its striker open (露空): the next blow at
 ##   them finds their dodge and parry this much lower. 0 (ES2): none.
+## 师娘线修补二 (DECISIONS「玄羽乱舞的忙」):
+## - perform_busy: the busy a perform leaves its performer in, by the perform's id, where the
+##   game's is not its file's (PerformFunction.own_busy: hasten.c's start_busy(3)). A perform
+##   left out (ES2: all of them) keeps its file's.
 
 const COST_STANCE: StringName = &"stance"
 const COST_EXERT: StringName = &"exert"
@@ -44,6 +48,7 @@ var busy_in_beats: bool = false
 var interleaved: bool = false
 var stagger_beats: int = 0
 var exposed_percent: int = 0
+var perform_busy: Dictionary[StringName, int] = {}
 
 
 func _init(p_round_beats: int = 1, p_beat_costs: Dictionary[StringName, int] = {}, p_earned_beat_cap: int = 0, p_busy_in_beats: bool = false, p_interleaved: bool = false) -> void:
@@ -64,6 +69,9 @@ func is_valid() -> bool:
 	for key: StringName in beat_costs:
 		if beat_costs[key] < 1:
 			return false
+	for function_id: StringName in perform_busy:
+		if perform_busy[function_id] < 0:
+			return false
 	return true
 
 
@@ -82,6 +90,12 @@ func cost_of_action(key: StringName) -> int:
 	return beat_costs.get(key, 1)
 
 
+## The busy the perform `function_id` leaves its performer in: the game's where it gives one,
+## else `own` (its file's, PerformFunction.own_busy).
+func busy_of_perform(function_id: StringName, own: int) -> int:
+	return perform_busy.get(function_id, own)
+
+
 ## The key of a perform's cost.
 static func perform_key(function_id: StringName) -> StringName:
 	return StringName(PERFORM_PREFIX + String(function_id))
@@ -94,13 +108,19 @@ static func perform_of(key: StringName) -> StringName:
 
 
 func duplicate_snapshot() -> CombatBeatRules:
-	return CombatBeatRules.new(round_beats, beat_costs, earned_beat_cap, busy_in_beats, interleaved).with_heavy(stagger_beats, exposed_percent)
+	return CombatBeatRules.new(round_beats, beat_costs, earned_beat_cap, busy_in_beats, interleaved).with_heavy(stagger_beats, exposed_percent).with_perform_busy(perform_busy)
 
 
 ## This record with the 重's 失衡 and 露空 set (战斗拍数 E).
 func with_heavy(p_stagger_beats: int, p_exposed_percent: int) -> CombatBeatRules:
 	stagger_beats = p_stagger_beats
 	exposed_percent = p_exposed_percent
+	return self
+
+
+## This record with the performs' own busy set (师娘线修补二; {} leaves each its file's).
+func with_perform_busy(p_perform_busy: Dictionary[StringName, int]) -> CombatBeatRules:
+	perform_busy = p_perform_busy.duplicate()
 	return self
 
 
@@ -114,6 +134,14 @@ static func from_record(reader: ContentRecordReader) -> CombatBeatRules:
 		reader.integer("round_beats", 1), costs, reader.integer("earned_beat_cap", 0),
 		reader.boolean("busy_in_beats", false), reader.boolean("interleaved", false),
 	).with_heavy(reader.integer("stagger_beats", 0), reader.integer("exposed_percent", 0))
+	if reader.has("perform_busy"):
+		var busy: Dictionary[StringName, int] = {}
+		var given: Dictionary[String, int] = reader.integer_map("perform_busy")
+		for function_id: String in given:
+			if SpecialFunctions.perform(StringName(function_id)) == null or SpecialFunctions.perform(StringName(function_id)).own_busy <= 0:
+				reader.fail("perform_busy", "%s is no perform that leaves a busy of its own" % function_id)
+			busy[StringName(function_id)] = given[function_id]
+		rules.with_perform_busy(busy)
 	if not rules.is_valid():
-		reader.fail("round_beats", "round_beats and every beat cost are at least 1, earned_beat_cap and stagger_beats at least 0, exposed_percent 0 to 100")
+		reader.fail("round_beats", "round_beats and every beat cost are at least 1, earned_beat_cap, stagger_beats and every perform_busy at least 0, exposed_percent 0 to 100")
 	return rules

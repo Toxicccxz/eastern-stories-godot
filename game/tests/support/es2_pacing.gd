@@ -50,6 +50,15 @@ static func use_combat() -> PacingDefinition:
 	return production
 
 
+## The game's pacing with every perform's own busy at its file's (DECISIONS「玄羽乱舞的忙」:
+## hasten.c's start_busy(3)), for suites that pin a perform's LPC numbers. The rest stays the game's.
+static func use_es2_perform_busy() -> PacingDefinition:
+	var catalog: ContentCatalog = GameContent.catalog()
+	var production: PacingDefinition = catalog.pacing()
+	catalog.set_pacing(production.copy().with_beats(production.beat_rules().with_perform_busy({})))
+	return production
+
+
 ## The game's pacing with the named experience gates at ES2's (DECISIONS「绝尘的经验门槛」): every
 ## gated check asks its own record's threshold again (entrance.c's wind and juechen/master.c's
 ## apprentice check: combat_exp 100000), for suites that pin those. The rest stays the game's.

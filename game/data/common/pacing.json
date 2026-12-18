@@ -102,6 +102,9 @@
 		"busy_in_beats": true,
 		"interleaved": true,
 		"stagger_beats": 1,
+		"perform_busy": {
+			"hasten": 2
+		},
 		"exposed_percent": 30,
 		"death_exp_percent": 1,
 		"death_keeps_potential": true,
