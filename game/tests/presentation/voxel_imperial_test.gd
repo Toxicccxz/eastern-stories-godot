@@ -52,6 +52,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		var kinds: Array[String] = _kinds(_view_of(map))
 		match map_id:
 			&"imperial.meridian":
+				_check_bridge_court(_view_of(map))
 				_check(kinds.count("stone_lion") == 2 and kinds.count("bronze_vat") == 4 and kinds.count("canal") == 6 and kinds.count("marble_bridge") == 5 and kinds.count("lantern_post") == 4, "inside the 午门: the bronze lions, the vats, the 金水河 in six stretches, five marble bridges, four palace lanterns: %s" % [kinds])
 				_check(_terrace_tiers(_view_of(map)) == [1], "the 太和门 stands on its terrace beyond the court's north wall")
 			&"imperial.court_square":
@@ -88,6 +89,35 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_bridge_court(view: WorldVoxelView) -> void:
+	const Nest = preload("res://presentation/voxel/props/voxel_nest_flight.gd")
+	var geometry := view.geometry
+	var nest := geometry.find_child("SwallowNest",true,false) as Nest
+	_check(nest!=null and geometry.find_children("CurrentSurface","MeshInstance3D",true,false).size()==6,
+		"the swallow has a home above the gate and six stretches of running water")
+	if nest==null:
+		return
+	var air := geometry.ambience
+	var old_time := air.clock
+	var old_night := air.night
+	air.night = 0.0
+	# Step just beyond take-off, then to the turn above the nearest channel.
+	air.clock = nest.launch+0.05
+	nest._process(0.0)
+	_check(nest.skimming and nest.pool!=null, "first flight finds the water by the bridge")
+	air.clock = nest.launch+nest.duration*0.51
+	nest._process(0.0)
+	_check(nest.pool!=null and nest.pool.last_touch==air.clock and not nest.skimming, "the passing wing stirs the water once")
+	air.night = 1.0
+	air.clock += 24.0
+	nest._process(0.0)
+	air.clock += 18.0
+	nest._process(0.0)
+	_check(nest.duration==0.0, "the swallow returns and stays in after dusk")
+	air.clock = old_time
+	air.night = old_night
 
 
 ## 剧情总纲 §6 皇城卡 红墙金瓦: the 皇城's walls are the city's vermilion, not its grey; its light has its own

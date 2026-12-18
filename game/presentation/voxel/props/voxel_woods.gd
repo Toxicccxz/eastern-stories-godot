@@ -1654,13 +1654,21 @@ func _grass_swells(w: float, d: float, tones: Array) -> void:
 ## its exit trails, without extending the walkable area onto the distant hills.
 func _turf_shelves(tones: Array) -> void:
 	var terrain := root.get_parent() as VoxelMapGeometry
-	if terrain==null or terrain.landmass==null:
+	if terrain==null:
 		return
-	var seen := terrain.landmass.patches.duplicate()
+	var garden := terrain.landmass==null
+	var grove: Array = data.get("grove",[])
+	var planted: Array[Vector3] = []
+	var bed := root
+	if garden:
+		bed = Node3D.new()
+		bed.set_meta("no_shadow",true)
+		root.add_child(bed)
+	var seen := VoxelOutside.patches_of(terrain.terrain_cells) if garden else terrain.landmass.patches.duplicate()
 	var rim: Array[Vector2i] = seen.keys()
 	var unit := VoxelLandmass.PATCH/VoxelMapGeometry.UNIT
-	var depth := terrain.landmass.depth
-	for row: int in 4:
+	var depth := 2.6 if garden else terrain.landmass.depth
+	for row: int in (7 if garden else 4):
 		var layer: Array[Vector2i] = []
 		for patch: Vector2i in rim:
 			for dir: Vector2i in VoxelLandmass.DIRECTIONS:
@@ -1671,19 +1679,47 @@ func _turf_shelves(tones: Array) -> void:
 				layer.append(cell)
 				var mark := Shapes.place_seed(cell.x,cell.y)
 				var fall := 0.24+0.42*row+0.082*(mark%6)
+				if garden:
+					fall = 0.37+0.16*row+0.043*(mark%5)
 				var top := Vector3(cell.x+0.5,0,cell.y+0.5)*unit-root.position-Vector3.UP*fall
 				var h := maxf(0.16,depth-fall+0.34)
-				s.box(root,top-Vector3.UP*h*0.5,Vector3(unit,h,unit),tones[(mark>>5)%tones.size()])
+				s.box(bed,top-Vector3.UP*h*0.5,Vector3(unit,h,unit),tones[(mark>>5)%tones.size()])
+				# Only the outer beds created here can carry these crowns. Never place
+				# trunks on a floor, a passage or anywhere inside the painted footprint.
+				if garden and not grove.is_empty() and row==2 and dir.x!=0 and mark%5<2:
+					var spot := top+root.position
+					var spaced := true
+					for other: Vector3 in planted:
+						if other.distance_squared_to(spot)<22.0:
+							spaced = false
+							break
+					if spaced:
+						planted.append(spot)
+						var tree := Node3D.new()
+						terrain.add_child(tree)
+						tree.position = spot-Vector3.UP*0.27
+						tree.rotation.y = -dir.x*PI/2.0+0.14*((mark>>2)%7-3)
+						tree.scale = Vector3.ONE*(0.84+0.056*((mark>>5)%9))
+						var choice: Dictionary = grove[(mark>>8)%grove.size()]
+						Boughs.new().build(tree,choice["species"],mark,choice["colors"],ambience,leaf_fall)
+						terrain.occluders.append({"node":tree})
+				if garden and row>0 and mark%9<5:
+					var lift := 0.17*(1+((mark>>6)%4))
+					for tier: int in 3:
+						var side := 1.13-0.22*tier
+						var pos := top+Vector3(0.06*tier,(0.27+0.19*tier)*lift,0.04*tier)
+						var tint := Color(String(tones[(mark>>9)%tones.size()])).lightened(0.032*tier)
+						s.box(bed,pos,Vector3(side,lift*0.54,side*0.91),tint.to_html(false))
 				if mark%3==0:
 					continue
 				for i: int in 3:
 					var spot := top+Vector3((mark>>i)%6-2.5,0.52,i-1)*0.13
-					s.box(root,spot,Vector3(0.26,0.14+i*0.072,0.15),tones[(mark+i)%tones.size()])
+					s.box(bed,spot,Vector3(0.26,0.14+i*0.072,0.15),tones[(mark+i)%tones.size()])
 				if mark%7==1:
 					for i: int in 5:
 						var angle := i*1.256
 						var twig := Vector3(cos(angle)*0.13,0.15+0.08*(i%3),sin(angle)*0.15)
-						s.tilted_box(root,top+twig,Vector3(0.05,twig.y*2.2,0.075),"9b823c",Vector3(0,angle,-0.48))
+						s.tilted_box(bed,top+twig,Vector3(0.05,twig.y*2.2,0.075),"9b823c",Vector3(0,angle,-0.48))
 		rim = layer
 
 
