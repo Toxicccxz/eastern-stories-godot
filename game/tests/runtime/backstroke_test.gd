@@ -67,6 +67,7 @@ func _test_data() -> void:
 	_check(perform.label == "「回锋」" and perform.in_busy_of == &"hasten" and perform.ends_busy_on_guard and CombatEncounterScheduler.costs_no_hand(ACTION), "no hand of the player's, only in 「玄羽乱舞」's busy, standing guard")
 	var rules: CombatBeatRules = catalog.pacing().beat_rules()
 	_check(SpecialFunctions.perform(&"hasten").own_busy == 3 and HastenPerform.BUSY == 3 and rules.busy_of_perform(&"hasten", 3) == 2 and rules.busy_of_perform(&"counterattack", 2) == 2 and CombatBeatRules.classic().busy_of_perform(&"hasten", 3) == 3, "hasten.c's busy 3 stays its file's; the game's is 2 (pacing perform_busy), ES2's rules and another perform keep their own")
+	_check(CombatBeatRules.classic().is_classic() and not CombatBeatRules.classic().with_perform_busy({&"hasten": 2}).is_classic() and rules.duplicate_snapshot().busy_of_perform(&"hasten", 3) == 2, "a busy of the game's own is no longer ES2's beats; a snapshot keeps it")
 	_check(BattleActionPanel.own_busy_of(HASTEN) == 2 and BattleActionPanel.own_busy_of(ACTION) == 0, "the panel says the game's")
 	for bad: Dictionary in [{"hasten": -1}, {"backstroke": 1}, {"nosuch": 1}]:
 		var errors: Array[String] = []

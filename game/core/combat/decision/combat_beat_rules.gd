@@ -77,7 +77,7 @@ func is_valid() -> bool:
 
 ## Whether the beats change anything from ES2's one beat a round.
 func is_classic() -> bool:
-	return round_beats <= 1 and earned_beat_cap == 0 and not busy_in_beats and not interleaved and stagger_beats == 0 and exposed_percent == 0 and beat_costs.values().all(func(cost: int) -> bool: return cost == 1)
+	return round_beats <= 1 and earned_beat_cap == 0 and not busy_in_beats and not interleaved and stagger_beats == 0 and exposed_percent == 0 and perform_busy.is_empty() and beat_costs.values().all(func(cost: int) -> bool: return cost == 1)
 
 
 ## The cost of a move with `tag` (平 under &"").
