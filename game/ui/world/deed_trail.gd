@@ -6,7 +6,8 @@ extends Control
 ## errand done, someone of note beaten, a book read through) is a small vermilion seal; where one
 ## has been is an ink dot; a bout won and 内力 reached are rings. A mark's words stand over and
 ## under the line in turn (each a StatCell: its whole line on the mouse and the keys). The road
-## shows as many of the newest marks as its width has room for; the rest is a count before them.
+## shows as many of the newest marks as its width has room for with their words whole; the rest
+## is a count before them.
 
 const HEIGHT: float = 84.0
 const STEP_MOST: float = 168.0
@@ -104,7 +105,16 @@ func _lead() -> float:
 
 
 func _step() -> float:
-	return minf(STEP_MOST, (size.x - _lead() - PAD * 2.0) / float(maxi(shown, 1)))
+	return minf(maxf(STEP_MOST, _asked_step()), (size.x - _lead() - PAD * 2.0) / float(maxi(shown, 1)))
+
+
+## The step at which the longest words among the marks shown stand whole: the words of a row
+## are two marks apart.
+func _asked_step() -> float:
+	var most: float = 0.0
+	for index: int in range(maxi(0, cells.size() - shown), cells.size()):
+		most = maxf(most, StatCell.text_width(cells[index]) + 6.0 + LABEL_GAP)
+	return ceilf(most * 0.5)
 
 
 ## Where mark `index` (of `deeds`) stands on the line.
@@ -121,13 +131,34 @@ func _fit() -> void:
 		more.visible = false
 		return
 	# The count takes room from the marks, and fewer marks make the count longer: until it settles.
-	for attempt: int in 4:
+	# A mark takes the room its words ask (a long language shows fewer marks, each with its
+	# whole line, not more of them cut short); the oldest goes first, one at a time, as it may
+	# be the one with the longest words.
+	for attempt: int in deeds.size() + 4:
 		_count_rest()
 		var fits: int = clampi(int((size.x - _lead() - PAD * 2.0) / STEP_LEAST), 1, maxi(deeds.size(), 1))
-		if fits >= shown:
+		if fits < shown:
+			shown = fits
+		elif shown > 1 and not _words_whole():
+			shown -= 1
+		else:
 			break
-		shown = fits
 	_count_rest()
+
+
+## Whether the words of every mark shown stand whole: each no wider than two marks are apart
+## (the words of a row stand over every other mark), and a row's words side by side on the road.
+func _words_whole() -> bool:
+	if _asked_step() * float(shown) > size.x - _lead() - PAD * 2.0:
+		return false
+	var room: float = size.x - maxf(0.0, _lead() - 8.0)
+	for row: int in 2:
+		var asked: float = -LABEL_GAP
+		for index: int in range(cells.size() - shown + row, cells.size(), 2):
+			asked += StatCell.text_width(cells[index]) + 6.0 + LABEL_GAP
+		if asked > room:
+			return false
+	return true
 
 
 func _count_rest() -> void:
@@ -161,7 +192,13 @@ func _place() -> void:
 				members.append(index)
 		if members.is_empty():
 			continue
-		var most: float = maxf(40.0, (size.x - from - LABEL_GAP * float(members.size() - 1)) / float(members.size()))
+		# A row's words stand side by side as wide as each is where the row holds them (a long
+		# line beside short ones keeps its whole width); an equal share each where it does not.
+		var room: float = size.x - from - LABEL_GAP * float(members.size() - 1)
+		var asked: float = 0.0
+		for index: int in members:
+			asked += minf(maxf(40.0, step * 2.0 - LABEL_GAP), StatCell.text_width(cells[index]) + 6.0)
+		var most: float = room if asked <= room else maxf(40.0, room / float(members.size()))
 		var lefts: Array[float] = []
 		var widths: Array[float] = []
 		var free: float = from

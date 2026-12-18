@@ -52,6 +52,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	for index: int in _pages.size():
 		await _scale(tree, SCALES[index])
 		await _test_page(tree, _pages[index], index == 0)
+	await _test_long_names(tree)
 	spy.queue_free()
 	pad.queue_free()
 	tree.root.size = size_before
@@ -142,6 +143,43 @@ func _test_page(tree: SceneTree, page_size: Vector2, with_body: bool) -> void:
 	await _test_toggle(tree, panel, at)
 	frame.queue_free()
 	await _frames(tree, 2)
+
+
+## DECISIONS「小屏各页」: with no body beside it (the menu's short canvas) the list is as wide as
+## its longest name asks, as far as the tag keeps the room to show a thing beside its name; a
+## name longer than that goes onto a second line. With the body, the list is as it was.
+func _test_long_names(tree: SceneTree) -> void:
+	var names: Array[String] = ["Letter of Introduction", "Liu Chunfeng's Letter of Introduction to the Pavilion of Water and Mist"]
+	for bare: bool in [true, false]:
+		var page_size := Vector2(884, 412) if bare else Vector2(1400, 620)
+		var at: String = "long names, %s" % ("no body" if bare else "with the body")
+		var frame := Control.new()
+		frame.size = page_size
+		tree.root.add_child(frame)
+		var panel: PlayerInventoryPanel = PanelScene.instantiate()
+		frame.add_child(panel)
+		panel.size = page_size
+		panel.set_compact(bare)
+		var rows: Array[PlayerInventoryRowProjection] = [PlayerInventoryRowProjection.new(&"t:cake", CAKE, "大饼", "一个大饼。", 1, &"food")]
+		for index: int in names.size():
+			rows.append(PlayerInventoryRowProjection.new(StringName("t:letter%d" % index), CAKE, names[index], "一封信。", 1, &"food"))
+		panel.show_inventory(rows)
+		await _frames(tree, 6)
+		var cloth: BagCloth = panel.cloth
+		var share: float = clampf(floorf(cloth.size.x * BagCloth.LIST_SHARE), BagCloth.LIST_LEAST, BagCloth.LIST_MOST)
+		var short_row: Button = panel.row_buttons[&"t:cake"]
+		var whole: Button = panel.row_buttons[&"t:letter0"]
+		var long: Button = panel.row_buttons[&"t:letter1"]
+		_check(cloth.figure.visible != bare, "%s: the body is %s" % [at, "away" if bare else "there"])
+		if bare:
+			_check(cloth.list_scroll.size.x > share + 20.0 and cloth.tag.size.x >= BagCloth.TAG_BESIDE - 0.5, "%s: the list takes room from the tag, which keeps its least (list %d over %d, tag %d)" % [at, int(cloth.list_scroll.size.x), int(share), int(cloth.tag.size.x)])
+			_check(BagCloth._asked(whole) <= whole.size.x + 0.5 and is_equal_approx(whole.size.y, short_row.size.y), "%s: a name the wider list holds stands whole on one line (%d in %d)" % [at, int(BagCloth._asked(whole)), int(whole.size.x)])
+		else:
+			_check(is_equal_approx(cloth.list_scroll.size.x, share), "%s: the list keeps its share (%d, %d)" % [at, int(cloth.list_scroll.size.x), int(share)])
+		_check(long.size.y > short_row.size.y + 4.0, "%s: a name longer than the list goes onto a second line (row %d high, %d a plain one)" % [at, int(long.size.y), int(short_row.size.y)])
+		_check(cloth.purse.get_rect().end.x <= cloth.list_scroll.get_rect().end.x + 0.5 and cloth.tag.get_rect().position.x >= cloth.list_scroll.get_rect().end.x, "%s: the 钱袋 under the list, the tag past it" % at)
+		frame.queue_free()
+		await _frames(tree, 2)
 
 
 ## 飞刀 ×10: how many on its own line above the chips; ←/→ step it, ↑/↓ leave it, B back.
