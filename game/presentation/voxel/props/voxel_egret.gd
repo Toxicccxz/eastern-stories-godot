@@ -23,6 +23,11 @@ var _head := Node3D.new()
 var _fish := Node3D.new()
 var _legs := Node3D.new()
 var _wings: Array[Node3D] = []
+var _stride := 0.0
+var _thighs: Array[Node3D] = []
+var _shins: Array[Node3D] = []
+var _feet: Array[Node3D] = []
+var _wrists: Array[Node3D] = []
 var _ring := Node3D.new()
 var _spray := Node3D.new()
 
@@ -48,6 +53,7 @@ static func draw(s: Shapes, root: Node3D, sky: VoxelAmbience, water: VoxelWater,
 	egret.first = a
 	egret.last = b
 	egret._reach = float(data.get("reach",4.4))
+	egret._stride = clampf(float(data.get("stride",0.0)),0.0,0.28)
 	egret.duration = 0.91+0.145*a.distance_to(b)
 	egret._phase = fposmod(a.x*1.74+a.z*0.75,TAU)
 	egret._cast = sky.clock+3.1+sin(egret._phase)
@@ -89,20 +95,32 @@ func _build(s: Shapes) -> void:
 		s.box(_head,Vector3(0.11*side,0.021,0.063),Vector3(0.032,0.057,0.061),"17283b")
 		s.tilted_box(_head,Vector3(0.045*side,0.079,-0.163),Vector3(0.032,0.031,0.202),"b1d3db",Vector3(-0.2,0.13*side,0))
 		var leg := Vector3(0.065*side,0,0.051*side)
-		s.box(_legs,leg+Vector3(0,-0.16,-0.018),Vector3(0.063,0.19,0.086),"b9caca")
-		s.tilted_box(_legs,leg+Vector3(0,-0.31,-0.044),Vector3(0.048,0.19,0.048),"37424a",Vector3(0.2,0,0))
-		s.tilted_box(_legs,leg+Vector3(0,-0.537,-0.03),Vector3(0.039,0.309,0.041),"283439",Vector3(-0.23,0,0))
-		s.box(_legs,leg+Vector3(0,-0.681,0.044),Vector3(0.054,0.039,0.13),"d79834")
+		if _stride>0.0:
+			_wading_leg(s,leg)
+		else:
+			s.box(_legs,leg+Vector3(0,-0.16,-0.018),Vector3(0.063,0.19,0.086),"b9caca")
+			s.tilted_box(_legs,leg+Vector3(0,-0.31,-0.044),Vector3(0.048,0.19,0.048),"37424a",Vector3(0.2,0,0))
+			s.tilted_box(_legs,leg+Vector3(0,-0.537,-0.03),Vector3(0.039,0.309,0.041),"283439",Vector3(-0.23,0,0))
+			s.box(_legs,leg+Vector3(0,-0.681,0.044),Vector3(0.054,0.039,0.13),"d79834")
 		var wing := Node3D.new()
 		_wings.append(wing)
 		_bird.add_child(wing)
 		wing.position = Vector3(0.132*side,0.052,0.124)
 		s.box(wing,Vector3(0.135*side,0,-0.059),Vector3(0.335,0.101,0.287),"ede6d2")
 		s.box(wing,Vector3(0.359*side,0.014,-0.017),Vector3(0.265,0.081,0.236),"d4e4e3")
+		var wrist := wing
+		var hinge := Vector3.ZERO
+		if _stride>0.0:
+			hinge = Vector3(0.41*side,0,-0.04)
+			wrist = Node3D.new()
+			wing.add_child(wrist)
+			wrist.position = hinge
+			_wrists.append(wrist)
+			s.box(wrist,Vector3(0.16*side,0.009,-0.013),Vector3(0.36,0.068,0.19),"e7ece4")
 		for i: int in 7:
 			var hue := "aec8d2" if i%2==0 else "8eacbc"
 			var tip := Vector3(side*(0.157+0.102*i),-0.034,-0.194+sin(i*0.66)*0.047)
-			s.tilted_box(wing,tip,Vector3(0.118,0.046,0.34-0.016*i),hue,Vector3(0.08,side*(0.36-0.13*i),0))
+			s.tilted_box(wrist if i>=3 else wing,tip-hinge if i>=3 else tip,Vector3(0.118,0.046,0.34-0.016*i),hue,Vector3(0.08,side*(0.36-0.13*i),0))
 	# A small silver fish held crosswise until the bird tips its head.
 	s.box(_fish,Vector3.ZERO,Vector3(0.245,0.089,0.071),"89dcdf")
 	s.box(_fish,Vector3(0,0.033,0),Vector3(0.187,0.04,0.072),"286e82")
@@ -115,8 +133,25 @@ func _build(s: Shapes) -> void:
 			s.box(_spray,ray+Vector3.UP*(0.15+0.075*sin(2.43*i)),Vector3(0.118,0.051,0.122),"e2f6ed")
 
 
+func _wading_leg(s: Shapes, hip: Vector3) -> void:
+	var thigh := Node3D.new()
+	var shin := Node3D.new()
+	var foot := Node3D.new()
+	for part: Node3D in [thigh,shin,foot]:
+		_legs.add_child(part)
+	_thighs.append(thigh)
+	_shins.append(shin)
+	_feet.append(foot)
+	thigh.position = hip+Vector3.DOWN*0.034
+	s.box(thigh,Vector3.DOWN*0.11,Vector3(0.072,0.19,0.083),"b9caca")
+	s.box(thigh,Vector3.DOWN*0.26,Vector3(0.049,0.18,0.05),"37424a")
+	s.box(shin,Vector3.DOWN*0.17,Vector3(0.039,0.36,0.043),"283439")
+	for toe: int in range(-1,2):
+		s.tilted_box(foot,Vector3(toe*0.026,0,0.057),Vector3(0.026,0.025,0.143),"d79834",Vector3(0,toe*0.39,0))
+
+
 func _process(_delta: float) -> void:
-	if not is_instance_valid(air):
+	if not is_instance_valid(air) or (_stride>0.0 and not is_visible_in_tree()):
 		return
 	var now := air.clock
 	if flying and now>=takeoff+duration:
@@ -173,11 +208,17 @@ func _pose(now: float) -> void:
 	_bird.position = point+Vector3.UP*scale_y*(0.63+0.011*sin(wave)-0.054*lean-0.061*beat*arc)
 	_bird.rotation = Vector3(0,heading+turn,-0.16*arc*cos(t*PI))
 	_legs.rotation.x = 1.5*smoothstep(0.0,0.55,arc)
+	if _stride>0.0:
+		_stalk(age,hunt,(_bird.position.y-point.y)/scale_y,arc)
 	for i: int in 2:
 		var side := i*2.0-1.0
 		var flap := 0.22+beat*0.84*(1.0-0.83*pow(arc,7.0))
 		_wings[i].rotation = Vector3(0,side*1.53*(1.0-spread),side*lerpf(-0.18,flap,spread))
 		_wings[i].scale = Vector3(0.68+0.32*spread,1.0,0.67+0.33*spread)
+		if _stride>0.0:
+			# Primary feathers trail the elbow on the recovery stroke.
+			var drag := -0.48*cos((dt-0.062)*14.3)*(1.0-0.83*pow(arc,7.0))
+			_wrists[i].rotation = Vector3(-0.12,side*(0.32-0.26*arc),side*(drag-0.14))*spread
 	var lower := -0.19+0.35*lean+1.95*strike-0.68*spread-0.85*nap
 	var upper := 0.48+0.69*lean+1.46*strike+0.79*spread+0.61*nap
 	_neck.rotation.x = lower
@@ -206,6 +247,31 @@ func _pose(now: float) -> void:
 	if _spray.visible:
 		var radius := 0.22+since*0.71
 		_spray.scale = Vector3(radius,0.07+1.3*sin(since*PI/0.38),radius)
+
+
+## Close on the fish one foot at a time and rock back to swallow.
+## Solve the two equal segments through the backward hock, keeping
+## the planted foot still in the water while the breast moves over it.
+func _stalk(age: float, hunt: float, height: float, arc: float) -> void:
+	const BONE := 0.34
+	var left := smoothstep(-2.19,-1.53,age)-smoothstep(0.97,1.69,age)
+	var right := smoothstep(-1.43,-0.78,age)-smoothstep(0.27,0.94,age)
+	var travel := (left+right)*0.5
+	_bird.position += _bird.basis.z*(_stride*travel*hunt)
+	var stretch := smoothstep(0.0,0.55,arc)
+	for i: int in 2:
+		var step := left if i==0 else right
+		var rise := _stride*0.84*sin(PI*step)*hunt
+		var hip := _thighs[i].position
+		var foot := Vector3(hip.x,lerpf(-height-0.021+rise,-0.706,stretch),hip.z+_stride*(step-travel)*hunt)
+		var reach := foot-hip
+		var back := Vector3(0,-reach.z,reach.y).normalized()
+		var hock := hip+reach*0.5+back*sqrt(maxf(0.0,BONE*BONE-reach.length_squared()*0.25))
+		_thighs[i].rotation.x = atan2(hip.z-hock.z,hip.y-hock.y)
+		_shins[i].position = hock
+		_shins[i].rotation.x = atan2(hock.z-foot.z,hock.y-foot.y)
+		_feet[i].position = foot
+		_feet[i].rotation.x = 1.48*stretch+rise*2.0
 
 
 func _disturb(at: Vector3, level: float, when: float) -> void:

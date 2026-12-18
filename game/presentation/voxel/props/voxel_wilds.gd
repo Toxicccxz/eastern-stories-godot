@@ -664,6 +664,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if not data.get("scorched",[]).is_empty():
+		_scorched_mouth(w,d,height,rock,data["scorched"])
+		return
 	if data.get("hewn",false):
 		_hewn_mouth(w,d,height,rock)
 		return
@@ -674,6 +677,50 @@ func _cave_mouth(w: float, d: float) -> void:
 		s.shard(root,Vector3(-cos(a)*w*0.55,sin(a)*height*0.95+0.1,d*0.3),Vector3(0.5,0.45,0.45),_pick(rock),i,a)
 	for drip: int in 4:
 		s.box(root,Vector3((drip-1.5)*w*0.18,height*0.8-drip%2*0.15,d*0.3),Vector3(0.06,0.3,0.06),String(data.get("slime","8f8a4a")))
+
+## The lip of a natural fire vent. Split courses recede towards a red-hot
+## throat. The surrounding cliff and the live flame remain separate props.
+func _scorched_mouth(w: float, d: float, h: float, stone: Array, heat: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var step := h/9.0
+	var inner := Color(String(heat[0]))
+	s.box(root,Vector3(0,h*0.37,-d*0.16),Vector3(w*0.82,h*0.79,d*0.31),"221820")
+	for side: int in [-1,1]:
+		for row: int in 9:
+			var pinch := maxf(0.0,(row-4.0)/5.0)
+			var opening := w*(0.33-0.34*pinch*pinch)+vary.randf_range(-0.1,0.065)
+			var y := (row+0.5)*step
+			for layer: int in 3:
+				var depth := d*0.36
+				var length := w*(0.27+0.04*layer)+vary.randf_range(-0.16,0.22)
+				var edge := opening+0.12*layer
+				var z := (layer-1)*d*0.28+vary.randf_range(-0.07,0.07)
+				var at := Vector3(side*(edge+length*0.5),y,z)
+				var tint := Color(String(stone[vary.randi_range(0,stone.size()-1)]))
+				tint = tint.lerp(inner,(1.0-row/10.0)*(0.67-0.24*layer))
+				s.box(root,at,Vector3(length,step*1.03,depth),tint.to_html(false))
+				if row>6 or (layer==2 and (row+side)%3==0):
+					continue
+				var crack := Vector3(side*(edge+length*0.16),y-step*0.42,z+depth*0.51)
+				var streak := String(heat[vary.randi_range(0,heat.size()-1)])
+				if layer==2:
+					var charred := tint.darkened(0.32)
+					s.box(root,Vector3(at.x,y+0.04,crack.z),Vector3(length*0.71,step*0.66,0.076),charred.to_html(false))
+					streak = String(heat[0]) if row>2 else streak
+				s.box(root,crack,Vector3(length*0.33,0.038,0.053),streak+":glow")
+				s.box(root,crack+Vector3(-side*length*0.146,step*0.25,0),Vector3(0.055,step*0.52,0.058),streak+":glow")
+	for i: int in 7:
+		var height := step*vary.randf_range(0.9,2.5)
+		var x := (i-3.0)*w*0.19
+		s.box(root,Vector3(x,h+height*0.5-step*0.14,-0.13),Vector3(w*0.21,height,d*0.95),stone[i%stone.size()])
+		if i%2==0:
+			s.box(root,Vector3(x,h-step*0.39,d*0.24),Vector3(w*0.17,step*1.41,d*0.54),stone[(i+1)%stone.size()])
+	for i: int in 27:
+		var z := vary.randf_range(0.16,0.56)*d
+		var at := Vector3(vary.randf_range(-0.43,0.43)*w,0.04,z)
+		var size := vary.randf_range(0.069,0.2)
+		s.box(root,at,Vector3(size,size*0.77,size*1.26),stone[i%stone.size()] if i%3 else String(heat[i%heat.size()])+":glow")
+
 
 ## A square bore shored up under the low edge of the cliff. The dark
 ## recess stays behind the first course, with a broken lip of sulphur.

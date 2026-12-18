@@ -7,12 +7,14 @@ extends RefCounted
 ## in the map layout, and the rest stands on rock or hangs in the air.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Boughs = preload("res://presentation/voxel/terrain/voxel_boughs.gd")
+const Bamboo = preload("res://presentation/voxel/terrain/voxel_bamboo.gd")
 const FALLING = preload("res://presentation/voxel/shaders/falling_water.gdshader")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
 var ambience: VoxelAmbience
 var tree_shapes: VoxelTree
+var _bamboo: Bamboo
 ## Tops of the pillar roots grounded by the layout, in map space.
 var pillar_tops := PackedVector3Array()
 ## 落叶: where a tree placed by hand sheds its leaves too; null where nothing grows.
@@ -1400,7 +1402,12 @@ func _lone_tree() -> void:
 		return
 	var variant: int = int(data.get("variant",rng.randi_range(0,5)))
 	var species: String = String(data.get("species","tall_pine"))
-	if species=="mountain_pine" and data.get("layered",false):
+	if species=="bamboo" and data.get("mottled",false):
+		if _bamboo == null:
+			_bamboo = Bamboo.new()
+		_bamboo.plant(root,tree_shapes,data,variant,leaf_fall)
+		return
+	if species in ["mountain_pine","old_pine"] and data.get("layered",false):
 		_cloud_pine(variant)
 		return
 	if data.get("layered", false) and data.get("colors", []).size() == 8:
