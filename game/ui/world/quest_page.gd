@@ -25,6 +25,8 @@ const STORIES: String = "chains"
 const ACTIVE: String = "active"
 const INDEX_WIDTH: float = 239.0
 const ROW_HEIGHT: float = 42.0
+## A row whose name takes two lines (a long language).
+const ROW_HEIGHT_TWO: float = 58.0
 
 
 ## One thing the page lists.
@@ -63,6 +65,9 @@ var _left_at: int = -1
 var _tabs := HBoxContainer.new()
 var _section: String = ACTIVE
 var _leaf := VBoxContainer.new()
+## The menu's short canvas (DECISIONS「小屏菜单排法」): the page reads compact whatever height its
+## leaf happens to have there.
+var _short: bool = false
 var _inset := MarginContainer.new()
 var _turn := PageTurn.new()
 var _signature: String = "-"
@@ -739,13 +744,21 @@ func _show(item: Item) -> void:
 				_label(detail, line, Book.DARK).name = "Line"
 
 
+## The menu's short canvas: see _fit_quest().
+func set_compact(on: bool) -> void:
+	if on == _short:
+		return
+	_short = on
+	_fit_quest()
+
+
 ## With little height above the road, put the objective and its map link before
 ## the summary. Reorder the same controls so resizing preserves focus and scroll.
 func _fit_quest() -> void:
 	var next := detail.get_node_or_null("Next") as NextBlock
 	if next == null:
 		return
-	var compact := _leaf.size.y < 400
+	var compact := _short or _leaf.size.y < 400
 	var head := detail.get_node("Head") as HeadRow
 	var wide := GameTheme.text_font().get_string_size(head.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.PIXEL_SIZE).x
 	var room := _detail_scroll.size.x - head.seal.get_combined_minimum_size().x - HeadRow.GAP
@@ -946,6 +959,28 @@ class IndexRow:
 	func _init() -> void:
 		super()
 		toggle_mode = true
+		# Its height goes with its name's lines (the menu's layout resets other minimums).
+		set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
+
+	## A name longer than the row is wide takes a second line (a taller row); what two lines
+	## cannot hold is cut short, whole in the row's hint.
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_RESIZED and item != null and item.kind != Kind.LOG and size.x > 0.0:
+			var high: float = ROW_HEIGHT_TWO if _caption().get_line_count() > 1 else ROW_HEIGHT
+			if not is_equal_approx(custom_minimum_size.y, high):
+				custom_minimum_size.y = high
+
+	func _shown_title() -> String:
+		return item.title.get_slice(" · ", 1) if " · " in item.title else item.title
+
+	func _caption() -> TextParagraph:
+		var text := TextParagraph.new()
+		text.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		text.add_string(_shown_title(), GameTheme.text_font(), GameTheme.BODY_SIZE)
+		text.width = maxf(1.0, size.x - 40 - INK_RIGHT)
+		text.max_lines_visible = 2
+		text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		return text
 
 	func _draw() -> void:
 		if button_pressed:
@@ -968,8 +1003,11 @@ class IndexRow:
 			return
 		Ink.diamond(self, pt, 6, accent)
 		Ink.diamond(self, pt, 3, Book.PALE if button_pressed else Book.JADE)
-		var title := item.title.get_slice(" · ", 1) if " · " in item.title else item.title
-		Book.words(self, title, Rect2(40, 0, size.x - 40 - INK_RIGHT, size.y), tint, 0, HORIZONTAL_ALIGNMENT_LEFT)
+		var caption := _caption()
+		if caption.get_line_count() > 1:
+			caption.draw(get_canvas_item(), Vector2(40, (size.y - caption.get_size().y) * 0.5).round(), tint)
+			return
+		Book.words(self, _shown_title(), Rect2(40, 0, size.x - 40 - INK_RIGHT, size.y), tint, 0, HORIZONTAL_ALIGNMENT_LEFT)
 
 	## The log is a command. Give up its icon before reducing the type.
 	func log_caption() -> TextLine:
