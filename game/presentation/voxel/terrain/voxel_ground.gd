@@ -905,6 +905,18 @@ func finish_glacier() -> void:
 ## patches, scattered gravel and the odd half-buried stone. `wet` adds slick glints.
 func scree(cell: Vector2i, p: Vector3, colors: Array, growth: float, style: Dictionary, cells: Dictionary[Vector2i,String]) -> void:
 	var tint: String = String(colors[clampi(roundi((growth+0.5)*(colors.size()-1)),0,colors.size()-1)])
+	# A worn strip between flagstones shares the path tile with dirt spurs.
+	# At a bend it can occupy two adjacent rows.
+	if style.has("inlaid_rut"):
+		var north := cell+Vector2i.UP*16
+		var south := cell+Vector2i.DOWN*16
+		if cells.get(north,"")==cells[cell]:
+			north += Vector2i.UP*16
+		if cells.get(south,"")==cells[cell]:
+			south += Vector2i.DOWN*16
+		if cells.get(north,"")=="street" and cells.get(south,"")=="street":
+			_wheel_rut(cell,p,Color(String(style["inlaid_rut"]["bed"])),style["inlaid_rut"])
+			return
 	if style.has("wheel_rut"):
 		_wheel_rut(cell,p,Color(tint),style["wheel_rut"])
 		return

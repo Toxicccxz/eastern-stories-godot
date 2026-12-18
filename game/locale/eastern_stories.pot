@@ -92671,7 +92671,7 @@ msgstr ""
 #. native.npc.tea_seller inquiry topic
 #. native.npc.city_tea_host inquiry topic
 #. native.npc.city_tea_granny inquiry topic
-#: data/native/npcs.json data/chuenyu/voxel/main.json data/city/voxel/main.json data/cloud/voxel/outdoor.json
+#: data/native/npcs.json data/chuenyu/voxel/main.json data/city/voxel/main.json data/cloud/voxel/outdoor.json data/snow/voxel/highway.json
 msgid "茶"
 msgstr ""
 

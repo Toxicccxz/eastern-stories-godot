@@ -207,6 +207,55 @@ func canopy(w: float, d: float, air: VoxelAmbience) -> void:
 	s.box(root,top+Vector3.UP*0.799,Vector3(0.072,0.25,0.072),"f3d695")
 
 
+## 四角攒尖: the beams sit against the four inset capitals. The open
+## rafters and the short run of corner blocks carry the slate past them.
+func square_hip(w: float, d: float, air: VoxelAmbience) -> void:
+	var span := Vector2(w,d)+Vector2.ONE*float(data.get("overhang",0.86))
+	var timber := String(data.get("timber","55352b"))
+	var frieze := String(data.get("frieze","654337"))
+	var stone := String(data.get("finial","929485"))
+	var tint := s.color(String(data.get("roof","47575b")))
+	var look := data.merged({"roof_form":"pyramid","roof_tiles":"swept_slate","eave_lift":0.55,
+		"bells":false,"eave_tiles":true,"worn":0.23,
+		"worn_colors":[tint.lightened(0.20).to_html(false),tint.darkened(0.31).to_html(false),"717253"]},true)
+	var tiles := Stepped.new(s,root,null,look)
+	var h := 0.53 # stone foot, shaft (elevation), then the capital
+	tiles.build(span,h)
+	var frame := root.get_parent_node_3d() if data.get("cutaway",false) else root
+	var seats := Vector3(w,0,d)*0.30
+	var hooks := PackedVector3Array()
+	for out: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.BACK,Vector3.FORWARD]:
+		var side := Vector3(out.z,0,-out.x)
+		var width := side.abs().dot(seats)*2.0
+		var mid := out*seats
+		s.box(frame,mid+Vector3.UP*0.29,side.abs()*(width+0.41)+out.abs()*0.23+Vector3.UP*0.34,frieze)
+		for y: float in [0.10,0.47]:
+			s.box(frame,mid+Vector3.UP*y,side.abs()*(width+0.6)+out.abs()*0.26+Vector3.UP*0.12,timber)
+		var reach := out.abs().dot(Vector3(span.x,0,span.y)*0.5-seats)
+		for i: int in 5:
+			var at := mid+side*width*(i*0.25-0.5)
+			s.box(root,at+out*reach*0.5+Vector3.UP*(h-0.09),side.abs()*0.13+out.abs()*reach+Vector3.UP*0.18,timber)
+			s.box(frame,at+out*0.125+Vector3.UP*0.28,Vector3(0.095,0.095,0.095),"b08757")
+		var corner := out+side
+		var tip := corner*Vector3(span.x,0,span.y)*0.5+Vector3.UP*(h+snappedf(tiles.lift,Stepped.STEP))
+		var base := corner*seats+Vector3.UP*0.24
+		for j: int in 7:
+			var bracket := base.lerp(tip-Vector3.UP*0.12,float(j)/6)
+			s.box(root,bracket,Vector3(0.33,0.3,0.33),timber if j%2 else frieze)
+		hooks.append(tip-Vector3.UP*0.25)
+		# Two short steps turn the hip back, like the thumb of a worn fist.
+		for i: int in 3:
+			var spur := tip+corner*(0.098 if i==1 else 0.0)+Vector3.UP*(0.55+0.13*i)
+			s.box(root,spur,Vector3(0.21,0.16,0.21),tiles.rim if i==1 else tiles.cap)
+	if data.get("bells",true):
+		Chimes.hang(root,air,hooks,"bronze",1.25,String(data.get("bell","a98048")),"923925")
+	# A broad square collar and a low stone bud close all four hips.
+	var apex := Vector3.UP*(h+snappedf(tiles.rise,Stepped.STEP)+0.36)
+	for i: int in 6:
+		var width: float = [0.89,0.7,0.49,0.36,0.46,0.24][i]
+		s.box(root,apex+Vector3.UP*i*0.13,Vector3(width,0.135,width),tiles.rim if i in [0,2] else stone)
+
+
 ## A split ridge in two tiers, or a single tightly pitched spire. The
 ## plinth of each finial and the bell hooks follow the actual tile courses.
 func stepped_canopy(w: float, d: float, air: VoxelAmbience) -> void:
