@@ -129,7 +129,7 @@ func _walk(tree: SceneTree, session: WorldSessionController, stay: bool) -> void
 	_check(session.day_phase_id() == &"night" and PersonPortraits.npc_id(nun, session) == PRAYER, "night prayer")
 	if not stay:
 		state.progression.combat_experience = 11999
-		_check(_ask(map, nun).contains("一万二") and PersonPortraits.npc_id(nun, session) == DAY, "a lost qualification pauses the invitation")
+		_check(_ask(map, nun).contains("年满十八") and PersonPortraits.npc_id(nun, session) == DAY, "a lost qualification pauses the invitation")
 		altar.interact()
 		await _settle(tree)
 		TestFeel.read_pages(ui.dialogue_box)
@@ -205,11 +205,11 @@ func _walk(tree: SceneTree, session: WorldSessionController, stay: bool) -> void
 	_check(not ui.is_asking() and not state.marks.has(GIVEN) and _beads(session) == 0, "no second choice or gift at dawn")
 	if stay:
 		state.progression.combat_experience = 11999
-		_check(_ask(map, nun).contains("一万二"), "an unfinished second visit still explains the gate")
+		_check(_ask(map, nun).contains("年满十八"), "an unfinished second visit still explains the gate")
 		ui.message_log.clear()
 		altar.interact()
 		await _settle(tree)
-		_check("".join(ui.message_log.log_lines()).contains("一万二") and _beads(session) == 0, "the burner explains it too")
+		_check("".join(ui.message_log.log_lines()).contains("年满十八") and _beads(session) == 0, "the burner explains it too")
 		state.progression.combat_experience = 12000
 	await _round_trip(tree, session, option)
 	for visit: int in 2:

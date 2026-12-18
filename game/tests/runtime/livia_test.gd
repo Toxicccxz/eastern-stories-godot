@@ -51,7 +51,7 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var welcome: JournalEntryDefinition = catalog.conditions().get("shield.livia_welcome")
 	_check(welcome != null and welcome.when == JournalEntryDefinition.When.ALL and welcome.parts.size() == 3, "shield.livia_welcome: three things asked")
-	_check(welcome.parts[0].amount == 12000 and welcome.parts[1].when == JournalEntryDefinition.When.FAMILY and welcome.parts[1].key == "family.shield_guild" and welcome.parts[2].when == JournalEntryDefinition.When.SKILL_AT_LEAST and welcome.parts[2].key == String(SHIELD) and welcome.parts[2].amount == 40, "grown (shiniang.grown, linked: 12000), of 铁盾会, 铁盾剑法 at 40")
+	_check(welcome.parts[0].when == JournalEntryDefinition.When.ANY and welcome.parts[0].parts[0].amount == 12000 and welcome.parts[1].when == JournalEntryDefinition.When.FAMILY and welcome.parts[1].key == "family.shield_guild" and welcome.parts[2].when == JournalEntryDefinition.When.SKILL_AT_LEAST and welcome.parts[2].key == String(SHIELD) and welcome.parts[2].amount == 40, "grown (shiniang.grown, linked: 12000), of 铁盾会, 铁盾剑法 at 40")
 	var livia: NpcDefinition = catalog.npc(LIVIA)
 	_check(livia != null and livia.display_name == "莉维娅" and livia.hooks().always_kept and livia.beats == 2 and livia.skill_map().get(&"sword", &"") == SHIELD, "莉维娅, kept, two hands, 铁盾剑法")
 	# There as long as 安敦 is: the same `until`.

@@ -35,7 +35,7 @@ func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var welcome: JournalEntryDefinition = catalog.conditions().get("buxuan.gu_welcome")
 	_check(welcome != null and welcome.when == JournalEntryDefinition.When.ALL and welcome.parts.size() == 3, "buxuan.gu_welcome: three things asked")
-	_check(welcome.parts[0].when == JournalEntryDefinition.When.EXP_AT_LEAST and welcome.parts[1].when == JournalEntryDefinition.When.FAMILY and welcome.parts[2].when == JournalEntryDefinition.When.SKILL_AT_LEAST and welcome.parts[2].key == "mysterrier" and welcome.parts[2].amount == 40, "grown, of 步玄, 步玄七诀 at 40")
+	_check(welcome.parts[0].when == JournalEntryDefinition.When.ANY and welcome.parts[1].when == JournalEntryDefinition.When.FAMILY and welcome.parts[2].when == JournalEntryDefinition.When.SKILL_AT_LEAST and welcome.parts[2].key == "mysterrier" and welcome.parts[2].amount == 40, "grown, of 步玄, 步玄七诀 at 40")
 	var gu: NpcDefinition = catalog.npc(GU)
 	_check(gu != null and gu.display_name == "顾停云" and gu.hooks().always_kept, "顾停云, kept")
 	_check(gu.talk().inquiry_rules("玄羽乱舞").size() == 4 and gu.talk().inquiry_rules("回锋").size() == 4, "「玄羽乱舞」 and 「回锋」: four answers each")

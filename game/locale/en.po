@@ -50482,8 +50482,8 @@ msgstr "Two nights, two eyes—from now on you decide what you see."
 msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
 msgstr "You can still hear the bell? Good. Your Martial Aunt's bell lost its clapper years ago."
 
-msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
-msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery."
+#~ msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+#~ msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery."
 
 msgid "你师叔教了你几夜？"
 msgstr "How many nights did your Martial Aunt spend teaching you?"
@@ -50620,8 +50620,8 @@ msgstr "A wisp of white silk lies beneath the sword, as if fallen from a horseta
 msgid "林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"
 msgstr "Lin Ji is waiting for your report in the Main Hall. Ask him about \"Ghost Sight\" again.\n"
 
-msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
-msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery.\n"
+#~ msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+#~ msgstr "Ask about this lesson again once you are a disciple of Mount Mao with 12,000 Combat Experience and level 30 in Mount Mao Sorcery.\n"
 
 msgid "「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"
 msgstr "\"Do not tap the sword. Your Shifu will hear it ring.\" She asked you to come straight to the well at nightfall.\n"
@@ -51127,8 +51127,8 @@ msgstr "Watch the head of the staff—when all nine rings chime at once, the wie
 msgid "玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
 msgstr "Xuanzhao kneels on a prayer cushion with her back to the hall doors, a blue-bound sutra in both hands. The thin silk slips half an inch down her shoulder, and she pays it no mind. At the end of each line she chants, the sandalwood beads at her wrist click softly.\n"
 
-msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
-msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple with 12,000 Combat Experience and level 40 in Cloudflow Staff can pick up the lesson here."
+#~ msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+#~ msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple with 12,000 Combat Experience and level 40 in Cloudflow Staff can pick up the lesson here."
 
 msgid "守灯"
 msgstr "Tending the Lamp"
@@ -51910,8 +51910,8 @@ msgstr "Junchan shook three tiles off the roof with his first roar. Even now he 
 msgid "你既已离门，这一课就到这里。"
 msgstr "You left the school. The lesson ends here."
 
-msgid "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"
-msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan and reached 12,000 combat experience and level 40 in Wayward Art."
+#~ msgid "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"
+#~ msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan and reached 12,000 combat experience and level 40 in Wayward Art."
 
 msgid "入夜，老地方。"
 msgstr "After dark. The usual place."
@@ -51955,8 +51955,8 @@ msgstr "Afterimage can only be cast on an enemy."
 msgid "$n扑向阵眼，只扑散了$N留在原地的一道影子。"
 msgstr "$n lunges for the heart of the array, scattering only the shadow $N left behind."
 
-msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
-msgstr "Holds for one turn less than Trap. If the foe breaks free, your shadow takes the blow and you can still act ({mana} Arcane Power, {sen} Spirit)."
+#~ msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
+#~ msgstr "Holds for one turn less than Trap. If the foe breaks free, your shadow takes the blow and you can still act ({mana} Arcane Power, {sen} Spirit)."
 
 msgid "独坐"
 msgstr "Sitting Alone"
@@ -52087,8 +52087,8 @@ msgstr "That was quick work, learning last night's lesson."
 msgid "那枚铜钱，字朝上的时候，你就来。"
 msgstr "When you see that coin inscription up, come to me."
 
-msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"
-msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one turn less than Trap, but you lose no time if the foe breaks free.\n"
+#~ msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"
+#~ msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one turn less than Trap, but you lose no time if the foe breaks free.\n"
 
 msgid "西厅无人应声。等师父和师姐都回到石室，再来听问。\n"
 msgstr "Silence in the west hall. Come back when your master and Senior Sister are both here.\n"
@@ -52099,8 +52099,8 @@ msgstr "Wait on the cushion until nightfall?"
 msgid "谢照微把掌心贴向石壁。你退了半步，壁上却还有一个你。\n"
 msgstr "Xie Zhaowei holds her palm to the wall. You step back half a pace. Another you stays on the stone.\n"
 
-msgid "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。"
-msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe one turn less, but if they break free, it takes the blow for you."
+#~ msgid "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。"
+#~ msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe one turn less, but if they break free, it takes the blow for you."
 
 msgid "现在，师父就算站在门外，也只能看见我一个人。"
 msgstr "Now the master could stand right outside and see only me."
@@ -52681,8 +52681,8 @@ msgstr "$N lowers a hand as if hearing a distant bell."
 msgid "$n心头一静，借寂识脱开一重牵制。"
 msgstr "$n grows still. Silent Sense loosens the hold."
 
-msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬"
-msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one round less. Does not shorten your own recovery."
+#~ msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬"
+#~ msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one round less. Does not shorten your own recovery."
 
 msgid "$N借寂识稳住脚步，少失一拍。"
 msgstr "$N steadies with Silent Sense and saves a beat."
@@ -52972,8 +52972,8 @@ msgstr "How many senses has my brother taught you? The eighth is Silent Sense. A
 msgid "龙若"
 msgstr "Longruo"
 
-msgid "东渡那天，他带走一枝榕树。我还笑他，海上哪里有淡水浇它？你看，倒是它先在这里扎了根。"
-msgstr "He took a sprig of banyan when he sailed east. I laughed and asked where he'd find fresh water at sea. Look which of us put down roots here first."
+#~ msgid "东渡那天，他带走一枝榕树。我还笑他，海上哪里有淡水浇它？你看，倒是它先在这里扎了根。"
+#~ msgstr "He took a sprig of banyan when he sailed east. I laughed and asked where he'd find fresh water at sea. Look which of us put down roots here first."
 
 msgid "听见也好，听不见也好。下一招，手里该有余地了。"
 msgstr "Hear it or don't. You should have a little room to move when the next blow comes."
@@ -53026,8 +53026,8 @@ msgstr "Just before the striker touches bronze, she murmurs an answer. You almos
 msgid "她屈指封住你腕脉。你不去争那一扣，手腕已随钟槌荡了出去。晨钟响彻番坊。\n"
 msgstr "A curled finger seals your wrist. You let the hold be. Already your hand swings out with the striker. The morning bell rings across the Foreign Quarter.\n"
 
-msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一回合。\n"
-msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one round.\n"
+#~ msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一回合。\n"
+#~ msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one round.\n"
 
 msgid "等师父与师姑都回院中，再来撞钟。\n"
 msgstr "Wait for both teachers to return to the yard before ringing the bell.\n"
@@ -53244,3 +53244,51 @@ msgstr "Junior Brother says under his breath, \"The body's still moving forward.
 
 msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr "The arm's at its end and the feet still want to go forward. Now when I punch, I watch my feet first."
+
+msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
+msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one beat less. Does not shorten your own recovery."
+
+msgid "比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）"
+msgstr "Holds for one beat less than Trap. If the foe breaks free, you lose no time ({mana} Arcane Power, {sen} Spirit)."
+
+msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
+msgstr "Ask about this lesson again once you are a disciple of Mount Mao, eighteen years old, with level 30 in Mount Mao Sorcery."
+
+msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。\n"
+msgstr "Ask about this lesson again once you are a disciple of Mount Mao, eighteen years old, with level 30 in Mount Mao Sorcery.\n"
+
+msgid "师姐的香还替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgstr "My Senior Sister is still saving the incense for you. Any disciple of Mountain Mist Temple who has turned eighteen and has level 40 in Cloudflow Staff can pick up the lesson here."
+
+msgid "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgstr "I'll save the incense for you. Any disciple of Mountain Mist Temple who has turned eighteen and has level 40 in Cloudflow Staff can pick up the lesson here."
+
+msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。"
+msgstr "Rank is the main hall's ledger. Outside the hall I don't keep it. In this pavilion, just call me Martial Aunt."
+
+msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一拍，对手挣脱时你不会陷入忙乱。\n"
+msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one beat less than Trap, but you lose no time if the foe breaks free.\n"
+
+msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
+msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe a little less, but when the array breaks, it is the shadow that takes what comes back."
+
+msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
+msgstr "Once she goes, the East Wing lesson, the Fourth Lash, will not be offered again. One left unfinished ends here."
+
+msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
+msgstr "Once she goes, there will be no more cup of tea to pour in the East Wing at night."
+
+msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
+msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one beat.\n"
+
+msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
+msgstr "He took nothing but a bowl when he sailed east. I laughed and said there isn't one banyan across the sea, so where will you sit? Look. The sprig someone planted before him had already put down roots for him."
+
+msgid "走了又回来的人，山门的差事军禅不会再派。我这里只验啸，不问那个。过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
+msgstr "One who left and came back gets no more gate duty from Junchan. I test the roar and nothing else. Come, a question. Have you heard \"The Sword Weeps Alone,\" one of the Ten Sights of Waterfog?"
+
+msgid "山门的差事，军禅不会再派给走过一回的人。回了天邪，年满十八，天邪神功练到四十级，我照样教。"
+msgstr "Junchan gives no more gate duty to one who has left once. Be back in the Wayward School, turn eighteen, bring Wayward Art to level 40, and I will teach you all the same."
+
+msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
+msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan, turned eighteen and reached level 40 in Wayward Art."

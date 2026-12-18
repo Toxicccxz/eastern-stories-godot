@@ -487,9 +487,12 @@ func _check_guye(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
 	var ruined: int = 0
+	var remnants: Array[String] = []
 	for building: Dictionary in view.layout.get("buildings", []):
 		ruined += 1 if building.get("ruined", false) else 0
+		remnants.append(String(building.get("ruined_roof", "")))
 	_check(ruined == 2, "spath.c: 路旁隐约可见房舍, 皆已破败")
+	_check("pan" in remnants and "reed" in remnants, "the two broken roofs keep different materials")
 	var broken: bool = false
 	var old_tree: bool = false
 	for look: Dictionary in _looks(map):
@@ -497,7 +500,49 @@ func _check_guye(map: WorldMapController) -> void:
 		old_tree = old_tree or look["kind"] == "great_tree" and float(look.get("height", 0.0)) >= 10.0
 	_check(broken, "rockroad.c: 山前断碑字迹依稀可辨——「姑射山』")
 	_check(old_tree and "vines" in kinds, "guyehill.c: 一株万年古树; 藤蔓错杂")
+	_check(view.geometry.find_child("CamphorCrown", true, false) != null, "the climbable tree has a forked camphor crown")
 	_check("far_peak" in kinds and kinds.count("cloud_sea") >= 2 and "cave_mouth" in kinds and view.geometry.cliffs != null, "rockroad.c: 云雾缭绕; guyehill.c: 半山腰处, 隐隐可见一洞, 流云出岫")
+	_check_roost(map, view)
+
+
+func _check_roost(map: WorldMapController, view: WorldVoxelView) -> void:
+	const Flock := preload("res://presentation/voxel/props/voxel_grain_sparrows.gd")
+	var flock := view.geometry.find_child("Longtails", true, false) as Flock
+	_check(flock != null and flock.birds.size() == 3, "a small flock below the broken tiles")
+	if flock == null or flock.birds.size() != 3:
+		return
+	var air := flock.air
+	var observer := air.observer
+	var camera := air.camera
+	var clock := air.clock
+	var night := air.night
+	air.camera = null
+	air.night = 0.0
+	air.observer = Vector2.INF
+	flock._process(0.0)
+	air.clock += 12.0
+	flock._process(0.0)
+	var first := flock.birds[0]
+	var yard := air.to_local(flock.to_global(first.spot))
+	air.observer = MapPlaces.spot(map, &"choyin.spath", Vector2(yard.x, yard.z) * VoxelMapGeometry.UNIT, 48.0)
+	_check(air.observer.is_finite() and first.position.is_equal_approx(first.spot), "the feeding ground is within reach")
+	flock._process(0.0)
+	air.clock += 0.21
+	flock._process(0.0)
+	_check(first.flying and not flock.birds[2].flying, "the nearest longtail breaks away first")
+	air.clock += 2.0
+	flock._process(0.0)
+	for bird: Flock.Sparrow in flock.birds:
+		_check(bird.sack.y > 1.7 and bird.position.is_equal_approx(bird.sack), "lands up on the roof")
+	air.observer = Vector2.INF
+	flock._process(0.0)
+	air.clock += 12.0
+	flock._process(0.0)
+	_check(first.position.is_equal_approx(first.spot), "the birds return when the yard is clear")
+	air.observer = observer
+	air.camera = camera
+	air.clock = clock
+	air.night = night
 
 
 func _check_crown(map: WorldMapController) -> void:

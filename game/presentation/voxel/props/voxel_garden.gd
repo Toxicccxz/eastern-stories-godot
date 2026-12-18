@@ -1539,6 +1539,25 @@ func _stele(w: float, d: float) -> void:
 		s.box(frame,Vector3(0,base+height/2,0),Vector3(width,height,thick),String(colors[0]))
 	for tier: int in 0 if data.get("broken",false) else 3:
 		s.box(frame,Vector3(0,base+height+0.1+tier*0.18,0),Vector3(width*(0.92-tier*0.22),0.2,thick*1.05),String(colors[1] if tier%2==0 else colors[2]))
+	if data.has("lichen"):
+		var moss := String(data["lichen"])
+		var rng_chip := Shapes.spot_rng(root.position, 916)
+		# A chipped, stepped socket and dark seams down both sides of the inscription.
+		s.box(frame, Vector3(0, base + 0.063, 0), Vector3(width * 1.08, 0.126, thick * 1.54), colors[0])
+		for side: int in [-1, 1]:
+			for k: int in 12:
+				var x := width * side * 0.463
+				var y := base + (k + 0.5) * height / 12
+				var at := Vector3(x, y, thick * 0.42)
+				var crust := k < 3 or (k > 7 and side < 0)
+				var shade := moss if crust else String(colors[k % 2])
+				s.box(frame, at, Vector3(0.106, height / 12, 0.19), shade)
+				if crust:
+					var chip := Vector3(rng_chip.randf_range(0.08, 0.22), 0.06, 0.093)
+					s.box(frame, at + Vector3(-side * 0.06, 0, 0.081), chip, s.color(moss).lightened(0.12).to_html(false))
+			for k: int in 5:
+				var at := Vector3(side * (width * 0.46 - k * 0.037), base + height * (0.51 + side * 0.14) + k * 0.055, thick * 0.5 + 0.025)
+				s.box(frame, at, Vector3(0.045, 0.061, 0.018), colors[2])
 	var cols: int = maxi(2,floori(width/0.2))
 	var lines: String = Color(String(colors[2])).darkened(0.3).to_html(false)
 	for face: float in [-1.0,1.0]:
@@ -1559,6 +1578,8 @@ func _stele(w: float, d: float) -> void:
 		title.font_size = 52
 		title.width = 40.0
 		title.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		if data.has("lichen"):
+			title.pixel_size = 0.0072
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","d8d4c8")))
 		frame.add_child(title)

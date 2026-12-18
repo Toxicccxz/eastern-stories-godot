@@ -50325,8 +50325,8 @@ msgstr "Dos noches, dos ojos. En adelante, tú decides lo que ves."
 msgid "还听得见铃？那就好。你师叔那只铃，早年就没了舌头。"
 msgstr "¿Aún oyes la campanilla? Bien. La de tu tía de escuela perdió el badajo hace años."
 
-msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
-msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas 12 000 de Experiencia de combate y alcances el nivel 30 de Hechicería del Monte Mao."
+#~ msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+#~ msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas 12 000 de Experiencia de combate y alcances el nivel 30 de Hechicería del Monte Mao."
 
 msgid "你师叔教了你几夜？"
 msgstr "¿Cuántas noches has estudiado con tu tía de escuela?"
@@ -50463,8 +50463,8 @@ msgstr "Bajo la espada hay una hebra blanca. Parece haberse soltado de un espant
 msgid "林忌在大殿等你回话。再问他一回「阴阳眼」吧。\n"
 msgstr "Lin Ji espera tu respuesta en el salón principal. Vuelve a preguntarle por \"Vista espectral\".\n"
 
-msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
-msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas 12 000 de Experiencia de combate y alcances el nivel 30 de Hechicería del Monte Mao.\n"
+#~ msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+#~ msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas 12 000 de Experiencia de combate y alcances el nivel 30 de Hechicería del Monte Mao.\n"
 
 msgid "「别叩剑，剑响了，你师父听得见。」她约你入夜直接去井边。\n"
 msgstr "\"No toques la espada. Tu Shifu la oiría.\" Te citó al anochecer, directamente en el pozo.\n"
@@ -50970,8 +50970,8 @@ msgstr "Mira la punta del bastón. Si los nueve aros suenan a la vez, quien lo e
 msgid "玄照背对殿门跪坐在蒲团上，双手捧着一卷蓝皮经书。薄绢从肩头滑下半寸，她也不理会。每念完一句，腕上的檀珠便轻轻碰一声。\n"
 msgstr "De espaldas a la puerta del salón, Xuanzhao está de rodillas en el cojín de meditación. Sostiene con ambas manos un sutra de tapas azules. La fina seda le resbala un poco del hombro. Ella no le hace caso. Al final de cada verso, las cuentas de sándalo de su muñeca chocan con un leve sonido.\n"
 
-msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
-msgstr "Te guardaré el incienso. Los discípulos del Templo de la Bruma pueden retomar la lección con 12 000 puntos de experiencia de combate y el nivel 40 de Bastón de nubes que fluyen."
+#~ msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+#~ msgstr "Te guardaré el incienso. Los discípulos del Templo de la Bruma pueden retomar la lección con 12 000 puntos de experiencia de combate y el nivel 40 de Bastón de nubes que fluyen."
 
 msgid "守灯"
 msgstr "Velar la lámpara"
@@ -51989,3 +51989,21 @@ msgstr "El hermano menor dice en voz baja: \"El cuerpo sigue yendo hacia adelant
 
 msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr "El brazo ya ha llegado al final y los pies todavía quieren seguir. Ahora, cuando golpeo, primero me miro los pies."
+
+msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
+msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas dieciocho años y alcances el nivel 30 de Hechicería del Monte Mao."
+
+msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。\n"
+msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas dieciocho años y alcances el nivel 30 de Hechicería del Monte Mao.\n"
+
+msgid "师姐的香还替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgstr "El incienso de mi hermana mayor te sigue esperando. Los discípulos del Templo de la Bruma pueden retomar la lección con dieciocho años cumplidos y el nivel 40 de Bastón de nubes que fluyen."
+
+msgid "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
+msgstr "Te guardaré el incienso. Los discípulos del Templo de la Bruma pueden retomar la lección con dieciocho años cumplidos y el nivel 40 de Bastón de nubes que fluyen."
+
+msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
+msgstr "Cuando se vaya, la lección del cuarto latigazo, en el ala este, no volverá a darse; la que quedó a medias termina aquí."
+
+msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
+msgstr "Cuando se vaya, se acaba la taza de té de cada noche en el ala este."

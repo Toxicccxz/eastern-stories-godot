@@ -54,7 +54,7 @@ func _test_data() -> void:
 	for row: Dictionary in pacing["pacing"]["player_age_by_exp"]:
 		if int(row["age"]) == 18:
 			grown = int(row["exp"])
-	_check(welcome != null and welcome.parts[0].when == JournalEntryDefinition.When.EXP_AT_LEAST and welcome.parts[0].amount == grown and grown > 0, "grown: the experience pacing.json makes eighteen at (%d)" % grown)
+	_check(welcome != null and welcome.parts[0].when == JournalEntryDefinition.When.ANY and welcome.parts[0].parts[0].when == JournalEntryDefinition.When.EXP_AT_LEAST and welcome.parts[0].parts[0].amount == grown and grown > 0, "grown: the experience pacing.json makes eighteen at (%d)" % grown)
 	_check(welcome != null and welcome.parts[2].when == JournalEntryDefinition.When.SKILL_AT_LEAST and welcome.parts[2].key == "fonxansword" and welcome.parts[2].amount == 40, "封山剑法 40: all 柳绘心 can give")
 	var hers: Array = catalog.npc(&"snow.npc.girl").skill_levels().filter(func(level: NpcSkillLevelDefinition) -> bool: return level.skill_id == &"fonxansword")
 	_check(hers.size() == 1 and (hers[0] as NpcSkillLevelDefinition).raw_level == 40, "(柳绘心's own 封山剑法 is 40)")
