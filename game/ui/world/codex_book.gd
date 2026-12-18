@@ -55,13 +55,26 @@ func _draw() -> void:
 	Ink.chop(self)
 	draw_set_transform(Vector2.ZERO)
 	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), GameTheme.brush_font(), 39 if GameTheme.brush_hand else 22, PAPER)
-	var width: float = GameTheme.text_font().get_string_size(index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	_heading(section, Rect2(32, 72, split - width - 72, 40), GameTheme.text_font(), GameTheme.BODY_SIZE, GREEN)
-	draw_string(GameTheme.text_font(), Vector2(split - 35 - width, 99), index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, FADE)
+	var boxes := _directory_boxes()
+	_heading(section, boxes[0], GameTheme.text_font(), GameTheme.BODY_SIZE, GREEN)
+	_heading(index, boxes[1], GameTheme.text_font(), GameTheme.BODY_SIZE, FADE)
+
+
+## Leave the section its full name. On a narrow leaf the counter can shrink,
+## then sit under the name inside the same band above the directory.
+func _directory_boxes() -> Array[Rect2]:
+	var font := GameTheme.text_font()
+	var room := split - 32 - 35
+	for px: int in [GameTheme.BODY_SIZE, 12]:
+		var width := ceilf(font.get_string_size(index, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+		var left := room - width - 5
+		if font.get_string_size(section, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= left:
+			return [Rect2(32, 72, left, 40), Rect2(split - 35 - width, 72, width, 40)]
+	return [Rect2(32, 72, room, 24), Rect2(32, 96, room, 16)]
 
 
 func _heading(value: String, rect: Rect2, font: Font, height: int, color: Color) -> void:
-	while height > 12 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x > rect.size.x:
+	while height > 12 and (font.get_height(height) > rect.size.y or font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x > rect.size.x):
 		height -= 1
 	var baseline: float = rect.get_center().y + (font.get_ascent(height) - font.get_descent(height)) / 2
 	draw_string(font, Vector2(rect.position.x, roundf(baseline)), value, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, height, color)

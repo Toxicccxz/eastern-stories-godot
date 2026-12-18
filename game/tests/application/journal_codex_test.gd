@@ -15,6 +15,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_records_refused()
 	_test_help_topics()
 	_test_journal_data()
+	_test_directory_heading()
 	await _test_menu_pages(tree)
 	await _test_ask_and_continue(tree)
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
@@ -119,6 +120,25 @@ func _test_journal_data() -> void:
 	for chain: JournalChainDefinition in chains:
 		entries += chain.entries.size()
 	_check(chains.size() >= 10 and entries >= 25, "the story chains: %d chains, %d entries" % [chains.size(), entries])
+
+
+## At 720p "Jianghu Basics" lost its last letter to the counter on the left page.
+func _test_directory_heading() -> void:
+	var book := CodexPage.Book.new()
+	book.split = 204 # narrowest leaf in CodexPage
+	book.index = "01 / 18"
+	var languages := LocalizationService.new()
+	for language: LanguageDefinition in languages.catalog().languages():
+		languages.apply(language.code)
+		for title: String in CodexContent.SECTION_TITLES:
+			book.section = TranslationServer.translate(title)
+			var boxes := book._directory_boxes()
+			var font := GameTheme.text_font()
+			var name_width := font.get_string_size(book.section, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var count_width := font.get_string_size(book.index, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			_check(name_width <= boxes[0].size.x and count_width <= boxes[1].size.x and not boxes[0].intersects(boxes[1]), "%s fits beside or above its page count: %s" % [book.section, boxes])
+	languages.release()
+	book.free()
 
 
 ## The menu: 任务 shows nothing before anything happened, then the chain; 百科's sections,

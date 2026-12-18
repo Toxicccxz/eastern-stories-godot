@@ -517,6 +517,19 @@ func _fight(tree: SceneTree) -> void:
 		ui._show_line(_blow(trainee_id, player_id, CombatAttackResult.Outcome.DODGE, &"", "瘀伤"))
 	_check(titles.shown().size() == 3, "three names at most: %d" % titles.shown().size())
 	titles.clear()
+	var blow := _blow(player_id, trainee_id, CombatAttackResult.Outcome.HIT, &"sword", "刺伤")
+	var answer := _blow(trainee_id, player_id, CombatAttackResult.Outcome.HIT, &"", "瘀伤")
+	titles.show_title(view, blow, "Willows Dark, Flowers Bright", false, true)
+	var first := titles.get_child(-1) as Label
+	titles.show_title(view, answer, "Great Heaven's Net", false, false)
+	var second := titles.get_child(-1) as Label
+	var stage := titles._field().grow(1)
+	_check(stage.encloses(first.get_global_rect()) and stage.encloses(second.get_global_rect()), "translated names stay between both banners, even on entry")
+	_check(not first.get_global_rect().intersects(second.get_global_rect()), "simultaneous long moves read separately")
+	titles.show_title(view, blow, "金光泻地", false, true)
+	var third := (titles.get_child(-1) as Label).get_global_rect()
+	_check(stage.encloses(third) and not first.get_global_rect().intersects(third) and not second.get_global_rect().intersects(third), "a third name does not land on the first")
+	titles.clear()
 	# The fight ends: the ring fades and the camera goes back.
 	_check(Multi.finish(session), "the fight ends")
 	for _frame: int in 200:
