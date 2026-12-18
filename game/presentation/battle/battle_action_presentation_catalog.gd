@@ -63,7 +63,7 @@ func tooltip_for(action_id: StringName) -> String:
 			# TRANSLATORS: hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
 			what = tr("用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）").format({"force": ChillgazeExertFunction.COST, "sen": ChillgazeExertFunction.SEN_COST})
 	if CombatConjureTacticalPolicy.function_for(action_id) == &"silent_sense":
-		what = tr("耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬").format({
+		what = tr("耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬").format({
 			"cost": SilentSenseConjure.ATMAN_COST, "rounds": SilentSenseConjure.ROUNDS,
 		})
 	var spell_id: StringName = CombatCastTacticalPolicy.function_for(action_id)
@@ -76,7 +76,7 @@ func tooltip_for(action_id: StringName) -> String:
 		# TRANSLATORS: hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
 		what = tr("困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）").format({"mana": DunSpell.MANA_COST})
 	elif spell_id == &"afterimage":
-		what = tr("比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）").format({"mana": DunSpell.MANA_COST, "sen": DunSpell.SEN_COST})
+		what = tr("比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）").format({"mana": DunSpell.MANA_COST, "sen": DunSpell.SEN_COST})
 	elif spell_id == &"saveme":
 		# TRANSLATORS: hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
 		what = tr("召来一名天将相助（{mana} 法力，可能失败）").format({"mana": SavemeSpell.MANA_COST})

@@ -971,6 +971,10 @@ static func _mark_role(record: Dictionary, name: String, path: Array[String], la
 		return "write"
 	if WRITE_PARENTS.has(last):
 		return "write"
+	# A year's row (pacing.json): the player who comes to that age is left its mark
+	# (PlayerAging.marks_due; DECISIONS「师娘线修补一」成年看年龄).
+	if last == "player_age_by_exp":
+		return "write"
 	if CONDITION_PARENTS.has(last) or record.has("steps"):
 		return "read"
 	return "read"

@@ -110,7 +110,7 @@ extends RefCounted
 ##   combat_exp_below, a master's apprentice check of combat_exp) asks this many instead of its ES2
 ##   value, which stays in its data (entrance.c's and juechen/master.c's 100000). Left out (ES2):
 ##   each asks its own. The catalog applies them as the pacing is set (ContentCatalog.set_pacing()).
-## - player_age_by_exp (成长曲线 C; DECISIONS「成长曲线 C」): [{exp, age}] rising: from `exp` combat_exp the
+## - player_age_by_exp (成长曲线 C; DECISIONS「成长曲线 C」): [{exp, age, mark}] rising: from `exp` combat_exp the
 ##   player is `age` (PlayerAging; human.c's 精 and 气 grow with age). Left out (ES2 has no exp for
 ##   it: age follows online time): the player stays the age New Game gives.
 ## - milestone_stage_headroom (成长曲线 A; DECISIONS「成长曲线 A」): a one-time 历练 for content of its own
@@ -740,7 +740,7 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 		reader.fail("milestone_stage_headroom", "must be -1 (no cap) or more")
 	var ages: Array[PlayerAging.Step] = []
 	for record: ContentRecordReader in reader.children("player_age_by_exp"):
-		var step := PlayerAging.Step.new(record.required_integer("exp"), record.required_integer("age"))
+		var step := PlayerAging.Step.new(record.required_integer("exp"), record.required_integer("age"), record.text("mark"))
 		record.finish()
 		if not ages.is_empty() and (step.min_exp <= ages.back().min_exp or step.age <= ages.back().age):
 			reader.fail("player_age_by_exp", "exp and age must both rise (%d, %d)" % [step.min_exp, step.age])

@@ -51,13 +51,14 @@
 		{
 			"id": "celestial.echo",
 			"sources": [
-				"native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。"
+				"native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。",
+				"native: 回派的人 (DECISIONS「师娘线修补一」回派的人) — the watch told to 潘军禅, or 天邪的线断了: one who left 天邪 and came back can never tell it (faction.celestial is cut for good, 潘军禅 sends nobody twice), so her lesson does not ask it of them."
 			],
 			"when": {
 				"all": [
 					{"family": "family.celestial"},
 					{"cond": "shiniang.grown"},
-					{"mark": "值守回了话"},
+					{"any": [{"mark": "值守回了话"}, {"mark": "天邪的线断了"}]},
 					{"skill_at_least": {"skill": "celestial", "level": 40}},
 					{"not": {"mark": "错过了孤亭剑泣"}}
 				]
@@ -3058,10 +3059,14 @@
 		{
 			"id": "shiniang.grown",
 			"sources": [
-				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome), 顾停云's note (buxuan.gu_welcome), 七娘 (huazi.qiniang_welcome), 静 (ronin.shizu_welcome) and 莉维娅 (shield.livia_welcome) all ask it."
+				"native: 师娘彩蛋第二批 (计划 build/plans/师娘彩蛋_第二批_计划.md §5「成年条件抽成一个具名条件，三家一起用」, owner 2026-12-04「都照推荐」; DECISIONS「温芦雪与第八招」) — grown: 18, pacing.json's player_age_by_exp row (wen_luxue_test and rain_yard_test pin the two together). 沈疏雨's gate (rain.welcome), 温芦雪 (zhenyuan.wen_welcome), 顾停云's note (buxuan.gu_welcome), 七娘 (huazi.qiniang_welcome), 静 (ronin.shizu_welcome) and 莉维娅 (shield.livia_welcome) all ask it.",
+				"native: 成年看年龄 (DECISIONS「师娘线修补一」成年看年龄) — or the mark the 18 row leaves (pacing.json player_age_by_exp `mark`): an age reached is kept, so one who died just after turning eighteen (a death takes 1% of the exp) is still grown. The exp part stays for the beat before the player is told they grew."
 			],
 			"when": {
-				"exp_at_least": 12000
+				"any": [
+					{"exp_at_least": 12000},
+					{"mark": "成年了"}
+				]
 			}
 		},
 		{

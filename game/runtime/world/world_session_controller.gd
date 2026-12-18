@@ -1433,14 +1433,20 @@ func player_leaving_zone(from_zone_id: StringName, to_zone_id: StringName) -> vo
 ## 成长曲线 C (DECISIONS「成长曲线 C」): the player grows up with combat_exp (pacing player_age_by_exp,
 ## PlayerAging): looked at on each heart beat outside a fight, so any gain (a 历练, a fight, a quest)
 ## counts within a beat. A year gained raises max 精 and 气 by race/human.c's rule (refresh, the
-## current values as they are) and is told once; NPCs' forms of address follow the age.
+## current values as they are) and is told once; NPCs' forms of address follow the age. A year
+## whose row names a mark leaves it on the player (DECISIONS「师娘线修补一」成年看年龄), also on one who was that
+## old before the row named it.
 func grow_player_up() -> void:
 	if _player == null or _player.state == null:
 		return
-	var age: int = PlayerAging.grown_age(_player.facts.age, _player.state.progression.combat_experience, GameContent.catalog().pacing().player_age_steps)
+	var steps: Array[PlayerAging.Step] = GameContent.catalog().pacing().player_age_steps
+	var age: int = PlayerAging.grown_age(_player.facts.age, _player.state.progression.combat_experience, steps)
 	var kee: int = _player.state.vitality.maximum
 	var gin: int = _player.state.essence.maximum
-	if not _player.grow_up(age):
+	var grew: bool = _player.grow_up(age)
+	for mark: String in PlayerAging.marks_due(_player.facts.age, steps, _player.state.marks):
+		_player.state.marks[mark] = 1
+	if not grew:
 		return
 	CharacterDerivedValues.refresh_human_player_maxima(_player.state, age)
 	if shared_ui() != null:
