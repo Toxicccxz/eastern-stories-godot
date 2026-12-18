@@ -113,6 +113,29 @@ func _test_road(tree: SceneTree) -> void:
 	trail.size = Vector2(880, DeedTrail.HEIGHT)
 	await tree.process_frame
 	_check(trail.shown >= 2 and _apart(trail), "long words: still apart, still on the road (%d shown): %s" % [trail.shown, trail.cells.map(func(cell: StatCell) -> Rect2: return Rect2(cell.position, cell.size))])
+	# Fewer marks with their whole lines, not more of them cut short (DECISIONS「小屏各页」).
+	_check(trail.shown < 8, "long words: the road shows fewer marks (%d)" % trail.shown)
+	for index: int in range(8 - trail.shown, 8):
+		_check(StatCell.text_width(trail.cells[index]) + 6.0 <= trail.cells[index].size.x + 0.5, "long words: mark %d's line stands whole (%d in %d)" % [index, int(StatCell.text_width(trail.cells[index])), int(trail.cells[index].size.x)])
+	# The oldest of those shown has the longest words: it goes, the others keep theirs whole.
+	var mixed: Array[Dictionary] = []
+	for index: int in 4:
+		mixed.append({"kind": "quest", "text": "Saw the long matter of the eighth bell through to its very end" if index == 1 else "Done %d" % index})
+	trail.show_deeds(mixed, 4)
+	trail.size = Vector2(560, DeedTrail.HEIGHT)
+	await tree.process_frame
+	_check(trail.shown == 2 and trail.lines()[0] == "Done 2", "one long line among short ones: the road starts after it (%d shown: %s)" % [trail.shown, trail.lines()])
+	# One long line in a row of four short ones keeps its width (it was cut to a quarter of the
+	# row: 「了结「雪亭镇的头几天」」 at 1920×1080).
+	var row_of_four: Array[Dictionary] = []
+	for text: String in ["办成「番坊」", "内力练到 10", "内力练到 25", "内力练到 50", "了结「雪亭镇的头几天」", "了结「树上的刀痕」", "了结「军营」"]:
+		row_of_four.append({"kind": "quest", "text": text})
+	trail.show_deeds(row_of_four, 32)
+	trail.size = Vector2(880, DeedTrail.HEIGHT)
+	await tree.process_frame
+	_check(trail.shown == 7 and _apart(trail), "a long line among short ones: all seven on the road, apart (%d)" % trail.shown)
+	for index: int in range(7 - trail.shown, 7):
+		_check(StatCell.text_width(trail.cells[index]) + 6.0 <= trail.cells[index].size.x + 0.5, "a long line among short ones: mark %d's line stands whole (%d in %d)" % [index, int(StatCell.text_width(trail.cells[index])), int(trail.cells[index].size.x)])
 	trail.show_deeds([] as Array[Dictionary], 0)
 	_check(trail.shown == 0 and not trail.more.visible and trail.lines().is_empty(), "nothing yet: a bare road")
 	trail.queue_free()

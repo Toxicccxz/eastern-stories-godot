@@ -47,6 +47,12 @@ const NAME_GAP: int = 10
 ## The most of the band's width a name may take with the title still beside it.
 const NAME_SHARE: float = 0.55
 const HUNG_SHARE_COMPACT: float = 0.36
+## The narrow page: 装备 beside 天赋 is never narrower than this, and lists what is on in one
+## column under GEAR_TWO_COLUMNS.
+const GEAR_LEAST: float = 250.0
+const GEAR_TWO_COLUMNS: float = 360.0
+## The wide page: 修为 over 装备 is never narrower than this.
+const RIGHT_LEAST: float = 400.0
 
 var identity: Label
 ## Gender and age under the name.
@@ -529,7 +535,11 @@ func _arrange() -> void:
 		fit_child_in_rect(portrait, Rect2(0, band, hung, top - band))
 		_rest(0, Rect2(hung + GAP, 0, wide - hung - GAP, first))
 		_rest(1, Rect2(hung + GAP, first + GAP, wide - hung - GAP, top - first - GAP))
+		# 天赋 takes what its longest names ask beside the star (a long language: never a
+		# smaller face), from 装备, which holds a few names and its 负重.
 		var half: float = floorf((wide - GAP) * 0.5)
+		half = clampf(_nature_asks(), half, maxf(half, wide - GAP - GEAR_LEAST))
+		_gear_grid.columns = 2 if wide - half - GAP >= GEAR_TWO_COLUMNS else 1
 		_rest(2, Rect2(0, top + GAP, half, asked.y))
 		_rest(3, Rect2(half + GAP, top + GAP, wide - half - GAP, asked.y))
 		_rest(4, Rect2(0, top + GAP * 2.0 + asked.y, wide, asked.z))
@@ -537,8 +547,12 @@ func _arrange() -> void:
 		# The scroll down the whole left; at its right two rows of two wells of one size (a row
 		# that asks for more takes it from the other), the road under them.
 		fit_child_in_rect(portrait, Rect2(0, band, hung, high - band))
+		_gear_grid.columns = 2
 		var x: float = hung + GAP
+		# The left leaf is as wide as 天赋's names ask where that is more than half (the book
+		# has one spine: 精气神 over it goes with it).
 		var column: float = floorf((wide - x - GAP) * 0.5)
+		column = clampf(_nature_asks(), column, maxf(column, wide - x - GAP - RIGHT_LEAST))
 		var room: float = high - asked.z - GAP * 2.0
 		var first: float = floorf(room * 0.5)
 		if asked.x > first:
@@ -562,6 +576,11 @@ func _arrange() -> void:
 	fit_child_in_rect(seal, Rect2(portrait.position + Vector2(paper.position.x + 5.0, paper.end.y - struck.y - 5.0), struck))
 	update_minimum_size()
 	_show_opening()
+
+
+## The width 天赋's well asks: every gift's name whole beside the star.
+func _nature_asks() -> float:
+	return ceilf(star.asked_width() + _wells[2].get_theme_stylebox(&"panel").get_minimum_size().x)
 
 
 ## The book stays on the desk as the writing appears. A short page has

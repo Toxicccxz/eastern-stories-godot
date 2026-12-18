@@ -46,6 +46,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _frames(tree, 3)
 		var at: String = "%dx%d" % [roundi(1280.0 / scale), roundi(720.0 / scale)]
 		await _test_tops(tree, hud, at)
+		await _test_short(tree, hud, at)
 		await _test_road(tree, hud, at)
 		await _test_finished(tree, hud, at)
 		await _test_back_from_map(tree, hud, at)
@@ -84,6 +85,33 @@ func _step_key(quest: StoryQuestDefinition, step: StoryQuestDefinition.Step) -> 
 
 func _write(state: CharacterState, key: String) -> void:
 	state.quests[key] = state.quests.size() + 1
+
+
+## DECISIONS「小屏各页」: on the menu's short canvas the page reads compact (what to do next
+## before the summary) whatever height its leaf happens to have; a row whose name is longer
+## than the list is wide stands on two lines, taller.
+func _test_short(tree: SceneTree, hud: SharedGameplayUI, at: String) -> void:
+	var page: QuestPage = await _open(tree, hud, "quest:%s" % UNDER_WAY)
+	var short: bool = hud.menu.root.get_viewport_rect().size.y < ApplicationShellLayout.SHORT_HEIGHT
+	var next: Control = page.detail.get_node_or_null("Next")
+	_check(next != null and next.get_index() == (1 if short else 2), "%s: what to do next stands %s the summary (at %d)" % [at, "before" if short else "after", -1 if next == null else next.get_index()])
+	var item := QuestPage.Item.new()
+	item.title = "Запечатанное на дне озера"
+	var long := QuestPage.IndexRow.new()
+	long.item = item
+	long.custom_minimum_size.y = QuestPage.ROW_HEIGHT
+	page.index.add_child(long)
+	var brief := QuestPage.Item.new()
+	brief.title = "官府"
+	var plain := QuestPage.IndexRow.new()
+	plain.item = brief
+	plain.custom_minimum_size.y = QuestPage.ROW_HEIGHT
+	page.index.add_child(plain)
+	await _frames(tree, 3)
+	_check(is_equal_approx(long.size.y, QuestPage.ROW_HEIGHT_TWO) and is_equal_approx(plain.size.y, QuestPage.ROW_HEIGHT), "%s: a long name's row is taller, on two lines; a short one as before (%d, %d in %d wide)" % [at, int(long.size.y), int(plain.size.y), int(long.size.x)])
+	long.free()
+	plain.free()
+	await _frames(tree, 1)
 
 
 ## The menu on 任务, `key` chosen and its row holding the keys.

@@ -164,8 +164,18 @@ func _layout_book() -> void:
 	_book.queue_redraw()
 	var width := minf(785, size.x - split - 32)
 	Art.place(_sections, Rect2(split + (size.x - split - width) / 2, 10, width, 42))
+	# Each tab takes the row's width by what its name asks (a long name is not drawn smaller
+	# while a short one beside it has room to spare); smaller only where the whole row is short.
+	var asked: Array[float] = []
+	var asked_all: float = 0.0
 	for tab: Button in section_buttons:
-		var room := width / section_buttons.size() - 24
+		asked.append(GameTheme.text_font().get_string_size(tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x + 24.0)
+		asked_all += asked[-1]
+	var shared: float = width - float(_sections.get_theme_constant("separation") * (section_buttons.size() - 1))
+	for index: int in section_buttons.size():
+		var tab: Button = section_buttons[index]
+		tab.size_flags_stretch_ratio = asked[index]
+		var room := shared * asked[index] / asked_all - 24
 		tab.add_theme_font_size_override("font_size", Art.fitted(tr(tab.text), room, GameTheme.BODY_SIZE))
 		tab.tooltip_text = tab.text
 	Art.place(list_scroll, Rect2(25, 123, split - 51, size.y - 150))
@@ -320,6 +330,8 @@ func _rebuild_list() -> void:
 		elif _section == CodexContent.Section.ITEMS and _icons != null:
 			button.icon = _icons.icon(entry.key)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# A title longer than the list is wide goes onto the next line.
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.toggle_mode = true
 		button.button_group = _entry_group
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

@@ -66,6 +66,12 @@ func _asked_column() -> float:
 	return most
 
 
+## The width at which every gift's name stands whole beside the star at its least size (the
+## page gives 天赋 this much where it can: PairCell draws a name that has no room smaller).
+func asked_width() -> float:
+	return ceilf(_asked_column() * 2.0 + (CORE + LONGEST) * GROW_LEAST * 2.0 + GAP * 2.0)
+
+
 ## The star grows with the room its well gives it (a taller page), up to half as large again,
 ## and gives way to the columns where a language's words are long.
 func grow() -> float:

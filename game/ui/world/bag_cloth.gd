@@ -23,6 +23,9 @@ const PURSE_HIGH: float = 44.0
 ## The tag's width: never narrower, never wider.
 const TAG_LEAST: float = 250.0
 const TAG_MOST: float = 390.0
+## The tag's width beside a list that took the room its names ask (the short canvas: no body):
+## wide enough for the thing to stand beside its name on it (BagTag.ACROSS_LEAST_WIDE).
+const TAG_BESIDE: float = 340.0
 ## The body's column.
 const FIGURE_SHARE: float = 0.25
 const FIGURE_LEAST: float = 236.0
@@ -161,6 +164,11 @@ func _arrange() -> void:
 		rail_changed.emit()
 	var list_wide: float = clampf(floorf(wide * LIST_SHARE), LIST_LEAST, LIST_MOST)
 	var rail_wide: float = rail.get_combined_minimum_size().x
+	if bare:
+		# No body to keep room for: the list is as wide as its longest name asks (English and
+		# Russian names are long), as far as a tag of TAG_BESIDE leaves it.
+		var room: float = right - TAG_BESIDE - GAP - (left + rail_wide + RAIL_GAP)
+		list_wide = clampf(_names_ask(rail_wide), list_wide, maxf(list_wide, room))
 	fit_child_in_rect(rail, Rect2(left, top, rail_wide, body_high))
 	_list_rect = Rect2(left + rail_wide + RAIL_GAP, top, list_wide, body_high)
 	fit_child_in_rect(list_scroll, _list_rect)
@@ -185,6 +193,28 @@ func _arrange() -> void:
 	fit_child_in_rect(_over, Rect2(Vector2.ZERO, size))
 	_show_opening()
 	queue_redraw()
+
+
+## The width at which the list's longest name and the 钱袋's line (which runs under the rail
+## too, with 负重 at its end) stand whole.
+func _names_ask(rail_wide: float) -> float:
+	var most: float = 0.0
+	for row: Node in rows.get_children():
+		if row is Button and not row.is_queued_for_deletion():
+			most = maxf(most, _asked(row))
+	most += list_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	var note: float = burden_note.get_combined_minimum_size().x + 10.0 if not burden_note.text.is_empty() else 0.0
+	return ceilf(maxf(most, _asked(purse) + note - rail_wide - RAIL_GAP))
+
+
+## A row's width with its whole name on one line.
+static func _asked(button: Button) -> float:
+	var wide: float = button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+	wide += button.get_theme_stylebox(&"normal").get_minimum_size().x
+	var icon_most: int = button.get_theme_constant(&"icon_max_width")
+	if icon_most > 0 or button.icon != null:
+		wide += float(icon_most if icon_most > 0 else button.icon.get_width()) + float(button.get_theme_constant(&"h_separation"))
+	return wide + 2.0
 
 
 ## 负重 as the body's foot says it ("" none): shown here where the body is not.

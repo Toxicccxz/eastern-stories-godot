@@ -452,6 +452,8 @@ func _refresh(focused: bool) -> void:
 		button.set_pressed_no_signal(true)
 	_show_selected()
 	_show_body()
+	# The list's width goes with its names where the page has no body (BagCloth.bare).
+	cloth.queue_sort()
 	_link_focus()
 	if focused:
 		var target: Control = focus_target()
@@ -523,6 +525,9 @@ func _build_row(row: PlayerInventoryRowProjection) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.toggle_mode = true
 	button.button_group = _row_group
+	# A name longer than the list is wide goes onto a second line; two long names that begin
+	# alike (two letters of introduction) stay apart.
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.custom_minimum_size = Vector2(0, ICON_SIZE + 8)
