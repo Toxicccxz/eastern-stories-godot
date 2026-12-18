@@ -63,9 +63,9 @@ func _test_data() -> void:
 	_check(perform is UntiePerform and perform.label == "「解缆」" and perform.earns_on_next_blow and not perform.ends_busy_on_guard and perform.in_busy_of.is_empty() and perform.own_busy == 0, "「解缆」: a 守 that earns on the next blow, nothing else")
 	_check(perform.costs_no_hand and CombatEncounterScheduler.costs_no_hand(ACTION) and CombatEncounterScheduler.costs_no_hand(MOOR_ACTION) and not CombatEncounterScheduler.costs_no_hand(&"perform.hasten"), "it costs no hand (「系缆」 neither); another perform does")
 	_check(skill.perform_functions.has(PERFORM) and skill.performs(PERFORM, _learned([MARK])) and not skill.performs(PERFORM, _learned([])), "油流麻香手 lists it; her mark its condition")
-	_check(skill.perform_number(PERFORM, "force") == 15, "15 force")
+	_check(skill.perform_number(PERFORM, "force") == 15 and skill.perform_number(PERFORM, "soften") == 40 and perform.softens(catalog) == 40 and SpecialFunctions.perform(MOOR).softens(catalog) == 40 and SpecialFunctions.perform(&"hasten").softens(catalog) == 0, "15 force; the move that meets it 40% lighter (「系缆」 the same; another perform none)")
 	var tip: String = BattleActionPresentationCatalog.new().tooltip_for(ACTION)
-	_check(tip.contains("不占拍") and tip.contains("打中、架住、闪开都算") and tip.contains("每回合最多多一拍") and tip.contains("还出得了手才摆得出") and tip.contains("用 15 点内力"), "its button says what it does and costs: %s" % tip)
+	_check(tip.contains("不占拍") and tip.contains("伤你轻 40%") and tip.contains("打中、架住、闪开都算") and tip.contains("每回合最多多一拍") and tip.contains("还出得了手才摆得出") and tip.contains("用 15 点内力"), "its button says what it does and costs: %s" % tip)
 	# Out of a fight the file refuses, nothing spent.
 	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
 	var force: int = f.bindings[0].state.recovery.inner_force.current
@@ -168,7 +168,23 @@ func _test_parts() -> void:
 	_advance(f)
 	f.scheduler._untied[PLAYER] = f.scheduler.rounds_completed() # TEST-ONLY
 	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
-	_check(f.scheduler._modifiers.read(PLAYER).move_tag == CombatMoveTags.GUARD, "in 「解缆」: a 守, with its bonus")
+	_check(f.scheduler._modifiers.read(PLAYER).move_tag == CombatMoveTags.GUARD and f.scheduler._modifiers.read(PLAYER).taken_percent == 0, "in a 守势 no perform set (TEST-ONLY): a 守, with its bonus, nothing off the damage")
+	# Played for real: the move that meets it does 40% less (off the striker's damage percent),
+	# and once it is met nothing is left of that.
+	var p: Fixtures.SchedulerFixture = _fixture(_zeros())
+	_npc_beats[ENEMY] = 1
+	_advance(p)
+	_check(_order(p, ACTION), "「解缆」 ordered")
+	_advance(p, 0.0)
+	p.scheduler._fill_modifiers(p.bindings) # TEST-ONLY
+	var standing: CombatRoundModifiers.Fighter = p.scheduler._modifiers.read(PLAYER)
+	_check(p.scheduler._untied.has(PLAYER) and standing.move_tag == CombatMoveTags.GUARD and standing.taken_percent == 40, "played: a 守, 40%% off the damage of what comes (taken %d)" % standing.taken_percent)
+	var enemy_move: CombatActionDefinition = CombatSliceProjectionBuilder.build_action_selection_input(p.bindings[1]).current_action_set().actions()[0]
+	var blow: CombatAttackInput = CombatSliceProjectionBuilder.build_attack_input(p.bindings[1], p.bindings[0], enemy_move, p.scheduler._modifiers)
+	_check(blow.attacker.damage_percent_bonus == p.scheduler._modifiers.read(ENEMY).damage_percent - 40, "the enemy's blow at them: 40%% off its damage (%d)" % blow.attacker.damage_percent_bonus)
+	p.scheduler._untie_met(PLAYER, p.bindings) # TEST-ONLY: the move came
+	p.scheduler._fill_modifiers(p.bindings) # TEST-ONLY
+	_check(p.scheduler._modifiers.read(PLAYER).taken_percent == 0, "met: nothing off the next one")
 	f.scheduler._untie_met(PLAYER, f.bindings) # TEST-ONLY: an enemy's perform at the player
 	_check(f.scheduler.earned_count(PLAYER) == 1 and not f.scheduler._untied.has(PLAYER), "an NPC's perform at them: the hand won before its blows")
 	var g: Fixtures.SchedulerFixture = _fixture(_zeros())

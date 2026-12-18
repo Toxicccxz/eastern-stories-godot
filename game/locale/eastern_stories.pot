@@ -8257,9 +8257,9 @@ msgstr ""
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr ""
 
-#. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (拍): from a blow that lands on you. 「解缆」 costs no move itself.
+#. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes, {soften} the percent less damage the opponent's next move does. 讨 is 花紫会's way of winning an extra move (拍): from a blow that lands on you. 「解缆」 costs no move itself.
 #: core/specials/untie_perform.gd
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr ""
 
 #. doc/skill/essencemagic: 空识 (void sense), as a button.

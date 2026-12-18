@@ -51974,8 +51974,8 @@ msgstr "Já usado neste combate"
 msgid "灵力不够"
 msgstr "Energia espiritual insuficiente"
 
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
+#~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+#~ msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
 
 msgid "受制"
 msgstr "Sob domínio"
@@ -52003,3 +52003,6 @@ msgstr "Com esse puxão você recupera primeiro um fôlego, venha ele ou não. D
 
 msgid "逆灵宫 · 收管"
 msgstr "Palácio Negro · custódia"
+
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente causa {soften}% menos dano a você e — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
