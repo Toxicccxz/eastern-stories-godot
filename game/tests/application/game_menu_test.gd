@@ -394,6 +394,7 @@ func _test_short_canvas(tree: SceneTree) -> void:
 				var named: bool = not menu.icons_only() or tab == menu.current_tab()
 				_check((button.text == GameMenu.TAB_TITLES[tab]) == named and (button.icon != null) == menu.icons_only() and (button.tooltip_text == GameMenu.TAB_TITLES[tab]) == (not named), "%s %s: tab %d shows %s" % [size, code, tab, "its name" if named else "its picture, its name on hover"])
 				_check(button.get_theme_font_size("font_size") >= GameTheme.BODY_SIZE, "%s %s: tab %d is not drawn small" % [size, code, tab])
+			await _test_pages_whole(tree, menu, "%s %s" % [size, code], small)
 			if small and code == "ru":
 				_check(menu.icons_only(), "960×540 ru: the Russian names do not fit: pictures")
 				# The shown page's name follows the page.
@@ -407,6 +408,18 @@ func _test_short_canvas(tree: SceneTree) -> void:
 		language.release()
 		menu.close()
 		await _frames(tree, 2)
+	# A 1920×1080 window at the standard scale (1440×810), Russian: the wide page gives 天赋 the
+	# room its names ask too.
+	tree.root.size = Vector2i(1920, 1080)
+	tree.root.content_scale_factor = 4.0 / 3.0
+	language.apply("ru")
+	await _frames(tree, 3)
+	menu.open(GameMenu.Tab.CHARACTER)
+	await _frames(tree, 6)
+	await _test_pages_whole(tree, menu, "1440×810 ru", true)
+	language.release()
+	menu.close()
+	await _frames(tree, 2)
 	for tab: int in GameMenu.TAB_TITLES.size():
 		var image: Image = MenuTabIcons.image(tab)
 		var dots: int = 0
@@ -433,6 +446,32 @@ func _key(tree: SceneTree, keycode: Key) -> void:
 func _frames(tree: SceneTree, count: int) -> void:
 	for index: int in count:
 		await tree.process_frame
+
+
+## DECISIONS「小屏各页」: no page draws a name in a smaller face where the page has the room to
+## give it. 角色: each gift's name and number beside the star (PairCell draws a pair that has no
+## room at 12); 百科: each section's tab.
+## `roomy`: the page has the width for 天赋's longest names (the short canvas, where 天赋 and
+## 装备 have the page's whole width; a 1920×1080 window; not 1280×720 at the standard scale in
+## Russian, where 修为 beside it needs its own).
+func _test_pages_whole(tree: SceneTree, menu: GameMenu, at: String, roomy: bool) -> void:
+	var sheet := menu.pages[GameMenu.Tab.CHARACTER] as CharacterSheet
+	var font: Font = GameTheme.text_font()
+	for stat_id: StringName in sheet.star.cells:
+		var cell := sheet.star.cells[stat_id] as PairCell
+		var asked: float = font.get_string_size(cell.pair_name + cell.pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x + 2.0 * PairCell.PAD + 8.0
+		if roomy:
+			_check(asked <= cell.size.x + 0.5, "%s: 天赋 %s has its room beside the star (%d in %d)" % [at, stat_id, int(asked), int(cell.size.x)])
+	_check(sheet.star.get_global_rect().end.x <= sheet.get_global_rect().end.x + 0.5, "%s: the star stays on the page" % at)
+	var gear: Control = sheet.get_node("Gear")
+	_check(gear.size.x >= CharacterSheet.GEAR_LEAST - 0.5, "%s: 装备 keeps its least width (%d)" % [at, int(gear.size.x)])
+	menu.show_tab(GameMenu.Tab.CODEX)
+	await _frames(tree, 4)
+	var codex := menu.pages[GameMenu.Tab.CODEX] as CodexPage
+	for tab: Button in codex.section_buttons:
+		_check(tab.get_theme_font_size("font_size") >= GameTheme.BODY_SIZE, "%s: 百科's tab %s is not drawn small (%d)" % [at, tab.text, tab.get_theme_font_size("font_size")])
+	menu.show_tab(GameMenu.Tab.CHARACTER)
+	await _frames(tree, 3)
 
 
 ## The window on 地图 (DECISIONS「菜单统一大小」: every tab takes that size).
