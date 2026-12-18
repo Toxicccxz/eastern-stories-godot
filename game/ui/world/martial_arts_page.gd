@@ -70,6 +70,10 @@ var meditate_target: OptionButton
 var respirate_target: OptionButton
 ## 快结算: the runs of this section watched step by step, as before (跟着练).
 var watch_toggle: CheckButton
+## 快结算: the slip before a 连续练习 (how far; 练, 跟着练一会儿 or 算了), on the card in its buttons' place.
+var slip: TrainingSlip
+var _slip_use: StringName = &""
+var _slip_button: Button
 const EXERCISE_TARGETS: Array[int] = [0, 10, 25, 50, 100, 200, 300, 500]
 var enforce_amount: SpinBox
 var enforce_button: Button
@@ -258,6 +262,15 @@ func _init() -> void:
 	card_actions = VBoxContainer.new()
 	card_actions.name = "Actions"
 	rows.add_child(card_actions)
+	slip = TrainingSlip.new()
+	rows.add_child(slip)
+	slip.chosen.connect(_slip_chosen)
+	slip.cancelled.connect(_slip_cancelled)
+	for label: Label in [slip.heading, slip.target_text, slip.budget_text, slip.estimate_text]:
+		Scroll.lettering(label)
+	Scroll.lettering(slip.bound_text, UiPalette.INK_SOFT, 16)
+	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
+		Scroll.button(button)
 	drift_panel.bind_card(rows)
 	guide_button = _button(rows, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -444,6 +457,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and not is_visible_in_tree():
 		if drift_panel.visible:
 			end_drift()
+		slip.cancel()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and is_visible_in_tree():
 		_scroll.unroll()
 		# Each time the page is opened the tree draws itself out again.
@@ -521,8 +535,8 @@ func refresh() -> void:
 		if buttons.has(practice):
 			buttons[practice].tooltip_text = arts.practice_hint(use_id)
 			buttons["practice_run:%s" % use_id].tooltip_text = arts.practice_hint(use_id)
-	# While a run goes on, only its 停止 can be pressed.
-	var running: bool = progress.running()
+	# While a run goes on, only its 停止 can be pressed; while the slip asks, only the slip.
+	var running: bool = progress.running() or slip.visible
 	for button: Button in buttons.values() + [exercise_button, exercise_run_button, enforce_button, meditate_button, meditate_run_button, respirate_button, respirate_run_button, guide_button]:
 		button.disabled = running
 	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
@@ -730,6 +744,8 @@ func _choose(key: String) -> void:
 	# While a run goes on the card stays (hiding 修炼's rows would stop a 连续打坐 under them).
 	if chart == null or chart.entry(key) == null or progress.running():
 		return
+	if key != chosen:
+		slip.cancel()
 	var other: bool = key != chosen
 	chosen = key
 	chart_view.choose(key)
@@ -1212,9 +1228,7 @@ func _act(action: String) -> void:
 		"practice":
 			arts.practice(StringName(subject))
 		"practice_run":
-			var special: SkillDefinition = GameContent.catalog().skill(_session.player_runtime().state.skills.mapped_skill(StringName(subject)))
-			# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
-			_start_run(PlayerTrainingRun.practice(_session, StringName(subject)), tr("连续练习%s") % (tr(special.display_name) if special != null else ""), buttons[action], card_actions)
+			_run_practice(StringName(subject), buttons[action])
 			return
 		"exert":
 			arts.exert(StringName(subject))
@@ -1326,6 +1340,73 @@ func _cultivate(kind: TrainingRun.Kind) -> void:
 	if goal.visible:
 		run.training.target_maximum = goal.get_selected_id()
 	_start_run(run, tr(row[2]), row[1], amount.get_parent() as Control)
+
+
+## 连续练习 through `use_id`. With 快结算 (pacing training_settle) the slip asks first how far:
+## practice.c takes the skill no further than the use's basic skill. With no level left to reach
+## (only this level's progress to fill), or when practice refuses for more than 气 or 神 short (no
+## weapon, no 内力 …), the run begins at once and says so itself, as before.
+func _run_practice(use_id: StringName, button: Button) -> void:
+	if progress.running() or slip.visible:
+		return
+	var catalog: ContentCatalog = GameContent.catalog()
+	var state: CharacterState = _session.player_runtime().state
+	var special: SkillDefinition = catalog.skill(state.skills.mapped_skill(use_id))
+	var basic: SkillDefinition = catalog.skill(use_id)
+	var level: int = 0 if special == null else state.skills.raw_level(special.skill_id)
+	var ceiling: int = state.skills.raw_level(use_id)
+	var preview: PracticeResult = _session.martial_arts().preview_practice(use_id)
+	var refused: bool = preview == null or (preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview))
+	if special == null or basic == null or refused or ceiling <= level or not catalog.pacing().training_settle:
+		_begin_practice(use_id, button)
+		return
+	_slip_use = use_id
+	_slip_button = button
+	card_actions.hide()
+	var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
+	slip.ask_practice(tr(special.display_name), level, ceiling, tr(PRACTICE_UP_TO).format({"level": ceiling, "basic": tr(basic.display_name)}), func(target: int) -> PracticeEstimate:
+		return PracticeEstimate.of(state, use_id, target, special.practice_policy(), 100 if spot == null else spot.percent, catalog.pacing()))
+	refresh()
+	_slip_in_view()
+
+
+## The slip just shown, whole in the card's view: once it is laid out (the focus on its 练 scrolled
+## the card by where the slip was before it had a size, which a long card gets wrong).
+func _slip_in_view() -> void:
+	for frame: int in 2:
+		await get_tree().process_frame
+	if slip.is_visible_in_tree():
+		card_scroll.ensure_control_visible(slip)
+		card_scroll.ensure_control_visible(slip.go_button)
+
+
+func _slip_chosen(target: int, _budget: int, watched: bool) -> void:
+	card_actions.show()
+	if is_visible_in_tree() and is_instance_valid(_slip_button):
+		_begin_practice(_slip_use, _slip_button, target, watched)
+	else:
+		refresh()
+
+
+func _slip_cancelled() -> void:
+	card_actions.show()
+	if _session == null or not is_visible_in_tree():
+		return
+	refresh()
+	if is_instance_valid(_slip_button) and _slip_button.is_visible_in_tree():
+		_slip_button.grab_focus()
+
+
+## The run itself: to level `target` (0: until practice gives no more); `watched` (跟着练一会儿):
+## step by step as before, to the next level.
+func _begin_practice(use_id: StringName, button: Button, target: int = 0, watched: bool = false) -> void:
+	var special: SkillDefinition = GameContent.catalog().skill(_session.player_runtime().state.skills.mapped_skill(use_id))
+	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_session, use_id)
+	run.training.target_level = target
+	if watched:
+		run.settles = false
+	# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
+	_start_run(run, tr("连续练习%s") % (tr(special.display_name) if special != null else ""), button, card_actions)
 
 
 func _start_run(run: PlayerTrainingRun, what: String, button: Button, after: Control) -> void:

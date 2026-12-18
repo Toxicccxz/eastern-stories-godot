@@ -38372,8 +38372,8 @@ msgstr "Martial arts come in two layers. Basic Fist, Basic Sword, Basic Neigong 
 msgid "向师父或肯教你的人请教，每次耗精和一点潜能，第一次学一门新功夫耗的精加倍。学到的不能超过教你的人，也受实战经验限制：等级越高，要的实战经验越多。请教页写着你能学到几级、卡在哪里。"
 msgstr "Learn from a Shifu or anyone willing to teach you. Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. You can't learn beyond the one teaching you, and Combat Experience limits you too: the higher the level, the more Combat Experience it takes. The Learn page shows how far you can learn each art and what is holding you back."
 
-msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
-msgstr "Special arts that are applied can be practiced on the Martial Arts page, at a cost of Qi. They can be practiced up to the level of the basic art beneath them; to go higher, you must first raise the basic art."
+#~ msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
+#~ msgstr "Special arts that are applied can be practiced on the Martial Arts page, at a cost of Qi. They can be practiced up to the level of the basic art beneath them; to go higher, you must first raise the basic art."
 
 msgid "基本拳脚、基本剑法、基本刀法、基本杖法、基本招架、基本轻功、基本内功这七门，到了 40 级就能自己琢磨着往上练，耗精和潜能，不必找人。特殊武功不能自学。"
 msgstr "Basic Fist, Basic Sword, Basic Saber, Basic Staff, Basic Parry, Basic Qinggong and Basic Neigong: once these seven reach level 40, you can work on them by yourself, at a cost of Essence and Potential, without a teacher. Special arts can't be self-studied."
@@ -46430,8 +46430,8 @@ msgstr "Click a row to buy one: you pay on the spot, and what you buy goes into 
 msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
 msgstr "\"Next\" says what is most worth learning or practicing right now. Click an entry to select it; its description and what you can do with it are on the right."
 
-msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
-msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" stops at a level-up."
+#~ msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+#~ msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" stops at a level-up."
 
 #~ msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
 #~ msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the cap rises; how high it can go depends on your Basic Neigong. The \"No limit\" box can be set to a number, and \"Keep Meditating\" stops when it gets there."
@@ -51976,11 +51976,53 @@ msgstr "To the limit"
 msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
 msgstr "Rest whenever you like: \"Rest Until Full\" on the Learn page and the Martial Arts page sits you down while time runs on (much faster), and you get up once Essence, Qi and Spirit are full; if you run out of strength halfway through continuous training, you also rest like this on your own before carrying on. The world doesn't wait for you: if someone comes looking for trouble while you rest, you're startled up and the fight starts as usual; and when you're thirsty with no water, resting brings nothing back. When you rest beside your own master, your school provides the meals, and your own food and water aren't used."
 
-msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
-msgstr "Learn, Practice, Meditate, Contemplate and Cultivate can all be kept going (\"Keep...\"): when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you first choose the level to reach and the most Potential to spend; for Meditate, Contemplate and Cultivate, you first choose how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Practice stops whenever the art rises a level. Whenever you stop, you're told why."
+#~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
+#~ msgstr "Learn, Practice, Meditate, Contemplate and Cultivate can all be kept going (\"Keep...\"): when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you first choose the level to reach and the most Potential to spend; for Meditate, Contemplate and Cultivate, you first choose how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Practice stops whenever the art rises a level. Whenever you stop, you're told why."
 
 msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
 msgstr "Each lesson costs Essence and a little Potential, and the first lesson in a new art costs double the Essence. With \"Keep Learning\" you first choose the level to reach and the most Potential to spend, then train in one go, resting by yourself when Essence runs short."
 
 msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
 msgstr "Meditating refines Qi into Inner Force. Meditate past your cap and the cap rises; how high it can go depends on your Basic Neigong. The box beside it can be set to a number, and \"Keep Meditating\" stops when it gets there; \"To the limit\" goes on until the cap can rise no further."
+
+msgid "「{skill}」到 {level} 级了，收手。"
+msgstr "{skill} is now level {level}, so you stop there."
+
+msgid "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+msgstr "{skill} is now level {level}, as high as {basic}. To take it further, raise {basic} first."
+
+#~ msgid "改成练习"
+#~ msgstr "Practice Instead"
+
+#~ msgid "这门功夫自己练也能到 {level} 级（{basic}的等级），练习不花潜能。"
+#~ msgstr "Practice alone can take this art to level {level} (your {basic} level), and it costs no Potential."
+
+msgid "「{skill}」{level} 级，练习不花潜能"
+msgstr "{skill}, level {level}. Practice costs no Potential"
+
+msgid "要练 {count} 次，连练带歇约{time}。"
+msgstr "Takes {count} rounds of practice, about {time} with rests."
+
+msgid "要练 {count} 次。"
+msgstr "Takes {count} rounds of practice."
+
+msgid "激发好的特殊武功可以在武学页练习，耗气，不花潜能。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。所以潜能先花在基本功夫和练不了的内功心法上，剑法、拳脚、身法这些自己练上去。"
+msgstr "Special arts that are applied can be practiced on the Martial Arts page, at a cost of Qi and no Potential. They can be practiced up to the level of the basic art beneath them; to go higher, you must first raise the basic art. So spend Potential first on basic arts and on the inner arts that cannot be practiced, and practice your sword, fist and footwork arts up yourself."
+
+msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
+msgstr "Learn, Practice, Meditate, Contemplate and Cultivate can all be kept going (\"Keep...\"): when Essence, Qi or Spirit runs short you rest on your own and carry on once full. For Learn, you first choose the level to reach and the most Potential to spend; for Practice, the level to reach; for Meditate, Contemplate and Cultivate, how far to go. If the surroundings are peaceful it is all done in one sitting; to watch it round by round, choose \"Train Along\". Whenever you stop, you're told why."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」先说好练到几级，周围太平就一口气练完。"
+msgstr "Practice an applied art here: it costs Qi and no Potential, and goes no higher than the basic art beneath it. \"Keep Practicing\" asks first what level to reach; if all is peaceful, it is done in one sitting."
+
+msgid "接着练习%s"
+msgstr "Go On to Practice %s"
+
+msgid "「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。"
+msgstr "{skill} can be practiced up to level {level} (your {basic} level), and practice costs no Potential."
+
+msgid "改成练习（到 {level} 级，不花潜能）"
+msgstr "Practice Instead (to level {level}, no Potential)"
+
+msgid "练习最多练到和{basic}一样高。"
+msgstr "Practice raises an art no higher than {basic}."

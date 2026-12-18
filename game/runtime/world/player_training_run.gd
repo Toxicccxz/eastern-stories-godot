@@ -16,10 +16,11 @@ extends RefCounted
 ## already and still short (气 asked above the maximum): it stops there, as without 自动歇. With
 ## 朱鸿雪's task running against its time it does not rest by itself (TrainingRun.rest_held_back()).
 ## The page that starts the run names its window's holds (`window_holds`): only those are lifted.
-## 快结算 (DECISIONS「快结算」; pacing training_settle): a 请教 / 打坐 / 冥思 / 修行 run that `settles`
-## goes through levels and raised maxima to its goal, and a rest of its own in a quiet place is run
-## to its end within the step (WorldSessionController.settle_rest()); elsewhere it rests as above.
-## The steps are the same either way. 练习 is not settled (练功 二).
+## 快结算 (DECISIONS「快结算」; pacing training_settle): a run that `settles` goes through levels and
+## raised maxima to its goal, and a rest of its own in a quiet place is run to its end within the
+## step (WorldSessionController.settle_rest()); elsewhere it rests as above. The steps are the same
+## either way. 练习 (练功 二) goes to the level aimed at, or until practice.c gives no more: the
+## basic skill reached and this level's progress full.
 
 var training: TrainingRun
 ## 自动歇 for this run (pacing's knob; the suites may set it).
@@ -84,7 +85,7 @@ func _init(session: WorldSessionController, kind: TrainingRun.Kind, skill_id: St
 	_session = session
 	training = TrainingRun.new(kind, skill_id, session.player_runtime().state)
 	training.auto_rest = GameContent.catalog().pacing().training_auto_rest
-	settles = training.auto_rest and GameContent.catalog().pacing().training_settle and kind != TrainingRun.Kind.PRACTICE
+	settles = training.auto_rest and GameContent.catalog().pacing().training_settle
 	_skill = null if skill_id.is_empty() else GameContent.catalog().skill(skill_id)
 
 
@@ -339,7 +340,8 @@ func _practice_step() -> void:
 		training.refused(arts.last_lines, TrainingRun.rest_mends_practice(result))
 		return
 	training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
-	training.end(after)
+	training.reach = result.basic_level
+	training.end(training.towards_goal(after))
 
 
 func _cultivation_step() -> void:

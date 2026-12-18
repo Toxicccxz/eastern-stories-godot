@@ -126,9 +126,12 @@ var target_maximum: int = 0
 ## what its steps said alike (a level's line, a maximum's) is kept once. False: it stops at each, as
 ## ES2's player would look up.
 var through: bool = false
-## 请教's goal: the level to stop at (0: none), and the most potential to spend (-1: no such cap).
+## The goal of 请教 and 练习: the level to stop at (0: none); 请教's alone: the most potential to
+## spend (-1: no such cap).
 var target_level: int = 0
 var budget: int = -1
+## 练习's: the level of the basic skill practised through (practice.c gives no level past it).
+var reach: int = 0
 ## The player ate and drank where they rested (DECISIONS「师门管茶饭」).
 var fed: bool = false
 ## The stop (WASTE_ESSENCE, or a REFUSED step's) is for 精, 气 or 神 short: a rest mends it.
@@ -190,8 +193,8 @@ func spent() -> int:
 	return before.potential - after.potential + drift.potential
 
 
-## A lesson's `outcome` (after_learn()) seen with the run's goal: a run that goes through levels
-## stops at its level or with its potential spent, not at each level.
+## A lesson's or a practice's `outcome` (after_learn(), after_practice()) seen with the run's goal:
+## a run that goes through levels stops at its level or with its potential spent, not at each level.
 func towards_goal(outcome: Stop) -> Stop:
 	if outcome != Stop.NONE and outcome != Stop.LEVEL_UP:
 		return outcome

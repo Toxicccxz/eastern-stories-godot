@@ -8741,6 +8741,16 @@ msgstr ""
 msgid "「{skill}」到 {level} 级了，收手。还留着 {left} 点潜能。"
 msgstr ""
 
+#. a 练习 settled at once stopped at the level aimed at, below what practice could reach.
+#: core/training/training_lines.gd
+msgid "「{skill}」到 {level} 级了，收手。"
+msgstr ""
+
+#. a 练习 settled at once took {skill} as high as {basic}, the basic skill under it: practice gives no level past that.
+#: core/training/training_lines.gd
+msgid "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+msgstr ""
+
 #. 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 #: core/training/training_lines.gd
 msgid "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
@@ -12546,14 +12556,39 @@ msgstr ""
 msgid "算了"
 msgstr ""
 
+#. a button on the slip before 请教 a skill that practising raises as well: asks about 练习 instead, which takes it to {level} and spends no potential. Keep it short: one row of the slip.
+#: ui/common/training_slip.gd
+msgid "改成练习（到 {level} 级，不花潜能）"
+msgstr ""
+
+#. that button's hint: practice raises a skill as far as {basic}, the basic skill under it.
+#: ui/common/training_slip.gd
+msgid "练习最多练到和{basic}一样高。"
+msgstr ""
+
 #. the head of the slip before 请教: {skill}, its {level} now and the {potential} points to spend.
 #: ui/common/training_slip.gd
 msgid "「{skill}」{level} 级，可用潜能 {potential} 点"
 msgstr ""
 
+#. the head of the slip before 练习: {skill} and its {level} now; practising spends no potential.
+#: ui/common/training_slip.gd
+msgid "「{skill}」{level} 级，练习不花潜能"
+msgstr ""
+
 #. on the slip before 请教, over a slider: the level to stop at.
 #: ui/common/training_slip.gd
 msgid "练到 {level} 级"
+msgstr ""
+
+#. on the slip before 练习, what it comes to: the {count} practices and the {time} the rests on the way take (半个时辰 …).
+#: ui/common/training_slip.gd
+msgid "要练 {count} 次，连练带歇约{time}。"
+msgstr ""
+
+#. the same for a 练习 with no rest on the way.
+#: ui/common/training_slip.gd
+msgid "要练 {count} 次。"
 msgstr ""
 
 #. on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
@@ -12749,6 +12784,16 @@ msgstr ""
 msgid "学习进度 {progress} · 耗精 {cost}"
 msgstr ""
 
+#. on a teacher's page after a lesson: goes on to practise %s (a martial art), which costs no potential.
+#: ui/teacher/teacher_panel.gd
+msgid "接着练习%s"
+msgstr ""
+
+#. the hint of that button: {skill} can be practised up to {level}, the level of {basic}.
+#: ui/teacher/teacher_panel.gd
+msgid "「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。"
+msgstr ""
+
 #: ui/teacher/teacher_panel.gd ui/world/shared_ui_nearby.gd
 msgid "确定拜师"
 msgstr ""
@@ -12777,9 +12822,20 @@ msgstr ""
 msgid "不试了"
 msgstr ""
 
+#. on the slip before 练习 at a teacher's: practice raises the skill to {level}, the level of {basic}.
+#. the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
+#: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
+msgid "练习可练到 {level} 级（{basic}的等级）"
+msgstr ""
+
 #. a continuous 请教 under way: %s the skill.
 #: ui/teacher/teacher_panel.gd
 msgid "连续请教「%s」"
+msgstr ""
+
+#. a continuous 练习 under way: %s the skill practised.
+#: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
+msgid "连续练习%s"
 msgstr ""
 
 #: ui/teacher/teacher_panel.gd
@@ -13852,11 +13908,6 @@ msgstr ""
 msgid "最大{resource}已到瓶颈（{cap}），先提高{basic}"
 msgstr ""
 
-#. the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
-#: ui/world/martial_arts_page.gd
-msgid "练习可练到 {level} 级（{basic}的等级）"
-msgstr ""
-
 #. the same once it is not below {basic}: practice only adds progress, the level comes when {basic} reaches {level}.
 #: ui/world/martial_arts_page.gd
 msgid "练习只攒进度，{basic}到 {level} 级才会升级"
@@ -13898,11 +13949,6 @@ msgstr ""
 
 #: ui/world/martial_arts_page.gd
 msgid "研读%s"
-msgstr ""
-
-#. a continuous 练习 under way: %s the skill practised.
-#: ui/world/martial_arts_page.gd
-msgid "连续练习%s"
 msgstr ""
 
 #. the 武学谱 over an entry that just rose a level: {level} the new level.
@@ -28284,7 +28330,7 @@ msgstr ""
 
 #. guide.learn paragraphs
 #: data/common/codex.json
-msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
+msgid "激发好的特殊武功可以在武学页练习，耗气，不花潜能。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。所以潜能先花在基本功夫和练不了的内功心法上，剑法、拳脚、身法这些自己练上去。"
 msgstr ""
 
 #. guide.learn paragraphs
@@ -28319,7 +28365,7 @@ msgstr ""
 
 #. guide.learn paragraphs
 #: data/common/codex.json
-msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
+msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
 msgstr ""
 
 #. guide.family title
@@ -28967,7 +29013,7 @@ msgstr ""
 
 #. practice hint
 #: data/common/tips.json
-msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」先说好练到几级，周围太平就一口气练完。"
 msgstr ""
 
 #. exercise hint

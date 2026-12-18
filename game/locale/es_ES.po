@@ -29326,8 +29326,8 @@ msgstr "Las artes marciales tienen dos capas. Las \"artes básicas\" (Puño bás
 msgid "向师父或肯教你的人请教，每次耗精和一点潜能，第一次学一门新功夫耗的精加倍。学到的不能超过教你的人，也受实战经验限制：等级越高，要的实战经验越多。请教页写着你能学到几级、卡在哪里。"
 msgstr "Pide lecciones a tu Shifu o a quien quiera enseñarte: cada vez gastas Esencia y un punto de Potencial, y la primera vez que aprendes un arte nuevo la Esencia se duplica. No puedes aprender más que quien te enseña, y la Experiencia de combate también te limita: cuanto más alto el nivel, más Experiencia de combate hace falta. La página Aprender indica hasta qué nivel puedes llegar y qué te frena."
 
-msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
-msgstr "Las artes especiales aplicadas pueden practicarse en la página Artes, gastando Qi. Se practican como mucho hasta el nivel del arte básico que tienen debajo; para pasar de ahí, antes hay que subir el arte básico."
+#~ msgid "激发好的特殊武功可以在武学页练习，耗气。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。"
+#~ msgstr "Las artes especiales aplicadas pueden practicarse en la página Artes, gastando Qi. Se practican como mucho hasta el nivel del arte básico que tienen debajo; para pasar de ahí, antes hay que subir el arte básico."
 
 msgid "基本拳脚、基本剑法、基本刀法、基本杖法、基本招架、基本轻功、基本内功这七门，到了 40 级就能自己琢磨着往上练，耗精和潜能，不必找人。特殊武功不能自学。"
 msgstr "Puño básico, Espada básica, Sable básico, Bastón básico, Parada básica, Qinggong básico y Neigong básico: al llegar estas siete a nivel 40, puedes seguir mejorándolas por tu cuenta, gastando Esencia y Potencial, sin buscar maestro. Las artes especiales no se pueden aprender solo."
@@ -46273,8 +46273,8 @@ msgstr "Haz clic en una fila para comprar una unidad: pagas en el momento y lo c
 msgid "「下一步」写着眼下最该学、该练的，点一下就选中那一项；右边是它的说明和能做的事。"
 msgstr "\"Siguiente\" dice qué conviene aprender o practicar ahora. Haz clic en una entrada para seleccionarla; a la derecha están su descripción y lo que puedes hacer con ella."
 
-msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
-msgstr "Un arte aplicada se practica aquí: \"Practicar\" gasta Qi y nada de Potencial, y llega como mucho al nivel del arte básico que tiene debajo. \"Practicar seguido\" se detiene al subir de nivel."
+#~ msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」练到升级才停。"
+#~ msgstr "Un arte aplicada se practica aquí: \"Practicar\" gasta Qi y nada de Potencial, y llega como mucho al nivel del arte básico que tiene debajo. \"Practicar seguido\" se detiene al subir de nivel."
 
 #~ msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
 #~ msgstr "Meditar refina el Qi en Fuerza interior. Si sigues meditando pasado el tope, el tope sube; hasta dónde llega depende del Neigong básico. En la casilla \"Sin límite\" puedes fijar una cifra, y \"Meditar seguido\" se detiene al alcanzarla."
@@ -51516,11 +51516,53 @@ msgstr "Hasta el tope"
 msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
 msgstr "Descansa cuando quieras: \"Descansar del todo\", en las páginas Aprender y Artes, te sienta mientras el tiempo corre (mucho más rápido), y te levantas cuando Esencia, Qi y Espíritu están llenos; si en pleno entrenamiento continuo te quedas sin fuerzas, también descansas así antes de seguir. El mundo no te espera: si alguien viene a buscarte problemas mientras descansas, te sobresaltas y el combate empieza como siempre; y con sed y sin agua, descansar tampoco recupera nada. Si descansas junto a tu propio maestro, la escuela pone la comida y no gastas tu comida ni tu agua."
 
-msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
-msgstr "Aprender, practicar, meditar, contemplar y cultivar pueden hacerse \"sin parar\": cuando faltan Esencia, Qi o Espíritu descansas solo y sigues al llenarse. Para aprender, primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo; para meditar, contemplar y cultivar, primero eliges hasta dónde llegar. Si todo está tranquilo, lo haces de una sola vez; si prefieres verlo paso a paso, elige \"Ver el entrenamiento\". Practicar se detiene cuando el arte sube un nivel. Siempre que te detienes, te dicen por qué."
+#~ msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
+#~ msgstr "Aprender, practicar, meditar, contemplar y cultivar pueden hacerse \"sin parar\": cuando faltan Esencia, Qi o Espíritu descansas solo y sigues al llenarse. Para aprender, primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo; para meditar, contemplar y cultivar, primero eliges hasta dónde llegar. Si todo está tranquilo, lo haces de una sola vez; si prefieres verlo paso a paso, elige \"Ver el entrenamiento\". Practicar se detiene cuando el arte sube un nivel. Siempre que te detienes, te dicen por qué."
 
 msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
 msgstr "Cada lección gasta Esencia y un punto de Potencial, y la primera lección de un arte nuevo gasta el doble de Esencia. Con \"Aprender sin parar\" primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo, y luego entrenas de una sola vez, descansando por tu cuenta cuando falta Esencia."
 
 msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
 msgstr "Meditar refina el Qi en Fuerza interior. Si sigues meditando pasado el tope, el tope sube; hasta dónde llega depende del Neigong básico. En la casilla de al lado puedes fijar una cifra, y \"Meditar seguido\" se detiene al alcanzarla; \"Hasta el tope\" sigue hasta que ya no puede subir más."
+
+msgid "「{skill}」到 {level} 级了，收手。"
+msgstr "{skill}: llegaste al nivel {level} y lo dejas ahí."
+
+msgid "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
+msgstr "{skill}: llegaste al nivel {level}, el mismo de {basic}. Para pasar de ahí, antes hay que subir {basic}."
+
+#~ msgid "改成练习"
+#~ msgstr "Mejor practicar"
+
+#~ msgid "这门功夫自己练也能到 {level} 级（{basic}的等级），练习不花潜能。"
+#~ msgstr "Este arte también sube practicando hasta el nivel {level} (el de {basic}), y practicar no gasta Potencial."
+
+msgid "「{skill}」{level} 级，练习不花潜能"
+msgstr "{skill}, nivel {level}. Practicar no gasta Potencial"
+
+msgid "要练 {count} 次，连练带歇约{time}。"
+msgstr "Son {count} prácticas, cerca de {time} con descansos."
+
+msgid "要练 {count} 次。"
+msgstr "Son {count} prácticas."
+
+msgid "激发好的特殊武功可以在武学页练习，耗气，不花潜能。它最多练到和底下的基本功夫一样高，再往上，得先把基本功夫学上去。所以潜能先花在基本功夫和练不了的内功心法上，剑法、拳脚、身法这些自己练上去。"
+msgstr "Las artes especiales aplicadas pueden practicarse en la página Artes, gastando Qi y nada de Potencial. Se practican como mucho hasta el nivel del arte básico que tienen debajo; para pasar de ahí, antes hay que subir el arte básico. Por eso, gasta el Potencial primero en las artes básicas y en las artes internas que no se pueden practicar, y sube por tu cuenta, practicando, las de espada, puño y pasos."
+
+msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，练习先说好练到几级，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。停下来都会告诉你为什么。"
+msgstr "Aprender, practicar, meditar, contemplar y cultivar pueden hacerse \"sin parar\": cuando faltan Esencia, Qi o Espíritu descansas solo y sigues al llenarse. Para aprender, primero eliges hasta qué nivel llegar y cuánto Potencial gastar como máximo; para practicar, hasta qué nivel llegar; para meditar, contemplar y cultivar, hasta dónde llegar. Si todo está tranquilo, lo haces de una sola vez; si prefieres verlo paso a paso, elige \"Ver el entrenamiento\". Siempre que te detienes, te dicen por qué."
+
+msgid "激发好的武功在这里「练习」：耗气，不花潜能，最多练到和它底下的基本功一样高。「连续练习」先说好练到几级，周围太平就一口气练完。"
+msgstr "Un arte aplicada se practica aquí: \"Practicar\" gasta Qi y nada de Potencial, y llega como mucho al nivel del arte básico que tiene debajo. \"Practicar seguido\" pregunta primero hasta qué nivel llegar; si todo está tranquilo, lo haces de una sola vez."
+
+msgid "接着练习%s"
+msgstr "Seguir practicando: %s"
+
+msgid "「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。"
+msgstr "{skill} puede subir practicando hasta el nivel {level} (el de {basic}), y practicar no gasta Potencial."
+
+msgid "改成练习（到 {level} 级，不花潜能）"
+msgstr "Mejor practicar (hasta el nivel {level}, sin Potencial)"
+
+msgid "练习最多练到和{basic}一样高。"
+msgstr "Practicando, un arte llega como mucho al nivel de {basic}."

@@ -60,7 +60,12 @@ const MEAN_TICK_BEATS: float = 10.5
 static func _rest_minutes(state: CharacterState, essence: int, pacing: PacingDefinition) -> int:
 	@warning_ignore("integer_division")
 	var tick: int = (state.attributes.constitution / 3 + state.recovery.atman.current / 10) * maxi(1, pacing.player_recovery_gain)
-	if essence <= 0 or tick <= 0:
+	return rest_minutes_at(essence, tick, pacing)
+
+
+## The game minutes heal_up() takes to give `amount` back at `tick` a tick (0: nothing to wait for).
+static func rest_minutes_at(amount: int, tick: int, pacing: PacingDefinition) -> int:
+	if amount <= 0 or tick <= 0:
 		return 0
-	var seconds: float = float(essence) / float(tick) * MEAN_TICK_BEATS * pacing.heart_beat_seconds
+	var seconds: float = float(amount) / float(tick) * MEAN_TICK_BEATS * pacing.heart_beat_seconds
 	return RestRules.game_minutes(seconds, pacing.day_length_minutes)

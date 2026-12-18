@@ -6,8 +6,12 @@ extends VBoxContainer
 ## nothing drawn), where the teacher's teaching ends; then 练, 跟着练一会儿 (the same run watched
 ## lesson by lesson, as before) or 算了 (B / Esc). Two sliders, so the keys, the pad and the mouse
 ## set them alike. The host fills it (ask()), shows it in its own page and starts the run.
+## 练习 (练功 二; DECISIONS「练习快结算」) asks with the same slip (ask_practice()): how far, what that
+## comes to (PracticeEstimate: the count is exact), no potential to set aside.
 signal chosen(target: int, budget: int, watched: bool)
 signal cancelled
+## 改成练习: the host asks again with ask_practice().
+signal swapped
 
 const Book := preload("res://ui/common/settings_book_controls.gd")
 ## The target offered first: up to the next level that is a multiple of this.
@@ -24,9 +28,12 @@ var estimate_text: Label
 var bound_text: Label
 var go_button: Button
 var watch_button: Button
+var swap_button: Button
 var cancel_button: Button
 var _estimate: Callable = Callable()
 var _potential: int = 0
+## The slip asks about a 练习: no potential is spent, `budget` and its line are away.
+var _practice: bool = false
 
 
 func _init() -> void:
@@ -52,12 +59,16 @@ func _init() -> void:
 	watch_button.tooltip_text = "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
 	# TRANSLATORS: on the same slip: goes back without training.
 	cancel_button = _button(actions, "Cancel", "算了")
+	# 改成练习 on a row of its own under them: 练 / 跟着练一会儿 / 算了 stay one row.
+	swap_button = _button(self, "Swap", "")
+	swap_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	# Last: where the page is narrow (a language with long words) the sliders and 练 stay in view.
 	bound_text = _label("Bound")
 	bound_text.theme_type_variation = &"MutedLabel"
 	go_button.pressed.connect(_choose.bind(false))
 	watch_button.pressed.connect(_choose.bind(true))
 	cancel_button.pressed.connect(cancel)
+	swap_button.pressed.connect(func() -> void: swapped.emit())
 	InputGlyphs.decorate(cancel_button, &"ui_cancel")
 	target.value_changed.connect(func(_value: float) -> void: _tell())
 	budget.value_changed.connect(func(_value: float) -> void: _tell())
@@ -99,9 +110,19 @@ static func has_choice(level: int, ceiling: int, potential: int) -> bool:
 
 ## Shows the slip for `skill` (in the shown language) at `level`, taught up to `ceiling`, with
 ## `potential` to spend; `bound`: why no further; `estimate`: (target, budget) -> LearnEstimate.
-func ask(skill: String, level: int, ceiling: int, potential: int, bound: String, estimate: Callable) -> void:
+## `practice_to` above `level`: practising takes the skill there for no potential (`basic`: the
+## basic skill under it, in the shown language), and the slip offers 改成练习.
+func ask(skill: String, level: int, ceiling: int, potential: int, bound: String, estimate: Callable, practice_to: int = 0, basic: String = "") -> void:
 	_estimate = Callable()
 	_potential = potential
+	_practice = false
+	budget.show()
+	budget_text.show()
+	swap_button.visible = practice_to > level
+	# TRANSLATORS: a button on the slip before 请教 a skill that practising raises as well: asks about 练习 instead, which takes it to {level} and spends no potential. Keep it short: one row of the slip.
+	swap_button.text = tr("改成练习（到 {level} 级，不花潜能）").format({"level": practice_to})
+	# TRANSLATORS: that button's hint: practice raises a skill as far as {basic}, the basic skill under it.
+	swap_button.tooltip_text = ShownText.of(tr("练习最多练到和{basic}一样高。").format({"basic": basic}))
 	# TRANSLATORS: the head of the slip before 请教: {skill}, its {level} now and the {potential} points to spend.
 	heading.text = ShownText.of(tr("「{skill}」{level} 级，可用潜能 {potential} 点").format({"skill": skill, "level": level, "potential": potential}))
 	bound_text.text = ShownText.of(bound)
@@ -111,6 +132,28 @@ func ask(skill: String, level: int, ceiling: int, potential: int, bound: String,
 	target.value = mini(ceiling, (level / FIRST_GOAL + 1) * FIRST_GOAL)
 	_range(budget, 1, potential, 1)
 	budget.value = potential
+	_estimate = estimate
+	_tell()
+	show()
+	go_button.grab_focus()
+
+
+## Shows the slip for a 练习 of `skill` (in the shown language) at `level`, which practice takes up
+## to `ceiling` (its basic skill's level); `bound`: that, in words; `estimate`: target ->
+## PracticeEstimate. The level offered first is the furthest: practice spends nothing kept.
+func ask_practice(skill: String, level: int, ceiling: int, bound: String, estimate: Callable) -> void:
+	_estimate = Callable()
+	_potential = 0
+	_practice = true
+	budget.hide()
+	budget_text.hide()
+	swap_button.hide()
+	# TRANSLATORS: the head of the slip before 练习: {skill} and its {level} now; practising spends no potential.
+	heading.text = ShownText.of(tr("「{skill}」{level} 级，练习不花潜能").format({"skill": skill, "level": level}))
+	bound_text.text = ShownText.of(bound)
+	bound_text.visible = not bound.is_empty()
+	_range(target, level + 1, ceiling, 1)
+	target.value = ceiling
 	_estimate = estimate
 	_tell()
 	show()
@@ -132,6 +175,18 @@ func _tell() -> void:
 		return
 	# TRANSLATORS: on the slip before 请教, over a slider: the level to stop at.
 	target_text.text = ShownText.of(tr("练到 {level} 级").format({"level": int(target.value)}))
+	if _practice:
+		var needed: PracticeEstimate = _estimate.call(int(target.value))
+		var told: Dictionary = {"count": needed.count, "time": RestLines.duration(needed.minutes)}
+		var line: String
+		if needed.minutes > 0:
+			# TRANSLATORS: on the slip before 练习, what it comes to: the {count} practices and the {time} the rests on the way take (半个时辰 …).
+			line = tr("要练 {count} 次，连练带歇约{time}。")
+		else:
+			# TRANSLATORS: the same for a 练习 with no rest on the way.
+			line = tr("要练 {count} 次。")
+		estimate_text.text = ShownText.of(line.format(told))
+		return
 	# TRANSLATORS: on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
 	budget_text.text = ShownText.of(tr("最多花 {budget} 点潜能，至少留 {left} 点").format({"budget": int(budget.value), "left": _potential - int(budget.value)}))
 	var likely: LearnEstimate = _estimate.call(int(target.value), int(budget.value))
@@ -150,7 +205,7 @@ func _choose(watched: bool) -> void:
 	if not visible:
 		return
 	hide()
-	chosen.emit(int(target.value), int(budget.value), watched)
+	chosen.emit(int(target.value), -1 if _practice else int(budget.value), watched)
 
 
 func cancel() -> void:
@@ -169,7 +224,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# The spending goes by shares of itself, not point by point, under the keys and the pad.
 	var by: int = int(event.is_action_pressed(&"ui_right", true)) - int(event.is_action_pressed(&"ui_left", true))
-	if by != 0 and budget.has_focus():
+	if by != 0 and budget.has_focus() and not _practice:
 		@warning_ignore("integer_division")
 		var notch: int = maxi(1, _potential / BUDGET_NOTCHES)
 		var value: int = int(budget.value)
