@@ -545,16 +545,16 @@ func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> voi
 		# (The slip turns with the panel's width: the row has its room a few frames later.)
 		for frame: int in 6:
 			await tree.process_frame
-		check(flee.visible and surrender.visible and not panel.fold_menu.visible and panel._orders.get_combined_minimum_size().x <= row.size.x, "%s: the orders fit their row (%d in %d), 逃跑 and 投降 on their own buttons" % ["closed up" if closed else "full", panel._orders.get_combined_minimum_size().x, row.size.x])
-		var needed: float = panel._orders.get_combined_minimum_size().x
+		check(flee.visible and surrender.visible and not panel.fold_menu.visible and panel._orders_need() <= row.size.x, "%s: the orders fit their row (%d in %d), 逃跑 and 投降 on their own buttons" % ["closed up" if closed else "full", panel._orders_need(), row.size.x])
+		var needed: float = panel._orders_need()
 		var first: Button = panel.first_action_button()
 		var was: float = first.custom_minimum_size.x
 		first.custom_minimum_size.x = first.size.x + row.size.x - needed + 40.0
 		panel.present(panel._projection)
 		await tree.process_frame
 		var popup: PopupMenu = panel.fold_menu.get_popup()
-		check(not flee.visible and not surrender.visible and panel.fold_menu.visible and popup.item_count == 2 and popup.get_item_text(0).begins_with(panel.catalog.label_for(CombatFleeTacticalPolicy.ACTION_ID)), "%s, 40 short: both behind 「…」 (%d in %d)" % ["closed up" if closed else "full", panel._orders.get_combined_minimum_size().x, row.size.x])
-		check(not panel.fold_menu.has_theme_font_size_override("font_size") and not first.has_theme_font_size_override("font_size") and panel._orders.get_combined_minimum_size().x <= row.size.x, "the row keeps its face and fits (%d in %d)" % [panel._orders.get_combined_minimum_size().x, row.size.x])
+		check(not flee.visible and not surrender.visible and panel.fold_menu.visible and popup.item_count == 2 and popup.get_item_text(0).begins_with(panel.catalog.label_for(CombatFleeTacticalPolicy.ACTION_ID)), "%s, 40 short: both behind 「…」, 运功 still its own (%d in %d)" % ["closed up" if closed else "full", panel._orders_need(), row.size.x])
+		check(not panel.fold_menu.has_theme_font_size_override("font_size") and not first.has_theme_font_size_override("font_size") and panel._orders_need() <= row.size.x, "the row keeps its face and fits, its status words whole (%d in %d)" % [panel._orders_need(), row.size.x])
 		check(panel._orders_line().has(panel.fold_menu) and not panel._orders_line().has(flee), "the keys walk to 「…」, not to what it holds")
 		var asked: Array[StringName] = []
 		var note := func(id: StringName) -> void: asked.append(id)
@@ -565,10 +565,15 @@ func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> voi
 		if panel.is_asking():
 			panel.prompt.cancel()
 			await tree.process_frame
+		# Longer still: the exerts go behind 「…」 too, before 逃跑 and 投降; 运功's own button is not shown.
+		first.custom_minimum_size.x += 120.0
+		panel.present(panel._projection)
+		await tree.process_frame
+		check(not panel.exert_menu.visible and popup.item_count == 4 and popup.get_item_text(0).begins_with(panel.catalog.label_for(panel.exert_items()[0])) and popup.is_item_disabled(1) and popup.get_item_tooltip(1) == "内力不够", "%s, 160 short: the exerts behind 「…」 as well, greyed with why: %d items" % ["closed up" if closed else "full", popup.item_count])
 		first.custom_minimum_size.x = was
 		panel.present(panel._projection)
 		await tree.process_frame
-		check(flee.visible and not panel.fold_menu.visible, "the row fits again: 逃跑 back on its own button (%d in %d, first %d, asking %s)" % [panel._orders.get_combined_minimum_size().x, row.size.x, first.custom_minimum_size.x, panel.is_asking()])
+		check(flee.visible and panel.exert_menu.visible and not panel.fold_menu.visible, "the row fits again: 逃跑 and 运功 back on their own buttons (%d in %d)" % [panel._orders_need(), row.size.x])
 
 
 ## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): a 连 school's dashed slot says how a third

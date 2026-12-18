@@ -650,9 +650,10 @@ func _fit_order_button(button: Button) -> void:
 		var board: StyleBox = button.get_theme_stylebox(state)
 		board.content_margin_left = 6 if _compact else 8
 		board.content_margin_right = (6 if _compact else 8) + (PIP_ROOM if pips > 0 else 0.0)
-		# The caption sits below the name: the button's own text is raised by half a line.
-		board.content_margin_top = 1.0 if two_lines else 4.0
-		board.content_margin_bottom = 14.0 if two_lines else 5.0
+		if caption != null:
+			# The caption sits below the name: the button's own text is raised by half a line.
+			board.content_margin_top = 1.0 if two_lines else 4.0
+			board.content_margin_bottom = 14.0 if two_lines else 5.0
 	button.queue_redraw()
 
 
@@ -690,10 +691,10 @@ func _fit_fold() -> void:
 	# 逃跑 and 投降 alone are never folded: one of them is then the row's first order.
 	if not tail.is_empty() and room > 0.0 and _actions.visible and _actions.get_child_count() > tail.size() + 1:
 		_show_fold(tail, 0)
-		if _orders.get_combined_minimum_size().x > room:
+		if _orders_need() > room:
 			fold = 1
 			_show_fold(tail, 1)
-			if exerts and _orders.get_combined_minimum_size().x > room:
+			if exerts and _orders_need() > room:
 				fold = 2
 	_show_fold(tail, fold)
 	if fold > 0:
@@ -720,6 +721,20 @@ func _fit_fold() -> void:
 	if fold != _folded:
 		_folded = fold
 		_wire_focus()
+
+
+## The width the orders' row needs as it stands: its buttons, and the status words at its end
+## whole (they are cut to fit, so their own minimum is next to nothing).
+func _orders_need() -> float:
+	var need: float = _orders.get_combined_minimum_size().x
+	if _queue.visible and _queue.get_parent() == _orders:
+		var font: Font = _queue.get_theme_font("font")
+		var px: int = _queue.get_theme_font_size("font_size")
+		var words: float = 0.0
+		for line: String in _queue.text.split("\n"):
+			words = maxf(words, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+		need += maxf(0.0, ceilf(words) - _queue.get_combined_minimum_size().x)
+	return need
 
 
 func _show_fold(tail: Array[Button], fold: int) -> void:
