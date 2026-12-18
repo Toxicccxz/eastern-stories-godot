@@ -154,7 +154,9 @@ func _test_board() -> void:
 	_state.recovery.water = 0 # TEST-ONLY
 	_state.recovery.food = 0
 	var run: PlayerTrainingRun = _run(0, -1)
-	_check(_state.progression.potential_spent == 60 and run.training.rests > 0 and _state.recovery.water == 0 and _state.recovery.food == 0, "with nothing to drink it goes on, and nothing is filled")
+	# All of it spent: the sixty, and a point the player's own reset may bring during the rests.
+	var spent: int = _state.progression.potential_spent
+	_check(spent >= 60 and spent == _state.progression.potential and run.training.rests > 0 and _state.recovery.water == 0 and _state.recovery.food == 0, "with nothing to drink it goes on, and nothing is filled: spent %d of %d, %d rests, water %d, food %d" % [spent, _state.progression.potential, run.training.rests, _state.recovery.water, _state.recovery.food])
 	var family: StringName = _state.family.family_id
 	var master: StringName = _state.apprenticeship.master_teacher_id
 	_state.family.family_id = &"" # TEST-ONLY: a stranger
