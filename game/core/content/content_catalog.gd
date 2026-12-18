@@ -246,6 +246,15 @@ func family(family_id: StringName) -> FamilyDefinition:
 	return _families.get(family_id)
 
 
+## 练功 四 (FamilyQuestion): every family's question, in the families' order.
+func questions() -> Array[FamilyQuestion]:
+	var out: Array[FamilyQuestion] = []
+	for definition: FamilyDefinition in _families.values():
+		if definition.question != null:
+			out.append(definition.question)
+	return out
+
+
 ## The family whose ES2 family_name is `display_name`; null when none is defined.
 func family_named(display_name: String) -> FamilyDefinition:
 	for definition: FamilyDefinition in _families.values():

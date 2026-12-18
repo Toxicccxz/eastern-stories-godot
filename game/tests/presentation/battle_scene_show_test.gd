@@ -93,7 +93,10 @@ func _sound_ration() -> void:
 		check(ResourceLoader.exists(BattleSounds.DIRECTORY + BattleSounds.FILES[kind]), "the file of %s is there" % kind)
 	# The narrator marks the ring on a blow's line and the cue on a beat won.
 	var cast := BattlePresentationProjection.new(&"e", 0, ME, YOU, [], [], null, 0, -1, -1)
-	var noted: Array[BattleNarrationLine] = BattleNarrator.seen([VisionLine.new("$N抢得一拍（隙）！", ME, &"", ColoredLine.HIY)], cast)
+	# By the note's own cue, not its words (translated before they come here; DECISIONS「入门的一问」).
+	var beat_note := VisionLine.new("$N抢得一拍（隙）！", ME, &"", ColoredLine.HIY)
+	beat_note.cue = VisionLine.CUE_EARNED
+	var noted: Array[BattleNarrationLine] = BattleNarrator.seen([beat_note], cast)
 	check(noted.size() == 1 and noted[0].cue == BattleNarrationLine.CUE_EARNED, "the scheduler's 抢得一拍 note carries the cue")
 	check(BattleNarrator.seen([VisionLine.new("$N退了一步。", ME)], cast)[0].cue.is_empty(), "other words carry none")
 
@@ -364,7 +367,11 @@ func _camera_and_stance(tree: SceneTree) -> void:
 ## reels, the one left open lurches, and both are back upright after.
 func _heavy_aftermath(tree: SceneTree) -> void:
 	var cast := BattlePresentationProjection.new(&"e", 0, ME, YOU, [], [], null, 0, -1, -1)
-	var noted: Array[BattleNarrationLine] = BattleNarrator.seen([VisionLine.new("$N被震得失衡，丢了一手！", YOU, &"", ColoredLine.HIR), VisionLine.new("$N一招落空，露出了破绽！", ME, &"", ColoredLine.HIC)], cast)
+	var thrown := VisionLine.new("$N被震得失衡，丢了一手！", YOU, &"", ColoredLine.HIR)
+	thrown.cue = VisionLine.CUE_STAGGER
+	var open := VisionLine.new("$N一招落空，露出了破绽！", ME, &"", ColoredLine.HIC)
+	open.cue = VisionLine.CUE_EXPOSED
+	var noted: Array[BattleNarrationLine] = BattleNarrator.seen([thrown, open], cast)
 	check(noted.size() == 2 and noted[0].cue == BattleNarrationLine.CUE_STAGGER and noted[1].cue == BattleNarrationLine.CUE_EXPOSED, "the notes of 失衡 and 露空 carry their cues")
 	TestFeel.use()
 	_show.pace = 4.0

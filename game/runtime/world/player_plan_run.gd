@@ -260,7 +260,8 @@ func _told() -> Array[ColoredLine]:
 	var family: FamilyDefinition = catalog.family(_teacher.teaching().family_id) if is_instance_valid(_teacher) and _teacher.teaching() != null else null
 	var said: String = ""
 	# The master's word on it, where the school has one and the run went its way.
-	if family != null and result.rose() and result.ended_by == null:
+	# (One with a question to send the player off with says that, and no more: finish().)
+	if family != null and result.rose() and result.ended_by == null and not _teacher.word_due():
 		said = family.training_line(plan.lead_id if plan.path.each else &"", result.steps)
 	return TrainingLines.plan(result, plan, _teacher.display_name() if is_instance_valid(_teacher) else "", said, catalog)
 

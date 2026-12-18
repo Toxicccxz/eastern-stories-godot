@@ -28,6 +28,9 @@ var training_ask: String = ""
 var training_lines: Array[String] = []
 var training_skill_lines: Dictionary[StringName, Array] = {}
 var training_source: String = ""
+## 练功 四 (DECISIONS「入门的一问」): the question its master sends a newcomer off with (`question`);
+## null: none.
+var question: FamilyQuestion
 
 
 ## One school's guide: `npc_id` the disciple, `master_id` whose `requires` the lines quote,
@@ -179,6 +182,9 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 			definition.training_skill_lines[StringName(record.required_text("skill"))] = record.text_list("lines")
 			record.finish()
 		training.finish()
+	var asked: ContentRecordReader = reader.child("question")
+	if asked != null:
+		definition.question = FamilyQuestion.from_record(asked, definition.family_id)
 	for record: ContentRecordReader in reader.children("guides"):
 		var guide := SchoolGuide.new()
 		guide.skill_id = StringName(record.required_text("skill"))

@@ -177,6 +177,11 @@
 				],
 				"accept_say": "很好，$RESPECT多加努力，他日必定有成。",
 				"class": "swordsman"
+			},
+			"greeting": {
+				"rules": [
+					{ "marks": ["那一问应了"], "not_mark": "柳淳风问过问着了", "when": { "family": "family.fonxan" }, "steps": [{ "say": "问着了？" }, { "mark": "柳淳风问过问着了" }] }
+				]
 			}
 		},
 		{

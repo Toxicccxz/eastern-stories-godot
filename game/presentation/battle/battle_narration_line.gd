@@ -68,6 +68,9 @@ const CUE_EARNED: StringName = &"earned"
 ## striker open (露空). The line's actor is the one it befell.
 const CUE_STAGGER: StringName = &"stagger"
 const CUE_EXPOSED: StringName = &"exposed"
+## 练功 四 (DECISIONS「入门的一问」): a line nobody says, come back to its actor (VisionLine.CUE_ECHO):
+## it floats over the fight (BattleEcho).
+const CUE_ECHO: StringName = &"echo"
 var _tag: StringName = &""
 var tag: StringName:
 	get: return _tag
@@ -142,8 +145,10 @@ func with_special_blow() -> BattleNarrationLine:
 
 
 ## A cue for the show on a line that is no blow (the narrator, once).
-func with_cue(p_cue: StringName) -> BattleNarrationLine:
+func with_cue(p_cue: StringName, p_actor_id: StringName = &"") -> BattleNarrationLine:
 	_cue = p_cue
+	if _actor_id.is_empty():
+		_actor_id = p_actor_id
 	return self
 
 

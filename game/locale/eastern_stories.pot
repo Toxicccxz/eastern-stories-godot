@@ -5452,8 +5452,9 @@ msgstr ""
 msgid "你没有那麽多的%s。"
 msgstr ""
 
-#. native (修炼帖): what a master says of a run just made along one of his roads: {npc} the master, {line} his words.
+#. native (修炼帖, 入门的一问): what a master says with a lesson or a run just made: {npc} the master, {line} his words.
 #. a guide's verdict after their lesson: {npc} the guide, {line} what they say.
+#. one the player sparred with answers the question their master sent them with: {npc} who, {line} what they say.
 #. an NPC's say() in a fight: {npc} its name, {line} what it says.
 #. an NPC's say() out of a fight: {npc} its name, {line} what it says.
 #. a line an NPC said, quoted under a 任务 page entry (as the ask wrote it).
@@ -5918,7 +5919,7 @@ msgstr ""
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_echo.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -8671,7 +8672,7 @@ msgid "{head}：{changes}。"
 msgstr ""
 
 #. joins the changes of a continuous run's summary (精 -96，潜能 -12).
-#: core/training/training_lines.gd presentation/battle/battle_beat_chips.gd
+#: core/training/training_lines.gd presentation/battle/battle_beat_chips.gd presentation/battle/battle_echo.gd
 msgid "，"
 msgstr ""
 
@@ -9943,18 +9944,6 @@ msgstr ""
 #. a blow's short form: it landed but took no 气.
 #: presentation/battle/battle_narrator.gd
 msgid "{who} · {move} → {whom} · 没伤到"
-msgstr ""
-
-#: presentation/battle/battle_narrator.gd
-msgid "$N抢得一拍"
-msgstr ""
-
-#: presentation/battle/battle_narrator.gd
-msgid "$N被震得失衡"
-msgstr ""
-
-#: presentation/battle/battle_narrator.gd
-msgid "$N一招落空"
 msgstr ""
 
 #. the battle card of one who fell while the player was killing them: the button that kills them with the next blow.
@@ -19287,6 +19276,26 @@ msgstr ""
 msgid "一拳比一拳沉，这回对了。贴上去就别松，松了就得从头来。"
 msgstr ""
 
+#. family.fonxan question question.ask
+#: data/common/families.json
+msgid "去院里找你师兄过一手。顺便替我问他，拳头打空，什么时候最难收回去？"
+msgstr ""
+
+#. family.fonxan question question.answer_missed
+#: data/common/families.json
+msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
+msgstr ""
+
+#. family.fonxan question question.answer
+#: data/common/families.json
+msgid "师父又问这个。头回我答「打空的时候」，他让我打了一下午木桩。是胳膊伸直了，人还在往前走。今天没碰上，往后你会碰上。"
+msgstr ""
+
+#. family.fonxan question question.echo
+#: data/common/families.json
+msgid "胳膊伸直了，人还在往前走"
+msgstr ""
+
 #. family.fonxan intro
 #: data/common/families.json
 msgid "封山剑派是当今武林中最大的一支剑派。相传三位剑术名家在封山灵狐顶相互印证所学，创出封山剑法；招式不难学，难在剑意，讲究不抢先，等对手露出空子。七十年前一代掌门把乔阴柳家的家传拳法融进剑意，创出柳家拳，补上了剑派近身的短处。雪亭镇的淳风武馆是这一派的门户，镇上的后生多在那里学拳。"
@@ -21386,6 +21395,11 @@ msgstr ""
 #. common.npc.swordsman.master apprentice.accept_say
 #: data/common/npcs.json
 msgid "很好，$RESPECT多加努力，他日必定有成。"
+msgstr ""
+
+#. common.npc.swordsman.master greeting.rules.steps.say
+#: data/common/npcs.json
+msgid "问着了？"
 msgstr ""
 
 #. common.npc.garrison name

@@ -15,6 +15,8 @@ var _unspent_at_start: int = 0
 ## spar's summary once it ended (the card after it).
 var _player_at_start: Dictionary = {}
 var _spar_summary: CombatSparSummary
+## 练功 四 (DECISIONS「入门的一问」): the question whose echo the active fight was told to give.
+var _echo: FamilyQuestion
 var _completed_feedback: CombatCompletedFeedback
 var _entry_sequence: int = 0
 var _last_abort_detail: String = ""
@@ -1013,6 +1015,7 @@ func advance_scheduler(delta_seconds: float) -> CombatSchedulerAdvanceResult:
 		steps += 1
 		cycles += advanced.cycles_processed
 		events.append_array(advanced.events())
+		_keep_echo()
 		# What an NPC said in the fight (chat_msg_combat), for the 任务 page (前两小时 D).
 		for event: CombatSchedulerEvent in advanced.events():
 			if event.kind == CombatSchedulerEvent.Kind.NPC_CHAT and event.chat != null and _session != null:
@@ -1229,6 +1232,7 @@ func start(trigger: CombatTrigger) -> CombatEncounterStartResult:
 	var player_now: WorldPlayerRuntimeState = _session.player_runtime()
 	_player_at_start = CombatSparSummary.snapshot(null if player_now == null else player_now.state) if encounter.mode == CombatEncounterMode.Value.SPAR else {}
 	_spar_summary = null
+	_prime_echo(player_now)
 	_session.progression_rewards().fight_began()
 	_completed_feedback = null
 	_resolution = null if encounter.mode == CombatEncounterMode.Value.SCRIPTED else CombatEncounterResolution.new(_session, encounter)
@@ -1408,6 +1412,8 @@ func _return_world(result: CombatEncounterResult) -> CombatEncounterCompletionRe
 	_completed_feedback = CombatCompletedFeedback.new(encounter_id, _active_scheduler)
 	if result.kind == CombatEncounterResultKind.Value.SPAR_CONCLUDED:
 		_spar_summary = _summarise_spar(encounter_id)
+		_answer_question(_spar_summary)
+	_keep_echo()
 	# 师娘彩蛋 花紫会 H2: however it ended, a trial's mark on the two relationships goes with it.
 	for relationship: CombatRelationshipState in _trial_relationships:
 		relationship.trial_with = &""
@@ -1450,7 +1456,62 @@ func _summarise_spar(encounter_id: StringName) -> CombatSparSummary:
 			opponents.append(participant.participant_id)
 	var winner: StringName = &"" if _resolution == null else _resolution.spar_winner()
 	var rounds: int = 0 if _active_scheduler == null else _active_scheduler.rounds_completed()
-	return CombatSparSummary.build(encounter_id, player.character_id, winner, opponents, rounds, _player_at_start, player.state)
+	var summary: CombatSparSummary = CombatSparSummary.build(encounter_id, player.character_id, winner, opponents, rounds, _player_at_start, player.state)
+	if _active_scheduler != null:
+		for opponent_id: StringName in opponents:
+			summary.missed[opponent_id] = _active_scheduler.missed_count(opponent_id, player.character_id)
+	return summary
+
+
+## 练功 四 (DECISIONS「入门的一问」): what the player heard comes back the first time their school
+## wins them a beat in this fight (FamilyQuestion.echoes()): the fight is told the line.
+func _prime_echo(player: WorldPlayerRuntimeState) -> void:
+	_echo = null
+	if player == null or _active_scheduler == null:
+		return
+	var school: SkillDefinition = school_of(player.character_id)
+	if school == null:
+		return
+	for question: FamilyQuestion in GameContent.catalog().questions():
+		if question.echoes(player.state, school.skill_id):
+			_echo = question
+			_active_scheduler.set_echo(player.character_id, school.skill_id, question.echo)
+			return
+
+
+## 练功 四: the echo was told in the fight: it is told once in a life (its mark).
+func _keep_echo() -> void:
+	if _echo == null or _active_scheduler == null or not _active_scheduler.echo_told():
+		return
+	var player: WorldPlayerRuntimeState = _session.player_runtime()
+	if player != null:
+		player.state.marks[_echo.echoed_mark] = 1
+	_echo = null
+
+
+## 练功 四: the spar just ended was with the one a question is to be put to: he answers where he
+## stands, whoever won — by the spar's own record of his blows that missed (none: the answer that
+## needs none).
+func _answer_question(summary: CombatSparSummary) -> void:
+	var player: WorldPlayerRuntimeState = _session.player_runtime()
+	var map: WorldMapController = _session.active_map() as WorldMapController
+	if summary == null or player == null or map == null or map.hud() == null:
+		return
+	for opponent_id: StringName in summary.opponent_ids:
+		var npc: NpcRuntimeState = _resident_npc(opponent_id)
+		if npc == null or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE:
+			continue
+		for question: FamilyQuestion in GameContent.catalog().questions():
+			if not question.answers(player.state, npc.definition().definition_id):
+				continue
+			# TRANSLATORS: one the player sparred with answers the question their master sent them with: {npc} who, {line} what they say.
+			var line: String = TranslationServer.translate("{npc}说道：{line}").format({"npc": TranslationServer.translate(npc.definition().display_name), "line": TranslationServer.translate(question.answer_for(summary.opponent_missed(opponent_id)))})
+			# The mark is kept when the line is said, not before: it waits for the fight's screens
+			# to go, and a game saved and left meanwhile has not heard it (he answers the next spar).
+			var state: CharacterState = player.state
+			var mark: String = question.answered_mark
+			map.hud().npc_says_after_fight(npc, [ColoredLine.new(line)], [line], func() -> void: state.marks[mark] = 1)
+			return
 
 
 ## The player's unspent potential (A2: told once a fight fills it).
