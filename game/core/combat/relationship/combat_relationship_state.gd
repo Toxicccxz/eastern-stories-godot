@@ -17,8 +17,9 @@ var _last_damage_from_id: StringName = &""
 ## stop the fight as a friendly one (combatd.c's stop, CombatPostRelationshipService): the trial
 ## ends by its own goal, floor or rounds. Set for the trial and cleared as it ends; not saved.
 var trial_with: StringName = &""
-## 《俗名》. One hostile restraint only, in this encounter. Own recovery never spends it.
-var restraint_guard_rounds: int = 0
+## 《俗名》; 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): 「寂识·止念」 answered a hold already in
+## this fight (once a fight). Cleared with the last opponent.
+var restraint_answered: bool = false
 
 
 var owner_character_id: StringName:
@@ -40,18 +41,6 @@ var last_damage_from_id: StringName:
 
 func _init(p_owner_character_id: StringName = &"") -> void:
 	_owner_character_id = p_owner_character_id
-
-
-func spend_restraint_guard() -> bool:
-	if restraint_guard_rounds <= 0:
-		return false
-	restraint_guard_rounds = 0
-	return true
-
-
-func finish_round() -> void:
-	if restraint_guard_rounds > 0:
-		restraint_guard_rounds -= 1
 
 
 func is_valid() -> bool:
@@ -127,7 +116,7 @@ func remove_opponent(character_id: StringName) -> bool:
 		return false
 	_opponent_ids.erase(character_id)
 	if _opponent_ids.is_empty():
-		restraint_guard_rounds = 0
+		restraint_answered = false
 	return true
 
 
@@ -139,7 +128,7 @@ func _remove_opponent_for_cleanup(character_id: StringName) -> bool:
 		return false
 	_opponent_ids.erase(character_id)
 	if _opponent_ids.is_empty():
-		restraint_guard_rounds = 0
+		restraint_answered = false
 	return true
 
 
@@ -148,7 +137,7 @@ func _remove_opponent_for_cleanup(character_id: StringName) -> bool:
 ## facts deliberately survive this transition.
 func clear_opponents_preserving_lethal_targets() -> void:
 	_opponent_ids.clear()
-	restraint_guard_rounds = 0
+	restraint_answered = false
 
 
 ## Mirrors remove_killer's local behavior. If no lethal marker exists, it

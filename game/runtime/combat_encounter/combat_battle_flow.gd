@@ -4,6 +4,11 @@ extends RefCounted
 ## 关键时停 leaves the scheduler in its normal player-turn mode. One call to
 ## next_move offers at most one ordinary order, submitted through choose_attack by
 ## the controller. An unanswered question can never advance the fight by itself.
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): the one order besides a move it gives is the
+## answer to the busy a perform of the player's own left (next_answer(): 「回锋」 after 「玄羽乱舞」
+## — nothing else can be done there, and passing it up only loses): the stop there (&"school")
+## can be resumed, and 连战 gives it. A busy an enemy left that 「寂识·止念」 could answer stops it
+## (&"held": once a fight, the player's to spend or to pass up with 收势).
 var available: bool = false
 var manual: bool = false
 var strategy: int = CombatStance.Value.GUARD
@@ -24,6 +29,8 @@ var _earned_round: int = -1
 var _seen: Dictionary[StringName, CombatNpcBeatPlan.Entry] = {}
 var _announced: Dictionary[StringName, String] = {}
 var _open: Array[StringName] = []
+## 师娘线修补二 甲: next_answer() gave the answer to the busy the player is in once already.
+var _tried: bool = false
 
 
 ## The modes and strategy follow the player across encounters, the orders never do.
@@ -40,6 +47,7 @@ func clear() -> void:
 	_seen.clear()
 	_announced.clear()
 	_open.clear()
+	_tried = false
 	_stop(&"")
 
 
@@ -66,11 +74,13 @@ func request_takeover() -> void:
 
 
 func resume() -> void:
-	if not available or manual or reason in [&"school", &"blocked"]:
+	if not available or manual or reason in [&"held", &"blocked"]:
 		return
 	_stop(&"")
 	started = true
 	running = true
+	# 继续 in a busy whose answer the fight refused tries it once more (and says why again).
+	_tried = false
 
 
 ## Only after an accepted order. Tapping a move by hand gives one order, even in
@@ -197,8 +207,18 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 			continue
 		_seen[id] = entry
 
-	if not scheduler.busy_opening(read.bindings()).is_empty():
-		_stop(&"school")
+	var opening: StringName = scheduler.busy_opening(read.bindings())
+	if opening.is_empty():
+		_tried = false
+	if scheduler.held_opening(read.bindings()):
+		_stop(&"held")
+	elif not opening.is_empty():
+		# The answer to the player's own perform: 连战 gives it (next_answer()); stopped, it waits as
+		# ever. Danger still stops it (继续 then gives the answer).
+		if not running or takeover:
+			_stop(&"school")
+		elif danger:
+			_stop(&"low")
 	elif not special.is_empty():
 		# A telegraph names the caster, not a victim. An NPC may target itself,
 		# everyone, or draw an enemy only when the special actually runs.
@@ -220,14 +240,41 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 		_stop(&"choose" if started else &"opening")
 
 
+## 师娘线修补二 甲: the order 连战 gives in the busy a perform of the player's own left (its action
+## id: 「回锋」 / 「藏锋」 after 「玄羽乱舞」), &"" when it is not running, not waiting, or the player is
+## in no such busy. refused() when the fight would not take it.
+func next_answer(coordinator: CombatEncounterCoordinator) -> StringName:
+	var read: CombatEncounterRead = coordinator.read()
+	update(coordinator, read)
+	if not running or not waiting:
+		return &""
+	var scheduler: CombatEncounterScheduler = coordinator.active_scheduler()
+	var answer: StringName = &"" if scheduler.held_opening(read.bindings()) else scheduler.busy_opening(read.bindings())
+	if answer.is_empty():
+		return &""
+	# Given once already and the busy still open: the fight refused it (no inner force) — the player's to settle.
+	if _tried:
+		_stop(&"school")
+		return &""
+	_tried = true
+	return answer
+
+
+## The answer next_answer() gave was refused (no inner force for it): the player's to settle.
+func refused() -> void:
+	_stop(&"school")
+
+
 ## Revalidate the decision just before the order, including a target changed since
-## the last stop. Keep all special actions, throwing weapons and 收势 in player hands.
+## the last stop. Keep every other special action, throwing weapons and 收势 in player hands.
 func next_move(coordinator: CombatEncounterCoordinator) -> StringName:
 	var read: CombatEncounterRead = coordinator.read()
 	update(coordinator, read)
 	if not running or not waiting:
 		return &""
 	var scheduler: CombatEncounterScheduler = coordinator.active_scheduler()
+	if not scheduler.busy_opening(read.bindings()).is_empty():
+		return &""
 	var me: StringName = scheduler.player_id()
 	_target = scheduler.player_blow_target(read.bindings())
 	var tactic := CombatFlowTactic.new()

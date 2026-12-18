@@ -514,7 +514,7 @@ func action_infos(read: CombatEncounterRead = null) -> Array[CombatTacticalActio
 			if not bound:
 				bound = true
 				bindings = _bindings_of(read)
-			reason = _active_scheduler.unaffordable_action_reason(CombatEncounterScheduler.cost_key_of(info.category, info.action_id), bindings)
+			reason = _active_scheduler.unaffordable_action_reason(CombatEncounterScheduler.cost_key_of(info.category, info.action_id), bindings, info.action_id)
 		infos.append(CombatTacticalActionInfo.new(
 			info.action_id, info.category, info.target_rule, info.blocks_when_busy, reason,
 		))
@@ -605,15 +605,12 @@ func move_cost(action_id: StringName) -> int:
 
 
 ## The cost in beats of an order (CombatTacticalActionInfo), 0 for one that costs none (师娘彩蛋
-## 第二批 B1: the perform a busy opens on, 「回锋」, is played in a hand of that busy: none of the player's).
+## 第二批 B1: an order given in a busy, 「回锋」, is given in a hand of that busy; 师娘线修补二 甲:
+## 「寂识·止念」 too, and a perform that costs no hand, 「解缆」).
 func action_cost(info: CombatTacticalActionInfo) -> int:
 	var key: StringName = CombatEncounterScheduler.cost_key_of(info.category, info.action_id)
-	if key.is_empty():
+	if key.is_empty() or CombatEncounterScheduler.costs_no_hand(info.action_id):
 		return 0
-	if _active_scheduler != null and _active_encounter != null:
-		var opening: StringName = _active_scheduler.busy_opening(_session.encounter_combat_bindings(_active_encounter))
-		if not opening.is_empty() and key == CombatBeatRules.perform_key(opening):
-			return 0
 	return beat_rules().cost_of_action(key)
 
 

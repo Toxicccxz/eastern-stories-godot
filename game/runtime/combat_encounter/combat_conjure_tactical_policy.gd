@@ -11,10 +11,22 @@ func _init(function_id: StringName, no_magic: Callable) -> void:
 	super(StringName(PREFIX + String(function_id)), CombatTacticalRequest.Category.SPELL, CombatTacticalRequest.TargetRule.SELF)
 	_function_id = function_id
 	_no_magic = no_magic
+	# 师娘线修补二 甲: one conjured in a busy (「寂识·止念」) runs in it, not after.
+	var function: ConjureFunction = SpecialFunctions.conjure(function_id)
+	if function != null and not function.in_busy_of.is_empty():
+		_blocks_when_busy = false
+
+
+static func action_id_for(function_id: StringName) -> StringName:
+	return StringName(PREFIX + String(function_id))
 
 
 static func function_for(id: StringName) -> StringName:
 	return StringName(String(id).trim_prefix(PREFIX)) if String(id).begins_with(PREFIX) else &""
+
+
+func barred_for(actor_id: StringName) -> String:
+	return ConjureService.NO_MAGIC_LINE if _no_magic.is_valid() and bool(_no_magic.call(actor_id)) else ""
 
 
 func offered_to(state: CharacterState) -> bool:

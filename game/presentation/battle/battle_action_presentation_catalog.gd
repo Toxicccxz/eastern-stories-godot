@@ -62,10 +62,9 @@ func tooltip_for(action_id: StringName) -> String:
 		&"chillgaze":
 			# TRANSLATORS: hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
 			what = tr("用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）").format({"force": ChillgazeExertFunction.COST, "sen": ChillgazeExertFunction.SEN_COST})
-	if CombatConjureTacticalPolicy.function_for(action_id) == &"silent_sense":
-		what = tr("耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬").format({
-			"cost": SilentSenseConjure.ATMAN_COST, "rounds": SilentSenseConjure.ROUNDS,
-		})
+	var conjure: ConjureFunction = SpecialFunctions.conjure(CombatConjureTacticalPolicy.function_for(action_id))
+	if conjure != null and not conjure.hint(GameContent.catalog()).is_empty():
+		what = conjure.hint(GameContent.catalog())
 	var spell_id: StringName = CombatCastTacticalPolicy.function_for(action_id)
 	if spell_id == &"dun" and CombatCastTacticalPolicy.is_self(action_id):
 		# TRANSLATORS: hover of 施法「遁」 (dun.c at oneself): out of the fight to {region}{room} (雪亭镇城隍庙); {mana} mana; it can fail.

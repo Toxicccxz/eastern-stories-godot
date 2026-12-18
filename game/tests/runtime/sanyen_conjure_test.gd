@@ -79,6 +79,23 @@ func _test_data() -> void:
 	_check(SpecialFunctions.conjure(&"heart_sense").label == "心识神通" and SpecialFunctions.conjure(&"heart_sense").targets_other, "心识神通 works on another")
 	_check(SpecialFunctions.conjure(&"drift_sense").label == "游识神通" and not SpecialFunctions.conjure(&"drift_sense").targets_other, "游识神通 at oneself")
 	_check(SpecialFunctions.conjure(&"void_sense").label == "空识神通" and not SpecialFunctions.conjure(&"void_sense").targets_other, "空识神通 at oneself")
+	# 师娘线修补二 甲: 「寂识·止念」's two numbers are the skill's own (conjure_rules), each one it
+	# reads required, and its hover says them.
+	_check(skill.conjure_number(&"silent_sense", "atman") == 50 and skill.conjure_number(&"silent_sense", "beats") == 2 and skill.conjure_number(&"heart_sense", "atman") == 0, "止念: 50 灵力, two beats, the record's")
+	var tip: String = SpecialFunctions.conjure(&"silent_sense").hint(_catalog)
+	_check(tip.contains("耗 50 灵力") and tip.contains("少 2 拍") and tip.contains("不占拍") and tip.contains("每场一次"), "its hover says them: %s" % tip)
+	var record: Dictionary = {"id": "test-sense", "name": "测试神通", "kind": "specialized", "type": "knowledge", "enable": ["magic"], "legacy_source": "daemon/skill/test.c", "conjure": ["silent_sense"]}
+	for rules: Variant in [null, {"silent_sense": {"numbers": {"atman": 50}}}, {"silent_sense": {"numbers": {"atman": 50, "beats": -1}}}, {"heart_sense": {"numbers": {"atman": 1}}}]:
+		var errors: Array[String] = []
+		var given: Dictionary = record.duplicate()
+		if rules != null:
+			given["conjure_rules"] = rules
+		SkillDefinition.from_record(ContentRecordReader.new(given, "skills[0]", errors))
+		_check(not errors.is_empty(), "conjure_rules %s: refused" % [rules])
+	var whole: Array[String] = []
+	var full: Dictionary = record.duplicate()
+	full["conjure_rules"] = {"silent_sense": {"numbers": {"atman": 30, "beats": 1}}}
+	_check(SkillDefinition.from_record(ContentRecordReader.new(full, "skills[0]", whole)).conjure_number(&"silent_sense", "beats") == 1 and whole.is_empty(), "both numbers given: read (%s)" % [whole])
 	var state: CharacterState = _monk(0, 0)
 	_check(ConjureService.offered(state, _catalog) == [&"heart_sense", &"drift_sense", &"void_sense"], "enabled as 法术: all three offered")
 	state.skills.unmap_skill(&"magic")
@@ -105,36 +122,41 @@ func _test_silence() -> void:
 	context.target = foe
 	_check(not ConjureService.conjure(context, id, false), "self only")
 	context.target = me
-	_check(monk.recovery.atman.current == 150 and ConjureService.conjure(context, id, false), "one use")
-	_check(not ConjureService.conjure(context, id, false) and monk.recovery.atman.current == 100, "no stacking or extra cost")
-	me.busy.start_busy(1)
+	# 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): an answer to a hold — only in a busy an enemy
+	# left, once a fight, two beats of that busy.
+	_check(not policy.blocks_when_busy and SpecialFunctions.conjure(id).in_busy_of == ActionBusyState.BY_FOE and CombatEncounterScheduler.costs_no_hand(&"conjure.silent_sense"), "conjured in a busy an enemy left, no hand")
+	_check(not ConjureService.conjure(context, id, false) and monk.recovery.atman.current == 150 and context.fail_line.template.contains("没有人制住你"), "not held: refused, nothing spent")
+	me.busy.start_busy(2)
+	_check(not ConjureService.conjure(context, id, false) and me.busy.busy_value == 2 and monk.recovery.atman.current == 150, "a busy of their own doing: refused")
 	me.busy.advance()
-	me.relationship.finish_round()
-	_check(me.relationship.restraint_guard_rounds == 1, "own recovery leaves the ward up")
+	me.busy.advance()
 	var draws := Draws.new()
 	var attack := SpecialContext.new(foe, [me], draws.next, _catalog)
 	attack.target = me
 	foe.state.progression.combat_experience = 100
 	monk.progression.combat_experience = 0
-	_check(CounterattackPerform.new().perform(attack) and me.busy.busy_value == 1, "封 cut from two to one")
-	me.busy.advance()
-	attack.restrain(me, 2)
-	_check(me.busy.busy_value == 2, "only the first restraint shortened")
-	me.busy.advance()
-	me.busy.advance()
-	_check(ConjureService.conjure(context, id, false), "can renew after use")
-	me.relationship.finish_round()
-	me.relationship.finish_round()
-	attack.restrain(me, 1)
-	_check(me.busy.busy_value == 1, "two rounds expired")
-	me.busy.advance()
-	_check(ConjureService.conjure(context, id, false), "exact cost")
-	attack.restrain(me, 1)
-	_check(not me.busy.is_busy() and not ConjureService.conjure(context, id, false), "one becomes zero, no power left")
-	monk.recovery.atman.current = 50
-	ConjureService.conjure(context, id, false)
+	_check(CounterattackPerform.new().perform(attack) and me.busy.busy_value == 2 and me.busy.left_by == ActionBusyState.BY_FOE, "封 holds for its two, marked as an enemy's")
+	_check(SpecialFunctions.conjure(id).refusal(monk, me.relationship, _catalog).is_empty(), "held, 灵力 there, not yet used: it can be conjured")
+	_check(ConjureService.conjure(context, id, false) and monk.recovery.atman.current == 100 and not me.busy.is_busy() and me.busy.left_by.is_empty() and me.relationship.restraint_answered, "conjured: 50 灵力, the two beats gone, the opening spent")
+	_check(context.lines.back().template.contains("牵制脱开了"), "the line says the hold is off")
+	attack.restrain(me, 3)
+	_check(me.busy.busy_value == 3 and not ConjureService.conjure(context, id, false) and me.busy.busy_value == 3 and monk.recovery.atman.current == 100, "once a fight: a second hold stands, nothing spent")
+	_check(SpecialFunctions.conjure(id).refusal(monk, me.relationship, _catalog) == "这一场已起过一念", "and its button says so")
 	me.relationship.remove_opponent(foe.character_id)
-	_check(me.relationship.restraint_guard_rounds == 0, "does not carry to a new fight")
+	_check(not me.relationship.restraint_answered, "does not carry to a new fight")
+	# A new fight, a hold of three: one beat of it is left, and the line says so.
+	me.relationship.add_opponent(foe.character_id)
+	attack.restrain(me, 3)
+	_check(ConjureService.conjure(context, id, false) and me.busy.busy_value == 1 and monk.recovery.atman.current == 50, "three beats: one left")
+	_check(context.lines.back().template.contains("松了大半"), "the line says some of it is left")
+	me.relationship.remove_opponent(foe.character_id)
+	me.relationship.add_opponent(foe.character_id)
+	me.busy.advance()
+	monk.recovery.atman.current = 49
+	attack.restrain(me, 1)
+	_check(SpecialFunctions.conjure(id).refusal(monk, me.relationship, _catalog) == "灵力不够" and not ConjureService.conjure(context, id, false) and me.busy.busy_value == 1, "short of 灵力: refused, the hold stands")
+	me.busy.advance()
+	me.relationship.remove_opponent(foe.character_id)
 
 
 func _test_command() -> void:

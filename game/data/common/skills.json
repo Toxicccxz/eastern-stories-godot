@@ -1143,7 +1143,8 @@
 				"void_sense",
 				"silent_sense"
 			],
-			"conjure_marks": {"silent_sense": "学了寂识止念"}
+			"conjure_marks": {"silent_sense": "学了寂识止念"},
+			"conjure_rules": {"silent_sense": {"numbers": {"atman": 50, "beats": 2}}}
 		},
 		{
 			"id": "whip",
@@ -1452,7 +1453,8 @@
 						]
 					},
 					"numbers": {
-						"force": 10
+						"force": 10,
+						"ease": 1
 					}
 				},
 				"hiddenstroke": {
