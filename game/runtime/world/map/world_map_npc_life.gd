@@ -247,6 +247,7 @@ func player_left() -> void:
 	_map.npc_idle.clear()
 	# A scene cannot follow the player off the map.
 	end_scene()
+	_end_passing_moods()
 	# make_stage() tells and hands to the giver wherever they are (tell_object(), move(who)):
 	# leaving, the player hears the rest at once and gets the thing (DECISIONS 晚月庄 C).
 	finish_work(true)
@@ -674,6 +675,24 @@ func offers_for(npc: NpcRuntimeState) -> Array[NpcHooks.Offer]:
 	return offered
 
 
+## What was of the moment is over (NpcMood.passing; DECISIONS「小师弟」): the mood ends, and one
+## standing where the moment took it, in its own room, is on its own spot again.
+func _end_passing_moods() -> void:
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		var mood: NpcMood = npc.mood()
+		if mood == null or not mood.passing:
+			continue
+		npc.end_mood()
+		var spawn: NpcSpawnDefinition = GameContent.catalog().spawn(npc.spawn_id)
+		var marker: WorldSpawnMarker2D = _map.resolve_spawn_marker(npc.spawn_point_id)
+		var body: WorldCharacterBody2D = _map.npcs.runtime_body_for_character(npc.character_id)
+		if (
+			spawn != null and marker != null and body != null and npc.exists_in_map
+			and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE and npc.world_location().zone_id == spawn.zone_id
+		):
+			body.global_position = marker.global_position
+
+
 func offers(npc: NpcRuntimeState, offer: NpcHooks.Offer) -> bool:
 	if (
 		npc == null or offer == null or _player == null or not npc.exists_in_map
@@ -683,7 +702,8 @@ func offers(npc: NpcRuntimeState, offer: NpcHooks.Offer) -> bool:
 	):
 		return false
 	var mood: NpcMood = npc.mood()
-	if (offer.no_mood and mood != null) or (not offer.mood.is_empty() and (mood == null or mood.name != offer.mood)):
+	var mood_name: String = "" if mood == null else mood.name
+	if (not offer.not_mood.is_empty() and mood_name == offer.not_mood) or (not offer.mood.is_empty() and mood_name != offer.mood):
 		return false
 	var facts: ScriptedAct.Facts = _map.acts.facts(npc.world_location().zone_id)
 	facts.npc_zone = npc.world_location().zone_id

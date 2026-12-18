@@ -44,13 +44,6 @@ static func step_back_px() -> float:
 	return float(data().get("step_back_px", 30.0))
 
 
-## The map direction that runs across the screen (unit): one turned along it is seen from the side.
-static func profile() -> Vector2:
-	var raw: Variant = data().get("profile", [1, -1])
-	var across: Vector2 = Vector2(float(raw[0]), float(raw[1])) if raw is Array and (raw as Array).size() == 2 else Vector2(1, -1)
-	return across.normalized() if across != Vector2.ZERO else Vector2(1, -1).normalized()
-
-
 ## Pixels a stumble lurches (half a step).
 static func stumble_px() -> float:
 	return float(part("stumble").get("px", 16.0))

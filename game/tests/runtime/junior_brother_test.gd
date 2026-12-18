@@ -5,12 +5,14 @@ extends RefCounted
 ## - On stage by what the player has done, not by how often they came: the question heard, the
 ##   line come back with 封山剑法, still 封山's disciple. Then he runs up once and asks (师兄 / 师姐).
 ## - Two rows of his own on the interaction popup, each saying it is only a way of teaching: the
-##   line told, or a blow struck at the empty air — his arm left out (a mood of his own, saved with
-##   him) until E pushes him, at once, with no popup. Ignored, he is there the next time.
+##   line told, or a blow struck at the empty air — his arm left out (a mood of his own, the rule's;
+##   the picture only shows it) until E pushes him, at once, with no popup. Ignored, or left with his
+##   arm out, he is on his own spot the next time with both ways still there (a passing mood).
 ## - What was chosen is seen on the next visit: he recites the line to another pupil, or strikes at
 ##   the air in the corner; the one who asked is gone.
-## - With the scenes' actions shown: he walks up, strikes away from the player, stands so after the
-##   scene, and lurches half a step from the push.
+## - With the scenes' actions shown: he walks up, strikes across the screen away from the player
+##   (from either side the view looks from), stands so after the scene, and lurches half a step
+##   from the push.
 
 const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const MapPlaces := preload("res://tests/support/map_places.gd")
@@ -46,6 +48,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	await _test_pushed(tree)
 	await _test_told(tree)
 	await _test_shown(tree)
+	await _test_left(tree)
 	TestFeel.restore()
 	return {"assertions": assertions, "failures": failures}
 
@@ -60,15 +63,18 @@ func _test_data() -> void:
 	_check(boy.dealings().is_fight_deferred() and catalog.npc(RECITING).dealings().is_fight_deferred() and catalog.npc(DRILLING).dealings().is_fight_deferred(), "nobody fights a child of the school")
 	_check(hooks.scene_mark == CAME and hooks.calls.size() == 2 and hooks.calls.all(func(call: NpcHooks.Call) -> bool: return call.scene and call.act.not_mark == CAME), "he runs up once: a scene of his own")
 	_check(hooks.calls[0].act.not_gender == CharacterState.GENDER_FEMALE and hooks.calls[1].act.gender == CharacterState.GENDER_FEMALE, "师兄 to one, 师姐 to the other")
-	_check(hooks.calls.all(func(call: NpcHooks.Call) -> bool: return call.act.steps.size() == 3 and call.act.steps[2].line.text.contains("没有对错")), "the scene's last line says both ways are only ways of teaching")
+	_check(hooks.calls.all(func(call: NpcHooks.Call) -> bool: return call.act.steps.size() == 4 and call.act.steps[2].line.text.contains("没有对错")), "the scene's last line says both ways are only ways of teaching")
 	var labels: Array = hooks.offers.map(func(offer: NpcHooks.Offer) -> String: return offer.label)
 	_check(labels == [TELL, TRY, PUSH], "three rows of his own: %s" % [labels])
 	if hooks.offers.size() == 3:
-		_check(hooks.offers[0].no_mood and hooks.offers[1].no_mood and not hooks.offers[0].direct and not hooks.offers[1].direct, "the two ways of teaching, while he waits for an answer")
+		_check(hooks.offers[0].not_mood == "arm_out" and hooks.offers[1].not_mood == "arm_out" and not hooks.offers[0].direct and not hooks.offers[1].direct, "the two ways of teaching, while he waits for an answer")
 		_check(hooks.offers[0].hint.contains("没有对错") and hooks.offers[1].hint.contains("没有对错") and hooks.offers[0].hint.contains("没有奖赏") and hooks.offers[1].hint.contains("没有奖赏"), "each row says it is only a way of teaching")
 		_check(hooks.offers[2].direct and hooks.offers[2].mood == "arm_out" and hooks.offers.all(func(offer: NpcHooks.Offer) -> bool: return offer.act.scene), "the push is the one thing to do with a boy standing with his arm out; each is told as a scene")
 		_check(hooks.offers.all(func(offer: NpcHooks.Offer) -> bool: return not offer.act.steps.any(func(step: ScriptedAct.Step) -> bool: return step.kind in [ScriptedAct.Kind.GIVE, ScriptedAct.Kind.TITLE, ScriptedAct.Kind.DEED])), "nothing is given for either")
-	_check(hooks.moods.has("arm_out") and hooks.moods["arm_out"].pose == "punch" and not hooks.moods["arm_out"].lasting, "the arm stays out as a mood of his, until the room resets")
+	_check(hooks.moods.has("arm_out") and hooks.moods["arm_out"].pose == "punch" and hooks.moods["arm_out"].passing, "the arm stays out as a mood of his, until the player has left the school")
+	_check(hooks.moods.has("asking") and hooks.moods["asking"].passing and hooks.calls.all(func(call: NpcHooks.Call) -> bool: return call.act.steps.any(func(step: ScriptedAct.Step) -> bool: return step.kind == ScriptedAct.Kind.NPC_MOOD)), "and so does his standing by the player for an answer")
+	var answers: Array[NpcInquiryRule] = boy.talk().inquiry_rules("那一问")
+	_check(answers.size() == 3 and answers[0].asker_marks == [TOLD] and answers[1].asker_marks == [PUSHED] and answers[2].asker_marks.is_empty(), "asked about the question, he answers by what he has been taught since")
 	_check(hooks.moods.has("reciting") and hooks.moods["reciting"].lasting and hooks.moods.has("pondering") and hooks.moods["pondering"].lasting, "what he does for the rest of the visit stays")
 	_check(NpcMood.POSES.all(func(pose: String) -> bool: return Person.STAGED.has(pose)) and Person.STAGED.has("stumble"), "each pose a mood may hold is one the figure has; the stumble too")
 	for word: StringName in [&"punch", &"push", &"stumble"]:
@@ -152,9 +158,15 @@ func _test_pushed(tree: SceneTree) -> void:
 	thing = hud.nearby.find(boy.character_id)
 	var direct: InteractionOption = hud.nearby.direct(thing)
 	_check(direct != null and direct.label == PUSH and _rows(hud, map, thing).has(PUSH) and not _rows(hud, map, thing).has(TELL) and not _rows(hud, map, thing).has(TRY), "E on him pushes at once; the popup has that row and not the other two: %s" % [_rows(hud, map, thing)])
-	# The room resets before the push: his arm comes down, the two ways are there again.
-	boy.end_mood(true) # TEST-ONLY: the room's reset
-	_check(map.staging.pose(boy.character_id) == &"" and hud.nearby.direct(hud.nearby.find(boy.character_id)) == null and _rows(hud, map, hud.nearby.find(boy.character_id)).slice(0, 2) == [TELL, TRY], "left standing until the room resets, he puts his arm down and waits as before")
+	# Left standing so: out of the school and in again, his arm is down and the two ways are there.
+	map = await _come_back(tree, session)
+	boy = map.npcs.first_npc_in_zone(BOY, YARD)
+	_check(boy != null and boy.mood() == null and map.staging.pose(boy.character_id) == &"" and state.marks.get(PUSHED, 0) == 0, "left with his arm out, he has put it down by the next visit")
+	if boy == null:
+		session.free()
+		return
+	await _stand_by(tree, map, boy)
+	_check(hud.nearby.direct(hud.nearby.find(boy.character_id)) == null and _rows(hud, map, hud.nearby.find(boy.character_id)).slice(0, 2) == [TELL, TRY], "and waits as before: %s" % [_rows(hud, map, hud.nearby.find(boy.character_id))])
 	_row(hud, map, hud.nearby.find(boy.character_id), TRY).action.call()
 	await _settle(tree)
 	# The push, by E.
@@ -263,9 +275,9 @@ func _test_shown(tree: SceneTree) -> void:
 		if line.contains("一拳打了出去"):
 			map.staging.advance(SceneStage.seconds(&"punch") * 0.6)
 			_check(map.staging.pose(id) == &"punch" and map.staging.pose_amount(id) > 0.9, "the blow goes out on its line: %s %.2f" % [map.staging.pose(id), map.staging.pose_amount(id)])
-			_check(absf(body.facing.normalized().dot(SceneStage.profile())) > 0.99 and body.facing.dot(me.global_position - body.global_position) <= 0.0, "at the empty air: across the screen, not at the player (%s)" % body.facing))
+			_check(absf(body.facing.normalized().dot(me.movement_basis.x.normalized())) > 0.99 and body.facing.dot(me.global_position - body.global_position) <= 0.0, "at the empty air: across the screen, not at the player (%s)" % body.facing))
 	_check(pages.size() == 3 and not map.scene_running() and not session.scene_held(), "three lines and the player is free: %s" % [pages])
-	_check(map.staging.pose(id) == &"punch" and map.staging.pose_amount(id) == 1.0 and map.staging.shows() and absf(body.facing.normalized().dot(SceneStage.profile())) > 0.99, "the scene over, his arm is still out, the way he struck")
+	_check(map.staging.pose(id) == &"punch" and map.staging.pose_amount(id) == 1.0 and map.staging.shows() and absf(body.facing.normalized().dot(me.movement_basis.x.normalized())) > 0.99, "the scene over, his arm is still out, the way he struck")
 	var stood: Vector2 = body.global_position
 	map.npc_idle.advance(5.0)
 	await _settle(tree)
@@ -288,6 +300,70 @@ func _test_shown(tree: SceneTree) -> void:
 	pages = await _read_through(tree, map, box)
 	_check(pages.size() == 4 and pages[2].contains("人还在往前走") and not map.scene_running() and state.marks.get(PUSHED, 0) == 1, "four lines; he says it himself: %s" % [pages])
 	_check(map.staging.pose(id) == &"" and map.staging.pose(player_id) == &"" and body.global_position.distance_to(stood + lurched) < 1.0, "the scene over, he stands where he came to, arms down")
+	TestFeel.restore()
+	session.free()
+	await _settle(tree)
+
+
+## With the shipped feel: left without an answer, then left with his arm out. Each time he is on his
+## own spot at the next visit; and from the view's other side the blow still goes across the screen.
+func _test_left(tree: SceneTree) -> void:
+	var session: WorldSessionController = await _session(tree, CharacterState.GENDER_MALE)
+	var state: CharacterState = session.player_runtime().state
+	var hud: SharedGameplayUI = session.shared_ui()
+	var box: WorldDialogueBox = hud.dialogue_box
+	_ready_for_him(state)
+	TestFeel.use()
+	var map: WorldMapController = MapPlaces.enter(session, YARD, GATE)
+	await _settle(tree)
+	var boy: NpcRuntimeState = map.npcs.first_npc_in_zone(BOY, YARD)
+	if boy == null:
+		_check(false, "he is in the yard (left)")
+		TestFeel.restore()
+		session.free()
+		return
+	var spot: Vector2 = map.resolve_spawn_marker(boy.spawn_point_id).global_position
+	session.advance_npc_heartbeat(1.5)
+	await _settle(tree)
+	await _read_through(tree, map, box)
+	var body: WorldCharacterBody2D = map.npcs.runtime_body_for_character(boy.character_id)
+	_check(boy.mood() != null and boy.mood().name == "asking" and body.global_position.distance_to(spot) > 64.0, "he stands by the player for an answer, %.0f px from his spot" % body.global_position.distance_to(spot))
+	# No answer: the player goes.
+	map = await _come_back(tree, session)
+	boy = map.npcs.first_npc_in_zone(BOY, YARD)
+	body = null if boy == null else map.npcs.runtime_body_for_character(boy.character_id)
+	_check(body != null and boy.mood() == null and body.global_position.distance_to(spot) < 1.0, "unanswered, he is back on his own spot at the next visit (not left standing at the gate)")
+	if body == null:
+		TestFeel.restore()
+		session.free()
+		return
+	session.advance_npc_heartbeat(3.0)
+	await _settle(tree)
+	_check(not map.scene_running() and not box.is_open(), "and does not run up a second time")
+	# The view looks from its other side: the blow goes across that screen.
+	await _stand_by(tree, map, boy)
+	var me: WorldCharacterBody2D = map.runtime_player_body()
+	var right: Vector2 = me.movement_basis.x.normalized()
+	var view: Node = map.get_node_or_null("MapView")
+	if view != null and view.has_method("set_view_side"):
+		view.call("set_view_side", true, true)
+		await _settle(tree)
+	var across: Vector2 = me.movement_basis.x.normalized()
+	_check(view == null or absf(across.dot(right)) < 0.1, "the other side's screen runs the other way on the map: %s, %s" % [right, across])
+	_row(hud, map, hud.nearby.find(boy.character_id), TRY).action.call()
+	await _settle(tree)
+	await _read_through(tree, map, box)
+	_check(boy.mood() != null and boy.mood().name == "arm_out" and absf(body.facing.normalized().dot(across)) > 0.99 and body.facing.dot(me.global_position - body.global_position) <= 0.0, "from the other side too he strikes across the screen, away from the player: %s" % body.facing)
+	if view != null and view.has_method("set_view_side"):
+		view.call("set_view_side", false, true)
+	# Left with his arm out.
+	map = await _come_back(tree, session)
+	boy = map.npcs.first_npc_in_zone(BOY, YARD)
+	body = null if boy == null else map.npcs.runtime_body_for_character(boy.character_id)
+	_check(body != null and boy.mood() == null and map.staging.pose(boy.character_id) == &"" and body.global_position.distance_to(spot) < 1.0, "left with his arm out, he is on his spot with it down (%s; %.0f px)" % ["" if boy == null or boy.mood() == null else boy.mood().name, -1.0 if body == null else body.global_position.distance_to(spot)])
+	if body != null:
+		await _stand_by(tree, map, boy)
+		_check(_rows(hud, map, hud.nearby.find(boy.character_id)).slice(0, 2) == [TELL, TRY] and state.marks.get(TOLD, 0) == 0 and state.marks.get(PUSHED, 0) == 0, "and both ways are there still")
 	TestFeel.restore()
 	session.free()
 	await _settle(tree)

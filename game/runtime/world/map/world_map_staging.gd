@@ -707,9 +707,9 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 	if _held.get(id, &"") in [POSE_REACH, POSE_SHIVER, POSE_PUNCH]:
 		_held.erase(id)
 	# One body moves by one action at a time: what moved it until now is at its end first.
-	if action.act in [&"walk", &"enter", &"exit", &"step_back"]:
+	if action.act in [&"walk", &"enter", &"exit", &"step_back", &"stumble"]:
 		for moving: Run in _runs.duplicate():
-			if moving.id == id and (moving.walks or moving.act == &"step_back") and _runs.has(moving):
+			if moving.id == id and (moving.walks or moving.act in [&"step_back", &"stumble"]) and _runs.has(moving):
 				_end_run(moving, true)
 		body = _body(id)
 		if body == null or (id != _player_id() and _map.npcs.find_resident_npc(id) != null and not _map.npcs.find_resident_npc(id).exists_in_map):
@@ -730,10 +730,14 @@ func _start(action: SceneCue.Action, id: StringName, bound: Bound) -> Run:
 			if place.is_finite():
 				body.face_toward(place)
 		&"punch":
-			# No place given: the empty air is across the screen (seen from the side), on the side
-			# the player does not stand on.
+			# No place given: the empty air is across the screen (seen from the side: at the camera a
+			# blow is foreshortened to nothing), on the side the player does not stand on. The map
+			# direction of the screen's right is the one the player's own steps go by, whichever
+			# side the view looks from.
 			if not place.is_finite() and not arm_out:
-				var across: Vector2 = SceneStage.profile()
+				var across: Vector2 = Vector2.RIGHT if _map.player_body == null else _map.player_body.movement_basis.x.normalized()
+				if across == Vector2.ZERO:
+					across = Vector2.RIGHT
 				if id != _player_id() and _map.player_body != null and across.dot(body.global_position - _map.player_body.global_position) < 0.0:
 					across = -across
 				place = body.global_position + across * 64.0

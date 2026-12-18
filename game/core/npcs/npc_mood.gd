@@ -16,7 +16,9 @@ extends RefCounted
 ## record stays as it is for every other meeting; the mood's end puts the record's back.
 ## Native (练功 五; DECISIONS「小师弟」): a mood may hold a `pose` (POSES): the NPC stands in it for as
 ## long as the mood lasts and its idle life leaves it be (a boy told to strike the empty air, his arm
-## still out); it ends with the mood (the room's reset, or the next mood put on).
+## still out); it ends with the mood. And a mood may be `passing`: of the moment the player is there
+## for. Once they have left the map it is over and the NPC is on its own spot again
+## (WorldMapNpcLife.player_left()): the story's own people have no room reset to end theirs.
 
 ## The NPC flag that holds a mood: mood/<name> (an object variable, saved with it).
 const FLAG_PREFIX: String = "mood/"
@@ -41,6 +43,8 @@ var combat_exp: int = -1
 var skills: Dictionary[String, int] = {}
 ## The pose it stands in meanwhile (POSES); "" none.
 var pose: String = ""
+## It ends as the player leaves the map.
+var passing: bool = false
 
 
 func flag() -> StringName:
@@ -53,7 +57,7 @@ func has_combat_chat() -> bool:
 
 
 ## {title?, nickname?, applies?: {key: n}, flags?: [flag], chat_chance?, chat_msg?,
-## combat_chat_chance?, combat_chat_msg?, carry?: [item], lasting?, combat_exp?, skills?: {skill: n}, pose?}
+## combat_chat_chance?, combat_chat_msg?, carry?: [item], lasting?, combat_exp?, skills?: {skill: n}, pose?, passing?}
 ## (chat_msg as the NPC record's).
 static func from_record(mood_name: String, reader: ContentRecordReader) -> NpcMood:
 	var mood := NpcMood.new()
@@ -71,6 +75,9 @@ static func from_record(mood_name: String, reader: ContentRecordReader) -> NpcMo
 	mood.pose = reader.text("pose")
 	if not mood.pose.is_empty() and not POSES.has(mood.pose):
 		reader.fail("pose", "expected one of %s" % [POSES])
+	mood.passing = reader.boolean("passing", false)
+	if mood.passing and mood.lasting:
+		reader.fail("passing", "a mood is passing or lasting")
 	if reader.has("chat_chance") != reader.has("chat_msg"):
 		reader.fail("chat_chance", "chat_chance and chat_msg come together")
 	if reader.has("combat_chat_chance") != reader.has("combat_chat_msg"):
@@ -82,6 +89,6 @@ static func from_record(mood_name: String, reader: ContentRecordReader) -> NpcMo
 		var combat_entries: Array = NpcContentRecords.chat_entries(reader, "combat_chat_msg", true) if reader.has("combat_chat_msg") else []
 		mood.talk = NpcTalk.new({}, chance, entries, [], {}, combat_chance, combat_entries)
 	reader.finish()
-	if mood_name.is_empty() or (mood.title.is_empty() and mood.nickname.is_empty() and mood.applies.is_empty() and mood.flags.is_empty() and mood.talk == null and mood.carry.is_empty() and mood.combat_exp < 0 and mood.skills.is_empty() and mood.pose.is_empty()):
+	if mood_name.is_empty() or (mood.title.is_empty() and mood.nickname.is_empty() and mood.applies.is_empty() and mood.flags.is_empty() and mood.talk == null and mood.carry.is_empty() and mood.combat_exp < 0 and mood.skills.is_empty() and mood.pose.is_empty() and not mood.passing):
 		reader.fail("", "a mood changes something")
 	return mood

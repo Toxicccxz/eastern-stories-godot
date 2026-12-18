@@ -146,7 +146,7 @@ var kept_when: JournalEntryDefinition = null
 ## read in the dialogue box, as a room's own scene is). `direct` true: while it is offered, E / A
 ## on the NPC does it at once and the prompt over the NPC reads its label (a boy standing with
 ## his arm out is pushed, not asked what to do with him). `mood`: only while the NPC is in that
-## mood of its own; `no_mood` true: only while it is in none.
+## mood of its own; `not_mood`: only while it is not in that one.
 var offers: Array[Offer] = []
 
 
@@ -156,7 +156,7 @@ class Offer:
 	var hint: String = ""
 	var direct: bool = false
 	var mood: String = ""
-	var no_mood: bool = false
+	var not_mood: String = ""
 	var act: ScriptedAct
 
 
@@ -265,7 +265,7 @@ const FIGHT_CHANT_APPLIES: Array[String] = ["attack", "defense", "damage", "armo
 ## `defeated_enemy` {line, color?} (each line as say() prints it, the NPC's name in it), `chant` {stages: [{after, say, line?, combat_exp?}],
 ## repeat_after}, `fight_chant` {every, stages: [{say, line?, applies?, mark?, mark_lapses_at?, ends_spar?}]}, `ghost` true, `die_carries` {item, master?}, `die_marks_killer` a mark, `die_marks` a mark, `spar_won_mark` a mark, `calls`
 ## [{after, ...ScriptedAct}], `calls_hold` true, `moods` {name: NpcMood}, `attack_ask` with `attack_choice` and
-## `follows_every_way` true, `trials` [NpcTrial], `offers` [{label, hint?, direct?, mood?, no_mood?, ...ScriptedAct}]; null when it has none of them.
+## `follows_every_way` true, `trials` [NpcTrial], `offers` [{label, hint?, direct?, mood?, not_mood?, ...ScriptedAct}]; null when it has none of them.
 static func from_record(reader: ContentRecordReader) -> NpcHooks:
 	var hooks := NpcHooks.new()
 	var found: bool = false
@@ -404,9 +404,9 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 		offer.hint = record.text("hint")
 		offer.direct = record.boolean("direct", false)
 		offer.mood = record.text("mood")
-		offer.no_mood = record.boolean("no_mood", false)
-		if offer.no_mood and not offer.mood.is_empty():
-			record.fail("no_mood", "a row is for one mood or for none")
+		offer.not_mood = record.text("not_mood")
+		if not offer.not_mood.is_empty() and not offer.mood.is_empty():
+			record.fail("not_mood", "a row is for one mood or for every other")
 		offer.act = ScriptedAct.from_record(record)
 		hooks.offers.append(offer)
 	if reader.has("calls_hold"):

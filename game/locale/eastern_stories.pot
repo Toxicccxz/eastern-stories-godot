@@ -93988,7 +93988,19 @@ msgstr ""
 msgid "那一问"
 msgstr ""
 
-#. native.npc.junior_brother inquiry.那一问
+#. native.npc.junior_brother inquiry.那一问.rules.say
+#. native.npc.junior_brother_reciting inquiry.那一问
+#: data/native/npcs.json
+msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
+msgstr ""
+
+#. native.npc.junior_brother inquiry.那一问.rules.say
+#. native.npc.junior_brother_drilling inquiry.那一问
+#: data/native/npcs.json
+msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
+msgstr ""
+
+#. native.npc.junior_brother inquiry.那一问.rules.say
 #: data/native/npcs.json
 msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
 msgstr ""
@@ -94153,11 +94165,6 @@ msgid ""
 "小师弟背完一遍，自己点了点头，又从头背起。\n"
 msgstr ""
 
-#. native.npc.junior_brother_reciting inquiry.那一问
-#: data/native/npcs.json
-msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
-msgstr ""
-
 #. native.npc.junior_brother_drilling long
 #: data/native/npcs.json
 msgid ""
@@ -94180,11 +94187,6 @@ msgstr ""
 #: data/native/npcs.json
 msgid ""
 "小师弟小声说：人还在往前走……\n"
-msgstr ""
-
-#. native.npc.junior_brother_drilling inquiry.那一问
-#: data/native/npcs.json
-msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr ""
 
 #. native:choyin/leaf_rice name
