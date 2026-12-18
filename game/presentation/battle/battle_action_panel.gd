@@ -43,6 +43,19 @@ var _actions: HBoxContainer
 var action_buttons: Dictionary[StringName, Button] = {}
 var exert_menu: MenuButton
 var _exert_ids: Array[StringName] = []
+## 逃跑 and 投降 behind one button (「…」) at the row's end while the orders are too long for
+## their room (a long language's performs), and the exerts with them while that is not enough:
+## the row never takes a smaller face and never scrolls (DECISIONS「小屏战斗排法」). Their own
+## buttons stay in `action_buttons` and 运功's list stays its own, not shown.
+var fold_menu: MenuButton
+## 逃跑 and 投降 as offered; what the list holds now, in its order; how far the row is folded
+## (0 not, 1 逃跑 and 投降, 2 the exerts too).
+var _fold_ids: Array[StringName] = []
+var _fold_items: Array[StringName] = []
+var _folded: int = 0
+## Where a move's card may stand (global; the controller's: between the two side panels, so
+## both 气 and his 起手 stay in sight). Unset: over the panel's own width.
+var card_room: Callable
 var _shown_ids: Array[StringName] = []
 ## The actions that cannot run now (CombatTacticalActionInfo.unavailable_reason).
 var _unavailable: Dictionary[StringName, String] = {}
@@ -108,9 +121,19 @@ var prompt: ConfirmPrompt
 var _asking_id: StringName = &""
 var _rows: HBoxContainer
 var _orders: HBoxContainer
-## On a short screen (ApplicationShellLayout.SHORT_HEIGHT) the panel closes up: lower,
-## narrower buttons.
+## On a short screen (ApplicationShellLayout.SHORT_HEIGHT) the panel closes up (DECISIONS「小屏
+## 战斗排法」): everything stays at the pixel face's own size and the panel shows less instead —
+## the moves in two rows of wide one-line plaques, a price as gold lozenges, no counter ring,
+## and a move's card (BattleMoveCard) over the panel while it is pointed at.
 var _compact: bool = false
+## 招式签: what a move is, shown over the panel while it is pointed at on a short screen.
+var card: BattleMoveCard
+## The stance column's heading; a move's hover as the full layout's tooltip and the card's text.
+var _posture: Label
+var _slip_paper: StyleBox
+var _board: StyleBox
+var _low_board: StyleBox
+var _move_notes: Dictionary[StringName, String] = {}
 ## The strip's sentence: the projection last shown, the move or action pointed at, what the
 ## last beat came to, and what the panel last saw of the round (to tell a new beat).
 var _projection: BattlePresentationProjection
@@ -133,11 +156,20 @@ var _strip_shown: bool = false
 ## 像素界面: the move button (two lines of the pixel face), an order's (48 high); on a short
 ## screen lower and narrower.
 const MOVE_SIZE := Vector2(96, 52)
-const COMPACT_MOVE_SIZE := Vector2(78, 40)
+const COMPACT_MOVE_SIZE := Vector2(96, 26)
+## Closed up, a tag's moves stand in this many rows (two moves a tag: one over the other).
+const COMPACT_MOVE_ROWS: int = 2
+const MOVE_ROW_GAP: int = 3
+const HEAD_HEIGHT: float = 20.0
 const ACTION_SIZE := Vector2(64, 48)
-const COMPACT_ACTION_HEIGHT: float = 36.0
-const COMPACT_STANCE_HEIGHT: float = 28.0
+const COMPACT_ACTION_HEIGHT: float = 30.0
 const COMPACT_STANCE_WIDTH: float = 44.0
+## A price as lozenges at a button's right edge (closed up): the meta that holds the count, and
+## the room they take.
+const PIPS: StringName = &"cost_pips"
+## What the closed-up board gives back of its inner margins, over and under.
+const LOW_BOARD_TRIM := Vector2(5, 3)
+const PIP_ROOM: float = 9.0
 const STANCE_SIZE := Vector2(64, 40)
 const COLUMN_GAP: int = 9
 const COMPACT_COLUMN_GAP: int = 6
@@ -151,7 +183,12 @@ const COLUMNS: Array[StringName] = [CombatMoveTags.QUICK, CombatMoveTags.HEAVY, 
 
 func _ready() -> void:
 	# Use the shell's worn ebony, with the original insets for the stage and focus walk.
-	add_theme_stylebox_override("panel", GameTheme.shared().get_stylebox("panel", &"PanelContainer"))
+	_board = GameTheme.shared().get_stylebox("panel", &"PanelContainer")
+	# Closed up the same board with less wood over and under its rows.
+	_low_board = _board.duplicate()
+	_low_board.content_margin_top = _board.get_content_margin(SIDE_TOP) - LOW_BOARD_TRIM.x
+	_low_board.content_margin_bottom = _board.get_content_margin(SIDE_BOTTOM) - LOW_BOARD_TRIM.y
+	add_theme_stylebox_override("panel", _board)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	add_child(column)
@@ -165,13 +202,13 @@ func _ready() -> void:
 	stance_column.alignment = BoxContainer.ALIGNMENT_END
 	stance_column.visible = false
 	_rows.add_child(stance_column)
-	var posture := Label.new()
+	_posture = Label.new()
 	# TRANSLATORS: the fighter's physical stance. Changing it costs beats.
-	posture.text = "姿态"
-	posture.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	posture.add_theme_font_size_override("font_size", SMALL_SIZE)
-	posture.add_theme_color_override("font_color", UiPalette.BUTTON_GOLD)
-	stance_column.add_child(posture)
+	_posture.text = "姿态"
+	_posture.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_posture.add_theme_font_size_override("font_size", SMALL_SIZE)
+	_posture.add_theme_color_override("font_color", UiPalette.BUTTON_GOLD)
+	stance_column.add_child(_posture)
 	for value: int in [CombatStance.Value.ATTACK, CombatStance.Value.GUARD, CombatStance.Value.EVADE]:
 		var button := Button.new()
 		button.name = "Stance%s" % CombatStance.STORAGE[value].capitalize()
@@ -269,6 +306,17 @@ func _ready() -> void:
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
 	_add_cost_label(exert_menu)
 	BattleMovePlaque.dress_plain(exert_menu)
+	fold_menu = MenuButton.new()
+	fold_menu.name = "Fold"
+	fold_menu.text = "…"
+	fold_menu.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	fold_menu.flat = false
+	fold_menu.switch_on_hover = false
+	fold_menu.focus_mode = Control.FOCUS_ALL
+	fold_menu.visible = false
+	fold_menu.get_popup().id_pressed.connect(_fold_chosen)
+	_add_cost_label(fold_menu)
+	BattleMovePlaque.dress_plain(fold_menu)
 	hold_button = Button.new()
 	hold_button.name = "HoldBlade"
 	# TRANSLATORS: the battle panel's button of 鬼笠刀法 (蓄): hold the blade this move, strike nothing, and have one more move next round.
@@ -339,8 +387,7 @@ func _ready() -> void:
 	BattleMovePlaque.dress_plain(manual_button, UiPalette.PATINA)
 	status_row.add_child(manual_button)
 	_build_slip()
-	orders_scroll.resized.connect(_fit_action_words)
-	_orders.minimum_size_changed.connect(_fit_action_words)
+	orders_scroll.resized.connect(_fit_fold)
 	_empty = Label.new()
 	_empty.text = "现在没有可用的操作。"
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -361,6 +408,10 @@ func _ready() -> void:
 	# The stamp's knock as the plaque strikes its slot.
 	beat_fill.landed.connect(func() -> void: BattleSounds.cue(BattleSounds.SEAL, STAMP_PITCH, STAMP_DB))
 	add_child(beat_fill)
+	card = BattleMoveCard.new()
+	card.name = "MoveCard"
+	card.z_index = 5
+	add_child(card)
 
 
 ## The matchup and the main seal share a leaf of the game's worn paper. On a narrow
@@ -369,7 +420,8 @@ func _build_slip() -> void:
 	var sheet := PanelContainer.new()
 	sheet.name = "Tactics"
 	var paper := UiBlocks.spec(UiBlocks.Kind.PAPER, UiPalette.PAPER, UiPalette.PAPER_SIDE, 80, 58, 7, 2, 71)
-	sheet.add_theme_stylebox_override("panel", UiBlocks.material(paper, Vector4(8, 6, 8, 9)))
+	_slip_paper = UiBlocks.material(paper, Vector4(8, 6, 8, 9))
+	sheet.add_theme_stylebox_override("panel", _slip_paper)
 	sheet.visible = false
 	_rows.add_child(sheet)
 	_slip = BoxContainer.new()
@@ -395,16 +447,23 @@ func _build_slip() -> void:
 func _fit_slip() -> void:
 	_slip.vertical = _compact or size.x < 1200.0
 	ring.set_compact(_compact)
-	flow_button.custom_minimum_size = Vector2(86, 48) if _compact else (Vector2(128, 54) if _slip.vertical else Vector2(100, 88))
+	# Closed up there is no ring: the seal stands alone on the panel's own wood, no leaf under it.
+	var sheet := _slip.get_parent() as PanelContainer
+	if _compact:
+		sheet.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		sheet.add_theme_stylebox_override("panel", _slip_paper)
 	_fit_flow_text()
 
 
+## The seal is as wide as its word needs at the pixel face's own size (never a smaller face).
 func _fit_flow_text() -> void:
 	var font: Font = GameTheme.pixel_font()
-	var room: float = flow_button.custom_minimum_size.x - 32.0
-	var px: int = GameTheme.BODY_SIZE if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x <= room else SMALL_SIZE
+	var least: Vector2 = Vector2(86, 64) if _compact else (Vector2(128, 54) if _slip.vertical else Vector2(100, 88))
+	var wide: float = font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
+	flow_button.custom_minimum_size = Vector2(maxf(least.x, ceilf(wide) + 32.0), least.y)
 	flow_button.add_theme_font_override("font", font)
-	flow_button.add_theme_font_size_override("font_size", px)
+	flow_button.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	flow_button.add_theme_color_override("font_color", UiPalette.BUTTON_LIT)
 	flow_button.add_theme_color_override("font_outline_color", UiPalette.LACQUER_SIDE)
 	flow_button.add_theme_constant_override("outline_size", 2)
@@ -454,21 +513,26 @@ func press_number(index: int) -> bool:
 
 func _notification(what: int) -> void:
 	# The 运功 menu is out of the tree while no exert is offered: it goes with the panel.
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(exert_menu) and exert_menu.get_parent() == null:
-		exert_menu.free()
+	if what == NOTIFICATION_PREDELETE:
+		for menu: MenuButton in [exert_menu, fold_menu]:
+			if is_instance_valid(menu) and menu.get_parent() == null:
+				menu.free()
+	# The move's card stands free of the panel's layout: it goes when the panel is hidden.
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_instance_valid(card) and not is_visible_in_tree():
+		card.put_away()
 
 
-## A short screen: the panel closes up — the rows lower, the moves narrower with a smaller
-## sub line, the ring smaller, the stances at the head of the orders' row (a 16:9 desktop at
-## 150% is 853 wide), and 取消 / 加力 / 改为自动 moved up to the strip's end (what waits is the
-## strip's cursor then); back to the full layout with false.
+## A short screen: the panel closes up — the moves in two rows of low one-line plaques (a
+## tag's two one over the other, so each is wide enough for its name), the orders one line high
+## with their price as lozenges, no counter ring (the move's card says it), and 取消 / 加力 /
+## 改为自动 moved up to the strip's end (what waits is the strip's cursor then); the stances keep
+## their column. Back to the full layout with false.
 func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
-	var move_size: Vector2 = COMPACT_MOVE_SIZE if on else MOVE_SIZE
+	add_theme_stylebox_override("panel", _low_board if on else _board)
 	var action_height: float = COMPACT_ACTION_HEIGHT if on else ACTION_SIZE.y
-	(_moves.get_parent() as Control).custom_minimum_size.y = move_size.y + (16 if on else 22)
 	(_orders.get_parent() as Control).custom_minimum_size.y = action_height
 	# The rows' scrollbars take 8 units each: closed up they scroll without one (the wheel,
 	# the focus).
@@ -479,42 +543,85 @@ func set_compact(on: bool) -> void:
 	var strip_height: float = (BattleBeatChips.COMPACT_CHIP.y if on else BattleBeatChips.CHIP.y) + BattleBeatChips.PAD.y * 2
 	_left_word.custom_minimum_size.y = strip_height
 	strip_text.custom_minimum_size.y = strip_height
-	for label: Label in [_left_word, strip_text]:
-		label.add_theme_font_size_override("font_size", SMALL_SIZE if on else GameTheme.text_size(18))
-	decision_area.add_theme_constant_override("separation", 2 if on else 4)
-	var stance_from: Node = stance_column if on else _orders
-	var stance_to: Node = _orders if on else stance_column
-	var at: int = 0
+	# One line closed up: the move's card carries what a second line would.
+	strip_text.max_lines_visible = 1 if on else 2
+	strip_text.autowrap_mode = TextServer.AUTOWRAP_OFF if on else TextServer.AUTOWRAP_WORD_SMART
+	_posture.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE if on else SMALL_SIZE)
+	# Closed up every gap is MOVE_ROW_GAP, so the stance column's heading and buttons stand level
+	# with the heads, the two rows of moves and the orders beside them.
+	decision_area.add_theme_constant_override("separation", MOVE_ROW_GAP if on else 4)
+	stance_column.add_theme_constant_override("separation", MOVE_ROW_GAP if on else 4)
+	_posture.custom_minimum_size.y = HEAD_HEIGHT if on else 0.0
+	_posture.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var level: Array[float] = [COMPACT_MOVE_SIZE.y, COMPACT_MOVE_SIZE.y, COMPACT_ACTION_HEIGHT]
+	var row: int = 0
 	for value: int in [CombatStance.Value.ATTACK, CombatStance.Value.GUARD, CombatStance.Value.EVADE]:
 		var button: Button = stance_buttons[value]
-		button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_STANCE_HEIGHT) if on else STANCE_SIZE
+		button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, level[row]) if on else STANCE_SIZE
+		row += 1
 		_fit_order_button(button)
-		if button.get_parent() == stance_from:
-			stance_from.remove_child(button)
-			stance_to.add_child(button)
-			stance_to.move_child(button, at)
-		at += 1
 	if _projection != null:
 		_present_stances(_projection)
 	for id: StringName in move_buttons:
 		_fit_move_button(move_buttons[id])
+		move_buttons[id].tooltip_text = "" if on else _move_notes.get(id, "")
 	_moves.add_theme_constant_override("separation", COMPACT_COLUMN_GAP if on else COLUMN_GAP)
-	_orders.add_theme_constant_override("separation", 3 if on else 8)
-	_actions.add_theme_constant_override("separation", 3 if on else 8)
+	_orders.add_theme_constant_override("separation", 4 if on else 8)
+	_actions.add_theme_constant_override("separation", 4 if on else 8)
 	for column: Node in _moves.get_children():
-		(column.get_node("Buttons") as BoxContainer).add_theme_constant_override("separation", 3 if on else 5)
-		(column.get_node("Head") as Control).custom_minimum_size.y = 14.0 if on else 20.0
+		_fit_column(column as Control)
+	_fit_move_rows()
+	if not on:
+		card.put_away()
 	for child: Node in _actions.get_children():
 		if child is Button:
 			(child as Button).custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH if on else ACTION_SIZE.x, action_height)
 			_fit_order_button(child as Button)
 	for button: Button in [yield_button, hold_button]:
 		button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH if on else ACTION_SIZE.x, action_height)
-	for button: Button in [hold_button, yield_button, exert_menu, _cancel, manual_button, enforce_button]:
+	for button: Button in [hold_button, yield_button, exert_menu, fold_menu, _cancel, manual_button, enforce_button]:
 		_fit_order_button(button)
 	_place_status()
 	for button: Button in [_cancel, manual_button, enforce_button]:
 		button.custom_minimum_size.y = 28.0 if on else 36.0
+	_fit_fold()
+	_wire_focus()
+	_show_ring()
+	if _projection != null:
+		_show_card()
+
+
+## A tag's column for the layout now: its moves side by side, or closed up in COMPACT_MOVE_ROWS
+## rows (two moves: one over the other); the column as wide as the moves it has side by side.
+func _fit_column(column: Control) -> void:
+	var grid := column.get_node("Buttons") as GridContainer
+	grid.columns = _columns_for(grid.get_child_count())
+	grid.add_theme_constant_override("h_separation", 3 if _compact else 5)
+	grid.add_theme_constant_override("v_separation", MOVE_ROW_GAP)
+	column.add_theme_constant_override("separation", MOVE_ROW_GAP if _compact else 2)
+	column.size_flags_stretch_ratio = float(grid.columns)
+	(column.get_node("Head") as Control).queue_redraw()
+
+
+func _columns_for(count: int) -> int:
+	return maxi(1, ceili(float(count) / float(COMPACT_MOVE_ROWS))) if _compact else maxi(1, count)
+
+
+## The rows the move columns stand in now (the tallest column's).
+func move_rows() -> int:
+	var rows: int = 1
+	for column: Node in _moves.get_children():
+		var grid := column.get_node("Buttons") as GridContainer
+		rows = maxi(rows, ceili(float(grid.get_child_count()) / float(grid.columns)))
+	return rows
+
+
+## The move row's height for the rows it has now.
+func _fit_move_rows() -> void:
+	var rows: int = move_rows()
+	var plaque: float = COMPACT_MOVE_SIZE.y if _compact else MOVE_SIZE.y
+	var under_head: float = MOVE_ROW_GAP if _compact else 2.0
+	(_moves.get_parent() as Control).custom_minimum_size.y = HEAD_HEIGHT + under_head + rows * plaque + (rows - 1) * MOVE_ROW_GAP
 
 
 ## What waits, 取消, 加力 and 改为自动: at the orders' end; closed up at the strip's end while
@@ -530,36 +637,112 @@ func _place_status() -> void:
 	_wire_focus()
 
 
-## An order button's face: closed up the small pixel size, so the row fits 960 units.
+## An order button's face for the layout now: closed up one line, its price as lozenges at
+## its right edge (its caption not shown); else its caption under its name.
 func _fit_order_button(button: Button) -> void:
-	if _compact:
-		button.add_theme_font_size_override("font_size", SMALL_SIZE)
-	else:
-		button.remove_theme_font_size_override("font_size")
-	# A short board puts the three stances on the same row as the orders.
-	# Keep the letters and the price intact, taking space from the wooden rims.
+	button.remove_theme_font_size_override("font_size")
+	var caption: Label = button.get_node_or_null("Cost") as Label
+	var pips: int = int(button.get_meta(PIPS, 0)) if _compact else 0
+	var two_lines: bool = caption != null and not caption.text.is_empty() and not _compact
+	if caption != null:
+		caption.visible = not _compact
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var board: StyleBox = button.get_theme_stylebox(state)
-		board.content_margin_left = 5 if _compact else 8
-		board.content_margin_right = 5 if _compact else 8
+		board.content_margin_left = 6 if _compact else 8
+		board.content_margin_right = (6 if _compact else 8) + (PIP_ROOM if pips > 0 else 0.0)
+		# The caption sits below the name: the button's own text is raised by half a line.
+		board.content_margin_top = 1.0 if two_lines else 4.0
+		board.content_margin_bottom = 14.0 if two_lines else 5.0
+	button.queue_redraw()
 
 
-## Some translated orders are several words long. Keep the end switch in view
-## by measuring the row at full size even when it is already using the small face.
-func _fit_action_words() -> void:
-	if _compact or not _actions.visible or _actions.get_child_count() == 0:
+## The price's lozenges, one over the other at the button's right edge (as on the columns'
+## heads and the strip's slots: one a beat).
+func _draw_pips(button: Button) -> void:
+	var count: int = int(button.get_meta(PIPS, 0)) if _compact else 0
+	if count <= 0:
 		return
-	var scroll := _orders.get_parent() as ScrollContainer
-	var room: float = scroll.size.x - (_orders.get_combined_minimum_size().x - _actions.get_combined_minimum_size().x)
-	var need: float = _actions.get_theme_constant("separation") * (_actions.get_child_count() - 1)
-	for button: Button in _actions.get_children():
-		var font: Font = button.get_theme_font("font")
-		var width: float = font.get_string_size(button.tr(button.text), HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
-		need += maxf(button.custom_minimum_size.x, ceilf(width) + button.get_theme_stylebox("normal").get_minimum_size().x)
-	var px: int = SMALL_SIZE if need > room else GameTheme.BODY_SIZE
-	for button: Button in _actions.get_children():
-		if button.get_theme_font_size("font_size") != px:
-			button.add_theme_font_size_override("font_size", px)
+	var gold := Color(UiPalette.BUTTON_GOLD, 0.45 if button.disabled else 1.0)
+	var step: float = minf(9.0, (button.size.y - 8.0) / float(count))
+	var top: float = (button.size.y - step * (count - 1)) * 0.5 - 1.0
+	for n: int in count:
+		var p := Vector2(button.size.x - 8.0, roundf(top + n * step))
+		button.draw_colored_polygon(PackedVector2Array([p + Vector2.UP * 3.5, p + Vector2.RIGHT * 3.5, p + Vector2.DOWN * 3.5, p + Vector2.LEFT * 3.5]), gold)
+
+
+## The counter ring stands on the slip while the moves are offered, in the full layout only
+## (closed up the plaque's stamp and the move's card say what it would).
+func _show_ring() -> void:
+	ring.visible = _projection != null and _projection.turns_offered and not _projection.moves.is_empty() and not is_asking() and not _compact
+	(_slip.get_parent() as Control).visible = ring.visible or flow_button.visible
+
+
+## The orders' row for its room: 逃跑 and 投降 on their own buttons while the row fits; behind
+## 「…」 while it does not (the performs of a long language); 运功's exerts there too while it
+## still does not. Measured with them shown.
+func _fit_fold() -> void:
+	var tail: Array[Button] = []
+	for id: StringName in _fold_ids:
+		tail.append(action_buttons[id])
+	var exerts: bool = exert_menu.get_parent() == _actions
+	var room: float = (_orders.get_parent() as Control).size.x
+	var fold: int = 0
+	# 逃跑 and 投降 alone are never folded: one of them is then the row's first order.
+	if not tail.is_empty() and room > 0.0 and _actions.visible and _actions.get_child_count() > tail.size() + 1:
+		_show_fold(tail, 0)
+		if _orders.get_combined_minimum_size().x > room:
+			fold = 1
+			_show_fold(tail, 1)
+			if exerts and _orders.get_combined_minimum_size().x > room:
+				fold = 2
+	_show_fold(tail, fold)
+	if fold > 0:
+		var ids: Array[StringName] = []
+		if fold > 1:
+			ids.append_array(_exert_ids)
+		ids.append_array(_fold_ids)
+		var popup: PopupMenu = fold_menu.get_popup()
+		if ids != _fold_items:
+			_fold_items = ids
+			popup.clear()
+			for index: int in ids.size():
+				popup.add_item("", index)
+		var priced: bool = _projection != null and _projection.beats_shown()
+		var all_out: bool = true
+		for index: int in ids.size():
+			var id: StringName = ids[index]
+			var out: bool = _unavailable.has(id)
+			all_out = all_out and out
+			popup.set_item_text(index, _exert_item_text(id, _projection.action_costs.get(id, 0) if priced else 0))
+			popup.set_item_disabled(index, out)
+			popup.set_item_tooltip(index, _unavailable[id] if out else catalog.tooltip_for(id))
+		fold_menu.disabled = all_out
+	if fold != _folded:
+		_folded = fold
+		_wire_focus()
+
+
+func _show_fold(tail: Array[Button], fold: int) -> void:
+	for button: Button in tail:
+		button.visible = fold < 1
+	fold_menu.visible = fold > 0
+	if exert_menu.get_parent() == _actions:
+		exert_menu.visible = fold < 2
+
+
+func _fold_chosen(index: int) -> void:
+	if index >= 0 and index < _fold_items.size():
+		_action_pressed(_fold_items[index])
+
+
+## Whether one of the row's lists (运功, 「…」) is open: the keys are the list's then.
+func menu_open() -> bool:
+	return exert_menu.get_popup().visible or fold_menu.get_popup().visible
+
+
+## Whether the panel is closed up (a short screen).
+func closed_up() -> bool:
+	return _compact
 
 
 ## A move button's size and lines for the layout now: closed up narrower.
@@ -567,7 +750,10 @@ func _fit_move_button(button: Button) -> void:
 	button.custom_minimum_size = COMPACT_MOVE_SIZE if _compact else MOVE_SIZE
 	var lines: Control = button.get_node("Lines") as Control
 	lines.offset_left = RIDGE_WIDTH + (3 if _compact else 6)
-	lines.offset_right = -2 if _compact else -6
+	lines.offset_right = -4 if _compact else -6
+	# Closed up one line: the name. Its tag and price are its column's head; why it is dimmed is
+	# on its card.
+	(lines.get_child(1) as Control).visible = not _compact
 	if button is BattleMovePlaque:
 		(button as BattleMovePlaque).fit()
 
@@ -636,6 +822,7 @@ func present(projection: BattlePresentationProjection) -> void:
 	if queued != null:
 		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": projection.fighter_name(queued.resolved_target_id)})
 	_cancel.visible = queued != null
+	_fit_fold()
 	_wire_focus()
 
 
@@ -661,8 +848,9 @@ func _build_actions(ids: Array[StringName]) -> void:
 	action_buttons.clear()
 	_exert_ids.clear()
 	exert_menu.get_popup().clear()
-	if exert_menu.get_parent() != null:
-		exert_menu.get_parent().remove_child(exert_menu)
+	for menu: MenuButton in [exert_menu, fold_menu]:
+		if menu.get_parent() != null:
+			menu.get_parent().remove_child(menu)
 	for child: Node in _actions.get_children():
 		_actions.remove_child(child)
 		child.queue_free()
@@ -681,6 +869,14 @@ func _build_actions(ids: Array[StringName]) -> void:
 		_actions.add_child(exert_menu)
 	for id: StringName in tail:
 		_actions.add_child(_action_button(id))
+	_fold_ids = tail
+	_fold_items.clear()
+	fold_menu.get_popup().clear()
+	_folded = 0
+	fold_menu.visible = false
+	exert_menu.visible = true
+	fold_menu.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_ACTION_HEIGHT) if _compact else ACTION_SIZE
+	_actions.add_child(fold_menu)
 
 
 func _action_button(id: StringName) -> Button:
@@ -718,27 +914,25 @@ func _add_cost_label(button: Button) -> void:
 	cost.offset_bottom = -2
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cost.clip_text = true
+	cost.visible = not _compact
+	button.draw.connect(_draw_pips.bind(button))
 
 
 ## An order button's second line: its price in 拍 (0: none).
 func _set_cost(button: Button, cost: int) -> void:
 	# TRANSLATORS: an order button's small print, in beats (拍) this round.
-	_order_caption(button, tr("%d拍") % cost if cost > 0 else "")
+	_order_caption(button, tr("%d拍") % cost if cost > 0 else "", false, cost)
 
 
-func _order_caption(button: Button, caption: String, active: bool = false) -> void:
+## `pips`: the price the caption speaks of, drawn as lozenges closed up (0: none).
+func _order_caption(button: Button, caption: String, active: bool = false, pips: int = 0) -> void:
 	var label: Label = button.get_node("Cost") as Label
-	if label.text == caption:
+	if label.text == caption and int(button.get_meta(PIPS, 0)) == pips:
 		return
-	if caption.is_empty() != label.text.is_empty():
-		# The caption sits below the name. Raise the button's own text by half a line.
-		var two_lines: bool = not caption.is_empty()
-		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-			var box: StyleBox = button.get_theme_stylebox(state)
-			box.content_margin_top = 1.0 if two_lines else 4.0
-			box.content_margin_bottom = 14.0 if two_lines else 5.0
 	label.text = caption
 	label.add_theme_color_override("font_color", UiPalette.BUTTON_LIT if active else SUB_COLOR)
+	button.set_meta(PIPS, pips)
+	_fit_order_button(button)
 
 
 ## 运功恢复气 · 1 拍 → the menu's item: the exert without 运功, with its price.
@@ -801,7 +995,7 @@ func _present_strip(projection: BattlePresentationProjection, shown: bool) -> vo
 	_strip_shown = offered and not is_asking()
 	strip_row.visible = _strip_shown
 	_place_status()
-	ring.visible = projection.turns_offered and not projection.moves.is_empty() and not is_asking()
+	_show_ring()
 	set_flow(_flow_label, not flow_button.disabled)
 	var target: BattleParticipantProjection = projection.participant(projection.focused_target_id)
 	# As on the card, a guard stance is visible even when the unused move is unread.
@@ -1021,8 +1215,9 @@ func _show_sentence() -> void:
 	if _projection == null:
 		return
 	var plaque: Button = move_buttons.get(_pointed)
+	_show_card()
 	if plaque != null and _pointing():
-		ring.preview(move_title(_pointed), plaque.tooltip_text)
+		ring.preview(move_title(_pointed), _move_notes.get(_pointed, ""))
 	elif action_buttons.has(_pointed) and _pointing():
 		ring.preview(short_label(_pointed), action_buttons[_pointed].tooltip_text)
 	else:
@@ -1079,6 +1274,29 @@ func _pointed_links() -> int:
 	if _projection.player_beats.earned.size() >= _projection.beat_rules.earned_beat_cap:
 		return 0
 	return 1 if _pointed != _projection.player_chain_last else -1
+
+
+## 招式签 (closed up): the move pointed at — its whole name, its tag and price, why it cannot be
+## pressed now, its own line and what its tag does — on a card over the panel, above the move.
+## Whenever a move is pointed at, the fight waiting or not (reading is never locked).
+func _show_card() -> void:
+	var plaque: Button = move_buttons.get(_pointed)
+	if not _compact or plaque == null or _projection == null or is_asking() or not plaque.is_visible_in_tree():
+		card.put_away()
+		return
+	var move: CombatActionDefinition = _move_of(_projection, _pointed)
+	if move == null:
+		card.put_away()
+		return
+	var tag: StringName = _move_tags.get(_pointed, CombatMoveTags.NONE)
+	var reason: String = _projection.locked_moves.get(_pointed, "")
+	if reason.is_empty():
+		reason = _projection.unaffordable_moves.get(_pointed, "")
+	var colour: Color = BattleBeatChips.COLORS.get(tag if not tag.is_empty() else CombatBeatRules.COST_PLAIN)
+	# What its tag does to his opening (克 / 怕), as the plaque stamps it: only while the fight asks.
+	var verdict: int = BattleCounterRing.verdict_of(tag, ring.marked()) if _pointing() else 0
+	var room: Rect2 = card_room.call() if card_room.is_valid() else get_global_rect()
+	card.show_for(plaque.get_global_rect(), room, move_title(_pointed), sub_line(move.tag, _projection.move_costs.get(_pointed, 1), _projection.beats_shown()), colour, reason, move_tooltip(move), verdict)
 
 
 ## Whether a move or action is pointed at and the fight waits for the player (while the
@@ -1275,12 +1493,12 @@ func wire_above(button: Button) -> void:
 
 func _wire_focus() -> void:
 	var row: Array[Control] = []
+	var grid: Array = []
 	if _moves.get_parent().visible:
 		for id: StringName in move_order():
 			row.append(move_buttons[id])
-	var stances: Array[Control] = []
-	if not _compact:
-		stances = _shown_stances()
+		grid = _move_grid()
+	var stances: Array[Control] = _shown_stances()
 	var orders: Array[Control] = _orders_line()
 	var strip: Array[Control] = []
 	if _status_up_top():
@@ -1290,12 +1508,25 @@ func _wire_focus() -> void:
 	if chosen == null and not row.is_empty():
 		chosen = row[0]
 	# The move row's ends and its up and down are its zone's (at the press: what stands there then).
-	_link_along(row, stances, false)
+	for line: Array in grid:
+		var along: Array[Control] = []
+		for cell: Variant in line:
+			if cell != null:
+				along.append(cell as Control)
+		_link_along(along, stances, false)
 	_link_along(orders, stances, true)
 	_link_along(strip, [], true)
 	for button: Control in row:
 		button.focus_neighbor_bottom = NodePath()
 		button.focus_neighbor_top = button.get_path_to(choice) if choice != null and strip.is_empty() else NodePath()
+	# Closed up the moves stand in rows: up and down between a move and the one under it.
+	for at: int in range(1, grid.size()):
+		for index: int in (grid[at] as Array).size():
+			var lower: Control = grid[at][index] as Control
+			var upper: Control = grid[at - 1][index] as Control
+			if lower != null and upper != null:
+				upper.focus_neighbor_bottom = upper.get_path_to(lower)
+				lower.focus_neighbor_top = lower.get_path_to(upper)
 	var above: Control = chosen if chosen != null else (strip[0] if not strip.is_empty() else choice)
 	for control: Control in orders:
 		control.focus_neighbor_top = control.get_path_to(above if above != null else control)
@@ -1316,6 +1547,21 @@ func _wire_focus() -> void:
 		button.focus_neighbor_left = NodePath()
 		var beside: Control = row[0] if not row.is_empty() else (orders[0] if not orders.is_empty() else null)
 		button.focus_neighbor_right = button.get_path_to(beside) if beside != null else NodePath()
+
+
+## The moves as they stand: one line of them for each row, a place for every column of every
+## tag (null where a tag has no move in that row).
+func _move_grid() -> Array:
+	var lines: Array = []
+	for at: int in move_rows():
+		lines.append([])
+	for column: Node in _moves.get_children():
+		var grid := column.get_node("Buttons") as GridContainer
+		for at: int in lines.size():
+			for across: int in grid.columns:
+				var index: int = at * grid.columns + across
+				(lines[at] as Array).append(grid.get_child(index) if index < grid.get_child_count() else null)
+	return lines
 
 
 ## Left and right along `line`, the first's left to the stance column when it stands there;
@@ -1339,12 +1585,10 @@ func _shown_stances() -> Array[Control]:
 	return shown
 
 
-## The orders' row as the keys walk it: the stances at its head when closed up, the actions,
-## 按刀, 收势, then 取消 / 加力 / 改为自动 while they stand at its end.
+## The orders' row as the keys walk it: the actions, 按刀, 收势, then 取消 / 加力 / 改为自动
+## while they stand at its end.
 func _orders_line() -> Array[Control]:
 	var line: Array[Control] = []
-	if _compact:
-		line = _shown_stances()
 	if _actions.visible:
 		for child: Node in _actions.get_children():
 			if child is Button and (child as Button).visible:
@@ -1484,6 +1728,7 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 		chips.clear_preview()
 		ring.light(&"")
 		move_buttons.clear()
+		_move_notes.clear()
 		_move_titles.clear()
 		_move_subs.clear()
 		_move_ridges.clear()
@@ -1501,6 +1746,7 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 				continue
 			_moves.add_child(_column(tag, in_column))
 			_column_tags.append(tag)
+		_fit_move_rows()
 	for id: StringName in move_buttons:
 		var button: Button = move_buttons[id]
 		var chosen: bool = id == projection.chosen_action_id
@@ -1512,7 +1758,9 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 			reason = projection.unaffordable_moves.get(id, "")
 		button.disabled = not (projection.waiting and projection.manual) or not reason.is_empty()
 		var move: CombatActionDefinition = _move_of(projection, id)
-		button.tooltip_text = reason if not reason.is_empty() else (move_tooltip(move) if move != null else "")
+		_move_notes[id] = reason if not reason.is_empty() else (move_tooltip(move) if move != null else "")
+		# Closed up the move's card says it (a tooltip would say it twice).
+		button.tooltip_text = "" if _compact else _move_notes[id]
 		_show_lines(id, move, projection, reason)
 		_show_chosen(button, chosen)
 	# The rows dim while the round plays and light when the fight waits for the player
@@ -1532,45 +1780,45 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 ## room on all three so the orders don't shift when the player changes stance.
 func _present_stances(projection: BattlePresentationProjection) -> void:
 	var shown: bool = projection.stances_offered and not is_asking()
-	stance_column.visible = shown and not _compact
+	stance_column.visible = shown
 	var price: int = projection.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE) if projection.beats_shown() else 0
 	# TRANSLATORS: under the stance in use (short screen / full layout) and the charge to switch.
 	var held: String = tr("当前姿态") if _compact else tr("当前")
 	var change: String = tr("耗%d拍") % price if price > 0 else ""
 	var font: Font = get_theme_font("font", "Label")
 	var width: float = COMPACT_STANCE_WIDTH if _compact else STANCE_SIZE.x
-	for caption: String in [held, change]:
-		width = maxf(width, ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x) + 4)
+	if not _compact:
+		for caption: String in [held, change]:
+			width = maxf(width, ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x) + 4)
 	for value: int in stance_buttons:
 		var button: Button = stance_buttons[value]
 		var active: bool = value == projection.stance
 		button.visible = shown
 		button.custom_minimum_size.x = width
 		button.set_pressed_no_signal(active)
-		_order_caption(button, held if active else change, active)
+		# Closed up the stance held is the lacquer one; the others carry the price as lozenges.
+		_order_caption(button, held if active else change, active, 0 if active else price)
 
 
 ## One column: the tag's colour and word over its moves in the set's own order.
 func _column(tag: StringName, moves: Array[CombatActionDefinition]) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.name = "Column%s" % (String(tag).capitalize() if not tag.is_empty() else "Plain")
-	column.add_theme_constant_override("separation", 2)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = float(moves.size())
 	var head := Control.new()
 	head.name = "Head"
-	head.custom_minimum_size.y = 14.0 if _compact else 20.0
+	head.custom_minimum_size.y = HEAD_HEIGHT
 	head.tooltip_text = CombatMoveTags.description(tag)
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	column.add_child(head)
 	var color: Color = BattleBeatChips.COLORS.get(tag if not tag.is_empty() else CombatBeatRules.COST_PLAIN)
 	head.draw.connect(_paint_header.bind(head, tag, color, moves[0].action_id))
-	var buttons := HBoxContainer.new()
+	var buttons := GridContainer.new()
 	buttons.name = "Buttons"
-	buttons.add_theme_constant_override("separation", 3 if _compact else 5)
 	column.add_child(buttons)
 	for move: CombatActionDefinition in moves:
 		buttons.add_child(_move_button(move, color))
+	_fit_column(column)
 	return column
 
 
@@ -1588,7 +1836,7 @@ func _paint_header(head: Control, tag: StringName, colour: Color, id: StringName
 		head.draw_line(Vector2(length * w + tilt * 0.5, row), Vector2(w - length * w - row * 0.3, row), Color(colour, rng.randf_range(0.45, 0.88) * fade))
 	var text: String = CombatMoveTags.label(tag)
 	var font: Font = GameTheme.pixel_font()
-	var px: int = SMALL_SIZE if _compact else GameTheme.BODY_SIZE
+	var px: int = GameTheme.BODY_SIZE
 	var cost: int = _projection.move_costs.get(id, 1) if _projection != null and _projection.beats_shown() else 0
 	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	if wide + cost * 10 > w - 10:
@@ -1768,7 +2016,7 @@ func _queue_status(status: int) -> String:
 ## fleeing is all there is.
 func first_action_button() -> Button:
 	for child: Node in _actions.get_children():
-		if child is Button and child != exert_menu:
+		if child is Button and child != exert_menu and child != fold_menu:
 			return child as Button
 	return null
 

@@ -9445,11 +9445,11 @@ msgstr ""
 msgid "出招"
 msgstr ""
 
-#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
+#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_card.gd presentation/battle/battle_move_plaque.gd
 msgid "克"
 msgstr ""
 
-#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_plaque.gd
+#: presentation/battle/battle_counter_ring.gd presentation/battle/battle_move_card.gd presentation/battle/battle_move_plaque.gd
 msgid "怕"
 msgstr ""
 

@@ -36,6 +36,9 @@ const SWEEP_SECONDS: float = 0.26
 const STAMP_SECONDS: float = 0.14
 const BREATH_SECONDS: float = 0.9
 const INK_DOTS: int = 9
+## A plaque lower than this holds one line; the room its number takes at the name's left then.
+const SINGLE_LINE_UNDER: float = 34.0
+const NUMBER_ROOM: float = 19.0
 
 var tag: StringName = CombatMoveTags.NONE
 var tag_colour: Color = UiPalette.MUTED
@@ -48,6 +51,9 @@ var short: bool = false:
 			_show_lines()
 			queue_redraw()
 var compact: bool = false
+## One line only (the short screen's low plaque): the name stands beside the number, and the panel
+## shows no sub line.
+var single_line: bool = false
 ## Chosen for the beat: lacquer while the round plays and the others grey.
 var chosen: bool = false:
 	set(value):
@@ -163,7 +169,14 @@ func fit() -> void:
 	if _lines == null:
 		return
 	compact = custom_minimum_size.y < 50.0
-	_lines.offset_left = 4.0 if compact else 6.0
+	single_line = custom_minimum_size.y < SINGLE_LINE_UNDER
+	if single_line:
+		_lines.offset_left = NUMBER_ROOM if number > 0 else 4.0
+	else:
+		_lines.offset_left = 4.0 if compact else 6.0
+	_lines_top = 0.0 if single_line else 3.0
+	_lines_bottom = -2.0 if single_line else -5.0
+	_show_lines()
 	queue_redraw()
 
 
@@ -364,6 +377,8 @@ func _draw_number(box: Rect2, away: float) -> void:
 		return
 	var alpha: float = (0.5 if short else 1.0) * (1.0 - away)
 	var centre := Vector2(box.position.x + (10 if compact else 13), box.end.y - (9 if compact else 12))
+	if single_line:
+		centre.y = roundf(box.get_center().y)
 	var tile := Rect2(centre - Vector2(6, 7), Vector2(12, 14))
 	draw_rect(tile, Color(HOLLOW, 0.72 * alpha))
 	draw_rect(tile, Color(EDGE, 0.66 * alpha), false, 1.0)

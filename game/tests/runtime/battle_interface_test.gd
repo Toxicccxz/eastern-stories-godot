@@ -392,7 +392,8 @@ func _beats_panel(tree: SceneTree) -> void:
 	# The orders: the perform with its price, the exerts in one 运功 menu, 逃跑 and 投降 small at the end.
 	var row: Array[String] = []
 	for child: Node in panel._actions.get_children():
-		row.append((child as Button).text)
+		if (child as Button).visible:
+			row.append((child as Button).text)
 	check(row == ["封字诀", "运功", "逃跑", "投降"], "the order row: the perform by its own word, 运功, then 逃跑 and 投降: %s" % str(row))
 	check(panel.exert_items() == ([recover, refresh] as Array[StringName]) and not panel.exert_menu.disabled and panel.exert_menu.get_popup().is_item_disabled(1) and panel.exert_menu.get_popup().get_item_text(0) == "运功恢复气 · 1 拍", "both exerts in the menu, the one that cannot run greyed: %s" % panel.exert_menu.get_popup().get_item_text(0))
 	var counter: Label = panel.action_buttons[&"perform.counterattack"].get_node("Cost") as Label
@@ -481,7 +482,93 @@ func _beats_panel(tree: SceneTree) -> void:
 	check(attack_caption.text == "耗2拍" and guard_caption.text == "当前", "the active mark follows the stance and the others use the configured change price")
 	panel.set_compact(true)
 	check(attack_caption.text == "耗2拍" and guard_caption.text == "当前姿态", "the stance heading survives a resize without waiting for another order")
+	await _closed_up(tree, panel, heavy)
 	panel.free()
+
+
+## DECISIONS「小屏战斗排法」: closed up nothing is set in a smaller face. The moves stand in two
+## rows of one-line plaques, a price is lozenges, there is no counter ring, and the move pointed
+## at has its card over the panel (its whole name, tag and price, why it is dimmed, its lines);
+## the full layout comes back whole.
+func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> void:
+	tree.root.gui_release_focus()
+	panel.position.y = 320.0
+	await tree.process_frame
+	var attack: Button = panel.stance_buttons[CombatStance.Value.ATTACK]
+	var guard: Button = panel.stance_buttons[CombatStance.Value.GUARD]
+	check(panel.move_rows() == 2 and panel.stance_column.visible and attack.get_parent() == panel.stance_column, "closed up: the moves in two rows, the stances in their column")
+	check(not (attack.get_node("Cost") as Label).visible and int(attack.get_meta(BattleActionPanel.PIPS, 0)) == 2 and int(guard.get_meta(BattleActionPanel.PIPS, 0)) == 0, "a stance's price is two lozenges, the one held has none")
+	var wrong: Array[String] = []
+	for id: StringName in panel.move_buttons:
+		var plaque := panel.move_buttons[id] as BattleMovePlaque
+		var sub := plaque.find_child("Sub", true, false) as Control
+		if not plaque.single_line or not plaque.tooltip_text.is_empty() or sub.is_visible_in_tree() or plaque.custom_minimum_size != BattleActionPanel.COMPACT_MOVE_SIZE:
+			wrong.append(String(id))
+	check(wrong.is_empty(), "every move a one-line plaque without a hover of its own: %s" % [wrong])
+	var small: Array[String] = []
+	for node: Node in panel.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree() or not (control is Label or control is Button):
+			continue
+		# (This suite runs without the game's theme: a face the panel sets itself is an override.)
+		if control.has_theme_font_size_override("font_size") and control.get_theme_font_size("font_size") < GameTheme.BODY_SIZE and not String(control.get("text")).is_empty():
+			small.append("%s '%s'" % [control.name, control.get("text")])
+	check(small.is_empty(), "no word of the panel in a face under %d: %s" % [GameTheme.BODY_SIZE, small])
+	check(not panel.ring.visible and not panel.card.shown(), "no counter ring; no card while nothing is pointed at")
+	heavy.grab_focus()
+	await tree.process_frame
+	var id: StringName = panel.move_buttons.find_key(heavy)
+	check(panel.card.shown() and panel.card.title() == panel.move_title(id), "the move pointed at has its card: '%s'" % panel.card.title())
+	check(panel.card._reason.visible and panel.card._reason.text == "拍不够" and panel.card._sub.text == "重 · 2 拍", "the card says its tag and price and why it cannot be pressed: %s / %s" % [panel.card._sub.text, panel.card._reason.text])
+	for frame: int in 12:
+		await tree.process_frame
+	check(panel.card.get_global_rect().end.y <= panel.get_global_rect().position.y and panel.card.position.y >= 0.0 and panel.card.mouse_filter == Control.MOUSE_FILTER_IGNORE, "open, the card stands above the panel and takes no mouse: %s over %s" % [panel.card.get_global_rect(), panel.get_global_rect().position.y])
+	var other: Button = panel.move_buttons[&"es2:test/0"]
+	other.grab_focus()
+	await tree.process_frame
+	check(panel.card.shown() and panel.card.title() == panel.move_title(&"es2:test/0") and not panel.card._reason.visible and panel.card._text.text == BattleActionPanel.move_tooltip(panel._projection.moves[0]), "the next move's card at once, with its own lines")
+	other.release_focus()
+	await tree.process_frame
+	check(not panel.card.shown(), "nothing pointed at: the card is put away")
+	heavy.grab_focus()
+	await tree.process_frame
+	panel.set_compact(false)
+	await tree.process_frame
+	check(not panel.card.shown() and panel.move_rows() == 1 and heavy.tooltip_text == "拍不够" and not (heavy as BattleMovePlaque).single_line and (attack.get_node("Cost") as Label).visible, "the full layout back: one row, two-line plaques with their hovers, captions, no card")
+	# The orders too long for their room: 逃跑 and 投降 behind 「…」, in the same face; back when they fit.
+	var flee: Button = panel.action_buttons[CombatFleeTacticalPolicy.ACTION_ID]
+	var surrender: Button = panel.action_buttons[CombatSurrenderTacticalPolicy.ACTION_ID]
+	var row := panel._orders.get_parent() as Control
+	for closed: bool in [true, false]:
+		panel.set_compact(closed)
+		panel.size = Vector2(1280, panel.get_combined_minimum_size().y)
+		# (The slip turns with the panel's width: the row has its room a few frames later.)
+		for frame: int in 6:
+			await tree.process_frame
+		check(flee.visible and surrender.visible and not panel.fold_menu.visible and panel._orders.get_combined_minimum_size().x <= row.size.x, "%s: the orders fit their row (%d in %d), 逃跑 and 投降 on their own buttons" % ["closed up" if closed else "full", panel._orders.get_combined_minimum_size().x, row.size.x])
+		var needed: float = panel._orders.get_combined_minimum_size().x
+		var first: Button = panel.first_action_button()
+		var was: float = first.custom_minimum_size.x
+		first.custom_minimum_size.x = first.size.x + row.size.x - needed + 40.0
+		panel.present(panel._projection)
+		await tree.process_frame
+		var popup: PopupMenu = panel.fold_menu.get_popup()
+		check(not flee.visible and not surrender.visible and panel.fold_menu.visible and popup.item_count == 2 and popup.get_item_text(0).begins_with(panel.catalog.label_for(CombatFleeTacticalPolicy.ACTION_ID)), "%s, 40 short: both behind 「…」 (%d in %d)" % ["closed up" if closed else "full", panel._orders.get_combined_minimum_size().x, row.size.x])
+		check(not panel.fold_menu.has_theme_font_size_override("font_size") and not first.has_theme_font_size_override("font_size") and panel._orders.get_combined_minimum_size().x <= row.size.x, "the row keeps its face and fits (%d in %d)" % [panel._orders.get_combined_minimum_size().x, row.size.x])
+		check(panel._orders_line().has(panel.fold_menu) and not panel._orders_line().has(flee), "the keys walk to 「…」, not to what it holds")
+		var asked: Array[StringName] = []
+		var note := func(id: StringName) -> void: asked.append(id)
+		panel.action_requested.connect(note)
+		popup.id_pressed.emit(0)
+		panel.action_requested.disconnect(note)
+		check(asked == ([CombatFleeTacticalPolicy.ACTION_ID] as Array[StringName]) or panel.is_asking(), "its first item is 逃跑: %s" % [asked])
+		if panel.is_asking():
+			panel.prompt.cancel()
+			await tree.process_frame
+		first.custom_minimum_size.x = was
+		panel.present(panel._projection)
+		await tree.process_frame
+		check(flee.visible and not panel.fold_menu.visible, "the row fits again: 逃跑 back on its own button (%d in %d, first %d, asking %s)" % [panel._orders.get_combined_minimum_size().x, row.size.x, first.custom_minimum_size.x, panel.is_asking()])
 
 
 ## 师娘彩蛋第二批 Z1 (DECISIONS「春风快意刀 · 连」): a 连 school's dashed slot says how a third
