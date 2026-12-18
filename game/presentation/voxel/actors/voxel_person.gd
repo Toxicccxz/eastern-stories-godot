@@ -222,6 +222,8 @@ var _burden: float = 0.0
 var _ledger: Node3D
 var _page: Node3D
 var _lap_sword: Node3D
+var _plume: Node3D
+var _attention := 0.0
 var _basket: Node3D
 var _sprig: Node3D
 
@@ -352,6 +354,8 @@ func _ready() -> void:
 		var plate: String = _hex("armor_color", "6a6458")
 		_box(torso, Vector3(0, 0.94, 0.185), Vector3(0.46, 0.3, 0.04), plate)
 		_box(torso, Vector3(0, 0.8, 0.19), Vector3(0.48, 0.04, 0.04), Color(plate).darkened(0.25).to_html(false))
+		if look.has("sentry") and not headless and _word("headwear","")=="helmet":
+			_lamellar(plate,_hex("sentry","dcad56"))
 	_prop()
 	_pose()
 	if look.has("cangue"):
@@ -481,6 +485,55 @@ func _head(skin: String) -> void:
 			_box(torso, Vector3(0, 1.75, -0.02), Vector3(0.34, 0.05, 0.31), Color(bronze).lightened(0.08).to_html(false), true)
 			_box(torso, Vector3(0, 1.6, 0.2), Vector3(0.5, 0.04, 0.06), Color(bronze).darkened(0.25).to_html(false), true)
 			_box(torso, Vector3(0, 1.81, -0.02), Vector3(0.07, 0.08, 0.07), _hex("tassel_color", _hex("accent", "a8322a")), true)
+
+
+## A sentry's parade harness. Keep the polearm in its original hand.
+## The other rests on a short sabre hung across the hip.
+func _lamellar(plate: String, trim: String) -> void:
+	drawn.append("sentry")
+	var dark := Color(plate).darkened(0.36).to_html(false)
+	var light := Color(plate).lightened(0.15).to_html(false)
+	_box(torso,Vector3(0,0.963,-0.18),Vector3(0.48,0.43,0.049),dark)
+	_box(torso,Vector3(0,1.125,-0.204),Vector3(0.47,0.036,0.026),trim)
+	for side: float in [-1.0,1.0]:
+		var arm := arms[0 if side<0 else 1]
+		for band: int in 2:
+			var p := Vector3(side*0.022,(-0.066-band*0.076)*_torso_k,0)
+			var width := 0.287-0.023*band
+			_held(arm,p,Vector3(width,0.078,0.392*_deep),light if band==0 else dark)
+			_held(arm,p-Vector3.UP*0.037,Vector3(width+0.007,0.027,0.397*_deep),trim)
+		_held(arm,Vector3(0,-0.28*_torso_k,0),Vector3(0.211,0.079,0.308*_deep),dark)
+		_held(arm,Vector3(0,-0.306*_torso_k,0),Vector3(0.216,0.022,0.314*_deep),trim)
+		# The skirt laps over the belt. Each plate has a narrow bright
+		# lip over the binding, with a line of shadow beneath it.
+		for row: int in 4:
+			var width := 0.56 if row==0 else 0.50
+			var at := Vector3(0,0.58 if row==0 else 0.751+row*0.097,side*0.211)
+			_box(torso,at,Vector3(width,0.152 if row==0 else 0.09,0.037),dark)
+			for i: int in 5:
+				var x := (i-2)*width*0.20
+				_box(torso,at+Vector3(x,0,side*0.025),Vector3(width*0.17,0.13 if row==0 else 0.075,0.034),light if (i+row)%3==0 else plate)
+			if row<2:
+				_box(torso,at+Vector3(0,-0.067 if row==0 else -0.037,side*0.029),Vector3(width,0.024,0.037),trim)
+		_box(torso,Vector3(side*0.24,1.51,-0.062),Vector3(0.064,0.225,0.236),dark,true)
+		_box(torso,Vector3(side*0.249,1.408,-0.062),Vector3(0.068,0.047,0.245),trim,true)
+	_box(torso,Vector3(0,1.625,-0.008),Vector3(0.53,0.041,0.484),trim,true)
+	_box(torso,Vector3(0,1.705,0.163),Vector3(0.077,0.13,0.121),trim,true)
+	_box(torso,Vector3(0,1.797,-0.02),Vector3(0.137,0.082,0.145),trim,true)
+	_plume = Node3D.new()
+	_plume.name = "HelmetPlume"
+	_plume.position = _at(Vector3(0,1.834,-0.02),true)
+	torso.add_child(_plume)
+	var red := _hex("tassel_color","b52d23")
+	var tip := Color(red).lightened(0.19).to_html(false)
+	for i: int in 6:
+		var drop := 0.099-0.025*(i-1)*(i-1)
+		var at := Vector3(0,drop,-i*0.079)
+		_held(_plume,at*_head_k,Vector3(0.169-i*0.011,0.19,0.104)*_head_k,red)
+		if i<5:
+			_held(_plume,(at+Vector3(0,0.081,0))*_head_k,Vector3(0.072,0.068,0.118)*_head_k,tip)
+	if _word("prop","")=="spear":
+		_at_hip(0.30,0.70,0.11,trim,"492828","")
 
 
 ## Over the coat from the chest to the knees, its strings round the neck and the waist.
@@ -931,6 +984,12 @@ func _process(delta: float) -> void:
 		_dipper.advance(delta, gesture == "hoe" and working and at_ease and not walking and not fighting
 			and stance == 0.0 and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0
 			and staged_amount == 0.0 and showing.is_empty())
+	var sentry := _plume != null and at_ease and not walking and not fighting and stance == 0.0 \
+		and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0 \
+		and staged_amount == 0.0 and showing.is_empty() and gesture.is_empty()
+	if _plume != null and not sentry:
+		_attention = 0.0
+		_turn(_plume,Vector3.ZERO)
 	if stance > 0.0 or limp > 0.0:
 		_fight_pose(stance)
 		_tremble()
@@ -953,7 +1012,9 @@ func _process(delta: float) -> void:
 	_place(legs[1], Vector3(POSE_LEGS[pose] if posed else -stride, 0.0, 0.0), leg_y)
 	var act: String = showing if GESTURE_SECONDS.has(showing) else gesture
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
-	if _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
+	if sentry:
+		_stand_watch(delta)
+	elif _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
 		_ease_shoulders()
 	elif _lap_sword != null and _lap_sword.visible and act.is_empty():
 		_doze()
@@ -998,6 +1059,22 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## Attending to a passer-by is already signalled by the walker's work
+## pause. Straighten and settle a hand on the grip as it turns to face them.
+func _stand_watch(delta: float) -> void:
+	_attention = move_toward(_attention,0.0 if working else 1.0,delta*(1.2 if working else 3.4))
+	var t := clock+_idle_offset
+	var alert := smoothstep(0.0,1.0,_attention)
+	var beat := fmod(t,6.25+_idle_offset*0.42)
+	var settle := (smoothstep(2.1,2.7,beat)-smoothstep(3.2,4.05,beat))*(1.0-alert)
+	var pitch := snappedf(0.043-0.094*alert+0.031*settle,0.008)
+	_turn(torso,_stoop()+Vector3(pitch,0,0))
+	_turn(arms[0],Vector3(-pitch,0,0))
+	_turn(arms[1],Vector3(snappedf(-0.94-0.136*alert+0.11*settle,0.014),0,-0.17))
+	var flick := sin(t*3.1+sin(t*1.3))*0.076+sin(t*6.7)*0.04
+	_turn(_plume,Vector3(snappedf(flick,0.035),snappedf(0.13*sin(t*1.8),0.04),0))
 
 
 ## First a hand finds the plank, then the bearer shifts the weight to the other shoulder.
