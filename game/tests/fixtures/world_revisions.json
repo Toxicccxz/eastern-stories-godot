@@ -299,6 +299,11 @@
 			"revision": "SOURCE_ENTRY_FOURTH_WHIP_V1",
 			"spawn_points": 984,
 			"fingerprint": "b615cb4161d7267be89c1bfee2063257a10fb890b94ee8a107b04610a0af20f9"
+		},
+		{
+			"revision": "SOURCE_ENTRY_SWORD_ECHO_V1",
+			"spawn_points": 985,
+			"fingerprint": "6e4e9f9c92517dddfba402e6992b6ba6bd50a7d7490592572bd45444841d6ea0"
 		}
 	]
 }

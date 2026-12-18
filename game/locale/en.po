@@ -51624,3 +51624,306 @@ msgstr "Two steps, and her dark hair swings clear of her back, revealing a fine 
 
 msgid "令牌还给了神教，老人家便不肯拿鞭谱来换了。你若另有机缘，寒雪鞭法练到二十级，成年后再来找我。"
 msgstr "The token went back to the Order. The old woman won't trade her manual now. If you find another way to reach level 20 in Cold Snow Whip, come see me when you're of age."
+
+msgid "亭栏 · 听风"
+msgstr "Railing · Listen"
+
+msgid "验功簿 · 验啸"
+msgstr "Register · Test your roar"
+
+msgid "束啸"
+msgstr "Focused Roar"
+
+msgid "你要对谁施展「束啸」？"
+msgstr "Whom will you use Focused Roar on?"
+
+msgid "$N将啸声束成一线，直送入$n耳中。"
+msgstr "$N {N:draw|draws} the roar into a single thread and {N:send|sends} it straight into $n's ear."
+
+msgid "$N凝神守住了这一声。"
+msgstr "$N {N:resist|resists} the sound."
+
+msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，不伤旁人"
+msgstr "Spend {force} inner power and {kee} Vitality to strike only your opponent's Spirit, sparing bystanders"
+
+msgid "孤亭剑泣"
+msgstr "The Sword Weeps Alone"
+
+msgid "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。"
+msgstr "The wind through Sword Tomb Pavilion sounds like weeping. Pei Lingyi wants you to pick out the one voice meant for you alone."
+
+msgid "离了天邪派，验功簿上便勾去了你的名字。"
+msgstr "When you left the Wayward School, your name was struck from the register."
+
+msgid "入夜到葬剑亭，在石碑东侧的亭栏听风。白天可在栏边等到入夜。"
+msgstr "Listen at the railing east of the stele in Sword Tomb Pavilion at night. You can wait there until dark."
+
+msgid "一声啸越过两名巡山武士，只落进了裴令仪耳里。"
+msgstr "Your call passed two patrolmen and reached Pei Lingyi alone."
+
+msgid "再等一夜，在葬剑亭的亭栏试啸。"
+msgstr "Wait another night and try your voice at the railing of Sword Tomb Pavilion."
+
+msgid "她准你说一句平日不敢说的话。明日正厅，有人要来听你复令。"
+msgstr "She let you say something you would never dare say to her face. Tomorrow someone in the hall will hear you repeat the order."
+
+msgid "白天到水烟阁正厅西侧，在裴令仪身旁翻开验功簿，当着潘军禅的面复令。"
+msgstr "By day, open the register beside Pei Lingyi on the west side of Waterfog Pavilion's main hall. Repeat the order before Pan Junchan."
+
+msgid "你当众复了四个字。那多出来的一句话，只有你们两个人知道。"
+msgstr "You repeated four words for all to hear. Only the two of you know what else she said."
+
+msgid "在水烟阁当堂复令，学会天邪神功「束啸」"
+msgstr "Repeated the order in Waterfog Pavilion and learned Focused Roar of the Wayward Art"
+
+msgid "亭栏"
+msgstr "Pavilion railing"
+
+msgid "听风"
+msgstr "Listen to the wind"
+
+msgid "风在碑后打了个转。你知道怎样把啸声收回来了。\n"
+msgstr "The wind eddies behind the stele. You know how to draw the sound back now.\n"
+
+msgid "在亭栏边等到入夜吗？"
+msgstr "Wait at the railing until dark?"
+
+msgid "风还没起，耳边已有人唤你。\n"
+msgstr "Before the wind can stir, a voice calls you by the ear.\n"
+
+msgid "今夜我没带验功簿。"
+msgstr "I left the register behind tonight."
+
+msgid "你在她掌边轻轻叩了两下。亭下有人举灯走过，两人谁也没开口。\n"
+msgstr "You tap twice beside her hand. A lantern passes below. Neither of you speaks.\n"
+
+msgid "嗯。我也想你。"
+msgstr "Mm. I missed you too."
+
+msgid "亭栏上压着一页空白的验功纸。白天去水烟阁正厅验啸。\n"
+msgstr "A blank page from the register lies weighted down on the railing. Go to Waterfog Pavilion's main hall by day for your test.\n"
+
+msgid "她背对你，双手撑着石栏。昨夜巡山的两盏灯又从石阶下转了上来。\n"
+msgstr "Her back is to you, both hands on the stone rail. Last night's two lanterns round the bend below the steps.\n"
+
+msgid "今夜不用念口诀。说一句平日不敢当着我的面说的话。"
+msgstr "No verses tonight. Say something you would never dare say to my face."
+
+msgid "风把她的长发吹向你。你把哪一句送过去？"
+msgstr "The wind blows her hair toward you. What will you send back?"
+
+msgid "师叔年轻时，是什么模样？"
+msgstr "What were you like in your youth, Martial Aunt?"
+
+msgid "也有人问过我，老了是什么模样。你倒替他看见了。"
+msgstr "Someone once asked what I would look like in old age. Now you get to see it for him."
+
+msgid "师叔今晚很好看。"
+msgstr "You look lovely tonight, Martial Aunt."
+
+msgid "把「今晚」两个字去掉。"
+msgstr "Leave out \"tonight.\""
+
+msgid "令仪。"
+msgstr "Lingyi."
+
+msgid "她没有回头。两盏灯绕过山腰，走得再也看不见了。\n"
+msgstr "She does not turn. The two lights round the mountainside and vanish from sight.\n"
+
+msgid "上一个这样叫我的人，已经死了二十多年了。"
+msgstr "The last person to call me that has been dead over twenty years."
+
+msgid "再叫一声。"
+msgstr "Say it again."
+
+msgid "弟子只想练功。"
+msgstr "I only want to train."
+
+msgid "好。山门无事。你把这四个字送回来。"
+msgstr "Very well. \"The gate is quiet.\" Send those four words back."
+
+msgid "天一亮，来正厅验啸。军禅在场，听见什么，就当众复述什么。"
+msgstr "Come to the hall at daybreak. With Junchan present, repeat aloud exactly what you hear."
+
+msgid "石碑背后响起呜咽。两个红衣武士提灯从栏外巡过，离她不过三步。\n"
+msgstr "A sob rises behind the stele. Two red-clad guards pass within three paces of her, lanterns in hand.\n"
+
+msgid "白日里，你盯着我看了多久？"
+msgstr "How long were you staring at me today?"
+
+msgid "你猛地抬眼。武士只顾拨灯芯，连脚步也没停。\n"
+msgstr "You look up sharply. The guards tend their wicks without breaking stride.\n"
+
+msgid "他们听不见。你也试试。看绡角，风把它往碑上送。碑会回声，等绡角落下，收住尾音。"
+msgstr "They can't hear. Your turn. See how the wind carries the silk toward the stele? Stone echoes. Wait for the silk to fall and draw back the last note."
+
+msgid "她背过身去。怎样把一声「师叔」送到她耳边？"
+msgstr "She turns away. How will you send \"Martial Aunt\" to her ear?"
+
+msgid "借风催劲，向碑送声"
+msgstr "Ride the wind and call toward the stele"
+
+msgid "石碑把「叔」字送回山道。两盏灯齐齐一顿。\n"
+msgstr "The stone flings \"Aunt\" back down the path. Both lights stop short.\n"
+
+msgid "你这一声，倒替我多收了两个师侄。再听。"
+msgstr "Two more disciples calling me Aunt already. Listen again."
+
+msgid "待风歇，向她收住尾音"
+msgstr "Wait for a lull and draw back the last note"
+
+msgid "绡角一垂，你将最后一丝气收回丹田。两盏灯照旧向前，只有她偏了偏头。\n"
+msgstr "As the silk falls you draw the last breath back into your dantian. Both lights move on. Only she tilts her head.\n"
+
+msgid "听见了。明晚还来。到时候，换一句话。"
+msgstr "I heard you. Come again tomorrow night. Say something else then."
+
+msgid "裴令仪已到栏边。再听一阵风。\n"
+msgstr "Pei Lingyi is at the rail. Listen again.\n"
+
+msgid "亭栏边空着。等裴令仪回到正厅，再来听风。\n"
+msgstr "The railing stands empty. Wait for Pei Lingyi to return to the hall, then listen again.\n"
+
+msgid "风过石碑，呜呜如泣。水烟十景里，这一景叫「孤亭剑泣」。\n"
+msgstr "Wind sobs past the stele. Among the Ten Sights of Waterfog this is \"The Sword Weeps Alone.\"\n"
+
+msgid "验功簿"
+msgstr "Test register"
+
+msgid "验啸"
+msgstr "Test your roar"
+
+msgid "簿上「束啸」二字旁，一枚朱印端端正正。\n"
+msgstr "A square red seal sits perfectly straight beside \"Focused Roar.\"\n"
+
+msgid "在验功簿旁等到天亮吗？"
+msgstr "Wait by the register until dawn?"
+
+msgid "裴令仪换回绛袍，托印端坐。潘军禅起身行礼，众弟子分立两旁。\n"
+msgstr "Back in crimson, Pei Lingyi sits upright, seal in hand. Pan Junchan rises and bows. Disciples line the hall.\n"
+
+msgid "请师叔传令。弟子验听。"
+msgstr "Please give the order, Martial Aunt. I shall witness the test."
+
+msgid "山门无事。"
+msgstr "The gate is quiet."
+
+msgid "你刚要复令，耳畔又落下一句。\n"
+msgstr "Just as you are about to repeat it, another sentence falls into your ear.\n"
+
+msgid "今夜若是不练功，你还来么？"
+msgstr "Would you still come tonight if there were no lesson?"
+
+msgid "师叔传了什么？"
+msgstr "What order did she give?"
+
+msgid "你朗声道：「山门无事。」她蘸了印泥，手却悬在纸上。\n"
+msgstr "\"The gate is quiet,\" you call out. She touches the seal to the ink. Her hand hangs over the page.\n"
+
+msgid "满堂都在等这一印。你暗中回哪一句？"
+msgstr "The whole hall awaits that seal. What do you whisper back?"
+
+msgid "弟子谨遵教诲。"
+msgstr "I shall heed your teaching."
+
+msgid "朱印落下。她双手将验功簿递给你，郑重还了半礼。\n"
+msgstr "The seal falls. She hands you the register with both hands and gravely returns half a bow.\n"
+
+msgid "往后门里再有人学这一课，由你来验。"
+msgstr "Next time someone learns this, you will be the examiner."
+
+msgid "无论怎样答都能学会束啸。这一答会定下日后的往来，想好了吗？"
+msgstr "You learn Focused Roar either way. Your answer decides how you meet from now on. Are you sure?"
+
+msgid "来。"
+msgstr "I will."
+
+msgid "入夜，亭栏边。"
+msgstr "By the railing, after dark."
+
+msgid "朱印端端正正。她隔着一堂人看了你一眼。\n"
+msgstr "The seal is perfectly straight. She glances at you across the crowded hall.\n"
+
+msgid "令仪，等我。"
+msgstr "Lingyi, wait for me."
+
+msgid "她垂下眼，将朱印按在了验功簿上。\n"
+msgstr "She lowers her eyes and presses the seal into the register.\n"
+
+msgid "师叔，印盖倒了。"
+msgstr "Martial Aunt, the seal is upside down."
+
+msgid "那便重誊一份。"
+msgstr "Then make a fresh copy."
+
+msgid "你，散了堂留下。"
+msgstr "You. Stay after the others leave."
+
+msgid "她把那页倒印折进袖中。只有你听见她说：「今夜，老地方。」\n"
+msgstr "She slips the folded page into her sleeve. Only you hear her say, \"Tonight. The usual place.\"\n"
+
+msgid "你学会了「束啸」。激发天邪神功后，可在战斗中运功，只震对手的神，不伤旁人。\n"
+msgstr "You learned Focused Roar. Enable Wayward Art in battle to strike just your foe's Spirit, sparing bystanders.\n"
+
+msgid "验啸须裴令仪、潘军禅一同在场。等二人回到正厅再来。\n"
+msgstr "Both Pei Lingyi and Pan Junchan must witness the test. Come back when both are in the hall.\n"
+
+msgid "簿首有一行小字：「私授啸诀者，与受者同罚。」落款是裴令仪。\n"
+msgstr "In small script on the first page, \"Teaching the roar in secret carries the same penalty as receiving it.\" Signed Pei Lingyi.\n"
+
+msgid "裴令仪"
+msgstr "Pei Lingyi"
+
+msgid "天邪派第十五代弟子"
+msgstr "Fifteenth-generation disciple of the Wayward School"
+
+msgid "裴令仪掌了二十余年刑堂，交了执法使的印，如今只替门里考校弟子。暗绛袍，乌金带，鬓边已有几缕银丝。她托着一方验功用的朱印，抬眼时，正厅里便静了。\n"
+msgstr "After two decades heading the Hall of Discipline, Pei Lingyi surrendered her seal of office. Now she only examines disciples. Dark crimson robes, a black and gold sash, silver at her temples. She holds the red examination seal. One glance silences the hall.\n"
+
+msgid "在刑堂动手？先把门规背一遍。"
+msgstr "A fight in the Hall of Discipline? Recite the rules first."
+
+msgid "裴令仪正低头批阅卷宗。一句话却清清楚楚落在你耳边：「这么多日不来，我还当你忘了怎么运气。」\n"
+msgstr "Pei Lingyi bends over her files, yet her voice is clear in your ear. \"You've been away so long I thought you'd forgotten how to channel your breath.\"\n"
+
+msgid "守过山门了？过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
+msgstr "Stood watch at the gate? Come, a question. Have you heard \"The Sword Weeps Alone,\" one of the Ten Sights of Waterfog?"
+
+msgid "军禅头一回练啸，把刑堂的瓦震落了三片。你瞧他如今，走路还往檐上看。"
+msgstr "Junchan shook three tiles off the roof with his first roar. Even now he watches the eaves as he walks."
+
+msgid "你既已离门，这一课就到这里。"
+msgstr "You left the school. The lesson ends here."
+
+msgid "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"
+msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan and reached 12,000 combat experience and level 40 in Wayward Art."
+
+msgid "入夜，老地方。"
+msgstr "After dark. The usual place."
+
+msgid "束啸伤神，不伤旁人。你若在人群里对敌，记得这点分寸。"
+msgstr "Focused Roar harms the spirit and spares bystanders. Remember that distinction in a crowd."
+
+msgid "趁天亮，到我身边翻开验功簿。军禅要亲耳听你复令。"
+msgstr "Open the register beside me by daylight. Junchan wants to hear you repeat the order himself."
+
+msgid "第二夜了。还在葬剑亭，莫叫巡山的听见。"
+msgstr "The second night. Sword Tomb Pavilion again. Don't let the patrol hear."
+
+msgid "入夜去葬剑亭。碑东的亭栏边，听风。"
+msgstr "Sword Tomb Pavilion after dark. Listen at the rail east of the stele."
+
+msgid "用朱印压住一页旧案。上面写着「假传门令，私授啸诀」。"
+msgstr "pins an old case record under the red seal. \"False orders. Secret instruction in the roar.\""
+
+msgid "伤得了十个人，算什么本事。十个人站在你面前，你只伤得了其中一个，才算入门。"
+msgstr "Hurting ten people takes little skill. When ten stand before you and you can hurt just one, you have made a start."
+
+msgid "入夜去葬剑亭，碑东的亭栏边等我。只准你一个人来。"
+msgstr "Meet me after dark at Sword Tomb Pavilion, by the rail east of the stele. Come alone."
+
+msgid "裴令仪倚着亭栏，抬手将鬓发挽到耳后。一幅银灰薄绡斜斜系在腰侧，风从绡底穿过。她静静等着，仿佛你连心跳都该收住。\n"
+msgstr "At the railing Pei Lingyi tucks a lock behind her ear. Wind slips beneath the silver gauze knotted at her waist. She waits so still you feel you should quiet even your heartbeat.\n"
+
+msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
+msgstr "Pei Lingyi rests both hands on the rail, her shoulders open. Her hair and the silk lift together. At a slight tilt of her head the jade drop at her ear falls still.\n"

@@ -28,7 +28,7 @@ static func offered(character: CharacterState, catalog: ContentCatalog, fighting
 			continue
 		if ExertFunctions.find(function_id).targets_other:
 			continue
-		if _has(catalog.skill(mapped), function_id) or _has(catalog.skill(BASIC_FORCE), function_id):
+		if _has(catalog.skill(mapped), function_id, character) or _has(catalog.skill(BASIC_FORCE), function_id, character):
 			out.append(function_id)
 	return out
 
@@ -42,7 +42,7 @@ static func offered_at(character: CharacterState, catalog: ContentCatalog) -> Ar
 	if mapped.is_empty():
 		return out
 	for function_id: StringName in ExertFunctions.ORDER:
-		if ExertFunctions.find(function_id).targets_other and (_has(catalog.skill(mapped), function_id) or _has(catalog.skill(BASIC_FORCE), function_id)):
+		if ExertFunctions.find(function_id).targets_other and (_has(catalog.skill(mapped), function_id, character) or _has(catalog.skill(BASIC_FORCE), function_id, character)):
 			out.append(function_id)
 	return out
 
@@ -82,12 +82,12 @@ static func exert(
 	context.target_name = target_name
 	context.fail_line = _t("你所学的内功中没有这种功能。")
 	var function: ExertFunction = ExertFunctions.find(function_id)
-	if function != null and _has(catalog.skill(mapped), function_id) and function.exert(context):
+	if function != null and _has(catalog.skill(mapped), function_id, character) and function.exert(context):
 		_took_effect(result, context)
 		if random.call(SPECIAL_ROLL) < force_level:
 			_improve(result, character, mapped, true, catalog, effects)
 		return result
-	if function != null and _has(catalog.skill(BASIC_FORCE), function_id) and function.exert(context):
+	if function != null and _has(catalog.skill(BASIC_FORCE), function_id, character) and function.exert(context):
 		_took_effect(result, context)
 		var force: int = character.skills.raw_level(BASIC_FORCE)
 		if random.call(force * BASIC_ROLL_MULTIPLIER) < force:
@@ -113,8 +113,8 @@ static func _improve(
 	result.lines.append_array(TrainingLines.improved(result.skill_improvement, result.authored_effect, catalog.skill(skill_id)))
 
 
-static func _has(skill: SkillDefinition, function_id: StringName) -> bool:
-	return skill != null and skill.exert_functions.has(function_id)
+static func _has(skill: SkillDefinition, function_id: StringName, character: CharacterState) -> bool:
+	return skill != null and skill.exerts(function_id, character)
 
 
 static func _refused(result: ExertResult, failure: ExertResult.Failure, line: String) -> ExertResult:

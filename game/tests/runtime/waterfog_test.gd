@@ -178,7 +178,8 @@ func _test_gate(tree: SceneTree, session: WorldSessionController) -> void:
 	for npc: NpcRuntimeState in map.resident_npcs():
 		if npc.exists_in_map and npc.world_location().zone_id == &"waterfog.guildhall":
 			masters.append(npc.definition().definition_id)
-	_check(masters.size() == 3 and masters.has(CHAMPION) and masters.has(EXECUTIONER) and masters.has(MASTER), "於兰天武, 萧辟尘 and 潘军禅 in the 正厅: %s" % [masters])
+	_check(masters.size() == 4 and masters.has(CHAMPION) and masters.has(EXECUTIONER) and masters.has(MASTER)
+		and masters.has(&"native.npc.pei_lingyi"), "於兰天武, 萧辟尘, 潘军禅 and 裴令仪 in the 正厅: %s" % [masters])
 	var champion: NpcRuntimeState = _first(map, CHAMPION)
 	var executioner: NpcRuntimeState = _first(map, EXECUTIONER)
 	var master: NpcRuntimeState = _first(map, MASTER)

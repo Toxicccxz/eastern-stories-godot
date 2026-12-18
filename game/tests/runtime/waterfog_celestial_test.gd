@@ -31,6 +31,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _open(tree)
 	_test_page()
 	await _reopen(tree)
+	await _test_focused_roar(tree)
+	await _reopen(tree)
 	await _test_roar(tree)
 	await _reopen(tree)
 	await _test_roar_withstood(tree)
@@ -97,6 +99,30 @@ func _test_page() -> void:
 	page.buttons["exert:powerfade"].pressed.emit()
 	_check(_player.life_status == CharacterRuntimeLifeStatus.Value.UNCONSCIOUS, "powerfade's 100 sen from 50: the player falls: %s" % CharacterRuntimeLifeStatus.Value.find_key(_player.life_status))
 	_hud.dismiss_current_panel()
+
+
+func _test_focused_roar(tree: SceneTree) -> void:
+	_heal()
+	_state.marks["学了束啸"] = 1 # TEST-ONLY: completed 《孤亭剑泣》.
+	_state.progression.combat_experience = 20000000
+	var first: NpcRuntimeState = _npc(&"snow.school2.trainee.1")
+	first.character_state.attributes.composure = 1
+	_check(await _beside(&"snow.school2", &"snow.school2.trainee.1"), "beside a 武馆弟子")
+	await tree.physics_frame
+	_map.select_npc(first.character_id)
+	_check(_map.spar_selected().outcome == CombatSliceInitiationResult.Outcome.COMPLETED, "a spar starts")
+	_session.configure_combat_random_source(Specials.Pattern.new([]))
+	_ui.refresh_projection()
+	_press(_ui.action_panel, "运功束啸")
+	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
+	_check(not _ui.action_panel.is_asking() and coordinator.active_encounter().queued_player_action() != null, "single target needs no mass warning")
+	# A spar can finish on the first exchange. Inspect the same encounter after resolution.
+	var encounter := coordinator.active_encounter()
+	_advance()
+	_check(encounter.mode == CombatEncounterMode.Value.SPAR and encounter.participants().size() == 2, "no bystander or escalation")
+	_check(first.character_state.spirit.current < first.character_state.spirit.maximum and _log().contains("啸声束成一线"), "the sparring partner heard it")
+	_end_fight()
+	await tree.process_frame
 
 
 ## A spar with one 武馆弟子; 天邪虎啸 (asked first) strikes the room: every 武馆弟子 and the

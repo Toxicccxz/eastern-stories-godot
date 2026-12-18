@@ -25,7 +25,7 @@ static func run(action: NpcSpecialAction, context: SpecialContext) -> bool:
 			var spell: CastFunction = SpecialFunctions.cast(action.function_id)
 			return skill.cast_functions.has(action.function_id) and spell != null and spell.cast(context)
 	var function: ExertFunction = ExertFunctions.find(action.function_id)
-	if not skill.exert_functions.has(action.function_id) or function == null:
+	if not skill.exerts(action.function_id, context.me.state) or function == null:
 		return false
 	var me: SpecialSide = context.me
 	# An NPC's room is the fight's others (no NPC exerts roar; its kill_ob()s would

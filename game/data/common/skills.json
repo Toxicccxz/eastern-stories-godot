@@ -462,8 +462,10 @@
 			"exert": [
 				"powerup",
 				"powerfade",
-				"roar"
+				"roar",
+				"focused_roar"
 			],
+			"exert_marks": {"focused_roar": "学了束啸"},
 			"practice": {
 				"refuses": true,
 				"fail": "天邪神功只能用学的，或是从运用中增加熟练度。"
