@@ -1642,6 +1642,7 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.bands = String(look.get("bands",""))
 		model.crest = String(look.get("crest",""))
 		model.rear = look.get("rear",false)
+		model.scutes = String(look.get("scutes",""))
 		model.dragon = bool(look.get("dragon",false))
 		actor.add_child(model)
 	elif body_kind=="flyer":

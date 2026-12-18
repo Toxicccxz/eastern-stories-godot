@@ -10,6 +10,7 @@ var colors: Array = ["2b2a26","3a3833","23221f"]
 var belly: String = "8a7f62"
 var bands: String = ""
 var crest: String = ""
+var scutes: String = ""
 var rear: bool = false
 var dragon: bool = false
 var fallen: bool = false
@@ -28,7 +29,7 @@ func _ready() -> void:
 		_dragon.build(self, colors, belly, bands, crest, fallen)
 		_process(0.0)
 		return
-	clock = float(get_index())*1.37
+	clock = float(get_index())*1.37 if scutes.is_empty() else float(get_parent().get_index())*2.4
 	var s := Shapes.new()
 	for i: int in segments_count:
 		var segment := Node3D.new()
@@ -38,12 +39,29 @@ func _ready() -> void:
 		var thick: float = lerpf(0.2,0.08,t*t) if i>0 else 0.18
 		s.box(segment,Vector3(0,thick*0.5,0),Vector3(thick*1.25,thick,0.2),String(colors[i%colors.size()]))
 		s.box(segment,Vector3(0,0.012,0),Vector3(thick*1.1,0.024,0.18),belly)
+		if not scutes.is_empty():
+			# Overlap the raised bends. The belly plates continue around their front.
+			var scale_tint := Color(scutes).darkened(0.12*(i%3)).to_html(false)
+			s.box(segment,Vector3(0,thick,0),Vector3(thick*0.59,0.033,0.14),scale_tint)
+			for side: int in [-1,1]:
+				s.box(segment,Vector3(side*thick*0.56,thick*0.74,-0.02),Vector3(0.047,0.055,0.11),scale_tint)
+			if rear and i in [1,2,3]:
+				s.box(segment,Vector3(0,0.17,0.055),Vector3(0.23,0.21,0.2),String(colors[i%colors.size()]))
+				s.box(segment,Vector3(0,0.14,0.152),Vector3(0.13,0.097,0.033),belly)
 		if not bands.is_empty() and i%2==1:
 			s.box(segment,Vector3(0,thick*0.5,0),Vector3(thick*1.3,thick*1.04,0.07),bands)
 	var head: Node3D = _segments[0]
 	s.box(head,Vector3(0,0.12,0.13),Vector3(0.22,0.14,0.2),String(colors[0]))
 	for side: float in [-1.0,1.0]:
 		s.box(head,Vector3(side*0.08,0.17,0.17),Vector3(0.04,0.04,0.04),"d8c24a")
+	if not scutes.is_empty():
+		s.box(head,Vector3(0,0.08,0.17),Vector3(0.21,0.045,0.175),belly)
+		for side: int in [-1,1]:
+			s.box(head,Vector3(side*0.096,0.176,0.196),Vector3(0.056,0.056,0.065),"f8af2e")
+			s.box(head,Vector3(side*0.119,0.177,0.22),Vector3(0.018,0.043,0.024),"140f0a")
+			s.box(head,Vector3(side*0.089,0.21,0.19),Vector3(0.098,0.037,0.099),scutes)
+		if not crest.is_empty():
+			s.box(head,Vector3(0,0.302,0.094),Vector3(0.11,0.056,0.121),Color(crest).lightened(0.16).to_html(false))
 	if not crest.is_empty():
 		s.box(head,Vector3(0,0.24,0.08),Vector3(0.16,0.12,0.18),crest)
 	_tongue = Node3D.new()
@@ -83,6 +101,10 @@ func _process(delta: float) -> void:
 			# The fore-body raised in a curve, the head level and watching.
 			lift = (3-i)*0.17
 			wave *= 0.3
+			if not scutes.is_empty():
+				z -= 0.093
+				lift *= 0.94+0.07*sin(clock*1.6)
+				wave += (3-i)*0.023*sin(clock*1.3)
 		_segments[i].position = Vector3(wave,lift,z+(0.1 if rear and i<3 else 0.0))
 		_segments[i].rotation.y = cos(clock*2.2-i*0.75)*0.35
 	_tongue.visible = fposmod(clock*0.7,1.0) < 0.3

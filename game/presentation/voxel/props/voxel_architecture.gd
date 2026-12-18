@@ -604,6 +604,9 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if form=="terrace":
 		_terrace(root,wide,deep,height,data)
 		return
+	if Shelter.reed_gable(data):
+		Shelter.new(shapes,root,data).reed_roof(Vector2(wide,deep),height,rise)
+		return
 	if data.get("stepped_tiles",false):
 		var roof := SteppedRoof.new(shapes,root,facade,data)
 		roof.build(Vector2(wide,deep),height,ambience)
@@ -1297,6 +1300,8 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 			if data.has(key):
 				porch_roof[key] = data[key]
 		_roof(front,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)
+	elif porch=="wood" and Shelter.reed_gable(data):
+		Shelter.new(shapes,front,data).reed_porch(half)
 	elif porch=="wood":
 		for plank: int in 10:
 			shapes.tilted_box(front,Vector3(-1.6+plank*0.35,2.85,0.65),Vector3(0.34,0.10,1.65),["8e7451","9b7c53","806746"][plank%3],Vector3(0.12,0,0))
