@@ -71670,7 +71670,7 @@ msgstr ""
 #. niling.altar.door name
 #. niling.front.listen name
 #. native.npc.city_sundry_keeper inquiry topic
-#: data/niling/world.json data/native/npcs.json data/choyin/voxel/town.json
+#: data/niling/world.json data/native/npcs.json data/choyin/voxel/town.json data/oldpine/voxel/south_slope.json
 msgid "北门"
 msgstr ""
 

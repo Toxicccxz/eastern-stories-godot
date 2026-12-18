@@ -225,6 +225,7 @@ var _lap_sword: Node3D
 var _plume: Node3D
 var _attention := 0.0
 var _palms := false
+var _shade_eyes := false
 var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
@@ -246,6 +247,7 @@ var _deep: float = 1.0
 func configure(data: Dictionary) -> void:
 	look = data
 	_palms = data.get("palms",false)
+	_shade_eyes = data.get("shade_eyes",false)
 	coat = String(data.get("coat", coat))
 	hat = bool(data.get("hat", false))
 	headless = bool(data.get("headless", false))
@@ -1019,6 +1021,8 @@ func _process(delta: float) -> void:
 		_stand_watch(delta)
 	elif _palms and at_ease and not walking and pose=="stand" and act.is_empty():
 		_fold_palms(delta)
+	elif _shade_eyes and at_ease and not walking and pose == "stand" and act.is_empty():
+		_wipe_brow(delta)
 	elif _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
 		_ease_shoulders()
 	elif _lap_sword != null and _lap_sword.visible and act.is_empty():
@@ -1064,6 +1068,18 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## The tool stays low. Brush the free hand under the brim while resting,
+## lowering it again when someone stops to talk.
+func _wipe_brow(delta: float) -> void:
+	var beat := fmod(clock + _idle_offset, 7.6 + 0.43 * _idle_offset)
+	var wipe := smoothstep(0.0, 0.66, beat) - smoothstep(1.55, 2.24, beat)
+	_attention = move_toward(_attention, wipe if working else 0.0, 2.8 * delta)
+	var sweep := smoothstep(0.65, 1.54, beat)
+	_turn(arms[0], Vector3(-0.21, 0.0, -0.08))
+	_turn(arms[1], Vector3(-2.28, -0.71 + 0.62 * sweep, 0.0) * _attention)
+	_turn(torso, _stoop() + Vector3(0.08, 0.14 - 0.19 * sweep, -0.045) * _attention)
 
 
 ## Rest with the hands together. Incline once when the walker turns to

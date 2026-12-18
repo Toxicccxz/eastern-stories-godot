@@ -3,7 +3,7 @@
   "common": ["kind", "note", "at", "size", "rotation", "seed", "elevation", "on_cliff", "perch", "wall_mounted", "occludes", "present", "until", "stages", "portal", "cover", "light", "in_doorway"],
   "door": ["open"],
   "building": {
-    "keys": ["arch_rim", "arches", "awning", "ballast", "bands", "bay", "bell", "bells", "blade_sign", "boards", "brick", "chimney", "chimney_at", "columns", "construction", "corner_beasts", "couplets", "cracks", "damp", "door_glow", "door_paper", "door_stones", "doors", "doorway", "doorway_width", "eave_lift", "eave_tiles", "enclosure_height", "foot_weeds", "foundation", "frieze", "gable", "gallery", "gate", "gatehouse", "goods", "hanging_flag", "height", "height_marks", "holes", "iron", "knock", "lantern", "lanterns", "lattice", "leaf", "masses", "mortar", "moss", "mossy", "notices", "overhang", "patch", "patch_colors", "patches", "peel", "platform", "plinth", "poles", "porch", "portals", "posts", "rail", "rampart", "rect", "ridge", "ridge_beasts", "ridge_ends", "ridge_tips", "rise", "rock_colors", "rocks", "roof", "roof_form", "roof_stock", "roof_tiles", "roof_weeds", "ruined", "signboard", "sill", "skirt", "skirt_depth", "skirts", "slates", "smoke", "smoke_color", "soot", "stains", "step", "stepped_tiles", "steps", "stones", "straw", "terrace", "timber", "wall", "wall_bands", "wall_hangings", "weed_colors", "whitewash", "window_lights", "windows", "worn", "worn_colors", "yard"],
+    "keys": ["arch_rim", "arches", "awning", "ballast", "bands", "bay", "bell", "bells", "blade_sign", "boards", "brick", "chimney", "chimney_at", "columns", "construction", "corner_beasts", "couplets", "cracks", "damp", "door_glow", "door_paper", "door_stones", "doors", "doorway", "doorway_width", "eave_lift", "eave_tiles", "enclosure_height", "foot_weeds", "foundation", "frieze", "gable", "gallery", "gate", "gatehouse", "goods", "hanging_flag", "height", "height_marks", "holes", "iron", "knock", "lantern", "lanterns", "lattice", "leaf", "masses", "mortar", "moss", "mossy", "notices", "overhang", "patch", "patch_colors", "patches", "peel", "platform", "plinth", "poles", "porch", "portals", "posts", "rail", "rampart", "rect", "ridge", "ridge_beasts", "ridge_ends", "ridge_tips", "rise", "rock_colors", "rocks", "roof", "roof_form", "roof_stock", "roof_tiles", "roof_weeds", "ruined", "signboard", "sill", "skirt", "skirt_depth", "skirts", "slates", "smoke", "smoke_color", "soot", "stains", "step", "stepped_tiles", "thatch", "steps", "stones", "straw", "terrace", "timber", "wall", "wall_bands", "wall_hangings", "weed_colors", "whitewash", "window_lights", "windows", "worn", "worn_colors", "yard"],
     "mass": ["bounds"],
     "door_only": ["hanging_flag", "signboard", "gate", "lanterns"]
   },
@@ -111,6 +111,7 @@
     "dry_stream": {"keys": ["cobbles", "mud", "points", "sand", "silt", "width"]},
     "drying_rack": {"keys": ["colors", "pelts", "tiers", "trays", "wood"], "tall": true},
     "earth_god": {"keys": ["broken", "robe"]},
+    "duck_family": {"keys": ["atlas", "colors", "count", "reach", "roost"]},
     "egret": {"keys": ["atlas", "reach", "roost"]},
     "empty_shelf": {"keys": ["books", "stone", "wood"]},
     "fallen_body": {"keys": ["boots", "cloth", "hair", "mud", "skin"]},
@@ -249,6 +250,7 @@
     "sacks": {"keys": ["cloth", "grain", "shipment"]},
     "sandbags": {"keys": ["colors", "rows"], "tall": true},
     "saw_horse": {"keys": ["leather", "saddles"], "tall": true},
+    "scoop_wheel": {"keys": ["colors", "speed"], "tall": true},
     "scarecrow": {"keys": ["coat", "hat", "lean"]},
     "scratches": {"keys": ["color", "height", "rows"]},
     "screen_wall": {"keys": ["cranes", "height", "letters", "mural", "panel", "relief", "roof", "text", "wall"], "tall": true},
