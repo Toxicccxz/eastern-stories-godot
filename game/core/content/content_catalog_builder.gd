@@ -54,6 +54,8 @@ var _readings: Array[ReadingDefinition] = []
 var _codex_topics: Array[CodexTopicDefinition] = []
 ## 新手提示 (tips.json), in the order authored.
 var _tips: Array[TipDefinition] = []
+## 修炼帖 (training_paths.json), in the order offered.
+var _training_paths: Array[TrainingPathDefinition] = []
 var _day_phases: Array[DayPhaseDefinition] = []
 var _sky_levels: Array[String] = []
 var _pacing: PacingDefinition
@@ -213,6 +215,8 @@ func add_document(document: Variant, origin: String) -> void:
 		_codex_topics.append(CodexTopicDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("tips"):
 		_tips.append(TipDefinition.from_record(record))
+	for record: ContentRecordReader in reader.children("training_paths"):
+		_training_paths.append(TrainingPathDefinition.from_record(record))
 	for record: ContentRecordReader in reader.children("day_phases"):
 		_day_phases.append(DayPhaseDefinition.from_record(record))
 	if reader.has("sky_levels"):
@@ -301,6 +305,7 @@ func build() -> ContentCatalog:
 	_check_progression()
 	_check_day_phases()
 	_check_tips()
+	_check_training_paths()
 	if _pacing == null:
 		_errors.append("pacing: no document defines it")
 	if not _errors.is_empty():
@@ -337,6 +342,7 @@ func build() -> ContentCatalog:
 	catalog.set_bounties(_bounties)
 	catalog.set_opening(_opening)
 	catalog.set_tips(_tips)
+	catalog.set_training_paths(_training_paths)
 	catalog.set_loading_screen(_loading_screen)
 	catalog.set_title_screen(_title_screen)
 	# Backstop for role combinations the item rules cannot represent; saves
@@ -750,6 +756,17 @@ func _check_checklist(at: String, rows: Array[StoryQuestDefinition.CheckRow]) ->
 
 
 ## 新手提示: each once, and `after` names one of them.
+func _check_training_paths() -> void:
+	var seen: Array[StringName] = []
+	for path: TrainingPathDefinition in _training_paths:
+		if seen.has(path.path_id):
+			_errors.append("training_paths: duplicate path '%s'" % path.path_id)
+		seen.append(path.path_id)
+		for use: StringName in path.uses:
+			if not _skills.has(use):
+				_errors.append("training_paths: '%s' names unknown use '%s'" % [path.path_id, use])
+
+
 func _check_tips() -> void:
 	var ids: Dictionary[StringName, bool] = {}
 	for tip: TipDefinition in _tips:

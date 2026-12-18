@@ -251,12 +251,10 @@ func can_act() -> bool:
 func finish() -> Array[ColoredLine]:
 	if _finished:
 		return lines
-	if _resting:
-		cancel()
+	_wind_up()
 	training.end(TrainingRun.Stop.CANCELLED)
 	_finished = true
-	var teacher_name: String = "" if _teacher == null else _teacher.display_name()
-	lines = TrainingLines.run(training, _skill, teacher_name, _basic, _amount)
+	lines = _told()
 	_session.martial_arts().last_lines = lines
 	_session.settle_debts()
 	if _teacher != null and is_instance_valid(_teacher):
@@ -266,6 +264,18 @@ func finish() -> Array[ColoredLine]:
 	if hud != null and not lines.is_empty():
 		hud.append_colored_lines(lines)
 	return lines
+
+
+## What is still under way stops before the run is told (a rest of its own).
+func _wind_up() -> void:
+	if _resting:
+		cancel()
+
+
+## The run in a few lines.
+func _told() -> Array[ColoredLine]:
+	var teacher_name: String = "" if _teacher == null else _teacher.display_name()
+	return TrainingLines.run(training, _skill, teacher_name, _basic, _amount)
 
 
 func is_finished() -> bool:

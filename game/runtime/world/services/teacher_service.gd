@@ -280,6 +280,68 @@ func quote(skill_id: StringName) -> LearnQuote:
 	return LearnQuote.of(player.state, context, GameContent.catalog().skill(skill_id), registry.policy_for(skill_id))
 
 
+## The roads this teacher's 请教 page offers the player now (练功 三; DECISIONS「修炼帖」): a
+## TrainingPlan for each path of training_paths.json that gathers something he teaches and has
+## something to gain now; 「都补上」 only when the potential at hand likely pays for all of it and
+## there is a choice it spares. Nothing is changed or drawn by looking.
+func training_plans() -> Array[TrainingPlan]:
+	var out: Array[TrainingPlan] = []
+	var catalog: ContentCatalog = GameContent.catalog()
+	if not can_teach() or map.world_interaction_random_source() == null:
+		return out
+	var state: CharacterState = map.player_runtime().state
+	var quotes: Dictionary[StringName, LearnQuote] = {}
+	var whole: TrainingPlan = null
+	for entry: Array in TrainingPlan.gather(catalog.training_paths(), teachable_skills(), state, catalog):
+		var members: Array[TrainingPlan.Member] = []
+		for skill_id: StringName in entry[2]:
+			if not quotes.has(skill_id):
+				quotes[skill_id] = quote(skill_id)
+			members.append(_plan_member(skill_id, quotes[skill_id], state, catalog))
+		var plan: TrainingPlan = TrainingPlan.of(entry[0], entry[1], members, state, catalog.pacing())
+		if not plan.open():
+			continue
+		if plan.path.whole:
+			whole = plan
+		else:
+			out.append(plan)
+	# All of it at once only where that spares a choice between two roads and can be paid for.
+	if whole != null and out.size() > 1 and whole.covered():
+		out.push_front(whole)
+	return out
+
+
+## One skill of a plan as it stands now: the teacher's quote, a lesson's 精, and the practice that
+## would raise it (through which use, or what stands in its way).
+func _plan_member(skill_id: StringName, quoted: LearnQuote, state: CharacterState, catalog: ContentCatalog) -> TrainingPlan.Member:
+	var member := TrainingPlan.Member.new()
+	member.skill_id = skill_id
+	member.quote = quoted
+	var teacher_int: int = npc.character_state.attributes.intelligence
+	if teacher_int != 0 and state.attributes.intelligence != 0:
+		member.cost = LearnService.base_essence_cost(teacher_int, state.attributes.intelligence)
+	var skill: SkillDefinition = catalog.skill(skill_id)
+	var policy: PracticePolicy = skill.practice_policy()
+	if skill.kind != SkillDefinition.Kind.SPECIALIZED or policy == null or policy is UnpracticeablePracticePolicy or state.skills.raw_level(skill_id) <= 0:
+		return member
+	var use_id: StringName = TrainingPlan.home_use(state, skill)
+	if state.skills.mapped_skill(use_id) != skill_id:
+		member.unmapped = true
+		return member
+	var session: WorldSessionController = map.session
+	var preview: PracticeResult = session.martial_arts().preview_practice(use_id)
+	if preview == null:
+		return member
+	if preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview):
+		member.refused = preview
+		return member
+	member.practice_use = use_id
+	member.practice_policy = policy
+	var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
+	member.spot_percent = 100 if spot == null else spot.percent
+	return member
+
+
 ## What learn <skill> from <npc> would do now, nothing changed and no draw from the world's
 ## random source (LearnPreview), or null when it cannot be asked.
 func preview_learn(skill_id: StringName) -> LearnResult:

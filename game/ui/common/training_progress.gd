@@ -229,6 +229,11 @@ func _settle(delta: float) -> void:
 			return
 		_done_at = _shown_for
 		_until = maxf(_done_at + LEAST_ROLL, _run.feel_seconds(_run.training.steps <= SHORT_STEPS))
+		# 修炼帖: a school's own drill is seen whole once before the gain is told.
+		if _staged and show_stage != null and show_stage.showing():
+			var drilled: float = TrainingShow.first_round_seconds(show_stage.form)
+			if drilled > 0.0:
+				_until = maxf(_until, (_shown_for - _staged_for) + drilled + GameContent.catalog().pacing().feel.growth_moment_seconds)
 		_hold_moments(true)
 		# TRANSLATORS: the button that cuts short the show of a training that is already done.
 		(band_stop if _staged else stop_button).text = "跳过"

@@ -8,6 +8,10 @@ extends VBoxContainer
 ## set them alike. The host fills it (ask()), shows it in its own page and starts the run.
 ## 练习 (练功 二; DECISIONS「练习快结算」) asks with the same slip (ask_practice()): how far, what that
 ## comes to (PracticeEstimate: the count is exact), no potential to set aside.
+## 修炼帖 (练功 三; DECISIONS「修炼帖」): a road of several skills asks with it too (ask_plan()): one
+## level aimed at and one potential set aside for all of them, each skill's line saying where it
+## likely ends and how (请教, or 练习 for nothing), what stands in a skill's way said in so many
+## words (not enabled, no sword, 实战经验), nothing done about it for the player.
 signal chosen(target: int, budget: int, watched: bool)
 signal cancelled
 ## 改成练习: the host asks again with ask_practice().
@@ -20,6 +24,8 @@ const FIRST_GOAL: int = 5
 const BUDGET_NOTCHES: int = 20
 
 var heading: Label
+## 修炼帖: the road's skills, a line each.
+var plan_text: Label
 var target: HSlider
 var target_text: Label
 var budget: HSlider
@@ -34,12 +40,19 @@ var _estimate: Callable = Callable()
 var _potential: int = 0
 ## The slip asks about a 练习: no potential is spent, `budget` and its line are away.
 var _practice: bool = false
+## The slip asks about a road (ask_plan()), with the teacher's name as authored.
+var _plan: TrainingPlan
+var _teacher: String = ""
+## 修炼帖 remembers what the player kept back last time (-1: nothing yet); it spends nothing by itself.
+var _kept_back: int = -1
 
 
 func _init() -> void:
 	name = "TrainingSlip"
 	add_theme_constant_override("separation", 5)
 	heading = _label("Heading")
+	plan_text = _label("PlanSkills")
+	plan_text.hide()
 	target_text = _label("TargetText")
 	target = _slider("Target")
 	budget_text = _label("BudgetText")
@@ -114,6 +127,9 @@ static func has_choice(level: int, ceiling: int, potential: int) -> bool:
 ## basic skill under it, in the shown language), and the slip offers 改成练习.
 func ask(skill: String, level: int, ceiling: int, potential: int, bound: String, estimate: Callable, practice_to: int = 0, basic: String = "") -> void:
 	_estimate = Callable()
+	_plan = null
+	plan_text.hide()
+	watch_button.show()
 	_potential = potential
 	_practice = false
 	budget.show()
@@ -135,6 +151,7 @@ func ask(skill: String, level: int, ceiling: int, potential: int, bound: String,
 	_estimate = estimate
 	_tell()
 	show()
+	_wire_focus()
 	go_button.grab_focus()
 
 
@@ -164,6 +181,9 @@ func practice_bound(offer: PracticeOffer, basic: String) -> String:
 ## PracticeEstimate. The level offered first is the furthest: practice spends nothing kept.
 func ask_practice(skill: String, level: int, ceiling: int, bound: String, estimate: Callable) -> void:
 	_estimate = Callable()
+	_plan = null
+	plan_text.hide()
+	watch_button.show()
 	_potential = 0
 	_practice = true
 	budget.hide()
@@ -178,7 +198,131 @@ func ask_practice(skill: String, level: int, ceiling: int, bound: String, estima
 	_estimate = estimate
 	_tell()
 	show()
+	_wire_focus()
 	go_button.grab_focus()
+
+
+## Shows the slip for a road (TrainingPlan): `title` its name and `teacher` the teacher's, in the
+## shown language. The level offered first is the next multiple of FIRST_GOAL over its lowest
+## skill (the whole of 「都补上」); the potential all there is, less what was kept back last time.
+func ask_plan(plan: TrainingPlan, title: String, teacher: String) -> void:
+	_estimate = Callable()
+	_plan = plan
+	_teacher = teacher
+	_potential = plan.potential
+	_practice = false
+	swap_button.hide()
+	watch_button.hide()
+	budget.visible = _potential > 0
+	budget_text.visible = _potential > 0
+	plan_text.show()
+	# TRANSLATORS: the head of the 修炼帖 (the slip before a run along a road of a teacher's 请教 page): {path} the road, {potential} the points to spend.
+	heading.text = ShownText.of(tr("「{path}」 · 可用潜能 {potential} 点").format({"path": title, "potential": _potential}))
+	_range(target, plan.bottom(), plan.top(), 1)
+	target.value = plan.first_target(FIRST_GOAL)
+	_range(budget, 1, maxi(1, _potential), 1)
+	budget.value = _potential - _kept_back if _kept_back > 0 and _kept_back < _potential else _potential
+	_estimate = plan.estimate
+	_tell()
+	show()
+	_wire_focus()
+	go_button.grab_focus()
+
+## The sliders lead down to 练, whichever buttons stand under them, and the buttons lead back up
+## to the slider nearest above (by the pad or the keys: a wide slider's nearest button by the
+## eye is not the one a player means).
+func _wire_focus() -> void:
+	var sliders: Array[Control] = []
+	for slider: HSlider in [target, budget]:
+		if slider.visible:
+			sliders.append(slider)
+	for index: int in sliders.size():
+		var below: Control = sliders[index + 1] if index + 1 < sliders.size() else go_button
+		sliders[index].focus_neighbor_bottom = sliders[index].get_path_to(below)
+	if sliders.is_empty():
+		return
+	for button: Button in [go_button, watch_button, swap_button, cancel_button]:
+		button.focus_neighbor_top = button.get_path_to(sliders.back())
+
+
+
+## The road's skills, a line each (where each likely ends and how), and under them what stands in
+## a skill's way and what the potential set aside likely leaves undone.
+func _tell_plan() -> void:
+	var aim: int = int(target.value)
+	var purse: int = int(budget.value) if _potential > 0 else 0
+	var likely: TrainingPlan.Estimate = _plan.estimate(aim, purse)
+	var catalog: ContentCatalog = GameContent.catalog()
+	var rows: PackedStringArray = []
+	var notes: PackedStringArray = []
+	var behind: PackedStringArray = []
+	for member: TrainingPlan.Member in _plan.members:
+		var skill: SkillDefinition = catalog.skill(member.skill_id)
+		var skill_name: String = tr(skill.display_name)
+		var to: int = likely.levels.get(member.skill_id, member.level)
+		match member.how:
+			TrainingPlan.How.LEARN:
+				# TRANSLATORS: a skill's line on the 修炼帖: {skill} from level {from} likely to {to}, by lessons.
+				rows.append(tr("{skill} {from} → {to} 级 · 请教").format({"skill": skill_name, "from": member.level, "to": to}))
+				if to < mini(aim, member.ceiling):
+					behind.append(skill_name)
+				elif member.ceiling < aim:
+					notes.append(LearnLines.quote_line(member.quote, _teacher, skill))
+			TrainingPlan.How.PRACTICE:
+				# TRANSLATORS: a skill's line on the 修炼帖: {skill} from level {from} to {to}, by practice, which spends no potential.
+				rows.append(tr("{skill} {from} → {to} 级 · 练习，不花潜能").format({"skill": skill_name, "from": member.level, "to": to}))
+				var basic: String = tr(catalog.skill(member.practice_use).display_name)
+				match likely.short_of.get(member.skill_id, &""):
+					&"force":
+						# TRANSLATORS: under the 修炼帖's lines: the 内力 at hand pays for practising {skill} up to {level} only.
+						notes.append(tr("「{skill}」：内力只够练到 {level} 级。").format({"skill": skill_name, "level": to}))
+					&"mana":
+						# TRANSLATORS: under the 修炼帖's lines: the 法力 at hand pays for practising {skill} up to {level} only.
+						notes.append(tr("「{skill}」：法力只够练到 {level} 级。").format({"skill": skill_name, "level": to}))
+					_:
+						if to < aim:
+							# TRANSLATORS: under the 修炼帖's lines: practice takes {skill} no higher than {basic}, the basic skill under it.
+							notes.append(tr("「{skill}」：练习最多练到和{basic}一样高。").format({"skill": skill_name, "basic": basic}))
+			_:
+				# TRANSLATORS: a skill's line on the 修炼帖 that this run leaves as it is: {skill} at {level}.
+				rows.append(tr("{skill} {level} 级 · 这一趟不动").format({"skill": skill_name, "level": member.level}))
+				if member.quote != null:
+					notes.append(LearnLines.quote_line(member.quote, _teacher, skill))
+		if member.how != TrainingPlan.How.PRACTICE and member.unmapped:
+			# TRANSLATORS: under the 修炼帖's lines: {skill} is enabled on nothing, so it cannot be practised; the game does not enable it for the player.
+			notes.append(tr("「{skill}」没有激发，练习不了；激发以后练习不花潜能。").format({"skill": skill_name}))
+		elif member.how != TrainingPlan.How.PRACTICE and member.refused != null:
+			notes.append_array(PackedStringArray(ColoredLine.texts(TrainingLines.practice(member.refused, skill))))
+	plan_text.text = ShownText.of("\n".join(rows))
+	if _potential > 0:
+		budget_text.text = ShownText.of(_budget_line(purse))
+	var told: Dictionary = {"count": likely.lessons, "time": RestLines.duration(likely.minutes)}
+	var line: String
+	if likely.lessons <= 0 and likely.minutes > 0:
+		# TRANSLATORS: on the 修炼帖, what a run of practice alone comes to: the {time} the rests on the way take.
+		line = tr("只练习，不花潜能，连练带歇约{time}。")
+	elif likely.lessons <= 0:
+		# TRANSLATORS: the same with no rest on the way.
+		line = tr("只练习，不花潜能。")
+	elif likely.minutes > 0:
+		# TRANSLATORS: on the 修炼帖, what the run likely comes to (an average, not a promise): the {count} points of potential and the {time} the rests on the way take.
+		line = tr("大约花 {count} 点潜能，连练带歇约{time}。")
+	else:
+		# TRANSLATORS: the same for a run with no rest on the way.
+		line = tr("大约花 {count} 点潜能。")
+	line = line.format(told)
+	if not behind.is_empty():
+		# TRANSLATORS: joins the names of skills in a sentence (基本剑法、基本招架).
+		var joint: String = tr("、")
+		# TRANSLATORS: added on the 修炼帖 when the potential set aside likely gives out: {skills} (joined) fall short of {level}. The lowest skill is always raised first.
+		line += tr("潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。").format({"skills": joint.join(behind), "level": aim})
+	estimate_text.text = ShownText.of(line)
+	var seen: PackedStringArray = []
+	for note: String in notes:
+		if not note.is_empty() and not seen.has(note):
+			seen.append(note)
+	bound_text.text = ShownText.of("\n".join(seen))
+	bound_text.visible = not seen.is_empty()
 
 
 ## A slider over [from, to]; with one value to choose it cannot be moved, nor take the focus.
@@ -196,6 +340,9 @@ func _tell() -> void:
 		return
 	# TRANSLATORS: on the slip before 请教, over a slider: the level to stop at.
 	target_text.text = ShownText.of(tr("练到 {level} 级").format({"level": int(target.value)}))
+	if _plan != null:
+		_tell_plan()
+		return
 	if _practice:
 		var needed: PracticeEstimate = _estimate.call(int(target.value))
 		var told: Dictionary = {"count": needed.count, "time": RestLines.duration(needed.minutes)}
@@ -208,8 +355,7 @@ func _tell() -> void:
 			line = tr("要练 {count} 次。")
 		estimate_text.text = ShownText.of(line.format(told))
 		return
-	# TRANSLATORS: on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
-	budget_text.text = ShownText.of(tr("最多花 {budget} 点潜能，至少留 {left} 点").format({"budget": int(budget.value), "left": _potential - int(budget.value)}))
+	budget_text.text = ShownText.of(_budget_line(int(budget.value)))
 	var likely: LearnEstimate = _estimate.call(int(target.value), int(budget.value))
 	var words: Dictionary = {"level": likely.level, "count": likely.lessons, "time": RestLines.duration(likely.minutes)}
 	var text: String
@@ -222,10 +368,20 @@ func _tell() -> void:
 	estimate_text.text = ShownText.of(text.format(words))
 
 
+func _budget_line(purse: int) -> String:
+	# TRANSLATORS: on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
+	return tr("最多花 {budget} 点潜能，至少留 {left} 点").format({"budget": purse, "left": _potential - purse})
+
+
 func _choose(watched: bool) -> void:
 	if not visible:
 		return
 	hide()
+	if _plan != null:
+		# What was kept back is remembered for the next slip; nothing is spent by that.
+		_kept_back = _potential - int(budget.value) if _potential > 0 else _kept_back
+		chosen.emit(int(target.value), int(budget.value) if _potential > 0 else 0, false)
+		return
 	chosen.emit(int(target.value), -1 if _practice else int(budget.value), watched)
 
 
@@ -245,7 +401,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# The spending goes by shares of itself, not point by point, under the keys and the pad.
 	var by: int = int(event.is_action_pressed(&"ui_right", true)) - int(event.is_action_pressed(&"ui_left", true))
-	if by != 0 and budget.has_focus() and not _practice:
+	if by != 0 and budget.has_focus() and not _practice and _potential > 0:
 		@warning_ignore("integer_division")
 		var notch: int = maxi(1, _potential / BUDGET_NOTCHES)
 		var value: int = int(budget.value)

@@ -20,6 +20,14 @@ var origin: String = ""
 var intro: String = ""
 var head_id: StringName = &""
 var seat: String = ""
+## 修炼帖 (练功 三; DECISIONS「修炼帖」, native): what a master of the family asks over the roads of
+## his 请教 page (`training.ask`) and says of a run made along one (`training.lines`, one of them);
+## a road about one of the family's own arts may have its own (`training.by_skill`: what this
+## school's masters watch for in it). A family with none says nothing, in no other family's words.
+var training_ask: String = ""
+var training_lines: Array[String] = []
+var training_skill_lines: Dictionary[StringName, Array] = {}
+var training_source: String = ""
 
 
 ## One school's guide: `npc_id` the disciple, `master_id` whose `requires` the lines quote,
@@ -137,6 +145,16 @@ func _init(p_family_id: StringName = &"", p_display_name: String = "") -> void:
 
 
 ## The guide of `skill_id` the town points newcomers to (one with no `when`), or null.
+## What a master of the family says of a run made along a road (修炼帖): one of the lines for the
+## art the road is about (`skill_id`, &"" none) where the family has some, else of its general
+## ones; "" where it has none. `turn` picks among them (nothing is drawn).
+func training_line(skill_id: StringName, turn: int) -> String:
+	var lines: Array = training_skill_lines.get(skill_id, [])
+	if lines.is_empty():
+		lines = training_lines
+	return "" if lines.is_empty() else String(lines[posmod(turn, lines.size())])
+
+
 func guide_for(skill_id: StringName) -> SchoolGuide:
 	for guide: SchoolGuide in guides:
 		if guide.skill_id == skill_id and guide.when == null:
@@ -152,6 +170,15 @@ static func from_record(reader: ContentRecordReader) -> FamilyDefinition:
 	definition.seat = reader.text("seat")
 	if definition.seat.is_empty() != definition.head_id.is_empty():
 		reader.fail("seat", "a head and their seat go together")
+	var training: ContentRecordReader = reader.child("training")
+	if training != null:
+		definition.training_source = training.required_text("source")
+		definition.training_ask = training.text("ask")
+		definition.training_lines = training.text_list("lines")
+		for record: ContentRecordReader in training.children("by_skill"):
+			definition.training_skill_lines[StringName(record.required_text("skill"))] = record.text_list("lines")
+			record.finish()
+		training.finish()
 	for record: ContentRecordReader in reader.children("guides"):
 		var guide := SchoolGuide.new()
 		guide.skill_id = StringName(record.required_text("skill"))

@@ -102,6 +102,8 @@ var _stage_tween: Tween
 ## nothing on the floor is named (the map is the backdrop then). The body, its collision and
 ## everything saved stay where they are.
 var _placed: Dictionary[StringName, Array] = {}
+## The figures a show turns where they stand (turn_actor()): actor id -> the yaw it faces.
+var _turned: Dictionary[StringName, float] = {}
 var placed_blend: float = 0.0
 ## The red marks over the heads of NPCs whose 2D body shows its AlertMark (进门一起上).
 var alert_marks: Dictionary[StringName, Label3D] = {}
@@ -946,6 +948,15 @@ func place_actor(id: StringName, at: Vector3, yaw: float) -> void:
 func unplace(id: StringName) -> void:
 	_placed.erase(id)
 
+## 修炼帖: `id`'s figure faces `yaw` where it stands, whatever way its body faces, until
+## release_turn() (a master and a student drilling as a pair face each other). Only how it is
+## drawn: the body's own facing is not touched.
+func turn_actor(id: StringName, yaw: float) -> void:
+	_turned[id] = yaw
+
+func release_turn(id: StringName) -> void:
+	_turned.erase(id)
+
 ## 战斗肢体: `id`'s figure stands whatever befalls it, until release_fall() (the fight's show).
 func hold_fall(id: StringName) -> void:
 	fall_holds[id] = true
@@ -1159,6 +1170,8 @@ func _sync_actors(delta: float) -> void:
 		# A statue (神像) never turns or falls: its plinth and wings stay with it.
 		if not (model is Person and not (model as Person).stone.is_empty()):
 			var direction: float = atan2(body.facing.x,body.facing.y) if place.is_empty() else float(place[1])
+			if place.is_empty() and _turned.has(id):
+				direction = _turned[id]
 			# One lying at rest (VoxelPerson.LIE) keeps the way it was first laid: turning to the player
 			# it attends to would swing the whole body about its heels across the floor.
 			if model is Person and (model as Person).pose == Person.LIE and (model as Person).at_ease:

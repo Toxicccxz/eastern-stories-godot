@@ -584,6 +584,9 @@ func _test_slip(tree: SceneTree) -> void:
 	_school.interact()
 	await tree.process_frame
 	var panel: TeacherPanel = _school.ui
+	# 修炼帖: the skills' lines wait under 「我自己分」 where roads are open.
+	if panel.roads_shown():
+		panel.toggle_own()
 	panel.run_buttons[&"sword"].pressed.emit()
 	await tree.process_frame
 	var slip: TrainingSlip = panel.slip

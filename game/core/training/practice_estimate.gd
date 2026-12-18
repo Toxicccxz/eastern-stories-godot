@@ -12,6 +12,8 @@ var level: int = 0
 var count: int = 0
 ## The game minutes the rests on the way likely take.
 var minutes: int = 0
+## Of them, what the first rest takes to mend a wound (LearnEstimate.mend_minutes()).
+var mend: int = 0
 ## &"force" or &"mana" when that gives out before the level asked (PracticePolicy.refusal()'s
 ## names; a rest does not bring them back): `level` and `count` are then as far as it goes.
 var short_of: StringName = &""
@@ -19,11 +21,12 @@ var short_of: StringName = &""
 
 ## `use_id`: the use practised (its basic skill bounds the run); `target`: the level to stop at;
 ## `policy`: the practised skill's own (what a practice costs); `spot_percent`: the place's
-## (DECISIONS「练功的地方」; 100 is ES2).
-static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition) -> PracticeEstimate:
+## (DECISIONS「练功的地方」; 100 is ES2). `basic_level` (练功 三): the basic skill's level the run would
+## find, where lessons planned before it raise that first (TrainingPlan); -1: as it stands.
+static func of(state: CharacterState, use_id: StringName, target: int, policy: PracticePolicy, spot_percent: int, pacing: PacingDefinition, basic_level: int = -1) -> PracticeEstimate:
 	var estimate := PracticeEstimate.new()
 	var special_id: StringName = state.skills.mapped_skill(use_id)
-	var basic: int = state.skills.raw_level(use_id)
+	var basic: int = state.skills.raw_level(use_id) if basic_level < 0 else basic_level
 	estimate.level = state.skills.raw_level(special_id)
 	@warning_ignore("integer_division")
 	var amount: int = PracticeSpotDefinition.scaled(basic / 5 + 1, spot_percent)
@@ -57,10 +60,13 @@ static func of(state: CharacterState, use_id: StringName, target: int, policy: P
 	@warning_ignore("integer_division")
 	var constitution: int = state.attributes.constitution / 3
 	@warning_ignore("integer_division")
-	var kee: int = LearnEstimate.rest_minutes_at(estimate.count * paid.vitality_cost - state.vitality.current, (constitution + state.recovery.inner_force.current / 10) * gain_of_rest, pacing)
+	var kee: int = LearnEstimate.rest_minutes_at(estimate.count * paid.vitality_cost - state.vitality.current, (constitution + state.recovery.inner_force.current / 10) * gain_of_rest, pacing, state.vitality.maximum, paid.vitality_cost)
 	@warning_ignore("integer_division")
-	var sen: int = LearnEstimate.rest_minutes_at(estimate.count * paid.spirit_cost - state.spirit.current, (constitution + state.recovery.mana.current / 10) * gain_of_rest, pacing)
+	var sen: int = LearnEstimate.rest_minutes_at(estimate.count * paid.spirit_cost - state.spirit.current, (constitution + state.recovery.mana.current / 10) * gain_of_rest, pacing, state.spirit.maximum, paid.spirit_cost)
 	estimate.minutes = maxi(kee, sen)
+	if estimate.minutes > 0:
+		estimate.mend = LearnEstimate.mend_minutes(state, pacing)
+		estimate.minutes += estimate.mend
 	return estimate
 
 
