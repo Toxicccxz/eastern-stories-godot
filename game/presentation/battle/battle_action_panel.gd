@@ -93,6 +93,11 @@ var hold_button: Button
 const HOLD_COLOR := Color("8e98a8")
 ## The strip: the words before the slots, the slots, the sentence after them.
 var strip_row: HBoxContainer
+## Closed up (DECISIONS「战斗一排」): the flow bar whose stamp, 锁定 and turn order stand in the
+## strip row; null in the full layout, where the bar is a row of its own.
+var flow_parts: BattleFlowBar = null
+## The strip's sentence with nothing pointed at (what the turn order makes room for).
+var _rest_line: String = ""
 var _left_word: Label
 var chips: BattleBeatChips
 var strip_text: Label
@@ -247,6 +252,7 @@ func _ready() -> void:
 	chips.name = "BeatChips"
 	chips.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	strip_row.add_child(chips)
+	strip_row.resized.connect(_fit_strip)
 	strip_text = Label.new()
 	strip_text.name = "StripText"
 	strip_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -637,6 +643,67 @@ func _place_status() -> void:
 	_wire_focus()
 
 
+## Closed up, the flow bar is not a row of its own (DECISIONS「战斗一排」): its stamp stands at
+## the strip row's head, 锁定 and the turn order after the sentence; the count goes after the
+## slots (it gives its room to a long sentence, and the slots do not move when it does). The
+## row then runs the panel's whole width, over the stances and the seal too.
+func host_flow(bar: BattleFlowBar) -> void:
+	var board: Node = _rows.get_parent() if _compact else decision_area
+	if strip_row.get_parent() != board:
+		strip_row.get_parent().remove_child(strip_row)
+		board.add_child(strip_row)
+		board.move_child(strip_row, 0)
+	# The rows under it stand on the board's foot, level with the stances (the strip's row no
+	# longer holds the column open above them).
+	decision_area.alignment = BoxContainer.ALIGNMENT_END if _compact else BoxContainer.ALIGNMENT_BEGIN
+	if _compact:
+		flow_parts = bar
+		if _left_word.get_index() < chips.get_index():
+			strip_row.move_child(_left_word, chips.get_index())
+		bar.lend(strip_row, strip_text)
+	elif flow_parts != null:
+		flow_parts.take_back()
+		flow_parts = null
+		strip_row.move_child(_left_word, 0)
+		_left_word.visible = true
+	_place_status()
+	flow_changed()
+
+
+## The flow bar was presented anew: lent, the strip's sentence carries what its stop is about.
+func flow_changed() -> void:
+	if flow_parts != null and _projection != null and _strip_shown:
+		_show_sentence()
+	else:
+		_fit_strip()
+
+
+## Closed up the row has one line for its sentence: whole first. The count gives its room to
+## the words now (the slots beside it say as much); the turn order to the sentence at rest (a
+## move pointed at has its card, and the order does not come and go as the pointer moves).
+func _fit_strip() -> void:
+	if flow_parts == null or not _compact:
+		return
+	var font: Font = strip_text.get_theme_font(&"font")
+	var px: int = strip_text.get_theme_font_size(&"font_size")
+	var gap: float = float(strip_row.get_theme_constant(&"separation"))
+	var order: Control = flow_parts.order_box()
+	var room: float = strip_row.size.x
+	for child: Node in strip_row.get_children():
+		var piece := child as Control
+		if piece == null or piece == strip_text or piece == _left_word or piece == order or not piece.visible:
+			continue
+		room -= piece.get_combined_minimum_size().x + gap
+	var order_asks: float = order.get_combined_minimum_size().x + gap if flow_parts.order_wanted else 0.0
+	var rest: float = font.get_string_size(_rest_line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
+	var with_order: bool = flow_parts.order_wanted and rest <= room - order_asks
+	flow_parts.allow_order(with_order)
+	if with_order:
+		room -= order_asks
+	var now: float = font.get_string_size(strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
+	_left_word.visible = now <= room - _left_word.get_combined_minimum_size().x - gap
+
+
 ## An order button's face for the layout now: closed up one line, its price as lozenges at
 ## its right edge (its caption not shown); else its caption under its name.
 func _fit_order_button(button: Button) -> void:
@@ -654,6 +721,11 @@ func _fit_order_button(button: Button) -> void:
 			# The caption sits below the name: the button's own text is raised by half a line.
 			board.content_margin_top = 1.0 if two_lines else 4.0
 			board.content_margin_bottom = 14.0 if two_lines else 5.0
+		if _compact and button in stance_buttons.values():
+			# Closed up a stance is as high as the row of moves beside it (its words alone ask
+			# for more: the column was taller than the rows it stands level with).
+			board.content_margin_top = 2.0
+			board.content_margin_bottom = 3.0
 	button.queue_redraw()
 
 
@@ -1238,13 +1310,23 @@ func _show_sentence() -> void:
 	else:
 		ring.preview("", chips.earn_hint() if _projection.beats_shown() else "")
 	strip_text.remove_theme_color_override("font_color")
+	_rest_line = _rest_sentence()
 	var pointed: String = _pointed_line()
 	if not pointed.is_empty():
 		strip_text.text = pointed
 		if _pointed_cost_now() > _projection.player_beats.remaining:
 			strip_text.add_theme_color_override("font_color", SHORT_COLOR)
-		return
+	else:
+		strip_text.text = _rest_line
+	_fit_strip()
+
+
+## The strip's sentence with nothing pointed at: what the stop is about (closed up, the flow
+## bar's), what the last beat came to, the target's next move.
+func _rest_sentence() -> String:
 	var parts := PackedStringArray()
+	if flow_parts != null and not flow_parts.strip_note.is_empty():
+		parts.append(flow_parts.strip_note)
 	if not _result.is_empty():
 		parts.append(_result)
 	var target: BattleParticipantProjection = _projection.participant(_projection.focused_target_id)
@@ -1262,7 +1344,7 @@ func _show_sentence() -> void:
 			parts.append(TranslationServer.translate("他没拍了，你还有 {left} 拍").format({"left": left}))
 		# TRANSLATORS: the battle strip: the target's next move's tag as the player reads it (？ not known).
 		parts.append(tr("他起手：%s") % tag)
-	strip_text.text = "　".join(parts)
+	return "　".join(parts)
 
 
 ## What the move or action pointed at would take: 「空山鸟语占 2 拍，出完还剩 0 拍」, or why
