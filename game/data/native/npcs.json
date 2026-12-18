@@ -4895,6 +4895,9 @@
 				"淳风武馆": [
 					"我……我们都是武馆的弟子。问七哥去。"
 				]
+			},
+			"spared": {
+				"leave": true
 			}
 		},
 		{
@@ -5457,7 +5460,7 @@
 				"con": 30,
 				"kar": 2
 			},
-			"combat_exp": 12500,
+			"combat_exp": 13500,
 			"score": 300,
 			"attitude": "aggressive",
 			"capabilities": [

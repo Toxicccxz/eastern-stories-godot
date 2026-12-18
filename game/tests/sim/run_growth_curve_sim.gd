@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Opt-in report of the growth curve (GrowthCurveSim), for the plan that sets 历练, rest and the
 ## regions' recommended_exp. Never an autoload; tests/ is not in a release:
-## <godot> --headless --fixed-fps 60 --path game --script res://tests/sim/run_growth_curve_sim.gd -- [start=main|exploring|<exp>] [seed=<n>] [force=<percent of the bottleneck>] [self] [quest=<percent>|<chapter>:<percent>[,...]] [extra=<chapter>:<percent>[,...]] [recommended=<region>:<exp>[,...]] [rest=<scale>] [auto] [path]
+## <godot> --headless --fixed-fps 60 --path game --script res://tests/sim/run_growth_curve_sim.gd -- [start=main|exploring|<exp>] [seed=<n>] [force=<percent of the bottleneck>] [self] [quest=<percent>|<chapter>:<percent>[,...]] [extra=<chapter>:<percent>[,...]] [recommended=<region>:<exp>[,...]] [rest=<scale>] [auto] [path] [lessons] [potential=<percent>]
 ## `start`: where the first two hours leave the player (StoryArrival's MAIN_START 1000 or
 ## EXPLORING_START 2500, or a number).
 ## `force`: 打坐 after each chapter to this percent of exercise.c's bottleneck (default 100;
@@ -49,6 +49,10 @@ func _run() -> void:
 			sim.auto = true
 		elif arg == "path":
 			sim.train_between = false
+		elif arg == "lessons":
+			sim.practise = false
+		elif arg.begins_with("potential="):
+			GameContent.catalog().progression().potential_percent = int(arg.substr(10))
 		elif arg.begins_with("quest="):
 			for pair: String in arg.substr(6).split(","):
 				if pair.contains(":"):

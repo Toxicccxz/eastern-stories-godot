@@ -149,7 +149,7 @@ func _test_reward() -> void:
 	var first: MilestoneRewards.Grant = MilestoneRewards.award(state, rules, ProgressionRules.Kind.BOUNTY, 0, true)
 	var second: MilestoneRewards.Grant = MilestoneRewards.award(state, rules, ProgressionRules.Kind.BOUNTY, 0, true)
 	_assert_true(first != null and second != null and first.exp_gain == 180 and state.milestones.is_empty(), "a bounty is paid each time, written down nowhere")
-	_assert_eq(ColoredLine.texts(MilestoneRewards.lines(first, "采花贼")), ["【历练】你完成了官府悬赏「采花贼」：实战经验 +180，潜能 +90。"], "its line")
+	_assert_eq(ColoredLine.texts(MilestoneRewards.lines(first, "采花贼")), ["【历练】你完成了官府悬赏「采花贼」：实战经验 +180，潜能 +59。"], "its line")
 
 
 func _test_state_validity_and_save() -> void:
