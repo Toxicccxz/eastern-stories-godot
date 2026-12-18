@@ -843,11 +843,11 @@ func refresh_projection() -> void:
 		_restore_speed()
 		if not _projection.active:
 			_flow.clear()
-			flow_bar.modulate.a = 0.0
+			flow_bar.set_alpha(0.0)
 			action_panel.set_flow("")
 			nameplates.threads(&"", &"", &"", false)
 		else:
-			flow_bar.modulate.a = 1.0
+			flow_bar.set_alpha(1.0)
 		_strengths.clear()
 		_namesakes.clear()
 	if _projection.active and _read_strengths():
@@ -1386,6 +1386,7 @@ func _apply_metrics(metrics: SafeAreaMetrics) -> void:
 	# is 480 high and counts as compact for the touch rule), not only a non-touch one.
 	var compact: bool = metrics.content_rect().size.y < ApplicationShellLayout.SHORT_HEIGHT
 	action_panel.set_compact(compact)
+	action_panel.host_flow(flow_bar)
 	# 战斗演出 A: a short screen takes a smaller title and lower cards; the motto stays.
 	_compact = compact
 	_title.add_theme_font_size_override("font_size", GameTheme.brush_size(SHORT_TITLE_SIZE if compact else TITLE_SIZE))
@@ -2507,9 +2508,10 @@ func _present_flow() -> void:
 	_speed_button.text = [tr("慢速"), tr("常速"), tr("快速")][BattlePace.speed]
 	_speed_button.tooltip_text = tr("战斗速度")
 	flow_bar.present(_projection, _flow, _portrait_of, _room_width, _compact)
-	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.visible and not _flow.running and _projection.waiting)
+	action_panel.flow_changed()
+	nameplates.threads(_projection.player_id, _flow.actor_id, _flow.victim_id, flow_bar.shown and not _flow.running and _projection.waiting)
 	var label: String = ""
-	if flow_bar.visible and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
+	if flow_bar.shown and not _awaiting_choice() and _flow.reason not in [&"blocked", &"school"]:
 		if _flow.manual and not _flow.takeover:
 			label = tr("连战")
 		elif _flow.running or _flow.takeover:
