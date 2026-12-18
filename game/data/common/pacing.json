@@ -122,6 +122,8 @@
 		"rest_world_scale": 40,
 		"rest_limit_seconds": 600,
 		"training_auto_rest": true,
+		"training_settle": true,
+		"school_board": true,
 		"exp_gates": { "juechen": 20000, "elon": 30000 },
 		"milestone_stage_headroom": 1,
 		"player_age_by_exp": [
@@ -182,6 +184,8 @@
 			"growth_moment_ms": 1100,
 			"world_fx_ms": 260,
 			"training_auto_step_ms": 60,
+			"training_settled_ms": 2000,
+			"training_settled_short_ms": 1000,
 			"corner_slide_px": 12,
 			"phone_view_percent": 75,
 			"voxel_worlds_kept": 3,

@@ -16,6 +16,10 @@ extends RefCounted
 ## already and still short (气 asked above the maximum): it stops there, as without 自动歇. With
 ## 朱鸿雪's task running against its time it does not rest by itself (TrainingRun.rest_held_back()).
 ## The page that starts the run names its window's holds (`window_holds`): only those are lifted.
+## 快结算 (DECISIONS「快结算」; pacing training_settle): a 请教 / 打坐 / 冥思 / 修行 run that `settles`
+## goes through levels and raised maxima to its goal, and a rest of its own in a quiet place is run
+## to its end within the step (WorldSessionController.settle_rest()); elsewhere it rests as above.
+## The steps are the same either way. 练习 is not settled (练功 二).
 
 var training: TrainingRun
 ## 自动歇 for this run (pacing's knob; the suites may set it).
@@ -27,6 +31,11 @@ var auto_rest: bool:
 ## The holds on world time of the window the run is on (SharedGameplayUI's popup or menu hold),
 ## lifted while the run rests by itself; empty: none (a run with no window holding the world).
 var window_holds: Array[StringName] = []
+## 快结算: set by the pacing for the kinds it serves; off, the run is watched (跟着练).
+var settles: bool = false:
+	set(value):
+		settles = value
+		training.through = value
 ## The run's lines, once finished.
 var lines: Array[ColoredLine] = []
 var _session: WorldSessionController
@@ -75,6 +84,7 @@ func _init(session: WorldSessionController, kind: TrainingRun.Kind, skill_id: St
 	_session = session
 	training = TrainingRun.new(kind, skill_id, session.player_runtime().state)
 	training.auto_rest = GameContent.catalog().pacing().training_auto_rest
+	settles = training.auto_rest and GameContent.catalog().pacing().training_settle and kind != TrainingRun.Kind.PRACTICE
 	_skill = null if skill_id.is_empty() else GameContent.catalog().skill(skill_id)
 
 
@@ -103,8 +113,24 @@ func step() -> bool:
 	if not training.stopped() and not can_act():
 		training.end(TrainingRun.Stop.INTERRUPTED)
 	if training.stopped() and training.auto_rest and training.rest_mends():
-		return _rest()
+		if not _rest():
+			return false
+		if settles:
+			if _session.settle_rest(teacher_id()):
+				return not training.stopped()
+			# Not a quiet place (any more): the world runs on from here, the time owed first.
+			_session.settle_debts()
+		return true
 	return not training.stopped()
+
+
+## Steps until the run stops, rests in the world, or `budget_usec` is spent; true while it goes on.
+func step_for(budget_usec: int) -> bool:
+	var began: int = Time.get_ticks_usec()
+	while step():
+		if resting() or Time.get_ticks_usec() - began >= budget_usec:
+			return true
+	return false
 
 
 ## 自动歇 is resting the player now (a rest gone without a word is not: step() then ends the run).
@@ -123,6 +149,12 @@ func step_seconds() -> float:
 	return feel.training_auto_step_seconds if training.auto_rest else feel.training_step_seconds
 
 
+## 快结算: how long a settled run is shown (`short`: one of a few steps); 0: the result at once.
+func feel_seconds(short: bool = false) -> float:
+	var feel: FeelDefinition = GameContent.catalog().pacing().feel
+	return feel.training_settled_short_seconds if short else feel.training_settled_seconds
+
+
 ## The player stopped the run (a rest of its own under way stops with it).
 func cancel() -> void:
 	if _resting:
@@ -138,6 +170,7 @@ func cancel() -> void:
 ## does not pass here: the run stops where it would rest, as with 自动歇 off.
 func run_to_end() -> Array[ColoredLine]:
 	training.auto_rest = false
+	settles = false
 	while step():
 		pass
 	return finish()
@@ -159,6 +192,7 @@ func _rest() -> bool:
 		training.rest_line = refused
 		return false
 	_resting = true
+	training.fed = training.fed or _session.rest_fed()
 	_rest_from = RestRules.currents(state)
 	if not _session.rest_ended.is_connected(_on_rest_ended):
 		_session.rest_ended.connect(_on_rest_ended, CONNECT_ONE_SHOT)
@@ -220,6 +254,7 @@ func finish() -> Array[ColoredLine]:
 	var teacher_name: String = "" if _teacher == null else _teacher.display_name()
 	lines = TrainingLines.run(training, _skill, teacher_name, _basic, _amount)
 	_session.martial_arts().last_lines = lines
+	_session.settle_debts()
 	if _teacher != null and is_instance_valid(_teacher):
 		_teacher.last_colored = lines
 		_teacher.last_lines = ColoredLine.texts(lines)
@@ -273,6 +308,7 @@ func _learn_step() -> void:
 	var after: TrainingRun.Stop = TrainingRun.after_learn(result)
 	if result.success:
 		training.took_step(_state(), TrainingLines.improved(result.skill_improvement, result.authored_effect, _skill))
+	after = training.towards_goal(after)
 	if after == TrainingRun.Stop.REFUSED:
 		training.refused(_teacher.last_colored)
 	elif after != TrainingRun.Stop.NONE:
@@ -328,6 +364,9 @@ func _cultivation_step() -> void:
 		training.end(TrainingRun.Stop.INTERRUPTED)
 		return
 	var after: TrainingRun.Stop = TrainingRun.after_cultivation(result, training.target_maximum, cultivated_maximum())
+	# 快结算: with no maximum named it goes on to the bottleneck.
+	if settles and training.target_maximum <= 0 and after == TrainingRun.Stop.MAXIMUM_UP:
+		after = TrainingRun.Stop.NONE
 	if after == TrainingRun.Stop.REFUSED:
 		training.refused(arts.last_lines, TrainingRun.rest_mends_cultivation(result))
 		return

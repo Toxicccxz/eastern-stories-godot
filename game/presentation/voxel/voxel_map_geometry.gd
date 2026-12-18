@@ -272,7 +272,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	ground = VoxelGround.new()
 	ground.parent = self
 	set_meta("flat",true)
-	if not indoor:
+	if not indoor or (layout.get("courtyard",false) and layout.get("sunbreaks",{}).get("stone_wear",0.0)>0.0):
 		var district: Dictionary = layout.get("street_life", layout.get("sunbreaks", {}))
 		wet = VoxelWetGround.new(float(district.get("stone_wear", 0.0)))
 		shapes.ground_material = wet.material
@@ -353,7 +353,20 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 			strings.append(prop)
 			continue
 		# Pin close-up details to the interaction. The atlas has no bound areas.
-		if prop.has("on_landmark"):
+		if prop.has("on_passage"):
+			for area: Node in areas:
+				var passage := area as WorldPassageArea2D
+				if passage == null or passage.portal_id != StringName(prop["on_passage"]):
+					continue
+				var bounds := passage.global_rect()
+				var middle := map.to_local(bounds.get_center())
+				var portal: PortalDefinition = GameContent.catalog().portal(passage.portal_id)
+				var facing := compass(portal.legacy_command)
+				_prop(prop.merged({"at":[middle.x,middle.y],
+					"size":[maxf(bounds.size.x,bounds.size.y),minf(bounds.size.x,bounds.size.y)],
+					"rotation":rad_to_deg(atan2(facing.x,facing.y))},true))
+				break
+		elif prop.has("on_landmark"):
 			var area: Area2D = map.landmark_areas.get(StringName(prop["on_landmark"]))
 			if area != null:
 				var local := map.to_local(area.global_position)
@@ -573,6 +586,7 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		if _floor_opening(Vector2(cell)):
 			cells.erase(cell)
 	var step: int = 0
+	terrain_cells = cells
 	for cell: Vector2i in cells:
 		step += 1
 		if step%BREATHE_CELLS == 0:
@@ -695,7 +709,6 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 				if cells[edge_cell] in ["path","riverbank"] and not ground_styles.get(cells[edge_cell],{}).get("clean",false):
 					ground.dirt(edge_cell)
 		ground.puddles()
-	terrain_cells = cells
 	if wet != null:
 		wet.lay(cells,ground.style_at)
 
@@ -834,6 +847,9 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 			_interior_wall(into,p,height,horizontal)
 			return
 		"palace":
+			if look.get("glazed",false):
+				Fixtures.glazed_wall(shapes,into,p,height,look,terrain_cells)
+				return
 			# 宫墙 (native:imperial/gate_court: 高得望不到头的红墙，墙帽上一溜暗金的琉璃瓦，墙根返着一圈
 			# 白碱，灰皮剥了几块，露出里面的砖): red plaster in close shades on a grey brick foot, white
 			# bloom (`alkali`) crept up from the foot to its own height cell by cell, a patch of

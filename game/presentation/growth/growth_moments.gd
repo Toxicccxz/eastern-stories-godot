@@ -78,6 +78,11 @@ func _exit_tree() -> void:
 	GrowthFx.clear(_effects)
 
 
+## Nothing gained is looked for while this is set: a settled run's show tells it in one look, at
+## its own moment (TrainingProgress).
+var held: bool = false
+
+
 func _process(delta: float) -> void:
 	# Under the pause (系统, the shell's windows) nothing of it is seen or begun.
 	var paused: bool = get_tree().paused
@@ -89,7 +94,7 @@ func _process(delta: float) -> void:
 	if _pose != null and _pose.is_valid() and not _may_show():
 		_pose.kill()
 	_wait -= delta
-	if _wait <= 0.0:
+	if _wait <= 0.0 and not held:
 		look_now()
 	_busy = maxf(0.0, _busy - delta)
 	if _busy <= 0.0 and not _queue.is_empty() and _may_show():

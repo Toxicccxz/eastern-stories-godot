@@ -49,6 +49,9 @@ var layout: Dictionary
 var lighting := VoxelLighting.new()
 ## A frame held for a suite or a kit (set_frame()); "" follows the 昼夜 setting and the DayClock.
 var held_frame: String = ""
+## The hour the light shows instead of the clock's (minutes into the day; < 0: the clock's): the
+## time a settled run went through, rolling by (TrainingProgress, DECISIONS「快结算」).
+var shown_minutes: float = -1.0
 ## A cloud level held for a kit (set_cloud()); -1 follows the session's SkyState.
 var held_cloud: int = -1
 var left_view: bool = false
@@ -612,7 +615,7 @@ func _sync_light(immediate: bool = false) -> void:
 	elif DayNightPreference.mode == DayNightPreference.Value.NIGHT:
 		lighting.set_frame("night",immediate)
 	elif map != null and map.session != null:
-		lighting.set_time(map.session.day_clock().day_minutes(),immediate)
+		lighting.set_time(map.session.day_clock().day_minutes() if shown_minutes < 0.0 else shown_minutes,immediate)
 	else:
 		lighting.set_frame("day",immediate)
 	# The cloud (DECISIONS「天气」) is the world's whatever the setting holds the hour at.
