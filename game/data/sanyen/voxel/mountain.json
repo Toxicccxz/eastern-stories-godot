@@ -20,7 +20,7 @@
     "lamp_glow": 1.33,
     "window_glow": 1.25,
     "carried": {"color": "ffd28b", "range": 5.5, "attenuation": 1.2, "day": 0, "night": 0.78},
-    "areas": [{"rect": [-256, -256, 2420, 941], "fade": 220, "ambient": {"dawn": "bbd0e8", "day": "b1d4e9", "dusk": "bc96a1"}, "sun": {"dawn": "ffd7a7", "day": "fff6dc", "dusk": "ff934b"}, "sun_angle": {"day": [-50, -43]}, "ambient_energy": {"day": 1.05, "dawn": 0.85, "dusk": 0.86}, "sun_energy": {"day": 1.33, "dusk": 1.17}}, {"rect": [502, 1296, 970, 1632], "fade": 200, "sun": {"day": "ffdf9e", "dusk": "ffb763"}, "ambient_energy": {"day": 1, "dusk": 0.85}}]
+    "areas": [{"rect": [-256, -256, 2420, 941], "fade": 220, "ambient": {"dawn": "bbd0e8", "day": "b1d4e9", "dusk": "bc96a1"}, "sun": {"dawn": "ffd7a7", "day": "fff6dc", "dusk": "ff934b"}, "sun_angle": {"day": [-50, -43]}, "ambient_energy": {"day": 1.05, "dawn": 0.85, "dusk": 0.86}, "sun_energy": {"day": 1.33, "dusk": 1.17}}, {"rect": [502, 1296, 970, 1632], "fade": 200, "sun": {"day": "ffdf9e", "dusk": "ffb763"}, "ambient_energy": {"day": 1, "dusk": 0.85}, "bloom": {"day": 0.34, "intensity": 0.81, "strength": 0.91, "threshold": 0.99, "bloom": 0.012}}]
   },
   "cliffs": {
     "low": 1.65,
@@ -94,7 +94,8 @@
     "cliff_tree_types": ["mountain_pine", "shrub", "mountain_pine"],
     "outcrop_colors": ["887556", "635a4a", "957b55"],
     "prevailing": [-0.93, 0.24],
-    "no_trees": [[1512, 820, 1992, 1054], [1540, 1016, 1654, 1200], [1820, 1060, 1990, 1302], [885, 1740, 1320, 1910], [1640, 1072, 1944, 1224], [512, 1344, 947, 1620], [1408, 1132, 1688, 1428], [1330, 1510, 1496, 1612], [1261, 1300, 1332, 1560], [1556, 1558, 1768, 1688]]
+    "no_trees": [[1512, 820, 1992, 1054], [1540, 1016, 1654, 1200], [1820, 1060, 1990, 1302], [885, 1740, 1320, 1910], [1640, 1072, 1944, 1224], [512, 1344, 947, 1620], [1408, 1132, 1688, 1428], [1330, 1510, 1496, 1612], [1261, 1300, 1332, 1560], [1556, 1558, 1768, 1688]],
+    "crown_colors": {"mountain_pine": ["193b34", "265544", "386a50", "558260"], "scrub": ["355237", "526737", "728744", "97a959"]}
   },
   "ambience": {
     "birds": [{"at": [1342, 244], "radius": 292, "count": 3, "height": 5.2, "color": "e7e6de"}, {"at": [928, 1280], "radius": 249, "count": 4, "height": 7.9, "color": "3c3235"}],
@@ -153,16 +154,16 @@
     {"kind": "mossy_rock", "at": [1612, 956], "size": [45, 37]},
     {"kind": "rock_pile", "at": [1672, 913], "size": [30, 26], "count": 5},
     {"kind": "ferns", "at": [1388, 1806], "size": [43, 26], "count": 5},
-    {"kind": "glow", "at": [794, 1400], "size": [16, 16], "color": "ff9932", "day": 0.17, "night": 2.23, "height": 2.5, "range": 6},
+    {"kind": "glow", "at": [794, 1400], "size": [16, 16], "color": "ff9932", "day": 0.17, "night": 1.34, "height": 2.5, "range": 5.3},
     {"kind": "glow", "at": [1160, 1744], "size": [16, 16], "color": "ffe7a9", "day": 0.1, "night": 0.64, "height": 2.7, "range": 4.5},
-    {"kind": "glow", "at": [696, 1474], "size": [16, 16], "color": "ffb447", "day": 0.05, "night": 0.68, "height": 1.6, "range": 3.8},
+    {"kind": "glow", "at": [696, 1474], "size": [16, 16], "color": "ffb447", "day": 0.05, "night": 0.4, "height": 1.6, "range": 3.8},
     {"kind": "egret", "at": [1640, 824], "size": [32, 32], "roost": [1512, 744], "reach": 4.55, "atlas": false},
     {"kind": "jetty", "at": [1754, -45], "size": [120, 197], "deck": 0.14, "end": 1, "colors": ["785134", "845d39", "856442", "74442e"], "wear": 0.87, "lantern": "ffa74b", "note": "The timber steps up to the north-bank crossing, beyond the exit."},
     {"kind": "ferry", "at": [1901, 43], "size": [86, 188], "rotation": 37, "colors": ["745731", "7d4d22", "462e1f"], "bent_bamboo": true, "canopy": ["826830", "bc954d", "937036"], "float": 0.09, "lantern": "ffa344:glow"},
     {"kind": "reeds", "at": [1954, -87], "size": [98, 59], "count": 20, "height": 1.28, "colors": ["927838", "40663b", "9c9a53"]},
     {"kind": "glow", "at": [1810, 849], "size": [16, 16], "color": "ff9f4d", "day": 0.16, "night": 2.17, "height": 2.1, "range": 7.4},
     {"kind": "glow", "at": [1688, 1010], "size": [16, 16], "color": "96cbe4", "day": 0.24, "night": 0.88, "height": 3, "range": 7},
-    {"kind": "glow", "at": [883, 1385], "size": [16, 16], "color": "ffa353", "day": 0.55, "night": 1.14, "height": 3, "range": 4.6},
+    {"kind": "glow", "at": [883, 1385], "size": [16, 16], "color": "ffa353", "day": 0.37, "night": 0.69, "height": 3, "range": 4.6},
     {"kind": "reeds", "at": [2180, 845], "size": [426, 53], "count": 84, "height": 1.34, "colors": ["8f8549", "407049", "719340", "c0bf60"]},
     {"kind": "bank_stones", "at": [2176, 865], "points": [[1980, 859], [2064, 875], [2122, 857], [2300, 869], [2428, 842]], "height": 1.6, "elevation": 0.24},
     {"kind": "ferns", "at": [1442, 1568], "size": [72, 28], "count": 5},
