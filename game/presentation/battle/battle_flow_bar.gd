@@ -48,7 +48,6 @@ func _ready() -> void:
 	for i: int in CombatStance.Value.size():
 		var button: Button = _chip()
 		button.toggle_mode = true
-		button.clip_text = true
 		button.pressed.connect(_select.bind(i))
 		_strategies.append(button)
 	_words()

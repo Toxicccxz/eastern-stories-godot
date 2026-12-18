@@ -178,6 +178,7 @@
 		"exert/powerup": {"kind": "surge", "colour": "ff5a3c", "pose": "roar", "stage": "flare"},
 		"exert/powerfade": {"kind": "sink", "colour": "7fd0e0", "pose": "gather"},
 		"exert/roar": {"kind": "roar", "colour": "ff8a3c", "pose": "roar", "stage": "jolt"},
+		"exert/focused_roar": {"kind": "gaze", "colour": "db9580", "pose": "roar", "needs": "aim"},
 		"exert/chillgaze": {"kind": "gaze", "colour": "8fc4ff", "pose": "", "needs": "aim"},
 		"cast/drainerbolt": {"kind": "bolt", "colour": "b06aff", "pose": "cast", "streak": "ffd9f2", "returns": true, "needs": "aim"},
 		"cast/feeblebolt": {"kind": "bolt", "colour": "f4f4ff", "pose": "cast", "streak": "3a3440", "needs": "aim"},

@@ -162,6 +162,8 @@ func _test_menu_pages(tree: SceneTree) -> void:
 		await tree.process_frame
 	var reading: Rect2 = codex.article_scroll.get_global_rect()
 	_check(reading.position.x > codex.list_scroll.get_global_rect().end.x and reading.end.x <= codex.get_global_rect().end.x, "opening lands on the right page after layout: %s" % reading)
+	var hills: Control = codex.illustration._landscape
+	_check(is_equal_approx(hills.scale.x, hills.scale.y) and is_equal_approx(hills.size.x * hills.scale.x, codex.illustration._vignette.size.x), "the lore header fills the page corner without flattening the sun")
 	# 界面重做 2: the list on the left, the entry read on the right; a section opens on its first.
 	var first: String = codex.entries()[0].key
 	_check(codex.open_key() == first and codex.entry_buttons[first].button_pressed and codex.article.visible and codex.shown_text().begins_with(codex.entries()[0].title), "its first entry is read at once: " + codex.shown_text().left(40))

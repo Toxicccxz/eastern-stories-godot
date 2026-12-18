@@ -267,6 +267,12 @@ func stamped() -> StringName:
 	return _stamped
 
 
+## The overwrite note covers part of the miniature. Set its stamp aside until the note closes.
+func shows_stamp(index: int) -> bool:
+	var row: GameSaveSlotSummary = slip_row(index)
+	return row != null and index != _asked and _stamped != &"" and _writing != _stamped and row.slot_id == _stamped
+
+
 func stamp_text() -> String:
 	# TRANSLATORS: stamped on a save slot's slip when a save has just been written to it ("Saved"); one short word.
 	return tr("已存")
@@ -849,7 +855,7 @@ func _draw_slip(index: int, soft: Color) -> void:
 	var ink := Color(UiPalette.INK if mine else UiPalette.INK.lerp(soft, 0.5), fade)
 	if level == Tier.ONE:
 		var y: float = at.position.y + (at.size.y - float(_px())) * 0.5 - 2.0
-		if _stamped == row.slot_id:
+		if shows_stamp(index):
 			right = stamp_rect(index).position.x + at.position.x - slip_rect(index).position.x - 6.0
 		elif mine and seals_beside_titles():
 			_draw_seal(Vector2(right, y - 1.0), fade)
@@ -886,7 +892,7 @@ func _draw_marks(index: int, at: Rect2, thumb: Rect2, alpha: float) -> void:
 			var right: float = minf(band - 26.0 + step * 7.0, at.end.x - 1.0)
 			if right > left:
 				draw_rect(Rect2(left, at.position.y + 1.0, right - left, at.size.y - 2.0), Color(UiPalette.INK, 0.12 * (step + 1) * strength * alpha))
-	if _stamped != &"" and row.slot_id == _stamped and _writing != _stamped:
+	if shows_stamp(index):
 		_draw_stamp(stamp_rect(index).get_center() + (at.position - slip_rect(index).position), stamp_rect(index).size)
 
 

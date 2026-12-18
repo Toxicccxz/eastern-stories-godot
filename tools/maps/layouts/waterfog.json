@@ -206,6 +206,13 @@
         "nodes": [
           {
             "node": "service",
+            "name": "PavilionWind",
+            "id": "waterfog.swordtomb.wind",
+            "at": [304, 240],
+            "text": "亭栏 · 听风"
+          },
+          {
+            "node": "service",
             "name": "FrontyardNotice",
             "id": "waterfog.frontyard.notice",
             "at": [912, 940],
@@ -483,6 +490,7 @@
           "waterfog.guildhall.champion.1": [1072, 792], "waterfog.guildhall.wei_canglan.1": [880, 960], "waterfog.guildhall.chair.1": [968, 892], "waterfog.guildhall.chair.2": [968, 892],
           "waterfog.guildhall.master.1": [864, 792],
           "waterfog.guildhall.executioner.1": [1152, 960],
+          "waterfog.guildhall.pei_lingyi.1": [768, 864],
           "waterfog.storage.servant.1": [176, 288],
           "waterfog.storage.servant.2": [400, 400]
         },
@@ -530,6 +538,13 @@
           }
         ],
         "nodes": [
+          {
+            "node": "service",
+            "name": "ExaminationBook",
+            "id": "waterfog.guildhall.register",
+            "at": [752, 904],
+            "text": "验功簿 · 验啸"
+          },
           {
             "node": "service",
             "name": "GuildhallChair",

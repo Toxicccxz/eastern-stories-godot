@@ -6,6 +6,7 @@ extends RefCounted
 ## and low yard fences. Sizes and colours come from the data; whatever stands tall on walkable
 ## ground is a blocked box in the map layout.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const Shades = preload("res://presentation/voxel/props/voxel_shades.gd")
 const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
@@ -834,6 +835,9 @@ func _firewood(w: float, d: float) -> void:
 
 ## 货担: a pedlar's shoulder pole set down between two deep baskets.
 func _carry_pole() -> void:
+	if data.has("strata"):
+		Excavation.new(s, root).yoke(data["strata"], data.get("broken", false))
+		return
 	var goods: Array = _colors("colors",["d28a3a","5f8a3c","c9452f"])
 	for z: float in [-0.55,0.55]:
 		s.box(root,Vector3(0,0.24,z),Vector3(0.42,0.44,0.42),"a68a55")
@@ -1274,6 +1278,9 @@ func _lantern_string() -> void:
 ## 条凳: a long bench of one plank on splayed legs; `cups` leaves a teacup or two on it.
 func _bench(w: float, d: float) -> void:
 	var wood: String = String(data.get("wood","8a6a45"))
+	if data.get("ledger",false):
+		_accounting_desk(w,d,wood)
+		return
 	var long_x: bool = w>=d
 	var length: float = maxf(w,d)
 	var size := Vector3(length,0.08,0.32) if long_x else Vector3(0.32,0.08,length)
@@ -1284,6 +1291,38 @@ func _bench(w: float, d: float) -> void:
 			s.tilted_box(root,at,Vector3(0.06,0.46,0.06),"5c4433",Vector3(side*0.15 if long_x else 0,0,0 if long_x else side*0.15))
 	if data.get("cups",false):
 		s.box(root,Vector3(0.2,0.55,0) if long_x else Vector3(0,0.55,0.2),Vector3(0.1,0.1,0.1),"e3d5b4")
+
+## A register held down at one corner with a seal, tied rolls and a counting frame.
+func _accounting_desk(w: float, d: float, wood: String) -> void:
+	for side: int in [-1,1]:
+		var x := side*(w*0.5-0.21)
+		for end: int in [-1,1]:
+			s.box(root,Vector3(x,0.38,end*(d*0.5-0.16)),Vector3(0.12,0.76,0.13),"472817")
+		s.box(root,Vector3(x,0.18,0),Vector3(0.085,0.09,d-0.25),wood)
+		s.box(root,Vector3(0,0.7,side*(d*0.5-0.15)),Vector3(w-0.28,0.14,0.08),"5a2f19")
+	for i: int in 4:
+		s.box(root,Vector3(0,0.81,d*(i-1.5)*0.25),Vector3(w,0.104,d*0.25-0.008),wood if i%2 else "854d2a")
+	for side: int in [-1,1]:
+		var page := Vector3(-0.18+0.19*side,0.903,0.073)
+		s.box(root,page,Vector3(0.36,0.071,0.51),"e6ca8b")
+		for col: int in 5:
+			s.box(root,page+Vector3(col*0.055-0.11,0.041,-0.034),Vector3(0.021,0.014,0.26+(col%3)*0.047),"614131")
+	s.box(root,Vector3(-0.51,1.0,0.29),Vector3(0.14,0.131,0.13),"b1351e")
+	for i: int in 3:
+		var roll := Vector3(-0.97+0.115*i,0.942,0)
+		s.box(root,roll,Vector3(0.105,0.13,0.73-0.04*i),"dbb077")
+		s.box(root,roll,Vector3(0.112,0.15,0.09),"843019")
+	var tray := Vector3(0.686,0.893,0.14)
+	s.box(root,tray,Vector3(0.789,0.053,0.46),"361f1a")
+	for i: int in 8:
+		var row := tray+Vector3(0.088*(i-3.5),0.047,0)
+		s.box(root,row,Vector3(0.023,0.018,0.405),"a38058")
+		for j: int in 4:
+			var z := -0.162+j*0.066+(0.087 if j>i%4 else 0.0)
+			s.box(root,row+Vector3(0,0.019,z),Vector3(0.073,0.054,0.055),"d4903e" if j else "ae461e")
+	s.box(root,Vector3(0.56,0.914,-0.286),Vector3(0.31,0.09,0.17),"2d2523")
+	s.box(root,Vector3(0.57,0.96,-0.29),Vector3(0.21,0.009,0.101),"12151a:gloss")
+
 
 ## 井: a stone well-head with a windlass on two posts, a bucket on its lip.
 func _well(w: float) -> void:
@@ -1319,6 +1358,9 @@ func _well(w: float) -> void:
 ## "wattle", "bamboo"), along the box's long side.
 func _fence(w: float, d: float) -> void:
 	var style: String = String(data.get("style","wattle"))
+	if style=="palisade":
+		Stockyard.palisade(s,root,w,float(data.get("height",1.6)))
+		return
 	if style=="corral":
 		Stockyard.corral(s,root,ambience,w,data)
 		return
@@ -1594,6 +1636,18 @@ func _haystack(w: float, d: float) -> void:
 func _derrick(w: float, d: float) -> void:
 	var height: float = float(data.get("height",4.6))
 	var wood: Array = _colors("colors",["6e5236","7a5c3d","5f4630"])
+	if data.get("haul", false):
+		var rig := Excavation.new(s, root).hoist(w, d, height, wood)
+		if data.has("winder") and ambience != null:
+			var worker := SoilWinder.new()
+			worker.name = "SoilWinder"
+			worker.air = ambience
+			worker.position = Vector3(-0.48, 0.16, -0.81)
+			worker.centre = root.transform * (worker.position + Vector3.UP)
+			worker.configure(data["winder"])
+			worker.rig = rig
+			root.add_child(worker)
+		return
 	if data.get("shipment",false):
 		_quay_hoist(w,d,height,wood)
 		return
@@ -1619,6 +1673,31 @@ func _derrick(w: float, d: float) -> void:
 		s.box(root,windlass+Vector3(x,0,0),Vector3(0.08,0.9,0.08),String(wood[1]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.7,0.18,0.18),String(wood[2]))
 	s.box(root,windlass+Vector3(0,0.3,0),Vector3(0.4,0.26,0.26),"8e7c55")
+
+class SoilWinder extends Bystander:
+	var rig: Excavation.Hoist
+
+	func _process(delta: float) -> void:
+		super._process(delta)
+		if not visible and last >= 0:
+			rig.pose(0, 0)
+			last = -1.0
+
+	func _work() -> void:
+		var grip := rig.pose(clock, air.wind_blow) - position
+		# Solve the waist lean for the moving crank: ankle and wrist stay put
+		# on their respective plank and handle through the full turn.
+		var hip := Vector3.UP * _y(0.57)
+		var spine := arms[0].position.y - hip.y
+		var arm := 0.37 * _torso_k
+		var target := Vector2(grip.y - hip.y, grip.z)
+		var cosine := (spine * spine + target.length_squared() - arm * arm) / (2 * spine * target.length())
+		torso.rotation.x = target.angle() - acos(clampf(cosine, -1.0, 1.0))
+		torso.position = hip - torso.basis * hip
+		var reach := torso.transform.affine_inverse() * grip - arms[0].position
+		arms[0].rotation.x = -atan2(reach.z, -reach.y)
+		arms[1].rotation.x = -0.42 + 0.33 * torso.rotation.x
+
 
 func _stone_sling(apex: Vector3, windlass: Vector3, stone: String) -> void:
 	var pulley := apex-Vector3.UP*0.26

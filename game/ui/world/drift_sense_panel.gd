@@ -45,16 +45,16 @@ func _init() -> void:
 	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Scroll.lettering(question)
 	head.add_child(question)
-	# Clear the scroll's ruled heading and keep the page controls still on the last leaf.
+	add_child(Scroll.divider(21))
+	# Keep the page controls still on the last leaf.
 	var strip := Control.new()
-	strip.custom_minimum_size.y = 202
+	strip.custom_minimum_size.y = 181
 	add_child(strip)
 	_grid.columns = COLUMNS
 	_grid.add_theme_constant_override("h_separation", 8)
 	_grid.add_theme_constant_override("v_separation", 2)
 	strip.add_child(_grid)
 	_grid.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_grid.position.y = 21
 	for index: int in PAGE_SIZE:
 		var button := MartialChartNode.new()
 		var entry := MartialChart.Entry.new()

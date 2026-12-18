@@ -6,6 +6,7 @@ extends RefCounted
 ## peaks across the valleys. Sizes and colours come from the data;
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
+const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
@@ -472,6 +473,8 @@ func _local(at: Array) -> Vector3:
 
 ## A trodden goat path: worn dirt and hoof-scuffed grit along `points` (pixels).
 func _trail() -> void:
+	if data.has("axle"):
+		return # The wheels displace the soil itself in VoxelGround.
 	var points: Array = data.get("points",[])
 	if data.has("stepping_stones"):
 		_stepping_stones(points,data["stepping_stones"])
@@ -2011,6 +2014,9 @@ func _yurt(w: float, d: float) -> void:
 ## lintel above the spoil. Blocks (a layout box).
 func _dig_pit(w: float, d: float) -> void:
 	var depth: float = float(data.get("depth",1.5))
+	if data.has("strata"):
+		Excavation.new(s, root).trench(w, d, depth, data["strata"])
+		return
 	var rim: float = clampf(depth*0.55,0.5,1.3)
 	var earth: Array = _colors("colors",["7a6240","8a7050","6a5438","9a8060"])
 	var lined: bool = data.get("lined",false)
@@ -2058,6 +2064,9 @@ func _dig_pit(w: float, d: float) -> void:
 func _mound(w: float, d: float) -> void:
 	var soil: Array = _colors("colors",["9a7d52","a88a5c","8c7049"])
 	var tall: float = float(data.get("height",0.9))
+	if data.has("strata"):
+		Excavation.new(s, root).spoil(w, d, tall, data["strata"])
+		return
 	for tier: int in 4:
 		var t: float = float(tier)/4.0
 		var span: float = 1.0-t*0.55

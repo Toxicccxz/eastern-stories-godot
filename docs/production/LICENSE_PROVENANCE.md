@@ -262,6 +262,11 @@ earlier Muse drawings for clothing and props. Each sheet was split into a full-l
 and two expressions, reduced to the native pixel sizes and palette, and given hard alpha edges.
 The same AI disclosure applies.
 
+OpenAI ImageGen produced the three approved Pei Lingyi poses on 2026-12-17.
+The six native-size full and dialogue portraits for `native.npc.pei_lingyi` show her
+with the seal, listening at the railing (.night) and testing the echo (.echo).
+The rear pose follows the mirrored fourth preview. The same AI disclosure applies.
+
 The six portraits for `latemoon.npc.room.elon` were generated with OpenAI ImageGen on
 2026-12-17 using the owner's brief and the project's earlier portrait drafts. They show the
 founder offering her whip by day, holding a blue ribbon (`.night`) and looking back (`.turn`).

@@ -7,7 +7,7 @@ extends RefCounted
 ## doc/skill/gouyee (concentrate 灵神诀); chillgaze.c names itself 「意寒睨」;
 ## doc/skill/lotusforce's lifeheal 医治他人所受的伤 (疗伤他人).
 
-const ORDER: Array[StringName] = [&"heal", &"lifeheal", &"concentrate", &"recover", &"refresh", &"regenerate", &"powerup", &"powerfade", &"roar", &"chillgaze"]
+const ORDER: Array[StringName] = [&"heal", &"lifeheal", &"concentrate", &"recover", &"refresh", &"regenerate", &"powerup", &"powerfade", &"roar", &"focused_roar", &"chillgaze"]
 # TRANSLATORS: doc/help/force, doc/skill/celestial, doc/skill/gouyee: what an exert function does, as a button (运功 X).
 const LABELS: Dictionary[StringName, String] = {
 	&"heal": "疗伤",
@@ -19,6 +19,7 @@ const LABELS: Dictionary[StringName, String] = {
 	&"powerup": "提升战斗力",
 	&"powerfade": "压制杀气",
 	&"roar": "天邪虎啸",
+	&"focused_roar": "束啸",
 	&"chillgaze": "意寒睨",
 }
 
@@ -40,6 +41,7 @@ static func find(function_id: StringName) -> ExertFunction:
 			PowerupExertFunction.new(),
 			PowerfadeExertFunction.new(),
 			RoarExertFunction.new(),
+			FocusedRoarExertFunction.new(),
 			ChillgazeExertFunction.new(),
 		]
 		for function: ExertFunction in all:

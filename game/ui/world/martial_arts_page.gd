@@ -173,7 +173,7 @@ func _init() -> void:
 	tree_well.size_flags_stretch_ratio = 2.04
 	body.add_child(tree_well)
 	_tree_rows.name = "TreeRows"
-	_tree_rows.add_theme_constant_override("separation", 23)
+	_tree_rows.add_theme_constant_override("separation", 0)
 	tree_well.add_child(_tree_rows)
 	tree_well.add_child(drift_panel)
 	var switch_row := HBoxContainer.new()
@@ -197,6 +197,7 @@ func _init() -> void:
 		look.pressed.connect(_switch_look.bind(style))
 		switch_row.add_child(look)
 		look_buttons.append(look)
+	_tree_rows.add_child(Scroll.divider(23))
 	chart_scroll = ScrollContainer.new()
 	chart_scroll.name = "ChartScroll"
 	chart_scroll.custom_minimum_size = Vector2(0, 300)

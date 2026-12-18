@@ -270,7 +270,7 @@ func _style() -> void:
 	_button(%FemaleButton, TILE)
 	_button(_random, TILE)
 	_button(%SetupCancelButton, UiPalette.WOOD_SIDE)
-	%JourneyStartButton.set_meta(TitleMenuFx.NO_ARROW, true)
+	_button(%JourneyStartButton, UiPalette.LACQUER)
 
 
 func _button(button: Button, fill: Color) -> void:
@@ -284,6 +284,8 @@ func _button(button: Button, fill: Color) -> void:
 		var down: bool = state.contains("pressed")
 		var box := StyleBoxFlat.new()
 		var tone: Color = UiPalette.LACQUER if down else fill
+		if down and fill == UiPalette.LACQUER:
+			tone = UiPalette.LACQUER_SIDE
 		box.bg_color = tone.lightened(0.10) if state.contains("hover") else tone
 		box.border_color = UiPalette.LACQUER_SIDE if down else Ink.BRASS
 		box.set_border_width_all(2 if down else 1)

@@ -50,7 +50,7 @@ func _init() -> void:
 func mount(well: PanelContainer) -> void:
 	_well = well
 	well.add_theme_stylebox_override("panel", HudArt.margins(33, 82, 20, 20))
-	well.draw.connect(_paper)
+	well.draw.connect(_heading)
 	visibility_changed.connect(_opened)
 
 
@@ -159,11 +159,9 @@ static func marked_text(entry: Entry) -> String:
 	return out + line.substr(start).replace("[", "[lb]")
 
 
-func _paper() -> void:
+## The ledger shares QuestPage's paper and binding.
+func _heading() -> void:
 	var w := _well.size.x
-	var h := _well.size.y
-	HudArt.paper(_well)
-	_well.draw_rect(Rect2(Vector2.ZERO, _well.size).grow(-9), Color("b7945d"), false)
 	HudArt.seal(_well, Vector2(29, 23), tr("记"), 33)
 	var title := tr(QuestPage.LOG_TITLE)
 	var px := GameTheme.brush_size(36)
@@ -175,10 +173,6 @@ func _paper() -> void:
 	var hills := minf(235, w - wide - 185)
 	HudArt.hills(_well, Rect2(w - hills - 12, 12, hills, 54))
 	Book.line(_well, 22, 70, w - 44, HudArt.FADE)
-	for y: int in range(94, int(h) - 14, 62):
-		_well.draw_rect(Rect2(6, y - 1, 15, 4), HudArt.FADE)
-		_well.draw_rect(Rect2(6, y - 1, 14, 2), HudArt.GOLD)
-		_well.draw_circle(Vector2(21, y), 3, HudArt.PEN)
 
 
 func _record(row: Control, entry: Entry) -> void:

@@ -1,6 +1,21 @@
 {
 	"conditions": [
 		{
+			"id": "celestial.echo",
+			"sources": [
+				"native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。"
+			],
+			"when": {
+				"all": [
+					{"family": "family.celestial"},
+					{"cond": "shiniang.grown"},
+					{"mark": "值守回了话"},
+					{"skill_at_least": {"skill": "celestial", "level": 40}},
+					{"not": {"mark": "错过了孤亭剑泣"}}
+				]
+			}
+		},
+		{
 			"id": "latemoon.fourth_whip",
 			"sources": ["native: 晚月庄《第四鞭》· elon.c 的三鞭与第四章守衣人的一问，护法可从无名老妇的 whip_book.c 读到寒雪鞭法二十级。"],
 			"when": {"all": [
