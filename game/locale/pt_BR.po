@@ -51947,6 +51947,135 @@ msgstr "O mestre com essa pergunta de novo... Agora mesmo. O braço já está es
 msgid "详情"
 msgstr "Detalhes"
 
+msgid "小师弟"
+msgstr "Irmão mais novo"
+
+msgid "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。"
+msgstr "O irmão mais novo dá um pulo para trás e esconde as duas mãos nas costas: \"O mestre disse que condiscípulos não brigam entre si.\""
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n"
+msgstr "O discípulo mais novo do salão. Os punhos das mangas estão dobrados três vezes e ainda cobrem metade das mãos. Quando fica de pé, o pé da frente está sempre meio passo mais adiante que o dos outros.\n"
+
+msgid "小师弟仰着脸，等你开口。\n"
+msgstr "O irmão mais novo olha para você de baixo para cima, esperando que você fale.\n"
+
+msgid "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"
+msgstr "O irmão mais novo fecha o punho e solta de novo, sem tirar os olhos de você.\n"
+
+msgid "那一问"
+msgstr "Aquela pergunta"
+
+msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
+msgstr "O mestre perguntou primeiro para mim. Eu disse \"quando acerta o vazio\". Ele não disse que estava certo nem que estava errado. Mandou eu vir perguntar a você."
+
+msgid "小师弟伸着胳膊，一动也不敢动。\n"
+msgstr "O irmão mais novo continua de braço esticado, sem coragem de se mexer.\n"
+
+msgid "小师弟的拳头悬在半空，微微发抖。\n"
+msgstr "O punho do irmão mais novo está parado no ar e treme de leve.\n"
+
+msgid "小师弟背着手念：胳膊伸直了，人还在往前走。\n"
+msgstr "O irmão mais novo recita com as mãos nas costas: \"O braço já está esticado e o corpo continua indo para a frente.\"\n"
+
+msgid "小师弟掰着指头，把那一句又数了一遍。\n"
+msgstr "O irmão mais novo conta aquela frase nos dedos mais uma vez.\n"
+
+msgid "小师弟低头看着自己的脚，把前脚往回收了半步。\n"
+msgstr "O irmão mais novo abaixa a cabeça, olha para os próprios pés e recolhe meio passo o pé da frente.\n"
+
+msgid "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"
+msgstr "O irmão mais novo estica devagar o punho para o vazio, até o fim, para e volta a olhar para os pés.\n"
+
+msgid "从院子那头跑过来，在你跟前站住，还喘着。"
+msgstr " vem correndo do outro lado do pátio e para na sua frente, ainda sem fôlego."
+
+msgid "师兄！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "Irmão mais velho! O mestre mandou eu perguntar a você: quando um soco acerta o vazio, em que momento é mais difícil recolhê-lo?"
+
+msgid "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。"
+msgstr "Você pode dizer a frase a ele, ou deixar que ele dê um soco e descubra sozinho. As duas são só maneiras de ensinar; nenhuma está errada. Se não der atenção, da próxima vez ele ainda estará aqui."
+
+msgid "师姐！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "Irmã mais velha! O mestre mandou eu perguntar a você: quando um soco acerta o vazio, em que momento é mais difícil recolhê-lo?"
+
+msgid "告诉你。"
+msgstr "Eu digo."
+
+msgid "把那一句直接说给他听。两种教法没有对错，也没有奖赏。"
+msgstr "Dizer a frase a ele de uma vez. Nenhuma das duas maneiras de ensinar está errada, e nenhuma dá recompensa."
+
+msgid "你说：胳膊伸直了，人还在往前走。"
+msgstr "Você diz: \"O braço já está esticado e o corpo continua indo para a frente.\""
+
+msgid "跟着念了一遍，又念了一遍，一个字一个字地数。"
+msgstr " repete uma vez, e mais outra, contando palavra por palavra."
+
+msgid "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……"
+msgstr "O braço já está esticado e o corpo continua indo para a frente... O braço já está esticado e o corpo continua indo para a frente..."
+
+msgid "嘴里念着这一句，转身跑开了。"
+msgstr " dá meia-volta e sai correndo, com a frase na boca."
+
+msgid "你对着空处打一拳。"
+msgstr "Dê um soco no vazio."
+
+msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。"
+msgstr "Deixar que ele dê um soco e descubra sozinho. Nenhuma das duas maneiras de ensinar está errada, e nenhuma dá recompensa."
+
+msgid "你说：先别问。你对着空处，使足了劲打一拳。"
+msgstr "Você diz: \"Não pergunte ainda. Fique de frente para o vazio e dê um soco com toda a força.\""
+
+msgid "侧过身，憋足一口气，一拳打了出去。"
+msgstr " vira de lado, enche o peito de ar e dá um soco."
+
+msgid "他打完了，胳膊还伸着，人定在那里，不知道该不该收。"
+msgstr "O soco já foi e o braço continua esticado. Ele fica parado ali, sem saber se deve recolher."
+
+msgid "轻轻一推"
+msgstr "Empurrar de leve"
+
+msgid "在他肩上轻轻推一下。"
+msgstr "Dar um empurrãozinho no ombro dele."
+
+msgid "你走过去，在他肩上轻轻一推。"
+msgstr "Você se aproxima e dá um empurrãozinho no ombro dele."
+
+msgid "踉跄了半步，两只手在空里抓了一把，才站住。"
+msgstr " cambaleia meio passo, agarra o ar com as duas mãos e só então se firma."
+
+msgid "……哦！人还在往前走！"
+msgstr "...Ah! O corpo continua indo para a frente!"
+
+msgid "收了拳，低头看着自己的脚。"
+msgstr " recolhe o punho e abaixa a cabeça para olhar os próprios pés."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n"
+msgstr "O discípulo mais novo do salão. Os punhos das mangas estão dobrados três vezes e ainda cobrem metade das mãos. Ele está recitando para um irmão mais velho duas cabeças mais alto: diz uma frase e olha para o rosto dele.\n"
+
+msgid "小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n"
+msgstr "O irmão mais novo puxa a roupa do discípulo ao lado: \"Decorou? O braço já está esticado e o corpo continua indo para a frente!\"\n"
+
+msgid "小师弟背完一遍，自己点了点头，又从头背起。\n"
+msgstr "O irmão mais novo termina de recitar, faz que sim com a cabeça e começa de novo desde o início.\n"
+
+msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
+msgstr "O braço já está esticado e o corpo continua indo para a frente! O mestre ainda não me perguntou, então recito para eles primeiro."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n"
+msgstr "O discípulo mais novo do salão. Os punhos das mangas estão dobrados três vezes e ainda cobrem metade das mãos. Ele dá socos no vazio num canto do pátio. Depois de cada um não tem pressa de recolher o braço: primeiro abaixa a cabeça e olha para os próprios pés.\n"
+
+msgid "小师弟一拳打空，停住，低头看自己的脚。\n"
+msgstr "O irmão mais novo dá um soco no vazio, para e olha para os próprios pés.\n"
+
+msgid "小师弟把前脚往回收了半步，又打了一拳。\n"
+msgstr "O irmão mais novo recolhe meio passo o pé da frente e dá mais um soco.\n"
+
+msgid "小师弟小声说：人还在往前走……\n"
+msgstr "O irmão mais novo diz baixinho: \"O corpo continua indo para a frente...\"\n"
+
+msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
+msgstr "O braço chegou ao fim e os pés ainda querem ir adiante. Agora, quando dou um soco, olho primeiro para os pés."
+
 msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
 msgstr "Volte a perguntar por esta lição quando fizer parte da Escola do Monte Mao, tiver dezoito anos e alcançar o nível 30 de Feitiçaria do Monte Mao."
 
@@ -51974,8 +52103,8 @@ msgstr "Já usado neste combate"
 msgid "灵力不够"
 msgstr "Energia espiritual insuficiente"
 
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
+#~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+#~ msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
 
 msgid "受制"
 msgstr "Sob domínio"
@@ -52031,3 +52160,6 @@ msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turn
 
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."
+
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente causa {soften}% menos dano a você e — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"

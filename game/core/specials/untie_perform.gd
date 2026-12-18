@@ -15,17 +15,22 @@ extends PerformFunction
 ## by the performer's own 重 first) is still spent for nothing.
 ## 「系缆」 (MoorPerform, 包 H3) is the same move by its other name: a child of this one that
 ## calls super() in its _init and reads these numbers.
-## Its number is the skill's own (skills.json `perform_rules.untie.numbers`):
-## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
+## Owner 2026-12-18「轻四成」: measured, the free stance was still worth nothing (讨 wins that hand
+## already whenever the blow lands, and the blow landed whole), so the move that meets the stance
+## does `soften` percent less: 七娘's 「推过来那一下，你借着它走」.
+## Its numbers are the skill's own (skills.json `perform_rules.untie.numbers`):
+## - `force`: the internal power it takes (short of it the file refuses, nothing spent);
+## - `soften`: the percent off the damage of the move that meets the stance (softens()).
 const SKILL: StringName = &"spicyclaw"
 const NUMBERS: StringName = &"untie"
 const FORCE: String = "force"
+const SOFTEN: String = "soften"
 
 
 func _init() -> void:
 	id = &"untie"
 	label = "「解缆」"
-	number_keys = [FORCE]
+	number_keys = [FORCE, SOFTEN]
 	earns_on_next_blow = true
 	costs_no_hand = true
 
@@ -63,9 +68,14 @@ func _color() -> StringName:
 	return ColoredLine.HIY
 
 
+func softens(catalog: ContentCatalog) -> int:
+	var skill: SkillDefinition = catalog.skill(SKILL)
+	return 0 if skill == null else skill.perform_number(NUMBERS, SOFTEN)
+
+
 func hint(catalog: ContentCatalog) -> String:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	if skill == null:
 		return ""
-	# TRANSLATORS: hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (拍): from a blow that lands on you. 「解缆」 costs no move itself.
-	return TranslationServer.translate("摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	# TRANSLATORS: hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes, {soften} the percent less damage the opponent's next move does. 讨 is 花紫会's way of winning an extra move (拍): from a blow that lands on you. 「解缆」 costs no move itself.
+	return TranslationServer.translate("摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "soften": skill.perform_number(NUMBERS, SOFTEN)})

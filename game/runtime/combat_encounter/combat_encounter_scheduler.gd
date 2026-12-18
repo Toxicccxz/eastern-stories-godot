@@ -167,6 +167,9 @@ var _steady: Dictionary[StringName, int] = {}
 ## earns_on_next_blow), by the round it is for (the index rounds_completed() has while it runs): the
 ## next blow at them wins them a hand by their school, landed or not; the round ends, it is spent.
 var _untied: Dictionary[StringName, int] = {}
+## 师娘线修补二 甲: the percent off the damage of the move that meets that 守势
+## (PerformFunction.softens()), as the perform that set it gave it; read only while _untied holds them.
+var _softened: Dictionary[StringName, int] = {}
 ## 师娘彩蛋 番坊 G2 (DECISIONS「静与待潮」): who stands in 「待潮」 (PerformFunction.holds_till_blow),
 ## by the round it is for: their 按刀 of that round, and a 守 until the next blow at them — missed,
 ## the held hand comes then; landed, next round. `_tide_came`: the round a hand came early so (that
@@ -1105,6 +1108,7 @@ func _fill_modifiers(bindings: Array[CombatSliceCharacterBinding]) -> void:
 		# 师娘彩蛋 花紫会 H2: 「解缆」 is a 守 held until the next blow at them or the round's end.
 		if _untied.has(_player_id):
 			mine.move_tag = CombatMoveTags.GUARD
+			mine.taken_percent += _softened.get(_player_id, 0)
 		# 师娘彩蛋 番坊 G2: 「待潮」 too, for the round it stands in.
 		if _tide.get(_player_id, -1) == _rounds_completed and _round_running:
 			mine.move_tag = CombatMoveTags.GUARD
@@ -1749,6 +1753,7 @@ func advance(
 			# 师娘彩蛋 花紫会 H2: 「解缆」 played: the next blow at the player this round wins them a hand.
 			if guard != null and guard.earns_on_next_blow:
 				_untied[_player_id] = _rounds_completed
+				_softened[_player_id] = guard.softens(GameContent.catalog())
 			# 师娘彩蛋 番坊 T2: 「展翼」 played: the player holds its kind (守) for the rest of the round.
 			if guard != null and not guard.counts_as.is_empty() and _round_running:
 				_held_as[_player_id] = [_rounds_completed, guard.counts_as]
@@ -1904,6 +1909,7 @@ func _run_round(
 			_round_running = false
 			_rounds_completed += 1
 			_untied.clear()
+			_softened.clear()
 			_tide.clear()
 			_edge_owed.clear()
 			_edge_live.clear()

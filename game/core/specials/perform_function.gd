@@ -76,3 +76,10 @@ func hint(_catalog: ContentCatalog) -> String:
 ## with the one it named as `context.target`. The entry's applies are gone already.
 func remove_effect(_context: SpecialContext, _entry: CharacterTimedApplies.Entry) -> void:
 	pass
+
+
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): the percent off the damage of the move that meets
+## this perform's 守势 (earns_on_next_blow) — CombatRoundModifiers.Fighter.taken_percent while it
+## stands; 0: none.
+func softens(_catalog: ContentCatalog) -> int:
+	return 0

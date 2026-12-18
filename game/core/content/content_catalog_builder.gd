@@ -1041,6 +1041,15 @@ func _resolve_npc_dealings() -> void:
 				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition, null, true)
 				if hooks.calls[index].act.moves_player():
 					_errors.append("%s.calls[%d]: a call_out moves nobody" % [origin, index])
+			for index: int in hooks.offers.size():
+				_check_act(hooks.offers[index].act, "%s.offers[%d]" % [origin, index], true, false, definition, null, true)
+				# A row marked scene is told as a room's own scene is (WorldMapNpcLife.take_offer()).
+				_errors.append_array(_told_step_problems(hooks.offers[index].act, "%s.offers[%d]" % [origin, index]))
+				for mood_name: String in [hooks.offers[index].mood, hooks.offers[index].not_mood]:
+					if not mood_name.is_empty() and not hooks.moods.has(mood_name):
+						_errors.append("%s.offers[%d]: '%s' is no mood of the NPC's" % [origin, index, mood_name])
+				if hooks.offers[index].act.moves_player():
+					_errors.append("%s.offers[%d]: an NPC's own row moves nobody" % [origin, index])
 		var talk: NpcTalk = definition.talk()
 		for topic: String in talk.inquiry_topics():
 			for inquiry_rule: NpcInquiryRule in talk.inquiry_rules(topic):
@@ -1730,6 +1739,13 @@ func told_problems(act: ScriptedAct, origin: String, call: bool, room_map: Strin
 		problems.append("%s.scene: only a room's own command or an NPC's call is told as a scene" % origin)
 	if room_map.is_empty():
 		return problems
+	problems.append_array(_told_step_problems(act, origin))
+	return problems
+
+
+## What a room's own scene (and an NPC's own row told as one) may not hold, step by step.
+func _told_step_problems(act: ScriptedAct, origin: String) -> Array[String]:
+	var problems: Array[String] = []
 	for index: int in act.steps.size():
 		var step: ScriptedAct.Step = act.steps[index]
 		if act.scene and step.kind in ROOM_SCENE_REFUSES:

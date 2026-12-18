@@ -1755,7 +1755,7 @@
           "snow.school2.trainee.4": ["snow.school2", ["s", -5, 3]],
           "snow.school2.trainee.5": ["snow.school2", ["s", 0, 3]],
           "snow.school2.trainee.6": ["snow.school2", ["s", 5, 3]],
-          "snow.school2.fist_trainer.1": ["snow.school2", ["w", 2.2, -2.2]],
+          "snow.school2.fist_trainer.1": ["snow.school2", ["w", 2.2, -2.2]], "snow.school2.junior_brother.1": ["snow.school2", ["c", -4, 1.5]], "snow.school2.junior_brother.recite": ["snow.school2", ["n", 6.2, 3.4]], "snow.school2.junior_brother.drill": ["snow.school2", ["nw", 2, 2]],
           "snow.school2.wooden_dummy.1": ["snow.school2", ["n", 8, 2]],
           "snow.school2.wooden_dummy.2": ["snow.school2", ["n", 10.5, 2]],
           "snow.school2.wooden_dummy.3": ["snow.school2", ["s", 8, 2]],

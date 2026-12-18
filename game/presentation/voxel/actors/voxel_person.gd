@@ -165,7 +165,14 @@ const STAGED: Dictionary[String, Array] = {
 	"give": [-1.6, 0.12, 0.1, 0.0, 0.1, 0.0, 0.0, 0.0],
 	# 接: the left hand up to take it.
 	"catch": [0.1, 0.0, -1.5, 0.1, -0.06, 0.0, 0.0, 0.0],
+	# 出拳 (练功 五): the right arm straight out, the other drawn back, the body gone after the blow.
+	"punch": [-1.74, 0.0, 0.5, 0.06, 0.2, 0.0, 0.0, 0.0],
+	# 踉跄: thrown forward, both arms flung out and feeling for a hold.
+	"stumble": [-1.3, 0.5, -0.9, 0.55, 0.27, 0.0, 0.0, 0.3],
 }
+## The staged poses that are the whole body's while it is moved too (one off its balance does not
+## walk: it is carried a step).
+const STAGED_MOVED: Array[String] = ["stumble"]
 ## One lying on its back is raised this far (half its depth would be under the ground).
 const LIE_LIFT: float = 0.2
 ## The body (torso, legs, a seat) under the figure's own node, which the view and the fight's
@@ -1078,7 +1085,7 @@ func _process(delta: float) -> void:
 		_blink()
 		return
 	# 过场动作: a scene's pose is the whole body's while it stands there.
-	if staged_amount > 0.0 and not walking and STAGED.has(staged):
+	if staged_amount > 0.0 and (not walking or STAGED_MOVED.has(staged)) and STAGED.has(staged):
 		_staged_pose()
 		_tremble()
 		_blink()

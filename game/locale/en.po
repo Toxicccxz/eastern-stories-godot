@@ -53116,6 +53116,135 @@ msgstr "Master's asking that again... Just now. The arm's gone straight and the 
 msgid "详情"
 msgstr "Details"
 
+msgid "小师弟"
+msgstr "Junior Brother"
+
+msgid "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。"
+msgstr "Junior Brother hops back a step, both hands behind him. \"Master says disciples of one school don't fight each other.\""
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n"
+msgstr "The youngest disciple in the hall. His cuffs are rolled three times and still cover half his hands. When he stands, his front foot is always half a step further out than anyone else's.\n"
+
+msgid "小师弟仰着脸，等你开口。\n"
+msgstr "Junior Brother looks up at you, waiting for you to speak.\n"
+
+msgid "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"
+msgstr "Junior Brother clenches his fist and lets it go again, his eyes never leaving you.\n"
+
+msgid "那一问"
+msgstr "That question"
+
+msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
+msgstr "Master asked me first. I said \"the moment it misses.\" He didn't say I was right, and he didn't say I was wrong. He told me to come and ask you."
+
+msgid "小师弟伸着胳膊，一动也不敢动。\n"
+msgstr "Junior Brother holds his arm out, not daring to move.\n"
+
+msgid "小师弟的拳头悬在半空，微微发抖。\n"
+msgstr "Junior Brother's fist hangs in the air, trembling a little.\n"
+
+msgid "小师弟背着手念：胳膊伸直了，人还在往前走。\n"
+msgstr "Junior Brother recites with his hands behind his back: \"The arm's gone straight, and the body's still moving forward.\"\n"
+
+msgid "小师弟掰着指头，把那一句又数了一遍。\n"
+msgstr "Junior Brother counts the line off on his fingers once more.\n"
+
+msgid "小师弟低头看着自己的脚，把前脚往回收了半步。\n"
+msgstr "Junior Brother looks down at his feet and draws his front foot back half a step.\n"
+
+msgid "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"
+msgstr "Junior Brother slowly reaches a fist out at the empty air, all the way, stops, and looks at his feet again.\n"
+
+msgid "从院子那头跑过来，在你跟前站住，还喘着。"
+msgstr " comes running from the far side of the yard and stops in front of you, still out of breath."
+
+msgid "师兄！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "Senior Brother! Master told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
+
+msgid "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。"
+msgstr "You can tell him the line, or have him throw a punch and find it out himself. Both are only ways of teaching; neither is wrong. Leave him be, and he will still be here next time."
+
+msgid "师姐！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "Senior Sister! Master told me to ask you: when a punch misses, at what moment is it hardest to pull back?"
+
+msgid "告诉你。"
+msgstr "I'll tell you."
+
+msgid "把那一句直接说给他听。两种教法没有对错，也没有奖赏。"
+msgstr "Say the line to him straight out. Neither way of teaching is wrong, and neither earns a reward."
+
+msgid "你说：胳膊伸直了，人还在往前走。"
+msgstr "You say: \"The arm's gone straight, and the body's still moving forward.\""
+
+msgid "跟着念了一遍，又念了一遍，一个字一个字地数。"
+msgstr " says it after you, then says it again, counting it off word by word."
+
+msgid "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……"
+msgstr "The arm's gone straight, and the body's still moving forward... The arm's gone straight, and the body's still moving forward..."
+
+msgid "嘴里念着这一句，转身跑开了。"
+msgstr " turns and runs off, the line still on his lips."
+
+msgid "你对着空处打一拳。"
+msgstr "Punch the empty air."
+
+msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。"
+msgstr "Let him throw a punch and find it out himself. Neither way of teaching is wrong, and neither earns a reward."
+
+msgid "你说：先别问。你对着空处，使足了劲打一拳。"
+msgstr "You say: \"Don't ask yet. Face the empty air and throw one punch, as hard as you can.\""
+
+msgid "侧过身，憋足一口气，一拳打了出去。"
+msgstr " turns sideways, holds his breath, and throws a punch."
+
+msgid "他打完了，胳膊还伸着，人定在那里，不知道该不该收。"
+msgstr "The punch is done and his arm is still out. He stands frozen there, not sure whether to pull it back."
+
+msgid "轻轻一推"
+msgstr "A light push"
+
+msgid "在他肩上轻轻推一下。"
+msgstr "Give his shoulder a light push."
+
+msgid "你走过去，在他肩上轻轻一推。"
+msgstr "You walk over and give his shoulder a light push."
+
+msgid "踉跄了半步，两只手在空里抓了一把，才站住。"
+msgstr " stumbles half a step, grabs at the air with both hands, and only then finds his feet."
+
+msgid "……哦！人还在往前走！"
+msgstr "...Oh! The body's still moving forward!"
+
+msgid "收了拳，低头看着自己的脚。"
+msgstr " draws his fist back and looks down at his feet."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n"
+msgstr "The youngest disciple in the hall. His cuffs are rolled three times and still cover half his hands. He is reciting to a senior two heads taller than he is, one line at a time, with a look at the other's face after each.\n"
+
+msgid "小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n"
+msgstr "Junior Brother tugs at the sleeve of the disciple beside him. \"Got it? The arm's gone straight, and the body's still moving forward!\"\n"
+
+msgid "小师弟背完一遍，自己点了点头，又从头背起。\n"
+msgstr "Junior Brother finishes a recitation, nods to himself, and starts over from the top.\n"
+
+msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
+msgstr "The arm's gone straight, and the body's still moving forward! Master hasn't tested me yet, so I'm reciting it to them first."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n"
+msgstr "The youngest disciple in the hall. His cuffs are rolled three times and still cover half his hands. He is throwing punches at the empty air in a corner of the yard. After each one he is in no hurry to pull back; first he looks down at his feet.\n"
+
+msgid "小师弟一拳打空，停住，低头看自己的脚。\n"
+msgstr "Junior Brother punches at nothing, stops, and looks down at his feet.\n"
+
+msgid "小师弟把前脚往回收了半步，又打了一拳。\n"
+msgstr "Junior Brother draws his front foot back half a step and throws another punch.\n"
+
+msgid "小师弟小声说：人还在往前走……\n"
+msgstr "Junior Brother says under his breath, \"The body's still moving forward...\"\n"
+
+msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
+msgstr "The arm's at its end and the feet still want to go forward. Now when I punch, I watch my feet first."
+
 #~ msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
 #~ msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one beat less. Does not shorten your own recovery."
 
@@ -53188,8 +53317,8 @@ msgstr "$N {N:lower|lowers} a hand as if hearing a distant bell, and {N:grow|gro
 msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
 msgstr "Only when an enemy restrains you (knocked off balance by a heavy move, sealed or trapped): spend {cost} Mystic Power and that busy is {beats} beats shorter; one shorter than {beats} beats ends at once. Costs no beat, once a fight. Does not shorten the busy your own moves leave"
 
-msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
-msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
+#~ msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+#~ msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
 
 msgid "受制"
 msgstr "Restrained"
@@ -53251,3 +53380,6 @@ msgstr "While you hold, you are guarding too. If they miss, that beat is there a
 
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
+
+msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"

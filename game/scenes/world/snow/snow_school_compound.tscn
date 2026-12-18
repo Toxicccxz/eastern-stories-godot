@@ -425,6 +425,21 @@ position = Vector2(1288, 69)
 script = ExtResource("marker")
 spawn_point_id = &"snow.innerhall.shield_youth.1"
 
+[node name="School2JuniorBrother1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-1368, 43)
+script = ExtResource("marker")
+spawn_point_id = &"snow.school2.junior_brother.1"
+
+[node name="School2JuniorBrotherRecite" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-1021, -185)
+script = ExtResource("marker")
+spawn_point_id = &"snow.school2.junior_brother.recite"
+
+[node name="School2JuniorBrotherDrill" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-1593, -233)
+script = ExtResource("marker")
+spawn_point_id = &"snow.school2.junior_brother.drill"
+
 [node name="Characters" type="Node2D" parent="."]
 
 [node name="Player" type="CharacterBody2D" parent="Characters"]
