@@ -8,7 +8,7 @@ extends Container
 ## (SharedUiNearby.options_for()), one the rules refuse now faded (why is written on 查看);
 ## at the right the paper, as long as its page needs: 查看 (how the thing is now, what looking
 ## at it shows, what is seen on it, what it sells, what can be asked) or the page a bookmark
-## opened (打听, a shop, 给予, a question), titled in the brush hand over a red rule.
+## opened (打听, a shop, 给予, a question), titled over a red rule.
 ## Something that is not a person (a thing on the floor, a corpse, a landmark) is a small slip
 ## of paper alone: its turning model, its name, what looking at it shows, its actions as
 ## plaques under that.
@@ -213,7 +213,7 @@ class Chip extends Control:
 		draw_string(font, Vector2(36.0 if picture != null else 12.0, (size.y - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.INK)
 
 
-## Two who may fight, on a fight's question page: their names in the brush hand, a red seal
+## Two who may fight, on a fight's question page: their names in type, a red seal
 ## between them, what each holds under the name.
 class Versus extends Control:
 	var left: String = ""
@@ -230,8 +230,6 @@ class Versus extends Control:
 		return Vector2(0.0, 112.0)
 
 	func _draw() -> void:
-		var brush: Font = GameTheme.brush_font()
-		var big: int = GameTheme.brush_size(32)
 		var font: Font = get_theme_default_font()
 		var px: int = get_theme_default_font_size()
 		var middle: float = size.x * 0.5
@@ -240,8 +238,9 @@ class Versus extends Control:
 		for side: int in 2:
 			var centre: float = middle * 0.5 if side == 0 else middle * 1.5
 			var room: float = middle - 40.0
-			var wide: float = minf(brush.get_string_size(names[side], HORIZONTAL_ALIGNMENT_LEFT, -1, big).x, room)
-			draw_string(brush, Vector2(centre - wide * 0.5, 8.0 + brush.get_ascent(big)), names[side], HORIZONTAL_ALIGNMENT_LEFT, room, big, UiPalette.INK)
+			var big := InteractionPanel.name_size(names[side], room)
+			var y := roundf(34.0 + (font.get_ascent(big) - font.get_descent(big)) * 0.5)
+			draw_string(font, Vector2(centre - room * 0.5, y), names[side], HORIZONTAL_ALIGNMENT_CENTER, room, big, UiPalette.INK)
 			var word: String = bare if holds[side].is_empty() else String(holds[side][1])
 			var picture: Texture2D = null if icons == null or holds[side].is_empty() else icons.icon(holds[side][0])
 			var chip_wide: float = minf((36.0 if picture != null else 12.0) + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12.0, room)
@@ -514,10 +513,16 @@ func _notification(what: int) -> void:
 				queue_sort()
 
 
-## The brush hand where the shown language has it, the pixel face's nearest size elsewhere.
+## Short names fit at double size. Keep long names on the same grid as the body text.
+static func name_size(value: String, width: float) -> int:
+	var wide := GameTheme.text_font().get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.PIXEL_SIZE).x
+	return GameTheme.PIXEL_SIZE if wide <= width else GameTheme.BODY_SIZE
+
+
 func _dress_heading() -> void:
-	_heading.add_theme_font_override("font", GameTheme.brush_font())
-	_heading.add_theme_font_size_override("font_size", GameTheme.brush_size(32))
+	_heading.add_theme_font_override("font", GameTheme.text_font())
+	_heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_heading.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_heading.add_theme_color_override("font_color", UiPalette.INK)
 	_look_mark.label = tr(LOOK)
 
@@ -1310,6 +1315,9 @@ func _arrange() -> void:
 		name_x = text_x + MODEL + 8.0
 	_heading.position = Vector2(name_x, margins.y + 10.0)
 	_heading.size = Vector2(maxf(text_x + inner - name_x, 1.0), 46.0)
+	var heading_px := name_size(_heading.text, _heading.size.x)
+	if heading_px != _heading.get_theme_font_size("font_size"):
+		_heading.add_theme_font_size_override("font_size", heading_px)
 	_kind_label.position = Vector2(name_x, margins.y + 52.0)
 	_kind_label.size = Vector2(maxf(text_x + inner - name_x, 1.0), maxf(kind_pitch, 24.0) + kind_pitch * (maxi(kind_lines, 1) - 1))
 	_page_scroll.position = Vector2(text_x, margins.y + head)
@@ -1402,8 +1410,7 @@ func _draw() -> void:
 		draw_string(font, Vector2(_plate.position.x + (_plate.size.x - wide) * 0.5, _plate.position.y + (_plate.size.y - 5.0 - font.get_ascent(px) - font.get_descent(px)) * 0.5 + font.get_ascent(px)), _name, HORIZONTAL_ALIGNMENT_LEFT, _plate.size.x - 16.0, px, UiPalette.LIGHT_TEXT)
 	if _cloth.size.x > 0.0:
 		# The name on a hanging cloth, swaying a little: one without a picture.
-		var brush: Font = GameTheme.brush_font()
-		var big: int = GameTheme.brush_size(32)
+		var big: int = GameTheme.PIXEL_SIZE
 		var sway: float = sin(_clock * 1.4) * 3.0
 		var at: Vector2 = _cloth.position
 		var tall: float = _cloth.size.y
@@ -1414,9 +1421,9 @@ func _draw() -> void:
 		draw_polyline(cloth, UiPalette.LACQUER_SIDE, 2.0)
 		for index: int in _name.length():
 			var letter: String = _name[index]
-			var wide: float = brush.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+			var wide: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 			var lean: float = sway * (index + 1.0) / _name.length()
-			draw_string(brush, Vector2(at.x + lean + (64.0 - wide) * 0.5, at.y + 14.0 + index * 40.0 + (40.0 - brush.get_ascent(big) - brush.get_descent(big)) * 0.5 + brush.get_ascent(big)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big, UiPalette.BONE)
+			draw_string(font, Vector2(at.x + lean + (64.0 - wide) * 0.5, at.y + 14.0 + index * 40.0 + (40.0 - font.get_ascent(big) - font.get_descent(big)) * 0.5 + font.get_ascent(big)).round(), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, big, UiPalette.BONE)
 
 
 ## Puts `lines` into `box`; false when it showed them already.

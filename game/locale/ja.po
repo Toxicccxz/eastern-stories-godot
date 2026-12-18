@@ -50228,14 +50228,29 @@ msgstr "空き"
 msgid "锁定"
 msgstr "狙う"
 
+msgid "连战选招"
+msgstr "自動選択"
+
+msgid "不耗拍"
+msgstr "消費なし"
+
 msgid "抢攻"
 msgstr "速攻"
 
 msgid "稳守"
 msgstr "堅守"
 
-msgid "游斗"
-msgstr "遊撃"
+msgid "应变"
+msgstr "臨機応変"
+
+msgid "当前姿态"
+msgstr "今の構え"
+
+msgid "当前"
+msgstr "現在"
+
+msgid "耗%d拍"
+msgstr "%d手消費"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "隙には重い技で、重い技には速い技で応じる。"

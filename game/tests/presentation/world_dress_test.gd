@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## 界面重做 3 (DECISIONS「界面样式」): the world's surfaces in GameTheme. 山水行笺 with a portrait,
-## the name in the brush hand and the objective in ink; the E prompt at his feet,
+## names in the pixel face and the objective in ink; the E prompt at his feet,
 ## clear of the player and of the name over his head; a said line on paper;
 ## the interaction popup its own board (DECISIONS「交互窗口」: the frame bare,
 ## he stands in it, his name once on the paper with his whole title under it, the fight
@@ -156,7 +156,8 @@ func _test_world(tree: SceneTree) -> void:
 	check(layout.overlay.theme == GameTheme.shared() and layout.bar.get_theme_stylebox("panel") is StyleBoxEmpty, "the HUD keeps the game theme under its painted paper")
 	var portrait := PersonPortraits.bust(PersonPortraits.player_id(CharacterState.GENDER_FEMALE))
 	check(portrait != null and layout._portrait == portrait and layout._heading.is_ancestor_of(hud.player_name), "the card carries this player's portrait beside the name")
-	check(hud.player_name.get_theme_font("font") == GameTheme.brush_font() and hud.player_objective.get_theme_color("font_color") == HudArt.PEN, "the name in the brush hand, the objective in ink on paper")
+	check(hud.player_name.get_theme_font("font") == GameTheme.text_font() and hud.player_objective.get_theme_color("font_color") == HudArt.PEN, "the name in the pixel face, the objective in ink on paper")
+	check(hud.view_overlay._room_title.get_theme_font("font") == GameTheme.text_font(), "the arrival slip uses the same face for a place name")
 	var waiter: NpcRuntimeState = null
 	for npc: NpcRuntimeState in map.npc_runtimes():
 		if npc.spawn_point_id == WAITER_POINT:
@@ -189,6 +190,7 @@ func _test_world(tree: SceneTree) -> void:
 	var name: String = waiter.definition().short_name()
 	var panel: InteractionPanel = hud.interaction_panel
 	var heading: Label = panel.find_child("Heading", true, false) as Label
+	check(heading.get_theme_font("font") == GameTheme.text_font(), "the interaction name uses the same pixel face as the HUD")
 	var kind: Label = panel.find_child("Kind", true, false) as Label
 	check(layout.frame.theme_type_variation == &"BarePanel" and not layout.frame_title.is_visible_in_tree() and panel.form() == InteractionPanel.Form.PERSON and panel.portrait() != null, "the popup is its own board: the frame bare, no title row, he stands in it")
 	check(heading.text == waiter.definition().display_name and heading.theme_type_variation == &"HeadingLabel" and (kind.text == name) == (name != waiter.definition().display_name), "his name the paper's title, his whole title under it when it says more: %s / %s" % [heading.text, kind.text])

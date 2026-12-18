@@ -54913,14 +54913,29 @@ msgstr "Есть"
 msgid "锁定"
 msgstr "Цель"
 
+msgid "连战选招"
+msgstr "Автовыбор"
+
+msgid "不耗拍"
+msgstr "0 тактов"
+
 msgid "抢攻"
 msgstr "Натиск"
 
 msgid "稳守"
-msgstr "Защита"
+msgstr "Осторожно"
 
-msgid "游斗"
-msgstr "Манёвр"
+msgid "应变"
+msgstr "Гибко"
+
+msgid "当前姿态"
+msgstr "Стойка"
+
+msgid "当前"
+msgstr "Сейчас"
+
+msgid "耗%d拍"
+msgstr "Такт ×%d"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "На брешь отвечать тяжёлым ударом, на тяжёлый удар — быстрым."

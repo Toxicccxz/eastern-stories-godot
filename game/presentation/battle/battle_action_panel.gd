@@ -400,12 +400,9 @@ func _fit_slip() -> void:
 
 
 func _fit_flow_text() -> void:
-	var font: Font = GameTheme.brush_font()
-	var px: int = GameTheme.brush_size(26 if _compact else 33)
+	var font: Font = GameTheme.pixel_font()
 	var room: float = flow_button.custom_minimum_size.x - 32.0
-	if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
-		font = GameTheme.pixel_font()
-		px = 18 if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= room else 12
+	var px: int = GameTheme.BODY_SIZE if font.get_string_size(_flow_label, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x <= room else SMALL_SIZE
 	flow_button.add_theme_font_override("font", font)
 	flow_button.add_theme_font_size_override("font_size", px)
 	flow_button.add_theme_color_override("font_color", UiPalette.BUTTON_LIT)
@@ -469,7 +466,6 @@ func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
 	_compact = on
-	stance_column.visible = not on and _projection != null and _projection.stances_offered and not is_asking()
 	var move_size: Vector2 = COMPACT_MOVE_SIZE if on else MOVE_SIZE
 	var action_height: float = COMPACT_ACTION_HEIGHT if on else ACTION_SIZE.y
 	(_moves.get_parent() as Control).custom_minimum_size.y = move_size.y + (16 if on else 22)
@@ -498,6 +494,8 @@ func set_compact(on: bool) -> void:
 			stance_to.add_child(button)
 			stance_to.move_child(button, at)
 		at += 1
+	if _projection != null:
+		_present_stances(_projection)
 	for id: StringName in move_buttons:
 		_fit_move_button(move_buttons[id])
 	_moves.add_theme_constant_override("separation", COMPACT_COLUMN_GAP if on else COLUMN_GAP)
@@ -724,16 +722,23 @@ func _add_cost_label(button: Button) -> void:
 
 ## An order button's second line: its price in 拍 (0: none).
 func _set_cost(button: Button, cost: int) -> void:
-	var label: Label = button.get_node("Cost") as Label
 	# TRANSLATORS: an order button's small print, in beats (拍) this round.
-	var priced: bool = cost > 0
-	if priced != (not label.text.is_empty()):
-		# The price sits below the name. Raise the button's own text by half a line.
+	_order_caption(button, tr("%d拍") % cost if cost > 0 else "")
+
+
+func _order_caption(button: Button, caption: String, active: bool = false) -> void:
+	var label: Label = button.get_node("Cost") as Label
+	if label.text == caption:
+		return
+	if caption.is_empty() != label.text.is_empty():
+		# The caption sits below the name. Raise the button's own text by half a line.
+		var two_lines: bool = not caption.is_empty()
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			var box: StyleBox = button.get_theme_stylebox(state)
-			box.content_margin_top = 1.0 if priced else 4.0
-			box.content_margin_bottom = 14.0 if priced else 5.0
-	label.text = tr("%d拍") % cost if priced else ""
+			box.content_margin_top = 1.0 if two_lines else 4.0
+			box.content_margin_bottom = 14.0 if two_lines else 5.0
+	label.text = caption
+	label.add_theme_color_override("font_color", UiPalette.BUTTON_LIT if active else SUB_COLOR)
 
 
 ## 运功恢复气 · 1 拍 → the menu's item: the exert without 运功, with its price.
@@ -1514,19 +1519,35 @@ func _present_moves(projection: BattlePresentationProjection) -> void:
 	# (a show, not a lock: the buttons' own disabled state is the rule's).
 	var dim: bool = projection.turns_offered and projection.manual and not projection.waiting
 	decision_area.modulate = Color(PLAYING_DIM, PLAYING_DIM, PLAYING_DIM) if dim else Color.WHITE
-	var stances_shown: bool = projection.stances_offered and not is_asking()
-	stance_column.visible = stances_shown and not _compact
-	var price: int = projection.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE) if projection.beats_shown() else 0
-	for value: int in stance_buttons:
-		stance_buttons[value].visible = stances_shown
-		stance_buttons[value].set_pressed_no_signal(value == projection.stance)
-		_set_cost(stance_buttons[value], price if value != projection.stance else 0)
+	_present_stances(projection)
 	if projection.stances_offered:
 		enforce_row.visible = false
 	manual_button.visible = projection.turns_offered
 	# TRANSLATORS: the battle panel's switch between the player's turns and ES2's auto-fight: the text names what pressing it does.
 	manual_button.text = tr("全自动") if projection.manual else tr("改为手动")
 	manual_button.tooltip_text = tr("全自动会自行出招，遇到危机也不停。") if projection.manual else tr("切回手动，在下一拍选招。")
+
+
+## In the short layout the active plaque carries the column heading too. Reserve the same
+## room on all three so the orders don't shift when the player changes stance.
+func _present_stances(projection: BattlePresentationProjection) -> void:
+	var shown: bool = projection.stances_offered and not is_asking()
+	stance_column.visible = shown and not _compact
+	var price: int = projection.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE) if projection.beats_shown() else 0
+	# TRANSLATORS: under the stance in use (short screen / full layout) and the charge to switch.
+	var held: String = tr("当前姿态") if _compact else tr("当前")
+	var change: String = tr("耗%d拍") % price if price > 0 else ""
+	var font: Font = get_theme_font("font", "Label")
+	var width: float = COMPACT_STANCE_WIDTH if _compact else STANCE_SIZE.x
+	for caption: String in [held, change]:
+		width = maxf(width, ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x) + 4)
+	for value: int in stance_buttons:
+		var button: Button = stance_buttons[value]
+		var active: bool = value == projection.stance
+		button.visible = shown
+		button.custom_minimum_size.x = width
+		button.set_pressed_no_signal(active)
+		_order_caption(button, held if active else change, active)
 
 
 ## One column: the tag's colour and word over its moves in the set's own order.
@@ -1566,12 +1587,11 @@ func _paint_header(head: Control, tag: StringName, colour: Color, id: StringName
 		var tilt: float = h - row
 		head.draw_line(Vector2(length * w + tilt * 0.5, row), Vector2(w - length * w - row * 0.3, row), Color(colour, rng.randf_range(0.45, 0.88) * fade))
 	var text: String = CombatMoveTags.label(tag)
-	var font: Font = GameTheme.brush_font()
-	var px: int = GameTheme.brush_size(16 if _compact else 23)
+	var font: Font = GameTheme.pixel_font()
+	var px: int = SMALL_SIZE if _compact else GameTheme.BODY_SIZE
 	var cost: int = _projection.move_costs.get(id, 1) if _projection != null and _projection.beats_shown() else 0
 	var wide: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	if wide + cost * 10 > w - 10 or (_compact and not GameTheme.brush_hand):
-		font = GameTheme.pixel_font()
+	if wide + cost * 10 > w - 10:
 		px = SMALL_SIZE
 		wide = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var at := Vector2((w - wide - 10 * cost) * 0.5, (h + px * 0.66) * 0.5)

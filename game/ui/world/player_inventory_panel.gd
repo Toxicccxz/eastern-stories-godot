@@ -1,8 +1,10 @@
 class_name PlayerInventoryPanel
 extends PanelContainer
 
+const Desk := preload("res://ui/common/desk_art.gd")
+
 ## The 背包 (owner, 2026-11-04; its look 背包页, DECISIONS「背包页」): everything carried, laid
-## on a 蓝印花布 (BagCloth). Its sections (InventorySections) are patches down the left, the
+## in a lined wooden case (BagCloth). Its sections (InventorySections) are tabs down the left, the
 ## things of the one shown a list beside them, and the one picked is read on a paper tag
 ## (BagTag) with what can be done with it there. Moving through the list (a click, keys, pad)
 ## reads the row under it, as the 百科 does: there is no 观察 button. Every row has the
@@ -1010,6 +1012,7 @@ func _chip(flow: HFlowContainer, node_name: String, text: String, pressed: Calla
 	button.name = node_name
 	button.text = text
 	button.theme_type_variation = &"ChipButton"
+	Desk.action(button, node_name != "Drop")
 	button.custom_minimum_size.y = 36
 	button.pressed.connect(pressed)
 	flow.add_child(button)

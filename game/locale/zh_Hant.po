@@ -50344,14 +50344,29 @@ msgstr "可用"
 msgid "锁定"
 msgstr "鎖定"
 
+msgid "连战选招"
+msgstr "連戰選招"
+
+msgid "不耗拍"
+msgstr "不耗拍"
+
 msgid "抢攻"
 msgstr "搶攻"
 
 msgid "稳守"
 msgstr "穩守"
 
-msgid "游斗"
-msgstr "遊鬥"
+msgid "应变"
+msgstr "應變"
+
+msgid "当前姿态"
+msgstr "當前姿態"
+
+msgid "当前"
+msgstr "當前"
+
+msgid "耗%d拍"
+msgstr "耗%d拍"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "有破綻就打重招，遇重招先用快招。"

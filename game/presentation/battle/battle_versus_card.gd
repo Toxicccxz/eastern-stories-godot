@@ -260,31 +260,36 @@ func _draw_names(at: float, box: Rect2, away: float, mine_wide: float, their_wid
 	var share: float = written(at)
 	if share <= 0.0:
 		return
-	var font: Font = GameTheme.brush_font()
-	var small: Font = GameTheme.pixel_font()
-	var px: int = GameTheme.brush_size(NAME_SIZE)
+	var font: Font = GameTheme.pixel_font()
 	var tall: float = box.size.y
 	var pad: float = tall * 0.3
 	var mine_name: String = String(_mine.get("name", ""))
 	var mine_line: String = String(_mine.get("line", ""))
 	var from: float = tall * 0.12 + mine_wide + pad - away
-	var base: float = box.get_center().y + float(px) * 0.34 - (float(SUB_SIZE) * 0.6 if not mine_line.is_empty() else 0.0)
 	var room: float = left_room - from
+	var px: int = _name_size(font, mine_name, room)
+	var base: float = box.get_center().y + float(px) * 0.34 - (float(SUB_SIZE) * 0.6 if not mine_line.is_empty() else 0.0)
 	if room > 40.0:
 		_write(font, Vector2(from, base), mine_name, px, room, share, false)
 		if not mine_line.is_empty():
-			_write(small, Vector2(from, base + float(SUB_SIZE) + 8.0), whole_sentences(small, mine_line, SUB_SIZE, room), SUB_SIZE, room, share, false, SUB)
+			_write(font, Vector2(from, base + float(SUB_SIZE) + 8.0), whole_sentences(font, mine_line, SUB_SIZE, room), SUB_SIZE, room, share, false, SUB)
 	var their_name: String = String(_theirs[0].get("name", ""))
 	if _theirs.size() > 1:
 		their_name += " ×%d" % _theirs.size()
 	var their_line: String = String(_theirs[0].get("line", ""))
 	var to: float = size.x - tall * 0.12 - their_wide - pad + away
-	base = box.get_center().y + float(px) * 0.34 - (float(SUB_SIZE) * 0.6 if not their_line.is_empty() else 0.0)
 	room = to - right_room
+	px = _name_size(font, their_name, room)
+	base = box.get_center().y + float(px) * 0.34 - (float(SUB_SIZE) * 0.6 if not their_line.is_empty() else 0.0)
 	if room > 40.0:
 		_write(font, Vector2(to, base), their_name, px, room, share, true)
 		if not their_line.is_empty():
-			_write(small, Vector2(to, base + float(SUB_SIZE) + 8.0), whole_sentences(small, their_line, SUB_SIZE, room), SUB_SIZE, room, share, true, SUB)
+			_write(font, Vector2(to, base + float(SUB_SIZE) + 8.0), whole_sentences(font, their_line, SUB_SIZE, room), SUB_SIZE, room, share, true, SUB)
+
+
+static func _name_size(font: Font, text: String, room: float) -> int:
+	var px: int = GameTheme.text_size(NAME_SIZE)
+	return px if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room else GameTheme.BODY_SIZE
 
 
 ## As much of `line` as fits `room` in whole sentences (never cut in the middle of one, when its

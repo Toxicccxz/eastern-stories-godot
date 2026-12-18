@@ -94,7 +94,7 @@ func _ready() -> void:
 	_room_title.clip_text = true
 	_room_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_room_title.custom_minimum_size.y = 28
-	_room_type()
+	_room_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	# Already in the shown language (the log's line holds the same).
 	_room_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	room_rows.add_child(_room_title)
@@ -155,12 +155,6 @@ func show_room(title: String, description: String, seconds: float) -> void:
 	_room_tween.tween_property(_room, "modulate:a", 0.0, fade)
 
 
-func _room_type() -> void:
-	_room_title.add_theme_font_override("font", GameTheme.brush_font())
-	_room_title.add_theme_font_size_override("font_size", GameTheme.brush_size(26))
-	_room.queue_redraw()
-
-
 func _draw_room() -> void:
 	HudArt.paper(_room)
 	var font := _room_title.get_theme_font("font")
@@ -179,11 +173,11 @@ func _notification(what: int) -> void:
 	var hud: SharedGameplayUI = _session.shared_ui()
 	if hud == null or hud.message_log == null:
 		return
-	_room_type()
 	var texts: PackedStringArray = hud.message_log.described_room_texts()
 	if texts.size() == 2 and _room.modulate.a > 0.0:
 		_room_title.text = texts[0]
 		_room_text.text = texts[1]
+		_room.queue_redraw()
 
 
 ## The room's text gives way to a panel, the menu or a fight (its time runs on); while it

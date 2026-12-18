@@ -215,6 +215,7 @@ func _test_looks() -> void:
 	_check(jab != null and jab.folded and jab.focus_mode == Control.FOCUS_NONE, "经脉: 封山剑法's 绝招 folded while 基本剑法 is chosen, no D-pad stop")
 	_page._choose("skill:fonxansword")
 	_check(not jab.folded and jab.focus_mode == Control.FOCUS_ALL and _page.card_title.text == "封山剑法", "choosing 封山剑法 opens its 绝招 (a stop again); the card shows it")
+	_check(_page.card_title.get_theme_font("font") == GameTheme.text_font(), "the skill name on its card uses the pixel face")
 	_page._choose("perform:fonxansword:swordjab")
 	_check(not jab.folded and _page.card_kind.text == "绝招", "a 绝招 chosen keeps its skill open")
 	_page.look_buttons[before].pressed.emit()

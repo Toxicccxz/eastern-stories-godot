@@ -80,6 +80,7 @@ func _exercise(tree: SceneTree, ui: BattlePresentationController) -> void:
 	_check(ui.awaits_move() and not ui._flow.running and not ui._flow.takeover, "takeover at the next legal beat")
 	ui._mode_button.pressed.emit()
 	_check(ui._flow.manual and not ui._flow.running, "manual mode remains stopped")
+	_check(not bar._strategy_label.visible and not bar._strategies[0].visible, "step mode hides both the auto preferences and their caption")
 	var key := InputEventKey.new()
 	key.keycode = KEY_1
 	key.pressed = true
@@ -110,6 +111,7 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 			for i: int in 4:
 				await tree.process_frame
 			var room: Rect2 = screen.metrics.content_rect().grow(1)
+			_check_groups(ui, room, locale)
 			for button: Button in buttons:
 				var font: Font = button.get_theme_font("font")
 				var px: int = button.get_theme_font_size("font_size")
@@ -131,6 +133,28 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 	language.release()
 	ui._safe.set_capability(previous)
 	ui.refresh_projection()
+
+
+func _check_groups(ui: BattlePresentationController, room: Rect2, locale: String) -> void:
+	var bar: BattleFlowBar = ui.flow_bar
+	var panel: BattleActionPanel = ui.action_panel
+	var p: BattlePresentationProjection = ui.current_projection()
+	var heading: Label = bar._strategy_label
+	_check(heading.is_visible_in_tree() and heading.text == heading.tr("连战选招") + "\n" + heading.tr("不耗拍"), locale + ": free automatic move selection identified")
+	_check(heading.size.y >= 2 * heading.get_line_height() and room.encloses(heading.get_global_rect()), locale + ": both lines of the auto caption fit")
+	var reason: Label = bar._reason
+	_check(reason.size.y >= reason.get_line_count() * reason.get_line_height() and reason.get_line_count() <= 2, "%s: opening instructions fit beside the eight portraits (%s at %d × %d px)" % [locale, reason.size, reason.get_line_count(), reason.get_line_height()])
+	var price: int = p.beat_rules.cost_of_action(CombatBeatRules.COST_STANCE)
+	for value: int in panel.stance_buttons:
+		var stance: Button = panel.stance_buttons[value]
+		var strategy: Button = bar._strategies[value]
+		_check(strategy.text != stance.tr(stance.text) and strategy.focus_mode == Control.FOCUS_CLICK, locale + ": the automatic and physical options have distinct words and focus")
+		_check(strategy.button_pressed == (value == ui._flow.strategy) and stance.button_pressed == (value == p.stance), locale + ": each group shows its own choice")
+		var caption: Label = stance.get_node("Cost")
+		var held: String = caption.tr("当前姿态") if panel._compact else caption.tr("当前")
+		var expected: String = held if value == p.stance else caption.tr("耗%d拍") % price
+		var ink: float = caption.get_theme_font("font").get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption.get_theme_font_size("font_size")).x
+		_check(caption.is_visible_in_tree() and caption.text == expected and ink <= caption.size.x and room.encloses(caption.get_global_rect()), "%s: stance caption '%s' fits and shows the current stance or actual change price" % [locale, caption.text])
 
 
 func _check(ok: bool, message: String) -> void:

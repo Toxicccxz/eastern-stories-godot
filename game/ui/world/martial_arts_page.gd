@@ -295,7 +295,7 @@ func _init() -> void:
 
 func _headings() -> void:
 	Scroll.heading(_looks_title, 39)
-	Scroll.heading(card_title, 37)
+	Scroll.lettering(card_title, Scroll.PEN, GameTheme.PIXEL_SIZE if MessageGrammar.shows_chinese() else GameTheme.BODY_SIZE)
 
 
 ## 修炼: the 打坐, 加力, 冥思 and 修行 rows, on the 内力上限 card.

@@ -1,7 +1,7 @@
 class_name PortraitScroll
 extends Control
 ## The 角色 page's hanging scroll (角色页重做, DECISIONS「角色页」): the player's 立绘 as a painting —
-## a rod and its cord, a band of patterned silk, old paper with a vermilion sun behind the head and
+## a rod and its cord, a band of patterned silk, old paper with bamboo in pale jade and
 ## far hills in thin ink, a roller at the foot — let down as the page opens. The painting is
 ## drawn on the picture's own pixel grid and the picture shown at a whole multiple of its pixels,
 ## so every pixel stays square. What one has seen through is struck on the paper as small seals
@@ -25,8 +25,7 @@ const SEAL_HALF: float = 7.0
 const SEAL_STEP: float = 19.0
 const SILK := Color("2c4447")
 const SILK_LIGHT := Color("3a5a5c")
-const SUN := Color("b8382a")
-const PETAL := Color("f3c9c4")
+const PETAL := Color("85a482")
 
 var picture: Texture2D
 ## How far the scroll has been let down as the page opens (0 rolled up .. 1 hanging; a little
@@ -199,9 +198,8 @@ func _draw_sheet() -> void:
 	_sheet.draw_rect(sheet, paper_colour)
 	var shown := Rect2(_picture_rect().position - origin, _picture_rect().size)
 	var unit: float = maxf(1.0, shown.size.x / float(maxi(1, PersonPortraits.FULL_SIZE.x)))
-	_paint_sun(sheet, unit)
 	_paint_hills(sheet, unit, paper_colour)
-	_paint_birds(sheet, unit)
+	_paint_bamboo(sheet)
 	# The paper's age: darker toward its edges, a few stains.
 	var edge := Color(UiPalette.PAPER_SIDE, 0.34)
 	var clear := Color(UiPalette.PAPER_SIDE, 0.0)
@@ -235,37 +233,46 @@ func _draw_live() -> void:
 func _paint_seals(sheet: Rect2) -> void:
 	var x: float = sheet.position.x + 8.0 + SEAL_HALF
 	var y: float = sheet.end.y - 8.0 - corner.y - 10.0
+	var step := clampf((y - sheet.position.y - SEAL_HALF - 2.0) / maxi(1, seals.size() - 1), 0, SEAL_STEP)
+	if step < 6.0:
+		return
 	for index: int in seals.size():
 		var came: float = clampf(struck * float(seals.size()) - float(index), 0.0, 1.0)
 		if came <= 0.0:
 			continue
 		var askew: float = (_noise[20 + index] - 0.5) * 0.14
-		var at := Vector2(x + (_noise[30 + index] - 0.5) * 4.0, y - float(index) * SEAL_STEP)
+		var at := Vector2(x + (_noise[30 + index] - 0.5) * 4.0, y - float(index) * step)
 		_sheet.draw_set_transform(at, askew, Vector2.ONE * lerpf(1.7, 1.0, came))
-		DeedTrail.draw_seal(_sheet, seals[index], Vector2.ZERO, SEAL_HALF, came * 0.92)
+		DeedTrail.draw_seal(_sheet, seals[index], Vector2.ZERO, minf(SEAL_HALF, step * 0.38), came * 0.92)
 		_sheet.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## A vermilion sun high on the paper beside the head, cut on the picture's pixel grid; its rim
-## breaks up like a dry brush. Paler than the figure: the figure is the darkest thing on the paper.
-func _paint_sun(sheet: Rect2, unit: float) -> void:
-	var radius: float = sheet.size.x * 0.25
-	var middle := Vector2(sheet.position.x + sheet.size.x * 0.66, sheet.position.y + radius + sheet.size.y * 0.05)
-	var step: float = unit * 2.0
-	var rows: int = int(radius / step)
-	var paper_colour: Color = UiPalette.PAPER.darkened(0.07)
-	for line: int in range(-rows, rows + 1):
-		var y: float = float(line) * step
-		var half: float = floorf(sqrt(maxf(0.0, radius * radius - y * y)) / step) * step
-		if half <= 0.0:
-			continue
-		var worn: float = _noise[absi(line * 3 + 5) % _noise.size()]
-		_sheet.draw_rect(Rect2(middle.x - half, middle.y + y, half * 2.0, step), Color(SUN, 0.62))
-		# The rim: a gap or two where the brush ran dry.
-		if worn > 0.6:
-			_sheet.draw_rect(Rect2(middle.x + half - step * (1.0 + floorf(worn * 3.0)), middle.y + y, step, step), Color(paper_colour, 0.7))
-		if worn < 0.25:
-			_sheet.draw_rect(Rect2(middle.x - half + step * floorf(worn * 8.0), middle.y + y, step, step), Color(paper_colour, 0.55))
+## Two canes behind the sitter. Work in paper coordinates, letting the longer
+## joints fade towards the feet and the leaves lean into the empty headroom.
+func _paint_bamboo(sheet: Rect2) -> void:
+	if sheet.size.x < 50 or sheet.size.y < 100:
+		return
+	_sheet.draw_set_transform(sheet.position, 0, sheet.size / Vector2(200, 360))
+	for side: int in [-1, 1]:
+		var ink := Color(HudArt.JADE, 0.26 if side == 1 else 0.14)
+		var base := Vector2(100 + side * 94, 291)
+		var axis := Vector2(-side * 5, -48)
+		for joint: int in 6:
+			var node := base + axis * joint
+			_sheet.draw_line(node, node + axis + Vector2.DOWN * 2, ink, 8 - joint * 0.6)
+			_sheet.draw_line(node - Vector2(5, 1), node + Vector2(5, 1), ink, 2)
+			if joint != 3 and joint != 5:
+				continue
+			var twig := node + Vector2(-side * 34, -22 if side == 1 else -13)
+			_sheet.draw_line(node, twig, ink, 2)
+			for n: int in 5:
+				var angle: float = -0.55 + 0.42 * n
+				var root := twig.lerp(node, n * 0.13)
+				var length := 24 + _noise[joint * 5 + n] * 22
+				var tip := Vector2(-side * cos(angle), sin(angle)) * length
+				var bend := tip.orthogonal().normalized() * 3.5
+				_sheet.draw_colored_polygon(PackedVector2Array([root, root + tip * 0.34 + bend, root + tip, root + tip * 0.48 - bend]), ink)
+	_sheet.draw_set_transform(Vector2.ZERO)
 
 
 ## Far hills in thin ink, two rows of them, standing in mist: stepped on the pixel grid.
@@ -285,16 +292,6 @@ func _paint_hills(sheet: Rect2, unit: float, paper_colour: Color) -> void:
 	# The mist the hills stand in, up from the paper's foot.
 	var low: float = sheet.position.y + sheet.size.y * 0.8
 	_sheet.draw_polygon(PackedVector2Array([Vector2(sheet.position.x, low), Vector2(sheet.end.x, low), sheet.end, Vector2(sheet.position.x, sheet.end.y)]), PackedColorArray([Color(paper_colour, 0.0), Color(paper_colour, 0.0), Color(paper_colour, 0.85), Color(paper_colour, 0.85)]))
-
-
-func _paint_birds(sheet: Rect2, unit: float) -> void:
-	var ink := Color("2f2a26", 0.42)
-	for bird: Vector3 in [Vector3(0.17, 0.1, 3.0), Vector3(0.26, 0.07, 2.0), Vector3(0.11, 0.15, 2.0)]:
-		var at := Vector2(sheet.position.x + sheet.size.x * bird.x, sheet.position.y + sheet.size.y * bird.y)
-		for wing: int in int(bird.z):
-			_sheet.draw_rect(Rect2(at + Vector2(-float(wing + 1), -float(wing)) * unit, Vector2(unit, unit)), ink)
-			_sheet.draw_rect(Rect2(at + Vector2(float(wing + 1), -float(wing)) * unit, Vector2(unit, unit)), ink)
-		_sheet.draw_rect(Rect2(at, Vector2(unit, unit)), ink)
 
 
 ## A few petals drifting down across the paper, each on its own slow way.

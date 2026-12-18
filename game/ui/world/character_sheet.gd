@@ -1,13 +1,16 @@
 class_name CharacterSheet
 extends Container
 ## The menu's 角色 page (角色页重做, DECISIONS「角色页」): who one is, shown as a painting and four
-## plain tables. At the left the player's 立绘 hangs as a scroll (PortraitScroll) under their name,
+## tables on paper. At the left the player's 立绘 hangs as a scroll (PortraitScroll) under their name,
 ## the seal of what one is (RankSeal) struck on its paper with a small seal for each thing seen
 ## through; at the right four wells of one size, their headings on one line — 精气神 (bars that
 ## say three things each: VitalBar), 修为, 天赋 (the eight gifts as a star: GiftStar) and 装备 —
 ## and under them the 历练 as a road (DeedTrail). The facts are score.c's as before; every number
 ## is a StatCell with its line from stats_display.json, and 法力, 灵力, 杀气 and 加力 only once
 ## used (现代基线 C, DECISIONS「数值用到才出现」).
+
+const Folio := preload("res://ui/world/character_folio.gd")
+const NAME_INSET := Vector2(15, 6)
 
 ## Under this width the page stacks and scrolls.
 const COMPACT_WIDTH: float = 900.0
@@ -39,7 +42,6 @@ const SEAL_BRUSH: int = 22
 const SEAL_SIDE_SMALL: float = 40.0
 const SEAL_BRUSH_SMALL: int = 16
 ## The name's sizes, largest first: the first that holds the whole name in the band is used.
-const NAME_BRUSH_SIZES: Array[int] = [42, 34, 28, 22, 18]
 const NAME_PIXEL_SIZES: Array[int] = [36, 18]
 const NAME_GAP: int = 10
 ## The most of the band's width a name may take with the title still beside it.
@@ -116,6 +118,7 @@ func _init() -> void:
 	_plate = VBoxContainer.new()
 	_plate.name = "Plate"
 	_plate.add_theme_constant_override("separation", 0)
+	_plate.resized.connect(queue_redraw)
 	add_child(_plate)
 	_who = BoxContainer.new()
 	_who.name = "Who"
@@ -123,6 +126,9 @@ func _init() -> void:
 	_plate.add_child(_who)
 	identity = _line(_who, "Identity")
 	identity.theme_type_variation = &"TitleLabel"
+	identity.add_theme_font_override("font", GameTheme.pixel_font())
+	identity.add_theme_color_override("font_color", HudArt.LIGHT)
+	identity.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 	identity.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	identity.autowrap_mode = TextServer.AUTOWRAP_OFF
 	rank = _line(_who, "Rank")
@@ -131,6 +137,7 @@ func _init() -> void:
 	rank.add_theme_color_override("font_color", UiPalette.GOLD)
 	about = _line(_plate, "About")
 	about.theme_type_variation = &"MutedLabel"
+	about.add_theme_color_override("font_color", HudArt.PAPER)
 	about.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	about.autowrap_mode = TextServer.AUTOWRAP_OFF
 	about.clip_text = true
@@ -146,6 +153,9 @@ func _init() -> void:
 	_build_nature()
 	_build_gear()
 	_build_deeds()
+	for label: Node in find_children("*", "Label", true, false):
+		if label is StatCell:
+			label.draw.connect(Folio.focus.bind(label))
 	var exits: Dictionary = {}
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		exits[side] = _cross.bind(side)
@@ -215,24 +225,14 @@ static func _past(edge: Rect2, rect: Rect2, side: Side) -> float:
 ## same way; what the body needs in one muted line at the foot.
 func _build_body() -> void:
 	var rows: VBoxContainer = _well("Body", "精气神")
-	# What the three numbers are, at the heading's right: cut short where a language's words
-	# are longer than the well (its whole line is on the mouse and the keys).
-	cells[&"tracks"] = StatCell.new("Columns")
-	cells[&"tracks"].add_theme_color_override("font_color", UiPalette.DIM)
-	cells[&"tracks"].set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	cells[&"tracks"].clip_text = true
-	cells[&"tracks"].text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	cells[&"tracks"].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	cells[&"tracks"].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cells[&"tracks"].size_flags_stretch_ratio = 3.0
-	rows.get_node("Head").add_child(cells[&"tracks"])
+	cells[&"tracks"] = _heading_note(rows, "Columns", UiPalette.INK_SOFT)
 	_tracks = GridContainer.new()
 	_tracks.name = "Tracks"
 	_tracks.columns = 3
 	_tracks.add_theme_constant_override("h_separation", 12)
 	_tracks.add_theme_constant_override("v_separation", 6)
 	rows.add_child(_tracks)
-	for entry: Array in [[&"essence", SharedGameplayLayout.ESSENCE_COLOR, 12.0], [&"vitality", SharedGameplayLayout.VITALITY_COLOR, 12.0], [&"spirit", SharedGameplayLayout.SPIRIT_COLOR, 12.0], [&"force", Color("8fd3c8"), 8.0], [&"mana", Color("b79be0"), 8.0], [&"atman", Color("e0c27a"), 8.0]]:
+	for entry: Array in [[&"essence", Color("bf8529"), 12.0], [&"vitality", Color("b33b29"), 12.0], [&"spirit", Color("416387"), 12.0], [&"force", Color("33816f"), 8.0], [&"mana", Color("80599b"), 8.0], [&"atman", Color("977133"), 8.0]]:
 		_track(entry[0], entry[1], entry[2])
 	force_bar = resource_bars[&"force"]
 	var spacer := Control.new()
@@ -242,7 +242,7 @@ func _build_body() -> void:
 	rows.add_child(spacer)
 	# What the body needs and, last on the line, what ails it: a long list of ailments goes to
 	# a line of its own as the well's width tells.
-	var foot: HFlowContainer = _cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.MUTED)
+	var foot: HFlowContainer = _cells(rows, "Supplies", [&"food", &"water", &"weight", &"enforce"], UiPalette.UMBER)
 	foot.alignment = FlowContainer.ALIGNMENT_BEGIN
 	condition = _line(foot, "Condition")
 	condition.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
@@ -253,28 +253,25 @@ func _build_body() -> void:
 ## spend as a bar; 杀气, 综合评价 and the dead in one muted line at the foot.
 func _build_progress() -> void:
 	var rows: VBoxContainer = _well("Progress", "修为")
-	catch_up = StatCell.new("CatchUp")
-	catch_up.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	catch_up.add_theme_color_override("font_color", UiPalette.LANTERN)
-	rows.get_node("Head").add_child(catch_up)
+	catch_up = _heading_note(rows, "CatchUp", HudArt.RED)
 	for stat_id: StringName in [&"combat_experience", &"potential"]:
 		cells[stat_id] = PairCell.new(String(stat_id).capitalize().replace(" ", ""))
 		rows.add_child(cells[stat_id])
 	potential_cap = PairCell.new("PotentialCap")
 	rows.add_child(potential_cap)
-	potential_bar = VitalBar.new("PotentialBar", UiPalette.GOLD, 8.0)
+	potential_bar = VitalBar.new("PotentialBar", Color("bc7922"), 8.0)
 	rows.add_child(potential_bar)
 	# Full: said under the bar on a line of its own, which wraps where a language's words are long.
 	potential_full = _line(rows, "PotentialFull")
-	potential_full.add_theme_color_override("font_color", UiPalette.LANTERN)
+	potential_full.add_theme_color_override("font_color", HudArt.RED)
 	var spacer := Control.new()
 	spacer.name = "Spacer"
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.add_child(spacer)
-	var standing: HFlowContainer = _cells(rows, "Standing", [&"bellicosity", &"score"], UiPalette.MUTED)
+	var standing: HFlowContainer = _cells(rows, "Standing", [&"bellicosity", &"score"], UiPalette.UMBER)
 	kills = StatCell.new("Kills")
-	kills.add_theme_color_override("font_color", UiPalette.MUTED)
+	kills.add_theme_color_override("font_color", UiPalette.UMBER)
 	standing.add_child(kills)
 
 
@@ -304,7 +301,7 @@ func _build_gear() -> void:
 	rows.add_child(spacer)
 	cells[&"burden"] = PairCell.new("Burden")
 	rows.add_child(cells[&"burden"])
-	burden_bar = VitalBar.new("BurdenBar", UiPalette.STONE, 6.0)
+	burden_bar = VitalBar.new("BurdenBar", HudArt.JADE, 6.0)
 	rows.add_child(burden_bar)
 
 
@@ -313,6 +310,7 @@ func _build_deeds() -> void:
 	var frame := PanelContainer.new()
 	frame.name = "Milestones"
 	frame.theme_type_variation = &"WellPanel"
+	frame.add_theme_stylebox_override("panel", HudArt.margins(12, 6, 12, 8))
 	add_child(frame)
 	_wells.append(frame)
 	trail = DeedTrail.new()
@@ -322,6 +320,7 @@ func _build_deeds() -> void:
 	# TRANSLATORS: the character sheet's heading over the 历练 rewards the player has earned (A2, 前两小时 A).
 	title.text = "历练"
 	title.theme_type_variation = &"HeadingLabel"
+	title.add_theme_color_override("font_color", HudArt.RED)
 	trail.set_heading(title)
 
 
@@ -345,7 +344,7 @@ func refresh(player: WorldPlayerRuntimeState, session: WorldSessionController) -
 	var hale: String = tr("无恙")
 	# TRANSLATORS: between two conditions on the HUD (蛇毒).
 	condition.text = tr("、").join(ailing) if not ailing.is_empty() else hale
-	condition.add_theme_color_override("font_color", UiPalette.WARNING if not ailing.is_empty() else UiPalette.DIM)
+	condition.add_theme_color_override("font_color", HudArt.RED if not ailing.is_empty() else HudArt.JADE)
 	cells[&"tracks"].show_stat(StatCell.stat_name(&"tracks"), StatCell.stat_hint(&"tracks"))
 	_show_track(state, &"essence", state.essence.current, state.essence.effective, state.essence.maximum, true)
 	_show_track(state, &"vitality", state.vitality.current, state.vitality.effective, state.vitality.maximum, true)
@@ -424,6 +423,7 @@ func _show_gear(player: WorldPlayerRuntimeState) -> void:
 			continue
 		var row := HBoxContainer.new()
 		row.name = "Worn%d" % gear_names.size()
+		row.draw.connect(Folio.gear_socket.bind(row))
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 8)
 		var picture := TextureRect.new()
@@ -438,6 +438,8 @@ func _show_gear(player: WorldPlayerRuntimeState) -> void:
 		picture.set_meta(&"item", base)
 		row.add_child(picture)
 		var cell := StatCell.new("Name")
+		cell.add_theme_color_override("font_color", UiPalette.INK)
+		cell.draw.connect(Folio.focus.bind(cell))
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 		cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -454,24 +456,18 @@ func _on_icon_ready(item_definition_id: StringName, texture: Texture2D) -> void:
 			(picture as TextureRect).texture = texture
 
 
-## The name in the hand the shown language has (the brush as the fight's names are, else the
-## title's pixel face), as large as lets it stand whole in the band's `room`; the title beside
+## The name in the pixel face, as large as lets it stand whole in the band's `room`; the title beside
 ## it where both have room, else under it. Set where the page is laid out: the menu's layout
 ## takes a size it did not see at first off again each time it restyles.
 func _fit_name(room: float) -> void:
-	var brush: bool = GameTheme.brush_hand
-	var font: Font = GameTheme.brush_font() if brush else get_theme_font(&"font", &"TitleLabel")
+	var font: Font = GameTheme.pixel_font()
 	var px: int = 0
 	var wide: float = 0.0
-	for candidate: int in NAME_BRUSH_SIZES if brush else NAME_PIXEL_SIZES:
+	for candidate: int in NAME_PIXEL_SIZES:
 		px = candidate
 		wide = font.get_string_size(identity.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		if wide <= room:
 			break
-	if brush and identity.get_theme_font(&"font") != font:
-		identity.add_theme_font_override("font", font)
-	elif not brush and identity.has_theme_font_override("font"):
-		identity.remove_theme_font_override("font")
 	if not identity.has_theme_font_size_override("font_size") or identity.get_theme_font_size(&"font_size") != px:
 		identity.add_theme_font_size_override("font_size", px)
 	# A name no size holds is cut short, whole in its hint.
@@ -481,8 +477,7 @@ func _fit_name(room: float) -> void:
 	identity.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if over else TextServer.OVERRUN_NO_TRIMMING
 	identity.tooltip_text = identity.text if over else ""
 	identity.mouse_filter = Control.MOUSE_FILTER_STOP if over else Control.MOUSE_FILTER_IGNORE
-	var title: float = StatCell.text_width(rank)
-	_who.vertical = not (wide + float(NAME_GAP) + title <= room or wide <= room * NAME_SHARE)
+	_who.vertical = over or (not rank.text.is_empty() and wide > room * NAME_SHARE)
 
 
 # --- the page's own layout ---
@@ -507,7 +502,7 @@ func _get_minimum_size() -> Vector2:
 	if _plate == null or _wells.size() < 5:
 		return Vector2.ZERO
 	var asked: Vector3 = _asked()
-	var band: float = _plate.get_combined_minimum_size().y
+	var band: float = _plate.get_combined_minimum_size().y + 2 * NAME_INSET.y
 	if size.x > 0.0 and size.x < COMPACT_WIDTH:
 		var beside: float = _wells[0].get_combined_minimum_size().y + GAP + _wells[1].get_combined_minimum_size().y
 		return Vector2(0, maxf(band + HUNG_HIGH, beside) + GAP + asked.y + GAP + asked.z)
@@ -515,21 +510,22 @@ func _get_minimum_size() -> Vector2:
 
 
 func _arrange() -> void:
-	if _wells.size() < 5:
+	if _wells.size() < 5 or size.x < 2 * NAME_INSET.x / HUNG_SHARE_COMPACT:
 		return
 	var wide: float = size.x
 	var high: float = size.y
 	var asked: Vector3 = _asked()
 	var compact: bool = wide < COMPACT_WIDTH
 	var hung: float = floorf(wide * HUNG_SHARE_COMPACT) if compact else clampf(floorf(wide * HUNG_SHARE), HUNG_LEAST, HUNG_MOST)
-	_fit_name(hung)
-	var band: float = _plate.get_combined_minimum_size().y
+	var name_room := hung - NAME_INSET.x * 2
+	_fit_name(name_room)
+	var band: float = _plate.get_combined_minimum_size().y + NAME_INSET.y * 2
+	fit_child_in_rect(_plate, Rect2(NAME_INSET, Vector2(name_room, band - NAME_INSET.y * 2)))
 	if compact:
 		# Narrow: the scroll beside 精气神 over 修为, then 天赋 beside 装备, then the road.
 		var first: float = _wells[0].get_combined_minimum_size().y
 		var second: float = _wells[1].get_combined_minimum_size().y
 		var top: float = maxf(band + HUNG_HIGH, first + GAP + second)
-		fit_child_in_rect(_plate, Rect2(0, 0, hung, band))
 		fit_child_in_rect(portrait, Rect2(0, band, hung, top - band))
 		_rest(0, Rect2(hung + GAP, 0, wide - hung - GAP, first))
 		_rest(1, Rect2(hung + GAP, first + GAP, wide - hung - GAP, top - first - GAP))
@@ -540,7 +536,6 @@ func _arrange() -> void:
 	else:
 		# The scroll down the whole left; at its right two rows of two wells of one size (a row
 		# that asks for more takes it from the other), the road under them.
-		fit_child_in_rect(_plate, Rect2(0, 0, hung, band))
 		fit_child_in_rect(portrait, Rect2(0, band, hung, high - band))
 		var x: float = hung + GAP
 		var column: float = floorf((wide - x - GAP) * 0.5)
@@ -569,8 +564,29 @@ func _arrange() -> void:
 	_show_opening()
 
 
+## The book stays on the desk as the writing appears. A short page has
+## a second leaf across the full width below the end of the hanging scroll.
+func _draw() -> void:
+	if _rests.size() < 5 or not get_rect().has_area():
+		return
+	Folio.name_plate(self, Rect2(0, 0, portrait.size.x, portrait.position.y))
+	var body: Rect2 = _rests[_wells[0]]
+	var progress: Rect2 = _rests[_wells[1]]
+	var gifts: Rect2 = _rests[_wells[2]]
+	var road: Rect2 = _rests[_wells[4]]
+	var spine := gifts.end.x + GAP * 0.5
+	var foot := road.position.y - GAP * 0.5
+	if size.x < COMPACT_WIDTH:
+		Folio.paper(self, body.merge(progress), 0, body.end.y + GAP * 0.5, 0)
+		Folio.paper(self, gifts.merge(road), spine, 0, foot)
+	else:
+		Folio.paper(self, body.merge(road), spine, body.end.y + GAP * 0.5, foot)
+
+
 func _rest(index: int, rect: Rect2) -> void:
-	_rests[_wells[index]] = rect
+	if not _rests.has(_wells[index]) or _rests[_wells[index]] != rect:
+		_rests[_wells[index]] = rect
+		queue_redraw()
 	fit_child_in_rect(_wells[index], rect)
 
 
@@ -788,6 +804,7 @@ func _well(node_name: String, heading: String) -> VBoxContainer:
 	var frame := PanelContainer.new()
 	frame.name = node_name
 	frame.theme_type_variation = &"WellPanel"
+	frame.add_theme_stylebox_override("panel", HudArt.margins(17, 12, 17, 10))
 	add_child(frame)
 	_wells.append(frame)
 	var rows := VBoxContainer.new()
@@ -796,23 +813,44 @@ func _well(node_name: String, heading: String) -> VBoxContainer:
 	frame.add_child(rows)
 	var head := HBoxContainer.new()
 	head.name = "Head"
-	head.add_theme_constant_override("separation", 10)
+	head.add_theme_constant_override("separation", 8)
 	rows.add_child(head)
+	var chop := Control.new()
+	chop.name = "Chop"
+	chop.custom_minimum_size = Vector2(22, 22)
+	chop.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
+	chop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chop.draw.connect(Folio.chop.bind(chop, _wells.size() - 1))
+	head.add_child(chop)
 	var title := Label.new()
 	title.name = "Heading"
 	title.text = heading
 	title.theme_type_variation = &"HeadingLabel"
+	title.add_theme_color_override("font_color", HudArt.JADE)
 	title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	head.add_child(title)
 	var rule := ColorRect.new()
 	rule.name = "Rule"
-	rule.color = Color(UiPalette.GOLD, 0.22)
-	rule.custom_minimum_size.y = 2
+	rule.color = Folio.FADE
+	rule.custom_minimum_size.y = 1
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(rule)
 	return rows
+
+
+## Give the note most of the space after the title, leaving some for the rule.
+## Longer translations wrap within the column as the menu reflows.
+func _heading_note(rows: VBoxContainer, node_name: String, colour: Color) -> StatCell:
+	var note := StatCell.new(node_name)
+	note.add_theme_color_override("font_color", colour)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.size_flags_stretch_ratio = 6.0
+	rows.get_node("Head").add_child(note)
+	return note
 
 
 func _line(parent: Node, node_name: String) -> Label:
@@ -829,7 +867,7 @@ func _line(parent: Node, node_name: String) -> Label:
 func _track(key: StringName, colour: Color, high: float) -> void:
 	var caption := StatCell.new(String(key).capitalize())
 	caption.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
-	caption.add_theme_color_override("font_color", colour.lightened(0.25))
+	caption.add_theme_color_override("font_color", colour.darkened(0.36))
 	_tracks.add_child(caption)
 	cells[key] = caption
 	_track_of[caption] = key
@@ -840,6 +878,7 @@ func _track(key: StringName, colour: Color, high: float) -> void:
 	resource_bars[key] = bar
 	var value := Label.new()
 	value.name = String(key).capitalize() + "Value"
+	value.add_theme_color_override("font_color", UiPalette.INK)
 	value.mouse_filter = Control.MOUSE_FILTER_STOP
 	value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	value.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)

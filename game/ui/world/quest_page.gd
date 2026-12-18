@@ -125,13 +125,13 @@ func _init() -> void:
 	add_child(_detail_well)
 	_leaf.name = "Leaf"
 	_leaf.draw.connect(Book.hills.bind(_leaf))
-	_leaf.resized.connect(_fit_quest)
 	_leaf.add_theme_constant_override("separation", 0)
 	_detail_well.add_child(_leaf)
 	# The chosen thing scrolls inside its own recess (a long checklist in a small window): the
 	# index beside it stays where it is.
 	_detail_scroll = ScrollContainer.new()
 	_detail_scroll.name = "DetailScroll"
+	_detail_scroll.resized.connect(_fit_quest)
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_detail_scroll.follow_focus = true
 	_detail_scroll.add_to_group(PadSupport.SCROLL_GROUP)
@@ -747,8 +747,9 @@ func _fit_quest() -> void:
 		return
 	var compact := _leaf.size.y < 400
 	var head := detail.get_node("Head") as HeadRow
-	var small := 32 if GameTheme.brush_hand else GameTheme.BODY_SIZE
-	head.title.add_theme_font_size_override("font_size", small if compact else GameTheme.brush_size(39))
+	var wide := GameTheme.text_font().get_string_size(head.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.PIXEL_SIZE).x
+	var room := _detail_scroll.size.x - head.seal.get_combined_minimum_size().x - HeadRow.GAP
+	head.title.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE if compact and wide > room else GameTheme.PIXEL_SIZE)
 	head.update_minimum_size()
 	detail.move_child(next, 1 if compact else 2)
 
@@ -1026,8 +1027,8 @@ class HeadRow:
 		title = Label.new()
 		title.name = "Title"
 		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		title.add_theme_font_override("font", GameTheme.brush_font())
-		title.add_theme_font_size_override("font_size", GameTheme.brush_size(39))
+		title.add_theme_font_override("font", GameTheme.text_font())
+		title.add_theme_font_size_override("font_size", GameTheme.PIXEL_SIZE)
 		title.add_theme_color_override("font_color", Book.DARK)
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(title)

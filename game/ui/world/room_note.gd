@@ -32,6 +32,7 @@ func _init() -> void:
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", HudArt.RED)
 	_sheet.add_child(title)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_to_group(PadSupport.SCROLL_GROUP)
@@ -55,8 +56,6 @@ func _init() -> void:
 
 
 func fill(place: String, description: String, sky: String) -> void:
-	Scroll.heading(title, 32)
-	title.add_theme_color_override("font_color", HudArt.RED)
 	title.text = ShownText.of(place)
 	prose.text = ShownText.of(description if sky.is_empty() else description + "\n" + sky)
 	scroll.scroll_vertical = 0
@@ -74,6 +73,7 @@ func bounds(area: Rect2, card: Rect2, touch: bool) -> Rect2:
 		area.position.y = card.end.y + 8.0
 		area.size.y = bottom - area.position.y
 	var w := floorf(minf(WIDTH, area.size.x))
+	title.add_theme_font_size_override("font_size", HudArt.Book.fitted(title.text, w - 70, 24))
 	var span := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title.get_theme_font_size("font_size")).x
 	_hills = clampf(w - span - 80, 0, 151)
 	if _hills < 60:

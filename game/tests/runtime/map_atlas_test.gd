@@ -248,6 +248,7 @@ func _test_page(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(page.is_visible_in_tree(), "地图 shows")
 	var here: StringName = GameContent.catalog().atlas().home_of(GameContent.catalog(), session.active_map_id())
 	_check(page.cell_buttons.has(here) and tree.root.gui_get_focus_owner() == page.cell_buttons[here], "the focus starts on where the player stands")
+	_check(not page.status.visible, "no empty line takes space from the list of destinations")
 	_check(page.shown_text().contains("雪亭镇"), "its card: %s" % page.shown_text())
 	_check(hud.menu.window.size.x > GameMenu.WINDOW_SIZE.x, "地图 takes the screen: %s" % hud.menu.window.size)
 	for map_id: StringName in page.cell_buttons:
@@ -397,7 +398,7 @@ func _test_waypoint_in_the_world(tree: SceneTree, session: WorldSessionControlle
 	var way: PortalDefinition = GameContent.catalog().portals_for_map(here)[0]
 	page._point(way.destination_map_id, way.destination_zone_id, "there")
 	_check(state.waypoint_map == way.destination_map_id, "a line on the card sets 指路: %s" % state.waypoint_map)
-	_check(page.status.text.contains("there"), "and says so: %s" % page.status.text)
+	_check(page.status.visible and page.status.text.contains("there"), "and says so: %s" % page.status.text)
 	var unknown: StringName = &"choyin.guye"
 	page._point(unknown, &"", "far")
 	_check(state.waypoint_map == way.destination_map_id and not page.status.text.is_empty(), "no walked road: the 指路 stands, the page says so")
