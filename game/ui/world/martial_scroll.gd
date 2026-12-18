@@ -98,13 +98,28 @@ static func _paper(c: PanelContainer, card: bool) -> void:
 	if not card:
 		_hills(c, w, h)
 		c.draw_rect(Rect2(0, 5, w, h - 10), Color("a97947"), false, 1)
-		c.draw_line(Vector2(25, 68), Vector2(w - 24, 68), BRASS)
-		for x: float in [26.0, w - 26]:
-			Ink.diamond(c, Vector2(x, 68), 4, UiPalette.LACQUER)
 	else:
 		c.draw_rect(rect.grow(-5), Color("9f713e"), false, 1)
 		c.draw_rect(Rect2(-3, 0, 5, h), Color("7b3b24"))
 		c.draw_rect(Rect2(-1, 0, 1, h), Color("dcad6b"))
+
+
+## The rule takes the gap below the whole heading, even when the title wraps.
+static func divider(height: int) -> Control:
+	var rule := Control.new()
+	rule.name = "Divider"
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.custom_minimum_size.y = height
+	rule.draw.connect(_rule.bind(rule))
+	rule.resized.connect(rule.queue_redraw)
+	return rule
+
+
+static func _rule(c: Control) -> void:
+	var y := floorf(c.size.y * 0.5)
+	c.draw_line(Vector2(6, y), Vector2(c.size.x - 6, y), BRASS)
+	for x: float in [6.0, c.size.x - 6]:
+		Ink.diamond(c, Vector2(x, y), 4, UiPalette.LACQUER)
 
 
 ## The seal scrolls with the label so it never overlays the text below.

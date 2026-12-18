@@ -44,6 +44,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_check(history != null and history.item.title == "江湖履历" and history.item.lines.size() >= 2, "history in the existing index")
 	_check(history != null and history.item.lines[-2].contains("钱经手") and history.item.lines[-1].contains("武状元"), "in order, with witnesses")
 	await _test_long(tree, host)
+	await _test_small_objective(tree, host, page)
 	host.free()
 	await tree.process_frame
 	return {"assertions": _count, "failures": _failures}
@@ -384,6 +385,35 @@ func _test_long(tree: SceneTree, host: Control) -> void:
 	var first := road.get_child(0) as Control
 	_check(first.position.x >= 0.0 and last.get_rect().end.x <= 480.0 and road.step() >= 12.0, "fifteen marks on a narrow road stand inside it: last ends at %s" % last.get_rect().end.x)
 	road.free()
+
+
+## At 720p a second line of menu tabs leaves 320 logical pixels for the book.
+## Chapter eight's translated summary used to push both the objective and its map offscreen.
+func _test_small_objective(tree: SceneTree, host: Control, page: QuestPage) -> void:
+	var state := CharacterState.new()
+	var chapter := GameContent.catalog().story_quest(&"main.chapter8")
+	_write(state, StoryQuestLog.key_started(chapter))
+	var languages := LocalizationService.new()
+	var scroll := page.find_child("DetailScroll", true, false) as ScrollContainer
+	for code: String in ["zh_CN", "en", "ru"]:
+		languages.apply(code)
+		host.size = Vector2(SMALL_PAGE.x, 320)
+		page.fill(state, "", "")
+		await tree.process_frame
+		await tree.process_frame
+		var next := page.detail.get_node("Next") as Control
+		var see := next.find_child("SeeOnMap", true, false) as Button
+		var summary := page.detail.get_node("Summary") as Label
+		_check(see != null and scroll.scroll_vertical == 0 and scroll.get_global_rect().encloses(next.get_global_rect()), "%s first view: the whole objective and map link %s within %s" % [code, next.get_global_rect(), scroll.get_global_rect()])
+		_check(summary.position.y >= next.get_rect().end.y and scroll.get_global_rect().end.y <= page.road.global_position.y, code + " keeps the summary below the objective and the road clear")
+		var log := page.row(QuestPage.KEY_LOG) as QuestPage.IndexRow
+		var width := log.log_caption().get_size().x
+		_check(width <= log.size.x - QuestPage.IndexRow.INK_LEFT - QuestPage.IndexRow.INK_RIGHT, "%s log caption fits the solid part of the selected row: %s in %s" % [code, width, log.size.x])
+		host.size = OWNER_PAGE
+		await tree.process_frame
+		await tree.process_frame
+		_check(summary.get_rect().end.y <= next.position.y and see == page.detail.find_child("SeeOnMap", true, false), code + " restores the wide page without replacing the map link")
+	languages.release()
 
 
 func _check(condition: bool, message: String) -> void:

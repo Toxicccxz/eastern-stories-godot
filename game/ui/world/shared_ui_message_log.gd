@@ -85,7 +85,7 @@ func _append(
 	place: String = "", description: String = "",
 ) -> void:
 	var stack: MessageToasts = _presentation_layout.toasts
-	stack.set_suppressed(_toasts_suppressed())
+	refresh_toasts()
 	# Lit only where the dialogue box shows: with the feel off nothing is read there.
 	var lights: bool = lit and GameContent.catalog().pacing().feel.shows_dialogue_box()
 	var found: Array[String] = []
@@ -123,7 +123,11 @@ func toasts() -> MessageToasts:
 func refresh_toasts() -> void:
 	if not _presentation_layout.frame.visible:
 		_panel_shows_lines = false
-	_presentation_layout.toasts.set_suppressed(_toasts_suppressed())
+	var stack := _presentation_layout.toasts
+	stack.set_suppressed(_toasts_suppressed())
+	# A standalone question can reach the bottom of a short window. Hide the stack
+	# without clearing it: its clock pauses, and new messages wait for the answer.
+	stack.visible = not stack.is_suppressed() and not _presentation_layout._frame_content is QuestionSlip
 
 
 ## SharedGameplayLayout opened a panel: one that shows its own lines says so after.

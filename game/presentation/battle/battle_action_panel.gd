@@ -339,6 +339,8 @@ func _ready() -> void:
 	BattleMovePlaque.dress_plain(manual_button, UiPalette.PATINA)
 	status_row.add_child(manual_button)
 	_build_slip()
+	orders_scroll.resized.connect(_fit_action_words)
+	_orders.minimum_size_changed.connect(_fit_action_words)
 	_empty = Label.new()
 	_empty.text = "现在没有可用的操作。"
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -382,7 +384,6 @@ func _build_slip() -> void:
 	flow_button.name = "Exchange"
 	flow_button.theme_type_variation = &"PrimaryButton"
 	flow_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	flow_button.clip_text = true
 	flow_button.visible = false
 	flow_button.pressed.connect(func() -> void: flow_requested.emit())
 	flow_button.draw.connect(_gild_seal)
@@ -500,15 +501,17 @@ func set_compact(on: bool) -> void:
 	for id: StringName in move_buttons:
 		_fit_move_button(move_buttons[id])
 	_moves.add_theme_constant_override("separation", COMPACT_COLUMN_GAP if on else COLUMN_GAP)
+	_orders.add_theme_constant_override("separation", 3 if on else 8)
+	_actions.add_theme_constant_override("separation", 3 if on else 8)
 	for column: Node in _moves.get_children():
 		(column.get_node("Buttons") as BoxContainer).add_theme_constant_override("separation", 3 if on else 5)
 		(column.get_node("Head") as Control).custom_minimum_size.y = 14.0 if on else 20.0
 	for child: Node in _actions.get_children():
 		if child is Button:
-			(child as Button).custom_minimum_size.y = action_height
+			(child as Button).custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH if on else ACTION_SIZE.x, action_height)
 			_fit_order_button(child as Button)
-	yield_button.custom_minimum_size.y = action_height
-	hold_button.custom_minimum_size.y = action_height
+	for button: Button in [yield_button, hold_button]:
+		button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH if on else ACTION_SIZE.x, action_height)
 	for button: Button in [hold_button, yield_button, exert_menu, _cancel, manual_button, enforce_button]:
 		_fit_order_button(button)
 	_place_status()
@@ -535,6 +538,30 @@ func _fit_order_button(button: Button) -> void:
 		button.add_theme_font_size_override("font_size", SMALL_SIZE)
 	else:
 		button.remove_theme_font_size_override("font_size")
+	# A short board puts the three stances on the same row as the orders.
+	# Keep the letters and the price intact, taking space from the wooden rims.
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var board: StyleBox = button.get_theme_stylebox(state)
+		board.content_margin_left = 5 if _compact else 8
+		board.content_margin_right = 5 if _compact else 8
+
+
+## Some translated orders are several words long. Keep the end switch in view
+## by measuring the row at full size even when it is already using the small face.
+func _fit_action_words() -> void:
+	if _compact or not _actions.visible or _actions.get_child_count() == 0:
+		return
+	var scroll := _orders.get_parent() as ScrollContainer
+	var room: float = scroll.size.x - (_orders.get_combined_minimum_size().x - _actions.get_combined_minimum_size().x)
+	var need: float = _actions.get_theme_constant("separation") * (_actions.get_child_count() - 1)
+	for button: Button in _actions.get_children():
+		var font: Font = button.get_theme_font("font")
+		var width: float = font.get_string_size(button.tr(button.text), HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
+		need += maxf(button.custom_minimum_size.x, ceilf(width) + button.get_theme_stylebox("normal").get_minimum_size().x)
+	var px: int = SMALL_SIZE if need > room else GameTheme.BODY_SIZE
+	for button: Button in _actions.get_children():
+		if button.get_theme_font_size("font_size") != px:
+			button.add_theme_font_size_override("font_size", px)
 
 
 ## A move button's size and lines for the layout now: closed up narrower.
@@ -652,7 +679,7 @@ func _build_actions(ids: Array[StringName]) -> void:
 			continue
 		_actions.add_child(_action_button(id))
 	if not _exert_ids.is_empty():
-		exert_menu.custom_minimum_size.y = COMPACT_ACTION_HEIGHT if _compact else ACTION_SIZE.y
+		exert_menu.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_ACTION_HEIGHT) if _compact else ACTION_SIZE
 		_actions.add_child(exert_menu)
 	for id: StringName in tail:
 		_actions.add_child(_action_button(id))
@@ -662,7 +689,7 @@ func _action_button(id: StringName) -> Button:
 	var button := Button.new()
 	button.name = "Action%d" % _actions.get_child_count()
 	button.text = short_label(id)
-	button.custom_minimum_size = Vector2(ACTION_SIZE.x, COMPACT_ACTION_HEIGHT if _compact else ACTION_SIZE.y)
+	button.custom_minimum_size = Vector2(COMPACT_STANCE_WIDTH, COMPACT_ACTION_HEIGHT) if _compact else ACTION_SIZE
 	button.pressed.connect(_action_pressed.bind(id))
 	# 逃跑 and 投降 read small (纪要 §九): chips at the row's end. 战斗观感 C: plaques of the
 	# panel's wood, a special's edged and worded in its gold.

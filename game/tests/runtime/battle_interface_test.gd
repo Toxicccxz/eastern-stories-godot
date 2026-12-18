@@ -79,6 +79,18 @@ func _player_card(tree: SceneTree) -> void:
 	me.show_atman = true
 	card.present(me, &"p", &"n")
 	check(card._powers.text == "内力 40/60 · 灵力 0/0", "灵力 alone: " + card._powers.text)
+	# A banner must keep the whole resource and the amount added to each blow.
+	me._force = BattleResourceProjection.new(249, 265, 265)
+	me.show_enforce = true
+	card.custom_minimum_size.x = float(BattleArena.data()["panels"]["compact_width"])
+	card.set_panel(BattlePresentationController.PANEL_STYLE, 0)
+	card.present(me, &"p", &"n")
+	var font: Font = card._powers.get_theme_font("font")
+	var px: int = card._powers.get_theme_font_size("font_size")
+	var room: float = card.custom_minimum_size.x - card.get_theme_stylebox("panel").get_minimum_size().x
+	check(card._powers.text.replace("\n", " · ") == "内力 249/265 · 加力 3 · 灵力 0/0", "all powers retained on the short banner")
+	for line: String in card._powers.text.split("\n"):
+		check(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room, "banner keeps whole values: " + line)
 	card.free()
 
 

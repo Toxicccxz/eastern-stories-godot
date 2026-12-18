@@ -60,6 +60,8 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_cultivation(tree, ui, size)
 		await _test_meridian(tree, ui, size)
 		await _test_plum(tree, ui, size)
+		if small:
+			await _test_wrapped_heading(tree, ui)
 	MartialChartPreference.style = look
 	ui.dismiss_current_panel()
 	tree.root.size = window
@@ -97,6 +99,19 @@ func _open(tree: SceneTree, ui: SharedGameplayUI, style: int) -> MartialArtsPage
 func _close(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	ui.dismiss_current_panel()
 	await _frames(tree, 2)
+
+
+## At 720p (960 × 540 logical) the Russian title wraps beside the three chart choices.
+func _test_wrapped_heading(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var language := LocalizationService.new()
+	language.apply("ru")
+	var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+	var title: Label = page._looks_title
+	var rule := page._tree_rows.get_node("Divider") as Control
+	var line: Rect2 = rule.get_global_rect()
+	_check(title.is_visible_in_tree() and line.position.y >= title.get_global_rect().end.y and line.end.y <= page.chart_scroll.get_global_rect().position.y, "1280×720: the divider clears all %d lines of the Russian title and stays above the chart" % title.get_line_count())
+	await _close(tree, ui)
+	language.release()
 
 
 ## 谱: the picture keeps its size once the tab is shown (the menu's layout set it to nothing and
