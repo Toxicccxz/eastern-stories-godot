@@ -38,7 +38,8 @@ func offered() -> Array[StringName]:
 func self_conjures() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for function_id: StringName in offered():
-		if not SpecialFunctions.conjure(function_id).targets_other:
+		var function: ConjureFunction = SpecialFunctions.conjure(function_id)
+		if not function.targets_other and not function.combat_only:
 			out.append(function_id)
 	return out
 

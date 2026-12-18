@@ -1,6 +1,144 @@
 {
 	"npcs": [
 		{
+			"id": "native.npc.jilian",
+			"legacy_source": "native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。",
+			"name": "寂莲",
+			"aliases": [
+				"jilian",
+				"寂莲尊者",
+				"师姑"
+			],
+			"gender": "女性",
+			"age": 56,
+			"title": "天竺尊者",
+			"long": "寂莲尊者赤足而立，赭红法衣上织着金莲。她一手托着贝叶经，一手结说法印。金耳坠轻轻晃动，深长的眉眼里含着几分笑意。\n",
+			"attributes": {
+				"str": 26,
+				"int": 32,
+				"con": 30,
+				"cor": 26,
+				"spi": 34,
+				"cps": 34,
+				"per": 27
+			},
+			"resources": {
+				"force": 1700,
+				"max_force": 1700,
+				"atman": 2200,
+				"max_atman": 2200
+			},
+			"combat_exp": 920000,
+			"skills": {
+				"force": 100,
+				"lotusforce": 100,
+				"dodge": 80,
+				"parry": 90,
+				"unarmed": 90,
+				"magic": 120,
+				"essencemagic": 120,
+				"buddhism": 130,
+				"literate": 100
+			},
+			"skill_map": {
+				"force": "lotusforce",
+				"magic": "essencemagic"
+			},
+			"attitude": "peaceful",
+			"always_kept": true,
+			"fight_deferred": "要试定力？院角那口钟，尽管去敲。",
+			"class": "lama",
+			"greeting": {
+				"rules": [
+					{
+						"when": {
+							"all": [
+								{
+									"family": "family.ritola_temple"
+								},
+								{
+									"not": {
+										"mark": "龙若提了寂莲"
+									}
+								},
+								{
+									"not": {
+										"mark": "错过了俗名"
+									}
+								}
+							]
+						},
+						"not_mark": "寂莲指过铜钟",
+						"steps": [
+							{
+								"say": "师兄教了你几识？第八识叫寂识。白天去问问他，看他怎么说。"
+							},
+							{
+								"mark": "寂莲指过铜钟"
+							}
+						]
+					}
+				]
+			},
+			"inquiry": {
+				"龙若": [
+					"东渡那天，他带走一枝榕树。我还笑他，海上哪里有淡水浇它？你看，倒是它先在这里扎了根。"
+				],
+				"寂识": {
+					"rules": [
+						{
+							"asker_marks": [
+								"学了寂识止念"
+							],
+							"say": "听见也好，听不见也好。下一招，手里该有余地了。"
+						},
+						{
+							"asker_marks": [
+								"寂莲解了念珠"
+							],
+							"say": "到铜钟那头去。手贴在钟上，莫敲。"
+						},
+						{
+							"asker_marks": [
+								"听过无声钟"
+							],
+							"say": "夜里来东边佛殿，蒲团给你留着。"
+						},
+						{
+							"asker_marks": [
+								"龙若提了寂莲"
+							],
+							"say": "你敲一声钟。等声音没了，告诉我。"
+						},
+						{
+							"say": "白天去问龙若「寂识」。师兄这回，总得说一句不知道了。"
+						}
+					]
+				},
+				"阿梨": {
+					"listed_marks": ["唤过阿梨"],
+					"rules": [
+						{
+							"asker_when": {
+								"all": [
+									{
+										"family": "family.ritola_temple"
+									},
+									{
+										"mark": "唤过阿梨"
+									}
+								]
+							},
+							"say": "在师兄跟前，还是叫师姑。"
+						},
+						{
+							"say": "那是个天竺名字。"
+						}
+					]
+				}
+			}
+		},
+		{
 			"id": "native.npc.xie_zhaowei",
 			"legacy_source": "native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。",
 			"name": "谢照微",

@@ -1,5 +1,6 @@
 {
 	"people": {
+		"native.npc.jilian": {"mode": "still"},
 		"native.npc.xie_zhaowei": {"mode": "still"},
 		"native.npc.pei_lingyi": {"mode": "still"},
 		"native.npc.xuanzhao": {"mode": "still"},

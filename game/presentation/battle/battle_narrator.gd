@@ -303,6 +303,9 @@ static func action_art(action_id: StringName) -> StringName:
 	var exert: StringName = CombatExertTacticalPolicy.function_for(action_id)
 	if ExertFunctions.has(exert):
 		return art_key("exert", exert)
+	var conjure := CombatConjureTacticalPolicy.function_for(action_id)
+	if not conjure.is_empty():
+		return art_key("conjure", conjure)
 	var spell_id: StringName = CombatCastTacticalPolicy.function_for(action_id)
 	var spell: CastFunction = SpecialFunctions.cast(spell_id)
 	if spell != null:
