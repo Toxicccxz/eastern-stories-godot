@@ -33,8 +33,11 @@ class Member:
 	var ceiling: int = 0
 	var cost: int = 0
 	var gain: float = 1.0
-	## The use it is enabled on and can be practised through (&"": none), with what a practice
-	## costs there and the place's percent (DECISIONS「练功的地方」).
+	## The uses it is enabled on and can be practised through now, with the place's percent for
+	## each (DECISIONS「练功的地方」), as the map found them; of them, the one the plan practises
+	## it through (&"": none; the one that takes it furthest), with what a practice costs.
+	var practice_uses: Array[StringName] = []
+	var practice_spots: Dictionary[StringName, int] = {}
 	var practice_use: StringName = &""
 	var practice_policy: PracticePolicy
 	var spot_percent: int = 100
@@ -138,28 +141,48 @@ static func of(p_path: TrainingPathDefinition, p_lead_id: StringName, p_members:
 		member.how = How.NONE
 	# Lessons first: a practice goes as far as its basic skill will stand.
 	for member: Member in p_members:
-		if member.practice_use.is_empty():
+		if member.practice_uses.is_empty():
 			plan._by_lessons(member)
 	for member: Member in p_members:
-		if member.practice_use.is_empty():
+		if member.practice_uses.is_empty():
 			continue
-		var basic: Member = plan.member(member.practice_use)
-		var basic_reach: int = basic.reach if basic != null and basic.how == How.LEARN and plan.potential > 0 else state.skills.raw_level(member.practice_use)
-		if basic_reach > member.level:
+		# Through the use that takes it furthest (one enabled on 剑法 and 招架 both: the higher).
+		var furthest: int = member.level
+		for use_id: StringName in member.practice_uses:
+			var basic: Member = plan.member(use_id)
+			var basic_reach: int = basic.reach if basic != null and basic.how == How.LEARN and plan.potential > 0 else state.skills.raw_level(use_id)
+			if basic_reach > furthest:
+				furthest = basic_reach
+				member.practice_use = use_id
+				member.spot_percent = int(member.practice_spots.get(use_id, 100))
+		if furthest > member.level:
 			member.how = How.PRACTICE
-			member.reach = basic_reach
+			member.reach = furthest
 		else:
+			member.practice_use = &""
 			plan._by_lessons(member)
+	# Nothing to pay a lesson with: what only lessons raise stays as it is this time (the levels
+	# a run can aim at are those something reaches).
+	if plan.potential <= 0:
+		for member: Member in p_members:
+			if member.how == How.LEARN:
+				member.how = How.NONE
+				member.reach = member.level
 	# The road is about what rises on it: a school's skill that cannot (not learned yet, its own
 	# conditions unmet) leaves its basic skill to name it.
 	var named: Member = plan.member(p_lead_id)
-	plan.lead_id = p_lead_id if named != null and named.how != How.NONE else &""
+	plan.lead_id = p_lead_id if named != null and plan.moves(named) else &""
 	if plan.lead_id.is_empty():
 		for member: Member in p_members:
-			if member.how != How.NONE:
+			if plan.moves(member):
 				plan.lead_id = member.skill_id
 				break
 	return plan
+
+
+## `entry` rises on a run now: by practice, or by lessons with potential to pay for them.
+func moves(entry: Member) -> bool:
+	return entry.how == How.PRACTICE or (entry.how == How.LEARN and potential > 0)
 
 
 func _by_lessons(member: Member) -> void:
@@ -178,7 +201,7 @@ func member(skill_id: StringName) -> Member:
 ## Something on this path rises now: a practice, or a lesson with potential to pay for it.
 func open() -> bool:
 	for entry: Member in members:
-		if entry.how == How.PRACTICE or (entry.how == How.LEARN and potential > 0):
+		if moves(entry):
 			return true
 	return false
 
@@ -187,7 +210,7 @@ func open() -> bool:
 func bottom() -> int:
 	var lowest: int = -1
 	for entry: Member in members:
-		if entry.how != How.NONE and (lowest < 0 or entry.level < lowest):
+		if moves(entry) and (lowest < 0 or entry.level < lowest):
 			lowest = entry.level
 	return lowest + 1
 
@@ -195,7 +218,7 @@ func bottom() -> int:
 func top() -> int:
 	var highest: int = 0
 	for entry: Member in members:
-		if entry.how != How.NONE:
+		if moves(entry):
 			highest = maxi(highest, entry.reach)
 	return highest
 

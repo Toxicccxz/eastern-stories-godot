@@ -324,21 +324,27 @@ func _plan_member(skill_id: StringName, quoted: LearnQuote, state: CharacterStat
 	var policy: PracticePolicy = skill.practice_policy()
 	if skill.kind != SkillDefinition.Kind.SPECIALIZED or policy == null or policy is UnpracticeablePracticePolicy or state.skills.raw_level(skill_id) <= 0:
 		return member
-	var use_id: StringName = TrainingPlan.home_use(state, skill)
-	if state.skills.mapped_skill(use_id) != skill_id:
-		member.unmapped = true
-		return member
+	# Every use it is enabled on: the plan practises it through the one that takes it furthest.
 	var session: WorldSessionController = map.session
-	var preview: PracticeResult = session.martial_arts().preview_practice(use_id)
-	if preview == null:
-		return member
-	if preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview):
-		member.refused = preview
-		return member
-	member.practice_use = use_id
-	member.practice_policy = policy
-	var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
-	member.spot_percent = 100 if spot == null else spot.percent
+	var mapped: bool = false
+	for use_id: StringName in skill.valid_enabled_uses():
+		if state.skills.mapped_skill(use_id) != skill_id:
+			continue
+		mapped = true
+		var preview: PracticeResult = session.martial_arts().preview_practice(use_id)
+		if preview == null:
+			continue
+		if preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview):
+			if member.refused == null:
+				member.refused = preview
+			continue
+		member.practice_uses.append(use_id)
+		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
+		member.practice_spots[use_id] = 100 if spot == null else spot.percent
+	member.unmapped = not mapped
+	if not member.practice_uses.is_empty():
+		member.refused = null
+		member.practice_policy = policy
 	return member
 
 

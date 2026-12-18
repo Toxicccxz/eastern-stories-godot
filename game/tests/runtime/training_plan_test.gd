@@ -7,6 +7,7 @@ extends "res://tests/runtime/training_settle_test.gd"
 ## master's word on it. Looking draws nothing. 「我自己分」 keeps the page it was.
 ## TEST-ONLY fixtures, marked where used: levels, enabled skills, potential and 实战经验 set directly.
 
+const OldPine := preload("res://tests/support/oldpine_test_map.gd")
 const ROAD_FIST: String = "柳家拳再进一层"
 
 
@@ -83,6 +84,32 @@ func _test_offered() -> void:
 	for plan: TrainingPlan in _school.training_plans():
 		titles.append(TrainingLines.plan_title(plan, catalog))
 	_check(titles == [ROAD_FIST], "no potential: the road practice still walks: %s" % [titles])
+	# The levels to aim at are those something reaches: a lesson-only skill far below does not
+	# set them (TEST-ONLY: 基本招架 3, 柳家拳 enabled on 招架 too, at 10 under 基本招架... 拳脚 14).
+	_stand({&"unarmed": 14, &"liuh-ken": 10, &"parry": 3, &"dodge": 12}, 0)
+	var dry: TrainingPlan = _road(ROAD_FIST)
+	_check(dry != null and dry.member(&"unarmed").how == TrainingPlan.How.NONE and dry.bottom() == 11 and dry.top() == 14 and dry.first_target(5) == 14, "no potential: aimed at where the practice goes: %d to %d" % [dry.bottom() if dry != null else -1, dry.top() if dry != null else -1])
+	var dry_run: PlayerPlanRun = _walk(dry, dry.first_target(5), 0)
+	_check(_state.skills.raw_level(&"liuh-ken") == 14 and _state.progression.potential_spent == 0 and dry_run.training.stop == TrainingRun.Stop.TARGET and dry_run.gained(), "and the run at what is offered first practises it there")
+	# Enabled on two uses, it is practised through the one that takes it furthest.
+	_stand({&"sword": 12, &"parry": 18, &"fonxansword": 10, &"force": 10, &"fonxanforce": 10}, 0)
+	_state.skills.map_skill(&"force", &"fonxanforce") # TEST-ONLY: 封山剑法 asks its 内功 enabled
+	for use_id: StringName in [&"sword", &"parry"]:
+		_state.skills.map_skill(use_id, &"fonxansword") # TEST-ONLY
+	var bare: TrainingPlan.Member = _school._plan_member(&"fonxansword", _school.quote(&"fonxansword"), _state, catalog)
+	_check(bare.practice_uses.is_empty() and bare.refused != null and not bare.unmapped, "no sword in the hand: the practice's own refusal is kept, nothing is equipped for the player")
+	# TEST-ONLY: 内力 for every practice on the way (封山剑法 takes 3 a time).
+	_state.recovery.inner_force.maximum = 5000
+	_state.recovery.inner_force.current = 5000
+	var blade: StringName = _school.map.floor_items.give_new_item_to_player(&"es2:obj/longsword") # TEST-ONLY
+	_check(OldPine.wield(_school.map, blade).succeeded, "a sword in the hand")
+	var two: TrainingPlan.Member = _school._plan_member(&"fonxansword", _school.quote(&"fonxansword"), _state, catalog)
+	var art_road: TrainingPlan = _road("封山剑法再进一层")
+	_check(two.practice_uses == [&"sword", &"parry"] and two.refused == null and art_road != null and art_road.member(&"fonxansword").practice_use == &"parry" and art_road.member(&"fonxansword").reach == 18, "enabled on 剑法 12 and 招架 18: practised through 招架, to 18: %s" % [two.practice_uses])
+	if art_road != null:
+		_walk(art_road, 18, 0)
+		_check(_state.skills.raw_level(&"fonxansword") == 18 and _state.progression.potential_spent == 0, "and the run takes it there for nothing: %d" % _state.skills.raw_level(&"fonxansword"))
+	OldPine.unwield(_school.map, blade)
 
 
 func _test_run_as_told() -> void:

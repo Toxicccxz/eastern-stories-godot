@@ -38,6 +38,8 @@ const LONG_SLICE_USEC: int = 26_000
 const LONG_AFTER: float = 1.0
 const SHORT_STEPS: int = 10
 const LEAST_ROLL: float = 0.6
+## A settled run's show tells its gain this long before a school's drill ends its first round.
+const ROUND_MARGIN: float = 0.08
 const DAY: float = float(DayClock.DAY_MINUTES)
 
 var status: Label
@@ -233,7 +235,8 @@ func _settle(delta: float) -> void:
 		if _staged and show_stage != null and show_stage.showing():
 			var drilled: float = TrainingShow.first_round_seconds(show_stage.form)
 			if drilled > 0.0:
-				_until = maxf(_until, (_shown_for - _staged_for) + drilled + GameContent.catalog().pacing().feel.growth_moment_seconds)
+				# A moment before its end, so the gain is told before a second round would begin.
+				_until = maxf(_until, (_shown_for - _staged_for) + drilled - ROUND_MARGIN + GameContent.catalog().pacing().feel.growth_moment_seconds)
 		_hold_moments(true)
 		# TRANSLATORS: the button that cuts short the show of a training that is already done.
 		(band_stop if _staged else stop_button).text = "跳过"
@@ -319,7 +322,7 @@ func _end() -> void:
 	if _staged and is_visible_in_tree() and not abrupt and not shown:
 		# The stage holds: a gain's moment plays on the figure before the window is back.
 		var hold: Dictionary = GrowthFx.training().get("hold", {})
-		var gained: bool = last_stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP] or run.training.after.level > run.training.before.level
+		var gained: bool = run.gained()
 		_leave_left = float(hold.get("moment", 1.0)) * GameContent.catalog().pacing().feel.growth_moment_seconds if gained else float(hold.get("plain", 0.2))
 		# A run of a few steps is over in a blink: the figure is given the time for a stroke.
 		_leave_left = maxf(_leave_left, float(GrowthFx.training().get("min_seconds", 0.0)) - _staged_for)

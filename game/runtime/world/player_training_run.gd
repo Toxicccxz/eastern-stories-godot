@@ -143,6 +143,11 @@ func resting() -> bool:
 
 
 ## Game minutes the run's rest under way has lasted.
+## Whether a level (or a raised limit) came of the run (TrainingProgress: the gain's moment).
+func gained() -> bool:
+	return training.stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP] or training.after.level > training.before.level
+
+
 func rest_minutes() -> int:
 	return _session.rest_minutes() if _resting else 0
 

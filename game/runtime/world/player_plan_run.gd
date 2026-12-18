@@ -69,10 +69,25 @@ func rest_minutes() -> int:
 
 func cancel() -> void:
 	if _leg != null:
-		_leg.cancel()
+		var ended: PlayerTrainingRun = _leg
+		ended.cancel()
 		_mirror()
 		_fold()
+		# Its own rest was broken off as it was stopped (a fight, the page gone): told as that,
+		# with the rest's line, as a run of one skill is.
+		if ended.training.stop != TrainingRun.Stop.CANCELLED:
+			_end_with(ended)
+			return
 	training.end(TrainingRun.Stop.CANCELLED)
+
+
+## Whether a level came of the run (TrainingProgress: the gain's moment on the stage).
+func gained() -> bool:
+	var state: CharacterState = _state()
+	for member: TrainingPlan.Member in plan.members:
+		if state.skills.raw_level(member.skill_id) > member.level:
+			return true
+	return false
 
 
 func _wind_up() -> void:
@@ -184,6 +199,13 @@ func _leg_over() -> bool:
 				member.closed_lines = leg.refused_lines
 				return true
 	# A fight, 停止, the teacher out of reach, or no rest to be had: the run ends here.
+	_end_with(ended)
+	return false
+
+
+## The run ends as its step `ended` did, for that step's reason.
+func _end_with(ended: PlayerTrainingRun) -> void:
+	var leg: TrainingRun = ended.training
 	_ended_by = ended
 	training.cost = leg.cost
 	training.have = leg.have
@@ -191,7 +213,6 @@ func _leg_over() -> bool:
 	training.mendable = leg.mendable
 	training.rest_line = leg.rest_line
 	training.end(leg.stop)
-	return false
 
 
 func _levels() -> Dictionary[StringName, int]:
