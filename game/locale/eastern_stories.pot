@@ -473,6 +473,9 @@ msgstr ""
 #. native.npc.city_pilferer gender
 #. native.npc.city_watch gender
 #. native.npc.city_clerk gender
+#. native.npc.junior_brother gender
+#. native.npc.junior_brother_reciting gender
+#. native.npc.junior_brother_drilling gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/oldpine/npcs.json data/snow/npcs.json data/goathill/npcs.json data/cloud/npcs.json data/waterfog/npcs.json data/green/npcs.json data/temple/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/sanyen/npcs.json data/choyin/npcs.json data/canyon/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "男性"
 msgstr ""
@@ -600,6 +603,7 @@ msgstr ""
 #. native.npc.city_tea_granny gender
 #. native.npc.city_cake_woman gender
 #. native.npc.city_soup gender
+#. native.npc.junior_brother calls.gender
 #: scenes/application/application_shell.tscn core/characters/character_state.gd core/death/death_inventory_service.gd core/relationships/apprentice_conditions.gd data/common/npcs.json data/snow/npcs.json data/cloud/npcs.json data/green/npcs.json data/latemoon/npcs.json data/latemoon/world.json data/choyin/npcs.json data/village/npcs.json data/city/npcs.json data/chuenyu/npcs.json data/niling/npcs.json data/guanbei/npcs.json data/fanfang/npcs.json data/imperial/npcs.json data/lancheng/npcs.json data/native/npcs.json
 msgid "女性"
 msgstr ""
@@ -94022,6 +94026,246 @@ msgstr ""
 #. native.npc.city_clerk inquiry.彩头
 #: data/native/npcs.json
 msgid "三胜、六胜、九胜，各有一个名号。一文钱也没有，纸上倒有些心得。"
+msgstr ""
+
+#. native.npc.junior_brother name
+#. native.npc.junior_brother_reciting name
+#. native.npc.junior_brother_drilling name
+#: data/native/npcs.json
+msgid "小师弟"
+msgstr ""
+
+#. native.npc.junior_brother fight_deferred
+#. native.npc.junior_brother_reciting fight_deferred
+#. native.npc.junior_brother_drilling fight_deferred
+#: data/native/npcs.json
+msgid "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。"
+msgstr ""
+
+#. native.npc.junior_brother long
+#: data/native/npcs.json
+msgid ""
+"武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n"
+msgstr ""
+
+#. native.npc.junior_brother chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟仰着脸，等你开口。\n"
+msgstr ""
+
+#. native.npc.junior_brother chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟攥了攥拳头，又松开，眼睛没离开你。\n"
+msgstr ""
+
+#. native.npc.junior_brother inquiry topic
+#. native.npc.junior_brother_reciting inquiry topic
+#. native.npc.junior_brother_drilling inquiry topic
+#: data/native/npcs.json
+msgid "那一问"
+msgstr ""
+
+#. native.npc.junior_brother inquiry.那一问.rules.say
+#. native.npc.junior_brother_reciting inquiry.那一问
+#: data/native/npcs.json
+msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
+msgstr ""
+
+#. native.npc.junior_brother inquiry.那一问.rules.say
+#. native.npc.junior_brother_drilling inquiry.那一问
+#: data/native/npcs.json
+msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
+msgstr ""
+
+#. native.npc.junior_brother inquiry.那一问.rules.say
+#: data/native/npcs.json
+msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
+msgstr ""
+
+#. native.npc.junior_brother moods.arm_out.chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟伸着胳膊，一动也不敢动。\n"
+msgstr ""
+
+#. native.npc.junior_brother moods.arm_out.chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟的拳头悬在半空，微微发抖。\n"
+msgstr ""
+
+#. native.npc.junior_brother moods.reciting.chat_msg
+#. native.npc.junior_brother_reciting chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟背着手念：胳膊伸直了，人还在往前走。\n"
+msgstr ""
+
+#. native.npc.junior_brother moods.reciting.chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟掰着指头，把那一句又数了一遍。\n"
+msgstr ""
+
+#. native.npc.junior_brother moods.pondering.chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟低头看着自己的脚，把前脚往回收了半步。\n"
+msgstr ""
+
+#. native.npc.junior_brother moods.pondering.chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"
+msgstr ""
+
+#. native.npc.junior_brother calls.steps.emote
+#: data/native/npcs.json
+msgid "从院子那头跑过来，在你跟前站住，还喘着。"
+msgstr ""
+
+#. native.npc.junior_brother calls.steps.say
+#: data/native/npcs.json
+msgid "师兄！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr ""
+
+#. native.npc.junior_brother calls.steps.line
+#: data/native/npcs.json
+msgid "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。"
+msgstr ""
+
+#. native.npc.junior_brother calls.steps.say
+#: data/native/npcs.json
+msgid "师姐！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr ""
+
+#. native.npc.junior_brother offers.label
+#: data/native/npcs.json
+msgid "告诉你。"
+msgstr ""
+
+#. native.npc.junior_brother offers.hint
+#: data/native/npcs.json
+msgid "把那一句直接说给他听。两种教法没有对错，也没有奖赏。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.line
+#: data/native/npcs.json
+msgid "你说：胳膊伸直了，人还在往前走。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.emote
+#: data/native/npcs.json
+msgid "跟着念了一遍，又念了一遍，一个字一个字地数。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.say
+#: data/native/npcs.json
+msgid "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.emote
+#: data/native/npcs.json
+msgid "嘴里念着这一句，转身跑开了。"
+msgstr ""
+
+#. native.npc.junior_brother offers.label
+#: data/native/npcs.json
+msgid "你对着空处打一拳。"
+msgstr ""
+
+#. native.npc.junior_brother offers.hint
+#: data/native/npcs.json
+msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.line
+#: data/native/npcs.json
+msgid "你说：先别问。你对着空处，使足了劲打一拳。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.emote
+#: data/native/npcs.json
+msgid "侧过身，憋足一口气，一拳打了出去。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.line
+#: data/native/npcs.json
+msgid "他打完了，胳膊还伸着，人定在那里，不知道该不该收。"
+msgstr ""
+
+#. native.npc.junior_brother offers.label
+#: data/native/npcs.json
+msgid "轻轻一推"
+msgstr ""
+
+#. native.npc.junior_brother offers.hint
+#: data/native/npcs.json
+msgid "在他肩上轻轻推一下。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.line
+#: data/native/npcs.json
+msgid "你走过去，在他肩上轻轻一推。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.emote
+#: data/native/npcs.json
+msgid "踉跄了半步，两只手在空里抓了一把，才站住。"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.say
+#: data/native/npcs.json
+msgid "……哦！人还在往前走！"
+msgstr ""
+
+#. native.npc.junior_brother offers.steps.emote
+#: data/native/npcs.json
+msgid "收了拳，低头看着自己的脚。"
+msgstr ""
+
+#. native.npc.junior_brother_reciting long
+#: data/native/npcs.json
+msgid ""
+"武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n"
+msgstr ""
+
+#. native.npc.junior_brother_reciting chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n"
+msgstr ""
+
+#. native.npc.junior_brother_reciting chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟背完一遍，自己点了点头，又从头背起。\n"
+msgstr ""
+
+#. native.npc.junior_brother_drilling long
+#: data/native/npcs.json
+msgid ""
+"武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n"
+msgstr ""
+
+#. native.npc.junior_brother_drilling chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟一拳打空，停住，低头看自己的脚。\n"
+msgstr ""
+
+#. native.npc.junior_brother_drilling chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟把前脚往回收了半步，又打了一拳。\n"
+msgstr ""
+
+#. native.npc.junior_brother_drilling chat_msg
+#: data/native/npcs.json
+msgid ""
+"小师弟小声说：人还在往前走……\n"
 msgstr ""
 
 #. native:choyin/leaf_rice name

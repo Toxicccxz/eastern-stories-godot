@@ -314,6 +314,11 @@
 			"revision": "SOURCE_ENTRY_SUMING_V1",
 			"spawn_points": 987,
 			"fingerprint": "68853fbb1dc50e0bb47521fa6d727a00221d629a2414da6c388ae0952e968dc7"
+		},
+		{
+			"revision": "SOURCE_ENTRY_JUNIOR_BROTHER_V1",
+			"spawn_points": 990,
+			"fingerprint": "5b134908d835454962559fcd1a3d7cd7006928e45f782387eefaf5ed337516b3"
 		}
 	]
 }

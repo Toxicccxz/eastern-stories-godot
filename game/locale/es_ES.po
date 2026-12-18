@@ -51861,6 +51861,135 @@ msgstr "El maestro otra vez con esa pregunta... Ahora mismo. El brazo ya está e
 msgid "详情"
 msgstr "Detalles"
 
+msgid "小师弟"
+msgstr "Hermano menor"
+
+msgid "小师弟往后跳了一步，两只手背到身后：师父说了，同门不许动手。"
+msgstr "El hermano menor da un salto hacia atrás y esconde las dos manos tras la espalda: \"El maestro dice que entre condiscípulos no se pelea.\""
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他站着的时候，前脚总比别人多迈出去半步。\n"
+msgstr "El discípulo más joven del salón. Lleva los puños de las mangas doblados tres veces y aun así le tapan media mano. Cuando está de pie, el pie de adelante siempre le queda medio paso más allá que a los demás.\n"
+
+msgid "小师弟仰着脸，等你开口。\n"
+msgstr "El hermano menor te mira desde abajo, esperando a que hables.\n"
+
+msgid "小师弟攥了攥拳头，又松开，眼睛没离开你。\n"
+msgstr "El hermano menor aprieta el puño y lo vuelve a soltar, sin quitarte los ojos de encima.\n"
+
+msgid "那一问"
+msgstr "Aquella pregunta"
+
+msgid "师父先问的我。我答「打空的时候」，师父没说对，也没说不对，叫我来问你。"
+msgstr "El maestro me ha preguntado primero a mí. Le he dicho \"cuando da en el vacío\". No ha dicho que estuviera bien ni que estuviera mal. Me ha mandado a preguntarte."
+
+msgid "小师弟伸着胳膊，一动也不敢动。\n"
+msgstr "El hermano menor sigue con el brazo estirado, sin atreverse a moverse.\n"
+
+msgid "小师弟的拳头悬在半空，微微发抖。\n"
+msgstr "El puño del hermano menor cuelga en el aire y tiembla apenas.\n"
+
+msgid "小师弟背着手念：胳膊伸直了，人还在往前走。\n"
+msgstr "El hermano menor recita con las manos a la espalda: \"El brazo ya está estirado y el cuerpo sigue yendo hacia adelante.\"\n"
+
+msgid "小师弟掰着指头，把那一句又数了一遍。\n"
+msgstr "El hermano menor vuelve a contar aquella frase con los dedos.\n"
+
+msgid "小师弟低头看着自己的脚，把前脚往回收了半步。\n"
+msgstr "El hermano menor baja la cabeza, se mira los pies y recoge medio paso el de adelante.\n"
+
+msgid "小师弟对着空处慢慢伸出拳头，伸到头，停住，又去看脚。\n"
+msgstr "El hermano menor estira despacio el puño hacia el vacío, hasta el final, se detiene y vuelve a mirarse los pies.\n"
+
+msgid "从院子那头跑过来，在你跟前站住，还喘着。"
+msgstr " llega corriendo desde el otro lado del patio y se detiene frente a ti, todavía sin aliento."
+
+msgid "师兄！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "¡Hermano mayor! El maestro me ha mandado a preguntarte: cuando un puño da en el vacío, ¿en qué momento cuesta más recogerlo?"
+
+msgid "你可以把那一句告诉他，也可以让他自己打一拳试出来。两样都只是教法，没有对错；不理他，他下回还在。"
+msgstr "Puedes decirle la frase, o dejar que lance un golpe y lo descubra él mismo. Las dos son solo maneras de enseñar; ninguna está mal. Si no le haces caso, la próxima vez seguirá aquí."
+
+msgid "师姐！师父让我问你，拳头打空，什么时候最难收回去？"
+msgstr "¡Hermana mayor! El maestro me ha mandado a preguntarte: cuando un puño da en el vacío, ¿en qué momento cuesta más recogerlo?"
+
+msgid "告诉你。"
+msgstr "Te lo digo."
+
+msgid "把那一句直接说给他听。两种教法没有对错，也没有奖赏。"
+msgstr "Decirle la frase sin más. Ninguna de las dos maneras de enseñar está mal, y ninguna da recompensa."
+
+msgid "你说：胳膊伸直了，人还在往前走。"
+msgstr "Dices: \"El brazo ya está estirado y el cuerpo sigue yendo hacia adelante.\""
+
+msgid "跟着念了一遍，又念了一遍，一个字一个字地数。"
+msgstr " la repite una vez, y otra más, contándola palabra por palabra."
+
+msgid "胳膊伸直了，人还在往前走……胳膊伸直了，人还在往前走……"
+msgstr "El brazo ya está estirado y el cuerpo sigue yendo hacia adelante... El brazo ya está estirado y el cuerpo sigue yendo hacia adelante..."
+
+msgid "嘴里念着这一句，转身跑开了。"
+msgstr " da media vuelta y se va corriendo, con la frase en la boca."
+
+msgid "你对着空处打一拳。"
+msgstr "Lanza un golpe al vacío."
+
+msgid "让他自己打一拳试出来。两种教法没有对错，也没有奖赏。"
+msgstr "Dejar que lance un golpe y lo descubra él mismo. Ninguna de las dos maneras de enseñar está mal, y ninguna da recompensa."
+
+msgid "你说：先别问。你对着空处，使足了劲打一拳。"
+msgstr "Dices: \"No preguntes todavía. Ponte frente al vacío y lanza un golpe con todas tus fuerzas.\""
+
+msgid "侧过身，憋足一口气，一拳打了出去。"
+msgstr " se pone de lado, toma aire hasta llenarse y lanza un golpe."
+
+msgid "他打完了，胳膊还伸着，人定在那里，不知道该不该收。"
+msgstr "Ya ha dado el golpe y el brazo sigue estirado. Se queda clavado ahí, sin saber si debe recogerlo."
+
+msgid "轻轻一推"
+msgstr "Empujar apenas"
+
+msgid "在他肩上轻轻推一下。"
+msgstr "Darle un empujoncito en el hombro."
+
+msgid "你走过去，在他肩上轻轻一推。"
+msgstr "Te acercas y le das un empujoncito en el hombro."
+
+msgid "踉跄了半步，两只手在空里抓了一把，才站住。"
+msgstr " trastabilla medio paso, manotea el aire con las dos manos y solo entonces se afirma."
+
+msgid "……哦！人还在往前走！"
+msgstr "...¡Ah! ¡El cuerpo sigue yendo hacia adelante!"
+
+msgid "收了拳，低头看着自己的脚。"
+msgstr " recoge el puño y baja la cabeza para mirarse los pies."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他正对着一个比他高出两头的师兄背书，背一句，看一眼人家的脸。\n"
+msgstr "El discípulo más joven del salón. Lleva los puños de las mangas doblados tres veces y aun así le tapan media mano. Le está recitando a un hermano mayor que le saca dos cabezas: dice una frase y le mira la cara.\n"
+
+msgid "小师弟拉了拉身边弟子的衣角：记住了没有？是胳膊伸直了，人还在往前走！\n"
+msgstr "El hermano menor le tira de la ropa al discípulo de al lado: \"¿Te lo has aprendido? ¡El brazo ya está estirado y el cuerpo sigue yendo hacia adelante!\"\n"
+
+msgid "小师弟背完一遍，自己点了点头，又从头背起。\n"
+msgstr "El hermano menor termina de recitar, asiente para sí y empieza otra vez desde el principio.\n"
+
+msgid "胳膊伸直了，人还在往前走！师父还没考我，我先背给他们听。"
+msgstr "¡El brazo ya está estirado y el cuerpo sigue yendo hacia adelante! El maestro todavía no me lo ha preguntado, así que primero se lo recito a ellos."
+
+msgid "武馆里年纪最小的弟子，袖口挽了三道，还是盖着半个手背。他在院角对着空处出拳，打完一拳并不急着收，先低头看自己的脚。\n"
+msgstr "El discípulo más joven del salón. Lleva los puños de las mangas doblados tres veces y aun así le tapan media mano. Lanza golpes al vacío en un rincón del patio. Después de cada uno no tiene prisa por recoger el brazo: primero baja la cabeza y se mira los pies.\n"
+
+msgid "小师弟一拳打空，停住，低头看自己的脚。\n"
+msgstr "El hermano menor lanza un golpe al vacío, se detiene y se mira los pies.\n"
+
+msgid "小师弟把前脚往回收了半步，又打了一拳。\n"
+msgstr "El hermano menor recoge medio paso el pie de adelante y lanza otro golpe.\n"
+
+msgid "小师弟小声说：人还在往前走……\n"
+msgstr "El hermano menor dice en voz baja: \"El cuerpo sigue yendo hacia adelante...\"\n"
+
+msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
+msgstr "El brazo ya ha llegado al final y los pies todavía quieren seguir. Ahora, cuando golpeo, primero me miro los pies."
+
 msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
 msgstr "Vuelve a preguntar por esta lección cuando pertenezcas a la Escuela del Monte Mao, tengas dieciocho años y alcances el nivel 30 de Hechicería del Monte Mao."
 
