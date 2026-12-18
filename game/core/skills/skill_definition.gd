@@ -74,6 +74,9 @@ var scribe_functions: Array[StringName] = []
 ## The 神通 its conjure_magic_file() reaches (SpecialFunctions.CONJURES ids).
 var conjure_functions: Array[StringName] = []
 var conjure_marks: Dictionary[String, String] = {}
+## Native (师娘线修补二 甲): `conjure_rules` {conjure: {numbers}} — what a native 神通's file reads
+## (ConjureFunction.number_keys), all of them, each 0 or more.
+var conjure_numbers: Dictionary[StringName, Dictionary] = {}
 var _valid_enabled_uses: Array[StringName] = []
 ## 战斗拍数 A (DECISIONS「战斗拍数」): how this school wins its third beat and what it locks
 ## (`skeleton`); null: only the round's base beats.
@@ -310,6 +313,7 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 	for function_id: String in definition.conjure_marks:
 		if not definition.conjure_functions.has(StringName(function_id)) or definition.conjure_marks[function_id].is_empty():
 			reader.fail("conjure_marks", "%s must name a conjure of this skill and a required mark" % function_id)
+	_read_conjure_rules(reader, definition)
 	var id_prefix: String = "es2:%s/" % definition.legacy_source_path.trim_suffix(".c")
 	for action: ContentRecordReader in reader.children("actions"):
 		definition._actions.append(CombatActionDefinition.from_record(action, id_prefix))
@@ -337,6 +341,13 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 ## the record gives none.
 func perform_number(function_id: StringName, key: String) -> int:
 	var numbers: Dictionary = perform_numbers.get(function_id, {})
+	return int(numbers.get(key, 0))
+
+
+## The number `key` of this skill's 神通 `function_id` (`conjure_rules.<id>.numbers`); 0 when the
+## record gives none.
+func conjure_number(function_id: StringName, key: String) -> int:
+	var numbers: Dictionary = conjure_numbers.get(function_id, {})
 	return int(numbers.get(key, 0))
 
 
@@ -368,6 +379,40 @@ func performs(function_id: StringName, state: CharacterState) -> bool:
 	var no_temps: Dictionary[String, int] = {}
 	var nothing_held: Dictionary[StringName, bool] = {}
 	return state != null and JournalLog.holds(when, state, no_temps, nothing_held)
+
+
+static func _read_conjure_rules(reader: ContentRecordReader, definition: SkillDefinition) -> void:
+	var rules: ContentRecordReader = reader.child("conjure_rules") if reader.has("conjure_rules") else null
+	var ruled: Array[String] = []
+	if rules != null:
+		ruled = rules.keys()
+	for function_id: String in ruled:
+		if not definition.conjure_functions.has(StringName(function_id)):
+			rules.fail(function_id, "the skill has no such conjure")
+			continue
+		var rule: ContentRecordReader = rules.child(function_id)
+		if rule == null:
+			continue
+		var numbers: ContentRecordReader = rule.child("numbers") if rule.has("numbers") else null
+		if numbers != null:
+			var read: Dictionary = {}
+			for key: String in numbers.keys():
+				read[key] = numbers.required_integer(key)
+				if int(read[key]) < 0:
+					numbers.fail(key, "must be 0 or more")
+			numbers.finish()
+			definition.conjure_numbers[StringName(function_id)] = read
+		rule.finish()
+	if rules != null:
+		rules.finish()
+	for function_id: StringName in definition.conjure_functions:
+		var function: ConjureFunction = SpecialFunctions.conjure(function_id)
+		var given: Dictionary = definition.conjure_numbers.get(function_id, {})
+		if function == null:
+			continue
+		for key: String in function.number_keys:
+			if not given.has(key):
+				reader.fail("conjure_rules", "%s needs the number '%s'" % [function_id, key])
 
 
 static func _read_perform_rules(reader: ContentRecordReader, definition: SkillDefinition) -> void:

@@ -42934,8 +42934,8 @@ msgstr "Your Inner Force isn't enough to use \"Returning Stroke.\""
 msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
 msgstr "$N {N:draw|draws} in like a stroke of wild cursive at its end, the brush tip reined sharply back—the guard holds."
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
-msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves: guards against the next blow. Dodge or parry it and the rest of the busy ends; get hit and the busy runs on; uses {force} Inner Force"
+#~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+#~ msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves: guards against the next blow. Dodge or parry it and the rest of the busy ends; get hit and the busy runs on; uses {force} Inner Force"
 
 msgid "忙着，只使得出{move}"
 msgstr "Busy: only {move}"
@@ -43039,8 +43039,8 @@ msgstr "When the spin is done, your body is empty. While it's empty, don't think
 msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
 msgstr " takes your wrist and guides your hand through that last stroke on the paper: halt, then rein it back."
 
-msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
-msgstr "When they strike and you rein it in, the busy passes. If you can't, and you take the hit, the busy runs its course."
+#~ msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+#~ msgstr "When they strike and you rein it in, the busy passes. If you can't, and you take the hit, the busy runs its course."
 
 msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
 msgstr "This stroke is called \"Returning Stroke.\" Yunzhou never learned it—he has never once come to the Peach Grove."
@@ -44000,8 +44000,8 @@ msgstr "Your Inner Force isn't enough to use \"Slipping the Mooring.\""
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr "$N {N:let|lets} both hands go slack and {N:lean|leans} back, like a boat slipped from its mooring, letting the water push it half a foot off—waiting for the blow across the way to come."
 
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
-msgstr "Take a guard: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round); if your opponent has no beat left this round, the guard is wasted. Uses {force} Inner Force"
+#~ msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
+#~ msgstr "Take a guard: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round); if your opponent has no beat left this round, the guard is wasted. Uses {force} Inner Force"
 
 msgid "两边收了手。"
 msgstr "Both sides lower their hands."
@@ -44126,8 +44126,8 @@ msgstr "When the water pushes, don't brace against it—let it push. The moment 
 msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
 msgstr "It's the same when someone hits you. Set yourself first and wait for that blow to come—landed, parried or dodged, that blow is one you've begged."
 
-msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
-msgstr "And if he has no beat left this round? Then you've set yourself for nothing. Before you set yourself, see how many beats he still has in hand."
+#~ msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+#~ msgstr "And if he has no beat left this round? Then you've set yourself for nothing. Before you set yourself, see how many beats he still has in hand."
 
 msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
 msgstr " reaches out, hauls the rope back in, and ties it to the post again—the same knot as before."
@@ -52672,20 +52672,20 @@ msgstr "Silent Sense · Still the Mind"
 msgid "止念只能在战斗中对自己施展。"
 msgstr "Still the Mind can only be used on yourself in battle."
 
-msgid "钟声未歇，不必再起一念。"
-msgstr "The bell still rings. Let the thought lie."
+#~ msgid "钟声未歇，不必再起一念。"
+#~ msgstr "The bell still rings. Let the thought lie."
 
-msgid "$N垂下手，仿佛听见远处一声钟响。"
-msgstr "$N lowers a hand as if hearing a distant bell."
+#~ msgid "$N垂下手，仿佛听见远处一声钟响。"
+#~ msgstr "$N lowers a hand as if hearing a distant bell."
 
-msgid "$n心头一静，借寂识脱开一重牵制。"
-msgstr "$n grows still. Silent Sense loosens the hold."
+#~ msgid "$n心头一静，借寂识脱开一重牵制。"
+#~ msgstr "$n grows still. Silent Sense loosens the hold."
 
 #~ msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬"
 #~ msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one round less. Does not shorten your own recovery."
 
-msgid "$N借寂识稳住脚步，少失一拍。"
-msgstr "$N steadies with Silent Sense and saves a beat."
+#~ msgid "$N借寂识稳住脚步，少失一拍。"
+#~ msgstr "$N steadies with Silent Sense and saves a beat."
 
 msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
 msgstr "Master Kongzheng passed down this Buddhist art six centuries ago. Each of the eight senses draws on a hidden faculty. Three survive in common use. Heart Sense wakes the dying, Drifting Sense takes you to someone you have met, and Void Sense turns Mystic Power into Potential. Ritola Temple in the Foreign Quarter also teaches Still the Mind, a form of Silent Sense. All require deep understanding of the Dharma."
@@ -53245,8 +53245,8 @@ msgstr "Junior Brother says under his breath, \"The body's still moving forward.
 msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr "The arm's at its end and the feet still want to go forward. Now when I punch, I watch my feet first."
 
-msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
-msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one beat less. Does not shorten your own recovery."
+#~ msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
+#~ msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one beat less. Does not shorten your own recovery."
 
 msgid "比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）"
 msgstr "Holds for one beat less than Trap. If the foe breaks free, you lose no time ({mana} Arcane Power, {sen} Spirit)."
@@ -53278,8 +53278,8 @@ msgstr "Once she goes, the East Wing lesson, the Fourth Lash, will not be offere
 msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr "Once she goes, there will be no more cup of tea to pour in the East Wing at night."
 
-msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
-msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one beat.\n"
+#~ msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
+#~ msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one beat.\n"
 
 msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
 msgstr "He took nothing but a bowl when he sailed east. I laughed and said there isn't one banyan across the sea, so where will you sit? Look. The sprig someone planted before him had already put down roots for him."
@@ -53292,6 +53292,63 @@ msgstr "Junchan gives no more gate duty to one who has left once. Be back in the
 
 msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
 msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan, turned eighteen and reached level 40 in Wayward Art."
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
+msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves, and costs no beat: first cuts the busy by {ease}, then guards against the next blow. Dodge or parry it and the rest of the busy ends too; get hit and the rest runs on; uses {force} Inner Force"
+
+msgid "这一场已起过一念"
+msgstr "Already used this fight"
+
+msgid "灵力不够"
+msgstr "Not enough Mystic Power"
+
+msgid "这一场你已起过一念，钟声不再来了。"
+msgstr "You have already stilled your mind once this fight. The bell does not come again."
+
+msgid "没有人制住你，不必起念。"
+msgstr "Nothing holds you. There is no thought to still."
+
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制松了大半。"
+msgstr "$N {N:lower|lowers} a hand as if hearing a distant bell, and {N:grow|grows} still. Most of the hold falls away."
+
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制脱开了。"
+msgstr "$N {N:lower|lowers} a hand as if hearing a distant bell, and {N:grow|grows} still. The hold falls away."
+
+msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
+msgstr "Only when an enemy restrains you (knocked off balance by a heavy move, sealed or trapped): spend {cost} Mystic Power and that busy is {beats} beats shorter; one shorter than {beats} beats ends at once. Costs no beat, once a fight. Does not shorten the busy your own moves leave"
+
+msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Take a guard, at no cost in beats: this round, your opponent's next move—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
+
+msgid "受制"
+msgstr "Restrained"
+
+msgid "被制住了：出手解开，或收势硬挨。"
+msgstr "Restrained: answer with the lit move to break free, or Hold and ride it out."
+
+msgid "这一阵忙解不了"
+msgstr "Can't undo this busy"
+
+msgid "被制住时才使得出"
+msgstr "Only when restrained"
+
+msgid "这一回合的一拍已到手"
+msgstr "This round's extra beat is already won"
+
+msgid "对面这一回合出不了手"
+msgstr "Your opponent can't move this round"
+
+msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
+msgstr "Setting yourself costs you no beat. But if he has none left this round, who are you setting yourself for? Don't bother. And once you're set, don't go knocking him off his feet yourself—if he can't stand, that move never comes, and you've set yourself for nothing."
+
+msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的。一场架里，钟只响一回。"
+msgstr "Wait until his hold has closed on you, then still the mind. Still it before the hold lands and the thought is empty. In one fight, the bell rings only once."
+
+msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
+msgstr "That check of the brush wins you back a breath first, whether he comes or not. Then, when he strikes and you rein it in, the busy passes. If you can't, and you take the hit, the rest runs its course."
+
+msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
+msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabled, use it in combat only when an enemy restrains you: spend fifty Mystic Power to cut that busy by two beats. Costs no beat, once a fight.\n"
 
 msgid "逆灵宫 · 收管"
 msgstr "Black Palace · Taken In and Held"

@@ -9,17 +9,21 @@ extends PerformFunction
 ## that last stroke. Played only in the busy 「玄羽乱舞」 left (in_busy_of), once: its performer
 ## stands guard against the next blow (ends_busy_on_guard, the scheduler's part): dodged or parried,
 ## the busy left ends; landed, it goes on.
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): played, it takes EASE beat of that busy for sure
+## (measured, the guard alone met a blow it stopped in under a third of the plays, and
+## 「玄羽乱舞」 with 「回锋」 still lost more fights than no 「玄羽乱舞」 at all); the guard may end the rest.
 ## Its number is the skill's own (skills.json `perform_rules.backstroke.numbers`):
 ## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
 const SKILL: StringName = &"mysterrier"
 const NUMBERS: StringName = &"backstroke"
 const FORCE: String = "force"
+const EASE: String = "ease"
 
 
 func _init() -> void:
 	id = &"backstroke"
 	label = "「回锋」"
-	number_keys = [FORCE]
+	number_keys = [FORCE, EASE]
 	in_busy_of = &"hasten"
 	ends_busy_on_guard = true
 
@@ -38,8 +42,8 @@ func perform(context: SpecialContext) -> bool:
 	if force.current < cost:
 		return context.refuse(_short_line())
 	force.current -= cost
-	# The opening is spent: one 「回锋」 to a 「玄羽乱舞」.
-	me.busy.left_by = &""
+	# The opening is spent (one 「回锋」 to a 「玄羽乱舞」), and so much of the busy with it.
+	me.busy.ease(skill.perform_number(NUMBERS, EASE))
 	context.say(_guard_line(), &"", _color())
 	return true
 
@@ -69,5 +73,5 @@ func hint(catalog: ContentCatalog) -> String:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	if skill == null:
 		return ""
-	# TRANSLATORS: hover of 使出「回锋」: {force} the internal power it takes. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
-	return TranslationServer.translate("只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	# TRANSLATORS: hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
+	return TranslationServer.translate("只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "ease": skill.perform_number(NUMBERS, EASE)})

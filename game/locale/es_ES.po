@@ -42777,8 +42777,8 @@ msgstr "No tienes Fuerza interior suficiente para usar \"Trazo de retorno\"."
 msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
 msgstr "$N{:el} {N:te recoges|se recoge} como un trazo de cursiva salvaje que llega a su fin y la punta del pincel vuelve atrás de un tirón: la guardia queda cerrada."
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
-msgstr "Solo en los turnos ocupados que deja \"Danza salvaje de la pluma oscura\": cubre el siguiente golpe del rival. Si lo esquivas o lo bloqueas, se acaban los turnos ocupados que quedaban; si te alcanza, siguen corriendo; usa {force} de Fuerza interior"
+#~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+#~ msgstr "Solo en los turnos ocupados que deja \"Danza salvaje de la pluma oscura\": cubre el siguiente golpe del rival. Si lo esquivas o lo bloqueas, se acaban los turnos ocupados que quedaban; si te alcanza, siguen corriendo; usa {force} de Fuerza interior"
 
 msgid "忙着，只使得出{move}"
 msgstr "Ocupado: solo {move}"
@@ -42882,8 +42882,8 @@ msgstr "Cuando terminas de girar, el cuerpo queda vacío. En ese vacío, no pien
 msgid "握住你的手腕，带着你在纸上写最后那一笔：顿住，往回一勒。"
 msgstr " te toma de la muñeca y te guía la mano por ese último trazo en el papel: detenerse y volver atrás de un tirón."
 
-msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
-msgstr "Si el de enfrente ataca y tú recoges a tiempo, se acaban los turnos ocupados; si no recoges y te golpean, los turnos ocupados siguen su curso."
+#~ msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+#~ msgstr "Si el de enfrente ataca y tú recoges a tiempo, se acaban los turnos ocupados; si no recoges y te golpean, los turnos ocupados siguen su curso."
 
 msgid "这一笔叫「回锋」。云舟没学过——他从没往桃林里来过。"
 msgstr "Este trazo se llama 'Trazo de retorno'. Yunzhou nunca lo aprendió: jamás ha venido a la arboleda de melocotoneros."
@@ -43843,8 +43843,8 @@ msgstr "No tienes Fuerza interior suficiente para usar \"Soltar amarras\"."
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr "$N{:el} {N:aflojas|afloja} las dos manos y {N:te echas|se echa} hacia atrás, como una barca que suelta amarras y deja que el agua la aparte medio pie, a la espera del golpe que viene del otro lado."
 
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
-msgstr "Toma una guardia: en esta ronda, el siguiente golpe del rival, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda); si al rival no le queda turno en esta ronda, la guardia se desperdicia; usa {force} de Fuerza interior"
+#~ msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
+#~ msgstr "Toma una guardia: en esta ronda, el siguiente golpe del rival, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda); si al rival no le queda turno en esta ronda, la guardia se desperdicia; usa {force} de Fuerza interior"
 
 msgid "两边收了手。"
 msgstr "Los dos bajan las manos."
@@ -43969,8 +43969,8 @@ msgstr "Cuando el agua empuje, no te resistas: déjala empujar. En el momento en
 msgid "对面打你也是一样。先摆好了，等他那一下过来——打中了、架住了、闪开了，那一下都是你讨来的。"
 msgstr "Cuando te pegan es lo mismo. Primero te plantas y esperas a que llegue el golpe: acierte, lo bloquees o lo esquives, ese golpe es uno que has cobrado."
 
-msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
-msgstr "¿Y si en esa ronda ya no le queda turno? Entonces te has plantado para nada. Antes de plantarte, fíjate cuántos turnos le quedan en la mano."
+#~ msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+#~ msgstr "¿Y si en esa ronda ya no le queda turno? Entonces te has plantado para nada. Antes de plantarte, fíjate cuántos turnos le quedan en la mano."
 
 msgid "伸手把缆捞回来，在木桩上重新系好，打的还是那个结。"
 msgstr " alarga la mano, recoge la amarra y la vuelve a atar al poste, con el mismo nudo de antes."
@@ -52007,6 +52007,42 @@ msgstr "Cuando se vaya, la lección del cuarto latigazo, en el ala este, no volv
 
 msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr "Cuando se vaya, se acaba la taza de té de cada noche en el ala este."
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
+msgstr "Solo en los turnos ocupados que deja \"Danza salvaje de la pluma oscura\", y no gasta turno: primero quita {ease} de esos turnos ocupados y luego cubre el siguiente golpe del rival. Si lo esquivas o lo bloqueas, se acaban también los que quedaban; si te alcanza, los que quedan siguen corriendo; usa {force} de Fuerza interior"
+
+msgid "这一场已起过一念"
+msgstr "Ya lo has usado en este combate"
+
+msgid "灵力不够"
+msgstr "Poder místico insuficiente"
+
+msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
+msgstr "Toma una guardia sin gastar turno: en esta ronda, el siguiente golpe del rival, ya acierte, lo bloquees o lo esquives, te cobra un turno de vuelta (como mucho un turno extra por ronda). Solo puedes tomarla si al rival aún le queda algún movimiento en esta ronda; si después lo dejas sin equilibrio por tu cuenta, ese golpe no llega; usa {force} de Fuerza interior"
+
+msgid "受制"
+msgstr "Te retienen"
+
+msgid "被制住了：出手解开，或收势硬挨。"
+msgstr "Te retienen: responde con la técnica iluminada para soltarte, o pasa y aguanta."
+
+msgid "这一阵忙解不了"
+msgstr "No puede con estos turnos ocupados"
+
+msgid "被制住时才使得出"
+msgstr "Solo cuando te retienen"
+
+msgid "这一回合的一拍已到手"
+msgstr "Ya has ganado el turno extra de esta ronda"
+
+msgid "对面这一回合出不了手"
+msgstr "El rival no puede moverse en esta ronda"
+
+msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
+msgstr "Plantarte no te cuesta ningún turno. Pero si en esa ronda ya no le queda turno, ¿para quién te plantas? Entonces no lo hagas. Y una vez que te plantes, no vayas a tumbarlo por tu cuenta: si no se tiene en pie, ese golpe no llega, y te has plantado para nada."
+
+msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
+msgstr "Con ese tirón recuperas primero un respiro, venga él o no. Después, si el de enfrente ataca y tú recoges a tiempo, se acaban los turnos ocupados; si no recoges y te golpean, los que quedan siguen su curso."
 
 msgid "逆灵宫 · 收管"
 msgstr "Palacio Negro · custodia"

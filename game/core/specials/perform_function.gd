@@ -50,6 +50,10 @@ var counts_as: StringName = &""
 ## next round; landed, it waits for the next round as any hold's. No cap is raised: one hand won a
 ## round, as ever, and one hold a round.
 var holds_till_blow: bool = false
+## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): under 战斗拍数 it costs no hand of the round
+## (「解缆」: the stance is taken with the move, not instead of one); its inner force and the
+## performs' shared cooldown are what it costs.
+var costs_no_hand: bool = false
 
 
 func perform(_context: SpecialContext) -> bool:
