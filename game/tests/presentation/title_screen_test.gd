@@ -269,6 +269,7 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.player_name_edit.insert_text_at_caret("听雪")
 	await tree.create_timer(0.1).timeout
 	_check(setup._signature.text == "沈听雪" and setup._count.text == "3 / 24", "typing keeps the signature and count in step")
+	_check(setup._signature.get_theme_font("font") == GameTheme.text_font() and setup._heading.get_theme_font("font") == GameTheme.brush_font(), "the typed name stays in the pixel face under the calligraphic page title")
 	shell.player_name_edit.text = "凌雪"
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.submit_new_game_setup(), "a journey starts at once")

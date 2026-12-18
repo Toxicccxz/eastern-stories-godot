@@ -402,6 +402,8 @@ func _test_small_objective(tree: SceneTree, host: Control, page: QuestPage) -> v
 		await tree.process_frame
 		await tree.process_frame
 		var next := page.detail.get_node("Next") as Control
+		var title := page.detail.get_node("Head/Title") as Label
+		_check(title.get_theme_font("font") == GameTheme.text_font() and title.text == TranslationServer.translate(chapter.title), code + " shows the whole quest name in the pixel face")
 		var see := next.find_child("SeeOnMap", true, false) as Button
 		var summary := page.detail.get_node("Summary") as Label
 		_check(see != null and scroll.scroll_vertical == 0 and scroll.get_global_rect().encloses(next.get_global_rect()), "%s first view: the whole objective and map link %s within %s" % [code, next.get_global_rect(), scroll.get_global_rect()])

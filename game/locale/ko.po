@@ -50240,14 +50240,29 @@ msgstr "가능"
 msgid "锁定"
 msgstr "지목"
 
+msgid "连战选招"
+msgstr "자동 선택"
+
+msgid "不耗拍"
+msgstr "소모 없음"
+
 msgid "抢攻"
 msgstr "맹공"
 
 msgid "稳守"
 msgstr "수비"
 
-msgid "游斗"
-msgstr "유격"
+msgid "应变"
+msgstr "대응"
+
+msgid "当前姿态"
+msgstr "현재 자세"
+
+msgid "当前"
+msgstr "현재"
+
+msgid "耗%d拍"
+msgstr "%d수 소모"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "빈틈엔 강한 초식, 강한 초식엔 빠른 초식으로 응한다."

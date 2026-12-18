@@ -2,7 +2,7 @@ class_name BattleMoveTitles
 extends Control
 
 ## 战斗演出 C (DECISIONS「战斗演出 C」): a move's name over the attacker's head in the scene (owner
-## 2026-11-08: the names were stiff, the same for every weapon). In the brush hand, coloured by
+## 2026-11-08: the names were stiff, the same for every weapon). Coloured by
 ## the wound the blow deals (an edge's pale gold, a blunt blow's bone, a whip's or a claw's
 ## green; a special's gold and larger), and brought in by what it was struck with
 ## (battle_stage.json moves): a sword's name drops in, a blade's drops with a slant, a whip's
@@ -32,7 +32,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## A back-rank plate gives way to brush lettering only while that lettering crosses it.
+## A back-rank plate gives way to lettering only while that lettering crosses it.
 func covers(box: Rect2) -> bool:
 	for entry: Dictionary in _shown:
 		var label: Label = entry["label"]
@@ -68,11 +68,13 @@ func show_title(view: WorldVoxelView, line: BattleNarrationLine, text: String, s
 	label.name = "MoveTitle"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", GameTheme.brush_font())
+	label.add_theme_font_override("font", GameTheme.brush_font() if special else GameTheme.pixel_font())
 	var size: float = float(look.get("size", 34))
 	if special:
 		size *= float(moves.get("special_scale", 1.2)) * 1.25
-	label.add_theme_font_size_override("font_size", GameTheme.brush_size(roundi(size)))
+	# These moving titles follow the weapon's size. Snapping to the body grid would make
+	# the dagger, sword and hammer exactly the same size.
+	label.add_theme_font_size_override("font_size", GameTheme.brush_size(roundi(size)) if special else roundi(size))
 	var colours: Dictionary = moves.get("colours", {})
 	var colour := Color(String(moves.get("special_colour", "e9b84c")))
 	if not special and colours.has(line.damage_type):
@@ -104,8 +106,8 @@ func show_word(view: WorldVoxelView, actor_id: StringName, text: String, colour:
 	label.name = "StatusWord"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", GameTheme.brush_font())
-	label.add_theme_font_size_override("font_size", GameTheme.brush_size(WORD_SIZE))
+	label.add_theme_font_override("font", GameTheme.pixel_font())
+	label.add_theme_font_size_override("font_size", GameTheme.text_size(WORD_SIZE))
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("font_outline_color", BRUSH_OUTLINE)
 	label.add_theme_constant_override("outline_size", 8)

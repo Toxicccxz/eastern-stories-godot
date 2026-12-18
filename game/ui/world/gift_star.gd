@@ -142,23 +142,25 @@ static func _direction(index: int) -> Vector2:
 func _draw() -> void:
 	var middle: Vector2 = (size * 0.5).round()
 	var core: float = CORE * grow()
+	# A faint wash picks the chart out from the paper, even at the birth value.
+	draw_colored_polygon(_octagon(middle, reach(), false), Color(HudArt.JADE, 0.06))
 	# The rings a ray is read against: every ten points past what one is born with.
 	for step: int in [10, 20]:
 		var ring: float = core + float(step) * PER_POINT * grow()
 		if ring > reach() + 0.5:
 			break
-		draw_polyline(_octagon(middle, ring, true), Color(UiPalette.BONE, 0.09), 1.0)
-	draw_polyline(_octagon(middle, reach(), true), Color(UiPalette.BONE, 0.14), 1.0)
+		draw_polyline(_octagon(middle, ring, true), Color(HudArt.JADE, 0.23), 1.0)
+	draw_polyline(_octagon(middle, reach(), true), Color(HudArt.JADE, 0.52), 1.0)
 	for index: int in ORDER.size():
 		var stat_id: StringName = ORDER[index]
 		var along: Vector2 = _direction(index)
 		var across := Vector2(-along.y, along.x)
 		var lit: bool = stat_id == _lit
-		var line := Color(UiPalette.LANTERN, 0.9) if lit else Color(UiPalette.BONE, 0.15)
+		var line := HudArt.RED if lit else Color(HudArt.JADE, 0.58)
 		var rim: Vector2 = middle + along * reach()
 		var cell: Rect2 = cell_rect(index)
 		var to := Vector2(cell.end.x + 3.0 if index < 4 else cell.position.x - 3.0, cell.position.y + cell.size.y * 0.5)
-		draw_line(middle + along * core, rim, line if lit else Color(UiPalette.BONE, 0.08), 1.0)
+		draw_line(middle + along * core, rim, line if lit else Color(HudArt.JADE, 0.25), 1.0)
 		draw_line(rim, to, line, 1.0)
 		draw_rect(Rect2(to - Vector2(1.5, 1.5), Vector2(3, 3)), line)
 		var length: float = ray_length(int(values.get(stat_id, base))) * grown
@@ -166,11 +168,12 @@ func _draw() -> void:
 			var root: Vector2 = middle + along * (core - 2.0)
 			var tip: Vector2 = middle + along * (core + length)
 			var half: float = 4.0 + minf(length, 30.0) * 0.1
-			var body: Color = UiPalette.LANTERN if lit else UiPalette.GOLD
+			var body: Color = HudArt.RED if lit else UiPalette.INK_LORE
 			draw_colored_polygon(PackedVector2Array([root - across * half, tip, root + across * half]), body.darkened(0.35))
 			draw_colored_polygon(PackedVector2Array([root - across * half * 0.45, tip, root + across * half * 0.45]), body)
-			draw_rect(Rect2(tip - Vector2(2, 2), Vector2(4, 4)), UiPalette.LIGHT_TEXT)
-	draw_colored_polygon(_octagon(middle, core + 3.0, false), Color(0, 0, 0, 0.4))
+			draw_rect(Rect2(tip - Vector2(2, 2), Vector2(4, 4)), body)
+	draw_colored_polygon(_octagon(middle, core + 3.0, false), HudArt.PAPER)
+	draw_polyline(_octagon(middle, core + 3.0, true), HudArt.FADE, 1.0)
 	draw_colored_polygon(_octagon(middle, core, false), UiPalette.LACQUER.lightened(0.1))
 	draw_polyline(_octagon(middle, core - 4.0, true), Color(UiPalette.BONE, 0.7), 2.0)
 	draw_rect(Rect2(middle - Vector2(3, 3), Vector2(6, 6)), UiPalette.BONE)

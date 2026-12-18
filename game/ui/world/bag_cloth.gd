@@ -1,6 +1,6 @@
 class_name BagCloth
 extends Container
-## The 背包's page (背包页, DECISIONS「背包页」): a 蓝印花布 spread under everything carried. On
+## The 背包's page (背包页, DECISIONS「背包页」): a wooden case for everything carried. On
 ## it, from the left: the sections as patches down a rail, the things carried as a list on a
 ## darker patch with the 钱袋 under it, the thing read on a paper tag hung from a nail (BagTag),
 ## and what one has on beside one's own picture (BagFigure), which goes where the page is too
@@ -8,7 +8,9 @@ extends Container
 ## put on flies from the tag to its place on the body, one taken off back again.
 ## The page lays its parts out itself; PlayerInventoryPanel fills them and owns what they do.
 
-## From the cloth's edge to what lies on it.
+const Ink := preload("res://ui/common/new_game_ink.gd")
+
+## From the case's edge to its contents.
 const PAD := Vector2(30.0, 26.0)
 const GAP: float = 18.0
 const RAIL_GAP: float = 6.0
@@ -40,8 +42,6 @@ const OPEN_DONE: float = 1.4
 ## A thing's flight between the tag and its place (seconds), and how high it arcs.
 const FLIGHT: float = 0.42
 const FLIGHT_ARC: float = 70.0
-## The cloth's printed flowers: the lattice's steps.
-const FLOWER_STEP := Vector2(44.0, 38.0)
 
 ## The rail went short or long: its patches are written anew (PlayerInventoryPanel).
 signal rail_changed
@@ -78,7 +78,7 @@ func _init() -> void:
 	list_scroll.name = "PlayerInventoryScroll"
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	list_scroll.follow_focus = true
-	GameTheme.tint_scroll(list_scroll, UiPalette.INDIGO_SEAM, Color(UiPalette.COTTON, 0.55))
+	GameTheme.tint_scroll(list_scroll, UiPalette.NAIL, UiPalette.BUTTON_BRASS)
 	add_child(list_scroll)
 	rows = VBoxContainer.new()
 	rows.name = "PlayerInventoryRows"
@@ -252,80 +252,58 @@ func fly(texture: Texture2D, from: Vector2, to: Vector2, landing: Control) -> vo
 func _draw() -> void:
 	if size.x < 60.0 or size.y < 60.0:
 		return
-	_draw_cloth()
+	_draw_case()
 	var written: float = _came(OPEN_PARTS)
 	if list_scroll.visible or empty_label.visible:
 		draw_patch(self, _list_rect.grow(6.0), written)
 
 
-## A wavering edge, a darker fold both ways, small pale flowers in a lattice, a stitched border
-## and the four corners tied off.
-func _draw_cloth() -> void:
-	var grown: float = _unfolded()
-	var centre: Vector2 = size * 0.5
-	draw_set_transform(centre, 0.0, Vector2(grown, grown))
-	var half: Vector2 = size * 0.5 - Vector2(6, 6)
-	var edge := PackedVector2Array()
-	var steps: int = 28
-	for i: int in steps:
-		edge.append(Vector2(lerpf(-half.x, half.x, float(i) / float(steps)), -half.y + 2.0 * sin(float(i) * 0.9)))
-	for i: int in steps:
-		edge.append(Vector2(half.x + 2.0 * sin(float(i) * 1.1), lerpf(-half.y, half.y, float(i) / float(steps))))
-	for i: int in steps:
-		edge.append(Vector2(lerpf(half.x, -half.x, float(i) / float(steps)), half.y + 2.0 * sin(float(i) * 0.7)))
-	for i: int in steps:
-		edge.append(Vector2(-half.x + 2.0 * sin(float(i) * 1.0), lerpf(half.y, -half.y, float(i) / float(steps))))
-	var shadow := PackedVector2Array()
-	for point: Vector2 in edge:
-		shadow.append(point + Vector2(5, 7))
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.35))
-	draw_colored_polygon(edge, UiPalette.INDIGO)
-	var line: int = 0
-	var y: float = -half.y + 40.0
-	while y < half.y - 30.0:
-		var x: float = -half.x + 40.0 + (FLOWER_STEP.x * 0.5 if line % 2 == 1 else 0.0)
-		while x < half.x - 30.0:
-			for petal: Vector2 in [Vector2(0, -4), Vector2(4, 0), Vector2(0, 4), Vector2(-4, 0)]:
-				draw_rect(Rect2(Vector2(x, y) + petal - Vector2(1, 1), Vector2(2, 2)), Color(UiPalette.COTTON, 0.13))
-			x += FLOWER_STEP.x
-		y += FLOWER_STEP.y
-		line += 1
-	draw_line(Vector2(-half.x, 0), Vector2(half.x, 0), Color(UiPalette.INDIGO_DEEP, 0.8), 3.0)
-	draw_line(Vector2(0, -half.y), Vector2(0, half.y), Color(UiPalette.INDIGO_DEEP, 0.8), 3.0)
-	draw_line(Vector2(-half.x, 2), Vector2(half.x, 2), Color(1, 1, 1, 0.05), 1.0)
-	draw_line(Vector2(2, -half.y), Vector2(2, half.y), Color(1, 1, 1, 0.05), 1.0)
-	var inset: Vector2 = half - Vector2(14, 14)
-	var along: float = -inset.x
-	while along <= inset.x:
-		draw_rect(Rect2(along - 1.5, -inset.y - 1.5, 3, 3), Color(UiPalette.COTTON, 0.6))
-		draw_rect(Rect2(along - 1.5, inset.y - 1.5, 3, 3), Color(UiPalette.COTTON, 0.6))
-		along += 12.0
-	var down: float = -inset.y
-	while down <= inset.y:
-		draw_rect(Rect2(-inset.x - 1.5, down - 1.5, 3, 3), Color(UiPalette.COTTON, 0.6))
-		draw_rect(Rect2(inset.x - 1.5, down - 1.5, 3, 3), Color(UiPalette.COTTON, 0.6))
-		down += 12.0
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		var at: Vector2 = half * corner
-		draw_colored_polygon(PackedVector2Array([at, at - Vector2(26.0 * corner.x, 0), at - Vector2(0, 26.0 * corner.y)]), UiPalette.INDIGO_KNOT)
-		draw_rect(Rect2(at - Vector2(13.0 * corner.x, 13.0 * corner.y) - Vector2(3, 3), Vector2(6, 6)), UiPalette.COTTON)
+## A shallow wooden case with cross bars, brass fittings and lined compartments.
+func _draw_case() -> void:
+	var grown := _unfolded()
+	draw_set_transform(size * 0.5, 0.0, Vector2(grown, grown))
+	var half := size * 0.5 - Vector2(5, 5)
+	var outside := Rect2(-half, half * 2.0)
+	draw_rect(Rect2(outside.position + Vector2(3, 5), outside.size), Color("0b0605ba"))
+	Ink.grad(self, outside, Color("844d2d"), Color("4b2d20"), true)
+	draw_rect(outside, UiPalette.OUTLINE, false, 2)
+	draw_rect(outside.grow(-3), Color("ca985b"), false, 1)
+	var inside := outside.grow(-11)
+	Ink.grad(self, inside, Color("40271c"), Color("663e29"), true)
+	# Knots and grain are stable when the menu reopens and never use the game's RNG.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 719
+	for board: int in 6:
+		var start := inside.position.y + board * inside.size.y / 6.0
+		if board > 0:
+			draw_line(Vector2(inside.position.x, start), Vector2(inside.end.x, start), Color("24160fa8"), 2)
+			draw_line(Vector2(inside.position.x, start + 1), Vector2(inside.end.x, start + 1), Color("e4a3644a"))
+		for i: int in 26:
+			var y := start + rng.randf_range(1.0, inside.size.y / 6.0)
+			var x := rng.randf_range(inside.position.x, inside.end.x)
+			var end := minf(inside.end.x, x + rng.randf_range(15.0, 155.0))
+			draw_line(Vector2(x, y), Vector2(end, y), Color("ffc98a15") if i % 3 == 0 else Color("160a081e"))
+	draw_rect(inside, Color("29160e"), false, 3)
+	for sign_xy: Vector2 in [Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)]:
+		var p := half * sign_xy
+		for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+			var span := Vector2.ONE * 10 + axis * 28
+			var strap := Rect2(p - sign_xy * span * 0.5 - span * 0.5, span)
+			draw_rect(strap, Color("b37f44"))
+			draw_rect(strap, UiPalette.WOOD_SIDE, false, 1)
+			draw_circle(strap.get_center() - sign_xy * axis * 10, 2, UiPalette.NAIL)
+		Ink.diamond(self, p - sign_xy * 6, 4, UiPalette.NAIL)
+		Ink.diamond(self, p - sign_xy * 6, 2, UiPalette.GOLD)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## A darker patch sewn on the cloth, stitched along its edge: `shown` 0 not yet .. 1 there.
+## The same deep green lining holds both objects and the worn equipment.
 static func draw_patch(on: CanvasItem, rect: Rect2, shown: float = 1.0) -> void:
-	on.draw_rect(rect, Color(UiPalette.INDIGO_DEEP, 0.78 * shown))
-	var stitch := Color(UiPalette.COTTON, 0.3 * shown)
-	var x: float = rect.position.x + 4.0
-	while x < rect.end.x - 6.0:
-		on.draw_rect(Rect2(x, rect.position.y + 3.0, 4, 1), stitch)
-		on.draw_rect(Rect2(x, rect.end.y - 4.0, 4, 1), stitch)
-		x += 9.0
-	var y: float = rect.position.y + 4.0
-	while y < rect.end.y - 6.0:
-		on.draw_rect(Rect2(rect.position.x + 3.0, y, 1, 4), stitch)
-		on.draw_rect(Rect2(rect.end.x - 4.0, y, 1, 4), stitch)
-		y += 9.0
+	on.draw_rect(rect, Color(UiPalette.OUTLINE, shown))
+	on.draw_rect(rect.grow(-2), Color(UiPalette.BAG_LINING, shown))
+	on.draw_rect(rect.grow(-3), Color(UiPalette.PATINA, 0.55 * shown), false, 1)
+	on.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)), Color(UiPalette.NAIL, shown))
+	on.draw_rect(Rect2(rect.position + Vector2.DOWN * (rect.size.y - 1), Vector2(rect.size.x, 1)), Color(UiPalette.PAPER_SIDE, shown))
 
 
 ## A small vermilion seal (what is in hand, what is worn): `mark` on it where the shown

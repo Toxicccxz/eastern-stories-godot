@@ -140,40 +140,6 @@ static func paper(c: Control, split: float) -> void:
 		c.draw_line(Vector2(split - 9, y - 1), Vector2(split + 9, y - 1), Color("fff3cb"))
 
 
-static func landscape(c: Control) -> void:
-	var shades: Array[Color] = [Color("b6ad8b"), Color("7e8c80"), Color("4d6c63"), Color("2a4541")]
-	for y: int in range(-36, 37, 2):
-		var half: float = floorf(sqrt(37 * 37 - y * y) / 2) * 2
-		c.draw_rect(Rect2(276 - half, 58 + y, half * 2, 2), Color("b6462a"))
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.009
-	for k: int in 4:
-		noise.seed = 119 + 5 * k
-		for x: int in range(0, 389, 3):
-			var peak: float = noise.get_noise_1d(x) * 0.23 + sin(x * 0.029 + k * 4) * 0.12
-			var top: float = floorf(201 * (0.48 + k * 0.145 + peak) / 2) * 2
-			c.draw_rect(Rect2(x, top, 3, maxf(0, 201 - top)), shades[k])
-			if k == 2 and x % 9 == 0:
-				for n: int in 5:
-					c.draw_rect(Rect2(x - n, top - 10 + n * 2, n * 2 + 1, 2), shades[k])
-		if k < 3:
-			Ink.grad(c, Rect2(0, 201 * (0.45 + k * 0.145), 389, 52), Color("ffffff00"), Color("f8eac7bd"), true)
-	c.draw_set_transform(Vector2(124, 128), 0, Vector2.ONE * 2)
-	c.draw_rect(Rect2(-1, -31, 2, 32), shades[3])
-	for k: int in 3:
-		var edge: int = 8 + k * 2
-		var y: int = -23 + k * 8
-		for j: int in 5:
-			var width: float = 2 + floorf((edge - 2) * j / 4.0)
-			c.draw_rect(Rect2(-width, y + j, width * 2, 1), shades[3])
-		c.draw_rect(Rect2(-edge - 2, y + 3, 2, 2), shades[3])
-		c.draw_rect(Rect2(edge, y + 3, 2, 2), shades[3])
-		c.draw_rect(Rect2(-edge + 4, y + 4, edge * 2 - 8, 5 if k < 2 else 18), shades[3])
-		for x: int in [-3, 1]:
-			c.draw_rect(Rect2(x, y + 5, 2, 2), UiPalette.LANTERN)
-	c.draw_set_transform(Vector2.ZERO)
-
-
 static func turn(c: Control) -> void:
 	Ink.grad(c, Rect2(Vector2.ZERO, c.size), Color("f8efce00"), Color("efe1c3be"))
 	Ink.grad(c, Rect2(c.size.x - 20, 0, 20, c.size.y), Color("fff7d966"), Color("76502d55"))

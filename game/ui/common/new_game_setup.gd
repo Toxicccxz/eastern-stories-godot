@@ -160,13 +160,7 @@ func _name_changed(value: String) -> void:
 	_signature.text = value if _stroke.visible else ""
 	if not _stroke.visible:
 		return
-	# Names can be in any script regardless of the chosen interface language.
-	var face: Font = GameTheme.brush_font()
-	for ch: String in value:
-		if not face.has_char(ch.unicode_at(0)):
-			face = GameTheme.text_font()
-			break
-	var width: float = _fit_text(_signature, face, 64, 426)
+	var width: float = _fit_text(_signature, GameTheme.text_font(), GameTheme.BODY_SIZE * 3, 426)
 	_seal.position.x = 310 + width * 0.5
 	_signature.visible_ratio = 1.0 if append else 0.0
 	_write = create_tween()

@@ -8931,6 +8931,7 @@ msgstr ""
 msgid "这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。"
 msgstr ""
 
+#. an order button's small print, in beats (拍) this round.
 #: presentation/battle/battle_action_panel.gd
 msgid "%d拍"
 msgstr ""
@@ -9118,6 +9119,20 @@ msgstr ""
 
 #: presentation/battle/battle_action_panel.gd
 msgid "切回手动，在下一拍选招。"
+msgstr ""
+
+#. under the stance in use (short screen / full layout) and the charge to switch.
+#: presentation/battle/battle_action_panel.gd
+msgid "当前姿态"
+msgstr ""
+
+#. under the stance in use (short screen / full layout) and the charge to switch.
+#: presentation/battle/battle_action_panel.gd
+msgid "当前"
+msgstr ""
+
+#: presentation/battle/battle_action_panel.gd
+msgid "耗%d拍"
 msgstr ""
 
 #. a move button's sub line: {tag} the move's tag, {cost} its price in moves (拍) this round.
@@ -9599,6 +9614,16 @@ msgstr ""
 msgid "锁定"
 msgstr ""
 
+#. which moves to pick automatically in continuous combat. Switching is free.
+#: presentation/battle/battle_flow_bar.gd
+msgid "连战选招"
+msgstr ""
+
+#. which moves to pick automatically in continuous combat. Switching is free.
+#: presentation/battle/battle_flow_bar.gd
+msgid "不耗拍"
+msgstr ""
+
 #: presentation/battle/battle_flow_bar.gd
 msgid "抢攻"
 msgstr ""
@@ -9608,7 +9633,7 @@ msgid "稳守"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
-msgid "游斗"
+msgid "应变"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd

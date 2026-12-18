@@ -1,6 +1,8 @@
 class_name MapPage
 extends Control
 
+const Desk := preload("res://ui/common/desk_art.gd")
+
 ## The menu's 地图 page (现代基线 B; DECISIONS「总图」): the 沙盘, voxel land under drifting cloud,
 ## every place reached standing on it as its own miniature (AtlasPictures), the roads walked
 ## worn into the land, a stub fading out towards a 「？」, and a card beside it with what the
@@ -192,6 +194,7 @@ func _init() -> void:
 	overlay.add_child(reticle)
 	hints = InputHintRow.new()
 	hints.name = "MapHints"
+	hints.draw.connect(_draw_hint_band)
 	sand.add_child(hints)
 	_show_hints()
 	_build_card()
@@ -377,13 +380,40 @@ func _along_way(distance: float) -> Vector2:
 	return Vector2.ZERO if _way.is_empty() else _way[-1]
 
 
+## Keep the key captions readable over both the pale relief and the darker water.
+func _draw_hint_band() -> void:
+	hints.draw_rect(Rect2(Vector2.ZERO, hints.size).grow(6), Color("1a1711d9"))
+
+
+## Stamp the compass in the blank paper below the last destination, never under the text.
+func _draw_survey(scroll: ScrollContainer) -> void:
+	Desk.leaf(card, Rect2(Vector2.ZERO, card.size))
+	var blank := scroll.size.y - rows.get_combined_minimum_size().y
+	var radius := minf(card.size.x * 0.28, blank * 0.5 - 8.0)
+	if radius < 22.0:
+		return
+	var middle := scroll.global_position - card.global_position + scroll.size - Vector2(radius + 6, radius + 8)
+	var tint := Color(Desk.TEA, 0.13)
+	for r: float in [radius, radius * 0.93, radius * 0.55]:
+		card.draw_arc(middle, r, 0, TAU, 56, tint)
+	for i: int in 8:
+		var span := radius if i % 2 == 0 else radius * 0.64
+		var ray := Vector2.UP.rotated(i * PI / 4.0)
+		var side := ray.orthogonal() * radius * 0.105
+		var tip := middle + ray * span
+		card.draw_colored_polygon(PackedVector2Array([middle, middle + side, tip]), tint)
+		card.draw_line(middle - side, tip, tint)
+	Desk.Ink.diamond(card, middle, 5, Color(UiPalette.LACQUER, 0.24))
+
+
 func _build_card() -> void:
 	card = PanelContainer.new()
 	card.name = "Card"
 	card.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	card.offset_left = -CARD_WIDTH
-	# 界面重做 2: a recess like the menu's others; its places are list rows.
-	card.theme_type_variation = &"WellPanel"
+	var margin := StyleBoxEmpty.new()
+	margin.set_content_margin_all(15)
+	card.add_theme_stylebox_override("panel", margin)
 	add_child(card)
 	var column := VBoxContainer.new()
 	column.name = "Column"
@@ -394,18 +424,24 @@ func _build_card() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	GameTheme.tint_scroll(scroll, Color(Desk.BRASS, 0.22), UiPalette.LACQUER)
 	column.add_child(scroll)
 	rows = VBoxContainer.new()
 	rows.name = "Rows"
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 5)
 	scroll.add_child(rows)
-	status = _text(column, "", UiPalette.GOLD)
+	card.draw.connect(_draw_survey.bind(scroll))
+	rows.minimum_size_changed.connect(card.queue_redraw)
+	scroll.resized.connect(card.queue_redraw)
+	status = _text(column, "", Desk.JADE)
 	status.name = "Status"
+	status.hide()
 	zoom_button = Button.new()
 	zoom_button.name = "Zoom"
 	zoom_button.pressed.connect(_toggle_zoom)
 	zoom_button.gui_input.connect(_card_input)
+	Desk.action(zoom_button, true)
 	column.add_child(zoom_button)
 	InputGlyphs.decorate(zoom_button, &"map_overview")
 
@@ -492,7 +528,7 @@ func play_ride(ride: CoachLines.Ride, done: Callable) -> void:
 	for button: Button in row_buttons:
 		button.disabled = true
 	# TRANSLATORS: the 地图 page while the 车马行's cart is on the road.
-	status.text = tr("车马行的车上路了……")
+	_set_status(tr("车马行的车上路了……"))
 	_cart = Sprite2D.new()
 	_cart.name = "Cart"
 	_cart.texture = texture
@@ -531,7 +567,7 @@ func _cancel_ride() -> void:
 		_riding.kill()
 	_riding = null
 	_end_ride()
-	status.text = ""
+	_set_status("")
 
 
 func _end_ride() -> void:
@@ -724,7 +760,7 @@ func _select(map_id: StringName) -> void:
 	if riding():
 		return
 	_selected = map_id
-	status.text = ""
+	_set_status("")
 	_fill_card()
 	_show_pins()
 	if offers_rides():
@@ -764,21 +800,23 @@ func _fill_card() -> void:
 	var seen: MapAtlas.Seen = MapAtlas.seen(catalog, _state, _selected)
 	if seen == MapAtlas.Seen.ROAD:
 		# TRANSLATORS: the 地图 page's card for a place a road leads to that the player has not reached.
-		_text(rows, tr("这条路通向哪里，走了才知道。"), UiPalette.MUTED)
+		_text(rows, tr("这条路通向哪里，走了才知道。"), Desk.TEA)
 		_finish_rows()
 		return
 	var cell: AtlasCell = _cell(_selected)
-	var title: Label = _text(rows, tr(cell.name), UiPalette.GOLD)
+	var title: Label = _text(rows, tr(cell.name), Desk.JADE)
 	title.name = "Title"
-	title.theme_type_variation = &"HeadingLabel"
+	title.add_theme_font_override("font", GameTheme.text_font())
+	title.add_theme_font_size_override("font_size", 24)
+	title.draw.connect(func() -> void: title.draw_line(Vector2(0, title.size.y + 1), Vector2(title.size.x, title.size.y + 1), Desk.BRASS))
 	var region: RegionDefinition = catalog.region(catalog.map(_selected).region_id)
 	if region != null and region.recommended_exp > 0:
 		# TRANSLATORS: the 地图 page's card: the combat experience the place is meant for.
-		_text(rows, tr("适合经验 {exp} 上下").format({"exp": region.recommended_exp}), UiPalette.MUTED)
+		_text(rows, tr("适合经验 {exp} 上下").format({"exp": region.recommended_exp}), Desk.TEA)
 	if offers_rides():
 		_ride_lines()
 	# TRANSLATORS: the 地图 page's card: shows the way to this place.
-	_row(tr("指路到这里"), _point.bind(_selected, &"", tr(cell.name))).theme_type_variation = &"ChipButton"
+	_row(tr("指路到这里"), _point.bind(_selected, &"", tr(cell.name)), true)
 	_marks = MapAtlas.marks(catalog, _state, _selected)
 	var known: Array[StringName] = MapAtlas.known_maps(catalog, _state, _selected)
 	var ahead: Array[MapAtlas.Mark] = []
@@ -809,11 +847,11 @@ func _fill_card() -> void:
 		_objective_line(tr(StoryQuestLog.objective(_state, catalog.story_quests())))
 	if not _state.waypoint_map.is_empty():
 		# TRANSLATORS: the 地图 page's card: takes back the 指路 the player set.
-		_row(tr("取消指路"), _clear_waypoint).theme_type_variation = &"ChipButton"
+		_row(tr("取消指路"), _clear_waypoint, true)
 	var left: int = MapAtlas.unvisited(catalog, _state, _selected)
 	if left > 0:
 		# TRANSLATORS: the 地图 page's card: {count} buildings or places here the player has not been in.
-		_text(rows, tr("还有 {count} 处没进去过").format({"count": left}), UiPalette.MUTED)
+		_text(rows, tr("还有 {count} 处没进去过").format({"count": left}), Desk.TEA)
 	_finish_rows()
 
 
@@ -823,15 +861,15 @@ func _ride_lines() -> void:
 	var ride: CoachLines.Ride = _rides.get(_selected)
 	if ride != null:
 		# TRANSLATORS: the 地图 page's card at a 车马行: {fare} what the ride costs, {time} how long the road takes.
-		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), UiPalette.GOLD)
+		_text(rows, tr("车钱 {fare}　路上约{time}").format({"fare": CoachLines.price_text(catalog, ride), "time": CoachLines.duration_text(ride.minutes)}), Desk.JADE)
 		# TRANSLATORS: the 地图 page's card at a 车马行: takes the cart to this place.
-		_row(tr("坐车去这里"), _ride.bind(ride)).theme_type_variation = &"ChipButton"
+		_row(tr("坐车去这里"), _ride.bind(ride), true)
 	elif catalog.atlas().home_of(catalog, _here_map) == _selected:
 		# TRANSLATORS: the 地图 page's card at a 车马行, on the place the player stands in.
-		_text(rows, tr("车马行的车就停在这里。"), UiPalette.MUTED)
+		_text(rows, tr("车马行的车就停在这里。"), Desk.TEA)
 	else:
 		# TRANSLATORS: the 地图 page's card at a 车马行, on a place no ride goes to.
-		_text(rows, tr("车马行的车不到这里。"), UiPalette.MUTED)
+		_text(rows, tr("车马行的车不到这里。"), Desk.TEA)
 
 
 ## The road of the ride to `cell`; none when no ride goes there.
@@ -848,12 +886,12 @@ func _ride(ride: CoachLines.Ride) -> void:
 		return
 	var why: String = _choose_ride.call(ride)
 	if not why.is_empty():
-		status.text = ShownText.of(why)
+		_set_status(ShownText.of(why))
 
 
 func _objective_line(objective: String) -> void:
 	# TRANSLATORS: the 地图 page's card: {objective} the tracked quest's next step.
-	_text(rows, tr("目标  {objective}").format({"objective": objective}), PIN_COLOURS[MapAtlas.TARGET].lightened(0.3))
+	_text(rows, tr("目标  {objective}").format({"objective": objective}), UiPalette.LACQUER)
 
 
 func _has_target_mark() -> bool:
@@ -867,6 +905,11 @@ func _has_target_mark() -> bool:
 func _map_name(catalog: ContentCatalog, map_id: StringName) -> String:
 	var zones: Array[ZoneDefinition] = catalog.zones_for_map(map_id)
 	return "" if zones.is_empty() else zones[0].display_name
+
+
+func _set_status(message: String) -> void:
+	status.text = message
+	status.visible = not message.is_empty()
 
 
 func _finish_rows() -> void:
@@ -886,14 +929,21 @@ func _finish_rows() -> void:
 	_show_zoom_label()
 
 
-func _row(text: String, pressed: Callable) -> Button:
+func _row(text: String, pressed: Callable, command: bool = false) -> Button:
 	var button := Button.new()
 	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.clip_text = true
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.tooltip_text = text
-	button.theme_type_variation = &"RowButton"
+	button.theme_type_variation = &"ChipButton" if command else &"RowButton"
+	Desk.action(button, command)
+	if not command:
+		var plain := Desk.Paper.box(Color(Desk.BRASS, 0.065), Color(Desk.BRASS, 0.38), 0, 10)
+		plain.border_width_bottom = 1
+		plain.content_margin_top = 4
+		plain.content_margin_bottom = 4
+		button.add_theme_stylebox_override("normal", plain)
 	button.pressed.connect(pressed)
 	button.gui_input.connect(_card_input)
 	rows.add_child(button)
@@ -916,17 +966,17 @@ func _point(map_id: StringName, zone_id: StringName, place: String) -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	if _here_map == map_id and (zone_id.is_empty() or zone_id == _here_zone):
 		# TRANSLATORS: 指路 to where the player already stands.
-		status.text = tr("你就在这里。")
+		_set_status(tr("你就在这里。"))
 		return
 	if not MapAtlas.can_walk(catalog, _state, _here_map, map_id):
 		# TRANSLATORS: 指路 to a place the roads the player has walked do not join to where they stand.
-		status.text = tr("从这里认不得路。")
+		_set_status(tr("从这里认不得路。"))
 		return
 	MapAtlas.point_to(_state, map_id, zone_id)
 	_show_goal()
 	_refill_card()
 	# TRANSLATORS: 指路 set: {place} where the marker in the world now leads.
-	status.text = tr("已指路：{place}").format({"place": place})
+	_set_status(tr("已指路：{place}").format({"place": place}))
 
 
 func _clear_waypoint() -> void:
@@ -934,7 +984,7 @@ func _clear_waypoint() -> void:
 	_show_goal()
 	_refill_card()
 	# TRANSLATORS: 指路 taken back.
-	status.text = tr("已取消指路。")
+	_set_status(tr("已取消指路。"))
 
 
 ## The card again, the focus kept on its place in the list.

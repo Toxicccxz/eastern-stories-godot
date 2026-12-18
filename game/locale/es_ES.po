@@ -50154,14 +50154,29 @@ msgstr "Listo"
 msgid "锁定"
 msgstr "Fijar"
 
+msgid "连战选招"
+msgstr "Táctica auto."
+
+msgid "不耗拍"
+msgstr "Sin coste"
+
 msgid "抢攻"
 msgstr "Atacar"
 
 msgid "稳守"
 msgstr "Cubrir"
 
-msgid "游斗"
-msgstr "Variar"
+msgid "应变"
+msgstr "Adaptar"
+
+msgid "当前姿态"
+msgstr "Postura"
+
+msgid "当前"
+msgstr "Actual"
+
+msgid "耗%d拍"
+msgstr "%d pulso"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "Golpea fuerte al ver una brecha y rápido ante un golpe fuerte."

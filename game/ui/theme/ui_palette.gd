@@ -56,24 +56,16 @@ const BONE_TILE := Color("d8cdb6")
 const BONE_TILE_SIDE := Color("8f8574")
 ## Every sheet's outline.
 const OUTLINE := Color("110b08")
-## The 背包's 蓝印花布 (背包页, DECISIONS「背包页」): the dyed cloth, a patch sewn on it, the seam
-## round a patch, a row under the pointer and the row read, the undyed thread and the undyed side.
+## Indigo in the interaction panels. The bag uses warm wood and a padded green lining.
 const INDIGO := Color("27405a")
-const INDIGO_DEEP := Color("1f3447")
-const INDIGO_SEAM := Color("16283a")
 const INDIGO_HOVER := Color("314c66")
-const INDIGO_LIGHT := Color("3a5876")
 const COTTON := Color("c9d6dc")
-const UNDYED := Color("e6dcc2")
-## A section's patch (plain, under the pointer, not to be had), a place on the body (empty, with
-## something in it), a tied corner, and a row's name on the cloth.
-const INDIGO_PATCH := Color("2c4763")
-const INDIGO_PATCH_HOVER := Color("35557a")
-const INDIGO_PATCH_OFF := Color("22374c")
-const INDIGO_PLACE := Color("243a50")
-const INDIGO_PLACE_ON := Color("32506c")
-const INDIGO_KNOT := Color("3c5d7c")
 const COTTON_TEXT := Color("e4e9e6")
+const BAG_LINING := Color("193332")
+const BAG_HOVER := Color("2c5049")
+const BAG_SELECTED := Color("386353")
+const BAG_SLOT := Color("142727")
+const BAG_WORN := Color("345750")
 ## The paper tag: the wash behind the thing, a number's tile, better and worse in ink, its nail.
 const PAPER_WASH := Color("d9c9a3")
 const PAPER_TILE := Color("e3d6b4")

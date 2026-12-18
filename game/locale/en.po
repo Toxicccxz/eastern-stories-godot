@@ -50311,14 +50311,29 @@ msgstr "Free"
 msgid "锁定"
 msgstr "Lock"
 
+msgid "连战选招"
+msgstr "Auto moves"
+
+msgid "不耗拍"
+msgstr "0 beats"
+
 msgid "抢攻"
-msgstr "Press"
+msgstr "Rush"
 
 msgid "稳守"
-msgstr "Guard"
+msgstr "Play safe"
 
-msgid "游斗"
+msgid "应变"
 msgstr "Adapt"
+
+msgid "当前姿态"
+msgstr "Stance"
+
+msgid "当前"
+msgstr "Active"
+
+msgid "耗%d拍"
+msgstr "Beat ×%d"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "Hit openings hard. Beat heavy moves with speed."

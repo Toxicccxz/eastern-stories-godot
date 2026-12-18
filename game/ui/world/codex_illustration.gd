@@ -3,13 +3,12 @@ extends Control
 ## its space back to the text, as does a narrow window.
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Art := preload("res://ui/common/settings_book_art.gd")
-const TINTS := [Color("aba884"), Color("889780"), Color("4b7268"), Color("244845")]
 
 var portrait := TextureRect.new()
 var model: ItemModelView
 var _item: StringName
 var _vignette: Control
-var _landscape: Control
+var _section: CodexContent.Section = CodexContent.Section.LORE
 var _picture: Control
 var _veil: Control
 var _petals: Control
@@ -21,12 +20,6 @@ var _rest: float
 func _init() -> void:
 	clip_contents = true
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_vignette = Art.layer(self, Rect2(0, 0, 252, 80))
-	_vignette.clip_contents = true
-	# Crop the foothills to the header, keeping the sun round and the pagoda in view.
-	_landscape = Art.layer(_vignette, Rect2(0, -10, 389, 201), Art.landscape)
-	_landscape.scale = Vector2.ONE * (_vignette.size.x / _landscape.size.x)
-	Art.layer(_vignette, Rect2(0, 0, 252, 80), _mist)
 	_picture = Art.layer(self, Rect2(0, 0, 304, 450))
 	_picture.add_child(portrait)
 	portrait.texture_filter = TEXTURE_FILTER_NEAREST
@@ -38,7 +31,13 @@ func _init() -> void:
 	visibility_changed.connect(_animate_if_visible)
 
 
-func illustrate(texture: Texture2D, item: StringName) -> void:
+func bind_title(title: Label) -> void:
+	_vignette = Art.layer(title, Rect2(0, 0, 112, 40), _emblem)
+
+
+func illustrate(texture: Texture2D, item: StringName, section: CodexContent.Section) -> void:
+	_section = section
+	_vignette.queue_redraw()
 	portrait.texture = texture
 	portrait.visible = texture != null
 	_item = item
@@ -48,9 +47,8 @@ func illustrate(texture: Texture2D, item: StringName) -> void:
 
 
 func fit() -> float:
-	_vignette.position.x = size.x - 252
 	_picture.visible = (portrait.texture != null or not _item.is_empty()) and size.x >= 505 and size.y >= 225
-	_vignette.visible = not _picture.visible and size.x >= 570
+	queue_redraw()
 	_animate_if_visible()
 	# The 128 × 256 original is drawn at twice this factor. Keep pixels whole.
 	var factor := clampf(floorf(minf(size.y / 202.5, size.x / 368.0)) * 0.5, 0.5, 2.0)
@@ -91,38 +89,75 @@ func _process(delta: float) -> void:
 	_petals.queue_redraw()
 
 
+## A chapter emblem scrolls with the heading. On a long translated title the
+## writing takes priority. People and objects have their own full-size pictures.
+func place_emblem(title: Label, used: float) -> void:
+	_vignette.position = Vector2(title.size.x - _vignette.size.x - 3, (title.size.y - _vignette.size.y) * 0.5).round()
+	_vignette.visible = not _picture.visible and _vignette.position.x >= used + 12 and title.size.y >= _vignette.size.y
+
+
 func _draw() -> void:
-	var w := int(size.x)
-	var h := int(size.y)
-	if _picture.visible:
-		var center := Vector2(w, _picture.position.y) + Vector2(-162, 141) * _picture.scale
-		draw_circle(center, 106 * _picture.scale.x, Color("c55133"))
-		for j: int in 10:
-			draw_rect(Rect2(center + Vector2(-123 + sin(j * 5) * 60, -71 + j * 15), Vector2(110 + cos(j) * 46, 3)), Color("fae9b547"))
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.008
-	for k: int in 4:
-		noise.seed = 719 + k * 3
-		for x: int in range(0, w, 3):
-			var s := float(x) / w
-			var y := h - 115 + 34 * k + noise.get_noise_1d(x) * 80 + sin(x * 0.021 + k * 3) * 22
-			var color: Color = TINTS[k]
-			color.a = 0.10
-			if _picture.visible:
-				y -= s * s * 168 * _picture.scale.y
-				color.a = minf(1, 0.12 + s * s * 1.05)
-			draw_rect(Rect2(x, y, 3, maxf(0, h - y)), color)
-			if k > 1 and x % 9 == 0:
-				for m: int in 5:
-					draw_rect(Rect2(x - m, y - 13 + 3 * m, 2 * m + 1, 3), color)
-		Ink.grad(self, Rect2(0, h - 152 + 39 * k - (80 if _picture.visible else 0), w, 140), Color("ffedc800"), Color("ffedc871"), true)
-	if _picture.visible:
-		Ink.grad(self, Rect2(0, 0, w - 235 * _picture.scale.x, h), Color("f9ecca"), Color("f9ecca00"))
+	if not _picture.visible:
+		return
+	# A broken ink ring frames the existing portrait or rotating object.
+	var factor := _picture.scale.x
+	var centre := Vector2(size.x - 158 * factor, _picture.position.y + (143 if portrait.visible else 196) * factor)
+	for band: int in 11:
+		var tint := Color("306153", 0.1 + 0.012 * band)
+		draw_arc(centre, (109 + band * 1.6) * factor, 1.0 + band * 0.12, 7.0 - band * 0.02, 70, tint, 2.5 * factor, true)
+	draw_arc(centre, 130 * factor, 2.4, 6.5, 74, Color("a97947aa"), factor, true)
+	for n: int in 5:
+		var point := centre + Vector2.from_angle(0.60 + n * 0.15) * (118 + 10 * sin(n * 5.0)) * factor
+		draw_circle(point, (1 + n % 3) * factor, Color("36594e79"))
 
 
-func _mist(c: Control) -> void:
-	Ink.grad(c, Rect2(0, 0, 252, 80), Color("f0deba"), Color("f0deba00"))
-	Ink.grad(c, Rect2(0, 10, 252, 70), Color("f3e2bf00"), Color("f3e2bf"), true)
+func _emblem(c: Control) -> void:
+	const JADE := Color("36584d")
+	const BRASS := Color("b9884c")
+	const RED := Color("9f3825")
+	const WASH := Color("dbbf8e")
+	c.draw_set_transform(Vector2(56, 20), 0.0)
+	match _section:
+		CodexContent.Section.LORE:
+			# A stack of thread-bound volumes and a red bookmark.
+			for i: int in 3:
+				var x := -37.0 + i % 2 * 8
+				var y := 8.0 - i * 12
+				c.draw_rect(Rect2(x, y, 69, 10), JADE if i != 1 else RED)
+				c.draw_rect(Rect2(x + 7, y + 2, 60, 6), WASH)
+				c.draw_line(Vector2(x + 12, y + 5), Vector2(x + 64, y + 5), BRASS)
+				c.draw_rect(Rect2(x + 2, y + 3, 3, 4), UiPalette.PAPER)
+			c.draw_rect(Rect2(9, -13, 5, 22), RED)
+		CodexContent.Section.ARTS:
+			c.draw_set_transform(Vector2(54, 20), -0.24)
+			c.draw_colored_polygon(PackedVector2Array([Vector2(-19,-5), Vector2(45,-3), Vector2(56,0), Vector2(45,3), Vector2(-19,5)]), JADE)
+			c.draw_line(Vector2(-17,0), Vector2(45,0), WASH)
+			c.draw_rect(Rect2(-42,-3,24,6), UiPalette.WOOD_SIDE)
+			c.draw_rect(Rect2(-22,-10,5,20), BRASS)
+			c.draw_rect(Rect2(-45,-5,6,10), BRASS)
+			c.draw_line(Vector2(-43,0), Vector2(-49,10), RED, 2)
+			c.draw_line(Vector2(-49,10), Vector2(-33,10), RED, 4)
+		CodexContent.Section.FAMILIES:
+			# Streamers on a shared beam.
+			c.draw_rect(Rect2(-39,-18,78,3), UiPalette.WOOD_SIDE)
+			for i: int in 3:
+				var x := -25 + i * 25
+				var y := 18 if i == 1 else 12
+				c.draw_colored_polygon(PackedVector2Array([Vector2(x-10,-15),Vector2(x+10,-15),Vector2(x+10,y),Vector2(x,y-5),Vector2(x-10,y)]), RED if i == 1 else JADE)
+				Ink.diamond(c, Vector2(x,-4), 5, WASH)
+		CodexContent.Section.ITEMS:
+			c.draw_circle(Vector2(0,5), 13, JADE)
+			c.draw_circle(Vector2(0,-8), 9, JADE)
+			c.draw_rect(Rect2(-5,-20,10,5), BRASS)
+			c.draw_line(Vector2(-10,-2), Vector2(17,-2), RED, 3)
+			c.draw_line(Vector2(17,-2), Vector2(23,11), RED, 3)
+		CodexContent.Section.PEOPLE:
+			for i: int in 11:
+				var end := Vector2(0,17) + Vector2.UP.rotated(-0.97 + i * 0.194) * 35
+				c.draw_line(Vector2(0,17), end, BRASS, 1)
+				c.draw_line(Vector2(0,17).lerp(end,0.43), end, JADE if i % 2 else Color("61806b"), 6)
+			c.draw_circle(Vector2(0,17), 3, RED)
+	c.draw_set_transform(Vector2.ZERO)
 
 
 func _shadow() -> void:

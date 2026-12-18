@@ -1,8 +1,10 @@
 class_name SystemPaper
 extends Control
 
+const Desk := preload("res://ui/common/desk_art.gd")
+
 ## The paper at the right of the 系统 page (DECISIONS「系统页」): the journey being played — the
-## player's face, their name in the brush hand, where they stand, how long they have played,
+## player's face, their name in the body type, where they stand, how long they have played,
 ## what comes next — and under a rule a slip for each save slot: the miniature of the place it
 ## was made in (the 沙盘's), the slot's name, whose save it is and where, how long played and how
 ## long ago (as many of those lines as its height holds). A slip of the journey being played
@@ -38,8 +40,8 @@ const SHAPES: Array[Array] = [[2, -1, true], [1, 1, true], [1, 0, true], [1, 0, 
 const FACE_SHARE: float = 0.36
 const FACE_MIN: float = 64.0
 const FACE_MAX: float = 192.0
-const NAME_SIZE: int = 44
-const NAME_SIZE_LOW: int = 28
+const NAME_SIZE: int = 32
+const NAME_SIZE_LOW: int = 22
 ## A paper lower than this is a small window's: the smaller name.
 const LOW: float = 430.0
 const DEAL_EACH: float = 0.07
@@ -432,7 +434,7 @@ func face_rect() -> Rect2:
 
 
 func _name_px() -> int:
-	return GameTheme.brush_size(NAME_SIZE_LOW if low() else NAME_SIZE)
+	return NAME_SIZE_LOW if low() else NAME_SIZE
 
 
 ## The journey's three rows: [label, text] each.
@@ -748,7 +750,7 @@ func _centred(rect: Rect2, text: String, colour: Color) -> void:
 
 
 func _draw() -> void:
-	draw_style_box(get_theme_stylebox("panel", &"PaperPanel"), Rect2(Vector2.ZERO, size))
+	Desk.leaf(self, Rect2(Vector2.ZERO, size))
 	if _overview == null or size.x < 160.0:
 		return
 	var soft: Color = UiPalette.WOOD_SIDE
@@ -764,7 +766,7 @@ func _draw() -> void:
 		_draw_journey()
 	var rule: float = rule_y()
 	if int(shape()[0]) > 0:
-		draw_rect(Rect2(PAD, rule, size.x - PAD * 2.0, 1.0), Color(soft, 0.5))
+		Desk.Paper.line(self, PAD, rule, size.x - PAD * 2.0, Desk.BRASS)
 	if heading_shown():
 		_text(Vector2(PAD, rule + 8.0), heading_text(), UiPalette.LACQUER)
 	_draw_slips(soft)
@@ -772,13 +774,14 @@ func _draw() -> void:
 
 func _draw_journey() -> void:
 	var face: Rect2 = face_rect()
-	draw_rect(face.grow(3.0), UiPalette.OUTLINE)
+	draw_rect(face.grow(5.0), Desk.BRASS, false, 1)
+	draw_rect(face.grow(3.0), Desk.JADE)
 	draw_rect(face, UiPalette.WOOD_SIDE)
 	if _face != null:
 		draw_texture_rect(_face, face, false)
 	var words: Rect2 = _words()
 	var y: float = words.position.y
-	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), UiPalette.INK, _name_px(), _brush)
+	_text(Vector2(words.position.x, y), _fit_name(_overview.who(), words.size.x), Desk.JADE, _name_px())
 	y += float(_name_px()) + 12.0
 	var label: float = _label_wide()
 	var rows: Array[PackedStringArray] = journey_rows()
@@ -801,7 +804,7 @@ func _draw_slips(soft: Color) -> void:
 
 ## The name, shortened to its room (a name is a player's own: it may be long).
 func _fit_name(text: String, wide: float) -> String:
-	var font: Font = _brush
+	var font: Font = _font()
 	var px: int = _name_px()
 	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= wide:
 		return text

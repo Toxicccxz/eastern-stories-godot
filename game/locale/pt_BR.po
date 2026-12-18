@@ -50240,14 +50240,29 @@ msgstr "Pronto"
 msgid "锁定"
 msgstr "Mirar"
 
+msgid "连战选招"
+msgstr "Tática auto."
+
+msgid "不耗拍"
+msgstr "Sem custo"
+
 msgid "抢攻"
 msgstr "Atacar"
 
 msgid "稳守"
-msgstr "Guarda"
+msgstr "Cautela"
 
-msgid "游斗"
-msgstr "Variar"
+msgid "应变"
+msgstr "Adaptar"
+
+msgid "当前姿态"
+msgstr "Postura"
+
+msgid "当前"
+msgstr "Atual"
+
+msgid "耗%d拍"
+msgstr "%d tempo"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "Golpe pesado nas brechas, rápido contra um golpe pesado."

@@ -842,9 +842,8 @@ func _font_size() -> int:
 
 
 func _draw_scroll_back() -> void:
-	var brush: bool = MessageGrammar.shows_chinese() and GameTheme.brush_hand
-	var font: Font = GameTheme.brush_font() if brush else _font()
-	var px: int = 31 if brush else 18
+	var font: Font = _font()
+	var px: int = GameTheme.BODY_SIZE
 	for title: Dictionary in _titles:
 		var x: float = title.at.x
 		var end: float = x + title.span - 18

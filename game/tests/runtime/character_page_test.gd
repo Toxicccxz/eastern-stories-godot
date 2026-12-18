@@ -175,7 +175,8 @@ func _test_layout(tree: SceneTree, session: WorldSessionController) -> void:
 	# see at first off again); a long one is written smaller, the title under it; one no size
 	# holds is cut short and whole in its hint.
 	var plate := sheet.identity.get_parent().get_parent() as Control
-	var largest: int = CharacterSheet.NAME_BRUSH_SIZES[0] if GameTheme.brush_hand else CharacterSheet.NAME_PIXEL_SIZES[0]
+	var largest: int = CharacterSheet.NAME_PIXEL_SIZES[0]
+	_check(sheet.identity.get_theme_font(&"font") == GameTheme.pixel_font(), "the name is set in the pixel face even when headings use a brush")
 	_check(sheet.identity.get_theme_font_size(&"font_size") == largest and not sheet._who.vertical, "a short name at its largest, the title beside it")
 	_check(not sheet.identity.text.is_empty() and sheet.identity.size.x + 0.5 >= StatCell.text_width(sheet.identity) and sheet.rank.position.x >= sheet.identity.size.x, "the name whole, the title after it: %s wide for %s" % [sheet.identity.size.x, StatCell.text_width(sheet.identity)])
 	sheet.identity.remove_theme_font_size_override(&"font_size")
@@ -190,7 +191,7 @@ func _test_layout(tree: SceneTree, session: WorldSessionController) -> void:
 	await tree.process_frame
 	_check(sheet.identity.get_theme_font_size(&"font_size") < largest and sheet.identity.size.x <= plate.size.x + 0.5 and not sheet.identity.clip_text, "a long name: smaller, whole, inside the band: %d px, %s of %s" % [sheet.identity.get_theme_font_size(&"font_size"), sheet.identity.size.x, plate.size.x])
 	_check(sheet._who.vertical and sheet.rank.position.y >= sheet.identity.position.y + sheet.identity.size.y - 0.5, "its title under it")
-	_check(plate.size.x < body.position.x and is_equal_approx(sheet.portrait.position.y, plate.size.y), "the band stays over the scroll, the scroll under it")
+	_check(plate.get_rect().end.x < body.position.x and is_equal_approx(sheet.portrait.position.y, plate.size.y + CharacterSheet.NAME_INSET.y * 2), "the name sits within the jade plate above the scroll")
 	sheet.identity.text = "Bartholomew Featherstonehaugh III of Snow Pavilion" # TEST-ONLY: longer than a name may be.
 	sheet.queue_sort()
 	await tree.process_frame
@@ -212,6 +213,35 @@ func _test_layout(tree: SceneTree, session: WorldSessionController) -> void:
 	_check(is_zero_approx(nature.position.x) and is_equal_approx(nature.position.y, gear.position.y) and nature.position.y > progress.position.y, "then 天赋 beside 装备")
 	_check(is_zero_approx(deeds.position.x) and is_equal_approx(deeds.size.x, NARROW_PAGE.x) and deeds.position.y > nature.position.y, "then the road across")
 	_check(sheet.seal.side < CharacterSheet.SEAL_SIDE, "a smaller seal on the smaller scroll")
+	var legend: StatCell = sheet.cells[&"tracks"]
+	var original: String = legend.text
+	legend.text = "Current measure / Effective measure after wounds / Maximum measure"
+	# The menu reapplies its policy for single-line labels on every open.
+	var layout := ResponsivePanelLayout.new()
+	layout.content = sheet
+	layout.restyle_dynamic_content()
+	await tree.process_frame
+	await tree.process_frame
+	_check(legend.get_line_count() > 1 and legend.get_visible_line_count() == legend.get_line_count(), "a translated legend wraps in full above the bars")
+	_check(legend.get_global_rect().end.y <= sheet.cells[&"essence"].global_position.y, "the first bar follows the whole legend")
+	_check(body.get_rect().end.x <= NARROW_PAGE.x and sheet.resource_values[&"essence"].get_global_rect().end.x <= body.get_global_rect().end.x, "a long legend leaves the numbers inside the page")
+	legend.text = original
+	sheet.size = OWNER_PAGE
+	await tree.process_frame
+	await tree.process_frame
+	_check(legend.get_line_count() == 1 and sheet.get_minimum_size().y <= OWNER_PAGE.y, "the short legend returns to one line on the wider page")
+	# TEST-ONLY: the Russian title and bonus in a 358 px column beside the scroll.
+	sheet.theme = GameTheme.shared()
+	sheet.size = Vector2(980, OWNER_PAGE.y)
+	(progress.get_node("Rows/Head/Heading") as Label).text = "Мастерство"
+	sheet.catch_up.visible = true
+	sheet.catch_up.show_stat("Помощь отстающим +24%", "")
+	layout.restyle_dynamic_content()
+	layout.free()
+	await tree.process_frame
+	await tree.process_frame
+	_check(sheet.catch_up.get_line_count() > 1 and sheet.catch_up.get_line_count() == sheet.catch_up.get_visible_line_count(), "the Russian catch-up bonus wraps in full at 980 px")
+	_check(progress.get_rect().end.x <= 980 and sheet.catch_up.get_global_rect().end.y <= sheet.cells[&"combat_experience"].global_position.y, "the wrapped bonus keeps the column on the page and above combat experience")
 	sheet.queue_free()
 	await tree.process_frame
 

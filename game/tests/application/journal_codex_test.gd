@@ -162,8 +162,11 @@ func _test_menu_pages(tree: SceneTree) -> void:
 		await tree.process_frame
 	var reading: Rect2 = codex.article_scroll.get_global_rect()
 	_check(reading.position.x > codex.list_scroll.get_global_rect().end.x and reading.end.x <= codex.get_global_rect().end.x, "opening lands on the right page after layout: %s" % reading)
-	var hills: Control = codex.illustration._landscape
-	_check(is_equal_approx(hills.scale.x, hills.scale.y) and is_equal_approx(hills.size.x * hills.scale.x, codex.illustration._vignette.size.x), "the lore header fills the page corner without flattening the sun")
+	var emblem: Control = codex.illustration._vignette
+	_check(emblem.get_parent() == codex.article_title and emblem.visible and emblem.position.x >= codex._seal.position.x + 36, "the lore emblem follows the heading and clears its seal")
+	codex.illustration.place_emblem(codex.article_title, codex.article_title.size.x)
+	_check(not emblem.visible, "a full-width heading displaces its emblem")
+	codex._place_seal()
 	# 界面重做 2: the list on the left, the entry read on the right; a section opens on its first.
 	var first: String = codex.entries()[0].key
 	_check(codex.open_key() == first and codex.entry_buttons[first].button_pressed and codex.article.visible and codex.shown_text().begins_with(codex.entries()[0].title), "its first entry is read at once: " + codex.shown_text().left(40))
@@ -223,6 +226,7 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	codex.show_section(CodexContent.Section.PEOPLE)
 	codex.open_entry(String(fonxan.head_id))
 	_check(codex.article_title.text == head.display_name and codex.shown_text().begins_with(head.short_name()), "人物 keeps the whole rank above the name")
+	_check(codex.article_title.get_theme_font("font") == GameTheme.text_font() and codex.section_buttons[CodexContent.Section.PEOPLE].get_theme_font("font") == GameTheme.text_font(), "the selected name and its category are both in the pixel face")
 	_check(codex.illustration.portrait.texture != null and codex.entry_buttons[String(fonxan.head_id)].icon != null, "met head has a portrait and a directory bust")
 	var languages := LocalizationService.new(LanguageCatalog.load_from())
 	for code: String in ["es_ES", "pt_BR"]:

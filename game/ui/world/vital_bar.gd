@@ -53,8 +53,9 @@ func _draw() -> void:
 	var share: Vector2 = shares()
 	var lit: float = roundf(wide * share.x * shown)
 	var held: float = roundf(wide * share.y)
-	draw_rect(Rect2(0, 0, wide, high), UiPalette.INK)
-	draw_rect(Rect2(0, 0, wide, 2), Color(0, 0, 0, 0.45))
+	draw_rect(Rect2(0, 0, wide, high).grow(1), Color("a27c4c"))
+	draw_rect(Rect2(0, 0, wide, high), Color("d4bd92"))
+	draw_rect(Rect2(0, 0, wide, 2), Color("64401d41"))
 	if held < wide - 0.5:
 		# What a wound holds down: slanted strokes in the bar's own colour, dimmed.
 		draw_rect(Rect2(held, 0, wide - held, high), colour.darkened(0.82))
@@ -68,8 +69,8 @@ func _draw() -> void:
 			x += HATCH_STEP
 	if lit > 0.0:
 		draw_rect(Rect2(0, 0, lit, high), colour)
-		draw_rect(Rect2(0, high - 3, lit, 3), colour.darkened(0.4))
-		draw_rect(Rect2(0, 0, lit, 2), colour.lightened(0.35))
+		draw_rect(Rect2(0, high - 2, lit, 2), colour.darkened(0.25))
+		draw_rect(Rect2(0, 0, lit, 2), colour.lightened(0.25))
 		draw_rect(Rect2(maxf(0.0, lit - 2), 0, minf(2.0, lit), high), colour.lightened(0.55))
 	if held < wide - 0.5:
 		draw_rect(Rect2(held - 1, -3, 2, high + 6), UiPalette.GOLD)

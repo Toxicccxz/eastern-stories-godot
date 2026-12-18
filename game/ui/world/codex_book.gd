@@ -54,15 +54,13 @@ func _draw() -> void:
 	draw_set_transform(Vector2(29, 14), 0, Vector2.ONE * 0.79)
 	Ink.chop(self)
 	draw_set_transform(Vector2.ZERO)
-	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), 39, PAPER)
+	_heading(tr("江湖图志"), Rect2(62, 0, split - 82, 62), GameTheme.brush_font(), 39 if GameTheme.brush_hand else 22, PAPER)
 	var width: float = GameTheme.text_font().get_string_size(index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	_heading(section, Rect2(32, 72, split - width - 72, 40), 27, GREEN)
+	_heading(section, Rect2(32, 72, split - width - 72, 40), GameTheme.text_font(), GameTheme.BODY_SIZE, GREEN)
 	draw_string(GameTheme.text_font(), Vector2(split - 35 - width, 99), index, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, FADE)
 
 
-func _heading(value: String, rect: Rect2, px: int, color: Color) -> void:
-	var font: Font = GameTheme.brush_font()
-	var height: int = px if GameTheme.brush_hand else 22
+func _heading(value: String, rect: Rect2, font: Font, height: int, color: Color) -> void:
 	while height > 12 and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, height).x > rect.size.x:
 		height -= 1
 	var baseline: float = rect.get_center().y + (font.get_ascent(height) - font.get_descent(height)) / 2

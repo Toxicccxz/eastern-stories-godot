@@ -507,6 +507,8 @@ func _fight(tree: SceneTree) -> void:
 	_check(titles.shown().size() == 1 and titles.shown()[0] == ["金光泻地", player_id], "the player's move over their head: %s" % [titles.shown()])
 	var label: Label = titles.get_child(titles.get_child_count() - 1) as Label
 	_check(label != null and label.get_theme_color("font_color") == Color("efc77b"), "a thrust's name pale gold")
+	_check(label.get_theme_font("font") == GameTheme.pixel_font(), "ordinary moves use the readable pixel face")
+	_check(label.get_theme_font_size("font_size") == int(BattleSounds.weapon_look(&"sword")["size"]), "the weapon still sets the size of an ordinary move")
 	var player_card: BattleParticipantCard = ui._cards[0]
 	_check(not player_card.stage.title.visible, "and not on the card")
 	ui._show_line(_blow(trainee_id, &"someone.else", CombatAttackResult.Outcome.HIT, &"", "瘀伤"))
