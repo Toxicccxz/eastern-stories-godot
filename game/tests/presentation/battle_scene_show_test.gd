@@ -937,12 +937,20 @@ func _arts(tree: SceneTree) -> void:
 		var function_id: StringName = StringName(key.get_slice("/", 1)) if key.contains("/") else &""
 		# A spell's form cast at oneself ("cast/dun_self"): only where the spell has one.
 		var at_self: CastFunction = SpecialFunctions.cast(StringName(String(function_id).trim_suffix("_self"))) if String(function_id).ends_with("_self") else null
-		check(key in ["exert", "cast"] or (key.begins_with("exert/") and ExertFunctions.has(function_id)) or (key.begins_with("cast/") and (SpecialFunctions.CASTS.has(function_id) or (at_self != null and not at_self.self_label.is_empty()))), "%s is an exert function or a spell of the game" % key)
+		var conjure := SpecialFunctions.conjure(function_id) if key.begins_with("conjure/") else null
+		check(key in ["exert", "cast"]
+			or (key.begins_with("exert/") and ExertFunctions.has(function_id))
+			or (key.begins_with("cast/") and (SpecialFunctions.CASTS.has(function_id) or (at_self != null and not at_self.self_label.is_empty())))
+			or (conjure != null and conjure.combat_only), "%s is an exert, spell or combat conjure of the game" % key)
 		check(String(look.get("needs", "")) in ["", "aim", "took"] and (String(look.get("otherwise", "")).is_empty() or arts.has(String(look["otherwise"]))), "%s: its need is one the show knows, what it shows otherwise is in the table" % key)
 	for function_id: StringName in ExertFunctions.ORDER:
 		check(arts.has("exert/%s" % function_id), "the exert function %s has its art" % function_id)
 	for function_id: StringName in SpecialFunctions.CASTS:
 		check(arts.has("cast/%s" % function_id), "the spell %s has its art" % function_id)
+	for function_id: StringName in SpecialFunctions.CONJURES:
+		if SpecialFunctions.conjure(function_id).combat_only:
+			var key := BattleNarrator.action_art(StringName(CombatConjureTacticalPolicy.PREFIX + String(function_id)))
+			check(key == StringName("conjure/%s" % function_id) and arts.has(String(key)), "the combat conjure %s has its art" % function_id)
 	check(BattleSceneShow.art_look(&"exert/unknown") == arts["exert"] and BattleSceneShow.art_look(&"cast/manimate") == arts["cast"] and BattleSceneShow.art_look(&"perform/hasten").is_empty() and BattleSceneShow.art_look(&"").is_empty(), "one the table does not name takes its sort's; a perform has none")
 	for kind: String in BattleArts.REACHES:
 		check(BattleArts.KINDS.has(kind) and BattleArts.REACHES[kind] > 0.0 and BattleArts.REACHES[kind] < 1.0, "%s reaches the one aimed at within its time" % kind)
@@ -1046,6 +1054,7 @@ func _arts(tree: SceneTree) -> void:
 	check(_show.play_art(BattleNarrationLine.new("x").with_art(ME, &"cast/dun", YOU, false)) and (latest.call() as Node3D).global_position.distance_to(_view.actors[YOU].global_position + you.position) < 0.05, "困: about the one it is cast at")
 	check(not _show.play_art(BattleNarrationLine.new("x").with_art(ME, &"cast/dun_self", &"", false)), "遁 that failed: none")
 	check(_show.play_art(BattleNarrationLine.new("x").with_art(ME, &"cast/dun_self", &"", true)) and blocks_of.call(latest.call()) == 14 and (latest.call() as Node3D).position.is_equal_approx(me.position), "遁 that took the caster away: smoke where it stood")
+	check(_show.play_art(BattleNarrationLine.new("x").with_art(ME, &"conjure/silent_sense")) and (latest.call() as Node3D).position.is_equal_approx(me.position), "止念 plays over the caster")
 	check(_show.play_art(BattleNarrationLine.new("x").with_art(YOU, &"exert/somethingnew")), "an exert the table does not name: its sort's art")
 	check(not _show.play_art(BattleNarrationLine.new("x").with_art(ME, &"perform/hasten")) and not _show.play_art(BattleNarrationLine.new("x").with_art(&"nobody", &"exert/recover")), "a perform, or nobody to do it: none")
 	# The fight over in the middle of one: the doer's stance let go, a bolt's wait dropped.

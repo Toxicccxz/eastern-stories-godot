@@ -88,7 +88,7 @@ func cast(context: SpecialContext) -> bool:
 	if context.random.call(ap + dp) > dp:
 		@warning_ignore("integer_division")
 		var busy_time: int = maxi(mana.current / 200 - target.state.recovery.mana.maximum / 100, 0)
-		target.busy.start_busy(busy_time + (1 if _afterimage else 2))
+		context.restrain(target, busy_time + (1 if _afterimage else 2))
 	else:
 		context.say(ESCAPED, target.character_id)
 		if _afterimage:

@@ -606,7 +606,7 @@ func settle_rest(keeps: StringName = &"") -> bool:
 		advance_player_timed_applies(beat)
 		advance_quest_time(beat)
 		_away.advance(beat)
-		var began: DayPhaseDefinition = _day.advance(beat, pacing.day_length_minutes)
+		var began: DayPhaseDefinition = _advance_day(beat, pacing.day_length_minutes)
 		_settled.owed += beat
 		_advance_player_resets(beat)
 		if began != null:
@@ -795,6 +795,14 @@ func configure_recovery_random_source(value: RecoveryCadenceRandomSource) -> boo
 	return true
 
 
+func _advance_day(delta: float, length_minutes: int) -> DayPhaseDefinition:
+	var before: int = _day.day_seconds()
+	var began: DayPhaseDefinition = _day.advance(delta, length_minutes)
+	if _day.day_seconds() < before and _player != null:
+		ScriptedAct.pass_nights(_player.state.counters, 1)
+	return began
+
+
 ## The day's phase turned on the player's own map (DECISIONS「舞台道具」): the spawns and things of the
 ## picture whose conditions read the phase are judged again where the player stands.
 func _phase_turned() -> void:
@@ -924,7 +932,7 @@ func advance_npc_heartbeat(delta: float) -> void:
 		return
 	_away.advance(delta)
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	var began: DayPhaseDefinition = _day.advance(delta, pacing.day_length_minutes)
+	var began: DayPhaseDefinition = _advance_day(delta, pacing.day_length_minutes)
 	if began != null:
 		day_phase_began.emit(began)
 		_phase_turned()
@@ -1069,6 +1077,9 @@ func pass_game_time(game_seconds: int) -> bool:
 	# A stretch that passes the start of a phase lapses the marks of that phase (DECISIONS「打着念」).
 	for phase_id: StringName in crossed:
 		_lapse_marks_at(_day.phase_by_id(phase_id))
+	if _player != null and _day.day_seconds() + game_seconds >= DayClock.DAY_SECONDS:
+		@warning_ignore("integer_division")
+		ScriptedAct.pass_nights(_player.state.counters, (_day.day_seconds() + game_seconds) / DayClock.DAY_SECONDS)
 	_day.set_day_seconds(_day.day_seconds() + game_seconds)
 	if _day.phase_index() == before and not crossed.is_empty():
 		_refresh_streets()

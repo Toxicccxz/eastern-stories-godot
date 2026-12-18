@@ -21,6 +21,9 @@ func label_for(action_id: StringName) -> String:
 	if perform != null:
 		# TRANSLATORS: a battle button: perform.c with one of its actions ({action}, e.g. 「封」字诀).
 		return tr("使出{action}").format({"action": tr(perform.label)})
+	var conjure := SpecialFunctions.conjure(CombatConjureTacticalPolicy.function_for(action_id))
+	if conjure != null:
+		return tr(conjure.label)
 	var spell: CastFunction = SpecialFunctions.cast(CombatCastTacticalPolicy.function_for(action_id))
 	if spell != null:
 		var name: String = spell.self_label if CombatCastTacticalPolicy.is_self(action_id) else spell.label
@@ -59,6 +62,10 @@ func tooltip_for(action_id: StringName) -> String:
 		&"chillgaze":
 			# TRANSLATORS: hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
 			what = tr("用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）").format({"force": ChillgazeExertFunction.COST, "sen": ChillgazeExertFunction.SEN_COST})
+	if CombatConjureTacticalPolicy.function_for(action_id) == &"silent_sense":
+		what = tr("耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬").format({
+			"cost": SilentSenseConjure.ATMAN_COST, "rounds": SilentSenseConjure.ROUNDS,
+		})
 	var spell_id: StringName = CombatCastTacticalPolicy.function_for(action_id)
 	if spell_id == &"dun" and CombatCastTacticalPolicy.is_self(action_id):
 		# TRANSLATORS: hover of 施法「遁」 (dun.c at oneself): out of the fight to {region}{room} (雪亭镇城隍庙); {mana} mana; it can fail.

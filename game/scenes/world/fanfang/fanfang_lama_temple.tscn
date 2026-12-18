@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://runtime/world/world_landmark_area_2d.gd" id="landmark"]
 [ext_resource type="Script" path="res://runtime/world/world_passage_area_2d.gd" id="passage"]
 [ext_resource type="Script" path="res://runtime/world/world_physical_zone_area_2d.gd" id="zone"]
+[ext_resource type="Script" path="res://runtime/world/world_service_point.gd" id="service"]
 [ext_resource type="TileSet" path="res://scenes/world/common/placeholder_terrain_tileset.tres" id="terrain_tiles"]
 
 [sub_resource type="RectangleShape2D" id="Rect_64_32"]
@@ -67,6 +68,40 @@ offset_bottom = 173
 mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "日陀罗寺佛殿"
+
+[node name="BronzeBell" type="Marker2D" parent="."]
+position = Vector2(-40, 96)
+script = ExtResource("service")
+service_id = &"fanfang.temple_yard.bell"
+
+[node name="Visual" type="Polygon2D" parent="BronzeBell"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="BronzeBell"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "铜钟 · 听钟"
+horizontal_alignment = 1
+
+[node name="SutraMat" type="Marker2D" parent="."]
+position = Vector2(414, 48)
+script = ExtResource("service")
+service_id = &"fanfang.shrine.mat"
+
+[node name="Visual" type="Polygon2D" parent="SutraMat"]
+polygon = PackedVector2Array(0, -20, 16, 8, 0, 20, -16, 8)
+color = Color(0.5, 0.85, 1, 1)
+
+[node name="Label" type="Label" parent="SutraMat"]
+offset_left = -100.0
+offset_top = 26.0
+offset_right = 100.0
+mouse_filter = 2
+text = "蒲团 · 入定"
+horizontal_alignment = 1
 
 [node name="TempleYardDoor0Shutter" type="ColorRect" parent="Terrain"]
 offset_left = -320
@@ -150,6 +185,11 @@ spawn_point_id = &"fanfang.temple_yard.indian_monk.1"
 position = Vector2(336, 112)
 script = ExtResource("marker")
 spawn_point_id = &"fanfang.shrine.indian_monk.1"
+
+[node name="TempleYardJilian1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(-80, 13)
+script = ExtResource("marker")
+spawn_point_id = &"fanfang.temple_yard.jilian.1"
 
 [node name="Characters" type="Node2D" parent="."]
 

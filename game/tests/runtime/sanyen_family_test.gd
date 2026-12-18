@@ -264,7 +264,7 @@ func _test_lifeheal() -> void:
 ## sanyen_conjure_test runs them.
 func _test_conjure_files() -> void:
 	var skill: SkillDefinition = _catalog.skill(&"essencemagic")
-	_check(skill.conjure_functions == [&"heart_sense", &"drift_sense", &"void_sense"] and skill.cast_functions.is_empty(), "八识神通 conjures 心识, 游识 and 空识 (cmds/std/conjure.c), it casts nothing")
+	_check(skill.conjure_functions == [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"] and skill.cast_functions.is_empty(), "八识神通 conjures 心识, 游识 and 空识 (cmds/std/conjure.c), it casts nothing")
 	var member: CharacterState = _member()
 	member.skills.set_raw_level(&"buddhism", 20)
 	member.skills.set_raw_level(&"essencemagic", 10)

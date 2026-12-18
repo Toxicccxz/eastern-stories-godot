@@ -878,6 +878,9 @@ func _init(
 		_tactical_registry.register_policy(CombatExertTacticalPolicy.new(function_id, _exert_room, kill_warning_name, _shown_name))
 	for function_id: StringName in SpecialFunctions.PERFORMS:
 		_tactical_registry.register_policy(CombatPerformTacticalPolicy.new(function_id))
+	for function_id: StringName in SpecialFunctions.CONJURES:
+		if SpecialFunctions.conjure(function_id).combat_only:
+			_tactical_registry.register_policy(CombatConjureTacticalPolicy.new(function_id, _no_magic))
 	# A spell with a name is a 施法 button (offered while the enabled spells skill has its file).
 	for function_id: StringName in SpecialFunctions.CASTS:
 		var spell: CastFunction = SpecialFunctions.cast(function_id)

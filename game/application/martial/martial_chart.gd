@@ -275,6 +275,8 @@ func _functions(skill: SkillDefinition, under: Entry) -> Array[Entry]:
 	var sealed: int = 0
 	for list: Array in lists:
 		for function_id: StringName in list[2]:
+			if list[0] == Kind.CONJURE and not skill.conjures(function_id, _state):
+				continue
 			if list[0] == Kind.CAST and not skill.casts(function_id, _state):
 				continue
 			if list[0] == Kind.EXERT and not skill.exerts(function_id, _state):

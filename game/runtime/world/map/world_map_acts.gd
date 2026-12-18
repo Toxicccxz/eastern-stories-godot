@@ -28,6 +28,7 @@ func facts(room_zone_id: StringName = &"") -> ScriptedAct.Facts:
 	if _player == null:
 		return known
 	known.marks = _player.state.marks
+	known.counters = _player.state.counters
 	known.temps = _player.temp_marks
 	known.thirsty = _player.state.recovery.water < CharacterRecovery.maximum_water_capacity(_player.body_facts.body_weight)
 	known.numbers = {
@@ -272,9 +273,12 @@ func run(act: ScriptedAct, acting_npc: NpcRuntimeState, draw: Callable, room_zon
 				_player.temp_marks.erase(step.flag)
 			ScriptedAct.Kind.UNMARK:
 				state.marks.erase(step.flag)
+				state.counters.erase(ScriptedAct.NIGHT_PREFIX + step.flag)
 				marked = true
 			ScriptedAct.Kind.MARK:
 				state.marks[step.flag] = 1
+				if step.count_nights:
+					state.counters[ScriptedAct.NIGHT_PREFIX + step.flag] = 1
 				_map.open_found_ways(step.flag)
 				marked = true
 			ScriptedAct.Kind.SUMMON:

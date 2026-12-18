@@ -16,7 +16,7 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	if skill == null:
 		return out
 	for function_id: StringName in SpecialFunctions.CONJURES:
-		if skill.conjure_functions.has(function_id):
+		if skill.conjures(function_id, character):
 			out.append(function_id)
 	return out
 
@@ -36,6 +36,6 @@ static func conjure(context: SpecialContext, function_id: StringName, no_magic: 
 	context.refuse("你所选用的法术系中没有这种法术。")
 	var skill: SkillDefinition = context.catalog.skill(mapped)
 	var function: ConjureFunction = SpecialFunctions.conjure(function_id)
-	if function == null or skill == null or not skill.conjure_functions.has(function_id):
+	if function == null or skill == null or not skill.conjures(function_id, me.state):
 		return false
 	return function.conjure(context)

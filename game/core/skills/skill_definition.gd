@@ -73,6 +73,7 @@ var cast_end_marks: Dictionary[StringName, String] = {}
 var scribe_functions: Array[StringName] = []
 ## The 神通 its conjure_magic_file() reaches (SpecialFunctions.CONJURES ids).
 var conjure_functions: Array[StringName] = []
+var conjure_marks: Dictionary[String, String] = {}
 var _valid_enabled_uses: Array[StringName] = []
 ## 战斗拍数 A (DECISIONS「战斗拍数」): how this school wins its third beat and what it locks
 ## (`skeleton`); null: only the round's base beats.
@@ -305,6 +306,10 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 		if not SpecialFunctions.CONJURES.has(StringName(function_id)):
 			reader.fail("conjure", "no conjure file %s (expected %s)" % [function_id, ", ".join(SpecialFunctions.CONJURES)])
 		definition.conjure_functions.append(StringName(function_id))
+	definition.conjure_marks = reader.text_map("conjure_marks")
+	for function_id: String in definition.conjure_marks:
+		if not definition.conjure_functions.has(StringName(function_id)) or definition.conjure_marks[function_id].is_empty():
+			reader.fail("conjure_marks", "%s must name a conjure of this skill and a required mark" % function_id)
 	var id_prefix: String = "es2:%s/" % definition.legacy_source_path.trim_suffix(".c")
 	for action: ContentRecordReader in reader.children("actions"):
 		definition._actions.append(CombatActionDefinition.from_record(action, id_prefix))
@@ -339,6 +344,11 @@ func perform_number(function_id: StringName, key: String) -> int:
 func casts(function_id: StringName, state: CharacterState) -> bool:
 	var mark: String = cast_marks.get(String(function_id), "")
 	return cast_functions.has(function_id) and (mark.is_empty() or (state != null and state.marks.has(mark)))
+
+
+func conjures(function_id: StringName, state: CharacterState) -> bool:
+	var mark: String = conjure_marks.get(String(function_id), "")
+	return conjure_functions.has(function_id) and (mark.is_empty() or (state != null and state.marks.has(mark)))
 
 
 ## Some native exert techniques are taught separately from their force skill.

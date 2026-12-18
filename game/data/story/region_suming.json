@@ -1,0 +1,94 @@
+{
+	"quests": [
+		{
+			"id": "region.suming",
+			"line": "region",
+			"title": "俗名",
+			"region": "番坊",
+			"sources": [
+				"native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。"
+			],
+			"summary": "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十九年。",
+			"starts": {
+				"mark": "龙若提了寂莲"
+			},
+			"lapses": {
+				"when": {
+					"not": {
+						"family": "family.ritola_temple"
+					}
+				},
+				"mark": "错过了俗名",
+				"text": "你已离开日陀罗寺，师姑收起了钟槌。"
+			},
+			"reward": {
+				"milestone": true
+			},
+			"steps": [
+				{
+					"id": "bell",
+					"objective": "在日陀罗寺院东南角敲铜钟，告诉师姑，钟声何时才算消尽。",
+					"target": {
+						"map": "fanfang.lama_temple",
+						"zone": "fanfang.temple_yard",
+						"npcs": [
+							"native.npc.jilian"
+						]
+					},
+					"done": {
+						"mark": "听过无声钟"
+					},
+					"text": "铜钟早已不响，心里还在等最后一声。"
+				},
+				{
+					"id": "senses",
+					"objective": "入夜到东边佛殿的蒲团入定。白天可在蒲团边等。辨出第一念，再坐一次。",
+					"target": {
+						"map": "fanfang.lama_temple",
+						"zone": "fanfang.shrine",
+						"npcs": [
+							"native.npc.jilian"
+						]
+					},
+					"done": {
+						"mark": "寂莲解了念珠"
+					},
+					"text": "六根都还在，心却不必跟着走。"
+				},
+				{
+					"id": "name",
+					"objective": "隔夜再到院角听钟，隔着铜壁答师姑一句话。",
+					"target": {
+						"map": "fanfang.lama_temple",
+						"zone": "fanfang.temple_yard",
+						"npcs": [
+							"native.npc.jilian"
+						]
+					},
+					"done": {
+						"mark": "等龙若撞晨钟"
+					},
+					"text": "她把俗名告诉了你，又叫你忘记。"
+				},
+				{
+					"id": "dawn",
+					"objective": "回到铜钟旁，听龙若法王问话。",
+					"target": {
+						"map": "fanfang.lama_temple",
+						"zone": "fanfang.temple_yard",
+						"npcs": [
+							"native.npc.jilian"
+						]
+					},
+					"done": {
+						"mark": "学了寂识止念"
+					},
+					"text": "听见了，也能放下。激发八识神通，战斗中可用「寂识·止念」。",
+					"reward": {
+						"deed": "在日陀罗寺随寂莲尊者参透「寂识·止念」"
+					}
+				}
+			]
+		}
+	]
+}

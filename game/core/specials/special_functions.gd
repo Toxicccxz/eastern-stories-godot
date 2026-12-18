@@ -9,8 +9,8 @@ const CASTS: Array[StringName] = [&"drainerbolt", &"feeblebolt", &"netherbolt", 
 ## The 符 a spells skill's scribe_spell_file() reaches (scribe.c): HauntScribe.
 const SCRIBES: Array[StringName] = [&"haunt"]
 ## The 神通 a magic skill's conjure_magic_file() reaches (conjure.c), in doc/skill/essencemagic's
-## order: the three of its eight that daemon/class/bonze/essencemagic/ holds.
-const CONJURES: Array[StringName] = [&"heart_sense", &"drift_sense", &"void_sense"]
+## order: the three in daemon/class/bonze/essencemagic/ and the native 寂识.
+const CONJURES: Array[StringName] = [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"]
 
 static var _performs: Dictionary[StringName, PerformFunction] = {}
 static var _casts: Dictionary[StringName, CastFunction] = {}
@@ -78,6 +78,6 @@ static func cast(function_id: StringName) -> CastFunction:
 
 static func conjure(function_id: StringName) -> ConjureFunction:
 	if _conjures.is_empty():
-		for function: ConjureFunction in [HeartSenseConjure.new(), DriftSenseConjure.new(), VoidSenseConjure.new()]:
+		for function: ConjureFunction in [HeartSenseConjure.new(), DriftSenseConjure.new(), VoidSenseConjure.new(), SilentSenseConjure.new()]:
 			_conjures[function.id] = function
 	return _conjures.get(function_id)
