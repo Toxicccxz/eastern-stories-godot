@@ -50311,14 +50311,29 @@ msgstr "Free"
 msgid "锁定"
 msgstr "Lock"
 
+msgid "连战选招"
+msgstr "Auto moves"
+
+msgid "不耗拍"
+msgstr "0 beats"
+
 msgid "抢攻"
-msgstr "Press"
+msgstr "Rush"
 
 msgid "稳守"
-msgstr "Guard"
+msgstr "Play safe"
 
-msgid "游斗"
+msgid "应变"
 msgstr "Adapt"
+
+msgid "当前姿态"
+msgstr "Stance"
+
+msgid "当前"
+msgstr "Active"
+
+msgid "耗%d拍"
+msgstr "Beat ×%d"
 
 msgid "有破绽就打重招，遇重招先用快招。"
 msgstr "Hit openings hard. Beat heavy moves with speed."
@@ -51927,6 +51942,369 @@ msgstr "At the railing Pei Lingyi tucks a lock behind her ear. Wind slips beneat
 
 msgid "裴令仪背身撑着石栏，肩背舒展。长发和薄绡一齐扬起，她略一偏头，耳边那颗碧玉坠子便不动了。\n"
 msgstr "Pei Lingyi rests both hands on the rail, her shoulders open. Her hair and the silk lift together. At a slight tilt of her head the jade drop at her ear falls still.\n"
+
+msgid "蒲团 · 入座"
+msgstr "Cushions · Sit"
+
+msgid "留形"
+msgstr "Afterimage"
+
+msgid "留形只能对敌人施展。"
+msgstr "Afterimage can only be cast on an enemy."
+
+msgid "$n扑向阵眼，只扑散了$N留在原地的一道影子。"
+msgstr "$n lunges for the heart of the array, scattering only the shadow $N left behind."
+
+msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
+msgstr "Holds for one turn less than Trap. If the foe breaks free, your shadow takes the blow and you can still act ({mana} Arcane Power, {sen} Spirit)."
+
+msgid "独坐"
+msgstr "Sitting Alone"
+
+msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。"
+msgstr "Juechenzi meditates in the west hall. On two cushions next door, Xie Zhaowei wants you to hide two shadows in one."
+
+msgid "你已离开绝尘派，不必再去守阵了。"
+msgstr "You have left the Dustless School. You need no longer guard the array."
+
+msgid "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。"
+msgstr "Sit on the cushions at the south end of the east chamber at night. By day, you can wait there for nightfall."
+
+msgid "月光与珠光各照一道影子。她教你先分清光从哪儿来。"
+msgstr "The moon and the pearl each cast a shadow. First she teaches you to tell where the light comes from."
+
+msgid "再等一夜，在蒲团边摆阵钱，去掉多余的那道光。"
+msgstr "Wait another night, then place the coin by the cushions to block the extra light."
+
+msgid "铜钱挡住了南来的月光，西厅的珠光还在。"
+msgstr "The coin cuts off the moonlight from the south. The pearl still shines in the west hall."
+
+msgid "再在蒲团入座，顺着留下的光调整坐向。"
+msgstr "Sit again and arrange the cushions along the remaining beam of light."
+
+msgid "石壁上只剩一道影子。"
+msgstr "Only one shadow remains on the stone wall."
+
+msgid "回到蒲团边，回答谢照微。若留阵到天明，还要再入座听师父问话。"
+msgstr "Return to the cushions and answer Xie Zhaowei. If you keep the array until dawn, sit again to hear your master's question."
+
+msgid "你学会了在阵中留下自己的影子。"
+msgstr "You have learned to leave your shadow in the array."
+
+msgid "在青石村的石室里跟谢照微学会奇门遁甲「留形」"
+msgstr "Learned Afterimage, a Qimen Dunjia spell, from Xie Zhaowei in the stone chamber at Bluestone Village"
+
+msgid "入座"
+msgstr "Sit"
+
+msgid "谢照微解下红线穿着的铜钱，放在你手边，字朝上。\n"
+msgstr "Xie Zhaowei unties the coin on its red thread and lays it by your hand, inscription up.\n"
+
+msgid "你将那枚铜钱搁回罗盘。谢照微用指尖将它翻了个面，又翻了回来。\n"
+msgstr "You lay the coin back on the compass. Xie Zhaowei flips it over with a fingertip, then flips it back.\n"
+
+msgid "字朝上，是我在等你。那你等我的时候呢？"
+msgstr "Inscription up means I'm waiting for you. What if you're waiting for me?"
+
+msgid "你把铜钱……"
+msgstr "You take the coin and..."
+
+msgid "也放成字朝上。"
+msgstr "Leave it inscription up as well."
+
+msgid "那可好，往后谁也不必多等。"
+msgstr "Good. Neither of us will have long to wait."
+
+msgid "轻轻合在她掌心。"
+msgstr "Gently fold her hand around it."
+
+msgid "她没再问，手也没有松开。\n"
+msgstr "She asks no more questions. Nor does she let go.\n"
+
+msgid "你在蒲团上独坐片刻。石壁上那道影子，比你迟了一息才起身。\n"
+msgstr "You sit alone for a while. The shadow on the wall rises a breath after you do.\n"
+
+msgid "天还没亮，且等师父早课。\n"
+msgstr "It's still dark. Wait for the master's morning prayers.\n"
+
+msgid "天刚泛白，西厅传来绝尘子的声音。「照微。」\n"
+msgstr "At first light, Juechenzi's voice carries from the west hall. \"Zhaowei.\"\n"
+
+msgid "她把两人共坐的蒲团往墙角踢了踢。另一个蒲团上，连道坐痕也没有。\n"
+msgstr "She nudges the cushion you shared into a corner. The other bears no trace of anyone sitting on it.\n"
+
+msgid "弟子在。"
+msgstr "Yes, Master."
+
+msgid "「昨夜阵中有异动。」\n"
+msgstr "\"Something stirred in the array last night.\"\n"
+
+msgid "弟子在试阵。"
+msgstr "I was testing it, Master."
+
+msgid "「一个人？」\n"
+msgstr "\"Alone?\"\n"
+
+msgid "一个人。"
+msgstr "Alone."
+
+msgid "门外的脚步停了。她的手还在你掌心，铜钱却沿着蒲团滚了半圈。墙上，那道影子正从肩头分开。\n"
+msgstr "The footsteps outside stop. Her hand is still in yours, but the coin has rolled halfway round the cushion. On the wall, a second shoulder begins to emerge.\n"
+
+msgid "阵眼松了。"
+msgstr "The heart of the array is slipping."
+
+msgid "屏息不语。"
+msgstr "Hold your breath and say nothing."
+
+msgid "谢照微用足尖按住铜钱。过了许久，门外才传来一声「嗯」。\n"
+msgstr "Xie Zhaowei pins the coin with her toe. A long silence, then a low \"Mm\" comes from outside.\n"
+
+msgid "你倒真能坐得住。今夜，我还在这儿。"
+msgstr "You really can sit still. I'll be here again tonight."
+
+msgid "起身撤阵。"
+msgstr "Stand and release the array."
+
+msgid "两道影子分开了。你朝西厅一揖。门外的人只说了句「收好阵钱」。\n"
+msgstr "The shadows part. You bow towards the west hall. All you hear from outside is \"Keep that coin safe.\"\n"
+
+msgid "好。往后你来，咱们只谈阵法。"
+msgstr "Very well. When you come again, we'll speak only of arrays."
+
+msgid "替她按住阵眼。"
+msgstr "Hold the array steady for her."
+
+msgid "你用两指按住铜钱。她的指尖落在你手背上，墙上那人连衣袖也没动。\n"
+msgstr "You pin the coin with two fingers. Her fingertips come to rest on your hand. On the wall, not even a sleeve stirs.\n"
+
+msgid "「嗯。那你慢慢试。」脚步声渐渐远了。\n"
+msgstr "\"Mm. Take your time, then.\" His footsteps fade.\n"
+
+msgid "昨夜教你的东西，倒是学得快。"
+msgstr "That was quick work, learning last night's lesson."
+
+msgid "那枚铜钱，字朝上的时候，你就来。"
+msgstr "When you see that coin inscription up, come to me."
+
+msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"
+msgstr "You learned Afterimage. Equip Qimen Dunjia to cast it in combat. It holds for one turn less than Trap, but you lose no time if the foe breaks free.\n"
+
+msgid "西厅无人应声。等师父和师姐都回到石室，再来听问。\n"
+msgstr "Silence in the west hall. Come back when your master and Senior Sister are both here.\n"
+
+msgid "在蒲团上等到入夜吗？"
+msgstr "Wait on the cushion until nightfall?"
+
+msgid "谢照微把掌心贴向石壁。你退了半步，壁上却还有一个你。\n"
+msgstr "Xie Zhaowei holds her palm to the wall. You step back half a pace. Another you stays on the stone.\n"
+
+msgid "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。"
+msgstr "Afterimage. Your shadow guards the heart of the array. It holds your foe one turn less, but if they break free, it takes the blow for you."
+
+msgid "现在，师父就算站在门外，也只能看见我一个人。"
+msgstr "Now the master could stand right outside and see only me."
+
+msgid "她把撤阵的铜钱递给你，却没松手。"
+msgstr "She offers you the coin that will release the array, but keeps hold of it."
+
+msgid "多谢师姐指点。"
+msgstr "Thank you for the lesson, Senior Sister."
+
+msgid "你接过铜钱，端端正正放回罗盘。她笑着向你还了一礼。\n"
+msgstr "You set the coin squarely back on the compass. She smiles and returns your bow.\n"
+
+msgid "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？"
+msgstr "You will learn Afterimage either way. This answer will shape your relationship. Are you sure?"
+
+msgid "若是我不撤阵呢？"
+msgstr "What if I leave the array in place?"
+
+msgid "那就陪我坐到天亮。"
+msgstr "Then sit with me till dawn."
+
+msgid "师姐原本就没打算撤阵吧？"
+msgstr "You never meant to end the spell, did you?"
+
+msgid "我算了一晚上，倒让你把我算进去了。"
+msgstr "All night I've been reckoning, and you're the one who's got my measure."
+
+msgid "她将铜钱放回原处，吹灭了灯。你们谁也没去坐另一个蒲团。\n"
+msgstr "She puts the coin back and blows out the lamp. Neither of you moves to the other cushion.\n"
+
+msgid "珠光由西向东，两个蒲团却一南一北。东壁上，两个人影并着肩。\n"
+msgstr "The pearl shines from west to east, but the cushions sit north and south. Two shadows stand shoulder to shoulder on the east wall.\n"
+
+msgid "怎么让影子重合？"
+msgstr "How will you bring the shadows together?"
+
+msgid "两个蒲团都往东移。"
+msgstr "Move both cushions east."
+
+msgid "一起挪，还是肩并肩。再坐一次。"
+msgstr "Move together and you're still side by side. Try sitting again."
+
+msgid "一西一东，顺着珠光坐。"
+msgstr "Sit east and west, along the beam."
+
+msgid "她向后一靠。两道影子从指尖到肩头合在一处。她示意你再坐近些。\n"
+msgstr "She leans back. Your shadows meet from fingertips to shoulders. She beckons you closer still.\n"
+
+msgid "谢照微背身并指，蘸着溪水在墙上画了道弧。影子一深一浅，各走各的。\n"
+msgstr "Xie Zhaowei turns away, dips two fingers in stream water and draws an arc on the wall. Two shadows, one dark, one pale, go their separate ways.\n"
+
+msgid "西厅的夜明珠整夜不动，密门下的月光却要走。留一道稳的，才坐得住。"
+msgstr "The pearl in the west hall stays put all night. Moonlight under the secret door moves. Keep the steady light if you want to sit still."
+
+msgid "将阵钱压在哪一道光上？"
+msgstr "Which light will you block with the coin?"
+
+msgid "西边，遮住珠光。"
+msgstr "West, the pearl."
+
+msgid "只剩月影。没过一会儿，它就从阵钱旁溜走了。\n"
+msgstr "Only the moon's shadow is left. Soon it slips past the coin.\n"
+
+msgid "别急，再摆一回。"
+msgstr "No hurry. Place it again."
+
+msgid "南边，遮住月光。"
+msgstr "South, the moon."
+
+msgid "铜钱正好掩住月光。西厅透来的珠光把你们的影子送上东壁。该挪蒲团了。\n"
+msgstr "The coin cuts off the moonlight. Light from the west hall throws your shadows on the east wall. Time to move the cushions.\n"
+
+msgid "两个蒲团都空着。南边的密门旁传来一声轻响，像铜盘磕在石头上。\n"
+msgstr "Both cushions are empty. A faint clink by the secret door to the south, like brass against stone.\n"
+
+msgid "溪水声忽然停了。"
+msgstr "The splashing stops."
+
+msgid "在蒲团上等。"
+msgstr "Wait on a cushion."
+
+msgid "坐得这样端正，我倒不好意思让你挪了。"
+msgstr "Sitting up so straight! I almost hate to ask you to move."
+
+msgid "推门去迎她。"
+msgstr "Open the door to meet her."
+
+msgid "你伸手去推，门恰好从另一边开了。她拢着湿发，罗盘边沿还淌着水。\n"
+msgstr "As you reach out, the door opens from the other side. She gathers her wet hair. Water still drips from the rim of her compass.\n"
+
+msgid "我以为你会坐在里面等。看来我也有算错的时候。"
+msgstr "I thought you'd sit and wait inside. Even I miscalculate sometimes."
+
+msgid "轻声唤她。"
+msgstr "Call softly to her."
+
+msgid "再响些，师父也要应你了。"
+msgstr "Any louder and the master will answer too."
+
+msgid "你看，我只举起一只手。"
+msgstr "Look, I'm raising just one hand."
+
+msgid "南边月光，西边珠光。壁上竟有两只手。你跟着她辨了一夜的光，直到天明。\n"
+msgstr "Moonlight from the south, pearl light from the west. Two hands appear on the wall. You study the light with her until dawn.\n"
+
+msgid "师姐不在，阵摆不起来。\n"
+msgstr "Senior Sister is away. You cannot set the array.\n"
+
+msgid "石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许可以问问谢照微「阵眼」。\n"
+msgstr "Two rush cushions lie at the south end of the stone chamber. A coin has left a round imprint. Perhaps you could ask Xie Zhaowei about the \"heart of the array\".\n"
+
+msgid "谢照微"
+msgstr "Xie Zhaowei"
+
+msgid "绝尘派第二代弟子"
+msgstr "Second-generation disciple of the Dustless School"
+
+msgid "谢照微低挽着发髻，青玉簪下露出几丝银发。月白道袍镶着黛青宽边，腰间垂着一枚红线穿的铜钱。她拨了半圈罗盘，抬眼看你，眼尾先有了笑意。\n"
+msgstr "Silver threads show beneath the jade pin in Xie Zhaowei's low bun. Deep teal borders edge her moon-white robes. A coin hangs at her waist on red thread. She turns her compass halfway round and looks up, a smile starting at the corners of her eyes.\n"
+
+msgid "要试阵，坐下来就好。砸坏了师父的石室，你我可赔不起。"
+msgstr "To test the array, just sit down. Neither of us could afford to repair the master's stone chamber."
+
+msgid "谢照微与你错身而过，向你端端正正行了一礼。你掌心却多了枚铜钱，字朝上，红线还带着她手心的温度。\n"
+msgstr "Xie Zhaowei bows formally as she passes. A coin rests in your palm, inscription up. Its red thread still carries the warmth of her hand.\n"
+
+msgid "两个蒲团，昨晚我明明只坐了一个，怎么两个都有影子？你若想通了，来问我「阵眼」。"
+msgstr "Two cushions. I only sat on one last night, so why did both cast shadows? When you've a notion, ask me about the heart of the array."
+
+msgid "阵眼"
+msgstr "Heart of the array"
+
+msgid "你已出了师门，阵眼就由我一个人守吧。"
+msgstr "You've left the school. I'll guard the array alone."
+
+msgid "本门弟子成年后，亲自走出八卦阵，奇门遁甲学到四十五级，再来找我试阵。"
+msgstr "Come test the array once you're an adult disciple of our school, have found your own way out of the Eight Trigrams Array and reached level 45 in Qimen Dunjia."
+
+msgid "铜钱字朝上，便是我在等你。还是老地方，入夜来。"
+msgstr "Inscription up means I'm waiting for you. Our usual place, after dark."
+
+msgid "留形只能骗过人一时。那一刻，够你抽身了。"
+msgstr "Afterimage buys you just a moment. A moment is enough to slip away."
+
+msgid "天亮了。师父在外头，快回蒲团边。"
+msgstr "It's light. The master's outside. Back to the cushions, quick."
+
+msgid "这回轮到你了。入夜到蒲团边，想好了再答我。"
+msgstr "Your turn now. Come to the cushions at night. Think before you answer."
+
+msgid "再等一夜。记住，珠光从西来，月光从南来。"
+msgstr "One more night. Remember, the pearl shines from the west, the moon from the south."
+
+msgid "夜里到南边的蒲团入座，别惊动西厅的师父。"
+msgstr "Sit on the cushions to the south after dark. Don't disturb the master in the west hall."
+
+msgid "将罗盘搁在两个蒲团之间，拿指尖敲了敲空着的那个。"
+msgstr "sets her compass between the cushions and taps the empty one with a fingertip."
+
+msgid "师父的阵你走出来了。你猜，阵里最难藏住的是什么？"
+msgstr "You found your way out of the master's array. What do you think is hardest to hide in one?"
+
+msgid "另一个人。今夜到这儿来，我教你藏。"
+msgstr "Another person. Come here tonight and I'll teach you how."
+
+msgid "我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"
+msgstr "I read the lay of the land for people at sixteen. After my husband died, I came to Bluestone Village with this compass and took a master. Nineteen years on, Liaochen still has to call me Junior Sister."
+
+msgid "罗盘"
+msgstr "Compass"
+
+msgid "针尖指出的是南。往哪儿走，得你自己拿主意。"
+msgstr "The needle points south. Which way you go is up to you."
+
+msgid "谢照微赤足立在蒲团旁，一手拢起湿发，一手垂着铜罗盘。浅青薄绢系在左胯，发梢的水滴落在盘上。你瞧见她眼下那颗小痣，才发现她也一直瞧着你。\n"
+msgstr "Xie Zhaowei stands barefoot by the cushions, one hand gathering her wet hair, the other holding a brass compass at her side. Pale green silk is knotted at her left hip. Water drips from her hair onto the dial. As you notice the tiny mole below her eye, you realize she's been watching you too.\n"
+
+msgid "谢照微背身并起两指，在空中慢慢画了个圆。她一转腰，长发和浅青绢角便跟着荡开。指尖还差一寸才合拢，她却偏过头来，似笑非笑地等你接手。\n"
+msgstr "With her back to you, Xie Zhaowei slowly traces a circle in the air with two fingers. Her hair and a corner of pale silk swing with the turn of her waist. An inch short of closing the circle, she turns her head with a hint of a smile and waits for you to take over.\n"
+
+msgid "阵里最难藏住的是什么？"
+msgstr "What's hardest to hide in an array?"
+
+msgid "身形。"
+msgstr "Your body."
+
+msgid "隔一扇石门，我就瞧不见你了。"
+msgstr "One stone door between us and I can't see you."
+
+msgid "声音。"
+msgstr "Sound."
+
+msgid "溪水一响，连脚步声也听不见。"
+msgstr "Once the stream starts splashing, I can't even hear your steps."
+
+msgid "气息。"
+msgstr "Your breath."
+
+msgid "调息这门功课，师父早教过你了。"
+msgstr "The master taught you how to control that long ago."
+
+msgid "想好了，去南边的蒲团上坐下，答我。"
+msgstr "When you've thought it over, sit on the cushions to the south and tell me."
 
 msgid "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
 msgstr " (rests along the way: {rests}; {time} in all; your school provided the meals)"

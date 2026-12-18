@@ -1,6 +1,72 @@
 {
 	"npcs": [
 		{
+			"id": "native.npc.xie_zhaowei",
+			"legacy_source": "native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。",
+			"name": "谢照微",
+			"aliases": ["xie zhaowei", "zhaowei", "谢师姐"],
+			"gender": "女性",
+			"age": 51,
+			"title": "绝尘派第二代弟子",
+			"long": "谢照微低挽着发髻，青玉簪下露出几丝银发。月白道袍镶着黛青宽边，腰间垂着一枚红线穿的铜钱。她拨了半圈罗盘，抬眼看你，眼尾先有了笑意。\n",
+			"attributes": {"str": 26, "int": 30, "con": 29, "cor": 26, "spi": 30, "cps": 31, "per": 27},
+			"resources": {"force": 1600, "max_force": 1600},
+			"combat_exp": 820000,
+			"force_factor": 20,
+			"skills": {
+				"force": 100,
+				"juechen-force": 100,
+				"dodge": 90,
+				"parry": 90,
+				"unarmed": 80,
+				"literate": 100,
+				"spells": 110,
+				"tao-mystery": 110,
+				"magic-array": 100
+			},
+			"skill_map": {"force": "juechen-force", "spells": "magic-array"},
+			"attitude": "peaceful",
+			"always_kept": true,
+			"fight_deferred": "要试阵，坐下来就好。砸坏了师父的石室，你我可赔不起。",
+			"class": "taoist",
+			"greeting": {
+				"rules": [
+					{
+						"mark": "与谢照微约了独坐",
+						"not_mark": "谢照微留了阵钱",
+						"when": {"all": [{"cond": "juechen.duzuo"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"steps": [{"line": "谢照微与你错身而过，向你端端正正行了一礼。你掌心却多了枚铜钱，字朝上，红线还带着她手心的温度。\n"}, {"mark": "谢照微留了阵钱"}]
+					},
+					{
+						"not_mark": "谢照微指过蒲团",
+						"when": {"all": [{"cond": "juechen.duzuo"}, {"not": {"mark": "谢照微约了试阵"}}]},
+						"steps": [{"say": "两个蒲团，昨晚我明明只坐了一个，怎么两个都有影子？你若想通了，来问我「阵眼」。"}, {"mark": "谢照微指过蒲团"}]
+					}
+				]
+			},
+			"inquiry": {
+				"阵眼": {
+					"rules": [
+						{"asker_marks": ["错过了独坐"], "say": "你已出了师门，阵眼就由我一个人守吧。"},
+						{"asker_when": {"not": {"cond": "juechen.duzuo"}}, "say": "本门弟子成年后，亲自走出八卦阵，奇门遁甲学到四十五级，再来找我试阵。"},
+						{"asker_marks": ["与谢照微约了独坐"], "say": "铜钱字朝上，便是我在等你。还是老地方，入夜来。"},
+						{"asker_marks": ["学了留形"], "say": "留形只能骗过人一时。那一刻，够你抽身了。"},
+						{"asker_marks": ["独坐未曾撤阵"], "say": "天亮了。师父在外头，快回蒲团边。"},
+						{"asker_marks": ["两道影子合一"], "say": "这回轮到你了。入夜到蒲团边，想好了再答我。"},
+						{"asker_marks": ["见过蒲团双影"], "say": "再等一夜。记住，珠光从西来，月光从南来。"},
+						{"asker_marks": ["谢照微约了试阵"], "say": "夜里到南边的蒲团入座，别惊动西厅的师父。"},
+						{
+							"asker_when": {"cond": "juechen.duzuo"},
+							"mark_asker": "谢照微约了试阵",
+							"lines": [{"emote": "将罗盘搁在两个蒲团之间，拿指尖敲了敲空着的那个。"}, {"say": "师父的阵你走出来了。你猜，阵里最难藏住的是什么？"}, {"say": "想好了，去南边的蒲团上坐下，答我。"}]
+						}
+					]
+				},
+				"师姐": ["我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"],
+				"罗盘": ["针尖指出的是南。往哪儿走，得你自己拿主意。"]
+			}
+		},
+		{
 			"id": "native.npc.pei_lingyi",
 			"legacy_source": "native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。",
 			"name": "裴令仪",

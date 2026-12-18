@@ -1,6 +1,6 @@
 extends Node2D
 
-## 江山武学卷. The paper and hills are recorded by the panels only when resized.
+## 江山武学卷. The paper and sword sketch are recorded by the panels only when resized.
 ## This layer above the controls draws the rods, and the cover while they unroll.
 const Ink := preload("res://ui/common/new_game_ink.gd")
 const Paper := preload("res://ui/common/settings_book_art.gd")
@@ -96,7 +96,7 @@ static func _paper(c: PanelContainer, card: bool) -> void:
 	for i: int in int(w * h / 90):
 		c.draw_rect(Rect2(rng.randi_range(0, int(w) - 4), rng.randi_range(0, int(h) - 2), rng.randi_range(1, 4), 1), Color("804b1f18"))
 	if not card:
-		_hills(c, w, h)
+		_sword_study(c, w, h)
 		c.draw_rect(Rect2(0, 5, w, h - 10), Color("a97947"), false, 1)
 	else:
 		c.draw_rect(rect.grow(-5), Color("9f713e"), false, 1)
@@ -139,32 +139,55 @@ static func _seal(label: Label) -> void:
 	label.draw_set_transform(Vector2.ZERO)
 
 
-static func _hills(c: Control, w: float, h: float) -> void:
-	var shades: Array[Color] = [Color("ccb992"), Color("a2ab90"), Color("709185"), Color("416760"), Color("294a42")]
-	for y: int in range(-32, 33, 2):
-		var span: float = floorf(sqrt(1090 - y * y) / 2) * 2
-		c.draw_rect(Rect2(w - 129 - span, h - 132 + y, span * 2, 2), Color("c55332"))
-	for j: int in 12:
-		c.draw_rect(Rect2(w - 240 + j * 27 % 147, h - 147 + j * 17 % 42, 30 + j * 4, 2 + j % 3), Color("fae9cb95"))
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.009
-	for k: int in shades.size():
-		noise.seed = 63 + k * 8
-		for x: int in range(10, int(w) - 3, 3):
-			var strength: float = smoothstep(w * 0.39, w * 0.98, x)
-			var high: float = (48 + strength * 92) * (1 - k * 0.18) * (0.89 + noise.get_noise_1d(x) * 0.55 + sin(x * 0.029 + k * 4) * 0.17)
-			var top: float = h - floorf(high / 2) * 2 - 6
-			c.draw_rect(Rect2(x, top, 3, h - 6 - top), shades[k])
-			if k >= 2 and (x * 37 + int(top) * 13) % 29 < 5:
-				for n: int in 5:
-					c.draw_rect(Rect2(x - n, top - 9 + n * 2, n * 2 + 1, 2), shades[k])
-		if k < 4:
-			Ink.grad(c, Rect2(11, h - 90 + k * 16, w - 15, 74 - k * 16), Color("ffe9bc00"), Color("fff2d29c"), true)
-	for i: int in 3:
-		var bird := Vector2(w - 258 + i * 24, h - 118 + sin(i * 4.0) * 11)
-		for side: int in [-1, 1]:
-			for j: int in 4:
-				c.draw_rect(Rect2(bird + Vector2(j * side * 2, -j), Vector2(3, 2)), Color("6e6347"))
+## A sword form sketched in the margin. Keep only a light watermark on short pages
+## where the list of skills may reach the foot of the scroll.
+static func _sword_study(c: Control, w: float, h: float) -> void:
+	var ratio := minf(1.12, minf(w / 430.0, h / 400.0))
+	var density := lerpf(0.09, 0.76, smoothstep(450, 600, h))
+	var deep := Color("254441", density)
+	var wash := Color("446257", density * 0.55)
+	var silk := Color("ad3925", density)
+	c.draw_set_transform(Vector2(w - 215 * ratio - 30, h - 90 * ratio - 24), 0.0, Vector2.ONE * ratio)
+	# The tip of the blade carries through into a dry arc with fine split bristles.
+	for strand: int in 10:
+		var path := PackedVector2Array()
+		for i: int in 44:
+			var t := i / 43.0
+			var radius := 1.0 + (strand - 5) * 0.011 * sin(PI * t)
+			var a := lerpf(-2.96 + strand * 0.06, -0.41 - strand * 0.018, t)
+			path.append(Vector2(cos(a) * 184, sin(a) * 105) * radius + Vector2(-8, 21 + sin(i * 1.8 + strand) * 0.6))
+		c.draw_polyline(path, Color(wash, density * 0.32), 1.3 if strand < 7 else 0.7, true)
+	for i: int in 22:
+		var dust := Vector2(-163 + (i * 37) % 145, 48 + sin(i * 1.7) * 14)
+		c.draw_line(dust, dust + Vector2(15 + i % 7 * 11, -3), wash, 1.0 + i % 3)
+	# A low lunge, back foot trailing and both sleeves caught in the turn.
+	_mark(c, [-24,11, 10,6, -48,48, -117,62, -128,59, -83,42], deep)
+	_mark(c, [1,4, 57,10, 52,48, 71,56, 37,57, 34,29, 4,29], deep)
+	_mark(c, [-10,-10, 14,1, -17,37, -61,38, -105,22, -57,22, -96,12, -41,10], wash)
+	_mark(c, [-15,-7, 8,-13, 42,25, 23,36, -3,19, -36,32, -74,19, -44,17], deep)
+	_mark(c, [-5,-30, -39,-19, -80,-31, -61,-9, -77,-3, -35,2, 4,-12], deep)
+	_mark(c, [-14,-22, 6,-38, 37,-32, 19,-10, 8,7, -16,1], deep)
+	_mark(c, [20,-34, 58,-24, 95,-27, 90,-19, 67,-15, 49,2, 32,-8], deep)
+	_mark(c, [-14,-20, -6,-26, 0,-7, 17,-18, 9,-4, -8,-1], Color("eed9ad", density * 0.7))
+	c.draw_circle(Vector2(19,-45), 10, deep)
+	c.draw_circle(Vector2(11,-55), 5, deep)
+	_mark(c, [25,-49, 31,-42, 27,-42, 26,-37, 19,-38], deep)
+	_mark(c, [12,-47, -5,-42, -43,-55, -21,-43, -54,-46, -14,-36, 5,-39], wash)
+	_mark(c, [15,-37, -7,-34, -36,-44, -69,-39, -47,-40, -21,-32, -3,-31], silk)
+	_mark(c, [-15,-4, 15,-8, 14,-4, -22,3, -54,2], silk)
+	c.draw_line(Vector2(82,-22), Vector2(113,-26), deep, 4)
+	c.draw_line(Vector2(101,-34), Vector2(104,-16), deep, 4)
+	_mark(c, [104,-28, 206,-38, 194,-34, 104,-24], deep)
+	c.draw_line(Vector2(86,-21), Vector2(65,-4), silk, 2)
+	c.draw_line(Vector2(65,-4), Vector2(40,4), silk, 3)
+	c.draw_set_transform(Vector2.ZERO)
+
+
+static func _mark(c: Control, coords: Array[int], tint: Color) -> void:
+	var points := PackedVector2Array()
+	for i: int in range(0, coords.size(), 2):
+		points.append(Vector2(coords[i], coords[i + 1]))
+	c.draw_colored_polygon(points, tint)
 
 
 static func heading(label: Label, px: int) -> void:

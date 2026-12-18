@@ -119,6 +119,7 @@ func build(owner_ui: SharedGameplayUI) -> void:
 	ui.player_name.clip_text = true
 	ui.player_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	ui.player_name.add_theme_color_override("font_color", HudArt.LIGHT)
+	ui.player_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ui.player_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	header.add_child(ui.player_name)
 	var view_side := VoxelViewSideButton.new()
@@ -348,8 +349,6 @@ func build(owner_ui: SharedGameplayUI) -> void:
 
 
 func refresh_card_type() -> void:
-	ui.player_name.add_theme_font_override("font", GameTheme.brush_font())
-	ui.player_name.add_theme_font_size_override("font_size", GameTheme.brush_size(25))
 	# Keep the actual numbers intact. Longer captions (Essência, Espíritu) yield first.
 	for label: Label in _captions:
 		label.add_theme_font_size_override("font_size", HudArt.Book.fitted(tr(label.text), 60, GameTheme.BODY_SIZE))

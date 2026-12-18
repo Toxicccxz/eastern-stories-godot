@@ -1066,6 +1066,7 @@ func _build() -> void:
 	add_child(nameplates)
 	move_titles = BattleMoveTitles.new()
 	move_titles.name = "MoveTitles"
+	move_titles.stage_band = _stage_band
 	add_child(move_titles)
 	cut_in = BattleCutIn.new()
 	cut_in.name = "CutIn"

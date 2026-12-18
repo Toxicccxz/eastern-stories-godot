@@ -319,6 +319,14 @@ func slabs(cell: Vector2i, cells: Dictionary[Vector2i,String], painted: Dictiona
 			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 				if cells.get(at + side * 16, "") == "water":
 					_water_rail(at, side, cells, style["waterside_rail"])
+	# A jointed run of dressed stone down each side of a processional way.
+	if style.has("stone_ribbon"):
+		for at: Vector2i in stretch:
+			for side: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT]:
+				if not stretch.has(at+side*16) and stretch.has(at-side*16):
+					_border_stone(at,side.x,style["stone_ribbon"])
+					painted[at] = true
+					break
 	# Reserve the narrow drip course before the larger flags span its cells.
 	if style.get("drain",[]).size()>=4:
 		for at: Vector2i in stretch:
@@ -409,6 +417,23 @@ func _flag(start: Vector2i, stretch: Dictionary[Vector2i,bool], painted: Diction
 	if foliage != null and rng.randf()<float(style.get("tufts",0.10)):
 		# Grass in a joint, at a corner where feet seldom go.
 		foliage.plant(p+Vector3(-stone.x*0.5,0.03,stone.z*0.5),0,rng.randf_range(0.19,0.36),rng.randf()*TAU)
+
+## The recessed meander is only a few pixels wide at walking distance.
+func _border_stone(cell: Vector2i, side: int, colors: Array) -> void:
+	var seed_at := Shapes.place_seed(cell.x,cell.y)
+	var centre := _point(cell)+Vector3.UP*(0.042+0.005*(seed_at%4))
+	var grey := Color(String(colors[0])).darkened(0.027*(seed_at%4))
+	shapes.box(parent,centre-Vector3.UP*0.052,Vector3(0.49,0.104,0.491),grey.to_html(false))
+	var inner := centre-Vector3.RIGHT*side*0.194
+	shapes.box(parent,inner,Vector3(0.052,0.023,0.484),colors[1])
+	if seed_at%9==0:
+		return
+	var line := String(colors[2] if seed_at%3 else colors[1])
+	for n: int in 2:
+		var turn := 2*n-1
+		var p := centre+Vector3(side*0.036,0.0,0)
+		shapes.box(parent,p+Vector3(side*turn*0.11,0,turn*0.055),Vector3(0.044,0.019,0.35),line)
+		shapes.box(parent,p+Vector3(-side*turn*0.034,0,turn*0.142),Vector3(0.24,0.02,0.044),line)
 
 ## Stone covers at the drip line. A dark slit under the worn lips opens out
 ## into a grate every few stones. Derive the run from the walls at either side.

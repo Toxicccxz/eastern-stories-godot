@@ -444,6 +444,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 				for edge: float in [-1.0,1.0]:
 					s.box(root,Vector3(0,y+edge*(tall/2-0.05),0.075),Vector3(w-0.12,0.035,0.02),String(data["letters"]))
 		"old_gate": _old_gate(w,data)
+		"studded_gateway": _studded_gateway(w,d,data)
 		"window_sill": _window_sill(w)
 		"stone_lion": _stone_lion(data)
 		"drum": _drum(w,d,data)
@@ -870,6 +871,136 @@ func _window_sill(w: float) -> void:
 	for leaf: float in [-1.0,1.0]:
 		s.tilted_box(root,Vector3(leaf*w*0.25,0.5,0.34),Vector3(w*0.44,0.05,0.5),"6e5038",Vector3(-0.2,0,0))
 
+## Two cells thick. Face each half of the wall towards its own eave, even at
+## the returns. Cut sections stop at the dark plinth and its weathered cap.
+static func glazed_wall(drawer: Shapes, into: Node3D, p: Vector3, height: float, look: Dictionary, cells: Dictionary[Vector2i, String]) -> void:
+	var cell := Vector2i(Vector2(p.x,p.z)*VoxelMapGeometry.UNIT)
+	var tag := Shapes.place_seed(cell.x,cell.y,0,7)
+	var foot := Color(String(look.get("foot","777471")))
+	var plinth := foot.darkened(0.08*float(tag%3)).to_html(false)
+	var h := minf(height,0.36)
+	drawer.box(into,p+Vector3.UP*(h*0.375),Vector3(0.55,h*0.75,0.55),plinth)
+	drawer.box(into,p+Vector3.UP*(h*0.875),Vector3(0.574,h*0.25,0.574),foot.lightened(0.12).to_html(false))
+	if height<=1.0:
+		return
+	var along := floori(p.x*2)
+	var across := floori(p.z*2)
+	var yaw := 0.0
+	if cells.get(cell+Vector2i(0,16),"")=="wall":
+		if cells.get(cell-Vector2i(0,16),"")!="wall":
+			yaw = PI
+		else:
+			along = floori(p.z*2)
+			across = floori(p.x*2)
+			yaw = PI/2 if cells.get(cell+Vector2i(16,0),"")!="wall" else -PI/2
+	var saved := drawer.frame
+	drawer.frame = saved*Transform3D(Basis(Vector3.UP,yaw),p)
+	# Tint and damage follow larger areas of plaster. Sparse, stepped patches
+	# expose short courses of brick, with the salt bloom climbing from below.
+	var tones: Array = look.get("colors",["a8362a","a7392b","9c3226"])
+	var patch := Shapes.place_seed(floori(along/4.0),across,3)
+	var paint := String(tones[patch%tones.size()])
+	drawer.box(into,Vector3(0,(height+h)*0.5,0),Vector3(0.5,height-h,0.5),paint)
+	var salt := Color(String(look.get("alkali","d7bf9c")))
+	var band := 0.06+0.052*(patch%6)+0.028*(tag%4)
+	drawer.box(into,Vector3(0,h+band*0.5,0.256),Vector3(0.5,band,0.022),Color(paint).lerp(salt,0.45).to_html(false))
+	if tag%5!=0:
+		var scale := band*(0.5+0.09*(tag%7))
+		drawer.box(into,Vector3(0.036*(tag%5-2),h+scale*0.5,0.268),Vector3(0.18+0.045*(tag%4),scale,0.018),salt.to_html(false))
+	if patch%5==1 and tag%6!=0:
+		var start := 0.58+0.16*((patch>>4)%8)
+		var brick := Color(String(look.get("brick","78574b")))
+		var rows := 2+(tag>>3)%4
+		for row: int in rows:
+			var left := 0.056*((tag>>row)%3)
+			var span := 0.49-left-0.054*((tag>>(row+4))%4)
+			drawer.box(into,Vector3(-0.24+left+span*0.5,start+row*0.135,0.263),Vector3(span,0.12,0.044),brick.darkened(0.12*((tag>>row)%3)).to_html(false))
+	# Projecting hollow rolls sit above the pan tiles. Dark soffit, muted
+	# copper undersides and the narrow ridge retain a distinct stepped edge.
+	var tile := Color(String(look.get("coping","b0862c")).get_slice(":",0))
+	var clay := tile.darkened(0.07*(tag%3)).to_html(false)+Shapes.GLAZED_CLAY
+	var lip := tile.lightened(0.08).to_html(false)+Shapes.GLAZED_CLAY
+	drawer.box(into,Vector3(0,height-0.19,0.25),Vector3(0.5,0.12,0.16),"70362b")
+	drawer.box(into,Vector3(0,height-0.07,0.08),Vector3(0.5,0.14,0.66),String(look.get("eave","47544c")))
+	drawer.box(into,Vector3(0,height+0.05,0.16),Vector3(0.5,0.11,0.82),clay)
+	drawer.box(into,Vector3(0,height+0.17,0.035),Vector3(0.5,0.13,0.57),clay)
+	drawer.box(into,Vector3(0,height+0.32,-0.16),Vector3(0.496,0.19,0.18),tile.darkened(0.08).to_html(false)+Shapes.GLAZED_CLAY)
+	for roll: float in [-0.125,0.125]:
+		drawer.box(into,Vector3(roll,height+0.14,0.46),Vector3(0.107,0.086,0.32),lip)
+		drawer.box(into,Vector3(roll,height+0.27,0.135),Vector3(0.11,0.09,0.42),lip)
+		drawer.box(into,Vector3(roll,height+0.06,0.607),Vector3(0.14,0.122,0.062),clay)
+	drawer.frame = saved
+
+## The passage spans the opening and one cell of jamb on either side. Both
+## leaves fold back against the wall, keeping their studs visible on the near
+## side of the court, where the lintel is cut away with the rest of the wall.
+func _studded_gateway(w: float, d: float, data: Dictionary) -> void:
+	var high := float(data.get("height",3.6))
+	var leaf := Color(String(data.get("leaf","403735")))
+	var rust := Color(String(data.get("studs","995432")))
+	var jamb := (w-0.5)*0.5
+	var wing := maxf(0.64,jamb-0.48)
+	var origin := Vector3.BACK*(d+0.5)
+	var saved := s.frame
+	s.frame = saved*Transform3D(Basis.IDENTITY,origin)
+	var lintel := Node3D.new()
+	root.add_child(lintel)
+	var geometry := root.get_parent() as VoxelMapGeometry
+	if geometry!=null:
+		var at := root.transform*origin
+		geometry.mounted_props.append({"node":lintel,"at":Vector2(at.x,at.z)*VoxelMapGeometry.UNIT})
+	var stud := rust.to_html(false)
+	var glint := rust.lightened(0.27).to_html(false)+":gloss"
+	var panel := leaf.to_html(false)
+	var stile := leaf.darkened(0.24).to_html(false)
+	var cols := maxi(3,roundi(wing/0.39))
+	var rows := maxi(4,roundi(high/0.45))
+	for side: float in [-1.0,1.0]:
+		var pivot := Vector3(side*jamb,0,0)
+		s.box(root,pivot+Vector3.UP*0.27,Vector3(0.74,0.54,1.35),"766f62")
+		s.box(root,pivot+Vector3.UP*0.595,Vector3(0.81,0.13,1.43),"ae9f87")
+		s.box(root,pivot+Vector3.UP*(high+0.64)*0.5,Vector3(0.56,high-0.64,1.24),"78251e")
+		s.box(root,pivot+Vector3.UP*(high-0.04),Vector3(0.64,0.105,1.32),"593328")
+		s.box(root,pivot+Vector3.UP*(high-0.102),Vector3(0.61,0.036,1.297),glint)
+		for y: float in [0.76,high-0.25]:
+			s.box(root,pivot+Vector3.UP*y,Vector3(0.58,0.116,1.28),"503a2b")
+			for x: float in [-0.182,0.182]:
+				s.box(root,pivot+Vector3(x,y,0),Vector3(0.062,0.061,1.324),glint)
+		for y: float in [0.96,high-0.51]:
+			var hinge := pivot+Vector3(side*0.315,y,-0.468)
+			s.box(root,hinge,Vector3(0.157,0.32,0.336),stud)
+			s.box(root,hinge,Vector3(0.169,0.063,0.359),glint)
+		var mid := pivot+Vector3(side*(0.30+wing*0.5),high*0.5,-0.46)
+		s.box(root,mid,Vector3(wing,high-0.16,0.245),panel)
+		for edge: float in [-1.0,1.0]:
+			s.box(root,mid+Vector3.RIGHT*edge*(wing*0.5-0.064),Vector3(0.128,high-0.14,0.28),stile)
+		for row: int in rows:
+			var y := ((row+0.5)/rows-0.5)*(high-0.23)
+			s.box(root,mid+Vector3.UP*y,Vector3(wing-0.22,0.095,0.26),stile)
+			for col: int in cols:
+				var pin := mid+Vector3(((col+0.5)/cols-0.5)*(wing-0.28),y,0)
+				s.box(root,pin,Vector3(0.145,0.143,0.308),stud)
+				s.box(root,pin+Vector3.UP*0.026,Vector3(0.084,0.067,0.352),glint)
+		# A chased, stepped boss on the free end, with a loose ring below.
+		var boss := mid+Vector3(side*(wing*0.5-0.4),0,0)
+		s.box(root,boss,Vector3(0.29,0.42,0.36),stile)
+		s.box(root,boss,Vector3(0.42,0.28,0.37),stud)
+		s.box(root,boss,Vector3(0.2,0.17,0.46),glint)
+		for x: float in [-0.096,0.096]:
+			s.box(root,boss+Vector3(x,-0.144,0),Vector3(0.054,0.23,0.445),stud)
+		s.box(root,boss-Vector3.UP*0.26,Vector3(0.206,0.06,0.44),glint)
+	s.box(lintel,Vector3.UP*(high+0.12),Vector3(w+0.16,0.25,1.3),"622420")
+	s.box(lintel,Vector3.UP*(high+0.31),Vector3(w+0.52,0.17,1.58),"425548")
+	for tier: int in 4:
+		s.box(lintel,Vector3.UP*(high+0.46+0.134*tier),Vector3(w+0.72-tier*0.14,0.14,1.86-tier*0.51),"96702f"+Shapes.GLAZED_CLAY)
+	var count := ceili((w+0.48)/0.25)
+	for i: int in count:
+		var x := ((i+0.5)/count-0.5)*(w+0.48)
+		for tier: int in 3:
+			s.box(lintel,Vector3(x,high+0.55+tier*0.134,0),Vector3(0.112,0.09,1.92-tier*0.51),"b78f45"+Shapes.GLAZED_CLAY)
+	s.frame = saved
+
+
 ## 大门 (lordhouse1.c: 一扇漆黑的大门; home.c's 木门): two old leaves in a frame, the paint worn at
 ## the height of a hand, iron studs (`studs`: false, plain boards) and ring pulls.
 func _old_gate(w: float, data: Dictionary) -> void:
@@ -950,6 +1081,9 @@ func _stone_lion(data: Dictionary) -> void:
 	var tones: Array = data.get("colors",[]).duplicate()
 	for missing: int in range(tones.size(),4):
 		tones.append(["8f8f86","b1b0a4","b8b7ab","9d9c90"][missing])
+	if data.has("patina"):
+		_bronze_guardian(tones,String(data["patina"]),data.get("mirror",false),data.get("cub",false))
+		return
 	var plinth: String = String(tones[0])
 	var body: String = String(tones[1])
 	var light: String = String(tones[2])
@@ -1005,6 +1139,83 @@ func _stone_lion(data: Dictionary) -> void:
 	# The ball under one forepaw; `mirror`: the other paw (the pair either side of a door).
 	s.box(root,Vector3(-0.24 if data.get("mirror",false) else 0.24,0.70,0.36),Vector3(0.24,0.20,0.24),dark)
 
+## A cast guardian. The high points of the forehead and nose are polished
+## bright by passing hands, the green patina survives between the curls.
+func _bronze_guardian(tones: Array, patina: String, mirror: bool, cub: bool) -> void:
+	var stone := Color(String(tones[0]))
+	var body := String(tones[1])
+	var rubbed := String(tones[2])+":gloss"
+	var dark := String(tones[3])
+	var brass := Color(body).lerp(Color(String(tones[2])),0.54).to_html(false)+":gloss"
+	var direction := -1.0 if mirror else 1.0
+	var edge := stone.darkened(0.29).to_html(false)
+	s.box(root,Vector3(0,0.09,0),Vector3(1.46,0.18,1.46),edge)
+	s.box(root,Vector3(0,0.21,0),Vector3(1.39,0.09,1.39),String(tones[0]))
+	s.box(root,Vector3(0,0.4,0),Vector3(1.18,0.32,1.18),edge)
+	s.box(root,Vector3(0,0.54,0),Vector3(1.31,0.11,1.31),String(tones[0]))
+	s.box(root,Vector3(0,0.64,0),Vector3(1.44,0.115,1.44),stone.lightened(0.13).to_html(false))
+	for i: int in 4:
+		var at := (i-1.5)*0.285
+		s.box(root,Vector3(at,0.4,0),Vector3(0.11,0.193,1.24),String(tones[0]))
+		s.box(root,Vector3(0,0.4,at),Vector3(1.24,0.193,0.11),String(tones[0]))
+	# Haunches, the raised paw on a pierced ball and the curled tail.
+	s.box(root,Vector3(0,1.23,-0.13),Vector3(0.71,0.95,0.72),body)
+	s.box(root,Vector3(0,1.56,0),Vector3(0.8,0.61,0.64),dark)
+	for side: float in [-1.0,1.0]:
+		var x := 0.31*side
+		s.box(root,Vector3(x,1.02,-0.26),Vector3(0.41,0.57,0.6),dark)
+		s.box(root,Vector3(x*1.19,1.17,-0.27),Vector3(0.32,0.39,0.44),body)
+		s.box(root,Vector3(x,0.797,-0.04),Vector3(0.43,0.19,0.54),patina)
+		var lift := 0.315 if side==direction else 0.0
+		if lift>0 and cub:
+			# A cub rolling over, little paws up against the guardian.
+			var back := Vector3(x,0.826,0.476)
+			s.box(root,back,Vector3(0.43,0.245,0.29),patina)
+			s.box(root,back+Vector3(direction*0.085,0.04,0.09),Vector3(0.26,0.23,0.18),body)
+			var face := back+Vector3(direction*0.174,0.061,0.112)
+			s.box(root,face,Vector3(0.277,0.24,0.23),dark)
+			for ear: int in [-1,1]:
+				s.box(root,face+Vector3(ear*0.118,0.114,0),Vector3(0.092,0.098,0.125),brass)
+				s.box(root,face+Vector3(ear*0.065,0.021,0.117),Vector3(0.034,0.037,0.03),rubbed)
+				s.box(root,back+Vector3(-direction*0.154,0.102,ear*0.088),Vector3(0.092,0.197,0.08),brass)
+			s.box(root,face+Vector3(0,-0.052,0.113),Vector3(0.116,0.089,0.08),body)
+		elif lift>0:
+			s.box(root,Vector3(x,0.854,0.427),Vector3(0.365,0.27,0.305),patina)
+			s.box(root,Vector3(x,0.854,0.427),Vector3(0.293,0.34,0.375),brass)
+			s.box(root,Vector3(x,0.854,0.427),Vector3(0.392,0.068,0.39),dark)
+		s.box(root,Vector3(x,1.26+lift*0.5,0.24),Vector3(0.25,0.81-lift,0.251),body)
+		s.box(root,Vector3(x,0.86+lift,0.362),Vector3(0.317,0.23,0.378),dark)
+		for toe: int in 3:
+			s.box(root,Vector3(x+(toe-1)*0.109,0.791+lift,0.54),Vector3(0.097,0.158,0.178),brass if toe==1 else body)
+	for i: int in 8:
+		s.box(root,Vector3(direction*(0.19+i*0.048),0.95+i*0.077,-0.512),Vector3(0.172,0.21,0.16),patina if i<4 else body)
+	s.box(root,Vector3(direction*0.495,1.565,-0.468),Vector3(0.255,0.236,0.231),brass)
+	var saved := s.frame
+	s.frame = saved*Transform3D(Basis(Vector3.UP,direction*0.16),Vector3(0,2.04,0.068))
+	s.box(root,Vector3(0,0,-0.13),Vector3(0.912,0.79,0.702),dark)
+	s.box(root,Vector3(0,0.04,0.153),Vector3(0.72,0.725,0.5),brass)
+	for band: int in 3:
+		for i: int in 12:
+			var theta := TAU*(i+0.38*band)/12.0
+			var rim := Vector3(cos(theta),sin(theta),0)
+			var centre := rim*(0.51-0.05*band)+Vector3(0,0,-0.366+0.263*band)
+			s.box(root,centre,Vector3(0.235,0.234,0.247),patina if (band+i)%4==1 else body)
+			s.box(root,centre+rim*0.109+Vector3.BACK*0.053,Vector3(0.126,0.121,0.149),brass if rim.y>0 else dark)
+	s.box(root,Vector3(0,0.315,0.259),Vector3(0.43,0.17,0.349),rubbed)
+	s.box(root,Vector3(0,-0.224,0.41),Vector3(0.416,0.177,0.285),"271e1b")
+	s.box(root,Vector3(0,-0.349,0.39),Vector3(0.43,0.116,0.298),brass)
+	for side: float in [-1.0,1.0]:
+		s.box(root,Vector3(side*0.411,0.36,0.025),Vector3(0.158,0.235,0.187),body)
+		s.box(root,Vector3(side*0.184,0.147,0.418),Vector3(0.19,0.15,0.099),dark)
+		s.box(root,Vector3(side*0.155,0.149,0.473),Vector3(0.084,0.072,0.051),"191a17")
+		s.box(root,Vector3(side*0.216,0.257,0.428),Vector3(0.24,0.094,0.14),rubbed)
+		s.box(root,Vector3(side*0.148,-0.056,0.441),Vector3(0.246,0.223,0.218),brass)
+		s.box(root,Vector3(side*0.151,-0.19,0.532),Vector3(0.068,0.112,0.061),rubbed)
+	s.box(root,Vector3(0,0.081,0.485),Vector3(0.158,0.11,0.161),rubbed)
+	s.box(root,Vector3(0,0.001,0.554),Vector3(0.207,0.1,0.115),dark)
+	s.box(root,Vector3(0,-0.485,0.347),Vector3(0.232,0.173,0.185),patina)
+	s.frame = saved
+
 ## 大皮鼓 (court1.c: 门口有一面大皮鼓, 让百姓击鼓申冤用的): a great drum on its stand, red body
 ## with brass studs, the hide pale, a mallet leaning on the frame.
 func _drum(w: float, d: float, data: Dictionary) -> void:
@@ -1055,6 +1266,9 @@ func _lamp_stand(data: Dictionary) -> void:
 ## gate.c: 门口挂著两串灯笼 — a red post with a string of lanterns down from its bracket
 ## (`count`), the lowest lit at night.
 func _lantern_post(data: Dictionary) -> void:
+	if data.has("finial"):
+		_court_lantern(data)
+		return
 	if data.has("ribbed"):
 		_paper_lamp(data,true)
 		return
@@ -1103,6 +1317,60 @@ func _lantern_post(data: Dictionary) -> void:
 		_set_lamp(root,0.3,1.0,4.0,0.3)
 	else:
 		_set_lamp(root,0.5,2.0,4.5,0.05)
+
+## A single faceted court light under a gilt finial. The paper is brighter
+## in the middle, the four pendant knots answer the wind at different times.
+func _court_lantern(data: Dictionary) -> void:
+	var high := float(data.get("height",3.35))
+	var gold := String(data["finial"])+":gloss"
+	var shade := Color(String(data.get("lamp","ffac53")))
+	var tassel := String(data.get("tassel","b9301f"))
+	var lacquer := "772920"
+	var rail := "50251d"
+	var cap := Vector3.UP*high
+	s.box(root,Vector3.UP*0.12,Vector3(0.788,0.24,0.788),"6b6258")
+	s.box(root,Vector3.UP*0.27,Vector3(0.68,0.1,0.68),"afa693")
+	s.box(root,Vector3.UP*0.448,Vector3(0.492,0.268,0.492),"74685e")
+	s.box(root,Vector3.UP*0.59,Vector3(0.575,0.102,0.575),"b5a993")
+	var housing := Node3D.new()
+	housing.set_meta("light_fixture",true)
+	root.add_child(housing)
+	s.box(housing,Vector3.UP*(high-0.75)*0.5,Vector3(0.184,high-0.75,0.184),lacquer)
+	for y: float in [0.714,0.85,high-1.33,high-1.205]:
+		s.box(housing,Vector3.UP*y,Vector3(0.231,0.064,0.231),gold)
+	for i: int in 3:
+		var w := 0.322+0.191*i
+		s.box(housing,cap-Vector3.UP*(1.166-i*0.093),Vector3(w,0.106,w),rail if i!=1 else gold)
+	for i: int in 7:
+		var tint := shade.lerp(Color("d75620"),absf(i-3)*0.21)
+		s.box(housing,cap-Vector3.UP*(0.875-0.10*i),Vector3(0.575,0.1,0.575),tint.to_html(false)+":glow")
+	for y: float in [0.967,0.193]:
+		s.box(housing,cap-Vector3.UP*y,Vector3(0.806,0.078,0.806),lacquer)
+		s.box(housing,cap-Vector3.UP*(y+0.043),Vector3(0.833,0.032,0.833),gold)
+	for x: float in [-1.0,1.0]:
+		for z: float in [-1.0,1.0]:
+			s.box(housing,cap+Vector3(x*0.292,-0.58,z*0.292),Vector3(0.064,0.745,0.064),rail)
+			var cord := Node3D.new()
+			cord.position = cap+Vector3(x*0.364,-1.02,z*0.364)
+			root.add_child(cord)
+			s.box(cord,Vector3.DOWN*0.072,Vector3(0.035,0.148,0.035),tassel)
+			s.box(cord,Vector3.DOWN*0.154,Vector3(0.082,0.082,0.082),gold)
+			for j: int in 3:
+				var length := 0.275-0.04*absf(j-1)
+				s.box(cord,Vector3((j-1)*0.032,-0.19-length*0.5,0),Vector3(0.03,length,0.048),tassel)
+			if ambience!=null:
+				ambience.sway(cord,root.position.x*0.61+root.position.z*0.283+x*0.4+z*0.23,0.26)
+	for i: int in 4:
+		var w := 0.943-i*0.191
+		s.box(housing,cap+Vector3.UP*(-0.124+i*0.081),Vector3(w,0.086,w),rail if i%2==0 else gold)
+	s.box(housing,cap+Vector3.UP*0.227,Vector3(0.158,0.204,0.158),gold)
+	s.box(housing,cap+Vector3.UP*0.35,Vector3(0.088,0.11,0.088),gold)
+	var light := OmniLight3D.new()
+	# Shine below the shade, clear of the central post and its shadow.
+	light.position = Vector3(0,minf(high-1.31,1.74),0.31)
+	light.light_color = Color(String(data.get("glow","ff9346")))
+	root.add_child(light)
+	_set_lamp(root,0.39,3.15,6.5,0.065)
 
 ## A paper shade with dark lacquer hoops. Keep the dyed folds visible after the
 ## flame goes out. Both the post and ceiling version swing from the same hook.

@@ -27,14 +27,12 @@ var chapter: int = 0
 var _headings: Array[Label] = []
 var _tabs: Array[Control] = []
 var _leaf: Control
-var _birds: Control
 var _seal: Control
 var _hint: Label
 var _platform: Label
 var _hover: Control
 var _turn: Tween
 var _arrival: Tween
-var _time: float = 0.0
 
 
 func _ready() -> void:
@@ -43,9 +41,6 @@ func _ready() -> void:
 	_stage.draw.connect(_paper)
 	_seal = Art.layer(_stage, Rect2(342, 106, 40, 40), Ink.chop)
 	_seal.rotation = -0.07
-	var scene: Control = Art.layer(_stage, Rect2(72, 449, 389, 201), Art.landscape)
-	scene.clip_contents = true
-	_birds = Art.layer(scene, Rect2(Vector2.ZERO, scene.size), _flock)
 	for i: int in _pages.size():
 		_make_chapter(i)
 	_add_tab(_keys)
@@ -92,7 +87,7 @@ func _make_chapter(index: int) -> void:
 	var page: Control = _pages[index]
 	Art.place(page, Rect2(RIGHT, Vector2(642, 467)))
 	page.visible = index == 0
-	_headings.append(Art.label(page, "", Rect2(4, 0, 490, 66), 48, UiPalette.INK, true))
+	_headings.append(Art.label(page, "", Rect2(4, 0, 490, 66), GameTheme.PIXEL_SIZE, UiPalette.INK))
 	var number: Label = Art.label(page, "0%d   /   04" % (index + 1), Rect2(496, 9, 140, 45), 18, Art.DIM)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var height: int = [64, 78, 78, 54][index]
@@ -127,7 +122,7 @@ func _language() -> void:
 	for i: int in chapters.size():
 		chapters[i].text = captions[i]
 		_headings[i].text = captions[i]
-		Art.lettering(_headings[i], Rect2(4, 0, 490, 66), 48, UiPalette.INK, true)
+		_headings[i].add_theme_font_size_override("font_size", Art.fitted(captions[i], _headings[i].size.x, GameTheme.PIXEL_SIZE))
 	var title: Label = $Stage/Title
 	var chinese: bool = TranslationServer.get_locale().begins_with("zh")
 	var px_title: int = 76 if chinese else Art.fitted(tr(title.text), 263, 36)
@@ -226,11 +221,9 @@ func _leave(item: Control) -> void:
 		_hover = null
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not _stage.visible:
 		return
-	_time += delta
-	_birds.queue_redraw()
 	var item: Control = _hover if _hover != null else get_viewport().gui_get_focus_owner()
 	var hint: String = item.tooltip_text if item and item.is_visible_in_tree() and _stage.is_ancestor_of(item) else ""
 	if _hint.text != hint:
@@ -292,6 +285,12 @@ func _wire() -> void:
 func _paper() -> void:
 	Art.paper(_stage, 477)
 	Art.line(_stage, 122, 167, 290, Color("98683c"))
+	# A quiet colophon below the index, with room for translated tabs above.
+	for side: int in [-1, 1]:
+		_stage.draw_line(Vector2(267 + side * 15, 588), Vector2(267 + side * 100, 588), Color("98683c80"))
+		Ink.diamond(_stage, Vector2(267 + side * 13, 588), 3, Art.DIM)
+	Ink.diamond(_stage, Vector2(267, 588), 7, Art.RED)
+	Ink.diamond(_stage, Vector2(267, 588), 3, UiPalette.PAPER)
 	Art.line(_stage, 529, 146, 636, Color("a17540"))
 	_stage.draw_rect(Rect2(527, 144, 79, 4), Art.RED)
 
@@ -312,12 +311,3 @@ func _tab(c: Control, i: int, b: Button) -> void:
 		Ink.diamond(c, Vector2(276, 25), 7, UiPalette.LANTERN if active else Art.RED)
 	if b.has_focus():
 		c.draw_rect(Rect2(0, 0, 309, 50), Art.RED, false, 2)
-
-
-func _flock(c: Control) -> void:
-	for i: int in 4:
-		var x: float = fposmod(76 + i * 17 + _time * 5, 330)
-		var y: float = 60 - i * 6 + sin(_time + i) * 6
-		for d: int in [-1, 1]:
-			for j: int in 4:
-				c.draw_rect(Rect2(x + d * j * 2, y - j * sin(_time * 3 + i), 2, 2), Color("514d40"))

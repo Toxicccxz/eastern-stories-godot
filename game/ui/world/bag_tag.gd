@@ -1,7 +1,7 @@
 class_name BagTag
 extends Container
 ## The thing read in the 背包 (背包页, DECISIONS「背包页」): a paper tag hung by a string from a
-## nail in the cloth — the thing itself turning on a wash of darker paper, its name, what kind
+## peg in the case — the thing itself turning on a wash of darker paper, its name, what kind
 ## of thing it is, its numbers as small tiles (against what is on: ▲ better, ▼ worse), what is
 ## said of it, and what can be done with it. The tag is as long as what it says, to the foot of
 ## the page at most (then it scrolls); it swings a little when another thing is hung on it.
@@ -228,11 +228,22 @@ func _draw() -> void:
 	for point: Vector2 in shape:
 		shade.append(point + Vector2(4, 5))
 	draw_colored_polygon(shade, Color(0, 0, 0, 0.35))
-	draw_colored_polygon(shape, UiPalette.PAPER)
+	draw_colored_polygon(shape, Color("faedcf"))
+	var rim := PackedVector2Array()
+	for corner: Vector2 in shape:
+		rim.append(corner + (_paper.get_center() - corner).sign() * 6.0)
+	rim.append(rim[0])
+	draw_polyline(rim, Color("bb9059"), 1)
+	for side: int in [-1, 1]:
+		var tip := Vector2(middle + side * (_paper.size.x * 0.5 - 13), _paper.end.y - 13)
+		draw_rect(Rect2(tip - Vector2(3, 3), Vector2(6, 6)), UiPalette.LACQUER, false, 1)
 	draw_rect(Rect2(_paper.position.x, _paper.end.y - 4.0, _paper.size.x, 4), UiPalette.PAPER_SIDE)
 	draw_rect(Rect2(middle - 4.0, 2, 8, 6), UiPalette.GOLD)
 	draw_circle(Vector2(middle, _paper.position.y + 16.0), 5.0, UiPalette.NAIL)
-	draw_circle(Vector2(middle, _paper.position.y + 16.0), 3.0, UiPalette.INDIGO_DEEP)
+	draw_circle(Vector2(middle, _paper.position.y + 16.0), 3.0, UiPalette.GOLD)
+	draw_line(Vector2(middle, 6), Vector2(middle, _paper.position.y + 16), UiPalette.LACQUER, 2)
+	draw_circle(Vector2(middle, 6), 4, UiPalette.NAIL)
+	draw_circle(Vector2(middle, 5), 2, UiPalette.GOLD)
 
 
 ## A wash of darker paper behind the thing, so a pale one reads.

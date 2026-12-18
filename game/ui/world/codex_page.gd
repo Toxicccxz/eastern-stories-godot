@@ -118,11 +118,13 @@ func _init(icons: ItemIcons = null) -> void:
 	article.add_child(_rank)
 	article_title = Label.new()
 	article_title.name = "Title"
-	article_title.add_theme_font_size_override("font_size", 50)
+	article_title.add_theme_font_override("font", GameTheme.text_font())
 	article_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	article_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	article_title.add_theme_color_override("font_color", Book.DARK)
+	article_title.custom_minimum_size.y = 40
 	article.add_child(article_title)
+	illustration.bind_title(article_title)
 	_seal.mouse_filter = MOUSE_FILTER_IGNORE
 	_seal.size = Vector2(36, 36)
 	_seal.pivot_offset = _seal.size * 0.5
@@ -163,12 +165,8 @@ func _layout_book() -> void:
 	var width := minf(785, size.x - split - 32)
 	Art.place(_sections, Rect2(split + (size.x - split - width) / 2, 10, width, 42))
 	for tab: Button in section_buttons:
-		var font: Font = GameTheme.brush_font()
-		var px: int = 25 if GameTheme.brush_hand else 18
-		while px > 13 and font.get_string_size(tr(tab.text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width / 5 - 24:
-			px -= 1
-		tab.add_theme_font_override("font", font)
-		tab.add_theme_font_size_override("font_size", px)
+		var room := width / section_buttons.size() - 24
+		tab.add_theme_font_size_override("font_size", Art.fitted(tr(tab.text), room, GameTheme.BODY_SIZE))
 		tab.tooltip_text = tab.text
 	Art.place(list_scroll, Rect2(25, 123, split - 51, size.y - 150))
 	Art.place(illustration, Rect2(split + 21, 73, size.x - split - 41, size.y - 94))
@@ -189,9 +187,8 @@ func _reveal() -> void:
 
 
 func _fit_title() -> void:
-	var large: bool = article_title.text.length() < 9 and GameTheme.brush_hand and size.y > 360
-	var normal: int = 23 if article_title.text.length() > 28 else 32
-	article_title.add_theme_font_size_override("font_size", 50 if large else normal)
+	var wide := GameTheme.text_font().get_string_size(article_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.PIXEL_SIZE).x
+	article_title.add_theme_font_size_override("font_size", GameTheme.PIXEL_SIZE if wide <= article_scroll.size.x else GameTheme.BODY_SIZE)
 	_place_seal()
 
 
@@ -202,6 +199,7 @@ func _place_seal() -> void:
 	_seal.visible = width + 52 < article_title.size.x and article_title.size.y >= 36
 	_seal.position = Vector2(width + 12, (article_title.size.y - 36) / 2).round()
 	_seal.queue_redraw()
+	illustration.place_emblem(article_title, width + (52 if _seal.visible else 0))
 
 
 func _stamp() -> void:
@@ -357,7 +355,7 @@ func _show_article(entry: CodexContent.Entry) -> void:
 	_book.index = "%02d / %02d" % [_entries.find(entry) + 1, _entries.size()]
 	var texture: Texture2D = PersonPortraits.full(_portrait_id(entry)) if entry != null and _section == CodexContent.Section.PEOPLE else null
 	var item: StringName = entry.key if entry != null and _section == CodexContent.Section.ITEMS else &""
-	illustration.illustrate(texture, item)
+	illustration.illustrate(texture, item, _section)
 	if _turn:
 		_turn.kill()
 	article_scroll.modulate.a = 1.0
@@ -378,7 +376,6 @@ func _show_article(entry: CodexContent.Entry) -> void:
 	_rank.text = full.left(start) if start > 0 else ""
 	article_title.text = full.substr(_rank.text.length())
 	_rank.visible = not _rank.text.is_empty()
-	article_title.add_theme_font_override("font", GameTheme.brush_font())
 	_fit_title()
 	for paragraph: CodexContent.Paragraph in entry.paragraphs:
 		var label := Label.new()
@@ -392,12 +389,9 @@ func _show_article(entry: CodexContent.Entry) -> void:
 		var note: bool = paragraph.kind == CodexContent.Paragraph.Kind.NOTE
 		label.add_theme_color_override("font_color", Book.RED if head else (Book.FADE if note else Book.DARK))
 		label.add_theme_constant_override("line_spacing", 6)
-		if head:
-			label.add_theme_font_override("font", GameTheme.brush_font())
-			label.add_theme_font_size_override("font_size", 26)
-		elif note:
+		if note:
 			label.add_theme_stylebox_override("normal", Art.box(Color("ac672215"), Color.TRANSPARENT, 1, 8))
-		elif _section != CodexContent.Section.LORE:
+		elif not head and _section != CodexContent.Section.LORE:
 			label.add_theme_font_size_override("font_size", 20)
 		article_body.add_child(label)
 	if is_visible_in_tree():

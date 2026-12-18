@@ -557,6 +557,7 @@ msgstr ""
 #. native.npc.zhong_momo gender
 #. native.npc.lan_child gender
 #. native.npc.lan_sweeper gender
+#. native.npc.xie_zhaowei gender
 #. native.npc.pei_lingyi gender
 #. native.npc.xuanzhao gender
 #. native.npc.rong_suzhen gender
@@ -2903,6 +2904,11 @@ msgid "木剑"
 msgstr ""
 
 #: scenes/world/green/stone_house.tscn
+msgid "蒲团 · 入座"
+msgstr ""
+
+#. green.stoneroom.mats name
+#: scenes/world/green/stone_house.tscn data/green/world.json
 msgid "蒲团"
 msgstr ""
 
@@ -7222,6 +7228,7 @@ msgstr ""
 msgid "同门师弟"
 msgstr ""
 
+#. native.npc.xie_zhaowei inquiry topic
 #. native.npc.gu_tingyun family.title
 #: core/relationships/family_relation.gd data/native/npcs.json
 msgid "师姐"
@@ -7695,6 +7702,10 @@ msgid "但是$n纵身一跃，脱离了围困。"
 msgstr ""
 
 #: core/specials/dun_spell.gd
+msgid "留形"
+msgstr ""
+
+#: core/specials/dun_spell.gd
 msgid "困"
 msgstr ""
 
@@ -7707,7 +7718,15 @@ msgid "这个法术只能在战斗中使用！"
 msgstr ""
 
 #: core/specials/dun_spell.gd
+msgid "留形只能对敌人施展。"
+msgstr ""
+
+#: core/specials/dun_spell.gd
 msgid "$n正自顾不暇，放胆进攻吧。"
+msgstr ""
+
+#: core/specials/dun_spell.gd
+msgid "$n扑向阵眼，只扑散了$N留在原地的一道影子。"
 msgstr ""
 
 #: core/specials/fakefault_perform.gd
@@ -8956,6 +8975,7 @@ msgstr ""
 msgid "这一拍按着刀不出，什么也不打；下一回合开始时多一拍。只算一回合，不往后攒。"
 msgstr ""
 
+#. an order button's small print, in beats (拍) this round.
 #: presentation/battle/battle_action_panel.gd
 msgid "%d拍"
 msgstr ""
@@ -9145,6 +9165,20 @@ msgstr ""
 msgid "切回手动，在下一拍选招。"
 msgstr ""
 
+#. under the stance in use (short screen / full layout) and the charge to switch.
+#: presentation/battle/battle_action_panel.gd
+msgid "当前姿态"
+msgstr ""
+
+#. under the stance in use (short screen / full layout) and the charge to switch.
+#: presentation/battle/battle_action_panel.gd
+msgid "当前"
+msgstr ""
+
+#: presentation/battle/battle_action_panel.gd
+msgid "耗%d拍"
+msgstr ""
+
 #. a move button's sub line: {tag} the move's tag, {cost} its price in moves (拍) this round.
 #: presentation/battle/battle_action_panel.gd
 msgid "{tag} · {cost} 拍"
@@ -9227,6 +9261,10 @@ msgstr ""
 #. hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
 #: presentation/battle/battle_action_presentation_catalog.gd
 msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）"
+msgstr ""
+
+#: presentation/battle/battle_action_presentation_catalog.gd
+msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
 msgstr ""
 
 #. hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
@@ -9624,6 +9662,16 @@ msgstr ""
 msgid "锁定"
 msgstr ""
 
+#. which moves to pick automatically in continuous combat. Switching is free.
+#: presentation/battle/battle_flow_bar.gd
+msgid "连战选招"
+msgstr ""
+
+#. which moves to pick automatically in continuous combat. Switching is free.
+#: presentation/battle/battle_flow_bar.gd
+msgid "不耗拍"
+msgstr ""
+
 #: presentation/battle/battle_flow_bar.gd
 msgid "抢攻"
 msgstr ""
@@ -9633,7 +9681,7 @@ msgid "稳守"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
-msgid "游斗"
+msgid "应变"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
@@ -18753,9 +18801,10 @@ msgstr ""
 #. green.maze region
 #. ending cards.title
 #. juechen place
+#. region.duzuo region
 #. faction.juechen region
 #. green name
-#: data/common/atlas.json data/common/npcs.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/faction_juechen.json data/green/world.json
+#: data/common/atlas.json data/common/npcs.json data/common/journal.json data/story/epilogue.json data/story/factions.json data/story/region_duzuo.json data/story/faction_juechen.json data/green/world.json
 msgid "青石村"
 msgstr ""
 
@@ -33385,6 +33434,66 @@ msgstr ""
 msgid "在水烟阁当堂复令，学会天邪神功「束啸」"
 msgstr ""
 
+#. region.duzuo title
+#: data/story/region_duzuo.json
+msgid "独坐"
+msgstr ""
+
+#. region.duzuo summary
+#: data/story/region_duzuo.json
+msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。"
+msgstr ""
+
+#. region.duzuo lapses.text
+#: data/story/region_duzuo.json
+msgid "你已离开绝尘派，不必再去守阵了。"
+msgstr ""
+
+#. region.duzuo/stream objective
+#: data/story/region_duzuo.json
+msgid "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。"
+msgstr ""
+
+#. region.duzuo/stream text
+#: data/story/region_duzuo.json
+msgid "月光与珠光各照一道影子。她教你先分清光从哪儿来。"
+msgstr ""
+
+#. region.duzuo/moon objective
+#: data/story/region_duzuo.json
+msgid "再等一夜，在蒲团边摆阵钱，去掉多余的那道光。"
+msgstr ""
+
+#. region.duzuo/moon text
+#: data/story/region_duzuo.json
+msgid "铜钱挡住了南来的月光，西厅的珠光还在。"
+msgstr ""
+
+#. region.duzuo/seats objective
+#: data/story/region_duzuo.json
+msgid "再在蒲团入座，顺着留下的光调整坐向。"
+msgstr ""
+
+#. region.duzuo/seats text
+#: data/story/region_duzuo.json
+msgid "石壁上只剩一道影子。"
+msgstr ""
+
+#. region.duzuo/answer objective
+#: data/story/region_duzuo.json
+msgid "回到蒲团边，回答谢照微。若留阵到天明，还要再入座听师父问话。"
+msgstr ""
+
+#. region.duzuo/answer text
+#: data/story/region_duzuo.json
+msgid "你学会了在阵中留下自己的影子。"
+msgstr ""
+
+#. region.duzuo/answer reward.deed
+#: data/story/region_duzuo.json
+msgid "在青石村的石室里跟谢照微学会奇门遁甲「留形」"
+msgstr ""
+
 #. region.cliff_night title
 #: data/story/region_cliff_hut.json
 msgid "崖上那一夜"
@@ -45902,11 +46011,12 @@ msgid "在亭栏边等到入夜吗？"
 msgstr ""
 
 #. waterfog.swordtomb.wind act.acts.choice
+#. green.stoneroom.mats act.acts.choice
 #. temple.temple2.sword act.acts.choice
 #. temple.inneryard.well act.acts.choice
 #. latemoon.room.eastroom.tea act.acts.choice
 #. sanyen.back_temple.incense act.acts.choice
-#: data/waterfog/world.json data/temple/world.json data/latemoon/world.json data/sanyen/world.json
+#: data/waterfog/world.json data/green/world.json data/temple/world.json data/latemoon/world.json data/sanyen/world.json
 msgid "等到入夜"
 msgstr ""
 
@@ -48423,6 +48533,444 @@ msgstr ""
 #. green.stoneroom.door name
 #: data/green/world.json
 msgid "密门"
+msgstr ""
+
+#. green.stoneroom.mats act.verb
+#: data/green/world.json
+msgid "入座"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "阵里最难藏住的是什么？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "身形。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "隔一扇石门，我就瞧不见你了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "声音。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "溪水一响，连脚步声也听不见。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "气息。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "调息这门功课，师父早教过你了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "另一个人。今夜到这儿来，我教你藏。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"谢照微解下红线穿着的铜钱，放在你手边，字朝上。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"你将那枚铜钱搁回罗盘。谢照微用指尖将它翻了个面，又翻了回来。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "字朝上，是我在等你。那你等我的时候呢？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "你把铜钱……"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "也放成字朝上。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "那可好，往后谁也不必多等。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "轻轻合在她掌心。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"她没再问，手也没有松开。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"你在蒲团上独坐片刻。石壁上那道影子，比你迟了一息才起身。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"天还没亮，且等师父早课。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"天刚泛白，西厅传来绝尘子的声音。「照微。」\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"她把两人共坐的蒲团往墙角踢了踢。另一个蒲团上，连道坐痕也没有。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "弟子在。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"「昨夜阵中有异动。」\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "弟子在试阵。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"「一个人？」\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "一个人。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"门外的脚步停了。她的手还在你掌心，铜钱却沿着蒲团滚了半圈。墙上，那道影子正从肩头分开。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "阵眼松了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "屏息不语。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"谢照微用足尖按住铜钱。过了许久，门外才传来一声「嗯」。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "你倒真能坐得住。今夜，我还在这儿。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "起身撤阵。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"两道影子分开了。你朝西厅一揖。门外的人只说了句「收好阵钱」。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "好。往后你来，咱们只谈阵法。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "替她按住阵眼。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"你用两指按住铜钱。她的指尖落在你手背上，墙上那人连衣袖也没动。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"「嗯。那你慢慢试。」脚步声渐渐远了。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "昨夜教你的东西，倒是学得快。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "那枚铜钱，字朝上的时候，你就来。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"西厅无人应声。等师父和师姐都回到石室，再来听问。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.ask
+#: data/green/world.json
+msgid "在蒲团上等到入夜吗？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"谢照微把掌心贴向石壁。你退了半步，壁上却还有一个你。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "现在，师父就算站在门外，也只能看见我一个人。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "她把撤阵的铜钱递给你，却没松手。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#. green.stoneroom.mats act.acts.steps.choose.options.choice
+#: data/green/world.json
+msgid "多谢师姐指点。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"你接过铜钱，端端正正放回罗盘。她笑着向你还了一礼。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.confirm
+#: data/green/world.json
+msgid "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#. green.stoneroom.mats act.acts.steps.choose.options.choice
+#: data/green/world.json
+msgid "若是我不撤阵呢？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "那就陪我坐到天亮。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#. green.stoneroom.mats act.acts.steps.choose.options.choice
+#: data/green/world.json
+msgid "师姐原本就没打算撤阵吧？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "我算了一晚上，倒让你把我算进去了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"她将铜钱放回原处，吹灭了灯。你们谁也没去坐另一个蒲团。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"珠光由西向东，两个蒲团却一南一北。东壁上，两个人影并着肩。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "怎么让影子重合？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "两个蒲团都往东移。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "一起挪，还是肩并肩。再坐一次。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "一西一东，顺着珠光坐。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"她向后一靠。两道影子从指尖到肩头合在一处。她示意你再坐近些。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"谢照微背身并指，蘸着溪水在墙上画了道弧。影子一深一浅，各走各的。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "西厅的夜明珠整夜不动，密门下的月光却要走。留一道稳的，才坐得住。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "将阵钱压在哪一道光上？"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "西边，遮住珠光。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"只剩月影。没过一会儿，它就从阵钱旁溜走了。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "别急，再摆一回。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "南边，遮住月光。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"铜钱正好掩住月光。西厅透来的珠光把你们的影子送上东壁。该挪蒲团了。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"两个蒲团都空着。南边的密门旁传来一声轻响，像铜盘磕在石头上。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.text
+#: data/green/world.json
+msgid "溪水声忽然停了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "在蒲团上等。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "坐得这样端正，我倒不好意思让你挪了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "推门去迎她。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.line
+#: data/green/world.json
+msgid ""
+"你伸手去推，门恰好从另一边开了。她拢着湿发，罗盘边沿还淌着水。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "我以为你会坐在里面等。看来我也有算错的时候。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.text
+#: data/green/world.json
+msgid "轻声唤她。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.choose.options.steps.say
+#: data/green/world.json
+msgid "再响些，师父也要应你了。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.say
+#: data/green/world.json
+msgid "你看，我只举起一只手。"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"南边月光，西边珠光。壁上竟有两只手。你跟着她辨了一夜的光，直到天明。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"师姐不在，阵摆不起来。\n"
+msgstr ""
+
+#. green.stoneroom.mats act.acts.steps.line
+#: data/green/world.json
+msgid ""
+"石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许可以问问谢照微「阵眼」。\n"
 msgstr ""
 
 #. green.station0.well name
@@ -82465,6 +83013,113 @@ msgid ""
 "狂风刮得你站不住脚，一跤摔在草里！风大不能行。\n"
 msgstr ""
 
+#. native.npc.xie_zhaowei name
+#: data/native/npcs.json
+msgid "谢照微"
+msgstr ""
+
+#. native.npc.xie_zhaowei title
+#: data/native/npcs.json
+msgid "绝尘派第二代弟子"
+msgstr ""
+
+#. native.npc.xie_zhaowei long
+#: data/native/npcs.json
+msgid ""
+"谢照微低挽着发髻，青玉簪下露出几丝银发。月白道袍镶着黛青宽边，腰间垂着一枚红线穿的铜钱。她拨了半圈罗盘，抬眼看你，眼尾先有了笑意。\n"
+msgstr ""
+
+#. native.npc.xie_zhaowei fight_deferred
+#: data/native/npcs.json
+msgid "要试阵，坐下来就好。砸坏了师父的石室，你我可赔不起。"
+msgstr ""
+
+#. native.npc.xie_zhaowei greeting.rules.steps.line
+#: data/native/npcs.json
+msgid ""
+"谢照微与你错身而过，向你端端正正行了一礼。你掌心却多了枚铜钱，字朝上，红线还带着她手心的温度。\n"
+msgstr ""
+
+#. native.npc.xie_zhaowei greeting.rules.steps.say
+#: data/native/npcs.json
+msgid "两个蒲团，昨晚我明明只坐了一个，怎么两个都有影子？你若想通了，来问我「阵眼」。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry topic
+#: data/native/npcs.json
+msgid "阵眼"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "你已出了师门，阵眼就由我一个人守吧。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "本门弟子成年后，亲自走出八卦阵，奇门遁甲学到四十五级，再来找我试阵。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "铜钱字朝上，便是我在等你。还是老地方，入夜来。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "留形只能骗过人一时。那一刻，够你抽身了。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "天亮了。师父在外头，快回蒲团边。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "这回轮到你了。入夜到蒲团边，想好了再答我。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "再等一夜。记住，珠光从西来，月光从南来。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.say
+#: data/native/npcs.json
+msgid "夜里到南边的蒲团入座，别惊动西厅的师父。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.emote
+#: data/native/npcs.json
+msgid "将罗盘搁在两个蒲团之间，拿指尖敲了敲空着的那个。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.say
+#: data/native/npcs.json
+msgid "师父的阵你走出来了。你猜，阵里最难藏住的是什么？"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.say
+#: data/native/npcs.json
+msgid "想好了，去南边的蒲团上坐下，答我。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.师姐
+#: data/native/npcs.json
+msgid "我十六岁就替人看风水。丈夫过世后，带着这只罗盘走到青石村，才拜了师。一晃十九年，了尘见了我还要喊一声师妹。"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry topic
+#: data/native/npcs.json
+msgid "罗盘"
+msgstr ""
+
+#. native.npc.xie_zhaowei inquiry.罗盘
+#: data/native/npcs.json
+msgid "针尖指出的是南。往哪儿走，得你自己拿主意。"
+msgstr ""
+
 #. native.npc.pei_lingyi name
 #: data/native/npcs.json
 msgid "裴令仪"
@@ -93215,6 +93870,18 @@ msgstr ""
 #: data/latemoon/appearances.json
 msgid ""
 "她走了两步，乌发从肩背上荡开，露出颈后细细的绢结。蓝绢在你们之间绷成一线。她偏过脸来，眼尾带了点笑，等你先动。\n"
+msgstr ""
+
+#. native.npc.xie_zhaowei.night long
+#: data/native/appearances.json
+msgid ""
+"谢照微赤足立在蒲团旁，一手拢起湿发，一手垂着铜罗盘。浅青薄绢系在左胯，发梢的水滴落在盘上。你瞧见她眼下那颗小痣，才发现她也一直瞧着你。\n"
+msgstr ""
+
+#. native.npc.xie_zhaowei.array long
+#: data/native/appearances.json
+msgid ""
+"谢照微背身并起两指，在空中慢慢画了个圆。她一转腰，长发和浅青绢角便跟着荡开。指尖还差一寸才合拢，她却偏过头来，似笑非笑地等你接手。\n"
 msgstr ""
 
 #. native.npc.pei_lingyi.night long

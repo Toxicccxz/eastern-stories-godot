@@ -39,10 +39,20 @@ const VANISHINGS: Array[String] = [
 const ESCAPED: String = "但是$n纵身一跃，脱离了围困。"
 
 
-func _init() -> void:
-	id = &"dun"
-	label = "困"
-	self_label = "遁"
+## 《独坐》: 留形 is an enemy-only variation. Its decoy costs one turn
+## of the bind and absorbs the recoil when an opponent breaks free.
+var _afterimage: bool
+
+
+func _init(afterimage: bool = false) -> void:
+	_afterimage = afterimage
+	if afterimage:
+		id = &"afterimage"
+		label = "留形"
+	else:
+		id = &"dun"
+		label = "困"
+		self_label = "遁"
 
 
 func cast(context: SpecialContext) -> bool:
@@ -53,6 +63,8 @@ func cast(context: SpecialContext) -> bool:
 	if not context.is_fighting():
 		return context.refuse("这个法术只能在战斗中使用！")
 	if target.character_id == me.character_id:
+		if _afterimage:
+			return context.refuse("留形只能对敌人施展。")
 		return _vanish(context)
 	if target.busy != null and target.busy.is_busy():
 		return context.refuse("$n正自顾不暇，放胆进攻吧。", target.character_id)
@@ -76,10 +88,13 @@ func cast(context: SpecialContext) -> bool:
 	if context.random.call(ap + dp) > dp:
 		@warning_ignore("integer_division")
 		var busy_time: int = maxi(mana.current / 200 - target.state.recovery.mana.maximum / 100, 0)
-		target.busy.start_busy(busy_time + 2)
+		target.busy.start_busy(busy_time + (1 if _afterimage else 2))
 	else:
 		context.say(ESCAPED, target.character_id)
-		me.busy.start_busy(1)
+		if _afterimage:
+			context.say("$n扑向阵眼，只扑散了$N留在原地的一道影子。", target.character_id)
+		else:
+			me.busy.start_busy(1)
 	return true
 
 
