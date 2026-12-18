@@ -8,6 +8,8 @@ uniform float surf = 0.0;
 uniform float night = 0.0;
 // Reflected disc in a still pool. Centre on the water, radius in world units.
 uniform vec3 moon = vec3(0.0);
+uniform vec3 eddy = vec3(0.0);
+uniform vec3 footsteps[4];
 uniform bool mirror = false;
 uniform float wind_clock = 0.0;
 uniform float wind_strength = 0.0;
@@ -40,10 +42,54 @@ float rings(vec2 p) {
 	return (1.0 - smoothstep(0.004, 0.021, gap)) * (1.0 - smoothstep(0.25, 1.0, age));
 }
 
+// Short threads of light travel in lanes, a dark lip beside each. At the
+// bend they curl back in broken arcs over a deep, shifting hollow.
+vec2 current(vec2 p, float shoal, float chop) {
+	vec2 heading = flow / max(length(flow), 0.001);
+	vec2 lane = vec2(dot(p, heading), dot(p, vec2(-heading.y, heading.x)));
+	float t = wind_clock * speed;
+	lane.y += 0.23 * sin(lane.x * 0.69 + lane.y - 0.49 * t) + 0.52 * shoal;
+	lane.x -= t;
+	float patches = fleck(lane * vec2(0.86, 1.71));
+	float grain = fleck(lane * vec2(2.8, 6.8));
+	float fold = sin(lane.y * 9.2 + 1.42 * sin(lane.x + lane.y) + 0.7 * grain);
+	float surge = 0.0;
+	vec2 offset = p - eddy.xy;
+	if (length(offset) < eddy.z) {
+		float r = length(offset) / eddy.z;
+		float angle = atan(offset.y, offset.x);
+		float curl = angle * 3.0 + 15.0 * r + t * 1.73 + 0.41 * sin(angle * 4.0 - t);
+		float weight = 1.0 - smoothstep(0.43, 1.0, r);
+		surge = weight * smoothstep(0.06, 0.36, r) * (0.64 + 0.36 * sin(wind_clock * 1.7));
+		fold = mix(fold, sin(curl + 1.5 * shoal), weight);
+		patches = mix(patches, 0.59 + 0.28 * sin(2.0 * angle - t + 3.7 * r), weight);
+		grain = mix(grain, chop, weight);
+	}
+	float lace = smoothstep(0.56, 0.81, 0.56 * patches + 0.44 * grain);
+	lace *= 0.12 + 0.88 * smoothstep(0.34, 0.66, shoal + 0.20 * grain + surge);
+	float crest = smoothstep(0.68, 0.99, fold + (grain - 0.5) * 0.62);
+	float lip = smoothstep(0.16, 0.79, -fold);
+	return vec2(crest * lace * (0.43 + surge), (0.32 * lip + 0.13) * (lace + surge));
+}
+
+float wake(vec2 p, float chop) {
+	float ripple = 0.0;
+	for (int i = 0; i < 4; i++) {
+		float age = wind_clock - footsteps[i].z;
+		if (age < 0.62 && footsteps[i].z > 0.0) {
+			vec2 offset = p - footsteps[i].xy - 0.49 * age * speed * flow;
+			float gap = abs(length(offset) - 0.31 - 1.87 * age + (chop - 0.5) * 0.14);
+			ripple = max(ripple, (1.0 - smoothstep(0.026, 0.092, gap)) * (1.0 - smoothstep(0.10, 0.62, age)));
+		}
+	}
+	return ripple;
+}
+
 void fragment() {
 	// One wind crosses the grass, the trees and the lake (VoxelWind.at).
 	// Keep each facet on the water even as the player swaps camera sides.
-	vec2 p = (floor(world.xz * 16.0) + 0.5) / 16.0;
+	float facets = rapids > 0.0 ? 11.0 : 16.0;
+	vec2 p = (floor(world.xz * facets) + 0.5) / facets;
 	float wave = sin(wind_clock * 1.25 - dot(p, wind_dir) * 0.6);
 	float blow = wind_strength * (0.25 + 0.75 * smoothstep(-0.3, 1.0, wave));
 	vec2 drift = p - flow * speed * wind_clock;
@@ -56,16 +102,29 @@ void fragment() {
 	float peak = 0.68 * roll + 0.32 * chop;
 	float thin = smoothstep(0.74, 0.88, peak + 0.083 * blow);
 	float opening = smoothstep(0.44, 0.80, 0.32 * shoal + 0.68 * glass);
-	float ring = surf > 0.0 ? 0.0 : rings(p * 0.23);
+	float ring = surf > 0.0 || rapids > 0.0 ? 0.0 : rings(p * 0.23);
 	float sheen = thin * (0.08 + 0.92 * opening) + ring * 0.14;
 	vec3 water = COLOR.rgb * (0.51 + 0.48 * shoal + 0.24 * glass + 0.27 * (peak - 0.5));
 	water *= mix(vec3(1.0), vec3(0.70, 0.43, 0.86), night);
 	// The low sun gilds the open crests. The hollows keep their green.
 	float ember = smoothstep(0.29, 0.94, shoal + 0.33 * (glass - 0.5));
-	water = mix(water, sunset.rgb, min(1.0, sunset_amount * (0.06 + 1.26 * ember)));
+	if (rapids > 0.0) {
+		// Glints on the high facets catch the low sun. The swift water below stays cold.
+		ember *= smoothstep(0.58, 0.87, peak) * 0.36;
+		sheen *= 0.35 + 0.42 * smoothstep(0.51, 0.86, glass);
+	}
+	float dusk = rapids > 0.0 ? 0.008 : 0.06;
+	water = mix(water, sunset.rgb, min(1.0, sunset_amount * (dusk + 1.26 * ember)));
 	vec3 flash = mix(glint.rgb, sunset.rgb * vec3(1.15, 0.70, 0.56), min(1.0, sunset_amount * 1.68));
 	water = mix(water, foam.rgb, COLOR.a * smoothstep(0.24, 0.85, roll));
 	float froth = 0.0;
+	if (rapids > 0.0) {
+		vec2 ripple = current(p, shoal, chop) * rapids;
+		float step_wave = wake(p, chop) * smoothstep(0.22, 0.68, chop);
+		froth = clamp(0.76 * ripple.x + 0.65 * step_wave, 0.0, 1.0);
+		water = mix(water * (1.0 - ripple.y), foam.rgb, froth);
+		sheen += 0.29 * ripple.x + 0.57 * step_wave;
+	}
 	if (surf > 0.0) {
 		// Long swells come in obliquely. In the shallows the front bends
 		// around each pier and reef, then separates into wisps on the ebb.

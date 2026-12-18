@@ -1069,15 +1069,19 @@ func _gateway(w: float, d: float) -> void:
 	s.box(root,Vector3(0,height-0.35,0),Vector3(w+0.3,0.22,0.36),timber)
 	s.box(root,Vector3(0,height+0.05,0),Vector3(w+0.5,0.18,0.42),timber)
 	var tint := Color(String(data.get("roof","7a7a72" if stone else "4a5560")))
-	for row: int in 4:
-		var z: float = -0.75+row*0.5
-		for col: int in ceili((w+1.4)/0.37):
-			if worn and (col*7+row*3)%11==0:
-				continue
-			var x: float = -(w+1.4)/2+0.185+col*0.37
-			var lift: float = pow(absf(x)/((w+1.4)/2),5)*0.3
-			s.box(root,Vector3(x,height+0.5-absf(z)*0.45+lift,z),Vector3(0.38,0.12,0.52),tint.lightened(((col+row)%3)*0.03).to_html(false))
-	s.box(root,Vector3(0,height+0.78,0),Vector3(w+0.9,0.2,0.24),tint.darkened(0.12).to_html(false))
+	var swept: bool = data.get("swept",false)
+	if swept:
+		_swept_gateway(w,height,timber,tint)
+	else:
+		for row: int in 4:
+			var z: float = -0.75+row*0.5
+			for col: int in ceili((w+1.4)/0.37):
+				if worn and (col*7+row*3)%11==0:
+					continue
+				var x: float = -(w+1.4)/2+0.185+col*0.37
+				var lift: float = pow(absf(x)/((w+1.4)/2),5)*0.3
+				s.box(root,Vector3(x,height+0.5-absf(z)*0.45+lift,z),Vector3(0.38,0.12,0.52),tint.lightened(((col+row)%3)*0.03).to_html(false))
+		s.box(root,Vector3(0,height+0.78,0),Vector3(w+0.9,0.2,0.24),tint.darkened(0.12).to_html(false))
 	if worn and not data.has("text"):
 		# The board still hangs, split, its words weathered to nothing.
 		var board: String = String(data.get("board","7a756a"))
@@ -1086,17 +1090,27 @@ func _gateway(w: float, d: float) -> void:
 		for scratch: int in 3:
 			s.box(root,Vector3(-0.6+scratch*0.55,height-0.74,0.25),Vector3(0.22,0.12,0.02),Color(board).darkened(0.25).to_html(false))
 	if data.has("text"):
-		s.box(root,Vector3(0,height-0.85,0.2),Vector3(minf(w*0.55,2.6),0.62,0.08),String(data.get("board","6a6a62" if stone else "2b2520")))
+		var plaque := Vector3(0,height-0.96,1.27) if swept else Vector3(0,height-0.85,0.2)
+		var span := minf(w*0.55,2.6)
+		if swept:
+			# Set the plaque on the outer beam to clear the deep tiled eave.
+			s.box(root,plaque-Vector3.BACK*0.12,Vector3(span+0.17,0.94,0.19),String(data.get("bud","dcaa57")))
+			for side: float in [-1.0,1.0]:
+				s.box(root,plaque+Vector3(side*(span*0.5+0.11),0.09,-0.2),Vector3(0.16,1.09,0.38),timber)
+		s.box(root,plaque,Vector3(span,0.79 if swept else 0.62,0.08),String(data.get("board","6a6a62" if stone else "2b2520")))
 		var title := Label3D.new()
 		title.text = TranslationServer.translate(String(data["text"]))
-		title.position = Vector3(0,height-0.85,0.25)
-		title.pixel_size = 0.008
+		title.position = plaque+Vector3.BACK*0.05
 		title.font_size = 56
+		title.pixel_size = 0.008
+		if swept:
+			var wide := ThemeDB.fallback_font.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.font_size).x
+			title.pixel_size = minf(0.0108,span*0.93/maxf(1.0,wide))
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","ece6d6" if stone else "e6c66e")))
 		root.add_child(title)
 		var back := title.duplicate() as Label3D
-		back.position.z = -0.25
+		back.position.z = plaque.z-0.23 if swept else -0.25
 		back.rotation.y = PI
 		root.add_child(back)
 	if data.get("lotus",false):
@@ -1112,7 +1126,7 @@ func _gateway(w: float, d: float) -> void:
 				s.box(root,Vector3(x,height-0.1,z/2),Vector3(0.12,0.12,absf(z)),timber)
 			s.box(root,Vector3(0,height-0.22,z),Vector3(w-0.5,0.2,0.1),String(data.get("frieze","2f6a70")))
 			s.box(root,Vector3(0,height-0.4,z),Vector3(w-0.5,0.08,0.08),bud.darkened(0.1).to_html(false))
-	if data.get("brackets",false):
+	if swept or data.get("brackets",false):
 		_brackets(w,height,timber,faded,tint)
 	elif data.get("lanterns",not stone):
 		for x: float in [-w/2+0.2,w/2-0.2]:
@@ -1123,9 +1137,48 @@ func _gateway(w: float, d: float) -> void:
 			s.box(root,Vector3(x,height-0.6,0),Vector3(0.44,0.16,0.44),String(data.get("carving","a8a89e")))
 			s.shard(root,Vector3(x+0.2,0.06,0.3),Vector3(0.5,0.1,0.4),"56713f",3)
 
+## Capped wings over the adjoining wall step up to the gate's own hip
+## and gable. Wind bells hang from the high corners, clear of the silk lamps.
+func _swept_gateway(w: float, h: float, timber: String, tint: Color) -> void:
+	const Stepped = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
+	var gold := String(data.get("bud","dcaa57"))
+	var jade := String(data.get("frieze","365c53"))
+	var cap := {
+		"timber":timber,"gable":jade,"roof":tint.to_html(false)+":gloss","roof_tiles":"glazed_pan",
+		"roof_form":"xieshan","rise":1.05,"eave_lift":0.52,"eave_tiles":true,"ridge_ends":gold,
+		"bell":gold,"bells":true,"worn":0.19,"worn_colors":[gold,tint.darkened(0.31).to_html(false),jade],
+	}
+	var tiles := Stepped.new(s,root,null,cap)
+	tiles.build(Vector2(w+2.28,2.86),h+0.17,ambience)
+	# A small gilt bud with a jade waist, set on pierced ridge tiles.
+	for i: int in 5:
+		var width: float = [0.63,0.48,0.25,0.33,0.14][i]
+		s.box(root,Vector3(0,tiles.ridge_top+0.075+i*0.15,0),Vector3(width,0.152,width),jade if i==2 else gold+":gloss")
+	s.box(root,Vector3(0,h-0.22,0),Vector3(w+1.05,0.21,2.27),timber)
+	s.box(root,Vector3(0,h-0.39,0),Vector3(w+0.83,0.16,2.19),jade)
+	s.box(root,Vector3(0,h-0.48,0),Vector3(w+0.67,0.044,2.22),gold)
+	# The two short eaves are borne by corbelled piers on the wall cap.
+	var wing := {
+		"timber":timber,"roof":tint.darkened(0.25).to_html(false)+":gloss","roof_tiles":"glazed_pan",
+		"roof_form":"hip","rise":0.42,"eave_lift":0.26,"eave_tiles":true,"bell":gold,
+	}
+	for side: float in [-1.0,1.0]:
+		var pier := Node3D.new()
+		pier.position = Vector3(side*(w*0.5+1.4),h-1.04,0)
+		root.add_child(pier)
+		s.merge(pier,root)
+		s.box(pier,Vector3(0,-0.32,0),Vector3(2.45,0.66,0.84),timber)
+		s.box(pier,Vector3(0,-0.23,0),Vector3(2.66,0.18,1.45),jade)
+		for i: int in range(-2,3):
+			var block := Vector3(i*0.52,-0.3,0)
+			s.box(pier,block,Vector3(0.22,0.24,1.57),timber)
+			s.box(pier,block,Vector3(0.127,0.123,1.61),gold)
+		Stepped.new(s,pier,null,wing).build(Vector2(3.51,1.96),0)
+
 ## Bracket sets supporting the long eaves of a wooden arch. Two faces,
 ## since the arch is seen both entering and leaving town.
 func _brackets(w: float, h: float, timber: String, faded: String, roof: Color) -> void:
+	var swept: bool = data.get("swept",false)
 	var lacquer := String(data.get("frieze","37554e"))
 	var gold := String(data.get("bud","b58443"))
 	for side: float in [-1.0,1.0]:
@@ -1145,7 +1198,7 @@ func _brackets(w: float, h: float, timber: String, faded: String, roof: Color) -
 				s.box(root,Vector3(x,y+0.14,0),Vector3(0.22,0.15,0.82+tier*0.31),lacquer)
 				for face: float in [-1.0,1.0]:
 					s.box(root,Vector3(x,y+0.14,face*(0.42+tier*0.155)),Vector3(0.14,0.092,0.025),gold)
-		var hook := Vector3(foot-side*1.08,h-0.54,0.0)
+		var hook := Vector3(foot,h-0.54,1.12) if swept else Vector3(foot-side*1.08,h-0.54,0.0)
 		s.box(root,hook+Vector3.UP*0.19,Vector3(0.26,0.38,0.5),faded)
 		if data.get("lanterns",true):
 			Market.silk(s,root,ambience,hook,String(data.get("lantern","b8391e")),1.45 if side>0 else 1.24,true)
@@ -1157,6 +1210,8 @@ func _brackets(w: float, h: float, timber: String, faded: String, roof: Color) -
 			lamp.set_meta("night_energy",3.8)
 			lamp.set_meta("flicker",0.1)
 			root.add_child(lamp)
+		if swept:
+			continue
 		# Broken courses leave the ends of the rafters exposed.
 		for i: int in 7:
 			var x := foot+side*(i-3)*0.27
@@ -1164,6 +1219,8 @@ func _brackets(w: float, h: float, timber: String, faded: String, roof: Color) -
 			s.box(root,Vector3(x,y,0),Vector3(0.32,0.26,0.38),roof.darkened(0.19).to_html(false))
 			if i>3:
 				s.box(root,Vector3(x,y-0.21,0),Vector3(0.3,0.2,0.52),roof.to_html(false))
+	if swept:
+		return
 	for i: int in floori(w/0.4):
 		var x := (i+0.5)*0.4-w*0.5
 		var y := h-0.06+pow(absf(x)/(w*0.5+0.7),5)*0.3

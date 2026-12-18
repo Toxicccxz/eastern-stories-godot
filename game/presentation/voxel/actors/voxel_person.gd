@@ -224,6 +224,8 @@ var _page: Node3D
 var _lap_sword: Node3D
 var _plume: Node3D
 var _attention := 0.0
+var _palms := false
+var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
 
@@ -243,6 +245,7 @@ var _deep: float = 1.0
 ## Takes a look (PersonLooks.resolve()): its colours and parts. Before the figure enters the tree.
 func configure(data: Dictionary) -> void:
 	look = data
+	_palms = data.get("palms",false)
 	coat = String(data.get("coat", coat))
 	hat = bool(data.get("hat", false))
 	headless = bool(data.get("headless", false))
@@ -1014,6 +1017,8 @@ func _process(delta: float) -> void:
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
 	if sentry:
 		_stand_watch(delta)
+	elif _palms and at_ease and not walking and pose=="stand" and act.is_empty():
+		_fold_palms(delta)
 	elif _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
 		_ease_shoulders()
 	elif _lap_sword != null and _lap_sword.visible and act.is_empty():
@@ -1059,6 +1064,19 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## Rest with the hands together. Incline once when the walker turns to
+## attend to a visitor. A departing visitor releases the pose without a second bow.
+func _fold_palms(delta: float) -> void:
+	_attention = move_toward(_attention,0.0 if working else 1.0,delta*(1.5 if working else 0.74+0.05*_idle_offset))
+	var lift := smoothstep(0.02,0.36,_attention)
+	var dip := 0.0 if working else smoothstep(0.25,0.57,_attention)-smoothstep(0.63,1.0,_attention)
+	_incline = move_toward(_incline,dip,delta*4.0)
+	var pitch := -0.78-0.57*lift-0.055*sin(clock*1.76+_idle_offset)
+	_turn(arms[0],Vector3(pitch,0.82*lift,0.63*(1.0-lift)))
+	_turn(arms[1],Vector3(pitch,-0.82*lift,-0.63*(1.0-lift)))
+	_turn(torso,_stoop()+Vector3(0.06*lift+0.24*_incline,0,0))
 
 
 ## Attending to a passer-by is already signalled by the walker's work

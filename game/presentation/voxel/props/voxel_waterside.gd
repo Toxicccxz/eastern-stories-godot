@@ -34,8 +34,10 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 		"mooring_post": _mooring_post()
 		"fishing_net": _fishing_net(w,d)
 		"water_steps": _water_steps(w,d)
+		"wreck": _wreck(w,d)
 		"far_shore": _far_shore(w,d)
 		"koi": _koi(w,d)
+		"egret": preload("res://presentation/voxel/props/voxel_egret.gd").draw(s,root,ambience,water,data,w)
 		"lotus_lamp": _lotus_lamp(w)
 		"snail_shells": _snail_shells(w,d)
 		"lake_gleam": _lake_gleam(w,d)
@@ -363,8 +365,51 @@ func _river_boat(hull: Node3D, beam: float, length: float, ferry: bool, burnt: b
 		s.tilted_box(hull,Vector3(beam*0.3,1.4,-length*0.32),Vector3(0.06,3.2,0.06),"8a7044",Vector3(-0.35,0,0.2))
 		s.box(hull,Vector3(0,0.46,length*0.32),Vector3(beam*0.5,0.12,0.5),String(data.get("mat","b39a5c")))
 	else:
+		if data.get("bent_bamboo",false):
+			_fishing_tackle(hull,beam,length,wood)
+			return
 		s.box(hull,Vector3(-beam*0.1,0.42,length*0.2),Vector3(beam*0.4,0.1,length*0.25),String(data.get("net","8e8a6c")))
 		s.tilted_box(hull,Vector3(beam*0.2,0.5,-length*0.1),Vector3(0.05,0.05,length*0.7),"8a7044",Vector3(0.1,0,0))
+
+## A short black awning aft. The catch lies in flat split-cane trays
+## clear of the sweep, tied tarred nets hanging over one gunwale.
+func _fishing_tackle(hull: Node3D, beam: float, length: float, wood: Array) -> void:
+	var cabin := Node3D.new()
+	cabin.position.z = -length*0.085
+	hull.add_child(cabin)
+	_woven_canopy(cabin,beam,length*0.42,_colors("canopy",["303a43","445256","2b3438"]))
+	for side: int in [-1,1]:
+		for j: int in 19:
+			var t := (j+0.5)/19.0
+			var rise := pow(absf(t*2.0-1.0),3.0)
+			var taper := 1.0-pow(absf(t*2.0-1.0),2.2)*0.75
+			var p := Vector3(beam*taper*0.44*side,0.52+rise*0.45,(t-0.5)*length)
+			s.box(hull,p,Vector3(0.125,0.077,length/18.5),"ac6537" if j%3 else "814022")
+			s.box(hull,p-Vector3.UP*0.215,Vector3(0.113,0.068,length/18.8),String(wood[2]))
+	# Coarse meshes and cork floats.
+	for i: int in 11:
+		var t := float(i)/10
+		var p := Vector3(-beam*0.44,0.5+0.035*sin(t*7.0),length*(-0.19+0.27*t))
+		var drop := 0.26+0.17*sin(t*PI)
+		s.box(hull,p+Vector3(-0.09,-drop*0.5,0),Vector3(0.056,drop,0.049),"7a8369")
+		for j: int in 3:
+			s.box(hull,p+Vector3(-0.115,-drop*(j+1)*0.26,0),Vector3(0.04,0.034,length*0.03),"b7ad77")
+		if i%2==0:
+			s.box(hull,p+Vector3(-0.08,0.017,0),Vector3(0.143,0.13,0.13),"d85224" if i%4 else "ffca76")
+	var tray := Vector3(0,0.48,length*0.248)
+	s.box(hull,tray,Vector3(0.84,0.1,0.61),"86532b")
+	for side: int in [-1,1]:
+		s.box(hull,tray+Vector3(side*0.42,0.06,0),Vector3(0.056,0.17,0.63),"e3a854")
+		s.box(hull,tray+Vector3(0,0.06,side*0.3),Vector3(0.82,0.16,0.052),"c07f3d")
+	for i: int in 4:
+		var tail := 1 if i%2 else -1
+		var p := tray+Vector3(tail*0.05,0.116,(i-1.5)*0.136)
+		s.box(hull,p,Vector3(0.45,0.087,0.113),"a2cdca:gloss")
+		s.box(hull,p+Vector3(0,0.045,0.035),Vector3(0.34,0.016,0.05),"537c83:gloss")
+		s.box(hull,p+Vector3(-0.27*tail,0.0,0),Vector3(0.1,0.055,0.108),"567881")
+	var sweep := Vector3(beam*0.466,0.66,length*0.04)
+	s.tilted_box(hull,sweep,Vector3(0.065,0.065,length*0.78),"bc8b56",Vector3(0.064,-0.11,0))
+	s.tilted_box(hull,sweep+Vector3(0.04*length,0.023*length,-0.37*length),Vector3(0.22,0.082,0.67),"915534",Vector3(0.064,-0.11,0))
 
 ## 黄篾船篷. Each course covers the full step down to the next slat.
 func _woven_canopy(hull: Node3D, beam: float, span: float, cane: Array) -> void:
@@ -405,6 +450,48 @@ func _stern_lamp(hull: Node3D, length: float) -> void:
 	lamp.set_meta("night_energy",float(data.get("night",2.0)))
 	lamp.set_meta("flicker",0.12)
 	hull.add_child(lamp)
+
+## A snag at a bend. One side of the hull has washed away. Ribs and
+## the stump of the mast show above water, the rest lies on its side.
+func _wreck(beam: float, length: float) -> void:
+	var wood := _colors("colors",["49362c","604a39","543a2b","826345"])
+	var hull := Node3D.new()
+	root.add_child(hull)
+	hull.position.y = -0.31
+	hull.rotation = Vector3(0.19,0.0,0.34)
+	s.box(hull,Vector3(0,-0.21,0),Vector3(0.21,0.28,length),"2e3229")
+	for j: int in 11:
+		var t := (j-5)*0.2
+		var z := t*length*0.48
+		var rim := beam*(0.43-0.27*t*t)
+		var lift := 0.18*t*t
+		s.box(hull,Vector3(0,-0.09+lift,z),Vector3(rim*1.8,0.14,0.16),wood[j%3])
+		for side: int in [-1,1]:
+			var piece := 0.45+0.33*absf(t)+0.14*(j%3)
+			if side==1 and j>3:
+				piece *= 0.4
+			s.tilted_box(hull,Vector3(rim*side,lift+piece*0.45,z),Vector3(0.12,piece,0.11),wood[(j+1)%3],Vector3(0,0,-side*0.29))
+			if side<0 or j<4:
+				for k: int in (3 if j<4 or j>8 else 1):
+					var p := Vector3((rim+k*0.065)*side,lift+0.04+k*0.21,z)
+					s.tilted_box(hull,p,Vector3(0.09,0.193,length*0.106),wood[(j+k)%3],Vector3(0,-side*t*0.35,-side*0.28))
+	# The spar broke through the hood. Leave pale splinters at the break.
+	var spar := Node3D.new()
+	hull.add_child(spar)
+	spar.rotation = Vector3(-0.47,0,0.13)
+	s.box(spar,Vector3(0,1.26,0),Vector3(0.17,2.52,0.18),wood[1])
+	for i: int in 3:
+		s.box(spar,Vector3(0.053*(i-1),2.52,0),Vector3(0.045,0.21+i*0.125,0.12),wood[3])
+		s.box(spar,Vector3(0,2.08+i*0.049,0),Vector3(0.213,0.041,0.217),"b1935a")
+	var remnant := Node3D.new()
+	spar.add_child(remnant)
+	remnant.position.y = 2.16
+	for j: int in 6:
+		var cloth := String(data.get("rag","9f3423"))
+		s.tilted_box(remnant,Vector3(-0.19*j-0.13,0.09*sin(j*1.2)-0.035*j,0),Vector3(0.23,0.34-0.042*j,0.054),cloth,Vector3(0,0,cos(j*1.2)*-0.49+0.16))
+	if ambience!=null:
+		ambience.flutter(remnant,root.position.z)
+
 
 ## 驳岸: dressed stone blocks along a bank, stepped and weed-stained near the water.
 ## `points`: the bank's line in px; `height` of the face above the water (units).

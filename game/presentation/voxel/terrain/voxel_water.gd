@@ -10,7 +10,8 @@ extends RefCounted
 ## "life" (VoxelWaterLife), "foam", "swell" (wave height, units) and "swell_speed", "sunset":
 ## {"color", "amount"}: how far it goes to that colour at dusk, "sparkle": strength of the
 ## wind-broken gleam with bank reflections, "surf": strength of the breaking rollers on
-## that surface}, then `areas` overriding by rect.
+## that surface, "wade_depth": how far a walker sinks at most on the bed}, then `areas` overriding
+## by rect. Rippling rapids share a turn in the current at water.eddy [x, z, radius] in pixels.
 ## Presentation only: the TileMap's water still decides what can be walked.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const SHADER = preload("res://presentation/voxel/shaders/water.gdshader")
@@ -40,6 +41,8 @@ var levels: Dictionary[Vector2i, float] = {}
 var looks: Dictionary[Vector2i, Dictionary] = {}
 var materials: Dictionary[String, ShaderMaterial] = {}
 var _ripples: Array[ShaderMaterial] = []
+var _ford: Dictionary[Vector2i, float] = {}
+var _footsteps := PackedVector3Array()
 ## Material key -> how far its water goes to its `sunset` colour at full dusk (those that do).
 var sunsets: Dictionary[String, float] = {}
 var _dusk: float = -1.0
@@ -219,6 +222,46 @@ func _shape_beds(depth: Dictionary[Vector2i, float], cliffs: VoxelCliffs) -> voi
 		if _in_pit(cliffs,cell):
 			bed = cliffs.heights[cell]
 		beds[cell] = bed
+		if look.has("wade_depth"):
+			_ford[cell] = minf(maxf(-bed,0.0),float(look["wade_depth"]))
+	# The gravel bank continues under the deeper water, breaking up the
+	# painted ford's straight edges. Only the original cells carry a walker.
+	for cell: Vector2i in _ford:
+		for direction: Vector2i in NEIGHBOURS:
+			if _ford.has(cell+direction):
+				continue
+			var shelf := 2.0+sin(cell.x*0.027-cell.y*0.032)+0.76*sin(cell.x*0.127+cell.y*0.094)
+			for i: int in range(1,ceili(shelf)+1):
+				var at := cell+direction*i
+				if _ford.has(at) or not beds.has(at) or levels[at]!=levels[cell] or _in_pit(cliffs,at):
+					break
+				var rise := maxf(0.0,beds[cell]-beds[at])*smoothstep(0.0,1.7,shelf-i+1.0)
+				beds[at] += snappedf(rise,0.08)
+
+## Stand on the submerged stones. Interpolate between cell centres so a walker
+## climbs the bank smoothly; a dry cell or a plank deck has zero depth.
+func wading_depth(at: Vector2) -> float:
+	if _ford.is_empty():
+		return 0.0
+	var grid := (at-Vector2(8,8))/16.0
+	var near := Vector2i(grid.floor())*16+Vector2i(8,8)
+	var t := grid-grid.floor()
+	var far := near+Vector2i(16,16)
+	var a := lerpf(_ford.get(near,0.0),_ford.get(near+Vector2i(16,0),0.0),t.x)
+	var b := lerpf(_ford.get(near+Vector2i(0,16),0.0),_ford.get(far,0.0),t.x)
+	return lerpf(a,b,t.y)
+
+## The ripples left behind by each stride drift downstream with the foam.
+func disturb(at: Vector3, clock: float) -> void:
+	if _ford.is_empty() or _ripples.is_empty():
+		return
+	if _footsteps.is_empty():
+		_footsteps.resize(4)
+		_footsteps.fill(Vector3(0,0,-1))
+	_footsteps.remove_at(0)
+	_footsteps.append(Vector3(at.x,at.z,clock))
+	for material: ShaderMaterial in _ripples:
+		material.set_shader_parameter("footsteps",_footsteps)
 
 func _bank_foam(cell: Vector2i, look: Dictionary, cells: Dictionary[Vector2i, String], cliffs: VoxelCliffs) -> float:
 	var rocky: bool = cliffs != null and cliffs.heights.get(cell, 0.0) > 0.0 or cells.get(cell, "") in ["rock", "cliff"]
@@ -261,6 +304,9 @@ func _material(look: Dictionary) -> ShaderMaterial:
 	material.shader = RIPPLES if sparkle > 0.0 else SHADER
 	if sparkle > 0.0:
 		material.set_shader_parameter("sparkle",sparkle)
+		if config.has("eddy"):
+			var eddy: Array = config["eddy"]
+			material.set_shader_parameter("eddy",Vector3(eddy[0],eddy[1],eddy[2])/VoxelMapGeometry.UNIT)
 		if look.has("moon"):
 			var moon: Array = look["moon"]
 			material.set_shader_parameter("moon",Vector3(moon[0],moon[1],moon[2])/VoxelMapGeometry.UNIT)
