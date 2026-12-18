@@ -26,6 +26,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		await _exercise(tree, ui)
 	await lab.close()
 	_check(BattlePace.speed == pace, "the temporary speed ended with this fight")
+	await _bide(tree)
 	BattlePace.manual_turns = turns
 	BattlePace.opening = opening
 	BattlePace.speed = pace
@@ -42,6 +43,7 @@ func _exercise(tree: SceneTree, ui: BattlePresentationController) -> void:
 	_check(ui.awaits_move() and bar.shown and panel.flow_button.visible, "the opening waits for input")
 	await _translated_layout(tree, ui)
 	_check(bar._picks.size() == 8 and bar._ids[0] == ui.current_projection().player_id, "the real eight-fighter order, player first")
+	_check(not bar._hold_chip.visible and not ui.current_projection().hold_offered, "no 蓄势 for a school that holds nothing")
 	var initial: StringName = ui.current_projection().focused_target_id
 	for i: int in bar._picks.size():
 		if not bar._picks[i].disabled and bar._ids[i] != initial:
@@ -91,6 +93,129 @@ func _exercise(tree: SceneTree, ui: BattlePresentationController) -> void:
 		if ui.awaits_move():
 			break
 	_check(ui.awaits_move() and not ui._flow.running and ui._flow.manual, "step mode asks again")
+
+
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): a 鬼笠 disciple's bar carries 蓄势 (on from the
+## start; a press costs nothing). 开战: 连战 holds the blade first, and when the held hand comes it
+## stops under 蓄满 with the hand there to play; 继续 plays that round. In step mode there is no 蓄势.
+func _bide(tree: SceneTree) -> void:
+	var lab := BattleLabFight.new(tree)
+	var spec: Dictionary = {
+		"player": {"family": "family.ghost_hat_ronin", "level": 40},
+		"foes": [{"family": "family.celestial", "level": 30, "count": 1}],
+		"seed": 5, "place": "choyin.taolin",
+	}
+	var started: bool = await lab.setup(spec) and lab.start_live()
+	_check(started, lab.error)
+	if not started:
+		await lab.close()
+		return
+	var ui: BattlePresentationController = lab.session.get_node("BattlePresentationLayer/BattleSurface")
+	for frame: int in 180:
+		if ui.awaits_move():
+			break
+		await tree.process_frame
+	var bar: BattleFlowBar = ui.flow_bar
+	var panel: BattleActionPanel = ui.action_panel
+	var chip: Button = bar._hold_chip
+	_check(ui.awaits_move() and ui.current_projection().hold_offered and panel.hold_button.visible, "a 鬼笠 disciple's opening: 按刀 is offered")
+	_check(chip.is_visible_in_tree() and chip.button_pressed and ui._flow.holds and chip.text == chip.tr("蓄势", "连战") and chip.tooltip_text.contains(chip.tr("仅影响自动选招，切换不耗拍。")), "蓄势 stands on the bar, on, and its hint says it costs nothing")
+	await _chip_fits(tree, ui)
+	var left: int = ui.current_projection().player_beats.remaining
+	chip.button_pressed = false
+	chip.pressed.emit()
+	_check(not ui._flow.holds and not chip.button_pressed and ui.current_projection().player_beats.remaining == left and not ui._flow.started, "a press turns it off: no beat spent, the fight not begun")
+	chip.button_pressed = true
+	chip.pressed.emit()
+	_check(ui._flow.holds and chip.button_pressed, "and on again")
+	# 开战: its first order is 按刀, never a perform.
+	var coordinator: CombatEncounterCoordinator = lab.session.combat_encounter_coordinator()
+	var force: int = lab.session.player_runtime().state.recovery.inner_force.current
+	panel.flow_button.pressed.emit()
+	for frame: int in 240:
+		await tree.process_frame
+		if not coordinator.read().hold_reason().is_empty():
+			break
+	_check(coordinator.read().hold_reason() == "已按刀" and coordinator.active_scheduler().player_tactics().events().is_empty(), "开战: 连战 holds the blade first, no perform (%s)" % coordinator.read().hold_reason())
+	# Any other stop on the way (a foe's special, a heavy move) is passed with 继续.
+	for frame: int in 3600:
+		await tree.process_frame
+		if not ui.current_projection().active or ui._flow.reason == &"full":
+			break
+		if not ui._flow.running and ui.awaits_move():
+			panel.flow_button.pressed.emit()
+	_check(ui.current_projection().active and ui._flow.reason == &"full" and not ui._flow.running, "the held hand came: 连战 stopped (reason %s)" % ui._flow.reason)
+	for frame: int in 240:
+		if ui.awaits_move():
+			break
+		await tree.process_frame
+	var p: BattlePresentationProjection = ui.current_projection()
+	_check(ui.awaits_move() and p.player_beats.earned.size() == 1 and p.player_beats.remaining == 3, "it waits with the hand there: three beats to play (%d)" % p.player_beats.remaining)
+	_check(bar._stamp.text == bar.tr("蓄满") and (bar._reason.text + panel.strip_text.text).contains(bar.tr("按着的那一拍到了，这一回合怎么出由你定。")), "the stamp and the sentence say why: %s / %s%s" % [bar._stamp.text, bar._reason.text, panel.strip_text.text])
+	_check(lab.session.player_runtime().state.recovery.inner_force.current >= force, "holding spent no inner force")
+	var usable: bool = false
+	for move: CombatActionDefinition in p.moves:
+		usable = usable or (not p.locked_moves.has(move.action_id) and not p.unaffordable_moves.has(move.action_id))
+	_check(usable and p.hold_reason.is_empty() and not panel.hold_button.disabled, "what it stopped for can be given: a move is lit, and 按刀 too")
+	# 继续: that round is played with moves, no second hold in it.
+	var round: int = p.round_number
+	panel.flow_button.pressed.emit()
+	for frame: int in 240:
+		await tree.process_frame
+		if not ui._flow.waiting:
+			break
+	_check(ui._flow.running and coordinator.read().hold_reason().is_empty() or ui.current_projection().round_number != round, "继续: a move, not a hold, in the round the hand came to")
+	panel.flow_button.pressed.emit()
+	for frame: int in 600:
+		await tree.process_frame
+		if ui.awaits_move() and not ui._flow.running:
+			break
+	ui._mode_button.pressed.emit()
+	_check(ui._flow.manual and not chip.is_visible_in_tree(), "step mode: no 蓄势 (nothing is picked for the player)")
+	ui._mode_button.pressed.emit()
+	await lab.close()
+
+
+## 蓄势 fits its word with both rims in every checked language, inside the screen, on the small
+## canvas (in the one row) and the large.
+func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
+	var language := LocalizationService.new()
+	var previous: SafeAreaCapability = ui._safe._capability
+	var screen := preload("res://tests/presentation/fake_safe_area_capability.gd").new()
+	var chip: Button = ui.flow_bar._hold_chip
+	var seen_small: Dictionary[bool, bool] = {}
+	for locale: String in ["zh_CN", "en", "ru"]:
+		language.apply(locale)
+		for view: Rect2 in [Rect2(0, 0, 960, 540), Rect2(0, 0, 1440, 810)]:
+			screen.metrics = SafeAreaMetrics.new(view, view)
+			ui._safe.set_capability(screen)
+			ui.refresh_projection()
+			for i: int in 4:
+				await tree.process_frame
+			var room: Rect2 = screen.metrics.content_rect().grow(1)
+			var ink: float = chip.get_theme_font("font").get_string_size(chip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, chip.get_theme_font_size("font_size")).x
+			var pad: float = chip.get_theme_stylebox("normal").get_minimum_size().x
+			_check(chip.is_visible_in_tree() and ink + pad <= chip.size.x and room.encloses(chip.get_global_rect()), "%s: 蓄势 (%s) fits with its rims on %s" % [locale, chip.text, view.size])
+			_check(chip.tooltip_text.begins_with(chip.tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。")), locale + ": its hover says what it does")
+			if ui.action_panel._compact:
+				var row: HBoxContainer = ui.action_panel.strip_row
+				_check(chip.get_parent() == row and row.get_global_rect().grow(1).encloses(chip.get_global_rect()) and room.encloses(ui.action_panel.manual_button.get_global_rect()), "%s: closed up it stands in the one row, and the row still fits" % locale)
+				var words: Label = ui.action_panel.strip_text
+				var line: float = words.get_theme_font("font").get_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, -1, words.get_theme_font_size("font_size")).x
+				_check(not words.text.is_empty() and line <= words.size.x + 0.5, "%s: the sentence at rest still stands whole beside it (%s: %d in %d, 蓄势 written: %s)" % [locale, words.text, int(line), int(words.size.x), bar_worded(ui)])
+				seen_small[bar_worded(ui)] = true
+			else:
+				_check(chip.text == chip.tr("蓄势", "连战") and chip.get_parent() == ui.flow_bar, "%s: on the bar it is written whole" % locale)
+	_check(seen_small.has(true), "closed up 蓄势 is written where the row has room (zh_CN)")
+	language.release()
+	ui._safe.set_capability(previous)
+	ui.refresh_projection()
+	for i: int in 4:
+		await tree.process_frame
+
+
+static func bar_worded(ui: BattlePresentationController) -> bool:
+	return not ui.flow_bar._hold_chip.text.is_empty()
 
 
 ## 720p and 1080p with large UI both leave a 960 x 540 logical canvas.

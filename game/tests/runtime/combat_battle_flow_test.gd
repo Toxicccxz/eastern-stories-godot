@@ -7,6 +7,7 @@ const Beats := preload("res://tests/runtime/combat_beats_test.gd")
 const Stroke := preload("res://tests/runtime/backstroke_test.gd")
 const Held := preload("res://tests/runtime/held_answer_test.gd")
 const Spread := preload("res://tests/runtime/spread_test.gd")
+const Tide := preload("res://tests/runtime/wait_tide_test.gd")
 const PLAYER: StringName = Fixtures.ACTOR_ID
 const ENEMY: StringName = Fixtures.TARGET_ID
 const THIRD: StringName = Fixtures.THIRD_ID
@@ -40,6 +41,7 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_dangers()
 	_schools()
 	_earned_perform()
+	_holds()
 	_strategies()
 	BattlePace.manual_turns = turns
 	BattlePace.stance = stance
@@ -250,6 +252,84 @@ func _earned_perform() -> void:
 	spread._advance(f, 0.0)
 	_check(flow.next_move(fight).is_empty() and flow.reason == &"earned" and not flow.running, "the automatic orders stop on the actual earned hand")
 	_check(beats.remaining == 1 and f.scheduler.unaffordable_action_reason(Spread.KEY, f.bindings).is_empty() and spread._order(f), "展翼 can be ordered at the stop")
+
+
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): for a 蓄 school (鬼笠刀法) 连战 holds the blade in
+## a round no held hand came to — once, never a perform — and stops (蓄满) the round one comes; that
+## round it holds nothing and picks moves only on 继续. 蓄势 off, or another school, it never holds.
+func _holds() -> void:
+	var tide := Tide.new()
+	var f: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	tide._advance(f)
+	var fight := Fight.new().use(f)
+	var flow := CombatBattleFlow.new().update(fight)
+	_check(flow.holds and flow.reason == &"opening" and not flow.next_hold(fight), "蓄势 is on from the start; before 开战 nothing is held for the player")
+	flow.resume()
+	var force: int = f.bindings[0].state.recovery.inner_force.current
+	_check(flow.next_hold(fight) and f.scheduler.player_tactics().events().is_empty(), "开战, no held hand: 连战 holds (no perform is ordered)")
+	_check(f.scheduler.hold_blade(f.bindings), "the fight takes 按刀")
+	flow.ordered(true)
+	tide._advance(f, 1.0)
+	_check(flow.update(fight).running and flow.waiting and f.scheduler.hold_reason(f.bindings) == "已按刀" and not flow.next_hold(fight), "held: not a second time this round")
+	var move: StringName = flow.next_move(fight)
+	_check(not move.is_empty() and f.scheduler.choose_attack(move, f.bindings), "the round's other beat is a move")
+	flow.ordered(true)
+	tide._advance(f, 1.0)
+	var steps: int = 0
+	while f.scheduler.round_running() and steps < 6:
+		tide._advance(f, 1.0)
+		steps += 1
+	_check(not f.scheduler.round_running() and f.bindings[0].state.recovery.inner_force.current == force, "the round is over; it cost no inner force")
+	_check(flow.update(fight).reason == &"full" and not flow.running and flow.waiting, "the held hand is due: 连战 stops (蓄满), reason %s" % flow.reason)
+	_check(not flow.next_hold(fight) and flow.next_move(fight).is_empty() and f.scheduler.player_choice().is_empty(), "stopped: nothing is ordered for the player")
+	_check(fight.read().beats_now(PLAYER).earned.size() == 1 and fight.read().beats_now(PLAYER).remaining == 3 and not fight.read().unaffordable_moves().has(tide._quick(f)), "what it stopped for is there to play: three beats, a move affordable")
+	flow.resume()
+	_check(flow.running and not flow.next_hold(fight), "继续: no hold in the round the hand came to")
+	for beat: int in 3:
+		move = flow.next_move(fight)
+		_check(not move.is_empty() and f.scheduler.choose_attack(move, f.bindings), "继续: beat %d of that round is a move" % (beat + 1))
+		flow.ordered(true)
+		tide._advance(f, 1.0)
+		_check(beat == 2 or not flow.next_hold(fight), "and never a hold in it")
+	steps = 0
+	while f.scheduler.round_running() and steps < 6:
+		tide._advance(f, 1.0)
+		steps += 1
+	_check(flow.update(fight).running and flow.reason.is_empty() and flow.next_hold(fight), "the round after has no held hand: 连战 holds again, without a stop")
+	# 蓄势 off: as before, a move.
+	flow.holds = false
+	_check(not flow.next_hold(fight) and not flow.next_move(fight).is_empty(), "蓄势 off: no hold, a move")
+	flow.holds = true
+	# A hold taken by hand stops it for 蓄满 too (the stop is the school's, not the switch's).
+	var g: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	tide._advance(g)
+	var by_hand := CombatBattleFlow.new().update(fight.use(g))
+	by_hand.holds = false
+	_check(g.scheduler.hold_blade(g.bindings), "按刀 by hand")
+	by_hand.ordered()
+	tide._advance(g, 1.0)
+	g.scheduler.choose_attack(tide._quick(g), g.bindings)
+	by_hand.ordered()
+	tide._advance(g, 1.0)
+	steps = 0
+	while g.scheduler.round_running() and steps < 6:
+		tide._advance(g, 1.0)
+		steps += 1
+	by_hand.resume()
+	_check(by_hand.update(fight).reason == &"full" and not by_hand.running, "蓄势 off, held by hand: the held hand still stops 连战 (蓄满)")
+	# Busy: no hold is offered (the beat pays the busy).
+	var h: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	tide._advance(h)
+	var busy := CombatBattleFlow.new().update(fight.use(h))
+	busy.resume()
+	h.bindings[0].busy.start_busy(1) # TEST-ONLY
+	_check(not busy.next_hold(fight) and not h.scheduler.hold_blade(h.bindings), "busy (the beat pays the busy): 连战 does not try 按刀, and the fight would not take it")
+	# Another school never holds.
+	var other: Fixtures.SchedulerFixture = _beats._fixture(Beats._modern())
+	Beats._learn(other.bindings[0], Beats.SPRING)
+	var spring := CombatBattleFlow.new().update(fight.use(other))
+	spring.resume()
+	_check(spring.holds and not spring.next_hold(fight) and not spring.next_move(fight).is_empty(), "春风快意刀: nothing to hold, a move")
 
 
 func _strategies() -> void:

@@ -44637,8 +44637,8 @@ msgstr "Sua Força interior não basta para usar \"Esperar a maré\"."
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr "$N{:o} não tira o sabre da bainha: o polegar firme na boca da bainha, o corpo afunda, como um barco ancorado no porto à espera da maré — só esperando o golpe do outro lado."
 
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
-msgstr "Conta como \"Mão no cabo\", e enquanto segura você fica em guarda: se o próximo golpe do oponente errar, o turno ganho esperando chega já nesta rodada; se acertar, espera a rodada seguinte, como sempre (no máximo um turno extra por rodada, mão no cabo uma vez por rodada); usa {force} de Força interior"
+#~ msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+#~ msgstr "Conta como \"Mão no cabo\", e enquanto segura você fica em guarda: se o próximo golpe do oponente errar, o turno ganho esperando chega já nesta rodada; se acertar, espera a rodada seguinte, como sempre (no máximo um turno extra por rodada, mão no cabo uma vez por rodada); usa {force} de Força interior"
 
 msgid "潮落了空，$N按着的那一拍到了。"
 msgstr "A maré quebra no vazio: chega o turno que $N{:o} segurava."
@@ -44766,8 +44766,8 @@ msgstr "Ele é o mestre do salão. No assoalho, eu também o chamo de mestre do 
 msgid "待潮"
 msgstr "Esperar a maré"
 
-msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
-msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. Mão no cabo só uma vez por rodada."
+#~ msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+#~ msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. Mão no cabo só uma vez por rodada."
 
 msgid "潮？海边的人都等潮。"
 msgstr "A maré? Quem vive na beira do mar sempre espera a maré."
@@ -52003,3 +52003,28 @@ msgstr "Com esse puxão você recupera primeiro um fôlego, venha ele ou não. D
 
 msgid "逆灵宫 · 收管"
 msgstr "Palácio Negro · custódia"
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合。那一拍到手的回合，头一刀的攻击和伤害各加 {edge}%（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+msgstr "Conta como \"Mão no cabo\", e enquanto segura você fica em guarda: se o próximo golpe do oponente errar, o turno ganho esperando chega já nesta rodada; se acertar, espera a rodada seguinte, como sempre. Na rodada em que esse turno chega, o primeiro corte ganha {edge}% de ataque e de dano (no máximo um turno extra por rodada, mão no cabo uma vez por rodada); usa {force} de Força interior"
+
+msgctxt "连战"
+msgid "蓄势"
+msgstr "Espera"
+
+msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
+msgstr "Ligado: numa rodada sem turno ganho esperando, o Auto põe primeiro a mão no cabo; quando esse turno chega, ele para, e essa rodada quem decide é você."
+
+msgid "蓄满"
+msgstr "Pronto"
+
+msgid "按着的那一拍到了，这一回合怎么出由你定。"
+msgstr "O turno ganho esperando chegou: a rodada é sua."
+
+msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."
+
+msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
+msgstr "O turno ganho esperando: o primeiro corte sai mais certeiro que de costume, e mais pesado. Assim é uma lâmina que sabe esperar."
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
+msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. O primeiro corte do turno ganho esperando é mais certeiro e mais pesado. Mão no cabo só uma vez por rodada."

@@ -203,7 +203,12 @@ func process_command_boundary(
 	# It runs at this round's boundary and the round itself counts down once: N + 1 keeps
 	# the N rounds after this one closed.
 	if _cooldown_rounds > 0 and result.outcome == CombatTacticalExecutionResult.Outcome.APPLIED and not CombatPerformTacticalPolicy.function_for(action.request.action_id).is_empty():
-		_cooldowns[action.request.action_id] = _cooldown_rounds + 1
+		# 师娘线修补二 乙: a perform may name its own wait (PerformFunction.cooldown_rounds: 「待潮」 none).
+		var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(action.request.action_id))
+		var own: int = -1 if perform == null else perform.cooldown_rounds(GameContent.catalog())
+		var rounds: int = _cooldown_rounds if own < 0 else own
+		if rounds > 0:
+			_cooldowns[action.request.action_id] = rounds + 1
 	_emit(Kind.RESOLVED, action, Code.ACCEPTED, result)
 	return result
 

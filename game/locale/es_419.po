@@ -44551,8 +44551,8 @@ msgstr "No tienes Fuerza interior suficiente para usar \"Aguardar la marea\"."
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr "$N{:el} no {N:sacas|saca} el sable de la vaina: con el pulgar en la boca de la vaina, {N:bajas|baja} el cuerpo como una barca amarrada en el puerto que aguarda la marea, a la espera solo del golpe de enfrente."
 
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
-msgstr "Cuenta como \"Mano en la empuñadura\", y mientras la mantienes también te cubres: si el siguiente golpe del rival falla, el turno contenido llega en este mismo asalto; si acierta, espera al asalto siguiente como siempre (como mucho un turno extra por asalto, y la mano en la empuñadura solo una vez por asalto); usa {force} de Fuerza interior"
+#~ msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+#~ msgstr "Cuenta como \"Mano en la empuñadura\", y mientras la mantienes también te cubres: si el siguiente golpe del rival falla, el turno contenido llega en este mismo asalto; si acierta, espera al asalto siguiente como siempre (como mucho un turno extra por asalto, y la mano en la empuñadura solo una vez por asalto); usa {force} de Fuerza interior"
 
 msgid "潮落了空，$N按着的那一拍到了。"
 msgstr "La marea rompe en el vacío: llega el turno que {N:contenías|$N{:el} contenía}."
@@ -44680,8 +44680,8 @@ msgstr "Es el maestro del salón. En el tablado, yo también le digo maestro.\n"
 msgid "待潮"
 msgstr "Aguardar la marea"
 
-msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
-msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. La mano en la empuñadura, solo una vez por asalto."
+#~ msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+#~ msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. La mano en la empuñadura, solo una vez por asalto."
 
 msgid "潮？海边的人都等潮。"
 msgstr "¿La marea? La gente del mar siempre espera la marea."
@@ -51917,3 +51917,28 @@ msgstr "Con ese tirón recuperas primero un respiro, venga él o no. Después, s
 
 msgid "逆灵宫 · 收管"
 msgstr "Palacio Negro · custodia"
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合。那一拍到手的回合，头一刀的攻击和伤害各加 {edge}%（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+msgstr "Cuenta como \"Mano en la empuñadura\", y mientras la mantienes también te cubres: si el siguiente golpe del rival falla, el turno contenido llega en este mismo asalto; si acierta, espera al asalto siguiente como siempre. En el asalto en que llega ese turno, tu primer tajo gana un {edge}% de ataque y de daño (como mucho un turno extra por asalto, y la mano en la empuñadura solo una vez por asalto); usa {force} de Fuerza interior"
+
+msgctxt "连战"
+msgid "蓄势"
+msgstr "Espera"
+
+msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
+msgstr "Activado: en un asalto sin turno contenido, Auto pone primero la mano en la empuñadura; cuando llega el turno contenido se detiene, y ese asalto lo decides tú."
+
+msgid "蓄满"
+msgstr "Listo"
+
+msgid "按着的那一拍到了，这一回合怎么出由你定。"
+msgstr "Llegó el turno contenido: este asalto es tuyo."
+
+msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."
+
+msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
+msgstr "El turno ganado esperando: su primer tajo sale más certero que de costumbre, y más fuerte. Así es una hoja que sabe esperar."
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
+msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. El primer tajo del turno ganado esperando es más certero y más fuerte. La mano en la empuñadura, solo una vez por asalto."

@@ -2069,7 +2069,9 @@
 						]
 					},
 					"numbers": {
-						"force": 10
+						"force": 10,
+						"edge": 30,
+						"cooldown": 0
 					}
 				},
 				"wait_moon": {

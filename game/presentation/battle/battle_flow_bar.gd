@@ -8,6 +8,8 @@ extends HBoxContainer
 ## sentence (`strip_note`).
 signal target_requested(id: StringName)
 signal strategy_requested(strategy: int)
+## 师娘线修补二 乙: 蓄势 switched (whether 连战 holds the blade for a 蓄 school).
+signal holds_requested(on: bool)
 
 ## Whether the fight has a flow to show (the bar itself is hidden while its pieces are lent).
 var shown: bool = false
@@ -21,6 +23,13 @@ var _order_allowed: bool = true
 var _lock_wanted: bool = false
 ## 连战选招 as one button, lent with the rest.
 var _cycle: Button
+## 蓄势: shown only to one whose school holds (鬼笠刀法's 按刀), ticked while 连战 holds for them.
+var _hold_chip: Button
+## Its word in the language now, and whether it is written (lent to a row too short for it and
+## the sentence beside it, the tick stands alone; the hover names it all the same).
+var _hold_word: String = ""
+var _hold_worded: bool = true
+var _hold_wanted: bool = false
 var _held: int = 0
 var _manual: bool = false
 var _host: BoxContainer = null
@@ -99,6 +108,12 @@ func _ready() -> void:
 	dress_strategy(_cycle, false)
 	_cycle.visible = false
 	_cycle.pressed.connect(func() -> void: strategy_requested.emit((_held + 1) % _strategies.size()))
+	_hold_chip = _chip()
+	_hold_chip.name = "Holds"
+	dress_strategy(_hold_chip)
+	_hold_chip.toggle_mode = true
+	_hold_chip.visible = false
+	_hold_chip.pressed.connect(func() -> void: holds_requested.emit(_hold_chip.button_pressed))
 	_words()
 	resized.connect(queue_redraw)
 
@@ -123,7 +138,46 @@ func _words() -> void:
 	for word: String in labels:
 		widest = maxf(widest, _cycle.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, _cycle.get_theme_font_size("font_size")).x)
 	_cycle.custom_minimum_size.x = ceilf(widest + _cycle.get_theme_stylebox("normal").get_minimum_size().x)
+	# TRANSLATORS: a switch on the 连战 (continuous combat) bar, shown to a 鬼笠馆 fighter: on, 连战 holds the blade (按刀) for them in a round with no held move. Keep it short (a chip).
+	_hold_word = tr("蓄势", "连战")
+	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
+	_hold_chip.tooltip_text = tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。") + "\n" + tr("仅影响自动选招，切换不耗拍。")
+	_size_hold()
 	_show_cycle()
+
+
+## 蓄势 as wide as a preference button, or as its own word needs (a language's longer one);
+## without its word, its tick alone.
+func _size_hold() -> void:
+	_hold_chip.text = _hold_word if _hold_worded else ""
+	_hold_chip.custom_minimum_size.x = _hold_width(_hold_worded)
+
+
+func _hold_width(worded: bool) -> float:
+	var rims: float = _hold_chip.get_theme_stylebox("normal").get_minimum_size().x
+	if not worded:
+		return rims
+	var ink: float = _hold_chip.get_theme_font("font").get_string_size(_hold_word, HORIZONTAL_ALIGNMENT_LEFT, -1, _hold_chip.get_theme_font_size("font_size")).x
+	return maxf(56.0 if _narrow else 76.0, ceilf(ink + rims))
+
+
+## Lent: what 蓄势 asks of the row with its word, and what it gives back without (0, 0 when it
+## is not shown); the row then says which it is to be.
+func hold_asks() -> Vector2:
+	if not _hold_chip.visible:
+		return Vector2.ZERO
+	return Vector2(_hold_width(true), _hold_width(true) - _hold_width(false))
+
+
+func hold_box() -> Control:
+	return _hold_chip
+
+
+func word_hold(on: bool) -> void:
+	if _hold_worded == on:
+		return
+	_hold_worded = on
+	_size_hold()
 
 
 func _show_cycle() -> void:
@@ -205,6 +259,10 @@ func take_back() -> void:
 	_host.remove_child(_cycle)
 	add_child(_cycle)
 	_cycle.visible = false
+	_host.remove_child(_hold_chip)
+	add_child(_hold_chip)
+	_hold_worded = true
+	_size_hold()
 	_host = null
 	_order_allowed = true
 	_seal.visible = true
@@ -227,12 +285,12 @@ func allow_order(on: bool) -> void:
 
 ## The whole bar, or its pieces where they stand, faded out and in (a fight that ended).
 func set_alpha(alpha: float) -> void:
-	for piece: Control in [self, _seal, _lock, _order, _cycle]:
+	for piece: Control in [self, _seal, _lock, _order, _cycle, _hold_chip]:
 		piece.modulate.a = alpha
 
 
 func _lent_after() -> Array[Control]:
-	return [_lock, _order, _cycle]
+	return [_lock, _order, _cycle, _hold_chip]
 
 
 func _show_lent() -> void:
@@ -242,6 +300,7 @@ func _show_lent() -> void:
 	_lock.visible = shown and _lock_wanted
 	_order.visible = shown and order_wanted and _order_allowed
 	_cycle.visible = shown and not _manual
+	_hold_chip.visible = shown and _hold_wanted
 
 
 func _check_mark(button: Button) -> void:
@@ -302,6 +361,12 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 			&"earned":
 				stamp = tr("得拍")
 				note = tr("赢得一拍，趁势出招。")
+				about = true
+			&"full":
+				# TRANSLATORS: the 连战 bar's stamp when the move a 鬼笠馆 fighter held back (按刀) has come: this round they have one more.
+				stamp = tr("蓄满")
+				# TRANSLATORS: the 连战 bar's note under 蓄满: the held move has come; the player chooses this round's moves (or lets 连战 go on).
+				note = tr("按着的那一拍到了，这一回合怎么出由你定。")
 				about = true
 			&"low":
 				stamp = tr("危急")
@@ -364,6 +429,11 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 		button.set_pressed_no_signal(flow.strategy == i)
 		button.visible = not flow.manual
 		button.custom_minimum_size.x = 56 if _narrow else 76
+	# 师娘线修补二 乙: 蓄势, only for one whose school holds and while 连战 picks at all.
+	_hold_wanted = p.hold_offered and not flow.manual
+	_hold_chip.set_pressed_no_signal(flow.holds)
+	_hold_chip.visible = _hold_wanted
+	_size_hold()
 	_roster(p, portrait, width)
 	_show_lent()
 

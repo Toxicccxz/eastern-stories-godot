@@ -56,6 +56,20 @@ var holds_till_blow: bool = false
 var costs_no_hand: bool = false
 
 
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): played as its performer's hold of the round
+## (holds_till_blow), the percent their first blow carries — on its attack power and on its damage —
+## in the round the hand that hold brings comes to them (early, or with the next round); 0 none.
+func held_edge_percent(_catalog: ContentCatalog) -> int:
+	return 0
+
+
+## 师娘线修补二 乙: the rounds this perform waits before it can be played again; -1 the performs'
+## shared wait (pacing `perform_cooldown_rounds`), 0 none (one that stands in for a move its school
+## already limits to once a round: 「待潮」 is the round's 按刀).
+func cooldown_rounds(_catalog: ContentCatalog) -> int:
+	return -1
+
+
 func perform(_context: SpecialContext) -> bool:
 	return false
 
