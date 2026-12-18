@@ -10,11 +10,14 @@ const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
 const Snake := preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer := preload("res://presentation/voxel/actors/voxel_flyer.gd")
+const Family := preload("res://presentation/voxel/props/voxel_duck_family.gd")
+const Wheel := preload("res://presentation/voxel/props/voxel_scoop_wheel.gd")
+const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
 const NPCS: Array[StringName] = [&"oldpine.npc.bandit", &"oldpine.npc.tall_bandit", &"oldpine.npc.fat_bandit", &"oldpine.npc.serpent",
 	&"oldpine.npc.maniac", &"oldpine.npc.wolf_dog", &"oldpine.npc.bandit_guard", &"oldpine.npc.bandit_leader", &"oldpine.npc.bandit_commander",
 	&"oldpine.npc.spy", &"oldpine.npc.venomsnake"]
 const MAPS: Array[StringName] = [&"oldpine.outdoor", &"oldpine.tree", &"oldpine.gorge", &"oldpine.cave", &"oldpine.stone", &"oldpine.caves",
-	&"oldpine.cliff", &"oldpine.cliff2", &"oldpine.keep_hall"]
+	&"oldpine.cliff", &"oldpine.cliff2", &"oldpine.keep_hall", &"oldpine.south_slope"]
 var assertions: int = 0
 var failures: Array[String] = []
 var _seen: Dictionary[StringName, bool] = {}
@@ -50,6 +53,12 @@ func run_all(tree: SceneTree) -> Dictionary:
 		await _check_caves(tree, session)
 		for zone: StringName in [&"oldpine.stone.top", &"oldpine.cliff.hole", &"oldpine.cliff2.niche"]:
 			await _check_small(tree, session, zone)
+	var slope := MapPlaces.enter(session, &"oldpine.south_slope.pines", &"oldpine.south_slope.pines.north_entry")
+	_check(slope != null, "down the south slope")
+	if slope != null:
+		await _frames(tree, 6)
+		_check_map(session, slope, "the south slope")
+		_check_slope(slope, _view_of(slope))
 	var missing: Array[StringName] = []
 	for map_id: StringName in MAPS:
 		if not _seen.has(map_id):
@@ -63,6 +72,77 @@ func run_all(tree: SceneTree) -> Dictionary:
 	session.free()
 	await _frames(tree, 2)
 	return {"assertions": assertions, "failures": failures}
+
+
+func _check_slope(map: WorldMapController, view: WorldVoxelView) -> void:
+	var water := view.geometry.water
+	var plots := 0
+	for cell: Vector2i in water.looks:
+		if water.looks[cell]["kind"] == "paddy":
+			plots += 1
+	_check(plots > 1000, "the fields share the stream's reflective water")
+	_check(water.wading_depth(Vector2(2514, 936)) > 0.2, "the ford reaches the waterfall")
+	for cell: Vector2i in [Vector2i(1608, 2584), Vector2i(1656, 3064), Vector2i(1496, 2728)]:
+		_check(not water.levels.has(cell), "the firewood, coop and farm path stay dry at %s" % cell)
+	var roofs: Array[String] = []
+	for building: Dictionary in view.layout["buildings"]:
+		roofs.append(building.get("thatch", ""))
+	_check("roll" in roofs and "forks" in roofs and "poles" in roofs, "three different thatched roof profiles")
+	var wheel := view.geometry.find_child("ScoopWheel", true, false) as Wheel
+	_check(wheel != null, "the top plot is fed by a wheel")
+	if wheel != null:
+		wheel._turn(3.0)
+		var before := wheel.rotor.rotation.z
+		wheel._turn(4.0)
+		_check(wheel._lips.size() == 12 and not is_equal_approx(wheel.rotor.rotation.z, before), "the bamboo cups turn")
+	var family := view.geometry.find_child("DuckFamily", true, false) as Family
+	_check(family != null and family.birds.size() == 4, "a duck and three young")
+	if family != null:
+		_check_ducks(family, MapPlaces.spot(map, &"oldpine.south_slope.terraces", Vector2(1792, 2720)))
+	for actor: Node3D in view.actors.values():
+		var person := actor.get_child(0) as Person
+		if person != null and person.look.get("shade_eyes", false):
+			person.clock = 0.9 - person._idle_offset
+			person.walking = false
+			person.working = true
+			person._process(0.4)
+			_check(person.arms[1].rotation.x < -1.8, "free hand comes up under the brim")
+			person.working = false
+			person._process(0.4)
+			_check(is_zero_approx(person.arms[1].rotation.x), "talking interrupts the gesture")
+			return
+	_check(false, "a worker is present on the slope")
+
+
+func _check_ducks(family: Family, bank: Vector2) -> void:
+	var air := family.air
+	var camera := air.camera
+	var night := air.night
+	var observer := air.observer
+	var clock := air.clock
+	air.camera = null
+	air.night = 0.0
+	air.observer = Vector2.INF
+	air.clock += 20.0
+	family._process(0.0)
+	air.clock += family.duration + 2.0
+	family._process(0.0)
+	_check(not family.away and not family.swimming, "resting by the near bank")
+	air.observer = bank
+	family._process(0.0)
+	_check(family.swimming, "the family leaves as the player draws near")
+	air.clock += family.duration + 20.0
+	family._process(0.0)
+	_check(family.away and not family.swimming, "no repeated flight past a stationary player")
+	air.observer = Vector2.INF
+	air.night = 1.0
+	air.clock += 20.0
+	family._process(0.0)
+	_check(family.away and not family.swimming, "the family stays at the roost after dark")
+	air.camera = camera
+	air.night = night
+	air.observer = observer
+	air.clock = clock
 
 
 func _check_forest(tree: SceneTree, session: WorldSessionController, map: WorldMapController) -> void:

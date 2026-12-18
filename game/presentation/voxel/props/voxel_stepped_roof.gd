@@ -16,6 +16,7 @@ var form: String
 var clay: Color
 var glaze: String
 var material: String
+var thatch: String
 var glazed_pans: bool
 var timber: String
 var rim: String
@@ -41,6 +42,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	clay = shapes.color(tint)
 	glaze = Shapes.GLAZED_CLAY if tint.ends_with(":gloss") else ""
 	material = data.get("roof_tiles","")
+	thatch = data.get("thatch","")
 	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan","kingfisher_pan"]
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
@@ -140,7 +142,14 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			shapes.box(root,p-Vector3.UP*(level+0.17)*0.5,Vector3(dx,level+0.17,dz),color)
 			var shoulder := side==row and side<hip
 			var verge := side==hip and row>=hip and hip<rows and form!="fire_gable" and not pent
-			if straw:
+			if straw and flank and not thatch.is_empty():
+				# The short ends at a hip shed rain across the gable. Turn the
+				# sheaves, their frayed tips and the pole that binds them together.
+				var saved := shapes.frame
+				shapes.frame = saved*Transform3D(Basis(Vector3.UP,signf(x)*PI/2),p)
+				_bundle(Vector3.ZERO,Vector2(dz,dx),mark,bundles,1.0,course,rows,j)
+				shapes.frame = saved
+			elif straw:
 				_bundle(p,Vector2(dx,dz),mark,bundles,facing,row,run,i)
 			elif split:
 				# Break joints by half a slab each course. Never bridge two levels at a hip.
@@ -280,6 +289,9 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		ridge_length -= cover+0.24
 	var seat := h+snappedf(rise,STEP)+0.17
 	ridge_z = peak*dz-span.y*0.5 if form=="saltbox" else 0.0
+	if straw and not thatch.is_empty():
+		_straw_ridge(seat,ridge_length+minf(1.0,hip)*dx)
+		return
 	if boards or straw:
 		_tie_ridge(seat,span.x)
 		return
@@ -671,6 +683,9 @@ func _flag(p: Vector3, size: Vector2, mark: int, stones: Array, out: Vector3, sh
 ## A worn patch exposes the supporting lath instead of a floating straw end.
 func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, row: int, run: int, col: int) -> void:
 	var hue := shapes.color(straw[mark%straw.size()]) if not straw.is_empty() else clay
+	# Fresh straw replacing a few neighbouring bundles at the sunward eave.
+	if data.has("patch") and not thatch.is_empty() and p.z>0.0 and row<3 and p.x>size.x*0.75 and p.x<size.x*(5-row):
+		hue = shapes.color(data["patch"]).darkened(0.05*(mark%3))
 	var binding := row==run/2
 	if not binding and row>0 and row<run-1 and mark%997<float(data.get("holes",0.0))*997:
 		shapes.box(root,p,Vector3(size.x,0.04,size.y),"2b2119")
@@ -680,7 +695,8 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 	shapes.box(root,centre,Vector3(size.x,0.146,size.y+0.085),hue.to_html(false))
 	var fringe := centre+Vector3(0,-0.065,side*size.y*0.5)
 	shapes.box(root,fringe,Vector3(size.x*0.82,0.15 if row>0 else 0.27,0.115),hue.darkened(0.17).to_html(false))
-	if data.get("ballast",false):
+	var weighted: bool = thatch=="poles" or data.get("ballast",false)
+	if weighted:
 		# Short logs across the slope hold the thatch against the wind.
 		# The gaps follow the timber ends, independent of the bundle joints.
 		if col%5==1 or col%5==2 and mark%7==3:
@@ -703,7 +719,8 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 				shapes.box(root,at,Vector3(size.x*0.17,drop,0.086),tone)
 				if k%2==0:
 					shapes.box(root,at+Vector3(0,-drop*0.3,side*0.046),Vector3(0.022,drop*0.83,0.036),"f4c566")
-	if data.get("construction","")=="open_shed" and (row>0 or not data.get("ballast",false)):
+	var frayed: bool = not thatch.is_empty() or data.get("construction","")=="open_shed"
+	if frayed and (row>0 or not weighted):
 		# Uneven cut ends overhang each lap. Some strands break short
 		# before the lashings, others fold over the riser into the shade.
 		for k: int in 4:
@@ -723,7 +740,7 @@ func _bundle(p: Vector3, size: Vector2, mark: int, straw: Array, side: float, ro
 		shapes.box(root,p+Vector3.UP*0.16,Vector3(size.x,0.10,0.12),timber)
 		if col%4==1:
 			shapes.box(root,p+Vector3.UP*0.16,Vector3(0.095,0.16,0.17),"c59856")
-	elif mark%3!=0 and data.get("construction","")!="open_shed":
+	elif mark%3!=0 and not frayed:
 		var straw_at := centre+Vector3(((mark/4)%3-1)*0.095,0.076,0.05*side)
 		shapes.box(root,straw_at,Vector3(0.055,0.018,size.y*0.87),hue.lightened(0.22).to_html(false))
 
@@ -744,6 +761,36 @@ func _lap(p: Vector3, size: Vector2, mark: int, i: int, j: int, color: String, b
 				shapes.box(root,p+Vector3.UP*0.12,Vector3(0.074,0.15,0.18),"947452")
 	elif mark%7==0:
 		shapes.box(root,center+Vector3.UP*0.07,Vector3(size.x*0.68,0.074,0.20),rim)
+
+
+## Rolled straw protects the join where two slopes meet. On exposed
+## roofs crossed poles straddle the roll and pinch the ridge beam.
+func _straw_ridge(seat: float, span: float) -> void:
+	var anchor := Vector3(0,seat,ridge_z)
+	var forks := thatch=="forks"
+	var count := maxi(2,ceili(span/0.42))
+	var step := span/count
+	var ties := maxi(2,roundi(span/1.8))
+	for i: int in count:
+		var p := anchor+Vector3.RIGHT*((i+0.5)*step-span*0.5)
+		var straw := clay.lightened(0.08*(i%3))
+		shapes.box(root,p+Vector3.UP*0.18,Vector3(step,0.25,0.63),straw.to_html(false))
+		shapes.box(root,p+Vector3.UP*0.32,Vector3(step,0.13,0.46),straw.lightened(0.12).to_html(false))
+		if not forks and i%2==0:
+			shapes.box(root,p+Vector3.UP*0.22,Vector3(0.074,0.37,0.67),timber)
+	var beam := anchor+Vector3.UP*0.42
+	shapes.box(root,beam,Vector3(span+0.29,0.14,0.19),timber)
+	if not forks:
+		return
+	for i: int in ties:
+		var knot := beam+Vector3.RIGHT*((float(i)/(ties-1)-0.5)*(span-0.45))
+		for side: float in [-1.0,1.0]:
+			# Cut ends rise above the binding just a few voxel steps.
+			for k: int in range(-4,4):
+				var p := knot+Vector3(side*0.058,k*0.12,k*0.115*side)
+				shapes.box(root,p,Vector3(0.14,0.19,0.18),timber)
+		shapes.box(root,knot,Vector3(0.31,0.23,0.29),"b18b54")
+		shapes.box(root,knot+Vector3.UP*0.068,Vector3(0.33,0.042,0.315),"e6ba70")
 
 
 func _tie_ridge(seat: float, span: float) -> void:
