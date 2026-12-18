@@ -1,0 +1,48 @@
+{
+	"quests": [
+		{
+			"id": "region.duzuo",
+			"line": "region",
+			"title": "独坐",
+			"region": "青石村",
+			"sources": [
+				"native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。"
+			],
+			"summary": "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。",
+			"starts": {"mark": "谢照微约了试阵"},
+			"lapses": {"when": {"not": {"family": "family.juechen"}}, "mark": "错过了独坐", "text": "你已离开绝尘派，不必再去守阵了。"},
+			"reward": {"milestone": true},
+			"steps": [
+				{
+					"id": "stream",
+					"objective": "入夜到东石室南边的蒲团入座。白天也可在蒲团边等到入夜。",
+					"target": {"map": "green.stone_house", "zone": "green.stoneroom", "npcs": ["native.npc.xie_zhaowei"]},
+					"done": {"mark": "见过蒲团双影"},
+					"text": "月光与珠光各照一道影子。她教你先分清光从哪儿来。"
+				},
+				{
+					"id": "moon",
+					"objective": "再等一夜，在蒲团边摆阵钱，去掉多余的那道光。",
+					"target": {"map": "green.stone_house", "zone": "green.stoneroom", "npcs": ["native.npc.xie_zhaowei"]},
+					"done": {"mark": "阵眼掩了月光"},
+					"text": "铜钱挡住了南来的月光，西厅的珠光还在。"
+				},
+				{
+					"id": "seats",
+					"objective": "再在蒲团入座，顺着留下的光调整坐向。",
+					"target": {"map": "green.stone_house", "zone": "green.stoneroom", "npcs": ["native.npc.xie_zhaowei"]},
+					"done": {"mark": "两道影子合一"},
+					"text": "石壁上只剩一道影子。"
+				},
+				{
+					"id": "answer",
+					"objective": "回到蒲团边，回答谢照微。若留阵到天明，还要再入座听师父问话。",
+					"target": {"map": "green.stone_house", "zone": "green.stoneroom", "npcs": ["native.npc.xie_zhaowei"]},
+					"done": {"mark": "学了留形"},
+					"text": "你学会了在阵中留下自己的影子。",
+					"reward": {"deed": "在青石村的石室里跟谢照微学会奇门遁甲「留形」"}
+				}
+			]
+		}
+	]
+}

@@ -86,7 +86,7 @@ func _test_data() -> void:
 	var taught: Array[StringName] = NpcTeacher.teachable_skills(master, _catalog)
 	_check(taught.size() == 14 and taught.has(&"magic-array") and taught.has(&"tao-mystery") and taught.has(&"jingang-staff") and taught.has(&"juechen-force") and taught.has(&"magic") and taught.has(&"spells"), "he teaches every skill he has: %s" % [taught])
 	var array: SkillDefinition = _catalog.skill(&"magic-array")
-	_check(array.skill_type == SkillDefinition.Type.KNOWLEDGE and array.can_enable_for(&"spells") and array.cast_functions == [&"dun", &"saveme"] and array.display_name == "奇门遁甲", "奇门遁甲: spells, casts 遁 and 召天将")
+	_check(array.skill_type == SkillDefinition.Type.KNOWLEDGE and array.can_enable_for(&"spells") and array.cast_functions == [&"dun", &"saveme", &"afterimage"] and array.display_name == "奇门遁甲", "奇门遁甲: spells, casts 遁 and 召天将")
 	var staff: SkillDefinition = _catalog.skill(&"jingang-staff")
 	_check(staff.can_enable_for(&"staff") and staff.can_enable_for(&"parry") and staff.action_set() != null and staff.action_set().size() == 4, "金刚杖法: staff and parry, four moves")
 	_check(_catalog.skill(&"juechen-force").standard_force_hit and _catalog.skill(&"juechen-force").exert_functions.is_empty(), "绝尘心法: std/force.c's hit, no exert file")

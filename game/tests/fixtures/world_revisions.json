@@ -304,6 +304,11 @@
 			"revision": "SOURCE_ENTRY_SWORD_ECHO_V1",
 			"spawn_points": 985,
 			"fingerprint": "6e4e9f9c92517dddfba402e6992b6ba6bd50a7d7490592572bd45444841d6ea0"
+		},
+		{
+			"revision": "SOURCE_ENTRY_DUZUO_V1",
+			"spawn_points": 986,
+			"fingerprint": "5ce6ec6cc985e633aefb9c6cb76a6c377debd4de8ae65cc92f19a4e998f76bab"
 		}
 	]
 }

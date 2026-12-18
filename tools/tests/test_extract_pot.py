@@ -33,6 +33,7 @@ NOT_SHOWN = {
     "die_marks_killer": "a mark", "die_marks": "a mark", "forbids_marks": "marks", "accept_marks": "marks",
     "attack_unless_mark": "a mark", "attack_unless_marks": "marks",
     "exert_marks": "marks that unlock an internal power action",
+    "cast_marks": "marks that unlock a spell",
     "cast_end_marks": "marks that allow a spell to be ended early",
     # A road happening's marks, one for each later walk-in it is left alone (RoadHappeningTable).
     "passes": "marks",

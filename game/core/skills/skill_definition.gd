@@ -66,6 +66,7 @@ var perform_functions: Array[StringName] = []
 var perform_when: Dictionary[StringName, JournalEntryDefinition] = {}
 var perform_numbers: Dictionary[StringName, Dictionary] = {}
 var cast_functions: Array[StringName] = []
+var cast_marks: Dictionary[String, String] = {}
 ## Native (茅山《莫回头》): the mark that lets a caster end a timed spell by casting it again.
 var cast_end_marks: Dictionary[StringName, String] = {}
 ## The 符 its scribe_spell_file() reaches (SpecialFunctions.SCRIBES ids).
@@ -285,6 +286,10 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 		if not SpecialFunctions.CASTS.has(StringName(function_id)):
 			reader.fail("cast", "no spell %s (expected %s)" % [function_id, ", ".join(SpecialFunctions.CASTS)])
 		definition.cast_functions.append(StringName(function_id))
+	definition.cast_marks = reader.text_map("cast_marks")
+	for function_id: String in definition.cast_marks:
+		if not definition.cast_functions.has(StringName(function_id)) or definition.cast_marks[function_id].is_empty():
+			reader.fail("cast_marks", "%s must name a spell of this skill and a required mark" % function_id)
 	var end_marks: Dictionary[String, String] = reader.text_map("cast_end_marks")
 	for function_id: String in end_marks:
 		var spell: CastFunction = SpecialFunctions.cast(StringName(function_id))
@@ -328,6 +333,12 @@ static func from_record(reader: ContentRecordReader) -> SkillDefinition:
 func perform_number(function_id: StringName, key: String) -> int:
 	var numbers: Dictionary = perform_numbers.get(function_id, {})
 	return int(numbers.get(key, 0))
+
+
+## A spell taught separately needs its lesson as well as the school.
+func casts(function_id: StringName, state: CharacterState) -> bool:
+	var mark: String = cast_marks.get(String(function_id), "")
+	return cast_functions.has(function_id) and (mark.is_empty() or (state != null and state.marks.has(mark)))
 
 
 ## Some native exert techniques are taught separately from their force skill.

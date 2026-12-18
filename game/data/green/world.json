@@ -127,6 +127,267 @@
 		{ "id": "green.stoneroom.door", "name": "密门", "zones": ["green.stoneroom", "green.water"], "reach": 90, "legacy_room": "es2:d/green/stoneroom" }
 	],
 	"services": [
+		{
+			"id": "green.stoneroom.mats",
+			"kind": "act",
+			"zone": "green.stoneroom",
+			"name": "蒲团",
+			"reach": 100,
+			"legacy_source": "native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。",
+			"act": {
+				"verb": "入座",
+				"acts": [
+					{
+						"mark": "谢照微约了试阵",
+						"not_mark": "答过藏影之问",
+						"when": {"cond": "juechen.duzuo"},
+						"ghost": false,
+						"present": "native.npc.xie_zhaowei",
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{
+								"choose": {
+									"text": "阵里最难藏住的是什么？",
+									"options": [
+										{"text": "身形。", "steps": [{"say": "隔一扇石门，我就瞧不见你了。"}]},
+										{"text": "声音。", "steps": [{"say": "溪水一响，连脚步声也听不见。"}]},
+										{"text": "气息。", "steps": [{"say": "调息这门功课，师父早教过你了。"}]}
+									]
+								}
+							},
+							{"say": "另一个人。今夜到这儿来，我教你藏。"},
+							{"mark": "答过藏影之问"}
+						]
+					},
+					{
+						"mark": "与谢照微约了独坐",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "谢照微解下红线穿着的铜钱，放在你手边，字朝上。\n", "outfit": "night", "when": {"not": {"mark": "谢照微留了阵钱"}}},
+							{"line": "你将那枚铜钱搁回罗盘。谢照微用指尖将它翻了个面，又翻了回来。\n", "outfit": "night", "when": {"mark": "谢照微留了阵钱"}},
+							{"say": "字朝上，是我在等你。那你等我的时候呢？", "outfit": "night"},
+							{
+								"choose": {
+									"text": "你把铜钱……",
+									"options": [
+										{"text": "也放成字朝上。", "steps": [{"say": "那可好，往后谁也不必多等。", "outfit": "night"}]},
+										{"text": "轻轻合在她掌心。", "steps": [{"line": "她没再问，手也没有松开。\n", "outfit": "night"}]}
+									]
+								}
+							},
+							{"unmark": "谢照微留了阵钱"},
+							{"until_phase": ["dawn"]}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{"mark": "学了留形", "not_mark": "与谢照微约了独坐", "steps": [{"line": "你在蒲团上独坐片刻。石壁上那道影子，比你迟了一息才起身。\n"}]},
+					{
+						"mark": "独坐未曾撤阵",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [{"by": "native.npc.xie_zhaowei"}, {"line": "天还没亮，且等师父早课。\n"}, {"until_phase": ["dawn"]}],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"mark": "独坐未曾撤阵",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "天刚泛白，西厅传来绝尘子的声音。「照微。」\n"},
+							{"line": "她把两人共坐的蒲团往墙角踢了踢。另一个蒲团上，连道坐痕也没有。\n", "when": {"mark": "识破了谢照微的心意"}},
+							{"say": "弟子在。", "outfit": "array"},
+							{"line": "「昨夜阵中有异动。」\n"},
+							{"say": "弟子在试阵。", "outfit": "array"},
+							{"line": "「一个人？」\n"},
+							{"say": "一个人。", "outfit": "array"},
+							{"line": "门外的脚步停了。她的手还在你掌心，铜钱却沿着蒲团滚了半圈。墙上，那道影子正从肩头分开。\n", "outfit": "array"},
+							{
+								"choose": {
+									"text": "阵眼松了。",
+									"options": [
+										{
+											"text": "屏息不语。",
+											"steps": [
+												{"line": "谢照微用足尖按住铜钱。过了许久，门外才传来一声「嗯」。\n", "outfit": "array"},
+												{"say": "你倒真能坐得住。今夜，我还在这儿。", "outfit": "array"},
+												{"mark": "与谢照微约了独坐"}
+											]
+										},
+										{"text": "起身撤阵。", "steps": [{"line": "两道影子分开了。你朝西厅一揖。门外的人只说了句「收好阵钱」。\n"}, {"say": "好。往后你来，咱们只谈阵法。", "outfit": "array"}]},
+										{
+											"text": "替她按住阵眼。",
+											"steps": [
+												{"line": "你用两指按住铜钱。她的指尖落在你手背上，墙上那人连衣袖也没动。\n", "outfit": "array"},
+												{"line": "「嗯。那你慢慢试。」脚步声渐渐远了。\n"},
+												{"say": "昨夜教你的东西，倒是学得快。", "outfit": "array"},
+												{"say": "那枚铜钱，字朝上的时候，你就来。", "outfit": "array"},
+												{"mark": "与谢照微约了独坐"}
+											]
+										}
+									]
+								}
+							},
+							{"unmark": "独坐未曾撤阵"},
+							{"mark": "学了留形"},
+							{"line": "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"}
+						],
+						"present_in": {"npc": "common.npc.juechen.master", "zone": "green.cavehall"}
+					},
+					{"mark": "独坐未曾撤阵", "not_mark": "学了留形", "steps": [{"line": "西厅无人应声。等师父和师姐都回到石室，再来听问。\n"}]},
+					{
+						"ask": "在蒲团上等到入夜吗？",
+						"choice": "等到入夜",
+						"steps": [{"until_phase": ["night", "midnight"]}],
+						"ghost": false,
+						"mark": "谢照微约了试阵",
+						"when": {"all": [{"cond": "juechen.duzuo"}, {"not": {"phase": ["night", "midnight"]}}]},
+						"present": "native.npc.xie_zhaowei"
+					},
+					{
+						"mark": "两道影子合一",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "谢照微把掌心贴向石壁。你退了半步，壁上却还有一个你。\n", "outfit": "array"},
+							{"say": "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。", "outfit": "array"},
+							{"say": "现在，师父就算站在门外，也只能看见我一个人。", "outfit": "array"},
+							{
+								"choose": {
+									"text": "她把撤阵的铜钱递给你，却没松手。",
+									"options": [
+										{
+											"text": "多谢师姐指点。",
+											"steps": [
+												{"line": "你接过铜钱，端端正正放回罗盘。她笑着向你还了一礼。\n", "outfit": "array"},
+												{"mark": "学了留形"},
+												{"line": "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"},
+												{"until_phase": ["dawn"]}
+											],
+											"choice": "多谢师姐指点。",
+											"confirm": "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？"
+										},
+										{
+											"text": "若是我不撤阵呢？",
+											"steps": [{"say": "那就陪我坐到天亮。", "outfit": "array"}, {"mark": "独坐未曾撤阵"}, {"until_phase": ["dawn"]}],
+											"choice": "若是我不撤阵呢？",
+											"confirm": "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？"
+										},
+										{
+											"text": "师姐原本就没打算撤阵吧？",
+											"steps": [
+												{"say": "我算了一晚上，倒让你把我算进去了。", "outfit": "array"},
+												{"line": "她将铜钱放回原处，吹灭了灯。你们谁也没去坐另一个蒲团。\n", "outfit": "array"},
+												{"mark": "识破了谢照微的心意"},
+												{"mark": "独坐未曾撤阵"},
+												{"until_phase": ["dawn"]}
+											],
+											"choice": "师姐原本就没打算撤阵吧？",
+											"confirm": "每条路都能学会留形。这一答会决定你们往后的关系，想好了吗？",
+											"when": {"mark": "循水声迎过谢照微"}
+										}
+									]
+								}
+							}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"mark": "阵眼掩了月光",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "珠光由西向东，两个蒲团却一南一北。东壁上，两个人影并着肩。\n", "outfit": "array"},
+							{
+								"choose": {
+									"text": "怎么让影子重合？",
+									"options": [
+										{"text": "两个蒲团都往东移。", "steps": [{"say": "一起挪，还是肩并肩。再坐一次。", "outfit": "array"}]},
+										{"text": "一西一东，顺着珠光坐。", "steps": [{"line": "她向后一靠。两道影子从指尖到肩头合在一处。她示意你再坐近些。\n", "outfit": "array"}, {"mark": "两道影子合一"}]}
+									]
+								}
+							}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"mark": "见过蒲团双影",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "谢照微背身并指，蘸着溪水在墙上画了道弧。影子一深一浅，各走各的。\n", "outfit": "array"},
+							{"say": "西厅的夜明珠整夜不动，密门下的月光却要走。留一道稳的，才坐得住。", "outfit": "array"},
+							{
+								"choose": {
+									"text": "将阵钱压在哪一道光上？",
+									"options": [
+										{
+											"text": "西边，遮住珠光。",
+											"steps": [{"line": "只剩月影。没过一会儿，它就从阵钱旁溜走了。\n", "outfit": "array"}, {"say": "别急，再摆一回。", "outfit": "array"}]
+										},
+										{"text": "南边，遮住月光。", "steps": [{"line": "铜钱正好掩住月光。西厅透来的珠光把你们的影子送上东壁。该挪蒲团了。\n", "outfit": "array"}, {"mark": "阵眼掩了月光"}]}
+									]
+								}
+							}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{
+						"mark": "谢照微约了试阵",
+						"when": {"cond": "juechen.duzuo"},
+						"present": "native.npc.xie_zhaowei",
+						"ghost": false,
+						"paged": true,
+						"steps": [
+							{"by": "native.npc.xie_zhaowei"},
+							{"line": "两个蒲团都空着。南边的密门旁传来一声轻响，像铜盘磕在石头上。\n", "outfit": "night"},
+							{
+								"choose": {
+									"text": "溪水声忽然停了。",
+									"options": [
+										{"text": "在蒲团上等。", "steps": [{"say": "坐得这样端正，我倒不好意思让你挪了。", "outfit": "night"}]},
+										{
+											"text": "推门去迎她。",
+											"steps": [
+												{"line": "你伸手去推，门恰好从另一边开了。她拢着湿发，罗盘边沿还淌着水。\n", "outfit": "night"},
+												{"say": "我以为你会坐在里面等。看来我也有算错的时候。", "outfit": "night"},
+												{"mark": "循水声迎过谢照微"}
+											]
+										},
+										{"text": "轻声唤她。", "steps": [{"say": "再响些，师父也要应你了。", "outfit": "night"}]}
+									]
+								}
+							},
+							{"say": "你看，我只举起一只手。", "outfit": "night"},
+							{"line": "南边月光，西边珠光。壁上竟有两只手。你跟着她辨了一夜的光，直到天明。\n", "outfit": "night"},
+							{"mark": "见过蒲团双影"},
+							{"until_phase": ["dawn"]}
+						],
+						"phase": ["night", "midnight"]
+					},
+					{"mark": "谢照微约了试阵", "when": {"cond": "juechen.duzuo"}, "steps": [{"line": "师姐不在，阵摆不起来。\n"}]},
+					{"steps": [{"line": "石室南边摆着两个蒲团。蒲草中压着一圈铜钱印，兴许可以问问谢照微「阵眼」。\n"}]}
+				]
+			}
+		},
 		{ "id": "green.path6.coach", "kind": "coach", "zone": "green.path6", "name": "车马行", "reach": 96, "arrival": "green.path6.coach_arrival", "legacy_source": "native: 车马行 (DECISIONS「车马行」)" },
 		{ "id": "green.station0.well", "kind": "water", "zone": "green.station0", "name": "井", "reach": 96, "legacy_source": "d/green/station0.c" }
 	],
