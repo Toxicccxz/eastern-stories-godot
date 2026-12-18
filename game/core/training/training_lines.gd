@@ -308,7 +308,12 @@ static func run(training: TrainingRun, skill: SkillDefinition, teacher: String =
 		TrainingRun.Stop.CANCELLED:
 			out.append(ColoredLine.new(_t(RUN_CANCELLED)))
 		TrainingRun.Stop.TARGET:
-			out.append(ColoredLine.new(_t(RUN_TARGET).format({"skill": skill_name, "level": training.after.level, "left": training.after.potential})))
+			if training.kind == TrainingRun.Kind.PRACTICE:
+				# As high as its basic skill, practice.c gives no level more: the line says what would.
+				var reached: String = RUN_PRACTICE_REACHED if training.after.level >= training.reach else RUN_PRACTICE_TARGET
+				out.append(ColoredLine.new(_t(reached).format({"skill": skill_name, "level": training.after.level, "basic": basic_name})))
+			else:
+				out.append(ColoredLine.new(_t(RUN_TARGET).format({"skill": skill_name, "level": training.after.level, "left": training.after.potential})))
 		TrainingRun.Stop.BUDGET:
 			if training.after.potential <= 0: # All there was: what the teacher's refusal says.
 				out.append(ColoredLine.new(_t("你的潜能已经发挥到极限了，没有办法再成长了。")))
@@ -426,6 +431,10 @@ const RUN_INTERRUPTED: String = "停下：你被打断了。"
 const RUN_CANCELLED: String = "你停了下来。"
 # TRANSLATORS: 请教 settled at once (DECISIONS「快结算」) stopped at the level the player aimed at: {skill}, its {level} now, {left} the potential still unspent.
 const RUN_TARGET: String = "「{skill}」到 {level} 级了，收手。还留着 {left} 点潜能。"
+# TRANSLATORS: a 练习 settled at once stopped at the level aimed at, below what practice could reach.
+const RUN_PRACTICE_TARGET: String = "「{skill}」到 {level} 级了，收手。"
+# TRANSLATORS: a 练习 settled at once took {skill} as high as {basic}, the basic skill under it: practice gives no level past that.
+const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
 # TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 # TRANSLATORS: a continuous run stopped after {count} times (a guard; it ends on its own long before).

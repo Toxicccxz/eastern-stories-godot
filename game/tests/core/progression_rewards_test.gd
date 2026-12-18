@@ -103,25 +103,27 @@ func _test_potential_cap() -> void:
 
 func _test_grant_once() -> void:
 	var rules: ProgressionRules = GameContent.catalog().progression()
+	# DECISIONS「练习快结算」: 50 until practice settled at once; with it, tests/support/grown_character.gd's rows.
+	_assert_eq(rules.potential_percent, 33, "a 历练's potential is 33% of its exp")
 	var state := CharacterState.new()
 	state.progression.combat_experience = 200
 	var grant: MilestoneRewards.Grant = MilestoneRewards.grant(state, rules, ProgressionRules.Kind.SPAR, &"snow.npc.trainee", 0, true)
-	_assert_true(grant != null and grant.exp_gain == 40 and grant.potential_gain == 20, "first spar won at 200: 40 exp, 20 potential")
-	_assert_eq([state.progression.combat_experience, state.progression.potential, state.milestones.keys()], [240, 20, ["spar/snow.npc.trainee"]], "given and written down")
+	_assert_true(grant != null and grant.exp_gain == 40 and grant.potential_gain == 13, "first spar won at 200: 40 exp, 13 potential (potential_percent 33)")
+	_assert_eq([state.progression.combat_experience, state.progression.potential, state.milestones.keys()], [240, 13, ["spar/snow.npc.trainee"]], "given and written down")
 	_assert_true(MilestoneRewards.grant(state, rules, ProgressionRules.Kind.SPAR, &"snow.npc.trainee", 0, true) == null, "the same NPC again: nothing")
 	_assert_eq(state.progression.combat_experience, 240, "nothing the second time")
 	var bonus: MilestoneRewards.Grant = MilestoneRewards.grant(state, rules, ProgressionRules.Kind.REGION, &"cloud", 50, true)
-	_assert_eq([bonus.exp_gain, bonus.potential_gain, bonus.catch_up_percent], [90, 45, 50], "a region at +50%: 60 → 90 exp, 45 potential")
+	_assert_eq([bonus.exp_gain, bonus.potential_gain, bonus.catch_up_percent], [90, 29, 50], "a region at +50%: 60 → 90 exp, 29 potential")
 	var crossing := CharacterState.new()
 	crossing.progression.combat_experience = 149
 	crossing.progression.potential = 99
 	var crossed: MilestoneRewards.Grant = MilestoneRewards.grant(crossing, rules, ProgressionRules.Kind.SPAR, &"snow.npc.trainee", 0, true)
-	_assert_eq([crossing.progression.combat_experience, crossed.potential_gain, crossed.potential_cut, crossing.progression.potential], [164, 7, 0, 106], "149 → 164 crosses into stage 150: its cap (120) holds the reward's 7 potential")
+	_assert_eq([crossing.progression.combat_experience, crossed.potential_gain, crossed.potential_cut, crossing.progression.potential], [164, 4, 0, 103], "149 → 164 crosses into stage 150: its cap (120) holds the reward's 4 potential")
 	var classic := CharacterState.new()
 	classic.progression.combat_experience = 149
 	classic.progression.potential = 99
 	var es2: MilestoneRewards.Grant = MilestoneRewards.grant(classic, rules, ProgressionRules.Kind.SPAR, &"snow.npc.trainee", 0, false)
-	_assert_eq([es2.potential_gain, es2.potential_cut, es2.potential_cap], [1, 6, 100], "classic: the fixed 100")
+	_assert_eq([es2.potential_gain, es2.potential_cut, es2.potential_cap], [1, 3, 100], "classic: the fixed 100")
 	var empty := ProgressionRules.new()
 	empty.stages.append(rules.stages[0])
 	_assert_true(MilestoneRewards.grant(state, empty, ProgressionRules.Kind.BOOK, &"x", 0, false) == null and not state.milestones.has("book/x"), "worth nothing: not given, not written")
@@ -140,7 +142,7 @@ func _test_lines() -> void:
 	state.progression.potential = 400
 	var grant: MilestoneRewards.Grant = MilestoneRewards.grant(state, rules, ProgressionRules.Kind.CHAIN, &"green.jade", 20, true)
 	var lines: Array[ColoredLine] = MilestoneRewards.lines(grant, "玉佩")
-	_assert_eq(ColoredLine.texts(lines), ["【历练】你了结了「玉佩」这段经历：实战经验 +900，潜能 +50。（落后补偿 +20%）", "潜能已满（最多 450 点未用），多出的 400 点没有记下。先去请教师父或自学，用掉一些潜能吧。"], "the reward, its catch-up, and what the cap kept back")
+	_assert_eq(ColoredLine.texts(lines), ["【历练】你了结了「玉佩」这段经历：实战经验 +900，潜能 +50。（落后补偿 +20%）", "潜能已满（最多 450 点未用），多出的 247 点没有记下。先去请教师父或自学，用掉一些潜能吧。"], "the reward, its catch-up, and what the cap kept back")
 	_assert_eq(lines[0].color, ColoredLine.HIY, "in yellow")
 
 

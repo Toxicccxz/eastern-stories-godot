@@ -4,10 +4,12 @@ extends RefCounted
 ## (DECISIONS「考验三招」「成长曲线 C」), for the suites and probes that measure a fight or a trial
 ## against the exp the story brings instead of a character made unbeatable:
 ## - the seven skills' raw levels are the growth sim's (tests/sim/growth_curve_sim.gd, PLAYED): a
-##   封山剑派 disciple who spends every chapter's potential at 柳淳风, one lesson to each skill in turn,
-##   his own levels capping each (基本内功 40, 封山派内功 60) and learn.c's gate holding — the
-##   main-story and exploring runs merged, levels in between read off the line between two rows.
-##   Below and past the table: the potential spread evenly over seven skills (learn.c: random(int +
+##   封山剑派 disciple who spends every chapter's potential at 柳淳风, one lesson in turn to each of the
+##   five skills practice cannot raise, his own levels capping each (基本内功 40, 封山派内功 60) and
+##   learn.c's gate holding, and practises 封山剑法 and 倒乱七星步 up to their basic skills (练功 二;
+##   DECISIONS「练习快结算」) — the main-story and exploring runs merged, levels in between read off
+##   the line between two rows.
+##   Below and past the table: the potential spread evenly over those five (learn.c: random(int +
 ##   exp / (1000 + exp / 1000)) points a 请教, about level^3 / 3 points to reach a level), no higher
 ##   than learn.c's gate (level^3 / 10 <= exp), and never under the table's last row;
 ## - the sword build (`sword`): 封山剑法 on sword and parry, 倒乱七星步 on dodge, 封山派内功 on force;
@@ -32,37 +34,39 @@ const SWORD_PAIRS: Array[Array] = [
 	[&"force", &"fonxanforce"],
 	[&"parry", &"fonxansword"],
 ]
-const SKILLS: int = 7
+## The skills the potential is spent on: the two practice raises (封山剑法, 倒乱七星步) cost none.
+const PAID_SKILLS: int = 5
 const INTELLIGENCE: int = 30
-## The growth sim's rows (成长曲线 A merged, `-- start=main auto` and `-- start=exploring auto`,
-## each level the most reached by then): combat_exp, then 剑法, 封山剑法, 招架, 闪躲, 倒乱七星步,
+## The growth sim's rows (练功 二 with progression.json's potential_percent 33, `-- start=main auto`
+## and `-- start=exploring auto`, each level the most reached by then; build them anew whenever the
+## 历练 or what practice reaches changes): combat_exp, then 剑法, 封山剑法, 招架, 闪躲, 倒乱七星步,
 ## 基本内功, 封山派内功, and the max_force 打坐 to the cap gives.
 const PLAYED: Array[Array] = [
-	[1000, 14, 0, 14, 14, 0, 14, 14, 180],
-	[1825, 18, 13, 17, 17, 13, 17, 17, 220],
-	[2500, 19, 16, 19, 19, 16, 19, 19, 240],
-	[4150, 25, 16, 25, 25, 16, 25, 24, 320],
-	[4690, 25, 22, 25, 25, 23, 25, 24, 320],
-	[5500, 27, 22, 27, 27, 23, 28, 27, 360],
-	[6490, 27, 26, 27, 27, 26, 28, 27, 360],
-	[8470, 30, 29, 30, 30, 29, 30, 30, 390],
-	[8680, 32, 29, 32, 32, 29, 32, 31, 410],
-	[11650, 34, 33, 34, 34, 34, 34, 34, 440],
-	[12280, 36, 33, 36, 36, 34, 36, 36, 460],
-	[14260, 38, 35, 38, 38, 35, 38, 38, 490],
-	[14470, 38, 36, 38, 38, 37, 38, 38, 490],
-	[19720, 44, 42, 44, 44, 42, 40, 44, 520],
-	[21130, 44, 44, 45, 44, 45, 40, 45, 530],
-	[22930, 46, 46, 47, 46, 46, 40, 46, 530],
-	[25360, 49, 48, 49, 49, 47, 40, 49, 530],
-	[31450, 54, 54, 54, 54, 54, 40, 54, 540],
-	[32920, 56, 55, 56, 56, 54, 40, 56, 550],
-	[34720, 57, 56, 57, 58, 56, 40, 57, 550],
-	[37330, 59, 58, 59, 59, 59, 40, 59, 550],
-	[40930, 62, 62, 62, 62, 62, 40, 60, 560],
-	[43240, 65, 64, 64, 65, 63, 40, 60, 560],
-	[55490, 75, 74, 74, 75, 74, 40, 60, 560],
-	[62990, 80, 79, 80, 80, 79, 40, 60, 560],
+	[1000, 14, 0, 13, 14, 0, 14, 14, 180],
+	[1825, 17, 17, 17, 17, 17, 17, 17, 220],
+	[2500, 19, 18, 19, 19, 19, 19, 19, 240],
+	[4150, 23, 23, 23, 22, 22, 23, 23, 290],
+	[4690, 23, 23, 23, 23, 23, 24, 24, 310],
+	[5500, 25, 25, 25, 25, 25, 25, 25, 320],
+	[6490, 26, 26, 26, 26, 26, 27, 27, 350],
+	[8470, 29, 30, 30, 29, 29, 29, 30, 370],
+	[8680, 30, 30, 30, 30, 30, 30, 30, 390],
+	[11650, 33, 33, 33, 33, 33, 33, 34, 430],
+	[12280, 34, 34, 34, 34, 34, 34, 35, 440],
+	[14260, 36, 36, 36, 36, 36, 36, 37, 470],
+	[14470, 36, 36, 36, 36, 36, 36, 37, 470],
+	[19720, 42, 42, 42, 42, 42, 40, 42, 520],
+	[21130, 43, 43, 43, 44, 44, 40, 44, 520],
+	[22930, 45, 45, 45, 45, 45, 40, 46, 530],
+	[25360, 48, 48, 48, 48, 48, 40, 48, 530],
+	[31450, 53, 53, 53, 53, 53, 40, 54, 540],
+	[32920, 55, 55, 55, 55, 55, 40, 55, 550],
+	[34720, 56, 56, 56, 56, 56, 40, 56, 550],
+	[37330, 58, 58, 58, 58, 58, 40, 58, 550],
+	[40930, 61, 61, 61, 61, 61, 40, 60, 560],
+	[43240, 64, 64, 64, 64, 64, 40, 60, 560],
+	[55490, 75, 75, 75, 75, 75, 40, 60, 560],
+	[62990, 81, 81, 81, 80, 80, 40, 60, 560],
 ]
 ## PLAYED's columns.
 const COLUMNS: Array[StringName] = [&"sword", &"fonxansword", &"parry", &"dodge", &"chaos-steps", &"force", &"fonxanforce"]
@@ -128,10 +132,10 @@ static func heal(state: CharacterState) -> void:
 	state.recovery.inner_force.current = state.recovery.inner_force.maximum
 
 
-## The potential spread evenly over SKILLS, learn.c's points a 请教 and gate (outside PLAYED).
+## The potential spread evenly over PAID_SKILLS, learn.c's points a 请教 and gate (outside PLAYED).
 static func _even_level(experience: int) -> int:
 	@warning_ignore("integer_division")
-	var potential: float = float(experience * GameContent.catalog().progression().potential_percent / 100) / float(SKILLS)
+	var potential: float = float(experience * GameContent.catalog().progression().potential_percent / 100) / float(PAID_SKILLS)
 	@warning_ignore("integer_division")
 	var mean_points: float = float(INTELLIGENCE + experience / (1000 + experience / 1000)) / 2.0
 	var level: int = int(pow(3.0 * potential * mean_points, 1.0 / 3.0))

@@ -218,10 +218,13 @@ func hall_item(map: WorldMapController, definition_id: StringName) -> StringName
 	return &""
 
 
-## TEST-ONLY: a character grown along the story to 45000 exp with a 长剑 (DECISIONS「主线人物的武功」:
-## with 冯策 beside, the drawn 庾子建 falls to it about nine times in ten).
+## TEST-ONLY: a character grown well past the story (48000 exp; the chapter is reached near 23000) with
+## a 长剑, so this suite's one seeded fight is won and the story after it can be checked. How strong the
+## fight is is not this suite's to pin (45000 until DECISIONS「练习快结算」 moved grown_character.gd's
+## rows and the seed fell on a loss; DECISIONS「主线人物的武功」: with 冯策 beside, the drawn 庾子建
+## fell to the 45000 character about nine times in ten).
 func _strong(session: WorldSessionController) -> void:
-	Grown.grow(session.player_runtime().state, 45000, 50, true)
+	Grown.grow(session.player_runtime().state, 48000, 50, true)
 	var context: MoneyInventoryContext = Finance.session_context(session)
 	var sword := ItemInstance.new(&"test:expose_sword", &"es2:obj/longsword")
 	_check(context.inventory.register_item(sword, GameContent.catalog().item(sword.item_definition_id).own_weight) and context.index.register_snapshot(sword) and context.inventory._apply_reparent(sword.item_instance_id, context.endpoint()) and session.wield_player_item(sword.item_instance_id).succeeded, "expose: a 长剑 in hand")

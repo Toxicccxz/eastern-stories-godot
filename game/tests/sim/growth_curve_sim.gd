@@ -17,6 +17,11 @@ extends ExpPacingSim
 ##   one lesson to each of the sword build's seven skills in turn (grown_character.gd's spread): his
 ##   own levels cap each skill and learn.c's exp gate holds. `self_learn`: 基本内功 past his level by
 ##   自学 (one click each; selflearn.c).
+## - 练习 (练功 二; DECISIONS「练习快结算」): `practise` (the game since then): what practice can raise
+##   (封山剑法 through sword or parry, 倒乱七星步 through dodge) takes lessons to its first level only
+##   (practice.c asks for one) and is practised from there up to its basic skill after each chapter's
+##   lessons, through PlayerMartialArts; the potential goes to the five skills practice cannot raise.
+##   Off: lessons to all seven in turn, the character the curve was first set by.
 ## - 打坐: through PlayerMartialArts (pacing's player_exercise_gain) to `force_percent` of exercise.c's
 ##   bottleneck, 30 气 a time as the 武学 page's default.
 ## - Time: as TrainingRun runs it (a step holds world time: its 150 ms are counted in the report).
@@ -73,6 +78,8 @@ var recommended: Dictionary[StringName, int] = {}
 var train_between: bool = true
 ## The runs rest by themselves (自动歇): see above.
 var auto: bool = false
+## What practice can raise is practised, not paid for with potential: see above.
+var practise: bool = true
 
 ## Cumulative counts and world seconds.
 var lessons: int = 0
@@ -93,6 +100,11 @@ var exercise_rest: float = 0.0
 var self_clicks: int = 0
 var self_stops: int = 0
 var self_rest: float = 0.0
+var practices: int = 0
+var practice_stops: int = 0
+## 练习 runs pressed: one a skill that takes a step in a chapter's training.
+var practice_runs: int = 0
+var practice_rest: float = 0.0
 var potential_earned: int = 0
 var potential_cut: int = 0
 ## One row on arriving at each chapter (before its own rewards), and one at the end.
@@ -129,6 +141,10 @@ class Row:
 	var self_clicks: int = 0
 	var self_stops: int = 0
 	var self_rest: float = 0.0
+	var practices: int = 0
+	var practice_stops: int = 0
+	var practice_runs: int = 0
+	var practice_rest: float = 0.0
 
 
 ## The journey from `start_exp` (where the first two hours leave the player: StoryArrival's
@@ -177,7 +193,8 @@ func _wield(definition_id: StringName) -> void:
 	OldPineEquipmentInteractionAdapter.new().wield(session.player_runtime(), item.item_instance_id, session._inventory, session._item_index)
 
 
-## Spends the potential at 柳淳风, 自学 when asked, then 打坐 to `force_percent` of the bottleneck.
+## Spends the potential at 柳淳风, 自学 when asked, then 打坐 to `force_percent` of the bottleneck and
+## 练习 as far as it goes.
 func train() -> void:
 	var teacher: TeacherService = await _teacher(MASTER)
 	if teacher == null:
@@ -187,6 +204,8 @@ func train() -> void:
 		if state().skills.raw_level(ENABLES[use_id]) > 0 and state().skills.mapped_skill(use_id) != ENABLES[use_id]:
 			session.martial_arts().enable(use_id, ENABLES[use_id])
 	await _exercise()
+	if practise:
+		await _practise()
 
 
 ## One lesson to each skill in turn until the potential is spent or no skill can go further.
@@ -197,6 +216,10 @@ func _learn_all(teacher: TeacherService) -> void:
 	while not open.is_empty() and unspent() > 0 and guard < 400000:
 		guard += 1
 		var skill_id: StringName = open[0]
+		if practise and _practised(skill_id) and state().skills.raw_level(skill_id) >= 1:
+			# The rest of its way is practice's.
+			open.pop_front()
+			continue
 		var preview: LearnResult = teacher.preview_learn(skill_id)
 		if preview != null and preview.failure_reason == LearnResult.FailureReason.NONE and preview.completion == LearnResult.Completion.NO_PROGRESS_INSUFFICIENT_ESSENCE:
 			learn_stops += 1
@@ -280,6 +303,57 @@ func _exercise() -> void:
 			exercise_runs += 1
 
 
+## Whether practice raises `skill_id` (a special with a practice_skill() that does not refuse).
+func _practised(skill_id: StringName) -> bool:
+	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+	return skill != null and skill.kind != SkillDefinition.Kind.BASIC and skill.practice_policy() != null and not skill.practice_policy() is UnpracticeablePracticePolicy
+
+
+## Each special practice raises, through the use it is enabled on whose basic skill is highest,
+## until practice.c gives no more (the basic skill reached and that level's progress full). 气
+## short: a rest; 内力 short with the three full: it comes back by itself.
+func _practise() -> void:
+	var arts: PlayerMartialArts = session.martial_arts()
+	var s: CharacterState = state()
+	var done: Array[StringName] = []
+	for special: StringName in ENABLES.values():
+		if done.has(special) or not _practised(special) or s.skills.raw_level(special) < 1:
+			continue
+		done.append(special)
+		var refused: int = 0
+		var pressed: bool = false
+		var guard: int = 0
+		while guard < 2000000:
+			guard += 1
+			var use_id: StringName = &""
+			for candidate: StringName in ENABLES:
+				if s.skills.mapped_skill(candidate) == special and (use_id.is_empty() or s.skills.raw_level(candidate) > s.skills.raw_level(use_id)):
+					use_id = candidate
+			var preview: PracticeResult = null if use_id.is_empty() else arts.preview_practice(use_id)
+			if preview == null:
+				break
+			if preview.failure_reason != PracticeResult.FailureReason.NONE:
+				refused += 1
+				if refused > 200:
+					push_error("growth sim: 练习 still refused (%s, %s)" % [special, PracticeResult.FailureReason.find_key(preview.failure_reason)])
+					return
+				if RestRules.rested(s):
+					_pulse()
+					practice_rest += PULSE_SECONDS
+				else:
+					practice_stops += 1
+					practice_rest += await _rest_counting(&"practice")
+				continue
+			refused = 0
+			if arts.practice_progress_full(use_id):
+				break
+			arts.practice(use_id, true)
+			practices += 1
+			if not pressed:
+				pressed = true
+				practice_runs += 1
+
+
 ## Rests until 精, 气 and 神 are full (RestRules), in 2 s pulses of the real recovery: the world
 ## seconds it took. A rest longer than rest_limit_seconds needs another press each time. A frame
 ## passes after each rest: the walkers' deferred calls are flushed at a frame's end, and thousands
@@ -301,6 +375,8 @@ func _rest_counting(kind: StringName) -> float:
 				learn_stops += presses
 			&"exercise":
 				exercise_stops += presses
+			&"practice":
+				practice_stops += presses
 			_:
 				self_stops += presses
 	return waited
@@ -383,15 +459,19 @@ func _row(label: String) -> Row:
 	row.self_clicks = self_clicks
 	row.self_stops = self_stops
 	row.self_rest = self_rest
+	row.practices = practices
+	row.practice_stops = practice_stops
+	row.practice_runs = practice_runs
+	row.practice_rest = practice_rest
 	return row
 
 
 ## Real seconds the training up to `row` took: with 歇到回满 (`resting`) or standing it out.
 func real_seconds(row: Row, resting: bool) -> float:
-	var waits: float = row.learn_rest + row.exercise_rest + row.self_rest
+	var waits: float = row.learn_rest + row.exercise_rest + row.self_rest + row.practice_rest
 	var waited: float = waits / rest_scale if resting and rest_scale > 0.0 else waits
-	var stops: int = presses(row) if resting else row.learn_stops + row.exercise_stops + row.self_stops
-	return float(row.lessons + row.exercises) * step_seconds + float(stops) * STOP_SECONDS + float(row.self_clicks) * CLICK_SECONDS + waited
+	var stops: int = presses(row) if resting else row.learn_stops + row.exercise_stops + row.self_stops + row.practice_stops
+	return float(row.lessons + row.exercises + row.practices) * step_seconds + float(stops) * STOP_SECONDS + float(row.self_clicks) * CLICK_SECONDS + waited
 
 
 ## The presses up to `row` (the report's 停下): each stop without 自动歇; with it (`auto`) a 请教
@@ -399,15 +479,15 @@ func real_seconds(row: Row, resting: bool) -> float:
 ## 自学's own (it has no run), the rests none.
 func presses(row: Row) -> int:
 	if auto:
-		return row.level_stops + row.learn_runs + row.exercise_runs + row.self_stops
-	return row.learn_stops + row.exercise_stops + row.self_stops
+		return row.level_stops + row.learn_runs + row.exercise_runs + row.self_stops + row.practice_runs
+	return row.learn_stops + row.exercise_stops + row.self_stops + row.practice_stops
 
 
 ## The parts of real_seconds(`row`, true): steps, presses and rests, in seconds.
 func real_parts(row: Row) -> Vector3:
-	var steps: float = float(row.lessons + row.exercises) * step_seconds + float(row.self_clicks) * CLICK_SECONDS
+	var steps: float = float(row.lessons + row.exercises + row.practices) * step_seconds + float(row.self_clicks) * CLICK_SECONDS
 	var stops: int = presses(row)
-	var waits: float = row.learn_rest + row.exercise_rest + row.self_rest
+	var waits: float = row.learn_rest + row.exercise_rest + row.self_rest + row.practice_rest
 	return Vector3(steps, float(stops) * STOP_SECONDS, waits / rest_scale if rest_scale > 0.0 else waits)
 
 
@@ -438,9 +518,9 @@ func summary() -> String:
 		if row == null:
 			continue
 		var parts: Vector3 = real_parts(row)
-		lines.append("training to %s: %.2f h (steps %.0f min, presses %.0f min, rests %.0f min; %d lessons, %d 打坐, %d rests, %d presses)" % [
+		lines.append("training to %s: %.2f h (steps %.0f min, presses %.0f min, rests %.0f min; %d lessons, %d 打坐, %d 练习, %d rests, %d presses)" % [
 			label, real_seconds(row, true) / 3600.0, parts.x / 60.0, parts.y / 60.0, parts.z / 60.0,
-			row.lessons, row.exercises, row.rests, roundi(parts.y / STOP_SECONDS),
+			row.lessons, row.exercises, row.practices, row.rests, roundi(parts.y / STOP_SECONDS),
 		])
 	lines.append("lessons an hour: chapter9->10 %.0f, chapter10->finale %.0f" % [
 		lessons_per_hour("main.chapter9", "main.chapter10"), lessons_per_hour("main.chapter10", "main.finale"),
@@ -451,16 +531,16 @@ func summary() -> String:
 ## The report: one line per chapter (on arriving there, after the training before it).
 func table() -> String:
 	var lines: Array[String] = []
-	lines.append("| 章（到达时） | 经验 | 潜能累计 | 被截 | 未用 | 剑法/封山剑法/招架/闪躲/七星步/内功/封山内功 | 内力上限/瓶颈 | 气/精/神 | 请教 | 打坐 | 自学 | 停下 | 等（世界分钟） | 真实·歇（分钟） | 真实·站着等（分钟） |")
-	lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	lines.append("| 章（到达时） | 经验 | 潜能累计 | 被截 | 未用 | 剑法/封山剑法/招架/闪躲/七星步/内功/封山内功 | 内力上限/瓶颈 | 气/精/神 | 请教 | 打坐 | 练习 | 自学 | 停下 | 等（世界分钟） | 真实·歇（分钟） | 真实·站着等（分钟） |")
+	lines.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 	for row: Row in rows:
 		var levels: Array[String] = []
 		for skill_id: StringName in SKILLS:
 			levels.append(str(row.levels[skill_id]))
-		lines.append("| %s | %d | %d | %d | %d | %s | %d/%d | %d/%d/%d | %d | %d | %d | %d | %.0f | %.1f | %.1f |" % [
+		lines.append("| %s | %d | %d | %d | %d | %s | %d/%d | %d/%d/%d | %d | %d | %d | %d | %d | %.0f | %.1f | %.1f |" % [
 			row.label, row.experience, row.potential_earned, row.potential_cut, row.unspent, "/".join(levels),
-			row.max_force, row.force_cap, row.kee, row.gin, row.sen, row.lessons, row.exercises, row.self_clicks,
-			presses(row), (row.learn_rest + row.exercise_rest + row.self_rest) / 60.0,
+			row.max_force, row.force_cap, row.kee, row.gin, row.sen, row.lessons, row.exercises, row.practices, row.self_clicks,
+			presses(row), (row.learn_rest + row.exercise_rest + row.self_rest + row.practice_rest) / 60.0,
 			real_seconds(row, true) / 60.0, real_seconds(row, false) / 60.0,
 		])
 	return "\n".join(lines)

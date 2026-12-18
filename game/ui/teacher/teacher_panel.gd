@@ -55,6 +55,16 @@ var _run_skill: StringName = &""
 ## page comes back after 歇到回满.
 var _last_skill: StringName = &""
 var _last_ran: bool = false
+## The use a 练习 asked from the slip goes through (&"": the slip asks about 请教), and the skill
+## it raises.
+var _practice_use: StringName = &""
+var _practice_skill: StringName = &""
+## 接着练习 (练功 二; DECISIONS「练习快结算」): after a 请教, the skill practice now raises for no
+## potential — the one just asked for, or the one enabled on the basic skill just asked for.
+var follow_button: Button
+## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
+var _asides: HFlowContainer
+var _follow: PracticeOffer
 ## What 确定 does for the question showing.
 var _on_confirm: Callable = Callable()
 
@@ -181,6 +191,7 @@ func _ready() -> void:
 	_rows.add_child(slip)
 	slip.chosen.connect(_slip_chosen)
 	slip.cancelled.connect(_slip_cancelled)
+	slip.swapped.connect(_slip_swapped)
 	progress = TrainingProgress.new()
 	_rows.add_child(progress)
 	progress.finished.connect(_run_finished)
@@ -201,8 +212,12 @@ func _ready() -> void:
 	_reply = SharedUiAskPanel.AnswerScroll.new(box, feedback)
 	_reply.name = "Reply"
 	_foot.add_child(_reply)
-	rest_button = _button("Rest", "", rest)
-	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_asides = HFlowContainer.new()
+	_asides.name = "Asides"
+	_asides.add_theme_constant_override("h_separation", 8)
+	_rows.add_child(_asides)
+	rest_button = _button("Rest", "", rest, _asides)
+	follow_button = _button("PracticeOn", "", _follow_on, _asides)
 	_place_rest(status)
 	_close = _button("Close", "离开", close_panel)
 	_present()
@@ -245,6 +260,7 @@ func interact() -> void:
 	_set_confirming(false)
 	_quotes_dirty = true
 	feedback.text = ""
+	_follow = null
 	_rest_down(null)
 	_place_rest(status)
 	if apprentice_feedback != null:
@@ -363,6 +379,17 @@ func refresh() -> void:
 	var refused: String = _contact.map.session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _contact.map.session.rest_hint() if refused.is_empty() else refused
+	follow_button.visible = _follow != null and not running and not is_confirming()
+	_asides.visible = rest_button.visible or follow_button.visible
+	if follow_button.visible:
+		var follow: SkillDefinition = GameContent.catalog().skill(_follow.skill_id)
+		var basic: String = tr(GameContent.catalog().skill(_follow.use_id).display_name)
+		# TRANSLATORS: on a teacher's page after a lesson: goes on to practise %s (a martial art), which costs no potential.
+		follow_button.text = tr("接着练习%s") % tr(follow.display_name)
+		# TRANSLATORS: the hint of that button: {skill} can be practised up to {level}, the level of {basic}.
+		follow_button.tooltip_text = slip.practice_bound(_follow, basic) if not _follow.short_of.is_empty() else tr("「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。").format({
+			"skill": tr(follow.display_name), "level": _follow.ceiling, "basic": basic,
+		})
 	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
 	_close.visible = not paper and not is_confirming()
 	_reply.visible = not feedback.text.is_empty()
@@ -645,6 +672,7 @@ func _learn(skill_id: StringName) -> void:
 func _run_learn(skill_id: StringName) -> void:
 	if not panel.visible or progress.running():
 		return
+	_practice_use = &""
 	var quote: LearnQuote = _contact.quote(skill_id)
 	var state: CharacterState = _contact.map.session.player_runtime().state
 	var potential: int = state.progression.potential - state.progression.potential_spent
@@ -656,20 +684,80 @@ func _run_learn(skill_id: StringName) -> void:
 	_last_ran = true
 	_put_aside(true, slip)
 	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
+	var offer: PracticeOffer = _practice_offer(skill_id)
 	slip.ask(tr(skill.display_name), quote.level, quote.ceiling, potential, LearnLines.quote_line(quote, _contact.display_name(), skill), func(target: int, budget: int) -> LearnEstimate:
 		var cost: int = LearnService.base_essence_cost(_contact.npc.character_state.attributes.intelligence, state.attributes.intelligence)
-		return LearnEstimate.of(state, skill_id, cost, target, budget, GameContent.catalog().pacing()))
+		return LearnEstimate.of(state, skill_id, cost, target, budget, GameContent.catalog().pacing()),
+		0 if offer == null else offer.ceiling, "" if offer == null else tr(GameContent.catalog().skill(offer.use_id).display_name))
 	refresh()
+
+
+## The 练习 that would raise `skill_id` now (练功 二; DECISIONS「练习快结算」; core's PracticeOffer:
+## through which use, how far), or null when there is none to offer.
+func _practice_offer(skill_id: StringName) -> PracticeOffer:
+	var session: WorldSessionController = _contact.map.session
+	return PracticeOffer.of_skill(session.player_runtime().state, GameContent.catalog(), skill_id, session.martial_arts().preview_practice, func(use_id: StringName) -> int:
+		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
+		return 100 if spot == null else spot.percent)
+
+
+## 改成练习 on the slip: the same slip asks how far to practise.
+func _slip_swapped() -> void:
+	if slip.visible:
+		_ask_practice(_practice_offer(_run_skill))
+
+
+## The slip, shown, asks how far to practise what `offer` offers.
+func _ask_practice(offer: PracticeOffer) -> void:
+	if offer == null:
+		_slip_cancelled()
+		return
+	_practice_use = offer.use_id
+	_practice_skill = offer.skill_id
+	var catalog: ContentCatalog = GameContent.catalog()
+	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(offer.use_id).display_name))
+
+
+## 接着练习: the slip asks how far to practise the skill the last 请教 left behind its basic skill.
+func _follow_on() -> void:
+	if not panel.visible or progress.running() or _follow == null:
+		return
+	var special: StringName = _follow.skill_id
+	_put_aside(true, slip)
+	_ask_practice(_practice_offer(special))
+	refresh()
+
+
+## What 接着练习 would practise after a 请教 of `skill_id`: that skill, or the one enabled on it.
+func _find_follow(skill_id: StringName) -> void:
+	_follow = null
+	if skill_id.is_empty() or not GameContent.catalog().pacing().training_settle:
+		return
+	var state: CharacterState = _contact.map.session.player_runtime().state
+	for special: StringName in [skill_id, state.skills.mapped_skill(skill_id)]:
+		_follow = _practice_offer(special)
+		if _follow != null:
+			return
 
 
 func _slip_chosen(target: int, budget: int, watched: bool) -> void:
 	_put_aside(false, slip)
-	if panel.visible:
+	if not panel.visible:
+		return
+	if _practice_use.is_empty():
 		_begin_run(_run_skill, target, budget, watched)
+	else:
+		_begin_practice(_practice_skill, _practice_use, target, watched)
 
 
 func _slip_cancelled() -> void:
+	var followed: bool = not _practice_use.is_empty() and _follow != null and _practice_skill == _follow.skill_id and follow_button != null
+	_practice_use = &""
+	_practice_skill = &""
 	_put_aside(false, slip)
+	if followed and follow_button.is_visible_in_tree():
+		follow_button.grab_focus()
+		return
 	_focus_run_button()
 
 
@@ -694,7 +782,34 @@ func _begin_run(skill_id: StringName, target: int = 0, budget: int = -1, watched
 	refresh()
 
 
-func _run_finished(_lines: Array[ColoredLine]) -> void:
+## 练习 from the slip, beside the teacher: `skill_id` through `use_id` to level `target`. The run
+## shows by that skill's line, or by the line last asked when this teacher does not teach it.
+func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watched: bool) -> void:
+	feedback.text = ""
+	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_contact.map.session, use_id)
+	# The teacher stays where they stand while the rests on the way are settled, as in a lesson.
+	run.beside_id = _contact.npc.character_id
+	run.training.target_level = target
+	if watched:
+		run.settles = false
+	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
+	if learn_buttons.has(skill_id):
+		_last_skill = skill_id
+		_last_ran = true
+	_run_skill = _last_skill
+	_rest_down(null)
+	# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
+	progress.start(run, tr("连续练习%s") % tr(GameContent.catalog().skill(skill_id).display_name), learn_buttons[_run_skill].get_parent() as Control)
+	refresh()
+
+
+func _run_finished(lines: Array[ColoredLine]) -> void:
+	# A 练习 run is the player's own: its lines are this page's last all the same.
+	if not _practice_use.is_empty():
+		_practice_use = &""
+		_practice_skill = &""
+		_contact.last_colored = lines
+		_contact.last_lines = ColoredLine.texts(lines)
 	# On paper the run's lines are the reply at the paper's foot: not a second time under its line.
 	if panel.on_paper:
 		progress.hide()
@@ -711,6 +826,12 @@ func _run_finished(_lines: Array[ColoredLine]) -> void:
 		rest_button.grab_focus()
 		if panel.on_paper:
 			# The 精 line over it says why.
+			_show_status.call_deferred()
+		return
+	# A run of lessons left something practice raises for nothing: that is the next thing to do.
+	if follow_button.is_visible_in_tree() and progress.last_stop != TrainingRun.Stop.CANCELLED:
+		follow_button.grab_focus()
+		if panel.on_paper:
 			_show_status.call_deferred()
 		return
 	_focus_run_button()
@@ -733,6 +854,7 @@ func _show_last() -> void:
 	feedback.text = ShownText.of("\n".join(_contact.last_lines))
 	_reply.scroll.scroll_vertical = 0
 	_quotes_dirty = true
+	_find_follow(_last_skill)
 	refresh()
 	# On paper the reply grows at the foot and the page over it shortens: the line just asked
 	# (the focus) stays in view, as with 打听's answer.
@@ -757,9 +879,9 @@ func show_answer() -> void:
 ## stopped for want of 精. On paper always under the 精 line: the foot keeps only the reply, so
 ## an opened line still fits over it in a small window (960×540).
 func _place_rest(control: Control) -> void:
-	if rest_button.get_parent() != null:
-		rest_button.get_parent().remove_child(rest_button)
-	(status if panel.on_paper else control).add_sibling(rest_button)
+	if _asides.get_parent() != null:
+		_asides.get_parent().remove_child(_asides)
+	(status if panel.on_paper else control).add_sibling(_asides)
 
 
 ## The 精 line in view (on paper, when 歇到回满 under it takes the focus after a run).
@@ -801,7 +923,15 @@ func rest() -> void:
 		hud.rest(_reopen_on_paper)
 		return
 	close_panel()
-	hud.rest(interact)
+	hud.rest(_reopen)
+
+
+## After a rest begun on the panel: the page again, and the 接着练习 that stood beside 歇到回满.
+func _reopen() -> void:
+	interact()
+	if panel.visible:
+		_find_follow(_last_skill)
+		refresh()
 
 
 ## After a rest begun on the popup's 请教 page: the popup on the teacher again, that page, the
@@ -813,6 +943,8 @@ func _reopen_on_paper() -> void:
 		return
 	feedback.text = ShownText.of(hud.rest_overlay.ended_line) if is_instance_valid(hud.rest_overlay) else ""
 	_reply.scroll.scroll_vertical = 0
+	# The 接着练习 that stood beside 歇到回满 is still the next thing to do.
+	_find_follow(_last_skill)
 	refresh()
 	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
 	if not panel.visible or line == null or not line.is_visible_in_tree():

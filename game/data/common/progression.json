@@ -1,7 +1,7 @@
 {
 	"progression": {
-		"source": "native: owner A2 经验节奏 (2026-10-24), DECISIONS「经验节奏」; 成长曲线 A (owner 2026-11-19, DECISIONS「成长曲线 A」): quest_percent, the caps from 2500 doubled; ES2 has no such table",
-		"potential_percent": 50,
+		"source": "native: owner A2 经验节奏 (2026-10-24), DECISIONS「经验节奏」; 成长曲线 A (owner 2026-11-19, DECISIONS「成长曲线 A」): quest_percent, the caps from 2500 doubled; 练功 二 (owner 2026-12-17, DECISIONS「练习快结算」): potential_percent, 50 before practice settled at once; ES2 has no such table",
+		"potential_percent": 33,
 		"stages": [
 			{ "min_exp": 0, "unit": 15, "potential_cap": 100 },
 			{ "min_exp": 150, "unit": 40, "potential_cap": 120 },

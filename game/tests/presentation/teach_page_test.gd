@@ -99,7 +99,7 @@ func _test_lesson(tree: SceneTree, skill: StringName) -> void:
 	var scroll: SharedUiAskPanel.AnswerScroll = _ui.panel.get(&"foot").find_child("Reply", false, false) as SharedUiAskPanel.AnswerScroll if _ui.panel.get(&"foot") != null else null
 	_check(scroll != null and scroll.lines == SharedUiAskPanel.ANSWER_LINES, "four lines at most, a longer one scrolls")
 	_check(line.has_focus() and _seen(line) > 0.99, "the line asked keeps the focus, whole in view: %.2f" % _seen(line))
-	_check(_rest().is_visible_in_tree() and _rest().get_index() == _ui.status.get_index() + 1 and not _popup.foot_mount().is_ancestor_of(_rest()), "歇到回满 under the 精 line, not at the foot")
+	_check(_rest().is_visible_in_tree() and _rest().get_parent().get_index() == _ui.status.get_index() + 1 and not _popup.foot_mount().is_ancestor_of(_rest()), "歇到回满 under the 精 line, not at the foot")
 	_check(_shown_words("离开").is_empty(), "still no 离开")
 
 
@@ -118,7 +118,7 @@ func _test_run_stops_tired(tree: SceneTree, skill: StringName) -> void:
 	var reply: Label = _reply()
 	_check(reply != null and reply.text == ShownText.of(summary) and reply.is_visible_in_tree() and _popup.foot_mount().is_ancestor_of(reply), "its lines in the reply: %s" % summary.left(40))
 	_check(not _ui.progress.is_visible_in_tree(), "not a second time under its line")
-	_check(_rest().has_focus() and _rest().get_index() == _ui.status.get_index() + 1, "歇到回满 has the focus, under the 精 line")
+	_check(_rest().has_focus() and _rest().get_parent().get_index() == _ui.status.get_index() + 1, "歇到回满 has the focus, under the 精 line")
 	await _frames(tree, 20)
 	_check(_seen(_rest()) > 0.99 and _seen(_ui.status) > 0.99, "歇到回满 in view, the 精 line over it too: %.2f %.2f" % [_seen(_rest()), _seen(_ui.status)])
 	var line: LedgerRow = _ui.learn_buttons[skill] as LedgerRow
@@ -173,7 +173,8 @@ func _test_back_from_paper(tree: SceneTree) -> void:
 	var foot: Node = _ui.panel.get(&"foot")
 	var close: Node = rows.find_child("Close", false, false)
 	_check(foot != null and foot.get_parent() == rows and foot.get_index() == close.get_index() - 1, "the reply's place under the lines again, before 离开")
-	_check(_rest().get_parent() == rows and _rest().get_index() == _ui.status.get_index() + 1, "歇到回满 under the 精 line again")
+	# 歇到回满 shares its row (Asides) with 接着练习.
+	_check(_rest().get_parent().get_parent() == rows and _rest().get_parent().get_index() == _ui.status.get_index() + 1, "歇到回满 under the 精 line again")
 
 
 ## Opened by itself (only the suites do): the panel it was, 离开 and all.
