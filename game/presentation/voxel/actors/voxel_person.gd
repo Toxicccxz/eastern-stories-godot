@@ -8,6 +8,7 @@ extends Node3D
 
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
+const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
 const HEIGHTS: Dictionary = {
@@ -216,6 +217,7 @@ var drawn: PackedStringArray = []
 var costume: Costume
 var _idle_offset: float = 0.0
 var _towel: Node3D
+var _tea: TeaService
 var _dipper: Dipper
 var _broom: TwigBroom
 var _burden: float = 0.0
@@ -623,6 +625,9 @@ func _draw_prop(prop: String) -> void:
 		"fan":
 			_held(hand, grip + Vector3(0, 0.02, 0.1), Vector3(0.05, 0.22, 0.04), _hex("prop_color", "e8dcc0"))
 		"teapot":
+			if look.get("pour_tea", false) and gesture == "wipe" and stone.is_empty() and rot <= 0.0:
+				_tea = TeaService.new(_s, torso, arms, grip, _hex("prop_color", "464b51"))
+				return
 			var copper: String = _hex("prop_color", "b8663a")
 			_held(hand, grip + Vector3(0, -0.13, 0.05), Vector3(0.22, 0.16, 0.2), copper)
 			_held(hand, grip + Vector3(0, -0.04, 0.05), Vector3(0.12, 0.04, 0.12), Color(copper).darkened(0.2).to_html(false))
@@ -970,15 +975,19 @@ func _process(delta: float) -> void:
 			)
 			if costume.tray.visible != serving:
 				costume.tray.visible = serving
-	if _towel != null:
+	if _towel != null or _tea != null:
 		# A visitor interrupts the work. Raise the pot in the free hand.
 		var available := (
 			costume != null and costume.visible and at_ease and not walking and not fighting
 			and flat == 0.0 and not sitting and _sit == 0.0 and staged_amount == 0.0 and showing.is_empty()
 		)
-		_towel.visible = available and working
-		var greeting := available and not working
-		_welcome = move_toward(_welcome,1.0 if greeting else 0.0,delta*4.0)
+		if _tea != null:
+			_tea.advance(delta, available and _guard == 0.0 and pose == "stand", working)
+		else:
+			var greeting := available and not working
+			_welcome = move_toward(_welcome,1.0 if greeting else 0.0,delta*4.0)
+		if _towel != null:
+			_towel.visible = available and working and (_tea == null or not _tea.bowl.visible)
 	if _basket != null:
 		var free := at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
 			and staged_amount == 0.0 and pose == "stand" and showing.is_empty() and gesture.is_empty()
@@ -1019,6 +1028,9 @@ func _process(delta: float) -> void:
 	var gesturing: bool = not walking and (working or act == showing) and at_ease and GESTURE_SECONDS.has(act)
 	if sentry:
 		_stand_watch(delta)
+	elif _tea != null and _tea.bowl.visible:
+		_tea.offer(torso, arms)
+		gesturing = false
 	elif _palms and at_ease and not walking and pose=="stand" and act.is_empty():
 		_fold_palms(delta)
 	elif _shade_eyes and at_ease and not walking and pose == "stand" and act.is_empty():

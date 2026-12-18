@@ -1998,6 +1998,13 @@ func _sync_glints(delta: float) -> void:
 		glints = VoxelGlints.new()
 		add_child(glints)
 		glints.build(map)
+		# A command in the middle of a walk-in structure can share the player's
+		# position. Keep its sparkle up on the beam, clear of the face.
+		var heights: Dictionary = layout.get("glint_heights", {})
+		for id: String in heights:
+			var point: MeshInstance3D = glints.points.get(StringName(id))
+			if point != null:
+				point.position.y = float(heights[id])
 	glints.advance(delta, staged or placing())
 
 ## The exit arrows and the quest marker are away: the view is staged for a show, or a scene has
