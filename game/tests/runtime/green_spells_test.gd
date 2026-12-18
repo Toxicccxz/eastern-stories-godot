@@ -262,7 +262,10 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	_submit(session, &"cast.afterimage")
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
-	_check(worker.busy.is_busy() and player.state.recovery.mana.current == 800, "cast 留形 in the same spar")
+	_check(worker.busy.busy_value == held - 1 and player.state.recovery.mana.current == 800, "same foe, one less turn than 困")
+	# TEST-ONLY: the next spar needs this worker free to turn on the summoned soldier.
+	while worker.busy.is_busy():
+		worker.busy.advance()
 	player.state.marks.erase("学了留形")
 	await _flee(tree, session)
 
