@@ -105,6 +105,8 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			for entrance: Vector3 in entrances:
 				local_entries.append(entrance-offset)
 			_walls(section,mw,md,mh,config,local_entries)
+			if config.get("roof_tiles","")=="kingfisher_pan" and config.get("roof_form","")!="terrace":
+				_clerestory(section,mw,md,mh,config)
 			_roof(section,Vector3.ZERO,mw,md,mh,config)
 	if data.get("chimney",false):
 		var spot: Array = data.get("chimney_at",[-0.24,0.17])
@@ -1048,8 +1050,73 @@ func _terrace(root: Node3D, wide: float, deep: float, height: float, data: Dicti
 	for i: int in rocks:
 		var a: float = PI*(0.1+0.8*float(i)/maxf(1,rocks-1))
 		var at := Vector3(cos(a)*wide*0.36,height+0.2,sin(a)*deep*0.32)
+		if data.get("stepped_tiles",false):
+			_standing_stone(root,at,i,stones)
+			continue
 		for course: int in 3:
 			shapes.shard(root,at+Vector3(sin(i+course)*0.08,0.3+course*0.4,0),Vector3(0.5-course*0.08,0.5,0.4),String(stones[(i+course)%stones.size()]),i*3+course)
+
+## A high row of screens over a flat terrace or the lower roof,
+## with a narrow gold-leaf cloud collar under each bracket.
+func _clerestory(into: Node3D, w: float, d: float, h: float, data: Dictionary) -> void:
+	var wood := String(data.get("timber","854035"))
+	var blue := String(data.get("gable","276468"))
+	var gold := String(data.get("bell","b69855"))
+	var shadow := shapes.color(blue).darkened(0.54).to_html(false)
+	for out: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.BACK,Vector3.FORWARD]:
+		var along := Vector3(out.z,0,-out.x)
+		var a := along.abs()
+		var b := out.abs()
+		var width := w if out.z!=0 else d
+		var depth := d if out.z!=0 else w
+		var count := maxi(1,roundi(width/2.0))
+		var pitch := (width-0.18)/count
+		var middle := out*(depth*0.5+0.28)+Vector3.UP*(h-1.42)
+		shapes.box(into,middle,a*width+b*0.28+Vector3.UP*1.46,shadow)
+		for sign_y: float in [-1.0,1.0]:
+			var end := middle+Vector3.UP*0.71*sign_y
+			shapes.box(into,end,a*(width+0.91)+b*0.48+Vector3.UP*0.205,wood)
+			shapes.box(into,end+out*0.239,a*(width+0.92)+b*0.056+Vector3.UP*0.061,gold)
+		for i: int in count+1:
+			var post := middle+along*(i-count*0.5)*pitch
+			shapes.box(into,post+Vector3.UP*0.22,a*0.18+b*0.41+Vector3.UP*2.32,wood)
+			for j: int in 3:
+				var joint := post+out*(0.098+0.145*j)+Vector3.UP*(0.88+j*0.195)
+				shapes.box(into,joint,a*(0.36+j*0.28)+b*0.43+Vector3.UP*0.204,blue if j!=1 else wood)
+				shapes.box(into,joint+out*0.22,Vector3(0.136,0.091,0.136),gold)
+			if i==count:
+				break
+			for k: int in 3:
+				var pane := post+along*pitch*(k+0.5)/3.0
+				shapes.window(into,pane+out*0.154,a*(pitch*0.31-0.092)+b*0.044+Vector3.UP*1.05)
+				shapes.box(into,pane+out*0.18,a*0.056+b*0.059+Vector3.UP*1.10,wood)
+				for sign_y: float in [-1.0,1.0]:
+					var bar := pane+out*0.19+Vector3.UP*sign_y*0.32
+					shapes.box(into,bar,a*pitch*0.314+b*0.059+Vector3.UP*0.061,wood)
+
+
+## Different profiles can be read even when the two end stones
+## overlap the rail in a diagonal view. The spurs grow out of the trunk.
+func _standing_stone(root: Node3D, at: Vector3, i: int, stones: Array) -> void:
+	var mark := Shapes.place_seed(i,17)
+	var hue := shapes.color(stones[i%stones.size()])
+	var edge := hue.lightened(0.22).to_html(false)
+	var below := hue.darkened(0.28).to_html(false)
+	shapes.box(root,at+Vector3.UP*0.064,Vector3(0.89,0.18,0.68),below)
+	shapes.box(root,at+Vector3.UP*0.156,Vector3(0.82,0.094,0.61),edge)
+	var courses := 6+(mark%4)
+	var side := 1 if i%2 else -1
+	for j: int in courses:
+		var along := float(j)/(courses-1)
+		var trunk := at+Vector3(side*0.143*sin(3.9*along+i),0.27+0.16*j,0.048*sin(i+j*0.66))
+		var width := 0.44-0.13*along+0.074*sin(i+2.1*j)
+		shapes.box(root,trunk,Vector3(width,0.19,0.38-along*0.18),hue.darkened(0.12*(1.0-along)).to_html(false))
+		shapes.box(root,trunk+Vector3(0.09*side,0.019,0.18-along*0.09),Vector3(0.083,0.13,0.086),edge)
+		if j<2 or j in [courses-3,courses-4]:
+			var spur := trunk+Vector3(0.22*side,0.062,-0.03)
+			shapes.box(root,spur,Vector3(0.24,0.27,0.255),stones[(i+1)%stones.size()])
+			shapes.box(root,spur+Vector3(0.11*side,0.16,0),Vector3(0.122,0.135,0.124),edge)
+
 
 ## A pent roof of tiles all round the walls at `at` units up, a short wall-hung eave.
 func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> void:
@@ -1058,7 +1125,7 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 	var glaze: String = "" if not roof_color.contains(":") else ":"+roof_color.get_slice(":",1)
 	var timber: String = data.get("timber","79533d")
 	var depth: float = float(data.get("skirt_depth",0.85))
-	if data.get("stepped_tiles",false) and data.get("roof_tiles","")=="court_pan":
+	if data.get("stepped_tiles",false) and data.get("roof_tiles","") in ["court_pan","kingfisher_pan"]:
 		SteppedRoof.new(shapes,body,facade,data).build(Vector2(w,d)+Vector2.ONE*depth*2,at,ambience,true)
 		return
 	if data.get("stepped_tiles",false) and glaze==":gloss":

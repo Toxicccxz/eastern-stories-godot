@@ -379,7 +379,7 @@ func _balustrade(w: float, d: float) -> void:
 	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position)
 	s.box(root,Vector3(0,0.06,0),_along(along_x,length,0.12,depth*0.9),String(data.get("kerb","5c3f2b" if wooden else "b4b0a3")))
 	if data.get("carving","") in ["peacock","vine","plum","cloud"]:
-		Joinery.new(s,_frame(0.0 if along_x else PI/2),data).carve(length,height,depth,colors,vary)
+		Joinery.new(s,_frame(0.0 if along_x else PI/2),data).carve(length,height,depth,colors,vary,ambience)
 		return
 	var count: int = maxi(1,roundi(length/0.5))
 	for i: int in count+1:
@@ -416,11 +416,50 @@ func _balustrade(w: float, d: float) -> void:
 func _stair_flight(w: float, d: float) -> void:
 	var colors: Array = _colors("colors",["e2ded3","c9c4b6","f2efe8"])
 	var count: int = maxi(1,floori(d/float(data.get("step",0.5))))
+	if data.has("veins"):
+		_cut_treads(w,d,count,colors,data["veins"])
+		return
 	for i: int in count:
 		var z: float = d/2-(i+0.5)*d/count
 		s.box(root,Vector3(0,0.055,z+d/count*0.3),Vector3(w,0.02,d/count*0.32),String(colors[1]))
 		s.box(root,Vector3(0,0.07,z+d/count*0.46),Vector3(w,0.03,0.05),String(colors[2]))
 	s.box(root,Vector3(0,0.05,0),Vector3(w*0.36,0.012,d),String(data.get("worn",colors[0])))
+
+## Sawn stone in shallow courses. Each tread has a shadowed riser,
+## a chipped lip and a polished centre, but never accumulates elevation.
+func _cut_treads(w: float, d: float, count: int, stones: Array, veins: Array) -> void:
+	var vary := Shapes.spot_rng(root.position,97)
+	var stride := d/count
+	var shoulder := minf(0.33,w*0.12)
+	var run := w-2*shoulder
+	s.box(root,Vector3(0,0.055,0),Vector3(w,0.07,d),veins[0])
+	for i: int in count:
+		var z := d/2-(i+0.5)*stride
+		var joint := run*vary.randf_range(0.11,0.28)*(-1 if i%2 else 1)
+		for side: int in [-1,1]:
+			var length := run*0.5-side*joint
+			var mid := joint+side*length*0.5
+			var top := 0.127+0.006*vary.randi_range(0,2)
+			var tint := String(stones[vary.randi_range(0,stones.size()-1)])
+			s.box(root,Vector3(mid,top-0.03,z-0.025),Vector3(length-0.014,0.06,stride-0.078),tint)
+			var nick := vary.randf_range(0.01,0.15) if vary.randf()<0.46 else 0.0
+			s.box(root,Vector3(mid-side*nick*0.5,top-0.002,z+stride*0.5-0.084),Vector3(length-0.024-nick,0.019,0.064),stones[2])
+			if vary.randf()<0.45:
+				# Short square-cut veins split off the end of a joint.
+				var line := String(veins[vary.randi_range(1,veins.size()-1)])
+				for j: int in vary.randi_range(2,5):
+					s.box(root,Vector3(joint+side*(0.044+0.08*j),top+0.004,z+0.065-0.045*j),Vector3(0.086,0.008,0.05),line)
+	# At the unpolished edges the stone still holds lichen and wet needles.
+	for side: int in [-1,1]:
+		var x := side*(w-shoulder)*0.5
+		var blocks := maxi(1,roundi(count/2.5))
+		for i: int in blocks:
+			var z := d*((i+0.5)/blocks-0.5)
+			s.box(root,Vector3(x,0.103,z),Vector3(shoulder-0.014,0.085,d/blocks-0.018),veins[2])
+			s.box(root,Vector3(x-side*0.096,0.149,z),Vector3(0.044,0.018,d/blocks-0.025),stones[1])
+			for j: int in vary.randi_range(2,6):
+				var p := Vector3(x+vary.randf_range(-0.06,0.11)*side,0.153,z+vary.randf_range(-0.19,0.19))
+				s.box(root,p,Vector3(0.072,0.016,0.083),["718066","847e4c","8f8a64","697859"][j%4])
 
 ## A public post on a carved stone shoe. Pasted bills overlap the earlier
 ## ones on every face, with fragments of writing, vermilion seals and torn ends.
@@ -1276,6 +1315,9 @@ func _place(along_x: bool, t: float, y: float, across: float) -> Vector3:
 ## tiles rising to a gilt finial (a point over a square plan, a ridge over a long one), the
 ## corners swept up, a second eave below (`double`, 重檐), wind bells at the corners that stir.
 func _pavilion_roof(w: float, d: float) -> void:
+	if data.get("roof_form","") in ["butterfly","needle"]:
+		Joinery.new(s,root,data).stepped_canopy(w,d,ambience)
+		return
 	if data.get("swept",false):
 		if maxf(w,d)>=minf(w,d)*2.0:
 			Joinery.new(s,_frame(0.0 if w>=d else PI/2),data).gallery(maxf(w,d),minf(w,d),ambience)

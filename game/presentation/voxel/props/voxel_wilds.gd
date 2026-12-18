@@ -1360,6 +1360,9 @@ func _brazier(w: float) -> void:
 ## they lie, the faint shimmer of water through it (`shimmer`: 好似水波的微光), and `peaks`
 ## ([[x, z, height, radius], ...] units from its middle) of far rock standing out of it.
 func _cloud_sea(w: float, d: float) -> void:
+	if data.get("stratified",false):
+		preload("res://presentation/voxel/props/voxel_mist_banks.gd").clouds(root,ambience,data,w,d)
+		return
 	if data.get("undercast",false) or data.get("vapour",false):
 		preload("res://presentation/voxel/props/voxel_cloudscape.gd").clouds(root,ambience,data,w,d)
 		return
@@ -1452,6 +1455,9 @@ func _whirl(w: float, d: float) -> void:
 ## (`platform`: 虹台), a tall pillar in the terrace's middle (`pillar`: its height), or a white
 ## tower of storeys on its summit (`tower`: ladder2.c 山顶上矗立著一座雄伟的白色楼阁).
 func _far_peak(w: float, d: float) -> void:
+	if data.get("stratified",false):
+		preload("res://presentation/voxel/props/voxel_mist_banks.gd").ridge(s,root,data,w,d)
+		return
 	if data.get("receding",false):
 		preload("res://presentation/voxel/props/voxel_cloudscape.gd").ridge(root,ambience if data.get("drift",true) else null,data,w,d)
 		return
