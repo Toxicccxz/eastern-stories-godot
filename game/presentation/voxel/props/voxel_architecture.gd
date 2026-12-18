@@ -47,6 +47,11 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	if data.get("construction", "") == "stone_seal":
+		const StoneSeal = preload("res://presentation/voxel/props/voxel_stone_seal.gd")
+		body.name = "StoneSeal"
+		StoneSeal.new(shapes, body).build(w, d, height, data)
+		return
 	# A fly and tied flaps share the same poles, with a single south-facing opening.
 	if data.get("stepped_tiles",false) and data.get("roof_tiles","")=="cloth" and not entrances.is_empty():
 		Shelter.new(shapes,body,data).tent(w,d,height,entrances[0])

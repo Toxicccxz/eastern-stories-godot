@@ -570,6 +570,10 @@ func _wares(goods: String, w: float, d: float, y: float) -> void:
 ## A hand cart: a bed on two spoked wheels, its shafts resting on the ground, loaded with
 ## `cargo` (sacks, crates, jars, firewood, none). `flag`: an escort's banner on a staff (镖旗).
 func _cart(w: float, d: float) -> void:
+	if data.get("mule", false) and data.get("covered", false):
+		const OilclothCart = preload("res://presentation/voxel/props/voxel_oilcloth_cart.gd")
+		OilclothCart.new().build(s, root, data, w, d, ambience)
+		return
 	if data.get("broken", false):
 		_broken_cart(w, d)
 		return
@@ -1872,8 +1876,11 @@ func _derrick(w: float, d: float) -> void:
 	var height: float = float(data.get("height",4.6))
 	var wood: Array = _colors("colors",["6e5236","7a5c3d","5f4630"])
 	if data.get("haul", false):
-		var rig := Excavation.new(s, root).hoist(w, d, height, wood)
-		if data.has("winder") and ambience != null:
+		var suspended: bool = data.get("suspended", false)
+		var rig := Excavation.new(s, root).hoist(w, d, height, wood, suspended)
+		if suspended and ambience != null:
+			ambience.sway(rig.pivot, root.position.x, 0.039)
+		elif data.has("winder") and ambience != null:
 			var worker := SoilWinder.new()
 			worker.name = "SoilWinder"
 			worker.air = ambience
