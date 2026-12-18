@@ -72,6 +72,8 @@ var cliffs: VoxelCliffs
 ## Water surfaces (layout `water`); a map without water cells draws none.
 var water: VoxelWater
 var water_config: Dictionary = {}
+const Paddies = preload("res://presentation/voxel/terrain/voxel_paddies.gd")
+var _paddies: Paddies
 ## Ground kind -> {"style": "scree", "colors": [...]} (layout `ground`); a town keeps its paving.
 var ground_styles: Dictionary = {}
 var edge_config: Dictionary = {}
@@ -212,6 +214,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 	edge_config = layout.get("edge", {})
 	ground_styles = layout.get("ground", {})
 	water_config = layout.get("water", {})
+	if water_config.get("kinds",{}).has("paddy"):
+		_paddies = Paddies.new(layout.get("props",[]))
 	if layout.has("cliffs"):
 		cliffs = VoxelCliffs.new(layout["cliffs"])
 	for a: Array in layout.get("low_walls", []):
@@ -557,6 +561,24 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		# A stream along the bottom of a gorge, a little above its floor.
 		for cell: Vector2i in cliffs.holes():
 			beds[cell] = {"kind":String(cliffs.sink["bed"]),"level":cliffs.heights[cell]+float(cliffs.sink.get("bed_level",0.25))}
+	var painted: Dictionary[Vector2i, bool] = {}
+	if _paddies != null:
+		# Collect flooded plots before the landmass seals the beds. Keep the
+		# original ground kinds for route finding, foliage and the atlas.
+		var level := float(water_config["kinds"]["paddy"]["level"])
+		var scanned := 0
+		for cell: Vector2i in cells:
+			scanned += 1
+			if scanned%BREATHE_CELLS == 0:
+				await breathe()
+			var field := _ground_style(Vector2(cell),cells[cell])
+			if field.get("style","") != "paddy":
+				continue
+			if ground.covered(cell) or cliffs != null and cliffs.heights.has(cell) or _floor_opening(Vector2(cell)):
+				continue
+			if _paddies.plant(ground,cell,field,level):
+				beds[cell] = {"kind":"paddy","level":level}
+			painted[cell] = true
 	water.collect(cells,beds)
 	# A map in the air (the great pine's boughs) has no ground slab under it.
 	if landmass != null and not edge_config.get("none",false):
@@ -580,7 +602,6 @@ func _terrain(map: WorldMapController, reshape: Array = [], exit_trails: Diction
 		lowest = minf(lowest,cliffs.lowest())
 	await breathe()
 	var sites: Dictionary = {}
-	var painted: Dictionary[Vector2i, bool] = {}
 	# Merged paving and boards must also see the hole, not bridge over a skipped cell.
 	for cell: Vector2i in cells.keys():
 		if _floor_opening(Vector2(cell)):
@@ -727,6 +748,8 @@ func _ground_under_blocks(cells: Dictionary[Vector2i, String]) -> void:
 				if found.is_empty() and not kind.is_empty() and not kind in ["blocked","wall","wall_wood","shutter","shop_front"]:
 					found = kind
 			if not found.is_empty():
+				if _paddies != null and _ground_style(Vector2(cell), found).get("style", "") == "paddy":
+					found = "grass"
 				under[cell] = found
 				break
 	for cell: Vector2i in under:
@@ -1380,7 +1403,13 @@ func _ground_style(at: Vector2, kind: String) -> Dictionary:
 		at += Vector2(seam_noise.get_noise_2d(at.x,at.y),seam_noise.get_noise_2d(at.y+977.0,at.x))*40.0
 	for entry: Dictionary in ground_areas:
 		if (entry["rect"] as Rect2).has_point(at) and (entry["styles"] as Dictionary).has(kind):
-			return entry["styles"][kind]
+			var styles: Dictionary = entry["styles"]
+			if _paddies != null and styles[kind].get("style", "") == "paddy":
+				# A dry apron under the eaves, including the racks and firewood.
+				for house: Rect2 in footprints:
+					if house.grow(54.0).has_point(at):
+						return styles.get("grass", {})
+			return styles[kind]
 	return ground_styles.get(kind,{})
 
 func _flora_at(at: Vector2) -> Dictionary:
