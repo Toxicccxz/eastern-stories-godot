@@ -1239,6 +1239,7 @@ func _build() -> void:
 	action_panel.flow_requested.connect(_flow_pressed)
 	action_panel.yield_requested.connect(_yield_round)
 	action_panel.hold_requested.connect(_hold_blade)
+	action_panel.card_room = _move_card_room
 	_content.add_child(action_panel)
 	_receipt = Label.new()
 	_receipt.name = "IntentReceipt"
@@ -1955,7 +1956,7 @@ func awaits_move() -> bool:
 		return false
 	if _given_way or _faded > 0.0 or not _line_queue.is_empty() or scene_show.blows_playing() or action_panel.filling():
 		return false
-	return not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not log_panel.visible and not _awaiting_choice()
+	return not action_panel.is_asking() and not action_panel.menu_open() and not log_panel.visible and not _awaiting_choice()
 
 
 ## 新手提示 B: the fight waits on 了结 / 放过 with nobody else to strike, the question told and its
@@ -1969,6 +1970,21 @@ func choice_card() -> BattleParticipantCard:
 ## 新手提示 B: the side panels' cards (0: the player's, 1: the other side's in focus), or null.
 func side_card(side: int) -> BattleParticipantCard:
 	return _panel_card(side)
+
+
+## Where a move's card stands on the short screen (DECISIONS「小屏战斗排法」): over the action
+## panel, between the two side panels — both 气 and his 起手 stay in sight while a move is read.
+func _move_card_room() -> Rect2:
+	var room: Rect2 = action_panel.get_global_rect()
+	var left: float = room.position.x
+	var right: float = room.end.x
+	var mine: BattleParticipantCard = side_card(0)
+	var theirs: BattleParticipantCard = side_card(1)
+	if mine != null and mine.is_visible_in_tree():
+		left = maxf(left, mine.get_global_rect().end.x + 4.0)
+	if theirs != null and theirs.is_visible_in_tree():
+		right = minf(right, theirs.get_global_rect().position.x - 4.0)
+	return Rect2(left, room.position.y, maxf(right - left, 0.0), room.size.y)
 
 
 ## The band the fighters stand in while the panel has given way: between the side panels, from
@@ -2061,7 +2077,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_target(-1)
 	elif event.is_action_pressed(&"battle_target_next"):
 		step_target(1)
-	elif event is InputEventKey and not action_panel.is_asking() and not action_panel.exert_menu.get_popup().visible and not (get_viewport().gui_get_focus_owner() is LineEdit):
+	elif event is InputEventKey and not action_panel.is_asking() and not action_panel.menu_open() and not (get_viewport().gui_get_focus_owner() is LineEdit):
 		var key := event as InputEventKey
 		if key.is_command_or_control_pressed() or key.alt_pressed or key.shift_pressed:
 			return

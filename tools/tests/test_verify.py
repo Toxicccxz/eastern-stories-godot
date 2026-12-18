@@ -174,8 +174,9 @@ class GameplaySuiteTests(unittest.TestCase):
 
     def test_long_suites_have_their_own_limit(self) -> None:
         self.assertEqual(verify.suite_timeout("res://tests/core/anything_test.gd"), verify.SUITE_TIMEOUT_SECONDS)
-        soak = "res://tests/runtime/world_soak_test.gd"
-        self.assertGreater(verify.suite_timeout(soak), verify.SUITE_TIMEOUT_SECONDS)
+        for name in ("world_soak", "snow_finance"):
+            suite = f"res://tests/runtime/{name}_test.gd"
+            self.assertGreater(verify.suite_timeout(suite), verify.SUITE_TIMEOUT_SECONDS, suite)
         # Each override names a suite that exists and leaves room over its recorded time.
         times = verify.load_suite_times()
         for suite, limit in verify.SUITE_TIMEOUT_OVERRIDES.items():

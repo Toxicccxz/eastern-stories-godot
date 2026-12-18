@@ -47,6 +47,9 @@ SUITE_TIMEOUT_SECONDS = 10 * 60
 BOSS_STRENGTH_TIMEOUT_SECONDS = 20 * 60
 SUITE_TIMEOUT_OVERRIDES: dict[str, float] = {
     "res://tests/runtime/world_soak_test.gd": 25 * 60,
+    # Six money scenarios each start a fresh writer and reader. The twelve cold
+    # launches took 393 s on the retry of #612 and exceeded 600 s on a busy runner.
+    "res://tests/runtime/snow_finance_test.gd": 15 * 60,
     "res://tests/runtime/boss_strength_bearer_fist_test.gd": BOSS_STRENGTH_TIMEOUT_SECONDS,
     "res://tests/runtime/boss_strength_bearer_test.gd": BOSS_STRENGTH_TIMEOUT_SECONDS,
     "res://tests/runtime/boss_strength_demon_fist_test.gd": BOSS_STRENGTH_TIMEOUT_SECONDS,

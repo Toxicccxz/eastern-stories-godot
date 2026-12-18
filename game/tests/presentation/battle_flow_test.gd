@@ -118,7 +118,10 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 				var ink: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 				var pad: float = button.get_theme_stylebox("normal").get_minimum_size().x
 				_check(button.is_visible_in_tree() and ink + pad <= button.size.x and room.encloses(button.get_global_rect()), "%s: %s fits with its rims on %s" % [locale, button.text, view.size])
-			_check(room.encloses(ring.get_global_rect()) and ring._small_width(TranslationServer.translate("守势")) <= ring._seal_width, locale + " guard stance fits the counter seal")
+			if ui.action_panel._compact:
+				_check(not ring.is_visible_in_tree(), locale + ": closed up there is no counter ring (the move's card says it)")
+			else:
+				_check(room.encloses(ring.get_global_rect()) and ring._small_width(TranslationServer.translate("守势")) <= ring._seal_width, locale + " guard stance fits the counter seal")
 			for tag: StringName in CombatMoveTags.ALL:
 				_check(ring._small_width(CombatMoveTags.label(tag)) <= ring._seal_width, "%s: full %s tag" % [locale, tag])
 			var foe: BattleParticipantCard = ui._panel_card(1)
@@ -154,7 +157,12 @@ func _check_groups(ui: BattlePresentationController, room: Rect2, locale: String
 		var held: String = caption.tr("当前姿态") if panel._compact else caption.tr("当前")
 		var expected: String = held if value == p.stance else caption.tr("耗%d拍") % price
 		var ink: float = caption.get_theme_font("font").get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, caption.get_theme_font_size("font_size")).x
-		_check(caption.is_visible_in_tree() and caption.text == expected and ink <= caption.size.x and room.encloses(caption.get_global_rect()), "%s: stance caption '%s' fits and shows the current stance or actual change price" % [locale, caption.text])
+		if panel._compact:
+			# Closed up (DECISIONS「小屏战斗排法」): the stance held is the lacquer one, the price lozenges.
+			var pips: int = int(stance.get_meta(BattleActionPanel.PIPS, 0))
+			_check(not caption.is_visible_in_tree() and caption.text == expected and pips == (0 if value == p.stance else price) and room.encloses(stance.get_global_rect()), "%s: closed up, stance %s shows its change price as %d lozenge(s)" % [locale, stance.text, pips])
+		else:
+			_check(caption.is_visible_in_tree() and caption.text == expected and ink <= caption.size.x and room.encloses(caption.get_global_rect()), "%s: stance caption '%s' fits and shows the current stance or actual change price" % [locale, caption.text])
 
 
 func _check(ok: bool, message: String) -> void:

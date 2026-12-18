@@ -110,13 +110,20 @@ func control_of(target: StringName) -> Control:
 		&"fight_moves":
 			found = actions.move_row()
 		&"fight_ring":
-			found = actions.ring
+			# Closed up there is no ring: the four tags are the move columns' heads.
+			found = actions.move_row() if actions.closed_up() else actions.ring
 		&"fight_stances":
 			found = actions.stance_column
 		&"fight_exert":
 			found = null if actions.exert_menu.disabled else actions.exert_menu
+			# Behind 「…」 while the row is too long for it.
+			if found != null and not found.visible and actions.fold_menu.visible:
+				found = actions.fold_menu
 		&"fight_flee":
 			found = actions.action_buttons.get(CombatFleeTacticalPolicy.ACTION_ID) as Control
+			# Behind 「…」 while the row is too long for it.
+			if found != null and not found.visible and actions.fold_menu.visible:
+				found = actions.fold_menu
 		&"fight_self":
 			found = battle.side_card(0)
 		&"fight_foe":
