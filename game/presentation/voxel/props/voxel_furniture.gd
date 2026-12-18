@@ -342,7 +342,7 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 		"chess_table": _chess_table(w,d,data)
 		"zither_table": _zither_table(w,d,data)
 		"dressing_table": _dressing_table(w,d,tone)
-		"tea_stove": _tea_stove(w,d)
+		"tea_stove": _tea_stove(w,d,data.get("kettle",[]))
 		"tea_baskets": _tea_baskets(w,d,data)
 		"couch": _couch(w,d,tone,data)
 		"flower_stand": _flower_stand(w,data)
@@ -551,13 +551,30 @@ func _dressing_table(w: float, d: float, tone: String) -> void:
 
 ## 茶炉: a clay stove with its charcoal glowing, a kettle steaming on top, a fan and a
 ## basket of charcoal beside it.
-func _tea_stove(w: float, d: float) -> void:
+func _tea_stove(w: float, d: float, iron: Array) -> void:
 	s.box(root,Vector3(0,0.38,0),Vector3(w*0.62,0.76,d*0.62),"8a5a3e")
 	s.box(root,Vector3(0,0.78,0),Vector3(w*0.7,0.06,d*0.7),"6b4a35")
 	s.box(root,Vector3(0,0.3,d*0.31+0.01),Vector3(0.24,0.2,0.02),"ff8a3a:glow")
-	s.box(root,Vector3(0,0.98,0),Vector3(0.38,0.32,0.38),"4a4440")
-	s.box(root,Vector3(0,1.16,0),Vector3(0.12,0.06,0.12),"6a625a")
-	s.tilted_box(root,Vector3(0.24,1.04,0),Vector3(0.22,0.07,0.07),"4a4440",Vector3(0,0,0.5))
+	if iron.size() >= 3:
+		# Iron belly, copper band and a handle high enough to clear the lid.
+		s.box(root,Vector3(0,0.98,0),Vector3(0.36,0.33,0.36),iron[0])
+		s.box(root,Vector3(0,0.97,0),Vector3(0.4,0.2,0.4),iron[0])
+		s.box(root,Vector3(0,1.07,0),Vector3(0.41,0.034,0.41),iron[2])
+		s.box(root,Vector3(0,1.16,0),Vector3(0.29,0.04,0.29),iron[1])
+		s.box(root,Vector3(0,1.2,0),Vector3(0.08,0.054,0.08),iron[2])
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(0,1.19,side*0.19),Vector3(0.046,0.24,0.038),iron[1])
+			s.box(root,Vector3(0,1.325,side*0.158),Vector3(0.046,0.042,0.1),iron[1])
+		s.box(root,Vector3(0,1.36,0),Vector3(0.06,0.05,0.25),"956132")
+		for i: int in 3:
+			s.box(root,Vector3(0.214+i*0.061,1.026+i*0.055,0),Vector3(0.086,0.1,0.082),iron[i%2])
+		s.box(root,Vector3(0.36,1.19,0),Vector3(0.1,0.036,0.09),iron[2])
+		for i: int in 4:
+			s.box(root,Vector3(-0.084+i*0.055,0.24+0.025*(i%3),d*0.31+0.026),Vector3(0.05,0.065,0.045),"7c3124")
+	else:
+		s.box(root,Vector3(0,0.98,0),Vector3(0.38,0.32,0.38),"4a4440")
+		s.box(root,Vector3(0,1.16,0),Vector3(0.12,0.06,0.12),"6a625a")
+		s.tilted_box(root,Vector3(0.24,1.04,0),Vector3(0.22,0.07,0.07),"4a4440",Vector3(0,0,0.5))
 	s.box(root,Vector3(-w*0.42,0.16,d*0.25),Vector3(0.3,0.3,0.3),"a68a55")
 	s.box(root,Vector3(-w*0.42,0.32,d*0.25),Vector3(0.24,0.04,0.24),"2a2622")
 	s.tilted_box(root,Vector3(w*0.35,0.81,d*0.25),Vector3(0.24,0.02,0.3),"c9b98e",Vector3(0,0.6,0))
@@ -570,7 +587,10 @@ func _tea_stove(w: float, d: float) -> void:
 	glow.set_meta("flicker",0.15)
 	root.add_child(glow)
 	if ambience != null:
-		ambience.smoke(root,Vector3(0.3,1.15,0),"eeece6",4,0.12)
+		if iron.size()>=3:
+			Tableware.steam(root,Vector3(0.36,1.21,0),0.61,1.32)
+		else:
+			ambience.smoke(root,Vector3(0.3,1.15,0),"eeece6",4,0.12)
 
 ## 大竹箩: great round bamboo baskets brimming with tea, a scoop in one.
 func _tea_baskets(w: float, d: float, look: Dictionary) -> void:

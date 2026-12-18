@@ -590,12 +590,19 @@ func _cart(w: float, d: float) -> void:
 		s.box(wheel,Vector3.ZERO,Vector3(0.14,0.14,0.14),"3d3530")
 	var cargo: String = String(data.get("cargo","sacks"))
 	var packing := cargo == "sacks" and data.has("packer")
+	var perches := PackedVector3Array()
 	for i: int in 4:
 		var at := Vector3((i%2-0.5)*w*0.3,bed_y+0.05,(floori(i/2.0)-0.5)*d*0.42)
 		if packing and i < 2:
 			at.z = -d * 0.31 # Leave the packer a foothold between the sacks.
 		match cargo:
-			"sacks": s.shard(root,at+Vector3(0,0.24,0),Vector3(0.5,0.42,0.6),_pick(["b09a69","bdaa7b","a78f5d"]),i)
+			"sacks":
+				s.shard(root,at+Vector3(0,0.24,0),Vector3(0.5,0.42,0.6),_pick(["b09a69","bdaa7b","a78f5d"]),i)
+				if data.has("sparrows"):
+					perches.append(at+Vector3.UP*0.45)
+					# Gather each sack at the shoulder, clear of the bird's feet.
+					s.box(root,at+Vector3(0,0.42,-0.18),Vector3(0.11,0.13,0.08),"8f663c")
+					s.box(root,at+Vector3(0,0.51,-0.18),Vector3(0.16,0.06,0.1),"c6a877")
 			"crates":
 				s.box(root,at+Vector3(0,0.24,0),Vector3(0.5,0.46,0.5),_pick(["8a6a45","9a7a52"]))
 				s.box(root,at+Vector3(0,0.24,0.255),Vector3(0.06,0.46,0.02),"4f3c2c")
@@ -620,6 +627,8 @@ func _cart(w: float, d: float) -> void:
 		_pack_cart(w, d, bed_y + 0.05)
 	elif cargo in ["crates","sacks"] and data.get("covered",false):
 		s.box(root,Vector3(0,bed_y+0.55,0),Vector3(w*0.66,0.08,d*0.86),String(data.get("tarp","6f6a52")))
+	elif not perches.is_empty():
+		preload("res://presentation/voxel/props/voxel_grain_sparrows.gd").draw(s,root,ambience,perches,int(data["sparrows"]))
 	if data.has("flag"):
 		var staff := Node3D.new()
 		staff.position = Vector3(w*0.25,bed_y,-d*0.38)
@@ -1348,6 +1357,19 @@ func _bench(w: float, d: float) -> void:
 			s.tilted_box(root,at,Vector3(0.06,0.46,0.06),"5c4433",Vector3(side*0.15 if long_x else 0,0,0 if long_x else side*0.15))
 	if data.get("cups",false):
 		s.box(root,Vector3(0.2,0.55,0) if long_x else Vector3(0,0.55,0.2),Vector3(0.1,0.1,0.1),"e3d5b4")
+	if data.has("tea_bowls"):
+		# A small stack of rinsed bowls and the last hot bowl on the bench.
+		var along := Vector3.RIGHT if long_x else Vector3.BACK
+		var glaze := String(data["tea_bowls"])
+		for i: int in 4:
+			var base := along*(length*0.16 if i==0 else length*0.36)+Vector3.UP*(0.5+maxi(i-1,0)*0.076)
+			s.box(root,base+Vector3.UP*0.028,Vector3(0.15,0.055,0.15),"456474")
+			s.box(root,base+Vector3.UP*0.068,Vector3(0.222,0.056,0.222),glaze)
+			s.box(root,base+Vector3.UP*0.108,Vector3(0.26,0.04,0.26),"ede3ca")
+			if i==0:
+				s.box(root,base+Vector3.UP*0.13,Vector3(0.2,0.01,0.2),"b15c1e:gloss")
+				if ambience!=null:
+					preload("res://presentation/voxel/props/voxel_tableware.gd").steam(root,base+Vector3.UP*0.135,0.35,0.66)
 
 ## A register held down at one corner with a seal, tied rolls and a counting frame.
 func _accounting_desk(w: float, d: float, wood: String) -> void:
@@ -1597,6 +1619,9 @@ func _cloth_roof(w: float, d: float) -> void:
 	var patches: Array = data.get("patches",["6a5a40","a39468","5d6a5a"])
 	var pole: String = String(data.get("pole","6a5038"))
 	var drop: float = float(data.get("drop",0.5))
+	if data.has("thatch"):
+		_oilcloth(w,d,drop,pole,cloth,patches,data["thatch"])
+		return
 	var slope: float = atan2(drop,d)
 	var rows: int = maxi(3,roundi(d/0.5))
 	for row: int in rows:
@@ -1612,6 +1637,96 @@ func _cloth_roof(w: float, d: float) -> void:
 	for tatter: int in maxi(2,floori(w/0.4)):
 		var hang: float = rng.randf_range(0.08,0.26)
 		s.box(root,Vector3(-w/2+0.2+tatter*0.4+rng.randf_range(-0.06,0.06),-hang/2,d/2+0.06),Vector3(rng.randf_range(0.16,0.3),hang,0.03),String(cloth[tatter%cloth.size()]))
+
+## Patched lengths of oiled cloth, stretched between two poles at
+## different heights. The same sag carries the seams, repairs and straw.
+func _oilcloth(w: float, d: float, drop: float, pole: String, cloth: Array, patches: Array, straw: Array) -> void:
+	const MENDS := [Rect2i(2,6,4,3),Rect2i(9,1,3,3),Rect2i(12,7,2,4),Rect2i(4,2,3,2)]
+	var dx := w/16.0
+	var dz := d/12.0
+	var seats := Vector3(w*0.41,0,d*0.43)
+	var seed := int(data.get("seed",0))
+	for end: float in [-1.0,1.0]:
+		var rail := Vector3(0,-drop if end<0 else 0.0,end*seats.z)
+		s.box(root,rail,Vector3(w+0.33,0.14,0.14),pole)
+		for side: float in [-1.0,1.0]:
+			var joint := rail+Vector3.RIGHT*side*seats.x
+			for i: int in 3:
+				s.box(root,joint-Vector3.UP*(0.065+i*0.065),Vector3(0.34,0.052,0.34),"9f7543" if i%2 else "bd9759")
+			s.box(root,joint+Vector3(0.075,-0.23,0.17),Vector3(0.05,0.26,0.04),"9f7543")
+	for j: int in 12:
+		var z := (j+0.5)*dz-d*0.5
+		var pitch := (clampf(z/(seats.z*2.0),-0.5,0.5)-0.5)*drop
+		for side: float in [-1.0,1.0]:
+			s.box(root,Vector3(side*seats.x,pitch+0.055,z),Vector3(0.135,0.13,dz),pole)
+		for i: int in 16:
+			var mark := Shapes.place_seed(i,j,seed)
+			var x := (i+0.5)*dx-w*0.5
+			var sag := 0.09*(1.0-absf(x)*2.0/w)
+			var fold := 0.034 if i%4==0 or i%4==3 else 0.0
+			var p := Vector3(x,snappedf(pitch+0.202+fold-sag,0.046),z)
+			var dye := s.color(String(cloth[(i/4)%cloth.size()]))
+			var tone := dye.darkened((mark%4)*0.025).to_html(false)
+			s.box(root,p-Vector3.UP*0.071,Vector3(dx,0.142,dz),tone)
+			if i%4==0 and i>0:
+				s.box(root,p+Vector3((0.072-dx)*0.5,0.014,0),Vector3(0.072,0.046,dz),dye.lightened(0.16).to_html(false))
+			for k: int in mini(MENDS.size(),patches.size()):
+				var repair: Rect2i = MENDS[k]
+				if not repair.has_point(Vector2i(i,j)):
+					continue
+				var patch := s.color(String(patches[k])).darkened(0.04*(mark%3))
+				s.box(root,p+Vector3.UP*0.025,Vector3(dx,0.052,dz),patch.to_html(false))
+				var seam := patch.lightened(0.45).to_html(false)
+				if i==repair.position.x or i==repair.end.x-1:
+					var offset := -0.32 if i==repair.position.x else 0.32
+					s.box(root,p+Vector3(offset*dx,0.062,0),Vector3(0.04,0.028,dz*0.59),seam)
+				if j==repair.position.y or j==repair.end.y-1:
+					var offset := -0.31 if j==repair.position.y else 0.31
+					s.box(root,p+Vector3(0,0.062,offset*dz),Vector3(dx*0.57,0.028,0.041),seam)
+			if i==1 or i==14:
+				s.box(root,p+Vector3.UP*0.021,Vector3(0.053,0.062,dz), "ba9054")
+			if j==0 or j==11:
+				var edge := p+Vector3(0,-0.081,signf(z)*dz*0.5)
+				if mark%3:
+					var hang := 0.125+0.036*(mark%5)
+					s.box(root,edge-Vector3.UP*hang*0.5,Vector3(dx,hang,0.048),tone)
+				for cut: int in 3:
+					var pick := Shapes.place_seed(i,j,cut,seed)
+					var length := 0.14+(pick%6)*0.046
+					var end := edge+Vector3((cut-1)*dx/3,0.013*(pick%5),signf(z)*(length*0.5-0.042))
+					s.box(root,end,Vector3(dx*0.32,0.077,length),String(straw[pick%straw.size()]))
+	if data.has("text"):
+		_awning_sign(Vector3(-seats.x,0,seats.z),pole)
+
+
+## A small cloth sign and one paper lamp on a single projecting arm.
+func _awning_sign(joint: Vector3, pole: String) -> void:
+	s.box(root,joint+Vector3(0,0,0.49),Vector3(0.105,0.105,1.10),pole)
+	var arm := joint+Vector3(0,-0.058,0.98)
+	s.box(root,arm,Vector3(1.94,0.088,0.089),pole)
+	Market.silk(s,root,ambience,arm+Vector3.LEFT*0.82,"c08b43",1.26,true)
+	var flag := Node3D.new()
+	root.add_child(flag)
+	flag.position = arm+Vector3.RIGHT*0.234
+	for x: float in [-0.37,0.37]:
+		s.box(flag,Vector3(x,-0.041,0),Vector3(0.095,0.21,0.116),"bd8f4c")
+	s.box(flag,Vector3(0,-0.675,0),Vector3(1.07,1.14,0.044),"eac57c")
+	for y: float in [-0.15,-1.22]:
+		s.box(flag,Vector3(0,y,0),Vector3(1.09,0.089,0.059),"973e23")
+	for i: int in 5:
+		var length := 0.082+(i%3)*0.061
+		s.box(flag,Vector3((i-2)*0.207,-1.263-length*0.5,0),Vector3(0.183,length,0.041),"d19d4d")
+	var title := Label3D.new()
+	title.text = TranslationServer.translate(String(data["text"]))
+	title.position = Vector3(0,-0.674,0.031)
+	title.font_size = 56
+	title.pixel_size = 0.015/maxf(1.0,title.text.length()*0.58)
+	title.outline_size = 0
+	title.modulate = Color("37291c")
+	flag.add_child(title)
+	if ambience!=null:
+		ambience.flutter(flag,root.position.x*0.7+root.position.z*0.3)
+
 
 ## 石料: blocks cut at the quarry, stacked in courses that do not quite line up (切割整齐 means
 ## squared, not new: arrises chipped, some weathered and mossed from lying long), a few set
