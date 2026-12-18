@@ -5442,11 +5442,12 @@ msgstr ""
 msgid "你没有那麽多的%s。"
 msgstr ""
 
+#. native (修炼帖): what a master says of a run just made along one of his roads: {npc} the master, {line} his words.
 #. a guide's verdict after their lesson: {npc} the guide, {line} what they say.
 #. an NPC's say() in a fight: {npc} its name, {line} what it says.
 #. an NPC's say() out of a fight: {npc} its name, {line} what it says.
 #. a line an NPC said, quoted under a 任务 page entry (as the ask wrote it).
-#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/quest_page.gd ui/world/world_speech_bubbles.gd
+#: application/items/npc_drink_service.gd core/npcs/npc_inquiry.gd core/npcs/npc_line.gd core/relationships/npc_apprenticeship.gd core/training/training_lines.gd runtime/combat_encounter/combat_encounter_coordinator.gd runtime/combat_encounter/combat_npc_chat.gd runtime/world/map/world_map_debts.gd runtime/world/map/world_map_hostilities.gd runtime/world/map/world_map_npc_life.gd runtime/world/map/world_map_selection.gd ui/world/quest_page.gd ui/world/world_speech_bubbles.gd
 msgid "{npc}说道：{line}"
 msgstr ""
 
@@ -5900,13 +5901,14 @@ msgstr ""
 #. the 了结 button with what killing them means: {marks} is 任务目标 and/or 弑师.
 #. 坐车报站, after a 车马行 ride: {places} the places the road ran through, joined by 、.
 #. the line over a shop's goods: {coins} what the player's purse holds (三十两银子、五十文钱), 空 when it holds nothing.
+#. joins the names of skills in a sentence (基本剑法、基本招架).
 #. between two conditions on the HUD (蛇毒).
 #. the 给予 page's foot: nothing ticked yet / {count} gifts ticked and their names ({names}, joined by 、).
 #. joins the topics a person can be asked about on 查看 (兵器屋、春风快意刀).
 #. the 武学谱 card: the uses (剑法、招架 …) a special skill can be enabled for.
 #. the 背包's purse line: {coins} the coins carried (三两黄金、二十文钱), or 空 when none.
 #. joins the skills a master teaches on his 拜师 page (基本拳脚、基本招架).
-#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
+#: core/combat/decision/combat_insights.gd core/quests/deed_log.gd presentation/battle/battle_participant_card.gd presentation/codex/codex_content.gd runtime/world/services/coach_service.gd runtime/world/services/vendor_service.gd ui/common/training_slip.gd ui/world/character_sheet.gd ui/world/give_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd ui/world/player_inventory_panel.gd ui/world/shared_ui_nearby.gd ui/world/shared_ui_status_card.gd ui/world/spar_summary_panel.gd
 msgid "、"
 msgstr ""
 
@@ -8777,6 +8779,36 @@ msgstr ""
 #. 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 #: core/training/training_lines.gd
 msgid "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
+msgstr ""
+
+#. the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …). The changes follow after a colon.
+#: core/training/training_lines.gd
+msgid "照「{path}」练了一趟"
+msgstr ""
+
+#. such a run ended with everything it could raise raised: {left} the potential still unspent.
+#: core/training/training_lines.gd
+msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
+msgstr ""
+
+#. such a run ended with all the potential spent and a lesson still to take.
+#: core/training/training_lines.gd
+msgid "潜能花完了，收手。"
+msgstr ""
+
+#. after such a run, what to do next: {skill} waits on 实战经验.
+#: core/training/training_lines.gd
+msgid "下一步：「{skill}」要再往上，得先攒实战经验。"
+msgstr ""
+
+#. after such a run, what to do next: no potential is left.
+#: core/training/training_lines.gd
+msgid "下一步：潜能用完了，出去历练一阵再回来。"
+msgstr ""
+
+#. after such a run, what to do next: {npc} has nothing more to teach along this road.
+#: core/training/training_lines.gd
+msgid "下一步：这条路上，{npc}能教的都教到头了。"
 msgstr ""
 
 #. a continuous run stopped after {count} times (a guard; it ends on its own long before).
@@ -12644,6 +12676,71 @@ msgstr ""
 msgid "「{skill}」{level} 级，练习不花潜能"
 msgstr ""
 
+#. the head of the 修炼帖 (the slip before a run along a road of a teacher's 请教 page): {path} the road, {potential} the points to spend.
+#: ui/common/training_slip.gd
+msgid "「{path}」 · 可用潜能 {potential} 点"
+msgstr ""
+
+#. a skill's line on the 修炼帖: {skill} from level {from} likely to {to}, by lessons.
+#: ui/common/training_slip.gd
+msgid "{skill} {from} → {to} 级 · 请教"
+msgstr ""
+
+#. a skill's line on the 修炼帖: {skill} from level {from} to {to}, by practice, which spends no potential.
+#: ui/common/training_slip.gd
+msgid "{skill} {from} → {to} 级 · 练习，不花潜能"
+msgstr ""
+
+#. under the 修炼帖's lines: the 内力 at hand pays for practising {skill} up to {level} only.
+#: ui/common/training_slip.gd
+msgid "「{skill}」：内力只够练到 {level} 级。"
+msgstr ""
+
+#. under the 修炼帖's lines: the 法力 at hand pays for practising {skill} up to {level} only.
+#: ui/common/training_slip.gd
+msgid "「{skill}」：法力只够练到 {level} 级。"
+msgstr ""
+
+#. under the 修炼帖's lines: practice takes {skill} no higher than {basic}, the basic skill under it.
+#: ui/common/training_slip.gd
+msgid "「{skill}」：练习最多练到和{basic}一样高。"
+msgstr ""
+
+#. a skill's line on the 修炼帖 that this run leaves as it is: {skill} at {level}.
+#: ui/common/training_slip.gd
+msgid "{skill} {level} 级 · 这一趟不动"
+msgstr ""
+
+#. under the 修炼帖's lines: {skill} is enabled on nothing, so it cannot be practised; the game does not enable it for the player.
+#: ui/common/training_slip.gd
+msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
+msgstr ""
+
+#. on the 修炼帖, what a run of practice alone comes to: the {time} the rests on the way take.
+#: ui/common/training_slip.gd
+msgid "只练习，不花潜能，连练带歇约{time}。"
+msgstr ""
+
+#. the same with no rest on the way.
+#: ui/common/training_slip.gd
+msgid "只练习，不花潜能。"
+msgstr ""
+
+#. on the 修炼帖, what the run likely comes to (an average, not a promise): the {count} points of potential and the {time} the rests on the way take.
+#: ui/common/training_slip.gd
+msgid "大约花 {count} 点潜能，连练带歇约{time}。"
+msgstr ""
+
+#. the same for a run with no rest on the way.
+#: ui/common/training_slip.gd
+msgid "大约花 {count} 点潜能。"
+msgstr ""
+
+#. added on the 修炼帖 when the potential set aside likely gives out: {skills} (joined) fall short of {level}. The lowest skill is always raised first.
+#: ui/common/training_slip.gd
+msgid "潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr ""
+
 #. on the slip before 请教, over a slider: the level to stop at.
 #: ui/common/training_slip.gd
 msgid "练到 {level} 级"
@@ -12659,11 +12756,6 @@ msgstr ""
 msgid "要练 {count} 次。"
 msgstr ""
 
-#. on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
-#: ui/common/training_slip.gd
-msgid "最多花 {budget} 点潜能，至少留 {left} 点"
-msgstr ""
-
 #. on the slip before 请教, what it likely comes to (an average, not a promise): the {level}, the {count} points of potential, the {time} the rests on the way take (半个时辰 …).
 #: ui/common/training_slip.gd
 msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
@@ -12672,6 +12764,11 @@ msgstr ""
 #. the same for a run with no rest on the way.
 #: ui/common/training_slip.gd
 msgid "多半到 {level} 级，大约花 {count} 点潜能。"
+msgstr ""
+
+#. on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
+#: ui/common/training_slip.gd
+msgid "最多花 {budget} 点潜能，至少留 {left} 点"
 msgstr ""
 
 #. asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
@@ -12830,6 +12927,51 @@ msgstr ""
 msgid "连续请教"
 msgstr ""
 
+#. the last line under a teacher's roads on the 请教 page: unfolds the skills, to ask for each by hand as before.
+#: ui/teacher/teacher_panel.gd
+msgid "我自己分"
+msgstr ""
+
+#. under that line, opened: what it is for.
+#: ui/teacher/teacher_panel.gd
+msgid "一门一门地请教：一次，或连着请教到说好的等级。"
+msgstr ""
+
+#. at the end of a road's line on a teacher's 请教 page: the level a run along it would aim at first.
+#: ui/teacher/teacher_panel.gd
+msgid "到 %d 级"
+msgstr ""
+
+#. under a road's opened line: one of its skills and the level it stands at.
+#: ui/teacher/teacher_panel.gd
+msgid "{skill} {level}"
+msgstr ""
+
+#. joins the skills named under a road's opened line.
+#: ui/teacher/teacher_panel.gd
+msgid " · "
+msgstr ""
+
+#. under a road's opened line: the potential a run along it likely spends.
+#: ui/teacher/teacher_panel.gd
+msgid "约花 %d 点潜能"
+msgstr ""
+
+#. under a road's opened line: the run would be practice alone.
+#: ui/teacher/teacher_panel.gd
+msgid "只练习，不花潜能"
+msgstr ""
+
+#. on a road's opened line: what pressing it does (shows the slip that says what the run comes to).
+#: ui/teacher/teacher_panel.gd
+msgid "看帖"
+msgstr ""
+
+#. a run along a road of a teacher's 请教 page under way: %s the road (封山剑法再进一层 …).
+#: ui/teacher/teacher_panel.gd
+msgid "照「%s」练功"
+msgstr ""
+
 #: ui/teacher/teacher_panel.gd
 msgid "{skill} {level} · 学习进度 {progress} · 耗精 {cost}"
 msgstr ""
@@ -12840,6 +12982,16 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "精 {gin}（须大于消耗才可进步） · 可用潜能 {potential} · 实战经验 {exp}"
+msgstr ""
+
+#. on 「我自己分」's opened line: what pressing it does (unfolds the skills' lines / folds them away).
+#: ui/teacher/teacher_panel.gd
+msgid "收起"
+msgstr ""
+
+#. on 「我自己分」's opened line: what pressing it does (unfolds the skills' lines / folds them away).
+#: ui/teacher/teacher_panel.gd
+msgid "展开"
 msgstr ""
 
 #. a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
@@ -19056,6 +19208,41 @@ msgstr ""
 msgid "封山剑派"
 msgstr ""
 
+#. family.fonxan training.ask
+#: data/common/families.json
+msgid "今天往哪边用功？不急，先说你想补哪一处。"
+msgstr ""
+
+#. family.fonxan training.lines
+#: data/common/families.json
+msgid "功课做完了。底子是一天一天垫出来的，没有哪一天是白练的。"
+msgstr ""
+
+#. family.fonxan training.lines
+#: data/common/families.json
+msgid "嗯，有长进。回去别丢下，隔几天不练，手就生了。"
+msgstr ""
+
+#. family.fonxan training.by_skill.lines
+#: data/common/families.json
+msgid "出剑不慢。可你是等到了那一下才出的，还是自己忍不住？回去想想。"
+msgstr ""
+
+#. family.fonxan training.by_skill.lines
+#: data/common/families.json
+msgid "守住了，停了半拍，再出剑。这回像样。剑意不在快，在等得起。"
+msgstr ""
+
+#. family.fonxan training.by_skill.lines
+#: data/common/families.json
+msgid "拳打实了，人跟上去了没有？柳家拳不怕贴，就怕打完了还站在原地。"
+msgstr ""
+
+#. family.fonxan training.by_skill.lines
+#: data/common/families.json
+msgid "一拳比一拳沉，这回对了。贴上去就别松，松了就得从头来。"
+msgstr ""
+
 #. family.fonxan intro
 #: data/common/families.json
 msgid "封山剑派是当今武林中最大的一支剑派。相传三位剑术名家在封山灵狐顶相互印证所学，创出封山剑法；招式不难学，难在剑意，讲究不抢先，等对手露出空子。七十年前一代掌门把乔阴柳家的家传拳法融进剑意，创出柳家拳，补上了剑派近身的短处。雪亭镇的淳风武馆是这一派的门户，镇上的后生多在那里学拳。"
@@ -19306,6 +19493,31 @@ msgstr ""
 msgid "振远镖局"
 msgstr ""
 
+#. family.zhenyuan training.ask
+#: data/common/families.json
+msgid "走镖的人，手上要快，脚下要稳。今天练哪样？"
+msgstr ""
+
+#. family.zhenyuan training.lines
+#: data/common/families.json
+msgid "行，今天就到这儿。路上用得着的功夫，都是这么一点一点攒的。"
+msgstr ""
+
+#. family.zhenyuan training.lines
+#: data/common/families.json
+msgid "有长进。镖局不养闲人，也不亏待肯下功夫的。"
+msgstr ""
+
+#. family.zhenyuan training.by_skill.lines
+#: data/common/families.json
+msgid "刀没停，好。可第三刀和第一刀是一个路数，路上的贼看两眼就认得。"
+msgstr ""
+
+#. family.zhenyuan training.by_skill.lines
+#: data/common/families.json
+msgid "一刀一变，这回没重样。走镖靠的就是这个：别人摸不着你下一刀。"
+msgstr ""
+
 #. family.zhenyuan intro
 #: data/common/families.json
 msgid "振远镖局是京师第一大镖局，在京城一带几乎无人不知其名，绮云镇上也有振远的镖局。镖局里的人走镖凭的是一手春风快意刀。走镖危险，镖局收人先看胆识。"
@@ -19516,6 +19728,21 @@ msgstr ""
 msgid "天邪派"
 msgstr ""
 
+#. family.celestial training.ask
+#: data/common/families.json
+msgid "本门规矩严，功夫也不留情面。你今天要练哪一门？"
+msgstr ""
+
+#. family.celestial training.lines
+#: data/common/families.json
+msgid "今天到这里。记着门规，功夫才长得久。"
+msgstr ""
+
+#. family.celestial training.lines
+#: data/common/families.json
+msgid "有几分样子了。别贪快，底下不实，上头迟早要塌。"
+msgstr ""
+
 #. family.celestial intro
 #: data/common/families.json
 msgid "天邪派以水烟阁为大本营。水烟阁在雪亭镇西边青石官道尽头的山上，相传最早的主人是武术之神杞庸，后来成了历代武林盟主的行馆，每年正月十七在阁外虹台推选盟主。天邪神功与天邪神掌是这一派的根本，相传是杞庸见灵兽天邪虎而悟出；另有一路六阴追魂剑法，是三百年前一位前辈从废墟中得来的。门规甚严，拜师要么立誓恪守门规，要么接下三招。"
@@ -19533,6 +19760,21 @@ msgstr ""
 #. native.npc.assembly_liaochen family.name
 #: data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_juechen.json data/native/npcs.json
 msgid "绝尘派"
+msgstr ""
+
+#. family.juechen training.ask
+#: data/common/families.json
+msgid "修行在己。你今日想在哪一处下功夫？"
+msgstr ""
+
+#. family.juechen training.lines
+#: data/common/families.json
+msgid "有些样子了。招式不过是皮相，练的时候心里想着什么，才要紧。"
+msgstr ""
+
+#. family.juechen training.lines
+#: data/common/families.json
+msgid "不必求快。该通的时候，自然会通。"
 msgstr ""
 
 #. family.juechen intro
@@ -19560,6 +19802,21 @@ msgstr ""
 msgid "茅山派"
 msgstr ""
 
+#. family.maoshan training.ask
+#: data/common/families.json
+msgid "修道急不得。今日想修哪一门？"
+msgstr ""
+
+#. family.maoshan training.lines
+#: data/common/families.json
+msgid "今日的功课到此。心静了，后面的才学得进去。"
+msgstr ""
+
+#. family.maoshan training.lines
+#: data/common/families.json
+msgid "有进境。记着本门的功夫是拿来治鬼除魔的，就不会走偏。"
+msgstr ""
+
 #. family.maoshan intro
 #: data/common/families.json
 msgid "茅山派自张天师开山立派，世代以降妖伏魔为己任，门户在茅山上的灵心观。门下修谷衣心法，排去体内的五谷秽气，炼成护体之气；修到小成，左眼眼珠会变成金色。法术以治鬼除魔为主，根基是天师正道。灵心观是出家人的道观，只收男弟子。"
@@ -19570,9 +19827,39 @@ msgstr ""
 msgid "茅山的灵心观"
 msgstr ""
 
+#. family.latemoon training.ask
+#: data/common/families.json
+msgid "庄里的功夫讲究一个柔字。今天想练哪一样？"
+msgstr ""
+
+#. family.latemoon training.lines
+#: data/common/families.json
+msgid "今天就到这里。别用蛮力，咱们这一路功夫，力气越收着越见功夫。"
+msgstr ""
+
+#. family.latemoon training.lines
+#: data/common/families.json
+msgid "有长进了。回去也别荒废，身子一硬，前面的就白练了。"
+msgstr ""
+
 #. family.latemoon intro
 #: data/common/families.json
 msgid "晚月庄是绮云镇以西林子深处的一座大宅院，朱漆大门，门口挂着灯笼，出现在乡野之间显得有些突兀。庄里多是女子，只收女弟子，庄主的琵琶闻名千里。武功以七宝天岚舞的身法、柔虹指和寒雪鞭法见长，内功意寒功纯走阴柔一路。"
+msgstr ""
+
+#. family.sanyen training.ask
+#: data/common/families.json
+msgid "阿弥陀佛。今日的功课，想从哪一门做起？"
+msgstr ""
+
+#. family.sanyen training.lines
+#: data/common/families.json
+msgid "功课做得扎实。佛门功夫没有捷径，一日有一日的进益。"
+msgstr ""
+
+#. family.sanyen training.lines
+#: data/common/families.json
+msgid "善哉。练功时心平，气才走得通，记着这一条。"
 msgstr ""
 
 #. family.sanyen intro
@@ -19616,6 +19903,21 @@ msgstr ""
 msgid "步玄派"
 msgstr ""
 
+#. family.buxuan training.ask
+#: data/common/families.json
+msgid "本门功夫，一笔一划都是从字里来的。今天想写哪一笔？"
+msgstr ""
+
+#. family.buxuan training.lines
+#: data/common/families.json
+msgid "这一回有些笔意了。回去多写字，手上的功夫和脚下的是一回事。"
+msgstr ""
+
+#. family.buxuan training.lines
+#: data/common/families.json
+msgid "有长进。记着要一气呵成，中间断了，就得从头再来。"
+msgstr ""
+
 #. family.buxuan intro
 #: data/common/families.json
 msgid "步玄派是四百年前「秃笔狂生」骆步玄在京城创立的门派。骆步玄原是屡试不中的书生，一日在街边书肆望见一副对子，竟悟出一套武功，从此闯荡江湖。门下的步玄七诀号称天下轻功「轻捷第一」，使起来姿态有如书法；骆家至今是京城有名的武林世家。想入门的人，要先走一趟乔阴曼雩台东边的桃林。"
@@ -19639,6 +19941,31 @@ msgstr ""
 #. native.npc.piao_zhang family.name
 #: data/common/families.json data/common/npcs.json data/story/factions.json data/story/faction_huazi.json data/native/npcs.json
 msgid "花紫会"
+msgstr ""
+
+#. family.huazi training.ask
+#: data/common/families.json
+msgid "要学本事？行。先说好，在咱们这儿学，少不了挨几下。"
+msgstr ""
+
+#. family.huazi training.lines
+#: data/common/families.json
+msgid "成了，今儿就练到这。吃饱了再来，饿着肚子练不出东西。"
+msgstr ""
+
+#. family.huazi training.lines
+#: data/common/families.json
+msgid "有点模样了。咱们没门没户，身上这点本事就是家当，攒着。"
+msgstr ""
+
+#. family.huazi training.by_skill.lines
+#: data/common/families.json
+msgid "疼不疼？疼就对了。挨这一下换回来一手，你自己算算值不值。"
+msgstr ""
+
+#. family.huazi training.by_skill.lines
+#: data/common/families.json
+msgid "嘿，这回挨得不冤，讨回来的比挨的多。"
 msgstr ""
 
 #. family.huazi intro
@@ -19834,6 +20161,31 @@ msgstr ""
 msgid "叫花子那双手难架，架都架不住，爪子就到了脸上。可他们不经重的：我一刀背砸实了，他讨回来那一下也就软了。想拜他们龙头？听说只收身上没钱的。"
 msgstr ""
 
+#. family.shield_guild training.ask
+#: data/common/families.json
+msgid "盾在前，剑在后。你今天练什么？"
+msgstr ""
+
+#. family.shield_guild training.lines
+#: data/common/families.json
+msgid "今天够了。明天再来，一样的练法。"
+msgstr ""
+
+#. family.shield_guild training.lines
+#: data/common/families.json
+msgid "好。会里的人都是这样练出来的，没有别的办法。"
+msgstr ""
+
+#. family.shield_guild training.by_skill.lines
+#: data/common/families.json
+msgid "剑出得可以。可你出剑的时候，盾放下来过一次。我看见了。"
+msgstr ""
+
+#. family.shield_guild training.by_skill.lines
+#: data/common/families.json
+msgid "盾一直在前面，很好。剑可以慢，盾不可以低。"
+msgstr ""
+
 #. family.shield_guild intro
 #: data/common/families.json
 msgid "铁盾会是番坊里大秦人的剑会，门前立着两面比人还高的铁包边大盾，盾面上漆着展翅的鹰。大秦人的祖上从西边来，在这片海边落了脚。会里的剑手左手盾、右手短剑，两两对练；铁盾剑法盾在前、剑在后，没有盾的人不教。"
@@ -20002,6 +20354,31 @@ msgstr ""
 msgid "鬼笠馆浪人"
 msgstr ""
 
+#. family.ghost_hat_ronin training.ask
+#: data/common/families.json
+msgid "今天要练的，是出刀，还是不出刀？"
+msgstr ""
+
+#. family.ghost_hat_ronin training.lines
+#: data/common/families.json
+msgid "到此为止。剩下的，明天。"
+msgstr ""
+
+#. family.ghost_hat_ronin training.lines
+#: data/common/families.json
+msgid "有长进。不必说谢，练给我看就是了。"
+msgstr ""
+
+#. family.ghost_hat_ronin training.by_skill.lines
+#: data/common/families.json
+msgid "你的手在刀柄上动了两回。忍不住的刀，算不得一刀。"
+msgstr ""
+
+#. family.ghost_hat_ronin training.by_skill.lines
+#: data/common/families.json
+msgid "按住了，只出了一次。就是这样。"
+msgstr ""
+
 #. family.ghost_hat_ronin intro
 #: data/common/families.json
 msgid "鬼笠馆是番坊里倭人浪人开的武馆，门楣上挂着一顶破了边的斗笠，馆名就是这么来的。门规只有一句：「一击之内定生死」——刀出鞘，只出一次。鬼笠刀法的刀比中原的窄而弯，劈下去就收，不出第二刀。"
@@ -20160,6 +20537,21 @@ msgstr ""
 #. family.ghost_hat_ronin hearsay native.npc.spice_merchant say
 #: data/common/families.json
 msgid "倭人打架，你别看他按着刀不动就上去。他按一回合，下一回合手就多一只似的。要打他，就趁他按着刀的时候打——那一回合他是白挨的。"
+msgstr ""
+
+#. family.ritola_temple training.ask
+#: data/common/families.json
+msgid "坐下说。今日要修的，是身，还是心？"
+msgstr ""
+
+#. family.ritola_temple training.lines
+#: data/common/families.json
+msgid "好。今日到此，去榕树下坐一坐再走。"
+msgstr ""
+
+#. family.ritola_temple training.lines
+#: data/common/families.json
+msgid "慢慢来。这棵榕树从一根枝条长到今天，也没有着急过。"
 msgstr ""
 
 #. family.ritola_temple intro
@@ -29107,6 +29499,31 @@ msgstr ""
 #. autosaved hint
 #: data/common/tips.json
 msgid "刚才自动存了一份：换地图、打完一仗都会存。菜单的系统页还有三个存档位，随时可以自己存。"
+msgstr ""
+
+#. all title
+#: data/common/training_paths.json
+msgid "都补上"
+msgstr ""
+
+#. art title
+#: data/common/training_paths.json
+msgid "{skill}再进一层"
+msgstr ""
+
+#. guard title
+#: data/common/training_paths.json
+msgid "少挨几下"
+msgstr ""
+
+#. inner title
+#: data/common/training_paths.json
+msgid "打牢内功"
+msgstr ""
+
+#. spells title
+#: data/common/training_paths.json
+msgid "打牢法术"
 msgstr ""
 
 #. door.house again_say
