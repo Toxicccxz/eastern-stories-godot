@@ -5008,7 +5008,13 @@
                   "look": {
                     "kind": "dig_pit",
                     "depth": 2.4,
-                    "lined": true
+                    "lined": true,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ]
                   }
                 }
               ],
@@ -5021,7 +5027,16 @@
                 "the windlass",
                 {
                   "look": {
-                    "kind": "derrick"
+                    "kind": "derrick",
+                    "height": 3.6,
+                    "occludes": true,
+                    "colors": [
+                      "512e20",
+                      "76472d",
+                      "623720"
+                    ],
+                    "haul": true,
+                    "suspended": true
                   }
                 }
               ],
@@ -5048,9 +5063,25 @@
                 {
                   "look": {
                     "kind": "cart",
-                    "cargo": "sacks",
                     "covered": true,
-                    "cloth": "3a3632"
+                    "cloth": "33496a",
+                    "text": "逆灵宫 · 收管",
+                    "rotation": 180,
+                    "occludes": true,
+                    "stages": [
+                      {
+                        "until": {
+                          "mark": "救了一半"
+                        },
+                        "mule": true
+                      },
+                      {
+                        "present": {
+                          "mark": "救了一半"
+                        },
+                        "kind": "cargo"
+                      }
+                    ]
                   }
                 }
               ],
@@ -5064,11 +5095,18 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.0,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
+                    "height": 1.49,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true,
+                    "sherds": [
+                      "ab5934",
+                      "b42116",
+                      "f3b667"
                     ]
                   }
                 }
@@ -5083,12 +5121,14 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.4,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
-                    ]
+                    "height": 1.65,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true
                   }
                 }
               ],
@@ -5102,12 +5142,14 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.2,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
-                    ]
+                    "height": 0.89,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true
                   }
                 }
               ]

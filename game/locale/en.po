@@ -53163,3 +53163,6 @@ msgstr "Junchan gives no more gate duty to one who has left once. Be back in the
 
 msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
 msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan, turned eighteen and reached level 40 in Wayward Art."
+
+msgid "逆灵宫 · 收管"
+msgstr "Black Palace · Taken In and Held"

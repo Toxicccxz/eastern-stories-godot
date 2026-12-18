@@ -629,7 +629,76 @@ func _check_barrow(tree: SceneTree, map: WorldMapController) -> void:
 		lined = lined or (look["kind"] == "dig_pit" and look.get("lined", false))
 		covered = covered or (look["kind"] == "cart" and look.get("covered", false))
 	_check(lined and covered, "the pit lined with stone at the bottom, the cart under its cloth")
+	_check(view.geometry.find_child("StoneSeal", true, false) != null, "a sealed lintel, without an exit through the door")
+	_check(view.geometry.find_child("SoilBasket", true, false) != null and view.geometry.find_child("SoilWinder", true, false) == null, "the last load hangs from an unattended hoist")
+	_check_wagon(map, view)
+	_check_rooks(view)
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.stone_door", &"guanbei.barrow_mouth", &"guanbei.cart_stand", &"guanbei.barrow_mouth"]), "walk to the door, down to the cart and back")
+
+
+## The cart is abandoned in a raid. After the night rescue the cart has
+## gone on to the steppe. The same patch is blocked in both outcomes.
+func _check_wagon(map: WorldMapController, view: WorldVoxelView) -> void:
+	const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
+	var mule := view.geometry.find_child("DraughtMule", true, false) as Livestock
+	var cases: Node3D
+	for row: Dictionary in view.geometry.staged_props:
+		if row["look"]["kind"] == "cargo":
+			cases = row["node"]
+	_check(mule != null and cases != null, "both appearances come from the cart furnishing")
+	if mule == null or cases == null:
+		return
+	var marks := map.player_runtime().state.marks
+	var before := marks.duplicate()
+	marks.erase("救了一半")
+	marks["踏平了工地"] = 1
+	WorldStoryPresence.stage_props(map.session, map)
+	_check(mule.is_visible_in_tree() and not cases.is_visible_in_tree(), "the abandoned wagon and its mule")
+	var angle := 0.0
+	for side: int in [-1, 1]:
+		var guest := mule._place * (Vector3.RIGHT * side)
+		mule.pose(2.0, Vector2(guest.x, guest.z) * VoxelMapGeometry.UNIT)
+		angle += side * mule.neck.rotation.y
+	_check(angle > 0.8, "the mule follows someone moving from one flank to the other")
+	marks.erase("踏平了工地")
+	marks["救了一半"] = 1
+	WorldStoryPresence.stage_props(map.session, map)
+	_check(not mule.is_visible_in_tree() and cases.is_visible_in_tree(), "after the quiet rescue only the discarded load remains")
+	marks.assign(before)
+	WorldStoryPresence.stage_props(map.session, map)
+
+
+func _check_rooks(view: WorldVoxelView) -> void:
+	const Flock = preload("res://presentation/voxel/props/voxel_grain_sparrows.gd")
+	var posts := view.geometry.find_children("Rook", "Node3D", true, false)
+	_check(posts.size() == 2, "the two rooks have separate landing posts")
+	for node: Node in posts:
+		var flock := node as Flock
+		var bird := flock.birds[0]
+		var air := flock.air
+		var observer := air.observer
+		var camera := air.camera
+		var night := air.night
+		var clock := air.clock
+		air.camera = null
+		air.night = 0.0
+		air.observer = Vector2.INF
+		flock._process(0.0)
+		air.clock += 12.0
+		flock._process(0.0)
+		var p := air.to_local(flock.to_global(bird.spot))
+		air.observer = Vector2(p.x, p.z) * VoxelMapGeometry.UNIT
+		flock._process(0.0)
+		air.clock += 0.46
+		flock._process(0.0)
+		_check(bird.flying and bird.position.y > bird.spot.y, "a footstep flushes the bird")
+		air.clock += 2.0
+		flock._process(0.0)
+		_check(bird.perched and bird.position.is_equal_approx(bird.sack), "the rook lands on its own pier")
+		air.observer = observer
+		air.camera = camera
+		air.night = night
+		air.clock = clock
 
 
 func _building(layout: Dictionary, rect: Array) -> Dictionary:

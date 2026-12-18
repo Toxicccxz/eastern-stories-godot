@@ -51878,3 +51878,6 @@ msgstr "Cuando se vaya, la lección del cuarto latigazo, en el ala este, no volv
 
 msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr "Cuando se vaya, se acaba la taza de té de cada noche en el ala este."
+
+msgid "逆灵宫 · 收管"
+msgstr "Palacio Negro · custodia"

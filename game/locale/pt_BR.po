@@ -51964,3 +51964,6 @@ msgstr "Quando ela for, a aula da quarta chicotada, na Ala leste, não será dad
 
 msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr "Quando ela for, acaba a xícara de chá de toda noite na Ala leste."
+
+msgid "逆灵宫 · 收管"
+msgstr "Palácio Negro · custódia"
