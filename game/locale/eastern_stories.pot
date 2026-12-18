@@ -20641,11 +20641,6 @@ msgstr ""
 msgid "掌门人"
 msgstr ""
 
-#. common.npc.swordsman.master greeting.rules.steps.say
-#: data/common/npcs.json
-msgid "问着了？"
-msgstr ""
-
 #. common.npc.swordsman.master inquiry topic
 #. snow.npc.girl inquiry topic
 #. native.npc.shen_shuyu inquiry topic
@@ -21395,6 +21390,11 @@ msgstr ""
 #. common.npc.swordsman.master apprentice.accept_say
 #: data/common/npcs.json
 msgid "很好，$RESPECT多加努力，他日必定有成。"
+msgstr ""
+
+#. common.npc.swordsman.master greeting.rules.steps.say
+#: data/common/npcs.json
+msgid "问着了？"
 msgstr ""
 
 #. common.npc.garrison name
