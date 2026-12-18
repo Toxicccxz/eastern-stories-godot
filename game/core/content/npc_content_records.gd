@@ -211,6 +211,7 @@ static func _talk(reader: ContentRecordReader, create_rolls: NpcCreateRolls) -> 
 	var confirm_any: Dictionary[String, Array] = {}
 	var confirm_unless_family: Dictionary[String, StringName] = {}
 	var confirm_carries: Dictionary[String, String] = {}
+	var confirm_warns: Dictionary[String, Array] = {}
 	var listed_marks: Dictionary[String, Array] = {}
 	var listed_any: Dictionary[String, Array] = {}
 	var topics: ContentRecordReader = reader.child("inquiry")
@@ -244,7 +245,12 @@ static func _talk(reader: ContentRecordReader, create_rolls: NpcCreateRolls) -> 
 					confirm_any[topic] = answer.text_list("confirm_any")
 					confirm_unless_family[topic] = StringName(answer.text("confirm_unless_family"))
 					confirm_carries[topic] = answer.text("confirm_carries")
-				elif answer.has("confirm_marks") or answer.has("confirm_lacks") or answer.has("confirm_any") or answer.has("confirm_unless_family") or answer.has("confirm_carries"):
+					var warns: Array[NpcTalk.ConfirmWarn] = []
+					for warn: ContentRecordReader in answer.children("confirm_warns"):
+						warns.append(NpcTalk.ConfirmWarn.from_record(warn))
+					if not warns.is_empty():
+						confirm_warns[topic] = warns
+				elif answer.has("confirm_marks") or answer.has("confirm_lacks") or answer.has("confirm_any") or answer.has("confirm_unless_family") or answer.has("confirm_carries") or answer.has("confirm_warns"):
 					answer.fail("confirm_marks", "conditions on a question the topic does not ask")
 				if answer.has("listed_marks"):
 					listed_marks[topic] = answer.text_list("listed_marks")
@@ -313,7 +319,7 @@ static func _talk(reader: ContentRecordReader, create_rolls: NpcCreateRolls) -> 
 		said.finish()
 		if line != null:
 			relay_ask.append(line)
-	return NpcTalk.new(inquiry, chance, entries, greeting, kee_answers, combat_chance, combat_entries).with_greeting_out_of(greeting_out_of, greet != null and greet.has("rules")).with_actions(answer_marks, rules, relay_say).with_confirms(confirms, confirm_marks, confirm_lacks, confirm_any, confirm_unless_family, confirm_carries).with_listed_marks(listed_marks, listed_any).with_relay_ask(relay_ask).with_chat_chance_roll(chance_roll).with_combat_chat_chance_roll(combat_roll)
+	return NpcTalk.new(inquiry, chance, entries, greeting, kee_answers, combat_chance, combat_entries).with_greeting_out_of(greeting_out_of, greet != null and greet.has("rules")).with_actions(answer_marks, rules, relay_say).with_confirms(confirms, confirm_marks, confirm_lacks, confirm_any, confirm_unless_family, confirm_carries).with_confirm_warns(confirm_warns).with_listed_marks(listed_marks, listed_any).with_relay_ask(relay_ask).with_chat_chance_roll(chance_roll).with_combat_chat_chance_roll(combat_roll)
 
 
 ## npc.c chat() entries: lines, coloured lines and chat functions; drink only outside a

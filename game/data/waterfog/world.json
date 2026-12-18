@@ -143,6 +143,7 @@
 							{"say": "白日里，你盯着我看了多久？", "outfit": "night"},
 							{"line": "你猛地抬眼。武士只顾拨灯芯，连脚步也没停。\n", "outfit": "night"},
 							{"say": "他们听不见。你也试试。看绡角，风把它往碑上送。碑会回声，等绡角落下，收住尾音。", "outfit": "night"},
+							{"say": "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。", "outfit": "night"},
 							{"home": "native.npc.pei_lingyi"},
 							{
 								"choose": {

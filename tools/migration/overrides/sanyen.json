@@ -19,7 +19,7 @@
 					"rules": [
 						{"asker_marks": ["学了息云"], "say": "我替你师伯挡过七回风，回回都误了自己的灯。你比为师强。"},
 						{"asker_marks": ["学了留云"], "say": "你师伯从小到大，没在佛前说过一句妄语。往后问话，我也得挑地方了。"},
-						{"asker_when": {"not": {"cond": "sanyen.xuanzhao_welcome"}}, "say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"},
+						{"asker_when": {"not": {"cond": "sanyen.xuanzhao_welcome"}}, "say": "师姐的香还替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"},
 						{"asker_marks": ["玄智说了七盏灯"], "say": "后殿那扇门，风再大也得留着。去左首的香炉旁，替你师伯守一回。"},
 						{
 							"asker_when": {"all": [{"cond": "sanyen.xuanzhao_welcome"}, {"mark": "玄照让你问守灯"}]},

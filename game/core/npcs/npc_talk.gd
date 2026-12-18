@@ -46,6 +46,28 @@ var _confirm_unless_family: Dictionary[String, StringName] = {}
 ## as a rule's asker_carries) the asker must carry to be asked first (the 密信: asked only of one who
 ## has it to hand over).
 var _confirm_carries: Dictionary[String, String] = {}
+## Native (DECISIONS「师娘线修补一」问之前的提醒): `confirm_warns` [{when, text}] — lines added under a topic's
+## question, each only for the player its `when` holds for (a condition as a journal entry's, judged
+## by the caller): what the ask closes for good for this player (瑷伦's 湖底 ends 东厢's lesson for one
+## who could still take it). A choice that cannot be taken back says what it costs before it is made.
+var _confirm_warns: Dictionary[String, Array] = {}
+
+
+## One line of `confirm_warns`.
+class ConfirmWarn:
+	extends RefCounted
+	var when: JournalEntryDefinition = null
+	var text: String = ""
+
+	static func from_record(reader: ContentRecordReader) -> ConfirmWarn:
+		var warn := ConfirmWarn.new()
+		warn.when = JournalEntryDefinition.new()
+		JournalEntryDefinition.read_when(reader, warn.when)
+		warn.text = reader.required_text("text")
+		reader.finish()
+		return warn
+
+
 ## Native (势力线 封山 A; DECISIONS「话题按印记列出」): `listed_marks` — a topic of rules is on the list
 ## of what can be asked only for one who holds all these marks (李火狮's two answers on the 门房
 ## once he has put the question: listed to everyone they would give 刘安禄 away).
@@ -174,6 +196,24 @@ func listed_for(topic: String, marks: Dictionary) -> bool:
 			return false
 	var any: Array = _listed_any.get(topic, [])
 	return any.is_empty() or any.any(func(mark: String) -> bool: return marks.get(mark, 0) != 0)
+
+
+## The lines to add under `topic`'s question for the player `holds` judges (`confirm_warns`); with no
+## judge, none.
+func confirm_warnings(topic: String, holds: Callable) -> Array[String]:
+	var lines: Array[String] = []
+	if not holds.is_valid():
+		return lines
+	for warn: ConfirmWarn in _confirm_warns.get(topic, []):
+		if holds.call(warn.when):
+			lines.append(warn.text)
+	return lines
+
+
+## Called once by the loader.
+func with_confirm_warns(warns: Dictionary[String, Array]) -> NpcTalk:
+	_confirm_warns = warns.duplicate()
+	return self
 
 
 ## Called once by the loader.

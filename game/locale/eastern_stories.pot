@@ -9321,7 +9321,7 @@ msgid "用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬"
+msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
 msgstr ""
 
 #. hover of 施法「遁」 (dun.c at oneself): out of the fight to {region}{room} (雪亭镇城隍庙); {mana} mana; it can fail.
@@ -9335,7 +9335,7 @@ msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）"
+msgid "比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）"
 msgstr ""
 
 #. hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
@@ -23200,7 +23200,7 @@ msgstr ""
 #. common.npc.taoist.taolord inquiry.阴阳眼.rules.say
 #. native.npc.rong_suzhen inquiry.莫回头.rules.say
 #: data/common/npcs.json data/native/npcs.json
-msgid "茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。"
+msgid "茅山门下，年满十八，茅山道术练到三十级，再来问这一课。"
 msgstr ""
 
 #. common.npc.taoist.taolord inquiry.阴阳眼.rules.lines.say
@@ -25169,11 +25169,8 @@ msgid "你师伯从小到大，没在佛前说过一句妄语。往后问话，�
 msgstr ""
 
 #. common.npc.bonze.master inquiry.守灯.rules.say
-#. sanyen.back_temple.incense act.acts.steps.say
-#. native.npc.xuanzhao inquiry.一炷香.rules.say
-#. native.npc.xuanzhao inquiry.流云杖法.rules.say
-#: data/common/npcs.json data/sanyen/world.json data/native/npcs.json
-msgid "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"
+#: data/common/npcs.json
+msgid "师姐的香还替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
 msgstr ""
 
 #. common.npc.bonze.master inquiry.守灯.rules.say
@@ -46685,6 +46682,11 @@ msgstr ""
 msgid "他们听不见。你也试试。看绡角，风把它往碑上送。碑会回声，等绡角落下，收住尾音。"
 msgstr ""
 
+#. waterfog.swordtomb.wind act.acts.steps.say
+#: data/waterfog/world.json
+msgid "辈分是正厅里的账，出了正厅我不算。在这亭子里，你只管叫师叔。"
+msgstr ""
+
 #. waterfog.swordtomb.wind act.acts.steps.choose.text
 #: data/waterfog/world.json
 msgid "她背过身去。怎样把一声「师叔」送到她耳边？"
@@ -49291,7 +49293,7 @@ msgstr ""
 #. green.stoneroom.mats act.acts.steps.choose.options.steps.line
 #: data/green/world.json
 msgid ""
-"你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一回合，对手挣脱时你不会陷入忙乱。\n"
+"你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一拍，对手挣脱时你不会陷入忙乱。\n"
 msgstr ""
 
 #. green.stoneroom.mats act.acts.steps.line
@@ -49313,7 +49315,7 @@ msgstr ""
 
 #. green.stoneroom.mats act.acts.steps.say
 #: data/green/world.json
-msgid "这叫留形。影子替你守着阵眼，虽少困敌人一回合，阵破时挨那一下的也是它。"
+msgid "这叫留形。影子替你守着阵眼，虽困得短些，阵破时挨那一下的也是它。"
 msgstr ""
 
 #. green.stoneroom.mats act.acts.steps.say
@@ -50131,7 +50133,7 @@ msgstr ""
 #. temple.inneryard.well act.acts.steps.line
 #: data/temple/world.json
 msgid ""
-"茅山门下，实战经验满一万二，茅山道术练到三十级，再来问这一课。\n"
+"茅山门下，年满十八，茅山道术练到三十级，再来问这一课。\n"
 msgstr ""
 
 #. temple.temple2.sword act.acts.steps.line
@@ -51601,6 +51603,16 @@ msgstr ""
 #. latemoon.npc.room.elon inquiry.湖底.confirm
 #: data/latemoon/npcs.json
 msgid "叫瑷伦随你下湖？她穿着宝衣跟你去玉螺湖，等事情了结。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.湖底.confirm_warns.text
+#: data/latemoon/npcs.json
+msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.湖底.confirm_warns.text
+#: data/latemoon/npcs.json
+msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.湖底.rules.say
@@ -54716,6 +54728,13 @@ msgstr ""
 #: data/sanyen/world.json
 msgid ""
 "炉边搁着两只蒲团，挨得很近。你听见背后念珠轻轻碰了两下。\n"
+msgstr ""
+
+#. sanyen.back_temple.incense act.acts.steps.say
+#. native.npc.xuanzhao inquiry.一炷香.rules.say
+#. native.npc.xuanzhao inquiry.流云杖法.rules.say
+#: data/sanyen/world.json data/native/npcs.json
+msgid "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"
 msgstr ""
 
 #. sanyen.back_temple.incense act.acts.steps.line
@@ -78782,7 +78801,7 @@ msgstr ""
 #. fanfang.temple_yard.bell act.acts.steps.line
 #: data/fanfang/world.json
 msgid ""
-"领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一回合。\n"
+"领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
 msgstr ""
 
 #. fanfang.temple_yard.bell act.acts.steps.line
@@ -84150,7 +84169,7 @@ msgstr ""
 
 #. native.npc.jilian inquiry.龙若
 #: data/native/npcs.json
-msgid "东渡那天，他带走一枝榕树。我还笑他，海上哪里有淡水浇它？你看，倒是它先在这里扎了根。"
+msgid "东渡那天，他只带了一只钵。我笑他，海那边连一棵榕树都没有，你到哪里坐禅？你看，先他而来的人插下的那一枝，倒早替他扎了根。"
 msgstr ""
 
 #. native.npc.jilian inquiry.寂识.rules.say
@@ -84329,6 +84348,11 @@ msgstr ""
 
 #. native.npc.pei_lingyi greeting.rules.steps.say
 #: data/native/npcs.json
+msgid "走了又回来的人，山门的差事军禅不会再派。我这里只验啸，不问那个。过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
+msgstr ""
+
+#. native.npc.pei_lingyi greeting.rules.steps.say
+#: data/native/npcs.json
 msgid "守过山门了？过来，我考考你。水烟十景里的「孤亭剑泣」，你可听过？"
 msgstr ""
 
@@ -84344,7 +84368,12 @@ msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
 #: data/native/npcs.json
-msgid "天邪弟子守完山门，向潘军禅复过命，实战经验满一万二，天邪神功练到四十级，我才教。"
+msgid "山门的差事，军禅不会再派给走过一回的人。回了天邪，年满十八，天邪神功练到四十级，我照样教。"
+msgstr ""
+
+#. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
+#: data/native/npcs.json
+msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
 msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
