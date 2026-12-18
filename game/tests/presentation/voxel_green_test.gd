@@ -449,7 +449,8 @@ func _view_of(map: WorldMapController) -> WorldVoxelView:
 func _kinds(view: WorldVoxelView) -> Array[String]:
 	var result: Array[String] = []
 	for prop: Dictionary in view.layout.get("props", []):
-		result.append(String(prop["kind"]))
+		if not prop.get("staged_off", false):
+			result.append(String(prop["kind"]))
 	var furnishings: Node = view.map.get_node_or_null("Furnishings")
 	if furnishings != null:
 		for node: Node in furnishings.get_children():

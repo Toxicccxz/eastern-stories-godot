@@ -68,6 +68,8 @@ func tooltip_for(action_id: StringName) -> String:
 	elif spell_id == &"dun":
 		# TRANSLATORS: hover of 施法「困」 (dun.c at an enemy): the enemy is held for a while; {mana} mana; it can fail.
 		what = tr("困住对手，让对方一段时间无法出手（{mana} 法力，可能失败）").format({"mana": DunSpell.MANA_COST})
+	elif spell_id == &"afterimage":
+		what = tr("比「困」少困一回合。对手挣脱时，影子替你受招，你仍可出手（{mana} 法力、{sen} 神）").format({"mana": DunSpell.MANA_COST, "sen": DunSpell.SEN_COST})
 	elif spell_id == &"saveme":
 		# TRANSLATORS: hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
 		what = tr("召来一名天将相助（{mana} 法力，可能失败）").format({"mana": SavemeSpell.MANA_COST})

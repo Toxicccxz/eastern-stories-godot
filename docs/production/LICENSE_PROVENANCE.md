@@ -262,6 +262,11 @@ earlier Muse drawings for clothing and props. Each sheet was split into a full-l
 and two expressions, reduced to the native pixel sizes and palette, and given hard alpha edges.
 The same AI disclosure applies.
 
+OpenAI ImageGen produced the three approved Xie Zhaowei poses on 2026-12-17.
+The six native-size full and dialogue portraits for `native.npc.xie_zhaowei` use
+the original day and stream (.night) designs and the third array (.array) design.
+The same AI disclosure applies.
+
 OpenAI ImageGen produced the three approved Pei Lingyi poses on 2026-12-17.
 The six native-size full and dialogue portraits for `native.npc.pei_lingyi` show her
 with the seal, listening at the railing (.night) and testing the echo (.echo).

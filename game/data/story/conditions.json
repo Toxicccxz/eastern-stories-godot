@@ -1,6 +1,21 @@
 {
 	"conditions": [
 		{
+			"id": "juechen.duzuo",
+			"sources": [
+				"native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。"
+			],
+			"when": {
+				"all": [
+					{"family": "family.juechen"},
+					{"cond": "shiniang.grown"},
+					{"mark": "走出了八卦阵"},
+					{"skill_at_least": {"skill": "magic-array", "level": 45}},
+					{"not": {"mark": "错过了独坐"}}
+				]
+			}
+		},
+		{
 			"id": "celestial.echo",
 			"sources": [
 				"native: 水烟阁《孤亭剑泣》（续写）。d/waterfog/swordtomb.c 的夜风与碑、guildhall.c 的议事厅、daemon/class/fighter/executioner.c 潘军禅与 celestial/roar.c 天邪虎啸。"

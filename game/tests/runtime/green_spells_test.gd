@@ -32,6 +32,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_catalog = GameContent.catalog()
 	_test_vanish_rules()
 	_test_cast_rules()
+	_test_afterimage()
 	_test_labels()
 	_test_labels_of_taught_spells()
 	var session: WorldSessionController = Work.create_session(tree)
@@ -100,6 +101,28 @@ func _test_vanish_rules() -> void:
 	context = _context(pair, Specials.Pattern.new([39]))
 	context.target = pair[1]
 	_check(SpecialFunctions.cast(&"dun").cast(context) and context.lines.size() == 1 and context.lines[0].template == "你失败了。" and pair[0].state.recovery.mana.current == 800 and not pair[1].busy.is_busy(), "困, random(spells) 39: 你失败了, 200 mana spent")
+
+
+func _test_afterimage() -> void:
+	var pair := _pair()
+	var caster := pair[0].state
+	var context := _context(pair, Specials.Pattern.new([80, 1, 999999999]))
+	context.target = pair[1]
+	_check(not CastService.cast(context, &"afterimage", false) and caster.recovery.mana.current == 1000, "not taught: even a direct cast is refused")
+	caster.marks["学了留形"] = 1
+	_check(CastService.offered(caster, _catalog).has(&"afterimage"), "taught 留形 is offered")
+	context.target = pair[0]
+	_check(not CastService.cast(context, &"afterimage", false) and context.departure.is_empty(), "no second self teleport")
+	context.target = pair[1]
+	_check(CastService.cast(context, &"afterimage", false), "留形 cast through the school")
+	_check(pair[1].busy.busy_value == 5 and caster.recovery.mana.current == 800 and caster.spirit.current == 220, "same price, one turn less than 困")
+	for spell: StringName in [&"dun", &"afterimage"]:
+		pair = _pair()
+		pair[0].state.marks["学了留形"] = 1
+		context = _context(pair, Specials.Pattern.new([80, 1, 0]))
+		context.target = pair[1]
+		_check(CastService.cast(context, spell, false) and not pair[1].busy.is_busy(), "enemy breaks free")
+		_check(pair[0].busy.is_busy() == (spell == &"dun"), "only 留形 avoids recoil")
 
 
 ## cast.c: busy, no_magic, an enabled spells skill, a spell that skill has.
@@ -233,6 +256,14 @@ func _test_trap(tree: SceneTree, session: WorldSessionController) -> void:
 	coordinator.advance_scheduler(0.0)
 	_refresh(session)
 	_check(_battle_log(session).ends_with("你失败了。") and player.state.recovery.mana.current == 600 and not worker.busy.is_busy(), "random(spells) 39: 你失败了: %s" % _battle_log(session).right(40))
+	player.state.marks["学了留形"] = 1
+	player.state.recovery.mana.current = 1000
+	player.state.spirit.current = 300
+	_submit(session, &"cast.afterimage")
+	coordinator.advance_scheduler(0.0)
+	_refresh(session)
+	_check(worker.busy.is_busy() and player.state.recovery.mana.current == 800, "cast 留形 in the same spar")
+	player.state.marks.erase("学了留形")
 	await _flee(tree, session)
 
 
