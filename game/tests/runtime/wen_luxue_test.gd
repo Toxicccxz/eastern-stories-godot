@@ -36,13 +36,17 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 func _test_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	# 「成年」: one condition, the experience pacing.json makes eighteen at; both 师娘 lines ask it.
+	# Or the mark that row leaves: a death takes exp back and no year (DECISIONS「师娘线修补一」成年看年龄).
 	var grown: int = -1
+	var kept: String = ""
 	var pacing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/common/pacing.json"))
 	for row: Dictionary in pacing["pacing"]["player_age_by_exp"]:
 		if int(row["age"]) == 18:
 			grown = int(row["exp"])
+			kept = String(row.get("mark", ""))
 	var shared: JournalEntryDefinition = catalog.conditions().get("shiniang.grown")
-	_check(shared != null and shared.when == JournalEntryDefinition.When.EXP_AT_LEAST and shared.amount == grown and grown > 0, "shiniang.grown: the experience of eighteen (%d)" % grown)
+	_check(shared != null and shared.when == JournalEntryDefinition.When.ANY and shared.parts.size() == 2 and shared.parts[0].when == JournalEntryDefinition.When.EXP_AT_LEAST and shared.parts[0].amount == grown and grown > 0, "shiniang.grown: the experience of eighteen (%d)" % grown)
+	_check(shared != null and shared.parts.size() == 2 and shared.parts[1].when == JournalEntryDefinition.When.MARK and shared.parts[1].key == kept and not kept.is_empty(), "shiniang.grown: or the mark eighteen leaves (%s)" % kept)
 	var records: Dictionary = {}
 	for record: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/story/conditions.json"))["conditions"]:
 		records[record.get("id", "")] = record

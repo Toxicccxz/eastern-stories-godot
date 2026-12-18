@@ -330,9 +330,13 @@ func _ask_topic(topic: String) -> void:
 	if not confirm.is_empty() and map.player_runtime() != null and not npc.definition().talk().confirm_applies(topic, map.player_runtime().state.marks, map.player_runtime().state.family.family_id, map.acts.facts().carried):
 		confirm = ""
 	if not confirm.is_empty():
+		# What the ask closes for good for this player comes under the question (`confirm_warns`).
+		var question: String = tr(confirm)
+		for warning: String in npc.definition().talk().confirm_warnings(topic, _session.quest_condition_test()):
+			question += "\n" + tr(warning)
 		# TRANSLATORS: the confirm's choice for asking an NPC a topic it may turn on the player for.
 		# On paper the question takes the page: either way the topics come back after it.
-		_ui.questions.ask_first(tr(confirm), tr("问"), _ask_now.bind(topic), map.can_ask_selected, _back_to_paper if _on_paper else Callable(), tr(topic))
+		_ui.questions.ask_first(question, tr("问"), _ask_now.bind(topic), map.can_ask_selected, _back_to_paper if _on_paper else Callable(), tr(topic))
 		return
 	_ask_now(topic)
 

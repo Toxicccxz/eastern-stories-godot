@@ -59,9 +59,35 @@ func _test_in_play(session: WorldSessionController) -> void:
 	_check(state.vitality.maximum == 190, "气 = 140 + max_force / 4 (%d)" % state.vitality.maximum)
 	var snapshot: GameSaveSnapshot = OldPineWorldSaveCapture.new().capture(session, &"test", "2026-11-26T00:00:00Z").snapshot
 	_check(snapshot != null and snapshot.player.identity.age == 16, "a save keeps the age (%s)" % ["null" if snapshot == null else str(snapshot.player.identity.age)])
+	_test_grown(session)
 	state.progression.combat_experience = 30000 # TEST-ONLY
 	session.advance_player_recovery(0.1)
 	_check(player.facts.age == 20 and state.essence.maximum == 220, "30000: 20, 精 220")
+
+
+## 「成年」(shiniang.grown) is the age, not the experience of the moment: one who died just after
+## turning eighteen is still eighteen, and the lines that ask for a grown player still open.
+func _test_grown(session: WorldSessionController) -> void:
+	var player: WorldPlayerRuntimeState = session.player_runtime()
+	var state: CharacterState = player.state
+	var grown: JournalEntryDefinition = GameContent.catalog().conditions().get("shiniang.grown")
+	if grown == null:
+		_check(false, "shiniang.grown in the catalog")
+		return
+	state.progression.combat_experience = 11999 # TEST-ONLY
+	session.advance_player_recovery(0.1)
+	_check(player.facts.age == 17 and not session.quest_condition_test().call(grown), "11999: 17, not grown")
+	state.progression.combat_experience = 12000 # TEST-ONLY
+	_check(session.quest_condition_test().call(grown), "12000: grown at once, before the next beat")
+	session.advance_player_recovery(0.1)
+	_check(player.facts.age == 18 and session.quest_condition_test().call(grown), "12000: 18, grown")
+	var death: PlayerDeathResult = PlayerDeathRules.die(state, true, GameContent.catalog().pacing())
+	PlayerDeathRules.reincarnate(state)
+	session.advance_player_recovery(0.1)
+	_check(death.combat_experience_lost > 0 and state.progression.combat_experience < 12000 and player.facts.age == 18, "a death takes exp back and no year (%d, %d)" % [state.progression.combat_experience, player.facts.age])
+	_check(session.quest_condition_test().call(grown), "one who died after turning eighteen is still grown")
+	var snapshot: GameSaveSnapshot = OldPineWorldSaveCapture.new().capture(session, &"test", "2026-12-18T00:00:00Z").snapshot
+	_check(snapshot != null and int(snapshot.player.character.marks.get("成年了", 0)) == 1, "a save keeps it")
 
 
 ## NPCs' forms of address follow the age (rank_words.gd: RankWords.query_respect()).
