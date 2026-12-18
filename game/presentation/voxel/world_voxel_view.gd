@@ -1132,6 +1132,9 @@ func _sync_actors(delta: float) -> void:
 		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
+		var model: Node3D = actor.get_child(0) as Node3D
+		if model is Person:
+			next.y -= geometry.water.wading_depth(at)
 		# 战斗观感 A: a placed figure is drawn toward its place (it stands there, not walking).
 		var place: Array = _placed.get(id,[]) if placed_blend > 0.0 else []
 		if not place.is_empty():
@@ -1141,7 +1144,6 @@ func _sync_actors(delta: float) -> void:
 		if not place.is_empty() and placed_blend >= 1.0 and step > 0.01:
 			next = actor.position.lerp(next,minf(1.0,delta*10.0))
 		actor.position = next
-		var model: Node3D = actor.get_child(0) as Node3D
 		if model is Person or model is Crawler or model is Snake or model is Flyer or model is Tiger:
 			# Render frames may outnumber physics steps: a held direction must not flicker
 			# between the walk and idle poses on the intervening frames.
@@ -1399,7 +1401,9 @@ func _wade(id: StringName, body: WorldCharacterBody2D, at: Vector3) -> void:
 	if last == Vector3.INF or _touches() == null:
 		return
 	if (look.get("kinds", []) as Array).has(_ground_kind(body.global_position)):
-		touches.splash(at)
+		# The drops start at the surface even when the feet are under it.
+		if touches.splash(Vector3(at.x,0.02,at.z)):
+			geometry.water.disturb(at,wind.clock)
 
 
 ## The ground's kind (the TerrainGround layer's `terrain`) under a 2D point; "" off the ground.

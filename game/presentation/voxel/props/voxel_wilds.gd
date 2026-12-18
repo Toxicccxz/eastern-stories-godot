@@ -664,6 +664,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if data.get("hewn",false):
+		_hewn_mouth(w,d,height,rock)
+		return
 	s.box(root,Vector3(0,height*0.45,-d*0.1),Vector3(w,height*0.9,d*0.8),"0f0d0c")
 	for i: int in 9:
 		var t: float = float(i)/8.0
@@ -671,6 +674,48 @@ func _cave_mouth(w: float, d: float) -> void:
 		s.shard(root,Vector3(-cos(a)*w*0.55,sin(a)*height*0.95+0.1,d*0.3),Vector3(0.5,0.45,0.45),_pick(rock),i,a)
 	for drip: int in 4:
 		s.box(root,Vector3((drip-1.5)*w*0.18,height*0.8-drip%2*0.15,d*0.3),Vector3(0.06,0.3,0.06),String(data.get("slime","8f8a4a")))
+
+## A square bore shored up under the low edge of the cliff. The dark
+## recess stays behind the first course, with a broken lip of sulphur.
+func _hewn_mouth(w: float, d: float, h: float, rock: Array) -> void:
+	var front := d*0.3
+	var mineral := String(data.get("slime","ae984a"))
+	var step := h/7.0
+	for i: int in 7:
+		var y := (i+0.5)*step
+		var shoulder := maxi(0,i-4)*0.21
+		var dark := Color("332b25").darkened(0.39+0.082*i).to_html(false)
+		s.box(root,Vector3(0,y,front),Vector3(w-shoulder*2,step,0.056),dark)
+		for sign_x: float in [-1.0,1.0]:
+			var wide := 0.51+shoulder
+			var reach := d*(0.38+fposmod(i*0.17+sign_x*0.1,0.08))
+			var face := Vector3(sign_x*(w*0.5-shoulder*0.5),y,reach)
+			s.box(root,face-Vector3.BACK*d*0.45,Vector3(wide,step,d*0.9),rock[(i+int(sign_x)+1)%rock.size()])
+			if (i+int(sign_x))%3==1:
+				s.box(root,face+Vector3(0,step*0.21,0),Vector3(wide*0.78,0.049,0.06),mineral)
+				s.box(root,face+Vector3(sign_x*wide*0.24,0,0),Vector3(0.08,step*0.49,0.078),mineral)
+	# Squared lintel and staggered slabs running back into uncut rock.
+	for tier: int in 3:
+		var count := 7-tier
+		var unit := (w+0.84)/count
+		for i: int in count:
+			var x := (i+0.5-count*0.5)*unit
+			var top := Vector3(x,h+0.16+tier*0.31,-d*(0.26+tier*0.33))
+			var seed := Shapes.place_seed(i,tier,roundi(root.position.x))
+			var length := d*(1.41+0.053*(seed%6))
+			s.box(root,top,Vector3(unit,0.314,length),rock[seed%rock.size()])
+			if tier==0:
+				# Chisel notches in the lintel and a projecting keystone.
+				var cut := top+Vector3(0,0,length*0.5)
+				if i==3:
+					s.box(root,cut,Vector3(unit*0.83,0.54,0.22),rock[1])
+					s.box(root,cut+Vector3.BACK*0.12,Vector3(unit*0.4,0.26,0.06),mineral)
+				else:
+					s.box(root,cut+Vector3(-unit*0.29,0.06,0),Vector3(unit*0.29,0.048,0.04),rock[2])
+			elif tier==2:
+				var start := top+Vector3(0,0.234,-length*0.26)
+				s.box(root,start,Vector3(unit,0.16,length*(0.48+0.13*(seed%4))),"4b6234")
+				s.box(root,start+Vector3(unit*0.18,0.091,0.42),Vector3(unit*0.53,0.15,0.34),rock[(seed+1)%rock.size()])
 
 func _coals(w: float, d: float) -> void:
 	for i: int in 19:
@@ -1271,7 +1316,18 @@ func _carved_wall(w: float) -> void:
 	if data.has("text"):
 		var title := Label3D.new()
 		title.text = TranslationServer.translate(String(data["text"]))
-		title.position = Vector3(0,float(data.get("from",1.6)),0.03)
+		var surface := 0.0
+		if data.get("quarried",false):
+			# A picked-out face under the overhang. Only the thin lip shows
+			# beyond the last voxel of stone, clear of the walking surface.
+			surface = float(data["size"][1])/(2.0*VoxelMapGeometry.UNIT)+0.046
+			var tool := Shapes.spot_rng(root.position,39)
+			for j: int in 10:
+				var span := (w-0.19*absf(j-4.5))*tool.randf_range(0.94,1.0)
+				var tint := Shapes.tinted("c4a475",tool,0.085)
+				var at := Vector3(tool.randf_range(-0.14,0.14),float(data.get("from",1.6))+(j-4.5)*0.154,surface-0.072)
+				s.box(root,at,Vector3(span,0.154,0.13),tint)
+		title.position = Vector3(0,float(data.get("from",1.6)),surface+0.03)
 		title.pixel_size = 0.012
 		title.font_size = 96
 		title.outline_size = 10
@@ -1281,7 +1337,7 @@ func _carved_wall(w: float) -> void:
 		title.shaded = true
 		root.add_child(title)
 		for patch: int in 6:
-			s.box(root,Vector3(rng.randf_range(-w,w)*0.4,title.position.y+rng.randf_range(-0.5,0.5),0.02),Vector3(rng.randf_range(0.1,0.3),rng.randf_range(0.06,0.16),0.02),_pick(["6a7a4a","7a8a52","5a6a42"]))
+			s.box(root,Vector3(rng.randf_range(-w,w)*0.4,title.position.y+rng.randf_range(-0.5,0.5),surface+0.02),Vector3(rng.randf_range(0.1,0.3),rng.randf_range(0.06,0.16),0.02),_pick(["6a7a4a","7a8a52","5a6a42"]))
 		return
 	var low: float = float(data.get("from",0.9))
 	var rows: int = int(data.get("rows",5))

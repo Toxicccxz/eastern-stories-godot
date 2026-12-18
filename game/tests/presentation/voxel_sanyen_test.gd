@@ -57,6 +57,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	if mountain != null and mountain.map_id() == &"sunhill.mountain":
 		await _check_map(tree, session, mountain, "泓水南岸与日照山")
 		_check_mountain(mountain)
+		await _check_crossing(tree,mountain)
 		for way: Array in MOUNTAIN_WAYS:
 			_check_passing(mountain, way)
 		_check(await MapPlaces.drive_through(tree, mountain, [&"sunhill.road1", &"sunhill.road2", &"sunhill.road3", &"sunhill.road4",
@@ -120,7 +121,8 @@ func _check_mountain(map: WorldMapController) -> void:
 	_check(view.geometry.water.levels.size() > 2000, "泓水: wide and cold")
 	var ford: int = 0
 	for cell: Vector2i in view.geometry.water.looks:
-		ford += 1 if is_equal_approx(view.geometry.water.levels[cell], 0.06) else 0
+		if view.geometry.water.looks[cell]["kind"] == "shallow_water":
+			ford += 1 if is_equal_approx(view.geometry.water.levels[cell], 0.06) else 0
 	_check(ford > 200, "northriver.c: 江水齐胸深 — the ford's shallows")
 	_check("jetty" in kinds and "skiff" in kinds and "mooring_post" in kinds, "江南渡口: the jetty, the boatman's boat")
 	var carved: bool = false
@@ -134,6 +136,84 @@ func _check_mountain(map: WorldMapController) -> void:
 	_check(view.geometry._ground_style(Vector2(1120, 1728), "street").get("moss_chance", 0.0) >= 0.4, "sroad1.c: 一条铺著生满青苔大石的山路")
 	_check(view.geometry._ground_style(Vector2(1760, 1300), "path").has("colors"), "road1-4.c: 崎岖的黄土小径")
 	_check(view.lighting.lamps.size() >= 3, "moonlight and the boat's lamp for the night")
+
+	var hanging: Array[int] = []
+	for node: Node in view.geometry.find_children("*", "MultiMeshInstance3D", true, false):
+		if node is Chimes.Strand:
+			hanging.append((node as Chimes.Strand).multimesh.instance_count)
+	_check(4 in hanging and 12 in hanging, "the gate and the gilt hall each have a different set of moving bells")
+
+
+func _check_crossing(tree: SceneTree, map: WorldMapController) -> void:
+	var view := _view_of(map)
+	var water := view.geometry.water
+	var bank := map.player_body.global_position
+	var ford := Vector2(1760,392)
+	_check(map.place_player(&"sunhill.midriver",ford), "stand in the current")
+	await _frames(tree,3)
+	var actor := view.actors.get(map.player_body.character_id) as Node3D
+	_check(actor != null and actor.position.y < -0.8 and map.player_body.global_position.is_equal_approx(ford),
+		"northriver.c: chest-deep water only changes the visible height")
+	var wet := water.wading_depth(ford)
+	var near := water.wading_depth(Vector2(1760,802))
+	_check(near > 0.0 and near < wet and is_zero_approx(water.wading_depth(Vector2(1760,872))),
+		"the shelves come up underfoot before the dry landing")
+	_check_egret(view)
+	_check_greeting(view)
+	_check(map.place_player(&"sunhill.dukou",bank), "back at the mooring")
+	await _frames(tree,3)
+	_check(actor != null and actor.position.y >= 0.0, "walk out of the river onto the bank")
+
+
+func _check_greeting(view: WorldVoxelView) -> void:
+	for actor: Node3D in view.actors.values():
+		var monk := actor.get_child(0) as Person
+		if monk == null or not monk.look.get("palms", false):
+			continue
+		var working := monk.working
+		monk.working = false
+		for frame: int in 35:
+			monk._process(1.0 / 60.0)
+		var palm := Vector3(0, -0.37, 0.02)
+		var apart := monk.arms[0].to_global(palm).distance_to(monk.arms[1].to_global(palm))
+		_check(apart < 0.26 and monk.torso.rotation.x > 0.10, "the host folds his hands and bows to a visitor")
+		for frame: int in 80:
+			monk._process(1.0 / 60.0)
+		_check(monk.torso.rotation.x < 0.10, "the host straightens while the visitor stays")
+		monk.working = working
+		return
+	_check(false, "a host at the temple gate")
+
+
+func _check_egret(view: WorldVoxelView) -> void:
+	const Egret = preload("res://presentation/voxel/props/voxel_egret.gd")
+	var bird := view.geometry.find_child("Egret",true,false) as Egret
+	_check(bird != null,"two patches of water for the egret to fish in")
+	if bird == null:
+		return
+	var air := bird.air
+	var clock := air.clock
+	var camera := air.camera
+	var night := air.night
+	var observer := air.observer
+	air.camera = null
+	air.observer = Vector2(1760,784)
+	air.night = 1.0
+	bird._process(0)
+	_check(not bird.flying,"the egret roosts in the dark")
+	air.night = 0.0
+	var retreat := bird.last
+	bird._process(0)
+	_check(bird.flying,"the walker flushes the bird on the approach to the pier")
+	air.clock += bird.duration+0.1
+	bird._process(0)
+	air.clock += 20.0
+	bird._process(0)
+	_check(not bird.flying and bird.first == retreat,"no repeated flights while the walker stays")
+	air.camera = camera
+	air.observer = observer
+	air.night = night
+	air.clock = clock
 
 
 ## The automatic first free spot was behind a pagoda. The path to it entered
