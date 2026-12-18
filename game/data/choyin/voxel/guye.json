@@ -1,89 +1,133 @@
 {
   "indoor": false,
-  "camera_size": 24,
+  "camera_size": 17.8,
   "note": "spath.c, rockroad.c, guyehill.c: the earth road south of the 南门 between ruined houses, the gravel road climbing to the broken stele 「姑射山」 under a mountain wrapped in cloud, the 绝壁 with its ten-thousand-year tree and tangled vines over the deep valley, the cave half way up the cliff with clouds drifting out of it.",
-  "edge": {"minimum_margin": 48, "maximum_margin": 112, "depth": 4.0, "top": "4e5a3c", "bottom": "3a3a2e", "strata": ["6a6458", "74706a", "5e5a50"]},
+  "edge": {"minimum_margin": 32, "maximum_margin": 78, "depth": 7.8, "top": "28453c", "bottom": "192635", "strata": ["3c5455", "3c4749", "263746", "343e47"]},
   "light": {
-    "carried": {"color": "ffd9a0", "range": 5.0, "attenuation": 1.2, "day": 0.0, "night": 0.5},
-    "fog": {"color": ["c8d0d4", "202f32"], "density": [0.0, 0.0], "depth": [22.0, 60.0], "depth_density": 0.7}
+    "ambient": {"dawn": "b5a6c5", "day": "8eabce", "dusk": "b78895", "night": "586ab1", "midnight": "3e4a80"},
+    "ambient_energy": {"dawn": 0.8, "day": 0.91, "dusk": 0.88, "night": 0.9, "midnight": 0.76},
+    "sun": {"dawn": "ffb767", "day": "ffdc90", "dusk": "ff8135", "night": "99d7ff", "midnight": "b0d6ff"},
+    "sun_energy": {"dawn": 1.43, "day": 1.66, "dusk": 1.47, "night": 0.58, "midnight": 0.39},
+    "sun_angle": {"dawn": [-24, -34], "day": [-46, -57], "dusk": [-22, 58], "night": [-45, 48], "midnight": [-54, 26]},
+    "sky": {"dawn": "ffb08e", "day": "9acedb", "dusk": "e6845a", "night": "262c56", "midnight": "0d152c"},
+    "fog": {"color": {"dawn": "e1c6ae", "day": "adcace", "dusk": "f59a77", "night": "233760", "midnight": "141a40"}, "depth": [42, 80], "depth_density": {"dawn": 0.56, "day": 0.5, "dusk": 0.54, "night": 0.65, "midnight": 0.56}},
+    "bloom": {"intensity": 1.04, "strength": 0.94, "threshold": 0.84, "bloom": 0.024},
+    "white": 3.76,
+    "carried": {"color": "ffbd67", "range": 5.8, "attenuation": 1.22, "day": 0, "night": 1.33},
+    "areas": [{"rect": [100, 631, 960, 1250], "fade": 263, "ambient": {"dawn": "7c9bb7", "day": "71a9bc", "dusk": "938ace", "night": "397e9e", "midnight": "405786"}, "ambient_energy": {"dawn": 0.91, "day": 1.04, "dusk": 0.91, "night": 0.94, "midnight": 0.69}, "sun": {"dawn": "ffdaaa", "day": "ecffcd", "dusk": "ffb577", "night": "90d3ff", "midnight": "93ccfb"}, "sun_energy": {"dawn": 1.25, "day": 1.52, "dusk": 1.46, "night": 0.82, "midnight": 0.46}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
-    "low": 2.0,
-    "high": 7.0,
-    "rise": 100,
-    "step": 0.5,
-    "rough": 0.4,
+    "low": 0.4,
+    "high": 3.29,
+    "rise": 93,
+    "step": 0.32,
+    "rough": 0.67,
     "grooves": 0.1,
     "keep": 400,
-    "strata": ["6e7478", "7a8084", "868c90", "62686c", "5a6064"],
-    "tops": ["4e6a3a", "587444"],
-    "south_rise": 1.0,
-    "moss": {"colors": ["4d6a3c", "5d7a45"], "amount": 0.3},
-    "note": "guyehill.c: 南耸绝壁, 下临深谷"
+    "strata": ["4a5055", "546264", "747c74", "63736f", "7c8176"],
+    "tops": ["3b5635", "5d793f", "798939"],
+    "south_rise": 2.4,
+    "moss": {"colors": ["636e32", "839f4a", "496622"], "amount": 0.51, "hang": 1.32},
+    "note": "guyehill.c: 南耸绝壁, 下临深谷",
+    "lifts": [{"rect": [192, 928, 769, 961], "by": -1.85}, {"rect": [405, 928, 594, 960], "by": 1.66}, {"rect": [589, 387, 701, 694], "by": -1.43}],
+    "bedding": 0.19,
+    "areas": [{"rect": [192, 921, 768, 960], "strata": ["506168", "547072", "44575b", "6a796d"], "tops": ["4c6a35", "627a40", "3a5632"]}]
   },
-  "exit_trails": {
-    "choyin.spath.north": {"cells": 8, "kind": "path", "width": 10}
-  },
+  "exit_trails": {"choyin.spath.north": {"cells": 8, "kind": "path", "width": 10}},
   "ground": {
-    "path": {"colors": ["a8885a", "b29262", "9c7e52", "b89a6a"], "note": "n_gate.c: 一条黄土路; sw_road1.c: 乡村气息"},
-    "rock": {"style": "scree", "colors": ["8a8278", "948c82", "7e766c"], "gravel": 0.9, "stones": 0.06, "pebbles": ["a09890", "888078", "b0a8a0"], "note": "rockroad.c: 一条铺著砾石的上路, 险峻难行"},
-    "grass": {"colors": ["4e6e3a", "58783f", "628246"]},
-    "forest": {"style": "litter", "colors": ["4a5634", "525e38", "5a663c"], "needles": ["8a7a4a", "9a8a52", "7a8a4a"], "strew": 0.4, "moss": 0.3, "moss_colors": ["4d6a3c", "5d7a45"]}
+    "path": {"colors": ["936439", "ae8250", "b68c58", "c0986a"], "note": "n_gate.c: 一条黄土路; sw_road1.c: 乡村气息", "style": "scree", "packed": true, "gravel": 0.265, "stones": 0.024, "pebbles": ["735943", "886a47", "c19f75", "a6875e"], "verge": ["8f783d", "675e32", "887348"]},
+    "rock": {"style": "scree", "colors": ["645744", "706654", "83816f", "908d7d", "a49d86"], "gravel": 0.69, "stones": 0.087, "pebbles": ["807869", "a89f8d", "645e55", "93897a", "8e9284"], "note": "rockroad.c: 一条铺著砾石的上路, 险峻难行", "packed": true, "verge": ["526135", "77713e", "5d6552"]},
+    "grass": {"colors": ["627438", "647845", "687944"]},
+    "forest": {"style": "litter", "colors": ["2f4133", "424e32", "475638"], "needles": ["8a7a4a", "9a8a52", "7a8a4a"], "strew": 0.4, "moss": 0.3, "moss_colors": ["4d6a3c", "5d7a45"]}
   },
-  "ground_tints": {
-    "bank": "5a6a50",
-    "mud": "7a7262",
-    "chips": ["9a9488", "a8a296", "8a8478"],
-    "dust": "b8a27a",
-    "grit": "a8987a"
-  },
+  "ground_tints": {"bank": "5a6a50", "mud": "7a7262", "chips": ["9a9488", "a8a296", "8a8478"], "dust": "b8a27a", "grit": "a8987a"},
   "flora": {
-    "grass_density": 0.9,
-    "density": {"path": 0.12, "rock": 0.08},
-    "flower_colors": ["f2e6c8", "b890d0", "e8e0f0", "e8c84a"],
-    "flower_threshold": 0.12,
-    "blossom_trees": 0.0,
-    "tree_types": ["broadleaf", "pine", "locust", "broadleaf"],
-    "tree_kinds": ["forest", "boundary"],
-    "tree_chance": 0.75,
-    "tree_spacing": 52,
-    "wind": 0.2,
+    "grass_density": 0.81,
+    "density": {
+      "path": 0.12,
+      "rock": 0.08
+    },
+    "flower_colors": ["f5d894", "d9893d", "cfb8a2", "b5b1be"],
+    "flower_threshold": 0.078,
+    "blossom_trees": 0,
+    "tree_types": ["pine", "locust", "broadleaf", "pine"],
+    "tree_kinds": ["forest"],
+    "tree_chance": 0.25,
+    "tree_spacing": 82,
+    "wind": 0.27,
     "butterflies": 4,
-    "bands": [{"within": 32, "types": ["shrub"]}, {"within": 112, "types": ["shrub", "broadleaf", "shrub"]}],
-    "south_reach": 2.5,
-    "areas": [{"rect": [192, 680, 768, 960], "tree_types": ["broadleaf", "broadleaf", "pine"], "tree_chance": 0.9, "tree_spacing": 44, "note": "guyehill.c: 此地林木繁茂, 藤蔓错杂"}],
-    "meadows": [{"rect": [320, 64, 640, 384], "on": ["grass"], "scale": [1.0, 1.5], "density": 0.4}]
+    "bands": [
+      {"within": 42, "types": []},
+      {"within": 98, "types": ["shrub", "scrub"]}
+    ],
+    "south_reach": 5.7,
+    "areas": [
+      {"rect": [190, 688, 883, 957], "flower_threshold": 0.15, "grass_density": 1.03, "petals": ["cfdfda", "e6eedb", "85c4de", "b498e7"]}
+    ],
+    "meadows": [
+      {"rect": [160, 64, 766, 431], "on": ["grass", "forest"], "plumes": true, "tufts": 2, "scale": [0.93, 1.44], "density": 0.51},
+      {"rect": [179, 388, 794, 954], "on": ["grass", "cliff"], "plumes": true, "tufts": 3, "scale": [0.82, 1.17], "density": 0.28}
+    ],
+    "cliff_tufts": 0.15,
+    "cliff_flowers": 0.026,
+    "no_trees": [
+      [252, 0, 713, 378],
+      [227, 340, 740, 705],
+      [151, 661, 819, 1020]
+    ],
+    "crown_colors": {
+      "pine": ["17352b", "2d4e26", "456335", "75903c"],
+      "broadleaf": ["2e4231", "45602c", "688134", "a0a036"],
+      "shrub": ["284720", "536329", "8c892e", "cfa441"]
+    },
+    "petals": ["c69a49", "b58451", "a98e42"]
   },
   "buildings": [
-    {"rect": [336, 96, 400, 176], "note": "spath.c: 路旁隐约可见房舍, 皆已破败", "construction": "earth", "wall": "a89a7a", "bands": ["a68a5f", "9a7f57", "b0946a"], "timber": "6a5a42", "height": 2.4, "ruined": true, "porch": "none", "goods": "none", "bay": 3, "foundation": 0.3},
-    {"rect": [560, 208, 624, 288], "note": "and another", "construction": "earth", "wall": "a89a7a", "bands": ["a68a5f", "9a7f57", "b0946a"], "timber": "6a5a42", "height": 2.2, "ruined": true, "porch": "none", "goods": "none", "bay": 3, "foundation": 0.3}
+    {"rect": [336, 96, 400, 176], "note": "spath.c: 路旁隐约可见房舍, 皆已破败", "construction": "earth", "wall": "be986b", "bands": ["a68a5f", "9a7f57", "b0946a"], "timber": "754a35", "height": 2.4, "ruined": true, "foundation": 0.3, "ruined_roof": "pan", "roof": "475965", "longtails": 3},
+    {"rect": [560, 208, 624, 288], "note": "The second ruin still has half of its thatch.", "construction": "earth", "wall": "af8354", "bands": ["a68a5f", "9a7f57", "b0946a"], "timber": "604331", "height": 2.2, "ruined": true, "foundation": 0.3, "ruined_roof": "reed", "roof": "bd8a45"}
   ],
   "props": [
     {"kind": "cart_wheel", "at": [410, 200], "note": "left when the farms were abandoned"},
     {"kind": "rubble", "at": [560, 300], "size": [48, 32]},
     {"kind": "lumber", "at": [330, 190], "size": [48, 32]},
-    {"kind": "tracks", "at": [480, 240], "size": [120, 240]},
-    {"kind": "rock_pile", "at": [370, 560], "size": [48, 32]},
-    {"kind": "rock_pile", "at": [600, 640], "size": [48, 32]},
-    {"kind": "boulder", "at": [664, 450], "size": [48, 40]},
-    {"kind": "stains", "at": [480, 540], "size": [140, 300], "count": 6, "colors": ["9a9288", "a29a90"], "note": "rockroad.c: 险峻难行 — the gravel scuffed"},
-    {"kind": "far_peak", "at": [480, 1760], "size": [520, 320], "height": 11.0, "colors": ["7a8a98", "8a9aa6", "9aaab4", "6a7a88"], "note": "rockroad.c: 南面一座高山, 云雾缭绕险峻异常 — 姑射山's summit above the cliff"},
-    {"kind": "cloud_sea", "at": [480, 1500], "size": [900, 300], "elevation": -6.0, "count": 16, "billow": 1.2, "drift": 0.8, "colors": ["d6dfe4", "c8d4da", "e6ecef"], "thickness": [0.4, 0.9], "note": "rockroad.c: 云雾缭绕 — cloud in the valley far below the cliff (south and high would project over the way)"},
-    {"kind": "cave_mouth", "at": [560, 944], "size": [48, 32], "rotation": 180, "height": 1.6, "elevation": 2.6, "colors": ["5a6468", "667074", "4e585c"], "note": "guyehill.c: 半山腰处, 隐隐可见一洞 — on the cliff face, facing the 绝壁"},
-    {"kind": "cloud_sea", "at": [560, 916], "size": [64, 32], "elevation": 3.2, "count": 2, "billow": 0.3, "drift": 1.6, "colors": ["c4d0d8", "d6dfe4"], "thickness": [0.12, 0.24], "note": "guyehill.c: 流云出岫 — a wisp at the mouth, no more"},
-    {"kind": "vines", "at": [700, 944], "size": [96, 16], "height": 4.5, "count": 8, "length": [2.0, 4.0], "on_cliff": true, "elevation": 1.0},
-    {"kind": "vines", "at": [300, 944], "size": [96, 16], "height": 4.5, "count": 8, "length": [2.0, 4.0], "on_cliff": true, "elevation": 1.0},
+    {"kind": "rock_pile", "at": [390, 540], "size": [48, 32], "colors": ["636057", "817a6c", "655b4e", "9a9382"]},
+    {"kind": "rock_pile", "at": [570, 655], "size": [48, 32], "colors": ["636057", "817a6c", "655b4e", "9a9382"]},
+    {"kind": "boulder", "at": [664, 450], "size": [48, 40], "colors": ["786e57", "73756a", "757660"], "lichen_color": "929649"},
+    {"kind": "far_peak", "at": [130, 1216], "size": [332, 342], "height": 12, "colors": ["324569", "427885", "94c2ba"], "note": "rockroad.c: 南面一座高山, 云雾缭绕险峻异常 — 姑射山's summit above the cliff", "elevation": -9.5, "atlas": false, "receding": true},
+    {"kind": "cloud_sea", "at": [459, 1068], "size": [4920, 4650], "undercast": true, "stratified": true, "atlas": false, "elevation": -6.62, "colors": ["25334f", "4d8097", "b0dace", "f5e8bc"]},
+    {"kind": "cave_mouth", "at": [492, 994], "size": [86, 68], "rotation": 4, "height": 2.45, "elevation": 0.14, "colors": ["636c71", "3f505b", "4b6b67", "695e58"], "note": "guyehill.c: 半山腰处, 隐隐可见一洞 — on the cliff face, facing the 绝壁", "lip_moss": "5a7138", "occludes": true},
+    {"kind": "cloud_sea", "at": [508, 1064], "size": [175, 135], "elevation": 1.62, "vapour": true, "colors": ["cfe5e4", "5269a1"], "drift": 1.92, "atlas": false},
+    {"kind": "vines", "at": [670, 977], "size": [126, 16], "height": 0.01, "count": 12, "length": [1.42, 4.3], "on_cliff": true, "elevation": 0, "runner": 0.074, "colors": ["285343", "4a6734", "708831", "9ba554"]},
+    {"kind": "vines", "at": [325, 977], "size": [126, 16], "height": 0.01, "count": 12, "length": [1.42, 4.3], "on_cliff": true, "elevation": 0, "runner": 0.074, "colors": ["285343", "4a6734", "708831", "9ba554"]},
     {"kind": "ferns", "at": [240, 880], "size": [32, 24], "count": 3},
     {"kind": "ferns", "at": [700, 880], "size": [32, 24], "count": 3},
     {"kind": "mossy_rock", "at": [420, 900], "size": [40, 28]},
-    {"kind": "mushrooms", "at": [380, 860], "size": [40, 24]},
-    {"kind": "glow", "at": [480, 500], "size": [16, 16], "color": "a8c0e8", "day": 0.0, "night": 1.0, "range": 8.0, "height": 4.0},
-    {"kind": "glow", "at": [480, 840], "size": [16, 16], "color": "a8c0e8", "day": 0.0, "night": 1.0, "range": 8.0, "height": 4.0}
+    {"kind": "mushrooms", "at": [380, 860], "size": [40, 24], "caps": true, "count": 6, "colors": ["b06b23", "963b1e", "d4893b"]},
+    {"kind": "glow", "at": [401, 484], "size": [16, 16], "color": "ffc266", "day": 1.03, "night": 2.27, "range": 4.66, "height": 3.36},
+    {"kind": "glow", "at": [367, 852], "size": [16, 16], "color": "c6efd5", "day": 1.73, "night": 2.42, "range": 5.48, "height": 3.45},
+    {"kind": "far_peak", "at": [886, 1220], "size": [332, 342], "height": 11.5, "elevation": -9.5, "atlas": false, "colors": ["273e51", "4b617d", "739c9d"], "receding": true},
+    {"kind": "cloud_sea", "at": [566, 1063], "size": [1664, 777], "elevation": -1.42, "vapour": true, "atlas": false, "colors": ["b4dfdf", "3f70a4"], "drift": 0.84},
+    {"kind": "tree", "at": [274, 112], "size": [23, 24], "species": "mountain_pine", "scale": 0.8, "variant": 2, "rotation": 75, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [286, 291], "size": [23, 24], "species": "mountain_pine", "scale": 0.55, "variant": 5, "rotation": 115, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [639, 107], "size": [23, 24], "species": "mountain_pine", "scale": 0.86, "variant": 4, "rotation": 107, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [720, 317], "size": [23, 24], "species": "mountain_pine", "scale": 0.61, "variant": 1, "rotation": 24, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [291, 703], "size": [23, 24], "species": "mountain_pine", "scale": 0.97, "variant": 3, "rotation": 153, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [702, 582], "size": [23, 24], "species": "mountain_pine", "scale": 0.8, "variant": 1, "rotation": 46, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [653, 717], "size": [23, 24], "species": "mountain_pine", "scale": 0.69, "variant": 5, "rotation": 57, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [196, 765], "size": [23, 24], "species": "mountain_pine", "scale": 0.84, "variant": 2, "rotation": 14, "layered": true, "occludes": true},
+    {"kind": "tree", "at": [776, 792], "size": [23, 24], "species": "mountain_pine", "scale": 0.81, "variant": 4, "rotation": 84, "layered": true, "occludes": true},
+    {"kind": "glow", "at": [411, 174], "size": [16, 16], "height": 3.2, "color": "ffab4d", "day": 1.45, "night": 2.55, "range": 4.45},
+    {"kind": "glow", "at": [559, 302], "size": [16, 16], "height": 3.13, "color": "e99b50", "day": 1.1, "night": 2.94, "range": 3.96},
+    {"kind": "glow", "at": [513, 1056], "size": [16, 16], "height": 1.41, "color": "72e9ed", "day": 1.75, "night": 3.11, "range": 4.23},
+    {"kind": "glow", "at": [663, 839], "size": [16, 16], "height": 2.74, "color": "fadc92", "day": 0.91, "night": 1.92, "range": 4.33},
+    {"kind": "glow", "at": [504, 517], "size": [16, 16], "height": 4.61, "color": "b4cbe7", "day": 1.19, "night": 0.27, "range": 7.2}
   ],
   "ambience": {
-    "birds": [{"at": [480, 900], "radius": 260, "count": 3, "height": 10.0, "color": "e8e4dc", "note": "guyehill.c: 有仙人乘鹤飞升 — cranes high over the cliff"}],
-    "fall": [{"rect": [192, 704, 768, 960], "count": 10, "height": 5.0, "colors": ["6f7a3e", "8a8a48"], "wind": [0.3, 0.1]}]
+    "fall": [{"rect": [192, 704, 768, 960], "count": 18, "height": 5, "colors": ["6f7a3e", "8a8a48"], "wind": [0.3, 0.1]}, {"rect": [325, 56, 630, 485], "count": 21, "height": 5.96, "colors": ["cb9341", "ab6e21", "827834"], "wind": [-0.48, 0.28]}],
+    "dust": [{"rect": [315, 80, 636, 372], "count": 45, "color": "fde1a1", "wind": [-0.28, 0.12], "size": [0.025, 0.034, 0.024]}],
+    "fireflies": [{"rect": [310, 110, 622, 365], "count": 16, "height": 0.72}, {"rect": [238, 690, 755, 937], "count": 34, "height": 1.24}],
+    "gulls": [{"at": [509, 1210], "radii": [319, 173], "height": 5.41, "size": 1.09, "count": 2, "crane": true, "note": "guyehill.c: 采药人言曰：有仙人乘鹤飞升 — a pair riding the wind off the edge of the cliff."}]
   },
   "actors": {
     "default": {"coat": "7a7462"},
@@ -94,5 +138,18 @@
   },
   "entrances": {
     "choyin.spath.north": {"title": "南门"}
-  }
+  },
+  "detailed_people": true,
+  "player_reveal": 2.25,
+  "npc_reveal": 1.8,
+  "sunbreaks": {"rect": [-110, -110, 1120, 1152], "axis": [-0.66, 0.48], "shade": "36325c", "amount": 0.43, "flecks": 0.51, "stone_wear": 0.42},
+  "canopy_light": {"height": 9.25, "mist": "c9d2ac", "haze": 0.195, "openings": [[360, 141, 94, 1.06], [489, 246, 104, 0.92], [540, 319, 79, 0.77], [392, 469, 84, 1.08], [476, 614, 96, 0.72], [320, 822, 123, 0.84], [542, 825, 91, 0.81], [634, 879, 68, 1.04]]},
+  "reshape": [
+    {"rect": [0, 944, 960, 1090], "from": ["forest"], "to": "boundary", "note": "Look over the edge of the escarpment into the valley."},
+    {"rect": [0, 680, 160, 965], "from": ["forest"], "to": "boundary"},
+    {"rect": [800, 660, 960, 955], "from": ["forest"], "to": "boundary"},
+    {"rect": [258, 375, 370, 689], "from": ["forest"], "to": "cliff"},
+    {"rect": [595, 343, 684, 700], "from": ["forest"], "to": "cliff"},
+    {"rect": [192, 958, 768, 981], "from": ["boundary"], "to": "cliff"}
+  ]
 }
