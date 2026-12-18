@@ -412,6 +412,10 @@ func _menu() -> void:
 	set_color("font_shadow_color", &"TabButton", Color(0, 0, 0, 0.45))
 	set_color("font_disabled_color", &"TabButton", UiPalette.DIM)
 	set_font_size("font_size", &"TabButton", BODY_SIZE)
+	# A tab's picture (MenuTabIcons, when the names do not fit one row) wears the words' colours.
+	for pair: Array in [["icon_normal_color", UiPalette.MUTED], ["icon_hover_color", UiPalette.BONE], ["icon_focus_color", UiPalette.BONE], ["icon_pressed_color", UiPalette.LIGHT_TEXT], ["icon_hover_pressed_color", UiPalette.LIGHT_TEXT], ["icon_disabled_color", UiPalette.DIM]]:
+		set_color(pair[0], &"TabButton", pair[1])
+	set_constant("h_separation", &"TabButton", 6)
 
 
 ## The world's surfaces (界面重做 3): the status card a panel a little see-through, the talk box

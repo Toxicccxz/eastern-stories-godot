@@ -18,6 +18,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_resolver()
 	_catalog()
 	_service()
+	_same_locale(tree)
 	_settings()
 	_pseudo_marks()
 	await _shell_screens(tree)
@@ -140,6 +141,35 @@ func _service() -> void:
 	service.apply("zh_Hant")
 	service.release()
 	check(TranslationServer.get_locale() == before and face.data == bundled, "release puts the locale and the face back")
+
+
+## A node that counts how often the tree was told the language changed.
+class Told extends Node:
+	var times: int = 0
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSLATION_CHANGED:
+			times += 1
+
+
+## On an English system the source text and English both run under the locale `en`: the
+## engine tells the tree only when that name changes, so the service tells it (a screen that
+## is up would keep the language it had). CI's machines are such systems.
+func _same_locale(tree: SceneTree) -> void:
+	var before: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	var told := Told.new()
+	tree.root.add_child(told)
+	var service := LocalizationService.new(LanguageCatalog.load_from(), "en_US")
+	told.times = 0
+	check(service.apply("en") and TranslationServer.get_locale() == "en" and TranslationServer.translate("两") == "taels" and told.times == 1, "English chosen where the locale is already en: the tree is told once (%d)" % told.times)
+	check(service.apply("ru") and told.times == 2, "another locale: told once, by the engine alone (%d)" % told.times)
+	service.apply("en")
+	told.times = 0
+	service.release()
+	check(TranslationServer.get_locale() == "en" and TranslationServer.translate("两") == "两" and told.times == 1, "released back to that locale: the tree is told once again (%d)" % told.times)
+	told.free()
+	TranslationServer.set_locale(before)
 
 
 func _settings() -> void:

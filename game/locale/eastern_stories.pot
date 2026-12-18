@@ -10893,7 +10893,7 @@ msgstr ""
 msgid "行贿"
 msgstr ""
 
-#: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd ui/common/slot_list_panel.gd ui/world/interaction_panel.gd
+#: presentation/layout/shared_gameplay_layout.gd ui/common/key_bindings_page.gd ui/common/slot_list_panel.gd ui/world/interaction_panel.gd ui/world/martial_arts_page.gd
 msgid "返回"
 msgstr ""
 
@@ -13991,6 +13991,11 @@ msgstr ""
 
 #: ui/world/martial_arts_page.gd
 msgid "修炼"
+msgstr ""
+
+#. the 武学 page on a small screen: under the tree, beside the chosen entry's name and level; opens that entry's card (what it is, 练习, 打坐 …) over the tree.
+#: ui/world/martial_arts_page.gd
+msgid "详情"
 msgstr ""
 
 #. guide.learn paragraphs

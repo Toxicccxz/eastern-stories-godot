@@ -53112,3 +53112,6 @@ msgstr "Found your answer?"
 
 msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
 msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more strike from you and all I could do was take it."
+
+msgid "详情"
+msgstr "Details"

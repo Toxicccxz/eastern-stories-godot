@@ -28,6 +28,12 @@ const WINDOW_SIZE: Vector2 = Vector2(920, 600)
 ## Every tab takes nearly the whole screen, as 地图 did (owner 2026-12-01: 「将整个菜单放大到和
 ## 地图一样大小，统一起来」): what is left round it.
 const MAP_MARGIN: float = 24.0
+## DECISIONS「小屏菜单排法」: on a short canvas (under ApplicationShellLayout.SHORT_HEIGHT: 960×540
+## at 1280×720, 1600×900 and 1080p「大」) the window takes nearly all of it and its rows close up.
+const COMPACT_MARGIN: float = 4.0
+## A tab with its name, and one that shows only its picture (MenuTabIcons).
+const TAB_SIZE := Vector2(72, 38)
+const ICON_TAB_SIZE := Vector2(44, 38)
 # TRANSLATORS: the 系统 tab during a fight: the other tabs wait until it is over.
 const FIGHT_HINT: String = "战斗中只能使用系统功能。"
 ## Meta on a page's button that shows another tab (任务's 在地图上看): B there comes back to it
@@ -42,6 +48,13 @@ var tab_buttons: Array[Button] = []
 var tab_glyphs: Array[TextureRect] = []
 var close_button: Button
 var _tabs: HFlowContainer
+var _rows: VBoxContainer
+## The tabs' names do not fit one row: pictures, and the shown page's name (fit_tabs()).
+var _icons_only: bool = false
+var _compact: bool = false
+## The window's width and touch-sized controls, as last laid out (_reflow()).
+var _width: float = 0.0
+var _touch: bool = false
 var pages: Array[Control] = []
 ## The 系统 page (DECISIONS「系统页」), and the column in it where the shell puts its pause
 ## buttons (继续, 存档, 读档, 设置, 返回主菜单) while it shows this window.
@@ -95,6 +108,7 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 	rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 10)
 	window.add_child(rows)
+	_rows = rows
 	var header := HBoxContainer.new()
 	header.name = "Header"
 	header.add_theme_constant_override("separation", 8)
@@ -112,7 +126,9 @@ func build(ui: SharedGameplayUI, character_page: Control, arts_page: Control, in
 		button.toggle_mode = true
 		button.theme_type_variation = &"TabButton"
 		button.button_group = group
-		button.custom_minimum_size = Vector2(72, 38)
+		button.custom_minimum_size = TAB_SIZE
+		# fit_tabs() sets its width: a name, or only a picture.
+		button.set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 		# Clicked or switched with LB/RB, never a D-pad stop (DECISIONS「手柄焦点区」).
 		button.focus_mode = Control.FOCUS_CLICK
 		button.pressed.connect(show_tab.bind(tab))
@@ -209,9 +225,18 @@ func _reflow(metrics: SafeAreaMetrics) -> void:
 	if metrics.touch_controls():
 		area.position.y += 72
 		area.size.y = maxf(1, area.size.y - 72)
-	var wanted: Vector2 = area.size - Vector2(MAP_MARGIN, MAP_MARGIN) * 2.0
+	_compact = area.size.y < ApplicationShellLayout.SHORT_HEIGHT
+	var margin: float = COMPACT_MARGIN if _compact else MAP_MARGIN
+	var wanted: Vector2 = area.size - Vector2(margin, margin) * 2.0
 	var size := Vector2(minf(wanted.x, area.size.x), minf(wanted.y, area.size.y))
 	_layout.apply(metrics, Rect2(area.position + (area.size - size) / 2.0, size), false, size.x)
+	_width = size.x
+	_touch = metrics.touch_sized()
+	_rows.add_theme_constant_override("separation", 6 if _compact else 10)
+	for page: Control in pages:
+		if page.has_method(&"set_compact"):
+			page.call(&"set_compact", _compact)
+	fit_tabs()
 
 
 # --- opening and closing ---
@@ -318,12 +343,59 @@ func in_pause_view() -> bool:
 	return _paused_view
 
 
-## The tabs' gap for the shown language: English words are wider than two characters, so
-## its eight tabs sit closer to stay on one row beside 关闭 at 1280×720 (english_style.md).
+## The tabs' gap for the shown language (English words are wider than two characters, so its
+## tabs sit closer), and what they show: their names while those fit one row beside 关闭, else
+## their pictures with only the shown page's name (DECISIONS「小屏菜单排法」: never a second row,
+## never a row that scrolls).
 func fit_tabs() -> void:
 	if _tabs == null:
 		return
 	_tabs.add_theme_constant_override("h_separation", 8 if MessageGrammar.shows_chinese() else 0)
+	_icons_only = not _names_fit()
+	var height: float = maxf(64.0, TAB_SIZE.y) if _touch else TAB_SIZE.y
+	for tab: int in tab_buttons.size():
+		var button: Button = tab_buttons[tab]
+		var named: bool = not _icons_only or tab == _current
+		button.icon = MenuTabIcons.texture(tab) if _icons_only else null
+		button.text = TAB_TITLES[tab] if named else ""
+		button.tooltip_text = "" if named else TAB_TITLES[tab]
+		var width: float = TAB_SIZE.x if named else ICON_TAB_SIZE.x
+		button.custom_minimum_size = Vector2(maxf(64.0, width) if _touch else width, height)
+
+
+## Whether the tabs show pictures in place of their names (the shown page keeps its name).
+func icons_only() -> bool:
+	return _icons_only
+
+
+## The room the tabs have in the window as last laid out, and whether their names fit it.
+func _names_fit() -> bool:
+	if _width <= 0.0 or not is_instance_valid(window):
+		return true
+	var room: float = _width - window.get_theme_stylebox("panel").get_minimum_size().x - close_button.get_combined_minimum_size().x - 8.0
+	return names_width() <= room
+
+
+## The width of the row with every tab's name on it.
+func names_width() -> float:
+	var gap: float = _tabs.get_theme_constant("h_separation")
+	var sample: Button = tab_buttons[0]
+	var font: Font = sample.get_theme_font("font")
+	var font_size: int = sample.get_theme_font_size("font_size")
+	var pad: float = sample.get_theme_stylebox("normal").get_minimum_size().x
+	var floor_width: float = maxf(64.0, TAB_SIZE.x) if _touch else TAB_SIZE.x
+	var total: float = 0.0
+	var count: int = 0
+	for tab: int in tab_buttons.size():
+		if not tab_available(tab) or (_system_only and tab != Tab.SYSTEM):
+			continue
+		total += maxf(floor_width, ceilf(font.get_string_size(tr(TAB_TITLES[tab]), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + pad))
+		count += 1
+	for glyph: TextureRect in tab_glyphs:
+		if glyph.visible:
+			total += glyph.get_combined_minimum_size().x
+			count += 1
+	return total + gap * maxi(0, count - 1)
 
 
 func is_presented() -> bool:
@@ -380,6 +452,7 @@ func show_tab(tab: int, from_button: bool = false) -> void:
 		tab_buttons[index].set_pressed_no_signal(index == tab)
 		tab_buttons[index].visible = tab_available(index) and (not _system_only or index == Tab.SYSTEM)
 	fight_hint.visible = _system_only
+	fit_tabs()
 	pages[tab].show()
 	_page_scroll.scroll_vertical = 0
 	if _ui != null:
@@ -545,6 +618,14 @@ func _tab_glyph(parent: Node, action: StringName) -> TextureRect:
 func _show_tab_glyphs() -> void:
 	for glyph: TextureRect in tab_glyphs:
 		glyph.visible = (glyph.texture as InputGlyphTexture).has_glyph()
+	if not tab_buttons.is_empty() and close_button != null:
+		fit_tabs()
+
+
+## Another language: other names, another fit.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _tabs != null and close_button != null:
+		fit_tabs.call_deferred()
 
 
 func _placeholder(text: String) -> Label:

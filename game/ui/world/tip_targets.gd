@@ -45,10 +45,12 @@ func rect_of(tip: TipDefinition) -> Rect2:
 		&"vitals":
 			rect = _around([_ui.player_essence, _ui.player_essence_text, _ui.player_vitality, _ui.player_vitality_text, _ui.player_spirit, _ui.player_spirit_text])
 		&"arts_practice":
-			rect = _around(_practice_buttons())
+			if control != _arts_page().detail_button:
+				rect = _around(_practice_buttons())
 		&"arts_exercise":
 			var page: MartialArtsPage = _arts_page()
-			rect = _around([page.exercise_amount, page.exercise_button, page.exercise_run_button, page.exercise_target])
+			if control != page.detail_button:
+				rect = _around([page.exercise_amount, page.exercise_button, page.exercise_run_button, page.exercise_target])
 	return rect.grow(CONTROL_PAD) if rect.has_area() else Rect2()
 
 
@@ -66,6 +68,21 @@ func _arts_page() -> MartialArtsPage:
 	if not _ui.menu.is_presented() or _ui.menu.current_tab() != GameMenu.Tab.MARTIAL_ARTS:
 		return null
 	return _ui.martial_arts_page()
+
+
+## On a small screen the card is a sheet behind 详情 (DECISIONS「小屏菜单排法」): the tip points
+## at that button while the tree shows.
+func _on_sheet(practice: bool) -> Control:
+	var page: MartialArtsPage = _arts_page()
+	if page == null or not page.compact() or page.sheet_open():
+		return null
+	var there: bool = page.cultivation.visible
+	if practice:
+		there = false
+		var row: Control = page.action_rows.get(page.chosen)
+		for key: String in page.buttons:
+			there = there or (key.begins_with("practice") and row != null and row.is_ancestor_of(page.buttons[key]))
+	return page.detail_button if there else null
 
 
 ## 练习 and 连续练习 on the chosen skill's card (MartialArtsPage.buttons: practice:<use>,
@@ -114,9 +131,11 @@ func control_of(tip: TipDefinition) -> Control:
 			found = null if _arts_page() == null else _arts_page().steps_box
 		&"arts_practice":
 			var buttons: Array = _practice_buttons()
-			found = null if buttons.is_empty() else buttons[0] as Control
+			found = _on_sheet(true) if buttons.is_empty() else buttons[0] as Control
 		&"arts_exercise":
 			found = null if _arts_page() == null else _arts_page().exercise_button
+			if found != null and not found.is_visible_in_tree():
+				found = _on_sheet(false)
 	return found if found != null and found.is_visible_in_tree() else null
 
 

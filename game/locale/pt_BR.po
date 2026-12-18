@@ -51943,3 +51943,6 @@ msgstr "Encontrou a resposta?"
 
 msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
 msgstr "O mestre com essa pergunta de novo... Agora mesmo. O braço já está esticado e o corpo continua indo para a frente. Com mais um golpe seu, só me restava aguentar."
+
+msgid "详情"
+msgstr "Detalhes"

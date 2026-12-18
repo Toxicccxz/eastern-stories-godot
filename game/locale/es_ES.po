@@ -51857,3 +51857,6 @@ msgstr "¿Has dado con la respuesta?"
 
 msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
 msgstr "El maestro otra vez con esa pregunta... Ahora mismo. El brazo ya está estirado y el cuerpo sigue yendo hacia delante. Con un golpe más tuyo, solo me quedaba recibirlo."
+
+msgid "详情"
+msgstr "Detalles"
