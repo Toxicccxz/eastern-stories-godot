@@ -39125,8 +39125,8 @@ msgstr "Your Bloodlust is too heavy to cultivate the Mahayana Dharma."
 msgid "佛门弟子的日课，晨钟暮鼓之间念诵经文。山烟寺、日陀罗寺的僧人都会这一门。"
 msgstr "The daily devotion of Buddhist disciples: chanting the sutras between the morning bell and the evening drum. The monks of Mountain Mist Temple and the Ritola Temple all know it."
 
-msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。须与高深的佛法相辅，佛法修为不够便学不了。"
-msgstr "A most wondrous Buddhist mystic art, handed down six hundred years ago by the eminent monk Master Kongzheng. Its powers are divided into eight senses, each driven by one of a person's hidden potentials, and three survive today: the Heart Sense wakes those who lie unconscious and near death, the Drifting Sense takes you in a single thought to the side of anyone you have met, and the Void Sense turns Mystic Power into Potential. It must go hand in hand with deep Buddhist learning; without enough, it cannot be learned."
+#~ msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。须与高深的佛法相辅，佛法修为不够便学不了。"
+#~ msgstr "A most wondrous Buddhist mystic art, handed down six hundred years ago by the eminent monk Master Kongzheng. Its powers are divided into eight senses, each driven by one of a person's hidden potentials, and three survive today: the Heart Sense wakes those who lie unconscious and near death, the Drifting Sense takes you in a single thought to the side of anyone you have met, and the Void Sense turns Mystic Power into Potential. It must go hand in hand with deep Buddhist learning; without enough, it cannot be learned."
 
 msgid "你的佛法修为还不够高深，无法学习八识神通。"
 msgstr "Your Buddhist cultivation isn't deep enough yet to learn the Eight Consciousnesses."
@@ -52659,3 +52659,438 @@ msgstr "Firm Up Neigong"
 
 msgid "打牢法术"
 msgstr "Firm Up Spells"
+
+msgid "铜钟 · 听钟"
+msgstr "Bronze Bell · Listen"
+
+msgid "蒲团 · 入定"
+msgstr "Cushion · Meditate"
+
+msgid "寂识·止念"
+msgstr "Silent Sense · Still the Mind"
+
+msgid "止念只能在战斗中对自己施展。"
+msgstr "Still the Mind can only be used on yourself in battle."
+
+msgid "钟声未歇，不必再起一念。"
+msgstr "The bell still rings. Let the thought lie."
+
+msgid "$N垂下手，仿佛听见远处一声钟响。"
+msgstr "$N lowers a hand as if hearing a distant bell."
+
+msgid "$n心头一静，借寂识脱开一重牵制。"
+msgstr "$n grows still. Silent Sense loosens the hold."
+
+msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一回合，不抵消自身反噬"
+msgstr "Spend {cost} Mystic Power. The first enemy restraint within {rounds} rounds lasts one round less. Does not shorten your own recovery."
+
+msgid "$N借寂识稳住脚步，少失一拍。"
+msgstr "$N steadies with Silent Sense and saves a beat."
+
+msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
+msgstr "Master Kongzheng passed down this Buddhist art six centuries ago. Each of the eight senses draws on a hidden faculty. Three survive in common use. Heart Sense wakes the dying, Drifting Sense takes you to someone you have met, and Void Sense turns Mystic Power into Potential. Ritola Temple in the Foreign Quarter also teaches Still the Mind, a form of Silent Sense. All require deep understanding of the Dharma."
+
+msgid "俗名"
+msgstr "Her Worldly Name"
+
+msgid "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十九年。"
+msgstr "Jilian says that to understand Silent Sense, you need only hear one toll of the bell to its end. In India she listened for forty-nine years."
+
+msgid "你已离开日陀罗寺，师姑收起了钟槌。"
+msgstr "You left Ritola Temple. Your master's sister has put the striker away."
+
+msgid "在日陀罗寺院东南角敲铜钟，告诉师姑，钟声何时才算消尽。"
+msgstr "Ring the bronze bell in the southeast corner of the temple yard. Tell your master's sister when the sound dies away."
+
+msgid "铜钟早已不响，心里还在等最后一声。"
+msgstr "The bell fell silent long ago. Your mind still waits for one last note."
+
+msgid "入夜到东边佛殿的蒲团入定。白天可在蒲团边等。辨出第一念，再坐一次。"
+msgstr "After dark, sit on the cushion in the eastern shrine. You can wait there by day. Find the first thought, then sit again."
+
+msgid "六根都还在，心却不必跟着走。"
+msgstr "All six faculties remain. The mind need not follow them."
+
+msgid "隔夜再到院角听钟，隔着铜壁答师姑一句话。"
+msgstr "Return to the bell the following night and answer her through the bronze."
+
+msgid "她把俗名告诉了你，又叫你忘记。"
+msgstr "She told you her worldly name and asked you to forget it."
+
+msgid "回到铜钟旁，听龙若法王问话。"
+msgstr "Return to the bell to answer Dharma King Longruo."
+
+msgid "听见了，也能放下。激发八识神通，战斗中可用「寂识·止念」。"
+msgstr "You can hear and still let go. Enable Eight Consciousnesses to use Silent Sense · Still the Mind in combat."
+
+msgid "在日陀罗寺随寂莲尊者参透「寂识·止念」"
+msgstr "Learned Silent Sense · Still the Mind from Venerable Jilian at Ritola Temple"
+
+msgid "寂识"
+msgstr "Silent Sense"
+
+msgid "你已离寺。钟声传得远，在哪里都听得见。"
+msgstr "You have left the temple. The bell carries far. You can hear it wherever you go."
+
+msgid "本寺弟子成年后，大乘佛法六十级、八识神通四十五级，才好去问你师姑。"
+msgstr "Come of age as a disciple here and reach level 60 in Mahayana Dharma and 45 in Eight Consciousnesses before you ask my sister."
+
+msgid "她肯把这一识传你，往后可要常来听钟。"
+msgstr "She has agreed to teach you this sense. Come listen to the bell often."
+
+msgid "院角的钟，该你照看了。"
+msgstr "It is your turn to tend the bell in the corner."
+
+msgid "入夜去东边佛殿罢。莫踩着师姑的念珠。"
+msgstr "Go to the eastern shrine after dark. Mind you don't step on her prayer beads."
+
+msgid "去院角敲那口铜钟。"
+msgstr "Go ring the bronze bell in the corner of the yard."
+
+msgid "她已歇了。天亮再来问我「寂识」。"
+msgstr "She has retired. Ask me about Silent Sense after daybreak."
+
+msgid "寂识？这第八识，老衲也要请教你师姑。寂莲跟我在天竺同师学法，论佛法，她比我高。"
+msgstr "Silent Sense? Even I must ask my sister about the eighth. Jilian and I studied under one teacher in India. Her grasp of the Dharma surpasses mine."
+
+msgid "论规矩，她比我少。她说，你若来问，就去敲院角那口钟。"
+msgstr "She keeps fewer rules, though. She said if you asked, I should send you to ring the bell in the corner."
+
+msgid "铜钟"
+msgstr "Bronze Bell"
+
+msgid "听钟"
+msgstr "Listen"
+
+msgid "敲一声。等钟声没了，告诉我。"
+msgstr "Strike it once. Tell me when the sound is gone."
+
+msgid "钟声消尽了么？"
+msgstr "Has the sound died away?"
+
+msgid "已经尽了。"
+msgstr "It has."
+
+msgid "方才你听的最后一声，如今还记得么？"
+msgstr "Can you still remember the last note you heard?"
+
+msgid "再等一会儿。"
+msgstr "Wait a little longer."
+
+msgid "你等的那一声，打算从哪里来？"
+msgstr "That note you're waiting for, where do you expect it to come from?"
+
+msgid "按住钟壁。"
+msgstr "Press your palm to the bell."
+
+msgid "钟早就不响了。还在响的，是你心里那一声。"
+msgstr "The bell fell silent long ago. What you hear is the note in your mind."
+
+msgid "天黑到东边佛殿来。给你留了个蒲团。"
+msgstr "Come to the eastern shrine after dark. I'll save you a cushion."
+
+msgid "师妹，今日的晨钟迟了。"
+msgstr "Sister, the morning bell is late."
+
+msgid "昨夜教你徒弟参寂识，误了时辰。"
+msgstr "I spent the night teaching your disciple Silent Sense. I lost track of the hour."
+
+msgid "参得如何？"
+msgstr "And what have you learned?"
+
+msgid "龙若法王望向你。"
+msgstr "Dharma King Longruo looks at you."
+
+msgid "弟子尚有一念未能放下。"
+msgstr "There is still one thought I cannot let go of."
+
+msgid "肯认这一念，便还有得学。"
+msgstr "So long as you can admit that, you can still learn."
+
+msgid "弟子愚钝，恐怕还要请教师姑。"
+msgstr "I'm slow, Master. I fear I must ask her for more lessons."
+
+msgid "难得你师姑肯教，往后便多来几回。"
+msgstr "She rarely takes a pupil. You should come more often."
+
+msgid "师兄既然吩咐了，我自然尽心。"
+msgstr "Since you ask it of me, Brother, I shall spare no effort."
+
+msgid "弟子已经明白了。"
+msgstr "I understand now, Master."
+
+msgid "那便撞钟罢。"
+msgstr "Then ring the bell."
+
+msgid "你一宿不作声，倒把这一钟留给了满城人。"
+msgstr "Silent all night. You saved a single note for the whole town."
+
+msgid "往后你来撞钟，我来听。师姑也该偷一回懒了。"
+msgstr "From now on you can ring the bell and I'll listen. Even I deserve a little rest."
+
+msgid "这叫止念。让他封住你一时，莫再替他多困自己一刻。"
+msgstr "That is how to still the mind. If he holds you for an instant, don't do his work for him by holding yourself a moment longer."
+
+msgid "在榕树下等到入夜吗？"
+msgstr "Wait under the banyan until nightfall?"
+
+msgid "寂莲背对你站在钟下。"
+msgstr "Jilian stands beneath the bell, her back to you."
+
+msgid "唤她俗名。"
+msgstr "Call her by her worldly name."
+
+msgid "我还当你终于学会了。"
+msgstr "And here I thought you'd finally learned."
+
+msgid "悄悄退开。"
+msgstr "Withdraw quietly."
+
+msgid "白日里，莫要这样叫我。"
+msgstr "Don't call me that in daylight."
+
+msgid "尤其是在你师父面前。"
+msgstr "Especially not in front of your master."
+
+msgid "你倒是记得牢。看来我这寂识，教得很不好。"
+msgstr "Such a good memory. I must be a very poor teacher of Silent Sense."
+
+msgid "在钟旁等到入夜吗？"
+msgstr "Wait by the bell until nightfall?"
+
+msgid "还想睁眼看看我在哪儿？"
+msgstr "Still tempted to open your eyes and look for me?"
+
+msgid "我七岁入寺。到今天，已经四十九年没人叫过我的名字了。"
+msgstr "I entered the temple at seven. It's been forty-nine years since anyone called me by my name."
+
+msgid "阿梨。"
+msgstr "Ali."
+
+msgid "这是母亲给我取的名字。"
+msgstr "That's the name my mother gave me."
+
+msgid "现在，把它也忘了。"
+msgstr "Now forget that, too."
+
+msgid "隔着铜钟，你如何答她？"
+msgstr "What do you say through the bronze?"
+
+msgid "弟子谨记师姑教诲。"
+msgstr "I will heed your teaching, Venerable."
+
+msgid "好孩子。明早当着师父的面，试一试你的功夫。"
+msgstr "Good child. Show your master what you've learned tomorrow morning."
+
+msgid "就这样答"
+msgstr "Give this answer"
+
+msgid "三种答法都能学会止念。这一答会留到天明，也会改变往后的夜访。就这样答吗？"
+msgstr "All three answers teach Still the Mind. Your answer will shape the morning and your future visits. Is this your choice?"
+
+msgid "闭目，不发一言。"
+msgstr "Close your eyes and say nothing."
+
+msgid "方才叫得太轻了。"
+msgstr "That was too soft."
+
+msgid "入定"
+msgstr "Meditate"
+
+msgid "在佛殿等到入夜吗？"
+msgstr "Wait in the shrine until nightfall?"
+
+msgid "听得出我停在哪儿么？"
+msgstr "Can you hear where I stopped?"
+
+msgid "她的声音贴着你耳边响起。"
+msgstr "Her voice sounds right beside your ear."
+
+msgid "循声辨位。"
+msgstr "Trace the voice to its source."
+
+msgid "若我不问，你原不必找我。再坐一次。"
+msgstr "Had I not asked, you need never have looked for me. Sit again."
+
+msgid "睁眼看看。"
+msgstr "Open your eyes and look."
+
+msgid "这一眼看清了？那就再坐。"
+msgstr "Seen enough? Then sit again."
+
+msgid "任这一问过去。"
+msgstr "Let the question pass."
+
+msgid "眼耳鼻舌身意，样样都在。只是没有一样能把你牵走了。"
+msgstr "Sight, hearing, smell, taste, touch, thought. All six remain, yet none can lead you away."
+
+msgid "明晚来院角听钟。这回，别带钟槌。"
+msgstr "Come listen to the bell tomorrow night. Leave the striker behind this time."
+
+msgid "闭眼。"
+msgstr "Close your eyes."
+
+msgid "第一念起在何处？"
+msgstr "Where did the first thought arise?"
+
+msgid "在钟上。"
+msgstr "In the bell."
+
+msgid "你去看过了？"
+msgstr "Did you go and look?"
+
+msgid "在耳里。"
+msgstr "In my ears."
+
+msgid "你一听就知道是铜钟。耳朵认得铜么？"
+msgstr "You knew at once it was a bronze bell. Do ears know bronze?"
+
+msgid "在我想去看那一刻。"
+msgstr "The moment I wanted to go and see."
+
+msgid "好。你捉住它了。再坐一回，试着松手。"
+msgstr "Good. You've caught it. Sit again and try letting it go."
+
+msgid "睁眼。"
+msgstr "Open your eyes."
+
+msgid "看便看了。佛祖又没叫你瞎了眼。再试一次。"
+msgstr "So you looked. The Buddha never told you to put your eyes out. Try again."
+
+msgid "寂莲"
+msgstr "Jilian"
+
+msgid "天竺尊者"
+msgstr "Venerable of India"
+
+msgid "要试定力？院角那口钟，尽管去敲。"
+msgstr "Want to test your concentration? Go ahead and ring that bell."
+
+msgid "师兄教了你几识？第八识叫寂识。白天去问问他，看他怎么说。"
+msgstr "How many senses has my brother taught you? The eighth is Silent Sense. Ask him about it by day and see what he says."
+
+msgid "龙若"
+msgstr "Longruo"
+
+msgid "东渡那天，他带走一枝榕树。我还笑他，海上哪里有淡水浇它？你看，倒是它先在这里扎了根。"
+msgstr "He took a sprig of banyan when he sailed east. I laughed and asked where he'd find fresh water at sea. Look which of us put down roots here first."
+
+msgid "听见也好，听不见也好。下一招，手里该有余地了。"
+msgstr "Hear it or don't. You should have a little room to move when the next blow comes."
+
+msgid "到铜钟那头去。手贴在钟上，莫敲。"
+msgstr "Go round to the other side. Lay a hand on the bell. Don't strike it."
+
+msgid "夜里来东边佛殿，蒲团给你留着。"
+msgstr "Come to the eastern shrine tonight. There's a cushion for you."
+
+msgid "你敲一声钟。等声音没了，告诉我。"
+msgstr "Ring the bell once. Tell me when the sound dies."
+
+msgid "白天去问龙若「寂识」。师兄这回，总得说一句不知道了。"
+msgstr "Ask Longruo about Silent Sense by day. For once my brother will have to admit he doesn't know."
+
+msgid "阿梨"
+msgstr "Ali"
+
+msgid "在师兄跟前，还是叫师姑。"
+msgstr "When my brother's here, call me Venerable."
+
+msgid "那是个天竺名字。"
+msgstr "It's an Indian name."
+
+msgid "惊起的飞鸟又落回榕树上。钟声从树梢退到檐下，又退到你手里。\n"
+msgstr "The startled birds settle back in the banyan. The note retreats from the treetop to the eaves, then into your hand.\n"
+
+msgid "掌心一片凉，耳边却还有一线细响。\n"
+msgstr "The metal chills your palm. A thread of sound lingers in your ear.\n"
+
+msgid "深夜不宜惊寺。等天亮了再敲。\n"
+msgstr "Don't wake the temple. Wait for daylight to ring the bell.\n"
+
+msgid "钟槌搁在榕树下。入夜去东边佛殿的蒲团入定。\n"
+msgstr "The striker rests beneath the banyan. Sit on the cushion in the eastern shrine after dark.\n"
+
+msgid "榕树下还没有脚步声。\n"
+msgstr "No footsteps under the banyan yet.\n"
+
+msgid "露水顺着钟沿落下来。寂莲披回法衣，才扣好一只耳坠，树下就响起了念珠声。\n"
+msgstr "Dew drips from the rim. Jilian has put on her robes and fastened just one earring when you hear prayer beads beneath the tree.\n"
+
+msgid "她垂下眼，慢慢拨过一颗念珠。\n"
+msgstr "She lowers her eyes and slowly turns a bead.\n"
+
+msgid "钟槌将及铜壁，她忽然低低应了一声。你险些叫出那个名字。\n"
+msgstr "Just before the striker touches bronze, she murmurs an answer. You almost say her name.\n"
+
+msgid "她屈指封住你腕脉。你不去争那一扣，手腕已随钟槌荡了出去。晨钟响彻番坊。\n"
+msgstr "A curled finger seals your wrist. You let the hold be. Already your hand swings out with the striker. The morning bell rings across the Foreign Quarter.\n"
+
+msgid "领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一回合。\n"
+msgstr "Learned Silent Sense · Still the Mind. Enable Eight Consciousnesses. Spend fifty Mystic Power in combat to shorten the first enemy restraint in two rounds by one round.\n"
+
+msgid "等师父与师姑都回院中，再来撞钟。\n"
+msgstr "Wait for both teachers to return to the yard before ringing the bell.\n"
+
+msgid "她让开半步，把铜钟旁那块干净的石阶留给你。\n"
+msgstr "She steps aside, leaving you the clean stone step by the bell.\n"
+
+msgid "你替她掩上了南边的小门。\n"
+msgstr "You close the little south gate for her.\n"
+
+msgid "她往榕树底下瞧了一眼。\n"
+msgstr "She glances under the banyan.\n"
+
+msgid "一声钟响。你放下钟槌，余韵自去。\n"
+msgstr "One toll. You lay down the striker and let the sound fade on its own.\n"
+
+msgid "寂莲绕到铜钟背后。你照她的样子把手贴上去，两只手中间隔着半寸冷铜。\n"
+msgstr "Jilian steps behind the bell. You follow her example and press your palm to it. Half an inch of cold bronze separates your hands.\n"
+
+msgid "你认出了她指间那颗铜珠。她把它收了起来。\n"
+msgstr "You recognize the bronze bead between her fingers. She puts it away.\n"
+
+msgid "一阵极轻的震颤从指腹传来。潮声、诵经声，连你自己的呼吸都渐渐远了。\n"
+msgstr "A faint tremor reaches your fingertips. The tide, the chanting, even your breath recede.\n"
+
+msgid "她的手指在钟上写了两个字，又把它们抹去。\n"
+msgstr "Her fingers trace two characters on the bronze, then wipe them away.\n"
+
+msgid "铜壁上传来两下轻叩。你明白她在笑。\n"
+msgstr "Two taps come through the bronze. You know she's smiling.\n"
+
+msgid "贴在另一侧的手指一颤。没人碰钟槌，铜钟却轻轻嗡了一声。过了许久，她才偏过头来。\n"
+msgstr "Her fingers tremble on the other side. No one touches the striker, yet the bell hums. At last she turns her head.\n"
+
+msgid "钟壁泛着青绿。榕树下的龙若法王偶尔会讲起第八识。白天问他「寂识」吧。\n"
+msgstr "Green patina coats the bronze. By day, ask Dharma King Longruo beneath the banyan about Silent Sense.\n"
+
+msgid "你重新闭目。灯芯噼啪一声，檀香忽浓，舌根泛起一丝苦。衣角掠过手背，赤足踏过砖缝。\n"
+msgstr "You close your eyes again. The wick snaps. Sandalwood deepens, your tongue tastes bitterness, cloth brushes your hand and bare feet cross the tiles.\n"
+
+msgid "寂莲在门槛上，离你足有一丈。她摊开手，掌中空空。那串檀珠不知何时已在你腕上。\n"
+msgstr "Jilian stands in the doorway, ten feet away. She opens an empty hand. Somehow her sandalwood beads have found their way onto your wrist.\n"
+
+msgid "你没有去找她。舌上那点苦淡了。檀珠从腕上一颗颗滑下，你连最后一颗落地的声音都听得分明。\n"
+msgstr "You don't look for her. The bitterness fades. The beads slip from your wrist one by one. You hear even the last one touch the floor.\n"
+
+msgid "寂莲掩上殿门。赤金耳坠留在供桌上。她将最后一串檀珠从腕上解下来，垂在身侧。\n"
+msgstr "Jilian draws the shrine door shut. Her gold earrings lie on the altar. She slips the last string of beads off her wrist and lets it hang at her side.\n"
+
+msgid "钟声远远传来。明知钟槌还搁在榕树底下，你的心已经走到了院里。\n"
+msgstr "A distant bell. You know the striker is still under the banyan, yet your mind has gone out into the yard.\n"
+
+msgid "她就站在蒲团边，指尖轻叩着一颗空心的铜珠。\n"
+msgstr "She stands beside the cushion, tapping a hollow bronze bead with her fingertip.\n"
+
+msgid "东边的蒲团上还留着檀香。殿外就是日陀罗寺的铜钟。\n"
+msgstr "Sandalwood lingers on the eastern cushion. Ritola Temple's bronze bell stands just outside.\n"
+
+msgid "寂莲尊者赤足而立，赭红法衣上织着金莲。她一手托着贝叶经，一手结说法印。金耳坠轻轻晃动，深长的眉眼里含着几分笑意。\n"
+msgstr "Venerable Jilian stands barefoot, golden lotuses woven into russet robes. One hand holds a palm-leaf sutra, the other forms the teaching mudra. Her gold earrings sway. A smile touches her dark eyes.\n"
+
+msgid "寂莲卸了金饰，一幅薄纱从左肩斜斜绕下，收在胯旁。最后一串檀珠滑到指尖，她也不去戴回，任它随着呼吸轻晃。\n"
+msgstr "Jilian has taken off her gold ornaments. Fine gauze drapes from her left shoulder to her hip. The last string of sandalwood beads slips to her fingers. She lets it sway with her breath.\n"
+
+msgid "寂莲侧耳背立，手指轻搭在铜钟的乳钉之间。肩背一动，月光便沿着薄纱的边滑了下去。她闭着眼，唇边却有一点笑。\n"
+msgstr "Jilian turns her ear to the bell, fingers resting among the bronze studs. A movement of her shoulders sends moonlight down the edge of the gauze. Her eyes are closed, her lips almost smiling.\n"

@@ -1,5 +1,6 @@
 {
 	"spawns": [
+		{"id": "native.temple_yard.jilian", "npc": "native.npc.jilian", "map": "fanfang.lama_temple", "zone": "fanfang.temple_yard", "points": ["fanfang.temple_yard.jilian.1"], "legacy_room": "native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。", "legacy_quantity": 1},
 		{ "id": "native.school2.wooden_dummy.1", "npc": "native.npc.wooden_dummy.1", "map": "snow.school_compound", "zone": "snow.school2", "points": ["snow.school2.wooden_dummy.1"], "legacy_room": "native: A2 经验节奏", "legacy_quantity": 1, "pacing": "training_dummies" },
 		{ "id": "native.school2.wooden_dummy.2", "npc": "native.npc.wooden_dummy.2", "map": "snow.school_compound", "zone": "snow.school2", "points": ["snow.school2.wooden_dummy.2"], "legacy_room": "native: A2 经验节奏", "legacy_quantity": 1, "pacing": "training_dummies" },
 		{ "id": "native.school2.wooden_dummy.3", "npc": "native.npc.wooden_dummy.3", "map": "snow.school_compound", "zone": "snow.school2", "points": ["snow.school2.wooden_dummy.3"], "legacy_room": "native: A2 经验节奏", "legacy_quantity": 1, "pacing": "training_dummies" },

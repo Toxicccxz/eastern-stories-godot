@@ -10,6 +10,8 @@ var label: String
 ## It works on the one named (heart_sense.c: conjure heart_sense on <target>); the
 ## others refuse a target.
 var targets_other: bool = false
+## Only offered by the battle panel, never the out-of-combat martial page.
+var combat_only: bool = false
 
 
 func conjure(_context: SpecialContext) -> bool:

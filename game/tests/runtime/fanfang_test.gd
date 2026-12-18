@@ -23,7 +23,7 @@ const PEOPLE: Dictionary = {
 	&"fanfang.office": {&"native.npc.feng_lu": 1, &"native.npc.customs_clerk": 1},
 	&"fanfang.yard": {&"native.npc.customs_runner": 2},
 	&"fanfang.fire_hall": {&"native.npc.fire_worshipper": 2},
-	&"fanfang.temple_yard": {&"fanfang.npc.lama_master": 1, &"native.npc.indian_monk": 1},
+	&"fanfang.temple_yard": {&"fanfang.npc.lama_master": 1, &"native.npc.indian_monk": 1, &"native.npc.jilian": 1},
 	&"fanfang.shrine": {&"native.npc.indian_monk": 1},
 }
 ## On the story's stage (番坊 C: gone once the 大秦人 are cleared, 穆护 in his cell by night, the four hired 浪人

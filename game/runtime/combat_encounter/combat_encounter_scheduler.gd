@@ -1739,6 +1739,8 @@ func _run_round(
 			_round_cursor += 1
 	_round_running = false
 	_rounds_completed += 1
+	for fighter: CombatSliceCharacterBinding in bindings:
+		fighter.relationship.finish_round()
 	_untie_spent(bindings)
 	_tide_spent()
 	return RoundStep.DONE
@@ -2274,7 +2276,12 @@ func _note_heavy(attacker_id: StringName, victim_id: StringName, move: CombatAct
 	if outcome == CombatAttackResult.Outcome.HIT and _beat_rules.stagger_beats > 0:
 		var victim: CombatSliceCharacterBinding = _find_binding(bindings, victim_id)
 		if victim != null and victim.life_status == CombatSliceLifeStatus.Value.ACTIVE and not victim.busy.is_busy():
-			victim.busy.start_busy(_beat_rules.stagger_beats)
+			var lost: int = _beat_rules.stagger_beats
+			if victim.relationship.spend_restraint_guard():
+				lost -= 1
+				_emit(_note_event(victim_id, TranslationServer.translate("$N借寂识稳住脚步，少失一拍。"), ColoredLine.HIY))
+			if not victim.busy.start_busy(lost):
+				return
 			_staggered[victim_id] = true
 			# TRANSLATORS: a 重 move landed and threw its victim off balance: $N the one hit, who loses their next beat (手).
 			_emit(_note_event(victim_id, TranslationServer.translate("$N被震得失衡，丢了一拍！"), ColoredLine.HIR))

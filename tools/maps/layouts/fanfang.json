@@ -1042,6 +1042,7 @@
           ["blocked", "fanfang.shrine", ["rel", 0.88, 0.88], 1.0, 1.0, "palm-leaf sutras heaped in the corner (殿角堆着几卷贝叶经)", {"look": {"kind": "crocks", "scrolls": true}}]
         ],
         "placed": {
+          "fanfang.temple_yard.jilian.1": ["fanfang.temple_yard", ["rel", 0.82, 0.53]],
           "fanfang.temple_yard.lama_master.1": ["fanfang.temple_yard", ["rel", 0.62, 0.88]],
           "fanfang.temple_yard.indian_monk.1": ["fanfang.temple_yard", ["rel", 0.22, 0.5]],
           "fanfang.shrine.indian_monk.1": ["fanfang.shrine", ["rel", 0.5, 0.82]]
@@ -1054,7 +1055,9 @@
         "presentation": {"script": "res://presentation/voxel/world_voxel_view.gd", "layout": "res://data/fanfang/voxel/lama_temple.json"},
         "shapes": {"Rect_64_32": [64, 32], "Rect_32_64": [32, 64]},
         "nodes": [
-          {"generated": "captions"}
+          {"generated": "captions"},
+          {"node": "service", "name": "BronzeBell", "id": "fanfang.temple_yard.bell", "at": [-40, 96], "text": "铜钟 · 听钟"},
+          {"node": "service", "name": "SutraMat", "id": "fanfang.shrine.mat", "at": [414, 48], "text": "蒲团 · 入定"}
         ],
         "zones": [{"generated": "zones"}],
         "spawn_points": [{"generated": "markers"}],
