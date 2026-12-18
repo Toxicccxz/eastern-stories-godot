@@ -40,6 +40,27 @@ func _check_data() -> void:
 			fine = fine and Color.html_is_valid(String(form["colour"]))
 		forms_fine += 1 if fine else 0
 	check(forms.has("default") and forms_fine == forms.size(), "every form is one the show plays (%d of %d)" % [forms_fine, forms.size()])
+	# 修炼帖: a school's own drill is beats the figure can play, within its round.
+	var drills: Dictionary = training.get("drills", {})
+	var drills_fine: int = 0
+	for skill_id: String in drills:
+		var drill: Dictionary = drills[skill_id]
+		var skill: SkillDefinition = GameContent.catalog().skill(StringName(skill_id))
+		var fine: bool = skill != null and skill.skeleton != null and float(drill.get("round", 0.0)) >= 0.4
+		var spans: float = 0.0
+		var strikes: int = 0
+		for beat: Dictionary in drill.get("beats", []):
+			spans += float(beat.get("span", 0.0))
+			var what: String = String(beat.get("do", ""))
+			fine = fine and TrainingShow.BEATS.has(what) and float(beat.get("span", 0.0)) >= 0.05
+			if what == TrainingShow.BEAT_STRIKE:
+				strikes += 1
+				for motion: String in beat.get("motions", [beat["motion"]] if beat.has("motion") else []):
+					fine = fine and Person.STRIKES.has(motion)
+			elif what == TrainingShow.BEAT_REACT:
+				fine = fine and Person.REACTIONS.has(String(beat.get("react", "")))
+		drills_fine += 1 if fine and strikes > 0 and spans <= 1.0 else 0
+	check(drills.size() == 6 and drills_fine == drills.size(), "every school's drill is beats the show plays, within its round (%d of %d)" % [drills_fine, drills.size()])
 	var cultivation: Dictionary = training.get("cultivation", {})
 	check(cultivation.has("exercise") and cultivation.has("meditate") and cultivation.has("respirate"), "打坐, 冥思 and 修行 each have their colour")
 	check(BattleArts.KINDS.has(String(training.get("sit", {}).get("art", ""))), "the art about one seated is one the library draws")
@@ -114,6 +135,9 @@ func _check_forms() -> void:
 	check(sit.get("form") == TrainingShow.FORM_SIT and sit.get("colour") != TrainingShow.form_for(TrainingRun.Kind.MEDITATE, null, &"").get("colour"), "打坐 sits; 冥思 in another colour")
 	var sword: Dictionary = TrainingShow.form_for(TrainingRun.Kind.PRACTICE, catalog.skill(&"fonxansword"), &"sword", &"sword")
 	check(sword.get("form") == TrainingShow.FORM_STRIKE and sword.get("weapon") == "sword" and Color(String(sword.get("colour", "000000"))).is_equal_approx(Color(BattleSceneShow.school_colour(&"fonxansword").to_html(false))), "练习剑法: strokes with a sword in the school's colour (%s)" % [sword])
+	check(sword.get("drill") == "fonxansword" and TrainingShow.drill_of(sword).get("beats", []).size() == 3 and TrainingShow.drill_of(sword)["beats"][0].get("react") == "parry", "封山剑法 is drilled its own way: guard, wait, strike")
+	var plain: Dictionary = TrainingShow.form_for(TrainingRun.Kind.LEARN, catalog.skill(&"sword"), &"sword", &"sword")
+	check(not plain.has("drill") and TrainingShow.drill_of(plain).is_empty(), "a basic skill has no drill: stroke after stroke")
 	var fist: Dictionary = TrainingShow.form_for(TrainingRun.Kind.PRACTICE, catalog.skill(&"liuh-ken"), &"unarmed")
 	check(fist.get("form") == TrainingShow.FORM_STRIKE and fist.get("weapon") == "", "练习拳脚: bare hands")
 	var parry: Dictionary = TrainingShow.form_for(TrainingRun.Kind.PRACTICE, catalog.skill(&"fonxansword"), &"parry", &"sword")

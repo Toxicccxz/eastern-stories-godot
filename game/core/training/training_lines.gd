@@ -275,6 +275,13 @@ static func run(training: TrainingRun, skill: SkillDefinition, teacher: String =
 	if training.steps > 0:
 		out.append(ColoredLine.new(_run_summary(training, skill, teacher)))
 	out.append_array(training.kept)
+	out.append_array(stop_lines(training, skill, basic, amount))
+	return out
+
+
+## Why a run stopped: the refusing command's own lines or a native one, then a rest's line.
+static func stop_lines(training: TrainingRun, skill: SkillDefinition, basic: SkillDefinition, amount: int) -> Array[ColoredLine]:
+	var out: Array[ColoredLine] = []
 	var skill_name: String = _t(skill.display_name) if skill != null else ""
 	var basic_name: String = _t(basic.display_name) if basic != null else ""
 	match training.stop:
@@ -325,6 +332,54 @@ static func run(training: TrainingRun, skill: SkillDefinition, teacher: String =
 	if not training.rest_line.is_empty() and training.stop != TrainingRun.Stop.CANCELLED:
 		out.append(ColoredLine.new(training.rest_line))
 	return out
+
+
+## A run along a TrainingPlan (练功 三; DECISIONS「修炼帖」), in one piece: what the master says of
+## it (`said`, as authored; "" nothing), which skills went from where to where and what it cost,
+## the lines kept from its steps, the skills that went no further and why, why it ended, and what
+## would be next.
+static func plan(result: TrainingPlan.Result, made: TrainingPlan, teacher: String, said: String, catalog: ContentCatalog) -> Array[ColoredLine]:
+	var out: Array[ColoredLine] = []
+	if not said.is_empty():
+		out.append(ColoredLine.new(_t(PLAN_SAID).format({"npc": _t(teacher), "line": _t(said)})))
+	if result.steps > 0:
+		var changes: PackedStringArray = []
+		for row: TrainingPlan.Row in result.rows:
+			var skill_name: String = _t(catalog.skill(row.skill_id).display_name)
+			if row.to != row.from:
+				changes.append(_t(RUN_LEVELS).format({"skill": skill_name, "from": row.from, "to": row.to}))
+			elif row.learned_to != row.learned_from:
+				changes.append(_t(RUN_PROGRESS).format({"skill": skill_name, "change": _signed(row.learned_to - row.learned_from)}))
+		if result.spent != 0:
+			changes.append(_t(RUN_CHANGE).format({"what": _t(RUN_POTENTIAL), "change": _signed(-result.spent)}))
+		var head: String = _t(PLAN_HEAD).format({"path": plan_title(made, catalog)})
+		if result.rests > 0:
+			head += _t(RUN_RESTS_FED if result.fed else RUN_RESTS).format({"rests": result.rests, "time": RestLines.duration(result.rest_minutes)})
+		out.append(ColoredLine.new(_t(RUN_SUMMARY_PLAIN if changes.is_empty() else RUN_SUMMARY).format({"head": head, "changes": _t(RUN_JOIN).join(changes)})))
+	out.append_array(result.kept)
+	out.append_array(result.notes)
+	if result.ended_by != null:
+		out.append_array(stop_lines(result.ended_by, result.ended_skill, result.ended_basic, 0))
+	elif result.budget_out and result.left > 0:
+		out.append(ColoredLine.new(_t(RUN_BUDGET).format({"count": result.spent, "left": result.left})))
+	elif result.budget_out:
+		out.append(ColoredLine.new(_t(PLAN_SPENT)))
+	else:
+		out.append(ColoredLine.new(_t(PLAN_DONE).format({"left": result.left})))
+	match result.next:
+		&"experience":
+			out.append(ColoredLine.new(_t(PLAN_NEXT_EXPERIENCE).format({"skill": _t(catalog.skill(result.next_skill).display_name)})))
+		&"potential":
+			out.append(ColoredLine.new(_t(PLAN_NEXT_POTENTIAL)))
+		&"teacher":
+			out.append(ColoredLine.new(_t(PLAN_NEXT_TEACHER).format({"npc": _t(teacher)})))
+	return out
+
+
+## A plan's road as the page names it (the path's title, its {skill} the one it is about).
+static func plan_title(made: TrainingPlan, catalog: ContentCatalog) -> String:
+	var lead: SkillDefinition = catalog.skill(made.lead_id) if made.path.each else null
+	return _t(made.path.title).format({"skill": _t(lead.display_name) if lead != null else ""})
 
 
 static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher: String) -> String:
@@ -437,6 +492,20 @@ const RUN_PRACTICE_TARGET: String = "「{skill}」到 {level} 级了，收手。
 const RUN_PRACTICE_REACHED: String = "「{skill}」到 {level} 级了，和{basic}一样高。再往上，得先把{basic}学上去。"
 # TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
 const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
+# TRANSLATORS: native (修炼帖): what a master says of a run just made along one of his roads: {npc} the master, {line} his words.
+const PLAN_SAID: String = "{npc}说道：{line}"
+# TRANSLATORS: the start of the summary of a run along a road of a teacher's 请教 page: {path} the road (封山剑法再进一层, 少挨几下 …). The changes follow after a colon.
+const PLAN_HEAD: String = "照「{path}」练了一趟"
+# TRANSLATORS: such a run ended with everything it could raise raised: {left} the potential still unspent.
+const PLAN_DONE: String = "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
+# TRANSLATORS: such a run ended with all the potential spent and a lesson still to take.
+const PLAN_SPENT: String = "潜能花完了，收手。"
+# TRANSLATORS: after such a run, what to do next: {skill} waits on 实战经验.
+const PLAN_NEXT_EXPERIENCE: String = "下一步：「{skill}」要再往上，得先攒实战经验。"
+# TRANSLATORS: after such a run, what to do next: no potential is left.
+const PLAN_NEXT_POTENTIAL: String = "下一步：潜能用完了，出去历练一阵再回来。"
+# TRANSLATORS: after such a run, what to do next: {npc} has nothing more to teach along this road.
+const PLAN_NEXT_TEACHER: String = "下一步：这条路上，{npc}能教的都教到头了。"
 # TRANSLATORS: a continuous run stopped after {count} times (a guard; it ends on its own long before).
 const RUN_LIMIT: String = "停下：已经连续 {count} 次了，歇一歇吧。"
 

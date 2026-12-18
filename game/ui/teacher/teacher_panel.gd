@@ -65,6 +65,23 @@ var follow_button: Button
 ## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
 var _asides: HFlowContainer
 var _follow: PracticeOffer
+## 修炼帖 (练功 三; DECISIONS「修炼帖」): over the skills, what the master asks (where his family has
+## the words) and the roads open now (TeacherService.training_plans()), a line each; pressed, the
+## slip asks how far and how much for the whole road. 「我自己分」 unfolds the skills, a line each
+## as before, and is all there is where no road is open (or 快结算 is off).
+var paths_box: VBoxContainer
+var ask_label: Label
+var path_rows: Array[LedgerRow] = []
+var own_row: LedgerRow
+var _plans: Array[TrainingPlan] = []
+var _plans_dirty: bool = true
+## The skills' lines show under the roads.
+var _own_open: bool = false
+## The road on the slip or under way, and the one last taken (its line has the focus back).
+var _plan: TrainingPlan
+var _last_road: String = ""
+## The last thing asked for was a road (the focus goes back to its line, not to a skill's).
+var _last_was_road: bool = false
 ## What 确定 does for the question showing.
 var _on_confirm: Callable = Callable()
 
@@ -166,6 +183,17 @@ func _ready() -> void:
 		keep_button = confirm_box.cancel_button
 		confirm_box.confirmed.connect(_confirmed)
 		confirm_box.cancelled.connect(_keep_family)
+	paths_box = VBoxContainer.new()
+	paths_box.name = "Roads"
+	paths_box.add_theme_constant_override("separation", 2)
+	paths_box.hide()
+	_rows.add_child(paths_box)
+	ask_label = Label.new()
+	ask_label.name = "MasterAsks"
+	ask_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ask_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	paths_box.add_child(ask_label)
+	own_row = _road_row("OwnWay", toggle_own)
 	for skill_id: StringName in _contact.teachable_skills():
 		quote_labels[skill_id] = _label("", "LearnHint_" + String(skill_id))
 		quote_labels[skill_id].add_theme_color_override("font_color", QUOTE_COLOR)
@@ -233,6 +261,122 @@ func _present() -> void:
 		# TRANSLATORS: the teacher panel's button that asks again and again until something stops it (DECISIONS「连续修炼」).
 		run_buttons[skill_id].text = tr("连续请教")
 	rest_button.text = tr(RestLines.BUTTON)
+	# TRANSLATORS: the last line under a teacher's roads on the 请教 page: unfolds the skills, to ask for each by hand as before.
+	own_row.title = tr("我自己分")
+	own_row.text = own_row.title
+	# TRANSLATORS: under that line, opened: what it is for.
+	own_row.note = tr("一门一门地请教：一次，或连着请教到说好的等级。")
+
+
+## A road's line (a ledger's on paper, a plain row elsewhere), before 「我自己分」.
+func _road_row(node_name: String, action: Callable) -> LedgerRow:
+	var row := LedgerRow.new()
+	row.name = node_name
+	row.custom_minimum_size.y = 44
+	row.theme_type_variation = &""
+	row.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.pressed.connect(action)
+	paths_box.add_child(row)
+	if own_row != null:
+		paths_box.move_child(row, own_row.get_index())
+	return row
+
+
+## A road by its path and the skill it is about.
+static func _road_key(plan: TrainingPlan) -> String:
+	return "%s:%s" % [plan.path.path_id, plan.lead_id if plan.path.each else &""]
+
+
+## The roads open now, a line each (looked up again after every act: _plans_dirty).
+func _lay_roads() -> void:
+	_plans_dirty = false
+	_plans = _contact.training_plans() if GameContent.catalog().pacing().training_settle else ([] as Array[TrainingPlan])
+	while path_rows.size() < _plans.size():
+		var row: LedgerRow = _road_row("Road%d" % path_rows.size(), _take_road.bind(path_rows.size()))
+		path_rows.append(row)
+	var catalog: ContentCatalog = GameContent.catalog()
+	for index: int in path_rows.size():
+		var row: LedgerRow = path_rows[index]
+		row.visible = index < _plans.size()
+		if not row.visible:
+			continue
+		var plan: TrainingPlan = _plans[index]
+		var aim: int = plan.first_target(TrainingSlip.FIRST_GOAL)
+		var likely: TrainingPlan.Estimate = plan.estimate(aim, plan.potential)
+		row.title = TrainingLines.plan_title(plan, catalog)
+		row.text = row.title
+		# TRANSLATORS: at the end of a road's line on a teacher's 请教 page: the level a run along it would aim at first.
+		row.figure = tr("到 %d 级") % aim
+		var parts: PackedStringArray = []
+		for member: TrainingPlan.Member in plan.members:
+			if member.how != TrainingPlan.How.NONE:
+				# TRANSLATORS: under a road's opened line: one of its skills and the level it stands at.
+				parts.append(tr("{skill} {level}").format({"skill": tr(catalog.skill(member.skill_id).display_name), "level": member.level}))
+		# TRANSLATORS: joins the skills named under a road's opened line.
+		row.note = tr(" · ").join(parts)
+		if likely.lessons > 0:
+			# TRANSLATORS: under a road's opened line: the potential a run along it likely spends.
+			row.aside = tr("约花 %d 点潜能") % likely.lessons
+		else:
+			# TRANSLATORS: under a road's opened line: the run would be practice alone.
+			row.aside = tr("只练习，不花潜能")
+		# TRANSLATORS: on a road's opened line: what pressing it does (shows the slip that says what the run comes to).
+		row.act = tr("看帖")
+	var family: FamilyDefinition = catalog.family(_contact.teaching().family_id) if _contact.teaching() != null else null
+	var asks: String = "" if family == null or _plans.is_empty() else family.training_ask
+	ask_label.text = "" if asks.is_empty() else ShownText.of(tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": tr(asks)}))
+	ask_label.visible = not asks.is_empty()
+
+
+## The roads show (some are open now); else the skills' lines are the page, as before.
+func roads_shown() -> bool:
+	return not _plans.is_empty()
+
+
+## 「我自己分」: the skills' lines unfold under the roads, or fold away.
+func toggle_own() -> void:
+	if not panel.visible or progress.running():
+		return
+	_own_open = not _own_open
+	refresh()
+	if _own_open and not learn_buttons.is_empty():
+		var first: Button = learn_buttons.values()[0]
+		if first.is_visible_in_tree():
+			first.grab_focus()
+
+
+## A road's line pressed: the slip asks how far and how much for the whole of it.
+func _take_road(index: int) -> void:
+	if not panel.visible or progress.running() or index >= _plans.size():
+		return
+	_plan = _plans[index]
+	_last_road = _road_key(_plan)
+	_practice_use = &""
+	_put_aside(true, slip)
+	slip.ask_plan(_plan, TrainingLines.plan_title(_plan, GameContent.catalog()), tr(_contact.display_name()))
+	refresh()
+
+
+## The run along the road on the slip: to level `target` with at most `budget` potential.
+func _begin_plan(target: int, budget: int) -> void:
+	feedback.text = ""
+	var run := PlayerPlanRun.new(_contact.map.session, _contact, _plan, target, budget)
+	run.window_holds.assign([SharedGameplayUI.INTERACTION_TIME_HOLD])
+	_last_ran = true
+	_last_was_road = true
+	_last_skill = &""
+	_rest_down(null)
+	# TRANSLATORS: a run along a road of a teacher's 请教 page under way: %s the road (封山剑法再进一层 …).
+	progress.start(run, tr("照「%s」练功") % TrainingLines.plan_title(_plan, GameContent.catalog()), paths_box)
+	refresh()
+
+
+## The line of the road last taken, if it is still open.
+func _last_road_row() -> LedgerRow:
+	for index: int in mini(_plans.size(), path_rows.size()):
+		if _road_key(_plans[index]) == _last_road:
+			return path_rows[index]
+	return null
 
 
 func _label(text: String, node_name: String) -> Label:
@@ -259,6 +403,8 @@ func interact() -> void:
 		return
 	_set_confirming(false)
 	_quotes_dirty = true
+	_plans_dirty = true
+	_plan = null
 	feedback.text = ""
 	_follow = null
 	_rest_down(null)
@@ -269,6 +415,10 @@ func interact() -> void:
 	_contact.open_panel(_contact.context_title(), panel)
 	refresh()
 	var first: Button = apprentice_button if apprentice_button != null and apprentice_button.visible else (learn_buttons.values()[0] if not learn_buttons.is_empty() else null)
+	if (apprentice_button == null or not apprentice_button.visible) and roads_shown():
+		# The road last taken, if it is open still; else the first.
+		var road: LedgerRow = _last_road_row()
+		first = road if road != null else path_rows[0]
 	if first != null:
 		first.grab_focus()
 
@@ -339,16 +489,30 @@ func refresh() -> void:
 		oath_button.visible = here and _contact.awaits_oath() and not is_confirming()
 	if trial_button != null:
 		trial_button.visible = here and _contact.offers_trial() and not is_confirming()
+	if _plans_dirty:
+		_lay_roads()
+	var roads: bool = roads_shown()
+	paths_box.visible = roads and not is_confirming()
+	own_row.ledger = paper
+	# TRANSLATORS: on 「我自己分」's opened line: what pressing it does (unfolds the skills' lines / folds them away).
+	own_row.act = tr("收起") if _own_open else tr("展开")
+	own_row.queue_redraw()
+	for road: LedgerRow in path_rows:
+		road.ledger = paper
+		road.queue_redraw()
+	# With roads over them the skills' lines wait under 「我自己分」.
+	var own_shown: bool = not roads or _own_open
 	if _quotes_dirty:
 		_quotes_dirty = false
 		for skill_id: StringName in quote_labels:
 			var quote: LearnQuote = _contact.quote(skill_id)
 			quote_labels[skill_id].text = "" if quote == null else ShownText.of(LearnLines.quote_line(quote, _contact.display_name(), catalog.skill(skill_id)))
 	for skill_id: StringName in quote_labels:
-		quote_labels[skill_id].visible = not paper and not quote_labels[skill_id].text.is_empty() and not is_confirming()
+		quote_labels[skill_id].visible = own_shown and not paper and not quote_labels[skill_id].text.is_empty() and not is_confirming()
 	for skill_id: StringName in learn_buttons:
 		var row: LedgerRow = learn_buttons[skill_id] as LedgerRow
 		var run: Button = run_buttons[skill_id]
+		(row.get_parent() as Control).visible = own_shown and not is_confirming()
 		row.ledger = paper
 		row.title = tr(catalog.skill(skill_id).display_name)
 		# TRANSLATORS: a skill's level at the end of its ledger line on a teacher's 请教 page: %d the level.
@@ -375,6 +539,9 @@ func refresh() -> void:
 	for skill_id: StringName in learn_buttons:
 		learn_buttons[skill_id].disabled = running
 		run_buttons[skill_id].disabled = running
+	own_row.disabled = running
+	for road: LedgerRow in path_rows:
+		road.disabled = running
 	rest_button.visible = WorldSessionController.rest_offered() and not RestRules.rested(state) and not is_confirming()
 	var refused: String = _contact.map.session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
@@ -661,6 +828,7 @@ func _learn(skill_id: StringName) -> void:
 	if panel.visible and not progress.running():
 		_last_skill = skill_id
 		_last_ran = false
+		_last_was_road = false
 		_rest_down(null)
 		_contact.request_learn(skill_id)
 		_show_last()
@@ -744,7 +912,9 @@ func _slip_chosen(target: int, budget: int, watched: bool) -> void:
 	_put_aside(false, slip)
 	if not panel.visible:
 		return
-	if _practice_use.is_empty():
+	if _plan != null:
+		_begin_plan(target, budget)
+	elif _practice_use.is_empty():
 		_begin_run(_run_skill, target, budget, watched)
 	else:
 		_begin_practice(_practice_skill, _practice_use, target, watched)
@@ -755,6 +925,10 @@ func _slip_cancelled() -> void:
 	_practice_use = &""
 	_practice_skill = &""
 	_put_aside(false, slip)
+	if _plan != null:
+		_plan = null
+		_focus_road()
+		return
 	if followed and follow_button.is_visible_in_tree():
 		follow_button.grab_focus()
 		return
@@ -776,6 +950,7 @@ func _begin_run(skill_id: StringName, target: int = 0, budget: int = -1, watched
 	_run_skill = skill_id
 	_last_skill = skill_id
 	_last_ran = true
+	_last_was_road = false
 	_rest_down(null)
 	# TRANSLATORS: a continuous 请教 under way: %s the skill.
 	progress.start(run, tr("连续请教「%s」") % skill, learn_buttons[skill_id].get_parent() as Control)
@@ -797,6 +972,7 @@ func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watc
 		_last_skill = skill_id
 		_last_ran = true
 	_run_skill = _last_skill
+	_last_was_road = false
 	_rest_down(null)
 	# TRANSLATORS: a continuous 练习 under way: %s the skill practised.
 	progress.start(run, tr("连续练习%s") % tr(GameContent.catalog().skill(skill_id).display_name), learn_buttons[_run_skill].get_parent() as Control)
@@ -804,6 +980,8 @@ func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watc
 
 
 func _run_finished(lines: Array[ColoredLine]) -> void:
+	var road: bool = _plan != null
+	_plan = null
 	# A 练习 run is the player's own: its lines are this page's last all the same.
 	if not _practice_use.is_empty():
 		_practice_use = &""
@@ -821,7 +999,7 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 		# from it goes back to the line run).
 		_place_rest(progress)
 		if panel.on_paper:
-			_rest_down(learn_buttons.get(_run_skill))
+			_rest_down(_last_road_row() if road else learn_buttons.get(_run_skill))
 	if tired and rest_button.is_visible_in_tree() and not rest_button.disabled:
 		rest_button.grab_focus()
 		if panel.on_paper:
@@ -834,7 +1012,21 @@ func _run_finished(lines: Array[ColoredLine]) -> void:
 		if panel.on_paper:
 			_show_status.call_deferred()
 		return
+	if road:
+		_focus_road()
+		return
 	_focus_run_button()
+
+
+## The focus back on the road last taken (the first, or 「我自己分」, when it is open no more).
+func _focus_road() -> void:
+	var row: LedgerRow = _last_road_row()
+	if row == null:
+		row = path_rows[0] if roads_shown() else own_row
+	if row.is_visible_in_tree():
+		row.grab_focus()
+	elif not learn_buttons.is_empty() and learn_buttons.values()[0].is_visible_in_tree():
+		learn_buttons.values()[0].grab_focus()
 
 
 ## The focus back on the 连续请教 last pressed.
@@ -854,6 +1046,7 @@ func _show_last() -> void:
 	feedback.text = ShownText.of("\n".join(_contact.last_lines))
 	_reply.scroll.scroll_vertical = 0
 	_quotes_dirty = true
+	_plans_dirty = true
 	_find_follow(_last_skill)
 	refresh()
 	# On paper the reply grows at the foot and the page over it shortens: the line just asked
@@ -866,6 +1059,7 @@ func _show_last() -> void:
 func _show_apprentice_last() -> void:
 	apprentice_feedback.text = ShownText.of("\n".join(_contact.last_lines))
 	_quotes_dirty = true
+	_plans_dirty = true
 	refresh()
 
 
@@ -946,6 +1140,10 @@ func _reopen_on_paper() -> void:
 	# The 接着练习 that stood beside 歇到回满 is still the next thing to do.
 	_find_follow(_last_skill)
 	refresh()
+	if _last_was_road:
+		if panel.visible:
+			_focus_road()
+		return
 	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
 	if not panel.visible or line == null or not line.is_visible_in_tree():
 		return

@@ -51588,5 +51588,254 @@ msgstr "La fuerza interior solo alcanza para practicar hasta el nivel {level}"
 msgid "法力只够练到 {level} 级"
 msgstr "El poder arcano solo alcanza para practicar hasta el nivel {level}"
 
+msgid "照「{path}」练了一趟"
+msgstr "Entrenas por el camino \"{path}\""
+
+msgid "这一趟能练的都练到了，收手。还留着 {left} 点潜能。"
+msgstr "Subiste todo lo que esta vez se podía y lo dejas ahí. Potencial restante: {left}."
+
+msgid "潜能花完了，收手。"
+msgstr "Gastaste todo el Potencial y lo dejas ahí."
+
+msgid "下一步：「{skill}」要再往上，得先攒实战经验。"
+msgstr "Siguiente paso: para subir más \"{skill}\", antes hay que reunir Experiencia de combate."
+
+msgid "下一步：潜能用完了，出去历练一阵再回来。"
+msgstr "Siguiente paso: se acabó el Potencial; sal un tiempo a ganar experiencia y vuelve."
+
+msgid "下一步：这条路上，{npc}能教的都教到头了。"
+msgstr "Siguiente paso: por este camino, {npc}{:el} ya te enseñó todo lo que podía."
+
+msgid "「{path}」 · 可用潜能 {potential} 点"
+msgstr "\"{path}\" · Potencial disponible: {potential}"
+
+msgid "{skill} {from} → {to} 级 · 请教"
+msgstr "{skill} nivel {from} → {to} · con lecciones"
+
+msgid "{skill} {from} → {to} 级 · 练习，不花潜能"
+msgstr "{skill} nivel {from} → {to} · practicando, sin Potencial"
+
+msgid "「{skill}」：内力只够练到 {level} 级。"
+msgstr "{skill}: la Fuerza interior solo alcanza para practicar hasta el nivel {level}."
+
+msgid "「{skill}」：法力只够练到 {level} 级。"
+msgstr "{skill}: el Poder arcano solo alcanza para practicar hasta el nivel {level}."
+
+msgid "「{skill}」：练习最多练到和{basic}一样高。"
+msgstr "{skill}: practicando llega como mucho al nivel de {basic}."
+
+msgid "{skill} {level} 级 · 这一趟不动"
+msgstr "{skill} nivel {level} · esta vez no cambia"
+
+msgid "「{skill}」没有激发，练习不了；激发以后练习不花潜能。"
+msgstr "{skill}: sin activar no se puede practicar; después de activar, practicar no gasta Potencial."
+
+msgid "只练习，不花潜能，连练带歇约{time}。"
+msgstr "Solo práctica, sin Potencial; cerca de {time} con descansos."
+
+msgid "只练习，不花潜能。"
+msgstr "Solo práctica, sin Potencial."
+
+msgid "大约花 {count} 点潜能，连练带歇约{time}。"
+msgstr "Cerca de {count} de Potencial y {time}, descansos incluidos."
+
+msgid "大约花 {count} 点潜能。"
+msgstr "Cerca de {count} de Potencial."
+
+msgid "潜能多半不够：{skills}到不了 {level} 级（先补等级最低的）。"
+msgstr "Es probable que el Potencial no alcance; sin llegar al nivel {level}: {skills} (primero se sube lo más bajo)."
+
+msgid "我自己分"
+msgstr "Lo reparto yo"
+
+msgid "一门一门地请教：一次，或连着请教到说好的等级。"
+msgstr "Aprender arte por arte: una lección, o sin parar hasta el nivel acordado."
+
+msgid "到 %d 级"
+msgstr "Hasta el nivel %d"
+
+msgid "{skill} {level}"
+msgstr "{skill} {level}"
+
+msgid " · "
+msgstr " · "
+
+msgid "约花 %d 点潜能"
+msgstr "Cerca de %d de Potencial"
+
+msgid "只练习，不花潜能"
+msgstr "Solo práctica, sin Potencial"
+
+msgid "看帖"
+msgstr "Ver la hoja"
+
+msgid "照「%s」练功"
+msgstr "Entrenando: %s"
+
+msgid "收起"
+msgstr "Plegar"
+
+msgid "展开"
+msgstr "Desplegar"
+
+msgid "今天往哪边用功？不急，先说你想补哪一处。"
+msgstr "¿En qué quieres trabajar hoy? Sin prisa: dime primero qué punto quieres reforzar."
+
+msgid "功课做完了。底子是一天一天垫出来的，没有哪一天是白练的。"
+msgstr "La lección de hoy está hecha. La base se asienta día tras día, y ningún día de práctica es en vano."
+
+msgid "嗯，有长进。回去别丢下，隔几天不练，手就生了。"
+msgstr "Mm, vas mejorando. No lo dejes al volver: unos días sin practicar y la mano se entorpece."
+
+msgid "出剑不慢。可你是等到了那一下才出的，还是自己忍不住？回去想想。"
+msgstr "Tu espada no es lenta. Pero ¿atacaste porque llegó el momento, o porque no pudiste contenerte? Piénsalo al volver."
+
+msgid "守住了，停了半拍，再出剑。这回像样。剑意不在快，在等得起。"
+msgstr "Guardaste, esperaste medio tiempo y entonces salió la espada. Esta vez sí. El espíritu de la espada no está en la rapidez, sino en poder esperar."
+
+msgid "拳打实了，人跟上去了没有？柳家拳不怕贴，就怕打完了还站在原地。"
+msgstr "El puñetazo cayó firme, pero ¿el cuerpo fue detrás? El Puño de la familia Liu no le teme a pegarse; le teme a quedarse en el mismo sitio después del golpe."
+
+msgid "一拳比一拳沉，这回对了。贴上去就别松，松了就得从头来。"
+msgstr "Cada puñetazo fue más hondo que el anterior; esta vez sí. Cuando te pegues al rival, no aflojes: si aflojas, hay que empezar de cero."
+
+msgid "走镖的人，手上要快，脚下要稳。今天练哪样？"
+msgstr "Quien escolta necesita manos rápidas y pies firmes. ¿Qué entrenas hoy?"
+
+msgid "行，今天就到这儿。路上用得着的功夫，都是这么一点一点攒的。"
+msgstr "Bien, por hoy hasta aquí. Lo que sirve en el camino se junta así, poco a poco."
+
+msgid "有长进。镖局不养闲人，也不亏待肯下功夫的。"
+msgstr "Vas mejorando. La agencia no mantiene ociosos, y tampoco trata mal a quien se esfuerza."
+
+msgid "刀没停，好。可第三刀和第一刀是一个路数，路上的贼看两眼就认得。"
+msgstr "El sable no paró: bien. Pero el tercer tajo fue igual al primero, y a un bandido del camino le bastan dos miradas para reconocerlo."
+
+msgid "一刀一变，这回没重样。走镖靠的就是这个：别人摸不着你下一刀。"
+msgstr "Cada tajo, un golpe distinto; esta vez no repetiste. De eso vive un escolta: de que nadie adivine tu próximo tajo."
+
+msgid "本门规矩严，功夫也不留情面。你今天要练哪一门？"
+msgstr "Las reglas de esta escuela son estrictas, y sus artes tampoco perdonan. ¿Qué arte vas a entrenar hoy?"
+
+msgid "今天到这里。记着门规，功夫才长得久。"
+msgstr "Por hoy, hasta aquí. Recuerda las reglas de la escuela: solo así dura lo aprendido."
+
+msgid "有几分样子了。别贪快，底下不实，上头迟早要塌。"
+msgstr "Ya va tomando forma. No te apures: si lo de abajo no está firme, lo de arriba tarde o temprano se cae."
+
+msgid "修行在己。你今日想在哪一处下功夫？"
+msgstr "El cultivo es cosa de cada uno. ¿En qué quieres poner tu esfuerzo hoy?"
+
+msgid "有些样子了。招式不过是皮相，练的时候心里想着什么，才要紧。"
+msgstr "Ya va tomando forma. Los movimientos no son más que apariencia; lo que importa es qué llevas en el corazón mientras practicas."
+
+msgid "不必求快。该通的时候，自然会通。"
+msgstr "No hace falta buscar la rapidez. Cuando tenga que abrirse, se abrirá solo."
+
+msgid "修道急不得。今日想修哪一门？"
+msgstr "El Dao no se cultiva con prisa. ¿Qué arte quieres cultivar hoy?"
+
+msgid "今日的功课到此。心静了，后面的才学得进去。"
+msgstr "La lección de hoy termina aquí. Solo con el corazón en calma entra lo que viene después."
+
+msgid "有进境。记着本门的功夫是拿来治鬼除魔的，就不会走偏。"
+msgstr "Hay progreso. Recuerda que las artes de esta escuela son para someter fantasmas y expulsar demonios, y no te desviarás."
+
+msgid "庄里的功夫讲究一个柔字。今天想练哪一样？"
+msgstr "Las artes de la mansión se resumen en una palabra: suavidad. ¿Qué quieres entrenar hoy?"
+
+msgid "今天就到这里。别用蛮力，咱们这一路功夫，力气越收着越见功夫。"
+msgstr "Por hoy, hasta aquí. No uses la fuerza bruta: en nuestras artes, cuanto más guardas la fuerza, más se nota la maestría."
+
+msgid "有长进了。回去也别荒废，身子一硬，前面的就白练了。"
+msgstr "Vas mejorando. No lo descuides al volver: si el cuerpo se pone rígido, lo anterior habrá sido en vano."
+
+msgid "阿弥陀佛。今日的功课，想从哪一门做起？"
+msgstr "Amitabha. ¿Por qué arte quieres empezar la lección de hoy?"
+
+msgid "功课做得扎实。佛门功夫没有捷径，一日有一日的进益。"
+msgstr "La lección quedó bien asentada. En las artes de Buda no hay atajos: cada día trae su avance."
+
+msgid "善哉。练功时心平，气才走得通，记着这一条。"
+msgstr "Bien. Solo con el corazón sereno al entrenar circula el Qi; recuerda eso."
+
+msgid "本门功夫，一笔一划都是从字里来的。今天想写哪一笔？"
+msgstr "En las artes de esta escuela, cada trazo viene de la escritura. ¿Qué trazo quieres escribir hoy?"
+
+msgid "这一回有些笔意了。回去多写字，手上的功夫和脚下的是一回事。"
+msgstr "Esta vez ya asomó el espíritu del pincel. Escribe mucho al volver: lo que hace la mano y lo que hacen los pies es una misma cosa."
+
+msgid "有长进。记着要一气呵成，中间断了，就得从头再来。"
+msgstr "Vas mejorando. Recuerda: de un solo aliento; si se corta a la mitad, hay que empezar de nuevo."
+
+msgid "要学本事？行。先说好，在咱们这儿学，少不了挨几下。"
+msgstr "¿Quieres aprender el oficio? Bien. Pero te aviso: aquí, aprender es llevarse unos cuantos golpes."
+
+msgid "成了，今儿就练到这。吃饱了再来，饿着肚子练不出东西。"
+msgstr "Listo, por hoy hasta aquí. Vuelve con la panza llena: con hambre no se saca nada."
+
+msgid "有点模样了。咱们没门没户，身上这点本事就是家当，攒着。"
+msgstr "Ya va pareciendo algo. No tenemos casa ni portal: lo que sabes hacer es todo tu caudal, así que ve juntándolo."
+
+msgid "疼不疼？疼就对了。挨这一下换回来一手，你自己算算值不值。"
+msgstr "¿Duele? Si duele, vas bien. Te llevaste un golpe y cobraste un turno: saca tú la cuenta de si valió la pena."
+
+msgid "嘿，这回挨得不冤，讨回来的比挨的多。"
+msgstr "Je, esta vez el golpe no fue en balde: cobraste más de lo que te llevaste."
+
+msgid "盾在前，剑在后。你今天练什么？"
+msgstr "Escudo delante, espada detrás. ¿Qué entrenas hoy?"
+
+msgid "今天够了。明天再来，一样的练法。"
+msgstr "Hoy, suficiente. Mañana vuelves, y se entrena igual."
+
+msgid "好。会里的人都是这样练出来的，没有别的办法。"
+msgstr "Bien. Así se hizo toda la hermandad: no hay otra manera."
+
+msgid "剑出得可以。可你出剑的时候，盾放下来过一次。我看见了。"
+msgstr "La espada salió bien. Pero al atacar bajaste el escudo una vez. Lo vi."
+
+msgid "盾一直在前面，很好。剑可以慢，盾不可以低。"
+msgstr "El escudo siempre delante: muy bien. La espada puede ser lenta; el escudo no puede bajar."
+
+msgid "今天要练的，是出刀，还是不出刀？"
+msgstr "Hoy, ¿qué entrenas: desenvainar o no desenvainar?"
+
+msgid "到此为止。剩下的，明天。"
+msgstr "Hasta aquí. Lo demás, mañana."
+
+msgid "有长进。不必说谢，练给我看就是了。"
+msgstr "Mejoras. No des las gracias: entrena y que yo lo vea."
+
+msgid "你的手在刀柄上动了两回。忍不住的刀，算不得一刀。"
+msgstr "Tu mano se movió dos veces en la empuñadura. Un tajo que no se aguanta no cuenta como tajo."
+
+msgid "按住了，只出了一次。就是这样。"
+msgstr "Aguantaste, y el sable salió una sola vez. Así es."
+
+msgid "坐下说。今日要修的，是身，还是心？"
+msgstr "Siéntate y hablemos. Hoy, ¿qué vas a cultivar: el cuerpo o la mente?"
+
+msgid "好。今日到此，去榕树下坐一坐再走。"
+msgstr "Bien. Por hoy hasta aquí; siéntate un rato bajo el baniano antes de irte."
+
+msgid "慢慢来。这棵榕树从一根枝条长到今天，也没有着急过。"
+msgstr "Poco a poco. Este baniano creció de una sola rama hasta lo que es hoy, y nunca tuvo prisa."
+
+msgid "都补上"
+msgstr "Reforzar todo"
+
+msgid "{skill}再进一层"
+msgstr "Un paso más en {skill}"
+
+msgid "少挨几下"
+msgstr "Recibir menos golpes"
+
+msgid "打牢内功"
+msgstr "Afianzar el neigong"
+
+msgid "打牢法术"
+msgstr "Afianzar la magia"
+
 msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
 msgstr "Un arte místico budista muy prodigioso, transmitido hace seiscientos años por el eminente monje Maestro Kongzheng. El poder se divide en ocho conciencias, cada una movida por un potencial oculto de la persona, y hoy se conservan tres: la conciencia del corazón despierta a quien yace inconsciente y al borde de la muerte; la conciencia errante te lleva en un pensamiento junto a alguien que has visto; y la conciencia vacía convierte el Poder místico en Potencial. Debe ir de la mano de un Dharma profundo; si el Dharma no basta, no se puede aprender. En el Templo Ritola del Barrio Extranjero también se enseña a aquietar la mente mediante la conciencia del silencio."
