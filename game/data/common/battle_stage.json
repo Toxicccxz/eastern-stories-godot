@@ -192,7 +192,7 @@
 		"cast/afterimage": {"kind": "sink", "colour": "92d2ce", "pose": "cast", "on_target": true, "needs": "aim"},
 		"cast/dun_self": {"kind": "vanish", "colour": "d2d2de", "pose": "cast", "seconds": 2.4, "needs": "took"}
 	},
-	"echo": {"_comment": "练功 四 (DECISIONS「入门的一问」): a line that comes back to the player in a fight, floated over it (BattleEcho): style (rise: small, by their own head, drifting up; write: across the top of the stage a character at a time over a thin stroke; ring: mid-stage, fainter copies of it spreading out), seconds it stays (0: not shown), size / small_size (rise) its font size, ink its colour.", "style": "rise", "seconds": 3.4, "size": 28, "small_size": 22, "ink": "f3e7c9"},
+	"echo": {"_comment": "练功 四 (DECISIONS「入门的一问」): a line that comes back to the player in a fight, floated small beside their own head and drifting up (BattleEcho): seconds it stays (0: not shown), size its font size, ink its colour.", "seconds": 3.4, "size": 22, "ink": "f3e7c9"},
 	"camera": {
 		"_comment": "The opening move: the view's height over the fighters (the pitch: 41° is the map's own, atan(height / 30)); small rooms (fewer free cells than small_cells) look down more steeply, so the view stays inside the room; size: the nearest the camera comes for a duel, in units of the world down the screen (a figure stands 1.8), crowd_zoom the farthest it stays back to frame a crowd, as a share of the map's own size (the controller passes the band of the screen the fighters stand in). 战斗观感 B: while the blows are told the panel gives way and the camera comes to near_size at near_pitch_degrees; focus_in_ms / focus_out_ms how long it takes in and back.",
 		"pitch_degrees": 33.0,

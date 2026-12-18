@@ -209,19 +209,18 @@ func _test_narrated() -> void:
 	_check(BattleNarrator.seen([VisionLine.new("someone speaks", &"me")], cast)[0].cue == &"", "a line as any has no cue")
 
 
-## BattleEcho: one line at a time in the style the data names, gone by itself; 0 seconds: not shown.
+## BattleEcho: one line at a time, gone by itself; 0 seconds: not shown.
 func _test_float(tree: SceneTree) -> void:
 	var look: Dictionary = BattleArena.data()["echo"]
 	var was: Dictionary = look.duplicate()
-	_check(BattleEcho.STYLES.has(String(look.get("style", ""))) and float(look.get("seconds", 0.0)) > 0.0, "battle_stage.json names the echo's style and time: %s" % [look.get("style", "")])
+	_check(float(look.get("seconds", 0.0)) > 0.0 and int(look.get("size", 0)) > 0, "battle_stage.json names the echo's time and size: %s" % [look])
 	var echo := BattleEcho.new()
 	tree.root.add_child(echo)
-	for style: String in BattleEcho.STYLES:
-		look["style"] = style
-		echo.present(null, &"me", ECHO)
-		# By a head it needs the figure: with none it is written across the stage.
-		var want: String = BattleEcho.STYLE_WRITE if style == BattleEcho.STYLE_RISE else style
-		_check(echo.shown() == [ECHO, want] and echo.left() > 0.0, "%s: the line is up: %s" % [style, echo.shown()])
+	# By a head it needs the figure: with none it still comes, at the top of the stage.
+	echo.present(null, &"me", ECHO)
+	_check(echo.shown() == ECHO and echo.left() > 0.0, "the line is up: %s" % [echo.shown()])
+	echo.present(null, &"me", BACK)
+	_check(echo.shown() == BACK and echo.get_children().filter(func(child: Node) -> bool: return not child.is_queued_for_deletion()).size() == 1, "another takes its place: %s" % [echo.shown()])
 	_check(BattleEcho.rows(ECHO) == "胳膊伸直了，\n人还在往前走" and BattleEcho.rows("a, b") == "a,\nb" and BattleEcho.rows("no comma") == "no comma" and BattleEcho.rows("ends，") == "ends，", "a line of two halves breaks after its comma")
 	look["seconds"] = 0.0
 	echo.present(null, &"me", ECHO)
