@@ -872,9 +872,10 @@
 		"native.choyin.s_street3.farmer",
 		"native.temple.rong_suzhen",
 		"native.sanyen.xuanzhao",
-		"native.guildhall.pei_lingyi"
+		"native.guildhall.pei_lingyi",
+		"native.stoneroom.xie_zhaowei"
 	],
-	"world_npcs": 985,
+	"world_npcs": 986,
 	"resident_maps": 182,
 	"new_game_items": 1384,
 	"snow_outdoor_passages": 18,
@@ -1125,7 +1126,7 @@
 		"green.house4_house": 1,
 		"green.temple0_house": 0,
 		"green.cave": 3,
-		"green.stone_house": 4,
+		"green.stone_house": 5,
 		"temple.mountain": 2,
 		"temple.grounds": 7,
 		"temple.library": 2,
@@ -1246,7 +1247,7 @@
 		"lancheng.pavilion": 1,
 		"lancheng.terrace": 3
 	},
-	"npc_draws_after_oldpine": 3099,
+	"npc_draws_after_oldpine": 3100,
 	"technical_maps": 10,
 	"technical_items": 77,
 	"technical_npcs": 47,

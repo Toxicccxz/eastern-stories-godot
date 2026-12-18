@@ -16,7 +16,7 @@ static func offered(character: CharacterState, catalog: ContentCatalog) -> Array
 	if skill == null:
 		return out
 	for function_id: StringName in SpecialFunctions.CASTS:
-		if skill.cast_functions.has(function_id):
+		if skill.casts(function_id, character):
 			out.append(function_id)
 	return out
 
@@ -36,6 +36,6 @@ static func cast(context: SpecialContext, function_id: StringName, no_magic: boo
 	context.refuse("你所选用的咒文系中没有这种咒文。")
 	var skill: SkillDefinition = context.catalog.skill(mapped)
 	var function: CastFunction = SpecialFunctions.cast(function_id)
-	if function == null or skill == null or not skill.cast_functions.has(function_id):
+	if function == null or skill == null or not skill.casts(function_id, me.state):
 		return false
 	return function.cast(context)

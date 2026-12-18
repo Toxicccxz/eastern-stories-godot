@@ -23,7 +23,7 @@ static func run(action: NpcSpecialAction, context: SpecialContext) -> bool:
 			return skill.perform_functions.has(action.function_id) and perform != null and perform.perform(context)
 		NpcSpecialAction.Kind.CAST:
 			var spell: CastFunction = SpecialFunctions.cast(action.function_id)
-			return skill.cast_functions.has(action.function_id) and spell != null and spell.cast(context)
+			return skill.casts(action.function_id, context.me.state) and spell != null and spell.cast(context)
 	var function: ExertFunction = ExertFunctions.find(action.function_id)
 	if not skill.exerts(action.function_id, context.me.state) or function == null:
 		return false

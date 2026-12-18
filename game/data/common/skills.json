@@ -933,8 +933,10 @@
 			},
 			"cast": [
 				"dun",
-				"saveme"
-			]
+				"saveme",
+				"afterimage"
+			],
+			"cast_marks": {"afterimage": "学了留形"}
 		},
 		{
 			"id": "juechen-force",

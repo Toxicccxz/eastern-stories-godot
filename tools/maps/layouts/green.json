@@ -1627,6 +1627,10 @@
           ["blocked", "green.cavehall", ["rel", 0.5213, 0.3167], 0.9411, 0.9411, "before the Buddha, its ash swept (a tall piece: blocks, review fix P)", {"look": {"kind": "incense_burner", "size": [32, 32]}}]
         ],
         "placed": {
+          "green.stoneroom.xie_zhaowei.1": [
+            "green.stoneroom",
+            ["rel", 0.18, 0.71]
+          ],
           "green.cavehall.master.1": [
             "green.cavehall",
             ["rel", 0.5, 0.5]
@@ -1693,6 +1697,13 @@
             "size": 12,
             "room": "green.outdoor",
             "anchor": ["rel", 0.734, 0.688]
+          },
+          {
+            "node": "service",
+            "name": "TwinMats",
+            "id": "green.stoneroom.mats",
+            "at": [265, -110],
+            "text": "蒲团 · 入座"
           },
           {
             "node": "caption",
