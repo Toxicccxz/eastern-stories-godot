@@ -63,6 +63,32 @@ static func _draw(s: Shapes, holder: Node3D, sky: VoxelAmbience, perches: Packed
 			s.tilted_box(holder, p, Vector3(0.047, 0.032, 0.079), tint, Vector3(0, angle, 0))
 
 
+## A watchful rook picks among the grit at the foot of a stone post.
+## Its feeding offset and the landing height belong to that post alone.
+static func rook(s: Shapes, post: Node3D, sky: VoxelAmbience, foot: Array, top: float) -> void:
+	if sky == null:
+		return
+	var flock := new()
+	flock.name = "Rook"
+	flock.air = sky
+	flock._alert = sky.night >= 0.63
+	var offset := Vector3(foot[0], 0.067, foot[1])
+	flock._reach = maxf(offset.length(), top) + 1.5
+	flock._startle = 2.32
+	flock._settle = 4.24
+	post.add_child(flock)
+	var bird := Sparrow.new()
+	flock.add_child(bird)
+	flock.birds.append(bird)
+	bird.sack = Vector3.UP * top
+	bird.spot = offset
+	bird.peck_yaw = atan2(offset.x, offset.z) + 0.43
+	bird.phase = Shapes.spot_rng(post.position, 721).randf_range(0.0, TAU)
+	bird.perched = flock._alert
+	bird.build_rook(s)
+	bird.pose(sky.clock, flock._alert, flock._alert)
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(air) or not is_visible_in_tree():
 		return
@@ -115,6 +141,42 @@ class Sparrow extends Node3D:
 	var flying := false
 	var _start := -30.0
 	var _land := -30.0
+
+	## Heavier than a seed bird, with a wedge-shaped bill, a blue sheen
+	## on the shoulders and splayed, overlapping black primaries.
+	func build_rook(s: Shapes) -> void:
+		scale = Vector3.ONE * 1.54
+		add_child(body)
+		body.add_child(head)
+		tail = Node3D.new()
+		body.add_child(tail)
+		for part: Node3D in [self, body, head, tail]:
+			s.compact[part] = true
+		s.box(body, Vector3.ZERO, Vector3(0.202, 0.177, 0.326), "211e2b")
+		s.box(body, Vector3(0, 0.068, -0.034), Vector3(0.212, 0.072, 0.267), "363a54")
+		s.box(body, Vector3(0, 0.045, 0.132), Vector3(0.155, 0.131, 0.112), "201e30")
+		s.box(head, Vector3(0, 0.042, 0.047), Vector3(0.175, 0.172, 0.192), "151420")
+		s.box(head, Vector3(0, 0.118, 0.025), Vector3(0.146, 0.046, 0.162), "3f405a")
+		s.box(head, Vector3(0, 0.026, 0.182), Vector3(0.092, 0.063, 0.102), "797273")
+		s.box(head, Vector3(0, 0.016, 0.253), Vector3(0.048, 0.036, 0.062), "38303a")
+		tail.position = Vector3(0, 0.027, -0.12)
+		for i: int in [-1, 0, 1]:
+			var length := 0.28 if i == 0 else 0.223
+			s.box(tail, Vector3(0.056 * i, 0, -length * 0.5), Vector3(0.055, 0.045, length), "232238")
+		for side: int in [-1, 1]:
+			s.box(self, Vector3(side * 0.054, 0.051, 0), Vector3(0.026, 0.107, 0.024), "614951")
+			s.box(self, Vector3(side * 0.054, 0.012, 0.013), Vector3(0.048, 0.024, 0.116), "402e33")
+			s.box(head, Vector3(side * 0.089, 0.067, 0.085), Vector3(0.016, 0.035, 0.033), "e3b368")
+			var wing := Node3D.new()
+			wings.append(wing)
+			body.add_child(wing)
+			s.compact[wing] = true
+			wing.position = Vector3(side * 0.071, 0.058, 0.046)
+			s.box(wing, Vector3(side * 0.099, 0, -0.024), Vector3(0.213, 0.08, 0.178), "302f48")
+			s.box(wing, Vector3(side * 0.159, 0.045, 0.006), Vector3(0.092, 0.023, 0.11), "505775")
+			for j: int in 4:
+				s.box(wing, Vector3(side * (0.23 + j * 0.052), 0.012, -0.04 - 0.024 * j),
+					Vector3(0.054, 0.044, 0.193 - j * 0.024), "201e30" if j % 2 else "131322")
 
 	func build(s: Shapes, i: int, longtail: bool) -> void:
 		scale = Vector3.ONE * ((1.14 if longtail else 1.0) - 0.045 * i)

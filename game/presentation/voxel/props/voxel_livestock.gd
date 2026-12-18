@@ -60,6 +60,9 @@ func build(s: Shapes, root: Node3D, data: Dictionary, air: VoxelAmbience, posts:
 	else:
 		_pony(data, detail)
 	_face(detail.get("halter", ""), data.get("blaze", true))
+	if detail.get("long_ears", false):
+		for ear: Node3D in _ears:
+			ear.scale = Vector3(1.25, 1.83, 1.12)
 	if detail.get("lead", false) and not posts.is_empty():
 		_lead(posts)
 	_s = null

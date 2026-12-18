@@ -293,11 +293,19 @@
                 {
                   "look": {
                     "kind": "stele",
-                    "height": 2.2,
+                    "size": [35, 32],
+                    "height": 2.22,
                     "colors": [
-                      "5a6a66",
-                      "66766e",
-                      "4e5e5a"
+                      "536d68",
+                      "849286",
+                      "35474b"
+                    ],
+                    "letters": "a54025",
+                    "pebbles": [
+                      "c5ad7c",
+                      "6a6a59",
+                      "b06c48",
+                      "9ea093"
                     ],
                     "text": "关北封国界"
                   }
@@ -312,8 +320,9 @@
                 "a broken cart left by the gate",
                 {
                   "look": {
-                    "kind": "loot_crates",
-                    "rotation": 20
+                    "kind": "cart",
+                    "broken": true,
+                    "rotation": -15
                   }
                 }
               ],
@@ -327,7 +336,20 @@
                 {
                   "look": {
                     "kind": "cairn",
-                    "stones": 7
+                    "stones": 6,
+                    "ground_squirrels": 2,
+                    "colors": [
+                      "86543c",
+                      "956e55",
+                      "c19462",
+                      "5a4940",
+                      "caac83"
+                    ],
+                    "ribbons": [
+                      "b44029",
+                      "d4b457",
+                      "326068"
+                    ]
                   }
                 }
               ]
@@ -4986,7 +5008,13 @@
                   "look": {
                     "kind": "dig_pit",
                     "depth": 2.4,
-                    "lined": true
+                    "lined": true,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ]
                   }
                 }
               ],
@@ -4999,7 +5027,16 @@
                 "the windlass",
                 {
                   "look": {
-                    "kind": "derrick"
+                    "kind": "derrick",
+                    "height": 3.6,
+                    "occludes": true,
+                    "colors": [
+                      "512e20",
+                      "76472d",
+                      "623720"
+                    ],
+                    "haul": true,
+                    "suspended": true
                   }
                 }
               ],
@@ -5026,9 +5063,25 @@
                 {
                   "look": {
                     "kind": "cart",
-                    "cargo": "sacks",
                     "covered": true,
-                    "cloth": "3a3632"
+                    "cloth": "33496a",
+                    "text": "逆灵宫 · 收管",
+                    "rotation": 180,
+                    "occludes": true,
+                    "stages": [
+                      {
+                        "until": {
+                          "mark": "救了一半"
+                        },
+                        "mule": true
+                      },
+                      {
+                        "present": {
+                          "mark": "救了一半"
+                        },
+                        "kind": "cargo"
+                      }
+                    ]
                   }
                 }
               ],
@@ -5042,11 +5095,18 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.0,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
+                    "height": 1.49,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true,
+                    "sherds": [
+                      "ab5934",
+                      "b42116",
+                      "f3b667"
                     ]
                   }
                 }
@@ -5061,12 +5121,14 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.4,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
-                    ]
+                    "height": 1.65,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true
                   }
                 }
               ],
@@ -5080,12 +5142,14 @@
                 {
                   "look": {
                     "kind": "mound",
-                    "height": 1.2,
-                    "colors": [
-                      "b8a070",
-                      "c8b080",
-                      "a89060"
-                    ]
+                    "height": 0.89,
+                    "strata": [
+                      "b97c42",
+                      "89502e",
+                      "cfbd9b",
+                      "867564"
+                    ],
+                    "occludes": true
                   }
                 }
               ]

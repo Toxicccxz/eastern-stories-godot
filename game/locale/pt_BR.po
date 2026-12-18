@@ -52000,3 +52000,6 @@ msgstr "Se firmar não custa turno nenhum seu. Mas se nessa rodada ele não tive
 
 msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
 msgstr "Com esse puxão você recupera primeiro um fôlego, venha ele ou não. Depois, se o outro ataca e você recolhe a tempo, os turnos ocupados acabam; se não recolhe e leva o golpe, os que restam seguem seu curso."
+
+msgid "逆灵宫 · 收管"
+msgstr "Palácio Negro · custódia"

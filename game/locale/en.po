@@ -53220,3 +53220,6 @@ msgstr "That check of the brush wins you back a breath first, whether he comes o
 
 msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
 msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabled, use it in combat only when an enemy restrains you: spend fifty Mystic Power to cut that busy by two beats. Costs no beat, once a fight.\n"
+
+msgid "逆灵宫 · 收管"
+msgstr "Black Palace · Taken In and Held"

@@ -8,9 +8,11 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Gull = preload("res://presentation/voxel/voxel_gull.gd")
 const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
+const Tumbleweed = preload("res://presentation/voxel/terrain/voxel_tumbleweed.gd")
 var clock: float = 0.0
 var _birds: Array[Dictionary] = []
 var _gulls: Array[Gull] = []
+var _tumbleweeds: Array[Tumbleweed] = []
 var _motes: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
 var _veils: Array[ShaderMaterial] = []
@@ -173,6 +175,10 @@ func add(data: Dictionary) -> void:
 		feathers.flush()
 	var shapes := Shapes.new()
 	var index: int = 0
+	for drift: Dictionary in data.get("tumbleweeds",[]):
+		var bush := Tumbleweed.new(shapes,drift)
+		_tumbleweeds.append(bush)
+		add_child(bush)
 	for flock: Dictionary in data.get("birds",[]):
 		var at: Array = flock["at"]
 		for i: int in int(flock.get("count",3)):
@@ -759,6 +765,8 @@ func light_liquids(lamp: OmniLight3D) -> void:
 
 func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 	clock += delta
+	for bush: Tumbleweed in _tumbleweeds:
+		bush.advance(delta,guiding_wind)
 	if observer.is_finite():
 		for material: ShaderMaterial in walker_materials:
 			material.set_shader_parameter("walker",observer/VoxelMapGeometry.UNIT)

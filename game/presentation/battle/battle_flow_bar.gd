@@ -2,9 +2,30 @@ class_name BattleFlowBar
 extends HBoxContainer
 
 ## 一行战况，随时看得到停下来的缘由。头像顺序取自本轮调度，数字是还可出的拍。
+## Closed up (DECISIONS「战斗一排」) the bar is not a row of its own: its stamp, 锁定, the turn
+## order and 连战选招 as one button (it names the preference held; a press takes the next) stand
+## in the panel's strip row (`lend`), and what the stop is about goes into the strip's one
+## sentence (`strip_note`).
 signal target_requested(id: StringName)
 signal strategy_requested(strategy: int)
 
+## Whether the fight has a flow to show (the bar itself is hidden while its pieces are lent).
+var shown: bool = false
+## Lent: what the stop is about, for the strip's sentence ("" for the plain hints, which the
+## stamp's own word and the button beside the moves already say).
+var strip_note: String = ""
+## Whether the turn order has room by the bar's own measure. Lent, the strip row has the last
+## word (`allow_order`): its sentence comes first.
+var order_wanted: bool = false
+var _order_allowed: bool = true
+var _lock_wanted: bool = false
+## 连战选招 as one button, lent with the rest.
+var _cycle: Button
+var _held: int = 0
+var _manual: bool = false
+var _host: BoxContainer = null
+## The patch behind the stamp's word.
+var _seal: Control
 var _stamp: Label
 var _reason: Label
 var _lock: Button
@@ -20,19 +41,26 @@ var _reason_key: StringName
 var _narrow: bool = false
 var _last_encounter: StringName
 
+const STAMP_LEAST: float = 82.0
+
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	alignment = BoxContainer.ALIGNMENT_CENTER
+	_seal = Control.new()
+	_seal.name = "Stamp"
+	_seal.custom_minimum_size.x = STAMP_LEAST
+	_seal.size_flags_vertical = Control.SIZE_FILL
+	_seal.draw.connect(_draw_seal)
+	add_child(_seal)
 	_stamp = Label.new()
 	_stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stamp.add_theme_color_override("font_color", UiPalette.LANTERN)
 	_stamp.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
-	_stamp.custom_minimum_size.x = 82
 	_stamp.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_stamp.size_flags_vertical = Control.SIZE_FILL
-	_stamp.resized.connect(queue_redraw)
-	add_child(_stamp)
+	_stamp.mouse_filter = Control.MOUSE_FILTER_PASS
+	_seal.add_child(_stamp)
+	_stamp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_reason = Label.new()
 	_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reason.size_flags_vertical = Control.SIZE_FILL
@@ -62,10 +90,15 @@ func _ready() -> void:
 	add_child(_strategy_label)
 	for i: int in CombatStance.Value.size():
 		var button: Button = _chip()
-		_dress_strategy(button)
+		dress_strategy(button)
 		button.toggle_mode = true
 		button.pressed.connect(_select.bind(i))
 		_strategies.append(button)
+	_cycle = _chip()
+	_cycle.name = "Preference"
+	dress_strategy(_cycle, false)
+	_cycle.visible = false
+	_cycle.pressed.connect(func() -> void: strategy_requested.emit((_held + 1) % _strategies.size()))
 	_words()
 	resized.connect(queue_redraw)
 
@@ -85,6 +118,17 @@ func _words() -> void:
 	for i: int in _strategies.size():
 		_strategies[i].text = labels[i]
 		_strategies[i].tooltip_text = notes[i] + "\n" + tr("仅影响自动选招，切换不耗拍。")
+	# The one button keeps the width of its longest word: the row does not shift as it changes.
+	var widest: float = 0.0
+	for word: String in labels:
+		widest = maxf(widest, _cycle.get_theme_font("font").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, _cycle.get_theme_font_size("font_size")).x)
+	_cycle.custom_minimum_size.x = ceilf(widest + _cycle.get_theme_stylebox("normal").get_minimum_size().x)
+	_show_cycle()
+
+
+func _show_cycle() -> void:
+	_cycle.text = _strategies[_held].text
+	_cycle.tooltip_text = tr("连战选招") + "\n" + _strategies[_held].tooltip_text
 
 
 func _select(index: int) -> void:
@@ -104,15 +148,17 @@ func _chip() -> Button:
 
 
 ## A light jade tick and rule for a preference. Only the physical stance uses a lacquer plaque.
-func _dress_strategy(button: Button) -> void:
+## `tick`: one of the three side by side (the one held is ticked); without it the one button
+## that names the preference held (closed up).
+func dress_strategy(button: Button, tick: bool = true) -> void:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var selected: bool = state in ["pressed", "hover_pressed"]
+		var selected: bool = state in ["pressed", "hover_pressed"] or not tick
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(UiPalette.PATINA, 0.35 if selected else 0.2 if state == "hover" else 0.06)
+		box.bg_color = Color(UiPalette.PATINA, 0.35 if selected and tick else 0.2 if state == "hover" else 0.06)
 		box.border_color = UiPalette.LORE if selected else UiPalette.PATINA
 		box.border_width_bottom = 2 if selected else 1
-		box.content_margin_left = 19
-		box.content_margin_right = 5
+		box.content_margin_left = 19 if tick else 8
+		box.content_margin_right = 5 if tick else 8
 		if state == "focus":
 			box.draw_center = false
 			box.set_border_width_all(1)
@@ -120,7 +166,82 @@ func _dress_strategy(button: Button) -> void:
 	button.add_theme_color_override("font_color", UiPalette.LORE)
 	for key: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(key, UiPalette.LORE.lightened(0.65))
-	button.draw.connect(_check_mark.bind(button))
+	if tick:
+		button.draw.connect(_check_mark.bind(button))
+
+
+## Closed up: the stamp at the head of `row`; 锁定, the turn order and 连战选招's one button after
+## `after`. The bar itself is hidden until `take_back`.
+func lend(row: BoxContainer, after: Control) -> void:
+	if _host == row:
+		return
+	take_back()
+	_host = row
+	remove_child(_seal)
+	row.add_child(_seal)
+	row.move_child(_seal, 0)
+	var at: int = after.get_index() + 1
+	for piece: Control in _lent_after():
+		remove_child(piece)
+		row.add_child(piece)
+		row.move_child(piece, at)
+		at += 1
+	visible = false
+	_show_lent()
+
+
+func take_back() -> void:
+	if _host == null:
+		return
+	var at: int = 2
+	_host.remove_child(_seal)
+	add_child(_seal)
+	move_child(_seal, 0)
+	for piece: Control in [_lock, _order]:
+		_host.remove_child(piece)
+		add_child(piece)
+		move_child(piece, at)
+		at += 1
+	_host.remove_child(_cycle)
+	add_child(_cycle)
+	_cycle.visible = false
+	_host = null
+	_order_allowed = true
+	_seal.visible = true
+	visible = shown
+
+
+func lent() -> bool:
+	return _host != null
+
+
+func order_box() -> Control:
+	return _order
+
+
+## Lent: the row says whether the turn order has room beside its sentence.
+func allow_order(on: bool) -> void:
+	_order_allowed = on
+	_order.visible = order_wanted and on and shown
+
+
+## The whole bar, or its pieces where they stand, faded out and in (a fight that ended).
+func set_alpha(alpha: float) -> void:
+	for piece: Control in [self, _seal, _lock, _order, _cycle]:
+		piece.modulate.a = alpha
+
+
+func _lent_after() -> Array[Control]:
+	return [_lock, _order, _cycle]
+
+
+func _show_lent() -> void:
+	if _host == null:
+		return
+	_seal.visible = shown
+	_lock.visible = shown and _lock_wanted
+	_order.visible = shown and order_wanted and _order_allowed
+	_cycle.visible = shown and not _manual
 
 
 func _check_mark(button: Button) -> void:
@@ -139,13 +260,19 @@ func _fit_reason() -> void:
 
 
 func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: Callable, width: float, compact: bool) -> void:
-	visible = flow.available and p.completion_outcome < 0
-	if not visible:
+	shown = flow.available and p.completion_outcome < 0
+	visible = shown and _host == null
+	if not shown:
+		strip_note = ""
+		_show_lent()
 		return
 	_narrow = compact or width < 980
 	_lock_id = flow.actor_id
 	var foe: BattleParticipantProjection = p.participant(_lock_id)
-	_lock.visible = foe != null and foe.targetable and _lock_id != p.focused_target_id and not flow.running
+	_lock_wanted = foe != null and foe.targetable and _lock_id != p.focused_target_id and not flow.running
+	_lock.visible = _lock_wanted
+	# What the stop is about (a plain hint is not: the stamp's word says as much).
+	var about: bool = false
 	var who: String = foe.fighter_name() if foe != null else tr("对手")
 	var victim: BattleParticipantProjection = p.participant(flow.victim_id)
 	var to: String = " → " + victim.fighter_name() if victim != null else ""
@@ -171,37 +298,49 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 				if flow.reason == &"special" and foe != null and not foe.telegraph.is_empty():
 					move = foe.telegraph
 				note = who + " · " + move + to
+				about = true
 			&"earned":
 				stamp = tr("得拍")
 				note = tr("赢得一拍，趁势出招。")
+				about = true
 			&"low":
 				stamp = tr("危急")
 				note = tr("精、气或神告急。")
+				about = true
 				alarm = true
 			&"exposed":
 				stamp = tr("破绽")
 				note = tr("%s 露出破绽。") % who
+				about = true
 			&"target":
 				stamp = tr("换敌")
 				note = tr("选下一位对手。")
+				about = true
 			&"school":
 				stamp = tr("追招")
 				note = tr("有招可接，趁现在。")
+				about = true
 			&"held":
 				alarm = true
 				# TRANSLATORS: the 连战 bar's stamp when the player is held by an enemy (off balance, sealed, trapped) and has a move that answers it.
 				stamp = tr("受制")
 				# TRANSLATORS: the 连战 bar's note under 受制: the player may answer the hold with the one move that is lit (寂识·止念, once a fight) or let it pass with 收势.
 				note = tr("被制住了：出手解开，或收势硬挨。")
+				about = true
 			&"blocked":
 				note = tr("没有可用的普通招式。")
+				about = true
 			&"takeover":
 				stamp = tr("接管")
 		if flow.manual and flow.reason in [&"choose", &"opening", &"takeover", &""]:
 			note = tr("逐拍手动")
+	strip_note = note if about else ""
 	_colour = Color("ae301a") if alarm else Color("226758") if flow.running else Color("813c20")
 	_stamp.text = stamp
-	_stamp.tooltip_text = stamp
+	# Lent, the plain hint is the stamp's (the row has one sentence, the strip's).
+	_stamp.tooltip_text = note if _host != null else stamp
+	_seal.custom_minimum_size.x = maxf(STAMP_LEAST, ceilf(_stamp.get_minimum_size().x))
+	_seal.queue_redraw()
 	if _reason.text != note:
 		_reason.text = note
 		_fit_reason()
@@ -217,12 +356,16 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 			_pulse.tween_property(_stamp, "modulate", Color.WHITE, 0.35).from(Color(1.5, 1.3, 0.7))
 		queue_redraw()
 	_strategy_label.visible = not flow.manual
+	_manual = flow.manual
+	_held = flow.strategy
+	_show_cycle()
 	for i: int in _strategies.size():
 		var button: Button = _strategies[i]
 		button.set_pressed_no_signal(flow.strategy == i)
 		button.visible = not flow.manual
 		button.custom_minimum_size.x = 56 if _narrow else 76
 	_roster(p, portrait, width)
+	_show_lent()
 
 
 func _roster(p: BattlePresentationProjection, portrait: Callable, width: float) -> void:
@@ -274,7 +417,8 @@ func _roster(p: BattlePresentationProjection, portrait: Callable, width: float) 
 			_picks.append(pick)
 			_order.add_child(pick)
 	var side: int = 28 if _narrow else 38
-	_order.visible = ids.size() * (side + 3) <= width * 0.35
+	order_wanted = ids.size() * (side + 3) <= width * 0.35
+	_order.visible = order_wanted and (_host == null or _order_allowed)
 	for i: int in _picks.size():
 		var value: BattleParticipantProjection = p.participant(ids[i])
 		var pick: Button = _picks[i]
@@ -312,5 +456,8 @@ func _draw() -> void:
 	draw_rect(box, Color("22170ff5"))
 	for y: float in [box.position.y, box.end.y]:
 		draw_line(Vector2(-6, y), Vector2(box.end.x, y), Color(UiPalette.GOLD, 0.64))
-	var patch := BattleMovePlaque.cut_box(Rect2(Vector2(1, 1), _stamp.size - Vector2(2, 2)), 5, 6)
-	draw_colored_polygon(patch, _colour)
+
+
+func _draw_seal() -> void:
+	var patch := BattleMovePlaque.cut_box(Rect2(Vector2(1, 1), _seal.size - Vector2(2, 2)), 5, 6)
+	_seal.draw_colored_polygon(patch, _colour)

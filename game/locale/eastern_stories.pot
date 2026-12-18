@@ -2955,6 +2955,10 @@ msgstr ""
 msgid "西 · 土方 · 工地"
 msgstr ""
 
+#: scenes/world/guanbei/guanbei_barrow.tscn
+msgid "逆灵宫 · 收管"
+msgstr ""
+
 #. name
 #. native:guanbei/camp short
 #: scenes/world/guanbei/guanbei_camp.tscn data/common/atlas.json data/guanbei/rooms.json

@@ -51914,3 +51914,6 @@ msgstr "Plantarte no te cuesta ningún turno. Pero si en esa ronda ya no le qued
 
 msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
 msgstr "Con ese tirón recuperas primero un respiro, venga él o no. Después, si el de enfrente ataca y tú recoges a tiempo, se acaban los turnos ocupados; si no recoges y te golpean, los que quedan siguen su curso."
+
+msgid "逆灵宫 · 收管"
+msgstr "Palacio Negro · custodia"

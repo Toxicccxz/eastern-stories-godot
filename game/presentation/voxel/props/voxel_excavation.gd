@@ -22,7 +22,7 @@ func _span(into: Node3D, a: Vector3, b: Vector3, size: float, hue: String) -> vo
 
 ## Yellow soil above a thin pale compacted stratum. The near lip is broken
 ## low; a bench left against the far wall catches chips from the next cut.
-func trench(w: float, d: float, depth: float, strata: Array) -> void:
+func trench(w: float, d: float, depth: float, strata: Array, lined: bool = false) -> void:
 	var deep := depth > 1.6
 	var side := -1.0 if deep else 1.0
 	s.box(root, Vector3(0, -depth - 0.06, 0), Vector3(w, 0.12, d), "4a352a")
@@ -83,7 +83,7 @@ func trench(w: float, d: float, depth: float, strata: Array) -> void:
 			s.box(root, board, Vector3(0.8 - 0.095 * k, 0.11, 0.105), "723121")
 			s.box(root, board + Vector3(-0.17, 0.059, 0), Vector3(0.03, 0.016, 0.104), "bd8745")
 	# Worn rails, the poles standing proud of the soil and lashed with hemp.
-	var foot := Vector3(-side * w * 0.19, -depth, 0.42)
+	var foot := Vector3((-1.0 if lined else -side) * w * 0.19, -depth, 0.42)
 	var tip := Vector3(foot.x, 0.94, -d / 2 + 0.28)
 	for edge: float in [-0.35, 0.35]:
 		var shift := Vector3.RIGHT * edge
@@ -125,11 +125,83 @@ func trench(w: float, d: float, depth: float, strata: Array) -> void:
 	_span(root, head, head + Vector3(side * 0.25, 1.05, -0.45), 0.076, "975731")
 	s.box(root, head, Vector3(0.52, 0.11, 0.115), "393740")
 	s.box(root, head - Vector3.RIGHT * side * 0.25, Vector3(0.094, 0.12, 0.21), "a2a4a3:gloss")
+	if lined:
+		_lining(w, d, depth)
+
+
+## The top of an older masonry passage, exposed as the bank is dug back.
+## The last two courses step in to take the weight of the broken lintel.
+func _lining(w: float, d: float, depth: float) -> void:
+	var back := Vector3(w * 0.10, -depth, -d / 2 + 0.80)
+	var course := (depth - 0.20) / 6.0
+	var stone := ["394347", "40515a", "58676b", "64777b", "728080", "89908a"]
+	s.box(root, back + Vector3.UP * (course * 3), Vector3(1.94, course * 6, 0.10), "10101b")
+	for side: int in [-1, 1]:
+		for row: int in 6:
+			var inset := maxf(row - 3, 0) * 0.15
+			var shift := Vector3(side * (1.01 - inset * 0.5), (row + 0.5) * course, 0.16)
+			var face := rng.randf_range(0.50, 0.62)
+			s.box(root, back + shift, Vector3(0.51 + inset, course - 0.021, face), Shapes.tinted(stone[row], rng))
+			var edge := back + shift + Vector3(side * (0.173 + inset * 0.5), 0.06, face * 0.5)
+			s.box(root, edge, Vector3(0.131, 0.144, 0.065), stone[row - 1 if row > 0 else 0])
+	_lintel(back + Vector3(0, course * 6, 0.14), stone)
+	for row: int in 3:
+		for tile: int in 3:
+			var step := Vector3((tile - 1) * 0.42, 0.04 * row, 0.29 + row * 0.43)
+			s.box(root, back + step, Vector3(0.41, 0.15 + step.y * 2, 0.42), stone[(row + tile) % 3])
+	# Braced shoring with a lopped end and three turns of rope at each joint.
+	var stave := w / 2 - 0.77
+	var joint := Vector3(stave, 0.85, -d / 2 + 0.77)
+	_span(root, Vector3(stave, -depth, joint.z), joint, 0.17, "77422a")
+	_span(root, joint - Vector3.UP * 0.78, joint + Vector3.BACK * 0.67, 0.108, "995832")
+	s.box(root, joint + Vector3.BACK * 0.24, Vector3(0.19, 0.19, 1.12), "6e3924")
+	for i: int in 3:
+		s.box(root, joint - Vector3.UP * (0.094 + i * 0.051), Vector3(0.22, 0.037, 0.22), "c8985b")
+	# The front support sheared at the bank, exposing the passage below.
+	var stump := Vector3(stave, 0, -joint.z)
+	s.box(root, stump - Vector3.UP * (depth * 0.5), Vector3(0.17, depth + 0.19, 0.17), "60381f")
+	for i: int in 3:
+		var splinter := 0.136 - i * 0.031
+		s.box(root, stump + Vector3(i * 0.055 - 0.055, 0.08 + splinter * 0.5, 0), Vector3(0.054, splinter, 0.16), "c28650")
+		s.box(root, joint + Vector3(0, i * 0.06 - 0.06, 0.78 + splinter * 0.5), Vector3(0.182, 0.06, splinter), "d39656")
+	# Fragment of a painted beam on the lip. Islands of vermilion survive
+	# under the cracked dark finish, down to the last exposed splinters.
+	var log_at := Vector3(0.72, 0.22, d / 2 - 0.23)
+	s.box(root, log_at - Vector3.UP * 0.20, Vector3(1.49, 0.29, 0.29), "885336")
+	for i: int in 4:
+		var offset := Vector3(i * 0.05, (i % 2) * 0.119, floori(i / 2.0) * 0.135)
+		s.box(root, log_at + offset, Vector3(1.65 - i * 0.17, 0.126, 0.14), "5e3526" if i % 2 else "47251d")
+	for i: int in 11:
+		var x := rng.randf_range(-0.41, 0.56)
+		s.box(root, log_at + Vector3(x, 0.181, 0.066), Vector3(rng.randf_range(0.05, 0.17), 0.016, 0.15), "a03925" if i % 3 else "bc6831")
+	s.box(root, log_at + Vector3(0.23, 0.065, 0.07), Vector3(0.082, 0.27, 0.298), "ae8248")
+
+
+## Earth clings to the broken backs of the capstones. What protrudes
+## below them is a band of bronze held to the face by two old studs.
+func _lintel(at: Vector3, stone: Array) -> void:
+	s.box(root, at + Vector3.UP * 0.084, Vector3(2.65, 0.171, 0.69), stone[0])
+	s.box(root, at + Vector3(0, 0.027, 0.36), Vector3(2.47, 0.059, 0.112), stone[3])
+	s.box(root, at + Vector3(0, 0.125, 0.351), Vector3(2.49, 0.083, 0.055), "916338")
+	for side: int in [-1, 1]:
+		var pin := at + Vector3(side * 0.89, 0.111, 0.388)
+		s.box(root, pin, Vector3(0.22, 0.19, 0.102), "427875")
+		s.box(root, pin + Vector3.BACK * 0.054, Vector3(0.121, 0.106, 0.046), "d09951")
+	var x := -1.30
+	for i: int in 4:
+		var width: float = [0.53, 1.07, 0.35, 0.65][i]
+		var slab := at + Vector3(x + width * 0.5, 0.21, rng.randf_range(0.029, 0.102))
+		s.box(root, slab, Vector3(width - 0.018, 0.107, 0.74), stone[2 + i % 3])
+		s.box(root, slab + Vector3(0, 0.051, 0.27), Vector3(width - 0.083, 0.029, 0.12), stone[5])
+		x += width
+	for i: int in 20:
+		var chip := Vector3(rng.randf_range(-1.22, 1.22), 0.27, rng.randf_range(-0.26, 0.021))
+		s.box(root, at + chip, Vector3(0.18, rng.randf_range(0.08, 0.18), 0.19), ["805234", "b77b47", "485854"][i % 3])
 
 
 ## Throw the clay to one side of the heap. Offset the peak from the base
 ## and let the light-coloured spoil run down just one face.
-func spoil(w: float, d: float, height: float, strata: Array) -> void:
+func spoil(w: float, d: float, height: float, strata: Array, sherds: Array = []) -> void:
 	var step := Vector3(w / 11, height / 13, d / 9)
 	for i: int in range(-5, 6):
 		for j: int in range(-4, 5):
@@ -142,6 +214,32 @@ func spoil(w: float, d: float, height: float, strata: Array) -> void:
 			var core := Vector3(i * step.x, rise / 2, j * step.z)
 			s.box(root, core, Vector3(step.x, rise, step.z), Shapes.tinted(strata[cap + 1], rng, 0.068))
 			s.box(root, core + Vector3.UP * rise / 2, Vector3(step.x, step.y, step.z), Shapes.tinted(strata[cap], rng, 0.096))
+
+	if not sherds.is_empty():
+		_pottery(w, d, height, sherds)
+
+
+## A painted pot shattered in the dig. Its foot is still embedded in
+## the heap. Rings open towards the missing part of the shoulder.
+func _pottery(w: float, d: float, height: float, clay: Array) -> void:
+	var middle := Vector3(-w * 0.15, height * 0.75, d * 0.09)
+	var turn := Basis.from_euler(Vector3(-0.13, 0.6, -0.38))
+	for tier: int in 5:
+		var radius: float = [0.27, 0.35, 0.37, 0.29, 0.26][tier]
+		for i: int in range(tier, 14 - tier):
+			var angle := TAU * i / 14.0
+			var p := middle + turn * Vector3(radius * sin(angle), tier * 0.113, radius * cos(angle))
+			var hue: String = clay[1 if tier == 2 else (2 if tier == 4 or (tier == 1 and i % 3 == 1) else 0)]
+			var size := Vector3(radius * 0.44, 0.119, 0.073)
+			s.tilted_box(root, p, size, hue, (turn * Basis(Vector3.UP, angle)).get_euler())
+	for i: int in 14:
+		var angle := rng.randf_range(-1.7, 1.7)
+		var at := Vector3(-w * rng.randf_range(0.39, 0.66), 0.075, d * rng.randf_range(-0.6, 0.55))
+		var tilt := Vector3(rng.randf_range(-0.21, 0.21), angle, rng.randf_range(-0.19, 0.19))
+		s.tilted_box(root, at, Vector3(0.185, 0.059, 0.138), clay[i % 3], tilt)
+		if i % 3 == 0:
+			s.tilted_box(root, at + Basis.from_euler(tilt).y * 0.035, Vector3(0.171, 0.018, 0.042), clay[1], tilt)
+
 
 ## A tipped pannier and the spoil that spilled out when the pole snapped.
 func dropped(strata: Array) -> void:
@@ -197,7 +295,7 @@ class Hoist extends RefCounted:
 	var sling := Node3D.new()
 	var basket := Node3D.new()
 	var payload := Node3D.new()
-	var dust := Node3D.new()
+	var dust: Node3D
 
 	func pose(time: float, breeze: float) -> Vector3:
 		var t := fposmod(time + 0.43 * sin(time * 0.87), 9.7)
@@ -224,7 +322,28 @@ class Hoist extends RefCounted:
 		return drum.transform * CRANK
 
 
-func hoist(w: float, d: float, h: float, wood: Array) -> Hoist:
+## The brake holds a full basket above the lip. Only the suspended
+## end moves in the wind, with the sling, the pot sherd and the clay.
+func _suspend(rig: Hoist) -> void:
+	var slack := rig.pivot.position.y * 0.34
+	rig.cord.position.y = -slack * 0.5
+	rig.cord.scale.y = slack
+	rig.sling.position.y = -slack
+	rig.sling.scale = Vector3(1.16, 1, 1.16)
+	# A pin through the drum's cheek, wedged against its support.
+	s.box(rig.drum, Vector3(0.275, 0, 0), Vector3(0.062, 0.46, 0.46), "472722")
+	s.box(rig.drum, Vector3(0.355, -0.17, 0.132), Vector3(0.31, 0.064, 0.07), "b38042")
+	for i: int in 9:
+		var clay := Vector3((i % 3 - 1) * 0.174, 0.18 + 0.04 * sin(i), (floori(i / 3.0) - 1) * 0.174)
+		s.box(rig.payload, clay, Vector3(0.175, 0.165, 0.175), "ddd0af" if i % 3 else "978470")
+	# Slip and red paint on one broken piece of the rim.
+	for i: int in 4:
+		var sherd := Vector3(0.10 - i * 0.076, 0.32 - i * 0.021, 0.13 - i * 0.037)
+		s.box(rig.payload, sherd, Vector3(0.084, 0.22, 0.077), "a84926")
+		s.box(rig.payload, sherd + Vector3(0, 0.045, 0.008), Vector3(0.085, 0.042, 0.097), "eabc77")
+
+
+func hoist(w: float, d: float, h: float, wood: Array, suspended: bool = false) -> Hoist:
 	var rig := Hoist.new()
 	# Leave a clear square down the middle of the shored shaft.
 	s.box(root, Vector3(0, -1.55, 0), Vector3(w, 0.1, d), "1d1415")
@@ -280,9 +399,13 @@ func hoist(w: float, d: float, h: float, wood: Array) -> Hoist:
 		_span(rig.sling, end, pin, 0.044, "d99e50")
 	_basket(rig.basket, Vector3.ZERO)
 	rig.basket.add_child(rig.payload)
+	if suspended:
+		_suspend(rig)
+		return rig
 	for i: int in 9:
 		var at := Vector3((i % 3 - 1) * 0.17, 0.15 + 0.059 * sin(i), (floori(i / 3.0) - 1) * 0.17)
 		s.box(rig.payload, at, Vector3(0.18, 0.17, 0.18), "ac8459" if i % 3 else "ddd0ae")
+	rig.dust = Node3D.new()
 	rig.dust.name = "ShaftDust"
 	root.add_child(rig.dust)
 	for i: int in 10:

@@ -47,11 +47,19 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	facade.shapes = shapes
 	facade.noise = noise
 	facade.ambience = ambience
+	if data.get("construction", "") == "stone_seal":
+		const StoneSeal = preload("res://presentation/voxel/props/voxel_stone_seal.gd")
+		body.name = "StoneSeal"
+		StoneSeal.new(shapes, body).build(w, d, height, data)
+		return
 	# A fly and tied flaps share the same poles, with a single south-facing opening.
 	if data.get("stepped_tiles",false) and data.get("roof_tiles","")=="cloth" and not entrances.is_empty():
 		Shelter.new(shapes,body,data).tent(w,d,height,entrances[0])
 		if data.has("hanging_flag"):
 			_hanging_flag(_node(entrances[0],body),data["hanging_flag"])
+		return
+	if data.get("watchtower","") in ["portcullis","gallery"] and not entrances.is_empty():
+		_watchtower(w,d,data,entrances[0].x)
 		return
 	if data.has("rampart"):
 		const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
@@ -152,6 +160,48 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		_painted_beam(body,w,d,data)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
+
+## A curtain wall with a clear way through it. Keep the lookout on one
+## flank of a raised grille so the player can see the road beyond it.
+func _watchtower(w: float, d: float, data: Dictionary, door: float) -> void:
+	const Watchtower = preload("res://presentation/voxel/props/voxel_watchtower.gd")
+	const Stockyard = preload("res://presentation/voxel/props/voxel_stockyard.gd")
+	var frame := _node(Vector3.RIGHT*door,_body)
+	var tower := Watchtower.new(shapes,frame,d,data)
+	var width := tower.opening+2.88
+	var grated: bool = data["watchtower"]=="portcullis"
+	if grated:
+		width = tower.opening
+		tower.portcullis()
+	else:
+		tower.gallery(width)
+		_roof(_body,frame.position,width,d+0.52,tower.high,data)
+		if data.has("frieze"):
+			_painted_beam(_node(frame.position-Vector3.UP*0.09,_body),width,d+0.23,data)
+	for side: float in [-1.0,1.0]:
+		var wing := (w-width)*0.5-side*door
+		if wing<0.1:
+			continue
+		var x := side*(width+wing)*0.5
+		if grated:
+			# Keep both the cloth and the sentry roof away from the opening.
+			var flag: Dictionary = data.get("hanging_flag",{})
+			var shelter := side!=signf(float(flag.get("side",1.0)))
+			tower.curtain(x,wing,shelter)
+			if shelter:
+				# Pitch down towards the road. The high side stands out on
+				# corbels, clear of the foot of the wall in either view.
+				var shed := minf(2.08,wing)
+				var at := Vector3(x+side*(wing-shed)*0.5,0,d*0.56)
+				tower.lookout(at,shed,d*0.49)
+				var canopy := _node(frame.position+at,_body)
+				canopy.rotation.y = PI
+				_roof(canopy,Vector3.ZERO,shed,d*0.49,tower.high,data)
+			elif not flag.is_empty():
+				tower.standard(x+side*wing*0.19,flag,ambience)
+		else:
+			Stockyard.rampart(shapes,_node(Vector3.RIGHT*(door+x),_body),wing,d,tower.low,data)
+
 
 ## The first portal locates the tall central bay. The rest of the same
 ## footprint is given over to the low flanking wings and their service doors.
