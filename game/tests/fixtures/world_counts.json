@@ -879,7 +879,7 @@
 		"native.school2.junior_brother_reciting",
 		"native.school2.junior_brother_drilling"
 	],
-	"world_npcs": 987,
+	"world_npcs": 990,
 	"resident_maps": 182,
 	"new_game_items": 1384,
 	"snow_outdoor_passages": 18,
@@ -1079,7 +1079,7 @@
 		"snow.postoffice_house": 1,
 		"snow.workplace_house": 0,
 		"snow.hockshop_house": 0,
-		"snow.school_compound": 18,
+		"snow.school_compound": 21,
 		"snow.temple_house": 1,
 		"snow.academy": 1,
 		"snow.rain_compound": 2,
