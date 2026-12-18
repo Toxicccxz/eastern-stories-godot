@@ -41,7 +41,7 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	var height: float = data.get("height",3.4)
 	var masses: Array = data.get("masses",[])
 	var enclosure: float = data.get("enclosure_height",height)
-	# `ruined` (spath.c: 路旁隐约可见房舍, 皆已破败): walls fallen to uneven heights, no roof.
+	# `ruined` (spath.c: 路旁隐约可见房舍, 皆已破败): broken walls, sometimes a roof fragment.
 	var ruined: bool = data.get("ruined",false)
 	facade = Facade.new()
 	facade.shapes = shapes
@@ -86,6 +86,10 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 	if data.get("construction","")=="open_shed":
 		apron = minf(d*0.44,1.94)
 		Shelter.new(shapes,body,data).bays(w,d,height,apron)
+	if ruined and entrances.is_empty() and data.get("ruined_roof","") in ["pan","reed"]:
+		const Ruin = preload("res://presentation/voxel/props/voxel_ruin.gd")
+		Ruin.new(shapes,body).build(Vector2(w,d),enclosure,data,ambience)
+		return
 	_walls(body,w,d,enclosure,data,entrances)
 	if ruined:
 		pass

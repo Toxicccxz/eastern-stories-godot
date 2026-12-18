@@ -100,6 +100,11 @@ func _great_pine() -> void:
 		_banyan(height,radius,trunk)
 		_pine_litter(radius,trunk)
 		return
+	if data.get("species","")=="camphor":
+		const Camphor := preload("res://presentation/voxel/props/voxel_camphor.gd")
+		Camphor.new(s,root,data).build(Vector3(radius,height,radius),trunk,tree_shapes,ambience)
+		_pine_litter(radius,trunk)
+		return
 	if data.get("species","")=="locust":
 		_old_locust(height,radius,trunk)
 		_pine_litter(radius,trunk)
@@ -1019,6 +1024,9 @@ func _vines(w: float) -> void:
 	var leaves: Array = _colors("colors",["3e6a37","4f7d40","5f8f48","2f5530"])
 	var top: float = float(data.get("height",3.0))
 	var lengths: Array = data.get("length",[2.0,4.0])
+	if data.has("loop"):
+		_vine_loop(w, top, lengths, leaves)
+		return
 	if data.has("runner"):
 		_wall_ivy(w,top,lengths,leaves)
 		return
@@ -1037,6 +1045,58 @@ func _vines(w: float) -> void:
 			leaf += 1
 		if ambience != null:
 			ambience.sway(vine,i*1.3,float(data.get("swing",0.06)))
+
+
+## A thick creeper hangs from the crook of a splintered trunk. Its
+## load-bearing loop and the finer shoots swing from the same branch.
+func _vine_loop(w: float, top: float, lengths: Array, leaves: Array) -> void:
+	var bark := String(data.get("stem", "674733"))
+	var rind := s.color(bark).darkened(0.34).to_html(false)
+	var gold := String(data["loop"])
+	var sway := float(data.get("swing", 0.05))
+	var count := int(data.get("count", 4))
+	var socket := Vector3(0, top, 0.0)
+	var radius := minf(w * 0.38, 0.24)
+	# Rooted behind the hanging grip, within the blocked footprint.
+	for k: int in 16:
+		var t := float(k) / 15.0
+		var z := 0.59 - 0.16 * t + sin(t * 7.0) * 0.06
+		var at := Vector3(radius * sin(t * 4.3) * 0.41, (k + 0.5) * top / 16, z)
+		var width := radius * (1.83 - t * 0.91)
+		s.box(root, at, Vector3(width, top / 16 + 0.021, width * 1.24), rind if k % 3 else bark)
+		s.box(root, at + Vector3(width * 0.48, 0, -0.012), Vector3(width * 0.29, top / 16, width * 0.49), bark)
+		if k % 3 == 1:
+			s.box(root, at + Vector3(0, 0.043, -width * 0.59), Vector3(width, 0.12, 0.17), leaves[k % leaves.size()])
+	s.box(root, socket + Vector3(0, -0.04, 0.19), Vector3(radius, 0.22, 0.97), bark)
+	s.box(root, socket + Vector3(0.014, 0.091, 0.36), Vector3(radius * 1.3, 0.105, 0.51), leaves[1])
+	for i: int in count:
+		var main := i == 0
+		var angle := i * 2.4
+		var vine := Node3D.new()
+		vine.position = socket + Vector3(sin(angle) * radius * 0.54, 0.04, -0.2 if main else 0.05 + 0.19 * cos(angle))
+		root.add_child(vine)
+		var drop := float(lengths[1]) if main else rng.randf_range(lengths[0], lengths[1])
+		var steps := ceili(drop / 0.13)
+		var h := drop / steps
+		for j: int in steps:
+			var t := (j + 0.5) / steps
+			var twist := angle + t * 11.0
+			var at := Vector3(radius * sin(twist) * 0.47, -t * drop, 0.078 * sin(0.64 * twist + angle))
+			var size := 0.092 if main else 0.047
+			s.box(vine, at, Vector3(size, h + 0.024, size), rind if main else bark)
+			if main:
+				var spread := smoothstep(0.58, 0.77, t) - smoothstep(0.81, 1.0, t)
+				var offset := Vector3(0.063 * cos(2.0 * twist), 0.0, -0.065 * sin(2.0 * twist) - spread * 0.37)
+				s.box(vine, at + offset, Vector3(0.09, h + 0.039, 0.11), gold)
+			if j % 3 != i % 3 or (main and t > 0.48):
+				continue
+			var side := 1.0 if j % 2 else -1.0
+			var fan := at + Vector3(0.077 * side, -0.02, 0)
+			var hue := (i + j) % leaves.size()
+			s.box(vine, fan, Vector3(0.18, 0.09, 0.18), leaves[hue])
+			s.box(vine, fan + Vector3(0.09 * side, -0.05, 0), Vector3(0.086, 0.054, 0.104), leaves[mini(hue + 1, leaves.size() - 1)])
+		if ambience != null:
+			ambience.sway(vine, angle, sway * (0.45 if main else 1.0))
 
 
 ## A woody runner gripping masonry. Root the whole patch over the coping.

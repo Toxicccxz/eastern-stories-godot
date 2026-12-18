@@ -664,6 +664,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if data.has("lip_moss"):
+		_hanging_grotto(w, d, height, rock)
+		return
 	if not data.get("scorched",[]).is_empty():
 		_scorched_mouth(w,d,height,rock,data["scorched"])
 		return
@@ -677,6 +680,66 @@ func _cave_mouth(w: float, d: float) -> void:
 		s.shard(root,Vector3(-cos(a)*w*0.55,sin(a)*height*0.95+0.1,d*0.3),Vector3(0.5,0.45,0.45),_pick(rock),i,a)
 	for drip: int in 4:
 		s.box(root,Vector3((drip-1.5)*w*0.18,height*0.8-drip%2*0.15,d*0.3),Vector3(0.06,0.3,0.06),String(data.get("slime","8f8a4a")))
+
+## A hanging grotto on a spur of rock. Successive rings step down into
+## shadow. The last few slabs project over the void below the sill.
+func _hanging_grotto(w: float, d: float, h: float, rock: Array) -> void:
+	var vary := Shapes.spot_rng(root.position, 419)
+	var moss := String(data["lip_moss"])
+	var step := h / 10.0
+	for k: int in 12:
+		var y := -0.34 - k * 0.66
+		var span := w * (1.35 + k * 0.067 + 0.11 * cos(k))
+		s.box(root, Vector3(-0.09 * sin(k), y, -d * 0.2), Vector3(span, 0.69, d * (1.39 + 0.17 * sin(k))), _pick(rock))
+		for sign_x: float in [-1.0, 1.0]:
+			var at := Vector3(sign_x * span * 0.45, y - 0.07, d * 0.38)
+			s.box(root, at, Vector3(span * 0.24, 0.78, d * vary.randf_range(0.46, 0.75)), _pick(rock))
+	s.box(root, Vector3(0, h * 0.43, -d * 0.28), Vector3(w * 0.92, h * 0.88, d * 0.34), "111828")
+	for layer: int in 3:
+		var z := d * (layer * 0.31 - 0.04)
+		for j: int in 12:
+			var line := (j + 0.5) * step
+			for side: int in [-1, 1]:
+				var opening := w * (0.323 + layer * 0.049 - pow(maxf(0.0, j - 4.0), 2) * 0.012)
+				opening = maxf(-0.022, opening + vary.randf_range(-0.09, 0.086))
+				var outer := w * (0.96 - j * 0.043) + vary.randf_range(-0.083, 0.13)
+				var at := Vector3(side * (outer + opening) * 0.5, line, z)
+				var block := Vector3(outer - opening, step + 0.014, d * vary.randf_range(0.32, 0.47))
+				var hue := Color(_pick(rock)).darkened(0.32 * (2 - layer)).to_html(false)
+				s.box(root, at, block, hue)
+				if j == 11:
+					_grotto_crest(at, block, side, layer, step, vary, rock)
+				elif j >= 6 and vary.randf() < 0.16:
+					s.box(root, at + Vector3(side * block.x * 0.37, step * 0.29, 0.1), block * Vector3(0.46, 0.53, 1.14), moss)
+	for i: int in 6:
+		var at := Vector3(w * (i - 2.5) / 6, 0, d * 0.61)
+		var depth := vary.randf_range(0.59, 1.04)
+		s.box(root, at, Vector3(w * 0.18, 0.29, depth), _pick(rock))
+		if i == 0 or i == 5:
+			s.box(root, at + Vector3.UP * 0.13, Vector3(w * 0.2, 0.12, depth + 0.05), moss)
+
+
+func _grotto_crest(at: Vector3, block: Vector3, side: int, layer: int, step: float, vary: RandomNumberGenerator, rock: Array) -> void:
+	var moss := String(data["lip_moss"])
+	# Broken crown, with a few grassy ledges descending to either side.
+	for k: int in 5:
+		var rise := step * vary.randi_range(0, 3) + maxf(0.0, 1.0 - k * 0.25) * step * (3 - layer)
+		var crest := at + Vector3((k - 2) * side * block.x * 0.2, step * 0.47, 0)
+		var cap := Vector3(block.x * 0.21, rise + 0.014, block.z * vary.randf_range(0.84, 1.2))
+		s.box(root, crest + Vector3.UP * rise * 0.5, cap, _pick(rock))
+		if vary.randf() < 0.79:
+			var tone := Color(moss).lightened(vary.randf_range(0.0, 0.19)).to_html(false)
+			s.box(root, crest + Vector3.UP * (rise + 0.032), Vector3(cap.x, 0.077, cap.z), tone)
+			if layer == 2 and k > 1:
+				var edge := crest + Vector3(0, rise, cap.z * 0.5)
+				var length := vary.randi_range(4, 11)
+				for n: int in length:
+					var tip := edge + Vector3(0.026 * sin(0.74 * n), -n * 0.113, 0)
+					s.box(root, tip, Vector3(0.04, 0.124, 0.035), moss)
+					if n % 2 == 0:
+						var leaf := tip + Vector3(0.061 * cos(n), 0.02, 0.043)
+						s.box(root, leaf, Vector3(0.11, 0.074, 0.13), tone)
+
 
 ## The lip of a natural fire vent. Split courses recede towards a red-hot
 ## throat. The surrounding cliff and the live flame remain separate props.

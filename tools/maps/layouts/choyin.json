@@ -1688,10 +1688,10 @@
             "fills": [
               ["wall_wood", 336, 96, 400, 176, "spath.c: 路旁隐约可见房舍, 皆已破败"],
               ["wall_wood", 560, 208, 624, 288],
-              ["blocked", 368, 432, 400, 480, "rockroad.c: 山前断碑字迹依稀可辨——「姑射山』", {"look": {"kind": "stele", "text": "姑射山", "height": 2.0, "broken": true}}],
+              ["blocked", 368, 432, 400, 480, "rockroad.c: 山前断碑字迹依稀可辨——「姑射山』", {"look": {"kind": "stele", "text": "姑射山", "height": 3.45, "broken": true, "lichen": "707938", "colors": ["827c6e", "a59a84", "484641"], "letters": "f4d994", "occludes": true}}],
               ["cliff", 192, 928, 768, 960, "the sheer cliff south, the valley below"],
-              ["blocked", 272, 768, 352, 848, "guyehill.c: 这是一株万年古树, 寻常人等休想爬得上去", {"look": {"kind": "great_tree", "height": 11.0, "canopy": 7.5, "trunk": 1.1, "needles": ["2f5a38", "3e6f42", "548650", "72a060"], "cones": false}}],
-              ["blocked", 624, 864, 640, 928, "guyehill.c: 藤蔓(vine)错杂 — the vine that hangs down the cliff", {"look": {"kind": "vines", "height": 3.6, "count": 6, "length": [2.6, 3.4]}}]
+              ["blocked", 272, 768, 352, 848, "guyehill.c: 这是一株万年古树, 寻常人等休想爬得上去", {"look": {"kind": "great_tree", "height": 11.0, "canopy": 7.5, "trunk": 1.1, "species": "camphor", "bark": ["45342c", "694b35", "876443", "a58056"], "moss": "73924b", "needles": ["12372f", "185140", "33704b", "58934d", "93b852", "c3d777"], "strands": "527349", "fallen": ["bc8649", "98863f", "d4a458"], "cones": false, "occludes": true}}],
+              ["blocked", 624, 864, 640, 928, "guyehill.c: 藤蔓(vine)错杂 — the vine that hangs down the cliff", {"look": {"kind": "vines", "height": 3.87, "count": 5, "length": [2.1, 3.48], "stem": "775136", "loop": "cb9044", "colors": ["335735", "627932", "89983c", "aeba55"], "swing": 0.045, "occludes": true}}]
             ]
           },
           {
