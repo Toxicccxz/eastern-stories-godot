@@ -1490,7 +1490,9 @@ func _far_ground(w: float, d: float) -> void:
 	if data.has("clearing"):
 		var c: Array = data["clearing"]
 		s.box(root,Vector3(float(c[0]),0.01,float(c[1])),Vector3(float(c[2]),0.04,float(c[3])),String(data.get("clearing_color","5f7a3e")))
-	if data.has("clearing") and int(data.get("roofs",0)) > 0:
+	if data.get("hamlet", false) and data.has("clearing"):
+		_hamlet(data["clearing"], int(data.get("roofs", 0)))
+	elif data.has("clearing") and int(data.get("roofs",0)) > 0:
 		# A town seen far down in its clearing (ladder3.c: 雪亭镇就在西边不远的山下): little
 		# houses of pale walls under dark roofs, packed together.
 		var c: Array = data["clearing"]
@@ -1526,6 +1528,31 @@ func _far_ground(w: float, d: float) -> void:
 			continue
 		s.box(root,at+Vector3(0,size*0.9,0),Vector3(size*1.6,size*1.4,size*1.5),_pick(crowns))
 		s.box(root,at+Vector3(0,size*1.8,0),Vector3(size*0.9,size*0.8,size*0.9),_pick(crowns))
+
+
+## The two sides of a lane are still legible through the cloud cover.
+func _hamlet(c: Array, count: int) -> void:
+	var walls := _colors("walls", ["c8c0ac", "b8b09c", "d0c8b4"])
+	var tiles := _colors("roof_colors", ["394659", "304758", "504b54"])
+	var columns := maxi(1, ceili(sqrt(count * float(c[2]) / float(c[3]))))
+	var rows := ceili(float(count) / columns)
+	var pitch := Vector2(float(c[2]) / columns, float(c[3]) / rows)
+	for i: int in count:
+		var row := i / columns
+		var x := (i % columns + 0.5 + rng.randf_range(-0.09, 0.09)) * pitch.x
+		var z := (row + (0.36 if row < rows / 2 else 0.64)) * pitch.y
+		var at := Vector3(x + float(c[0]) - float(c[2]) / 2, 0, z + float(c[1]) - float(c[3]) / 2)
+		var w := pitch.x * rng.randf_range(0.55, 0.77)
+		var d := pitch.y * rng.randf_range(0.43, 0.64)
+		var h := rng.randf_range(0.63, 0.94) + (0.75 if i % 5 == 2 else 0.0)
+		var roof := _pick(tiles)
+		s.box(root, at + Vector3.UP * h * 0.5, Vector3(w, h, d), _pick(walls))
+		if i % 3 != 0:
+			s.window(root, at + Vector3(0, h - 0.34, d * 0.5), Vector3(w * 0.57, 0.22, 0.04))
+		for k: int in 4:
+			var depth := (d + 0.23) * (1.0 - k * 0.26)
+			s.box(root, at + Vector3.UP * (h + 0.057 + k * 0.114), Vector3(w + 0.21, 0.114, depth), roof)
+		s.box(root, at + Vector3.UP * (h + 0.49), Vector3(w + 0.29, 0.08, 0.11), "697071")
 
 
 ## A glimpse of tents beyond the walkable land. Their offsets, like the
