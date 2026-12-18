@@ -160,6 +160,14 @@ func _test_sheet(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	page.back_button.pressed.emit()
 	await _frames(tree, 3)
 	_check(not page.sheet_open() and page._tree_well.is_visible_in_tree() and _owner(tree) == view.node("skill:fonxanforce"), "小屏: 返回 shows the tree again, on that entry (on %s)" % _name(_owner(tree)))
+	# The pointer itself: its press takes the focus (and chooses) some frames before its release
+	# counts as the press. One click chooses, the next opens.
+	await _click(tree, view.node("skill:parry"))
+	_check(page.chosen == "skill:parry" and not page.sheet_open(), "小屏: one click of the pointer on another entry chooses it, the tree stays (%s, sheet %s)" % [page.chosen, page.sheet_open()])
+	await _click(tree, view.node("skill:parry"))
+	_check(page.sheet_open(), "小屏: the pointer's next click on it opens its sheet")
+	page.step_back()
+	await _frames(tree, 2)
 	# 详情, then Esc with the focus nowhere: the sheet closes, the menu stays.
 	page.detail_button.pressed.emit()
 	await _frames(tree, 3)
@@ -474,6 +482,25 @@ func _no_return(trail: Array[Control]) -> bool:
 ## Whether `control` is wholly inside `scroll`'s view.
 func _shown(control: Control, scroll: ScrollContainer) -> bool:
 	return control != null and scroll.get_global_rect().grow(1.0).encloses(control.get_global_rect())
+
+
+## A click of the pointer on `control`: down, a few frames, up.
+func _click(tree: SceneTree, control: Control) -> void:
+	var at: Vector2 = control.get_global_rect().get_center() * tree.root.content_scale_factor
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	Input.parse_input_event(move)
+	await _frames(tree, 2)
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		event.position = at
+		event.global_position = at
+		Input.parse_input_event(event)
+		await _frames(tree, 3)
 
 
 func _press_from(tree: SceneTree, from: Control, button: JoyButton) -> void:

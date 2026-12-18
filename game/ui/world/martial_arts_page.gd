@@ -77,8 +77,6 @@ var _looks_rule: Control
 var _brief_rule: Control
 var _card_info: VBoxContainer
 var _card_acts: VBoxContainer
-## The frame in which another entry was chosen: the click that chose it does not open its sheet.
-var _chose_frame: int = -1
 var guide_button: Button
 ## 修炼 (the 内力上限 card): 打坐, 加力, 冥思, 修行.
 var cultivation: VBoxContainer
@@ -845,8 +843,6 @@ func _choose(key: String) -> void:
 	if key != chosen:
 		slip.cancel()
 	var other: bool = key != chosen
-	if other:
-		_chose_frame = Engine.get_process_frames()
 	chosen = key
 	chart_view.choose(key)
 	var item: MartialChartNode = chart_view.node(key)
@@ -870,10 +866,10 @@ func _on_entry_pressed(key: String) -> void:
 	if _compact and not drift_panel.visible:
 		# The click that chose it shows its line under the tree (and has the focus, as a folded
 		# bead takes none); the next one, or A, its sheet.
-		if _chose_frame != Engine.get_process_frames():
-			open_sheet()
-		else:
+		if chart_view.press_chose:
 			FocusNav.give(_chosen_node())
+		else:
+			open_sheet()
 		return
 	var entry: Control = _card_entry()
 	FocusNav.give(entry if entry != null else _chosen_node())

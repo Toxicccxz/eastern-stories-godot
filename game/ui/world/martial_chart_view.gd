@@ -45,6 +45,11 @@ const BEAD_STEP: float = 17.0
 const BEAD_LEAD: float = 10.0
 
 var style: Style = Style.SCROLL
+## While entry_pressed goes out: this press is the one that chose the entry (a click on another
+## entry, which took the focus on the way down), not a press on the entry already chosen.
+var press_chose: bool = false
+## The entry the pointer's press took the focus to, until its release.
+var _pointed: String = ""
 var row_height: float = ROW_HEIGHT
 var top: float = TOP
 var female: bool = false
@@ -327,6 +332,7 @@ func _rebuild() -> void:
 			add_child(button)
 			button.focus_entered.connect(_on_focus.bind(item.key))
 			button.pressed.connect(_on_pressed.bind(item.key))
+			button.button_up.connect(set_deferred.bind(&"_pointed", ""))
 			nodes[item.key] = button
 			button.entry = item
 	if style == Style.MERIDIAN:
@@ -335,14 +341,19 @@ func _rebuild() -> void:
 
 
 func _on_focus(key: String) -> void:
+	# The pointer's press takes the focus before it counts as a press (on its release).
+	_pointed = key if key != chosen_key and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else ""
 	if key != chosen_key:
 		entry_chosen.emit(key)
 
 
 func _on_pressed(key: String) -> void:
+	press_chose = key != chosen_key or key == _pointed
+	_pointed = ""
 	if key != chosen_key:
 		entry_chosen.emit(key)
 	entry_pressed.emit(key)
+	press_chose = false
 
 
 ## Where everything goes for the open skill; `slide`: the buttons move there over a moment.
