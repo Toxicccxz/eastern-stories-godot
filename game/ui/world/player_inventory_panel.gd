@@ -286,6 +286,11 @@ func selected_item() -> StringName:
 
 
 ## Where keys and pad start: the row read, else the section shown.
+## The menu's canvas is short (GameMenu._reflow()): the page keeps to the list and the tag.
+func set_compact(on: bool) -> void:
+	cloth.set_bare(on)
+
+
 func focus_target() -> Control:
 	if _selected == PURSE:
 		return purse_button
