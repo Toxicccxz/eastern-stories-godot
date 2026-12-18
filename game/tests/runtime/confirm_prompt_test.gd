@@ -82,11 +82,20 @@ func _test_slip(tree: SceneTree, hud: SharedGameplayUI) -> void:
 	var answers: Array[int] = []
 	var cancel := func() -> void: answers.append(-1)
 	var choose := func(index: int) -> void: answers.append(index)
+	var stack := hud.toasts()
+	stack.clear()
+	stack.push("已自动存档")
+	stack._process(1.0)
 	hud.ask_danger("会昏过去。", "确定", func() -> void: answers.append(9), Callable(), cancel)
+	_check(not stack.visible and stack.shown_texts() == ["已自动存档"], "the question hides the stack without discarding its lines")
 	_check(prompt._seal.is_visible_in_tree() and prompt.cancel_button.has_focus() and not layout.close_button.is_visible_in_tree(), "one way back and a seal, 取消 focused")
 	hud.dismiss_current_panel()
+	_check(stack.visible, "Back restores the stack")
 	_check(answers.is_empty() and not hud.is_asking() and layout.frame.modulate.a == 1.0 and not layout.frame.has_theme_stylebox_override("panel"), "Back before the stamp lands closes without running either callback")
 	hud.ask_choices(null, "选哪一句？", ["不能选", "山河行尽，尚欠茶钱。".repeat(6), "第三句"], choose, cancel, [0])
+	hud.append_log_lines(["问话中收到的消息"])
+	stack._process(30.0)
+	_check(not stack.visible and stack.shown_texts() == ["已自动存档"], "a new line cannot cover a long question or expire the old line")
 	for frame: int in 30:
 		await tree.process_frame
 	var buttons := prompt.choice_buttons
@@ -94,6 +103,8 @@ func _test_slip(tree: SceneTree, hud: SharedGameplayUI) -> void:
 	_check(buttons[1].size.y > buttons[0].size.y and buttons[2].position.y >= buttons[1].get_rect().end.y, "a long answer wraps above the next one")
 	_check(buttons[1].get_theme_color("font_hover_color") == buttons[1].get_theme_color("font_focus_color"), "the selected answer stays light under the mouse")
 	buttons[1].pressed.emit()
+	stack._process(1.0)
+	_check(stack.visible and stack.shown_texts().has("问话中收到的消息"), "the queued message appears after answering")
 	_check(answers == [1] and not hud.is_asking(), "the original index, exactly once")
 	_check(buttons[1].get_parent() == prompt._actions and buttons[1].theme == null and buttons[1].autowrap_mode == TextServer.AUTOWRAP_OFF and not prompt.centered, "a dialogue can borrow the plain buttons again")
 	hud.ask_choices(null, "再问", ["只剩一句"], choose, cancel)

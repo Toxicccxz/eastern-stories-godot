@@ -352,6 +352,9 @@ func _test_shell(tree: SceneTree) -> void:
 	shell.select_new_game_gender(CharacterState.GENDER_FEMALE)
 	_check(shell.female_button.theme_type_variation == &"ToggleButton" and shell.female_button.button_pressed and not shell.male_button.button_pressed, "the chosen 性别 stays down, in lacquer")
 	_check(shell.journey_start_button.theme_type_variation == &"PrimaryButton", "开始旅程 is the main choice")
+	var start := shell.journey_start_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var cancel := shell.setup_cancel_button.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(start != null and cancel != null and start.border_color == cancel.border_color and start.bg_color == UiPalette.LACQUER and cancel.bg_color != start.bg_color, "开始旅程 and 取消 have the same paper border, with only the primary action in red")
 	shell.cancel_new_game_setup()
 	await tree.process_frame
 	shell.queue_free()

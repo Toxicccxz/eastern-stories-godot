@@ -4,15 +4,13 @@ extends Control
 ## 战斗拍数 B (DECISIONS「战斗拍数」): an enemy's beat plan as stamps down the edge of its card
 ## that faces the middle of the screen — the first beat a solid vermilion seal bearing what
 ## it is (the move's tag, the perform's 「」 word, 守 for 守势, ？ unread), each beat it only
-## reads an empty dashed seal with ？. The stamps lie over the card, take no room in its
-## layout and no input, and show only what the card hands them. They start under the name
-## line, so the name stays readable.
+## reads an empty dashed seal with ？. The seals grow towards the stage, leaving the
+## card's text clear even when a short screen has no portrait.
 
 const SIZE: float = 24.0
 const GAP: float = 6.0
 const TOP: float = 46.0
-## The seal sticks out past the card's edge by this much.
-const OUT: float = 14.0
+const INSET: float = 4.0
 const SOLID := Color(0.72, 0.22, 0.16, 0.96)
 const SOLID_EDGE := Color(0.45, 0.12, 0.08)
 const HOLLOW := Color(0.82, 0.32, 0.24, 0.9)
@@ -55,12 +53,21 @@ func read_count() -> int:
 	return _read
 
 
+func first_rect() -> Rect2:
+	var width: float = maxf(SIZE, _font.get_string_size(_first, HORIZONTAL_ALIGNMENT_LEFT, -1, _word_size(_first)).x + 6)
+	return Rect2(-width - INSET, TOP, width, SIZE)
+
+
+func _word_size(text: String) -> int:
+	return GameTheme.BODY_SIZE if _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x <= SIZE - 6 else 12
+
+
 func _draw() -> void:
 	if _first.is_empty():
 		return
-	var x: float = -OUT
+	var x: float = -SIZE - INSET
 	var y: float = TOP
-	var seal := Rect2(Vector2(x, y), Vector2(SIZE, SIZE))
+	var seal: Rect2 = first_rect()
 	if _settled:
 		draw_rect(seal, SOLID)
 		draw_rect(seal, SOLID_EDGE, false, 1.5)
@@ -75,10 +82,9 @@ func _draw() -> void:
 
 
 func _word(seal: Rect2, text: String) -> void:
-	if _font == null:
-		return
-	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(_font, seal.position + Vector2((seal.size.x - width) * 0.5, seal.size.y - 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
+	var px: int = _word_size(text)
+	var baseline: float = roundf(seal.get_center().y + 0.5 * (_font.get_ascent(px) - _font.get_descent(px)))
+	draw_string(_font, Vector2(seal.position.x, baseline), text, HORIZONTAL_ALIGNMENT_CENTER, seal.size.x, px, TEXT)
 
 
 func _dashed(rect: Rect2, color: Color) -> void:

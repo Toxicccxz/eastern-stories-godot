@@ -16,6 +16,7 @@ const COMPACT_PAIR_SIZE := Vector2(76, 30)
 const PAIR_SEAL: float = 38.0
 const COMPACT_PAIR_SEAL: float = 22.0
 const MINI: float = 14.0
+const ARROW_GAP: float = 10.0
 const TITLE_LINE: float = 16.0
 const FAINT := Color(UiPalette.INK_SOFT, 0.68)
 const LIT := UiPalette.INK_WORSE
@@ -34,6 +35,10 @@ var _line: float = 1.0
 var _time: float = 0.0
 var _title: String = ""
 var _description: Label
+var _seal_width: float
+var _mine_hint: String
+var _mini_widths: Array[float] = []
+var _row_width: float
 
 
 func _ready() -> void:
@@ -62,6 +67,11 @@ func set_compact(on: bool) -> void:
 	_compact = on
 	_fit()
 	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_fit.call_deferred()
 
 
 ## In the wider layout there is room for the technique's own line below the diagram.
@@ -119,9 +129,46 @@ static func verdict_of(mine: StringName, his: StringName) -> int:
 	return -1 if CombatMoveTags.beats(his, mine) else 0
 
 
+func _draw() -> void:
+	if _font == null:
+		return
+	if not _compact:
+		# TRANSLATORS: the small title over the battle panel's counter ring.
+		var title: String = tr("克制") if _title.is_empty() else _title
+		var px: int = 18 if _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= size.x else 12
+		draw_string(_font, Vector2(0, 14), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, UiPalette.INK)
+	_draw_pair()
+
+
 func _fit() -> void:
-	custom_minimum_size = COMPACT_PAIR_SIZE if _compact else PAIR_SIZE + Vector2(0, TITLE_LINE)
+	if _font == null:
+		return
+	# Reserve the widest tag up front so pointing at a move never shifts the board.
+	_seal_width = maxf(COMPACT_PAIR_SEAL if _compact else PAIR_SEAL, _small_width(tr("守势")) + 4)
+	_mini_widths.clear()
+	_row_width = ARROW_GAP * (ROW.size() - 1)
+	for tag: StringName in ROW:
+		var width: float = _small_width(CombatMoveTags.label(tag))
+		_seal_width = maxf(_seal_width, width + 4)
+		_mini_widths.append(maxf(MINI, width + 2))
+		_row_width += _mini_widths[-1]
+	# On a short board the empty right seal identifies whose move goes here.
+	_mine_hint = tr("出招")
+	if _compact and _small_width(_mine_hint) > _seal_width - 4:
+		_mine_hint = tr("你")
+	_seal_width = maxf(_seal_width, _small_width(_mine_hint) + 4)
+	var gap: float = 20.0
+	if not _compact:
+		gap = max(52.0, _small_width(tr("克")) + 22, _small_width(tr("怕")) + 12, _small_width(CombatMoveTags.label(CombatMoveTags.NONE)) + 12)
+	var board: Vector2 = COMPACT_PAIR_SIZE if _compact else PAIR_SIZE + Vector2(0, TITLE_LINE)
+	board.x = max(board.x, _seal_width * 2 + 12 + gap, 0.0 if _compact else _row_width)
+	custom_minimum_size = board
 	_fit_description()
+	queue_redraw()
+
+
+func _small_width(word: String) -> float:
+	return ceilf(_font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
 
 
 func _process(delta: float) -> void:
@@ -134,44 +181,27 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
-func _draw() -> void:
-	if _font == null:
-		return
-	if not _compact:
-		# TRANSLATORS: the small title over the battle panel's counter ring.
-		var title: String = tr("克制") if _title.is_empty() else _title
-		var px: int = 18 if _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x <= size.x else 12
-		draw_string(_font, Vector2(0, 14), title, HORIZONTAL_ALIGNMENT_CENTER, size.x, px, UiPalette.INK)
-	_draw_pair()
-
-
 func _word(at: Vector2, word: String, text_size: int, colour: Color) -> void:
 	var width: float = _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
 	draw_string(_font, at + Vector2(-width * 0.5, float(text_size) * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, colour)
 
 
-## A translated tag can be several letters wide. Keep its full word on the large
-## seals where possible, and use two letters on the small ones (Fast / Feint).
-func _seal_word(centre: Vector2, side: float, word: String, colour: Color) -> void:
-	var px: int = 12 if side < PAIR_SEAL else GameTheme.BODY_SIZE
-	if px > 12 and _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side:
-		px = 12
-	if _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > side + 2.0:
-		word = word.left(2)
+func _seal_word(centre: Vector2, word: String, colour: Color) -> void:
+	var px: int = 12 if _compact or _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x > _seal_width - 2 else GameTheme.BODY_SIZE
 	_word(centre, word, px, colour)
 
 
 ## One of the pair's seals: `tag`'s colour and word; `known` false an empty dashed one holding
 ## `unknown`. `struck` (0..1) lights it as it is knocked into.
 func _draw_seal(centre: Vector2, side: float, tag: StringName, known: bool, unknown: String, squeeze: float, ringed: bool, struck: float = 0.0) -> void:
-	var half := Vector2(side * squeeze, side) * 0.5
+	var half := Vector2(_seal_width * squeeze, side) * 0.5
 	var box := Rect2(centre - half, half * 2.0)
 	if not known:
 		draw_rect(box, UiPalette.PAPER_WASH)
 		for edge: Array in [[box.position, Vector2(box.end.x, box.position.y)], [Vector2(box.end.x, box.position.y), box.end], [box.end, Vector2(box.position.x, box.end.y)], [Vector2(box.position.x, box.end.y), box.position]]:
 			draw_dashed_line(edge[0], edge[1], FAINT, 1.0, 4.0)
 		if squeeze > 0.6:
-			_seal_word(centre, side, unknown, UiPalette.INK_SOFT if ringed else UiPalette.INK_WORSE)
+			_seal_word(centre, unknown, UiPalette.INK_SOFT if ringed else UiPalette.INK_WORSE)
 		return
 	var colour: Color = BattleBeatChips.COLORS[tag]
 	draw_rect(box, colour.lerp(BattleMovePlaque.WHITE_LIGHT, 0.7 * struck))
@@ -180,33 +210,33 @@ func _draw_seal(centre: Vector2, side: float, tag: StringName, known: bool, unkn
 	if ringed:
 		draw_rect(box.grow(3.0), UiPalette.INK_SOFT, false, 2.0)
 	if squeeze > 0.6:
-		_seal_word(centre, side, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT)
+		_seal_word(centre, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT)
 
 
 ## His opening on the left, the move pointed at on the right, the answer between them; the whole
 ## ring in one row beneath.
 func _draw_pair() -> void:
-	var box: Vector2 = COMPACT_PAIR_SIZE if _compact else PAIR_SIZE
 	var top: float = 0.0 if _compact else TITLE_LINE + 4.0
 	var side: float = COMPACT_PAIR_SEAL if _compact else PAIR_SEAL
-	var offset: float = (size.x - box.x) * 0.5
-	var his := Vector2(offset + 6.0 + side * 0.5, top + side * 0.5 + 3.0)
-	var mine := Vector2(offset + box.x - 6.0 - side * 0.5, his.y)
+	var inset: float = (size.x - custom_minimum_size.x) * 0.5 + 6.0 + _seal_width * 0.5
+	var his := Vector2(inset, top + side * 0.5 + 3.0)
+	var mine := Vector2(size.x - inset, his.y)
 	var answer: int = verdict()
 	var mine_rest: Vector2 = mine
 	var knock: float = sin(PI * _line) if answer > 0 else 0.0
 	# Mine knocks into his as it beats it; his lights and shakes.
 	mine.x -= 9.0 * knock
 	his.x -= 3.0 * knock
-	# TRANSLATORS: the battle panel's counter graphic, in the target's seal: he holds 守势 (the guard stance) instead of a move. Two characters fit; a longer word is left out.
+	# TRANSLATORS: in the target's seal: the guard stance instead of a move.
 	_draw_seal(his, side, _marked, not _marked.is_empty(), tr("守势") if _guarding else tr("？"), 1.0, true, knock)
-	_draw_seal(mine, side, _lit, not _lit.is_empty(), tr("出招"), maxf(_flip, 0.05), false)
+	_draw_seal(mine, side, _lit, not _lit.is_empty(), _mine_hint, maxf(_flip, 0.05), false)
 	if answer > 0 and not _compact:
 		# The red breathing round mine while it beats his.
 		var breath: float = 0.5 + 0.5 * sin(_time * TAU / BattleMovePlaque.BREATH_SECONDS)
-		draw_rect(Rect2(mine - Vector2(side, side) * 0.5, Vector2(side, side)).grow(3.0 + 2.0 * breath), Color(BattleMovePlaque.VERMILION, 0.5 + 0.4 * breath), false, 2.0)
-	var from := Vector2(mine_rest.x - side * 0.5 - 5.0, his.y)
-	var to := Vector2(his.x + side * 0.5 + 7.0, his.y)
+		var seal_size := Vector2(_seal_width, side)
+		draw_rect(Rect2(mine - seal_size * 0.5, seal_size).grow(3.0 + 2.0 * breath), Color(BattleMovePlaque.VERMILION, 0.5 + 0.4 * breath), false, 2.0)
+	var from := Vector2(mine_rest.x - _seal_width * 0.5 - 5.0, his.y)
+	var to := Vector2(his.x + _seal_width * 0.5 + 7.0, his.y)
 	if _marked.is_empty() or _lit.is_empty():
 		draw_dashed_line(from, to, FAINT, 1.0, 3.0)
 	elif answer > 0:
@@ -231,26 +261,25 @@ func _draw_pair() -> void:
 	if _compact:
 		return
 	# TRANSLATORS: under the counter ring's left seal: the target (whose opening it shows).
-	_word(Vector2(offset + 6.0 + side * 0.5, top + side + 13.0), tr("他"), 12, UiPalette.INK_SOFT)
+	_word(Vector2(inset, top + side + 13.0), tr("他"), 12, UiPalette.INK_SOFT)
 	# TRANSLATORS: under the counter ring's right seal: the player (whose pointed move it shows).
-	_word(Vector2(offset + box.x - 6.0 - side * 0.5, top + side + 13.0), tr("你"), 12, UiPalette.INK_SOFT)
+	_word(Vector2(size.x - inset, top + side + 13.0), tr("你"), 12, UiPalette.INK_SOFT)
 	# The whole ring, small: each beats the one on its right.
-	var gap: float = 10.0
-	var wide: float = MINI * float(ROW.size()) + gap * float(ROW.size() - 1)
 	var y: float = top + side + 13.0
-	var x: float = offset + (box.x - wide) * 0.5
+	var x: float = (size.x - _row_width) * 0.5
 	for index: int in ROW.size():
 		var tag: StringName = ROW[index]
 		var about: bool = not _lit.is_empty() and not _marked.is_empty() and answer != 0 and (tag == _lit or tag == _marked)
 		var colour: Color = BattleBeatChips.COLORS[tag]
-		var centre := Vector2(x + MINI * 0.5 + float(index) * (MINI + gap), y + 20.0)
-		draw_rect(Rect2(centre - Vector2(MINI, MINI) * 0.5, Vector2(MINI, MINI)), colour if about or _lit.is_empty() else colour.darkened(0.5))
-		_seal_word(centre, MINI, CombatMoveTags.label(tag), UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.LORE)
+		var mini := Rect2(x, y + 20.0 - MINI * 0.5, _mini_widths[index], MINI)
+		draw_rect(mini, colour if about or _lit.is_empty() else colour.darkened(0.5))
+		_word(mini.get_center(), CombatMoveTags.label(tag), 12, UiPalette.LIGHT_TEXT if about or _lit.is_empty() else UiPalette.LORE)
+		x = mini.end.x + ARROW_GAP
 		if index + 1 < ROW.size():
 			var next: StringName = ROW[index + 1]
 			var lit: bool = answer != 0 and ((tag == _lit and next == _marked) or (tag == _marked and next == _lit))
-			var head := centre + Vector2(MINI * 0.5 + gap - 3.0, 0)
-			draw_line(centre + Vector2(MINI * 0.5 + 2.0, 0), head, LIT if lit else FAINT, 2.0 if lit else 1.0)
+			var head := Vector2(x - 3.0, mini.get_center().y)
+			draw_line(Vector2(mini.end.x + 2.0, head.y), head, LIT if lit else FAINT, 2.0 if lit else 1.0)
 			draw_colored_polygon(PackedVector2Array([head + Vector2(2, 0), head + Vector2(-2, -3), head + Vector2(-2, 3)]), LIT if lit else FAINT)
 
 

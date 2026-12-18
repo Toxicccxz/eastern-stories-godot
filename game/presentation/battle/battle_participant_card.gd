@@ -65,6 +65,7 @@ var _shown_intent: String = ""
 var _primary: Label
 var _secondary: Label
 var _powers: Label
+var _power_words: PackedStringArray
 var _forecast: Label
 var _hostile: bool = false
 var _is_current: bool = false
@@ -246,7 +247,9 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	# 战斗演出 A: the player's and a helper's card carry 精 · 神 and 内力; an enemy's its 预判 and 起手.
 	_hostile = value.hostile_to_player
 	if not _hostile:
-		_powers.text = " · ".join(_power_parts(value))
+		_power_words = _power_parts(value)
+		if _panel_style.is_empty():
+			_powers.text = " · ".join(_power_words)
 	# TRANSLATORS: keep 深浅未明 short: an enemy's battle card when nothing could be foreseen of them.
 	_forecast.text = value.strength_line if not value.strength_line.is_empty() else tr(FORECAST_NONE)
 	# The tags: 忙 N, the conditions, then 昏迷 / 死亡 (and when they come to); 无法行动 only
@@ -346,6 +349,7 @@ func present(value: BattleParticipantProjection, player_id: StringName, current_
 	hover.append_array(_number_lines(value, is_player))
 	target_button.tooltip_text = "\n".join(hover)
 	_present_choice(value, knockout)
+	_fit_panel_rows()
 
 
 ## 师娘彩蛋 番坊 G1 (DECISIONS「鬼笠馆的打法：蓄」): whether this one's settled next beat holds its
@@ -518,11 +522,43 @@ func set_panel(style: String, side: int, picture: Texture2D = null, picture_size
 	# A panel is narrower than a card: its rows a size smaller, 精 and 神 without their maximums.
 	if not _shown_resources.is_empty():
 		_show_resources(_shown_id, _shown_resources)
-	for row: Label in [_primary, _secondary, _powers, _intent, _status]:
-		row.add_theme_font_size_override("font_size", GameTheme.text_size(14 if panel else 16))
-	_title.add_theme_font_size_override("font_size", GameTheme.text_size(18 if panel else 20))
+	if not panel:
+		for row: Label in [_primary, _secondary, _powers, _intent, _status]:
+			row.add_theme_font_size_override("font_size", GameTheme.text_size(16))
+		_title.add_theme_font_size_override("font_size", GameTheme.text_size(20))
+	for row: Label in [_title, _secondary, _powers, _intent]:
+		# A clipped, wrapped Label reserves just one pixel of height in a VBox.
+		row.clip_text = not panel
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if panel else TextServer.AUTOWRAP_OFF
+		row.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if panel else TextServer.OVERRUN_TRIM_ELLIPSIS
+	_fit_panel_rows()
 	if _border_flash == null or not _border_flash.is_valid():
 		add_theme_stylebox_override("panel", _border(1 if _is_current else 0))
+
+
+## Measure against the cloth without a portrait. A portrait may widen a card but must
+## never determine how many rows it needs (and hence whether the portrait itself fits).
+func _fit_panel_rows() -> void:
+	var room: float = custom_minimum_size.x - _panel_box.get_minimum_size().x
+	if _panel_style.is_empty() or room <= 0:
+		return
+	for row: Label in [_title, _primary, _secondary, _powers, _intent, _status]:
+		if not row.visible:
+			continue
+		var font: Font = row.get_theme_font("font")
+		var words: String = " · ".join(_power_words) if row == _powers else row.text
+		var px: int = GameTheme.BODY_SIZE if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x <= room else 12
+		if row.get_theme_font_size("font_size") != px:
+			row.add_theme_font_size_override("font_size", px)
+		if row == _powers:
+			# Break between resources, keeping each value with its name.
+			var lines := PackedStringArray()
+			for part: String in _power_words:
+				if lines.is_empty() or font.get_string_size(lines[-1] + " · " + part, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > room:
+					lines.append(part)
+				else:
+					lines[-1] += " · " + part
+			row.text = "\n".join(lines)
 
 
 ## 战斗演出 E: a side panel laid at `at` (its slot's own coordinates), `size` big; a shake or a fall
