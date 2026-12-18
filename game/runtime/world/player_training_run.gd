@@ -41,6 +41,9 @@ var settles: bool = false:
 var lines: Array[ColoredLine] = []
 var _session: WorldSessionController
 var _teacher: TeacherService
+## The NPC a run with no teacher of its own is held beside (练习 asked on a teacher's page): a
+## settled rest leaves them where they stand, as it does a run's teacher (teacher_id()).
+var beside_id: StringName = &""
 var _use_id: StringName = &""
 var _amount: int = 0
 ## The skill a step improves (null for cultivation) and the one the stop may name.
@@ -289,7 +292,7 @@ func use_id() -> StringName:
 
 
 func teacher_id() -> StringName:
-	return _teacher.npc.character_id if _teacher != null and is_instance_valid(_teacher) and _teacher.npc != null else &""
+	return _teacher.npc.character_id if _teacher != null and is_instance_valid(_teacher) and _teacher.npc != null else beside_id
 
 
 func _state() -> CharacterState:

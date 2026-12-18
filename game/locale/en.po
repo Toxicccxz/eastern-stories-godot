@@ -52026,3 +52026,9 @@ msgstr "Practice Instead (to level {level}, no Potential)"
 
 msgid "练习最多练到和{basic}一样高。"
 msgstr "Practice raises an art no higher than {basic}."
+
+msgid "内力只够练到 {level} 级"
+msgstr "Your Inner Force only carries practice to level {level}"
+
+msgid "法力只够练到 {level} 级"
+msgstr "Your Arcane Power only carries practice to level {level}"

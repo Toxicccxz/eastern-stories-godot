@@ -377,16 +377,25 @@ func _test_practice() -> void:
 	_practice_from(20, 12)
 	# practice.c: 20 / 5 + 1 a time; improve_skill(): the level once the progress is over 13 * 13.
 	var one: PracticeEstimate = PracticeEstimate.of(_state, &"unarmed", 13, policy, 100, pacing)
-	_check(one.level == 13 and one.count == 34 and PracticeEstimate.step_gain(_state, &"unarmed") == 5, "34 practices of 5 to pass 169: %d of %d" % [one.count, PracticeEstimate.step_gain(_state, &"unarmed")])
+	_check(one.level == 13 and one.count == 34 and one.short_of.is_empty(), "34 practices of 5 to pass 169: %d" % one.count)
 	var far: PracticeEstimate = PracticeEstimate.of(_state, &"unarmed", 99, policy, 100, pacing)
 	_check(far.level == 20 and far.count > 400 and far.minutes > 0, "no further than the basic skill: level %d, %d practices, %d minutes" % [far.level, far.count, far.minutes])
 	_check(PracticeEstimate.of(_state, &"unarmed", 13, policy, 150, pacing).count < one.count, "fewer where the place helps")
 	var spirituality: int = _state.attributes.spirituality
 	_state.attributes.spirituality = _state.skills.learned_skill_ids().size() - 2 # TEST-ONLY: improve_skill() halves it
-	_check(PracticeEstimate.step_gain(_state, &"unarmed") == 2, "improve_skill()'s share: %d" % PracticeEstimate.step_gain(_state, &"unarmed"))
+	var shared: PracticeEstimate = PracticeEstimate.of(_state, &"unarmed", 13, policy, 100, pacing)
+	_check(shared.count == 85, "improve_skill()'s share: 2 a time, 85 practices to pass 169 (%d)" % shared.count)
 	var before: int = _state.skills.learned_progress(&"liuh-ken")
 	_session.martial_arts().practice(&"unarmed", true)
 	_check(_state.skills.learned_progress(&"liuh-ken") - before == 2, "as the practice itself adds")
+	# A skill with no learning-progress entry (a death took it): improve_skill() counts the skills
+	# before it adds this one's, so the first practice is shared among one fewer.
+	_practice_from(20, 12)
+	_state.skills._learned_progress.erase(&"liuh-ken") # TEST-ONLY: as apply_death_penalty() leaves it
+	_state.attributes.spirituality = _state.skills.learned_skill_ids().size() - 1
+	var bare: PracticeEstimate = PracticeEstimate.of(_state, &"unarmed", 13, policy, 100, pacing)
+	var bare_run: PlayerTrainingRun = _practise(13)
+	_check(bare.count == 84 and bare_run.training.steps == bare.count and _state.skills.raw_level(&"liuh-ken") == 13, "no entry yet: one practice of 5, then 2 a time — %d counted, %d practised" % [bare.count, bare_run.training.steps])
 	_state.attributes.spirituality = spirituality
 	_practice_from(20, 12)
 	var two: PracticeEstimate = PracticeEstimate.of(_state, &"unarmed", 14, policy, 100, pacing)
@@ -417,6 +426,31 @@ func _test_practice() -> void:
 	var dry := PlayerTrainingRun.practice(_session, &"dodge")
 	_check(not dry.step() and not dry.resting() and dry.training.stop == TrainingRun.Stop.REFUSED and dry.training.steps == 0, "no 内力: refused, no rest")
 	_check(ColoredLine.texts(dry.finish()) == ["你的气或内力不够，不能练倒乱七星步法。"], "its own line: %s" % [ColoredLine.texts(dry.lines)])
+	_check(PracticeOffer.through(_state, GameContent.catalog(), &"dodge", _session.martial_arts().preview_practice(&"dodge"), 100) == null, "and nothing to offer on a slip")
+	# 内力 for some of the way only (倒乱七星步 takes 3 a practice): the offer stops where it gives out,
+	# the count to there is exact, and one level more is refused on the way.
+	_state.skills.set_learned_progress(&"chaos-steps", 0)
+	_state.recovery.inner_force.current = 100
+	var offer: PracticeOffer = PracticeOffer.through(_state, GameContent.catalog(), &"dodge", _session.martial_arts().preview_practice(&"dodge"), 100)
+	_check(offer != null and offer.short_of == &"force" and offer.level == 5 and offer.basic == 20 and offer.ceiling > 5 and offer.ceiling < 20, "内力 100: offered part of the way (%s)" % ["none" if offer == null else "to %d" % offer.ceiling])
+	if offer != null:
+		var paid: PracticeEstimate = offer.estimate(offer.ceiling)
+		_check(paid.short_of.is_empty() and paid.count <= 33 and offer.estimate(offer.ceiling + 1).level == offer.ceiling, "33 practices paid for: %d to level %d, not one level more" % [paid.count, offer.ceiling])
+		var paper := TrainingSlip.new()
+		_check(paper.practice_bound(offer, "基本轻功") == "内力只够练到 %d 级" % offer.ceiling, "the slip says what holds it")
+		paper.free()
+		var part := PlayerTrainingRun.practice(_session, &"dodge")
+		part.training.target_level = offer.ceiling
+		while part.step():
+			if part.resting():
+				part.cancel()
+		part.finish()
+		_check(part.training.stop == TrainingRun.Stop.TARGET and part.training.steps == paid.count and _state.skills.raw_level(&"chaos-steps") == offer.ceiling, "run to there in the practices counted: %d of %d, stop %d" % [part.training.steps, paid.count, part.training.stop])
+	# A run asked on a teacher's page keeps that teacher where they stand while its rests are settled.
+	var beside := PlayerTrainingRun.practice(_session, &"dodge")
+	_check(beside.teacher_id() == &"", "a run of the player's own keeps nobody")
+	beside.beside_id = &"test.teacher"
+	_check(beside.teacher_id() == &"test.teacher", "beside_id is who a settled rest keeps in place")
 	_state.skills.map_skill(&"dodge", &"")
 
 
@@ -491,6 +525,10 @@ func _test_swap(tree: SceneTree) -> void:
 	var follow: Button = panel.follow_button
 	_check(follow.is_visible_in_tree() and follow.text == "接着练习柳家拳" and follow.has_focus(), "after the lessons, 接着练习 has the focus: %s" % follow.text)
 	_check(follow.tooltip_text == "「柳家拳」可以练到 20 级（基本拳脚的等级），练习不花潜能。", "and says how far: %s" % follow.tooltip_text)
+	# 歇到回满 opens the page again: the 接着练习 that stood beside it is still there.
+	panel._reopen()
+	await tree.process_frame
+	_check(panel.panel.visible and follow.is_visible_in_tree() and follow.text == "接着练习柳家拳", "after a rest the page still offers it")
 	var spent: int = _state.progression.potential_spent
 	follow.pressed.emit()
 	_check(slip.is_visible_in_tree() and not follow.visible and slip.heading.text == "「柳家拳」14 级，练习不花潜能" and not slip.budget.visible, "it asks how far on the slip: %s" % slip.heading.text)

@@ -64,8 +64,7 @@ var _practice_skill: StringName = &""
 var follow_button: Button
 ## 歇到回满 and 接着练习 side by side: one row over the skills, not two.
 var _asides: HFlowContainer
-var _follow_skill: StringName = &""
-var _follow_use: StringName = &""
+var _follow: PracticeOffer
 ## What 确定 does for the question showing.
 var _on_confirm: Callable = Callable()
 
@@ -261,7 +260,7 @@ func interact() -> void:
 	_set_confirming(false)
 	_quotes_dirty = true
 	feedback.text = ""
-	_follow_use = &""
+	_follow = null
 	_rest_down(null)
 	_place_rest(status)
 	if apprentice_feedback != null:
@@ -380,15 +379,16 @@ func refresh() -> void:
 	var refused: String = _contact.map.session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _contact.map.session.rest_hint() if refused.is_empty() else refused
-	follow_button.visible = not _follow_use.is_empty() and not running and not is_confirming()
+	follow_button.visible = _follow != null and not running and not is_confirming()
 	_asides.visible = rest_button.visible or follow_button.visible
 	if follow_button.visible:
-		var follow: SkillDefinition = GameContent.catalog().skill(_follow_skill)
+		var follow: SkillDefinition = GameContent.catalog().skill(_follow.skill_id)
+		var basic: String = tr(GameContent.catalog().skill(_follow.use_id).display_name)
 		# TRANSLATORS: on a teacher's page after a lesson: goes on to practise %s (a martial art), which costs no potential.
 		follow_button.text = tr("接着练习%s") % tr(follow.display_name)
 		# TRANSLATORS: the hint of that button: {skill} can be practised up to {level}, the level of {basic}.
-		follow_button.tooltip_text = tr("「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。").format({
-			"skill": tr(follow.display_name), "level": state.skills.raw_level(_follow_use), "basic": tr(GameContent.catalog().skill(_follow_use).display_name),
+		follow_button.tooltip_text = slip.practice_bound(_follow, basic) if not _follow.short_of.is_empty() else tr("「{skill}」可以练到 {level} 级（{basic}的等级），练习不花潜能。").format({
+			"skill": tr(follow.display_name), "level": _follow.ceiling, "basic": basic,
 		})
 	# On paper 离开 is the paper's own 返回 (B), as the 当铺's 关闭 is.
 	_close.visible = not paper and not is_confirming()
@@ -684,83 +684,59 @@ func _run_learn(skill_id: StringName) -> void:
 	_last_ran = true
 	_put_aside(true, slip)
 	var skill: SkillDefinition = GameContent.catalog().skill(skill_id)
-	var use_id: StringName = _practised_through(skill_id)
+	var offer: PracticeOffer = _practice_offer(skill_id)
 	slip.ask(tr(skill.display_name), quote.level, quote.ceiling, potential, LearnLines.quote_line(quote, _contact.display_name(), skill), func(target: int, budget: int) -> LearnEstimate:
 		var cost: int = LearnService.base_essence_cost(_contact.npc.character_state.attributes.intelligence, state.attributes.intelligence)
 		return LearnEstimate.of(state, skill_id, cost, target, budget, GameContent.catalog().pacing()),
-		0 if use_id.is_empty() else state.skills.raw_level(use_id), "" if use_id.is_empty() else tr(GameContent.catalog().skill(use_id).display_name))
+		0 if offer == null else offer.ceiling, "" if offer == null else tr(GameContent.catalog().skill(offer.use_id).display_name))
 	refresh()
 
 
-## The use through which 练习 would raise `skill_id` now (练功 二; DECISIONS「练习快结算」): enabled on
-## it, its basic skill above the skill, practice.c not refusing for more than 气 or 神 short; the
-## one with the highest basic skill, or &"" when there is none.
-func _practised_through(skill_id: StringName) -> StringName:
-	var catalog: ContentCatalog = GameContent.catalog()
-	var skill: SkillDefinition = catalog.skill(skill_id)
-	if skill == null or skill.practice_policy() == null or skill.practice_policy() is UnpracticeablePracticePolicy:
-		return &""
+## The 练习 that would raise `skill_id` now (练功 二; DECISIONS「练习快结算」; core's PracticeOffer:
+## through which use, how far), or null when there is none to offer.
+func _practice_offer(skill_id: StringName) -> PracticeOffer:
 	var session: WorldSessionController = _contact.map.session
-	var state: CharacterState = session.player_runtime().state
-	var best: StringName = &""
-	for use_id: StringName in skill.valid_enabled_uses():
-		if catalog.skill(use_id) == null or state.skills.mapped_skill(use_id) != skill_id or state.skills.raw_level(use_id) <= state.skills.raw_level(skill_id):
-			continue
-		var preview: PracticeResult = session.martial_arts().preview_practice(use_id)
-		if preview == null or (preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview)):
-			continue
-		if best.is_empty() or state.skills.raw_level(use_id) > state.skills.raw_level(best):
-			best = use_id
-	return best
+	return PracticeOffer.of_skill(session.player_runtime().state, GameContent.catalog(), skill_id, session.martial_arts().preview_practice, func(use_id: StringName) -> int:
+		var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
+		return 100 if spot == null else spot.percent)
 
 
 ## 改成练习 on the slip: the same slip asks how far to practise.
 func _slip_swapped() -> void:
 	if slip.visible:
-		_ask_practice(_run_skill, _practised_through(_run_skill))
+		_ask_practice(_practice_offer(_run_skill))
 
 
-## The slip, shown, asks how far to practise `skill_id` through `use_id`.
-func _ask_practice(skill_id: StringName, use_id: StringName) -> void:
-	if use_id.is_empty():
+## The slip, shown, asks how far to practise what `offer` offers.
+func _ask_practice(offer: PracticeOffer) -> void:
+	if offer == null:
 		_slip_cancelled()
 		return
-	_practice_use = use_id
-	_practice_skill = skill_id
+	_practice_use = offer.use_id
+	_practice_skill = offer.skill_id
 	var catalog: ContentCatalog = GameContent.catalog()
-	var session: WorldSessionController = _contact.map.session
-	var state: CharacterState = session.player_runtime().state
-	var skill: SkillDefinition = catalog.skill(skill_id)
-	var ceiling: int = state.skills.raw_level(use_id)
-	var spot: PracticeSpotDefinition = session.practice_spot(&"practice", use_id)
-	# TRANSLATORS: on the slip before 练习 at a teacher's: practice raises the skill to {level}, the level of {basic}.
-	var bound: String = tr("练习可练到 {level} 级（{basic}的等级）").format({"level": ceiling, "basic": tr(catalog.skill(use_id).display_name)})
-	slip.ask_practice(tr(skill.display_name), state.skills.raw_level(skill_id), ceiling, bound, func(target: int) -> PracticeEstimate:
-		return PracticeEstimate.of(state, use_id, target, skill.practice_policy(), 100 if spot == null else spot.percent, catalog.pacing()))
+	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(offer.use_id).display_name))
 
 
 ## 接着练习: the slip asks how far to practise the skill the last 请教 left behind its basic skill.
 func _follow_on() -> void:
-	if not panel.visible or progress.running() or _follow_use.is_empty():
+	if not panel.visible or progress.running() or _follow == null:
 		return
-	var special: StringName = _follow_skill
+	var special: StringName = _follow.skill_id
 	_put_aside(true, slip)
-	_ask_practice(special, _practised_through(special))
+	_ask_practice(_practice_offer(special))
 	refresh()
 
 
 ## What 接着练习 would practise after a 请教 of `skill_id`: that skill, or the one enabled on it.
 func _find_follow(skill_id: StringName) -> void:
-	_follow_skill = &""
-	_follow_use = &""
+	_follow = null
 	if skill_id.is_empty() or not GameContent.catalog().pacing().training_settle:
 		return
 	var state: CharacterState = _contact.map.session.player_runtime().state
 	for special: StringName in [skill_id, state.skills.mapped_skill(skill_id)]:
-		var use_id: StringName = _practised_through(special)
-		if not use_id.is_empty():
-			_follow_skill = special
-			_follow_use = use_id
+		_follow = _practice_offer(special)
+		if _follow != null:
 			return
 
 
@@ -775,7 +751,7 @@ func _slip_chosen(target: int, budget: int, watched: bool) -> void:
 
 
 func _slip_cancelled() -> void:
-	var followed: bool = not _practice_use.is_empty() and _practice_skill == _follow_skill and follow_button != null
+	var followed: bool = not _practice_use.is_empty() and _follow != null and _practice_skill == _follow.skill_id and follow_button != null
 	_practice_use = &""
 	_practice_skill = &""
 	_put_aside(false, slip)
@@ -811,6 +787,8 @@ func _begin_run(skill_id: StringName, target: int = 0, budget: int = -1, watched
 func _begin_practice(skill_id: StringName, use_id: StringName, target: int, watched: bool) -> void:
 	feedback.text = ""
 	var run: PlayerTrainingRun = PlayerTrainingRun.practice(_contact.map.session, use_id)
+	# The teacher stays where they stand while the rests on the way are settled, as in a lesson.
+	run.beside_id = _contact.npc.character_id
 	run.training.target_level = target
 	if watched:
 		run.settles = false
@@ -945,7 +923,15 @@ func rest() -> void:
 		hud.rest(_reopen_on_paper)
 		return
 	close_panel()
-	hud.rest(interact)
+	hud.rest(_reopen)
+
+
+## After a rest begun on the panel: the page again, and the 接着练习 that stood beside 歇到回满.
+func _reopen() -> void:
+	interact()
+	if panel.visible:
+		_find_follow(_last_skill)
+		refresh()
 
 
 ## After a rest begun on the popup's 请教 page: the popup on the teacher again, that page, the
@@ -957,6 +943,8 @@ func _reopen_on_paper() -> void:
 		return
 	feedback.text = ShownText.of(hud.rest_overlay.ended_line) if is_instance_valid(hud.rest_overlay) else ""
 	_reply.scroll.scroll_vertical = 0
+	# The 接着练习 that stood beside 歇到回满 is still the next thing to do.
+	_find_follow(_last_skill)
 	refresh()
 	var line: LedgerRow = learn_buttons.get(_last_skill) as LedgerRow
 	if not panel.visible or line == null or not line.is_visible_in_tree():

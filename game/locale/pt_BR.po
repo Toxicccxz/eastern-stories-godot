@@ -51652,3 +51652,9 @@ msgstr "Melhor praticar (até o nível {level}, sem Potencial)"
 
 msgid "练习最多练到和{basic}一样高。"
 msgstr "Com a prática, uma arte vai no máximo até o nível de {basic}{:o}."
+
+msgid "内力只够练到 {level} 级"
+msgstr "A força interior só dá para praticar até o nível {level}"
+
+msgid "法力只够练到 {level} 级"
+msgstr "O poder arcano só dá para praticar até o nível {level}"

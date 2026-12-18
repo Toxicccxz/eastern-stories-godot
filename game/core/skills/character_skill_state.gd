@@ -176,6 +176,25 @@ func _restore_mapping_presence(
 	return true
 
 
+## improve_skill()'s share of `amount`: divided among the `learning` skills that have learning
+## progress, those past the spirituality; never nothing. improve_skill() counts them before it adds
+## the improved skill's own entry (an estimate that looks ahead counts the same way:
+## PracticeEstimate).
+static func shared_improvement(amount: int, base_spirituality: int, learning: int) -> int:
+	var adjusted_amount: int = amount
+	if learning > base_spirituality:
+		@warning_ignore("integer_division")
+		adjusted_amount /= learning - base_spirituality
+	if adjusted_amount == 0:
+		adjusted_amount = 1
+	return adjusted_amount
+
+
+## The skill has a learning-progress entry (improve_skill() adds it; a death may take it away).
+func has_learned_progress(skill_id: StringName) -> bool:
+	return _learned_progress.has(skill_id)
+
+
 ## Deterministic improve_skill() transition. The caller supplies the legacy
 ## userp() fact explicitly; no command, ability, or runtime dependency is used.
 ## Returns a typed snapshot; authored skill_improved() effects are processed by
@@ -195,12 +214,7 @@ func improve_skill(
 		if not _raw_levels.has(skill_id):
 			_raw_levels[skill_id] = 0
 
-	var adjusted_amount: int = amount
-	var learned_skill_count: int = _learned_progress.size()
-	if learned_skill_count > base_spirituality:
-		adjusted_amount /= learned_skill_count - base_spirituality
-	if adjusted_amount == 0:
-		adjusted_amount = 1
+	var adjusted_amount: int = shared_improvement(amount, base_spirituality, _learned_progress.size())
 
 	_has_learned_mapping = true
 	_learned_progress[skill_id] = learned_progress(skill_id) + adjusted_amount

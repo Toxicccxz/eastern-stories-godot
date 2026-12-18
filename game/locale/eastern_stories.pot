@@ -12571,6 +12571,22 @@ msgstr ""
 msgid "「{skill}」{level} 级，可用潜能 {potential} 点"
 msgstr ""
 
+#. on the slip before 练习: the 内力 at hand pays for practising up to {level} only.
+#: ui/common/training_slip.gd
+msgid "内力只够练到 {level} 级"
+msgstr ""
+
+#. on the slip before 练习: the 法力 at hand pays for practising up to {level} only.
+#: ui/common/training_slip.gd
+msgid "法力只够练到 {level} 级"
+msgstr ""
+
+#. on the slip before 练习: practice raises the skill to {level}, the level of {basic}.
+#. the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
+#: ui/common/training_slip.gd ui/world/martial_arts_page.gd
+msgid "练习可练到 {level} 级（{basic}的等级）"
+msgstr ""
+
 #. the head of the slip before 练习: {skill} and its {level} now; practising spends no potential.
 #: ui/common/training_slip.gd
 msgid "「{skill}」{level} 级，练习不花潜能"
@@ -12820,12 +12836,6 @@ msgstr ""
 
 #: ui/teacher/teacher_panel.gd
 msgid "不试了"
-msgstr ""
-
-#. on the slip before 练习 at a teacher's: practice raises the skill to {level}, the level of {basic}.
-#. the 武学 page under an enabled skill: 练习 raises it to {level}, the level of {basic} (practice.c).
-#: ui/teacher/teacher_panel.gd ui/world/martial_arts_page.gd
-msgid "练习可练到 {level} 级（{basic}的等级）"
 msgstr ""
 
 #. a continuous 请教 under way: %s the skill.

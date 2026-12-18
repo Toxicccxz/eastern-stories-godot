@@ -52059,3 +52059,9 @@ msgstr "改成練習（到 {level} 級，不花潛能）"
 
 msgid "练习最多练到和{basic}一样高。"
 msgstr "練習最多練到和{basic}一樣高。"
+
+msgid "内力只够练到 {level} 级"
+msgstr "內力只夠練到 {level} 級"
+
+msgid "法力只够练到 {level} 级"
+msgstr "法力只夠練到 {level} 級"

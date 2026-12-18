@@ -51649,3 +51649,9 @@ msgstr "연습으로 바꾸기({level}급까지, 잠재력 소모 없음)"
 
 msgid "练习最多练到和{basic}一样高。"
 msgstr "연습은 {basic}과(와) 같은 수준까지만 올릴 수 있습니다."
+
+msgid "内力只够练到 {level} 级"
+msgstr "내력으로는 {level}급까지만 연습할 수 있습니다"
+
+msgid "法力只够练到 {level} 级"
+msgstr "법력으로는 {level}급까지만 연습할 수 있습니다"

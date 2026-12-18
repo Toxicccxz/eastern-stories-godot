@@ -51637,3 +51637,9 @@ msgstr "練習に切り替える（レベル{level}まで、潜在力なし）"
 
 msgid "练习最多练到和{basic}一样高。"
 msgstr "練習で上げられるのは{basic}と同じ高さまでです。"
+
+msgid "内力只够练到 {level} 级"
+msgstr "内力が足りるのはレベル{level}までです"
+
+msgid "法力只够练到 {level} 级"
+msgstr "法力が足りるのはレベル{level}までです"

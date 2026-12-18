@@ -138,6 +138,27 @@ func ask(skill: String, level: int, ceiling: int, potential: int, bound: String,
 	go_button.grab_focus()
 
 
+## Shows the slip for the 练习 core offers (PracticeOffer: from which level, how far); `skill` and
+## `basic`: the skill's and its basic skill's names in the shown language.
+func ask_offer(offer: PracticeOffer, skill: String, basic: String) -> void:
+	# The lambda keeps the offer (a method's Callable alone would not hold a RefCounted).
+	ask_practice(skill, offer.level, offer.ceiling, practice_bound(offer, basic), func(target: int) -> PracticeEstimate:
+		return offer.estimate(target))
+
+
+## How far the 练习 offered goes, in words: the basic skill's level, or where 内力 / 法力 gives out.
+func practice_bound(offer: PracticeOffer, basic: String) -> String:
+	match offer.short_of:
+		&"force":
+			# TRANSLATORS: on the slip before 练习: the 内力 at hand pays for practising up to {level} only.
+			return tr("内力只够练到 {level} 级").format({"level": offer.ceiling})
+		&"mana":
+			# TRANSLATORS: on the slip before 练习: the 法力 at hand pays for practising up to {level} only.
+			return tr("法力只够练到 {level} 级").format({"level": offer.ceiling})
+	# TRANSLATORS: on the slip before 练习: practice raises the skill to {level}, the level of {basic}.
+	return tr("练习可练到 {level} 级（{basic}的等级）").format({"level": offer.ceiling, "basic": basic})
+
+
 ## Shows the slip for a 练习 of `skill` (in the shown language) at `level`, which practice takes up
 ## to `ceiling` (its basic skill's level); `bound`: that, in words; `estimate`: target ->
 ## PracticeEstimate. The level offered first is the furthest: practice spends nothing kept.

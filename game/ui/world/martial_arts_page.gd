@@ -1342,30 +1342,25 @@ func _cultivate(kind: TrainingRun.Kind) -> void:
 	_start_run(run, tr(row[2]), row[1], amount.get_parent() as Control)
 
 
-## 连续练习 through `use_id`. With 快结算 (pacing training_settle) the slip asks first how far:
-## practice.c takes the skill no further than the use's basic skill. With no level left to reach
-## (only this level's progress to fill), or when practice refuses for more than 气 or 神 short (no
-## weapon, no 内力 …), the run begins at once and says so itself, as before.
+## 连续练习 through `use_id`. With 快结算 (pacing training_settle) the slip asks first how far
+## (PracticeOffer: no further than the use's basic skill, nor than the 内力 or 法力 at hand pays
+## for). With nothing to choose (only this level's progress to fill, or practice refusing for more
+## than 气 or 神 short: no weapon, no 内力 …), the run begins at once and says so itself, as before.
 func _run_practice(use_id: StringName, button: Button) -> void:
 	if progress.running() or slip.visible:
 		return
 	var catalog: ContentCatalog = GameContent.catalog()
-	var state: CharacterState = _session.player_runtime().state
-	var special: SkillDefinition = catalog.skill(state.skills.mapped_skill(use_id))
-	var basic: SkillDefinition = catalog.skill(use_id)
-	var level: int = 0 if special == null else state.skills.raw_level(special.skill_id)
-	var ceiling: int = state.skills.raw_level(use_id)
-	var preview: PracticeResult = _session.martial_arts().preview_practice(use_id)
-	var refused: bool = preview == null or (preview.failure_reason != PracticeResult.FailureReason.NONE and not TrainingRun.rest_mends_practice(preview))
-	if special == null or basic == null or refused or ceiling <= level or not catalog.pacing().training_settle:
+	var offer: PracticeOffer = null
+	if catalog.pacing().training_settle:
+		var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
+		offer = PracticeOffer.through(_session.player_runtime().state, catalog, use_id, _session.martial_arts().preview_practice(use_id), 100 if spot == null else spot.percent)
+	if offer == null:
 		_begin_practice(use_id, button)
 		return
 	_slip_use = use_id
 	_slip_button = button
 	card_actions.hide()
-	var spot: PracticeSpotDefinition = _session.practice_spot(&"practice", use_id)
-	slip.ask_practice(tr(special.display_name), level, ceiling, tr(PRACTICE_UP_TO).format({"level": ceiling, "basic": tr(basic.display_name)}), func(target: int) -> PracticeEstimate:
-		return PracticeEstimate.of(state, use_id, target, special.practice_policy(), 100 if spot == null else spot.percent, catalog.pacing()))
+	slip.ask_offer(offer, tr(catalog.skill(offer.skill_id).display_name), tr(catalog.skill(use_id).display_name))
 	refresh()
 	_slip_in_view()
 
