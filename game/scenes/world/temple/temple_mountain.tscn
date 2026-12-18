@@ -276,52 +276,52 @@ layout_path = "res://data/temple/voxel/mountain.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(1280, 704)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 2.04, "flame": 2.7, "range": 6.3, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(1472, 704)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 2.04, "flame": 2.7, "range": 6.3, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(1248, 880)
-metadata/look = {"kind": "tree", "species": "mountain_pine", "scale": 1.15, "variant": 2}
+metadata/look = {"kind": "tree", "species": "mountain_pine", "layered": true, "scale": 1.13, "variant": 2, "rotation": 69, "occludes": true, "ties": ["af3025", "d25728", "8d1a1b"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(1504, 800)
-metadata/look = {"kind": "tree", "species": "pine", "scale": 1.05, "variant": 4}
+metadata/look = {"kind": "tree", "species": "mountain_pine", "layered": true, "scale": 0.57, "variant": 4, "rotation": 142, "occludes": true, "ties": ["af3025", "d25728", "8d1a1b"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(464, 1712)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.67, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(832, 1888)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.72, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(624, 1456)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.62, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(1168, 1552)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.56, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(944, 1152)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.86, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(1488, 1232)
-metadata/look = {"kind": "stone_lantern", "colors": ["e2dfd6", "d6d3c9", "ece9e1"]}
+metadata/look = {"kind": "stone_lantern", "height": 1.7, "flame": 4.2, "range": 5.7, "colors": ["a09e89", "716f64", "c1b89e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]

@@ -604,7 +604,14 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if form=="terrace":
 		_terrace(root,wide,deep,height,data)
 		return
+	if Shelter.reed_gable(data):
+		Shelter.new(shapes,root,data).reed_roof(Vector2(wide,deep),height,rise)
+		return
 	if data.get("stepped_tiles",false):
+		if data.get("roof_tiles","")=="sun_pan":
+			const SunRoof = preload("res://presentation/voxel/props/voxel_sun_roof.gd")
+			SunRoof.new(shapes,root,data).build(Vector2(wide,deep),height,facade,ambience)
+			return
 		var roof := SteppedRoof.new(shapes,root,facade,data)
 		roof.build(Vector2(wide,deep),height,ambience)
 		if roof.material=="court_pan":
@@ -1248,6 +1255,14 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 		var mount := front
 		if data.get("roof_tiles","")=="court_pan":
 			mount = _node(Vector3(0,0,0.60),front)
+		elif data.get("roof_tiles","")=="sun_pan":
+			# Project the tablet beyond the second eave's shadow on two corbels.
+			mount = _node(Vector3(0,0,0.55),front)
+			for side: float in [-1.0,1.0]:
+				var arm := Vector3(side*half*0.6,2.78,0.31)
+				shapes.box(front,arm,Vector3(0.17,0.17,0.98),timber)
+				shapes.box(front,arm+Vector3(0,0.34,0.36),Vector3(0.15,0.62,0.19),posts)
+				shapes.box(front,arm+Vector3(0,0,0.5),Vector3(0.13,0.13,0.055),data.get("bell","c79248"))
 		_signboard(mount,data["signboard"],String(data.get("porch","tiled")))
 	if data.has("hanging_flag"):
 		_hanging_flag(front,data["hanging_flag"])
@@ -1297,6 +1312,8 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 			if data.has(key):
 				porch_roof[key] = data[key]
 		_roof(front,Vector3(0,0,0.50),3.1,1.6,2.8,porch_roof)
+	elif porch=="wood" and Shelter.reed_gable(data):
+		Shelter.new(shapes,front,data).reed_porch(half)
 	elif porch=="wood":
 		for plank: int in 10:
 			shapes.tilted_box(front,Vector3(-1.6+plank*0.35,2.85,0.65),Vector3(0.34,0.10,1.65),["8e7451","9b7c53","806746"][plank%3],Vector3(0.12,0,0))

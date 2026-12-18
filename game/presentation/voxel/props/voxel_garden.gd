@@ -416,6 +416,9 @@ func _balustrade(w: float, d: float) -> void:
 func _stair_flight(w: float, d: float) -> void:
 	var colors: Array = _colors("colors",["e2ded3","c9c4b6","f2efe8"])
 	var count: int = maxi(1,floori(d/float(data.get("step",0.5))))
+	if data.get("quartz",false):
+		_quartz_steps(w,d,count,colors)
+		return
 	if data.has("veins"):
 		_cut_treads(w,d,count,colors,data["veins"])
 		return
@@ -424,6 +427,85 @@ func _stair_flight(w: float, d: float) -> void:
 		s.box(root,Vector3(0,0.055,z+d/count*0.3),Vector3(w,0.02,d/count*0.32),String(colors[1]))
 		s.box(root,Vector3(0,0.07,z+d/count*0.46),Vector3(w,0.03,0.05),String(colors[2]))
 	s.box(root,Vector3(0,0.05,0),Vector3(w*0.36,0.012,d),String(data.get("worn",colors[0])))
+
+## Stone flights laid across the slope. The centre treads are worn hollow
+## and pale, the edges still rough. Keep all the courses at walking height.
+func _quartz_steps(w: float, d: float, count: int, stones: Array) -> void:
+	var vary := Shapes.spot_rng(root.position,138)
+	var veins := _colors("veins",["839498","a9bcbf","b8c9c6"])
+	var polish := String(data.get("worn","f1ecdc"))
+	var border := minf(w*0.1,0.32)
+	var span := w-2.0*border
+	var stride := d/count
+	# Sit just above the underlying hewn flags, below VoxelWetGround.LIFT.
+	s.box(root,Vector3(0,0.033,0),Vector3(w,0.1,d),String(veins[0]))
+	var front := d*0.5
+	for row: int in count:
+		var back := d*0.5-(row+1)*stride
+		if row+1<count:
+			back += stride*vary.randf_range(-0.13,0.13)
+		var pieces := maxi(1,roundi(span/vary.randf_range(0.91,1.61)))
+		var left := -span*0.5
+		for piece: int in pieces:
+			var right := span*0.5
+			if piece+1<pieces:
+				right = span*((piece+1+vary.randf_range(-0.29,0.29))/pieces-0.5)
+			var at := Vector3((left+right)*0.5,0.092,(back+front)*0.5)
+			var base := Color(String(stones[vary.randi_range(0,stones.size()-1)]))
+			var wear := 1.0-smoothstep(0.04,0.43,absf(at.x/span))
+			at.y += vary.randf_range(-0.002,0.002)-wear*0.003
+			var tint := base.lerp(Color(polish),wear*vary.randf_range(0.18,0.59))
+			_quartz_slab(at,Vector2(right-left,front-back),tint,veins,vary)
+			left = right
+		front = back
+	for side: int in [-1,1]:
+		_quartz_border(side*(w-border)*0.5,border,d,stones,vary)
+
+## The cool return underneath shows through a missing corner of the nosing.
+func _quartz_slab(at: Vector3, size: Vector2, stone: Color, veins: Array, vary: RandomNumberGenerator) -> void:
+	var width := size.x-minf(size.x*0.1,vary.randf_range(0.04,0.075))
+	var depth := size.y*vary.randf_range(0.902,0.962)
+	var lip := minf(0.14,depth*0.25)
+	var shade := stone.lerp(Color(String(veins[0])),0.48).to_html(false)
+	s.box(root,at-Vector3(0,0.019,lip*0.5),Vector3(width,0.038,depth-lip),stone.to_html(false))
+	var side := -1 if vary.randf()<0.5 else 1
+	var chip := minf(width*0.39,0.073*vary.randi_range(2,5)) if vary.randf()<0.61 else 0.0
+	var tip := at+Vector3(-side*chip*0.5,-0.017,(depth-lip)*0.5)
+	s.box(root,tip,Vector3(width-chip,0.033,lip),stone.lightened(vary.randf_range(0.06,0.25)).to_html(false))
+	if chip>0.0:
+		var nick := at+Vector3(side*(width-chip)*0.5,-0.019,depth*0.5-lip*0.68)
+		s.box(root,nick,Vector3(chip,0.033,lip*0.64),shade)
+	if vary.randf()<0.34 and veins.size()>1:
+		# A short seam of inclusions from the joint. Just one facet
+		# catches the sky when the light turns.
+		var tone := String(veins[vary.randi_range(1,veins.size()-1)])
+		var cell := minf(0.096,minf(width,depth)*0.16)
+		for i: int in vary.randi_range(2,5):
+			var corner := at+Vector3(side*(width*0.5-(i+0.5)*cell),0.001,lip*0.53-i*cell*0.74)
+			s.box(root,corner,Vector3(cell,0.007,cell*0.91),"d8e6de:gloss" if i==1 else tone)
+
+## Long binding stones break at different joints on either side. Small
+## pads of moss catch in the gaps where a flake has split off the rim.
+func _quartz_border(x: float, width: float, d: float, stones: Array, vary: RandomNumberGenerator) -> void:
+	var z := -d*0.5
+	while z<d*0.5:
+		var span := vary.randf_range(0.76,1.64)
+		if d*0.5-z<span+0.46:
+			span = d*0.5-z
+		var stone := Color(String(stones[vary.randi_range(0,stones.size()-1)])).darkened(vary.randf_range(0.07,0.16))
+		var top := vary.randf_range(0.14,0.19)
+		var chipped := vary.randf()<0.46
+		var cut := span*vary.randf_range(0.12,0.26) if chipped else 0.0
+		var at := Vector3(x,top,z+span*0.5)
+		s.box(root,at-Vector3.UP*0.092,Vector3(width*0.94,0.1,span*0.968),stone.darkened(0.17).to_html(false))
+		s.box(root,at-Vector3(0,0.028,cut*0.5),Vector3(width*0.92,0.056,span*0.963-cut),stone.to_html(false))
+		if chipped:
+			var edge := Vector3(x,top-0.042,z+span-cut*0.7)
+			for i: int in 4:
+				var block := width*vary.randf_range(0.17,0.31)
+				var patch := edge+Vector3((i-1.5)*width*0.18,0.005*i,vary.randf_range(-0.3,0.3)*cut)
+				s.box(root,patch,Vector3(block,0.03,cut*0.34),["65734a","74834f","85924e","9b9f63"][i])
+		z += span
 
 ## Sawn stone in shallow courses. Each tread has a shadowed riser,
 ## a chipped lip and a polished centre, but never accumulates elevation.
@@ -1871,11 +1953,19 @@ func _stone_lantern() -> void:
 		var low: bool = vary.randf()<0.6
 		var at := Vector3(cos(a)*(0.32 if low else 0.115),0.12+vary.randf()*0.08 if low else 0.34+vary.randf()*height*0.3,sin(a)*(0.32 if low else 0.115))
 		s.box(root,at,Vector3(0.1,0.08,0.1) if low else Vector3(0.06,0.14,0.06),["5a7a46","6a8a50","4e6c3e"][patch%3])
-	s.box(root,Vector3(0,0.3+height*0.42,0),Vector3(0.5,0.08,0.5),String(stone[2]))
+	# A tended lantern stays lit. Its own box and sill must not trap the
+	# light once shadow maps switch on near the player.
+	var tended := data.has("flame")
+	var cage := root
+	if tended:
+		cage = Node3D.new()
+		cage.set_meta("light_fixture",true)
+		root.add_child(cage)
+	s.box(cage,Vector3(0,0.3+height*0.42,0),Vector3(0.5,0.08,0.5),String(stone[2]))
 	var box_y: float = 0.3+height*0.58
-	s.box(root,Vector3(0,box_y,0),Vector3(0.4,height*0.24,0.4),String(stone[0]))
+	s.box(cage,Vector3(0,box_y,0),Vector3(0.4,height*0.24,0.4),String(stone[0]))
 	for out: Vector3 in [Vector3(0,0,1),Vector3(0,0,-1),Vector3(1,0,0),Vector3(-1,0,0)]:
-		s.window(root,Vector3(0,box_y,0)+out*0.205,Vector3(0.2,height*0.15,0.02) if out.z != 0.0 else Vector3(0.02,height*0.15,0.2))
+		s.window(cage,Vector3(0,box_y,0)+out*0.205,Vector3(0.2,height*0.15,0.02) if out.z != 0.0 else Vector3(0.02,height*0.15,0.2))
 	s.box(root,Vector3(0,box_y+height*0.16,0),Vector3(0.66,0.1,0.66),String(stone[2]))
 	s.box(root,Vector3(0,box_y+height*0.22,0),Vector3(0.44,0.1,0.44),String(stone[1]))
 	for corner: Vector2 in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
@@ -1890,14 +1980,14 @@ func _stone_lantern() -> void:
 			s.box(root,Vector3(0,cap+offset,0),Vector3(0.14,0.064,0.14),"da9955")
 		var eye: Vector3 = root.transform*Vector3(0,cap+0.98,0)
 		ties[String(data["tie"])] = [eye.x*VoxelMapGeometry.UNIT,eye.z*VoxelMapGeometry.UNIT,eye.y]
-	if data.get("lit",true) and vary.randf()>=0.12:
+	if tended or data.get("lit",true) and vary.randf()>=0.12:
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(0,box_y,0)
-		lamp.light_color = Color("ffc884")
-		lamp.omni_range = float(data.get("range",4.5))
-		lamp.omni_attenuation = 1.3
+		lamp.light_color = Color("ffab58" if tended else "ffc884")
+		lamp.omni_range = float(data.get("range",6.6 if tended else 4.5))
+		lamp.omni_attenuation = 1.0 if tended else 1.3
 		lamp.set_meta("day_energy",0.0)
-		lamp.set_meta("night_energy",1.5)
+		lamp.set_meta("night_energy",float(data.get("flame",1.5)))
 		lamp.set_meta("flicker",0.08)
 		root.add_child(lamp)
 

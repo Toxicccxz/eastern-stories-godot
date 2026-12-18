@@ -140,20 +140,28 @@ func _check_snow_seam() -> void:
 func _check_mountain(map: WorldMapController) -> void:
 	var view: WorldVoxelView = _view_of(map)
 	var kinds: Array[String] = _kinds(view)
-	_check(kinds.count("stair_flight") >= 6, "ladder1-5.c: the flights of white quartz stairs")
 	_check(kinds.count("stone_lantern") >= 8, "a stone lantern at every landing and before the gate")
 	for kind: String in ["far_peak", "far_ground", "ferns", "mushrooms", "rock_pile"]:
 		_check(kind in kinds, "the climb has its %s" % kind)
 	var tower: bool = false
 	var town: bool = false
+	var quartz := 0
 	for prop: Dictionary in view.layout.get("props", []):
-		tower = tower or prop["kind"] == "far_peak" and int(prop.get("tower", 0)) > 0
-		town = town or prop["kind"] == "far_ground" and int(prop.get("roofs", 0)) >= 10 and prop["at"][0] < 0
+		if prop["kind"] == "stair_flight" and prop.get("quartz", false):
+			quartz += 1
+		tower = tower or prop["kind"] == "far_peak" and prop.get("tiered", false) and int(prop.get("tower", 0)) > 0
+		town = town or prop["kind"] == "far_ground" and prop.get("hamlet", false) and int(prop.get("roofs", 0)) >= 10 and prop["at"][0] < 0
+	_check(quartz >= 6 and quartz == kinds.count("stair_flight"), "ladder1-5.c: white quartz on every flight, including the turns")
 	_check(tower, "ladder2.c: 在云雾飘渺的山顶上, 矗立著一座雄伟的白色楼阁")
 	_check(town, "ladder3/4.c: 雪亭镇就在西边不远的山下")
 	var gate: Dictionary = (view.layout.get("buildings", []) as Array)[0]
 	_check("temple.entrance.north" in gate.get("portals", []) and gate.get("signboard", {}).get("text", "") == "灵心观" and gate.get("gate", "") == "red",
 		"entrance.c: 一座古色古香的山门, 上面以龙飞凤舞的笔迹书写著「灵心观」三字")
+	var roofs: Array[String] = []
+	for mass: Dictionary in gate.get("masses", []):
+		roofs.append(String(mass.get("roof_form", "")))
+	_check(gate.get("stepped_tiles", false) and "hip" in roofs and "xieshan" in roofs,
+		"stepped tiles distinguish the hipped gate and the 歇山 hall behind it")
 	var stairs: Dictionary = view.geometry._ground_style(Vector2(736, 1664), "floor_yard")
 	_check(stairs.get("style", "") == "slabs" and Color(String((stairs.get("stones", ["000000"]) as Array)[0])).v > 0.85 and float(stairs.get("cracks", 0.0)) > 0.0,
 		"ladder5.c: 纯白色宽敞的石英岩阶梯 — white, worn by the years")
@@ -165,6 +173,59 @@ func _check_mountain(map: WorldMapController) -> void:
 		"ladder2-5.c: 两侧种植著一排高耸的松树, kept low on the near side so the stairs show")
 	_check(view.geometry.ambience._falling.size() >= 20, "pine needles drift down on the stairs")
 	_check(view.lighting.lamps.size() >= 6, "lamps for the night on the climb")
+	_check_climbers(view)
+
+
+func _check_climbers(view: WorldVoxelView) -> void:
+	const Person := preload("res://presentation/voxel/actors/voxel_person.gd")
+	var sweeper := Person.new()
+	sweeper.configure(PersonLooks.resolve(view.layout["actors"], "temple.npc.little_taoist1"))
+	sweeper.activity("sweep", "stand")
+	view.add_child(sweeper)
+	var leaves := sweeper.find_child("SweptLeaves", true, false) as Node3D
+	var needle := sweeper.find_child("PineNeedle", true, false) as Node3D
+	_check(leaves != null and needle != null, "玄真 has loose needles at the broom")
+	if leaves != null and needle != null:
+		sweeper.clock = 0.2
+		sweeper._process(0.16)
+		var ground := needle.position
+		var peak := ground.y
+		for i: int in 18:
+			sweeper._process(0.04)
+			peak = maxf(peak, needle.position.y)
+		_check(leaves.visible and peak > ground.y + 0.03 and needle.position.y < peak and needle.position.x < ground.x - 0.5,
+			"the brush lifts a needle off the stone and it settles to one side")
+		sweeper.working = false
+		sweeper._process(0.1)
+		_check(not leaves.visible, "玄真 stops sweeping to talk")
+		sweeper.working = true
+		sweeper._process(0.1)
+		_check(not leaves.visible, "the raised return stroke cannot disturb the needles")
+		sweeper._process(0.5)
+		_check(leaves.visible, "the next stroke starts fresh after a conversation")
+		sweeper.fighting = true
+		sweeper._process(0.1)
+		_check(not leaves.visible, "no flying needles in combat")
+	sweeper.free()
+
+	var guest := Person.new()
+	guest.configure(PersonLooks.resolve(view.layout["actors"], "temple.npc.guest"))
+	view.add_child(guest)
+	_check(guest._incense != null and guest._kerchief != null, "the pilgrim carries incense and a cloth")
+	if guest._incense != null and guest._kerchief != null:
+		guest.clock = 0.0
+		guest._process(0.5)
+		var rest := guest._kerchief.global_position.y
+		guest._process(1.25)
+		_check(guest._incense.visible and guest._kerchief.visible and guest._kerchief.global_position.y > rest + 0.4,
+			"the pilgrim lifts the cloth to his brow while holding the incense")
+		guest.working = false
+		guest._process(0.4)
+		_check(guest._incense.visible and guest._kerchief.global_position.y < rest + 0.2, "he lowers the cloth to talk")
+		guest.fighting = true
+		guest._process(0.1)
+		_check(not guest._incense.visible and not guest._kerchief.visible, "both hands are free in combat")
+	guest.free()
 
 
 func _check_grounds(map: WorldMapController) -> void:

@@ -32,6 +32,8 @@ NOT_SHOWN = {
     "teaches": "a mark", "done_mark": "a mark", "pass_mark": "a mark", "fail_mark": "a mark", "spar_won_mark": "a mark", "spar_over_mark": "a mark", "again_mark": "a mark",
     "die_marks_killer": "a mark", "die_marks": "a mark", "forbids_marks": "marks", "accept_marks": "marks",
     "attack_unless_mark": "a mark", "attack_unless_marks": "marks",
+    # A family's question (FamilyQuestion): asked, answered, come back in a fight.
+    "asked_mark": "a mark", "answered_mark": "a mark", "echoed_mark": "a mark",
     "exert_marks": "marks that unlock an internal power action",
     "conjure_marks": "marks that unlock a conjure",
     "cast_marks": "marks that unlock a spell",

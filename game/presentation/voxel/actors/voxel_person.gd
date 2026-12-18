@@ -231,6 +231,9 @@ var _shade_eyes := false
 var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
+var _cutting: Node3D
+var _incense: Node3D
+var _kerchief: Node3D
 
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
 var irons: Array[HotIron] = []
@@ -556,7 +559,10 @@ func _apron() -> void:
 ## The one thing carried: in the right hand (arms[0], the figure's right), at the left hip or on
 ## the back.
 func _prop() -> void:
-	_draw_prop(_word("prop", "none"))
+	var prop := _word("prop", "none")
+	if prop == "none" and _tool.is_empty() and look.has("incense_bundle"):
+		_wrap_incense(_hex("incense_bundle", "e4aa49"))
+	_draw_prop(prop)
 	if not _tool.is_empty():
 		_draw_prop(_tool)
 
@@ -636,6 +642,8 @@ func _draw_prop(prop: String) -> void:
 		"basket_back":
 			_box(torso, Vector3(0, 0.98, -0.3), Vector3(0.42, 0.46, 0.24), _hex("prop_color", "a8834e"))
 			_box(torso, Vector3(0, 1.22, -0.3), Vector3(0.44, 0.04, 0.26), Color(_hex("prop_color", "a8834e")).darkened(0.2).to_html(false))
+			if not look.get("gathered_herbs",[]).is_empty():
+				_gathered_herbs(hand, grip, look["gathered_herbs"])
 		"umbrella":
 			_held(hand, grip + Vector3(0, 0.3, 0.02), Vector3(0.04, 0.7, 0.04), wood)
 			_held(hand, grip + Vector3(0, 0.7, 0.02), Vector3(0.12, 0.2, 0.12), _hex("prop_color", "b8a070"))
@@ -708,7 +716,7 @@ func _draw_prop(prop: String) -> void:
 				_broom = TwigBroom.new()
 				hand.add_child(_broom)
 				_broom.position = grip
-				_broom.bind_twigs(_s, frame, leaves, wood, _hex("prop_color", "bd893a"))
+				_broom.bind_twigs(_s, frame, leaves, wood, _hex("prop_color", "bd893a"), look.get("pine_sweep", false))
 				return
 			# A long-handled tool hanging from the hand to the ground: its head forward (锄头, 镐)
 			# or a brush of twigs across (扫帚).
@@ -846,6 +854,51 @@ func _bloom(parent: Node3D, at: Vector3, petals: String) -> void:
 	_held(parent, at, Vector3(0.18, 0.097, 0.084), petals)
 	_held(parent, at, Vector3(0.095, 0.12, 0.159), petals)
 	_held(parent, at + Vector3(0, 0.048, 0.033), Vector3(0.061, 0.05, 0.1), "ffcf48")
+
+
+## Unlit sticks, their bare tips fanned out above a folded paper sleeve.
+func _wrap_incense(paper: String) -> void:
+	_incense = Node3D.new()
+	_incense.name = "IncenseBundle"
+	arms[0].add_child(_incense)
+	_incense.position = Vector3(0, -0.46*_torso_k, 0.06)
+	for i: int in range(-2, 3):
+		var tip := Vector3(i*0.038, 0.303+0.018*(i%2), (i%2)*0.028)
+		_held_tilted(_incense, tip, Vector3(0.025, 0.43, 0.026), "b44c2b" if i%2 else "98412b", Vector3(0, 0, -0.053*i))
+		_held(_incense, Vector3(i*0.024, -0.144, 0), Vector3(0.021, 0.188, 0.028), "96602f")
+	_held(_incense, Vector3(0, 0.043, 0), Vector3(0.15, 0.272, 0.114), paper)
+	for y: float in [-0.073, 0.123]:
+		_held(_incense, Vector3(0, y, 0), Vector3(0.158, 0.032, 0.125), "9c3222")
+	_held(_incense, Vector3(0.076, 0.09, 0.061), Vector3(0.055, 0.117, 0.037), "c6452c")
+	_kerchief = Node3D.new()
+	arms[1].add_child(_kerchief)
+	_kerchief.position = Vector3(0, -0.45*_torso_k, 0.044)
+	_held(_kerchief, Vector3.ZERO, Vector3(0.198, 0.125, 0.182), "f3e7c8")
+	_held(_kerchief, Vector3(0.059, -0.084, 0.048), Vector3(0.097, 0.104, 0.135), "b0b8ae")
+
+
+## A wicker back basket, several roots, and one cutting held up to the light.
+func _gathered_herbs(hand: Node3D, grip: Vector3, herbs: Array) -> void:
+	var rim := _hex("prop_color", "996537")
+	for i: int in 5:
+		_box(torso, Vector3(0, 0.8 + i * 0.093, -0.316), Vector3(0.45, 0.046, 0.247), "c69a5e" if i%2 else "a77b46")
+	for side: int in [-1, 1]:
+		_box(torso, Vector3(side*0.134, 0.994, -0.45), Vector3(0.032, 0.46, 0.027), rim)
+		_box(torso, Vector3(side*0.14, 1.19, -0.18), Vector3(0.049, 0.058, 0.39), "cfac71")
+	for i: int in 6:
+		var at := Vector3(-0.19 + 0.074*i, 1.26 + (i%3)*0.06, -0.4 + 0.072*(i%2))
+		var lean := Vector3(-0.22, 0, 0.65-0.25*i)
+		_tilted(torso, at, Vector3(0.047, 0.32, 0.044), "857436", lean)
+		_tilted(torso, at+Vector3(-0.043+0.018*i, 0.104, -0.02), Vector3(0.093, 0.16, 0.067), String(herbs[i%herbs.size()]), lean)
+	_cutting = Node3D.new()
+	_cutting.name = "Cutting"
+	hand.add_child(_cutting)
+	_cutting.position = grip
+	_held(_cutting, Vector3(0, 0.025, 0.053), Vector3(0.031, 0.26, 0.033), "ab8634")
+	for side: int in [-1, 1]:
+		_held_tilted(_cutting, Vector3(side*0.055, 0.1, 0.053), Vector3(0.115, 0.042, 0.068), String(herbs[0]), Vector3(0, 0, side*0.53))
+		_held(_cutting, Vector3(side*0.031, -0.132, 0.053), Vector3(0.043, 0.102, 0.052), "d19a55")
+	_held(_cutting, Vector3(0, 0.176, 0.053), Vector3(0.102, 0.064, 0.09), "cf3930")
 
 
 func _flower_basket(basket: Node3D) -> void:
@@ -994,6 +1047,15 @@ func _process(delta: float) -> void:
 		_basket.visible = free
 		_sprig.visible = free
 		_welcome = move_toward(_welcome, 1.0 if free and not walking and not working else 0.0, delta * 2.6)
+	if _incense != null:
+		_incense.visible = at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
+			and staged_amount == 0.0 and pose == "stand" and gesture.is_empty() and showing.is_empty()
+		_kerchief.visible = _incense.visible
+	if _cutting != null:
+		if walking:
+			_turn(_cutting, Vector3.ZERO)
+		_cutting.visible = at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
+			and staged_amount == 0.0 and pose == "stand" and gesture.is_empty() and showing.is_empty()
 	if _dipper != null:
 		_dipper.advance(delta, gesture == "hoe" and working and at_ease and not walking and not fighting
 			and stance == 0.0 and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0
@@ -1033,6 +1095,17 @@ func _process(delta: float) -> void:
 		gesturing = false
 	elif _palms and at_ease and not walking and pose=="stand" and act.is_empty():
 		_fold_palms(delta)
+	elif _incense != null and _incense.visible:
+		_catch_breath(delta, stride)
+	elif _cutting != null and _cutting.visible and not walking:
+		var beat := fmod(clock + _idle_offset, 6.7 + 0.42 * _idle_offset)
+		var inspect := smoothstep(0.0, 0.9, beat) - smoothstep(2.48, 3.33, beat)
+		_attention = move_toward(_attention, inspect if working else 0.0, delta*2.6)
+		var roll := _attention * sin(beat*3.7)
+		_turn(arms[0], Vector3(-0.35 - 1.55*_attention, 0.35*_attention, roll*0.17))
+		_turn(arms[1], Vector3(-0.16 - 0.95*_attention, -0.37*_attention, -0.08))
+		_turn(_cutting, Vector3(1.57*_attention, roll*0.61, 0.12))
+		_turn(torso, _stoop() + Vector3(0.08, 0.07, -0.045)*_attention)
 	elif _shade_eyes and at_ease and not walking and pose == "stand" and act.is_empty():
 		_wipe_brow(delta)
 	elif _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":
@@ -1080,6 +1153,25 @@ func _process(delta: float) -> void:
 		_dipper.water(torso, arms)
 	elif gesturing:
 		_gesture(act, fmod(clock, GESTURE_SECONDS[act])/GESTURE_SECONDS[act])
+
+
+## Pause to dab the brow between breaths. Keep the bundle upright while
+## walking, and straighten when a passer-by has the pilgrim's attention.
+func _catch_breath(delta: float, stride: float) -> void:
+	var t := clock + _idle_offset
+	var cycle := fmod(t, 6.8 + 0.36*_idle_offset)
+	var wipe := smoothstep(0.86, 1.52, cycle) - smoothstep(2.45, 3.08, cycle)
+	_attention = move_toward(_attention, wipe if working and not walking else 0.0, delta*3.2)
+	_incline = move_toward(_incline, 1.0 if working else 0.0, delta*1.9)
+	var breath := sin(t*4.85 + 0.56*sin(t*1.73))
+	var lean := _stoop() + Vector3(_incline*(0.19 + 0.062*breath) - 0.066*_attention, 0.0, stride*0.043)
+	var carry := -0.96 - lean.x - 0.18*stride
+	_turn(torso, lean)
+	_turn(arms[0], Vector3(carry, 0.12, 0.055))
+	_turn(_incense, Vector3(-carry - lean.x + 0.095, 0.0, -0.12))
+	var across := smoothstep(1.58, 2.38, cycle)
+	var rest := Vector3(-0.41 + stride*0.82, -0.1, -0.11)
+	_turn(arms[1], rest.lerp(Vector3(-2.35, -0.69 + 0.48*across, 0.0), _attention))
 
 
 ## The tool stays low. Brush the free hand under the brim while resting,
@@ -1148,20 +1240,29 @@ func _doze() -> void:
 ## hop off the leading edge and settle separately. Only the working pose
 ## can start a stroke, so greeting a visitor never stirs a fresh handful.
 class TwigBroom extends Node3D:
+	const NeedleSweep := preload("res://presentation/voxel/actors/voxel_needle_sweep.gd")
+	var needles: NeedleSweep
 	var scatter := Node3D.new()
 	var elapsed := 0.0
 	var caught := false
 
-	func bind_twigs(s: Shapes, body: Node3D, colors: Array, handle: String, straw: String) -> void:
+	func bind_twigs(s: Shapes, body: Node3D, colors: Array, handle: String, straw: String, pine: bool) -> void:
 		s.box(self, Vector3(0, -0.16, 0), Vector3(0.054, 1.03, 0.054), handle)
 		for i: int in range(-3, 4):
-			s.tilted_box(self, Vector3(i * 0.049, -0.78, 0), Vector3(0.061, 0.35, 0.088),
+			# A well-used bamboo broom has worn through at the edges.
+			var wear := 0.011 * i * i if pine else 0.0
+			s.tilted_box(self, Vector3(i * 0.049, -0.78 + wear * 0.5, 0), Vector3(0.061, 0.35 - wear, 0.088),
 				straw if i % 2 else "b58240", Vector3(0, 0, i * 0.099))
 		for y: float in [-0.625, -0.7]:
 			s.box(self, Vector3(0, y, 0), Vector3(0.29, 0.043, 0.105), "703c25")
 		scatter.name = "SweptLeaves"
 		body.add_child(scatter)
 		scatter.hide()
+		if pine:
+			for joint: float in [-0.42, 0.21]:
+				s.box(self, Vector3(0, joint, 0), Vector3(0.07, 0.037, 0.07), straw)
+			needles = NeedleSweep.new(s, scatter, colors)
+			return
 		for i: int in 8:
 			var leaf := Node3D.new()
 			scatter.add_child(leaf)
@@ -1173,7 +1274,7 @@ class TwigBroom extends Node3D:
 			rotation = Vector3(-0.84, 0, 0)
 			scatter.hide()
 			return
-		if not scatter.visible:
+		if needles != null or not scatter.visible:
 			return
 		elapsed += delta
 		if elapsed >= 1.12:
@@ -1197,6 +1298,12 @@ class TwigBroom extends Node3D:
 		var yaw := 0.59 - 1.15 * pull + 1.15 * smoothstep(0.68, 0.99, t)
 		var angle := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -acos(drop))
 		basis = (body.basis * hand.basis).inverse() * angle
+		if needles != null:
+			# Resume on a fresh stroke after a visitor has gone.
+			if scatter.visible or t < 0.23:
+				scatter.show()
+				needles.stroke(t, grip + angle * Vector3(0, -0.95, 0))
+			return
 		if t < 0.31:
 			caught = true
 		elif caught and t < 0.49:

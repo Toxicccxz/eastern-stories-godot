@@ -9156,14 +9156,14 @@ msgstr "{who}{:0} · {move} → {whom}{:0} · aparou"
 msgid "{who} · {move} → {whom} · 没伤到"
 msgstr "{who}{:0} · {move} → {whom}{:0} · sem dano"
 
-msgid "$N抢得一拍"
-msgstr "$N{:o} ganha um turno extra"
+#~ msgid "$N抢得一拍"
+#~ msgstr "$N{:o} ganha um turno extra"
 
-msgid "$N被震得失衡"
-msgstr "$N{:o} perde o equilíbrio com o impacto"
+#~ msgid "$N被震得失衡"
+#~ msgstr "$N{:o} perde o equilíbrio com o impacto"
 
-msgid "$N一招落空"
-msgstr "$N{:o} golpeia o ar"
+#~ msgid "$N一招落空"
+#~ msgstr "$N{:o} golpeia o ar"
 
 msgid "了结"
 msgstr "Finalizar"
@@ -51925,6 +51925,24 @@ msgstr "Firmar os feitiços"
 
 msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
 msgstr "Uma arte mística budista muito prodigiosa, transmitida há seiscentos anos pelo venerável Kongzheng. O poder se divide em oito consciências, cada uma movida por um potencial oculto da pessoa, e hoje se conservam três: a consciência do coração desperta quem jaz inconsciente à beira da morte; a consciência errante leva você, num pensamento, para junto de alguém que já viu; e a consciência vazia converte a Energia espiritual em Potencial. Deve andar de mãos dadas com um Dharma profundo; se o Dharma não basta, não se pode aprender. No Templo Ritola do Bairro Estrangeiro também se ensina a aquietar a mente por meio da consciência do silêncio."
+
+msgid "去院里找你师兄过一手。顺便替我问他，拳头打空，什么时候最难收回去？"
+msgstr "Vá ao pátio, procure seu irmão mais velho e troque uns golpes com ele. Aproveite e pergunte a ele por mim: quando um soco acerta o vazio, em que momento é mais difícil recolhê-lo?"
+
+#~ msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一剑，我只能挨着。"
+#~ msgstr "O mestre com essa pergunta de novo... Agora mesmo. O braço já está esticado e o corpo continua indo para a frente. Com mais um golpe da sua espada, só me restava aguentar."
+
+msgid "师父又问这个。头回我答「打空的时候」，他让我打了一下午木桩。是胳膊伸直了，人还在往前走。今天没碰上，往后你会碰上。"
+msgstr "O mestre com essa pergunta de novo. Da primeira vez respondi ‘quando acerta o vazio’, e ele me pôs a tarde inteira batendo nos postes de madeira. É quando o braço já está esticado e o corpo continua indo para a frente. Hoje não aconteceu; mais cedo ou mais tarde vai acontecer com você."
+
+msgid "胳膊伸直了，人还在往前走"
+msgstr "O braço já está esticado e o corpo continua indo para a frente"
+
+msgid "问着了？"
+msgstr "Encontrou a resposta?"
+
+msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
+msgstr "O mestre com essa pergunta de novo... Agora mesmo. O braço já está esticado e o corpo continua indo para a frente. Com mais um golpe seu, só me restava aguentar."
 
 msgid "详情"
 msgstr "Detalhes"

@@ -621,6 +621,12 @@ def _walk_json(node: object, relative: str, record_id: str, catalog: Catalog, pa
                 for text in lesson.get("rounds", []):
                     if isinstance(text, str):
                         catalog.add(text, relative, note=f"{note} {guide.get('skill', '')} lesson.rounds")
+        elif key == "question" and isinstance(value, dict):
+            # A family's question to a newcomer (families.json, 练功 四): what is asked, the two
+            # answers, and the line that comes back in a fight.
+            for field in ("ask", "answer_missed", "answer", "echo"):
+                if isinstance(value.get(field), str):
+                    catalog.add(value[field], relative, note=f"{note} question.{field}")
         elif key == "hearsay" and isinstance(value, list):
             # The town's hearsay about a school (families.json): the topic it hangs on and the line.
             for line in value:

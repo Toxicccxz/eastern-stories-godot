@@ -13,6 +13,11 @@ var last_lines: Array[String] = []
 var last_colored: Array[ColoredLine] = []
 
 
+## 练功 四 (DECISIONS「入门的一问」): the family's question a lesson just called for, told with the
+## next thing said (take_word()); not saved: a lesson and its telling are one stretch of play.
+var _question: FamilyQuestion
+
+
 func bind_npc(p_map: WorldMapController, p_npc: NpcRuntimeState) -> void:
 	super.bind_npc(p_map, p_npc)
 	ui = TeacherPanel.new()
@@ -257,15 +262,50 @@ func request_learn(skill_id: StringName, quiet: bool = false) -> LearnResult:
 	var registry := SkillLearnPolicyRegistry.new()
 	registry.register_known_legacy_policies()
 	var skill: SkillDefinition = catalog.skill(skill_id)
+	var level_before: int = player.state.skills.raw_level(skill_id)
 	last_learn = LearnService.learn(player.state, context, skill, registry.policy_for(skill_id), map.encounter_skill_effect_registry(), random)
+	_note_question(player.state, skill_id, level_before)
 	var respect: String = RankWords.query_respect(player.state.gender, player.facts.age, player.state.affiliation.class_id)
 	var lines: Array[ColoredLine] = LearnLines.colored(last_learn, display_name(), skill, player.state, context, respect)
 	if quiet:
 		last_colored = lines
 		last_lines = ColoredLine.texts(lines)
 	else:
+		# A lesson told by itself is told with the master's word, if this one called for it.
+		var word: ColoredLine = take_word()
+		if word != null:
+			lines.append(word)
 		_say_colored(lines)
 	return last_learn
+
+
+## 练功 四 (DECISIONS「入门的一问」): the lesson just given first gave the player the skill their
+## family's question hangs on: the master has a word to say with what is told next.
+func _note_question(state: CharacterState, skill_id: StringName, level_before: int) -> void:
+	var family: FamilyDefinition = GameContent.catalog().family(state.family.family_id)
+	if family == null or family.question == null:
+		return
+	if family.question.asks(state, npc.definition().definition_id, skill_id, level_before, state.skills.raw_level(skill_id)):
+		_question = family.question
+
+
+## 练功 四: the master has a word waiting (a run's own word gives way to it).
+func word_due() -> bool:
+	return _question != null
+
+
+## 练功 四: the master's waiting word, as a line told now (null: none): said once in a life (its
+## mark is set as it is told, so one who never read it hears nothing of what follows from it).
+func take_word() -> ColoredLine:
+	if _question == null:
+		return null
+	var question: FamilyQuestion = _question
+	_question = null
+	var player: WorldPlayerRuntimeState = map.player_runtime()
+	if player == null or player.state.marks.get(question.asked_mark, 0) != 0:
+		return null
+	player.state.marks[question.asked_mark] = 1
+	return TrainingLines.master_says(display_name(), question.ask)
 
 
 ## How far the player can learn <skill> from <npc> and why not further (LearnQuote),

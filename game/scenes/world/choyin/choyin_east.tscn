@@ -372,52 +372,52 @@ metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(448, 1712)
-metadata/look = {"variant": 0, "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 0, "kind": "tree", "species": "bamboo", "mottled": true, "height": 5.3, "rotation": 28, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 1712)
-metadata/look = {"variant": 1, "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 1, "kind": "tree", "species": "bamboo", "mottled": true, "height": 5.9, "rotation": 57, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(448, 1952)
-metadata/look = {"variant": 2, "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 2, "kind": "tree", "species": "bamboo", "mottled": true, "height": 3.25, "rotation": 86, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(576, 1952)
-metadata/look = {"variant": 3, "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 3, "kind": "tree", "species": "bamboo", "mottled": true, "height": 4.2, "rotation": 115, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1696)
-metadata/look = {"variant": 4, "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 4, "kind": "tree", "species": "bamboo", "mottled": true, "height": 4.8, "rotation": 144, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(688, 1920)
-metadata/look = {"variant": 0, "colors": ["6a7a3a", "8a8a4a", "5a6a32"], "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 0, "kind": "tree", "species": "bamboo", "mottled": true, "height": 3.9, "rotation": 173, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(688, 1712)
-metadata/look = {"variant": 1, "colors": ["6a7a3a", "8a8a4a", "5a6a32"], "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 1, "kind": "tree", "species": "bamboo", "mottled": true, "height": 5.4, "rotation": 202, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(976, 1712)
-metadata/look = {"variant": 2, "colors": ["6a7a3a", "8a8a4a", "5a6a32"], "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 2, "kind": "tree", "species": "bamboo", "mottled": true, "height": 6.5, "rotation": 231, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(992, 1888)
-metadata/look = {"variant": 3, "colors": ["6a7a3a", "8a8a4a", "5a6a32"], "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 3, "kind": "tree", "species": "bamboo", "mottled": true, "height": 4.2, "rotation": 260, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(960, 1968)
-metadata/look = {"variant": 4, "colors": ["6a7a3a", "8a8a4a", "5a6a32"], "kind": "tree", "species": "bamboo"}
+metadata/look = {"variant": 4, "kind": "tree", "species": "bamboo", "mottled": true, "height": 3.38, "rotation": 289, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]

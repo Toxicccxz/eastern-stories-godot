@@ -664,6 +664,9 @@ func _crack(w: float) -> void:
 func _cave_mouth(w: float, d: float) -> void:
 	var height: float = float(data.get("height",2.6))
 	var rock: Array = _colors("colors",["6f6150","7c6c58","5f5446"])
+	if not data.get("scorched",[]).is_empty():
+		_scorched_mouth(w,d,height,rock,data["scorched"])
+		return
 	if data.get("hewn",false):
 		_hewn_mouth(w,d,height,rock)
 		return
@@ -674,6 +677,50 @@ func _cave_mouth(w: float, d: float) -> void:
 		s.shard(root,Vector3(-cos(a)*w*0.55,sin(a)*height*0.95+0.1,d*0.3),Vector3(0.5,0.45,0.45),_pick(rock),i,a)
 	for drip: int in 4:
 		s.box(root,Vector3((drip-1.5)*w*0.18,height*0.8-drip%2*0.15,d*0.3),Vector3(0.06,0.3,0.06),String(data.get("slime","8f8a4a")))
+
+## The lip of a natural fire vent. Split courses recede towards a red-hot
+## throat. The surrounding cliff and the live flame remain separate props.
+func _scorched_mouth(w: float, d: float, h: float, stone: Array, heat: Array) -> void:
+	var vary := Shapes.spot_rng(root.position)
+	var step := h/9.0
+	var inner := Color(String(heat[0]))
+	s.box(root,Vector3(0,h*0.37,-d*0.16),Vector3(w*0.82,h*0.79,d*0.31),"221820")
+	for side: int in [-1,1]:
+		for row: int in 9:
+			var pinch := maxf(0.0,(row-4.0)/5.0)
+			var opening := w*(0.33-0.34*pinch*pinch)+vary.randf_range(-0.1,0.065)
+			var y := (row+0.5)*step
+			for layer: int in 3:
+				var depth := d*0.36
+				var length := w*(0.27+0.04*layer)+vary.randf_range(-0.16,0.22)
+				var edge := opening+0.12*layer
+				var z := (layer-1)*d*0.28+vary.randf_range(-0.07,0.07)
+				var at := Vector3(side*(edge+length*0.5),y,z)
+				var tint := Color(String(stone[vary.randi_range(0,stone.size()-1)]))
+				tint = tint.lerp(inner,(1.0-row/10.0)*(0.67-0.24*layer))
+				s.box(root,at,Vector3(length,step*1.03,depth),tint.to_html(false))
+				if row>6 or (layer==2 and (row+side)%3==0):
+					continue
+				var crack := Vector3(side*(edge+length*0.16),y-step*0.42,z+depth*0.51)
+				var streak := String(heat[vary.randi_range(0,heat.size()-1)])
+				if layer==2:
+					var charred := tint.darkened(0.32)
+					s.box(root,Vector3(at.x,y+0.04,crack.z),Vector3(length*0.71,step*0.66,0.076),charred.to_html(false))
+					streak = String(heat[0]) if row>2 else streak
+				s.box(root,crack,Vector3(length*0.33,0.038,0.053),streak+":glow")
+				s.box(root,crack+Vector3(-side*length*0.146,step*0.25,0),Vector3(0.055,step*0.52,0.058),streak+":glow")
+	for i: int in 7:
+		var height := step*vary.randf_range(0.9,2.5)
+		var x := (i-3.0)*w*0.19
+		s.box(root,Vector3(x,h+height*0.5-step*0.14,-0.13),Vector3(w*0.21,height,d*0.95),stone[i%stone.size()])
+		if i%2==0:
+			s.box(root,Vector3(x,h-step*0.39,d*0.24),Vector3(w*0.17,step*1.41,d*0.54),stone[(i+1)%stone.size()])
+	for i: int in 27:
+		var z := vary.randf_range(0.16,0.56)*d
+		var at := Vector3(vary.randf_range(-0.43,0.43)*w,0.04,z)
+		var size := vary.randf_range(0.069,0.2)
+		s.box(root,at,Vector3(size,size*0.77,size*1.26),stone[i%stone.size()] if i%3 else String(heat[i%heat.size()])+":glow")
+
 
 ## A square bore shored up under the low edge of the cliff. The dark
 ## recess stays behind the first course, with a broken lip of sulphur.
@@ -1562,6 +1609,9 @@ func _far_peak(w: float, d: float) -> void:
 		# A white tower of storeys on the summit (`tower`: storeys), each eave dark against
 		# the white walls, a gilt point on top: seen far off, above the clouds.
 		var storeys: int = int(data["tower"])
+		if data.get("tiered", false):
+			_tiered_tower(summit, radius, storeys, haze)
+			return
 		var span: float = radius*0.42
 		var y: float = summit+0.2
 		s.box(root,Vector3(0,y,0),Vector3(span*2.4,0.4,span*2.2),"d8d4c8"+haze)
@@ -1572,6 +1622,66 @@ func _far_peak(w: float, d: float) -> void:
 			s.box(root,Vector3(0,y+0.2+1.6,0),Vector3(side+0.7,0.22,side*0.9+0.7),String(data.get("eaves","4a5458"))+haze)
 			y += 1.8
 		s.box(root,Vector3(0,y+0.4,0),Vector3(0.22,0.8,0.22),"d8c48a"+haze)
+
+## Seen from the facing ridge. Break the sky line with an open gallery,
+## shallow tiled skirts on each floor and a much steeper crown.
+func _tiered_tower(y: float, radius: float, floors: int, haze: String) -> void:
+	var roof := String(data.get("eaves", "384e58"))
+	var ridge := Color(roof).lightened(0.16).to_html(false) + haze
+	var rock: Array = _colors("colors", ["65808a", "536b78"])
+	var plinth := radius * 0.88
+	# Stepped buttresses fan out below the plinth. Wind-bent pines cling
+	# to the few shelves that break through the mist.
+	for k: int in 7:
+		var width := plinth * (0.91 + k * 0.117)
+		var foot := Vector3(0, y - 0.42 - k * 0.81, 0)
+		s.box(root, foot, Vector3(width, 0.87, width * 0.93), _pick(rock) + haze)
+		for j: int in 5:
+			var a := j * TAU / 5.0 + 0.34
+			var spur := Vector3(cos(a), 0, sin(a)) * width * 0.5
+			var at := foot + spur + Vector3.UP * (0.12 * sin(k * 2.6 + j))
+			var thick := 0.18 * width + 0.11 * cos(j * 2.0 + k)
+			s.box(root, at, Vector3(thick, 1.22, thick * 1.4), _pick(rock) + haze)
+			if (j * 2 + k) % 6 != 1:
+				continue
+			var base := at + spur.normalized() * thick * 0.4
+			s.box(root, base + Vector3.UP * 0.97, Vector3(0.114, 0.95, 0.114), "44504e" + haze)
+			for tip: int in 3:
+				var bough := base + Vector3.UP * (1.02 + tip * 0.22) + spur.normalized() * (0.42 - tip * 0.17)
+				s.box(root, bough, Vector3(0.94 - tip * 0.23, 0.31, 0.86 - tip * 0.17), ("3f6b60" if tip else "2c5053") + haze)
+	s.box(root, Vector3(0, y + 0.08, 0), Vector3(plinth + 0.22, 0.16, plinth + 0.22), "d1d0c6" + haze)
+	y += 0.16
+	for floor_index: int in floors:
+		var half := plinth * 0.33 * pow(0.86, floor_index)
+		var top := floor_index == floors - 1
+		s.box(root, Vector3(0, y + 0.59, 0), Vector3(half * 2, 1.18, half * 2), "e8ebdc" + haze)
+		for out: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			var across := Vector3(-out.z, 0, out.x)
+			var wall := out * half + Vector3.UP * (y + 0.61)
+			var rail := wall + out * 0.27 - Vector3.UP * 0.45
+			s.box(root, wall, across.abs() * half * 1.53 + Vector3(0.04, 0.52, 0.04), "686054" + haze)
+			for i: int in range(-1, 2):
+				s.window(root, wall + out * 0.028 + across * i * half * 0.46, across.abs() * half * 0.28 + Vector3(0.02, 0.38, 0.02))
+			s.box(root, rail, across.abs() * (half * 2 + 0.5) + Vector3(0.06, 0.06, 0.06), "f7ead1" + haze)
+			for i: int in range(-2, 2):
+				s.box(root, rail + across * i * (half + 0.27) * 0.5, Vector3(0.074, 0.36, 0.074), "dcdad0" + haze)
+		y += 1.17
+		var courses := 7 if top else 4
+		for k: int in courses:
+			var lip := half + 0.53 - (half + (0.41 if top else -0.16)) * k / (courses - 1)
+			var h := 0.1 + 0.022 * k
+			s.box(root, Vector3(0, y + h * 0.5, 0), Vector3(lip * 2, h, lip * 2), roof + haze)
+			for sx: int in [-1, 1]:
+				for sz: int in [-1, 1]:
+					var corner := Vector3(sx, 0, sz) * (lip - 0.05)
+					s.box(root, corner + Vector3.UP * (y + h), Vector3(0.24, 0.23 if k == 0 else 0.115, 0.24), ridge)
+			y += h
+		if not top:
+			s.box(root, Vector3(0, y, 0), Vector3(half * 2 + 0.62, 0.12, half * 2 + 0.62), "ced4c6" + haze)
+	for k: int in 5:
+		var width := 0.32 - k * 0.065
+		s.box(root, Vector3(0, y + k * 0.15 + 0.075, 0), Vector3(width, 0.15, width), "e3bc70" + haze)
+
 ## 葬剑: swords driven point-down into the earth (`count`), leaning, the blades rusted, a faded
 ## tassel on a hilt here and there.
 func _stuck_swords(w: float, d: float) -> void:
