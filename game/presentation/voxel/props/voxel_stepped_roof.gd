@@ -41,7 +41,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	clay = shapes.color(tint)
 	glaze = Shapes.GLAZED_CLAY if tint.ends_with(":gloss") else ""
 	material = data.get("roof_tiles","")
-	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan"]
+	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan","kingfisher_pan"]
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -216,6 +216,17 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
 				var rib := Vector3(dx-0.012,0.11,dz*0.36) if flank else Vector3(dx*0.36,0.11,dz-0.012)
 				shapes.box(root,p+fall*0.032+Vector3.UP*0.046,rib,color if mark%9<2 else cover_tile)
+				if material=="kingfisher_pan":
+					# Staggered fan of pale laps across the first courses.
+					# At each mouth the rolled lip projects beyond the eave.
+					var seam := course==1+absi((j if flank else i)%4-2)
+					var across := Vector3.BACK*dz if flank else Vector3.RIGHT*dx
+					var mouth := p+fall*(dx if flank else dz)*0.47
+					var colour := cap if seam and mark%11!=0 else color
+					shapes.box(root,mouth+Vector3.UP*0.039,across*0.94+fall.abs()*0.098+Vector3.UP*0.084,colour)
+					if course==0:
+						shapes.box(root,mouth+fall*0.117+Vector3.UP*0.039,across*0.44+fall.abs()*0.22+Vector3.UP*0.123,cover_tile)
+						shapes.box(root,mouth+fall*0.23+Vector3.UP*0.035,across*0.19+fall.abs()*0.051+Vector3.UP*0.064,rim)
 			elif (j if flank else i)%2==0:
 				# The cover tiles follow the fall of each roof face. A worn
 				# one occasionally breaks the highlight along a run.
@@ -568,6 +579,8 @@ func _iron_saddles() -> void:
 
 
 func _profile(t: float) -> float:
+	if material=="kingfisher_pan":
+		return pow(1.0-t,1.93)
 	return 1.0-smoothstep(0.0,1.0,t) if form=="juanpeng" else pow(1.0-t,1.46)
 
 

@@ -8,6 +8,7 @@ extends RefCounted
 ## (DECISIONS「尸体的样子」).
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
+const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
@@ -76,6 +77,12 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		flyer.hover = 0.03
 		flyer.scale = Vector3.ONE*size
 		body = flyer
+	elif kind == "tiger":
+		var tiger := Tiger.new()
+		tiger.configure(look)
+		tiger.fur = _rotted(tiger.fur, rotten)
+		tiger.rotation.z = PI/2.0
+		body = tiger
 	elif look.get("animal", false):
 		body = Node3D.new()
 		var s := Shapes.new()
@@ -97,7 +104,10 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		body = person
 	node.add_child(body)
 	body.rotation.y = turn
-	if body is Person or body is Crawler or body is Snake or body is Flyer:
+	if body is Tiger:
+		# Already posed on its side in _ready().
+		body.set_process(false)
+	elif body is Person or body is Crawler or body is Snake or body is Flyer:
 		# One pose, then still: the dead do not breathe.
 		body.set("clock", random.randf()*10.0)
 		body.call("_process", 0.0)

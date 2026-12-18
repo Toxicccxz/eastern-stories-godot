@@ -118,6 +118,10 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 	_check(ambience._puffs.size() >= 6, "incense smoke from the censer, smoke from the kitchen")
 	_check(view.lighting.flickering.size() >= 10, "stone lanterns light the climb at night")
 	_check(view.lighting.carried != null, "a soft light goes with the player at night")
+	_check_perch(view,map)
+	_check(map.place_player(&"waterfog.clifftop",Vector2(1290,1132)), "at the stone pavilion beside the watcher")
+	await _frames(tree,6)
+	_check_tiger(view)
 	var gate: Node3D = view.arrows.get(&"waterfog.frontyard.north")
 	_check(gate != null and gate.get_meta("direction") == Vector2.UP, "the arrow at the gate points in, north")
 	var button := session.shared_ui().find_child("ViewSide", true, false) as VoxelViewSideButton
@@ -134,6 +138,65 @@ func _check_mountain(tree: SceneTree, session: WorldSessionController, map: Worl
 		_check(view.left_view == left and moved.x > 4 and absf(moved.y) < 2, "D walks screen-right on the platform from the %s side" % ("left" if left else "right"))
 	_check(map.place_player(&"waterfog.sroad1", Vector2(1712, 2064)), "back at the road's east end")
 	await _frames(tree, 2)
+
+
+func _check_tiger(view: WorldVoxelView) -> void:
+	const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
+	var found := false
+	for id: StringName in view.actors:
+		var actor := view.actors[id]
+		if actor.get_child_count()==0:
+			continue
+		var tiger := actor.get_child(0) as Tiger
+		if tiger==null:
+			continue
+		found = true
+		var before := tiger.muzzle()
+		tiger.scale = Vector3.ONE
+		_check(before.is_equal_approx(tiger.muzzle()),"resetting the battle pose preserves the tiger's size")
+		var face := view.camera.unproject_position(tiger.muzzle())
+		_check(view.pick_at(face)==id,"the projected head selects the real 天邪虎")
+	_check(found,"the beast beside the watcher has its own body")
+
+
+func _check_perch(view: WorldVoxelView, map: WorldMapController) -> void:
+	const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+	var air := view.geometry.ambience
+	var bird: Magpie
+	for candidate: Node in view.geometry.find_children("RailMagpie","Node3D",true,false):
+		var cap := air.to_local((candidate as Node3D).global_position)
+		if map.point_in_zone(Vector2(1072,cap.z*VoxelMapGeometry.UNIT),&"waterfog.stair1"):
+			bird = candidate as Magpie
+			break
+	_check(bird!=null,"a bird rests on the carved railing")
+	if bird==null:
+		return
+	var clock := air.clock
+	var camera := air.camera
+	var night := air.night
+	var observer := air.observer
+	air.camera = null
+	var start := air.to_local(bird.global_position)
+	# Take the middle of the stairs, not the blocked ground under the cap.
+	var tread := Vector2(1072,start.z*VoxelMapGeometry.UNIT)
+	_check(map.place_player(&"waterfog.stair1",tread),"walk up the centre below the perched bird")
+	air.observer = map.player_body.global_position
+	air.night = 1.0
+	bird._process(0.0)
+	_check(bird.perched,"roosting after dusk")
+	air.night = 0.0
+	var destination := bird.last
+	bird._process(0.0)
+	air.clock += 0.5*bird.duration
+	bird._process(0.0)
+	_check(not bird.perched and bird.position.y>bird.first.y+0.8,"the walker sends it up over the rail")
+	air.clock += bird.duration
+	bird._process(0.0)
+	_check(bird.perched and bird.position.is_equal_approx(destination),"it lands on a different post")
+	air.clock = clock
+	air.camera = camera
+	air.night = night
+	air.observer = observer
 
 
 ## Up the five flights to the platform; in, up the white stone stairs to 聆啸厅 and across to
