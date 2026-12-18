@@ -48,6 +48,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_catalog = GameContent.catalog()
 	_test_data()
 	_test_command()
+	_test_silence()
 	_test_void()
 	_test_heart()
 	_test_drift()
@@ -72,9 +73,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 
 func _test_data() -> void:
 	var skill: SkillDefinition = _catalog.skill(&"essencemagic")
-	_check(skill.conjure_functions == [&"heart_sense", &"drift_sense", &"void_sense"] and skill.cast_functions.is_empty(), "八识神通 reaches 心识, 游识 and 空识 (essencemagic/ holds three of doc/skill's eight)")
+	_check(skill.conjure_functions == [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"] and skill.cast_functions.is_empty(), "八识神通 reaches 心识, 游识 and 空识 (essencemagic/ holds three of doc/skill's eight)")
 	_check(HeartSenseConjure.faint_percent(1000000) == 1, "never shown as 0%: it can always fail")
-	_check(SpecialFunctions.CONJURES == [&"heart_sense", &"drift_sense", &"void_sense"], "the conjure files, in doc/skill/essencemagic's order")
+	_check(SpecialFunctions.CONJURES == [&"heart_sense", &"drift_sense", &"void_sense", &"silent_sense"], "the conjure files, in doc/skill/essencemagic's order")
 	_check(SpecialFunctions.conjure(&"heart_sense").label == "心识神通" and SpecialFunctions.conjure(&"heart_sense").targets_other, "心识神通 works on another")
 	_check(SpecialFunctions.conjure(&"drift_sense").label == "游识神通" and not SpecialFunctions.conjure(&"drift_sense").targets_other, "游识神通 at oneself")
 	_check(SpecialFunctions.conjure(&"void_sense").label == "空识神通" and not SpecialFunctions.conjure(&"void_sense").targets_other, "空识神通 at oneself")
@@ -88,6 +89,54 @@ func _test_data() -> void:
 
 
 ## conjure.c: busy, a no_magic room, nothing enabled, a file the skill has not.
+func _test_silence() -> void:
+	var monk := _monk(150, 200)
+	var context := _context(monk, Draws.new())
+	var me := context.me
+	var foe := _side(&"foe", _monk(100, 100))
+	var id: StringName = &"silent_sense"
+	var policy := CombatConjureTacticalPolicy.new(id, Callable())
+	_check(not policy.offered_to(monk) and not ConjureService.conjure(context, id, false), "a skilled monk still needs the lesson")
+	monk.marks["学了寂识止念"] = 1
+	_check(policy.offered_to(monk) and not ConjureService.conjure(context, id, false), "battle only")
+	me.relationship.add_opponent(foe.character_id)
+	foe.relationship.add_opponent(me.character_id)
+	_check(not ConjureService.conjure(context, id, true), "no magic")
+	context.target = foe
+	_check(not ConjureService.conjure(context, id, false), "self only")
+	context.target = me
+	_check(monk.recovery.atman.current == 150 and ConjureService.conjure(context, id, false), "one use")
+	_check(not ConjureService.conjure(context, id, false) and monk.recovery.atman.current == 100, "no stacking or extra cost")
+	me.busy.start_busy(1)
+	me.busy.advance()
+	me.relationship.finish_round()
+	_check(me.relationship.restraint_guard_rounds == 1, "own recovery leaves the ward up")
+	var draws := Draws.new()
+	var attack := SpecialContext.new(foe, [me], draws.next, _catalog)
+	attack.target = me
+	foe.state.progression.combat_experience = 100
+	monk.progression.combat_experience = 0
+	_check(CounterattackPerform.new().perform(attack) and me.busy.busy_value == 1, "封 cut from two to one")
+	me.busy.advance()
+	attack.restrain(me, 2)
+	_check(me.busy.busy_value == 2, "only the first restraint shortened")
+	me.busy.advance()
+	me.busy.advance()
+	_check(ConjureService.conjure(context, id, false), "can renew after use")
+	me.relationship.finish_round()
+	me.relationship.finish_round()
+	attack.restrain(me, 1)
+	_check(me.busy.busy_value == 1, "two rounds expired")
+	me.busy.advance()
+	_check(ConjureService.conjure(context, id, false), "exact cost")
+	attack.restrain(me, 1)
+	_check(not me.busy.is_busy() and not ConjureService.conjure(context, id, false), "one becomes zero, no power left")
+	monk.recovery.atman.current = 50
+	ConjureService.conjure(context, id, false)
+	me.relationship.remove_opponent(foe.character_id)
+	_check(me.relationship.restraint_guard_rounds == 0, "does not carry to a new fight")
+
+
 func _test_command() -> void:
 	var state: CharacterState = _monk(200, 200)
 	var context: SpecialContext = _context(state, Draws.new())

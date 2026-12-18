@@ -1,6 +1,39 @@
 {
 	"conditions": [
 		{
+			"id": "ritola.suming",
+			"sources": [
+				"native: 番坊日陀罗寺《俗名》，据 daemon/class/lama/master.c 师承及 doc/skill/essencemagic 寂识条目续写。"
+			],
+			"when": {
+				"all": [
+					{
+						"family": "family.ritola_temple"
+					},
+					{
+						"cond": "shiniang.grown"
+					},
+					{
+						"skill_at_least": {
+							"skill": "buddhism",
+							"level": 60
+						}
+					},
+					{
+						"skill_at_least": {
+							"skill": "essencemagic",
+							"level": 45
+						}
+					},
+					{
+						"not": {
+							"mark": "错过了俗名"
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": "juechen.duzuo",
 			"sources": [
 				"native: 绝尘派《独坐》（续写）。d/green/stoneroom.c 双蒲团、water.c 密门、cavehall.c 夜明珠、daemon/class/juechen/master.c 绝尘子及 magic-array/dun.c。"

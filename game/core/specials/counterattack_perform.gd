@@ -24,7 +24,7 @@ func perform(context: SpecialContext) -> bool:
 	@warning_ignore("integer_division")
 	if context.random.call(context.me.state.progression.combat_experience) > target.state.progression.combat_experience / 2:
 		@warning_ignore("integer_division")
-		target.busy.start_busy(context.me.query_skill(&"fonxansword") / 20 + 2)
+		context.restrain(target, context.me.query_skill(&"fonxansword") / 20 + 2)
 		context.say("$N使出封山剑法「封」字诀，连递数个虚招企图扰乱$n的攻势，结果$p被$P攻了个措手不及！", target.character_id, ColoredLine.CYN)
 	else:
 		context.say("$N使出封山剑法「封」字诀，连递数个虚招企图扰乱$n的攻势，可是$p看破了$P的企图，并没有上当。", target.character_id, ColoredLine.CYN)

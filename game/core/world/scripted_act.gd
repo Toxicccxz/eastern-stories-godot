@@ -132,6 +132,9 @@ var not_gender: StringName = &""
 var not_class: StringName = &""
 var temp: String = ""
 var not_temp: String = ""
+## Midnights since a count_nights mark. Only opted-in visits allocate a saved counter.
+const NIGHT_PREFIX: String = "nights/"
+var after_nights: int = 0
 var mark: String = ""
 var not_mark: String = ""
 ## Native (第九章 D; DECISIONS「第九章 D」): any journal condition the branch asks besides (the 揭发's
@@ -197,6 +200,7 @@ var steps: Array[Step] = []
 class Facts:
 	extends RefCounted
 	var marks: Dictionary[String, int] = {}
+	var counters: Dictionary[String, int] = {}
 	var temps: Dictionary[String, int] = {}
 	var carried: Array[String] = []
 	## The ids of what they wear (`wears`).
@@ -401,6 +405,7 @@ class Step:
 	## set_temp, clear_temp, unmark, mark, set_room, clear_room, npc_flag, npc_mood: the flag,
 	## mark or mood.
 	var flag: String = ""
+	var count_nights: bool = false
 	## until_phase: the day phases waited for.
 	var phases: Array[StringName] = []
 	## questions: what is asked, and the steps that follow all true answers (`when_true`) or any
@@ -422,6 +427,13 @@ class Step:
 	var cue: SceneCue = null
 
 
+## One denotes the visit itself, zero an absent counter. Only count game midnights.
+static func pass_nights(counters: Dictionary[String, int], nights: int) -> void:
+	for key: String in counters:
+		if key.begins_with(NIGHT_PREFIX):
+			counters[key] += nights
+
+
 ## Whether the branch is for a player of this gender and class, with these `facts` (none:
 ## no marks, flags or things carried).
 func applies_to(player_gender: StringName, class_id: StringName, facts: Facts = null) -> bool:
@@ -433,6 +445,7 @@ func applies_to(player_gender: StringName, class_id: StringName, facts: Facts = 
 		and (temp.is_empty() or known.temps.get(temp, 0) != 0)
 		and (not_temp.is_empty() or known.temps.get(not_temp, 0) == 0)
 		and (mark.is_empty() or known.marks.get(mark, 0) != 0)
+		and (after_nights == 0 or known.counters.get(NIGHT_PREFIX + mark, 0) > after_nights)
 		and marks.all(func(each: String) -> bool: return known.marks.get(each, 0) != 0)
 		and (not_mark.is_empty() or known.marks.get(not_mark, 0) == 0)
 		and (phase.is_empty() or phase.has(known.phase_id))
@@ -541,6 +554,9 @@ static func from_record(reader: ContentRecordReader) -> ScriptedAct:
 	act.temp = reader.text("temp")
 	act.not_temp = reader.text("not_temp")
 	act.mark = reader.text("mark")
+	act.after_nights = reader.integer("after_nights", 0)
+	if act.after_nights < 0 or (act.after_nights > 0 and act.mark.is_empty()):
+		reader.fail("after_nights", "expected a nonnegative delay on a mark")
 	act.not_mark = reader.text("not_mark")
 	for each: String in reader.text_list("marks"):
 		act.marks.append(each)
@@ -799,6 +815,7 @@ static func _step(reader: ContentRecordReader, paged: bool) -> Step:
 		"mark":
 			step.kind = Kind.MARK
 			step.flag = reader.required_text("mark")
+			step.count_nights = reader.boolean("count_nights", false)
 		"npc_mood":
 			step.kind = Kind.NPC_MOOD
 			step.flag = reader.required_text("npc_mood")

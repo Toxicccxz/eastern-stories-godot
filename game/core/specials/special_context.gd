@@ -49,6 +49,14 @@ var opened: Dictionary[StringName, int] = {}
 var _random_source: Object
 
 
+## An enemy inflicts busy. Self costs and failed spells call start_busy directly.
+func restrain(victim: SpecialSide, duration: int) -> void:
+	if duration > 0 and victim.relationship != null and victim.relationship.spend_restraint_guard():
+		duration -= 1
+		say("$n心头一静，借寂识脱开一重牵制。", victim.character_id, ColoredLine.HIY)
+	victim.busy.start_busy(duration)
+
+
 func _init(p_me: SpecialSide = null, p_enemies: Array[SpecialSide] = [], p_random: Callable = Callable(),
 	p_catalog: ContentCatalog = null, p_effects: SkillImprovementEffectRegistry = null, p_others: Array[SpecialSide] = [],
 ) -> void:
