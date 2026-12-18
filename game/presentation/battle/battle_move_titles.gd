@@ -2,7 +2,7 @@ class_name BattleMoveTitles
 extends Control
 
 ## 战斗演出 C (DECISIONS「战斗演出 C」): a move's name over the attacker's head in the scene (owner
-## 2026-11-08: the names were stiff, the same for every weapon). In the brush hand, coloured by
+## 2026-11-08: the names were stiff, the same for every weapon). Coloured by
 ## the wound the blow deals (an edge's pale gold, a blunt blow's bone, a whip's or a claw's
 ## green; a special's gold and larger), and brought in by what it was struck with
 ## (battle_stage.json moves): a sword's name drops in, a blade's drops with a slant, a whip's
@@ -23,7 +23,10 @@ const STAGGER_COLOUR: Color = Color("e0503a")
 const EXPOSED_COLOUR: Color = Color("9cc8ee")
 const WORD_SIZE: int = 30
 
-## Each name shown: {label, id, mine, offset, streak}.
+## Same usable part of the viewport as the camera, between the two banners.
+var stage_band: Callable
+
+## Each name shown: {label, id, mine, offset, streak, view, ...}.
 var _shown: Array[Dictionary] = []
 
 
@@ -32,11 +35,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## A back-rank plate gives way to brush lettering only while that lettering crosses it.
+## A back-rank plate gives way to lettering only while that lettering crosses it.
 func covers(box: Rect2) -> bool:
 	for entry: Dictionary in _shown:
 		var label: Label = entry["label"]
-		if is_instance_valid(label) and label.visible and label.modulate.a > 0.25 and box.intersects(label.get_rect()):
+		if is_instance_valid(label) and label.visible and label.modulate.a > 0.25 and box.intersects(label.get_global_rect()):
 			return true
 	return false
 
@@ -68,11 +71,13 @@ func show_title(view: WorldVoxelView, line: BattleNarrationLine, text: String, s
 	label.name = "MoveTitle"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", GameTheme.brush_font())
+	label.add_theme_font_override("font", GameTheme.brush_font() if special else GameTheme.pixel_font())
 	var size: float = float(look.get("size", 34))
 	if special:
 		size *= float(moves.get("special_scale", 1.2)) * 1.25
-	label.add_theme_font_size_override("font_size", GameTheme.brush_size(roundi(size)))
+	# These moving titles follow the weapon's size. Snapping to the body grid would make
+	# the dagger, sword and hammer exactly the same size.
+	label.add_theme_font_size_override("font_size", GameTheme.brush_size(roundi(size)) if special else roundi(size))
 	var colours: Dictionary = moves.get("colours", {})
 	var colour := Color(String(moves.get("special_colour", "e9b84c")))
 	if not special and colours.has(line.damage_type):
@@ -86,7 +91,7 @@ func show_title(view: WorldVoxelView, line: BattleNarrationLine, text: String, s
 	var entry: Dictionary = {"label": label, "id": line.actor_id, "mine": mine, "offset": Vector2.ZERO, "streak": null, "view": view}
 	_shown.append(entry)
 	_animate(entry, String(look.get("motion", "slam")) if not special else "heavy", hold)
-	_place(entry)
+	_place(entry, _field())
 	return true
 
 
@@ -104,8 +109,8 @@ func show_word(view: WorldVoxelView, actor_id: StringName, text: String, colour:
 	label.name = "StatusWord"
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", GameTheme.brush_font())
-	label.add_theme_font_size_override("font_size", GameTheme.brush_size(WORD_SIZE))
+	label.add_theme_font_override("font", GameTheme.pixel_font())
+	label.add_theme_font_size_override("font_size", GameTheme.text_size(WORD_SIZE))
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("font_outline_color", BRUSH_OUTLINE)
 	label.add_theme_constant_override("outline_size", 8)
@@ -115,7 +120,7 @@ func show_word(view: WorldVoxelView, actor_id: StringName, text: String, colour:
 	var entry: Dictionary = {"label": label, "id": actor_id, "mine": true, "offset": Vector2.ZERO, "streak": null, "view": view}
 	_shown.append(entry)
 	_animate(entry, "heavy", hold)
-	_place(entry)
+	_place(entry, _field())
 	return true
 
 
@@ -203,17 +208,47 @@ func _animate(entry: Dictionary, motion: String, hold: float) -> void:
 	entry["lead"] = lead
 
 
+func _field() -> Rect2:
+	var band: Rect2 = stage_band.call() if stage_band.is_valid() else Rect2(0, 0, 1, 1)
+	return Rect2(band.position * size, band.size * size).grow(-8)
+
+
 func _process(_delta: float) -> void:
+	if _shown.is_empty():
+		return
+	var field := _field()
 	for entry: Dictionary in _shown.duplicate():
 		if not is_instance_valid(entry["label"]):
 			_shown.erase(entry)
 			continue
-		_place(entry)
+		_place(entry, field)
 
 
-## The name over its figure's head (the figure's model, raised on the stage or not), the
-## motion's offset on it; each name a little above the one before it over the same figure.
-func _place(entry: Dictionary) -> void:
+## Leave room for the other fighter. Fit long translations once per width, preserving
+## the weapon's normal size for short names. Wrap at body size rather than lose a word.
+func _fit(entry: Dictionary, label: Label, width: int) -> void:
+	if width <= 0 or entry.get("width", 0) == width:
+		return
+	entry["width"] = width
+	if not entry.has("base_size"):
+		entry["base_size"] = label.get_theme_font_size("font_size")
+	var px: int = entry["base_size"]
+	var font := label.get_theme_font("font")
+	while px > GameTheme.BODY_SIZE and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	label.add_theme_font_size_override("font_size", px)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.reset_size()
+	if label.size.x > width:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size = Vector2(width, 0)
+	label.pivot_offset = label.size * 0.5
+
+
+## Follow the moving head. Keep even the enlarged opening of the stroke inside the
+## field and move a second name above or below the first if their ink would cross.
+func _place(entry: Dictionary, field: Rect2) -> void:
 	var view: WorldVoxelView = entry["view"]
 	var label: Label = entry["label"]
 	if view == null or not is_instance_valid(view) or view.camera == null or not view.camera.is_inside_tree() or not view.actors.has(entry["id"]):
@@ -223,14 +258,32 @@ func _place(entry: Dictionary) -> void:
 	var model: Node3D = actor.get_child(0) as Node3D if actor.get_child_count() > 0 else actor
 	var rise: float = float(BattleArena.data().get("moves", {}).get("rise", 2.3))
 	var head: Vector2 = view.camera.unproject_position(model.global_position + Vector3.UP * rise)
-	var stack: int = 0
+	_fit(entry, label, floori(field.size.x * 0.5) - 8)
+	label.visible = true
+	label.position = head - Vector2(label.size.x * 0.5, label.size.y) + (entry["offset"] as Vector2)
+	var box := label.get_global_rect()
+	var at := box.position.clamp(field.position, (field.end - box.size).max(field.position))
+	var occupied: Array[Rect2] = []
+	var options: Array[float] = [at.y]
 	for other: Dictionary in _shown:
 		if other == entry:
 			break
-		if other["id"] == entry["id"]:
-			stack += 1
-	label.visible = true
-	label.position = head - Vector2(label.size.x * 0.5, label.size.y) + (entry["offset"] as Vector2) - Vector2(0, float(stack) * label.size.y * 0.8)
+		var previous: Label = other["label"]
+		if not is_instance_valid(previous) or not previous.visible:
+			continue
+		var taken := previous.get_global_rect().grow(8)
+		occupied.append(taken)
+		options.append(taken.position.y - box.size.y)
+		options.append(taken.end.y)
+	# Check both earlier names before moving a third, so it cannot land on the first.
+	for y: float in options:
+		if y < field.position.y or y + box.size.y > field.end.y:
+			continue
+		var candidate := Rect2(Vector2(at.x, y), box.size)
+		if not occupied.any(func(taken: Rect2) -> bool: return candidate.intersects(taken)):
+			at.y = y
+			break
+	label.position += at - box.position
 	var streak: Variant = entry.get("streak")
 	if streak != null and is_instance_valid(streak):
 		var bar: ColorRect = streak

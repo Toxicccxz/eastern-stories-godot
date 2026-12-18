@@ -127,8 +127,6 @@ func _add_row(entry: Entry) -> void:
 		var title := Label.new()
 		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		title.add_theme_font_override("font", GameTheme.brush_font())
-		title.add_theme_font_size_override("font_size", GameTheme.brush_size(25))
 		title.add_theme_color_override("font_color", HudArt.RED)
 		title.text = entry.place
 		body.add_child(title)
@@ -187,5 +185,5 @@ func _record(row: Control, entry: Entry) -> void:
 	row.draw_rect(Rect2(6, 9, 66, 27), stamp)
 	row.draw_rect(Rect2(8, 11, 62, 23), Color("f8d698a0"), false)
 	var px := Book.fitted(entry.tag, 62, 18)
-	row.draw_string(GameTheme.brush_font(), Vector2(6, 28), entry.tag, HORIZONTAL_ALIGNMENT_CENTER, 66, px, HudArt.LIGHT)
+	row.draw_string(GameTheme.text_font(), Vector2(6, 28), entry.tag, HORIZONTAL_ALIGNMENT_CENTER, 66, px, HudArt.LIGHT)
 	row.draw_rect(Rect2(5, h - 1, w - 16, 1), Color("a67f494b"))

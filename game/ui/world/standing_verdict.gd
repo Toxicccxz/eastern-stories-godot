@@ -1,9 +1,11 @@
 class_name StandingVerdict
 extends Container
 
+const Desk := preload("res://ui/common/desk_art.gd")
+
 ## The 声望 page's paper (DECISIONS「声望页」): what the chosen house thinks of the player. From
 ## the left: the face of whoever speaks for the house (once the player has met them; before
-## that the house's crest), its name in the brush hand over its layer's stamp and where it is,
+## that the house's crest), its name in the body type over its layer's stamp and where it is,
 ## then its sentences — the ones that hold now, in authored order, never a number. The paper is
 ## the house's kind: plain for a 门派, an official's ruled sheet for 交情, black with gold for a
 ## 秘密. A notch on its top edge points at the banner it speaks for.
@@ -18,7 +20,7 @@ const HEAD_LEAST: float = 170.0
 const HEAD_MOST: float = 280.0
 ## Under this width the sentences go under the name instead of beside it.
 const ACROSS_LEAST: float = 620.0
-const TITLE_SIZES: Array[int] = [52, 44, 36, 28]
+const TITLE_SIZES: Array[int] = [32, 24, 20]
 const NOTCH: float = 13.0
 const WRITE_STEP: float = 0.07
 const WRITE: float = 0.2
@@ -184,27 +186,25 @@ func _arrange() -> void:
 	# The name as large as its column lets it be written on one line; else small and wrapped,
 	# and at the page's own size when the wrapped name would push the column off a low paper (a
 	# long name in a language of letters, in a 1280×720 window).
-	var brush: Font = GameTheme.brush_font()
 	var font: Font = get_theme_default_font()
 	var small: int = get_theme_default_font_size()
 	var sizes: Array[int] = []
 	for asked: int in TITLE_SIZES:
-		var tried: int = GameTheme.brush_size(asked)
-		if asked + PAD * 2.0 <= size.y * 0.5 and brush.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tried).x <= head_wide:
-			sizes = [tried]
+		if asked + PAD * 2.0 <= size.y * 0.5 and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, asked).x <= head_wide:
+			sizes = [asked]
 			break
 	if sizes.is_empty():
-		sizes = [GameTheme.brush_size(TITLE_SIZES[TITLE_SIZES.size() - 1]), small]
+		sizes = [TITLE_SIZES[-1], small]
 	var word: String = tr(FactionDefinition.LAYER_TITLES[_house.layer])
 	# What the column needs under it: nothing beside the sentences, a few lines of them otherwise.
 	var under: float = PAD if beside else PAD + 10.0 + small * 3.0
 	var head_end: float = 0.0
-	title.add_theme_font_override("font", brush)
+	title.add_theme_font_override("font", font)
 	for px: int in sizes:
 		title.add_theme_font_size_override("font_size", px)
 		var title_high: float = title.get_minimum_size().y
 		title.reset_size()
-		var wanted: float = brush.get_multiline_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, head_wide, px).y
+		var wanted: float = font.get_multiline_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, head_wide, px).y
 		fit_child_in_rect(title, Rect2(head_x, PAD - 2.0, head_wide, maxf(title_high, wanted)))
 		var y: float = PAD - 2.0 + maxf(title_high, wanted) + 6.0
 		# The layer's stamp, then where the house is.
@@ -245,7 +245,10 @@ func _draw() -> void:
 	var paper: Color = _paper()
 	var cloth: Color = Color.html(_house.banner)
 	draw_rect(Rect2(at.position + Vector2(5.0, 6.0), at.size), Color(UiPalette.OUTLINE, 0.4))
-	draw_rect(at, paper)
+	if _secret():
+		draw_rect(at, paper)
+	else:
+		Desk.leaf(self, at, paper)
 	draw_rect(Rect2(0.0, size.y - 4.0, size.x, 4.0), paper.darkened(0.18))
 	if point_at >= 0.0:
 		# The banner at either end of a full beam hangs past the paper's corner: the notch stays
@@ -257,11 +260,11 @@ func _draw() -> void:
 	elif _house.layer == FactionDefinition.LAYER_TIE:
 		draw_rect(at.grow(-5.0), Color(UiPalette.LACQUER, 0.7), false, 1.0)
 		draw_rect(at.grow(-8.0), Color(UiPalette.LACQUER, 0.7), false, 1.0)
-	else:
-		draw_rect(at.grow(-5.0), Color(UiPalette.PAPER_SIDE, 0.6), false, 1.0)
+
 	# The house's colour down the paper's left edge.
 	draw_rect(Rect2(0.0, 0.0, EDGE, size.y), cloth)
 	# The face's frame; without a face, the house's crest.
+	draw_rect(_face_at.grow(5.0), Desk.BRASS, false, 1)
 	draw_rect(_face_at.grow(3.0), UiPalette.OUTLINE)
 	draw_rect(_face_at, cloth.darkened(0.35))
 	var crest: String = tr(_house.crest, "crest")
@@ -285,7 +288,10 @@ func _draw() -> void:
 		draw_rect(_stamp, stamp_ink, false, 2.0)
 	draw_string(font, _stamp.position + Vector2(6.0, 4.0 + font.get_ascent(small)), word, HORIZONTAL_ALIGNMENT_LEFT, -1, small, paper if _member else stamp_ink)
 	if _rule > 0.0:
-		draw_line(Vector2(_rule, 18.0), Vector2(_rule, size.y - 18.0), Color(UiPalette.MUTED if _secret() else UiPalette.INK_SOFT, 0.35), 1.0)
+		var accent := UiPalette.GOLD if _secret() else cloth
+		draw_line(Vector2(_rule, 18), Vector2(_rule, size.y - 18), Color(accent, 0.46))
+		for y: float in [18.0, size.y - 18.0]:
+			Desk.Ink.diamond(self, Vector2(_rule, y), 4.0, accent)
 
 
 func _centred(font: Font, text: String, centre: Vector2, px: int, colour: Color) -> void:

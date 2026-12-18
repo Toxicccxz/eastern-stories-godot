@@ -255,80 +255,80 @@ layout_path = "res://data/imperial/voxel/meridian.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-424, -104)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["east"]}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["east"], "parapets": ["plain"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(48, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(-288, -72)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["west", "east"]}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["west", "east"], "parapets": ["plain", "framed"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(96, 80)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-136, -40)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["west", "east"], "dragons": true}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["west", "east"], "dragons": true, "parapets": ["framed", "imperial"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(136, -40)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["west", "east"], "dragons": true}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["west", "east"], "dragons": true, "parapets": ["imperial", "framed"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(80, 80)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(288, -72)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["west", "east"]}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["west", "east"], "parapets": ["framed", "plain"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(96, 80)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(424, -104)
-metadata/look = {"kind": "canal", "color": "4f7a5a", "ends": ["west"]}
+metadata/look = {"kind": "canal", "color": "267167", "ends": ["west"], "parapets": ["plain"], "current": 0.54, "stone": ["998479", "c6bda4", "82755d"]}
 metadata/footprint = Vector2(48, 80)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(-136, -280)
-metadata/look = {"kind": "stone_lion", "colors": ["c6c2b6", "7a6840", "b89a50", "5a4c30"]}
+metadata/look = {"kind": "stone_lion", "colors": ["afa192", "805027", "eba849", "482e23"], "patina": "496353", "cub": true}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(136, -280)
-metadata/look = {"kind": "stone_lion", "colors": ["c6c2b6", "7a6840", "b89a50", "5a4c30"], "mirror": true}
+metadata/look = {"kind": "stone_lion", "colors": ["afa192", "805027", "eba849", "482e23"], "mirror": true, "patina": "496353"}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(-328, 520)
-metadata/look = {"kind": "bronze_vat"}
+metadata/look = {"kind": "bronze_vat", "bronze": ["72452a", "935b31", "543929"], "rim": "cd8e41", "water": "274b50", "rust": ["477769", "356255", "4d6954"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(312, 520)
-metadata/look = {"kind": "bronze_vat"}
+metadata/look = {"kind": "bronze_vat", "bronze": ["72452a", "935b31", "543929"], "rim": "cd8e41", "water": "274b50", "rust": ["477769", "356255", "4d6954"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(-328, 776)
-metadata/look = {"kind": "bronze_vat"}
+metadata/look = {"kind": "bronze_vat", "bronze": ["72452a", "935b31", "543929"], "rim": "cd8e41", "water": "274b50", "rust": ["477769", "356255", "4d6954"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(312, 776)
-metadata/look = {"kind": "bronze_vat"}
+metadata/look = {"kind": "bronze_vat", "bronze": ["72452a", "935b31", "543929"], "rim": "cd8e41", "water": "274b50", "rust": ["477769", "356255", "4d6954"]}
 metadata/footprint = Vector2(48, 48)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, 640)
-metadata/look = {"kind": "lantern_post"}
+metadata/look = {"kind": "lantern_post", "finial": "cb9236", "lamp": "ffac53", "height": 3.41}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 640)
-metadata/look = {"kind": "lantern_post"}
+metadata/look = {"kind": "lantern_post", "finial": "cb9236", "lamp": "ffac53", "height": 3.41}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, 128)
-metadata/look = {"kind": "lantern_post"}
+metadata/look = {"kind": "lantern_post", "finial": "cb9236", "lamp": "ffac53", "height": 3.06}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(144, 128)
-metadata/look = {"kind": "lantern_post"}
+metadata/look = {"kind": "lantern_post", "finial": "cb9236", "lamp": "ffac53", "height": 3.06}
 metadata/footprint = Vector2(32, 32)

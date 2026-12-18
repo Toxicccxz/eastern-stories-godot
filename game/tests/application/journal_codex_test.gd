@@ -15,6 +15,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_records_refused()
 	_test_help_topics()
 	_test_journal_data()
+	_test_directory_heading()
 	await _test_menu_pages(tree)
 	await _test_ask_and_continue(tree)
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
@@ -121,6 +122,25 @@ func _test_journal_data() -> void:
 	_check(chains.size() >= 10 and entries >= 25, "the story chains: %d chains, %d entries" % [chains.size(), entries])
 
 
+## At 720p "Jianghu Basics" lost its last letter to the counter on the left page.
+func _test_directory_heading() -> void:
+	var book := CodexPage.Book.new()
+	book.split = 204 # narrowest leaf in CodexPage
+	book.index = "01 / 18"
+	var languages := LocalizationService.new()
+	for language: LanguageDefinition in languages.catalog().languages():
+		languages.apply(language.code)
+		for title: String in CodexContent.SECTION_TITLES:
+			book.section = TranslationServer.translate(title)
+			var boxes := book._directory_boxes()
+			var font := GameTheme.text_font()
+			var name_width := font.get_string_size(book.section, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var count_width := font.get_string_size(book.index, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			_check(name_width <= boxes[0].size.x and count_width <= boxes[1].size.x and not boxes[0].intersects(boxes[1]), "%s fits beside or above its page count: %s" % [book.section, boxes])
+	languages.release()
+	book.free()
+
+
 ## The menu: 任务 shows nothing before anything happened, then the chain; 百科's sections,
 ## the list beside the entry read; people and items as met.
 func _test_menu_pages(tree: SceneTree) -> void:
@@ -162,8 +182,11 @@ func _test_menu_pages(tree: SceneTree) -> void:
 		await tree.process_frame
 	var reading: Rect2 = codex.article_scroll.get_global_rect()
 	_check(reading.position.x > codex.list_scroll.get_global_rect().end.x and reading.end.x <= codex.get_global_rect().end.x, "opening lands on the right page after layout: %s" % reading)
-	var hills: Control = codex.illustration._landscape
-	_check(is_equal_approx(hills.scale.x, hills.scale.y) and is_equal_approx(hills.size.x * hills.scale.x, codex.illustration._vignette.size.x), "the lore header fills the page corner without flattening the sun")
+	var emblem: Control = codex.illustration._vignette
+	_check(emblem.get_parent() == codex.article_title and emblem.visible and emblem.position.x >= codex._seal.position.x + 36, "the lore emblem follows the heading and clears its seal")
+	codex.illustration.place_emblem(codex.article_title, codex.article_title.size.x)
+	_check(not emblem.visible, "a full-width heading displaces its emblem")
+	codex._place_seal()
 	# 界面重做 2: the list on the left, the entry read on the right; a section opens on its first.
 	var first: String = codex.entries()[0].key
 	_check(codex.open_key() == first and codex.entry_buttons[first].button_pressed and codex.article.visible and codex.shown_text().begins_with(codex.entries()[0].title), "its first entry is read at once: " + codex.shown_text().left(40))
@@ -223,6 +246,7 @@ func _test_menu_pages(tree: SceneTree) -> void:
 	codex.show_section(CodexContent.Section.PEOPLE)
 	codex.open_entry(String(fonxan.head_id))
 	_check(codex.article_title.text == head.display_name and codex.shown_text().begins_with(head.short_name()), "人物 keeps the whole rank above the name")
+	_check(codex.article_title.get_theme_font("font") == GameTheme.text_font() and codex.section_buttons[CodexContent.Section.PEOPLE].get_theme_font("font") == GameTheme.text_font(), "the selected name and its category are both in the pixel face")
 	_check(codex.illustration.portrait.texture != null and codex.entry_buttons[String(fonxan.head_id)].icon != null, "met head has a portrait and a directory bust")
 	var languages := LocalizationService.new(LanguageCatalog.load_from())
 	for code: String in ["es_ES", "pt_BR"]:

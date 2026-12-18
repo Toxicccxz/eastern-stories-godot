@@ -24,7 +24,8 @@ const RecoverySkillLevelsType := preload(
 ## gain (the player's pacing.json player_recovery_gain; 1 is ES2) times what the
 ## tick restores: gin/kee/sen and their effective values, atman/force/mana. Food and
 ## the update flags stay as ES2 counts them; `water_use` is the water used up (an
-## NPC's pacing.json npc_thirst; 1 is ES2), never below 0.
+## NPC's pacing.json npc_thirst; 1 is ES2), never below 0. `fed` (DECISIONS「师门管茶饭」): the
+## character eats and drinks where it is, so neither is used up nor missed.
 static func apply_tick(
 	character: CharacterStateType,
 	skills: RecoverySkillLevelsType,
@@ -32,19 +33,20 @@ static func apply_tick(
 	no_heal_up: bool = false,
 	gain: int = 1,
 	water_use: int = 1,
+	fed: bool = false,
 ) -> int:
 	if no_heal_up:
 		return 0
 
 	var update_count: int = 0
-	if character.recovery.water > 0:
+	if character.recovery.water > 0 and not fed:
 		character.recovery.water -= mini(maxi(water_use, 1), character.recovery.water)
 		update_count += 1
-	if character.recovery.food > 0:
+	if character.recovery.food > 0 and not fed:
 		character.recovery.food -= 1
 		update_count += 1
 
-	if character.recovery.water < 1 and is_player_character:
+	if character.recovery.water < 1 and is_player_character and not fed:
 		return update_count
 
 	var constitution_recovery: int = character.attributes.constitution / 3
@@ -67,7 +69,7 @@ static func apply_tick(
 	):
 		update_count += 1
 
-	if character.recovery.food < 1 and is_player_character:
+	if character.recovery.food < 1 and is_player_character and not fed:
 		return update_count
 
 	if _recover_internal_resource(character.recovery.atman, skills.raw_magic, gain):

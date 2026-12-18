@@ -29,6 +29,9 @@ var came_from_zone_id: StringName = &""
 ## scenes. Not saved: a scene begins anew as the player comes in.
 var scene_npc_id: StringName = &""
 var scene_focus_id: StringName = &""
+## Who stays where they stand while a settled run's time is caught up (the one teaching;
+## WorldSettledRest.pay()).
+var kept_id: StringName = &""
 ## The scene's calls judged for the player as it began (indices into its NPC's calls): the lines
 ## it tells, and the ones its counter counts.
 var _scene_calls: Dictionary[int, bool] = {}
@@ -403,8 +406,23 @@ func _wanders(npc: NpcRuntimeState) -> bool:
 		and not npc.relationship.is_fighting() and not npc.busy.is_busy()
 		and npc.chat_talk() != null and npc.chat_talk().has_chat()
 		and npc.definition().raising() == null and _map.npcs.summoner_of(npc.character_id).is_empty()
-		and not follows_every_way(npc) and not departures.has(npc.character_id)
+		and not follows_every_way(npc) and not departures.has(npc.character_id) and npc.character_id != kept_id
 		and not (_player != null and _player.led_by == npc.character_id)
+	)
+
+
+func wanders(npc: NpcRuntimeState) -> bool:
+	return _wanders(npc)
+
+
+## Something here is under way that comes to the player in world time: a call due, a thing being
+## made, a test or a scene being told, a theft (theirs or an NPC's), someone walking out. Not a
+## greeting still to be given (approach_greetings): it waits for the player to come near.
+func awaits_player() -> bool:
+	return (
+		not scene_npc_id.is_empty() or act_scene or not makings.is_empty()
+		or not trials.is_empty() or not pending_steals.is_empty() or _map.thefts.is_stealing()
+		or (ambience != null and ambience.has_calls())
 	)
 
 

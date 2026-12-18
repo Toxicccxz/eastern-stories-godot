@@ -307,6 +307,13 @@ static func run(training: TrainingRun, skill: SkillDefinition, teacher: String =
 				out.append(ColoredLine.new(_t(RUN_INTERRUPTED)))
 		TrainingRun.Stop.CANCELLED:
 			out.append(ColoredLine.new(_t(RUN_CANCELLED)))
+		TrainingRun.Stop.TARGET:
+			out.append(ColoredLine.new(_t(RUN_TARGET).format({"skill": skill_name, "level": training.after.level, "left": training.after.potential})))
+		TrainingRun.Stop.BUDGET:
+			if training.after.potential <= 0: # All there was: what the teacher's refusal says.
+				out.append(ColoredLine.new(_t("你的潜能已经发挥到极限了，没有办法再成长了。")))
+			else:
+				out.append(ColoredLine.new(_t(RUN_BUDGET).format({"count": training.spent(), "left": training.after.potential})))
 		TrainingRun.Stop.LIMIT:
 			out.append(ColoredLine.new(_t(RUN_LIMIT).format({"count": training.steps})))
 	# 自动歇: why the rest ended the run, or why none could begin (already in the shown language).
@@ -339,7 +346,7 @@ static func _run_summary(training: TrainingRun, skill: SkillDefinition, teacher:
 			changes.append(_t(RUN_CHANGE).format({"what": _t(delta[0]), "change": _signed(int(delta[1]))}))
 	var head: String = _t(RUN_HEADS[training.kind]).format({"npc": _t(teacher), "skill": skill_name, "count": training.steps})
 	if training.rests > 0:
-		head += _t(RUN_RESTS).format({"rests": training.rests, "time": RestLines.duration(training.rest_minutes)})
+		head += _t(RUN_RESTS_FED if training.fed else RUN_RESTS).format({"rests": training.rests, "time": RestLines.duration(training.rest_minutes)})
 	if changes.is_empty():
 		return _t(RUN_SUMMARY_PLAIN).format({"head": head})
 	return _t(RUN_SUMMARY).format({"head": head, "changes": _t(RUN_JOIN).join(changes)})
@@ -359,6 +366,8 @@ const RUN_HEADS: Dictionary[TrainingRun.Kind, String] = {
 }
 # TRANSLATORS: after a continuous run's start (RUN_HEADS) when it rested by itself on the way: {rests} how many times, {time} how long in all (一盏茶的工夫, 两个时辰 …).
 const RUN_RESTS: String = "（其间歇了 {rests} 回，共{time}）"
+# TRANSLATORS: the same when the player ate and drank at their own school while resting (DECISIONS「师门管茶饭」): {rests} how many times, {time} how long in all.
+const RUN_RESTS_FED: String = "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
 # TRANSLATORS: a continuous run's summary: {head} what was done (one of the lines above), {changes} what it changed, joined by RUN_JOIN.
 const RUN_SUMMARY: String = "{head}：{changes}。"
 # TRANSLATORS: a continuous run's summary when nothing it shows changed: {head} what was done.
@@ -415,6 +424,10 @@ const RUN_BOTTLENECK: String = "停下：{resource}的修为已到瓶颈（上�
 const RUN_INTERRUPTED: String = "停下：你被打断了。"
 # TRANSLATORS: the player stopped a continuous run.
 const RUN_CANCELLED: String = "你停了下来。"
+# TRANSLATORS: 请教 settled at once (DECISIONS「快结算」) stopped at the level the player aimed at: {skill}, its {level} now, {left} the potential still unspent.
+const RUN_TARGET: String = "「{skill}」到 {level} 级了，收手。还留着 {left} 点潜能。"
+# TRANSLATORS: 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
+const RUN_BUDGET: String = "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 # TRANSLATORS: a continuous run stopped after {count} times (a guard; it ends on its own long before).
 const RUN_LIMIT: String = "停下：已经连续 {count} 次了，歇一歇吧。"
 

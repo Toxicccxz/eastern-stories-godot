@@ -226,6 +226,7 @@ func _move_hover_and_focus(tree: SceneTree) -> void:
 	check(flee.get_node_or_null(flee.focus_neighbor_right) == surrender and surrender.get_node_or_null(surrender.focus_neighbor_left) == flee and surrender.get_node_or_null(surrender.focus_neighbor_right) == manual, "along the orders to 改为自动 at their end; no 收势 without the beats")
 	check(manual.get_node_or_null(manual.focus_neighbor_right) == manual and manual.get_node_or_null(manual.focus_neighbor_left) == surrender and manual.get_node_or_null(manual.focus_neighbor_top) == b and flee.focus_neighbor_bottom.is_empty(), "改为自动 ends the orders' row, up to the chosen move; nothing below the orders")
 	check(not panel.strip_row.visible and not panel.yield_button.visible, "ES2's one beat: no strip, no 收势")
+	check((attack.get_node("Cost") as Label).text == "当前" and (guard.get_node("Cost") as Label).text.is_empty(), "a stance without a beat charge doesn't invent one")
 	projection.chosen_action_id = &""
 	panel.present(projection)
 	check(panel.first_move_button() == a, "nothing chosen: the first move")
@@ -472,6 +473,14 @@ func _beats_panel(tree: SceneTree) -> void:
 	tip._process(FocusTip.DELAY_SECONDS)
 	check(tree.root.gui_get_focus_owner() == heavy and tip.panel.visible and tip._text.text == "拍不够", "right from the last 快 lands on the dimmed 重 and the keys' hover says 拍不够: '%s'" % tip._text.text)
 	support.free()
+	projection.beat_rules = CombatBeatRules.new(2, {CombatBeatRules.COST_STANCE: 2})
+	projection.stance = CombatStance.Value.GUARD
+	panel.present(projection)
+	var attack_caption: Label = panel.stance_buttons[CombatStance.Value.ATTACK].get_node("Cost")
+	var guard_caption: Label = panel.stance_buttons[CombatStance.Value.GUARD].get_node("Cost")
+	check(attack_caption.text == "耗2拍" and guard_caption.text == "当前", "the active mark follows the stance and the others use the configured change price")
+	panel.set_compact(true)
+	check(attack_caption.text == "耗2拍" and guard_caption.text == "当前姿态", "the stance heading survives a resize without waiting for another order")
 	panel.free()
 
 

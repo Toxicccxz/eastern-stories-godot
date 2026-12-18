@@ -44,9 +44,10 @@ static func rested(state: CharacterState) -> bool:
 	return true
 
 
-## damage.c heal_up(): a player with no water left gets nothing back.
-static func can_recover(state: CharacterState) -> bool:
-	return state.recovery.water > 0
+## damage.c heal_up(): a player with no water left gets nothing back, unless `fed` where they rest
+## (DECISIONS「师门管茶饭」).
+static func can_recover(state: CharacterState, fed: bool = false) -> bool:
+	return fed or state.recovery.water > 0
 
 
 ## The three's current values, to tell a fall from one frame to the next.
@@ -60,13 +61,13 @@ static func hurt_since(state: CharacterState, before: Vector3i) -> bool:
 	return now.x < before.x or now.y < before.y or now.z < before.z
 
 
-## Why no rest begins now, or NONE: in a fight, full already, or without water.
-static func refusal(state: CharacterState, fighting: bool) -> Outcome:
+## Why no rest begins now, or NONE: in a fight, full already, or without water (and not `fed`).
+static func refusal(state: CharacterState, fighting: bool, fed: bool = false) -> Outcome:
 	if fighting:
 		return Outcome.FIGHTING
 	if rested(state):
 		return Outcome.RESTED
-	if not can_recover(state):
+	if not can_recover(state, fed):
 		return Outcome.THIRSTY
 	return Outcome.NONE
 

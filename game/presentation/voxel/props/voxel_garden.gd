@@ -1451,13 +1451,26 @@ func _canal(w: float, d: float) -> void:
 	var leaves: Array = _colors("leaves",["a8843a","8a6a2e","b89a4a"])
 	var moss: Array = ["5a7a46","6a8a50","4e6c3e"]
 	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,9)
-	s.box(root,Vector3(0,0.015,0),Vector3(w,0.03,d-0.5),String(data.get("color","3a5a4a"))+":gloss")
-	for glint: int in maxi(2,roundi(w)):
-		s.box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.034,vary.randf_range(-0.3,0.3)*(d-0.6)),Vector3(vary.randf_range(0.2,0.5),0.004,0.03),"8aa89a")
-	for leaf: int in maxi(1,roundi(w*0.7)):
-		s.tilted_box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.04,vary.randf_range(-0.3,0.3)*(d-0.7)),Vector3(0.12,0.008,0.08),String(leaves[leaf%leaves.size()]),Vector3(0,vary.randf()*TAU,0))
+	if data.has("current") and ambience != null:
+		const Current = preload("res://presentation/voxel/props/voxel_canal_current.gd")
+		var sheet := Current.new()
+		root.add_child(sheet)
+		sheet.build(s,ambience,Vector2(w,d-0.48),String(data["color"]),float(data["current"]),leaves)
+	else:
+		s.box(root,Vector3(0,0.015,0),Vector3(w,0.03,d-0.5),String(data.get("color","3a5a4a"))+":gloss")
+		for glint: int in maxi(2,roundi(w)):
+			s.box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.034,vary.randf_range(-0.3,0.3)*(d-0.6)),Vector3(vary.randf_range(0.2,0.5),0.004,0.03),"8aa89a")
+		for leaf: int in maxi(1,roundi(w*0.7)):
+			s.tilted_box(root,Vector3(vary.randf_range(-0.45,0.45)*w,0.04,vary.randf_range(-0.3,0.3)*(d-0.7)),Vector3(0.12,0.008,0.08),String(leaves[leaf%leaves.size()]),Vector3(0,vary.randf()*TAU,0))
 	for side: float in [-1.0,1.0]:
 		var z: float = side*(d/2-0.14)
+		if data.has("current"):
+			# The bank runs up to the bridge heads. Keep the approaches low.
+			for i: int in maxi(1,ceili(w)):
+				var run := w/ceilf(w)
+				var at := Vector3((i+0.5)*run-w/2,0.075,side*(d/2+0.14))
+				s.box(root,at,Vector3(run-0.014,0.11,0.47),stone[i%stone.size()])
+				s.box(root,at+Vector3(0,0.03,0.29*side),Vector3(run-0.01,0.043,0.11),stone[2])
 		s.box(root,Vector3(0,0.14,z),Vector3(w,0.28,0.28),String(stone[0]))
 		s.box(root,Vector3(0,0.3,z),Vector3(w,0.05,0.34),String(stone[1]))
 		# Weed and damp where the water meets the stone.
@@ -1470,9 +1483,15 @@ func _canal(w: float, d: float) -> void:
 			var x: float = -w/2+(post+0.5)*w/posts
 			s.box(root,Vector3(x,0.42,z),Vector3(0.16,0.2,0.16),String(rail[0]))
 			s.box(root,Vector3(x,0.54,z),Vector3(0.2,0.06,0.2),String(rail[1]))
-	for end: String in data.get("ends",[]):
+	var ends: Array = data.get("ends",[])
+	var parapets: Array = data.get("parapets",[])
+	for index: int in ends.size():
+		var end := String(ends[index])
 		var side: float = -1.0 if end == "west" else 1.0
 		var x: float = side*(w/2-0.15)
+		if index<parapets.size():
+			_parapet(x,d,String(parapets[index]),stone,rail,moss)
+			continue
 		s.box(root,Vector3(x,0.16,0),Vector3(0.3,0.32,d),String(stone[2]))
 		var posts: int = maxi(2,roundi(d/0.8))
 		for post: int in posts+1:
@@ -1493,6 +1512,90 @@ func _canal(w: float, d: float) -> void:
 					s.box(root,Vector3(x,0.52,mid),Vector3(0.06,0.32,(d-0.2)/posts-0.16),String(rail[1]))
 				s.box(root,Vector3(x,0.78,mid),Vector3(0.1,0.08,(d-0.2)/posts-0.16),String(rail[0]))
 
+## The canal ends own the parapets. Openwork on the narrow crossings,
+## a single relief panel on either side of the ceremonial way.
+func _parapet(x: float, d: float, style: String, stone: Array, rail: Array, moss: Array) -> void:
+	var carved := style=="imperial" and bool(data.get("dragons",false))
+	var spans := 1 if carved else 2
+	var stride := (d-0.3)/spans
+	var high := 0.91 if carved else (0.78 if style=="framed" else 0.68)
+	var vary := Shapes.spot_rng(root.position+Vector3.RIGHT*x,39)
+	var shade := Color(stone[2]).darkened(0.15).to_html(false)
+	var white := String(rail[1])
+	s.box(root,Vector3(x,0.105,0),Vector3(0.29,0.21,d),shade)
+	s.box(root,Vector3(x,0.247,0),Vector3(0.32,0.074,d),String(stone[0]))
+	for i: int in spans+1:
+		var z := stride*(i-spans*0.5)
+		var top := high+(0.08 if i==1 and spans==2 else 0.0)
+		var post := Vector3(x,top,z)
+		s.box(root,Vector3(x,0.31,z),Vector3(0.272,0.104,0.28),String(stone[1]))
+		s.box(root,Vector3(x,(top+0.36)/2,z),Vector3(0.20,top-0.36,0.2),String(rail[0]))
+		s.box(root,post,Vector3(0.27,0.08,0.27),white)
+		s.box(root,post+Vector3.UP*0.07,Vector3(0.158,0.08,0.16),String(stone[2]))
+		if carved:
+			# Paired stone heads look out over the water, the brows worn to gold.
+			var out := -signf(x)
+			s.box(root,post+Vector3.UP*0.184,Vector3(0.25,0.19,0.21),white)
+			s.box(root,post+Vector3(out*0.163,0.145,0),Vector3(0.152,0.112,0.155),String(rail[0]))
+			s.box(root,post+Vector3(out*0.211,0.205,0),Vector3(0.08,0.065,0.17),white)
+			for horn: int in [-1,1]:
+				s.box(root,post+Vector3(-out*0.091,0.295,horn*0.076),Vector3(0.072,0.106,0.064),String(rail[0]))
+				s.box(root,post+Vector3(out*0.076,0.216,horn*0.11),Vector3(0.056,0.048,0.024),"776f58")
+				s.box(root,post+Vector3(out*0.066,0.256,horn*0.11),Vector3(0.124,0.04,0.052),"e5d7b8")
+		else:
+			s.box(root,post+Vector3.UP*0.144,Vector3(0.205,0.096,0.205),white)
+			if style=="framed":
+				s.box(root,post+Vector3.UP*0.217,Vector3(0.125,0.058,0.125),String(rail[0]))
+		if i==spans:
+			break
+		var mid := z+stride/2
+		var width := stride-0.2
+		s.box(root,Vector3(x,high-0.052,mid),Vector3(0.16,0.102,width),white)
+		if carved:
+			s.box(root,Vector3(x,0.538,mid),Vector3(0.11,0.51,width),shade)
+			s.box(root,Vector3(x,0.806,mid),Vector3(0.13,0.026,width),String(rail[0]))
+			_dragon_panel(x,width,white,moss)
+		else:
+			# A pierced balustrade keeps the narrower crossings open.
+			for side: int in [-1,1]:
+				s.box(root,Vector3(x,high*0.5+0.09,mid+side*width*0.27),Vector3(0.111,high-0.384,0.096),String(rail[0]))
+			if style=="framed":
+				s.box(root,Vector3(x,0.47,mid),Vector3(0.099,0.084,width*0.6),String(rail[0]))
+		for fleck: int in 4:
+			var stain := Vector3(x-signf(x)*0.15,0.16-fleck*0.031,z+vary.randf_range(0.0,0.16))
+			s.box(root,stain,Vector3(0.04,0.09,0.1),String(moss[fleck%moss.size()]))
+
+
+## Read each contiguous stroke as one raised stone. The foreclaw breaks
+## off at the wrist and two shades of moss grow through the lost talons.
+func _dragon_panel(x: float, width: float, white: String, moss: Array) -> void:
+	const MOTIF := [
+		"...#..##.....................",
+		"....###.....####..........##.",
+		"..####.#...######........#...",
+		".##.####..##....##......##...",
+		"...#..######....####...##....",
+		"....###.###.....##.#####.....",
+		"......#..#.....##.....#......",
+		"....mm..m......###...........",
+		"...mm.mmo.....#.#.#..........",
+	]
+	var unit: float = width/String(MOTIF[0]).length()
+	for y: int in MOTIF.size():
+		var row: String = MOTIF[y]
+		var col := 0
+		while col<row.length():
+			var first := col
+			var tile := row[col]
+			while col<row.length() and row[col]==tile:
+				col += 1
+			if tile==".":
+				continue
+			var tone := white if tile=="#" else String(moss[0 if tile=="m" else 1])
+			var z := ((first+col)*unit-width)*0.5*signf(x)
+			s.box(root,Vector3(x,0.754-0.052*y,z),Vector3(0.16,0.052,(col-first)*unit),tone)
+
+
 ## 汉白玉桥 (native:imperial/bridges: 并排五座汉白玉的桥，当中一座最宽): the deck of a flat marble bridge
 ## walked across along the box's depth, in long slabs worn pale down the middle, moss (`moss`) in
 ## the joints. Its parapets are the ends of the river's stretches either side (canal `ends`).
@@ -1500,6 +1603,9 @@ func _marble_bridge(w: float, d: float) -> void:
 	var stone: Array = _colors("colors",["d6d2c6","e2ded2","c4c0b2"])
 	var moss: Array = _colors("moss",["5a7a46","6a8a50","4e6c3e"])
 	var vary: RandomNumberGenerator = Shapes.spot_rng(root.position,11)
+	if data.has("paving"):
+		_dressed_span(w,d,stone,moss,vary)
+		return
 	var rows: int = maxi(2,roundi(d/0.75))
 	var cols: int = maxi(1,roundi(w/1.6))
 	for row: int in rows:
@@ -1509,6 +1615,54 @@ func _marble_bridge(w: float, d: float) -> void:
 			s.box(root,at,Vector3(w/cols-0.03,0.06,d/rows-0.03),String(stone[1 if worn else (row+col)%2*2]))
 			if vary.randf() < 0.15:
 				s.box(root,at+Vector3(vary.randf_range(-0.3,0.3)*w/cols,0.032,d/rows/2),Vector3(vary.randf_range(0.15,0.4),0.008,0.05),String(moss[row%moss.size()]))
+
+## The walking surface stays nearly flat. Each tread rises just the thickness
+## of a worn lip. Long stones run up the centre, narrower dressed stones frame it.
+func _dressed_span(w: float, d: float, stone: Array, moss: Array, vary: RandomNumberGenerator) -> void:
+	var style := String(data["paving"])
+	var broad := style=="imperial"
+	var rim := w*0.133 if broad else (0.212 if style=="framed" else 0.105)
+	var field := w-2*rim
+	var ash := Color(stone[2]).darkened(0.19).to_html(false)
+	var steps := maxi(3,roundi(d/0.78))
+	var stride := d/steps
+	# Clear even the proudest hewn courtyard flags at the two landings.
+	for end: int in [-1,1]:
+		s.box(root,Vector3(0,0.053,end*(d*0.5+0.14)),Vector3(w-0.012,0.099,0.27),stone[2])
+		s.box(root,Vector3(0,0.071,end*(d*0.5+0.307)),Vector3(w-0.019,0.049,0.074),stone[0])
+	s.box(root,Vector3(0,0.044,0),Vector3(w,0.088,d),ash)
+	for step: int in steps:
+		var z := -d/2+(step+0.5)*stride
+		var h := 0.099+mini(step,steps-1-step)*0.014
+		var centre := field*0.42 if broad else field
+		var polished := String(stone[1]) if step>0 and step<steps-1 else String(stone[0])
+		# A satin highlight on the rubbed marble, quieter than water.
+		s.box(root,Vector3(0,h/2,z),Vector3(centre-0.025,h,stride-0.024),polished+Shapes.GLAZED_CLAY)
+		for side: int in [-1,1]:
+			if broad:
+				s.box(root,Vector3(side*(field+centre)/4,h/2,z),Vector3((field-centre)/2-0.024,h+0.01,stride-0.024),Shapes.tinted(stone[0],vary,0.04))
+			var edge := side*(w-rim)/2
+			var at := Vector3(edge,h+0.009,z)
+			s.box(root,at-Vector3.UP*h/2,Vector3(rim-0.012,h,stride-0.016),String(stone[2]))
+			if style!="plain":
+				s.box(root,at+Vector3(-side*(rim/2-0.061),0.013,0),Vector3(0.092,0.028,stride-0.012),String(stone[1]))
+			if broad:
+				# Paired cloud scrolls in the edge courses. Turn back at the crown.
+				var turn := 1.0 if z<0.0 else -1.0
+				var wax := String(stone[0])
+				s.box(root,at+Vector3(side*0.065,0.012,0),Vector3(0.424,0.026,stride*0.69),ash)
+				s.box(root,at+Vector3(side*0.065,0.035,turn*0.126),Vector3(0.338,0.025,0.086),wax)
+				s.box(root,at+Vector3(side*0.19,0.035,-turn*0.013),Vector3(0.088,0.025,0.202),wax)
+				s.box(root,at+Vector3(side*0.092,0.035,-turn*0.111),Vector3(0.284,0.025,0.08),wax)
+				s.box(root,at+Vector3(0,0.035,-turn*0.044),Vector3(0.104,0.025,0.067),wax)
+			# Old chips and lichen interrupt the joints, away from the walking line.
+			var flaw := Vector3(side*field*vary.randf_range(0.33,0.48),h+0.005,z+stride*0.48)
+			var green := vary.randf()<0.21
+			for chip: int in vary.randi_range(1,3):
+				var tone := String(moss[chip%moss.size()]) if green else String(stone[2])
+				s.box(root,flaw,Vector3(vary.randf_range(0.055,0.139),0.012,0.047),tone)
+				flaw += Vector3(-side*0.038,0,-0.046)
+
 
 ## 大铜缸 (native:imperial/square: 缸身生了绿锈，缸沿有一圈被手摸亮的铜色): a palace's great bronze
 ## vat on its stone stand, a full belly drawn in at the foot and the neck, a beast's face with a

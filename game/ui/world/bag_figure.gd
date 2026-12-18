@@ -332,10 +332,10 @@ class Place:
 	func _draw() -> void:
 		var whole := Rect2(Vector2.ZERO, size)
 		var inner: Rect2 = whole.grow(-2.0)
-		draw_rect(whole, UiPalette.INDIGO_SEAM)
-		var face: Color = UiPalette.INDIGO_PLACE_ON if row != null else UiPalette.INDIGO_PLACE
+		draw_rect(whole, UiPalette.NAIL)
+		var face: Color = UiPalette.BAG_WORN if row != null else UiPalette.BAG_SLOT
 		if is_hovered() and row == null:
-			face = UiPalette.INDIGO_PATCH
+			face = UiPalette.BAG_HOVER
 		draw_rect(inner, face)
 		if row != null:
 			draw_rect(Rect2(inner.position, Vector2(inner.size.x, 1)), Color(UiPalette.GOLD, 0.5))

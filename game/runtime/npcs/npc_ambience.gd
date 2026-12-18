@@ -204,3 +204,8 @@ func due_greetings(delta: float) -> Array[StringName]:
 			_greetings.erase(character_id)
 			due.append(character_id)
 	return due
+
+
+## Some NPC's call or greeting is still to come.
+func has_calls() -> bool:
+	return not _greetings.is_empty() or _calls.values().any(func(calls: Dictionary) -> bool: return not calls.is_empty())

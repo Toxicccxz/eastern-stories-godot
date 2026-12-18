@@ -9,8 +9,8 @@ const PAD: float = 3.0
 
 var pair_name: String = ""
 var pair_value: String = ""
-var name_colour: Color = UiPalette.MUTED
-var value_colour: Color = UiPalette.BONE
+var name_colour: Color = HudArt.PEN
+var value_colour: Color = HudArt.JADE
 ## Dots from the name to the value (a wide row); off for a narrow cell.
 var leader: bool = true
 ## Lit with what it names (a gift's ray).
@@ -56,17 +56,20 @@ func _draw() -> void:
 	super()
 	var font: Font = get_theme_font(&"font")
 	var px: int = get_theme_font_size(&"font_size")
+	# A long translated gift still needs its number beside it on a narrow leaf.
+	if font.get_string_size(pair_name + pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2 * PAD + 8 > size.x:
+		px = 12
 	var base: float = roundf((size.y - font.get_height(px)) * 0.5 + font.get_ascent(px))
 	var value_wide: float = font.get_string_size(pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var room: float = maxf(1.0, size.x - value_wide - PAD * 2.0 - (8.0 if not pair_value.is_empty() else 0.0))
 	var name_wide: float = minf(room, font.get_string_size(pair_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-	draw_string(font, Vector2(PAD, base), pair_name, HORIZONTAL_ALIGNMENT_LEFT, room, px, UiPalette.LANTERN if lit else name_colour)
+	draw_string(font, Vector2(PAD, base), pair_name, HORIZONTAL_ALIGNMENT_LEFT, room, px, HudArt.RED if lit else name_colour)
 	if pair_value.is_empty():
 		return
 	var value_at: float = size.x - PAD - value_wide
-	draw_string(font, Vector2(value_at, base), pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiPalette.LANTERN if lit else value_colour)
+	draw_string(font, Vector2(value_at, base), pair_value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, HudArt.RED if lit else value_colour)
 	if leader:
 		var x: float = PAD + name_wide + 8.0
 		while x < value_at - 8.0:
-			draw_rect(Rect2(x, base - 3.0, 2.0, 2.0), Color(UiPalette.BONE, 0.13))
+			draw_rect(Rect2(x, base - 3.0, 2.0, 2.0), Color(HudArt.FADE, 0.34))
 			x += 8.0

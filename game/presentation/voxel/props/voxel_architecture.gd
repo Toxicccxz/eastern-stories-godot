@@ -8,6 +8,7 @@ const Market = preload("res://presentation/voxel/props/voxel_market.gd")
 const Slate = preload("res://presentation/voxel/props/voxel_slate.gd")
 const SteppedRoof = preload("res://presentation/voxel/props/voxel_stepped_roof.gd")
 const Shelter = preload("res://presentation/voxel/props/voxel_shelter.gd")
+const PaintedGate = preload("res://presentation/voxel/props/voxel_painted_gate.gd")
 var shapes: Shapes
 ## Age and use on the walls, eaves and doors (the facade keys, voxel_facade.gd).
 var facade: Facade
@@ -137,7 +138,11 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 			_arch(body,door,w,d,data)
 		else:
 			_entrance(body,door,w,d,data)
-	if data.has("frieze"):
+	if data.get("frieze") is Dictionary and data["frieze"].get("pattern")=="clouds":
+		var painted := PaintedGate.new(shapes,body,data)
+		painted.ambience = ambience
+		painted.beams(w,d,height)
+	elif data.has("frieze"):
 		_painted_beam(body,w,d,data)
 	if data.has("wall_hangings"):
 		facade.hangings(body,w,d,data,entrances,func(node: Node3D) -> void: shapes.merge(node,body))
@@ -600,6 +605,10 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 	if data.get("stepped_tiles",false):
 		var roof := SteppedRoof.new(shapes,root,facade,data)
 		roof.build(Vector2(wide,deep),height,ambience)
+		if roof.material=="court_pan":
+			if data.has("ridge_beasts"):
+				roof.procession(_beast_spec(data["ridge_beasts"]))
+			return
 		if roof.ridge_length>0.0:
 			_ridge_ornaments(root,roof.ridge_length,roof.ridge_top,0.0,data,roof.ridge_z)
 		# The long files of beasts on court roofs follow the actual steps.
@@ -1049,6 +1058,9 @@ func _skirt(body: Node3D, w: float, d: float, at: float, data: Dictionary) -> vo
 	var glaze: String = "" if not roof_color.contains(":") else ":"+roof_color.get_slice(":",1)
 	var timber: String = data.get("timber","79533d")
 	var depth: float = float(data.get("skirt_depth",0.85))
+	if data.get("stepped_tiles",false) and data.get("roof_tiles","")=="court_pan":
+		SteppedRoof.new(shapes,body,facade,data).build(Vector2(w,d)+Vector2.ONE*depth*2,at,ambience,true)
+		return
 	if data.get("stepped_tiles",false) and glaze==":gloss":
 		glaze = Shapes.GLAZED_CLAY
 	if data.get("roof_tiles","")=="swept_slate":
@@ -1166,7 +1178,10 @@ func _entrance(body: Node3D, door: Vector3, w: float, d: float, data: Dictionary
 	if data.has("gate"):
 		_gate_leaves(front,data)
 	if data.has("signboard"):
-		_signboard(front,data["signboard"],String(data.get("porch","tiled")))
+		var mount := front
+		if data.get("roof_tiles","")=="court_pan":
+			mount = _node(Vector3(0,0,0.60),front)
+		_signboard(mount,data["signboard"],String(data.get("porch","tiled")))
 	if data.has("hanging_flag"):
 		_hanging_flag(front,data["hanging_flag"])
 	if data.get("doorway","")=="shut":
@@ -1288,7 +1303,10 @@ func _gate_leaves(front: Node3D, data: Dictionary, inward: bool = false) -> void
 			for col: int in maxi(3,roundi(span/0.32)):
 				shapes.box(hinge,Vector3(-side*(0.2+col*0.28),0.45+row*0.42,0.06),Vector3(0.07,0.07,0.04),"d6b25a")
 		shapes.box(hinge,Vector3(-side*(span-0.16),1.2,0.07),Vector3(0.14,0.14,0.05),"b89548")
-	shapes.box(front,Vector3(0,0.09,-0.05),Vector3(half*2.0-0.4,0.18,0.16),String(data.get("sill","5c4433")))
+	if data.get("roof_tiles","")=="court_pan":
+		PaintedGate.new(shapes,front,data).threshold(half)
+	else:
+		shapes.box(front,Vector3(0,0.09,-0.05),Vector3(half*2.0-0.4,0.18,0.16),String(data.get("sill","5c4433")))
 
 ## 招牌/匾: a lacquered board over the doorway with the shop's name (`signboard`: {"text",
 ## "board", "letters" (a ":glow" colour reads as gilt), "frame", "width", "height", "y"}).

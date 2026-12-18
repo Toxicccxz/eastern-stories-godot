@@ -63,9 +63,14 @@ var bellicosity_text: StatCell
 var exercise_amount: SpinBox
 var exercise_button: Button
 var exercise_run_button: Button
-## 练到 N 再停 (前两小时 A): the max_force a 连续打坐 runs on to; the id is the number, 0 不限.
+## 练到 N 再停 (前两小时 A): the max_force a 连续打坐 runs on to; the id is the number, 0 不限 (with
+## 快结算: on to the bottleneck). 连续冥思 and 连续修行 have theirs with 快结算 (DECISIONS「快结算」).
 var exercise_target: OptionButton
-const EXERCISE_TARGETS: Array[int] = [0, 10, 25, 50, 100]
+var meditate_target: OptionButton
+var respirate_target: OptionButton
+## 快结算: the runs of this section watched step by step, as before (跟着练).
+var watch_toggle: CheckButton
+const EXERCISE_TARGETS: Array[int] = [0, 10, 25, 50, 100, 200, 300, 500]
 var enforce_amount: SpinBox
 var enforce_button: Button
 var mana_text: StatCell
@@ -290,7 +295,7 @@ func _init() -> void:
 
 func _headings() -> void:
 	Scroll.heading(_looks_title, 39)
-	Scroll.heading(card_title, 37)
+	Scroll.lettering(card_title, Scroll.PEN, GameTheme.PIXEL_SIZE if MessageGrammar.shows_chinese() else GameTheme.BODY_SIZE)
 
 
 ## 修炼: the 打坐, 加力, 冥思 and 修行 rows, on the 内力上限 card.
@@ -322,15 +327,18 @@ func _build_cultivation(parent: Container) -> void:
 	# TRANSLATORS: the 武学 page's button that does 打坐 again and again until something stops it (DECISIONS「连续修炼」).
 	exercise_run_button = _button(exercise, "ExerciseRunButton", "连续打坐")
 	exercise_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.EXERCISE))
-	exercise_target = OptionButton.new()
-	exercise_target.name = "ExerciseTarget"
-	exercise_target.custom_minimum_size = Vector2(120, 40)
-	# TRANSLATORS: the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
-	exercise_target.tooltip_text = "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
-	for target: int in EXERCISE_TARGETS:
-		exercise_target.add_item("", target)
-	_label_exercise_targets()
-	exercise.add_child(exercise_target)
+	exercise_target = _target_box(exercise, "Exercise")
+	# TRANSLATORS: native (DECISIONS「快结算」): a switch under 打坐: the runs of 打坐, 冥思 and 修行 are shown step by step instead of settled at once.
+	watch_toggle = CheckButton.new()
+	watch_toggle.name = "Watch"
+	watch_toggle.text = "跟着练"
+	# TRANSLATORS: the hover of the 跟着练 switch.
+	watch_toggle.tooltip_text = "一遍一遍看着练，想停随时停。花费和规则都一样，没有额外好处。"
+	watch_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	watch_toggle.toggled.connect(func(_on: bool) -> void: _label_exercise_targets())
+	cultivation.add_child(watch_toggle)
+	for state_colour: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		watch_toggle.add_theme_color_override(state_colour, Scroll.PEN)
 	var enforce_title: Label = _label("EnforceTitle")
 	enforce_title.text = "加力"
 	Scroll.lettering(enforce_title, UiPalette.LACQUER)
@@ -360,6 +368,7 @@ func _build_cultivation(parent: Container) -> void:
 	# TRANSLATORS: the 武学 page's button that does 冥思 again and again until something stops it.
 	meditate_run_button = _button(meditate_amount.get_parent(), "MeditateRunButton", "连续冥思")
 	meditate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.MEDITATE))
+	meditate_target = _target_box(meditate_amount.get_parent(), "Meditate")
 	var respirate_title: Label = _label("RespirateTitle")
 	respirate_title.text = "修行"
 	Scroll.lettering(respirate_title, UiPalette.LACQUER)
@@ -374,14 +383,37 @@ func _build_cultivation(parent: Container) -> void:
 	# TRANSLATORS: the 武学 page's button that does 修行 again and again until something stops it.
 	respirate_run_button = _button(respirate_amount.get_parent(), "RespirateRunButton", "连续修行")
 	respirate_run_button.pressed.connect(_cultivate.bind(TrainingRun.Kind.RESPIRATE))
+	respirate_target = _target_box(respirate_amount.get_parent(), "Respirate")
+	_label_exercise_targets()
 	for spin: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
 		Scroll.number(spin)
-	Scroll.button(exercise_target)
-	exercise_target.add_theme_constant_override("modulate_arrow", 1)
+	for target: OptionButton in _target_boxes():
+		Scroll.button(target)
+		target.add_theme_constant_override("modulate_arrow", 1)
 	for single: Button in [exercise_button, meditate_button, respirate_button]:
 		Scroll.button(single, UiPalette.LACQUER)
 	for repeated: Button in [exercise_run_button, meditate_run_button, respirate_run_button]:
 		Scroll.button(repeated, Scroll.JADE)
+
+
+## How far a run of `kind` goes: 不限 and the 练到 N beside its 连续 button.
+func _target_box(parent: Node, kind: String) -> OptionButton:
+	var box := OptionButton.new()
+	box.name = kind + "Target"
+	box.custom_minimum_size = Vector2(120, 40)
+	for target: int in EXERCISE_TARGETS:
+		box.add_item("", target)
+	parent.add_child(box)
+	return box
+
+
+func _target_boxes() -> Array[OptionButton]:
+	return [exercise_target, meditate_target, respirate_target]
+
+
+## The runs go to their goal at once (快结算), not watched.
+func _settles() -> bool:
+	return GameContent.catalog().pacing().training_settle and not watch_toggle.button_pressed
 
 
 func configure(session: WorldSessionController) -> void:
@@ -406,7 +438,7 @@ func _notification(what: int) -> void:
 		if _viewport != null and _viewport.gui_focus_changed.is_connected(_on_focus_changed):
 			_viewport.gui_focus_changed.disconnect(_on_focus_changed)
 		_viewport = null
-	elif what == NOTIFICATION_TRANSLATION_CHANGED and exercise_target != null:
+	elif what == NOTIFICATION_TRANSLATION_CHANGED and respirate_target != null:
 		_label_exercise_targets()
 		_headings()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and chart_view != null and not is_visible_in_tree():
@@ -420,10 +452,17 @@ func _notification(what: int) -> void:
 
 
 func _label_exercise_targets() -> void:
-	for index: int in exercise_target.item_count:
-		var target: int = exercise_target.get_item_id(index)
-		# TRANSLATORS: 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
-		exercise_target.set_item_text(index, tr("不限") if target == 0 else tr("练到 {target}").format({"target": target}))
+	var settles: bool = _settles()
+	# TRANSLATORS: a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
+	var open_end: String = tr("到瓶颈") if settles else tr("不限")
+	for box: OptionButton in _target_boxes():
+		if box == exercise_target:
+			# TRANSLATORS: the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
+			box.tooltip_text = "" if settles else "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
+		for index: int in box.item_count:
+			var target: int = box.get_item_id(index)
+			# TRANSLATORS: 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
+			box.set_item_text(index, open_end if target == 0 else tr("练到 {target}").format({"target": target}))
 
 
 ## Fills the page from the current state, in the shown language.
@@ -488,7 +527,19 @@ func refresh() -> void:
 		button.disabled = running
 	for amount: SpinBox in [exercise_amount, enforce_amount, meditate_amount, respirate_amount]:
 		amount.editable = not running
-	exercise_target.disabled = running
+	var maxima: Array[int] = [state.recovery.inner_force.maximum, state.recovery.mana.maximum, state.recovery.atman.maximum]
+	for which: int in _target_boxes().size():
+		var box: OptionButton = _target_boxes()[which]
+		box.disabled = running
+		# 快结算: what is reached already is no target any more.
+		for index: int in box.item_count:
+			box.set_item_disabled(index, GameContent.catalog().pacing().training_settle and box.get_item_id(index) > 0 and box.get_item_id(index) <= maxima[which])
+		if box.selected > 0 and box.is_item_disabled(box.selected):
+			box.select(0)
+	watch_toggle.visible = GameContent.catalog().pacing().training_settle
+	watch_toggle.disabled = running
+	meditate_target.visible = watch_toggle.visible
+	respirate_target.visible = watch_toggle.visible
 	rest_button.visible = WorldSessionController.rest_offered() and not RestRules.rested(state)
 	var refused: String = _session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
@@ -1262,15 +1313,18 @@ func _cultivate(kind: TrainingRun.Kind) -> void:
 	_to_cultivation()
 	var rows: Dictionary[TrainingRun.Kind, Array] = {
 		# TRANSLATORS: a continuous 打坐 / 冥思 / 修行 under way.
-		TrainingRun.Kind.EXERCISE: [exercise_amount, exercise_run_button, "连续打坐"],
-		TrainingRun.Kind.MEDITATE: [meditate_amount, meditate_run_button, "连续冥思"],
-		TrainingRun.Kind.RESPIRATE: [respirate_amount, respirate_run_button, "连续修行"],
+		TrainingRun.Kind.EXERCISE: [exercise_amount, exercise_run_button, "连续打坐", exercise_target],
+		TrainingRun.Kind.MEDITATE: [meditate_amount, meditate_run_button, "连续冥思", meditate_target],
+		TrainingRun.Kind.RESPIRATE: [respirate_amount, respirate_run_button, "连续修行", respirate_target],
 	}
 	var row: Array = rows[kind]
 	var amount: SpinBox = row[0]
 	var run: PlayerTrainingRun = PlayerTrainingRun.cultivate(_session, kind, int(amount.value))
-	if kind == TrainingRun.Kind.EXERCISE:
-		run.training.target_maximum = exercise_target.get_selected_id()
+	if watch_toggle.button_pressed:
+		run.settles = false
+	var goal: OptionButton = row[3]
+	if goal.visible:
+		run.training.target_maximum = goal.get_selected_id()
 	_start_run(run, tr(row[2]), row[1], amount.get_parent() as Control)
 
 

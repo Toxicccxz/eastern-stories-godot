@@ -34,6 +34,7 @@ func _phases() -> void:
 	check(BattleVersusCard.seal_scale(BattleVersusCard.STRIKE) == BattleVersusCard.SEAL_FROM and BattleVersusCard.seal_scale(BattleVersusCard.SETTLE) == 1.0, "the seal struck in from large")
 	check(BattleVersusCard.seal_flight(BattleVersusCard.OUT) == 0.0 and BattleVersusCard.seal_flight(1.0) == 1.0 and BattleVersusCard.seal_flight(0.5) == 0.0, "the seal flies to the title only as the bands draw back")
 	var font: Font = GameTheme.pixel_font()
+	check(BattleVersusCard._name_size(font, "封螺", 84) == 36 and BattleVersusCard._name_size(font, "封螺 ×3", 84) == 18, "the opening uses the smaller pixel size to keep a longer caption whole")
 	var long: String = "稳赢：他远不是你的对手。你有兵刃在手，他赤手空拳。"
 	var first: float = font.get_string_size("稳赢：他远不是你的对手。", HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	check(BattleVersusCard.whole_sentences(font, long, 18, 4000.0) == long and BattleVersusCard.whole_sentences(font, long, 18, first + 30.0) == "稳赢：他远不是你的对手。", "a forecast too long for the band is cut at a sentence's end, never in the middle")

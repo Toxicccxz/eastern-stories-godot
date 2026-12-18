@@ -41,7 +41,7 @@ func _init(into: Shapes, holder: Node3D, front: Facade, look: Dictionary) -> voi
 	clay = shapes.color(tint)
 	glaze = Shapes.GLAZED_CLAY if tint.ends_with(":gloss") else ""
 	material = data.get("roof_tiles","")
-	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan"]
+	glazed_pans = material in ["double_glaze","glazed_pan","eagle_pan","dragon_pan","court_pan"]
 	timber = data.get("timber","79533d")
 	rim = clay.darkened(0.30).to_html(false)+glaze
 	cap = clay.lightened(0.28).to_html(false)+glaze
@@ -81,6 +81,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	var straw := material=="thatch"
 	var iron := material=="iron_sheet"
 	var felt := material=="felt"
+	var court := material=="court_pan"
 	var dragon_toe := Vector3.ZERO
 	var split := plates and data.has("slates")
 	var bundles: Array = data.get("straw",[]) if straw else data.get("slates",[])
@@ -100,13 +101,13 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 	elif form=="hip" or pyramid:
 		hip = rows
 	elif form=="xieshan":
-		hip = maxi(1,roundi(rows*0.42))
+		hip = maxi(1,roundi(rows*(0.55 if court else 0.42)))
 	var cols := depth if pyramid else maxi(2*hip+1,roundi(span.x/COURSE))
 	var dx := span.x/cols
 	var dz := span.y/depth
 	var seed := Shapes.place_seed(roundi(root.global_position.x*8),roundi(h*8),roundi(root.global_position.z*8))
 	var cover_tile := clay.lightened(0.20 if material=="swept_slate" else 0.225).to_html(false)+glaze
-	var reach := hip if pent else rows
+	var reach := rows if court else (hip if pent else rows)
 	var tiled := not boards and not plates and not straw
 	var trim: bool = data.get("eave_tiles",false)
 	var wall: String = data.get("gable",timber)
@@ -128,6 +129,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 			var edge := 1.0-float(course)/(hip-1 if pent else run-1)
 			var tip := pow(maxf(0.0,1.0-float(maxi(side,row))/reach),3.0)
 			var profile := 1.0-edge if straw or split else _profile(edge)
+			if court:
+				profile = pow(1.0-edge,1.80 if not pent else 1.25)
 			var level := snappedf(slope*profile+curl*tip,STEP)
 			var p := Vector3(x,h+level+0.17,z)
 			var mark := Shapes.place_seed(i,j,seed)
@@ -165,9 +168,13 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				shapes.box(root,p+Vector3.UP*0.058,Vector3(dx,0.12,dz),rim)
 				shapes.box(root,p+Vector3.UP*0.162,Vector3(dx*0.67,0.097,dz),cap)
 				# The first step already carries a corner beast or a raised tip.
-				if shoulder and course>0 and x>0.0 and z<0.0:
+				if court and not pent and x>0 and z<0 and row<rows-1:
+					# The file starts at the toe and climbs the stepped bevel,
+					# leaving the very top step for the ridge-end casting.
 					shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
-				if glazed_pans and course>0 and course%3==1:
+				elif not court and shoulder and course>0 and x>0.0 and z<0.0:
+					shoulder_tiles.append(Vector3(x,p.y+0.21,-z))
+				if glazed_pans and not court and course>0 and course%3==1:
 					shapes.box(root,p+Vector3.UP*0.22,Vector3(dx*0.51,0.055,dz*0.51),data.get("bell","be9150"))
 				if material=="iron_pan" and course%3==1:
 					# Strap down the caps where the ridge turns into the wind.
@@ -178,7 +185,7 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 						dragon_toe = Vector3(absf(x),p.y+0.21,absf(z))
 					else:
 						_corner(p,Vector3(signf(x),0,signf(z)),data["corner_beasts"])
-				elif shoulder and course==0:
+				elif shoulder and course==0 and (not court or pent):
 					var toe := p+Vector3(signf(x)*0.13,0.24,signf(z)*0.13)
 					shapes.box(root,toe,Vector3(0.29,0.20,0.29),rim)
 					shapes.box(root,toe+Vector3.UP*0.14,Vector3(0.21,0.12,0.21),cap)
@@ -189,6 +196,20 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 				var welt := p+Vector3.UP*0.037
 				shapes.box(root,welt,length+along*0.17+Vector3.UP*0.086,rim)
 				shapes.box(root,welt+along*0.026+Vector3.UP*0.046,length+along*0.093+Vector3.UP*0.069,color if mark%7<2 else cover_tile)
+			elif court:
+				# Deep ochre pans. A line of lighter whole cylinders sits on
+				# each joint, flashing at the mouth where the water runs off.
+				var fall := Vector3.RIGHT*signf(x) if flank else Vector3.BACK*facing
+				var width := Vector3.BACK*dz if flank else Vector3.RIGHT*dx
+				var length := fall.abs()*(dx if flank else dz)
+				var seam := p+fall*0.028
+				shapes.box(root,seam+Vector3.UP*0.034,width*0.53+length+Vector3.UP*0.088,color)
+				var crown := color if mark%11<2 else cover_tile
+				shapes.box(root,seam+Vector3.UP*0.103,width*0.29+length*0.91+Vector3.UP*0.077,crown)
+				if course==0:
+					var mouth := seam+fall*(dx if flank else dz)*0.54
+					shapes.box(root,mouth,width*0.54+fall.abs()*0.092+Vector3.UP*0.19,cap)
+					shapes.box(root,mouth+fall*0.053,width*0.23+fall.abs()*0.045+Vector3.UP*0.085,rim)
 			elif glazed_pans:
 				# A short convex cap over each pan seam, projecting just
 				# beyond the lap. Keep chips in the runs of reflected sky.
@@ -253,6 +274,8 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		return
 	shapes.box(root,Vector3(0,seat+0.09,ridge_z),Vector3(ridge_length,0.20,0.43),rim)
 	ridge_top = seat+0.32
+	if court:
+		_crest()
 	var caps := maxi(1,roundi(ridge_length/0.48))
 	var width := ridge_length/caps
 	for i: int in caps:
@@ -273,6 +296,46 @@ func _courses(span: Vector2, h: float, air: VoxelAmbience, pent: bool, inset: fl
 		_ridge_castings()
 	elif material=="iron_pan" and ridge_length>1.5:
 		_iron_saddles()
+
+
+## A low wall of glazed relief tiles between the two fish jaws. Leave
+## small gaps in the gold leaf rather than interrupt the ridge bar.
+func _crest() -> void:
+	var n := maxi(1,roundi(ridge_length/0.56))
+	var width := ridge_length/n
+	var land := Vector3(0,ridge_top+0.029,ridge_z)
+	shapes.box(root,land,Vector3(ridge_length,0.38,0.38),rim)
+	for i: int in n:
+		var p := land+Vector3.RIGHT*((i+0.5)*width-ridge_length*0.5)
+		shapes.box(root,p,Vector3(width-0.04,0.23,0.427),_tile(Shapes.place_seed(i,0),p))
+		if i%2==1:
+			shapes.box(root,p,Vector3(0.14,0.14,0.47),cap)
+	shapes.box(root,land+Vector3.UP*0.183,Vector3(ridge_length,0.084,0.49),cap)
+	ridge_top += 0.34
+
+
+## Keep all four files on their own hip caps, including the birds
+## standing at the outer corners. Turn the heads with the bevel.
+func procession(info: Dictionary) -> void:
+	var n := mini(shoulder_tiles.size(),int(info.get("count",5)))
+	var hide := String(info.get("color","bf8631"))
+	for sign_x: float in [-1.0,1.0]:
+		for sign_z: float in [-1.0,1.0]:
+			for i: int in n:
+				var step := floori(i*shoulder_tiles.size()/float(n))
+				var p := shoulder_tiles[step]*Vector3(sign_x,1,sign_z)
+				var out := Vector3(sign_x,0,sign_z)
+				if step>0 and is_equal_approx(shoulder_tiles[step].x,shoulder_tiles[step-1].x):
+					out.x = 0.0
+				var high := 0.37 if i==0 else (0.24 if i%2 else 0.29)
+				shapes.box(root,p+Vector3.UP*0.063,Vector3(0.22,0.14,0.24),hide)
+				shapes.box(root,p+out*0.074+Vector3.UP*(high*0.5+0.061),Vector3(0.14,high-0.1,0.132),hide)
+				shapes.box(root,p+out*0.107+Vector3.UP*high,Vector3(0.154,0.11,0.162),cap)
+				if i%2==0:
+					shapes.box(root,p-out*0.131+Vector3.UP*0.163,Vector3(0.078,0.18,0.08),cap)
+				if i==0:
+					shapes.box(root,p+out*0.21+Vector3.UP*high,Vector3(0.146,0.065,0.131),rim)
+					shapes.box(root,p-out*0.166+Vector3.UP*0.32,Vector3(0.116,0.166,0.105),hide)
 
 
 ## Flat black iron sheets over a dark bed. The fold and the rivets catch

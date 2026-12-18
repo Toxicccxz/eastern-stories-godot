@@ -139,6 +139,8 @@ var _fight_end_told: bool = false
 var _fight_picture_still: bool = false
 ## The battle panel's hold on a finished fight's last lines (BattlePresentationController.END_HOLD).
 const BATTLE_END_HOLD: StringName = &"battle_end"
+## What the rooms' resets a settled run left due may take of a frame (microseconds).
+const RESETS_A_FRAME_USEC: int = 4000
 ## Real seconds this character has been played, menus included (not the pause).
 var _played_seconds: float = 0.0
 ## The time of day (DECISIONS「昼夜」), going on with the world clock; saved as day_seconds.
@@ -307,6 +309,8 @@ func _process(delta: float) -> void:
 	_played_seconds += delta
 	if _rest.active():
 		_judge_rest(_rest_interruption(), 0.0)
+	if _settled.rooms_due() > 0 and npc_world_time_allowed():
+		_settled.drain(RESETS_A_FRAME_USEC)
 	if presentation_frozen():
 		_sync_ghost_sight()
 		advance_journal(delta)
@@ -316,6 +320,8 @@ func _process(delta: float) -> void:
 		if _rest.active():
 			_rest.rebase(_player.state)
 		return
+	# The world runs on: what a settled run still owes it goes by first.
+	settle_debts()
 	# Inspect before combat advances: a combat-ending frame is not world time.
 	var world_delta: float = _world_delta(delta)
 	# 歇到回满: the player's own time runs with the world's while they rest.
@@ -511,6 +517,8 @@ var _rest_map: StringName = &""
 ## do not hold the world while it lasts; nothing is said (the run tells it). Empty otherwise.
 var _rest_lifts: Array[StringName] = []
 var _rest_quiet: bool = false
+## 快结算: a run's quiet rests settled at once, and the time the world around them still owes.
+var _settled: WorldSettledRest = WorldSettledRest.new(self)
 
 
 func resting() -> bool:
@@ -534,7 +542,7 @@ func rest_refusal() -> String:
 	if not _initialized or _player == null or _player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or _transitioning or _scene_held or _life_flow.is_active():
 		return RestLines.refusal(RestRules.Outcome.SCENE)
 	var fighting: bool = _combat_encounter_coordinator == null or _combat_encounter_coordinator.has_active_encounter()
-	return RestLines.refusal(RestRules.refusal(_player.state, fighting))
+	return RestLines.refusal(RestRules.refusal(_player.state, fighting, school_feeds()))
 
 
 ## The player sits down to rest (the 请教 and 武学 pages' 歇到回满): "" when they do, else why not.
@@ -549,7 +557,7 @@ func begin_rest(for_training: bool = false, lifted: Array[StringName] = []) -> S
 	if not refused.is_empty():
 		return refused
 	var pacing: PacingDefinition = GameContent.catalog().pacing()
-	_rest.begin(_player.state, pacing.rest_world_scale, pacing.rest_limit_seconds)
+	_rest.begin(_player.state, pacing.rest_world_scale, pacing.rest_limit_seconds, school_feeds())
 	var map: WorldMapController = active_map() as WorldMapController
 	_rest_map = &"" if map == null else map.map_id()
 	_rest_quiet = for_training
@@ -560,6 +568,113 @@ func begin_rest(for_training: bool = false, lifted: Array[StringName] = []) -> S
 	if not _rest_quiet:
 		_rest_line(RestLines.begin_line(timed_errand_running()))
 	return ""
+
+
+## 师门管茶饭 (native; DECISIONS「师门管茶饭」; pacing school_board): in the player's room stands
+## their own master, or one who teaches for their family: resting there uses up no food or water.
+func school_feeds() -> bool:
+	var map: WorldMapController = active_map() as WorldMapController
+	if not GameContent.catalog().pacing().school_board or map == null or _player == null or _player.state == null:
+		return false
+	var family_id: StringName = _player.state.family.family_id
+	for npc: NpcRuntimeState in map.npcs.residents:
+		if not npc.exists_in_map or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or not map.npc_life.player_shares_zone(npc):
+			continue
+		var teaching: NpcTeaching = npc.definition().teaching()
+		if teaching != null and (PlayerKillerReward.is_own_master(_player.state, npc.definition()) or (not family_id.is_empty() and teaching.family_id == family_id)):
+			return true
+	return false
+
+
+## The player resting now eats and drinks where they are (school_feeds() as the rest began).
+func rest_fed() -> bool:
+	return _rest.fed()
+
+
+## 快结算 (DECISIONS「快结算」): the rest under way is run to its end at once, where the place is
+## quiet (WorldSettledRest.quiet()): the player's beats one by one, the clock with them; the world
+## around is owed the time (settle_debts()). `keeps`: who stays where they stand as it goes by (the
+## run's teacher). False: not quiet (any more), the rest goes on in the world.
+func settle_rest(keeps: StringName = &"") -> bool:
+	if not resting_for_training() or not _settled.quiet():
+		return false
+	_settled.keeps = keeps
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	var beat: float = pacing.heart_beat_seconds
+	while _rest.active():
+		advance_player_recovery(beat)
+		advance_player_timed_applies(beat)
+		advance_quest_time(beat)
+		_away.advance(beat)
+		var began: DayPhaseDefinition = _day.advance(beat, pacing.day_length_minutes)
+		_settled.owed += beat
+		_advance_player_resets(beat)
+		if began != null:
+			# Marks lapse, people come and go at their hour: someone may be about now.
+			_phase_turned()
+			_settled.phase_turned = true
+		_judge_rest(_rest_interruption(), beat)
+		if began != null and _rest.active() and not _settled.quiet():
+			return false
+	return true
+
+
+## The time settled rests owe the world around the player goes by now: before the world runs on,
+## or is saved. `whole`: the rooms' resets too, all of them (a save); otherwise a few a frame.
+func settle_debts(whole: bool = false) -> void:
+	_settled.pay()
+	# The player saves with the game paused: what came due is done all the same.
+	if whole and _initialized and not _restore_candidate_staged and not _transitioning and (_combat_encounter_coordinator == null or not _combat_encounter_coordinator.has_active_encounter()):
+		_settled.drain(-1)
+
+
+func settled_rest() -> WorldSettledRest:
+	return _settled
+
+
+## `seconds` a settled run rested go by around the player (WorldSettledRest.pay()), as
+## pass_game_time() lets a stretch go by but for what settle_rest() ran itself. `phase_turned`: a
+## phase of the day began among them.
+func settled_time_passed(seconds: float, phase_turned: bool, keeps: StringName) -> void:
+	var pacing: PacingDefinition = GameContent.catalog().pacing()
+	if phase_turned and _day.phase() != null:
+		day_phase_began.emit(_day.phase())
+	if pacing.sky_weather:
+		_sky.advance(seconds, pacing.day_length_minutes, sky_random_source())
+	if _hidden_passages != null:
+		_hidden_passages.advance(seconds)
+	if _room_resets != null:
+		_settled.add_rooms(_room_resets.advance(seconds))
+	_catch_up_own_map(seconds, keeps)
+
+
+## The player's own map as one they come back to after `seconds`: up to the catch-up limit beat by
+## beat, the rest settled; its idle folk where the hour puts them. `keeps` stays where they stand.
+func _catch_up_own_map(seconds: float, keeps: StringName = &"") -> void:
+	var map: WorldMapController = active_map() as WorldMapController
+	if map == null:
+		return
+	var limit: int = GameContent.catalog().pacing().away_catch_up_limit_seconds
+	var owed: int = _away.owed_ms(map.map_id())
+	_away.stamp(map.map_id())
+	var seed: int = _away_seed(map.map_id(), owed)
+	_catch_up_revive_random = GodotCombatRandomSource.new(hash([seed, "revive"]), true)
+	map.npc_life.kept_id = keeps
+	map.npc_life.catch_up(seconds if limit <= 0 else minf(seconds, float(limit)), seed)
+	map.npc_life.kept_id = &""
+	_catch_up_revive_random = null
+	# NPC 活起来 D (DECISIONS「夜里冷清」): hours went by, as for one who comes back.
+	map.npc_idle.judge_night()
+	if limit > 0 and seconds > float(limit):
+		map.npc_life.settle()
+
+
+## The maps within two passages of `map_id` (_door_neighbours()).
+func neighbouring_maps(map_id: StringName) -> Array[WorldMapController]:
+	var maps: Array[WorldMapController] = []
+	for neighbour_id: StringName in _door_neighbours(map_id):
+		maps.append(world_map_of(neighbour_id))
+	return maps
 
 
 ## A timed errand runs (朱鸿雪's task with its time left; TrainingRun.rest_held_back()): resting
@@ -970,20 +1085,7 @@ func pass_game_time(game_seconds: int) -> bool:
 	advance_hidden_passages(real_seconds)
 	advance_room_hazards(real_seconds)
 	advance_room_resets(real_seconds)
-	var map: WorldMapController = active_map() as WorldMapController
-	if map != null:
-		# The player's own map as one they come back to: up to the catch-up limit beat by beat.
-		var limit: int = pacing.away_catch_up_limit_seconds
-		var owed: int = _away.owed_ms(map.map_id())
-		_away.stamp(map.map_id())
-		var seed: int = _away_seed(map.map_id(), owed)
-		_catch_up_revive_random = GodotCombatRandomSource.new(hash([seed, "revive"]), true)
-		map.npc_life.catch_up(real_seconds if limit <= 0 else minf(real_seconds, float(limit)), seed)
-		_catch_up_revive_random = null
-		# NPC 活起来 D (DECISIONS「夜里冷清」): hours went by, as for one who comes back.
-		map.npc_idle.judge_night()
-		if limit > 0 and real_seconds > float(limit):
-			map.npc_life.settle()
+	_catch_up_own_map(real_seconds)
 	return true
 
 
@@ -1231,8 +1333,14 @@ func advance_room_resets(delta: float) -> void:
 	if _room_resets != null and npc_world_time_allowed():
 		for room: String in _room_resets.advance(delta):
 			reset_room(room)
-	if _player_resets != null and npc_world_time_allowed() and _player != null:
-		for _due: String in _player_resets.advance(delta):
+	if npc_world_time_allowed():
+		_advance_player_resets(delta)
+
+
+## obj/user.c reset() of the player's own, each at its own time.
+func _advance_player_resets(seconds: float) -> void:
+	if _player_resets != null and _player != null:
+		for _due: String in _player_resets.advance(seconds):
 			PlayerObjectReset.apply(_player.state)
 
 
@@ -1335,7 +1443,7 @@ func advance_player_recovery(delta: float, busy_only: bool = false) -> PlayerRec
 		frozen.outcome = PlayerRecoveryCadenceResult.Outcome.FROZEN
 		return frozen
 	grow_player_up()
-	var result: PlayerRecoveryCadenceResult = _player_recovery_cadence.advance(delta, _player.state, _player.busy, true, busy_only)
+	var result: PlayerRecoveryCadenceResult = _player_recovery_cadence.advance(delta, _player.state, _player.busy, true, busy_only, _rest.fed())
 	if not result.lines.is_empty() and shared_ui() != null:
 		shared_ui().append_colored_lines(result.lines)
 	# char.c heart_beat(): below zero after a condition (蛇毒), the player falls or dies.

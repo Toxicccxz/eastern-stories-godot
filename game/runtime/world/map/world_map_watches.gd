@@ -98,6 +98,19 @@ func tick(delta: float) -> void:
 		body.set_alert_mark(true, LOOKING)
 
 
+## Somebody here keeps a watch now that would put the player out, seen: its hour, and nothing on
+## the player that lets them by.
+func keeping() -> bool:
+	for npc: NpcRuntimeState in _map.npcs.residents:
+		var watch: NpcWatch = npc.definition().dealings().watch
+		if (
+			watch != null and npc.exists_in_map and npc.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+			and _holds(watch.when, true) and not _holds(watch.unless, false)
+		):
+			return true
+	return false
+
+
 ## Whether the watcher sees the player now (its cone and reach, the light on the player, walls
 ## and cover between them); with pacing's stealth off any player within its radius.
 func sees(npc: NpcRuntimeState, body: WorldCharacterBody2D, watch: NpcWatch) -> bool:

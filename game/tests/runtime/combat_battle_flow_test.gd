@@ -229,7 +229,7 @@ func _strategies() -> void:
 	_check(tactic.pick(moves) == Beats.HEAVY_FIST, "抢攻 prefers the heavy")
 	tactic.strategy = CombatStance.Value.EVADE
 	tactic.opponent_tag = CombatMoveTags.QUICK
-	_check(tactic.pick(moves) == Beats.FEINT_FIST, "游斗 counters a known quick")
+	_check(tactic.pick(moves) == Beats.FEINT_FIST, "应变 counters a known quick")
 	var thrown: Array[CombatActionDefinition] = [CombatActionDefinition.new(&"throw", 0, 0, &"", &"", "", "", CombatPostActionIds.THROW_WEAPON)]
 	_check(tactic.pick(thrown).is_empty(), "do not consume the player's throwing weapons")
 

@@ -16,6 +16,7 @@ const PAD: float = 6.0
 ## The least gap between two lines of words in one row.
 const LABEL_GAP: float = 10.0
 const SEALED: Array[String] = ["chain", "quest", "defeat", "book"]
+const Folio := preload("res://ui/world/character_folio.gd")
 
 ## Oldest first: {"kind": String, "text": String}.
 var deeds: Array[Dictionary] = []
@@ -43,6 +44,7 @@ func _init() -> void:
 	more = Label.new()
 	more.name = "More"
 	more.theme_type_variation = &"MutedLabel"
+	more.add_theme_color_override("font_color", UiPalette.INK_SOFT)
 	more.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	more.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	more.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -77,10 +79,8 @@ func show_deeds(lines: Array[Dictionary], all_given: int) -> void:
 		cell.clip_text = true
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.show_stat(String(deeds[index]["text"]), String(deeds[index]["text"]))
-		if index < deeds.size() - 1:
-			cell.add_theme_color_override("font_color", UiPalette.MUTED)
-		else:
-			cell.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT)
+		cell.add_theme_color_override("font_color", HudArt.PEN if index < deeds.size() - 1 else HudArt.RED)
+		cell.draw.connect(Folio.focus.bind(cell))
 		add_child(cell)
 		cells.append(cell)
 	_place()
@@ -216,7 +216,7 @@ func _draw() -> void:
 	if size.x <= 0.0:
 		return
 	var y: float = size.y * 0.5
-	var ink := Color(UiPalette.BONE, 0.55)
+	var ink := Color(HudArt.JADE, 0.7)
 	var from: float = _lead() - 6.0
 	var first: int = deeds.size() - shown
 	var last: float = mark_at(deeds.size() - 1).x if not deeds.is_empty() else from
@@ -228,7 +228,7 @@ func _draw() -> void:
 		x += 6.0
 	x = last + 14.0
 	while x < size.x - PAD:
-		draw_rect(Rect2(x, y - 1.0, 6.0, 2.0), Color(UiPalette.BONE, 0.22 * (1.0 - (x - last) / maxf(1.0, size.x - last))))
+		draw_rect(Rect2(x, y - 1.0, 6.0, 2.0), Color(HudArt.JADE, 0.55 * (1.0 - (x - last) / maxf(1.0, size.x - last))))
 		x += 14.0
 	for index: int in range(first, deeds.size()):
 		var came: float = clampf(struck * float(shown) - float(index - first), 0.0, 1.0)
@@ -238,7 +238,7 @@ func _draw() -> void:
 		var newest: bool = index == deeds.size() - 1
 		_draw_mark(String(deeds[index]["kind"]), at, newest, came)
 		var up: bool = (index - first) % 2 == 0
-		draw_rect(Rect2(at.x - 1.0, at.y - 16.0 if up else at.y + 10.0, 2.0, 6.0), Color(UiPalette.BONE, 0.3 * came))
+		draw_rect(Rect2(at.x - 1.0, at.y - 16.0 if up else at.y + 10.0, 2.0, 6.0), Color(HudArt.JADE, 0.5 * came))
 
 
 func _draw_mark(kind: String, at: Vector2, newest: bool, came: float) -> void:
@@ -246,13 +246,14 @@ func _draw_mark(kind: String, at: Vector2, newest: bool, came: float) -> void:
 	if SEALED.has(kind):
 		draw_seal(self, kind, at, half, came, newest)
 	elif kind == "spar" or kind == "force":
-		draw_arc(at, half * 0.8, 0.0, TAU, 20, Color(UiPalette.GOLD, came), 2.0)
+		draw_circle(at, half * 0.8, Color(HudArt.PAPER, came))
+		draw_arc(at, half * 0.8, 0.0, TAU, 20, Color(HudArt.RED if newest else HudArt.JADE, came), 2.0)
 		if kind == "force":
-			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(UiPalette.GOLD, came))
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(HudArt.RED, came))
 	else:
-		draw_circle(at, half * (0.75 if kind == "region" else 0.55), Color(UiPalette.BONE, (0.95 if newest else 0.7) * came))
+		draw_circle(at, half * (0.75 if kind == "region" else 0.55), Color(HudArt.RED if newest else HudArt.JADE, came))
 		if kind == "region":
-			draw_circle(at, half * 0.3, Color(UiPalette.EBONY, came))
+			draw_circle(at, half * 0.3, Color(HudArt.PAPER, came))
 
 
 ## A small vermilion seal for what ended something, its sign cut in it (a diamond a story seen

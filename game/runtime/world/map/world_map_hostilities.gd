@@ -480,6 +480,23 @@ func _ignored(npc: NpcRuntimeState) -> bool:
 	return JournalLog.holds(condition, _player.state, _player.temp_marks, session.player_held_item_ids(), &"" if location == null else location.zone_id, session.player_worn_item_ids(), session.day_phase_id())
 
 
+## Whether `npc` would start a fight by itself on meeting the player: one that attacks on sight, or
+## whose own temper may boil over (Berserk). Nothing is drawn.
+func may_attack(npc: NpcRuntimeState) -> bool:
+	return (
+		_player != null and not npc.definition().dealings().is_fight_deferred()
+		and (
+			npc.definition().attacks_on_sight(npc.flags(), _player.state, _parley(), _ignored(npc))
+			or (Berserk.applies_to(npc.definition()) and Berserk.can_lose_control(npc.character_state))
+		)
+	)
+
+
+## Something has already begun here: a gang's alert, or the player's own temper gone over.
+func stirred() -> bool:
+	return alert_seconds_left() > 0.0 or not pending_player_berserk.is_empty()
+
+
 ## gangster.c kill_passenger() sets attitude "aggressive", and attack.c's hatred
 ## follows whoever it fights: a toll-taker that fights the player (its aggression, a
 ## refused toll, the player's 攻击 or 切磋) attacks on sight from then on, mark or not,
