@@ -207,9 +207,101 @@ func canopy(w: float, d: float, air: VoxelAmbience) -> void:
 	s.box(root,top+Vector3.UP*0.799,Vector3(0.072,0.25,0.072),"f3d695")
 
 
+## A split ridge in two tiers, or a single tightly pitched spire. The
+## plinth of each finial and the bell hooks follow the actual tile courses.
+func stepped_canopy(w: float, d: float, air: VoxelAmbience) -> void:
+	var wing: bool = data["roof_form"]=="butterfly"
+	var span := Vector2(w,d)+Vector2.ONE*float(data.get("overhang",1.2))
+	var timber := String(data.get("timber","7d4735"))
+	var paint := String(data.get("frieze","2c585e"))
+	var gold := String(data.get("gilt","c9a564"))
+	var finial := String(data.get("finial","b0b2a8"))
+	var tint := s.color(String(data.get("roof","50626a")))
+	var lift := 0.89 if wing else 0.32
+	var rise := float(data.get("rise",1.5))
+	var h := 0.35
+	var hooks := PackedVector3Array()
+	var look: Dictionary = data.merged({"roof_form":"xieshan" if wing else "pyramid",
+		"roof_tiles":"glazed_pan" if wing else "iron_pan","eave_lift":lift,
+		"bells":false,"eave_tiles":true,"skirt_depth":0.9,"worn":0.17,
+		"worn_colors":[tint.lightened(0.29).to_html(false),tint.darkened(0.25).to_html(false)]},true)
+	var two_tiers: bool = data.get("double",false) and minf(span.x,span.y)>3.3
+	var tiles := Stepped.new(s,root,null,look)
+	tiles.cap = finial+tiles.glaze
+	var lower := h
+	if two_tiers:
+		tiles.build(span,h,air,true)
+		# Recessed drum under the upper slopes. A dark window grille
+		# runs uninterrupted over the lower roof, under the ridge beam.
+		var drum := span-Vector2.ONE*2.25
+		s.box(root,Vector3.UP*(h+0.49),Vector3(drum.x,1.03,drum.y),paint)
+		for out: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.BACK,Vector3.FORWARD]:
+			var side := Vector3(out.z,0,-out.x)
+			var length := drum.x if out.z!=0 else drum.y
+			var face := out*0.5*(drum.y if out.z!=0 else drum.x)+Vector3.UP*(h+0.84)
+			var slats := maxi(1,roundi(length/0.26))
+			for i: int in slats:
+				var at := face+side*length*((i+0.5)/slats-0.5)
+				s.box(root,at,Vector3(0.087,0.35,0.087),timber if i%3 else gold)
+		h += 1.0
+	tiles.build(span-Vector2(0.51,1.25) if two_tiers else span,h)
+	# The posts and their painted beams remain when the canopy opens.
+	var frame := root.get_parent_node_3d() if data.get("cutaway",false) else root
+	var low_rise := snappedf(lift*(0.78 if two_tiers else 1.0),Stepped.STEP)
+	for out: Vector3 in [Vector3.LEFT,Vector3.RIGHT,Vector3.BACK,Vector3.FORWARD]:
+		var side := Vector3(out.z,0,-out.x)
+		var width := w if out.z!=0 else d
+		var a := side.abs()
+		var b := out.abs()
+		var mid := out*((d if out.z!=0 else w)*0.5-0.23)
+		s.box(frame,mid-Vector3.UP*0.056,a*(width-0.29)+b*0.25+Vector3.UP*0.25,paint)
+		for i: float in [-0.19,0.08]:
+			s.box(frame,mid+Vector3.UP*i,a*(width-0.2)+b*0.28+Vector3.UP*0.041,gold)
+		var bays := maxi(2,roundi(width/1.35))
+		for i: int in bays:
+			var post := mid+side*(width-0.46)*(float(i)/bays-0.5)
+			for j: int in 3:
+				var block := post+out*(0.18+j*0.11)+Vector3.UP*(0.094+j*0.108)
+				s.box(frame,block,a*(0.26+j*0.21)+b*0.49+Vector3.UP*0.122,timber if j!=1 else paint)
+				s.box(frame,block+out*0.25,Vector3(0.095,0.091,0.095),gold)
+			var crest := post+side*((width-0.46)/bays*0.5)+out*0.137
+			s.box(frame,crest,a*0.36+b*0.042+Vector3.UP*0.055,timber)
+			s.box(frame,crest+out*0.02,Vector3(0.098,0.125,0.098),gold)
+		var corner := Vector3(side.x+out.x,0,side.z+out.z)
+		var tip := corner*Vector3(span.x,0,span.y)*0.5+Vector3.UP*(lower+low_rise)
+		hooks.append(tip-Vector3.UP*0.15)
+		# An upward run of corbels carries the weight of each corner.
+		var step := mid+side*(width*0.5-0.23)
+		for i: int in 5:
+			var at := step.lerp(tip,0.2*i)+Vector3.UP*0.043
+			s.box(root,at,Vector3(0.34,0.32,0.34),timber if i%2==0 else paint)
+		if wing:
+			for i: int in 3:
+				var spur := tip+corner*0.112*i+Vector3.UP*(0.57+0.122*i)
+				s.box(root,spur,Vector3(0.2,0.177,0.2),tiles.cap if i!=1 else gold)
+	if data.get("bells",true):
+		Chimes.hang(root,air,hooks,"bronze",1.38 if wing else 1.83,String(data.get("bell","b7884d")),paint if wing else "af3c2b")
+	if wing:
+		# A little crest with the ends curling back into the ridge.
+		for sign_x: float in [-1.0,1.0]:
+			var end := Vector3(sign_x*tiles.ridge_length*0.5,tiles.ridge_top,0)
+			for tier: int in 4:
+				var neck := end+Vector3(sign_x*(0.15 if tier==1 else -0.07*maxi(tier-1,0)),tier*0.126+0.05,0)
+				s.box(root,neck,Vector3(0.34,0.146,0.25),gold if tier==1 else tiles.cap)
+	else:
+		# A dark iron cap, with a chased collar and narrow blade.
+		var top := Vector3.UP*(h+snappedf(rise,Stepped.STEP)+0.358)
+		for i: int in 4:
+			var size := 0.72-0.13*i
+			s.box(root,top+Vector3.UP*i*0.102,Vector3(size,0.136,size),gold if i==2 else paint)
+		s.box(root,top+Vector3.UP*0.54,Vector3(0.19,0.45,0.19),finial)
+		s.box(root,top+Vector3.UP*0.64,Vector3(0.48,0.09,0.13),gold)
+		s.box(root,top+Vector3.UP*0.963,Vector3(0.094,0.47,0.094),finial)
+
+
 ## Rails are built along local x. Insetting each post by half a bay
 ## avoids doubled finials where one length ends at right angles to another.
-func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNumberGenerator) -> void:
+func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNumberGenerator, air: VoxelAmbience) -> void:
 	var pattern := String(data["carving"])
 	var seat: bool = data.get("seat",false)
 	var birds: bool = data.get("peacocks",pattern=="peacock")
@@ -224,6 +316,15 @@ func carve(length: float, h: float, depth: float, colours: Array, vary: RandomNu
 	var low := 0.51 if seat else 0.2
 	var mid := (low+high)*0.5
 	var accent := "edba6c" if not birds else "97b2af"
+	var perches: Array = data.get("perches",[])
+	if air!=null and perches.size()==2 and count>1:
+		const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+		var caps: Array[Vector3] = []
+		for fraction: float in perches:
+			var post := roundi(clampf(fraction,0.0,1.0)*(count-1))
+			caps.append(Vector3((post+0.5)*step-length*0.5,high+0.184,0))
+		if caps[0]!=caps[1]:
+			root.add_child(Magpie.new(s,air,caps[0],caps[1]))
 	s.box(root,Vector3(0,high,0),Vector3(length,0.12,0.155),colours[1])
 	s.box(root,Vector3(0,low,0),Vector3(length,0.09,0.112),colours[0])
 	if birds and step>0.4:

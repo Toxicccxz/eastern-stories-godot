@@ -2463,89 +2463,89 @@
   "waterfog.mountain": {
    "anchor": [
     121.9,
-    144.3
+    137.3
    ],
    "pins": {
     "door:snow.highway": [
      116.3,
-     244.2
+     237.2
     ],
     "door:waterfog.pavilion": [
      168.6,
-     122.8
+     115.8
     ],
     "door:waterfog.terrace": [
      133.2,
-     53.4
+     46.4
     ],
     "zone:waterfog.clifftop": [
      162.2,
-     162.2
+     155.2
     ],
     "zone:waterfog.frontyard": [
      158.0,
-     129.8
+     122.8
     ],
     "zone:waterfog.sroad1": [
      103.5,
-     235.8
+     228.8
     ],
     "zone:waterfog.sroad2": [
      85.2,
-     214.5
+     207.5
     ],
     "zone:waterfog.sroad3": [
      54.7,
-     199.3
+     192.3
     ],
     "zone:waterfog.stair1": [
      76.7,
-     188.6
+     181.6
     ],
     "zone:waterfog.stair2": [
      99.3,
-     175.6
+     168.6
     ],
     "zone:waterfog.stair3": [
      121.9,
-     188.6
+     181.6
     ],
     "zone:waterfog.stair4": [
      141.7,
-     175.6
+     168.6
     ],
     "zone:waterfog.stair5": [
      138.9,
-     146.9
+     139.9
     ],
     "zone:waterfog.swordtomb": [
      142.4,
-     47.4
+     40.4
     ],
     "zone:waterfog.wpath1": [
      126.9,
-     116.8
+     109.8
     ],
     "zone:waterfog.wpath2": [
      103.5,
-     100.6
+     93.6
     ],
     "zone:waterfog.wpath3": [
      125.5,
-     89.0
+     82.0
     ],
     "zone:waterfog.wpath4": [
      145.3,
-     76.1
+     69.1
     ],
     "zone:waterfog.wpath5": [
      164.4,
-     61.7
+     54.7
     ]
    },
    "size": [
     233,
-    280
+    273
    ]
   },
   "waterfog.terrace": {
@@ -2578,7 +2578,7 @@
   }
  },
  "common": "8358b52e040195fd61414399683961016edba8b00fb6d151ddbf544688a4e119",
- "fingerprint": "ef1b6d526a3f3f6beab193d0acc7ec5829bf4b882b2942e806376fd2d9bfd35f",
+ "fingerprint": "0c9de839251bb141d821245878332bd961b2619e74ee557c23526c8af42b461f",
  "frame": [
   -769.1,
   14.6,
@@ -2608,7 +2608,7 @@
   "snow": "bd29fedb17f2b5b9945699f6136cd5cc4fd6dbf4a6807468b1bfb53261e3f72e",
   "temple": "88f73fb7bd414b1a00599762a180eadf9315572abfce38738c566e9fb666336d",
   "village": "28acfa30ea7bcef568f367c44334aaf4722785fdad6dd7d26a1e993446afe7d4",
-  "waterfog": "ab8229dfd6f0a1b0a028045add40aaf370097e763121776f3535a69db840502b"
+  "waterfog": "308d8b51419308a48e26cf267a8a4ce8b4461a3620afe4820006ec54866a6df3"
  },
  "roads": [
   {
@@ -2731,7 +2731,7 @@
      1001.0
     ],
     [
-     3088.0,
+     3089.0,
      1190.0
     ]
    ],
@@ -4963,15 +4963,15 @@
     ],
     [
      3146.0,
-     1311.0
+     1310.0
     ],
     [
      3147.0,
-     1324.0
+     1323.0
     ],
     [
      3361.0,
-     1558.0
+     1557.0
     ]
    ],
    "stub_a": [
@@ -5622,6 +5622,14 @@
     [
      3096.0,
      937.0
+    ],
+    [
+     3110.0,
+     946.0
+    ],
+    [
+     3171.0,
+     974.0
     ],
     [
      3190.0,

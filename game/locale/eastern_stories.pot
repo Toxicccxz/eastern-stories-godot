@@ -4949,6 +4949,10 @@ msgstr ""
 msgid "南 · 虹台"
 msgstr ""
 
+#: scenes/world/waterfog/waterfog_mountain.tscn
+msgid "虹谷石台"
+msgstr ""
+
 #: scenes/world/waterfog/waterfog_pavilion.tscn
 msgid "验功簿 · 验啸"
 msgstr ""

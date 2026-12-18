@@ -8,6 +8,7 @@ const StreetLife = preload("res://presentation/voxel/voxel_street_life.gd")
 const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const CanopyLight = preload("res://presentation/voxel/voxel_canopy_light.gd")
 const Crawler = preload("res://presentation/voxel/actors/voxel_crawler.gd")
+const Tiger = preload("res://presentation/voxel/actors/voxel_tiger.gd")
 const Snake = preload("res://presentation/voxel/actors/voxel_snake.gd")
 const Flyer = preload("res://presentation/voxel/actors/voxel_flyer.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
@@ -1141,7 +1142,7 @@ func _sync_actors(delta: float) -> void:
 			next = actor.position.lerp(next,minf(1.0,delta*10.0))
 		actor.position = next
 		var model: Node3D = actor.get_child(0) as Node3D
-		if model is Person or model is Crawler or model is Snake or model is Flyer:
+		if model is Person or model is Crawler or model is Snake or model is Flyer or model is Tiger:
 			# Render frames may outnumber physics steps: a held direction must not flicker
 			# between the walk and idle poses on the intervening frames.
 			model.walking = (body.velocity.length_squared()>1.0 if body == map.player_body else step>0.003) and step<1.5 and place.is_empty()
@@ -1179,6 +1180,8 @@ func _sync_actors(delta: float) -> void:
 				_falls.erase(id)
 			else:
 				_falls[id] = fall
+			if model is Tiger:
+				model.proximity = 1.0-smoothstep(32.0,112.0,at.distance_to(map.player_body.global_position))
 			if model is Person:
 				(model as Person).limp = fall_turn(fall,felled)
 				model.rotation.z = 0.0
@@ -1629,6 +1632,10 @@ func _make_actor(body: WorldCharacterBody2D) -> void:
 		model.scale = Vector3.ONE*size
 		model.wings = look.get("wings",model.wings)
 		model.hover = float(look.get("hover",model.hover))
+		actor.add_child(model)
+	elif body_kind=="tiger":
+		model = Tiger.new()
+		model.configure(look)
 		actor.add_child(model)
 	elif look.get("animal",false):
 		model = Node3D.new()
@@ -2368,11 +2375,12 @@ func pick_at(at: Vector2) -> StringName:
 				nearest = distance
 				picked = id
 		# The muzzle projects outside the body when its neck turns.
-		var model := figure as Snake
-		if model != null and model.dragon:
-			var snout := model.dragon_head()
+		var model := figure as Node3D
+		if model is Tiger or (model is Snake and model.dragon):
+			var snout: Vector3 = model.muzzle() if model is Tiger else model.dragon_head()
 			var face := camera.unproject_position(snout)
-			var radius := face.distance_to(camera.unproject_position(snout+camera.global_basis.x*model.scale.x*0.30))
+			var reach: float = model.pick_radius() if model is Tiger else model.scale.x*0.30
+			var radius := face.distance_to(camera.unproject_position(snout+camera.global_basis.x*reach))
 			var distance := at.distance_to(face)
 			if distance < radius and distance < nearest:
 				nearest = distance
