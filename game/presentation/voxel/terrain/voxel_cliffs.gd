@@ -78,6 +78,7 @@ func shape(cells: Dictionary[Vector2i, String]) -> void:
 	var step: float = float(config.get("step",0.5))
 	var rough: float = float(config.get("rough",0.6))
 	var lifts: Array = config.get("lifts",[])
+	var blend := float(config.get("grade_blend",0.0))
 	var south_rise: float = float(config.get("south_rise",1.0))
 	var sinking: Array = sink.get("kinds",[])
 	var drop: float = float(sink.get("depth",8.0))
@@ -96,12 +97,31 @@ func shape(cells: Dictionary[Vector2i, String]) -> void:
 		if south_rise != 1.0 and distances.get(cell-Vector2i(0,16),INF) < distances.get(cell+Vector2i(0,16),INF):
 			near /= south_rise
 		var t: float = smoothstep(0.0,rise,near)
-		var h: float = lerpf(low,high,t)+noise.get_noise_2d(cell.x,cell.y)*rough
+		var h := lerpf(low,high,t)
+		if blend>0.0:
+			h = _grade(Vector2(cell),t,low,high,blend)
+		h += noise.get_noise_2d(cell.x,cell.y)*rough
 		for lift: Dictionary in lifts:
 			var r: Array = lift["rect"]
 			if Rect2(r[0],r[1],r[2]-r[0],r[3]-r[1]).has_point(Vector2(cell)):
 				h += float(lift.get("by",1.0))
 		heights[cell] = maxf(step,snappedf(h,step))
+
+## Neighbouring bands can lower a ridge into pasture. Mix their profiles
+## across the boundary before snapping, so there is no wall at the seam.
+func _grade(at: Vector2, t: float, low: float, high: float, blend: float) -> float:
+	var total := 0.0
+	var weight := 0.0
+	for area: Dictionary in config.get("areas",[]):
+		var r: Array = area["rect"]
+		var gap := maxf(maxf(r[0]-at.x,at.x-r[2]),maxf(r[1]-at.y,at.y-r[3]))
+		if gap>=blend:
+			continue
+		var share := 1.0-smoothstep(-blend,blend,gap)
+		total += share*lerpf(area.get("low",low),area.get("high",high),t)
+		weight += share
+	return (total+maxf(0.0,1.0-weight)*lerpf(low,high,t))/maxf(1.0,weight)
+
 
 func height(cell: Vector2i) -> float:
 	return heights.get(cell,0.0)

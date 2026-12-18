@@ -1558,6 +1558,9 @@ func _stele(w: float, d: float) -> void:
 			for k: int in 5:
 				var at := Vector3(side * (width * 0.46 - k * 0.037), base + height * (0.51 + side * 0.14) + k * 0.055, thick * 0.5 + 0.025)
 				s.box(frame, at, Vector3(0.045, 0.061, 0.018), colors[2])
+	var pebbles: Array = data.get("pebbles",[])
+	if not pebbles.is_empty():
+		_stone_offerings(frame,width,deep,base,thick,height,colors,pebbles)
 	var cols: int = maxi(2,floori(width/0.2))
 	var lines: String = Color(String(colors[2])).darkened(0.3).to_html(false)
 	for face: float in [-1.0,1.0]:
@@ -1570,7 +1573,9 @@ func _stele(w: float, d: float) -> void:
 				s.box(frame,Vector3(x,base+height*0.86-row*0.17,face*(thick/2+0.012)),Vector3(0.08,0.1,0.012),lines)
 	if data.has("text"):
 		# Carved down the middle of the near face, over the faint columns.
-		s.box(frame,Vector3(0,base+height*0.5,thick/2+0.02),Vector3(minf(width*0.3,0.5),height*0.8,0.012),String(colors[2]))
+		var tablet := String(colors[2]) if pebbles.is_empty() else String(colors[1])
+		var letter_band := minf(width*(0.3 if pebbles.is_empty() else 0.36),0.5)
+		s.box(frame,Vector3(0,base+height*0.5,thick/2+0.02),Vector3(letter_band,height*0.8,0.012),tablet)
 		var title := Label3D.new()
 		title.text = TranslationServer.translate(String(data["text"]))
 		title.position = Vector3(0,base+height*0.5,thick/2+0.03)
@@ -1583,6 +1588,30 @@ func _stele(w: float, d: float) -> void:
 		title.outline_size = 0
 		title.modulate = Color(String(data.get("letters","d8d4c8")))
 		frame.add_child(title)
+
+
+## Small, flat stones laid by successive travellers on the plinth and in
+## short balancing piles on the ground. Build up from each previous top.
+func _stone_offerings(frame: Node3D, width: float, deep: float, base: float, thick: float, height: float, stone: Array, pebbles: Array) -> void:
+	var scatter := Shapes.spot_rng(root.position,734)
+	s.box(frame,Vector3(0,base+0.054,0),Vector3(width*1.06,0.108,thick*1.38),stone[0])
+	for side: int in [-1,1]:
+		for k: int in 9:
+			var at := Vector3(side*(width*0.5-0.043),base+(k+0.5)*height/9,thick*0.5)
+			s.box(frame,at,Vector3(0.087,height/9,scatter.randf_range(0.05,0.10)),stone[scatter.randi()%3])
+		for i: int in 8:
+			var top := base if i==0 else 0.016
+			var size := 0.18 if i==0 else scatter.randf_range(0.14,0.26)
+			var x := side*(width*0.42+(0.15 if i>0 else 0.0))*cos(i*0.29)
+			var z := deep*(0.37 if i==0 else 0.59+0.26*sin(i*1.8))
+			if i>0:
+				z = maxf(z,deep*0.46+size*0.5)
+			var pile := 2 if i==0 or i==4 else 1
+			for j: int in (4 if i==1 else pile):
+				var dy := size*scatter.randf_range(0.38,0.58)
+				s.tilted_box(frame,Vector3(x,top+dy*0.5,z),Vector3(size,dy,size*0.86),pebbles[scatter.randi()%pebbles.size()],Vector3(0,scatter.randf_range(-0.37,0.37),0))
+				top += dy
+				size *= 0.81
 
 ## 大香炉: a great bronze censer on a stone base: a round belly on three legs, two ears, a lid
 ## stepped up to a knob and pierced for the smoke, the embers glowing inside, incense smoke

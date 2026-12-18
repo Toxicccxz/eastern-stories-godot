@@ -7,6 +7,7 @@ extends RefCounted
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
+const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
@@ -353,6 +354,7 @@ func _dirt_bank(w: float, d: float) -> void:
 ## Small trail markers use one stone per course. A tied cairn is built up in
 ## overlapping rings of split stones around a darker core, narrowing to the rods.
 func _cairn(w: float, d: float) -> void:
+	GroundSquirrels.draw(s, root, ambience, int(data.get("ground_squirrels", 0)))
 	var rock: Array = _colors("colors",["9d8c6c","a8987a","8a7b62"])
 	var count := int(data.get("stones",5))
 	var ribbons: Array = _colors("ribbons",[])
