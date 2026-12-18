@@ -107,6 +107,10 @@ var view_overlay: WorldViewOverlay
 var growth_moments: GrowthMoments
 ## The card after a 切磋 (SparSummaryPanel).
 var spar_summary: SparSummaryPanel
+## What someone says as a fight ends, kept until its screens are gone (npc_says_after_fight()):
+## [speaker, lines, spoken] each; `_fight_told`: the fight's result has been shown since.
+var _after_fight_speech: Array[Array] = []
+var _fight_told: bool = false
 ## The ring and prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」).
 var focus_marker: WorldFocusMarker
 ## The interaction popup (DECISIONS「说话和交互」): what the target is and offers.
@@ -912,6 +916,7 @@ func _process(delta: float) -> void:
 			_presentation_layout.close_frame()
 			menu.dismiss()
 		return
+	_say_after_fight()
 	# The focus pause lies over what is open and gives it back untouched (DECISIONS「切出窗口」).
 	if focus_paused():
 		return
@@ -1186,6 +1191,41 @@ func _records_shown() -> int:
 
 func show_combat_result(text: String) -> void:
 	message_log.show_combat_result(text)
+	_fight_told = true
+
+
+## What `speaker` says as a fight ends, for the player to read once its screens are gone (练功 四,
+## DECISIONS「入门的一问」: the 武馆弟子's answer after a spar): into 消息 after the fight's result,
+## and over their head only when the fight's screen and the card after a spar have left — a
+## bubble's time runs on under them, and this is said once in a life. Outside a fight, at once.
+func npc_says_after_fight(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String]) -> void:
+	if _session == null or not _session.is_initialized() or not _session.combat_encounter_coordinator().has_active_encounter():
+		npc_says(speaker, lines, spoken)
+		return
+	_fight_told = false
+	_after_fight_speech.append([speaker, lines, spoken])
+
+
+## The fight's screens are gone: what waited for that is said.
+func _say_after_fight() -> void:
+	if _after_fight_speech.is_empty() or not _fight_told or _session.combat_encounter_coordinator().has_active_encounter():
+		return
+	if is_instance_valid(spar_summary) and spar_summary.shown():
+		return
+	var waiting: Array[Array] = _after_fight_speech.duplicate()
+	_after_fight_speech.clear()
+	for said: Array in waiting:
+		var speaker: NpcRuntimeState = said[0]
+		# One who left meanwhile (or fell) says it in 消息 only.
+		var there: bool = speaker != null and speaker.exists_in_map and speaker.life_status == CharacterRuntimeLifeStatus.Value.ACTIVE
+		var lines: Array[ColoredLine] = []
+		lines.assign(said[1])
+		var spoken: Array[String] = []
+		spoken.assign(said[2])
+		if there:
+			npc_says(speaker, lines, spoken)
+		else:
+			message_log.append_colored_lines(lines)
 
 
 ## The card after a 切磋 (SparSummaryPanel), once the fight's screen is gone.

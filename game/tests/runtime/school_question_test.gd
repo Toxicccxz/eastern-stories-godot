@@ -18,6 +18,8 @@ const BACK: String = "问着了？"
 const BACK_MARK: String = "柳淳风问过问着了"
 
 var _question: FamilyQuestion
+## Frames the fight's screen had a line floating over it during the last _spar().
+var _floated: int = 0
 
 
 func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
@@ -26,6 +28,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_orders()
 	_test_fight_record()
 	_test_narrated()
+	await _test_float(tree)
 	TestDay.use()
 	TestSettle.use()
 	await _enter_school(tree)
@@ -192,7 +195,34 @@ func _test_narrated() -> void:
 	_check(told.size() == 1 and told[0].cue == BattleNarrationLine.CUE_ECHO and told[0].text == ECHO and told[0].actor_id == &"me", "the echo is read as written, cued: %s" % [told[0].text if not told.is_empty() else ""])
 
 
-## The lesson that first gives 基本剑法 ends with the question, however it was taken; never again.
+## BattleEcho: one line at a time in the style the data names, gone by itself; 0 seconds: not shown.
+func _test_float(tree: SceneTree) -> void:
+	var look: Dictionary = BattleArena.data()["echo"]
+	var was: Dictionary = look.duplicate()
+	_check(BattleEcho.STYLES.has(String(look.get("style", ""))) and float(look.get("seconds", 0.0)) > 0.0, "battle_stage.json names the echo's style and time: %s" % [look.get("style", "")])
+	var echo := BattleEcho.new()
+	tree.root.add_child(echo)
+	for style: String in BattleEcho.STYLES:
+		look["style"] = style
+		echo.present(null, &"me", ECHO)
+		# By a head it needs the figure: with none it is written across the stage.
+		var want: String = BattleEcho.STYLE_WRITE if style == BattleEcho.STYLE_RISE else style
+		_check(echo.shown() == [ECHO, want] and echo.left() > 0.0, "%s: the line is up: %s" % [style, echo.shown()])
+	_check(BattleEcho.rows(ECHO) == "胳膊伸直了，\n人还在往前走" and BattleEcho.rows("a, b") == "a,\nb" and BattleEcho.rows("no comma") == "no comma" and BattleEcho.rows("ends，") == "ends，", "a line of two halves breaks after its comma")
+	look["seconds"] = 0.0
+	echo.present(null, &"me", ECHO)
+	_check(echo.shown().is_empty() and echo.left() == 0.0, "no time: nothing is shown, the line before it gone")
+	look["seconds"] = 0.1
+	echo.present(null, &"me", ECHO)
+	for frame: int in 30:
+		await tree.process_frame
+	_check(echo.shown().is_empty() and echo.left() == 0.0, "it goes by itself")
+	look.clear()
+	look.merge(was)
+	echo.free()
+
+
+## The lesson that first gives 基本剑法 is told with the question, however it was taken; never again.
 func _test_asked() -> void:
 	_check(_state.family.family_id == FAMILY, "the fixture is 柳淳风's disciple")
 	# One lesson by itself.
@@ -201,12 +231,12 @@ func _test_asked() -> void:
 	_check(_state.skills.raw_level(&"sword") > 0 and _school.last_lines.back() == "柳淳风说道：" + ASK and _asked(), "a first lesson taken by itself ends with the question: %s" % [_school.last_lines])
 	_school.request_learn(&"sword")
 	_check(not _school.last_lines.any(func(line: String) -> bool: return line.contains(ASK)), "the next lesson does not")
-	# A run of lessons (快结算): told last, once.
+	# A run of lessons (快结算): told first, once.
 	_forget()
 	_ready_for(&"sword", 0, 40)
 	var run: PlayerTrainingRun = _run(4, 40)
 	var texts: Array[String] = ColoredLine.texts(run.lines)
-	_check(texts.back() == "柳淳风说道：" + ASK and texts.count(texts.back()) == 1 and _asked(), "a run that first gives it ends with the question: %s" % [texts])
+	_check(texts[0] == "柳淳风说道：" + ASK and texts.count(texts[0]) == 1 and _asked(), "a run that first gives it is told with the question, first: %s" % [texts])
 	_check(_log().contains(ASK), "and the log keeps it")
 	var more: PlayerTrainingRun = _run(6, 40)
 	_check(not ColoredLine.texts(more.lines).any(func(line: String) -> bool: return line.contains(ASK)), "a later run does not")
@@ -232,7 +262,7 @@ func _test_asked() -> void:
 				walked.cancel()
 		walked.finish()
 		var said: Array[String] = ColoredLine.texts(walked.lines).filter(func(line: String) -> bool: return line.begins_with("柳淳风说道："))
-		_check(_state.skills.raw_level(&"sword") > 0 and said == (["柳淳风说道：" + ASK] as Array[String]) and ColoredLine.texts(walked.lines).back() == said[0] and _asked(), "a road's run says the question, last, and no other word: %s" % [said])
+		_check(_state.skills.raw_level(&"sword") > 0 and said == (["柳淳风说道：" + ASK] as Array[String]) and ColoredLine.texts(walked.lines)[0] == said[0] and _asked(), "a road's run says the question, first, and no other word: %s" % [said])
 	# Another's lesson in another skill asks nothing.
 	_forget()
 	_ready_for(&"dodge", 0, 40)
@@ -248,13 +278,13 @@ func _test_answered(tree: SceneTree) -> void:
 	await tree.physics_frame
 	await tree.physics_frame
 	# Not asked yet: a spar is a spar.
-	var before: CombatSparSummary = _spar(map)
+	var before: CombatSparSummary = await _spar(tree, map)
 	_check(before != null and before.missed.has(TRAINEE) and not _answered(), "a spar before the question is answered with nothing; its blows that missed are counted all the same")
 	_state.marks[_question.asked_mark] = 1 # TEST-ONLY: as _test_asked() left it
 	var seen: Dictionary[bool, bool] = {}
 	for bout: int in 40:
 		_hud.message_log.clear()
-		var summary: CombatSparSummary = _spar(map)
+		var summary: CombatSparSummary = await _spar(tree, map)
 		if not _check(summary != null and _answered(), "the first spar after it is answered, whoever won"):
 			break
 		var missed: bool = summary.opponent_missed(TRAINEE)
@@ -263,16 +293,46 @@ func _test_answered(tree: SceneTree) -> void:
 		_check_once(added.contains(line) and not added.contains(_question.answer if missed else _question.answer_missed), "by the spar's own record (%s): %s" % ["a blow of his missed" if missed else "none missed", added])
 		seen[missed] = true
 		_hud.message_log.clear()
-		_spar(map)
+		await _spar(tree, map)
 		_check_once(not _log().contains("师父又问这个"), "the next spar is answered with nothing more")
 		if seen.size() == 2:
 			break
 		_state.marks.erase(_question.answered_mark) # TEST-ONLY: to hear the other answer too
 	_check(seen.size() == 2, "both answers were heard, each by its record: %s" % [seen.keys()])
+	# Said as the spar ends, it waits for the fight's screen and the card to go.
+	_state.marks.erase(_question.answered_mark) # TEST-ONLY
+	SparSummaryPanel.shown_in_play = true # the card after a spar, as in play
+	_hud.message_log.clear()
+	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
+	_on_feet(map)
+	map.select_npc(TRAINEE)
+	map.spar_selected()
+	var rounds: int = 0
+	while coordinator.has_active_encounter() and rounds < 400:
+		coordinator.advance_scheduler(1.0)
+		rounds += 1
+	_check(_answered() and _hud._after_fight_speech.size() == 1 and not _log().contains("师父又问这个"), "the answer is kept while the fight's screen is up")
+	var ui: BattlePresentationController = _session.get_node("BattlePresentationLayer/BattleSurface")
+	ui.refresh_projection()
+	var carded: bool = false
+	for frame: int in 600:
+		await tree.process_frame
+		if _hud.spar_summary.shown():
+			if not carded:
+				carded = true
+				for wait: int in 20:
+					await tree.process_frame
+				_check(not _log().contains("师父又问这个") and _hud._after_fight_speech.size() == 1, "and while the card after the spar is up")
+			_hud.spar_summary.close()
+		elif _hud._after_fight_speech.is_empty():
+			break
+	SparSummaryPanel.shown_in_play = false
+	_check(carded and _log().contains("武馆弟子说道：师父又问这个") and _log().find("切磋结束") < _log().find("师父又问这个"), "then said, after the fight's result")
+	_hud.life_overlay.go_on()
 	# Of another family now: no fellow disciple's answer.
 	_state.marks.erase(_question.answered_mark)
 	_state.family.family_id = OTHER_FAMILY # TEST-ONLY
-	_spar(map)
+	await _spar(tree, map)
 	_check(not _answered(), "one who left the family is not answered")
 	_state.family.family_id = FAMILY
 
@@ -297,9 +357,11 @@ func _test_echoed(tree: SceneTree) -> void:
 	_state.skills.map_skill(&"sword", &"fonxansword")
 	await tree.physics_frame
 	var told: int = 0
+	# The feel on (suites run with it off): the fight's screen holds its last lines, as in play.
+	TestFeel.use()
 	for bout: int in 30:
 		var events: Array[CombatSchedulerEvent] = []
-		_spar(map, events)
+		await _spar(tree, map, events, true)
 		for event: CombatSchedulerEvent in events:
 			if event.kind == CombatSchedulerEvent.Kind.NPC_CHAT and event.chat != null:
 				for line: VisionLine in event.chat.lines():
@@ -308,13 +370,20 @@ func _test_echoed(tree: SceneTree) -> void:
 		if told > 0:
 			break
 	_check(told == 1 and _state.marks.get(_question.echoed_mark, 0) == 1, "the first beat 封山剑法 won tells the echo and keeps its mark: %d" % told)
+	# It floats over the fight's screen, which stays until it has gone, and the fight's record has it.
+	var ui: BattlePresentationController = _session.get_node("BattlePresentationLayer/BattleSurface")
+	var stays: float = float(BattleArena.data()["echo"]["seconds"])
+	_check(_floated >= int(stays * 60.0 * 0.9), "the line floats its whole time though the spar ended under it: %d frames of %.1f s" % [_floated, stays])
+	_check(ui.log_panel._text.get_parsed_text().contains(ECHO), "and stands in the fight's record")
+	_check(not _log().contains(ECHO), "not in the result 消息 keeps")
+	TestFeel.restore()
 	var after: int = 0
 	var earned: int = 0
 	for bout: int in 30:
 		if earned > 0:
 			break
 		var events: Array[CombatSchedulerEvent] = []
-		_spar(map, events)
+		await _spar(tree, map, events)
 		for event: CombatSchedulerEvent in events:
 			if event.kind == CombatSchedulerEvent.Kind.NPC_CHAT and event.chat != null:
 				for line: VisionLine in event.chat.lines():
@@ -360,18 +429,28 @@ func _meets_master(tree: SceneTree) -> bool:
 
 
 ## A spar with the 武馆弟子 fought to its end: its summary (and its fight's events).
-func _spar(map: WorldMapController, events: Array[CombatSchedulerEvent] = []) -> CombatSparSummary:
-	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
-	# TEST-ONLY: both on their feet.
+## TEST-ONLY: the player and the trainee whole again.
+func _on_feet(map: WorldMapController) -> void:
 	for state: CharacterState in [_state, map.find_resident_npc(TRAINEE).character_state]:
 		for resource: CharacterResourceState in [state.essence, state.vitality, state.spirit]:
 			resource.effective = resource.maximum
 			resource.current = resource.maximum
+
+
+## `watched`: the fight's screen is up before the spar is played out (it holds its last lines then).
+func _spar(tree: SceneTree, map: WorldMapController, events: Array[CombatSchedulerEvent] = [], watched: bool = false) -> CombatSparSummary:
+	var coordinator: CombatEncounterCoordinator = _session.combat_encounter_coordinator()
+	_on_feet(map)
 	map.select_npc(TRAINEE)
 	map.spar_selected()
 	if not coordinator.has_active_encounter():
 		_check_once(false, "the trainee accepts the spar")
 		return null
+	var ui: BattlePresentationController = _session.get_node("BattlePresentationLayer/BattleSurface")
+	if watched:
+		for frame: int in 4:
+			await tree.process_frame
+		_check_once(ui.visible, "the fight's screen is up")
 	var rounds: int = 0
 	while coordinator.has_active_encounter() and rounds < 400:
 		events.append_array(coordinator.advance_scheduler(1.0).events())
@@ -379,6 +458,18 @@ func _spar(map: WorldMapController, events: Array[CombatSchedulerEvent] = []) ->
 	var receipt: CombatEncounterCompletionResult = coordinator.last_completion()
 	_check_once(not coordinator.has_active_encounter() and receipt != null and receipt.terminal_result.kind == CombatEncounterResultKind.Value.SPAR_CONCLUDED, "the spar ends")
 	_hud.life_overlay.go_on()
+	# The fight's screen shows its result and goes, the card after it is closed: what was said as
+	# the spar ended is said then.
+	ui.refresh_projection()
+	_floated = 0
+	for frame: int in (1200 if watched else 600):
+		await tree.process_frame
+		_floated += 0 if ui.echo.shown().is_empty() else 1
+		if _hud.spar_summary.shown():
+			_hud.spar_summary.close()
+		if not ui._holding() and _hud._after_fight_speech.is_empty() and not _hud.spar_summary.shown():
+			break
+	_check_once(_hud._after_fight_speech.is_empty(), "nothing is left waiting for the fight's screen to go")
 	return coordinator.spar_summary(receipt.encounter_id)
 
 

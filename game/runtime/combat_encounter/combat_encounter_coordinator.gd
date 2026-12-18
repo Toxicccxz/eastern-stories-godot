@@ -1507,7 +1507,7 @@ func _answer_question(summary: CombatSparSummary) -> void:
 			player.state.marks[question.answered_mark] = 1
 			# TRANSLATORS: one the player sparred with answers the question their master sent them with: {npc} who, {line} what they say.
 			var line: String = TranslationServer.translate("{npc}说道：{line}").format({"npc": TranslationServer.translate(npc.definition().display_name), "line": TranslationServer.translate(question.answer_for(summary.opponent_missed(opponent_id)))})
-			map.hud().npc_says(npc, [ColoredLine.new(line)], [line])
+			map.hud().npc_says_after_fight(npc, [ColoredLine.new(line)], [line])
 			return
 
 

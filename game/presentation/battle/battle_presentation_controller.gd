@@ -302,6 +302,13 @@ func skip_hold() -> bool:
 	return true
 
 
+## 练功 四 (DECISIONS「入门的一问」): a fight that ends while a line is coming back to the player
+## keeps its screen until the line has gone (once in a life; the hold can still be skipped).
+func _keep_for_echo() -> void:
+	if _holding():
+		_hold_left = maxf(_hold_left, echo.left())
+
+
 func _end_hold() -> void:
 	var text: String = _held_result
 	_held_result = ""
@@ -462,6 +469,7 @@ func _show_line(line: BattleNarrationLine) -> void:
 	if line.cue == BattleNarrationLine.CUE_ECHO:
 		# 练功 四 (DECISIONS「入门的一问」): it floats over the fight; nothing waits for it.
 		echo.present(_voxel_view(), line.actor_id, line.text)
+		_keep_for_echo()
 		return
 	if not line.has_blow and not line.is_special:
 		# 战斗运功: an exert or a spell told as a plain line still shows in the scene.
@@ -1012,7 +1020,9 @@ func _present_completed_result() -> void:
 	var entries: Array[BattleFeedbackProjection] = _reader.read_new(_session.combat_encounter_coordinator(), feedback_projection)
 	log_panel.append_entries(entries)
 	for line: BattleNarrationLine in _reader.recent_events():
-		text += "\n" + line.text
+		# A line come back to the player is the fight's own (its record keeps it), not the result's.
+		if line.cue != BattleNarrationLine.CUE_ECHO:
+			text += "\n" + line.text
 	var hold: float = GameContent.catalog().pacing().feel.battle_end_hold_seconds
 	if _holding():
 		# Another fight ended before the last one's result was out: that one first.
@@ -1034,6 +1044,7 @@ func _present_completed_result() -> void:
 	_held_result = text
 	_hold_left = hold
 	_hold_age = 0.0
+	_keep_for_echo()
 	_hold_shield.visible = true
 	# Summoned figures can be removed before the last blow is told. Keep only those
 	# actually felled, never a helper who simply went home.
