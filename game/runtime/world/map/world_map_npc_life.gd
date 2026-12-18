@@ -660,6 +660,51 @@ func offers_story_trial(npc: NpcRuntimeState, trial: NpcTrial) -> bool:
 	)
 
 
+## Native (练功 五; DECISIONS「小师弟」): the rows of its own an NPC offers the player now
+## (NpcHooks.offers): it stands awake and out of any fight, the player stands in its place, no scene
+## runs, and the row's act is for the player as they are.
+func offers_for(npc: NpcRuntimeState) -> Array[NpcHooks.Offer]:
+	var offered: Array[NpcHooks.Offer] = []
+	var hooks: NpcHooks = null if npc == null else npc.definition().hooks()
+	if hooks == null or hooks.offers.is_empty():
+		return offered
+	for offer: NpcHooks.Offer in hooks.offers:
+		if offers(npc, offer):
+			offered.append(offer)
+	return offered
+
+
+func offers(npc: NpcRuntimeState, offer: NpcHooks.Offer) -> bool:
+	if (
+		npc == null or offer == null or _player == null or not npc.exists_in_map
+		or npc.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE or npc.relationship.is_fighting()
+		or _player.life_status != CharacterRuntimeLifeStatus.Value.ACTIVE
+		or _player.world_location().zone_id != npc.world_location().zone_id or scene_running()
+	):
+		return false
+	var mood: NpcMood = npc.mood()
+	if (offer.no_mood and mood != null) or (not offer.mood.is_empty() and (mood == null or mood.name != offer.mood)):
+		return false
+	var facts: ScriptedAct.Facts = _map.acts.facts(npc.world_location().zone_id)
+	facts.npc_zone = npc.world_location().zone_id
+	return offer.act.applies_to(_player.state.gender, _player.state.affiliation.class_id, facts)
+
+
+## The row taken: its act runs with the NPC as the one acting, on the world's interaction stream; one
+## marked `scene` is told as a room's own scene is (begin_act_scene(): its lines in the dialogue box,
+## what its steps `do` shown, the player held meanwhile).
+func take_offer(npc: NpcRuntimeState, offer: NpcHooks.Offer) -> void:
+	if not offers(npc, offer):
+		return
+	var told: bool = offer.act.scene and begin_act_scene()
+	if told:
+		scene_focus_id = npc.character_id
+	_map.acts.run(offer.act, npc, _map.world_interaction_random_source().legacy_random, npc.world_location().zone_id, true)
+	if told:
+		var hud: SharedGameplayUI = _map.hud()
+		told_act_scene(hud != null and hud.dialogue_box.telling(ACT_TELLER))
+
+
 ## The trial taken: its blows struck now as elon.c's do_accept() strikes them (each a
 ## do_attack() outside any fight; the player falls on the heart beat that follows), told blow
 ## by blow trial_blow_ms apart when passed (as a master's test, DECISIONS「响应性」), at once
@@ -1046,6 +1091,7 @@ func _own_call(npc: NpcRuntimeState, index: int) -> void:
 func _begin_scene(npc: NpcRuntimeState) -> void:
 	if not scene_npc_id.is_empty() or npc == null:
 		return
+	_map.staging.opening()
 	scene_npc_id = npc.character_id
 	scene_focus_id = npc.character_id
 	# Seen once it began: a scene cut short (the player dead, a Continue) is not played again.
@@ -1128,6 +1174,7 @@ func begin_act_scene() -> bool:
 		or not GameContent.catalog().pacing().feel.shows_dialogue_box()
 	):
 		return false
+	_map.staging.opening()
 	act_scene = true
 	_act_scene_read = false
 	teller = ACT_TELLER

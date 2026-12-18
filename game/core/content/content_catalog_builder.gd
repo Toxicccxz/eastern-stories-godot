@@ -1041,6 +1041,12 @@ func _resolve_npc_dealings() -> void:
 				_check_act(hooks.calls[index].act, "%s.calls[%d]" % [origin, index], true, false, definition, null, true)
 				if hooks.calls[index].act.moves_player():
 					_errors.append("%s.calls[%d]: a call_out moves nobody" % [origin, index])
+			for index: int in hooks.offers.size():
+				_check_act(hooks.offers[index].act, "%s.offers[%d]" % [origin, index], true, false, definition, null, true)
+				if not hooks.offers[index].mood.is_empty() and not hooks.moods.has(hooks.offers[index].mood):
+					_errors.append("%s.offers[%d].mood: '%s' is no mood of the NPC's" % [origin, index, hooks.offers[index].mood])
+				if hooks.offers[index].act.moves_player():
+					_errors.append("%s.offers[%d]: an NPC's own row moves nobody" % [origin, index])
 		var talk: NpcTalk = definition.talk()
 		for topic: String in talk.inquiry_topics():
 			for inquiry_rule: NpcInquiryRule in talk.inquiry_rules(topic):

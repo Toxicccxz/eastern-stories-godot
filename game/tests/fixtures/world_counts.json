@@ -874,7 +874,10 @@
 		"native.temple.rong_suzhen",
 		"native.sanyen.xuanzhao",
 		"native.guildhall.pei_lingyi",
-		"native.stoneroom.xie_zhaowei"
+		"native.stoneroom.xie_zhaowei",
+		"native.school2.junior_brother",
+		"native.school2.junior_brother_reciting",
+		"native.school2.junior_brother_drilling"
 	],
 	"world_npcs": 987,
 	"resident_maps": 182,

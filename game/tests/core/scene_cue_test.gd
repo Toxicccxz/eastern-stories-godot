@@ -34,7 +34,7 @@ func _check_words() -> void:
 		_check(errors.is_empty() and cue != null and cue.actions.size() == 1 and cue.actions[0].act == word, "'%s' reads: %s" % [word, errors])
 		if cue != null and rule.has("place"):
 			_check(cue.actions[0].place == &"player" and cue.places().size() == 1, "'%s' keeps its place under %s" % [word, rule["place"]])
-	_check(SceneCue.WORDS.size() == 18, "the list of words: %d" % SceneCue.WORDS.size())
+	_check(SceneCue.WORDS.size() == 21, "the list of words: %d" % SceneCue.WORDS.size())
 	# Alone, as a list, with who.
 	var errors: Array[String] = []
 	var alone: SceneCue = _read({"do": "kneel"}, "line", errors)

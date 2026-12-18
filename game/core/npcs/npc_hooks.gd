@@ -140,6 +140,26 @@ var always_kept: bool = false
 var kept_when: JournalEntryDefinition = null
 
 
+## Native (练功 五; DECISIONS「小师弟」): `offers`, what the NPC lets the player do with it besides
+## the popup's common rows: each a row of its own on the interaction popup (`label`, `hint` its
+## hover) while its act is for the player (a ScriptedAct: its conditions, its steps; `scene` true:
+## read in the dialogue box, as a room's own scene is). `direct` true: while it is offered, E / A
+## on the NPC does it at once and the prompt over the NPC reads its label (a boy standing with
+## his arm out is pushed, not asked what to do with him). `mood`: only while the NPC is in that
+## mood of its own; `no_mood` true: only while it is in none.
+var offers: Array[Offer] = []
+
+
+class Offer:
+	extends RefCounted
+	var label: String = ""
+	var hint: String = ""
+	var direct: bool = false
+	var mood: String = ""
+	var no_mood: bool = false
+	var act: ScriptedAct
+
+
 ## One of init()'s call_outs (`calls`): when, and what it does.
 class Call:
 	extends RefCounted
@@ -245,7 +265,7 @@ const FIGHT_CHANT_APPLIES: Array[String] = ["attack", "defense", "damage", "armo
 ## `defeated_enemy` {line, color?} (each line as say() prints it, the NPC's name in it), `chant` {stages: [{after, say, line?, combat_exp?}],
 ## repeat_after}, `fight_chant` {every, stages: [{say, line?, applies?, mark?, mark_lapses_at?, ends_spar?}]}, `ghost` true, `die_carries` {item, master?}, `die_marks_killer` a mark, `die_marks` a mark, `spar_won_mark` a mark, `calls`
 ## [{after, ...ScriptedAct}], `calls_hold` true, `moods` {name: NpcMood}, `attack_ask` with `attack_choice` and
-## `follows_every_way` true, `trials` [NpcTrial]; null when it has none of them.
+## `follows_every_way` true, `trials` [NpcTrial], `offers` [{label, hint?, direct?, mood?, no_mood?, ...ScriptedAct}]; null when it has none of them.
 static func from_record(reader: ContentRecordReader) -> NpcHooks:
 	var hooks := NpcHooks.new()
 	var found: bool = false
@@ -377,6 +397,18 @@ static func from_record(reader: ContentRecordReader) -> NpcHooks:
 			record.fail("hurry", "a reaction is no told line")
 		call.act = ScriptedAct.from_record(record)
 		hooks.calls.append(call)
+	for record: ContentRecordReader in reader.children("offers"):
+		found = true
+		var offer := Offer.new()
+		offer.label = record.required_text("label")
+		offer.hint = record.text("hint")
+		offer.direct = record.boolean("direct", false)
+		offer.mood = record.text("mood")
+		offer.no_mood = record.boolean("no_mood", false)
+		if offer.no_mood and not offer.mood.is_empty():
+			record.fail("no_mood", "a row is for one mood or for none")
+		offer.act = ScriptedAct.from_record(record)
+		hooks.offers.append(offer)
 	if reader.has("calls_hold"):
 		hooks.calls_hold = reader.boolean("calls_hold", false)
 		if not hooks.calls_hold or hooks.calls.is_empty():

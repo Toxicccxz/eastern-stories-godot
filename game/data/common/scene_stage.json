@@ -1,9 +1,10 @@
 {
-	"_comment": "过场动作 (过场演出 B; DECISIONS「过场动作」): how a scene's actions and shots (SceneCue: a step's `do`, `shot`, `fx`) are timed and framed. Positions are the 2D map's (a walk moves the body); poses, the flying thing and the camera are the picture only. Off with the feel's scene_action_ms at 0 (the suites). seconds: each word's time in units of scene_action_ms (a walk takes what its way takes at walk_speed).",
+	"_comment": "过场动作 (过场演出 B; DECISIONS「过场动作」): how a scene's actions and shots (SceneCue: a step's `do`, `shot`, `fx`) are timed and framed. Positions are the 2D map's (a walk moves the body); poses, the flying thing and the camera are the picture only. Off with the feel's scene_action_ms at 0 (the suites). profile: the map direction that runs across the screen in the fixed view (a figure turned along it is seen from the side: a blow at the empty air goes that way, not at the camera). seconds: each word's time in units of scene_action_ms (a walk takes what its way takes at walk_speed).",
 	"walk_speed": 105,
 	"step_back_px": 30,
+	"profile": [1, -1],
 	"seconds": {
-		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; emerge: rising out of the ground; dissolve: thinning away.",
+		"_comment": "face: the turn; bow: down, held, up; kneel / rise / draw / sheathe / fall: into (or out of) the pose, which then stays; startle: the hop; shiver / reach: how long it lasts (with `hold`: until that person's next action); hand / toss: the reach, the flight and the catch together; step_back: the step; punch: the blow out (and back, without `hold`); push: the hand out and back; stumble: the lurch and the standing again; emerge: rising out of the ground; dissolve: thinning away.",
 		"face": 0.8,
 		"bow": 3.6,
 		"kneel": 1.6,
@@ -17,8 +18,20 @@
 		"hand": 3.6,
 		"toss": 3.6,
 		"step_back": 1.0,
+		"punch": 1.6,
+		"push": 1.4,
+		"stumble": 3.2,
 		"emerge": 4.0,
 		"dissolve": 3.2
+	},
+	"stumble": {
+		"_comment": "One pushed off its balance (练功 五; DECISIONS「小师弟」), in shares of the word's seconds: lag before it begins (the hand has to get there); teeter how long it hangs tipped forward, trembling, before its feet go (0: at once); step how long the feet take; then it finds its balance until `back`, and straightens over the rest. px how far it comes; hops: little hops on the way (0: it slides a step).",
+		"px": 16,
+		"lag": 0.2,
+		"teeter": 0.0,
+		"step": 0.25,
+		"back": 0.7,
+		"hops": 0
 	},
 	"flight": {
 		"_comment": "A thing handed or tossed: it leaves the giver's hand at `from` of the action and is in the other's at `to`; rise how high a toss arcs over the straight line (units), a hand none; size / colour the thing shown when its item has no look of its own; glint: a bright chip that flies with it, so a dark thing is seen in a dark room (\"\": none).",
