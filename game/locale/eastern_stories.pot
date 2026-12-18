@@ -7532,9 +7532,9 @@ msgstr ""
 msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
 msgstr ""
 
-#. hover of 使出「回锋」: {force} the internal power it takes. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
+#. hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
 #: core/specials/backstroke_perform.gd
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了：守住对方下一招，闪开或架住了，剩下的忙就到此为止；被打中，忙照算。用 {force} 点内力"
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
 msgstr ""
 
 #: core/specials/bolt_spell.gd core/specials/drift_sense_conjure.gd core/specials/dun_spell.gd
@@ -7574,11 +7574,11 @@ msgid "你所选用的咒文系中没有这种咒文。"
 msgstr ""
 
 #: core/specials/conjure_service.gd
-msgid "( 你上一个动作还没有完成，不能施展神通。)"
+msgid "这里无法使用神通。"
 msgstr ""
 
 #: core/specials/conjure_service.gd
-msgid "这里无法使用神通。"
+msgid "( 你上一个动作还没有完成，不能施展神通。)"
 msgstr ""
 
 #: core/specials/conjure_service.gd
@@ -8100,20 +8100,39 @@ msgstr ""
 msgid "寂识·止念"
 msgstr ""
 
+#. 寂识·止念's battle button greyed: it can be used once per fight and was used already.
+#: core/specials/silent_sense_conjure.gd
+msgid "这一场已起过一念"
+msgstr ""
+
+#. 寂识·止念's battle button greyed: not enough 灵力 (the resource 神通 spend).
+#: core/specials/silent_sense_conjure.gd
+msgid "灵力不够"
+msgstr ""
+
 #: core/specials/silent_sense_conjure.gd
 msgid "止念只能在战斗中对自己施展。"
 msgstr ""
 
 #: core/specials/silent_sense_conjure.gd
-msgid "钟声未歇，不必再起一念。"
+msgid "这一场你已起过一念，钟声不再来了。"
 msgstr ""
 
 #: core/specials/silent_sense_conjure.gd
-msgid "$N垂下手，仿佛听见远处一声钟响。"
+msgid "没有人制住你，不必起念。"
 msgstr ""
 
-#: core/specials/special_context.gd
-msgid "$n心头一静，借寂识脱开一重牵制。"
+#: core/specials/silent_sense_conjure.gd
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制松了大半。"
+msgstr ""
+
+#: core/specials/silent_sense_conjure.gd
+msgid "$N垂下手，仿佛听见远处一声钟响，心头一静——身上的牵制脱开了。"
+msgstr ""
+
+#. hover of 寂识·止念 (a 神通 of 日陀罗寺): {cost} 灵力; {beats} beats (拍) of a busy an enemy caused are removed (a shorter busy ends at once); usable once per fight, only while held.
+#: core/specials/silent_sense_conjure.gd
+msgid "被人制住时才用得上（重招震得失衡、被封、被困）：耗 {cost} 灵力，那一阵忙少 {beats} 拍，不满 {beats} 拍的当场解开；不占拍，每场一次，解不了自己招式带来的忙"
 msgstr ""
 
 #: core/specials/special_functions.gd
@@ -8234,9 +8253,9 @@ msgstr ""
 msgid "$N两手一松，身子往后一让，像船头解开了缆，由着水把船推开半尺——就等对面那一下过来。"
 msgstr ""
 
-#. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (手): from a blow that lands on you.
+#. hover of 使出「解缆」 (a 花紫会 move): {force} the internal power it takes. 讨 is 花紫会's way of winning an extra move (拍): from a blow that lands on you. 「解缆」 costs no move itself.
 #: core/specials/untie_perform.gd
-msgid "摆一个守势：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）；对方这一回合没拍了，就白摆。用 {force} 点内力"
+msgid "摆一个守势，不占拍：这一回合对方下一招，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr ""
 
 #. doc/skill/essencemagic: 空识 (void sense), as a button.
@@ -9320,10 +9339,6 @@ msgstr ""
 msgid "用 {force} 点内力和 {sen} 点神以目光摄住对手，伤其精（对手可能避开）"
 msgstr ""
 
-#: presentation/battle/battle_action_presentation_catalog.gd
-msgid "耗 {cost} 灵力，{rounds} 回合内第一次受敌牵制少忙一拍，不抵消自身反噬"
-msgstr ""
-
 #. hover of 施法「遁」 (dun.c at oneself): out of the fight to {region}{room} (雪亭镇城隍庙); {mana} mana; it can fail.
 #: presentation/battle/battle_action_presentation_catalog.gd
 msgid "脱离战斗，回到{region}{room}（{mana} 法力，可能失败）"
@@ -9853,6 +9868,16 @@ msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
 msgid "有招可接，趁现在。"
+msgstr ""
+
+#. the 连战 bar's stamp when the player is held by an enemy (off balance, sealed, trapped) and has a move that answers it.
+#: presentation/battle/battle_flow_bar.gd
+msgid "受制"
+msgstr ""
+
+#. the 连战 bar's note under 受制: the player may answer the hold with the one move that is lit (寂识·止念, once a fight) or let it pass with 收势.
+#: presentation/battle/battle_flow_bar.gd
+msgid "被制住了：出手解开，或收势硬挨。"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
@@ -11236,7 +11261,7 @@ msgstr ""
 msgid "已按刀"
 msgstr ""
 
-#. a battle button greyed while the player is busy after 「玄羽乱舞」: {move} the one move they can still play (「回锋」).
+#. a battle button greyed while the player is busy (after their own 「玄羽乱舞」, or held by an enemy): {move} the one move they can still play (「回锋」, 寂识·止念).
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "忙着，只使得出{move}"
 msgstr ""
@@ -11244,6 +11269,26 @@ msgstr ""
 #. a battle button greyed: the move ({move}, 「回锋」) can only be played in the busy (忙) another move ({after}, 「玄羽乱舞」) leaves.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "只在{after}之后的忙里使得出"
+msgstr ""
+
+#. a battle button (寂识·止念) greyed while the player is busy with something it cannot undo: a busy (忙) their own move left, or a hold they already let pass with 收势.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "这一阵忙解不了"
+msgstr ""
+
+#. a battle button greyed: the move (寂识·止念) answers being held by an enemy (thrown off balance, sealed, trapped) and can only be used then.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "被制住时才使得出"
+msgstr ""
+
+#. a battle button (「解缆」) greyed: the player already won this round's one extra move (拍), so the stance would win nothing.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "这一回合的一拍已到手"
+msgstr ""
+
+#. a battle button (「解缆」) greyed: no enemy can still move at the player this round (out of moves, or busy), so the stance would wait for nothing.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "对面这一回合出不了手"
 msgstr ""
 
 #. a battle button greyed: the move can only be the hand the player's school wins this round ({earn}: its name, 连 for 春风快意刀), which is not what is left now.
@@ -11284,10 +11329,6 @@ msgstr ""
 #. an enemy struck twice in a row while the player's heavy (重) move took their last move (手) this round: $N the enemy.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N趁你收招，连出两手！"
-msgstr ""
-
-#: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N借寂识稳住脚步，少失一拍。"
 msgstr ""
 
 #. a 重 move landed and threw its victim off balance: $N the one hit, who loses their next beat (手).
@@ -59199,7 +59240,7 @@ msgstr ""
 
 #. choyin.wupeng_boat.mooring act.acts.steps.say
 #: data/choyin/world.json
-msgid "可他这一回合要是没手了呢？那你就白摆了。摆之前，先看清楚他手里还剩几手。"
+msgid "摆这一下不费你的手。可他这一回合要是没手了，你摆给谁看？那就别摆。摆好了也别自己又把他打歪——他站不稳，那一下过不来，你就白摆了。"
 msgstr ""
 
 #. choyin.wupeng_boat.mooring act.acts.steps.emote
@@ -78798,10 +78839,15 @@ msgstr ""
 msgid "这叫止念。让他封住你一时，莫再替他多困自己一刻。"
 msgstr ""
 
+#. fanfang.temple_yard.bell act.acts.steps.say
+#: data/fanfang/world.json
+msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的。一场架里，钟只响一回。"
+msgstr ""
+
 #. fanfang.temple_yard.bell act.acts.steps.line
 #: data/fanfang/world.json
 msgid ""
-"领悟「寂识·止念」。激发八识神通，战斗中耗五十灵力，两回合内第一次受敌牵制，少忙一拍。\n"
+"领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
 msgstr ""
 
 #. fanfang.temple_yard.bell act.acts.steps.line
@@ -92195,7 +92241,7 @@ msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
 #: data/native/npcs.json
-msgid "对面打过来，你收住了，这一阵忙就过去了；收不住，挨了打，该忙的还得忙。"
+msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
