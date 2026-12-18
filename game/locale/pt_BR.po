@@ -52020,11 +52020,14 @@ msgstr "Pronto"
 msgid "按着的那一拍到了，这一回合怎么出由你定。"
 msgstr "O turno ganho esperando chegou: a rodada é sua."
 
-msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
-msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."
+#~ msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+#~ msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."
 
 msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
 msgstr "O turno ganho esperando: o primeiro corte sai mais certeiro que de costume, e mais pesado. Assim é uma lâmina que sabe esperar."
 
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. O primeiro corte do turno ganho esperando é mais certeiro e mais pesado. Mão no cabo só uma vez por rodada."
+
+msgid "$N这头一刀是按着刀等来的，又准又重。"
+msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."

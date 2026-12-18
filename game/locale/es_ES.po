@@ -51934,11 +51934,14 @@ msgstr "Listo"
 msgid "按着的那一拍到了，这一回合怎么出由你定。"
 msgstr "Ha llegado el turno contenido: este asalto es tuyo."
 
-msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
-msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."
+#~ msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+#~ msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."
 
 msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
 msgstr "El turno ganado esperando: su primer tajo sale más certero que de costumbre, y más fuerte. Así es una hoja que sabe esperar."
 
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. El primer tajo del turno ganado esperando es más certero y más fuerte. La mano en la empuñadura, solo una vez por asalto."
+
+msgid "$N这头一刀是按着刀等来的，又准又重。"
+msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."

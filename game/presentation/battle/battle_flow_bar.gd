@@ -141,7 +141,9 @@ func _words() -> void:
 	# TRANSLATORS: a switch on the 连战 (continuous combat) bar, shown to a 鬼笠馆 fighter: on, 连战 holds the blade (按刀) for them in a round with no held move. Keep it short (a chip).
 	_hold_word = tr("蓄势", "连战")
 	# TRANSLATORS: hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
-	_hold_chip.tooltip_text = tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。") + "\n" + tr("仅影响自动选招，切换不耗拍。")
+	var hold_hint: String = tr("开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。")
+	var free_note: String = tr("仅影响自动选招，切换不耗拍。")
+	_hold_chip.tooltip_text = hold_hint + "\n" + free_note
 	_size_hold()
 	_show_cycle()
 
@@ -487,7 +489,9 @@ func _roster(p: BattlePresentationProjection, portrait: Callable, width: float) 
 			_picks.append(pick)
 			_order.add_child(pick)
 	var side: int = 28 if _narrow else 38
-	order_wanted = ids.size() * (side + 3) <= width * 0.35
+	# On the bar itself 蓄势 stands in the same row: the order is weighed against what is left.
+	var room: float = width - (_hold_width(true) if _hold_wanted and _host == null else 0.0)
+	order_wanted = ids.size() * (side + 3) <= room * 0.35
 	_order.visible = order_wanted and (_host == null or _order_allowed)
 	for i: int in _picks.size():
 		var value: BattleParticipantProjection = p.participant(ids[i])

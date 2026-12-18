@@ -13,34 +13,27 @@ extends PerformFunction
 ## _init, reads these numbers and overrides only its lines and colour.
 ## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): the hand it holds comes with an edge — the first
 ## blow its performer strikes in the round that hand comes to them (early, or with the next round)
-## is surer and heavier (`edge` percent on attack power and on damage); and it no longer waits the
-## performs' shared rounds (`cooldown` 0): it stands in for the round's 按刀, once a round as that.
+## is surer and heavier (`edge` percent on attack power and on damage). It waits the performs'
+## shared rounds as before: measured without them, played every round, it broke the ruler's cap.
 ## Its numbers are the skill's own (skills.json `perform_rules.wait_tide.numbers`):
 ## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
 ## - `edge`: the percent on that first blow's attack power and damage.
-## - `cooldown`: the rounds it waits before it can be played again.
 const SKILL: StringName = &"ghost-hat-sword"
 const NUMBERS: StringName = &"wait_tide"
 const FORCE: String = "force"
 const EDGE: String = "edge"
-const COOLDOWN: String = "cooldown"
 
 
 func _init() -> void:
 	id = &"wait_tide"
 	label = "「待潮」"
-	number_keys = [FORCE, EDGE, COOLDOWN]
+	number_keys = [FORCE, EDGE]
 	holds_till_blow = true
 
 
 func held_edge_percent(catalog: ContentCatalog) -> int:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	return 0 if skill == null else skill.perform_number(NUMBERS, EDGE)
-
-
-func cooldown_rounds(catalog: ContentCatalog) -> int:
-	var skill: SkillDefinition = catalog.skill(SKILL)
-	return -1 if skill == null else skill.perform_number(NUMBERS, COOLDOWN)
 
 
 func perform(context: SpecialContext) -> bool:

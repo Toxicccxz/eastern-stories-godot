@@ -26,7 +26,7 @@ const MOON_MARK: String = "学了待月"
 const CAME: String = "潮落了空，$N按着的那一拍到了"
 const STRUCK: String = "挨了这一下"
 const CAPPED: String = "已多过一拍"
-const EDGE: String = "这头一刀又准又重"
+const EDGE: String = "这头一刀是按着刀等来的"
 const XU: StringName = CombatSchoolSkeleton.EARN_HELD_BEAT
 
 ## The fixture's fight is a SCRIPTED one (TEST-ONLY): the perform's own policy, taking it.
@@ -59,7 +59,8 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_edge_on_first_blow()
 	_test_edge_waits_for_own_beat()
 	_test_edge_lapses()
-	_test_no_cooldown()
+	_test_edge_back_to_back()
+	_test_shared_cooldown()
 	BattlePace.manual_turns = pace_turns
 	BattlePace.stance = pace_stance
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -285,7 +286,7 @@ func _test_moon() -> void:
 
 
 ## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): the hand 「待潮」 holds comes with an edge for
-## the first blow of the round it comes in, and the move waits no rounds of its own; 「待月」 the same.
+## the first blow of the round it comes in; 「待月」 the same.
 func _test_edge_data() -> void:
 	var catalog: ContentCatalog = GameContent.catalog()
 	var skill: SkillDefinition = catalog.skill(GHOST)
@@ -293,18 +294,16 @@ func _test_edge_data() -> void:
 	var moon: PerformFunction = SpecialFunctions.perform(MOON)
 	var edge: int = skill.perform_number(PERFORM, "edge")
 	_check(edge > 0 and tide.held_edge_percent(catalog) == edge and moon.held_edge_percent(catalog) == edge, "its edge is the skill's number, 「待月」's the same: %d" % edge)
-	_check(skill.perform_numbers[PERFORM].has("cooldown") and tide.cooldown_rounds(catalog) == 0 and moon.cooldown_rounds(catalog) == 0, "it waits no rounds of its own (it is the round's 按刀)")
-	_check(tide.number_keys == (["force", "edge", "cooldown"] as Array[String]), "the three numbers are required of the record")
-	var plain := PerformFunction.new()
-	_check(plain.held_edge_percent(catalog) == 0 and plain.cooldown_rounds(catalog) == -1, "any other perform: no edge, the shared wait")
+	_check(tide.number_keys == (["force", "edge"] as Array[String]), "both numbers are required of the record")
+	_check(PerformFunction.new().held_edge_percent(catalog) == 0, "any other perform: no edge")
 	for id: StringName in SpecialFunctions.PERFORMS:
 		if id != PERFORM and id != MOON:
-			_check(SpecialFunctions.perform(id).cooldown_rounds(catalog) == -1 and SpecialFunctions.perform(id).held_edge_percent(catalog) == 0, "%s keeps the shared wait, no edge" % id)
+			_check(SpecialFunctions.perform(id).held_edge_percent(catalog) == 0, "%s holds no edge" % id)
 
 
 ## The enemy's moves land (the top draws): the hand comes with the next round, and that round's
 ## first blow of the player's is heavier by the edge than the same blow after a plain 按刀; the
-## second blow is not. The log says so once, before the blow.
+## second blow is not. The log says so once, right after that blow (the events keep their order).
 func _test_edge_on_first_blow() -> void:
 	var edge: int = GameContent.catalog().skill(GHOST).perform_number(PERFORM, "edge")
 	var dealt: Dictionary[bool, Array] = {}
@@ -369,7 +368,7 @@ func _test_edge_waits_for_own_beat() -> void:
 	var live: Array = f.scheduler._edge_live[PLAYER] # TEST-ONLY
 	f.scheduler._edge_live.erase(PLAYER) # TEST-ONLY
 	f.scheduler._fill_modifiers(f.bindings) # TEST-ONLY
-	_check(standing == ([f.scheduler._modifiers.read(PLAYER).attack_percent, f.scheduler._modifiers.read(PLAYER).damage_percent] as Array[int]), "outside a beat of their own nothing of theirs carries it (the round's standing percents are the same with and without)")
+	_check(standing == ([f.scheduler._modifiers.read(PLAYER).attack_percent, f.scheduler._modifiers.read(PLAYER).damage_percent] as Array[int]), "the round's standing percents (what any blow outside a beat of their own is filled with) do not hold the edge: it is added on their own beat only")
 	f.scheduler._edge_live[PLAYER] = live # TEST-ONLY
 	_check(f.scheduler.waiting_for_player(f.bindings) and f.scheduler.choose_attack(_quick(f), f.bindings), "their own beat: a 快")
 	_advance(f, 1.0)
@@ -424,31 +423,55 @@ func _test_edge_lapses() -> void:
 	_check(g.scheduler.held_edge(PLAYER) == 0, "between rounds nothing is live")
 
 
-## 「待潮」 is the round's 按刀 (once a round as that): under the performs' shared wait it is ready
-## again the next round. A perform that names no wait of its own takes the shared one.
-func _test_no_cooldown() -> void:
+## Two holds back to back through the rounds themselves (TopRandom: every blow lands): 「待潮」 in
+## round one, and between the rounds 「待潮」 again for round two. Round two opens with the first
+## one's hand and its edge (one blow); the second stays owed and comes with round three (one blow).
+## The events stay in order, the edge's line right after the blow it rode.
+func _test_edge_back_to_back() -> void:
+	var f: Fixtures.SchedulerFixture = _fixture(Beats.TopRandom.new())
+	f.scheduler.player_tactics().set_cooldown_rounds(0) # TEST-ONLY: the bookkeeping, not the wait
+	f.bindings[0].relationship.mark_lethal_target(ENEMY) # TEST-ONLY
+	f.bindings[1].relationship.mark_lethal_target(PLAYER)
+	f.bindings[0].state.vitality = CharacterResourceState.new(40000, 40000, 40000) # TEST-ONLY
+	f.bindings[1].state.vitality = CharacterResourceState.new(40000, 40000, 40000) # TEST-ONLY
+	_advance(f)
+	_check(_order(f, ACTION), "round one: 「待潮」")
+	_advance(f, 0.0)
+	_run_round(f)
+	var second: int = f.scheduler.rounds_completed()
+	_check(_order(f, ACTION), "between the rounds: 「待潮」 again, for round two (no rounds to wait)")
+	_advance(f, 0.0)
+	_check(f.scheduler._edge_owed.get(PLAYER, {}).size() == 2, "both edges are owed, each by its round: %s" % [f.scheduler._edge_owed.get(PLAYER, {})]) # TEST-ONLY
+	var quick: StringName = _quick(f)
+	_check(f.scheduler.choose_attack(quick, f.bindings), "round two: a 快")
+	_advance(f, 1.0)
+	_check(f.scheduler.round_beats_of(PLAYER).earned == ([XU] as Array[StringName]) and _times_logged(f, EDGE) == 1 and f.scheduler._edge_owed.get(PLAYER, {}).has(second), "round two opened with the first hold's hand, its edge on that blow; the second's still owed") # TEST-ONLY
+	_check(f.scheduler.choose_attack(quick, f.bindings), "round two: another 快")
+	_run_round(f)
+	_check(_times_logged(f, EDGE) == 1, "one blow a hold: the second 快 of round two carried none")
+	_check(f.scheduler.choose_attack(quick, f.bindings), "round three: a 快")
+	_advance(f, 1.0)
+	_check(f.scheduler.round_beats_of(PLAYER).earned == ([XU] as Array[StringName]) and _times_logged(f, EDGE) == 2 and f.scheduler._edge_owed.is_empty(), "round three opened with the second hold's hand and its edge: %d" % _times_logged(f, EDGE)) # TEST-ONLY
+	var events: Array[CombatSchedulerEvent] = f.scheduler.events()
+	var ordered: bool = true
+	var after_blow: bool = true
+	for index: int in events.size():
+		ordered = ordered and events[index].sequence == index + 1 and (index == 0 or events[index].progression_order > events[index - 1].progression_order)
+		if events[index].kind == CombatSchedulerEvent.Kind.NPC_CHAT and events[index].chat != null and events[index].chat.lines()[0].template.contains(EDGE):
+			after_blow = after_blow and index > 0 and events[index - 1].kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and events[index - 1].actor_id == PLAYER
+	_check(ordered, "the events keep their sequence and their order")
+	_check(after_blow, "the edge's line stands right after the player's blow")
+
+
+## 「待潮」 waits the performs' shared rounds as any perform (measured without them it broke the
+## ruler's cap: DECISIONS「师娘线修补二 · 乙」).
+func _test_shared_cooldown() -> void:
 	var f: Fixtures.SchedulerFixture = _fixture(_zeros())
 	f.scheduler.player_tactics().set_cooldown_rounds(2)
 	_advance(f)
 	_check(_order(f, ACTION), "「待潮」 ordered")
 	_advance(f, 0.0)
-	_check(f.scheduler.player_tactics().cooldown_left(ACTION) == 0, "played: no rounds to wait")
-	_run_round(f)
-	_run_round(f)
-	_check(f.scheduler.unaffordable_action_reason(KEY, f.bindings).is_empty() and _order(f, ACTION), "and it is played again two rounds on")
-	_advance(f, 0.0)
-	_check(f.scheduler.player_tactics().cooldown_left(ACTION) == 0, "again none")
-	# The shared wait stands for a perform with none of its own (TEST-ONLY: 「待潮」's number raised).
-	var numbers: Dictionary = GameContent.catalog().skill(GHOST).perform_numbers[PERFORM]
-	var kept: int = numbers["cooldown"]
-	numbers["cooldown"] = 3 # TEST-ONLY
-	var g: Fixtures.SchedulerFixture = _fixture(_zeros())
-	g.scheduler.player_tactics().set_cooldown_rounds(2)
-	_advance(g)
-	_check(_order(g, ACTION), "「待潮」 ordered")
-	_advance(g, 0.0)
-	_check(g.scheduler.player_tactics().cooldown_left(ACTION) == 4, "a wait of its own (3) is kept, counted as the shared one is (N + 1 at the boundary): %d" % g.scheduler.player_tactics().cooldown_left(ACTION))
-	numbers["cooldown"] = kept # TEST-ONLY
+	_check(f.scheduler.player_tactics().cooldown_left(ACTION) == 3, "played: the shared wait (2 rounds after this one): %d" % f.scheduler.player_tactics().cooldown_left(ACTION))
 
 
 func _run_round(f: Fixtures.SchedulerFixture) -> void:
@@ -476,6 +499,16 @@ func _quick(f: Fixtures.SchedulerFixture) -> StringName:
 		if move.tag == CombatMoveTags.QUICK:
 			return move.action_id
 	return &""
+
+
+func _times_logged(f: Fixtures.SchedulerFixture, text: String) -> int:
+	var times: int = 0
+	for event: CombatSchedulerEvent in f.scheduler.events():
+		if event.kind != CombatSchedulerEvent.Kind.NPC_CHAT or event.chat == null:
+			continue
+		for line: VisionLine in event.chat.lines():
+			times += int(line.template.contains(text))
+	return times
 
 
 func _logged(f: Fixtures.SchedulerFixture, text: String) -> bool:

@@ -63,13 +63,6 @@ func held_edge_percent(_catalog: ContentCatalog) -> int:
 	return 0
 
 
-## 师娘线修补二 乙: the rounds this perform waits before it can be played again; -1 the performs'
-## shared wait (pacing `perform_cooldown_rounds`), 0 none (one that stands in for a move its school
-## already limits to once a round: 「待潮」 is the round's 按刀).
-func cooldown_rounds(_catalog: ContentCatalog) -> int:
-	return -1
-
-
 func perform(_context: SpecialContext) -> bool:
 	return false
 

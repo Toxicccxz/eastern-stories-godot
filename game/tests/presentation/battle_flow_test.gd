@@ -160,11 +160,16 @@ func _bide(tree: SceneTree) -> void:
 	# 继续: that round is played with moves, no second hold in it.
 	var round: int = p.round_number
 	panel.flow_button.pressed.emit()
-	for frame: int in 240:
+	var first: StringName = &""
+	for frame: int in 600:
 		await tree.process_frame
-		if not ui._flow.waiting:
+		var now: BattlePresentationProjection = ui.current_projection()
+		if not now.active or now.round_number != round:
 			break
-	_check(ui._flow.running and coordinator.read().hold_reason().is_empty() or ui.current_projection().round_number != round, "继续: a move, not a hold, in the round the hand came to")
+		if now.player_beats != null and not now.player_beats.spent.is_empty():
+			first = now.player_beats.spent[0]
+			break
+	_check(not first.is_empty() and first != CombatBeatRules.COST_HOLD, "继续: the first beat of the round the hand came to is a move, not a hold (%s)" % first)
 	panel.flow_button.pressed.emit()
 	for frame: int in 600:
 		await tree.process_frame
@@ -206,7 +211,8 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 				seen_small[bar_worded(ui)] = true
 			else:
 				_check(chip.text == chip.tr("蓄势", "连战") and chip.get_parent() == ui.flow_bar, "%s: on the bar it is written whole" % locale)
-	_check(seen_small.has(true), "closed up 蓄势 is written where the row has room (zh_CN)")
+	_check(seen_small.has(true), "closed up 蓄势 is written where the row has room")
+	_check(seen_small.has(false), "and stands as its tick alone where the sentence needs the room (ru)")
 	language.release()
 	ui._safe.set_capability(previous)
 	ui.refresh_projection()

@@ -2163,11 +2163,13 @@ func _take_beat(
 	if event == null:
 		beats.spend(SPENT_WAIT, 1)
 		return true
+	_emit(event)
+	# The blow's event stands first (its sequence and order were taken when it resolved); the
+	# line on the edge it carried follows it.
 	if edge > 0 and event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null and _struck_move(event.resolution) != null:
 		_edge_live.erase(actor_id)
-		# TRANSLATORS: the battle log, before a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for has come; this first cut of theirs is surer and heavier.
-		_emit(_note_event(actor_id, TranslationServer.translate("$N按着刀等来了这一拍，这头一刀又准又重。"), ColoredLine.HIC))
-	_emit(event)
+		# TRANSLATORS: the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
+		_emit(_note_event(actor_id, TranslationServer.translate("$N这头一刀是按着刀等来的，又准又重。"), ColoredLine.HIC))
 	var npc_beat: bool = false
 	if event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null:
 		var resolution: CombatSliceOpportunityResult = event.resolution

@@ -53240,11 +53240,14 @@ msgstr "Ready"
 msgid "按着的那一拍到了，这一回合怎么出由你定。"
 msgstr "Your held beat is here. This round is yours."
 
-msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
-msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
+#~ msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+#~ msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
 
 msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
 msgstr "The beat you waited for—its first cut goes surer than usual, and heavier. A blade that has waited is like that."
 
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. The first cut of the beat you waited for is surer and heavier. Only one hold a round."
+
+msgid "$N这头一刀是按着刀等来的，又准又重。"
+msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."

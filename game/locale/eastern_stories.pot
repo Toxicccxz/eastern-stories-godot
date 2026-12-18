@@ -9786,7 +9786,6 @@ msgstr ""
 msgid "看清起手就克制，平时偏用快、虚。"
 msgstr ""
 
-#. hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
 #: presentation/battle/battle_flow_bar.gd
 msgid "仅影响自动选招，切换不耗拍。"
 msgstr ""
@@ -11347,9 +11346,9 @@ msgstr ""
 msgid "$N说道：{line}"
 msgstr ""
 
-#. the battle log, before a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for has come; this first cut of theirs is surer and heavier.
+#. the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
-msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr ""
 
 #. the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.

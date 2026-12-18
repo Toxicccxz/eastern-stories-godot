@@ -2070,8 +2070,7 @@
 					},
 					"numbers": {
 						"force": 10,
-						"edge": 30,
-						"cooldown": 0
+						"edge": 20
 					}
 				},
 				"wait_moon": {
