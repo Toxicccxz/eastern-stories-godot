@@ -49,6 +49,9 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 ## goes to 改为自动 above it (closed up), never out; its down to the order nearest below; the
 ## last move's right stays; the orders walk to their end and stop, up to the chosen move, down
 ## nowhere; closed up, 改为自动's down is the chosen move and the orders' down never climbs to it.
+## Closed up the moves stand in two rows (DECISIONS「小屏战斗排法」): a tag's lower move's up is
+## its upper one, the upper one's down the lower; the strip is above the upper row, the orders
+## below the lower.
 func _panel_walk(tree: SceneTree, small: bool) -> void:
 	var size: String = "960×540" if small else "1280×720"
 	var stage: Dictionary = await _stage(tree, small, _projection(true, true, -1))
@@ -60,21 +63,34 @@ func _panel_walk(tree: SceneTree, small: bool) -> void:
 	for id: StringName in panel.move_order():
 		moves.append(panel.move_buttons[id])
 	var chosen: Button = panel.move_buttons[CHOSEN]
+	_check(panel.move_rows() == (2 if small else 1), "%s: the moves in %d row(s)" % [size, panel.move_rows()])
+	# Closed up: the move over each move and the one under it (null: none).
+	var over: Dictionary[Button, Button] = {}
+	var under: Dictionary[Button, Button] = {}
+	var grid: Array = panel._move_grid()
+	for at: int in range(1, grid.size()):
+		for index: int in (grid[at] as Array).size():
+			if grid[at][index] != null and grid[at - 1][index] != null:
+				over[grid[at][index] as Button] = grid[at - 1][index] as Button
+				under[grid[at - 1][index] as Button] = grid[at][index] as Button
+	_check(over.size() == (4 if small else 0), "%s: %d moves stand under another" % [size, over.size()])
 	for move: Button in moves:
 		await _focus(tree, move)
 		await _press(tree, JOY_BUTTON_DPAD_UP)
 		var at: Control = _owner(tree)
-		if small:
+		if over.has(move):
+			_check(at == over[move], "%s: up from %s to the move over it (at %s)" % [size, move.name, _name(at)])
+		elif small:
 			_check(at == panel.manual_button, "%s: up from %s to 改为自动 above it, not out (at %s)" % [size, move.name, _name(at)])
 		else:
 			_check(at == move, "%s: up from %s stays (at %s)" % [size, move.name, _name(at)])
 	var order_row: Control = panel._orders.get_parent() as Control
 	for move: Button in moves:
 		await _focus(tree, move)
-		var nearest: Control = _nearest_below(order_row, move)
+		var nearest: Control = under[move] if under.has(move) else _nearest_below(order_row, move)
 		await _press(tree, JOY_BUTTON_DPAD_DOWN)
 		var at: Control = _owner(tree)
-		_check(at != null and at == nearest, "%s: down from %s to the order straight below, %s (at %s)" % [size, move.name, _name(nearest), _name(at)])
+		_check(at != null and at == nearest, "%s: down from %s to what is straight below, %s (at %s)" % [size, move.name, _name(nearest), _name(at)])
 	_check(_nearest_below(order_row, moves[-1]) != panel.first_action_button(), "%s: the last move is not over the first order (the walk above means something)" % size)
 	await _focus(tree, moves[-1])
 	await _press(tree, JOY_BUTTON_DPAD_RIGHT)
@@ -82,9 +98,9 @@ func _panel_walk(tree: SceneTree, small: bool) -> void:
 	await _focus(tree, moves[0])
 	await _press(tree, JOY_BUTTON_DPAD_LEFT)
 	var head: Control = panel.stance_buttons[CombatStance.Value.ATTACK]
-	_check(_owner(tree) == (moves[0] if small else head), "%s: left from the first move %s (at %s)" % [size, "stays" if small else "to 攻", _name(_owner(tree))])
+	_check(_owner(tree) == head, "%s: left from the first move to 攻 (at %s)" % [size, _name(_owner(tree))])
 	# Along the orders to their end, which stops; back to their head.
-	var first_order: Control = head if small else panel.first_action_button()
+	var first_order: Control = panel.first_action_button()
 	await _focus(tree, first_order)
 	var walked: Array[Control] = [first_order]
 	for step: int in 14:
@@ -121,7 +137,8 @@ func _panel_walk(tree: SceneTree, small: bool) -> void:
 		await _press(tree, JOY_BUTTON_DPAD_DOWN)
 		if _owner(tree) != down[-1]:
 			down.append(_owner(tree))
-	_check(down.size() == 2 and order_row.is_ancestor_of(down[1]), "%s: down from the first move: one order, then it stays: %s" % [size, _names(down)])
+	var steps: int = 3 if small else 2
+	_check(down.size() == steps and order_row.is_ancestor_of(down[-1]) and (not small or down[1] == under[moves[0]]), "%s: down from the first move: %s one order, then it stays: %s" % [size, "the move under it, " if small else "", _names(down)])
 	# Nothing above the panel is ever reached: a walk up and right from every control.
 	var escaped: Array[String] = []
 	for control: Control in _focusables(panel):
@@ -154,8 +171,15 @@ func _strip_shows_and_hides(tree: SceneTree) -> void:
 	_check(_owner(tree) == manual, "and stops there (at %s)" % _name(_owner(tree)))
 	await _press(tree, JOY_BUTTON_DPAD_UP)
 	_check(_owner(tree) == panel.move_buttons[CHOSEN], "its up: the chosen move (at %s)" % _name(_owner(tree)))
-	await _press(tree, JOY_BUTTON_DPAD_UP)
-	_check(_owner(tree) == panel.move_buttons[CHOSEN], "nothing above the moves without the strip (at %s)" % _name(_owner(tree)))
+	# The chosen move stands in the lower row here: up to the move over it, and no further.
+	var top: Control = panel.move_buttons[CHOSEN]
+	for line: Array in panel._move_grid():
+		var across: int = line.find(panel.move_buttons[CHOSEN])
+		if across >= 0:
+			top = (panel._move_grid()[0] as Array)[across] as Control
+	for step: int in 3:
+		await _press(tree, JOY_BUTTON_DPAD_UP)
+	_check(_owner(tree) == top, "nothing above the moves without the strip (at %s)" % _name(_owner(tree)))
 	panel.present(_projection(true, true, -1))
 	await _frames(tree, 3)
 	_check(manual.get_parent() == panel.strip_row, "the strip back: 改为自动 above the moves again")
