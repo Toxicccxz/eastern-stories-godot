@@ -443,9 +443,9 @@ func _check_combat_data() -> void:
 				_errors.append("skills: '%s' conjures '%s', which carries something" % [skill.skill_id, npc_id])
 
 
-## 练功 四 (FamilyQuestion): the master teaches the skill the question hangs on, the one who
-## answers can be sparred with, and the school it echoes in wins its beat by an enemy's miss
-## (the answer is about a blow that missed).
+## 练功 四 (FamilyQuestion): the master takes apprentices and has the skill the question hangs
+## on, the one who answers is an NPC, and the school it echoes in wins its beat by an enemy's
+## miss (the answer is about a blow that missed).
 func _check_question(origin: String, question: FamilyQuestion) -> void:
 	if question == null:
 		return

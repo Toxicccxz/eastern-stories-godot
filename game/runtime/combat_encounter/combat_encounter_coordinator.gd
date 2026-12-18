@@ -1504,10 +1504,13 @@ func _answer_question(summary: CombatSparSummary) -> void:
 		for question: FamilyQuestion in GameContent.catalog().questions():
 			if not question.answers(player.state, npc.definition().definition_id):
 				continue
-			player.state.marks[question.answered_mark] = 1
 			# TRANSLATORS: one the player sparred with answers the question their master sent them with: {npc} who, {line} what they say.
 			var line: String = TranslationServer.translate("{npc}说道：{line}").format({"npc": TranslationServer.translate(npc.definition().display_name), "line": TranslationServer.translate(question.answer_for(summary.opponent_missed(opponent_id)))})
-			map.hud().npc_says_after_fight(npc, [ColoredLine.new(line)], [line])
+			# The mark is kept when the line is said, not before: it waits for the fight's screens
+			# to go, and a game saved and left meanwhile has not heard it (he answers the next spar).
+			var state: CharacterState = player.state
+			var mark: String = question.answered_mark
+			map.hud().npc_says_after_fight(npc, [ColoredLine.new(line)], [line], func() -> void: state.marks[mark] = 1)
 			return
 
 

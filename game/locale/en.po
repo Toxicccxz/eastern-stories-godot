@@ -6797,14 +6797,14 @@ msgstr "{line} [color=#8b959e](-{damage})[/color]"
 msgid "{line}（-{damage}）"
 msgstr "{line} (-{damage})"
 
-msgid "$N抢得一拍"
-msgstr "$N {N:seize|seizes} an extra beat"
+#~ msgid "$N抢得一拍"
+#~ msgstr "$N {N:seize|seizes} an extra beat"
 
-msgid "$N被震得失衡"
-msgstr "$N {N:are|is} knocked off balance"
+#~ msgid "$N被震得失衡"
+#~ msgstr "$N {N:are|is} knocked off balance"
 
-msgid "$N一招落空"
-msgstr "$N {N:swing|swings} at nothing"
+#~ msgid "$N一招落空"
+#~ msgstr "$N {N:swing|swings} at nothing"
 
 msgid "无碍"
 msgstr "Fine"
@@ -53098,8 +53098,8 @@ msgstr "Jilian turns her ear to the bell, fingers resting among the bronze studs
 msgid "去院里找你师兄过一手。顺便替我问他，拳头打空，什么时候最难收回去？"
 msgstr "Go find your senior brother in the yard and trade a round with him. While you're at it, ask him for me: when a punch misses, at what moment is it hardest to pull back?"
 
-msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一剑，我只能挨着。"
-msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more cut from you and all I could do was take it."
+#~ msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一剑，我只能挨着。"
+#~ msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more cut from you and all I could do was take it."
 
 msgid "师父又问这个。头回我答「打空的时候」，他让我打了一下午木桩。是胳膊伸直了，人还在往前走。今天没碰上，往后你会碰上。"
 msgstr "Master's asking that again. The first time, I answered 'when it misses', and he had me hitting the wooden posts all afternoon. It's when the arm's gone straight and the body's still moving forward. It didn't come up today. Sooner or later it will."
@@ -53109,3 +53109,6 @@ msgstr "The arm's gone straight, and the body's still moving forward"
 
 msgid "问着了？"
 msgstr "Found your answer?"
+
+msgid "师父又问这个……就刚才。胳膊伸直了，人还在往前走。你再来一下，我只能挨着。"
+msgstr "Master's asking that again... Just now. The arm's gone straight and the body's still moving forward. One more strike from you and all I could do was take it."

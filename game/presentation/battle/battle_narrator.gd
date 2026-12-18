@@ -354,13 +354,14 @@ static func seen(vision_lines: Array[VisionLine], cast: BattlePresentationProjec
 		# 练功 四: a line come back to its actor, as written (nobody says it).
 		if line.cue == VisionLine.CUE_ECHO:
 			told.with_cue(BattleNarrationLine.CUE_ECHO, line.actor_id)
-		# 战斗拍数 C: the scheduler's note of a beat won (「$N抢得一拍（隙）！」) cues the show.
-		elif line.template.begins_with("$N抢得一拍"):
+		# 战斗拍数 C: the scheduler's note of a beat won (「$N抢得一拍（隙）！」) cues the show; 战斗拍数
+		# E: its notes of 失衡 and 露空 too. By the line's own cue: its words are another language's
+		# by now (read by their Chinese beginning, no other language had the show).
+		elif line.cue == VisionLine.CUE_EARNED:
 			told.with_cue(BattleNarrationLine.CUE_EARNED)
-		# 战斗拍数 E: its notes of 失衡 and 露空 cue the show too.
-		elif line.template.begins_with("$N被震得失衡"):
+		elif line.cue == VisionLine.CUE_STAGGER:
 			told.with_cue(BattleNarrationLine.CUE_STAGGER)
-		elif line.template.begins_with("$N一招落空"):
+		elif line.cue == VisionLine.CUE_EXPOSED:
 			told.with_cue(BattleNarrationLine.CUE_EXPOSED)
 		lines.append(told)
 	return lines

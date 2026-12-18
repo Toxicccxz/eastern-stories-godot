@@ -18,10 +18,15 @@ var status_ratio: int = -1
 var actor_name: String = ""
 ## What the line is besides its words, for the one that shows it ("" a line as any): CUE_ECHO a
 ## line nobody says — something heard before that comes back to `actor_id` (练功 四, DECISIONS
-## 「入门的一问」), shown as their own thought, with no name before it.
+## 「入门的一问」), shown as their own thought, with no name before it; CUE_EARNED / CUE_STAGGER /
+## CUE_EXPOSED the fight's notes of a beat won, of one thrown off balance, of one left open
+## (战斗拍数 C, E): the words are translated before they are shown, so the show goes by this.
 var cue: StringName = &""
 
 const CUE_ECHO: StringName = &"echo"
+const CUE_EARNED: StringName = &"earned"
+const CUE_STAGGER: StringName = &"stagger"
+const CUE_EXPOSED: StringName = &"exposed"
 
 
 func _init(

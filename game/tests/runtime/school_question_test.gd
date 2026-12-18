@@ -154,7 +154,7 @@ func _test_fight_record() -> void:
 	var earned_at: int = -1
 	var echoes: Array[int] = []
 	for index: int in lines.size():
-		if lines[index].template.begins_with("$N抢得一拍"):
+		if lines[index].cue == VisionLine.CUE_EARNED:
 			earned_at = index
 		if lines[index].cue == VisionLine.CUE_ECHO:
 			echoes.append(index)
@@ -172,6 +172,13 @@ func _test_fight_record() -> void:
 	other.scheduler.choose_attack(beats._move_with(other, CombatMoveTags.QUICK).action_id, other.bindings)
 	var unheard: CombatSchedulerAdvanceResult = beats._round(other)
 	_check(beats._notes(unheard, "抢得一拍（隙）") == 1 and not other.scheduler.echo_told(), "an echo set for another school is not this beat's")
+	# A beat the school wins another way (听雨's own thrust dodged: nobody missed) is not the echo's.
+	var own: Beats.Fixtures.SchedulerFixture = beats._fixture(Beats._modern())
+	Beats._learn(own.bindings[0], Beats.FONXAN)
+	own.scheduler.set_echo(Beats.PLAYER, Beats.FONXAN, ECHO)
+	beats._advance(own, 1.0)
+	var won: bool = own.scheduler._earn(own.bindings[0], own.scheduler._skeleton_of(own.bindings[0]), own.bindings)
+	_check(won and not own.scheduler.echo_told(), "a beat 封山剑法 won without an enemy's miss tells no echo")
 	# None set: a fight as ever.
 	var plain: Beats.Fixtures.SchedulerFixture = beats._fixture(Beats._modern())
 	Beats._learn(plain.bindings[0], Beats.FONXAN)
@@ -193,6 +200,13 @@ func _test_narrated() -> void:
 	var cast := BattlePresentationProjection.new()
 	var told: Array[BattleNarrationLine] = BattleNarrator.seen([heard], cast)
 	_check(told.size() == 1 and told[0].cue == BattleNarrationLine.CUE_ECHO and told[0].text == ECHO and told[0].actor_id == &"me", "the echo is read as written, cued: %s" % [told[0].text if not told.is_empty() else ""])
+	# The fight's own notes are shown by their cue, whatever language their words are in by then.
+	for pair: Array in [[VisionLine.CUE_EARNED, BattleNarrationLine.CUE_EARNED], [VisionLine.CUE_STAGGER, BattleNarrationLine.CUE_STAGGER], [VisionLine.CUE_EXPOSED, BattleNarrationLine.CUE_EXPOSED]]:
+		var note := VisionLine.new("$N does a thing!", &"me")
+		note.cue = pair[0]
+		var shown: Array[BattleNarrationLine] = BattleNarrator.seen([note], cast)
+		_check(shown.size() == 1 and shown[0].cue == pair[1], "a note cued %s is shown as that in any language" % pair[0])
+	_check(BattleNarrator.seen([VisionLine.new("someone speaks", &"me")], cast)[0].cue == &"", "a line as any has no cue")
 
 
 ## BattleEcho: one line at a time in the style the data names, gone by itself; 0 seconds: not shown.
@@ -311,7 +325,7 @@ func _test_answered(tree: SceneTree) -> void:
 	while coordinator.has_active_encounter() and rounds < 400:
 		coordinator.advance_scheduler(1.0)
 		rounds += 1
-	_check(_answered() and _hud._after_fight_speech.size() == 1 and not _log().contains("师父又问这个"), "the answer is kept while the fight's screen is up")
+	_check(not _answered() and _hud._after_fight_speech.size() == 1 and not _log().contains("师父又问这个"), "the answer is kept while the fight's screen is up, its mark with it (a game left now has not heard it)")
 	var ui: BattlePresentationController = _session.get_node("BattlePresentationLayer/BattleSurface")
 	ui.refresh_projection()
 	var carded: bool = false
@@ -327,7 +341,7 @@ func _test_answered(tree: SceneTree) -> void:
 		elif _hud._after_fight_speech.is_empty():
 			break
 	SparSummaryPanel.shown_in_play = false
-	_check(carded and _log().contains("武馆弟子说道：师父又问这个") and _log().find("切磋结束") < _log().find("师父又问这个"), "then said, after the fight's result")
+	_check(carded and _answered() and _log().contains("武馆弟子说道：师父又问这个") and _log().find("切磋结束") < _log().find("师父又问这个"), "then said, after the fight's result")
 	_hud.life_overlay.go_on()
 	# Of another family now: no fellow disciple's answer.
 	_state.marks.erase(_question.answered_mark)
@@ -388,7 +402,7 @@ func _test_echoed(tree: SceneTree) -> void:
 			if event.kind == CombatSchedulerEvent.Kind.NPC_CHAT and event.chat != null:
 				for line: VisionLine in event.chat.lines():
 					after += 1 if line.cue == VisionLine.CUE_ECHO else 0
-					earned += 1 if line.template.begins_with("$N抢得一拍") else 0
+					earned += 1 if line.cue == VisionLine.CUE_EARNED else 0
 	_check(after == 0 and earned > 0, "beats won afterwards (%d) tell none" % earned)
 	OldPine.unwield(map, blade)
 

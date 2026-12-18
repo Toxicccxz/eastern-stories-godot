@@ -108,7 +108,7 @@ var growth_moments: GrowthMoments
 ## The card after a 切磋 (SparSummaryPanel).
 var spar_summary: SparSummaryPanel
 ## What someone says as a fight ends, kept until its screens are gone (npc_says_after_fight()):
-## [speaker, lines, spoken] each; `_fight_told`: the fight's result has been shown since.
+## [speaker, lines, spoken, said] each; `_fight_told`: the fight's result has been shown since.
 var _after_fight_speech: Array[Array] = []
 var _fight_told: bool = false
 ## The ring and prompt on what E / A goes to (DECISIONS「手感」,「说话和交互」).
@@ -1198,12 +1198,15 @@ func show_combat_result(text: String) -> void:
 ## DECISIONS「入门的一问」: the 武馆弟子's answer after a spar): into 消息 after the fight's result,
 ## and over their head only when the fight's screen and the card after a spar have left — a
 ## bubble's time runs on under them, and this is said once in a life. Outside a fight, at once.
-func npc_says_after_fight(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String]) -> void:
+## `said` is called as it is said (the caller keeps its mark then, not when it asked).
+func npc_says_after_fight(speaker: NpcRuntimeState, lines: Array[ColoredLine], spoken: Array[String], said: Callable = Callable()) -> void:
 	if _session == null or not _session.is_initialized() or not _session.combat_encounter_coordinator().has_active_encounter():
 		npc_says(speaker, lines, spoken)
+		if said.is_valid():
+			said.call()
 		return
 	_fight_told = false
-	_after_fight_speech.append([speaker, lines, spoken])
+	_after_fight_speech.append([speaker, lines, spoken, said])
 
 
 ## The fight's screens are gone: what waited for that is said.
@@ -1226,6 +1229,9 @@ func _say_after_fight() -> void:
 			npc_says(speaker, lines, spoken)
 		else:
 			message_log.append_colored_lines(lines)
+		var done: Callable = said[3]
+		if done.is_valid():
+			done.call()
 
 
 ## The card after a 切磋 (SparSummaryPanel), once the fight's screen is gone.
