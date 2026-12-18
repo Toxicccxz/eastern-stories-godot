@@ -25,6 +25,9 @@ const MEDITATION: Texture2D = preload("res://assets/textures/meridian_meditation
 # 谱
 const COLUMN_WIDTH: float = 180.0
 const ROW_HEIGHT: float = 42.0
+## 谱's rows on a short canvas (DECISIONS「小屏菜单排法」): the slips nearly touch, more of them show.
+const DENSE_ROW_HEIGHT: float = 38.0
+const DENSE_TOP: float = 37.0
 const INDENT: float = 10.0
 const TOP: float = 43.0
 # 经脉
@@ -42,6 +45,8 @@ const BEAD_STEP: float = 17.0
 const BEAD_LEAD: float = 10.0
 
 var style: Style = Style.SCROLL
+var row_height: float = ROW_HEIGHT
+var top: float = TOP
 var female: bool = false
 var chart: MartialChart
 var chosen_key: String = ""
@@ -82,6 +87,17 @@ func _init() -> void:
 	name = "Chart"
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_rng.seed = 7
+
+
+## 谱's rows closer together (a short canvas).
+func set_dense(on: bool) -> void:
+	var wanted: float = DENSE_ROW_HEIGHT if on else ROW_HEIGHT
+	if is_equal_approx(wanted, row_height):
+		return
+	row_height = wanted
+	top = DENSE_TOP if on else TOP
+	if chart != null and not nodes.is_empty():
+		_place(false)
 
 
 func set_style(value: Style) -> void:
@@ -382,15 +398,15 @@ func _place_scroll() -> void:
 			var label: String = nodes[item.key].label_text()
 			var text_width: float = _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, MartialChartNode.SLIP_FONT_SIZE).x
 			span = maxf(span, text_width + 46 + mini(_depth[item.key], 2) * INDENT)
-		_titles.append({"text": column.title, "at": Vector2(x, 26), "span": span})
+		_titles.append({"text": column.title, "at": Vector2(x, 26 - (TOP - top)), "span": span})
 		for row: int in column.entries.size():
 			var item: MartialChart.Entry = column.entries[row]
 			var depth: int = mini(_depth[item.key], 2)
 			var width: float = span - 12 - depth * INDENT
-			_put(item.key, Vector2(x + depth * INDENT + 14, TOP + row * ROW_HEIGHT + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
+			_put(item.key, Vector2(x + depth * INDENT + 14, top + row * row_height + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
 		x += span
 		rows = maxi(rows, column.entries.size())
-	_set_canvas(Vector2(x + PAD, TOP + rows * ROW_HEIGHT + PAD))
+	_set_canvas(Vector2(x + PAD, top + rows * row_height + PAD))
 
 
 ## Where on the seated figure each use's meridian leaves (relative to its centre; x on the right).

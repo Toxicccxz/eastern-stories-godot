@@ -53094,3 +53094,6 @@ msgstr "Jilian has taken off her gold ornaments. Fine gauze drapes from her left
 
 msgid "寂莲侧耳背立，手指轻搭在铜钟的乳钉之间。肩背一动，月光便沿着薄纱的边滑了下去。她闭着眼，唇边却有一点笑。\n"
 msgstr "Jilian turns her ear to the bell, fingers resting among the bronze studs. A movement of her shoulders sends moonlight down the edge of the gauze. Her eyes are closed, her lips almost smiling.\n"
+
+msgid "详情"
+msgstr "Details"

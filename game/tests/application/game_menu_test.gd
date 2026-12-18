@@ -16,6 +16,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	await _test_tabs_and_keys(tree)
 	await _test_system_is_the_pause(tree)
 	await _test_pages_dressed(tree)
+	await _test_short_canvas(tree)
 	return {"assertions": _assertions, "failures": _failures.duplicate()}
 
 
@@ -350,6 +351,73 @@ func _test_room_note(tree: SceneTree, ui: SharedGameplayUI) -> void:
 	_check(ui.is_asking() and layout.frame.visible and layout._content == slip, "a pending fold cannot close a replacement question")
 	_check(not layout._heading_row.visible and slip._title.is_visible_in_tree() and slip.cancel_button.has_focus(), "the question keeps its own heading and safe focus")
 	ui.confirm_prompt.cancel_button.pressed.emit()
+
+
+## DECISIONS「小屏菜单排法」: on a short canvas (960×540: 1280×720 at 界面缩放 4/3) the window
+## takes nearly all of it; the tabs keep one row whatever the language: their names while those
+## fit beside 关闭, else their pictures with the shown page's name only.
+func _test_short_canvas(tree: SceneTree) -> void:
+	var window: Vector2i = tree.root.size
+	var factor: float = tree.root.content_scale_factor
+	tree.root.size = Vector2i(1280, 720)
+	var session: WorldSessionController = load("res://scenes/world/oldpine/oldpine_world_session.tscn").instantiate()
+	_check(session.configure_source_entry("小屏", CharacterState.GENDER_FEMALE), "source setup")
+	tree.root.add_child(session)
+	await _frames(tree, 4)
+	var menu: GameMenu = session.shared_ui().menu
+	var language := LocalizationService.new()
+	for small: bool in [false, true]:
+		var size: String = "960×540" if small else "1280×720"
+		tree.root.content_scale_factor = 4.0 / 3.0 if small else 1.0
+		await _frames(tree, 3)
+		menu.open(GameMenu.Tab.CHARACTER)
+		await _frames(tree, 6)
+		var canvas: Vector2 = menu.root.get_viewport_rect().size
+		var edge: float = menu.window.position.y
+		_check(small == (edge < GameMenu.MAP_MARGIN + SafeAreaMetrics.PADDING), "%s: the window keeps %s of the canvas free at its edge (%s of %s)" % [size, "little" if small else "a margin", menu.window.get_rect(), canvas])
+		for code: String in ["zh_CN", "en", "ru"]:
+			if code == "zh_CN":
+				language.release()
+			else:
+				language.apply(code)
+			await _frames(tree, 6)
+			var row: Control = menu.tab_row()
+			var one_row: bool = row.size.y <= GameMenu.TAB_SIZE.y + 2.0
+			var wanted_icons: bool = menu.names_width() > row.size.x + 1.0
+			_check(menu.icons_only() == wanted_icons, "%s %s: pictures only when the names do not fit (%s: names %d in %d)" % [size, code, menu.icons_only(), int(menu.names_width()), int(row.size.x)])
+			_check(one_row, "%s %s: the tabs keep one row (%s)" % [size, code, row.size])
+			_check(menu.close_button.get_global_rect().end.x <= menu.window.get_global_rect().end.x, "%s %s: 关闭 stays inside the window" % [size, code])
+			for tab: int in menu.tab_buttons.size():
+				var button: Button = menu.tab_buttons[tab]
+				if not button.visible:
+					continue
+				var named: bool = not menu.icons_only() or tab == menu.current_tab()
+				_check((button.text == GameMenu.TAB_TITLES[tab]) == named and (button.icon != null) == menu.icons_only() and (button.tooltip_text == GameMenu.TAB_TITLES[tab]) == (not named), "%s %s: tab %d shows %s" % [size, code, tab, "its name" if named else "its picture, its name on hover"])
+				_check(button.get_theme_font_size("font_size") >= GameTheme.BODY_SIZE, "%s %s: tab %d is not drawn small" % [size, code, tab])
+			if small and code == "ru":
+				_check(menu.icons_only(), "960×540 ru: the Russian names do not fit: pictures")
+				# The shown page's name follows the page.
+				menu.show_tab(GameMenu.Tab.INVENTORY)
+				await _frames(tree, 4)
+				_check(menu.tab_buttons[GameMenu.Tab.INVENTORY].text == GameMenu.TAB_TITLES[GameMenu.Tab.INVENTORY] and menu.tab_buttons[GameMenu.Tab.CHARACTER].text.is_empty() and menu.tab_row().size.y <= GameMenu.TAB_SIZE.y + 2.0, "960×540 ru: the name moves to the shown page, still one row")
+				menu.show_tab(GameMenu.Tab.CHARACTER)
+				await _frames(tree, 2)
+			if code == "zh_CN":
+				_check(not menu.icons_only(), "%s zh: the Chinese names fit: no pictures" % size)
+		language.release()
+		menu.close()
+		await _frames(tree, 2)
+	for tab: int in GameMenu.TAB_TITLES.size():
+		var image: Image = MenuTabIcons.image(tab)
+		var dots: int = 0
+		for y: int in image.get_height():
+			for x: int in image.get_width():
+				dots += 1 if image.get_pixel(x, y).a > 0.0 else 0
+		_check(MenuTabIcons.texture(tab) != null and image.get_size() == Vector2i(MenuTabIcons.SIDE, MenuTabIcons.SIDE) and dots > 20, "page %d has a picture on the pixel grid (%d dots)" % [tab, dots])
+	tree.root.content_scale_factor = factor
+	tree.root.size = window
+	session.queue_free()
+	await _frames(tree, 2)
 
 
 func _key(tree: SceneTree, keycode: Key) -> void:

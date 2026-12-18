@@ -562,6 +562,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if arts_page.drift_panel.is_visible_in_tree() and not _presentation_layout.frame.visible and event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			panels.drift_cancel()
+		elif arts_page.sheet_open() and arts_page.is_visible_in_tree() and not _presentation_layout.frame.visible and event.is_action_pressed("ui_cancel"):
+			# 小屏: an entry's sheet lies over the 武学谱; Esc / B is its 返回 wherever the focus is.
+			get_viewport().set_input_as_handled()
+			arts_page.step_back()
 		return
 	# A line of the dialogue box went by itself a moment ago (DECISIONS「过场读法」): the press
 	# that comes now was meant for it, and takes nothing else on either (the next line, an

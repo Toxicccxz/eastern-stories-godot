@@ -15,6 +15,9 @@ var fixed_size: Vector2 = Vector2.ZERO
 var touch_sized: bool = true
 ## Metadata on a control that keeps its authored width (see _prepare_controls).
 const KEEPS_WIDTH: StringName = &"keeps_width"
+## Metadata on a control that sets its own minimum size as it goes (the game menu's tabs: a
+## name or only a picture): it is left as it is.
+const OWN_MINIMUM: StringName = &"own_minimum"
 
 
 static func top_interaction_panel(tree: SceneTree) -> ResponsivePanelLayout:
@@ -79,11 +82,14 @@ func _prepare_controls(node: Node) -> void:
 		# Godot renames sibling rows with duplicate names; identify their stable list parent.
 		if control is BoxContainer and control.get_parent().name in ["PlayerInventoryRows", "LootRows"]:
 			(control as BoxContainer).vertical = _touch or control.get_parent().name == "LootRows"
-		control.custom_minimum_size = Vector2(0.0, original.y)
-		if control is ScrollContainer:
+		var own: bool = control.has_meta(OWN_MINIMUM)
+		if not own:
+			control.custom_minimum_size = Vector2(0.0, original.y)
+		if control is ScrollContainer and not own:
 			control.custom_minimum_size.y = minf(original.y, 120.0) if _touch else original.y
 		if control is BaseButton:
-			control.custom_minimum_size = Vector2(64.0 if _touch else original.x, maxf(64.0, original.y) if _touch else original.y)
+			if not own:
+				control.custom_minimum_size = Vector2(64.0 if _touch else original.x, maxf(64.0, original.y) if _touch else original.y)
 			if control is Button:
 				(control as Button).clip_text = false
 		# A label that keeps its width stays on one line: wrapping it even for a moment lets a

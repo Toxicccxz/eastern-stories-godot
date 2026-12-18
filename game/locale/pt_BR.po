@@ -51925,3 +51925,6 @@ msgstr "Firmar os feitiços"
 
 msgid "佛家一门十分神奇的神通法术，由六百年前的高僧空正大师传下。神通分为八识，各以人的一种隐藏潜力为动力，如今传下来的有三识：心识救醒昏迷濒死之人，游识一念之间便到你见过的人身边，空识把灵力化为潜能。番坊日陀罗寺另有寂识止念之法。须与高深的佛法相辅，佛法修为不够便学不了。"
 msgstr "Uma arte mística budista muito prodigiosa, transmitida há seiscentos anos pelo venerável Kongzheng. O poder se divide em oito consciências, cada uma movida por um potencial oculto da pessoa, e hoje se conservam três: a consciência do coração desperta quem jaz inconsciente à beira da morte; a consciência errante leva você, num pensamento, para junto de alguém que já viu; e a consciência vazia converte a Energia espiritual em Potencial. Deve andar de mãos dadas com um Dharma profundo; se o Dharma não basta, não se pode aprender. No Templo Ritola do Bairro Estrangeiro também se ensina a aquietar a mente por meio da consciência do silêncio."
+
+msgid "详情"
+msgstr "Detalhes"
