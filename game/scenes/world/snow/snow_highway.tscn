@@ -591,22 +591,22 @@ metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing31" type="Node2D" parent="Furnishings"]
 position = Vector2(2696, 1896)
-metadata/look = {"kind": "post", "height": 1.8, "wood": "6a5038"}
+metadata/look = {"kind": "post", "occludes": true, "height": 1.8, "wood": "6a5038"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing32" type="Node2D" parent="Furnishings"]
 position = Vector2(2840, 1896)
-metadata/look = {"kind": "post", "height": 1.8, "wood": "5f4833"}
+metadata/look = {"kind": "post", "occludes": true, "height": 1.8, "wood": "5f4833"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing33" type="Node2D" parent="Furnishings"]
 position = Vector2(2696, 1992)
-metadata/look = {"kind": "post", "height": 2.3, "wood": "6a5038"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.3, "wood": "6a5038"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing34" type="Node2D" parent="Furnishings"]
 position = Vector2(2840, 1992)
-metadata/look = {"kind": "post", "height": 2.3, "wood": "64503a"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.3, "wood": "64503a"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing35" type="Node2D" parent="Furnishings"]
@@ -671,22 +671,22 @@ metadata/footprint = Vector2(64, 16)
 
 [node name="Furnishing47" type="Node2D" parent="Furnishings"]
 position = Vector2(1288, 424)
-metadata/look = {"kind": "pavilion_post", "carving": "tally", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
+metadata/look = {"kind": "pavilion_post", "occludes": true, "carving": "tally", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing48" type="Node2D" parent="Furnishings"]
 position = Vector2(1368, 424)
-metadata/look = {"kind": "pavilion_post", "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
+metadata/look = {"kind": "pavilion_post", "occludes": true, "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing49" type="Node2D" parent="Furnishings"]
 position = Vector2(1288, 504)
-metadata/look = {"kind": "pavilion_post", "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
+metadata/look = {"kind": "pavilion_post", "occludes": true, "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing50" type="Node2D" parent="Furnishings"]
 position = Vector2(1368, 504)
-metadata/look = {"kind": "pavilion_post", "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
+metadata/look = {"kind": "pavilion_post", "occludes": true, "carving": "verse", "height": 2.9, "column": "7a4a36", "band": "5e3a2c", "base": "8c8a7f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing51" type="Node2D" parent="Furnishings"]

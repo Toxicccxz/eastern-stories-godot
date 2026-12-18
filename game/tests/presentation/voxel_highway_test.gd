@@ -21,6 +21,9 @@ func run_all(tree: SceneTree) -> Dictionary:
 		# The view adds only one actor each frame.
 		await _frames(tree, map.npc_runtimes().size() + 4)
 		var view := map.get_node("MapView") as WorldVoxelView
+		var points := view.glints.points
+		for id: StringName in [&"snow.sroad5.ink", &"snow.sroad5.landmark.pillars"]:
+			_check(points.has(id) and points[id].position.y > 2.7, "the pavilion glint clears the walker: %s" % id)
 		var saved := GameSaveJsonCodec.encode(Work.capture(session)).text
 		_check_cart(map, view)
 		var seller := MapPlaces.npc_at(session, &"snow.sroad3.tea_seller.1")
