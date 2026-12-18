@@ -20,10 +20,25 @@ extends VBoxContainer
 ## a run of a few steps is over in half a second), then the window is back
 ## with the run's lines as before. Only what is shown changes: the steps and their timing are
 ## the run's own.
+## 快结算 (DECISIONS「快结算」): a run that `settles` takes its steps as fast as they go, a slice of
+## each frame, and is shown over the feel's training_settled_ms (the short one for SHORT_STEPS or
+## fewer): the count and the bar go from its beginning to its end, the sky over the map rolls to
+## the hour it ended at, what was gained is told in one 成长时刻 before the window is back. 停止
+## stops the run while steps are left to take; after, 跳过 (B / Esc, a click) only cuts the show.
+## Where it must rest in the world (WorldSessionController.settle_rest()) it goes on as above.
 signal finished(lines: Array[ColoredLine])
 
 ## The band's layer: above the menu (60) and the shared frame's dialogs (61).
 const BAND_LAYER: int = 62
+## 快结算: what the steps may take of a frame (more once they have gone on for LONG_AFTER seconds: a
+## run of thousands), a run short enough for the short show, and the least the sky takes to roll
+## once a long run's steps are done.
+const SLICE_USEC: int = 12_000
+const LONG_SLICE_USEC: int = 26_000
+const LONG_AFTER: float = 1.0
+const SHORT_STEPS: int = 10
+const LEAST_ROLL: float = 0.6
+const DAY: float = float(DayClock.DAY_MINUTES)
 
 var status: Label
 var bar: ProgressBar
@@ -47,6 +62,18 @@ var _leaving_lines: Array[ColoredLine] = []
 var _leave_left: float = 0.0
 ## How long the stage has stood (the least it stands: growth.json training.min_seconds).
 var _staged_for: float = 0.0
+## 快结算: the run is being shown; its time so far, when its steps were done (< 0: not yet), when
+## the show ends; the count and the hour it began at; the gain told already.
+var _settling: bool = false
+var _shown_for: float = 0.0
+var _done_at: float = -1.0
+var _until: float = 0.0
+var _count_from: int = 0
+var _hour_from: float = 0.0
+## The minutes rested before that hour: those of a rest taken in the world have been seen.
+var _minutes_from: int = 0
+var _told: bool = false
+var _view: WorldVoxelView
 
 
 func _init() -> void:
@@ -99,7 +126,15 @@ func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 	_run = run
 	_what = what
 	_waited = 0.0
-	if run.step_seconds() <= 0.0:
+	_settling = run.settles and run.feel_seconds() > 0.0
+	_shown_for = 0.0
+	_done_at = -1.0
+	_count_from = 0
+	_told = false
+	_hour_from = run.session().day_clock().day_minutes()
+	_minutes_from = 0
+	_hold_moments(_settling)
+	if not _settling and (run.settles or run.step_seconds() <= 0.0):
 		_burst()
 		if not running():
 			return
@@ -113,7 +148,10 @@ func start(run: PlayerTrainingRun, what: String, after: Control = null) -> void:
 
 ## 停止 (B / Esc): the run stops before its next step; the stage's last moment is cut short.
 func stop() -> void:
-	if _run != null:
+	if _run != null and _done_at >= 0.0:
+		_tell_gain()
+		_end()
+	elif _run != null:
 		_run.cancel()
 		_end()
 	elif _leaving:
@@ -139,10 +177,14 @@ func _process(delta: float) -> void:
 		if show_stage != null:
 			show_stage.rest(true)
 		_show()
+		_hour_from = -1.0
 		_waited = INF
 		return
 	if show_stage != null:
 		show_stage.rest(false)
+	if _settling:
+		_settle(delta)
+		return
 	var every: float = _run.step_seconds()
 	if every <= 0.0:
 		_burst()
@@ -162,6 +204,71 @@ func _process(delta: float) -> void:
 		_end()
 		return
 	_show()
+
+
+## 快结算: this frame's share of the steps, and the show over them.
+func _settle(delta: float) -> void:
+	_shown_for += delta
+	if _hour_from < 0.0:
+		_hour_from = _run.session().day_clock().day_minutes()
+		_minutes_from = _run.training.rest_minutes
+	if _done_at < 0.0:
+		var goes_on: bool = _run.step_for(SLICE_USEC if _shown_for < LONG_AFTER else LONG_SLICE_USEC)
+		var abrupt: bool = _run.training.stop in [TrainingRun.Stop.CANCELLED, TrainingRun.Stop.INTERRUPTED]
+		if not _staged and _run.training.steps > 0 and not abrupt:
+			_enter_stage()
+		if goes_on:
+			_count_from = _run.training.steps
+			# The world goes on now where it rests there: what was gained so far shows as it comes.
+			_hold_moments(not _run.resting())
+			_show()
+			return
+		# Refused at its first step, or cut short: the result at once.
+		if _run.training.steps == 0 or abrupt:
+			_end()
+			return
+		_done_at = _shown_for
+		_until = maxf(_done_at + LEAST_ROLL, _run.feel_seconds(_run.training.steps <= SHORT_STEPS))
+		_hold_moments(true)
+		# TRANSLATORS: the button that cuts short the show of a training that is already done.
+		(band_stop if _staged else stop_button).text = "跳过"
+	if _until - _shown_for <= GameContent.catalog().pacing().feel.growth_moment_seconds:
+		_tell_gain()
+	if _shown_for >= _until:
+		_end()
+		return
+	_show()
+
+
+## How much of the show has gone by since the steps were done (0 … 1).
+func _rolled() -> float:
+	return 0.0 if _done_at < 0.0 else clampf((_shown_for - _done_at) / maxf(_until - _done_at, 0.01), 0.0, 1.0)
+
+
+## The hour the sky shows: from the one the run began at on to the one it ended at, going round
+## once where it took days.
+func _shown_hour() -> float:
+	var took: float = float(_run.training.rest_minutes - _minutes_from)
+	return fposmod(_hour_from + (took if took <= DAY else DAY + fmod(took, DAY)) * _rolled(), DAY)
+
+
+func _hold_moments(on: bool) -> void:
+	var moments: GrowthMoments = _moments(_run.session()) if _run != null else null
+	if moments != null:
+		moments.held = on
+
+
+## What the run gained, looked at once: one 成长时刻 a skill however many levels it rose.
+func _tell_gain() -> void:
+	if _told:
+		return
+	_told = true
+	_hold_moments(false)
+	var moments: GrowthMoments = _moments(_run.session())
+	if moments != null:
+		moments.look_now()
+	if show_stage != null:
+		show_stage.closing = true
 
 
 ## Steps all at once (no pacing between them) until the run stops, or rests by itself.
@@ -193,15 +300,21 @@ var last_stop: TrainingRun.Stop = TrainingRun.Stop.NONE
 
 func _end() -> void:
 	var run: PlayerTrainingRun = _run
+	_hold_moments(false)
+	var shown: bool = _done_at >= 0.0
+	_settling = false
+	_done_at = -1.0
+	_show_hour(-1.0)
+	stop_button.text = "停止"
 	_run = null
 	var lines: Array[ColoredLine] = run.finish()
 	last_stop = run.training.stop
 	# Stopped by the player, or cut short (a fight, the window gone): the window is back at once.
 	var abrupt: bool = last_stop in [TrainingRun.Stop.CANCELLED, TrainingRun.Stop.INTERRUPTED]
-	if _staged and is_visible_in_tree() and not abrupt:
+	if _staged and is_visible_in_tree() and not abrupt and not shown:
 		# The stage holds: a gain's moment plays on the figure before the window is back.
 		var hold: Dictionary = GrowthFx.training().get("hold", {})
-		var gained: bool = last_stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP]
+		var gained: bool = last_stop in [TrainingRun.Stop.LEVEL_UP, TrainingRun.Stop.MAXIMUM_UP] or run.training.after.level > run.training.before.level
 		_leave_left = float(hold.get("moment", 1.0)) * GameContent.catalog().pacing().feel.growth_moment_seconds if gained else float(hold.get("plain", 0.2))
 		# A run of a few steps is over in a blink: the figure is given the time for a stroke.
 		_leave_left = maxf(_leave_left, float(GrowthFx.training().get("min_seconds", 0.0)) - _staged_for)
@@ -278,7 +391,9 @@ func _enter_stage() -> void:
 		return
 	_staged = true
 	_staged_for = 0.0
+	_view = view
 	_build_band()
+	band_stop.text = "停止"
 	band.visible = true
 	band_stop.show()
 	_show()
@@ -291,12 +406,20 @@ func _exit_stage() -> void:
 	if not _staged:
 		return
 	_staged = false
+	_show_hour(-1.0)
+	_view = null
 	if show_stage != null:
 		show_stage.end()
 	if band != null:
 		band.visible = false
 	_fade_aside(1.0, GameContent.catalog().pacing().feel.training_stage_seconds if is_visible_in_tree() else 0.0)
 	_aside = []
+
+
+## The sky over the stage's map at `minutes` into the day (< 0: the clock's own again).
+func _show_hour(minutes: float) -> void:
+	if is_instance_valid(_view):
+		_view.shown_minutes = minutes
 
 
 ## The window this is in — the outermost panel over it (the menu's window, the shared frame) —
@@ -352,6 +475,7 @@ func _build_band() -> void:
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	sheet.theme = GameTheme.shared()
+	sheet.gui_input.connect(_sheet_pressed)
 	band.add_child(sheet)
 	var foot := CenterContainer.new()
 	foot.anchor_left = 0.0
@@ -394,6 +518,13 @@ func _build_band() -> void:
 	InputGlyphs.decorate(band_stop, &"ui_cancel")
 
 
+## A click anywhere cuts short the show of a run that is done (快结算).
+func _sheet_pressed(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _done_at >= 0.0:
+		stop()
+
+
 ## The session's 成长时刻 (GrowthMoments), if it has them.
 static func _moments(session: WorldSessionController) -> GrowthMoments:
 	var hud: SharedGameplayUI = session.shared_ui() if session != null else null
@@ -402,9 +533,16 @@ static func _moments(session: WorldSessionController) -> GrowthMoments:
 
 func _show() -> void:
 	var training: TrainingRun = _run.training
+	var count: int = training.steps
+	if _settling and _run.resting():
+		_show_hour(-1.0)
+	elif _settling:
+		# Until its steps are done the count is theirs; a run done within a frame or two counts up.
+		count = _count_from if _done_at < 0.0 else roundi(lerpf(float(_count_from), float(training.steps), _rolled()))
+		_show_hour(_shown_hour())
 	if not _run.resting():
 		# TRANSLATORS: a continuous run under way: {what} 连续请教「基本剑法」 …, {count} the times done so far.
-		status.text = ShownText.of(tr("{what}：已做 {count} 次").format({"what": _what, "count": training.steps}))
+		status.text = ShownText.of(tr("{what}：已做 {count} 次").format({"what": _what, "count": count}))
 	else:
 		# TRANSLATORS: a continuous run resting by itself on the way (自动歇): {what} and {count} as above, {rest} the rest's line (歇息中……已歇一盏茶的工夫).
 		status.text = ShownText.of(tr("{what}：已做 {count} 次，{rest}").format({
@@ -426,6 +564,10 @@ func _show() -> void:
 		var next_level: int = state.skills.raw_level(training.skill_id) + 1
 		bar.max_value = next_level * next_level + 1
 		bar.value = state.skills.learned_progress(training.skill_id)
+	if _settling and _done_at >= 0.0:
+		# The whole run on one bar: how much of it has been shown.
+		bar.max_value = 1.0
+		bar.value = _rolled()
 	if _staged and band_status != null:
 		band_status.text = status.text
 		band_bar.max_value = bar.max_value

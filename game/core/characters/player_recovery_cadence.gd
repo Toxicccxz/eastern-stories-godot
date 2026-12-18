@@ -76,7 +76,8 @@ func ticks_in(seconds: float) -> int:
 ## on while it lies unconscious; the player's conditions wait, owner). `busy_only`: world
 ## time is held (the menu) and only the beats busy spends run; once it is over the advance
 ## stops and keeps less than one beat, so a long frame never heals or ticks under the hold.
-func advance(delta: float, character: CharacterState, busy: ActionBusyState, conscious: bool = true, busy_only: bool = false) -> PlayerRecoveryCadenceResult:
+## `fed`: the beats' heal_up() neither uses up food and water nor asks for them.
+func advance(delta: float, character: CharacterState, busy: ActionBusyState, conscious: bool = true, busy_only: bool = false, fed: bool = false) -> PlayerRecoveryCadenceResult:
 	var result: PlayerRecoveryCadenceResult = PlayerRecoveryCadenceResult.new()
 	if not _valid or character == null or busy == null or not is_finite(delta) or delta < 0.0:
 		result.outcome = PlayerRecoveryCadenceResult.Outcome.INVALID_INPUT
@@ -121,7 +122,7 @@ func advance(delta: float, character: CharacterState, busy: ActionBusyState, con
 			character.skills.raw_level(&"magic"), character.skills.raw_level(&"force"),
 			character.skills.raw_level(&"spells"),
 		)
-		result.last_update_count = CharacterRecovery.apply_tick(character, skills, _is_player_character, conditions.no_heal_up, _recovery_gain, _water_use)
+		result.last_update_count = CharacterRecovery.apply_tick(character, skills, _is_player_character, conditions.no_heal_up, _recovery_gain, _water_use, fed)
 		result.opportunities += 1
 		if not conditions.no_heal_up:
 			result.heal_ups += 1

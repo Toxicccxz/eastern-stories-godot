@@ -32,12 +32,7 @@ static func style(item: Control, height: int) -> void:
 		Art.lettering(row.get_node("Caption"), Rect2(6, 0, 136, height), 24, UiPalette.INK)
 		Art.lettering(row.get_child(2), Rect2(567, 0, 64, height), 24, Art.RED)
 		Art.place(item, Rect2(146, 3, 412, height - 6))
-		item.self_modulate.a = 0
-		var rail: Control = Art.layer(item, Rect2(Vector2.ZERO, item.size), _rail.bind(item))
-		(item as HSlider).value_changed.connect(func(_value: float) -> void: rail.queue_redraw())
-		item.visibility_changed.connect(rail.queue_redraw)
-		item.focus_entered.connect(rail.queue_redraw)
-		item.focus_exited.connect(rail.queue_redraw)
+		rail(item as HSlider)
 	var wash: Control = Art.layer(row, rect, _row.bind(item))
 	wash.show_behind_parent = true
 	item.focus_entered.connect(wash.queue_redraw)
@@ -106,6 +101,17 @@ static func _switch(c: Control, item: CheckButton) -> void:
 		c.draw_polyline(PackedVector2Array([Vector2(9, 13), Vector2(15, 19), Vector2(25, 8)]), UiPalette.LIGHT_TEXT, 3)
 	else:
 		c.draw_line(Vector2(36, 14), Vector2(52, 14), UiPalette.LIGHT_TEXT, 3)
+
+
+## The slider drawn as the book's rail and diamond; it stays the input target.
+static func rail(item: HSlider) -> void:
+	item.self_modulate.a = 0
+	var drawn: Control = Art.layer(item, Rect2(Vector2.ZERO, item.size), _rail.bind(item))
+	item.resized.connect(func() -> void: drawn.size = item.size)
+	item.value_changed.connect(func(_value: float) -> void: drawn.queue_redraw())
+	item.visibility_changed.connect(drawn.queue_redraw)
+	item.focus_entered.connect(drawn.queue_redraw)
+	item.focus_exited.connect(drawn.queue_redraw)
 
 
 static func _rail(c: Control, item: HSlider) -> void:

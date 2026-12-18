@@ -57,6 +57,9 @@ extends RefCounted
 ##   none of them is shown, nor the rain, nor the splash of one wading.
 ## - training_auto_step_ms: the same for a run that rests by itself (pacing training_auto_rest;
 ##   成长曲线 B): such a run goes on to a level, so its steps come closer (0: all at once).
+## - training_settled_ms, training_settled_short_ms: how long a run settled at once (pacing
+##   training_settle; DECISIONS「快结算」) is shown on the map, its count and the sky going from its
+##   beginning to its end; the short one for a run of a few steps (0: the result at once).
 ## - corner_slide_px: the player's walk keeps its speed along a wall it runs into, and run
 ##   nearly head-on into an edge it looks this far to either side for an opening and slips
 ##   round it (0: move_and_slide alone; DECISIONS「手感」).
@@ -150,6 +153,8 @@ var _training_stage_ms: int = 0
 var _growth_moment_ms: int = 0
 var _world_fx_ms: int = 0
 var _training_auto_step_ms: int = 0
+var _training_settled_ms: int = 0
+var _training_settled_short_ms: int = 0
 var _corner_slide_px: int = 0
 var _phone_view_percent: int = 0
 var _voxel_worlds_kept: int = 0
@@ -271,6 +276,12 @@ var world_fx_seconds: float:
 var training_auto_step_seconds: float:
 	get:
 		return float(_training_auto_step_ms) / 1000.0
+var training_settled_seconds: float:
+	get:
+		return float(_training_settled_ms) / 1000.0
+var training_settled_short_seconds: float:
+	get:
+		return float(_training_settled_short_ms) / 1000.0
 var voxel_worlds_kept: int:
 	get:
 		return _voxel_worlds_kept
@@ -498,6 +509,8 @@ func with_values(values: Dictionary) -> FeelDefinition:
 	_growth_moment_ms = int(values.get("growth_moment_ms", _growth_moment_ms))
 	_world_fx_ms = int(values.get("world_fx_ms", _world_fx_ms))
 	_training_auto_step_ms = int(values.get("training_auto_step_ms", _training_auto_step_ms))
+	_training_settled_ms = int(values.get("training_settled_ms", _training_settled_ms))
+	_training_settled_short_ms = int(values.get("training_settled_short_ms", _training_settled_short_ms))
 	_corner_slide_px = int(values.get("corner_slide_px", _corner_slide_px))
 	_phone_view_percent = int(values.get("phone_view_percent", _phone_view_percent))
 	_voxel_worlds_kept = int(values.get("voxel_worlds_kept", _voxel_worlds_kept))
@@ -559,7 +572,7 @@ const KEYS: Array[String] = [
 	"map_fade_out_ms", "map_fade_in_ms", "map_banner_ms", "door_fade_out_ms", "door_fade_in_ms", "camera_follow_speed", "move_accel_ms",
 	"move_stop_ms", "speech_bubble_ms", "speech_bubble_char_ms", "speech_reach_px", "dialogue_char_ms", "room_text_ms", "room_text_char_ms", "menu_fade_ms", "battle_slow_percent",
 	"battle_fast_percent", "battle_line_ms", "bar_tween_ms", "hit_flash_ms", "battle_end_hold_ms",
-	"training_step_ms", "training_auto_step_ms", "training_stage_ms", "growth_moment_ms", "world_fx_ms", "corner_slide_px", "phone_view_percent", "voxel_worlds_kept",
+	"training_step_ms", "training_auto_step_ms", "training_settled_ms", "training_settled_short_ms", "training_stage_ms", "growth_moment_ms", "world_fx_ms", "corner_slide_px", "phone_view_percent", "voxel_worlds_kept",
 	"map_loading_slice_ms", "map_loading_delay_ms", "map_loading_min_ms", "map_loading_fade_ms", "session_start_slice_ms", "coach_ride_ms",
 	"move_title_ms", "special_title_ms", "damage_float_ms", "hit_shake_ms", "crack_flash_ms", "mend_ms", "fall_ms", "end_stamp_ms",
 	"turn_cue_ms", "intent_pulse_ms", "beat_chip_ms", "beat_fill_ms", "knockout_choice_guard_ms",

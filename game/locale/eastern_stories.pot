@@ -8605,6 +8605,11 @@ msgstr ""
 msgid "（其间歇了 {rests} 回，共{time}）"
 msgstr ""
 
+#. the same when the player ate and drank at their own school while resting (DECISIONS「师门管茶饭」): {rests} how many times, {time} how long in all.
+#: core/training/training_lines.gd
+msgid "（其间歇了 {rests} 回，共{time}，茶饭都在师门）"
+msgstr ""
+
 #. a continuous run's summary: {head} what was done (one of the lines above), {changes} what it changed, joined by RUN_JOIN.
 #: core/training/training_lines.gd
 msgid "{head}：{changes}。"
@@ -8729,6 +8734,16 @@ msgstr ""
 #. the player stopped a continuous run.
 #: core/training/training_lines.gd
 msgid "你停了下来。"
+msgstr ""
+
+#. 请教 settled at once (DECISIONS「快结算」) stopped at the level the player aimed at: {skill}, its {level} now, {left} the potential still unspent.
+#: core/training/training_lines.gd
+msgid "「{skill}」到 {level} 级了，收手。还留着 {left} 点潜能。"
+msgstr ""
+
+#. 请教 settled at once stopped with the potential set aside for it spent: {count} points, {left} still unspent.
+#: core/training/training_lines.gd
+msgid "说好的 {count} 点潜能花完了，收手。还留着 {left} 点。"
 msgstr ""
 
 #. a continuous run stopped after {count} times (a guard; it ends on its own long before).
@@ -12489,6 +12504,11 @@ msgstr ""
 msgid "停止"
 msgstr ""
 
+#. the button that cuts short the show of a training that is already done.
+#: ui/common/training_progress.gd
+msgid "跳过"
+msgstr ""
+
 #. a continuous run under way: {what} 连续请教「基本剑法」 …, {count} the times done so far.
 #: ui/common/training_progress.gd
 msgid "{what}：已做 {count} 次"
@@ -12502,6 +12522,53 @@ msgstr ""
 #. a continuous 打坐 towards a maximum (前两小时 A): the maximum now {maximum}, the one aimed at {target}, and what is left {left}.
 #: ui/common/training_progress.gd
 msgid "，上限 {maximum} → {target}，还差 {left}"
+msgstr ""
+
+#. on the slip before 请教 (DECISIONS「快结算」): begins the training, settled at once.
+#: ui/common/training_slip.gd
+msgid "练"
+msgstr ""
+
+#. on the same slip: trains the same way but shows every lesson as it happens, for as long as the player likes.
+#: ui/common/training_slip.gd
+msgid "跟着练一会儿"
+msgstr ""
+
+#. the hover of 跟着练一会儿: {nothing more is gained or spent that way}.
+#: ui/common/training_slip.gd
+msgid "一招一式看着练，升一级就停，想走随时走。花费和规则都一样，没有额外好处。"
+msgstr ""
+
+#. on the same slip: goes back without training.
+#. closes the 行贿 panel without bribing.
+#. closes the 偷窃 list without stealing.
+#: ui/common/training_slip.gd ui/world/bribe_panel.gd ui/world/steal_panel.gd
+msgid "算了"
+msgstr ""
+
+#. the head of the slip before 请教: {skill}, its {level} now and the {potential} points to spend.
+#: ui/common/training_slip.gd
+msgid "「{skill}」{level} 级，可用潜能 {potential} 点"
+msgstr ""
+
+#. on the slip before 请教, over a slider: the level to stop at.
+#: ui/common/training_slip.gd
+msgid "练到 {level} 级"
+msgstr ""
+
+#. on the slip before 请教, over a slider: the most potential to spend and what is kept at least.
+#: ui/common/training_slip.gd
+msgid "最多花 {budget} 点潜能，至少留 {left} 点"
+msgstr ""
+
+#. on the slip before 请教, what it likely comes to (an average, not a promise): the {level}, the {count} points of potential, the {time} the rests on the way take (半个时辰 …).
+#: ui/common/training_slip.gd
+msgid "多半到 {level} 级，大约花 {count} 点潜能，连练带歇约{time}。"
+msgstr ""
+
+#. the same for a run with no rest on the way.
+#: ui/common/training_slip.gd
+msgid "多半到 {level} 级，大约花 {count} 点潜能。"
 msgstr ""
 
 #. asked before 拜师 makes the player leave their family (recruit.c's betrayal): {title} is the player's title now (封山剑派第十四代弟子), {master} the new master, {family} the new family, {score} the player's 综合评价 now, {next} how many times they will have betrayed a family, {lines} the LINE_ENDS / LINE_CLOSES lines (or nothing).
@@ -12872,12 +12939,6 @@ msgstr ""
 #. the 行贿 panel when the player carries no money.
 #: ui/world/bribe_panel.gd
 msgid "你身上没有钱。"
-msgstr ""
-
-#. closes the 行贿 panel without bribing.
-#. closes the 偷窃 list without stealing.
-#: ui/world/bribe_panel.gd ui/world/steal_panel.gd
-msgid "算了"
 msgstr ""
 
 #. the 行贿 panel's question: {npc} the constable leading the player.
@@ -13650,9 +13711,13 @@ msgstr ""
 msgid "连续打坐"
 msgstr ""
 
-#. the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
 #: ui/world/martial_arts_page.gd
-msgid "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
+msgid "跟着练"
+msgstr ""
+
+#. the hover of the 跟着练 switch.
+#: ui/world/martial_arts_page.gd
+msgid "一遍一遍看着练，想停随时停。花费和规则都一样，没有额外好处。"
 msgstr ""
 
 #: ui/world/martial_arts_page.gd
@@ -13673,9 +13738,19 @@ msgstr ""
 msgid "连续修行"
 msgstr ""
 
-#. 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
+#. a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
+#: ui/world/martial_arts_page.gd
+msgid "到瓶颈"
+msgstr ""
+
+#. a run's target when it is settled at once (DECISIONS「快结算」): on to the bottleneck (the most the basic skill allows).
 #: ui/world/martial_arts_page.gd
 msgid "不限"
+msgstr ""
+
+#. the 武学 page beside 连续打坐: how far it runs (前两小时 A); 不限 stops at the first raised maximum.
+#: ui/world/martial_arts_page.gd
+msgid "连续打坐练到这个内力上限再停；不限则上限每涨一点就停"
 msgstr ""
 
 #. 连续打坐's target: 不限 (stop at the first raise) or 练到 {target} (a max_force number).
@@ -28099,7 +28174,7 @@ msgstr ""
 
 #. guide.rest paragraphs
 #: data/common/codex.json
-msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来。"
+msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来；在自家师父跟前歇，茶饭有师门管，不费你的干粮和水。"
 msgstr ""
 
 #. guide.rest paragraphs
@@ -28244,7 +28319,7 @@ msgstr ""
 
 #. guide.learn paragraphs
 #: data/common/codex.json
-msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练，练到潜能用完、功夫长了一级或做不下去的一步才停，并告诉你为什么。"
+msgid "请教、练习、打坐、冥思、修行都能「连续」做下去：精、气、神不够了就自己歇一歇，回满了接着练。请教先说好练到几级、最多花多少潜能，打坐、冥思、修行先选练到多少，周围太平就一口气练完；想一遍一遍看着练，就选「跟着练」。练习长了一级就停。停下来都会告诉你为什么。"
 msgstr ""
 
 #. guide.family title
@@ -28872,7 +28947,7 @@ msgstr ""
 
 #. learn hint
 #: data/common/tips.json
-msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」一直学下去，精不够了自己歇，到升一级、潜能用完或学不动才停。"
+msgid "请教一次耗精和一点潜能，头一回学一门新功夫耗精加倍。「连续请教」先说好练到几级、最多花多少潜能，再一口气练完，精不够了中间自己歇。"
 msgstr ""
 
 #. spar hint
@@ -28897,7 +28972,7 @@ msgstr ""
 
 #. exercise hint
 #: data/common/tips.json
-msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。「不限」那一格可以定个数，连续打坐到了就停。"
+msgid "打坐把气炼成内力。存过了上限再坐，上限就往上长，能长多高看基本内功。旁边那一格可以定个数，连续打坐到了就停；「到瓶颈」就一直练到再长不动。"
 msgstr ""
 
 #. gained hint

@@ -99,6 +99,12 @@ extends RefCounted
 ## - training_auto_rest (成长曲线 B; DECISIONS「连续修炼」): a continuous 请教 / 练习 / 打坐 / 冥思 / 修行
 ##   that comes to a step 精, 气 or 神 is short for rests by itself (the same 歇到回满, the page
 ##   staying open) and goes on with the same run. false (ES2, and before): it stops there and says so.
+## - training_settle (练功 一; DECISIONS「快结算」): a 请教 / 打坐 / 冥思 / 修行 run goes to its goal in
+##   one sitting, over levels and raised maxima, and its rests in a quiet place are settled at once:
+##   the player's own heart beats each as ever, the map caught up afterwards. false (ES2, and
+##   before): the player watches the rests and presses again at every level.
+## - school_board (练功 一; DECISIONS「师门管茶饭」): resting by one's own master (or one who teaches
+##   for one's family) uses up no food or water and asks for none. false: ES2's hunger and thirst.
 ## - exp_gates (势力线第三批 绝尘 A; DECISIONS「绝尘的经验门槛」): {gate: combat_exp}, a named experience gate's
 ##   threshold. A check of ported content that names its gate (`exp_gate`: an exit rule's
 ##   combat_exp_below, a master's apprentice check of combat_exp) asks this many instead of its ES2
@@ -189,6 +195,8 @@ var _coach_minutes_per_leg: int = 0
 var _rest_world_scale: int = 0
 var _rest_limit_seconds: int = 0
 var _training_auto_rest: bool = false
+var _training_settle: bool = false
+var _school_board: bool = false
 var _exp_gates: Dictionary[StringName, int] = {}
 var _milestone_stage_headroom: int = -1
 var _bounty_ceiling_percent: int = 0
@@ -376,6 +384,14 @@ var rest_limit_seconds: int:
 var training_auto_rest: bool:
 	get:
 		return _training_auto_rest
+## 请教, 打坐, 冥思 and 修行 runs go to their goal in one sitting, quiet rests settled at once.
+var training_settle: bool:
+	get:
+		return _training_settle
+## Resting by one's own master uses up no food or water.
+var school_board: bool:
+	get:
+		return _school_board
 ## The named experience gates (`exp_gates`; empty when left out: ES2's own thresholds).
 var exp_gates: Dictionary[StringName, int]:
 	get:
@@ -440,6 +456,7 @@ func copy() -> PacingDefinition:
 	record.with_map_page(_map_page)
 	record.with_coach(_coach_travel, _coach_fare_base, _coach_fare_per_leg, _coach_minutes_per_leg)
 	record.with_rest(_rest_world_scale, _rest_limit_seconds, _training_auto_rest)
+	record.with_school(_training_settle, _school_board)
 	record.with_exp_gates(_exp_gates)
 	record.with_milestone_stage_headroom(_milestone_stage_headroom)
 	record.with_bounty_ceiling(_bounty_ceiling_percent)
@@ -497,6 +514,13 @@ func with_rest(world_scale: int, limit_seconds: int, auto_rest: bool) -> PacingD
 	_rest_world_scale = world_scale
 	_rest_limit_seconds = limit_seconds
 	_training_auto_rest = auto_rest
+	return self
+
+
+## This record with the runs settled or watched, and the school's board (tests, and from_record()).
+func with_school(settle: bool, board: bool) -> PacingDefinition:
+	_training_settle = settle
+	_school_board = board
 	return self
 
 
@@ -699,6 +723,7 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 		reader.integer("coach_fare_per_leg", 0), reader.integer("coach_minutes_per_leg", 0),
 	)
 	definition.with_rest(reader.integer("rest_world_scale", 0), reader.integer("rest_limit_seconds", 0), reader.boolean("training_auto_rest", false))
+	definition.with_school(reader.boolean("training_settle", false), reader.boolean("school_board", false))
 	var gates: Dictionary[StringName, int] = {}
 	if reader.has("exp_gates"):
 		var named: Dictionary[String, int] = reader.integer_map("exp_gates")
@@ -785,4 +810,6 @@ static func from_record(reader: ContentRecordReader) -> PacingDefinition:
 		reader.fail("rest_limit_seconds", "a rest offered needs a longest rest")
 	if definition._training_auto_rest and definition._rest_world_scale <= 0:
 		reader.fail("training_auto_rest", "a run that rests by itself needs 歇到回满 (rest_world_scale)")
+	if definition._training_settle and not definition._training_auto_rest:
+		reader.fail("training_settle", "a run settled at once rests by itself (training_auto_rest)")
 	return definition
