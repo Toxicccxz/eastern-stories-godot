@@ -7,6 +7,7 @@ extends RefCounted
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
+const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
@@ -353,6 +354,7 @@ func _dirt_bank(w: float, d: float) -> void:
 ## Small trail markers use one stone per course. A tied cairn is built up in
 ## overlapping rings of split stones around a darker core, narrowing to the rods.
 func _cairn(w: float, d: float) -> void:
+	GroundSquirrels.draw(s, root, ambience, int(data.get("ground_squirrels", 0)))
 	var rock: Array = _colors("colors",["9d8c6c","a8987a","8a7b62"])
 	var count := int(data.get("stones",5))
 	var ribbons: Array = _colors("ribbons",[])
@@ -1423,6 +1425,25 @@ func _vent(w: float, d: float) -> void:
 ## (sroad1.c: 山壁上刻著「山烟寺」几个大字, 看起来岁月已经颇久了) great characters cut deep, the red
 ## that once filled them faded, lichen in the strokes.
 func _carved_wall(w: float) -> void:
+	# Soil piled against a closed threshold. A pale rim of displaced
+	# grit surrounds two hollows worn down through the surface crust.
+	if data.has("kneeling"):
+		var soil: Array = data["kneeling"]
+		var chips := Shapes.spot_rng(root.position, 281)
+		for x: int in range(-9,10):
+			var limit := chips.randi_range(8,11)
+			for z: int in range(limit):
+				var edge := absi(absi(x)-4) + absi(z-7)
+				var h := chips.randf_range(0.104,0.146)
+				var shade := 1 if chips.randf() < 0.53 else 2
+				if edge <= 2:
+					h = 0.087
+					shade = 0
+				elif edge == 3:
+					h = 0.159
+					shade = 3
+				var pt := Vector3(x*0.142,h*0.5,z*0.139+0.08)
+				s.box(root,pt,Vector3(0.142,h,0.139),Shapes.tinted(soil[shade],chips,0.075))
 	if data.has("text"):
 		var title := Label3D.new()
 		title.text = TranslationServer.translate(String(data["text"]))
@@ -2083,7 +2104,11 @@ func _gate_standards(w: float, deep: float, high: float, raised: float, dyes: Ar
 ## stone, iron-bound, a cap, rust streaked down its face, grit at its foot (`height`, `colors` the
 ## stone's, `iron` the bands'). A blocked box in the layout; fills the box.
 func _gate_pier(w: float, d: float) -> void:
-	_pier_at(root,w,maxf(d,0.8),float(data.get("height",5.6)),_colors("colors",["8a7a5a","9a8864","7a6a4e","a89470"]),String(data.get("iron","3a3633")),int(root.position.x*3+root.position.z))
+	var height := float(data.get("height",5.6))
+	_pier_at(root,w,maxf(d,0.8),height,_colors("colors",["8a7a5a","9a8864","7a6a4e","a89470"]),String(data.get("iron","3a3633")),int(root.position.x*3+root.position.z))
+	if data.has("rook"):
+		const Flock = preload("res://presentation/voxel/props/voxel_grain_sparrows.gd")
+		Flock.rook(s,root,ambience,data["rook"],height + 0.3)
 
 func _pier_at(into: Node3D, w: float, deep: float, height: float, stone: Array, iron: String, salt: int) -> void:
 	var y: float = 0.0
@@ -2250,7 +2275,7 @@ func _yurt(w: float, d: float) -> void:
 func _dig_pit(w: float, d: float) -> void:
 	var depth: float = float(data.get("depth",1.5))
 	if data.has("strata"):
-		Excavation.new(s, root).trench(w, d, depth, data["strata"])
+		Excavation.new(s, root).trench(w, d, depth, data["strata"], data.get("lined", false))
 		return
 	var rim: float = clampf(depth*0.55,0.5,1.3)
 	var earth: Array = _colors("colors",["7a6240","8a7050","6a5438","9a8060"])
@@ -2300,7 +2325,7 @@ func _mound(w: float, d: float) -> void:
 	var soil: Array = _colors("colors",["9a7d52","a88a5c","8c7049"])
 	var tall: float = float(data.get("height",0.9))
 	if data.has("strata"):
-		Excavation.new(s, root).spoil(w, d, tall, data["strata"])
+		Excavation.new(s, root).spoil(w, d, tall, data["strata"], data.get("sherds", []))
 		return
 	for tier: int in 4:
 		var t: float = float(tier)/4.0

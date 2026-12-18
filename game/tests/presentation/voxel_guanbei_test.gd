@@ -122,6 +122,62 @@ func _check_gorge(tree: SceneTree, map: WorldMapController) -> void:
 		_check(arrow != null and arrow.get_meta("direction") == row[1], "the exit arrow of %s points out of its room" % row[0])
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.dust_road", &"guanbei.boundary"]), "walk from the gate up to the stone")
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"guanbei.boundary", Vector2(600, 320), 48.0)), "and up to the stone itself")
+	_check(kinds.count("cairn") == 1 and "cart" in kinds, "one trail marker and the broken vehicle on their original footprints")
+	_check(view.geometry.find_child("RaisedGrille", true, false) != null and view.geometry.find_child("GateGallery", true, false) != null, "the valley grille and painted city gallery frame separate exits")
+	var high := 0.0
+	var bank := 0.0
+	for cell: Vector2i in cliffs.heights:
+		if cell.y > 1320:
+			high = maxf(high, cliffs.height(cell))
+		elif cell.y < 384:
+			bank = maxf(bank, cliffs.height(cell))
+	_check(high > 3.5 and bank > 0.0 and bank < 1.5, "the built rock actually recedes at the steppe")
+	_check_burrows(map, view)
+
+
+func _check_burrows(map: WorldMapController, view: WorldVoxelView) -> void:
+	const Burrows := preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
+	var pair := view.geometry.find_child("GroundSquirrels", true, false) as Burrows
+	_check(pair != null and pair.squirrels.size() == 2, "two foragers by the cairn")
+	if pair == null or pair.squirrels.size() != 2:
+		return
+	var air := pair.air
+	var observer := air.observer
+	var camera := air.camera
+	var clock := air.clock
+	var night := air.night
+	air.camera = null
+	air.night = 0.0
+	air.observer = Vector2.INF
+	pair._process(0.0)
+	air.clock += 12.0
+	pair._process(0.0)
+	var first := pair.squirrels[0]
+	var second := pair.squirrels[1]
+	var site := air.to_local(pair.to_global(first.feeding))
+	air.observer = MapPlaces.spot(map, &"guanbei.dust_road", Vector2(site.x, site.z)*VoxelMapGeometry.UNIT, 48.0)
+	_check(air.observer.is_finite() and first.visible and second.visible, "the verge is approachable")
+	pair._process(0.0)
+	air.clock += 0.22
+	pair._process(0.0)
+	_check(first.running and not second.running, "the nearer one bolts first")
+	air.clock += 2.0
+	pair._process(0.0)
+	_check(first.hidden and second.hidden, "both have reached their burrows")
+	air.observer = Vector2.INF
+	pair._process(0.0)
+	air.clock += 12.0
+	pair._process(0.0)
+	_check(first.position.is_equal_approx(first.feeding) and second.position.is_equal_approx(second.feeding), "quiet road, back to feeding")
+	air.night = 1.0
+	pair._process(0.0)
+	air.clock += 2.0
+	pair._process(0.0)
+	_check(first.hidden and second.hidden, "underground at night even with a clear road")
+	air.observer = observer
+	air.night = night
+	air.camera = camera
+	air.clock = clock
 
 
 ## The city: earth walls and the gate tower, the yard, the shopfronts, the 王府's shut gate.
@@ -573,7 +629,76 @@ func _check_barrow(tree: SceneTree, map: WorldMapController) -> void:
 		lined = lined or (look["kind"] == "dig_pit" and look.get("lined", false))
 		covered = covered or (look["kind"] == "cart" and look.get("covered", false))
 	_check(lined and covered, "the pit lined with stone at the bottom, the cart under its cloth")
+	_check(view.geometry.find_child("StoneSeal", true, false) != null, "a sealed lintel, without an exit through the door")
+	_check(view.geometry.find_child("SoilBasket", true, false) != null and view.geometry.find_child("SoilWinder", true, false) == null, "the last load hangs from an unattended hoist")
+	_check_wagon(map, view)
+	_check_rooks(view)
 	_check(await MapPlaces.drive_through(tree, map, [&"guanbei.stone_door", &"guanbei.barrow_mouth", &"guanbei.cart_stand", &"guanbei.barrow_mouth"]), "walk to the door, down to the cart and back")
+
+
+## The cart is abandoned in a raid. After the night rescue the cart has
+## gone on to the steppe. The same patch is blocked in both outcomes.
+func _check_wagon(map: WorldMapController, view: WorldVoxelView) -> void:
+	const Livestock = preload("res://presentation/voxel/props/voxel_livestock.gd")
+	var mule := view.geometry.find_child("DraughtMule", true, false) as Livestock
+	var cases: Node3D
+	for row: Dictionary in view.geometry.staged_props:
+		if row["look"]["kind"] == "cargo":
+			cases = row["node"]
+	_check(mule != null and cases != null, "both appearances come from the cart furnishing")
+	if mule == null or cases == null:
+		return
+	var marks := map.player_runtime().state.marks
+	var before := marks.duplicate()
+	marks.erase("救了一半")
+	marks["踏平了工地"] = 1
+	WorldStoryPresence.stage_props(map.session, map)
+	_check(mule.is_visible_in_tree() and not cases.is_visible_in_tree(), "the abandoned wagon and its mule")
+	var angle := 0.0
+	for side: int in [-1, 1]:
+		var guest := mule._place * (Vector3.RIGHT * side)
+		mule.pose(2.0, Vector2(guest.x, guest.z) * VoxelMapGeometry.UNIT)
+		angle += side * mule.neck.rotation.y
+	_check(angle > 0.8, "the mule follows someone moving from one flank to the other")
+	marks.erase("踏平了工地")
+	marks["救了一半"] = 1
+	WorldStoryPresence.stage_props(map.session, map)
+	_check(not mule.is_visible_in_tree() and cases.is_visible_in_tree(), "after the quiet rescue only the discarded load remains")
+	marks.assign(before)
+	WorldStoryPresence.stage_props(map.session, map)
+
+
+func _check_rooks(view: WorldVoxelView) -> void:
+	const Flock = preload("res://presentation/voxel/props/voxel_grain_sparrows.gd")
+	var posts := view.geometry.find_children("Rook", "Node3D", true, false)
+	_check(posts.size() == 2, "the two rooks have separate landing posts")
+	for node: Node in posts:
+		var flock := node as Flock
+		var bird := flock.birds[0]
+		var air := flock.air
+		var observer := air.observer
+		var camera := air.camera
+		var night := air.night
+		var clock := air.clock
+		air.camera = null
+		air.night = 0.0
+		air.observer = Vector2.INF
+		flock._process(0.0)
+		air.clock += 12.0
+		flock._process(0.0)
+		var p := air.to_local(flock.to_global(bird.spot))
+		air.observer = Vector2(p.x, p.z) * VoxelMapGeometry.UNIT
+		flock._process(0.0)
+		air.clock += 0.46
+		flock._process(0.0)
+		_check(bird.flying and bird.position.y > bird.spot.y, "a footstep flushes the bird")
+		air.clock += 2.0
+		flock._process(0.0)
+		_check(bird.perched and bird.position.is_equal_approx(bird.sack), "the rook lands on its own pier")
+		air.observer = observer
+		air.camera = camera
+		air.night = night
+		air.clock = clock
 
 
 func _building(layout: Dictionary, rect: Array) -> Dictionary:

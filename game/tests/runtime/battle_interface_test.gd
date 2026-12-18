@@ -486,6 +486,54 @@ func _beats_panel(tree: SceneTree) -> void:
 	panel.free()
 
 
+## DECISIONS「战斗一排」: closed up the flow bar is no row of its own. Its stamp heads the
+## strip's row (which leaves the moves' column for the panel's whole width), what its stop is
+## about leads the strip's sentence, the count stands after the slots and gives its room to a
+## long sentence; the full layout takes everything back.
+func _one_row(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> void:
+	var bar := BattleFlowBar.new()
+	tree.root.add_child(bar)
+	bar.shown = true
+	panel.host_flow(bar)
+	await tree.process_frame
+	var row: HBoxContainer = panel.strip_row
+	check(bar.lent() and not bar.visible and panel.flow_parts == bar and row.get_parent() == panel._rows.get_parent() and row.get_index() == 0, "one row: the strip's row heads the board, the bar is hidden")
+	check(bar._seal.get_parent() == row and bar._seal.get_index() == 0 and bar._order.get_parent() == row and bar._cycle.get_parent() == row and bar._order.get_index() > panel.strip_text.get_index() and bar._cycle.get_index() > bar._order.get_index(), "one row: the stamp first; the turn order and the preference after the sentence")
+	check(panel.chips.get_index() < panel._left_word.get_index() and panel._left_word.get_index() < panel.strip_text.get_index() and panel.manual_button.get_index() > bar._cycle.get_index(), "one row: the slots, the count, the sentence; 全自动 at its end")
+	var plain: String = panel.strip_text.text
+	check(plain.ends_with("他起手：快") and not plain.contains("重招"), "one row: a plain stop adds nothing to the sentence: " + plain)
+	bar.strip_note = "商人 · 重招 → 雪工"
+	panel.flow_changed()
+	check(panel.strip_text.text == "商人 · 重招 → 雪工　" + plain, "one row: what the stop is about leads the sentence: " + panel.strip_text.text)
+	# The sentence first: the count stands while the words have their room, and gives it up.
+	var font: Font = panel.strip_text.get_theme_font("font")
+	var px: int = panel.strip_text.get_theme_font_size("font_size")
+	panel.size.x = 1280.0
+	for frame: int in 3:
+		await tree.process_frame
+	check(panel._left_word.visible and font.get_string_size(panel.strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= panel.strip_text.size.x, "one row, wide: the count and the whole sentence (%d wide)" % int(panel.strip_text.size.x))
+	var fixed: float = row.size.x - panel.strip_text.size.x - panel._left_word.size.x
+	panel.size.x = panel.size.x - row.size.x + fixed + font.get_string_size(panel.strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 8.0
+	for frame: int in 3:
+		await tree.process_frame
+	check(not panel._left_word.visible and font.get_string_size(panel.strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= panel.strip_text.size.x + 0.5, "one row, no room for both: the count goes, the sentence stands whole (%d in %d)" % [int(font.get_string_size(panel.strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x), int(panel.strip_text.size.x)])
+	var slots_at: float = panel.chips.position.x
+	bar.strip_note = ""
+	panel.flow_changed()
+	await tree.process_frame
+	check(panel._left_word.visible and is_equal_approx(panel.chips.position.x, slots_at), "one row: the count is back with the short sentence, the slots where they were")
+	# The full layout: the bar takes its pieces back, the strip its place and its count first.
+	panel.set_compact(false)
+	panel.host_flow(bar)
+	await tree.process_frame
+	check(not bar.lent() and panel.flow_parts == null and bar._seal.get_parent() == bar and bar._seal.get_index() == 0 and bar._lock.get_index() == 2 and bar._order.get_index() == 3 and not bar._cycle.visible, "full: the bar has its pieces back in their order")
+	check(row.get_parent() == panel.decision_area and row.get_index() == 0 and panel._left_word.get_index() == 0 and panel._left_word.visible and panel.manual_button.get_parent() == panel._orders, "full: the strip in the moves' column, the count before the slots")
+	bar.free()
+	panel.set_compact(true)
+	panel.size.x = 0.0
+	await tree.process_frame
+
+
 ## DECISIONS「小屏战斗排法」: closed up nothing is set in a smaller face. The moves stand in two
 ## rows of one-line plaques, a price is lozenges, there is no counter ring, and the move pointed
 ## at has its card over the panel (its whole name, tag and price, why it is dimmed, its lines);
@@ -515,6 +563,7 @@ func _closed_up(tree: SceneTree, panel: BattleActionPanel, heavy: Button) -> voi
 			small.append("%s '%s'" % [control.name, control.get("text")])
 	check(small.is_empty(), "no word of the panel in a face under %d: %s" % [GameTheme.BODY_SIZE, small])
 	check(not panel.ring.visible and not panel.card.shown(), "no counter ring; no card while nothing is pointed at")
+	await _one_row(tree, panel, heavy)
 	heavy.grab_focus()
 	await tree.process_frame
 	var id: StringName = panel.move_buttons.find_key(heavy)
