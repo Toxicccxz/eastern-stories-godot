@@ -117,7 +117,7 @@
 					{
 						"present": "native.npc.xuanzhao",
 						"when": {"all": [{"mark": "玄照让你问守灯"}, {"not": {"cond": "sanyen.xuanzhao_welcome"}}]},
-						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "香我替你留着。山烟寺弟子，实战经验满一万二，流云杖法练到四十级，便能续上这一课。"}]
+						"steps": [{"by": "native.npc.xuanzhao"}, {"say": "香我替你留着。山烟寺弟子，年满十八，流云杖法练到四十级，便能续上这一课。"}]
 					},
 					{
 						"paged": true,

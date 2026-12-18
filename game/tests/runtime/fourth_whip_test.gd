@@ -125,7 +125,42 @@ func _guardian() -> void:
 	_ask()
 	_check(_state.marks.has(INVITED) and _step(&"silk") and _looks(NIGHT, false), "at the book's twenty levels the guardian is invited immediately")
 	_state.marks["岚城一章"] = 1 # TEST-ONLY: the summons is now available.
-	_ask("湖底")
+	# The call ends the lesson for good: the question says so to one it would cost
+	# (DECISIONS「师娘线修补一」问之前的提醒), and to nobody else.
+	var elon: NpcRuntimeState = MapPlaces.npc_at(_session, ELON)
+	var talk: NpcTalk = elon.definition().talk()
+	var warned: Array[String] = talk.confirm_warnings("湖底", _session.quest_condition_test())
+	_check(warned.size() == 1 and warned[0].contains("第四鞭"), "the lesson unfinished: the question says the call ends it (%s)" % [warned])
+	_state.marks[SILK] = 1 # TEST-ONLY: her hair tied
+	warned = talk.confirm_warnings("湖底", _session.quest_condition_test())
+	_check(warned.size() == 1 and warned[0].contains("茶"), "her hair tied: the question says the night's tea ends (%s)" % [warned])
+	_state.marks.erase(SILK)
+	_state.marks[SNOW] = 1 # TEST-ONLY: the lesson finished, the silk let go
+	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the lesson finished and let go: nothing to lose, nothing said")
+	_state.marks.erase(SNOW)
+	_state.marks.erase("晚月庄护法") # TEST-ONLY: neither disciple nor 护法 yet
+	warned = talk.confirm_warnings("湖底", _session.quest_condition_test())
+	_check(warned.size() == 1 and warned[0].contains("第四鞭"), "not a 护法 yet: 蓝止萍 would still make one, so the call costs the lesson all the same (%s)" % [warned])
+	_state.marks["晚月庄护法"] = 1
+	_state.marks["晚月庄的线断了"] = 1 # TEST-ONLY: left the manor: the lesson is over already
+	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the manor left: nothing more to lose, nothing said")
+	_state.marks[SILK] = 1
+	_check(talk.confirm_warnings("湖底", _session.quest_condition_test()).is_empty(), "the manor left, her hair once tied: the tea is over already, nothing said")
+	_state.marks.erase(SILK)
+	_state.marks.erase("晚月庄的线断了")
+	_check(_map.select_npc(elon.character_id), "select 瑷伦")
+	_ui.open_ask()
+	await _settle()
+	_ui.dialogue_box.finish_typing() # the panel's prompt still writes itself out: the first press only ends that
+	_ui.ask._ask_topic("湖底")
+	await _settle()
+	_check(_ui.is_asking() and _ui.confirm_prompt.message.text.contains("下湖") and _ui.confirm_prompt.message.text.contains("第四鞭"), "asked on the panel: the question and what it costs (%s)" % _ui.confirm_prompt.message.text)
+	_ui.confirm_prompt.confirm_button.pressed.emit()
+	await _read()
+	_ui.dismiss_current_panel()
+	if _ui.dialogue_box.is_open():
+		_ui.dialogue_box.close()
+	await _settle()
 	_session.record_journal()
 	_check(_state.marks.has("叫来了瑷伦") and StoryQuestLog.is_lapsed(_state, _quest), "the call to the lake ends the unfinished lesson")
 	await _tea()

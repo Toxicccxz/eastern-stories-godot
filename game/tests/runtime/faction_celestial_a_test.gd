@@ -13,6 +13,7 @@ const SouthRoad := preload("res://tests/runtime/snow_south_road_test.gd")
 const RealFight := preload("res://tests/support/real_fight.gd")
 const Arrival := preload("res://tests/support/story_arrival.gd")
 const PAN: StringName = &"common.npc.fighter.executioner"
+const PEI: StringName = &"native.npc.pei_lingyi"
 const SPY: StringName = &"native.npc.waterfog_spy"
 const HOPEFUL: StringName = &"native.npc.waterfog_hopeful"
 const COURIER: StringName = &"native.npc.waterfog_courier"
@@ -320,6 +321,27 @@ func _test_lapse(tree: SceneTree, session: WorldSessionController) -> void:
 	var taken: ItemHandlingResult = hall.give_to_selected(_carried(session, LETTER))
 	_check(taken != null and _carried(session, LETTER).is_empty() and not _said(taken.lines, "大弟子") and not state.marks.has("值守回了话"), "a letter from one who left: taken, no rank named (%s)" % [[] if taken == null else taken.lines])
 	_check(not _said(_ask(hall, pan, "山门"), "大弟子"), "nor in his words")
+	# Back in 天邪 (DECISIONS「师娘线修补一」回派的人): 潘军禅's line stays cut, so the watch can never be told —
+	# 裴令仪's lesson must not hang on it for good. Grown and 天邪神功 40 are still asked.
+	StoryFixtures.celestial_joined(session) # TEST-ONLY: 回了天邪派
+	session.record_journal()
+	_check(state.quests.has("faction.celestial#lapsed") and not state.marks.has("值守回了话"), "back in 天邪: the line stays cut, the watch untold")
+	_ask(hall, pan, "山门")
+	_check(not state.marks.has("值守回了话") and not state.marks.has("潘军禅说了山门"), "潘军禅 sends nobody a second time")
+	var pei: NpcRuntimeState = _first(session, HALL, PEI)
+	_check(pei != null, "裴令仪 sits in the 正厅")
+	if pei == null:
+		return
+	state.progression.combat_experience = 12000 # TEST-ONLY
+	state.skills.set_raw_level(&"force", 40) # TEST-ONLY
+	state.skills.set_raw_level(&"celestial", 39) # TEST-ONLY
+	state.skills.map_skill(&"force", &"celestial")
+	_check(pei.definition().talk().listed_for("孤亭剑泣", state.marks), "「孤亭剑泣」 is on her list for one who came back")
+	var short: Array[String] = _ask(hall, pei, "孤亭剑泣")
+	_check(not state.marks.has("裴令仪约了听风") and _said(short, "不会再派") and _said(short, "四十级"), "one level short: she says the watch is not asked of them, and what still is (%s)" % [short])
+	state.skills.set_raw_level(&"celestial", 40) # TEST-ONLY
+	_ask(hall, pei, "孤亭剑泣")
+	_check(state.marks.has("裴令仪约了听风"), "back in 天邪, grown, 天邪神功 40: she sets the night")
 
 
 func _ask(map: WorldMapController, npc: NpcRuntimeState, topic: String) -> Array[String]:
