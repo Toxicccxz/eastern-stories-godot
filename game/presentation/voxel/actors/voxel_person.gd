@@ -231,6 +231,7 @@ var _shade_eyes := false
 var _incline := 0.0
 var _basket: Node3D
 var _sprig: Node3D
+var _cutting: Node3D
 
 const HotIron = preload("res://presentation/voxel/props/voxel_hot_iron.gd")
 var irons: Array[HotIron] = []
@@ -636,6 +637,8 @@ func _draw_prop(prop: String) -> void:
 		"basket_back":
 			_box(torso, Vector3(0, 0.98, -0.3), Vector3(0.42, 0.46, 0.24), _hex("prop_color", "a8834e"))
 			_box(torso, Vector3(0, 1.22, -0.3), Vector3(0.44, 0.04, 0.26), Color(_hex("prop_color", "a8834e")).darkened(0.2).to_html(false))
+			if not look.get("gathered_herbs",[]).is_empty():
+				_gathered_herbs(hand, grip, look["gathered_herbs"])
 		"umbrella":
 			_held(hand, grip + Vector3(0, 0.3, 0.02), Vector3(0.04, 0.7, 0.04), wood)
 			_held(hand, grip + Vector3(0, 0.7, 0.02), Vector3(0.12, 0.2, 0.12), _hex("prop_color", "b8a070"))
@@ -848,6 +851,30 @@ func _bloom(parent: Node3D, at: Vector3, petals: String) -> void:
 	_held(parent, at + Vector3(0, 0.048, 0.033), Vector3(0.061, 0.05, 0.1), "ffcf48")
 
 
+## A wicker back basket, several roots, and one cutting held up to the light.
+func _gathered_herbs(hand: Node3D, grip: Vector3, herbs: Array) -> void:
+	var rim := _hex("prop_color", "996537")
+	for i: int in 5:
+		_box(torso, Vector3(0, 0.8 + i * 0.093, -0.316), Vector3(0.45, 0.046, 0.247), "c69a5e" if i%2 else "a77b46")
+	for side: int in [-1, 1]:
+		_box(torso, Vector3(side*0.134, 0.994, -0.45), Vector3(0.032, 0.46, 0.027), rim)
+		_box(torso, Vector3(side*0.14, 1.19, -0.18), Vector3(0.049, 0.058, 0.39), "cfac71")
+	for i: int in 6:
+		var at := Vector3(-0.19 + 0.074*i, 1.26 + (i%3)*0.06, -0.4 + 0.072*(i%2))
+		var lean := Vector3(-0.22, 0, 0.65-0.25*i)
+		_tilted(torso, at, Vector3(0.047, 0.32, 0.044), "857436", lean)
+		_tilted(torso, at+Vector3(-0.043+0.018*i, 0.104, -0.02), Vector3(0.093, 0.16, 0.067), String(herbs[i%herbs.size()]), lean)
+	_cutting = Node3D.new()
+	_cutting.name = "Cutting"
+	hand.add_child(_cutting)
+	_cutting.position = grip
+	_held(_cutting, Vector3(0, 0.025, 0.053), Vector3(0.031, 0.26, 0.033), "ab8634")
+	for side: int in [-1, 1]:
+		_held_tilted(_cutting, Vector3(side*0.055, 0.1, 0.053), Vector3(0.115, 0.042, 0.068), String(herbs[0]), Vector3(0, 0, side*0.53))
+		_held(_cutting, Vector3(side*0.031, -0.132, 0.053), Vector3(0.043, 0.102, 0.052), "d19a55")
+	_held(_cutting, Vector3(0, 0.176, 0.053), Vector3(0.102, 0.064, 0.09), "cf3930")
+
+
 func _flower_basket(basket: Node3D) -> void:
 	for side: int in [-1, 1]:
 		_held(basket, Vector3(0, -0.098, side * 0.154), Vector3(0.04, 0.24, 0.039), "b16e33")
@@ -994,6 +1021,11 @@ func _process(delta: float) -> void:
 		_basket.visible = free
 		_sprig.visible = free
 		_welcome = move_toward(_welcome, 1.0 if free and not walking and not working else 0.0, delta * 2.6)
+	if _cutting != null:
+		if walking:
+			_turn(_cutting, Vector3.ZERO)
+		_cutting.visible = at_ease and not fighting and stance == 0.0 and flat == 0.0 and not sitting and _sit == 0.0 \
+			and staged_amount == 0.0 and pose == "stand" and gesture.is_empty() and showing.is_empty()
 	if _dipper != null:
 		_dipper.advance(delta, gesture == "hoe" and working and at_ease and not walking and not fighting
 			and stance == 0.0 and flat == 0.0 and pose == "stand" and not sitting and _sit == 0.0
@@ -1033,6 +1065,15 @@ func _process(delta: float) -> void:
 		gesturing = false
 	elif _palms and at_ease and not walking and pose=="stand" and act.is_empty():
 		_fold_palms(delta)
+	elif _cutting != null and _cutting.visible and not walking:
+		var beat := fmod(clock + _idle_offset, 6.7 + 0.42 * _idle_offset)
+		var inspect := smoothstep(0.0, 0.9, beat) - smoothstep(2.48, 3.33, beat)
+		_attention = move_toward(_attention, inspect if working else 0.0, delta*2.6)
+		var roll := _attention * sin(beat*3.7)
+		_turn(arms[0], Vector3(-0.35 - 1.55*_attention, 0.35*_attention, roll*0.17))
+		_turn(arms[1], Vector3(-0.16 - 0.95*_attention, -0.37*_attention, -0.08))
+		_turn(_cutting, Vector3(1.57*_attention, roll*0.61, 0.12))
+		_turn(torso, _stoop() + Vector3(0.08, 0.07, -0.045)*_attention)
 	elif _shade_eyes and at_ease and not walking and pose == "stand" and act.is_empty():
 		_wipe_brow(delta)
 	elif _burden != 0.0 and at_ease and not walking and act.is_empty() and pose == "stand":

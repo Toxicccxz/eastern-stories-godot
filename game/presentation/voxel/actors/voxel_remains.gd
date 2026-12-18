@@ -60,6 +60,7 @@ static func build(node: Node3D, look: Dictionary, stage: int, facing: float, see
 		snake.belly = _rot(String(look.get("belly", snake.belly)), rotten)
 		snake.bands = String(look.get("bands", ""))
 		snake.crest = String(look.get("crest", ""))
+		snake.scutes = _rot(String(look.get("scutes", "")), rotten)
 		snake.scale = Vector3.ONE*size
 		snake.dragon = bool(look.get("dragon", false))
 		if snake.dragon:
