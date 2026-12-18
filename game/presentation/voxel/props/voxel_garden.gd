@@ -494,6 +494,29 @@ func _billpost(h: float, wood: String, papers: Array) -> void:
 				s.box(sheet,Vector3((k-1)*0.086,0.165-len*0.5,0.013),Vector3(0.032,len,0.01),"3d3027")
 			s.box(sheet,Vector3(-0.119,-0.16,0.013),Vector3(0.064,0.055,0.012),"b94029")
 
+func _post_scratches(height: float, column: String, tally: bool) -> void:
+	var seed := Shapes.place_seed(roundi(root.position.x*8),roundi(root.position.z*8))
+	var cut := s.color(column).darkened(0.56).to_html(false)
+	var nick := s.color(column).lightened(0.39).to_html(false)
+	for out: Vector3 in [Vector3.BACK,Vector3.LEFT,Vector3.FORWARD,Vector3.RIGHT]:
+		var side := Vector3(out.z,0,-out.x)
+		seed = Shapes.place_seed(seed,roundi(out.x+out.z*2))
+		# Fingernail scores run in clusters. Older inscriptions run down
+		# the wood in uneven columns, with little fresh cuts across them.
+		for group: int in 3:
+			var mark := Shapes.place_seed(seed,group)
+			var x := (mark%5-2)*0.012 if tally else (group-1)*0.078
+			var top := 0.37+height*(0.70-group*0.16 if tally else 0.67-(mark%6)*0.045)
+			for i: int in 3+mark%4:
+				var salt := Shapes.place_seed(mark,i)
+				var wide := 0.105+(salt%6)*0.017 if tally else 0.045+(salt%3)*0.016
+				var y := top-i*(0.062 if tally else 0.15)
+				var p := out*0.152+side*x+Vector3.UP*y
+				s.box(root,p,side.abs()*wide+out.abs()*0.012+Vector3.UP*0.029,nick if salt%3 else cut)
+				if not tally:
+					var stem := p+side*((salt%3-1)*0.02)+Vector3.DOWN*0.021
+					s.box(root,stem,side.abs()*0.024+out.abs()*0.009+Vector3.UP*0.102,cut if salt%2 else nick)
+
 ## A column on its stone drum: a pavilion's (`outdoor`: a white drum, a bracket on top) or a
 ## hall's (`column` its lacquer, `band` the gilt ring near its head).
 func _post(height: float, column: String, outdoor: bool) -> void:
@@ -504,6 +527,8 @@ func _post(height: float, column: String, outdoor: bool) -> void:
 	s.box(root,Vector3(0,0.12,0),Vector3(0.56,0.24,0.56),stone)
 	s.box(root,Vector3(0,0.3,0),Vector3(0.44,0.14,0.44),stone)
 	s.box(root,Vector3(0,0.37+height/2,0),Vector3(0.3,height,0.3),column)
+	if data.get("carving","") in ["verse","tally"]:
+		_post_scratches(height,column,data["carving"]=="tally")
 	s.box(root,Vector3(0,0.37+height*0.84,0),Vector3(0.33,0.06,0.33),String(data.get("band","c9a24a")))
 	if outdoor:
 		s.box(root,Vector3(0,0.37+height+0.08,0),Vector3(0.5,0.16,0.5),String(data.get("bracket","6e2a20")))
@@ -1315,6 +1340,9 @@ func _place(along_x: bool, t: float, y: float, across: float) -> Vector3:
 ## tiles rising to a gilt finial (a point over a square plan, a ridge over a long one), the
 ## corners swept up, a second eave below (`double`, 重檐), wind bells at the corners that stir.
 func _pavilion_roof(w: float, d: float) -> void:
+	if data.get("roof_form","")=="square_hip":
+		Joinery.new(s,root,data).square_hip(w,d,ambience)
+		return
 	if data.get("roof_form","") in ["butterfly","needle"]:
 		Joinery.new(s,root,data).stepped_canopy(w,d,ambience)
 		return

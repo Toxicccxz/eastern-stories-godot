@@ -1,9 +1,20 @@
 {
   "indoor": false,
-  "camera_size": 23,
-  "edge": {"minimum_margin": 48, "maximum_margin": 160, "depth": 2.6, "top": "6a7a4a", "bottom": "4f5a3c", "strata": ["7a7262", "8a8170", "958b77"]},
+  "camera_size": 19.8,
+  "edge": {"minimum_margin": 230, "maximum_margin": 310, "depth": 3.8, "top": "59633b", "bottom": "323631", "strata": ["7a7262", "8a8170", "958b77"]},
   "light": {
-    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0.0, "night": 1.0, "note": "the road shows round the player at night"}
+    "ambient": {"dawn": "899fc7", "day": "96adc5", "dusk": "bc8794", "night": "496eb2", "midnight": "465580"},
+    "ambient_energy": {"dawn": 0.77, "day": 0.94, "dusk": 0.85, "night": 0.8, "midnight": 0.62},
+    "sun": {"dawn": "ffb878", "day": "ffde99", "dusk": "ff883b", "night": "92c6fa", "midnight": "99b9df"},
+    "sun_energy": {"dawn": 1.3, "day": 1.56, "dusk": 1.31, "night": 0.47, "midnight": 0.31},
+    "sun_angle": {"dawn": [-24, -54], "day": [-41, -49], "dusk": [-22, 42], "night": [-43, 34]},
+    "sky": {"dawn": "f4baa0", "day": "abcbde", "dusk": "e28a50", "night": "273954", "midnight": "1b2340"},
+    "bloom": {"intensity": 0.97, "strength": 1.09, "threshold": 0.78, "bloom": 0.029},
+    "white": 3.25,
+    "lamp_glow": 1.26,
+    "window_glow": 1.35,
+    "carried": {"color": "ffd9a0", "range": 6.5, "attenuation": 1.2, "day": 0, "night": 1.18, "note": "the road shows round the player at night"},
+    "areas": [{"rect": [2500, 1620, 3210, 2360], "fade": 180, "ambient": {"day": "adbad9", "night": "5475bf"}, "sun": {"day": "ffda8c", "dusk": "ff9a5b"}, "ambient_energy": {"night": 1.02}, "bloom": {"day": 0.54, "threshold": 0.74}, "sun_energy": {"day": 1.71, "dusk": 1.37}}, {"rect": [420, 130, 2220, 1870], "fade": 345, "ambient": {"dawn": "94accf", "day": "94b6d5", "night": "759ce2"}, "sun": {"day": "ffebc4", "dawn": "ffd39a", "night": "a5d5ff"}, "sun_energy": {"dawn": 1.4, "day": 1.44}, "ambient_energy": {"dawn": 0.88, "night": 0.78}, "bloom": {"day": 0.5, "threshold": 0.72}}, {"rect": [970, 2470, 1950, 3060], "fade": 145, "ambient": {"day": "bda793", "night": "897cb3"}, "sun": {"day": "ffddaa", "dusk": "ff8641"}, "sun_energy": {"day": 1.69}}, {"rect": [-150, 76, 708, 930], "fade": 190, "ambient": {"day": "8baabe", "night": "6478b0"}, "sun": {"day": "ffbf6e", "dusk": "ff8e49"}, "sun_energy": {"day": 1.76, "dusk": 1.48}}]
   },
   "cliffs": {
     "kinds": ["cliff"],
@@ -11,83 +22,101 @@
     "high": 4.4,
     "rise": 220,
     "step": 0.5,
-    "rough": 0.5,
+    "rough": 0.64,
     "keep": 208,
     "trim": ["cliff", "forest"],
     "grooves": 0.06,
     "south_rise": 1.6,
-    "strata": ["7a7262", "8a8170", "958b77", "a39883", "857c6a"],
-    "tops": ["6f7a50", "7a8256", "86895c"],
-    "areas": [
-      {"rect": [960, 2560, 1900, 3072], "strata": ["a8905e", "b89c66", "c4a870", "9c8454", "b29660"], "tops": ["8a8a4e", "989454", "a6a05a"], "grooves": 0.1, "note": "黄石隘口's yellow rock where the gravel path leaves (canyon/road.c)"},
-      {"rect": [0, 0, 2448, 420], "strata": ["a09c8f", "aca89b", "b6b2a5", "969286"], "tops": ["7d8a5e", "899565", "95a06c"], "note": "the hills north of the rise already take 水烟阁's pale stone"}
-    ],
-    "lifts": [
-      {"rect": [2496, 1400, 5120, 1760], "by": 2.2, "note": "the mountain the east leg runs under"}
-    ]
+    "strata": ["605449", "706456", "877159", "937f69", "6b645b"],
+    "tops": ["354432", "536332", "738340"],
+    "areas": [{"rect": [960, 2560, 1900, 3072], "strata": ["a86b3d", "b4874f", "dda75d", "95512b", "d69755"], "tops": ["8a8a4e", "989454", "a6a05a"], "grooves": 0.1, "note": "黄石隘口's yellow rock where the gravel path leaves (canyon/road.c)"}, {"rect": [0, 0, 2448, 420], "strata": ["666977", "84817d", "a69e8e", "898783"], "tops": ["7d8a5e", "899565", "95a06c"], "note": "the hills north of the rise already take 水烟阁's pale stone"}],
+    "lifts": [{"rect": [2496, 1400, 5120, 1760], "by": 2.2, "note": "the mountain the east leg runs under"}]
   },
-  "exit_trails": {
-    "snow.sroad3.east": {"cells": 8, "kind": "street", "width": 10},
-    "snow.sroad5.west": {"cells": 12, "kind": "street", "width": 10},
-    "snow.sroad4.southwest": {"cells": 10, "kind": "path", "width": 6},
-    "note": "the 官道 runs on east into 雪亭镇's mouth and west into 水烟阁's land; the gravel drops south-west to the cliff top"
-  },
+  "exit_trails": {"snow.sroad3.east": {"cells": 21, "kind": "street", "width": 10}, "snow.sroad5.west": {"cells": 21, "kind": "street", "width": 10}, "snow.sroad4.southwest": {"cells": 21, "kind": "path", "width": 6}, "note": "the 官道 runs on east into 雪亭镇's mouth and west into 水烟阁's land; the gravel drops south-west to the cliff top"},
   "ground": {
-    "street": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.16, "broken": 0.1, "sunk": 0.05, "tufts": 0.16, "stones": ["7d8d8f", "879697", "91a0a0", "788889", "8a9796", "949c98"], "worn": ["8f9b98", "9aa5a1", "86928f"], "bed": "4f5a58", "joint": 0.045, "mud": "7a7c6c", "crack": "5e6866", "moss": "6f8a55", "moss_chance": 0.07, "note": "sroad3.c: 宽敞坚实的青石板铺成的大道 — big blue-grey flags in rows of uneven lengths, worn, some cracked or sunk, grass in the joints"},
-    "path": {"colors": ["8a7a5c", "96865f", "a08f66"], "note": "the ruts worn into the flags, the trodden spurs: earth packed dark"},
-    "grass": {"colors": ["5f7f44", "6a8a4a", "769552"]},
-    "forest": {"style": "litter", "colors": ["4f5a36", "58633b", "616c40"], "needles": ["6b6a48", "8a8460", "5f6b4a"], "strew": 0.35, "cones": 0.01, "moss": 0.14, "moss_below": 0.0, "moss_colors": ["5b7354", "6a8160", "7b9070"]}
+    "street": {"style": "slabs", "lengths": [2, 4], "depths": [1, 2], "cracks": 0.16, "broken": 0.14, "sunk": 0.017, "tufts": 0.065, "stones": ["728487", "7d9091", "93a0a1", "62797d", "7b8c8a", "939689"], "worn": ["96a19d", "a6aca2", "8c999a"], "bed": "3a494a", "joint": 0.019, "mud": "736e5e", "crack": "5e6866", "moss": "6c8052", "moss_chance": 0.07, "note": "sroad3.c: 宽敞坚实的青石板铺成的大道 — big blue-grey flags in rows of uneven lengths, worn, some cracked or sunk, grass in the joints", "hewn": true},
+    "path": {"colors": ["826344", "936f48", "a68353"], "note": "the ruts worn into the flags, the trodden spurs: earth packed dark", "style": "scree", "packed": true, "gravel": 0.29, "stones": 0.03, "pebbles": ["81735d", "937e65", "ad9874"], "inlaid_rut": {"bed": "738382", "stone": "8e9894", "wet": "617779"}, "clean": true},
+    "grass": {"colors": ["526032", "64723b", "7e8844"]},
+    "forest": {"style": "litter", "colors": ["3e402a", "473e27", "554732"], "needles": ["6b6a48", "8a8460", "5f6b4a"], "strew": 0.35, "cones": 0.01, "moss": 0.14, "moss_below": 0, "moss_colors": ["5b7354", "6a8160", "7b9070"]}
   },
   "ground_tints": {"bank": "5f7a44", "mud": "86775a", "chips": ["8a968f", "96a19a", "7e8a84"], "dust": "a89a78", "grit": "b8ab8a"},
   "flora": {
-    "grass_density": 0.8,
-    "density": {"path": 0.04, "street": 0.03},
-    "flower_threshold": 0.1,
-    "blossom_trees": 0.1,
-    "tree_types": ["broadleaf", "pine", "broadleaf", "slender", "shrub", "broadleaf"],
-    "bands": [{"within": 28, "types": []}, {"within": 72, "types": ["shrub", "shrub", "scrub"]}, {"within": 136, "types": ["shrub", "slender", "broadleaf"]}],
-    "south_reach": 2.0,
+    "grass_density": 0.57,
+    "density": {
+      "street": 0.012,
+      "path": 0.02
+    },
+    "flower_threshold": 0.27,
+    "blossom_trees": 0.018,
+    "tree_types": ["locust", "broadleaf", "old_pine", "slender", "shrub", "pine"],
+    "bands": [
+      {"within": 28, "types": []},
+      {"within": 72, "types": ["shrub", "shrub", "scrub"]},
+      {"within": 136, "types": ["shrub", "slender", "broadleaf"]}
+    ],
+    "south_reach": 2,
     "tree_kinds": ["forest"],
     "tree_chance": 0.55,
-    "tree_spacing": 60,
+    "tree_spacing": 69,
     "cliff_tufts": 0.22,
     "cliff_flowers": 0.05,
     "cliff_trees": 0.02,
     "cliff_tree_types": ["pine", "shrub", "scrub"],
     "outcrop_colors": ["8a8170", "958b77", "7a7262"],
-    "wind": 0.16,
+    "wind": 0.235,
     "butterflies": 6,
     "petals": ["f2c4d0", "e8a8bc", "f8dce4"],
     "areas": [
-      {"rect": [960, 2480, 2000, 3072], "blossom_trees": 0, "tree_types": ["scrub", "dead", "shrub"], "tree_chance": 0.3, "grass_density": 0.5, "flower_threshold": 0.4, "ground": ["8a8a4e", "989454", "a6a05a"], "ground_styles": {"path": {"style": "scree", "colors": ["b09060", "bc9c68", "a48456"], "gravel": 0.9, "stones": 0.12, "pebbles": ["c4b088", "b8a478", "a09060"]}}, "note": "the south-west corner: the 青石官道 gives out into gravel and 黄石隘口's yellow stone (canyon/road.c: 碎石小路, 荒凉的景色)"},
-      {"rect": [0, 0, 1000, 1000], "blossom_trees": 0, "tree_types": ["maple", "maple", "maple", "slender", "pine"], "bands": [{"within": 28, "types": []}, {"within": 72, "types": ["shrub", "shrub", "scrub"]}, {"within": 136, "types": ["maple", "shrub", "maple"]}], "petals": ["c4462c", "9a2e26", "e27a3a"], "ground_styles": {"forest": {"style": "litter", "colors": ["6e4a30", "7a5434", "845d38"], "strew": 0.55, "cones": 0.0, "moss": 0.08, "moss_below": 0.0}}, "note": "the west end: 水烟阁's maple woods begin (waterfog/sroad1.c: 映著山上茂密的枫树林), red leaves under them"},
-      {"rect": [2496, 1400, 5120, 1900], "blossom_trees": 0.05, "tree_types": ["pine", "tall_pine", "pine", "shrub"], "tree_chance": 0.5, "note": "the mountain's foot north of the east leg: pines"}
+      {"rect": [2848, 2464, 3432, 2688], "tree_chance": 0.04, "tree_types": ["shrub", "scrub"], "flower_threshold": 0.66, "ground": ["917639", "938538", "b19343"]},
+      {"rect": [2530, 1840, 3104, 2100], "blossom_trees": 0, "grass_density": 0.08, "density": {"grass": 0.074, "path": 0.018, "street": 0.012, "forest": 0.05}, "flower_threshold": 0.62, "ground_styles": {"grass": {"style": "scree", "packed": true, "colors": ["806341", "93744e", "a68761"], "gravel": 0.24, "pebbles": ["ab875e", "b49f74", "876949"], "stones": 0.035}, "path": {"style": "scree", "packed": true, "colors": ["806341", "93744e", "a68761"], "gravel": 0.24, "pebbles": ["ab875e", "b49f74", "876949"], "stones": 0.035}, "forest": {"style": "scree", "packed": true, "colors": ["806341", "93744e", "a68761"], "gravel": 0.24, "pebbles": ["ab875e", "b49f74", "876949"], "stones": 0.035}}, "note": "The shade under the stall is bare from passing feet and hooves.", "tree_chance": 0},
+      {"rect": [1230, 360, 1425, 590], "grass_density": 0.035, "flower_threshold": 0.7, "ground_styles": {"grass": {"style": "slabs", "lengths": [2, 3], "depths": [2, 2], "cracks": 0.16, "broken": 0.14, "sunk": 0.017, "tufts": 0.065, "stones": ["79726a", "837f7a", "8e8c87", "9c9782"], "worn": ["a59f8e", "968c7d"], "bed": "3a494a", "joint": 0.019, "mud": "736e5e", "crack": "5e6866", "moss": "6c8052", "moss_chance": 0.07, "note": "Weathered paving around the old posts.", "hewn": true}, "path": {"style": "scree", "packed": true, "colors": ["806341", "93744e", "a68761"], "gravel": 0.24, "pebbles": ["ab875e", "b49f74", "876949"], "stones": 0.035}}},
+      {"rect": [960, 2480, 2000, 3072], "blossom_trees": 0, "tree_types": ["scrub", "dead", "shrub"], "tree_chance": 0.3, "grass_density": 0.29, "flower_threshold": 0.4, "ground": ["735634", "927043", "a48642"], "ground_styles": {"path": {"style": "scree", "colors": ["916039", "aa7244", "bf8e55"], "gravel": 0.83, "stones": 0.18, "pebbles": ["c59863", "e3b777", "a87b4d"], "packed": true}}, "note": "the south-west corner: the 青石官道 gives out into gravel and 黄石隘口's yellow stone (canyon/road.c: 碎石小路, 荒凉的景色)"},
+      {"rect": [0, 0, 1000, 1000], "blossom_trees": 0, "tree_types": ["maple", "maple", "maple", "slender", "pine"], "bands": [{"within": 28, "types": []}, {"within": 72, "types": ["shrub", "shrub", "scrub"]}, {"within": 136, "types": ["maple", "shrub", "maple"]}], "petals": ["c4462c", "9a2e26", "e27a3a"], "ground_styles": {"forest": {"style": "litter", "colors": ["6e4a30", "7a5434", "845d38"], "strew": 0.55, "cones": 0, "moss": 0.08, "moss_below": 0}}, "note": "the west end: 水烟阁's maple woods begin (waterfog/sroad1.c: 映著山上茂密的枫树林), red leaves under them", "ground": ["6e4928", "7f5a31", "815732"]},
+      {"rect": [2496, 1400, 5120, 1900], "blossom_trees": 0.05, "tree_types": ["tall_pine", "old_pine", "pine", "shrub"], "tree_chance": 0.5, "note": "the mountain's foot north of the east leg: pines"}
+    ],
+    "crown_colors": {
+      "willow": ["3e6a3a", "4e7e44", "62944e", "7eaa5c"],
+      "tall_pine": ["142e2c", "204432", "325737", "557440"],
+      "old_pine": ["16352e", "29533e", "3f6b42", "758849"],
+      "shrub": ["365328", "576832", "729b42", "b3ad52"],
+      "locust": ["294639", "47783f", "7d9143", "a9b14f"],
+      "apricot": ["ad6968", "e1a69c", "f4cdbb", "fff1dd"],
+      "crabapple": ["544235", "932c40", "d56060", "ffa799"],
+      "maple": ["792628", "ab3414", "ed5f11", "ffad24"],
+      "broadleaf": ["27362a", "414e2d", "5a7536", "879843"]
+    },
+    "no_trees": [
+      [2812, 1856, 3168, 2192],
+      [3950, 1910, 4170, 2094],
+      [1176, 287, 1504, 560],
+      [1585, 2000, 1748, 2138],
+      [303, 292, 598, 467],
+      [2936, 2440, 3264, 2656]
+    ],
+    "petal_drifts": {
+      "colors": ["b94b49", "ce635e", "d89585", "f3ad9b", "ffceb9", "ffe7cf"],
+      "runs": [[2398, 2218, 2318, 2198, 55, 17], [2020, 1918, 2008, 1769, 88, 19], [1776, 1784, 1802, 1604, 95, 27], [1940, 1592, 1976, 1400, 124, 22], [1796, 1476, 1778, 1214, 92, 14], [1712, 1052, 1800, 1064, 70, 22], [1644, 964, 1493, 838, 88, 26], [1550, 716, 1450, 675, 65, 14], [1320, 794, 1161, 744, 88, 18], [1178, 610, 1000, 552, 88, 17], [1418, 554, 1308, 612, 72, 21], [1302, 494, 1352, 488, 22, 12], [1008, 723, 902, 705, 77, 13], [1032, 512, 927, 459, 27, 17], [1398, 492, 1412, 458, 30, 14]]
+    },
+    "meadows": [
+      {"rect": [2720, 2460, 3500, 2690], "on": ["grass", "forest"], "plumes": true, "scale": [1.3, 1.96], "density": 0.78, "tufts": 3, "note": "Seed heads leaning around the scarecrow on the field side."},
+      {"rect": [3328, 2432, 3890, 2576], "on": ["grass"], "plumes": true, "scale": [0.81, 1.58], "density": 0.62, "tufts": 2},
+      {"rect": [900, 2504, 1536, 2896], "on": ["cliff", "grass"], "plumes": true, "scale": [0.95, 1.65], "density": 0.4, "tufts": 2},
+      {"rect": [4310, 1810, 4740, 1968], "on": ["grass", "forest"], "plumes": true, "scale": [0.92, 1.68], "density": 0.48, "tufts": 2}
     ]
   },
   "ambience": {
-    "birds": [
-      {"at": [3700, 2150], "radius": 320, "count": 2, "height": 12.0, "color": "3a3029", "note": "kites over the 官道"},
-      {"at": [2700, 1960], "radius": 200, "count": 4, "height": 7.5, "color": "4a3f36", "note": "sparrows round the 茶棚"},
-      {"at": [1320, 420], "radius": 240, "count": 3, "height": 9.0, "color": "2a2a30", "note": "swallows over the 路亭"}
-    ],
-    "fall": [
-      {"rect": [1700, 1000, 2100, 2200], "count": 26, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.2], "note": "blossom off the rows of flowering trees (sroad4.c, sroad5.c)"},
-      {"rect": [900, 560, 1800, 1000], "count": 22, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.15]},
-      {"rect": [48, 300, 800, 800], "count": 22, "height": 4.5, "colors": ["b8332a", "d4552e", "e8873a", "8e2a22", "c9452c"], "wind": [-0.4, 0.2], "note": "maple leaves at 水烟阁's end"}
-    ],
-    "fireflies": [
-      {"rect": [2560, 1840, 2980, 2120], "count": 8, "height": 1.0, "note": "round the 茶棚 at night"},
-      {"rect": [1160, 340, 1500, 620], "count": 8, "height": 1.0, "note": "the 路亭's knoll"}
-    ]
+    "birds": [{"at": [3700, 2150], "radius": 320, "count": 2, "height": 12, "color": "3a3029", "note": "kites over the 官道"}, {"at": [2700, 1960], "radius": 200, "count": 4, "height": 7.5, "color": "4a3f36", "note": "sparrows round the 茶棚"}, {"at": [1320, 420], "radius": 240, "count": 3, "height": 9, "color": "2a2a30", "note": "swallows over the 路亭"}],
+    "fall": [{"rect": [1700, 1000, 2100, 2200], "count": 45, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.2], "note": "blossom off the rows of flowering trees (sroad4.c, sroad5.c)"}, {"rect": [900, 560, 1800, 1000], "count": 34, "height": 4.5, "colors": ["f2c4d0", "e8a8bc", "f8dce4"], "wind": [0.4, 0.15]}, {"rect": [48, 300, 800, 800], "count": 22, "height": 4.5, "colors": ["b8332a", "d4552e", "e8873a", "8e2a22", "c9452c"], "wind": [-0.4, 0.2], "note": "maple leaves at 水烟阁's end"}],
+    "fireflies": [{"rect": [2560, 1840, 2980, 2120], "count": 8, "height": 1, "note": "round the 茶棚 at night"}, {"rect": [1160, 340, 1500, 620], "count": 8, "height": 1, "note": "the 路亭's knoll"}, {"rect": [1650, 1190, 2030, 1610], "count": 15, "height": 0.78}, {"rect": [4020, 2000, 4330, 2370], "count": 10, "height": 1.28}]
   },
   "props": [
-    {"kind": "pavilion_roof", "at": [1328, 464], "size": [136, 136], "elevation": 2.9, "occludes": true, "roof": "55605e", "timber": "5e3a2c", "frieze": "6a4a38", "rise": 1.5, "finial": "8a8a80", "note": "the 路亭 (native, 路甲): a grey tiled roof on four old posts (the layout's), its red gone brown"},
-    {"kind": "far_peak", "at": [900, -520], "size": [420, 320], "height": 15.0, "eaves": true, "note": "waterfog/sroad1.c: 可以望见北边山腰上水烟阁琉璃色的屋瓦，映著山上茂密的枫树林 — seen from the 路亭 and the top of the rise"},
-    {"kind": "far_peak", "at": [1700, -560], "size": [380, 300], "height": 12.0},
-    {"kind": "far_peak", "at": [200, -480], "size": [360, 300], "height": 13.0},
-    {"kind": "far_peak", "at": [3400, 900], "size": [520, 360], "height": 11.0, "note": "the mountain north of the east leg"},
-    {"kind": "far_peak", "at": [4500, 860], "size": [480, 340], "height": 13.0},
-    {"kind": "cloth_roof", "at": [2768, 1944], "size": [176, 112], "elevation": 2.3, "occludes": true, "drop": 0.5, "seed": 7, "colors": ["8a7a55", "7d6e4c", "94845c", "857650"], "patches": ["6a5a40", "a39468", "5d6a5a", "7a4a3a"], "note": "the 茶棚's cover (native, 路甲): oilcloth patched again and again over the layout's four poles"},
+    {"kind": "pavilion_roof", "at": [1328, 464], "size": [136, 136], "elevation": 2.9, "occludes": true, "roof": "425662", "timber": "5f342a", "frieze": "824435", "rise": 1.56, "finial": "9d9a80", "note": "the 路亭 (native, 路甲): a grey tiled roof on four old posts (the layout's), its red gone brown", "roof_form": "square_hip", "overhang": 0.86, "bells": true, "bell": "b78b46", "cutaway": true},
+    {"kind": "far_peak", "at": [900, -520], "size": [420, 320], "height": 15, "eaves": true, "note": "waterfog/sroad1.c: 可以望见北边山腰上水烟阁琉璃色的屋瓦，映著山上茂密的枫树林 — seen from the 路亭 and the top of the rise"},
+    {"kind": "far_peak", "at": [1700, -560], "size": [380, 300], "height": 12},
+    {"kind": "far_peak", "at": [200, -480], "size": [360, 300], "height": 13},
+    {"kind": "far_peak", "at": [3400, 900], "size": [520, 360], "height": 11, "note": "the mountain north of the east leg"},
+    {"kind": "far_peak", "at": [4500, 860], "size": [480, 340], "height": 13},
+    {"kind": "cloth_roof", "at": [2768, 1944], "size": [176, 112], "elevation": 2.3, "occludes": true, "drop": 0.5, "seed": 7, "colors": ["355065", "425d70", "507179", "3e5964"], "patches": ["996739", "b38949", "733b2c", "566357"], "note": "the 茶棚's cover (native, 路甲): oilcloth patched again and again over the layout's four poles", "pole": "60402a", "thatch": ["90613b", "ba8644", "d5aa61", "856043"], "text": "茶"},
     {"kind": "stool", "at": [2700, 2052], "size": [16, 16], "wood": "6e563c"},
     {"kind": "stool", "at": [2820, 2064], "size": [16, 16], "wood": "74593d"},
     {"kind": "tea_baskets", "at": [2836, 1976], "size": [32, 24], "count": 2, "note": "the 茶棚's baskets of leaf"},
@@ -98,7 +127,7 @@
     {"kind": "loot_crates", "at": [3760, 2216], "size": [48, 40], "rotation": -20, "present": {"all": [{"happening": "snow.highway/cart"}, {"not": {"mark": "帮车夫抬了车"}}]}},
     {"kind": "cart_wheel", "at": [3600, 2236], "size": [32, 32], "present": {"all": [{"happening": "snow.highway/cart"}, {"not": {"mark": "帮车夫抬了车"}}]}, "note": "the wheel that came off"},
     {"kind": "baskets", "at": [1800, 2320], "size": [40, 32], "sewing": true, "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "路上的事「树上的货郎」: his needles and thread strewn under the tree"},
-    {"kind": "treed_figure", "at": [1744, 2282], "elevation": 1.0, "limb": 1.3, "coat": "6f7f6a", "pants": "4c463c", "hat": "c9b06a", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the 货郎 himself, astride a low limb of the old locust, both arms round it"},
+    {"kind": "treed_figure", "at": [1744, 2282], "elevation": 1, "limb": 1.3, "coat": "6f7f6a", "pants": "4c463c", "hat": "c9b06a", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the 货郎 himself, astride a low limb of the old locust, both arms round it"},
     {"kind": "lost_pack", "at": [1836, 2296], "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}},
     {"kind": "slippers", "at": [1770, 2276], "size": [16, 12], "rotation": -20, "cloth": "4a4a3a", "present": {"mark": "货郎的鞋"}, "note": "left alone: only a shoe under the tree the next time"},
     {"kind": "scarecrow", "at": [3080, 2500], "size": [16, 16], "lean": 0.12, "note": "a field's edge south of the road"},
@@ -109,10 +138,36 @@
     {"kind": "ferns", "at": [420, 470], "size": [40, 24], "count": 3},
     {"kind": "ferns", "at": [1260, 560], "size": [32, 24], "count": 2},
     {"kind": "flower_bed", "at": [2660, 2080], "size": [48, 16], "note": "wild flowers at the 茶棚's foot"},
-    {"kind": "tracks", "at": [1740, 2330], "points": [[1690, 2400], [1720, 2350], [1760, 2330], [1730, 2290], [1770, 2300]], "print": "paw", "spacing": 22, "color": "5a4a36", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the mad dog's prints round the tree"}
+    {"kind": "tracks", "at": [1740, 2330], "points": [[1690, 2400], [1720, 2350], [1760, 2330], [1730, 2290], [1770, 2300]], "print": "paw", "spacing": 22, "color": "5a4a36", "present": {"all": [{"happening": "snow.highway/pedlar"}, {"not": {"mark": "帮了货郎"}}]}, "note": "the mad dog's prints round the tree"},
+    {"kind": "tethered_horse", "at": [3024, 1982], "size": [28, 72], "rotation": -19, "coat": "914327", "saddle": true, "mane": "2e2020", "cloth": "bd4130", "blaze": true, "post_side": 1, "occludes": true},
+    {"kind": "straw_patch", "at": [3020, 2018], "size": [66, 48]},
+    {"kind": "rope_coil", "at": [2980, 2022], "size": [28, 21]},
+    {"kind": "stone_lantern", "at": [4144, 2040], "size": [28, 28], "height": 2.32, "lit": true, "range": 6},
+    {"kind": "cairn", "at": [4030, 2048], "size": [36, 30], "colors": ["837157", "898679", "afa994"], "stones": 5},
+    {"kind": "stone_lantern", "at": [1664, 2072], "size": [32, 32], "height": 2.07, "lit": true, "range": 6.5},
+    {"kind": "stone_lantern", "at": [1472, 335], "size": [24, 24], "height": 1.64, "lit": true, "range": 5.7},
+    {"kind": "stone_lantern", "at": [568, 330], "size": [24, 24], "height": 1.95, "lit": true, "range": 6},
+    {"kind": "glow", "at": [2764, 2024], "height": 1.67, "color": "ffac56", "range": 5.35, "day": 0.74, "night": 2.12, "flicker": 0.067},
+    {"kind": "glow", "at": [1312, 480], "height": 2.28, "color": "ffb86a", "range": 4.9, "day": 0.22, "night": 1.68, "flicker": 0.04},
+    {"kind": "glow", "at": [2950, 2100], "height": 2.31, "color": "ffc270", "range": 4.8, "day": 0.13, "night": 1},
+    {"kind": "glow", "at": [2727, 1968], "height": 1.58, "color": "ffa84e", "range": 3.1, "day": 0.74, "night": 1.09, "flicker": 0.07},
+    {"kind": "tea_basket", "at": [2851, 2015], "size": [16, 14], "leaves": "798b39"},
+    {"kind": "tea_basket", "at": [2855, 1998], "size": [16, 14], "leaves": "62713a"},
+    {"kind": "grain_sacks", "at": [3082, 1992], "size": [52, 23], "rotation": 12, "cloth": "ab8050"},
+    {"kind": "straw_patch", "at": [3074, 2005], "size": [66, 36]},
+    {"kind": "rock_pile", "at": [3988, 2064], "size": [50, 26], "count": 7, "colors": ["747067", "858273", "696355"]},
+    {"kind": "ferns", "at": [1452, 506], "size": [38, 24], "count": 3, "scale": 0.74},
+    {"kind": "ferns", "at": [1685, 2174], "size": [35, 21], "count": 2},
+    {"kind": "mossy_rock", "at": [1560, 2645], "size": [32, 26]}
   ],
   "actors": {
     "default": {"coat": "887b56"},
-    "snow.npc.crazy_dog": {"animal": true}
-  }
+    "snow.npc.crazy_dog": {"animal": true},
+    "native.npc.tea_seller": {"pour_tea": true, "prop_color": "474952", "apron_color": "587da0"}
+  },
+  "detailed_people": true,
+  "player_reveal": 2.25,
+  "npc_reveal": 1.7,
+  "sunbreaks": {"rect": [-80, -80, 5220, 3170], "axis": [-0.79, 0.54], "shade": "3e3d66", "amount": 0.41, "flecks": 0.54, "stone_wear": 0.79},
+  "canopy_light": {"height": 9.45, "mist": "c7c1ae", "haze": 0.165, "openings": [[4840, 2090, 158, 0.99], [4160, 2185, 176, 1.04], [3495, 2310, 165, 0.87], [2945, 2084, 128, 0.77], [2742, 2006, 85, 1.07], [2390, 2190, 164, 0.82], [1795, 2210, 120, 0.92], [1858, 1546, 146, 1.01], [1892, 1085, 116, 0.85], [1283, 550, 146, 1.08], [873, 600, 104, 0.7], [454, 498, 131, 1.03]]}
 }
