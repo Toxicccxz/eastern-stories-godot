@@ -43012,8 +43012,8 @@ msgstr "What you're asking is how to rein it in. Then ask me about \"Returning S
 msgid "你走进来的那几步，是步玄七诀。云舟教的？"
 msgstr "Those steps you walked in with are the Mystic Step Seven Secrets. Did Yunzhou teach you?"
 
-msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
-msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, three beats with nothing he can do—and that is exactly what the one facing him is waiting for."
+#~ msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+#~ msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, three beats with nothing he can do—and that is exactly what the one facing him is waiting for."
 
 msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
 msgstr " picks up her brush and writes the character \"yong,\" eternity, on the paper. At the last stroke the tip halts and is reined sharply back."
@@ -53293,8 +53293,8 @@ msgstr "Junchan gives no more gate duty to one who has left once. Be back in the
 msgid "天邪弟子守完山门，向潘军禅复过命，年满十八，天邪神功练到四十级，我才教。"
 msgstr "I teach Wayward disciples who have stood watch, reported to Pan Junchan, turned eighteen and reached level 40 in Wayward Art."
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
-msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves, and costs no beat: first cuts the busy by {ease}, then guards against the next blow. Dodge or parry it and the rest of the busy ends too; get hit and the rest runs on; uses {force} Inner Force"
+#~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
+#~ msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves, and costs no beat: first cuts the busy by {ease}, then guards against the next blow. Dodge or parry it and the rest of the busy ends too; get hit and the rest runs on; uses {force} Inner Force"
 
 msgid "这一场已起过一念"
 msgstr "Already used this fight"
@@ -53355,3 +53355,9 @@ msgstr "Black Palace · Taken In and Held"
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
+msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves, and costs no beat: cuts the busy by {ease}; if any is left, you then guard against the next blow, and dodging or parrying it ends the rest too; uses {force} Inner Force"
+
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
+msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, two beats with nothing he can do—and that is exactly what the one facing him is waiting for."

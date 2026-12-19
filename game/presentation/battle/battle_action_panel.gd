@@ -887,7 +887,7 @@ func present(projection: BattlePresentationProjection) -> void:
 			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
 		if shown and reason.is_empty() and busy > cost:
-			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 3).
+			# TRANSLATORS: hover of a perform that leaves the player busy longer than it costs ({busy} moves, 拍; 玄羽乱舞's 2).
 			var after: String = tr("出手后自己要忙 {busy} 拍。").format({"busy": busy})
 			button.tooltip_text = after if button.tooltip_text.is_empty() else button.tooltip_text + "\n" + after
 		_set_cost(button, cost if shown else 0)
@@ -1411,11 +1411,13 @@ func _pointed_cost_now() -> int:
 	return 0
 
 
-## The busy a perform always leaves its performer in (PerformFunction.own_busy), 0 for any
-## other order.
+## The busy a perform always leaves its performer in (PerformFunction.own_busy, or the game's
+## own number for it: CombatBeatRules.perform_busy), 0 for any other order.
 static func own_busy_of(id: StringName) -> int:
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(id))
-	return 0 if perform == null else perform.own_busy
+	if perform == null or perform.own_busy <= 0:
+		return 0
+	return GameContent.catalog().pacing().beat_rules().busy_of_perform(perform.id, perform.own_busy)
 
 
 ## The sentence for a move or action `name` costing `cost` with `left` 拍 left, the target

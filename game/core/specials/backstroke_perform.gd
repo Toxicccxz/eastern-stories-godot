@@ -12,6 +12,9 @@ extends PerformFunction
 ## 师娘线修补二 甲 (DECISIONS「师娘线修补二 · 甲」): played, it takes EASE beat of that busy for sure
 ## (measured, the guard alone met a blow it stopped in under a third of the plays, and
 ## 「玄羽乱舞」 with 「回锋」 still lost more fights than no 「玄羽乱舞」 at all); the guard may end the rest.
+## DECISIONS「玄羽乱舞的忙」: with the game's busy 2 after 「玄羽乱舞」 one beat of it is left, so
+## EASE 1 ends it whole and the guard has nothing to settle; it stands for a longer busy (the
+## knob at hasten.c's 3).
 ## Its number is the skill's own (skills.json `perform_rules.backstroke.numbers`):
 ## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
 const SKILL: StringName = &"mysterrier"
@@ -73,5 +76,5 @@ func hint(catalog: ContentCatalog) -> String:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	if skill == null:
 		return ""
-	# TRANSLATORS: hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once. 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
-	return TranslationServer.translate("只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "ease": skill.perform_number(NUMBERS, EASE)})
+	# TRANSLATORS: hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once (all of it, as the game's numbers stand; the guard is for a longer busy). 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
+	return TranslationServer.translate("只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE), "ease": skill.perform_number(NUMBERS, EASE)})

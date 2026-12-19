@@ -7,6 +7,8 @@ extends PerformFunction
 ## (clean_up_enemy(), select_opponent()); with none here the performer stops, else it
 ## circles that enemy and fight()s it (combatd.c's courage draw: an attack, a guard line or
 ## nothing), and pays 10 kee (receive_damage(), nobody's) and 10 force. Busy 3 after.
+## 师娘线修补二 (DECISIONS「玄羽乱舞的忙」): the busy after is the game's where pacing gives one
+## (CombatBeatRules.perform_busy: 2), hasten.c's 3 otherwise.
 ## Deviation (DECISIONS 乔阴 A, an obvious slip): `if( !COMBAT_D->fight(me, ob) )` tests a
 ## void function, so ES2 printed 但是$N找不到机会出手！ after every round, also after a
 ## blow; here it follows a round in which no blow was struck.
@@ -48,5 +50,5 @@ func perform(context: SpecialContext) -> bool:
 			context.say("但是$N找不到机会出手！", &"", ColoredLine.CYN)
 		me.state.vitality.apply_damage(ROUND_KEE)
 		force.current -= ROUND_FORCE
-	me.busy.start_busy(BUSY)
+	me.busy.start_busy(context.catalog.pacing().beat_rules().busy_of_perform(id, BUSY))
 	return true
