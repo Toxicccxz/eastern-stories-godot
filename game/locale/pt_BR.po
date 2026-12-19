@@ -42941,8 +42941,8 @@ msgstr "O que você pergunta é como frear. Então me pergunte sobre 'Traço de 
 msgid "你走进来的那几步，是步玄七诀。云舟教的？"
 msgstr "Aqueles passos com que você entrou são os Sete segredos do Passo Místico. Foi o Yunzhou que ensinou?"
 
-msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
-msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, três turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."
+#~ msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，三手里什么也做不了——对面的人，等的就是这个。"
+#~ msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, três turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."
 
 msgid "提起笔，在纸上写了一个「永」字，写到最后一笔，笔锋顿住，往回一勒。"
 msgstr " pega o pincel e escreve no papel o caractere \"yong\", eternidade. No último traço, a ponta para e volta num puxão."
@@ -52094,8 +52094,8 @@ msgstr "Quando ela for, a aula da quarta chicotada, na Ala leste, não será dad
 msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
 msgstr "Quando ela for, acaba a xícara de chá de toda noite na Ala leste."
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
-msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa, e não gasta turno: primeiro tira {ease} desses turnos ocupados, depois protege do próximo golpe do oponente. Se você esquivar ou aparar, os que restam também acabam; se o golpe acertar, os que restam continuam; usa {force} de Força interior"
+#~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
+#~ msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa, e não gasta turno: primeiro tira {ease} desses turnos ocupados, depois protege do próximo golpe do oponente. Se você esquivar ou aparar, os que restam também acabam; se o golpe acertar, os que restam continuam; usa {force} de Força interior"
 
 msgid "这一场已起过一念"
 msgstr "Já usado neste combate"
@@ -52163,3 +52163,9 @@ msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sa
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Fica em guarda sem gastar turno: nesta rodada, o próximo golpe do oponente causa {soften}% menos dano a você e — acerte, seja aparado ou esquivado — cobra um turno de volta para você (no máximo um turno extra por rodada). Só dá para ficar em guarda enquanto o oponente ainda puder agir nesta rodada; se depois for você quem o desequilibra, esse golpe não vem; usa {force} de Força interior"
+
+msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
+msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa, e não gasta turno: tira {ease} desses turnos ocupados; se ainda restar algum, protege do próximo golpe do oponente, e se você esquivar ou aparar os que restam também acabam; usa {force} de Força interior"
+
+msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
+msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, dois turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."

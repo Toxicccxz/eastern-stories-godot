@@ -174,7 +174,10 @@ func _test_hasten() -> void:
 	fights.enemy = &"player"
 	var context := SpecialContext.new(me, [foe], func(n: int) -> int: return n - 1, GameContent.catalog(), null, [foe])
 	context.attack_source = fights
+	# hasten.c's own busy (TEST-ONLY: Es2Pacing; the game's is shorter, DECISIONS「玄羽乱舞的忙」).
+	var es2_busy: PacingDefinition = Es2Pacing.use_es2_perform_busy()
 	_check(perform.perform(context), "玄羽乱舞")
+	Es2Pacing.restore(es2_busy)
 	var said: Array[String] = []
 	for line: VisionLine in context.lines:
 		said.append(line.template)
