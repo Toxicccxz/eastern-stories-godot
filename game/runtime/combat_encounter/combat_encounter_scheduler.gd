@@ -178,6 +178,14 @@ var _softened: Dictionary[StringName, int] = {}
 var _tide: Dictionary[StringName, int] = {}
 var _tide_came: Dictionary[StringName, int] = {}
 var _held_hand_at: Dictionary[StringName, int] = {}
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): a 「待潮」 hold's hand comes with an edge
+## (PerformFunction.held_edge_percent) for the first blow its holder strikes in the round it comes.
+## `_edge_owed`: who holds so, the percent by the round the hold is for (one held last round and
+## one played for the round about to open can both stand), until that hand comes or the hold
+## lapses. `_edge_live`: whose hand came, [the round it came in, the percent], until their first
+## blow of a beat of their own in that round, or the round's end.
+var _edge_owed: Dictionary[StringName, Dictionary] = {}
+var _edge_live: Dictionary[StringName, Array] = {}
 ## Who was said to strike twice while the player recovered from a 重 this round (said once).
 var _combo_told: Dictionary[StringName, bool] = {}
 ## The beats each NPC took since the player's 重 this round (-1 at: no 重 yet this round).
@@ -332,6 +340,13 @@ func lesson_answered() -> bool:
 ## `actor_id` — at its start, or early by 「待潮」 — -1 never.
 func held_hand_round(actor_id: StringName) -> int:
 	return _held_hand_at.get(actor_id, -1)
+
+
+## 师娘线修补二 乙: the percent the next blow of `actor_id`'s own carries now — the hand a 「待潮」
+## hold brought came this round and they have struck no blow of their own since — 0 none.
+func held_edge(actor_id: StringName) -> int:
+	var live: Array = _edge_live.get(actor_id, [])
+	return int(live[1]) if live.size() == 2 and int(live[0]) == _rounds_completed and _round_running else 0
 
 
 ## The beats `actor_id` won by its school this fight.
@@ -1748,6 +1763,10 @@ func advance(
 				_tide[_player_id] = _rounds_completed
 				if _round_running:
 					_skeleton_state(_player_id).note_hold()
+				# 师娘线修补二 乙: the hand this hold brings carries the perform's edge.
+				var edge: int = guard.held_edge_percent(GameContent.catalog())
+				if edge > 0:
+					_edge_owed.get_or_add(_player_id, {})[_rounds_completed] = edge
 		# 师娘彩蛋 A: the order left someone open and won them a hand (「听雨」 dodged or parried), after its cost.
 		if tactical_result.special != null and not _one_beat():
 			_open_by(tactical_result.special)
@@ -1892,6 +1911,8 @@ func _run_round(
 			_untied.clear()
 			_softened.clear()
 			_tide.clear()
+			_edge_owed.clear()
+			_edge_live.clear()
 			return RoundStep.ENDED
 		# Interleaved: the next fighter's beat; else this one's beats together.
 		if _beat_rules.interleaved:
@@ -1936,6 +1957,20 @@ func _begin_round(bindings: Array[CombatSliceCharacterBinding]) -> void:
 			var own: CombatSchoolSkeleton = _skeleton_of(holder)
 			if own != null and own.holds() and _earn(holder, own, bindings, true):
 				_held_hand_at[actor_id] = _rounds_completed
+				# 师娘线修补二 乙: the hand of last round's 「待潮」 (not one played for this round).
+				_edge_comes(actor_id, _rounds_completed - 1)
+	# A 「待潮」 hold of a round gone by whose hand did not come (its holder felled, the hold spent):
+	# its edge is gone with it; an edge nobody struck with last round too.
+	for actor_id: StringName in _edge_owed.keys():
+		var owed: Dictionary = _edge_owed[actor_id]
+		for round_for: int in owed.keys():
+			if round_for < _rounds_completed:
+				owed.erase(round_for)
+		if owed.is_empty():
+			_edge_owed.erase(actor_id)
+	for actor_id: StringName in _edge_live.keys():
+		if int(_edge_live[actor_id][0]) < _rounds_completed:
+			_edge_live.erase(actor_id)
 	# 师娘彩蛋 番坊 G2: 「待潮」 played between rounds is the hold of the round it was for — after the
 	# hand a hold of the round before brings (note_hold() forgets it as due).
 	for actor_id: StringName in _tide:
@@ -2122,6 +2157,11 @@ func _take_beat(
 	# 战斗拍数 E: the blow of this beat is the beat's own (a 重 weighs two); none other is.
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = true
+	# 师娘线修补二 乙: the first blow of the round a 「待潮」 hold's hand came in is surer and heavier
+	# (only a blow of the holder's own beat: a riposte in someone else's is filled without it).
+	var edge: int = held_edge(actor_id)
+	if edge > 0:
+		_modifiers.side(actor_id).add(edge, edge, 0, 0)
 	event = _process_participant(participant, bindings, random_source, effect_registry, pick.chosen, pick.courage, pick.ordered)
 	if not _one_beat():
 		_modifiers.side(actor_id).beat_blow = false
@@ -2130,6 +2170,12 @@ func _take_beat(
 		beats.spend(SPENT_WAIT, 1)
 		return true
 	_emit(event)
+	# The blow's event stands first (its sequence and order were taken when it resolved); the
+	# line on the edge it carried follows it.
+	if edge > 0 and event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null and _struck_move(event.resolution) != null:
+		_edge_live.erase(actor_id)
+		# TRANSLATORS: the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
+		_emit(_note_event(actor_id, TranslationServer.translate("$N这头一刀是按着刀等来的，又准又重。"), ColoredLine.HIC))
 	var npc_beat: bool = false
 	if event.kind == CombatSchedulerEvent.Kind.ORDINARY_OPPORTUNITY_RESOLVED and event.resolution != null:
 		var resolution: CombatSliceOpportunityResult = event.resolution
@@ -2511,6 +2557,7 @@ func _tide_met(target_id: StringName, landed: bool, bindings: Array[CombatSliceC
 				_skeleton_state(target_id).held_round = false
 				_tide_came[target_id] = _rounds_completed
 				_held_hand_at[target_id] = _rounds_completed
+				_edge_comes(target_id, _rounds_completed)
 				# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that missed: $N the one who used it; the move they held comes this round.
 				_emit(_note_event(target_id, TranslationServer.translate("潮落了空，$N按着的那一拍到了。"), ColoredLine.HIC))
 			return
@@ -2519,6 +2566,15 @@ func _tide_met(target_id: StringName, landed: bool, bindings: Array[CombatSliceC
 		return
 	# TRANSLATORS: 「待潮」 (a 鬼笠馆 move) met a blow that landed: $N the one who used it; the move they held comes next round, as a plain hold's.
 	_emit(_note_event(target_id, TranslationServer.translate("$N挨了这一下，按着的那一拍留到下一回合。"), ColoredLine.HIR))
+
+
+## 师娘线修补二 乙: the hand `actor_id`'s hold of the round `held_in` brings came, in the round
+## running: was that hold a 「待潮」, its edge is theirs for their first blow of this round.
+func _edge_comes(actor_id: StringName, held_in: int) -> void:
+	var owed: Dictionary = _edge_owed.get(actor_id, {})
+	if owed.has(held_in):
+		_edge_live[actor_id] = [_rounds_completed, int(owed[held_in])]
+		owed.erase(held_in)
 
 
 ## 师娘彩蛋 番坊 G2: a round ran out with one still in 「待潮」 (no blow came at them): the hold

@@ -9,9 +9,16 @@ extends RefCounted
 ## — nothing else can be done there, and passing it up only loses): the stop there (&"school")
 ## can be resumed, and 连战 gives it. A busy an enemy left that 「寂识·止念」 could answer stops it
 ## (&"held": once a fight, the player's to spend or to pass up with 收势).
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): for one whose school wins its beat by holding
+## (蓄: 鬼笠刀法's 按刀) it gives that hold too (next_hold()) — the school's basic act, not a perform:
+## it costs no inner force, as the 守 it leads with for a 挡 school — in a round no held hand came
+## to; the round one comes, it stops (&"full") and the round is the player's (继续 lets it pick as
+## ever). `holds` off, it never holds. It still plays no perform: 「待潮」 is the player's.
 var available: bool = false
 var manual: bool = false
 var strategy: int = CombatStance.Value.GUARD
+## 蓄势: whether 连战 holds the blade for a 蓄 school. Follows the player across encounters.
+var holds: bool = true
 var started: bool = false
 var running: bool = false
 var waiting: bool = false
@@ -229,7 +236,9 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 	elif danger:
 		_stop(&"low")
 	elif earned:
-		_stop(&"earned")
+		# 师娘线修补二 乙: a 蓄 school's won beat is the hand its hold brought — 蓄满.
+		var own: CombatSchoolSkeleton = read.skeleton(me)
+		_stop(&"full" if own != null and own.holds() else &"earned")
 	elif changed:
 		_stop(&"target")
 	elif not exposed.is_empty():
@@ -263,6 +272,24 @@ func next_answer(coordinator: CombatEncounterCoordinator) -> StringName:
 ## The answer next_answer() gave was refused (no inner force for it): the player's to settle.
 func refused() -> void:
 	_stop(&"school")
+
+
+## 师娘线修补二 乙: whether 连战 holds the blade (按刀) on the player's next beat — running and
+## waiting, `holds` on, the player's school one that holds, the hold possible now (hold_reason():
+## not busy, a beat to pay it, not held already this round) and no held hand come to this round
+## (that round is for striking: it stopped there, &"full"). The controller gives it with
+## coordinator.hold_blade().
+func next_hold(coordinator: CombatEncounterCoordinator) -> bool:
+	var read: CombatEncounterRead = coordinator.read()
+	update(coordinator, read)
+	if not holds or not running or not waiting:
+		return false
+	var scheduler: CombatEncounterScheduler = coordinator.active_scheduler()
+	if not scheduler.busy_opening(read.bindings()).is_empty():
+		return false
+	if not read.hold_offered() or not read.hold_reason().is_empty():
+		return false
+	return read.beats_now(scheduler.player_id()).earned.is_empty()
 
 
 ## Revalidate the decision just before the order, including a target changed since
@@ -305,7 +332,7 @@ func next_move(coordinator: CombatEncounterCoordinator) -> StringName:
 	if choice.is_empty():
 		if reserve > 0:
 			_earned_round = scheduler.rounds_completed()
-			_stop(&"earned")
+			_stop(&"full" if own != null and own.holds() else &"earned")
 		else:
 			_stop(&"blocked")
 	return choice

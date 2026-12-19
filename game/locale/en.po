@@ -44708,8 +44708,8 @@ msgstr "Your Inner Force isn't enough to use \"Awaiting the Tide.\""
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr "$N {N:keep|keeps} the blade in its sheath, thumb pressed to the scabbard's mouth, and {N:sink|sinks} low like a boat moored in harbor awaiting the tide—waiting only for the blow from across."
 
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
-msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held beat arrives this very round; if it lands, it waits for next round as usual (at most one extra beat a round, one hold a round). Uses {force} Inner Force"
+#~ msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+#~ msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held beat arrives this very round; if it lands, it waits for next round as usual (at most one extra beat a round, one hold a round). Uses {force} Inner Force"
 
 msgid "潮落了空，$N按着的那一拍到了。"
 msgstr "The tide breaks on nothing—the beat $N held back arrives."
@@ -44837,8 +44837,8 @@ msgstr "He is the Master. On the plank floor, I call him Master too.\n"
 msgid "待潮"
 msgstr "Awaiting the Tide"
 
-msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
-msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. Only one hold a round."
+#~ msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+#~ msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. Only one hold a round."
 
 msgid "潮？海边的人都等潮。"
 msgstr "The tide? Everyone by the sea waits for the tide."
@@ -53352,6 +53352,34 @@ msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabl
 
 msgid "逆灵宫 · 收管"
 msgstr "Black Palace · Taken In and Held"
+
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合。那一拍到手的回合，头一刀的攻击和伤害各加 {edge}%（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+msgstr "Counts as your \"Hand on Hilt\", and you guard while you hold: if your opponent's next move misses, the held beat arrives this very round; if it lands, it waits for next round as usual. In the round that beat arrives, your first cut gains {edge}% attack and damage (at most one extra beat a round, one hold a round). Uses {force} Inner Force"
+
+msgctxt "连战"
+msgid "蓄势"
+msgstr "Bide"
+
+msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
+msgstr "On: in a round with no held beat, Auto puts your hand on the hilt first; when the held beat arrives it stops, and that round is yours to call."
+
+msgid "蓄满"
+msgstr "Ready"
+
+msgid "按着的那一拍到了，这一回合怎么出由你定。"
+msgstr "Your held beat is here. This round is yours."
+
+#~ msgid "$N按着刀等来了这一拍，这头一刀又准又重。"
+#~ msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
+
+msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
+msgstr "The beat you waited for—its first cut goes surer than usual, and heavier. A blade that has waited is like that."
+
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
+msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. The first cut of the beat you waited for is surer and heavier. Only one hold a round."
+
+msgid "$N这头一刀是按着刀等来的，又准又重。"
+msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"

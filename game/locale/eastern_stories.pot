@@ -8323,9 +8323,9 @@ msgstr ""
 msgid "$N刀不出鞘，拇指按住鞘口，身子往下一沉，像泊在港里的船等潮——就等对面那一下过来。"
 msgstr ""
 
-#. hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes. 按刀 is 鬼笠馆's way of winning an extra move (手): hold one move back this round, get one more next round.
+#. hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes, {edge} the percent its first blow gains. 按刀 is 鬼笠馆's way of winning an extra move (拍): hold one move back this round, get one more next round.
 #: core/specials/wait_tide_perform.gd
-msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
+msgid "当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合。那一拍到手的回合，头一刀的攻击和伤害各加 {edge}%（每回合最多多一拍，一回合只按一次）。用 {force} 点内力"
 msgstr ""
 
 #. one glyph of a number written in Chinese characters (十, 百, 万...).
@@ -9794,6 +9794,17 @@ msgstr ""
 msgid "仅影响自动选招，切换不耗拍。"
 msgstr ""
 
+#. a switch on the 连战 (continuous combat) bar, shown to a 鬼笠馆 fighter: on, 连战 holds the blade (按刀) for them in a round with no held move. Keep it short (a chip).
+#: presentation/battle/battle_flow_bar.gd
+msgctxt "连战"
+msgid "蓄势"
+msgstr ""
+
+#. hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
+#: presentation/battle/battle_flow_bar.gd
+msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
+msgstr ""
+
 #: presentation/battle/battle_flow_bar.gd
 msgid "交锋"
 msgstr ""
@@ -9844,6 +9855,16 @@ msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
 msgid "赢得一拍，趁势出招。"
+msgstr ""
+
+#. the 连战 bar's stamp when the move a 鬼笠馆 fighter held back (按刀) has come: this round they have one more.
+#: presentation/battle/battle_flow_bar.gd
+msgid "蓄满"
+msgstr ""
+
+#. the 连战 bar's note under 蓄满: the held move has come; the player chooses this round's moves (or lets 连战 go on).
+#: presentation/battle/battle_flow_bar.gd
+msgid "按着的那一拍到了，这一回合怎么出由你定。"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
@@ -11327,6 +11348,11 @@ msgstr ""
 #. a guide's word as a round of their lesson begins: $N the guide, {line} what they say.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N说道：{line}"
+msgstr ""
+
+#. the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr ""
 
 #. the battle log: a fighter holds its blade this move instead of striking (鬼笠刀法's 按刀; the move it holds comes next round): $N its name.
@@ -78354,7 +78380,7 @@ msgstr ""
 
 #. native.npc.shizu inquiry.待潮.rules.say
 #: data/fanfang/npcs.json
-msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。一回合只按一次。"
+msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr ""
 
 #. native.npc.shizu inquiry.待潮.rules.say
@@ -79762,6 +79788,11 @@ msgstr ""
 #. fanfang.whetstone_room.whetstone act.acts.steps.say
 #: data/fanfang/world.json
 msgid "打中了，那就等。下一回合，它还是你的。"
+msgstr ""
+
+#. fanfang.whetstone_room.whetstone act.acts.steps.say
+#: data/fanfang/world.json
+msgid "等来的那一手，头一刀比平日准，也比平日重。等过的刀，是这样的。"
 msgstr ""
 
 #. fanfang.whetstone_room.whetstone act.acts.steps.say

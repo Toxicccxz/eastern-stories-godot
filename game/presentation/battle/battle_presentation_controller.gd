@@ -1247,6 +1247,7 @@ func _build() -> void:
 	flow_bar.name = "FlowBar"
 	flow_bar.target_requested.connect(_pick)
 	flow_bar.strategy_requested.connect(_prefer)
+	flow_bar.holds_requested.connect(_prefer_holds)
 	_content.add_child(flow_bar)
 	flow_bar.hide()
 	action_panel = BattleActionPanel.new()
@@ -2536,6 +2537,14 @@ func _prefer(strategy: int) -> void:
 		_present_flow()
 
 
+## 师娘线修补二 乙: 蓄势 on or off (whether 连战 holds the blade for a 蓄 school); free, as 连战选招.
+func _prefer_holds(on: bool) -> void:
+	if _flow.available and not log_panel.visible:
+		_flow.holds = on
+	# Taken or not, the switch shows what 连战 holds to.
+	_present_flow()
+
+
 func _flow_pressed() -> void:
 	if not _flow.available or not _projection.active or log_panel.visible or action_panel.is_asking() or _awaiting_choice():
 		return
@@ -2556,6 +2565,14 @@ func _follow_flow() -> void:
 	var answer: StringName = _flow.next_answer(_session.combat_encounter_coordinator())
 	if not answer.is_empty():
 		_answer_busy(answer)
+		return
+	# 师娘线修补二 乙: for a 蓄 school it holds the blade in a round no held hand came to.
+	if _flow.next_hold(_session.combat_encounter_coordinator()):
+		if _session.combat_encounter_coordinator().hold_blade():
+			_flow.ordered(true)
+			refresh_projection()
+		else:
+			_flow.request_takeover()
 		return
 	var move: StringName = _flow.next_move(_session.combat_encounter_coordinator())
 	if not move.is_empty():

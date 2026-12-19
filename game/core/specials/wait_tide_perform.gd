@@ -11,18 +11,29 @@ extends PerformFunction
 ## hold a round, as ever.
 ## 「待月」 (包 G3) is the same move by its other name: a child of this one that calls super() in its
 ## _init, reads these numbers and overrides only its lines and colour.
-## Its number is the skill's own (skills.json `perform_rules.wait_tide.numbers`):
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): the hand it holds comes with an edge — the first
+## blow its performer strikes in the round that hand comes to them (early, or with the next round)
+## is surer and heavier (`edge` percent on attack power and on damage). It waits the performs'
+## shared rounds as before: measured without them, played every round, it broke the ruler's cap.
+## Its numbers are the skill's own (skills.json `perform_rules.wait_tide.numbers`):
 ## - `force`: the internal power it takes (short of it the file refuses, nothing spent).
+## - `edge`: the percent on that first blow's attack power and damage.
 const SKILL: StringName = &"ghost-hat-sword"
 const NUMBERS: StringName = &"wait_tide"
 const FORCE: String = "force"
+const EDGE: String = "edge"
 
 
 func _init() -> void:
 	id = &"wait_tide"
 	label = "「待潮」"
-	number_keys = [FORCE]
+	number_keys = [FORCE, EDGE]
 	holds_till_blow = true
+
+
+func held_edge_percent(catalog: ContentCatalog) -> int:
+	var skill: SkillDefinition = catalog.skill(SKILL)
+	return 0 if skill == null else skill.perform_number(NUMBERS, EDGE)
 
 
 func perform(context: SpecialContext) -> bool:
@@ -62,5 +73,6 @@ func hint(catalog: ContentCatalog) -> String:
 	var skill: SkillDefinition = catalog.skill(SKILL)
 	if skill == null:
 		return ""
-	# TRANSLATORS: hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes. 按刀 is 鬼笠馆's way of winning an extra move (手): hold one move back this round, get one more next round.
-	return TranslationServer.translate("当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合（每回合最多多一拍，一回合只按一次）。用 {force} 点内力").format({"force": skill.perform_number(NUMBERS, FORCE)})
+	# TRANSLATORS: hover of 使出「待潮」 (a 鬼笠馆 move): {force} the internal power it takes, {edge} the percent its first blow gains. 按刀 is 鬼笠馆's way of winning an extra move (拍): hold one move back this round, get one more next round.
+	return TranslationServer.translate("当「按刀」出，按着的时候也在守：对方下一招打空了，蓄来的那一拍这一回合就到；打中了，照旧等下一回合。那一拍到手的回合，头一刀的攻击和伤害各加 {edge}%（每回合最多多一拍，一回合只按一次）。用 {force} 点内力").format({
+		"force": skill.perform_number(NUMBERS, FORCE), "edge": skill.perform_number(NUMBERS, EDGE)})

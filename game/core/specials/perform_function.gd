@@ -56,6 +56,13 @@ var holds_till_blow: bool = false
 var costs_no_hand: bool = false
 
 
+## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): played as its performer's hold of the round
+## (holds_till_blow), the percent their first blow carries — on its attack power and on its damage —
+## in the round the hand that hold brings comes to them (early, or with the next round); 0 none.
+func held_edge_percent(_catalog: ContentCatalog) -> int:
+	return 0
+
+
 func perform(_context: SpecialContext) -> bool:
 	return false
 

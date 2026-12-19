@@ -2070,7 +2070,8 @@
 						]
 					},
 					"numbers": {
-						"force": 10
+						"force": 10,
+						"edge": 20
 					}
 				},
 				"wait_moon": {

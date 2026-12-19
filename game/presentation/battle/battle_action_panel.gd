@@ -681,6 +681,8 @@ func flow_changed() -> void:
 ## Closed up the row has one line for its sentence: whole first. The count gives its room to
 ## the words now (the slots beside it say as much); the turn order to the sentence at rest (a
 ## move pointed at has its card, and the order does not come and go as the pointer moves).
+## 蓄势 (a 鬼笠 disciple's switch) stays, and keeps its word while the sentence at rest has room
+## beside it; else its tick alone.
 func _fit_strip() -> void:
 	if flow_parts == null or not _compact:
 		return
@@ -688,18 +690,24 @@ func _fit_strip() -> void:
 	var px: int = strip_text.get_theme_font_size(&"font_size")
 	var gap: float = float(strip_row.get_theme_constant(&"separation"))
 	var order: Control = flow_parts.order_box()
+	var hold: Control = flow_parts.hold_box()
+	var hold_asks: Vector2 = flow_parts.hold_asks()
 	var room: float = strip_row.size.x
 	for child: Node in strip_row.get_children():
 		var piece := child as Control
 		if piece == null or piece == strip_text or piece == _left_word or piece == order or not piece.visible:
 			continue
-		room -= piece.get_combined_minimum_size().x + gap
+		room -= (hold_asks.x if piece == hold else piece.get_combined_minimum_size().x) + gap
 	var order_asks: float = order.get_combined_minimum_size().x + gap if flow_parts.order_wanted else 0.0
 	var rest: float = font.get_string_size(_rest_line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
 	var with_order: bool = flow_parts.order_wanted and rest <= room - order_asks
 	flow_parts.allow_order(with_order)
 	if with_order:
 		room -= order_asks
+	var worded: bool = with_order or rest <= room
+	flow_parts.word_hold(worded)
+	if not worded:
+		room += hold_asks.y
 	var now: float = font.get_string_size(strip_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
 	_left_word.visible = now <= room - _left_word.get_combined_minimum_size().x - gap
 
