@@ -66,6 +66,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 		await _test_plum(tree, ui, size)
 		await _test_wrapped_heading(tree, ui, size)
 		if small:
+			await _test_four_columns(tree, ui)
 			await _test_sheet(tree, ui)
 	# Back on the tall canvas: the tree and the card side by side, the looks under the heading.
 	tree.root.content_scale_factor = 1.0
@@ -129,6 +130,39 @@ func _test_wrapped_heading(tree: SceneTree, ui: SharedGameplayUI, size: String) 
 		var line: Rect2 = rule.get_global_rect()
 		_check(title.is_visible_in_tree() and line.position.y >= title.get_global_rect().end.y and line.end.y <= page.chart_scroll.get_global_rect().position.y, "%s: the divider clears all %d lines of the Russian title and stays above the chart" % [size, title.get_line_count()])
 	await _close(tree, ui)
+	language.release()
+
+
+## The common four uses without the fifth (读书识字), including long translated names.
+func _test_four_columns(tree: SceneTree, ui: SharedGameplayUI) -> void:
+	var language := LocalizationService.new()
+	var prior: int = _state.skills.raw_level(&"literate")
+	_state.skills.set_raw_level(&"literate", 0)
+	for locale: String in ["en", "ru"]:
+		language.apply(locale)
+		var page: MartialArtsPage = await _open(tree, ui, MartialChartPreference.Value.SCROLL)
+		var view: MartialChartView = page.chart_view
+		var scroll: ScrollContainer = page.chart_scroll
+		_check(page.chart.columns.size() == 4 and not scroll.get_h_scroll_bar().visible and not scroll.get_v_scroll_bar().visible, "%s: all four uses and seven rows in view (%s in %s)" % [locale, view.canvas(), scroll.size])
+		for node: MartialChartNode in view.nodes.values():
+			_check(_shown(node, scroll) and node.plaque_width(node.size.x) <= node.size.x, "%s: the whole slip and its text fit (%s)" % [locale, node.label_text()])
+		view.node("cap:max_force").grab_focus()
+		page.open_sheet()
+		await _frames(tree, 4)
+		_check(page.card_kind.get_line_count() == 1 and _shown(page.card_kind, page.card_scroll), "%s: 修炼 fits in one line beside 返回" % locale)
+		# The same chart, resized in place. A wide slip's old minimum must not survive the return.
+		tree.root.content_scale_factor = WINDOW.x / 1440.0 # 1080p's 1440×810 logical canvas
+		await _frames(tree, 6)
+		_check(not page.compact() and page.card.is_visible_in_tree() and view.is_visible_in_tree() and not scroll.get_h_scroll_bar().visible, "%s: at 1080p all four columns fit beside the card (%s in %s)" % [locale, view.canvas(), scroll.size])
+		tree.root.content_scale_factor = SMALL_SCALE
+		await _frames(tree, 6)
+		var fourth: MartialChartNode = view.node("skill:chaos-steps")
+		_check(page.compact() and not scroll.get_h_scroll_bar().visible and not scroll.get_v_scroll_bar().visible and _shown(fourth, scroll), "%s: fourth column fits again after shrinking (%s in %s)" % [locale, view.canvas(), scroll.size])
+		page.open_sheet()
+		page.look_buttons[MartialChartPreference.Value.MERIDIAN].pressed.emit()
+		_check(not page.sheet_open() and view.is_visible_in_tree() and view.style == MartialChartView.Style.MERIDIAN, "%s: switching to 经脉 from the sheet shows that picture" % locale)
+		await _close(tree, ui)
+	_state.skills.set_raw_level(&"literate", prior)
 	language.release()
 
 

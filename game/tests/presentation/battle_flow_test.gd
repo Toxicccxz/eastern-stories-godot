@@ -265,6 +265,13 @@ func _translated_layout(tree: SceneTree, ui: BattlePresentationController) -> vo
 				_check(label.size.y >= label.get_line_height() * label.get_line_count(), "%s: banner has room for every line of %s on %s" % [locale, label.text, view.size])
 			var edge: float = foe.stamps.position.x + foe.stamps.first_rect().end.x
 			_check(edge < foe._content.position.x, "enemy seals clear the resource and intent rows")
+			if ui.action_panel._compact:
+				# The rightmost moves use all the room up to the seal. Try a full word even
+				# when this fight's first move is still unread (？).
+				foe.stamps.present(CombatMoveTags.label(CombatMoveTags.GUARD), 1)
+				var seal: Rect2 = foe.stamps.get_global_transform() * foe.stamps.first_rect()
+				var available: Rect2 = ui._move_card_room()
+				_check(available.size.x >= BattleMoveCard.WIDTH and available.end.x < seal.position.x, "%s: a move's whole card fits clear of the opening seal (%s before %s)" % [locale, available, seal])
 			var orders: Control = ui.action_panel._orders.get_parent()
 			for button: Button in [ui.action_panel.yield_button, ui.action_panel.manual_button]:
 				_check(not orders.is_ancestor_of(button) or orders.get_global_rect().grow(1).encloses(button.get_global_rect()), "%s: %s fits the order row on %s" % [locale, button.text, view.size])

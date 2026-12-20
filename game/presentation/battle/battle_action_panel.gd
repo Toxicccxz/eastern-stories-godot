@@ -310,6 +310,7 @@ func _ready() -> void:
 	# A MenuButton is not walked to by default: the keys and the pad reach it along the orders.
 	exert_menu.focus_mode = Control.FOCUS_ALL
 	exert_menu.get_popup().id_pressed.connect(_exert_chosen)
+	exert_menu.get_popup().visibility_changed.connect(_place_order_list.bind(exert_menu))
 	_add_cost_label(exert_menu)
 	BattleMovePlaque.dress_plain(exert_menu)
 	fold_menu = MenuButton.new()
@@ -321,6 +322,7 @@ func _ready() -> void:
 	fold_menu.focus_mode = Control.FOCUS_ALL
 	fold_menu.visible = false
 	fold_menu.get_popup().id_pressed.connect(_fold_chosen)
+	fold_menu.get_popup().visibility_changed.connect(_place_order_list.bind(fold_menu))
 	_add_cost_label(fold_menu)
 	BattleMovePlaque.dress_plain(fold_menu)
 	hold_button = Button.new()
@@ -760,7 +762,8 @@ func _show_ring() -> void:
 
 ## The orders' row for its room: 逃跑 and 投降 on their own buttons while the row fits; behind
 ## 「…」 while it does not (the performs of a long language); 运功's exerts there too while it
-## still does not. Measured with them shown.
+## still does not. Measure without hiding a live MenuButton: that would dismiss its popup
+## and drop the player's focus every time the battle refreshes.
 func _fit_fold() -> void:
 	var tail: Array[Button] = []
 	for id: StringName in _fold_ids:
@@ -770,13 +773,18 @@ func _fit_fold() -> void:
 	var fold: int = 0
 	# 逃跑 and 投降 alone are never folded: one of them is then the row's first order.
 	if not tail.is_empty() and room > 0.0 and _actions.visible and _actions.get_child_count() > tail.size() + 1:
-		_show_fold(tail, 0)
-		if _orders_need() > room:
-			fold = 1
-			_show_fold(tail, 1)
-			if exerts and _orders_need() > room:
-				fold = 2
-	_show_fold(tail, fold)
+		# Each trailing button takes one gap as there is always an order before the tail.
+		var gap: float = _actions.get_theme_constant("separation")
+		var saved: float = -fold_menu.get_combined_minimum_size().x - gap
+		for button: Button in tail:
+			saved += button.get_combined_minimum_size().x + gap
+		var unfolded: float = _orders_need()
+		if _folded > 0:
+			unfolded += saved
+		if _folded > 1:
+			unfolded += exert_menu.get_combined_minimum_size().x + gap
+		if unfolded > room:
+			fold = 2 if exerts and unfolded - saved > room else 1
 	if fold > 0:
 		var ids: Array[StringName] = []
 		if fold > 1:
@@ -800,6 +808,7 @@ func _fit_fold() -> void:
 		fold_menu.disabled = all_out
 	if fold != _folded:
 		_folded = fold
+		_show_fold(tail, fold)
 		_wire_focus()
 
 
@@ -823,6 +832,17 @@ func _show_fold(tail: Array[Button], fold: int) -> void:
 	fold_menu.visible = fold > 0
 	if exert_menu.get_parent() == _actions:
 		exert_menu.visible = fold < 2
+
+
+## Godot clamps a list at the bottom of the viewport. If it lands under the opening
+## press, releasing the mouse can choose 逃跑. Open above the button in that case.
+func _place_order_list(button: MenuButton) -> void:
+	var popup: PopupMenu = button.get_popup()
+	if not popup.visible or not popup.is_embedded():
+		return
+	var top: int = floori(button.get_screen_position().y)
+	if popup.position.y < top + button.size.y:
+		popup.position.y = maxi(0, top - popup.size.y)
 
 
 func _fold_chosen(index: int) -> void:

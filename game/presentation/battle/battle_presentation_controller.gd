@@ -2006,9 +2006,14 @@ func _move_card_room() -> Rect2:
 	var mine: BattleParticipantCard = side_card(0)
 	var theirs: BattleParticipantCard = side_card(1)
 	if mine != null and mine.is_visible_in_tree():
-		left = maxf(left, mine.get_global_rect().end.x + 4.0)
+		left = maxf(left, mine.laid_global_rect().end.x + 4.0)
 	if theirs != null and theirs.is_visible_in_tree():
-		right = minf(right, theirs.get_global_rect().position.x - 4.0)
+		# Measure the widest seal from the banner's resting edge. Its inset inside
+		# the banner leaves room for the cloth to sway without moving the card.
+		var edge: float = theirs.laid_global_rect().position.x
+		if not theirs.stamps.first_text().is_empty():
+			edge += theirs.stamps.first_rect().position.x
+		right = minf(right, edge - 4.0)
 	return Rect2(left, room.position.y, maxf(right - left, 0.0), room.size.y)
 
 

@@ -106,6 +106,7 @@ func _ready() -> void:
 	_cycle = _chip()
 	_cycle.name = "Preference"
 	dress_strategy(_cycle, false)
+	_cycle.draw.connect(_cycle_mark)
 	_cycle.visible = false
 	_cycle.pressed.connect(func() -> void: strategy_requested.emit((_held + 1) % _strategies.size()))
 	_hold_chip = _chip()
@@ -213,8 +214,8 @@ func dress_strategy(button: Button, tick: bool = true) -> void:
 		box.bg_color = Color(UiPalette.PATINA, 0.35 if selected and tick else 0.2 if state == "hover" else 0.06)
 		box.border_color = UiPalette.LORE if selected else UiPalette.PATINA
 		box.border_width_bottom = 2 if selected else 1
-		box.content_margin_left = 19 if tick else 8
-		box.content_margin_right = 5 if tick else 8
+		box.content_margin_left = 19 if tick else 22
+		box.content_margin_right = 5
 		if state == "focus":
 			box.draw_center = false
 			box.set_border_width_all(1)
@@ -309,6 +310,17 @@ func _check_mark(button: Button) -> void:
 	if button.button_pressed:
 		var y: float = floorf(button.size.y * 0.5)
 		button.draw_polyline(PackedVector2Array([Vector2(5, y), Vector2(9, y + 4), Vector2(16, y - 5)]), UiPalette.LORE.lightened(0.4), 2.5, true)
+
+
+## Two returning arrows distinguish the cycling preference from a status word. Draw them
+## in the margin like the full bar's tick, independent of the locale's font coverage.
+func _cycle_mark() -> void:
+	var center := Vector2(11, floorf(_cycle.size.y * 0.5))
+	var ink: Color = UiPalette.LORE.lightened(0.4)
+	for sign: int in [1, -1]:
+		var tip := center + Vector2(5, -3) * sign
+		_cycle.draw_polyline(PackedVector2Array([center + Vector2(-6, 0) * sign, center + Vector2(-3, -3) * sign, tip]), ink, 2.0, true)
+		_cycle.draw_colored_polygon(PackedVector2Array([tip + Vector2(2, 0) * sign, tip + Vector2(-3, -4) * sign, tip + Vector2(-3, 3) * sign]), ink)
 
 
 ## A crowded turn order may leave room for the explanation on two small lines.
