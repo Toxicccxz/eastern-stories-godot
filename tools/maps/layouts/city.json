@@ -1060,7 +1060,7 @@
           "city.midao1": [0, 0, 256, 192, "enclosed", "cave_floor", "wall"]
         },
         "roads": [],
-        "props": [["blocked", 176, 48, 224, 96, "the old little bed", {"look": {"kind": "bed", "quilt": "6a5e4a", "note": "midao1.c: 一个破旧的小床"}}], ["path", 160, 128, 224, 160, "straw"]],
+        "props": [["blocked", 176, 48, 224, 96, "the old little bed", {"look": {"kind": "bed", "straw_cot": true, "quilt": "72513a", "note": "midao1.c: 一个破旧的小床"}}], ["path", 160, 128, 224, 160, "straw"]],
         "reach_from": "Midao1StairsArrival",
         "markers_in_middle": [],
         "placed": {}

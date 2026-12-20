@@ -3,6 +3,7 @@ extends RefCounted
 ## Furniture: what stands on a blocked box of the map layout (its `look`, read from the
 ## scene's Furnishings nodes). The box is the footprint; these forms only render it.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const StrawCot = preload("res://presentation/voxel/props/voxel_straw_cot.gd")
 const Embroidery = preload("res://presentation/voxel/props/voxel_embroidery.gd")
 const Textiles = preload("res://presentation/voxel/props/voxel_textiles.gd")
 const Tableware = preload("res://presentation/voxel/props/voxel_tableware.gd")
@@ -118,6 +119,9 @@ func draw(shapes: Shapes, parent: Node3D, data: Dictionary, w: float, d: float) 
 					s.box(root,jar+Vector3(0,h,0),Vector3(0.26,0.08,0.26),"a75b43")
 					s.box(root,jar+Vector3(0,h*0.50,0.177),Vector3(0.12,0.18,0.018),"dcc598")
 		"bed":
+			if data.get("straw_cot",false):
+				StrawCot.new().build(s,root,w,d,String(data.get("quilt","72513a")))
+				return true
 			# Plain guest-room bed inside its authored blocked footprint, head at -x.
 			s.box(root,Vector3(0,0.24,0),Vector3(w,0.48,d),"7a573c")
 			s.box(root,Vector3(0,0.52,0),Vector3(w-0.16,0.14,d-0.16),"e4d9bf")
