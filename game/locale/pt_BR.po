@@ -50408,11 +50408,8 @@ msgstr "Poço d'água · Olhar o fundo"
 msgid "你默运收眼诀，眼前的阴影渐渐散去。"
 msgstr "Você recita em silêncio o Selo da visão. As sombras se dissipam aos poucos."
 
-msgid "看得见鬼魂，持续的秒数等于你的有效咒文等级（{mana} 法力、{sen} 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神"
-msgstr "Você vê fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos básicos ({mana} de Poder arcano, {sen} de Espírito). Com o Selo da visão, repita o feitiço para encerrar o efeito sem custo"
-
-msgid "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。"
-msgstr "Com a \"Visão espectral\", você vê fantasmas por tantos segundos quanto seu nível efetivo de Encantamentos (30 de Poder arcano, 5 de Espírito). Depois de aprender o Selo da visão, lance o feitiço de novo para encerrar o efeito sem gastar Poder arcano nem Espírito."
+msgid "开眼见鬼，持续秒数等于有效咒文等级。耗 {mana} 法力、{sen} 神。学过收眼诀后可提前收眼，按余时回神，自然失效不返。"
+msgstr "Você vê fantasmas por tantos segundos quanto seu nível efetivo de feitiços. Gasta {mana} de poder arcano e {sen} de espírito. Após aprender Fechar a visão, feche-a antes do fim para recuperar espírito conforme o tempo restante. Se expirar, você não recupera nada."
 
 msgid "两夜，两只眼，往后看得见什么，自己作主。"
 msgstr "Duas noites, dois olhos. Daqui em diante, você escolhe o que vê."
@@ -50513,11 +50510,11 @@ msgstr "Ir sem companhia ao poço no canto noroeste do pátio. À noite, lançar
 msgid "容素真教你认出水里哪一双眼睛是自己的。"
 msgstr "Rong Suzhen te ensinou a reconhecer seus próprios olhos entre os que viu na água."
 
-msgid "阴阳眼开着时，再施一次便能收眼。收眼后趁夜探井，看看谁还在。"
-msgstr "Lançar \"Visão espectral\" de novo enquanto estiver ativa para selar a visão. Olhar o fundo do poço antes do amanhecer e ver quem ainda está lá."
+msgid "在武学页选「收眼」，再趁夜探井，看看谁还在。"
+msgstr "Escolha Fechar a visão em Artes e olhe no poço à noite para ver quem restou."
 
-msgid "学会「收眼诀」。再施阴阳眼可提前收术，不另耗法力和神。"
-msgstr "Você aprendeu o Selo da visão. Lançar \"Visão espectral\" de novo permite encerrar o efeito sem gastar mais Poder arcano nem Espírito."
+msgid "学会「收眼诀」。主动收眼可按余时回神，自然失效不返。"
+msgstr "Você aprendeu Fechar a visão. Ao fechar, recupera espírito conforme o tempo restante. Se expirar, não recupera nada."
 
 msgid "夜里再探一次井，答容素真的话。"
 msgstr "Olhar de novo o fundo do poço à noite e responder a Rong Suzhen."
@@ -50699,8 +50696,8 @@ msgstr "Ela se debruça sobre a borda do poço. O cabelo negro toca a água. Voc
 msgid "再往井里看一眼。"
 msgstr "Olhe mais uma vez o fundo do poço."
 
-msgid "眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"
-msgstr "Seus olhos ainda estão abertos. Lance \"Visão espectral\" de novo para encerrar o efeito. Olhe o fundo do poço antes do amanhecer.\n"
+msgid "眼还开着。在武学页选「收眼」，趁夜探井。\n"
+msgstr "Sua visão continua aberta. Escolha Fechar a visão em Artes e olhe no poço à noite.\n"
 
 msgid "满井都是眼睛。你眨了眨眼，只有一双跟着合上。\n"
 msgstr "O poço está cheio de olhos. Você pisca. Só dois se fecham ao mesmo tempo.\n"
@@ -50801,8 +50798,8 @@ msgstr "Venha direto ao poço ao anoitecer. Não bata na espada. Seu Shifu vai o
 msgid "我问你的话，还没答呢。夜里再探一次井。"
 msgstr "Você ainda não me respondeu. À noite, olhe de novo o fundo do poço."
 
-msgid "眼开着时，再施一次阴阳眼就能收住。收好了，夜里再探井。"
-msgstr "Com os olhos abertos, lance Visão espectral de novo para selar a visão. Depois olhe de novo o fundo do poço à noite."
+msgid "眼开着时，默念收眼诀就能收住。收好了，夜里再探井。"
+msgstr "Enquanto a visão estiver aberta, recite em silêncio a fórmula para fechá-la. Depois volte a olhar no poço à noite."
 
 msgid "这回一个人去。天井西北，开了阴阳眼，再探井。"
 msgstr "Desta vez você vai sem mim. No canto noroeste do pátio, use Visão espectral e olhe o fundo do poço."
@@ -52188,11 +52185,11 @@ msgstr "Só durante a recuperação da Dança selvagem da pena escura. Sem gasta
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, dois turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."
 
-msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，忙 {busy} 拍。对手定力高时容易守住，守住则只耗一半内力"
-msgstr "Gasta {force} de Força interior e {kee} de Vitalidade para ferir apenas o Espírito do alvo. Você perde {busy} tempo. Um alvo sereno resiste melhor. Se resistir, o custo de Força interior cai pela metade."
+msgid "等对手蓄势再啸。双方比内功，胜则震神，打断正在蓄势的绝招并让对手丢一拍。耗 {force} 内力、{kee} 气，忙 {busy} 拍。被守住只退一半内力。"
+msgstr "Ruja quando o inimigo se preparar. Se vencer a disputa de força interior, você fere o espírito dele, interrompe a técnica em preparo e o faz perder um tempo. Gasta {force} de força interior e {kee} de qi. Ocupa {busy} tempos. Se o inimigo bloquear, você só recupera metade da força interior."
 
-msgid "敌方接下来 {beats} 拍内，影子替你接下第一记重招，令出手者露空。用 {mana} 法力、{sen} 神"
-msgstr "Nos próximos {beats} tempos do inimigo, sua sombra recebe o primeiro golpe pesado dirigido a você e deixa o atacante exposto. Custa {mana} de Poder arcano e {sen} de Espírito."
+msgid "看准重招再留影。敌方接下来 {beats} 拍内，影子替你接下第一记打向你的普通重招，令出手者露空。逾时影散。耗 {mana} 法力、{sen} 神。"
+msgstr "Espere um golpe pesado. Nos próximos {beats} tempos do inimigo, a sombra recebe o primeiro golpe pesado comum dirigido a você e deixa o atacante vulnerável. Depois se desfaz. Gasta {mana} de poder arcano e {sen} de espírito."
 
 msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。敌方接下来两拍内，影子替你接下第一记重招，出手的人就会露出破绽。\n"
 msgstr "Você aprendeu Imagem residual. Ative Qimen Dunjia para usá-la em combate. Nos próximos dois tempos do inimigo, sua sombra recebe o primeiro golpe pesado dirigido a você e deixa o atacante exposto.\n"
@@ -52229,3 +52226,33 @@ msgstr "Se você voltar, vou guardar o nó da esquerda para você."
 
 msgid "鞭子还我。你拿惯了自家的兵器，何苦换？方才那半寸，叫作「收劲」。重招落了空，肯往回收这半寸，便能护住半边门户。"
 msgstr "Devolva o chicote. Por que trocar a arma da sua escola se você já a conhece tão bem? Aquele pequeno recuo é o que chamo de recompor a guarda. Quando errar um golpe pesado, recue só aquele pouquinho e já terá fechado metade da brecha."
+
+msgid "只用赢来的拍，无需等冷却。"
+msgstr "Usa apenas um tempo conquistado. Sem recarga."
+
+msgid "耗拍 {beats} · 冷却 {rounds} 回合"
+msgstr "Tempos {beats} · Recarga {rounds} rodadas"
+
+msgid "{art}可用"
+msgstr "{art} disponível"
+
+msgid "绝学"
+msgstr "Técnica secreta"
+
+msgid "连战提醒：开"
+msgstr "Alertas Auto ligados"
+
+msgid "连战提醒：关"
+msgstr "Alertas Auto desligados"
+
+msgid "回合开始时，若有机会使出这招，连战会停下来等你选择。每回合最多提醒一次。"
+msgstr "No início da rodada, o Auto pausa para você decidir se houver uma chance de usar esta técnica. No máximo um alerta por rodada."
+
+msgid "你学会了「束啸」。激发天邪神功，等对手蓄势时把啸声送入他耳中。若能震住他，那一招便发不出来。\n"
+msgstr "Você aprendeu Rugido dirigido. Ative a Arte rebelde e, quando o inimigo se preparar, lance o rugido no ouvido dele. Se ele vacilar, não conseguirá executar a técnica.\n"
+
+msgid "束啸"
+msgstr "Rugido dirigido"
+
+msgid "留形"
+msgstr "Imagem residual"

@@ -1358,6 +1358,10 @@ func _show_sentence() -> void:
 ## The strip's sentence with nothing pointed at: what the stop is about (closed up, the flow
 ## bar's), what the last beat came to, the target's next move.
 func _rest_sentence() -> String:
+	# The compact row has one line. The seal carries the full sentence and
+	# the opponent's card still shows the tag. Danger stops keep their note.
+	if _compact and flow_parts != null and not flow_parts.strip_art.is_empty():
+		return flow_parts.strip_art
 	var parts := PackedStringArray()
 	if flow_parts != null and not flow_parts.strip_note.is_empty():
 		parts.append(flow_parts.strip_note)
