@@ -9,6 +9,8 @@ const WOOD := Color("704327")
 const GRAIN := Color("995f36")
 const BRASS := Color("b88949")
 const EDGE := 24.0
+const CAP := 7.0
+const TOP := 14.0
 
 var _clip := Control.new()
 var _sheet := Control.new()
@@ -17,6 +19,8 @@ var _accent: Color
 var _age := 0.0
 var _duration: float
 var _box: Rect2
+var _card_right := 0.0
+var _panel_top := 0.0
 
 
 func _ready() -> void:
@@ -54,10 +58,38 @@ func _label(id: String, colour: Color) -> Label:
 @abstract func advance(delta: float) -> void
 
 
-func _place(outer: Vector2) -> void:
+## The frame and card can move while a roll is open. Refit without restarting it.
+func fit_hud(card_right: float, panel_top: float) -> void:
+	if _card_right == card_right and _panel_top == panel_top:
+		return
+	_card_right = card_right
+	_panel_top = panel_top
+	_fit()
+
+
+## Keep a column for the room note on the map when both can be read side by side.
+## On a small screen the note can sit below the scroll. A panel hides the note.
+func _paper_width(fraction: float, minimum_column: float) -> float:
+	var space := size.x - _card_right - EDGE * 2.0
+	var beside := space - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	if _panel_top <= 0.0 and _card_right > 0.0 and beside >= minimum_column:
+		space = beside
+	return floorf(minf(size.x * fraction, space))
+
+
+## Reserve the whole sheet through the opening and closing animation.
+func paper_rect() -> Rect2:
+	return _box.grow_individual(15, CAP, 15, CAP) if visible and _clip.visible else Rect2()
+
+
+func _place(outer: Vector2, strip: bool = false) -> void:
 	_sheet.size = outer
 	_sheet.queue_redraw()
-	_box = Rect2(Vector2((size.x - outer.x) * 0.5, maxf(14.0, size.y * 0.10 - outer.y * 0.5)).round(), outer)
+	var x := maxf(_card_right + EDGE, (size.x - outer.x) * 0.5)
+	var y := CAP if strip else maxf(TOP, size.y * 0.10 - outer.y * 0.5)
+	if _panel_top > 0.0:
+		y = clampf(_panel_top - outer.y - CAP, CAP, y)
+	_box = Rect2(Vector2(minf(x, size.x - EDGE - outer.x), y).round(), outer)
 
 
 func _reveal(amount: float) -> void:
