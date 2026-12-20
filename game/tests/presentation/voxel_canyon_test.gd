@@ -296,6 +296,24 @@ func _check_bamboo(tree: SceneTree, map: WorldMapController) -> void:
 		for crown: ArrayMesh in view.geometry._groves[chunk]["crowns"]:
 			trees += (view.geometry._groves[chunk]["crowns"][crown] as Array).size()
 	_check(trees >= 60, "bamboo stands thick either side of the 竹林道: %d" % trees)
+	_check(view.geometry.tree_shapes.jade_bamboo and "bronze_inlay" in kinds, "jointed bamboo beyond the bronze inlay")
+	var animals := view.geometry.ambience._foragers
+	_check(animals.size() == 3, "the forest has feeding places for the orioles and hare")
+	if not animals.is_empty():
+		var bird := animals[0]
+		# The preceding night check may have caught it in flight. Start at the feeding spot.
+		bird.advance(6.0, 6.0, Vector2.INF, Vector2.ZERO, 1.0)
+		bird.advance(6.0, 12.0, Vector2.INF, Vector2.ZERO, 0.0)
+		var from := bird.position
+		var walker := Vector2(from.x, from.z)
+		bird.advance(0.45, 0.45, walker, Vector2.RIGHT, 0.0)
+		_check(bird.position.y > from.y + 1.0, "a walker flushes the oriole")
+		bird.advance(1.5, 1.95, walker, Vector2.RIGHT, 0.0)
+		var shelter := bird.position
+		bird.advance(6.0, 7.95, walker, Vector2.RIGHT, 0.0)
+		_check(from.distance_to(shelter) > 2.0 and bird.position == shelter, "it waits for the walker to leave")
+		bird.advance(6.0, 13.95, Vector2.INF, Vector2.ZERO, 0.0)
+		_check(bird.position.is_equal_approx(from), "the oriole returns to feed when the path clears")
 	_check(view.geometry.foliage != null and view.geometry.foliage.gust >= 0.9, "bamboo3.c: 风势愈来愈强 — the wind strong over the grass")
 	var blue: int = 0
 	for prop: Dictionary in view.layout.get("props", []):
@@ -312,6 +330,20 @@ func _check_bamboo(tree: SceneTree, map: WorldMapController) -> void:
 		if not open:
 			narrow.append(str(y))
 	_check(narrow.is_empty(), "the 竹林道 is at least 160 wide between the bamboo: narrow at %s" % [narrow])
+	var stones := view.geometry.wilds.sliders
+	_check(stones.size() == 1, "the boulder has one sliding face")
+	if not stones.is_empty():
+		var stone := stones[0]
+		var rooms := map.session.room_states()
+		_check(is_zero_approx(stone.position.x), "the gap starts shut")
+		rooms.set_flag(&"canyon.bamboo3", "exits/enter") # TEST-ONLY: the runtime suite covers pushing.
+		stone.advance(map, 0.38)
+		var sliding := stone.position.x
+		stone.advance(map, 0.62)
+		_check(stone.position.x < sliding and sliding < 0.0, "the stone travels to the left as the gap opens")
+		rooms.clear_flag(&"canyon.bamboo3", "exits/enter")
+		stone.advance(map, 0.2)
+		_check(is_zero_approx(stone.position.x), "the stone shuts promptly when the way closes")
 
 
 ## The stone room: yellow rock, four holes on the bamboo in the gale, the bookcase's blue light.
