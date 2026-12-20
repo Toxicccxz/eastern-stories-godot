@@ -218,137 +218,137 @@ layout_path = "res://data/imperial/voxel/yuhua_garden.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(-56, -104)
-metadata/look = {"kind": "rockery", "cover": true, "count": 9, "scale": 1.35, "height": 2.6, "seed": 1}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.6, "seed": 1}
 metadata/footprint = Vector2(112, 80)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(80, 32)
-metadata/look = {"kind": "rockery", "cover": true, "count": 6, "scale": 1.2, "height": 2.0, "seed": 2}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.0, "seed": 2}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(-128, 160)
-metadata/look = {"kind": "rockery", "cover": true, "count": 12, "scale": 1.5, "height": 3.0, "seed": 3}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 3.0, "seed": 3}
 metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(440, -136)
-metadata/look = {"kind": "rockery", "cover": true, "count": 9, "scale": 1.35, "height": 2.6, "seed": 4}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.6, "seed": 4}
 metadata/footprint = Vector2(112, 80)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(592, 96)
-metadata/look = {"kind": "rockery", "cover": true, "count": 12, "scale": 1.5, "height": 3.4, "seed": 5}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 3.4, "seed": 5}
 metadata/footprint = Vector2(128, 96)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(376, 240)
-metadata/look = {"kind": "rockery", "cover": true, "count": 6, "scale": 1.2, "height": 2.0, "seed": 6}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.0, "seed": 6}
 metadata/footprint = Vector2(80, 64)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(624, -224)
-metadata/look = {"kind": "rockery", "cover": true, "count": 6, "scale": 1.2, "height": 2.0, "seed": 7}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.0, "seed": 7}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(16, 272)
-metadata/look = {"kind": "rockery", "cover": true, "count": 6, "scale": 1.2, "height": 2.0, "seed": 8}
+metadata/look = {"kind": "rockery", "occludes": true, "cover": true, "pierced": true, "height": 2.0, "seed": 8}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(-224, -48)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 0, "scale": 1.0}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 0, "scale": 1.0}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(48, -160)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 1, "scale": 1.15}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 1, "scale": 1.15}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(320, -32)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 2, "scale": 0.9}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 2, "scale": 0.9}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(480, -16)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 3, "scale": 1.1}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 3, "scale": 1.1}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(640, 224)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 4, "scale": 1.0}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 4, "scale": 1.0}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(-160, 272)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 5, "scale": 0.95}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 5, "scale": 0.95}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(432, -288)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 6, "scale": 1.2}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 6, "scale": 1.2}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(-32, -320)
-metadata/look = {"kind": "tree", "species": "cypress", "cover": true, "variant": 7, "scale": 1.05}
+metadata/look = {"kind": "tree", "occludes": true, "species": "cypress", "layered": true, "cover": true, "variant": 7, "scale": 1.05}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(168, -104)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431", "braided": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing18" type="Node2D" parent="Furnishings"]
 position = Vector2(280, -104)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(168, -8)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(280, -8)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431", "braided": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(168, 88)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]
 position = Vector2(280, 88)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431", "braided": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing23" type="Node2D" parent="Furnishings"]
 position = Vector2(168, 168)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431", "braided": true}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing24" type="Node2D" parent="Furnishings"]
 position = Vector2(280, 168)
-metadata/look = {"kind": "post", "height": 2.7, "wood": "6a5a48"}
+metadata/look = {"kind": "post", "occludes": true, "height": 2.7, "wood": "744431"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing25" type="Node2D" parent="Furnishings"]
 position = Vector2(136, -312)
-metadata/look = {"kind": "lantern_post", "light": 120}
+metadata/look = {"kind": "lantern_post", "occludes": true, "light": 120, "finial": "c59543", "lamp": "ffcb64", "tassel": "bf3b2b", "glow": "ff9a4f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing26" type="Node2D" parent="Furnishings"]
 position = Vector2(568, 280)
-metadata/look = {"kind": "lantern_post", "light": 120}
+metadata/look = {"kind": "lantern_post", "occludes": true, "light": 120, "finial": "c59543", "lamp": "ffcb64", "tassel": "bf3b2b", "glow": "ff9a4f"}
 metadata/footprint = Vector2(16, 16)
 
 [node name="Furnishing27" type="Node2D" parent="Furnishings"]
 position = Vector2(224, -296)
-metadata/look = {"kind": "incense_burner", "bronze": "5c6650"}
+metadata/look = {"kind": "incense_burner", "cast": "patina", "bronze": "476553"}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing28" type="Node2D" parent="Furnishings"]

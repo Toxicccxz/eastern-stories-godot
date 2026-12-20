@@ -1446,6 +1446,87 @@ func _cloud_pine(variant: int) -> void:
 	crown.ellipsoid(spine[-1]-pivot,Vector3(1.076,0.39,0.855),greens.slice(maxi(0,greens.size()-4)),variant)
 	_mesh_node(crown.mesh(),tree_shapes.material()).position = pivot
 
+## An old cypress. Long bark plates twist around a crooked trunk. Its lower
+## arms are almost bare, while the younger forks hold fans of upright sprays.
+func _old_cypress(variant: int) -> void:
+	root.set_meta("species","cypress")
+	var vary := Shapes.spot_rng(root.position,variant)
+	var greens: Array[String] = ["153330","205045","307053","55874e","85a64d","b5c861"]
+	if not data.get("colors",[]).is_empty():
+		greens.assign(data["colors"])
+	var tips: Array[String] = greens.slice(1) if greens.size()>4 else greens
+	var wood := VoxelCellSurface.new()
+	wood.cell_size = 0.084
+	var crown := VoxelCellSurface.new()
+	crown.cell_size = 0.184
+	crown.leafy = true
+	var pivot := Vector3.UP*2.45
+	var turn := Basis(Vector3.UP,variant*2.4)
+	var lean := vary.randf_range(0.52,1.15)
+	var spine: Array[Vector3] = [
+		Vector3.ZERO,Vector3(0.03,0.86,0),Vector3(-0.10,1.9,0.08),
+		Vector3(0.31,2.68,0.11),Vector3(0.11,3.55,-0.05),Vector3(0.62,4.17,-0.13),
+		Vector3(0.45,5.03,0.09),Vector3(0.74,5.75,0.12),Vector3(0.54,6.49,0.22)]
+	for i: int in spine.size():
+		spine[i] = turn*(spine[i]*Vector3(lean,1.0,1.0))
+	_cypress_bark(wood,spine,variant)
+
+	# Dry snag below the living wood. The broken tip has weathered silver.
+	var stub := spine[2]+turn*Vector3(-0.67,0.39,0.1)
+	_locust_limb(wood,spine[2],stub,0.129,"573828")
+	_locust_limb(wood,stub,stub+turn*Vector3(-0.22,0.29,-0.08),0.081,"a38d6c")
+	for i: int in 8:
+		var stem := spine[2+i/2].lerp(spine[3+i/2],0.28 if i%2==0 else 0.82)
+		var angle := i*2.4+vary.randf_range(-0.35,0.35)
+		var out := turn*Vector3(cos(angle),0,sin(angle))
+		var side := out.cross(Vector3.UP)
+		var reach := vary.randf_range(1.27,1.68)-0.095*i
+		var elbow := stem+out*reach*0.46+Vector3.UP*0.47
+		var joint := elbow+out*reach*0.43+side*vary.randf_range(-0.38,0.38)
+		joint.y += -0.17+0.055*i
+		_locust_limb(wood,stem,elbow,0.166-0.009*i,"503426")
+		_locust_limb(wood,elbow,joint,0.113,"694432")
+		for fan: int in range(-1,2):
+			var tip := joint+side*fan*0.36+out*(0.31 if fan==0 else 0.12)
+			tip.y += vary.randf_range(0.19,0.51)+0.042*i
+			_locust_limb(wood,joint,tip,0.083,"53372d")
+			var salt := variant*29+i*3+fan
+			crown.ellipsoid(tip-pivot,Vector3(0.38,0.32,0.36),greens,salt)
+			var shoot := tip+out*0.16+side*fan*0.12+Vector3.UP*vary.randf_range(0.21,0.42)
+			crown.ellipsoid(shoot-pivot,Vector3(0.24,0.38,0.23),tips,salt+7)
+	for i: int in 4:
+		var fork := turn*Vector3(cos(i*2.4),0,sin(i*2.4))
+		var top := spine[-1]-Vector3.UP*0.23*i+fork*0.14*i
+		crown.ellipsoid(top-pivot,Vector3(0.39,0.51,0.38),tips,variant+i)
+	_mesh_node(wood.mesh(),tree_shapes.still_material()).name = "CypressWood"
+	var leaves := _mesh_node(crown.mesh(),tree_shapes.material())
+	leaves.name = "CypressCrown"
+	leaves.position = pivot
+
+
+## Cut the stem in horizontal sections. A dark seam winds up between each
+## pair of pale strips, continuing over the bends and into the next section.
+func _cypress_bark(wood: VoxelCellSurface, spine: Array[Vector3], variant: int) -> void:
+	var bark: Array[Color] = [Color("352421"),Color("533326"),Color("764e39"),Color("94664a"),Color("a88665")]
+	for i: int in range(1,spine.size()):
+		var a := spine[i-1]/wood.cell_size
+		var b := spine[i]/wood.cell_size
+		for y: int in range(roundi(a.y),roundi(b.y)):
+			var center := a.lerp(b,inverse_lerp(a.y,b.y,float(y)))
+			var radius := maxf(1.4,3.23-0.029*y)+maxf(0.0,1.15-y*0.12)
+			var ring := ceili(radius)
+			for x: int in range(-ring,ring+1):
+				for z: int in range(-ring,ring+1):
+					var v := Vector2(x,z)
+					var rib := v.angle()*9.0+y*0.16+variant
+					var ridge := cos(rib)
+					if v.length()>radius+ridge*0.35:
+						continue
+					var tone := 0 if ridge< -0.48 else (1+posmod(roundi(rib/TAU),3))
+					if ridge>0.86 and y%17<6:
+						tone = 4
+					wood.cells[Vector3i(roundi(center.x)+x,y,roundi(center.z)+z)] = bark[tone]
+
 ## One tree placed by hand (a ring round a clearing, a pine marked by knives): `species`,
 ## `scale`, `variant`; `marks` cuts pale slashes in its bark toward +z (epath1.c's 记号).
 func _lone_tree() -> void:
@@ -1487,6 +1568,9 @@ func _lone_tree() -> void:
 		return
 	if species in ["mountain_pine","old_pine"] and data.get("layered",false):
 		_cloud_pine(variant)
+		return
+	if species=="cypress" and data.get("layered",false):
+		_old_cypress(variant)
 		return
 	if data.get("layered", false) and data.get("colors", []).size() == 8:
 		Boughs.new().build(root, species, variant, data["colors"], ambience, leaf_fall)

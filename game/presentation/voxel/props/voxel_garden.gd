@@ -134,8 +134,12 @@ func _pavilion(w: float, d: float) -> void:
 ## 假山: a pile of pale holed lake stones, tall and lean, moss in its hollows. `scale`: the
 ## stones' size (a garden's great pile, 一块叠着一块).
 func _rockery(w: float, d: float) -> void:
-	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	var height: float = float(data.get("height",2.2))
+	if data.get("pierced",false):
+		const PiercedStone = preload("res://presentation/voxel/props/voxel_pierced_stone.gd")
+		PiercedStone.draw(s,root,w,d,height,data)
+		return
+	var stone: Array = _colors("colors",["a8a89c","b6b5a8","9a9a8e","c2c0b2"])
 	if data.get("vines",false):
 		_lake_stones(_frame(0.0 if w>=d else PI/2),maxf(w,d),minf(w,d),height,stone)
 		return
@@ -2416,6 +2420,10 @@ func _wall_lantern() -> void:
 ## leaves (`leaves`) lie on it in drifts with the path showing between, its racemes (`bloom`,
 ## [] for none) hang under the beams and stir. Across x, along z; `height` its posts'.
 func _wisteria_trellis(w: float, d: float) -> void:
+	if data.get("braided",false):
+		const Wisteria = preload("res://presentation/voxel/props/voxel_wisteria.gd")
+		Wisteria.new().trellis(s,root,w,d,data,ambience)
+		return
 	var wood: Array = _colors("wood",["6a5a48","5c4e3e","786650"])
 	var leaves: Array = _colors("leaves",["4a6a3a","5a7a44","3e5c34","6a8a4e"])
 	var bloom: Array = _colors("bloom",["8a6ab0","a084c4","7458a0","b8a0d4"])
