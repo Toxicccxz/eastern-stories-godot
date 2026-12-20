@@ -8,6 +8,7 @@ extends RefCounted
 ## to `vision_lines` as the others in the room read it ($N is `actor_id`): an NPC's
 ## exert is seen, not read.
 var character: CharacterState
+var numbers: Dictionary = {}
 var force_level: int
 var is_fighting: bool
 var busy: ActionBusyState

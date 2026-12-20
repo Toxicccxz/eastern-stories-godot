@@ -7469,6 +7469,34 @@ msgstr ""
 msgid "鞭法"
 msgstr ""
 
+#: core/specials/afterimage_spell.gd
+msgid "留形"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd core/specials/bolt_spell.gd core/specials/dun_spell.gd
+msgid "你要对谁施展这个法术？"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd core/specials/dun_spell.gd
+msgid "这个法术只能在战斗中使用！"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd
+msgid "留形只能对敌人施展。"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd core/specials/bolt_spell.gd core/specials/dun_spell.gd
+msgid "你的法力不够！"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd core/specials/bolt_spell.gd core/specials/dun_spell.gd
+msgid "你的精神没有办法有效集中！"
+msgstr ""
+
+#: core/specials/afterimage_spell.gd
+msgid "$N脚下一错，阵眼里只留了一道影子。"
+msgstr ""
+
 #: core/specials/animate_spell.gd
 msgid "驱尸"
 msgstr ""
@@ -7547,18 +7575,6 @@ msgstr ""
 
 #: core/specials/bolt_spell.gd core/specials/drift_sense_conjure.gd core/specials/dun_spell.gd
 msgid "你失败了。"
-msgstr ""
-
-#: core/specials/bolt_spell.gd core/specials/dun_spell.gd
-msgid "你要对谁施展这个法术？"
-msgstr ""
-
-#: core/specials/bolt_spell.gd core/specials/dun_spell.gd
-msgid "你的法力不够！"
-msgstr ""
-
-#: core/specials/bolt_spell.gd core/specials/dun_spell.gd
-msgid "你的精神没有办法有效集中！"
 msgstr ""
 
 #: core/specials/bolt_spell.gd
@@ -7727,10 +7743,6 @@ msgid "但是$n纵身一跃，脱离了围困。"
 msgstr ""
 
 #: core/specials/dun_spell.gd
-msgid "留形"
-msgstr ""
-
-#: core/specials/dun_spell.gd
 msgid "困"
 msgstr ""
 
@@ -7739,19 +7751,7 @@ msgid "遁"
 msgstr ""
 
 #: core/specials/dun_spell.gd
-msgid "这个法术只能在战斗中使用！"
-msgstr ""
-
-#: core/specials/dun_spell.gd
-msgid "留形只能对敌人施展。"
-msgstr ""
-
-#: core/specials/dun_spell.gd
 msgid "$n正自顾不暇，放胆进攻吧。"
-msgstr ""
-
-#: core/specials/dun_spell.gd
-msgid "$n扑向阵眼，只扑散了$N留在原地的一道影子。"
 msgstr ""
 
 #: core/specials/fakefault_perform.gd
@@ -7820,7 +7820,7 @@ msgstr ""
 
 #. {force} is the cost of one blow, {percent} the reduction on the next defense.
 #: core/specials/gather_snow_perform.gd
-msgid "耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。"
+msgid "耗 {force} 点内力出一鞭，命中则返还。对方若闪开或架住，收鞭的回劲使其露出破绽，只在你下次打向此人时，其闪避和招架降低 {percent}%。"
 msgstr ""
 
 #: core/specials/hasten_perform.gd
@@ -8085,7 +8085,7 @@ msgstr ""
 
 #. {force} is the cost of one blow, {kee} the most vitality it can restore.
 #: core/specials/rest_cloud_perform.gd
-msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。"
+msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多回 {kee} 点气，其中最多 {cure} 点可补回受伤损失的气上限。"
 msgstr ""
 
 #: core/specials/saveme_spell.gd
@@ -9339,7 +9339,7 @@ msgid "用 {force} 点内力和 {kee} 点气长啸，在场受不住的人都会
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，不伤旁人"
+msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，忙 {busy} 拍。对手定力高时容易守住，守住则只耗一半内力"
 msgstr ""
 
 #. hover of 运功意寒睨 (chillgaze.c): {force} internal power and {sen} sen; the gaze hurts the target's gin, unless they look away.
@@ -9358,7 +9358,7 @@ msgid "困住对手，让对方一段时间无法出手（{mana} 法力，可能
 msgstr ""
 
 #: presentation/battle/battle_action_presentation_catalog.gd
-msgid "比「困」少困一拍。对手挣脱时，你不会陷入忙乱（{mana} 法力、{sen} 神）"
+msgid "敌方接下来 {beats} 拍内，影子替你接下第一记重招，令出手者露空。用 {mana} 法力、{sen} 神"
 msgstr ""
 
 #. hover of 施法「召天将」 (saveme.c): a heavenly soldier comes to fight on the player's side; {mana} mana; it can fail.
@@ -11368,6 +11368,10 @@ msgstr ""
 #. an enemy struck twice in a row while the player's heavy (重) move took their last move (手) this round: $N the enemy.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N趁你收招，连出两手！"
+msgstr ""
+
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N一记重招，只打散了那道影子。"
 msgstr ""
 
 #. a 重 move landed and threw its victim off balance: $N the one hit, who loses their next beat (手).
@@ -28816,7 +28820,7 @@ msgstr ""
 
 #. guide.rest paragraphs
 #: data/common/codex.json
-msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能疗伤。"
+msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能运功疗伤。"
 msgstr ""
 
 #. guide.rest paragraphs
@@ -49373,7 +49377,7 @@ msgstr ""
 #. green.stoneroom.mats act.acts.steps.choose.options.steps.line
 #: data/green/world.json
 msgid ""
-"你学会了「留形」。激发奇门遁甲后，可在战斗中施法。比「困」少困一拍，对手挣脱时你不会陷入忙乱。\n"
+"你学会了「留形」。激发奇门遁甲后，可在战斗中施法。敌方接下来两拍内，影子替你接下第一记重招，出手的人就会露出破绽。\n"
 msgstr ""
 
 #. green.stoneroom.mats act.acts.steps.line

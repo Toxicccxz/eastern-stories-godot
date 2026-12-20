@@ -5,6 +5,7 @@ extends GatherSnowPerform
 
 
 func _init() -> void:
+	super()
 	id = &"draw_silk"
 	label = "「牵丝」"
 	number_keys = []

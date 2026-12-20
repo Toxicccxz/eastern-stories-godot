@@ -229,8 +229,10 @@ static func build_attack_input(
 		attacker_snapshot.damage_percent_bonus = mine.damage_percent - theirs.taken_percent
 		attacker_snapshot.beat_blow = mine.beat_blow
 		attacker_snapshot.ring_tag = mine.ring_tag
-		defender_snapshot.dodge_power_percent = theirs.dodge_percent
-		defender_snapshot.parry_power_percent = theirs.parry_percent
+		attacker_snapshot.facing_image = theirs.guarded_by_image
+		var opening: int = theirs.extra_opening(attacker.character_id)
+		defender_snapshot.dodge_power_percent = theirs.dodge_percent - opening
+		defender_snapshot.parry_power_percent = theirs.parry_percent - opening
 		defender_snapshot.move_tag = theirs.move_tag
 	return CombatAttackInput.new(attacker_snapshot, defender_snapshot, selected_action, approved_actions, GameContent.catalog().pacing().combat_rules())
 

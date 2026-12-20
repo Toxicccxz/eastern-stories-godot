@@ -189,7 +189,8 @@ static func resolve(
 			mutation,
 		)
 	calculation._reached_stage = CombatAttackCalculation.ReachedStage.DODGE_EVALUATED
-	if dodge_roll < calculation._dodge_power:
+	# 留形 spoils the first paid heavy, never a riposte or a special's strike.
+	if dodge_roll < calculation._dodge_power or (attacker.facing_image and attacker.beat_blow and action.tag == CombatMoveTags.HEAVY):
 		return _finish(
 			CombatAttackResult.Outcome.DODGE,
 			CombatAttackResult.FailureStage.NONE,

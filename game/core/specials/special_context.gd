@@ -45,6 +45,10 @@ var wins_beat: bool = false
 ## Whom the file left open (露空) and by how many percent their dodge and parry meet the next
 ## blow at them (师娘彩蛋 A: 「听雨」's target, having had to answer it).
 var opened: Dictionary[StringName, int] = {}
+## A private opening is available only to the fighter who made it.
+var private_opening: bool = false
+var shadow_beats: int = 0
+var cooldown: int = -1
 ## Keeps the object `random` calls alive (a Callable does not).
 var _random_source: Object
 
@@ -148,7 +152,11 @@ func report() -> SpecialReport:
 	var shown: Array[VisionLine] = lines
 	if lines.is_empty() and attacks.is_empty() and fail_line != null:
 		shown = [fail_line]
-	return SpecialReport.new(me.character_id, shown, attacks, damaged).with_won_beat(wins_beat).with_opened(opened)
+	var outcome := SpecialReport.new(me.character_id, shown, attacks, damaged).with_won_beat(wins_beat).with_opened(opened)
+	outcome.private_opening = private_opening
+	outcome.shadow_beats = shadow_beats
+	outcome.cooldown = cooldown
+	return outcome
 
 
 ## notify_fail(template): what only the performer reads; the file returns 0.

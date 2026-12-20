@@ -33,10 +33,16 @@ func perform(context: SpecialContext) -> bool:
 	# A riposte can end the spar or knock out the wielder before the whip comes back.
 	if attack == null or not attack.is_complete() or attack.forward == null:
 		return true
-	if not me.is_fighting(target.character_id) or me.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
+	if not attack.struck():
 		return true
 	var blow: CombatOrdinaryAttackResult = attack.forward.ordinary_attack_result
-	if blow != null and blow.has_base_result and blow.base_result.outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY]:
+	if blow.base_result.outcome == CombatAttackResult.Outcome.HIT:
+		force.current += cost
+		return true
+	if not me.is_fighting(target.character_id) or me.state.life_threshold() != CharacterState.LifeThreshold.ACTIVE:
+		return true
+	if blow.base_result.outcome in [CombatAttackResult.Outcome.DODGE, CombatAttackResult.Outcome.PARRY]:
+		context.private_opening = true
 		context.opened[target.character_id] = skill.perform_number(NUMBERS, OPEN_PERCENT)
 		context.say(_open_line(), target.character_id, _color())
 	return true
@@ -67,6 +73,6 @@ func hint(catalog: ContentCatalog) -> String:
 	if skill == null:
 		return ""
 	# TRANSLATORS: {force} is the cost of one blow, {percent} the reduction on the next defense.
-	return TranslationServer.translate("耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。").format({
+	return TranslationServer.translate("耗 {force} 点内力出一鞭，命中则返还。对方若闪开或架住，收鞭的回劲使其露出破绽，只在你下次打向此人时，其闪避和招架降低 {percent}%。").format({
 		"force": skill.perform_number(NUMBERS, FORCE), "percent": skill.perform_number(NUMBERS, OPEN_PERCENT),
 	})

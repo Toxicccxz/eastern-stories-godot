@@ -38773,8 +38773,8 @@ msgstr "Quando você não está lutando, Essência, Qi e Espírito voltam sozinh
 #~ msgid "想歇就歇：请教页和武学页上的「歇到回满」让你坐下来，时间照走（快得多），精气神回满就起身；连续修炼练到一半没了力气，也会自己这样歇一歇再接着练。世界不会等你：歇着时有人来找麻烦，你会被惊起，照常开打；口渴没水的时候歇着也回不来。"
 #~ msgstr "Descanse quando quiser: \"Descansar até recuperar\", nas páginas Aprender e Artes marciais, senta você enquanto o tempo corre (bem mais rápido), e você se levanta quando Essência, Qi e Espírito estão cheios; se faltarem forças no meio de um treino em série, você também descansa assim por conta própria antes de continuar. O mundo não espera por você: se alguém vier procurar confusão enquanto você descansa, você se assusta e se levanta, e a luta começa como de costume; e, com sede e sem água, descansar também não recupera nada."
 
-msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能疗伤。"
-msgstr "Para ir mais rápido: a pomada para feridas, aplicada, cura os ferimentos; quem aprendeu neigong pode canalizar a Força interior para recuperar Essência, Qi e Espírito, e alguns neigong também curam ferimentos; tudo gasta Força interior. Na luta, não dá para se curar."
+msgid "想快一点：金疮药敷上能治伤；学了内功的人可以运功恢复精、气、神，有的内功还能运功疗伤，耗的都是内力。战斗中不能运功疗伤。"
+msgstr "Para ir mais rápido: a pomada para feridas, aplicada, cura os ferimentos; quem aprendeu neigong pode canalizar a Força interior para recuperar Essência, Qi e Espírito, e alguns neigong também curam ferimentos; tudo gasta Força interior. Em combate, não dá para tratar ferimentos com a Força interior."
 
 msgid "昏倒以后过一会儿自己会醒。昏着的时候任人宰割，所以别在仇人眼前耗到最后一口气。"
 msgstr "Depois de desmaiar, você acorda por conta própria passado um tempo. Enquanto está desacordado, está à mercê de qualquer um; por isso não se esgote até o último fôlego diante de um inimigo."
@@ -50876,8 +50876,8 @@ msgstr "$N{:o} executa \"Nuvem que repousa\". A ponta do bastão raspa o chão e
 msgid "$N顺势收杖，杖尾轻轻一点地，气息便匀了。"
 msgstr "$N{:o} aproveita o impulso para recolher o bastão. Um leve toque da base no chão e a respiração se acerta."
 
-msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多恢复 {kee} 点气，不能疗伤。"
-msgstr "Um golpe de bastão custa {force} de Força interior. Se o oponente se esquivar ou aparar o golpe, você recupera até {kee} de Qi ao recolher o bastão. Não cura ferimentos."
+msgid "耗 {force} 点内力出一杖。对方闪开或架住时，收杖回气，最多回 {kee} 点气，其中最多 {cure} 点可补回受伤损失的气上限。"
+msgstr "O golpe de bastão custa {force} de Força interior. Se o alvo se esquivar ou aparar, você recupera até {kee} de Qi. Desse total, até {cure} restauram o limite de Qi perdido por ferimentos."
 
 msgid "山烟寺后殿廊下，风吹了一夜，灯没灭。玄智方丈后来也学会了那一收。"
 msgstr "O vento soprou a noite inteira na varanda do Salão dos fundos do Templo da Bruma. A lamparina não se apagou. Com o tempo, o abade Xuanzhi também aprendeu a recolher o bastão assim."
@@ -51329,8 +51329,8 @@ msgstr "$N{:o} usa \"Recolher a neve\". Com um pouco de força ainda no pulso, l
 msgid "$N一收腕，鞭梢贴地折回。$n脚下让了半步，门户一空。"
 msgstr "$N{:o} gira o pulso e a ponta volta rente ao chão. $n{:o} cede meio passo e deixa uma brecha."
 
-msgid "耗 {force} 点内力出一鞭。对方若闪开或架住，收鞭的回劲使其露出破绽，下一招的闪避和招架降低 {percent}%。"
-msgstr "Gasta {force} de Força interior para dar uma chicotada. Se o alvo se esquivar ou aparar, a volta do chicote abre uma brecha e reduz em {percent}% a Esquiva e o Aparar contra o próximo golpe."
+msgid "耗 {force} 点内力出一鞭，命中则返还。对方若闪开或架住，收鞭的回劲使其露出破绽，只在你下次打向此人时，其闪避和招架降低 {percent}%。"
+msgstr "A chicotada custa {force} de Força interior, devolvidos se acertar. Se o alvo se esquivar ou aparar, a esquiva e o aparo dele caem {percent}% apenas contra seu próximo golpe nele."
 
 msgid "第四鞭"
 msgstr "A quarta chicotada"
@@ -52172,3 +52172,18 @@ msgstr "Só durante a recuperação da Dança selvagem da pena escura. Sem gasta
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "A 'Dança selvagem da pena escura' dele dá sete voltas, cada uma mais rápida que a anterior. E quando acaba? Quando acaba, ele fica ali parado, dois turnos sem poder fazer nada; e é exatamente isso que o outro lado espera."
+
+msgid "用 {force} 点内力和 {kee} 点气，只震当前对手的神，忙 {busy} 拍。对手定力高时容易守住，守住则只耗一半内力"
+msgstr "Gasta {force} de Força interior e {kee} de Vitalidade para ferir apenas o Espírito do alvo. Você perde {busy} tempo. Um alvo sereno resiste melhor. Se resistir, o custo de Força interior cai pela metade."
+
+msgid "敌方接下来 {beats} 拍内，影子替你接下第一记重招，令出手者露空。用 {mana} 法力、{sen} 神"
+msgstr "Nos próximos {beats} tempos do inimigo, sua sombra recebe o primeiro golpe pesado dirigido a você e deixa o atacante exposto. Custa {mana} de Poder arcano e {sen} de Espírito."
+
+msgid "你学会了「留形」。激发奇门遁甲后，可在战斗中施法。敌方接下来两拍内，影子替你接下第一记重招，出手的人就会露出破绽。\n"
+msgstr "Você aprendeu Imagem residual. Ative Qimen Dunjia para usá-la em combate. Nos próximos dois tempos do inimigo, sua sombra recebe o primeiro golpe pesado dirigido a você e deixa o atacante exposto.\n"
+
+msgid "$N脚下一错，阵眼里只留了一道影子。"
+msgstr "$N{:o} dá um passo para o lado e deixa apenas uma sombra no centro da formação."
+
+msgid "$N一记重招，只打散了那道影子。"
+msgstr "$N{:o} desfere um golpe pesado, mas só dissipa a sombra."

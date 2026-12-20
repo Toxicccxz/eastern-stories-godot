@@ -35,9 +35,9 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_riposte()
 	for move: StringName in [REST, LINGER]:
 		_test_attack(move, CombatAttackResult.Outcome.DODGE, 110, 130)
-		_test_attack(move, CombatAttackResult.Outcome.PARRY, 148, 150)
+		_test_attack(move, CombatAttackResult.Outcome.PARRY, 148, 160)
 		_test_attack(move, CombatAttackResult.Outcome.HIT, 110, 110)
-		_test_attack(move, CombatAttackResult.Outcome.DODGE, 150, 150)
+		_test_attack(move, CombatAttackResult.Outcome.DODGE, 150, 160)
 		_test_refusals(move)
 	return {"assertions": _count, "failures": _failures.duplicate()}
 
@@ -96,7 +96,7 @@ func _test_attack(move: StringName, outcome: CombatAttackResult.Outcome, before:
 	_check((victim.vitality.current < start) == (outcome == CombatAttackResult.Outcome.HIT), which + ": only a hit deals damage")
 	var key: StringName = CombatBeatRules.perform_key(move)
 	_check(me.recovery.inner_force.current == 35 and ctx.catalog.pacing().beat_rules().cost_of_action(key) == 1 and not ctx.wins_beat, which + ": 15 force and one hand")
-	_check(me.vitality.current == after and me.vitality.effective == 150 and me.vitality.maximum == 200, which + ": current kee only, got %d" % me.vitality.current)
+	_check(me.vitality.current == after and me.vitality.effective == (150 if outcome == CombatAttackResult.Outcome.HIT else 160) and me.vitality.maximum == 200, which + ": heals wounds and kee, got %d" % me.vitality.current)
 	_check(ctx.lines.size() == (2 if after > before else 1) and ctx.lines[0].template.contains("「息云」" if move == REST else "「留云」"), which + ": named, breath only when kee restored")
 
 
