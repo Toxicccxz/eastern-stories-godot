@@ -51317,9 +51317,6 @@ msgstr "A quarta chicotada"
 msgid "你明明只挨了三鞭。瑷伦却问，第四鞭落在了哪里。"
 msgstr "Você só levou três chicotadas. Mas Ailun quer saber onde acertou a quarta."
 
-msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
-msgstr "O chá esfriou na Ala leste. A aula com Ailun ficou pela metade."
-
 msgid "入夜到晚月庄东厢房，去窗下的梅花几斟茶。白天可在几边等到入夜。"
 msgstr "À noite, vá à Ala leste do Solar da Lua Tardia e sirva chá na Mesa de ameixeira junto à janela. De dia, pode esperar ali até anoitecer."
 
@@ -52052,12 +52049,6 @@ msgstr "O irmão mais novo diz baixinho: \"O corpo continua indo para a frente..
 msgid "胳膊到头了，脚还想往前。我现在出拳，先看脚。"
 msgstr "O braço chegou ao fim e os pés ainda querem ir adiante. Agora, quando dou um soco, olho primeiro para os pés."
 
-msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
-msgstr "Quando ela for, a aula da quarta chicotada, na Ala leste, não será dada de novo; a que ficou pela metade termina aqui."
-
-msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
-msgstr "Quando ela for, acaba a xícara de chá de toda noite na Ala leste."
-
 #~ msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：先收回 {ease} 拍的忙，再守对方下一招，闪开或架住了，剩下的忙也到此为止；被打中，剩下的忙照算。用 {force} 点内力"
 #~ msgstr "Só nos turnos ocupados que a \"Dança selvagem da pena escura\" deixa, e não gasta turno: primeiro tira {ease} desses turnos ocupados, depois protege do próximo golpe do oponente. Se você esquivar ou aparar, os que restam também acabam; se o golpe acertar, os que restam continuam; usa {force} de Força interior"
 
@@ -52409,3 +52400,30 @@ msgstr "Jianqiu nunca aprendeu este. Nunca perguntou e nunca contei. A festa dos
 
 msgid "· 「{title}」保留进度。若有只传本门的课，须回门再学。\n"
 msgstr "· Seu progresso em \"{title}\" fica salvo. Volte para as aulas exclusivas da escola.\n"
+
+msgid "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
+msgstr "Ailun ficou no gelo sob o lago. A lição na ala leste ficou pela metade."
+
+msgid "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。"
+msgstr "As aulas na ala leste param enquanto Ailun estiver no lago. Quando voltar, você poderá aprender A quarta chicotada. Se ela ficar no gelo, a lição acaba."
+
+msgid "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。"
+msgstr "O chá à noite na ala leste pode esperar a volta de Ailun. Se ela ficar no gelo, não haverá mais encontros."
+
+msgid "湖底的事，已经了了。往后要找我，就来东厢。"
+msgstr "O assunto no fundo do lago já se resolveu. Quando quiser me ver, venha à ala leste."
+
+msgid "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"
+msgstr "Ailun foi ao lago. Volte à ala leste quando o decreto for lido no Pavilhão da Neve e ela regressar."
+
+msgid "离门后进度保留。重回师门，再续这一课。"
+msgstr "Seu progresso foi mantido. Volte à escola para retomar a aula."
+
+msgid "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
+msgstr "Dá para ouvir o sino de qualquer lugar. Quando voltar a fazer parte do templo, venha ouvir esta lição."
+
+msgid "阵眼我先守着。等你重入绝尘，再来换我。"
+msgstr "Vou vigiar o centro da formação por enquanto. Venha me render quando voltar à Escola do Desapego."
+
+msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
+msgstr "Sua página continua no registro. Venha se apresentar quando voltar à Escola Rebelde."

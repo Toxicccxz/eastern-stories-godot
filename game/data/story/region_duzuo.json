@@ -10,7 +10,10 @@
 			],
 			"summary": "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。",
 			"starts": {"mark": "谢照微约了试阵"},
-			"lapses": {"when": {"not": {"family": "family.juechen"}}, "mark": "错过了独坐", "text": "你已离开绝尘派，不必再去守阵了。"},
+			"lesson_access": {"cond": "juechen.duzuo"},
+			"checklist": [
+				{"if": {"not": {"family": "family.juechen"}}, "label": "离门后进度保留。重回师门，再续这一课。"}
+			],
 			"reward": {"milestone": true},
 			"steps": [
 				{

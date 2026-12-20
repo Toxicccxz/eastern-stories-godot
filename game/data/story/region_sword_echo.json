@@ -10,7 +10,10 @@
 			],
 			"summary": "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。",
 			"starts": {"mark": "裴令仪约了听风"},
-			"lapses": {"when": {"not": {"family": "family.celestial"}}, "mark": "错过了孤亭剑泣", "text": "离了天邪派，验功簿上便勾去了你的名字。"},
+			"lesson_access": {"cond": "celestial.echo"},
+			"checklist": [
+				{"if": {"not": {"family": "family.celestial"}}, "label": "离门后进度保留。重回师门，再续这一课。"}
+			],
 			"reward": {"milestone": true},
 			"steps": [
 				{

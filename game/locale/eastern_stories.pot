@@ -34167,7 +34167,20 @@ msgstr ""
 
 #. region.fourth_whip lapses.text
 #: data/story/region_fourth_whip.json
-msgid "东厢的茶凉了。你和瑷伦没能上完这一课。"
+msgid "瑷伦留在了湖底的冰里。东厢那一课，终究没能上完。"
+msgstr ""
+
+#. region.fourth_whip checklist.label
+#: data/story/region_fourth_whip.json
+msgid "瑷伦已赴玉螺湖。待雪亭镇宣诏、她回东厢后再来。"
+msgstr ""
+
+#. region.fourth_whip checklist.label
+#. region.sword_echo checklist.label
+#. region.suming checklist.label
+#. region.duzuo checklist.label
+#: data/story/region_fourth_whip.json data/story/region_sword_echo.json data/story/region_suming.json data/story/region_duzuo.json
+msgid "离门后进度保留。重回师门，再续这一课。"
 msgstr ""
 
 #. region.fourth_whip/silk objective
@@ -34216,11 +34229,6 @@ msgstr ""
 msgid "风过葬剑亭，声如人泣。裴令仪要你听出其中哪一声只给你听。"
 msgstr ""
 
-#. region.sword_echo lapses.text
-#: data/story/region_sword_echo.json
-msgid "离了天邪派，验功簿上便勾去了你的名字。"
-msgstr ""
-
 #. region.sword_echo/wind objective
 #: data/story/region_sword_echo.json
 msgid "入夜到葬剑亭，在石碑东侧的亭栏听风。白天可在栏边等到入夜。"
@@ -34264,11 +34272,6 @@ msgstr ""
 #. region.suming summary
 #: data/story/region_suming.json
 msgid "寂莲说，听尽一声钟，就懂得寂识。她在天竺听了四十九年。"
-msgstr ""
-
-#. region.suming lapses.text
-#: data/story/region_suming.json
-msgid "你已离开日陀罗寺，师姑收起了钟槌。"
 msgstr ""
 
 #. region.suming/bell objective
@@ -34324,11 +34327,6 @@ msgstr ""
 #. region.duzuo summary
 #: data/story/region_duzuo.json
 msgid "绝尘子在西厅静坐。隔壁两个蒲团，谢照微要你把两个人的影子藏成一道。"
-msgstr ""
-
-#. region.duzuo lapses.text
-#: data/story/region_duzuo.json
-msgid "你已离开绝尘派，不必再去守阵了。"
 msgstr ""
 
 #. region.duzuo/stream objective
@@ -51984,12 +51982,17 @@ msgstr ""
 
 #. latemoon.npc.room.elon inquiry.湖底.confirm_warns.text
 #: data/latemoon/npcs.json
-msgid "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。"
+msgid "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.湖底.confirm_warns.text
 #: data/latemoon/npcs.json
-msgid "她这一走，东厢入夜的那盏茶，往后没有人斟了。"
+msgid "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。"
+msgstr ""
+
+#. latemoon.npc.room.elon inquiry.湖底.rules.say
+#: data/latemoon/npcs.json
+msgid "湖底的事，已经了了。往后要找我，就来东厢。"
 msgstr ""
 
 #. latemoon.npc.room.elon inquiry.湖底.rules.say
@@ -77886,7 +77889,7 @@ msgstr ""
 
 #. fanfang.npc.lama_master inquiry.寂识.rules.say
 #: data/fanfang/npcs.json
-msgid "你已离寺。钟声传得远，在哪里都听得见。"
+msgid "钟声传得远，在哪里都听得见。等你重归本寺，再来听这一课。"
 msgstr ""
 
 #. fanfang.npc.lama_master inquiry.寂识.rules.lines.say
@@ -84659,7 +84662,7 @@ msgstr ""
 
 #. native.npc.xie_zhaowei inquiry.阵眼.rules.say
 #: data/native/npcs.json
-msgid "你已出了师门，阵眼就由我一个人守吧。"
+msgid "阵眼我先守着。等你重入绝尘，再来换我。"
 msgstr ""
 
 #. native.npc.xie_zhaowei inquiry.阵眼.rules.lines.say
@@ -84776,7 +84779,7 @@ msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.say
 #: data/native/npcs.json
-msgid "你既已离门，这一课就到这里。"
+msgid "验功簿上，你那一页还在。回了天邪，再来复令。"
 msgstr ""
 
 #. native.npc.pei_lingyi inquiry.孤亭剑泣.rules.lines.say

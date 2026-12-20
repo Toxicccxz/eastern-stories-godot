@@ -14,9 +14,9 @@
     {"kind": "glow", "at": [-300, 300], "color": "b8d0ff", "range": 5.0, "day": 0.35, "night": 0.6, "height": 1.6, "note": "一种说不清的神秘力量"},
     {"kind": "straw_patch", "at": [-344, -300], "size": [96, 64], "note": "an old reed mat before the Buddha, swept"},
     {"kind": "candles", "at": [-300, -420], "count": 2},
-    {"kind": "prayer_cushion", "at": [300, -190], "size": [32, 32], "present": {"all": [{"mark": "见过蒲团双影"}, {"not": {"mark": "两道影子合一"}}, {"not": {"mark": "错过了独坐"}}]}, "note": "《独坐》第二夜将西边蒲团挪到北边，合影后归位"},
-    {"kind": "glow", "at": [323, -99], "color": "94dcff", "range": 3.5, "height": 0.55, "day": 0.0, "night": 1.25, "present": {"all": [{"mark": "谢照微约了试阵"}, {"not": {"mark": "阵眼掩了月光"}}, {"not": {"mark": "错过了独坐"}}]}, "note": "南边密门透来的月光"},
-    {"kind": "prayer_cushion", "at": [230, -110], "size": [32, 32], "until": {"all": [{"mark": "见过蒲团双影"}, {"not": {"mark": "两道影子合一"}}, {"not": {"mark": "错过了独坐"}}]}, "note": "stoneroom.c: 南边有两个蒲团，似是用来打坐的"},
+    {"kind": "prayer_cushion", "at": [300, -190], "size": [32, 32], "present": {"all": [{"mark": "见过蒲团双影"}, {"not": {"mark": "两道影子合一"}}]}, "note": "《独坐》第二夜将西边蒲团挪到北边，合影后归位"},
+    {"kind": "glow", "at": [323, -99], "color": "94dcff", "range": 3.5, "height": 0.55, "day": 0.0, "night": 1.25, "present": {"all": [{"mark": "谢照微约了试阵"}, {"not": {"mark": "阵眼掩了月光"}}]}, "note": "南边密门透来的月光"},
+    {"kind": "prayer_cushion", "at": [230, -110], "size": [32, 32], "until": {"all": [{"mark": "见过蒲团双影"}, {"not": {"mark": "两道影子合一"}}]}, "note": "stoneroom.c: 南边有两个蒲团，似是用来打坐的"},
     {"kind": "prayer_cushion", "at": [300, -110], "size": [32, 32]},
     {"kind": "glow", "at": [110, -304], "color": "dfe8ff", "range": 4.5, "day": 0.5, "night": 0.7, "height": 1.4, "note": "大厅中有光线透出来"},
     {"kind": "stone_door", "at": [-352, 560], "wall_mounted": true, "size": [64, 16], "rotation": 0, "note": "the great stone door seen from within"}

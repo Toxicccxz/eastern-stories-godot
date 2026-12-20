@@ -173,7 +173,7 @@
 			"points": ["latemoon.room.eastroom.elon.1"],
 			"legacy_room": "d/latemoon/room/eastroom.c",
 			"legacy_quantity": 1,
-			"until": { "mark": "瑷伦留在了冰里" }
+			"present": { "not": { "cond": "latemoon.elon_away" } }
 		},
 		{
 			"id": "latemoon.manor.westroom.servant",

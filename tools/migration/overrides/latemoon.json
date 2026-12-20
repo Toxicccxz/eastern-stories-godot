@@ -27,7 +27,7 @@
 				]
 			}
 		},
-		"latemoon.manor.eastroom.elon": {"until": {"mark": "瑷伦留在了冰里"}},
+		"latemoon.manor.eastroom.elon": {"present": {"not": {"cond": "latemoon.elon_away"}}},
 		"latemoon.manor.eastroom.servant": {"until": {"all": [{"phase": ["night", "midnight"]}, {"cond": "latemoon.ribbon"}]}},
 		"latemoon.manor.bathroom.fireangel": {
 			"until": {
@@ -358,11 +358,11 @@
 				"第四鞭": {
 					"listed_marks": ["接下了瑷伦三鞭", "宝衣一章"],
 					"rules": [
-						{"asker_marks": ["叫来了瑷伦"], "say": "鞭子收了。湖边还有人在等你我。"},
+						{"asker_when": {"cond": "latemoon.elon_away"}, "say": "鞭子收了。湖边还有人在等你我。"},
 						{"asker_marks": ["学了收雪"], "say": "你放手那一刻，盏里的月亮连晃都没晃。收雪，练到这里便够了。"},
 						{"asker_when": {"all": [{"mark": "学了牵丝"}, {"cond": "latemoon.ribbon"}]}, "lines": [{"emote": "把鬓边那枚结侧过来给你看。"}, {"say": "今早她们说，祖师的头发又梳歪了。你瞧，往哪边歪的？"}]},
 						{"asker_marks": ["学了牵丝"], "say": "牵丝要留半寸。记住了？"},
-						{"asker_when": {"any": [{"mark": "错过了第四鞭"}, {"mark": "晚月庄的线断了"}, {"mark": "宝衣给了安妮儿"}, {"mark": "宝衣留在了身上"}, {"mark": "宝衣烧了"}]}, "say": "那一夜已经过去了。"},
+						{"asker_when": {"any": [{"mark": "错过了第四鞭"}, {"all": [{"not": {"cond": "latemoon.robe_home"}}, {"any": [{"mark": "宝衣给了安妮儿"}, {"mark": "宝衣留在了身上"}, {"mark": "宝衣烧了"}]}]}]}, "say": "那一夜已经过去了。"},
 						{"asker_when": {"not": {"cond": "latemoon.robe_home"}}, "say": "我的手还空着。等宝衣回了东厢，再说第四鞭。"},
 						{"asker_when": {"cond": "latemoon.ribbon"}, "say": "入夜，到窗下那张梅花几边来。替我斟一盏茶。"},
 						{
@@ -386,8 +386,8 @@
 				"湖底": {
 					"confirm": "叫瑷伦随你下湖？她穿着宝衣跟你去玉螺湖，等事情了结。",
 					"confirm_warns": [
-						{ "when": { "all": [{ "mark": "接下了瑷伦三鞭" }, { "not": { "mark": "学了收雪" } }, { "not": { "mark": "学了牵丝" } }, { "not": { "mark": "错过了第四鞭" } }, { "not": { "mark": "晚月庄的线断了" } }, { "not": { "mark": "宝衣给了安妮儿" } }, { "not": { "mark": "宝衣留在了身上" } }, { "not": { "mark": "宝衣烧了" } }] }, "text": "她这一走，东厢「第四鞭」那一课就不再开了；没上完的，也到此为止。" },
-						{ "when": { "all": [{ "mark": "学了牵丝" }, { "cond": "latemoon.ribbon" }] }, "text": "她这一走，东厢入夜的那盏茶，往后没有人斟了。" }
+						{ "when": { "all": [{ "mark": "接下了瑷伦三鞭" }, { "not": { "mark": "学了收雪" } }, { "not": { "mark": "学了牵丝" } }, { "not": { "mark": "错过了第四鞭" } }, { "not": { "mark": "宝衣给了安妮儿" } }, { "not": { "mark": "宝衣留在了身上" } }, { "not": { "mark": "宝衣烧了" } }] }, "text": "瑷伦赴湖，东厢暂不开课。等她回庄，仍可学「第四鞭」。若她留在冰里，这一课便到此为止。" },
+						{ "when": { "mark": "学了牵丝" }, "text": "东厢夜里的茶，等瑷伦回庄再斟。若她留在冰里，茶约便到此为止。" }
 					],
 					"confirm_marks": [
 						"岚城一章"
@@ -397,9 +397,11 @@
 						"宝衣回了庄"
 					],
 					"confirm_lacks": [
-						"叫来了瑷伦"
+						"叫来了瑷伦",
+						"终章"
 					],
 					"rules": [
+						{"asker_marks": ["终章"], "say": "湖底的事，已经了了。往后要找我，就来东厢。"},
 						{
 							"asker_marks": [
 								"叫来了瑷伦"
