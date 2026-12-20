@@ -6,6 +6,7 @@ extends PaperScroll
 const LEFT := 94.0
 const RIGHT := 32.0
 const MOST_WIDE := 0.6
+const MIN_COLUMN := 320.0
 
 # 14 dots at three pixels each. Ink, the occasion's pigment, gold and ivory.
 const PICTURES := {
@@ -91,6 +92,8 @@ const PICTURES := {
 	],
 }
 
+## Right edge of the status card in the same canvas.
+var card_right := 0.0
 var _kind: StringName
 var _points: int
 
@@ -122,7 +125,11 @@ func _fit() -> void:
 	if not visible or _heading == null:
 		return
 	var font := _heading.get_theme_font("font")
-	var limit := maxf(100.0, minf(size.x * MOST_WIDE, size.x - 2.0 * EDGE) - LEFT - RIGHT)
+	# Allow for both rollers between the status card and the room note.
+	# On a narrow canvas keep a readable column beside the card.
+	var room_left := size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	var column := maxf(MIN_COLUMN, room_left - card_right - 2.0 * EDGE)
+	var limit := maxf(100.0, minf(size.x * MOST_WIDE, column) - LEFT - RIGHT)
 	var wide := ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _points).x) + 6.0
 	# Try the smaller pixel face before wrapping over a conversation.
 	var points := _points if wide <= limit else GameTheme.BODY_SIZE
@@ -135,6 +142,7 @@ func _fit() -> void:
 	var height := maxf(68.0, _heading.size.y + 22.0)
 	_heading.position = Vector2(LEFT, roundf((height - _heading.size.y) * 0.5))
 	_place(Vector2(LEFT + width + RIGHT, height))
+	_box.position.x = roundf(minf(size.x - EDGE - _box.size.x, maxf(_box.position.x, card_right + EDGE)))
 	_layout()
 
 

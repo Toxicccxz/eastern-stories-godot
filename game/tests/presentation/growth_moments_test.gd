@@ -108,6 +108,11 @@ func _check_banner(tree: SceneTree) -> void:
 	check(banner._clip.size.x < banner._sheet.size.x and banner._clip.visible, "folds in place")
 	banner.advance(0.11)
 	check(not banner.showing() and banner.shown_text().is_empty(), "gone without a flight")
+	banner.size = Vector2(1280, 720)
+	banner.card_right = 416.0
+	banner.present("Получено: рекомендательное письмо", kind, ink, 2.0, 36)
+	var room_left := banner.size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
+	check(banner._box.position.x >= banner.card_right + PaperScroll.EDGE and banner._box.end.x <= room_left - PaperScroll.EDGE, "long gains and both rollers fit between the two HUD papers")
 	var long: String = "Новая школа: Охранная контора Чжэньюань, Задание выполнено: Дворец Нилин"
 	check(banner.present(long, kind, ink, 2.0, 36), "a long line shown")
 	banner.advance(0.5)

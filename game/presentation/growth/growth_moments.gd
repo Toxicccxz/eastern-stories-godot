@@ -257,6 +257,7 @@ func _show(moment: GrowthWatch.Moment) -> void:
 	if GrowthWatch.QUEST_KINDS.has(moment.kind):
 		_show_quest(moment, text, accent, seconds, look)
 	else:
+		banner.card_right = _session.shared_ui().card_rect().end.x
 		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
