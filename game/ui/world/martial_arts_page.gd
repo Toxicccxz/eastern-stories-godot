@@ -95,6 +95,7 @@ var exercise_target: OptionButton
 var meditate_target: OptionButton
 var respirate_target: OptionButton
 ## 快结算: the runs of this section watched step by step, as before (跟着练).
+var reminder_button: Button
 var watch_toggle: CheckButton
 ## 快结算: the slip before a 连续练习 (how far; 练, 跟着练一会儿 or 算了), on the card in its buttons' place.
 var slip: TrainingSlip
@@ -159,10 +160,6 @@ var _viewport: Viewport
 const CONJURE_HINTS: Dictionary[StringName, String] = {
 	&"void_sense": "施展「空识神通」：静思入定，有机会把灵力化为潜能（50 灵力、50 精）；也可能潜能降低，或一无所获。",
 	&"drift_sense": "施展「游识神通」：去到一个你见过的人身边，可以跨地图（75 灵力、30 精）。对方的灵力越强，越难感应得到。",
-}
-# TRANSLATORS: the 武学 page's 法术 buttons' tooltips (daemon/class/taoist/necromancy/): their costs and what they do.
-const SPELL_HINTS: Dictionary[StringName, String] = {
-	&"astral_vision": "施展「阴阳眼」可看见鬼魂，持续的秒数等于你的有效咒文等级（30 法力、5 神）。学过「收眼诀」后，再施一次可收眼，不耗法力和神。",
 }
 # TRANSLATORS: the 武学谱 card: what kind of entry is chosen.
 const KIND_NAMES: Dictionary[int, String] = {
@@ -357,6 +354,9 @@ func _init() -> void:
 	for button: Button in [slip.go_button, slip.watch_button, slip.cancel_button]:
 		Scroll.button(button)
 	drift_panel.bind_card(_card_acts)
+	reminder_button = _button(_card_acts, "ArtReminder", "")
+	reminder_button.toggle_mode = true
+	reminder_button.toggled.connect(_toggle_reminder)
 	guide_button = _button(_card_acts, "Guide", "")
 	guide_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	guide_button.pressed.connect(_point_the_way)
@@ -1125,6 +1125,9 @@ func _fill_card() -> void:
 		action_rows[key].visible = key == chosen
 	cultivation.visible = item != null and item.kind == MartialChart.Kind.CAP
 	detail_button.disabled = item == null
+	reminder_button.visible = item != null and item.kind in [MartialChart.Kind.PERFORM, MartialChart.Kind.EXERT, MartialChart.Kind.CAST] and CombatArtReminder.supports(item.id)
+	if reminder_button.visible:
+		_show_reminder(not CombatArtReminder.muted.has(item.id))
 	if item == null:
 		brief_name.text = ""
 		brief_level.text = ""
@@ -1173,6 +1176,19 @@ func _fill_card() -> void:
 		guide_button.text = tr("指路：去找{who}").format({"who": tr(_guide[2])})
 
 
+func _show_reminder(on: bool) -> void:
+	reminder_button.set_pressed_no_signal(on)
+	reminder_button.text = tr("连战提醒：开") if on else tr("连战提醒：关")
+	reminder_button.tooltip_text = tr("回合开始时，若有机会使出这招，连战会停下来等你选择。每回合最多提醒一次。")
+
+
+func _toggle_reminder(on: bool) -> void:
+	var item: MartialChart.Entry = chart.entry(chosen)
+	if item != null and CombatArtReminder.supports(item.id):
+		CombatArtReminder.set_enabled(item.id, on)
+		_show_reminder(on)
+
+
 ## The D-pad's links once the card has settled (its rows show by entry, by the numbers shown
 ## and while a run goes on): a press reads them, so they follow every change.
 func _queue_wire() -> void:
@@ -1217,6 +1233,11 @@ func _card_controls(node: Node, into: Array[Control]) -> void:
 			_card_controls(control, into)
 
 
+func _spell_hint(id: StringName, catalog: ContentCatalog) -> String:
+	var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if id == CharacterState.ASTRAL_VISION else 0
+	return BattleActionPresentationCatalog.new().tooltip_for(CombatCastTacticalPolicy.action_id_for(id, id == CharacterState.ASTRAL_VISION), refund)
+
+
 func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStringArray:
 	var lines := PackedStringArray()
 	match item.kind:
@@ -1228,8 +1249,10 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				lines.append(tr("还有 {count} 招另有机缘，时候到了自然会知道。").format({"count": item.maximum}))
 			else:
 				var perform: PerformFunction = SpecialFunctions.perform(item.id)
-				if perform != null and not perform.hint(catalog).is_empty():
-					lines.append(tr(perform.hint(catalog)))
+				if perform != null:
+					var hint: String = BattleActionPresentationCatalog.perform_hint(perform, catalog)
+					if not hint.is_empty():
+						lines.append(hint)
 				if perform == null or perform.cross_weapon_art.is_empty():
 					lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.EXERT, MartialChart.Kind.CONJURE, MartialChart.Kind.CAST:
@@ -1239,16 +1262,15 @@ func _card_lines(item: MartialChart.Entry, catalog: ContentCatalog) -> PackedStr
 				if not what.is_empty():
 					lines.append(what)
 			if item.kind == MartialChart.Kind.CONJURE:
-				var hint: String = CONJURE_HINTS.get(item.id, "")
+				var conjure: ConjureFunction = SpecialFunctions.conjure(item.id)
+				var hint: String = conjure.hint(catalog) if conjure != null else ""
+				if hint.is_empty():
+					hint = tr(CONJURE_HINTS.get(item.id, ""))
 				if not hint.is_empty():
-					lines.append(tr(hint))
+					lines.append(hint)
 			if item.kind == MartialChart.Kind.CAST:
-				var hint: String = SPELL_HINTS.get(item.id, "")
-				var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if item.id == CharacterState.ASTRAL_VISION else 0
-				if refund > 0:
-					lines.append(BattleActionPresentationCatalog.close_eyes_hint(refund))
-				elif not hint.is_empty():
-					lines.append(tr(hint))
+				if item.id in [CharacterState.ASTRAL_VISION, CombatArtReminder.IMAGE]:
+					lines.append(_spell_hint(item.id, catalog))
 			lines.append_array(_hang_line(item, catalog))
 		MartialChart.Kind.CAP:
 			pass
@@ -1485,7 +1507,7 @@ func _label_buttons(learnable: Array[StringName], books: Array[PlayerInventoryRo
 				var spell: CastFunction = SpecialFunctions.cast(StringName(parts[1]))
 				var refund: int = AstralVisionSpell.closing_refund(_session.player_runtime().state, catalog) if spell.id == CharacterState.ASTRAL_VISION else 0
 				buttons[key].text = tr("收眼") if refund > 0 else tr(spell.self_label)
-				buttons[key].tooltip_text = BattleActionPresentationCatalog.close_eyes_hint(refund) if refund > 0 else tr(SPELL_HINTS.get(spell.id, ""))
+				buttons[key].tooltip_text = _spell_hint(spell.id, catalog)
 	for skill_id: StringName in learnable:
 		if buttons.has("self_learn:%s" % skill_id):
 			buttons["self_learn:%s" % skill_id].text = tr("自学%s") % tr(catalog.skill(skill_id).display_name)

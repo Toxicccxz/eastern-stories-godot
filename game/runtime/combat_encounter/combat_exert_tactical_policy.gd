@@ -109,10 +109,12 @@ func execute(context: CombatTacticalContext, random_source: CombatRandomSource) 
 			names.append(_killer_name_of.call(killer_id))
 		for warning: String in CombatKillWarning.lines(names):
 			lines.append(ColoredLine.new(warning, ColoredLine.HIR))
-	return CombatTacticalExecutionResult.new(
+	var execution := CombatTacticalExecutionResult.new(
 		CombatTacticalExecutionResult.Outcome.APPLIED if result.succeeded() else CombatTacticalExecutionResult.Outcome.FAILED,
 		_function_id, lines, null, result.killers,
 	)
+	execution.interrupt_target = result.interrupt_target
+	return execution
 
 
 func _room_of(actor_id: StringName, bindings: Array[CombatSliceCharacterBinding]) -> Array[SpecialSide]:

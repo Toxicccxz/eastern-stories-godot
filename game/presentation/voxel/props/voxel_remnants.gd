@@ -99,12 +99,15 @@ static func bricks(s: Shapes, root: Node3D, data: Dictionary, w: float, d: float
 		_brick(s, root, Vector3(0.199, 0.207, -0.168), Vector3(0, 0.3, -1.06), base, true)
 		_moss(s, root, Vector3(-0.186, 0.296, -0.038), moss)
 		_moss(s, root, Vector3(-0.313, 0.147, 0.21), moss)
-	# Brick chips and chalky lime grit at the toe of the fall.
-	for i: int in 11:
-		var p := Vector3(rng.randf_range(-0.39, 0.39), 0.025, rng.randf_range(0.289, 0.405))
-		var size := Vector3(0.126, 0.083, 0.093) * rng.randf_range(0.57, 1.0)
-		var tint := "c2b99f" if i % 4 == 0 else String(colors[i % colors.size()])
-		s.tilted_box(root, p, size, tint, Vector3(0.11, rng.randf_range(-0.93, 0.93), 0.12))
+	# A fan of chips, diminishing to flat specks of mortar outside the pile.
+	for i: int in 56:
+		var angle := rng.randf_range(-1.8, 1.4)
+		var spread := pow(rng.randf(), 2.4)
+		var p := Vector3(sin(angle), 0, cos(angle)) * (0.31 + spread * 1.56)
+		var size := Vector3(0.195, 0.088, 0.122) * (1.0 - 0.76 * spread) * rng.randf_range(0.44, 1.1)
+		p.y = 0.055 + minf(0.021, size.y * 0.34)
+		var tint := "b1a489" if i % 5 == 0 else String(colors[i % colors.size()])
+		s.tilted_box(root, p, size, tint, Vector3(0.11, angle * 1.74, 0.12))
 	s.frame = saved
 
 

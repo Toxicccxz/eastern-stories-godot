@@ -22,6 +22,8 @@ var authored_effect: SkillImprovementEffectResult
 ## The function knocked its user out (powerfade.c in a fight): it falls at the next
 ## life check.
 var fainted: bool = false
+## A landed interruption names its actual victim, including a picked target.
+var interrupt_target: StringName
 ## Those it had kill_ob() its user (roar.c), in the room's order.
 var killers: Array[StringName] = []
 

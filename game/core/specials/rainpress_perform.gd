@@ -27,6 +27,8 @@ const FORCED: Array[CombatAttackResult.Outcome] = [CombatAttackResult.Outcome.DO
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = &"rainpress"
 	label = "「听雨」"
 	number_keys = [FORCE, DAMAGE, DAMAGE_PERCENT, OPEN_PERCENT]

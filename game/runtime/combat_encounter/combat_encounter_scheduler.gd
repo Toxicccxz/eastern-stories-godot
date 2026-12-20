@@ -954,15 +954,41 @@ func _charge_npc_special(actor: CombatSliceCharacterBinding, action: NpcSpecialA
 	if key.is_empty():
 		return
 	var cost: int = _beat_rules.cost_of_action(key)
-	var beats: CombatRoundBeats = _round_beats.get(actor.character_id) if _round_running else null
+	_charge_npc_beats(actor.character_id, key, cost)
+	if action.kind == NpcSpecialAction.Kind.PERFORM:
+		_absorb_special_busy(actor, cost)
+
+
+func _charge_npc_beats(actor_id: StringName, key: StringName, cost: int) -> void:
+	var beats: CombatRoundBeats = _round_beats.get(actor_id) if _round_running else null
 	if beats != null and beats.has_beats():
 		beats.spend(key, cost)
 	else:
-		if not _npc_pending_costs.has(actor.character_id):
-			_npc_pending_costs[actor.character_id] = []
-		_npc_pending_costs[actor.character_id].append([key, cost])
-	if action.kind == NpcSpecialAction.Kind.PERFORM:
-		_absorb_special_busy(actor, cost)
+		if not _npc_pending_costs.has(actor_id):
+			_npc_pending_costs[actor_id] = []
+		_npc_pending_costs[actor_id].append([key, cost])
+
+
+## 束啸 takes one beat from the announced move, never a future announcement.
+## Taking the last beat can skip _npc_round_end. Resolve the interrupted
+## announcement now so the next round cannot offer it again.
+func _interrupt_telegraph(
+	target_id: StringName,
+	bindings: Array[CombatSliceCharacterBinding],
+	random_source: CombatRandomSource,
+	effect_registry: SkillImprovementEffectRegistry,
+) -> void:
+	if not _pending_specials.has(target_id) or _interrupted.get(target_id, false):
+		return
+	var actor: CombatSliceCharacterBinding = _find_binding(bindings, target_id)
+	if actor == null:
+		return
+	_interrupted[target_id] = true
+	if not _one_beat():
+		_charge_npc_beats(target_id, npc_special_key(_pending_specials[target_id]), 1)
+	var dropped: CombatSchedulerEvent = _run_pending_special(actor, bindings, random_source, effect_registry)
+	if dropped != null:
+		_emit(dropped)
 
 
 ## The key an NPC's chat() special is charged under: perform/<id>, cast, exert; &"" for a
@@ -1290,6 +1316,10 @@ func _spend_private(attacker_id: StringName, victim_id: StringName) -> void:
 		_private_openings[victim_id].erase(attacker_id)
 		if _private_openings[victim_id].is_empty():
 			_private_openings.erase(victim_id)
+
+
+func has_image(actor_id: StringName) -> bool:
+	return _images.has(actor_id)
 
 
 func _age_images(actor: CombatSliceCharacterBinding, cost: int) -> void:
@@ -1794,6 +1824,8 @@ func advance(
 	var paid_earned: bool = false
 	# 战斗拍数 B: the order that ran costs its beats.
 	if tactical_result != null and tactical_result.outcome == CombatTacticalExecutionResult.Outcome.APPLIED and queued != null:
+		if not tactical_result.interrupt_target.is_empty():
+			_interrupt_telegraph(tactical_result.interrupt_target, bindings, random_source, effect_registry)
 		var key: StringName = cost_key_of(queued.request.category, queued.request.action_id)
 		# 师娘彩蛋第二批 B1: an order given in a busy (「回锋」, 「寂识·止念」) is given in a hand of that
 		# busy: it costs no hand of the player's and pays none of the busy. 师娘线修补二 甲: nor does a

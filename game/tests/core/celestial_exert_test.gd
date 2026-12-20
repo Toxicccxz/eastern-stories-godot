@@ -107,8 +107,8 @@ func _test_focused_roar() -> void:
 	var bystander := _other(&"bystander", 1, 0, 0)
 	var room: Array[SpecialSide] = [target, bystander]
 	var busy := ActionBusyState.new()
-	var use := func() -> ExertResult:
-		return ExertService.exert(user, id, _catalog(), _level(user), true, busy, _random([0, 119]),
+	var use := func(roll: int = 0) -> ExertResult:
+		return ExertService.exert(user, id, _catalog(), _level(user), true, busy, _random([roll, 119]),
 			SkillImprovementEffectRegistry.new(), &"player", room, func() -> SpecialSide: return target)
 	_check(not ExertService.offered(user, _catalog(), true).has(id) and not use.call().succeeded(), "hidden and refused before the lesson")
 	user.marks["学了束啸"] = 1
@@ -121,7 +121,13 @@ func _test_focused_roar() -> void:
 	_check(user.recovery.inner_force.current == 440 and user.vitality.current == 190 and busy.busy_value == 1, "束啸: 60 force, 10 kee and one beat")
 	busy.advance()
 	target.state.attributes.composure = 30
-	_check(use.call().succeeded() and target.state.spirit.current == 250 and user.recovery.inner_force.current == 410 and user.vitality.current == 180, "guarded: half force, same kee")
+	_check(result.interrupt_target == target.character_id, "only the struck target can lose its announced move")
+	target.state.skills.set_raw_level(&"force", 120)
+	var guarded: ExertResult = use.call(60)
+	_check(guarded.succeeded() and guarded.interrupt_target.is_empty() and target.state.spirit.current == 250 and user.recovery.inner_force.current == 410 and user.vitality.current == 180, "guarded: half force, same kee")
+	_check(_bounds[0] == 120, "evenly matched force gives each side half the draw")
+	busy.advance()
+	_check(use.call(59).interrupt_target == target.character_id, "high composure no longer makes the opponent immune")
 	busy.advance()
 	user.recovery.inner_force.current = 59
 	_check(not use.call().succeeded() and user.recovery.inner_force.current == 59 and not busy.is_busy(), "must cover the full cost before trying")

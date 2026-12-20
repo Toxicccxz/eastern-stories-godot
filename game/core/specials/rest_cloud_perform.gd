@@ -12,6 +12,8 @@ const CURE: String = "cure"
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = NUMBERS
 	label = "「息云」"
 	number_keys = [FORCE, KEE, CURE]

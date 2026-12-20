@@ -28,6 +28,8 @@ const SOFTEN: String = "soften"
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = &"untie"
 	label = "「解缆」"
 	number_keys = [FORCE, SOFTEN]

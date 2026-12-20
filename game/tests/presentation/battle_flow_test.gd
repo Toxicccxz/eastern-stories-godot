@@ -105,7 +105,10 @@ func _bide(tree: SceneTree) -> void:
 		"foes": [{"family": "family.celestial", "level": 30, "count": 1}],
 		"seed": 5, "place": "choyin.taolin",
 	}
-	var started: bool = await lab.setup(spec) and lab.start_live()
+	var started: bool = await lab.setup(spec)
+	if started:
+		lab.session.player_runtime().state.marks["学了待潮"] = 1
+		started = lab.start_live()
 	_check(started, lab.error)
 	if not started:
 		await lab.close()
@@ -118,6 +121,8 @@ func _bide(tree: SceneTree) -> void:
 	var bar: BattleFlowBar = ui.flow_bar
 	var panel: BattleActionPanel = ui.action_panel
 	var chip: Button = bar._hold_chip
+	var ready: String = bar.tr("{art}可用").format({"art": bar.tr("「待潮」")})
+	_check((bar._reason.text + panel.strip_text.text).contains(ready), "连战 names the available move before the first beat: %s" % bar.strip_note)
 	_check(ui.awaits_move() and ui.current_projection().hold_offered and panel.hold_button.visible, "a 鬼笠 disciple's opening: 按刀 is offered")
 	_check(chip.is_visible_in_tree() and chip.button_pressed and ui._flow.holds and chip.text == chip.tr("蓄势", "连战") and chip.tooltip_text.contains(chip.tr("仅影响自动选招，切换不耗拍。")), "蓄势 stands on the bar, on, and its hint says it costs nothing")
 	await _chip_fits(tree, ui)
@@ -204,7 +209,16 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 			var word: String = chip.tr("蓄势", "连战")
 			var hint: String = word + chip.tr("各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。") + chip.tr("仅影响自动选招，切换不耗拍。")
 			_check(chip.accessibility_name == word and chip.tooltip_text.replace("\n", "").replace(" ", "") == hint.replace(" ", ""), locale + ": its name and complete hint stay available even without the label")
+			var reminder: StringName = ui._flow.reminder
 			if ui.action_panel._compact:
+				var brief: Label = ui.action_panel.strip_text
+				var span: float = brief.get_theme_font("font").get_string_size(brief.text, HORIZONTAL_ALIGNMENT_LEFT, -1, brief.get_theme_font_size("font_size")).x
+				_check(brief.text == chip.tr("「待潮」") and span <= brief.size.x + 0.5, locale + ": the compact stop fits the move name")
+				# Exercise the same row with the usual opening / opponent sentence too.
+				ui._flow.reminder = &""
+				ui.refresh_projection()
+				for i: int in 4:
+					await tree.process_frame
 				var tip := Label.new()
 				tip.theme_type_variation = &"TooltipLabel"
 				tip.text = chip.tooltip_text
@@ -227,6 +241,7 @@ func _chip_fits(tree: SceneTree, ui: BattlePresentationController) -> void:
 						var on: bool = strategy != CombatStance.Value.ATTACK
 						var icon: Texture2D = chip.get_theme_icon(&"checked" if on else &"unchecked", &"CheckButton")
 						_check(ui._flow.strategy == strategy and chip.button_pressed == on and bar._hold_icon() == icon and chip.size.x == width, "%s: the switch follows each preference without moving the row" % locale)
+				ui._flow.reminder = reminder
 			else:
 				_check(chip.text == chip.tr("蓄势", "连战") and chip.get_parent() == ui.flow_bar, "%s: on the bar it is written whole" % locale)
 	_check(seen_small.has(true), "closed up 蓄势 is written where the row has room")
