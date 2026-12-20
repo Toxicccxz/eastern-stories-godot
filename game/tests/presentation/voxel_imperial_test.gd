@@ -81,6 +81,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check(_view_of(map).layout.get("buildings", []).size() == 1, "the small hall stands beyond the garden's north wall")
 			&"imperial.cold_palace":
 				_check_sewing_room(_view_of(map),kinds)
+			&"imperial.well_tunnel":
+				_check_tunnel(_view_of(map),kinds)
 			&"imperial.yangxin_hall":
 				_check("grand_chair" in kinds and "chest_stack" in kinds and kinds.count("writing_desk") == 2, "the 养心殿: the throne, the memorials, the 御案 and the camphor chest")
 			&"imperial.guard_camp":
@@ -135,6 +137,50 @@ func _check_garden(view: WorldVoxelView) -> void:
 	patrol._process(0.1)
 	_check(lamp!=null and not lamp.visible, "the lamp is put away in a fight")
 	patrol.free()
+
+
+func _check_tunnel(view: WorldVoxelView, kinds: Array[String]) -> void:
+	const Mouse = preload("res://presentation/voxel/props/voxel_field_mouse.gd")
+	var scene := view.geometry
+	for entrance: Array in [[&"imperial.well_bottom.up","Rungs"], [&"imperial.cellar_end.up","CappedSteps"]]:
+		var way: StringName = entrance[0]
+		var passage: WorldPassageArea2D = view.entrances[way]["passage"]
+		var origin := VoxelMapGeometry.point(view.map.to_local(passage.global_rect().get_center()))
+		var prop := scene.find_child(entrance[1],true,false) as Node3D
+		_check(prop != null and prop.position.is_equal_approx(origin), "the stairs are at their own 2D landing: %s" % way)
+	_check("broken_bucket" in kinds and kinds.count("fallen_bricks") == 2 and kinds.has("torn_cord"),
+		"the rotten bucket, both piles of broken bricks and the torn cord")
+	_check(scene.find_child("Wick",true,false) != null, "one of the candle ends is still alight")
+	var seep := scene.find_child("Seep",true,false) as Node3D
+	_check(seep != null, "water seeps through the brickwork")
+	if seep != null:
+		var drops := (seep.get_child(0) as MultiMeshInstance3D).multimesh
+		var least := drops.instance_count
+		var most := 0
+		for i: int in 120:
+			seep.call("_process", 0.05)
+			least = mini(least, drops.visible_instance_count)
+			most = maxi(most, drops.visible_instance_count)
+		_check(least > 0 and most > least, "the splash subsides, leaving the damp bricks")
+	var mouse := scene.find_child("FieldMouse",true,false) as Mouse
+	_check(mouse != null, "the rubble shelters a mouse")
+	if mouse != null:
+		var air := scene.ambience
+		var observer := air.observer
+		var now := air.clock
+		var site := air.to_local(mouse.to_global(mouse._forage))
+		air.observer = Vector2(site.x,site.z) * VoxelMapGeometry.UNIT
+		for i: int in 25:
+			air.clock += 0.06
+			mouse._process(0.06)
+		_check(not mouse._body.visible, "a footstep sends the mouse into the bricks")
+		air.observer = Vector2(1024,1024)
+		for i: int in 90:
+			air.clock += 0.06
+			mouse._process(0.06)
+		_check(mouse._body.visible and mouse._along == 1.0, "it forages again only once the way is clear")
+		air.observer = observer
+		air.clock = now
 
 
 func _check_sewing_room(view: WorldVoxelView, kinds: Array[String]) -> void:
