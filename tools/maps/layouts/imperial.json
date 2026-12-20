@@ -3554,7 +3554,9 @@
             "bricks fallen from the vault",
             {
               "look": {
-                "kind": "rock_pile"
+                "kind": "fallen_bricks",
+                "colors": ["645c58", "4d5358", "816c60", "655654"],
+                "moss": "53653a"
               }
             }
           ],
@@ -3570,7 +3572,10 @@
             0.8,
             {
               "look": {
-                "kind": "rock_pile"
+                "kind": "fallen_bricks",
+                "colors": ["85675e", "55545a", "997a6c", "725956"],
+                "mouse": [-138, 45],
+                "stubs": true
               }
             }
           ],
@@ -3587,7 +3592,10 @@
             "a rotten bucket in the mud",
             {
               "look": {
-                "kind": "crocks"
+                "kind": "broken_bucket",
+                "wood": "905937",
+                "iron": "52545a",
+                "rope": "c9a060"
               }
             }
           ]
