@@ -3,18 +3,30 @@ extends Node3D
 ## A boulder closing a cleft. Only the stone moves. The flanks, the worn
 ## sill and the chips stay on the furnishing's original footprint.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const CHIPS := 6
+const SETTLED := 1.8
 
 var service_id: StringName
 var _travel: float
 var _amount := 0.0
 var _open := false
 var _flags: Dictionary[String, int] = {}
+var _landmark: WorldLandmarkDefinition
+var _near := false
+var _age := SETTLED
+var _phase := 0.0
+var _grit: MultiMesh
+var _span: Vector3
+var _tone: Color
 
 
 ## slide_for names the room command offered once the way is open. Recheck
 ## on a change of room flags, without deriving another rule from the player.
 ## A map coming back into view takes its current pose immediately.
 func advance(map: WorldMapController, delta: float) -> void:
+	if _grit != null:
+		_stir(map, delta)
+		return
 	var gap := map.service(service_id) as ActService
 	if gap == null or map.session == null:
 		return
@@ -31,8 +43,6 @@ func advance(map: WorldMapController, delta: float) -> void:
 
 func build(s: Shapes, parent: Node3D, look: Dictionary, rock: Array, w: float, d: float, h: float) -> void:
 	name = "SlidingStone"
-	service_id = StringName(look["slide_for"])
-	_travel = w * 0.27
 	parent.add_child(self)
 	s.compact[self] = true
 	var rng := Shapes.spot_rng(parent.position)
@@ -40,8 +50,16 @@ func build(s: Shapes, parent: Node3D, look: Dictionary, rock: Array, w: float, d
 	for hex: String in rock:
 		stone.append(s.color(hex))
 	var moss := s.color(String(look.get("lichen_color", "77824a"))) if look.get("lichen", true) else Color.TRANSPARENT
-	var light := s.color(String(look.get("seam_color", "6bbaef")))
-	_cleft(s, parent, Vector3(w, h, d), light)
+	if look.has("stir_for"):
+		_landmark = GameContent.catalog().landmark(StringName(look["stir_for"]))
+		_span = Vector3(w, h, d)
+		_tone = stone[0]
+		_phase = rng.randf() * TAU
+		_loose_grit(parent)
+	else:
+		service_id = StringName(look["slide_for"])
+		_travel = w * 0.27
+		_cleft(s, parent, Vector3(w, h, d), s.color(String(look.get("seam_color", "6bbaef"))))
 	# An uneven cap of crumbling rock behind the cleft. The shoulders
 	# recede at different rates on the two sides of the opening.
 	_face(s, parent, rng, stone, moss, Vector3(0, 0, -0.37*d), Vector3(0.86*w, 0.88*h, 0.31*d))
@@ -53,6 +71,70 @@ func build(s: Shapes, parent: Node3D, look: Dictionary, rock: Array, w: float, d
 		var x := w * rng.randf_range(0.31, 0.47) * (-1 if i%2 == 0 else 1)
 		var at := Vector3(x, size*0.25, d*rng.randf_range(0.23, 0.50))
 		s.shard(parent, at, Vector3(1.1, 0.62, 0.92)*size, rock[i%rock.size()], i%2, rng.randf()*TAU)
+
+
+## A loose stone stirs once within reach of its landmark. It never signals
+## a successful push or opens a gap. The runtime alone handles that action.
+func _stir(map: WorldMapController, delta: float) -> void:
+	var near := delta > 0.0 and map.landmark_available(_landmark) and WorldMapSelection.distance_to_area(
+			map.landmark_areas[_landmark.landmark_id], map.player_body.global_position) <= WorldMapSelection.NEARBY_REACH
+	if near and not _near and _age >= SETTLED:
+		_age = 0.0
+		_phase += 2.4
+	_near = near
+	if _age >= SETTLED:
+		return
+	_age = _age + delta if delta > 0.0 else SETTLED
+	var tremor := sin(23.0 * _age) * exp(-5.4 * _age) if _age < 0.72 else 0.0
+	position.x = -0.032 * _span.x * tremor
+	rotation.z = 0.046 * tremor
+	# Small flakes break from the exposed ledge at different heights.
+	var count := 0
+	for i: int in CHIPS:
+		var seed_angle := _phase + 2.4 * i
+		var t := _age - 0.06 - i * 0.039
+		var ledge := Vector3(0.23 * cos(seed_angle), 0.43 + 0.13 * sin(seed_angle), 0.52) * _span
+		var impact := sqrt(ledge.y / 4.9)
+		var after := t - impact
+		if t <= 0.0 or after >= 0.72 or _age >= SETTLED:
+			continue
+		var drift := Vector3(0.46 * cos(seed_angle), 0, 0.29 + 0.18 * sin(seed_angle))
+		var at := ledge + drift * t
+		var spin := Basis(Vector3(1, 0, 1).normalized(), seed_angle + 9.0 * t)
+		if after < 0.28:
+			at.y = 0.036 + (ledge.y - 4.9 * t * t if after < 0.0 else 4.9 * after * (0.28 - after))
+			var size := Vector3(0.13, 0.071, 0.085) * (1.0 - smoothstep(0.18, 0.28, after))
+			_grit.set_instance_transform(count, Transform3D(spin.scaled_local(size), at))
+			_grit.set_instance_color(count, _tone.lightened(0.18 + 0.1 * cos(seed_angle)).srgb_to_linear())
+			count += 1
+		if after > 0.0:
+			at.y = 0.065 + 0.54 * after
+			var puff := Vector3(0.42, 0.24, 0.32) * (0.27 + after)
+			_grit.set_instance_transform(count, Transform3D(spin.scaled_local(puff), at))
+			_grit.set_instance_color(count, Color(_tone.lightened(0.51), 0.38 * (1.0 - after / 0.72)).srgb_to_linear())
+			count += 1
+	_grit.visible_instance_count = count
+
+
+## One shadowless batch in the stationary frame so falling grit never moves with the stone.
+func _loose_grit(parent: Node3D) -> void:
+	# Keep the translucent motes' material on their mesh. The stone's
+	# cut-away replaces material overrides with the opaque dither shader.
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var chip := BoxMesh.new()
+	chip.material = mat
+	_grit = MultiMesh.new()
+	_grit.transform_format = MultiMesh.TRANSFORM_3D
+	_grit.use_colors = true
+	_grit.mesh = chip
+	_grit.instance_count = 2 * CHIPS
+	_grit.visible_instance_count = 0
+	var motes := MultiMeshInstance3D.new()
+	motes.multimesh = _grit
+	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(motes)
 
 
 ## Rock rises in stepped columns. Clip its crown on several planes before

@@ -1611,6 +1611,10 @@ func _notice_post(w: float) -> void:
 	var tilt: float = float(data.get("tilt",0.0))
 	if tilt != 0.0:
 		root.rotation.z = tilt
+	if data.has("trigram"):
+		const TrigramPost = preload("res://presentation/voxel/props/voxel_trigram_post.gd")
+		TrigramPost.new(s, root).build(data, wood)
+		return
 	var worn: float = float(data.get("worn",0.0))
 	s.tilted_box(root,Vector3(0,0.75,0),Vector3(0.14,1.5,0.14),String(wood[0]),Vector3(0,0,0.04))
 	s.box(root,Vector3(0,1.42,0.04),Vector3(maxf(w,0.9),0.62,0.08),String(wood[2]))

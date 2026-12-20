@@ -770,10 +770,22 @@ func _ground_under_blocks(cells: Dictionary[Vector2i, String]) -> void:
 ## grid): a sea that runs on past the map's edge (番坊's coast). Its rects' cells that the
 ## landmass left bare become open water, and a landmass patch that is all water carries no slab,
 ## so the view looks out over the sea to the sky instead of a cut-away edge. The picture only.
+## A list of these entries gives separate shores their own water and reflections.
 func _open_sea(cells: Dictionary[Vector2i, String]) -> void:
-	var sea: Dictionary = water_config.get("open_sea", {})
-	if sea.is_empty():
+	if not water_config.has("open_sea"):
 		return
+	var sea: Variant = water_config["open_sea"]
+	var shores: Array = sea if sea is Array else [sea]
+	for shore: Dictionary in shores:
+		_extend_shore(cells, shore)
+	# A sea in a pit (the 海崖道's drop: cliffs `sink` with the sea at its foot) is open sea too.
+	var open: Array[String] = VoxelWater.KINDS.duplicate()
+	if cliffs != null:
+		for sunk: Variant in cliffs.sink.get("kinds",[]):
+			open.append(String(sunk))
+	landmass.drop_water(cells,open)
+
+func _extend_shore(cells: Dictionary[Vector2i, String], sea: Dictionary) -> void:
 	var kind: String = String(sea.get("kind","deep_water"))
 	for r: Array in sea.get("rects",[]):
 		# Snapped onto the 16 px grid, so every cell it makes is a real cell's centre.
@@ -782,12 +794,6 @@ func _open_sea(cells: Dictionary[Vector2i, String]) -> void:
 				var at := Vector2i(x+8,y+8)
 				if String(cells.get(at,"boundary")) == "boundary":
 					cells[at] = kind
-	# A sea in a pit (the 海崖道's drop: cliffs `sink` with the sea at its foot) is open sea too.
-	var open: Array[String] = VoxelWater.KINDS.duplicate()
-	if cliffs != null:
-		for sunk: Variant in cliffs.sink.get("kinds",[]):
-			open.append(String(sunk))
-	landmass.drop_water(cells,open)
 
 ## Ground kinds a way is surfaced with: where two meet, their seam wanders (`_fray_seams`).
 const SURFACES: Array[String] = ["town_ground","street","floor_yard","rock","path","riverbank","gravel"]

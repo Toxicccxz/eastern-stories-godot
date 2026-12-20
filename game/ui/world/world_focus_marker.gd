@@ -123,6 +123,11 @@ func _process(delta: float) -> void:
 	}
 	var avoid: Array[Rect2] = [_ui.card_rect(), player_rect(map)]
 	var voxel := map.get_node_or_null("MapView") as WorldVoxelView
+	# When the player rules out both lower positions, clear the writing
+	# on a tall sign even when the camera is close.
+	if voxel != null and voxel.layout.has("prompt_height"):
+		var top := map.screen_position(at, float(voxel.layout["prompt_height"]) * VoxelMapGeometry.UNIT)
+		spots[Place.ABOVE].y = minf(spots[Place.ABOVE].y, top.y - PROMPT_DROP - _prompt.size.y)
 	var act: Rect2 = voxel.performance_rect() if voxel != null else Rect2()
 	if act.has_area():
 		spots[Place.LEFT] = screen + Vector2(-CLEAR_RADIUS * scale.x - PROMPT_DROP - _prompt.size.x, _prompt.size.y * 0.55)
