@@ -9,6 +9,8 @@ enum Style { SCROLL, MERIDIAN, PLUM }
 
 const PLAQUE_SIZE := Vector2(150, 36)
 const SLIP_FONT_SIZE := 16
+const WRAPPED_SIZE := 14
+const SLIP_MARGIN := 34.0 # glyph and left inset 26, right inset 8
 const LABEL_FONT_SIZE := 17
 const GLYPH_RADIUS: float = 11.0
 ## A label beside a glyph: this far from the glyph's centre.
@@ -29,9 +31,12 @@ var clock: float = 0.0
 var folded: bool = false
 ## The label the button was sized for (setup()).
 var shown_label: String = ""
+## Height of the compact name when it needs the smaller, two-line setting.
+var _wrapped_height: float = 0.0
 
 
 func _init() -> void:
+	set_meta(ResponsivePanelLayout.OWN_MINIMUM, true)
 	flat = true
 	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -51,7 +56,10 @@ func setup(p_entry: MartialChart.Entry, p_style: Style, p_flip: bool, width: flo
 	tooltip_text = ""
 	shown_label = label_text()
 	if style == Style.SCROLL:
+		# A resize or a change to a denser layout can shrink a previously wide slip.
+		custom_minimum_size = Vector2.ZERO
 		size = Vector2(width, PLAQUE_SIZE.y)
+		_wrapped_height = _wrapped(width).y if width < _single_width() else 0.0
 	elif folded:
 		size = Vector2(16, 24)
 	else:
@@ -85,14 +93,44 @@ func label_text() -> String:
 
 
 func _label() -> String:
-	var shown: String = tr(entry.name) if entry.status != MartialChart.Status.SEALED else entry.name
+	var number: String = _number()
+	var space: String = " " if not number.is_empty() and entry.status != MartialChart.Status.SEALED else ""
+	return _name_text() + space + number
+
+
+func _name_text() -> String:
+	return tr(entry.name) if entry.status != MartialChart.Status.SEALED else entry.name
+
+
+func _number() -> String:
 	if entry.status == MartialChart.Status.SEALED and entry.maximum > 1:
-		return "%s×%d" % [shown, entry.maximum]
+		return "×%d" % entry.maximum
 	if entry.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] and entry.level > 0:
-		return "%s %d" % [shown, entry.level]
+		return str(entry.level)
 	if entry.kind == MartialChart.Kind.CAP:
-		return "%s %d" % [tr(entry.name), entry.maximum]
-	return shown
+		return str(entry.maximum)
+	return ""
+
+
+func _single_width() -> float:
+	return _font().get_string_size(_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + SLIP_MARGIN
+
+
+func _name_room(width: float) -> float:
+	var number: String = _number()
+	return width - SLIP_MARGIN - (_font().get_string_size(number, HORIZONTAL_ALIGNMENT_LEFT, -1, SLIP_FONT_SIZE).x + 4.0 if not number.is_empty() else 0.0)
+
+
+func _wrapped(width: float) -> Vector2:
+	return _font().get_multiline_string_size(_name_text(), HORIZONTAL_ALIGNMENT_LEFT, _name_room(width), WRAPPED_SIZE)
+
+
+func plaque_width(limit: float) -> float:
+	var single: float = _single_width()
+	if single <= limit:
+		return single
+	var wrapped: Vector2 = _wrapped(limit)
+	return limit if wrapped.y <= PLAQUE_SIZE.y - 4 and wrapped.x <= _name_room(limit) else single
 
 
 func _mapped() -> bool:
@@ -130,7 +168,8 @@ func _draw_plaque(hot: bool) -> void:
 	var learned: bool = entry.status == MartialChart.Status.LEARNED
 	if hot:
 		draw_rect(box, UiPalette.LACQUER)
-		draw_rect(box.grow(-3), Color("e6ad65"), false, 1)
+		# On a two-line slip keep the gold frame outside both lines.
+		draw_rect(box if _wrapped_height > size.y / 2 else box.grow(-3), Color("e6ad65"), false, 1)
 	elif not learned:
 		_dashed_rect(box.grow(-2), Color("ae8959"))
 	else:
@@ -142,17 +181,14 @@ func _draw_plaque(hot: bool) -> void:
 	var font: Font = _font()
 	var font_size: int = _font_size()
 	var baseline: float = (size.y + font.get_ascent(font_size) - font.get_descent(font_size)) / 2.0
-	var name_text: String = tr(entry.name) if entry.status != MartialChart.Status.SEALED else entry.name
-	var level_text: String = ""
-	if entry.status == MartialChart.Status.SEALED and entry.maximum > 1:
-		level_text = "×%d" % entry.maximum
-	if entry.kind in [MartialChart.Kind.BASIC, MartialChart.Kind.SPECIAL] and entry.level > 0:
-		level_text = str(entry.level)
-	elif entry.kind == MartialChart.Kind.CAP:
-		level_text = str(entry.maximum)
+	var level_text: String = _number()
 	var level_width: float = font.get_string_size(level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	_glyph_mark(Vector2(14, size.y / 2), hot)
-	draw_string(font, Vector2(26, baseline), name_text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 34 - level_width, font_size, _text_colour())
+	if _wrapped_height > 0:
+		var y: float = (size.y - _wrapped_height) / 2.0 + font.get_ascent(WRAPPED_SIZE) - 1
+		draw_multiline_string(font, Vector2(26, y), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, _name_room(size.x), WRAPPED_SIZE, 2, _text_colour())
+	else:
+		draw_string(font, Vector2(26, baseline), _name_text(), HORIZONTAL_ALIGNMENT_LEFT, size.x - SLIP_MARGIN - level_width, font_size, _text_colour())
 	if not level_text.is_empty():
 		draw_string(font, Vector2(size.x - 8 - level_width, baseline), level_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _text_colour())
 

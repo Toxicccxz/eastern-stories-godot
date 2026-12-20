@@ -50,8 +50,8 @@ var style: Style = Style.SCROLL
 var press_chose: bool = false
 ## The entry the pointer's press took the focus to, until its release.
 var _pointed: String = ""
-var row_height: float = ROW_HEIGHT
-var top: float = TOP
+var _dense: bool = false
+var _room := Vector2.ZERO
 var female: bool = false
 var chart: MartialChart
 var chosen_key: String = ""
@@ -94,14 +94,13 @@ func _init() -> void:
 	_rng.seed = 7
 
 
-## 谱's rows closer together (a short canvas).
-func set_dense(on: bool) -> void:
-	var wanted: float = DENSE_ROW_HEIGHT if on else ROW_HEIGHT
-	if is_equal_approx(wanted, row_height):
+## Wrap long names within the scroll's width. On short screens bring the rows closer too.
+func set_room(room: Vector2, dense: bool) -> void:
+	if _dense == dense and _room.is_equal_approx(room):
 		return
-	row_height = wanted
-	top = DENSE_TOP if on else TOP
-	if chart != null and not nodes.is_empty():
+	_dense = dense
+	_room = room
+	if style == Style.SCROLL and chart != null and not nodes.is_empty():
 		_place(false)
 
 
@@ -403,20 +402,32 @@ func _place_scroll() -> void:
 	var x: float = PAD
 	var rows: int = 0
 	for column: MartialChart.Column in chart.columns:
-		# Four common uses fit at 720p. Long translations can grow their own column.
-		var span: float = maxf(COLUMN_WIDTH, _font().get_string_size(tr(column.title), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 36)
+		rows = maxi(rows, column.entries.size())
+	var row_height: float = ROW_HEIGHT
+	var top: float = TOP
+	# Give four common uses a column each. Extra uses still scroll, as does a name too
+	# long for even two lines. Keep their levels and the column titles whole.
+	var gap: float = 8.0 if _dense else 12.0
+	var limit: float = INF
+	if _room.x >= COLUMN_WIDTH * 4 + 2 * PAD:
+		limit = floorf((_room.x - 2 * PAD) / clampi(chart.columns.size(), 1, 4))
+	if _dense:
+		# 下一步 can take a second line. Give up space between the slips, never their hit areas.
+		row_height = clampf(floorf((_room.y - DENSE_TOP - PAD) / maxi(1, rows)), MartialChartNode.PLAQUE_SIZE.y, DENSE_ROW_HEIGHT)
+		top = clampf(_room.y - PAD - rows * row_height, 32.0, DENSE_TOP)
+	for column: MartialChart.Column in chart.columns:
+		var title: float = _font().get_string_size(tr(column.title), HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
+		var span: float = maxf(COLUMN_WIDTH, title + (22 if is_finite(limit) else 36))
 		for item: MartialChart.Entry in column.entries:
-			var label: String = nodes[item.key].label_text()
-			var text_width: float = _font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, MartialChartNode.SLIP_FONT_SIZE).x
-			span = maxf(span, text_width + 46 + mini(_depth[item.key], 2) * INDENT)
-		_titles.append({"text": column.title, "at": Vector2(x, 26 - (TOP - top)), "span": span})
+			var space: float = gap + mini(_depth[item.key], 2) * INDENT
+			span = maxf(span, nodes[item.key].plaque_width(limit - space) + space)
+		_titles.append({"text": column.title, "at": Vector2(x, minf(30, top - 7)), "span": span})
 		for row: int in column.entries.size():
 			var item: MartialChart.Entry = column.entries[row]
 			var depth: int = mini(_depth[item.key], 2)
-			var width: float = span - 12 - depth * INDENT
+			var width: float = span - gap - depth * INDENT
 			_put(item.key, Vector2(x + depth * INDENT + 14, top + row * row_height + MartialChartNode.PLAQUE_SIZE.y / 2), false, false, width)
 		x += span
-		rows = maxi(rows, column.entries.size())
 	_set_canvas(Vector2(x + PAD, top + rows * row_height + PAD))
 
 
@@ -873,13 +884,14 @@ func _draw_scroll_back() -> void:
 	var px: int = GameTheme.BODY_SIZE
 	for title: Dictionary in _titles:
 		var x: float = title.at.x
+		var y: float = title.at.y
 		var end: float = x + title.span - 18
 		var word: String = tr(title.text)
 		var after: float = x + font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 12
-		draw_string(font, Vector2(x + 2, 30), word, HORIZONTAL_ALIGNMENT_LEFT, end - x, px, UiPalette.INK)
+		draw_string(font, Vector2(x + 2, y), word, HORIZONTAL_ALIGNMENT_LEFT, end - x, px, UiPalette.INK)
 		if after < end:
-			draw_line(Vector2(after, 20), Vector2(end, 20), Color("b49261"))
-			draw_rect(Rect2(end - 3, 17, 6, 6), UiPalette.LACQUER)
+			draw_line(Vector2(after, y - 10), Vector2(end, y - 10), Color("b49261"))
+			draw_rect(Rect2(end - 3, y - 13, 6, 6), UiPalette.LACQUER)
 
 
 ## The two square cells have the same pose. Keep the channels still on the body, with

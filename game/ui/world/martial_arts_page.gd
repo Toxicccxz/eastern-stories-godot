@@ -114,7 +114,9 @@ var respirate_run_button: Button
 ## DECISIONS「数值用到才出现」: the 冥思 and 修行 sections, there once 法力 and 灵力 are.
 var meditate_rows: Array[Control] = []
 var respirate_rows: Array[Control] = []
-var study_title: Label
+var _study_head := HBoxContainer.new()
+## The book's last answer belongs by 研读, even while the sheet is closed.
+var _study_lines: Array[ColoredLine] = []
 var study_row: HFlowContainer
 var feedback: Label
 ## The continuous 练习 / 打坐 / 冥思 / 修行 under way, under the row that started it.
@@ -252,6 +254,8 @@ func _init() -> void:
 	# DECISIONS「手柄焦点区」: past the picture's top the looks, past its right the card, under it 研读.
 	chart_view.focus_exits = {SIDE_TOP: _pressed_look, SIDE_RIGHT: _tree_right, SIDE_BOTTOM: _tree_under}
 	chart_scroll.add_child(chart_view)
+	# Recompute after the scroll has finished sorting its children and measuring its bars.
+	chart_scroll.resized.connect(_size_chart, CONNECT_DEFERRED)
 	_brief_rule = Scroll.divider(9)
 	_tree_rows.add_child(_brief_rule)
 	brief = HBoxContainer.new()
@@ -314,6 +318,8 @@ func _init() -> void:
 	back_button.hide()
 	_into = head
 	card_kind = _label("Kind")
+	# Leave the whole kind and its seal beside 返回 before sharing out the remaining width.
+	card_kind.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	card_kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Scroll.kind_label(card_kind)
 	_into = _card_info
@@ -364,10 +370,16 @@ func _init() -> void:
 	rest_button = _button(_card_acts, "Rest", RestLines.BUTTON)
 	rest_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rest_button.pressed.connect(_rest)
-	_into = self
-	study_title = _label("StudyTitle")
+	_study_head.name = "StudyHead"
+	_study_head.add_theme_constant_override("separation", 16)
+	add_child(_study_head)
+	var study_title := Label.new()
+	study_title.name = "StudyTitle"
+	study_title.set_meta(ResponsivePanelLayout.KEEPS_WIDTH, true)
 	study_title.text = "研读"
 	study_title.theme_type_variation = &"HeadingLabel"
+	_study_head.add_child(study_title)
+	_into = self
 	study_row = HFlowContainer.new()
 	study_row.name = "Study"
 	study_row.add_theme_constant_override("h_separation", 8)
@@ -651,8 +663,7 @@ func refresh() -> void:
 	var refused: String = _session.rest_refusal()
 	rest_button.disabled = running or not refused.is_empty()
 	rest_button.tooltip_text = _session.rest_hint() if refused.is_empty() else refused
-	feedback.text = "\n".join(ColoredLine.texts(_last_lines if _last_lines != null else arts.last_lines))
-	feedback.visible = not feedback.text.is_empty()
+	_show_feedback(_last_lines if _last_lines != null else arts.last_lines)
 	var before: Vector2 = chart_view.canvas()
 	for style: int in look_buttons.size():
 		look_buttons[style].set_pressed_no_signal(style == MartialChartPreference.style)
@@ -667,9 +678,26 @@ func refresh() -> void:
 	_celebrate_rises()
 
 
+## Keep a single copy of the latest result beside its controls. A book has no chart entry.
+func _show_feedback(lines: Array[ColoredLine]) -> void:
+	var study: bool = _study_head.visible and is_same(lines, _study_lines)
+	var home: Container = _study_head if study else _card_acts
+	if feedback.get_parent() != home:
+		feedback.reparent(home, false)
+		feedback.size_flags_horizontal = Control.SIZE_EXPAND_FILL if study else Control.SIZE_FILL
+		feedback.add_theme_color_override("font_color", UiPalette.LIGHT_TEXT if study else Scroll.PEN)
+		if not study:
+			home.move_child(feedback, rest_button.get_index())
+	feedback.text = "\n".join(ColoredLine.texts(lines))
+	feedback.visible = not feedback.text.is_empty()
+
+
 ## The player picks another look for the 武学谱: kept with the settings (the shell, when there is one).
 func _switch_look(style: int) -> void:
 	if style == MartialChartPreference.style or not MartialChartPreference.is_valid(style):
+		return
+	if not close_sheet():
+		look_buttons[MartialChartPreference.style].set_pressed_no_signal(true)
 		return
 	MartialChartPreference.style = style
 	var host: Node = get_tree().get_first_node_in_group(GameMenu.HOST_GROUP) if is_inside_tree() else null
@@ -877,7 +905,7 @@ func _on_entry_pressed(key: String) -> void:
 
 # --- 小屏: the tree, or the chosen entry's sheet -------------------------------------------------
 
-## The menu's canvas is short (GameMenu._reflow()): one thing at a time.
+## On short or narrow canvases (GameMenu._reflow()) the chart and its sheet take turns.
 func set_compact(on: bool) -> void:
 	if on == _compact:
 		return
@@ -951,7 +979,7 @@ func _lay_out() -> void:
 	_looks_title.visible = not _compact
 	_looks_rule.visible = not _compact
 	chart_scroll.custom_minimum_size.y = COMPACT_CHART_HEIGHT if _compact else CHART_HEIGHT
-	chart_view.set_dense(_compact)
+	_size_chart()
 	# The paper's own margin over and under the tree.
 	var paper: StyleBox = _tree_well.get_theme_stylebox("panel")
 	paper.content_margin_top = 8 if _compact else 14
@@ -968,8 +996,15 @@ func _lay_out() -> void:
 		card_summary.get_parent().remove_child(card_summary)
 		home.add_child(card_summary)
 		if home == _card_acts:
-			home.move_child(card_summary, feedback.get_index())
+			home.move_child(card_summary, feedback.get_index() if feedback.get_parent() == home else rest_button.get_index())
 	_queue_wire()
+
+
+func _size_chart() -> void:
+	# Keep room for a vertical scrollbar even before the rows have been placed.
+	var room: Vector2 = chart_scroll.size
+	room.x -= chart_scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	chart_view.set_room(room, _compact)
 
 
 ## ← and ↑ past the card: its entry on the tree. From the sheet the tree is under it: stay.
@@ -1312,7 +1347,8 @@ func _point_the_way() -> void:
 		return
 	MapAtlas.point_to(_session.player_runtime().state, _guide[0], _guide[1])
 	# TRANSLATORS: the 武学谱 after 指路: {who} the teacher the marker in the world now leads to.
-	_last_lines = [ColoredLine.new(tr("已指路：去找{who}。").format({"who": tr(_guide[2])}))]
+	var directions: Array[ColoredLine] = [ColoredLine.new(tr("已指路：去找{who}。").format({"who": tr(_guide[2])}))]
+	_last_lines = directions
 	refresh()
 
 
@@ -1413,7 +1449,7 @@ func _rebuild(placed: Dictionary[String, PackedStringArray], books: Array[Player
 		var action: String = "study:%s" % book.item_instance_id
 		buttons[action] = _button(study_row, action.replace(":", "_"), "")
 		buttons[action].pressed.connect(_act.bind(action))
-	study_title.visible = not books.is_empty()
+	_study_head.visible = not books.is_empty()
 	study_row.visible = not books.is_empty()
 	# New buttons get the frame's touch-sized targets too.
 	if _session != null and _session.shared_ui() != null and is_visible_in_tree():
@@ -1496,7 +1532,8 @@ func _act(action: String) -> void:
 		"self_learn":
 			arts.self_learn(StringName(subject))
 		"study":
-			arts.study(StringName(subject))
+			if arts.study(StringName(subject)) != null:
+				_study_lines = arts.last_lines
 	refresh()
 	_refocus(action)
 
@@ -1547,7 +1584,7 @@ func show_drift(names: Array[String], lines: Array[ColoredLine]) -> void:
 	card_actions.hide()
 	guide_button.hide()
 	rest_button.hide()
-	study_title.hide()
+	_study_head.hide()
 	study_row.hide()
 	feedback.hide()
 	drift_panel.show_names(names, lines)
@@ -1564,8 +1601,8 @@ func end_drift() -> void:
 	_place_lines(false)
 	_tree_rows.show()
 	card_actions.show()
-	study_title.visible = study_row.get_child_count() > 0
-	study_row.visible = study_title.visible
+	_study_head.visible = study_row.get_child_count() > 0
+	study_row.visible = _study_head.visible
 	if is_visible_in_tree():
 		refresh()
 		_refocus("conjure:drift_sense")

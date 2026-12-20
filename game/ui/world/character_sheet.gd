@@ -504,12 +504,22 @@ func _asked() -> Vector3:
 		_wells[4].get_combined_minimum_size().y)
 
 
+## Give the wide page room for 天赋 at full type. The leaves can be equal, or 天赋
+## can take space from 修为 down to RIGHT_LEAST. Narrow the scroll first, then
+## stack (zero here) if even the narrowest scroll would crowd the names.
+func _wide_scroll(nature: float) -> float:
+	var room: float = size.x - 2.0 * GAP - nature - minf(nature, RIGHT_LEAST)
+	if size.x < COMPACT_WIDTH or room < HUNG_LEAST:
+		return 0.0
+	return clampf(floorf(size.x * HUNG_SHARE), HUNG_LEAST, minf(room, HUNG_MOST))
+
+
 func _get_minimum_size() -> Vector2:
 	if _plate == null or _wells.size() < 5:
 		return Vector2.ZERO
 	var asked: Vector3 = _asked()
 	var band: float = _plate.get_combined_minimum_size().y + 2 * NAME_INSET.y
-	if size.x > 0.0 and size.x < COMPACT_WIDTH:
+	if size.x > 0.0 and is_zero_approx(_wide_scroll(_nature_asks())):
 		var beside: float = _wells[0].get_combined_minimum_size().y + GAP + _wells[1].get_combined_minimum_size().y
 		return Vector2(0, maxf(band + HUNG_HIGH, beside) + GAP + asked.y + GAP + asked.z)
 	return Vector2(0, maxf(band + HUNG_HIGH, asked.x + asked.y + asked.z + GAP * 2.0))
@@ -521,8 +531,11 @@ func _arrange() -> void:
 	var wide: float = size.x
 	var high: float = size.y
 	var asked: Vector3 = _asked()
-	var compact: bool = wide < COMPACT_WIDTH
-	var hung: float = floorf(wide * HUNG_SHARE_COMPACT) if compact else clampf(floorf(wide * HUNG_SHARE), HUNG_LEAST, HUNG_MOST)
+	var nature: float = _nature_asks()
+	var hung: float = _wide_scroll(nature)
+	var compact: bool = is_zero_approx(hung)
+	if compact:
+		hung = floorf(wide * HUNG_SHARE_COMPACT)
 	var name_room := hung - NAME_INSET.x * 2
 	_fit_name(name_room)
 	var band: float = _plate.get_combined_minimum_size().y + NAME_INSET.y * 2
@@ -538,7 +551,7 @@ func _arrange() -> void:
 		# 天赋 takes what its longest names ask beside the star (a long language: never a
 		# smaller face), from 装备, which holds a few names and its 负重.
 		var half: float = floorf((wide - GAP) * 0.5)
-		half = clampf(_nature_asks(), half, maxf(half, wide - GAP - GEAR_LEAST))
+		half = clampf(nature, half, maxf(half, wide - GAP - GEAR_LEAST))
 		_gear_grid.columns = 2 if wide - half - GAP >= GEAR_TWO_COLUMNS else 1
 		_rest(2, Rect2(0, top + GAP, half, asked.y))
 		_rest(3, Rect2(half + GAP, top + GAP, wide - half - GAP, asked.y))
@@ -551,8 +564,7 @@ func _arrange() -> void:
 		var x: float = hung + GAP
 		# The left leaf is as wide as 天赋's names ask where that is more than half (the book
 		# has one spine: 精气神 over it goes with it).
-		var column: float = floorf((wide - x - GAP) * 0.5)
-		column = clampf(_nature_asks(), column, maxf(column, wide - x - GAP - RIGHT_LEAST))
+		var column: float = maxf(nature, floorf((wide - x - GAP) * 0.5))
 		var room: float = high - asked.z - GAP * 2.0
 		var first: float = floorf(room * 0.5)
 		if asked.x > first:
@@ -595,7 +607,7 @@ func _draw() -> void:
 	var road: Rect2 = _rests[_wells[4]]
 	var spine := gifts.end.x + GAP * 0.5
 	var foot := road.position.y - GAP * 0.5
-	if size.x < COMPACT_WIDTH:
+	if is_zero_approx(gifts.position.x):
 		Folio.paper(self, body.merge(progress), 0, body.end.y + GAP * 0.5, 0)
 		Folio.paper(self, gifts.merge(road), spine, 0, foot)
 	else:

@@ -168,20 +168,31 @@ func _test_self_learn_and_study() -> void:
 	_hud.dismiss_current_panel()
 	_add_item(&"test:old_book", &"es2:obj/old_book") # TEST-ONLY: the scavenger's book
 	_hud.open_martial_arts()
+	var compact: bool = _page.compact()
+	_page.set_compact(true)
 	_check(_page.study_row.visible and _page.buttons["study:test:old_book"].text == "研读旧书", "研读旧书 offered")
 	_page.buttons["study:test:old_book"].pressed.emit()
 	_check(_last() == ["你是个文盲，先学学读书识字吧。"], "study.c needs literate")
+	_check(not _page.card.visible and _page.feedback.is_visible_in_tree() and _page.feedback.text == _last().back(), "studying from the tree shows why the book could not be read")
 	_hud.dismiss_current_panel()
 	_check(_learn_to(&"literate", 1), "读书识字 from 柳淳风")
 	_hud.open_martial_arts()
+	_page.set_compact(true)
 	_state.skills.set_raw_level(&"force", 9) # TEST-ONLY: just below the book's 10
 	var sen: int = _state.spirit.current
 	var spent: int = _state.progression.potential_spent
 	_page.buttons["study:test:old_book"].pressed.emit()
 	_check(_last().back() == "你研读有关基本内功的技巧，似乎有点心得。" and _state.spirit.current < sen and _state.progression.potential_spent == spent, "study.c spends sen, not potential: " + str(_last()))
+	_check(not _page.card.visible and _page.feedback.is_visible_in_tree() and _page.feedback.text.contains(_last().back()), "the book's result shows when the card is hidden")
 	_state.skills.set_raw_level(&"force", 11)
+	_page.set_compact(false)
 	_page.buttons["study:test:old_book"].pressed.emit()
 	_check(_last() == ["你研读了一会儿，但是发现上面所说的对你而言都太浅了，没有学到任何东西。"], "the book teaches to 10")
+	_check(_page.feedback.is_visible_in_tree() and _page.feedback.text == _last().back(), "wide: the latest refusal is by the book")
+	_page._choose("skill:fonxanforce")
+	_page.buttons["practice:force"].pressed.emit()
+	_check(_page.card.is_ancestor_of(_page.feedback) and _page.feedback.is_visible_in_tree() and _page.feedback.text == _last().back(), "wide: the next practice result is back on the card")
+	_page.set_compact(compact)
 	_state.skills.set_raw_level(&"force", 5)
 	_hud.dismiss_current_panel()
 
