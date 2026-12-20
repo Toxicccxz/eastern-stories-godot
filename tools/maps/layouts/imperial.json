@@ -3392,8 +3392,12 @@
             "the embroidery frame with its faded peony",
             {
               "look": {
-                "kind": "writing_desk",
-                "wood": "6a5240"
+                "kind": "embroidery_frame",
+                "wood": "7d4735",
+                "cloth": "e8cf9d",
+                "silk": "b55359",
+                "lamp": "ffb35d",
+                "occludes": true
               }
             }
           ],
@@ -3410,8 +3414,9 @@
             "her narrow bed",
             {
               "look": {
-                "kind": "bedding",
-                "cloth": "8a7a6a"
+                "kind": "bed",
+                "rotation": -90,
+                "quilt": "517777"
               }
             }
           ]
