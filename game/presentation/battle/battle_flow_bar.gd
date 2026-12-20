@@ -16,6 +16,7 @@ var shown: bool = false
 ## Lent: what the stop is about, for the strip's sentence ("" for the plain hints, which the
 ## stamp's own word and the button beside the moves already say).
 var strip_note: String = ""
+var strip_art: String = ""
 ## Whether the turn order has room by the bar's own measure. Lent, the strip row has the last
 ## word (`allow_order`): its sentence comes first.
 var order_wanted: bool = false
@@ -357,6 +358,7 @@ func _fit_reason() -> void:
 
 
 func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: Callable, width: float, compact: bool) -> void:
+	strip_art = ""
 	shown = flow.available and p.completion_outcome < 0
 	visible = shown and _host == null
 	if not shown:
@@ -435,6 +437,14 @@ func present(p: BattlePresentationProjection, flow: CombatBattleFlow, portrait: 
 				about = true
 			&"takeover":
 				stamp = tr("接管")
+		if not flow.manual and not flow.reminder.is_empty():
+			var art: String = BattleActionPresentationCatalog.art_name(flow.reminder)
+			var ready: String = tr("{art}可用").format({"art": art})
+			if not about:
+				stamp = tr("绝学")
+				strip_art = art
+			note = note + " · " + ready if about else ready
+			about = true
 		if flow.manual and flow.reason in [&"choose", &"opening", &"takeover", &""]:
 			note = tr("逐拍手动")
 	strip_note = note if about else ""

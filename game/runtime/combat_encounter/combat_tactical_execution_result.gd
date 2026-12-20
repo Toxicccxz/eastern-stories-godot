@@ -6,6 +6,7 @@ enum Outcome { UNSUPPORTED, APPLIED, FAILED, DISENGAGED }
 
 var _outcome: int
 var _effect_id: StringName
+var interrupt_target: StringName
 var _lines: Array[ColoredLine] = []
 var _special: SpecialReport
 var _joiners: Array[StringName] = []

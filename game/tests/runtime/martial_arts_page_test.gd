@@ -120,7 +120,14 @@ func _test_sword_route(tree: SceneTree) -> void:
 	_check(_visit(&"snow.schoolhall", &"snow.schoolhall.master.1") == map, "back in the hall")
 	await tree.physics_frame
 	_check(_learn_to(&"sword", 2) and _learn_to(&"fonxansword", 1), "基本剑法 and 封山剑法 learnt with the 竹剑")
+	_state.marks["学了听雨"] = 1 # TEST-ONLY
 	_hud.open_martial_arts()
+	_page._choose("perform:fonxansword:rainpress")
+	_check(_page.reminder_button.visible and _page.reminder_button.button_pressed, "听雨 has a reminder by default")
+	_page.reminder_button.button_pressed = false
+	_check(CombatArtReminder.muted.has(&"rainpress"), "the card mutes its own move")
+	_page.reminder_button.button_pressed = true
+	_state.marks.erase("学了听雨")
 	_check(_page.buttons.has("enable:sword:fonxansword") and _page.buttons.has("enable:force:fonxanforce") == false, "激发封山剑法 for sword")
 	_page.buttons["enable:sword:fonxansword"].grab_focus()
 	_page.buttons["enable:sword:fonxansword"].pressed.emit()

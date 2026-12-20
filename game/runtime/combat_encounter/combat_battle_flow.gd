@@ -38,6 +38,8 @@ var _before_draw: bool = false
 var _target: StringName
 var _low: int = 0
 var _earned_round: int = -1
+var _reminded_round: int = -1
+var reminder: StringName
 var _seen: Dictionary[StringName, CombatNpcBeatPlan.Entry] = {}
 var _announced: Dictionary[StringName, String] = {}
 var _open: Array[StringName] = []
@@ -56,6 +58,8 @@ func clear() -> void:
 	_target = &""
 	_low = 0
 	_earned_round = -1
+	_reminded_round = -1
+	reminder = &""
 	_seen.clear()
 	_announced.clear()
 	_open.clear()
@@ -64,6 +68,7 @@ func clear() -> void:
 
 
 func _stop(why: StringName, actor: StringName = &"") -> void:
+	reminder = &""
 	reason = why
 	actor_id = actor
 	victim_id = &""
@@ -103,6 +108,7 @@ func ordered(automatic: bool = false) -> void:
 	started = true
 	waiting = false
 	_checked = false
+	reminder = &""
 	if not automatic:
 		_stop(&"")
 
@@ -257,6 +263,19 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 		_stop(&"takeover")
 	elif not running and reason.is_empty():
 		_stop(&"choose" if started else &"opening")
+
+	# An existing stop (especially a danger) carries the name on the same line.
+	# Only the start of a round, never the hand after a free order or a takeover.
+	if manual or not opening.is_empty() or not beats.spent.is_empty() or (not _before_draw and _reminded_round == scheduler.rounds_completed()):
+		return
+	var threat: bool = not _target.is_empty() and (not scheduler.pending_special_label(_target).is_empty()
+		or _known_tag(scheduler, read, _target) == CombatMoveTags.HEAVY)
+	var ready: StringName = CombatArtReminder.available(scheduler, read, player, _target, threat)
+	if not ready.is_empty():
+		_reminded_round = scheduler.rounds_completed()
+		if running or reason in [&"", &"choose"]:
+			_stop(&"art")
+		reminder = ready
 
 
 ## 师娘线修补二 甲: the order 连战 gives in the busy a perform of the player's own left (its action

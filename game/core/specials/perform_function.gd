@@ -54,6 +54,9 @@ var holds_till_blow: bool = false
 ## (「解缆」: the stance is taken with the move, not instead of one); its inner force and the
 ## performs' shared cooldown are what it costs.
 var costs_no_hand: bool = false
+## A start-of-round reminder reads the original file's cost even for a renamed move.
+var reminder_skill: StringName
+var reminder_rule: StringName
 ## A lesson carried over to a weapon taught by the wielder's current family.
 var cross_weapon_art: StringName = &""
 var answers_heavy_miss: bool = false

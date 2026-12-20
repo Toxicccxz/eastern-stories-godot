@@ -109,6 +109,7 @@ static func _took_effect(result: ExertResult, context: ExertContext) -> void:
 	result.lines = context.lines
 	result.fainted = context.fainted
 	result.killers = context.killers
+	result.interrupt_target = context.interrupt_target
 
 
 static func _improve(

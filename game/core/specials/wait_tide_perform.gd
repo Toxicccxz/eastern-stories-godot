@@ -25,6 +25,8 @@ const EDGE: String = "edge"
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = &"wait_tide"
 	label = "「待潮」"
 	number_keys = [FORCE, EDGE]

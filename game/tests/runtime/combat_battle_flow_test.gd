@@ -41,6 +41,8 @@ func run_all(_tree: SceneTree) -> Dictionary[String, Variant]:
 	_dangers()
 	_schools()
 	_earned_perform()
+	_reminders()
+	_threat_reminders()
 	_holds()
 	_strategies()
 	BattlePace.manual_turns = turns
@@ -254,6 +256,64 @@ func _earned_perform() -> void:
 	_check(beats.remaining == 1 and f.scheduler.unaffordable_action_reason(Spread.KEY, f.bindings).is_empty() and spread._order(f), "展翼 can be ordered at the stop")
 
 
+func _reminders() -> void:
+	var tide := Tide.new()
+	var f: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	tide._advance(f)
+	var fight := Fight.new().use(f)
+	var state: CharacterState = f.bindings[0].state
+	var flow := CombatBattleFlow.new().update(fight)
+	_check(flow.reminder == Tide.ACTION and not flow.running, "待潮 at the very first choice")
+	flow.resume()
+	flow.ordered(true)
+	flow.update(fight)
+	_check(flow.running and flow.reminder.is_empty() and f.scheduler.player_tactics().events().is_empty(), "continue passes it up without spending or stopping twice")
+	CombatArtReminder.set_enabled(Tide.PERFORM, false)
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty() and not CombatArtReminder.muted.has(Tide.MOON), "mute only the selected move")
+	CombatArtReminder.set_enabled(Tide.PERFORM, true)
+	f.scheduler.player_tactics()._cooldowns[Tide.ACTION] = 1
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "no reminder during cooldown")
+	f.scheduler.player_tactics()._cooldowns.clear()
+	state.recovery.inner_force.current = 9
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "no reminder below the cost")
+	state.recovery.inner_force.current = 10
+	_check(CombatBattleFlow.new().update(fight).reminder == Tide.ACTION, "exact cost")
+	state.marks.erase(Tide.MARK)
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "never reveal an untaught move")
+	_check(not CombatArtReminder.supports(&"retract") and not CombatArtReminder.supports(&"silent_sense"), "responses keep their own stops")
+
+
+func _threat_reminders() -> void:
+	var tide := Tide.new()
+	var f: Fixtures.SchedulerFixture = tide._fixture(Tide._zeros())
+	f.encounter._trigger._requested_mode = CombatEncounterMode.Value.LETHAL # TEST-ONLY
+	var registry: CombatTacticalActionRegistry = f.scheduler.player_tactics()._registry
+	registry.register_policy(CombatExertTacticalPolicy.new(&"focused_roar"))
+	var spell := CombatCastTacticalPolicy.new(&"afterimage")
+	registry.register_policy(spell)
+	var state: CharacterState = f.bindings[0].state
+	state.marks.erase(Tide.MARK)
+	state.skills.set_raw_level(&"celestial", 40)
+	state.skills.map_skill(&"force", &"celestial")
+	state.marks["学了束啸"] = 1
+	tide._advance(f)
+	var fight := Fight.new().use(f)
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "a quiet opening does not invite a roar")
+	f.scheduler._pending_labels[ENEMY] = "虎啸"
+	var flow := CombatBattleFlow.new().update(fight)
+	_check(flow.reason == &"special" and flow.reminder == &"exert.focused_roar", "the warning names the response without losing the threat")
+	state.recovery.inner_force.current = 59
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "a roar needs the full cost even if blocked")
+	state.skills.set_raw_level(&"magic-array", 45)
+	state.skills.map_skill(&"spells", &"magic-array")
+	state.marks["学了留形"] = 1
+	state.recovery.mana = CharacterInternalResourceState.new(200, 100)
+	state.spirit = CharacterResourceState.new(100, 100, 100)
+	_check(CombatBattleFlow.new().update(fight).reminder == &"cast.afterimage", "an affordable image")
+	spell._no_magic = func(_id: StringName) -> bool: return true
+	_check(CombatBattleFlow.new().update(fight).reminder.is_empty(), "no spell suggestion in a no-magic room")
+
+
 ## 师娘线修补二 乙 (DECISIONS「师娘线修补二 · 乙」): for a 蓄 school (鬼笠刀法) 连战 holds the blade in
 ## a round no held hand came to — once, never a perform — and stops (蓄满) the round one comes; that
 ## round it holds nothing and picks moves only on 继续. 蓄势 off, or another school, it never holds.
@@ -296,7 +356,9 @@ func _holds() -> void:
 	while f.scheduler.round_running() and steps < 6:
 		tide._advance(f, 1.0)
 		steps += 1
-	_check(flow.update(fight).running and flow.reason.is_empty() and flow.next_hold(fight), "the round after has no held hand: 连战 holds again, without a stop")
+	_check(not flow.update(fight).running and flow.reason == &"art" and flow.reminder == Tide.ACTION, "ask before 连战 holds the blade in a new round")
+	flow.resume()
+	_check(flow.next_hold(fight), "continue holds again, without spending force")
 	# 蓄势 off: as before, a move.
 	flow.holds = false
 	_check(not flow.next_hold(fight) and not flow.next_move(fight).is_empty(), "蓄势 off: no hold, a move")

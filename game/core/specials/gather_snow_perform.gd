@@ -10,6 +10,8 @@ const OPEN_PERCENT: String = "open_percent"
 
 
 func _init() -> void:
+	reminder_skill = SKILL
+	reminder_rule = NUMBERS
 	id = NUMBERS
 	label = "「收雪」"
 	number_keys = [FORCE, OPEN_PERCENT]

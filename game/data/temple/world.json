@@ -233,7 +233,7 @@
 							{"say": "再往井里看一眼。", "outfit": "well"}
 						]
 					},
-					{"mark": "学了收眼诀", "phase": ["night", "midnight"], "sees_ghosts": true, "steps": [{"line": "眼还开着。再施一次「阴阳眼」收术，趁夜探井。\n"}]},
+					{"mark": "学了收眼诀", "phase": ["night", "midnight"], "sees_ghosts": true, "steps": [{"line": "眼还开着。在武学页选「收眼」，趁夜探井。\n"}]},
 					{
 						"mark": "学了收眼诀",
 						"when": {"all": [{"cond": "maoshan.bell"}, {"not": {"phase": ["night", "midnight"]}}]},

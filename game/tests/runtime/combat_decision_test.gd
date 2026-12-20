@@ -27,6 +27,7 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 	_test_telegraph_and_stance()
 	_test_guard_stance()
 	_test_cooldown()
+	_test_interruption()
 	_test_classic_is_auto()
 	await _test_special_telegraph(tree)
 	await _test_stance_from_panel(tree)
@@ -246,6 +247,24 @@ func _test_stance_from_panel(tree: SceneTree) -> void:
 	_check(BattlePace.stance == CombatStance.Value.ATTACK and player.state.attributes.force_factor == limit / 2, "攻 from the panel: 加力 back to half the limit")
 	session.free()
 	await tree.process_frame
+
+
+func _test_interruption() -> void:
+	var f: Fixtures.SchedulerFixture = _fixture()
+	var scheduler: CombatEncounterScheduler = f.scheduler
+	scheduler.configure_npc_chat(CombatNpcChat.new(Callable()))
+	scheduler.configure_beats(preload("res://tests/runtime/combat_beats_test.gd")._modern())
+	scheduler._interrupt_telegraph(ENEMY, f.bindings, f.random, f.effects)
+	_check(not scheduler._interrupted.has(ENEMY) and scheduler._npc_pending_costs.is_empty(), "no interruption banked against a later announcement")
+	scheduler._pending_labels[ENEMY] = "虎啸"
+	scheduler._pending_specials[ENEMY] = NpcSpecialAction.new(NpcSpecialAction.Kind.EXERT, &"force", &"roar")
+	scheduler._interrupt_telegraph(PLAYER, f.bindings, f.random, f.effects)
+	_check(not scheduler._interrupted.has(ENEMY), "only the struck target")
+	scheduler._interrupt_telegraph(ENEMY, f.bindings, f.random, f.effects)
+	scheduler._interrupt_telegraph(ENEMY, f.bindings, f.random, f.effects)
+	var costs: Array = scheduler._npc_pending_costs.get(ENEMY, [])
+	_check(scheduler.pending_special_label(ENEMY).is_empty() and not scheduler._pending_specials.has(ENEMY) and scheduler._emitted.size() == 1, "the warning clears immediately even if that was the last beat")
+	_check(costs.size() == 1 and costs[0][1] == 1, "a telegraphed move is interrupted and loses exactly one beat")
 
 
 func _test_cooldown() -> void:
