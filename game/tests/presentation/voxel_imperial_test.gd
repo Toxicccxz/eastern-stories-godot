@@ -7,6 +7,7 @@ extends RefCounted
 ## 太和殿 — the files of dragon pillars, the seven-step dais; and 相国府 in 京师, plain and swept, its
 ## cabbages and its hen. Red, gold and white for the 皇城, set against the city's grey. The 2D maps decide
 ## every way through.
+const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -78,6 +79,8 @@ func run_all(tree: SceneTree) -> Dictionary:
 				_check_garden(_view_of(map))
 				_check(kinds.count("rockery") == 8 and kinds.count("tree") == 8 and kinds.count("lantern_post") == 2 and "wisteria_trellis" in kinds and kinds.count("post") == 8 and kinds.count("camellia_bed") == 2 and "incense_burner" in kinds, "the 御花园: the Taihu rocks, the old cypresses, the trellis on its posts, the peony terraces, the burner, two lanterns: %s" % [kinds])
 				_check(_view_of(map).layout.get("buildings", []).size() == 1, "the small hall stands beyond the garden's north wall")
+			&"imperial.cold_palace":
+				_check_sewing_room(_view_of(map),kinds)
 			&"imperial.yangxin_hall":
 				_check("grand_chair" in kinds and "chest_stack" in kinds and kinds.count("writing_desk") == 2, "the 养心殿: the throne, the memorials, the 御案 and the camphor chest")
 			&"imperial.guard_camp":
@@ -93,7 +96,6 @@ func run_all(tree: SceneTree) -> Dictionary:
 
 
 func _check_garden(view: WorldVoxelView) -> void:
-	const Person = preload("res://presentation/voxel/actors/voxel_person.gd")
 	var crowns := view.geometry.find_children("CypressCrown","MeshInstance3D",true,false)
 	var revealed := 0
 	for mesh: MeshInstance3D in crowns:
@@ -133,6 +135,50 @@ func _check_garden(view: WorldVoxelView) -> void:
 	patrol._process(0.1)
 	_check(lamp!=null and not lamp.visible, "the lamp is put away in a fight")
 	patrol.free()
+
+
+func _check_sewing_room(view: WorldVoxelView, kinds: Array[String]) -> void:
+	var scene := view.geometry
+	var way: StringName = &"imperial.cold_yard.down"
+	var opening := (view.entrances[way]["passage"] as WorldPassageArea2D).global_rect()
+	var clear := true
+	for cell: Vector2i in VoxelMapGeometry.cells_within(opening):
+		if not scene.ground_kind(Vector2(cell)).is_empty():
+			clear = false
+	_check(clear and kinds.count("dry_shaft") == 1 and not scene.ground_kind(opening.get_center()+Vector2.RIGHT*48).is_empty(),
+		"the mouth cuts all the stairs out of the paving and leaves ground at the landing")
+	var mouth := VoxelMapGeometry.point(opening.get_center())
+	_check(is_nan(scene._leaf_lands(mouth)) and is_finite(scene._leaf_lands(mouth + Vector3.RIGHT * 1.5)),
+		"falling leaves settle on the path but do not float over the well")
+	view._bob_arrows(0.0)
+	_check((view.arrows[way] as Node3D).position.y > 1.6, "the exit arrow clears the broken windlass and the rungs")
+	_check(scene.find_child("LoosePaper",true,false) != null and kinds.has("gallery_eaves"),
+		"loose paper in the casements beneath the tiled eaves")
+	var lamp := scene.find_child("OilLamp",true,false) as OmniLight3D
+	_check(kinds.count("embroidery_frame") == 1 and lamp != null and lamp.get_meta("night_energy") > lamp.get_meta("day_energy"),
+		"at night the oil lamp lights the unfinished embroidery")
+	var woman := Person.new()
+	woman.configure(PersonLooks.resolve(view.layout["actors"],"native.npc.zhong_momo"))
+	var life := NpcLifeBook.entry(&"native.npc.zhong_momo")
+	woman.activity(life.gesture,life.pose)
+	view.add_child(woman)
+	var work := woman.find_child("Needlework",true,false) as Node3D
+	var needle := woman.find_child("Needle",true,false) as Node3D
+	var silk := woman.find_child("SilkThread",true,false) as Node3D
+	woman.clock = 0.0
+	woman._process(0.01)
+	_check(work != null and work.visible and needle != null and silk != null, "the seated figure holds her needle and thread")
+	if needle != null and silk != null:
+		var low := needle.position.y
+		var slack := silk.transform.basis.z.length()
+		woman.clock = 0.93
+		woman._process(0.01)
+		_check(needle.position.y > low + 0.18 and silk.transform.basis.z.length() > slack,
+			"the silk draws out as the sewing hand rises")
+	woman.fighting = true
+	woman._process(0.1)
+	_check(work != null and not work.visible, "the sewing pose gives way to combat")
+	woman.free()
 
 
 func _check_bridge_court(view: WorldVoxelView) -> void:

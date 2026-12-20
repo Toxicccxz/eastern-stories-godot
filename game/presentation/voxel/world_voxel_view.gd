@@ -1873,6 +1873,7 @@ func _make_entrances() -> void:
 		s.flush()
 		entrances[passage.portal_id] = {"passage":passage,"node":marker,"label":label}
 		var arrow: Node3D = _arrow(marker,_outward(passage,portal))
+		arrow.set_meta("height", float(settings.get("arrow_height", 1.0)))
 		arrows[passage.portal_id] = arrow
 	for id: StringName in map.doors_by_id:
 		var door: WorldDoor = map.doors_by_id[id]
@@ -1992,7 +1993,7 @@ func _bob_arrows(delta: float) -> void:
 		arrow.visible = near and not _marks_away()
 		arrow.rotation.y = atan2(direction.x,direction.y)
 		# A door's floats over its lintel, clear of the shut leaf; a passage's over the floor.
-		arrow.position.y = (2.85 if arrow.get_meta("door",false) else 1.0)+sin(_arrow_clock*3.2)*0.2
+		arrow.position.y = (2.85 if arrow.get_meta("door",false) else float(arrow.get_meta("height",1.0)))+sin(_arrow_clock*3.2)*0.2
 
 ## The glints, made once the world stands, beside it like the quest marker; away while staged.
 func _sync_glints(delta: float) -> void:
@@ -2131,8 +2132,10 @@ func _place_quest_marker(goal: MapAtlas.Goal, state: CharacterState) -> void:
 	var direction: Vector2 = _outward(entrance["passage"], step.portal)
 	quest_marker = Node3D.new()
 	quest_marker.name = "QuestMarker"
-	quest_marker.position = (entrance["node"] as Node3D).position + Vector3(0, 1.0, 0)
-	quest_marker.set_meta("height", 1.0)
+	# Follow the exit arrow above raised entrances such as a well rim.
+	var lift := float((arrows[step.portal.portal_id] as Node3D).get_meta("height", 1.0))
+	quest_marker.position = (entrance["node"] as Node3D).position + Vector3.UP * lift
+	quest_marker.set_meta("height", lift)
 	quest_marker.set_meta("way", step.portal.portal_id)
 	add_child(quest_marker)
 	var arrow: Node3D = _arrow(quest_marker, direction)

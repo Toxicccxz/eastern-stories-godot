@@ -26,6 +26,7 @@ var _age := 0.0
 var _duration: float
 var _scale_time: float
 var _folded := false
+var compact: bool = false
 
 
 func _ready() -> void:
@@ -60,13 +61,13 @@ func _label(id: String, colour: Color) -> Label:
 	return label
 
 
-func present(category: String, heading: String, detail: String, accent: Color, seconds: float, row: Label, fold_sound: StringName) -> void:
+func present(category: String, heading: String, detail: String, accent: Color, seconds: float, row: Label, fold_sound: StringName, brief: bool = false) -> void:
 	_target = row
 	_accent = accent
+	compact = brief
 	_category.text = category
 	_heading.text = heading
 	_detail.text = detail
-	_detail.visible = not detail.is_empty()
 	_fold_sound = fold_sound
 	_age = 0.0
 	_duration = seconds
@@ -76,8 +77,27 @@ func present(category: String, heading: String, detail: String, accent: Color, s
 	_fit()
 
 
+## Keep the animation clock. Only a destination still on the paper needs to be resumed.
+func shorten() -> bool:
+	if compact:
+		return false
+	if _folded:
+		# The HUD is now behind a panel. Don't fly across it to a hidden target.
+		hide()
+		return false
+	var interrupted := _detail.visible
+	compact = true
+	_fit()
+	return interrupted
+
+
 func _fit() -> void:
 	if not visible or _heading == null:
+		return
+	_category.show()
+	_detail.visible = not compact and not _detail.text.is_empty()
+	if compact:
+		_fit_strip()
 		return
 	var limit := maxf(100.0, minf(size.x - EDGE * 2.0, size.x * 0.68) - PAD * 2.0)
 	var font := _heading.get_theme_font("font")
@@ -105,6 +125,29 @@ func _fit() -> void:
 	_layout()
 
 
+## One line above the panel. Give the title the seal's place too if both won't fit.
+func _fit_strip() -> void:
+	var font := _heading.get_theme_font("font")
+	var points := GameTheme.BODY_SIZE
+	_heading.add_theme_font_size_override("font_size", points)
+	var room := maxf(1.0, size.x - (EDGE + PAD) * 2.0)
+	var title := ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 4.0
+	var seal := ceilf(font.get_string_size(_category.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 4.0
+	_category.visible = title + seal + 32.0 <= room
+	var inset := seal + 32.0 if _category.visible else 0.0
+	_heading.size = Vector2(minf(room, title), 0)
+	_heading.size.y = _heading.get_minimum_size().y
+	_category.size = Vector2(seal, 0)
+	_category.size.y = _category.get_minimum_size().y
+	var height := maxf(_heading.size.y, _category.size.y) + 14.0
+	_category.position = Vector2(PAD, roundf((height - _category.size.y) * 0.5))
+	_heading.position = Vector2(PAD + inset, roundf((height - _heading.size.y) * 0.5))
+	_sheet.size = Vector2(PAD * 2.0 + inset + _heading.size.x, height)
+	_sheet.queue_redraw()
+	_box = Rect2(Vector2(roundf((size.x - _sheet.size.x) * 0.5), 7.0), _sheet.size)
+	_layout()
+
+
 ## Advanced by GrowthMoments, on the queue's clock (including pauses).
 func advance(delta: float) -> void:
 	_age += delta
@@ -113,7 +156,7 @@ func advance(delta: float) -> void:
 		return
 	if not _folded and _remaining() <= FOLD + FLIGHT + PULSE:
 		_folded = true
-		if not _fold_sound.is_empty():
+		if not compact and not _fold_sound.is_empty():
 			BattleSounds.cue(_fold_sound)
 	_layout()
 
@@ -134,7 +177,7 @@ func _layout() -> void:
 
 
 func landing() -> Vector2:
-	if not ObjectiveHints.shown or not is_instance_valid(_target) or not _target.is_visible_in_tree():
+	if compact or not ObjectiveHints.shown or not is_instance_valid(_target) or not _target.is_visible_in_tree():
 		return Vector2.INF
 	var point := _target.get_global_transform_with_canvas() * HudArt.NOTE_MARK
 	var parent := _target.get_parent()
@@ -154,16 +197,17 @@ func _paper() -> void:
 	HudArt.paper(c)
 	var w := c.size.x
 	var h := c.size.y
-	var mid := roundf(w * 0.5)
+	var mid := roundf(_category.get_rect().get_center().x)
 	var text_width := _category.get_theme_font("font").get_string_size(_category.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
 	var half := minf(mid - 16, ceilf(text_width * 0.5) + 10)
 	var seal := Rect2(mid - half, _category.position.y - 4, half * 2, _category.size.y + 7)
 	var y := roundf(seal.get_center().y)
-	if seal.position.x > 56:
+	if not compact and seal.position.x > 56:
 		for x: float in [23.0, seal.end.x + 10]:
 			HudArt.Book.line(c, x, y, seal.position.x - 33, HudArt.FADE)
-	c.draw_rect(seal, _accent)
-	c.draw_rect(seal.grow(-2), HudArt.PAPER, false)
+	if _category.visible:
+		c.draw_rect(seal, _accent)
+		c.draw_rect(seal.grow(-2), HudArt.PAPER, false)
 	for x: float in [12.0, w - 13]:
 		c.draw_rect(Rect2(x, 4, 1, h - 8), BRASS)
 		for bottom: bool in [false, true]:

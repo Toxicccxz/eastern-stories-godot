@@ -9,6 +9,7 @@ extends Node3D
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Costume = preload("res://presentation/voxel/actors/voxel_costume.gd")
 const TeaService = preload("res://presentation/voxel/actors/voxel_tea_service.gd")
+const Needlework = preload("res://presentation/voxel/actors/voxel_needlework.gd")
 const TwigGathering = preload("res://presentation/voxel/actors/voxel_twig_gathering.gd")
 const States = preload("res://presentation/voxel/actors/voxel_states.gd")
 ## Leg, torso and head lengths and the body's width by `height` (child: a smaller head too).
@@ -28,7 +29,7 @@ const HAIR_STYLES: Array[String] = ["topknot", "ponytail", "double_bun", "long",
 const HEADWEAR: Array[String] = ["none", "straw_hat", "cloth_cap", "headscarf", "crown", "official_cap", "helmet"]
 const BEARDS: Array[String] = ["none", "moustache", "chin_three", "full", "long"]
 const WAISTS: Array[String] = ["belt", "sash", "apron", "none"]
-const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
+const PROPS: Array[String] = ["none", "sword_waist", "sword_back", "blade_back", "staff", "spear", "fan", "teapot", "basket_back", "umbrella", "gourd", "book", "needle", "lute", "hammer", "axe", "glaive", "whisk", "cleaver", "blade_waist", "blade_sword_waist", "bundle_back", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## The tool a gesture (NpcLifeBook.GESTURES, DECISIONS「街上的人会动」) puts in a hand that holds
 ## nothing by its look.
 const GESTURE_TOOLS: Dictionary[String, String] = {
@@ -36,7 +37,7 @@ const GESTURE_TOOLS: Dictionary[String, String] = {
 }
 ## What the look carries in its hand (the rest hang at the waist or ride on the back, leaving the
 ## hand free for a gesture's tool).
-const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
+const IN_HAND: Array[String] = ["staff", "spear", "fan", "teapot", "umbrella", "book", "needle", "hammer", "glaive", "whisk", "axe", "cleaver", "haw_pole", "hoe", "dipper", "flower_basket", "pick", "broom", "rod", "barrow"]
 ## Seconds one round of a gesture takes.
 const GESTURE_SECONDS: Dictionary[String, float] = {
 	"hoe": 1.9, "pick": 1.7, "chop": 1.4, "hammer": 1.0, "sweep": 1.6, "fish": 5.0, "drill": 1.3,
@@ -226,6 +227,7 @@ var costume: Costume
 var _idle_offset: float = 0.0
 var _towel: Node3D
 var _tea: TeaService
+var _needlework: Needlework
 var _dipper: Dipper
 var _broom: TwigBroom
 var _burden: float = 0.0
@@ -617,6 +619,10 @@ func _draw_prop(prop: String) -> void:
 	var wood: String = _hex("wood", "6b4a30")
 	var tassel: String = _hex("tassel_color", _hex("accent", "a8322a"))
 	match prop:
+		"needle":
+			if pose == "sit" and stone.is_empty() and rot == 0.0:
+				_needlework = Needlework.new(_s, grip, _hex("prop_color", "bb5663"))
+				torso.add_child(_needlework)
 		"sword_waist":
 			if pose == "sit" and look.get("doze", false):
 				_lap_sword = Node3D.new()
@@ -1049,7 +1055,7 @@ func _process(delta: float) -> void:
 	if _weapon != null and _weapon.visible != (_guard > 0.5 and limp < 0.5):
 		_weapon.visible = not _weapon.visible
 	var stance: float = 0.0 if walking or posed else _guard
-	if _ledger != null or _lap_sword != null:
+	if _ledger != null or _lap_sword != null or _needlework != null:
 		var resting := at_ease and not fighting and _guard == 0.0 and limp == 0.0 and not sitting and _sit == 0.0 \
 			and staged_amount == 0.0 and showing.is_empty()
 		if _ledger != null:
@@ -1059,6 +1065,8 @@ func _process(delta: float) -> void:
 				_page.hide()
 		if _lap_sword != null:
 			_lap_sword.visible = resting and posed
+		if _needlework != null:
+			_needlework.visible = resting and posed and gesture.is_empty()
 	# One that lies at rest (LIE) is laid down as one fallen is, while it is up and about.
 	var flat: float = maxf(limp, 1.0 if pose == LIE and not walking and at_ease else 0.0)
 	if _hand_lamp != null:
@@ -1166,6 +1174,8 @@ func _process(delta: float) -> void:
 		_ease_shoulders()
 	elif _lap_sword != null and _lap_sword.visible and act.is_empty():
 		_doze()
+	elif _needlework != null and _needlework.visible:
+		_needlework.stitch(torso, arms, clock, delta, working)
 	elif _ledger != null and _ledger.visible and not gesturing:
 		# Pause with the book still in the crook of the arm.
 		_turn(torso, _stoop())
