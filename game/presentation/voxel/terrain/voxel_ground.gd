@@ -12,6 +12,8 @@ var parent: Node3D
 var foliage: VoxelFoliage
 var rng: RandomNumberGenerator
 var noise: FastNoiseLite
+const PavingRing = preload("res://presentation/voxel/terrain/voxel_paving_ring.gd")
+var _ring: PavingRing
 var footprints: Array[Rect2] = []
 var weather: Array = []
 ## Map colours for shoulders and chips (layout `ground_tints`); defaults are the town's.
@@ -33,6 +35,9 @@ var _hoof_depth: Dictionary[Vector2i,PackedByteArray] = {}
 const GRASS: Array[String] = ["grass", "forest_floor", "forest", "boundary"]
 const PAVING: Array[String] = ["town_ground", "street", "floor_yard", "rock"]
 const STONE: Array[String] = ["899794", "98a29d", "a6ada3", "939e9b", "afb4aa"]
+
+func set_ring(at: Vector2, pattern: Dictionary) -> void:
+	_ring = PavingRing.new(at / VoxelMapGeometry.UNIT, pattern)
 
 func _point(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x/32.0,0,cell.y/32.0)
@@ -515,6 +520,8 @@ func _hewn_flag(p: Vector3, size: Vector3, tint: String, style: Dictionary) -> v
 		var toe := edge+axis*sign_x*(cut-lip*0.5)+across*(near-far)*0.5
 		var worn := 0.009+0.01*((bits>>7)%3)
 		shapes.box(parent,toe-Vector3.UP*worn,axis*lip+across*(width-near-far)+Vector3.UP*size.y,Color(tint).darkened(0.085).to_html(false))
+	if _ring != null:
+		_ring.inlay(shapes, parent, face, size, axis, left, right, mark)
 	var side := across if mark&32 else -across
 	if mark%100<float(style.get("broken",0.11))*100:
 		# A short, turned fissure from one edge.

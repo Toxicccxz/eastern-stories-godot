@@ -784,6 +784,9 @@ func _kang(w: float, d: float, look: Dictionary) -> void:
 ## 太师椅: a black lacquered armchair, its tall back with a carved panel, the arms stepped down,
 ## a footrest in front; set on a low dais (`dais`, its colour `dais_color`) in a hall.
 func _grand_chair(w: float, d: float, look: Dictionary) -> void:
+	if look.has("carved_stone"):
+		_carved_chair(w, d, String(look["carved_stone"]))
+		return
 	var lacquer: String = _wood(look,"wood","1f1b19")
 	var trim: String = _wood(look,"trim","b8923e")
 	if look.get("dais",true):
@@ -811,6 +814,44 @@ func _grand_chair(w: float, d: float, look: Dictionary) -> void:
 			s.box(root,Vector3(-w*0.22+stripe*w*0.15,y+0.775,0.0),Vector3(0.05,0.02,d*0.5),"1e1812")
 			s.box(root,Vector3(0,y+1.0+stripe*0.2,-d*0.2+0.035),Vector3(w*0.5,0.04,0.02),"1e1812")
 		s.tilted_box(root,Vector3(w*0.3,y+0.5,d*0.22),Vector3(0.06,0.5,0.06),fur,Vector3(0,0,0.3))
+
+
+## A seat cut in one piece. Weather takes the corners off the high back
+## but the palms have left pale, polished hollows in the armrests.
+func _carved_chair(w: float, d: float, stone: String) -> void:
+	var base := s.color(stone)
+	var edge := base.lightened(0.24).to_html(false)
+	var dark := base.darkened(0.26).to_html(false)
+	var rng_local := Shapes.spot_rng(root.position, 489)
+	s.box(root, Vector3(0, 0.12, 0), Vector3(w, 0.24, d), dark)
+	s.box(root, Vector3(0, 0.26, 0), Vector3(w * 0.96, 0.095, d * 0.96), edge)
+	s.box(root, Vector3(0, 0.49, -d * 0.06), Vector3(w * 0.79, 0.39, d * 0.72), stone)
+	s.box(root, Vector3(0, 0.67, -d * 0.04), Vector3(w * 0.85, 0.103, d * 0.81), edge)
+	var back := -d * 0.34
+	for rib: int in range(-6, 7):
+		var h := 1.28 - floorf(absf(rib) * 0.45) * 0.106
+		var x := rib * w * 0.064
+		s.box(root, Vector3(x, 0.71 + h / 2, back), Vector3(w * 0.064, h, 0.283), stone)
+		s.box(root, Vector3(x, 0.73 + h, back), Vector3(w * 0.064, 0.066, 0.303), edge)
+		if absi(rib) < 5:
+			for side: int in [-1, 1]:
+				var y := 1.41 + (2 - absi(rib)) * 0.076
+				s.box(root, Vector3(x, y, back + side * 0.15), Vector3(0.121, 0.087, 0.035), dark)
+				s.box(root, Vector3(x, y + 0.052, back + side * 0.181), Vector3(0.119, 0.075, 0.038), edge)
+	for side: int in [-1, 1]:
+		var x := w * 0.361 * side
+		s.box(root, Vector3(x, 0.883, -0.041), Vector3(w * 0.121, 0.348, d * 0.708), stone)
+		s.box(root, Vector3(x, 1.081, -0.078), Vector3(w * 0.156, 0.081, d * 0.701), edge)
+		s.box(root, Vector3(x, 1.124, 0.219), Vector3(0.15, 0.009, 0.156), "97aaa4:gloss")
+		for j: int in 4:
+			s.box(root, Vector3(x + (j - 1.5) * 0.034, 1.124, 0.325), Vector3(0.024, 0.008, 0.081 - absf(j - 1.5) * 0.023), "96a9a3:gloss")
+	for j: int in 11:
+		var leaf := Vector3(rng_local.randf_range(-0.5, 0.48), 0.732 + j * 0.002, rng_local.randf_range(-0.31, 0.33))
+		s.tilted_box(root, leaf, Vector3(0.13, 0.018, 0.071), ["ae4824", "ce8029", "884623"][j % 3], Vector3(0, j * 1.47, 0.12))
+	for i: int in 7:
+		var sprig := Vector3(-0.72 + i * 0.031, 0.39, 0.54)
+		s.tilted_box(root, sprig, Vector3(0.036, 0.24 + 0.11 * sin(i * 2.6), 0.061), "6f813d" if i % 2 else "939549", Vector3(0.31, 0, 0.69 - i * 0.21))
+
 
 ## 锯木架: a saw-horse with a log across it half cut through, the saw left in the cut, sawdust.
 func _saw_horse(w: float, d: float) -> void:
