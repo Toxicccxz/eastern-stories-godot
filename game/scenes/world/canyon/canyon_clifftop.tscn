@@ -192,20 +192,20 @@ layout_path = "res://data/canyon/voxel/clifftop.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(256, 232)
-metadata/look = {"kind": "mound", "colors": ["9a7d52", "a88a5c", "8c7049"], "chain": true}
+metadata/look = {"kind": "mound", "chain": true, "height": 0.86, "colors": ["884128", "ad6033", "bd7043", "dc9d62"], "anchor": {"eye": "descent", "rag": "be3522", "lamp": "ffc468"}}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(48, 48)
-metadata/look = {"kind": "rock_pile", "count": 7, "colors": ["c9a85a", "d6b86a", "b9975a", "a08a58"]}
+metadata/look = {"kind": "rock_pile", "count": 9, "colors": ["a45938", "cf9054", "904532", "7a3f2e"]}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(112, 192)
-metadata/look = {"kind": "boulder", "colors": ["b9975a", "c9a85a", "9c8050"], "tall": 0.8, "lichen_color": "8a8a52"}
+metadata/look = {"kind": "standing_rock", "colors": ["834431", "6e3a30", "b46639", "915237", "d29155"], "height": 1.62, "cap": "ce995d", "hawk": {"flight": [2.8, 5.9]}, "occludes": true}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(432, 208)
-metadata/look = {"kind": "boulder", "colors": ["a88a5c", "b9975a", "8c7049"], "tall": 0.7}
+metadata/look = {"kind": "boulder", "colors": ["9f4526", "994f30", "cd804b", "733930"], "tall": 0.7, "lichen_color": "8f7c38"}
 metadata/footprint = Vector2(32, 32)

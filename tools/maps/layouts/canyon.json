@@ -15,10 +15,10 @@
         },
         "roads": [],
         "props": [
-          ["blocked", 224, 208, 288, 256, "the half-round mound of earth at the path's end; the chain hangs from it down the cliff", {"look": {"kind": "mound", "colors": ["9a7d52", "a88a5c", "8c7049"], "chain": true}}],
-          ["blocked", 32, 32, 64, 64, "loose rocks along the gravel path", {"look": {"kind": "rock_pile", "count": 7, "colors": ["c9a85a", "d6b86a", "b9975a", "a08a58"]}}],
-          ["blocked", 96, 176, 128, 208, {"look": {"kind": "boulder", "colors": ["b9975a", "c9a85a", "9c8050"], "tall": 0.8, "lichen_color": "8a8a52"}}],
-          ["blocked", 416, 192, 448, 224, {"look": {"kind": "boulder", "colors": ["a88a5c", "b9975a", "8c7049"], "tall": 0.7}}],
+          ["blocked", 224, 208, 288, 256, "the half-round mound of earth at the path's end; the chain hangs from it down the cliff", {"look": {"kind": "mound", "chain": true, "height": 0.86, "colors": ["884128", "ad6033", "bd7043", "dc9d62"], "anchor": {"eye": "descent", "rag": "be3522", "lamp": "ffc468"}}}],
+          ["blocked", 32, 32, 64, 64, "loose rocks along the gravel path", {"look": {"kind": "rock_pile", "count": 9, "colors": ["a45938", "cf9054", "904532", "7a3f2e"]}}],
+          ["blocked", 96, 176, 128, 208, {"look": {"kind": "standing_rock", "colors": ["834431", "6e3a30", "b46639", "915237", "d29155"], "height": 1.62, "cap": "ce995d", "hawk": {"flight": [2.8, 5.9]}, "occludes": true}}],
+          ["blocked", 416, 192, 448, 224, {"look": {"kind": "boulder", "colors": ["9f4526", "994f30", "cd804b", "733930"], "tall": 0.7, "lichen_color": "8f7c38"}}],
           ["blocked", 0, 0, 32, 256, "the barren slope west of the path"]
         ],
         "reach_from": "RoadSnowArrival",

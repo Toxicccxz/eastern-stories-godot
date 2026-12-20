@@ -7,6 +7,7 @@ extends RefCounted
 ## what stands on walkable ground is a blocked box in the map layout.
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
+const ChainAnchor = preload("res://presentation/voxel/props/voxel_chain_anchor.gd")
 const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
@@ -283,6 +284,9 @@ func _standing_rock(w: float, d: float) -> void:
 		y += step*0.9
 		course += 1
 	s.shard(root,Vector3(0,height+0.12,0),Vector3(w*0.75,0.24,d*0.7),String(data.get("cap","8a8a58")),rng.randi())
+	if data.has("hawk"):
+		const Hawk = preload("res://presentation/voxel/props/voxel_perched_hawk.gd")
+		Hawk.mount(s, root, ambience, data["hawk"], maxf(height + 0.24, y + 0.044))
 
 ## A named crag (飞火崖): a tall, ruddy spire of fractured rock above the road.
 func _crag(w: float, d: float) -> void:
@@ -1636,12 +1640,55 @@ func _whirl(w: float, d: float) -> void:
 		ambience.spin(turning,float(data.get("speed",1.4)))
 		ambience.spin(sword,float(data.get("speed",1.4))*2.2)
 
+## Flat-topped sandstone outliers. The hard beds overhang long, softer
+## ribs. Step adjacent ribs down in groups so the joint lines persist
+## through the colour bands without making a second flight of stairs.
+func _mesa(w: float, d: float) -> void:
+	var layers: Array = data["colors"]
+	var h: float = data["height"]
+	var beds := maxi(5, ceili(h / 0.64))
+	var rise := h / beds
+	var stone := Shapes.spot_rng(root.position, 507)
+	var width := w / 9.0
+	for i: int in range(-4, 5):
+		var outer := absi(i) >= 3
+		var crest := beds - stone.randi_range(2, 5) if outer else beds - stone.randi_range(0, 1)
+		var rake := stone.randf_range(0.18, 0.42)
+		var front := d * stone.randf_range(0.73, 1.0) * (0.68 if outer else 1.0)
+		var z := d * (sin(i * 1.3) * 0.095 + i * 0.021)
+		var shade := stone.randf_range(0.0, 0.14)
+		for course: int in crest:
+			var cap := course == crest - 1
+			var ledge := cap or course % 5 == 2
+			var step := float(course) / beds
+			var depth := front * (1.0 - step * rake) + (0.21 if ledge else 0.0)
+			var at := Vector3(width * i, rise * (course + 0.5), z)
+			var tint := Color(String(layers[course % layers.size()]))
+			tint = tint.darkened(0.38 * (1.0 - step) + shade)
+			if ledge:
+				tint = tint.lightened(0.08)
+			s.box(root, at, Vector3(width, rise, depth), Shapes.tinted(tint.to_html(false), stone, 0.052))
+			if not cap:
+				continue
+			# Patches of the hard cap remain as small, fractured stacks.
+			for end: float in [-1.0, 1.0]:
+				var tiers := stone.randi_range(0, 3)
+				var top := at + Vector3(0, rise * 0.5, end * depth * 0.32)
+				for tier: int in tiers:
+					var extent := Vector3(width * 0.82, rise * 0.38, depth * 0.25) * (1.0 - 0.23 * tier)
+					s.box(root, top + Vector3.UP * extent.y * 0.5, extent, Shapes.tinted(tint.to_html(false), stone, 0.082))
+					top.y += extent.y
+
+
 ## A far peak seen across the valleys (wpath4.c: 西面山顶上竖立在虹台中央的「擎天柱」): a main
 ## summit and two shoulders of stepped rock in the blue of distance (`colors`; `haze`: seen
 ## through), rising `height` units from below the ground, a white stone terrace on its top
 ## (`platform`: 虹台), a tall pillar in the terrace's middle (`pillar`: its height), or a white
 ## tower of storeys on its summit (`tower`: ladder2.c 山顶上矗立著一座雄伟的白色楼阁).
 func _far_peak(w: float, d: float) -> void:
+	if data.get("mesa", false):
+		_mesa(w, d)
+		return
 	if data.get("stratified",false):
 		preload("res://presentation/voxel/props/voxel_mist_banks.gd").ridge(s,root,data,w,d)
 		return
@@ -2187,6 +2234,12 @@ func _iron_chain(_w: float, _d: float) -> void:
 	var drop: float = float(data.get("drop",0.0))
 	var face: float = float(data.get("face",0.0))
 	var links: int = int(data.get("links",maxi(8,ceili((top+drop)/0.22))))
+	if data.has("anchor"):
+		var anchor: Dictionary = data["anchor"]
+		var head := Vector3(0,top,face)
+		_eyes[String(anchor["eye"])] = root.transform * head
+		ChainAnchor.new(s,root).descend(head,drop,links,anchor)
+		return
 	s.tilted_box(root,Vector3(0,top+0.25,face-0.1),Vector3(0.12,0.5,0.12),"4a4642",Vector3(0.3,0,0))
 	s.box(root,Vector3(0,top+0.45,face),Vector3(0.26,0.08,0.26),"3a3633")
 	if data.has("eye"):
@@ -2324,6 +2377,11 @@ func _dig_pit(w: float, d: float) -> void:
 func _mound(w: float, d: float) -> void:
 	var soil: Array = _colors("colors",["9a7d52","a88a5c","8c7049"])
 	var tall: float = float(data.get("height",0.9))
+	if data.get("chain", false) and data.has("anchor"):
+		var anchor: Dictionary = data["anchor"]
+		var bend := root.transform.affine_inverse() * _eyes[String(anchor["eye"])]
+		ChainAnchor.new(s,root).mooring(w,d,tall,soil,anchor,bend,ambience)
+		return
 	if data.has("strata"):
 		Excavation.new(s, root).spoil(w, d, tall, data["strata"], data.get("sherds", []))
 		return
