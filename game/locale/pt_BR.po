@@ -52159,7 +52159,7 @@ msgid "按着的时候，你也在守。对面打空了，那一手当时就到�
 msgstr "Enquanto segura, você também está em guarda. Se o outro errar, o turno chega na hora; se acertar, espera a rodada seguinte. O primeiro corte do turno ganho esperando é mais certeiro e mais pesado. Mão no cabo só uma vez por rodada."
 
 msgid "$N笔锋一转，借着来势落下了这一笔。"
-msgstr "$N vira o pincel e aproveita o impulso do golpe para traçar outra linha."
+msgstr "$N{:o} vira o pincel e aproveita o impulso do golpe para traçar outra linha."
 
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N{:o} espera com a mão no cabo e o turno chega: este primeiro corte sai mais certeiro e mais pesado."

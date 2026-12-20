@@ -52073,7 +52073,7 @@ msgid "按着的时候，你也在守。对面打空了，那一手当时就到�
 msgstr "Mientras tienes la mano en la empuñadura, también te cubres. Si el otro falla, ese turno te llega en el acto; si acierta, espera al asalto siguiente. El primer tajo del turno ganado esperando es más certero y más fuerte. La mano en la empuñadura, solo una vez por asalto."
 
 msgid "$N笔锋一转，借着来势落下了这一笔。"
-msgstr "$N gira el pincel y aprovecha el impulso del golpe para dar otra pincelada."
+msgstr "$N{:el} {N:giras|gira} el pincel y {N:aprovechas|aprovecha} el impulso del golpe para dar otra pincelada."
 
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N{:el} {N:aguantas|aguanta} con la mano en la empuñadura y el turno llega: este primer tajo es más certero y más fuerte."
