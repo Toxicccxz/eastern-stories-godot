@@ -120,7 +120,7 @@
     "city.npc.caker": {"serve": "cakes"},
     "city.npc.dumpling_seller": {"serve": "buns"}
   },
-  "door_looks": {"city.shangshu.gate.door": {"kind": "old_gate", "leaf": "2a2826", "studs": "8a8278", "open": true, "rotation": -90, "size": [128, 32], "note": "shangshu/gate.c: 大铁门 under the black board's gold words — iron leaves, iron studs; swung open once the porter lets you in"}},
+  "door_looks": {"city.shangshu.gate.door": {"kind": "old_gate", "leaf": "2a2826", "studs": "8a8278", "brace": "876849", "open": true, "rotation": -90, "size": [128, 32], "note": "shangshu/gate.c: 大铁门 under the black board's gold words — iron leaves, iron studs; swung open once the porter lets you in"}},
   "entrances": {
     "city.street15.north": {"title": "护国寺山门"},
     "city.street16.west": {"title": "护国寺侧门"},
