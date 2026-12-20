@@ -8,6 +8,7 @@ extends RefCounted
 const Prisms = preload("res://presentation/voxel/props/voxel_prisms.gd")
 const Excavation = preload("res://presentation/voxel/props/voxel_excavation.gd")
 const ChainAnchor = preload("res://presentation/voxel/props/voxel_chain_anchor.gd")
+const GateHoist = preload("res://presentation/voxel/props/voxel_gate_hoist.gd")
 const GroundSquirrels = preload("res://presentation/voxel/props/voxel_ground_squirrels.gd")
 const BeddedRock = preload("res://presentation/voxel/props/voxel_bedded_rock.gd")
 const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
@@ -2076,6 +2077,9 @@ func _iron_gate(w: float, d: float) -> void:
 	s.box(root,Vector3(0,height+0.3,0),Vector3(w,0.4,deep*0.9),String(iron[1]))
 	if data.has("standards"):
 		_gate_standards(w,deep,height,raised,data["standards"])
+	if data.has("hoist"):
+		_eyes[String(data["hoist"])] = GateHoist.new(s, root).gate(w, deep, raised, height, iron)
+		return
 	# The leaf: plates riveted in rows, bars across, spikes along its foot.
 	var leaf_h: float = height-raised+0.2
 	var cols: int = maxi(2,ceili(span/0.6))
@@ -2107,6 +2111,8 @@ func _gate_standards(w: float, deep: float, high: float, raised: float, dyes: Ar
 	var lintel := Vector3.UP*(high+0.54)
 	s.box(root,lintel,Vector3(w+0.23,0.12,deep+0.08),"692f23")
 	s.box(root,lintel+Vector3.UP*0.09,Vector3(w+0.4,0.09,deep+0.2),"383338")
+	if data.has("hoist"):
+		GateHoist.cover(s, root, lintel + Vector3.UP * 0.135, w + 0.31, deep + 0.16)
 	for side: float in [-1.0,1.0]:
 		var post := lintel+Vector3.RIGHT*side*(w*0.5-0.41)
 		s.box(root,post+Vector3.UP*1.58,Vector3(0.09,3.16,0.09),"4a3025")
@@ -2134,6 +2140,10 @@ func _gate_standards(w: float, deep: float, high: float, raised: float, dyes: Ar
 				s.tilted_box(root,stud,Vector3(0.09,0.19,0.071),gold if j%3==0 else "c88039",Vector3(0,0,a))
 		# Lanterns face into the pass and sit outside the opening.
 		var hook := post+Vector3(0,-0.45,deep*0.5+0.38)
+		if data.has("hoist"):
+			# Leave the hauling chain a clear run past the lantern.
+			hook.x -= side * 0.384
+			GateHoist.cage(s, root, hook)
 		s.box(root,hook+Vector3(0,0.44,-0.28),Vector3(0.12,0.11,0.74),"573929")
 		s.box(root,hook,Vector3(0.37,0.54,0.37),"ffb351:glow")
 		for sign_y: float in [-1.0,1.0]:
@@ -2152,7 +2162,12 @@ func _gate_standards(w: float, deep: float, high: float, raised: float, dyes: Ar
 ## stone's, `iron` the bands'). A blocked box in the layout; fills the box.
 func _gate_pier(w: float, d: float) -> void:
 	var height := float(data.get("height",5.6))
-	_pier_at(root,w,maxf(d,0.8),height,_colors("colors",["8a7a5a","9a8864","7a6a4e","a89470"]),String(data.get("iron","3a3633")),int(root.position.x*3+root.position.z))
+	var stone := _colors("colors",["8a7a5a","9a8864","7a6a4e","a89470"])
+	var iron := String(data.get("iron","3a3633"))
+	if data.has("guide_side"):
+		GateHoist.new(s, root).pier(w, d, height, int(data["guide_side"]), stone, iron)
+	else:
+		_pier_at(root,w,maxf(d,0.8),height,stone,iron,int(root.position.x*3+root.position.z))
 	if data.has("rook"):
 		const Flock = preload("res://presentation/voxel/props/voxel_grain_sparrows.gd")
 		Flock.rook(s,root,ambience,data["rook"],height + 0.3)
@@ -2179,6 +2194,10 @@ func _pier_at(into: Node3D, w: float, deep: float, height: float, stone: Array, 
 func _winch(w: float, d: float) -> void:
 	var wood: Array = _colors("colors",["5a4634","6a533d","4b3a2b"])
 	var iron: String = String(data.get("iron","3a3633"))
+	if data.has("hoist"):
+		var drive: Vector3 = root.transform.affine_inverse() * _eyes[String(data["hoist"])]
+		GateHoist.new(s, root).winch(w, d, wood, iron, drive)
+		return
 	s.box(root,Vector3(0,0.1,0),Vector3(w,0.2,d),"7d7262")
 	for x: float in [-w/2+0.25,w/2-0.25]:
 		s.box(root,Vector3(x,0.8,0),Vector3(0.3,1.4,0.3),_pick(wood))
@@ -2275,6 +2294,48 @@ func _iron_palisade(w: float, d: float) -> void:
 		s.box(root,at+Vector3(0,0.2+h+0.1,0),Vector3(0.05,0.2,0.05),String(iron[2]))
 	for rail: float in [0.8,height-0.4]:
 		s.box(root,Vector3(0,0.2+rail,0),Vector3(length,0.08,0.14) if long else Vector3(0.14,0.08,length),String(iron[1]))
+	if data.has("watch"):
+		_watch_posts(length, height, long, data["watch"])
+
+
+## Reinforced bays in a palisade. The shield straps loop over the upper
+## rail and the bird lands on actual iron post caps, clear of the spikes.
+func _watch_posts(length: float, h: float, along_x: bool, watch: Dictionary) -> void:
+	var frame := Node3D.new()
+	frame.name = "WatchPosts"
+	frame.rotation.y = -PI / 2.0 if not along_x else 0.0
+	root.add_child(frame)
+	var bays := maxi(2, roundi(length / 2.25))
+	var caps: Array[Vector3] = []
+	var shields: Array = watch.get("shields", [])
+	var ochre: String = watch["trim"]
+	for i: int in bays + 1:
+		var foot := Vector3((length - 0.4) * (float(i) / bays - 0.5), 0, 0)
+		var top := foot + Vector3.UP * (h + 0.56)
+		s.box(frame, foot + Vector3.UP * 0.32, Vector3(0.41,0.64,0.39), "75503b")
+		s.box(frame, foot + Vector3.UP * top.y * 0.5, Vector3(0.22,top.y,0.25), "493836")
+		for y: float in [0.59, 1.0, h - 0.2, top.y - 0.16]:
+			s.box(frame, foot + Vector3.UP * y, Vector3(0.26,0.13,0.31), "293343")
+			s.box(frame, foot + Vector3(0,y,0.168), Vector3(0.076,0.067,0.038), ochre)
+		s.box(frame, top, Vector3(0.32,0.09,0.34), "987044")
+		s.box(frame, top + Vector3.UP * 0.095, Vector3(0.21,0.1,0.23), "434150")
+		caps.append(top + Vector3.UP * 0.145)
+		if not i in shields or i == bays:
+			continue
+		var centre := foot + Vector3(0.84,h - 0.92,0.16)
+		s.box(frame, centre + Vector3.UP * 0.54, Vector3(0.09,0.48,0.105), "ad6337")
+		s.box(frame, centre + Vector3(0,0.78,-0.11), Vector3(0.09,0.047,0.32), "ab7943")
+		# Stepped rawhide rim around the painted boards, with a hammered boss.
+		for j: int in range(-4,5):
+			var height := 0.13 * float([9,9,9,7,5][absi(j)])
+			var board := centre + Vector3(j * 0.13,0,0)
+			s.box(frame, board, Vector3(0.13,height,0.1), ochre)
+			s.box(frame, board + Vector3(0,0,0.057), Vector3(0.124,height - 0.15,0.04), "a43521" if absi(j) == 2 else "3a3940")
+		s.box(frame, centre + Vector3(0,0,0.105), Vector3(0.33,0.33,0.095), "251f27")
+		s.box(frame, centre + Vector3(0,0,0.166), Vector3(0.2,0.2,0.13), ochre)
+	if ambience != null and watch.get("magpie", false):
+		const Magpie = preload("res://presentation/voxel/props/voxel_rail_magpie.gd")
+		frame.add_child(Magpie.new(s, ambience, caps[bays - 1], caps[0]))
 
 ## A tent's centre pole (camp3.c: 由粗略的布料所搭成的小营帐): lashed at three heights, the
 ## roof's cloth gathered round its head, a hook and a sword belt hung on it (`height`, `cloth`).
@@ -2295,6 +2356,9 @@ func _tent_pole(_w: float, _d: float) -> void:
 ## it and out over the path (`height`; `light`, `range`, `day`, `night`).
 func _mirror(w: float, d: float) -> void:
 	var height: float = float(data.get("height",3.2))
+	if data.has("patina"):
+		preload("res://presentation/voxel/props/voxel_sun_mirror.gd").new(s, root, data).build(w, d, height, ambience)
+		return
 	var bronze: Array = _colors("colors",["7a5a2a","8a6a34","5e4620"])
 	s.shard(root,Vector3(0,0.2,0),Vector3(w*0.6,0.4,d*1.2),"8a7a5a",3,0.1)
 	s.box(root,Vector3(0,0.55,0),Vector3(0.5,0.3,0.5),String(bronze[2]))

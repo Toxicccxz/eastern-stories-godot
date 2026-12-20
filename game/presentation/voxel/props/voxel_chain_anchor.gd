@@ -48,6 +48,17 @@ func _links(start: Vector3, end: Vector3, count: int, finish: Dictionary) -> voi
 	s.frame = saved
 
 
+## A finer gauge than the cliff chain. Keep the same link proportions
+## and fit a whole number of links between the two points of contact.
+func haul(start: Vector3, end: Vector3) -> void:
+	const GAUGE := 0.57
+	var saved := s.frame
+	var run := (end - start) / GAUGE
+	s.frame = saved * Transform3D(Basis.from_scale(Vector3.ONE * GAUGE), start)
+	_links(Vector3.ZERO, run, maxi(1, roundi(run.length() / 0.366)), {})
+	s.frame = saved
+
+
 func descend(head: Vector3, drop: float, links: int, anchor: Dictionary) -> void:
 	root.name = "HangingChain"
 	_links(head, Vector3(head.x, -drop, head.z), maxi(1, links), anchor)

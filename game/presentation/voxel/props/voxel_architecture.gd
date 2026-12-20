@@ -66,7 +66,16 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		Stockyard.rampart(shapes,body,w,d,height,data)
 		return
 	if data.get("gatehouse",false) and data.get("construction","brick")=="brick" and not entrances.is_empty():
-		_gatehouse(w,d,data,entrances)
+		# Gatehouse masonry is built facing local +Z. Turn the whole batch
+		# towards a side passage and bring its openings into that frame.
+		if _x_face(entrances[0],w,d):
+			body.rotation.y = signf(entrances[0].x) * PI * 0.5
+			var local: Array[Vector3] = []
+			for door: Vector3 in entrances:
+				local.append(body.basis.inverse() * door)
+			_gatehouse(d,w,data,local)
+		else:
+			_gatehouse(w,d,data,entrances)
 		return
 	if data.has("platform"):
 		# The hall stands on its 台基: everything after this is built on top, in from its edges.
@@ -99,6 +108,8 @@ func build(center: Vector3, w: float, d: float, data: Dictionary, entrances: Arr
 		Ruin.new(shapes,body).build(Vector2(w,d),enclosure,data,ambience)
 		return
 	_walls(body,w,d,enclosure,data,entrances)
+	if data.get("construction","") == "iron_bars" and data.has("yard"):
+		_dressed_yard(body, w, d, String(data["yard"]))
 	if ruined:
 		pass
 	elif masses.is_empty() and String(data.get("roof_form","gable"))!="none":
@@ -218,6 +229,8 @@ func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3])
 	var frame := _node(center+Vector3.BACK*d/2,_body)
 	frame.scale.y = opening*0.96/2.4
 	_gate_leaves(frame,{"gate":data.get("gate","black"),"doorway_width":opening+0.36,"sill":data.get("step","72665c")},true)
+	if data.has("hanging_flag"):
+		_hanging_flag(_node(center+Vector3.BACK*d/2,_body), data["hanging_flag"])
 	var secondary := data.duplicate()
 	secondary.erase("corner_beasts")
 	secondary.merge({"ridge":"x","rise":0.86,"eave_lift":0.21,"roof_form":"gable","overhang":0.45,"ridge_tips":false},true)
@@ -232,6 +245,30 @@ func _gatehouse(w: float, d: float, data: Dictionary, entrances: Array[Vector3])
 	secondary.merge({"roof_form":"hip","eave_lift":0.43,"overhang":0.84},true)
 	_roof(_body,center,width,d,eave,secondary)
 	_roof(_body,center,width-0.58,d-0.58,height,data)
+
+## Stamped earth inside open iron enclosures. A paler walk runs between
+## the gates, with more intact bedding straw near the rails.
+func _dressed_yard(body: Node3D, w: float, d: float, soil: String) -> void:
+	var dirt := Shapes.spot_rng(body.position, 46)
+	var cols := ceili(w * 2.0)
+	var rows := ceili(d * 2.0)
+	var step := Vector2(w / cols, d / rows)
+	for j: int in rows:
+		var z := (j + 0.5) * step.y - d / 2.0
+		var i := 0
+		while i < cols:
+			var count := mini(cols - i, dirt.randi_range(1,3))
+			var span := step.x * count
+			var x := i * step.x + (span - w) * 0.5
+			var grade := 0.22 * (1.0 - smoothstep(0.3, d * 0.45, absf(z)))
+			var tint := Color(soil).lightened(grade * dirt.randf_range(0.32,0.86))
+			shapes.box(body, Vector3(x,0.027,z), Vector3(span,0.025,step.y), Shapes.tinted(tint.to_html(false),dirt,0.069))
+			if absf(z) > d * 0.22:
+				for k: int in dirt.randi_range(0,4):
+					var at := Vector3(x + span * dirt.randf_range(-0.32,0.32),0.047,z + step.y * dirt.randf_range(-0.38,0.38))
+					shapes.box(body, at, Vector3(dirt.randf_range(0.083,0.28),0.014,0.041), Shapes.tinted("cf9b55",dirt,0.19))
+			i += count
+
 
 ## Whether an entrance (from the building's middle) is in an east or west wall.
 func _x_face(door: Vector3, w: float, d: float) -> bool:
@@ -662,6 +699,10 @@ func _roof(into: Node3D, at: Vector3, w: float, d: float, height: float, data: D
 		Shelter.new(shapes,root,data).reed_roof(Vector2(wide,deep),height,rise)
 		return
 	if data.get("stepped_tiles",false):
+		if data.get("roof_tiles","")=="cloth":
+			root.name = "CanvasRoof"
+			Shelter.new(shapes,root,data).field_roof(Vector2(wide,deep),height,rise)
+			return
 		if data.get("roof_tiles","")=="sun_pan":
 			const SunRoof = preload("res://presentation/voxel/props/voxel_sun_roof.gd")
 			SunRoof.new(shapes,root,data).build(Vector2(wide,deep),height,facade,ambience)

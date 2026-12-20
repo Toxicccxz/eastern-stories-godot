@@ -10,6 +10,7 @@ extends RefCounted
 ## and the 竹林道 in the gale to the great yellow stone; the 洞内石室 and its blue-lit bookcase.
 ## The 2D maps decide every way through: each is walked end to end past the blocked furniture.
 const Hawk := preload("res://presentation/voxel/props/voxel_perched_hawk.gd")
+const Mirror := preload("res://presentation/voxel/props/voxel_sun_mirror.gd")
 const Work := preload("res://tests/runtime/snow_work_income_test.gd")
 const Still := preload("res://tests/runtime/snow_south_road_test.gd")
 const Existing := preload("res://tests/presentation/voxel_gameplay_test.gd")
@@ -131,12 +132,28 @@ func _check_pass(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	for kind: String in ["iron_chain", "iron_gate", "gate_pier", "winch", "iron_palisade", "far_peak", "mirror", "reeds", "light_shaft", "campfire", "tiger_head", "stone_door"]:
 		_check(kind in kinds, "the pass has its %s" % kind)
 	_check(kinds.count("far_peak") == 2 and kinds.count("iron_palisade") >= 4 and kinds.count("gate_pier") == 2, "the camel's two humps (canyon7.c), the palisade round the camp (canyon3.c), the gate's two piers on their blocked boxes (canyon5.c)")
+	for part: String in ["RaisedIronGate", "GateGuideLeft", "GateGuideRight", "GateWinch"]:
+		var node := view.geometry.find_child(part, true, false) as Node3D
+		_check(node != null and node in view.occlusion.roots, "walking under the gate can reveal the player through %s" % part)
+	var watches := view.geometry.find_children("WatchPosts", "Node3D", true, false)
+	_check(watches.size() == 2, "both sections of the road-facing palisade have watch posts")
+	for posts: Node in watches:
+		_check(posts.get_parent() in view.occlusion.roots, "the palisade reveals the player behind its posts")
+	_check(view.geometry.find_child("RailMagpie", true, false) != null, "a bird on the palisade can change perches")
+	var roofs: Array[String] = []
 	var tents: int = 0
 	var bars: int = 0
 	for building: Dictionary in view.layout.get("buildings", []):
 		tents += 1 if building.get("construction", "") == "cloth" and building.get("roof_tiles", "") == "cloth" else 0
 		bars += 1 if building.get("construction", "") == "iron_bars" else 0
+		if building.get("construction", "") == "cloth" and building.get("stepped_tiles", false):
+			var form := String(building["roof_form"])
+			if form not in roofs:
+				roofs.append(form)
 	_check(tents == 6 and bars == 2, "six tents of cloth and two yards in iron bars, by building data: %d, %d" % [tents, bars])
+	_check(roofs.size() == tents and view.geometry.find_children("CanvasRoof", "Node3D", true, false).size() == tents,
+		"the camp's six cloth roofs have distinct stepped profiles")
+	_check(view.geometry.terrain_cells.get(Vector2i(344, 840)) == "street", "the yellow stones continue through the reeds")
 	var cliffs: VoxelCliffs = view.geometry.cliffs
 	_check(cliffs != null and cliffs.heights.size() > 1500 and cliffs.face_count > 2000, "the barren mountains stand as raised rock")
 	_check(cliffs != null and cliffs.heights.get(Vector2i(1208, 424), 0.0) >= 6.0, "the chain wall stands 十七、八丈: %s" % [cliffs.heights.get(Vector2i(1208, 424), 0.0) if cliffs != null else null])
@@ -179,6 +196,17 @@ func _check_pass(tree: SceneTree, session: WorldSessionController, map: WorldMap
 	_check(await MapPlaces.drive_through(tree, map, [&"canyon.canyon3", &"canyon.canyon2", &"canyon.stone_forest1", &"canyon.stone_forest2", &"canyon.stone_forest3"]), "west along the 黄石穿林路 into the clearing")
 	# Short of the passage itself (stepping on it would take the mirror).
 	_check(await MapPlaces.drive(tree, map, MapPlaces.spot(map, &"canyon.stone_forest3", Vector2(16, 760), 48.0)), "up to the mirror")
+	var glass := view.geometry.find_child("SunMirror", true, false) as Mirror.Reflection
+	_check(glass != null, "the bronze mirror in the clearing has a reflective face")
+	if glass != null:
+		var original := air.observer
+		air.observer = Vector2(344, 832)
+		glass._process(0.0)
+		var far := glass.last
+		air.observer = map.player_body.global_position
+		glass._process(0.0)
+		_check(far.x == 0.0 and glass.last.x > 0.45, "the reflection strengthens as the traveller nears the mirror")
+		air.observer = original
 	var button := session.shared_ui().find_child("ViewSide", true, false) as VoxelViewSideButton
 	_check(map.place_player(&"canyon.canyon3", MapPlaces.zone_spot(map, &"canyon.canyon3")), "TEST-ONLY: back on 隘口小路")
 	await _frames(tree, 2)
