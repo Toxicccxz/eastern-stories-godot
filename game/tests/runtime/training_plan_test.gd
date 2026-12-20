@@ -339,8 +339,45 @@ func _test_paper_by_pad(tree: SceneTree) -> void:
 	_check(panel.own_row.has_focus(), "↑: back on 我自己分: %s" % _focused(tree))
 	_hud._presentation_layout.close_frame()
 	await _frames(tree, 2)
+	await _test_narrow_lessons(tree)
 	tree.root.size = size_before
 	tree.root.content_scale_factor = scale_before
+
+
+## Single lessons on narrow paper. The scroll itself can grow past the paper, so compare
+## the controls to the heading's right edge, independent of the scroll's minimum width.
+func _test_narrow_lessons(tree: SceneTree) -> void:
+	var language := LocalizationService.new()
+	language.apply("ru")
+	_stand({&"unarmed": 20, &"liuh-ken": 12}, 300)
+	var panel: TeacherPanel = _school.ui
+	var opened: bool = _hud.nearby.choose(_school.npc.character_id) and _hud.interact()
+	await _frames(tree, 3)
+	opened = opened and _hud.interaction_open() and _hud.interaction_panel.press(_school.verb())
+	await _frames(tree, 4)
+	if _check(opened and panel.panel.on_paper, "the teacher on Russian paper"):
+		if not panel.learn_buttons[&"unarmed"].is_visible_in_tree():
+			panel.own_row.pressed.emit()
+		var line := panel.learn_buttons[&"unarmed"] as LedgerRow
+		line.grab_focus()
+		await _frames(tree, 35)
+		var edge: float = _hud.interaction_panel._heading.get_global_rect().end.x + 1.0
+		var font: Font = line.get_theme_default_font()
+		var px: int = line.get_theme_default_font_size()
+		var plate: float = font.get_string_size(line.act, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 28.0
+		_check(line._plate_end >= plate and panel.run_buttons[&"unarmed"].get_global_rect().end.x <= edge, "both lesson actions fit the paper")
+		_check(line._aside_lines != null or font.get_string_size(line.aside, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= line.size.x, "the lesson's essence cost fits")
+		panel.run_buttons[&"liuh-ken"].pressed.emit()
+		await _frames(tree, 12)
+		var slip: TrainingSlip = panel.slip
+		_check(slip.swap_button.is_visible_in_tree() and slip.swap_button.get_global_rect().end.x <= edge and slip.budget.get_global_rect().end.x <= edge, "改成练习 and the end of the spending slider fit")
+		slip.cancel()
+		panel.learn_buttons[&"unarmed"].pressed.emit()
+		await _frames(tree, 30)
+		_check(panel.follow_button.is_visible_in_tree() and panel.follow_button.get_global_rect().end.x <= edge and line.get_global_rect().end.x <= edge, "接着练习 keeps the other skills on the paper too")
+	_hud._presentation_layout.close_frame()
+	language.release()
+	await _frames(tree, 2)
 
 
 func _frames(tree: SceneTree, count: int) -> void:

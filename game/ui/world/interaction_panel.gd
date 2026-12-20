@@ -268,6 +268,8 @@ const SIDE: float = 236.0
 ## The least the paper keeps of the window's width: a picture that would leave it less (a
 ## small or narrow window, where the picture's whole pixels are large) does not stand.
 const PAPER_LEAST: float = 300.0
+## Try to leave this much writing space inside the margins for long actions and status lines.
+const TEXT_ROOM: float = 320.0
 ## reveal() lets go once what it follows has not grown for this long (longer than a written
 ## line takes to fill).
 const REVEAL_STILL: float = 0.8
@@ -1247,9 +1249,17 @@ func _arrange() -> void:
 	match _form:
 		Form.PERSON:
 			room = Rect2(Vector2.ZERO, size)
-			var most: float = room.size.x - EDGE * 2.0 - marks_wide - PAPER_LEAST
+			var available: float = room.size.x - EDGE * 2.0 - marks_wide
+			var most: float = available - PAPER_LEAST
 			_stands = _portrait.texture != null and _portrait.fit.x + 44.0 <= most and _portrait.fit.y + 60.0 <= room.size.y
 			side = maxf(SIDE, _portrait.fit.x + 44.0) if _stands else clampf(most, 0.0, SIDE)
+			# Long bookmarks can leave less than a line of actions on the paper. Give it
+			# the spare space beside the portrait, keeping the picture and name intact.
+			var needed: float = font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 24.0
+			if _stands:
+				needed = maxf(needed, _portrait.fit.x + 44.0)
+			var spare: float = available - INSET * 2.0 - 2.0 - TEXT_ROOM
+			side = minf(side, maxf(needed, spare))
 		Form.BANNER:
 			side = SIDE_BANNER if _upright() else clampf(font.get_string_size(_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 40.0, SIDE_BANNER, 200.0)
 			# A name written across takes more room than one hanging down: the window is wider
