@@ -56,7 +56,14 @@ func run_all(tree: SceneTree) -> Dictionary:
 	_check(_standing(map.shown_topics_selected(), "封山剑法") == NpcInquiry.Standing.SPENT, "heard, on the 见识录: dimmed: %s" % [map.shown_topics_selected()])
 
 	# Heard: the letter back, 官爷 now says only what it says again: dimmed, last.
+	# TEST-ONLY: before the first greeting AND before the first journal tick.
+	player.state.seen_npcs.erase("snow.npc.waiter")
+	player.state.quests.clear()
+	player.state.journal.clear()
 	var lines: Array[String] = map.ask_selected("官爷")
+	session.record_journal()
+	_check(player.state.quests.has("main.prologue#started") and player.state.quests.has("main.prologue/waiter"), "a first, fast question starts and advances the decree")
+	_check(StoryQuestLog.objective(player.state, GameContent.catalog().story_quests()) == "去镇前的广场，看看官爷们在做什么。", "no second question needed")
 	_check(lines.any(func(line: String) -> bool: return line.contains("信")) and int(player.state.marks.get("拿回了荐信", 0)) == 1, "官爷: the letter handed back: %s" % [lines])
 	shown = map.shown_topics_selected()
 	_check(_standing(shown, "官爷") == NpcInquiry.Standing.SPENT and _leads_first(shown), "官爷 heard: dimmed, among the last: %s" % [shown])

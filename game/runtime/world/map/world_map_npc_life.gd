@@ -922,7 +922,7 @@ func _note_player_arrival() -> void:
 	for npc: NpcRuntimeState in _map.npcs.residents:
 		if npc.world_location().zone_id == zone_id:
 			if not resumed:
-				_meet(npc)
+				meet(npc)
 				_welcome(npc, welcomed)
 			_consider_stealing(npc)
 			_map.patrols.meet(npc)
@@ -1283,7 +1283,7 @@ func npc_arrived(npc: NpcRuntimeState) -> void:
 		_await_greeting(npc)
 	if ambience != null and player_shares_zone(npc):
 		_start_own_calls(npc)
-		_meet(npc)
+		meet(npc)
 		_consider_stealing(npc)
 		_map.patrols.meet(npc)
 		_map.hostilities.player_init([npc])
@@ -1291,13 +1291,13 @@ func npc_arrived(npc: NpcRuntimeState) -> void:
 
 ## The player's init() for one who walks into their place, and its own (a constable's catch).
 func npc_walked_in(npc: NpcRuntimeState) -> void:
-	_meet(npc)
+	meet(npc)
 	_map.hostilities.player_init([npc])
 	_map.patrols.meet(npc)
 
 
 ## The player meets `npc` in their room (游识神通's list).
-func _meet(npc: NpcRuntimeState) -> void:
+func meet(npc: NpcRuntimeState) -> void:
 	# A ghost is seen only by a ghost (char.c visible()); one not seen is not met.
 	if _player != null and _player.exists_in_world and _map.player_sees(npc):
 		PlayerEssenceMagic.meet(_player.state, npc, not _map.npcs.summoner_of(npc.character_id).is_empty())
@@ -1577,7 +1577,7 @@ func random_move(npc: NpcRuntimeState) -> bool:
 		_map.hud().append_log_lines([move.leave_line(npc.definition().display_name)])
 	# The player's init() for one who walks in.
 	if player_shares_zone(npc):
-		_meet(npc)
+		meet(npc)
 		_map.hostilities.player_init([npc])
 	return true
 

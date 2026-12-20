@@ -66,9 +66,12 @@ static func heard_entries(state: CharacterState, npc_id: StringName, topic: Stri
 	for chain: JournalChainDefinition in chains:
 		for entry: JournalEntryDefinition in chain.entries:
 			var key: String = chain.key_of(entry)
-			if (
-				entry.when == JournalEntryDefinition.When.HEARD and not state.journal.has(key)
-				and StringName(entry.key) == npc_id and entry.topic == topic
+			if state.journal.has(key) or StringName(entry.key) != npc_id:
+				continue
+			# Meet first, even if the first question precedes the greeting. A
+			# later SEEN entry would otherwise displace the answer's advice.
+			if (entry.when == JournalEntryDefinition.When.HEARD and entry.topic == topic) or (
+				entry.when == JournalEntryDefinition.When.SEEN and state.seen_npcs.has(entry.key)
 			):
 				state.journal[key] = state.journal.size() + 1
 				recorded.append(Fresh.new(chain, entry))
