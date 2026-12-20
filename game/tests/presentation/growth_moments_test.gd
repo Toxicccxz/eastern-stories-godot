@@ -155,17 +155,22 @@ func _check_quests(tree: SceneTree) -> void:
 	target.text = "目标"
 	var scroll := QuestBanner.new()
 	layer.add_child(scroll)
-	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场，看看官爷们在做什么。", UiPalette.GOLD, 3.0, target, &"")
-	scroll.advance(0.5)
+	var pigment := Color(GrowthFx.moments().kinds.quest_updated.accent)
+	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场，看看官爷们在做什么。", pigment, 3.0, target, &"")
+	scroll.advance(0.08)
+	var heading_at := scroll._heading.global_position
+	check(scroll._clip.size.x < scroll._sheet.size.x and scroll._heading.get_theme_color("font_color") == HudArt.PEN and scroll._detail.get_theme_color("font_color") == HudArt.PEN, "ink on the HUD paper, pigment only on the seal")
+	scroll.advance(0.42)
+	check(scroll._heading.global_position == heading_at and scroll._sheet.position == Vector2.ZERO, "unrolling reveals the stationary pixel letters")
 	check(scroll._box.size.y < 165 and scroll._detail.visible and scroll._clip.visible, "first unroll fits all three lines: %s" % [scroll._box])
 	scroll.advance(2.1)
-	check(not scroll._clip.visible and scroll.visible and scroll.landing() == target.position + HudArt.NOTE_MARK, "the seal heads for the actual note")
+	check(not scroll._clip.visible and scroll.visible and scroll.landing() == target.position + HudArt.NOTE_MARK, "the paper roll heads for the actual note")
 	target.position += Vector2(21, 31)
 	check(scroll.landing() == target.position + HudArt.NOTE_MARK, "the landing follows a reflow")
 	target.hide()
 	check(not scroll.landing().is_finite(), "no flight to a hidden row")
 	scroll.advance(0.5)
-	check(not scroll.visible, "the seal is gone")
+	check(not scroll.visible, "the scroll is gone")
 	layer.free()
 
 

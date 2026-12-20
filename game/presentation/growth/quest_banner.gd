@@ -1,19 +1,20 @@
 class_name QuestBanner
 extends Control
-## A silk dispatch. The two rollers close on a travelling seal, which lands
+## The HUD's paper on two wooden rollers. The folded dispatch lands
 ## on the actual mark of the HUD note. All coordinates are in this canvas.
 
 const Ink := HudArt.Ink
-const GOLD := Color("e8bb71")
-const IVORY := Color("fff0cf")
-const SILK := Color("112624")
+const WOOD := Color("704327")
+const GRAIN := Color("995f36")
+const BRASS := Color("b88949")
 const EDGE := 24.0
 const PAD := 38.0
 const FOLD := 0.23
-const FLIGHT := 0.32
+const FLIGHT := 0.38
 const PULSE := 0.18
 
 var _clip := Control.new()
+var _sheet := Control.new()
 var _heading: Label
 var _detail: Label
 var _category: Label
@@ -35,9 +36,13 @@ func _ready() -> void:
 	_clip.clip_contents = true
 	_clip.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_clip)
-	_category = _label("Category", IVORY)
-	_heading = _label("Heading", GOLD)
-	_detail = _label("Objective", IVORY)
+	# The fibre pattern and the text stay still under the moving rollers.
+	_sheet.mouse_filter = MOUSE_FILTER_IGNORE
+	_clip.add_child(_sheet)
+	_sheet.draw.connect(_paper)
+	_category = _label("Category", HudArt.LIGHT)
+	_heading = _label("Heading", HudArt.PEN)
+	_detail = _label("Objective", HudArt.PEN)
 	resized.connect(_fit)
 	hide()
 
@@ -51,7 +56,7 @@ func _label(id: String, colour: Color) -> Label:
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_font_size_override("font_size", GameTheme.BODY_SIZE)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_clip.add_child(label)
+	_sheet.add_child(label)
 	return label
 
 
@@ -60,7 +65,6 @@ func present(category: String, heading: String, detail: String, accent: Color, s
 	_accent = accent
 	_category.text = category
 	_heading.text = heading
-	_heading.add_theme_color_override("font_color", accent)
 	_detail.text = detail
 	_detail.visible = not detail.is_empty()
 	_fold_sound = fold_sound
@@ -85,16 +89,18 @@ func _fit() -> void:
 	var width := minf(limit, maxf(320.0, ceilf(wide) + 8.0))
 	for label: Label in [_category, _detail]:
 		width = minf(limit, maxf(width, ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x) + 8.0))
-	var y := 0.0
+	var y := 8.0
 	for label: Label in [_category, _heading, _detail]:
 		if not label.visible:
 			continue
 		label.size = Vector2(width, 0)
 		# A wrapped Label still reports the previous width's height on assignment.
 		label.size.y = label.get_minimum_size().y
-		label.position = Vector2(0, y)
-		y += label.size.y + (10.0 if label == _category else 5.0)
-	var outer := Vector2(width + PAD * 2.0, y + 12.0)
+		label.position = Vector2(PAD, y)
+		y += label.size.y + (6.0 if label == _category else 4.0)
+	var outer := Vector2(width + PAD * 2.0, y + 10.0)
+	_sheet.size = outer
+	_sheet.queue_redraw()
 	_box = Rect2(Vector2((size.x - outer.x) * 0.5, maxf(14.0, size.y * 0.10 - outer.y * 0.5)).round(), outer)
 	_layout()
 
@@ -119,12 +125,11 @@ func _remaining() -> float:
 func _layout() -> void:
 	var opening := clampf(_age / (_scale_time * 0.32), 0.0, 1.0)
 	var closing := clampf((_remaining() - FLIGHT - PULSE) / FOLD, 0.0, 1.0)
-	var width := lerpf(16.0, _box.size.x, 1.0 - pow(1.0 - minf(opening, closing), 3.0))
+	var width := roundf(lerpf(20.0, _box.size.x, 1.0 - pow(1.0 - minf(opening, closing), 3.0)))
 	_clip.size = Vector2(width, _box.size.y)
-	_clip.position = _box.position + Vector2((_box.size.x - width) * 0.5, 0)
+	_clip.position = _box.position + Vector2(roundf((_box.size.x - width) * 0.5), 0)
 	_clip.visible = closing > 0.0
-	for label: Label in [_category, _heading, _detail]:
-		label.position.x = roundf(PAD + _box.position.x - _clip.position.x)
+	_sheet.position = _box.position - _clip.position
 	queue_redraw()
 
 
@@ -142,39 +147,60 @@ func landing() -> Vector2:
 	return local if Rect2(Vector2.ZERO, size).has_point(local) else Vector2.INF
 
 
+## Same paper as the room note. The heading is ink in every state, with
+## only the small, double-bordered seal changing its pigment.
+func _paper() -> void:
+	var c := _sheet
+	HudArt.paper(c)
+	var w := c.size.x
+	var h := c.size.y
+	var mid := roundf(w * 0.5)
+	var text_width := _category.get_theme_font("font").get_string_size(_category.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x
+	var half := minf(mid - 16, ceilf(text_width * 0.5) + 10)
+	var seal := Rect2(mid - half, _category.position.y - 4, half * 2, _category.size.y + 7)
+	var y := roundf(seal.get_center().y)
+	if seal.position.x > 56:
+		for x: float in [23.0, seal.end.x + 10]:
+			HudArt.Book.line(c, x, y, seal.position.x - 33, HudArt.FADE)
+	c.draw_rect(seal, _accent)
+	c.draw_rect(seal.grow(-2), HudArt.PAPER, false)
+	for x: float in [12.0, w - 13]:
+		c.draw_rect(Rect2(x, 4, 1, h - 8), BRASS)
+		for bottom: bool in [false, true]:
+			var corner := Vector2(x, h - 9 if bottom else 8)
+			c.draw_rect(Rect2(corner - Vector2(4, 4), Vector2(9, 9)), HudArt.FADE, false)
+			c.draw_rect(Rect2(corner - Vector2.ONE, Vector2(3, 3)), HudArt.RED)
+
+
 func _draw() -> void:
 	if not _clip.visible:
 		_draw_flight()
 		return
-	var cloth := _clip.get_rect()
-	var center := cloth.get_center()
-	cloth.position.y += 10
-	cloth.size.y -= 10
-	draw_rect(Rect2(cloth.position + Vector2(0, 5), cloth.size).grow(3), Color(0, 0, 0, 0.38))
-	Ink.grad(self, cloth, Color("28433d"), SILK, true)
-	draw_rect(cloth, GOLD, false, 2)
-	draw_rect(cloth.grow(-5), Color(GOLD, 0.55), false)
-	# Gold stitching and twin clasps travel with the rollers.
-	for side: float in [-1.0, 1.0]:
-		var x := center.x + side * cloth.size.x * 0.5
-		var rod := Rect2(x - 5, cloth.position.y - 5, 10, cloth.size.y + 10)
-		Ink.grad(self, rod, Color("b8723d"), Color("4b231b"))
-		draw_line(rod.position + Vector2(3, 0), rod.end - Vector2(7, 0), GOLD, 2)
-		for y: float in [rod.position.y, rod.end.y]:
-			draw_rect(Rect2(x - 7, y - 3, 14, 6), GOLD)
-			Ink.diamond(self, Vector2(x, y), 4, IVORY)
-		if cloth.size.x > 80:
-			Ink.diamond(self, Vector2(x - side * 19, center.y + 5), 7, _accent)
-			Ink.diamond(self, Vector2(x - side * 19, center.y + 5), 4, SILK)
-		var gleam := 1.0 - clampf(_age / (_scale_time * 0.62), 0.0, 1.0)
-		if gleam > 0.0:
-			for n: int in 6:
-				var spark := Vector2(x + side * (1.0 - gleam) * (12 + n * 5), center.y + sin(n * 4.0) * 42 - 28 * (1.0 - gleam))
-				Ink.diamond(self, spark, 1.0 + gleam * (n % 3 + 1), Color(_accent, gleam))
-	var tab_width := minf(cloth.size.x - 6, _category.get_theme_font("font").get_string_size(_category.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x + 36)
-	var tab := Rect2(center.x - tab_width / 2, _box.position.y - 2, tab_width, _category.size.y + 5)
-	draw_rect(tab, Color("943827"))
-	draw_rect(tab, GOLD, false)
+	var sheet := _clip.get_rect()
+	draw_rect(Rect2(sheet.position + Vector2(2, 4), sheet.size), Color("30190788"))
+	for x: float in [sheet.position.x - 7, sheet.end.x + 7]:
+		_roller(x, sheet.position.y, sheet.size.y)
+
+
+## Stepped wood grain, end caps and brass bands. One-pixel cuts stay on
+## the pixel grid as the roll opens and closes.
+func _roller(x: float, y: float, height: float) -> void:
+	draw_rect(Rect2(x - 7, y - 2, 14, height + 4), HudArt.PEN)
+	draw_rect(Rect2(x - 5, y, 9, height), WOOD)
+	draw_rect(Rect2(x - 4, y, 4, height), GRAIN)
+	draw_rect(Rect2(x - 3, y, 1, height), Color("cc9359"))
+	for j: int in range(12, int(height) - 18, 18):
+		draw_rect(Rect2(x - 3, y + j, 1, 5), GRAIN)
+		draw_rect(Rect2(x + 1, y + j + 6, 1, 8), HudArt.PEN)
+		draw_rect(Rect2(x + 2, y + j + 2, 1, 5), GRAIN)
+	for edge: float in [y, y + height]:
+		var sign_y := 1 if edge == y else -1
+		draw_rect(Rect2(x - 5, edge - sign_y * 3 - 4, 10, 8), HudArt.PEN)
+		draw_rect(Rect2(x - 3, edge - sign_y * 4 - 2, 6, 4), WOOD)
+		draw_rect(Rect2(x - 8, edge - 4, 16, 8), HudArt.PEN)
+		draw_rect(Rect2(x - 7, edge - 3, 14, 5), BRASS)
+		draw_rect(Rect2(x - 6, edge - 3, 9, 2), HudArt.GOLD)
+		draw_rect(Rect2(x - 6, edge + sign_y * 7, 12, 2), BRASS)
 
 
 func _draw_flight() -> void:
@@ -183,19 +209,31 @@ func _draw_flight() -> void:
 		return
 	var t := clampf(1.0 - (_remaining() - PULSE) / FLIGHT, 0.0, 1.0)
 	if t >= 1.0:
-		var fade := _remaining() / PULSE
-		draw_arc(to, 8 + 22 * (1.0 - fade), 0, TAU, 32, Color(GOLD, fade), 2, true)
-		Ink.diamond(self, to, 10 * fade, Color(IVORY, fade))
+		# A brief impression of the same cinnabar diamond as the HUD note.
+		var radius := roundf(7 + 6 * _remaining() / PULSE)
+		Ink.diamond(self, to.round(), radius, HudArt.RED)
+		Ink.diamond(self, to.round(), roundf(radius * 0.42), HudArt.PAPER)
 		return
 	var start := _box.get_center()
 	var bend := Vector2(lerpf(start.x, to.x, 0.58), maxf(8.0, minf(start.y, to.y) - 90))
-	# A tapering comet trail and a miniature red seal with the note's diamond.
-	for i: int in range(10, -1, -1):
-		var u := maxf(0.0, t - i * 0.024)
-		var point := start.bezier_interpolate(start, bend, to, smoothstep(0.0, 1.0, u))
-		var radius := lerpf(16.0, 7.0, u) * (1.0 - i / 11.0)
-		draw_circle(point, radius * 1.6, Color(_accent, (1.0 - i / 11.0) * 0.16))
-		Ink.diamond(self, point, radius, Color(_accent, 1.0 - i / 11.0))
-		if i == 0:
-			Ink.diamond(self, point, radius * 0.8, HudArt.RED)
-			Ink.diamond(self, point, radius * 0.38, IVORY)
+	var point := start.bezier_interpolate(start, bend, to, smoothstep(0.0, 1.0, t)).round()
+	# A miniature paper roll, the brass ends still visible, bound in red.
+	# Short, square-edged strokes keep it legible over the dark wooden frame.
+	var speed := roundf(sin(PI * t) * 24)
+	if speed > 3:
+		for i: int in 3:
+			var length := roundf(speed * (1.0 if i == 1 else 0.5))
+			var stroke := Rect2(point.x + 14, point.y + (i - 1) * 7, length, 2)
+			draw_rect(stroke.grow(1), HudArt.PEN)
+			draw_rect(stroke, HudArt.GOLD if i == 1 else HudArt.PAPER)
+	var unit := 3 if t < 0.14 else (2 if t < 0.84 else 1)
+	draw_set_transform(point, 0, Vector2.ONE * unit)
+	draw_rect(Rect2(-5, -9, 10, 18), HudArt.PEN)
+	draw_rect(Rect2(-4, -8, 8, 16), BRASS)
+	draw_rect(Rect2(-6, -7, 12, 14), HudArt.PEN)
+	draw_rect(Rect2(-5, -6, 10, 12), HudArt.PAPER)
+	draw_rect(Rect2(2, -6, 3, 12), Color("d2ac70"))
+	draw_rect(Rect2(-6, -2, 12, 4), HudArt.RED)
+	Ink.diamond(self, Vector2.ZERO, 4, HudArt.RED)
+	Ink.diamond(self, Vector2.ZERO, 2, HudArt.LIGHT)
+	draw_set_transform(Vector2.ZERO)
