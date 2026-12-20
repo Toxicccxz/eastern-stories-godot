@@ -324,6 +324,7 @@ func _lay_roads() -> void:
 			row.aside = tr("只练习，不花潜能")
 		# TRANSLATORS: on a road's opened line: what pressing it does (shows the slip that says what the run comes to).
 		row.act = tr("看帖")
+		row.wrap_caption()
 	var family: FamilyDefinition = catalog.family(_contact.teaching().family_id) if _contact.teaching() != null else null
 	var asks: String = "" if family == null or _plans.is_empty() else family.training_ask
 	ask_label.text = "" if asks.is_empty() else ShownText.of(tr(TrainingLines.PLAN_SAID).format({"npc": tr(_contact.display_name()), "line": tr(asks)}))

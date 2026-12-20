@@ -130,6 +130,34 @@ func _test_ledger_row(tree: SceneTree) -> void:
 	check(not row.read() and other.read() and is_equal_approx(row.custom_minimum_size.y, LedgerRow.LINE) and other.custom_minimum_size.y > LedgerRow.LINE, "the next line read: this one closes, that one opens")
 	other.disabled = true
 	check(not other.read(), "a line that cannot be pressed does not open")
+	# A teacher's route, with the same available width as the Russian page at 720p.
+	var route := LedgerRow.new()
+	route.theme = GameTheme.shared()
+	route.title = "Кулак семьи Лю — ступенью выше"
+	route.figure = "до ур. 20"
+	route.note = "Основы рукопашного боя 16 · Кулак семьи Лю 16"
+	route.act = "Открыть лист"
+	route.aside = "Потенциал: около 89"
+	route.ledger = true
+	tree.root.add_child(route)
+	route.size.x = 215.0
+	route.wrap_caption()
+	route.grab_focus()
+	for i: int in 30:
+		route._process(0.02)
+	var figure_width := route.get_theme_default_font().get_string_size(route.figure, HORIZONTAL_ALIGNMENT_LEFT, -1, route.get_theme_default_font_size()).x
+	check(route._title_lines != null and route._title_lines.get_line_count() > 1 and route._last_width + figure_width <= route.size.x, "the long title wraps clear of the target level")
+	check(route.custom_minimum_size.y > LedgerRow.LINE + route._opened() and route.custom_minimum_size.y <= 187.0, "the open route fits above the teacher's reply")
+	route.aside = "Только упражнения, без Потенциала"
+	route.wrap_caption()
+	route._process(0.02)
+	check(route._aside_lines != null and route._aside_lines.get_line_count() == 2 and route.custom_minimum_size.y <= 187.0, "the practice cost gets two lines above the plate")
+	route.size.x = 480.0
+	# Give the aside at the foot a frame to move beside its plate again.
+	for i: int in 3:
+		await tree.process_frame
+	check(route._title_lines == null and route._aside_lines == null and is_equal_approx(route.custom_minimum_size.y, LedgerRow.LINE + route._opened()), "the wider road fits on a single line again")
+	route.queue_free()
 	row.ledger = false
 	check(not row.has_theme_stylebox_override("normal") and is_equal_approx(row.custom_minimum_size.y, row.plain_height) and beside.visible, "off paper again: the row it was")
 	check(row.focus_neighbor_right.is_empty() and beside.focus_neighbor_left.is_empty() and beside.focus_neighbor_right.is_empty() and row.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, "and the paper's ways between them are let go")
