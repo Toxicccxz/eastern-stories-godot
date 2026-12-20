@@ -7,11 +7,13 @@ extends Node3D
 ## gameplay random draws, nothing saved.
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
 const Gull = preload("res://presentation/voxel/voxel_gull.gd")
+const Forager = preload("res://presentation/voxel/terrain/voxel_forager.gd")
 const Koi = preload("res://presentation/voxel/terrain/voxel_koi.gd")
 const Tumbleweed = preload("res://presentation/voxel/terrain/voxel_tumbleweed.gd")
 var clock: float = 0.0
 var _birds: Array[Dictionary] = []
 var _gulls: Array[Gull] = []
+var _foragers: Array[Forager] = []
 var _tumbleweeds: Array[Tumbleweed] = []
 var _motes: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
@@ -116,6 +118,8 @@ var _flame_entries: Array[Dictionary] = []
 ## birds), `wader` (folded neck, trailing legs, slow beats) and `rise` (units between birds).
 ## `gulls`: [{"at": centre px, "radii": [x, z] px, "height": cruise altitude, "count": n,
 ## "size": scale}]. Leave the southern arc over open sea for the dive.
+## `orioles`, `hares`: [{"at": feeding place px, "cover": refuge px, "size": scale}].
+## Leave the ground between the hare's two places clear for its bounds.
 ## `veils`: low to high, so a sheet always draws over the water and the one below it.
 ## A bank under the playable surface is opaque, with its own shadow and crest colours.
 ## `fish`: [{"rect", "count",
@@ -162,6 +166,15 @@ func carry(sheet: ShaderMaterial) -> void:
 
 ## More of the same after `configure` (a room's life adds what its use calls for: VoxelLife).
 func add(data: Dictionary) -> void:
+	if data.has("orioles") or data.has("hares"):
+		var coats := Shapes.new()
+		for kind: String in ["orioles", "hares"]:
+			for patch: Dictionary in data.get(kind, []):
+				var animal := Forager.new(coats, patch, kind == "orioles")
+				add_child(animal)
+				_foragers.append(animal)
+		coats.pool_plain_colours()
+		coats.flush()
 	if data.has("gulls"):
 		var feathers := Shapes.new()
 		var group := 0
@@ -779,6 +792,9 @@ func advance(delta: float, dawn: float = 0.0, rain: float = 0.0) -> void:
 			sheet.set_shader_parameter("air", Vector4(night, dawn, rain, wind_blow))
 	_watch()
 	_refresh_near()
+	for animal: Forager in _foragers:
+		if not _watching or _seen(animal.centre, animal.reach):
+			animal.advance(delta, clock, observer / VoxelMapGeometry.UNIT, wind_heading * wind_blow, night)
 	for bird: Dictionary in _birds:
 		var t: float = clock*float(bird["speed"])+float(bird["phase"])
 		var node: Node3D = bird["node"]

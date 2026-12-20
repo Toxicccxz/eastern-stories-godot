@@ -239,5 +239,5 @@ layout_path = "res://data/canyon/voxel/bamboo.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(192, 32)
-metadata/look = {"kind": "boulder", "colors": ["c9a85a", "d6b86a", "b9975a", "e0c47a"], "tall": 1.35, "chips": 5, "lichen_color": "7a8a9a"}
+metadata/look = {"kind": "boulder", "colors": ["bf8e48", "daa959", "936538", "ead088"], "tall": 1.35, "chips": 8, "lichen_color": "617839", "slide_for": "canyon.bamboo3.gap", "seam_color": "6bbaef"}
 metadata/footprint = Vector2(128, 64)
