@@ -3,6 +3,9 @@ extends PaperScroll
 ## The folded dispatch lands on the actual mark of the HUD note.
 
 const PAD := 38.0
+const SIDE_PAD := 24.0
+const ACTION_SPACE := 112.0
+const FOOT := 14.0
 const FOLD := 0.23
 const FLIGHT := 0.38
 const PULSE := 0.18
@@ -61,7 +64,19 @@ func _fit() -> void:
 	if compact:
 		_fit_strip()
 		return
-	var limit := maxf(100.0, minf(size.x - EDGE * 2.0, size.x * 0.68) - PAD * 2.0)
+	_heading.remove_theme_constant_override("line_spacing")
+	_fit_full(_paper_width(0.68, 320.0 + PAD * 2.0), PAD)
+	# The middle of the map belongs to the player and the action prompt.
+	# A long dispatch that would reach them becomes a column on the right.
+	var side := floorf(size.x * 0.5) - ACTION_SPACE - EDGE
+	if _card_right > 0.0 and _box.end.y > size.y * 0.4 and side > 2.0 * SIDE_PAD + 100.0:
+		_fit_full(minf(side, _box.size.x), SIDE_PAD)
+		_box.position.x = size.x - EDGE - _box.size.x
+	_layout()
+
+
+func _fit_full(space: float, pad: float) -> void:
+	var limit := maxf(100.0, space - pad * 2.0)
 	var font := _heading.get_theme_font("font")
 	var large := GameTheme.BODY_SIZE * 2
 	var wide := font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, large).x
@@ -71,6 +86,8 @@ func _fit() -> void:
 	var width := minf(limit, maxf(320.0, ceilf(wide) + 8.0))
 	for label: Label in [_category, _detail]:
 		width = minf(limit, maxf(width, ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, GameTheme.BODY_SIZE).x) + 8.0))
+	_detail.max_lines_visible = -1
+	_detail.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	var y := 8.0
 	for label: Label in [_category, _heading, _detail]:
 		if not label.visible:
@@ -78,33 +95,48 @@ func _fit() -> void:
 		label.size = Vector2(width, 0)
 		# A wrapped Label still reports the previous width's height on assignment.
 		label.size.y = label.get_minimum_size().y
-		label.position = Vector2(PAD, y)
+		var remaining := size.y - y - TOP - FOOT - CAP
+		if label == _detail and label.size.y > remaining:
+			# A few objectives list every school and contact. Keep whole lines
+			# on screen and mark the continuation; the journal has the full text.
+			var line := label.get_line_height() + label.get_theme_constant("line_spacing")
+			label.max_lines_visible = maxi(1, floori(remaining / line))
+			label.size.y = label.get_minimum_size().y
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.position = Vector2(pad, y)
 		y += label.size.y + (6.0 if label == _category else 4.0)
-	var outer := Vector2(width + PAD * 2.0, y + 10.0)
+	var outer := Vector2(width + pad * 2.0, y + FOOT - 4.0)
 	_place(outer)
-	_layout()
 
 
-## One line above the panel. Give the title the seal's place too if both won't fit.
+## Give the title the seal's place before wrapping. Above the 720p frame
+## two lines of the body face and both roller caps share just 60 pixels.
 func _fit_strip() -> void:
 	var font := _heading.get_theme_font("font")
 	var points := GameTheme.BODY_SIZE
 	_heading.add_theme_font_size_override("font_size", points)
-	var room := maxf(1.0, size.x - (EDGE + PAD) * 2.0)
+	_heading.add_theme_constant_override("line_spacing", 0)
+	var room := maxf(1.0, size.x - _card_right - (EDGE + PAD) * 2.0)
 	var title := ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 4.0
 	var seal := ceilf(font.get_string_size(_category.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 4.0
-	_category.visible = title + seal + 32.0 <= room
-	var inset := seal + 32.0 if _category.visible else 0.0
-	_heading.size = Vector2(minf(room, title), 0)
+	var inset := seal + 32.0
+	# Don't turn a one-line title into two for the seal. If it wraps
+	# anyway, keep the seal as long as both lines still fit.
+	_category.visible = title + inset <= room or (title > room and inset < room)
+	if not _category.visible:
+		inset = 0.0
+	_heading.size = Vector2(minf(room - inset, title), 0)
+	if _category.visible and _heading.get_line_count() > 2:
+		_category.hide()
+		inset = 0.0
+		_heading.size = Vector2(room, 0)
 	_heading.size.y = _heading.get_minimum_size().y
 	_category.size = Vector2(seal, 0)
 	_category.size.y = _category.get_minimum_size().y
-	var height := maxf(_heading.size.y, _category.size.y) + 14.0
+	var height := maxf(_heading.size.y + 4.0, _category.size.y + 14.0)
 	_category.position = Vector2(PAD, roundf((height - _category.size.y) * 0.5))
 	_heading.position = Vector2(PAD + inset, roundf((height - _heading.size.y) * 0.5))
-	_sheet.size = Vector2(PAD * 2.0 + inset + _heading.size.x, height)
-	_sheet.queue_redraw()
-	_box = Rect2(Vector2(roundf((size.x - _sheet.size.x) * 0.5), 7.0), _sheet.size)
+	_place(Vector2(PAD * 2.0 + inset + _heading.size.x, height), true)
 	_layout()
 
 

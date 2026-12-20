@@ -92,8 +92,6 @@ const PICTURES := {
 	],
 }
 
-## Right edge of the status card in the same canvas.
-var card_right := 0.0
 var _kind: StringName
 var _points: int
 
@@ -125,24 +123,22 @@ func _fit() -> void:
 	if not visible or _heading == null:
 		return
 	var font := _heading.get_theme_font("font")
-	# Allow for both rollers between the status card and the room note.
-	# On a narrow canvas keep a readable column beside the card.
-	var room_left := size.x - WorldViewOverlay.ROOM_TEXT_WIDTH - WorldViewOverlay.BANNER_MARGIN
-	var column := maxf(MIN_COLUMN, room_left - card_right - 2.0 * EDGE)
-	var limit := maxf(100.0, minf(size.x * MOST_WIDE, column) - LEFT - RIGHT)
+	var limit := maxf(100.0, _paper_width(MOST_WIDE, MIN_COLUMN) - LEFT - RIGHT)
 	var wide := ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _points).x) + 6.0
 	# Try the smaller pixel face before wrapping over a conversation.
 	var points := _points if wide <= limit else GameTheme.BODY_SIZE
 	_heading.add_theme_font_size_override("font_size", points)
 	if points != _points:
 		wide = ceilf(font.get_string_size(_heading.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) + 6.0
-	var width := minf(floorf(limit), wide)
+	var width := minf(limit, wide)
 	_heading.size = Vector2(width, 0)
 	_heading.size.y = _heading.get_minimum_size().y
 	var height := maxf(68.0, _heading.size.y + 22.0)
+	if _panel_top > 0.0 and height + 2.0 * CAP > _panel_top:
+		# Keep the 42-pixel picture and both end caps in the gap above the frame.
+		height = maxf(46.0, _heading.size.y)
 	_heading.position = Vector2(LEFT, roundf((height - _heading.size.y) * 0.5))
 	_place(Vector2(LEFT + width + RIGHT, height))
-	_box.position.x = roundf(minf(size.x - EDGE - _box.size.x, maxf(_box.position.x, card_right + EDGE)))
 	_layout()
 
 

@@ -105,6 +105,7 @@ func _process(delta: float) -> void:
 		_advance_quest(delta)
 	elif banner.visible:
 		if _may_show():
+			_fit_hud(banner)
 			banner.advance(delta)
 		else:
 			banner.hide()
@@ -141,7 +142,20 @@ func _advance_quest(delta: float) -> void:
 		quest_banner.hide()
 		_busy = 0.0
 		return
+	_fit_hud(quest_banner)
 	quest_banner.advance(delta)
+
+
+func _fit_hud(scroll: PaperScroll) -> void:
+	var hud := _session.shared_ui()
+	var card_right := hud.card_rect().end.x if hud.visible and not hud.menu.is_presented() else 0.0
+	scroll.fit_hud(card_right, hud.frame_rect().position.y)
+
+
+func paper_rect() -> Rect2:
+	if not visible or not is_node_ready():
+		return Rect2()
+	return quest_banner.paper_rect() if quest_banner.visible else banner.paper_rect()
 
 
 ## Going back from 打听 to 查看 is still inside the same window.
@@ -322,7 +336,7 @@ func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 			_busy = seconds + GAP
 			return
 	else:
-		banner.card_right = _session.shared_ui().card_rect().end.x
+		_fit_hud(banner)
 		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
 	shown.append([moment.kind, text])
 	_busy = seconds + GAP
@@ -382,6 +396,7 @@ func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, second
 	var brief := _reading()
 	if brief and _current_quest != null:
 		_remember(moment)
+	_fit_hud(quest_banner)
 	quest_banner.present(_t(StoryQuestDefinition.LINE_TITLES[line]), text, detail, accent, seconds, row, StringName(look.get("fold_sound", "")), brief)
 	return true
 
