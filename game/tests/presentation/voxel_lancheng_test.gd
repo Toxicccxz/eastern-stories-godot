@@ -48,11 +48,21 @@ func run_all(tree: SceneTree) -> Dictionary:
 		failures.append_array(shared.failures)
 		var kinds: Array[String] = shared._kinds(view)
 		_check(kinds.count("standing_rock") >= 12 and kinds.count("lean_to") == 3 and kinds.count("banner") == 3 and kinds.count("trail") == 4, "the pillars, the dead camp's three tents, the altar's banners and the fallen flag, four trails: %s" % [kinds])
+		_check("frozen_scout" in kinds and "cold_stove" in kinds, "the scout and the cold pot remain at the dead camp")
+		var air := view.geometry.ambience
+		_check(kinds.count("polished_seam") == 2 and air.walker_materials.size() >= 2, "both gold walls take the walker's shadow")
+		var strips := air._flags.filter(func(flag: Dictionary) -> bool: return flag["guided"])
+		_check(strips.size() >= 4, "the tent's strips can flap along the guiding wind")
 		# The grass and the mist lean with the wind; still in the calm.
 		map.winds.wind().veer_percent = 0 # TEST-ONLY: steady gusts (restored below)
 		map.winds.tick(0.1)
+		var chaff := air._chaff
+		var airborne := false
 		for frame: int in 40:
 			view._process(0.05)
+			if chaff != null and not chaff._seeds.is_empty():
+				airborne = true
+		_check(airborne, "gusts shake seeds out of the meadow")
 		var shown: Vector2 = view.geometry.ambience.guiding_wind
 		_check(shown.length() > 0.5 and shown.dot(map.winds.vector()) > 0.8, "the mist follows the wind: %s (rule %s)" % [shown, map.winds.vector()])
 		var gust_dir: Vector2 = view.geometry.foliage.material.get_shader_parameter("gust_dir")
@@ -62,6 +72,7 @@ func run_all(tree: SceneTree) -> Dictionary:
 		for frame: int in 80:
 			view._process(0.05)
 		_check(view.geometry.ambience.guiding_wind.length() < 0.1 and float(view.geometry.foliage.material.get_shader_parameter("gust")) < 0.2, "still in the calm: the grass stands up")
+		_check(chaff != null and chaff._seeds.is_empty(), "in a lull all airborne seeds settle")
 		map.winds.wind().veer_percent = 15
 	# 第十章 B: the 白石街 and the 风铃阁; C: the 云台.
 	for entry: Array in [[&"lancheng.white_gate", &"lancheng.white_gate.arrival"], [&"lancheng.bell_hall", &"lancheng.bell_hall.street_arrival"], [&"lancheng.deck", &"lancheng.deck.stair_arrival"]]:

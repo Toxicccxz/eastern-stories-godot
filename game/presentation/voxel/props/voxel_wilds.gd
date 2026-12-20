@@ -16,6 +16,10 @@ const Karst = preload("res://presentation/voxel/props/voxel_karst.gd")
 const Vault = preload("res://presentation/voxel/props/voxel_ice_vault.gd")
 const Algae = preload("res://presentation/voxel/props/voxel_algae.gd")
 const Shapes = preload("res://presentation/voxel/props/voxel_shapes.gd")
+const Relics = preload("res://presentation/voxel/props/voxel_exposed_relics.gd")
+const ColdCamp = preload("res://presentation/voxel/props/voxel_cold_camp.gd")
+const FlutedRock = preload("res://presentation/voxel/props/voxel_fluted_rock.gd")
+const PolishedSeam = preload("res://presentation/voxel/props/voxel_polished_seam.gd")
 var s: Shapes
 var root: Node3D
 var rng: RandomNumberGenerator
@@ -30,7 +34,11 @@ func draw(shapes: Shapes, parent: Node3D, look: Dictionary, w: float, d: float) 
 	data = look
 	match String(look["kind"]):
 		"boulder": _boulder(w,d)
+		"frozen_scout": ColdCamp.scout(s,root,data)
+		"cold_stove": ColdCamp.stove(s,root,data)
+		"polished_seam": PolishedSeam.build(s,root,ambience,w,d,data)
 		"rock_pile": _rock_pile(w,d)
+		"leaf_drift": Relics.litter(s,root,w,d,data["colors"])
 		"standing_rock": _standing_rock(w,d)
 		"crag": _crag(w,d)
 		"bones": _bones(w,d)
@@ -258,6 +266,9 @@ func _pick(colors: Array) -> String:
 func _boulder(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["8f7f63","9d8c6c","7c6e58"])
 	var tall: float = float(data.get("tall",0.7))
+	if data.get("imprint",false):
+		Relics.worn_slab(s,root,Vector3(w,tall*minf(w,d),d),rock)
+		return
 	if data.has("slide_for"):
 		var stone := SlidingStone.new()
 		stone.build(s,root,data,rock,w,d,tall*minf(w,d))
@@ -283,6 +294,14 @@ func _rock_pile(w: float, d: float) -> void:
 func _standing_rock(w: float, d: float) -> void:
 	var rock: Array = _colors("colors",["9a8466","a8906e","87745b","b19a76"])
 	var height: float = float(data.get("height",2.6))
+	if data.has("fluted"):
+		FlutedRock.build(s,root,Vector3(w,height,d),rock,String(data.get("cap","8a9a7a")),String(data["fluted"]))
+		return
+	if data.has("brazier"):
+		Relics.altar(s,root,Vector3(w,height,d),rock,String(data["brazier"]))
+		if ambience != null:
+			ambience.smoke(root,Vector3.UP*(height+0.19),"947874",6,0.2)
+		return
 	var y: float = 0.0
 	var course: int = 0
 	while y < height:
@@ -913,6 +932,9 @@ func _campfire(w: float, d: float) -> void:
 
 ## 破旗: a tattered flag on a pole, its strips stirring in the wind.
 func _banner() -> void:
+	if data.get("snapped",false):
+		Relics.standard(s,root,data)
+		return
 	if data.has("brocade_width"):
 		preload("res://presentation/voxel/props/voxel_brocade.gd").hang(s,root,ambience,data)
 		return
@@ -970,6 +992,9 @@ func _barricade(w: float, d: float) -> void:
 
 ## 草棚: a lean-to of poles and straw against the wind, bedding under it.
 func _lean_to(w: float, d: float) -> void:
+	if data.has("damage"):
+		preload("res://presentation/voxel/props/voxel_torn_canvas.gd").new().build(s, root, data, w, d, ambience)
+		return
 	var height: float = float(data.get("height",1.9))
 	for x: float in [-w/2+0.1,w/2-0.1]:
 		s.box(root,Vector3(x,height/2,-d/2+0.1),Vector3(0.12,height,0.12),"6a5038")

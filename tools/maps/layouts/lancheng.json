@@ -444,14 +444,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 3.8,
+                    "rotation": 20,
+                    "height": 4.3,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "cbc3a6",
+                      "e7d7ae",
+                      "9f958a",
+                      "f0e4ca"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "547056",
+                    "fluted": "split",
+                    "occludes": true
                   }
                 }
               ],
@@ -465,14 +468,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 4.0,
+                    "rotation": -16,
+                    "height": 4.6,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "d9c6a3",
+                      "f0e4cc",
+                      "b7aca4",
+                      "fff0cf"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "778348",
+                    "fluted": "shelf",
+                    "occludes": true
                   }
                 }
               ],
@@ -485,14 +491,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 3.2,
+                    "rotation": 9,
+                    "height": 3.6,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "ccd0bf",
+                      "ede3cd",
+                      "a4acaf",
+                      "e9d8af"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "436459",
+                    "fluted": "spire",
+                    "occludes": true
                   }
                 }
               ],
@@ -505,14 +514,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 3.4,
+                    "rotation": -14,
+                    "height": 3.9,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "cbc3a6",
+                      "e7d7ae",
+                      "9f958a",
+                      "f0e4ca"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "657c6c",
+                    "fluted": "split",
+                    "occludes": true
                   }
                 }
               ],
@@ -526,14 +538,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 4.4,
+                    "rotation": 12,
+                    "height": 5,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "d9c6a3",
+                      "f0e4cc",
+                      "b7aca4",
+                      "fff0cf"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "547056",
+                    "fluted": "shelf",
+                    "occludes": true
                   }
                 }
               ],
@@ -546,14 +561,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 4.2,
+                    "rotation": 13,
+                    "height": 4.8,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "ccd0bf",
+                      "ede3cd",
+                      "a4acaf",
+                      "e9d8af"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "778348",
+                    "fluted": "split",
+                    "occludes": true
                   }
                 }
               ],
@@ -566,14 +584,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 3.4,
+                    "rotation": -29,
+                    "height": 3.9,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "cbc3a6",
+                      "e7d7ae",
+                      "9f958a",
+                      "f0e4ca"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "436459",
+                    "fluted": "spire",
+                    "occludes": true
                   }
                 }
               ],
@@ -586,14 +607,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 3.0,
+                    "rotation": 18,
+                    "height": 3.4,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "d9c6a3",
+                      "f0e4cc",
+                      "b7aca4",
+                      "fff0cf"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "657c6c",
+                    "fluted": "shelf",
+                    "occludes": true
                   }
                 }
               ],
@@ -606,14 +630,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 2.6,
+                    "rotation": 9,
+                    "height": 3,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "ccd0bf",
+                      "ede3cd",
+                      "a4acaf",
+                      "e9d8af"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "547056",
+                    "fluted": "shelf",
+                    "occludes": true
                   }
                 }
               ],
@@ -626,14 +653,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 2.8,
+                    "rotation": -23,
+                    "height": 3.2,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "cbc3a6",
+                      "e7d7ae",
+                      "9f958a",
+                      "f0e4ca"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "778348",
+                    "fluted": "spire",
+                    "occludes": true
                   }
                 }
               ],
@@ -646,14 +676,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 2.4,
+                    "rotation": -9,
+                    "height": 2.7,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "d9c6a3",
+                      "f0e4cc",
+                      "b7aca4",
+                      "fff0cf"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "436459",
+                    "fluted": "spire",
+                    "occludes": true
                   }
                 }
               ],
@@ -666,14 +699,17 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 2.6,
+                    "rotation": 27,
+                    "height": 3,
                     "colors": [
-                      "e6dcc6",
-                      "efe6d2",
-                      "d8ccb2",
-                      "f4ecdc"
+                      "ccd0bf",
+                      "ede3cd",
+                      "a4acaf",
+                      "e9d8af"
                     ],
-                    "cap": "8a9a7a"
+                    "cap": "657c6c",
+                    "fluted": "split",
+                    "occludes": true
                   }
                 }
               ],
@@ -687,14 +723,16 @@
                 {
                   "look": {
                     "kind": "standing_rock",
-                    "height": 1.9,
+                    "height": 2.35,
                     "colors": [
                       "2e2a2e",
                       "3a3438",
                       "262226",
                       "443c40"
                     ],
-                    "cap": "5a5048"
+                    "cap": "5a5048",
+                    "brazier": "cf8b47",
+                    "occludes": true
                   }
                 }
               ],
@@ -708,9 +746,11 @@
                 {
                   "look": {
                     "kind": "banner",
-                    "height": 3.0,
-                    "cloth": "1e1a1e",
-                    "trim": "5a2a2a"
+                    "height": 4.4,
+                    "cloth": "222237",
+                    "trim": "d98247",
+                    "brocade_width": 1.24,
+                    "occludes": true
                   }
                 }
               ],
@@ -723,9 +763,12 @@
                 {
                   "look": {
                     "kind": "banner",
-                    "height": 2.6,
-                    "cloth": "1e1a1e",
-                    "trim": "5a2a2a"
+                    "height": 3.6,
+                    "cloth": "20182b",
+                    "trim": "ce5635",
+                    "brocade_width": 1.06,
+                    "rotation": 135,
+                    "occludes": true
                   }
                 }
               ],
@@ -739,10 +782,11 @@
                 {
                   "look": {
                     "kind": "banner",
-                    "height": 1.0,
-                    "cloth": "8a2a20",
-                    "trim": "c8a040",
-                    "rotation": 80
+                    "height": 1,
+                    "cloth": "962e23",
+                    "trim": "e2be69",
+                    "rotation": 32,
+                    "snapped": true
                   }
                 }
               ],
@@ -801,7 +845,8 @@
                       "f0e6d2",
                       "dcd0b8"
                     ],
-                    "lichen_color": "8a9a7a"
+                    "lichen_color": "8a9a7a",
+                    "imprint": true
                   }
                 }
               ],
@@ -815,7 +860,12 @@
                 {
                   "look": {
                     "kind": "lean_to",
-                    "rotation": 200
+                    "rotation": 20,
+                    "damage": "torn",
+                    "height": 2.12,
+                    "canvas": "b39567",
+                    "trim": "8f3932",
+                    "occludes": true
                   }
                 }
               ],
@@ -829,7 +879,11 @@
                 {
                   "look": {
                     "kind": "lean_to",
-                    "rotation": 160
+                    "rotation": 160,
+                    "damage": "buckled",
+                    "height": 1.04,
+                    "canvas": "9c895e",
+                    "trim": "704039"
                   }
                 }
               ],
@@ -843,7 +897,11 @@
                 {
                   "look": {
                     "kind": "lean_to",
-                    "rotation": 230
+                    "rotation": 230,
+                    "damage": "flattened",
+                    "height": 0.62,
+                    "canvas": "837a5e",
+                    "trim": "774338"
                   }
                 }
               ]
