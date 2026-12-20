@@ -124,10 +124,12 @@ func _check_quests(tree: SceneTree) -> void:
 	state.quests["main.prologue#started"] = 2
 	state.quests["main.prologue/waiter"] = 3
 	state.journal["snow.newcomer/woke"] = 1
-	var fresh := watch.look(state, [], 3, chains)
-	check(fresh.size() == 1 and GrowthMoments.text_of(fresh[0]) == "任务开启　寻剑令", "a fast first question has a single opening")
+	check(watch.journal_changed(state), "check the pack on this look, even between inventory polls")
+	var fresh := watch.look(state, [&"native:snow/old_letter"], 3, chains)
+	check(fresh.size() == 2 and fresh[0].kind == GrowthWatch.KEY_ITEM and GrowthMoments.text_of(fresh[1]) == "任务开启　寻剑令", "a fast first question: one letter, one opening")
+	check(not watch.journal_changed(state), "already reported")
 	var moments := GrowthMoments.new()
-	moments._enqueue(fresh[0], 4)
+	moments._enqueue(fresh[1], 4)
 	state.quests["main.prologue/square/crowd"] = 4
 	state.quests["main.prologue/pass"] = 5
 	fresh = watch.look(state, [], 3, chains)

@@ -74,6 +74,12 @@ func reset() -> void:
 	_items.clear()
 
 
+## A handover and its destination should be read together even on a look
+## that would normally skip rebuilding the inventory.
+func journal_changed(state: CharacterState) -> bool:
+	return state.quests.size() != _quest_keys.size() or state.journal.size() != _journal_keys
+
+
 ## The gains since the last look, in KINDS' order. `key_items`: the definition ids of the
 ## story's things the player holds now.
 func look(state: CharacterState, key_items: Array[StringName] = [], bulk: int = 3, chains: Array[JournalChainDefinition] = []) -> Array[Moment]:

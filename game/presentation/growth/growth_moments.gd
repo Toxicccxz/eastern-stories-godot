@@ -130,7 +130,7 @@ func look_now() -> void:
 	if state != _state:
 		_state = state
 		take_in()
-	if _looks % ITEMS_EVERY == 0:
+	if _looks % ITEMS_EVERY == 0 or watch.journal_changed(state):
 		_key_items = _held_key_items()
 	_looks += 1
 	for moment: GrowthWatch.Moment in watch.look(state, _key_items, int(data.get("bulk", 3)), GameContent.catalog().journal_chains()):
