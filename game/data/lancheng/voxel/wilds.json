@@ -63,7 +63,6 @@
     "cliff_tufts": 0.34,
     "cliff_flowers": 0.069,
     "cliff_trees": 0,
-    "cliff_tree_types": ["stunted_pine", "dead", "mountain_pine"],
     "outcrop_colors": ["e2d6bc", "d8ccb0", "eadfca"],
     "wind": 0.6,
     "butterflies": 0,
