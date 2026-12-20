@@ -336,6 +336,8 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		for node: Node in furnishings.get_children():
 			var piece := furnishing(node as Node2D)
 			pieces.append(piece)
+			if piece.has("paving_ring"):
+				ground.set_ring((node as Node2D).global_position, piece["paving_ring"])
 			if (piece["kind"] == "dig_pit" and piece.has("strata")) or (piece["kind"] == "derrick" and piece.get("haul", false)):
 				var extent: Vector2 = node.get_meta("footprint")
 				# Keep one cell beneath the broken rim. The shaft lines the cut.

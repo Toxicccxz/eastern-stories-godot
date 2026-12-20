@@ -298,107 +298,107 @@ layout_path = "res://data/waterfog/voxel/terrace.json"
 
 [node name="Furnishing01" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 832)
-metadata/look = {"kind": "sky_pillar", "height": 9.0, "colors": ["d8d4c6", "cfcabb", "e2ded1"], "bands": "a9a597"}
+metadata/look = {"kind": "sky_pillar", "occludes": true, "text": "卫沧澜", "paving_ring": {"inner": 2.16, "outer": 7.86, "bays": 9, "jade": "547579", "inset": "31515d", "ochre": "ba9351"}, "height": 9.0, "colors": ["d8d4c6", "cfcabb", "e2ded1"], "bands": "a9a597"}
 metadata/footprint = Vector2(64, 64)
 
 [node name="Furnishing02" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 720)
-metadata/look = {"kind": "incense_burner", "tall": true, "bronze": "5e4c34"}
+metadata/look = {"kind": "incense_burner", "tall": true, "cast": "patina", "bronze": "597365", "lit": false}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing03" type="Node2D" parent="Furnishings"]
 position = Vector2(704, 560)
-metadata/look = {"kind": "flag_seat", "rotation": -160, "until": {"cond": "assembly.day.zhenyuan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -160, "until": {"cond": "assembly.day.zhenyuan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing04" type="Node2D" parent="Furnishings"]
 position = Vector2(704, 560)
-metadata/look = {"kind": "flag_seat", "rotation": -160, "cloth": "8a3a2a", "trim": "2f2a24", "text": "振远", "present": {"cond": "assembly.day.zhenyuan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -160, "cloth": "8a3a2a", "trim": "2f2a24", "text": "振远", "present": {"cond": "assembly.day.zhenyuan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing05" type="Node2D" parent="Furnishings"]
 position = Vector2(864, 688)
-metadata/look = {"kind": "flag_seat", "rotation": -120, "rag": "8a5a4a", "until": {"cond": "assembly.day.buxuan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -120, "rag": "8a5a4a", "until": {"cond": "assembly.day.buxuan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing06" type="Node2D" parent="Furnishings"]
 position = Vector2(864, 688)
-metadata/look = {"kind": "flag_seat", "rotation": -120, "cloth": "3a4256", "trim": "2f2a24", "text": "步玄", "present": {"cond": "assembly.day.buxuan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -120, "cloth": "3a4256", "trim": "2f2a24", "text": "步玄", "present": {"cond": "assembly.day.buxuan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing07" type="Node2D" parent="Furnishings"]
 position = Vector2(896, 880)
-metadata/look = {"kind": "flag_seat", "rotation": -80, "until": {"cond": "assembly.day.latemoon.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -80, "until": {"cond": "assembly.day.latemoon.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing08" type="Node2D" parent="Furnishings"]
 position = Vector2(896, 880)
-metadata/look = {"kind": "flag_seat", "rotation": -80, "cloth": "a83a4e", "trim": "2f2a24", "text": "晚月", "present": {"cond": "assembly.day.latemoon.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -80, "cloth": "a83a4e", "trim": "2f2a24", "text": "晚月", "present": {"cond": "assembly.day.latemoon.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing09" type="Node2D" parent="Furnishings"]
 position = Vector2(800, 1056)
-metadata/look = {"kind": "flag_seat", "rotation": -40, "until": {"cond": "assembly.day.sanyen.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -40, "until": {"cond": "assembly.day.sanyen.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing10" type="Node2D" parent="Furnishings"]
 position = Vector2(800, 1056)
-metadata/look = {"kind": "flag_seat", "rotation": -40, "cloth": "b0742a", "trim": "2f2a24", "text": "山烟", "present": {"cond": "assembly.day.sanyen.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": -40, "cloth": "b0742a", "trim": "2f2a24", "text": "山烟", "present": {"cond": "assembly.day.sanyen.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing11" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1120)
-metadata/look = {"kind": "flag_seat", "rotation": 0, "rag": "4a6a8a", "until": {"cond": "assembly.day.celestial.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 0, "rag": "4a6a8a", "until": {"cond": "assembly.day.celestial.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing12" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1120)
-metadata/look = {"kind": "flag_seat", "rotation": 0, "cloth": "2c6668", "trim": "2f2a24", "text": "天邪", "present": {"cond": "assembly.day.celestial.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 0, "cloth": "2c6668", "trim": "2f2a24", "text": "天邪", "present": {"cond": "assembly.day.celestial.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing13" type="Node2D" parent="Furnishings"]
 position = Vector2(416, 1056)
-metadata/look = {"kind": "flag_seat", "rotation": 40, "until": {"cond": "assembly.day.fonxan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 40, "until": {"cond": "assembly.day.fonxan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing14" type="Node2D" parent="Furnishings"]
 position = Vector2(416, 1056)
-metadata/look = {"kind": "flag_seat", "rotation": 40, "cloth": "2f4a6a", "trim": "2f2a24", "text": "封山", "present": {"cond": "assembly.day.fonxan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 40, "cloth": "2f4a6a", "trim": "2f2a24", "text": "封山", "present": {"cond": "assembly.day.fonxan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing15" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 880)
-metadata/look = {"kind": "flag_seat", "rotation": 80, "rag": "6a7a4a", "until": {"cond": "assembly.day.maoshan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 80, "rag": "6a7a4a", "until": {"cond": "assembly.day.maoshan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing16" type="Node2D" parent="Furnishings"]
 position = Vector2(320, 880)
-metadata/look = {"kind": "flag_seat", "rotation": 80, "cloth": "a88a2c", "trim": "2f2a24", "text": "茅山", "present": {"cond": "assembly.day.maoshan.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 80, "cloth": "a88a2c", "trim": "2f2a24", "text": "茅山", "present": {"cond": "assembly.day.maoshan.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing17" type="Node2D" parent="Furnishings"]
 position = Vector2(352, 688)
-metadata/look = {"kind": "flag_seat", "rotation": 120, "until": {"cond": "assembly.day.juechen.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 120, "until": {"cond": "assembly.day.juechen.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing18" type="Node2D" parent="Furnishings"]
 position = Vector2(352, 688)
-metadata/look = {"kind": "flag_seat", "rotation": 120, "cloth": "6a6a66", "trim": "2f2a24", "text": "绝尘", "present": {"cond": "assembly.day.juechen.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 120, "cloth": "6a6a66", "trim": "2f2a24", "text": "绝尘", "present": {"cond": "assembly.day.juechen.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing19" type="Node2D" parent="Furnishings"]
 position = Vector2(512, 560)
-metadata/look = {"kind": "flag_seat", "rotation": 160, "until": {"cond": "assembly.day.huazi.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 160, "until": {"cond": "assembly.day.huazi.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing20" type="Node2D" parent="Furnishings"]
 position = Vector2(512, 560)
-metadata/look = {"kind": "flag_seat", "rotation": 160, "cloth": "7a4a86", "trim": "2f2a24", "text": "花紫", "present": {"cond": "assembly.day.huazi.seated"}}
+metadata/look = {"kind": "flag_seat", "occludes": true, "rotation": 160, "cloth": "7a4a86", "trim": "2f2a24", "text": "花紫", "present": {"cond": "assembly.day.huazi.seated"}}
 metadata/footprint = Vector2(32, 32)
 
 [node name="Furnishing21" type="Node2D" parent="Furnishings"]
 position = Vector2(608, 1016)
-metadata/look = {"kind": "grand_chair", "rotation": 180, "wood": "7c7a6e", "trim": "a8a496", "cushion": "8e8b7e", "dais_color": "a29e90"}
+metadata/look = {"kind": "grand_chair", "rotation": 180, "carved_stone": "afbbb6", "occludes": true}
 metadata/footprint = Vector2(64, 48)
 
 [node name="Furnishing22" type="Node2D" parent="Furnishings"]

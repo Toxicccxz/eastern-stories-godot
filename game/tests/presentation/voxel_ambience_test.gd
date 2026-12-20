@@ -14,6 +14,7 @@ const FAR := Vector3(300.0, 0.0, 0.0)
 
 func run_all(tree: SceneTree) -> Dictionary:
 	_test_veil_wind()
+	_test_rainbow(tree)
 	_test_only_what_is_seen_moves(tree)
 	_test_slow_sway_written_by_steps(tree)
 	_test_swarms_keep_in_their_box()
@@ -256,6 +257,24 @@ func _test_flag_on_occluder(tree: SceneTree) -> void:
 		_check(face.visible and caster.visible != lamps and caster.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,
 			"the moving shadow never becomes a second solid flag over the cutaway")
 	(stage["viewport"] as Node).free()
+
+
+func _test_rainbow(tree: SceneTree) -> void:
+	var stage := _stage(tree)
+	var air: VoxelAmbience = stage["ambience"]
+	air.configure({"rainbow": [{"at": [0, 0], "spray": 5}]})
+	var arch: MultiMeshInstance3D = air._sunbeams[0]["node"]
+	var haze: StandardMaterial3D = air._sunbeams[0]["material"]
+	air.advance(0.1)
+	var clear := haze.albedo_color.a
+	air.advance(1.2)
+	_check(arch.visible and clear > 0.0 and not is_equal_approx(clear, haze.albedo_color.a), "sunlight on the mist varies")
+	air.advance(0.1, 0.0, 1.0)
+	_check(is_zero_approx(haze.albedo_color.a), "the arch fades in heavy rain")
+	air.night = 1.0
+	air.advance(0.1)
+	_check(not arch.visible, "no rainbow at night")
+	(stage["viewport"] as SubViewport).free()
 
 
 func _close(a: Vector3, b: Vector3, within: float) -> bool:
