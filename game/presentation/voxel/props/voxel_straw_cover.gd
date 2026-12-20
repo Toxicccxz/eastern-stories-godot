@@ -92,6 +92,11 @@ func set_uncovered(value: bool, immediate: bool = false) -> void:
 	set_process(not immediate)
 
 
+## Keep directions off the stone until the last bundle has settled.
+func revealed() -> bool:
+	return uncovered and not is_processing()
+
+
 func _process(delta: float) -> void:
 	var target := 1.0 if uncovered else 0.0
 	_progress = move_toward(_progress, target, delta / 0.82)

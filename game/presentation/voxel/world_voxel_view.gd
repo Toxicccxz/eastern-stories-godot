@@ -2045,7 +2045,7 @@ func _sync_quest_marker() -> void:
 	quest_marker.visible = not _marks_away()
 	# A route arrow must not betray a covered exit before the clue it uses.
 	var way: StringName = quest_marker.get_meta("way",&"")
-	if geometry.fixtures.covers.has(way) and not geometry.fixtures.covers[way].uncovered:
+	if geometry.fixtures.covers.has(way) and not geometry.fixtures.covers[way].revealed():
 		quest_marker.visible = false
 	var bob: float = sin(_arrow_clock * 3.2) * 0.2
 	if quest_marker.has_meta("npc_ids"):
@@ -2332,11 +2332,15 @@ func _reveal_entrances(arriving: bool) -> void:
 		if fixtures.stairs.has(id):
 			fixtures.stairs[id].reveal(visible_way, arriving)
 		if fixtures.covers.has(id):
-			# The clue and the landmark sparkle use the very same learned facts.
-			var player := map.player_runtime()
-			var found := player != null and player.state != null and not VoxelGlints.still_teaches(fixtures.lessons[id], player.state.marks)
-			fixtures.covers[id].set_uncovered(found, arriving)
-			visible_way = visible_way and found
+			# The clue is learned immediately. Keep the motion for when the
+			# inspection page no longer covers it, unless restoring the room.
+			var cover := fixtures.covers[id]
+			var hud := map.hud()
+			if arriving or hud == null or not hud.details_shown():
+				var player := map.player_runtime()
+				var found := player != null and player.state != null and not VoxelGlints.still_teaches(fixtures.lessons[id], player.state.marks)
+				cover.set_uncovered(found, arriving)
+			visible_way = visible_way and cover.revealed()
 		var distance: float = passage.global_position.distance_to(map.player_body.global_position)
 		# The map is the backdrop while figures stand at their places in a fight.
 		(entry["node"] as Node3D).visible = visible_way and distance<900.0 and not placing() and not _scene_has_screen()

@@ -612,7 +612,11 @@ func _check_cellar(tree: SceneTree, map: WorldMapController) -> void:
 	await _frames(tree, 35)
 	_check(not map.is_portal_open(up) and not stair._flight.visible and not straw.uncovered, "closing the ceiling leaves the straw alone")
 	_check(map.select_landmark(&"city.midao1.landmark.bed") and map.inspect_selected(), "can inspect the cot")
+	await _frames(tree, 54)
+	_check(map.session.shared_ui().details_shown() and not straw.uncovered and not arrow.visible, "the player can finish reading before the straw moves")
 	map.session.shared_ui().dismiss_current_panel()
+	await _frames(tree, 10)
+	_check(straw.is_processing() and not arrow.visible, "closing the page sets the straw moving before the arrow appears")
 	await _frames(tree, 56)
 	_check(straw.uncovered and not straw.is_processing() and arrow.visible, "inspection parts the straw and shows the passage")
 
