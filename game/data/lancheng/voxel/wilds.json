@@ -1,762 +1,244 @@
 {
   "indoor": false,
-  "camera_size": 26,
+  "camera_size": 15.65,
   "note": "寻风地带 (native:lancheng/huanying … calm_east; 第十章 A): up the mirror's polished yellow-stone way (幻影道: incense, a mist lying on the ground, the walls shining) onto a high field under low cloud; wind-worn pillars of warm white stone standing like people, grooved on the windward face, moss on the lee; waist-high grass combed one way, mist in long streaks running with the wind between the pillars (all of it reads the map's guiding wind: WorldMapWinds); three sheltered hollows north, still and flowered; the 逆灵宫's black altar at the downwind west edge, black banners, charm ash and the rings they drew; the 兵部's dead camp on the east, its tents in strips, a broken flag, a cold stove of stones, a frozen scout. Old and used: trodden trails, bleached stumps, a cairn someone built on the way up.",
-  "edge": {
-    "minimum_margin": 32,
-    "maximum_margin": 112,
-    "depth": 2.8,
-    "top": "b8b49a",
-    "bottom": "9a9480",
-    "strata": [
-      "d8ccb0",
-      "ccbea0",
-      "c0b294"
-    ]
-  },
+  "edge": {"minimum_margin": 80, "maximum_margin": 140, "depth": 5.9, "top": "586652", "bottom": "342f42", "strata": ["8f886b", "736a60", "4c475b", "405164"]},
   "cliffs": {
-    "kinds": [
-      "cliff"
-    ],
-    "low": 1.2,
-    "high": 5.4,
+    "kinds": ["cliff"],
+    "low": 0.69,
+    "high": 5.55,
     "rise": 180,
-    "step": 0.5,
-    "rough": 0.5,
-    "keep": 160,
-    "trim": [
-      "cliff"
-    ],
-    "grooves": 0.14,
-    "strata": [
-      "e2d6bc",
-      "d8ccb0",
-      "eadfca",
-      "ccbea0",
-      "f0e6d2",
-      "c4b494"
-    ],
-    "tops": [
-      "a8b08a",
-      "b4ba94",
-      "9ca480",
-      "c0c29c"
-    ],
-    "south_rise": 1.0,
+    "step": 0.42,
+    "rough": 0.4,
+    "keep": 220,
+    "trim": ["cliff"],
+    "grooves": 0.15,
+    "strata": ["d3c4a8", "b1ac9e", "b0a69d", "c6b7a1", "b3a392", "b4ac98"],
+    "tops": ["827a48", "828146", "797c3e", "828944"],
+    "south_rise": 1,
     "areas": [
-      {
-        "rect": [
-          640,
-          1504,
-          1024,
-          1792
-        ],
-        "high": 6.4,
-        "strata": [
-          "c8a860",
-          "d6b86a",
-          "b9975a",
-          "e0c47a",
-          "c0a050",
-          "d2b468"
-        ],
-        "tops": [
-          "9a9a6a",
-          "a4a272",
-          "8c8c5e"
-        ],
-        "grooves": 0.04,
-        "note": "the 幻影道's walls: 天驼关's yellow stone, polished like a mirror (stone_forest2.c: 黄石斑斑)"
-      },
-      {
-        "rect": [
-          224,
-          64,
-          1440,
-          544
-        ],
-        "high": 4.6,
-        "note": "the walls round the three hollows, higher on the lee side"
-      },
-      {
-        "rect": [
-          0,
-          640,
-          224,
-          1120
-        ],
-        "high": 3.4,
-        "strata": [
-          "b8b0a0",
-          "c4bcac",
-          "aca494"
-        ],
-        "note": "the downwind edge, greyer, where the altar is"
-      }
+      {"rect": [580, 1456, 1040, 1830], "high": 4.3, "strata": ["b37944", "c08c4e", "ae673e", "b9784b", "b16c41"], "tops": ["9a9a6a", "a4a272", "8c8c5e"], "grooves": 0.04, "note": "the 幻影道's walls: 天驼关's yellow stone, polished like a mirror (stone_forest2.c: 黄石斑斑)", "fluted": false},
+      {"rect": [224, 64, 1440, 544], "high": 5.07, "note": "the walls round the three hollows, higher on the lee side", "rough": 0.33},
+      {"rect": [0, 640, 224, 1120], "high": 5, "strata": ["65545a", "75625c", "584553", "907a61"], "note": "the downwind edge, greyer, where the altar is"}
     ],
-    "lifts": []
+    "lifts": [
+      {"rect": [1408, 848, 1680, 1152], "by": -1.82},
+      {"rect": [16, 894, 240, 1168], "by": -1.48},
+      {"rect": [656, 1680, 1040, 1800], "by": -1.88},
+      {"rect": [688, 1496, 944, 1694], "by": 1.82},
+      {"rect": [1160, 142, 1336, 227], "by": 1.39},
+      {"rect": [752, 1536, 802, 1710], "by": 1.42},
+      {"rect": [873, 1536, 960, 1710], "by": 0.7}
+    ],
+    "bedding": 0.86,
+    "fluted": true,
+    "band": 0.68,
+    "grade_blend": 48
   },
-  "exit_trails": {
-    "lancheng.huanying.down": {
-      "cells": 6,
-      "kind": "path",
-      "width": 4
-    },
-    "note": "the polished way runs on down into the mirror"
-  },
+  "exit_trails": {"lancheng.huanying.down": {"cells": 6, "kind": "path", "width": 4}, "note": "the polished way runs on down into the mirror"},
   "ground": {
     "path": {
       "style": "scree",
-      "colors": [
-        "c8c0a4",
-        "d4ccae",
-        "bcb498"
-      ],
-      "gravel": 0.45,
-      "stones": 0.06,
-      "pebbles": [
-        "e8e0cc",
-        "d8d0ba",
-        "f2ecdc",
-        "bcb4a0"
-      ],
-      "note": "trails trodden into the turf, white grit from the pillars"
+      "packed": true,
+      "colors": ["826144", "94714b", "b38d5b", "c2a672", "d4b985", "d8c391"],
+      "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"],
+      "gravel": 0.29,
+      "stones": 0.021,
+      "clean": true,
+      "verge": ["787534", "a6964b", "7d692f"]
     },
-    "grass": {
-      "style": "scree",
-      "colors": [
-        "8c9a74",
-        "98a67e",
-        "a4b088"
-      ],
-      "gravel": 0.06,
-      "stones": 0.02,
-      "pebbles": [
-        "e0d8c4",
-        "c8c0aa"
-      ],
-      "note": "high meadow, silver-green, the turf thin over white stone"
-    },
-    "rock": {
-      "style": "scree",
-      "colors": [
-        "c4b894",
-        "d0c49e",
-        "b8ac88"
-      ],
-      "gravel": 0.5,
-      "stones": 0.06,
-      "pebbles": [
-        "e0d8bc",
-        "c8bc9c",
-        "a8a088"
-      ],
-      "note": "the 幻影道's floor and the bare edges"
-    }
+    "grass": {"style": "scree", "packed": true, "colors": ["616438", "70823f", "619042", "6e7e37", "486a38"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.13, "stones": 0.012},
+    "rock": {"style": "scree", "packed": true, "colors": ["674248", "84513c", "9b5a34", "b77347", "bc9155"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.38, "stones": 0.035}
   },
-  "ground_tints": {
-    "bank": "a8a888",
-    "mud": "9a9478",
-    "chips": [
-      "eae2cc",
-      "dcd4bc",
-      "cec6ac"
-    ],
-    "dust": "e8e4d4",
-    "grit": "f2eee0"
-  },
+  "ground_tints": {"bank": "756848", "mud": "86513a", "chips": ["be9559", "ceb78e", "8f7d5d"], "dust": "b59261", "grit": "d7cb92"},
   "flora": {
-    "grass_density": 0.9,
-    "density": {
-      "grass": 0.95,
-      "path": 0.05,
-      "rock": 0.12
-    },
-    "flower_threshold": 0.42,
-    "blossom_trees": 0.0,
-    "tree_types": [
-      "pine",
-      "dead",
-      "scrub",
-      "pine"
-    ],
+    "grass_density": 0.78,
+    "density": {"grass": 0.84, "path": 0.038, "rock": 0.067},
+    "flower_threshold": 0.34,
+    "blossom_trees": 0,
+    "tree_types": ["pine", "dead", "scrub", "pine"],
     "tree_kinds": [],
-    "tree_chance": 0.0,
+    "tree_chance": 0,
     "tree_spacing": 120,
-    "cliff_tufts": 0.18,
-    "cliff_flowers": 0.05,
-    "cliff_trees": 0.03,
-    "cliff_tree_types": [
-      "pine",
-      "dead"
-    ],
-    "outcrop_colors": [
-      "e2d6bc",
-      "d8ccb0",
-      "eadfca"
-    ],
+    "cliff_tufts": 0.34,
+    "cliff_flowers": 0.069,
+    "cliff_trees": 0,
+    "outcrop_colors": ["e2d6bc", "d8ccb0", "eadfca"],
     "wind": 0.6,
     "butterflies": 0,
     "meadows": [
-      {
-        "rect": [
-          224,
-          544,
-          1440,
-          1280
-        ],
-        "on": [
-          "grass"
-        ],
-        "scale": [
-          1.5,
-          2.3
-        ],
-        "density": 0.75,
-        "tufts": 3,
-        "note": "齐腰草 over the 石林雾野, combed by the wind"
-      },
-      {
-        "rect": [
-          576,
-          1280,
-          1088,
-          1536
-        ],
-        "on": [
-          "grass"
-        ],
-        "scale": [
-          1.4,
-          2.1
-        ],
-        "density": 0.7,
-        "tufts": 3,
-        "note": "the 风口: 草齐腰，被风按得倒成一片"
-      },
-      {
-        "rect": [
-          256,
-          96,
-          1408,
-          544
-        ],
-        "on": [
-          "grass"
-        ],
-        "scale": [
-          0.8,
-          1.2
-        ],
-        "density": 0.55,
-        "tufts": 2,
-        "note": "shorter in the hollows, out of the wind"
-      }
-    ]
+      {"rect": [224, 544, 1440, 1280], "on": ["grass"], "scale": [1.02, 1.54], "density": 0.52, "tufts": 2, "note": "齐腰草 over the 石林雾野, combed by the wind", "plumes": true},
+      {"rect": [576, 1280, 1088, 1536], "on": ["grass"], "scale": [1.26, 1.69], "density": 0.62, "tufts": 2, "note": "the 风口: 草齐腰，被风按得倒成一片", "plumes": true}
+    ],
+    "grass_colors": ["2c432c", "678939", "9b931f", "cfae41", "f4d571"],
+    "flower_colors": ["bf5227", "fae0bb", "ead063", "ab9be6"],
+    "tree_scale": 0.86,
+    "areas": [
+      {"rect": [664, 1536, 1030, 1820], "ground_styles": {"path": {"style": "slabs", "hewn": true, "depths": [1, 2], "lengths": [1, 3], "cracks": 0.31, "broken": 0.19, "sunk": 0.015, "tufts": 0.035, "stones": ["906035", "b8793d", "c68942", "ddac66", "be8748"], "worn": ["eab872", "b88449", "d9a352"], "bed": "75502d", "joint": 0.022, "crack": "654235", "mud": "85532d", "moss": "70652a", "moss_chance": 0.065}, "rock": {"style": "slabs", "hewn": true, "depths": [1, 2], "lengths": [1, 3], "cracks": 0.31, "broken": 0.19, "sunk": 0.015, "tufts": 0.035, "stones": ["906035", "b8793d", "c68942", "ddac66", "be8748"], "worn": ["eab872", "b88449", "d9a352"], "bed": "75502d", "joint": 0.022, "crack": "654235", "mud": "85532d", "moss": "70652a", "moss_chance": 0.065}}},
+      {"rect": [-48, 628, 224, 1120], "ground_styles": {"rock": {"style": "scree", "packed": true, "colors": ["3b3240", "564044", "6c5352", "785353", "765b50"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.39, "stones": 0.039}, "path": {"style": "scree", "packed": true, "colors": ["3b3240", "564044", "6c5352", "785353", "765b50"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.39, "stones": 0.039}}, "grass_density": 0.23},
+      {"rect": [1440, 640, 1742, 1130], "ground_styles": {"rock": {"style": "scree", "packed": true, "colors": ["504345", "544449", "765249", "86604e", "9a725e"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.39, "stones": 0.039}, "path": {"style": "scree", "packed": true, "colors": ["735446", "895e49", "976e4e", "ae835b"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.39, "stones": 0.039}}, "grass_density": 0.29},
+      {"rect": [220, 80, 605, 544], "ground_styles": {"grass": {"style": "scree", "packed": true, "colors": ["4c402e", "797333", "8a6e39", "8d8047"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.12, "stones": 0.016}}, "flower_threshold": -0.08, "density": {"grass": 0.85, "path": 0.06}},
+      {"rect": [610, 66, 1060, 544], "ground_styles": {"grass": {"style": "scree", "packed": true, "colors": ["3d5842", "425a3c", "597147", "638957"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.12, "stones": 0.016}}, "flower_threshold": 0.05, "density": {"grass": 0.75, "path": 0.06}},
+      {"rect": [1060, 80, 1430, 544], "ground_styles": {"grass": {"style": "scree", "packed": true, "colors": ["455238", "537035", "577e4f", "81864b"], "pebbles": ["83715d", "c5ab83", "8d7355", "54463f", "b59964"], "gravel": 0.12, "stones": 0.016}}, "flower_threshold": 0.08, "density": {"grass": 0.72, "path": 0.06}}
+    ],
+    "petals": ["d9b451", "c57528", "ead59f"]
   },
   "ambience": {
-    "birds": [
-      {
-        "at": [
-          832,
-          700
-        ],
-        "radius": 360,
-        "count": 2,
-        "height": 16,
-        "color": "3a3a44",
-        "note": "two kites riding the wind over the field"
-      }
-    ],
+    "birds": [{"at": [832, 700], "radius": 360, "count": 2, "height": 16, "color": "3a3a44", "note": "two kites riding the wind over the field"}],
     "dust": [
-      {
-        "rect": [
-          224,
-          544,
-          1440,
-          1280
-        ],
-        "count": 46,
-        "color": "e4e6e2",
-        "size": [
-          1.8,
-          0.16,
-          0.6
-        ],
-        "alpha": 0.13,
-        "height": [
-          0.4,
-          2.4
-        ],
-        "wind": [
-          1.0,
-          1.0
-        ],
-        "follows_wind": true,
-        "note": "mist in long streaks running between the pillars with the wind (WorldMapWinds) — by day only, soft and wide (at night thin bright bars read as snow: 美术坑「haze reads as snow」); the grass still shows the wind",
-        "day": true
-      },
-      {
-        "rect": [
-          576,
-          1280,
-          1088,
-          1536
-        ],
-        "count": 18,
-        "color": "e4e6e2",
-        "size": [
-          1.8,
-          0.16,
-          0.6
-        ],
-        "alpha": 0.13,
-        "height": [
-          0.3,
-          2.0
-        ],
-        "wind": [
-          1.0,
-          1.0
-        ],
-        "follows_wind": true,
-        "day": true
-      },
-      {
-        "rect": [
-          224,
-          544,
-          1440,
-          1280
-        ],
-        "count": 26,
-        "color": "c8c09a",
-        "size": [
-          0.08,
-          0.02,
-          0.05
-        ],
-        "height": [
-          0.2,
-          1.6
-        ],
-        "wind": [
-          1.4,
-          1.4
-        ],
-        "follows_wind": true,
-        "note": "grass seed and chaff on the wind"
-      },
-      {
-        "rect": [
-          704,
-          1536,
-          960,
-          1776
-        ],
-        "count": 22,
-        "color": "ece0ee",
-        "size": [
-          0.9,
-          0.08,
-          0.5
-        ],
-        "alpha": 0.22,
-        "height": [
-          0.05,
-          0.6
-        ],
-        "wind": [
-          0.05,
-          -0.12
-        ],
-        "note": "幻影道: the incense mist lying on the floor, creeping up the way"
-      },
-      {
-        "rect": [
-          32,
-          672,
-          224,
-          1088
-        ],
-        "count": 14,
-        "color": "3a3236",
-        "size": [
-          0.06,
-          0.01,
-          0.06
-        ],
-        "height": [
-          0.2,
-          2.2
-        ],
-        "wind": [
-          1.6,
-          1.6
-        ],
-        "follows_wind": true,
-        "note": "charm ash blown off the altar"
-      }
-    ]
+      {"rect": [224, 544, 1440, 1280], "count": 46, "color": "e4e6e2", "size": [0.91, 0.12, 0.32], "alpha": 0.078, "height": [0.4, 2.4], "wind": [1, 1], "follows_wind": true, "note": "mist in long streaks running between the pillars with the wind (WorldMapWinds) — by day only, soft and wide (at night thin bright bars read as snow: 美术坑「haze reads as snow」); the grass still shows the wind", "day": true},
+      {"rect": [576, 1280, 1088, 1536], "count": 18, "color": "e4e6e2", "size": [0.91, 0.12, 0.32], "alpha": 0.078, "height": [0.3, 2], "wind": [1, 1], "follows_wind": true, "day": true},
+      {"rect": [704, 1536, 960, 1776], "count": 18, "color": "debed7", "size": [0.9, 0.08, 0.5], "alpha": 0.22, "height": [0.09, 0.6], "wind": [0.05, -0.12], "note": "幻影道: the incense mist lying on the floor, creeping up the way"},
+      {"rect": [32, 672, 224, 1088], "count": 14, "color": "3a3236", "size": [0.06, 0.01, 0.06], "height": [0.2, 2.2], "wind": [1.6, 1.6], "follows_wind": true, "note": "charm ash blown off the altar"}
+    ],
+    "chaff": {"count": 42, "colors": ["d4a34e", "ecd084", "e6c396", "f9e1ad"]},
+    "veils": [
+      {"rect": [574, 1498, 1060, 1792], "height": 0.33, "color": "ffcbb9", "night": "e594c5", "opacity": 0.47, "speed": 0.31, "morning": 1.2},
+      {"rect": [45, 683, 308, 1040], "height": 0.74, "color": "9c6a65", "night": "993644", "opacity": 0.42, "speed": 0.49},
+      {"rect": [1260, 666, 1686, 1114], "height": 0.37, "color": "bfcbe5", "night": "8faaff", "opacity": 0.31, "speed": 0.87},
+      {"rect": [184, 546, 1410, 1250], "height": 0.75, "color": "e2e7e9", "night": "aab5ff", "speed": 0.55, "opacity": 0.125, "morning": 1.24}
+    ],
+    "fall": [{"rect": [268, 210, 554, 524], "height": 3.8, "colors": ["cf7227", "e5a93e", "ad5227", "ffd060"], "count": 27, "wind": [0.36, 0.11]}],
+    "fireflies": [{"rect": [680, 205, 975, 429], "height": 1.1, "count": 28, "color": "a3ffdc"}, {"rect": [1080, 220, 1380, 412], "height": 1.5, "count": 17, "color": "ffb964"}]
   },
   "reshape": [],
   "buildings": [],
   "props": [
+    {"kind": "trail", "points": [[832, 1752], [832, 1660], [828, 1560], [824, 1420], [808, 1290], [800, 1180]], "color": "ae824f", "note": "the one trail up from the mirror"},
+    {"kind": "trail", "points": [[800, 1180], [660, 1000], [500, 780], [432, 560], [416, 400]], "color": "af8657"},
+    {"kind": "trail", "points": [[800, 1180], [880, 1000], [848, 760], [832, 560], [832, 360]], "color": "bc955a"},
+    {"kind": "trail", "points": [[800, 1180], [1008, 1000], [1168, 792], [1240, 560], [1248, 400]], "color": "a48153"},
+    {"kind": "cairn", "at": [760, 1384], "size": [24, 24], "stones": 5, "note": "a cairn someone built at the top of the way up"},
+    {"kind": "rock_pile", "at": [904, 1452], "size": [30, 24], "count": 5, "colors": ["e2d6bc", "d8ccb0", "eadfca", "ccbea0"]},
+    {"kind": "dead_log", "at": [520, 1160], "size": [60, 18], "rotation": 30, "note": "a pine the wind laid down, bleached white"},
+    {"kind": "dead_log", "at": [1180, 1120], "size": [52, 16], "rotation": -20},
+    {"kind": "rock_pile", "at": [612, 712], "size": [26, 22], "count": 4, "colors": ["eadfca", "d8ccb0", "f0e6d2"]},
+    {"kind": "rock_pile", "at": [1080, 712], "size": [26, 22], "count": 4, "colors": ["eadfca", "d8ccb0", "f0e6d2"]},
+    {"kind": "frozen_scout", "on_landmark": "lancheng.ministry_camp.landmark.scout", "offset": [37, 5], "cloth": "774042", "trim": "bd9251", "skin": "b3aaa0"},
+    {"kind": "bones", "at": [1592, 1040], "size": [36, 26], "skull": false, "count": 3, "note": "a pack mule's ribs by the dead camp"},
+    {"kind": "cold_stove", "at": [1584, 820], "size": [37, 33], "colors": ["5a5048", "6a6058", "4a4038"], "note": "the camp's stove of stones, cold, no ash in it", "iron": "37303d"},
+    {"kind": "lost_pack", "at": [1494, 856], "note": "the frozen scout's pack"},
+    {"kind": "stuck_swords", "at": [1600, 980], "size": [24, 20], "count": 2, "note": "two blades stuck in the turf where men gave up"},
+    {"kind": "rock_pile", "at": [416, 300], "size": [28, 22], "count": 4, "colors": ["eadfca", "d8ccb0"], "note": "the west hollow: leaves blown in against the walls"},
+    {"kind": "rock_pile", "at": [1300, 300], "size": [24, 20], "count": 3, "colors": ["eadfca", "d8ccb0"]},
+    {"kind": "glow", "at": [832, 1700], "color": "ffb053", "day": 1.75, "night": 2.4, "range": 5.8, "height": 2.33, "flicker": 0.04, "note": "迷香: the same purple haze as below the mirror, here all round one"},
+    {"kind": "glow", "at": [832, 1600], "color": "ec91be", "day": 0.94, "night": 1.6, "range": 4, "height": 1.6},
+    {"kind": "glow", "at": [96, 900], "color": "ff6825", "day": 2.05, "night": 3.6, "range": 5.64, "height": 2.71, "flicker": 0.12, "note": "the last of a charm smouldering in the altar's copper dish"},
+    {"kind": "glow", "at": [832, 330], "color": "9fe6fe", "day": 0, "night": 2.42, "range": 6.21, "height": 3, "note": "moonlight pooling white in the north hollow, out of the wind"},
+    {"kind": "cloud_sea", "at": [832, 910], "size": [5230, 5080], "stratified": true, "undercast": true, "atlas": false, "elevation": -5.9, "colors": ["384868", "647f9c", "90abb2", "c8d8d8"]},
+    {"kind": "glow", "at": [1240, 252], "day": 1.86, "night": 2.29, "range": 6.3, "color": "ffc594", "height": 2.54},
+    {"kind": "glow", "at": [412, 296], "day": 0.33, "night": 1.55, "range": 6.3, "color": "ffad54", "height": 3.5},
+    {"kind": "glow", "at": [1520, 840], "day": 0.74, "night": 2.24, "range": 6.3, "color": "a5dfff", "height": 3.1},
+    {"kind": "glow", "at": [832, 1398], "day": 0.33, "night": 1.55, "range": 6.3, "color": "b4d4ff", "height": 3.5},
+    {"kind": "glow", "at": [835, 996], "day": 0.33, "night": 1.55, "range": 6.3, "color": "b4d4ff", "height": 3.5},
+    {"kind": "glow", "at": [586, 806], "day": 0.33, "night": 1.55, "range": 6.3, "color": "b4d4ff", "height": 3.5},
+    {"kind": "glow", "at": [1140, 922], "day": 0.33, "night": 1.55, "range": 6.3, "color": "b4d4ff", "height": 3.5},
+    {"kind": "polished_seam", "at": [752, 1629], "size": [182, 28], "rotation": 90, "height": 3.76, "colors": ["9c6538", "a16a3d", "a97439", "c68548", "bc7640"], "occludes": true},
+    {"kind": "polished_seam", "at": [920, 1629], "size": [182, 28], "rotation": -90, "height": 3.76, "colors": ["9c6538", "a16a3d", "a97439", "c68548", "bc7640"], "occludes": true},
+    {"kind": "ferns", "at": [313, 285], "size": [64, 46], "count": 5, "scale": 1.37},
+    {"kind": "ferns", "at": [480, 299], "size": [64, 46], "count": 5, "scale": 1.37},
+    {"kind": "ferns", "at": [441, 349], "size": [64, 46], "count": 4, "scale": 1.37},
+    {"kind": "ferns", "at": [763, 357], "size": [64, 46], "count": 6, "scale": 1.37},
+    {"kind": "ferns", "at": [934, 300], "size": [64, 46], "count": 7, "scale": 1.37},
+    {"kind": "ferns", "at": [889, 248], "size": [64, 46], "count": 5, "scale": 1.37},
+    {"kind": "ferns", "at": [1220, 242], "size": [64, 46], "count": 6, "scale": 1.37},
+    {"kind": "ferns", "at": [1329, 366], "size": [64, 46], "count": 5, "scale": 1.37},
+    {"kind": "ferns", "at": [1161, 405], "size": [64, 46], "count": 4, "scale": 1.37},
+    {"kind": "ferns", "at": [928, 1416], "size": [64, 46], "count": 3, "scale": 1.37},
+    {"kind": "ferns", "at": [715, 1380], "size": [64, 46], "count": 3, "scale": 1.37},
+    {"kind": "vines", "at": [1248, 241], "size": [102, 8], "height": 3.4, "length": [1.84, 3.4], "count": 7, "colors": ["884634", "8d6841", "bc8054", "96563a"], "cord": "e64a32", "stem": "572f1e", "swing": 0.04},
     {
-      "kind": "trail",
-      "points": [
-        [
-          832,
-          1752
-        ],
-        [
-          832,
-          1660
-        ],
-        [
-          828,
-          1560
-        ],
-        [
-          824,
-          1420
-        ],
-        [
-          808,
-          1290
-        ],
-        [
-          800,
-          1180
-        ]
-      ],
-      "color": "bcb498",
-      "note": "the one trail up from the mirror"
+      "kind": "tree",
+      "at": [280, 280],
+      "size": [14, 14],
+      "on_cliff": true,
+      "occludes": true,
+      "species": "maple",
+      "scale": 0.83,
+      "variant": 5,
+      "layered": true,
+      "colors": ["46272a", "7b4032", "772519", "c04519", "cc6315", "e48e24", "eaa431", "f9c554"]
     },
     {
-      "kind": "trail",
-      "points": [
-        [
-          800,
-          1180
-        ],
-        [
-          660,
-          1000
-        ],
-        [
-          500,
-          780
-        ],
-        [
-          432,
-          560
-        ],
-        [
-          416,
-          400
-        ]
-      ],
-      "color": "c4bc9e"
+      "kind": "tree",
+      "at": [472, 184],
+      "size": [14, 14],
+      "on_cliff": true,
+      "occludes": true,
+      "species": "maple",
+      "scale": 0.61,
+      "variant": 1,
+      "layered": true,
+      "colors": ["46272a", "7b4032", "772519", "c04519", "cc6315", "e48e24", "eaa431", "f9c554"]
     },
+    {"kind": "tree", "at": [712, 232], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "mountain_pine", "scale": 0.85, "variant": 2, "layered": true},
     {
-      "kind": "trail",
-      "points": [
-        [
-          800,
-          1180
-        ],
-        [
-          880,
-          1000
-        ],
-        [
-          848,
-          760
-        ],
-        [
-          832,
-          560
-        ],
-        [
-          832,
-          360
-        ]
-      ],
-      "color": "c4bc9e"
+      "kind": "tree",
+      "at": [760, 136],
+      "size": [14, 14],
+      "on_cliff": true,
+      "occludes": true,
+      "species": "maple",
+      "scale": 0.63,
+      "variant": 1,
+      "layered": true,
+      "colors": ["322937", "533646", "657b94", "93abd1", "a6bdd9", "76a8b0", "b5cad7", "c3e1f3"]
     },
-    {
-      "kind": "trail",
-      "points": [
-        [
-          800,
-          1180
-        ],
-        [
-          1008,
-          1000
-        ],
-        [
-          1168,
-          792
-        ],
-        [
-          1240,
-          560
-        ],
-        [
-          1248,
-          400
-        ]
-      ],
-      "color": "c4bc9e"
+    {"kind": "tree", "at": [1384, 312], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "old_pine", "scale": 0.69, "variant": 1, "layered": true},
+    {"kind": "tree", "at": [600, 1400], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "old_pine", "scale": 0.77, "variant": 4, "layered": true},
+    {"kind": "tree", "at": [936, 1512], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "mountain_pine", "scale": 0.64, "variant": 3, "layered": true},
+    {"kind": "tree", "at": [136, 712], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "bare", "scale": 0.55, "variant": 1, "height": 4.5, "ties": ["421f32"], "colors": ["271d24", "39282d"]},
+    {"kind": "tree", "at": [1592, 760], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "dead", "scale": 0.89, "variant": 2},
+    {"kind": "tree", "at": [376, 632], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "mountain_pine", "scale": 0.65, "variant": 1, "layered": true},
+    {"kind": "tree", "at": [968, 552], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "old_pine", "scale": 0.72, "variant": 3, "layered": true},
+    {"kind": "tree", "at": [1448, 744], "size": [14, 14], "on_cliff": true, "occludes": true, "species": "dead", "scale": 0.96, "variant": 1},
+    {"kind": "leaf_drift", "at": [346, 295], "size": [92, 37], "rotation": -43, "colors": ["864022", "9f4c15", "e67720", "cf5e12", "c6851b", "edaa31", "773522"]},
+    {"kind": "leaf_drift", "at": [430, 355], "size": [86, 16], "rotation": 20, "colors": ["864022", "9f4c15", "e67720", "cf5e12", "c6851b", "edaa31", "773522"]},
+    {"kind": "leaf_drift", "at": [486, 253], "size": [60, 45], "rotation": 10, "colors": ["864022", "9f4c15", "e67720", "cf5e12", "c6851b", "edaa31", "773522"]},
+    {"kind": "leaf_drift", "at": [331, 436], "size": [76, 28], "rotation": 18, "colors": ["864022", "9f4c15", "e67720", "cf5e12", "c6851b", "edaa31", "773522"]},
+    {"kind": "leaf_drift", "at": [393, 466], "size": [51, 29], "rotation": -20, "colors": ["864022", "9f4c15", "e67720", "cf5e12", "c6851b", "edaa31", "773522"]},
+    {"kind": "crag", "at": [1240, 184], "size": [90, 32], "height": 4.52, "colors": ["66594d", "775f52", "796453", "5c5245", "7d7251"], "bedded": true, "occludes": true},
+    {"kind": "tree", "at": [1208, 216], "size": [12, 12], "species": "bare", "variant": 1, "height": 4.6, "on_cliff": true, "occludes": true, "scale": 0.56, "colors": ["51312c", "624338"]},
+    {"kind": "ferns", "at": [536, 876], "size": [38, 25], "count": 3, "scale": 0.87},
+    {"kind": "ferns", "at": [790, 669], "size": [38, 25], "count": 4, "scale": 0.87},
+    {"kind": "ferns", "at": [1092, 960], "size": [38, 25], "count": 5, "scale": 0.87},
+    {"kind": "ferns", "at": [764, 1096], "size": [38, 25], "count": 3, "scale": 0.87},
+    {"kind": "ferns", "at": [675, 765], "size": [38, 25], "count": 4, "scale": 0.87},
+    {"kind": "ferns", "at": [1262, 1001], "size": [38, 25], "count": 5, "scale": 0.87},
+    {"kind": "ferns", "at": [445, 894], "size": [38, 25], "count": 3, "scale": 0.87},
+    {"kind": "ferns", "at": [1264, 491], "size": [38, 25], "count": 4, "scale": 0.87},
+    {"kind": "ferns", "at": [658, 630], "size": [38, 25], "count": 5, "scale": 0.87},
+    {"kind": "ferns", "at": [1044, 622], "size": [38, 25], "count": 3, "scale": 0.87},
+    {"kind": "ferns", "at": [324, 750], "size": [38, 25], "count": 4, "scale": 0.87}
+  ],
+  "detailed_people": true,
+  "player_reveal": 1.68,
+  "sunbreaks": {"rect": [-32, 36, 1728, 1580], "axis": [0.93, -0.33], "shade": "243050", "amount": 0.34, "flecks": 0.18},
+  "light": {
+    "ambient": {"dawn": "7984b1", "day": "98bcdd", "dusk": "847ba7", "night": "878ada", "midnight": "6a73a6"},
+    "ambient_energy": {"dawn": 0.86, "day": 0.88, "dusk": 0.93, "night": 0.94, "midnight": 0.8},
+    "sun": {"dawn": "ffd586", "day": "ffeca8", "dusk": "ff8755", "night": "aac4ff", "midnight": "8799d8"},
+    "sun_energy": {"dawn": 1.38, "day": 1.76, "dusk": 1.59, "night": 0.89, "midnight": 0.47},
+    "sun_angle": {"dawn": [-18, -72], "day": [-39, -49], "dusk": [-21, 42], "night": [-45, -70], "midnight": [-55, -31]},
+    "sky": {"dawn": "eaad90", "day": "8bbfc7", "dusk": "b1718e", "night": "332969", "midnight": "261e4a"},
+    "fog": {
+      "color": {"dawn": "d2a78c", "day": "99c2ca", "dusk": "b57085", "night": "494887", "midnight": "383461"},
+      "depth": [38, 63],
+      "depth_density": {"dawn": 0.56, "day": 0.51, "dusk": 0.52, "night": 0.63, "midnight": 0.63},
+      "height": -0.89,
+      "height_density": 0.41
     },
-    {
-      "kind": "cairn",
-      "at": [
-        760,
-        1384
-      ],
-      "size": [
-        24,
-        24
-      ],
-      "stones": 9,
-      "note": "a cairn someone built at the top of the way up"
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        904,
-        1452
-      ],
-      "size": [
-        30,
-        24
-      ],
-      "count": 5,
-      "colors": [
-        "e2d6bc",
-        "d8ccb0",
-        "eadfca",
-        "ccbea0"
-      ]
-    },
-    {
-      "kind": "dead_log",
-      "at": [
-        520,
-        1160
-      ],
-      "size": [
-        60,
-        18
-      ],
-      "rotation": 30,
-      "note": "a pine the wind laid down, bleached white"
-    },
-    {
-      "kind": "dead_log",
-      "at": [
-        1180,
-        1120
-      ],
-      "size": [
-        52,
-        16
-      ],
-      "rotation": -20
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        612,
-        712
-      ],
-      "size": [
-        26,
-        22
-      ],
-      "count": 4,
-      "colors": [
-        "eadfca",
-        "d8ccb0",
-        "f0e6d2"
-      ]
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        1080,
-        712
-      ],
-      "size": [
-        26,
-        22
-      ],
-      "count": 4,
-      "colors": [
-        "eadfca",
-        "d8ccb0",
-        "f0e6d2"
-      ]
-    },
-    {
-      "kind": "stains",
-      "at": [
-        88,
-        888
-      ],
-      "size": [
-        140,
-        160
-      ],
-      "count": 9,
-      "colors": [
-        "2a2628",
-        "3a3438",
-        "4a4246"
-      ],
-      "note": "charm ash in rings round the altar, all opening west"
-    },
-    {
-      "kind": "bones",
-      "at": [
-        1592,
-        1040
-      ],
-      "size": [
-        36,
-        26
-      ],
-      "skull": false,
-      "count": 3,
-      "note": "a pack mule's ribs by the dead camp"
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        1584,
-        820
-      ],
-      "size": [
-        30,
-        24
-      ],
-      "count": 6,
-      "colors": [
-        "5a5048",
-        "6a6058",
-        "4a4038"
-      ],
-      "note": "the camp's stove of stones, cold, no ash in it"
-    },
-    {
-      "kind": "lost_pack",
-      "at": [
-        1536,
-        872
-      ],
-      "note": "the frozen scout's pack"
-    },
-    {
-      "kind": "stuck_swords",
-      "at": [
-        1600,
-        980
-      ],
-      "size": [
-        24,
-        20
-      ],
-      "count": 2,
-      "note": "two blades stuck in the turf where men gave up"
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        416,
-        300
-      ],
-      "size": [
-        28,
-        22
-      ],
-      "count": 4,
-      "colors": [
-        "eadfca",
-        "d8ccb0"
-      ],
-      "note": "the west hollow: leaves blown in against the walls"
-    },
-    {
-      "kind": "rock_pile",
-      "at": [
-        1300,
-        300
-      ],
-      "size": [
-        24,
-        20
-      ],
-      "count": 3,
-      "colors": [
-        "eadfca",
-        "d8ccb0"
-      ]
-    },
-    {
-      "kind": "glow",
-      "at": [
-        832,
-        1700
-      ],
-      "color": "c08ad0",
-      "day": 0.5,
-      "night": 1.1,
-      "range": 5.0,
-      "height": 1.2,
-      "flicker": 0.04,
-      "note": "迷香: the same purple haze as below the mirror, here all round one"
-    },
-    {
-      "kind": "glow",
-      "at": [
-        832,
-        1600
-      ],
-      "color": "d0a0e0",
-      "day": 0.3,
-      "night": 0.8,
-      "range": 4.0,
-      "height": 1.6
-    },
-    {
-      "kind": "glow",
-      "at": [
-        96,
-        900
-      ],
-      "color": "ff7a4a",
-      "day": 0.0,
-      "night": 1.2,
-      "range": 4.0,
-      "height": 2.0,
-      "flicker": 0.2,
-      "note": "the last of a charm smouldering in the altar's copper dish"
-    },
-    {
-      "kind": "glow",
-      "at": [
-        832,
-        330
-      ],
-      "color": "f4ecd0",
-      "day": 0.0,
-      "night": 0.6,
-      "range": 6.0,
-      "height": 3.0,
-      "note": "moonlight pooling white in the north hollow, out of the wind"
-    }
-  ]
+    "white": 2.63,
+    "bloom": {"intensity": 1.05, "strength": 0.93, "threshold": 0.82, "bloom": 0.032},
+    "lamp_glow": 1.33,
+    "carried": {"color": "ffac59", "range": 3.6, "attenuation": 1.21, "day": 0, "night": 1.12},
+    "areas": [
+      {"rect": [596, 1571, 1056, 1904], "fade": 123, "sky": ["655468", "2f223f"], "ambient": ["9785b3", "9377af"], "ambient_energy": [0.88, 0.69], "sun": ["ffcd72", "ddb9e9"], "sun_energy": [1.36, 0.52], "fog": {"color": ["af8179", "543d59"], "depth": [35, 57], "depth_density": 0.52}},
+      {"rect": [-124, 618, 175, 1137], "fade": 178, "ambient": ["ac8796", "986b9a"], "ambient_energy": [0.68, 0.75], "sun": ["ffc478", "ab93d0"], "sun_energy": [1.21, 0.72], "fog": {"color": ["a88c8b", "462e54"], "depth": [35, 52], "depth_density": 0.54}},
+      {"rect": [1474, 610, 1880, 1140], "fade": 186, "ambient": ["7e8fad", "737eaa"], "ambient_energy": [0.92, 0.89], "sun": ["ffdaa1", "aeb9ff"], "sun_energy": [1.54, 0.97], "fog": {"color": ["a9afb5", "495987"], "depth": [40, 62], "depth_density": 0.61}},
+      {"rect": [245, 101, 545, 404], "fade": 142, "ambient": ["b19ca2", "b4889d"], "sun": ["ffcc74", "ffc187"], "sun_energy": [1.68, 0.95]},
+      {"rect": [702, 98, 988, 404], "fade": 139, "ambient": ["7caad0", "5f8ec9"], "sun": ["dcfcff", "96e5ff"], "sun_energy": [1.46, 0.92]}
+    ]
+  },
+  "glint_heights": {"lancheng.calm_west.lie_down": 2.86, "lancheng.calm_east.lie_down": 2.86, "lancheng.calm_north.lie_down": 2.86}
 }
