@@ -141,6 +141,8 @@ func _check_garden(view: WorldVoxelView) -> void:
 
 func _check_tunnel(view: WorldVoxelView, kinds: Array[String]) -> void:
 	const Mouse = preload("res://presentation/voxel/props/voxel_field_mouse.gd")
+	const Seep = preload("res://presentation/voxel/props/voxel_seep.gd")
+	const Moth = preload("res://presentation/voxel/props/voxel_candle_moth.gd")
 	var scene := view.geometry
 	for entrance: Array in [[&"imperial.well_bottom.up","Rungs"], [&"imperial.cellar_end.up","CappedSteps"]]:
 		var way: StringName = entrance[0]
@@ -151,17 +153,40 @@ func _check_tunnel(view: WorldVoxelView, kinds: Array[String]) -> void:
 	_check("broken_bucket" in kinds and kinds.count("fallen_bricks") == 2 and kinds.has("torn_cord"),
 		"the rotten bucket, both piles of broken bricks and the torn cord")
 	_check(scene.find_child("Wick",true,false) != null, "one of the candle ends is still alight")
-	var seep := scene.find_child("Seep",true,false) as Node3D
+	var moth := scene.find_child("CandleMoth",true,false) as Moth
+	_check(moth != null, "a moth rests beside the candle")
+	if moth != null:
+		var air := scene.ambience
+		var observer := air.observer
+		var now := air.clock
+		var perch := air.to_local(moth.global_position)
+		air.observer = Vector2(perch.x,perch.z) * VoxelMapGeometry.UNIT
+		for i: int in 16:
+			air.clock += 0.05
+			moth._process(0.05)
+		_check(moth._body.position.y > 0.4, "the moth rises when the player comes close")
+		for i: int in 70:
+			air.clock += 0.05
+			moth._process(0.05)
+		_check(moth._body.position.is_zero_approx(), "the moth settles even if the player lingers")
+		air.clock = now
+		air.observer = observer
+	var seep := scene.find_child("Seep",true,false) as Seep
 	_check(seep != null, "water seeps through the brickwork")
 	if seep != null:
 		var drops := (seep.get_child(0) as MultiMeshInstance3D).multimesh
 		var least := drops.instance_count
 		var most := 0
 		for i: int in 120:
-			seep.call("_process", 0.05)
+			seep._process(0.05)
 			least = mini(least, drops.visible_instance_count)
 			most = maxi(most, drops.visible_instance_count)
 		_check(least > 0 and most > least, "the splash subsides, leaving the damp bricks")
+		seep._age = seep._impact + Seep.SPREAD
+		seep._process(0.0)
+		_check(drops.visible_instance_count > least, "wet stone catches light after the spray has fallen")
+		seep._process(Seep.GLINT - Seep.SPREAD + 0.01)
+		_check(drops.visible_instance_count == least, "the brief glints disappear before the next drop")
 	var mouse := scene.find_child("FieldMouse",true,false) as Mouse
 	_check(mouse != null, "the rubble shelters a mouse")
 	if mouse != null:
