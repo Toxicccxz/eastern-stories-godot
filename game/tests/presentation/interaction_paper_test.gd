@@ -227,6 +227,37 @@ func _test_panel(tree: SceneTree) -> void:
 		await tree.process_frame
 	var area: ScrollContainer = panel.page_area() as ScrollContainer
 	check(area != null and area.scroll_vertical == 0, "the list from its top")
+	var first := asked.get_child(0) as Button
+	first.grab_focus()
+	for i: int in 3:
+		await tree.process_frame
+	area.scroll_vertical = 50
+	for i: int in 3:
+		await tree.process_frame
+	check(area.scroll_vertical == 50, "the reader can scroll down immediately after focusing the first topic")
+	# Resize after the initial focus tracking has stopped, as with 练 on a long 修炼帖.
+	var choice := asked.get_child(4) as Button
+	var full: Vector2 = panel.size
+	first.custom_minimum_size.y = full.y
+	choice.grab_focus()
+	for i: int in 65:
+		await tree.process_frame
+	check(area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "focused choice visible before resizing")
+	panel.size.y -= 120.0
+	for i: int in 65:
+		await tree.process_frame
+	check(choice.has_focus() and area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "shrinking keeps the focused choice on the page")
+	# The text above the choice takes fewer lines when the paper widens.
+	first.custom_minimum_size.y = 40.0
+	panel.size = full
+	for i: int in 65:
+		await tree.process_frame
+	check(choice.has_focus() and area.get_global_rect().grow(1).encloses(choice.get_global_rect()), "the focused choice stays visible when the rows above shrink")
+	area.scroll_vertical = 0
+	for i: int in 5:
+		await tree.process_frame
+	check(area.scroll_vertical == 0, "after the resize the reader can scroll away from the focus")
+	choice.release_focus()
 	answer.text = "他接过信，看了很久，又折好还给你。".repeat(9)
 	answer.show()
 	# Written out letter by letter, as 打听's answer is: the label grows a line at a time.

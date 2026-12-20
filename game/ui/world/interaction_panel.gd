@@ -340,9 +340,9 @@ var _model: ItemModelView
 var _signature: String = ""
 ## The picture stands in its column (it has one, and the window has room for it and the paper).
 var _stands: bool = false
-## What reveal() keeps in view, how tall it was a frame ago, and how long it has stood still.
+## What reveal() keeps in view, its page bounds and the view height, and how long they held.
 var _revealed: Control
-var _revealed_tall: float = -1.0
+var _revealed_layout: Vector3 = Vector3.ZERO
 var _revealed_still: float = 0.0
 var _options: Array[InteractionOption] = []
 var _buttons: Array[Bookmark] = []
@@ -489,6 +489,8 @@ func _init() -> void:
 func _ready() -> void:
 	_dress_heading()
 	show_look()
+	# Reflow can move a focused button outside the paper without changing focus.
+	resized.connect(_reveal_focus)
 
 
 func _notification(what: int) -> void:
@@ -760,7 +762,7 @@ func dress_page() -> void:
 ## with it until it can no more. The page is the reader's again once both stand still.
 func reveal(control: Control) -> void:
 	_revealed = control
-	_revealed_tall = -1.0
+	_revealed_layout = Vector3.ZERO
 	_revealed_still = 0.0
 
 
@@ -773,10 +775,16 @@ func _follow_revealed(delta: float) -> void:
 	# Its end into view; its beginning when it is longer than the view.
 	var top: float = _revealed.global_position.y - _page.global_position.y
 	var bottom: float = top + _revealed.size.y
-	if bottom > _page_scroll.scroll_vertical + _page_scroll.size.y:
-		_page_scroll.scroll_vertical = ceili(minf(top, bottom - _page_scroll.size.y))
-	var still: bool = is_equal_approx(_revealed.size.y, _revealed_tall) and is_equal_approx(_length, _wanted)
-	_revealed_tall = _revealed.size.y
+	# A reader scrolling the page changes none of these. Let them scroll straight away.
+	var layout := Vector3(top, bottom, _page_scroll.size.y)
+	var changed: bool = not layout.is_equal_approx(_revealed_layout)
+	if changed:
+		_revealed_layout = layout
+		if top < _page_scroll.scroll_vertical:
+			_page_scroll.scroll_vertical = floori(top)
+		elif bottom > _page_scroll.scroll_vertical + _page_scroll.size.y:
+			_page_scroll.scroll_vertical = ceili(minf(top, bottom - _page_scroll.size.y))
+	var still: bool = not changed and is_equal_approx(_length, _wanted)
 	_revealed_still = _revealed_still + delta if still else 0.0
 	if _revealed_still > REVEAL_STILL:
 		_revealed = null
