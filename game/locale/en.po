@@ -43030,8 +43030,8 @@ msgstr "That's the first form of the Mystic Step Seven Secrets. You should ask y
 msgid "回锋"
 msgstr "Returning Stroke"
 
-msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
-msgstr "When the spin is done, don't rush to catch your breath. When their next move comes, bring the brush tip back."
+msgid "转完就收。等他一招走空，你的下一笔就该落下去了。"
+msgstr "Rein it in as the spin ends. The instant his blow goes wide, lay down your next stroke."
 
 msgid "你转完那一阵，身子是空的。空的时候别想着再转，想着收。"
 msgstr "When the spin is done, your body is empty. While it's empty, don't think of spinning again. Think of drawing back."
@@ -53344,8 +53344,8 @@ msgstr "Setting yourself costs you no beat. But if he has none left this round, 
 msgid "等他扣住了你，再起这一念。扣没落下就起，念是空的。一场架里，钟只响一回。"
 msgstr "Wait until his hold has closed on you, then still the mind. Still it before the hold lands and the thought is empty. In one fight, the bell rings only once."
 
-msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
-msgstr "That check of the brush wins you back a breath first, whether he comes or not. Then, when he strikes and you rein it in, the busy passes. If you can't, and you take the hit, the rest runs its course."
+msgid "这一勒，先勒回一口气。他若追来，闪过去也好，架开也好，趁他的力道还没收回去，落下一笔。你试试，这一笔是不是又准又重？"
+msgstr "That little check buys you a breath. If he follows, slip aside or turn his blow. Lay down your next stroke before he can draw back. Try it. Doesn't it land truer and heavier?"
 
 msgid "领悟「寂识·止念」。激发八识神通后，战斗中被人制住时才用得上：耗五十灵力，那一阵忙少两拍，不占拍，每场一次。\n"
 msgstr "Learned Silent Sense · Still the Mind. With Eight Consciousnesses enabled, use it in combat only when an enemy restrains you: spend fifty Mystic Power to cut that busy by two beats. Costs no beat, once a fight.\n"
@@ -53360,8 +53360,8 @@ msgctxt "连战"
 msgid "蓄势"
 msgstr "Bide"
 
-msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
-msgstr "On: in a round with no held beat, Auto puts your hand on the hilt first; when the held beat arrives it stops, and that round is yours to call."
+msgid "各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"
+msgstr "Each strategy remembers its own setting. Off by default for Assault. Hold only on the first beat. Adapt favors counters, interruptions and openings. Auto pauses when charged. Resume favors a heavy blow."
 
 msgid "蓄满"
 msgstr "Ready"
@@ -53378,14 +53378,17 @@ msgstr "The beat you waited for—its first cut goes surer than usual, and heavi
 msgid "按着的时候，你也在守。对面打空了，那一手当时就到；打中了，就等下一回合。等来的那一手，头一刀又准又重。一回合只按一次。"
 msgstr "While you hold, you are guarding too. If they miss, that beat is there at once; if they hit, it waits for next round. The first cut of the beat you waited for is surer and heavier. Only one hold a round."
 
+msgid "$N笔锋一转，借着来势落下了这一笔。"
+msgstr "$N {N:turn|turns} the brush, carrying the force of the incoming blow into the next stroke."
+
 msgid "$N这头一刀是按着刀等来的，又准又重。"
 msgstr "$N {N:wait|waits} it out, hand on hilt, and the beat comes: this first cut is surer and heavier."
 
 msgid "摆一个守势，不占拍：这一回合对方下一招伤你轻 {soften}%，打中、架住、闪开都算，你都讨回一拍（每回合最多多一拍）。对面这一回合还出得了手才摆得出；摆了之后自己把对方打得失衡，就等不到那一招。用 {force} 点内力"
 msgstr "Take a guard, at no cost in beats: this round, your opponent's next move does {soften}% less damage to you and—landed, parried or dodged—begs you a beat back (at most one extra beat a round). You can take it only while your opponent can still move this round; knock them off balance yourself afterwards and that move never comes. Uses {force} Inner Force"
 
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
-msgstr "Only in the busy \"Wild Dance of the Dark Feather\" leaves, and costs no beat: cuts the busy by {ease}; if any is left, you then guard against the next blow, and dodging or parrying it ends the rest too; uses {force} Inner Force"
+msgid "只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力"
+msgstr "Only while busy after Wild Dance of the Dark Feather. Costs no beat. Recover {ease} beat(s) and guard through next round with +{edge}% dodge and parry. Dodge or parry the next ordinary blow for +{edge}% attack and damage on your next move, through the round after defending. Costs {force} Inner Force."
 
 msgid "他的玄羽乱舞转七圈，一圈比一圈快。可转完了呢？转完了他就站在那儿，两手的工夫什么也做不了——对面的人，等的就是这个。"
 msgstr "His Wild Dance of the Dark Feather spins seven times, each faster than the last. And when it's done? When it's done he just stands there, two beats with nothing he can do—and that is exactly what the one facing him is waiting for."

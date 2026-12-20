@@ -1454,7 +1454,8 @@
 					},
 					"numbers": {
 						"force": 10,
-						"ease": 1
+						"ease": 1,
+						"edge": 50
 					}
 				},
 				"hiddenstroke": {

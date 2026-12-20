@@ -7540,9 +7540,9 @@ msgstr ""
 msgid "$N身形一收，像一笔狂草写到了头，笔锋往回一勒——门户守住了。"
 msgstr ""
 
-#. hover of 使出「回锋」: {force} the internal power it takes, {ease} the beats (拍) of busy it removes at once (all of it, as the game's numbers stand; the guard is for a longer busy). 「玄羽乱舞」 is 步玄七诀's first form; after it the player is busy (忙) for a while.
+#. {ease} beats recovered, {edge} percent bonus, {force} internal power cost.
 #: core/specials/backstroke_perform.gd
-msgid "只在「玄羽乱舞」之后的那一阵忙里出得了，不占拍：收回 {ease} 拍的忙；忙还有剩，就再守对方下一招，闪开或架住了，剩下的也到此为止。用 {force} 点内力"
+msgid "只在「玄羽乱舞」之后的忙里使得出，不占拍。收回 {ease} 拍的忙，守到下回合末，闪避和招架各加 {edge}%。闪开或架住对方下一记普通招式，下一招的攻击和伤害各加 {edge}%，须在守住后的下回合结束前打出。用 {force} 点内力"
 msgstr ""
 
 #: core/specials/bolt_spell.gd core/specials/drift_sense_conjure.gd core/specials/dun_spell.gd
@@ -9802,7 +9802,7 @@ msgstr ""
 
 #. hover of the 蓄势 switch on the 连战 bar. 按刀 = holding one move back this round to get one more next round (鬼笠馆's way).
 #: presentation/battle/battle_flow_bar.gd
-msgid "开着：没有蓄来的拍的回合，连战先替你按刀；蓄来的那一拍到手就停下，那一回合由你定。"
+msgid "各偏好分别记住开关，抢攻默认关。开启后只在首拍按刀，应变会优先克招、打断或趁虚而入。蓄满时停下，点继续优先出重招。"
 msgstr ""
 
 #: presentation/battle/battle_flow_bar.gd
@@ -11348,6 +11348,11 @@ msgstr ""
 #. a guide's word as a round of their lesson begins: $N the guide, {line} what they say.
 #: runtime/combat_encounter/combat_encounter_scheduler.gd
 msgid "$N说道：{line}"
+msgstr ""
+
+#. $N is the player striking after a successful 回锋 or 藏锋.
+#: runtime/combat_encounter/combat_encounter_scheduler.gd
+msgid "$N笔锋一转，借着来势落下了这一笔。"
 msgstr ""
 
 #. the battle log, right after a blow: $N held their blade with 「待潮」 / 「待月」 (a 鬼笠馆 move) and the move they waited for came; that first cut of theirs was surer and heavier than usual.
@@ -92265,7 +92270,7 @@ msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.say
 #: data/native/npcs.json
-msgid "转完了别急着喘。对面那一招来的时候，把笔锋收回来。"
+msgid "转完就收。等他一招走空，你的下一笔就该落下去了。"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
@@ -92280,7 +92285,7 @@ msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
 #: data/native/npcs.json
-msgid "这一勒，先勒回一口气，他来不来都一样。他再打过来，你收住了，这一阵忙就过去了；收不住，挨了打，剩下的还得忙。"
+msgid "这一勒，先勒回一口气。他若追来，闪过去也好，架开也好，趁他的力道还没收回去，落下一笔。你试试，这一笔是不是又准又重？"
 msgstr ""
 
 #. native.npc.gu_tingyun inquiry.回锋.rules.lines.say
