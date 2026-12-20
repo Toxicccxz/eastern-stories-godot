@@ -238,6 +238,10 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 	_check(cloth >= 6 and bars >= 2, "six tents walled in cloth, two yards in iron bars: %d, %d" % [cloth, bars])
 	var covers := view.geometry.cutaway_roofs
 	_check(covers.size() == 6, "each tent has a fly")
+	var hidden := map.runtime_body_for_spawn_point(&"canyon.camp8.general.1")
+	_check(hidden != null and view._under_canvas(hidden.global_position), "the closed fly covers the general from the yard")
+	if hidden != null and view.actors.has(hidden.character_id):
+		_check(not view.actors[hidden.character_id].visible, "a person inside a distant tent cannot punch a hole through its roof")
 	var fire := view.geometry.find_child("Cookfire", true, false) as MultiMeshInstance3D
 	_check(fire != null and fire.multimesh.visible_instance_count > 16, "the kettle has a live bed of coals")
 	_check("tethered_horse" in kinds and "cart" in kinds, "a remount and grain cart stand along the fences")
@@ -307,6 +311,8 @@ func _check_camp(tree: SceneTree, map: WorldMapController) -> void:
 	if general != null:
 		var near: Vector2 = MapPlaces.spot(map, &"canyon.camp8", general.global_position + Vector2(0, 60), 64.0)
 		_check(await MapPlaces.drive(tree, map, near) and map.player_body.global_position.distance_to(general.global_position) < 96.0, "up to 严廷殷 between the pillars and the silver table")
+		_check(not view._under_canvas(general.global_position) and view.actors[general.character_id].visible,
+			"approaching the general reveals both him and his pick target")
 
 
 ## The 兵器库: the rock chamber, the racks on three walls, 「武」 on the north one.

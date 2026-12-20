@@ -254,6 +254,7 @@ func _process(delta: float) -> void:
 	_watch_frames()
 	_advance_view_rotation(delta)
 	_follow(delta)
+	_open_roofs()
 	_sync_actors(delta)
 	for game: VoxelLife.Dice in geometry.life.dice_games:
 		game.advance(delta, actors, map.player_body.character_id, not placing() and not staged)
@@ -433,7 +434,7 @@ func _build() -> void:
 	# Keep the static shadow copies on the frame, outside the lifted roof.
 	for entry: Dictionary in geometry.cutaway_roofs:
 		# Thin canvas lets daylight through when the roof opens.
-		if entry.get("translucent",false):
+		if entry.has("enclosure"):
 			continue
 		var roof: Node3D = entry["node"]
 		for shadow: GeometryInstance3D in roof.find_children("*","GeometryInstance3D",true,false):
@@ -1163,8 +1164,10 @@ func _sync_actors(delta: float) -> void:
 		var actor: Node3D = actors[id]
 		# Whether the figure was hidden until now (one dead and gone that is back: it stands at once).
 		var hidden_before: bool = not actor.visible and not fresh
-		actor.visible = body.visible and body.is_visible_in_tree()
 		var at: Vector2 = body.global_position
+		actor.visible = body.visible and body.is_visible_in_tree() and (
+			geometry.cutaway_roofs.is_empty() or body == map.player_body or staged or placing()
+			or not _under_canvas(at))
 		var next: Vector3 = VoxelMapGeometry.point(at,0.02)
 		var model: Node3D = actor.get_child(0) as Node3D
 		if model is Person:
@@ -2401,10 +2404,17 @@ func _plant_contacts() -> PackedVector3Array:
 			contacts.append(animal.position)
 	return contacts
 
-func _update_occlusion() -> void:
-	var targets := PackedVector4Array()
-	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
-	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
+## People inside a closed tent are behind the fly. Open it before they
+## come within reach, so neither a name nor a pick target leaks through.
+func _under_canvas(at: Vector2) -> bool:
+	for entry: Dictionary in geometry.cutaway_roofs:
+		if entry.has("enclosure") and (entry["node"] as Node3D).visible and (entry["enclosure"] as Rect2).has_point(at):
+			return true
+	return false
+
+
+func _open_roofs() -> void:
+	var player := VoxelMapGeometry.point(map.player_body.global_position)
 	# Open a pavilion as one piece when walking under its eaves. Keep the
 	# columns, seats, lights and any staged parent visible independently.
 	for entry: Dictionary in geometry.cutaway_roofs:
@@ -2413,6 +2423,12 @@ func _update_occlusion() -> void:
 		var half: Vector2 = entry["half"]
 		var margin := 0.0 if canopy.visible else 0.24
 		canopy.visible = absf(local.x)>half.x+margin or absf(local.z)>half.y+margin
+
+func _update_occlusion() -> void:
+	var targets := PackedVector4Array()
+	var visible: Rect2 = get_viewport().get_visible_rect().grow(64)
+	var player: Vector3 = VoxelMapGeometry.point(map.player_body.global_position)
+
 	# Everyone on screen, not only those near the player: an opening that appeared only as a
 	# person came within a few steps popped in under the player's eyes (owner 2026-11-10).
 	var nearby: Array[Node3D] = []

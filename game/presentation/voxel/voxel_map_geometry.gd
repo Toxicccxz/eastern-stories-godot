@@ -367,7 +367,7 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		var roof := _node(Vector3.ZERO, frame)
 		Canvas.fly(shapes, roof, span, look)
 		occluders.append({"node":frame})
-		cutaway_roofs.append({"node":roof, "half":span * 0.5 + Vector2.ONE * 1.6, "translucent":true})
+		cutaway_roofs.append({"node":roof, "half":span * 0.5 + Vector2.ONE * 3.25, "enclosure":rect})
 		await breathe()
 	if leaf_fall != null:
 		# Use the same landing test for litter under trees and windblown leaves.
