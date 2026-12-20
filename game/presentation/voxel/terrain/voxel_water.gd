@@ -187,6 +187,8 @@ func build(parent: Node3D, cells: Dictionary[Vector2i, String], cliffs: VoxelCli
 			var top: float = 0.0
 			var wet: float = minf(level-0.06,top)
 			banked[cell] = true
+			if look.has("shingle"):
+				_shingle(shapes,a,b,normal,level,look["shingle"])
 			if wet < top-0.01:
 				_quad(ground,a+Vector3.UP*top,b+Vector3.UP*top,b+Vector3.UP*wet,a+Vector3.UP*wet,normal,bank_color.srgb_to_linear())
 			_quad(ground,a+Vector3.UP*wet,b+Vector3.UP*wet,b+Vector3.UP*bed,a+Vector3.UP*bed,normal,bank_color.lerp(bed_color,0.35).darkened(0.25).srgb_to_linear())
@@ -206,6 +208,28 @@ func build(parent: Node3D, cells: Dictionary[Vector2i, String], cliffs: VoxelCli
 		instance.material_override = bed_material
 		root.add_child(instance)
 	await WaterLife.new(self,shapes,ambience,depth,cliffs).build(rng.seed,breathe)
+
+## A broken lip of waterworn pebbles. Only follow real banks, never a
+## change of water depth. Keep the top within a few pixels of the path.
+func _shingle(s: Shapes, a: Vector3, b: Vector3, inward: Vector3, level: float, palette: Array) -> void:
+	var along := (b-a).normalized()
+	for i: int in 3:
+		var place := a.lerp(b,(i+0.5)/3.0)
+		var mark := Shapes.place_seed(roundi(place.x*48.0),roundi(place.z*48.0))
+		if mark%7 == 0:
+			continue
+		var fan := 0.5+0.5*sin(place.x*3.2+place.z*2.6)
+		var breadth := 0.095 + fan*0.21 + 0.031*((mark>>4)%4)
+		var crown := level + 0.045 + 0.031*((mark>>7)%4)
+		var base := level-0.18
+		var face := along.abs()*0.161 + inward.abs()*breadth
+		var stone := String(palette[mark%palette.size()])
+		place += inward*(breadth*0.5-0.065)
+		s.box(root,place+Vector3.UP*((base+crown)*0.5),face+Vector3.UP*(crown-base),stone)
+		if mark%3 != 0:
+			var cap := Color(stone).lightened(0.14)
+			s.box(root,place+Vector3.UP*crown,face*0.78+Vector3.UP*0.043,cap.to_html(false))
+
 
 ## How deep the bed lies under each cell: a step down from the bank toward the middle (`bed_depth`
 ## units at most, `bed_slope` units a cell), in steps a voxel high, never under the landmass's
