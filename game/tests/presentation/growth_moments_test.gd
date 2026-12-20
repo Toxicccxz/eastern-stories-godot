@@ -191,6 +191,17 @@ func _check_quests(tree: SceneTree) -> void:
 	check(not scroll.landing().is_finite(), "no flight to a hidden row")
 	scroll.advance(0.5)
 	check(not scroll.visible, "the scroll is gone")
+	scroll.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	scroll.size = Vector2(960, 540)
+	var title := "Задание начато: Семнадцатое число первой луны · Собрание на Радужной террасе"
+	scroll.present("Фракции", title, "Куда идти. ".repeat(35), pigment, 3.0, target, &"", true)
+	scroll.advance(0.5)
+	check(scroll._box.end.y <= 52 and scroll._heading.text == title and scroll._heading.get_line_count() == 1 and not scroll._detail.visible, "one full heading above the 720p panel: %s" % [scroll._box])
+	check(scroll._sheet.get_rect().encloses(scroll._heading.get_rect()), "the title stays inside the paper")
+	target.show()
+	check(not scroll.landing().is_finite(), "the short notice does not fly across the panel")
+	scroll.present("主线", "任务更新　寻剑令", "去镇前的广场。", pigment, 3.0, target, &"")
+	check(scroll._category.visible and scroll._detail.visible and scroll._detail.position.y > scroll._heading.position.y, "the next full scroll has its seal and destination")
 	layer.free()
 
 
@@ -509,6 +520,7 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	await tree.create_timer(0.5).timeout
 	check(hud.growth_moments.shown.size() == told_before + 1 and hud.growth_moments.shown[-1] == [GrowthWatch.SKILL_LEVEL, "读书识字　2 级"], "the fight over: it is told (%s)" % [hud.growth_moments.shown[-1]])
 	await tree.create_timer(1.5).timeout
+	_check_objectives(hud, state)
 	TestFeel.restore()
 	pacing.with_rest(pacing.rest_world_scale, pacing.rest_limit_seconds, auto_before)
 	# The feel off again: nothing more is looked at.
@@ -518,6 +530,62 @@ func _check_in_a_session(tree: SceneTree) -> void:
 	check(hud.growth_moments.shown.size() == told_before and hud.growth_moments.waiting() == 0, "feel off: nothing told")
 	session.free()
 	await tree.process_frame
+
+
+## A panel is open when the objective arrives. Drive the presentation clock alone.
+func _check_objectives(hud: SharedGameplayUI, state: CharacterState) -> void:
+	var moments := hud.growth_moments
+	var paper := moments.quest_banner
+	var hints := ObjectiveHints.shown
+	ObjectiveHints.shown = true
+	moments.take_in()
+	moments.held = true
+	var quest := GameContent.catalog().story_quest(&"main.prologue")
+	var saved := state.quests.duplicate()
+	state.quests.clear() # TEST-ONLY
+	state.quests[StoryQuestLog.key_started(quest)] = 1 # TEST-ONLY
+	hud.open_martial_arts()
+	var before := moments.shown.size()
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_STARTED, quest.quest_id), 4)
+	moments._process(0.1)
+	check(paper.visible and paper.compact and not paper._detail.visible, "the panel gets the heading immediately")
+	moments._process(6.0)
+	check(not paper.visible and moments._objectives.size() == 1, "the destination waits for the map")
+	state.quests["main.prologue/waiter"] = 2 # TEST-ONLY
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	moments._process(6.0)
+	check(moments._objectives.size() == 1, "just the latest step waits")
+	hud.dismiss_current_panel()
+	moments._process(0.1)
+	check(paper.visible and not paper.compact and paper._detail.visible and paper._detail.text == StoryQuestLog.current_step(state, quest).objective, "the current destination opens outside")
+	check(moments.shown.size() == before + 2, "reading the destination is not another gain")
+	hud.open_martial_arts()
+	moments._process(0.1)
+	check(not paper.visible and moments._objectives.is_empty(), "opening another panel does not loop a resumed objective")
+	hud.dismiss_current_panel()
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	hud.open_martial_arts()
+	moments._process(0.1)
+	check(paper.visible and paper.compact and not paper._detail.visible and moments._objectives.size() == 1, "a panel shortens a new scroll already open")
+	state.quests[StoryQuestLog.key_done(quest)] = 3 # TEST-ONLY
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_DONE, quest.quest_id), 4)
+	check(moments._objectives.is_empty() and not paper.visible, "completion cancels the pending destination and its heading")
+	moments.take_in()
+	state.quests.erase(StoryQuestLog.key_done(quest))
+	moments._enqueue(GrowthWatch.Moment.new(GrowthWatch.QUEST_UPDATED, quest.quest_id), 4)
+	moments._process(0.1)
+	hud.dismiss_current_panel()
+	moments._process(0.1)
+	check(paper.visible and paper._detail.visible and not paper.compact, "leaving during the short notice opens the objective immediately")
+	ObjectiveHints.shown = false
+	moments._process(0.1)
+	check(not paper.visible and moments._objectives.is_empty(), "disabling hints dismisses a resumed destination")
+	state.quests.assign(saved)
+	ObjectiveHints.shown = hints
+	moments.take_in()
+	moments.held = false
 
 
 ## GrowthWatch on the player's own state (a watch of its own; nothing is shown).

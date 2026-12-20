@@ -50,6 +50,10 @@ var quest_banner: QuestBanner
 var shown: Array[Array] = []
 var _session: WorldSessionController
 var _queue: Array[GrowthWatch.Moment] = []
+## Already announced on a panel. Only the destination still needs to be read on the map.
+var _objectives: Array[GrowthWatch.Moment] = []
+var _current_quest: GrowthWatch.Moment
+var _showing_objective: bool = false
 var _wait: float = 0.0
 var _busy: float = 0.0
 var _looks: int = 0
@@ -95,12 +99,15 @@ func _process(delta: float) -> void:
 		visible = not paused
 	if paused or not _on():
 		return
-	var scroll: PaperScroll = quest_banner if quest_banner.visible else banner
-	if scroll.visible:
+	if not _objectives.is_empty() and not ObjectiveHints.shown:
+		_objectives.clear()
+	if quest_banner.visible:
+		_advance_quest(delta)
+	elif banner.visible:
 		if _may_show():
-			scroll.advance(delta)
+			banner.advance(delta)
 		else:
-			scroll.hide()
+			banner.hide()
 	# A fight (or a scene) has the figure now: the bow lets go of it.
 	if _pose != null and _pose.is_valid() and not _may_show():
 		_pose.kill()
@@ -108,8 +115,47 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0 and not held:
 		look_now()
 	_busy = maxf(0.0, _busy - delta)
-	if _busy <= 0.0 and not _queue.is_empty() and _may_show():
+	if _busy > 0.0 or (_queue.is_empty() and _objectives.is_empty()) or not _may_show():
+		return
+	if not _queue.is_empty():
 		_show(_queue.pop_front())
+	elif not _reading():
+		_show(_objectives.pop_front(), true)
+
+
+func _advance_quest(delta: float) -> void:
+	if not _may_show():
+		quest_banner.hide()
+		return
+	var reading := _reading()
+	if _showing_objective and (reading or not ObjectiveHints.shown or not _queue.is_empty()):
+		# A destination only gets one turn. A new panel or a new gain takes priority.
+		quest_banner.hide()
+		_busy = 0.0
+		return
+	if reading or (not ObjectiveHints.shown and _current_quest != null):
+		if quest_banner.shorten() and _current_quest != null:
+			_remember(_current_quest)
+	elif quest_banner.compact and _objectives.has(_current_quest):
+		# Leaving mid-notice: go straight to the destination without first folding.
+		quest_banner.hide()
+		_busy = 0.0
+		return
+	quest_banner.advance(delta)
+
+
+## Going back from 打听 to 查看 is still inside the same window.
+func _reading() -> bool:
+	var hud := _session.shared_ui()
+	return hud.panel_open() or hud.menu.is_presented() or hud.dialogue_box.is_open() or (is_instance_valid(hud.rest_overlay) and hud.rest_overlay.shown())
+
+
+func _remember(moment: GrowthWatch.Moment) -> void:
+	if not ObjectiveHints.shown:
+		return
+	_objectives.append(moment)
+	if _objectives.size() > maxi(1, int(GrowthFx.moments().get("queue", 4))):
+		_objectives.pop_front()
 
 
 ## Whether moments are shown at all now: the feel asks for them and a journey is under way.
@@ -140,6 +186,9 @@ func look_now() -> void:
 func take_in() -> void:
 	watch.reset()
 	_queue.clear()
+	_objectives.clear()
+	_current_quest = null
+	_showing_objective = false
 	_looks = 0
 	_busy = 0.0
 	if is_instance_valid(quest_banner):
@@ -163,6 +212,17 @@ func _held_key_items() -> Array[StringName]:
 func _enqueue(moment: GrowthWatch.Moment, most: int) -> void:
 	if not GrowthFx.moments().get("kinds", {}).has(String(moment.kind)):
 		return
+	if GrowthWatch.QUEST_KINDS.has(moment.kind):
+		# An update supersedes the old destination, and a terminal result cancels it.
+		for index: int in _objectives.size():
+			if _objectives[index].subject == moment.subject and _objectives[index].chain == moment.chain:
+				_objectives.remove_at(index)
+				break
+		if _current_quest != null and _current_quest.subject == moment.subject and _current_quest.chain == moment.chain:
+			if quest_banner.visible:
+				quest_banner.hide()
+				_busy = 0.0
+			_current_quest = null
 	for index: int in _queue.size():
 		var pending := _queue[index]
 		if pending.subject != moment.subject or pending.chain != moment.chain:
@@ -245,7 +305,7 @@ static func _words_of(moment: GrowthWatch.Moment) -> String:
 	return ""
 
 
-func _show(moment: GrowthWatch.Moment) -> void:
+func _show(moment: GrowthWatch.Moment, objective_only: bool = false) -> void:
 	var data: Dictionary = GrowthFx.moments()
 	var look: Dictionary = data.get("kinds", {}).get(String(moment.kind), {})
 	var tier: Dictionary = data.get("tiers", {}).get(String(look.get("tier", "small")), {})
@@ -255,7 +315,12 @@ func _show(moment: GrowthWatch.Moment) -> void:
 		return
 	var accent := Color(String(look.get("accent", "d9a441")))
 	if GrowthWatch.QUEST_KINDS.has(moment.kind):
-		_show_quest(moment, text, accent, seconds, look)
+		if not _show_quest(moment, text, accent, seconds, look, objective_only):
+			return
+		if objective_only:
+			# The gain, its sound and the figure's reaction were already shown.
+			_busy = seconds + GAP
+			return
 	else:
 		banner.card_right = _session.shared_ui().card_rect().end.x
 		banner.present(text, moment.kind, accent, seconds, int(tier.get("font", 36)))
@@ -287,14 +352,19 @@ func _show(moment: GrowthWatch.Moment) -> void:
 
 ## Resolve the objective when the queue reaches this scroll. The player can
 ## keep talking, change language or turn hints off during another moment.
-func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, seconds: float, look: Dictionary) -> void:
+func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, seconds: float, look: Dictionary, objective_only: bool) -> bool:
 	var hud := _session.shared_ui()
 	var line: String
 	var next: String = ""
 	var row := hud.player_objective
 	if moment.chain != null:
 		line = moment.chain.line
-		next = moment.entry.next
+		if not objective_only:
+			next = moment.entry.next
+		elif not JournalLog.finished(_state, moment.chain):
+			var views := JournalLog.shown(_state, [moment.chain])
+			if not views.is_empty():
+				next = views[0].entries[-1].next
 		if hud.player_advice.is_visible_in_tree():
 			row = hud.player_advice
 	else:
@@ -305,7 +375,15 @@ func _show_quest(moment: GrowthWatch.Moment, text: String, accent: Color, second
 			if step != null:
 				next = step.objective
 	var detail := ShownText.of(_t(next)) if ObjectiveHints.shown else ""
-	quest_banner.present(_t(StoryQuestDefinition.LINE_TITLES[line]), text, detail, accent, seconds, row, StringName(look.get("fold_sound", "")))
+	if objective_only and detail.is_empty():
+		return false
+	_current_quest = moment if not detail.is_empty() and moment.kind in [GrowthWatch.QUEST_STARTED, GrowthWatch.QUEST_UPDATED] else null
+	_showing_objective = objective_only
+	var brief := _reading()
+	if brief and _current_quest != null:
+		_remember(moment)
+	quest_banner.present(_t(StoryQuestDefinition.LINE_TITLES[line]), text, detail, accent, seconds, row, StringName(look.get("fold_sound", "")), brief)
+	return true
 
 
 func _stand(person: Variant) -> void:

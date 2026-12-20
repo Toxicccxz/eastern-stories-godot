@@ -36,7 +36,7 @@ func build(root: Node3D, species: String, variant: int, palette: Array, breeze: 
 	_limb(a, b, 0.38)
 	_limb(b, c, 0.32)
 	_limb(c, d, 0.23)
-	_roots(root.scale.x)
+	_roots(root.transform, fall)
 	var tips: Array[Vector3] = []
 	for i: int in FORKS.size():
 		var fork := FORKS[i]
@@ -131,7 +131,8 @@ func _limb(a: Vector3, b: Vector3, radius: float) -> void:
 		_piece(pos, Vector3(radius * 0.16, _rand(0.11, 0.52) * length, radius * 0.34), patina, frame * Basis(Vector3.UP, -turn))
 
 
-func _roots(size: float) -> void:
+func _roots(tree: Transform3D, fall: VoxelLeafFall) -> void:
+	var size := tree.basis.get_scale().x
 	for i: int in 7:
 		var v := _rim(i * TAU / 7.0 + _rand(-0.2, 0.2))
 		_limb(Vector3.UP * 0.73, v * 0.63, 0.17)
@@ -148,7 +149,12 @@ func _roots(size: float) -> void:
 		for j: int in _rng.randi_range(4, 13):
 			var site := pivot + Vector3(_rand(-0.28, 0.28), _rand(0.05, 0.075) / size, _rand(-0.68, 0.68))
 			var span := _rand(0.045, 0.14)
-			_piece(site, Vector3(span, 0.014, span * 0.63), _tones[_rng.randi_range(2, 6)], Basis(Vector3.UP, _rand(-PI, PI)))
+			# Draw both randoms even at the edge, so the branches keep their shape.
+			var tone: String = _tones[_rng.randi_range(2, 6)]
+			var spin := Basis(Vector3.UP, _rand(-PI, PI))
+			if fall != null and fall.lands.is_valid() and is_nan(float(fall.lands.call(tree * site))):
+				continue
+			_piece(site, Vector3(span, 0.014, span * 0.63), tone, spin)
 
 
 func _spray(p: Vector3, radius: float, tier: float, flowering: bool) -> void:
