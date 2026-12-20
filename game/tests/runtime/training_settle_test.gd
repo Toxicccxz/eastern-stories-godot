@@ -469,6 +469,9 @@ func _test_practice_page(tree: SceneTree) -> void:
 	_check(slip.heading.text == "「柳家拳」12 级，练习不花潜能" and slip.estimate_text.text.begins_with("要练 ") and slip.estimate_text.text.contains(" 次，连练带歇约") and slip.bound_text.text == "练习可练到 20 级（基本拳脚的等级）", "said: %s / %s / %s" % [slip.heading.text, slip.estimate_text.text, slip.bound_text.text])
 	slip.target.value = 13
 	_check(slip.target_text.text == "练到 13 级" and slip.estimate_text.text.begins_with("要练 34 次"), "told anew: %s / %s" % [slip.target_text.text, slip.estimate_text.text])
+	page.set_compact(true)
+	_check(page.sheet_open() and slip.is_visible_in_tree() and slip.go_button.has_focus() and int(slip.target.value) == 13, "shrinking keeps the practice offer and the chosen level on the sheet")
+	page.set_compact(false)
 	slip.cancel()
 	await tree.process_frame
 	_check(not slip.visible and page.card_actions.visible and button.has_focus() and _state.skills.learned_progress(&"liuh-ken") == 0, "算了: back on the card, nothing practised")
