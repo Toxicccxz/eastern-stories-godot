@@ -39959,6 +39959,15 @@ msgstr "입문 {family}"
 msgid "拜师　{master}"
 msgstr "사부로 모심 {master}"
 
+msgid "任务开启　{title}"
+msgstr "임무 시작 {title}"
+
+msgid "任务更新　{title}"
+msgstr "임무 갱신 {title}"
+
+msgid "任务中止　{title}"
+msgstr "임무 중단 {title}"
+
 msgid "任务完成　{title}"
 msgstr "임무 완료 {title}"
 

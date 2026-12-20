@@ -5619,6 +5619,15 @@ msgstr "Новая школа: {family}"
 msgid "拜师　{master}"
 msgstr "Наставник: {master}{:им}"
 
+msgid "任务开启　{title}"
+msgstr "Задание начато: {title}"
+
+msgid "任务更新　{title}"
+msgstr "Задание обновлено: {title}"
+
+msgid "任务中止　{title}"
+msgstr "Задание прервано: {title}"
+
 msgid "任务完成　{title}"
 msgstr "Задание выполнено: {title}"
 

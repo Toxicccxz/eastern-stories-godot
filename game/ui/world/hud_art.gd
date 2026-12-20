@@ -90,9 +90,12 @@ static func banner(c: Control) -> void:
 	Book.line(c, 16, c.size.y - 4, c.size.x - 45, GOLD)
 
 
+const NOTE_MARK := Vector2(18, 12)
+
+
 static func note(label: Label) -> void:
-	Ink.diamond(label, Vector2(18, 12), 7, RED)
-	Ink.diamond(label, Vector2(18, 12), 3, PAPER)
+	Ink.diamond(label, NOTE_MARK, 7, RED)
+	Ink.diamond(label, NOTE_MARK, 3, PAPER)
 
 
 ## The heading scrolls with its numbers even when the rest of the card is taller than the screen.
