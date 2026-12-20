@@ -23,6 +23,7 @@ class Fighter:
 	var beat_blow: bool = false
 	## An image catches only a paid heavy aimed at this fighter. Private openings
 	## belong to attackers by id and never stack with a stronger public opening.
+	var missed_heavy: bool = false
 	var guarded_by_image: bool = false
 	var exposed_percent: int = 0
 	var private_openings: Dictionary[StringName, int] = {}

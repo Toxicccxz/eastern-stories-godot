@@ -36,6 +36,7 @@ signal hold_requested
 ## Automatic exchange and takeover use a separate control. The controller owns the clock.
 signal flow_requested
 
+var eye_refund: int = 0
 var catalog: BattleActionPresentationCatalog = BattleActionPresentationCatalog.new()
 ## The order buttons (by action ID) in the row's order, the 运功 menu among them; the suites
 ## walk `_actions`. An exert has no button of its own: it is an item of `exert_menu`.
@@ -910,7 +911,12 @@ func present(projection: BattlePresentationProjection) -> void:
 		if button == null:
 			continue
 		button.disabled = not reason.is_empty()
-		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id)
+		if CombatCastTacticalPolicy.function_for(info.action_id) == CharacterState.ASTRAL_VISION:
+			var title: String = short_label(info.action_id)
+			if button.text != title:
+				button.text = title
+				_fit_order_button(button)
+		button.tooltip_text = reason if not reason.is_empty() else catalog.tooltip_for(info.action_id, eye_refund)
 		if reason.is_empty() and projection.previews_one_of_many() and not CombatPerformTacticalPolicy.function_for(info.action_id).is_empty():
 			button.tooltip_text += "\n" + tr("尚未指定对手，绝招可能打向其他人。")
 		var busy: int = own_busy_of(info.action_id)
@@ -935,7 +941,7 @@ func present(projection: BattlePresentationProjection) -> void:
 	_present_hold(projection, shown)
 	_queue.text = _status_text(projection)
 	if queued != null:
-		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id), "target": projection.fighter_name(queued.resolved_target_id)})
+		_queue.text += "\n" + tr("{action} · 目标：{target}").format({"action": catalog.label_for(queued.request.action_id, eye_refund), "target": projection.fighter_name(queued.resolved_target_id)})
 	_cancel.visible = queued != null
 	_fit_fold()
 	_wire_focus()
@@ -1064,7 +1070,7 @@ func _exert_item_text(id: StringName, cost: int) -> String:
 func short_label(id: StringName) -> String:
 	var perform: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(id))
 	if perform == null or perform.label.is_empty():
-		return catalog.label_for(id)
+		return catalog.label_for(id, eye_refund)
 	return tr(perform.label).replace("「", "").replace("」", "")
 
 
@@ -1077,7 +1083,7 @@ func exert_items() -> Array[StringName]:
 ## greyed, hover], [] when there is none (tests).
 func action_by_label(label: String) -> Array:
 	for id: StringName in action_buttons:
-		if catalog.label_for(id) == label or action_buttons[id].text == label:
+		if catalog.label_for(id, eye_refund) == label or action_buttons[id].text == label:
 			return [id, action_buttons[id].disabled, action_buttons[id].tooltip_text]
 	var popup: PopupMenu = exert_menu.get_popup()
 	for index: int in _exert_ids.size():
@@ -1383,7 +1389,7 @@ func _pointed_line() -> String:
 	var cost: int = _pointed_cost_now()
 	if cost <= 0:
 		return ""
-	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed)
+	var name: String = move_title(_pointed) if move_buttons.has(_pointed) else catalog.label_for(_pointed, eye_refund)
 	return pointed_line(name, cost, _projection.player_beats.remaining, _target_beats_left(), own_busy_of(_pointed), _pointed_links())
 
 

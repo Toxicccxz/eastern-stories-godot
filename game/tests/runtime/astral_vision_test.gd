@@ -117,9 +117,23 @@ func _test_close_eyes() -> void:
 	context = SpecialContext.new(me, [], func(_bound: int) -> int: return 0, GameContent.catalog())
 	_check(CastService.cast(context, ASTRAL, false) and not state.sees_ghosts(), "close the eyes even without mana")
 	_check(context.report().lines().size() == 1 and context.report().lines()[0].template == CLOSED, "the active close has its own line")
-	_check(state.recovery.mana.current == 0 and state.spirit.current == 1 and not me.busy.is_busy(), "closing costs no mana, sen or extra busy in combat")
+	_check(state.recovery.mana.current == 0 and state.spirit.current == 3 and not me.busy.is_busy(), "closing restores two sen without mana or extra busy")
 	_check(not state.timed_applies.has(ASTRAL) and state.timed_applies.advance(60000).is_empty(), "nothing left to expire later")
 	_check(not CastService.cast(context, ASTRAL, false) and not state.sees_ghosts(), "reopening still requires mana")
+	var catalog := BattleActionPresentationCatalog.new()
+	var action: StringName = CombatCastTacticalPolicy.action_id_for(ASTRAL, true)
+	me.relationship = CombatRelationshipState.new(&"player")
+	for remaining: int in [20001, 20000, 1, 0]:
+		state.recovery.mana.current = 30
+		state.spirit.current = 100
+		_check(CastService.cast(context, ASTRAL, false), "open for remaining-time test")
+		state.timed_applies.advance(_left(state) - remaining)
+		var refund: int = AstralVisionSpell.closing_refund(state, GameContent.catalog())
+		_check(refund == (2 if remaining > 20000 else (1 if remaining > 0 else 0)), "refund at %d ms" % remaining)
+		_check(catalog.label_for(action, refund).contains("收眼" if remaining > 0 else "阴阳眼"), "button follows actual spell state")
+		if remaining > 0:
+			_check(CastService.cast(context, ASTRAL, false), "release the remaining time")
+		_check(state.spirit.current == 95 + refund and state.spirit.current < 100, "no net gain on release or natural expiry")
 
 
 ## A 茅山 player at 乔阴's north gate: the 孤魂野鬼 unseen; 阴阳眼 from the 武学 page (asked
@@ -258,9 +272,13 @@ func _test_in_a_fight(tree: SceneTree, session: WorldSessionController) -> void:
 		if not cast and player.state.sees_ghosts():
 			cast = true
 			_check(player.busy.is_busy(), "busy after casting in a fight")
+			surface.refresh_projection()
+			_check(not surface.action_panel.action_by_label("收眼").is_empty(), "active spell: battle button offers 收眼")
 		if ended or not coordinator.has_active_encounter():
 			break
 	_check(cast and ended and not player.state.sees_ghosts(), "cast in the fight, ended in its rounds: " + ENDED)
+	surface.refresh_projection()
+	_check(not surface.action_panel.action_by_label("施法「阴阳眼」").is_empty(), "expired: the same button offers 阴阳眼")
 	await Choyin.new()._leave_fight(tree, session)
 
 

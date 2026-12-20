@@ -225,6 +225,11 @@ func _inspect(scheduler: CombatEncounterScheduler, read: CombatEncounterRead) ->
 	if scheduler.held_opening(read.bindings()):
 		_stop(&"held")
 	elif not opening.is_empty():
+		var move: PerformFunction = SpecialFunctions.perform(CombatPerformTacticalPolicy.function_for(opening))
+		# A missed heavy leaves the next choice to the player. 继续 accepts it once.
+		if move != null and move.answers_heavy_miss:
+			_stop(&"school")
+			return
 		# The answer to the player's own perform: 连战 gives it (next_answer()); stopped, it waits as
 		# ever. Danger still stops it (继续 then gives the answer).
 		if not running or takeover:

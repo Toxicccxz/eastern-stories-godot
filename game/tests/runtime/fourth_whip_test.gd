@@ -42,6 +42,14 @@ func run_all(tree: SceneTree) -> Dictionary[String, Variant]:
 			await _guardian()
 		_session.free()
 		await tree.process_frame
+		if await _start(true):
+			StoryFixtures.latemoon_robe_settled(_session)
+			_state.skills.set_raw_level(&"snowwhip", 20)
+			_ask()
+			if await _lesson():
+				await _both_answers()
+		_session.free()
+		await tree.process_frame
 	TestFeel.restore()
 	TestDay.restore()
 	return {"assertions": _count, "failures": _failures.duplicate()}
@@ -242,7 +250,9 @@ func _answer(stay: bool) -> void:
 	var whip: SkillDefinition = GameContent.catalog().skill(&"snowwhip")
 	_check(_state.marks.has(SILK) == stay and _state.marks.has(SNOW) != stay and StoryQuestLog.is_done(_state, _quest), "one answer, quest complete")
 	_check(StoryQuestLog.took(_state, _quest, &"tie") == stay and StoryQuestLog.took(_state, _quest, &"release") != stay, "only the chosen ending in the journal")
-	_check(whip.performs(&"draw_silk", _state) == stay and whip.performs(&"gather_snow", _state) != stay, "only the chosen name available")
+	var guardian: bool = _state.family.family_id != &"family.latemoon"
+	_check(whip.performs(&"retract", _state) == guardian, "only a guardian learns 收劲")
+	_check(whip.performs(&"draw_silk", _state) == (stay and not guardian) and whip.performs(&"gather_snow", _state) == (not stay and not guardian), "only a disciple gets the chosen whip move")
 	_check(_session.day_phase_id() == &"dawn" and _looks(DAY, true), "maid and daytime portrait back at dawn")
 	_check(_ask().contains("梳歪" if stay else "盏里的月亮"), "the teacher remembers the answer")
 	var walker := Work.new()

@@ -73,6 +73,7 @@ func execute(context: CombatTacticalContext, random_source: CombatRandomSource) 
 	var special: SpecialContext = CombatSpecialAttackSource.context_for(
 		actor, bindings, random_source, context.effect_registry if context.effect_registry != null else _effects, context.modifiers,
 	)
+	special.missed_heavy = context.modifiers != null and context.modifiers.read(actor.character_id).missed_heavy
 	special.target = null if context.target == null else special.other(context.target.participant_id)
 	var performed: bool = PerformService.perform(special, _function_id)
 	return CombatTacticalExecutionResult.new(

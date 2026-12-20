@@ -48,6 +48,7 @@ var opened: Dictionary[StringName, int] = {}
 ## A private opening is available only to the fighter who made it.
 var private_opening: bool = false
 var shadow_beats: int = 0
+var missed_heavy: bool = false
 var cooldown: int = -1
 ## Keeps the object `random` calls alive (a Callable does not).
 var _random_source: Object

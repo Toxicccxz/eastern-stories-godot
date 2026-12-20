@@ -523,6 +523,7 @@
 				"astral_vision"
 			],
 			"cast_end_marks": {"astral_vision": "学了收眼诀"},
+			"cast_rules": {"astral_vision": {"numbers": {"refund_cap": 2, "seconds_per_sen": 20}}},
 			"scribe": [
 				"haunt"
 			]
@@ -1255,14 +1256,18 @@
 				"whip"
 			],
 			"legacy_source": "daemon/skill/snowwhip.c",
-			"perform": ["gather_snow", "draw_silk"],
+			"perform": ["gather_snow", "draw_silk", "retract"],
 			"perform_rules": {
 				"gather_snow": {
-					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }] },
+					"when": { "all": [{ "mark": "学了收雪" }, { "not": { "mark": "学了牵丝" } }, { "not": { "mark": "学了收劲" } }] },
 					"numbers": { "force": 15, "open_percent": 50 }
 				},
 				"draw_silk": {
-					"when": { "mark": "学了牵丝" }
+					"when": { "all": [{ "mark": "学了牵丝" }, { "not": { "mark": "学了收劲" } }] }
+				},
+				"retract": {
+					"when": { "mark": "学了收劲" },
+					"numbers": { "force": 10, "soften": 50 }
 				}
 			},
 			"practice": {
