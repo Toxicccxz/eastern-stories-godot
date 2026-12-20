@@ -16,6 +16,7 @@ const Garden = preload("res://presentation/voxel/props/voxel_garden.gd")
 const Household = preload("res://presentation/voxel/props/voxel_household.gd")
 const Critter = preload("res://presentation/voxel/actors/voxel_critter.gd")
 const PetalDrift = preload("res://presentation/voxel/terrain/voxel_petal_drift.gd")
+const Canvas = preload("res://presentation/voxel/props/voxel_canvas.gd")
 const UNIT: float = 32.0
 ## Kinds hung overhead, between the camera and whoever walks beneath (a lantern over a shop's
 ## counter covered the head of the player standing there to trade, owner 2026-11-11): they open
@@ -354,6 +355,20 @@ func make(map: WorldMapController, layout: Dictionary) -> void:
 		foliage.sward = VoxelFoliage.Sward.new(flora["sward"], layout, pieces)
 	await breathe()
 	await _terrain(map, layout.get("reshape",[]), layout.get("exit_trails",{}), VoxelOutside.kind_of(layout))
+	# An existing cloth wall defines the whole fly, including the opening
+	# distance. It lifts like a pavilion and shares the wall's 2D source.
+	for i: int in _wall_rects.size():
+		var look: Dictionary = wall_looks[i]
+		if not look.has("canopy"):
+			continue
+		var rect := _wall_rects[i]
+		var span := rect.size / UNIT
+		var frame := _node(point(rect.get_center()) + Vector3.UP * (wall_height + 0.35))
+		var roof := _node(Vector3.ZERO, frame)
+		Canvas.fly(shapes, roof, span, look)
+		occluders.append({"node":frame})
+		cutaway_roofs.append({"node":roof, "half":span * 0.5 + Vector2.ONE * 1.6, "translucent":true})
+		await breathe()
 	if leaf_fall != null:
 		# Use the same landing test for litter under trees and windblown leaves.
 		leaf_fall.lands = _leaf_lands
@@ -958,6 +973,9 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 				return
 			shapes.box(into,p+Vector3(0,height+0.05,0),Vector3(0.53,0.12,0.53),"5c5a52")
 			return
+	if look.has("canopy"):
+		Canvas.curtain(shapes, into, p, height, look, horizontal)
+		return
 	if look.get("style","rock")=="cloth":
 		# 粗略的布料所搭成的营帐 (camp3.c): a tent's wall — coarse cloth between poles, sagging a
 		# little, a seam across it, a patch here and there, a rope along the top.
@@ -975,6 +993,20 @@ func _styled_wall_cell(into: Node3D, p: Vector3, height: float, look: Dictionary
 	if look.get("style","rock")=="iron_bars":
 		# 铁栅 (canyon3.c): iron bars close set, spiked, rusting, on a stone sill, two rails through them.
 		shapes.box(into,p+Vector3(0,0.1,0),Vector3(0.5,0.2,0.5),String(look.get("sill","7d7262")))
+		if look.get("braced",false):
+			var line := Vector3.RIGHT if horizontal else Vector3.BACK
+			var face := Vector3.BACK if horizontal else Vector3.RIGHT
+			var high := height > 1.0
+			Canvas.verge(shapes, into, p, line, face)
+			var rail: String = look["rail"]
+			shapes.box(into,p+Vector3.UP*0.29,line*0.5+face*0.46+Vector3.UP*0.18,rail)
+			if posmod(floori(line.dot(p)*2.0),6)==0:
+				var y := height+0.39
+				shapes.box(into,p+Vector3.UP*y*0.5,Vector3(0.28,y,0.28),"47291f")
+				for at: float in [0.38,y-0.18]:
+					shapes.box(into,p+Vector3.UP*at,Vector3(0.33,0.12,0.33),"ae7946")
+			if not high:
+				return
 		for bar: int in 2:
 			var offset: float = -0.125+bar*0.25
 			var at := p+(Vector3(offset,0,0) if horizontal else Vector3(0,0,offset))

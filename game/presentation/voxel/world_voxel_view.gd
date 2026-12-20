@@ -255,6 +255,8 @@ func _process(delta: float) -> void:
 	_advance_view_rotation(delta)
 	_follow(delta)
 	_sync_actors(delta)
+	for game: VoxelLife.Dice in geometry.life.dice_games:
+		game.advance(delta, actors, map.player_body.character_id, not placing() and not staged)
 	for animal: VoxelMapGeometry.Critter in geometry.critters:
 		animal.observer = map.player_body.global_position
 	_traffic.sync(world, map, _detail_bounds)
@@ -430,6 +432,9 @@ func _build() -> void:
 	# A cutaway opens the view, not a hole in the shade over the seats.
 	# Keep the static shadow copies on the frame, outside the lifted roof.
 	for entry: Dictionary in geometry.cutaway_roofs:
+		# Thin canvas lets daylight through when the roof opens.
+		if entry.get("translucent",false):
+			continue
 		var roof: Node3D = entry["node"]
 		for shadow: GeometryInstance3D in roof.find_children("*","GeometryInstance3D",true,false):
 			if shadow.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
